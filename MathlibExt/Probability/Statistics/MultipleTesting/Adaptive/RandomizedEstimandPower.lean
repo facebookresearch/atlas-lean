@@ -342,8 +342,9 @@ theorem measure_lehmannPValue_le {μ : Measure Ω} {U : Fin k → Ω → ℝ} {c
     simp [Real.rpow_nonneg ht₀]
   rw [hset, measure_le_eq_of_hasLaw_uniform hU (Real.rpow_le_one ht₀ ht₁ (inv_nonneg.2 hθ.le))]
 
-/-- **Unbiasedness.** With exponent `θ j ≥ 1` (a nonnegative effect), the test rejecting when
-`p j ≤ t` has power at least its level `t`, for `t ∈ [0, 1]`. -/
+/-- **Unbiasedness.** If the noise `U (c j)` of the cluster of `j` is uniform on `[0, 1]` and the
+exponent is `θ j ≥ 1` (a nonnegative effect), the test rejecting when `p j ≤ t` has power at
+least its level `t`, for `t ∈ [0, 1]`. -/
 theorem ofReal_le_measure_lehmannPValue_le {μ : Measure Ω} {U : Fin k → Ω → ℝ}
     {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 1 ≤ θ j) {t : ℝ}
@@ -352,9 +353,9 @@ theorem ofReal_le_measure_lehmannPValue_le {μ : Measure Ω} {U : Fin k → Ω �
   rw [measure_lehmannPValue_le hU (by linarith) ht₀ ht₁]
   exact ENNReal.ofReal_le_ofReal (Real.self_le_rpow_of_le_one ht₀ ht₁ (inv_le_one_of_one_le₀ hθ))
 
-/-- **Strict unbiasedness.** With exponent `θ j > 1` (a positive effect), the power at a level
-`t ∈ (0, 1)` is strictly larger than `t`. In particular a non-null Lehmann p-value is not a
-valid p-value. -/
+/-- **Strict unbiasedness.** If the noise `U (c j)` of the cluster of `j` is uniform on `[0, 1]`
+and the exponent is `θ j > 1` (a positive effect), the power at a level `t ∈ (0, 1)` is strictly
+larger than `t`. -/
 theorem ofReal_lt_measure_lehmannPValue_le {μ : Measure Ω} {U : Fin k → Ω → ℝ}
     {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 1 < θ j) {t : ℝ}
@@ -375,8 +376,9 @@ private theorem tendsto_ofReal_rpow_inv {ι : Type*} {l : Filter ι} {θ : ι �
     simpa [Function.comp_def, Real.rpow_zero] using this
   simpa using ENNReal.tendsto_ofReal h1
 
-/-- **Consistency.** Along any family of exponents `θ n j → ∞` (growing effect or sample size),
-the power of the test rejecting when `p j ≤ t` tends to `1`, for every level `t ∈ (0, 1]`. -/
+/-- **Consistency.** If the noise `U (c j)` of the cluster of `j` is uniform on `[0, 1]`, then along
+any family of exponents `θ n j → ∞` (growing effect or sample size), the power of the test
+rejecting when `p j ≤ t` tends to `1`, for every level `t ∈ (0, 1]`. -/
 theorem tendsto_measure_lehmannPValue_le {ι : Type*} {l : Filter ι} {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : ι → Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ)
@@ -388,8 +390,9 @@ theorem tendsto_measure_lehmannPValue_le {ι : Type*} {l : Filter ι} {μ : Meas
 
 /-! ### Power of Bonferroni, Holm and BH on the Lehmann family -/
 
-/-- **Bonferroni power, exactly.** The probability that Bonferroni at level `α ∈ [0, 1]` rejects
-endpoint `j` is `(α / m) ^ (1 / θ j)`. -/
+/-- **Bonferroni power, exactly.** If the noise `U (c j)` of the cluster of `j` is uniform on
+`[0, 1]` and `θ j > 0`, the probability that Bonferroni at level `α ∈ [0, 1]` rejects endpoint `j`
+is `(α / m) ^ (1 / θ j)`. -/
 theorem measure_mem_bonferroniRejections_lehmannPValue {μ : Measure Ω} {U : Fin k → Ω → ℝ}
     {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {α : ℝ}
@@ -401,8 +404,9 @@ theorem measure_mem_bonferroniRejections_lehmannPValue {μ : Measure Ω} {U : Fi
   simp only [bonferroniRejections, Finset.mem_filter, Finset.mem_univ, true_and]
   exact measure_lehmannPValue_le hU hθ (div_nonneg hα₀ (by linarith)) h₁
 
-/-- **Holm power, lower bound.** Holm at level `α ∈ [0, 1]` rejects endpoint `j` with probability
-at least `(α / m) ^ (1 / θ j)`, the Bonferroni power. -/
+/-- **Holm power, lower bound.** If the noise `U (c j)` of the cluster of `j` is uniform on
+`[0, 1]` and `θ j > 0`, Holm at level `α ∈ [0, 1]` rejects endpoint `j` with probability at least
+`(α / m) ^ (1 / θ j)`, the Bonferroni power. -/
 theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {α : ℝ}
@@ -412,8 +416,9 @@ theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
   rw [← measure_mem_bonferroniRejections_lehmannPValue hU hθ hα₀ hα₁]
   exact measure_mono fun ω hω => bonferroniRejections_subset_holmRejections hα₀ _ hω
 
-/-- **BH power, lower bound.** BH at level `q ∈ [0, 1]` rejects endpoint `j` with probability at
-least `(q / m) ^ (1 / θ j)`, the Bonferroni power. -/
+/-- **BH power, lower bound.** If the noise `U (c j)` of the cluster of `j` is uniform on `[0, 1]`
+and `θ j > 0`, BH at level `q ∈ [0, 1]` rejects endpoint `j` with probability at least
+`(q / m) ^ (1 / θ j)`, the Bonferroni power. -/
 theorem ofReal_le_measure_mem_bhRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {q : ℝ}
@@ -423,8 +428,9 @@ theorem ofReal_le_measure_mem_bhRejections_lehmannPValue {μ : Measure Ω}
   rw [← measure_mem_bonferroniRejections_lehmannPValue hU hθ hq₀ hq₁]
   exact measure_mono fun ω hω => bonferroniRejections_subset_bhRejections hq₀ _ hω
 
-/-- **BH consistency.** For a probability measure, along exponents `θ n j → ∞` the probability
-that BH at level `q ∈ (0, 1]` rejects endpoint `j` tends to `1`. -/
+/-- **BH consistency.** For a probability measure, with the noise `U (c j)` of the cluster of `j`
+uniform on `[0, 1]`, along exponents `θ n j → ∞` the probability that BH at level `q ∈ (0, 1]`
+rejects endpoint `j` tends to `1`. -/
 theorem tendsto_measure_mem_bhRejections_lehmannPValue {ι : Type*} {l : Filter ι}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {U : Fin k → Ω → ℝ} {c : Fin m → Fin k}
     {θ : ι → Fin m → ℝ} {j : Fin m}
@@ -438,8 +444,9 @@ theorem tendsto_measure_mem_bhRejections_lehmannPValue {ι : Type*} {l : Filter 
   filter_upwards [hθ.eventually_gt_atTop 0] with n hn
   exact ofReal_le_measure_mem_bhRejections_lehmannPValue hU hn hq₀.le hq₁
 
-/-- **Holm consistency.** For a probability measure, along exponents `θ n j → ∞` the probability
-that Holm at level `α ∈ (0, 1]` rejects endpoint `j` tends to `1`. -/
+/-- **Holm consistency.** For a probability measure, with the noise `U (c j)` of the cluster of `j`
+uniform on `[0, 1]`, along exponents `θ n j → ∞` the probability that Holm at level `α ∈ (0, 1]`
+rejects endpoint `j` tends to `1`. -/
 theorem tendsto_measure_mem_holmRejections_lehmannPValue {ι : Type*} {l : Filter ι}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {U : Fin k → Ω → ℝ} {c : Fin m → Fin k}
     {θ : ι → Fin m → ℝ} {j : Fin m}
