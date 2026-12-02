@@ -76,3 +76,27 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 - [Pivoted](pivoted.md)
 
 - [Schur](schur.md)
+
+- [Characterization by multiplicative errors](is-independent-rounding-model-iff.md)
+
+- [Errors](errors.md)
+
+- [Bounded](bounded.md)
+
+- [Eval](eval.md)
+
+- [Rounded Sum](rounded-sum.md)
+
+- [Rounded Weight](rounded-weight.md)
+
+- [Neighbors](neighbors.md)
+
+- [Proportional stochastic rounding](law.md)
+
+- [Law eq bernoulli](law-eq-bernoulli.md)
+
+- [Law eq dirac of mem](law-eq-dirac-of-mem.md)
+
+- [Probability Up](probability-up.md)
+
+- [Probability Up eq](probability-up-eq.md)

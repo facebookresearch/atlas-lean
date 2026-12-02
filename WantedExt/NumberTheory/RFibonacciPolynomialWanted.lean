@@ -24,53 +24,11 @@ public import MathlibExt.NumberTheory.RLucasPolynomialAlternatingSum
 public import MathlibExt.NumberTheory.RFibonacciPolynomialNegRFibonacciEqSumRoots
 public import MathlibExt.NumberTheory.RFibonacciPolynomialBinet
 public import MathlibExt.NumberTheory.PQRLucasSecondDifference
+public import MathlibExt.NumberTheory.RFibonacciPolynomialWeightedSum
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Geometrically weighted sum of $r$-Fibonacci polynomials.** Let $K$ be a field, let $r \ge 1$
-be a natural number, let $x, y, m \in K$ with $1 - m x - m^{r+1} y \ne 0$, and write $U_j$ for
-the $r$-Fibonacci polynomial $U^{(r)}_j(x, y)$. Then for every natural number $n$,
-$$
-\sum_{j=1}^{n} m^{j-1} U_j =
-\frac{1 - m^n U_{n+1} - m^{r+1} y \sum_{j=1}^{r} m^{n-r+j-1} U_{n-r+j}}{1 - m x - m^{r+1} y},
-$$
-where the terms of the inner sum with $n - r + j \le 0$ are zero.
-
-The paper takes $m$ a positive integer; here $m$ is any element of $K$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 4 (`integers-2025-A38-thm-4`). -/
-public theorem_wanted sum_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (x y m : K) (hP : 1 - m * x - m ^ (r + 1) * y ≠ 0) (n : ℕ) :
-    ∑ j ∈ Finset.Icc 1 n, m ^ (j - 1) * rFibonacciPolynomial r x y j
-      = (1 - m ^ n * rFibonacciPolynomial r x y (n + 1)
-          - m ^ (r + 1) * y * ∑ j ∈ Finset.Icc 1 r,
-              m ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
-        / (1 - m * x - m ^ (r + 1) * y)
-
-/-- **Alternating sum of $r$-Fibonacci polynomials.** Let $K$ be a field, let $r \ge 1$ be a
-natural number, let $x, y \in K$ with $1 + x + (-1)^r y \ne 0$, and write $U_j$ for the
-$r$-Fibonacci polynomial $U^{(r)}_j(x, y)$. Then for every natural number $n$,
-$$
-\sum_{j=1}^{n} (-1)^{j-1} U_j =
-\frac{1 - (-1)^n U_{n+1} + (-1)^r y \sum_{j=1}^{r} (-1)^{n-r+j-1} U_{n-r+j}}{1 + x + (-1)^r y},
-$$
-where the terms of the inner sum with $n - r + j \le 0$ are zero.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Corollary 3 (`integers-2025-A38-cor-3`). -/
-public theorem_wanted sum_neg_one_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (x y : K) (hP : 1 + x + (-1) ^ r * y ≠ 0) (n : ℕ) :
-    ∑ j ∈ Finset.Icc 1 n, (-1) ^ (j - 1) * rFibonacciPolynomial r x y j
-      = (1 - (-1) ^ n * rFibonacciPolynomial r x y (n + 1)
-          + (-1) ^ r * y * ∑ j ∈ Finset.Icc 1 r,
-              (-1) ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
-        / (1 + x + (-1) ^ r * y)
-
 
 /-- **Binet formula for the $r$-Lucas polynomials (distinct zeros).** Let $K$ be a field, let
 $r \ge 1$ and $s$ be natural numbers, and let $x, y \in K$. Suppose that
@@ -159,25 +117,6 @@ public theorem_wanted rLucasPolynomial_eq_of_double_root {K : Type*} [Field K]
 
 
 
-/-- **Splitting formula for first-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
-$r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
-$q \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci polynomial with
-parameters $p, q, m$, and $V_n(x, y)$ for the first-kind $(p, q)$-analogue of the $r$-Lucas
-polynomial of type $s$ with the same parameters. Then for every natural number $n \ge r$,
-$$
-V_n(x, y) = U_{n+1}(x/p, y/q) + s\,y\,U_{n-r}(x, y q^m).
-$$
-
-The paper takes positive $s$; the identity holds for every natural number $s$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 3, part 1 (`integers-2025-A38-thm-3`). -/
-public theorem_wanted pqRLucas_eq_pqRFibonacci_add {K : Type*} [Field K] {r n : ℕ}
-    (hr : 1 ≤ r) (hn : r ≤ n) (s : ℕ) (x y p q : K) (hp : p ≠ 0) (hq : q ≠ 0) (m : ℕ) :
-    pqRLucas r s x y p q m n
-      = pqRFibonacci r (x / p) (y / q) p q m (n + 1)
-        + s * y * pqRFibonacci r x (y * q ^ m) p q m (n - r)
 
 /-- **Splitting formula for second-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
 $r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
@@ -218,30 +157,6 @@ public theorem_wanted pqRLucas_eq_mul_add {R : Type*} [CommSemiring R] {r n : �
         + (1 + s) * y * pqRFibonacci r x (y * q ^ m) p q m (n - r)
 
 
-/-- **Geometrically weighted sum of $r$-Lucas polynomials.** Let $K$ be a field, let $r \ge 1$ and
-$s$ be natural numbers, let $x, y, m \in K$ with $1 - m x - m^{r+1} y \ne 0$, and write $V_j$ for
-the $r$-Lucas polynomial of type $s$, $V_j = V^{(r,s)}_j(x, y)$. Then for every natural number
-$n \ge r - 1$,
-$$
-\sum_{j=1}^{n} m^j V_j =
-\frac{1 + s m^{r+1} y - m^{n+1} V_{n+1} - m^{r+1} y \sum_{j=1}^{r} m^{n-r+j} V_{n-r+j}}
-{1 - m x - m^{r+1} y} - 1.
-$$
-
-The paper takes $m$ a positive integer (here any element of $K$) and states no range for $n$; for
-$n < r - 1$ the right side involves $V$ at negative indices.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 5 (`integers-2025-A38-thm-5`). -/
-public theorem_wanted sum_pow_mul_rLucasPolynomial {K : Type*} [Field K] {r n : ℕ}
-    (hr : 1 ≤ r) (hn : r ≤ n + 1) (s : ℕ) (x y m : K) (hP : 1 - m * x - m ^ (r + 1) * y ≠ 0) :
-    ∑ j ∈ Finset.Icc 1 n, m ^ j * rLucasPolynomial r s x y j
-      = (1 + s * m ^ (r + 1) * y - m ^ (n + 1) * rLucasPolynomial r s x y (n + 1)
-          - m ^ (r + 1) * y * ∑ j ∈ Finset.Icc 1 r,
-              m ^ (n + j - r) * rLucasPolynomial r s x y (n + j - r))
-        / (1 - m * x - m ^ (r + 1) * y) - 1
-
 /-- **Explicit sum for the (-r)-Lucas polynomials, second form.** Let $K$ be a field of
 characteristic zero, $r \ge 2$, $x \in K$ and $y \in K$ nonzero, and write
 $V_n = V^{(-r)}_n(x, y)$ for the companion $(-r)$-Lucas sequence. For every $n \ge 1$, $V_n$ is
@@ -260,40 +175,6 @@ public theorem_wanted negRLucas_eq_sum' {K : Type*} [Field K] [CharZero K] {r n 
           (n : K) / (k + 1) * (((n - 1 - r - k) / r).choose k : K) *
             (↑y⁻¹ : K) ^ ((n - 1 - k) / r) * (-x) ^ (k + 1)
         + if r ∣ n then (r : K) * (↑y⁻¹ : K) ^ (n / r) else 0
-
-/-- **Generating function of the companion sequence $V^{(-r)}$.** Let $A$ be a commutative
-ring, $r \ge 2$ a natural number, $x \in A$ and $y$ a unit of $A$, and let $V^{(-r)}_n(x, y)$
-be the companion sequence of the $(-r)$-Fibonacci polynomials. In the ring $A[[z]]$ of formal
-power series,
-
-$$(1 - y^{-1} z^r + x y^{-1} z^{r+1}) \sum_{n \ge 0} V^{(-r)}_n(x, y) z^n = r + 1 - y^{-1} z^r.$$
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 8 (`integers-2025-A38-thm-8`). -/
-public theorem_wanted negRLucas_generatingFunction {A : Type*} [CommRing A] {r : ℕ}
-    (hr : 2 ≤ r) (x : A) (y : Aˣ) :
-    (1 - PowerSeries.C (↑y⁻¹ : A) * PowerSeries.X ^ r
-        + PowerSeries.C (x * ↑y⁻¹) * PowerSeries.X ^ (r + 1)) *
-      PowerSeries.mk (fun n => negRLucas r x y n)
-      = PowerSeries.C ((r : A) + 1) - PowerSeries.C (↑y⁻¹ : A) * PowerSeries.X ^ r
-
-/-- **Binet formula for the companion sequence $V^{(-r)}$.** Let $K$ be a field, $r \ge 2$ a
-natural number, $x \in K$ and $y$ a unit of $K$, and let $V^{(-r)}_n(x, y)$ be the companion
-sequence of the $(-r)$-Fibonacci polynomials. Suppose $\beta_0, \dots, \beta_r \in K$ are
-pairwise distinct and $t^{r+1} - y^{-1} t + x y^{-1} = \prod_{k=0}^{r} (t - \beta_k)$ in the
-polynomial ring $K[t]$. Then $V^{(-r)}_n(x, y) = \sum_{k=0}^{r} \beta_k^n$ for every natural
-number $n$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 9 (`integers-2025-A38-thm-9`). -/
-public theorem_wanted negRLucas_eq_sum_roots {K : Type*} [Field K] {r : ℕ} (hr : 2 ≤ r)
-    (x : K) (y : Kˣ) (β : Fin (r + 1) → K) (hβ : Function.Injective β)
-    (hP : (Polynomial.X ^ (r + 1) - Polynomial.C (↑y⁻¹ : K) * Polynomial.X
-      + Polynomial.C (x * ↑y⁻¹) : Polynomial K) = ∏ k, (Polynomial.X - Polynomial.C (β k)))
-    (n : ℕ) :
-    negRLucas r x y n = ∑ k, β k ^ n
 
 end
 

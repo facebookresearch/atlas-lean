@@ -79,8 +79,9 @@ theorem isc_rate_weaken_stretched (n : ℕ) (α Sigx fp fnx : ℝ) (hn : 1 ≤ n
         mul_le_mul_of_nonneg_right h1 hfnn
     _ ≤ fp := hdi
 
-/-- Stretched-exponential decay: under `Σ_n ≤ n^{1-α}` and the differential inequality on `[β - δ,
-β]`, `f_n(β - δ) ≤ M e^{-δ n^α}`. -/
+/-- Stretched-exponential decay. Let `n ≥ 1` and `δ > 0`, and suppose that on `[β - δ, β]` the
+function `f_n` has derivative `f'_n`, `f_n ≥ 0`, `0 < Σ_n ≤ n^{1-α}` and the differential
+inequality `(n / Σ_n) f_n ≤ f'_n` holds. If `f_n(β) ≤ M`, then `f_n(β - δ) ≤ M e^{-δ n^α}`. -/
 theorem isc_stretched_decay (f f' : ℕ → ℝ → ℝ) (n : ℕ) (α δ β M : ℝ)
     (hn : 1 ≤ n) (hδ : 0 < δ)
     (hd : ∀ x ∈ Icc (β - δ) β, HasDerivAt (f n) (f' n x) x)
@@ -111,8 +112,9 @@ theorem isc_Sigma_bound (f : ℕ → ℝ → ℝ) (α δ β M : ℝ) (N n : ℕ)
   · intro k; positivity
   · exact (isc_summable_stretched_exp α δ hα hδ).mul_left M
 
-/-- With `Σ_n ≤ Q` on `[β - 2δ, β - δ]`, the differential inequality gives `f_n(β - 2δ) ≤ M e^{-n δ
-/ Q}`. -/
+/-- Let `δ > 0` and `Q > 0`, and suppose that on `[β - 2δ, β - δ]` the function `f_n` has
+derivative `f'_n`, `f_n ≥ 0`, `0 < Σ_n ≤ Q` and the differential inequality
+`(n / Σ_n) f_n ≤ f'_n` holds. If `f_n(β - δ) ≤ M`, then `f_n(β - 2δ) ≤ M e^{-n δ / Q}`. -/
 theorem isc_stage2_decay (f f' : ℕ → ℝ → ℝ) (n : ℕ) (δ Q β M : ℝ)
     (hδ : 0 < δ) (_hQ : 0 < Q)
     (hd : ∀ x ∈ Icc (β - 2 * δ) (β - δ), HasDerivAt (f n) (f' n x) x)

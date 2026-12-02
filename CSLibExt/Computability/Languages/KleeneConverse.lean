@@ -360,8 +360,10 @@ theorem exists_regex_of_da {State : Type*} [Finite State] [Finite α]
     ∃ r : RegularExpression α, r.matches' = Automata.Acceptor.language M := by
   simpa only [Automata.DA.FinAcc.language_toDFA] using exists_regex_of_dfa M.toDFA
 
-/-- A pinned CSLib nondeterministic finite-word automaton has a matching regular expression.
-This uses upstream's language-preserving subset construction. -/
+/-- **Kleene's theorem: NFA languages are regex-denoted.** Let $\alpha$ be a finite alphabet and
+$M$ a nondeterministic automaton on finite words over $\alpha$ with a finite set of states, a set of
+initial states and a set of accepting states. Then there is a regular expression over $\alpha$ whose
+language is the language accepted by $M$. -/
 theorem exists_regex_of_na {State : Type*} [Finite State] [Finite α]
     (M : Automata.NA.FinAcc State α) :
     ∃ r : RegularExpression α, r.matches' = Automata.Acceptor.language M := by

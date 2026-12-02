@@ -26,6 +26,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Rungeâ€“Kutta methods](runge-kutta-methods/README.md)
 - [Stationary iterative methods](stationary-iterative-methods/README.md)
 - [Strang's lemma](strang-s-lemma/README.md)
+- [Theta rule for exponential decay](theta-rule-for-exponential-decay/README.md)
 - [Trust-region methods](trust-region-methods/README.md)
 - [Verification, validation and reproducibility of simulations](simulation-verification-and-validation/README.md)
 - [Decidability and complexity of bounded delta-SMT](decidability-and-complexity-of-bounded-delta-smt.md)
@@ -39,6 +40,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind scheme](upwind-scheme/README.md)
 - [Operator splitting](operator-splitting/README.md)
 - [Certified numerical analysis](certified-numerical-analysis/README.md)
+- [CFL condition: numerical domain of dependence must contain the true one](cfl-condition-numerical-domain-of-dependence-mus/README.md)
 - [Global error bound for the periodic Yee leapfrog scheme](global-error-bound-for-the-periodic-yee-leapfrog/README.md)
 - [Checking LDL factorizations](checking-ldl-factorizations/README.md)
 - [Ordered dot-product error bound](ordered-dot-product-error-bound/README.md)
@@ -63,6 +65,8 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
 - [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
 - [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
+- [Output data for a $k$-step method](linear-multistep-data.md)
+- [Certified interval results](real-arithmetic-result.md)
 
 ## Related topics
 
