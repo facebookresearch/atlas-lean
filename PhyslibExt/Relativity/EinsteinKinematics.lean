@@ -70,15 +70,24 @@ open Matrix
 /-! ## A. Coordinate formulas and canonical boost -/
 
 /-- Primed time for an event `(t,x)` under the standard boost. Physical use requires
-`|v| < c`; outside that domain Physlib's totalized Lorentz factor is not a physical boost. -/
+`|v| < c`. For `|v| ≥ c`, Physlib's `γ` evaluates to `0`, so this totalized formula returns `0`.
+
+Its value is `boostTime c v t x = γ*(t - v*x/c²)`, where `c > 0` and
+`γ = LorentzGroup.γ(v/c) = 1/Real.sqrt(1-v²/c²)`. The primed time is coordinate time. -/
 def boostTime (c : SpeedOfLight) (v t x : ℝ) : ℝ :=
   γ (v / c) * (t - v * x / (c : ℝ) ^ 2)
 
-/-- Primed longitudinal position for the same standard boost and sign convention. -/
+/-- Primed longitudinal position under the standard boost. Physical use requires
+`|v| < c`. For `|v| ≥ c`, Physlib's `γ` evaluates to `0`, so this totalized formula returns `0`.
+
+Its value is `boostPosition c v t x = γ*(x-v*t)`, where `c > 0` and
+`γ = LorentzGroup.γ(v/c) = 1/Real.sqrt(1-v²/c²)`. -/
 def boostPosition (c : SpeedOfLight) (v t x : ℝ) : ℝ :=
   γ (v / c) * (x - v * t)
 
-/-- A subluminal physical speed has a subunit dimensionless boost parameter. -/
+/-- For `|v| < c`, the dimensionless boost parameter satisfies `|v/c| < 1`.
+
+Here `c > 0` is the speed of light. -/
 lemma subluminal_ratio (c : SpeedOfLight) (v : ℝ) (hv : |v| < c) : |v / (c : ℝ)| < 1 := by
   rw [abs_div, abs_of_pos c.pos, div_lt_one c.pos]
   exact hv
@@ -108,7 +117,11 @@ private lemma gamma_eq_one (b : ℝ) (hb : |b| < 1) : γ b = 1 ↔ b = 0 := by
   · rintro rfl
     exact γ_zero
 
-/-- The scalar coordinate formulas agree with Physlib's actual boost acting on `(ct,x)`. -/
+/-- For a subluminal boost `|v| < c`, the scalar coordinate formulas agree with
+Physlib's actual boost acting on `(ct,x)`.
+
+Explicitly, the axis-0 boost matrix sends `(c*t,x)` to
+`(c*γ*(t-v*x/c²), γ*(x-v*t))`, where `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 lemma boost_coordinates (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     let p : (Fin 1 ⊕ Fin 1) → ℝ := Sum.elim (fun _ => (c : ℝ) * t) (fun _ => x)
     (boost (0 : Fin 1) (v / c) (subluminal_ratio c v hv)).1 *ᵥ p =
@@ -122,7 +135,11 @@ lemma boost_coordinates (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     field_simp
     ring
 
-/-- In three spatial dimensions the same boost leaves both transverse coordinates unchanged. -/
+/-- For a subluminal boost `|v| < c`, the three-dimensional coordinate formulas
+agree with Physlib's boost and leave both transverse coordinates unchanged.
+
+Explicitly, the axis-0 boost matrix sends `(c*t,x,y,z)` to
+`(c*γ*(t-v*x/c²), γ*(x-v*t), y, z)`, where `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 lemma boost_coordinates_three (c : SpeedOfLight) (v t x y z : ℝ) (hv : |v| < c) :
     let p : (Fin 1 ⊕ Fin 3) → ℝ :=
       Sum.elim (fun _ => (c : ℝ) * t) ![x, y, z]
@@ -140,7 +157,10 @@ lemma boost_coordinates_three (c : SpeedOfLight) (v t x y z : ℝ) (hv : |v| < c
 
 /-! ## B. Inverse boost and invariant interval -/
 
-/-- The inverse time formula for a subluminal boost. -/
+/-- The inverse time formula for a subluminal boost `|v| < c`.
+
+Writing `t'=γ*(t-v*x/c²)` and `x'=γ*(x-v*t)`, the equality is
+`γ*(t'+v*x'/c²)=t`, where `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 theorem inverse_time (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     γ (v / c) * (boostTime c v t x + v * boostPosition c v t x / (c : ℝ) ^ 2) = t := by
   have hg := gamma_sq_mul (v / c) (subluminal_ratio c v hv)
@@ -148,7 +168,10 @@ theorem inverse_time (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
   field_simp at hg ⊢
   linear_combination t * hg
 
-/-- The inverse longitudinal position formula. -/
+/-- The inverse longitudinal position formula for a subluminal boost `|v| < c`.
+
+Writing `t'=γ*(t-v*x/c²)` and `x'=γ*(x-v*t)`, the equality is
+`γ*(x'+v*t')=x`, where `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 theorem inverse_position (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     γ (v / c) * (boostPosition c v t x + v * boostTime c v t x) = x := by
   have hg := gamma_sq_mul (v / c) (subluminal_ratio c v hv)
@@ -156,19 +179,29 @@ theorem inverse_position (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
   field_simp at hg ⊢
   linear_combination x * hg
 
-/-- Reversing the velocity undoes the time transformation. -/
+/-- For a subluminal boost `|v| < c`, reversing the velocity undoes the time transformation.
+
+Precisely, `boostTime c (-v) t' x' = t`, with `t'=γ*(t-v*x/c²)`,
+`x'=γ*(x-v*t)`, `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 lemma boostTime_inverse (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     boostTime c (-v) (boostTime c v t x) (boostPosition c v t x) = t := by
   simpa only [boostTime, neg_div, γ_neg, neg_mul, sub_neg_eq_add] using
     inverse_time c v t x hv
 
-/-- Reversing the velocity undoes the position transformation. -/
+/-- For a subluminal boost `|v| < c`, reversing the velocity undoes the position transformation.
+
+Precisely, `boostPosition c (-v) t' x' = x`, with `t'=γ*(t-v*x/c²)`,
+`x'=γ*(x-v*t)`, `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 lemma boostPosition_inverse (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     boostPosition c (-v) (boostTime c v t x) (boostPosition c v t x) = x := by
   simpa only [boostPosition, neg_div, γ_neg, neg_mul, sub_neg_eq_add] using
     inverse_position c v t x hv
 
-/-- The signed longitudinal Minkowski interval is invariant, including spacelike differences. -/
+/-- For a subluminal boost `|v| < c`, the signed longitudinal Minkowski interval
+is invariant, including spacelike differences.
+
+The identity is `c²*t'²-x'² = c²*t²-x²`, with `t'=γ*(t-v*x/c²)`,
+`x'=γ*(x-v*t)`, `c > 0` and `γ = 1/√(1-v²/c²)`. The event differences may have either sign. -/
 theorem invariant_interval (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
     (c : ℝ) ^ 2 * boostTime c v t x ^ 2 - boostPosition c v t x ^ 2 =
       (c : ℝ) ^ 2 * t ^ 2 - x ^ 2 := by
@@ -179,17 +212,24 @@ theorem invariant_interval (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c) :
 
 /-! ## C. Coordinate time, length contraction and simultaneity -/
 
-/-- Events at the same primed longitudinal coordinate satisfy this coordinate time relation.
-For events on one clock at rest in the moving frame, the transverse differences
-also vanish and this gives the usual time dilation. The identity itself allows
-arbitrary transverse differences. -/
+/-- For a subluminal boost `|v| < c`, events at the same primed longitudinal coordinate
+satisfy this coordinate time relation. For events on one clock at rest in the moving
+frame, the transverse differences also vanish and this gives the usual time dilation.
+The coordinate identity itself allows arbitrary transverse differences.
+
+Precisely, `x'=0` implies `t=γ*t'`, with `x'=γ*(x-v*t)`,
+`t'=γ*(t-v*x/c²)`, `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 theorem time_dilation (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
     (hx : boostPosition c v t x = 0) : t = γ (v / c) * boostTime c v t x := by
   have h := inverse_time c v t x hv
   simpa [hx] using h.symm
 
-/-- The absolute unprimed coordinate time difference is at least the moving-frame
-coordinate time difference when the primed longitudinal difference vanishes. -/
+/-- For a subluminal boost `|v| < c`, the absolute unprimed coordinate time difference
+is at least the absolute moving-frame coordinate time difference when the primed
+longitudinal difference vanishes.
+
+Here `c > 0` is the speed of light; the compared magnitudes are
+`|boostTime c v t x| ≤ |t|`. -/
 lemma time_dilation_le (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
     (hx : boostPosition c v t x = 0) : |boostTime c v t x| ≤ |t| := by
   have habs : |t| = γ (v / c) * |boostTime c v t x| := by
@@ -199,8 +239,12 @@ lemma time_dilation_le (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
   rw [habs]
   nlinarith [gamma_one_le (v / c) (subluminal_ratio c v hv), abs_nonneg (boostTime c v t x)]
 
-/-- Equality of the absolute coordinate time differences occurs exactly at zero
-boost or zero moving-frame coordinate time difference. -/
+/-- For a subluminal boost `|v| < c` and zero primed longitudinal difference, equality
+of the absolute coordinate time differences occurs exactly at zero boost or zero
+moving-frame coordinate time difference.
+
+Precisely, under `boostPosition c v t x=0`,
+`|t|=|boostTime c v t x|` iff `v=0` or `boostTime c v t x=0`. Here `c > 0`. -/
 lemma time_dilation_eq_iff (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
     (hx : boostPosition c v t x = 0) :
     |t| = |boostTime c v t x| ↔ v = 0 ∨ boostTime c v t x = 0 := by
@@ -219,7 +263,11 @@ lemma time_dilation_eq_iff (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
   rw [gamma_eq_one _ (subluminal_ratio c v hv), div_eq_zero_iff, abs_eq_zero]
   simp
 
-/-- Simultaneous unprimed endpoint readings give the contracted longitudinal rod length. -/
+/-- For a subluminal boost `|v| < c`, simultaneous unprimed endpoint readings give
+the contracted longitudinal rod length.
+
+The equality is `|x₂-x₁|=|x₂'-x₁'|/γ`, where `xᵢ'=γ*(xᵢ-v*t)`
+for both endpoints at the same unprimed time `t`, `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 theorem length_contraction (c : SpeedOfLight) (v t x₁ x₂ : ℝ) (hv : |v| < c) :
     |x₂ - x₁| =
       |boostPosition c v t x₂ - boostPosition c v t x₁| / γ (v / c) := by
@@ -230,20 +278,31 @@ theorem length_contraction (c : SpeedOfLight) (v t x₁ x₂ : ℝ) (hv : |v| < 
   field_simp
 
 /-- An unconditional algebraic rewrite of the primed coordinate time formula at `t=0`.
-Its interpretation as a physical boost requires `|v| < c`. -/
+Its interpretation as a physical boost requires `|v| < c`.
+
+The real equality is `boostTime c v 0 x = -γ*v*x/c²`, where `c > 0` and
+`γ = LorentzGroup.γ(v/c) = 1/Real.sqrt(1-v²/c²)`. It holds for every real `v,x`, including
+the totalized values outside the physical boost domain. -/
 lemma simultaneity_time (c : SpeedOfLight) (v x : ℝ) :
     boostTime c v 0 x = -γ (v / c) * v * x / (c : ℝ) ^ 2 := by
   unfold boostTime
   ring
 
-/-- Simultaneous events cease to be simultaneous exactly for nonzero boost and
-nonzero separation along its axis. -/
+/-- For a subluminal boost `|v| < c`, simultaneous unprimed events cease to be
+simultaneous exactly for nonzero boost and nonzero separation along its axis.
+
+Precisely, `boostTime c v 0 x ≠ 0` iff `v ≠ 0` and `x ≠ 0`.
+Here `c > 0`, and `t=0` denotes simultaneous unprimed events. -/
 lemma simultaneity_iff (c : SpeedOfLight) (v x : ℝ) (hv : |v| < c) :
     boostTime c v 0 x ≠ 0 ↔ v ≠ 0 ∧ x ≠ 0 := by
   rw [simultaneity_time]
   simp [gamma_pos (v / c) (subluminal_ratio c v hv) |>.ne']
 
-/-- A fixed primed endpoint has unprimed position `v*t + X/γ` at time `t`. -/
+/-- For a subluminal boost `|v| < c`, a fixed primed endpoint has unprimed position
+`v*t + X/γ` at time `t`.
+
+The endpoint equation is `boostPosition c v t (v*t+X/γ)=X`, where
+`c > 0` and `γ = 1/√(1-v²/c²)`. -/
 lemma rest_endpoint_position (c : SpeedOfLight) (v t X : ℝ) (hv : |v| < c) :
     boostPosition c v t (v * t + X / γ (v / c)) = X := by
   have hp := (gamma_pos (v / c) (subluminal_ratio c v hv)).ne'
@@ -251,8 +310,12 @@ lemma rest_endpoint_position (c : SpeedOfLight) (v t X : ℝ) (hv : |v| < c) :
   field_simp
   ring
 
-/-- Two rod endpoints measured at one unprimed time have contracted separation
-when their primed longitudinal positions are the fixed rest coordinates `X₁,X₂`. -/
+/-- For a subluminal boost `|v| < c`, two rod endpoints measured at one unprimed time
+have contracted separation when their primed longitudinal positions are the fixed
+rest coordinates `X₁,X₂`.
+
+Specifically, `boostPosition c v t x₁=X₁` and `boostPosition c v t x₂=X₂`
+imply `|x₂-x₁|=|X₂-X₁|/γ`, where `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 lemma rest_rod_length (c : SpeedOfLight) (v t x₁ x₂ X₁ X₂ : ℝ) (hv : |v| < c)
     (hx₁ : boostPosition c v t x₁ = X₁) (hx₂ : boostPosition c v t x₂ = X₂) :
     |x₂ - x₁| = |X₂ - X₁| / γ (v / c) := by
@@ -260,12 +323,19 @@ lemma rest_rod_length (c : SpeedOfLight) (v t x₁ x₂ X₁ X₂ : ℝ) (hv : |
 
 /-! ## D. Composition of velocities -/
 
-/-- Longitudinal velocity in the moving frame. Physical use requires a subluminal
-boost and a causal input velocity, which make the denominator positive. -/
+/-- Longitudinal velocity in the moving frame. Physical use requires `|v| < c` and
+`|u| ≤ c`, which make the denominator positive. Where `1 - u*v/c² = 0`, Lean's totalized
+real division makes this formula return `0`.
+
+The value is `velocity c v u = (u-v)/(1-u*v/c²)`, where `c > 0`. -/
 def velocity (c : SpeedOfLight) (v u : ℝ) : ℝ :=
   (u - v) / (1 - u * v / (c : ℝ) ^ 2)
 
-/-- The time-slope denominator is strictly positive even at both light-speed endpoints. -/
+/-- For `|v| < c` and `|u| ≤ c`, the time-slope denominator is strictly positive,
+including at both light-speed endpoints.
+
+The inequality is `0 < 1-u*v/c²`, where `c > 0`; both `u=c` and `u=-c`
+are included. -/
 lemma velocity_denominator_pos (c : SpeedOfLight) (v u : ℝ)
     (hv : |v| < c) (hu : |u| ≤ c) : 0 < 1 - u * v / (c : ℝ) ^ 2 := by
   have hprod : |u * v| < (c : ℝ) ^ 2 := by
@@ -276,7 +346,11 @@ lemma velocity_denominator_pos (c : SpeedOfLight) (v u : ℝ)
   have hlt : u * v < (c : ℝ) ^ 2 := lt_of_le_of_lt (le_abs_self _) hprod
   exact sub_pos.mpr ((div_lt_one (sq_pos_of_pos c.pos)).2 hlt)
 
-/-- The speed identity behind preservation of the light cone. -/
+/-- For `|v| < c` and `|u| ≤ c`, the speed identity gives the factorization behind
+preservation of the light cone.
+
+Writing `u'=(u-v)/(1-u*v/c²)`, the identity is
+`1-u'²/c² = (1-u²/c²)*(1-v²/c²)/(1-u*v/c²)²`, where `c > 0`. -/
 lemma velocity_identity (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| ≤ c) :
     1 - velocity c v u ^ 2 / (c : ℝ) ^ 2 =
       (1 - u ^ 2 / (c : ℝ) ^ 2) * (1 - v ^ 2 / (c : ℝ) ^ 2) /
@@ -291,7 +365,12 @@ lemma velocity_identity (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| 
   field_simp [hnum]
   ring
 
-/-- A uniform affine worldline remains uniform with the stated velocity and intercept. -/
+/-- For `|v| < c` and `|u| ≤ c`, a uniform affine worldline remains uniform with the
+stated velocity and intercept.
+
+For `x=x₀+u*t`, the resulting line is
+`x'=u'*t'+γ*x₀*(1-v²/c²)/(1-u*v/c²)`, where `u'=(u-v)/(1-u*v/c²)`,
+`t'=γ*(t-v*x/c²)`, `x'=γ*(x-v*t)`, `c > 0` and `γ = 1/√(1-v²/c²)`. -/
 theorem velocity_worldline (c : SpeedOfLight) (v u x₀ t : ℝ)
     (hv : |v| < c) (hu : |u| ≤ c) :
     boostPosition c v t (x₀ + u * t) =
@@ -309,7 +388,11 @@ theorem velocity_worldline (c : SpeedOfLight) (v u x₀ t : ℝ)
   field_simp [hnum, hnum']
   ring
 
-/-- A causal longitudinal input velocity remains at most the speed of light. -/
+/-- For `|v| < c` and `|u| ≤ c`, the transformed longitudinal velocity has absolute
+value at most the speed of light.
+
+Explicitly, `|(u-v)/(1-u*v/c²)| ≤ c`, with `c > 0`; the two light-speed
+endpoints are allowed. -/
 theorem velocity_bound (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| ≤ c) :
     |velocity c v u| ≤ c := by
   have hc := sq_pos_of_pos c.pos
@@ -326,7 +409,11 @@ theorem velocity_bound (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| �
     exact div_nonneg (mul_nonneg ha hb) (sq_nonneg _)
   exact abs_le_of_sq_le_sq ((div_le_one hc).1 (by linarith)) c.val_nonneg
 
-/-- The transformed velocity is lightlike exactly when the input is lightlike. -/
+/-- For `|v| < c` and `|u| ≤ c`, the transformed velocity is lightlike exactly when
+the input is lightlike.
+
+Explicitly, `|(u-v)/(1-u*v/c²)|=c` iff `|u|=c`, with `c > 0`.
+This includes both signed endpoints. -/
 lemma velocity_eq_light_iff (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| ≤ c) :
     |velocity c v u| = c ↔ |u| = c := by
   have hc := sq_pos_of_pos c.pos
@@ -344,14 +431,19 @@ lemma velocity_eq_light_iff (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : 
     simpa only [sub_eq_zero, eq_comm (a := (1 : ℝ)), div_eq_one_iff_eq hc.ne'] using hzero
   simpa only [sq_eq_sq_iff_abs_eq_abs, abs_of_pos c.pos] using hsq
 
-/-- Strictly subluminal input remains strictly subluminal. -/
+/-- For `|v| < c` and `|u| < c`, the transformed velocity remains strictly subluminal.
+
+Explicitly, `|(u-v)/(1-u*v/c²)| < c`, with `c > 0`. -/
 lemma velocity_lt_light (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| < c) :
     |velocity c v u| < c := by
   refine lt_of_le_of_ne (velocity_bound c v u hv hu.le) ?_
   intro h
   exact hu.ne ((velocity_eq_light_iff c v u hv hu.le).1 h)
 
-/-- The forward light ray keeps its signed speed under every subluminal boost. -/
+/-- The forward light ray keeps its signed speed under every subluminal boost `|v| < c`.
+
+At the forward light-speed endpoint `u=c`, the conclusion is
+`velocity c v c = (c-v)/(1-v/c) = c`, with `c > 0`. -/
 lemma velocity_light_pos (c : SpeedOfLight) (v : ℝ) (hv : |v| < c) :
     velocity c v (c : ℝ) = c := by
   have hd := (velocity_denominator_pos c v c hv (by simp [abs_of_pos c.pos])).ne'
@@ -359,7 +451,10 @@ lemma velocity_light_pos (c : SpeedOfLight) (v : ℝ) (hv : |v| < c) :
   apply (div_eq_iff hd).2
   field_simp
 
-/-- The backward light ray also keeps its signed speed. -/
+/-- The backward light ray keeps its signed speed under every subluminal boost `|v| < c`.
+
+At the backward light-speed endpoint `u=-c`, the conclusion is
+`velocity c v (-c) = (-c-v)/(1+v/c) = -c`, with `c > 0`. -/
 lemma velocity_light_neg (c : SpeedOfLight) (v : ℝ) (hv : |v| < c) :
     velocity c v (-(c : ℝ)) = -(c : ℝ) := by
   have hd := (velocity_denominator_pos c v (-c) hv (by simp [abs_of_pos c.pos])).ne'
@@ -368,8 +463,12 @@ lemma velocity_light_neg (c : SpeedOfLight) (v : ℝ) (hv : |v| < c) :
   field_simp
   ring
 
-/-- Successive changes of frame compose by Einstein's collinear velocity law.
-The composite frame moves at `(v+w)/(1+vw/c²)` relative to the original frame. -/
+/-- For subluminal boosts `|v| < c`, `|w| < c` and input speed `|u| ≤ c`, successive
+changes of frame compose by Einstein's collinear velocity law. The composite frame
+moves at `(v+w)/(1+vw/c²)` relative to the original frame.
+
+With `F_s(q)=(q-s)/(1-q*s/c²)` and `V=(v+w)/(1+v*w/c²)`, the equality is
+`F_w(F_v(u))=F_V(u)`. Here `c > 0`, and `F_s(q)` denotes `velocity c s q`. -/
 theorem velocity_composition (c : SpeedOfLight) (v w u : ℝ)
     (hv : |v| < c) (hw : |w| < c) (hu : |u| ≤ c) :
     velocity c w (velocity c v u) =
@@ -400,7 +499,11 @@ theorem velocity_composition (c : SpeedOfLight) (v w u : ℝ)
   field_simp [hnum₁, hnum₃]
   ring
 
-/-- The velocity law is subtraction of rapidities. -/
+/-- The velocity law is subtraction of rapidities.
+
+For positive `c` and arbitrary real `a,b`, set `u=c*tanh(a)`, `v=c*tanh(b)`.
+Then `(u-v)/(1-u*v/c²)=c*tanh(a-b)`. The parametrized speeds are automatically subluminal;
+no additional bounds on `a,b` are assumed. -/
 theorem velocity_rapidity (c : SpeedOfLight) (a b : ℝ) :
     velocity c ((c : ℝ) * Real.tanh b) ((c : ℝ) * Real.tanh a) =
       (c : ℝ) * Real.tanh (a - b) := by
@@ -420,11 +523,15 @@ theorem velocity_rapidity (c : SpeedOfLight) (a b : ℝ) :
     exact (Real.cosh_pos (a - b)).ne'
   field_simp [hab, (Real.cosh_pos a).ne', (Real.cosh_pos b).ne']
 
-/-- In the `w_ξ = 0` specialization of Einstein's transverse motion law, `x'=0`
-and `η=w*t'` give longitudinal speed `v` and transverse speed `w/γ`.
-Here `y` is the unprimed transverse coordinate and equals the primed `η` by
-`boost_coordinates_three`. This statement treats the zero primed longitudinal
-velocity case of §5; the general `w_ξ ≠ 0` law is outside its scope. -/
+/-- For a subluminal boost `|v| < c`, the `w_ξ = 0` specialization of Einstein's
+transverse motion law has `x'=0` and `η=w*t'`, giving longitudinal speed `v` and
+transverse speed `w/γ`. Here `y` is the unprimed transverse coordinate and equals the
+primed `η` by `boost_coordinates_three`. This statement treats the zero primed
+longitudinal velocity case of §5; the general `w_ξ ≠ 0` law is outside its scope.
+
+The coordinate conclusions are `x=v*t` and `y=(w/γ)*t`, with
+`t'=γ*(t-v*x/c²)`, `c > 0` and `γ = 1/√(1-v²/c²)`. The hypotheses are
+`boostPosition c v t x=0` and `y=w*t'`; no bound on `w` is assumed. -/
 theorem transverse_worldline (c : SpeedOfLight) (v w t x y : ℝ) (hv : |v| < c)
     (hx : boostPosition c v t x = 0) (hy : y = w * boostTime c v t x) :
     x = v * t ∧ y = (w / γ (v / c)) * t := by
@@ -484,8 +591,13 @@ private lemma composite_rapidity (c : SpeedOfLight) (v w : ℝ)
   rw [speed_of_rapidity c v hv, speed_of_rapidity c w hw] at h
   simpa only [velocity, mul_neg, neg_div, sub_neg_eq_add] using h.symm
 
-/-- The time components of two successive collinear boosts equal the boost with
-Einstein's composed speed, not merely a composition of formal velocity fractions. -/
+/-- For subluminal boosts `|v| < c` and `|w| < c`, the time components of two
+successive collinear boosts equal the time component of the boost with Einstein's
+composed speed `(v+w)/(1+vw/c²)`.
+
+Precisely, `T_w(T_v(t,x),X_v(t,x))=T_V(t,x)`, where
+`T_s(t,x)=γ_s*(t-s*x/c²)`, `X_s(t,x)=γ_s*(x-s*t)`, `γ_s=1/√(1-s²/c²)`,
+`V=(v+w)/(1+v*w/c²)` and `c > 0`. -/
 theorem boostTime_composition (c : SpeedOfLight) (v w t x : ℝ)
     (hv : |v| < c) (hw : |w| < c) :
     boostTime c w (boostTime c v t x) (boostPosition c v t x) =
@@ -494,7 +606,13 @@ theorem boostTime_composition (c : SpeedOfLight) (v w t x : ℝ)
   simpa only [speed_of_rapidity c v hv, speed_of_rapidity c w hw,
     composite_rapidity c v w hv hw] using h
 
-/-- The position components of successive collinear boosts obey the same composition law. -/
+/-- For subluminal boosts `|v| < c` and `|w| < c`, the position components of two
+successive collinear boosts equal the position component of the boost with Einstein's
+composed speed `(v+w)/(1+vw/c²)`.
+
+Precisely, `X_w(T_v(t,x),X_v(t,x))=X_V(t,x)`, where
+`T_s(t,x)=γ_s*(t-s*x/c²)`, `X_s(t,x)=γ_s*(x-s*t)`, `γ_s=1/√(1-s²/c²)`,
+`V=(v+w)/(1+v*w/c²)` and `c > 0`. -/
 theorem boostPosition_composition (c : SpeedOfLight) (v w t x : ℝ)
     (hv : |v| < c) (hw : |w| < c) :
     boostPosition c w (boostTime c v t x) (boostPosition c v t x) =
