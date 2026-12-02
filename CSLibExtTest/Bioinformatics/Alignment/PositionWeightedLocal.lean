@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+import CSLibExt.Bioinformatics.Alignment.PositionWeightedLocal
 
 /-! # Local affine alignment on an arbitrary alphabet -/
 
-open Cslib.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+open Cslib.Bioinformatics.Alignment.PositionWeightedLocal
 
-namespace CSLibExtTest.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+namespace CSLibExtTest.Bioinformatics.Alignment.PositionWeightedLocal
 
 private def score (a b : Bool) : ℤ := if a = b then 3 else -5
 
@@ -32,4 +32,4 @@ private theorem labeled_score :
     tableMax (fun (a b : Bool × ℕ) => if a.1 = b.1 then (a.2 : ℤ) else -9) (-4) (-1)
       [(false, 1), (true, 7)] [(true, 3)] = 7 := by decide +kernel
 
-end CSLibExtTest.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+end CSLibExtTest.Bioinformatics.Alignment.PositionWeightedLocal

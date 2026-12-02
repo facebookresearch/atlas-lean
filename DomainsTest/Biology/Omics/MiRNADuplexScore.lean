@@ -195,4 +195,32 @@ private theorem headline_nonvacuous :
     rw [show duplexScore m t = 110 from perfect_proximal] at he
     exact (by decide : (111 : ℤ) ≠ 110) he
 
+-- The specification admits either of two tied competitors on the same input; the algorithm
+-- reports the first. Being a sublist of the ranked hits does not force the choice of winner.
+private theorem tied_reports :
+    let a := scored 1 50 110 (-18)
+    let b := scored 2 50 110 (-18)
+    let spec := PositionWeightedComplementarity [a, b] (fun _ => List.replicate 11 A)
+      (fun _ => List.replicate 11 U)
+    spec [a] ∧ spec [b] ∧ reportHits [a, b] = [a] := by
+  let a := scored 1 50 110 (-18)
+  let b := scored 2 50 110 (-18)
+  have first : reportHits [a, b] = [a] := by cbv
+  have honest := (reportHits_spec [a, b] (fun _ => List.replicate 11 A)
+    (fun _ => List.replicate 11 U) (by
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact perfect_proximal.symm
+      obtain rfl := List.mem_singleton.mp hx
+      exact perfect_proximal.symm)).1
+  rw [first] at honest
+  refine ⟨honest, ⟨?_, ?_, by simp, by simp⟩, first⟩
+  · intro x hx
+    refine ⟨(honest.1 x hx).1, (honest.1 x hx).2.1, fun _ => ?_⟩
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact Or.inr ⟨b, List.mem_singleton_self _, by decide +kernel, by decide +kernel⟩
+    · exact Or.inl hx
+  · rw [show rankedHits [a, b] = [a, b] by cbv]
+    exact (List.Sublist.refl [b]).cons a
+
 end DomainsTest.Biology.Omics.MiRNADuplexScore

@@ -16,21 +16,31 @@ public import CSLibExt.Bioinformatics.Alignment.SmithWaterman
 
 A substitution function on an arbitrary alphabet may read position labels carried by its inputs.
 Gap scores do not depend on these labels: a run of length `k ≥ 1` contributes `o + (k - 1) * e`.
-`localTable` maximizes the global Gotoh score over contiguous interval pairs. `tableMax` computes
-that same optimum using one suffix table with three continuation states and a stop at each cell.
-Both maxima are attained; neither optimality theorem assumes nonpositive gap scores.
+`localTable` uses Gotoh's global affine-gap score on each pair of contiguous intervals and takes
+the largest score. `tableMax` combines Gotoh's three states with Smith and Waterman's local
+stopping rule in one suffix table. Both maxima are attained, even for positive gap scores.
+
+Source: O. Gotoh, *An improved algorithm for matching biological sequences*,
+J. Mol. Biol. 162 (1982), 705–708.
+
+Source: T. F. Smith and M. S. Waterman, *Identification of common molecular subsequences*,
+J. Mol. Biol. 147 (1981), 195–197.
 -/
 
 @[expose] public section
 
-namespace Cslib.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+namespace Cslib.Bioinformatics.Alignment.PositionWeightedLocal
 
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Alignment
 
-/-- Local affine dynamic program on annotated strands: run the three-state Gotoh recurrence on
-pairs of contiguous intervals, then maximize. This compositional table reuses the verified
-per-interval recurrence; it does not claim a single quadratic pass over all intervals. -/
+/-- `localTable σ o e xs ys = max {G(u,v) | u infix of xs, v infix of ys}`, where
+`G(u,v) = Gotoh.gotohTab σ o e u v` is the global affine-gap optimum. Both intervals may be
+empty, so the maximum includes `G([],[]) = 0`. Each interval pair has its own global table.
+
+Source: O. Gotoh (1982), *An improved algorithm for matching biological sequences*.
+
+Source: T. F. Smith and M. S. Waterman (1981), *Identification of common molecular subsequences*. -/
 def localTable {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (xs ys : List α) : ℤ :=
   listMax ((infixPairs xs ys).map fun p => Gotoh.gotohTab σ o e p.1 p.2)
 
@@ -158,7 +168,9 @@ private theorem prefix_zero {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (p
     (xs ys : List α) : 0 ∈ PrefixScores σ o e p xs ys :=
   ⟨[], [], [], List.nil_prefix, List.nil_prefix, by simp [IsAlignment], rfl⟩
 
-/-- A continuation cell has one entry for each previous gap state, in Gotoh's order. -/
+/-- `Cell = ℤ × ℤ × ℤ`. For a pair of suffixes the triple `(M, X, Y)` gives the best
+continuation scores after no open gap (a start or a pair), a gap in the second strand, or a gap
+in the first strand, respectively. Each continuation may stop with score zero. -/
 abbrev Cell := ℤ × ℤ × ℤ
 
 private def val (t : Cell) : GapState → ℤ
@@ -166,10 +178,14 @@ private def val (t : Cell) : GapState → ℤ
   | .gapX => t.2.1
   | .gapY => t.2.2
 
-/-- Admit an immediate stop in each of the three continuation states. -/
+/-- `allowStop (M, X, Y) = (max 0 M, max 0 X, max 0 Y)`: stopping before the next column
+scores zero in every state. -/
 def allowStop (t : Cell) : Cell := (max 0 t.1, max 0 t.2.1, max 0 t.2.2)
 
-/-- Local boundary row. Only gaps in the first strand, or an immediate stop, are possible. -/
+/-- The row for an empty first strand contains one cell per suffix of the second, longest first.
+`firstCells o e [] = [(0, 0, 0)]`. If `r = firstCells o e ys` and `Y` is the third component
+of its first cell, then `firstCells o e (b :: ys) = allowStop (Y + o, Y + o, Y + e) :: r`:
+consuming `b` opens a gap in the first strand or extends one already open there. -/
 def firstCells {α : Type*} (o e : ℤ) : List α → List Cell
   | [] => [0]
   | _ :: ys =>
@@ -177,8 +193,12 @@ def firstCells {α : Type*} (o e : ℤ) : List α → List Cell
     let y := (row.headD 0).2.2
     allowStop (y + o, y + o, y + e) :: row
 
-/-- One row of local continuation scores. Each cell reuses the three-neighbor affine Gotoh
-step and admits the additional choice of stopping without consuming another residue. -/
+/-- The row for `a :: xs`, computed from the row for `xs`. For a second suffix `b :: ys`, let
+`D` be the no-gap score at `(xs, ys)` plus `σ a b`, `X` the gap-in-second score at
+`(xs, b :: ys)`, and `Y` the gap-in-first score at `(a :: xs, ys)`. The new cell is
+`allowStop (max D (max (X + o) (Y + o)), max D (max (X + e) (Y + o)),
+max D (max (X + o) (Y + e)))`. At the empty second suffix, with `X` from `(xs, [])`, the
+cell is `allowStop (X + o, X + e, X + o)`. Missing cells in the supplied row default to zero. -/
 def nextCells {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (a : α) :
     List α → List Cell → List Cell
   | [], prev => [allowStop (Gotoh.stepX o e (prev.headD 0))]
@@ -186,9 +206,10 @@ def nextCells {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (a : α) :
     let right := nextCells σ o e a ys prev.tail
     allowStop (Gotoh.step σ o e a b (prev.tail.headD 0) (prev.headD 0) (right.headD 0)) :: right
 
-/-- Three-state local affine table, over pairs of suffixes (longest first). A component is the
-best score obtainable starting here given the state of the previous column, with a zero-valued
-stop at every cell. Taking the maximum of the no-open-gap component permits any local start. -/
+/-- All suffix-pair cells, longest suffix first along both axes. With `R = scoreRows σ o e`,
+`R [] ys = [firstCells o e ys]`. If `rows = R xs ys`, then
+`R (a :: xs) ys = nextCells σ o e a ys (rows.headD []) :: rows`. Thus row `i`, column `j`
+holds the three continuation scores for `xs.drop i` and `ys.drop j` in the table `R xs ys`. -/
 def scoreRows {α : Type*} (σ : α → α → ℤ) (o e : ℤ) : List α → List α → List (List Cell)
   | [], ys => [firstCells o e ys]
   | a :: xs, ys =>
@@ -343,8 +364,14 @@ private theorem scoreRows_spec {α : Type*} (σ : α → α → ℤ) (o e : ℤ)
   | nil => simp [scoreRows, firstCells_spec σ]
   | cons a xs ih => rw [scoreRows, ih, tails_head, nextCells_spec, List.tails_cons, List.map_cons]
 
-/-- The largest no-open-gap entry in the shared local table. Each pair of suffixes uses one
-constant-size Gotoh step. The table has `(xs.length + 1) * (ys.length + 1)` entries. -/
+/-- `tableMax σ o e xs ys = max {M(i,j) | 0 ≤ i ≤ xs.length, 0 ≤ j ≤ ys.length}`, where
+`M(i,j)` is the first (no open gap) component of `scoreRows σ o e xs ys` at row `i`, column `j`.
+This lets an alignment start at any suffix pair, including the pair of empty suffixes. Each of
+the `(xs.length + 1) * (ys.length + 1)` cells uses a constant number of additions and comparisons.
+
+Source: O. Gotoh (1982), *An improved algorithm for matching biological sequences*.
+
+Source: T. F. Smith and M. S. Waterman (1981), *Identification of common molecular subsequences*. -/
 def tableMax {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (xs ys : List α) : ℤ :=
   listMax ((scoreRows σ o e xs ys).flatMap fun row => row.map Prod.fst)
 
@@ -395,4 +422,4 @@ theorem localTable_eq_swTab {α : Type*} (σ : α → α → ℤ) (g : ℤ) (hg 
   rw [SmithWaterman.swTab_eq_localScore _ _ hg]
   simp only [localTable, localScore, Gotoh.gotohTab_eq_nwScore _ _ _ g rfl rfl]
 
-end Cslib.Bioinformatics.SequenceAlignment.PositionWeightedLocal
+end Cslib.Bioinformatics.Alignment.PositionWeightedLocal
