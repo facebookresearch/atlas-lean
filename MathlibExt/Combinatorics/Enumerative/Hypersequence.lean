@@ -15,7 +15,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 The hypersequence of generation `r` of a sequence `a` iterates partial sums: `a^{(0)}_n = a_n`
 and `a^{(r+1)}_n = ∑_{k=0}^{n} a^{(r)}_k`. This module defines `hypersequence` and proves its
-defining recursion `hypersequence_succ` and the first value `hypersequence_one_zero`.
+defining equations `hypersequence_zero` and `hypersequence_succ`, and the first value
+`hypersequence_one_zero`.
 -/
 
 namespace MetaMathlibExt
@@ -35,12 +36,10 @@ public def hypersequence {R : Type*} [AddCommMonoid R] (a : ℕ → R) : ℕ →
   | 0, n => a n
   | r + 1, n => ∑ k ∈ range (n + 1), hypersequence a r k
 
-/-- **Weighted sums at hypersequence generation zero.** For a sequence $a$ and weights $w$,
-the weighted sum of the first $n+1$ generation-zero terms is $\sum_{k=0}^n w_k a_k$. -/
-public theorem sum_mul_hypersequence_zero {R : Type*} [AddCommMonoid R] [Mul R]
-    (a w : ℕ → R) (n : ℕ) :
-    ∑ k ∈ range (n + 1), w k * hypersequence a 0 k = ∑ k ∈ range (n + 1), w k * a k := by
-  simp only [hypersequence]
+/-- **Generation zero of a hypersequence.** For any sequence in an additive commutative
+monoid, its generation-zero value at $n$ is the original sequence value at $n$. -/
+public theorem hypersequence_zero {R : Type*} [AddCommMonoid R] (a : ℕ → R) (n : ℕ) :
+    hypersequence a 0 n = a n := rfl
 
 /-- **Each hypersequence generation sums the previous one.** Let $(a_n)$ be a sequence in an
 additive commutative monoid and let $a^{(r)}_n$ denote its hypersequence of generation $r$. For
