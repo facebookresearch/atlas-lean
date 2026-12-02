@@ -27,6 +27,8 @@
 - [SHORT SYNCHRONIZING WORD as a decision problem](short-synchronizing-word-dec.md)
 - [Feasible instances of SHORT SYNCHRONIZING WORD](short-synchronizing-word-feasible.md)
 - [Instances of SHORT SYNCHRONIZING WORD](short-synchronizing-word-instance.md)
+- [SAT reduces to SHORT SYNCHRONIZING WORD](sat-dec-poly-many-one-red-short-synchron.md)
+- [SHORT SYNCHRONIZING WORD belongs to NP](short-synchronizing-word-mem-np.md)
 - [SHORT SYNCHRONIZING WORD is NP-complete](short-synchronizing-word-np-complete.md)
 - [Number of strings of bounded length](strings-up-to.md)
 - [Nondeterministic automaton given by automaton data](to-encoded-nfa.md)
