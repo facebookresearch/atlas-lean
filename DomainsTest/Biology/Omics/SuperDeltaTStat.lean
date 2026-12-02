@@ -72,8 +72,13 @@ private theorem repeated_reference_at_cutoff :
   have clean : scores [1, 2] = [3, -3] := by norm_num [scores, referenceScores, h₁, h₂]
   have repeated : scores [1, 2, 1] = [3, -3] := by norm_num [scores, referenceScores, h₁, h₂]
   rw [clean, repeated]
-  norm_num [foldTrimMedian, retainedScores, List.insertionSort_cons, List.orderedInsert_cons,
-    List.take, mul_comm]
+  norm_num [foldTrimMedian, trimmedMedian, retainedScores, List.insertionSort_cons,
+    List.orderedInsert_cons, List.take, mul_comm]
+
+-- After dropping 9, the signed scores 1, 2, 6 have mean 3, not their median 2.
+private theorem calibrated_mean : foldTrimMean 1 [1, 2, 6, 9] = some (3 * Real.sqrt 2) := by
+  norm_num [foldTrimMean, trimmedMean, retainedScores, List.insertionSort_cons,
+    List.orderedInsert_cons, List.take, mul_comm]
 
 -- Empty group A: the totalized formulas can return nonzero numbers, not valid tests.
 private theorem empty_group_nonzero :

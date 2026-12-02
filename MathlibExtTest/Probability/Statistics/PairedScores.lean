@@ -21,19 +21,20 @@ open ProbabilityTheory ProbabilityTheory.PairedScores MathlibExt.Probability.Fin
 private theorem retained : retainedScores 1 [-20, -1, 3, 7, -2] = [-2, -1, 3, 7] := by
   norm_num [retainedScores, List.insertionSort_cons, List.orderedInsert_cons, List.take]
 
-private theorem trimmed_median : foldTrimMedian 1 [-20, -1, 3, 7, -2] = some (Real.sqrt 2) := by
-  rw [foldTrimMedian, retained]
+private theorem trimmed_median : trimmedMedian 1 [-20, -1, 3, 7, -2] = some 1 := by
+  rw [trimmedMedian, retained]
   norm_num
 
-private theorem trimmed_mean : foldTrimMean 1 [-20, -1, 3, 7, -2] = some (Real.sqrt 2 * (7 / 4)) := by
-  rw [foldTrimMean, retained]
+private theorem trimmed_mean : trimmedMean 1 [-20, -1, 3, 7, -2] = some (7 / 4) := by
+  rw [trimmedMean, retained]
   norm_num
 
 -- Equal magnitudes at the cutoff: keep the earlier entry in the panel.
 private theorem cutoff_tie : retainedScores 1 [(-5 : ℝ), 5, 1] = [-5, 1] := by
   norm_num [retainedScores, List.insertionSort_cons, List.orderedInsert_cons, List.take]
 
-private theorem empty_panel : foldTrimMedian 1 [9] = none := by simp [foldTrimMedian, retainedScores]
+private theorem empty_panel : trimmedMedian 1 [9] = none ∧ trimmedMean 1 [9] = none := by
+  simp [trimmedMedian, trimmedMean, retainedScores]
 
 -- Here both samples vary, but their difference is constant: the covariance term cancels both variances.
 private theorem constant_differences :
