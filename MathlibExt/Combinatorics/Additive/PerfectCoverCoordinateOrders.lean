@@ -60,12 +60,11 @@ private theorem exists_addOrderOf_of_isPerfectMCover_zmod {n m : ℕ} {ι : Type
   let subsetSum (I : Finset ι) := ∑ i ∈ I, s i
   have hsum : ∑ I : Finset ι, χ (subsetSum I) = 0 := by
     -- Regroup the subset sum by its value, retaining the multiplicity of each fiber.
-    rw [← Finset.sum_fiberwise' Finset.univ subsetSum χ]
-    change (∑ x, ∑ _I ∈ Finset.univ.filter (fun I => subsetSum I = x), χ x) = 0
-    simp only [Finset.sum_const, nsmul_eq_mul]
-    change (∑ x, (coverCount s x : ℂ) * χ x) = 0
-    have hcount (x : ZMod (2 ^ n)) : coverCount s x = m := hs x
-    simp only [hcount, ← Finset.mul_sum, AddChar.sum_eq_zero_iff_ne_zero.mpr hχne, mul_zero]
+    rw [sum_subsetSum_eq_sum_coverCount s χ]
+    have hcount (x : ZMod (2 ^ n)) : coverCount s x = m :=
+      (isPerfectMCover_iff_coverCount _ _).mp hs x
+    simp only [hcount, nsmul_eq_mul, ← Finset.mul_sum, AddChar.sum_eq_zero_iff_ne_zero.mpr hχne,
+      mul_zero]
   have hprod : ∏ i, (1 + χ (s i)) = 0 := by
     rw [Finset.prod_one_add, Finset.powerset_univ, ← hsum]
     apply Finset.sum_congr rfl
