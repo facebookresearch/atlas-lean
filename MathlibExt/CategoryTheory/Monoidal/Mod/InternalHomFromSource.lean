@@ -130,9 +130,8 @@ noncomputable abbrev internalHom (M : Mod C A) : Mod C A ⥤ Mod C A :=
   internalHomFromSource M
 
 /-- Compatibility evaluation law for the source scalar action. -/
-@[deprecated whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι
+@[reassoc, deprecated whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι
   (since := "2026-12-02")]
-@[reassoc]
 lemma whiskerLeft_internalHom_smul_comp_uncurry_ihomι (M N : Mod C A) :
     M.X ◁ ((internalHom M).obj N).mod.smul ≫ uncurry (ihomι M N) =
       (α_ M.X A _).inv ≫ ((β_ A M.X).inv ≫ γ[A, M.X]) ▷ _ ≫ uncurry (ihomι M N) :=
