@@ -25,12 +25,20 @@ The physical model has `k_B > 0`, `T > 0`, and arbitrary real `Ω`. Free energy 
 Both formulas are total in Lean. Endpoint or exterior values of the chemical-potential
 formula are not thermodynamic potentials. The sign results use just `0 < k_B * T`.
 
+In Bazant's Lecture 11, Eq. (3) as printed omits the factor of `2` before `artanh(2x - 1)`.
+Eq. (2) and the dimensionless model give `log(x/(1-x)) = 2 artanh(2x - 1)` on `(0,1)`,
+as used in `chemPot_eq_artanh`.
+
 ## References
 
+* M. Z. Bazant, *Theory of Chemical Kinetics and Charge Transfer Based on Nonequilibrium
+  Thermodynamics*, [Acc. Chem. Res. **46** (2013), 1144–1160](https://doi.org/10.1021/ar300145c)
+  ([preprint](https://arxiv.org/abs/1208.1587v5)). Eqs. (59)–(60) give the regular-solution
+  free energy and chemical potential; the article also gives the critical temperature
+  `T_c = Ω / (2 k_B)`.
 * M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014),
-  Lecture 8, §1, Eqs. (8)–(9), and Lecture 11, Eqs. (1)–(3).
-* M. Z. Bazant, *Theory of chemical kinetics and charge transfer based on nonequilibrium
-  thermodynamics*, [arXiv:1208.1587v5](https://arxiv.org/abs/1208.1587v5), Eqs. (59)–(60).
+  Lecture 8, §1, Eqs. (8)–(9); see also Lecture 11, §§1.2 and 1.4, for the regular-solution
+  formulas and the critical temperature, respectively.
 -/
 
 @[expose] public section
@@ -42,95 +50,96 @@ open scoped Topology
 
 /-- Free energy per site of a homogeneous intercalation host, relative to a linear reference:
 `Ω x(1-x) + k_B T [x log x + (1-x) log(1-x)]`. The physical parameters are `k_B > 0`, `T > 0`,
-`Ω ∈ ℝ` and `0 ≤ x ≤ 1`, including pure phases by `0 log 0 = 0`. The formula is total on `ℝ`.
-On `0 < x < 1` its derivative is the relative chemical potential `regularSolutionChemPot`.
+`Ω ∈ ℝ` and `0 ≤ x ≤ 1`, including pure phases by `0 log 0 = 0`. Outside the physical interval,
+the formula uses Lean's total logarithm: `Real.log x = Real.log |x|` and `Real.log 0 = 0`.
 Setting `Ω = 0` gives the ideal lattice gas. -/
-noncomputable def regularSolutionFreeEnergy (Ω k_B T x : ℝ) : ℝ :=
+noncomputable def freeEnergy (Ω k_B T x : ℝ) : ℝ :=
   Ω * x * (1 - x) + k_B * T * (x * Real.log x + (1 - x) * Real.log (1 - x))
 
-/-- Relative chemical potential `Ω(1-2x) + k_B T log(x/(1-x))`. The formula is total, but
-only `0 < x < 1`, with `k_B > 0`, `T > 0` and real `Ω`, describes a physical chemical
-potential. In particular its totalized endpoint values do not describe the crowding limits. -/
-noncomputable def regularSolutionChemPot (Ω k_B T x : ℝ) : ℝ :=
+/-- The formula `Ω(1-2x) + k_B T log(x/(1-x))` for the relative chemical potential.
+On `0 < x < 1`, `hasDerivAt_freeEnergy` identifies it as the derivative of `freeEnergy`.
+Outside that interval the formula still uses `Real.log x = Real.log |x|` and `Real.log 0 = 0`.
+In particular, `chemPot Ω k_B T 0 = Ω` and `chemPot Ω k_B T 1 = -Ω` are totalized values,
+not physical crowding limits. -/
+noncomputable def chemPot (Ω k_B T x : ℝ) : ℝ :=
   Ω * (1 - 2 * x) + k_B * T * Real.log (x / (1 - x))
 
 /-- For all real arguments, `g` equals `Ω x(1-x) - k_B T binEntropy(x)`. In the physical
 regime `k_B > 0`, `T > 0` and `0 ≤ x ≤ 1`, `k_B * Real.binEntropy x` is the binary mixing
 entropy per site, so `g` is the interaction energy minus temperature times that entropy. -/
 theorem freeEnergy_eq_sub_binEntropy (Ω k_B T x : ℝ) :
-    regularSolutionFreeEnergy Ω k_B T x = Ω * x * (1 - x) - k_B * T * Real.binEntropy x := by
-  rw [regularSolutionFreeEnergy, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub,
+    freeEnergy Ω k_B T x = Ω * x * (1 - x) - k_B * T * Real.binEntropy x := by
+  rw [freeEnergy, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub,
     Real.negMulLog_def]
   ring
 
 /-- The empty host has zero reference free energy for all real parameters. -/
-@[simp] theorem freeEnergy_zero (Ω k_B T : ℝ) : regularSolutionFreeEnergy Ω k_B T 0 = 0 := by
-  simp [regularSolutionFreeEnergy]
+@[simp] theorem freeEnergy_zero (Ω k_B T : ℝ) : freeEnergy Ω k_B T 0 = 0 := by
+  simp [freeEnergy]
 
 /-- The full host has zero reference free energy for all real parameters. -/
-@[simp] theorem freeEnergy_one (Ω k_B T : ℝ) : regularSolutionFreeEnergy Ω k_B T 1 = 0 := by
-  simp [regularSolutionFreeEnergy]
+@[simp] theorem freeEnergy_one (Ω k_B T : ℝ) : freeEnergy Ω k_B T 1 = 0 := by
+  simp [freeEnergy]
 
 /-- Particle–hole exchange leaves `g` invariant. The identity holds for every real filling
 and all real parameters; the physical symmetry exchanges fillings in `[0,1]`. -/
 theorem freeEnergy_one_sub (Ω k_B T x : ℝ) :
-    regularSolutionFreeEnergy Ω k_B T (1 - x) = regularSolutionFreeEnergy Ω k_B T x := by
+    freeEnergy Ω k_B T (1 - x) = freeEnergy Ω k_B T x := by
   simp only [freeEnergy_eq_sub_binEntropy, Real.binEntropy_one_sub, sub_sub_cancel]
   ring
 
 /-- At half filling the free energy is `Ω/4 - k_B T log 2` for all real parameters. -/
 theorem freeEnergy_half (Ω k_B T : ℝ) :
-    regularSolutionFreeEnergy Ω k_B T (1 / 2) = Ω / 4 - k_B * T * Real.log 2 := by
+    freeEnergy Ω k_B T (1 / 2) = Ω / 4 - k_B * T * Real.log 2 := by
   rw [freeEnergy_eq_sub_binEntropy, one_div, Real.binEntropy_two_inv]
   ring
 
-/-- On the physical filling interval `(0,1)`, the chemical potential reverses sign under
-particle–hole exchange, for arbitrary real model parameters. -/
-theorem chemPot_one_sub (Ω k_B T : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
-    regularSolutionChemPot Ω k_B T (1 - x) = -regularSolutionChemPot Ω k_B T x := by
-  have hv := (sub_pos.mpr hx.2).ne'
-  simp only [regularSolutionChemPot, sub_sub_cancel, Real.log_div hv hx.1.ne',
-    Real.log_div hx.1.ne' hv]
+/-- Particle–hole exchange reverses the sign of the totalized chemical-potential formula for
+every real filling `x` and all real parameters. -/
+theorem chemPot_one_sub (Ω k_B T x : ℝ) :
+    chemPot Ω k_B T (1 - x) = -chemPot Ω k_B T x := by
+  simp only [chemPot, sub_sub_cancel]
+  rw [← inv_div x (1 - x), Real.log_inv]
   ring
 
 /-- The relative chemical potential vanishes at half filling for all real parameters. -/
-theorem chemPot_half (Ω k_B T : ℝ) : regularSolutionChemPot Ω k_B T (1 / 2) = 0 := by
-  norm_num [regularSolutionChemPot]
+theorem chemPot_half (Ω k_B T : ℝ) : chemPot Ω k_B T (1 / 2) = 0 := by
+  norm_num [chemPot]
 
 /-- At every interior filling and for arbitrary real parameters, the potential equals
 `Ω(1-2x) + 2 k_B T artanh(2x-1)`. The argument of `artanh` lies in `(-1,1)`. -/
 theorem chemPot_eq_artanh (Ω k_B T : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
-    regularSolutionChemPot Ω k_B T x = Ω * (1 - 2 * x) + 2 * k_B * T * Real.artanh (2 * x - 1) := by
+    chemPot Ω k_B T x = Ω * (1 - 2 * x) + 2 * k_B * T * Real.artanh (2 * x - 1) := by
   have hy : 2 * x - 1 ∈ Icc (-1) 1 := ⟨by linarith [hx.1], by linarith [hx.2]⟩
   have hr : (1 + (2 * x - 1)) / (1 - (2 * x - 1)) = x / (1 - x) := by
     rw [show 1 + (2 * x - 1) = 2 * x by ring, show 1 - (2 * x - 1) = 2 * (1 - x) by ring]
     exact mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)
-  rw [regularSolutionChemPot, Real.artanh_eq_half_log hy, hr]
+  rw [chemPot, Real.artanh_eq_half_log hy, hr]
   ring
 
 /-- With no interaction the formula reduces to `k_B T log(x/(1-x))` for every real argument;
 this is the ideal lattice-gas chemical potential only at physical interior fillings. -/
 @[simp] theorem chemPot_ideal (k_B T x : ℝ) :
-    regularSolutionChemPot 0 k_B T x = k_B * T * Real.log (x / (1 - x)) := by
-  simp [regularSolutionChemPot]
+    chemPot 0 k_B T x = k_B * T * Real.log (x / (1 - x)) := by
+  simp [chemPot]
 
 /-- At interior filling and positive thermal energy, the ideal activity `exp(μ/(k_B T))`
 is the particle-to-vacancy ratio `x/(1-x)`. -/
 theorem ideal_activity {k_B T x : ℝ} (hT : 0 < k_B * T) (hx : x ∈ Ioo 0 1) :
-    Real.exp (regularSolutionChemPot 0 k_B T x / (k_B * T)) = x / (1 - x) := by
+    Real.exp (chemPot 0 k_B T x / (k_B * T)) = x / (1 - x) := by
   rw [chemPot_ideal, mul_div_cancel_left₀ _ hT.ne', Real.exp_log (div_pos hx.1 (sub_pos.mpr hx.2))]
 
 /-- At positive thermal energy and `0 < x < 1`, the ideal activity coefficient relative to
 filling, `exp(μ/(k_B T))/x`, equals the reciprocal vacancy fraction. -/
 theorem ideal_activityCoeff {k_B T x : ℝ} (hT : 0 < k_B * T) (hx : x ∈ Ioo 0 1) :
-    Real.exp (regularSolutionChemPot 0 k_B T x / (k_B * T)) / x = 1 / (1 - x) := by
+    Real.exp (chemPot 0 k_B T x / (k_B * T)) / x = 1 / (1 - x) := by
   rw [ideal_activity hT hx]
   field_simp [hx.1.ne']
 
 /-- For positive thermal energy, the ideal activity coefficient diverges to positive infinity
 as the host approaches full occupancy from below. No endpoint value is asserted. -/
 theorem tendsto_ideal_activityCoeff {k_B T : ℝ} (hT : 0 < k_B * T) :
-    Tendsto (fun x ↦ Real.exp (regularSolutionChemPot 0 k_B T x / (k_B * T)) / x)
+    Tendsto (fun x ↦ Real.exp (chemPot 0 k_B T x / (k_B * T)) / x)
       (𝓝[<] 1) atTop := by
   have hv : Tendsto (fun x : ℝ ↦ 1 - x) (𝓝[<] 1) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
@@ -144,19 +153,19 @@ theorem tendsto_ideal_activityCoeff {k_B T : ℝ} (hT : 0 < k_B * T) :
 /-- At each interior filling `x` and for arbitrary real parameters, the derivative of the
 per-site free energy is the relative chemical potential. -/
 theorem hasDerivAt_freeEnergy (Ω k_B T : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
-    HasDerivAt (regularSolutionFreeEnergy Ω k_B T) (regularSolutionChemPot Ω k_B T x) x := by
+    HasDerivAt (freeEnergy Ω k_B T) (chemPot Ω k_B T x) x := by
   have hi := hasDerivAt_id' x
   have hm := ((hi.const_mul Ω).fun_mul (hi.const_sub 1)).fun_sub
     ((Real.hasDerivAt_binEntropy hx.1.ne' hx.2.ne).const_mul (k_B * T))
   refine (hm.congr_deriv ?_).congr_of_eventuallyEq
     (Eventually.of_forall (freeEnergy_eq_sub_binEntropy Ω k_B T))
-  rw [regularSolutionChemPot, Real.log_div hx.1.ne' (sub_pos.mpr hx.2).ne']
+  rw [chemPot, Real.log_div hx.1.ne' (sub_pos.mpr hx.2).ne']
   ring
 
 /-- At every interior filling, for arbitrary real parameters, the chemical-potential slope
 is `-2 Ω + k_B T/(x(1-x))`. The denominator is positive throughout this interval. -/
 theorem hasDerivAt_chemPot (Ω k_B T : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
-    HasDerivAt (regularSolutionChemPot Ω k_B T) (-2 * Ω + k_B * T / (x * (1 - x))) x := by
+    HasDerivAt (chemPot Ω k_B T) (-2 * Ω + k_B * T / (x * (1 - x))) x := by
   have hi := hasDerivAt_id' x
   have hv := (sub_pos.mpr hx.2).ne'
   have hr := ((hi.fun_div (hi.const_sub 1) hv).log (div_ne_zero hx.1.ne' hv)).const_mul (k_B * T)
@@ -167,14 +176,14 @@ theorem hasDerivAt_chemPot (Ω k_B T : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
 /-- For arbitrary real parameters and `0 < x < 1`, the actual second derivative of `g`
 equals the chemical-potential slope `-2 Ω + k_B T/(x(1-x))`. -/
 theorem deriv_deriv_freeEnergy (Ω k_B T : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
-    deriv (deriv (regularSolutionFreeEnergy Ω k_B T)) x = -2 * Ω + k_B * T / (x * (1 - x)) := by
-  have he : EqOn (deriv (regularSolutionFreeEnergy Ω k_B T)) (regularSolutionChemPot Ω k_B T)
+    deriv (deriv (freeEnergy Ω k_B T)) x = -2 * Ω + k_B * T / (x * (1 - x)) := by
+  have he : EqOn (deriv (freeEnergy Ω k_B T)) (chemPot Ω k_B T)
       (Ioo 0 1) := fun _ hy ↦ (hasDerivAt_freeEnergy Ω k_B T hy).deriv
   exact (he.deriv isOpen_Ioo hx).trans (hasDerivAt_chemPot Ω k_B T hx).deriv
 
 /-- For any real parameters, the chemical-potential slope at half filling is `4 k_B T - 2 Ω`. -/
 theorem deriv_chemPot_half (Ω k_B T : ℝ) :
-    deriv (regularSolutionChemPot Ω k_B T) (1 / 2) = 4 * k_B * T - 2 * Ω := by
+    deriv (chemPot Ω k_B T) (1 / 2) = 4 * k_B * T - 2 * Ω := by
   rw [(hasDerivAt_chemPot Ω k_B T (x := 1 / 2) (by constructor <;> norm_num)).deriv]
   ring
 
@@ -182,9 +191,10 @@ private lemma filling_product_lt {x : ℝ} (hx : x ≠ 1 / 2) : x * (1 - x) < 1 
   nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hx)]
 
 /-- At positive thermal energy, `4 k_B T - 2 Ω` is a lower bound for the slope at every
-interior filling, attained at half filling. No sign restriction on `Ω` is needed. -/
+interior filling; `deriv_chemPot_half` gives its value at half filling. No sign restriction on
+`Ω` is needed. -/
 theorem deriv_chemPot_half_le (Ω : ℝ) {k_B T x : ℝ} (hT : 0 < k_B * T) (hx : x ∈ Ioo 0 1) :
-    4 * k_B * T - 2 * Ω ≤ deriv (regularSolutionChemPot Ω k_B T) x := by
+    4 * k_B * T - 2 * Ω ≤ deriv (chemPot Ω k_B T) x := by
   rw [(hasDerivAt_chemPot Ω k_B T hx).deriv]
   have h := div_le_div_of_nonneg_left (b := 1 / 4) hT.le (mul_pos hx.1 (sub_pos.mpr hx.2))
     (by linarith only [four_mul_le_sq_add x (1 - x)])
@@ -193,38 +203,38 @@ theorem deriv_chemPot_half_le (Ω : ℝ) {k_B T x : ℝ} (hT : 0 < k_B * T) (hx 
 /-- At positive thermal energy and any interior filling other than `1/2`, the slope is strictly
 greater than its half-filling value `4 k_B T - 2 Ω`, for arbitrary real `Ω`. -/
 theorem deriv_chemPot_half_lt (Ω : ℝ) {k_B T x : ℝ} (hT : 0 < k_B * T) (hx : x ∈ Ioo 0 1)
-    (hne : x ≠ 1 / 2) : 4 * k_B * T - 2 * Ω < deriv (regularSolutionChemPot Ω k_B T) x := by
+    (hne : x ≠ 1 / 2) : 4 * k_B * T - 2 * Ω < deriv (chemPot Ω k_B T) x := by
   rw [(hasDerivAt_chemPot Ω k_B T hx).deriv]
   have h := div_lt_div_of_pos_left hT (mul_pos hx.1 (sub_pos.mpr hx.2)) (filling_product_lt hne)
   linarith
 
 /-- For positive thermal energy and `Ω ≤ 2 k_B T`, the slope is nonnegative on `(0,1)`. -/
 theorem deriv_chemPot_nonneg {Ω k_B T x : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2 * k_B * T)
-    (hx : x ∈ Ioo 0 1) : 0 ≤ deriv (regularSolutionChemPot Ω k_B T) x := by
+    (hx : x ∈ Ioo 0 1) : 0 ≤ deriv (chemPot Ω k_B T) x := by
   linarith [deriv_chemPot_half_le Ω hT hx]
 
 /-- For positive thermal energy and `Ω < 2 k_B T`, the slope is positive at every interior
 filling, including `1/2`. -/
 theorem deriv_chemPot_pos {Ω k_B T x : ℝ} (hT : 0 < k_B * T) (hΩ : Ω < 2 * k_B * T)
-    (hx : x ∈ Ioo 0 1) : 0 < deriv (regularSolutionChemPot Ω k_B T) x := by
+    (hx : x ∈ Ioo 0 1) : 0 < deriv (chemPot Ω k_B T) x := by
   linarith [deriv_chemPot_half_le Ω hT hx]
 
 /-- At positive thermal energy and `Ω ≤ 2 k_B T`, the slope is strictly positive at every
 interior filling other than `1/2`, even at the threshold interaction. -/
 theorem deriv_chemPot_pos_of_ne_half {Ω k_B T x : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2 * k_B * T)
-    (hx : x ∈ Ioo 0 1) (hne : x ≠ 1 / 2) : 0 < deriv (regularSolutionChemPot Ω k_B T) x := by
+    (hx : x ∈ Ioo 0 1) (hne : x ≠ 1 / 2) : 0 < deriv (chemPot Ω k_B T) x := by
   linarith [deriv_chemPot_half_lt Ω hT hx hne]
 
 /-- For positive thermal energy and `Ω ≤ 2 k_B T`, the chemical potential is strictly
 increasing on `(0,1)`. At equality its zero slope at half filling does not spoil strictness. -/
 theorem strictMonoOn_chemPot {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2 * k_B * T) :
-    StrictMonoOn (regularSolutionChemPot Ω k_B T) (Ioo 0 1) := by
+    StrictMonoOn (chemPot Ω k_B T) (Ioo 0 1) := by
   -- On a closed subinterval on either side, every interior point has strictly positive slope.
   have step {a b : ℝ} (ha : a ∈ Ioo 0 1) (hb : b ∈ Ioo 0 1) (hab : a < b)
       (side : b ≤ 1 / 2 ∨ 1 / 2 ≤ a) :
-      regularSolutionChemPot Ω k_B T a < regularSolutionChemPot Ω k_B T b := by
+      chemPot Ω k_B T a < chemPot Ω k_B T b := by
     have hI : Icc a b ⊆ Ioo 0 1 := Icc_subset_Ioo ha.1 hb.2
-    have hm : StrictMonoOn (regularSolutionChemPot Ω k_B T) (Icc a b) := by
+    have hm : StrictMonoOn (chemPot Ω k_B T) (Icc a b) := by
       apply strictMonoOn_of_deriv_pos (convex_Icc a b)
         (fun x hx ↦ (hasDerivAt_chemPot Ω k_B T (hI hx)).continuousAt.continuousWithinAt)
       rw [interior_Icc]
@@ -242,9 +252,9 @@ theorem strictMonoOn_chemPot {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2
 /-- For positive thermal energy and `Ω ≤ 2 k_B T`, the per-site free energy is strictly convex
 on the full physical filling interval `[0,1]`, including at the threshold interaction. -/
 theorem strictConvexOn_freeEnergy_Icc {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2 * k_B * T) :
-    StrictConvexOn ℝ (Icc 0 1) (regularSolutionFreeEnergy Ω k_B T) := by
+    StrictConvexOn ℝ (Icc 0 1) (freeEnergy Ω k_B T) := by
   apply StrictMonoOn.strictConvexOn_of_deriv (convex_Icc 0 1)
-  · simp_rw [show regularSolutionFreeEnergy Ω k_B T =
+  · simp_rw [show freeEnergy Ω k_B T =
         (fun x ↦ Ω * x * (1 - x) - k_B * T * Real.binEntropy x) from
         funext (freeEnergy_eq_sub_binEntropy Ω k_B T)]
     fun_prop
@@ -252,23 +262,10 @@ theorem strictConvexOn_freeEnergy_Icc {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ :
     exact (strictMonoOn_chemPot hT hΩ).congr fun _ hx ↦
       (hasDerivAt_freeEnergy Ω k_B T hx).deriv.symm
 
-/-- For positive thermal energy and `Ω ≤ 2 k_B T`, the free energy is strictly convex on the
-interior physical interval, where it is differentiable. -/
-theorem strictConvexOn_freeEnergy {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2 * k_B * T) :
-    StrictConvexOn ℝ (Ioo 0 1) (regularSolutionFreeEnergy Ω k_B T) :=
-  (strictConvexOn_freeEnergy_Icc hT hΩ).subset Ioo_subset_Icc_self (convex_Ioo 0 1)
-
-/-- At positive thermal energy the ideal (`Ω = 0`) chemical potential is strictly increasing
-and the ideal free energy strictly convex, both on `(0,1)`. -/
-theorem ideal_strictMonoOn_strictConvexOn {k_B T : ℝ} (hT : 0 < k_B * T) :
-    StrictMonoOn (regularSolutionChemPot 0 k_B T) (Ioo 0 1) ∧
-      StrictConvexOn ℝ (Ioo 0 1) (regularSolutionFreeEnergy 0 k_B T) :=
-  ⟨strictMonoOn_chemPot hT (by linarith), strictConvexOn_freeEnergy hT (by linarith)⟩
-
 /-- Above the interaction threshold, the slope at half filling is negative. Algebraically
 `2 k_B T < Ω` suffices; physical use also has positive thermal energy. -/
 theorem deriv_chemPot_half_neg {Ω k_B T : ℝ} (hΩ : 2 * k_B * T < Ω) :
-    deriv (regularSolutionChemPot Ω k_B T) (1 / 2) < 0 := by
+    deriv (chemPot Ω k_B T) (1 / 2) < 0 := by
   rw [deriv_chemPot_half]
   linarith
 
@@ -276,7 +273,7 @@ theorem deriv_chemPot_half_neg {Ω k_B T : ℝ} (hΩ : 2 * k_B * T < Ω) :
 half filling. For `k_B > 0`, `T > 0` and interior fillings `0 < x < 1` in that neighborhood,
 this negative curvature describes a local spinodal instability of the homogeneous host. -/
 theorem curvature_neg_near_half {Ω k_B T : ℝ} (hΩ : 2 * k_B * T < Ω) :
-    ∀ᶠ x : ℝ in 𝓝 (1 / 2), deriv (deriv (regularSolutionFreeEnergy Ω k_B T)) x < 0 := by
+    ∀ᶠ x : ℝ in 𝓝 (1 / 2), deriv (deriv (freeEnergy Ω k_B T)) x < 0 := by
   have hc : ContinuousAt (fun x : ℝ ↦ -2 * Ω + k_B * T / (x * (1 - x))) (1 / 2) := by
     fun_prop (disch := norm_num)
   have hm : (1 / 2 : ℝ) ∈ Ioo 0 1 := by constructor <;> norm_num
@@ -290,11 +287,11 @@ containing `1/2`, including `(0,1)` itself. This is a local loss of convexity, n
 a negative slope at one unspecified composition. No separate sign assumptions are needed. -/
 theorem not_convexOn_freeEnergy_of_supercritical {Ω k_B T a b : ℝ} (hΩ : 2 * k_B * T < Ω)
     (hab : Ioo a b ⊆ Ioo (0 : ℝ) 1) (hm : (1 / 2 : ℝ) ∈ Ioo a b) :
-    ¬ ConvexOn ℝ (Ioo a b) (regularSolutionFreeEnergy Ω k_B T) := by
+    ¬ ConvexOn ℝ (Ioo a b) (freeEnergy Ω k_B T) := by
   intro hconv
   have hd := hconv.monotoneOn_deriv fun x hx ↦
     (hasDerivAt_freeEnergy Ω k_B T (hab hx)).differentiableAt
-  have hmono : MonotoneOn (regularSolutionChemPot Ω k_B T) (Ioo a b) :=
+  have hmono : MonotoneOn (chemPot Ω k_B T) (Ioo a b) :=
     hd.congr fun x hx ↦ (hasDerivAt_freeEnergy Ω k_B T (hab hx)).deriv
   have hn := hmono.derivWithin_nonneg (x := 1 / 2)
   rw [derivWithin_of_mem_nhds (isOpen_Ioo.mem_nhds hm)] at hn
