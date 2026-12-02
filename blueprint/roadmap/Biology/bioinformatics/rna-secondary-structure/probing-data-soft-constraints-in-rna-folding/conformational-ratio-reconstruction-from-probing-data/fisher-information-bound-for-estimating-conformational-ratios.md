@@ -20,7 +20,7 @@ The reactivities are independent, so the Fisher information about $p$ is additiv
 
 ## Proof depends on
 
-- [Cramér–Rao inequality with minimal hypotheses](../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-general.md)
+- [Cramér–Rao inequality with minimal hypotheses](../../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-general.md)
 
 ## Sources
 

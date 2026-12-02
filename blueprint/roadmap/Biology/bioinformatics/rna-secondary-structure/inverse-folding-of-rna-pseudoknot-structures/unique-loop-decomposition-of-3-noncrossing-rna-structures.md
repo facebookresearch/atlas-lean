@@ -17,7 +17,7 @@ Uniqueness is what makes loop-based free energies well defined for pseudoknotted
 
 ## Depends on
 
-- [Exponential growth rate of k-noncrossing RNA structures](../asymptotic-enumeration-of-k-noncrossing-rna-structures/exponential-growth-rate-of-k-noncrossing-rna-structures.md)
+- [Exponential growth rate of k-noncrossing RNA structures](../penner-waterman-poset-of-k-noncrossing-rna-structures/asymptotic-enumeration-of-k-noncrossing-rna-structures/exponential-growth-rate-of-k-noncrossing-rna-structures.md)
 
 ## Sources
 
