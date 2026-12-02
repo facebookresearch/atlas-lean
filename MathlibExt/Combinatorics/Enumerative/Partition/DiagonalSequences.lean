@@ -10,9 +10,9 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
+public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Interval.Finset.Basic
-import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
@@ -354,7 +354,10 @@ private theorem countP_parts_eq_colLen {n : ℕ} (p : Nat.Partition n) (j : ℕ)
   simp only [mem_filter, mem_range, Nat.succ_le_iff, ← mem_iff_lt_rowLen, ← mem_iff_lt_colLen]
   exact ⟨And.right, fun h => ⟨μ.up_left_mem le_rfl (Nat.zero_le _) h, h⟩⟩
 
-private theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
+/-- **Successor diagonal as a cell count.** For a partition `p` of `n`, the diagonal at
+index `k + 1` has as many entries as there are cells `(i, j)` of its Young diagram with
+`i + j = k`, where rows and columns are indexed from zero. -/
+public theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
     diagonalSequence p.parts (k + 1) =
       ((antidiagonal k).filter fun c => c ∈ ofPartition p).card := by
   have hrows : Icc 1 (k + 1) = (range (k + 1)).map (addRightEmbedding 1) := by
