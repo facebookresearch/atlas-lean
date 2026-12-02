@@ -574,9 +574,12 @@ def in_topic(page: str, to: str, title: str, folder: str | None = None) -> bool:
     if not page.startswith(f"{to}/"):
         return False
     rest = page[len(to) + 1:].split("/")
+    if folder is not None and len(rest) > 1:
+        # A folder a placement names is one folder, right in the field (generate_wiki.missing_folders).
+        return rest[0] == folder
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
-    return len(rest) == 1 or rest[0] == (folder or wiki.slugify(title))
+    return len(rest) == 1 or rest[0] == wiki.slugify(title)
 
 
 def module_pages(head: str, index) -> dict[str, set[str]]:
@@ -808,18 +811,13 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
 
 def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]:
     """generate_wiki.missing_folders at *commit*, read from Git: the folders the placements name (*named*) that are no
-    folder of their field, or of one of its parts, with its folder page; make stops on them before it writes anything,
-    and verify too."""
+    folder right in their field with its folder page; make stops on them before it writes anything, and verify too."""
     if not named:
         return []
-    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", commit, "--",
-                  *sorted({f"blueprint/roadmap/{to}/" for to, _ in named})).decode().split("\0")
-    files = {path.removeprefix("blueprint/roadmap/") for path in listing if path}
-
-    def parts(to: str) -> list[str]:
-        return sorted({path.rsplit("/", 1)[0] for path in files
-                       if re.fullmatch(re.escape(to) + r"(?:/part-\d+)+/README\.md", path)})
-    return wiki.missing_folders(named, lambda folder: f"{folder}/README.md" in files, parts)
+    pages = {f"blueprint/roadmap/{to}/{folder}/README.md" for (to, _), folder in named.items()}
+    listing = git("ls-tree", "-z", "--name-only", "--full-tree", commit, "--", *sorted(pages)).decode().split("\0")
+    found = {path.removeprefix("blueprint/roadmap/").removesuffix("/README.md") for path in listing if path}
+    return wiki.missing_folders(named, found.__contains__)
 
 
 def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:
@@ -1237,9 +1235,12 @@ def in_topic_folder(page: str, to: str, title: str, folder: str | None = None) -
     if not page.startswith(f"{to}/"):
         return False
     rest = page[len(to) + 1:].split("/")
+    if folder is not None:
+        # A folder a placement names is one folder, right in the field (generate_wiki.missing_folders).
+        return len(rest) > 1 and rest[0] == folder
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
-    return len(rest) > 1 and rest[0] == (folder or wiki.slugify(title))
+    return len(rest) > 1 and rest[0] == wiki.slugify(title)
 
 
 def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> dict[str, tuple]:

@@ -442,7 +442,8 @@ class TopicFolder(unittest.TestCase):
                 # Without the folder, the title's slug, as before; with it, that folder and no other.
                 self.assertFalse(check(page, field, title))
                 self.assertTrue(check(page, field, title, whole))
-                self.assertTrue(check(f"{field}/part-02/{whole}/x.md", field, title, whole))
+                # The named folder is one folder, right in the field: a folder of its name in a part is another.
+                self.assertFalse(check(f"{field}/part-02/{whole}/x.md", field, title, whole))
                 self.assertFalse(check(f"{field}/{cut}/x.md", field, title, whole))
                 self.assertTrue(check(f"{field}/{cut}/x.md", field, title))
 
@@ -1629,12 +1630,22 @@ class Batches(unittest.TestCase):
     def test_make_stops_on_a_folder_that_does_not_exist(self) -> None:
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
         taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics-home"
-        self.merge(1, lambda: self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)), "Graph: none\n")
+        self.merge(1, lambda: (self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)),
+                               self.write(".gitignore",
+                                          "__pycache__/\nblueprint/roadmap/Algebra/groups/group-basics-home/\n")),
+                   "Graph: none\n")
+        # A folder page Git ignores is no folder page: make stops before it writes anything.
+        self.write("blueprint/roadmap/Algebra/groups/group-basics-home/README.md", "# Group basics\n")
         result = self.tool("make", "--base", self.base)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("names the folder 'group-basics-home', which is no folder of Algebra/groups",
+        self.assertIn("names the folder 'group-basics-home', which is no folder right in Algebra/groups",
                       result.stdout + result.stderr)
         self.assertEqual(self.git("status", "--porcelain"), "")
+        # The sync reads it so too, in the checkout: the page is on the disk, but Git does not track it.
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        with patch.object(sync.wiki, "ROOT", self.root), \
+                patch.object(sync.wiki, "ROADMAP", self.root / "blueprint/roadmap"):
+            self.assertEqual(len(sync.missing_named_folders(taxonomy)), 1)
         # The folder the topic's pages are in already: make goes on, with nothing to sync.
         taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics"
         self.merge(2, lambda: self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)), "Graph: none\n")

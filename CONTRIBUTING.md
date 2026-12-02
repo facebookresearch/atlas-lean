@@ -273,7 +273,7 @@ under [Maintaining articles](docs/BLUEPRINT.md#maintaining-articles). It is
   block, a list, a quotation or a comment. A topic is one line of at most 160
   characters with none of ``<>[]{}|`\@#`` and no address (`://`). Its folder is
   its title's slug cut at 48 characters, unless a placement of that topic in
-  `scripts/taxonomy.json` names an existing folder of the field with
+  `scripts/taxonomy.json` names a folder that exists right in the field with
   `"folder"`, as an editor's graph pull request may for a longer title. Give a line
   to each new module that takes no placed module's declarations when you know
   its field, and always to a module in a folder that is no subject, one that

@@ -420,16 +420,13 @@ This section studies the distances determined by finite point configurations.
         self.assertEqual(topic.slug, "alpha-entry")
         self.assertEqual(page.slug, "alpha-entry-2")
 
-    def test_a_placement_names_only_a_folder_that_exists(self):
+    def test_a_placement_names_only_a_folder_that_exists_right_in_its_field(self):
         folders = {("Field/f", "Topic"): "home"}
         pages = {"Field/f", "Field/f/part-02"}
-
-        def parts(to):
-            return ["Field/f/part-02"] if to == "Field/f" else []
-        self.assertEqual(len(wiki.missing_folders(folders, pages.__contains__, parts)), 1)
-        for where in ("Field/f/home", "Field/f/part-02/home"):
+        # None, or one within a part only: refused; one right in the field: taken.
+        for where, refused in ((None, 1), ("Field/f/part-02/home", 1), ("Field/f/home", 0)):
             with self.subTest(where=where):
-                self.assertEqual(wiki.missing_folders(folders, (pages | {where}).__contains__, parts), [])
+                self.assertEqual(len(wiki.missing_folders(folders, (pages | {where}).__contains__)), refused)
 
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)

@@ -2363,11 +2363,19 @@ def retired_addresses() -> set[str]:
 
 
 def missing_named_folders(taxonomy: dict) -> list[str]:
-    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name, on the disk."""
+    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk that the
+    checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); outside a checkout, the
+    disk alone."""
+    def has_folder_page(folder: str) -> bool:
+        page = wiki.ROADMAP / folder / "README.md"
+        if not page.is_file():
+            return False
+        try:
+            return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
+        except GitError:
+            return True
     return wiki.missing_folders(
-        wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")),
-        lambda folder: (wiki.ROADMAP / folder / "README.md").is_file(),
-        lambda to: [part.relative_to(wiki.ROADMAP).as_posix() for part in parts(wiki.ROADMAP / to)[1:]])
+        wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")), has_folder_page)
 
 
 def new_article_id(taken: set[str]) -> str:

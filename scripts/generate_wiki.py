@@ -438,8 +438,8 @@ FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[str, str], str]:
     """The folder each topic's pages go in that a placement names with its optional `folder` key, by the topic's field
     and title: a topic with no such key takes its title's slug (slugify), as before. A topic whose title is longer than
-    slugify's limit can so keep the folder an editor made for its whole title; the folder must exist (missing_folders,
-    which the sync and the batch check before they write). The run stops on a name that is no
+    slugify's limit can so keep the folder an editor made for its whole title; the folder must exist right in the field
+    (missing_folders, which the sync and the batch check before they write). The run stops on a name that is no
     slug, a part's or a folder page's, or longer than a folder name can be; on placements of one topic that name
     different folders; on a name that another topic of the field has or would be numbered to (its title's slug, or
     that slug and a number), as two topics would then share or swap a folder; on a folder in a subject's
@@ -486,14 +486,13 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     return found
 
 
-def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, parts) -> list[str]:
-    """The folders the placements name (*folders*, topic_folders) that are no existing folder of their field: a
-    placement names only a folder an editor made, with its folder page, right in the field or in one of its parts
-    (*parts* giving them, *has_folder_page* telling whether a folder, by path from the roadmap, has its README.md)."""
-    return [f"topic {title!r} in {to} names the folder {folder!r}, which is no folder of {to} with its folder page: "
-            "a placement names only a folder that exists"
-            for (to, title), folder in sorted(folders.items())
-            if not any(has_folder_page(f"{spot}/{folder}") for spot in [to, *parts(to)])]
+def missing_folders(folders: dict[tuple[str, str], str], has_folder_page) -> list[str]:
+    """The folders the placements name (*folders*, topic_folders) that are no existing folder right in their field: a
+    placement names only a folder an editor made, `<to>/<folder>/` with its folder page, never one within a part
+    (*has_folder_page* telling whether a folder, by path from the roadmap, has its README.md, tracked)."""
+    return [f"topic {title!r} in {to} names the folder {folder!r}, which is no folder right in {to} with its folder "
+            "page: a placement names only a folder that exists there"
+            for (to, title), folder in sorted(folders.items()) if not has_folder_page(f"{to}/{folder}")]
 
 
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:
