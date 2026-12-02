@@ -76,13 +76,13 @@ A constant positive rate, and a strictly increasing one, satisfy the hypotheses 
 
 example : ∃ x y z : ℝ → ℝ, IsSolution (fun _ => (2 : ℝ)) 0 1 x y z ∧ x 0 = 1 / 2 ∧
     y 0 = 1 / 4 ∧ z 0 = 1 / 4 :=
-  (invariant_of_motion_and_peak (b := fun _ => (2 : ℝ)) (a := 0) (γ := 1) one_pos le_rfl
+  (invariant_of_motion_and_peak (b := fun _ => (2 : ℝ)) (a := 0) (γ := 1) le_rfl one_pos
     (fun _ _ => two_pos) (differentiableOn_const 2) monotoneOn_const).2.2.1 _ _ _
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 example : ∃ x y z : ℝ → ℝ, IsSolution (fun x => 1 + x) 1 1 x y z ∧ x 0 = 1 / 2 ∧
     y 0 = 1 / 4 ∧ z 0 = 1 / 4 :=
-  (invariant_of_motion_and_peak (b := fun x => 1 + x) (a := 1) (γ := 1) one_pos zero_le_one
+  (invariant_of_motion_and_peak (b := fun x => 1 + x) (a := 1) (γ := 1) zero_le_one one_pos
     (fun x hx => by linarith [hx.1])
     ((differentiable_const 1).add differentiable_id).differentiableOn
     (fun x _ y _ hxy => by linarith)).2.2.1 _ _ _
@@ -125,6 +125,17 @@ example : ((3 : ℝ) / 4, (1 : ℝ) / 4) ∈ unsafeRegion (fun _ => (2 : ℝ)) 0
     nlinarith
 
 -- The policy applies no control off `y = ȳ` and at `x ≤ x̄`, and `ρ(x, ȳ)` on `y = ȳ`, `x > x̄`.
+-- At `x ≤ x̄` on `y = ȳ`, where the page's rule `u = ρ(x, ȳ)` and the source's (33)–(34) differ,
+-- `ρ(x, ȳ)` is negative: with `b ≡ 2`, `a = 0`, `γ = 1/2`, `ȳ = 1/4` and `x = 1/8 < x̄ = 1/4`,
+-- the policy is `0` and `ρ(1/8, 1/4) = -1`.
+example : capacityFeedback (fun _ => (2 : ℝ)) 0 (1 / 2) (1 / 4) (1 / 8) (1 / 4) = 0 := by
+  refine IsControlledSolution.capacityFeedback_of_le ?_
+  rw [susceptibleAtThreshold_const (by norm_num) (by norm_num)]
+  norm_num
+
+example : rho (fun _ => (2 : ℝ)) 0 (1 / 2) (1 / 8) (1 / 4) = -1 := by
+  norm_num [rho, reproductionNumber]
+
 example (b : ℝ → ℝ) (a γ ybar x y : ℝ) (hy : y ≠ ybar) : capacityFeedback b a γ ybar x y = 0 := by
   simp [capacityFeedback, hy]
 

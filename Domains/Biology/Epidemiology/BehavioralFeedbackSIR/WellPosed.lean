@@ -38,7 +38,7 @@ gives uniqueness, and the inverse of `T` is a solution, which gives existence.
 ## Main results
 
 * `exists_isSolution`: through every state of the simplex there is a solution.
-* `IsSolution.eqOn`: two solutions with the same initial state agree on `[0, ∞)`.
+* `IsSolution.unique`: two solutions with the same initial state agree on `[0, ∞)`.
 -/
 
 @[expose] public section
@@ -496,7 +496,7 @@ end Rate
 
 /-! ### Existence -/
 
-theorem exists_isSolution (hγ : 0 < γ) (ha : 0 ≤ a) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
+theorem exists_isSolution (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
     (hb_diff : DifferentiableOn ℝ b (Icc 0 1)) (hb_mono : MonotoneOn b (Icc 0 1))
     {x₀ y₀ z₀ : ℝ} (hx₀ : 0 ≤ x₀) (hy₀ : 0 ≤ y₀) (hz₀ : 0 ≤ z₀) (hsum : x₀ + y₀ + z₀ = 1) :
     ∃ x y z : ℝ → ℝ, IsSolution b a γ x y z ∧ x 0 = x₀ ∧ y 0 = y₀ ∧ z 0 = z₀ := by
@@ -648,7 +648,7 @@ private theorem travelTime_eq (h : IsSolution b a γ x y z) (ha : 0 ≤ a)
   linarith
 
 -- Two solutions with the same initial state agree on `[0, ∞)`.
-theorem eqOn {x' y' z' : ℝ → ℝ} (h : IsSolution b a γ x y z) (h' : IsSolution b a γ x' y' z')
+theorem unique {x' y' z' : ℝ → ℝ} (h : IsSolution b a γ x y z) (h' : IsSolution b a γ x' y' z')
     (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < b x)
     (hb_diff : DifferentiableOn ℝ b (Icc 0 1)) (hb_mono : MonotoneOn b (Icc 0 1))
     (hy0 : 0 ≤ y 0) (hsum : x 0 + y 0 ≤ 1) (hx : x' 0 = x 0) (hy : y' 0 = y 0)
