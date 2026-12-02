@@ -21,7 +21,8 @@ Factoring the initial determinant gives the two characteristic eigenlines. A rec
 initial values lie on one eigenline is geometric. A repeated characteristic root gives one
 line; modulo two, direct finite-field arithmetic gives the parity criterion.
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on Uniform Distribution in
-Second-Order Linear Recurrences*, INTEGERS25 (2025), ArticleA1, Lemma2.2(i),(iii),(iv).
+Second-Order Linear Recurrences*, INTEGERS 25 (2025), Article A1, Lemma 2.2 (i), (iii), (iv)
+and the second sentence of Theorem 2.3 (v).
 -/
 
 @[expose] public section

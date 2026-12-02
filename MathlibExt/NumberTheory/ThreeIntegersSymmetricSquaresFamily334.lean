@@ -140,7 +140,9 @@ $b = s^2 (r^2 + s^2) S^2 E^2$ and $c = 4 r^4 s^4 S^2 T$. Then each of $a + b + c
 and $abc$ is the square of an integer, and each of $a$, $b$, $c$ is a sum $x^2 + y^2$ of the
 squares of two nonzero integers $x$ and $y$.
 
-The hypothesis that $r$ and $s$ are nonzero is the nondegenerate range used in the proof.
+Theorem 3 states the family for arbitrary integer parameters. The sum-of-two-nonzero-squares
+conclusion requires both parameters to be nonzero. If either parameter is zero, the factor
+$r^4 s^4$ makes $c = 0$, and a sum of two nonzero integer squares is positive.
 
 Source: Ajai Choudhry, "Three Integers Whose Sum, Product, and the Sum of the Products of the
 Integers, Taken Two at a Time, Are Perfect Squares", Theorem 3, family (3.34). -/
