@@ -240,19 +240,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-
-/-- **Generalized Cohn triples with largest middle entry lie in wide generalized Cohn trees.**
-Let $k$ be a natural number and let $(P, Q, R)$ be a $k$-generalized Cohn triple associated with
-$(a, b, c)$, where $a \le b$ and $c \le b$. Then there are an integer $\ell$ and a path $w$ such
-that $(P, Q, R)$ is the vertex of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$
-reached along $w$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.10. -/
-public theorem_wanted IsGenCohnTriple.mem_wideGenCohnTree {k a b c : ℕ}
-    {P Q R : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGenCohnTriple k P Q R a b c) (hab : a ≤ b)
-    (hcb : c ≤ b) : ∃ ℓ w, wideGenCohnTree k ℓ w = (P, Q, R)
-
 /-- **Distinct paths give distinct middle matrices in the wide generalized Cohn tree.** For
 every natural number $k$ and every integer $\ell$, if the vertices $(P, Q, R)$ and $(P', Q', R')$
 of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at paths $w$ and $w'$ (finite
