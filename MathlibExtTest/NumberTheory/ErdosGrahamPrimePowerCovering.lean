@@ -16,7 +16,6 @@ import Mathlib.Tactic.NormNum
 namespace MathlibExtTest.ErdosGrahamPrimePowerCovering
 
 open MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
-open MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
 open scoped Topology
 
 -- Modulo 2 the only nontrivial divisor is 2, so its one class is coprime-disjoint.

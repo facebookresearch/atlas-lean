@@ -13,6 +13,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Int.CardIntervalMod
 import MathlibExt.NumberTheory.ExactlyOneDivisorDensity
 
 /-!
@@ -25,17 +26,16 @@ proportion covered in `[1, N]` is the sum of the reciprocals of these divisors.
 ## References
 
 * Sarosh Adenwalla, *A Question of Erdős and Graham on Covering Systems*, INTEGERS 26
-  (2026), Article A52, pp. 1–19, Proposition 4.1 (p. 7) and Lemma 2.1.
+  (2026), Article A52, pp. 1–10, Proposition 4.1 (p. 7) and Lemma 2.1.
   https://math.colgate.edu/~integers/aa52/aa52.pdf
 * The limit proof uses `ExactlyOneDivisorDensity.tendsto_count_below_pos_div` for a single
   residue class before summing over the disjoint classes.
 -/
 
-namespace MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
+namespace MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
 
 open Filter
 open scoped Topology
-open ErdosGrahamCoveringWanted (IsNonIntersecting IsCDCongruenceSetOf isNonIntersecting_of_prime)
 
 -- Any two nontrivial divisors of a prime power have a common prime factor.
 private theorem prime_dvd_of_nontrivial_divisor {p k d : ℕ} (hp : p.Prime)
@@ -61,7 +61,8 @@ private theorem prime_power_nonintersecting (p k : ℕ) (hp : p.Prime) :
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
     change (((p ^ (j + 1) / p : ℕ) : ℤ)) = (p : ℤ) ^ j
     rw [pow_succ, Nat.mul_div_cancel _ hp.pos, Nat.cast_pow]
-  refine ⟨a, fun d hd e he hd₁ he₁ hne ⟨x, hx, hy⟩ => False.elim ?_⟩
+  refine isNonIntersecting_of_disjoint a ?_
+  intro d e hd he hd₁ he₁ hne x hx hy
   obtain ⟨i, _, rfl⟩ := (Nat.mem_divisors_prime_pow hp k).mp hd
   obtain ⟨j, _, rfl⟩ := (Nat.mem_divisors_prime_pow hp k).mp he
   have hi : 0 < i := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hd₁
@@ -73,27 +74,7 @@ private theorem prime_power_nonintersecting (p k : ℕ) (hp : p.Prime) :
   · exact hne rfl
   · exact lower_power_not_congruent hp hj h hy hx
 
--- Every integer residue has exactly one representative in `[0,d)` for `d > 0`.
-private theorem modEq_card_range {d : ℕ} (hd : 0 < d) (z : ℤ) :
-    ((Finset.range d).filter fun x : ℕ => (x : ℤ) ≡ z [ZMOD (d : ℤ)]).card = 1 := by
-  let r := (z % (d : ℤ)).toNat
-  have hd' : (0 : ℤ) < d := by exact_mod_cast hd
-  have hr : (r : ℤ) = z % (d : ℤ) := Int.toNat_of_nonneg (Int.emod_nonneg _ hd'.ne')
-  have hrlt : r < d := by
-    exact_mod_cast (show (r : ℤ) < d by rw [hr]; exact Int.emod_lt_of_pos _ hd')
-  have heq : (Finset.range d).filter (fun x : ℕ => (x : ℤ) ≡ z [ZMOD (d : ℤ)]) = {r} := by
-    ext x
-    rw [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hx, hm⟩
-      change (x : ℤ) % (d : ℤ) = z % (d : ℤ) at hm
-      rw [Int.emod_eq_of_lt (Int.natCast_nonneg x) (by exact_mod_cast hx), ← hr] at hm
-      exact_mod_cast hm
-    · rintro rfl
-      exact ⟨hrlt, hr ▸ Int.mod_modEq z (d : ℤ)⟩
-  rw [heq, Finset.card_singleton]
-
-private theorem tendsto_modEq_count {d : ℕ} (hd : 0 < d) (z : ℤ) :
+private theorem tendsto_card_filter_Icc_modEq_div_atTop {d : ℕ} (hd : 0 < d) (z : ℤ) :
     Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter fun x : ℕ =>
       (x : ℤ) ≡ z [ZMOD (d : ℤ)]).card : ℝ) / N) atTop (𝓝 (1 / (d : ℝ))) := by
   let P : ℕ → Prop := fun x => (x : ℤ) ≡ z [ZMOD (d : ℤ)]
@@ -101,7 +82,18 @@ private theorem tendsto_modEq_count {d : ℕ} (hd : 0 < d) (z : ℤ) :
     have hm := Int.natCast_modEq_iff.mpr (Nat.mod_modEq x d)
     exact ⟨hm.symm.trans, hm.trans⟩
   have h := ExactlyOneDivisorDensity.tendsto_count_below_pos_div hd hP
-  have hcard : ((Finset.range d).filter P).card = 1 := modEq_card_range hd z
+  let r := (z % (d : ℤ)).toNat
+  have hr : (r : ℤ) ≡ z [ZMOD (d : ℤ)] := by
+    dsimp only [r]
+    rw [Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast hd.ne'))]
+    exact Int.mod_modEq _ _
+  have hcard : ((Finset.range d).filter P).card = 1 := by
+    have hfilter : (Finset.range d).filter P = (Finset.range d).filter (· ≡ r [MOD d]) :=
+      Finset.filter_congr fun x _ =>
+        ⟨fun hx => Int.natCast_modEq_iff.mp (hx.trans hr.symm),
+          fun hx => (Int.natCast_modEq_iff.mpr hx).trans hr⟩
+    rw [hfilter, ← Nat.count_eq_card_filter_range, Nat.count_modEq_card d hd]
+    simp [Nat.div_self hd]
   rw [hcard, Nat.cast_one] at h
   have hscale : Tendsto (fun N : ℕ => ((N + 1 : ℕ) : ℝ) / N) atTop (𝓝 1) := by
     have h₁ : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
@@ -191,13 +183,12 @@ public theorem isNonIntersecting_prime_pow_and_density (p k : ℕ) (hp : p.Prime
       obtain ⟨he', h₂⟩ := hd e heD
       apply Finset.disjoint_left.mpr
       intro x hx hy
-      have hc := ha d hd' e he' h₁ h₂ hne
-        ⟨(x : ℤ), (Finset.mem_filter.mp hx).2, (Finset.mem_filter.mp hy).2⟩
       have hpg := Nat.dvd_gcd (prime_dvd_of_nontrivial_divisor hp hd' h₁)
         (prime_dvd_of_nontrivial_divisor hp he' h₂)
-      change d.gcd e = 1 at hc
-      rw [hc] at hpg
-      exact hp.not_dvd_one hpg
+      have hcop : ¬ Nat.Coprime d e := fun hc =>
+        hp.not_dvd_one (Nat.coprime_iff_gcd_eq_one.mp hc ▸ hpg)
+      exact ha.not_modEq_of_not_coprime hd' he' h₁ h₂ hne hcop
+        (Finset.mem_filter.mp hx).2 (Finset.mem_filter.mp hy).2
     have hset (N : ℕ) : ((Finset.Icc 1 N).filter fun x : ℕ =>
         ∃ d ∈ (p ^ k).divisors, 1 < d ∧ (x : ℤ) ≡ a d [ZMOD (d : ℤ)]) = D.biUnion (S N) := by
       ext x
@@ -206,21 +197,10 @@ public theorem isNonIntersecting_prime_pow_and_density (p k : ℕ) (hp : p.Prime
     rw [← sum_inv_prime_pow p k hp]
     have hlim : Tendsto (fun N : ℕ => ∑ d ∈ D, ((S N d).card : ℝ) / N) atTop
         (𝓝 (∑ d ∈ D, (1 : ℝ) / d)) :=
-      by
-        have hterm : ∀ d ∈ D, Tendsto (fun N : ℕ => ((S N d).card : ℝ) / N) atTop
-            (𝓝 (1 / (d : ℝ))) :=
-          fun d hdD => tendsto_modEq_count (by have := (hd d hdD).2; omega) (a d)
-        clear hset hdisj hd
-        revert hterm
-        induction D using Finset.induction_on with
-        | empty => simp
-        | @insert d E hdE ih =>
-          intro hterm
-          simp only [Finset.sum_insert hdE]
-          exact (hterm d (Finset.mem_insert_self _ _)).add
-            (ih fun e he => hterm e (Finset.mem_insert_of_mem he))
+      tendsto_finsetSum D fun d hdD =>
+        tendsto_card_filter_Icc_modEq_div_atTop (lt_trans Nat.zero_lt_one (hd d hdD).2) (a d)
     convert hlim using 1
     funext N
     rw [hset N, Finset.card_biUnion (hdisj N), Nat.cast_sum, Finset.sum_div]
 
-end MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
+end MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
