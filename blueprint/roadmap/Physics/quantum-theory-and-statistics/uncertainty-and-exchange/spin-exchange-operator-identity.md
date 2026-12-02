@@ -12,14 +12,6 @@ On two spins one-half, the operator that swaps the spins equals $\tfrac12(1 + \s
 
 The identity lets a spin-independent Hamiltonian's exchange symmetry be written as a spin operator; [the direct and exchange energies of two electrons](direct-and-exchange-energies-of-two-electrons.md) uses it to turn an orbital exchange integral into a spin coupling. That the coupling in a given magnetic material has a particular sign is an empirical matter.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Both sides of part 1 are linear, so it suffices to check them on the four basis products. On $e_\uparrow \otimes e_\uparrow$ the $\sigma^{(1)}$ and $\sigma^{(2)}$ terms give $e_\downarrow \otimes e_\downarrow$ and $-e_\downarrow \otimes e_\downarrow$, which cancel, and the $\sigma^{(3)}$ term gives $e_\uparrow \otimes e_\uparrow$, so the right side is $e_\uparrow \otimes e_\uparrow$. On $e_\uparrow \otimes e_\downarrow$ the $\sigma^{(1)}$ and $\sigma^{(2)}$ terms each give $e_\downarrow \otimes e_\uparrow$ and the $\sigma^{(3)}$ term gives $-e_\uparrow \otimes e_\downarrow$, so the right side is $e_\downarrow \otimes e_\uparrow$. The other two products follow by exchanging the roles of up and down. Part 2 follows because $P_{12}$ is $\pm1$ on the symmetric and antisymmetric subspaces, part 3 from $(\sigma^{(a)})^2 = 1$, and part 4 from part 3. Part 5 applies part 1 on the factors $i, j$ and the identity elsewhere. In Physlib at the linked revision, the Pauli matrices are `pauliMatrix` in [`Physlib/Relativity/PauliMatrices/Basic.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/PauliMatrices/Basic.lean), with `pauliMatrix_mul_self` and `pauliMatrix_selfAdjoint`; the tensor factors can be taken as `Matrix.kronecker` products.
