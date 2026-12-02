@@ -32,7 +32,7 @@ private lemma exp_neg_logThree : Real.exp (-(logThree : ℝ)) = 1 / 3 := by
 example : (escapeProb logThree : ℝ) = 1 / 3 := exp_neg_logThree
 
 -- `ρ = 0`: no transmission, every susceptible escapes.
-example : (escapeProb 0 : ℝ) = 1 := by simp [escapeProb]
+example : (escapeProb 0 : ℝ) = 1 := by simp
 
 -- The generations of the chain `(1, 2, 0)`, and none before the first or after the last.
 example : generation [1, 2, 0] 1 = 1 ∧ generation [1, 2, 0] 2 = 2 ∧ generation [1, 2, 0] 3 = 0 ∧
@@ -61,14 +61,15 @@ private lemma allThree_sum : ∑ n ∈ Icc 1 3, allThree n = 1 := by
 
 -- Proposition 1 of the theorem, with `Q = 1/3`, for the chain `c` of a household of `n ≥ 1`.
 private lemma chain_eq (n : ℕ) (hn : 1 ≤ n) (c : List ℕ) (hc : c.length = n)
-    (h1 : generation c 1 = 1) :
+    (h1 : generation c 1 = 1)
+    (hle : ∀ i, 1 ≤ i → i < n → generation c (i + 1) ≤ susceptibles n c i) :
     (householdChain (escapeProb logThree) n c).toReal =
       ∏ i ∈ Ico 1 n, ((susceptibles n c i).choose (generation c (i + 1)) : ℝ) *
         (1 - (1 / 3 : ℝ) ^ generation c i) ^ generation c (i + 1) *
         ((1 / 3 : ℝ) ^ generation c i) ^ (susceptibles n c i - generation c (i + 1)) := by
   have h := (reed_frost_household_chains 3 allThree (fun _ => logThree) allThree_nonneg
     allThree_sum).1 n hn (generation c) (susceptibles n c) h1
-    (by simp [susceptibles, h1]) fun i hi => susceptibles_succ n c i hi
+    (by simp [susceptibles, h1]) (fun i hi _ => susceptibles_succ n c i hi) hle
   rw [exp_neg_logThree] at h
   rw [← h]
   congr
@@ -78,19 +79,37 @@ private lemma chain_eq (n : ℕ) (hn : 1 ≤ n) (c : List ℕ) (hc : c.length = 
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (hc ▸ hj : j < c.length)]
 
 -- The four chains of a household of three, `(1, 0, 0)`, `(1, 1, 0)`, `(1, 1, 1)` and
--- `(1, 2, 0)`, have probabilities `1/9`, `4/27`, `8/27` and `4/9`, which sum to `1`.
-example : (householdChain (escapeProb logThree) 3 [1, 0, 0]).toReal = 1 / 9 ∧
+-- `(1, 2, 0)`, have probabilities `1/9`, `4/27`, `8/27` and `4/9`.
+private lemma chains_three : (householdChain (escapeProb logThree) 3 [1, 0, 0]).toReal = 1 / 9 ∧
     (householdChain (escapeProb logThree) 3 [1, 1, 0]).toReal = 4 / 27 ∧
     (householdChain (escapeProb logThree) 3 [1, 1, 1]).toReal = 8 / 27 ∧
     (householdChain (escapeProb logThree) 3 [1, 2, 0]).toReal = 4 / 9 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-  · rw [chain_eq 3 (by norm_num) _ rfl (by decide), show (Ico 1 3 : Finset ℕ) = {1, 2} by decide]
+  · rw [chain_eq 3 (by norm_num) _ rfl (by decide) (by intro i _ _; interval_cases i <;> decide),
+      show (Ico 1 3 : Finset ℕ) = {1, 2} by decide]
     simp [susceptibles, generation, show (Icc 1 2 : Finset ℕ) = {1, 2} by decide]
     norm_num
 
--- A second generation larger than the first's susceptibles left is impossible: `(1, 0, 1)`.
+-- Those four probabilities sum to `1`, so every other chain has probability `0`.
+example : ∑ c ∈ ({[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 2, 0]} : Finset (List ℕ)),
+    (householdChain (escapeProb logThree) 3 c).toReal = 1 := by
+  obtain ⟨h1, h2, h3, h4⟩ := chains_three
+  rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton, h1,
+    h2, h3, h4]
+  norm_num
+
+-- After an empty generation nobody is infected: the chain `(1, 0, 1)` has probability `0`.
 example : (householdChain (escapeProb logThree) 3 [1, 0, 1]).toReal = 0 := by
-  rw [chain_eq 3 (by norm_num) _ rfl (by decide), show (Ico 1 3 : Finset ℕ) = {1, 2} by decide]
+  rw [chain_eq 3 (by norm_num) _ rfl (by decide) (by intro i _ _; interval_cases i <;> decide),
+    show (Ico 1 3 : Finset ℕ) = {1, 2} by decide]
+  simp [susceptibles, generation]
+
+-- Without the bound `mᵢ₊₁ ≤ sᵢ`: three secondary cases among two susceptibles, `(1, 3, 0)`, have
+-- probability `0`, and so does the product, through its factor `C(2, 3) = 0`.
+example : (householdChain (escapeProb logThree) 3 [1, 3, 0]).toReal = 0 := by
+  rw [show [1, 3, 0] = List.ofFn fun i : Fin 3 => generation [1, 3, 0] ((i : ℕ) + 1) by decide,
+    householdChain_ofFn _ (by norm_num) _ (susceptibles 3 [1, 3, 0]) (by decide) (by decide)
+      fun i hi _ => susceptibles_succ 3 _ i hi, show (Ico 1 3 : Finset ℕ) = {1, 2} by decide]
   simp [susceptibles, generation]
 
 /-! ### Proposition 2 in a population of five -/
@@ -193,7 +212,8 @@ private lemma halfHalf_sum : ∑ n ∈ Icc 1 2, halfHalf n = 1 := by
 -- has a second generation.
 private lemma generationMean_two : generationMean 2 halfHalf (fun _ => logThree) 2 = 4 / 9 := by
   rw [generationMean, tsum_eq_single (2, [1, 1])]
-  · rw [stateLaw, chain_eq 2 (by norm_num) _ rfl (by decide)]
+  · rw [stateLaw, chain_eq 2 (by norm_num) _ rfl (by decide)
+      (by intro i _ _; interval_cases i; decide)]
     simp only [sizeBiased, show (Icc 1 2 : Finset ℕ) = {1, 2} by decide,
       show (Ico 1 2 : Finset ℕ) = {1} by decide]
     simp [halfHalf, susceptibles, generation]

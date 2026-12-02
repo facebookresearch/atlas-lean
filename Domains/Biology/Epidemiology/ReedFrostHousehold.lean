@@ -18,7 +18,9 @@ import Mathlib.Data.List.GetD
 # Reed–Frost chain probabilities in size-biased households
 
 The household model of C. Fraser, *Estimating individual and household reproduction numbers in
-an emerging epidemic*, PLoS ONE 2 (2007), e758, Methods, Eqs. (24), (25), (29), (30) and (32).
+an emerging epidemic*, PLoS ONE 2 (2007), e758, <https://doi.org/10.1371/journal.pone.0000758>,
+Methods, "Estimating reproduction numbers for a model of transmission within and between
+households": Eqs. (24), (25), (29), (30) and (32), and `μ = ∑ᵢ μᵢ` after (32).
 Individuals live in households, a fraction `k n` of which have `n` members, `1 ≤ n ≤ nmax`, and
 mix randomly outside them. In a household of `n` members, an infective and a susceptible escape
 transmission with probability `Q n = exp (-ρ n)`, `ρ n ≥ 0`, and within-household spread is a
@@ -43,9 +45,11 @@ still susceptible, each susceptible escapes generation `i + 1` independently wit
 `ρ n ≥ 0`,
 
 1. (Proposition 1) for `n ≥ 1` and all `m s : ℕ → ℕ`, written `mᵢ = m i` and `sᵢ = s i`, with
-   `m₁ = 1`, `s₁ = n - 1` and `sᵢ₊₁ = sᵢ - mᵢ₊₁` for `i ≥ 1`, the chain `(m₁, …, mₙ)` has
-   probability `∏_{i=1}^{n-1} C(sᵢ, mᵢ₊₁) (1 - (Q n) ^ mᵢ) ^ mᵢ₊₁ ((Q n) ^ mᵢ) ^ (sᵢ - mᵢ₊₁)` (when
-   `mᵢ₊₁ > sᵢ` for some `1 ≤ i < n`, both sides are `0`, so the bound `mᵢ₊₁ ≤ sᵢ` is not assumed);
+   `m₁ = 1`, `s₁ = n - 1`, and `sᵢ₊₁ = sᵢ - mᵢ₊₁` and `mᵢ₊₁ ≤ sᵢ` for `1 ≤ i < n`, the chain
+   `(m₁, …, mₙ)` has probability
+   `∏_{i=1}^{n-1} C(sᵢ, mᵢ₊₁) (1 - (Q n) ^ mᵢ) ^ mᵢ₊₁ ((Q n) ^ mᵢ) ^ (sᵢ - mᵢ₊₁)`;
+   `householdChain_ofFn` proves this without the bound `mᵢ₊₁ ≤ sᵢ`: when it fails for some
+   `1 ≤ i < n`, both sides are `0`;
 2. (Proposition 2) in every population of `N ≥ 1` individuals in `H` households in which a
    fraction `k n` of the households have `n` members, for every `n`, the household of a uniformly
    random individual has `n` members with probability `k̃ n`; and when that individual is the
@@ -82,6 +86,8 @@ namespace Domains.Biology.Epidemiology.ReedFrostHousehold
 def escapeProb (ρ : ℝ≥0) : I :=
   ⟨Real.exp (-(ρ : ℝ)), (Real.exp_pos _).le, Real.exp_le_one_iff.mpr (by simp)⟩
 
+@[simp] theorem coe_escapeProb (ρ : ℝ≥0) : (escapeProb ρ : ℝ) = Real.exp (-(ρ : ℝ)) := rfl
+
 -- The law of the next `g` generation sizes of a Reed–Frost chain with pairwise escape
 -- probability `q`, from `m` infectives and `s` susceptibles: the next generation size `j` has
 -- law `Bin(s, 1 - q ^ m)`, and the chain goes on from `j` infectives and `s - j` susceptibles.
@@ -94,8 +100,7 @@ def generationsLaw (q : I) : ℕ → ℕ → ℕ → PMF (List ℕ)
 `n ≥ 1` members, the law of the chain `(m₁, …, mₙ)` of generation sizes, as a list, from one
 index case: `m₁ = 1` and `s₁ = n - 1`; given `mᵢ` infectives and `sᵢ` susceptibles in generation
 `i`, `mᵢ₊₁` has the binomial law `Bin(sᵢ, 1 - q ^ mᵢ)` (the number of the `sᵢ` susceptibles that do
-not escape, each escaping independently with probability `q ^ mᵢ`), and `sᵢ₊₁ = sᵢ - mᵢ₊₁`. For
-`n = 0` it is the point mass at the chain `(1)`. -/
+not escape, each escaping independently with probability `q ^ mᵢ`), and `sᵢ₊₁ = sᵢ - mᵢ₊₁`. -/
 def householdChain (q : I) (n : ℕ) : PMF (List ℕ) :=
   (generationsLaw q (n - 1) 1 (n - 1)).map (List.cons 1)
 
@@ -128,7 +133,7 @@ theorem generationsLaw_succ_cons (q : I) (g m s j : ℕ) (l : List ℕ) :
 /- The probability of `g` successive generations `m (i₀ + 1), …, m (i₀ + g)` from `m i₀`
 infectives and `s i₀` susceptibles is the product of the binomial probabilities. -/
 theorem generationsLaw_ofFn (q : I) (m s : ℕ → ℕ) (g i₀ : ℕ)
-    (hs : ∀ i, i₀ ≤ i → s (i + 1) = s i - m (i + 1)) :
+    (hs : ∀ i, i₀ ≤ i → i < i₀ + g → s (i + 1) = s i - m (i + 1)) :
     (generationsLaw q g (m i₀) (s i₀) (List.ofFn fun j : Fin g => m (i₀ + 1 + j))).toReal =
       ∏ i ∈ Ico i₀ (i₀ + g), ((s i).choose (m (i + 1)) : ℝ) *
         (1 - (q : ℝ) ^ m i) ^ m (i + 1) * ((q : ℝ) ^ m i) ^ (s i - m (i + 1)) := by
@@ -137,10 +142,10 @@ theorem generationsLaw_ofFn (q : I) (m s : ℕ → ℕ) (g i₀ : ℕ)
   | succ g ih =>
     rw [List.ofFn_succ, generationsLaw_succ_cons, ENNReal.toReal_mul, ← measureReal_def,
       binomial_real_singleton, Finset.prod_eq_prod_Ico_succ_bot (by omega)]
-    have h := ih (i₀ + 1) fun i hi => hs i (by omega)
+    have h := ih (i₀ + 1) fun i hi hi' => hs i (by omega) (by omega)
     simp only [Fin.val_zero, Fin.val_succ, add_zero] at h ⊢
     rw [show i₀ + 1 + g = i₀ + (g + 1) by omega] at h
-    rw [← hs i₀ le_rfl, show (fun j : Fin g => m (i₀ + 1 + (j + 1))) =
+    rw [← hs i₀ le_rfl (by omega), show (fun j : Fin g => m (i₀ + 1 + (j + 1))) =
       fun j : Fin g => m (i₀ + 1 + 1 + j) from funext fun j => by congr 1; omega, h,
       unitInterval.coe_symm_eq, Set.Icc.coe_pow, sub_sub_cancel]
 
@@ -148,9 +153,10 @@ theorem householdChain_cons (q : I) (n : ℕ) (l : List ℕ) :
     householdChain q n (1 :: l) = generationsLaw q (n - 1) 1 (n - 1) l := by
   rw [householdChain, map_cons_apply, ite_eq_left rfl]
 
-/- Proposition 1 for any escape probability `q`. -/
+/- Proposition 1 for any escape probability `q`, without the bound `m (i + 1) ≤ s i`: when it
+fails for some `1 ≤ i < n`, both sides are `0`. -/
 theorem householdChain_ofFn (q : I) {n : ℕ} (hn : 1 ≤ n) (m s : ℕ → ℕ) (hm : m 1 = 1)
-    (hs₁ : s 1 = n - 1) (hs : ∀ i, 1 ≤ i → s (i + 1) = s i - m (i + 1)) :
+    (hs₁ : s 1 = n - 1) (hs : ∀ i, 1 ≤ i → i < n → s (i + 1) = s i - m (i + 1)) :
     (householdChain q n (List.ofFn fun i : Fin n => m ((i : ℕ) + 1))).toReal =
       ∏ i ∈ Ico 1 n, ((s i).choose (m (i + 1)) : ℝ) *
         (1 - (q : ℝ) ^ m i) ^ m (i + 1) * ((q : ℝ) ^ m i) ^ (s i - m (i + 1)) := by
@@ -158,7 +164,7 @@ theorem householdChain_ofFn (q : I) {n : ℕ} (hn : 1 ≤ n) (m s : ℕ → ℕ)
   rw [List.ofFn_succ]
   simp only [Fin.val_zero, zero_add, Fin.val_succ, hm]
   rw [householdChain_cons, Nat.add_sub_cancel]
-  have h := generationsLaw_ofFn q m s n 1 hs
+  have h := generationsLaw_ofFn q m s n 1 fun i hi hi' => hs i hi (by omega)
   rw [hm, hs₁, Nat.add_sub_cancel, show 1 + n = n + 1 by omega] at h
   rw [← h]
   congr 3
@@ -290,7 +296,7 @@ theorem sum_mul_card_households (U : Finset ℕ) (hU : ∀ i : Fin N, householdS
 
 /- If the fractions `k n` of the households of each size sum to one over `1 ≤ n ≤ nmax`, then
 every household has between `1` and `nmax` members. -/
-theorem householdSizeOf_mem_Icc [NeZero N] {nmax : ℕ} {k : ℕ → ℝ}
+theorem householdSizeOf_mem_Icc {nmax : ℕ} {k : ℕ → ℝ}
     (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1)
     (hpop : ∀ n, k n = (#{h | #{i | house i = h} = n} : ℝ) / H) (i : Fin N) :
     householdSizeOf house i ∈ Icc 1 nmax := by
@@ -536,15 +542,15 @@ of `n` members, with `∑_{n=1}^{nmax} k n = 1`, and let `ρ n ≥ 0` and `Q n =
 `f = stateLaw nmax k ρ`, `k̃ = sizeBiased nmax k` and `μᵢ = generationMean nmax k ρ i`.
 
 1. (Proposition 1) For `n ≥ 1` and all `m s : ℕ → ℕ`, written `mᵢ = m i` and `sᵢ = s i`, with
-   `m₁ = 1`, `s₁ = n - 1` and `sᵢ₊₁ = sᵢ - mᵢ₊₁` for every `i ≥ 1`, the Reed–Frost household chain
-   law `householdChain (Q n) n` gives the chain `(m₁, …, mₙ)` the probability
+   `m₁ = 1`, `s₁ = n - 1`, and `sᵢ₊₁ = sᵢ - mᵢ₊₁` and `mᵢ₊₁ ≤ sᵢ` for `1 ≤ i < n`, the Reed–Frost
+   household chain law `householdChain (Q n) n` gives the chain `(m₁, …, mₙ)` the probability
    `∏_{i=1}^{n-1} C(sᵢ, mᵢ₊₁) (1 - (Q n) ^ mᵢ) ^ mᵢ₊₁ ((Q n) ^ mᵢ) ^ (sᵢ - mᵢ₊₁)`.
 2. (Proposition 2) For all `N ≥ 1` and `H`, and every assignment `house : Fin N → Fin H` of `N`
-   individuals to `H` households in which a fraction `k n` of the households have `n` members,
-   for every `n`: the household of a uniformly random individual has `n` members with probability
-   `k̃ n`, for every `n`; and the state `(n, c)` of that household, where `n` is its size and `c`
-   is its chain under `householdChain (Q n) n` from that individual as index case, has the law
-   `f`.
+   individuals to `H` households such that, for every `n`, a fraction `k n` of the households
+   have `n` members: for every `n`, the household of a uniformly random individual has `n`
+   members with probability `k̃ n`; and the state `(n, c)` of that household, where `n` is its
+   size and `c` its chain under `householdChain (Q n) n` from that individual as index case, has
+   the law `f`.
 3. `f X ≥ 0` for every `X`, and `f` sums to `1`.
 4. `μ₁ = 1`.
 5. `μᵢ = 0` for every `i > nmax`, and `∑_{i=1}^{nmax} μᵢ = ∑_X (m₁ + ⋯ + mₙ) f X`, summed over
@@ -552,7 +558,8 @@ of `n` members, with `∑_{n=1}^{nmax} k n = 1`, and let `ρ n ≥ 0` and `Q n =
 theorem reed_frost_household_chains (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0)
     (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1) :
     (∀ n, 1 ≤ n → ∀ m s : ℕ → ℕ, m 1 = 1 → s 1 = n - 1 →
-      (∀ i, 1 ≤ i → s (i + 1) = s i - m (i + 1)) →
+      (∀ i, 1 ≤ i → i < n → s (i + 1) = s i - m (i + 1)) →
+      (∀ i, 1 ≤ i → i < n → m (i + 1) ≤ s i) →
       (householdChain (escapeProb (ρ n)) n (List.ofFn fun i : Fin n => m ((i : ℕ) + 1))).toReal =
         ∏ i ∈ Ico 1 n, ((s i).choose (m (i + 1)) : ℝ) *
           (1 - Real.exp (-(ρ n : ℝ)) ^ m i) ^ m (i + 1) *
@@ -567,7 +574,7 @@ theorem reed_frost_household_chains (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ →
     (∀ i, nmax < i → generationMean nmax k ρ i = 0) ∧
     ∑ i ∈ Icc 1 nmax, generationMean nmax k ρ i =
       ∑' X : ℕ × List ℕ, (X.2.sum : ℝ) * stateLaw nmax k ρ X := by
-  refine ⟨fun n hn m s hm hs₁ hs => householdChain_ofFn _ hn m s hm hs₁ hs,
+  refine ⟨fun n hn m s hm hs₁ hs _ => householdChain_ofFn _ hn m s hm hs₁ hs,
     fun N H _ house hpop => ⟨fun n => ?_, fun X => ?_⟩, stateLaw_nonneg ρ hk,
     hasSum_stateLaw ρ hk hk1, generationMean_one ρ hk hk1,
     fun i hi => generationMean_eq_zero ρ hi, sum_generationMean ρ hk hk1⟩
