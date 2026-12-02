@@ -8,4 +8,4 @@ With binary potential treatments, integrable potential outcomes, a binary instru
 
 ## Sources
 
-- J. D. Angrist, "ExtrapoLATE-ing: external validity and overidentification in the LATE framework", lecture slides, LATE theorem of Imbens and Angrist (1994), <https://www.cedlas.econo.unlp.edu.ar/wp/wp-content/uploads/Angrist3.pdf>, slide "LATE Theorem: Imbens and Angrist (1994)"
+- J. D. Angrist and I. Fernández-Val, "ExtrapoLATE-ing: external validity and overidentification in the LATE framework", in D. Acemoglu, M. Arellano and E. Dekel (eds.), *Advances in Economics and Econometrics: Tenth World Congress*, Cambridge University Press, 2013, Chapter 11, pp. 401–434, <https://doi.org/10.1017/CBO9781139060035.012> (authors' copy: <https://economics.mit.edu/sites/default/files/publications/AF_ExtrapoLATE-ing.pdf>), Section 2.0, Assumption 1 (LATE) and Theorem 1 (LATE), the LATE theorem of Imbens and Angrist (1994)
