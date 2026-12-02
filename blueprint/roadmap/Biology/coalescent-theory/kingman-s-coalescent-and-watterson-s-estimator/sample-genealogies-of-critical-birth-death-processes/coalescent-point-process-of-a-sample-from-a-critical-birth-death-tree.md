@@ -8,7 +8,7 @@ In planar order, let $H_k$ be the rescaled divergence depth between sampled leav
 
 $$x\longmapsto \frac{p}{(1+px)^2}\,\frac{1+pt}{pt}\,\mathbf 1_{(0,t)}(x).$$
 
-**Remark 2.2 (preprint).** The full joint law of this vector is the joint law of the consecutive divergence depths of a critical birth–death tree with birth and death rates $p$, observed at time $t$, with all extant individuals retained and conditioned on exactly $n$ extant individuals. Equivalently, it is the law of a fully sampled rate-$1$ critical tree at time $pt$, conditioned on $n$ extant individuals, followed by division of depths by $p$.
+**Remark 2.2 (preprint).** The full joint law of this vector is the joint law of the consecutive divergence depths of a critical birth–death tree with birth and death rates $p$, observed at time $t$, with all extant individuals retained and conditioned on exactly $n$ extant individuals.
 
 **Consequences of Theorem 2.1 (cf. Remark 2.3).** The joint law is independent of $N$. For a depth coordinate that exists, the relative-depth law $H_k/t$ has the shape determined by $pt$, as seen from the displayed density.
 

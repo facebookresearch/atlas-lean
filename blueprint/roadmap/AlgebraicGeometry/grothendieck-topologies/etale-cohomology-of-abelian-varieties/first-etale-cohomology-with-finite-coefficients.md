@@ -22,7 +22,7 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 ## Depends on
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for the
   maps $\iota_m$ and the homomorphisms $\rho_{\ell^m}$
@@ -31,7 +31,7 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for
   $\rho_{\ell^m} = \ell \rho_{\ell^{m+1}}$ (its item 2)
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1 = \operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), -)$, natural in the coefficients (its item
   2)
 - [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for the $\ell^{2gm}$ points of
@@ -39,9 +39,13 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 
 ## Sources
 
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 7.3, p. 34; the paragraph after Theorem 12.1, p. 55, which passes to
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Theorem 7.2, p. 33, and Remark 7.3, p. 34, for
+  $|A_{\ell^m}(k)| = \ell^{2gm}$; the paragraph after Theorem 12.1, p. 55, which passes to
   the inverse limit over the coverings given by multiplication by $\ell^n$ and so obtains an
   injection $\operatorname{Hom}_{\mathbb{Z}_\ell}(T_\ell A, \mathbb{Z}_\ell) \to H^1(A, \mathbb{Z}_\ell)$;
   Chapter III, the proof of Corollary 9.6, p. 115, which identifies
   $H^1(V_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$ with
   $\operatorname{Hom}(\pi_1(V, P), \mathbb{Z}/\ell^m\mathbb{Z})$ and passes to the limit over $m$.
+- J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013),
+  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Chapter I, §11, Example 11.3, p. 78, for
+  $H^1(X_{\mathrm{et}}, G) \cong \operatorname{Hom}_{\mathrm{cont}}(\pi_1(X, \bar x), G)$ for a connected $X$ and a finite group $G$.

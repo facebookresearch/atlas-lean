@@ -5,7 +5,7 @@ of $\mathcal X$, a [semi-metric](../semi-metric.md) $\ell$, a function $f$
 [locally smooth around a maximizer](../local-smoothness-around-a-maximizer.md) with respect to $\ell$, with maximum
 $f^*$, a function $\delta$ that [bounds the diameters of the cells](../bounded-diameters.md), cells
 [well shaped](../well-shaped-cells.md) for $\ell$ and $\delta$ with constant $\nu > 0$, and $d \ge 0$, $C > 0$ that
-satisfy the [$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-dimension.md) for $f$. Assume
+satisfy the [$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-condition.md) for $f$. Assume
 moreover that $\delta(h) = c \gamma^h$ for every $h \ge 0$, with $c > 0$ and $0 < \gamma < 1$. Then every run of
 [DOO](doo.md) with budget $n$ whose b-values use $\delta$ has [loss](../loss.md) $r_n$ satisfying:
 
@@ -74,9 +74,10 @@ where $n^{-1} = n^{(-1)}$ is a real power and $(n^{(-1)})^{1/d} = n^{-1/d}$.
 - [Local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](../bounded-diameters.md)
 - [Well-shaped cells](../well-shaped-cells.md)
-- [Near-optimality dimension](../near-optimality-dimension.md)
+- [Near-optimality condition](../near-optimality-condition.md)
 - [Loss of a returned point](../loss.md)
 - [Deterministic optimistic optimization (DOO)](doo.md)
+- [B-value of a node for DOO](b-value-of-a-node-for-doo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
