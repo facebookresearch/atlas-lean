@@ -69,12 +69,12 @@ example : Success 4 ∧ 4 ∉ dict := ⟨⟨7, by decide, by decide⟩, by decid
 
 example : ¬ Success 0 := fun h => by
   have : ¬ ∃ w ∈ dict, toyHash w = toyHash 0 := by decide
-  exact this ((succeeds_iff toyHash dict 0).1 h)
+  exact this ((exists_run_attack_eq_some_iff toyHash dict 0).1 h)
 
 -- The passwords on which the attack succeeds: those whose hash is `1` or `2`.
 theorem setOf_success : {pw | Success pw} = ↑({1, 2, 4, 5, 7, 8} : Finset (Fin 9)) := by
   ext pw
-  rw [Set.mem_ofPred_eq, Success, succeeds_iff, Finset.mem_coe]
+  rw [Set.mem_ofPred_eq, Success, exists_run_attack_eq_some_iff, Finset.mem_coe]
   revert pw
   decide
 
