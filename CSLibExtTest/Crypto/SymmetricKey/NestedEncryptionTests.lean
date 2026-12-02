@@ -29,14 +29,15 @@ namespace Cslib.Crypto.SymmetricKeyTests.NestedEncryption
 
 open Cslib.Crypto.Framework Cslib.Crypto.PublicKey.SemanticSecurity
 open Cslib.Crypto.SymmetricKey.NestedEncryption
+open CSLibExt.Privacy.Fingerprinting (pmfIID)
 
 /-! ## Draws from a point mass -/
 
-private theorem iidVec_pure {α : Type*} (a : α) :
-    ∀ t : ℕ, iidVec (PMF.pure a) t = PMF.pure fun _ => a
+private theorem pmfIID_pure {α : Type*} (a : α) :
+    ∀ t : ℕ, pmfIID (PMF.pure a) t = PMF.pure fun _ => a
   | 0 => congrArg PMF.pure (funext fun j => j.elim0)
   | t + 1 => by
-    rw [iidVec, PMF.pure_bind, iidVec_pure a t, PMF.pure_map]
+    rw [pmfIID, PMF.pure_bind, pmfIID_pure a t, PMF.pure_map]
     congr 1
     funext j
     induction j using Fin.cases <;> rfl
@@ -63,7 +64,7 @@ private theorem pad_correct : pad.Correct := by
 -- Three layers of the pad encrypt `m` to `m ⊕ k₁ ⊕ k₂ ⊕ k₃`.
 example (ks : Fin 3 → Bool) (m : Bool) :
     (nested pad 3).enc ks m = PMF.pure (xor (xor (xor m (ks 0)) (ks 1)) (ks 2)) := by
-  rw [nested_enc_eq_map pad (PMF.pure ()) (fun k m _ => xor m k) pad_enc, iidVec_pure,
+  rw [nested_enc_eq_map pad (PMF.pure ()) (fun k m _ => xor m k) pad_enc, pmfIID_pure,
     PMF.pure_map]
   simp [layers, List.finRange_succ]
 
@@ -99,17 +100,17 @@ private theorem pad_preserves (Adm : Bool → Bool → Prop) (hAdm : ∀ m₀ m�
 -- advantage `0`.
 example {t : ℕ} {R : Type} (A : NestedAdversary Bool Bool R t) :
     advantage (nestedExp pad A false) (nestedExp pad A true) = 0 := by
-  have h := nestedEncryption_secure.{0, 0, 0, 0}.2.1 pad (PMF.pure ()) (fun k m _ => xor m k) pad_enc
-    (fun _ _ => True) (pad_preserves _ fun _ _ => trivial) 0
+  have h := nestedEncryption_secure.{0, 0, 0, 0}.2.1 pad (PMF.pure ()) (fun k m _ => xor m k)
+    pad_enc (fun _ _ => True) (pad_preserves _ fun _ _ => trivial) 0
     (fun B hB _ => (advantage_pad B hB).le) A fun _ _ => trivial
   exact le_antisymm h (advantage_nonneg _ _)
 
 -- With all keys but one revealed, every nesting of the pad is semantically secure with error `0`.
 example (t : ℕ) (d : Fin t) {R : Type} (coins : PMF R) :
     SemanticallySecure (revealedPKE pad t d) (fun _ => 0) coins Unit Bool 0 :=
-  nestedEncryption_secure.{0, 0, 0, 0}.2.2.1 pad (PMF.pure ()) (fun k m _ => xor m k) pad_enc (fun _ => 0)
-    (pad_preserves _ fun _ _ => rfl) 0 (fun B hB _ => (advantage_pad B hB).le) t d coins Unit
-    Bool
+  nestedEncryption_secure.{0, 0, 0, 0}.2.2.1 pad (PMF.pure ()) (fun k m _ => xor m k) pad_enc
+    (fun _ => 0) (pad_preserves _ fun _ _ => rfl) 0 (fun B hB _ => (advantage_pad B hB).le) t d
+    coins Unit Bool
 
 /-! ## The counterexample -/
 
