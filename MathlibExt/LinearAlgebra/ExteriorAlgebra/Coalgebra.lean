@@ -315,22 +315,6 @@ theorem lTensor_algebraMapInv_coproduct (a : E) :
       rw [coproduct_ι_mul, lTensor_algebraMapInv_insertion, ha, LinearMap.rTensor_tmul]
       rfl
 
-/-- For a commutative ring and a module, the native exterior augmentation kills generators. -/
-theorem augmentation_ι (x : M) : ε (ι R x) = 0 := algebraMapInv_ι R M x
-
-/-- The native exterior augmentation is unchanged by the grade involution. -/
-theorem augmentation_involute (a : E) : ε (γ a) = ε a := algebraMapInv_involute R M a
-
-/-- Applying the augmentation to the first coproduct factor gives `1 ⊗ a`. -/
-theorem augmentation_rTensor_coproduct (a : E) :
-    (ε).toLinearMap.rTensor E (coproduct R M a) = (1 : R) ⊗ₜ[R] a :=
-  rTensor_algebraMapInv_coproduct R M a
-
-/-- Applying the augmentation to the second coproduct factor gives `a ⊗ 1`. -/
-theorem augmentation_lTensor_coproduct (a : E) :
-    (ε).toLinearMap.lTensor E (coproduct R M a) = a ⊗ₜ[R] (1 : R) :=
-  lTensor_algebraMapInv_coproduct R M a
-
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. The coassociative coproduct `Δ` and counit `algebraMapInv.toLinearMap`
@@ -414,11 +398,6 @@ theorem algebraMapInv_map (f : M →ₗ[R] N) (a : E) :
     exact (congrArg (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R) (map_apply_ι f x)).trans
       ((algebraMapInv_ι R N (f x)).trans (algebraMapInv_ι R M x).symm)
   exact AlgHom.congr_fun h a
-
-/-- A coefficient map preserves the native exterior augmentation on every element. -/
-theorem augmentation_map (f : M →ₗ[R] N) (a : E) :
-    (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R) (map f a) = ε a :=
-  algebraMapInv_map R M f a
 
 end Naturality
 
