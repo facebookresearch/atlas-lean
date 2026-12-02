@@ -4,7 +4,7 @@ A fixed route has positions $0, 1, \dots, m + 1$ for some $m \ge 0$: departure f
 
 - For a departure time $d$, the *earliest-start schedule* is $E_0(d) = d$ and $E_{k+1}(d) = \max\bigl(e_{k+1},\, E_k(d) + s_k + t_k\bigr)$ for $0 \le k \le m$.
 - The route is *time-window feasible* when some times $\tau_0, \dots, \tau_{m+1}$ have $\tau_k \in [e_k, l_k]$ for every $k$ and $\tau_k + s_k + t_k \le \tau_{k+1}$ for $0 \le k \le m$.
-- For an initial load $c$ and load changes $\delta_1, \dots, \delta_m$ at the customer visits, the route is *load feasible* when the loads $L_0 = c$ and $L_k = L_{k-1} + \delta_k$ for $1 \le k \le m$ all lie in $[0, Q]$, and it *passes the prefix test* when $c + \sum_{i \le k} \delta_i \in [0, Q]$ for $0 \le k \le m$.
+- For an initial load $c$ and load changes $\delta_1, \dots, \delta_m$ at the customer visits, the route is *load feasible* when the loads $L_0 = c$ and $L_k = L_{k-1} + \delta_k$ for $1 \le k \le m$ all lie in $[0, Q]$, and it *passes the prefix test* when $c + \sum_{i=1}^{k} \delta_i \in [0, Q]$ for $0 \le k \le m$.
 
 Then:
 
@@ -20,8 +20,8 @@ Then:
 
 ## Remarks
 
-The page follows no external source (see Sources). Items 1 and 2 make departing at $\tau_0 = e_0$ without loss of generality: the route is time-window feasible for some departure time in $[e_0, l_0]$ exactly when the earliest-start schedule from $e_0$ meets every deadline. By item 4, capacity is a condition on the prefix loads only, and item 5 shows that it certifies capacity and nothing more: when each delivery is paired with a pickup, visiting the pickup before its delivery is a separate precedence constraint.
+The page follows no external source (see Sources). Items 1 and 2 make departing at $\tau_0 = e_0$ without loss of generality: the route is time-window feasible for some departure time in $[e_0, l_0]$ exactly when the earliest-start schedule from $e_0$ meets every deadline. By item 4, capacity is a condition on the prefix loads only, and item 5 shows that it does not certify precedence: when each delivery is paired with a pickup, visiting the pickup before its delivery is a separate precedence constraint.
 
 ## Sources
 
-- The statement is derived on this page from its definitions and the linked results; no external source is followed.
+- No external source is followed; the linked declaration proves the statement.
