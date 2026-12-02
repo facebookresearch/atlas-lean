@@ -150,10 +150,12 @@ private noncomputable def column : Fin 1 → Fin 4 → ℝ := fun _ => ![1, 2, 5
 example : reducedPSSM column purine purine_surjective 0 true = 5 ∧
     reducedPSSM column purine purine_surjective 0 false = 2 := by
   constructor
-  · refine le_antisymm (sup'_le _ _ fun a ha => ?_) (le_sup' (column 0) (by decide : (2 : Fin 4) ∈ _))
+  · refine le_antisymm (sup'_le _ _ fun a ha => ?_)
+      (le_sup' (column 0) (by decide : (2 : Fin 4) ∈ _))
     simp only [mem_filter, mem_univ, true_and] at ha
     fin_cases a <;> simp_all [purine, column]
-  · refine le_antisymm (sup'_le _ _ fun a ha => ?_) (le_sup' (column 0) (by decide : (1 : Fin 4) ∈ _))
+  · refine le_antisymm (sup'_le _ _ fun a ha => ?_)
+      (le_sup' (column 0) (by decide : (1 : Fin 4) ∈ _))
     simp only [mem_filter, mem_univ, true_and] at ha
     fin_cases a <;> simp_all [purine, column]
 
