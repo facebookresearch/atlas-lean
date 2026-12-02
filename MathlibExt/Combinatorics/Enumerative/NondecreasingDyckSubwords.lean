@@ -2249,6 +2249,216 @@ public theorem nondecreasingDyck_subword_DDD :
   ⟨nondecreasingDyck_subword_DDD.bivariate, nondecreasingDyck_subword_DDD.totalGF,
     nondecreasingDyck_subword_DDD.closed⟩
 
+-- Flórez, Junes, Montoya, and Ramírez, Theorem 8, printed pp. 10–11.
+-- https://cs.uwaterloo.ca/journals/JIS/VOL28/Florez/florez51.pdf#page=10
+namespace nondecreasingDyck_subword_DUD
+
+open PowerSeries
+open nondecreasingDyck_subword_UUU (valleys good_node flat_node enumerator enum_node enum_empty
+  enum_right enum_good_zero enum_mark emptyWeight rightWeight value slope slope_add slope_sub
+  slope_X slope_Y slope_one slope_F total closedForm total_rec closedForm_rec)
+open nondecreasingDyck_subword_DU (pyramidWeight pyramid_series)
+
+private abbrev occurrences := dyckSubwordCount [D, U, D]
+
+private abbrev startsPeak (p : DyckWord) : Prop := [U, D] <+: p.toList
+
+private lemma occurrences_up (l : List DyckStep) : occurrences (U :: l) = occurrences l := rfl
+
+private lemma occurrences_down (l : List DyckStep) :
+    occurrences (D :: l) = occurrences l + if [U, D] <+: l then 1 else 0 := by
+  simp [occurrences, dyckSubwordCount, List.countP_cons]
+
+-- Adding a second down step cannot complete DUD across the cut: its middle step must be up.
+private lemma occurrences_two_down (l q : List DyckStep) :
+    occurrences (l ++ D :: D :: q) = occurrences (l ++ [D]) + occurrences (D :: q) := by
+  induction l with
+  | nil => simp [occurrences_down, show occurrences [] = 0 from rfl]
+  | cons a l ih =>
+    cases a with
+    | U => simpa only [List.cons_append, occurrences_up] using ih
+    | D =>
+      have h : [U, D] <+: l ++ D :: D :: q ↔ [U, D] <+: l ++ [D] := by
+        cases l with
+        | nil => simp
+        | cons b l => cases l <;> simp [List.cons_prefix_cons]
+      simp only [List.cons_append, occurrences_down, h, ih]
+      omega
+
+private lemma count_node (p q : DyckWord) :
+    occurrences (p.nest + q).toList = occurrences p.toList + occurrences q.toList +
+      (if startsPeak q then 1 else 0) := by
+  change occurrences ((U :: (p.toList ++ [D])) ++ q.toList) = _
+  rw [List.cons_append, occurrences_up, List.append_assoc, List.singleton_append]
+  have h : occurrences (p.toList ++ D :: q.toList) =
+      occurrences p.toList + occurrences (D :: q.toList) := by
+    by_cases hp : p = 0
+    · subst p
+      simp only [show (0 : DyckWord).toList = [] from rfl, List.nil_append,
+        show occurrences [] = 0 from rfl, zero_add]
+    · have hn := DyckWord.toList_ne_nil.mpr hp
+      have hs : p.toList.dropLast ++ [D] = p.toList := by
+        rw [← p.getLast_eq_D hn, List.dropLast_append_getLast]
+      conv_lhs => rw [← hs, List.append_assoc, List.singleton_append]
+      rw [occurrences_two_down, hs]
+  rw [h, occurrences_down, Nat.add_assoc]
+
+private lemma startsPeak_node (p q : DyckWord) : startsPeak (p.nest + q) ↔ p = 0 := by
+  change [U, D] <+: (U :: (p.toList ++ [D])) ++ q.toList ↔ p = 0
+  rw [List.cons_append, List.append_assoc, List.singleton_append, List.cons_prefix_cons]
+  by_cases hp : p = 0
+  · subst p
+    simp [show (0 : DyckWord).toList = [] from rfl]
+  · have hn := DyckWord.toList_ne_nil.mpr hp
+    have hh : U :: p.toList.tail = p.toList := by
+      simpa only [p.head_eq_U hn] using List.cons_head_tail hn
+    rw [← hh, List.cons_append]
+    simp [hp]
+
+private lemma occurrences_flat (p : DyckWord) (hp : valleys 0 p.toList = []) :
+    occurrences p.toList = 0 := by
+  rw [← DyckWord.ofTree_toTree p] at hp ⊢
+  generalize p.toTree = t at hp ⊢
+  induction t with
+  | nil => rfl
+  | node _ l r ih _ =>
+    obtain ⟨hl, hr⟩ := (flat_node _ _).mp hp
+    rw [DyckWord.ofTree, count_node, hr, ih hl]
+    simp [startsPeak, show (0 : DyckWord).toList = [] from rfl,
+      show occurrences [] = 0 from rfl]
+
+private noncomputable def weight (p : DyckWord) : Polynomial ℤ :=
+  if IsNondecreasingDyckPath p then Polynomial.X ^ occurrences p.toList else 0
+
+-- G counts the paths that start with a unit peak. Only these receive a mark when a pyramid
+-- is put in front of them, because its closing D supplies the first letter of a new DUD.
+private noncomputable def peakWeight (p : DyckWord) : Polynomial ℤ :=
+  if startsPeak p then weight p else 0
+
+private noncomputable def markedRight (p : DyckWord) : Polynomial ℤ :=
+  rightWeight [D, U, D] p * (if startsPeak p then Polynomial.X else 1)
+
+private lemma not_startsPeak_zero : ¬startsPeak 0 := by decide
+
+private lemma weight_zero : weight 0 = 1 := rfl
+
+private lemma weight_node (p q : DyckWord) :
+    weight (p.nest + q) = weight p * emptyWeight q + pyramidWeight p * markedRight q := by
+  simp only [weight, good_node, count_node, emptyWeight, pyramidWeight, markedRight, rightWeight]
+  by_cases hq : q = 0
+  · subst q
+    simp [not_startsPeak_zero, show occurrences (0 : DyckWord).toList = 0 from rfl]
+  · by_cases hp : valleys 0 p.toList = []
+    · have hc := occurrences_flat p hp
+      by_cases hg : IsNondecreasingDyckPath q <;> by_cases hs : startsPeak q <;>
+        simp [hq, hp, hc, hg, hs, occurrences, pow_succ]
+    · simp [hq, hp]
+
+private lemma peakWeight_node (p q : DyckWord) :
+    peakWeight (p.nest + q) = emptyWeight p * emptyWeight q + emptyWeight p * markedRight q := by
+  rw [peakWeight, if_congr (startsPeak_node p q) rfl rfl, weight_node]
+  by_cases hp : p = 0
+  · subst p
+    simp [emptyWeight, weight_zero, show pyramidWeight 0 = 1 from rfl]
+  · simp [emptyWeight, hp]
+
+local notation "F" => nondecreasingDyckSubwordBivariateGF [D, U, D]
+local notation "G" => enumerator peakWeight
+local notation "M" => enumerator markedRight
+local notation "P" => enumerator pyramidWeight
+local notation "T" => nondecreasingDyckSubwordTotalGF [D, U, D]
+
+private lemma markedRight_series : M = F - G + 𝒚 * G := by
+  rw [← enum_right, ← enum_mark (fun p => Polynomial.X * peakWeight p) peakWeight (fun _ => rfl)]
+  ext1 n
+  simp only [map_add, map_sub, enumerator, coeff_mk, ← Finset.sum_sub_distrib,
+    ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro t _
+  generalize DyckWord.ofTree t = p
+  by_cases hp : p = 0
+  · subst p
+    simp [markedRight, rightWeight, peakWeight, not_startsPeak_zero]
+  · by_cases hs : startsPeak p <;>
+      simp [markedRight, rightWeight, peakWeight, weight, hp, hs, mul_comm]
+
+private lemma first_return_series : F = 𝒙 + 𝒙 * F + 𝒙 * P * M := by
+  have h := enum_node _ _ _ _ _ weight_node
+  rw [show enumerator weight = 1 + F from enum_good_zero [D, U, D] rfl,
+    enum_empty, weight_zero, map_one, mul_one] at h
+  linear_combination h
+
+private lemma peak_series : G = 𝒙 + 𝒙 * M := by
+  have h := enum_node _ _ _ _ _ peakWeight_node
+  rw [enum_empty, show peakWeight 0 = 0 by simp [peakWeight, not_startsPeak_zero],
+    map_zero, zero_add, mul_one, one_mul, mul_add, mul_one] at h
+  exact h
+
+local notation "denominator" => (1 - 𝒙 ^ 2 * (1 - 2 * 𝒚) + 𝒙 ^ 3 * (1 - 𝒚) - 𝒙 * (2 + 𝒚))
+local notation "numerator" => (𝒙 * (1 - 𝒙 - 𝒙 ^ 2 * (1 - 𝒚)))
+
+private lemma bivariate : denominator * F = numerator := by
+  have hF : ((1 - 𝒙) ^ 2 - 𝒙) * F = 𝒙 * (1 - 𝒙) + 𝒙 * (𝒚 - 1) * G := by
+    linear_combination (1 - 𝒙) * first_return_series + 𝒙 * M * pyramid_series +
+      𝒙 * markedRight_series
+  have hG : (1 - 𝒙 * (𝒚 - 1)) * G = 𝒙 + 𝒙 * F := by
+    linear_combination peak_series + 𝒙 * markedRight_series
+  linear_combination (1 - 𝒙 * (𝒚 - 1)) * hF + 𝒙 * (𝒚 - 1) * hG
+
+local notation "Q" => (1 - 3 * 𝒛 + 𝒛 ^ 2)
+
+private lemma totalGF : Q ^ 2 * T = 𝒛 ^ 2 - 2 * 𝒛 ^ 3 := by
+  -- Write the bivariate identity using shifts and marks, then take its value and slope at y = 1.
+  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) - 𝒙 * (𝒙 * (𝒙 * (1 - 𝒚 * 1))) +
+      𝒙 * (F + F + 𝒚 * F) + 𝒙 * (𝒙 * (F - (𝒚 * F + 𝒚 * F))) -
+      𝒙 * (𝒙 * (𝒙 * (F - 𝒚 * F))) := by
+    linear_combination bivariate
+  have e := congrArg value h
+  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
+  have d := congrArg slope h
+  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
+    slope_F [D, U, D] (by decide +kernel), map_one] at d
+  linear_combination Q * d + (𝒛 - 2 * 𝒛 ^ 2 + 𝒛 ^ 3) * e
+
+private lemma closed (n : ℕ) : 5 * total [D, U, D] n = closedForm 5 1 (-2) 0 n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    match n with
+    | 0 | 1 | 2 | 3 => decide +kernel
+    | k + 4 =>
+      have hz : coeff (k + 4) (𝒛 ^ 2 - 2 * 𝒛 ^ 3) = 0 := by
+        simp [coeff_X_pow, coeff_ofNat_mul, show k + 4 ≠ 2 by omega, show k + 4 ≠ 3 by omega]
+      rw [total_rec _ _ totalGF k hz, closedForm_rec]
+      linear_combination 6 * ih (k + 3) (by omega) - 11 * ih (k + 2) (by omega) +
+        6 * ih (k + 1) (by omega) - ih k (by omega)
+
+end nondecreasingDyck_subword_DUD
+
+/-- **The subword $DUD$ in non-decreasing Dyck paths.** Let $F_{DUD}(x, y)$ and $D_{DUD}(x)$ be
+the bivariate and univariate generating functions of the subword $DUD$ in non-decreasing Dyck
+paths, let $d_{DUD}(n)$ be the total number of occurrences of $DUD$ over all non-decreasing Dyck
+paths of semilength $n$, and let $F_n$ and $L_n$ denote the Fibonacci and Lucas numbers. Then
+$$(1 - x^2(1 - 2y) + x^3(1 - y) - x(2 + y)) F_{DUD}(x, y) = x (1 - x - x^2(1 - y))$$
+in $\mathbb{Z}[y][[x]]$,
+$$(1 - 3x + x^2)^2 D_{DUD}(x) = x^2 - 2x^3$$
+in $\mathbb{Z}[[x]]$, and for every $n \ge 3$,
+$$5 d_{DUD}(n) = (5n + 1) F_{2n} - 2n L_{2n}.$$
+
+Source: Flórez, Junes, Montoya, and Ramírez, *Counting Subwords in Non-Decreasing
+Dyck Paths*, Journal of Integer Sequences 28 (2025), Article 25.1.6, Theorem 8
+(`jis-2025-25.1.6-thm-8`). -/
+public theorem nondecreasingDyck_subword_DUD :
+    (1 - 𝒙 ^ 2 * (1 - 2 * 𝒚) + 𝒙 ^ 3 * (1 - 𝒚) - 𝒙 * (2 + 𝒚))
+        * nondecreasingDyckSubwordBivariateGF [D, U, D] = 𝒙 * (1 - 𝒙 - 𝒙 ^ 2 * (1 - 𝒚)) ∧
+    ((1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) * nondecreasingDyckSubwordTotalGF [D, U, D] = 𝒛 ^ 2 - 2 * 𝒛 ^ 3 ∧
+    ∀ n : ℕ, 3 ≤ n →
+      5 * (nondecreasingDyckSubwordTotal [D, U, D] n : ℤ) =
+        (5 * (n : ℤ) + 1) * (Nat.fib (2 * n) : ℤ) - 2 * (n : ℤ) * (lucasNumber (2 * n) : ℤ) :=
+  ⟨nondecreasingDyck_subword_DUD.bivariate, nondecreasingDyck_subword_DUD.totalGF, fun n _ => by
+    have h := nondecreasingDyck_subword_DUD.closed n
+    unfold nondecreasingDyck_subword_UUU.closedForm at h
+    linear_combination h⟩
+
 end
 
 end MetaMathlibExt
