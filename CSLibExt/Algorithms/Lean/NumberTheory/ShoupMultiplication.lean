@@ -18,12 +18,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Shoup's modular multiplication with a precomputed quotient
 
-To multiply many word-size inputs `T` by one fixed residue `W` modulo `p`, Shoup's method
-precomputes the word `W' = ⌊W * β / p⌋`, where `β` is the word base. The high word
-`Q = ⌊W' * T / β⌋` of the product `W' * T` then estimates the quotient of `W * T` by `p` so closely
-that the remainder candidate `W * T - Q * p` lies in `[0, 2 * p)`. It can therefore be computed from
-the low words of `W * T` and `Q * p` alone, and one conditional subtraction of `p` turns it into
-`W * T mod p`. The input `T` may be any word, not only a residue reduced modulo `p`.
+Let `β` be the word base and `p` a modulus with `2 * p < β`, that is, `p < β / 2`. To multiply
+many word-size inputs `T < β` by one fixed residue `W` with `0 < W < p` modulo `p`, Shoup's method
+precomputes the word `W' = ⌊W * β / p⌋`. The high word `Q = ⌊W' * T / β⌋` of the product `W' * T`
+then estimates the quotient of `W * T` by `p` so closely that the remainder candidate
+`W * T - Q * p` lies in `[0, 2 * p)`. As `2 * p < β`, it is less than `β`, so it can be computed
+from the low words of `W * T` and `Q * p` alone, and one conditional subtraction of `p` turns it
+into `W * T mod p`. The input `T` may be any word, not only a residue reduced modulo `p`.
 
 The word base, the modulus, the factors and the quotients are natural numbers, and `/` and `%` on
 them are division rounded down and the remainder. The remainder candidate is an integer, the bound
@@ -32,9 +33,10 @@ the remainder in `[0, n)` for a positive modulus `n`.
 
 ## Main statements
 
-* `Cslib.Algorithms.Lean.ShoupMultiplication.quotient_estimate`: the remainder candidate
-  `W * T - Q * p` is congruent to `W * T` modulo `p` and lies in `[0, 2 * p)`, so it is recovered
-  from low words, and one conditional subtraction of `p` gives `W * T mod p`.
+* `Cslib.Algorithms.Lean.ShoupMultiplication.quotient_estimate`: for `0 < W < p`, `2 * p < β` and
+  `T < β`, the remainder candidate `W * T - Q * p` is congruent to `W * T` modulo `p` and lies in
+  `[0, 2 * p)`, hence in `[0, β)`, so it is recovered from the low words of `W * T` and `Q * p`,
+  and one conditional subtraction of `p` gives `W * T mod p`.
 
 ## References
 
@@ -49,7 +51,8 @@ public section
 
 namespace Cslib.Algorithms.Lean.ShoupMultiplication
 
-/- The precomputed word `W' = ⌊W * β / p⌋` satisfies `0 < W' < β`. -/
+/- For `0 < W < p` and `2 * p < β`, the precomputed word `W' = ⌊W * β / p⌋` satisfies
+`0 < W' < β`. -/
 private theorem precomputed_pos_and_lt {β p W W' : ℕ} (hpβ : 2 * p < β) (hW₀ : 0 < W)
     (hWp : W < p) (hW' : W' = W * β / p) : 0 < W' ∧ W' < β := by
   have hp : 0 < p := by omega
@@ -58,7 +61,8 @@ private theorem precomputed_pos_and_lt {β p W W' : ℕ} (hpβ : 2 * p < β) (hW
   · nlinarith
   · nlinarith
 
-/- The two floor estimates, combined and multiplied out over `ℕ`: `Q * p ≤ W * T` and
+/- For `0 < p` and `0 < β`, with `W' = ⌊W * β / p⌋` and `Q = ⌊W' * T / β⌋`, the two floor estimates,
+combined and multiplied out over `ℕ`, give `Q * p ≤ W * T` and
 `W * T * β < Q * p * β + T * p + p * β`. -/
 private theorem floor_bounds {β p W W' T Q : ℕ} (hp : 0 < p) (hβ : 0 < β)
     (hW' : W' = W * β / p) (hQ : Q = W' * T / β) :
