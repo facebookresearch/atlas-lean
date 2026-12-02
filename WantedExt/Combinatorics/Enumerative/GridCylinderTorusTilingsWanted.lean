@@ -35,6 +35,7 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.CylinderBurnside
 
 namespace MetaMathlibExt
@@ -325,21 +326,6 @@ public theorem_wanted rectangularTorus_r2f_odd {T : Type*} [Fintype T] [Decidabl
 -- `squareTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 
-/-- **Fixed tilings of the odd square torus under a half-turn.** Let $n$ be an odd positive
-integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with $\sigma^2 = 1$,
-and write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$. Let $S$ be the torus
-shift sum of the half-turn cell map $r^2(x, y) = (-1-x, -1-y)$ on $(\mathbb{Z}/n\mathbb{Z})^2$,
-that is, the sum over all shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r^2(c + (a, b))) = \sigma(F(c))$ for every cell
-$c$. Then $S = n^2 \, |T|^{(n^2-1)/2} \, t_1$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
-public theorem_wanted squareTorus_r2_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hn : Odd n) :
-    torusShiftSum n n (cellR2 n n) σ =
-      n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 2) * tileFixedCount σ 1
-
 -- The even square-torus half-turn count, `squareTorus_r2_even`, is proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven`.
 
@@ -529,6 +515,7 @@ public theorem_wanted squareTorus_r3f {T : Type*} [Fintype T] [DecidableEq T]
             tileFixedCount σ 1 ^ (n / d)) +
         ∑ d ∈ n.divisors.filter Even,
           Nat.totient d * Fintype.card T ^ (n ^ 2 / (2 * d)))
+
 
 /-- **The dihedral action on the cells of the square grid.** For a natural number $n$, let $r$ and
 $f$ be the maps of $(\mathbb{Z}/n\mathbb{Z})^2$ (for $n \ge 1$, the cells of the $n \times n$ grid)
