@@ -2044,6 +2044,7 @@
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
   "WantedExt/TheoryOfComputation/GodelFirstIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GodelSecondIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
+  "WantedExt/TheoryOfComputation/GoemansLinialGapWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Graph partitioning and balanced cuts"},
   "WantedExt/TheoryOfComputation/GreibachNormalFormWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Greibach normal form"},
   "WantedExt/TheoryOfComputation/HierarchyStrictness": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Strictness of the arithmetical hierarchy"},
   "WantedExt/TheoryOfComputation/HopcroftCostWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Hopcroft's algorithm"},
