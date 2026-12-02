@@ -230,8 +230,12 @@ private theorem isP_of_positive_receivers (k : ℕ) (s : Fin 3) (a : Fin 3 → �
 termination_by a s
 decreasing_by omega
 
--- Here u and v are each below k, and the source holds 2k + 3 + u + v.
-private theorem isP_of_large_source (k : ℕ) (hk : 0 < k) (s : Fin 3) (a : Fin 3 → ℕ)
+/-- **Pebbling on the triangle: an oversized source with two small receivers is a P-position.**
+For positive $k$, if the two other piles each hold less than $k$ pebbles and the source
+holds their sum plus $2k+3$, the $(k+1:k)$-pebbling position on $K_3$ is a P-position.
+This is the echo invariant used to prove Lemma 6 in Barker et al. -/
+public theorem pebbling_completeThree_isP_of_large_source (k : ℕ) (hk : 0 < k) (s : Fin 3)
+    (a : Fin 3 → ℕ)
     (hsmall : ∀ x, x ≠ s → a x < k) (hsum : (∑ x, a x) + (2 * k + 3) = 2 * a s) :
     IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
   refine (isP_iff _ _).2 fun b hb hPb => ?_
@@ -276,7 +280,7 @@ private theorem isP_of_large_source (k : ℕ) (hk : 0 < k) (s : Fin 3) (a : Fin 
   · obtain ⟨c, hc, hcounts, htotal⟩ := exists_pebblingEcho k a b hsj hi (by omega) hab
     have hcs : c s = a s - 1 := by simp [hcounts]
     apply (isP_iff _ _).1 hPb c hc
-    refine isP_of_large_source k hk s c ?_ (by omega)
+    refine pebbling_completeThree_isP_of_large_source k hk s c ?_ (by omega)
     intro x hxs
     have hbound := hsmall x hxs
     by_cases hxj : x = j
@@ -325,7 +329,7 @@ Article 24.5.8, Lemma 6. -/
 public theorem pebbling_completeThree_isP_fourKAddOne (k : ℕ) (hk : 0 < k)
     (σ : Equiv.Perm (Fin 3)) :
     IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) (![4 * k + 1, k - 1, k - 1] ∘ σ) := by
-  apply isP_of_large_source k hk (σ.symm 0)
+  apply pebbling_completeThree_isP_of_large_source k hk (σ.symm 0)
   · intro x hx
     obtain ⟨i, rfl⟩ := σ.symm.surjective x
     fin_cases i
