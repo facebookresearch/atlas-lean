@@ -793,6 +793,70 @@ private theorem box_surjective {k n : ℕ} (hk : 1 ≤ k) {w : List SkewDyckStep
     · have hl := congrArg List.getLast? he
       simp [augmentKDyckWord, List.getLast?_append] at hl
 
+private theorem boxWord_cons_cons (k x y : ℕ) (a : List ℕ) :
+    boxWord k (x :: y :: a) =
+      (List.replicate x U ++ List.replicate k D ++ [L, D]) ++ boxWord k (y :: a) := by
+  simp [boxWord, List.append_assoc]
+
+private theorem boxWord_succ_cons (k x : ℕ) (a : List ℕ) :
+    boxWord k ((x + 1) :: a) = U :: boxWord k (x :: a) := by
+  cases a with
+  | nil => simp [boxWord, List.replicate_succ]
+  | cons y a => simp [boxWord_cons_cons, List.replicate_succ]
+
+/-- A Boolean payload contributes one ascent for each full box and one for the final box.
+A `true` lengthens the first ascent, while a `false` prepends a full box with a single `U`. -/
+private theorem exists_boxWord (k : ℕ) (v : List Bool) :
+    ∃ a : List ℕ, a.length = v.count false + 1 ∧ (∀ x ∈ a, 0 < x) ∧
+      augmentKDyckWord (k + 1) v ++ boxFactor k = boxWord k a := by
+  induction v with
+  | nil => exact ⟨[1], by simp, by simp, by simp [boxWord, boxFactor, augmentKDyckWord]⟩
+  | cons b v ih =>
+    obtain ⟨a, hlen, hpos, hword⟩ := ih
+    cases a with
+    | nil => simp at hlen
+    | cons x a =>
+      simp only [List.length_cons, List.forall_mem_cons] at hlen hpos
+      cases b with
+      | false =>
+        refine ⟨1 :: x :: a, by simp; omega,
+          List.forall_mem_cons.mpr ⟨by decide, List.forall_mem_cons.mpr hpos⟩, ?_⟩
+        simp [augment_false, boxWord_cons_cons, boxFactor, List.append_assoc, ← hword]
+      | true =>
+        refine ⟨(x + 1) :: a, by simpa using hlen,
+          List.forall_mem_cons.mpr ⟨Nat.zero_lt_succ _, hpos.2⟩, ?_⟩
+        rw [boxWord_succ_cons, augment_true, List.cons_append, hword]
+
+/-- Conversely, peel either an extra `U` or a full box from a word with positive ascents. -/
+private theorem boxWord_payload (k x : ℕ) (a : List ℕ) (ha : ∀ y ∈ a, 0 < y) :
+    ∃ v : List Bool, v.count false = a.length ∧
+      augmentKDyckWord (k + 1) v ++ boxFactor k = boxWord k ((x + 1) :: a) ∧
+      (boxWord k ((x + 1) :: a)).count U = ((x + 1) :: a).sum := by
+  let Encoded (j : ℕ) (b : List ℕ) :=
+    ∃ v : List Bool, v.count false = b.length ∧
+      augmentKDyckWord (k + 1) v ++ boxFactor k = boxWord k ((j + 1) :: b) ∧
+      (boxWord k ((j + 1) :: b)).count U = ((j + 1) :: b).sum
+  change Encoded x a
+  have extend (j : ℕ) (b : List ℕ) (h : Encoded j b) : Encoded (j + 1) b := by
+    obtain ⟨v, hlen, hword, hups⟩ := h
+    refine ⟨true :: v, by simp [hlen], ?_, ?_⟩
+    · rw [boxWord_succ_cons, augment_true, List.cons_append, hword]
+    · simp only [boxWord_succ_cons k (j + 1), List.count_cons_self, hups, List.sum_cons]
+      omega
+  induction a generalizing x with
+  | nil =>
+    refine Nat.rec ?_ (fun j hj => extend j [] hj) x
+    exact ⟨[], by simp, by simp [boxWord, boxFactor, augmentKDyckWord],
+      by simp [boxWord, List.count_append, List.count_replicate]⟩
+  | cons y a ih =>
+    refine Nat.rec ?_ (fun j hj => extend j (y :: a) hj) x
+    simp only [List.forall_mem_cons] at ha
+    obtain ⟨z, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ha.1)
+    obtain ⟨v, hlen, hword, hups⟩ := ih z ha.2
+    refine ⟨false :: v, by simp [hlen], ?_, ?_⟩
+    · simp [augment_false, boxWord_cons_cons, boxFactor, List.append_assoc, ← hword]
+    · simp [boxWord_cons_cons, List.count_append, List.count_replicate, hups, Nat.add_comm]
+
 private theorem visits_eq_countP {α : Type} (step : α → ℤ) (h : ℤ) (w : List α) :
     visits step h w =
       (List.range w.length).countP (fun i => decide (h + rise step (w.take i) = 0)) := by
@@ -978,6 +1042,55 @@ open kBoxReturnGF_eq
 
 local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
 local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
+
+/-- **Structure of $k$-box paths.** Let $k \ge 1$ and $n \ge 1$. For a list
+$a = (a_1, \dots, a_n)$ of natural numbers write
+$w_k(a) = U^{a_1} D^k L D \cdots U^{a_{n-1}} D^k L D\, U^{a_n} D^k L$. Every $k$-box path of
+size $n$ equals $w_k(a)$ for some list $a$ of $n$ positive integers. Conversely, if $a$ is a
+list of $n$ positive integers with $a_1 + \cdots + a_n = (k+2)n - 1$ and no prefix of $w_k(a)$
+has more $D$s and $L$s together than $U$s, then $w_k(a)$ is a $k$-box path of size $n$.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 2
+(`jis-2024-24.2.4-lem-2`). -/
+public theorem kBoxPaths_structure {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    (∀ w ∈ kBoxPaths k n, ∃ a : List ℕ, a.length = n ∧ (∀ x ∈ a, 0 < x) ∧ w = boxWord k a) ∧
+    ∀ a : List ℕ, a.length = n → (∀ x ∈ a, 0 < x) → a.sum = (k + 2) * n - 1 →
+      (∀ i ≤ (boxWord k a).length, ((boxWord k a).take i).count D +
+        ((boxWord k a).take i).count L ≤ ((boxWord k a).take i).count U) →
+      boxWord k a ∈ kBoxPaths k n := by
+  constructor
+  · intro w hw
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    obtain ⟨v, hv, rfl⟩ := box_surjective hk hw
+    obtain ⟨a, hlen, hpos, hword⟩ := exists_boxWord k v.reverse
+    exact ⟨a, by simpa [(mem_walks.mp hv).1] using hlen, hpos, hword⟩
+  · intro a hlen hpos hsum hprefix
+    cases a with
+    | nil => simp at hlen; omega
+    | cons x a =>
+      simp only [List.forall_mem_cons] at hpos
+      obtain ⟨x, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hpos.1)
+      obtain ⟨v, hv, hword, hups⟩ := boxWord_payload k x a hpos.2
+      let w := boxWord k ((x + 1) :: a)
+      change w ∈ kBoxPaths k n
+      change w.count U = ((x + 1) :: a).sum at hups
+      change ∀ i ≤ w.length, downs (w.take i) ≤ (w.take i).count U at hprefix
+      have hbox : box k v.reverse = w := by simpa [box] using hword
+      have hn' : v.reverse.count false + 1 = n := by simpa [hv] using hlen
+      have hdowns : downs w = (k + 2) * n - 1 := by rw [← hbox, box_downs, hn']
+      have hbal : w.count D + w.count L = w.count U := hdowns.trans (hups.trans hsum).symm
+      have hbalance : rise skewStep w = 0 := by rw [skew_rise]; omega
+      apply mem_kBoxPaths.mpr
+      refine ⟨hbox ▸ avoids_box_word hk v.reverse, ⟨?_, ?_⟩, hdowns, ?_⟩
+      · apply (stays_reverse_iff skewStep w hbalance).mpr
+        intro i hi
+        have h := hprefix i hi
+        dsimp only [downs] at h
+        rw [skew_rise]
+        omega
+      · simpa using hbalance
+      · rw [← hbox, box_factors hk, hn']
 
 /-- **Functional equation for the returns generating function.** Let $k \ge 1$, let
 $F_k(t, x) \in \mathbb{Z}[t][[x]]$ be the generating function of $k$-box paths of size at least
