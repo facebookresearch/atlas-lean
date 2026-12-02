@@ -25,9 +25,9 @@ import MathlibExt.Analysis.Numerical.Certified
 # Periodic upwind–diffusion on a nodal grid
 
 The three-point explicit stencil uses one-sided upwinding for nonnegative advection and a centered
-second difference for diffusion. Its coefficients are nonnegative and sum to one under the CFL
-condition. The grid wraps through `ZMod N`, so the two shifts are permutations and the update
-preserves the sum of the nodal values.
+second difference for diffusion. Its coefficients sum to one for all Courant and diffusion numbers,
+and are nonnegative when `ν ≥ 0`, `μ ≥ 0` and `ν + 2 * μ ≤ 1`. The grid wraps through `ZMod N`,
+so the two shifts are permutations and the update preserves the sum of the nodal values.
 
 The positive-coefficient criterion is discussed in L. R. Hellevik, *Numerical Methods for
 Engineers*, §7.3, equations (7.18)–(7.21). For the upwind part, see *Numerical Methods I*,
@@ -40,14 +40,16 @@ open Finset Set
 
 namespace MathlibExt.Analysis.Numerical
 
-/-- One explicit periodic upwind–diffusion step. The parameters `ν` and `μ` are the Courant
-and diffusion numbers; `j - 1` and `j + 1` are taken modulo the number `N` of grid nodes. -/
+/-- One explicit periodic upwind–diffusion step sends `v` to the function
+`j ↦ (1 - ν - 2 * μ) * v j + (ν + μ) * v (j - 1) + μ * v (j + 1)`.
+The parameters `ν` and `μ` are the Courant and diffusion numbers, and `j - 1` and `j + 1`
+are taken modulo the number `N` of grid nodes. -/
 @[expose] noncomputable def periodicUpwindDiffusionStep {N : ℕ} (ν μ : ℝ) (v : ZMod N → ℝ)
     (j : ZMod N) : ℝ :=
   (1 - ν - 2 * μ) * v j + (ν + μ) * v (j - 1) + μ * v (j + 1)
 
-/-- Under the CFL condition `ν + 2 μ ≤ 1`, a periodic upwind–diffusion step preserves any
-pointwise interval containing the old nodal values. -/
+/-- Let `ν ≥ 0` and `μ ≥ 0` satisfy the CFL condition `ν + 2 * μ ≤ 1`. Then a periodic
+upwind–diffusion step preserves any pointwise interval containing the old nodal values. -/
 lemma periodicUpwindDiffusionStep_mem_Icc {N : ℕ} {ν μ lo hi : ℝ}
     (hν : 0 ≤ ν) (hμ : 0 ≤ μ) (hcfl : ν + 2 * μ ≤ 1) {v : ZMod N → ℝ}
     (hv : ∀ j, v j ∈ Icc lo hi) (j : ZMod N) :
@@ -82,8 +84,8 @@ lemma sum_periodicUpwindDiffusionStep {N : ℕ} [NeZero N] (ν μ : ℝ) (v : ZM
   simp only [periodicUpwindDiffusionStep, sum_add_distrib, ← mul_sum, hleft, hright]
   ring
 
-/-- Under the CFL condition the periodic upwind–diffusion step does not increase the maximum
-absolute difference of two nodal states. -/
+/-- Let `ν ≥ 0` and `μ ≥ 0` satisfy `ν + 2 * μ ≤ 1` on a finite periodic grid. Then the
+upwind–diffusion step does not increase the maximum absolute difference of two nodal states. -/
 lemma norm_periodicUpwindDiffusionStep_sub_le {N : ℕ} [NeZero N] {ν μ : ℝ}
     (hν : 0 ≤ ν) (hμ : 0 ≤ μ) (hcfl : ν + 2 * μ ≤ 1) (v w : ZMod N → ℝ) :
     ‖periodicUpwindDiffusionStep ν μ v - periodicUpwindDiffusionStep ν μ w‖ ≤ ‖v - w‖ := by
@@ -212,17 +214,19 @@ private lemma abs_stencil_defect_le {c l r y Ut Ux Uxx a D dt dx ν μ Btt Bxx B
     _ = _ := by
       linear_combination (Bxx * dx / 2) * hνdx + (B4 * dx ^ 2 / 12) * hμdx
 
-/-- **Periodic upwind–diffusion scheme.** For `N ≥ 2` equally spaced nodes on the circle of
-length `ℓ`, take `ν = a * dt / dx` and `μ = D * dt / dx ^ 2` with `a, D ≥ 0` and
-`ν + 2 * μ ≤ 1`. The step preserves nonnegative data, every interval containing the nodal
-values, and their sum.
+/-- **Periodic upwind–diffusion scheme.** Let `ℓ, T, dx, dt > 0` and `N ≥ 2` with `N * dx = ℓ`.
+For advection speed `a ≥ 0` and diffusivity `D ≥ 0`, take Courant number `ν = a * dt / dx` and
+diffusion number `μ = D * dt / dx ^ 2`. Assume the CFL condition `ν + 2 * μ ≤ 1` throughout.
+Then the step preserves nonnegative data, every interval containing the nodal values, and their sum.
 
-Let `u x t` be a classical periodic solution of `uₜ + a uₓ = D uₓₓ` on `[0,T]`, with time
-slices twice continuously differentiable up to the endpoints and periodic spatial lifts four
-times continuously differentiable. The derivative bounds are on these lifts of the periodic
-cylinder. The sample at node `j` and step `n` is `u (j.val * dx) (n * dt)`, not a cell average.
-The one-step defect of the exact samples is at most `dt * C`, and if the initial nodal error is
-at most `ε₀`, the error at every step ending by `T` is at most `ε₀ + T * C`, where
+Let `u x t` solve `uₜ + a uₓ = D uₓₓ` on the periodic cylinder up to time `T`. The time traces
+are `C²` on `[0, T]`, the ℓ-periodic spatial lifts are `C⁴`, and throughout `[0, T]` they satisfy
+`|uₜₜ| ≤ Btt`, `|uₓₓ| ≤ Bxx` and `|uₓₓₓₓ| ≤ B4`, with time derivatives taken within the
+closed time interval. The sample at node `j` and step `n` is `u (j.val * dx) (n * dt)`, not a
+cell average. For every step with `(n + 1) * dt ≤ T`, the one-step defect of the exact samples
+is at most `dt * C`. Under the same CFL condition, if the initial maximum nodal error is at
+most `ε₀` and the numerical states follow the scheme, then their maximum nodal error at every
+step with `n * dt ≤ T` is at most `ε₀ + T * C`, where
 `C = (dt * Btt + a * dx * Bxx + D * dx ^ 2 * B4 / 6) / 2`. -/
 lemma periodic_upwind_diffusion_scheme {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     {ℓ T dx dt a D Btt Bxx B4 ε₀ : ℝ} (hgrid : (N : ℝ) * dx = ℓ)
