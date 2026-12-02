@@ -36,6 +36,8 @@ The latter proof uses strategy stealing on a finite board of base expansions of 
   Article A40, pp. 1–17, Lemma 1 and Theorems 3–4 (p. 4 for Theorems 3–4).
 * József Beck, *On two theorems of positional games*, Periodica Mathematica Hungarica 78
   (2019), pp. 1–30, Theorem A (strategy stealing).
+* Ronald L. Graham, Bruce L. Rothschild, and Joel H. Spencer, *Ramsey Theory*, 2nd ed.,
+  Wiley, 1990, which Alpert et al. (§4) credit as a precursor of the Hales–Jewett argument.
 -/
 
 set_option autoImplicit false
