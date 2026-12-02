@@ -32,7 +32,8 @@ state changes `0 → 1` with probability `g` and `1 → 0` with probability `l`
 
 A tree whose root `ρ` has the children `c₁` and `c₂` is
 `rootedTree θ t₁ t₂ = Tree.node T₁ t₁ T₂ t₂`, a `Tree` of `FelsensteinPruning`: `t₁` and `t₂` are
-the subtrees below `c₁` and `c₂`, which carry the weights of all the other branches, and
+the subtrees below `c₁` and `c₂`, which carry the weights of all the other branches (gain–loss
+matrices in the intron model; the results hold for any fixed weights), and
 `T_k = gainLossMatrix g_k l_k` are the matrices of the two root branches. The five parameters
 `θ = (π, g₁, l₁, g₂, l₂)` of the root and its branches form a `RootParams`, and the model's
 parameter domain is `RootParams.Admissible`: all five lie in `(0, 1)`. The probability of a leaf
@@ -47,20 +48,21 @@ The joint law of the states of `c₁` and `c₂` is
 ## Main results
 
 * `root_nonidentifiability`: **the leaf-pattern probabilities depend on `θ` only through `J`**,
-  whose four positive entries sum to `1`; at every admissible `θ` with `g₁ + l₁ ≠ 1`, the
-  admissible parameters with the same `J`, and so the same likelihood for any data, include a
-  continuous two-parameter family through `θ`, parametrized by the values of `π` and `g₁` near
-  those of `θ`; an admissible maximum-likelihood estimate is never unique, as the likelihood then
-  has infinitely many maximizers; and neither `π`, `g₁`, `l₁`, `g₂`, `l₂` nor the per-site
-  expected numbers of gains and losses on the two root branches is a function of the leaf-pattern
-  probabilities.
+  whose four entries sum to `1` and are positive for admissible `θ`; at every admissible `θ` with
+  `g₁ + l₁ ≠ 1`, the admissible parameters with the same `J`, and so the same likelihood for any
+  data, include a continuous two-parameter family through `θ`, parametrized by the values of `π`
+  and `g₁` near those of `θ`; if the likelihood over a set of parameters that contains the
+  admissible ones attains its maximum at a point with admissible root parameters, it has
+  infinitely many maximizers; and none of `π`, `g₁`, `l₁`, `g₂`, `l₂` and the probabilities
+  `(1 - π) g_k` and `π l_k` that a site gains or loses the intron on the root branch `k` is a
+  function of the leaf-pattern probabilities on the admissible parameters.
 
-The two-parameter family is the construction of the planned page: with `J` and the marginal
-`μ₁ = J 𝟙` of `c₁` fixed, `(π', g₁')` determine `l₁'` through `T₁'ᵀ π' = μ₁`, and
-`T₂' = diag(π')⁻¹ (T₁'ᵀ)⁻¹ J`, where `T₁'` is invertible exactly when `g₁' + l₁' ≠ 1`
-(`det_gainLossMatrix`). When `g₁ + l₁ = 1`, the state of `c₁` is independent of the root's, and
-the parameters `(π', g₁, l₁, g₂, l₂')` that keep the marginal of `c₂` give the same `J`; this case
-completes the count of maximum-likelihood estimates.
+The two-parameter family is explicit: with `J` and the marginal `μ₁ = J 𝟙` of `c₁` fixed,
+`(π', g₁')` determine `l₁'` through `T₁'ᵀ π' = μ₁`, and `T₂' = diag(π')⁻¹ (T₁'ᵀ)⁻¹ J`, where `T₁'`
+is invertible exactly when `g₁' + l₁' ≠ 1` (`det_gainLossMatrix`). When `g₁ + l₁ = 1`, the state
+of `c₁` is independent of the root's, and the parameters `(π', g₁, l₁, g₂, l₂')` that keep the
+marginal of `c₂` give the same `J`; so infinitely many admissible parameters share the `J` of any
+admissible one, which gives the infinitely many maximizers.
 
 ## References
 
@@ -138,7 +140,8 @@ def leafPatternProb (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ) (x : L �
 /-- **Joint law of the root's two children in the intron gain–loss model.**
 `rootJoint θ a b = ∑ s, π_s * T₁ s a * T₂ s b`, where `(π₀, π₁) = (1 - π, π)` is the root's law
 and `T_k` is the gain–loss matrix of the branch from the root to its child `c_k`: the probability
-that `c₁` is in state `a` and `c₂` in state `b`.
+that `c₁` is in state `a` and `c₂` in state `b`. The quantities `Q_ab` of Nguyen, Yoshihama and
+Kenmochi are these probabilities times the number of target sites.
 
 Source: H. D. Nguyen, M. Yoshihama and N. Kenmochi, PLoS Computational Biology 1 (2005), e79,
 Protocol S1, Equations 15 to 18. -/
@@ -460,9 +463,10 @@ law of the states of `c₁` and `c₂`. Then:
 1. for every leaf pattern `x : L → Fin 2`, `leafPatternProb θ t₁ t₂ x` is the sum over the states
    `a` and `b` of `c₁` and `c₂` of `J a b * prune (patternObs x) t₁ a * prune (patternObs x) t₂ b`,
    where `prune (patternObs x) t_k a`, Felsenstein's partial likelihood of the leaves of `t_k`
-   given state `a` at `c_k`, does not involve `θ`; the four entries of `J` sum to `1`, and are
-   positive when `θ` is admissible; and parameters with the same `J` have the same leaf-pattern
-   probabilities and the same multinomial likelihood of any counts `n`, for all subtrees;
+   given state `a` at `c_k`, does not involve `θ`; the four entries of `J` sum to `1`, so three
+   of them determine `J`, and they are positive when `θ` is admissible; and parameters with the
+   same `J` have the same leaf-pattern probabilities and the same multinomial likelihood of any
+   counts `n`, for all subtrees;
 2. if `θ` is admissible and `g₁ + l₁ ≠ 1`, there are a neighbourhood `U` of `(π, g₁)` in `ℝ × ℝ`
    and a map `φ` from `ℝ × ℝ` to root parameters with `φ (π, g₁) = θ`, whose loss probability on
    the first branch and gain and loss probabilities on the second are continuous on `U`, such
@@ -470,16 +474,22 @@ law of the states of `c₁` and `c₂`. Then:
    `p.2` on the first branch, is admissible and has the same `J` as `θ`, and hence the same
    likelihood for all subtrees and all counts;
 3. for all counts `n`, every set `Θ` of root parameters that contains the admissible ones and
-   every set `𝒯` of pairs of subtrees, if the likelihood `(θ', (t₁', t₂')) ↦
-   patternLikelihood θ' t₁' t₂' n` attains its maximum over `Θ ×ˢ 𝒯` at a point `(θ, t)` with
+   every set `𝒯` of pairs of subtrees, if the likelihood `patternLikelihood θ' t₁' t₂' n`, as a
+   function of `(θ', (t₁', t₂'))`, attains its maximum over `Θ ×ˢ 𝒯` at a point `(θ, t)` with
    `θ` admissible and `t ∈ 𝒯`, then its set of maximizers in `Θ ×ˢ 𝒯` is infinite;
-4. for all subtrees, none of `π`, `g₁`, `l₁`, `g₂`, `l₂`, `(1 - π) * g₁`, `π * l₁`,
-   `(1 - π) * g₂` and `π * l₂` (the probabilities that a site gains or loses the intron on a
-   root branch) is a function of the leaf-pattern probabilities on the admissible parameters:
-   no `F` has `F (leafPatternProb θ t₁ t₂) = q θ` for every admissible `θ`.
+4. for all subtrees, none of the quantities `q θ` among `π`, `g₁`, `l₁`, `g₂`, `l₂`,
+   `(1 - π) * g₁`, `π * l₁`, `(1 - π) * g₂` and `π * l₂` (the probabilities that a site gains or
+   loses the intron on a root branch) is a function of the leaf-pattern probabilities on the
+   admissible parameters: no `F` has `F (leafPatternProb θ t₁ t₂) = q θ` for every admissible
+   `θ`.
+
+Nguyen, Yoshihama and Kenmochi state that the maximum-likelihood estimates of `θ` are infinitely
+many (Proposition 1) and that the root's intron content and the numbers of gains and losses on
+the two root branches cannot be determined; their proof (Protocol S1) is clause 1 with a count of
+five parameters against the three free entries of `J`, which clause 2 makes precise.
 
 Source: H. D. Nguyen, M. Yoshihama and N. Kenmochi, PLoS Computational Biology 1 (2005), e79,
-Methods, Proposition 1, proved in Protocol S1. -/
+Methods, Proposition 1, and Protocol S1. -/
 theorem root_nonidentifiability [Fintype L] [DecidableEq L] :
     (∀ (θ : RootParams) (t₁ t₂ : Tree L (Fin 2) ℝ) (x : L → Fin 2),
       leafPatternProb θ t₁ t₂ x =
