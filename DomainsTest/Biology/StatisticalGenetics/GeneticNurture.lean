@@ -134,3 +134,27 @@ example (δ ηm ηp : ℝ) (b : Fin 4 → ℝ) :
     (fun _ ↦ variance_dirac ()) (fun _ ↦ covariance_const_left 0)).1
     (δ * 2 + ηm * 2 + ηp * 2 - (b 0 + b 1 + b 2 + b 3)) b
   simpa using key.mpr ⟨Or.inl rfl, by simp⟩
+
+/-! ### Segregation without identical distribution
+
+The independence of the transmitted and non-transmitted scores needs the two haplotype scores to
+be identically distributed. With constant scores `0` and `1`, which are independent but not
+identically distributed, and a fair segregation indicator, the non-transmitted score is
+`1 - T`, so the two scores are dependent. -/
+
+private noncomputable abbrev ν : Measure Bool := (PMF.uniformFintype Bool).toMeasure
+
+example : ¬ (fun b : Bool ↦ if b then (0 : ℝ) else 1) ⟂ᵢ[ν] fun b ↦ if b then (1 : ℝ) else 0 := by
+  intro h
+  have hT : (fun b : Bool ↦ if b then (0 : ℝ) else 1) ⁻¹' {0} = {true} := by
+    ext b
+    cases b <;> simp
+  have hN : (fun b : Bool ↦ if b then (1 : ℝ) else 0) ⁻¹' {0} = {false} := by
+    ext b
+    cases b <;> simp
+  have hmul := h.measure_inter_preimage_eq_mul {0} {0} (measurableSet_singleton 0)
+    (measurableSet_singleton 0)
+  rw [hT, hN, Set.singleton_inter_eq_empty.mpr (by simp), measure_empty,
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)] at hmul
+  simp at hmul

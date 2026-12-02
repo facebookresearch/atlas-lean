@@ -16,8 +16,8 @@ public import Mathlib.Probability.Moments.Variance
 
 Let `Y` and `X i` (`i` in a finite type `ι`) be square-integrable real random variables on a
 probability space, and let `β : ι → ℝ` make the residual `Y - ∑ i, β i * X i` uncorrelated with
-every predictor `X i` (the population normal equations). For an intercept `a` and slopes `b`,
-the expected squared residual is
+every predictor `X i` (the population normal equations). The proofs split the expected squared
+residual of an intercept `a` and slopes `b` as
 
 `E[(Y - a - ∑ i, b i * X i)²]`
 `  = Var[Y - ∑ i, β i * X i] + Var[∑ i, (b i - β i) * X i] + (E[Y] - ∑ i, b i * E[X i] - a)²`,
@@ -37,8 +37,7 @@ square-integrable and uncorrelated with every predictor, the residual `Y - ∑ i
   covariance matrix of the predictors, the unique minimizer is `(E[Y] - ∑ i, β i * E[X i], β)`.
 
 The case of one predictor is `isMinOn_population_least_squares_iff` in
-`MathlibExt.Probability.Statistics.LinearModel.PopulationLeastSquares`. The proofs expand the
-squared residual with Mathlib's variance and covariance identities.
+`MathlibExt.Probability.Statistics.LinearModel.PopulationLeastSquares`.
 -/
 
 public section
