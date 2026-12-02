@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KnuthWeightedAlternatingGammaBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bad903b661c5f00b44cf9f53d99a2295920b0ca3d817a0369b983bdb20d110c7", "rationale": "Prove the alternating sum from the Knuth old-sum wanted module, preserving the name, statement and docstring."}
-  ]
-}

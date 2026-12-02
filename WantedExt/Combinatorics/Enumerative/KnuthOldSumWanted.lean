@@ -30,7 +30,6 @@ public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TouchardCatalanIdentity
 public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
-public import MathlibExt.Combinatorics.Enumerative.KnuthWeightedAlternatingGammaBinomial
 
 /-!
 # Knuth's old sum, generalizations and related sums
