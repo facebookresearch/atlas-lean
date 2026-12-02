@@ -3,6 +3,7 @@
 - [The square theta series](square-theta-series.md)
 - [Triangular theta series](triangular-theta-series.md)
 - [First coefficients of the square theta series](coeff-square-theta-series-small.md)
+- [Coefficients of the square theta series](coeff-square-theta-series.md)
 - [First coefficients of the triangular theta series](coeff-triangular-theta-series-small.md)
 - [The square theta series is a unit](is-unit-square-theta-series.md)
 - [The triangular theta series is a unit](is-unit-triangular-theta-series.md)

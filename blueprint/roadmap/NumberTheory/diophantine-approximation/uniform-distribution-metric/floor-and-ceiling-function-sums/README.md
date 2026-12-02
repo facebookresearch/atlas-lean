@@ -19,6 +19,7 @@
 - [Extrema of the round-half-up inclusion-exclusion-like sum](incl-excl-like-sum-round-extrema.md)
 - [Extrema of the round-half-down inclusion-exclusion-like sum](incl-excl-like-sum-round-down-extrema.md)
 - [Bounds for the four inclusion-exclusion-like sums](incl-excl-like-sum-bounds-summary.md)
+- [Tverberg's sum of a constant tuple](tverberg-sum-const-eq-sum.md)
 - [Sharp bounds for Tverberg's ceiling sum](tverberg-sum-ceil-bounds.md)
 - [Sharp bounds for Tverberg's sum with rounding half up](tverberg-sum-round-bounds.md)
 - [Sharp bounds for Tverberg's sum with rounding half down](tverberg-sum-round-down-bounds.md)

@@ -35,3 +35,7 @@ sequences in algebra, combinatorics, and geometry", Annals of the New York Acade
 - [Neggers–Stanley conjecture](../../partially-ordered-sets/neggers-stanley-conjecture/README.md):
   a real-rootedness conjecture for $W$-polynomials of posets, now refuted; real-rootedness would
   have implied that their coefficients are log-concave and unimodal.
+
+- [Positive finite sequences have no internal zeros](of-pos.md)
+
+- [Midpoint criterion for finite log-concavity](is-log-concave-iff-mul-le-sq.md)

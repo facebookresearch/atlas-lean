@@ -17,6 +17,7 @@ Optimization problems solved by tabulated recurrences: knapsack variants, subset
 - [Maximum subarray problem](maximum-subarray-problem/README.md)
 - [Multiple-choice knapsack problem](multiple-choice-knapsack-problem/README.md)
 - [Optimal binary search tree](optimal-binary-search-tree/README.md)
+- [Ordered label refinements](ordered-label-refinements/README.md)
 - [Rod cutting](rod-cutting/README.md)
 - [Subset sum](subset-sum/README.md)
 - [Weighted interval scheduling](weighted-interval-scheduling/README.md)

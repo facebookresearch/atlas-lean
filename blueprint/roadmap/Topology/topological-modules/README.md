@@ -6,3 +6,5 @@ Modules and vector spaces over topological rings with continuous operations: con
 - [Closed submodule of a module equipped with a topology](closed-linear-subspace.md)
 - [Weak-star topology on the continuous dual](weak-star-topology.md)
 - [Continuous dual of a topological module](dual-space.md)
+- [Homology quotients of topological module complexes](homology-quotients-of-topological-module-complex/README.md)
+- [Zero objects among topological modules](is-zero-of-subsingleton.md)

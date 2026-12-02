@@ -8,3 +8,4 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 - [Every infinite subset of a compact space has a limit point](compact-implies-limit-point-compact.md)
 - [Finite topological spaces are compact](finite-topological-space-compact.md)
 - [Tychonoff's theorem](tychonoff-theorem.md)
+- [One-point compactification](one-point-compactification/README.md)

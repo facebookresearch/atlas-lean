@@ -19,6 +19,7 @@
 - [Fault detection with test points](fault-detection-with-test-points/README.md)
 - [Generalized 0-1 assignment](generalized-0-1-assignment/README.md)
 - [Generalized assignment problem](generalized-assignment-problem/README.md)
+- [Grouped-edge reachability](grouped-edge-reachability/README.md)
 - [Hospitals/residents with couples](hospitals-residents-with-couples/README.md)
 - [Intersection patterns](intersection-patterns/README.md)
 - [Maximum coverage](maximum-coverage/README.md)

@@ -28,14 +28,6 @@ so at every time with $\rho_1=\rho_2$, $\dot\delta=(U_1-U_2)/\hbar$.
 
 This is Feynman's model of a Josephson junction, two superconductors joined by a thin insulating layer, with $U_1-U_2=qV$ for a voltage $V$ across it. He reads $\dot\rho_1$ as the current $J=J_0\sin\delta$, $J_0=\frac{2K}\hbar\sqrt{\rho_1\rho_2}$, and argues that the external circuit keeps the two densities equal, so $\dot\delta=qV/\hbar$; with a constant voltage $V_0$ the current then oscillates as $\sin(\delta_0+qV_0t/\hbar)$, at the frequency $qV_0/(2\pi\hbar)$. The supply of carriers by the circuit is an assumption outside the two equations, which by themselves keep $\rho_1+\rho_2$ fixed and, when $K\ne0$, give $\dot\rho_1\ne0$ at every time with $\sin\delta\ne0$, so they do not keep $\rho_1=\rho_2$ on any interval where $\sin\delta\ne0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Substitute $\psi_1=\sqrt{\rho_1}e^{i\theta_1}$: $i\hbar\dot\psi_1=e^{i\theta_1}\big(i\hbar\dot\rho_1/(2\sqrt{\rho_1})-\hbar\dot\theta_1\sqrt{\rho_1}\big)$, and the right side divided by $e^{i\theta_1}$ is $U_1\sqrt{\rho_1}+K\sqrt{\rho_2}(\cos\delta+i\sin\delta)$. Since $\rho_1,\theta_1,U_1,K$ are real, equality of the imaginary parts is the equation for $\dot\rho_1$ and of the real parts, divided by $-\hbar\sqrt{\rho_1}$, the one for $\dot\theta_1$. The second amplitude gives the same with $\delta$ replaced by $-\delta$. Each step is reversible because $e^{i\theta_j}\ne0$ and $\rho_j>0$.

@@ -5,6 +5,7 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 - [Filters and frequency response](filters-and-frequency-response/README.md)
 - [Signals and linear time-invariant systems](signals-and-linear-time-invariant-systems/README.md)
 
+- [First-order complementary filter responses](first-order-complementary-filter-responses/README.md)
 - [Fixed-point FIR filters](fixed-point-fir-filters/README.md)
 
 - [Matched filters and Bayes detection in Gaussian noise](matched-filters-and-bayes-detection-in-gaussian/README.md)

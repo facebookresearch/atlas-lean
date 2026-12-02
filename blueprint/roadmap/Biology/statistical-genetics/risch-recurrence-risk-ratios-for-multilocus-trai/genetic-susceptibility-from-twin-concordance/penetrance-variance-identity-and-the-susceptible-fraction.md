@@ -12,14 +12,6 @@ $$x' = \frac{\mathbb E[x_i^2]}{x} = x + \frac{\sigma_X^2}{x}, \qquad\text{equiva
 
 **Solutions.** Hence $x$ solves $x^2 - x'x + \sigma_X^2 = 0$, i.e. $x = \tfrac12\big(x' \pm \sqrt{x'^2 - 4\sigma_X^2}\big)$, and since $x$ is a real root, $\sigma_X^2 \le (x'/2)^2$. The mean penetrance therefore lies either in the upper range $x'/2 \le x \le x'$ (the $+$ root; $x = x'$ iff all susceptible genotypes have equal penetrance) or in the lower range $0 < x \le x'/2$ (the $-$ root). The two ranges meet at $x = x'/2$, which is attained, for example by three susceptible genotypes with penetrances $t$, $t$ and $(4 + 3\sqrt2)\,t$ for small $t > 0$. Since $x' - x = \sigma_X^2/x \ge 0$, always $x \le x'$, so $P(G) \ge \mathbb P(D)/x'$.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 Conditional on the co-twin being affected, the shared genotype is drawn size-biased by penetrance: $\mathbb P(G_i \mid G, \mathrm{IG}_D) = x_i/(mx)$. The twin is then affected with probability $x_i$, so $x' = \sum_i x_i^2/(mx) = \mathbb E[x_i^2]/x$, which is the variance identity. The two branches of the quadratic meet where its discriminant vanishes, $\sigma_X^2 = x'^2/4$, that is at $x = x'/2$. Individual penetrances are not bounded by $x'$: in the example above $x = (2 + \sqrt2)\,t$, $x' = (4 + 2\sqrt2)\,t$, and the largest penetrance $(4 + 3\sqrt2)\,t$ exceeds $x'$. Plugging observed prevalence and adjusted monozygotic recurrence risks into $P(G) = \mathbb P(D)/x$ gives explicit bounds; for multiple sclerosis in Europe and North America these imply that only a small minority of the population (under about 7.3%) is genetically susceptible, so environmental exposure alone cannot cause the disease in most people.

@@ -2,6 +2,8 @@
 
 - [Expected Count](expected-count.md)
 - [Count Variance](count-variance.md)
+- [Cross-multiplied fixed-margin expectation](expected-count-mul-total.md)
+- [Cross-multiplied fixed-margin variance](count-variance-mul-normalizer.md)
 - [Summary Odds Ratio](summary-odds-ratio.md)
 - [Summary Chi Square](summary-chi-square.md)
 - [Observed minus expected](sub-expected-count.md)

@@ -41,6 +41,7 @@ Vertex, edge, list and precoloring-extension coloring, achromatic number, graph 
 - [Minimum linear arrangement](minimum-linear-arrangement/README.md)
 - [Multiway cut](multiway-cut/README.md)
 - [Multiway, matching and connected cuts](multiway-matching-and-connected-cuts/README.md)
+- [Paired vertex cuts](paired-vertex-cuts/README.md)
 - [Partition into cliques](partition-into-cliques/README.md)
 - [Partition into cliques on restricted graph classes](partition-into-cliques-on-restricted-graph-class/README.md)
 - [Partition into paths of length 2](partition-into-paths-of-length-2/README.md)

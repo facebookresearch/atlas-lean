@@ -9,7 +9,13 @@
 - [Arrival times from interarrival times](arrival-time.md)
 - [Counting process of interarrival times](count.md)
 - [Arrival times of exponential interarrivals are Erlang](has-law-arrival-time.md)
+- [Initial arrival time](arrival-time-zero.md)
+- [Nondecreasing arrival times](arrival-time-mono.md)
+- [Count between arrival times](count-of-gap.md)
+- [Count on an infinite arrival set](count-eq-zero-of-infinite.md)
 - [Arrival counts of exponential interarrivals are Poisson](has-law-count.md)
+- [Ae interarrival pos](ae-interarrival-pos.md)
+- [Successive arrival times](arrival-time-succ.md)
 - [Counting process starts at zero almost surely](ae-count-zero.md)
 - [Counting process has nondecreasing paths almost surely](ae-count-monotone.md)
 
@@ -23,6 +29,8 @@
 
 - [Independent Poisson increments of the counting process](has-law-count-increments.md)
 - [Exponential interarrivals give a Poisson process](is-poisson-process-count.md)
+- [Arrival Time le of lt count](arrival-time-le-of-lt-count.md)
+- [The generating functional of the arrival times](set-lintegral-prod-arrival-time.md)
 
 ## Martingales, time changes and limit laws
 

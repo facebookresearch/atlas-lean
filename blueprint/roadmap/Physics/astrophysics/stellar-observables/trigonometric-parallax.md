@@ -6,14 +6,6 @@ Let the baseline have length $2b$ with $b>0$. Let the source be a distance $d>0$
 
 This is a Euclidean model with a stationary source and known baseline, not a distance estimator for a noisy or negative fitted parallax. Replacing $\tan p$ by $p$ is a small-angle approximation, not the exact inverse.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Bisect the isosceles triangle through the source and baseline midpoint. In either right triangle the side opposite the half-angle is the half-baseline, not the full baseline.

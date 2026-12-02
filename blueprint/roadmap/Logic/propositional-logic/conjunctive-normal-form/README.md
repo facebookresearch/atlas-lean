@@ -29,3 +29,5 @@
 - [Lifting a satisfying assignment from a restriction](satisfies-of-satisfies-restrict.md)
 - [Splitting on a variable](sat-iff-restrict-true-or-false.md)
 - [Unit propagation preserves satisfiability](sat-iff-restrict-of-unit.md)
+- [Restriction of the empty clause](restrict-nil.md)
+- [Restriction of a nonempty clause](restrict-cons.md)

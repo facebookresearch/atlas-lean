@@ -5,6 +5,7 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 - [Thermodynamic systems and cycles](thermodynamic-systems-and-cycles/README.md)
 - [Heat integration](heat-integration/README.md)
 - [Drying and evaporation](drying-and-evaporation/README.md)
+- [Drying moisture trajectories](drying-moisture-trajectories/README.md)
 - [Enclosure radiation](enclosure-radiation/README.md)
 - [Energy source removal: steady slab, heated cylinder and coolant channel](energy-source-removal-steady-slab-heated-cylinde/README.md)
 - [Heat exchangers](heat-exchangers/README.md)

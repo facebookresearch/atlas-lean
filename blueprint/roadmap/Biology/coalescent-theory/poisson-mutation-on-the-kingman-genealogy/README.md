@@ -59,3 +59,11 @@
 - [Infinitely many genes model](infinitely-many-genes-model/README.md)
 - [Poisson mutation calculus on ancestral genomes](poisson-mutation-calculus-on-ancestral-genomes/README.md)
 - [Latent mutations of rare alleles under selection](latent-mutations-of-rare-alleles-under-selection/README.md)
+
+## Genealogical interpretation of the f4 statistic
+
+- [Inherited Fraction](inherited-fraction.md)
+- [Internal Branch Length](internal-branch-length.md)
+- [Allele Freq](allele-freq.md)
+- [Mutation Measure](mutation-measure.md)
+- [Infinite Sites F4](infinite-sites-f4.md)

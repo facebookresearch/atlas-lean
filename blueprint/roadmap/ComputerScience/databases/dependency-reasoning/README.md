@@ -24,3 +24,8 @@
 - [Chase termination](chase-termination/README.md)
 - [Conjunctive query entailment over quad-systems with bridge rules is undecidable](ccq-entailment-over-quad-systems-undecidable.md)
 - [Conservative extensions for linear and guarded tgds are undecidable](conservative-extensions-for-linear-tgds-undecidable.md)
+- [Evaluating a replacement on a variable](replace-inr.md)
+- [No applicable functional dependency](no-step-iff.md)
+- [The chosen replacement is applicable at each index of an infinite run](step-2.md)
+- [Image of a successful chase homomorphism](map-hom.md)
+- [The unique chase result agrees with every completed sequence](result-eq-outcome.md)

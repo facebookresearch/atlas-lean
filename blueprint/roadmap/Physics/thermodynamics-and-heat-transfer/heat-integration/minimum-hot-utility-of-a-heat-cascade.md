@@ -10,10 +10,6 @@ $$Q_{\min} = \max\Bigl(0,\ \max_k \bigl(-\textstyle\sum_{i<k} d_i\bigr)\Bigr),$$
 the final residual $R_n$ is then the cold utility, and an interval boundary with $R_k = 0$ is a pinch. Only sensible heat is
 considered, with no latent heat or losses; synthesizing an exchanger network and targeting area or cost are outside this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *Process Integration*, NPTEL course 103107094, Module 4, Lecture 13, the problem table algorithm with shifted temperatures and the hot and cold utility targets, <https://archive.nptel.ac.in/content/storage2/courses/103107094/module4/lecture4/lecture4.pdf>.

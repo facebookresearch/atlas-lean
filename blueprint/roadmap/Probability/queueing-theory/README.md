@@ -4,6 +4,7 @@
 - [The M/G/1 queue](mg1-queue/README.md)
 - [Little's law](littles-law/README.md)
 - [Operational laws](operational-laws/README.md)
+- [Equilibrium residual service measures](equilibrium-residual-service-measures/README.md)
 - [Markovian queue balance distributions](markovian-queues/README.md)
 - [Infinite-server and loss systems](infinite-server-and-loss-systems/README.md)
 

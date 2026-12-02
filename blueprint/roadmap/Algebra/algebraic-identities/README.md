@@ -7,6 +7,7 @@ Polynomial and product identities, sum-of-squares identities, functional equatio
 - [Degen's eight-square identity](degen-s-eight-square-identity/README.md)
 - [First-order affine recurrences](first-order-affine-recurrences/README.md)
 - [Line sums of recurrent double sequences](line-sums-of-recurrent-double-sequences/README.md)
+- [Pointed maps of degree n between commutative groups](pointed-maps-of-degree-n-between-commutative-gro/README.md)
 - [Candido's identity](candido-identity.md)
 - [Indicator function of a set](indicator-one.md)
 - [L-additive functions on a ring](is-ladditive.md)

@@ -31,3 +31,9 @@ Manifolds with smoothly varying inner products or norms on tangent spaces: conne
 ## Sources
 
 - Tau Ceti, *Riemannian Geometry*: the [Ricci identity](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L1066-L1069) uses the torsion of the connection; the [conventions](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L156-L163) assume a smooth positive-definite metric.
+
+- [Geodesics of the round sphere](geodesics-of-the-round-sphere/README.md)
+
+- [Invariant metrics on Lie groups](invariant-metrics-on-lie-groups/README.md)
+
+- [Metrics on smooth vector bundles](metrics-on-smooth-vector-bundles/README.md)

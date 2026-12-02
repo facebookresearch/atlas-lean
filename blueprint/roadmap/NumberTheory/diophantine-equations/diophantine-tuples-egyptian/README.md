@@ -3,6 +3,7 @@
 Diophantine m-tuples, Erdős–Straus problem, Egyptian fraction representations and greedy unit-fraction algorithms.
 
 - [Best Egyptian underapproximations](best-egyptian-underapproximations/README.md)
+- [Computing exact expansion denominators](computing-exact-expansion-denominators/README.md)
 - [Denominators of Egyptian fractions](denominators-of-egyptian-fractions/README.md)
 - [Diophantine tuples](diophantine-tuples/README.md)
 - [Distinct reciprocal subset sums](distinct-reciprocal-subset-sums/README.md)

@@ -18,3 +18,8 @@ The semantic models of Hoare's Communicating Sequential Processes in Roscoe's pr
 - [Deterministic processes in CSP](deterministic-processes.md)
 - [Deterministic processes are the maximal processes under refinement](deterministic-processes-are-maximal.md)
 - [Congruence of the operational and denotational semantics of CSP](congruence-of-operational-and-denotational-csp.md)
+- [Trace membership](mem-csp-traces-iff.md)
+- [Failure membership](mem-csp-failures-iff.md)
+- [Divergence membership](mem-csp-divergences-iff.md)
+- [Flooded trace membership](mem-csp-flooded-traces-iff.md)
+- [Flooded failure membership](mem-csp-flooded-failures-iff.md)

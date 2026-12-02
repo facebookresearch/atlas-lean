@@ -2,6 +2,8 @@
 
 - [Elements of a given order in a finite cyclic group](cyclic-order-count.md)
 
+- [Counting cyclic subgroups by their generators](nat-card-is-add-cyclic-mul-totient.md)
+- [Elements of order `p^(m+1)`](nat-card-add-order-of-eq-prime-pow-succ.md)
 - [Shi's question on element-order counts (Kourovka 18.112)](element-order-count-prime-power-orders.md)
 - [Counting elements of each order forces prime-power orders](element-order-count-prime-power-orders-h.md)
 - [Frobenius's conjecture on the solutions of x^n = 1 (statement)](frobenius-solutions-subgroup.md)

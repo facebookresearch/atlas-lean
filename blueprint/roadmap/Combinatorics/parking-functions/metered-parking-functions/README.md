@@ -8,6 +8,7 @@
 - [Number of metered parking functions](metered-parking-count.md)
 - [1-metered parking functions with two cars and two spots](metered-parking-count-one-two-two.md)
 - [Lucky cars in the metered scheme](metered-lucky-count.md)
+- [All cars are lucky exactly when nearby preferences differ](metered-all-lucky-iff.md)
 - [One step of the lace decomposition](lace-step.md)
 - [Lace decomposition](lace-decomposition.md)
 - [Examples of lace decompositions](lace-decomposition-examples.md)

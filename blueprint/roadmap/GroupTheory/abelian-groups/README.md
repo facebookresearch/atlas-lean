@@ -27,3 +27,11 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 
 - [Torsion subgroup of an abelian group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Torsion.lean#L371 "CommGroup.torsion")
 - [Every finite abelian group is a direct sum of cyclic groups of prime-power order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FiniteAbelian/Basic.lean#L135 "AddCommGroup.equiv_directSum_zmod_of_finite")
+
+- [Homomorphisms from a finite abelian group to $\mathbb{Q}/\mathbb{Z}$](nat-card-add-monoid-hom-le.md)
+
+- [Pairings of torsion abelian groups](divisible-of-left-kernel-of-primary.md)
+
+- [A finite abelian `p`-group with at most `p` elements of order dividing `p` is cyclic](is-add-cyclic-of-nat-card-torsion-by-pri.md)
+
+- [Divisible elements and divisible subgroups](divisible-elements-and-divisible-subgroups/README.md)

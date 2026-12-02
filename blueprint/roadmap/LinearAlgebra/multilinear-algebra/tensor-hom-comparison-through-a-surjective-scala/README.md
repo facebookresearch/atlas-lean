@@ -1,0 +1,7 @@
+# Tensor–Hom comparison through a surjective scalar map
+
+- [R Tensor Hom Scalar Input Equiv](r-tensor-hom-scalar-input-equiv.md)
+- [R Tensor Hom Scalar Output Equiv](r-tensor-hom-scalar-output-equiv.md)
+- [R Tensor Hom Equiv Of Surjective Scalars](r-tensor-hom-equiv-of-surjective-scalars.md)
+- [R Tensor Hom Equiv Of Surjective Scalars tmul](r-tensor-hom-equiv-of-surjective-scalars-2.md)
+- [R Tensor Hom Equiv Of Surjective Scalars to Linear Map](r-tensor-hom-equiv-of-surjective-scalars-3.md)

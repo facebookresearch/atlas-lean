@@ -16,10 +16,6 @@ $c \in \mathbb{R}^m$ have positive entries. The following are equivalent:
 In that case $\sum_i r_i = \sum_j c_j$. The square case with positive entries and unit margins is Sinkhorn's scaling
 theorem; here the matrix may be rectangular, may have zero entries, and the margins need not be uniform.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - M. Idel, *A review of matrix scaling and Sinkhorn's normal form for matrices and positive maps*, arXiv:1609.06349v1, 2016, Theorem 4.1, items 1, 2 and 5 (p. 24), which attributes them to Menon (1968), Brualdi (1968) and Sinkhorn and Knopp (1967), <https://arxiv.org/abs/1609.06349>.

@@ -79,3 +79,15 @@
 - [Linear substitution](subst-2.md)
 - [Open subst](open-subst.md)
 - [Open₂ subst](open-subst-2.md)
+
+## Linear λ-calculus: call-by-value safety and an affine variant
+
+- [Values of the call-by-value linear λ-calculus](value.md)
+- [Call-by-value reduction of the linear λ-calculus](step.md)
+- [Values do not step](not-step.md)
+- [Preservation](preservation.md)
+- [Progress](progress.md)
+- [Type safety: closed typed terms reach only values or reducible terms](value-or-step-of-refl-trans-gen.md)
+- [Type safety: closed typed terms never get stuck](not-stuck-of-refl-trans-gen.md)
+- [Affine typing](affine-typing.md)
+- [Linear terms are affine](affine.md)

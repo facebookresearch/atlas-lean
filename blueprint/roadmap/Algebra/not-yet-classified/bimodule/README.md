@@ -1,0 +1,16 @@
+# Bimodule
+
+- [Left Module](left-module.md)
+- [Right Module](right-module.md)
+- [Commute](commute.md)
+- [Smul tmul](smul-tmul.md)
+- [Reconstructed Module](reconstructed-module.md)
+- [Reconstructed Module smul](reconstructed-module-smul.md)
+- [Reconstructed Module eq](reconstructed-module-eq.md)
+- [Reconstructed Object](reconstructed-object.md)
+- [Reconstructed Iso](reconstructed-iso.md)
+- [Reconstructed Map](reconstructed-map.md)
+- [Int is Scalar Tower](int-is-scalar-tower.md)
+- [Combined Module](combined-module.md)
+- [Left Module of Tensor](left-module-of-tensor.md)
+- [Right Module of Tensor](right-module-of-tensor.md)

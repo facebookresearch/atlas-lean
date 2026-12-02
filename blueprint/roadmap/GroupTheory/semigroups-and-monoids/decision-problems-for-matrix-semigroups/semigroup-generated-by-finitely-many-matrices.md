@@ -10,14 +10,6 @@ $$
 
 the set of all nonempty products of the generators; it need not contain the identity matrix. In the decision problems about such semigroups the generators are part of the input, given by their entries. A bound such as "for seven $3 \times 3$ matrices" fixes $k$ and $n$ and leaves only the entries of the generators, and of any further data, as input.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The membership, vector reachability, scalar reachability, zero-in-the-upper-left-corner and semigroup intersection problems each have their own page in this folder. Undecidability results for them are usually proved by encoding pairs of words as matrices and reducing the Post correspondence problem.

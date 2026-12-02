@@ -12,3 +12,7 @@ Finite automata extended with counters, checking stacks, several heads or tapes,
 - [Regular separability of one-counter automata](regular-separability-of-one-counter-automata/README.md)
 - [Counter tree automata](counter-tree-automata/README.md)
 - [Set automata](set-automata/README.md)
+- [Enabled steps](tr-iff.md)
+- [Exact-configuration acceptance](mem-language-iff.md)
+- [Simulation of final-state acceptance](mem-language-with-final-states-iff.md)
+- [The fresh drain preserves the net condition](with-final-states-is-net-iff.md)

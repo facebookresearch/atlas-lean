@@ -4,3 +4,12 @@ Excitatory-inhibitory neural field models in which the connectivity has a period
 
 - [Mean-kernel approximation and global attractor](mean-kernel-approximation-of-homogenized-neural-fields.md)
 - [Fourier-mode stability matrices](fourier-mode-stability-matrices-of-homogenized-neural-fields.md)
+- [Circuit](circuit.md)
+- [Speed](speed.md)
+- [Drive](drive.md)
+- [Is Mild](is-mild.md)
+- [Separation](separation.md)
+- [Defect](defect.md)
+- [Gain](gain.md)
+- [Line Drive](line-drive.md)
+- [Is Line Mild](is-line-mild.md)

@@ -9,3 +9,8 @@ procedures for the equivalence of regular expressions.
 - [A regular expression has finitely many derivatives modulo ACI](finitely-many-derivatives-modulo-aci.md)
 - [Antimirov partial derivatives](antimirov-partial-derivatives.md)
 - [Partial derivatives are normalized Brzozowski derivatives](partial-derivatives-are-normalized-derivatives.md)
+- [Partial derivatives and the Brzozowski derivative have the same language](i-sup-matches-pder.md)
+- [Characteristic property of partial derivatives](i-sup-matches-pder-eq-left-quotient.md)
+- [Finitely many sets of partial derivatives](finite-range-foldl-bi-union-pder.md)
+- [The partial derivative automaton](pder-automaton-accepts-and-finite.md)
+- [ACI equivalence of regular expressions](aciequiv.md)

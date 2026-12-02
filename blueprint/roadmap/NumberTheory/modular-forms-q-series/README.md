@@ -5,3 +5,4 @@ Modular forms and functions, congruence subgroups, Ramanujan tau, theta function
 - [Modular forms](modular-forms/README.md)
 - [Theta functions and q-series](theta-q-series-partitions/README.md)
 - [Partition congruences](partition-congruences/README.md)
+- [Hecke operators](hecke-operators/README.md)

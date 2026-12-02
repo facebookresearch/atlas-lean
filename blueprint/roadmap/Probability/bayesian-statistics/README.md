@@ -14,6 +14,7 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 - [Ensemble Kalman inversion](ensemble-kalman-inversion/README.md)
 - [Empirical Bayes and Tweedie's formula](empirical-bayes-and-tweedie-s-formula/README.md)
 - [Gamma–Poisson counts and empirical-Bayes shrinkage](gamma-poisson-counts-and-empirical-bayes-shrinka/README.md)
+- [Gaussian observation laws](gaussian-observation-laws/README.md)
 - [The GEM and Poisson–Dirichlet laws on sequences](the-gem-and-poisson-dirichlet-laws-on-sequences/README.md)
 
 - [The posterior predictive distribution](posterior-predictive-distribution.md)

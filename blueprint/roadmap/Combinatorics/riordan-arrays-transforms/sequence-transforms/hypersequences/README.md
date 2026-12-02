@@ -1,6 +1,7 @@
 # Hypersequences
 
 - [Hypersequence](hypersequence.md)
+- [Generation zero of a hypersequence](hypersequence-zero.md)
 - [Each hypersequence generation sums the previous one](hypersequence-succ.md)
 - [First hypersequence at index zero](hypersequence-one-zero.md)
 - [Hyperfibonacci numbers are the hypersequences of the Fibonacci numbers](hyper-fibonacci-eq-hypersequence.md)
@@ -31,6 +32,7 @@
 - [Recurrence, closed form and row sums of $e_{j,k}(n)$](hyperseq-esymm-recurrence-closed-form-ro.md)
 - [Elementary symmetric functions of the first integers via Stirling numbers](hyperseq-esymm-zero-recurrence-stirling.md)
 - [Parisse's matrix $B(n)$](hyperseq-b.md)
+- [Parisse's matrix entries as polynomial coefficients](hyperseq-b-eq-neg-one-pow-mul-coeff.md)
 - [Row one of Parisse's matrix $B(n)$](hyperseq-b-one.md)
 - [Row three of Parisse's matrix $B(1)$](hyperseq-b-row-three.md)
 - [Mitrinović's numbers](mitrinovic-r.md)

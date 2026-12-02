@@ -10,10 +10,6 @@ sphere of radius $a > 0$ in a fluid of density $\rho_f > 0$ and viscosity $\mu >
 serves only as a stated diagnostic of creeping flow, not as an error bound. Hindered and turbulent settling are outside this
 result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *Environmental Processes* (CEE 466/566), Module 8: Settling, the ideal basin and the overflow rate $v_0 = Q/A$, <https://hydroscholar.com/cee466-566-environmental-processes/module-08-settling/>.

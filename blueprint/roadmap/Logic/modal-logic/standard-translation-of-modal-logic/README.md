@@ -1,5 +1,17 @@
 # Standard translation of modal logic
 
+- [Frame Inclusion](frame-inclusion.md)
+- [Frame Models](frame-models.md)
+- [Global Satisfiable](global-satisfiable.md)
+- [Finite Global Satisfiable](finite-global-satisfiable.md)
+- [Global Translation](global-translation.md)
+- [Realize global Translation](realize-global-translation.md)
+- [Global Sentence](global-sentence.md)
+- [Realize global Sentence](realize-global-sentence.md)
+- [Of Structure](of-structure.md)
+- [Kripke Structure of Structure](kripke-structure-of-structure.md)
+- [Global Satisfiable iff](global-satisfiable-iff.md)
+- [Finite Global Satisfiable iff](finite-global-satisfiable-iff.md)
 - [Relation symbols of the modal first-order language](modal-relations.md)
 - [The first-order modal language](modal-language.md)
 - [Relation symbols of the frame language](frame-relations.md)

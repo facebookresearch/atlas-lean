@@ -2,8 +2,12 @@
 
 - [Counting necklaces with identity product](identity-product-necklace-count.md)
 - [Rotation orbit of a tuple](tuple-rotation-orbit.md)
+- [Rotation orbit membership](mem-tuple-rotation-orbit-iff.md)
 - [A tuple lies in its own rotation orbit](self-mem-tuple-rotation-orbit.md)
 - [One-step rotation stays in the rotation orbit](comp-fin-rotate-mem-tuple-rotation-orbit.md)
+- [Iterating tuple rotation](iterate-comp-fin-rotate.md)
+- [Size of a tuple rotation orbit](ncard-tuple-rotation-orbit-eq-minimal-pe.md)
+- [Partition by least rotation period](card-periodic-comp-fin-rotate-eq-sum-min.md)
 - [Identity-product necklaces over a product of cyclic groups](identity-product-necklace-count-pi-cycli.md)
 - [Totient-weighted divisor sum identity](sum-div-mul-eq-sum-totient-mul.md)
 - [Counting solutions of $x^b = 1$ in a cyclic group](card-pow-eq-one-zmod.md)

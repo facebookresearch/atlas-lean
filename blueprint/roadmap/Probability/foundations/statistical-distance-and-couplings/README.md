@@ -9,3 +9,8 @@
 - [XOR lemma for statistical distance](xor-lemma-for-statistical-distance.md)
 - [Sequential composition of couplings and contraction of a common kernel](coupling-composition-and-kernel-contraction.md)
 - [Polarization lemma for statistical distance](polarization-lemma.md)
+- [Approximate couplings through marginals](coupled-within-iff.md)
+- [Coupled within zero means equal](coupled-within-zero-iff.md)
+- [Symmetry of approximate coupling](symm.md)
+- [Monotonicity of approximate coupling](mono.md)
+- [Approximate coupling under a common map](map.md)

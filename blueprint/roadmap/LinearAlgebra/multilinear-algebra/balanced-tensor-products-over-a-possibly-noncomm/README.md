@@ -20,3 +20,5 @@
 - [Cancel](cancel.md)
 - [Insert](insert.md)
 - [Cancel Equiv](cancel-equiv.md)
+- [Balanced tensor–Hom correspondence for right modules](balanced-tensor-hom-correspondence-for-right-mod/README.md)
+- [Right actions on balanced tensor quotients](right-actions-on-balanced-tensor-quotients/README.md)

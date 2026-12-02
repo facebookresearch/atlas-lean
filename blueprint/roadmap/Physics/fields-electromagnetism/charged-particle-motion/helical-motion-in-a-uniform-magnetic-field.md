@@ -12,14 +12,6 @@ $$x(t) = x_c + (v\cdot b)\, t\, b + \text{(uniform circular motion about } x_c \
 
 of radius $R = |p_\perp|/(|q|\,|B|)$, where $p_\perp = \gamma m v_\perp$, and angular frequency $|q|\,|B|/(\gamma m)$. A positive charge circles clockwise as seen looking against $B$ (from the side toward which $B$ points). If $v_\perp = 0$ the motion is uniform along $b$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Dot the equation with $v$: since $v\cdot(v\times B) = 0$, $\frac{d}{dt}(\gamma m c^2) = 0$, so $\gamma$ and $|v|$ are constant, and the equation becomes $\dot v = \frac{q}{\gamma m} v\times B = \Omega\times v$, a linear equation with constant coefficients whose solutions rotate about $b$. Integrate once more; the radius is $|v_\perp|/|\Omega|$.

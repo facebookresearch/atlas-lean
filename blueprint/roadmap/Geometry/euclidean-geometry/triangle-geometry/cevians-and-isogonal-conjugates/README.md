@@ -11,3 +11,4 @@ Concurrence of cevians, reflection of cevians in the angle bisectors, and the sy
 - [The distances from the symmedian point to the sides are proportional to the sides](symmedian-point-distances-proportional-to-sides.md)
 - [The symmedian point minimizes the sum of squared distances to the side lines](lemoine-point-minimizes-squared-distances.md)
 - [Brocard point and Brocard angle](brocard-point.md)
+- [Symmedian From First](symmedian-from-first.md)

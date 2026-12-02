@@ -3,6 +3,7 @@
 ## Rat
 
 - [A rational number that is a square at every place is a square](is-square-of-is-square-real-of-forall-is.md)
+- [A rational number prime to $p$ is a $p$-adic unit](norm-rat-cast-eq-one-of-not-dvd.md)
 
 ## Place
 

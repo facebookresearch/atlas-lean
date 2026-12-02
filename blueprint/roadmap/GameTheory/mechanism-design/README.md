@@ -39,3 +39,11 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 
 - [Menu-size complexity of revenue approximation](menu-size-complexity-of-revenue-approximation.md)
 - [Optimal prophet-secretary ratio](optimal-prophet-secretary-ratio.md)
+
+- [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)
+
+- [Proper scoring rules](proper-scoring-rules/README.md)
+
+- [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
+
+- [The taxation principle](the-taxation-principle/README.md)

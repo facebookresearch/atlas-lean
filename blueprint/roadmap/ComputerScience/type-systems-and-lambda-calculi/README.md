@@ -15,6 +15,7 @@ Typed lambda calculi and type inference: the simply typed lambda calculus (synta
 - [Locally nameless embedding of the simply typed lambda calculus](locally-nameless-embedding-of-the-simply-typed-l/README.md)
 - [Simply typed lambda calculus](simply-typed-lambda-calculus/README.md)
 - [Strong normalization of full beta reduction in the simply typed lambda calculus](strong-normalization-of-full-beta-reduction-in-t/README.md)
+- [Syntax and consistency of gradual types](syntax-and-consistency-of-gradual-types/README.md)
 - [System F](system-f/README.md)
 - [System Fω](system-f-2/README.md)
 - [Operational semantics of the simply typed lambda calculus](operational-semantics-of-the-simply-typed-lambda/README.md)
