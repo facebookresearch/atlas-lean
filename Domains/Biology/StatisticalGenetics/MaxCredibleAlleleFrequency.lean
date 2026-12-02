@@ -13,8 +13,6 @@ public import Domains.Biology.StatisticalGenetics.BernsteinABOTwoLocusConstraint
 public import Domains.Biology.StatisticalGenetics.RischRecurrenceRecurrenceRatioPi
 public import MathlibExt.Probability.Distributions.PoissonGamma
 
-import Mathlib.Analysis.Complex.ExponentialBounds
-
 /-!
 # Maximum credible population allele frequency for a Mendelian variant
 
@@ -25,27 +23,27 @@ The population's genotypes at the locus follow the Hardy–Weinberg law `offspri
 one generation of random mating from a parental genotype law `P` on ordered pairs of alleles of
 a finite type (`Domains/Biology/PopulationGenetics/HardyWeinberg.lean`), with allele frequencies
 `p = gamete P`. Write `H(g)` for the mass `(offspring P g).toReal` of a genotype `g`. An
-individual of genotype `g` is affected with probability `f g` (the penetrance of `g`), so the
-prevalence is `∑_g H(g) · f(g)` (`prevalence`), and the probability of being affected with a
-genotype in a set `C` is `∑_{g ∈ C} H(g) · f(g)`.
+individual of genotype `g` is affected with weight `f g`, its penetrance, a probability when
+`0 ≤ f g ≤ 1`; the prevalence is `∑_g H(g) · f(g)` (`prevalence`), of which the individuals with a
+genotype in a set `C` make up `∑_{g ∈ C} H(g) · f(g)`.
 
 * **Dominant model.** Let `v` be an allele of frequency `q = p(v)`, with carriers
   `C_v = {(a, b) | a = v ∨ b = v}` of probability `carrierProb q = 1 - (1 - q)²` under
   Hardy–Weinberg proportions (`sum_offspring_toReal_carriers`). If the prevalence is at most `π`,
-  the affected carriers are at most a fraction `A ≥ 0` of the prevalence (the maximum allelic
-  contribution), and the carriers are affected with probability at least `φ > 0` (the
-  penetrance), then `φ · (1 - (1 - q)²) ≤ π · A`: the carrier frequency is at most `2 · q_max`,
-  where `q_max = π · A / (2 · φ)` (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`
+  the carriers make up at most a fraction `A ≥ 0` of the prevalence (the maximum allelic
+  contribution), and their mean penetrance is at least `φ > 0`, then
+  `φ · (1 - (1 - q)²) ≤ π · A`: the carrier frequency is at most `2 · q_max`, where
+  `q_max = π · A / (2 · φ)` (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`
   (`dominant_bound`). To first order in `q` the carrier frequency is `2 · q` and the bound is the
-  source's `q ≤ q_max`; under exact Hardy–Weinberg proportions `q` can exceed `q_max`, e.g.
+  source's `q ≤ q_max`; under Hardy–Weinberg proportions `q` can exceed `q_max`, e.g.
   `q = 1/2 > 3/8 = q_max` for `φ = 1` and `π · A = 3/4`.
 * **Recessive model.** Let `S` be the pathogenic alleles of a gene, of total frequency
   `q_S = ∑_{a ∈ S} p(a)`; the genotypes with both alleles in `S` have probability `q_S²`
-  (`sum_offspring_toReal_product`). If the prevalence is at most `π`, the affected such
-  individuals are at most a fraction `G ≥ 0` of the prevalence (the maximum genetic
-  contribution), they are affected with probability at least `φ > 0`, and an allele `v` has
-  `p(v) ≤ A · q_S` with `A ≥ 0` (the maximum allelic contribution), then
-  `p(v) ≤ A · √(π · G / φ)` (`maxCredibleAFRecessive`, `recessive_bound`).
+  (`sum_offspring_toReal_product`). If the prevalence is at most `π`, these genotypes make up at
+  most a fraction `G ≥ 0` of the prevalence (the maximum genetic contribution), their mean
+  penetrance is at least `φ > 0`, and an allele `v` has `p(v) ≤ A · q_S` with `A ≥ 0` (the
+  maximum allelic contribution), then `p(v) ≤ A · √(π · G / φ)` (`maxCredibleAFRecessive`,
+  `recessive_bound`).
 * **Allele counts.** In a reference sample of `n` chromosomes the maximum tolerated allele count
   `maxToleratedCount n q` at a frequency `q ≥ 0` is the smallest `c` with
   `P(Poisson(n · q) ≤ c) ≥ 0.95`. For `n > 0` and `k > 0`, the filtering allele frequency
@@ -67,7 +65,8 @@ genotype in a set `C` is `∑_{g ∈ C} H(g) · f(g)`.
 ## Conventions
 
 The penetrance `f` is any real function: the bounds need no range for it, and are meant for
-`0 ≤ f g ≤ 1`. The confidence level is fixed at `95%` (`19 / 20`), as in the source. Lean's
+`0 ≤ f g ≤ 1`, where `f g` is the probability that an individual of genotype `g` is affected. The
+confidence level is fixed at `95%` (`19 / 20`), as in the source. Lean's
 division is total (`x / 0 = 0`), `Real.sqrt` is `0` on negative numbers, and `sSup` of an empty or
 unbounded set of reals is `0`; the definitions' docstrings give the resulting values.
 
@@ -101,7 +100,10 @@ frequency `π · A` of the cases attributable to one variant, divided by the `2`
 individual and by the penetrance. This is the formula of Whiffin et al. (2017, Results, "Defining
 maximum credible population AF": `1/500 × 1/2 × 0.02 × 1/0.5 = 4.0 × 10⁻⁵`, and the legend of
 Table 1); the formula displayed in their Materials and Methods and Supplementary Methods omits the
-factor `1/2`. The value is `0` when `φ = 0`, as Lean's division is total. -/
+factor `1/2`. Under the dominant model's assumptions and Hardy–Weinberg proportions, the frequency
+`q` of the variant satisfies `q ≤ q_max` only to first order in `q`: `maxCredibleAF_spec` proves
+that the carrier frequency `carrierProb q = 1 - (1 - q)²` is at most `2 · q_max` and that
+`q ≤ q_max + 2 · q_max²`. The value is `0` when `φ = 0`, as Lean's division is total. -/
 noncomputable def maxCredibleAFDominant (π A φ : ℝ) : ℝ := π * A / (2 * φ)
 
 /-- **Maximum credible population allele frequency, recessive model** (Whiffin et al. 2017,
@@ -148,13 +150,13 @@ section HardyWeinberg
 
 variable {α : Type u} [Fintype α]
 
-theorem sum_gamete_toReal (P : PMF (α × α)) : ∑ a, (gamete P a).toReal = 1 := by
+private theorem sum_gamete_toReal (P : PMF (α × α)) : ∑ a, (gamete P a).toReal = 1 := by
   have h := (gamete P).tsum_coe
   rw [tsum_fintype] at h
   rw [← ENNReal.toReal_sum (fun a _ => PMF.apply_ne_top _ a), h, ENNReal.toReal_one]
 
 omit [Fintype α] in
-theorem gamete_toReal_le_one (P : PMF (α × α)) (a : α) : (gamete P a).toReal ≤ 1 := by
+private theorem gamete_toReal_le_one (P : PMF (α × α)) (a : α) : (gamete P a).toReal ≤ 1 := by
   simpa using ENNReal.toReal_mono ENNReal.one_ne_top ((gamete P).coe_le_one a)
 
 omit [Fintype α] in
@@ -248,13 +250,13 @@ end Bounds
 
 section Counts
 
-theorem poissonCDF_eq_exp_mul (x : ℝ) (k : ℕ) :
+private theorem poissonCDF_eq_exp_mul (x : ℝ) (k : ℕ) :
     poissonCDF x k = Real.exp (-x) * ∑ j ∈ range (k + 1), x ^ j / (j.factorial : ℝ) := by
   rw [poissonCDF, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   ring
 
-theorem nonempty_setOf_le_poissonCDF {x : ℝ} (hx : 0 ≤ x) :
+private theorem nonempty_setOf_le_poissonCDF {x : ℝ} (hx : 0 ≤ x) :
     {c : ℕ | 19 / 20 ≤ poissonCDF x c}.Nonempty :=
   ((tendsto_order.1 (tendsto_poissonCDF_nat hx)).1 (19 / 20) (by norm_num)).exists.imp
     fun _ h => h.le
@@ -317,7 +319,7 @@ theorem maxToleratedCount_lt_succ_iff_le {n : ℕ} (hn : 0 < n) {f : ℝ} (hf : 
   rw [maxToleratedCount_lt_succ_iff (by positivity), le_div_iff₀ hnR, mul_comm f,
     le_garwoodUpper_iff (by norm_num) (by norm_num) k (by positivity)]
 
-theorem garwoodUpper_div_nonneg (n k : ℕ) : 0 ≤ garwoodUpper (19 / 20) k / n :=
+private theorem garwoodUpper_div_nonneg (n k : ℕ) : 0 ≤ garwoodUpper (19 / 20) k / n :=
   div_nonneg (garwoodUpper_pos (by norm_num) (by norm_num) k).le (Nat.cast_nonneg n)
 
 theorem setOf_maxToleratedCount_lt_succ {n : ℕ} (hn : 0 < n) (k : ℕ) :
@@ -469,25 +471,25 @@ end Example
 2017). Let a parental genotype law `P` on ordered pairs of alleles of a finite type give the
 population's genotypes the Hardy–Weinberg law `offspring P`, with allele frequencies
 `p = gamete P`, and write `H(g)` for `(offspring P g).toReal`. Let an individual of genotype `g`
-be affected with probability `f g`, for any real function `f`: the prevalence is
-`prevalence = ∑_g H(g) · f(g)`, and the individuals with a genotype in a set `C` are affected
-with probability `∑_{g ∈ C} H(g) · f(g)`.
+be affected with weight `f g` (a probability when `0 ≤ f g ≤ 1`), for any real function `f`: the
+prevalence is `prevalence = ∑_g H(g) · f(g)`, of which the individuals with a genotype in a set
+`C` make up `∑_{g ∈ C} H(g) · f(g)`.
 
 1. **Dominant model.** Let `v` be an allele of frequency `q = p(v)`, with carriers
    `C_v = {(a, b) | a = v ∨ b = v}`. Assume `A ≥ 0`, `φ > 0` and `prevalence ≤ π`; that the
-   affected carriers, whose disease is attributed to `v`, are at most a fraction `A` of the
-   prevalence, `∑_{g ∈ C_v} H(g) · f(g) ≤ A · prevalence`; and that the carriers are affected
-   with probability at least `φ`, `φ · ∑_{g ∈ C_v} H(g) ≤ ∑_{g ∈ C_v} H(g) · f(g)`. Then the
-   carrier frequency `carrierProb q = 1 - (1 - q)²` is at most `2 · q_max`, where
-   `q_max = π · A / (2 · φ)` (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`. To first
-   order in `q` the carrier frequency is `2 · q`, and the bound reads `q ≤ q_max`.
+   carriers, whose cases are attributed to `v`, make up at most a fraction `A` of the prevalence,
+   `∑_{g ∈ C_v} H(g) · f(g) ≤ A · prevalence`; and that their mean penetrance is at least `φ`,
+   `φ · ∑_{g ∈ C_v} H(g) ≤ ∑_{g ∈ C_v} H(g) · f(g)`. Then the carrier frequency
+   `carrierProb q = 1 - (1 - q)²` is at most `2 · q_max`, where `q_max = π · A / (2 · φ)`
+   (`maxCredibleAFDominant`), and `q ≤ q_max + 2 · q_max²`. To first order in `q` the carrier
+   frequency is `2 · q`, and the bound reads `q ≤ q_max`.
 2. **Recessive model.** Let `S` be a finite set of alleles, a gene's pathogenic alleles, of total
    frequency `q_S = ∑_{a ∈ S} p(a)`, and `v` an allele with `p(v) ≤ A · q_S`. Assume `G ≥ 0`,
-   `A ≥ 0`, `φ > 0` and `prevalence ≤ π`; that the affected individuals with both alleles in `S`,
-   whose disease is attributed to the gene, are at most a fraction `G` of the prevalence,
-   `∑_{g ∈ S × S} H(g) · f(g) ≤ G · prevalence`; and that these genotypes are affected with
-   probability at least `φ`, `φ · ∑_{g ∈ S × S} H(g) ≤ ∑_{g ∈ S × S} H(g) · f(g)`. Then
-   `p(v) ≤ A · √(π · G / φ)` (`maxCredibleAFRecessive`).
+   `A ≥ 0`, `φ > 0` and `prevalence ≤ π`; that the genotypes with both alleles in `S`, whose
+   cases are attributed to the gene, make up at most a fraction `G` of the prevalence,
+   `∑_{g ∈ S × S} H(g) · f(g) ≤ G · prevalence`; and that their mean penetrance is at least `φ`,
+   `φ · ∑_{g ∈ S × S} H(g) ≤ ∑_{g ∈ S × S} H(g) · f(g)`. Then `p(v) ≤ A · √(π · G / φ)`
+   (`maxCredibleAFRecessive`).
 3. **Maximum tolerated allele count.** For `n` chromosomes and a frequency `q ≥ 0`, the count
    `c = maxToleratedCount n q` is the smallest with `P(Poisson(n · q) ≤ c) ≥ 0.95`:
    `P(Poisson(n · q) ≤ c) ≥ 0.95`, and `P(Poisson(n · q) ≤ c') < 0.95` for every `c' < c`. For
