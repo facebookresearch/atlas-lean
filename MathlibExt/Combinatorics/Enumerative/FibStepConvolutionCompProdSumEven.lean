@@ -20,26 +20,29 @@ import Mathlib.Data.List.GetD
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 set_option autoImplicit false
 
 /-!
-# Convolution of an even number of consecutive Fibonacci step sequences
+# Convolutions of consecutive Fibonacci step sequences
 
 The denominator identity for the Fibonacci step generating functions writes each
 consecutive difference as a monomial times the product of the pair. Multiplying these
 identities over the pairs expresses the product of the differences as a monomial times
-the product of all `2 * l` consecutive generating functions. Comparing coefficients,
-identified with the composition sums `compProdSum`, gives the even convolution identity for
-`l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold specialization of orders 2, 3, 4 and 5
-has an explicit linear expression in the four sequences for `n ≥ 5`.
+the product of all `2 * l` paired generating functions. When there are `2 * l + 1`
+factors, the last generating function is left unchanged. Comparing coefficients gives
+both convolution identities for `l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold
+specialization of orders 2, 3, 4 and 5 has an explicit linear expression in the four
+sequences for `n ≥ 5`.
 
 ## References
 
 Robert Frontczak and Karol Gryszka, "General Convolution Sums Involving Fibonacci $m$-Step
 Numbers", *Journal of Integer Sequences* 27 (2024), Article 24.8.8, pp. 1–29. The even
-convolution is Theorem 35, equation (38) (p. 21); the four-fold convolution is Theorem 32
-(p. 20). The four-fold identity is proved here by clearing the four generating-function
+and odd convolutions are Theorem 35, equations (38) and (39)
+(<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=21>, p. 21).
+The four-fold convolution is Theorem 32 (p. 20). Its identity is proved here by clearing the four
 denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
 equation (36), with $m = 2$.
 <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=20>.
@@ -265,36 +268,35 @@ private lemma prod_diff_eq (l m : ℕ) :
     rw [hLHS, hRHS, ih, diff_single, shift_succ, pow_add]
     ring
 
+/-- **Composition-product sums as coefficients of a product of power series.** For a finite
+family of integer sequences and rational power series with those sequences as coefficients,
+the degree-`t` coefficient of the product is the sum of the products of the sequence values
+at all compositions of `t`. -/
+lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (seqs : Fin r → ℕ → ℤ)
+    (g : Fin r → PowerSeries ℚ) (hg : ∀ i k, coeff k (g i) = (seqs i k : ℚ)) (t : ℕ) :
+    (compProdSum seqs t : ℚ) = coeff t (∏ i, g i) := by
+  have hmk (i : Fin r) : g i = PowerSeries.mk (fun k => (seqs i k : ℚ)) := by
+    ext k
+    rw [coeff_mk, hg]
+  simp only [hmk, compProdSum, Int.cast_sum, Int.cast_prod]
+  exact (coeff_prod_mk_aux r (fun i k => (seqs i k : ℚ)) t t le_rfl).symm
+
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
 the product of their generating functions. -/
 lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
-      coeff t (∏ j : Fin r, fibStepGF (s j)) := by
-  have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
-  unfold compProdSum fibStepGF at ⊢
-  push_cast at ⊢
-  exact h.symm
+      coeff t (∏ j : Fin r, fibStepGF (s j)) :=
+  cast_compProdSum_eq_coeff_prod _ _ (fun j k => coeff_fibStepGF (s j) k) t
 
 private lemma coeff_compProdSum_diff (l m t : ℕ) :
     ((compProdSum (fun (j : Fin l) k =>
       fibStep (m + 2 * j.val + 1) k - fibStep (m + 2 * j.val) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin l,
         (fibStepGF (m + 2 * j.val + 1) - fibStepGF (m + 2 * j.val))) := by
-  have h := coeff_prod_mk_aux l
-    (fun j k => (((fibStep (m + 2 * j.val + 1) k - fibStep (m + 2 * j.val) k : ℤ)) : ℚ))
-    t t le_rfl
-  have hmk : ∀ j : Fin l, PowerSeries.mk
-        (fun k => (((fibStep (m + 2 * j.val + 1) k - fibStep (m + 2 * j.val) k : ℤ)) : ℚ))
-      = fibStepGF (m + 2 * j.val + 1) - fibStepGF (m + 2 * j.val) := by
-    intro j
-    ext k
-    simp only [PowerSeries.coeff_mk, map_sub, fibStepGF]
-    exact Int.cast_sub _ _
-  simp only [hmk] at h
-  unfold compProdSum at ⊢
-  push_cast at h ⊢
-  exact h.symm
+  apply cast_compProdSum_eq_coeff_prod
+  intro j k
+  simp only [map_sub, coeff_fibStepGF, Int.cast_sub]
 
 -- Coefficient comparison gives the result without using the positivity hypotheses.
 set_option linter.unusedVariables false in
@@ -392,5 +394,50 @@ theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
   push_cast
   rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
   exact h
+
+/-- **Convolution of an odd number of consecutive Fibonacci step sequences.** Write $F^{(s)}_k$
+for the Fibonacci $s$-step numbers, and write $\sum_{K(r,N)}$ for a sum over all
+$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers
+$\ell \ge 1$, $m \ge 1$ and $n \ge \ell(m + \ell - 1)$,
+$$
+\sum_{K(2\ell+1, n - \ell(m + \ell - 1))} \prod_{j=0}^{2\ell} F^{(m+j)}_{k_{j+1}} =
+\sum_{K(\ell+1, n)} F^{(m+2\ell)}_{k_{\ell+1}} \prod_{j=0}^{\ell-1}
+\left(F^{(m+2j+1)}_{k_{j+1}} - F^{(m+2j)}_{k_{j+1}}\right).
+$$
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 35. -/
+theorem compProdSum_odd (l m n : ℕ) (hl : 1 ≤ l)
+    (hm : 1 ≤ m) (hn : l * (m + l - 1) ≤ n) :
+    @compProdSum (2 * l + 1) (fun (j : Fin (2 * l + 1)) k =>
+        fibStep (m + j.val) k) (n - l * (m + l - 1)) =
+      @compProdSum (l + 1) (fun (j : Fin (l + 1)) k =>
+        if (j.val : ℕ) = l then fibStep (m + 2 * l) k
+        else fibStep (m + 2 * j.val + 1) k -
+          fibStep (m + 2 * j.val) k) n := by
+  -- The source's positivity hypotheses are not needed for the series identity.
+  have _ := hl
+  have _ := hm
+  let g (j : Fin (l + 1)) : PowerSeries ℚ :=
+    if j.val = l then fibStepGF (m + 2 * l)
+    else fibStepGF (m + 2 * j.val + 1) - fibStepGF (m + 2 * j.val)
+  have hg (j : Fin (l + 1)) (k : ℕ) : coeff k (g j) =
+      ((if j.val = l then fibStep (m + 2 * l) k
+        else fibStep (m + 2 * j.val + 1) k - fibStep (m + 2 * j.val) k : ℤ) : ℚ) := by
+    dsimp only [g]
+    split <;> simp only [*, coeff_fibStepGF, map_sub, Int.cast_sub]
+  have hcast (j : Fin l) : g j.castSucc =
+      fibStepGF (m + 2 * j.val + 1) - fibStepGF (m + 2 * j.val) := by
+    simp only [g, Fin.val_castSucc, ite_eq_right j.isLt.ne]
+  have hlast : g (Fin.last l) = fibStepGF (m + 2 * l) := by
+    simp only [g, Fin.val_last, ↓reduceIte]
+  have hprod : (∏ j, g j) =
+      X ^ (l * (m + l - 1)) * ∏ j : Fin (2 * l + 1), fibStepGF (m + j.val) := by
+    rw [Fin.prod_univ_castSucc, Fin.prod_univ_castSucc]
+    simp only [hcast, hlast, Fin.val_castSucc, Fin.val_last, prod_diff_eq, mul_assoc]
+  apply Int.cast_injective (α := ℚ)
+  rw [cast_compProdSum_fibStep, cast_compProdSum_eq_coeff_prod _ g hg, hprod,
+    coeff_X_pow_mul', ite_eq_left hn]
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

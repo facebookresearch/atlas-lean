@@ -13,6 +13,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Tactic.IntervalCases
+import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 /-! # Tests for `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven` -/
 
@@ -73,5 +74,38 @@ example : compProdSum (fun (j : Fin 4) k => fibStep (1 + j.val) k) 4 = 1 := by
 -- l = 2, m = 2, n = 10: two consecutive pairs above the shift.
 example : compProdSum (fun (j : Fin 4) k => fibStep (2 + j.val) k) 4 = 1 := by
   compute_small_convolution
+
+-- Five positive indices are needed; only (1, 1, 1, 1, 1) contributes at degree 5.
+example (n : ℕ) (hn : n = 7 ∨ n = 9) :
+    compProdSum (fun (i : Fin 5) k => fibStep (1 + i.val) k) (n - 4) =
+      if n = 7 then 0 else 1 := by
+  rcases hn with rfl | rfl <;>
+    apply Int.cast_injective (α := ℚ) <;> push_cast <;>
+    rw [cast_compProdSum_fibStep, Fin.prod_univ_succ, Fin.prod_univ_four] <;>
+    norm_num [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+      Finset.sum_range_succ, coeff_fibStepGF_small, List.getD]
+
+-- The two difference factors first contribute at degrees 3 and 5, respectively.
+private lemma odd_rhs_at_seven_or_nine (n : ℕ) (hn : n = 7 ∨ n = 9) :
+    compProdSum (fun (i : Fin 3) k =>
+      if i.val = 2 then fibStep 5 k
+      else fibStep (1 + 2 * i.val + 1) k - fibStep (1 + 2 * i.val) k) n =
+      if n = 7 then 0 else 1 := by
+  let g : Fin 3 → PowerSeries ℚ :=
+    ![fibStepGF 2 - fibStepGF 1, fibStepGF 4 - fibStepGF 3, fibStepGF 5]
+  have hg (i : Fin 3) (k : ℕ) : coeff k (g i) =
+      ((if i.val = 2 then fibStep 5 k
+        else fibStep (1 + 2 * i.val + 1) k - fibStep (1 + 2 * i.val) k : ℤ) : ℚ) := by
+    fin_cases i <;> norm_num [g, coeff_fibStepGF, map_sub, Int.cast_sub]
+  rcases hn with rfl | rfl <;>
+    apply Int.cast_injective (α := ℚ) <;> push_cast <;>
+    rw [cast_compProdSum_eq_coeff_prod _ g hg, Fin.prod_univ_three] <;>
+    norm_num [g, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+      Finset.sum_range_succ, map_sub, coeff_fibStepGF_small, List.getD]
+
+-- Client: the odd convolution identity computes the degree-5 sum from three sequences.
+example : compProdSum (fun (i : Fin 5) k => fibStep (1 + i.val) k) 5 = 1 :=
+  (compProdSum_odd 2 1 9 (by decide) (by decide) (by decide)).trans
+    (odd_rhs_at_seven_or_nine 9 (Or.inr rfl))
 
 end MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
