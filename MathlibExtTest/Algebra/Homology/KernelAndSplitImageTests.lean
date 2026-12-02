@@ -42,7 +42,7 @@ private lemma K_d (i j : ℕ) : K.d i j = 0 := by
 private def twice : Z ⟶ Z := ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
 
 private lemma twice_apply (r : ℤ) : twice.hom r = 2 * r := by
-  simp [twice, smul_eq_mul]
+  simp [twice]
 
 private lemma twice_injective : Function.Injective twice.hom := by
   intro a b h
@@ -145,7 +145,7 @@ private lemma generatorZero_killed : generatorMap 0 ≫ positiveDegrees = 0 := b
   · simp [HomologicalComplex.comp_f, generatorMap, positiveDegrees, hi]
   · change (generatorMap 0).f i ≫ positiveDegrees.f i = 0
     have hg : (generatorMap 0).f i = 0 := by
-      simpa [generatorMap, hi] using (rfl : (0 : (S 0).X i ⟶ K.X i) = 0)
+      simp [generatorMap, hi]
     exact (congrArg (fun f : (S 0).X i ⟶ K.X i => f ≫ positiveDegrees.f i) hg).trans
       (CategoryTheory.Limits.zero_comp (f := positiveDegrees.f i))
 
@@ -177,7 +177,7 @@ private lemma kernel_zero_value : zeroComparison.hom.hom kernelClassZero = rawCl
   exact generatorMap_class 0 1
 
 private lemma degreeTwo_kernel_component_zero : (kernel.ι degreeTwo).f 2 = 0 := by
-  letI : Mono (degreeTwo.f 2) := by
+  let : Mono (degreeTwo.f 2) := by
     change Mono twice
     exact (ModuleCat.mono_iff_injective twice).2 twice_injective
   apply (cancel_mono (degreeTwo.f 2)).1
