@@ -64,6 +64,10 @@ edge `(ℓ, r, p, c)` with `ℓ ≤ x < r`.
 * tables with the same node and edge tables are both valid or both not, and have the same parent
   graphs: sites and mutations play no role.
 
+Converting the birth times by a strictly decreasing map, such as forward clock times to times ago,
+turns the clock form of condition (1), parents born at earlier clock times, into condition (1) and
+keeps condition (2) (`Tables.isValid_mapTimes_iff`).
+
 Whether the forest at a position is a single tree is a separate condition: the tests give valid
 tables whose forest has two roots.
 
@@ -217,8 +221,8 @@ theorem time_lt_of_transGen (hT : T.IsValid) {x : ℝ} {u v : ℕ}
 theorem isAcyclic (hT : T.IsValid) (x : ℝ) : (T.graphAt x).IsAcyclic :=
   fun _ h => lt_irrefl _ (hT.time_lt_of_transGen h)
 
--- Every chain of parents is finite: a parent is born before fewer of the finitely many parent
--- birth times than its child.
+-- Every chain of parents is finite: fewer of the finitely many birth times of parents are
+-- earlier than a parent's birth time than are earlier than its child's.
 theorem wellFounded (hT : T.IsValid) (x : ℝ) : WellFounded (T.graphAt x).Adj := by
   classical
   let above : ℕ → ℕ := fun v =>
@@ -267,6 +271,37 @@ theorem graphAt_congr {S' : Type*} {T : Tables S} {T' : Tables S'} (he : T.edges
     (x : ℝ) : T.graphAt x = T'.graphAt x := by
   ext p c
   simp only [graphAt_adj, he]
+
+-- Relabelling every birth time by a map `g`, such as the conversion of forward clock times to
+-- times ago.
+def mapTimes (T : Tables S) (g : ℝ → ℝ) : Tables S where
+  seqLength := T.seqLength
+  nodes := T.nodes.map g
+  edges := T.edges
+  sites := T.sites
+  mutations := T.mutations
+  edge_interval := T.edge_interval
+  edge_node := by simpa only [List.length_map] using T.edge_node
+  site_position := T.site_position
+  mutation_row := by simpa only [List.length_map] using T.mutation_row
+
+theorem time_mapTimes {T : Tables S} {g : ℝ → ℝ} {u : ℕ} (hu : u < T.nodes.length) :
+    (T.mapTimes g).time u = g (T.time u) := by
+  simp [time, mapTimes, List.getD_eq_getElem?_getD, hu]
+
+-- Converting birth times by a strictly decreasing map, such as forward clock times to times ago,
+-- turns the clock form of condition (1), parents born at earlier clock times, into condition (1),
+-- and keeps condition (2).
+theorem isValid_mapTimes_iff {T : Tables S} {g : ℝ → ℝ} (hg : StrictAnti g) :
+    (T.mapTimes g).IsValid ↔ (∀ e ∈ T.edges, T.time e.parent < T.time e.child) ∧
+      ∀ c : ℕ, (T.edges.filter fun e => e.child = c).Pairwise fun e f =>
+        Disjoint (Set.Ico e.left e.right) (Set.Ico f.left f.right) := by
+  refine and_congr ⟨fun h e he => ?_, fun h e he => ?_⟩ Iff.rfl
+  · have := h e he
+    rw [time_mapTimes (T.edge_node e he).2, time_mapTimes (T.edge_node e he).1] at this
+    exact hg.lt_iff_gt.1 this
+  · rw [time_mapTimes (T.edge_node e he).2, time_mapTimes (T.edge_node e he).1]
+    exact hg (h e he)
 
 /-! ### Forward-time recording -/
 
@@ -426,23 +461,24 @@ open Tables
 
 variable {S : Type*}
 
-/-- **Valid node and edge tables define a forest at every genomic position.** Let `T` be tree
-sequence tables on `[0, L)` (Kelleher, Thornton, Ashander and Ralph 2018), with `τ(u)` the birth
-time of node `u`.
+/-- **Valid node and edge tables define a forest at every genomic position.** For tree sequence
+tables on a genome `[0, L)` (Kelleher, Thornton, Ashander and Ralph 2018, sections "Validity of a
+set of tables" and "Recording the pedigree in forwards time"), write `τ(u)` for the birth time of
+node `u`.
 
-1. If `T` is valid, then for every `x ∈ [0, L)` the edges `(ℓ, r, p, c)` with `ℓ ≤ x < r` form the
-   parent map of a forest: in the parent graph at `x`, each node has at most one parent, every
-   parent is born strictly earlier than its child (`τ(c) < τ(p)`), there is no directed cycle, and
-   every chain of parents is finite. Moreover the edge endpoints form a finite set, and for real
-   numbers `x ≤ y` such that no edge endpoint lies in `(x, y]` the parent graphs at `x` and `y` are
-   equal.
+1. If tables `T` are valid, then for every `x ∈ [0, L)` the edges `(ℓ, r, p, c)` of `T` with
+   `ℓ ≤ x < r` form the parent map of a forest: in the parent graph of `T` at `x`, each node has at
+   most one parent, every parent is born strictly earlier than its child (`τ(c) < τ(p)`), there is
+   no directed cycle, and every chain of parents is finite. Moreover the edge endpoints of `T` form
+   a finite set, and for real numbers `x ≤ y` such that no edge endpoint of `T` lies in `(x, y]`
+   the parent graphs of `T` at `x` and at `y` are equal.
 2. Tables recorded forwards in time are valid.
-3. For tables `T` recorded forwards in time, a time `t`, a crossover position `x` with `0 < x < L`
-   and rows `a` and `b` of the node table with `t < τ(a)` and `t < τ(b)`, the tables obtained by
-   recording a newborn `u` with birth time `t` and the edges `(0, x, a, u)` and `(x, L, b, u)`
-   are recorded forwards in time.
-4. Tables with the same node table and the same edge table are both valid or both not, and have
-   the same parent graph at every position. -/
+3. If tables `T` are recorded forwards in time, `t` is a time, `x` is a crossover position with
+   `0 < x < L`, and `a` and `b` are rows of the node table with `t < τ(a)` and `t < τ(b)`, then the
+   tables obtained from `T` by recording a newborn `u` with birth time `t` and the edges
+   `(0, x, a, u)` and `(x, L, b, u)` are recorded forwards in time.
+4. Tables with the same node table and the same edge table are both valid or both not, and have the
+   same parent graph at every position: the site and mutation tables affect neither. -/
 theorem valid_tables_define_forests :
     (∀ T : Tables S, T.IsValid →
       (∀ x ∈ Set.Ico 0 T.seqLength,
