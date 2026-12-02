@@ -1,0 +1,18 @@
+{
+  "path": "MathlibExtTest/LinearAlgebra/Matrix/GeneralLinearGroup/StabilizedCommutatorSmoke.lean",
+  "source_origin": {
+    "repository": "facebookresearch/atlas-lean",
+    "kind": "newly authored importing consumer",
+    "upstream_snapshot": null
+  },
+  "source_sha256": "756e1296f24aabbe0d9067939e644b40293adeda66daab101ef730bf58e09f55",
+  "source_bytes": 4472,
+  "source_lines": 115,
+  "author_notice": "Author: @toskua",
+  "project_imports": [
+    "MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.Whitehead",
+    "MathlibExt.Topology.Algebra.Group.Matrix.GeneralLinearGroup",
+    "MathlibExt.Topology.Algebra.Group.Matrix.KernelPaddedCommutator"
+  ],
+  "validation": "uncompiled; target4.36/Mathlibfc4 CI pending"
+}
