@@ -37,6 +37,16 @@ example : Nat.card (FGLSSView oneQuery acceptAll [] 0) = 2 := by
 example : (fglssGraph oneQuery acceptAll [] 0).Adj (oneView false) (oneView true) := by
   exact fglssGraph_adj_iff.mpr ⟨9, by simp [oneQuery], by simp [oneQuery], Bool.noConfusion⟩
 
+-- Different seeds that agree at a shared query are not adjacent.
+private def oneQueryView (seed bit : Bool) : FGLSSView oneQuery acceptAll [] 1 :=
+  ⟨fun _ => seed, fun _ => bit, rfl⟩
+
+example : ¬ (fglssGraph oneQuery acceptAll [] 1).Adj
+    (oneQueryView false true) (oneQueryView true true) := by
+  intro h
+  obtain ⟨_, _, _, hne⟩ := fglssGraph_adj_iff.mp h
+  exact hne rfl
+
 -- Cross-seed views with opposite bits but disjoint query lists are not adjacent.
 private def separateQueries (input : List Bool × List Bool) : List ℕ :=
   if input.2 = [true] then [4] else [9]
