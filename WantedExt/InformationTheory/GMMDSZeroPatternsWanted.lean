@@ -30,23 +30,19 @@ public section
 
 namespace Cslib.CodingTheory.GMMDS
 
-/-- Every dimension-$k$ generator attaining the Singleton distance satisfies the intersection
-inequalities for its prescribed zeros, over any ground field. -/
-theorem_wanted admissible_of_mds_generator {F : Type*} [Field F] [DecidableEq F]
-    {k n : ℕ} (hk : 0 < k) (hkn : k ≤ n) (Z : Fin k → Finset (Fin n))
-    (G : Matrix (Fin k) (Fin n) F) (hZ : ∀ i, ∀ j ∈ Z i, G i j = 0)
-    (hdim : Module.finrank F (LinearCode.ofGenerator G) = k)
-    (hdist : (LinearCode.ofGenerator G).minDist = ((n - k + 1 : ℕ) : ℕ∞)) :
-    IsAdmissible Z
-
-/-- For an admissible pattern, set each prescribed entry to zero and put an independent
-variable in every other entry. Each maximal minor of this matrix is a nonzero polynomial,
-so over the rational function field every $k$ columns are linearly independent. -/
-theorem_wanted det_generic_submatrix_ne_zero {F : Type*} [Field F] {k n : ℕ}
-    (hk : 0 < k) (hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) (hZ : IsAdmissible Z)
-    (cols : Fin k ↪ Fin n) :
-    let G : Matrix (Fin k) (Fin n) (MvPolynomial (Fin k × Fin n) F) :=
-      Matrix.of fun i j ↦ if j ∈ Z i then 0 else MvPolynomial.X (i, j)
-    (G.submatrix id cols).det ≠ 0
+/-- For each positive dimension at most the length, prescribed zero sets satisfy two
+complementary facts. Every MDS generator realizing them forces the intersection inequalities.
+Conversely, when those inequalities hold, every maximal minor of the matrix with independent
+variables in the unprescribed entries is a nonzero polynomial. Thus the generic matrix over
+the rational function field is an MDS generator. -/
+theorem_wanted zeroPatternCriterion {F : Type*} [Field F] [DecidableEq F]
+    {k n : ℕ} (hk : 0 < k) (hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) :
+    (∀ G : Matrix (Fin k) (Fin n) F, (∀ i, ∀ j ∈ Z i, G i j = 0) →
+      Module.finrank F (LinearCode.ofGenerator G) = k →
+      (LinearCode.ofGenerator G).minDist = ((n - k + 1 : ℕ) : ℕ∞) → IsAdmissible Z) ∧
+    (IsAdmissible Z → ∀ cols : Fin k ↪ Fin n,
+      let G : Matrix (Fin k) (Fin n) (MvPolynomial (Fin k × Fin n) F) :=
+        Matrix.of fun i j ↦ if j ∈ Z i then 0 else MvPolynomial.X (i, j)
+      (G.submatrix id cols).det ≠ 0)
 
 end Cslib.CodingTheory.GMMDS
