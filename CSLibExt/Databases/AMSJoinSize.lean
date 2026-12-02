@@ -17,8 +17,8 @@ public import MathlibExt.Probability.Streaming.AMSSketch
 
 A bag join on its only shared attribute has size equal to the dot product of the key
 histograms. When joining a bag with a copy whose non-key attributes have been renamed apart,
-this is the second frequency moment of its keys. Using the same sign for each key in both
-sketches, the expected product of the sketches is the join size; pairwise independence suffices.
+this is the second frequency moment of its keys. Using the same measurable, fair (mean-zero `±1`),
+pairwise-independent signs in both sketches, the expected product of the sketches is the join size.
 
 ## References
 
