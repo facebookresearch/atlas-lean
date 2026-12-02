@@ -15,7 +15,7 @@ If some $X \in \mathcal{E}$ is only partially opened with inflow $0 \to X$ but n
 ## Depends on
 
 - [Substrate opening preserves multistationarity of the n-site phosphorylation cycle](substrate-opening-preserves-multistationarity-of-the-n-site-phosphorylation-cycle.md)
-- [Deficiency-zero theorem, weakly reversible case](../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
+- [Deficiency-zero theorem, weakly reversible case](../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
 
 ## Expansion
 

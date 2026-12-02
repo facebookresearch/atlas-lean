@@ -13,6 +13,7 @@ public import MathlibExt.RingTheory.DiscreteValuationRing.LiftCharacter
 public import MathlibExt.LinearAlgebra.Eigenspace.JointEigenvector
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.RingTheory.MatrixAlgebra
 import Mathlib.RingTheory.TensorProduct.Free
 import Mathlib.RingTheory.Flat.TorsionFree
@@ -29,8 +30,9 @@ endomorphisms of `M`. If `f ∈ M/𝔪M` is a nonzero common eigenvector of the 
 eigenvalues `a_T ∈ k`, then after an extension `O ⊆ O'` of discrete valuation rings with finite
 fraction-field extension `K'/K` and `O ∩ 𝔪' = 𝔪`, some nonzero `f' ∈ O' ⊗ M` is an eigenvector of
 every `T` with eigenvalues `a'_T ∈ O'` reducing to the `a_T`
-(`IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq`, Deligne–Serre's Lemme 6.11).
-The eigenvectors themselves need not lift: only the eigenvalues do.
+(`IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq`, Deligne–Serre's Lemme 6.11;
+`IsDiscreteValuationRing.exists_hasEigenvector_baseChange_residue_eq` states it with
+`Module.End.HasEigenvector`). The eigenvectors themselves need not lift: only the eigenvalues do.
 
 ## Proof
 
@@ -427,5 +429,46 @@ theorem IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq
     rw [hm]; exact hmem
   have := add_mem hmem' ha'2
   rwa [map_sub, sub_add_sub_cancel] at this
+
+/-- **Lifting common eigenvalues from the residue field of a discrete valuation ring.** Let
+$\mathcal{O}$ be a discrete valuation ring with maximal ideal $\mathfrak{m}$, residue field $k$ and
+field of fractions $K$, and let $M$ be a free $\mathcal{O}$-module of finite type. Let
+$\mathcal{T}$ be a set of pairwise commuting endomorphisms of $M$. Let $f \in M/\mathfrak{m}M$ be a
+nonzero common eigenvector of the $T \in \mathcal{T}$, acting on $M/\mathfrak{m}M$, and let
+$a_T \in k$ be the corresponding eigenvalues. Then there are a discrete valuation ring
+$\mathcal{O}'$ containing $\mathcal{O}$, with maximal ideal $\mathfrak{m}'$ such that
+$\mathcal{O} \cap \mathfrak{m}' = \mathfrak{m}$ and with field of fractions $K'$ finite over $K$,
+and a nonzero element $f'$ of $M' = \mathcal{O}' \otimes_{\mathcal{O}} M$ that is an eigenvector
+(`Module.End.HasEigenvector`) of every $T \in \mathcal{T}$ acting on $M'$, with eigenvalues
+$a'_T \in \mathcal{O}'$ such that
+
+$$a'_T \equiv a_T \pmod{\mathfrak{m}'} \qquad \text{for every } T \in \mathcal{T}.$$
+
+This is `IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq` with its eigenvector
+condition written as `Module.End.HasEigenvector`; its conventions are the same. The separate
+`f' ≠ 0` covers an empty $\mathcal{T}$.
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
+7 (1974), 507–530, Lemme 6.11 and its proof, p. 522. -/
+theorem IsDiscreteValuationRing.exists_hasEigenvector_baseChange_residue_eq
+    {O M : Type*} (K : Type w) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] [Field K]
+    [Algebra O K] [IsFractionRing O K] [AddCommGroup M] [Module O M] [Module.Free O M]
+    [Module.Finite O M] (𝒯 : Set (Module.End O M)) (h𝒯 : ∀ S ∈ 𝒯, ∀ T ∈ 𝒯, Commute S T)
+    (f : M) (hf : f ∉ IsLocalRing.maximalIdeal O • (⊤ : Submodule O M))
+    (a : Module.End O M → O)
+    (ha : ∀ T ∈ 𝒯, T f - a T • f ∈ IsLocalRing.maximalIdeal O • (⊤ : Submodule O M)) :
+    ∃ (K' : Type w) (_ : Field K') (_ : Algebra K K') (_ : Algebra O K')
+      (_ : IsScalarTower O K K') (O' : Subring K') (_ : IsDiscreteValuationRing O')
+      (_ : Algebra O O') (_ : IsScalarTower O O' K'), FiniteDimensional K K' ∧
+      IsFractionRing O' K' ∧
+      (IsLocalRing.maximalIdeal O').comap (algebraMap O O') = IsLocalRing.maximalIdeal O ∧
+      ∃ f' : O' ⊗[O] M, f' ≠ 0 ∧ ∀ T ∈ 𝒯, ∃ a' : O',
+        Module.End.HasEigenvector (T.baseChange O') a' f' ∧
+          algebraMap O O' (a T) - a' ∈ IsLocalRing.maximalIdeal O' := by
+  obtain ⟨K', i₁, i₂, i₃, i₄, O', i₅, i₆, i₇, hfin, hfrac, hcomap, f', hf', hT⟩ :=
+    IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq K 𝒯 h𝒯 f hf a ha
+  refine ⟨K', i₁, i₂, i₃, i₄, O', i₅, i₆, i₇, hfin, hfrac, hcomap, f', hf', fun T hT' => ?_⟩
+  obtain ⟨a', heig, hmem⟩ := hT T hT'
+  exact ⟨a', Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 heig, hf'⟩, hmem⟩
 
 end
