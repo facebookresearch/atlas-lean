@@ -48,9 +48,7 @@ private lemma fibStepGF_trib_tetra_penta :
         fibStepGF 3 - X ^ 2 * fibStepGF 3 - 2 * fibStepGF 4 := by
   let D (m : ℕ) : PowerSeries ℚ := 1 - ∑ j ∈ Finset.Icc 1 m, X ^ j
   have hD (m : ℕ) : D m * fibStepGF m = X := one_sub_sum_X_pow_mul_fibStepGF m
-  have hD₀ (m : ℕ) : D m ≠ 0 := by
-    intro hm
-    exact (X_ne_zero (R := ℚ)) (by simpa [hm] using (hD m).symm)
+  have hD₀ (m : ℕ) : D m ≠ 0 := one_sub_sum_X_pow_ne_zero m
   apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (hD₀ 3) (hD₀ 4)) (hD₀ 5))
   calc
     _ = 2 * X ^ 7 * (D 3 * fibStepGF 3) * (D 4 * fibStepGF 4) * (D 5 * fibStepGF 5) := by ring
