@@ -77,7 +77,6 @@ theorem_wanted actual_derived_tensor_source (k : Type) [Field k] (X : TopCat.{0}
     (R : BoundedCohomologySource k X) (T : BoundedTensorSource k X S D) :
     DerivedTensorSource k X S D R T
 
-
 /-- The actual Ind inverse image has the exact native derived localization. -/
 theorem_wanted actual_exact_ind_inverse_image_source (k : Type) [Field k] (X Y : TopCat.{0})
     [LocallyCompactSpace X] [T2Space X] [LocallyCompactSpace Y] [T2Space Y]

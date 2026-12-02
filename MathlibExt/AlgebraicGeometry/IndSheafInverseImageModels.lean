@@ -54,6 +54,12 @@ def inverseImageGenerators : CompactSheaf k Y ⥤ IndSheaf k X :=
   compactAsOrdinary k Y ⋙
     TopCat.Sheaf.pullback (ModuleCat.{0} k) f ⋙ ordinaryToInd k X S
 
+/-- **Compact-generator inverse image.** The generator functor first includes the compactly
+supported sheaf, then pulls it back as an ordinary sheaf, and then embeds it in ind-sheaves. -/
+theorem inverseImageGenerators_eq_comp :
+    inverseImageGenerators k f S = compactAsOrdinary k Y ⋙
+      TopCat.Sheaf.pullback (ModuleCat.{0} k) f ⋙ ordinaryToInd k X S := rfl
+
 /-- Construction input for this exact compact-generator inverse image. -/
 structure IndInverseImageSource : Prop where
   hasKan : (Ind.yoneda (C := CompactSheaf k Y)).HasLeftKanExtension
@@ -71,6 +77,15 @@ def inverseImageGeneratorUnit (D : IndInverseImageSource k f S) :
   letI := D.hasKan
   (Ind.yoneda (C := CompactSheaf k Y)).leftKanExtensionUnit
     (inverseImageGenerators k f S)
+
+/-- **Inverse-image Kan extension.** For the specified compact-generator extension data,
+`indInverseImage` is a left Kan extension along the compact Yoneda embedding, with unit
+`inverseImageGeneratorUnit`. -/
+theorem indInverseImage_isLeftKanExtension (D : IndInverseImageSource k f S) :
+    (indInverseImage k f S D).IsLeftKanExtension (inverseImageGeneratorUnit k f S D) := by
+  let := D.hasKan
+  dsimp only [indInverseImage, inverseImageGeneratorUnit]
+  infer_instance
 
 variable [CompactSheafSource k X] [CompactSheafSource k Y]
 
