@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/LuckyCarBoundaryCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82bcd7a39b7e8edd15cc316b025da916c2dacc2cdc9bfc08fccc22e2eb558fc4", "rationale": "Move the four lucky-car boundary formulas and their docstring from the wanted library, and prove them using parking shuffles, first preferences, and the positions of zero requests."}
+  ]
+}
