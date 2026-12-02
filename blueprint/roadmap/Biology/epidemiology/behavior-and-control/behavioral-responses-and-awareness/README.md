@@ -8,3 +8,4 @@ Epidemic models in which behaviour responds to the epidemic: behavioural feedbac
 - [Opinion driven sis model](opinion-driven-sis-model/README.md)
 - [SIR models with behavioral susceptibility classes](sir-models-with-behavioral-susceptibility-classes/README.md)
 - [Awareness-structured epidemic models](awareness-structured-epidemic-models/README.md)
+- [Behaviour–perception feedback in epidemic models](behaviour-perception-feedback-in-epidemic-models/README.md)

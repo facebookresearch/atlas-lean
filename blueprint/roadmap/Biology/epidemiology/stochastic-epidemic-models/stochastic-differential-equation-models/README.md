@@ -9,3 +9,5 @@ Epidemic models driven by noise: stochastic differential equations with white or
 - [Noise-induced extinction in stochastic epidemic models](noise-induced-extinction-in-stochastic-epidemic-models/README.md)
 - [Stochastic SEIRS with white-noise transmission](stochastic-seirs-with-white-noise-transmission/README.md)
 - [Stochastic SIRS with nonlinear incidence](stochastic-sirs-with-nonlinear-incidence/README.md)
+- [SIRS model with Levy jump noise](sirs-model-with-levy-jump-noise/README.md)
+- [Stochastic SIR model with distributed delay and Levy jumps](stochastic-sir-model-with-distributed-delay-and-levy-jumps/README.md)
