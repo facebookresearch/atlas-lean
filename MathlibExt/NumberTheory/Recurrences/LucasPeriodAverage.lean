@@ -266,17 +266,15 @@ public theorem lucasU_sum_formula (params : LucasSequenceParams) (n : ℕ) :
         lucasU params (n + 1) - 1 - params.q * lucasU params n) ∧
     (params.p - params.q - 1 = 0 →
       (params.q - 1) * ∑ i ∈ Finset.Icc 1 n, lucasU params i = lucasU params (n + 1) - 1 - n) := by
-  have hzero : lucasU params 0 = 0 := rfl
-  have hone : lucasU params 1 = 1 := rfl
   have htel (k : ℕ) := mul_sum (lucasU params) (lucasU_add_two params) k
-  simp only [hzero, hone, sub_zero] at htel
+  simp only [lucasU_zero, lucasU_one, sub_zero] at htel
   constructor
   · intro _
     exact htel n
   · intro hab
     simp only [hab, zero_mul] at htel
     induction n with
-    | zero => simp [hone]
+    | zero => simp [lucasU_one]
     | succ n ih =>
       rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 n), mul_add, ih, Nat.cast_succ]
       linear_combination htel (n + 1)
