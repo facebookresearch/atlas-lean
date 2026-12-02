@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SkorobogatovBiellipticOddDegreePoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "886c6cd7751ea1135d18d6969a2fb48d8ab5607b6d55d7b426c3721c2c0a93e3", "rationale": "Move the odd-degree point statement from WantedExt and verify Creutz’s cubic point."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OddDegreePointBiellipticAIMAlgebraicNumberTheoryProblem105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2982baa559e3fff703c1f9a7a75f443a8c58392f3758e096f8ca7735a46e3431", "rationale": "Re-export the proved odd-degree point statement and its predicate from MathlibExt.", "upstream_sha256": "03d230aa441f9d0f2984d58d4b604f0b08d01272ba792dfa11637af1123cf195"}
+  ]
+}
