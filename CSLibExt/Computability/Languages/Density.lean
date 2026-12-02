@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Computability.Languages.ContextFree.RightQuotient
+public import CSLibExt.Computability.Languages.RightQuotient
 
 /-!
 # Prefix, suffix and infix density of languages
@@ -48,17 +48,6 @@ and `infixClosure`, this is prefix, suffix, and infix density, respectively. Wit
 is universality. See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
 def IsDenseUnder (ρ : Language α → Language α) (L : Language α) : Prop :=
   ρ L = ⊤
-
-/-- **Prefixes as a right quotient.** A word `w` belongs to the right quotient of `L` by all
-words exactly when it is a prefix of some word of `L`. -/
-theorem mem_rightQuotientLang_top_iff_prefix {L : Language α} {w : List α} :
-    w ∈ rightQuotientLang L ⊤ ↔ ∃ v ∈ L, w <+: v := by
-  rw [mem_rightQuotientLang]
-  constructor
-  · rintro ⟨x, _, hx⟩
-    exact ⟨w ++ x, hx, List.prefix_append w x⟩
-  · rintro ⟨_, hv, x, rfl⟩
-    exact ⟨x, trivial, hv⟩
 
 /-- **Suffix membership by left extension.** A word `w` lies in the suffix closure of `L`
 exactly when `x ++ w` lies in `L` for some finite word `x`. -/
