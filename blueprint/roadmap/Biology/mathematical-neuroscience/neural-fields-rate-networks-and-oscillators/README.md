@@ -25,3 +25,4 @@ Continuum neural fields, firing-rate and threshold-linear networks, and networks
 - [Neural networks, fields and perception](neural-networks-fields-and-perception/README.md)
 - [Liley mean field model of the EEG](liley-mean-field-model-of-the-eeg/README.md)
 - [Mean-field limits and neural fields](mean-field-limits-and-neural-fields/README.md)
+- [Neural circuits, dynamics and computation](neural-circuits-dynamics-and-computation/README.md)
