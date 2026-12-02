@@ -87,6 +87,7 @@ TOOL_TESTS = [
     "scripts test_quality_review.py",
     "scripts test_audit_parallel.py",
     "scripts test_formal_math_sync.py",
+    "scripts test_remerge_bookkeeping.py",
     "scripts test_public_references.py",
     "scripts test_public_reference_workflow.py",
     "scripts test_bump_cache_workflow.py",
