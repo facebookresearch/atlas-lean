@@ -17,6 +17,7 @@ import Mathlib.Tactic.Ring
 
 open Complex Set
 open WantedExt.Biology.Neuroscience.OttAntonsenWanted
+open Domains.Biology.Neuroscience.OttAntonsenAnsatz
 
 -- At w = -i, F = 2, α = 1/2, the forcing contributes 3/4 and the damping -1/2.
 example : ansatzField 0 (-I) 2 (1 / 2) = (1 / 4 : ℂ) := by

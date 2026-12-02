@@ -16,6 +16,7 @@ import Mathlib.Tactic.NormNum
 
 open Complex Filter Set Topology
 open WantedExt.Biology.Neuroscience.OttAntonsenWanted
+open Domains.Biology.Neuroscience.OttAntonsenOrder
 
 -- With K = 8 and r = i/2, the linear and cubic terms sum to 1.
 example : orderField 8 0 3 3 ((1 / 2 : ℝ) • I) = I := by

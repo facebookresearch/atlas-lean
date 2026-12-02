@@ -86,6 +86,10 @@ theorem dyadic_cell (h : ℕ) (i : Fin (2 ^ h)) :
   simp only [dyadic, mem_ofPred_eq, mem_preimage, mem_Ico]
   rw [div_le_iff₀ (by positivity), lt_div_iff₀ (by positivity), mul_comm (2 ^ h : ℝ)]
 
+/-- The center of the cell `(h, i)` of the dyadic partition is its midpoint `dyadicCenter h i`. -/
+theorem dyadic_center (h : ℕ) (i : Fin (2 ^ h)) : dyadic.center h i = dyadicCenter h i := by
+  simp [dyadic]
+
 end
 
 /-- The children of the root are `[0, 1/2)` and `[1/2, 1)`. -/

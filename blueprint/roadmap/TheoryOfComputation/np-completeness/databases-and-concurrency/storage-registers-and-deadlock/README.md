@@ -39,3 +39,8 @@
 - [ROOTED TREE STORAGE ASSIGNMENT belongs to NP](rooted-tree-storage-assignment-mem-np.md)
 - [SAT reduces to ROOTED TREE STORAGE ASSIGNMENT](sat-dec-poly-many-one-red-rooted-tree-st.md)
 - [ROOTED TREE STORAGE ASSIGNMENT is NP-complete](rooted-tree-storage-assignment-np-complete.md)
+- [EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors](expected-retrieval-cost-with-a-fixed-number-m-2/README.md)
+- [EXPECTED RETRIEVAL COST](expected-retrieval-cost/README.md)
+- [FEASIBLE REGISTER ASSIGNMENT](feasible-register-assignment/README.md)
+- [REGISTER SUFFICIENCY FOR LOOPS](register-sufficiency-for-loops/README.md)
+- [REGISTER SUFFICIENCY](register-sufficiency/README.md)
