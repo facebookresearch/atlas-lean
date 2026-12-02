@@ -68,8 +68,7 @@ def ltrProduct (S : Finset (Equiv.Perm (Fin n))) (w : List S) : Equiv.Perm (Fin 
 of `n` positions and weights `ω : S → ℝ`, the weighted length of a rearrangement `g` is the
 infimum of the total weights `ω s₁ + ⋯ + ω sₜ` of the words `s₁ ⋯ sₜ` over `S` whose product,
 composed from left to right, is `g`. The infimum is `sInf` in `ℝ`: it is `0` when no word over `S`
-has product `g`, or when the total weights of such words are unbounded below, as they are when
-some weight is negative.
+has product `g`, or when the total weights of such words are unbounded below.
 
 Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
 path-deformation framework for determining weighted genome rearrangement distance",
@@ -83,8 +82,7 @@ noncomputable def weightedLength (S : Finset (Equiv.Perm (Fin n))) (ω : S → �
 rearrangements of `n` positions with weights `ω : S → ℝ`, the weighted distance between genomes
 `π₁` and `π₂` is the weighted length of `π₂ π₁⁻¹` composed from left to right, that is of
 `π₁⁻¹ * π₂` in Mathlib's convention for `Equiv.Perm`. Through the weighted length it is `0` when
-no word over `S` has that product, or when the total weights of such words are unbounded below,
-as they are when some weight is negative.
+no word over `S` has that product, or when the total weights of such words are unbounded below.
 
 Source: S. Bhatia, A. Egri-Nagy, S. Serdoz, C. E. Praeger, V. Gebhardt and A. Francis, "A
 path-deformation framework for determining weighted genome rearrangement distance",
