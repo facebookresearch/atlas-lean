@@ -47,40 +47,41 @@ variable {α : Type*}
 
 /-! ### Inserting an entry -/
 
--- `l` with `x` inserted at position `y`.
-def insertAt (y : ℕ) (x : α) (l : List α) : List α := l.take y ++ x :: l.drop y
+theorem insertIdx_append_of_le_length {y : ℕ} {x : α} {A C : List α} (hy : y ≤ A.length) :
+    (A ++ C).insertIdx y x = A.insertIdx y x ++ C := by
+  induction A generalizing y with
+  | nil =>
+    simp only [List.length_nil, Nat.le_zero] at hy
+    subst hy
+    simp
+  | cons a A ih =>
+    cases y with
+    | zero => simp
+    | succ y =>
+      simp only [List.cons_append, List.insertIdx_succ_cons, ih (by simpa using hy)]
 
-theorem insertAt_append_left {y : ℕ} {x : α} {A C : List α} (hy : y ≤ A.length) :
-    insertAt y x (A ++ C) = insertAt y x A ++ C := by
-  simp [insertAt, List.take_append_of_le_length hy, List.drop_append_of_le_length hy]
-
-theorem insertAt_append_right {y : ℕ} {x : α} {A C : List α} (hy : A.length ≤ y) :
-    insertAt y x (A ++ C) = A ++ insertAt (y - A.length) x C := by
+theorem insertIdx_append_of_length_le {y : ℕ} {x : α} {A C : List α} (hy : A.length ≤ y) :
+    (A ++ C).insertIdx y x = A ++ C.insertIdx (y - A.length) x := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hy
-  simp [insertAt, List.take_append, List.drop_append, List.take_of_length_le,
-    List.drop_of_length_le]
-
-theorem length_insertAt {y : ℕ} {x : α} {l : List α} (hy : y ≤ l.length) :
-    (insertAt y x l).length = l.length + 1 := by
-  simp [insertAt]
-  omega
+  rw [Nat.add_sub_cancel_left]
+  exact List.modifyTailIdx_add _ t A C
 
 -- A step whose window avoids position `y` commutes with inserting an entry at `y`.
-theorem isWindowStep_insertAt {K : ℕ∞} {y : ℕ} {x : α} {A W B : List α} (keep : α → Bool)
+theorem isWindowStep_insertIdx {K : ℕ∞} {y : ℕ} {x : α} {A W B : List α} (keep : α → Bool)
     (hK : (W.length : ℕ∞) ≤ K) (hy : y < A.length ∨ A.length + W.length ≤ y) :
-    IsWindowStep K (insertAt y x (A ++ W ++ B))
-      (insertAt y x (A ++ (W.filter keep ++ W.filter fun x => !keep x) ++ B)) := by
+    IsWindowStep K ((A ++ W ++ B).insertIdx y x)
+      ((A ++ (W.filter keep ++ W.filter fun x => !keep x) ++ B).insertIdx y x) := by
   have hlen : (W.filter keep ++ W.filter fun x => !keep x).length = W.length :=
     (List.filter_append_perm keep W).length_eq
   rcases hy with hy | hy
-  · rw [List.append_assoc, insertAt_append_left hy.le, List.append_assoc,
-      insertAt_append_left hy.le]
-    exact ⟨insertAt y x A, W, B, keep, by simp, hK, by simp⟩
+  · rw [List.append_assoc, insertIdx_append_of_le_length hy.le, List.append_assoc,
+      insertIdx_append_of_le_length hy.le]
+    exact ⟨A.insertIdx y x, W, B, keep, by simp, hK, by simp⟩
   · have h1 : (A ++ W).length ≤ y := by simp; omega
     have h2 : (A ++ (W.filter keep ++ W.filter fun x => !keep x)).length ≤ y := by
       rw [List.length_append, hlen]; omega
-    rw [insertAt_append_right h1, insertAt_append_right h2]
-    refine ⟨A, W, insertAt (y - (A ++ W).length) x B, keep, by simp, hK, ?_⟩
+    rw [insertIdx_append_of_length_le h1, insertIdx_append_of_length_le h2]
+    refine ⟨A, W, B.insertIdx (y - (A ++ W).length) x, keep, by simp, hK, ?_⟩
     simp only [List.length_append, hlen, List.append_assoc]
 
 /-! ### Values and positions -/
@@ -94,7 +95,7 @@ theorem lift_injective (y : ℕ) : Function.Injective (lift y) := by
   split_ifs at h <;> omega
 
 -- `l` with a new entry `y` at position `y`, the values from `y` on moved up by one.
-def insertFixed (y : ℕ) (l : List ℕ) : List ℕ := insertAt y y (l.map (lift y))
+def insertFixed (y : ℕ) (l : List ℕ) : List ℕ := (l.map (lift y)).insertIdx y y
 
 -- `l` with the entry at position `a` deleted, the values above it moved down by one.
 def deleteAt (l : List ℕ) (a : ℕ) : List ℕ :=
@@ -187,14 +188,6 @@ theorem getElem_append₃ {X Y Z : List α} {i : ℕ} (hi : i < (X ++ Y ++ Z).le
       if h₂ : i < X.length + Y.length then Y[i - X.length]'(by omega) else
         Z[i - X.length - Y.length]'(by simp at hi; omega) := by
   simp only [List.getElem_append, List.length_append]
-  split_ifs <;> first | rfl | omega | (congr 1; omega)
-
-theorem getElem_insertAt {y : ℕ} {x : α} {l : List α} (hy : y ≤ l.length) {i : ℕ}
-    (hi : i < (insertAt y x l).length) :
-    (insertAt y x l)[i] = if h₁ : i < y then l[i]'(by rw [length_insertAt hy] at hi; omega)
-      else if h₂ : i = y then x else l[i - 1]'(by rw [length_insertAt hy] at hi; omega) := by
-  simp only [insertAt, List.getElem_append, List.length_take, List.getElem_cons,
-    List.getElem_take, List.getElem_drop]
   split_ifs <;> first | rfl | omega | (congr 1; omega)
 
 /-! ### Scenarios that touch few positions -/
@@ -320,8 +313,9 @@ theorem insertFixed_range {n y : ℕ} (hy : y ≤ n) :
     insertFixed y (List.range n) = List.range (n + 1) := by
   have hy' : y ≤ ((List.range n).map (lift y)).length := by simpa using hy
   unfold insertFixed
-  refine List.ext_getElem (by rw [length_insertAt hy']; simp) fun i h₁ h₂ => ?_
-  rw [getElem_insertAt hy']
+  refine List.ext_getElem (by rw [List.length_insertIdx_of_le_length hy']; simp)
+    fun i h₁ h₂ => ?_
+  rw [List.getElem_insertIdx]
   simp only [List.getElem_map, List.getElem_range, lift]
   split_ifs <;> omega
 
@@ -340,7 +334,7 @@ theorem isWindowStep_insertFixed {K : ℕ∞} {y : ℕ} {A W B : List ℕ} (keep
     rw [List.filter_map]
     exact congrArg _ (List.filter_congr fun x _ => by simp [hk])
   simp only [insertFixed, List.map_append, e1, e2]
-  exact isWindowStep_insertAt keep' (by simpa using hK) (by simpa using hy)
+  exact isWindowStep_insertIdx keep' (by simpa using hK) (by simpa using hy)
 
 theorem ReachWithin.reach_insertFixed {K : ℕ} {U : Finset ℕ} {n y : ℕ} (hyU : y ∉ U)
     (hy : y ≤ n) : ∀ {k : ℕ} {h : List ℕ}, ReachWithin K U k (List.range n) h →
@@ -497,8 +491,9 @@ theorem insertFixed_deleteAt (hl : l.Perm (List.range N)) {s P y : ℕ} (hsP : s
   have hss : l[s]'(by omega) = s := hfix s (by omega) le_rfl (by omega)
   have hy' : y ≤ ((deleteAt l s).map (lift y)).length := by simp [hdl]; omega
   unfold insertFixed
-  refine List.ext_getElem (by rw [length_insertAt hy']; simp [hdl]; omega) fun i h₁ h₂ => ?_
-  rw [getElem_insertAt hy']
+  refine List.ext_getElem (by rw [List.length_insertIdx_of_le_length hy']; simp [hdl]; omega)
+    fun i h₁ h₂ => ?_
+  rw [List.getElem_insertIdx]
   split_ifs with hiy hiy'
   · rw [List.getElem_map]
     by_cases his : i < s

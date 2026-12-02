@@ -24,12 +24,14 @@ theorems on the permutations obtainable from the identity in at most `p` steps o
 
 ## Main statement
 
-* `tandem_duplication_random_loss_with_bounded_width`: the whole-genome case `K = ∞`, the basis of
-  the permutations obtainable in one step for finite `K ≥ 2`, the finite basis of the permutations
-  obtainable in `p` steps with excluded patterns of size at most `(K p + 2) ^ 2 - 2`, and the
-  bounds `Ω(log n + n ^ 2 / K ^ 2)` and `O((n / K) log K + n ^ 2 / K ^ 2)` on the number of steps,
-  proved in `BoundedWidthDuplicationRandomLossOneStep`, `BoundedWidthDuplicationRandomLossBasis`
-  and `BoundedWidthDuplicationRandomLossSteps`.
+* `tandem_duplication_random_loss_with_bounded_width`: the whole-genome case `K = ∞` (whose count
+  of steps is due to K. Chaudhuri, K. Chen, R. Mihaescu and S. Rao); the permutations obtainable in
+  one step for finite `K ≥ 2`, as those avoiding `3 + 2 ^ (K - 1)` patterns; the finite basis of
+  the permutations obtainable in `p` steps, with excluded patterns of size at most
+  `(K p + 2) ^ 2 - 2`; and the bounds on the number of steps, `Ω(log n + n ^ 2 / K ^ 2)` for
+  `K ≥ 2` and `O((n / K) log K + n ^ 2 / K ^ 2)` for `2 ≤ K ≤ n`. They are proved in
+  `BoundedWidthDuplicationRandomLossOneStep` (with `MathlibExt`'s `OneDescentPermutations`),
+  `BoundedWidthDuplicationRandomLossBasis` and `BoundedWidthDuplicationRandomLossSteps`.
 -/
 
 @[expose] public section
@@ -40,13 +42,14 @@ open MetaMathlibExt
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 open Excluded Steps
 
--- The `3 + 2 ^ (K - 1)` excluded patterns of one step.
-theorem card_oneStepBasis {K : ℕ} (hK : 1 ≤ K) :
+-- The `3 + 2 ^ (K - 1)` patterns of the one-step theorem. For `K = 2` they are not the basis of the
+-- permutations obtainable in one step: `3142` contains `231` and `312`, which are among them.
+theorem card_oneStepPatterns {K : ℕ} (hK : 1 ≤ K) :
     (({⟨3, perm321⟩, ⟨4, perm3142⟩, ⟨4, perm2143⟩} : Finset (Σ m, Equiv.Perm (Fin m))) ∪
       (Finset.univ.filter fun δ : Equiv.Perm (Fin (K + 1)) =>
         permDescents δ = 1 ∧ δ 0 ≠ 0 ∧ δ (Fin.last K) ≠ Fin.last K).map
           (Function.Embedding.sigmaMk (K + 1))).card = 3 + 2 ^ (K - 1) := by
-  rw [Finset.card_union_of_disjoint, Finset.card_map, card_excluded hK]
+  rw [Finset.card_union_of_disjoint, Finset.card_map, card_oneDescent_ends_moved hK]
   · rfl
   · rw [Finset.disjoint_left]
     intro x hx hx'
@@ -109,8 +112,11 @@ pattern of `β` with fewer entries is in `𝒞(K, p)`. Then:
    do not depend on `K`, the bounds hold when `K` depends on `n`.
 
 Source: M. Bouvel and D. Rossin, *A variant of the tandem duplication - random loss model of
-genome rearrangement*, Theoretical Computer Science 410 (2009), arXiv:0801.2524: Theorems 6, 7, 9
-and 19, Proposition 8 and Propositions 20 to 23, numbered as in arXiv:0801.2524v1. -/
+genome rearrangement*, Theoretical Computer Science 410 (2009), 847–858, arXiv:0801.2524:
+Theorems 6, 7, 9 and 19, Proposition 8 and Propositions 20 to 23, numbered as in arXiv:0801.2524v1.
+The count of steps in item 1 is their Theorem 6, due to K. Chaudhuri, K. Chen, R. Mihaescu and
+S. Rao, *On the tandem duplication-random loss model of genome rearrangement*, Proceedings of the
+Seventeenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2006), 564–570. -/
 theorem tandem_duplication_random_loss_with_bounded_width :
     (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
       IsLeast {k | WidthObtainable ⊤ n k (List.ofFn σ)} (Nat.clog 2 (permDescents σ + 1))) ∧
@@ -170,7 +176,7 @@ theorem tandem_duplication_random_loss_with_bounded_width :
       fun m β => isMinimalWithDescents_iff_widthObtainable_top p β,
       finite_isMinimalWithDescents Nat.one_le_two_pow⟩,
     fun K hK => ⟨fun n σ => exists_widthObtainable_one_iff (by omega) σ,
-      card_oneStepBasis (by omega)⟩, fun K p => ?_, fun K n hK σ => isLeast_widthDistance hK σ,
+      card_oneStepPatterns (by omega)⟩, fun K p => ?_, fun K n hK σ => isLeast_widthDistance hK σ,
     ⟨1 / 8, by norm_num, 2, fun n hn K hK => ?_⟩, ⟨16, fun n K hK hKn => ?_⟩⟩
   · -- `p` steps
     set C : ∀ n : ℕ, Equiv.Perm (Fin n) → Prop :=
