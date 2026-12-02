@@ -359,10 +359,10 @@ $G_n$ be a commutative group, $q_n$ a prime, $g_n \in G_n$ with $g_n^{q_n} = 1$ 
 generator of a cyclic group $G_n$ of order $q_n$), $C_n \subseteq \mathbb{Z}/q_n$ a nonempty set of
 $N_n = |C_n|$ challenges, $S_n$ a finite nonempty set of coins and $Q_n \in \mathbb{N}$; for
 $h \in G_n$ and $a \in \mathbb{Z}/q_n$ write $h^a$ for $h^{\bar a}$, where $\bar a$ is the
-representative of $a$ in $\{0, \dots, q_n - 1\}$, and write $u^{-1}$ for the inverse of $u$ in
-$\mathbb{Z}/q_n$, with $0^{-1} = 0$. In Schnorr's identification protocol, as a Sigma protocol, the
-secret key is $x \in \mathbb{Z}/q_n$, the public key is $y = g_n^x$, and the verifier accepts a
-conversation $(I, c, z)$ when $g_n^z (y^c)^{-1} = I$. An impersonation adversary $A$ maps
+representative of $a$ in $\{0, \dots, q_n - 1\}$, and for $u \in \mathbb{Z}/q_n$ write $u^{-1}$ for
+its inverse in $\mathbb{Z}/q_n$, with $0^{-1} = 0$. In Schnorr's identification protocol, as a Sigma
+protocol, the secret key is $x \in \mathbb{Z}/q_n$, the public key is $y = g_n^x$, and the verifier
+accepts a conversation $(I, c, z)$ when $g_n^z (y^c)^{-1} = I$. An impersonation adversary $A$ maps
 $y \in G_n$ and coins $s \in S_n$ to a commitment $A_1(y, s) \in G_n$, and a challenge $c$ to an
 answer $A_2(y, s, c) \in \mathbb{Z}/q_n$. In the direct-attack game $x$, $s$ and $c \in C_n$ are
 uniform and independent, and the advantage $\varepsilon$ of $A$ is the probability that the verifier
