@@ -46,7 +46,7 @@ $(d/4)^{1/T} \ge (d/4)^{1/(2m)} = U$.
 - [A split prime to the power of the class number is at least $|D|/4$](../../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), for $p^h \ge d/4$ in 2
 - [Genus theory bound on the prime divisors of a fundamental discriminant](../genus-two-power-dvd-class-number.md), for $2^{T - 1} \mid h$ in 3
 - [Fundamental discriminant](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/is-fundamental-discriminant.md), for $d$ or $d/4$ squarefree in 3
-- [Oesterlé's parameter $U$](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-m-spec.md), for the arithmetic of $m$ and $U$ in 1 and 3
+- [Oesterlé's parameter `U`](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-m-spec.md), for the arithmetic of $m$ and $U$ in 1 and 3
 
 ## Sources
 
