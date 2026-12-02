@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Median
-public import MathlibExt.Probability.Statistics.NormalTheoryTwoSample
-import Mathlib.Probability.Independence.Integration
+public import MathlibExt.Probability.Statistics.PairedScores
 import Mathlib.Probability.StrongLaw
 
 /-!
@@ -28,60 +27,74 @@ group can even give a nonzero value. Neither supplies a usable test or p-value.
 The shared-variance model yields a scale factor converging in probability to `1 / √2`.
 Supplementary file 1, equation (11), has leading denominator `√(s + v)` (target pooled
 variance `s`, reference variance `v`); in oracle units the factor is `√(s / (s + v))`.
-`nullReference_relative_centers` gives a relative mean/median statement with explicit
-hypotheses. It is not the additive `O(1/N)` assertion of (13)–(14): a fixed nonzero target
-effect makes the oracle grow, so replacing its random coefficient by its limit requires
-more than consistency. `conditionalMean_oracle_gap` gives a finite-sample lower bound for an
-abstract pair of random variables, not a counterexample within the Gaussian model.
+For a target with unequal group means and an independent null reference,
+`nullReference_relative_centers` derives the almost-sure pair/oracle limit from the Gaussian
+samples, for almost every fixed target. The reference-law medians have the same limit; the
+reference-law means do under an integrable envelope. This is not the additive `O(1/N)` assertion
+of main-text equations (13)–(14) (Theorem 1; supplement Theorem 1.11, equation (23)). Replacing
+the random coefficient by its limit in a product with a growing oracle requires more than
+consistency. The abstract bound `ProbabilityTheory.PairedScores.mean_div_sqrt_gap` is not itself
+an asymptotic counterexample in the Gaussian model.
 -/
 
 @[expose] public section
 
 namespace Domains.Biology.Omics.SuperDeltaTStat
 
-open ProbabilityTheory MathlibExt.Probability.FiniteProbability
+open ProbabilityTheory ProbabilityTheory.PairedScores MathlibExt.Probability.FiniteProbability
 
 variable {G : Type*} {m n : ℕ}
 
-/-- Add the same shift to every gene in a sample (a separate shift for each replicate). -/
+/-- For any real observations `X` and real offsets `b`, set `shift X b i j = Xᵢⱼ + bⱼ`.
+The same offset is added to every gene `i` at replicate `j`. -/
 def shift (X : G → Fin n → ℝ) (b : Fin n → ℝ) (i : G) (j : Fin n) : ℝ := X i j + b j
 
-/-- Within-sample log-expression difference, target minus reference (equation (7)). -/
+/-- For any real expression array `Y`, genes `i,k` and replicate `j`, the within-sample
+difference is `δᵢₖⱼ = Yᵢⱼ − Yₖⱼ` (main text, equation (7)); a self-difference is zero. -/
 def delta (Y : G → Fin n → ℝ) (i k : G) (j : Fin n) : ℝ := Y i j - Y k j
 
-/-- The entire vector of pair differences is unchanged by arbitrary sample shifts. -/
+/-- For any array `X`, replicate shifts `b`, and genes `i,k`, the difference vectors obey
+`δᵢₖ(X+b) = δᵢₖ(X)`: at each `j`, `(Xᵢⱼ+bⱼ)−(Xₖⱼ+bⱼ) = Xᵢⱼ−Xₖⱼ`. -/
 @[simp] theorem delta_shift (X : G → Fin n → ℝ) (b : Fin n → ℝ) (i k : G) :
     delta (shift X b) i k = delta X i k := by
   funext j
   exact add_sub_add_right_eq_sub _ _ _
 
-/-- With oracle expression `μᵢ + εᵢⱼ`, equation (7) separates the mean and noise differences. -/
+/-- For arbitrary gene means `μ`, noises `ε` and shifts `b`, if `Yᵢⱼ = μᵢ+εᵢⱼ+bⱼ`, then
+`δᵢₖⱼ(Y) = (μᵢ−μₖ) + (εᵢⱼ−εₖⱼ)` for every `i,k,j`. No distributional hypotheses are needed. -/
 theorem delta_model (μ : G → ℝ) (ε : G → Fin n → ℝ) (b : Fin n → ℝ) (i k : G) (j : Fin n) :
     delta (shift (fun g r => μ g + ε g r) b) i k j = (μ i - μ k) + (ε i j - ε k j) := by
   rw [delta_shift]
   unfold delta
   ring
 
-/-- Equation (8): test zero difference between group means of within-sample deltas. As a test,
-this requires `0 < m`, `0 < n`, `2 < m + n` and positive pooled variance of the deltas. With an
-empty group the totalized formula can be nonzero and has no statistical interpretation. -/
+/-- For genes `i,k`, let `uⱼ=Aᵢⱼ−Aₖⱼ` and `wⱼ=Bᵢⱼ−Bₖⱼ` in groups of sizes `m,n`.
+Main-text equations (8)–(9) give `pairT = (ū−w̄)/√(V(1/m+1/n))`, with
+`V = (Σⱼ(uⱼ−ū)² + Σⱼ(wⱼ−w̄)²)/(m+n−2)`. The formula accepts all arrays and gives zero at zero
+standard error. Its test interpretation requires `m,n>0`, `m+n>2` and `V>0`; an empty group
+can produce a nonzero number, not a test statistic. -/
 noncomputable def pairT (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) : ℝ :=
   twoSampleTStatistic 0 (delta A i k) (delta B i k)
 
-/-- Equation (11): the pooled test on one gene after subtracting the known sample effects.
-Its statistical domain is `0 < m`, `0 < n`, `2 < m + n` and positive pooled variance of the
-corrected observations. With an empty group its totalized value need not be zero. -/
+/-- Given real sample effects `a,b` and gene `i`, put `uⱼ=Aᵢⱼ−aⱼ`, `wⱼ=Bᵢⱼ−bⱼ`.
+Main-text equations (11)–(12) give `oracleT = (ū−w̄)/√(V(1/m+1/n))`, where
+`V = (Σⱼ(uⱼ−ū)² + Σⱼ(wⱼ−w̄)²)/(m+n−2)`. Zero standard error gives zero. For an oracle test
+the effects must be the true shifts, `m,n>0`, `m+n>2` and `V>0`; an empty group can give a
+nonzero totalized value. -/
 noncomputable def oracleT (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i : G) : ℝ :=
   twoSampleTStatistic 0 (fun j => A i j - a j) (fun j => B i j - b j)
 
-/-- Subtracting the true effects recovers the pooled test on the latent expression vectors. -/
+/-- For arbitrary real arrays `A,B`, offsets `a,b`, and target `i`, correcting the shifted
+arrays by those same offsets gives `oracleT(A+a,B+b,a,b,i) = T(Aᵢ,Bᵢ)`, where `T` is the
+zero-contrast pooled test. This identity also holds when the standard error is zero. -/
 @[simp] theorem oracleT_shift (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i : G) :
     oracleT (shift A a) (shift B b) a b i = twoSampleTStatistic 0 (A i) (B i) := by
   simp [oracleT, shift]
 
-/-- No knowledge of either bias vector is needed for invariance of the whole pairwise test. -/
+/-- For arbitrary real arrays `A,B`, sample offsets `a,b`, and genes `i,k`,
+`pairT(A+a,B+b,i,k) = pairT(A,B,i,k)`, without restrictions on the group sizes or variances. -/
 @[simp] theorem pairT_shift (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i k : G) :
     pairT (shift A a) (shift B b) i k = pairT A B i k := by simp [pairT]
@@ -90,60 +103,36 @@ private lemma mean_delta (X : G → Fin n → ℝ) (i k : G) :
     sampleMean (delta X i k) = sampleMean (X i) - sampleMean (X k) := by
   simp [sampleMean_eq_sum_div, delta, Finset.sum_sub_distrib, sub_div]
 
-/-- The numerator of the pair test is the target's group contrast minus the reference's. -/
+/-- For any two real expression arrays and genes `i,k`, the group contrast of deltas is
+`mean(Aᵢ−Aₖ) − mean(Bᵢ−Bₖ) = (mean Aᵢ−mean Bᵢ) − (mean Aₖ−mean Bₖ)`. This includes empty
+groups under the zero-mean convention. -/
 theorem delta_contrast (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) :
     sampleMean (delta A i k) - sampleMean (delta B i k) =
       (sampleMean (A i) - sampleMean (B i)) - (sampleMean (A k) - sampleMean (B k)) := by
   rw [mean_delta, mean_delta]
   ring
 
-/-- Within-group centered cross-products, pooled with the same degrees of freedom as equation (9).
-This is an empirical covariance, not a population covariance of the noise. -/
-noncomputable def pooledCov (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) : ℝ :=
-  (sxy (A i) (A k) + sxy (B i) (B k)) / ((m : ℝ) + n - 2)
-
-private lemma ss_delta (X : G → Fin n → ℝ) (i k : G) :
-    (∑ j, (delta X i k j - sampleMean (delta X i k)) ^ 2) =
-      (∑ j, (X i j - sampleMean (X i)) ^ 2) + (∑ j, (X k j - sampleMean (X k)) ^ 2) -
-        2 * sxy (X i) (X k) := by
-  rw [mean_delta, sxy, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun j _ => by unfold delta; ring
-
-/-- Pooled variance of the differences keeps the empirical covariance term even for independent
-population noises: the observed pooled variance need not be twice the target's variance. -/
-theorem pooledVariance_delta (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) :
-    pooledVariance (delta A i k) (delta B i k) =
-      pooledVariance (A i) (B i) + pooledVariance (A k) (B k) - 2 * pooledCov A B i k := by
-  simp only [pooledVariance_eq_sampleMean, ss_delta, pooledCov]
-  ring
-
-/-- Equation (8) in single-gene contrasts, with the full covariance-adjusted standard error. -/
-theorem pairT_eq_contrasts (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) :
-    pairT A B i k =
-      ((sampleMean (A i) - sampleMean (B i)) - (sampleMean (A k) - sampleMean (B k))) /
-        Real.sqrt ((pooledVariance (A i) (B i) + pooledVariance (A k) (B k) -
-          2 * pooledCov A B i k) * (1 / (m : ℝ) + 1 / (n : ℝ))) := by
-  unfold pairT twoSampleTStatistic
-  rw [sub_zero, pooledVariance_delta]
-  congr 1
-  simpa only [sampleMean_eq_sum_div, Fintype.card_fin] using delta_contrast A B i k
-
-/-- Reversing a pair changes only the sign of its statistic, including at zero standard error. -/
+/-- For every pair of genes and all real expression arrays, `pairT(A,B,k,i) = −pairT(A,B,i,k)`.
+Both sides are zero if the shared standard error vanishes. -/
 theorem pairT_swap (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i k : G) :
     pairT A B k i = -pairT A B i k := by
-  have hc : pooledCov A B k i = pooledCov A B i k := by
+  have hc : pooledCov (A k) (A i) (B k) (B i) = pooledCov (A i) (A k) (B i) (B k) := by
     simp only [pooledCov, sxy, mul_comm]
-  rw [pairT_eq_contrasts, pairT_eq_contrasts, hc,
+  change twoSampleTStatistic 0 (A k - A i) (B k - B i) =
+    -twoSampleTStatistic 0 (A i - A k) (B i - B k)
+  rw [twoSampleTStatistic_sub, twoSampleTStatistic_sub, hc,
     add_comm (pooledVariance (A k) (B k)) (pooledVariance (A i) (B i)), ← neg_div]
   congr 1
   ring
 
-/-- Self-pairs are zero; they are excluded when constructing the reference panel. -/
+/-- For any real expression arrays and target `i`, `pairT(A,B,i,i) = 0`, including for empty
+groups: all within-sample differences vanish. -/
 @[simp] theorem pairT_self (A : G → Fin m → ℝ) (B : G → Fin n → ℝ) (i : G) :
-    pairT A B i i = 0 := by simp [pairT_eq_contrasts]
+    pairT A B i i = 0 := by simp [pairT, delta, twoSampleTStatistic]
 
-/-- Centering each sample over genes subtracts the mean effect from the target effect. In
-particular the sign is minus, by equation (5), rather than the plus printed in equation (6). -/
+/-- For a finite gene type, real mean profiles `μA,μB` and any target `i`,
+`(μAᵢ−mean μA) − (μBᵢ−mean μB) = (μAᵢ−μBᵢ) − mean(μA−μB)`. Thus subtracting each sample's
+gene average in main-text equation (5) subtracts, rather than adds, the bias term of (6). -/
 theorem centered_contrast [Fintype G] (μA μB : G → ℝ) (i : G) :
     (μA i - sampleMean μA) - (μB i - sampleMean μB) =
       (μA i - μB i) - sampleMean (fun k => μA k - μB k) := by
@@ -151,8 +140,9 @@ theorem centered_contrast [Fintype G] (μA μB : G → ℝ) (i : G) :
   ring
 
 open MeasureTheory in
-/-- The difference law for distinct genes in one sample (supplement, equation (4)). The
-reference and target may have different variances; even a random shared shift cancels. -/
+/-- For independent noises `e ∼ N(0,u)` and `f ∼ N(0,v)` on the same measure space,
+`(μ+e+b)−(ν+f+b) ∼ N(μ−ν,u+v)` for any real `μ,ν`, nonnegative variances `u,v`, and any
+random shift `b`, not necessarily measurable (supplement, equation (4)). -/
 theorem hasLaw_delta_model {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {e f : Ω → ℝ} {u v : NNReal} (he : HasLaw e (gaussianReal 0 u) P)
     (hf : HasLaw f (gaussianReal 0 v) P) (hef : IndepFun e f P) (μ ν : ℝ) (b : Ω → ℝ) :
@@ -165,9 +155,9 @@ theorem hasLaw_delta_model {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   exact h'.congr (ae_of_all _ fun ω => by simp only [Pi.add_apply, Pi.neg_apply]; ring)
 
 open MeasureTheory in
-/-- Population counterpart of equation (7): for independent Gaussian gene noises of equal
-variance, the within-sample difference has twice that variance. The sample effect need not be
-independent of the noises, or even measurable: it cancels before taking the variance. -/
+/-- If `e,f` are independent under `P`, each with Gaussian law `N(0,v)`, then
+`Var_P((μ+e+b)−(ν+f+b)) = 2v` for all real `μ,ν`, every `v ≥ 0`, and any shared shift `b`,
+without a measurability or independence assumption on `b`. -/
 theorem variance_delta_model {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {e f : Ω → ℝ} {v : NNReal}
     (he : HasLaw e (gaussianReal 0 v) P) (hf : HasLaw f (gaussianReal 0 v) P)
@@ -177,45 +167,32 @@ theorem variance_delta_model {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   push_cast
   ring
 
-/-- Trim by absolute value and then restore signed order. `drop` counts discarded references;
-for a 20% trim one can use `scores.length / 5`. Absolute-value ties keep the panel order. -/
-noncomputable def retainedScores (drop : ℕ) (scores : List ℝ) : List ℝ :=
-  ((scores.insertionSort (fun x y => |x| ≤ |y|)).take (scores.length - drop)).insertionSort (· ≤ ·)
-
-/-- Scaled sample median of the retained scores (equation (10)). For even size average the two
-central signed scores; an empty retained panel has no median. -/
-noncomputable def foldTrimMedian (drop : ℕ) (scores : List ℝ) : Option ℝ := do
-  let xs := retainedScores drop scores
-  let lo ← xs[(xs.length - 1) / 2]?
-  let hi ← xs[xs.length / 2]?
-  return Real.sqrt 2 * ((lo + hi) / 2)
-
-/-- Comparison mean on the same retained panel, untrimmed at `drop = 0`. -/
-noncomputable def foldTrimMean (drop : ℕ) (scores : List ℝ) : Option ℝ :=
-  let xs := retainedScores drop scores
-  if xs.isEmpty then none else some (Real.sqrt 2 * (xs.sum / xs.length))
-
-/-- The signed scores for distinct reference genes in first-occurrence order, excluding the
- target. Deduplicating genes before scoring preserves equal scores from distinct genes. -/
+/-- For two real arrays, a target `i` and a list of genes with decidable equality, return
+`[pairT(A,B,i,k) | k in panel]` after keeping the first occurrence of each gene and deleting
+`i`. Distinct genes with equal scores still contribute separate entries. -/
 noncomputable def referenceScores [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (i : G) (panel : List G) : List ℝ :=
   (panel.reverse.dedup.reverse.filter (· != i)).map (pairT A B i)
 
-/-- Appending an already represented gene leaves the ordered scores unchanged, including ties. -/
+/-- For a gene type with decidable equality, any arrays `A,B`, target `i`, and `k ∈ panel`,
+`referenceScores(A,B,i,panel ++ [k]) = referenceScores(A,B,i,panel)`, as ordered lists. -/
 theorem referenceScores_append_repeat [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (i : G) {panel : List G} {k : G} (hk : k ∈ panel) :
     referenceScores A B i (panel ++ [k]) = referenceScores A B i panel := by
   simp [referenceScores, List.reverse_append, List.dedup_cons_of_mem (List.mem_reverse.mpr hk)]
 
-/-- Invariance of the entire score vector, hence of any deterministic summary of it. -/
+/-- For any gene type with decidable equality, target `i`, panel and two real expression
+arrays with arbitrary sample offsets `a,b`, `referenceScores(A+a,B+b,i,panel)` equals
+`referenceScores(A,B,i,panel)` entry by entry, with the same order. -/
 @[simp] theorem referenceScores_shift [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i : G) (panel : List G) :
     referenceScores (shift A a) (shift B b) i panel = referenceScores A B i panel := by
   simp [referenceScores, pairT_shift]
 
-/-- Each of the two central retained scores comes from a non-self reference in the panel.
-They coincide in odd size; in even size a pairing gene can be chosen at either middle rank,
-whereas the numeric median is the midpoint. More generally this holds at every retained rank. -/
+/-- For genes with decidable equality, arbitrary arrays `A,B`, target `i`, panel, and
+natural numbers `drop,r`, suppose the zero-based rank `r` of the retained reference scores is
+`some z`. Then some `k ∈ panel` has `k ≠ i` and `pairT(A,B,i,k) = z`. This applies to each
+central rank separately, not necessarily to their midpoint. -/
 theorem exists_pairing_gene [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (i : G) (panel : List G) (drop r : ℕ) {z : ℝ}
     (h : (retainedScores drop (referenceScores A B i panel))[r]? = some z) :
@@ -228,8 +205,9 @@ theorem exists_pairing_gene [DecidableEq G] (A : G → Fin m → ℝ) (B : G →
   have hk' := List.mem_filter.mp hk
   exact ⟨k, by simpa using hk'.1, by simpa using hk'.2, he⟩
 
-/-- Every entry in the reference panel has an equal vote, except excluded self-pairs and repeats:
-the median is unchanged by arbitrary sample shifts in either group. -/
+/-- For a gene type with decidable equality, any target `i`, panel, trim count `d`, arrays
+`A,B`, and sample shifts `a,b`, applying `foldTrimMedian d` to the scores for `A+a,B+b`
+gives the same option as applying it to the scores for `A,B`, including `none`. -/
 theorem foldTrimMedian_shift [DecidableEq G] (A : G → Fin m → ℝ) (B : G → Fin n → ℝ)
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i : G) (panel : List G) (drop : ℕ) :
     foldTrimMedian drop (referenceScores (shift A a) (shift B b) i panel) =
@@ -315,33 +293,30 @@ private theorem pooledVariance_ae_tendsto {Ω : Type*} [MeasurableSpace Ω] {P :
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi (hbds.mono fun _ h => h.1)
     (hbds.mono fun _ h => h.2)
 
-private lemma mean_gaussian_sample {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {s : ℕ} (hs : s ≠ 0) {Z : Fin s → Ω → ℝ} {μ : ℝ} {v : NNReal}
-    (hZ : ∀ j, HasLaw (Z j) (gaussianReal μ v) P) :
+private lemma mean_reference_sample {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {s : ℕ} (hs : s ≠ 0) {Z : Fin s → Ω → ℝ} {μ : ℝ}
+    (hint : ∀ j, Integrable (Z j) P) (hmean : ∀ j, (∫ ω, Z j ω ∂P) = μ) :
     Integrable (fun ω => sampleMean (fun j => Z j ω)) P ∧
       (∫ ω, sampleMean (fun j => Z j ω) ∂P) = μ := by
-  have hint (j : Fin s) : Integrable (Z j) P :=
-    ((hZ j).memLp (memLp_id_gaussianReal' 2 (by simp))).integrable (by norm_num)
   simp only [sampleMean_eq_sum_div, Fintype.card_fin]
   refine ⟨(integrable_finsetSum _ (fun j _ => hint j)).div_const _, ?_⟩
   rw [integral_div, integral_finsetSum _ (fun j _ => hint j)]
-  simp only [fun j => (hZ j).integral_eq, integral_id_gaussianReal, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  simp only [hmean, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
-/-- Freeze the target expression and integrate over an independent null reference's noise.
-Its mean group contrast is zero, so the mean delta numerator is exactly the oracle numerator
-(supplement, Proposition 1.3). Equal marginal means suffice; no independence within either
-reference sample is needed for this identity. -/
+/-- For fixed arrays `x, y` of positive lengths `m, n` and a probability law `P`, suppose
+all reference observations `Rⱼ, Sⱼ` are integrable with the same mean `μ`. Then
+`E[mean(x − R) − mean(y − S)] = mean(x) − mean(y)` (supplement, Proposition 1.3, null
+reference). Neither Gaussianity nor independence is required. -/
 theorem nullReference_mean_numerator {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (hm : m ≠ 0) (hn : n ≠ 0) (x : Fin m → ℝ) (y : Fin n → ℝ)
-    {R : Fin m → Ω → ℝ} {S : Fin n → Ω → ℝ} {μ : ℝ} {v : NNReal}
-    (hR : ∀ j, HasLaw (R j) (gaussianReal μ v) P)
-    (hS : ∀ j, HasLaw (S j) (gaussianReal μ v) P) :
+    {R : Fin m → Ω → ℝ} {S : Fin n → Ω → ℝ} {μ : ℝ}
+    (hR : ∀ j, Integrable (R j) P) (hS : ∀ j, Integrable (S j) P)
+    (hmR : ∀ j, (∫ ω, R j ω ∂P) = μ) (hmS : ∀ j, (∫ ω, S j ω ∂P) = μ) :
     (∫ ω, sampleMean (fun j => x j - R j ω) - sampleMean (fun j => y j - S j ω) ∂P) =
       sampleMean x - sampleMean y := by
-  obtain ⟨h₁, h₂⟩ := mean_gaussian_sample hm hR
-  obtain ⟨h₃, h₄⟩ := mean_gaussian_sample hn hS
+  obtain ⟨h₁, h₂⟩ := mean_reference_sample hm hR hmR
+  obtain ⟨h₃, h₄⟩ := mean_reference_sample hn hS hmS
   have sub (s : ℕ) (f g : Fin s → ℝ) : sampleMean (fun j => f j - g j) =
       sampleMean f - sampleMean g := by
     simp [sampleMean_eq_sum_div, Finset.sum_sub_distrib, sub_div]
@@ -354,9 +329,24 @@ theorem nullReference_mean_numerator {Ω : Type*} [MeasurableSpace Ω] {P : Meas
     integral_sub (integrable_const (sampleMean y)) h₃, h₂, h₄]
   simp
 
-/-- The population-reference standard error has variance factor `s + v`, where `s` is the
-observed target variance and `v` the independent reference variance. For positive `s`, express
-the leading null-reference term in the supplement's (11) in oracle units. -/
+private lemma gaussian_pooled_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (X Y : ℕ → Ω → ℝ) {μ ν : ℝ} {v : NNReal}
+    (hX : ∀ j, HasLaw (X j) (gaussianReal μ v) P) (hY : ∀ j, HasLaw (Y j) (gaussianReal ν v) P)
+    (hiX : Pairwise fun i j => IndepFun (X i) (X j) P)
+    (hiY : Pairwise fun i j => IndepFun (Y i) (Y j) P)
+    {a b : ℕ → ℕ} (ha : Tendsto a atTop atTop) (hb : Tendsto b atTop atTop) :
+    ∀ᵐ ω ∂P, Tendsto (fun t => pooledVariance (fun i : Fin (a t) => X i ω)
+      (fun j : Fin (b t) => Y j ω)) atTop (𝓝 (v : ℝ)) :=
+  pooledVariance_ae_tendsto X Y ((hX 0).memLp (memLp_id_gaussianReal' 2 (by simp)))
+    ((hY 0).memLp (memLp_id_gaussianReal' 2 (by simp))) hiX hiY
+    (fun i => (hX i).identDistrib (hX 0)) (fun i => (hY i).identDistrib (hY 0))
+    ((hX 0).variance_eq.trans variance_id_gaussianReal)
+    ((hY 0).variance_eq.trans variance_id_gaussianReal) ha hb
+
+/-- For real `s>0` and arbitrary real `v,d,h`,
+`d/(√(s+v) h) = √(s/(s+v)) · d/(√s h)`. In the null-reference leading term of supplementary
+equation (11), `s` is the target pooled variance and `v` the reference variance. All square
+roots and divisions use their total real definitions. -/
 theorem nullReference_oracle_factor {s : ℝ} (hs : 0 < s) (v d h : ℝ) :
     d / (Real.sqrt (s + v) * h) = Real.sqrt (s / (s + v)) * (d / (Real.sqrt s * h)) := by
   rw [Real.sqrt_div hs.le]
@@ -364,10 +354,11 @@ theorem nullReference_oracle_factor {s : ℝ} (hs : 0 < s) (v d h : ℝ) :
   simp only [div_eq_mul_inv, mul_inv]
   linear_combination -(d * (Real.sqrt (s + v))⁻¹ * h⁻¹) * (mul_inv_cancel₀ hn)
 
-/-- For common positive variance `v`, the null-reference oracle coefficient converges in
-probability to `1 / √2`. The inputs are the two gene-expression sequences, not an assumed
-limit for their pooled variance. This is a coefficient limit, not an additive error bound on
-an unbounded oracle statistic. -/
+/-- On a probability space let the two groups of one target gene have respective laws
+`Xⱼ ∼ N(μA,v)`, `Yⱼ ∼ N(μB,v)`, with common `v>0` and pairwise independence within each
+group. For natural group sizes `a(t), b(t) → ∞`, let `sₜ` be the pooled variance of the two
+prefixes. Then `√(sₜ/(sₜ+v)) → 1/√2` in probability. The means need not agree and the groups
+need not be independent of one another. -/
 theorem oracleFactor_tendstoInMeasure {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (X Y : ℕ → Ω → ℝ) {μA μB : ℝ} {v : NNReal} (hv : v ≠ 0)
     (hX : ∀ i, HasLaw (X i) (gaussianReal μA v) P)
@@ -378,12 +369,7 @@ theorem oracleFactor_tendstoInMeasure {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     TendstoInMeasure P (fun t ω =>
       let s := pooledVariance (fun i : Fin (a t) => X i ω) (fun j : Fin (b t) => Y j ω)
       Real.sqrt (s / (s + v))) atTop (fun _ => 1 / Real.sqrt 2) := by
-  have hx := (hX 0).memLp (memLp_id_gaussianReal' 2 (by simp))
-  have hy := (hY 0).memLp (memLp_id_gaussianReal' 2 (by simp))
-  have h := pooledVariance_ae_tendsto X Y hx hy hiX hiY
-    (fun i => (hX i).identDistrib (hX 0)) (fun i => (hY i).identDistrib (hY 0))
-    ((hX 0).variance_eq.trans variance_id_gaussianReal)
-    ((hY 0).variance_eq.trans variance_id_gaussianReal) ha hb
+  have h := gaussian_pooled_ae X Y hX hY hiX hiY ha hb
   have hpos : (0 : ℝ) < v := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hv)
   apply tendstoInMeasure_of_tendsto_ae
   · intro t
@@ -397,78 +383,6 @@ theorem oracleFactor_tendstoInMeasure {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     have heq : (v : ℝ) / (v + v : ℝ) = 1 / 2 := by field_simp; ring
     simpa only [Pi.div_apply, heq, Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one]
       using hlim
-
-private lemma inv_sqrt_tangent {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
-    (3 * a - x) / (2 * a * Real.sqrt a) ≤ 1 / Real.sqrt x := by
-  rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have hp := mul_nonneg (sq_nonneg (Real.sqrt x - Real.sqrt a))
-    (show 0 ≤ Real.sqrt x + 2 * Real.sqrt a by positivity)
-  nlinarith only [hp, congrArg (· * Real.sqrt x) (Real.sq_sqrt hx.le),
-    congrArg (· * Real.sqrt x) (Real.sq_sqrt ha.le),
-    congrArg (· * Real.sqrt a) (Real.sq_sqrt ha.le)]
-
-/-- A finite-sample lower bound for abstract random variables `Z` and `Q`, motivated by the
-standardized numerator and squared denominator in supplement Lemma 1.7. Suppose `Z` and `Q`
-are independent and integrable, `Q > 0` almost surely, and `1 / √Q` is integrable. If `r > 0`,
-`1/r ≤ s - 1`, `s ≤ 2`, `E[Q] = 1 + s` and `E[Z] ≥ r/4`, then `E[Z/√Q]` exceeds
-`E[Z]/√(2s)` by at least `1/64`. This does not instantiate `Z, Q` with the Gaussian gene
-statistic or show that the bounds on the frozen target hold with nonvanishing probability
-as `N → ∞`. It is not an asymptotic refutation of the paper's theorem in that model. -/
-theorem conditionalMean_oracle_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (Z Q : Ω → ℝ) (hZ : Integrable Z P) (hQ : Integrable Q P)
-    (hpositive : ∀ᵐ ω ∂P, 0 < Q ω) (hrec : Integrable (fun ω => 1 / Real.sqrt (Q ω)) P)
-    (hind : IndepFun Z Q P) {s r : ℝ} (hr : 0 < r) (hs : 1 / r ≤ s - 1) (hs₂ : s ≤ 2)
-    (hmean : ∫ ω, Q ω ∂P = 1 + s) (hlarge : r / 4 ≤ ∫ ω, Z ω ∂P) :
-    1 / 64 ≤ (∫ ω, Z ω / Real.sqrt (Q ω) ∂P) - (∫ ω, Z ω ∂P) / Real.sqrt (2 * s) := by
-  have hs₁ : 1 ≤ s := by linarith [one_div_pos.mpr hr]
-  let a := 1 + s
-  have ha : 0 < a := by dsimp [a]; linarith
-  have hj : 1 / Real.sqrt a ≤ ∫ ω, 1 / Real.sqrt (Q ω) ∂P := by
-    have ht := integral_mono_ae (((integrable_const (3 * a)).sub hQ).div_const
-      (2 * a * Real.sqrt a)) hrec (hpositive.mono fun ω hω => inv_sqrt_tangent ha hω)
-    simp only [Pi.sub_apply] at ht
-    rw [integral_div, integral_sub (integrable_const (3 * a)) hQ, hmean] at ht
-    simp only [integral_const, probReal_univ, one_smul] at ht
-    change (3 * a - a) / (2 * a * Real.sqrt a) ≤ _ at ht
-    have he : (3 * a - a) / (2 * a * Real.sqrt a) = 1 / Real.sqrt a := by
-      field_simp
-      ring
-    rwa [he] at ht
-  have hi := hind.comp (measurable_id : Measurable (id : ℝ → ℝ))
-    (show Measurable (fun x : ℝ => 1 / Real.sqrt x) by fun_prop)
-  have hprod := hi.integral_fun_mul_eq_mul_integral hZ.aestronglyMeasurable
-    hrec.aestronglyMeasurable
-  change (∫ ω, Z ω * (1 / Real.sqrt (Q ω)) ∂P) = _ at hprod
-  simp only [mul_one_div, Function.comp_apply, id_eq] at hprod
-  rw [hprod]
-  let u := Real.sqrt a
-  let w := Real.sqrt (2 * s)
-  have up : 0 < u := Real.sqrt_pos.mpr ha
-  have wp : 0 < w := Real.sqrt_pos.mpr (by linarith)
-  have u₂ : u ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by dsimp [a]; linarith⟩
-  have w₂ : w ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
-  have huv : (w - u) * (w + u) = s - 1 := by
-    nlinarith only [Real.sq_sqrt ha.le, Real.sq_sqrt (show 0 ≤ 2 * s by linarith)]
-  have hden : u * w * (w + u) ≤ 16 := by
-    calc u * w * (w + u) ≤ 2 * 2 * (2 + 2 : ℝ) := by gcongr
-      _ = 16 := by norm_num
-  have hid : 1 / u - 1 / w = (s - 1) / (u * w * (w + u)) := by
-    rw [← huv]
-    field_simp
-  have hgap : 1 / (16 * r) ≤ 1 / u - 1 / w := by
-    rw [hid, div_le_div_iff₀ (by positivity) (by positivity)]
-    have hh := (div_le_iff₀ hr).mp hs
-    nlinarith
-  have hz : 0 ≤ ∫ ω, Z ω ∂P := by linarith
-  calc
-    1 / 64 = (r / 4) * (1 / (16 * r)) := by field_simp; ring
-    _ ≤ (∫ ω, Z ω ∂P) * (1 / u - 1 / w) :=
-      mul_le_mul hlarge hgap (by positivity) hz
-    _ ≤ _ := by
-      change _ ≤ (∫ ω, Z ω ∂P) * _ - (∫ ω, Z ω ∂P) / w
-      rw [mul_sub, mul_one_div, mul_one_div]
-      exact sub_le_sub_right (by simpa only [u, mul_one_div] using
-        mul_le_mul_of_nonneg_left hj hz) _
 
 private lemma median_tendsto_const {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {F : ℕ → Ω → ℝ} (hm : ∀ t, AEMeasurable (F t) P) {c : ℝ}
@@ -504,12 +418,14 @@ private lemma median_tendsto_const {Ω : Type*} [MeasurableSpace Ω] {P : Measur
       linarith [le_abs_self (F t ω - c)]
     exact ht.not_ge (hhi.trans (measureReal_mono hsub))
 
-/-- A relative oracle approximation for a fixed nonzero target effect, after freezing the target
-trajectory. `R, S` vary under the reference law. For a null reference its group contrast tends
-to zero; the target and paired pooled variances tend to `v` and `2v`. Under those strong-law
-inputs the median of the pair/oracle ratios tends to `1 / √2`. The mean does too under an
-integrable envelope. This asserts neither an additive approximation nor an `O(1/N)` rate. -/
-theorem nullReference_relative_centers {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- With target vectors `x, y` and reference vectors `r, s` of the same respective lengths,
+return `T(x − r, y − s) / T(x, y)`, where `T` is the pooled two-sample statistic for zero
+contrast. For any real data this is defined; if the oracle statistic `T(x,y)` is zero the
+ratio is zero by convention, not evidence for a statistical approximation. -/
+noncomputable def pairOracleRatio (x r : Fin m → ℝ) (y s : Fin n → ℝ) : ℝ :=
+  twoSampleTStatistic 0 (x - r) (y - s) / twoSampleTStatistic 0 x y
+
+private theorem relative_centers_of_limits {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {a b : ℕ → ℕ} (ha : Tendsto a atTop atTop) (hb : Tendsto b atTop atTop)
     (x : ∀ t, Fin (a t) → ℝ) (y : ∀ t, Fin (b t) → ℝ)
     (R : ∀ t, Ω → Fin (a t) → ℝ) (S : ∀ t, Ω → Fin (b t) → ℝ)
@@ -522,6 +438,7 @@ theorem nullReference_relative_centers {Ω : Type*} [MeasurableSpace Ω] {P : Me
       atTop (𝓝 (2 * v))) :
     let ratio t ω := twoSampleTStatistic 0 (x t - R t ω) (y t - S t ω) /
       twoSampleTStatistic 0 (x t) (y t)
+    (∀ᵐ ω ∂P, Tendsto (fun t => ratio t ω) atTop (𝓝 (1 / Real.sqrt 2))) ∧
     (∀ med : ℕ → ℝ, (∀ t, IsMedian (P.map (ratio t)) (med t)) →
       Tendsto med atTop (𝓝 (1 / Real.sqrt 2))) ∧
     (∀ bound : Ω → ℝ, Integrable bound P → (∀ t, ∀ᵐ ω ∂P, ‖ratio t ω‖ ≤ bound ω) →
@@ -553,12 +470,114 @@ theorem nullReference_relative_centers {Ω : Type*} [MeasurableSpace Ω] {P : Me
     rw [show A - C - (B - D) = (A - B) - (C - D) by ring]
     rw [div_div_div_comm, mul_div_mul_right _ _ (Real.sqrt_pos.mpr h3).ne', div_div_eq_mul_div]
     ring
-  constructor
+  refine ⟨hlim, ?_, ?_⟩
   · exact fun med hmed => median_tendsto_const hm
       (tendstoInMeasure_of_tendsto_ae (fun t => (hm t).aestronglyMeasurable) hlim) hmed
   · intro bound hint hbound
     simpa using tendsto_integral_of_dominated_convergence bound
       (fun t => (hm t).aestronglyMeasurable) hint hbound hlim
+
+private lemma gaussian_mean_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) {μ : ℝ} {v : NNReal}
+    (hX : ∀ j, HasLaw (X j) (gaussianReal μ v) P)
+    (hi : Pairwise fun i j => IndepFun (X i) (X j) P) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => sampleMean (fun i : Fin n => X i ω)) atTop (𝓝 μ) := by
+  have h := strong_law_ae_real X
+    (((hX 0).memLp (memLp_id_gaussianReal' 2 (by simp))).integrable (by norm_num)) hi
+    (fun i => (hX i).identDistrib (hX 0))
+  filter_upwards [h] with ω hω
+  simpa only [sampleMean_eq_sum_div, Fintype.card_fin, Fin.sum_univ_eq_sum_range (fun i => X i ω),
+    (hX 0).integral_eq, integral_id_gaussianReal] using hω
+
+private lemma product_difference_law {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    {P : Measure Ω} {Q : Measure Ξ} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    {X : Ω → ℝ} {R : Ξ → ℝ} {μ ν : ℝ} {v : NNReal}
+    (hX : HasLaw X (gaussianReal μ v) P) (hR : HasLaw R (gaussianReal ν v) Q) :
+    HasLaw (fun z : Ω × Ξ => X z.1 - R z.2) (gaussianReal (μ - ν) (v + v)) (P.prod Q) := by
+  have hx := hX.fun_comp (measurePreserving_fst (ν := Q)).hasLaw
+  have hr := hR.fun_comp (measurePreserving_snd (μ := P)).hasLaw
+  have hi := indepFun_prod₀ hX.aemeasurable hR.aemeasurable
+  refine ⟨hx.aemeasurable.sub hr.aemeasurable, ?_⟩
+  simpa only [sub_eq_add_neg, Pi.add_def, Pi.neg_def] using
+    gaussianReal_add_gaussianReal_of_indepFun hi.neg_right hx (gaussianReal_neg hr)
+
+private lemma shuffle_law (A B C D : Measure ℝ) [IsProbabilityMeasure A] [IsProbabilityMeasure B]
+    [IsProbabilityMeasure C] [IsProbabilityMeasure D] :
+    HasLaw (fun z : (ℝ × ℝ) × ℝ × ℝ => ((z.1.1, z.2.1), (z.1.2, z.2.2)))
+      ((A.prod C).prod (B.prod D)) ((A.prod B).prod (C.prod D)) := by
+  have mid := (measurePreserving_prodAssoc C B D).comp
+    (((Measure.measurePreserving_swap (μ := B) (ν := C)).prod (MeasurePreserving.id D)).comp
+      ((measurePreserving_prodAssoc B C D).symm _))
+  exact (((measurePreserving_prodAssoc A C (B.prod D)).symm _).comp
+    (((MeasurePreserving.id A).prod mid).comp (measurePreserving_prodAssoc A B (C.prod D)))).hasLaw
+
+private lemma independent_differences {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    {P : Measure Ω} {Q : Measure Ξ} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    {X Y : Ω → ℝ} {R S : Ξ → ℝ} {A B C D : Measure ℝ} [IsProbabilityMeasure A]
+    [IsProbabilityMeasure B] [IsProbabilityMeasure C] [IsProbabilityMeasure D]
+    (hx : HasLaw X A P) (hy : HasLaw Y B P) (hr : HasLaw R C Q) (hs : HasLaw S D Q)
+    (hxy : IndepFun X Y P) (hrs : IndepFun R S Q) :
+    IndepFun (fun z : Ω × Ξ => X z.1 - R z.2) (fun z => Y z.1 - S z.2) (P.prod Q) := by
+  have pair {U V : Type} [MeasurableSpace U] [MeasurableSpace V] {u : Ω → U} {v : Ξ → V}
+      {M : Measure U} {N : Measure V} (hu : HasLaw u M P) (hv : HasLaw v N Q) :
+      HasLaw (fun z : Ω × Ξ => (u z.1, v z.2)) (M.prod N) (P.prod Q) :=
+    (indepFun_prod₀ hu.aemeasurable hv.aemeasurable).hasLaw_prod
+      (hu.fun_comp measurePreserving_fst.hasLaw) (hv.fun_comp measurePreserving_snd.hasLaw)
+  have h := (shuffle_law A B C D).fun_comp (pair (hxy.hasLaw_prod hx hy) (hrs.hasLaw_prod hr hs))
+  have hi := (indepFun_iff_hasLaw_prodMk_prod (pair hx hr) (pair hy hs)).mpr h
+  exact hi.comp (φ := fun p : ℝ × ℝ => p.1 - p.2) (ψ := fun p : ℝ × ℝ => p.1 - p.2)
+    (by fun_prop) (by fun_prop)
+
+/-- Relative calibration for an independent null reference and a target of nonzero effect.
+Let `Xⱼ, Yⱼ` be the target's two groups on a probability space with law `P`, and `Rⱼ, Sⱼ`
+the reference groups on a separate probability space with law `Q` (joint law `P × Q`).
+Within each of the four sequences observations are pairwise independent, with respective
+Gaussian laws `N(μA,v), N(μB,v), N(μ₀,v), N(μ₀,v)`, where `μA ≠ μB` and `v > 0`.
+No independence between groups of the same gene is needed. For group sizes `a(t), b(t) → ∞`,
+form the pooled pair/oracle ratio `Lₜ = T(X−R,Y−S)/T(X,Y)` on those prefixes, zero when
+the oracle is zero. For `P`-almost every fixed target, `Lₜ → 1/√2` `Q`-almost surely and
+every choice of medians of its reference laws tends to `1/√2`. If `|Lₜ| ≤ H` `Q`-almost
+surely for each `t` with a single `Q`-integrable `H`, then `E_Q[Lₜ] → 1/√2` as well. -/
+theorem nullReference_relative_centers {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    {P : Measure Ω} {Q : Measure Ξ} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    (X Y : ℕ → Ω → ℝ) (R S : ℕ → Ξ → ℝ) {μA μB μ₀ : ℝ} {v : NNReal}
+    (hd : μA ≠ μB) (hv : v ≠ 0)
+    (hX : ∀ j, HasLaw (X j) (gaussianReal μA v) P)
+    (hY : ∀ j, HasLaw (Y j) (gaussianReal μB v) P)
+    (hR : ∀ j, HasLaw (R j) (gaussianReal μ₀ v) Q)
+    (hS : ∀ j, HasLaw (S j) (gaussianReal μ₀ v) Q)
+    (hiX : Pairwise fun i j => IndepFun (X i) (X j) P)
+    (hiY : Pairwise fun i j => IndepFun (Y i) (Y j) P)
+    (hiR : Pairwise fun i j => IndepFun (R i) (R j) Q)
+    (hiS : Pairwise fun i j => IndepFun (S i) (S j) Q)
+    {a b : ℕ → ℕ} (ha : Tendsto a atTop atTop) (hb : Tendsto b atTop atTop) :
+    ∀ᵐ x ∂P, let L t r := pairOracleRatio (fun i : Fin (a t) => X i x) (fun i => R i r)
+              (fun j : Fin (b t) => Y j x) (fun j => S j r)
+            (∀ᵐ r ∂Q, Tendsto (fun t => L t r) atTop (𝓝 (1 / Real.sqrt 2))) ∧
+            (∀ med : ℕ → ℝ, (∀ t, IsMedian (Q.map (L t)) (med t)) →
+              Tendsto med atTop (𝓝 (1 / Real.sqrt 2))) ∧
+            (∀ H : Ξ → ℝ, Integrable H Q → (∀ t, ∀ᵐ r ∂Q, ‖L t r‖ ≤ H r) →
+              Tendsto (fun t => ∫ r, L t r ∂Q) atTop (𝓝 (1 / Real.sqrt 2))) := by
+  let D j (z : Ω × Ξ) := X j z.1 - R j z.2
+  let E j (z : Ω × Ξ) := Y j z.1 - S j z.2
+  have hD j : HasLaw (D j) (gaussianReal (μA - μ₀) (v + v)) (P.prod Q) :=
+    product_difference_law (hX j) (hR j)
+  have hE j : HasLaw (E j) (gaussianReal (μB - μ₀) (v + v)) (P.prod Q) :=
+    product_difference_law (hY j) (hS j)
+  have hpair := gaussian_pooled_ae D E hD hE
+    (fun i j hij => independent_differences (hX i) (hX j) (hR i) (hR j) (hiX hij) (hiR hij))
+    (fun i j hij => independent_differences (hY i) (hY j) (hS i) (hS j) (hiY hij) (hiS hij)) ha hb
+  have href := (gaussian_mean_ae R hR hiR).and (gaussian_mean_ae S hS hiS)
+  filter_upwards [gaussian_mean_ae X hX hiX, gaussian_mean_ae Y hY hiY,
+    gaussian_pooled_ae X Y hX hY hiX hiY ha hb, Measure.ae_ae_of_ae_prod hpair] with x hx hy hs hp
+  apply relative_centers_of_limits ha hb (fun t (j : Fin (a t)) => X j x)
+    (fun t (j : Fin (b t)) => Y j x) (fun t r (j : Fin (a t)) => R j r)
+    (fun t r (j : Fin (b t)) => S j r) (fun _ j => (hR j).aemeasurable)
+    (fun _ j => (hS j).aemeasurable) (sub_ne_zero.mpr hd)
+    (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hv)) ((hx.comp ha).sub (hy.comp hb)) hs
+  · filter_upwards [href] with r hr
+    simpa only [Function.comp_apply, Pi.sub_apply, sub_self] using (hr.1.comp ha).sub (hr.2.comp hb)
+  · simpa only [D, E, NNReal.coe_add, two_mul, Pi.sub_def] using hp
 
 end Limits
 
