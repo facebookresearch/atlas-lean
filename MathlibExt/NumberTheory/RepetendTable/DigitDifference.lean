@@ -73,7 +73,9 @@ public theorem repetend_digit_sub_eq (n b y m d e : ℕ) (hn : 0 < n) (hb : Nat.
   rw [Int.mul_sub]
   omega
 
-private theorem sub_sq_eq_one_of_orderOf_six {p i : ℕ} (hp : p.Prime) (hpgt : 3 < p)
+/-- **Quadratic identity for an element of order six modulo a prime power.** If $p$ is prime,
+$p>3$, $i>0$, and $a$ has order six in $\mathbb{Z}/p^i\mathbb{Z}$, then $a-a^2=1$. -/
+public theorem sub_sq_eq_one_of_orderOf_six {p i : ℕ} (hp : p.Prime) (hpgt : 3 < p)
     (hi : 0 < i) {a : ZMod (p ^ i)} (ha : orderOf a = 6) : a - a ^ 2 = 1 := by
   let : NeZero (p ^ i) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let ρ := ZMod.castHom (dvd_pow_self p hi.ne') (ZMod p)

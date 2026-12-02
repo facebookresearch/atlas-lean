@@ -12,6 +12,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.RepetendTable.DigitDifference
 
 /-!
 # Small residues excluded by order six
@@ -30,6 +31,8 @@ follow from the cube and square formulas.
 * R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
   Article A26, Lemma 16 (p. 24) and Lemma 35 (pp. 39–40).
   https://math.colgate.edu/~integers/z26/z26.pdf
+* The quadratic identity modulo the prime power uses `sub_sq_eq_one_of_orderOf_six` from
+  `MathlibExt.NumberTheory.RepetendTable.DigitDifference`.
 -/
 
 public section
@@ -97,7 +100,6 @@ public theorem pow_mod_eqs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime) (
   have hq : 1 < q := Nat.one_lt_pow hk.ne' hp.one_lt
   have hn : 1 < n := by rcases ht with h | h <;> simp [n, q, h] at hq ⊢ <;> omega
   have : NeZero n := ⟨by omega⟩
-  have : NeZero q := ⟨by omega⟩
   have hcop : t.Coprime q := by
     rcases ht with rfl | rfl
     · exact Nat.coprime_one_left _
@@ -127,53 +129,17 @@ public theorem pow_mod_eqs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime) (
       have hl := lift (x := (b₁ : ℤ) ^ m) (y := 1)
       push_cast at hl
       exact hl (by rw [hbT, one_pow]) h
-  obtain ⟨_, hmin⟩ := (orderOf_eq_iff (by decide : 0 < 6)).mp hbq
-  obtain ⟨hbq0, _, hbq1, hbqneg, _⟩ := orderOf_eq_six_ne_small_residues p k hp hp6 hk _ hbq
+  obtain ⟨hbq0, _, hbq1, _, _⟩ := orderOf_eq_six_ne_small_residues p k hp hp6 hk _ hbq
   have hB : 1 < b₁ := by
     by_contra! h
     obtain h | h : b₁ = 0 ∨ b₁ = 1 := by omega
     · exact hbq0 (by simp [h])
     · exact hbq1 (by simp [h])
   let b : ZMod q := b₁
-  let red := ZMod.castHom (dvd_pow_self p hk.ne') (ZMod p)
-  have unit_of_ne_zero (x : ZMod q) (hx : red x ≠ 0) : IsUnit x := by
-    rw [← ZMod.natCast_zmod_val x] at hx ⊢
-    rw [map_natCast, ne_eq, ZMod.natCast_eq_zero_iff] at hx
-    exact (ZMod.isUnit_natCast_iff_not_dvd_pow hp hk).mpr hx
-  -- A factor whose reduction is nonzero is a unit modulo the prime power.
-  have factor {x y : ZMod q} (hxy : x * y = 0) (h : ¬(red x = 0 ∧ red y = 0)) :
-      x = 0 ∨ y = 0 := by
-    by_cases hx : red x = 0
-    · left
-      apply (unit_of_ne_zero y (fun hy => h ⟨hx, hy⟩)).mul_right_cancel
-      simpa only [zero_mul] using hxy
-    · right
-      apply (unit_of_ne_zero x hx).mul_left_cancel
-      simpa only [mul_zero] using hxy
-  have small_ne_zero {a : ℕ} (ha : 0 < a) (hap : a < p) : (a : ZMod p) ≠ 0 := by
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt ha hap
-  have hcube : b ^ 3 = -1 := by
-    have hz : (b ^ 3 - 1) * (b ^ 3 + 1) = 0 := by
-      linear_combination ((orderOf_eq_iff (by decide : 0 < 6)).mp hbq).1
-    rcases factor hz (by
-      rintro ⟨h₁, h₂⟩
-      simp only [map_sub, map_add, map_one] at h₁ h₂
-      apply small_ne_zero (a := 2) (by decide) (by omega)
-      push_cast
-      linear_combination h₂ - h₁) with h | h
-    · exact False.elim (hmin 3 (by decide) (by decide) (sub_eq_zero.mp h))
-    · exact eq_neg_of_add_eq_zero_left h
   have hsq : b ^ 2 = b - 1 := by
-    have hz : (b + 1) * (b ^ 2 - b + 1) = 0 := by linear_combination hcube
-    rcases factor hz (by
-      rintro ⟨h₁, h₂⟩
-      simp only [map_sub, map_add, map_pow, map_one] at h₁ h₂
-      apply small_ne_zero (a := 3) (by decide) (by omega)
-      push_cast
-      linear_combination h₂ - (red b - 2) * h₁) with h | h
-    · exact False.elim (hbqneg (eq_neg_of_add_eq_zero_left h))
-    · linear_combination h
+    linear_combination -sub_sq_eq_one_of_orderOf_six hp (by omega) hk hbq
+  have hcube : b ^ 3 = -1 := by
+    linear_combination (b + 1) * hsq
   let d : ℤ := b₁ - 1 + H
   have hbounds : 0 < d ∧ d < n := by
     rcases ht with rfl | rfl
