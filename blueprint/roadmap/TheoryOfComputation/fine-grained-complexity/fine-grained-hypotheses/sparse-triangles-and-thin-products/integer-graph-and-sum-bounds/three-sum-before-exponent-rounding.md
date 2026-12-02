@@ -1,10 +1,10 @@
 # Integer 3SUM before rounding the exponents
 
-For each natural $\kappa$ the two bounds $n^{2-1/1296+o(1)}$ and $n^{2-0.00175/2+o(1)}$ both hold on the restricted word RAM for deterministic 3SUM on lists of $n$ integers bounded by $n^\kappa$. In each bound use a possibly different program, slope, constant $C$ and real sequence $e_n\to0$, with time bounded by $C\cdot(n^{a+e_n}+1)$ for the displayed base exponent $a$.
+For each natural $\kappa$ the two bounds $n^{2-1/1296+o(1)}$ and $n^{2-0.00175/2+o(1)}$ both hold on the restricted word RAM for deterministic 3SUM on lists of $n$ integers bounded by $n^\kappa$ (Alman–Vassilevska Williams, preprint, Thm 22; formalized at 11b6c7e3). In each bound use a possibly different program, slope, constant $C$ and real sequence $e_n\to0$, with time bounded by $C\cdot(n^{a+e_n}+1)$ for the displayed base exponent $a$.
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

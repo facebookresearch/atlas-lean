@@ -8,7 +8,7 @@ For $k$-partite clique the parts are all labeled and each has $n$ vertices. Supp
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these definitions (cited at 11b6c7e3).
 
 ## Depends on
 

@@ -8,7 +8,7 @@ Take $n\ge1$. Width parameters are $t=\lfloor n^\tau\rfloor$ or $t_a=\lfloor n^{
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these definitions (cited at 11b6c7e3).
 
 ## Depends on
 

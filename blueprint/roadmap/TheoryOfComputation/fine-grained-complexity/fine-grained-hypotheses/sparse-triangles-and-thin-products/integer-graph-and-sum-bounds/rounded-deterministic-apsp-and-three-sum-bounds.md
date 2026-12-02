@@ -1,10 +1,10 @@
 # Additional rounded time bounds for integer APSP and min-plus product
 
-For each natural $\kappa$, on integer inputs of absolute value at most $n^\kappa$, there are deterministic programs on the restricted word RAM for directed APSP without negative closed walks and for the square min-plus product, each in $O(n^{2.9995})$ time. These are the rounded bounds; the other two clauses of the source result are the [tripartite Exact Triangle $O(n^{2.9983})$ bound](exact-triangle-tripartite-time.md) and the [3SUM $O(n^{1.9992})$ bound](three-sum-time.md). These are the deterministic integer bounds only.
+For each natural $\kappa$, on integer inputs of absolute value at most $n^\kappa$, there are deterministic programs on the restricted word RAM for directed APSP without negative closed walks and for the square min-plus product, each in $O(n^{2.9995})$ time (Alman–Vassilevska Williams, preprint, Thm 2; formalized at 11b6c7e3). These are the rounded bounds; the other two clauses of the source result are the [tripartite Exact Triangle $O(n^{2.9983})$ bound](exact-triangle-tripartite-time.md) and the [3SUM $O(n^{1.9992})$ bound](three-sum-time.md). These are the deterministic integer bounds only.
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

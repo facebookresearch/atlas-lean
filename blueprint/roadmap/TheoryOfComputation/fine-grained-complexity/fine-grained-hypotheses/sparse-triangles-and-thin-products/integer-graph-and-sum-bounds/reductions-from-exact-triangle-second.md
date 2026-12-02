@@ -1,10 +1,10 @@
 # Polylogarithmic bounds for integer min-plus product and directed APSP
 
-On the restricted word RAM, for each $\kappa\in\mathbb N$, the min-plus product and directed APSP (with no negative closed walks) each have a $\widetilde O(n^{3-0.00175/3})$ bound. Each bound quantifies its own uniform deterministic program, with the absolute input bound $n^\kappa$; the log exponent may depend on $\kappa$. The other clauses of the same source endpoint are the [rounded 3SUM bound](three-sum-time.md), the [rounded min-plus product bound](min-plus-product-time.md), and the [rounded directed APSP bound](all-pairs-shortest-paths-time.md).
+On the restricted word RAM, for each $\kappa\in\mathbb N$, the min-plus product and directed APSP (with no negative closed walks) each have a $\widetilde O(n^{3-0.00175/3})$ bound (Alman–Vassilevska Williams, preprint, Thm 22; formalized at 11b6c7e3). Each bound quantifies its own uniform deterministic program, with the absolute input bound $n^\kappa$; the log exponent may depend on $\kappa$. The other clauses of the same source endpoint are the [rounded 3SUM bound](three-sum-time.md), the [rounded min-plus product bound](min-plus-product-time.md), and the [rounded directed APSP bound](all-pairs-shortest-paths-time.md).
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

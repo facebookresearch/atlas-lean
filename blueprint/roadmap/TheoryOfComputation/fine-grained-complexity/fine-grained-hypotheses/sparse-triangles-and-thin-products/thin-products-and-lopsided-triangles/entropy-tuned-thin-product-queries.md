@@ -4,7 +4,7 @@ On the restricted word RAM, for reals $c>10$, $0<\theta<0.9$ and $\varepsilon<R_
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 

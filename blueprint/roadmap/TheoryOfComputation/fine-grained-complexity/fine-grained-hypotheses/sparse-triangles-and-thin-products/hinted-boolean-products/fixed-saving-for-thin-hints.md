@@ -4,7 +4,7 @@ On the restricted word RAM, for both the vector-hinted and matrix-vector-hinted 
 
 ## Remarks
 
-The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3), but its build has not been independently checked here.
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 
@@ -22,5 +22,5 @@ Formalize the matrix block construction and its correctness across phases; verif
 
 ## Sources
 
-- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), Corollary 40 (Section 5.4), which Theorem 4 (Section 1.2) restates.
+- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), Corollary 40 (Section 5.4); Theorem 4 (Section 1.2) prints only its first two bounds, those for the vector-hinted and matrix-vector-hinted problems.
 - Lean formalization, anthropics/formal-math at commit `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, statement `Items.Corollary_40_times`: [unfolded definitions and proposition](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L4080-L4092) (`3sum-apsp/PaperStatements.lean`, L4080–L4092); [ThreeSumApsp.wordRam_corollary_40_times](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/Challenge/PaperStatements.lean#L229-L231) (`3sum-apsp/Challenge/PaperStatements.lean`, L229–L231), [ThreeSumApsp.wordRam_theorem_4](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/Challenge/PaperStatements.lean#L260-L262) (`3sum-apsp/Challenge/PaperStatements.lean`, L260–L262).
