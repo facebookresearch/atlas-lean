@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.LuckyCars
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
@@ -38,7 +39,8 @@ the mean $(n+1)/2$ over all weakly decreasing parking functions of length $n$.
 
 * Steve Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats,
   *Lucky Cars and Lucky Spots in Parking Functions*, Journal of Integer Sequences 29 (2026),
-  Article 26.1.1, pp. 1–18, Lemma 22 (p. 14), Theorem 24 and the parking-function correspondence
+  Article 26.1.1, pp. 1–18, Lemma 22 (p. 14), Corollary 23, equation (4) (p. 15),
+  Theorem 24 and the parking-function correspondence
   in Section 4, and Theorem 25 (pp. 16–17). The proof of Theorem 25 below uses the finite Catalan
   convolution in place of the generating-function calculation.
 * Richard P. Stanley, *Catalan Numbers*, Cambridge University Press (2015), and Catherine H. Yan,
@@ -885,5 +887,48 @@ public theorem qDec_eq (n : ℕ) (i j : Fin n) :
   let e := (luckyFirstEquiv i j).trans ((decreasingParkingFirstPreferenceEquivPeak i j).trans
     ((dyckPeakEquiv i j).trans (markedPeakEquiv n i.val j.val i.rev.val j.rev.val hrow hcol)))
   exact (Nat.card_congr e).trans (Nat.card_prod _ _)
+
+/-- **Lucky spots of weakly decreasing parking functions as a sum.** Number the cars and spots
+$0, \dots, n-1$. For cars $i$ and spots $j$, let $q^d_n(i, j)$ be the number of weakly decreasing
+parking functions $f$ of length $n$ (that is, $f(0) \ge f(1) \ge \dots \ge f(n-1)$) with
+$f(i) = j$ in which car $i$ is lucky. Then for every spot $j$,
+$$\sum_{i=0}^{n-1} q^d_n(i, j) = \sum_{i=1}^{n-j} \frac{(n-i-j+1)^2}{(n+1-i)(n-j)}
+\binom{n-i+j}{j} \binom{n-j+i-2}{i-1}.$$
+
+The left side counts the weakly decreasing parking functions in which spot $j$ is lucky, that
+is, taken by a car that prefers it.
+
+Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
+Parking Functions", Corollary 23. -/
+public theorem card_dec_lucky_spot_eq_sum (n : ℕ) (j : Fin n) :
+    (∑ i : Fin n, (qDec n i j : ℚ)) =
+      ∑ i ∈ Finset.Icc 1 (n - j.val),
+        ((n : ℚ) - i - j.val + 1) ^ 2 /
+            ((n + 1 - i) * (n - j.val)) *
+          Nat.choose (n - i + j.val) j.val *
+          Nat.choose (n - j.val + i - 2) (i - 1) := by
+  let term (i : ℕ) : ℚ := if i + j.val < n then
+    (n - i - j.val : ℚ) ^ 2 / ((n - i) * (n - j.val)) *
+      Nat.choose (n - i + j.val - 1) j.val * Nat.choose (n - j.val + i - 1) i
+    else 0
+  calc
+    _ = ∑ i ∈ Finset.range n, term i := by
+      rw [← Fin.sum_univ_eq_sum_range]
+      simp only [qDec_eq, term]
+    _ = ∑ i ∈ Finset.range (n - j.val), term i := by
+      symm
+      apply Finset.sum_subset (Finset.range_mono (Nat.sub_le _ _))
+      intro i _ hi
+      rw [Finset.mem_range] at hi
+      exact ite_eq_right (by omega)
+    _ = _ := by
+      rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have h := Finset.mem_range.mp hi
+      dsimp only [term]
+      rw [ite_eq_left (by omega), show n - (1 + i) + j.val = n - i + j.val - 1 by omega,
+        show n - j.val + (1 + i) - 2 = n - j.val + i - 1 by omega, Nat.add_sub_cancel_left]
+      push_cast
+      ring
 
 end MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted

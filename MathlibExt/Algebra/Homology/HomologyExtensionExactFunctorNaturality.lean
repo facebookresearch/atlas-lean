@@ -10,19 +10,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologyExtensionExactFunctor
+import Mathlib.CategoryTheory.Limits.Shapes.NormalMono.Equalizers
 
 /-!
 # Natural transformations and the homology extension comparison
 
-Let C and D be abelian categories and F,G : C→D preserve zero morphisms and finite
-limits and colimits. A natural transformation τ : F⇒G acts on a short exact sequence
-S of c-complexes. For actual arrows k→i→j, the canonical comparisons between
-F(coker δₖ,ᵢ→Hᵢ(S₂)→ker δᵢ,ⱼ) and the extension of F(S) commute with this action.
+Let C,D be abelian and F,G:C→D preserve zero morphisms and finite limits and
+colimits. For a short exact sequence S of c-complexes and shape arrows k→i→j,
+put E_S=hS.homologyExtensionSequence k i j. A transformation τ:F⇒G induces
+φ_τ=S.mapNatTrans(τ.mapHomologicalComplex c) from S_F to S_G and the homology
+extension map Ψ_τ=homologyExtensionSequenceMap(φ_τ,hS_F,hS_G,k,i,j), where
+S_F,S_G and their short-exact proofs are obtained by mapping S with F,G.
 
-The induced target map is the existing homologyExtensionSequenceMap of the pointwise
-complex transformation. The quotient and inclusion equations prove its two outer
-comparison squares; the native homology comparison proves the middle square.
-Composition uses the actual induced maps of homology extensions.
+With e_F=(homologyExtensionMapFunctorIso hS F k i j).hom and e_G defined using G,
+the comparison equation is E_S.mapNatTrans τ≫e_G=e_F≫Ψ_τ.
+The same equation for τ≫σ uses Ψ_τ≫Ψ_σ. Category and index universes are independent.
 -/
 
 @[expose] public section
@@ -39,15 +41,6 @@ variable {C : Type u₁} {D : Type u₂}
   {ι : Type w} {c : ComplexShape ι}
   {S : ShortComplex (HomologicalComplex C c)}
 
-private theorem mapped_cokernel_projection_epi (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteColimits F]
-    {X Y : C} (f : X ⟶ Y) : Epi (F.map (cokernel.π f)) := by
-  let q : CokernelCofork f :=
-    CokernelCofork.ofπ (cokernel.π f) (cokernel.condition f)
-  have hq : IsColimit q := cokernelIsCokernel f
-  change Epi (q.map F).π
-  exact epi_of_isColimit_cofork (c := q.map F) (CokernelCofork.mapIsColimit q hq F)
-
 private theorem homology_comparison_inv_transformation (F G : C ⥤ D)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -60,10 +53,15 @@ private theorem homology_comparison_inv_transformation (F G : C ⥤ D)
     ((K.sc i).mapHomologyIso F).inv ≫ ShortComplex.homologyMap ((K.sc i).mapNatTrans τ)
   exact NatTrans.app_homology_comp_mapHomologyIso_inv τ (K.sc i)
 
-/-- For abelian C,D, zero-preserving F,G : C→D preserving finite limits and colimits,
-a short exact sequence S of c-complexes, actual arrows k→i→j and τ:F⇒G, the left
-comparison square is τ_cokerδ≫E_G,left = E_F,left≫Ψ_τ,left. Here δ is δₖ,ᵢ of S,
-and Ψ_τ is the canonical extension map of S.mapNatTrans(τ.mapHomologicalComplex c). -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes, F,G:C→D preserve
+zero morphisms and finite limits and colimits, and k→i→j be shape arrows.
+For τ:F⇒G put S_F=S.map(F.mapHomologicalComplex c), S_G=S.map(G.mapHomologicalComplex c)
+with hS_F=hS.map_of_exact(F.mapHomologicalComplex c), hS_G defined using G, and
+Ψ_τ=homologyExtensionSequenceMap(S.mapNatTrans(τ.mapHomologicalComplex c),hS_F,hS_G,k,i,j).
+Here δ_S denotes hS.δ.
+Writing e_F=connectingCokernelMapFunctorIso hS F k i and
+e_G=connectingCokernelMapFunctorIso hS G k i, the left comparison equation is
+τ.app(coker δ_S,k,i)≫e_G.hom = e_F.hom≫Ψ_τ.τ₁. -/
 theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G : C ⥤ D)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -87,7 +85,8 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
   let eHF := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₁
   let eHG := (HomologicalComplex.mapHomologyFunctorIso i G).app S.X₁
   let q := F.map (cokernel.π (hS.δ k i hki))
-  have hq : Epi q := mapped_cokernel_projection_epi F (hS.δ k i hki)
+  have hq : Epi q := (NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels F).preserves
+    (cokernel.π (hS.δ k i hki))
   have hπF : q ≫ eF.hom = eHF.inv ≫ cokernel.π (hF.δ k i hki) :=
     connectingCokernelMapFunctorIso_π_hom hS F k i hki
   have hπG : G.map (cokernel.π (hS.δ k i hki)) ≫ eG.hom =
@@ -109,10 +108,15 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
   exact (Category.assoc eHF.inv (cokernel.π (hF.δ k i hki)) ψ₁).symm.trans
     ((congrArg (fun a => a ≫ ψ₁) hπF.symm).trans (Category.assoc q eF.hom ψ₁))
 
-/-- For abelian C,D, exact zero-preserving F,G : C→D, a short exact sequence S of
-c-complexes, actual arrows k→i→j and τ:F⇒G, the right comparison square is
-τ_kerδ≫E_G,right = E_F,right≫Ψ_τ,right. The kernel is that of δᵢ,ⱼ, and Ψ_τ is
-the canonical homology-extension map of the pointwise complex transformation. -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes, F,G:C→D preserve
+zero morphisms and finite limits and colimits, and k→i→j be shape arrows.
+For τ:F⇒G put S_F=S.map(F.mapHomologicalComplex c), S_G=S.map(G.mapHomologicalComplex c)
+with hS_F=hS.map_of_exact(F.mapHomologicalComplex c), hS_G defined using G, and
+Ψ_τ=homologyExtensionSequenceMap(S.mapNatTrans(τ.mapHomologicalComplex c),hS_F,hS_G,k,i,j).
+Here δ_S denotes hS.δ.
+Writing e_F=connectingKernelMapFunctorIso hS F i j and
+e_G=connectingKernelMapFunctorIso hS G i j, the right comparison equation is
+τ.app(ker δ_S,i,j)≫e_G.hom = e_F.hom≫Ψ_τ.τ₃. -/
 theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G : C ⥤ D)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -160,10 +164,15 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G
     ← Category.assoc, ← hιF, Category.assoc, ← hψ]
   exact (Category.assoc eF.hom ψ₃ r).symm
 
-/-- Let C,D be abelian, F,G:C→D preserve zero morphisms and finite limits and
-colimits, S be a short exact sequence of c-complexes, k→i→j actual shape arrows,
-and τ:F⇒G. The comparison of F applied to cokerδₖ,ᵢ→Hᵢ(S₂)→kerδᵢ,ⱼ with the
-extension of F(S) is natural in τ: E(S).mapNatTransτ≫E_G = E_F≫Ψ_τ. -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes, F,G:C→D preserve
+zero morphisms and finite limits and colimits, and k→i→j be shape arrows.
+For τ:F⇒G put S_F=S.map(F.mapHomologicalComplex c), S_G=S.map(G.mapHomologicalComplex c)
+with hS_F=hS.map_of_exact(F.mapHomologicalComplex c), hS_G defined using G, and
+Ψ_τ=homologyExtensionSequenceMap(S.mapNatTrans(τ.mapHomologicalComplex c),hS_F,hS_G,k,i,j).
+Here δ_S denotes hS.δ.
+Put E_S=hS.homologyExtensionSequence k i j and
+e_F=homologyExtensionMapFunctorIso hS F k i j, e_G=homologyExtensionMapFunctorIso hS G k i j.
+Then E_S.mapNatTrans τ≫e_G.hom = e_F.hom≫Ψ_τ as morphisms of short complexes. -/
 theorem homologyExtensionMapFunctorIso_naturality_transformation
     (hS : S.ShortExact) (F G : C ⥤ D)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
@@ -205,10 +214,16 @@ private theorem pointwise_complex_transformation_comp (F G H : C ⥤ D)
     intro n
     rfl
 
-/-- For abelian C,D, zero-preserving F,G,H:C→D preserving finite limits and
-colimits, a short exact sequence S of c-complexes, actual k→i→j and transformations
-τ:F⇒G, σ:G⇒H, the comparison for their composite uses the composite of the
-actual induced extension maps Ψ_τ≫Ψ_σ. No commutation condition is supplied. -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes, F,G,H:C→D
+preserve zero morphisms and finite limits and colimits, and k→i→j be shape
+arrows. For τ:F⇒G and σ:G⇒H put E_S=hS.homologyExtensionSequence k i j and
+e_F=homologyExtensionMapFunctorIso hS F k i j, e_H=homologyExtensionMapFunctorIso hS H k i j.
+Write S_F=S.map(F.mapHomologicalComplex c), and define S_G,S_H using G,H.
+Their proofs are hS_F=hS.map_of_exact(F.mapHomologicalComplex c), and similarly for G,H.
+Let Ψ_τ and Ψ_σ be
+homologyExtensionSequenceMap of S.mapNatTrans(τ.mapHomologicalComplex c) and
+S.mapNatTrans(σ.mapHomologicalComplex c), with their mapped short-exact proofs.
+The composition equation is E_S.mapNatTrans(τ≫σ)≫e_H.hom = e_F.hom≫(Ψ_τ≫Ψ_σ). -/
 theorem homologyExtensionMapFunctorIso_naturality_transformation_comp
     (hS : S.ShortExact) (F G H : C ⥤ D)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms] [H.PreservesZeroMorphisms]

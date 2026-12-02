@@ -381,7 +381,7 @@ example : (decodeRight.hom ((extensionMap 2).τ₃.hom rightClass)).down = 0 := 
 
 example :
     (decodeMiddle.hom
-      (((ShortComplex.ShortExact.homologyExtensionFunctor (C := C) (c := shape)
+      (((HomologicalComplex.HomologySequence.extensionFunctor (C := C) (c := shape)
         (1 : ℤ) 0 (-1) h10 h0n).map (sourceMap 3)).hom.τ₂.hom oneClass)).down = (3 : ℤ) := by
   change (decodeMiddle.hom ((extensionMap 3).τ₂.hom oneClass)).down = (3 : ℤ)
   rw [map_middle]

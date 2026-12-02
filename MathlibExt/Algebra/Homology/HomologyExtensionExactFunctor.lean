@@ -10,24 +10,26 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologyExtensionSequence
-public import MathlibExt.Algebra.Homology.ExactFunctorConnecting
+public import MathlibExt.Algebra.Homology.HomologySequenceMap
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+import Mathlib.CategoryTheory.Limits.Shapes.NormalMono.Equalizers
 
 /-!
 # Exact functors and the homology extension
 
-Let C and D be abelian categories, F : C → D preserve zero morphisms and finite
-limits and colimits, and S be a short exact sequence of complexes of shape c in C.
-For actual shape arrows k → i → j, the canonical comparisons identify F applied
-to the extension coker δₖ,ᵢ → Hᵢ(S₂) → ker δᵢ,ⱼ with the corresponding extension
-after applying F to S.
+Let C,D be abelian categories, F:C→D preserve zero morphisms and finite limits
+and colimits, and S be a short exact sequence of c-complexes in C. For shape
+arrows k→i→j put S_F=S.map(F.mapHomologicalComplex c) and
+E_S=hS.homologyExtensionSequence k i j. The comparison
+homologyExtensionMapFunctorIso identifies E_S.map F with the homology extension
+of S_F.
 
-The left and right comparisons use preservation of cokernels and kernels,
-respectively, followed by the homology comparisons at the two ends of the
-connecting map. Their quotient and inclusion equations specify the actual maps.
-The middle comparison is the inverse of the canonical homology comparison.
-The category and index universes are independent.
+The left comparison begins with PreservesCokernel.iso, and the right one with
+PreservesKernel.iso. Each then uses the inverse homology comparisons at the
+ends of its connecting map. The middle component is
+((mapHomologyFunctorIso i F).app S.X₂).inv. Cokernel-projection and kernel-inclusion
+equations characterize the two outer maps. Category and index universes are independent.
 -/
 
 @[expose] public section
@@ -44,17 +46,6 @@ variable {C : Type u₁} {D : Type u₂}
   {ι : Type w} {c : ComplexShape ι}
   {S : ShortComplex (HomologicalComplex C c)}
 
-private theorem inverse_conjugation_square
-    {A B A' B' : D} (eA : A' ≅ A) (eB : B' ≅ B)
-    (f : A ⟶ B) (g : A' ⟶ B')
-    (h : eA.inv ≫ g ≫ eB.hom = f) :
-    f ≫ eB.inv = eA.inv ≫ g := by
-  calc
-    f ≫ eB.inv = (eA.inv ≫ g ≫ eB.hom) ≫ eB.inv :=
-      congrArg (fun t : A ⟶ B => t ≫ eB.inv) h.symm
-    _ = eA.inv ≫ g := by
-      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-
 private theorem connecting_mapFunctor_square (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (i j : ι) (hij : c.Rel i j) :
@@ -62,13 +53,12 @@ private theorem connecting_mapFunctor_square (hS : S.ShortExact) (F : C ⥤ D)
         ((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁).inv =
       ((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃).inv ≫
         (hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij := by
-  have hF : F.Additive := Functor.additive_of_preserves_binary_products F
-  have hδ := @delta_mapFunctor C D ι _ _ _ _ c S hS F hF _ _ i j hij
-  exact inverse_conjugation_square
-    ((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃)
-    ((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁)
-    (F.map (hS.δ i j hij))
-    ((hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij) hδ
+  let T : ShortComplex (HomologicalComplex D c) := S.map (F.mapHomologicalComplex c)
+  let hT : T.ShortExact := hS.map_of_exact (F.mapHomologicalComplex c)
+  have h := mapHomologyFunctorIso_inv_comp_δ_naturality (c := c)
+    F hS hT (𝟙 T) i j hij
+  simpa only [ShortComplex.id_τ₁, ShortComplex.id_τ₃,
+    HomologicalComplex.homologyMap_id, Category.comp_id, Category.assoc] using h.symm
 
 private theorem inverse_homology_naturality (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -79,12 +69,13 @@ private theorem inverse_homology_naturality (F : C ⥤ D)
         HomologicalComplex.homologyMap ((F.mapHomologicalComplex c).map φ) i :=
   (HomologicalComplex.mapHomologyFunctorIso i F).inv.naturality φ
 
-/-- Let S be a short exact sequence of c-complexes in an abelian category C,
-F : C→D preserve zero morphisms and finite limits and colimits, with D abelian,
-and i→j be an actual arrow of c. The canonical comparison identifies
-F(coker δᵢ,ⱼ) with the cokernel of the connecting map of the F-mapped sequence.
-It uses F's cokernel comparison and the inverse homology comparisons at S₃,i
-and S₁,j. -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes in C and i→j
+a shape arrow. Let F:C→D preserve zero morphisms, finite limits and finite
+colimits, and write S_F=S.map(F.mapHomologicalComplex c). The isomorphism
+F(coker δ_S,i,j) ≅ coker δ_{S_F,i,j} first applies PreservesCokernel.iso F δ_S.
+It then applies cokernel.mapIso induced by e₃.inv and e₁.inv, where
+e₃=(HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃ and
+e₁=(HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁. -/
 @[no_expose]
 def connectingCokernelMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -98,10 +89,11 @@ def connectingCokernelMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
       ((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁).symm
       (connecting_mapFunctor_square hS F i j hij)
 
-/-- For the same abelian categories C,D, exact zero-preserving functor F and
-shape arrow i→j, the connecting-cokernel comparison satisfies
-F(πδ) ≫ E.hom = e₁,j.inv ≫ πδ', where δ' is the connecting map after applying
-F and e₁,j identifies its degree-j homology with F(Hⱼ(S₁)). -/
+/-- Let S be a short exact sequence of c-complexes in abelian C, F:C→D preserve
+zero morphisms and finite limits and colimits, with D abelian, and i→j be a
+shape arrow. Put S_F=S.map(F.mapHomologicalComplex c), e=connectingCokernelMapFunctorIso
+hS F i j and a=(mapHomologyFunctorIso j F).app S.X₁. Then
+F.map(cokernel.π δ_S,i,j)≫e.hom = a.inv≫cokernel.π δ_{S_F,i,j}. -/
 @[reassoc]
 theorem connectingCokernelMapFunctorIso_π_hom (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -120,11 +112,14 @@ theorem connectingCokernelMapFunctorIso_π_hom (hS : S.ShortExact) (F : C ⥤ D)
           (connecting_mapFunctor_square hS F i j hij)) = _
   rw [← Category.assoc, PreservesCokernel.π_iso_hom, cokernel.π_desc]
 
-/-- Let C,D be abelian, F : C→D preserve zero morphisms and finite limits and
-colimits, S be a short exact sequence of c-complexes and i→j an actual shape
-arrow. The canonical comparison identifies F(ker δᵢ,ⱼ) with the kernel of the
-connecting map of the F-mapped sequence. Its two coordinates are the inverse
-homology comparisons at S₃,i and S₁,j. -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes in C and i→j
+a shape arrow. Let F:C→D preserve zero morphisms and finite limits and
+colimits, and put S_F=S.map(F.mapHomologicalComplex c). The comparison
+F(ker δ_S,i,j) ≅ ker δ_{S_F,i,j} first applies PreservesKernel.iso F δ_S.
+It then applies kernel.mapIso induced by e₃.inv and e₁.inv, where
+e₃=(HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃ and
+e₁=(HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁.
+The connecting-map square commutes with these inverse morphisms. -/
 @[no_expose]
 def connectingKernelMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -138,10 +133,11 @@ def connectingKernelMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
       ((HomologicalComplex.mapHomologyFunctorIso j F).app S.X₁).symm
       (connecting_mapFunctor_square hS F i j hij)
 
-/-- For abelian C,D and the same F,S,i→j, the connecting-kernel comparison
-satisfies E.hom ≫ ιδ' = F(ιδ) ≫ e₃,i.inv. Thus the inclusion of the transported
-kernel agrees with F applied to the original inclusion, followed by the
-inverse homology comparison at S₃,i. -/
+/-- Let S be a short exact sequence of c-complexes in abelian C, F:C→D preserve
+zero morphisms and finite limits and colimits, with D abelian, and i→j be a
+shape arrow. Put S_F=S.map(F.mapHomologicalComplex c), e=connectingKernelMapFunctorIso
+hS F i j and a=(mapHomologyFunctorIso i F).app S.X₃. Then
+e.hom≫kernel.ι δ_{S_F,i,j} = F.map(kernel.ι δ_S,i,j)≫a.inv. -/
 @[reassoc]
 theorem connectingKernelMapFunctorIso_hom_ι (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -160,18 +156,6 @@ theorem connectingKernelMapFunctorIso_hom_ι (hS : S.ShortExact) (F : C ⥤ D)
           kernel.ι ((hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij) = _
   rw [Category.assoc, kernel.lift_ι, ← Category.assoc, PreservesKernel.iso_hom,
     kernelComparison_comp_ι]
-
-private theorem mapped_cokernel_π_epi (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    {A B : C} (f : A ⟶ B) : Epi (F.map (cokernel.π f)) := by
-  let e := PreservesCokernel.iso F f
-  have h : F.map (cokernel.π f) ≫ e.hom = cokernel.π (F.map f) :=
-    PreservesCokernel.π_iso_hom F f
-  have he : F.map (cokernel.π f) = cokernel.π (F.map f) ≫ e.inv := by
-    have ht := congrArg (fun m => m ≫ e.inv) h
-    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using ht
-  rw [he]
-  infer_instance
 
 private theorem homologyExtensionMapFunctor_left_square (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -195,7 +179,8 @@ private theorem homologyExtensionMapFunctor_left_square (hS : S.ShortExact) (F :
     connectingCokernelMapFunctorIso hS F k i hki
   let q : F.obj (S.X₁.homology i) ⟶ F.obj (cokernel (hS.δ k i hki)) :=
     F.map (cokernel.π (hS.δ k i hki))
-  have hq : Epi q := mapped_cokernel_π_epi F (hS.δ k i hki)
+  have hq : Epi q := (NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels F).preserves
+    (cokernel.π (hS.δ k i hki))
   have hL : q ≫ eL.hom = e₁.inv ≫ cokernel.π (hT.δ k i hki) :=
     connectingCokernelMapFunctorIso_π_hom hS F k i hki
   have hπS : cokernel.π (hS.δ k i hki) ≫ fS =
@@ -278,12 +263,13 @@ private theorem homologyExtensionMapFunctor_right_square (hS : S.ShortExact) (F 
         F.map gS ≫ f) hR.symm
     _ = (F.map gS ≫ eR.hom) ≫ r := (Category.assoc _ _ _).symm
 
-/-- Let S be a short exact sequence of c-complexes in abelian C and F : C→D
-preserve zero morphisms and finite limits and colimits, with D abelian. For
-actual arrows k→i→j, this is the canonical isomorphism from F applied to
-coker δₖ,ᵢ→Hᵢ(S₂)→ker δᵢ,ⱼ to the homology extension of the F-mapped sequence.
-Its left and right components are the connecting cokernel and kernel
-comparisons; its middle component is the inverse homology comparison. -/
+/-- Let C,D be abelian, S a short exact sequence of c-complexes in C, F:C→D
+preserve zero morphisms and finite limits and colimits, and k→i→j be shape
+arrows. Put S_F=S.map(F.mapHomologicalComplex c), E_S=hS.homologyExtensionSequence
+k i j and E_F=hS_F.homologyExtensionSequence k i j. The comparison E_S.map F≅E_F
+has left component connectingCokernelMapFunctorIso hS F k i, middle component
+((mapHomologyFunctorIso i F).app S.X₂).inv, and right component
+connectingKernelMapFunctorIso hS F i j. -/
 @[no_expose]
 def homologyExtensionMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -298,8 +284,6 @@ def homologyExtensionMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
     (homologyExtensionMapFunctor_left_square hS F k i j hki hij)
     (homologyExtensionMapFunctor_right_square hS F k i j hki hij)
 
-/-- The left component of the exact-functor extension comparison is the
-canonical cokernel comparison for δₖ,ᵢ, for the same C,D,F,S,k→i→j. -/
 @[simp]
 theorem homologyExtensionMapFunctorIso_hom_τ₁ (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -309,9 +293,6 @@ theorem homologyExtensionMapFunctorIso_hom_τ₁ (hS : S.ShortExact) (F : C ⥤ 
   unfold homologyExtensionMapFunctorIso
   rfl
 
-/-- The middle component of the extension comparison is the inverse native
-homology comparison Hᵢ(F(S₂))≅F(Hᵢ(S₂)), with C,D abelian, F exact and
-zero-preserving, and k→i→j the actual shape arrows. -/
 @[simp]
 theorem homologyExtensionMapFunctorIso_hom_τ₂ (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -321,8 +302,6 @@ theorem homologyExtensionMapFunctorIso_hom_τ₂ (hS : S.ShortExact) (F : C ⥤ 
   unfold homologyExtensionMapFunctorIso
   rfl
 
-/-- The right component of the exact-functor extension comparison is the
-canonical kernel comparison for δᵢ,ⱼ, for the same C,D,F,S,k→i→j. -/
 @[simp]
 theorem homologyExtensionMapFunctorIso_hom_τ₃ (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -332,9 +311,6 @@ theorem homologyExtensionMapFunctorIso_hom_τ₃ (hS : S.ShortExact) (F : C ⥤ 
   unfold homologyExtensionMapFunctorIso
   rfl
 
-/-- The inverse middle component is the native forward homology comparison
-Hᵢ(F(S₂))→F(Hᵢ(S₂)), with the original abelian categories, exact functor and
-shape arrows k→i→j. -/
 @[simp]
 theorem homologyExtensionMapFunctorIso_inv_τ₂ (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
