@@ -51,6 +51,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.CompatibleOppositionProducts
 public import MathlibExt.Combinatorics.SimpleGraph.RookGraph
 public import MathlibExt.Combinatorics.SimpleGraph.SnortOppositions
 public import MathlibExt.Combinatorics.SimpleGraph.StrongGridOpposability
+public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
 public import MathlibExt.GameTheory.SnortOppositionStrategy
 public import MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlayerWins
 
@@ -59,18 +60,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 variable {V W : Type*}
-
-/-- **First player wins Snort.** Let $G$ be a finite simple graph. In Snort on $G$ the two players
-alternately colour a vertex that is not yet coloured and is not adjacent to any vertex coloured
-by the opponent, and a player with no legal move loses. The first player wins Snort on $G$ when
-the player who moves first has a winning strategy from the position in which no vertex is
-coloured.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 1. -/
-def SnortFirstPlayerWins [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] : Prop :=
-  snortMoverWins G (Fintype.card V) ∅ ∅ = true
 
 /-- **Snort response pairs.** In Snort on a finite graph $G$, a pair $(u, v)$ of vertices is a
 response pair if $u \neq v$, $u$ and $v$ are not adjacent (so the first player colouring $u$ and
@@ -197,14 +186,6 @@ public theorem_wanted snortSecondPlayerWins_firework [Fintype V] [DecidableEq V]
     (huv : IsSnortResponsePair G u v) (hdist : 3 ≤ G.edist u v) (n : ℕ)
     (hn : Fintype.card V ≤ n) [DecidableRel (firework G u v n).Adj] :
     SnortSecondPlayerWins (firework G u v n)
-
-/-- **Almost opposable graphs are first-player wins in Snort.** For every finite simple graph $G$
-that is almost opposable, the first player wins Snort on $G$.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Lemma 3. -/
-public theorem_wanted snortFirstPlayerWins_of_isAlmostOpposable [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (h : IsAlmostOpposable G) : SnortFirstPlayerWins G
 
 /-- **Opposability of Cartesian grids.** Let $k \ge 1$ and $n_1, \dots, n_k \ge 1$, and let
 $G = P_{n_1} \square \cdots \square P_{n_k}$ be the $k$-dimensional Cartesian grid, the Cartesian

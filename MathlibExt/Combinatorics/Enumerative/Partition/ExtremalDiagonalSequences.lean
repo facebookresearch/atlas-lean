@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Range
+import Mathlib.Tactic.Ring
 
 /-!
 # Diagonal sequences of the maximal and minimal partitions
@@ -54,12 +55,17 @@ empty and the same construction applies.
 For two partitions of the same size, conjugation reverses the order of their prefix sums.
 The row and column prefixes count cells in two strips sharing a rectangle.
 
+For any partition of a natural number, including the empty partition of zero, the sum of
+the squared row and column lengths is a weighted sum of the diagonal cell counts. In
+particular it is constant on each diagonal class.
+
 ## References
 
 * Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
   (2025), Article A60, pp. 1–17. Corollary 3 (p. 5), Proposition 8 (p. 10), Theorem 1 (p. 12),
   and Corollary 6 (1)–(2) (pp. 12–13) and (5) (p. 13). The distinct-parts representative
   corresponds to Proposition 1 (pp. 4–5) and gives the count in Corollary 2 (p. 5).
+  The formula for the sum of squares is Proposition 4 (p. 7).
 * The proof of Proposition 5 (p. 7) of Neubauer and Vargas cites the conjugation rule from
   Albert W. Marshall, Ingram Olkin, and Barry C. Arnold, *Inequalities: Theory of Majorization
   and Its Applications*, 2nd ed., Springer Series in Statistics, Springer, New York, 2011,
@@ -1991,3 +1997,96 @@ public theorem partitionMajorizes_iff_conjugate {n : ℕ} (α β : Nat.Partition
     transpose_prefix_le (ofPartition β).transpose (ofPartition α).transpose hct h
 
 end MetaMathlibExt
+
+namespace MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences
+
+open Finset YoungDiagram MetaMathlibExt
+
+-- In each row the odd weights indexed by the columns sum to the square of the row length.
+private theorem sum_rowLens_sq (μ : YoungDiagram) :
+    (μ.rowLens.map (· ^ 2)).sum = ∑ c ∈ μ.cells, (2 * c.2 + 1) := by
+  have hrow : ∀ c ∈ μ.cells, c.1 ∈ range (μ.colLen 0) := by
+    intro c hc
+    rw [mem_range, ← mem_iff_lt_colLen]
+    exact μ.up_left_mem le_rfl (Nat.zero_le _) hc
+  rw [← sum_fiberwise_of_maps_to hrow (fun c => 2 * c.2 + 1)]
+  rw [rowLens, List.map_map, ← Multiset.sum_coe, ← Multiset.map_coe, ← Multiset.range,
+    ← Finset.range_val, ← Finset.sum_eq_multiset_sum]
+  apply sum_congr rfl
+  intro i hi
+  change μ.rowLen i ^ 2 = ∑ c ∈ μ.row i, (2 * c.2 + 1)
+  rw [row_eq_prod, sum_product, sum_singleton, sum_add_distrib, ← mul_sum, sum_const,
+    card_range, nsmul_eq_mul, mul_one, mul_comm 2]
+  change μ.rowLen i ^ 2 = (∑ j ∈ range (μ.rowLen i), j) * 2 + μ.rowLen i
+  rw [Finset.sum_range_id_mul_two]
+  cases μ.rowLen i with
+  | zero => simp
+  | succ m => simp only [Nat.add_sub_cancel]; ring
+
+private theorem sum_sq_eq_diagonal_weight {n : ℕ} (p : Nat.Partition n) :
+    (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum =
+      2 * ∑ k ∈ Icc 1 (2 * n), k * diagonalSequence p.parts k := by
+  let μ := ofPartition p
+  have hrows : (μ.rowLens : Multiset ℕ) = p.parts := by
+    rw [rowLens_ofPartition_eq_sort_parts, Multiset.sort_eq]
+  have hcols : (μ.transpose.rowLens : Multiset ℕ) = conjugateParts p.parts := by
+    rw [← sort_conjugateParts_eq_rowLens_transpose p, Multiset.sort_eq]
+  conv_lhs => rw [← hcols, ← hrows]
+  rw [Multiset.map_coe, Multiset.map_coe, Multiset.sum_coe, Multiset.sum_coe,
+    sum_rowLens_sq, sum_rowLens_sq]
+  have htranspose : ∑ c ∈ μ.transpose.cells, (2 * c.2 + 1) =
+      ∑ c ∈ μ.cells, (2 * c.1 + 1) := by
+    simp only [YoungDiagram.transpose, Equiv.finsetCongr_apply, sum_map]
+    rfl
+  rw [htranspose, ← sum_add_distrib]
+  have hweight (c : ℕ × ℕ) : (2 * c.2 + 1) + (2 * c.1 + 1) = 2 * (c.1 + c.2 + 1) := by ring
+  simp_rw [hweight]
+  conv_rhs => rw [mul_sum]
+  have hmaps : ∀ c ∈ μ.cells, c.1 + c.2 + 1 ∈ Icc 1 (2 * n) := by
+    rintro ⟨i, j⟩ hc
+    have hi := mem_iff_lt_colLen.mp (μ.up_left_mem le_rfl (Nat.zero_le j) hc)
+    have hj := mem_iff_lt_rowLen.mp (μ.up_left_mem (Nat.zero_le i) le_rfl hc)
+    have hcol : μ.colLen 0 ≤ n := by
+      rw [colLen_eq_card, ← card_ofPartition p]
+      exact card_le_card (filter_subset _ _)
+    have hrow : μ.rowLen 0 ≤ n := by
+      rw [rowLen_eq_card, ← card_ofPartition p]
+      exact card_le_card (filter_subset _ _)
+    exact mem_Icc.mpr ⟨by omega, by omega⟩
+  rw [← sum_fiberwise_of_maps_to' hmaps (fun k => 2 * k)]
+  apply sum_congr rfl
+  intro k hk
+  have hkpos := (mem_Icc.mp hk).1
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+  have hfilter : (μ.cells.filter fun c => c.1 + c.2 + 1 = j + 1) =
+      (antidiagonal j).filter (fun c => c ∈ μ) := by
+    ext c
+    simp only [mem_filter, YoungDiagram.mem_cells, mem_antidiagonal, Nat.add_right_cancel_iff,
+      and_comm]
+  rw [hfilter, sum_const, ← diagonalSequence_succ_eq_card p j, nsmul_eq_mul]
+  change diagonalSequence p.parts (j + 1) * (2 * (j + 1)) =
+    2 * ((j + 1) * diagonalSequence p.parts (j + 1))
+  ac_rfl
+
+/-- **Sums of squared parts and the diagonal sequence.** Let $\alpha$ be a partition of $n$ with
+diagonal sequence $(d_k)_{k \ge 1}$ and conjugate partition $\alpha^*$, and write $s(\gamma)$ for
+the sum of the squares of the parts of a partition $\gamma$. Then
+$s(\alpha) + s(\alpha^*) = 2 \sum_{k=1}^{2n} k \, d_k$. Consequently every partition $\beta$ of
+$n$ with the same diagonal sequence as $\alpha$ satisfies
+$s(\beta) + s(\beta^*) = s(\alpha) + s(\alpha^*)$.
+
+The paper sums only up to the last diagonal $t + \alpha_1 - 1$, where $t$ is the number of parts
+and $\alpha_1$ the largest part; summing to $2n$ adds only zero terms.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Proposition 4. -/
+public theorem sum_sq_add_sum_sq_conjugate_eq {n : ℕ} (p : Nat.Partition n) :
+    (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum =
+        2 * ∑ k ∈ Finset.Icc 1 (2 * n), k * diagonalSequence p.parts k ∧
+      ∀ β : Nat.Partition n, diagonalSequence β.parts = diagonalSequence p.parts →
+        (β.parts.map (· ^ 2)).sum + ((conjugateParts β.parts).map (· ^ 2)).sum =
+          (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum := by
+  refine ⟨sum_sq_eq_diagonal_weight p, fun β h ↦ ?_⟩
+  rw [sum_sq_eq_diagonal_weight β, sum_sq_eq_diagonal_weight p, h]
+
+end MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences
