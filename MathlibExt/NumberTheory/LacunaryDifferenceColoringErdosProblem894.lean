@@ -27,9 +27,10 @@ subsequences whose successive ratios are at least four and take the product of t
   argument following (1.2), including (1.3), https://arxiv.org/abs/0706.0223.
 * Yitzhak Katznelson, *Chromatic numbers of Cayley graphs on ℤ and recurrence*, Combinatorica
   21 (2001), 211–219, for the coloring by arcs.
-* A prior Lean formalization of the same argument appears in [`plby/lean-proofs`][lean-proofs].
+* A prior Lean formalization of the same argument appears in [`plby/lean-proofs`][lean-proofs],
+  in `src/latest/ErdosProblems/Erdos894.lean`.
 
-[lean-proofs]: https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos894.lean
+[lean-proofs]: https://github.com/plby/lean-proofs/tree/8822f7ddef30fadbd92e1c6ab4ed897af356af5e
 -/
 
 namespace MathlibExt.NumberTheory.LacunaryDifferenceColoringErdosProblem894Wanted
