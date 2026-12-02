@@ -20,7 +20,7 @@ so the returned cost is an upper bound on the optimal tree alignment cost. It ru
 
 ## Depends on
 
-- [The Needleman–Wunsch recurrence](../../../bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-score-eq.md)
+- [The Needleman–Wunsch recurrence](../../../../bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-score-eq.md)
 
 ## Expansion
 

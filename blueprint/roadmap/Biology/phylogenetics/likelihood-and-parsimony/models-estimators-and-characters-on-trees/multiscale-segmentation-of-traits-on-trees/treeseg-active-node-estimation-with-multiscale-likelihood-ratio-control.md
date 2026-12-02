@@ -24,7 +24,7 @@ Consequently $H(q_{1-\alpha})$ is an asymptotically honest $(1-\alpha)$ confiden
 
 ## Depends on
 
-- [Standard real Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md)
+- [Standard real Brownian motion](../../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md)
 
 ## Expansion
 

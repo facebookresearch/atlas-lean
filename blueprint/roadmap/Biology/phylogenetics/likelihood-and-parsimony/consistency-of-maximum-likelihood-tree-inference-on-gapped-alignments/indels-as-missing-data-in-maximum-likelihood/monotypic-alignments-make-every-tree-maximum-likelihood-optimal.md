@@ -16,7 +16,7 @@ where gaps are treated as missing data (summed over all states). The supremum ne
 
 ## Depends on
 
-- [Jukes–Cantor transition probability](../../substitution-models/jukes-cantor-model/jc-prob.md)
+- [Jukes–Cantor transition probability](../../../substitution-models/jukes-cantor-model/jc-prob.md)
 
 ## Expansion
 
