@@ -29,6 +29,8 @@ public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition
+public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
+public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -265,83 +267,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
 
-/-- **Partitions in Stanley coordinates.** For natural numbers $r$ and $N$, $\mathcal{P}_r(N)$ is
-the finite set of partitions of $N$ of length $r$ in Stanley coordinates: the pairs of tuples
-$((m_1, \dots, m_r), (n_1, \dots, n_r))$ of positive integers with $m_1 > m_2 > \dots > m_r$ and
-$m_1 n_1 + \dots + m_r n_r = N$.
-
-All coordinates of such a pair are then at most $N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of Stanley coordinates and of `𝒫_r(N)` (Section 4). -/
-public def stanleyPartitions (r N : ℕ) : Finset ((Fin r → ℕ) × (Fin r → ℕ)) :=
-  ((Fintype.piFinset fun _ : Fin r => Finset.Icc 1 N) ×ˢ
-      (Fintype.piFinset fun _ : Fin r => Finset.Icc 1 N)).filter
-    fun p => (∀ i j : Fin r, i < j → p.1 j < p.1 i) ∧ ∑ j, p.1 j * p.2 j = N
-
-/-- **Membership criterion for partitions in Stanley coordinates.** For natural numbers $r$ and
-$N$, a pair $((m_1, \dots, m_r), (n_1, \dots, n_r))$ of $r$-tuples of natural numbers lies in the
-set $\mathcal{P}_r(N)$ of partitions of $N$ of length $r$ in Stanley coordinates if and only if
-$m_1 > m_2 > \dots > m_r$, every $m_j$ and every $n_j$ is positive, and
-$m_1 n_1 + \dots + m_r n_r = N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of `𝒫_r(N)` (Section 4). -/
-public theorem mem_stanleyPartitions {r N : ℕ} {p : (Fin r → ℕ) × (Fin r → ℕ)} :
-    p ∈ stanleyPartitions r N ↔
-      (∀ i j : Fin r, i < j → p.1 j < p.1 i) ∧ (∀ j, 0 < p.1 j) ∧ (∀ j, 0 < p.2 j) ∧
-        ∑ j, p.1 j * p.2 j = N := by
-  constructor
-  · intro h
-    simp only [stanleyPartitions, Finset.mem_filter, Finset.mem_product, Fintype.mem_piFinset,
-      Finset.mem_Icc] at h
-    exact ⟨h.2.1, fun j => (h.1.1 j).1, fun j => (h.1.2 j).1, h.2.2⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    have hle : ∀ j, p.1 j * p.2 j ≤ N := fun j =>
-      h4 ▸ Finset.single_le_sum (fun i _ => Nat.zero_le (p.1 i * p.2 i)) (Finset.mem_univ j)
-    simp only [stanleyPartitions, Finset.mem_filter, Finset.mem_product, Fintype.mem_piFinset,
-      Finset.mem_Icc]
-    exact ⟨⟨fun j => ⟨h2 j, (Nat.le_mul_of_pos_right _ (h3 j)).trans (hle j)⟩,
-      fun j => ⟨h3 j, (Nat.le_mul_of_pos_left _ (h2 j)).trans (hle j)⟩⟩, h1, h4⟩
-
-/-- **Transposed partition in Stanley coordinates.** For tuples $\mathbf{m} = (m_1, \dots, m_r)$
-and $\mathbf{n} = (n_1, \dots, n_r)$ of natural numbers, the transpose
-$\rho(\mathbf{m}, \mathbf{n})$ is the pair of tuples
-$((n_1 + \dots + n_r, \dots, n_1 + n_2, n_1), (m_r, m_{r-1} - m_r, \dots, m_1 - m_2))$: for
-$1 \le j \le r$, the $j$-th entry of the first tuple is $n_1 + \dots + n_{r+1-j}$ and the $j$-th
-entry of the second tuple is $m_{r+1-j} - m_{r+2-j}$, where $m_{r+1} := 0$ and subtraction of
-natural numbers is truncated at $0$.
-
-On a partition with $m_1 > \dots > m_r$ this reflects its Young diagram in the main diagonal.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Section 4, transposed partition in Stanley coordinates. -/
-public def stanleyTranspose {r : ℕ} (p : (Fin r → ℕ) × (Fin r → ℕ)) :
-    (Fin r → ℕ) × (Fin r → ℕ) :=
-  (fun j => ∑ i : Fin r with i.val + j.val < r, p.2 i,
-    fun j => p.1 (Fin.rev j) -
-      (if h : (Fin.rev j).val + 1 < r then p.1 ⟨(Fin.rev j).val + 1, h⟩ else 0))
-
-/-- **Transpose of a one-part partition.** For all natural numbers $m$ and $n$, the transpose
-$\rho$ in Stanley coordinates sends the pair of one-entry tuples $((m), (n))$ to $((n), (m))$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Section 4, transposed partition in Stanley coordinates. -/
-public theorem stanleyTranspose_fin_one (m n : Fin 1 → ℕ) :
-    stanleyTranspose (m, n) = (n, m) := by
-  ext j <;> fin_cases j <;> simp [stanleyTranspose]
-
-/-- **Sums over partitions are invariant under transposition.** For all natural numbers $r$ and
-$N$ and every function $a$ from pairs of $r$-tuples of natural numbers to $\mathbb{Q}$,
-$\sum_{p \in \mathcal{P}_r(N)} a(p) = \sum_{p \in \mathcal{P}_r(N)} a(\rho(p))$, where
-$\mathcal{P}_r(N)$ is the set of partitions of $N$ of length $r$ in Stanley coordinates and $\rho$
-is the transpose map.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Lemma 1 (`integers-2024-A6-lem-1`). -/
-public theorem_wanted sum_stanleyPartitions_comp_stanleyTranspose (r N : ℕ)
-    (a : (Fin r → ℕ) × (Fin r → ℕ) → ℚ) :
-    ∑ p ∈ stanleyPartitions r N, a p = ∑ p ∈ stanleyPartitions r N, a (stanleyTranspose p)
 
 /-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
 $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
@@ -528,50 +453,6 @@ public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × 
         (nhdsWithin 1 (Set.Iio 1))
         (nhds (multipleZetaValue (kQ.map Prod.fst) *
           ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
-
-/-- **Letters of the Takeyama–Bradley–Zhao model as qMZV data.** The letters of the TBZ model
-are the symbol $\bar 1$ and the natural numbers $k \ge 1$. The letter $\bar 1$, with summand
-$f(\bar 1, m) = q^m / (1 - q^m)$, is sent to the pair $(1, X)$, and the letter $k$, with
-summand $f(k, m) = q^{(k-1)m} / (1 - q^m)^k$, is sent to the pair $(k, X^{k-1})$. Here a pair
-$(k, Q)$ of a natural number and a rational polynomial stands for the summand
-$Q(q^m) / (1 - q^m)^k$ of a general qMZV. The number $0$, which is not a letter of the
-model, is sent to $(0, 1)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model (`f(1̄, m)`, `f(k, m)`). -/
-public noncomputable def tbzLetter : Option ℕ → ℕ × Polynomial ℚ
-  | none => (1, Polynomial.X)
-  | some k => (k, Polynomial.X ^ (k - 1))
-
-/-- **Takeyama–Bradley–Zhao qMZVs.** For an index $(k_1, \dots, k_r)$ whose entries are the symbol
-$\bar 1$ or natural numbers, the TBZ-qMZV is the general qMZV of the data obtained by replacing
-each entry by its pair in the Takeyama–Bradley–Zhao letter encoding. When every natural-number
-entry is at least $1$ and $k_1 \ne 1$, this is
-$$\zeta_q^{TBZ}(k_1, \dots, k_r) = \sum_{m_1 > \cdots > m_r > 0} f(k_1, m_1) \cdots f(k_r, m_r),$$
-with $f(\bar 1, m) = q^m / (1 - q^m)$ and $f(k, m) = q^{(k-1)m} / (1 - q^m)^k$; the empty index
-gives $1$. For $k_1 = 1$, or when some entry is $0$, the value is a junk value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public noncomputable def tbzQMZV (k : List (Option ℕ)) : ℚ⟦X⟧ :=
-  qMZV (k.map tbzLetter)
-
-/-- **TBZ-qMZV of the empty index.** The Takeyama–Bradley–Zhao qMZV of the empty index is $1$:
-$\zeta_q^{\mathrm{TBZ}}(\varnothing) = 1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public theorem tbzQMZV_nil : tbzQMZV [] = 1 := rfl
-
-/-- **The TBZ model extends the BZ model.** For every index $(k_1, \dots, k_r)$ of natural
-numbers, read as a TBZ index without the symbol $\bar 1$, the TBZ-qMZV equals the Bradley–Zhao
-qMZV: $\zeta_q^{\mathrm{TBZ}}(k_1, \dots, k_r) = \zeta_q^{\mathrm{BZ}}(k_1, \dots, k_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public theorem tbzQMZV_map_some (k : List ℕ) : tbzQMZV (k.map some) = bzQMZV k := by
-  simp only [tbzQMZV, bzQMZV, List.map_map]
-  rfl
 
 /-- **The Takeyama–Bradley–Zhao model spans $\mathcal{Z}_q$.** Let $\overline{\mathbb{N}}$
 consist of the positive integers and one further symbol $\bar 1$. The space
@@ -1218,18 +1099,6 @@ public theorem_wanted oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a �
     oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w
 
 
-/-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
-$(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries
-$k_2, \dots, k_r$ may be $0$). Extend the map $V$ from OOZ to SZ indices $\mathbb{Q}$-linearly to
-finite $\mathbb{Q}$-linear combinations of indices. This extension maps the set of
-$\mathbb{Q}$-linear combinations of SZ-admissible indices bijectively onto itself.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted bijOn_linearCombination_oozToSZ :
-    Set.BijOn (Finsupp.linearCombination ℚ oozToSZ)
-      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
-      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
 
 /-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
 admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
@@ -1307,29 +1176,6 @@ public theorem_wanted oozQMZV_eq_szStarQMZV_szDualIndex (k : List ℕ)
     (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
     oozQMZV k = szStarQMZV (szDualIndex k)
 
-/-- **The map from TBZ words to SZ indices.** Words in the letters $\bar{1}$ and $k \in \mathbb{N}$
-are sent to formal $\mathbb{Q}$-linear combinations of finite sequences of natural numbers (SZ
-indices) letter by letter: the empty word goes to the empty index with coefficient $1$, and a
-word $x w$ with first letter $x$ goes to the image of $w$ with a new first entry prepended to each
-index, where $\bar{1}$ contributes the entry $1$ and a letter $k$ contributes the sum of the two
-terms obtained with the entries $k$ and $k - 1$ (subtraction truncated at $0$, so the letter $0$
-gives the entry $0$ with coefficient doubled). This is the map $U_{\mathrm{TBZ}}$ on words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (i) (the map `U_TBZ`). -/
-public noncomputable def tbzToSZ : List (Option ℕ) → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | none :: w => (tbzToSZ w).mapDomain (List.cons 1)
-  | some k :: w => (tbzToSZ w).mapDomain (List.cons k) + (tbzToSZ w).mapDomain (List.cons (k - 1))
-
-/-- **The TBZ-to-SZ map on the letter $\bar{1}$.** The map $U_{\mathrm{TBZ}}$ sends the one-letter
-word $\bar{1}$ to the index $(1)$ with coefficient $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (i). -/
-public theorem tbzToSZ_bar : tbzToSZ [none] = Finsupp.single [1] 1 := by
-  simp [tbzToSZ]
-
 /-- **The map $V_{TBZ}$ from SZ indices to TBZ words.** For an index $k = (k_1, \dots, k_r)$ of
 natural numbers, $V_{TBZ}(k)$ is the formal $\mathbb{Q}$-linear combination of TBZ words (words in
 the letters $\bar 1$ and $j \ge 1$; write $z_a$ for the one-letter word $a$) obtained by replacing
@@ -1354,27 +1200,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Proposition 9 (ii). -/
 public theorem szToTBZ_one : szToTBZ [1] = Finsupp.single [none] 1 := by
   simp [szToTBZ]
-
-/-- **TBZ-qMZVs in the SZ model.** Let $w = (w_1, \dots, w_r)$ be a TBZ word: each letter is
-either $\bar 1$ or a natural number $k \ge 1$, and $w_1$ is not the number $1$. Let
-$U_{TBZ}(w) = \sum_v c_v\, v$ be the formal $\mathbb{Q}$-linear combination of SZ indices obtained
-by replacing each letter $\bar 1$ by $1$ and each letter $k$ by $k$ or by $k - 1$, summed over all
-choices. Then the Takeyama–Bradley–Zhao qMZV of $w$ is the corresponding combination of
-Schlesinger–Zudilin qMZVs: $\zeta_q^{TBZ}(w) = \sum_v c_v\, \zeta_q^{SZ}(v)$.
-
-In block form, writing $\{a\}^d$ for $d$ copies of the letter $a$: for $d_1, \dots, d_s \ge 0$ and
-$k_1, \dots, k_{s-1} \ge 1$ with $k_1 \ge 2$ if $d_1 = 0$,
-$$
-\zeta_q^{TBZ}(\{\bar 1\}^{d_1}, k_1, \{\bar 1\}^{d_2}, \dots, k_{s-1}, \{\bar 1\}^{d_s}) =
-\sum_{\delta \in \{0,1\}^{s-1}} \zeta_q^{SZ}(\{1\}^{d_1}, k_1 - \delta_1, \{1\}^{d_2}, \dots,
-k_{s-1} - \delta_{s-1}, \{1\}^{d_s}).
-$$
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (i) (`integers-2024-A6-prop-9`). -/
-public theorem_wanted tbzQMZV_eq_sum_szQMZV_tbzToSZ (w : List (Option ℕ))
-    (hw : ∀ j ∈ w, ∀ k ∈ j, 1 ≤ k) (hw₁ : w.head? ≠ some (some 1)) :
-    tbzQMZV w = (tbzToSZ w).sum fun v c => c • szQMZV v
 
 /-- **SZ-qMZVs in the TBZ model.** Let $k = (k_1, \dots, k_r)$ be an index of natural numbers
 that is empty or has $k_1 \ge 1$. Let $V_{TBZ}(k) = \sum_w c_w\, w$ be the formal

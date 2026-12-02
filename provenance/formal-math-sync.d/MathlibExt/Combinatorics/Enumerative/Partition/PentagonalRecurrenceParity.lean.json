@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/PentagonalRecurrenceParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ac87b14081c5642a16889c4dbadeb75e87a237bde7e486ae0de9e473240eebb", "rationale": "Moved partition_pentagonal_sum_even from WantedExt/Combinatorics/Enumerative/OverpartitionsOddPartsWanted.lean when it was proved, preserving its name, statement and docstring. The proof reduces a coefficient of the existing Euler partition-series identity modulo two. The moved docstring retains ATLAS-side text not yet backported to Formal-Math. Also: Expose the existing pentagonal index bound and integer exponent formula for reuse. Also: Reuse the general index bound from PentagonalExpand and keep the negated specialization and integer division rewrite private."}
+  ]
+}
