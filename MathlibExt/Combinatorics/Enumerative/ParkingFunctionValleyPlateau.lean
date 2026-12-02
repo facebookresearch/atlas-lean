@@ -108,10 +108,7 @@ private lemma statEnc_comp_of_strictMonoOn {n : ℕ} (f φ : Fin n → Fin n)
   let i : Fin n := ⟨k.val, by have := k.isLt; omega⟩
   let j : Fin n := ⟨k.val + 1, by have := k.isLt; omega⟩
   change compare (φ (f i)) (φ (f j)) = compare (f i) (f j)
-  rcases lt_trichotomy (f i) (f j) with hij | hij | hji
-  · rw [compare_lt_iff_lt.mpr hij, compare_lt_iff_lt.mpr (hφ ⟨i, rfl⟩ ⟨j, rfl⟩ hij)]
-  · rw [hij, compare_eq_iff_eq.mpr rfl, compare_eq_iff_eq.mpr rfl]
-  · rw [compare_gt_iff_gt.mpr hji, compare_gt_iff_gt.mpr (hφ ⟨j, rfl⟩ ⟨i, rfl⟩ hji)]
+  simpa only [cmp_eq_compare] using hφ.cmp_map_eq (Set.mem_range_self i) (Set.mem_range_self j)
 
 -- Closing a gap improves the parking inequalities without changing any comparison.
 private lemma downwardClosed_range_of_unique_statEnc {n : ℕ} {f : Fin n → Fin n}
