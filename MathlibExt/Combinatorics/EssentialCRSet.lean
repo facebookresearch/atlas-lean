@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Hindman
+public import Mathlib.Data.PNat.Basic
 public import MathlibExt.Combinatorics.CRSetArithmeticProgression
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Group.WithOne.Defs
@@ -22,6 +23,9 @@ import MathlibExt.Combinatorics.RamseyFamilyDecreasingSequenceIdempotent
 In a countable commutative semigroup, an essential CR-set is exactly a set containing a
 nested sequence of CR-sets in which each element of a term translates some term into that term.
 The equivalence includes the empty carrier: there are neither ultrafilters nor CR-sets there.
+For an essential CR-set in the positive integers and each natural `l`, the parameter pairs
+of progressions of length `l + 1` contained in the set also form an essential CR-set. Their
+decreasing sequence is formed by taking progressions in each term of the original sequence.
 
 For partition regularity, group the rows of a matrix into blocks indexed by the coordinates of
 Hales–Jewett words. Fix a monochromatic line and absorb its fixed coordinates and the block seeds
@@ -31,8 +35,10 @@ An adjoined zero lets us sum over possibly empty collections of fixed coordinate
 ## References
 
 * Dibyendu De and Pintu Debnath, *Abundance of Arithmetic Progressions in CR-Sets*,
-  INTEGERS **25** (2025), Article A4, pp. 1–8, Theorems 4, 6 and 7 (§2).
+  INTEGERS **25** (2025), Article A4, pp. 1–8, Theorems 4, 6 and 7 (§2) and Theorem 9 (§3, p. 7).
   <https://math.colgate.edu/~integers/z4/z4.pdf>
+  The progression argument uses `IsCRSet.arithmeticProgressions` (Theorem 8) and
+  `add_right_iterate_add` from `MathlibExt.Combinatorics.CRSetArithmeticProgression`.
 * Vitaly Bergelson and Daniel Glasscock, *On the interplay between notions of additive
   and multiplicative largeness and its combinatorial applications*, Journal of
   Combinatorial Theory, Series A **172** (2020), Article 105203, Lemma 2.14 (§2.1),
@@ -247,5 +253,36 @@ public theorem isEssentialCRSet_iff_exists_decreasing_sequence {S : Type*}
       obtain ⟨p, hp, hpp, hA⟩ := exists_idempotent_mem_of_decreasing_sequence hF hsub
         (C : ℕ → Set (Multiplicative S)) hanti hCA hshift hCF
       exact ⟨(p : Ultrafilter S), hpp, mem_betaFamily.mp hp, hA⟩
+
+/-- **Arithmetic progressions in essential CR-sets of the positive integers.** Let $\mathbb{N}^+$
+denote the positive integers under addition. If $A \subseteq \mathbb{N}^+$ is an essential CR-set
+and $l$ is a natural number, then the set of pairs $(a, b) \in \mathbb{N}^+ \times \mathbb{N}^+$
+such that $a + i b \in A$ for all $i = 0, 1, \dots, l$ is an essential CR-set in
+$\mathbb{N}^+ \times \mathbb{N}^+$.
+
+The paper writes $\mathbb{N}$ for the positive integers and takes $l \ge 1$; the case $l = 0$ is
+included.
+
+Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
+25 (2025), Article A4, Theorem 9 (`integers-2025-A4-thm-9`). -/
+public theorem IsEssentialCRSet.arithmeticProgressions_pnat {A : Set ℕ+}
+    (hA : IsEssentialCRSet A) (l : ℕ) :
+    IsEssentialCRSet {p : ℕ+ × ℕ+ | ∀ i ≤ l, (· + p.2)^[i] p.1 ∈ A} := by
+  obtain ⟨C, hanti, hsub, hshift, hCR⟩ := (isEssentialCRSet_iff_exists_decreasing_sequence A).mp hA
+  let D (n : ℕ) : Set (ℕ+ × ℕ+) := {p | ∀ i ≤ l, (· + p.2)^[i] p.1 ∈ C n}
+  apply (isEssentialCRSet_iff_exists_decreasing_sequence _).mpr
+  refine ⟨D, fun _ _ h _ hp i hi => hanti h (hp i hi),
+    fun n _ hp i hi => hsub n (hp i hi), ?_, fun n => (hCR n).arithmeticProgressions l⟩
+  intro n p hp
+  have hterm (i : Fin (l + 1)) : ∃ m, C m ⊆ {y : ℕ+ | (· + p.2)^[i.val] p.1 + y ∈ C n} :=
+    hshift n _ (hp i.val (Nat.le_of_lt_succ i.isLt))
+  choose M hM using hterm
+  -- Take an index that works for all of the finitely many progression terms.
+  refine ⟨Finset.univ.sup M, ?_⟩
+  intro q hq i hi
+  let j : Fin (l + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
+  have hj : M j ≤ Finset.univ.sup M := Finset.le_sup (Finset.mem_univ j)
+  rw [add_right_iterate_add]
+  exact hM j (hanti hj (hq i hi))
 
 end MetaMathlibExt

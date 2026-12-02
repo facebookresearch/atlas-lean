@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdic
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicExistsTwoAdicOddDoubleFactorialLimit
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicBitOffset
+public import MathlibExt.NumberTheory.OddErasedProductSquareCongruence
 
 /-!
 # Statements on the odd part of dyadic factorials
@@ -126,22 +127,6 @@ public theorem_wanted reverseESymm_two_oddSet_congr (e : ℕ) (he : 2 ≤ e) :
     (2 : ℤ) ^ (e - 1) ∣
       reverseESymm 2 (integerMultiset (oddBelowTwoPow e)) - (2 : ℤ) ^ (e - 2)
 
-/--
-**Squared products of the odd residues omitting one factor.** Let $e \ge 1$ and let
-$S_e$ be the set of odd positive integers below $2^e$. Then, as integers,
-$$\sum_{i \in S_e} \Bigl(\prod_{j \in S_e \setminus \{i\}} j\Bigr)^2 \equiv 2^{e-1} \pmod{2^e}.$$
-
-Each squared product equals the paper's $((2^e-1)!!)^2/i^2$; the product form avoids an exact
-division for every summand.
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Proposition 22.
--/
-public theorem_wanted sum_square_erased_oddSet_product_congr
-    (e : ℕ) (he : 1 ≤ e) :
-    (2 : ℤ) ^ e ∣
-      (∑ i ∈ oddBelowTwoPow e, (∏ j ∈ (oddBelowTwoPow e).erase i, (j : ℤ)) ^ 2) -
-        (2 : ℤ) ^ (e - 1)
 
 end
 

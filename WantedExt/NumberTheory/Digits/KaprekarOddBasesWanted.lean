@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.Digits.KaprekarPrimeBase
 public import MathlibExt.NumberTheory.Digits.KaprekarTwoMaximalCycles
+public import MathlibExt.NumberTheory.Digits.KaprekarUniqueCycle
 
 /-!
 # Four-digit Kaprekar dynamics in odd bases (Chen, Ono, Schwartz, Thakur)
@@ -72,21 +73,6 @@ public theorem_wanted kaprekar_card_minimalPeriod_eq (B : ℕ) (hB : Odd B) (hB3
         ∑ p ∈ (L.divisors ×ˢ L.divisors).filter (fun p => p.1 < p.2 ∧ Nat.lcm p.1 p.2 = L),
           μ p.1 * μ p.2 * Nat.gcd p.1 p.2)
 
-/-- **Odd bases with a unique Kaprekar cycle.** Let $B \ge 3$ be odd, let $K_B$ be the
-four-digit Kaprekar map and $X_B$ its state space. There is a point $c \in X_B$, periodic for
-$K_B$, whose forward orbit $\{K_B^k(c) : k \ge 0\}$ contains every point of $X_B$ that is
-periodic for $K_B$, if and only if $B \in \{3, 5, 7\}$.
-
-That is, $K_B$ has a unique terminal cycle on $X_B$ exactly when $B$ is $3$, $5$ or $7$.
-
-Source: Evan Chen, Ken Ono, Richard E. Schwartz, and Dinesh Thakur, *Four-Digit Kaprekar
-Dynamics in Odd Bases*, Journal of Integer Sequences 29 (2026), Article 26.4.7,
-Corollary 27 (ii) (`jis-2026-26.4.7-cor-27`). -/
-public theorem_wanted kaprekar_unique_cycle_iff (B : ℕ) (hB : Odd B) (hB3 : 3 ≤ B) :
-    (∃ c ∈ kaprekarFourDigitStates B, c ∈ Function.periodicPts (kaprekarFourDigitStep B) ∧
-      ∀ d ∈ kaprekarFourDigitStates B, d ∈ Function.periodicPts (kaprekarFourDigitStep B) →
-        ∃ k, (kaprekarFourDigitStep B)^[k] c = d) ↔
-      B = 3 ∨ B = 5 ∨ B = 7
 
 end
 

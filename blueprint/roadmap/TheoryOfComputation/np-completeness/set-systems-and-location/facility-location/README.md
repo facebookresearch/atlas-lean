@@ -15,3 +15,7 @@
 - [Feasible instances of PLANAR k-MEANS](planar-kmeans-feasible.md)
 - [PLANAR k-MEANS as a decision problem](planar-kmeans-dec.md)
 - [PLANAR k-MEANS is NP-complete](planar-kmeans-np-complete.md)
+- [DISCRETE (r|X_p)-MEDIANOID](discrete-r-x-p-medianoid/README.md)
+- [K-FACILITY DISPERSION](k-facility-dispersion/README.md)
+- [K-FACILITY LOCATION](k-facility-location/README.md)
+- [METRIC FACILITY LOCATION](metric-facility-location/README.md)
