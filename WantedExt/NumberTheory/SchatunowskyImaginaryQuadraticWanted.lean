@@ -17,6 +17,7 @@ public import Mathlib.RingTheory.Norm.Basic
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.Data.Nat.Nth
 public import MathlibExt.NumberTheory.Schatunowsky
+public import MathlibExt.NumberTheory.SchatunowskyGaussian
 public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
 
 /-!
@@ -71,33 +72,6 @@ public theorem_wanted eisenstein_exists_prime_norm_between
     ∃ ρ : 𝓞 (CyclotomicField 3 ℚ), Prime ρ ∧
       Algebra.norm ℚ (π : CyclotomicField 3 ℚ) < Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ∧
       Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ≤ 2 * Algebra.norm ℚ (π : CyclotomicField 3 ℚ)
-
-/-- **Iwata's generalization of Schatunowsky's theorem.** For every natural number $\ell$, there
-are only finitely many natural numbers $a$ such that every natural number $b$ with $1 < b < a$
-and $\gcd(a, b) = 1$ satisfies $\Omega(b) \le \ell$, where $\Omega(b)$ is the number of prime
-factors of $b$ counted with multiplicity.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 2,
-quoting Iwata (`integers-2026-A110-thm-2`). `ℓ = 0` is included (trivially finite). -/
-public theorem_wanted nat_iwata_finite (ℓ : ℕ) :
-    {a : ℕ | ∀ b : ℕ, 1 < b → b < a → Nat.Coprime a b →
-      ArithmeticFunction.cardFactors b ≤ ℓ}.Finite
-
-/-- **Dalezman's Schatunowsky theorem for the Gaussian integers.** Let $N(a + bi) = a^2 + b^2$ be
-the norm on the Gaussian integers $\mathbb{Z}[i]$, and let $S$ be the set of
-$\alpha \in \mathbb{Z}[i]$ such that every $\beta \in \mathbb{Z}[i]$ coprime to $\alpha$ with
-$1 < N(\beta) < N(\alpha)$ is a Gaussian prime. Then $5 + 5i \in S$, every element of $S$ has
-norm at most $50$, and every element of $S$ of norm $50$ is an associate of $5 + 5i$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 3,
-quoting Dalezman (`integers-2026-A110-thm-3`). -/
-public theorem_wanted gaussianInt_schatunowsky_max_norm_five_add_five_i :
-    let S : Set GaussianInt :=
-      {α | ∀ β : GaussianInt, 1 < β.norm → β.norm < α.norm → IsCoprime α β → Prime β}
-    (⟨5, 5⟩ : GaussianInt) ∈ S ∧ (∀ α ∈ S, α.norm ≤ 50) ∧
-      ∀ α ∈ S, α.norm = 50 → Associated α ⟨5, 5⟩
 
 
 /-- **Unit groups of imaginary quadratic fields.** Let $K$ be an imaginary quadratic field with

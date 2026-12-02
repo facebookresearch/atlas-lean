@@ -2,7 +2,7 @@
 
 - [Bayes update in a finite model](finite-posterior/README.md)
 - [Posterior weight after n observations](post-weight.md)
-- [Bernoulli mass function on two points](bern-pmf.md)
+- [Bernoulli weights on two points](bern-pmf.md)
 - [Posterior consistency for two Bernoulli hypotheses](two-point-post-weight-tendsto-one.md)
 - [Posterior weights are the Bayes update by the product likelihood](post-weight-eq-finite-posterior.md)
 - [One more observation updates the posterior weights](post-weight-succ.md)

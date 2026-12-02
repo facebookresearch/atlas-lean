@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePower
 public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
+public import MathlibExt.NumberTheory.JacobiAgreementCoprimeLift
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -35,11 +36,11 @@ Definitions follow the paper. For a weight-set `A ⊆ ℤ_n`, a sequence `(x_1, 
 such that every sequence of length `k` in `ℤ_n` has an `A`-weighted zero-sum
 (nonempty) subsequence; `C_A(n)` is the same with a subsequence of consecutive terms.
 Both are stated with `IsLeast` on the corresponding set (local notation below), so no
-new definition is introduced. `U(n)` is the unit group, `U(n)²` its squares,
-`S(n) = {x ∈ U(n) : (x/n) = 1}` and `L(n;p) = {x ∈ U(n) : (x/n) = (x/p)}` with the
-Jacobi symbol `jacobiSym`; `f_{n,m}` is `ZMod.castHom`. The paper assumes `n` odd from
-Section 2 on (the Jacobi symbol is defined for odd `n`); this is a hypothesis wherever
-`S(n)` or `L(n;p)` appears and is not already implied. `Ω` is
+new definition is introduced. `U(n)` is the unit group and `U(n)²` its squares.
+The sets `S(n)` and `L(n;p)` are `MetaMathlibExt.jacobiOneSet n` and
+`MetaMathlibExt.jacobiEqSet n p`, respectively. The reduction `f_{n,m}` is `ZMod.castHom`.
+The paper assumes `n` odd from Section 2 on (the Jacobi symbol is defined for odd `n`);
+this is a hypothesis wherever `S(n)` or `L(n;p)` appears and is not already implied. `Ω` is
 `ArithmeticFunction.cardFactors`.
 -/
 
@@ -77,15 +78,6 @@ set_option quotPrecheck false in
 /-- `U(n)²`, the squares of units of `ℤ_n`. -/
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
 
-set_option quotPrecheck false in
-/-- `S(n) = {x ∈ U(n) : (x/n) = 1}`. -/
-local notation "jacobiOneSet" n:max =>
-  {x : ZMod n | IsUnit x ∧ jacobiSym ((x.val : ℕ) : ℤ) n = 1}
-
-set_option quotPrecheck false in
-/-- `L(n;p) = {x ∈ U(n) : (x/n) = (x/p)}`. -/
-local notation "jacobiEqSet" n:max p:max =>
-  {x : ZMod n | IsUnit x ∧ jacobiSym ((x.val : ℕ) : ℤ) n = jacobiSym ((x.val : ℕ) : ℤ) p}
 
 /-- **Unit-weighted zero-sum constants of $\mathbb{Z}_n$.** Let $n$ be a positive integer, let
 $U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let $\Omega(n)$ be the
@@ -163,22 +155,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
 
-
-open Classical in
-/-- **Three unit terms force a square-weighted zero sum modulo $p^r$.** Let $p \ge 7$ be a prime,
-$r$ a natural number and $n = p^r$, and let $U(n)^2$ be the set of squares of units of
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. If a sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}_n$ has
-at least three indices $i$ with $x_i$ a unit, then there are $a_1, \dots, a_k \in U(n)^2$ with
-$a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence is a $U(n)^2$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7,
-Corollary 19 (`jis-2024-24.1.7-cor-19`). -/
-public theorem_wanted unit_square_weighted_zero_sum_prime_power (p r k : ℕ) (hp : p.Prime)
-    (h7 : 7 ≤ p) (x : Fin k → ZMod (p ^ r))
-    (h : 3 ≤ (Finset.univ.filter fun i => IsUnit (x i)).card) :
-    IsWeightedZeroSum (p ^ r) k (unitSqSet (p ^ r)) x
-
 open Classical in
 /-- **Few unit terms force a Jacobi-weighted zero sum.** Let $n$ be an odd squarefree natural
 number, $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and $S(n)$ the set of units $u$ of $\mathbb{Z}_n$
@@ -253,22 +229,6 @@ public theorem_wanted jacobi_consecutive_constant (n : ℕ) (hn : Odd n) (hsf : 
     (¬ n.Prime → (∀ p ∈ n.primeFactors, 7 ≤ p) →
       IsLeast (consecutiveSet n (jacobiOneSet n)) (2 ^ Ω n))
 
-/-- **Lifting the Jacobi kernel into the Jacobi agreement set.** Let $n$ be an odd natural number
-and let $p$, $p'$ be prime divisors of $n$ with $p$ coprime to $n' = n/p$. For a residue $x$ modulo
-$N$ and an odd $m$, write $(x/m)$ for the Jacobi symbol $(a/m)$ of the representative
-$0 \le a < N$ of $x$. Let $U(m)$ be the group of units of $\mathbb{Z}_m = \mathbb{Z}/m\mathbb{Z}$,
-let $S(n') = \{y \in U(n') : (y/n') = 1\}$ and $L(n;p') = \{x \in U(n) : (x/n) = (x/p')\}$, and
-let $f_{n,n'} : \mathbb{Z}_n \to \mathbb{Z}_{n'}$ be reduction modulo $n'$. Then
-$S(n') \subseteq f_{n,n'}(L(n;p'))$: every $y \in S(n')$ equals $f_{n,n'}(x)$ for some
-$x \in L(n;p')$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 28
-(`jis-2024-24.1.7-lem-28`). -/
-public theorem_wanted jacobi_kernel_subset_image_jacobi_eq_legendre (n p p' : ℕ) (hn : Odd n)
-    (hp : p.Prime) (hp' : p'.Prime) (hpn : p ∣ n) (hp'n : p' ∣ n)
-    (hcop : Nat.Coprime p (n / p)) (y : ZMod (n / p)) (hy : y ∈ jacobiOneSet (n / p)) :
-    ∃ x ∈ jacobiEqSet n p', ZMod.castHom (Nat.div_dvd_of_dvd hpn) (ZMod (n / p)) x = y
 
 open Classical in
 /-- **Weighted zero-sum criterion for the Jacobi–Legendre weights.** Let $n$ be a squarefree
