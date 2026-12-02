@@ -1148,24 +1148,18 @@ def lay_out(directory: Path, kids: list, taken: dict[str, str], retired: set[str
         lay_out(path, kid.children, taken if part else {}, retired, problems, pages)
 
 
-def name_page(page: Page, directory: Path, taken: dict[str, str], retired: set[str], problems: list[str],
-              named: dict[str, str] | None = None) -> None:
+def name_page(page: Page, directory: Path, taken: dict[str, str], retired: set[str], problems: list[str]) -> None:
     """A new page's path, from its stem, in *directory*: refused, never numbered, when its folder's list already has the
-    name (*taken*, existing or given to an earlier row; see lay_out), when the name is reserved, when the card move
-    ledger records the address, or when a placement names the address for its topic's folder (*named*, by address
-    without parts, with the topic's title), made yet or not. A numbered name could hide a duplicate, and no existing
-    file is ever written over."""
+    name (*taken*, existing or given to an earlier row; see lay_out), when the name is reserved, or when the card move
+    ledger records the address. A numbered name could hide a duplicate, and no existing file is ever written over."""
     here = directory.relative_to(wiki.ROADMAP).as_posix()
     stem = page.row.data["stem"]
     clash = taken.get(stem.casefold())
     reserved = stem_problem(stem)
-    spot = sync.unparted(f"{here}/{stem}")
     if reserved:
         clash = reserved
     elif f"{here}/{stem}" in retired:
         clash = f"the address {PREFIX}{here}/{stem}, which the card move ledger records"
-    elif spot in (named or {}):
-        clash = f"the folder {PREFIX}{spot}/, which a placement names for topic {named[spot]!r}"
     if clash:
         problems.append(f"{page.row.where()}: its stem {stem} collides with {clash}, in {repo_path(directory)}; a stem "
                         "is never numbered, as a numbered name could hide a duplicate")
@@ -1603,10 +1597,8 @@ def make_plan(manifest: Path, digest: str) -> Plan:
         if logical not in names:
             names[logical] = existing_names(logical)
         lay_out(wiki.ROADMAP / folder, kids, names[logical], known.retired, problems, placed)
-    named = {f"{to}/{folder}": title
-             for (to, title), folder in wiki.topic_folders(taxonomy["placements"], taxonomy.get("subjects")).items()}
     for page, directory, taken in sorted(placed, key=lambda item: item[0].row.line):
-        name_page(page, directory, taken, known.retired, problems, named)
+        name_page(page, directory, taken, known.retired, problems)
     if problems:
         raise Refused(problems)
     problems += layout_problems(pages, tops, named=True)

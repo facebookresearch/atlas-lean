@@ -777,8 +777,8 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
         elif module not in asked and module in unsure:
             plan.notes.append(unsure[module])
     named = wiki.topic_folders(placements, taxonomy.get("subjects"))
-    if occupied := occupied_folders(head, named):
-        raise SystemExit("; ".join(occupied))
+    if missing := missing_folders(head, named):
+        raise SystemExit("; ".join(missing))
     for module, item in sorted(chosen.items()):
         item.folder = named.get((item.to, item.title))
         elsewhere = sorted(page for page in pages().get(module, ())
@@ -806,26 +806,20 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
     return plan
 
 
-def occupied_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]:
-    """generate_wiki.occupied_folders at *commit*, read from Git: the folders the placements name (*named*) whose
-    address a page holds at *commit*, right in the field or in one of its parts, or the card move ledger records as
-    left; the sync would stop on them, so make stops before it writes anything."""
+def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]:
+    """generate_wiki.missing_folders at *commit*, read from Git: the folders the placements name (*named*) that are no
+    folder of their field, or of one of its parts, with its folder page; make stops on them before it writes anything,
+    and verify too."""
     if not named:
         return []
     listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", commit, "--",
                   *sorted({f"blueprint/roadmap/{to}/" for to, _ in named})).decode().split("\0")
     files = {path.removeprefix("blueprint/roadmap/") for path in listing if path}
-    try:
-        ledger, _ = sync.card_moves.read_revision(commit, wiki.ROOT)
-    except FileNotFoundError:
-        ledger = []
-    retired = {value for _, _, line in sync.card_moves.ledger_rows(ledger) for key, value in json.loads(line).items()
-               if key in ("page", "folder") and isinstance(value, str)}
 
     def parts(to: str) -> list[str]:
         return sorted({path.rsplit("/", 1)[0] for path in files
                        if re.fullmatch(re.escape(to) + r"(?:/part-\d+)+/README\.md", path)})
-    return wiki.occupied_folders(named, files.__contains__, parts, retired)
+    return wiki.missing_folders(named, lambda folder: f"{folder}/README.md" in files, parts)
 
 
 def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:
@@ -2094,10 +2088,6 @@ def make(options) -> int:
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
     text = edit_placements(taxonomy.read_text(encoding="utf-8"), *plan.edits())
-    # The folders the placements name, against the checkout's own files too (an ignored page included), as the sync
-    # will read them, before anything is written.
-    if occupied := sync.occupied_named_folders(json.loads(text)):
-        raise BatchError("; ".join(occupied))
     # The planned pages the merged pull requests' `Graph:` lines name, linked before the sync, which then gives their
     # declarations no second page; and the releases, checked before anything is written.
     links = release_plan(link_plan(base, head, bodies, json.loads(text), indexes), options.release, base, head)

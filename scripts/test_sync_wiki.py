@@ -1991,8 +1991,7 @@ class Declarations(Vault):
         self.assertEqual(sorted(report["added"]), ["Ext.gone -> Algebra/groups/gone-2.md",
                                                    "Ext.orders -> Algebra/groups/orders-2.md"])
 
-    def test_a_new_page_takes_no_address_a_placement_names_for_its_topic(self) -> None:
-        # A topic not yet in a folder of its own will take `alpha-entry/`: no page takes that address before it.
+    def test_a_placement_names_only_a_folder_that_exists(self) -> None:
         self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
         self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
         self.annotate([self.about("Algebra/groups/old.md", id="af_000000000000000000000001",
@@ -2000,18 +1999,14 @@ class Declarations(Vault):
         taxonomy = self.tmp / "taxonomy.json"
         taxonomy.write_text(json.dumps({"placements": {
             "MathlibExt/Other": {"to": "Algebra/groups", "title": "Alpha", "folder": "alpha-entry"}}}))
+        targets = [declaration("Ext.old", "old", "Old", "Text.")]
+        index = SimpleNamespace(declarations={"Ext.old": None})
         with patch.object(wiki, "TAXONOMY", taxonomy):
-            report = sync.apply_declarations(
-                [declaration("Ext.old", "old", "Old", "Text."),
-                 declaration("Ext.alpha", "alpha-entry", "Alpha entry", "A.")],
-                SimpleNamespace(declarations={"Ext.old": None, "Ext.alpha": None}))
-            self.assertEqual(report["added"], ["Ext.alpha -> Algebra/groups/alpha-entry-2.md"])
-            # A page at that address, even one Git ignores, stops the run before it writes.
-            self.page("Algebra/groups/alpha-entry.md", "# Alpha entry\n\nA.\n")
-            self.assertEqual(len(sync.occupied_named_folders(json.loads(taxonomy.read_text()), set())), 1)
+            # No such folder yet: the run stops before it writes.
             with self.assertRaises(SystemExit):
-                sync.apply_declarations([declaration("Ext.old", "old", "Old", "Text.")],
-                                        SimpleNamespace(declarations={"Ext.old": None}))
+                sync.apply_declarations(targets, index)
+            self.page("Algebra/groups/alpha-entry/README.md", "# Alpha\n")
+            sync.apply_declarations(targets, index)
 
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it

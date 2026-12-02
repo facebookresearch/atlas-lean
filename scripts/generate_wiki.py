@@ -181,9 +181,6 @@ class Container:
     groups: list[str] | None = None
     # Whether a placement names its folder (topic_folders): assign_paths numbers a sibling, never it.
     named: bool = False
-    # For a field or subfield, the folder names its topics' placements name, which no other page or folder of it takes
-    # (in it or in its parts), whether the topic has a folder yet or not.
-    reserved: frozenset[str] = frozenset()
 
 
 # MkDocs serves a folder's README.md as its index.md, and a case-insensitive disk
@@ -441,7 +438,8 @@ FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[str, str], str]:
     """The folder each topic's pages go in that a placement names with its optional `folder` key, by the topic's field
     and title: a topic with no such key takes its title's slug (slugify), as before. A topic whose title is longer than
-    slugify's limit can so keep the folder an editor named for its whole title. The run stops on a name that is no
+    slugify's limit can so keep the folder an editor made for its whole title; the folder must exist (missing_folders,
+    which the sync and the batch check before they write). The run stops on a name that is no
     slug, a part's or a folder page's, or longer than a folder name can be; on placements of one topic that name
     different folders; on a name that another topic of the field has or would be numbered to (its title's slug, or
     that slug and a number), as two topics would then share or swap a folder; on a folder in a subject's
@@ -488,21 +486,14 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     return found
 
 
-def occupied_folders(folders: dict[tuple[str, str], str], exists, parts, retired=frozenset()) -> list[str]:
-    """What keeps a folder a placement names (*folders*, topic_folders) from being made: its address `<to>/<folder>`,
-    right in the field or in one of the field's parts (*parts* giving them by path from the roadmap), where a page
-    `<folder>.md` is (*exists* telling whether a file is, by path from the roadmap) or that the card move ledger records
-    as left (*retired*). A folder takes no such address (sync_wiki.apply_declarations), so the topic's pages would go
-    in the field instead."""
-    problems = []
-    for (to, title), folder in sorted(folders.items()):
-        for spot in [f"{to}/{folder}", *(f"{part}/{folder}" for part in parts(to))]:
-            if exists(f"{spot}.md") or spot in retired:
-                problems.append(f"topic {title!r} in {to} names the folder {folder!r}, but {spot} "
-                                + ("is a page's address (" + spot + ".md)" if exists(f"{spot}.md") else
-                                   "is an address the card move ledger records as left")
-                                + ": name another folder")
-    return problems
+def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, parts) -> list[str]:
+    """The folders the placements name (*folders*, topic_folders) that are no existing folder of their field: a
+    placement names only a folder an editor made, with its folder page, right in the field or in one of its parts
+    (*parts* giving them, *has_folder_page* telling whether a folder, by path from the roadmap, has its README.md)."""
+    return [f"topic {title!r} in {to} names the folder {folder!r}, which is no folder of {to} with its folder page: "
+            "a placement names only a folder that exists"
+            for (to, title), folder in sorted(folders.items())
+            if not any(has_folder_page(f"{spot}/{folder}") for spot in [to, *parts(to)])]
 
 
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:
@@ -1065,14 +1056,10 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
     folders = topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
     for (to, title), members in topics.items():
         at[to.split("/", 1)[1]].append(topic_node(title, members, folders.get((to, title))))
-    reserved: dict[str, set[str]] = defaultdict(set)
-    for (to, _), folder in folders.items():
-        reserved[to.split("/", 1)[1]].add(folder)
 
-    def page(spec: dict, children: list, key: str) -> Container:
+    def page(spec: dict, children: list) -> Container:
         node = chunk(spec["title"], spec["slug"], namesake_first(spec["title"], children), ranges=False)
         node.prose = spec["description"]
-        node.reserved = frozenset(reserved.get(key, ()))
         return node
 
     fields = []
@@ -1082,10 +1069,10 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
         for sub in spec["subfields"]:
             members = dependency_order(sorted(at.pop(f"{spec['slug']}/{sub['slug']}", []), key=lambda node: node.title.casefold()))
             if members:
-                inner.append(page(sub, members, f"{spec['slug']}/{sub['slug']}"))
+                inner.append(page(sub, members))
         inner += dependency_order(sorted(at.pop(spec["slug"], []), key=lambda node: node.title.casefold()))
         if inner:
-            fields.append(page(spec, inner, spec["slug"]))
+            fields.append(page(spec, inner))
     if at:
         raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: {subject} places topics in unknown fields {sorted(at)}")
     return Container(entry["title"], subject, fields, prose=entry["description"])
@@ -1111,14 +1098,11 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
                     seen.add(id(other))
 
 
-def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None,
-                 reserved: frozenset[str] = frozenset()) -> None:
+def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another. A folder a placement
-    names keeps its name, and no other child takes a name its field reserves for one
-    (Container.reserved; *reserved*, the field's, for its parts)."""
-    reserved = reserved | node.reserved
+    name), so reordering siblings never hands its URL to another, and a folder a
+    placement names keeps its name (Container.named)."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1133,7 +1117,6 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
         if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
             staying.add(id(child))
-    taken |= reserved
     for child in node.children:
         if id(child) not in staying:
             base, number = child.slug, 1
@@ -1142,8 +1125,7 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
                 child.slug = f"{base}-{number}"
             taken.add(child.slug)
         if isinstance(child, Container):
-            part = not child.named and re.fullmatch(r"part-\d+", child.slug) is not None
-            assign_paths(child, directory / child.slug, kept, reserved if part else frozenset())
+            assign_paths(child, directory / child.slug, kept)
         else:
             child.path = directory / f"{child.slug}.md"
 
