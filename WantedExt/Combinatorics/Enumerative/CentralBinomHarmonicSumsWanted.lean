@@ -72,29 +72,6 @@ public theorem_wanted centralBinomPowSum_oddHarmonic_recursion (n : ℕ) :
                 centralBinomPowSum oddHarmonic (r - j) n
 
 
-/-- **Odd harmonic central binomial sums via r-Stirling numbers.** For natural numbers $n$ and
-$r$, let $O_m = \sum_{i=1}^{m} 1/(2i-1)$ be the odd harmonic numbers, ${a \brace b}_s$ the
-r-Stirling numbers of the second kind, and $S_r^O(n) = \sum_{k=0}^{n} \binom{2k}{k} 4^{-k} k^r O_k$,
-with $0^0 = 1$. Then
-$$S_r^O(n) = \frac{1}{4^n} \sum_{k=0}^{\min(r,n)} (-1)^k k! {r+n-k \brace n}_{n-k} 4^k
-\binom{2n+1}{2k+1} \binom{2(n-k)}{n-k} \binom{n}{k}^{-1} (O_{n+1} - O_{k+1}).$$
-Moreover $S_0^O(n) = (2n+1) \binom{2n}{n} 4^{-n} (O_{n+1} - 1)$ and
-$S_1^O(n) = \frac{n(2n+1)}{3} \binom{2n}{n} 4^{-n} \big(O_{n+1} - \frac{1}{3}\big)$.
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 2 (`integers-2026-A109-prop-2`). -/
-public theorem_wanted centralBinomPowSum_oddHarmonic_eq_rStirling (n r : ℕ) :
-    centralBinomPowSum oddHarmonic r n =
-        1 / 4 ^ n * ∑ k ∈ range (min r n + 1),
-          (-1) ^ k * k.factorial * (rStirlingSecond (r + (n - k)) n (n - k) : ℚ) * 4 ^ k *
-            ((2 * n + 1).choose (2 * k + 1) : ℚ) * ((n - k).centralBinom : ℚ) /
-              (n.choose k : ℚ) * (oddHarmonic (n + 1) - oddHarmonic (k + 1)) ∧
-      centralBinomPowSum oddHarmonic 0 n =
-        (2 * n + 1) * (n.centralBinom : ℚ) / 4 ^ n * (oddHarmonic (n + 1) - 1) ∧
-      centralBinomPowSum oddHarmonic 1 n =
-        n * (2 * n + 1) / 3 * (n.centralBinom : ℚ) / 4 ^ n * (oddHarmonic (n + 1) - 1 / 3)
-
 /-- **Central binomial sums weighted by $1 - O_{k-1}$, in r-Stirling form.** Let
 $O_m = \sum_{j=1}^{m} \frac{1}{2j-1}$ be the odd harmonic numbers (so $O_0 = 0$) and let
 ${a \brace b}_c$ denote the r-Stirling numbers of the second kind. For all natural numbers $n$ and
