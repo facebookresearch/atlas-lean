@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.CochainComplex.BinaryTensorPower
+import Mathlib.Algebra.Homology.Additive
 import MathlibExt.CategoryTheory.Monoidal.TensorPowers
 import MathlibExt.CategoryTheory.DGSource.CochainTensorDifferential
 import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
@@ -89,19 +90,29 @@ private def input : P1.X 0 :=
 
 private lemma componentDetector_value (x : ℤ × ℤ) :
     componentDetector.hom (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x) = x.1 := by
-  change (TensorProduct.lid ℤ ℤ)
-    (TensorProduct.map unitCoordinate.hom.hom (LinearMap.fst ℤ ℤ ℤ)
-      (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x)) = x.1
-  have hc : unitCoordinate.hom.hom (unitCoordinate.inv.hom (1 : ℤ)) = 1 :=
+  let u : I.X 0 ⟶ Z := unitCoordinate.hom
+  let v : K.X 0 ⟶ Z := ModuleCat.ofHom (LinearMap.fst ℤ ℤ ℤ)
+  let l : Z ⊗ Z ⟶ Z := (λ_ Z).hom
+  have ht : (u ⊗ₘ v).hom (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x) =
+      u.hom (unitCoordinate.inv.hom 1) ⊗ₜ[ℤ] v.hom x :=
+    ModuleCat.MonoidalCategory.tensorHom_tmul u v (unitCoordinate.inv.hom 1) x
+  have hu : u.hom (unitCoordinate.inv.hom (1 : ℤ)) = 1 :=
     ModuleCat.hom_inv_apply unitCoordinate 1
-  erw [TensorProduct.map_tmul, hc]
-  simpa only [one_smul] using (TensorProduct.lid_tmul (R := ℤ) (M := ℤ) x.1 (1 : ℤ))
+  have hv : v.hom x = x.1 := rfl
+  have hp : (u ⊗ₘ v).hom (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x) =
+      (1 : ℤ) ⊗ₜ[ℤ] x.1 :=
+    ht.trans (congrArg₂ (fun a b : Z => a ⊗ₜ[ℤ] b) hu hv)
+  have hl : l.hom ((1 : ℤ) ⊗ₜ[ℤ] x.1) = x.1 :=
+    (ModuleCat.MonoidalCategory.leftUnitor_hom_apply (M := Z) (1 : ℤ) x.1).trans
+      (one_smul ℤ x.1)
+  change l.hom ((u ⊗ₘ v).hom (unitCoordinate.inv.hom 1 ⊗ₜ[ℤ] x)) = x.1
+  exact (congrArg l.hom hp).trans hl
 
 private lemma detector_ι : HomologicalComplex.ιTensorObj I K 0 0 0 rfl ≫ detector =
     componentDetector := by
   dsimp only [detector]
   rw [HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [selectedDetector, dif_pos rfl, eqToHom_refl, Category.id_comp]
+  simp [selectedDetector]
 
 private lemma detector_point (x : ℤ × ℤ) :
     detector.hom ((HomologicalComplex.ιTensorObj I K 0 0 0 rfl).hom
