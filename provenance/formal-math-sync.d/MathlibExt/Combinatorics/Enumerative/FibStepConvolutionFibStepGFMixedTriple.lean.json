@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionFibStepGFMixedTriple.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11d4bb6170c5ba70cf0c4ca22f77283b3c293bca66e91e4d48db90637a3acadd", "rationale": "Move the statement and docstring of compProdSum_fibStep_triple from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean into the mixed-triple generating-function module and prove it by extracting coefficients."}
+  ]
+}
