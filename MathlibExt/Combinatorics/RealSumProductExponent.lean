@@ -54,11 +54,22 @@ sumset and $AA = \{ab : a, b \in A\}$ is the product set of $A$. -/
 def sumProductMaxCard (A : Finset ℝ) : ℕ :=
   max (A + A).card (A * A).card
 
+/-- **Computing the maximum sum-product size.** For a finite real set $A$, the maximum
+sum-product size is the larger of the cardinalities of $A+A$ and $AA$. -/
+theorem sumProductMaxCard_eq (A : Finset ℝ) :
+    sumProductMaxCard A = max (A + A).card (A * A).card := rfl
+
 /-- **Sum-product ratio.** For a finite set $A$ of real numbers, the sum-product ratio of $A$ is
 $\log \max(|A+A|, |AA|) / \log |A|$, where $A+A$ and $AA$ are the sumset and the product set of
 $A$. With the conventions $\log 0 = 0$ and $x / 0 = 0$, the ratio is $0$ when $|A| \le 1$. -/
 def sumProductRatio (A : Finset ℝ) : ℝ :=
   Real.log (sumProductMaxCard A : ℝ) / Real.log (A.card : ℝ)
+
+/-- **Computing the sum-product ratio.** For a finite real set $A$, its sum-product ratio is the
+logarithm of its maximum sum-product size divided by $\log |A|$, also for $|A| \le 1$ under
+Lean's conventions for $\log 0$ and division by zero. -/
+theorem sumProductRatio_eq (A : Finset ℝ) :
+    sumProductRatio A = Real.log (sumProductMaxCard A : ℝ) / Real.log (A.card : ℝ) := rfl
 
 /-- **Sum-product ratios at a fixed cardinality.** For a finite set $A \subset \mathbb{R}$ write
 $A + A$ and $AA$ for the sets of all sums $a + b$ and all products $ab$ with $a, b \in A$. For a
@@ -85,7 +96,7 @@ private theorem fixedCardinalityRatios_finite (n : ℕ) :
       simpa [hA] using (Finset.card_add_le (s := A) (t := A)))),
       Finset.mem_range.mpr (Nat.lt_succ_of_le (by
         simpa [hA] using (Finset.card_mul_le (s := A) (t := A))))⟩
-  · simp [value, sumProductRatio, sumProductMaxCard, hA]
+  · simp [value, sumProductRatio_eq, sumProductMaxCard_eq, hA]
 
 private theorem fixedCardinalityRatios_nonempty (n : ℕ) :
     (fixedCardinalityRatios n).Nonempty := by
@@ -126,6 +137,12 @@ theorem sumProductLevelMinimum_isLeast (n : ℕ) :
       (fixedCardinalityRatios_nonempty n)
       (fixedCardinalityRatios_bddBelow n)
 
+/-- **A level minimum is no greater than the ratio of a set at that level.** For every finite
+real set $A$, the level minimum at $|A|$ is at most the sum-product ratio of $A$. -/
+theorem sumProductLevelMinimum_le_sumProductRatio (A : Finset ℝ) :
+    sumProductLevelMinimum A.card ≤ sumProductRatio A :=
+  (sumProductLevelMinimum_isLeast A.card).2 ⟨A, rfl, rfl⟩
+
 /-- **The sum-product ratio is nonnegative.** For every nonempty finite set $A$ of real numbers,
 the sum-product ratio $\log \max(|A+A|, |AA|) / \log |A|$ is at least $0$, where $A+A$ and $AA$
 are the sumset and the product set of $A$, and the ratio is taken to be $0$ when $|A| = 1$
@@ -158,7 +175,7 @@ theorem sumProductRatio_le_two (A : Finset ℝ) (hA : 2 ≤ A.card) :
     exact max_le Finset.card_add_le Finset.card_mul_le
   have hmaxle : (sumProductMaxCard A : ℝ) ≤ A.card * A.card := by
     exact_mod_cast hmaxleNat
-  rw [sumProductRatio, div_le_iff₀ (Real.log_pos hAone)]
+  rw [sumProductRatio_eq, div_le_iff₀ (Real.log_pos hAone)]
   calc
     Real.log (sumProductMaxCard A : ℝ) ≤ Real.log ((A.card : ℝ) * A.card) :=
       Real.log_le_log hmaxpos hmaxle
@@ -186,9 +203,8 @@ theorem sumProductLevelMinimum_le_two (n : ℕ) (hn : 2 ≤ n) :
   let A : Finset ℝ :=
     (Finset.range n).map (Nat.castEmbedding : ℕ ↪ ℝ)
   have hcard : A.card = n := by simp [A]
-  have hmem : sumProductRatio A ∈ fixedCardinalityRatios n :=
-    ⟨A, hcard, rfl⟩
-  exact ((sumProductLevelMinimum_isLeast n).2 hmem).trans
+  rw [← hcard]
+  exact (sumProductLevelMinimum_le_sumProductRatio A).trans
     (sumProductRatio_le_two A (hcard.symm ▸ hn))
 
 /-- **The sum-product level minima eventually lie in $[0, 2]$.** For a finite set
@@ -254,6 +270,15 @@ def HasUniformSumProductLowerGrowth (s : ℝ) : Prop :=
         A.Nonempty →
           K * Real.rpow (A.card : ℝ) (s - ε) ≤ (sumProductMaxCard A : ℝ)
 
+/-- **A uniform growth rate gives a positive constant for every positive loss.** If $s$ has
+uniform sum-product lower growth and $\varepsilon > 0$, some $K > 0$ satisfies
+$K |A|^{s-\varepsilon} \le \max(|A+A|, |AA|)$ for every nonempty finite real set $A$. -/
+theorem HasUniformSumProductLowerGrowth.exists_constant {s : ℝ}
+    (hs : HasUniformSumProductLowerGrowth s) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧ ∀ A : Finset ℝ, A.Nonempty →
+      K * (A.card : ℝ) ^ (s - ε) ≤ (sumProductMaxCard A : ℝ) :=
+  hs ε hε
+
 /-- **Statement of the uniform-growth characterization of the real sum-product exponent.** For a
 finite set $A \subset \mathbb{R}$ write $A + A$ and $AA$ for the sets of all sums $a + b$ and all
 products $ab$ with $a, b \in A$, and let the real sum-product exponent $C_{84b}$ be the limit
@@ -299,7 +324,7 @@ private theorem hasUniformSumProductLowerGrowth_exponent :
     apply (mul_le_of_le_one_left (Real.rpow_nonneg (by positivity) t)
       (inv_le_one_of_one_le₀ hB)).trans
     apply (card_rpow_le_maxCard_iff h₂ t).2
-    exact hmin.le.trans ((sumProductLevelMinimum_isLeast A.card).2 ⟨A, rfl, rfl⟩)
+    exact hmin.le.trans (sumProductLevelMinimum_le_sumProductRatio A)
   · have hmax : (1 : ℝ) ≤ sumProductMaxCard A := by exact_mod_cast one_le_sumProductMaxCard hA
     refine le_trans ?_ hmax
     apply (inv_mul_le_one₀ (zero_lt_one.trans_le hB)).2
@@ -313,7 +338,7 @@ private theorem le_sumProductExponent_of_uniformGrowth {s : ℝ}
   intro t ht
   let δ := (s - t) / 2
   have hδ : 0 < δ := half_pos (sub_pos.mpr ht)
-  obtain ⟨K, hK, hbound⟩ := hs δ hδ
+  obtain ⟨K, hK, hbound⟩ := hs.exists_constant hδ
   -- Eventually n^δ absorbs the reciprocal of the uniform constant.
   have hgrow : Tendsto (fun n : ℕ => (n : ℝ) ^ δ) atTop atTop :=
     (tendsto_rpow_atTop hδ).comp tendsto_natCast_atTop_atTop
@@ -328,6 +353,12 @@ private theorem le_sumProductExponent_of_uniformGrowth {s : ℝ}
     _ = K * (A.card : ℝ) ^ (s - δ) := by
       rw [mul_assoc, ← Real.rpow_add hpos, show δ + t = s - δ by dsimp [δ]; ring]
     _ ≤ sumProductMaxCard A := hbound A hA
+
+/-- **The greatest uniform lower growth rate.** The real sum-product exponent has uniform
+sum-product lower growth, and no real number larger than the exponent has that property. -/
+theorem isGreatest_hasUniformSumProductLowerGrowth :
+    IsGreatest {s : ℝ | HasUniformSumProductLowerGrowth s} sumProductExponent :=
+  ⟨hasUniformSumProductLowerGrowth_exponent, fun _ hs => le_sumProductExponent_of_uniformGrowth hs⟩
 
 /--
 **The real sum-product exponent is the largest uniform growth rate.** For a finite set
@@ -363,7 +394,7 @@ Moved from `OpenConjectures/Combinatorics/RealSumProductExponent`.
 -/
 public theorem epsilonUniformLowerGrowthCharacterization_holds :
     epsilonUniformLowerGrowthCharacterization :=
-  ⟨hasUniformSumProductLowerGrowth_exponent, fun _ hs => le_sumProductExponent_of_uniformGrowth hs⟩
+  isGreatest_hasUniformSumProductLowerGrowth
 
 /-- **Statement of the Erdős–Szemerédi conjecture for real sets.** For a finite set
 $A \subset \mathbb{R}$ write $A + A$ and $AA$ for the sets of all sums $a + b$ and all products
@@ -567,6 +598,13 @@ public theorem solymosiFourThirdsLowerBound_holds : solymosiFourThirdsLowerBound
     _ ≤ 1296 * M * M ^ 2 * (Real.log 2 / 1296 * (A.card : ℝ) ^ δ) := by gcongr
     _ = M ^ 3 * (Real.log 2 * (A.card : ℝ) ^ δ) := by ring
 
+/-- **The real sum-product exponent lies in $[4/3, 2]$.** The lower endpoint is Solymosi's
+bound, and the upper endpoint follows from the quadratic bound on the cardinalities of the
+sumset and product set of any finite real set. -/
+theorem sumProductExponent_mem_Icc_four_thirds_two :
+    sumProductExponent ∈ Set.Icc ((4 : ℝ) / 3) 2 :=
+  ⟨solymosiFourThirdsLowerBound_holds, erdosSzemerediHistoricalUpperBound_holds⟩
+
 /-- **Statement of the Rudnev–Stevens lower bound.** The proposition that the real sum-product
 exponent is at least $1558/1167 = 4/3 + 2/1167$. -/
 def rudnevStevensLowerBound : Prop :=
@@ -616,6 +654,7 @@ Moved from `OpenConjectures/Combinatorics/RealSumProductExponent`.
 -/
 public theorem elekesLowerBound_holds : elekesLowerBound := by
   change (5 : ℝ) / 4 ≤ sumProductExponent
-  exact (show (5 : ℝ) / 4 ≤ 4 / 3 by norm_num).trans solymosiFourThirdsLowerBound_holds
+  exact (show (5 : ℝ) / 4 ≤ 4 / 3 by norm_num).trans
+    sumProductExponent_mem_Icc_four_thirds_two.1
 
 end MathlibExt.Combinatorics.RealSumProductExponentWanted
