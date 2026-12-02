@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumTribTetraPenta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a144740ff1fb923109956b26649f9cbaae37a30b2521f3df9454c200b6e0ea4", "rationale": "Move the statement and docstring of two_mul_compProdSum_trib_tetra_penta from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean into a result-specific module and prove it."}
+  ]
+}
