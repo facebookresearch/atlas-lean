@@ -57,4 +57,4 @@ linkage classes, for all real rate constants and concentrations.
 
 ## Related topics
 
-- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/README.md): linkage classes and the deficiency-zero theorem: for a weakly reversible network of deficiency zero with finitely many species and reactions, every choice of positive rate constants gives exactly one positive equilibrium in each positive stoichiometric compatibility class.
+- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/README.md): linkage classes and the deficiency-zero theorem: for a weakly reversible network of deficiency zero with finitely many species and reactions, every choice of positive rate constants gives exactly one positive equilibrium in each positive stoichiometric compatibility class.
