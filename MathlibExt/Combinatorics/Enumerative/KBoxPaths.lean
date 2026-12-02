@@ -220,6 +220,21 @@ Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Section 2. -/
 public def augmentedKDyckPaths (k n : ℕ) : Finset (List SkewDyckStep) :=
   (kDyckWords k n).image (augmentKDyckWord k)
 
+/-- **The augmented $k$-Dyck paths of size zero.** For every `k`, the empty word is the only
+augmented `k`-Dyck path of size zero. -/
+public theorem augmentedKDyckPaths_zero (k : ℕ) : augmentedKDyckPaths k 0 = {[]} := by
+  have h : kDyckWords k 0 = {[]} := by
+    ext w
+    simp only [kDyckWords, Nat.mul_zero, Finset.mem_filter, Finset.mem_image,
+      Finset.mem_univ, true_and, List.ofFn_zero, Finset.mem_singleton]
+    constructor
+    · rintro ⟨⟨_, hw⟩, _⟩
+      exact hw.symm
+    · rintro rfl
+      exact ⟨⟨Fin.elim0, rfl⟩, by simp [IsKDyckWord], rfl⟩
+  rw [augmentedKDyckPaths, h, Finset.image_singleton]
+  rfl
+
 /-- **Returns of a skew Dyck word.** Read a word $w$ over the skew Dyck steps $U = (1,1)$,
 $D = (1,-1)$ and $L = (-1,-1)$ as a lattice path starting at the origin. The number of returns of
 $w$ is the number of steps of $w$ that end on the $x$-axis, that is, the number of nonempty

@@ -25,6 +25,8 @@ $$E[F_{ST}] = 1 - \frac1L\sum_{j=1}^{n-K}\rho_j^2(Z^{S,sc}), \qquad E[D_{ST}] = 
 ## Depends on
 
 - [Column-centred genotype matrix](../../coalescence-times-f-statistics-and-pca/centered.md)
+- [Mean within-subpopulation heterozygosity](../../patterson-s-f-statistics/het-sub.md)
+- [Total heterozygosity of the pooled population](../../patterson-s-f-statistics/het-total.md)
 
 ## Proof depends on
 

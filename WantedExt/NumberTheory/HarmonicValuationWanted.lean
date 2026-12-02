@@ -18,34 +18,8 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- `E_k(n, N)`: the `k`-th elementary symmetric function of
-`1/(n - N + 1), 1/(n - N + 2), …, 1/n` (the paper's `E_k(n, am)` with
-`N = am`).
 
-Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
-Numbers*, INTEGERS 24 (2024), Article A27, Section 4, equation (4.1). -/
-public def harmonicElemSymm (n N k : ℕ) : ℚ :=
-  ∑ s ∈ (Finset.Ioc (n - N) n).powersetCard k, ∏ i ∈ s, (1 / i : ℚ)
 
-/-- `E_1(2, 2) = H_2 = 3/2` and `E_2(2, 2) = 1/2`.
-
-Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
-Numbers*, INTEGERS 24 (2024), Article A27, Section 4 (`E_1(n, am) = H_n - H_{n-am}`). -/
-public theorem harmonicElemSymm_two_two :
-    harmonicElemSymm 2 2 1 = 3 / 2 ∧ harmonicElemSymm 2 2 2 = 1 / 2 := by
-  constructor <;> decide +kernel
-
-/-- For `1 ≤ k ≤ n`: `E_k(n, n) = |s(n + 1, k + 1)| / n!` (unsigned Stirling
-numbers of the first kind) and the trivial bound
-`ν₂(E_k(n, n)) ≥ -k ⌊log₂ n⌋` (4.2).
-
-Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
-Numbers*, INTEGERS 24 (2024), Article A27, Section 4 preamble to Lemma 2 (the corpus record
-labelled Theorem 7). -/
-public theorem_wanted harmonicElemSymm_self_eq_and_padicValRat_ge (n k : ℕ) (hk : 1 ≤ k)
-    (hkn : k ≤ n) :
-    harmonicElemSymm n n k = (Nat.stirlingFirst (n + 1) (k + 1) : ℚ) / (n.factorial : ℚ) ∧
-      -((k : ℤ) * Nat.log 2 n) ≤ padicValRat 2 (harmonicElemSymm n n k)
 
 /-- **Lemma 2**: for `1 ≤ k ≤ n`,
 `ν₂(E_k(n, n)) ≥ ∑_{i=1}^k (-⌊log₂ n⌋ + ⌊log₂ i⌋)
