@@ -7,3 +7,4 @@
 - [Erdős Problem 851 is true](statement-holds.md)
 - [Odd integers not of the form p + 2^k](odd-integers-not-of-the-form-p-2-k/README.md)
 - [Powers of two plus integers with few prime factors](powers-of-two-plus-integers-with-few-prime-facto/README.md)
+- [Erdős Problem 236 (representations as a prime plus a power of two)](sublogarithmic-prime-plus-power-of-two-count.md)

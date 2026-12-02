@@ -23,3 +23,4 @@
 - [Heilbronn triangle](heilbronn-triangle/README.md)
 
 - [Diameters of simple rational polytopes](diameters-of-simple-rational-polytopes/README.md)
+- [Erdős Problem 212 (dense planar sets with rational distances)](dense-plane-sets-with-rational-distances.md)

@@ -19,3 +19,4 @@
 - [Tails that are pseudo-greedy expansions](exists-tail-eq-pseudo-greedy-expansion.md)
 - [Erdős–Straus and Badea criterion for the Sylvester recurrence](eventually-sylvester-recurrence-of-ratio.md)
 - [Koizumi's conjecture is equivalent to the Erdős–Graham question](pseudo-greedy-conjecture-iff-erdos-graha.md)
+- [Erdős Problem 243 (rational reciprocal sums of near-Sylvester sequences)](rational-reciprocal-sums-force-eventual-sylvester-recurrence.md)
