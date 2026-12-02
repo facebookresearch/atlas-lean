@@ -49,7 +49,7 @@ example : ∃ p q : {v : Fin 2 → ℕ // SlowANimReduced {1, 2} v},
     funext i
     exact (Nat.eq_zero_of_le_zero (slowANimReduction_le {1, 2} q i)).symm
   exact ⟨⟨p, hp⟩, ⟨q, slowANimReduced_zero {1, 2}⟩, rfl, rfl,
-    slowANimReducedGraphMove_of_mem one_token_moves_to_zero hq,
+    ⟨_, one_token_moves_to_zero, hq⟩,
     not_slowANimReducedGraphMove_zero _, slowANimIsP_iff.mpr (slowANim_isP_zero 2 {1, 2})⟩
 
 -- Removing the last token leaves no unplayable tokens, so the reduction is still [0, 1].

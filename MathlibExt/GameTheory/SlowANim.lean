@@ -401,15 +401,6 @@ public def SlowANimReducedGraphMove {n : ℕ} (A : Finset ℕ)
     (x y : {p : Fin n → ℕ // SlowANimReduced A p}) : Prop :=
   ∃ q ∈ slowANimMoves A x.1, y.1 = slowANimReduction A q
 
-/-- **An ordinary option gives a playable move.** For reduced positions `x` and `y` in
-Slow $A$-Nim, an ordinary option `q` of `x` whose reduction is `y` gives an adjusted move
-from `x` to `y`. -/
-public theorem slowANimReducedGraphMove_of_mem {n : ℕ} {A : Finset ℕ}
-    {x y : {p : Fin n → ℕ // SlowANimReduced A p}} {q : Fin n → ℕ}
-    (hq : q ∈ slowANimMoves A x.1) (hy : y.1 = slowANimReduction A q) :
-    SlowANimReducedGraphMove A x y :=
-  ⟨q, hq, hy⟩
-
 /-- **The empty position is terminal in the playable game graph.** For every $n$ and every finite
 set $A$ of natural numbers, the position of Slow$A$-Nim $\mathrm{SN}(n, A)$ with all $n$ stacks
 empty has no move to any position in the playable game graph of $\mathrm{SN}(n, A)$.
