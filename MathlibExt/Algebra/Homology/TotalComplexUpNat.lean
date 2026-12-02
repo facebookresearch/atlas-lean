@@ -79,7 +79,7 @@ the fiber over n of the total-shape projection for two nonnegative cochain direc
 theorem upNatTotalFiberSetFinite (n : ℕ) :
     (ComplexShape.π (up ℕ) (up ℕ) (up ℕ) ⁻¹' ({n} : Set ℕ)).Finite := by
   change (ComplexShape.π (down ℕ) (down ℕ) (down ℕ) ⁻¹' ({n} : Set ℕ)).Finite
-  letI := downNatTotalFiberFinite n
+  let _ := downNatTotalFiberFinite n
   exact Set.toFinite _
 
 /-- For n ∈ ℕ, the fiber of the nonnegative cochain total projection (p,q) ↦ p+q over {n} is a

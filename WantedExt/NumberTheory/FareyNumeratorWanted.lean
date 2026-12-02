@@ -97,21 +97,4 @@ theorem_wanted fareyRank_inv_add_lcm (c k p : ℕ)
           ((p * L : ℕ) : ℚ) = A
 
 
-/-- **Corollary 8**, first part: for odd `k` with
-`n ≥ k > 2`, with `q = ⌊2n/k⌋`,
-`I_n(2/k) = n ∑_{j ≤ q} φ(j)/j - (k/2) Φ(q)
-  - ∑_{j ≤ q} ∑_{d ∣ j} μ(d) {n/d}`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 8. -/
-theorem_wanted fareyRank_two_div_formula (k n : ℕ)
-    (hk : Odd k) (hk2 : 2 < k) (hkn : k ≤ n) :
-    (fareyRank n (2 / (k : ℚ)) : ℚ) =
-      (n : ℚ) * ∑ j ∈ Finset.Icc 1 (2 * n / k), (Nat.totient j : ℚ) / j -
-        (k : ℚ) / 2 * ∑ j ∈ Finset.Icc 1 (2 * n / k), (Nat.totient j : ℚ) -
-        ∑ j ∈ Finset.Icc 1 (2 * n / k), ∑ d ∈ j.divisors,
-          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
-
-
 end MathlibExt.NumberTheory.FareyNumeratorWanted
