@@ -14,14 +14,28 @@ import Mathlib.Data.Int.Interval
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Topology.Instances.ZMod
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
+import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 
 /-!
-# Odd arguments of the designated-summand partition function
+# Odd designated-summand partition counts
 
 The counts at `4n + 3`, `6n + 3` and `6n + 5` are divisible by four. Modulo four,
 Jacobi's cube identity expresses `fₖ³` as a sum over triangular numbers. Writing
 `T(z) = 2z² + z` for their bilateral enumeration, we split `T(x) + 3T(y)` by parity.
 After cancellation of Euler factors the odd part of the counting series is `X * f₁₂²`.
+Over the integers, the reciprocal `f₁ * f₃` dissection gives product formulas for the
+series of counts at `2n` and `2n + 1`.
+
+## References
+
+* James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
+  Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, pp. 1–17,
+  Equation (1) and Lemma 3 (p. 3), Theorem 3 (p. 4), and Corollary 1 (p. 6).
+* G. E. Andrews, R. P. Lewis, and J. Lovejoy, *Partitions with designated summands*,
+  Acta Arithmetica 105 (2002), no. 1, pp. 51–66, Theorem 21, the original dissection.
+* M. D. Hirschhorn, *The Power of q, a Personal Journey*, Developments in Mathematics 49,
+  Springer (2017), Equation (30.12.3), the reciprocal dissection used here as
+  `one_div_f1_f3_two_dissection` from `SignedEulerProduct`.
 -/
 
 open PowerSeries
@@ -90,6 +104,86 @@ theorem oddDesignatedSummandsCount_zero : oddDesignatedSummandsCount 0 = 1 := by
     constantCoeff_qEulerProduct (by norm_num : 1 ≤ 4),
     constantCoeff_qEulerProduct (by norm_num : 1 ≤ 6), one_pow, one_mul] at h
   simpa using h
+
+local notation "σ" => expand 2 two_ne_zero
+
+/-- **The 2-dissection of the generating function of $\mathrm{PD}_2$.** Write $\mathrm{PD}_2(m)$ for
+the number of partitions of $m$ with designated summands in which every part is odd, and write
+$f_k = \prod_{j \ge 1} (1 - q^{kj})$ for the Euler product. In the ring of integer power series in
+$q$, $f_1^2 f_3^2 f_{12}^2 \sum_{n \ge 0} \mathrm{PD}_2(2n) q^n = f_4^2 f_6^4$ and
+$f_1^4 f_4^2 f_6^2 \sum_{n \ge 0} \mathrm{PD}_2(2n + 1) q^n = f_2^6 f_{12}^2$.
+
+These are $\sum_{n} \mathrm{PD}_2(2n) q^n = f_4^2 f_6^4 / (f_1^2 f_3^2 f_{12}^2)$ and
+$\sum_{n} \mathrm{PD}_2(2n + 1) q^n = f_2^6 f_{12}^2 / (f_1^4 f_4^2 f_6^2)$ with denominators
+cleared.
+
+Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
+Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 3
+(`integers-2024-A16-thm-3`). -/
+theorem oddDesignatedSummandsCount_two_dissection :
+    𝔣 1 ^ 2 * 𝔣 3 ^ 2 * 𝔣 12 ^ 2 *
+        PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n)) =
+      𝔣 4 ^ 2 * 𝔣 6 ^ 4 ∧
+    𝔣 1 ^ 4 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 *
+        PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n + 1)) =
+      𝔣 2 ^ 6 * 𝔣 12 ^ 2 := by
+  let A := 𝔣 1 ^ 2 * 𝔣 3 ^ 2 * 𝔣 12 ^ 2
+  let B := 𝔣 1 ^ 4 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2
+  let C := 𝔣 4 ^ 2 * 𝔣 6 ^ 4
+  let D := 𝔣 2 ^ 6 * 𝔣 12 ^ 2
+  let G := PowerSeries.mk oddDesignatedSummandsCount
+  let E := PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n))
+  let O := PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n + 1))
+  have hunit (k : ℕ) (hk : 0 < k) : IsUnit (𝔣 k) := by
+    rw [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
+    exact isUnit_one
+  have hexpand (k : ℕ) : σ (𝔣 (k + 1)) = 𝔣 (2 * (k + 1)) := by
+    rw [qEulerProduct_eq_expand (k + 1) (by omega),
+      qEulerProduct_eq_expand (2 * (k + 1)) (by omega), expand_mul]
+  -- Multiply the reciprocal dissection by the generating function, clearing denominators.
+  have hscaled : σ (A * B) * G = σ (C * B) + X * σ (D * A) := by
+    dsimp only [A, B, C, D]
+    simp only [map_mul, map_pow, hexpand, Nat.reduceAdd, Nat.reduceMul]
+    apply ((hunit 4 (by decide)).mul ((hunit 6 (by decide)).pow 2)).mul_right_cancel
+    have hg : 𝔣 1 * 𝔣 3 * 𝔣 12 * G = 𝔣 4 * 𝔣 6 ^ 2 :=
+      oddDesignatedSummandsCount_generatingFunction
+    linear_combination (𝔣 2 ^ 2 * 𝔣 12 * G) * one_div_f1_f3_two_dissection +
+      (𝔣 2 ^ 4 * 𝔣 8 ^ 4 * 𝔣 12 ^ 6 + X * 𝔣 2 ^ 2 * 𝔣 4 ^ 6 * 𝔣 6 ^ 2 *
+        𝔣 24 ^ 4) * hg
+  have heven (U V : ℤ⟦X⟧) (n : ℕ) : coeff (2 * n) (σ U + X * σ V) = coeff n U := by
+    rw [map_add, coeff_expand_mul]
+    cases n with
+    | zero => rw [Nat.mul_zero, coeff_zero_X_mul, add_zero]
+    | succ n =>
+      rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, coeff_succ_X_mul,
+        coeff_expand_of_not_dvd _ _ _ (by omega), add_zero]
+  have hodd (U V : ℤ⟦X⟧) (n : ℕ) : coeff (2 * n + 1) (σ U + X * σ V) = coeff n V := by
+    rw [map_add, coeff_expand_of_not_dvd _ _ _ (by omega), zero_add, coeff_succ_X_mul,
+      coeff_expand_mul]
+  have hsplit : G = σ E + X * σ O := by
+    ext n
+    by_cases h : n % 2 = 0
+    · rw [show n = 2 * (n / 2) by omega, heven]
+      simp [G, E]
+    · rw [show n = 2 * (n / 2) + 1 by omega, hodd]
+      simp [G, O]
+  have hparts : σ (A * B * E) + X * σ (A * B * O) = σ (C * B) + X * σ (D * A) := by
+    rw [hsplit, mul_add] at hscaled
+    simpa only [map_mul, mul_left_comm _ X] using hscaled
+  change A * E = C ∧ B * O = D
+  constructor
+  · apply (((hunit 1 (by decide)).pow 4).mul ((hunit 4 (by decide)).pow 2) |>.mul
+      ((hunit 6 (by decide)).pow 2)).mul_right_cancel
+    change A * E * B = C * B
+    rw [mul_right_comm A E B]
+    ext n
+    simpa only [heven] using congrArg (coeff (2 * n)) hparts
+  · apply (((hunit 1 (by decide)).pow 2).mul ((hunit 3 (by decide)).pow 2) |>.mul
+      ((hunit 12 (by decide)).pow 2)).mul_right_cancel
+    change B * O * A = D * A
+    rw [mul_right_comm B O A, mul_comm B A]
+    ext n
+    simpa only [hodd] using congrArg (coeff (2 * n + 1)) hparts
 
 end
 
