@@ -29,10 +29,11 @@ finite sets enter the sums, these formulas also apply without enumerating the am
 The score splits into weighted coverage minus a sum of per-gene costs. In particular, unit
 targets and penalties give twice the coverage minus the total number of hits. For pairwise
 disjoint alteration sets the score equals the sum of singleton scores. On a finite gene type,
-an optimal set and a greedy run both exist; for `k > 0` and `-w j ≤ p j`, every greedy output
-scores at least `1/k` times the optimum, and admissible instances attain equality for every
-positive `k`. The objective identity for the hardness reduction is distinct from a proof of
-NP-hardness. The results here are deterministic and make no planted-model recovery claim.
+an optimal set and a greedy run both exist. For `k > 0` and `-w j ≤ p j` at every sample,
+every greedy run starting from the empty set returns a score at least `1/k` times the optimum.
+Admissible instances attain equality for every positive `k`. The objective identity for the
+hardness reduction is distinct from a proof of NP-hardness. The results here are deterministic
+and make no planted-model recovery claim.
 
 ## Reference
 
@@ -165,8 +166,9 @@ theorem targetWeight_isSubmodular (hp : ∀ j, -w j ≤ p j) : IsSubmodular (tar
     (sdiff_subset_sdiff (Subset.rfl : A g ⊆ A g) (biUnion_subset_biUnion_of_subset_left A hST))
     fun j _ _ => (neg_le_iff_add_nonneg').mp (hp j)
 
-/-- For a gene `g ∉ S` and arbitrary real `w, p`, summing the targets after resetting covered
-samples to `-p j` gives exactly the gain from inserting `g` (Algorithm 1's stage score). -/
+/-- For a gene `g ∉ S` and arbitrary real `w, p`, reset each covered sample's target to `-p j`.
+Summing the reset targets over the samples altered in `g` (`j ∈ A g`) gives exactly the gain
+from inserting `g` (Algorithm 1's stage score). -/
 theorem targetWeight_insert_sub_eq_reset {S : Finset G} {g : G} (hg : g ∉ S) :
     targetWeight A w p (insert g S) - targetWeight A w p S =
       ∑ j ∈ A g, if j ∈ coveredSamples A S then -p j else w j := by
