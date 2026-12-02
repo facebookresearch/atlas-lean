@@ -6,6 +6,8 @@
 
 Congruence of planar triangles under rigid motions and a coloring of the whole plane.
 
+- [Rigid motions](../../part-01/platonic-solids-and-regular-polytopes/isom.md): congruent triangles are images of the fixed triangle under these plane motions.
+
 ## Proof depends on
 
 The question does not assume an answer.

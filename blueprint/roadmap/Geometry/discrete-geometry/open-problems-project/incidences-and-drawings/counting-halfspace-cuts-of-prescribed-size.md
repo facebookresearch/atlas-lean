@@ -8,6 +8,8 @@ Related Atlas material: [Point–line duality](../../../../ComputerScience/compu
 
 A finite point set, open halfspaces and the level of a hyperplane arrangement.
 
+- [Hyperplane arrangement](../../../../Combinatorics/partially-ordered-sets/m-bius-algebras-and-flag-vectors/is-hyperplane-arrangement.md): take the field to be the reals for the dual formulation.
+
 ## Proof depends on
 
 The question does not assume an answer.

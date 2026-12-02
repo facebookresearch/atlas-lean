@@ -6,6 +6,8 @@
 
 Finite rectangular tilings, area, perimeter and the coefficient domain for the side lengths.
 
+- [Rectangles of a given area in the plane](../../part-04/monochromatic-rectangles-of-every-area/is-rectangle-of-area.md): apply the positive-area case to every tile.
+
 ## Proof depends on
 
 The question does not assume an answer.

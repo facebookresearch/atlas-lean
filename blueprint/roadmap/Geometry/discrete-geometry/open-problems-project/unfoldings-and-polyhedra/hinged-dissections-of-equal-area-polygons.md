@@ -7,6 +7,7 @@
 ## Depends on
 
 - [Simple polygons](../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)
+- [Rigid motions](../../part-01/platonic-solids-and-regular-polytopes/isom.md): the pieces move rigidly about their hinges.
 
 ## Proof depends on
 

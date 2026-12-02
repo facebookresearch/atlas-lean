@@ -6,6 +6,9 @@
 
 Facets of a closed polyhedral surface together with their edge and vertex incidences.
 
+- [Convex polytope](../../part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): in the convex subquestion only.
+- [Face of a convex polytope](../../part-01/platonic-solids-and-regular-polytopes/is-face.md): for facets of a convex polyhedron, not as a convexity assumption on the general surface.
+
 ## Proof depends on
 
 The question does not assume an answer.

@@ -1,6 +1,6 @@
 # Optimizing a fair partition of a convex polygon
 
-**Question as posed (TOPP 67).** For a given convex polygon and a prescribed positive number of convex pieces of equal area and equal perimeter, how can one find a fair partition minimizing the total length of the cuts, or the sum of the piece perimeters? TOPP also asks about higher-dimensional analogues, and asks for a feasibility test conditional on universal planar existence failing.
+**Question as posed (TOPP 67).** The primary question asks whether every convex polygon admits a partition into $n$ convex pieces of equal area and equal perimeter for every integer $n\ge 1$. Given that a fair partition exists, TOPP also asks how to find one minimizing the total cut length or the sum of the piece perimeters. The entry asks for higher-dimensional analogues and, conditional on a negative answer to planar existence, a test for feasibility.
 
 **Published result.** Akopyan, Avvakumov and Karasev proved planar existence for every number of pieces. That existence theorem is not a minimum-cut algorithm.
 

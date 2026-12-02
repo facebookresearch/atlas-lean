@@ -6,6 +6,9 @@
 
 An abstract polyhedral sphere, an immersion, and gluings of regular solid dodecahedra along facets.
 
+- [Convex polytope](../../part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): for the solid cells, not the possibly self-intersecting surface.
+- [Regular convex polytope](../../part-01/platonic-solids-and-regular-polytopes/is-regular.md): the regular solid dodecahedron.
+
 ## Proof depends on
 
 The question does not assume an answer.

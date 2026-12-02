@@ -5,6 +5,7 @@
 ## Depends on
 
 - [Simple polygons](../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)
+- [Rigid motions](../../part-01/platonic-solids-and-regular-polytopes/isom.md): congruence of the pieces in the unrestricted problem.
 
 ## Proof depends on
 
