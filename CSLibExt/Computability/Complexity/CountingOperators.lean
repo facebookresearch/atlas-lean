@@ -48,9 +48,10 @@ def agreementCount (A : DecisionProblem) (x : List Bool) (m : ℕ) (b : Bool) : 
 def acceptCount (A : DecisionProblem) (x : List Bool) (m : ℕ) : ℕ :=
   agreementCount A x m true
 
-/-- `BP C`: a polynomial number of fair random bits suffices to achieve agreement of at
-least `2/3` on each input via a decision problem in `C`. The integer inequality counts
-agreements out of all `2^m` strings, including the single empty string when `m = 0`. -/
+/-- A language `L` is in `BP C` if there are a polynomial `p` with natural-number coefficients
+and a decision problem `A ∈ C` with the following property. For each input `x`, let `m = p(|x|)`.
+On the canonical encoding of `x` paired with `r`, the answer of `A` equals `L x` for at least
+two thirds of the `2^m` strings `r` of length `m`. At `m = 0` there is one empty string. -/
 def BP (C : DecisionComplexityClass) : DecisionComplexityClass :=
   {L | ∃ p : Polynomial ℕ, ∃ A ∈ C, ∀ x,
     2 * 2 ^ (p.eval x.length) ≤ 3 * agreementCount A x (p.eval x.length) (L x)}
@@ -74,21 +75,26 @@ theorem parity_mono {C D : DecisionComplexityClass} (h : C ⊆ D) : Parity C ⊆
   rintro L ⟨p, A, hA, hL⟩
   exact ⟨p, A, h hA, hL⟩
 
-/-- Every length-`m` string contributes to exactly one of the two answer counts. -/
+/-- The numbers of length-`m` strings on which `A` answers `b` and `!b`, respectively,
+on the canonical encoding of `x` paired with the string, sum to `2^m`. -/
 theorem agreementCount_add_agreementCount_not (A : DecisionProblem) (x : List Bool)
     (m : ℕ) (b : Bool) : agreementCount A x m b + agreementCount A x m (!b) = 2 ^ m := by
   have h := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin m → Bool))) (fun r => seedAnswer A x r = b)
   cases b <;> simpa [agreementCount] using h
 
-/-- With no coins there is exactly one witness, the empty bitstring. -/
+/-- With no coins, the number of length-`0` strings on which `A` answers `b` at `x` is `1`
+if `A` answers `b` on the canonical encoding of `x` paired with the empty string,
+and `0` otherwise. -/
 theorem agreementCount_zero (A : DecisionProblem) (x : List Bool) (b : Bool) :
     agreementCount A x 0 b = if A (bitEncode (x, ([] : List Bool))) = b then 1 else 0 := by
   by_cases h : A (bitEncode (x, ([] : List Bool))) = b <;>
     simp [agreementCount, seedAnswer, h]
 
-/-- A language has a bounded-error witness exactly when it has a witness whose acceptance
-count meets the two-thirds threshold on yes-instances and is at most one third on no-instances. -/
+/-- A language `L` is in `BP C` if and only if there are a polynomial `p` with natural-number
+coefficients and a decision problem `A ∈ C` such that for each input `x`, with `m = p(|x|)`,
+`A` accepts the canonical encoding of `x` paired with at least two thirds of the `2^m` strings
+of length `m` when `L x` is true, and at most one third of those strings when `L x` is false. -/
 theorem mem_bp_iff_acceptCount (C : DecisionComplexityClass) (L : DecisionProblem) :
     L ∈ BP C ↔ ∃ p : Polynomial ℕ, ∃ A ∈ C, ∀ x,
       (L x = true → 2 * 2 ^ (p.eval x.length) ≤ 3 * acceptCount A x (p.eval x.length)) ∧
@@ -115,7 +121,8 @@ theorem mem_bp_iff_acceptCount (C : DecisionComplexityClass) (L : DecisionProble
       omega
     · exact (h x).1 hx
 
-/-- On the empty coin string, odd acceptance is just the decision problem's answer. -/
+/-- With no coins, the accepting count at `x` is odd if and only if `A` accepts the
+canonical encoding of `x` paired with the empty string. -/
 theorem odd_acceptCount_zero_iff (A : DecisionProblem) (x : List Bool) :
     Odd (acceptCount A x 0) ↔ A (bitEncode (x, ([] : List Bool))) = true := by
   rw [acceptCount, agreementCount_zero]
