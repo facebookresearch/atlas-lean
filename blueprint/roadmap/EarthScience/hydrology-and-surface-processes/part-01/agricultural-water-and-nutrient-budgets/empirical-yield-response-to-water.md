@@ -54,7 +54,7 @@ Crop-response parameter estimation, stage-resolved response identification and s
 
 ## Proof depends on
 
-- [Reference, standard-crop and water-stress-adjusted evapotranspiration](reference-and-actual-evapotranspiration.md)
+None.
 
 ## Sources
 

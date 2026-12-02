@@ -6,7 +6,7 @@ Reference evapotranspiration describes demand from a standardized reference surf
 
 Fix one field area $A>0$ in m². Rates are water depths per time over that area, here mm/day. On a time step of length $\Delta t_i>0$ days, use constant representative model coefficients and rates; a rate times $\Delta t_i$ is an amount in mm. For continuously varying inputs, integrate the modeled rate instead.
 
-FAO-56 Chapter 1 defines **reference evapotranspiration** $ET_o\ge0$ using a hypothetical grass reference surface: height 0.12 m, surface resistance 70 s/m, albedo 0.23, extensive, actively growing and well watered. It is standardized climatic demand. This page treats it as an input, not as a measurement of actual ET at the field.
+FAO-56 Chapter 2, “Reference surface”, defines **reference evapotranspiration** $ET_o\ge0$ using a hypothetical grass reference surface: height 0.12 m, surface resistance 70 s/m, albedo 0.23, extensive, actively growing and well watered. It is standardized climatic demand. This page treats it as an input, not as a measurement of actual ET at the field.
 
 **Standard-crop evapotranspiration** $ET_c$ refers to a disease-free, well-fertilized crop on a large field with optimal soil water under the given climate. The single crop coefficient formulation, Chapter 6 equation (58), is
 
@@ -61,5 +61,6 @@ None.
 ## Sources
 
 - Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998), [*Crop Evapotranspiration*, FAO Irrigation and Drainage Paper 56, Chapter 1](https://www.fao.org/4/x0490e/x0490e04.htm): “Evapotranspiration concepts”, reference-crop, standard and non-standard crop conditions.
+- The same edition, [Chapter 2, “Reference surface”](https://www.fao.org/4/X0490E/x0490e06.htm): the hypothetical reference crop's height, surface resistance, albedo and extensive well-watered surface.
 - The same edition, [Chapter 6, “ETc: single crop coefficient (Kc)”](https://www.fao.org/4/x0490e/x0490e0b.htm): equation (58), “Crop coefficient” and Table 12 with its stated conditions and adjustments.
 - The same edition, [Chapter 8, “ETc under soil water stress conditions”](https://www.fao.org/4/x0490e/x0490e0e.htm): equations (80)–(81) and their dual/single-coefficient caveat; “Water stress coefficient”, equation (84).
