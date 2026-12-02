@@ -58,7 +58,6 @@ Gaussian curvature `K` and `∇²H = lapH`. -/
 def shapeLHS (p lam kc c₀ H K lapH : ℝ) : ℝ :=
   p - 2 * lam * H + kc * (2 * H + c₀) * (2 * H ^ 2 - c₀ * H - 2 * K) + 2 * kc * lapH
 
-
 /-- **The sphere condition** (Ou-Yang and Helfrich 1987; Tu and Ou-Yang 2008): for `R > 0`, the
 round sphere of radius `R` (`H = -1/R`, `K = 1/R²`, `∇²H = 0`) satisfies the shape equation iff
 `p R² + 2λR - k_c c₀ (2 - c₀ R) = 0`.
@@ -67,7 +66,6 @@ Source: Tu and Ou-Yang (2008), sphere condition; Ou-Yang and Helfrich (1987). -/
 public theorem_wanted shapeLHS_sphere_eq_zero_iff (p lam kc c₀ R : ℝ) (hR : 0 < R) :
     shapeLHS p lam kc c₀ (-1 / R) (1 / R ^ 2) 0 = 0 ↔
       p * R ^ 2 + 2 * lam * R - kc * c₀ * (2 - c₀ * R) = 0
-
 
 /-- **Strict stability criterion** (Ou-Yang and Helfrich 1987; Tu and Ou-Yang 2008, with the
 translations excluded): for `k_c > 0` and `R > 0`, the second variation is positive on every
