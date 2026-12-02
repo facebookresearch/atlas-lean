@@ -122,6 +122,13 @@ It is a convex polyhedron in $\mathbb{R}^m$. -/
 def feasible (lp : LinearProgram m n) : Set (Fin m → ℝ) :=
   {x | lp.A *ᵥ x ≤ lp.b ∧ 0 ≤ x}
 
+/-- **Linear-program feasibility criterion.** A vector belongs to the feasible region exactly
+when its image under the constraint matrix is at most the right-hand side and the vector is
+nonnegative, both componentwise. -/
+theorem mem_feasible_iff (lp : LinearProgram m n) {x : Fin m → ℝ} :
+    x ∈ lp.feasible ↔ lp.A *ᵥ x ≤ lp.b ∧ 0 ≤ x :=
+  Iff.rfl
+
 /-- **Objective function of a linear program.** The objective function of a linear program
 with $m$ variables and objective vector $c \in \mathbb{R}^m$ is the map
 $f \colon \mathbb{R}^m \to \mathbb{R}$ given by $f(x) = c \cdot x = \sum_i c_i x_i$. -/
