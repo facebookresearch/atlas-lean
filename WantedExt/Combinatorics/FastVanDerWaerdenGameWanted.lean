@@ -136,18 +136,6 @@ public theorem_wanted zeroGeometricSet_of_isSymmetricOfType (S : Finset ℚ)
       (i.val = 0 → j.val = S.card - 2 →
         ∃ k : ℚ, 1 < k ∧ IsRatReflection S (zeroGeometricSet S.card k))
 
-/-- **Hales–Jewett bound for the $S$-game.** Let $S$ be a finite set of natural numbers with
-$|S| = n$, and let $N$ be a natural number such that every 2-coloring of $S^N$ has a
-monochromatic combinatorial line. Then, starting from the position where no number has been
-claimed, Maker wins the $S$-game within $\lceil n^N / 2 \rceil$ moves.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 4
-(`integers-2026-A40-thm-4`). -/
-public theorem_wanted makerWinsWithin_of_halesJewett (S : Finset ℕ) (N : ℕ)
-    (hN : ∀ C : (Fin N → S) → Bool, ∃ l : Combinatorics.Line S (Fin N), l.IsMono C) :
-    MakerWinsWithin S ((S.card ^ N + 1) / 2) ∅ ∅
-
 /-- **Maker cannot win the $S$-game in $|S|$ moves when $|S| \ge 5$.** If $S$ is a finite
 set of natural numbers with $|S| \ge 5$, then, starting from the position where no number has
 been claimed, Maker does not win the $S$-game within $|S|$ moves.
