@@ -44,36 +44,6 @@ private theorem prime_dvd_of_nontrivial_divisor {p k d : ℕ} (hp : p.Prime)
   have hi : 0 < i := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hd₁
   simpa only [pow_one] using pow_dvd_pow p (show 1 ≤ i from hi)
 
-private theorem lower_power_not_congruent {p i j : ℕ} (hp : p.Prime) (hi : 0 < i)
-    (hij : i < j) {x : ℤ} (hx : x ≡ (p : ℤ) ^ (i - 1) [ZMOD (p : ℤ) ^ i])
-    (hy : x ≡ (p : ℤ) ^ (j - 1) [ZMOD (p : ℤ) ^ j]) : False := by
-  have hz : (p : ℤ) ^ (j - 1) ≡ 0 [ZMOD (p : ℤ) ^ i] :=
-    Int.modEq_zero_iff_dvd.mpr (pow_dvd_pow _ (by omega))
-  have h := hx.symm.trans ((hy.of_dvd (pow_dvd_pow _ hij.le)).trans hz)
-  have hd : p ^ i ∣ p ^ (i - 1) := by exact_mod_cast Int.modEq_zero_iff_dvd.mp h
-  exact (pow_lt_pow_right₀ hp.one_lt (by omega : i - 1 < i)).not_ge
-    (Nat.le_of_dvd (pow_pos hp.pos _) hd)
-
-private theorem prime_power_nonintersecting (p k : ℕ) (hp : p.Prime) :
-    IsNonIntersecting (p ^ k) := by
-  let a : ℕ → ℤ := fun d => ((d / p : ℕ) : ℤ)
-  have hres (i : ℕ) (hi : 0 < i) : a (p ^ i) = (p : ℤ) ^ (i - 1) := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
-    change (((p ^ (j + 1) / p : ℕ) : ℤ)) = (p : ℤ) ^ j
-    rw [pow_succ, Nat.mul_div_cancel _ hp.pos, Nat.cast_pow]
-  refine isNonIntersecting_of_disjoint a ?_
-  intro d e hd he hd₁ he₁ hne x hx hy
-  obtain ⟨i, _, rfl⟩ := (Nat.mem_divisors_prime_pow hp k).mp hd
-  obtain ⟨j, _, rfl⟩ := (Nat.mem_divisors_prime_pow hp k).mp he
-  have hi : 0 < i := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hd₁
-  have hj : 0 < j := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at he₁
-  rw [hres i hi, Nat.cast_pow] at hx
-  rw [hres j hj, Nat.cast_pow] at hy
-  rcases lt_trichotomy i j with h | rfl | h
-  · exact lower_power_not_congruent hp hi h hx hy
-  · exact hne rfl
-  · exact lower_power_not_congruent hp hj h hy hx
-
 private theorem tendsto_card_filter_Icc_modEq_div_atTop {d : ℕ} (hd : 0 < d) (z : ℤ) :
     Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter fun x : ℕ =>
       (x : ℤ) ≡ z [ZMOD (d : ℤ)]).card : ℝ) / N) atTop (𝓝 (1 / (d : ℝ))) := by
@@ -164,7 +134,7 @@ public theorem isNonIntersecting_prime_pow_and_density (p k : ℕ) (hp : p.Prime
   · rcases eq_or_lt_of_le hk with heq | _
     · rw [← heq, pow_one]
       exact isNonIntersecting_of_prime hp
-    · exact prime_power_nonintersecting p k hp
+    · exact isNonIntersecting_prime_pow hp k
   · let D := (p ^ k).divisors.filter (1 < ·)
     let S (N d : ℕ) := (Finset.Icc 1 N).filter fun x : ℕ => (x : ℤ) ≡ a d [ZMOD (d : ℤ)]
     have hd (d : ℕ) (h : d ∈ D) : d ∈ (p ^ k).divisors ∧ 1 < d := Finset.mem_filter.mp h
