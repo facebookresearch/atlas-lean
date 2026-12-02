@@ -48,20 +48,5 @@ open Finset Matrix MathlibExt.Analysis.Approximation.SparseRestrictedIsometry
 
 namespace MathlibExt.Analysis.Approximation.SparseRecoveryRIPWanted
 
-/-- **Noiseless recovery, `ℓ₂` error** (E. J. Candès, *The restricted isometry property and its
-implications for compressed sensing*, C. R. Acad. Sci. Paris, Ser. I 346 (2008) 589–592,
-Theorem 1.2, eq. (5)): let `s ≥ 1` and let `Φ` have the restricted isometry property of order
-`2 s` with a constant `δ < √2 - 1`. Let `xhat` be a solution of `min ‖x̃‖₁` subject to
-`Φ x̃ = Φ x`. Then `‖xhat - x‖₂ ≤ C₀ s^{-1/2} ‖x - x_s‖₁` with `C₀ = 2 (1 + ρ) / (1 - ρ)` and
-`ρ = √2 δ / (1 - δ)`; here `‖x - x_s‖₁` is replaced by `∑_{j ∉ S} |x j|` for an arbitrary set
-`S` of at most `s` indices, an equivalent formulation since `x_s` is the best `s`-term
-approximation of `x`. -/
-theorem_wanted sqrt_sum_sq_sub_le_of_hasRIP {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ}
-    {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} (hs : 1 ≤ s) {δ : ℝ} (hΦ : HasRIP Φ (2 * s) δ)
-    (hδ : δ < √2 - 1) {x xhat : ι → ℝ} (hfeas : Φ *ᵥ xhat = Φ *ᵥ x)
-    (hmin : ∀ w : ι → ℝ, Φ *ᵥ w = Φ *ᵥ x → ∑ j, |xhat j| ≤ ∑ j, |w j|)
-    {S : Finset ι} (hS : #S ≤ s) :
-    √(∑ j, (xhat j - x j) ^ 2) ≤
-      2 * (1 + √2 * δ / (1 - δ)) / (1 - √2 * δ / (1 - δ)) / √s * ∑ j ∈ Sᶜ, |x j|
 
 end MathlibExt.Analysis.Approximation.SparseRecoveryRIPWanted
