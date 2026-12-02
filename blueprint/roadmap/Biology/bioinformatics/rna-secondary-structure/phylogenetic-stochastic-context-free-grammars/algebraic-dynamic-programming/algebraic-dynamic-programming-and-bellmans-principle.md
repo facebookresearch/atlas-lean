@@ -16,7 +16,7 @@ When Bellman's principle holds, the yield parser can evaluate candidates bottom-
 
 ## Depends on
 
-- [The Nussinov recursion](../nussinov-algorithm-for-rna-secondary-structure/nussinov.md)
+- [The Nussinov recursion](../../nussinov-algorithm-for-rna-secondary-structure/nussinov.md)
 
 ## Expansion
 

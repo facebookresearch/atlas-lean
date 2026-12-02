@@ -24,7 +24,7 @@ and the remaining dynamic program over pairs of reconciled gene trees is unchang
 
 ## Proof depends on
 
-- [Unsigned Lah number](../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/lah-numbers/unsigned-lah-number.md)
+- [Unsigned Lah number](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/lah-numbers/unsigned-lah-number.md)
 
 ## Expansion
 

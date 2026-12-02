@@ -1,6 +1,6 @@
 # Candidate sparsification of loop-based MFE folding
 
-**Setting.** For an RNA sequence $S = S_1 \cdots S_n$ and a loop-based (nearest-neighbour) energy model, the [Zuker recursions](../zuker-s-minimum-free-energy-algorithm/zuker-mfe.md) use $W(i,j)$ (MFE of $S_i \cdots S_j$), $V(i,j)$ (MFE with $i$ paired to $j$), and $WM(i,j)$ (MFE of a multiloop fragment), with multiloop parameters $a$ (closing), $b$ (per inner pair) and $c$ (per unpaired base). Introduce $W^p(i,j)$, the MFE of $S_i \cdots S_j$ among structures that decompose into two independent parts, and $WM^2(i,j)$, the MFE of multiloop fragments with at least two inner base pairs. An interval $[k,j]$ is a *W-candidate* if its optimal structure is closed by the pair $k \cdot j$ and cannot be split, $V(k,j) < W^p(k,j)$, and analogously a *WM-candidate* with respect to $WM$.
+**Setting.** For an RNA sequence $S = S_1 \cdots S_n$ and a loop-based (nearest-neighbour) energy model, the [Zuker recursions](../../zuker-s-minimum-free-energy-algorithm/zuker-mfe.md) use $W(i,j)$ (MFE of $S_i \cdots S_j$), $V(i,j)$ (MFE with $i$ paired to $j$), and $WM(i,j)$ (MFE of a multiloop fragment), with multiloop parameters $a$ (closing), $b$ (per inner pair) and $c$ (per unpaired base). Introduce $W^p(i,j)$, the MFE of $S_i \cdots S_j$ among structures that decompose into two independent parts, and $WM^2(i,j)$, the MFE of multiloop fragments with at least two inner base pairs. An interval $[k,j]$ is a *W-candidate* if its optimal structure is closed by the pair $k \cdot j$ and cannot be split, $V(k,j) < W^p(k,j)$, and analogously a *WM-candidate* with respect to $WM$.
 
 **Sparsified recursions.**
 
@@ -17,8 +17,8 @@ $$\widehat{WM}^2(i,j) = \min\Bigl\{WM^2(i, j-1) + c,\; \min_{[k,j]\ \text{WM-can
 
 ## Depends on
 
-- [Zuker's recursion](../zuker-s-minimum-free-energy-algorithm/zuker-vw.md)
-- [Zuker minimum free energy](../zuker-s-minimum-free-energy-algorithm/zuker-mfe.md)
+- [Zuker's recursion](../../zuker-s-minimum-free-energy-algorithm/zuker-vw.md)
+- [Zuker minimum free energy](../../zuker-s-minimum-free-energy-algorithm/zuker-mfe.md)
 
 ## Expansion
 

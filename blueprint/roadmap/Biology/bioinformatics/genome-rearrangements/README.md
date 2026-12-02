@@ -27,4 +27,3 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Maximum likelihood inversion distance from random walks on a rearrangement group](maximum-likelihood-inversion-distance-from-random-walks-on-a-rearrangement-group.md)
 - [Rearrangement actions on circular genomes](rearrangement-actions-on-circular-genomes/README.md)
 - [Chromosome territory proximity from exchange aberrations](chromosome-territory-proximity-from-exchange-aberrations/README.md)
-- [Phylogenetic scaffolding by ancestral adjacencies](phylogenetic-scaffolding-by-ancestral-adjacencies/README.md)
