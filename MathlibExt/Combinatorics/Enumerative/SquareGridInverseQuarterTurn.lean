@@ -28,9 +28,7 @@ by applying `σ⁻¹` in the forward direction.
   `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 -/
 
-namespace MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
-
-open MetaMathlibExt
+namespace MetaMathlibExt
 
 @[expose] public section
 
@@ -80,4 +78,4 @@ public theorem squareGrid_r3_even {T : Type*} [Fintype T] [DecidableEq T]
 
 end
 
-end MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
+end MetaMathlibExt
