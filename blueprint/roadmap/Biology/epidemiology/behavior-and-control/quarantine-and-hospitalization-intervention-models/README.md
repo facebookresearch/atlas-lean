@@ -7,3 +7,5 @@
 - [Control of epidemics](control-of-epidemics/README.md)
 - [Optimal and feedback control of epidemics](optimal-and-feedback-control-of-epidemics/README.md)
 - [SEQIJR model with education, quarantine and isolation controls](seqijr-model-with-education-quarantine-and-isolation-controls/README.md)
+- [Control reproduction number of a home-quarantine model with asymptomatic and diagnosed classes](control-reproduction-number-of-a-home-quarantine-model-with-asymptomatic-and-diagnosed-classes.md)
+- [Feature-dependent optimal quarantine duration](feature-dependent-optimal-quarantine-duration/README.md)

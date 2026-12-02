@@ -8,3 +8,4 @@ Models of neural circuits and of the computations attributed to them: excitatory
 - [Noise-driven multistability](noise-driven-multistability/README.md)
 - [Non-topographical contrast enhancement](non-topographical-contrast-enhancement/README.md)
 - [Reinforcement-learning models of choice](reinforcement-learning-models-of-choice/README.md)
+- [Motif-cumulant expansion of network coherence](motif-cumulant-expansion-of-network-coherence/README.md)

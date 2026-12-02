@@ -15,3 +15,7 @@ Models of transcription-factor binding and gene regulation: position weight matr
 - [Conditional mutual inclusive information](conditional-mutual-inclusive-information/README.md)
 - [Latent-factor Markov networks for gene network inference](latent-factor-markov-networks-for-gene-network-inference/README.md)
 - [k-shortest-path inference of regulatory pathways](k-shortest-path-inference-of-regulatory-pathways/README.md)
+- [Aho–Corasick automata for motif counting](aho-corasick-automata-for-motif-counting/README.md)
+- [CTCF-constrained network models of TADs](ctcf-constrained-network-models-of-tads/README.md)
+- [Periodicity-based repeat detection](periodicity-based-repeat-detection/README.md)
+- [Topological pressure of DNA sequences](topological-pressure-of-dna-sequences/README.md)

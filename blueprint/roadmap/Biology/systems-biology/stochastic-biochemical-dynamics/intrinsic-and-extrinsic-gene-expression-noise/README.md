@@ -15,3 +15,4 @@
 - [Noise limits of autoregulated gene expression](noise-limits-of-autoregulated-gene-expression/README.md)
 - [Slow promoter kinetics and multimodality](slow-promoter-kinetics-and-multimodality/README.md)
 - [Variance-to-mean ratio tests for autoregulation](variance-to-mean-ratio-tests-for-autoregulation/README.md)
+- [Switching gene expression with a pre-mRNA stage](switching-gene-expression-with-pre-mrna-stage/README.md)
