@@ -1,6 +1,6 @@
 # Prior on effect size calibrated by the proportion of variance explained
 
-In the [BVSR model](bayesian-variable-selection-regression-model.md) with centered covariates, let $s_j=\frac1n\sum_{i=1}^nx_{ij}^2$ be the variance of covariate $j$. The variance of the genetic predictor relative to the residual variance and the proportion of variance explained (PVE) are
+In a linear regression with centered covariates $X=(x_{\cdot1},\dots,x_{\cdot p})\in\mathbb{R}^{n\times p}$, inclusion indicators $\gamma\in\{0,1\}^p$, residual precision $\tau>0$, and coefficients $\beta$ ($\beta_{-\gamma}\mid\gamma\sim\delta_0$), let $s_j=\frac1n\sum_{i=1}^nx_{ij}^2$ be the variance of covariate $j$. The variance of the genetic predictor relative to the residual variance and the proportion of variance explained (PVE) are
 
 $$V(\beta,\tau)=\frac1n\sum_{i=1}^n\bigl[(X\beta)_i\bigr]^2\tau,\qquad \mathrm{PVE}(\beta,\tau)=\frac{V(\beta,\tau)}{1+V(\beta,\tau)}.$$
 
@@ -13,10 +13,6 @@ Set $h(\gamma,\sigma_a)=v/(1+v)$ and give $h$ a $U(0,1)$ prior independent of $\
 $$\sigma_a^2(h,\gamma)=\frac{h}{1-h}\,\frac1{\sum_{j:\gamma_j=1}s_j},$$
 
 so models with more included variants receive more shrinkage per effect, and the implied prior on the PVE is roughly flat on $(0,1)$ whatever the model size. The induced variable $Z=h/(1-h)$ has density $f(z)=(1+z)^{-2}$ on $(0,\infty)$, which is heavy-tailed.
-
-## Depends on
-
-- [Bayesian variable selection regression model](bayesian-variable-selection-regression-model.md)
 
 ## Expansion
 
