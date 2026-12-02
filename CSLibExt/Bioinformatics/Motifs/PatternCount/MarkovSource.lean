@@ -546,17 +546,16 @@ theorem coeff_truncate_prod_genPoly [Fintype α] [DecidableEq α] {P : Measure �
 
 open Classical in
 /-- **Automaton embedding and the generating function of pattern counts.** Let `W` be a finite set
-of words over a finite alphabet `α`, every one of them longer than `d`, and let `M` be a
-deterministic automaton with finitely many states that recognizes `α*W`, the texts ending with an
-occurrence of a word of `W`, and is non `d`-ambiguous: for every state `q`, at most one word of
-length `d` leads some state to `q`. Write `δ` for its transition, `σ` for its start state, `F` for
-its final states and `𝒬'` for the set of the states it reaches from `σ` on words of length at
-least `d`, whose size is the pattern complexity `L`. For numbers `π_j(c, b)`, indexed by a
-position `j`, a word `c` of length `d` and a letter `b`, let `T_j` be the matrix on `𝒬'` whose
-entry `T_j(p, q)` is the sum of `π_j(c, b)` over the words `c` of length `d` that lead some state
-to `p` and the letters `b` with `δ(p, b) = q`, and split it as `T_j = P_j + Q_j`, where `Q_j`
-keeps the entries `T_j(p, q)` with `q ∈ F` and `P_j` the others. Let `ℙ` (the argument `P`) be a
-probability measure on `Ω`, with expectation `E`.
+of words over a finite alphabet `α` and let `M` be a deterministic automaton with finitely many
+states that recognizes `α*W`, the texts ending with an occurrence of a word of `W`, and is non
+`d`-ambiguous: for every state `q`, at most one word of length `d` leads some state to `q`. Write
+`δ` for its transition, `σ` for its start state, `F` for its final states and `𝒬'` for the set
+of the states it reaches from `σ` on words of length at least `d`, whose size is the pattern
+complexity `L`. For numbers `π_j(c, b)`, indexed by a position `j`, a word `c` of length `d` and a
+letter `b`, let `T_j` be the matrix on `𝒬'` whose entry `T_j(p, q)` is the sum of `π_j(c, b)` over
+the words `c` of length `d` that lead some state to `p` and the letters `b` with `δ(p, b) = q`,
+and split it as `T_j = P_j + Q_j`, where `Q_j` keeps the entries `T_j(p, q)` with `q ∈ F` and `P_j`
+the others. Let `ℙ` (the argument `P`) be a probability measure on `Ω`, with expectation `E`.
 
 1. One sequence. Let `X₁, …, X_ℓ` with `ℓ ≥ d` be an order-`d` Markov chain with starting
    distribution `μ` and transition probabilities `π_j` (`IsOrderMarkovChain`), `Yᵢ = δ(σ, X₁ ⋯ Xᵢ)`
@@ -573,29 +572,31 @@ probability measure on `Ω`, with expectation `E`.
    * for every word `x` of length `d ≤ i < ℓ` and every `q ∈ 𝒬'`,
      `ℙ(X₁ ⋯ Xᵢ = x, Y_{i+1} = q) = ℙ(X₁ ⋯ Xᵢ = x) T_{i+1}(δ(σ, x), q)`: given the first `i`
      letters, the next state is `q` with probability `T_{i+1}(Yᵢ, q)`;
-   * for every real `y`, the probability generating function of `N_ℓ` is
-     `E[y^{N_ℓ}] = u_d (P_{d+1} + y Q_{d+1}) ⋯ (P_ℓ + y Q_ℓ) 1ᵀ`, with `1` the vector of ones;
-   * if `π_j = π` for `d < j ≤ ℓ`, then `E[y^{N_ℓ}] = u_d (P + y Q)^{ℓ-d} 1ᵀ`, where `P` and `Q` are
-     the two parts of the matrix of `π`.
+   * if every word of `W` is longer than `d`, then for every real `y` the probability generating
+     function of `N_ℓ` is `E[y^{N_ℓ}] = u_d (P_{d+1} + y Q_{d+1}) ⋯ (P_ℓ + y Q_ℓ) 1ᵀ`, with `1` the
+     vector of ones, and, if moreover `π_j = π` for `d < j ≤ ℓ`,
+     `E[y^{N_ℓ}] = u_d (P + y Q)^{ℓ-d} 1ᵀ`, where `P` and `Q` are the two parts of the matrix of
+     `π`.
 2. Sets of sequences. Let `X^{(1)}, …, X^{(r)}` be order-`d` Markov chains of lengths `ℓ_j ≥ d`,
    with starting distributions `μ_j` and transition probabilities `π^{(j)}_k`, that are independent
    as random sequences; let `N^{(j)}` be their pattern counts, `N = N^{(1)} + ⋯ + N^{(r)}`,
    `u^{(j)}_d` the law of the state after the first `d` letters of `X^{(j)}`, and `P^{(j)}_k`,
    `Q^{(j)}_k` the parts of the matrix of `π^{(j)}_k`. Then:
-   * for every real `y`, `E[y^N] = ∏_j E[y^{N^{(j)}}]` and `E[y^N] = ∏_j F_j(y)` with
-     `F_j(y) = u^{(j)}_d (P^{(j)}_{d+1} + y Q^{(j)}_{d+1}) ⋯ (P^{(j)}_{ℓ_j} + y Q^{(j)}_{ℓ_j}) 1ᵀ`;
-   * for every `n`, the propagation algorithm `propagate n`, run on the vectors `u^{(j)}_d` and the
-     pairs `(P^{(j)}_k, Q^{(j)}_k)`, `d < k ≤ ℓ_j`, returns a polynomial whose coefficient of `yᵏ`
-     is `ℙ(N = k)` for `k ≤ n` and whose coefficient of `y^{n+1}` is `ℙ(N > n)`;
-   * if `π^{(j)}_k = π` for every `j` and every `d < k ≤ ℓ_j`, with parts `P` and `Q`, then
-     `E[y^N] = ∏_j u^{(j)}_d (P + y Q)^{ℓ_j - d} 1ᵀ` for every real `y`; if moreover
-     `ℓ_1 ≤ ⋯ ≤ ℓ_r`, then for every `n` the recycling algorithm `recyclePowers n`, run on `P`, `Q`,
-     `d` and the pairs `(u^{(j)}_d, ℓ_j)`, returns a polynomial with the same coefficients
-     `ℙ(N = k)` for `k ≤ n` and `ℙ(N > n)` for `k = n + 1`, and its binary-power version
-     `recycleBinaryPowers n` returns the same polynomial at a cost of at most
-     `∑_j (2 ⌊log₂(ℓ_j - ℓ_{j-1})⌋ + 4)`, with `ℓ_0 = d` and `⌊log₂ 0⌋` read as `0`, where each
-     product of two matrices, each product of a matrix and a vector, and each update of the
-     polynomial `U` costs one unit.
+   * `E[y^N] = ∏_j E[y^{N^{(j)}}]` for every real `y`;
+   * if every word of `W` is longer than `d`, then `E[y^N] = ∏_j F_j(y)` for every real `y`, with
+     `F_j(y) = u^{(j)}_d (P^{(j)}_{d+1} + y Q^{(j)}_{d+1}) ⋯ (P^{(j)}_{ℓ_j} + y Q^{(j)}_{ℓ_j}) 1ᵀ`,
+     and for every `n` the propagation algorithm `propagate n`, run on the vectors `u^{(j)}_d` and
+     the pairs `(P^{(j)}_k, Q^{(j)}_k)`, `d < k ≤ ℓ_j`, returns a polynomial whose coefficient of
+     `yᵏ` is `ℙ(N = k)` for `k ≤ n` and whose coefficient of `y^{n+1}` is `ℙ(N > n)`;
+   * if `π^{(j)}_k = π` for every `j` and every `d < k ≤ ℓ_j`, with parts `P` and `Q`: when every
+     word of `W` is longer than `d`, `E[y^N] = ∏_j u^{(j)}_d (P + y Q)^{ℓ_j - d} 1ᵀ` for every
+     real `y`; and when moreover `ℓ_1 ≤ ⋯ ≤ ℓ_r`, for every `n`, the recycling algorithm
+     `recyclePowers n`, run on `P`, `Q`, `d` and the pairs `(u^{(j)}_d, ℓ_j)`, returns, if every
+     word of `W` is longer than `d`, a polynomial with the coefficients `ℙ(N = k)` for `k ≤ n` and
+     `ℙ(N > n)` for `k = n + 1`, and its binary-power version `recycleBinaryPowers n` returns the
+     same polynomial at a cost of at most `∑_j (2 ⌊log₂(ℓ_j - ℓ_{j-1})⌋ + 4)`, with `ℓ_0 = d` and
+     `⌊log₂ 0⌋` read as `0`, where each product of two matrices, each product of a matrix and a
+     vector, and each update of the polynomial `U` costs one unit.
 3. Such automata exist: the Nerode automaton of `α*W` with the last `d` letters read kept in its
    state has finitely many states, recognizes `α*W` and is non `d`-ambiguous.
 
@@ -608,8 +609,7 @@ orders of magnitude; the explicit bound on the number of products and the existe
 are not in the source. -/
 theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M : DFA α σ}
     {W : Finset (List α)} {d : ℕ} (hrec : M.accepts = patternLanguage W)
-    (hM : IsNonAmbiguous M d) (hW : ∀ w ∈ W, d < w.length) (P : Measure Ω)
-    [IsProbabilityMeasure P] :
+    (hM : IsNonAmbiguous M d) (P : Measure Ω) [IsProbabilityMeasure P] :
     (∀ (X : ℕ → Ω → α) (ℓ : ℕ) (μ : List.Vector α d → ℝ) (π : ℕ → List.Vector α d → α → ℝ),
       d ≤ ℓ → IsOrderMarkovChain P X d ℓ μ π →
       (∀ ω, (∀ i, 1 ≤ i → i ≤ ℓ →
@@ -628,40 +628,46 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
             M.eval (textPrefix X (x.length + 1) ω) = q} =
           P.real {ω | textPrefix X x.length ω = x} *
             transMatrix M d (π (x.length + 1)) ⟨M.eval x, eval_mem_reachableStates M h⟩ q) ∧
-      (∀ y : ℝ, pgf (fun ω => patternCount W (textPrefix X ℓ ω)) P y =
-        (lawVec P X M d ᵥ* ((List.range (ℓ - d)).map fun k =>
-          nonfinalMatrix M d (π (d + k + 1)) + y • finalMatrix M d (π (d + k + 1))).prod) ⬝ᵥ 1) ∧
-      (∀ π₀ : List.Vector α d → α → ℝ, (∀ j, d < j → j ≤ ℓ → π j = π₀) → ∀ y : ℝ,
-        pgf (fun ω => patternCount W (textPrefix X ℓ ω)) P y =
-          (lawVec P X M d ᵥ* (nonfinalMatrix M d π₀ + y • finalMatrix M d π₀) ^ (ℓ - d)) ⬝ᵥ 1)) ∧
+      ((∀ w ∈ W, d < w.length) →
+        (∀ y : ℝ, pgf (fun ω => patternCount W (textPrefix X ℓ ω)) P y =
+          (lawVec P X M d ᵥ* ((List.range (ℓ - d)).map fun k =>
+            nonfinalMatrix M d (π (d + k + 1)) + y • finalMatrix M d (π (d + k + 1))).prod) ⬝ᵥ
+              1) ∧
+        (∀ π₀ : List.Vector α d → α → ℝ, (∀ j, d < j → j ≤ ℓ → π j = π₀) → ∀ y : ℝ,
+          pgf (fun ω => patternCount W (textPrefix X ℓ ω)) P y =
+            (lawVec P X M d ᵥ* (nonfinalMatrix M d π₀ + y • finalMatrix M d π₀) ^ (ℓ - d)) ⬝ᵥ
+              1))) ∧
     (∀ (r : ℕ) (ℓ : Fin r → ℕ) (X : Fin r → ℕ → Ω → α) (μ : Fin r → List.Vector α d → ℝ)
       (π : Fin r → ℕ → List.Vector α d → α → ℝ), (∀ j, d ≤ ℓ j) →
       (∀ j, IsOrderMarkovChain P (X j) d (ℓ j) (μ j) (π j)) →
       iIndepFun (fun j ω (k : Fin (ℓ j)) => X j (k + 1) ω) P →
       (∀ y : ℝ, pgf (fun ω => ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
         ∏ j, pgf (fun ω => patternCount W (textPrefix (X j) (ℓ j) ω)) P y) ∧
-      (∀ y : ℝ, pgf (fun ω => ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
-        ∏ j, (lawVec P (X j) M d ᵥ* ((List.range (ℓ j - d)).map fun k =>
-          nonfinalMatrix M d (π j (d + k + 1)) + y • finalMatrix M d (π j (d + k + 1))).prod) ⬝ᵥ
-            1) ∧
-      (∀ n : ℕ,
-        (∀ k ≤ n, (propagate n (List.ofFn fun j =>
-            (lawVec P (X j) M d, stepPairs M d (ℓ j) (π j)))).coeff k =
-          P.real {ω | ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) = k}) ∧
-        (propagate n (List.ofFn fun j =>
-            (lawVec P (X j) M d, stepPairs M d (ℓ j) (π j)))).coeff (n + 1) =
-          P.real {ω | n < ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)}) ∧
-      (∀ π₀ : List.Vector α d → α → ℝ, (∀ j k, d < k → k ≤ ℓ j → π j k = π₀) →
+      ((∀ w ∈ W, d < w.length) →
         (∀ y : ℝ, pgf (fun ω => ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
-          ∏ j, (lawVec P (X j) M d ᵥ*
-            (nonfinalMatrix M d π₀ + y • finalMatrix M d π₀) ^ (ℓ j - d)) ⬝ᵥ 1) ∧
-        (Monotone ℓ → ∀ n : ℕ,
-          (∀ k ≤ n, (recyclePowers n (nonfinalMatrix M d π₀) (finalMatrix M d π₀) d
-              (List.ofFn fun j => (lawVec P (X j) M d, ℓ j))).coeff k =
+          ∏ j, (lawVec P (X j) M d ᵥ* ((List.range (ℓ j - d)).map fun k =>
+            nonfinalMatrix M d (π j (d + k + 1)) + y • finalMatrix M d (π j (d + k + 1))).prod) ⬝ᵥ
+              1) ∧
+        (∀ n : ℕ,
+          (∀ k ≤ n, (propagate n (List.ofFn fun j =>
+              (lawVec P (X j) M d, stepPairs M d (ℓ j) (π j)))).coeff k =
             P.real {ω | ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) = k}) ∧
-          (recyclePowers n (nonfinalMatrix M d π₀) (finalMatrix M d π₀) d
-              (List.ofFn fun j => (lawVec P (X j) M d, ℓ j))).coeff (n + 1) =
-            P.real {ω | n < ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)} ∧
+          (propagate n (List.ofFn fun j =>
+              (lawVec P (X j) M d, stepPairs M d (ℓ j) (π j)))).coeff (n + 1) =
+            P.real {ω | n < ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)})) ∧
+      (∀ π₀ : List.Vector α d → α → ℝ, (∀ j k, d < k → k ≤ ℓ j → π j k = π₀) →
+        ((∀ w ∈ W, d < w.length) → ∀ y : ℝ,
+          pgf (fun ω => ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
+            ∏ j, (lawVec P (X j) M d ᵥ*
+              (nonfinalMatrix M d π₀ + y • finalMatrix M d π₀) ^ (ℓ j - d)) ⬝ᵥ 1) ∧
+        (Monotone ℓ → ∀ n : ℕ,
+          ((∀ w ∈ W, d < w.length) →
+            (∀ k ≤ n, (recyclePowers n (nonfinalMatrix M d π₀) (finalMatrix M d π₀) d
+                (List.ofFn fun j => (lawVec P (X j) M d, ℓ j))).coeff k =
+              P.real {ω | ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) = k}) ∧
+            (recyclePowers n (nonfinalMatrix M d π₀) (finalMatrix M d π₀) d
+                (List.ofFn fun j => (lawVec P (X j) M d, ℓ j))).coeff (n + 1) =
+              P.real {ω | n < ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)}) ∧
           (recycleBinaryPowers n (nonfinalMatrix M d π₀) (finalMatrix M d π₀) d
               (List.ofFn fun j => (lawVec P (X j) M d, ℓ j))).ret =
             recyclePowers n (nonfinalMatrix M d π₀) (finalMatrix M d π₀) d
@@ -680,8 +686,8 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
       nonfinalMatrix_add_finalMatrix M d (π j)⟩,
     fun j x h q => transProb_eval hM (π j) h q,
     fun x h hx q => hX.measureReal_prefix_and_eval hM h hx rfl q,
-    fun y => hX.pgf_patternCount hdℓ hrec hM hW y,
-    fun π₀ hπ y => ?_⟩, fun r ℓ X μ π hdℓ hX hind => ?_, nerode_withWindow W d⟩
+    fun hW => ⟨fun y => hX.pgf_patternCount hdℓ hrec hM hW y, fun π₀ hπ y => ?_⟩⟩,
+    fun r ℓ X μ π hdℓ hX hind => ?_, nerode_withWindow W d⟩
   · rw [← mem_patternLanguage, ← hrec, DFA.mem_accepts]
   · unfold patternCount
     rw [length_textPrefix]
@@ -692,22 +698,25 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
   · rw [hX.pgf_patternCount hdℓ hrec hM hW y, prod_map_range_eq_pow]
     intro k hk
     rw [hπ (d + k + 1) (by omega) (by omega)]
-  · have hgen : ∀ y : ℝ, ∀ j, pgf (fun ω => patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
-        (lawVec P (X j) M d ᵥ* ((List.range (ℓ j - d)).map fun k =>
-          nonfinalMatrix M d (π j (d + k + 1)) + y • finalMatrix M d (π j (d + k + 1))).prod) ⬝ᵥ
-            1 := fun y j => (hX j).pgf_patternCount (hdℓ j) hrec hM hW y
+  · have hgen : (∀ w ∈ W, d < w.length) → ∀ y : ℝ, ∀ j,
+        pgf (fun ω => patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
+          (lawVec P (X j) M d ᵥ* ((List.range (ℓ j - d)).map fun k =>
+            nonfinalMatrix M d (π j (d + k + 1)) + y • finalMatrix M d (π j (d + k + 1))).prod) ⬝ᵥ
+              1 := fun hW y j => (hX j).pgf_patternCount (hdℓ j) hrec hM hW y
     have hprod : ∀ y : ℝ, pgf (fun ω => ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)) P y =
         ∏ j, pgf (fun ω => patternCount W (textPrefix (X j) (ℓ j) ω)) P y := fun y =>
       pgf_sum_of_iIndepFun (fun j => measurable_patternCount (hX j).measurable W (ℓ j))
         (iIndepFun_patternCount hind W)
         (fun j ω => (patternCount_le W _).trans (by rw [length_textPrefix])) y
-    refine ⟨hprod, fun y => by rw [hprod y]; exact Finset.prod_congr rfl fun j _ => hgen y j,
-      fun n => ?_, fun π₀ hπ => ⟨fun y => ?_, fun hmono n => ?_⟩⟩
+    refine ⟨hprod, fun hW => ⟨fun y => ?_, fun n => ?_⟩,
+      fun π₀ hπ => ⟨fun hW y => ?_, fun hmono n => ?_⟩⟩
+    · rw [hprod y]
+      exact Finset.prod_congr rfl fun j _ => hgen hW y j
     · rw [propagate_eq_truncate, List.map_ofFn, List.prod_ofFn]
       exact coeff_truncate_prod_genPoly hrec hM hW hdℓ hX hind n
     · rw [hprod y]
       refine Finset.prod_congr rfl fun j _ => ?_
-      rw [hgen y j, prod_map_range_eq_pow]
+      rw [hgen hW y j, prod_map_range_eq_pow]
       intro k hk
       rw [hπ j (d + k + 1) (by omega) (by omega)]
     · have hsorted : List.IsChain (· ≤ ·)
@@ -721,8 +730,9 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
         congr 1
         exact Finset.prod_congr rfl fun j _ =>
           homGenPoly_eq_genPoly (fun k hk hkℓ => hπ j k hk hkℓ) _
-      obtain ⟨h1, h2⟩ := coeff_truncate_prod_genPoly hrec hM hW hdℓ hX hind n
-      refine ⟨fun k hk => by rw [hrec2]; exact h1 k hk, by rw [hrec2]; exact h2, ?_, ?_⟩
+      refine ⟨fun hW => ?_, ?_, ?_⟩
+      · obtain ⟨h1, h2⟩ := coeff_truncate_prod_genPoly hrec hM hW hdℓ hX hind n
+        exact ⟨fun k hk => by rw [hrec2]; exact h1 k hk, by rw [hrec2]; exact h2⟩
       · rw [recycleBinaryPowers_ret _ _ _ _ _ hsorted, recyclePowers_eq_truncate _ _ _ _ _ hsorted]
       · have := recycleBinaryAux_time_le n (stepMatrix (nonfinalMatrix M d π₀, finalMatrix M d π₀))
           (List.ofFn fun j => (lawVec P (X j) M d, ℓ j)) 1 1 d
