@@ -708,6 +708,12 @@ private theorem equioscillates_of_chain {f : ℝ → ℝ} {a b E σ : ℝ} {n : 
       rw [hpow, mul_neg_one]
       exact (hT _ (ho i hi.2 hv)).2
 
+end MathlibExt.Analysis.Approximation.Equioscillation
+
+namespace MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
+
+open Polynomial Equioscillation
+
 /-- **Existence and equioscillation of the best approximation** (Chebyshev's alternation
 theorem, necessity and existence). A continuous function on a nondegenerate compact interval
 has an equioscillating approximation of degree at most `n`, with the maximum absolute error
@@ -794,4 +800,4 @@ theorem exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab
   change |f x - p.eval x - δ * q.eval x| < E at hlt
   simpa only [eval_add, eval_mul, eval_C, sub_sub] using hlt
 
-end MathlibExt.Analysis.Approximation.Equioscillation
+end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
