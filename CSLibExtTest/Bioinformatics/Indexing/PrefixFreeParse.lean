@@ -14,21 +14,25 @@ import CSLibExt.Bioinformatics.Indexing.PrefixFreeParse
 /-!
 # Tests of the prefix-free parse of a text
 
-Kernel-checked fixtures over the binary alphabet `Bool` (`false < true`), with `# < ⊣` below
-both letters:
+Fixtures over the binary alphabet `Bool` (`false < true`, written `0 < 1`), with `# < ⊣` below
+both letters. The dictionary `D` and the set `S` are checked in the kernel with `decide`; values
+that sort (the parse `P`, the prefix map `f`, the suffix array) are evaluated with `#guard`, as
+sorting uses `List.mergeSort`.
 
-* `T = 011101`, `w = 2`, `E = {11}`: the two trigger occurrences overlap; `D`, `S`, `P`, the
-  prefix map on every suffix of `#T⊣^w` longer than `w`, and the suffix array of `T⊣`, which
-  sorts the padded suffixes (Lemma 5);
+* `T = 011101`, `w = 2`, `E = {11}`: the two trigger occurrences overlap; `D`, `S`, `P`, `f` on
+  every suffix of `#T⊣^w` longer than `w`, and the suffix array of `T⊣`, which sorts the padded
+  suffixes (Lemma 5);
 * `T = 110`, `w = 1`, `E = {1}`: `#11` satisfies conditions 2–4 if condition 4 is read for
   strings, but not for occurrences, and it is not in `D`;
 * the empty text.
 
-The example of the source (`w = 2`, `E = {AC, AG, T!}`, `T = GATTACAT!GATACAT!GATTAGATA`) is
-evaluated with `#guard`.
+The example of the source (`w = 2`, `E = {AC, AG, T!}`, `T = GATTACAT!GATACAT!GATTAGATA`, with
+`D = {#GATTAC, ACAT!, AGATA⊣⊣, T!GATAC, T!GATTAG}` and `P = [0, 1, 3, 1, 4, 2]`) is evaluated
+with `#guard`.
 -/
 
-open Cslib.Bioinformatics.Indexing.PrefixFreeParse Cslib.Bioinformatics.Indexing.PrefixFreeParse.Sym
+open Cslib.Bioinformatics.Indexing.PrefixFreeParse
+open Cslib.Bioinformatics.Indexing.PrefixFreeParse.Sym
 open Cslib.Algorithms.Lean.SuffixArray
 
 namespace CslibTest.PrefixFreeParse
@@ -64,7 +68,6 @@ example : suffixSet 2 E₁ T₁ =
       [o, l, stop, stop], [l, stop, stop]} := by
   decide
 
--- Sorting uses `List.mergeSort`, so the rest is evaluated rather than reduced in the kernel.
 #guard (dictionary 2 E₁ T₁).sort == [[start, o, l, l], [l, l, o, l, stop, stop], [l, l, l]]
 #guard parse 2 E₁ T₁ == [0, 2, 1]
 #guard (List.range 7).map (fun p => prefixMap 2 E₁ T₁ ((padded 2 T₁).drop p)) ==
