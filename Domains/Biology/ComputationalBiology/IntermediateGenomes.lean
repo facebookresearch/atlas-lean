@@ -1133,8 +1133,9 @@ theorem reachable_dcj_of_reachable (hA : Function.Involutive A) (hAf : ∀ v, A 
   exact (delGraph_dcj_reachable_iff hA hAf hB hBf hp (W := fun _ => False) id id hv.1 hv.2 h1
     h2).2 (hin v)
 
--- For genomes `A` and `B` covering all vertices, contracting a chord `{p, A p} = {p, M p}` of `M`
--- that is not an adjacency of `B` keeps the chords of `M` non-crossing, and back.
+-- For genomes `A` and `B` covering all vertices, and assuming every adjacency of `M` lies within a
+-- component of `A ∪ B`, contracting a chord `{p, A p} = {p, M p}` of `M` that is not an adjacency
+-- of `B` keeps the chords of `M` non-crossing, and back.
 theorem noncrossingChords_dcj_iff [Finite V] (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
     (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) (hM : Function.Involutive M)
     (hMp : M p = A p) (hp : A p ≠ B p) (hin : ∀ v, (breakpointGraph A B).Reachable v (M v)) :
