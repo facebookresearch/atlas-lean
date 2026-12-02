@@ -23,12 +23,14 @@ import MathlibExt.Logic.Equiv.Fin.Rotate
 For a finite group `G`, a conjugation-closed subset `K` of `G`, and `n > 0`, this file counts the
 rotation orbits of size `n` whose ordered tuple product lies in `K`. Such tuples are partitioned
 by their least period. Möbius inversion converts the fixed-period counts into the exact-period
-count, and every orbit of full size contributes `n` tuples to that count.
+count, and every orbit of full size contributes `n` tuples to that count. Taking `K = {1}` gives
+the aperiodic identity-product count.
 
 ## References
 
 * Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-  Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 24, p. 21, and
+  Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 16, p. 11 (identity product),
+  and Theorem 24, p. 21 (conjugation-closed sets), and
   arXiv:2405.08937v4, Theorem 8.5. Both give the exponent $n/d$ in the power-counting factor;
   the misprint $n$ occurs instead in the journal's Theorem 22. The argument uses the least-period
   partition (Lemma 14), Möbius inversion (Lemma 17), and the fixed-period count (Lemma 23).
@@ -162,5 +164,38 @@ public theorem aperiodic_productInNecklace_count (G : Type*) [Group G] [Fintype 
         simp_rw [hrotate]
         exact_mod_cast card_productIn_period G K hK n d hn (Nat.mem_divisors.mp hd).1
       rw [hg, mul_assoc]
+
+/-- **Counting aperiodic necklaces with identity product.** Let $G$ be a finite group and
+$n \ge 1$. For an $n$-tuple $x = (x_0, \dots, x_{n-1}) \in G^n$ let its rotation orbit be the set
+of its cyclic rotations $(x_m, x_{m+1}, \dots, x_{m+n-1})$, $m \ge 0$, with indices taken mod
+$n$. Then the number of rotation orbits with exactly $n$ elements of tuples $x$ with
+$x_0 x_1 \cdots x_{n-1} = 1$ is
+
+$$\frac{1}{n} \sum_{d \mid n} \mu(n/d) \, r_{n/d}(G) \, |G|^{d-1},$$
+
+where $\mu$ is the Möbius function and $r_k(G)$ is the number of $g \in G$ with $g^k = 1$.
+
+Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
+Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 16
+(`jis-2026-26.4.6-thm-16`). -/
+public theorem aperiodic_identityProductNecklace_count (G : Type*) [Group G] [Fintype G]
+    [DecidableEq G] (n : ℕ) (hn : 0 < n) :
+    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
+        O = tupleRotationOrbit x ∧ O.ncard = n} : ℚ) =
+      (1 / n : ℚ) * ∑ d ∈ n.divisors, (μ (n / d) : ℚ) *
+        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1) := by
+  have hK : ∀ g k : G, k ∈ ({1} : Set G) → g * k * g⁻¹ ∈ ({1} : Set G) := by
+    intro g k hk
+    rw [Set.mem_singleton_iff] at hk ⊢
+    simp [hk]
+  have h := aperiodic_productInNecklace_count G {1} hK n hn
+  simp only [Set.mem_singleton_iff] at h
+  rw [h]
+  congr 1
+  refine Finset.sum_congr rfl fun d _ => ?_
+  have hcard : Set.ncard {g : G | g ^ (n / d) = 1} =
+      Fintype.card {g : G // g ^ (n / d) = 1} :=
+    Nat.card_eq_fintype_card
+  rw [hcard]
 
 end MetaMathlibExt
