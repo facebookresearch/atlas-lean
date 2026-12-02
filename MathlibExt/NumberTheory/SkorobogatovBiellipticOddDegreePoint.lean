@@ -58,7 +58,7 @@ private theorem cubic_irreducible : Irreducible (X ^ 3 + X + 1 : ℚ[X]) := by
 varieties, Problem 20): with `p(t) = 3 (t⁴ - 54 t² - 117 t - 243)`, Skorobogatov's surface
 `y² = p(t) (x² + 1)`, `z² = p(t) (x² + 2)` has a point over some number field `k` of odd degree
 `[k : ℚ]`. -/
-public def skorobogatovSurfaceOddDegreePoint : Prop :=
+@[expose] public def skorobogatovSurfaceOddDegreePoint : Prop :=
   ∃ (k : Type) (_ : Field k) (_ : NumberField k), Odd (Module.finrank ℚ k) ∧
     ∃ x y z t : k,
       y ^ 2 = 3 * (t ^ 4 - 54 * t ^ 2 - 117 * t - 243) * (x ^ 2 + 1) ∧

@@ -31,10 +31,13 @@ private theorem f_monic : f.Monic := by
   rw [f, add_assoc]
   exact monic_X_pow_add (by compute_degree!)
 
+private theorem f_degree : f.degree = 3 := by
+  unfold f
+  compute_degree!
+
 private theorem remainder_mod : remainder %ₘ f = remainder := by
   apply (modByMonic_eq_self_iff f_monic).2
-  have hf : f.degree = 3 := by unfold f; compute_degree!
-  rw [hf]
+  rw [f_degree]
   unfold remainder
   compute_degree!
 
@@ -61,5 +64,63 @@ example : g %ₘ f = remainder := by
     21337344 * X ^ 4 + 9335088 * X ^ 5, ?_⟩
   unfold f g t remainder
   ring
+
+-- Check the two rescaled affine equations directly: each side is reduced independently.
+private def rescaledYRemainder : ℚ[X] := 375239952 - 174695049 * X + 256040919 * X ^ 2
+private def rescaledZRemainder : ℚ[X] := 494438985 - 230191065 * X + 337386789 * X ^ 2
+
+private theorem rescaledYRemainder_mod : rescaledYRemainder %ₘ f = rescaledYRemainder := by
+  apply (modByMonic_eq_self_iff f_monic).2
+  rw [f_degree]
+  unfold rescaledYRemainder
+  compute_degree!
+
+private theorem rescaledZRemainder_mod : rescaledZRemainder %ₘ f = rescaledZRemainder := by
+  apply (modByMonic_eq_self_iff f_monic).2
+  rw [f_degree]
+  unfold rescaledZRemainder
+  compute_degree!
+
+example : (((x ^ 2 + 1) * y) ^ 2) %ₘ f = rescaledYRemainder := by
+  rw [← rescaledYRemainder_mod]
+  apply modByMonic_eq_of_dvd_sub f_monic
+  refine ⟨-281111148 + 373028733 * X - 292334832 * X ^ 2 + 350607204 * X ^ 3 -
+    193346109 * X ^ 4 + 205558317 * X ^ 5 - 74926701 * X ^ 6 + 70927650 * X ^ 7 -
+    14320962 * X ^ 8 + 11269449 * X ^ 9, ?_⟩
+  unfold f x y rescaledYRemainder
+  ring
+
+example : (g * (x ^ 2 + 1)) %ₘ f = rescaledYRemainder := by
+  rw [← rescaledYRemainder_mod]
+  apply modByMonic_eq_of_dvd_sub f_monic
+  refine ⟨-325129950 + 409948695 * X - 398316528 * X ^ 2 + 404675838 * X ^ 3 -
+    291351168 * X ^ 4 + 237298248 * X ^ 5 - 119940912 * X ^ 6 + 75633264 * X ^ 7 -
+    21337344 * X ^ 8 + 9335088 * X ^ 9, ?_⟩
+  unfold f g t x rescaledYRemainder
+  ring
+
+example : (((x ^ 2 + 2) * z) ^ 2) %ₘ f = rescaledZRemainder := by
+  rw [← rescaledZRemainder_mod]
+  apply modByMonic_eq_of_dvd_sub f_monic
+  refine ⟨-338838309 + 417470274 * X - 298974726 * X ^ 2 + 332726535 * X ^ 3 -
+    174210993 * X ^ 4 + 167443119 * X ^ 5 - 59162076 * X ^ 6 + 51560469 * X ^ 7 -
+    11445300 * X ^ 8 + 7986276 * X ^ 9, ?_⟩
+  unfold f x z rescaledZRemainder
+  ring
+
+example : (g * (x ^ 2 + 2)) %ₘ f = rescaledZRemainder := by
+  rw [← rescaledZRemainder_mod]
+  apply modByMonic_eq_of_dvd_sub f_monic
+  refine ⟨-419273982 + 514650591 * X - 475582752 * X ^ 2 + 461638926 * X ^ 3 -
+    312688512 * X ^ 4 + 246633336 * X ^ 5 - 119940912 * X ^ 6 + 75633264 * X ^ 7 -
+    21337344 * X ^ 8 + 9335088 * X ^ 9, ?_⟩
+  unfold f g t x rescaledZRemainder
+  ring
+
+example : Module.finrank ℚ (AdjoinRoot f) = 3 := by
+  have hd : f.natDegree = 3 := by
+    unfold f
+    compute_degree!
+  exact (AdjoinRoot.powerBasis' f_monic).finrank.trans hd
 
 example : skorobogatovSurfaceOddDegreePoint := skorobogatovSurfaceOddDegreePoint_holds
