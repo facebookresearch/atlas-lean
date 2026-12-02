@@ -635,9 +635,18 @@ class PlacementPlan:
     # that disagree; modules that already have pages.
     notes: list[str] = field(default_factory=list)
 
+    # Placements that stay but take the folder their topic's placements name from a placement the batch drops, each by
+    # its module with its new entry (carried_folders).
+    carried: dict[str, dict[str, str]] = field(default_factory=dict)
+
     def entries(self) -> dict[str, dict[str, str]]:
         return {item.module: {"to": item.to, "title": item.title, **({"folder": item.folder} if item.folder else {})}
                 for item in self.added}
+
+    def edits(self) -> tuple[dict[str, dict[str, str]], list[str]]:
+        """The entries scripts/taxonomy.json gains and the modules whose entries it loses (edit_placements): a
+        carried placement loses its entry for the one naming the folder."""
+        return self.entries() | self.carried, sorted(self.dropped + list(self.carried))
 
 
 def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -> PlacementPlan:
@@ -768,6 +777,8 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
         elif module not in asked and module in unsure:
             plan.notes.append(unsure[module])
     named = wiki.topic_folders(placements, taxonomy.get("subjects"))
+    if occupied := occupied_folders(head, named):
+        raise SystemExit("; ".join(occupied))
     for module, item in sorted(chosen.items()):
         item.folder = named.get((item.to, item.title))
         elsewhere = sorted(page for page in pages().get(module, ())
@@ -789,27 +800,52 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
                               if placement_of(module, placements) is None and subject_of(module, taxonomy) is None)
     plan.dropped = sorted(key for key in placements if key.split("/", 1)[0] in wiki.LIBRARIES
                           and key not in modules and key not in folders)
-    for key, note in kept_for_folders(placements, plan.dropped, plan.entries()):
-        plan.dropped.remove(key)
+    for key, entry, note in carried_folders(placements, plan.dropped, plan.entries()):
+        plan.carried[key] = entry
         plan.notes.append(note)
     return plan
 
 
-def kept_for_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, str]]:
-    """The placements of *dropped*, modules that no longer exist, that stay, each with a note: one for each topic
-    whose placements name a folder (generate_wiki.topic_folders) and that other placements keep, among *placements*
-    without *dropped* and with *added*, none of which names it. Dropping it would move that topic's pages to the folder
-    of its title."""
+def occupied_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]:
+    """generate_wiki.occupied_folders at *commit*, read from Git: the folders the placements name (*named*) whose
+    address a page holds at *commit*, right in the field or in one of its parts, or the card move ledger records as
+    left; the sync would stop on them, so make stops before it writes anything."""
+    if not named:
+        return []
+    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", commit, "--",
+                  *sorted({f"blueprint/roadmap/{to}/" for to, _ in named})).decode().split("\0")
+    files = {path.removeprefix("blueprint/roadmap/") for path in listing if path}
+    try:
+        ledger, _ = sync.card_moves.read_revision(commit, wiki.ROOT)
+    except FileNotFoundError:
+        ledger = []
+    retired = {value for _, _, line in sync.card_moves.ledger_rows(ledger) for key, value in json.loads(line).items()
+               if key in ("page", "folder") and isinstance(value, str)}
+
+    def parts(to: str) -> list[str]:
+        return sorted({path.rsplit("/", 1)[0] for path in files
+                       if re.fullmatch(re.escape(to) + r"(?:/part-\d+)+/README\.md", path)})
+    return wiki.occupied_folders(named, files.__contains__, parts, retired)
+
+
+def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:
+    """The placements that take over the folder of their topic (generate_wiki.topic_folders) from the placements
+    *dropped*, of modules that no longer exist, when none of the topic's other placements, among *placements* without
+    *dropped* and with *added*, names it: the first of them by module, with its entry naming the folder and a note.
+    Without it the topic's pages would move to the folder of its title; a dropped placement never stays, as it would
+    go on placing what a later module of its name holds."""
     survivors = {key: spot for key, spot in placements.items() if key not in set(dropped)} | added
-    kept = []
+    carried = []
     for topic, folder in sorted(wiki.topic_folders(placements).items()):
-        spots = [spot for spot in survivors.values() if (spot["to"], spot["title"]) == topic]
-        if spots and not any(spot.get("folder") for spot in spots):
-            key = min(key for key in dropped if (placements[key]["to"], placements[key]["title"]) == topic
-                      and placements[key].get("folder"))
-            kept.append((key, f"The placement of `{key}`, a module that no longer exists, stays: it alone names the "
-                              f"folder `{folder}` of topic {topic[1]!r} in {topic[0]}, which other placements keep."))
-    return kept
+        keys = sorted(key for key, spot in survivors.items() if (spot["to"], spot["title"]) == topic)
+        if keys and not any(survivors[key].get("folder") for key in keys):
+            gone = min(key for key in dropped if (placements[key]["to"], placements[key]["title"]) == topic
+                       and placements[key].get("folder"))
+            carried.append((keys[0], {**survivors[keys[0]], "folder": folder},
+                            f"The placement of `{keys[0]}` now names the folder `{folder}` of topic {topic[1]!r} in "
+                            f"{topic[0]}, which the dropped placement of `{gone}`, a module that no longer exists, "
+                            "named."))
+    return carried
 
 
 def placement_entries(lines: list[str]) -> list[tuple[str, list[str]]]:
@@ -855,7 +891,7 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
         raise ValueError("scripts/taxonomy.json has no placements block") from None
     entries = placement_entries(lines[start + 1:end])
     keys = {key for key, _ in entries}
-    if overlap := sorted(keys & set(added)):
+    if overlap := sorted((keys - set(dropped)) & set(added)):
         raise ValueError(f"already placed: {', '.join(overlap)}")
     if missing := sorted(set(dropped) - keys):
         raise ValueError(f"no such placement: {', '.join(missing)}")
@@ -2057,7 +2093,7 @@ def make(options) -> int:
     indexes = (lean_index(base), lean_index(head))
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
-    text = edit_placements(taxonomy.read_text(encoding="utf-8"), plan.entries(), plan.dropped)
+    text = edit_placements(taxonomy.read_text(encoding="utf-8"), *plan.edits())
     # The planned pages the merged pull requests' `Graph:` lines name, linked before the sync, which then gives their
     # declarations no second page; and the releases, checked before anything is written.
     links = release_plan(link_plan(base, head, bodies, json.loads(text), indexes), options.release, base, head)
@@ -2197,7 +2233,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          "the Lean merged in between")
     indexes = (lean_index(base), lean_index(through)) if plan is None or links is None else None
     plan = plan or placement_plan(base, through, bodies, indexes)
-    expected = edit_placements(blob(through, TAXONOMY_PATH).decode("utf-8"), plan.entries(), plan.dropped)
+    expected = edit_placements(blob(through, TAXONOMY_PATH).decode("utf-8"), *plan.edits())
     actual = (blob(commit, TAXONOMY_PATH) or b"").decode("utf-8")
     if expected != actual:
         try:

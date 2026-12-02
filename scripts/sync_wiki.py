@@ -2804,6 +2804,15 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     cards = {subject_path(a).parent for rows in files.values() for a in rows
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
     retired = retired_addresses()
+    # A folder a placement names cannot take an address a page or the ledger holds: the run stops before it writes,
+    # rather than leave that topic's pages in the field.
+    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    if occupied := wiki.occupied_folders(
+            wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")),
+            lambda path: (wiki.ROADMAP / path).is_file(),
+            lambda to: [part.relative_to(wiki.ROADMAP).as_posix() for part in parts(wiki.ROADMAP / to)[1:]],
+            retired):
+        raise SystemExit("; ".join(occupied))
 
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):

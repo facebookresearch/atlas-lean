@@ -483,6 +483,23 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     return found
 
 
+def occupied_folders(folders: dict[tuple[str, str], str], exists, parts, retired=frozenset()) -> list[str]:
+    """What keeps a folder a placement names (*folders*, topic_folders) from being made: its address `<to>/<folder>`,
+    right in the field or in one of the field's parts (*parts* giving them by path from the roadmap), where a page
+    `<folder>.md` is (*exists* telling whether a file is, by path from the roadmap) or that the card move ledger records
+    as left (*retired*). A folder takes no such address (sync_wiki.apply_declarations), so the topic's pages would go
+    in the field instead."""
+    problems = []
+    for (to, title), folder in sorted(folders.items()):
+        for spot in [f"{to}/{folder}", *(f"{part}/{folder}" for part in parts(to))]:
+            if exists(f"{spot}.md") or spot in retired:
+                problems.append(f"topic {title!r} in {to} names the folder {folder!r}, but {spot} "
+                                + ("is a page's address (" + spot + ".md)" if exists(f"{spot}.md") else
+                                   "is an address the card move ledger records as left")
+                                + ": name another folder")
+    return problems
+
+
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:
     """The taxonomy entry for a module: its own, else that of its nearest placed directory."""
     for end in range(len(module), 0, -1):

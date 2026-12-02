@@ -461,20 +461,30 @@ class FolderSurvives(unittest.TestCase):
         self.assertEqual(batch.wiki.topic_folders(edited["placements"]), {("Field/f", "Topic"): "named-folder"})
 
 
-class KeptForFolders(unittest.TestCase):
-    def test_the_last_placement_naming_a_folder_stays_while_its_topic_does(self) -> None:
+class CarriedFolders(unittest.TestCase):
+    def test_a_live_placement_takes_over_the_folder_of_a_dropped_one(self) -> None:
         topic = {"to": "Field/f", "title": "Topic"}
         placements = {"MathlibExt/Gone": {**topic, "folder": "home"}, "MathlibExt/Stays": topic,
                       "MathlibExt/Other": {"to": "Field/f", "title": "Other", "folder": "away"}}
-        kept = batch.kept_for_folders(placements, ["MathlibExt/Gone", "MathlibExt/Other"], {})
-        # The topic that keeps a placement keeps its folder; one with none left has no pages to move.
-        self.assertEqual([key for key, _ in kept], ["MathlibExt/Gone"])
-        self.assertIn("names the folder `home` of topic 'Topic'", kept[0][1])
+        carried = batch.carried_folders(placements, ["MathlibExt/Gone", "MathlibExt/Other"], {})
+        # The topic that keeps a placement keeps its folder on it; one with none left has no pages to move.
+        self.assertEqual([(key, entry) for key, entry, _ in carried],
+                         [("MathlibExt/Stays", {**topic, "folder": "home"})])
+        self.assertIn("now names the folder `home` of topic 'Topic'", carried[0][2])
         # A surviving or added placement that names the folder is enough.
-        self.assertEqual(batch.kept_for_folders(placements, ["MathlibExt/Gone"],
-                                                {"MathlibExt/New": {**topic, "folder": "home"}}), [])
-        self.assertEqual(batch.kept_for_folders({**placements, "MathlibExt/Stays": {**topic, "folder": "home"}},
-                                                ["MathlibExt/Gone"], {}), [])
+        self.assertEqual(batch.carried_folders(placements, ["MathlibExt/Gone"],
+                                               {"MathlibExt/New": {**topic, "folder": "home"}}), [])
+        self.assertEqual(batch.carried_folders({**placements, "MathlibExt/Stays": {**topic, "folder": "home"}},
+                                               ["MathlibExt/Gone"], {}), [])
+        # The edit drops the gone placement for good and rewrites the live one: the gone module places nothing more.
+        plan = batch.PlacementPlan(dropped=["MathlibExt/Gone"],
+                                   carried={"MathlibExt/Stays": {**topic, "folder": "home"}})
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {},\n "placements": {\n'
+                '  "MathlibExt/Gone": {"to": "Field/f", "title": "Topic", "folder": "home"},\n'
+                '  "MathlibExt/Stays": {"to": "Field/f", "title": "Topic"}\n'
+                ' },\n "mathlib_exclusions": {}\n}\n')
+        edited = json.loads(batch.edit_placements(text, *plan.edits()))["placements"]
+        self.assertEqual(edited, {"MathlibExt/Stays": {**topic, "folder": "home"}})
 
 
 class FolderChecks(unittest.TestCase):
