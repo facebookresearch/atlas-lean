@@ -9,11 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.SlowANimPlayableGraph
-import MathlibExt.GameTheory.SlowANimReductionCap
 import MathlibExt.GameTheory.SlowANimGeneralReduction
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
 
 /-! # Tests for P-positions in the playable Slow A-Nim graph -/
 
@@ -35,34 +33,21 @@ private theorem one_token_not_P : ¬ SlowANimIsP {1, 2} (![0, 1] : Fin 2 → ℕ
     (slowANimIsP_iff.mpr (slowANim_isP_zero 2 {1, 2}))
   decide
 
--- One token can be removed immediately. The maximal reduced cap leaves the vector [0, 1]
--- unchanged, so the canonical set on the reduced side also excludes its reduction.
-example : ¬ SlowANimIsP {1, 2} (![0, 1] : Fin 2 → ℕ) ∧
-    ¬ ∃ q ∈ ({v | SlowANimIsP {1, 2} v.1} : Set {p : Fin 2 → ℕ // SlowANimReduced {1, 2} p}),
-      q.1 = slowANimReduction {1, 2} (![0, 1] : Fin 2 → ℕ) := by
+-- Check the playable edge directly, without using the outcome correspondence or its kernel.
+example : ∃ p q : {v : Fin 2 → ℕ // SlowANimReduced {1, 2} v},
+    p.1 = ![0, 1] ∧ q.1 = (fun _ => 0) ∧ SlowANimReducedGraphMove {1, 2} p q ∧
+      (∀ r, ¬ SlowANimReducedGraphMove {1, 2} q r) ∧ SlowANimIsP {1, 2} q.1 := by
   let p : Fin 2 → ℕ := ![0, 1]
-  let A : Finset ℕ := {1, 2}
-  have hA : A ⊆ Finset.Icc 1 2 := by decide
-  have hmax : Finset.univ.sup p = 1 := by decide
-  have hcap : (fun i => min (p i) 1) = p := by
+  let q : Fin 2 → ℕ := fun _ => 0
+  have hp : SlowANimReduced {1, 2} p :=
+    (slowANimReduced_iff_nirb 2 {1, 2} (by decide) (by decide) p).mpr (by decide)
+  have hmove : q ∈ slowANimMoves {1, 2} p := mem_slowANimMoves_one_two_iff.mpr (by decide)
+  have hq : q = slowANimReduction {1, 2} q := by
     funext i
-    fin_cases i <;> decide
-  have hred : SlowANimReduced A p :=
-    (slowANimReduced_iff_nirb 2 A hA (by decide) p).mpr (by decide)
-  have hcut : SlowANimReduced A (fun i => min (p i) 1) := by
-    rw [hcap]
-    exact hred
-  have heq : slowANimReduction A p = p := by
-    rw [slowANimReduction_eq_min 2 A hA p 1 hmax.ge hcut, hcap]
-    intro m hm hm' _
-    omega
-  refine ⟨one_token_not_P, ?_⟩
-  rintro ⟨q, hq, hval⟩
-  change q.1 = slowANimReduction A p at hval
-  rw [heq] at hval
-  have hqp : SlowANimIsP A q.1 := hq
-  rw [hval] at hqp
-  exact one_token_not_P hqp
+    exact (Nat.eq_zero_of_le_zero (slowANimReduction_le {1, 2} q i)).symm
+  exact ⟨⟨p, hp⟩, ⟨q, slowANimReduced_zero {1, 2}⟩, rfl, rfl,
+    slowANimReducedGraphMove_of_mem hmove hq, not_slowANimReducedGraphMove_zero _,
+    slowANimIsP_iff.mpr (slowANim_isP_zero 2 {1, 2})⟩
 
 -- A client can use the correspondence for any kernel of the adjusted moves.
 example {P : Set {p : Fin 2 → ℕ // SlowANimReduced {1, 2} p}}
