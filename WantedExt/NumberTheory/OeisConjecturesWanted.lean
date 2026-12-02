@@ -50,6 +50,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Words.AvoidZZ1Z
 public import MathlibExt.NumberTheory.FloorSumCubeRoots
 public import MathlibExt.NumberTheory.SizeChooseTwoPow
+public import MathlibExt.NumberTheory.GreedyPowerOfTwoAverage
 public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountEqGenFun
 public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountLeThree
 
@@ -196,26 +197,5 @@ theorem_wanted tendsto_medianAbsDev_squares :
               listMedian ((List.range n).map fun j => ((j + 1 : ℕ) : ℚ) ^ 2)|) : ℚ) : ℝ) /
           (n : ℝ) ^ 2)
       Filter.atTop (nhds (Real.sqrt 3 / 8))
-
-/-- **Theorem 9** (corrected reading): let `a_1 = 1`
-and, for `n ≥ 2`, let `a_n` be the least positive
-integer distinct from `a_1, …, a_{n-1}` such that the
-average of `a_1, …, a_n` is a power of `2`. Then
-`a_n = (n + 1) 2^{n/2 - 1}` for even `n` and
-`a_n = 2^{(n-1)/2}` for odd `n`. As printed the
-condition reads "the average of `a_1, …, a_{n-1}`" and
-omits distinctness, which gives `a_2 = 1 ≠ 3`; the
-proof uses `s_n = n 2^ℓ` and "the distinctness
-condition".
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 9. -/
-theorem_wanted greedy_powTwo_average (a : ℕ → ℕ) (h1 : a 1 = 1)
-    (hgreedy : ∀ n, 2 ≤ n →
-      IsLeast {x : ℕ | 0 < x ∧ (∀ i ∈ Finset.Icc 1 (n - 1), a i ≠ x) ∧
-        ∃ ℓ : ℕ, (∑ i ∈ Finset.Icc 1 (n - 1), a i) + x = n * 2 ^ ℓ} (a n))
-    (n : ℕ) (hn : 1 ≤ n) :
-    a n = if Even n then (n + 1) * 2 ^ (n / 2 - 1) else 2 ^ ((n - 1) / 2)
 
 end MathlibExt.NumberTheory.OeisConjecturesWanted
