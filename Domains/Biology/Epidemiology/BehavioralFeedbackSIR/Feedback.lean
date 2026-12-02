@@ -954,6 +954,82 @@ theorem of_mem_unsafeRegion (h : IsControlledSolution b a γ
   simp only [capacityFeedback, hyτ t (Ico_subset_Icc_self ht), true_and]
   exact ite_eq_left_iff.2 fun hc => absurd (hxgt t ht) hc
 
+
+-- The cost of the policy from `D⁺_ȳ`.
+theorem integral_of_mem_unsafeRegion (h : IsControlledSolution b a γ
+      (fun t => capacityFeedback b a γ ybar (x t) (y t)) x y)
+    (h0 : (x 0, y 0) ∈ unsafeRegion b a γ ybar) :
+    IntegrableOn (fun t => capacityFeedback b a γ ybar (x t) (y t)) (Ici 0) ∧
+      ∫ t in Ici 0, capacityFeedback b a γ ybar (x t) (y t) =
+        1 / (γ * ybar) * ∫ s in susceptibleAtThreshold b a γ ybar..susceptibleAtCapacity b a γ
+          ybar (x 0) (y 0), rho b a γ s ybar := by
+  have hb := continuousOn_rate hb_diff
+  obtain ⟨s₁, hs₁0, h1, h2, h3, h4⟩ :=
+    h.of_mem_unsafeRegion ha hγ hb_pos hb_diff hb_mono hybar hR h0
+  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, -, -⟩ :=
+    threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
+  obtain ⟨hx0, hy0p, hsum, -, -, -⟩ := unsafeRegion_spec h0
+  simp only at hx0 hy0p hsum
+  set xbar := susceptibleAtThreshold b a γ ybar with hxbardef
+  set hcap := susceptibleAtCapacity b a γ ybar (x 0) (y 0) with hcapdef
+  have hcapmem : hcap ∈ Ioc xbar (1 - ybar) := by
+    obtain ⟨X, Y, Z, hsol, hX0, hY0, hZ0⟩ := exists_isSolution hγ ha hb_pos hb_diff hb_mono
+      hx0 hy0p.le (by linarith : 0 ≤ 1 - x 0 - y 0) (by ring)
+    have h0' : (X 0, Y 0) ∈ unsafeRegion b a γ ybar := by rw [hX0, hY0]; exact h0
+    obtain ⟨-, -, -, -, -, hmem⟩ :=
+      hsol.firstHit ha hγ hb_pos hb_diff hb_mono hybar hR (by rw [hX0, hY0, hZ0]; ring) h0'
+    rwa [hX0, hY0] at hmem
+  have hγyb : 0 < γ * ybar := mul_pos hγ hybar.1
+  set L := (hcap - xbar) / (γ * ybar) with hLdef
+  have hL : 0 < L := div_pos (sub_pos.2 hcapmem.1) hγyb
+  have hγL : γ * ybar * L = hcap - xbar := by rw [hLdef]; exact mul_div_cancel₀ _ hγyb.ne'
+  set s₂ := s₁ + L with hs₂def
+  set g : ℝ → ℝ := fun t => rho b a γ (hcap - γ * ybar * (t - s₁)) ybar with hgdef
+  -- The control is `g` on `[s₁, s₂)` and `0` elsewhere.
+  have heq : EqOn (fun t => capacityFeedback b a γ ybar (x t) (y t)) ((Ico s₁ s₂).indicator g)
+      (Ici 0) := fun t ht => by
+    by_cases hts : t ∈ Ico s₁ s₂
+    · simp only [indicator_of_mem hts, hgdef]
+      rw [h3 t hts, (h2 t (Ico_subset_Icc_self hts)).2]
+    · rw [indicator_of_notMem hts]
+      rcases lt_or_ge t s₁ with hlt | hge
+      · exact (h1 t ⟨ht, hlt⟩).2
+      · exact (h4 t (not_lt.1 fun hc => hts ⟨hge, hc⟩)).1
+  -- `g` is continuous on `[s₁, s₂]`.
+  have hρc : ContinuousOn (fun s => rho b a γ s ybar) (Icc xbar 1) := by
+    have hsub : Icc xbar 1 ⊆ Icc 0 1 := fun s hs => ⟨hxbarpos.le.trans hs.1, hs.2⟩
+    have : ContinuousOn (fun s => 1 - γ * (1 + a * ybar) / (s * b s)) (Icc xbar 1) :=
+      continuousOn_const.sub (continuousOn_const.div (continuousOn_id.mul (hb.mono hsub))
+        fun s hs => (mul_pos (hxbarpos.trans_le hs.1) (hb_pos s (hsub hs))).ne')
+    exact this.congr fun s _ => rho_eq s ybar
+  have hgc : ContinuousOn g (Icc s₁ s₂) := by
+    refine hρc.comp (by fun_prop) fun t ht => ⟨?_, ?_⟩
+    · have : γ * ybar * (t - s₁) ≤ γ * ybar * L :=
+        mul_le_mul_of_nonneg_left (by linarith [ht.2]) hγyb.le
+      linarith
+    · have : 0 ≤ γ * ybar * (t - s₁) := mul_nonneg hγyb.le (by linarith [ht.1])
+      linarith [hcapmem.2, hybar.1]
+  have hgi : IntegrableOn g (Ico s₁ s₂) :=
+    (hgc.integrableOn_Icc).mono_set Ico_subset_Icc_self
+  have hint : IntegrableOn (fun t => capacityFeedback b a γ ybar (x t) (y t)) (Ici 0) :=
+    ((hgi.integrable_indicator measurableSet_Ico).integrableOn).congr_fun heq.symm
+      measurableSet_Ici
+  refine ⟨hint, ?_⟩
+  rw [setIntegral_congr_fun measurableSet_Ici heq, setIntegral_indicator measurableSet_Ico,
+    inter_eq_right.2 (show Ico s₁ s₂ ⊆ Ici 0 from fun t ht => hs₁0.trans ht.1),
+    integral_Ico_eq_integral_Ioo,
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (by linarith)]
+  -- The substitution `s = h - γ ȳ (t - s₁)`.
+  have hsub : ∀ t, hcap - γ * ybar * (t - s₁) = (hcap + γ * ybar * s₁) - γ * ybar * t :=
+    fun t => by ring
+  simp only [hgdef, hsub]
+  rw [intervalIntegral.integral_comp_sub_mul (fun s => rho b a γ s ybar) hγyb.ne',
+    smul_eq_mul, one_div]
+  congr 2
+  · rw [hs₂def, mul_add, hγL]
+    ring
+  · ring
+
 end ClosedLoop
 
 end IsControlledSolution
