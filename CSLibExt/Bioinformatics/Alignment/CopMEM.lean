@@ -16,11 +16,11 @@ public import Mathlib.Data.Rat.Floor
 /-!
 # Coprime sampling of both genomes (copMEM)
 
-copMEM finds the maximal exact matches (MEMs) of length at least `L` between a reference `R` and a
-query `Q` by seed and extend. It fixes a seed length `K ≤ L` and two steps `k₁` and `k₂`, takes
-the `K`-mers of `R` that start at the multiples of `k₁` and those of `Q` that start at the
-multiples of `k₂`, pairs equal ones (the seed hits), and extends each hit to the left and to the
-right as far as the letters agree.
+copMEM finds the maximal exact matches (MEMs) of length at least `L` between a reference `R`, of
+length `n₁`, and a query `Q`, of length `n₂`, by seed and extend. It fixes a seed length `K ≤ L`
+and two steps `k₁` and `k₂`, takes the `K`-mers of `R` that start at the multiples of `k₁` and
+those of `Q` that start at the multiples of `k₂`, pairs equal ones (the seed hits), and extends
+each hit to the left and to the right as far as the letters agree.
 
 Strings are lists over a type with decidable equality, with zero-based positions, and a MEM of
 length at least `L` is `IsMaximalMatch [] R Q L a b ℓ`: the windows `R[a, a + ℓ)` and `Q[b, b + ℓ)`
@@ -29,23 +29,29 @@ right.
 
 ## Main definitions
 
-* `sampledPositions n k K`: the positions `p` that copMEM samples with step `k` from a string of
-  length `n`, the multiples of `k` with `p + K ≤ n`.
-* `IsSeedHit R Q k₁ k₂ K p q`: `p` and `q` are sampled positions of `R` (step `k₁`) and `Q` (step
-  `k₂`) at which the `K`-mers of `R` and `Q` are equal.
-* `extendSeed R Q K p q`: the match obtained from the `K`-letter match at `p` and `q` by extending
-  it to the left and to the right as far as the letters agree, as a triple (start in `R`, start in
-  `Q`, length).
+* `sampledPositions n k K`: the positions `p` sampled with step `k` from a string of length `n`,
+  the multiples of `k` with `p + K ≤ n`.
+* `IsSeedHit R Q k₁ k₂ K p q`: `p` and `q` are sampled positions of `R` (step `k₁`) and of `Q`
+  (step `k₂`) at which the `K`-mers of `R` and `Q` are equal.
+* `extendSeed R Q K p q`: the `K`-letter match at `p` and `q` extended to the left and to the right
+  as far as the letters agree, as a triple (start in `R`, start in `Q`, length).
 
 ## Main statements
 
-* `copMEM_sampling_finds_long_mems`: for positive coprime `k₁` and `k₂`, every residue `r` modulo
-  `k₂` is that of some `i k₁ + r₁` with `0 ≤ i < k₂`, for each `r₁ < k₁` (Proposition 1 of the
-  source); and for positive coprime steps `k₁`, `k₂` and a seed length `K ≤ L` with
-  `k₁ k₂ ≤ L - K + 1`, every MEM of length at least `L` contains a seed hit at the same offset in
-  both strings, whose extension is the MEM, while for `K ≥ 1` at most `⌈n₁ / k₁⌉` positions of the
-  reference and `⌈n₂ / k₂⌉` of the query are sampled. The single-genome scheme (steps `L - K + 1`
-  and `1`) is the case `k₂ = 1`.
+* `copMEM_sampling_finds_long_mems`: for coprime positive `k₁` and `k₂`, `r₁ < k₁` and `r < k₂`,
+  some `i k₁ + r₁` with `i < k₂` equals `j k₂ + r` for a natural number `j` (Proposition 1 of the
+  source). For coprime positive steps `k₁`, `k₂` and `K ≤ L` with `k₁ k₂ ≤ L - K + 1`, every MEM
+  of length at least `L` contains a seed hit at the same offset in both strings, and extending it
+  gives the MEM; for `K ≥ 1`, at most `⌈n₁ / k₁⌉` positions of `R` and `⌈n₂ / k₂⌉` of `Q` are
+  sampled. For `K ≤ L`, the same holds for the single-genome steps `L - K + 1` and `1`.
+* `isMaximalMatch_extendSeed`: for `K ≥ 1`, extending a `K`-letter match of `R` and `Q` gives a
+  MEM.
+
+## Implementation notes
+
+The hash table of the reference `K`-mers and the order in which the query `K`-mers are looked up
+are not modelled: the seed hits are all pairs of sampled positions with equal `K`-mers, and the
+`K`-mers processed are those at the sampled positions.
 
 ## References
 
@@ -104,7 +110,7 @@ theorem card_sampledPositions_le {n k K : ℕ} (hk : 0 < k) (hK : 0 < K) :
 theorem exists_mul_add_eq_mul_add {k₁ k₂ : ℕ} (hk₁ : 0 < k₁) (hk₂ : 0 < k₂)
     (hco : k₁.Coprime k₂) {r₁ r : ℕ} (hr₁ : r₁ < k₁) (hr : r < k₂) :
     ∃ i < k₂, ∃ j, i * k₁ + r₁ = j * k₂ + r := by
-  set c : ℕ := (Nat.chineseRemainder hco r₁ r).1 with hc
+  set c : ℕ := (Nat.chineseRemainder hco r₁ r).1
   have hlt : c < k₁ * k₂ := Nat.chineseRemainder_lt_mul hco r₁ r hk₁.ne' hk₂.ne'
   have hc₁ : c % k₁ = r₁ := by
     have h := (Nat.chineseRemainder hco r₁ r).2.1
@@ -326,8 +332,7 @@ theorem exists_isSeedHit_of_isMaximalMatch {U : List (List α)} {R Q : List α}
     {k₁ k₂ K L a b ℓ : ℕ} (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hco : k₁.Coprime k₂) (hKL : K ≤ L)
     (hk : k₁ * k₂ ≤ L - K + 1) (hmem : IsMaximalMatch U R Q L a b ℓ) :
     ∃ t, t + K ≤ ℓ ∧ IsSeedHit R Q k₁ k₂ K (a + t) (b + t) := by
-  have hmem' := hmem
-  obtain ⟨-, ha, hb, hw, -, -, hLℓ, -⟩ := hmem'
+  obtain ⟨-, ha, hb, hw, -, -, hLℓ, -⟩ := hmem
   obtain ⟨i, hi, j, hij⟩ := exists_mul_add_eq_mul_add hk₁ hk₂ hco
     (Nat.mod_lt (k₁ - a % k₁) hk₁) (Nat.mod_lt (k₂ - b % k₂) hk₂)
   set r₁ := (k₁ - a % k₁) % k₁ with hr₁
