@@ -1577,4 +1577,84 @@ theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
   change cuts α.1 = S at this
   rw [this, hS]
 
+
+/-! ### The statement -/
+
+omit [NeZero n] in
+lemma dihedral_mulEquiv : Nonempty (DihedralGroup n ≃* dihedral n) :=
+  ⟨MonoidHom.ofInjective dihedralHom_injective⟩
+
+/-- **Number of k-cut rearrangements of a circular genome.** For `n ≥ 1` regions:
+
+* the rotations and flips form a subgroup `𝒟ₙ` of `Hₙ` of order `2n`, isomorphic to the
+  dihedral group;
+* the cut set of `α` is `[n] ∖ Fix([α, c])` with `[α, c] = α⁻¹ c⁻¹ α c`, and it is the same for
+  `α` and `d α` when `d ∈ 𝒟ₙ`;
+* the signed inversions are exactly the rearrangements with `2` cuts, and the signed
+  transpositions those with `3` cuts;
+* a block interchange whose two segments leave a region out has `2`, `3` or `4` cuts, and `2`
+  exactly when the segments are adjacent and both inverted, in which case it is the inversion of
+  their union; for `n ≥ 4` some rearrangement with `4` cuts is no block interchange;
+* for `2 ≤ k ≤ n`, the number of cosets `𝒟ₙ α` with `k` cuts is `n.choose k * a(k)` with
+  `a(k) = (-1)^k + ∑_{i < k} (-1)^(k-1+i) * k.choose (i + 1) * i! * 2^i`, and `a(k)` is the
+  number of cosets of `H_k` with all `k` junctions cut, the pure `k`-opt moves (OEIS A061714);
+  `a(2) = 1` and `a(3) = 4`.
+
+J. Stevenson, V. Terauds and J. Sumner, *Bull. Math. Biol.* 85 (2023), 107, Section 4
+(Definition 4.1, Propositions 4.2, 4.5 and 4.7, Lemma 4.6). -/
+theorem number_of_kCut_rearrangements :
+    Nat.card (dihedral n) = 2 * n ∧ Nonempty (DihedralGroup n ≃* dihedral n) ∧
+    (∀ α : Perm (SignedPos n), cuts α =
+      univ.filter fun i => (α⁻¹ * (nextPos n)⁻¹ * α * nextPos n) (i, false) ≠ (i, false)) ∧
+    (∀ d α : hyperoctahedral n, d ∈ dihedral n → cuts (d * α).1 = cuts α.1) ∧
+    (∀ α : hyperoctahedral n, (cuts α.1).card = 2 ↔ IsSignedInversion α) ∧
+    (∀ α : hyperoctahedral n, (cuts α.1).card = 3 ↔ IsSignedTransposition α) ∧
+    (∀ (s : ZMod n) (x p y : ℕ) (fx fy : Bool) (h : x + p + y ≤ n), 0 < x → 0 < y →
+      x + y < n →
+        ((cuts (segPerm s x p y fx fy h).1).card = 2 ∨
+          (cuts (segPerm s x p y fx fy h).1).card = 3 ∨
+            (cuts (segPerm s x p y fx fy h).1).card = 4) ∧
+        ((cuts (segPerm s x p y fx fy h).1).card = 2 ↔
+          (p = 0 ∨ x + p + y = n) ∧ fx = true ∧ fy = true)) ∧
+    (∀ (s : ZMod n) (x y : ℕ) (h : x + 0 + y ≤ n) (hxy : x + y < n), 0 < x → 0 < y →
+      (Quotient.mk _ (segPerm s x 0 y true true h) : Genome n) =
+        Quotient.mk _ (inversion s (x + y) hxy.le)) ∧
+    (∀ (s : ZMod n) (x p y : ℕ) (h : x + p + y ≤ n) (hn : x + p + y = n), 0 < x → 0 < y →
+      x + y < n → (Quotient.mk _ (segPerm s x p y true true h) : Genome n) =
+        Quotient.mk _ (inversion (s + ((x + p : ℕ) : ZMod n)) (y + x) (by omega))) ∧
+    (4 ≤ n → ∃ α : hyperoctahedral n, (cuts α.1).card = 4 ∧ ¬ IsBlockInterchange α) ∧
+    (∀ k, 2 ≤ k → k ≤ n → (Nat.card {q : Genome n // (genomeCuts q).card = k} : ℤ) =
+      n.choose k * ((-1) ^ k + ∑ i ∈ range k,
+        (-1) ^ (k - 1 + i) * (k.choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i)) ∧
+    (∀ k : ℕ, (Nat.card {q : Genome (k + 1) // genomeCuts q = univ} : ℤ) =
+      (-1) ^ (k + 1) + ∑ i ∈ range (k + 1),
+        (-1) ^ (k + i) * ((k + 1).choose (i + 1) : ℤ) * (i.factorial : ℤ) * 2 ^ i) ∧
+    a 2 = 1 ∧ a 3 = 4 := by
+  refine ⟨card_dihedral, dihedral_mulEquiv, cuts_eq_compl_fix, fun d α hd => cuts_dihedral_mul hd,
+    card_cuts_eq_two_iff, card_cuts_eq_three_iff, ?_, ?_, ?_, exists_four_cuts_not_blockInterchange,
+    ?_, ?_, ?_, ?_⟩
+  · intro s x p y fx fy h hx hy hxy
+    rw [card_cuts_interchange s h hx hy hxy]
+    constructor
+    · split_ifs <;> simp
+    · split_ifs with h1 h2 <;> simp_all
+  · intro s x y h hxy hx hy
+    exact genome_interchange_eq_inversion_left s h hx hy hxy
+  · intro s x p y h hn hx hy hxy
+    exact genome_interchange_eq_inversion_right s h hx hy hxy hn
+  · intro k _ _
+    exact card_genome_cuts_card k
+  · intro k
+    have := allCut_eq_a (k + 1)
+    rw [allCut] at this
+    rw [genomeCount] at this
+    rw [this, a]
+    simp only [Nat.add_sub_cancel]
+  · have := allCut_eq_a 2
+    rw [allCut_two] at this
+    exact_mod_cast this.symm
+  · have := allCut_eq_a 3
+    rw [allCut_three] at this
+    exact_mod_cast this.symm
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementCuts
