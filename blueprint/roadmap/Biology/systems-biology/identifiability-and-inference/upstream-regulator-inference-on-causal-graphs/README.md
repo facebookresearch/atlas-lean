@@ -4,3 +4,4 @@ Given a network of signed and unsigned causal edges and a list of up- and down-r
 
 - [Quaternary score and its generalized hypergeometric null](quaternary-score-and-its-hypergeometric-null.md)
 - [At most two modal tables in a fixed-score class](at-most-two-modal-tables-in-a-fixed-score-class.md)
+- [Structural equation models of gene regulatory networks](structural-equation-models-of-gene-regulatory-networks/README.md)
