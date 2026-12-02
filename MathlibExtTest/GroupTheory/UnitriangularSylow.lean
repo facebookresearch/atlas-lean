@@ -80,3 +80,10 @@ example : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
 
 example : (Nat.card (GL (Fin 3) (ZMod 2))).factorization 2 = 3 :=
   (upperUnitriangular_sylow 2 3 (by decide)).2.1
+
+-- A module importing only the public API can reduce membership definitionally.
+example {p n : ℕ} [Fact p.Prime] (A : GL (Fin n) (ZMod p)) :
+    A ∈ upperUnitriangular p n ↔
+      (A : Matrix (Fin n) (Fin n) (ZMod p)).IsUpperTriangular ∧
+        ∀ i, (A : Matrix (Fin n) (Fin n) (ZMod p)) i i = 1 :=
+  Iff.rfl

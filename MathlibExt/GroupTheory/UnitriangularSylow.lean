@@ -40,49 +40,45 @@ namespace Matrix.GeneralLinearGroup
 
 variable {p n : ℕ}
 
-private lemma mul_apply_diag_of_upperTriangular
-    {A B : Matrix (Fin n) (Fin n) (ZMod p)}
-    (hA : A.IsUpperTriangular) (hB : B.IsUpperTriangular) (i : Fin n) :
-    (A * B) i i = A i i * B i i := by
-  rw [Matrix.mul_apply]
-  refine Finset.sum_eq_single i ?_ ?_
-  · intro k _ hki
-    rcases lt_or_gt_of_ne hki with hki | hik
-    · rw [hA (i := i) (j := k) hki, zero_mul]
-    · rw [hB (i := k) (j := i) hik, mul_zero]
-  · intro hi
-    exact (hi (Finset.mem_univ i)).elim
-
-private def upperUnitriangularSubmonoid (p n : ℕ) : Submonoid (GL (Fin n) (ZMod p)) where
-  carrier := { A | (A : Matrix (Fin n) (Fin n) (ZMod p)).IsUpperTriangular ∧
-    ∀ i, (A : Matrix (Fin n) (Fin n) (ZMod p)) i i = 1 }
-  one_mem' := by
-    change (1 : Matrix (Fin n) (Fin n) (ZMod p)).IsUpperTriangular ∧
-      ∀ i, (1 : Matrix (Fin n) (Fin n) (ZMod p)) i i = 1
-    exact ⟨Matrix.blockTriangular_one, fun i => by simp⟩
-  mul_mem' := by
-    rintro A B ⟨hA, dA⟩ ⟨hB, dB⟩
-    refine ⟨Matrix.BlockTriangular.mul hA hB, ?_⟩
-    intro i
-    change ((A : Matrix (Fin n) (Fin n) (ZMod p)) *
-      (B : Matrix (Fin n) (Fin n) (ZMod p))) i i = 1
-    rw [mul_apply_diag_of_upperTriangular hA hB, dA i, dB i, one_mul]
-
 /-- The subgroup of invertible matrices over `ZMod p` that are upper triangular with every
 diagonal entry equal to `1`. -/
-def upperUnitriangular (p n : ℕ) [Fact p.Prime] : Subgroup (GL (Fin n) (ZMod p)) :=
-  { upperUnitriangularSubmonoid p n with
-    inv_mem' := by
-      intro A hA
-      change A⁻¹ ∈ upperUnitriangularSubmonoid p n
-      change A ∈ upperUnitriangularSubmonoid p n at hA
-      have hInv : A ^ (orderOf A - 1) = A⁻¹ := by
+@[expose] def upperUnitriangular (p n : ℕ) [Fact p.Prime] : Subgroup (GL (Fin n) (ZMod p)) := by
+  let U : Submonoid (GL (Fin n) (ZMod p)) :=
+    { carrier := { A | (A : Matrix (Fin n) (Fin n) (ZMod p)).IsUpperTriangular ∧
+        ∀ i, (A : Matrix (Fin n) (Fin n) (ZMod p)) i i = 1 }
+      one_mem' := by
+        change (1 : Matrix (Fin n) (Fin n) (ZMod p)).IsUpperTriangular ∧
+          ∀ i, (1 : Matrix (Fin n) (Fin n) (ZMod p)) i i = 1
+        exact ⟨Matrix.blockTriangular_one, fun i => by simp⟩
+      mul_mem' := by
+        rintro A B ⟨hA, dA⟩ ⟨hB, dB⟩
+        refine ⟨Matrix.BlockTriangular.mul hA hB, fun i => ?_⟩
+        change ((A : Matrix (Fin n) (Fin n) (ZMod p)) *
+          (B : Matrix (Fin n) (Fin n) (ZMod p))) i i = 1
+        rw [Matrix.mul_apply]
         calc
-          A ^ (orderOf A - 1) = A ^ orderOf A * (A ^ (1 : ℕ))⁻¹ :=
-            pow_sub A (orderOf_pos A)
-          _ = A⁻¹ := by rw [pow_orderOf_eq_one, pow_one, one_mul]
-      rw [← hInv]
-      exact pow_mem hA _ }
+          _ = (A : Matrix (Fin n) (Fin n) (ZMod p)) i i *
+              (B : Matrix (Fin n) (Fin n) (ZMod p)) i i := by
+            refine Finset.sum_eq_single i ?_ ?_
+            · intro k _ hki
+              rcases lt_or_gt_of_ne hki with hki | hik
+              · rw [hA (i := i) (j := k) hki, zero_mul]
+              · rw [hB (i := k) (j := i) hik, mul_zero]
+            · exact fun hi => (hi (Finset.mem_univ i)).elim
+          _ = 1 := by rw [dA i, dB i, one_mul] }
+  exact
+    { U with
+      inv_mem' := by
+        intro A hA
+        change A⁻¹ ∈ U
+        change A ∈ U at hA
+        have hInv : A ^ (orderOf A - 1) = A⁻¹ := by
+          calc
+            A ^ (orderOf A - 1) = A ^ orderOf A * (A ^ (1 : ℕ))⁻¹ :=
+              pow_sub A (orderOf_pos A)
+            _ = A⁻¹ := by rw [pow_orderOf_eq_one, pow_one, one_mul]
+        rw [← hInv]
+        exact pow_mem hA _ }
 
 @[simp]
 theorem mem_upperUnitriangular [Fact p.Prime] {A : GL (Fin n) (ZMod p)} :
