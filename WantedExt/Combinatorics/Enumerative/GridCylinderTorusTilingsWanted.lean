@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionEve
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusReflectionOdd
+public import MathlibExt.Combinatorics.Enumerative.TorusSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
@@ -273,27 +274,6 @@ public theorem_wanted rectangularTorus_r2f_even {T : Type*} [Fintype T] [Decidab
           Fintype.card T ^ (n * (m - 2) / Nat.lcm d 2) *
             tileFixedCount σ d ^ (2 * n / d))
 
-/-- **Fixed points of $r^2 f$ on the rectangular torus, $m$ odd.** Let $T$ be a finite set of
-tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, $n$ a positive integer and $m$ a
-positive odd integer. For a shift $(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, count the maps
-$F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(x+a, -1-y-b) = \sigma(F(x, y))$ for all
-cells $(x, y)$, and let $\mathrm{fxpt}$ be the sum of these counts over all $nm$ shifts (the
-torus fixed-point count of the reflection $r^2 f$). Write $t_{\mathrm{id}} = |T|$, let
-$t_{(r^2f)^d}$ be the number of designs $e \in T$ with $\sigma^d(e) = e$, and let $\varphi$ be
-Euler's totient function. Then, with $d$ running over the positive divisors of $n$,
-$$\mathrm{fxpt} = m \sum_{d \mid n} \varphi(d)\,
-t_{\mathrm{id}}^{n(m-1)/\operatorname{lcm}(d,2)}\,t_{(r^2f)^d}^{n/d}.$$
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 36. -/
-public theorem_wanted rectangularTorus_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hm : Odd m) :
-    torusShiftSum n m (cellR2F n m) σ =
-      m * ∑ d ∈ n.divisors, Nat.totient d *
-        Fintype.card T ^ (n * (m - 1) / Nat.lcm d 2) *
-          tileFixedCount σ d ^ (n / d)
-
 -- `squareTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 
@@ -339,24 +319,6 @@ public theorem_wanted squareTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq 
         (Fintype.card T ^ (n ^ 2 / Nat.lcm 2 d) +
           Fintype.card T ^ ((n ^ 2 - 2 * n) / Nat.lcm 2 d) *
             tileFixedCount σ d ^ (2 * n / d))
-
-/-- **Fixed tilings of the odd square torus under the reflection $r^2 f$.** Let $n$ be an odd
-positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
-$\sigma^2 = 1$; for $k \in \mathbb{N}$ write $t_k$ for the number of designs $d \in T$ with
-$\sigma^k(d) = d$, and let $\varphi$ be Euler's totient function. Let $S$ be the torus shift sum
-of the cell map $g(x, y) = (x, -1-y)$ of $r^2 f$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that is, the
-sum over all shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(g(c + (a, b))) = \sigma(F(c))$ for every cell $c$.
-Then $S = n \sum_{d \mid n} \varphi(d) \, |T|^{(n^2-n)/\operatorname{lcm}(2, d)} \, t_d^{n/d}$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
-public theorem_wanted squareTorus_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hn : Odd n) :
-    torusShiftSum n n (cellR2F n n) σ =
-      n * ∑ d ∈ n.divisors, Nat.totient d *
-        Fintype.card T ^ ((n ^ 2 - n) / Nat.lcm 2 d) *
-          tileFixedCount σ d ^ (n / d)
 
 /-- **Fixed tilings of the odd square torus under a quarter-turn.** Let $n$ be an odd positive
 integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with $\sigma^4 = 1$,
