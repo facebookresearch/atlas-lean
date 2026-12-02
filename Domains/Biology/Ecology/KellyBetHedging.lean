@@ -1823,7 +1823,7 @@ open Finset
   `ℓ(p) = (1 - p) o₀₁ / (o₀₁ - o₀₀) + p o₁₁ / (o₁₁ - o₁₀)`, if `ℓ(p₋) = 0` and `ℓ(p₊) = 1`, then
   `f_Kelly(p) = ℓ(p)` for `p ∈ [p₋, p₊]`, `f_Kelly(p) = 0` for `p ≤ p₋` and `f_Kelly(p) = 1` for
   `p ≥ p₊`.
-* **The competitive game.** Let the environments also be measurable and independent with
+* **The competitive game.** Let the environments be measurable and independent with
   `P(X t = 0) = p`, and let the initial sizes `W₀` and `V₀` be measurable, independent, uniform on
   `[0, L]` for some `L > 0`, and jointly independent of the environment sequence. Write
   `f* = f_Kelly(p)` and `M_n(f, g) = P(V₀ W_n(g) < W₀ W_n(f))`, the competitive payoff, a number
