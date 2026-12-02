@@ -199,11 +199,6 @@ lemma countKernel_map_sum (s : Fin C → ℝ) (l : Fin C → ℝ) :
 
 /-! ### Poisson facts -/
 
-private lemma integrable_of_abs_le {β : Type*} {_ : MeasurableSpace β} {μ : Measure β}
-    [IsFiniteMeasure μ] {f : β → ℝ} (hm : AEStronglyMeasurable f μ) {B : ℝ}
-    (h : ∀ x, |f x| ≤ B) : Integrable f μ :=
-  ⟨hm, HasFiniteIntegral.of_bounded (ae_of_all _ fun x => (Real.norm_eq_abs _).le.trans (h x))⟩
-
 -- The Poisson mean and second moment as lower Lebesgue integrals.
 private lemma lintegral_ofReal_poissonMeasure (r : ℝ≥0) :
     ∫⁻ n, ENNReal.ofReal n ∂poissonMeasure r = ENNReal.ofReal r := by
@@ -223,7 +218,8 @@ private lemma abs_integral_poissonMeasure_sub_le {f : ℕ → ℝ} {B : ℝ} (hf
   obtain ⟨z, rfl⟩ : ∃ z, y = x + z := ⟨y - x, (add_tsub_cancel_of_le hxy).symm⟩
   have hB : 0 ≤ B := (abs_nonneg _).trans (hf 0)
   have hint : ∀ μ : Measure ℕ, IsFiniteMeasure μ → ∀ g : ℕ → ℝ, (∀ n, |g n| ≤ 2 * B) →
-      Integrable g μ := fun μ _ g hg => integrable_of_abs_le (by fun_prop) hg
+      Integrable g μ := fun μ _ g hg =>
+    Integrable.of_bound (by fun_prop) _ (ae_of_all _ fun n => (Real.norm_eq_abs _).le.trans (hg n))
   have hfB : ∀ n, |f n| ≤ 2 * B := fun n => (hf n).trans (by linarith)
   -- inner bound
   have hinner : ∀ a : ℕ,
@@ -721,7 +717,7 @@ private lemma isBigO_ratio {s : ∀ C : ℕ, Fin C → ℝ} {k₁ k₂ : ℝ} (h
 
 end Moments
 
-/-! ### Few cell-level dispersion: the negative binomial limit -/
+/-! ### Vanishing cell-level dispersion: the negative binomial limit -/
 
 section Limit
 
@@ -805,8 +801,8 @@ lemma integral_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) (s : F
   have hfm : StronglyMeasurable f := (measurable_of_countable f).stronglyMeasurable
   rw [threeStageLaw, Measure.integral_compProd
     (f := fun x : (ℝ × (Fin C → ℝ)) × (Fin C → ℕ) => f (∑ c, x.2 c))
-    (integrable_of_abs_le (hfm.comp_measurable (by fun_prop)).aestronglyMeasurable
-      fun x => hf _)]
+    (Integrable.of_bound (hfm.comp_measurable (by fun_prop)).aestronglyMeasurable B
+      (ae_of_all _ fun x => (Real.norm_eq_abs _).le.trans (hf _)))]
   have inner : ∀ y : ℝ × (Fin C → ℝ), ∫ k, f (∑ c, k c) ∂Kernel.prodMkLeft ℝ (countKernel s) y =
       ∫ n, f n ∂poissonMeasure (∑ c, (s c * y.2 c).toNNReal) := by
     intro y
@@ -819,8 +815,8 @@ lemma integral_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) (s : F
       (fun l : Fin C → ℝ => ∑ c, (s c * l c).toNNReal) (by fun_prop)) hfm
   rw [Measure.integral_compProd
     (f := fun a : ℝ × (Fin C → ℝ) => ∫ n, f n ∂poissonMeasure (∑ c, (s c * a.2 c).toNNReal))
-    (integrable_of_abs_le (hsm.comp_measurable measurable_snd).aestronglyMeasurable
-      fun a => abs_integral_le_of_abs_le hf)]
+    (Integrable.of_bound (hsm.comp_measurable measurable_snd).aestronglyMeasurable B
+      (ae_of_all _ fun a => (Real.norm_eq_abs _).le.trans (abs_integral_le_of_abs_le hf)))]
   refine integral_congr_ae (ae_of_all _ fun θ => ?_)
   simp only
   rw [cellKernel_apply hσ, integral_map (by fun_prop) hsm.aestronglyMeasurable]
@@ -836,8 +832,8 @@ lemma integral_negBinomialMeasure_eq (hα : 0 < α) (hq : 0 < q) {S : ℝ} (hS :
   rw [negBinomialMeasure_eq_comp hα hq hS, ← Measure.snd_compProd, Measure.snd,
     integral_map measurable_snd.aemeasurable hfm.aestronglyMeasurable,
     Measure.integral_compProd (f := fun x : ℝ × ℕ => f x.2)
-      (integrable_of_abs_le (hfm.comp_measurable measurable_snd).aestronglyMeasurable
-        fun x => hf _)]
+      (Integrable.of_bound (hfm.comp_measurable measurable_snd).aestronglyMeasurable B
+        (ae_of_all _ fun x => (Real.norm_eq_abs _).le.trans (hf _)))]
   rfl
 
 -- The quantitative bound behind the negative binomial limit: for `|f| ≤ B`,
@@ -863,11 +859,13 @@ lemma abs_integral_threeStageLaw_sub_le (hα : 0 < α) (hq : 0 < q) (hσ : σ �
     hhm.comp_measurable (by fun_prop)
   have hi1 : Integrable (fun θ => ∫ g, h (∑ c, (s c * (θ * g c)).toNNReal) ∂cellFactorLaw σ C)
       (subjectLaw α q) :=
-    integrable_of_abs_le (hF.integral_prod_right' (f := fun p : ℝ × (Fin C → ℝ) =>
-      h (∑ c, (s c * (p.1 * p.2 c)).toNNReal))).aestronglyMeasurable
-      fun θ => abs_integral_le_of_abs_le fun g => hh _
+    Integrable.of_bound (hF.integral_prod_right' (f := fun p : ℝ × (Fin C → ℝ) =>
+      h (∑ c, (s c * (p.1 * p.2 c)).toNNReal))).aestronglyMeasurable B
+      (ae_of_all _ fun θ => (Real.norm_eq_abs _).le.trans
+        (abs_integral_le_of_abs_le fun g => hh _))
   have hi2 : Integrable (fun θ : ℝ => h (S * θ).toNNReal) (subjectLaw α q) :=
-    integrable_of_abs_le (hhm.comp_measurable (by fun_prop)).aestronglyMeasurable fun θ => hh _
+    Integrable.of_bound (hhm.comp_measurable (by fun_prop)).aestronglyMeasurable B
+      (ae_of_all _ fun θ => (Real.norm_eq_abs _).le.trans (hh _))
   rw [← integral_sub hi1 hi2]
   have hgi : ∀ c, Integrable (fun g : Fin C → ℝ => |g c - 1|) (cellFactorLaw σ C) := fun c =>
     (((memLp_eval_cellFactorLaw hσ c).integrable one_le_two).sub (integrable_const 1)).abs
@@ -878,8 +876,8 @@ lemma abs_integral_threeStageLaw_sub_le (hα : 0 < α) (hq : 0 < q) (hσ : σ �
     have e1 : h (S * θ).toNNReal = ∫ _g, h (S * θ).toNNReal ∂cellFactorLaw σ C := by simp
     have hint1 : Integrable (fun g : Fin C → ℝ => h (∑ c, (s c * (θ * g c)).toNNReal))
         (cellFactorLaw σ C) :=
-      integrable_of_abs_le (hhm.comp_measurable (by fun_prop)).aestronglyMeasurable
-        fun g => hh _
+      Integrable.of_bound (hhm.comp_measurable (by fun_prop)).aestronglyMeasurable B
+        (ae_of_all _ fun g => (Real.norm_eq_abs _).le.trans (hh _))
     have hint2 : Integrable (fun g : Fin C → ℝ => 2 * B * θ * ∑ c, s c * |g c - 1|)
         (cellFactorLaw σ C) :=
       (integrable_finsetSum _ fun c _ => (hgi c).const_mul (s c)).const_mul _

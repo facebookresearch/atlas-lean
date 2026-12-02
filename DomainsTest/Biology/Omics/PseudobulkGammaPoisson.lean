@@ -116,23 +116,42 @@ example :
   · rw [hvar]
     norm_num [Fin.sum_univ_two]
 
-/-- Equal size factors satisfy the many-cell hypotheses with `k₁ = k₂ = 1`, and the clause gives
-`C * C / C² → 1`. -/
+-- Equal size factors `s C c = 1` satisfy the many-cell hypotheses with `k₁ = k₂ = 1`.
+private lemma tendsto_equal_size_factors :
+    Tendsto (fun C : ℕ => (C : ℝ)⁻¹ * ∑ _c : Fin C, (1 : ℝ)) atTop (𝓝 1) := by
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with C hC
+  have : (C : ℝ) ≠ 0 := by positivity
+  simp [this]
+
+private lemma tendsto_equal_size_factors_sq :
+    Tendsto (fun C : ℕ => (C : ℝ)⁻¹ * ∑ _c : Fin C, (1 : ℝ) ^ 2) atTop (𝓝 1) := by
+  simpa using tendsto_equal_size_factors
+
+/-- The many-cell clause for equal size factors (`k₁ = k₂ = 1`): `C * C / C² → 1`. -/
 example : Tendsto (fun C : ℕ => C * ((∑ _c : Fin C, (1 : ℝ) ^ 2) / (∑ _c : Fin C, (1 : ℝ)) ^ 2))
     atTop (𝓝 1) := by
-  have hev : ∀ k : ℝ, k = 1 → Tendsto (fun C : ℕ => (C : ℝ)⁻¹ * ∑ _c : Fin C, (1 : ℝ) ^ 2)
-      atTop (𝓝 k) := by
-    rintro k rfl
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with C hC
-    have : (C : ℝ) ≠ 0 := by positivity
-    simp [this]
-  have h₁ : Tendsto (fun C : ℕ => (C : ℝ)⁻¹ * ∑ _c : Fin C, (1 : ℝ)) atTop (𝓝 1) := by
-    simpa using hev 1 rfl
   have h := ((threeStageLaw_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
-    Fin.elim0 (by simp)).2.1 (s := fun _ _ => 1) (fun _ _ => one_pos) one_pos h₁
-    (hev 1 rfl)).2.1
+    Fin.elim0 (by simp)).2.1 (s := fun _ _ => 1) (fun _ _ => one_pos) one_pos
+    tendsto_equal_size_factors tendsto_equal_size_factors_sq).2.1
   simpa using h
+
+/-- The rest of the many-cell clause for equal size factors and the coordinates of the joint law
+with `C` cells, `α = σ = q = 1`: the ratio `C / C²` is `O(1 / C)`, and
+`(Var (∑ c, K_c) - μ_C) / μ_C² - 1 → 0` with `μ_C = C`. -/
+example :
+    (fun C : ℕ => (∑ _c : Fin C, (1 : ℝ) ^ 2) / (∑ _c : Fin C, (1 : ℝ)) ^ 2) =O[atTop]
+        (fun C : ℕ => (C : ℝ)⁻¹) ∧
+      Tendsto (fun C : ℕ =>
+        (Var[fun x : (ℝ × (Fin C → ℝ)) × (Fin C → ℕ) => ∑ c, (x.2 c : ℝ);
+            threeStageLaw 1 1 1 fun _ : Fin C => (1 : ℝ)] - (∑ _c : Fin C, (1 : ℝ)) * 1) /
+          ((∑ _c : Fin C, (1 : ℝ)) * 1) ^ 2 - 1) atTop (𝓝 0) := by
+  have h := (threeStageLaw_pseudobulk.{0} (α := 1) (q := 1) one_pos (Fin.elim0 : Fin 0 → ℝ)
+    Fin.elim0 (by simp)).2.1 (s := fun _ _ => 1) (fun _ _ => one_pos) one_pos
+    tendsto_equal_size_factors tendsto_equal_size_factors_sq
+  exact ⟨h.1, h.2.2 one_pos (Ω := fun C => (ℝ × (Fin C → ℝ)) × (Fin C → ℕ))
+    (P := fun C => threeStageLaw 1 1 1 fun _ : Fin C => (1 : ℝ))
+    (θ := fun _ x => x.1.1) (l := fun _ x => x.1.2) (K := fun _ x => x.2) fun _ => HasLaw.id⟩
 
 /-- The negative binomial limit for the coordinates of the joint law, with two cells of size
 factor `1` and `α = q = 1`: the limit has size `1` and mean `2`. -/
