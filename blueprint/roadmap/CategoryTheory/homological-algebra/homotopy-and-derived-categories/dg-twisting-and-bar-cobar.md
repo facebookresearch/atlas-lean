@@ -1,10 +1,16 @@
 # DG twisting cochains and bar–cobar comparison
 
-Let R be a commutative ring, A an augmented differential graded R-algebra, and C a
-coaugmented differential graded R-coalgebra. The bar–cobar construction relates
-these objects through twisting cochains and through the actual unit and counit of
-an adjunction. Its homological comparison theorems depend on connectivity,
-conilpotence, tensor exactness, and the totalization used.
+Let R be a commutative ring and A an augmented differential graded R-algebra.
+For the ordinary direct-sum bar–cobar correspondence, let C be a coaugmented
+conilpotent differential graded R-coalgebra: for each element of its reduced
+coalgebra, sufficiently long iterated reduced coproducts vanish. This hypothesis
+is needed to reconstruct a bar map from a twisting cochain, before any homological
+comparison theorem. Connectivity, tensor exactness, and the chosen totalization
+supply further hypotheses for those comparison theorems.
+
+A completed bar construction is a separate branch. It must specify its completed
+tensor coalgebra, topology, continuous maps, and conditions making the reduced
+coproduct and twisting formulas meaningful in that completion.
 
 Use cohomological grading for twisting cochains. A homogeneous map f of degree m
 sends Cᶦ to Aⁱ⁺ᵐ. For homogeneous x and y the tensor convention is
@@ -31,18 +37,23 @@ can have a nonzero square and produce a nonzero convolution residual.
 1. Begin with the [signed tensor product of complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
    and the Hom differential. Use convolution associativity, unit laws, and its
    Leibniz identity with the tensor associators and interchange law.
-2. Start from the reduced bar coalgebra and the cobar algebra on their suspended
-   generators. Retain augmentation and coaugmentation, internal and twisting
-   differential terms, and the length filtration.
-3. Use the raw adjunction and its universal twisting maps. Characterize maps
-   from the cobar construction to A, and maps from C to the bar construction,
-   through the same normalized Maurer–Cartan data.
+2. Start from the ordinary direct-sum reduced tensor bar coalgebra and the
+   cobar algebra on suspended generators. Use conilpotent coaugmented coalgebras
+   for the ordinary adjunction. Retain augmentation and coaugmentation, internal
+   and twisting differential terms, and the length filtration.
+3. Characterize maps from ΩC to A and maps from C to BA through the same
+   normalized Maurer–Cartan data. In reconstructing C → BA, the length-n component
+   is obtained from the n-fold reduced coproduct and the twisting cochain.
+   Conilpotence gives finite word-length support on each input. Any weaker
+   substitute must prove that same local-finiteness conclusion for the specified
+   maps; normalization and the Maurer–Cartan equation alone do not supply it.
 4. Use suitable algebra and coalgebra models to compare the unit and counit with
    quasi-isomorphisms. Tensor preservation must follow from the models' genuine
    projectivity or flatness conditions.
-5. Develop the complete filtered case through an explicit completion and its
-   convergence theorem. The ordinary length argument and the complete argument
-   have different totalization requirements.
+5. Develop the complete filtered case through a separately defined completed
+   tensor coalgebra and continuous reconstruction maps. Prove the topology and
+   convergence conditions needed by its formulas and homological comparisons;
+   an infinite word-length series is not an element of the ordinary direct sum.
 
 The completed branch uses [derived inverse-system comparisons](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
 and [filtered convergence](../spectral-sequences/filtered-convergence-comparisons.md).
@@ -56,9 +67,19 @@ $$
 \Omega BA\longrightarrow A,\qquad C\longrightarrow B\Omega C.
 $$
 
-Their construction comes from the universal twisting maps. Their naturality must
-hold for algebra maps, coalgebra maps, and compatible scalar maps before any
-quasi-isomorphism assertion is made.
+In the ordinary direct-sum adjunction, these are the counit at A and the unit at
+conilpotent C. Their construction comes from the universal twisting maps.
+Conilpotence ensures that the unit's reconstruction has finite word-length support.
+Their naturality must hold for algebra maps, conilpotent coalgebra maps, and
+compatible scalar maps before any quasi-isomorphism assertion is made.
+
+The support condition is independent of the Maurer–Cartan equation. For example,
+if a coaugmented coalgebra has a second grouplike element g, then
+Δ̄(g−1) = (g−1) ⊗ (g−1). A normalized twisting cochain with a nonzero square-zero
+degree-one value t can satisfy that equation while its reconstruction has a
+nonzero tensor (st)^{⊗n} in every positive length. Such a value is not in the
+ordinary direct-sum tensor coalgebra. A completed reconstruction requires its
+separate continuous construction and hypotheses.
 
 A first comparison theorem should choose connective models whose reduced terms
 have the degree bounds and tensor exactness needed by the length filtration.
@@ -87,14 +108,16 @@ with stated tensor and connectivity hypotheses.
 
 ### Exit criteria
 
-- The universal twisting maps, unit, and counit have explicit generator and
-  summand formulas with a single coherent grading convention.
+- The ordinary Hom correspondence, universal twisting maps, unit, and counit
+  have explicit generator and summand formulas with a single coherent grading
+  convention. Conilpotence, or a proved local-finiteness substitute for the
+  specified reconstruction, is a construction hypothesis already at this stage.
 - The twisting differential squares to zero through the actual Maurer–Cartan
   equation, and normalization is recorded separately.
 - Each connective comparison theorem states its exact degree and tensor
   hypotheses and proves the unit or counit itself is a quasi-isomorphism.
-- The complete comparison proves its limit and filtration conditions and
-  identifies the resulting map on homology.
+- The completed branch specifies its completed tensor coalgebra and continuous
+  maps before proving its limit, filtration, and homology-comparison conditions.
 - Naturality covers nonidentity algebra, coalgebra, and coefficient maps;
   examples retain odd-degree signs and a generator with nonzero square.
 
