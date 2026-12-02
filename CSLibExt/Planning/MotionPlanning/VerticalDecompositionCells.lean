@@ -4107,4 +4107,132 @@ theorem length_filter_incident_edges_le {W : Workspace}
     length_filter_snd_cyclicEdges] at hOr h1 ⊢
   omega
 
+/-- Edge pairs that start a strip at `a`: both edges from `edges W` with
+`StartPair` holding there. -/
+noncomputable def startPairsAt (W : Workspace) (a : ℝ) :
+    Finset ((plane × plane) × (plane × plane)) :=
+  open Classical in
+    ((edges W).toFinset ×ˢ (edges W).toFinset).filter
+      fun p => StartPair W p.1 p.2 a
+
+/-- Membership in `startPairsAt` unfolds to the edge and `StartPair`
+conditions. -/
+theorem mem_startPairsAt {W : Workspace} {a : ℝ}
+    {p : (plane × plane) × (plane × plane)} :
+    p ∈ startPairsAt W a ↔
+      p.1 ∈ edges W ∧ p.2 ∈ edges W ∧ StartPair W p.1 p.2 a := by
+  simp only [startPairsAt, Finset.mem_filter, Finset.mem_product,
+    List.mem_toFinset, and_assoc]
+
+/-- A start pair at the left end of a slab is consecutive and free at the
+slab midpoint. -/
+private theorem consecFreeAt_of_mem_startPairsAt {W : Workspace}
+    {a a₁ : ℝ} (hslab : IsSlab W a a₁)
+    {p : (plane × plane) × (plane × plane)} (hp : p ∈ startPairsAt W a) :
+    ConsecFreeAt W p.1 p.2 ((a + a₁) / 2) := by
+  obtain ⟨-, -, hstart⟩ := mem_startPairsAt.mp hp
+  obtain ⟨b, hsc⟩ := hstart.2.1
+  obtain ⟨-, hb, hab, hinter, -⟩ := hsc
+  obtain ⟨-, -, haa₁, hnone⟩ := hslab
+  have ha₁b : a₁ ≤ b := le_of_not_gt fun hlt => hnone b hb ⟨hab, hlt⟩
+  have ham : a < (a + a₁) / 2 := by linarith
+  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
+  have hmnc : (a + a₁) / 2 ∉ critX W :=
+    fun hmem => hnone _ hmem ⟨ham, hma₁⟩
+  exact hinter _ ham hmb hmnc
+
+/-- Face quadruples starting at `a` inject into the start pairs at `a` by
+dropping the right endpoint. -/
+theorem card_filter_faceQuadruples_le_startPairsAt (W : Workspace)
+    (a : ℝ) :
+    ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card ≤
+      (startPairsAt W a).card := by
+  have hget : ∀ q ∈ ((faceQuadruples W).filter (fun q => q.2.2.1 = a)),
+      q.1 ∈ edges W ∧ q.2.1 ∈ edges W ∧ q.2.2.1 = a ∧
+        IsFaceTrap W q.1 q.2.1 a q.2.2.2 := by
+    intro q hq
+    rw [Finset.mem_filter] at hq
+    obtain ⟨hqmem, hqa⟩ := hq
+    obtain ⟨he₁, he₂, -, -, hface⟩ := mem_faceQuadruples.mp hqmem
+    exact ⟨he₁, he₂, hqa, by rw [← hqa]; exact hface⟩
+  have hmaps : Set.MapsTo
+      (fun q : (plane × plane) × (plane × plane) × ℝ × ℝ => (q.1, q.2.1))
+      ↑((faceQuadruples W).filter (fun q => q.2.2.1 = a))
+      ↑(startPairsAt W a) := by
+    intro q hq
+    obtain ⟨he₁, he₂, -, hface⟩ := hget q (Finset.mem_coe.mp hq)
+    rw [Finset.mem_coe, mem_startPairsAt]
+    exact ⟨he₁, he₂, hface.1⟩
+  have hinj : Set.InjOn
+      (fun q : (plane × plane) × (plane × plane) × ℝ × ℝ => (q.1, q.2.1))
+      ↑((faceQuadruples W).filter (fun q => q.2.2.1 = a)) := by
+    intro q hq q' hq' heq
+    obtain ⟨-, -, hqa, h1⟩ := hget q (Finset.mem_coe.mp hq)
+    obtain ⟨-, -, hqa', hface'⟩ := hget q' (Finset.mem_coe.mp hq')
+    rw [Prod.mk.injEq] at heq
+    obtain ⟨heq₁, heq₂⟩ := heq
+    have h2 : IsFaceTrap W q.1 q.2.1 a q'.2.2.2 := by
+      rw [heq₁, heq₂]
+      exact hface'
+    have huniq : q.2.2.2 = q'.2.2.2 := isFaceTrap_unique_right h1 h2
+    have hleft : q.2.2.1 = q'.2.2.1 := by rw [hqa, hqa']
+    exact Prod.ext heq₁ (Prod.ext heq₂ (Prod.ext hleft huniq))
+  exact Finset.card_le_card_of_injOn
+    (fun q : (plane × plane) × (plane × plane) × ℝ × ℝ => (q.1, q.2.1))
+    hmaps hinj
+
+/-- Start pairs at the left end of a slab inject into the crossing edges at
+the slab midpoint by taking the lower edge, so there are at most
+`W.vertexCount` of them. -/
+theorem card_startPairsAt_le_vertexCount {W : Workspace} {a a₁ : ℝ}
+    (hslab : IsSlab W a a₁) :
+    (startPairsAt W a).card ≤ W.vertexCount := by
+  have haa₁ : a < a₁ := hslab.2.2.1
+  have ham : a < (a + a₁) / 2 := by linarith
+  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  have hv : ∀ v ∈ W.allVertices, v 0 ≠ (a + a₁) / 2 :=
+    fun v hvmem => vertex_x_ne_of_slab ham hma₁
+      (vertex_outside_of_isSlab hslab) hvmem
+  have hmaps : Set.MapsTo
+      (fun p : (plane × plane) × (plane × plane) => p.1)
+      ↑(startPairsAt W a)
+      ↑((crossingEdges W ((a + a₁) / 2)).toFinset) := by
+    intro p hp
+    have hc : ConsecFreeAt W p.1 p.2 ((a + a₁) / 2) :=
+      consecFreeAt_of_mem_startPairsAt hslab hp
+    rw [Finset.mem_coe, List.mem_toFinset]
+    exact hc.1
+  have hinj : Set.InjOn
+      (fun p : (plane × plane) × (plane × plane) => p.1)
+      ↑(startPairsAt W a) := by
+    intro p hp p' hp' heq
+    have hc : ConsecFreeAt W p.1 p.2 ((a + a₁) / 2) :=
+      consecFreeAt_of_mem_startPairsAt hslab hp
+    have hc' : ConsecFreeAt W p'.1 p'.2 ((a + a₁) / 2) :=
+      consecFreeAt_of_mem_startPairsAt hslab hp'
+    have heq1 : p.1 = p'.1 := heq
+    have hc'' : ConsecFreeAt W p.1 p'.2 ((a + a₁) / 2) := by
+      rw [heq1]
+      exact hc'
+    have heq2 : p.2 = p'.2 := consecFreeAt_upper_unique hv hc hc''
+    exact Prod.ext heq1 heq2
+  calc (startPairsAt W a).card
+      ≤ ((crossingEdges W ((a + a₁) / 2)).toFinset).card :=
+        Finset.card_le_card_of_injOn
+          (fun p : (plane × plane) × (plane × plane) => p.1) hmaps hinj
+    _ ≤ (crossingEdges W ((a + a₁) / 2)).length :=
+        List.toFinset_card_le _
+    _ ≤ (edges W).length := List.length_filter_le _ _
+    _ = W.vertexCount := length_edges W
+
+/-- The fiber of face quadruples over the left end of a slab is bounded by
+the vertex count. -/
+theorem card_filter_faceQuadruples_le_vertexCount {W : Workspace}
+    {a a₁ : ℝ} (hslab : IsSlab W a a₁) :
+    ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card ≤
+      W.vertexCount := by
+  exact le_trans (card_filter_faceQuadruples_le_startPairsAt W a)
+    (card_startPairsAt_le_vertexCount hslab)
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
