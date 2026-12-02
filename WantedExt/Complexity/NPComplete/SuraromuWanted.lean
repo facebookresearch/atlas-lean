@@ -164,7 +164,10 @@ def Solves (i : SuraromuInstance) {u : Fin (rows i) × Fin (cols i)} (c : (Grid 
   ∃ L ∈ [crossings i c, (crossings i c).reverse], ∀ j, ∀ h : j < (gates i).length,
     0 < ((gates i)[j]).2.2.2.2 → L[((gates i)[j]).2.2.2.2 - 1]? = some j
 
-/-- Some cycle of the grid graph through the circle cell satisfies the rules. -/
+/-- Some cycle of the grid graph through the circle cell satisfies the rules: it uses white cells
+only, exactly one cell of every gate lies on it, the circle cell, where the cycle starts and ends,
+counting twice, and in one of its two directions from the circle cell every gate numbered `k` is
+the `k`-th gate passed. -/
 def SuraromuFeasible (i : SuraromuInstance) : Prop :=
   ∃ u : Fin (rows i) × Fin (cols i), ((u.1 : ℕ), (u.2 : ℕ)) = circleCell i ∧
     ∃ c : (Grid i).Walk u u, c.IsCycle ∧ Solves i c

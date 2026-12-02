@@ -12,3 +12,8 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Adams' theorem on spheres that are H-spaces](h-space-sphere-iff.md)
 - [Eilenberg–MacLane space](is-eilenberg-maclane-space.md)
 - [Stable equivalence: a map of sequential spectra inducing isomorphisms on all homotopy groups π_k, k ∈ Z](stable-equivalence-spectra.md)
+- [The fundamental groupoid](fundamental-groupoid.md)
+- [CW complexes](cw-complex.md)
+- [Cofibrations and homotopy extension](cofibration.md)
+- [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
+- [Serre fibrations](serre-fibration.md)
