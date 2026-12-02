@@ -74,12 +74,15 @@ Their naturality must hold for algebra maps, conilpotent coalgebra maps, and
 compatible scalar maps before any quasi-isomorphism assertion is made.
 
 The support condition is independent of the Maurer–Cartan equation. For example,
-if a coaugmented coalgebra has a second grouplike element g, then
-Δ̄(g−1) = (g−1) ⊗ (g−1). A normalized twisting cochain with a nonzero square-zero
-degree-one value t can satisfy that equation while its reconstruction has a
-nonzero tensor (st)^{⊗n} in every positive length. Such a value is not in the
-ordinary direct-sum tensor coalgebra. A completed reconstruction requires its
-separate continuous construction and hypotheses.
+let k be a field, C = k·1 ⊕ k·g with both 1 and g grouplike, and
+A = k ⊕ k·t with |t| = 1 and t² = 0. Give both objects zero differentials,
+coaugment C by 1, and augment A by sending t to zero. The normalized map
+τ(1) = 0, τ(g−1) = t satisfies the Maurer–Cartan equation because t² = 0,
+while Δ̄(g−1) = (g−1) ⊗ (g−1). Its bar reconstruction therefore has the
+suspended pure tensor (st)^{⊗n} in every positive length. Each is nonzero over k:
+it is a tensor power of the basis vector st. Such a value is not in the ordinary
+direct-sum tensor coalgebra. A completed reconstruction requires its separate
+continuous construction and hypotheses.
 
 A first comparison theorem should choose connective models whose reduced terms
 have the degree bounds and tensor exactness needed by the length filtration.
