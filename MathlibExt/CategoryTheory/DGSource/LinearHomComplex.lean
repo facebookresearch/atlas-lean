@@ -392,6 +392,7 @@ theorem linearHomComplexPostHomotopyCochain_v (P : CochainComplex C ℤ)
   apply Cochain.ext
   intro p q hpq
   simp only [linearHomComplexPostHomotopyCochain, Cochain.mk_v]
+  rfl
 
 /-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
 universe u and morphism universe v. For h:g₀≃g₁ between integer cochain maps L→L′ and fixed P,
@@ -460,6 +461,7 @@ theorem linearHomComplexPreHomotopyCochain_v {P P' : CochainComplex C ℤ}
   apply Cochain.ext
   intro p q hpq
   simp only [linearHomComplexPreHomotopyCochain, Cochain.mk_v]
+  rfl
 
 /-- Let R be a ring in universe w and C a preadditive R-linear category with independent object
 universe u and morphism universe v. For h:f₀≃f₁ between maps P′→P and fixed integer cochain
