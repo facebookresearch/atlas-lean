@@ -6,8 +6,6 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Collinear block detection](collinear-block-detection/README.md)
 - [Double-cut-and-join distance](double-cut-and-join-distance/README.md)
 - [Greedy sorting by reversals](greedy-sorting-by-reversals/README.md)
-- [k-break distances and lower bounds on breakpoint reuse](k-break-distances-and-lower-bounds-on-breakpoint-reuse.md)
-- [NP-hardness of guided genome halving](np-hardness-of-guided-genome-halving.md)
 - [Signed reversal distance](signed-reversal-distance/README.md)
 - [Sorting by transpositions](sorting-by-transpositions/README.md)
 - [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)
