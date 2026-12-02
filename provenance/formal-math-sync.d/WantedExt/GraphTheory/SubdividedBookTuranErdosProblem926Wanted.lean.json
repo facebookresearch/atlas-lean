@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/SubdividedBookTuranErdosProblem926Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "047192268a4650359d08023b1fd5ac6afe9a5d267021cec8a003eb9aa43d482d", "rationale": "Re-export the subdivided book graph, its extremal-number proposition, and its proof under the original names from MathlibExt.", "upstream_sha256": "06e5378a3b84491caa8991f5a13fee516ab708e6cbfe83c61948998e6aa6aae4"}
+  ]
+}
