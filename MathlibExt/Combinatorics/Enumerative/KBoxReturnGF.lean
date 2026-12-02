@@ -19,7 +19,16 @@ The theorem `kBoxReturnGF_eq` gives the functional equation for the generating
 function of box paths counted by size and returns. Reversing the paths and
 compressing the box factors into single steps lets us use first descents to
 factor the counting series. The theorem `card_tailed_kBoxPaths` counts paths
-with the prescribed final block by reducing them to height-zero walks.
+with the prescribed final block by reducing them to height-zero walks. For `k ≥ 1`,
+`kBoxPaths_decomposition` iterates the same height cut to describe precisely the words that
+are `k`-box paths of positive size.
+
+## References
+
+* Yuxuan Zhang and Yan Zhuang, *A Subfamily of Skew Dyck Paths Related to k-ary Trees*,
+  Journal of Integer Sequences 27 (2024), Article 24.2.4, pp. 1–22. Lemma 2 (pp. 6–7)
+  gives the box-word structure; Lemma 4 (pp. 7–8) gives the decomposition. The returns
+  and tailed-path results use Section 2, Lemma 8 and Proposition 7 of the same paper.
 -/
 
 namespace MetaMathlibExt
@@ -1034,6 +1043,77 @@ private theorem coeff_augmentedKDyckGF_eq_walks {k n : ℕ} (hk : 1 ≤ k) :
   have h' := congrArg (fun p : Polynomial ℤ => p.coeff 0) h
   simpa [PowerSeries.coeff_map, walkGF] using h'
 
+
+-- Leave the final block unterminated: the last `U` comes from `boxFactor`.
+private def separated {h : ℕ} (a : Fin (h + 1) → List Bool) : List Bool :=
+  (List.ofFn fun i : Fin h => a i.castSucc ++ [true]).flatten ++ a (Fin.last h)
+
+private theorem separated_succ {h : ℕ} (a : Fin (h + 2) → List Bool) :
+    separated a = separated (fun i => a i.castSucc) ++ true :: a (Fin.last (h + 1)) := by
+  unfold separated
+  rw [List.ofFn_succ', List.concat_eq_append, List.flatten_append]
+  simp [List.append_assoc]
+
+private theorem walk_reverse_iff_separated {k h : ℕ} {w : List Bool} :
+    Walk (boolStep k) h w.reverse ↔ ∃ a : Fin (h + 1) → List Bool,
+      (∀ i, Walk (boolStep k) 0 (a i).reverse) ∧ w = separated a := by
+  induction h generalizing w with
+  | zero =>
+    constructor
+    · intro hw
+      exact ⟨fun _ => w, fun _ => hw, by simp [separated]⟩
+    · rintro ⟨a, ha, rfl⟩
+      simpa [separated] using ha (Fin.last 0)
+  | succ h ih =>
+    constructor
+    · intro hw
+      obtain ⟨x, y, hxy, hx, hy⟩ := exists_cut hw
+      obtain ⟨a, ha, he⟩ := (ih (w := y.reverse)).mp (by simpa using hy)
+      refine ⟨Fin.snoc a x.reverse, ?_, ?_⟩
+      · intro i
+        refine Fin.lastCases ?_ (fun j => ?_) i
+        · simpa using hx
+        · simpa using ha j
+      · rw [separated_succ]
+        simp only [Fin.snoc_castSucc, Fin.snoc_last]
+        rw [← he]
+        simpa [List.append_assoc] using congrArg List.reverse hxy
+    · rintro ⟨a, ha, rfl⟩
+      rw [separated_succ]
+      have hp := ih.mpr ⟨fun i => a i.castSucc, fun i => ha i.castSucc, rfl⟩
+      simpa [List.reverse_append, List.reverse_cons, List.append_assoc] using
+        walk_append_true (ha (Fin.last (h + 1))) hp
+
+private theorem box_separated (k h : ℕ) (a : Fin (h + 1) → List Bool) :
+    box k (separated a).reverse =
+      (List.ofFn fun i => augmentKDyckWord (k + 1) (a i) ++ [U]).flatten ++
+        List.replicate k D ++ [L] := by
+  have augmentBlocks (b : List (List Bool)) :
+      augmentKDyckWord (k + 1) b.flatten =
+        (b.map (augmentKDyckWord (k + 1))).flatten := by
+    induction b with
+    | nil => rfl
+    | cons c b ih => simp only [List.flatten_cons, List.map_cons, augment_append, ih]
+  rw [box, List.reverse_reverse, separated, augment_append, augmentBlocks, List.map_ofFn,
+    List.ofFn_succ' (fun i : Fin (h + 1) => augmentKDyckWord (k + 1) (a i) ++ [U]),
+    List.concat_eq_append, List.flatten_append]
+  have hmap : (augmentKDyckWord (k + 1) ∘ fun i : Fin h => a i.castSucc ++ [true]) =
+      fun i : Fin h => augmentKDyckWord (k + 1) (a i.castSucc) ++ [U] := by
+    funext i
+    rw [Function.comp_apply, augment_append]
+    rfl
+  simp only [hmap, List.flatten_cons, List.flatten_nil, List.append_nil, boxFactor,
+    List.cons_append, List.nil_append, List.append_assoc]
+
+private theorem mem_augmented_iff_walk {k n : ℕ} {u : List SkewDyckStep} :
+    u ∈ augmentedKDyckPaths (k + 1) n ↔
+      ∃ v : List Bool, v.count false = n ∧ Walk (boolStep k) 0 v.reverse ∧
+        augmentKDyckWord (k + 1) v = u := by
+  have h (v : List Bool) : v ∈ kDyckWords (k + 1) n ↔
+      v.count false = n ∧ Walk (boolStep k) 0 v.reverse := by
+    simpa [mem_walks] using (mem_kDyckWords_reverse (w := v.reverse) (k := k) (n := n))
+  simp only [augmentedKDyckPaths, Finset.mem_image, h, and_assoc]
+
 end kBoxReturnGF_eq
 
 open kBoxReturnGF_eq
@@ -1091,6 +1171,48 @@ public theorem kBoxPaths_structure {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
         omega
       · simpa using hbalance
       · rw [← hbox, box_factors hk, hn']
+
+/-- **Decomposition of $k$-box paths.** Let $k \ge 1$. A word $w$ in the steps $U$, $D$, $L$ is a
+$k$-box path of some size $n \ge 1$ if and only if $w = \mu_1 U \mu_2 U \cdots \mu_{k+1} U D^k L$
+for some augmented $(k+1)$-Dyck paths $\mu_1, \ldots, \mu_{k+1}$, each of some size.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 4
+(`jis-2024-24.2.4-lem-4`). -/
+public theorem kBoxPaths_decomposition {k : ℕ} (hk : 1 ≤ k) (w : List SkewDyckStep) :
+    (∃ n, 1 ≤ n ∧ w ∈ kBoxPaths k n) ↔
+      ∃ μ : Fin (k + 1) → List SkewDyckStep, (∀ i, ∃ m, μ i ∈ augmentedKDyckPaths (k + 1) m) ∧
+        w = (List.ofFn fun i => μ i ++ [U]).flatten ++ List.replicate k D ++ [L] := by
+  classical
+  constructor
+  · rintro ⟨n, hn, hw⟩
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    obtain ⟨v, hv, rfl⟩ := box_surjective hk hw
+    have hv' : Walk (boolStep k) k v.reverse.reverse := by
+      simpa only [List.reverse_reverse] using (mem_walks.mp hv).2
+    obtain ⟨a, ha, he⟩ := walk_reverse_iff_separated.mp hv'
+    refine ⟨fun i => augmentKDyckWord (k + 1) (a i), ?_, ?_⟩
+    · intro i
+      by_cases hnil : a i = []
+      · refine ⟨0, ?_⟩
+        change augmentKDyckWord (k + 1) (a i) ∈ augmentedKDyckPaths (k + 1) 0
+        rw [hnil, augmentedKDyckPaths_zero]
+        exact Finset.mem_singleton_self _
+      · exact ⟨(a i).count false, mem_augmented_iff_walk.mpr ⟨a i, rfl, ha i, rfl⟩⟩
+    · rw [← List.reverse_reverse v, he, box_separated]
+  · rintro ⟨μ, hμ, rfl⟩
+    have hw i : ∃ v : List Bool, Walk (boolStep k) 0 v.reverse ∧
+        augmentKDyckWord (k + 1) v = μ i := by
+      obtain ⟨n, hn⟩ := hμ i
+      obtain ⟨v, _, hv, he⟩ := mem_augmented_iff_walk.mp hn
+      exact ⟨v, hv, he⟩
+    choose a ha haug using hw
+    have hs : Walk (boolStep k) k (separated a).reverse :=
+      walk_reverse_iff_separated.mpr ⟨a, ha, rfl⟩
+    have hb := (box_mem hk (separated a).reverse).mpr (mem_walks.mpr ⟨rfl, hs⟩)
+    rw [box_separated] at hb
+    refine ⟨(separated a).reverse.count false + 1, by omega, ?_⟩
+    simpa only [haug] using hb
 
 /-- **Functional equation for the returns generating function.** Let $k \ge 1$, let
 $F_k(t, x) \in \mathbb{Z}[t][[x]]$ be the generating function of $k$-box paths of size at least
