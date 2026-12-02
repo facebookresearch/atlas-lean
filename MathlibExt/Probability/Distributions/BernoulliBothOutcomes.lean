@@ -33,9 +33,9 @@ three or more trials.
 
 ## Main results
 
-* `measurableSet_setOf_exists_mem_and_exists_not_mem`: the event that a random set contains some
+* `measurableSet_setOf_exists_mem_and_exists_notMem`: the event that a random set contains some
   but not all of `0, …, j - 1` is measurable.
-* `setBernoulli_real_exists_mem_and_exists_not_mem`: under `setBer(Iio j, p)` with `j ≠ 0`, it has
+* `setBernoulli_real_exists_mem_and_exists_notMem`: under `setBer(Iio j, p)` with `j ≠ 0`, it has
   probability `1 - p ^ j - (1 - p) ^ j`.
 * `two_mul_mul_one_sub_le_one_sub_pow_sub_pow`: `1 - p ^ 2 - (1 - p) ^ 2 = 2p(1 - p)` and
   `2p(1 - p) ≤ 1 - p ^ j - (1 - p) ^ j` for `0 ≤ p ≤ 1` and `j ≥ 2`.
@@ -80,7 +80,7 @@ instance (p : I) : IsMarkovKernel (setBernoulliIioKernel p) :=
 
 /-- **The event that Bernoulli trials show both outcomes is measurable.** For every `j`, the set
 of subsets of `ℕ` that contain some but not all of `0, …, j - 1` is measurable. -/
-theorem measurableSet_setOf_exists_mem_and_exists_not_mem (j : ℕ) :
+theorem measurableSet_setOf_exists_mem_and_exists_notMem (j : ℕ) :
     MeasurableSet {S : Set ℕ | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} := by
   have h1 : {S : Set ℕ | ∃ i < j, i ∈ S} = ⋃ i ∈ Iio j, {S | i ∈ S} := by
     ext S
@@ -97,7 +97,7 @@ theorem measurableSet_setOf_exists_mem_and_exists_not_mem (j : ℕ) :
 so that the set has the law `setBer(Iio j, p)`, the set contains some but not all of
 `0, …, j - 1`, that is, the `j` Bernoulli trials show both outcomes, with probability
 `h_j(p) = 1 - p ^ j - (1 - p) ^ j`. -/
-theorem setBernoulli_real_exists_mem_and_exists_not_mem (p : I) {j : ℕ} (hj : j ≠ 0) :
+theorem setBernoulli_real_exists_mem_and_exists_notMem (p : I) {j : ℕ} (hj : j ≠ 0) :
     setBer(Iio j, p).real {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} = 1 - p ^ j - (1 - p) ^ j := by
   set M := {S : Set ℕ | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} with hM
   have hc : Mᶜ =ᵐ[setBer(Iio j, p)] ({∅, Iio j} : Set (Set ℕ)) := by
@@ -129,7 +129,7 @@ theorem setBernoulli_real_exists_mem_and_exists_not_mem (p : I) {j : ℕ} (hj : 
     rw [← h] at h0
     exact h0
   have hcompl := probReal_compl_eq_one_sub (μ := setBer(Iio j, p))
-    (measurableSet_setOf_exists_mem_and_exists_not_mem j)
+    (measurableSet_setOf_exists_mem_and_exists_notMem j)
   rw [measureReal_congr hc, show ({∅, Iio j} : Set (Set ℕ)) = {∅} ∪ {Iio j} from rfl,
     measureReal_union hne (measurableSet_singleton _),
     setBernoulli_real_singleton p (empty_subset _) (finite_Iio j),
@@ -138,11 +138,11 @@ theorem setBernoulli_real_exists_mem_and_exists_not_mem (p : I) {j : ℕ} (hj : 
     sdiff_self] at hcompl
   linarith
 
-/-- **Two Bernoulli trials are the least likely to show both outcomes.** For `0 ≤ p ≤ 1`, the
-probability `h_2(p) = 1 - p ^ 2 - (1 - p) ^ 2` that two independent Bernoulli(`p`) trials show both
-outcomes equals `2p(1 - p)`, and for every `j ≥ 2` it is at most the probability
-`h_j(p) = 1 - p ^ j - (1 - p) ^ j` that `j` independent Bernoulli(`p`) trials show both
-outcomes. -/
+/-- **Of two or more Bernoulli trials, two are the least likely to show both outcomes.** For
+`0 ≤ p ≤ 1`, the probability `h_2(p) = 1 - p ^ 2 - (1 - p) ^ 2` that two independent
+Bernoulli(`p`) trials show both outcomes equals `2p(1 - p)`, and for every `j ≥ 2` it is at most
+the probability `h_j(p) = 1 - p ^ j - (1 - p) ^ j` that `j` independent Bernoulli(`p`) trials show
+both outcomes. -/
 theorem two_mul_mul_one_sub_le_one_sub_pow_sub_pow {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) {j : ℕ}
     (hj : 2 ≤ j) :
     1 - p ^ 2 - (1 - p) ^ 2 = 2 * p * (1 - p) ∧ 2 * p * (1 - p) ≤ 1 - p ^ j - (1 - p) ^ j := by
@@ -199,11 +199,11 @@ private lemma summable_mul_one_sub_pow_sub_pow (ν : Measure ℕ) [IsFiniteMeasu
       (by omega)).2
   · exact mul_le_of_le_one_right measureReal_nonneg (one_sub_pow_sub_pow_le_one hp0 hp1 _)
 
-/-- **A random number of Bernoulli trials shows both outcomes at least as often as the two-trial
-bound.** For a finite measure `ν` on `ℕ` and `0 ≤ p ≤ 1`,
-`2p(1 - p) ν({j | j ≥ 2}) ≤ Σ_{j ≥ 2} ν({j}) (1 - p ^ j - (1 - p) ^ j)`; the sum is written over
-`j + 2` for `j ≥ 0`. When `ν` is the law of the number of independent Bernoulli(`p`) trials, the
-right side is the probability that at least two trials are made and they show both outcomes. -/
+/-- **The two-trial bound for a random number of Bernoulli trials.** For a finite measure `ν` on
+`ℕ` and `0 ≤ p ≤ 1`, `2p(1 - p) ν({j | j ≥ 2}) ≤ Σ_{j ≥ 2} ν({j}) (1 - p ^ j - (1 - p) ^ j)`; the
+sum is written over `j + 2` for `j ≥ 0`. When `ν` is the law of the number of independent
+Bernoulli(`p`) trials, the right side is the probability that at least two trials are made and
+they show both outcomes. -/
 theorem mul_measureReal_Ici_two_le_tsum (ν : Measure ℕ) [IsFiniteMeasure ν] {p : ℝ} (hp0 : 0 ≤ p)
     (hp1 : p ≤ 1) :
     2 * p * (1 - p) * ν.real (Ici 2) ≤

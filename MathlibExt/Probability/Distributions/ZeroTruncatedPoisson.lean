@@ -49,7 +49,8 @@ of cells into partitions:
 * J. D. Bloom, "Estimating the frequency of multiplets in single-cell RNA sequencing from
   cell-mixing experiments", PeerJ 6 (2018), e5578, <https://doi.org/10.7717/peerj.5578>, Results
   ("Derivation of multiplet frequency from observed numbers of pure and mixed-cell droplets"),
-  Eq. (3), derives the multiplet frequency `Pr(N ≥ 2 | N ≥ 1)` under Poisson loading.
+  Eq. (3), derives the multiplet frequency `Pr(N ≥ 2 | N ≥ 1)` under Poisson loading; the exponent
+  published as `−μ₁ + μ₂` in its numerator stands for `−(μ₁ + μ₂)`.
 -/
 
 @[expose] public section
@@ -70,7 +71,8 @@ mean `r > 0`, then `Pr(N ≥ 2 | N ≥ 1) = 1 - r / (e^r - 1)`. Here `r` is a no
 
 In droplet single-cell sequencing this is the multiplet frequency under Poisson loading of cells
 into droplets, which J. D. Bloom, PeerJ 6 (2018), e5578, Results, Eq. (3), derives for two cell
-types loaded with means `μ₁` and `μ₂`, `r = μ₁ + μ₂`. -/
+types loaded with means `μ₁` and `μ₂`, `r = μ₁ + μ₂` (the exponent published there as
+`−μ₁ + μ₂` stands for `−(μ₁ + μ₂)`). -/
 theorem poissonMeasure_cond_real_Ici_two {r : ℝ≥0} (hr : 0 < r) :
     Po(r)[|Ici 1].real (Ici 2) = 1 - r / (exp r - 1) := by
   rw [cond_real_apply measurableSet_Ici, Ici_inter_Ici, show (1 : ℕ) ⊔ 2 = 2 from rfl,
