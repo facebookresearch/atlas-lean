@@ -24,3 +24,4 @@ Statistical models, scores and significance tests for functional-genomics measur
 - [Metric learning pairwise kernel](metric-learning-pairwise-kernel/README.md)
 
 - [Comparing genome segmentations](comparing-genome-segmentations/README.md)
+- [Statistical analysis of genomic data](genomic-data-analysis/README.md)

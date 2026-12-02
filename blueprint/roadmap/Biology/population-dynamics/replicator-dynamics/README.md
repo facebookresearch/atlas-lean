@@ -1,4 +1,7 @@
 # Replicator dynamics
+- [Collective-level heredity in nested populations](collective-level-heredity-in-nested-populations/README.md)
+- [PDE models of multilevel selection](pde-models-of-multilevel-selection/README.md)
+- [Robustness of weak-selection rankings](robustness-of-weak-selection-rankings/README.md)
 
 ## The replicator equation
 
@@ -24,3 +27,4 @@
 - [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
 - [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
+- [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)

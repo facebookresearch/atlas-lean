@@ -14,14 +14,22 @@ import Mathlib.Order.Interval.Set.Nat
 /-!
 # Reduced complexity and alternations of the Thue–Morse word
 
-`rhoRed_thueMorse_even` gives the reduced-complexity recurrences for lengths congruent to zero
-and two modulo four. In every aligned block of four adjacent pairs, the change indicators are
-1, 0, 1, and the indicator at the corresponding position of the original sequence.
+`rhoRed_thueMorse_odd` gives the recurrence for odd natural lengths by reflecting the
+attainable change counts. `rhoRed_thueMorse_even` gives the reduced-complexity recurrences for
+positive lengths congruent to zero and two modulo four. In every aligned block of four adjacent
+pairs, the change indicators are 1, 0, 1, and the indicator at the corresponding position of the
+original sequence.
 
-`minAlt_maxAlt_four_mul` gives the quadrupling recurrences for alternation extrema.
-`minAlt_maxAlt_two_mul` gives the doubling recurrences for alternation extrema: adjacent pairs
-at even positions always alternate, and those at odd positions complement the corresponding
-change indicator in the original sequence.
+`minAlt_maxAlt_four_mul` gives the quadrupling recurrences for alternation extrema at $n \ge 1$.
+`minAlt_maxAlt_two_mul` gives the doubling recurrences for alternation extrema at $n \ge 2$:
+adjacent pairs at even positions always alternate, and those at odd positions complement the
+corresponding change indicator in the original sequence.
+
+## References
+
+* John M. Campbell, James D. Currie, and Narad Rampersad,
+  [Reduced Complexities for Sequences Over Finite Alphabets](https://math.colgate.edu/~integers/aa34/aa34.pdf),
+  INTEGERS 26 (2026), Article A34, pp. 1–15, Lemmas 2–3 and Theorem 1 (§2.1, pp. 4–8).
 -/
 
 namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
@@ -296,6 +304,16 @@ private theorem extrema_of_bounds {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
   rw [minAlt, maxAlt, counts]
   exact ⟨csInf_Icc hlohi, csSup_Icc hlohi⟩
 
+/-- **Reduced Thue–Morse complexity from alternation extrema.** For every natural number $n$,
+the reduced factor complexity at length $n+1$ is $2(M_{n+1}-m_{n+1}+1)$, where $m_{n+1}$
+and $M_{n+1}$ are the minimum and maximum numbers of alternations among factors of that
+length. Every count in the interval occurs with both starting bits. -/
+public theorem rhoRed_thueMorse_eq_maxAlt_sub_minAlt (n : ℕ) :
+    rhoRed thueMorse (n + 1) = 2 * (maxAlt (n + 1) + 1 - minAlt (n + 1)) := by
+  obtain ⟨lo, hi, h⟩ := exists_changeBounds n
+  obtain ⟨hmin, hmax⟩ := extrema_of_bounds h
+  rw [rhoRed_of_bounds h, hmin, hmax]
+
 -- Each pair of edges contributes one mandatory change and the complement of an old edge.
 -- State the counts additively so that no subtraction of an edge count is needed.
 private theorem changes_two_mul (n i : ℕ) :
@@ -312,6 +330,45 @@ private theorem changes_two_mul (n i : ℕ) :
       show 2 * i + 1 + (2 * n + 1) = 2 * (i + n + 1) by omega,
       edge_double, edge_double_add_one]
     omega
+
+-- Reflection exchanges the two attained endpoints of the shorter change-count interval.
+private theorem bounds_two_mul {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
+    ChangeBounds (2 * n) (2 * n - hi) (2 * n - lo) := by
+  obtain ⟨iLo, hiLo⟩ := h.reachesLo
+  obtain ⟨iHi, hiHi⟩ := h.reachesHi
+  have hLo := (changes_two_mul n iLo).1
+  have hHi := (changes_two_mul n iHi).1
+  refine ⟨fun i => ?_, ⟨2 * iHi, by omega⟩, ⟨2 * iLo, by omega⟩⟩
+  obtain ⟨j, hj⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
+  have hb := h.bounds j
+  rcases hj with rfl | rfl
+  · have := (changes_two_mul n j).1
+    omega
+  · have := (changes_two_mul n j).2
+    omega
+
+/-- **Reduced complexity of the Thue–Morse word at odd lengths.** Let $t$ be the Thue–Morse
+sequence and $\rho^{\mathrm{red}}_t$ its reduced factor complexity. For every odd natural
+number $n$, $\rho^{\mathrm{red}}_t(n) = \rho^{\mathrm{red}}_t((n+1)/2)$.
+
+Source: John M. Campbell, James D. Currie, and Narad
+Rampersad, "Reduced Complexities for Sequences Over Finite
+Alphabets", Theorem 1. -/
+public theorem rhoRed_thueMorse_odd (n : ℕ) (hn : Odd n) :
+    rhoRed thueMorse n = rhoRed thueMorse ((n + 1) / 2) := by
+  obtain ⟨m, hm⟩ := hn
+  have hn : n = 2 * m + 1 := by omega
+  subst n
+  rw [show (2 * m + 1 + 1) / 2 = m + 1 by omega]
+  obtain ⟨lo, hi, h⟩ := exists_changeBounds m
+  obtain ⟨hmin, hmax⟩ := extrema_of_bounds h
+  obtain ⟨hmin', hmax'⟩ := extrema_of_bounds (bounds_two_mul h)
+  rw [rhoRed_thueMorse_eq_maxAlt_sub_minAlt (2 * m), rhoRed_thueMorse_eq_maxAlt_sub_minAlt m,
+    hmin, hmax, hmin', hmax']
+  obtain ⟨i, hi'⟩ := h.reachesHi
+  have := (changes_two_mul m i).1
+  have := h.bounds i
+  omega
 
 private theorem changes_two_mul_add_one (n i : ℕ) :
     changes (2 * n + 1) (2 * i) + changes n i = 2 * n + 1 ∧

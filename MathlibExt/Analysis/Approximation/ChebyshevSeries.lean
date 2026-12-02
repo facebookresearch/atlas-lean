@@ -57,6 +57,23 @@ noncomputable def chebInterp (f : ℝ → ℂ) (n : ℕ) : ℂ[X] :=
   Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
     (fun j => ((Chebyshev.node n j : ℝ) : ℂ)) (fun j => f (Chebyshev.node n j))
 
+/-- **Characterization of the Chebyshev interpolant.** A polynomial is `chebInterp f n`
+exactly when its degree is at most `n` (including the zero polynomial) and it has
+value `f (Chebyshev.node n j)` at each of the `n + 1` Chebyshev nodes. -/
+theorem eq_chebInterp_iff (f : ℝ → ℂ) (n : ℕ) (p : ℂ[X]) :
+    p = chebInterp f n ↔
+      p.degree < (↑(n + 1 : ℕ) : WithBot ℕ) ∧
+        ∀ j : Fin (n + 1), p.eval (Chebyshev.node n j : ℂ) = f (Chebyshev.node n j) := by
+  have hnode : Function.Injective (fun j : Fin (n + 1) => (Chebyshev.node n j : ℂ)) := by
+    intro i j h
+    apply Fin.ext
+    exact (Chebyshev.strictAntiOn_node n).injOn
+      (Finset.mem_coe.mpr (Finset.mem_range.mpr i.isLt))
+      (Finset.mem_coe.mpr (Finset.mem_range.mpr j.isLt)) (Complex.ofReal_injective h)
+  simpa only [chebInterp, Finset.card_univ, Fintype.card_fin, Finset.mem_univ, forall_const] using
+    (Lagrange.eq_interpolate_iff (fun j : Fin (n + 1) => f (Chebyshev.node n j))
+      (s := Finset.univ) hnode.injOn (f := p)).symm
+
 /-- **Chebyshev coefficients of a basis polynomial.** The coefficient of index $k$ of $T_m$ is
 $1$ for $k=m$ and $0$ otherwise, by Chebyshev orthogonality. -/
 theorem chebCoeff_T (m k : ℕ) :
