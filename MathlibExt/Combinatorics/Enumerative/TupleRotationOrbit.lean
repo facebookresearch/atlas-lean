@@ -42,6 +42,12 @@ rotation; necklaces are its orbits), used by Theorem 16 (`jis-2026-26.4.6-thm-16
 def tupleRotationOrbit {α : Type*} {n : ℕ} (x : Fin n → α) : Set (Fin n → α) :=
   {y | ∃ m : ℕ, y = x ∘ ⇑((finRotate n) ^ m)}
 
+/-- **Rotation orbit membership.** A tuple $y$ lies in the rotation orbit of an $n$-tuple $x$
+if and only if it is $x$ precomposed with some natural power of the rotation of `Fin n`. -/
+theorem mem_tupleRotationOrbit_iff {α : Type*} {n : ℕ} {x y : Fin n → α} :
+    y ∈ tupleRotationOrbit x ↔ ∃ m : ℕ, y = x ∘ ⇑(finRotate n ^ m) :=
+  Iff.rfl
+
 /-- **A tuple lies in its own rotation orbit.** Every tuple $x$ of length $n$ with entries in a
 type $\alpha$ belongs to the rotation orbit of $x$.
 

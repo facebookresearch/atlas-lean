@@ -67,6 +67,21 @@ theorem shannonEntropy_map_const {α β : Type*} [Fintype β]
     shannonEntropy (p.map (Function.const α b)) = 0 := by
   rw [PMF.map_const, shannonEntropy_pure]
 
+/-- For a probability mass function on a finite alphabet, an injective map to another finite
+alphabet preserves Shannon entropy in bits. Labels outside its image contribute zero. -/
+theorem shannonEntropy_map_of_injective {α β : Type*} [Fintype α] [Fintype β] (p : PMF α)
+    (f : α → β) (hf : Function.Injective f) : shannonEntropy (p.map f) = shannonEntropy p := by
+  classical
+  unfold shannonEntropy
+  congr 1
+  symm
+  apply Fintype.sum_of_injective f hf
+  · intro b hb
+    have h (a : α) : b ≠ f a := fun he ↦ hb ⟨a, he.symm⟩
+    simp [PMF.map_apply, h]
+  · intro a
+    simp [PMF.map_apply, hf.eq_iff, tsum_fintype]
+
 /-- **Entropy is invariant under relabeling.** For a probability mass function $p$ on a finite
 alphabet $\alpha$ and a bijection $e : \alpha \to \beta$ onto a finite alphabet $\beta$, the image
 of $p$ under $e$ has the same Shannon entropy as $p$. -/

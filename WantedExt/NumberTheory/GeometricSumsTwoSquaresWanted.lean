@@ -17,22 +17,25 @@ Squares", *INTEGERS* 26 (2026), Article A30
 A prime is *Pythagorean* if it is `2` or congruent to
 `1 (mod 4)`; "is the product of Pythagorean primes" is
 stated as: every natural prime divisor is Pythagorean.
-The geometric sums are `∑_{j<q} p^{nj}` and their
-alternating analogues. In Corollaries 8 and 11 the
-number of terms is `q = p^k` while the base stays `p`
-(the extraction prints the summand base as `q`, but the
-base-`p` reading is the unique one consistent with the
-claims, as exact factorizations confirm; e.g. the
-base-`q` reading already fails for `p = 3, k = 2, n = 1`).
+The geometric sums here are `∑_{j<q} p^{nj}` and their
+alternating analogues. For `q = p^k`, these are base-`p`
+variants of Corollaries 8 and 11, whose printed formulas
+instead use the summand base `q`. The base-`p` version
+corresponding to Corollary 11 is derived from Theorem 10,
+not the printed base-`q` formula: the latter already fails
+for `p = 3, k = 2, n = 1`.
 The sign patterns of `phi4pX1` and `phi4pY1` were pinned
 by solving `X_1^2 + Y_1^2 = Φ_{4p}(x)` for small primes.
 
 Proposition 1 is stated from the journal text (its
 parity conclusions are truncated in the extraction).
-Not stated (see the source audit table): Proposition 12
-(a summary paragraph restating Theorem 10, proved in
+Proposition 12 is not stated here. For a prime
+`p ≡ 1 (mod 4)` and positive odd `n`, it states that
+`∑_{j<p} p^{nj}` is a difference of two integer squares.
+Theorem 10 and the base-`p`, prime-power-length variant
+derived from it are proved in
 `MathlibExt.NumberTheory.GeometricSumsTwoSquares` and
-re-exported here, and Corollary 11, stated here).
+re-exported here.
 Theorem 6 is proved in
 `MathlibExt.NumberTheory.GeometricSumsTwoSquaresAltBigeomPythagorean`
 and re-exported here.
@@ -131,36 +134,6 @@ Franz Lemmermeyer, "Geometric Sums as Sums of Two
 Squares", Proposition 4. -/
 theorem_wanted exists_sq_add_sq_eq_cyclotomic (q : ℕ) (hq : 1 ≤ q) :
     ∃ A B : ℤ[X], Polynomial.cyclotomic (4 * q) ℤ = A ^ 2 + B ^ 2
-
-/-- **Geometric sums with $p^k$ terms, $p \equiv 3 \pmod 4$ and $n$ odd, are sums of two squares.**
-Let $p$ be a prime with $p \equiv 3 \pmod 4$, let $n$ be a positive odd integer, let $k$ be a
-positive integer, and put $q = p^k$. Then there are integers $a, b$ with
-$\sum_{j=0}^{q-1} p^{nj} = 1 + p^n + p^{2n} + \cdots + p^{(q-1)n} = a^2 + b^2$.
-
-Source: Lorenz Halbeisen, Norbert Hungerbühler, and
-Franz Lemmermeyer, "Geometric Sums as Sums of Two
-Squares", Corollary 11. -/
-theorem_wanted geomSumPow_eq_sq_add_sq (p n k : ℕ) (hp : p.Prime)
-    (hp4 : p % 4 = 3) (hn : Odd n) (hn0 : 0 < n) (hk : 1 ≤ k) :
-    ∃ a b : ℤ, (∑ j ∈ Finset.range (p ^ k), (p : ℤ) ^ (n * j)) =
-      a ^ 2 + b ^ 2
-
-/-- **Alternating geometric sums for primes $p \equiv 1 \pmod 4$ are sums of two squares.**
-Let $p$ be a prime with $p \equiv 1 \pmod 4$, let $n \ge 0$ be an integer, and let
-$S = \sum_{j=0}^{p-1} (-1)^j p^{nj} = 1 - p^n + p^{2n} - \cdots + p^{(p-1)n}$. Then every prime
-divisor of $S$ is $2$ or congruent to $1$ modulo $4$, and there are natural numbers $a, b$ with
-$S = a^2 + b^2$.
-
-Source: Lorenz Halbeisen, Norbert Hungerbühler, and
-Franz Lemmermeyer, "Geometric Sums as Sums of Two
-Squares", Theorem 7. -/
-theorem_wanted altGeomSum_pythagorean_one_mod_four (p n : ℕ)
-    (hp : p.Prime) (hp4 : p % 4 = 1) :
-    (∀ q : ℕ, q.Prime →
-      (q : ℤ) ∣ ∑ j ∈ Finset.range p, (-1 : ℤ) ^ j * (p : ℤ) ^ (n * j) →
-        q = 2 ∨ q % 4 = 1) ∧
-      ∃ a b : ℕ, (∑ j ∈ Finset.range p, (-1 : ℤ) ^ j * (p : ℤ) ^ (n * j)) =
-        (a : ℤ) ^ 2 + (b : ℤ) ^ 2
 
 /-- **Alternating geometric sums with $p^k$ terms, $p \equiv 1 \pmod 4$, as sums of two squares.**
 Let $p$ be a prime with $p \equiv 1 \pmod 4$, let $n$ be a positive odd integer, let $k$ be a
