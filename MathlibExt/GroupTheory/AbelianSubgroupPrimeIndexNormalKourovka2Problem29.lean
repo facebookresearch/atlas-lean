@@ -269,9 +269,9 @@ the quotient by it is `B = [B, B]`. Source: E. I. Khukhro and V. D. Mazurov (eds
 Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of
 Solved Problems, Problem 2.29 (P. G. Kontorovich, V. T. Nagrebetskiĭ); resolution: G. M. Bergman and
 I. M. Isaacs, letter of 17 June 1974, Kourovka Archive, Problem 2.29: No; for a finite perfect group
-B ≠ 1 of rank r and A = ⊕_{p ∣ |B|} (ℤ/pℤ)^{r+1}, the wreath product A ≀ B has every proper
-abelian subgroup in a proper normal subgroup, while its base group is in no proper normal subgroup
-of prime index, https://arxiv.org/abs/1401.0300v49.
+B ≠ 1 of rank r and A = ⊕_{p ∣ |B|} (ℤ/pℤ)^{r+1}, the wreath product A ≀ B has every proper abelian
+subgroup in a proper normal subgroup, while its base group is in no proper normal subgroup of prime
+index, https://arxiv.org/abs/1401.0300v49.
 -/
 public theorem abelianInProperNormalIffPrimeIndex_refuted :
     ¬ abelianInProperNormalIffPrimeIndex := by
