@@ -111,8 +111,8 @@ theorem strictConcaveOn_pfoUptake {q_e k₁ : ℝ} (he : 0 < q_e) (hk : 0 < k₁
     rw [(hasDerivAt_pfoUptake q_e k₁ a).deriv, (hasDerivAt_pfoUptake q_e k₁ b).deriv]
     exact mul_lt_mul_of_pos_left (sub_lt_sub_left (strictMono_pfoUptake he hk hab) q_e) hk
 
-/-- For any real `q_e` and `k₁`, a trajectory starting at zero with the specified two-sided
-derivative at every `t ≥ 0`, including `0`, agrees with `pfoUptake` on `[0, ∞)`. -/
+/-- For any real `q_e` and `k₁`, if `q(0) = 0` and `q′(t) = k₁ (q_e - q(t))` for every `t ≥ 0`,
+with a two-sided derivative even at `t = 0`, then `q` agrees with `pfoUptake q_e k₁` on `[0, ∞)`. -/
 theorem pfoUptake_uniqueOn {q_e k₁ : ℝ} {q : ℝ → ℝ} (h0 : q 0 = 0)
     (hq : ∀ t ≥ 0, HasDerivAt q (k₁ * (q_e - q t)) t) (t : ℝ) (ht : 0 ≤ t) :
     q t = pfoUptake q_e k₁ t := by
@@ -121,9 +121,9 @@ theorem pfoUptake_uniqueOn {q_e k₁ : ℝ} {q : ℝ → ℝ} (h0 : q 0 = 0)
   exact _root_.Chemistry.Kinetics.firstOrderSol_unique q_e k₁ (fun s ↦ q_e - q s)
     (fun s hs ↦ ((hq s hs).const_sub q_e).congr_deriv (by ring)) (by simp [h0]) t ht
 
-/-- For any real capacity and rate, a trajectory starting at zero and satisfying the rate law
-within `[0, ∞)` equals the model there. Only the right derivative at zero is required; changing
-the trajectory at negative times does not affect this statement. -/
+/-- For any real `q_e` and `k₁`, suppose `q(0) = 0` and `q′(t) = k₁ (q_e - q(t))` for `t ≥ 0`,
+using the right derivative at zero and the two-sided derivative for `t > 0`. Then `q` agrees with
+`pfoUptake q_e k₁` on `[0, ∞)`, regardless of its values at negative times. -/
 theorem pfoUptake_uniqueWithin {q_e k₁ : ℝ} {q : ℝ → ℝ} (h0 : q 0 = 0)
     (hq : ∀ t ≥ 0, HasDerivWithinAt q (k₁ * (q_e - q t)) (Ici 0) t) :
     EqOn q (pfoUptake q_e k₁) (Ici 0) := by
@@ -139,8 +139,8 @@ theorem pfoUptake_uniqueWithin {q_e k₁ : ℝ} {q : ℝ → ℝ} (h0 : q 0 = 0)
     (fun s hs ↦ (hD s hs.1).mono (Ici_subset_Ici.mpr hs.1)) t ⟨ht, le_rfl⟩
   simpa [D, h0, sub_eq_zero] using h
 
-/-- For any real `q_e` and `k₁`, a trajectory starting at zero and satisfying the Lagergren ODE
-at every real time is equal as a function to `pfoUptake q_e k₁`. -/
+/-- For any real `q_e` and `k₁`, if `q(0) = 0` and the two-sided derivative satisfies
+`q′(t) = k₁ (q_e - q(t))` for every `t ∈ ℝ`, then `q = pfoUptake q_e k₁` on all of `ℝ`. -/
 theorem pfoUptake_unique {q_e k₁ : ℝ} {q : ℝ → ℝ} (h0 : q 0 = 0)
     (hq : ∀ t, HasDerivAt q (k₁ * (q_e - q t)) t) : q = pfoUptake q_e k₁ := by
   funext t
