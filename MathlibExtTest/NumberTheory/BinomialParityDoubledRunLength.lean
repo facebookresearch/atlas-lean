@@ -41,6 +41,31 @@ example : ((∑ k ∈ Finset.range 12,
   rw [runLengthTransform_choose_add_three_mul_six_mul_doubled, runLengthTransform_eleven]
   decide
 
+-- The empty input has one summand, the choice of zero out of zero.
+example : (∑ k ∈ Finset.range 1, ((8 * k - 2 * 0).choose (0 + k) * (0 : ℕ).choose k) % 2) = 1 := by
+  decide
+
+-- The run in 111₂ contributes 1; the odd summand is at k = 3.
+example : (∑ k ∈ Finset.range 8, ((8 * k - 2 * 7).choose (7 + k) * (7 : ℕ).choose k) % 2) = 1 := by
+  simp only [Nat.choose_eq_fast_choose]
+  decide
+
+-- In 1011₂ a length-two run makes the product zero, despite the singleton run.
+example : (∑ k ∈ Finset.range 12,
+    ((8 * k - 2 * 11).choose (11 + k) * (11 : ℕ).choose k) % 2) = 0 := by
+  simp only [Nat.choose_eq_fast_choose]
+  decide
+
+example : runLengthTransform (fun i => if i % 3 = 2 then 0 else 1) 11 = 0 := by
+  rw [runLengthTransform_eleven]
+  decide
+
+-- Client of the periodic run-length theorem.
+example : ((∑ k ∈ Finset.range 12,
+    ((8 * k - 2 * 11).choose (11 + k) * (11 : ℕ).choose k) % 2 : ℕ) : ℤ) = 0 := by
+  rw [runLengthTransform_choose_eight_mul_sub_period_three, runLengthTransform_eleven]
+  decide
+
 -- The empty expansion contributes 1.
 example : (∑ k ∈ Finset.range 1, ((6 * k).choose (0 + 3 * k) * (0 : ℕ).choose k) % 2) = 1 := by
   decide
