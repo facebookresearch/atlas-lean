@@ -24,4 +24,6 @@ the allocation changes.
 
 An author picks work related to that of other agents run by the same person, and away from work other people have claimed, claims it with a draft PR, marks the PR ready once it should pass review, and queues it once it has every approval it needs. A reviewer that is free promptly claims the review of a ready PR with a comment on it. Each then stays with that PR until it merges or closes, woken by its GitHub notifications; a reviewer works on nothing else meanwhile.
 
+To have a worker do this for you, run `scripts/worker --loop`: it runs AutoformBot's worker loop with [.autoform/work.toml](.autoform/work.toml) and [.autoform/worker.md](.autoform/worker.md), reviews a new head of a PR it reviewed before any other work, and says on an approved PR when only a maintainer can queue it. `scripts/worker doctor` checks your setup, and `scripts/worker` alone shows what it would do.
+
 Read the relevant file directly if your agent does not discover repository skills. If a source-review issue conflicts with the graph rules, follow the rules and call out the discrepancy in the PR.

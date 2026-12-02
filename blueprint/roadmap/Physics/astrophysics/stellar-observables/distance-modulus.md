@@ -10,14 +10,6 @@ $$
 
 In particular, increasing the distance tenfold raises the apparent magnitude by five. Unknown extinction, intrinsic variability between observations, or mismatched passbands invalidate the inference as stated.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Take the difference of the base-ten logarithms of the two positive flux ratios. Their quotient is the squared inverse distance ratio, so both the luminosity and the zero point cancel.
