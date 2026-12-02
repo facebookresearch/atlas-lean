@@ -48,6 +48,10 @@ Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, 
 public def polynomialDenominator (P : ℚ[X]) : ℕ :=
   P.support.lcm fun i => (P.coeff i).den
 
+/- Defining equation for the polynomial denominator. -/
+public theorem polynomialDenominator_eq_lcm_support (P : ℚ[X]) :
+    polynomialDenominator P = P.support.lcm (fun i => (P.coeff i).den) := rfl
+
 /-- **Coefficient denominators divide the denominator of a polynomial.** For every polynomial
 $P \in \mathbb{Q}[x]$ and every $i \in \mathbb{N}$, the denominator (in lowest terms) of the
 coefficient of $x^i$ in $P$ divides the denominator $\operatorname{denom}(P)$ of $P$.

@@ -96,6 +96,12 @@ def bernoulliDiffDenominatorCoprimePart (n : ℕ) : ℕ :=
   ∏ p ∈ (Finset.range (n + 1)).filter
     (fun p => p.Prime ∧ ¬ p ∣ n ∧ p ≤ (Nat.digits p n).sum), p
 
+/- Defining product for the coprime part. -/
+theorem bernoulliDiffDenominatorCoprimePart_eq_prod (n : ℕ) :
+    bernoulliDiffDenominatorCoprimePart n =
+      ∏ p ∈ (Finset.range (n + 1)).filter
+        (fun p => p.Prime ∧ ¬ p ∣ n ∧ p ≤ (Nat.digits p n).sum), p := rfl
+
 /-- **Prime divisors of the coprime part.** Let $n \in \mathbb{N}$, let $p$ be a prime, and
 write $s_p(n)$ for the base-$p$ digit sum of $n$. For the coprime part $\mathbb{D}^{\perp}_n$
 of the denominator of $B_n(x)-B_n$, we have $p \mid \mathbb{D}^{\perp}_n$ if and only if
