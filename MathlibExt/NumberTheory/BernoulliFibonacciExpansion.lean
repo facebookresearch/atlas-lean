@@ -69,6 +69,10 @@ noncomputable def fibBeta : ℝ := (1 - Real.sqrt 5) / 2
 Mathlib's `Real.goldenConj`. -/
 theorem fibBeta_eq_goldenConj : fibBeta = Real.goldenConj := rfl
 
+/-- **Agreement with Mathlib's golden ratio.** The Fibonacci root `fibAlpha` is
+`Real.goldenRatio`, so Mathlib's golden-ratio identities apply to it. -/
+theorem fibAlpha_eq_goldenRatio : fibAlpha = Real.goldenRatio := rfl
+
 open PowerSeries Finset
 open scoped goldenRatio
 

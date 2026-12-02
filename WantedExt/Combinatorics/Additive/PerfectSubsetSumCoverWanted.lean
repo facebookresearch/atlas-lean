@@ -171,18 +171,6 @@ public theorem_wanted exists_isPerfectMCover_zmod_iff {n : ℕ} {ι : Type*} [Fi
     (∃ m, IsPerfectMCover m s) ↔
       ∀ j : ℕ, 1 ≤ j → j ≤ n → ∃ i, addOrderOf (s i) = 2 ^ j
 
-/-- **Perfect $m$-covers of $\mathbb{Z}_{2^n}$ contain perfect covers.** Let
-$s = (s_i)_{i \in \iota}$ be a family in $\mathbb{Z}_{2^n}$ indexed by a finite type $\iota$. If
-$s$ is a perfect $m$-cover of $\mathbb{Z}_{2^n}$, then there is a finite set $T \subseteq \iota$
-such that the subfamily $(s_i)_{i \in T}$ is a perfect $1$-cover of $\mathbb{Z}_{2^n}$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Corollary 13
-(`jis-2025-25.7.8-cor-13`). -/
-public theorem_wanted exists_perfectCover_subfamily_zmod {n m : ℕ} {ι : Type*} [Fintype ι]
-    {s : ι → ZMod (2 ^ n)} (hs : IsPerfectMCover m s) :
-    ∃ T : Finset ι, IsPerfectMCover 1 (fun i : T => s i)
-
 
 /-- **Elements of order $2$ in perfect covers of $\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n}$.**
 Let $m, n$ be natural numbers with $m + n > 0$. Every perfect cover of
