@@ -5,12 +5,7 @@ $\theta = (\theta_0, \theta_1) \in \mathbb{R}^2$, and noise $(\varepsilon_1, \va
 depend on $\theta$ and has mean zero and finite second moments, for example independent normal with variance $\sigma^2 > 0$. Then
 $\theta$ is identified by the law of $(Y_1, Y_2)$ if and only if $t_1 \ne t_2$. If $t_1 \ne t_2$, equal laws give equal means
 $\theta_0 + \theta_1 t_j$, so $\theta_1 = (E Y_2 - E Y_1)/(t_2 - t_1)$ and $\theta_0 = E Y_1 - t_1 \theta_1$. If $t_1 = t_2$, the
-distinct parameters $(0, 0)$ and $(-t_1, 1)$ give the same law. An unknown bias in the noise mean would not be identified.
-Nonlinear degradation and the use of a prognosis are outside this result.
-
-## Depends on
-
-## Proof depends on
+distinct parameters $(0, 0)$ and $(-t_1, 1)$ give the same law.
 
 ## Sources
 
