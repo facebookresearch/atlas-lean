@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ComputationalBiology.HiCBestBuddy
+import CSLibExt.Bioinformatics.Assembly.HiCBestBuddy
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.NormNum
 
@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum
 # Tests for best-buddy edge weights of Hi-C scaffold graphs
 -/
 
-open Domains.Biology.ComputationalBiology.HiCBestBuddy
+open Cslib.Bioinformatics.Assembly.HiCBestBuddy
 
 /-! Two contigs `0` and `1`, each with a beginning `(k, false)` and an end `(k, true)` and one cut
 site, so the ends are `Fin 2 × Bool` and `Prod.fst` gives the contig of an end. The read-pair

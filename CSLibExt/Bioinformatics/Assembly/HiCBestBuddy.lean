@@ -40,7 +40,7 @@ number of operations, and all of them `O(|E|)` operations.
   "Scaffold graph construction". https://doi.org/10.1371/journal.pcbi.1007273
 -/
 
-namespace Domains.Biology.ComputationalBiology.HiCBestBuddy
+namespace Cslib.Bioinformatics.Assembly.HiCBestBuddy
 
 open Cslib.Algorithms.Lean
 
@@ -213,4 +213,4 @@ public theorem bestBuddyWeight_spec (contig : V → κ) (N : Sym2 V → ℕ) (C 
       ring
   rw [hmap, List.map_congr_left fun e he ↦ (hmax e.1 e.2 (hE e he)).symm]
 
-end Domains.Biology.ComputationalBiology.HiCBestBuddy
+end Cslib.Bioinformatics.Assembly.HiCBestBuddy
