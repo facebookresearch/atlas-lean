@@ -28,7 +28,7 @@ arbitrary positive semidefinite matrix of trace one, including singular matrices
 
 * Sanjeev Arora, Elad Hazan, Satyen Kale, *The Multiplicative Weights Update Method:
   a Meta-Algorithm and Applications*, Theory of Computing 8 (2012), 121–164, §5, Figure 4
-  and the proof of Theorem 5.1 (the update and trace-potential argument).
+  (p. 156) and the trace-potential discussion before Theorem 5.1 (pp. 156–157).
 * Rahul Jain, Zhengfeng Ji, Sarvagya Upadhyay, John Watrous, *QIP = PSPACE*, Journal of the
   ACM 58(6) (2011), Article 30, §4, Eqs. (8)–(9) (the trace-potential step).
 -/
@@ -131,8 +131,10 @@ positive semidefinite comparator `σ` of trace one, the sum of the learner's los
 `1 - exp (-η)`, is at most `η` times the comparator's cumulative loss plus `log D`. Each loss
 pairing is the real part of the trace of the matrix product. The normalized exponential iterate
 uses only strictly earlier losses, and an empty run has zero cumulative losses. This is the
-positive-loss chord version of the trace-potential analysis in Arora, Hazan and Kale, §5,
-Theorem 5.1 and its proof; no upper bound on `η` or invertibility of `σ` is required. -/
+positive-loss chord version of the potential argument discussed in Arora, Hazan and Kale, §5,
+pp. 156–157, using the update of Figure 4. Unlike the bound stated in Theorem 5.1 there, it
+has an exact exponential coefficient and does not require an upper bound on `η`. The
+comparator need not be invertible. -/
 theorem regret [Nonempty ι] (M : Fin T → Matrix ι ι ℂ) (η : ℝ) (_hη : 0 < η)
     (hM : ∀ t, 0 ≤ M t ∧ M t ≤ 1) {σ : Matrix ι ι ℂ} (hσ : σ.PosSemidef)
     (htr : σ.trace = 1) :
