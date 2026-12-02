@@ -6,8 +6,9 @@
 
 ## Depends on
 
-- [Number of pairs at a given distance](../../part-01/distinct-and-unit-distances/pairs-at-distance.md)
+- [Number of unit distances](../../part-01/distinct-and-unit-distances/unit-dist-num.md)
 - [Distance set of a finite point set](../../part-01/distinct-and-unit-distances/distance-set.md)
+- [Minimum number of distinct distances](../../part-01/distinct-and-unit-distances/minimal-distinct-distances.md): the extremum over sets of a prescribed size.
 
 ## Proof depends on
 
@@ -15,7 +16,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-Define whether pairs are ordered and whether zero is included as a distinct distance. The source’s formulas count ordered unit pairs and allow equal points in the distance set. The linked Atlas definitions instead count unordered pairs and omit zero for distinct sites; convert these conventions before comparing exact values.
+TOPP counts ordered unit-distance pairs and permits equal points in its distance set. Double the linked unordered unit-distance count; for a nonempty set in Euclidean space, include zero in addition to the distances between distinct sites.
 
 ## Sources
 

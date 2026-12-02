@@ -6,7 +6,7 @@
 
 - [Sets with no three collinear points](../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md)
 - [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
-- [Delaunay triangulation](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
+- [Straight-line triangulation of a planar point set (the underlying definition, without the Delaunay condition)](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
 
 ## Proof depends on
 

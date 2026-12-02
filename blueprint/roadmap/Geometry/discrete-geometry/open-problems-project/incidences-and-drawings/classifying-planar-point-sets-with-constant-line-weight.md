@@ -8,6 +8,9 @@
 
 The incidence of a finite planar point set with the lines it determines, and positive weights on its points.
 
+- [Lines determined by a finite planar point set](../../part-03/lower-bound-for-the-number-of-connecting-lines/connecting-lines.md): the lines on which weights are summed.
+- [Sets with no three collinear points](../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md): the general-position alternative in the classification.
+
 ## Proof depends on
 
 The question does not assume an answer.

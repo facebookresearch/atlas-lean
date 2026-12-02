@@ -12,7 +12,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-Specify when tangents are isolated before taking a finite extremal count. For example, four collinear centers can leave an entire family of parallel common tangents; a bound for generic configurations must not be read as a finite count for that example.
+Specify whether only isolated tangents are counted and which degeneracies, if any, are excluded before stating a finite extremal bound.
 
 ## Sources
 

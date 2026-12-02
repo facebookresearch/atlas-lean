@@ -6,6 +6,9 @@
 
 A convex polyhedral boundary, its edges and its intrinsic face metric.
 
+- [Convex polytope](../../part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): the solid in three dimensions.
+- [Face of a convex polytope](../../part-01/platonic-solids-and-regular-polytopes/is-face.md): its edges are its one-dimensional faces.
+
 ## Proof depends on
 
 The question does not assume an answer.

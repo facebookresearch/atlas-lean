@@ -6,6 +6,9 @@
 
 Area, boundary arclength and a length-preserving identification of the two boundary arcs.
 
+- [Alexandrov's existence theorem](../../../euclidean-geometry/solid-and-spherical/rigidity-of-convex-polyhedra/alexandrov-existence-theorem.md): realization of the glued metric in the polygonal case, allowing the doubly covered polygon alternative.
+- [Alexandrov's uniqueness theorem](../../../euclidean-geometry/solid-and-spherical/rigidity-of-convex-polyhedra/alexandrov-uniqueness-theorem.md): uniqueness up to congruence for a nondegenerate convex polyhedral realization. Neither link states a theorem for a smooth boundary.
+
 ## Proof depends on
 
 The question does not assume an answer.

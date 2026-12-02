@@ -6,6 +6,8 @@
 
 The arithmetic mean of all vertices of the current polygon and the line from the moving vertex to that mean.
 
+- [Centroid](../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md): apply the arithmetic mean to the finite family of vertex positions.
+
 ## Proof depends on
 
 The question does not assume an answer.

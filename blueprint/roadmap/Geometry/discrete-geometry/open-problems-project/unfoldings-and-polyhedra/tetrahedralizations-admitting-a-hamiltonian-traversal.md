@@ -5,6 +5,7 @@
 ## Depends on
 
 - [Graph with a Hamiltonian path](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-path.md)
+- [Convex polytope](../../part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): the solid being triangulated.
 
 ## Proof depends on
 

@@ -6,6 +6,8 @@
 
 Tetrahedralizations with the same sites and the local replacement of two tetrahedra by three or conversely.
 
+- [General position of affine points](../../part-01/convex-and-general-position-of-point-sets/is-general-position.md): for the general-position hypothesis on the sites in three dimensions.
+
 ## Proof depends on
 
 The question does not assume an answer.

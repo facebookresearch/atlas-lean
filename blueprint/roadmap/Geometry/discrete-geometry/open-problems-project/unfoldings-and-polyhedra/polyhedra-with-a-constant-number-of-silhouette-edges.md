@@ -6,6 +6,8 @@
 
 Orthogonal projection onto a plane and the sides of the projected outline.
 
+- [Face of a convex polytope](../../part-01/platonic-solids-and-regular-polytopes/is-face.md): faces determine the directions excluded from the projection test for a convex polyhedron.
+
 ## Proof depends on
 
 The question does not assume an answer.
