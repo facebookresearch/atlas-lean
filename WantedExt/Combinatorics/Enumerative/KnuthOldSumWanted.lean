@@ -65,27 +65,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
     Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
   simp [gammaBinom, Complex.Gamma_one, h]
 
-/-! ## Lemma 1: the integrals -/
-
-
-/-- **Integral of $\sin(x/2)$ to a complex power over $[0, \pi]$.** For every complex number $u$
-with $\operatorname{Re} u > -1$,
-$$
-\int_0^\pi \sin(x/2)^u \, dx = 2^{-u} \pi \binom{u}{u/2},
-$$
-where $\sin(x/2)^u$ is the principal complex power of the nonnegative real $\sin(x/2)$ and
-$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial coefficient
-of complex arguments.
-
-This is the second equality of equation (8) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
-public theorem_wanted integral_sin_half_cpow (u : ℂ) (hu : -1 < u.re) :
-    ∫ x in (0 : ℝ)..Real.pi, ((Real.sin (x / 2) : ℂ)) ^ u =
-      (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2)
-
-
 /-! ## Knuth's old sum and its generalizations -/
 
 /-- **Two-parameter generalization of Knuth's old sum.** For all natural numbers $m$ and $n$ and
