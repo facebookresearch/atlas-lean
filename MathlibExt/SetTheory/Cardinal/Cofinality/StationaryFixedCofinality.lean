@@ -16,9 +16,9 @@ public section
 /-!
 # Stationary sets of ordinals of fixed cofinality
 
-Inside a club below an ordinal `δ`, take its first `κ.ord` many members in increasing order.
-If `κ < δ.cof`, their supremum stays below `δ` and lies in the club. If `κ` is regular, the
-strictly increasing enumeration shows that the supremum has cofinality `κ`.
+Let `κ` be infinite regular with `κ < δ.cof`. Inside a club below `δ`, take its first `κ.ord`
+many members in increasing order. Their supremum stays below `δ` and lies in the club, and the
+strictly increasing enumeration shows that it has cofinality `κ`.
 
 ## References
 
@@ -74,11 +74,6 @@ theorem isStationary_setOfPred_cof_eq {δ : Ordinal.{u}} {κ : Cardinal.{u}}
   refine ⟨b, ?_, hC.isLUB_mem hRange (Set.range_nonempty _) hLUB⟩
   change cof (⨆ i, f i) = κ
   rw [Ordinal.cof_iSup hf, Ordinal.cof_toType, hκ.cof_ord]
-
-/-- Below any ordinal, the sets of ordinals of two different cofinalities are disjoint. -/
-theorem disjoint_setOfPred_cof_eq {δ : Ordinal.{u}} {κ μ : Cardinal.{u}} (hne : κ ≠ μ) :
-    Disjoint {b : Iio δ | (b : Ordinal).cof = κ} {b : Iio δ | (b : Ordinal).cof = μ} :=
-  Set.disjoint_left.mpr fun _ ha hb => hne (Eq.trans (Eq.symm ha) hb)
 
 end Ordinal
 
