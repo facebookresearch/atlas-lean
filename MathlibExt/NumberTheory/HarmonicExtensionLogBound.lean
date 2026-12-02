@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
 # Logarithmic bounds for the real extension of the harmonic numbers
@@ -107,26 +108,6 @@ private theorem harmonicExtension_add_one {x : ℝ} (hx : 0 ≤ x) :
       rw [integral_rpow (Or.inl (by linarith : -1 < x)), one_rpow,
         zero_rpow (by linarith : x + 1 ≠ 0), sub_zero]
 
-private theorem log_lt_half_sub_inv {t : ℝ} (ht : 1 < t) : log t < (t - t⁻¹) / 2 := by
-  let f (u : ℝ) := (u - u⁻¹) / 2 - log u
-  have hd (u : ℝ) (hu : 0 < u) :
-      HasDerivAt f ((u - 1) ^ 2 / (2 * u ^ 2)) u := by
-    have h := (((hasDerivAt_id u).sub (hasDerivAt_inv hu.ne')).div_const 2).sub
-      (hasDerivAt_log hu.ne')
-    convert h using 1
-    · funext v
-      simp only [f, Pi.sub_apply, id_eq, div_eq_mul_inv]
-    · field_simp [hu.ne']; ring
-  have hmono : StrictMonoOn f (Ici 1) := by
-    apply strictMonoOn_of_deriv_pos (convex_Ici _)
-    · exact fun u hu ↦ (hd u (zero_lt_one.trans_le hu)).continuousAt.continuousWithinAt
-    · intro u hu
-      rw [interior_Ici, mem_Ioi] at hu
-      rw [(hd u (zero_lt_one.trans hu)).deriv]
-      positivity
-  have h := hmono (mem_Ici.mpr (le_rfl : (1 : ℝ) ≤ 1)) ht.le ht
-  simpa only [f, inv_one, sub_self, zero_div, log_one, sub_pos] using h
-
 /-- **Upper bound $H(x) < \log x + \gamma + 1/(2x)$.** With $H$ the real extension of the harmonic
 numbers, $\log$ the natural logarithm and $\gamma$ the Euler–Mascheroni constant, every real
 $x \ge 1$ satisfies $H(x) < \log x + \gamma + \frac{1}{2x}$.
@@ -140,7 +121,7 @@ public theorem harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
   have hstep (y : ℝ) (hy : 0 < y) : F y < F (y + 1) := by
     have hy1 : 0 < y + 1 := by positivity
     have ht : 1 < (y + 1) / y := (lt_div_iff₀ hy).2 (by linarith)
-    have hlog := log_lt_half_sub_inv ht
+    have hlog := Real.log_lt_half_sub_inv ht
     rw [log_div hy1.ne' hy.ne', inv_div] at hlog
     have hrearrange : ((y + 1) / y - y / (y + 1)) / 2 =
         1 / (y + 1) + 1 / (2 * y) - 1 / (2 * (y + 1)) := by
