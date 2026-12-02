@@ -46,9 +46,9 @@ structure WellBehavedOn (C : Set S) (A : Set V) : Prop where
   getPut : ∀ s ∈ C, (l.get s).bind (fun v ↦ l.put v s) ≤ Part.some s
   putGet : ∀ v ∈ A, ∀ s ∈ C, (l.put v s).bind l.get ≤ Part.some v
 
-/-- A very well-behaved lens also satisfies PutPut: whenever two successive putbacks succeed,
-putting just the last view into the original source succeeds with the same result. The reverse
-implication is not required. -/
+/-- For a source in `C` and two views in `A`, a very well-behaved lens satisfies PutPut: if
+both successive putbacks succeed, putting just the last view into the original source succeeds
+with the same result. The reverse implication is not required. -/
 structure VeryWellBehavedOn (C : Set S) (A : Set V) : Prop extends l.WellBehavedOn C A where
   putPut : ∀ v ∈ A, ∀ v' ∈ A, ∀ s ∈ C, (l.put v s).bind (l.put v') ≤ l.put v' s
 
@@ -90,7 +90,8 @@ theorem ofTotal_wellBehavedOn_iff (get : S → V) (put : V → S → S) :
     · intro v _ s _
       simpa only [ofTotal, Part.bind_some, some_le_some_iff] using h₂ v s
 
-/-- For total operations, very well-behavedness adds precisely the last-write-wins equation. -/
+/-- For total operations on the whole source and view types, very well-behavedness adds precisely
+ the last-write-wins equation. -/
 theorem ofTotal_veryWellBehavedOn_iff (get : S → V) (put : V → S → S) :
     (ofTotal get put).VeryWellBehavedOn Set.univ Set.univ ↔
       (ofTotal get put).WellBehavedOn Set.univ Set.univ ∧
