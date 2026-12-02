@@ -11,3 +11,8 @@ formula", Amer. J. Math. 131 (2009), Theorem 4.1: "It is possible to define ℤ 
 is a block of universal quantifiers, then a block of existential quantifiers, in front of an
 atomic formula, which in the language of rings is one polynomial equation; an equation between
 two terms is the vanishing of their difference, a polynomial with integer coefficients.
+
+## Informally uses
+
+- [Poonen's explicit $\forall^2\exists^7$ formula for $\mathbb{Z}$ in $\mathbb{Q}$](poonen-s-universal-existential-definition/explicit-seven-existential-quantifiers.md), the formula Poonen's proof of Theorem 4.1 produces
+- [Poonen's $\forall^2\exists^{17}$ definition of $\mathbb{Z}$ in $\mathbb{Q}$](poonen-s-universal-existential-definition/seventeen-existential-quantifiers.md), Theorem 3.1, the formula that proof starts from

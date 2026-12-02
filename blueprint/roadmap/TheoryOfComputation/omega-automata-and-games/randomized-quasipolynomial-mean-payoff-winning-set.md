@@ -7,6 +7,7 @@ There is one finite-control three-tape machine with blank, zero and one symbols 
 ## Depends on
 
 - The game, liminf payoff, finite machine and bit-code definitions above.
+- [Shortest-path, mean-payoff, total-payoff, energy and discounted-payoff objectives](quantitative-games/classical-quantitative-objectives.md)
 
 ## Proof depends on
 

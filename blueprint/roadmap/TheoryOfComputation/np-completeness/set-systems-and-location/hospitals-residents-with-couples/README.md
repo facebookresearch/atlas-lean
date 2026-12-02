@@ -17,4 +17,6 @@
 - [Is MMStable](is-mmstable.md)
 - [Feasible HOSPITALS/RESIDENTS WITH COUPLES instances](hospitals-residents-with-couples-feasibl.md)
 - [HOSPITALS/RESIDENTS WITH COUPLES as a decision problem](hospitals-residents-with-couples-dec.md)
+- [HOSPITALS/RESIDENTS WITH COUPLES belongs to NP](hospitals-residents-with-couples-mem-np.md)
+- [SAT reduces to HOSPITALS/RESIDENTS WITH COUPLES](sat-dec-poly-many-one-red-hospitals-resi.md)
 - [HOSPITALS/RESIDENTS WITH COUPLES is NP-complete](hospitals-residents-with-couples-np-comp.md)
