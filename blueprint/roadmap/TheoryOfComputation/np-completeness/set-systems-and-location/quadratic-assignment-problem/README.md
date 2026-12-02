@@ -7,3 +7,4 @@
 - [QUADRATIC ASSIGNMENT belongs to NP](quadratic-assignment-mem-np.md)
 - [SAT reduces to QUADRATIC ASSIGNMENT](sat-dec-poly-many-one-red-quadratic-assi.md)
 - [QUADRATIC ASSIGNMENT is NP-complete](quadratic-assignment-np-complete.md)
+- [MAXIMUM QUADRATIC ASSIGNMENT](maximum-quadratic-assignment/README.md)
