@@ -1843,6 +1843,426 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA002407/Statement.lean",
+      "imported_sha256": "1105c7008a308132ff11d9477eeeea2bedd48f2ee952dd1c687827ef3546869b",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA002407.cubanPrimesInfinite"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/2407.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/2407.lean",
+          "sha256": "2206f0b694c7acf6118e919dddb180885d4086d69ac8bc77e35eb3031539d443",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA002407.cubanPrimesInfinite"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A002407: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS A002407, %C line 11.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS A002407, %C line 12.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS A002407, %C line 13.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS A002407, %C line 14.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS A002407, %C line 15.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS A002407, %O line 64.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A002407."
+          },
+          {
+            "citation": "OEIS source contributor credit: N. J. A. Sloane.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: M. F. Hasler.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michael Somos.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Christopher Hohl.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Rémi Guillaume.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vladimir Joseph Stephan Orlovsky.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vincenzo Librandi.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michael S. Branicky.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "OEIS source contributor credit: James Sellers.",
+            "url": "https://oeis.org/A002407"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: N. J. A. Sloane (2020)."
+          },
+          {
+            "citation": "Allan Joseph Champneys Cunningham, On quasi-Mersennian numbers, Mess. Math., 41 (1912), 119-146. (OEIS A002407 bibliography line 16.)"
+          },
+          {
+            "citation": "Allan Joseph Champneys Cunningham, Binomial Factorisations, Vols. 1-9, Hodgson, London, 1923-1929; see Vol. 1, pp. 245-259. (OEIS A002407 bibliography line 17.)"
+          },
+          {
+            "citation": "J.-M. De Koninck & A. Mercier, 1001 Problèmes en Théorie Classique des Nombres, Problem 241 pp. 39; 179, Ellipses Paris 2004. (OEIS A002407 bibliography line 18.)"
+          },
+          {
+            "citation": "Elena Deza and Michel Marie Deza, Figurate numbers, World Scientific Publishing (2012), page 287. (OEIS A002407 bibliography line 19.)"
+          },
+          {
+            "citation": "N. J. A. Sloane, A Handbook of Integer Sequences, Academic Press, 1973 (includes this sequence). (OEIS A002407 bibliography line 20.)"
+          },
+          {
+            "citation": "N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence). (OEIS A002407 bibliography line 21.)"
+          },
+          {
+            "citation": "David A. Corneth, Table of n, a(n) for n = 1..10000 (first 1000 terms from T. D. Noe) (OEIS A002407 bibliography line 22.) Original OEIS href: /A002407/b002407.txt.",
+            "url": "https://oeis.org/A002407/b002407.txt"
+          },
+          {
+            "citation": "A. J. C. Cunningham, On quasi-Mersennian numbers, Mess. Math., 41 (1912), 119-146. [Annotated scan of page 144 only] (OEIS A002407 bibliography line 23.) Original OEIS href: /A002407/a002407.pdf.",
+            "url": "https://oeis.org/A002407/a002407.pdf"
+          },
+          {
+            "citation": "A. J. C. Cunningham, Binomial Factorisations, Vols. 1-9, Hodgson, London, 1923-1929. [Annotated scans of a few pages from Volumes 1 and 2] (OEIS A002407 bibliography line 24.) Original OEIS href: /A001912/a001912.pdf.",
+            "url": "https://oeis.org/A001912/a001912.pdf"
+          },
+          {
+            "citation": "R. K. Guy, Letter to N. J. A. Sloane, 1987. (OEIS A002407 bibliography line 25.) Original OEIS href: /A005728/a005728.pdf.",
+            "url": "https://oeis.org/A005728/a005728.pdf"
+          },
+          {
+            "citation": "G. L. Honaker, Jr., Prime curio for 127. (OEIS A002407 bibliography line 26.)",
+            "url": "https://t5k.org/curios/page.php?curio_id=22949"
+          },
+          {
+            "citation": "Michael Penn, Nearly cubic primes., YouTube video, 2023. (OEIS A002407 bibliography line 27.)",
+            "url": "https://www.youtube.com/watch?v=3F49x2R9Bno"
+          },
+          {
+            "citation": "Project Euler, Problem 131: Prime cube partnership. (OEIS A002407 bibliography line 28.)",
+            "url": "https://projecteuler.net/problem=131"
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Cuban Prime (OEIS A002407 bibliography line 29.)",
+            "url": "https://mathworld.wolfram.com/CubanPrime.html"
+          },
+          {
+            "citation": "Wikipedia, Cuban prime. (OEIS A002407 bibliography line 30.)",
+            "url": "https://en.wikipedia.org/wiki/Cuban_prime"
+          },
+          {
+            "citation": "Michael Wills, On the Local-to-Global Principle for Zero-Cycles on Self Products of Elliptic Curves with CM, arXiv:2509.13641 [math.AG], 2025. See p. 21. (OEIS A002407 bibliography line 31.)",
+            "url": "https://arxiv.org/abs/2509.13641"
+          }
+        ],
+        "comparison": "The predicate requires a prime p and a positive natural k with p+k^3=(k+1)^3, exactly the consecutive-cube prime pattern. The target is infinitude of this prime set. The k=0 case would give the nonprime value1 and adds no source prime."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA087571/Statement.lean",
+      "imported_sha256": "74e4256b65b887cc74d115547e3108426377f040186fa605247eaddfc8a9a5b8",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA087571.compositeConcatenationsUnbounded"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/87571.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/87571.lean",
+          "sha256": "9a7de9885a41b8cbce36b6b8860c4423d070c799cf2670102d357d54e11ed657",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA087571.compositeConcatenationsUnbounded"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A087571: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A087571"
+          },
+          {
+            "citation": "OEIS A087571, %C line 11.",
+            "url": "https://oeis.org/A087571"
+          },
+          {
+            "citation": "OEIS A087571, %O line 17.",
+            "url": "https://oeis.org/A087571"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A087571."
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A087571"
+          },
+          {
+            "citation": "OEIS source contributor credit: Amarnath Murthy.",
+            "url": "https://oeis.org/A087571"
+          },
+          {
+            "citation": "OEIS source contributor credit: Gabriel Cunningham.",
+            "url": "https://oeis.org/A087571"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Amarnath Murthy (2003); corrections: Gabriel Cunningham."
+          },
+          {
+            "citation": "Harvey P. Dale, Table of n, a(n) for n = 1..506 (OEIS A087571 bibliography line 12.) Original OEIS href: /A087571/b087571.txt.",
+            "url": "https://oeis.org/A087571/b087571.txt"
+          }
+        ],
+        "comparison": "The helper concatenates n,n-1,...,n-k for k<n in decimal, most significant digits first, and searches in increasing length for the first prime. The zero fallback marks failure. The target requires arbitrarily large composite inputs n>1 with a nonzero prime concatenation, preserving the source composite and search conditions."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA091591/Statement.lean",
+      "imported_sha256": "ea59412bf1858dc93b88a5a86b5898389eed99b4ec61b0933dd89ae26f809441",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA091591.twinPrimesBetweenSquares"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/91591.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/91591.lean",
+          "sha256": "b0d208fbfc4a7f6bf4b1d0ea2f65945d0657f7a00d14f5773309e9b030ad4f94",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA091591.twinPrimesBetweenSquares"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A091591: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "OEIS A091591, %C line 11.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "OEIS A091591, %C line 12.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "OEIS A091591, %O line 22.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A091591."
+          },
+          {
+            "citation": "OEIS source contributor credit: T. D. Noe.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "OEIS source contributor credit: Hugo Pfoertner.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jean-François Alcover.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A091591"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Hugo Pfoertner (2004); implication to Legendre: T. D. Noe (2007)."
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n=3..10000 (OEIS A091591 bibliography line 13.) Original OEIS href: /A091591/b091591.txt.",
+            "url": "https://oeis.org/A091591/b091591.txt"
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Twin Prime Conjecture. (OEIS A091591 bibliography line 14.)",
+            "url": "https://mathworld.wolfram.com/TwinPrimeConjecture.html"
+          }
+        ],
+        "comparison": "The count includes twin primes p and p+2 only when the complete pair lies strictly between n^2 and (n+1)^2. The universal claim starts at n>122 and requires a positive count. The upper endpoint applies to p+2 as well as p; the threshold is unchanged."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA102847/Statement.lean",
+      "imported_sha256": "1e79321ab73b66c03aa14ddb800686888af02dc3be63fc68796dbd1913adb0c1",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA102847.primeAfterFourth"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_102847_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_102847_conjecture_0.lean",
+          "sha256": "ed5afa0c1e66174d6cc78de11c7872e8cd9c3e004b9e951947698e90ab94e169",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/102847_86f47c43.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/102847_86f47c43.lean",
+          "sha256": "a88af14f5c0c6e32f13b56ed13804378cfcc51ddf61ce80130e6546d8e704636",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/102847_86f47c43.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/102847_86f47c43.lean",
+          "sha256": "a88af14f5c0c6e32f13b56ed13804378cfcc51ddf61ce80130e6546d8e704636",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA102847.primeAfterFourth"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A102847: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS A102847, %C line 11.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS A102847, %C line 12.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS A102847, %C line 13.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS A102847, %O line 27.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A102847.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jonathan Vos Post.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Russ Cox.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Vaclav Kotesovec.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Peter Bala.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Emeric Deutsch.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michael Somos.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Miklos Kristof.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "OEIS source contributor credit: Stefan Steinerberger.",
+            "url": "https://oeis.org/A102847"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Miklos Kristof and Jonathan Vos Post (2005)."
+          },
+          {
+            "citation": "L. E. Dickson, History of the Theory of Numbers, Vol. 1, Chelsea, New York, 1952, p. 403. (OEIS A102847 bibliography line 14.)"
+          },
+          {
+            "citation": "Peter Bala, Sylvester's theorem and strong divisibility sequences, 2026. (OEIS A102847 bibliography line 15.) Original OEIS href: /A000058/a000058_1.pdf.",
+            "url": "https://oeis.org/A000058/a000058_1.pdf"
+          }
+        ],
+        "comparison": "The recurrence is a(0)=1 and a(n+1)=a(n)^2+2. The source asks about a subsequent prime; the exported affirmative proposition is existence of a prime term at an index strictly greater than4. This records an open question and does not attribute a predicted affirmative answer to the source."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA108866/Statement.lean",
       "imported_sha256": "091f8f51faff67fb6477981bfbe153bd9cb28bb8deea39d5d29228c700a63e2a",
       "statements": [
@@ -1905,6 +2325,403 @@
           }
         ],
         "comparison": "For each natural n>3, the rational expression is -2/n plus the sum of 2^k/k over 1<=k<=n. Rat.num takes the reduced integer numerator, and the integer congruence modulo n^2 is equivalent to primality of n. The range index i represents k=i+1. The value assigned at n=0 is a totalized extension outside the claim, not an extra source case. The source is Thomas Ordowski's March 2, 2020 OEIS comment. The statement is not assumed or proved."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA113609/Statement.lean",
+      "imported_sha256": "91bd506e6e43f17dc9684eafc67c70e35ac0bb940a116c0fbc95f78e472704db",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA113609.furtherCompositePrimePowerPair"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/113609.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/113609.lean",
+          "sha256": "0d5ce5ec5322b4f6b07f2019f88786e60804ffe340ba68482452dccc3751266f",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA113609.furtherCompositePrimePowerPair"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A113609: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A113609"
+          },
+          {
+            "citation": "OEIS A113609, %C line 11.",
+            "url": "https://oeis.org/A113609"
+          },
+          {
+            "citation": "OEIS A113609, %C line 12.",
+            "url": "https://oeis.org/A113609"
+          },
+          {
+            "citation": "OEIS A113609, %O line 20.",
+            "url": "https://oeis.org/A113609"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A113609."
+          },
+          {
+            "citation": "OEIS source contributor credit: Michel Marcus.",
+            "url": "https://oeis.org/A113609"
+          },
+          {
+            "citation": "OEIS source contributor credit: Reinhard Zumkeller.",
+            "url": "https://oeis.org/A113609"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Reinhard Zumkeller (2006)."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Prime Power (OEIS A113609 bibliography line 13.)",
+            "url": "https://mathworld.wolfram.com/PrimePower.html"
+          },
+          {
+            "citation": "Index entries for sequences related to numbers of primes in various ranges (OEIS A113609 bibliography line 14.) Original OEIS href: /index/Pri#primepop.",
+            "url": "https://oeis.org/index/Pri#primepop"
+          }
+        ],
+        "comparison": "The source prime-power convention includes1 as well as standard positive prime powers. The target asks for a pair q,q+2 at q>=1000000 with both prime powers and neither prime. The lower bound excludes the earlier small pair and leaves the convention for1 irrelevant on the target domain."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA114137/Statement.lean",
+      "imported_sha256": "0461e9dfa92332bb55755b1e1f869c87d5ec7b1c4609d43ae948dc07b2825ec0",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA114137.unitGapsInfinite"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/114137.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/114137.lean",
+          "sha256": "fbfe20cb6a49aca796d89cd64b3e05e8130de8e4f47f7fbf8bbd283ae6795210",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA114137.unitGapsInfinite"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A114137: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS A114137, %C line 11.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS A114137, %O line 27.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: oeis.org/A114137."
+          },
+          {
+            "citation": "OEIS source contributor credit: Jonathan Vos Post.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS source contributor credit: Giovanni Resta.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Jonathan Vos Post (2006)."
+          }
+        ],
+        "comparison": "The helper takes the least odd semiprime strictly above2^n and subtracts2^n. Canonical semiprimality permits a repeated prime factor. The target is infinitude of indices at which this gap equals1, recording the source frequency question without an asserted answer."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA114137EveryOddGap/Statement.lean",
+      "imported_sha256": "8be79df947227bb0a7a0ab6bab7c192b38d7e14a6cba3d0664a1a3b136bb3eee",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA114137EveryOddGap.everyOddGapOccurs"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/114137.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/114137.lean",
+          "sha256": "fbfe20cb6a49aca796d89cd64b3e05e8130de8e4f47f7fbf8bbd283ae6795210",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA114137EveryOddGap.everyOddGapOccurs"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A114137: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS A114137, %C line 11.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS A114137, %O line 27.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/114137.lean.",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/114137.lean"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A114137.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jonathan Vos Post.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS source contributor credit: Giovanni Resta.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A114137"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Jonathan Vos Post (2006)."
+          }
+        ],
+        "comparison": "The target reuses the imported odd-semiprime gap helper, with no duplicate definition. It quantifies over natural odd k and requires some index with gap k. Oddness makes the values positive; no infinite-frequency condition is imposed in this distinct source question."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA119563/Statement.lean",
+      "imported_sha256": "efc4a51038efe70409f016d060f9f241474d5296c4d4e9677112df2ddfefaee3",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA119563.fermatMersennePrimesInfinite"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a119563_conjecture.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a119563_conjecture.lean",
+          "sha256": "6a469d758d916e78d11e68bcd0049afd2e8e19100d829b0b22ef1e36f54f6834",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/119563_fbc9d671.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/119563_fbc9d671.lean",
+          "sha256": "bba2afaae2036b13b5bbc39ce40ae78e8327acaec9b0c538d5047daf57df6662",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/119563_fbc9d671.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/119563_fbc9d671.lean",
+          "sha256": "bba2afaae2036b13b5bbc39ce40ae78e8327acaec9b0c538d5047daf57df6662",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA119563.fermatMersennePrimesInfinite"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A119563: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "OEIS A119563, %C line 11.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "OEIS A119563, %O line 16.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A119563.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "OEIS source contributor credit: R. J. Mathar.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "OEIS source contributor credit: Cino Hilliard.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "OEIS source contributor credit: N. J. A. Sloane.",
+            "url": "https://oeis.org/A119563"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Cino Hilliard (2006)."
+          }
+        ],
+        "comparison": "The natural sequence is exactly2^(2^n)+2^n-1. Infinitely many indices have prime values, representing the source infinitude question. The expression is positive on the full natural domain, so natural subtraction introduces no extra truncation case."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA119591/Statement.lean",
+      "imported_sha256": "fbc504182927ba66bfe95b22845ff0e9ed8113a832376d38d2369c143463a78f",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA119591.powerPrimeExists"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_119591_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_119591_conjecture_0.lean",
+          "sha256": "533b4bc9a9cdc331f25d80067730e4765ba69ff29521477516da799cff18df8a",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/119591_243f4b96.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/119591_243f4b96.lean",
+          "sha256": "9c43725388bca37defcdb84335e1e4e8028a6d4cf53a5518baaf56c3ebcc7ba5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/119591_243f4b96.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/119591_243f4b96.lean",
+          "sha256": "9c43725388bca37defcdb84335e1e4e8028a6d4cf53a5518baaf56c3ebcc7ba5",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA119591.powerPrimeExists"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A119591: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 11.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 12.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 13.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 14.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 15.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 16.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 17.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %C line 18.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS A119591, %O line 34.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A119591.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS source contributor credit: Eric Chen.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS source contributor credit: Pierre CAMI.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "OEIS source contributor credit: Ray Chandler.",
+            "url": "https://oeis.org/A119591"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Eric Chen (2015); sequence: Pierre CAMI."
+          },
+          {
+            "citation": "Eric Chen, Table of n, a(n) for n = 2..580 (OEIS A119591 bibliography line 19.) Original OEIS href: /A119591/b119591.txt.",
+            "url": "https://oeis.org/A119591/b119591.txt"
+          },
+          {
+            "citation": "Gary Barnes, Riesel conjectures and proofs (OEIS A119591 bibliography line 20.) Original URL: http://www.noprimeleftbehind.net/crus/Riesel-conjectures.htm"
+          },
+          {
+            "citation": "Eric Chen, Table of n, a(n) for n = 2..2050 status (OEIS A119591 bibliography line 21.) Original OEIS href: /A119591/a119591_1.txt.",
+            "url": "https://oeis.org/A119591/a119591_1.txt"
+          },
+          {
+            "citation": "Prime Wiki, Riesel prime small bases least n (OEIS A119591 bibliography line 22.)",
+            "url": "https://www.rieselprime.de/ziki/Riesel_prime_small_bases_least_n"
+          }
+        ],
+        "comparison": "For every base n>=2 there is a positive exponent k making2*n^k-1 prime. Both source boundaries are retained: base1 and exponent0 give a nonprime value. The least-exponent helper and its below-domain zero extension do not supply extra targets."
       }
     },
     {
@@ -2013,6 +2830,116 @@
           }
         ],
         "comparison": "The integer binomial sum uses (-16)^k. Four closed targets retain the split-prime, inert-prime, positive-n divisibility, and weighted prime-congruence clauses. The alternating sum over k<p is congruent to 4*x^2-2*p modulo p^2 when (p/7)=1 and p=x^2+7*y^2 with integer x,y; it is congruent to zero when (p/7)=-1. The positive-n divisibility and prime congruence use weight (42*k+37)*(-1)^k. The last right side is p*(21*(p/7)+16). legendreSym 7 p denotes (p/7), with denominator 7, and the last clause includes all primes, including p=7. No extra exclusion at 7 is inserted. The archived OEIS clauses supply the claim; finite examples are not a general proof."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA185150/Statement.lean",
+      "imported_sha256": "7f65947a1f040e60b47bc6eb5ecec1904906c0de23d143bde11dda443a1b1d53",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA185150.quadraticResiduePrimeBetweenSquares"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a185150_conjecture_2.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a185150_conjecture_2.lean",
+          "sha256": "9b183ee47807eaaae9aa9b7fdcca762c787004d19c7f0f57407f567b2fcc379a",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/185150_41daa3d1.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/185150_41daa3d1.lean",
+          "sha256": "7b913d4e7e8e0f11888f2c86691f7ddfeae312afb6b9c355d2a91711f1803d27",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/185150_41daa3d1.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/185150_41daa3d1.lean",
+          "sha256": "7b913d4e7e8e0f11888f2c86691f7ddfeae312afb6b9c355d2a91711f1803d27",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA185150.quadraticResiduePrimeBetweenSquares"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A185150: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 11.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 12.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 13.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 14.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 15.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 16.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 17.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %C line 18.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS A185150, %O line 26.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A185150.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "OEIS source contributor credit: Zhi-Wei Sun.",
+            "url": "https://oeis.org/A185150"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Zhi-Wei Sun (2012)."
+          },
+          {
+            "citation": "Zhi-Wei Sun, Table of n, a(n) for n = 1..10000 (OEIS A185150 bibliography line 19.) Original OEIS href: /A185150/b185150.txt.",
+            "url": "https://oeis.org/A185150/b185150.txt"
+          },
+          {
+            "citation": "Zhi-Wei Sun, Conjectures involving primes and quadratic forms, arXiv:1211.1588. (OEIS A185150 bibliography line 20.)",
+            "url": "https://arxiv.org/abs/1211.1588"
+          }
+        ],
+        "comparison": "The count ranges over odd primes strictly between n^2 and (n+1)^2 with Jacobi symbol (n/p)=1. At an odd prime this is the source Legendre-symbol condition. The target requires a positive count for every n>0, retaining the unbounded source assertion rather than the reported finite verification range."
       }
     },
     {
