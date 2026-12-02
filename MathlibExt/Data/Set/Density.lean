@@ -167,9 +167,8 @@ theorem mono {β : Type*} [PartialOrder β] [LocallyFiniteOrder β] [OrderBot β
   rw [HasDensity] at hS hT
   apply le_of_tendsto_of_tendsto hS hT
   filter_upwards [eventually_ge_atTop ⊥] with b hb
-  apply div_le_div_of_nonneg_right
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   grw [Set.ncard_le_ncard (inter_subset_inter_left _ (inter_subset_inter_left _ h))]
-  exact Nat.cast_nonneg _
 
 theorem nonneg {β : Type*} [Preorder β] [LocallyFiniteOrderBot β] [(atTop : Filter β).NeBot]
     {S : Set β} {α : ℝ} (h : S.HasDensity α) : 0 ≤ α :=
@@ -181,19 +180,27 @@ namespace Nat
 
 open Set
 
+/-- **Natural density via counts below a cutoff.** A set of naturals has natural density
+$α$ exactly when the number of its elements strictly below $N$, divided by $N$, tends to
+$α$ as $N$ tends to infinity. -/
+theorem _root_.Set.hasDensity_nat_iff {S : Set ℕ} {α : ℝ} :
+    S.HasDensity α ↔ Tendsto (fun N : ℕ => ((S ∩ Iio N).ncard : ℝ) / N) atTop (𝓝 α) := by
+  simp only [HasDensity, partialDensity, inter_univ, univ_inter, ncard_Iio_nat]
+
 /--
 **Natural density of the even numbers.** The set of even natural numbers has natural
 density $1/2$.
 -/
 theorem hasDensity_even : {n : ℕ | Even n}.HasDensity (1 / 2) := by
-  simp only [HasDensity, partialDensity, inter_univ, univ_inter, ncard_Iio_nat, one_div]
+  rw [Set.hasDensity_nat_iff]
+  simp only [one_div]
   have h {n : ℕ} (hn : 1 ≤ n) : (({n : ℕ | Even n} ∩ Iio n).ncard : ℝ) / n =
       if Even n then 2⁻¹ else (n + 1 : ℝ) /  n * 2⁻¹ := by
     split_ifs with h
     · rw [← image_mul_two_Iio_even h, ncard_image_of_injective _
           (mul_right_injective₀ (by simp)), Set.ncard_Iio_nat,
         cast_div_charZero (even_iff_two_dvd.mp h), cast_ofNat,
-        div_div_cancel_left' <| cast_ne_zero.2 (by linarith)]
+        div_div_cancel_left₀ <| cast_ne_zero.2 (by linarith)]
     · replace h : Even (n + 1) := by simpa [Nat.even_add', ← Nat.not_even_iff_odd]
       rw [← image_mul_two_Iio n, ncard_image_of_injective _
           (mul_right_injective₀ (by simp)), Set.ncard_Iio_nat,
@@ -208,9 +215,10 @@ theorem hasDensity_even : {n : ℕ | Even n}.HasDensity (1 / 2) := by
 /-- **Finite sets have natural density zero.** Every finite set of natural numbers has natural
 density $0$. -/
 theorem hasDensity_zero_of_finite {S : Set ℕ} (h : S.Finite) : S.HasDensity 0 := by
-  simp only [HasDensity, partialDensity, inter_univ, univ_inter, ncard_Iio_nat]
+  rw [Set.hasDensity_nat_iff]
   have (n : ℕ) : ((S ∩ Set.Iio n).ncard : ℝ) / n ≤ S.ncard / n := by
-    by_cases h₀ : n = 0; simp [h₀]
+    by_cases h₀ : n = 0
+    · simp [h₀]
     exact div_le_div₀ (by simp) (by simpa using Set.ncard_inter_le_ncard_left _ _ h)
       (by simpa using n.pos_of_ne_zero h₀) le_rfl
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds

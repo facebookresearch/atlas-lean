@@ -60,6 +60,11 @@ dispositions are tracked in
 open until every remaining directory is accounted for and `Atlas/` is retired
 as a development directory.
 
+The former `Atlas/StatisticalMechanics/` development is retired: its
+[migration record](docs/provenance/statistical-mechanics-migration.md) maps each
+ported source file to its root module, accounts for the files that were not
+ported, and links the development as archived at a fixed revision.
+
 ## Dependency explorer
 
 The [blueprint](blueprint/README.md) presents the v2 libraries as a

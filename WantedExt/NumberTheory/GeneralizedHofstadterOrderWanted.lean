@@ -18,6 +18,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
 public import MathlibExt.NumberTheory.GeneralizedHofstadterGaloisInsertion
+public import MathlibExt.NumberTheory.GeneralizedHofstadterIterateCounts
 
 /-!
 # Pointwise order of generalized Hofstadter functions
@@ -67,40 +68,6 @@ public theorem_wanted hofstadterF_iterate_preimage_eq_Ioc {k : ℕ} (hk : 1 ≤ 
       (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n)) ∧
       (∀ m, 1 ≤ m →
         (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧ m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m))
-
-
-/-- **Iterated Hofstadter functions as letter counts.** Let $k \ge 1$ and $n \ge 0$. Let $F_k$ be
-the generalized Hofstadter function and $F_k^j$ its $j$-fold iterate, let $x_k[0]\,x_k[1] \cdots$
-be the fixed point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and
-every other letter $i$ to $i + 1$, and for a property $P$ of letters let $C_k^{(P)}(m)$ be the
-number of indices $0 \le i < m$ with $P(x_k[i])$. Then $F_k^{k-1}(n) = C_k^{(=k)}(n)$;
-$F_k^j(n) = C_k^{(>j)}(n)$ for every $0 \le j < k$; and $F_k^{k+i-1}(n) = C_k^{(=i)}(n+i)$ for
-every $1 \le i < k$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 8 (`jis-2026-26.3.3-prop-8`). -/
-public theorem_wanted hofstadterF_iterate_eq_hofCount {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
-    (hofstadterF k)^[k - 1] n = hofCount k (· = k) n ∧
-      (∀ j < k, (hofstadterF k)^[j] n = hofCount k (j < ·) n) ∧
-      (∀ i, 1 ≤ i → i < k → (hofstadterF k)^[k + i - 1] n = hofCount k (· = i) (n + i))
-
-/-- **Generalized Hofstadter function as a letter count.** Let $k > 1$ and $n \ge 0$. Let $F_k$ be
-the generalized Hofstadter function, defined by $F_k(0) = 0$ and $F_k(m) = m - F_k^k(m - 1)$ for
-$m \ge 1$, where $F_k^k$ is the $k$-fold iterate of $F_k$. Let $x_k[0]\,x_k[1] \cdots$ be the
-fixed point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
-other letter $i$ to $i + 1$, and for a property $P$ of letters let $C_k^{(P)}(n)$ be the number
-of indices $0 \le i < n$ with $P(x_k[i])$. Then $F_k(n) = n - C_k^{(=1)}(n)$ and
-$F_k(n) = C_k^{(\ne 1)}(n)$. Moreover, $F_k(n+1) = F_k(n)$ if and only if $x_k[n] = 1$, and
-$F_k(n+1) = F_k(n) + 1$ whenever $x_k[n] \ne 1$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 10 (`jis-2026-26.3.3-prop-10`). -/
-public theorem_wanted hofstadterF_eq_hofCount_ne_one {k : ℕ} (hk : 1 < k) (n : ℕ) :
-    hofstadterF k n = n - hofCount k (· = 1) n ∧ hofstadterF k n = hofCount k (· ≠ 1) n ∧
-      (hofstadterF k (n + 1) = hofstadterF k n ↔ hofWord k n = 1) ∧
-      (hofWord k n ≠ 1 → hofstadterF k (n + 1) = hofstadterF k n + 1)
 
 /-- **The letters of $x_k$ from the increments of the iterates of $F_k$.** Let $k \ge 1$, let $F_k$
 be the generalized Hofstadter function with $j$-th iterate $F_k^j$ ($F_k^0$ the identity), and
@@ -244,26 +211,6 @@ public theorem_wanted hofL_succ_comparison {k n j : ℕ} (hk : 1 ≤ k) (hn : 1 
     hofL (k + 1) n ≤ hofL k n ∧ hofCount (k + 1) (· = k + 1) n ≤ hofCount k (· = k) n ∧
       (hofL k)^[j] n < (hofL (k + 1))^[j + 1] n
 
-/-- **Iterates of consecutive Hofstadter functions are ordered.** For every $k \ge 1$, $j \ge 0$
-and $n \ge 0$, $F_k^j(n) \le F_{k+1}^j(n)$, where $F_k$ is the generalized Hofstadter function and
-$F_k^j$ is its $j$-fold iterate.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Theorem 22 (`jis-2026-26.3.3-thm-22`). -/
-public theorem_wanted hofstadterF_iterate_le_succ {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
-    (hofstadterF k)^[j] ≤ (hofstadterF (k + 1))^[j]
-
-/-- **Shifted order of iterates of consecutive Hofstadter functions.** Let $F_k$ denote the
-generalized Hofstadter functions and write $f^j$ for the $j$-fold iterate of a function $f$. For
-every $k \ge 1$, every $j$ with $0 \le j \le k$ and every natural number $n$,
-$F_{k+1}^{j+1}(n) \le F_k^j(n)$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Theorem 23 (`jis-2026-26.3.3-thm-23`). -/
-public theorem_wanted hofstadterF_iterate_succ_le_iterate {k j : ℕ} (hk : 1 ≤ k) (hj : j ≤ k) :
-    (hofstadterF (k + 1))^[j + 1] ≤ (hofstadterF k)^[j]
 
 /-- **Comparing $L_{k+1}^{j+1}(1)$ with $L_k^j(1)$.** Let $x_k[0]\,x_k[1] \cdots$ be the fixed
 point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
