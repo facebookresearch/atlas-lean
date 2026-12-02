@@ -44,6 +44,18 @@ open MathlibExtTest.Algebra.Homology.TwoRowFixture
 
 namespace PartialTotalFocusedCoordinateClients.IncomingHorizontal
 
+attribute [local reducible] HomologicalComplex₂.partialTotalStepShortComplex
+  HomologicalComplex₂.partialTotalStepCochainShortComplex
+  HomologicalComplex₂.partialTotalZeroShortComplex
+  HomologicalComplex₂.partialTotalSuccShortComplex
+  HomologicalComplex₂.partialTotalEIntFiltration
+  HomologicalComplex₂.partialTotalCochainFiltration
+  HomologicalComplex₂.partialTotalE₁CochainStepIso
+attribute [local reducible] HomologicalComplex.homologyFunctor
+  Functor.shift Functor.shiftMap Functor.shiftIso
+attribute [local reducible] HomologicalComplex₂.partialTotalStepE₁HomologyIso
+  HomologicalComplex₂.partialTotalStepCochainX₃Iso
+
 private abbrev C := ModuleCat.{0} ℚ
 private abbrev Q : C := ModuleCat.of ℚ ℚ
 private abbrev B := horizontalIdentity
@@ -81,7 +93,7 @@ private lemma extended_d_zero (p : ℕ) (hp : p ≤ 1) (i j : ℤ) : (ER p).d i 
       rw [(R p).extend_d_eq e (e.f_eq_of_r_eq_some hi) (e.f_eq_of_r_eq_some hj),
         row_d_zero p hp, zero_comp, comp_zero]
 
-private def rowX (p : ℕ) (hp : p ≤ 1) : (R p).X p ≅ Q := by
+private abbrev rowX (p : ℕ) (hp : p ≤ 1) : (R p).X p ≅ Q := by
   cases p with
   | zero => exact B.totalRowXIso 0 0 0 rfl
   | succ p =>
@@ -89,18 +101,18 @@ private def rowX (p : ℕ) (hp : p ≤ 1) : (R p).X p ≅ Q := by
     subst p
     exact B.totalRowXIso 1 0 1 rfl
 
-private def extendedX (p : ℕ) (hp : p ≤ 1) : (ER p).X (-(p : ℤ)) ≅ Q :=
+private abbrev extendedX (p : ℕ) (hp : p ≤ 1) : (ER p).X (-(p : ℤ)) ≅ Q :=
   (R p).extendXIso e (i := p) (i' := -(p : ℤ)) rfl ≪≫ rowX p hp
 
-private def zeroH (K : CochainComplex C ℤ) (i : ℤ) (hd : ∀ a b, K.d a b = 0) :
+private abbrev zeroH (K : CochainComplex C ℤ) (i : ℤ) (hd : ∀ a b, K.d a b = 0) :
     K.homology i ≅ K.X i :=
   (ShortComplex.LeftHomologyData.ofZeros (K.sc i) (hd _ _) (hd _ _)).homologyIso
 
-private def rowH (p : ℕ) (hp : p ≤ 1) : (R p).homology p ≅ Q :=
+private abbrev rowH (p : ℕ) (hp : p ≤ 1) : (R p).homology p ≅ Q :=
   ((R p).extendHomologyIso e (j := p) (j' := -(p : ℤ)) rfl).symm ≪≫
     zeroH (ER p) (-(p : ℤ)) (extended_d_zero p hp) ≪≫ extendedX p hp
 
-private def extendedClass (p : ℕ) (hp : p ≤ 1) : Q ⟶ (ER p).homology (-(p : ℤ)) :=
+private abbrev extendedClass (p : ℕ) (hp : p ≤ 1) : Q ⟶ (ER p).homology (-(p : ℤ)) :=
   (ER p).liftCycles (extendedX p hp).inv (-(p : ℤ) + 1)
     ((ComplexShape.up ℤ).next_eq' rfl) (by rw [extended_d_zero p hp, comp_zero]) ≫
       (ER p).homologyπ (-(p : ℤ))
@@ -112,14 +124,14 @@ private lemma extendedClass_coordinate (p : ℕ) (hp : p ≤ 1) :
     (extended_d_zero p hp _ _) (extended_d_zero p hp _ _)
   change ((ER p).sc (-(p : ℤ))).liftCycles (extendedX p hp).inv _ ≫
     ((ER p).sc (-(p : ℤ))).homologyπ ≫ D.homologyIso.hom ≫ (extendedX p hp).hom = _
-  rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom,
+  rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom_assoc,
     ← Category.assoc, ShortComplex.LeftHomologyData.liftCycles_comp_cyclesIso_hom]
   change D.liftK (extendedX p hp).inv _ ≫ D.π ≫ (extendedX p hp).hom = _
   have h := D.liftK_i (extendedX p hp).inv (by rw [extended_d_zero p hp, comp_zero])
   have hi : D.π = D.i := rfl
   rw [hi, ← Category.assoc, h, Iso.inv_hom_id]
 
-private def rowClass (p : ℕ) (hp : p ≤ 1) : Q ⟶ (R p).homology p :=
+private abbrev rowClass (p : ℕ) (hp : p ≤ 1) : Q ⟶ (R p).homology p :=
   extendedClass p hp ≫ ((R p).extendHomologyIso e (j := p) (j' := -(p : ℤ)) rfl).hom
 
 private lemma rowClass_coordinate (p : ℕ) (hp : p ≤ 1) :
@@ -132,14 +144,14 @@ private lemma horizontal_component_coordinate :
     (rowX 1 (by decide)).inv ≫ B.partialTotalHorizontalRowF 0 0 ≫
       (rowX 0 (by decide)).hom = 𝟙 Q := by
   rw [B.partialTotalHorizontalRowF_eq 0 0, horizontal_d]
-  simp only [HomologicalComplex.id_f, Category.assoc, Iso.inv_hom_id_assoc,
+  simp only [rowX, HomologicalComplex.id_f, Category.assoc, Iso.inv_hom_id_assoc,
     Category.id_comp, Iso.inv_hom_id]
 
 private lemma cochain_component_coordinate :
     (extendedX 1 (by decide)).inv ≫
       (B.partialTotalHorizontalRowCochain 0).v (-1) 0 rfl ≫
       (extendedX 0 (by decide)).hom = 𝟙 Q := by
-  rw [B.partialTotalHorizontalRowCochain_v 0 0]
+  erw [B.partialTotalHorizontalRowCochain_v 0 0]
   dsimp only [extendedX]
   simp only [Iso.trans_inv, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
   exact horizontal_component_coordinate
@@ -148,12 +160,12 @@ private lemma shift_component_coordinate :
     (extendedX 1 (by decide)).inv ≫ (B.partialTotalHorizontalRowShift 0).f (-1) ≫
       (CochainComplex.shiftFunctorObjXIso (ER 0) 1 (-1) 0 rfl).hom ≫
       (extendedX 0 (by decide)).hom = 𝟙 Q := by
-  rw [B.partialTotalHorizontalRowShift_f_comp_shiftIso 0 0]
+  erw [B.partialTotalHorizontalRowShift_f_comp_shiftIso 0 0]
   dsimp only [extendedX]
   simp only [Iso.trans_inv, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
   exact horizontal_component_coordinate
 
-private def shiftedShortMap : (ER 1).sc (-1) ⟶ (ER 0).sc 0 :=
+private abbrev shiftedShortMap : (ER 1).sc (-1) ⟶ (ER 0).sc 0 :=
   (HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) (-1)).map
       (B.partialTotalHorizontalRowShift 0) ≫
     (CochainComplex.shiftShortComplexFunctorIso C 1 (-1) 0 rfl).hom.app (ER 0)
@@ -172,13 +184,14 @@ private lemma horizontal_homology_coordinate :
   have hs : (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
       (B.partialTotalHorizontalRowShift 0) (-1) 0 rfl =
       ShortComplex.homologyMap shiftedShortMap := by
-    dsimp only [Functor.shiftMap]
+    change HomologicalComplex.homologyMap (B.partialTotalHorizontalRowShift 0) (-1) ≫
+      (CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 rfl).hom.app (ER 0) = _
     rw [CochainComplex.ShiftSequence.shiftIso_hom_app]
     exact (ShortComplex.homologyMap_comp _ _).symm
   dsimp only [rowH, HomologicalComplex₂.partialTotalHorizontalRowHomology]
   simp only [Iso.trans_inv, Iso.trans_hom, Iso.symm_inv, Iso.symm_hom,
     Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
-  rw [hs, h]
+  erw [hs, h]
   change (extendedX 1 (by decide)).inv ≫ D₁.homologyIso.inv ≫
     (D₁.homologyIso.hom ≫ shiftedShortMap.τ₂ ≫ D₀.homologyIso.inv) ≫
       D₀.homologyIso.hom ≫ (extendedX 0 (by decide)).hom = _
@@ -193,15 +206,15 @@ private abbrev P₁ := B.partialTotal 1
 private abbrev S₁ := B.partialTotalStepCochainShortComplex 1
 private abbrev stepCone := CochainComplex.mappingCone S₁.f
 
-private def lowerCell : Q ⟶ P₀.X 0 := B.partialTotalComponent 0 ⟨0, by decide⟩ 0 0 rfl
-private def upperCell : Q ⟶ P₁.X 1 := B.partialTotalComponent 1 ⟨1, by decide⟩ 0 1 rfl
-private def oldCell : Q ⟶ P₁.X 0 := B.partialTotalComponent 1 ⟨0, by decide⟩ 0 0 rfl
+private abbrev lowerCell : Q ⟶ P₀.X 0 := B.partialTotalComponent 0 ⟨0, by decide⟩ 0 0 rfl
+private abbrev upperCell : Q ⟶ P₁.X 1 := B.partialTotalComponent 1 ⟨1, by decide⟩ 0 1 rfl
+private abbrev oldCell : Q ⟶ P₁.X 0 := B.partialTotalComponent 1 ⟨0, by decide⟩ 0 0 rfl
 
 private lemma cells_inclusion : lowerCell ≫ (B.partialTotalMap (Nat.zero_le 1)).f 0 =
     oldCell := B.partialTotalComponent_partialTotalMap (Nat.zero_le 1) ⟨0, by decide⟩ 0 0 rfl
 
 private lemma upperCell_d : upperCell ≫ P₁.d 1 0 = oldCell := by
-  apply (cancel_mono (B.partialTotalι 1).f 0).1
+  apply (cancel_mono ((B.partialTotalι 1).f 0)).1
   rw [Category.assoc, ← (B.partialTotalι 1).comm 1 0, ← Category.assoc,
     B.partialTotalComponent_comp_partialTotalι]
   rw [HomologicalComplex₂.total_d, Preadditive.comp_add, HomologicalComplex₂.ι_D₁,
@@ -215,9 +228,9 @@ private lemma upperCell_d : upperCell ≫ P₁.d 1 0 = oldCell := by
   rw [one_smul, add_zero, horizontal_d, HomologicalComplex.id_f, Category.id_comp,
     B.partialTotalComponent_comp_partialTotalι]
 
-private def lowerLift : Q ⟶ S₁.X₁.X 0 :=
+private abbrev lowerLift : Q ⟶ S₁.X₁.X 0 :=
   lowerCell ≫ (P₀.extendXIso e (i := 0) (i' := 0) rfl).inv
-private def upperLift : Q ⟶ S₁.X₂.X (-1) :=
+private abbrev upperLift : Q ⟶ S₁.X₂.X (-1) :=
   upperCell ≫ (P₁.extendXIso e (i := 1) (i' := -1) rfl).inv
 
 private lemma lifted_boundary : lowerLift ≫ S₁.f.f 0 = upperLift ≫ S₁.X₂.d (-1) 0 := by
@@ -234,7 +247,7 @@ private lemma lifted_boundary : lowerLift ≫ S₁.f.f 0 = upperLift ≫ S₁.X�
 private lemma lower_d_zero : S₁.X₁.d 0 1 = 0 := by
   exact P₀.extend_d_from_eq_zero e 0 1 0 rfl (by decide)
 
-private def coneInput : Q ⟶ stepCone.X (-1) :=
+private abbrev coneInput : Q ⟶ stepCone.X (-1) :=
   -(lowerLift ≫ (CochainComplex.mappingCone.inl S₁.f).v 0 (-1) rfl) +
     upperLift ≫ (CochainComplex.mappingCone.inr S₁.f).f (-1)
 
@@ -246,7 +259,7 @@ private lemma coneInput_cycle : coneInput ≫ stepCone.d (-1) 0 = 0 := by
     ← Category.assoc]
   exact neg_add_cancel _
 
-private def coneClass : Q ⟶ stepCone.homology (-1) :=
+private abbrev coneClass : Q ⟶ stepCone.homology (-1) :=
   stepCone.liftCycles coneInput 0 ((ComplexShape.up ℤ).next_eq' rfl) coneInput_cycle ≫
     stepCone.homologyπ (-1)
 
@@ -255,7 +268,7 @@ private lemma upper_quotient : upperLift ≫ S₁.g.f (-1) = (extendedX 1 (by de
     (HomologicalComplex.extendMap (B.partialTotalRowQuotient 1) e).f (-1) = _
   rw [HomologicalComplex.extendMap_f _ e (i := 1) (i' := -1) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [B.partialTotalComponent_comp_partialTotalRowQuotient_assoc]
+  erw [B.partialTotalComponent_comp_partialTotalRowQuotient_assoc]
   rfl
 
 private lemma coneInput_desc :
@@ -280,16 +293,16 @@ private lemma cone_comparison_coordinate :
   simp only [Iso.trans_hom, HomologicalComplex.homologyMapIso_hom,
     HomologicalComplex.homologyMap_id, Category.comp_id]
   dsimp only [coneClass]
-  rw [Category.assoc, HomologicalComplex.homologyπ_naturality,
+  erw [Category.assoc, HomologicalComplex.homologyπ_naturality,
     ← Category.assoc, HomologicalComplex.liftCycles_comp_cyclesMap, coneInput_desc]
   exact extendedClass_coordinate 1 (by decide)
 
 private abbrev upperStage := B.partialTotalCochainFiltration.obj (((1 : ℤ) : EInt))
 
-private def upperStageIso : upperStage ≅ P₁.extend e :=
+private abbrev upperStageIso : upperStage ≅ P₁.extend e :=
   (e.extendFunctor C).mapIso (B.partialTotalEIntFiltrationObjIso 1)
 
-private def adjacentInput : Q ⟶ upperStage.X (-1) :=
+private abbrev adjacentInput : Q ⟶ upperStage.X (-1) :=
   upperLift ≫ upperStageIso.inv.f (-1)
 
 private lemma adjacent_middle_component :
@@ -304,18 +317,18 @@ private lemma adjacent_middle_component :
     dsimp only [HomologicalComplex₂.partialTotalE₁CochainStepIso,
       HomologicalComplex₂.partialTotalE₁StepIso, HomologicalComplex₂.partialTotalE₁StepIsoSucc,
       HomologicalComplex₂.partialTotalE₁UpperIso, upperStageIso]
-    simp only [Category.id_comp, Category.comp_id]
+    rfl
   rw [he]
   have h := HomologicalComplex.congr_hom upperStageIso.inv_hom_id (-1)
   have hc : upperStageIso.inv.f (-1) ≫ upperStageIso.hom.f (-1) = 𝟙 _ := by
     simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using h
   dsimp only [adjacentInput]
-  rw [Category.assoc, hc, Category.comp_id]
+  erw [Category.assoc, hc, Category.comp_id]
 
 private lemma adjacent_middle_coordinate :
     adjacentInput ≫ ((B.partialTotalE₁AdjacentDiagramIso 1 0).hom.app 1).f (-1) ≫
       S₁.g.f (-1) ≫ (extendedX 1 (by decide)).hom = 𝟙 Q := by
-  rw [← Category.assoc adjacentInput, adjacent_middle_component,
+  erw [← Category.assoc adjacentInput, adjacent_middle_component,
     ← Category.assoc upperLift, upper_quotient, Iso.inv_hom_id]
 
 private lemma adjacent_zero_map_eq :
@@ -330,12 +343,12 @@ private lemma adjacent_zero_map_eq :
       HomologicalComplex₂.partialTotalE₁StepIsoSucc,
       HomologicalComplex₂.partialTotalE₁LowerSuccIso,
       HomologicalComplex₂.partialTotalE₁UpperIso]
-    simp only [Category.id_comp, Category.comp_id]
+    rfl
   have h := CategoryTheory.ComposableArrows.naturality' e₁.hom 0 1
   change B.partialTotalE₁CoreSuccessorMap 0 0 ≫ (e₁.app 1).hom =
     (e₁.app 0).hom ≫ S₁.f at h
   change (e₀.app 1).inv ≫ B.partialTotalE₁CoreSuccessorMap 0 0 ≫ (e₁.app 1).hom = _
-  rw [h, hmid, Iso.inv_hom_id_assoc]
+  erw [h, hmid, Iso.inv_hom_id_assoc]
 
 /-- The degree-one horizontal cochain has its independently computed value on the source cell. -/
 example : ((extendedX 1 (by decide)).inv ≫
@@ -390,18 +403,18 @@ private abbrev rowDiffHF := HomologicalComplex.homologyFunctor C (ComplexShape.u
 private abbrev rowDiffCore :=
   CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
 
-private def rowDiffStepBoundary : stepCone ⟶ rowDiffCone₀⟦(1 : ℤ)⟧ :=
+private abbrev rowDiffStepBoundary : stepCone ⟶ rowDiffCone₀⟦(1 : ℤ)⟧ :=
   (CochainComplex.mappingConeCompTriangle rowDiffS₀.f S₁.f).mor₃
 
-private def rowDiffTargetInput : Q ⟶ rowDiffCone₀.X 0 :=
+private abbrev rowDiffTargetInput : Q ⟶ rowDiffCone₀.X 0 :=
   lowerLift ≫ (CochainComplex.mappingCone.inr rowDiffS₀.f).f 0
 
 private lemma rowDiffLowerBoundary :
     coneInput ≫ (CochainComplex.mappingCone.triangle S₁.f).mor₃.f (-1) ≫
       (CochainComplex.shiftFunctorObjXIso S₁.X₁ 1 (-1) 0 rfl).hom = lowerLift := by
   rw [coneInput, Preadditive.add_comp, Preadditive.neg_comp, Category.assoc,
-    CochainComplex.mappingCone.inl_v_triangle_mor₃_f S₁.f 0 (-1) rfl,
-    Category.assoc, CochainComplex.mappingCone.inr_f_triangle_mor₃_f]
+    CochainComplex.mappingCone.inl_v_triangle_mor₃_f_assoc S₁.f 0 (-1) rfl,
+    Category.assoc, CochainComplex.mappingCone.inr_f_triangle_mor₃_f_assoc]
   simp only [Preadditive.comp_neg, neg_neg, zero_comp, comp_zero, add_zero,
     Category.assoc, Iso.inv_hom_id_assoc]
 
@@ -409,7 +422,9 @@ private lemma rowDiffBoundaryComponent :
     coneInput ≫ rowDiffStepBoundary.f (-1) ≫
       (CochainComplex.shiftFunctorObjXIso rowDiffCone₀ 1 (-1) 0 rfl).hom =
         rowDiffTargetInput := by
-  dsimp only [rowDiffStepBoundary, CochainComplex.mappingConeCompTriangle]
+  change coneInput ≫ ((CochainComplex.mappingCone.triangle S₁.f).mor₃ ≫
+      (CochainComplex.mappingCone.inr rowDiffS₀.f)⟦(1 : ℤ)⟧').f (-1) ≫
+        (CochainComplex.shiftFunctorObjXIso rowDiffCone₀ 1 (-1) 0 rfl).hom = _
   rw [HomologicalComplex.comp_f, CochainComplex.shiftFunctor_map_f']
   change coneInput ≫ (CochainComplex.mappingCone.triangle S₁.f).mor₃.f (-1) ≫
     (CochainComplex.shiftFunctorObjXIso S₁.X₁ 1 (-1) 0 rfl).hom ≫
@@ -425,7 +440,7 @@ private lemma rowDiffTargetInputCycle :
     (CochainComplex.mappingCone.inr rowDiffS₀.f).f 1 = 0
   rw [lower_d_zero, comp_zero, zero_comp]
 
-private def rowDiffTargetClass : Q ⟶ rowDiffCone₀.homology 0 :=
+private abbrev rowDiffTargetClass : Q ⟶ rowDiffCone₀.homology 0 :=
   rowDiffCone₀.liftCycles rowDiffTargetInput 1
       ((ComplexShape.up ℤ).next_eq' rfl) rowDiffTargetInputCycle ≫
     rowDiffCone₀.homologyπ 0
@@ -446,7 +461,7 @@ private lemma rowDiffShiftMapClass :
       t ≫ (rowDiffHF.shiftIso 1 (-1) 0 rfl).hom.app rowDiffCone₀) hs
   simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id] at hc
   dsimp only [coneClass, Functor.shiftMap]
-  rw [Category.assoc, HomologicalComplex.homologyπ_naturality,
+  erw [Category.assoc, HomologicalComplex.homologyπ_naturality,
     ← Category.assoc, HomologicalComplex.liftCycles_comp_cyclesMap]
   dsimp only [rowDiffTargetClass]
   simpa only [f, rowDiffBoundaryComponent] using hc
@@ -457,7 +472,7 @@ private lemma rowDiffZeroStepRowIso :
     (B.partialTotalStepShortComplex_X₃ 0)) = Iso.refl _
   have h : B.partialTotalStepShortComplex_X₃ 0 = rfl := Subsingleton.elim _ _
   rw [h]
-  simp
+  exact (e.extendFunctor C).mapIso_refl _
 
 private lemma rowDiffTargetInputDesc :
     rowDiffTargetInput ≫
@@ -469,7 +484,7 @@ private lemma rowDiffTargetInputDesc :
     (HomologicalComplex.extendMap (B.partialTotalRowQuotient 0) e).f 0 = _
   rw [HomologicalComplex.extendMap_f _ e (i := 0) (i' := 0) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [B.partialTotalComponent_comp_partialTotalRowQuotient_assoc]
+  erw [B.partialTotalComponent_comp_partialTotalRowQuotient_assoc]
   rfl
 
 private lemma rowDiffTargetClassCoordinate :
@@ -482,7 +497,7 @@ private lemma rowDiffTargetClassCoordinate :
   simp only [Iso.trans_hom, HomologicalComplex.homologyMapIso_hom,
     HomologicalComplex.homologyMap_id, Category.comp_id]
   dsimp only [rowDiffTargetClass]
-  rw [Category.assoc, HomologicalComplex.homologyπ_naturality,
+  erw [Category.assoc, HomologicalComplex.homologyπ_naturality,
     ← Category.assoc, HomologicalComplex.liftCycles_comp_cyclesMap, rowDiffTargetInputDesc]
   exact extendedClass_coordinate 0 (by decide)
 
@@ -496,19 +511,19 @@ private lemma rowDiffMiddleCharts :
     HomologicalComplex₂.partialTotalE₁StepIsoSucc,
     HomologicalComplex₂.partialTotalE₁LowerSuccIso,
     HomologicalComplex₂.partialTotalE₁UpperIso]
-  simp only [Category.id_comp, Category.comp_id]
+  rfl
 
 private lemma rowDiffIntervalSquare :
     (B.partialTotalSpectralObjectHStepIso 1 0).hom ≫
       rowDiffHF.shiftMap rowDiffStepBoundary (-1) 0 rfl =
         B.partialTotalSpectralObject.δ
-          (homOfLE (show (-1 : EInt) ≤ 0 by decide))
+          (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
           (homOfLE (show (0 : EInt) ≤ 1 by decide)) (-1) 0 rfl ≫
             (B.partialTotalSpectralObjectHStepIso 0 0).hom := by
   let e₀ := B.partialTotalE₁CochainStepIso 0 0
   let e₁ := B.partialTotalE₁CochainStepIso 1 0
   let f := B.partialTotalCochainFiltration.map
-    (homOfLE (show (-1 : EInt) ≤ 0 by decide))
+    (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
   let g := B.partialTotalCochainFiltration.map
     (homOfLE (show (0 : EInt) ≤ 1 by decide))
   let E := HomotopyCategory.spectralObjectMappingCone C
@@ -516,19 +531,14 @@ private lemma rowDiffIntervalSquare :
   let A := E.mapHomologicalFunctor F
   let ν₀ := HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) 0
   let ν₁ := HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) (-1)
-  have hδActual := F.homologySequenceδ_naturality
-    (E.ω₂.map (B.partialTotalE₁AdjacentDiagramIso 0 0).hom) (-1) 0 rfl
+  have hmid : e₀.hom.app 1 = e₁.hom.app 0 := by
+    change (e₀.app 1).hom = (e₁.app 0).hom
+    exact congrArg
+      (fun t : B.partialTotalCochainFiltration.obj (0 : EInt) ≅ S₁.X₁ => t.hom)
+      rowDiffMiddleCharts.symm
   have hδ : (A.H (-1)).map e₁.hom ≫ A.δ rowDiffS₀.f S₁.f (-1) 0 rfl =
-      A.δ f g (-1) 0 rfl ≫ (A.H 0).map e₀.hom := by
-    simpa [A, E, e₀, e₁, f, g,
-      CategoryTheory.Triangulated.SpectralObject.mapHomologicalFunctor,
-      CategoryTheory.Triangulated.SpectralObject.ω₂,
-      CategoryTheory.Triangulated.SpectralObject.triangle, Triangle.functorMk,
-      HomologicalComplex₂.partialTotalE₁AdjacentCoreDiagram,
-      HomologicalComplex₂.partialTotalE₁AdjacentStepDiagram,
-      HomologicalComplex₂.partialTotalE₁AdjacentDiagramIso,
-      HomologicalComplex₂.partialTotalE₁CoreSuccessorMap,
-      rowDiffMiddleCharts, adjacent_zero_map_eq] using hδActual
+      A.δ f g (-1) 0 rfl ≫ (A.H 0).map e₀.hom :=
+    A.δ_naturality f g rowDiffS₀.f S₁.f e₀.hom e₁.hom (-1) 0 hmid rfl
   have hs : A.δ rowDiffS₀.f S₁.f (-1) 0 rfl =
       ν₁.hom.app stepCone ≫ rowDiffHF.shiftMap rowDiffStepBoundary (-1) 0 rfl ≫
         ν₀.inv.app rowDiffCone₀ := by
@@ -555,7 +565,7 @@ private lemma rowDiffIntervalSquare :
       HomologicalComplex₂.partialTotalSpectralObjectHObjIso,
       Iso.trans_hom, HomologicalComplex.homologyMapIso_hom, Functor.mapIso_hom] using hn
   have hb : B.partialTotalSpectralObject.δ
-      (homOfLE (show (-1 : EInt) ≤ 0 by decide))
+      (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by decide))
       (homOfLE (show (0 : EInt) ≤ 1 by decide)) (-1) 0 rfl =
         A.δ f g (-1) 0 rfl := by
     simp [A, E, f, g, HomologicalComplex₂.partialTotalSpectralObject,
@@ -584,8 +594,8 @@ private lemma rowDiffInConeCoordinates :
         rowDiffHF.shiftMap rowDiffStepBoundary (-1) 0 rfl ≫
           (B.partialTotalStepE₁HomologyIso 0 0).hom := by
   have hd := B.partialTotalSpectralObject.spectralSequence_first_page_d_eq rowDiffCore
-    (1, 0) (0, 0) (B.coreE₁IncreasingHomologicalNat_rel_succ 0 0)
-    (-1 : EInt) (0 : EInt) (1 : EInt) rfl rfl rfl (-1) 0 rfl rfl
+    (1, 0) (0, 0) (HomologicalComplex₂.coreE₁IncreasingHomologicalNat_rel_succ 0 0)
+    ((-1 : ℤ) : EInt) (0 : EInt) (1 : EInt) rfl rfl rfl (-1) 0 rfl rfl
   dsimp only [HomologicalComplex₂.partialTotalE₁RowDifferential,
     HomologicalComplex₂.partialTotalSpectralSequenceFirstPageRowIso]
   rw [hd]
@@ -621,7 +631,7 @@ private lemma rowDiffActualGenerator :
       (rowH 0 (by decide)).hom = 𝟙 Q := by
   rw [← rowDiffConeClassIsSource, rowDiffInConeCoordinates]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  rw [← Category.assoc coneClass, rowDiffShiftMapClass]
+  erw [← Category.assoc coneClass, rowDiffShiftMapClass]
   exact rowDiffTargetClassIsOne
 
 
@@ -629,7 +639,12 @@ private lemma rowDiffActualGenerator :
 example : ((rowH 0 (by decide)).hom).hom
     ((B.partialTotalE₁RowDifferential 0 0).hom
       ((rowClass 1 (by decide)).hom (1 : ℚ))) = 1 := by
-  exact ConcreteCategory.congr_hom rowDiffActualGenerator (1 : ℚ)
+  have h := LinearMap.congr_fun
+    (congrArg ModuleCat.Hom.hom rowDiffActualGenerator) (1 : ℚ)
+  change ((rowH 0 (by decide)).hom).hom
+    ((B.partialTotalE₁RowDifferential 0 0).hom
+      ((rowClass 1 (by decide)).hom (1 : ℚ))) = 1 at h
+  exact h
 
 /-- The incoming differential has a nonzero value on that same raw row class. -/
 example : (B.partialTotalE₁RowDifferential 0 0).hom
@@ -662,10 +677,11 @@ private abbrev K : Bic := (HomologicalComplex.single (ChainComplex C ℕ) down 2
 private abbrev T := K.total down
 private abbrev S := (HomologicalComplex.single C down 2).obj Z
 private abbrev e₂ := partialTotalOuterEmbedding 2
-private abbrev B := K.restriction (c := down) e₂
-private abbrev BT := B.total down
-private abbrev E := BT.extend (c' := down) e₂
-private abbrev Q := cokernel (K.partialTotalι 1)
+private abbrev B : Bic := K.restriction (c := down) e₂
+private abbrev BT : ChainComplex C ℕ := HomologicalComplex₂.total B down
+private abbrev E : ChainComplex C ℕ := BT.extend (c' := down) e₂
+private abbrev quotientFunctor := partialTotalCokernelFunctor (A := C) 1
+private abbrev Q : ChainComplex C ℕ := quotientFunctor.obj K
 private abbrev π : T ⟶ Q := cokernel.π (K.partialTotalι 1)
 private abbrev cellIso : (K.X 2).X 0 ≅ Z :=
   (HomologicalComplex.eval C down 0).mapIso
@@ -673,7 +689,7 @@ private abbrev cellIso : (K.X 2).X 0 ≅ Z :=
     HomologicalComplex.singleObjXSelf down 0 Z
 
 private abbrev restrictedCellIso : (B.X 0).X 0 ≅ Z :=
-  (HomologicalComplex.eval C down 0).mapIso (K.restrictionXIso e₂ rfl) ≪≫ cellIso
+  (HomologicalComplex.eval C down 0).mapIso (K.restrictionXIso e₂ (i := 0) (i' := 2) rfl) ≪≫ cellIso
 
 private lemma horizontal_zero (i j : ℕ) : K.d i j = 0 :=
   HomologicalComplex.single_obj_d down 2 row i j
@@ -681,8 +697,11 @@ private lemma horizontal_zero (i j : ℕ) : K.d i j = 0 :=
 private lemma vertical_zero (i j k : ℕ) : (K.X i).d j k = 0 := by
   by_cases hi : i = 2
   · subst i
-    simpa only [K, HomologicalComplex.single_obj_X_self] using
-      HomologicalComplex.single_obj_d down 0 Z j k
+    let a : K.X 2 ≅ row := HomologicalComplex.singleObjXSelf down 2 row
+    apply (cancel_mono (a.hom.f k)).1
+    simp only [← a.hom.comm j k,
+      show row.d j k = 0 from HomologicalComplex.single_obj_d down 0 Z j k,
+      comp_zero, zero_comp]
   · have hz : IsZero (K.X i) := HomologicalComplex.isZero_single_obj_X down 2 row i hi
     exact ((HomologicalComplex.eval C down j).map_isZero hz).eq_of_src _ _
 
@@ -709,12 +728,12 @@ private lemma T_d_zero (n m : ℕ) : T.d n m = 0 :=
   total_zero K horizontal_zero vertical_zero n m
 
 private lemma restricted_horizontal_zero (i j : ℕ) : B.d i j = 0 := by
-  rw [K.restriction_d_eq e₂ rfl rfl, horizontal_zero, comp_zero, zero_comp]
+  simp only [K.restriction_d_eq e₂ rfl rfl, horizontal_zero, comp_zero, zero_comp]
 
 private lemma restricted_vertical_zero (i j k : ℕ) : (B.X i).d j k = 0 := by
   let a : B.X i ≅ K.X (i + 2) := K.restrictionXIso e₂ rfl
   apply (cancel_mono (a.hom.f k)).1
-  rw [← a.hom.comm j k, vertical_zero, comp_zero, zero_comp]
+  simp only [← a.hom.comm j k, vertical_zero, comp_zero, zero_comp]
 
 private lemma BT_d_zero (n m : ℕ) : BT.d n m = 0 :=
   total_zero B restricted_horizontal_zero restricted_vertical_zero n m
@@ -735,11 +754,14 @@ private def recover (W : Bic) (p q n : ℕ) (h : p + q = n)
 private lemma recover_component (W : Bic) (p q n : ℕ) (h : p + q = n)
     (a : (W.X p).X q ≅ Z) :
     a.inv ≫ W.ιTotal down p q n h ≫ recover W p q n h a = 𝟙 Z := by
-  rw [Category.assoc, HomologicalComplex₂.ι_totalDesc]
+  dsimp only [recover]
+  rw [HomologicalComplex₂.ι_totalDesc]
   simp only [dite_eq_left rfl, eqToHom_refl, Category.id_comp]
   exact a.inv_hom_id
 
 -- The source is created in its actual cell before a quotient or comparison is used.
+private lemma next_two_one : down.next 2 = 1 := down.next_eq' (by rfl : down.Rel 2 1)
+
 private def generator : Z ⟶ T.X 2 := cellIso.inv ≫ K.ιTotal down 2 0 2 rfl
 private def rawMap : S ⟶ T :=
   HomologicalComplex.mkHomFromSingle generator (by
@@ -747,10 +769,10 @@ private def rawMap : S ⟶ T :=
     rw [T_d_zero, comp_zero])
 
 private def sourceCycle : Z ⟶ T.cycles 2 :=
-  T.liftCycles generator 1 rfl (by rw [T_d_zero, comp_zero])
+  T.liftCycles generator 1 next_two_one (by rw [T_d_zero, comp_zero])
 private def sourceClass : Z ⟶ T.homology 2 := sourceCycle ≫ T.homologyπ 2
 private def quotientCycle : Z ⟶ Q.cycles 2 :=
-  Q.liftCycles (generator ≫ π.f 2) 1 rfl (by
+  Q.liftCycles (generator ≫ π.f 2) 1 next_two_one (by
     rw [Category.assoc, π.comm 2 1, T_d_zero, zero_comp, comp_zero])
 private def quotientClass : Z ⟶ Q.homology 2 := quotientCycle ≫ Q.homologyπ 2
 
@@ -772,7 +794,7 @@ private lemma sourceCycle_map : inputCycle ≫ HomologicalComplex.cyclesMap rawM
     HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles_assoc]
   rw [rawMap, HomologicalComplex.mkHomFromSingle_f]
   rw [Iso.inv_hom_id_assoc]
-  exact (T.liftCycles_i generator 1 rfl (by rw [T_d_zero, comp_zero])).symm
+  exact (T.liftCycles_i generator 1 next_two_one (by rw [T_d_zero, comp_zero])).symm
 
 private lemma sourceClass_map : sourceClass =
     inputClass ≫ HomologicalComplex.homologyMap rawMap 2 := by
@@ -783,7 +805,7 @@ private lemma sourceClass_map : sourceClass =
 private lemma quotientClass_map : quotientClass =
     sourceClass ≫ HomologicalComplex.homologyMap π 2 := by
   have hc : sourceCycle ≫ HomologicalComplex.cyclesMap π 2 = quotientCycle :=
-    T.liftCycles_comp_cyclesMap generator 1 rfl (by rw [T_d_zero, comp_zero]) π
+    T.liftCycles_comp_cyclesMap generator 1 next_two_one (by rw [T_d_zero, comp_zero]) π
   rw [sourceClass, Category.assoc, HomologicalComplex.homologyπ_naturality,
     ← Category.assoc, hc]
   rfl
@@ -793,9 +815,9 @@ private abbrev comparison : Q ≅ E :=
 
 -- The target detector uses the native retained component, not an inverse-chosen class.
 private def targetGenerator : Z ⟶ E.X 2 :=
-  restrictedCellIso.inv ≫ B.ιTotal down 0 0 0 rfl ≫ (BT.extendXIso e₂ rfl).inv
+  restrictedCellIso.inv ≫ B.ιTotal down 0 0 0 rfl ≫ (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).inv
 private def targetRecover : E.X 2 ⟶ Z :=
-  (BT.extendXIso e₂ rfl).hom ≫ recover B 0 0 0 rfl restrictedCellIso
+  (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).hom ≫ recover B 0 0 0 rfl restrictedCellIso
 
 private lemma target_generator_recover : targetGenerator ≫ targetRecover = 𝟙 Z := by
   rw [targetGenerator, targetRecover]
@@ -835,7 +857,7 @@ private lemma targetMap_detector : targetMap ≫ targetDetector = 𝟙 S := by
   · exact (HomologicalComplex.isZero_single_obj_X down 2 Z n hn).eq_of_src _ _
 
 private lemma even_component : (evenOuterExtensionTotalIso B 1).hom.f 2 =
-    (outerExtensionTotalXIso B 2 2 0 rfl).hom ≫ (BT.extendXIso e₂ rfl).inv := by
+    (outerExtensionTotalXIso B 2 2 0 rfl).hom ≫ (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).inv := by
   rfl
 
 private lemma projection_comparison_generator :
@@ -844,24 +866,25 @@ private lemma projection_comparison_generator :
   simp only [HomologicalComplex.comp_f] at hp
   have he := outerExtensionTotalXIso_hom_ι B 2 2 0 0 0 rfl rfl
   have hc : ((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-      (B.extend e₂).ιTotal down 2 0 2 rfl ≫ (evenOuterExtensionTotalIso B 1).hom.f 2 =
-        (K.restrictionXIso e₂ rfl).inv.f 0 ≫ B.ιTotal down 0 0 0 rfl ≫
-          (BT.extendXIso e₂ rfl).inv := by
+      HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl ≫
+        (evenOuterExtensionTotalIso B 1).hom.f 2 =
+        (K.restrictionXIso e₂ (i := 0) (i' := 2) rfl).inv.f 0 ≫ B.ιTotal down 0 0 0 rfl ≫
+          (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).inv := by
     rw [HomologicalComplex.natTailProjection_f K 2 0 2 rfl,
       HomologicalComplex.comp_f, even_component]
     calc
-      _ = (K.restrictionXIso e₂ rfl).inv.f 0 ≫
-          ((B.extendXIso e₂ rfl).inv.f 0 ≫
-            (B.extend e₂).ιTotal down 2 0 2 rfl ≫
+      _ = (K.restrictionXIso e₂ (i := 0) (i' := 2) rfl).inv.f 0 ≫
+          ((B.extendXIso e₂ (i := 0) (i' := 2) rfl).inv.f 0 ≫
+            HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl ≫
               (outerExtensionTotalXIso B 2 2 0 rfl).hom) ≫
-                (BT.extendXIso e₂ rfl).inv := by simp only [Category.assoc]
+                (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).inv := by simp only [Category.assoc]
       _ = _ := congrArg
-        (fun f => (K.restrictionXIso e₂ rfl).inv.f 0 ≫ f ≫
-          (BT.extendXIso e₂ rfl).inv) he
+        (fun f => (K.restrictionXIso e₂ (i := 0) (i' := 2) rfl).inv.f 0 ≫ f ≫
+          (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).inv) he
   have hm : K.ιTotal down 2 0 2 rfl ≫
       (total.map (HomologicalComplex.natTailProjection K 2) down).f 2 =
         ((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-          (B.extend e₂).ιTotal down 2 0 2 rfl :=
+          HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl :=
     HomologicalComplex₂.ιTotal_map (K := K) (L := K.stupidTrunc e₂)
       (φ := HomologicalComplex.natTailProjection K 2) (c₁₂ := down) 2 0 2 rfl
   calc
@@ -873,34 +896,36 @@ private lemma projection_comparison_generator :
       simp only [Category.assoc]
     _ = cellIso.inv ≫
         ((((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-          (B.extend e₂).ιTotal down 2 0 2 rfl)) ≫
+          HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl)) ≫
             (evenOuterExtensionTotalIso B 1).hom.f 2 :=
       congrArg (fun f => cellIso.inv ≫ f ≫
         (evenOuterExtensionTotalIso B 1).hom.f 2) hm
     _ = cellIso.inv ≫
         (((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-          (B.extend e₂).ιTotal down 2 0 2 rfl ≫
+          HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl ≫
             (evenOuterExtensionTotalIso B 1).hom.f 2) := by simp only [Category.assoc]
     _ = targetGenerator := by
       rw [hc]
-      change _ = (cellIso.inv ≫ (K.restrictionXIso e₂ rfl).inv.f 0) ≫
-        B.ιTotal down 0 0 0 rfl ≫ (BT.extendXIso e₂ rfl).inv
+      change _ = (cellIso.inv ≫ (K.restrictionXIso e₂ (i := 0) (i' := 2) rfl).inv.f 0) ≫
+        B.ιTotal down 0 0 0 rfl ≫ (BT.extendXIso e₂ (i := 0) (i' := 2) rfl).inv
       simp only [Category.assoc]
 
 private lemma partial_projection_generator :
     generator ≫ π.f 2 ≫ (K.partialTotalCokernelTailIso 1).hom.f 2 =
       cellIso.inv ≫ ((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-        (B.extend e₂).ιTotal down 2 0 2 rfl := by
+        HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl := by
   have hp : π ≫ (K.partialTotalCokernelTailIso 1).hom =
       (partialTotalTailProjectionNatTrans (C := C) 1).app K :=
     congrArg (fun η : totalFunctor C down down down ⟶ outerTailTotalFunctor (C := C) 2 =>
       η.app K) (partialTotalCokernelπ_comp_tailNatIso (C := C) 1)
   have hf := HomologicalComplex.congr_hom hp 2
   simp only [HomologicalComplex.comp_f] at hf
+  change π.f 2 ≫ (K.partialTotalCokernelTailIso 1).hom.f 2 =
+    (total.map (HomologicalComplex.natTailProjection K 2) down).f 2 at hf
   have hm : K.ιTotal down 2 0 2 rfl ≫
       (total.map (HomologicalComplex.natTailProjection K 2) down).f 2 =
         ((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-          (B.extend e₂).ιTotal down 2 0 2 rfl :=
+          HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl :=
     HomologicalComplex₂.ιTotal_map (K := K) (L := K.stupidTrunc e₂)
       (φ := HomologicalComplex.natTailProjection K 2) (c₁₂ := down) 2 0 2 rfl
   calc
@@ -952,16 +977,23 @@ private lemma quotient_coordinate :
       simpa only [Category.id_comp] using input_coordinate
 
 private abbrev triple : K ⟶ K := (3 : ℕ) • 𝟙 K
-private abbrev quotientFunctor := partialTotalCokernelFunctor (A := C) 1
 
 private lemma quotient_coefficient : quotientFunctor.map triple = (3 : ℕ) • 𝟙 Q := by
   have ht : (totalFunctor C down down down).map triple = (3 : ℕ) • 𝟙 T := by
-    simp only [triple, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+    apply HomologicalComplex.hom_ext
+    intro n
+    apply HomologicalComplex₂.total.hom_ext (K := K)
+    intro i j hij
+    change K.ιTotal down i j n hij ≫ (total.map triple down).f n =
+      K.ιTotal down i j n hij ≫ ((3 : ℕ) • 𝟙 T).f n
+    simp only [HomologicalComplex₂.ιTotal_map, triple,
+      HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
+      Preadditive.nsmul_comp, Preadditive.comp_nsmul, Category.id_comp, Category.comp_id]
   apply (cancel_epi π).1
   calc
     π ≫ quotientFunctor.map triple = (totalFunctor C down down down).map triple ≫ π :=
       ((partialTotalCokernelπ (A := C) 1).naturality triple).symm
-    _ = π ≫ (3 : ℕ) • 𝟙 Q := by
+    _ = π ≫ ((3 : ℕ) • 𝟙 Q) := by
       rw [ht]
       simp only [Preadditive.nsmul_comp, Preadditive.comp_nsmul,
         Category.id_comp, Category.comp_id]
@@ -969,8 +1001,11 @@ private lemma quotient_coefficient : quotientFunctor.map triple = (3 : ℕ) • 
 private lemma homology_coefficient :
     HomologicalComplex.homologyMap (quotientFunctor.map triple) 2 =
       (3 : ℕ) • 𝟙 (Q.homology 2) := by
-  change (homologyFunctor C down 2).map (quotientFunctor.map triple) = _
-  rw [quotient_coefficient, CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  have h := (homologyFunctor C down 2).map_nsmul (f := 𝟙 Q) (n := (3 : ℕ))
+  have hi := (homologyFunctor C down 2).map_id Q
+  have hc := congrArg (fun f : Q ⟶ Q => HomologicalComplex.homologyMap f 2)
+    quotient_coefficient
+  exact hc.trans (h.trans (congrArg (fun f => (3 : ℕ) • f) hi))
 
 private lemma triple_coordinate :
     quotientClass ≫ HomologicalComplex.homologyMap (quotientFunctor.map triple) 2 ≫
@@ -990,7 +1025,7 @@ example : IsZero (E.homology 0) := by
 
 example : generator ≫ π.f 2 ≫ (K.partialTotalCokernelTailIso 1).hom.f 2 =
     cellIso.inv ≫ ((HomologicalComplex.natTailProjection K 2).f 2).f 0 ≫
-      (B.extend e₂).ιTotal down 2 0 2 rfl := partial_projection_generator
+      HomologicalComplex₂.ιTotal (B.extend e₂) down 2 0 2 rfl := partial_projection_generator
 example : generator ≫ π.f 2 ≫ comparison.hom.f 2 = targetGenerator :=
   projection_comparison_generator
 example : targetGenerator ≫ targetRecover = 𝟙 Z := target_generator_recover
@@ -1069,7 +1104,7 @@ private abbrev P3 := E.page (3 : ℤ)
 private lemma row_d_zero (i j : ℕ) : row.d i j = 0 := by
   change ChainComplex.of.d cells (fun _ => 0) i j = 0
   unfold ChainComplex.of.d
-  split_ifs <;> simp only [Category.comp_zero]
+  split_ifs <;> simp only [CategoryTheory.Limits.comp_zero]
 
 private def rawClass (S : ShortComplex C) (j : Z ⟶ S.X₂) (hj : j ≫ S.g = 0) :
     Z ⟶ S.homology := S.liftCycles j hj ≫ S.homologyπ
@@ -1118,7 +1153,7 @@ private lemma first_high_zero (p q : ℕ) (hp : 1 ≤ p) : IsZero (P1.X (p, q)) 
         (isZero_zero _)
     have hH : IsZero ((K.X (p + 1)).homology q) :=
       ShortComplex.isZero_homology_of_isZero_X₂ (S := (K.X (p + 1)).sc q) hX
-    exact IsZero.of_iso hH (firstCoordinate (p + 1) q).symm
+    exact IsZero.of_iso hH (firstCoordinate (p + 1) q)
 
 private lemma first_outgoing_zero (pq : ℕ × ℕ) : P1.d (0, 0) pq = 0 :=
   K.partialTotalSpectralSequenceFirstPage_d_zero 0 pq
@@ -1209,6 +1244,7 @@ private lemma comparison_base_hom :
     (twoColumn.pageTwoToPageIso 0 0 0 (by decide)).hom = 𝟙 (P2.X (0, 0)) := by
   simp only [IsTwoColumnAtTwo.pageTwoToPageIso, SpectralSequence.pageXIsoOfEq,
     eqToIso_refl, Iso.refl_hom]
+  rfl
 
 private lemma comparison_succ_hom :
     (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom =
@@ -1224,13 +1260,16 @@ private abbrev cycles2Iso :=
 
 private lemma input2_lift : input2 ≫ cycles2Iso.inv = sc2.liftCycles input2 input2_cycle := by
   apply (cancel_mono (P2.iCycles (0, 0))).1
-  simpa only [Category.assoc, HomologicalComplex.iCyclesIso_inv_hom_id,
-    Category.comp_id] using (sc2.liftCycles_i input2 input2_cycle).symm
+  change (input2 ≫ cycles2Iso.inv) ≫ cycles2Iso.hom =
+    sc2.liftCycles input2 input2_cycle ≫ sc2.iCycles
+  calc
+    _ = input2 := by simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    _ = _ := (sc2.liftCycles_i input2 input2_cycle).symm
 
 private lemma comparison_succ_input :
     input2 ≫ (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom = input3 := by
   rw [comparison_succ_hom]
-  change input2 ≫ ((cycles2Iso.inv ≫ P2.homologyπ (0, 0)) ≫ next23.hom) = input3
+  change input2 ≫ ((cycles2Iso.inv ≫ sc2.homologyπ) ≫ next23.hom) = input3
   have h := congrArg
     (fun f : Z ⟶ sc2.cycles => f ≫ sc2.homologyπ ≫ next23.hom) input2_lift
   simpa only [input3, rawClass, Category.assoc] using h
