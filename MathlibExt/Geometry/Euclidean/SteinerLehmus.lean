@@ -34,7 +34,7 @@ identity give the squared length of each bisector in terms of the three sides.
 
 open EuclideanGeometry
 
-namespace Affine.Triangle
+namespace MathlibExt.Geometry.Euclidean
 
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [MetricSpace P] [NormedAddTorsor V P]
@@ -170,4 +170,4 @@ public theorem steiner_lehmus (t : Affine.Triangle ℝ P) (D E : P)
   · intro h
     rw [h]
 
-end Affine.Triangle
+end MathlibExt.Geometry.Euclidean
