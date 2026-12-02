@@ -21,7 +21,9 @@ A *tariff equilibrium* is a triple $(n_L, n_H, r)$ with $n_L, n_H > 0$ satisfyin
 (2) With $r > 0$ and $T > 0$, $e^{r(H - L) + TL} > 1$, so $\rho^R_L(y; r) < 1/(1 + B(y))$, which is the untaxed share.
 
 (3) Adding the break-even conditions and using $\rho^k_L + \rho^k_H = 1$ gives the first identity. Put $N^W = N^R + N^P$, $w_k = N^k/N^W$, $n_L = sN^W/x_L$ and $n_H = (1 - s)N^W/x_H$. Without the tariff, the first break-even condition divided by $N^W$ reads $h_0(s) = 0$ with $h_0(s) = \mathbb E^W[\rho_L(y; s)] - s$, where $\mathbb E^W = w_R\mathbb E^R + w_P\mathbb E^P$ and $\rho_L(y; s)$ is the untaxed share. This is the function of the proof of the [unique autarky equilibrium](../income-distribution-and-product-quality/unique-autarky-equilibrium-with-two-qualities.md) for the world economy, whose unique zero $\bar s$ gives $(\bar n_L, \bar n_H)$; as there, $h_0 > 0$ on $(0, \bar s)$ and $h_0 < 0$ on $(\bar s, 1)$. At a tariff equilibrium with parameter $s$, by (2) and $w_R > 0$,
+
 $$0 = w_P\mathbb E^P[\rho_L(y; s)] + w_R\mathbb E^R[\rho^R_L(y; r)] - s < h_0(s),$$
+
 so $s < \bar s$. Hence $n_L = sN^W/x_L < \bar n_L$ and $n_H = (1 - s)N^W/x_H > \bar n_H$.
 
 ## Depends on

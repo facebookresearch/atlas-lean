@@ -7,6 +7,7 @@ Let a [quantitative trade model](quantitative-trade-model.md) satisfy R1, R2 and
 1. For all $i, j'$: $\displaystyle\lambda'_{ij'} = \frac{\lambda_{ij'}(\hat w_i\hat\tau_{ij'})^{\varepsilon}}{\sum_{i'=1}^n\lambda_{i'j'}(\hat w_{i'}\hat\tau_{i'j'})^{\varepsilon}}$.
 2. If $\tau'_{jj} = \tau_{jj}$, then $\displaystyle\hat\lambda_{jj} = \frac{1}{\sum_{i=1}^n\lambda_{ij}(\hat w_i\hat\tau_{ij})^{\varepsilon}}$. (11)
 3. For every country $i$,
+
     $$\hat w_iY_i = \sum_{j'=1}^n\frac{\lambda_{ij'}(\hat w_i\hat\tau_{ij'})^{\varepsilon}}{\sum_{i'=1}^n\lambda_{i'j'}(\hat w_{i'}\hat\tau_{i'j'})^{\varepsilon}}\,\hat w_{j'}Y_{j'}. \tag{12}$$
 
 **Proof.** By [home income and entry under balanced trade and constant profit shares](home-income-and-entry-under-r1-r2.md), applied to every country, $\hat N_i = 1$ and $\hat Y_i = \hat w_i$ for all $i$. The coefficients $\chi_{ij'}$ of R3′ depend only on structural parameters other than $\tau$, so they are the same in both equilibria.

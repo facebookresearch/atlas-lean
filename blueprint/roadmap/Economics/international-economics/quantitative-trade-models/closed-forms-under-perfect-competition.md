@@ -6,7 +6,9 @@ In a [quantitative trade model](quantitative-trade-model.md) under perfect compe
 - Prices are $p_j(\omega) = \min_ic_{ij}\alpha_{ij}(\omega)$.
 
 **Theorem.** If $P_j \in (0, \infty)$, then
+
 $$P_j^{1-\sigma} = \bar N\sum_{i=1}^n\int_0^{\infty}(c_{ij}\alpha_i)^{1-\sigma}g_{ij}(\alpha_i, c_{1j}, \dots, c_{nj})\,d\alpha_i, \qquad \lambda_{ij} = \frac{\int_0^\infty(c_{ij}\alpha_i)^{1-\sigma}g_{ij}\,d\alpha_i}{\sum_{i'}\int_0^\infty(c_{i'j}\alpha_{i'})^{1-\sigma}g_{i'j}\,d\alpha_{i'}}, \tag{A3, A4}$$
+
 where $g_{ij}(\alpha_i, c) = \int_{\{\alpha_{-i}:\ \alpha_{i'} > \alpha_ic_{ij}/c_{i'j}\ \forall i' \ne i\}}g_j(\alpha)\,d\alpha_{-i}$ (A2).
 
 ## Depends on

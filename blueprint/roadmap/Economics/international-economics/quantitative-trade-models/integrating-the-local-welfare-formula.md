@@ -1,6 +1,7 @@
 # Integrating the local welfare formula
 
 Let $\varepsilon < 0$, and let $s \mapsto \lambda(s) > 0$ and $s \mapsto W(s) > 0$ be continuous on $[0, 1]$ and differentiable on $(0, 1)$, with
+
 $$\frac{d\ln W}{ds}(s) = \frac{1}{\varepsilon}\,\frac{d\ln\lambda}{ds}(s) \qquad (0 < s < 1).$$
 
 **Theorem.** $W(1)/W(0) = \bigl(\lambda(1)/\lambda(0)\bigr)^{1/\varepsilon}$.

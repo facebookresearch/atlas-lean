@@ -5,7 +5,9 @@ In the [Melitz–Pareto example](melitz-pareto-example.md), assume $\theta > \si
 **Theorem.**
 
 1. $X_{ij} = \dfrac{\sigma\theta}{\theta - \sigma + 1}N_i\,\xi_{ij}h_{ij}\Bigl(\dfrac{\alpha^*_{ij}}{\bar\alpha_i}\Bigr)^{\theta}$ and $\Phi_{ij} = kX_{ij}$. Hence
+
     $$X_{ij} = \frac{\bar\alpha_i^{-\theta}N_iw_i^{-\theta-\mu(\frac{\theta}{\sigma-1}-1)}\xi_{ij}^{-(\frac{\theta}{\sigma-1}-1)}\tau_{ij}^{-\theta}}{\sum_{i'}\bar\alpha_{i'}^{-\theta}N_{i'}w_{i'}^{-\theta-\mu(\frac{\theta}{\sigma-1}-1)}\xi_{i'j}^{-(\frac{\theta}{\sigma-1}-1)}\tau_{i'j}^{-\theta}}\,Y_j. \tag{23}$$
+
 2. *(R3.)* Holding wages and the $N_i$ fixed, $\partial\ln(X_{ij}/X_{jj})/\partial\ln\tau_{i'j} = -\theta$ if $i' = i \ne j$ and $0$ if $i' \ne i$ ($i, i' \ne j$). So the import demand system is CES with trade elasticity $\varepsilon = -\theta$.
 3. *(R3′.)* If $\mu = 0$, (23) has the form of R3′ with $\varepsilon = -\theta$ and $\chi_{ij} = \bar\alpha_i^{-\theta}\xi_{ij}^{-(\theta/(\sigma-1)-1)}$. If $\mu > 0$, then $\partial\ln(X_{ij}/X_{jj})/\partial\ln w_i = -\theta - \mu(\theta/(\sigma - 1) - 1) \ne \varepsilon$ for $i \ne j$, whereas R3′ would give $\varepsilon$; so R3′ fails.
 4. *(R2.)* $\Pi_i = \dfrac{\sigma - 1}{\sigma\theta}R_i$ for every $i$.
@@ -22,7 +24,9 @@ In the [Melitz–Pareto example](melitz-pareto-example.md), assume $\theta > \si
 (4) The profits of $i$'s firms from market $j$ are $X_{ij}/\sigma - \Phi_{ij} = X_{ij}(1/\sigma - k) = X_{ij}(\sigma - 1)/(\sigma\theta)$. Sum over $j$.
 
 (5) By free entry and (4), $w_iN_if_i = \Pi_i = \frac{\sigma - 1}{\sigma\theta}R_i$, and the budget identity gives $Y_i = w_iL_i$. Using $\sum_j\Phi_{ij} = kR_i$ and $\sum_k\Phi_{ki} = kY_i$, labor-market clearing gives
+
 $$Y_i = R_i\Bigl[\frac{\sigma - 1}{\sigma\theta} + \frac{\sigma - 1}{\sigma} + \mu k\Bigr] + (1 - \mu)kY_i = R_i\bigl[1 - (1 - \mu)k\bigr] + (1 - \mu)kY_i,$$
+
 because $(\sigma - 1)(1 + \theta) + (\theta - \sigma + 1) = \sigma\theta$. So $(1 - (1 - \mu)k)(Y_i - R_i) = 0$, and $(1 - \mu)k < 1$.
 
 ## Depends on

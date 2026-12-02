@@ -10,7 +10,9 @@ where $f_s$ is the density of $s$. Write $s^* = (s - \mu)/\sigma_s$.
 
 1. $\ln Y(i(s)) = t(s, i(s)) + \sigma_l\rho s^* + \tfrac12\sigma_l^2(1 - \rho^2) - \tfrac12(s^*)^2 - \ln\bigl(\sqrt{2\pi}\,\sigma_s\bigr)$.
 2. Its partial derivatives at fixed $s$ are
+
     $$\frac{\partial\ln Y(i(s))}{\partial\rho} = \sigma_l\bigl(s^* - \sigma_l\rho\bigr), \qquad \frac{\partial\ln Y(i(s))}{\partial\mu} = \frac{1}{\sigma_s}\bigl(s^* - \sigma_l\rho\bigr).$$
+
 3. Let $\bar s = \mu + \sigma_s\sigma_l\rho$. An increase in $\rho$, and also an increase in $\mu$, raises the output of every industry $i > i(\bar s)$ and lowers that of every industry $i < i(\bar s)$ in the range of $i(\cdot)$. With $\sigma_s = \sigma_l = 1$, as in the source, $\bar s = \mu + \rho$.
 
 **Proof.** (1) Under bivariate normality, $s$ is normal with mean $\mu$ and standard deviation $\sigma_s$, so $\ln f_s(s) = -\tfrac12(s^*)^2 - \ln(\sqrt{2\pi}\sigma_s)$. Given $s$, $l$ is normal with mean $\sigma_l\rho s^*$ and variance $\sigma_l^2(1 - \rho^2)$, so the moment-generating function of a normal variable gives $\mathbb E(e^l \mid s) = \exp\bigl(\sigma_l\rho s^* + \tfrac12\sigma_l^2(1 - \rho^2)\bigr)$. Taking logs of the definition of $Y(i(s))$ gives (1).

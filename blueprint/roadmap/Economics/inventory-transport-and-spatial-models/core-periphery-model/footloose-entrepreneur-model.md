@@ -5,9 +5,13 @@ The *footloose-entrepreneur (FE) model* has the same regions, sectors, preferenc
 - **Technology.** A manufacturing firm producing $x$ has cost $wF + w_Urx$: a fixed requirement of skilled labor and a variable requirement of unskilled labor, whose wage is $w_U = 1$. So varieties are priced at $1$ locally and $T$ abroad.
 - **Normalizations.** As in the core–periphery model, except that $L_U/L = (\sigma - \mu)/\mu$.
 - **Instantaneous equilibrium.** For $\lambda \in [0, 1]$: numbers $Y_j$ and $G_j, w_j > 0$ with
+
     $$Y_1 = \frac{\mu\lambda w_1}{\sigma} + \frac{\sigma - \mu}{2\sigma}, \qquad Y_2 = \frac{\mu(1 - \lambda)w_2}{\sigma} + \frac{\sigma - \mu}{2\sigma},$$
+
     $$G_1^{1-\sigma} = \lambda + (1 - \lambda)\phi, \qquad G_2^{1-\sigma} = \lambda\phi + 1 - \lambda,$$
+
     $$w_1 = \frac{Y_1}{G_1^{1-\sigma}} + \phi\frac{Y_2}{G_2^{1-\sigma}}, \qquad w_2 = \phi\frac{Y_1}{G_1^{1-\sigma}} + \frac{Y_2}{G_2^{1-\sigma}},$$
+
     where $\phi = T^{1-\sigma} \in (0, 1)$.
 - **Long run.** Real wages are $v_j = w_jG_j^{-\mu}$, with the same law of motion $\dot\lambda = \gamma\lambda(1 - \lambda)(v_1 - v_2)$. $\mathcal L_0^{FO}$ is the set of $\lambda$ at which an instantaneous equilibrium has $v_1 = v_2$.
 - **Natural parameters and variables.** $x_{FE} = (\sigma - \mu)/(\sigma + \mu)$ and $\theta_{FE} = \mu/(\sigma - 1)$. For $\lambda \in (0, 1)$: $\eta = \lambda w_1/((1 - \lambda)w_2)$, $Y = Y_1/Y_2$, $\Delta = G_1^{1-\sigma}/G_2^{1-\sigma}$ and $q = v_1/v_2$.

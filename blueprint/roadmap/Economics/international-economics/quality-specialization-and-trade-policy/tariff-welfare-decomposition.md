@@ -10,7 +10,9 @@ the index with which, in the source, the average welfare of consumers with incom
 
 1. $r$ has right derivative $r^R_L$ at $0$.
 2. For every income $y$, the right derivative of $\ln v^R(y; T)$ at $T = 0$ is
+
     $$\bar r_H\bar r_L\Bigl[\theta_H\frac{\rho_H(y)}{\bar r_H} - \theta_L\frac{\rho_L(y)}{\bar r_L}\Bigr](\dot n_H - \dot n_L) + r^R_Hr^R_L\Bigl[H\frac{\rho_H(y)}{r^R_H} - L\frac{\rho_L(y)}{r^R_L}\Bigr]. \tag{20}$$
+
 3. $\dot n_H \ge 0 \ge \dot n_L$. Under Assumption 1 ($\theta_L < \theta_H$), the first (composition) term is $\ge 0$ at every income with $\rho_H(y) > \bar r_H$, and $> 0$ there if moreover $\dot n_H > \dot n_L$.
 4. The second (redistribution) term is positive at an income $y$ if and only if $H\rho_H(y)/r^R_H > L\rho_L(y)/r^R_L$.
 
