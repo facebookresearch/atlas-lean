@@ -18,14 +18,14 @@ public meta import Mathlib.Data.Finset.Prod
 
 DNA reads are lists over `Fin 4`, with `A = 0`, `C = 1`, `G = 2` and `T = 3`.
 
-Executed fixtures, each decided: in the read set `{ACG, CGT, GTA, TTG}`, which is prefix- and
-suffix-free, the SPMs `⟨ACG, CGT, 2⟩`, `⟨CGT, GTA, 2⟩`, `⟨ACG, GTA, 1⟩`, `⟨TTG, GTA, 1⟩`,
-`⟨CGT, TTG, 1⟩` and `⟨GTA, ACG, 1⟩`, and no match of length `0` or of length `min |r| |t|`;
-`⟨ACG, GTA, 1⟩` is transitive through `CGT`, while `⟨CGT, GTA, 2⟩` and `⟨TTG, GTA, 1⟩` are
-irreducible; the left contexts `LC(CGT, 2) = C`, a suffix of `LC(ACG, 1) = AC`, and
-`LC(TTG, 1) = TT`, of which `C` is no suffix. The SPMs ending at `GTA` are `⟨CGT, GTA, 2⟩` and the
-two of length `1`, which tie. In the read set `{GACA, ACAC}`, the SPM `⟨GACA, ACAC, 1⟩` is
-transitive only through the self-overlap `⟨ACAC, ACAC, 2⟩`, which is irreducible.
+Executed fixtures, each decided: the read set `{ACG, CGT, GTA, TTG}` is prefix- and suffix-free,
+and its SPMs are exactly `⟨ACG, CGT, 2⟩`, `⟨CGT, GTA, 2⟩`, `⟨ACG, GTA, 1⟩`, `⟨TTG, GTA, 1⟩`,
+`⟨CGT, TTG, 1⟩` and `⟨GTA, ACG, 1⟩`, with no match of length `0` or of length `min |r| |t|`;
+`⟨ACG, GTA, 1⟩` is transitive through `CGT`, and the other five are irreducible. The left context
+`LC(CGT, 2) = C` is a suffix of `LC(ACG, 1) = AC`, and not of `LC(TTG, 1) = TT`. The SPMs ending
+at `GTA` are `⟨CGT, GTA, 2⟩` and the two of length `1`, which tie. In the read set
+`{GACA, ACAC}`, the SPM `⟨GACA, ACAC, 1⟩` is transitive only through the self-overlap
+`⟨ACAC, ACAC, 2⟩`, which is irreducible.
 
 The hypotheses are needed. In `{CG, CGT, GTA}`, where `CG` is a prefix of `CGT`, the irreducible
 SPM `⟨CGT, GTA, 2⟩` meets the three conditions of Theorem 1 for `⟨CG, GTA, 1⟩` with
@@ -34,8 +34,9 @@ suffix of `ACG`, the list `(CG, 1), (ACG, 1)` of the SPMs ending at `GTA` has
 `LC(CG, 1) = C` a suffix of `LC(ACG, 1) = AC` for its first, irreducible SPM, but
 `⟨ACG, GTA, 1⟩` is irreducible.
 
-Closed checks: Theorem 1 and the classification of `transitiveSPM_leftContext`, instantiated on
-the first two read sets, for both orders of the tie, and `exists_sorted` on the first.
+Closed checks: the three clauses of `transitiveSPM_leftContext` instantiated on the first read set
+(the classification for both orders of the tie) and the classification on the second, and
+`exists_sorted` on the first.
 -/
 
 @[expose] public section
@@ -120,6 +121,13 @@ def intoGTA : List (List (Fin 4) × ℕ) := [(cgt, 2), (acg, 1), (ttg, 1)]
 
 /-- The same SPMs, with the tie in the other order. -/
 def intoGTA' : List (List (Fin 4) × ℕ) := [(cgt, 2), (ttg, 1), (acg, 1)]
+
+-- These six are all the SPMs of `reads₁`; only `⟨ACG, GTA, 1⟩` is transitive.
+example : reads₁.biUnion (fun t => (spmsEndingAt reads₁ t).image fun p => (p.1, t, p.2)) =
+    {(acg, cgt, 2), (cgt, gta, 2), (acg, gta, 1), (ttg, gta, 1), (cgt, ttg, 1), (gta, acg, 1)} := by
+  decide
+example : IsIrreducibleSPM (reads₁ : Set (List (Fin 4))) cgt ttg 1 := by decide
+example : IsIrreducibleSPM (reads₁ : Set (List (Fin 4))) gta acg 1 := by decide
 
 example : intoGTA.toFinset = spmsEndingAt reads₁ gta := by decide
 example : intoGTA.Nodup ∧ intoGTA.Pairwise fun p q => q.2 ≤ p.2 := by decide
