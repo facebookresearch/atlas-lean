@@ -18,23 +18,17 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 
 The general reduction lemma bounds the token surplus of a reduced position when a move
 produces a nonreduced option.
+
+## References
+
+* Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+  Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, pp. 1–25. Theorem 4 (Section 3.2) gives the
+  NIRB criterion, and Lemma 4 (Section 3.5) gives the General Reduction Lemma.
 -/
 
 namespace MetaMathlibExt
 
 namespace slowANim_generalReduction
-
-private theorem sum_after_add_card {n : ℕ} (p : Fin n → ℕ) (S : Finset (Fin n))
-    (hS : ∀ i ∈ S, 1 ≤ p i) : (∑ i, slowANimAfter p S i) + S.card = ∑ i, p i := by
-  calc
-    _ = ∑ i, (slowANimAfter p S i + if i ∈ S then 1 else 0) := by
-      simp [Finset.sum_add_distrib]
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases hi : i ∈ S
-      · simp [slowANimAfter, hi, Nat.sub_add_cancel (hS i hi)]
-      · simp [slowANimAfter, hi]
 
 private theorem tokens_needed_to_empty {n : ℕ} {A : Finset ℕ} (hA : A.Nonempty)
     (i : Fin n) {p t : Fin n → ℕ}
@@ -45,7 +39,7 @@ private theorem tokens_needed_to_empty {n : ℕ} {A : Finset ℕ} (hA : A.Nonemp
   | @head p q hpq _ ih =>
     simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter] at hpq
     obtain ⟨S, ⟨-, -, hcard, hS⟩, rfl⟩ := hpq
-    have hsum := sum_after_add_card p S hS
+    have hsum := sum_slowANimAfter_add_card p S hS
     have hsize := Finset.min'_le A S.card hcard
     have hheight : p i ≤ slowANimAfter p S i + 1 := by
       unfold slowANimAfter
@@ -175,6 +169,32 @@ private theorem reduced_of_total {n : ℕ} {A : Finset ℕ} {a : ℕ} (ha : a �
 
 end slowANim_generalReduction
 
+/-- **NIRB criterion for reduced positions.** Let $A \subseteq \{1, \dots, n\}$ be nonempty with
+least element $a$, and let $p$ be a position of Slow $A$-Nim on $n$ stacks. Then $p$ is reduced
+if and only if $a \cdot M \le \sum_i p_i$, where $M$ is the largest stack height of $p$ (taken
+to be $0$ when $n = 0$).
+
+The source assumes $n \ge 3$; the statement here is made for every $n$.
+
+Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 4. -/
+public theorem slowANimReduced_iff_nirb (n : ℕ) (A : Finset ℕ)
+    (hA : A ⊆ Finset.Icc 1 n) (hAne : A.Nonempty) (p : Fin n → ℕ) :
+    SlowANimReduced A p ↔ A.min' hAne * Finset.univ.sup p ≤ ∑ i, p i := by
+  constructor
+  · intro hp
+    cases n with
+    | zero => simp
+    | succ n =>
+      obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ
+        ⟨(0 : Fin (n + 1)), Finset.mem_univ _⟩ p
+      obtain ⟨t, hpt, -, ht⟩ := hp i
+      rw [hi]
+      exact slowANim_generalReduction.tokens_needed_to_empty hAne i hpt ht
+  · intro h
+    have ha := Finset.min'_mem A hAne
+    exact slowANim_generalReduction.reduced_of_total ha (Finset.mem_Icc.mp (hA ha)).1 h
+
 /-- **General reduction lemma.** Let $A \subseteq \{1, \dots, n\}$ be nonempty with least element
 $a$, and let $p$ be a reduced position of Slow$A$-Nim $\mathrm{SN}(n, A)$ with largest stack
 height $M$ and total $\Sigma(p) = \sum_i p_i$. Let $S$ be a set of $\ell \in A$ stacks, each
@@ -215,7 +235,7 @@ public theorem slowANim_generalReduction (n : ℕ) (A : Finset ℕ)
   have hafter : (∑ i, q i) < a * Finset.univ.sup q :=
     lt_of_not_ge fun h => hnot (slowANim_generalReduction.reduced_of_total ha ha_pos h)
   have hsum : (∑ i, q i) + S.card = ∑ i, p i :=
-    slowANim_generalReduction.sum_after_add_card p S hSp
+    sum_slowANimAfter_add_card p S hSp
   have hstack (i : Fin n) : q i ≤ p i := by
     unfold q slowANimAfter
     split_ifs <;> omega
