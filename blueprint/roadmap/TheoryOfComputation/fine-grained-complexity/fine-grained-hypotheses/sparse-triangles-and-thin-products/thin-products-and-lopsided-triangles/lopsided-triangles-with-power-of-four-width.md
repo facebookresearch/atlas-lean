@@ -1,6 +1,6 @@
 # Lopsided triangle counting and detection at power-of-four widths
 
-On the restricted word RAM, for all thin lopsided inputs with 0–1 entries, $U=1$, and $D$ a power of four with $4\le D$ and $D^{18}\le N$, there are separate deterministic programs for counting and detection at all requested pairs. One common slope and time constant work for both programs; each runs in $O((N^2+|W|\sqrt D)\log^2 D/D^{1/18})$ time at every admissible word width.
+On the restricted word RAM, there are separate deterministic programs for counting and detection at all requested pairs, with one common slope and one common time constant, such that for every thin lopsided input with 0–1 entries, $U=1$, and $D$ a power of four with $4\le D$ and $D^{18}\le N$, each program runs in $O((N^2+|W|\sqrt D)\log^2 D/D^{1/18})$ time at every admissible word width.
 
 ## Remarks
 

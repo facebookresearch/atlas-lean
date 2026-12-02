@@ -1,6 +1,6 @@
 # Offline thin-product entry bound with saving $D^{0.063}$
 
-Let $1\le D$ and $D^{18}\le N$. For each natural $c$, there are one offline program on the restricted word RAM, slope and constant that, for any thin input with $U=N^c$ and any allowed list $W$, return the requested entries in $O(|W|D^{0.437}+N^2/D^{0.063})$ time.
+For each natural $c$, there are one offline program on the restricted word RAM, a slope and a constant that, for every thin input with $1\le D$, $D^{18}\le N$ and $U=N^c$ and every allowed list $W$, return the requested entries in $O(|W|D^{0.437}+N^2/D^{0.063})$ time.
 
 ## Remarks
 
