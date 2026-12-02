@@ -16,7 +16,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 # False discoveries of a bit-sliced Bloom filter index
 
 A bit-sliced Bloom filter index (BIGSI) stores, for each of `N` datasets, a Bloom filter of `m`
-bits built with the same `η` hash functions `A^k → {0, …, m - 1}` on the dataset's set of
+bits built with the same `η` hash functions `A^k → {0, …, m - 1}` on the dataset's finite set of
 distinct `k`-mers, as column `j` of an `m × N` bit matrix `B`. A `k`-mer `x` is reported present
 in dataset `j` when `B (h_t x) j` is set for every `t`. A query, given by its set `Q` of distinct
 `k`-mers, is reported present in `j` when all of its `k`-mers are (exact search), or when at least
@@ -48,8 +48,9 @@ a chosen fraction `θ` of them are (approximate search).
 ## References
 
 * P. Bradley, H. C. den Bakker, E. P. C. Rocha, G. McVean, Z. Iqbal, *Ultrafast search of all
-  deposited bacterial and viral genomic data*, Nature Biotechnology 37 (2019), 152–159, Online
-  Methods, sections "BIGSI construction and querying" and "Parameter choices".
+  deposited bacterial and viral genomic data*, Nature Biotechnology 37 (2019), 152–159: Results
+  (the description of the index, of its zero false-negative rate and of exact and inexact search)
+  and Online Methods, sections "BIGSI construction and querying" and "Parameter choices".
 -/
 
 @[expose] public section
@@ -284,8 +285,8 @@ private theorem optimum_formulas {N K L : ℕ} {p q : ℝ} (hN : 0 < N) (hL : 0 
 end ParameterChoice
 
 /-- **False discoveries of a bit-sliced Bloom filter index.** Let $A$ be an alphabet and let a
-bit-sliced Bloom filter index summarise $N$ datasets, with $k$-mer sets $S_j \subseteq A^k$, by
-Bloom filters of $m$ bits built with the same $\eta$ hash functions
+bit-sliced Bloom filter index summarise $N$ datasets, with finite $k$-mer sets
+$S_j \subseteq A^k$, by Bloom filters of $m$ bits built with the same $\eta$ hash functions
 $h_t : A^k \to \{0, \dots, m - 1\}$: column $j$ of the $m \times N$ bit matrix $B$ is the bit
 vector of the filter obtained by inserting the elements of $S_j$ into the empty filter with these
 hash functions. A $k$-mer $x$ is reported present in dataset $j$ when $B_{h_t(x), j} = 1$ for
@@ -318,8 +319,9 @@ of datasets $j \in D$ reported by exact search to contain the query. Then:
    $-\ln p / \ln 2 = -\ln(q_{\max} / N) / (L_{\min} \ln 2)$.
 
 Source: P. Bradley, H. C. den Bakker, E. P. C. Rocha, G. McVean, Z. Iqbal, *Ultrafast search of
-all deposited bacterial and viral genomic data*, Nature Biotechnology 37 (2019), 152–159, Online
-Methods, sections "BIGSI construction and querying" and "Parameter choices". -/
+all deposited bacterial and viral genomic data*, Nature Biotechnology 37 (2019), 152–159: Results
+(the description of the index, of its zero false-negative rate and of exact and inexact search)
+and Online Methods, sections "BIGSI construction and querying" and "Parameter choices". -/
 theorem falseDiscoveries_bound {A : Type u} {k m η N : ℕ} {Ω : Type v} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (h : Ω → Fin η → (Fin k → A) → Fin m)
     (S : Fin N → Finset (Fin k → A)) (Q : Finset (Fin k → A)) {p : ℝ} (hp0 : 0 ≤ p)
