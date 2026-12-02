@@ -24,10 +24,11 @@ explicit.
 ## References
 
 * Mihir Bellare, Anand Desai, Eron Jokipii, and Phillip Rogaway, *A Concrete Security Treatment of
-  Symmetric Encryption*, FOCS 1997, Section 2, Definition 1 (time and distinct oracle budgets),
-  and Section 3 (concrete reductions). This module uses the blueprint's common query cap and
-  the framework's absolute distinguishing advantage, not the source's bit-length budgets or
-  its particular accounting for code size and challenger time.
+  Symmetric Encryption: Analysis of the DES Modes of Operation*, FOCS 1997, Section 2,
+  Definition 1 (time and distinct oracle budgets), and Section 3 (concrete reductions). This
+  module uses the blueprint's common query cap and the framework's absolute distinguishing
+  advantage, not the source's bit-length budgets or its accounting for code size and challenger
+  time.
 * Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
   Sections 2.3.2–2.3.3 (negligibility and efficient interactive machines). The bridge here uses
   worst-case polynomial bounds, not the textbook's more general tail bound on running time.
@@ -39,7 +40,7 @@ namespace Cslib.Crypto.Framework
 
 universe u
 
-variable {A B K L : Type*} {P Q : PFunctor.{u, u}} {Smp Smp' : SampleFam.{u}}
+variable {A B K L X Y : Type*} {P Q : PFunctor.{u, u}} {Smp Smp' : SampleFam.{u}}
 
 local notation "queryCost(" kind ", " k ")" =>
   Sum.elim (fun _ => false) (fun a => decide (kind a = k))
@@ -47,37 +48,45 @@ local notation "queryCost(" kind ", " k ")" =>
 /-- **Concrete security.** For every adversary `a` that runs in time at most `t` in the fixed model
 (`runsWithin a t`) and makes at most `q` oracle calls of each kind along every path of `code a`,
 the absolute difference of the two experiments' probabilities of returning `true` is at most `ε`.
+The adversary code can return any type `X`; only the experiments' outcomes must be Boolean.
 The total classification `kind` labels oracle calls only, not private sampling. In particular, a
 zero query cap allows private draws but no oracle calls. If no adversary satisfies both caps, the
 security bound is vacuous. This is the two-experiment form of the resource accounting in Bellare,
 Desai, Jokipii, and Rogaway, Section 2, Definition 1. -/
 def ConcretelySecure [DecidableEq K] (G₀ G₁ : A → PMF Bool) (runsWithin : A → ℕ → Prop)
-    (code : A → (WithSample Smp P).FreeM Bool) (kind : P.A → K) (t q : ℕ) (ε : ℝ) : Prop :=
+    (code : A → (WithSample Smp P).FreeM X) (kind : P.A → K) (t q : ℕ) (ε : ℝ) : Prop :=
   ∀ a, runsWithin a t →
     (∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) →
     advantage (G₀ a) (G₁ a) ≤ ε
 
 variable [DecidableEq K] {G₀ G₁ : A → PMF Bool} {runsWithin : A → ℕ → Prop}
-  {code : A → (WithSample Smp P).FreeM Bool} {kind : P.A → K} {t q : ℕ} {ε : ℝ}
+  {code : A → (WithSample Smp P).FreeM X} {kind : P.A → K} {t q : ℕ} {ε : ℝ}
 
-/-- **Establishing a concrete security bound.** It suffices to bound the exact advantage for each
-adversary satisfying both the machine deadline and the separate cap for every oracle kind. -/
-theorem ConcretelySecure.of_bound
-    (h : ∀ a, runsWithin a t →
-      (∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) →
-      advantage (G₀ a) (G₁ a) ≤ ε) :
-    ConcretelySecure G₀ G₁ runsWithin code kind t q ε := h
-
-/-- **Applying a concrete security bound.** A specific adversary within both caps has advantage at
-most the specified error. -/
-theorem ConcretelySecure.bound (h : ConcretelySecure G₀ G₁ runsWithin code kind t q ε)
-    {a : A} (ht : runsWithin a t)
-    (hq : ∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) :
-    advantage (G₀ a) (G₁ a) ≤ ε := h a ht hq
+/-- **Excluding counterexamples.** A concrete security bound holds exactly when every adversary
+whose advantage strictly exceeds `ε` either misses the fixed machine deadline or exceeds the
+query cap for at least one oracle kind. -/
+theorem concretelySecure_iff_counterexamples_exceed_budget :
+    ConcretelySecure G₀ G₁ runsWithin code kind t q ε ↔
+      ∀ a, ε < advantage (G₀ a) (G₁ a) → ¬ runsWithin a t ∨
+        ∃ k, ¬ FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a) := by
+  classical
+  constructor
+  · intro h a hAdv
+    by_cases ht : runsWithin a t
+    · right
+      by_contra hq
+      push Not at hq
+      exact (not_lt_of_ge (h a ht hq)) hAdv
+    · exact .inl ht
+  · intro h a ht hq
+    by_contra hAdv
+    rcases h a (lt_of_not_ge hAdv) with htime | ⟨k, hkind⟩
+    · exact htime ht
+    · exact hkind (hq k)
 
 /-- **One oracle kind, query-only code.** Embedding code without sampling preserves exactly the
 original pathwise query bound: all oracle calls have the single kind `()`. -/
-theorem concrete_one_kind_embed {X : Type*} {c : P.FreeM X} {q : ℕ} :
+theorem concrete_one_kind_embed {c : P.FreeM X} {q : ℕ} :
     FreeM.CostBoundedWith (queryCost((fun _ : P.A => ()), ())) (fun _ _ => True) q
       (embed (Smp := Smp) c) ↔ FreeM.IsQueryBounded q c := by
   have hcost : queryCost((fun _ : P.A => ()), ()) =
@@ -104,7 +113,7 @@ into one within the given target time and per-kind query caps. If it bounds sour
 `f` of target advantage and `f` is monotone, a target bound `ε` gives the source bound `f ε`. -/
 theorem ConcretelySecure.of_reduction [DecidableEq L]
     {H₀ H₁ : B → PMF Bool} {targetTime : B → ℕ → Prop}
-    {targetCode : B → (WithSample Smp' Q).FreeM Bool} {targetKind : Q.A → L}
+    {targetCode : B → (WithSample Smp' Q).FreeM Y} {targetKind : Q.A → L}
     {t' q' : ℕ} (hB : ConcretelySecure H₀ H₁ targetTime targetCode targetKind t' q' ε)
     (red : A → B) {f : ℝ → ℝ} (hf : Monotone f)
     (hresources : ∀ a, runsWithin a t →
@@ -115,9 +124,9 @@ theorem ConcretelySecure.of_reduction [DecidableEq L]
       (∀ k, FreeM.CostBoundedWith (queryCost(kind, k)) (fun _ _ => True) q (code a)) →
       advantage (G₀ a) (G₁ a) ≤ f (advantage (H₀ (red a)) (H₁ (red a)))) :
     ConcretelySecure G₀ G₁ runsWithin code kind t q (f ε) :=
-  .of_bound fun a ht hq =>
+  fun a ht hq =>
     let ⟨ht', hq'⟩ := hresources a ht hq
-    (hadv a ht hq).trans (hf (hB.bound ht' hq'))
+    (hadv a ht hq).trans (hf (hB (red a) ht' hq'))
 
 /-- **Passing from concrete to asymptotic security.** Suppose each admissible family has a
 polynomial machine deadline and a polynomial common query cap (both holding for every `n`). If
@@ -125,10 +134,10 @@ for every pair of polynomial budgets the concrete bounds at those budgets have a
 error family, then the advantage of each admissible family is negligible. The negligible
 error family may depend on the chosen pair of polynomials. -/
 theorem ConcretelySecure.asymptoticallySecure
-    {Adv Kind : ℕ → Type*} {Sig : ℕ → PFunctor.{u, u}} {Samples : ℕ → SampleFam.{u}}
+    {Adv Kind Result : ℕ → Type*} {Sig : ℕ → PFunctor.{u, u}} {Samples : ℕ → SampleFam.{u}}
     [∀ n, DecidableEq (Kind n)] {G₀ G₁ : (n : ℕ) → Adv n → PMF Bool}
     {runsWithin : (n : ℕ) → Adv n → ℕ → Prop}
-    {code : (n : ℕ) → Adv n → (WithSample (Samples n) (Sig n)).FreeM Bool}
+    {code : (n : ℕ) → Adv n → (WithSample (Samples n) (Sig n)).FreeM (Result n)}
     {kind : (n : ℕ) → (Sig n).A → Kind n} {Admissible : ((n : ℕ) → Adv n) → Prop}
     (hconcrete : ∀ pt pq : Polynomial ℕ, ∃ ε : ℕ → ℝ, NegligibleAdv ε ∧
       ∀ n, ConcretelySecure (G₀ n) (G₁ n) (runsWithin n) (code n) (kind n)
@@ -142,6 +151,6 @@ theorem ConcretelySecure.asymptoticallySecure
   obtain ⟨pt, ht⟩ := htime a ha
   obtain ⟨pq, hq⟩ := hquery a ha
   obtain ⟨ε, hε, h⟩ := hconcrete pt pq
-  exact hε.mono fun n => (h n).bound (ht n) (hq n)
+  exact hε.mono fun n => h n (a n) (ht n) (hq n)
 
 end Cslib.Crypto.Framework

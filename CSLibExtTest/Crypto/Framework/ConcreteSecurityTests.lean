@@ -18,11 +18,11 @@ open Cslib.Crypto.Framework Cslib.Probability.PMF
 private abbrev Signature := OracleSig Bool Unit
 private noncomputable abbrev Samples : SampleFam.{0} := coinFam (PMF.pure ())
 private noncomputable abbrev SigWithSample := WithSample Samples Signature
-private noncomputable abbrev Program := SigWithSample.FreeM Bool
+private noncomputable abbrev Program := SigWithSample.FreeM (Bool × Unit)
 
 private def code (second : Bool) : Program :=
   .liftBind (.inl PUnit.unit) fun _ =>
-    .liftBind (.inr false) fun _ => .liftBind (.inr second) fun _ => .pure true
+    .liftBind (.inr false) fun _ => .liftBind (.inr second) fun _ => .pure (true, ())
 
 private def counts (kind : Bool) : SigWithSample.A → Bool :=
   Sum.elim (fun _ => false) (fun q => decide (q = kind))
@@ -38,12 +38,12 @@ private theorem mixed_cap (k : Bool) : Cap(k, 1, code true) := by
     intro _
     apply (FreeM.costBoundedWith_liftBind_of_free (Q := SigWithSample) (a := .inr true) rfl 0).2
     intro _
-    exact (FreeM.costBoundedWith_pure' 0 true).2 trivial
+    exact (FreeM.costBoundedWith_pure' 0 (true, ())).2 trivial
   · apply (FreeM.costBoundedWith_liftBind_of_free (Q := SigWithSample) (a := .inr false) rfl 1).2
     intro _
     apply (FreeM.costBoundedWith_liftBind_of_costly (Q := SigWithSample) (a := .inr true) rfl 0).2
     intro _
-    exact (FreeM.costBoundedWith_pure' 0 true).2 trivial
+    exact (FreeM.costBoundedWith_pure' 0 (true, ())).2 trivial
 
 private theorem repeated_over_cap : ¬ Cap(false, 1, code false) := by
   intro h
@@ -64,23 +64,28 @@ private def timeWithin (slow : Bool) (t : ℕ) : Prop := (if slow then 4 else 3)
 private def mixedCode (_ : Bool) := code true
 
 example : ConcretelySecure leftGame rightGame timeWithin mixedCode id 2 1 0 :=
-  .of_bound fun a ht _ => by cases a <;> simp [timeWithin] at ht
+  concretelySecure_iff_counterexamples_exceed_budget.mpr fun a _ =>
+    .inl (by cases a <;> simp [timeWithin])
 
 example : ¬ ConcretelySecure leftGame rightGame timeWithin mixedCode id 3 1 (1 / 2) := by
   intro h
-  have h' := h.bound (a := false) (by simp [timeWithin]) (fun k => mixed_cap k)
-  rw [exact_gap] at h'
-  norm_num at h'
+  have h' := concretelySecure_iff_counterexamples_exceed_budget.mp h false
+    (by rw [exact_gap]; norm_num)
+  rcases h' with ht | ⟨k, hq⟩
+  · exact ht (by simp [timeWithin])
+  · exact hq (mixed_cap k)
 
 -- A fast adversary with an over-budget query kind does not enter the security bound.
 example : ConcretelySecure leftGame rightGame timeWithin (fun _ => code false) id 3 1 0 :=
-  .of_bound fun _ _ hq => (repeated_over_cap (hq false)).elim
+  concretelySecure_iff_counterexamples_exceed_budget.mpr fun _ _ =>
+    .inr ⟨false, repeated_over_cap⟩
 
 -- Client: a bound at the exact gap is enough for either adversary, but it is not negligible.
 example : ConcretelySecure leftGame rightGame timeWithin mixedCode id 4 1 1 ∧
     ¬ NegligibleAdv (fun _ => advantage (leftGame false) (rightGame false)) := by
   constructor
-  · exact .of_bound fun a _ _ => (exact_gap a).le
+  · exact concretelySecure_iff_counterexamples_exceed_budget.mpr fun a h =>
+      (not_lt_of_ge (exact_gap a).le h).elim
   · simpa only [exact_gap] using not_negligibleAdv_const (δ := 1) (by norm_num)
 
 end Cslib.Crypto.FrameworkTests
