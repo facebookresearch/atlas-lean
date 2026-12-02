@@ -65,7 +65,7 @@ private theorem isMinimum_of_antipodal {S : Finset Plane}
     (hS : ∀ s ∈ S, dist s unitDisk.center ≤ unitDisk.radius) {x y : ℝ}
     (hxy : x ^ 2 + y ^ 2 = 1) (h₁ : point x y ∈ S) (h₂ : point (-x) (-y) ∈ S) :
     unitDisk.IsMinimum S ∅ := by
-  refine (EnclosingDisk.isMinimum_iff ⟨_, h₁⟩).2 ⟨⟨hS, by simp⟩, fun u => ?_⟩
+  refine (EnclosingDisk.isMinimum_empty_iff ⟨_, h₁⟩).2 ⟨⟨hS, by simp⟩, fun u => ?_⟩
   rcases le_total (x * u 0 + y * u 1) 0 with h | h
   · exact ⟨_, h₁, dist_center hxy, by rw [inner_point]; exact h⟩
   · refine ⟨_, h₂, dist_center (by rw [neg_sq, neg_sq]; exact hxy), ?_⟩
@@ -168,7 +168,7 @@ private theorem equilateral_isMinimum : unitDisk.IsMinimum equilateral ∅ := by
     · exact dist_center (by norm_num)
     · exact dist_center (by rw [sqrt_three_sq]; norm_num)
     · exact dist_center (by rw [neg_sq, sqrt_three_sq]; norm_num)
-  refine (EnclosingDisk.isMinimum_iff ⟨point 1 0, by simp [equilateral]⟩).2
+  refine (EnclosingDisk.isMinimum_empty_iff ⟨point 1 0, by simp [equilateral]⟩).2
     ⟨⟨fun s hs => (hS s hs).le, by simp⟩, fun u => ?_⟩
   -- The three vertices sum to the centre, so their inner products with `u` sum to zero.
   by_cases h₁ : u 0 ≤ 0
