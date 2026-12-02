@@ -22,8 +22,10 @@ independent noise `ε_v` of mean `0` and variance `σ_v²`, and fixing the law o
 `M_o` gives an *equilibrium state*. For two states `P` and `Q` and the mean changes
 `Δ_v = E M_v^(P) - E M_v^(Q)`, a pair of genes `v, w` is an *expected link* when
 `Δ_v * Δ_w * cov(M_v^(P), M_w^(P)) > 0` and `Δ_v * Δ_w * cov(M_v^(Q), M_w^(Q)) > 0`, and an
-*unexpected link* otherwise. Their Lemma 1 says that small enough noise leaves no unexpected link
-between genes that depend on the root.
+*unexpected link* otherwise. Their Lemma 1 says that small enough noise leaves no unexpected
+links. It is stated without hypotheses; the claim here adds those that it needs: the two states'
+root means differ, their root variances are positive, and the pair `v, w` has `a_v * a_w ≠ 0`
+(both genes depend on the root).
 
 ## Encoding
 
@@ -46,9 +48,10 @@ between genes that depend on the root.
 
 * `IsEquilibriumState`: an equilibrium state of the network.
 * `low_noise_no_unexpected_correlations`: the expansion `M_v = a_v M_o + η_v` with its moments,
-  the claim (there is `σ₀ > 0` such that noise variances below `σ₀²` in both states make every
-  pair `v, w` with `a_v * a_w ≠ 0` an expected link), and the factor two of the error estimate in
-  its idealized form.
+  the claim (for two states whose root means differ and whose root variances are positive, there
+  is `σ₀ > 0` such that noise variances below `σ₀²` in both states make every pair `v, w` with
+  `a_v * a_w ≠ 0` an expected link), and the factor two of the error estimate in its idealized
+  form.
 
 Its parts are also stated on their own: for one state by `IsEquilibriumState.noise_eq`,
 `IsEquilibriumState.indepFun_noise`, `IsEquilibriumState.integral_expression`,
@@ -62,7 +65,8 @@ of the network; and the error estimate by `integral_twice_unexpected_proportion`
 
 * A. Yambartsev, M. A. Perlin, Y. Kovchegov, N. Shulzhenko, K. L. Mine, X. Dong and A. Morgun,
   *Unexpected links reflect the noise in networks*, Biology Direct 11 (2016), 52: Eq. (1), the
-  Definition and Lemma 1; Additional file 1, Sections II.1 and II.3.
+  Definition and Lemma 1; Additional file 1, Sections II.1 and II.3 (the main text cites the
+  latter as Section III.3).
 * S. Wright, *The method of path coefficients*, Ann. Math. Statist. 5 (1934), 161–215.
 -/
 
@@ -74,9 +78,11 @@ namespace Domains.Biology.Omics.UnexpectedCorrelations
 
 variable {n : ℕ}
 
-/-- **Equilibrium state of a linear regulatory network.** Let the genes be `Fin n`, let `B` be the
-weight matrix of the network (`B v u` is the weight `c_uv` of the edge `u → v`, and `0` when there
-is no such edge) and let `o` be its root. An equilibrium state on a probability space `(Ω, μ)` is
+/-- **Equilibrium state of a linear regulatory network.** Let the genes be `Fin n`, let `B` be any
+real matrix, read as the weights of the network (`B v u` is the weight `c_uv` of the edge `u → v`,
+and `0` when there is no such edge), and let `o` be any gene, read as the root; the definition
+asks neither that `B` be acyclic nor that `o` have no parents. An equilibrium state on a
+probability space `(Ω, μ)` is
 given by exogenous variables `e : Fin n → Ω → ℝ` and expression levels `M : Fin n → Ω → ℝ` such
 that
 
@@ -275,9 +281,9 @@ section Claim
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : Matrix (Fin n) (Fin n) ℝ} {o : Fin n} {e M : Fin n → Ω → ℝ} {W : Fin n → Fin n → ℝ}
 
--- In one state, `(W o v * D) * (W o w * D) * cov(M v, M w) > 0` once the noise variances are at
--- most `s / (L + 1)`, where `s ≤ Var(M o)` and `L` bounds the ratio of the noise coefficient to
--- `|W o v * W o w|`.
+-- In one state, `(W o v * D) * (W o w * D) * cov(M v, M w) > 0` when `D ≠ 0`, `0 < s ≤ Var(M o)`,
+-- `0 ≤ L`, `W o v * W o w ≠ 0`, `∑ u ≠ o, |W u v| * |W u w| ≤ |W o v * W o w| * L` and every
+-- noise variance is at most `s / (L + 1)`.
 private theorem mul_covariance_pos (h : IsEquilibriumState B o μ e M)
     (hB : ∀ v u, v ≤ u → B v u = 0) (ho : ∀ u, B o u = 0)
     (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p) {D L s : ℝ} (hD : D ≠ 0)
@@ -393,9 +399,11 @@ theorem IsEquilibriumState.mul_covariance_eq' (hQ : IsEquilibriumState B o μQ e
 
 end TwoStates
 
--- The claim: for root variances `sP, sQ > 0` there is a noise threshold `σ₀ > 0` below which every
--- pair of genes with `a_v * a_w ≠ 0` is an expected link. Here `σ₀ ^ 2 = min sP sQ / (L + 1)`,
--- where `L = ∑ v, ∑ w, (∑ u ≠ o, |W u v| * |W u w|) / |W o v * W o w|`.
+-- The claim: for root variances `sP, sQ > 0` there is a noise threshold `σ₀ > 0` such that, for
+-- two states with `μP[MP o] ≠ μQ[MQ o]`, `Var[MP o; μP] = sP` and `Var[MQ o; μQ] = sQ`, noise
+-- variances below `σ₀ ^ 2` in both states make every pair of genes with `a_v * a_w ≠ 0` an
+-- expected link. Here `σ₀ ^ 2 = min sP sQ / (L + 1)`, where
+-- `L = ∑ v, ∑ w, (∑ u ≠ o, |W u v| * |W u w|) / |W o v * W o w|`.
 theorem exists_noise_threshold {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ v u, v ≤ u → B v u = 0)
     {o : Fin n} (ho : ∀ u, B o u = 0) {W : Fin n → Fin n → ℝ}
     (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p) {sP sQ : ℝ}
@@ -475,11 +483,12 @@ has mean `0`. For two states `P` and `Q`, write `Δ_v = μP[MP v] - μQ[MQ v]`.
 
 Source: A. Yambartsev, M. A. Perlin, Y. Kovchegov, N. Shulzhenko, K. L. Mine, X. Dong and
 A. Morgun, *Unexpected links reflect the noise in networks*, Biology Direct 11 (2016), 52. Their
-Eq. (1), Definition and Lemma 1 give the model, the expected links and the claim of part 3, with
-the hypotheses `Δ_o ≠ 0`, positive root variances and `a_v * a_w ≠ 0` left implicit; their
-Additional file 1, Section II.1, proves the lemma from the formulas of parts 1 and 2 (its
-formulas (6), (7), (8) and (10)), and Section II.3 argues for the factor two of part 4, which
-part 4 states under its idealized hypotheses. -/
+Eq. (1), Definition and Lemma 1 give the model, the expected links and the claim of part 3; they
+state Lemma 1 without the hypotheses `Δ_o ≠ 0`, positive root variances and `a_v * a_w ≠ 0`,
+which it needs and part 3 adds. Their Additional file 1, Section II.1, proves the lemma from the
+formulas of parts 1 and 2 (its formulas (6), (7), (8) and (10)), and Section II.3 (which the main
+text cites as Section III.3) argues for the factor two of part 4, which part 4 states under its
+idealized hypotheses. -/
 theorem low_noise_no_unexpected_correlations {B : Matrix (Fin n) (Fin n) ℝ}
     (hB : ∀ v u, v ≤ u → B v u = 0) {o : Fin n} (ho : ∀ u, B o u = 0)
     {W : Fin n → Fin n → ℝ} (hW : ∀ u v, W u v = ∑ p ∈ increasingPaths u v, pathWeight B p) :
