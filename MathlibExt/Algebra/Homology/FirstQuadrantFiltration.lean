@@ -65,12 +65,21 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
   · let i' : Fin (p + 1) := ⟨i, hi⟩
     let e := ComplexShape.embeddingDownNatInitialSegment p
     have he : e.f i' = i := rfl
+    let hST : K.stupidTrunc e = K.firstStupidTrunc p := rfl
+    let hPT : (K.firstStupidTrunc p).total (ComplexShape.down ℕ) =
+        K.partialTotal p := rfl
+    let inc : ((K.stupidTrunc e).X i).X j ⟶ (K.partialTotal p).X n :=
+      eqToHom (congrArg (fun L => (L.X i).X j) hST) ≫
+        (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i j n hij ≫
+        eqToHom (congrArg (fun L => L.X n) hPT)
+    have hcoord : K.partialTotalComponent p i' j n hij =
+        (K.stupidTruncXIso e he).inv.f j ≫ inc := by
+      rfl
     apply (cancel_epi ((K.stupidTruncXIso e he).inv.f j)).1
     have hc := h i' j hij
-    unfold partialTotalComponent at hc
-    dsimp only at hc
-    simpa only [firstStupidTrunc, partialTotal, e, i', eqToHom_refl,
-      Category.id_comp, Category.comp_id, Category.assoc] using hc
+    rw [hcoord] at hc
+    dsimp only [inc, hST, hPT] at hc
+    simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using hc
   · have hz : IsZero (((K.firstStupidTrunc p).X i).X j) := by
       apply (HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_isZero
       apply K.isZero_stupidTrunc_X (ComplexShape.embeddingDownNatInitialSegment p)
