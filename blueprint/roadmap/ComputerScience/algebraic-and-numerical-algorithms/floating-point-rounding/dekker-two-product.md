@@ -8,13 +8,14 @@ returns floating-point numbers $x$ and $y$ with
 
 $$ab = x + y$$
 
-exactly, where $x = \mathrm{fl}(ab)$ and $y = ab - \mathrm{fl}(ab)$ is its rounding error, and $x$ and $y$ are nonoverlapping and moreover nonadjacent, in the sense of the [Veltkamp splitting](veltkamp-splitting.md) page (zero overlaps no number; for $a = b = 1$, $(x, y) = (1, 0)$). (With any other rule for breaking ties between the two nearest floating-point numbers, the identity and nonoverlap still hold; nonadjacency uses ties to even.) Every product and subtraction after the first is exact; the algorithm uses only additions and multiplications, in contrast with the [error-free product via a fused multiply-add](error-free-transformation-of-a-product-via-fused-multiply-ad.md), which computes $y = \mathrm{fl}(ab - x)$ in one operation.
+exactly, where $x = \mathrm{fl}(ab)$ and $y = ab - \mathrm{fl}(ab)$ is its rounding error, and $x$ and $y$ are nonoverlapping and moreover nonadjacent, in the sense of the [Nonoverlapping floating-point expansion](floating-point-expansions/nonoverlapping-expansion.md) page (zero overlaps no number; for $a = b = 1$, $(x, y) = (1, 0)$). (With any other rule for breaking ties between the two nearest floating-point numbers, the identity and nonoverlap still hold; nonadjacency uses ties to even.) Every product and subtraction after the first is exact; the algorithm uses only additions and multiplications, in contrast with the [error-free product via a fused multiply-add](error-free-transformation-of-a-product-via-fused-multiply-ad.md), which computes $y = \mathrm{fl}(ab - x)$ in one operation.
 
 ## Depends on
 
 - [Binary floating-point numbers](is-float.md)
 - [Round to nearest, ties to even](fl.md)
 - [Veltkamp splitting of a floating-point number](veltkamp-splitting.md)
+- [Nonoverlapping floating-point expansion](floating-point-expansions/nonoverlapping-expansion.md)
 
 ## Proof depends on
 
