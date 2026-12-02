@@ -19,6 +19,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import MathlibExt.Analysis.LaplaceTransform.BasicProperties
 import MathlibExt.Analysis.LaplaceTransform.CausalConvolution
 import MathlibExt.Analysis.LaplaceTransform.Derivative
 import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
@@ -249,10 +250,11 @@ private theorem isRoot_charpoly_jordan_blocks {k : ℕ} (d : Fin k → ℕ) (z :
   have hq := congrFun hv q
   simp [v] at hq
 
-/-- Every real exponent strictly above the real parts of all eigenvalues of a complex matrix
-admits a uniform bound `M * Real.exp (α * t)` for `‖exp (t • A)‖` on `t ≥ 0`, with `M ≥ 1`.
-The eigenvalues are expressed as roots of the characteristic polynomial. -/
-theorem exists_norm_matrixExp_le (A : Matrix n n ℂ) {α : ℝ}
+/-- For a finite complex square matrix `A`, if every eigenvalue has real part strictly less
+than `α`, then `‖exp (t • A)‖ ≤ M exp (αt)` for all `t ≥ 0` and some `M ≥ 1`. The norm is
+the operator norm induced by the vector supremum norm, and eigenvalues are the roots of the
+characteristic polynomial. -/
+theorem _root_.Matrix.exists_norm_exp_smul_le (A : Matrix n n ℂ) {α : ℝ}
     (hα : ∀ z : ℂ, A.charpoly.IsRoot z → z.re < α) :
     ∃ M : ℝ, 1 ≤ M ∧ ∀ t : ℝ, 0 ≤ t →
       ‖NormedSpace.exp (t • A)‖ ≤ M * Real.exp (α * t) := by
@@ -333,24 +335,6 @@ private theorem hasLaplace_map [CompleteSpace E] [CompleteSpace F] (L : E →L[�
     unfold laplace
     simpa only [Function.comp_apply, map_smul] using L.integral_comp_comm hi
 
-private theorem hasLaplace_add [CompleteSpace E] {f g : ℝ → E} {s : ℂ} {v w : E}
-    (hf : HasLaplace f s v) (hg : HasLaplace g s w) :
-    HasLaplace (fun t ↦ f t + g t) s (v + w) := by
-  obtain ⟨hf, hv⟩ := hf
-  obtain ⟨hg, hw⟩ := hg
-  unfold LaplaceConvergent at hf hg
-  constructor
-  · unfold LaplaceConvergent
-    have heq : (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) • (f t + g t)) =
-        (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) • f t) +
-          (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) • g t) := by
-      funext t
-      exact smul_add _ _ _
-    rw [heq]
-    exact hf.add hg
-  · rw [← hv, ← hw]
-    simpa only [laplace, smul_add] using integral_add hf hg
-
 private theorem hasLaplace_congr_Ioi {f g : ℝ → E} {s : ℂ} {v : E}
     (hf : HasLaplace f s v) (hfg : EqOn f g (Ioi 0)) : HasLaplace g s v := by
   have heq : (fun t : ℝ ↦ Complex.exp (-s * (t : ℂ)) • f t) =ᵐ[volume.restrict (Ioi 0)]
@@ -361,14 +345,19 @@ private theorem hasLaplace_congr_Ioi {f g : ℝ → E} {s : ℂ} {v : E}
 
 end Linearity
 
+private theorem nonneg_of_norm_le_exp_on_nonneg {E : Type*} [SeminormedAddCommGroup E]
+    {f : ℝ → E} {M α : ℝ} (h : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ M * Real.exp (α * t)) :
+    0 ≤ M := by
+  simpa only [mul_zero, Real.exp_zero, mul_one] using (norm_nonneg (f 0)).trans (h 0 le_rfl)
+
 private theorem continuous_matrixExp_smul (A : Matrix n n ℂ) :
     Continuous (fun t : ℝ ↦ NormedSpace.exp (t • A)) :=
   NormedSpace.exp_continuous.comp (continuous_id.smul continuous_const)
 
-/-- If `‖exp (t • A)‖ ≤ M exp (αt)` for `t ≥ 0` and `M ≥ 1`, the Laplace integral of the matrix
-exponential converges absolutely for `s.re > α`. Its value is the inverse of the invertible
-matrix `sI - A`. The derivative rule first gives a right inverse, without assuming invertibility. -/
-theorem hasLaplace_matrixExp (A : Matrix n n ℂ) {M α : ℝ} (hM : 1 ≤ M)
+/-- Suppose `‖exp (t • A)‖ ≤ M exp (αt)` for all `t ≥ 0` in the operator norm induced by the
+vector supremum norm. For `s.re > α`, `sI - A` is invertible and the absolutely convergent
+Laplace transform of `t ↦ exp (t • A)` is `(sI - A)⁻¹`. -/
+theorem hasLaplace_matrixExp (A : Matrix n n ℂ) {M α : ℝ}
     (hA : ∀ t : ℝ, 0 ≤ t → ‖NormedSpace.exp (t • A)‖ ≤ M * Real.exp (α * t))
     {s : ℂ} (hs : α < s.re) :
     IsUnit (s • (1 : Matrix n n ℂ) - A) ∧
@@ -376,7 +365,7 @@ theorem hasLaplace_matrixExp (A : Matrix n n ℂ) {M α : ℝ} (hM : 1 ≤ M)
   let F (t : ℝ) := NormedSpace.exp (t • A)
   have hF : Continuous F := continuous_matrixExp_smul A
   let M' := max M (‖A‖ * M)
-  have hM' : 0 ≤ M' := (zero_le_one.trans hM).trans (le_max_left _ _)
+  have hM' : 0 ≤ M' := (nonneg_of_norm_le_exp_on_nonneg hA).trans (le_max_left _ _)
   have hbounds (t : ℝ) (ht : 0 ≤ t) :
       ‖F t‖ ≤ M' * Real.exp (α * t) ∧ ‖A * F t‖ ≤ M' * Real.exp (α * t) := by
     refine ⟨(hA t ht).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_nonneg _)), ?_⟩
@@ -409,26 +398,31 @@ private def mulVecBilinear : Matrix n m ℂ →L[ℂ] (m → ℂ) →L[ℂ] (n �
   rw [one_mul]
   exact ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) (Matrix.linfty_opNorm_mulVec A)
 
-/-- The variation-of-constants state with initial value `x₀` and input `u`. Only the restriction
-of this function to nonnegative times is used. -/
-def stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀ : n → ℂ)
+/-- For nonnegative time `t`, the state of a linear system with state matrix `A`, input
+matrix `B`, initial state `x₀` and input `u` is
+$x(t) = e^{tA} x_0 + \int_0^t e^{(t-\tau)A} (B u(\tau))\,d\tau$.
+The integral is the interval Bochner integral. -/
+def _root_.ControlTheory.stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀ : n → ℂ)
     (u : ℝ → m → ℂ) (t : ℝ) : n → ℂ :=
   NormedSpace.exp (t • A) *ᵥ x₀ +
     ∫ τ in 0..t, NormedSpace.exp ((t - τ) • A) *ᵥ (B *ᵥ u τ)
 
-/-- For a locally integrable input with exponential bound `K exp (βt)`, the state satisfies the
-exact bound `M * (‖x₀‖ + K * ‖B‖ * t) * exp (max α β * t)` on `t ≥ 0`. Here `M exp (αt)` bounds
-`‖exp (t • A)‖`, `M ≥ 1` and `K ≥ 0`. -/
-theorem norm_stateResponse_le (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀ : n → ℂ)
-    {u : ℝ → m → ℂ} {M α K β : ℝ} (hM : 1 ≤ M)
+/-- Use the vector supremum norm and its induced matrix operator norm. Let `u` be locally
+Bochner integrable on `[0, ∞)`, and suppose that `‖exp (r • A)‖ ≤ M exp (αr)` and
+`‖u r‖ ≤ K exp (βr)` for all `r ≥ 0`. Then the variation-of-constants state at each `t ≥ 0`
+has norm at most `M * (‖x₀‖ + K * ‖B‖ * t) * exp (max α β * t)`. -/
+theorem _root_.ControlTheory.norm_stateResponse_le (A : Matrix n n ℂ) (B : Matrix n m ℂ)
+    (x₀ : n → ℂ) {u : ℝ → m → ℂ} {M α K β : ℝ}
     (hA : ∀ r : ℝ, 0 ≤ r → ‖NormedSpace.exp (r • A)‖ ≤ M * Real.exp (α * r))
-    (hK : 0 ≤ K) (hu : LocallyIntegrableOn u (Ici 0))
+    (hu : LocallyIntegrableOn u (Ici 0))
     (hU : ∀ r : ℝ, 0 ≤ r → ‖u r‖ ≤ K * Real.exp (β * r)) {t : ℝ} (ht : 0 ≤ t) :
-    ‖stateResponse A B x₀ u t‖ ≤ M * (‖x₀‖ + K * ‖B‖ * t) * Real.exp (max α β * t) := by
+    ‖ControlTheory.stateResponse A B x₀ u t‖ ≤
+      M * (‖x₀‖ + K * ‖B‖ * t) * Real.exp (max α β * t) := by
   let γ := max α β
   let g (τ : ℝ) := NormedSpace.exp ((t - τ) • A) *ᵥ (B *ᵥ u τ)
   let Q := M * K * ‖B‖ * Real.exp (γ * t)
-  have hM₀ : 0 ≤ M := zero_le_one.trans hM
+  have hM₀ := nonneg_of_norm_le_exp_on_nonneg hA
+  have hK := nonneg_of_norm_le_exp_on_nonneg hU
   have hbound (τ : ℝ) (hτ : τ ∈ Ioc 0 t) : ‖g τ‖ ≤ Q := by
     have hτ₀ : 0 ≤ τ := hτ.1.le
     have hdiff : 0 ≤ t - τ := sub_nonneg.mpr hτ.2
@@ -498,16 +492,19 @@ private theorem locallyIntegrable_indicator_Ici {E : Type*} [NormedAddCommGroup 
   apply (integrable_indicator_iff measurableSet_Ici).2
   simpa only [IntegrableOn, Measure.restrict_restrict measurableSet_Ici, inter_comm] using hi
 
-/-- For `s.re > max α β`, the input and the variation-of-constants state have absolutely
-convergent Laplace transforms. The state transform is `(sI - A)⁻¹ (x₀ + B û(s))` for any initial
-value, not just for a state initially at rest. -/
+/-- Use the vector supremum norm and its induced matrix operator norm. Let `u` be locally
+Bochner integrable on `[0, ∞)`, and suppose that `‖exp (t • A)‖ ≤ M exp (αt)` and
+`‖u t‖ ≤ K exp (βt)` for all `t ≥ 0`. If `s.re > max α β`, the input and the
+variation-of-constants state have absolutely convergent Laplace transforms, and the state
+transform is `(sI - A)⁻¹ (x₀ + B û(s))` for arbitrary initial state `x₀`. -/
 theorem hasLaplace_stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀ : n → ℂ)
-    {u : ℝ → m → ℂ} {M α K β : ℝ} (hM : 1 ≤ M)
+    {u : ℝ → m → ℂ} {M α K β : ℝ}
     (hA : ∀ t : ℝ, 0 ≤ t → ‖NormedSpace.exp (t • A)‖ ≤ M * Real.exp (α * t))
-    (hK : 0 ≤ K) (hu : LocallyIntegrableOn u (Ici 0))
+    (hu : LocallyIntegrableOn u (Ici 0))
     (hU : ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (β * t))
     {s : ℂ} (hs : max α β < s.re) :
-    LaplaceConvergent u s ∧ HasLaplace (stateResponse A B x₀ u) s
+    LaplaceConvergent u s ∧
+      HasLaplace (ControlTheory.stateResponse A B x₀ u) s
       ((s • (1 : Matrix n n ℂ) - A)⁻¹ *ᵥ (x₀ + B *ᵥ laplace u s)) := by
   let R := (s • (1 : Matrix n n ℂ) - A)⁻¹
   let F (t : ℝ) := NormedSpace.exp (t • A)
@@ -516,9 +513,10 @@ theorem hasLaplace_stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀
   let V (t : ℝ) := B *ᵥ U t
   let _ : IsNormableSpace ℂ (Matrix n n ℂ) := inferInstanceAs (IsNormableSpace ℂ (n → n → ℂ))
   let L := (mulVecBilinear (n := n) (m := n)).flip
+  have hK := nonneg_of_norm_le_exp_on_nonneg hU
   have huL := laplaceConvergent_of_norm_le_exp u β K
     (hu.mono_set Ioi_subset_Ici_self).aestronglyMeasurable hK hU ((le_max_right α β).trans_lt hs)
-  have hFL : HasLaplace F s R := (hasLaplace_matrixExp A hM hA ((le_max_left α β).trans_lt hs)).2
+  have hFL : HasLaplace F s R := (hasLaplace_matrixExp A hA ((le_max_left α β).trans_lt hs)).2
   have hEL : HasLaplace E s R := hasLaplace_congr_Ioi hFL fun _ ht ↦
     (indicator_of_mem (Ioi_subset_Ici_self ht) F).symm
   have hUL : HasLaplace U s (laplace u s) := hasLaplace_congr_Ioi ⟨huL, rfl⟩ fun _ ht ↦
@@ -539,7 +537,7 @@ theorem hasLaplace_stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀
     change B *ᵥ U t = 0
     rw [show U t = 0 from indicator_of_notMem (notMem_Ici.mpr ht) _, Matrix.mulVec_zero]
   let N := max (‖B‖ * K) M
-  have hN : 0 ≤ N := (zero_le_one.trans hM).trans (le_max_right _ _)
+  have hN : 0 ≤ N := (nonneg_of_norm_le_exp_on_nonneg hA).trans (le_max_right _ _)
   have hcommon : ∀ᵐ t ∂volume.restrict (Ici 0),
       ‖V t‖ ≤ N * Real.exp (max α β * t) ∧ ‖E t‖ ≤ N * Real.exp (max α β * t) := by
     filter_upwards [ae_restrict_mem measurableSet_Ici] with t ht
@@ -565,7 +563,9 @@ theorem hasLaplace_stateResponse (A : Matrix n n ℂ) (B : Matrix n m ℂ) (x₀
       (R *ᵥ (B *ᵥ laplace u s)) := hconv
   refine ⟨huL, ?_⟩
   rw [Matrix.mulVec_add]
-  apply hasLaplace_congr_Ioi (hasLaplace_add hhom hconv')
+  have hadd := _root_.hasLaplace_add hhom.1 hconv'.1
+  rw [hhom.2, hconv'.2] at hadd
+  apply hasLaplace_congr_Ioi hadd
   intro t ht
   have hct : posConvolution V E (L.bilinearRestrictScalars ℝ) volume t =
       ∫ τ in 0..t, F (t - τ) *ᵥ (B *ᵥ u τ) := by
@@ -585,21 +585,30 @@ the state and input transforms converge absolutely. -/
 theorem hasLaplace_matrix_output (C : Matrix p n ℂ) (D : Matrix p m ℂ)
     {x : ℝ → n → ℂ} {u : ℝ → m → ℂ} {s : ℂ}
     (hx : LaplaceConvergent x s) (hu : LaplaceConvergent u s) :
-    HasLaplace (fun t ↦ C *ᵥ x t + D *ᵥ u t) s (C *ᵥ laplace x s + D *ᵥ laplace u s) :=
-  hasLaplace_add (hasLaplace_map (mulVecCLM C) ⟨hx, rfl⟩)
-    (hasLaplace_map (mulVecCLM D) ⟨hu, rfl⟩)
+    HasLaplace (fun t ↦ C *ᵥ x t + D *ᵥ u t) s (C *ᵥ laplace x s + D *ᵥ laplace u s) := by
+  have hCx : HasLaplace (fun t ↦ C *ᵥ x t) s (C *ᵥ laplace x s) :=
+    hasLaplace_map (mulVecCLM C) ⟨hx, rfl⟩
+  have hDu : HasLaplace (fun t ↦ D *ᵥ u t) s (D *ᵥ laplace u s) :=
+    hasLaplace_map (mulVecCLM D) ⟨hu, rfl⟩
+  have hsum := _root_.hasLaplace_add hCx.1 hDu.1
+  rw [hCx.2, hDu.2] at hsum
+  exact hasLaplace_congr_Ioi hsum (fun t _ ↦ Pi.add_apply _ _ t)
 
-/-- With zero initial state, the output transform is the transfer matrix `C (sI - A)⁻¹ B + D`
-applied to the input transform. -/
+/-- Use the vector supremum norm and its induced matrix operator norm. Let `u` be locally
+Bochner integrable on `[0, ∞)`, and suppose that `‖exp (t • A)‖ ≤ M exp (αt)` and
+`‖u t‖ ≤ K exp (βt)` for all `t ≥ 0`. For zero initial state and `s.re > max α β`,
+the output `y = Cx + Du` has absolutely convergent transform
+`ŷ(s) = (C (sI - A)⁻¹ B + D) û(s)`, where `x` is the variation-of-constants state
+and `û(s)` is the transform of the input. -/
 theorem hasLaplace_zeroState_output (A : Matrix n n ℂ) (B : Matrix n m ℂ)
-    (C : Matrix p n ℂ) (D : Matrix p m ℂ) {u : ℝ → m → ℂ} {M α K β : ℝ} (hM : 1 ≤ M)
+    (C : Matrix p n ℂ) (D : Matrix p m ℂ) {u : ℝ → m → ℂ} {M α K β : ℝ}
     (hA : ∀ t : ℝ, 0 ≤ t → ‖NormedSpace.exp (t • A)‖ ≤ M * Real.exp (α * t))
-    (hK : 0 ≤ K) (hu : LocallyIntegrableOn u (Ici 0))
+    (hu : LocallyIntegrableOn u (Ici 0))
     (hU : ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (β * t))
     {s : ℂ} (hs : max α β < s.re) :
-    HasLaplace (fun t ↦ C *ᵥ stateResponse A B 0 u t + D *ᵥ u t) s
+    HasLaplace (fun t ↦ C *ᵥ ControlTheory.stateResponse A B 0 u t + D *ᵥ u t) s
       ((C * (s • (1 : Matrix n n ℂ) - A)⁻¹ * B + D) *ᵥ laplace u s) := by
-  obtain ⟨huL, hx⟩ := hasLaplace_stateResponse A B 0 hM hA hK hu hU hs
+  obtain ⟨huL, hx⟩ := hasLaplace_stateResponse A B 0 hA hu hU hs
   have hy := hasLaplace_matrix_output C D hx.1 huL
   rw [hx.2, zero_add] at hy
   simpa only [Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc] using hy
@@ -643,11 +652,12 @@ In the supremum vector norm and induced matrix norm:
   eigenvalue real part.
 * Given such a bound, `sI - A` is invertible and the absolutely convergent transform of `e^{tA}`
   is its inverse for `Re s > α`.
-* For locally integrable `u` on `[0, ∞)` with `‖u(t)‖ ≤ K e^{βt}`, the variation-of-constants
-  state has norm at most `M (‖x₀‖ + K ‖B‖ t) e^{max(α,β)t}`. For `Re s > max(α,β)`, the input
-  and state transforms converge absolutely and `x̂ = (sI - A)⁻¹ (x₀ + B û)`.
-* The transform of `y = Cx + Du` is `C x̂ + D û` there. At `x₀ = 0` the transfer matrix is
-  `C (sI - A)⁻¹ B + D`.
+* For locally integrable `u` on `[0, ∞)` with `‖u(t)‖ ≤ K e^{βt}` on `t ≥ 0` and `K ≥ 0`,
+  the variation-of-constants state has norm at most `M (‖x₀‖ + K ‖B‖ t) e^{max(α,β)t}` on
+  `t ≥ 0`. For `Re s > max(α,β)`, the input and state transforms converge absolutely and
+  `x̂ = (sI - A)⁻¹ (x₀ + B û)`.
+* The transform of `y = Cx + Du` is `C x̂ + D û` there. At `x₀ = 0`,
+  `ŷ = (C (sI - A)⁻¹ B + D) û`.
 * In dimension one with `A = 1` and `s = 1/2`, the matrix `sI - A` is invertible but the transform
   of `e^{tA}` does not converge.
 
@@ -665,7 +675,7 @@ theorem laplace_matrixExp_and_state (A : Matrix n n ℂ) (α : ℝ) :
       (∀ (B : Matrix n m ℂ) (x₀ : n → ℂ) (u : ℝ → m → ℂ) (K β : ℝ),
         0 ≤ K → LocallyIntegrableOn u (Ici 0) →
         (∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (β * t)) →
-        let x := stateResponse A B x₀ u
+        let x := ControlTheory.stateResponse A B x₀ u
         (∀ t : ℝ, 0 ≤ t → ‖x t‖ ≤ M * (‖x₀‖ + K * ‖B‖ * t) * Real.exp (max α β * t)) ∧
         ∀ s : ℂ, max α β < s.re →
           let R := (s • (1 : Matrix n n ℂ) - A)⁻¹
@@ -677,16 +687,16 @@ theorem laplace_matrixExp_and_state (A : Matrix n n ℂ) (α : ℝ) :
     (IsUnit ((1 / 2 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) - 1) ∧
       ¬ LaplaceConvergent (fun t : ℝ ↦ NormedSpace.exp (t • (1 : Matrix (Fin 1) (Fin 1) ℂ)))
         (1 / 2 : ℂ)) := by
-  refine ⟨exists_norm_matrixExp_le A, ?_, invertible_not_laplaceConvergent⟩
-  intro M hM hA
-  refine ⟨fun _ hs ↦ hasLaplace_matrixExp A hM hA hs, ?_⟩
-  intro B x₀ u K β hK hu hU
-  refine ⟨fun _ ht ↦ norm_stateResponse_le A B x₀ hM hA hK hu hU ht, ?_⟩
+  refine ⟨Matrix.exists_norm_exp_smul_le A, ?_, invertible_not_laplaceConvergent⟩
+  intro M _hM hA
+  refine ⟨fun _ hs ↦ hasLaplace_matrixExp A hA hs, ?_⟩
+  intro B x₀ u K β _hK hu hU
+  refine ⟨fun _ ht ↦ ControlTheory.norm_stateResponse_le A B x₀ hA hu hU ht, ?_⟩
   intro s hs
-  obtain ⟨huL, hx⟩ := hasLaplace_stateResponse A B x₀ hM hA hK hu hU hs
+  obtain ⟨huL, hx⟩ := hasLaplace_stateResponse A B x₀ hA hu hU hs
   refine ⟨huL, hx, fun C D ↦ ⟨hasLaplace_matrix_output C D hx.1 huL, ?_⟩⟩
   intro h₀
   subst x₀
-  exact hasLaplace_zeroState_output A B C D hM hA hK hu hU hs
+  exact hasLaplace_zeroState_output A B C D hA hu hU hs
 
 end LaplaceTransform
