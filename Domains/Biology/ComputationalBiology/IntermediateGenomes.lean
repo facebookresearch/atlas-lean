@@ -89,7 +89,10 @@ variable {V : Type*}
 (involutions of `V`, an adjacency being a pair `{v, X v}` with `X v ≠ v`), the simple graph on `V`
 in which distinct vertices `u` and `v` are adjacent when `X u = v` or `Y u = v`. For genomes `A`
 and `B` on the vertices of their circular breakpoint graph `BP(A, B)` it is `BP(A, B)`, an
-adjacency common to `A` and `B` giving one edge. -/
+adjacency common to `A` and `B` giving one edge.
+
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
+(the circular breakpoint graph). -/
 def breakpointGraph (X Y : V → V) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v => X u = v ∨ Y u = v
 
@@ -150,7 +153,10 @@ end Basic
 (an involution of the vertices), drawn as chords of the cycles of the breakpoint graph of `A`
 and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y}` with `x` and
 `y` on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from the breakpoint
-graph, that is, they lie on the same side of the chord `{x, M x}`. -/
+graph, that is, they lie on the same side of the chord `{x, M x}`.
+
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods,
+Theorem 1 (non-crossing chords in the `AB`-cycles). -/
 def NoncrossingChords (A B M : V → V) : Prop :=
   ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
     (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
@@ -158,7 +164,10 @@ def NoncrossingChords (A B M : V → V) : Prop :=
 /-- **Non-crossing chord diagram on a cycle of the circular breakpoint graph.** For the cycle `K`
 of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs up the vertices
 of `K` among themselves, fixes every other vertex, and its chords do not cross
-(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`. -/
+(`NoncrossingChords`): a perfect non-crossing chord diagram on `K`.
+
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
+(counting intermediate genomes: non-crossing chords of a cycle). -/
 def IsChordDiagramOn (A B : V → V) (K : (breakpointGraph A B).ConnectedComponent) (N : V → V) :
     Prop :=
   Function.Involutive N ∧
@@ -184,7 +193,10 @@ def dcj (X : V → V) (p r : V) : V → V := fun v =>
 /-- **Double cut and join on the circular breakpoint graph.** `Y` is obtained from the genome
 `X` (an involution of the vertices: `v` and `X v` are adjacent when `X v ≠ v`) by one DCJ: two
 distinct adjacencies `{p, X p}` and `{r, X r}` are removed and their four extremities are joined
-the other way, as `{p, r}` and `{X p, X r}`. -/
+the other way, as `{p, r}` and `{X p, X r}`.
+
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
+(DCJ on the circular breakpoint graph). -/
 def IsDCJ (X Y : V → V) : Prop :=
   ∃ p r, X p ≠ p ∧ X r ≠ r ∧ p ≠ r ∧ X p ≠ r ∧ Y = dcj X p r
 
@@ -562,7 +574,9 @@ theorem two_mul_numCycles_self (hY : Function.Involutive Y) (hYf : ∀ v, Y v �
 
 /-- **DCJ distance on the circular breakpoint graph.** The least number `k` of DCJs (`IsDCJ`)
 transforming the genome `X` into the genome `Y`: the least length of a list `l` with
-`X :: l` a chain of DCJs ending at `Y`; it is `0` when no such chain exists. -/
+`X :: l` a chain of DCJs ending at `Y`; it is `0` when no such chain exists.
+
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods (DCJ distance). -/
 noncomputable def dcjDist (X Y : V → V) : ℕ :=
   sInf {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
     l.length = k}
@@ -571,7 +585,10 @@ noncomputable def dcjDist (X Y : V → V) : ℕ :=
 For genomes `A` and `B` on the vertices of their circular breakpoint graph, `M` occurs in a
 sorting scenario `A = M₀, M₁, …, M_k = B` of `k = d(A, B)` DCJs (an optimal one, `dcjDist`) in
 which every DCJ acts within one cycle of the breakpoint graph: the four extremities of the two
-adjacencies it cuts lie on one cycle (`IsDCJIn`). -/
+adjacencies it cuts lie on one cycle (`IsDCJIn`).
+
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
+(intermediate genomes, independent component scenarios). -/
 def IsICSIntermediate (A B M : V → V) : Prop :=
   ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
     (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
