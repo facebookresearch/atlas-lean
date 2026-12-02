@@ -15,11 +15,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 The real-valued formula on a nonempty finite reference set `M` returns even a nonphysical
 singleton score, and translates with a uniform shift. For physical scores `s r ∈ [0, 1]`
-on `M`, `{0, 1}` with scores `(1, 0)` gives `-1/2`; `{0, 1, 2}` with scores `(1, 0, 0)`
-attains the sharp lower bound `-2/3`, while `(1/2, 1/2, 1/2)` gives `1/2`. In the candidate
-set `{false, true}` the latter is the unique median molecule. The geometric mean of a
-nonnegative profile is nonnegative; a zero makes it zero, while positive scores make it
-positive. Without a finite candidate set even physical singleton scores need not attain a maximum.
+on `M`, `{0, 1}` with scores `(1, 0)` gives `-1/2`. On the references `{0, 1, 2}`, candidate
+`false` has profile `(1, 0, 0)` and attains the sharp lower bound `-2/3`. Candidate `true`
+has profile `(1/2, 1/2, 1/2)` and scores `1/2`, so `true` is the unique median molecule in
+`{false, true}`. The geometric mean of a nonnegative profile is nonnegative; a zero makes it
+zero, while positive scores make it positive. Without a finite candidate set even physical
+singleton scores need not attain a maximum.
 -/
 
 @[expose] public section
