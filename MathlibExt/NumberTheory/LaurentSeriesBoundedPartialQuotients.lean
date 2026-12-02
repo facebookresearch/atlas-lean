@@ -178,7 +178,9 @@ public theorem order_polyToLaurentInv (T : Polynomial K) :
         omega
       · simp [hm0]
 
-private theorem polyToLaurentInv_ne_zero (T : Polynomial K) (hT : T ≠ 0) :
+/-- **The Laurent embedding preserves nonvanishing.** For a field $K$ and a nonzero polynomial
+$T \in K[x]$, its image `polyToLaurentInv T` is nonzero in $K((x^{-1}))$. -/
+public theorem polyToLaurentInv_ne_zero (T : Polynomial K) (hT : T ≠ 0) :
     polyToLaurentInv T ≠ 0 := by
   have hcoeff : T.coeff T.natDegree ≠ 0 := by
     rw [Polynomial.coeff_natDegree]
