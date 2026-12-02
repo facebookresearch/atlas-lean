@@ -44,9 +44,7 @@ public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
 
-/-- **Characterization of self-similar compact sets.** A real set `K` is self-similar
-compact with module `μ` and ratio `ρ` if and only if `1 < ρ`, `K` is nonempty, compact,
-nonnegative and well ordered in reverse, and scaling its `μ`-th derived set by `ρ` gives `K`. -/
+-- Expose the defining conditions without requiring clients to unfold the predicate.
 public theorem isSelfSimilarCompactSet_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ} :
     IsSelfSimilarCompactSet K μ ρ ↔
       1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
