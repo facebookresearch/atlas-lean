@@ -86,6 +86,10 @@ example : gameteRate f₁ p₁ (Pi.single s(0, 1) 1) 0 = 1 / 25 ∧
     gameteRate f₁ p₁ (Pi.single s(0, 1) 1) 2 = 1 / 25 := by
   constructor <;> simp [gameteRate, Pi.single_apply, p₁, f₁] <;> norm_num
 
+/-- The total gamete production rate is `f_{WD} = 4/5`. -/
+example : totalRate f₁ p₁ (Pi.single s(0, 1) 1) = 4 / 5 := by
+  simp [totalRate, gameteRate, Pi.single_apply, Fin.sum_univ_three, p₁, f₁]; norm_num
+
 /-- Zygote rates: `F_a * F_a` for a homozygote and `2 * F_a * F_b` for a heterozygote. -/
 example (F : Fin 3 → ℝ) : zygoteRate F s(1, 1) = F 1 * F 1 ∧
     zygoteRate F s(0, 1) = 2 * (F 0 * F 1) := by
@@ -112,6 +116,11 @@ example : ∑ g, field f₁ p₁ (Pi.single s(0, 1) 1) g = 0 := by
 /-! ### The invasion condition for the invading drive -/
 
 theorem invades₁ : f₁ s(0, 0) < 2 * p₁ s(0, 1) 1 * f₁ s(0, 1) := by
+  simp [p₁, f₁]; norm_num
+
+/-- At the drive-free state the drive gamete rate grows at the rate `λ = 11/25`. -/
+example : driveGrowth f₁ p₁ 1 (driveFree 0) = 11 / 25 := by
+  rw [driveGrowth_driveFree f₁ p₁ (by decide) hp1₁ (fun c => hmendel₁ _ (by decide) c)]
   simp [p₁, f₁]; norm_num
 
 /-- The drive-free state is an equilibrium. -/
