@@ -45,8 +45,8 @@ and `b`.
 **Known simplifications.** The framework's message space is a type, here all bit strings, so its
 CCA experiment does not itself require the two challenge messages to have equal length, as Katz and
 Yung's Definition 1 does; the adversary above challenges with two messages of equal length.
-`PolyQueryCCASecure` bounds the number of queries only: the framework has no cost model for the
-computation of adversaries (`CSLibExt.Crypto.Framework.Asymptotic`).
+`PolyQueryCCASecure` bounds the number of queries only: the framework measures adversaries by their
+oracle queries and has no running-time model for them (`CSLibExt.Crypto.Framework.Asymptotic`).
 
 ## References
 
@@ -294,9 +294,9 @@ under the key `k` as `ivStreamEnc ks k iv m = iv ‖ (ks k iv |m| ⊕ m)` for a 
 `iv`, where `a ⊕ b` is the bitwise exclusive or `List.zipWith xor a b`, as long as the shorter of
 `a` and `b`. It decrypts a ciphertext of at least `n` bits by XORing the rest of it with the
 keystream of the same length that its first `n` bits give, and fails on shorter ciphertexts. The
-transformation
-`maskBody n` keeps the first `n` bits of a ciphertext, the IV, and XORs a mask `Δ` into the rest.
-Then:
+transformation `maskBody n` keeps the first `n` bits of a ciphertext, the IV, and XORs a mask `Δ`
+into the rest. Then:
+
 * for every key `k`, IV `iv`, message `m` and mask `Δ` with `|Δ| ≥ |m|`, `maskBody n` sends the
   ciphertext `ivStreamEnc ks k iv m` to `ivStreamEnc ks k iv (m ⊕ Δ)`, the encryption of `m ⊕ Δ`
   (`m` XORed with the first `|m|` bits of `Δ`) under the same key and IV, which decrypts to
@@ -304,7 +304,7 @@ Then:
 * `maskBody n`, a function of the ciphertext and the mask alone, which involves neither the key
   nor the keystream function, is computable in polynomial time (`IsPolyTime`, for the canonical
   bitstring encodings of pairs and lists);
-* chosen-ciphertext attacks break the scheme: for any two distinct messages `m₀` and `m₁` of equal
+* an explicit chosen-ciphertext attack: for any two distinct messages `m₀` and `m₁` of equal
   length, the adversary `bitFlipAdversary n m₀ m₁` with trivial coins, which challenges with
   `(m₀, m₁)`, asks for the decryption of the challenge ciphertext with `maskBody n` flipping the
   first bit of its body, flips that bit back in the answer and outputs whether it got `m₁`, makes
