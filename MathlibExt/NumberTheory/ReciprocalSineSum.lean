@@ -585,8 +585,6 @@ open scoped ComplexConjugate
 private theorem norm_sq_sum_eq_sum_correlation (B : ℕ) (f : ℕ → ℂ) (hf : ∀ x, ‖f x‖ = 1) :
     ‖∑ x ∈ Icc 1 B, f x‖ ^ 2 = (B : ℝ) + 2 *
       ∑ h ∈ Icc 1 (B - 1), (∑ x ∈ Icc 1 (B - h), f (x + h) * conj (f x)).re := by
-  have hI (m : ℕ) : Icc 1 m = Ico 1 (m + 1) := by
-    ext x; simp only [mem_Icc, mem_Ico]; omega
   let K (x y : ℕ) := (f y * conj (f x)).re
   have hsym (x y : ℕ) : K x y = K y x := by
     simp only [K, mul_re, conj_re, conj_im]; ring
@@ -595,7 +593,7 @@ private theorem norm_sq_sum_eq_sum_correlation (B : ℕ) (f : ℕ → ℂ) (hf :
     rw [Complex.mul_conj', ← ofReal_pow, ofReal_re, hf, one_pow]
   have hprod : ‖∑ x ∈ Icc 1 B, f x‖ ^ 2 =
       ∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico 1 (B + 1), K x y := by
-    rw [hI B]
+    rw [← Finset.Ico_add_one_right_eq_Icc]
     let S := ∑ x ∈ Ico 1 (B + 1), f x
     have h := congrArg Complex.re (Complex.mul_conj' S)
     simp only [← ofReal_pow, ofReal_re] at h
@@ -606,11 +604,9 @@ private theorem norm_sq_sum_eq_sum_correlation (B : ℕ) (f : ℕ → ℂ) (hf :
       ∑ y ∈ Ico 1 (B + 1), K x y =
         (∑ y ∈ Ico 1 x, K x y) + 1 + ∑ y ∈ Ico (x + 1) (B + 1), K x y := by
     obtain ⟨hx1, hx2⟩ := mem_Ico.mp hx
-    have hsingleton : Ico x (x + 1) = {x} := by
-      ext y; simp only [mem_Ico, mem_singleton]; omega
     rw [← sum_Ico_consecutive (K x) hx1 hx2.le,
       ← sum_Ico_consecutive (K x) (Nat.le_succ x) (by omega : x + 1 ≤ B + 1),
-      hsingleton, sum_singleton, hdiag, add_assoc]
+      Nat.Ico_succ_singleton, sum_singleton, hdiag, add_assoc]
   have hswap : (∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico 1 x, K x y) =
       ∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico (x + 1) (B + 1), K x y := by
     rw [sum_Ico_Ico_comm']
@@ -653,10 +649,8 @@ private theorem norm_geometric_le_min (θ : ℝ) (hθ : Real.sin (θ / 2) ≠ 0)
   · have hchord : ‖z - 1‖ = 2 * |Real.sin (θ / 2)| := by
       rw [Complex.norm_exp_I_mul_ofReal_sub_one θ, Real.norm_eq_abs, abs_mul,
         abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    have heq : Icc 1 m = Ico 1 (m + 1) := by
-      ext x; simp only [mem_Icc, mem_Ico]; omega
     have hh := congrArg (fun w : ℂ => ‖w‖) (geom_sum_Ico_mul z (by omega : 1 ≤ m + 1))
-    rw [norm_mul, hchord, ← heq] at hh
+    rw [norm_mul, hchord, Finset.Ico_add_one_right_eq_Icc] at hh
     have hle := norm_sub_le (z ^ (m + 1)) (z ^ 1)
     simp only [norm_pow, hz, one_pow] at hle
     apply (le_div_iff₀ (abs_pos.mpr hθ)).2
