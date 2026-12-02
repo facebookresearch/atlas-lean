@@ -17,7 +17,15 @@ the index with which, in the source, the average welfare of consumers with incom
 
 **Proof.** (1) By the rebate condition $r(T) = T\,\mathbb E^R[\rho^R_L(y; r(T))]$ with $0 < r(T) < T$ for $T > 0$. The integrand is continuous in $(n_L, n_H, r, T)$ with values in $(0, 1)$, the $n_q$ are continuous at $0$, and $r(T) \to 0$. So by dominated convergence $r(T)/T \to \mathbb E^R[\rho_L] = r^R_L$.
 
-(2) Differentiating $\ln v^R$ term by term gives $\sum_q\rho_q(y)\theta_q\dot n_q + \rho_H(y)Hr'(0) + \rho_L(y)L(r'(0) - 1)$. By (1) the last two terms equal $H\rho_Hr^R_L - L\rho_Lr^R_H = r^R_Hr^R_L(H\rho_H/r^R_H - L\rho_L/r^R_L)$. Along the path, $n_Lx_L + n_Hx_H = N^R + N^P$ (part 3 of the tariff page), so $\bar r_L\dot n_L + \bar r_H\dot n_H = 0$. As in part 2 of [scale and composition decomposition of the welfare index](../income-distribution-and-product-quality/welfare-index-decomposition.md) with $S = 0$, the first sum equals the composition term.
+(2) Differentiating $\ln v^R$ term by term gives
+
+$$\sum_q\rho_q(y)\theta_q\dot n_q + \rho_H(y)Hr'(0) + \rho_L(y)L(r'(0) - 1).$$
+
+By (1) the last two terms equal
+
+$$H\rho_Hr^R_L - L\rho_Lr^R_H = r^R_Hr^R_L(H\rho_H/r^R_H - L\rho_L/r^R_L).$$
+
+Along the path, $n_Lx_L + n_Hx_H = N^R + N^P$ (part 3 of the tariff page), so $\bar r_L\dot n_L + \bar r_H\dot n_H = 0$. As in part 2 of [scale and composition decomposition of the welfare index](../income-distribution-and-product-quality/welfare-index-decomposition.md) with $S = 0$, the first sum equals the composition term.
 
 (3) $r^R_Hr^R_L > 0$.
 

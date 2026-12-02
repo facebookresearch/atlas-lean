@@ -10,7 +10,11 @@ In the setting of [no-entry inequalities and demand ratios at fixed transport co
 
 **Proof.** Each $G^j_q$ is continuous at $m$: its integrand is continuous in $\tilde n$ and bounded by $N^j/\tilde n_q$, which is bounded near $m$ because $m_q > 0$; apply dominated convergence. With $K$ and $Q$ finite, if a statement failed for infinitely many $n$, the same countries and qualities would witness the failure along a subsequence.
 
-(1) Suppose that along a subsequence $k$ produces $q$ and $k' > k$ produces $q' < q$. By part 2 of the fixed-cost page, $G^{k'}_{q'}(\tilde n^{k',n})/G^k_{q'}(\tilde n^{k,n}) \ge G^{k'}_q(\tilde n^{k',n})/G^k_q(\tilde n^{k,n})$. Letting $n \to \infty$ gives $G^{k'}_{q'}(m)/G^k_{q'}(m) \ge G^{k'}_q(m)/G^k_q(m)$. But the [Lemma 1 page](log-supermodular-quality-demand.md), applied at $m$ with $k' > k$ and $q > q'$, gives $G^{k'}_q(m)/G^{k'}_{q'}(m) > G^k_q(m)/G^k_{q'}(m)$, which is the strict reverse inequality.
+(1) Suppose that along a subsequence $k$ produces $q$ and $k' > k$ produces $q' < q$. By part 2 of the fixed-cost page,
+
+$$G^{k'}_{q'}(\tilde n^{k',n})/G^k_{q'}(\tilde n^{k,n}) \ge G^{k'}_q(\tilde n^{k',n})/G^k_q(\tilde n^{k,n}).$$
+
+Letting $n \to \infty$ gives $G^{k'}_{q'}(m)/G^k_{q'}(m) \ge G^{k'}_q(m)/G^k_q(m)$. But the [Lemma 1 page](log-supermodular-quality-demand.md), applied at $m$ with $k' > k$ and $q > q'$, gives $G^{k'}_q(m)/G^{k'}_{q'}(m) > G^k_q(m)/G^k_{q'}(m)$, which is the strict reverse inequality.
 
 (2) If along a subsequence $k \ne k'$ both produce $q \ne q'$, part 3 of the fixed-cost page and the limit give $G^{k'}_q(m)/G^k_q(m) = G^{k'}_{q'}(m)/G^k_{q'}(m)$. Ordering the two countries and the two qualities, this contradicts the strict inequality of Lemma 1 at $m$.
 

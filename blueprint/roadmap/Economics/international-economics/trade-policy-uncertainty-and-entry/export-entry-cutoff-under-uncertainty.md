@@ -14,13 +14,21 @@ In the [Handley–Limão model of export entry under trade policy uncertainty](p
 
 **Proof.** *A scalar equation.* For $0 \le \delta < 1$ and real $X, b$, the equation $V = \max\{X, b + \delta V\}$ has exactly one solution, and it equals $X$ if and only if $(1 - \delta)X \ge b$. Indeed, if $(1 - \delta)X \ge b$, then $V = X$ solves it; if $(1 - \delta)X < b$, then $V = b/(1 - \delta) > X$ solves it. Conversely, a solution with $V > X$ has $V = b + \delta V$, so $V = b/(1 - \delta)$ and $(1 - \delta)X < b$; and a solution with $V = X$ has $X \ge b + \delta X$.
 
-*Values of exporting.* By the Markov property, $\Pi^e(a_m, c) = \pi_m(c)/(1 - \beta)$ for $m = 0, 2$, and $\Pi^e(a_1, c) = \pi_1(c) + \beta[(1 - \gamma)\Pi^e(a_1, c) + \gamma\lambda_2\Pi^e(a_2, c) + \gamma(1 - \lambda_2)\Pi^e(a_0, c)]$, so with $\delta = \beta(1 - \gamma)$
+*Values of exporting.* By the Markov property, $\Pi^e(a_m, c) = \pi_m(c)/(1 - \beta)$ for $m = 0, 2$, and
+
+$$\Pi^e(a_1, c) = \pi_1(c) + \beta[(1 - \gamma)\Pi^e(a_1, c) + \gamma\lambda_2\Pi^e(a_2, c) + \gamma(1 - \lambda_2)\Pi^e(a_0, c)],$$
+
+so with $\delta = \beta(1 - \gamma)$
 
 $$(1 - \delta)\Pi^e(a_1, c) = \pi_1(c) + \frac{\beta\gamma\lambda_2\pi_2(c) + \beta\gamma(1 - \lambda_2)\pi_0(c)}{1 - \beta}.$$
 
 *Parts 1 and 2 for $m = 0, 2$.* An absorbing state gives $\Pi(a_m, c) = \max\{\pi_m(c)/(1 - \beta) - K, \beta\Pi(a_m, c)\}$, the scalar equation with $\delta = \beta$ and $b = 0$; its unique solution is $\Pi(a_m, c) = \max\{\pi_m(c)/(1 - \beta) - K, 0\}$, and the firm enters exactly when $\pi_m(c) \ge (1 - \beta)K$, that is $c \le c_m^D$.
 
-*Parts 1 and 2 for state $1$.* Given $\Pi(a_0, c)$ and $\Pi(a_2, c)$, the equation for $\Pi(a_1, c)$ is the scalar equation with $X = \Pi^e(a_1, c) - K$, $\delta = \beta(1 - \gamma)$ and $b = \beta\gamma[\lambda_2\Pi(a_2, c) + (1 - \lambda_2)\Pi(a_0, c)]$, so it has exactly one solution, which proves part 1. The firm enters exactly when $(1 - \delta)X \ge b$. Using $\pi_m/(1 - \beta) - \max\{\pi_m/(1 - \beta) - K, 0\} = \min\{K, \pi_m/(1 - \beta)\}$ and $1 - \delta = (1 - \beta) + \beta\gamma$, this inequality is $h(c) \ge 0$ with
+*Parts 1 and 2 for state $1$.* Given $\Pi(a_0, c)$ and $\Pi(a_2, c)$, the equation for $\Pi(a_1, c)$ is the scalar equation with $X = \Pi^e(a_1, c) - K$, $\delta = \beta(1 - \gamma)$ and $b = \beta\gamma[\lambda_2\Pi(a_2, c) + (1 - \lambda_2)\Pi(a_0, c)]$, so it has exactly one solution, which proves part 1. The firm enters exactly when $(1 - \delta)X \ge b$. Using
+
+$$\pi_m/(1 - \beta) - \max\{\pi_m/(1 - \beta) - K, 0\} = \min\{K, \pi_m/(1 - \beta)\}$$
+
+and $1 - \delta = (1 - \beta) + \beta\gamma$, this inequality is $h(c) \ge 0$ with
 
 $$h(c) = \pi_1(c) + \beta\gamma\lambda_2\min\Bigl\{K, \frac{\pi_2(c)}{1 - \beta}\Bigr\} + \beta\gamma(1 - \lambda_2)\min\Bigl\{K, \frac{\pi_0(c)}{1 - \beta}\Bigr\} - (1 - \beta)K - \beta\gamma K.$$
 
@@ -30,9 +38,17 @@ $$h(c) = \pi_1(c)\bigl(1 + u\omega\bigr) - (1 - \beta)K(1 + u),$$
 
 which vanishes at $c = \bar c$ by the definitions of $c_1^D$ and $U$. Since $h$ is strictly decreasing, $h(c) \ge 0$ if and only if $c \le \bar c$, which proves part 2 with $c_1^U = \bar c$.
 
-*Part 3.* $U < 1$ if and only if $u(1 - \omega) > 0$, which holds when $u > 0$ and $\omega < 1$, that is $\tau_2 > \tau_1$. Moreover $\frac{d}{du}\ln U = \frac{1}{\sigma-1}\bigl[\frac{\omega}{1 + u\omega} - \frac{1}{1 + u}\bigr] = \frac{\omega - 1}{(\sigma - 1)(1 + u\omega)(1 + u)} < 0$ when $\omega < 1$, and $du/d\gamma = \lambda_2\beta/(1 - \beta) > 0$ when $u(\gamma) > 0$ (which needs $\lambda_2 > 0$). So $c_1^U = c_1^DU$ is strictly decreasing in $\gamma$, as $c_1^D$ does not depend on $\gamma$.
+*Part 3.* $U < 1$ if and only if $u(1 - \omega) > 0$, which holds when $u > 0$ and $\omega < 1$, that is $\tau_2 > \tau_1$. Moreover
 
-*Part 4.* $c_1^D/c_0^D = (a_1/a_0)^{1/(\sigma-1)} = (\tau_1/\tau_0)^{-\sigma/(\sigma-1)} \le 1$, and $c_1^U = c_1^DU$; with $U < 1$ from part 3 this gives $c_1^U < c_0^D$.
+$$\frac{d}{du}\ln U = \frac{1}{\sigma-1}\bigl[\frac{\omega}{1 + u\omega} - \frac{1}{1 + u}\bigr] = \frac{\omega - 1}{(\sigma - 1)(1 + u\omega)(1 + u)} < 0$$
+
+when $\omega < 1$, and $du/d\gamma = \lambda_2\beta/(1 - \beta) > 0$ when $u(\gamma) > 0$ (which needs $\lambda_2 > 0$). So $c_1^U = c_1^DU$ is strictly decreasing in $\gamma$, as $c_1^D$ does not depend on $\gamma$.
+
+*Part 4.*
+
+$$c_1^D/c_0^D = (a_1/a_0)^{1/(\sigma-1)} = (\tau_1/\tau_0)^{-\sigma/(\sigma-1)} \le 1,$$
+
+and $c_1^U = c_1^DU$; with $U < 1$ from part 3 this gives $c_1^U < c_0^D$.
 
 ## Depends on
 
