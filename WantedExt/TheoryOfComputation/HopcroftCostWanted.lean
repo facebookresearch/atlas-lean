@@ -30,10 +30,12 @@ transitions, processing `(C, a)` visits the predecessors of `C`, and each predec
 visited exactly once (each state has exactly one `a`-successor). Charging `C.card`
 undercounts: if all `n` states transition on `a` to one state `q`, processing the
 singleton splitter `({q}, a)` costs `n` predecessor visits while `C.card` charges only
-`1`. The counting lemma behind the bound, that a state lies in the smaller half of a
-split block at most `log₂ n` times, is proved in CSLibExt as
-`DFA.Hopcroft.smaller_half_chain_le_log`; what remains is the charging argument turning
-that lemma into a bound on the predecessor cost.
+`1`. The smaller-half lemma `DFA.Hopcroft.smaller_half_chain_le_log` bounds fresh smaller-half
+splitter events. For the initialized trace at fuel `|Σ| * (n + 1)`,
+`DFA.Hopcroft.hopcroftCost_complete_le` accounts for predecessor visits and one unit per pop,
+giving `2 * |Σ| * n * (Nat.log 2 n + 1)`. Monotonicity yields the stated bound with `C = 2`.
+This bound does not charge initialization or the implementation's scans; it is not a runtime
+bound for the `List`/`Finset` implementation.
 Source: J. E. Hopcroft, "An `n log n` algorithm for minimizing states in a finite
 automaton", Theory of Machines and Computations, 1971; J. Berstel, L. Boasson, O. Carton
 and I. Fagnot, "Minimization of automata", 2010. -/
