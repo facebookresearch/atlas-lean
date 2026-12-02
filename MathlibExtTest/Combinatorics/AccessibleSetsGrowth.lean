@@ -37,3 +37,27 @@ example : ¬ IsRAccessible 2 (Set.range gaps) := by
       linarith
 
 end MetaMathlibExt.not_two_accessible_of_growth
+
+namespace MetaMathlibExt
+
+-- A gap that is a power of three is odd, so parity already separates the first two terms.
+example (x : Fin 3 → ℕ+) (h : IsDAP (Set.range fun n : ℕ => (3 : ℕ) ^ n) 3 x) :
+    (x 0 : ℕ) % 2 ≠ (x 1 : ℕ) % 2 := by
+  obtain ⟨a, _, ⟨n, rfl⟩, hx⟩ := (isDAP_iff _ _ _).mp h
+  have h0 : (x 0 : ℕ) = a := by simpa using hx 0
+  have h1 : (x 1 : ℕ) = a + 3 ^ n := by simpa using hx 1
+  obtain ⟨k, hk⟩ := (show Odd (3 : ℕ) from ⟨1, rfl⟩).pow (n := n)
+  omega
+
+-- The theorem applies even when every growth bound is attained exactly.
+example : ¬ IsRLarge 2 (Set.range fun n : ℕ => (3 : ℕ) ^ n) := by
+  refine not_two_large_of_triple_growth _ (fun n => 3 ^ n) ?_ rfl (by decide) ?_
+  · apply strictMono_nat_of_lt_succ
+    intro n
+    have hp : 0 < (3 : ℕ) ^ n := pow_pos (by decide) _
+    simp only [pow_succ]
+    omega
+  · intro n
+    simp [pow_succ, Nat.mul_comm]
+
+end MetaMathlibExt

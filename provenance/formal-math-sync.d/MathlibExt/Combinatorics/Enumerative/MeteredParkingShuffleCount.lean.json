@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/MeteredParkingShuffleCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "998805501af3c02c050bc98f4e19339da8d12fe862fccb3be95c37a502e4d119", "rationale": "Move the wanted parking-function shuffle formula from WantedExt/Combinatorics/Enumerative/MeteredParkingFunctionsWanted.lean and prove it using the low and high parking words."}
+  ]
+}

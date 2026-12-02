@@ -126,4 +126,23 @@ example : (2 : ℚ) ^ (2 * 2) * ((2 : ℚ) ^ (2 * 2) - 1) * bernoulli (2 * 2) = 
   simp only [hexp2, i0, i1, c0, c2, e0, e1]
   norm_num
 
+-- The exponential generating series of the even Euler numbers and the hyperbolic cosine series.
+example : PowerSeries.coeff 2 eulerEGF = -1 / 2 := by
+  have h1 : chapter5EulerEven 1 = -1 := by
+    have h := chapter5EulerEven_step 1 (by omega)
+    have c : (Nat.choose (2 * 1) (2 * 0) : ℤ) = 1 := by decide
+    have v : (0 : Fin 1).val = 0 := by decide
+    simp only [h, Fin.sum_univ_one, c, v, chapter5EulerEven_zero]
+    norm_num
+  rw [coeff_eulerEGF]
+  simp [h1, Nat.factorial]
+
+example : PowerSeries.coeff 2 coshPS = 1 / 2 := by
+  rw [coeff_coshPS]
+  simp [Nat.factorial]
+
+example : PowerSeries.coeff 1 eulerEGF = 0 ∧ PowerSeries.coeff 1 coshPS = 0 := by
+  rw [coeff_eulerEGF, coeff_coshPS]
+  simp
+
 end MathlibExtTest.Analysis.Ramanujan.Part1Ch5Entry10bEuleriansymmetry
