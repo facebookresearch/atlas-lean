@@ -15,8 +15,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Recurrences of the unsigned Lah numbers
 
-For the unsigned Lah numbers `L(n, k) = (n - 1).choose (k - 1) * n ! / k !` of
-`MathlibExt.Combinatorics.Enumerative.LahNumber`, this file proves the cleared closed form
+For the unsigned Lah numbers of `MathlibExt.Combinatorics.Enumerative.LahNumber`, which are
+`L(n, k) = (n - 1).choose (k - 1) * n ! / k !` for `1 ≤ k ≤ n`, with `L(0, 0) = 1` and `L(n, k) = 0`
+otherwise, this file proves the cleared closed form
 `L(n + 1, k + 1) * (k + 1)! = n.choose k * (n + 1)!`, the values `L(n, n) = 1` and `L(n, k) = 0`
 for `n < k`, the positivity of `L(n, k)` for `1 ≤ k ≤ n`, and the two recurrences
 
