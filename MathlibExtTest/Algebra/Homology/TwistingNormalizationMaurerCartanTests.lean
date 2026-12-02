@@ -214,7 +214,7 @@ private lemma mulMap_assoc (i j k n : ℤ) (h : i + j + k = n) :
       (α_ (algebraGraded i) (algebraGraded j) (algebraGraded k)).hom ≫
         (algebraGraded i ◁ mulMap j k (j + k) rfl) ≫
           mulMap i (j + k) n (by omega) := by
-  apply ModuleCat.tensor_ext₃'
+  apply ModuleCat.MonoidalCategory.tensor_ext₃'
   intro x y z
   apply Subtype.ext
   change ((x : T) * (y : T)) * (z : T) = (x : T) * ((y : T) * (z : T))
