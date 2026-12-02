@@ -1,6 +1,6 @@
 # Heterogeneous firms and selection (Melitz model)
 
-In an industry where entrants pay a sunk cost to draw their productivity, produce under monopolistic competition with CES demand and pay a fixed cost to operate, the survival cutoff is the unique solution of $f \int_{\varphi^*}^\infty [(\varphi/\varphi^*)^{\sigma-1} - 1] \, dG(\varphi) = f_E$, independent of market size; with fixed costs of exporting, only firms above a higher export cutoff $\tau (f_X/f)^{1/(\sigma-1)}\varphi^*$ export.
+In an industry where entrants pay a sunk cost $f_E > 0$ to draw their productivity $\varphi$ from a distribution $G$ with a density and $\int_0^\infty \varphi^{\sigma-1}\,dG(\varphi) < \infty$, produce under monopolistic competition with CES demand of elasticity $\sigma > 1$ and pay a fixed cost $f > 0$ to operate, the survival cutoff $\varphi^*$ is the unique solution of $f \int_{\varphi^*}^\infty [(\varphi/\varphi^*)^{\sigma-1} - 1] \, dG(\varphi) = f_E$, independent of market size; among $N \ge 2$ symmetric countries that also exchange a numeraire good, produced in each of them and traded at no cost (so that all wages equal $1$), with an iceberg cost $\tau \ge 1$ and a fixed cost $f_X$ of serving each foreign market, only firms above the export cutoff $\tau (f_X/f)^{1/(\sigma-1)}\varphi^*$ export.
 
 ## Idea
 
