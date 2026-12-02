@@ -51,11 +51,11 @@ that needs a denominator to be nonzero assumes it.
 
 * `hasFDerivAt_invariant`: `ψ` is differentiable at every `(x, y)` with `0 < x < 1`, with
   `ψ_x = e^{-g(x)} ρ(x, y)` and `ψ_y = e^{-g(x)}`.
-* `IsSolution.mem_simplex`, `IsSolution.antitoneOn_susceptible`,
-  `IsSolution.infected_pos_iff`, `IsSolution.infected_eq_zero`: basic dynamics of a solution
-  that starts in the simplex.
-* `IsSolution.invariant_eq`: `ψ` is constant along every solution that starts in the simplex
-  with `x(0) > 0`.
+* `IsSolution.infected_nonneg`, `IsSolution.infected_pos`, `IsSolution.infected_eq_zero`,
+  `IsSolution.susceptible_pos`, `IsSolution.antitoneOn_susceptible`,
+  `IsSolution.tendsto_infectionFree`: basic dynamics of a solution with `y(0) ≥ 0`.
+* `IsSolution.invariant_eq`: `ψ` is constant along every solution with `y(0) ≥ 0`, `x(0) > 0`
+  and `x(0) + y(0) ≤ 1`.
 -/
 
 @[expose] public section
@@ -68,7 +68,8 @@ namespace Domains.Biology.Epidemiology.BehavioralFeedbackSIR
 /-- **Reproduction number of the behavioral-feedback SIR model.** For a transmission rate
 `b : ℝ → ℝ`, a prevalence sensitivity `a` and a recovery rate `γ`, the reproduction number at
 the susceptible and infected fractions `(x, y)` is `R(x, y) = x b(x) / (γ (1 + a y))`, with
-`x / 0 = 0`. The infected equation reads `y' = (R(x, y) - 1) γ y`. -/
+`x / 0 = 0`. For `γ ≠ 0`, the right-hand side `(b(x) / (1 + a y)) x y - γ y` of the infected
+equation equals `(R(x, y) - 1) γ y`. -/
 noncomputable def reproductionNumber (b : ℝ → ℝ) (a γ x y : ℝ) : ℝ :=
   x * b x / (γ * (1 + a * y))
 
@@ -107,7 +108,7 @@ variable {b : ℝ → ℝ} {a γ : ℝ}
 
 /-! ### Linear equations along a curve -/
 
-/-- A curve with `u' = k u` on `[t₀, T]`, `k` continuous there, is `u(t₀) e^{∫ k}`. -/
+-- A curve with `u' = k u` on `[t₀, T]`, `k` continuous there, is `u(t₀) e^{∫ k}`.
 theorem eq_mul_exp_integral_of_hasDerivWithinAt {u k : ℝ → ℝ} {t₀ T : ℝ}
     (hk : ContinuousOn k (Icc t₀ T))
     (hu : ∀ t ∈ Icc t₀ T, HasDerivWithinAt u (k t * u t) (Ici t₀) t) :
@@ -182,7 +183,7 @@ theorem hasDerivAt_integratingExponent {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     (intervalIntegrable_div_mul_rate hb_pos hb_diff (γ * a) (Ioo_subset_Ioc_self hx))
     (hco.stronglyMeasurableAtFilter isOpen_Ioo x hx) (hco.continuousAt (Ioo_mem_nhds hx.1 hx.2))
 
-/-- The integrand of the second term of `ψ`. -/
+-- The integrand of the second term of `ψ`.
 theorem continuousOn_invariantIntegrand {x₀ : ℝ} (hx₀ : x₀ ∈ Ioc (0 : ℝ) 1) :
     ContinuousOn (fun s => exp (-integratingExponent b a γ s) * (-1 + γ / (s * b s)))
       (Icc x₀ 1) := by
