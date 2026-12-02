@@ -26,3 +26,8 @@ Decision procedures for satisfiability of quantifier-free formulas modulo backgr
 - [Unions of stably infinite theories are stably infinite](unions-of-stably-infinite-theories.md)
 - [Unions of convex theories are convex](unions-of-convex-theories.md)
 - [Nelson–Oppen combination of decision procedures](nelsonoppen-combination-of-decision-procedures.md)
+- [Satisfies](satisfies.md)
+- [Row Rest](row-rest.md)
+- [Upper Bound](upper-bound.md)
+- [Lower Bound](lower-bound.md)
+- [Eliminated](eliminated.md)
