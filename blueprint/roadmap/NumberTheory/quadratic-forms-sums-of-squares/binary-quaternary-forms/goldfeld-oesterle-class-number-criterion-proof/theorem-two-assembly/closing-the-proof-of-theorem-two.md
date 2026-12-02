@@ -14,8 +14,9 @@ $J(U) = -J(U^*)$ ([Oesterlé's fundamental identity](../../../../zeta-l-function
 
 $$\log d \prod_{p \in P_U(d)} |G_p(1)| \le \frac{c_5}{|c_1|} (1 + c_7(\lambda))\, h \prod_{p \in P(d)} \Bigl(1 + \frac1p\Bigr);$$
 
-[the comparison of the products over $P_U(d)$ and $P(d)$](products-over-p-u-and-p.md) turns the left side into
-$\prod_{p \in P(d)} \frac{|G_p(1)|}{1 + p^{-1}} \log d$ up to the factor $\bigl(\frac{1 + U^{-1/2}}{1 - U^{-1/2}}\bigr)^{2 \log_2 h}$, which is at most a number
+[the comparison of the products over $P_U(d)$ and $P(d)$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/prod-norm-euler-factor-div-le.md), applied with $P = P(d)$ and $u = U^{-1/2}$, turns the left side into
+$\prod_{p \in P(d)} \frac{|G_p(1)|}{1 + p^{-1}} \log d$ up to the factor $\bigl(\frac{1 + U^{-1/2}}{1 - U^{-1/2}}\bigr)^{2 |P(d)|} \le \bigl(\frac{1 + U^{-1/2}}{1 - U^{-1/2}}\bigr)^{2 \log_2 h}$, as $P(d)$ has at most $\log_2 h$ elements
+([genus theory](../../genus-two-power-dvd-class-number.md)); this factor is at most a number
 $\kappa(\lambda)$ depending only on $\lambda$: $U = (\sqrt d/2)^{1/m}$ ([Oesterlé's parameter](../split-primes-below-parameter.md)) with
 $m \le 1 + \sqrt{h/2}$, so $\log U \ge (\lambda h/2 - \log 2)/(1 + \sqrt{h/2})$, and $U^{-1/2} \log_2 h$ is bounded for $h \ge 1$ once
 $\lambda \ge \lambda_0$ (where $V \ge e^2$, so $U \ge 4$). Oesterlé absorbs this factor into $c_7(\lambda)$; it tends to $1$ as $\lambda \to +\infty$.
@@ -31,7 +32,8 @@ $\lambda \ge \lambda_0$ (where $V \ge e^2$, so $U \ge 4$). Oesterlé absorbs thi
 
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $J(U) = -J(U^*)$
 - [The closing inequalities of Oesterlé's proof](../closing-inequalities-proof/closing-inequalities.md), for (3.5.5) and (3.5.6)
-- [Comparing the products over $P_U(d)$ and $P(d)$](products-over-p-u-and-p.md)
+- [Comparing Oesterlé's products over `P_U(d)` and `P(d)`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/prod-norm-euler-factor-div-le.md), applied with $P = P(d)$ and $u = U^{-1/2}$
+- [Genus theory bound on the prime divisors of a fundamental discriminant](../../genus-two-power-dvd-class-number.md), for $|P(d)| \le \log_2 h$
 - [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for $U$ and $m$
 
 ## Sources

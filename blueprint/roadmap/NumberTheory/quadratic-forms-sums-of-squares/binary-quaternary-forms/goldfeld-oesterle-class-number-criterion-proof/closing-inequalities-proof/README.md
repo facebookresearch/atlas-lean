@@ -6,7 +6,6 @@ bounds for $J(U^*)$ and $J(U)$ and the constants $\lambda_0$ and $c_7(\lambda)$.
 - [The closing inequalities of Oesterlé's proof](closing-inequalities.md)
 - [The local Euler factors at inert and ramified primes](local-euler-factors-at-inert-and-ramified-primes.md)
 - [The sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md)
-- [The partial Euler product at $1$](partial-euler-product-at-one.md)
 - [The logarithmic derivative at $1$ of the partial Euler product](logarithmic-derivative-at-one.md)
 - [The partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md)
 - [The upper bound for $J(U^*)$](upper-bound-for-j-u-star.md)
