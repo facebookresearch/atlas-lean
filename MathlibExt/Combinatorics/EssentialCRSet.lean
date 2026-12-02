@@ -38,7 +38,7 @@ An adjoined zero lets us sum over possibly empty collections of fixed coordinate
   INTEGERS **25** (2025), Article A4, pp. 1–8, Theorems 4, 6 and 7 (§2) and Theorem 9 (§3, p. 7).
   <https://math.colgate.edu/~integers/z4/z4.pdf>
   The progression argument uses `IsCRSet.arithmeticProgressions` (Theorem 8) and
-  `ArithmeticProgressions.eval_add` from `MathlibExt.Combinatorics.CRSetArithmeticProgression`.
+  `add_right_iterate_add` from `MathlibExt.Combinatorics.CRSetArithmeticProgression`.
 * Vitaly Bergelson and Daniel Glasscock, *On the interplay between notions of additive
   and multiplicative largeness and its combinatorial applications*, Journal of
   Combinatorial Theory, Series A **172** (2020), Article 105203, Lemma 2.14 (§2.1),
@@ -282,7 +282,7 @@ public theorem IsEssentialCRSet.arithmeticProgressions_pnat {A : Set ℕ+}
   intro q hq i hi
   let j : Fin (l + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
   have hj : M j ≤ Finset.univ.sup M := Finset.le_sup (Finset.mem_univ j)
-  rw [ArithmeticProgressions.eval_add]
+  rw [add_right_iterate_add]
   exact hM j (hanti hj (hq i hi))
 
 end MetaMathlibExt

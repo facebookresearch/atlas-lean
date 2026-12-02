@@ -82,7 +82,7 @@ public theorem isCRSet_iff_fintype {S : Type*} [AddCommSemigroup S] {A : Set S} 
 /-- **Termwise addition of progressions.** In a commutative additive semigroup, the `i`-th
 term of the progression whose parameters are `p + q` is the sum of the respective `i`-th
 terms of the progressions with parameters `p` and `q`. -/
-public theorem ArithmeticProgressions.eval_add {S : Type*} [AddCommSemigroup S]
+public theorem add_right_iterate_add {S : Type*} [AddCommSemigroup S]
     (i : ℕ) (p q : S × S) :
     (· + (p + q).2)^[i] (p + q).1 = (· + p.2)^[i] p.1 + (· + q.2)^[i] q.1 := by
   induction i with
@@ -129,7 +129,7 @@ public theorem IsCRSet.arithmeticProgressions {S : Type*} [AddCommSemigroup S]
     have hfold := List.foldl_hom₂ rows (fun p b => eval i (shift b p)) step
       (fun b _ => b + t) (fun a k => a + eval i (shift t (M k j))) p₀ t (fun p b k => by
         rw [← show eval i (shift b p + shift t (M k j)) =
-          eval i (shift b p) + eval i (shift t (M k j)) from ArithmeticProgressions.eval_add i _ _]
+          eval i (shift b p) + eval i (shift t (M k j)) from add_right_iterate_add i _ _]
         exact congrArg (eval i) (Prod.ext rfl (add_add_add_comm b t p.2 (M k j).2)))
     have hcol := hs (e (j, ⟨i, Nat.lt_succ_of_le hi⟩))
     simp only [Equiv.symm_apply_apply, hrows, List.foldl_map, List.foldl_cons] at hcol
