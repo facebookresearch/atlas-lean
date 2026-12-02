@@ -130,9 +130,9 @@ theorem exists_obsLaw_eq_integral_sub_eq {Ω 𝒳 : Type*} [MeasurableSpace Ω]
         ring
     rw [hfun, integral_const, probReal_univ, one_smul]
 
-/-- **No functional of the observed law recovers the ATE at any model.** For every
-measurable covariate, every measurable, integrable model and every `F`, some
-measurable, integrable model with the same
+/-- **No functional of the observed law recovers the ATE at any model.** Under a probability
+measure `μ`, for a measurable treated set `T`, every measurable covariate, every measurable,
+integrable model and every `F`, some measurable, integrable model with the same
 observed-data law has ATE different from `F` of that law. -/
 theorem exists_obsLaw_eq_integral_sub_ne {Ω 𝒳 : Type*} [MeasurableSpace Ω]
     [MeasurableSpace 𝒳] {μ : Measure Ω} [IsProbabilityMeasure μ] {T : Set Ω}

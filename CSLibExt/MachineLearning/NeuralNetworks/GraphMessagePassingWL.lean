@@ -19,6 +19,8 @@ embeddings after a fixed number of rounds, then the 1-WL test distinguishes them
 that round. The reason is a factorization: GNN node features are a graph-independent
 function of the exact WL colors at every depth. Throughout, the GNN starts from
 initial features obtained by applying one fixed encoder to the initial WL colours.
+Lemma 2, `wlDistinguishesAt_of_graphEmbedding_ne`, is proved through its
+contrapositive, `graphEmbedding_eq_of_wlColors_eq`.
 
 No injectivity hypothesis on `aggregate` or `combine` is needed, and no countability
 hypothesis on the color type is needed.
@@ -27,7 +29,6 @@ hypothesis on the color type is needed.
 
 - `wlDecode`: the graph-independent decoder from WL colors to GNN features.
 - `nodeFeatures_eq_wlDecode_comp`: node features equal the decoder applied to WL colors.
-- `graphEmbedding_eq_of_wlColors_eq`: equal color multisets give equal embeddings.
 - `wlDistinguishesAt_of_graphEmbedding_ne`: distinct embeddings imply WL distinguishes.
 -/
 
@@ -67,7 +68,7 @@ theorem nodeFeatures_eq_wlDecode_comp {C : Type u} {F : ℕ → Type u}
 
 variable {W : Type*} [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj]
 
-/-- Equal color multisets force equal embeddings for every readout. The initial
+/- Equal color multisets force equal embeddings for every readout. The initial
 features are obtained by applying one fixed encoder to the initial WL colours, and
 both graphs use the same layers, the same round, and the same multiset readout. -/
 theorem graphEmbedding_eq_of_wlColors_eq {C : Type u} {F : ℕ → Type u} {O : Type*}

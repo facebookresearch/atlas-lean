@@ -134,11 +134,12 @@ private def sourceKernelIso : A ≅ kernel q :=
     splitting.fIsKernel (kernelIsKernel q)
 
 private theorem sourceKernelIso_hom_ι : sourceKernelIso.hom ≫ kernel.ι q = k := by
-  simpa only [sourceKernelIso] using
-    IsLimit.conePointUniqueUpToIso_hom_comp
-      (s := KernelFork.ofι k k_q)
-      (t := KernelFork.ofι (kernel.ι q) (kernel.condition q))
-      splitting.fIsKernel (kernelIsKernel q) WalkingParallelPair.zero
+  have h := IsLimit.conePointUniqueUpToIso_hom_comp
+    (s := KernelFork.ofι k k_q)
+    (t := KernelFork.ofι (kernel.ι q) (kernel.condition q))
+    splitting.fIsKernel (kernelIsKernel q) WalkingParallelPair.zero
+  change sourceKernelIso.hom ≫ kernel.ι q = k at h
+  exact h
 
 private def sourceCokernelIso : cokernel k ≅ A :=
   IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel k) splitting.gIsCokernel
@@ -213,8 +214,9 @@ private theorem detect_oneTensor : detect.hom oneTensor = 1 := by
 
 private theorem oneTensor_ne_zero : oneTensor ≠ 0 := by
   intro h
-  have hz := congrArg (fun x : U.obj A => detect.hom x) h
-  have : (1 : ZMod 2) = 0 := by simpa only [detect_oneTensor, map_zero] using hz
+  have hz : detect.hom oneTensor = 0 :=
+    (congrArg (fun x : U.obj A => detect.hom x) h).trans detect.hom.map_zero
+  have : (1 : ZMod 2) = 0 := detect_oneTensor.symm.trans hz
   exact (by decide : (1 : ZMod 2) ≠ 0) this
 
 private def kernelElement : (kernel (U.map q) : C) := targetKernelIso.hom oneTensor
@@ -255,8 +257,11 @@ example : (U.map r) (kernel.ι (U.map q) kernelElement) = oneTensor := by
   rw [mapped_k_oneTensor] at hy
   have hr : (U.map r) ((1 : ZMod 6) ⊗ₜ[ℤ] ((1, 2) : ZMod 4 × ZMod 4)) =
       oneTensor := by
-    change (Q ◁ r) ((1 : ZMod 6) ⊗ₜ[ℤ] ((1, 2) : ZMod 4 × ZMod 4)) = _
-    simp only [ModuleCat.MonoidalCategory.whiskerLeft_apply, r_apply, oneTensor]
+    calc
+      _ = (1 : ZMod 6) ⊗ₜ[ℤ] r.hom ((1, 2) : ZMod 4 × ZMod 4) :=
+        ModuleCat.MonoidalCategory.whiskerLeft_apply Q r (1 : ZMod 6)
+          ((1, 2) : ZMod 4 × ZMod 4)
+      _ = oneTensor := rfl
   exact hy.trans hr
 
 private theorem quotientElement_value : targetCokernelIso.hom quotientElement = oneTensor := by
@@ -267,8 +272,12 @@ private theorem quotientElement_value : targetCokernelIso.hom quotientElement = 
     simpa only [quotientElement, ModuleCat.comp_apply] using h
   have hq : (U.map q) ((1 : ZMod 6) ⊗ₜ[ℤ] ((0, 1) : ZMod 4 × ZMod 4)) =
       oneTensor := by
-    change (Q ◁ q) ((1 : ZMod 6) ⊗ₜ[ℤ] ((0, 1) : ZMod 4 × ZMod 4)) = _
-    simp only [ModuleCat.MonoidalCategory.whiskerLeft_apply, q_zero_one, oneTensor]
+    calc
+      _ = (1 : ZMod 6) ⊗ₜ[ℤ] q.hom ((0, 1) : ZMod 4 × ZMod 4) :=
+        ModuleCat.MonoidalCategory.whiskerLeft_apply Q q (1 : ZMod 6)
+          ((0, 1) : ZMod 4 × ZMod 4)
+      _ = oneTensor :=
+        congrArg (fun z : ZMod 4 => (1 : ZMod 6) ⊗ₜ[ℤ] z) q_zero_one
   exact h'.trans hq
 
 example : targetCokernelIso.hom quotientElement = oneTensor := quotientElement_value
@@ -289,7 +298,10 @@ private theorem six_mono : Mono six := by
   apply (ModuleCat.mono_iff_injective six).2
   intro x y h
   change six.hom x = six.hom y at h
-  have hx : (6 : ℤ) * x = 6 * y := by simpa only [six_apply, nsmul_eq_mul] using h
+  have hsmul : (6 : ℕ) • (x : ℤ) = (6 : ℕ) • (y : ℤ) :=
+    (six_apply x).symm.trans (h.trans (six_apply y))
+  have hx : (6 : ℤ) * (x : ℤ) = 6 * (y : ℤ) := by
+    simpa only [nsmul_eq_mul] using hsmul
   exact mul_left_cancel₀ (by norm_num : (6 : ℤ) ≠ 0) hx
 
 private theorem mapped_six_zero : U.map six = 0 := by
@@ -298,7 +310,11 @@ private theorem mapped_six_zero : U.map six = 0 := by
   intro x z
   change (Q ◁ six) (x ⊗ₜ[ℤ] z) = 0
   rw [ModuleCat.MonoidalCategory.whiskerLeft_apply, six_apply, ← TensorProduct.smul_tmul]
-  have hx : (6 : ℕ) • x = 0 := by simp [nsmul_eq_mul]
+  have hring : (6 : ZMod 6) * (x : ZMod 6) = 0 := by
+    rw [show (6 : ZMod 6) = 0 by decide, zero_mul]
+  have hsmul : (6 : ℕ) • (x : ZMod 6) = 0 := by
+    simpa only [nsmul_eq_mul] using hring
+  have hx : (6 : ℕ) • x = 0 := hsmul
   rw [hx, TensorProduct.zero_tmul]
 
 private theorem unitTensor_ne_zero :

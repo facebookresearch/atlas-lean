@@ -4,4 +4,4 @@ For natural numbers $b \ge 2$, $1 \le d < b$, $k > 2$ and $u$: $0 < u \le b^2$ (
 
 ## Sources
 
-- R. Dougherty-Bliss and N. Ter-Saakov, The comma sequence is finite in other bases, J. Integer Seq. 28 (2025), Article 25.5.5.
+- R. Dougherty-Bliss and N. Ter-Saakov, The comma sequence is finite in other bases, J. Integer Seq. 28 (2025), Article 25.5.5, Lemma 6.

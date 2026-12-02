@@ -8,11 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.Set.Order
+import Mathlib.Order.Fin.Basic
 import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Order.SuccPred.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -34,6 +36,20 @@ every car prefers the first spot, so for `n ≥ 1` exactly one peakless parking 
 length `n` has `n - 1` ties.
 Prepending the smallest preference and shifting the others gives a bijection for
 valleyless-tieless parking functions with prescribed endpoints.
+For length `n + 1`, flick at the unique maximum of a valleyless-tieless parking function
+whose first preference is zero and whose last preference is not zero. The result is
+peakless-tieless with its first preference greater than its last. The inverse flicks
+at the unique zero.
+
+## References
+
+* Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+  Alex Moon, John O. Museus, and Eric Redmon, *On Some Discrete Statistics of Parking Functions*,
+  Journal of Integer Sequences 27 (2024), Article 24.8.6, pp. 1–34.
+  The flick construction is Definition 36 (p. 24); Remark 35 (p. 24) identifies the
+  unique maximum; Proposition 37 (pp. 24–25) proves the bijection using the reverse
+  flick at the unique minimum. The preceding results use Proposition 6, Corollary 15,
+  Theorem 16, and Lemmas 17, 34, and 42 of the same paper.
 -/
 
 namespace MetaMathlibExt
@@ -496,5 +512,269 @@ public theorem valleyless_tieless_prepend_one_bijOn (n : ℕ) (hn : 1 ≤ n) :
       | zero => exact hfirst.symm
       | succ j => exact Fin.succ_pred _ (tail_ne_zero ht hv hlast j)
     exact ⟨f, (mem_prepend_iff f).mp (hf ▸ hg), hf⟩
+
+
+set_option quotPrecheck false in
+local notation "ptpfSet" n:max =>
+  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ (NoTies f) ∧ NoPeaks f)
+    Finset.univ
+
+namespace ParkingFunctionFlick
+
+variable {n : ℕ} {α : Type*} [LinearOrder α]
+
+-- Reading the edge comparisons as propositions, the ascents form an initial segment.
+private lemma antitone_ascents {f : Fin (n + 1) → α} (ht : NoTies f) (hv : NoValleys f) :
+    Antitone (fun i : Fin n => f i.castSucc < f i.succ) := by
+  cases n with
+  | zero => intro i; exact i.elim0
+  | succ n =>
+    apply Fin.antitone_iff_succ_le.2
+    intro i hb
+    change f i.succ.castSucc < f i.succ.succ at hb
+    change f i.castSucc.castSucc < f i.succ.castSucc
+    exact lt_of_le_of_ne (le_of_not_gt fun ha =>
+      hv i.castSucc.castSucc i.succ.castSucc i.succ.succ rfl rfl ⟨ha, hb⟩)
+      (ht i.castSucc.castSucc i.succ.castSucc rfl)
+
+private lemma peak_of_shape {f : Fin (n + 1) → α} {p : Fin (n + 1)}
+    (hl : StrictMonoOn f (Set.Iic p)) (hr : StrictAntiOn f (Set.Ici p)) :
+    ∀ j, j ≠ p → f j < f p := by
+  intro j hj
+  rcases lt_or_gt_of_ne hj with h | h
+  · exact hl h.le Set.self_mem_Iic h
+  · exact hr Set.self_mem_Ici h.le h
+
+private lemma exists_peak_shape {f : Fin (n + 1) → α} (ht : NoTies f) (hv : NoValleys f) :
+    ∃ p : Fin (n + 1), StrictMonoOn f (Set.Iic p) ∧ StrictAntiOn f (Set.Ici p) := by
+  obtain ⟨p, -, hp⟩ := Finset.exists_max_image Finset.univ f Finset.univ_nonempty
+  have hm (i : Fin (n + 1)) : f i ≤ f p := hp i (Finset.mem_univ i)
+  have ha := antitone_ascents ht hv
+  have up (i : Fin n) (hi : i.val < p.val) : f i.castSucc < f i.succ := by
+    let j : Fin n := ⟨p.val - 1, by have := p.isLt; omega⟩
+    have hjs : j.succ = p := Fin.ext (by simp [j]; omega)
+    have hle : i ≤ j := by change i.val ≤ p.val - 1; omega
+    apply ha hle
+    apply lt_of_le_of_ne _ (ht j.castSucc j.succ rfl)
+    rw [hjs]
+    exact hm _
+  have down (i : Fin n) (hi : p.val ≤ i.val) : f i.succ < f i.castSucc := by
+    let j : Fin n := ⟨p.val, hi.trans_lt i.isLt⟩
+    have hjc : j.castSucc = p := Fin.ext rfl
+    apply lt_of_le_of_ne (le_of_not_gt fun h => ?_) (ht i.castSucc i.succ rfl).symm
+    have hb : f j.castSucc < f j.succ := ha (show j ≤ i from hi) h
+    rw [hjc] at hb
+    exact hb.not_ge (hm _)
+  refine ⟨p, strictMonoOn_of_lt_succ Set.ordConnected_Iic ?_,
+    strictAntiOn_of_succ_lt Set.ordConnected_Ici ?_⟩
+  · intro i hi _ hip
+    obtain ⟨j, rfl⟩ := Fin.eq_castSucc_of_ne_last (by simpa using! hi)
+    rw [Fin.orderSucc_castSucc] at hip ⊢
+    exact up j (show j.val + 1 ≤ p.val from hip)
+  · intro i hi hpi _
+    obtain ⟨j, rfl⟩ := Fin.eq_castSucc_of_ne_last (by simpa using! hi)
+    rw [Fin.orderSucc_castSucc]
+    exact down j hpi
+
+private lemma noTies_noValleys_of_shape {f : Fin (n + 1) → α} {p : Fin (n + 1)}
+    (hl : StrictMonoOn f (Set.Iic p)) (hr : StrictAntiOn f (Set.Ici p)) :
+    (NoTies f) ∧ NoValleys f := by
+  have adj (i j : Fin (n + 1)) (h : j.val = i.val + 1) : i < j := by
+    change i.val < j.val
+    omega
+  constructor
+  · intro i j h
+    have hij := adj i j h
+    by_cases hi : i < p
+    · have hj : j ≤ p := by change i.val < p.val at hi; change j.val ≤ p.val; omega
+      exact (hl hi.le hj hij).ne
+    · have hi' := le_of_not_gt hi
+      exact (hr hi' (hi'.trans hij.le) hij).ne'
+  · intro i j k hij hjk hv
+    have hij' := adj i j hij
+    have hjk' := adj j k hjk
+    by_cases h : j ≤ p
+    · exact (hl (hij'.le.trans h) h hij').not_gt hv.1
+    · have h' := le_of_not_ge h
+      exact (hr h' (h'.trans hjk'.le) hjk').not_gt hv.2
+
+-- Modular subtraction reverses each of the two blocks and is its own inverse.
+private def flickPerm (p : Fin (n + 1)) : Equiv.Perm (Fin (n + 1)) :=
+  ⟨(p - ·), (p - ·), sub_sub_self p, sub_sub_self p⟩
+
+-- Each block reverses its order, and the endpoint inequality orders the new seam.
+private lemma flick_shape {f : Fin (n + 1) → α} {p : Fin (n + 1)}
+    (hl : StrictMonoOn f (Set.Iic p)) (hr : StrictAntiOn f (Set.Ici p))
+    (hend : f 0 < f (Fin.last n)) :
+    StrictAntiOn (f ∘ flickPerm p) (Set.Iic p) ∧ StrictMonoOn (f ∘ flickPerm p) (Set.Ici p) := by
+  have hleft (i : Fin (n + 1)) (hi : i ≤ p) : p - i ≤ p := by
+    change (p - i).val ≤ p.val
+    rw [Fin.sub_val_of_le hi]
+    omega
+  have hright (i : Fin (n + 1)) (hi : p < i) : p ≤ p - i := by
+    change p.val ≤ (p - i).val
+    rw [Fin.coe_sub_iff_lt.mpr hi]
+    have := i.isLt
+    omega
+  constructor
+  · intro i hi j hj hij
+    change f (p - j) < f (p - i)
+    apply hl (hleft j hj) (hleft i hi)
+    change (p - j).val < (p - i).val
+    rw [Fin.sub_val_of_le hi, Fin.sub_val_of_le hj]
+    change i.val < j.val at hij
+    change j.val ≤ p.val at hj
+    omega
+  · intro i hi j _ hij
+    change p ≤ i at hi
+    change f (p - i) < f (p - j)
+    have hj := hi.trans_lt hij
+    rcases hi.eq_or_lt with rfl | hi
+    · rw [sub_self]
+      exact hend.trans_le (hr.antitoneOn (hright j hj) (Fin.le_last _) (Fin.le_last _))
+    · apply hr (hright j hj) (hright i hi)
+      change (p - j).val < (p - i).val
+      rw [Fin.coe_sub_iff_lt.mpr hi, Fin.coe_sub_iff_lt.mpr hj]
+      change i.val < j.val at hij
+      have := j.isLt
+      omega
+
+private lemma last_ne_zero_of_endpoints {f : Fin (n + 1) → α}
+    (h : f 0 < f (Fin.last n)) : Fin.last n ≠ 0 := by
+  intro he
+  rw [he] at h
+  exact lt_irrefl _ h
+
+private lemma flickIndex_last_ne_pivot (p : Fin (n + 1)) (h : Fin.last n ≠ 0) :
+    p - Fin.last n ≠ p := by
+  have hn := (flickPerm p).injective.ne h
+  change p - Fin.last n ≠ p - 0 at hn
+  simpa only [sub_zero] using hn
+
+private lemma flick_cancel (p : Fin (n + 1)) {β : Type*} (f : Fin (n + 1) → β) :
+    (f ∘ flickPerm p) ∘ flickPerm p = f := by
+  funext i
+  exact congrArg f (sub_sub_self p i)
+
+end ParkingFunctionFlick
+
+open ParkingFunctionFlick parkingFunction_descentSet_card_eq_ascentSet in
+/-- **Flicking valleyless-tieless parking functions.** Identify a parking function $f$ of length
+$m$ with the word $(f(0) + 1, \dots, f(m-1) + 1)$. A word $(a_1, \dots, a_m)$ has a tie if
+$a_k = a_{k+1}$ for some $k$, a peak if $a_{k-1} < a_k > a_{k+1}$ for some $k$, and a valley if
+$a_{k-1} > a_k < a_{k+1}$ for some $k$. For $1 \le i \le m$, let
+$\mathrm{flick}_i(x_1, \dots, x_m) = (x_i, x_{i-1}, \dots, x_1, x_m, x_{m-1}, \dots, x_{i+1})$,
+the block $x_m, \dots, x_{i+1}$ being empty when $i = m$. Let $D$ be the set of parking
+functions $(a_1, \dots, a_{n+1})$ with no valleys and no ties such that $a_1 = 1$ and
+$a_{n+1} > 1$, and let $\varphi$ send $v \in D$ to $\mathrm{flick}_i(v)$, where $i$ is the
+position of the strictly largest entry of $v$. Then $\varphi$ is a bijection from $D$ onto the
+set of parking functions $(b_1, \dots, b_{n+1})$ with no peaks and no ties such that
+$b_1 > b_{n+1}$.
+
+The paper's domain condition $a_{i+1} > 1$ is a typo for $a_{n+1} > 1$, its domain in the same
+display.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
+Proposition 37 (`jis-2024-24.8.6-prop-37`). -/
+public theorem valleyless_tieless_flick_bijOn (n : ℕ) :
+    ∃ φ : (Fin (n + 1) → Fin (n + 1)) → Fin (n + 1) → Fin (n + 1),
+      (∀ v ∈ vtpfSet (n + 1), v 0 = 0 → v (Fin.last n) ≠ 0 → ∀ p : Fin (n + 1),
+        (∀ j, j ≠ p → v j < v p) →
+        φ v = fun q => if h : q.val ≤ p.val then v ⟨p.val - q.val, by have := p.isLt; omega⟩
+          else v ⟨n + 1 + p.val - q.val, by have := q.isLt; omega⟩) ∧
+      Set.BijOn φ {v | v ∈ vtpfSet (n + 1) ∧ v 0 = 0 ∧ v (Fin.last n) ≠ 0}
+        {g | g ∈ ptpfSet (n + 1) ∧ g (Fin.last n) < g 0} := by
+  classical
+  let φ (v : Fin (n + 1) → Fin (n + 1)) :=
+    if h : ∃ p, ∀ j, j ≠ p → v j < v p then v ∘ flickPerm h.choose else v
+  have φ_eq {v : Fin (n + 1) → Fin (n + 1)} {p : Fin (n + 1)}
+      (hp : ∀ j, j ≠ p → v j < v p) : φ v = v ∘ flickPerm p := by
+    have h : ∃ p, ∀ j, j ≠ p → v j < v p := ⟨p, hp⟩
+    have he : h.choose = p := by
+      by_contra hne
+      exact (hp _ hne).not_gt (h.choose_spec _ (Ne.symm hne))
+    simp [φ, h, he]
+  let S : Set (Fin (n + 1) → Fin (n + 1)) :=
+    {v | v ∈ vtpfSet (n + 1) ∧ v 0 = 0 ∧ v (Fin.last n) ≠ 0}
+  let T : Set (Fin (n + 1) → Fin (n + 1)) :=
+    {g | g ∈ ptpfSet (n + 1) ∧ g (Fin.last n) < g 0}
+  have forward {v : Fin (n + 1) → Fin (n + 1)} (hv : v ∈ S) :
+      ∃ p, φ v = v ∘ flickPerm p ∧ φ v ∈ T ∧ ∀ j, φ v j = 0 ↔ j = p := by
+    obtain ⟨hvt, h0, hlast⟩ := hv
+    obtain ⟨hpf, ht, hn⟩ := (Finset.mem_filter.mp hvt).2
+    obtain ⟨p, hl, hr⟩ := exists_peak_shape ht hn
+    have hp := peak_of_shape hl hr
+    have hends : v 0 < v (Fin.last n) := by
+      rw [h0]
+      exact Fin.pos_iff_ne_zero.mpr hlast
+    have hlast' := flickIndex_last_ne_pivot p (last_ne_zero_of_endpoints hends)
+    have hshape := flick_shape hl hr hends
+    have hs := noTies_noValleys_of_shape (α := (Fin (n + 1))ᵒᵈ)
+      (f := v ∘ flickPerm p) hshape.1 hshape.2
+    have hz : (v ∘ flickPerm p) p = 0 := by
+      change v (p - p) = 0
+      rw [sub_self, h0]
+    have hmin (j) (hj : j ≠ p) : (v ∘ flickPerm p) p < (v ∘ flickPerm p) j :=
+      peak_of_shape (α := (Fin (n + 1))ᵒᵈ) hshape.1 hshape.2 j hj
+    refine ⟨p, φ_eq hp, ?_⟩
+    rw [φ_eq hp]
+    refine ⟨⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, (parking_comp_perm _ _).1 hpf, hs⟩,
+      ?_⟩, fun j => ⟨?_, fun he => he ▸ hz⟩⟩
+    · change v (p - Fin.last n) < v (p - 0)
+      rw [sub_zero]
+      exact hp _ hlast'
+    · intro hj
+      by_contra hne
+      exact (hmin j hne).ne (hz.trans hj.symm)
+  refine ⟨φ, ?_, ?_⟩
+  · intro v _ _ _ p hp
+    rw [φ_eq hp]
+    funext q
+    change v (p - q) = _
+    by_cases h : q.val ≤ p.val
+    · simp only [h, dite_true]
+      exact congrArg v (Fin.ext (Fin.sub_val_of_le h))
+    · simp only [h, dite_false]
+      exact congrArg v (Fin.ext (Fin.coe_sub_iff_lt.mpr (lt_of_not_ge h)))
+  · change Set.BijOn φ S T
+    refine ⟨?_, ?_, ?_⟩
+    · intro v hv
+      obtain ⟨_, _, hm, _⟩ := forward hv
+      exact hm
+    · intro v hv w hw he
+      obtain ⟨p, hp, _, hz⟩ := forward hv
+      obtain ⟨q, hq, _, hwz⟩ := forward hw
+      have hpq : p = q := (hwz p).1 (he ▸ (hz p).2 rfl)
+      rw [hp, hq, ← hpq] at he
+      simpa only [flick_cancel] using congrArg (fun f => f ∘ flickPerm p) he
+    · intro g hg
+      obtain ⟨hgt, hends⟩ := hg
+      obtain ⟨hpf, ht, hn⟩ := (Finset.mem_filter.mp hgt).2
+      obtain ⟨p, hl, hr⟩ := exists_peak_shape (α := (Fin (n + 1))ᵒᵈ) (f := g) ht hn
+      have hmin (j) (hj : j ≠ p) : g p < g j :=
+        peak_of_shape (α := (Fin (n + 1))ᵒᵈ) hl hr j hj
+      have hz : g p = 0 := by
+        obtain ⟨j, hj⟩ := Finset.card_pos.mp ((isParkingFunction_iff_card_filter_le _ _).1 hpf 0)
+        have hzero : g j ≤ 0 := (Finset.mem_filter.mp hj).2
+        by_contra hne
+        have hjp : j ≠ p := fun he => hne (he ▸ le_antisymm hzero (Fin.zero_le _))
+        exact (hmin j hjp).not_ge (hzero.trans (Fin.zero_le _))
+      let v := g ∘ flickPerm p
+      have hshape := flick_shape (α := (Fin (n + 1))ᵒᵈ) hl hr hends
+      have hs := noTies_noValleys_of_shape (f := v) hshape.1 hshape.2
+      have hv0 : v 0 = 0 := by
+        change g (p - 0) = 0
+        rw [sub_zero, hz]
+      have hvlast : v (Fin.last n) ≠ 0 := by
+        change g (p - Fin.last n) ≠ 0
+        rw [← hz]
+        exact (hmin _ (flickIndex_last_ne_pivot p
+          (last_ne_zero_of_endpoints (α := (Fin (n + 1))ᵒᵈ) hends))).ne'
+      refine ⟨v, ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, (parking_comp_perm _ _).1 hpf, hs⟩,
+        hv0, hvlast⟩, ?_⟩
+      rw [φ_eq (peak_of_shape (f := v) hshape.1 hshape.2)]
+      exact flick_cancel p g
 
 end MetaMathlibExt

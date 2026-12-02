@@ -119,24 +119,24 @@ theorem intervalQuotientFunctorMapIso_naturality_coefficient
   let eV : V.obj (cokernel f) ≅ cokernel (V.map f) := PreservesCokernel.iso V f
   let qγ : cokernel (U.map f) ⟶ cokernel (V.map f) :=
     cokernel.map (U.map f) (V.map f)
-      (γ.app (F.obj (S.obj' 0))) (γ.app (F.obj (S.obj' 1))) (γ.naturality f)
-  let pU : U.obj (F.obj (S.obj' 1)) ⟶ U.obj (cokernel f) := U.map (cokernel.π f)
-  let pV : V.obj (F.obj (S.obj' 1)) ⟶ V.obj (cokernel f) := V.map (cokernel.π f)
+      (γ.app (F.obj (S.obj' 0))) (γ.app (F.obj (S.obj' 1 (Nat.le_refl 1)))) (γ.naturality f)
+  let pU : U.obj (F.obj (S.obj' 1 (Nat.le_refl 1))) ⟶ U.obj (cokernel f) := U.map (cokernel.π f)
+  let pV : V.obj (F.obj (S.obj' 1 (Nat.le_refl 1))) ⟶ V.obj (cokernel f) := V.map (cokernel.π f)
   have hpU : pU ≫ eU.hom = cokernel.π (U.map f) := PreservesCokernel.π_iso_hom U f
   have hpV : pV ≫ eV.hom = cokernel.π (V.map f) := PreservesCokernel.π_iso_hom V f
   have hq : cokernel.π (U.map f) ≫ qγ =
-      γ.app (F.obj (S.obj' 1)) ≫ cokernel.π (V.map f) := cokernel.π_desc _ _ _
-  have hγ : pU ≫ γ.app (cokernel f) = γ.app (F.obj (S.obj' 1)) ≫ pV :=
+      γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ cokernel.π (V.map f) := cokernel.π_desc _ _ _
+  have hγ : pU ≫ γ.app (cokernel f) = γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ pV :=
     γ.naturality (cokernel.π f)
   change eU.hom ≫ qγ = γ.app (cokernel f) ≫ eV.hom
   apply (cancel_epi pU).1
   calc
     _ = (pU ≫ eU.hom) ≫ qγ := (Category.assoc _ _ _).symm
     _ = cokernel.π (U.map f) ≫ qγ := congrArg (fun q => q ≫ qγ) hpU
-    _ = γ.app (F.obj (S.obj' 1)) ≫ cokernel.π (V.map f) := hq
-    _ = γ.app (F.obj (S.obj' 1)) ≫ (pV ≫ eV.hom) :=
-      congrArg (fun q => γ.app (F.obj (S.obj' 1)) ≫ q) hpV.symm
-    _ = (γ.app (F.obj (S.obj' 1)) ≫ pV) ≫ eV.hom := (Category.assoc _ _ _).symm
+    _ = γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ cokernel.π (V.map f) := hq
+    _ = γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ (pV ≫ eV.hom) :=
+      congrArg (fun q => γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ q) hpV.symm
+    _ = (γ.app (F.obj (S.obj' 1 (Nat.le_refl 1))) ≫ pV) ≫ eV.hom := (Category.assoc _ _ _).symm
     _ = (pU ≫ γ.app (cokernel f)) ≫ eV.hom :=
       congrArg (fun q => q ≫ eV.hom) hγ.symm
     _ = _ := Category.assoc _ _ _
@@ -275,28 +275,36 @@ theorem intervalHomologyMapFunctorIso_naturality
             (Functor.whiskerRight η (U.mapHomologicalComplex (ComplexShape.up ℤ)))).app S) n := by
   let UF := U.mapHomologicalComplex (ComplexShape.up ℤ)
   let H := HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) n
-  let ξ := (intervalQuotientNatTrans η).app S
-  let ξU := (intervalQuotientNatTrans (Functor.whiskerRight η UF)).app S
+  let KF : CochainComplex C ℤ := (intervalQuotientFunctor F).obj S
+  let KG : CochainComplex C ℤ := (intervalQuotientFunctor G).obj S
+  let KFU : CochainComplex D ℤ := (intervalQuotientFunctor (F ⋙ UF)).obj S
+  let KGU : CochainComplex D ℤ := (intervalQuotientFunctor (G ⋙ UF)).obj S
+  let ξ : KF ⟶ KG := (intervalQuotientNatTrans η).app S
+  let ξU : KFU ⟶ KGU := (intervalQuotientNatTrans (Functor.whiskerRight η UF)).app S
   let eH := HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℤ) n U
-  let eF : UF.obj (cokernel (F.map S.hom)) ≅ cokernel (UF.map (F.map S.hom)) :=
-    PreservesCokernel.iso UF (F.map S.hom)
-  let eG : UF.obj (cokernel (G.map S.hom)) ≅ cokernel (UF.map (G.map S.hom)) :=
-    PreservesCokernel.iso UF (G.map S.hom)
+  let eF : UF.obj KF ≅ KFU := (intervalQuotientFunctorMapIso UF F).app S
+  let eG : UF.obj KG ≅ KGU := (intervalQuotientFunctorMapIso UF G).app S
   have he : U.map (HomologicalComplex.homologyMap ξ n) ≫
       (eH.app ((intervalQuotientFunctor G).obj S)).inv =
     (eH.app ((intervalQuotientFunctor F).obj S)).inv ≫ H.map (UF.map ξ) :=
     eH.inv.naturality ξ
-  have hq : UF.map ξ ≫ eG.hom = eF.hom ≫ ξU := by
-    simpa only [eF, eG, intervalQuotientFunctorMapIso, intervalComplexMapFunctorIso,
-      NatIso.ofComponents]
-      using intervalQuotientFunctorMapIso_naturality UF η S
+  have hq : UF.map ξ ≫ eG.hom = eF.hom ≫ ξU :=
+    intervalQuotientFunctorMapIso_naturality UF η S
   have hhq : H.map (UF.map ξ) ≫ H.map eG.hom = H.map eF.hom ≫ H.map ξU :=
     (H.map_comp _ _).symm.trans ((H.congr_map hq).trans (H.map_comp _ _))
   rw [intervalHomologyMapFunctorIso_hom_app, intervalHomologyMapFunctorIso_hom_app]
   change U.map (HomologicalComplex.homologyMap ξ n) ≫
       ((eH.app ((intervalQuotientFunctor G).obj S)).inv ≫ H.map eG.hom) =
     ((eH.app ((intervalQuotientFunctor F).obj S)).inv ≫ H.map eF.hom) ≫ H.map ξU
-  rw [← Category.assoc, he, Category.assoc, hhq, ← Category.assoc]
+  calc
+    _ = (U.map (HomologicalComplex.homologyMap ξ n) ≫
+        (eH.app KG).inv) ≫ H.map eG.hom := (Category.assoc _ _ _).symm
+    _ = ((eH.app KF).inv ≫ H.map (UF.map ξ)) ≫ H.map eG.hom :=
+      congrArg (fun f => f ≫ H.map eG.hom) he
+    _ = (eH.app KF).inv ≫ (H.map (UF.map ξ) ≫ H.map eG.hom) := Category.assoc _ _ _
+    _ = (eH.app KF).inv ≫ (H.map eF.hom ≫ H.map ξU) :=
+      congrArg (fun f => (eH.app KF).inv ≫ f) hhq
+    _ = _ := (Category.assoc _ _ _).symm
 
 /-- A natural transformation between additive homology-preserving coefficient
 functors commutes with the interval cohomology comparisons. The source component is
@@ -314,21 +322,22 @@ theorem intervalHomologyMapFunctorIso_naturality_coefficient
             (Functor.whiskerLeft F (NatTrans.mapHomologicalComplex γ
               (ComplexShape.up ℤ)))).app S) n := by
   let H := HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) n
-  let K := (intervalQuotientFunctor F).obj S
+  let UF := U.mapHomologicalComplex (ComplexShape.up ℤ)
+  let VF := V.mapHomologicalComplex (ComplexShape.up ℤ)
+  let K : CochainComplex C ℤ := (intervalQuotientFunctor F).obj S
+  let KU : CochainComplex D ℤ := (intervalQuotientFunctor (F ⋙ UF)).obj S
+  let KV : CochainComplex D ℤ := (intervalQuotientFunctor (F ⋙ VF)).obj S
   let eU : ((U.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology n ≅
       U.obj (K.homology n) :=
     (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℤ) n U).app K
   let eV : ((V.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology n ≅
       V.obj (K.homology n) :=
     (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℤ) n V).app K
-  let φ := (NatTrans.mapHomologicalComplex γ (ComplexShape.up ℤ)).app K
-  let eF : (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
-      cokernel ((U.mapHomologicalComplex (ComplexShape.up ℤ)).map (F.map S.hom)) :=
-    PreservesCokernel.iso (U.mapHomologicalComplex (ComplexShape.up ℤ)) (F.map S.hom)
-  let eG : (V.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
-      cokernel ((V.mapHomologicalComplex (ComplexShape.up ℤ)).map (F.map S.hom)) :=
-    PreservesCokernel.iso (V.mapHomologicalComplex (ComplexShape.up ℤ)) (F.map S.hom)
-  let ξγ := (intervalQuotientNatTrans
+  let φ : UF.obj K ⟶ VF.obj K :=
+    (NatTrans.mapHomologicalComplex γ (ComplexShape.up ℤ)).app K
+  let eF : UF.obj K ≅ KU := (intervalQuotientFunctorMapIso UF F).app S
+  let eG : VF.obj K ≅ KV := (intervalQuotientFunctorMapIso VF F).app S
+  let ξγ : KU ⟶ KV := (intervalQuotientNatTrans
     (Functor.whiskerLeft F (NatTrans.mapHomologicalComplex γ (ComplexShape.up ℤ)))).app S
   have hCan : H.map φ ≫ eV.hom = eU.hom ≫ γ.app (K.homology n) :=
     HomologicalComplex.mapHomologyFunctorIso_naturality_transformation K n U V γ
@@ -341,18 +350,22 @@ theorem intervalHomologyMapFunctorIso_naturality_coefficient
         (eU.inv_hom_id_assoc _).symm
       _ = eU.inv ≫ (H.map φ ≫ eV.hom) := congrArg (fun q => eU.inv ≫ q) hCan.symm
       _ = (eU.inv ≫ H.map φ) ≫ eV.hom := (Category.assoc _ _ _).symm
-  have hq : eF.hom ≫ ξγ = φ ≫ eG.hom := by
-    simpa only [eF, eG, intervalQuotientFunctorMapIso, intervalComplexMapFunctorIso,
-      NatIso.ofComponents]
-      using intervalQuotientFunctorMapIso_naturality_coefficient
-        (U.mapHomologicalComplex (ComplexShape.up ℤ))
-        (NatTrans.mapHomologicalComplex γ (ComplexShape.up ℤ)) F S
+  have hq : eF.hom ≫ ξγ = φ ≫ eG.hom :=
+    intervalQuotientFunctorMapIso_naturality_coefficient UF
+      (NatTrans.mapHomologicalComplex γ (ComplexShape.up ℤ)) F S
   have hhq : H.map eF.hom ≫ H.map ξγ = H.map φ ≫ H.map eG.hom :=
     (H.map_comp _ _).symm.trans ((H.congr_map hq).trans (H.map_comp _ _))
   rw [intervalHomologyMapFunctorIso_hom_app, intervalHomologyMapFunctorIso_hom_app]
   change γ.app (K.homology n) ≫ (eV.inv ≫ H.map eG.hom) =
     (eU.inv ≫ H.map eF.hom) ≫ H.map ξγ
-  rw [← Category.assoc, he, Category.assoc, ← hhq, ← Category.assoc]
+  calc
+    _ = (γ.app (K.homology n) ≫ eV.inv) ≫ H.map eG.hom := (Category.assoc _ _ _).symm
+    _ = (eU.inv ≫ H.map φ) ≫ H.map eG.hom :=
+      congrArg (fun f => f ≫ H.map eG.hom) he
+    _ = eU.inv ≫ (H.map φ ≫ H.map eG.hom) := Category.assoc _ _ _
+    _ = eU.inv ≫ (H.map eF.hom ≫ H.map ξγ) :=
+      congrArg (fun f => eU.inv ≫ f) hhq.symm
+    _ = _ := (Category.assoc _ _ _).symm
 
 /-- For a monomorphic cochain diagram and adjacent degrees, the interval homology
 comparison commutes with the connecting morphism of its quotient sequence. The

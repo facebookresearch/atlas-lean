@@ -1,8 +1,8 @@
 # Near-optimality dimension through packing numbers
 
 Let $\ell$ be a [dissimilarity](dissimilarity.md) on a nonempty measurable space $\mathcal X$ and $f$ the mean-payoff
-function of a Markov kernel from $\mathcal X$ to $[0, 1]$ (see [noisy evaluations](noisy-evaluations.md)), with
-$f^* = \sup_{\mathcal X} f$ and, for $\varepsilon > 0$,
+function of a Markov kernel from $\mathcal X$ to $[0, 1]$ (see [mean-payoff function](mean-payoff-function.md)), with
+[best mean payoff](best-mean-payoff.md) $f^* = \sup_{\mathcal X} f$ and, for $\varepsilon > 0$,
 $\mathcal X_\varepsilon = \{x \in \mathcal X : f(x) \ge f^* - \varepsilon\}$. Let $c > 0$, and assume that there is
 $\varepsilon_1 \in (0, 1)$ such that, for every $\varepsilon$ with $0 < \varepsilon < \varepsilon_1$, the
 [packing number](packing-number.md) $N(\mathcal X_{c\varepsilon}, \ell, \varepsilon)$ is defined and at least $1$. The
@@ -35,5 +35,7 @@ that count instead of a pair $(d, C)$.
 
 - [Dissimilarity](dissimilarity.md)
 - [Noisy evaluations](noisy-evaluations.md)
+- [Mean-payoff function](mean-payoff-function.md)
+- [Best mean payoff](best-mean-payoff.md)
 - [Packing number](packing-number.md)
 - [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
