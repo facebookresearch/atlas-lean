@@ -163,29 +163,6 @@ public theorem_wanted gao_unit_constant_of_even {n : ℕ} (hn : 0 < n) (he : Eve
     IsLeast {k : ℕ | 0 < k ∧ ∀ x : Fin k → ZMod n, HasUnitWeightedZeroSumOfCard n n x}
       (n + Ω n)
 
-/-- **Sequences equivalent to the extremal profile have no unit-weighted zero sum of length
-$2^r$.** Let $r \ge 1$, $n = 2^r$ and $L = n + r - 1$, and let $U(n)$ be the unit group of
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. Let $y_1, \dots, y_L \in \mathbb{Z}_n$ be a sequence in
-which, for each $i \in \{0, \dots, r - 2\}$, exactly one term equals $2^i$, an odd number of
-terms equal $2^{r-1}$, and every term is $0$ or $2^i$ for some $i < r$. Let
-$x_1, \dots, x_L \in \mathbb{Z}_n$ be $U(n)$-equivalent to $y$: there are $c \in U(n)$,
-$b_1, \dots, b_L \in U(n)$ and a permutation $\sigma$ of $\{1, \dots, L\}$ with
-$c \, y_{\sigma(i)} = b_i x_i$ for all $i$. Then $x$ has no $U(n)$-weighted zero-sum subsequence
-of length $n$: there is no set $I \subseteq \{1, \dots, L\}$ with $|I| = n$ together with
-$a_i \in U(n)$ for $i \in I$ such that $\sum_{i \in I} a_i x_i = 0$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 6.4 (`integers-2024-A38-thm-6-4`). -/
-public theorem_wanted eExtremal_of_unitEquiv_profile {r : ℕ} (hr : 1 ≤ r)
-    (x y : Fin (2 ^ r + r - 1) → ZMod (2 ^ r))
-    (hy : (∀ i < r - 1, (Finset.univ.filter fun j => y j = 2 ^ i).card = 1) ∧
-      Odd (Finset.univ.filter fun j => y j = 2 ^ (r - 1)).card ∧
-      ∀ j, y j = 0 ∨ ∃ i < r, y j = 2 ^ i)
-    (hxy : ∃ c : ZMod (2 ^ r), IsUnit c ∧ ∃ σ : Equiv.Perm (Fin (2 ^ r + r - 1)),
-      ∃ b : Fin (2 ^ r + r - 1) → ZMod (2 ^ r), (∀ i, IsUnit (b i)) ∧
-        ∀ i, c * y (σ i) = b i * x i) :
-    ¬ HasUnitWeightedZeroSumOfCard (2 ^ r) (2 ^ r) x
-
 /-- **Structure of extremal sequences for unit-weighted zero sums of length $2^r$.** Let $r \ge 1$,
 let $n = 2^r$, let $U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let
 $x = (x_1, \dots, x_{n+r-1})$ be a sequence in $\mathbb{Z}_n$ with no $U(n)$-weighted zero-sum

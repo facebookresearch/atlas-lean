@@ -58,6 +58,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsth
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
 
 set_option autoImplicit false
@@ -298,30 +299,6 @@ theorem_wanted two_mul_compProdSum_trib_tetra_penta (n : ℕ)
         (fun i k => ![fibStep 3, fibStep 4, fibStep 5] i k) (n - 7) =
       fibStep 5 n + fibStep 5 (n - 2) + fibStep 5 (n - 4) +
         fibStep 3 n - fibStep 3 (n - 2) - 2 * fibStep 4 n
-
-/-- **Triple convolution of the Fibonacci 2-, 4- and 5-step numbers.** Let $F_j$, $Q_j$ and $P_j$
-be the Fibonacci $2$-, $4$- and $5$-step numbers, where the Fibonacci $k$-step numbers start
-$0, 1$ and each later term is the sum of the $k$ terms before it (terms of negative index being
-$0$). For every natural number $n \ge 5$,
-
-$$2 \sum_{k_1 + k_2 + k_3 = n - 5} F_{k_1} Q_{k_2} P_{k_3}
-= -2Q_n - 2Q_{n-2} + P_{n+1} + P_{n-2} - F_{n+1} + 2F_n,$$
-
-where the sum runs over all triples $(k_1, k_2, k_3)$ of natural numbers with
-$k_1 + k_2 + k_3 = n - 5$.
-
-The paper prints this identity with a factor $\tfrac{1}{2}$ on part of the right side.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 28. -/
-theorem_wanted two_mul_compProdSum_fib_tetra_penta (n : ℕ)
-    (hn : 5 ≤ n) :
-    2 * compProdSum
-        (fun i k => ![fibStep 2, fibStep 4, fibStep 5] i k) (n - 5) =
-      -2 * fibStep 4 n - 2 * fibStep 4 (n - 2) +
-        fibStep 5 (n + 1) + fibStep 5 (n - 2) - fibStep 2 (n + 1) +
-        2 * fibStep 2 n
 
 /-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
 Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
