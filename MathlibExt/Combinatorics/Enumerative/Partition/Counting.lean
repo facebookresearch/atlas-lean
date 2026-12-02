@@ -237,10 +237,7 @@ private theorem gapless_iff_conjugate_nodup {n : ℕ} (q : Nat.Partition n) :
 -- Record the multiplicities of the quotient and the remainder as partitions of their own weights.
 private noncomputable def adjustParts {n : ℕ} (p : Nat.Partition n) (f : ℕ → ℕ) (hf : f 0 = 0) :
     Σ w, Nat.Partition w :=
-  let s := (Finsupp.onFinset p.parts.toFinset (fun i => f (p.parts.count i)) (by
-    intro i hi
-    by_contra h
-    exact hi (by rw [Multiset.count_eq_zero_of_notMem (by simpa using h), hf]))).toMultiset
+  let s := (Finsupp.mapRange f hf p.parts.toFinsupp).toMultiset
   ⟨s.sum, Nat.Partition.ofMultiset s⟩
 
 private theorem partition_count_zero {n : ℕ} (p : Nat.Partition n) : p.parts.count 0 = 0 :=
@@ -252,7 +249,7 @@ private theorem adjustParts_count {n : ℕ} (p : Nat.Partition n) (f : ℕ → �
   · subst i
     rw [partition_count_zero p, hf, partition_count_zero]
   · simp only [adjustParts, Nat.Partition.ofMultiset, count_ofSums_of_ne_zero _ hi,
-      Finsupp.count_toMultiset, Finsupp.onFinset_apply]
+      Finsupp.count_toMultiset, Finsupp.mapRange_apply, Multiset.toFinsupp_apply]
 
 @[ext] private structure SplitParts (n k : ℕ) where
   quotient : Σ w, Nat.Partition w
