@@ -27,7 +27,6 @@ public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
-public import MathlibExt.Combinatorics.Enumerative.CompositionLengthParitySeries
 public import MathlibExt.Combinatorics.Enumerative.CompositionIndexSets
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial

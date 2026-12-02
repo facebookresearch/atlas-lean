@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
-import MathlibExt.Combinatorics.Enumerative.CompositionLengthParitySeries
+import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 
 /-! # Even and odd numbers of parts when only size two is allowed -/
 
