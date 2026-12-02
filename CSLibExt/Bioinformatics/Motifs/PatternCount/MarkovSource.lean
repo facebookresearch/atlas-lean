@@ -96,26 +96,32 @@ theorem measurableSet_textPrefix [Finite α] {X : ℕ → Ω → α} (hX : ∀ i
     (i : ℕ) (Φ : List α → Prop) : MeasurableSet {ω | Φ (textPrefix X i ω)} :=
   measurable_textPrefix_pi hX i (Set.toFinite {v : Fin i → α | Φ (List.ofFn v)}).measurableSet
 
+-- The expectation of a function of a variable whose values lie in a finite set `s`.
+theorem integral_comp_of_mem {β : Type*} {P : Measure Ω} [IsFiniteMeasure P] {Z : Ω → β}
+    {s : Finset β} (hs : ∀ ω, Z ω ∈ s) (hZ : ∀ b ∈ s, MeasurableSet {ω | Z ω = b})
+    (g : β → ℝ) : ∫ ω, g (Z ω) ∂P = ∑ b ∈ s, P.real {ω | Z ω = b} * g b := by
+  have h : (fun ω => g (Z ω)) = fun ω =>
+      ∑ b ∈ s, {ω | Z ω = b}.indicator (fun _ => g b) ω := by
+    funext ω
+    rw [Finset.sum_eq_single (Z ω)]
+    · simp [Set.indicator]
+    · intro b _ hb
+      simp [Set.indicator, Ne.symm hb]
+    · intro hmem
+      exact absurd (hs ω) hmem
+  rw [h, integral_finsetSum]
+  · refine Finset.sum_congr rfl fun b hb => ?_
+    rw [integral_indicator_const _ (hZ b hb), smul_eq_mul]
+  · intro b hb
+    exact (integrable_const _).indicator (hZ b hb)
+
 -- The expectation of a function of the first `i` letters.
 theorem integral_comp_textPrefix [Fintype α] [DecidableEq α] {P : Measure Ω} [IsFiniteMeasure P]
-    {X : ℕ → Ω → α}
-    (hX : ∀ i, Measurable (X i)) (i : ℕ) (f : List α → ℝ) :
+    {X : ℕ → Ω → α} (hX : ∀ i, Measurable (X i)) (i : ℕ) (f : List α → ℝ) :
     ∫ ω, f (textPrefix X i ω) ∂P =
-      ∑ x ∈ words i, P.real {ω | textPrefix X i ω = x} * f x := by
-  have h : (fun ω => f (textPrefix X i ω)) = fun ω =>
-      ∑ x ∈ words i, {ω | textPrefix X i ω = x}.indicator (fun _ => f x) ω := by
-    funext ω
-    rw [Finset.sum_eq_single (textPrefix X i ω)]
-    · simp [Set.indicator]
-    · intro x _ hx
-      simp [Set.indicator, Ne.symm hx]
-    · intro hmem
-      exact absurd (mem_words.mpr (length_textPrefix X i ω)) hmem
-  rw [h, integral_finsetSum]
-  · refine Finset.sum_congr rfl fun x _ => ?_
-    rw [integral_indicator_const _ (measurableSet_textPrefix hX i (· = x)), smul_eq_mul]
-  · intro x _
-    exact (integrable_const _).indicator (measurableSet_textPrefix hX i (· = x))
+      ∑ x ∈ words i, P.real {ω | textPrefix X i ω = x} * f x :=
+  integral_comp_of_mem (fun ω => mem_words.mpr (length_textPrefix X i ω))
+    (fun x _ => measurableSet_textPrefix hX i (· = x)) f
 
 -- The probability of an event on the first `i` letters.
 theorem measureReal_textPrefix [Fintype α] [DecidableEq α] {P : Measure Ω} [IsFiniteMeasure P]
@@ -134,18 +140,21 @@ theorem measureReal_textPrefix [Fintype α] [DecidableEq α] {P : Measure Ω} [I
 /-! ### Order-`d` Markov sources -/
 
 /-- **Order-`d` Markov chain of letters.** Let `P` be a measure on `Ω`, let `X i : Ω → α`,
-`i = 1, 2, …`, be random letters over a finite alphabet `α` (the text `X₁ ⋯ X_ℓ` is made of
-`X 1, …, X ℓ`), let `d` and `ℓ` be natural numbers, `μ` a function on the words of length `d`
-and `π_j(c, b)` numbers indexed by a position `j`, a word `c` of length `d` and a letter `b`. The
+`i ∈ ℕ`, be random letters over a finite alphabet `α`, the text `X₁ ⋯ X_ℓ` being made of
+`X 1, …, X ℓ`, let `d` and `ℓ` be natural numbers, `μ` a function on the words of length `d` and
+`π_j(c, b)` numbers indexed by a position `j`, a word `c` of length `d` and a letter `b`. The
 letters form an order-`d` Markov chain of length `ℓ` with starting distribution `μ` and transition
 probabilities `π` when, with `P(A)` the measure of an event `A` as a real number:
 
-* each `X i` is measurable;
+* each `X i` is measurable, for every `i ∈ ℕ`, `X 0` and the letters after `X ℓ` included;
 * `P(X₁ ⋯ X_d = a) = μ(a)` for every word `a` of length `d`;
 * `P(X₁ ⋯ X_{i+1} = x b) = P(X₁ ⋯ Xᵢ = x) π_{i+1}(c, b)` for `d ≤ i < ℓ`, every word `x` of
   length `i` and every letter `b`, where `c` is the word of the last `d` letters of `x`;
 * for `d < j ≤ ℓ` and every context `c`, the numbers `π_j(c, b)` are nonnegative with sum `1`
   over the letters `b`.
+
+The names "starting distribution" and "Markov chain" presume that `P` is a probability measure, as
+the results here assume.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Methods, "Model and notations". -/
@@ -356,22 +365,9 @@ omit [MeasurableSpace α] [MeasurableSingletonClass α] in
 -- The expectation of a function of a variable with values at most `B`.
 theorem integral_comp_of_le {P : Measure Ω} [IsFiniteMeasure P] {Z : Ω → ℕ} (hZ : Measurable Z)
     {B : ℕ} (hB : ∀ ω, Z ω ≤ B) (g : ℕ → ℝ) :
-    ∫ ω, g (Z ω) ∂P = ∑ k ∈ Finset.range (B + 1), P.real {ω | Z ω = k} * g k := by
-  have h : (fun ω => g (Z ω)) = fun ω =>
-      ∑ k ∈ Finset.range (B + 1), {ω | Z ω = k}.indicator (fun _ => g k) ω := by
-    funext ω
-    rw [Finset.sum_eq_single (Z ω)]
-    · simp [Set.indicator]
-    · intro k _ hk
-      simp [Set.indicator, Ne.symm hk]
-    · intro hmem
-      exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le (hB ω))) hmem
-  have hk : ∀ k, MeasurableSet {ω | Z ω = k} := fun k => hZ (measurableSet_singleton k)
-  rw [h, integral_finsetSum]
-  · refine Finset.sum_congr rfl fun k _ => ?_
-    rw [integral_indicator_const _ (hk k), smul_eq_mul]
-  · intro k _
-    exact (integrable_const _).indicator (hk k)
+    ∫ ω, g (Z ω) ∂P = ∑ k ∈ Finset.range (B + 1), P.real {ω | Z ω = k} * g k :=
+  integral_comp_of_mem (fun ω => Finset.mem_range.mpr (Nat.lt_succ_of_le (hB ω)))
+    (fun k _ => hZ (measurableSet_singleton k)) g
 
 omit [MeasurableSpace α] [MeasurableSingletonClass α] in
 theorem pgf_eq_eval_distPoly {P : Measure Ω} [IsFiniteMeasure P] {Z : Ω → ℕ} (hZ : Measurable Z)
@@ -396,11 +392,22 @@ theorem coeff_distPoly {P : Measure Ω} {Z : Ω → ℕ} {B : ℕ} (hB : ∀ ω,
     rw [this, measureReal_empty]
 
 omit [MeasurableSpace α] [MeasurableSingletonClass α] in
+-- The generating polynomial of `Z` does not depend on the bound `B ≥ Z`.
+theorem distPoly_eq_of_le {P : Measure Ω} {Z : Ω → ℕ} {B B' : ℕ} (hB : ∀ ω, Z ω ≤ B)
+    (hB' : ∀ ω, Z ω ≤ B') : distPoly P Z B = distPoly P Z B' := by
+  ext k
+  rw [coeff_distPoly hB, coeff_distPoly hB']
+
+omit [MeasurableSpace α] [MeasurableSingletonClass α] in
 -- The truncation of the generating polynomial of `Z` holds `P(Z > n)` in degree `n + 1`.
 theorem coeff_truncate_distPoly_succ {P : Measure Ω} [IsFiniteMeasure P] {Z : Ω → ℕ}
-    (hZ : Measurable Z) {B : ℕ} (hB : ∀ ω, Z ω ≤ B) {n : ℕ} (hnB : n ≤ B) :
-    (truncate n (distPoly P Z B)).coeff (n + 1) = P.real {ω | n < Z ω} := by
+    (hZ : Measurable Z) {B₀ : ℕ} (hB₀ : ∀ ω, Z ω ≤ B₀) (n : ℕ) :
+    (truncate n (distPoly P Z B₀)).coeff (n + 1) = P.real {ω | n < Z ω} := by
   classical
+  set B := max B₀ n
+  have hB : ∀ ω, Z ω ≤ B := fun ω => (hB₀ ω).trans (le_max_left _ _)
+  have hnB : n ≤ B := le_max_right _ _
+  rw [distPoly_eq_of_le hB₀ hB]
   have hset : MeasurableSet {ω | n < Z ω} := hZ (measurableSet_lt measurable_const measurable_id)
   have hint := integral_comp_of_le (P := P) hZ hB fun k => if n < k then (1 : ℝ) else 0
   rw [← integral_indicator_one hset]
@@ -534,13 +541,11 @@ theorem coeff_truncate_prod_genPoly [Fintype α] [DecidableEq α] {P : Measure �
         (n + 1) = P.real {ω | n < ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω)} := by
   have hN : ∀ j, Measurable fun ω => patternCount W (textPrefix (X j) (ℓ j) ω) := fun j =>
     measurable_patternCount (hX j).measurable W (ℓ j)
-  have hB : ∀ ω, ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ∑ j, ℓ j + n := fun ω =>
-    (Finset.sum_le_sum fun j _ => (patternCount_le W _).trans (by rw [length_textPrefix])).trans
-      (Nat.le_add_right _ _)
-  rw [prod_genPoly_eq_distPoly hrec hM hW hdℓ hX hind (Nat.le_add_right (∑ j, ℓ j) n)]
+  have hB : ∀ ω, ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ∑ j, ℓ j := fun ω =>
+    Finset.sum_le_sum fun j _ => (patternCount_le W _).trans (by rw [length_textPrefix])
+  rw [prod_genPoly_eq_distPoly hrec hM hW hdℓ hX hind le_rfl]
   exact ⟨fun k hk => by rw [coeff_truncate_of_le hk, coeff_distPoly hB],
-    coeff_truncate_distPoly_succ (Finset.measurable_sum _ fun j _ => hN j) hB
-      (Nat.le_add_left n _)⟩
+    coeff_truncate_distPoly_succ (Finset.measurable_sum _ fun j _ => hN j) hB n⟩
 
 /-! ### The statement -/
 
@@ -605,8 +610,10 @@ Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecula
 (Eq 6), Proposition 4 and Corollary 5 (Eqs 7–9), and Algorithms 1–3 with Eq (10) and the
 logarithmic dependence of Algorithm 3 on the lengths. The source assumes only that no word of `W`
 is shorter than `d`, takes the automaton minimal, and states the costs of the algorithms as
-orders of magnitude; the explicit bound on the number of products and the existence statement 3
-are not in the source. -/
+orders of magnitude. Its Algorithm 3 computes the powers `(P + y Q)^(2^k)` once and reuses them,
+while `recycleBinaryPowers` computes each power `(P + y Q)^(ℓ_j - ℓ_{j-1})` by its own binary
+exponentiation, a variant whose cost is the bound above. The explicit bound on the number of
+products and the existence statement 3 are not in the source. -/
 theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M : DFA α σ}
     {W : Finset (List α)} {d : ℕ} (hrec : M.accepts = patternLanguage W)
     (hM : IsNonAmbiguous M d) (P : Measure Ω) [IsProbabilityMeasure P] :

@@ -15,6 +15,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Vector.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 
+import Mathlib.Data.Set.Finite.List
 import Mathlib.Tactic.Ring
 
 /-!
@@ -472,27 +473,13 @@ theorem suffix_iff_suffix_drop {w x : List α} {L : ℕ} (hw : w.length ≤ L) :
   · intro h
     exact h.trans (List.drop_suffix _ _)
 
--- The words of length at most `d` over a finite alphabet are finitely many.
-theorem finite_lengthLe [Finite α] (d : ℕ) : Finite {w : List α // w.length ≤ d} := by
-  classical
-  have := Fintype.ofFinite α
-  let _ : Fintype {w : List α // w.length ≤ d} :=
-    Fintype.subtype ((Finset.range (d + 1)).biUnion words) fun w => by
-      simp only [Finset.mem_biUnion, Finset.mem_range, mem_words]
-      constructor
-      · rintro ⟨k, hk, rfl⟩
-        omega
-      · intro hw
-        exact ⟨_, by omega, rfl⟩
-  infer_instance
-
 -- The language `α*W` is recognized by an automaton with finitely many states: the one that keeps
 -- the last `L` letters, for `L` the length of the longest word of `W`.
 theorem isRegular_patternLanguage [Finite α] (W : Finset (List α)) :
     (patternLanguage W).IsRegular := by
   classical
   set L := W.sup List.length
-  have := finite_lengthLe (α := α) L
+  have : Finite {w : List α // w.length ≤ L} := (List.finite_length_le α L).to_subtype
   have := Fintype.ofFinite {w : List α // w.length ≤ L}
   let T : DFA α Unit := ⟨fun _ _ => (), (), Set.univ⟩
   let N : DFA α (Unit × {w : List α // w.length ≤ L}) :=
@@ -515,7 +502,7 @@ theorem nerode_withWindow [Finite α] (W : Finset (List α)) (d : ℕ) :
         patternLanguage W ∧
       IsNonAmbiguous (withWindow (Cslib.Language.nerodeDFA (patternLanguage W)) d) d := by
   have := Cslib.Language.isRegular_iff_finite_nerodeClass.mp (isRegular_patternLanguage W)
-  have := finite_lengthLe (α := α) d
+  have : Finite {w : List α // w.length ≤ d} := (List.finite_length_le α d).to_subtype
   exact ⟨inferInstance, (withWindow_accepts _ d).trans Cslib.Language.accepts_nerodeDFA,
     isNonAmbiguous_withWindow _ d⟩
 
