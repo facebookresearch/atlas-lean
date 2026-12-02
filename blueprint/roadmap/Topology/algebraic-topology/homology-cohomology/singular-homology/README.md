@@ -5,3 +5,4 @@
 - [Relative singular homology of a pair of spaces](relative-homology.md)
 - [Long exact sequence of a pair in singular homology](homology-long-exact-sequence-pair.md)
 - [The homology of a good pair is the reduced homology of its quotient](good-pair-quotient-homology.md)
+- [What a sphere embedding tells us about its complement](sphere-embedding-complement.md)
