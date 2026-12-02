@@ -45,7 +45,7 @@ harmonic congruences modulo `p⁵`, `p⁶` and `p⁷` (with `t = 0` immediate).
 namespace MetaMathlibExt
 
 open Finset
-open MathlibExt.NumberTheory.Wolstenholme (sum_Ico_pair)
+open MathlibExt.NumberTheory.Wolstenholme (prod_Ico_pair sum_Ico_pair)
 
 private lemma choose_sub_one_eq_prod (z : ℤ) (n : ℕ) :
     ((Ring.choose (z - 1) n : ℤ) : ℚ) =
@@ -188,7 +188,7 @@ private lemma coe_invSquare {p : ℕ} [Fact p.Prime] (j : HarmonicIndex p) :
 
 private lemma coe_invSquareSum (p : ℕ) [Fact p.Prime] (r : ℕ) :
     (invSquareSum p r : ℚ_[p]) = (higherHarmonic (p - 1) (2 * r) : ℚ_[p]) := by
-  rw [invSquareSum, higherHarmonic_eq_sum, PadicInt.coe_sum, Rat.cast_sum]
+  rw [invSquareSum, higherHarmonic.eq_1, PadicInt.coe_sum, Rat.cast_sum]
   simp only [PadicInt.coe_pow, coe_invSquare, ← inv_pow, ← pow_mul, one_div,
     Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast]
   exact sum_coe_sort _ (fun j : ℕ => (j : ℚ_[p])⁻¹ ^ (2 * r))
@@ -452,16 +452,13 @@ public theorem ringChoose_mul_prime_sub_one_mul_congr (p : ℕ) (α : ℤ) (hp :
       Rat.cast_sub, Rat.cast_add, Rat.cast_mul, Rat.cast_pow, Rat.cast_one, Rat.cast_ofNat,
       Rat.cast_inv, Rat.cast_natCast, B]
 
--- For odd `p`, reflection across `p / 2` matches the two halves of `[1, p - 1]`.
-private lemma prod_Icc_pair_reflect {M : Type*} [CommMonoid M] {p : ℕ} (hp : Odd p)
-    (f : ℕ → M) :
-    (∏ j ∈ Icc 1 (p - 1), f j) = ∏ j ∈ Icc 1 (p / 2), f j * f (p - j) := by
+-- Match the closed harmonic ranges to the half-open ranges in the pairing lemmas.
+private lemma pairingIntervals {p : ℕ} (hp : Odd p) :
+    Icc 1 (p - 1) = Ico 1 p ∧ Ico 1 ((p - 1) / 2 + 1) = Icc 1 (p / 2) := by
   obtain ⟨k, hk⟩ := hp
-  simp only [← Ico_add_one_right_eq_Icc, show p - 1 + 1 = p by omega]
-  have h := prod_Ico_reflect f 1 (show p / 2 + 1 ≤ p + 1 by omega)
-  rw [show p + 1 - (p / 2 + 1) = p / 2 + 1 by omega, Nat.add_sub_cancel] at h
-  rw [← prod_Ico_consecutive f (show 1 ≤ p / 2 + 1 by omega) (show p / 2 + 1 ≤ p by omega),
-    ← h, prod_mul_distrib]
+  constructor
+  · rw [← Ico_add_one_right_eq_Icc, Nat.sub_add_cancel (by omega : 1 ≤ p)]
+  · rw [Ico_add_one_right_eq_Icc, show (p - 1) / 2 = p / 2 by omega]
 
 private abbrev HalfIndex (p : ℕ) := ↥(Icc 1 (p / 2))
 
@@ -494,12 +491,9 @@ private lemma toZMod_invPair_powerSum (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 �
     have hjb := mem_Icc.mp hj
     simp only [f, Nat.cast_sub (by omega : j ≤ p), ZMod.natCast_self, zero_sub, inv_neg,
       pow_mul _ 2, neg_sq]
-  have hIco : Icc 1 (p - 1) = Ico 1 p := by
-    rw [← Ico_add_one_right_eq_Icc, Nat.sub_add_cancel (by omega : 1 ≤ p)]
-  have hmid : (p - 1) / 2 = p / 2 := by
-    obtain ⟨k, hk⟩ := hp.out.odd_of_ne_two (by omega : p ≠ 2)
-    omega
-  rw [hIco, sum_Ico_pair p hp.out (by omega) _ f, Ico_add_one_right_eq_Icc, hmid] at hfull
+  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  obtain ⟨hIco, hhalf⟩ := pairingIntervals hpodd
+  rw [hIco, sum_Ico_pair p hpodd f, hhalf] at hfull
   have htwo : (2 : ZMod p) * (∑ j ∈ Icc 1 (p / 2), f j) = 0 := by
     rw [mul_sum]
     convert hfull using 1
@@ -539,7 +533,9 @@ private lemma choose_mul_prime_eq_paired_prod (p t : ℕ) [hp : Fact p.Prime] (h
   rw [Nat.choose_mul_right hp.out.ne_zero, Nat.cast_mul]
   have hcast := congrArg (fun q : ℚ => (q : ℚ_[p])) hchoose
   push_cast at hcast
-  rw [hcast, prod_Icc_pair_reflect (hp.out.odd_of_ne_two (by omega)), ← prod_coe_sort]
+  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  obtain ⟨hIco, hhalf⟩ := pairingIntervals hpodd
+  rw [hcast, hIco, prod_Ico_pair p hpodd, hhalf, ← prod_coe_sort]
   congr 1
   apply prod_congr rfl
   intro j _
@@ -574,7 +570,7 @@ private noncomputable def harmonicDoubleLift (p : ℕ) [Fact p.Prime] : ℤ_[p] 
 
 private lemma coe_harmonicLift (p : ℕ) [Fact p.Prime] (r : ℕ) :
     (harmonicLift p r : ℚ_[p]) = (higherHarmonic (p - 1) r : ℚ_[p]) := by
-  rw [harmonicLift, higherHarmonic_eq_sum, PadicInt.coe_sum, Rat.cast_sum]
+  rw [harmonicLift, higherHarmonic.eq_1, PadicInt.coe_sum, Rat.cast_sum]
   refine sum_congr rfl fun j hj => ?_
   have hjb := mem_Icc.mp hj
   rw [PadicInt.coe_pow, coe_inv_natCast (show 0 < j by omega) (show j < p by omega)]
@@ -606,23 +602,20 @@ private lemma harmonicLift_pair (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p) 
       harmonicDoubleLift p = E 1 + (p : ℤ_[p]) ^ 2 * E 2 := by
   let f : HalfIndex p → ℤ_[p] := fun j => invPair j.val
   let E (k : ℕ) := (univ.val.map f).esymm k
-  have hIco : Icc 1 (p - 1) = Ico 1 p := by
-    rw [← Ico_add_one_right_eq_Icc, Nat.sub_add_cancel (by omega : 1 ≤ p)]
-  have hmid : (p - 1) / 2 = p / 2 := by
-    obtain ⟨k, hk⟩ := hp.out.odd_of_ne_two (by omega : p ≠ 2)
-    omega
+  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  obtain ⟨hIco, hhalf⟩ := pairingIntervals hpodd
   have hE : E 1 = ∑ j, f j := esymm_one_eq_sum f
   have h₁ : harmonicLift p 1 = (p : ℤ_[p]) * E 1 := by
     rw [harmonicLift, hE, mul_sum]
     simp only [pow_one]
-    rw [hIco, sum_Ico_pair p hp.out (by omega), Ico_add_one_right_eq_Icc, hmid, ← sum_coe_sort]
+    rw [hIco, sum_Ico_pair p hpodd, hhalf, ← sum_coe_sort]
     apply sum_congr rfl
     intro j _
     have hjb := mem_Icc.mp j.property
     exact inv_add_reflect (show 0 < j.val by omega) (show j.val < p by omega)
   have h₂ : harmonicLift p 2 = (p : ℤ_[p]) ^ 2 * (∑ j, f j ^ 2) - 2 * E 1 := by
     rw [harmonicLift, hE, mul_sum, mul_sum, ← sum_sub_distrib,
-      hIco, sum_Ico_pair p hp.out (by omega), Ico_add_one_right_eq_Icc, hmid, ← sum_coe_sort]
+      hIco, sum_Ico_pair p hpodd, hhalf, ← sum_coe_sort]
     apply sum_congr rfl
     intro j _
     have hjb := mem_Icc.mp j.property
