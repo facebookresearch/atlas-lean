@@ -66,7 +66,7 @@ public lemma sum_weight_with_prescribed_vertices {ι R : Type*} [Fintype ι] [De
 /-- **Weighted edge inclusion–exclusion.** The sum over edge subsets with sign `(-1)^|F|`
 and weight the product of `z i` over endpoints of `F` equals the independent-set sum,
 weighted by `z i` inside each set and `1 - z i` outside. -/
-public lemma sum_edges_eq_sum_independent {k : ℕ} {R : Type*} [CommRing R]
+public lemma sum_edges_eq_sum_independent_weighted {k : ℕ} {R : Type*} [CommRing R]
     (E : Finset (Fin k × Fin k)) (z : Fin k → R) :
     (∑ F ∈ E.powerset, (-1 : R) ^ F.card *
       ∏ i ∈ univ.filter (fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i), z i) =
@@ -106,9 +106,15 @@ public lemma sum_edges_eq_sum_independent {k : ℕ} {R : Type*} [CommRing R]
   simp only [Finset.disjoint_empty_right, and_true, prod_empty, mul_one] at h
   rw [show (∑ S ∈ univ.filter _, weight S) = _ from h]
 
-/-- **Grouping independent sets by size.** For a constant vertex weight `x`, the contribution
-of each size `m` is its number of independent sets times `x ^ m * (1 - x) ^ (k - m)`. -/
-public lemma sum_independent_by_card {k : ℕ} (E : Finset (Fin k × Fin k)) (x : ℝ) :
+private lemma sum_edges_eq_sum_independent {k : ℕ} (E : Finset (Fin k × Fin k)) (x : ℝ) :
+    (∑ F ∈ E.powerset,
+      (-1 : ℝ) ^ F.card * x ^ (univ.filter fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i).card) =
+      ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+        x ^ S.card * (1 - x) ^ (k - S.card) := by
+  simpa only [prod_const, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] using
+    sum_edges_eq_sum_independent_weighted E (fun _ => x)
+
+private lemma sum_independent_by_card {k : ℕ} (E : Finset (Fin k × Fin k)) (x : ℝ) :
     (∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
         x ^ S.card * (1 - x) ^ (k - S.card)) =
       ∑ m ∈ range (k + 1),
@@ -150,10 +156,26 @@ public theorem coprimalityDensity_eq_independent_set_product {k : ℕ}
   unfold coprimalityDensity
   apply tprod_congr
   intro p
-  let x := 1 / ((p : ℕ) : ℝ)
-  have h := CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E (fun _ => x)
-  simp only [prod_const, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] at h
-  simpa only [x, one_div_pow, mul_one_div] using
-    h.trans (CoprimalityDensityIndependentSet.sum_independent_by_card E x)
+  have h := (CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E
+    (1 / ((p : ℕ) : ℝ))).trans
+    (CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ)))
+  simpa only [one_div_pow, mul_one_div] using h
+
+/-- **Euler product over independent subsets.** For a graph whose edges are oriented from the
+smaller to the larger endpoint, its coprimality density is the product over primes `p` of the
+sum over independent subsets. Each included vertex contributes `1 / p` and each excluded
+vertex contributes `1 - 1 / p`. -/
+public theorem coprimalityDensity_eq_independent_subset_product {k : ℕ}
+    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
+    coprimalityDensity E =
+      ∏' p : Nat.Primes,
+        ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+          (1 / ((p : ℕ) : ℝ)) ^ S.card * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - S.card) := by
+  rw [coprimalityDensity_eq_independent_set_product E hE]
+  apply tprod_congr
+  intro p
+  symm
+  simpa only [one_div_pow, mul_one_div] using
+    CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ))
 
 end MetaMathlibExt
