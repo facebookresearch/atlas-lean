@@ -45,16 +45,14 @@ def lowerBoundClaim : Prop :=
 def disprovedLowerBound : Prop := ¬ lowerBoundClaim
 
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/753 (DISPROVED (LEAN)): Alon [Al92]
-proved that for every n some n-vertex graph G has χ_L(G) + χ_L(G^c) ≪ (n log n)^(1/2), so no c >
-0 gives the n^(1/2+c) lower bound. The registered lowerBoundClaim is refuted; the companion
-target alonUpperBound records Alon's bound, which holds. This target is refuted: Alon's graphs
-([Al92], recorded on erdosproblems.com/753) have χ_L(G) + χ_L(G^c) << (n log n)^{1/2}, which is
-below n^{1/2+c} for every c > 0 once n is large, so no c > 0 works. Source: Alon [Al92], per
-erdosproblems.com/753, https://www.erdosproblems.com/753. Moved from
-`OpenConjectures/GraphTheory/ErdosProblem753`.
--/
+/-- **Alon's refutation of Erdős Problem 753.** For every real `c > 0`, a sufficiently large
+positive integer `n` admits a simple graph `G` on `Fin n` whose list chromatic number plus that
+of its complement is at most `n ^ (1/2 + c)`. Alon's bound is of order `√(n log n)`, which grows
+more slowly than `n ^ (1/2 + c)` for every such `c`.
+
+Source: N. Alon, *Choice numbers of graphs: a probabilistic approach*, Combinatorics,
+Probability and Computing 1 (1992), 107–114, Corollary 1.2; see also
+[Erdős Problem 753](https://www.erdosproblems.com/753). -/
 public theorem_wanted lowerBoundClaim_refuted : ¬ lowerBoundClaim
 
 
