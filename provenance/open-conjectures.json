@@ -287,6 +287,253 @@
         ],
         "comparison": "The claim concerns infinitude of all positive perfect natural numbers. Nat.Perfect n requires both the proper-divisor sum equation and n>0. source_unbounded proves equivalence to finding a perfect number beyond each bound. Zero and one are excluded,6 and28 are included, and12 is excluded. No evenness restriction is added and no equivalence with infinitude of Mersenne primes is asserted. The retrieved encyclopedic sources state the infinitude question as open."
       }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA000224/Statement.lean",
+      "imported_sha256": "f985e1f9dd86f7d6acb569cba6ee81537bec68597cb8d7e175080d63af12019d",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA000224.oddPrimeCriterion"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/224.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/224.lean",
+          "sha256": "a30ac19718cf6689a0695b4b76b2428deb14c87ed7287b3ac06845c8e88c4ed3",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA000224.oddPrimeCriterion"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A000224, archived sequence definition and conjectural comments; entry credits: _N. J. A. Sloane_",
+            "url": "https://oeis.org/A000224"
+          },
+          {
+            "citation": "Preserved upstream mathematical attribution: - Thomas Ordowski, Jun 08 2017"
+          },
+          {
+            "citation": "Preserved upstream bibliography: - [A000224](https://oeis.org/A000224)"
+          }
+        ],
+        "comparison": "The natural number a(n) counts distinct square residues modulo n, including zero. The claim quantifies over precisely n>1 and equates odd primality with n^2 congruent to 1 modulo a(n)*(a(n)-1). The excluded n=1 fails the unguarded condition. The statement follows the OEIS comment dated April 13, 2025; the inherited June 8, 2017 credit is preserved as upstream attribution, not the date of that comment. Finite checks are examples, not a proof or an exhaustive present-day status determination."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA108866/Statement.lean",
+      "imported_sha256": "091f8f51faff67fb6477981bfbe153bd9cb28bb8deea39d5d29228c700a63e2a",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA108866.numeratorPrimeCriterion"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a108866_conjecture.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a108866_conjecture.lean",
+          "sha256": "81dc3b951adfd2e34368018b99cc532aae296baa848d65d4621ef1d43ee59ca3",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/108866_f8cb0af3.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/108866_f8cb0af3.lean",
+          "sha256": "2d54a56ccdd7665e4067a8d91da142fe50a4a51d3a864f81759fe610e0e210c8",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/108866_f8cb0af3.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/108866_f8cb0af3.lean",
+          "sha256": "2d54a56ccdd7665e4067a8d91da142fe50a4a51d3a864f81759fe610e0e210c8",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA108866.numeratorPrimeCriterion"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A108866, archived sequence definition and conjectural comments; entry credits: _N. J. A. Sloane_, Jul 12 2005",
+            "url": "https://oeis.org/A108866"
+          }
+        ],
+        "comparison": "For each natural n>3, the rational expression is -2/n plus the sum of 2^k/k over 1<=k<=n. Rat.num takes the reduced integer numerator, and the integer congruence modulo n^2 is equivalent to primality of n. The range index i represents k=i+1. The value assigned at n=0 is a totalized extension outside the claim, not an extra source case. The source is Thomas Ordowski's March 2, 2020 OEIS comment. The statement is not assumed or proved."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA179524/Statement.lean",
+      "imported_sha256": "8e0c3f1edf34c217296c250753497872c61bf05f864dcc8787b17f9304403bc6",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA179524.splitResidueCongruence",
+        "OpenConjectures.NumberTheory.OeisA179524.doubledPrimeCongruence",
+        "OpenConjectures.NumberTheory.OeisA179524.inertResidueCongruence",
+        "OpenConjectures.NumberTheory.OeisA179524.weightedSumDivisibility",
+        "OpenConjectures.NumberTheory.OeisA179524.weightedPrimeCongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/179524.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/179524.lean",
+          "sha256": "2f5f9c5669ac5013e50a029a7e1f066ce55bbf8712fcaa46013a4153a3fdda53",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA179524.splitResidueCongruence",
+          "OpenConjectures.NumberTheory.OeisA179524.doubledPrimeCongruence",
+          "OpenConjectures.NumberTheory.OeisA179524.inertResidueCongruence",
+          "OpenConjectures.NumberTheory.OeisA179524.weightedSumDivisibility",
+          "OpenConjectures.NumberTheory.OeisA179524.weightedPrimeCongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A179524, archived sequence definition and conjectural comments; entry credits: _Zhi-Wei Sun_, Jul 17 2010",
+            "url": "https://oeis.org/A179524"
+          },
+          {
+            "citation": "Preserved upstream mathematical attribution: - _Zhi-Wei Sun_, Jul 01 2010"
+          },
+          {
+            "citation": "Preserved upstream bibliography: - [A179524](https://oeis.org/A179524) - Z.-W. Sun, \"Open Conjectures on Congruences\", arXiv preprint   [arXiv:0911.5665](https://arxiv.org/abs/0911.5665) [math.NT], 2009-2011."
+          }
+        ],
+        "comparison": "The integer sequence is the finite sum of (-4)^k*choose(n,k)^2*choose(n-k,k)^2 over 0<=k<=n. Five separate closed targets retain all clauses: for primes p congruent to 1 or 9 modulo 20 and p=x^2+5*y^2, the sum over k<p is congruent to 4*x^2-2*p modulo p^2; for residues 3 or 7 and 2*p=x^2+5*y^2 it is congruent to 2*x^2-2*p; for residues 11,13,17,19 it is congruent to zero. Representation variables x,y are integers. For each natural n>=1 the weighted sum over k<n with weight 20*k+17 is divisible by n. For each odd prime p that weighted sum is congruent to p*(10*(−1/p)+7) modulo p^2, with Legendre-symbol denominator p. The source notation w_k in the weighted sums is read as this entry's a(k), supported by its context and independently checked finite examples. Those examples do not prove the universal targets."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA179537/Statement.lean",
+      "imported_sha256": "a2d8c916b9229099275fb27a849047bbc77a826989093d3eeb7793c1d7ac17fd",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA179537.splitPrimeCongruence",
+        "OpenConjectures.NumberTheory.OeisA179537.inertPrimeCongruence",
+        "OpenConjectures.NumberTheory.OeisA179537.weightedSumDivisibility",
+        "OpenConjectures.NumberTheory.OeisA179537.weightedPrimeCongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/179537.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/179537.lean",
+          "sha256": "e26d4ade95ab828557543ac2569186232ea43a2d34b5c29b0513a268223c3d30",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA179537.splitPrimeCongruence",
+          "OpenConjectures.NumberTheory.OeisA179537.inertPrimeCongruence",
+          "OpenConjectures.NumberTheory.OeisA179537.weightedSumDivisibility",
+          "OpenConjectures.NumberTheory.OeisA179537.weightedPrimeCongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A179537, archived sequence definition and conjectural comments; entry credits: _Zhi-Wei Sun_, Jul 18 2010",
+            "url": "https://oeis.org/A179537"
+          },
+          {
+            "citation": "Preserved upstream mathematical attribution: - _Zhi-Wei Sun_, Jul 17 2010"
+          },
+          {
+            "citation": "Preserved upstream bibliography: - [A179537](https://oeis.org/A179537) - Z.-W. Sun, \"Open Conjectures on Congruences\", arXiv preprint   [arXiv:0911.5665](https://arxiv.org/abs/0911.5665) [math.NT], 2009-2011."
+          }
+        ],
+        "comparison": "The integer binomial sum uses (-16)^k. Four closed targets retain the split-prime, inert-prime, positive-n divisibility, and weighted prime-congruence clauses. The alternating sum over k<p is congruent to 4*x^2-2*p modulo p^2 when (p/7)=1 and p=x^2+7*y^2 with integer x,y; it is congruent to zero when (p/7)=-1. The positive-n divisibility and prime congruence use weight (42*k+37)*(-1)^k. The last right side is p*(21*(p/7)+16). legendreSym 7 p denotes (p/7), with denominator 7, and the last clause includes all primes, including p=7. No extra exclusion at 7 is inserted. The archived OEIS clauses supply the claim; finite examples are not a general proof."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA190969/Statement.lean",
+      "imported_sha256": "803fca8ae82feed87223027ec6cdc9822d02cbb49d32e153ba2726b285dee499",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA190969.squareModulusCongruence",
+        "OpenConjectures.NumberTheory.OeisA190969.cubeModulusCongruence"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a190969_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a190969_conjecture_0.lean",
+          "sha256": "144ce1ba2831a74913a8882e475227da416c884989b4bc5e4e34c02aba05214f",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/190969_6c05f15d.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/190969_6c05f15d.lean",
+          "sha256": "e2d17ac9141b7ff47766589e422d88a22999b6a056ac0d7cca0af488e66abfd4",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/190969_6c05f15d.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/190969_6c05f15d.lean",
+          "sha256": "e2d17ac9141b7ff47766589e422d88a22999b6a056ac0d7cca0af488e66abfd4",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA190969.squareModulusCongruence",
+          "OpenConjectures.NumberTheory.OeisA190969.cubeModulusCongruence"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A190969, archived sequence definition and conjectural comments; entry credits: _Vladimir Joseph Stephan Orlovsky_, May 24 2011",
+            "url": "https://oeis.org/A190969"
+          },
+          {
+            "citation": "Zhi-Wei Sun, arXiv:1211.1588, linked bibliography in the OEIS entry; source comparison here is to the archived OEIS clauses.",
+            "url": "https://arxiv.org/abs/1211.1588"
+          }
+        ],
+        "comparison": "The integer recurrence starts a(0)=0, a(1)=1 and a(n+2)=5*a(n+1)-8*a(n). The finite sum over 0<=k<p uses a(4*k)*choose(2*k,k)^3/(-4096)^k. It is represented in ZMod(p^e); the proved denominator_isUnit lemma establishes the invertibility required to interpret the inverse as rational reduction for odd primes. The p^2 congruence and the stronger p^3 congruence for p modulo 7 in {1,2,4} are separate closed targets. Recurrence values, modulus strength and residue restrictions are checked independently. No conjecture is used as a proof."
+      }
     }
   ]
 }
