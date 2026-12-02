@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.SuccPowStirlingSecond
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
 public import WantedExt.NumberTheory.HyperLeonardoWanted
+public import MathlibExt.Combinatorics.Enumerative.HyperFibonacciRecurrence
 
 /-!
 # Hypersequences of an arbitrary sequence and their weighted sums (Parisse)
@@ -80,41 +81,6 @@ public theorem_wanted fib_add_two_mul_eq_sum_choose {r : ℕ} (hr : 1 ≤ r) (n 
       Nat.fib (n + 2 * r) = ∑ k ∈ range (n + 1), (r + k - 1).choose k * Nat.fib (n - k) +
         ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k))
 
-/-- **Recurrence for the hyperfibonacci numbers.** Let $F^{(r)}_n$ denote the hyperfibonacci
-numbers. For all natural numbers $r$ and $n$, $F^{(r)}_0 = 0$, $F^{(r)}_1 = 1$, and
-$F^{(r+1)}_{n+2} = F^{(r+1)}_{n+1} + F^{(r+1)}_n + \binom{n+r+1}{r}$.
-
-Equivalently, for $r \ge 1$, $F^{(r)}_{n+2} = F^{(r)}_{n+1} + F^{(r)}_n + \binom{n+r}{r-1}$, the
-form in which Parisse quotes this result of Cristea, Martinjak and Urbiha.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 4, Equation (2.9) (`integers-2024-A70-thm-4`). -/
-public theorem_wanted hyperFibonacci_recurrence (r n : ℕ) :
-    hyperFibonacci r 0 = 0 ∧ hyperFibonacci r 1 = 1 ∧
-      hyperFibonacci (r + 1) (n + 2) =
-        hyperFibonacci (r + 1) (n + 1) + hyperFibonacci (r + 1) n + (n + r + 1).choose r
-
-/-- **Power-weighted sums of hypersequences.** Let $a$ be a sequence of complex numbers, let
-$a^{(r)}_n$ denote its hypersequence of generation $r$, let
-$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
-power sum, and let $S(j, m)$ denote the Stirling numbers of the second kind. Then for all
-natural numbers $\ell$, $n$ and $r$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{n} k^\ell a^{(r)}_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, a^{(r+m+1)}_n$$
-and
-$$\sum_{k=0}^{n} k^\ell a^{(r)}_k = \sum_{j=0}^{\ell} \binom{\ell}{j}
-\Bigl(\sum_{m=0}^{j} (-1)^m\, m!\, S(j, m)\, a^{(r+m+1)}_n\Bigr) (n + 1)^{\ell-j}.$$
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 9, Equations (3.7) and (3.8)
-(`integers-2024-A70-thm-9`). -/
-public theorem_wanted sum_pow_mul_hypersequence_eq (a : ℕ → ℂ) (ℓ n r : ℕ) :
-    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * hypersequence a r k =
-        ∑ m ∈ range (ℓ + 1),
-          alternatingBinomialPowerSum ℓ m 1 (n + 1) * hypersequence a (r + m + 1) n ∧
-      ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * hypersequence a r k =
-        ∑ j ∈ range (ℓ + 1), (ℓ.choose j : ℂ) *
-          (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
-            hypersequence a (r + m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j)
 
 /-- **Power-weighted sums of a sequence via its hypersequences.** Let $a$ be a sequence of complex
 numbers, let $a^{(r)}_n$ denote its hypersequence of generation $r$, let

@@ -1,5 +1,7 @@
 # Epistemic logic
 
+Kripke models of knowledge for several agents and their formulas, common knowledge with its fixed-point property and induction rules, computing common knowledge on finite models, and public announcements.
+
 ## Epistemic
 
 - [Epistemic models](model.md)
@@ -9,13 +11,17 @@
 
 - [Negation of epistemic formulas](not.md)
 - [Disjunction of epistemic formulas](or.md)
+- [Conjunction encoded with implication and falsity](and.md)
 
 ## Epistemic
 
+- [One accessibility step by a group member](group-rel.md)
+- [Satisfaction relative to a set of worlds](sat-at.md)
 - [Satisfaction in an epistemic model](sat.md)
 - [Validity in an epistemic model](valid.md)
 - [Falsity is not valid in an epistemic model](not-valid-bot.md)
 - [Satisfaction of a disjunction](sat-or.md)
+- [Satisfaction of an encoded conjunction](sat-and.md)
 - [Distribution axiom K](valid-know-dist.md)
 - [Truth axiom T](valid-know-truth.md)
 - [Positive introspection axiom 4](valid-know-pos.md)
@@ -31,6 +37,7 @@
 
 - [Computing common knowledge on finite models](computing-common-knowledge-on-finite-models/README.md)
 - [Public announcement logic](public-announcement-logic/README.md)
+- [Common knowledge](common-knowledge/README.md)
 
 ## Related topics
 

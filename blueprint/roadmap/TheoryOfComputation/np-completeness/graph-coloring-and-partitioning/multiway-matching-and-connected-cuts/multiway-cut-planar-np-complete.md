@@ -2,6 +2,22 @@
 
 The decision problem MULTIWAY CUT FOR PLANAR GRAPHS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [MULTIWAY CUT ON PLANAR GRAPHS belongs to NP](multiway-cut-planar-mem-np.md), and [SAT reduces to MULTIWAY CUT ON PLANAR GRAPHS](sat-dec-poly-many-one-red-multiway-cut-p.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [MULTIWAY CUT FOR PLANAR GRAPHS as a decision problem](multiway-cut-planar-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [MULTIWAY CUT ON PLANAR GRAPHS belongs to NP](multiway-cut-planar-mem-np.md)
+- [SAT reduces to MULTIWAY CUT ON PLANAR GRAPHS](sat-dec-poly-many-one-red-multiway-cut-p.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - E. Dahlhaus, D. S. Johnson, C. H. Papadimitriou, P. D. Seymour and M. Yannakakis, "The complexity of multiterminal cuts", SIAM Journal on Computing 23(4) (1994), 864-894, doi:10.1137/S0097539792225297 (the planar problem is NP-hard when the number of terminals is not fixed).

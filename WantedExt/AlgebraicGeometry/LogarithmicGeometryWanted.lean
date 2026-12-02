@@ -58,11 +58,4 @@ public def_wanted characteristic_fiber_comparison
     (O : RingSheaf J) (L : LogStructure J O) (p : J.Point.{max u v}) :
     CharacteristicFiberComparison J L p
 
-/-- Local fs charts give fine saturated sharp characteristic monoids. -/
-public theorem_wanted fs_characteristic
-    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    (O : RingSheaf J) (L : LogStructure J O) (fs : HasFineSaturatedCharts J L)
-    (p : J.Point.{max u v}) :
-    IsFineSaturatedMonoid (characteristicAt J L p) ∧ IsSharpMonoid (characteristicAt J L p)
-
 end WantedExt.AlgebraicGeometry.LogarithmicGeometryWanted
