@@ -1,0 +1,61 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+The Meta notice covers integration/adaptation changes and freshly written documentation.
+Original software notices retain their own scope; no software license is assigned to
+website or paper prose. Exact source excerpts are kept in private review evidence.
+-/
+
+module
+
+public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+
+@[expose] public section
+
+/-!
+# Proper powers among partition numbers
+
+OEIS A000041; the source conjecture is credited to Zhi-Wei Sun.
+Proper powers require both base and exponent greater than one.
+The source is the archived OEIS entry at its pinned revision. The proposition is
+unproved and supplies no proof credit. Source descriptions and citations are newly
+written; complete quotation evidence, status qualifications and source hashes are private.
+
+Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
+-/
+
+namespace OpenConjectures.NumberTheory.OeisA41
+
+/-- A proper natural-number power, with base and exponent both greater than one. -/
+def IsProperNaturalPower (n : ℕ) : Prop := ∃ a m : ℕ, 1 < a ∧ 1 < m ∧ a ^ m = n
+
+/-- The number of natural partitions, including the unique partition at zero. -/
+def partitionNumber (n : ℕ) : ℕ := Fintype.card (Nat.Partition n)
+
+/-- The source conjecture excluding proper powers among partition numbers. -/
+def partition_numbers_not_proper_powers : Prop :=
+  ∀ n : ℕ, ¬ IsProperNaturalPower (partitionNumber n)
+
+end OpenConjectures.NumberTheory.OeisA41

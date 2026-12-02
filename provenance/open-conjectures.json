@@ -10874,6 +10874,593 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA379240/Statement.lean",
+      "imported_sha256": "101c3a996c9160bb572cb698f90256cd54201724e92b6d866fad551f947b2f53",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA379240.primorial_defect_restricted_growth_equality"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/A379240_conjecture_equality.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A379240_conjecture_equality.lean",
+          "sha256": "50895118358023e345403c71a55c3a0816b95f481b17a0e9ff0d267458467c5b",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/379240_e28e9bff.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/379240_e28e9bff.lean",
+          "sha256": "e4b11bdcbe3197b0e349967c3ea903cffac10e81eca903e182cde0a340c0a360",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/379240_e28e9bff.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/379240_e28e9bff.lean",
+          "sha256": "e4b11bdcbe3197b0e349967c3ea903cffac10e81eca903e182cde0a340c0a360",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA379240.primorial_defect_restricted_growth_equality"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A379240, archived revision 26. Sequence creator credit: _Antti Karttunen_, Dec 19 2024.",
+            "url": "https://oeis.org/A379240"
+          },
+          {
+            "citation": "A379240: Antti Karttunen, recorded contributions at comment[1], author[0].",
+            "url": "https://oeis.org/A379240"
+          },
+          {
+            "citation": "Antti Karttunen, Table of n, a(n) for n = 1..100000"
+          },
+          {
+            "citation": "Tom Adamczewski, OEIS Open: How many conjectures can language models turn into theorems?, arXiv:2608.11941 [cs.AI], 2026. See p. 19 (disproof, Appendix A)."
+          },
+          {
+            "citation": "A379240, source reference: /A379240/b379240.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A379240, source reference: https://arxiv.org/abs/2608.11941.",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "OEIS Foundation, A003415, archived revision 392. Sequence creator credit: _N. J. A. Sloane_, _R. K. Guy_.",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: A.H.M. Smeets, recorded contributions at formula[5].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Alexandru Buium, recorded contributions at comment[2].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Antti Karttunen, recorded contributions at formula[10], program[2], program[29].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Bruno Berselli, recorded contributions at program[14].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Chai Wah Wu, recorded contributions at program[19].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Daniel Forgues, recorded contributions at comment[10].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Darío Clavijo, recorded contributions at formula[16].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: David W. Wilson, recorded contributions at comment[5].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Franklin T. Adams-Watters, recorded contributions at comment[3], comment[9].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Giorgio Balzarotti, recorded contributions at comment[6], comment[11].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Ivan N. Ianakiev, recorded contributions at formula[4].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Kerry Mitchell, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: M. F. Hasler, recorded contributions at comment[8], comment[9], program[1].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Max Alekseyev, recorded contributions at formula[15].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Michael B. Porter, recorded contributions at program[0].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Michael Somos, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Michel ten Voorde, recorded contributions at ext[0].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Muniru A Asiru, recorded contributions at program[27].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: N. J. A. Sloane, recorded contributions at link[11], author[0].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Peter Luschny, recorded contributions at program[24].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: R. J. Mathar, recorded contributions at maple[9].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: R. K. Guy, recorded contributions at author[0].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Reinhard Zumkeller, recorded contributions at comment[4], comment[7], formula[1], formula[2], program[13].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Ruud H.G. van Tol, recorded contributions at program[3].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Sebastian Karlsson, recorded contributions at formula[9].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: T. D. Noe, recorded contributions at mathematica[2].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "A003415: Wesley Ivan Hurt, recorded contributions at formula[3].",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "Giorgio Balzarotti and Paolo P. Lava, La derivata aritmetica, Editore U. Hoepli, Milano, 2013."
+          },
+          {
+            "citation": "E. J. Barbeau, Problem, Canad. Math. Congress Notes, 5 (No. 8, April 1973), 6-7."
+          },
+          {
+            "citation": "L. E. Dickson, History of the Theory of Numbers, Vol. 1, Chapter XIX, p. 451, Dover Edition, 2005. (Work originally published in 1919.)"
+          },
+          {
+            "citation": "A. M. Gleason et al., The William Lowell Putnam Mathematical Competition: Problems and Solutions 1938-1964, Math. Assoc. America, 1980, p. 295."
+          },
+          {
+            "citation": "N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence)."
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n = 0..10000"
+          },
+          {
+            "citation": "Krassimir T. Atanassov, A formula for the n-th prime number, Comptes rendus de l'Académie bulgare des Sciences, Tome 66, No 4, 2013."
+          },
+          {
+            "citation": "E. J. Barbeau, Remark on an arithmetic derivative, Canad. Math. Bull. vol. 4, no. 2, May 1961."
+          },
+          {
+            "citation": "A. Buium, Home Page"
+          },
+          {
+            "citation": "A. Buium, Differential characters of Abelian varieties over p-adic fields, Invent. Math. 122 (1995), no. 2, 309-340."
+          },
+          {
+            "citation": "A. Buium, Geometry of p-jets, Duke Math. J. 82 (1996), no. 2, 349-367."
+          },
+          {
+            "citation": "A. Buium, Arithmetic analogues of derivations, J. Algebra 198 (1997), no. 1, 290-299."
+          },
+          {
+            "citation": "A. Buium, Differential modular forms, J. Reine Angew. Math. 520 (2000), 95-167."
+          },
+          {
+            "citation": "Brad Emmons and Xiao Xiao, The Arithmetic Partial Derivative, arXiv:2201.12453 [math.NT], 2022."
+          },
+          {
+            "citation": "José María Grau and Antonio M. Oller-Marcén, Giuga Numbers and the Arithmetic Derivative, Journal of Integer Sequences, Vol. 15 (2012), #12.4.1."
+          },
+          {
+            "citation": "R. K. Guy, Letter to N. J. A. Sloane, Apr 1975"
+          },
+          {
+            "citation": "P. Haukkanen, M. Mattila, J. K. Merikoski and T. Tossavainen, Can the Arithmetic Derivative be Defined on a Non-Unique Factorization Domain?, Journal of Integer Sequences, 16 (2013), #13.1.2. - From _N. J. A. Sloane_, Feb 03 2013"
+          },
+          {
+            "citation": "P. Haukkanen, J. K. Merikoski, T. Tossavainen, On arithmetic partial differential equations, J. Int. Seq. 19 (2016) # 16.8.6"
+          },
+          {
+            "citation": "P. Haukkanen, J. K. Merikoski and T. Tossavainen, Asymptotics of partial sums of the Dirichlet series of the arithmetic derivative, Mathematical Communications 25 (2020), 107-115."
+          },
+          {
+            "citation": "Antti Karttunen, Program in LODA-assembly"
+          },
+          {
+            "citation": "J. Kovič, The Arithmetic Derivative and Antiderivative, Journal of Integer Sequences 15 (2012), Article 12.3.8."
+          },
+          {
+            "citation": "Michael Penn, When the derivative of a number is not zero -- The arithmetic derivative., YouTube video, 2022."
+          },
+          {
+            "citation": "Ivars Peterson, Deriving the Structure of Numbers, Science News, March 20, 2004."
+          },
+          {
+            "citation": "D. J. M. Shelly, Una cuestión de la teoria de los numeros, Asociation Esp. Granada 1911, 1-12 S (1911). (Abstract of ref. JFM42.0209.02 on zbMATH.org)"
+          },
+          {
+            "citation": "T. Tossavainen, P. Haukkanen, J. K. Merikoski, and M. Mattila, We can differentiate numbers, too, The College Mathematics Journal 55 (2024), no. 2, 100-108."
+          },
+          {
+            "citation": "Victor Ufnarovski and Bo Åhlander, How to Differentiate a Number, J. Integer Seqs., Vol. 6, 2003, #03.3.4."
+          },
+          {
+            "citation": "Linda Westrick, Investigations of the Number Derivative, Siemens Foundation competition 2003 and Intel Science Talent Search 2004."
+          },
+          {
+            "citation": "Wikipedia, Arithmetic derivative"
+          },
+          {
+            "citation": "A003415, source reference: /A003271/a003271.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A003415, source reference: /A003415/a003415.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A003415, source reference: /A003415/b003415.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A003415, source reference: http://doi.baspress.com/pdf-journal/Comptes%20Rendus_4_2013/4_2013_4.pdf."
+          },
+          {
+            "citation": "A003415, source reference: http://gdz.sub.uni-goettingen.de/dms/resolveppn/?PPN=GDZPPN002113260."
+          },
+          {
+            "citation": "A003415, source reference: http://www.math.unm.edu/~buium."
+          },
+          {
+            "citation": "A003415, source reference: http://www.mathos.unios.hr/mc/index.php/mc/article/view/3206."
+          },
+          {
+            "citation": "A003415, source reference: http://zbmath.org/?q=an:42.0209.02."
+          },
+          {
+            "citation": "A003415, source reference: https://arxiv.org/abs/2201.12453.",
+            "url": "https://arxiv.org/abs/2201.12453"
+          },
+          {
+            "citation": "A003415, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL15/Kovic/kovic4.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL15/Kovic/kovic4.html"
+          },
+          {
+            "citation": "A003415, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL15/Oller/oller5.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL15/Oller/oller5.html"
+          },
+          {
+            "citation": "A003415, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL16/Tossavainen/tossavainen4.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL16/Tossavainen/tossavainen4.html"
+          },
+          {
+            "citation": "A003415, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL19/Tossavainen/tossa6.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL19/Tossavainen/tossa6.html"
+          },
+          {
+            "citation": "A003415, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL6/Ufnarovski/ufnarovski.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL6/Ufnarovski/ufnarovski.html"
+          },
+          {
+            "citation": "A003415, source reference: https://doi.org/10.1006/jabr.1997.7177.",
+            "url": "https://doi.org/10.1006/jabr.1997.7177"
+          },
+          {
+            "citation": "A003415, source reference: https://doi.org/10.1080/07468342.2023.2268494.",
+            "url": "https://doi.org/10.1080/07468342.2023.2268494"
+          },
+          {
+            "citation": "A003415, source reference: https://doi.org/10.1215/S0012-7094-96-08216-2.",
+            "url": "https://doi.org/10.1215/S0012-7094-96-08216-2"
+          },
+          {
+            "citation": "A003415, source reference: https://doi.org/10.1515/crll.2000.024.",
+            "url": "https://doi.org/10.1515/crll.2000.024"
+          },
+          {
+            "citation": "A003415, source reference: https://doi.org/10.4153/CMB-1961-013-0.",
+            "url": "https://doi.org/10.4153/CMB-1961-013-0"
+          },
+          {
+            "citation": "A003415, source reference: https://en.wikipedia.org/wiki/Arithmetic_derivative.",
+            "url": "https://en.wikipedia.org/wiki/Arithmetic_derivative"
+          },
+          {
+            "citation": "A003415, source reference: https://web.archive.org/web/20050426071741/http://web.mit.edu/lwest/www/intmain.pdf.",
+            "url": "https://web.archive.org/web/20050426071741/http://web.mit.edu/lwest/www/intmain.pdf"
+          },
+          {
+            "citation": "A003415, source reference: https://www.sciencenews.org/article/deriving-structure-numbers.",
+            "url": "https://www.sciencenews.org/article/deriving-structure-numbers"
+          },
+          {
+            "citation": "A003415, source reference: https://www.youtube.com/watch?v=lh1qbp7LpFU.",
+            "url": "https://www.youtube.com/watch?v=lh1qbp7LpFU"
+          },
+          {
+            "citation": "OEIS Foundation, A085731, archived revision 52. Sequence creator credit: _Reinhard Zumkeller_, Jul 20 2003.",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Amiram Eldar, recorded contributions at mathematica[2].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Antti Karttunen, recorded contributions at formula[2].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Eric M. Schmidt, recorded contributions at formula[1].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Jean-François Alcover, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Michel Marcus, recorded contributions at program[2].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Mitch Harris, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "A085731: Reinhard Zumkeller, recorded contributions at program[1], author[0].",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "T. D. Noe, Table of n, a(n) for n = 1..10000"
+          },
+          {
+            "citation": "Victor Ufnarovski and Bo Ahlander, How to Differentiate a Number, J. Integer Seqs., Vol. 6, 2003, #03.3.4."
+          },
+          {
+            "citation": "A085731, source reference: /A085731/b085731.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A085731, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL6/Ufnarovski/ufnarovski.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL6/Ufnarovski/ufnarovski.html"
+          },
+          {
+            "citation": "OEIS Foundation, A359550, archived revision 47. Sequence creator credit: _Antti Karttunen_, Jan 06 2023.",
+            "url": "https://oeis.org/A359550"
+          },
+          {
+            "citation": "A359550: Amiram Eldar, recorded contributions at formula[3], mathematica[0].",
+            "url": "https://oeis.org/A359550"
+          },
+          {
+            "citation": "A359550: Antti Karttunen, recorded contributions at program[1], author[0], ext[0].",
+            "url": "https://oeis.org/A359550"
+          },
+          {
+            "citation": "A359550: Chai Wah Wu, recorded contributions at program[4].",
+            "url": "https://oeis.org/A359550"
+          },
+          {
+            "citation": "Antti Karttunen, Table of n, a(n) for n = 0..100000"
+          },
+          {
+            "citation": "Index entries for characteristic functions."
+          },
+          {
+            "citation": "A359550, source reference: /A359550/b359550.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A359550, source reference: /index/Ch#char_fns (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "OEIS Foundation, A376418, archived revision 29. Sequence creator credit: _Antti Karttunen_, Nov 03 2024.",
+            "url": "https://oeis.org/A376418"
+          },
+          {
+            "citation": "A376418: Antti Karttunen, recorded contributions at formula[0], program[8], author[0].",
+            "url": "https://oeis.org/A376418"
+          },
+          {
+            "citation": "Antti Karttunen, Table of n, a(n) for n = 1..65537"
+          },
+          {
+            "citation": "Index entries for sequences related to primorial base"
+          },
+          {
+            "citation": "A376418, source reference: /A376418/b376418.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A376418, source reference: /index/Pri#primorialbase (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A003271/a003271.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A003415/a003415.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A003415/b003415.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A085731/b085731.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A359550/b359550.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A376418/b376418.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A379240/b379240.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Ch#char_fns"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Pri#primorialbase"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://doi.baspress.com/pdf-journal/Comptes%20Rendus_4_2013/4_2013_4.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://gdz.sub.uni-goettingen.de/dms/resolveppn/?PPN=GDZPPN002113260"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.unm.edu/~buium"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.mathos.unios.hr/mc/index.php/mc/article/view/3206"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://zbmath.org/?q=an:42.0209.02"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2201.12453",
+            "url": "https://arxiv.org/abs/2201.12453"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2608.11941",
+            "url": "https://arxiv.org/abs/2608.11941"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL15/Kovic/kovic4.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL15/Kovic/kovic4.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL15/Oller/oller5.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL15/Oller/oller5.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL16/Tossavainen/tossavainen4.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL16/Tossavainen/tossavainen4.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL19/Tossavainen/tossa6.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL19/Tossavainen/tossa6.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL6/Ufnarovski/ufnarovski.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL6/Ufnarovski/ufnarovski.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1006/jabr.1997.7177",
+            "url": "https://doi.org/10.1006/jabr.1997.7177"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1080/07468342.2023.2268494",
+            "url": "https://doi.org/10.1080/07468342.2023.2268494"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1215/S0012-7094-96-08216-2",
+            "url": "https://doi.org/10.1215/S0012-7094-96-08216-2"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1515/crll.2000.024",
+            "url": "https://doi.org/10.1515/crll.2000.024"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.4153/CMB-1961-013-0",
+            "url": "https://doi.org/10.4153/CMB-1961-013-0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://en.wikipedia.org/wiki/Arithmetic_derivative",
+            "url": "https://en.wikipedia.org/wiki/Arithmetic_derivative"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A379240_conjecture_equality.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/A379240_conjecture_equality.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/379240_e28e9bff.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/379240_e28e9bff.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/379240_e28e9bff.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/379240_e28e9bff.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A003415",
+            "url": "https://oeis.org/A003415"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A085731",
+            "url": "https://oeis.org/A085731"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A359550",
+            "url": "https://oeis.org/A359550"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A376418",
+            "url": "https://oeis.org/A376418"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A379240",
+            "url": "https://oeis.org/A379240"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20050426071741/http://web.mit.edu/lwest/www/intmain.pdf",
+            "url": "https://web.archive.org/web/20050426071741/http://web.mit.edu/lwest/www/intmain.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.sciencenews.org/article/deriving-structure-numbers",
+            "url": "https://www.sciencenews.org/article/deriving-structure-numbers"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.youtube.com/watch?v=lh1qbp7LpFU",
+            "url": "https://www.youtube.com/watch?v=lh1qbp7LpFU"
+          }
+        ],
+        "comparison": "primorial_defect_restricted_growth_equality: For each positive index, compare first-occurrence labels of the isolated/derivative-gcd features with labels of derivative, gcd and the source-corrected primorial defect. Closed mathematical clause: ∀ n : ℕ, 1 ≤ n →\n    firstOccurrenceRestrictedGrowth isolatedOrDerivativeFeature n =\n      firstOccurrenceRestrictedGrowth derivativeGcdDefectFeature n. Source location A379240, revision 26, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. The primorial logarithm uses multiplicities times the product of primes below each prime factor; the exponential uses successive prime mixed radices and quotient recursion. Integer subtraction avoids clipping. First-occurrence duplicate removal determines labels. The archived disproof report concerned a misinterpreted A376418; no present-day openness or verified resolution is asserted."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA386548/Statement.lean",
       "imported_sha256": "7fb0938c1a8ffabc384dff6ad06c558e73dbf76291d52e3b89df5c394771eb00",
       "statements": [
@@ -10958,6 +11545,2235 @@
           }
         ],
         "comparison": "diagonal_quadratic_rational_supercongruence: For primes p at least 5 and positive n and k, compare the signed diagonal coefficients at n*p^k and n*p^(k-1) modulo p^(2k). Closed mathematical clause: ∀ p n k : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ k →\n    Int.ModEq (p ^ (2 * k)) (diagonalQuadraticRationalCoefficient (n * p ^ k))\n      (diagonalQuadraticRationalCoefficient (n * p ^ (k - 1))). Source location A386548, revision 15, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA41/Statement.lean",
+      "imported_sha256": "e981c36687edadd9f8d9468279222c5c7e86be9006edb8371e8c218cfbc0b781",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA41.partition_numbers_not_proper_powers"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/OeisA41.noPowerPartitionNumber.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA41.noPowerPartitionNumber.lean",
+          "sha256": "5f2370034dfbf83bf0de0b2ab4c0209abc5ec58ab8ff1eed0af2e7923c2a55ec",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/OEIS/41.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/41.lean",
+          "sha256": "eb8f1da772ff007e86d1827de42cf276edd8311e3a9af28c05fe8b8ebd2b4166",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/41.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/41.lean",
+          "sha256": "eb8f1da772ff007e86d1827de42cf276edd8311e3a9af28c05fe8b8ebd2b4166",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjecturesForMathlib/Data/Nat/PerfectPower.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjecturesForMathlib/Data/Nat/PerfectPower.lean",
+          "sha256": "fd5dda002499ae3d1232b9ee10a2e1b91f8d4da2034cfc74e0d9fde03d9c744a",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA41.partition_numbers_not_proper_powers"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A000041, archived revision 1245. Sequence creator credit: _N. J. A. Sloane_.",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Alexander Elashvili, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Amiram Eldar, recorded contributions at formula[82], formula[83].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Artur Jasinski, recorded contributions at comment[30].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Attila Egri-Nagy, recorded contributions at program[39].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Bob Selcoe, recorded contributions at comment[35], example[0].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Clark Kimberling, recorded contributions at comment[34].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Dana Jacobsen, recorded contributions at program[40].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: David García Herrero, recorded contributions at comment[55].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Doron Zeilberger, recorded contributions at formula[78].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Emanuele Munarini, recorded contributions at program[38].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Franklin T. Adams-Watters, recorded contributions at formula[28], formula[30].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Gary W. Adamson, recorded contributions at comment[31], formula[33], formula[51], formula[65], formula[78].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Geoffrey Critzer, recorded contributions at comment[29].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Gregory L. Simay, recorded contributions at comment[38], comment[39], example[3].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Henry Bottomley, recorded contributions at comment[0].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Ilya Gutkovskiy, recorded contributions at formula[80].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Jean-François Alcover, recorded contributions at mathematica[6].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Jerome Malenfant, recorded contributions at comment[11], comment[12], formula[36].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Joan Ludevid, recorded contributions at program[63].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Joerg Arndt, recorded contributions at comment[31], formula[1], program[11].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Jon E. Schoenfield, recorded contributions at formula[6].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Jon Perry, recorded contributions at formula[26], formula[27].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Jos Koot, recorded contributions at formula[77], program[60].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: L. Edson Jeffery, recorded contributions at comment[28].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Lekraj Beedassy, recorded contributions at comment[4].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Lorenzo Sauras Altuzarra, recorded contributions at comment[52].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Lorraine Lee, recorded contributions at formula[81].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Luuk Stehouwer, recorded contributions at comment[51].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Matthew Azar, recorded contributions at comment[56].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Michael Somos, recorded contributions at formula[76], mathematica[2], mathematica[4].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Michel Marcus, recorded contributions at comment[50].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Mircea Merca, recorded contributions at formula[63].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: N. J. A. Sloane, recorded contributions at comment[49], link[41], link[56], link[112], author[0].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Oliver Seipel, recorded contributions at mathematica[8].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Omar E. Pol, recorded contributions at formula[35], formula[49], formula[54], formula[56], formula[64].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Peter Bala, recorded contributions at formula[57], formula[93].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Peter Luschny, recorded contributions at comment[10], formula[88], maple[9], program[25], program[29], program[66].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Philip Turecek, recorded contributions at comment[53].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: R. J. Mathar, recorded contributions at formula[89], formula[91].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Ralf Stephan, recorded contributions at comment[36], program[7].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Reinhard Zumkeller, recorded contributions at formula[29], formula[31], formula[32], formula[34], program[37].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Richard R. Forberg, recorded contributions at comment[36].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Ryan Brooks, recorded contributions at formula[90].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Sergei N. Gladkovskii, recorded contributions at formula[50], formula[52], formula[53].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Simon Plouffe, recorded contributions at formula[47], formula[48], formula[84].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Stanislav Sykora, recorded contributions at comment[48].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Thomas Baruchel, recorded contributions at comment[6], formula[76], program[10].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Ugbene Ifeanyichukwu, recorded contributions at comment[37].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Vaclav Kotesovec, recorded contributions at comment[32], formula[15], formula[79], formula[87], formula[92], program[7].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Vladeta Jovovic, recorded contributions at formula[25].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Vladimir Reshetnikov, recorded contributions at formula[55].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Washington Bomfim, recorded contributions at comment[5].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Zerinvary Lajos, recorded contributions at maple[5], maple[7], program[12], program[13].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "A000041: Zhi-Wei Sun, recorded contributions at comment[33], comment[54].",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "George E. Andrews, The Theory of Partitions, Addison-Wesley, Reading, Mass., 1976."
+          },
+          {
+            "citation": "George E. Andrews and K. Eriksson, Integer Partitions, Cambridge University Press 2004."
+          },
+          {
+            "citation": "T. M. Apostol, Introduction to Analytic Number Theory, Springer-Verlag, 1976, page 307."
+          },
+          {
+            "citation": "R. Ayoub, An Introduction to the Analytic Theory of Numbers, Amer. Math. Soc., 1963; Chapter III."
+          },
+          {
+            "citation": "Mohammad K. Azarian, A Generalization of the Climbing Stairs Problem, Mathematics and Computer Education Journal, Vol. 31, No. 1, pp. 24-28, Winter 1997."
+          },
+          {
+            "citation": "Mohammad K. Azarian, A Generalization of the Climbing Stairs Problem II, Missouri Journal of Mathematical Sciences, Vol. 16, No. 1, Winter 2004, pp. 12-17. Zentralblatt MATH, Zbl 1071.05501."
+          },
+          {
+            "citation": "Bruce C. Berndt, Ramanujan's Notebooks Part V, Springer-Verlag."
+          },
+          {
+            "citation": "B. C. Berndt, Number Theory in the Spirit of Ramanujan, Chap. I Amer. Math. Soc. Providence RI 2006."
+          },
+          {
+            "citation": "Miklos Bona, editor, Handbook of Enumerative Combinatorics, CRC Press, 2015, page 999."
+          },
+          {
+            "citation": "Miklos Bona, Introduction to Enumerative and Analytic Combinatorics, CRC Press, 2025, pp. 65-77."
+          },
+          {
+            "citation": "J. M. Borwein, D. H. Bailey and R. Girgensohn, Experimentation in Mathematics, A K Peters, Ltd., Natick, MA, 2004. x+357 pp. See p. 183."
+          },
+          {
+            "citation": "Florian Cajori, A History of Mathematical Notations, Dover edition (2012), par. 411."
+          },
+          {
+            "citation": "John H. Conway and Richard K. Guy, The Book of Numbers, New York: Springer-Verlag, 1996. See pp. 94-96."
+          },
+          {
+            "citation": "Elena Deza and Michel Marie Deza, Figurate numbers, World Scientific Publishing (2012), page 298."
+          },
+          {
+            "citation": "L. E. Dickson, History of the Theory of Numbers, Vol.II Chapter III pp. 101-164, Chelsea NY 1992."
+          },
+          {
+            "citation": "N. J. Fine, Basic Hypergeometric Series and Applications, Amer. Math. Soc., 1988; p. 37, Eq. (22.13)."
+          },
+          {
+            "citation": "H. Gupta et al., Tables of Partitions. Royal Society Mathematical Tables, Vol. 4, Cambridge Univ. Press, 1958, p. 90."
+          },
+          {
+            "citation": "G. H. Hardy and S. Ramanujan, Asymptotic formulas in combinatorial analysis, Proc. London Math. Soc., 17 (1918), 75-."
+          },
+          {
+            "citation": "G. H. Hardy, Ramanujan: twelve lectures on subjects suggested by his life and work, Cambridge, University Press, 1940, pp. 83-100, 113-131."
+          },
+          {
+            "citation": "G. H. Hardy and E. M. Wright, An Introduction to the Theory of Numbers (Fifth edition), Oxford Univ. Press (Clarendon), 1979, 273-296."
+          },
+          {
+            "citation": "Konrad Knopp, Theory and application of infinite series, Blackie & Son Limited, London and Glasgow, 1954. See p. 548."
+          },
+          {
+            "citation": "D. E. Knuth, The Art of Computer Programming, vol. 4A, Combinatorial Algorithms, Section 7.2.1.4, p. 396."
+          },
+          {
+            "citation": "D. S. Mitrinovic et al., Handbook of Number Theory, Kluwer, Section XIV.1, p. 491."
+          },
+          {
+            "citation": "S. Ramanujan, Collected Papers, Chap. 25, Cambridge Univ. Press 1927 (Proceedings of the Camb. Phil. Soc., 19 (1919), pp. 207-213)."
+          },
+          {
+            "citation": "S. Ramanujan, Collected Papers, Chap. 28, Cambridge Univ. Press 1927 (Proceedings of the London Math. Soc., 2, 18(1920))."
+          },
+          {
+            "citation": "S. Ramanujan, Collected Papers, Chap. 30, Cambridge Univ. Press 1927 (Mathematische Zeitschrift, 9 (1921), pp. 147-163)."
+          },
+          {
+            "citation": "S. Ramanujan, Collected Papers, Ed. G. H. Hardy et al., Cambridge 1927; Chelsea, NY, 1962. See Table IV on page 308."
+          },
+          {
+            "citation": "J. Riordan, An Introduction to Combinatorial Analysis, Wiley, 1958, p. 122."
+          },
+          {
+            "citation": "J. E. Roberts, Lure of the Integers, pp. 168-9 MAA 1992."
+          },
+          {
+            "citation": "N. J. A. Sloane, A Handbook of Integer Sequences, Academic Press, 1973 (includes this sequence)."
+          },
+          {
+            "citation": "N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence)."
+          },
+          {
+            "citation": "R. E. Tapscott and D. Marcovich, \"Enumeration of Permutational Isomers: The Porphyrins\", Journal of Chemical Education, 55 (1978), 446-447."
+          },
+          {
+            "citation": "James J. Tattersall, Elementary Number Theory in Nine Chapters, Cambridge University Press, 1999, pages 286-289, 297-298, 303."
+          },
+          {
+            "citation": "Robert M. Young, \"Excursions in Calculus\", Mathematical Association of America, p. 367."
+          },
+          {
+            "citation": "David W. Wilson, Table of n, a(n) for n = 0..10000"
+          },
+          {
+            "citation": "Milton Abramowitz and Irene A. Stegun, eds., Handbook of Mathematical Functions, National Bureau of Standards, Applied Math. Series 55, Tenth Printing, 1972, p. 836. [scanned copy]"
+          },
+          {
+            "citation": "Scott Ahlgren and Ken Ono, Addition and Counting: The Arithmetic of Partitions, Notices of the AMS, 48 (2001) pp. 978-984."
+          },
+          {
+            "citation": "Scott Ahlgren and Ken Ono, Congruence properties for the partition function, PNAS, vol. 98 no. 23, 12882-12884."
+          },
+          {
+            "citation": "Gert Almkvist, Asymptotic formulas and generalized Dedekind sums, Exper. Math., 7 (No. 4, 1998), pp. 343-359."
+          },
+          {
+            "citation": "Gert Almkvist, On the differences of the partition function, Acta Arith., 61.2 (1992), 173-181."
+          },
+          {
+            "citation": "Gert Almkvist and Herbert S. Wilf, On the coefficients in the Hardy-Ramanujan-Rademacher formula for p(n), Journal of Number Theory, Vol. 50, No. 2, 1995, pp. 329-334."
+          },
+          {
+            "citation": "Amazing Mathematical Object Factory, Information on Partitions. [Wayback Machine link]"
+          },
+          {
+            "citation": "Edward Anderson, Rubber Relationalism: Smallest Graph-Theoretically Nontrivial Leibniz Spaces, arXiv:1805.03346 [gr-qc], 2018."
+          },
+          {
+            "citation": "Theresa C. Anderson, Larry Rolen and Ruth Stoehr, Benford's Law for Coefficients of Modular Forms and Partition Functions, Proceedings of the American Mathematical Society, Vol. 139, No. 5, May 2011, pp. 1533-1541."
+          },
+          {
+            "citation": "George E. Andrews, Three Aspects of Partitions, Séminaire Lotharingien de Combinatoire, B25f (1990), 1 p."
+          },
+          {
+            "citation": "George E. Andrews, On a Partition Function of Richard Stanley, The Electronic Journal of Combinatorics, Volume 11, Issue 2 (2004-6) (The Stanley Festschrift volume), Research Paper #R1."
+          },
+          {
+            "citation": "George E. Andrews and Ken Ono, Ramanujan's congruences and Dyson's crank, PNAS, October 25, 2005, vol. 102, no. 43."
+          },
+          {
+            "citation": "George E. Andrews and Ranjan Roy, Ramanujan's Method in q-series Congruences, The Electronic Journal of Combinatorics, Volume 4, Issue 2 (1997) (The Wilf Festschrift volume) > Research Paper #R2."
+          },
+          {
+            "citation": "George E. Andrews, Sumit Kumar Jha, and J. López-Bonilla, Sums of Squares, Triangular Numbers, and Divisor Sums, Journal of Integer Sequences, Vol. 26 (2023), Article 23.2.5."
+          },
+          {
+            "citation": "Anonymous, Bibliography on Partitions"
+          },
+          {
+            "citation": "Riccardo Aragona, Roberto Civino, and Norberto Gavioli, An ultimately periodic chain in the integral Lie ring of partitions, J. Algebr. Comb. (2024). See p. 11."
+          },
+          {
+            "citation": "Joerg Arndt, Matters Computational (The Fxtbook), section 16.4, pp.344-353."
+          },
+          {
+            "citation": "A. O. L. Atkin and F. G. Garvan, Relations between the ranks and cranks of partitions, arXiv:math/0208050 [math.NT], 2002."
+          },
+          {
+            "citation": "Koustav Banerjee, Peter Paule, Cristian-Silviu Radu, and WenHuan Zeng, New inequalities for p(n) and log p(n), Ramanujan J. 61 (2023) 1295-1338. See pp. 1297."
+          },
+          {
+            "citation": "Helena Bergold, Lukas Egeling, and Hung. P. Hoang, Signotopes with few plus signs, arXiv:2411.19208 [math.CO], 2024. See p. 14."
+          },
+          {
+            "citation": "Alexander Berkovich and Frank G. Garvan, On the Andrews-Stanley Refinement of Ramanujan's Partition Congruence Modulo 5, arXiv:math/0401012 [math.CO], 2004."
+          },
+          {
+            "citation": "Alexander Berkovich and Frank G. Garvan, On the Andrews-Stanley Refinement of Ramanujan's Partition Congruence Modulo 5 and Generalizations, arXiv:math/0402439 [math.CO], 2004."
+          },
+          {
+            "citation": "Bruce C. Berndt, Ramanujan's congruences for the partition function modulo 5,7 and 11"
+          },
+          {
+            "citation": "Bruce C. Berndt and K. Ono, Ramanujan's Unpublished Manuscript On The Partition And Tau Functions With Proofs And Commentary"
+          },
+          {
+            "citation": "Bruce C. Berndt and K. Ono, Ramanujan's Unpublished Manuscript on the Partition and Tau Functions with Proofs and Commentary, Séminaire Lotharingien de Combinatoire, B42c (1999), 63 pp."
+          },
+          {
+            "citation": "Frits Beukers, Ramanujan and The Partition Function (text in Dutch), Pythagoras, Wiskundetijdschrift voor Jongeren, 38ste Jaargang, Nummer 6, Agustus 1999, pp. 15-16."
+          },
+          {
+            "citation": "Henry Bottomley, Illustration of initial terms"
+          },
+          {
+            "citation": "Henry Bottomley, Illustration of initial terms of A000009, A000041 and A047967"
+          },
+          {
+            "citation": "Henry Bottomley, Partition and composition calculator [broken link]"
+          },
+          {
+            "citation": "Kevin S. Brown, Additive Partitions of Numbers [Broken link]"
+          },
+          {
+            "citation": "Kevin S. Brown, Additive Partitions of Numbers [Cached copy of lost web page]"
+          },
+          {
+            "citation": "Kevin S. Brown's Mathpages, Computing the Partitions of n"
+          },
+          {
+            "citation": "Jan Hendrik Bruinier, Amanda Folsom, Zachary A. Kent and Ken Ono, Recent work on the partition function"
+          },
+          {
+            "citation": "Jan Hendrik Bruinier and Ken Ono, Algebraic formulas for the coefficients of half-integral weight harmonic weak Maass forms"
+          },
+          {
+            "citation": "Peter J. Cameron, Sequences realized by oligomorphic permutation groups, J. Integ. Seqs. Vol. 3 (2000), #00.1.5."
+          },
+          {
+            "citation": "Huantian Cao, AutoGF: An Automated System to Calculate Coefficients of Generating Functions, thesis, 2002."
+          },
+          {
+            "citation": "Huantian Cao, AutoGF: An Automated System to Calculate Coefficients of Generating Functions, thesis, 2002 [Local copy, with permission]"
+          },
+          {
+            "citation": "Chao-Ping Chen and Hui-Jie Zhang, Padé approximant related to inequalities involving the constant e and a generalized Carleman-type inequality, Journal of Inequalities and Applications, 2017."
+          },
+          {
+            "citation": "Yuriy Choliy and Andrew V. Sills, A formula for the partition function that 'counts'"
+          },
+          {
+            "citation": "Lynn Chua and Krishanu Roy Sankar, Equipopularity Classes of 132-Avoiding Permutations, The Electronic Journal of Combinatorics 21(1)(2014), #P59. [Cited by Shalosh B. Ekhad and Doron Zeilberger, 2014] - _N. J. A. Sloane_, Mar 31 2014"
+          },
+          {
+            "citation": "CombOS - Combinatorial Object Server, Generate integer partitions"
+          },
+          {
+            "citation": "Jimena Davis and Elizabeth Perez, Computations Of The Partition Function, p(n)"
+          },
+          {
+            "citation": "Stephen DeSalvo and Igor Pak, Log-Concavity of the Partition Function, arXiv:1310.7982 [math.CO], 2013-2014."
+          },
+          {
+            "citation": "Dr. Math, Partitioning the Integers and Partitioning an Integer"
+          },
+          {
+            "citation": "F. J. Dyson, Some guesses in the theory of partitions, Eureka (Cambridge) 8 (1944), 10-15."
+          },
+          {
+            "citation": "Shalosh B. Ekhad and Doron Zeilberger, Automatic Proofs of Asymptotic Abnormality (and much more!) of Natural Statistics Defined on Catalan-Counted Combinatorial Families, arXiv:1403.5664 [math.CO], 2014."
+          },
+          {
+            "citation": "Wenjie Fang, Hsien-Kuei Hwang, and Mihyun Kang, Phase transitions from exp(n^(1/2)) to exp(n^(2/3)) in the asymptotics of banded plane partitions, arXiv:2004.08901 [math.CO], 2020."
+          },
+          {
+            "citation": "FindStat - Combinatorial Statistic Finder, Integer partitions"
+          },
+          {
+            "citation": "Nathan J. Fine, Some New Results On Partitions, PNAS, December 15, 1948, 34 (12) 616-618."
+          },
+          {
+            "citation": "P. Flajolet and R. Sedgewick, Analytic Combinatorics, 2009; see page 41."
+          },
+          {
+            "citation": "Amanda Folsom, Zachary A. Kent and Ken Ono, l-adic properties of the partition function, in press."
+          },
+          {
+            "citation": "Amanda Folsom, Zachary A. Kent and Ken Ono, l-adic properties of the partition function, Adv. Math. 229 (2012) 1586."
+          },
+          {
+            "citation": "B. Forslund, Partitioning Integers"
+          },
+          {
+            "citation": "Harald Fripertinger, Partitions of an Integer"
+          },
+          {
+            "citation": "Bert Fristedt, The structure of random partitions of large integers, Transactions of the American Mathematical Society, 337.2 (1993): 703-735. [A classic paper - _N. J. A. Sloane_, Aug 27 2018]"
+          },
+          {
+            "citation": "GEO magazine, Zahlenspalterei"
+          },
+          {
+            "citation": "James Grime and Brady Haran, Partitions, Numberphile video (2016)."
+          },
+          {
+            "citation": "Harald Grosse, Alexander Hock, and Raimar Wulkenhaar, A Laplacian to compute intersection numbers on M_(g,n) and correlation functions in NCQFT, arXiv:1903.12526 [math-ph], 2019."
+          },
+          {
+            "citation": "G. H. Hardy and S. Ramanujan, Asymptotic formulas in combinatorial analysis, Proc. London Math. Soc., 17 (1918), 75-115."
+          },
+          {
+            "citation": "A. Hassen and T. J. Olsen, Playing With Partitions On The Computer"
+          },
+          {
+            "citation": "Tian-Xiao He, Peter J.-S. Shiue, Zihan Nie, and Minghao Chen, Recursive sequences and Girard-Waring identities with applications in sequence transformation, Electronic Research Archive (2020) Vol. 28, No. 2, 1049-1062."
+          },
+          {
+            "citation": "Alexander D. Healy, Partition Identities"
+          },
+          {
+            "citation": "Ferdinand Ihringer, Remarks on the Erdős Matching Conjecture for Vector Spaces, arXiv:2002.06601 [math.CO], 2020."
+          },
+          {
+            "citation": "INRIA Algorithms Project, Encyclopedia of Combinatorial Structures 61 and Encyclopedia of Combinatorial Structures 74"
+          },
+          {
+            "citation": "Fredrik Johansson, Fast arbitrary-precision evaluation of special functions in the Arb library, OPSFA13, NIST, June 2015, page 15."
+          },
+          {
+            "citation": "Jonathan M. Kane, Distribution of orders of Abelian groups, Math. Mag., 49 (1976), 132-135."
+          },
+          {
+            "citation": "Jerome Kelleher and Barry O'Sullivan, Generating All Partitions: A Comparison Of Two Encodings, arXiv:0909.2331 [cs.DS], 2009-2014."
+          },
+          {
+            "citation": "Erica Klarreich, Pieces of Numbers: A proof brings closure to a dramatic tale of partitions and primes, Science News, Week of Jun 18, 2005; Vol. 167, No. 25, p. 392."
+          },
+          {
+            "citation": "Martin Klazar, What is an answer? — remarks, results and problems on PIO formulas in combinatorial enumeration, part I, arXiv:1808.08449 [math.CO], 2018."
+          },
+          {
+            "citation": "Vaclav Kotesovec, A method of finding the asymptotics of q-series based on the convolution of generating functions, arXiv:1509.08708 [math.CO], Sep 30 2015."
+          },
+          {
+            "citation": "J. Laurendi, Partitions of Integers"
+          },
+          {
+            "citation": "Oleg Lazarev, Matt Mizuhara, and Ben Reid, Some Results in Partitions, Plane Partitions, and Multipartitions"
+          },
+          {
+            "citation": "Tim Lockette, Path To Partitions, Explore Magazine Volume 5 Issue 2."
+          },
+          {
+            "citation": "M. MacMahon, Collected Papers of Ramanujan, Table for p(n);n=1 through 200"
+          },
+          {
+            "citation": "Jerome Malenfant, Finite, Closed-form Expressions for the Partition Function and for Euler, Bernoulli, and Stirling Numbers, arXiv:1103.1585 [math.NT], 2011."
+          },
+          {
+            "citation": "S. Markovski and M. Mihova, An explicit formula for computing the partition numbers p(n), Math. Balkanica 22 (2008) 101-119 MR2467361"
+          },
+          {
+            "citation": "Victor Meally, Comparison of several sequences given in Motzkin's paper \"Sorting numbers for cylinders...\", letter to N. J. A. Sloane, N. D."
+          },
+          {
+            "citation": "Johannes W. Meijer, Euler's ship on the Pentagonal Sea, pdf and jpg."
+          },
+          {
+            "citation": "Johannes W. Meijer and Manuel Nepveu, Euler's ship on the Pentagonal Sea, Acta Nova, Volume 4, No.1, December 2008. pp. 176-187."
+          },
+          {
+            "citation": "Mircea Merca, Fast algorithm for generating ascending compositions, arXiv:1903.10797 [math.CO], 2019."
+          },
+          {
+            "citation": "Mircea Merca and M. D. Schmidt, The partition function p(n) in terms of the classical Mobius function, Ramanujan J. 49 (1) (2019) 87-96."
+          },
+          {
+            "citation": "István Mező, Several special values of Jacobi theta functions arXiv:1106.2703v3 [math.CA], 2011-2013."
+          },
+          {
+            "citation": "Gerard P. Michon, Table of partition function p(n) (n=0 through 4096)"
+          },
+          {
+            "citation": "Gerard P. Michon, Partition function"
+          },
+          {
+            "citation": "G. A. Miller, Number of the abelian groups of a given order"
+          },
+          {
+            "citation": "Hisanori Mishima, Factorization of Partition Numbers"
+          },
+          {
+            "citation": "T. S. Motzkin, Sorting numbers for cylinders and other classification numbers, in Combinatorics, Proc. Symp. Pure Math. 19, AMS, 1971, pp. 167-176. [Annotated, scanned copy]"
+          },
+          {
+            "citation": "D. J. Newman, A simplified proof of the partition formula, Michigan Math. J. 9:3 (1962), pp. 193-287."
+          },
+          {
+            "citation": "Jean-Louis Nicolas, Sur les entiers N pour lesquels il y a beaucoup de groupes abéliens d'ordre N, Annales de l'Institut Fourier, Tome 28 (1978) no. 4, p. 1-16."
+          },
+          {
+            "citation": "OEIS Wiki, Sorting numbers"
+          },
+          {
+            "citation": "Ken Ono, Arithmetic of the partition function"
+          },
+          {
+            "citation": "Ken Ono, Parity of the partition function, Electron. Res. Announc. Amer. Math. Soc. 1 (1995), 35-42."
+          },
+          {
+            "citation": "Ken Ono, Distribution of the partition function modulo m, Annals Math. 151 (2000), 293-307."
+          },
+          {
+            "citation": "Ken Ono (with J. Bruinier, A. Folsom and Z. Kent), Emory University, Adding and counting"
+          },
+          {
+            "citation": "T. J. Osler, Playing with Partitions on the Computer"
+          },
+          {
+            "citation": "Cormac O'Sullivan, Detailed asymptotic expansions for partitions into powers, arXiv:2205.13468 [math.NT], 2022-3."
+          },
+          {
+            "citation": "I. Pak, Partition bijections, a survey, Ramanujan J. 12 (2006) 5-75."
+          },
+          {
+            "citation": "Michael Penn, Rogers-Ramanujan Identities, Youtube playlist, 2019, 2020."
+          },
+          {
+            "citation": "I. Peterson, The Power Of Partitions"
+          },
+          {
+            "citation": "Götz Pfeiffer, Counting Transitive Relations, Journal of Integer Sequences, Vol. 7 (2004), Article 04.3.2."
+          },
+          {
+            "citation": "Michel Planat, Quantum 1/f Noise in Equilibrium: from Planck to Ramanujan, arXiv:math-ph/0307033, 2003."
+          },
+          {
+            "citation": "M. Presern, Some Results On Partitions"
+          },
+          {
+            "citation": "W. A. Pribitkin, Revisiting Rademacher's Formula for the Partition Function p(n), The Ramanujan Journal 4(4) 2000."
+          },
+          {
+            "citation": "Srinivasa Ramanujan, Some Properties Of p(n), The Number Of Partitions Of n"
+          },
+          {
+            "citation": "Srinivasa Ramanujan, Congruence Properties Of Partitions"
+          },
+          {
+            "citation": "Srinivasa Ramanujan and G. H. Hardy, Une formule asymptotique pour le nombre de partitions de n"
+          },
+          {
+            "citation": "J. Riordan, Enumeration of trees by height and diameter, IBM J. Res. Dev. 4 (1960), 473-478."
+          },
+          {
+            "citation": "J. D. Rosenhouse, Partitions of Integers"
+          },
+          {
+            "citation": "J. D. Rosenhouse, Solutions to Problems"
+          },
+          {
+            "citation": "Kate Rudolph, Pattern Popularity in 132-Avoiding Permutations, The Electronic Journal of Combinatorics 20(1)(2013), #P8. [Cited by Shalosh B. Ekhad and Doron Zeilberger, 2014] - _N. J. A. Sloane_, Mar 31 2014"
+          },
+          {
+            "citation": "Frank Ruskey, Generate Numerical Partitions"
+          },
+          {
+            "citation": "Frank Ruskey, The first 284547 partition numbers (52MB compressed file, archived link)"
+          },
+          {
+            "citation": "Milos Savic, The Partition Function and Ramanujan's 5k+4 Congruence."
+          },
+          {
+            "citation": "Zhumagali Shomanov, Combinatorial formula for the partition function, arXiv:1508.03173 [math.CO], 2015-2016."
+          },
+          {
+            "citation": "Torsten Sillke, Number of integer partitions."
+          },
+          {
+            "citation": "Richard P. Stanley, A combinatorial miscellany."
+          },
+          {
+            "citation": "Yi Wang and Bao-Xuan Zhu, Proofs of some conjectures on monotonicity of number-theoretic and combinatorial sequences, arXiv preprint arXiv:1303.5595 [math.CO], 2013."
+          },
+          {
+            "citation": "R. L. Weaver, New Congruences for the Partition Function, The Ramanujan Journal 5(1) 2001."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Partition, Partition Function P, q-Pochhammer Symbol, and Ramanujan's Identity."
+          },
+          {
+            "citation": "Li Wenwei, Approximation of the Partition Number After Hardy and Ramanujan: An Application of Data Fitting Method in Combinatorics, arXiv preprint arXiv:1612.05526 [math.NT], 2016-2018."
+          },
+          {
+            "citation": "West Sussex Grid for Learning, Multicultural Mathematics, Ramanujan's Partition of Numbers [broken link]"
+          },
+          {
+            "citation": "Thomas Wieder, Comment on A000041."
+          },
+          {
+            "citation": "Wikipedia, Integer partition."
+          },
+          {
+            "citation": "Herbert S. Wilf, Lectures on Integer Partitions."
+          },
+          {
+            "citation": "Wolfram Research, Generating functions of p(n)."
+          },
+          {
+            "citation": "David J. Wright, Partitions."
+          },
+          {
+            "citation": "Doron Zeilberger and Noam Zeilberger, Two Questions about the Fractional Counting of Partitions, arXiv:1810.12701 [math.CO], 2018."
+          },
+          {
+            "citation": "Robert M. Ziff, On Cardy's formula for the critical crossing probability in 2D percolation, J. Phys. A. 28, 1249-1255 (1995)."
+          },
+          {
+            "citation": "Index entries for \"core\" sequences"
+          },
+          {
+            "citation": "Index entries for related partition-counting sequences"
+          },
+          {
+            "citation": "Index entries for expansions of Product_{k >= 1} (1-x^k)^m"
+          },
+          {
+            "citation": "Index entries for sequences related to rooted trees"
+          },
+          {
+            "citation": "Index entries for sequences related to Benford's law"
+          },
+          {
+            "citation": "A000041, source reference: /A000009/a000009.gif (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000009/a000009.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000041/a000041.jpg (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000041/a000041.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000041/a000041.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000041/a000041_1.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000041/b000041.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A000262/a000262.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A002868/a002868.pdf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /A008284/a008284.gif (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /index/Be#Benford (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /index/Cor#core (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /index/Par#partN (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /index/Pro#1mxtok (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: /index/Ro#rooted (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A000041, source reference: http://cobweb.cs.uga.edu/~rwr/STUDENTS/hcao.html."
+          },
+          {
+            "citation": "A000041, source reference: http://ecs.inria.fr/services/structure?nbr=61."
+          },
+          {
+            "citation": "A000041, source reference: http://ecs.inria.fr/services/structure?nbr=74."
+          },
+          {
+            "citation": "A000041, source reference: http://felix.unife.it/Root/d-Mathematics/d-Number-theory/b-Partitions."
+          },
+          {
+            "citation": "A000041, source reference: http://fredrikj.net/math/nist.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://home.dimacs.rutgers.edu/~asills/Durfee/CholiySillsRevAOC.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://klein.math.okstate.edu/~wrightd/4713/nt_essay/node14.html."
+          },
+          {
+            "citation": "A000041, source reference: http://math.la.asu.edu/~sf2000/kono.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://my.tbaytel.net/~forslund/partitio.html."
+          },
+          {
+            "citation": "A000041, source reference: http://wsgfl.westsussex.gov.uk/maths/Ramanujan.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www-ang.kfunigraz.ac.at/~fripert/fga/k1partn.html."
+          },
+          {
+            "citation": "A000041, source reference: http://www.alexhealy.net/papers/math192.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.ams.org/mathscinet-getitem?mr=2467361."
+          },
+          {
+            "citation": "A000041, source reference: http://www.asahi-net.or.jp/~KC2H-MSM/mathland/part."
+          },
+          {
+            "citation": "A000041, source reference: http://www.btinternet.com/~se16/js/partitions.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www.cs.bsu.edu/homepages/hfischer/Journal/01-01/savic.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.geo.de/GEO/wissenschaft_natur/technik/2000_11_GEO_11_zahlenspalterei/."
+          },
+          {
+            "citation": "A000041, source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper25/page1.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper28/page1.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper30/page1.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper31/page1.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.bas.bg/infres/MathBalk/MB-22/MB-22-101-119.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.ksu.edu/~jasonr/Solutions4.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.ksu.edu/~jasonr/book4.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.niu.edu/~rusin/known-math/95/partitions."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.temple.edu/~melkamu/html/partition.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.uiuc.edu/~berndt/articles/partitions2.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.math.wisc.edu/~ono/reprints/044.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.mathcs.emory.edu/~ono/publications-cv/pdfs/134.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.mathematik.tu-darmstadt.de/fbereiche/AlgGeoFA/staff/bruinier/publications/ramapofn125.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.numericana.com/answer/numbers.htm#partitions."
+          },
+          {
+            "citation": "A000041, source reference: http://www.numericana.com/data/partition.htm."
+          },
+          {
+            "citation": "A000041, source reference: http://www.pnas.org/cgi/reprint/22/11/654.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www.sciencenews.org/20000617/bob10.asp."
+          },
+          {
+            "citation": "A000041, source reference: http://www.sciencenews.org/articles/20050618/bob9.asp."
+          },
+          {
+            "citation": "A000041, source reference: http://www.ucbcba.edu.bo/Publicaciones/revistas/actanova/documentos/v4n1/v4.n1.Meijer.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www2.arnes.si/massvega/documents/ke-2003/Some-Results-on-Partitions.pdf."
+          },
+          {
+            "citation": "A000041, source reference: http://www2.rowan.edu/mars/depts/math/HASSEN/NT/Playpart.html."
+          },
+          {
+            "citation": "A000041, source reference: https://algo.inria.fr/flajolet/Publications/books.html.",
+            "url": "https://algo.inria.fr/flajolet/Publications/books.html"
+          },
+          {
+            "citation": "A000041, source reference: https://archim.org.uk/eureka/archive/Eureka-8.pdf.",
+            "url": "https://archim.org.uk/eureka/archive/Eureka-8.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/0909.2331.",
+            "url": "https://arxiv.org/abs/0909.2331"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1103.1585.",
+            "url": "https://arxiv.org/abs/1103.1585"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1106.2703.",
+            "url": "https://arxiv.org/abs/1106.2703"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1303.5595.",
+            "url": "https://arxiv.org/abs/1303.5595"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1310.7982.",
+            "url": "https://arxiv.org/abs/1310.7982"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1403.5664.",
+            "url": "https://arxiv.org/abs/1403.5664"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1508.03173.",
+            "url": "https://arxiv.org/abs/1508.03173"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1509.08708.",
+            "url": "https://arxiv.org/abs/1509.08708"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1612.05526.",
+            "url": "https://arxiv.org/abs/1612.05526"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1805.03346.",
+            "url": "https://arxiv.org/abs/1805.03346"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1808.08449.",
+            "url": "https://arxiv.org/abs/1808.08449"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1810.12701.",
+            "url": "https://arxiv.org/abs/1810.12701"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1903.10797.",
+            "url": "https://arxiv.org/abs/1903.10797"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/1903.12526.",
+            "url": "https://arxiv.org/abs/1903.12526"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/2002.06601.",
+            "url": "https://arxiv.org/abs/2002.06601"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/2004.08901.",
+            "url": "https://arxiv.org/abs/2004.08901"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/2205.13468.",
+            "url": "https://arxiv.org/abs/2205.13468"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/2411.19208.",
+            "url": "https://arxiv.org/abs/2411.19208"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/math-ph/0307033.",
+            "url": "https://arxiv.org/abs/math-ph/0307033"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/math/0008140.",
+            "url": "https://arxiv.org/abs/math/0008140"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/math/0208050.",
+            "url": "https://arxiv.org/abs/math/0208050"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/math/0401012.",
+            "url": "https://arxiv.org/abs/math/0401012"
+          },
+          {
+            "citation": "A000041, source reference: https://arxiv.org/abs/math/0402439.",
+            "url": "https://arxiv.org/abs/math/0402439"
+          },
+          {
+            "citation": "A000041, source reference: https://cecas.clemson.edu/~kevja/REU/2002/JDavisAndEPerez.pdf.",
+            "url": "https://cecas.clemson.edu/~kevja/REU/2002/JDavisAndEPerez.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://combos.org/part.",
+            "url": "https://combos.org/part"
+          },
+          {
+            "citation": "A000041, source reference: https://combos.org/part.html.",
+            "url": "https://combos.org/part.html"
+          },
+          {
+            "citation": "A000041, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL26/Jha/jha25.pdf.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL26/Jha/jha25.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html"
+          },
+          {
+            "citation": "A000041, source reference: https://cs.uwaterloo.ca/journals/JIS/VOL7/Pfeiffer/pfeiffer6.html.",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL7/Pfeiffer/pfeiffer6.html"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1006/jnth.1995.1027.",
+            "url": "https://doi.org/10.1006/jnth.1995.1027"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1007/s10801-024-01318-x.",
+            "url": "https://doi.org/10.1007/s10801-024-01318-x"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1007/s11139-006-9576-1.",
+            "url": "https://doi.org/10.1007/s11139-006-9576-1"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1007/s11139-017-9988-0.",
+            "url": "https://doi.org/10.1007/s11139-017-9988-0"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1007/s11139-022-00653-6.",
+            "url": "https://doi.org/10.1007/s11139-022-00653-6"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1016/j.aim.2011.11.013.",
+            "url": "https://doi.org/10.1016/j.aim.2011.11.013"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1023/A:1009828302300.",
+            "url": "https://doi.org/10.1023/A:1009828302300"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1023/A:1011493128408.",
+            "url": "https://doi.org/10.1023/A:1011493128408"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1073/pnas.0507844102.",
+            "url": "https://doi.org/10.1073/pnas.0507844102"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1073/pnas.191488598.",
+            "url": "https://doi.org/10.1073/pnas.191488598"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1073/pnas.34.12.616.",
+            "url": "https://doi.org/10.1073/pnas.34.12.616"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1088/0305-4470/28/5/013.",
+            "url": "https://doi.org/10.1088/0305-4470/28/5/013"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1090/S0002-9939-2010-10577-4.",
+            "url": "https://doi.org/10.1090/S0002-9939-2010-10577-4"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1090/S0002-9947-1993-1094553-1.",
+            "url": "https://doi.org/10.1090/S0002-9947-1993-1094553-1"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1090/S1079-6762-95-01005-5.",
+            "url": "https://doi.org/10.1090/S1079-6762-95-01005-5"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1147/rd.45.0473.",
+            "url": "https://doi.org/10.1147/rd.45.0473"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1186/s13660-017-1479-8.",
+            "url": "https://doi.org/10.1186/s13660-017-1479-8"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.1307/mmj/1028998729.",
+            "url": "https://doi.org/10.1307/mmj/1028998729"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.37236/1317.",
+            "url": "https://doi.org/10.37236/1317"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.37236/1858.",
+            "url": "https://doi.org/10.37236/1858"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.37236/2634.",
+            "url": "https://doi.org/10.37236/2634"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.37236/3675.",
+            "url": "https://doi.org/10.37236/3675"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.3934/era.2020057.",
+            "url": "https://doi.org/10.3934/era.2020057"
+          },
+          {
+            "citation": "A000041, source reference: https://doi.org/10.5802/aif.714.",
+            "url": "https://doi.org/10.5802/aif.714"
+          },
+          {
+            "citation": "A000041, source reference: https://emis.dsd.sztaki.hu/journals/SLC/wpapers/s42berndt.html.",
+            "url": "https://emis.dsd.sztaki.hu/journals/SLC/wpapers/s42berndt.html"
+          },
+          {
+            "citation": "A000041, source reference: https://en.wikipedia.org/wiki/Integer_partition.",
+            "url": "https://en.wikipedia.org/wiki/Integer_partition"
+          },
+          {
+            "citation": "A000041, source reference: https://functions.wolfram.com/IntegerFunctions/PartitionsP/11.",
+            "url": "https://functions.wolfram.com/IntegerFunctions/PartitionsP/11"
+          },
+          {
+            "citation": "A000041, source reference: https://math.mit.edu/~rstan/papers/comb.pdf.",
+            "url": "https://math.mit.edu/~rstan/papers/comb.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://mathworld.wolfram.com/Partition.html.",
+            "url": "https://mathworld.wolfram.com/Partition.html"
+          },
+          {
+            "citation": "A000041, source reference: https://mathworld.wolfram.com/PartitionFunctionP.html.",
+            "url": "https://mathworld.wolfram.com/PartitionFunctionP.html"
+          },
+          {
+            "citation": "A000041, source reference: https://mathworld.wolfram.com/RamanujansIdentity.html.",
+            "url": "https://mathworld.wolfram.com/RamanujansIdentity.html"
+          },
+          {
+            "citation": "A000041, source reference: https://mathworld.wolfram.com/q-PochhammerSymbol.html.",
+            "url": "https://mathworld.wolfram.com/q-PochhammerSymbol.html"
+          },
+          {
+            "citation": "A000041, source reference: https://matwbn.icm.edu.pl/ksiazki/aa/aa61/aa6126.pdf.",
+            "url": "https://matwbn.icm.edu.pl/ksiazki/aa/aa61/aa6126.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://oeis.org/wiki/Sorting_numbers.",
+            "url": "https://oeis.org/wiki/Sorting_numbers"
+          },
+          {
+            "citation": "A000041, source reference: https://projecteuclid.org/euclid.em/1047674152.",
+            "url": "https://projecteuclid.org/euclid.em/1047674152"
+          },
+          {
+            "citation": "A000041, source reference: https://pubmed.ncbi.nlm.nih.gov/11606715/.",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/11606715/"
+          },
+          {
+            "citation": "A000041, source reference: https://ramanujan.sirinudi.org/Volumes/published/ram36.pdf.",
+            "url": "https://ramanujan.sirinudi.org/Volumes/published/ram36.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20011224145843/http://mathforum.org/dr.math/problems/huckin11.14.98.html.",
+            "url": "https://web.archive.org/web/20011224145843/http://mathforum.org/dr.math/problems/huckin11.14.98.html"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20011224151740/http://mathforum.org/dr.math/problems/partitions.html.",
+            "url": "https://web.archive.org/web/20011224151740/http://mathforum.org/dr.math/problems/partitions.html"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20040903112006/http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper36/page33.htm.",
+            "url": "https://web.archive.org/web/20040903112006/http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper36/page33.htm"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20070920114320/http://www.aarms.math.ca/ACMN/amof/e_partI.htm.",
+            "url": "https://web.archive.org/web/20070920114320/http://www.aarms.math.ca/ACMN/amof/e_partI.htm"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20140705212501/http://www.artofproblemsolving.com/Resources/Papers/LaurendiPartitions.pdf.",
+            "url": "https://web.archive.org/web/20140705212501/http://www.artofproblemsolving.com/Resources/Papers/LaurendiPartitions.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20160604023632/http://www.theory.cs.uvic.ca/tables/partitions.txt.gz.",
+            "url": "https://web.archive.org/web/20160604023632/http://www.theory.cs.uvic.ca/tables/partitions.txt.gz"
+          },
+          {
+            "citation": "A000041, source reference: https://web.archive.org/web/20170830011642/http://www.math.oregonstate.edu/~swisherh/LazarevMizuharaReid.pdf.",
+            "url": "https://web.archive.org/web/20170830011642/http://www.math.oregonstate.edu/~swisherh/LazarevMizuharaReid.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://www.aimath.org//news/partition/folsom-kent-ono.pdf.",
+            "url": "https://www.aimath.org//news/partition/folsom-kent-ono.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://www.ams.org/notices/200109/fea-ahlgren.pdf.",
+            "url": "https://www.ams.org/notices/200109/fea-ahlgren.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://www.convertit.com/Go/ConvertIt/Reference/AMS55.ASP.",
+            "url": "https://www.convertit.com/Go/ConvertIt/Reference/AMS55.ASP"
+          },
+          {
+            "citation": "A000041, source reference: https://www.findstat.org/CollectionsDatabase/IntegerPartitions/.",
+            "url": "https://www.findstat.org/CollectionsDatabase/IntegerPartitions/"
+          },
+          {
+            "citation": "A000041, source reference: https://www.jjj.de/fxt/#fxtbook.",
+            "url": "https://www.jjj.de/fxt/#fxtbook"
+          },
+          {
+            "citation": "A000041, source reference: https://www.jstor.org/stable/2690190.",
+            "url": "https://www.jstor.org/stable/2690190"
+          },
+          {
+            "citation": "A000041, source reference: https://www.mat.univie.ac.at/~slc/opapers/s25andrews.html.",
+            "url": "https://www.mat.univie.ac.at/~slc/opapers/s25andrews.html"
+          },
+          {
+            "citation": "A000041, source reference: https://www.math.uni-bielefeld.de/~sillke/SEQUENCES/series011.",
+            "url": "https://www.math.uni-bielefeld.de/~sillke/SEQUENCES/series011"
+          },
+          {
+            "citation": "A000041, source reference: https://www.mathpages.com/home/kmath383.htm.",
+            "url": "https://www.mathpages.com/home/kmath383.htm"
+          },
+          {
+            "citation": "A000041, source reference: https://www.pyth.eu/uploads/user/ArchiefPDF/Pyth38-6.pdf.",
+            "url": "https://www.pyth.eu/uploads/user/ArchiefPDF/Pyth38-6.pdf"
+          },
+          {
+            "citation": "A000041, source reference: https://www.research.ufl.edu/publications/explore/v05n2/math.html.",
+            "url": "https://www.research.ufl.edu/publications/explore/v05n2/math.html"
+          },
+          {
+            "citation": "A000041, source reference: https://www.youtube.com/playlist?list=PL22w63XsKjqxGzgFLMZUw46BzanIKKYWG.",
+            "url": "https://www.youtube.com/playlist?list=PL22w63XsKjqxGzgFLMZUw46BzanIKKYWG"
+          },
+          {
+            "citation": "A000041, source reference: https://www.youtube.com/watch?v=NjCIq58rZ8I.",
+            "url": "https://www.youtube.com/watch?v=NjCIq58rZ8I"
+          },
+          {
+            "citation": "A000041, source reference: https://www.youtube.com/watch?v=aj4FozCSg8g.",
+            "url": "https://www.youtube.com/watch?v=aj4FozCSg8g"
+          },
+          {
+            "citation": "A000041, source reference: https://www2.math.upenn.edu/~wilf/PIMS/PIMSLectures.pdf.",
+            "url": "https://www2.math.upenn.edu/~wilf/PIMS/PIMSLectures.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000009/a000009.gif"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000009/a000009.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000041/a000041.jpg"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000041/a000041.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000041/a000041.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000041/a000041_1.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000041/b000041.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A000262/a000262.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A002868/a002868.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A008284/a008284.gif"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Be#Benford"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Cor#core"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Par#partN"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Pro#1mxtok"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Ro#rooted"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://cobweb.cs.uga.edu/~rwr/STUDENTS/hcao.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://ecs.inria.fr/services/structure?nbr=61"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://ecs.inria.fr/services/structure?nbr=74"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://felix.unife.it/Root/d-Mathematics/d-Number-theory/b-Partitions"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://fredrikj.net/math/nist.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://home.dimacs.rutgers.edu/~asills/Durfee/CholiySillsRevAOC.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://klein.math.okstate.edu/~wrightd/4713/nt_essay/node14.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://math.la.asu.edu/~sf2000/kono.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://my.tbaytel.net/~forslund/partitio.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://wsgfl.westsussex.gov.uk/maths/Ramanujan.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www-ang.kfunigraz.ac.at/~fripert/fga/k1partn.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.alexhealy.net/papers/math192.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.ams.org/mathscinet-getitem?mr=2467361"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.asahi-net.or.jp/~KC2H-MSM/mathland/part"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.btinternet.com/~se16/js/partitions.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.cs.bsu.edu/homepages/hfischer/Journal/01-01/savic.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.geo.de/GEO/wissenschaft_natur/technik/2000_11_GEO_11_zahlenspalterei/"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper25/page1.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper28/page1.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper30/page1.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper31/page1.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.bas.bg/infres/MathBalk/MB-22/MB-22-101-119.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.ksu.edu/~jasonr/Solutions4.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.ksu.edu/~jasonr/book4.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.niu.edu/~rusin/known-math/95/partitions"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.temple.edu/~melkamu/html/partition.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.uiuc.edu/~berndt/articles/partitions2.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.wisc.edu/~ono/reprints/044.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.mathcs.emory.edu/~ono/publications-cv/pdfs/134.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.mathematik.tu-darmstadt.de/fbereiche/AlgGeoFA/staff/bruinier/publications/ramapofn125.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.numericana.com/answer/numbers.htm#partitions"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.numericana.com/data/partition.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.pnas.org/cgi/reprint/22/11/654.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.sciencenews.org/20000617/bob10.asp"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.sciencenews.org/articles/20050618/bob9.asp"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.ucbcba.edu.bo/Publicaciones/revistas/actanova/documentos/v4n1/v4.n1.Meijer.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www2.arnes.si/massvega/documents/ke-2003/Some-Results-on-Partitions.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www2.rowan.edu/mars/depts/math/HASSEN/NT/Playpart.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://algo.inria.fr/flajolet/Publications/books.html",
+            "url": "https://algo.inria.fr/flajolet/Publications/books.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://archim.org.uk/eureka/archive/Eureka-8.pdf",
+            "url": "https://archim.org.uk/eureka/archive/Eureka-8.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/0909.2331",
+            "url": "https://arxiv.org/abs/0909.2331"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1103.1585",
+            "url": "https://arxiv.org/abs/1103.1585"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1106.2703",
+            "url": "https://arxiv.org/abs/1106.2703"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1303.5595",
+            "url": "https://arxiv.org/abs/1303.5595"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1310.7982",
+            "url": "https://arxiv.org/abs/1310.7982"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1403.5664",
+            "url": "https://arxiv.org/abs/1403.5664"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1508.03173",
+            "url": "https://arxiv.org/abs/1508.03173"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1509.08708",
+            "url": "https://arxiv.org/abs/1509.08708"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1612.05526",
+            "url": "https://arxiv.org/abs/1612.05526"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1805.03346",
+            "url": "https://arxiv.org/abs/1805.03346"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1808.08449",
+            "url": "https://arxiv.org/abs/1808.08449"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1810.12701",
+            "url": "https://arxiv.org/abs/1810.12701"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1903.10797",
+            "url": "https://arxiv.org/abs/1903.10797"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/1903.12526",
+            "url": "https://arxiv.org/abs/1903.12526"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2002.06601",
+            "url": "https://arxiv.org/abs/2002.06601"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2004.08901",
+            "url": "https://arxiv.org/abs/2004.08901"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2205.13468",
+            "url": "https://arxiv.org/abs/2205.13468"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2411.19208",
+            "url": "https://arxiv.org/abs/2411.19208"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math-ph/0307033",
+            "url": "https://arxiv.org/abs/math-ph/0307033"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0008140",
+            "url": "https://arxiv.org/abs/math/0008140"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0208050",
+            "url": "https://arxiv.org/abs/math/0208050"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0401012",
+            "url": "https://arxiv.org/abs/math/0401012"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/math/0402439",
+            "url": "https://arxiv.org/abs/math/0402439"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cecas.clemson.edu/~kevja/REU/2002/JDavisAndEPerez.pdf",
+            "url": "https://cecas.clemson.edu/~kevja/REU/2002/JDavisAndEPerez.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://combos.org/part",
+            "url": "https://combos.org/part"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://combos.org/part.html",
+            "url": "https://combos.org/part.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL26/Jha/jha25.pdf",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL26/Jha/jha25.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://cs.uwaterloo.ca/journals/JIS/VOL7/Pfeiffer/pfeiffer6.html",
+            "url": "https://cs.uwaterloo.ca/journals/JIS/VOL7/Pfeiffer/pfeiffer6.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1006/jnth.1995.1027",
+            "url": "https://doi.org/10.1006/jnth.1995.1027"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s10801-024-01318-x",
+            "url": "https://doi.org/10.1007/s10801-024-01318-x"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s11139-006-9576-1",
+            "url": "https://doi.org/10.1007/s11139-006-9576-1"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s11139-017-9988-0",
+            "url": "https://doi.org/10.1007/s11139-017-9988-0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1007/s11139-022-00653-6",
+            "url": "https://doi.org/10.1007/s11139-022-00653-6"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1016/j.aim.2011.11.013",
+            "url": "https://doi.org/10.1016/j.aim.2011.11.013"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1023/A:1009828302300",
+            "url": "https://doi.org/10.1023/A:1009828302300"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1023/A:1011493128408",
+            "url": "https://doi.org/10.1023/A:1011493128408"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1073/pnas.0507844102",
+            "url": "https://doi.org/10.1073/pnas.0507844102"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1073/pnas.191488598",
+            "url": "https://doi.org/10.1073/pnas.191488598"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1073/pnas.34.12.616",
+            "url": "https://doi.org/10.1073/pnas.34.12.616"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1088/0305-4470/28/5/013",
+            "url": "https://doi.org/10.1088/0305-4470/28/5/013"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1090/S0002-9939-2010-10577-4",
+            "url": "https://doi.org/10.1090/S0002-9939-2010-10577-4"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1090/S0002-9947-1993-1094553-1",
+            "url": "https://doi.org/10.1090/S0002-9947-1993-1094553-1"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1090/S1079-6762-95-01005-5",
+            "url": "https://doi.org/10.1090/S1079-6762-95-01005-5"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1147/rd.45.0473",
+            "url": "https://doi.org/10.1147/rd.45.0473"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1186/s13660-017-1479-8",
+            "url": "https://doi.org/10.1186/s13660-017-1479-8"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1307/mmj/1028998729",
+            "url": "https://doi.org/10.1307/mmj/1028998729"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.37236/1317",
+            "url": "https://doi.org/10.37236/1317"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.37236/1858",
+            "url": "https://doi.org/10.37236/1858"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.37236/2634",
+            "url": "https://doi.org/10.37236/2634"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.37236/3675",
+            "url": "https://doi.org/10.37236/3675"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.3934/era.2020057",
+            "url": "https://doi.org/10.3934/era.2020057"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.5802/aif.714",
+            "url": "https://doi.org/10.5802/aif.714"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://emis.dsd.sztaki.hu/journals/SLC/wpapers/s42berndt.html",
+            "url": "https://emis.dsd.sztaki.hu/journals/SLC/wpapers/s42berndt.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://en.wikipedia.org/wiki/Integer_partition",
+            "url": "https://en.wikipedia.org/wiki/Integer_partition"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://functions.wolfram.com/IntegerFunctions/PartitionsP/11",
+            "url": "https://functions.wolfram.com/IntegerFunctions/PartitionsP/11"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA41.noPowerPartitionNumber.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA41.noPowerPartitionNumber.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/41.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/41.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/41.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/41.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjecturesForMathlib/Data/Nat/PerfectPower.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjecturesForMathlib/Data/Nat/PerfectPower.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://math.mit.edu/~rstan/papers/comb.pdf",
+            "url": "https://math.mit.edu/~rstan/papers/comb.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/Partition.html",
+            "url": "https://mathworld.wolfram.com/Partition.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/PartitionFunctionP.html",
+            "url": "https://mathworld.wolfram.com/PartitionFunctionP.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/RamanujansIdentity.html",
+            "url": "https://mathworld.wolfram.com/RamanujansIdentity.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/q-PochhammerSymbol.html",
+            "url": "https://mathworld.wolfram.com/q-PochhammerSymbol.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://matwbn.icm.edu.pl/ksiazki/aa/aa61/aa6126.pdf",
+            "url": "https://matwbn.icm.edu.pl/ksiazki/aa/aa61/aa6126.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A000041",
+            "url": "https://oeis.org/A000041"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/wiki/Sorting_numbers",
+            "url": "https://oeis.org/wiki/Sorting_numbers"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://projecteuclid.org/euclid.em/1047674152",
+            "url": "https://projecteuclid.org/euclid.em/1047674152"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://pubmed.ncbi.nlm.nih.gov/11606715/",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/11606715/"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://ramanujan.sirinudi.org/Volumes/published/ram36.pdf",
+            "url": "https://ramanujan.sirinudi.org/Volumes/published/ram36.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20011224145843/http://mathforum.org/dr.math/problems/huckin11.14.98.html",
+            "url": "https://web.archive.org/web/20011224145843/http://mathforum.org/dr.math/problems/huckin11.14.98.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20011224151740/http://mathforum.org/dr.math/problems/partitions.html",
+            "url": "https://web.archive.org/web/20011224151740/http://mathforum.org/dr.math/problems/partitions.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20040903112006/http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper36/page33.htm",
+            "url": "https://web.archive.org/web/20040903112006/http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper36/page33.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20070920114320/http://www.aarms.math.ca/ACMN/amof/e_partI.htm",
+            "url": "https://web.archive.org/web/20070920114320/http://www.aarms.math.ca/ACMN/amof/e_partI.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20140705212501/http://www.artofproblemsolving.com/Resources/Papers/LaurendiPartitions.pdf",
+            "url": "https://web.archive.org/web/20140705212501/http://www.artofproblemsolving.com/Resources/Papers/LaurendiPartitions.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20160604023632/http://www.theory.cs.uvic.ca/tables/partitions.txt.gz",
+            "url": "https://web.archive.org/web/20160604023632/http://www.theory.cs.uvic.ca/tables/partitions.txt.gz"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://web.archive.org/web/20170830011642/http://www.math.oregonstate.edu/~swisherh/LazarevMizuharaReid.pdf",
+            "url": "https://web.archive.org/web/20170830011642/http://www.math.oregonstate.edu/~swisherh/LazarevMizuharaReid.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.aimath.org//news/partition/folsom-kent-ono.pdf",
+            "url": "https://www.aimath.org//news/partition/folsom-kent-ono.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.ams.org/notices/200109/fea-ahlgren.pdf",
+            "url": "https://www.ams.org/notices/200109/fea-ahlgren.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.convertit.com/Go/ConvertIt/Reference/AMS55.ASP",
+            "url": "https://www.convertit.com/Go/ConvertIt/Reference/AMS55.ASP"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.findstat.org/CollectionsDatabase/IntegerPartitions/",
+            "url": "https://www.findstat.org/CollectionsDatabase/IntegerPartitions/"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.jjj.de/fxt/#fxtbook",
+            "url": "https://www.jjj.de/fxt/#fxtbook"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.jstor.org/stable/2690190",
+            "url": "https://www.jstor.org/stable/2690190"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.mat.univie.ac.at/~slc/opapers/s25andrews.html",
+            "url": "https://www.mat.univie.ac.at/~slc/opapers/s25andrews.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.math.uni-bielefeld.de/~sillke/SEQUENCES/series011",
+            "url": "https://www.math.uni-bielefeld.de/~sillke/SEQUENCES/series011"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.mathpages.com/home/kmath383.htm",
+            "url": "https://www.mathpages.com/home/kmath383.htm"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.pyth.eu/uploads/user/ArchiefPDF/Pyth38-6.pdf",
+            "url": "https://www.pyth.eu/uploads/user/ArchiefPDF/Pyth38-6.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.research.ufl.edu/publications/explore/v05n2/math.html",
+            "url": "https://www.research.ufl.edu/publications/explore/v05n2/math.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.youtube.com/playlist?list=PL22w63XsKjqxGzgFLMZUw46BzanIKKYWG",
+            "url": "https://www.youtube.com/playlist?list=PL22w63XsKjqxGzgFLMZUw46BzanIKKYWG"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.youtube.com/watch?v=NjCIq58rZ8I",
+            "url": "https://www.youtube.com/watch?v=NjCIq58rZ8I"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.youtube.com/watch?v=aj4FozCSg8g",
+            "url": "https://www.youtube.com/watch?v=aj4FozCSg8g"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www2.math.upenn.edu/~wilf/PIMS/PIMSLectures.pdf",
+            "url": "https://www2.math.upenn.edu/~wilf/PIMS/PIMSLectures.pdf"
+          }
+        ],
+        "comparison": "partition_numbers_not_proper_powers: No partition number is a natural power whose base and exponent both exceed 1. The unique partitions at indices 0 and 1 give the unit value. Closed mathematical clause: ∀ n : ℕ, ¬ IsProperNaturalPower (partitionNumber n). Source location A000041, revision 1245, comment[33]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA51903/Statement.lean",
+      "imported_sha256": "c8138a32b1de9c72bc60901e9f50466108237b1075fad20ccb4565c2f64d07d2",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA51903.composite_totient_max_exponent_congruence_exists"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/51903.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/51903.lean",
+          "sha256": "3a694eccc4bd92c14e28e609563bad0ecdfb8895f45c6de887b46fcfcd483db4",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA51903.composite_totient_max_exponent_congruence_exists"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A051903, archived revision 152. Sequence creator credit: _Labos Elemer_, Dec 16 1999.",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Alois P. Heinz, recorded contributions at comment[2], maple[9].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Amiram Eldar, recorded contributions at comment[11], formula[7], formula[9].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Ansh Mishra, recorded contributions at comment[12].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Antti Karttunen, recorded contributions at formula[1], program[11].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Chai Wah Wu, recorded contributions at program[8].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Charles R Greathouse IV, recorded contributions at program[3].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: David J. Seal, recorded contributions at formula[3].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Emeric Deutsch, recorded contributions at comment[2].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Hal M. Switkay, recorded contributions at formula[8].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Labos Elemer, recorded contributions at author[0].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: R. J. Mathar, recorded contributions at maple[6].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Ray Chandler, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Reinhard Zumkeller, recorded contributions at comment[0], formula[0], program[2].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Thomas Ordowski, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Velin Yanev, recorded contributions at formula[2].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "A051903: Álvar Ibeas, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "Daniel Forgues, Table of n, a(n) for n = 1..100000 (first 10000 terms from T. D. Noe)"
+          },
+          {
+            "citation": "Benjamin Merlin Bumpus and Zoltan A. Kocsis, Spined categories: generalizing tree-width beyond graphs, arXiv:2104.01841 [math.CO], 2021."
+          },
+          {
+            "citation": "Cao Hui-Zhong, The Asymptotic Formulas Related to Exponents in Factoring Integers, Math. Balkanica, Vol. 5 (1991), Fasc. 2."
+          },
+          {
+            "citation": "Ansh Mishra and Aryan Senthilkumar, On Two Questions of Ordowski about the Largest Exponent in a Prime Factorization, Zenodo, 2026."
+          },
+          {
+            "citation": "Ivan Niven, Averages of Exponents in Factoring Integers, Proc. Amer. Math. Soc., Vol. 22, No. 2 (1969), pp. 356-360."
+          },
+          {
+            "citation": "Eric Weisstein's World of Mathematics, Niven's Constant."
+          },
+          {
+            "citation": "Index entries for sequences computed from exponents in factorization of n."
+          },
+          {
+            "citation": "A051903, source reference: /A051903/b051903.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A051903, source reference: /index/Eu#epf (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A051903, source reference: http://www.math.bas.bg/infres/MathBalk/MB-05/MB-05-105-108.pdf."
+          },
+          {
+            "citation": "A051903, source reference: https://arxiv.org/abs/2104.01841.",
+            "url": "https://arxiv.org/abs/2104.01841"
+          },
+          {
+            "citation": "A051903, source reference: https://doi.org/10.1090/S0002-9939-1969-0241373-5.",
+            "url": "https://doi.org/10.1090/S0002-9939-1969-0241373-5"
+          },
+          {
+            "citation": "A051903, source reference: https://mathworld.wolfram.com/NivensConstant.html.",
+            "url": "https://mathworld.wolfram.com/NivensConstant.html"
+          },
+          {
+            "citation": "A051903, source reference: https://zenodo.org/records/23064142.",
+            "url": "https://zenodo.org/records/23064142"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A051903/b051903.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: /index/Eu#epf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://www.math.bas.bg/infres/MathBalk/MB-05/MB-05-105-108.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://arxiv.org/abs/2104.01841",
+            "url": "https://arxiv.org/abs/2104.01841"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://doi.org/10.1090/S0002-9939-1969-0241373-5",
+            "url": "https://doi.org/10.1090/S0002-9939-1969-0241373-5"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/51903.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/51903.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://mathworld.wolfram.com/NivensConstant.html",
+            "url": "https://mathworld.wolfram.com/NivensConstant.html"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A051903",
+            "url": "https://oeis.org/A051903"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://zenodo.org/records/23064142",
+            "url": "https://zenodo.org/records/23064142"
+          }
+        ],
+        "comparison": "composite_totient_max_exponent_congruence_exists: Chosen affirmative answer to the question asking for a composite n greater than 4 whose residue modulo its totient equals its largest prime-factor multiplicity. Closed mathematical clause: ∃ n : ℕ, 4 < n ∧ ¬ n.Prime ∧ Nat.ModEq n.totient n (maxPrimeExponent n). Source location A051903, revision 152, comment[7]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison. Only the composite totient question is retained. Archived comment12 reports No/Yes answers for the odd all-base and power-of-two questions; both are held without independent proof verification, not emitted as unresolved targets."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA67720/Statement.lean",
+      "imported_sha256": "f954c8a3e9ef3c02a096523e5846e936d55fe3e7e0c48397fe2ea2b2d6375d9e",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA67720.prime_successor_of_totient_square_identity"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Isolated/OeisA67720.prime_add_one_of_a.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA67720.prime_add_one_of_a.lean",
+          "sha256": "8db1bfaf4d5365b201915bba63b0a9f19738e36db5bf7b82ec7a469ab0f67c00",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/fc100open/Sources/OEIS/67720.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/67720.lean",
+          "sha256": "c67ea2d81294130479f89add390021d3cb46b52371a9bc0849afd4753aa22556",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/67720.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/67720.lean",
+          "sha256": "c67ea2d81294130479f89add390021d3cb46b52371a9bc0849afd4753aa22556",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA67720.prime_successor_of_totient_square_identity"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A067720, archived revision 18. Sequence creator credit: _Benoit Cloitre_, Feb 05 2002.",
+            "url": "https://oeis.org/A067720"
+          },
+          {
+            "citation": "A067720: Amiram Eldar, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A067720"
+          },
+          {
+            "citation": "A067720: Benoit Cloitre, recorded contributions at author[0].",
+            "url": "https://oeis.org/A067720"
+          },
+          {
+            "citation": "A067720: Michel Marcus, recorded contributions at program[0].",
+            "url": "https://oeis.org/A067720"
+          },
+          {
+            "citation": "A067720: Ralf Stephan, recorded contributions at comment[1].",
+            "url": "https://oeis.org/A067720"
+          },
+          {
+            "citation": "Amiram Eldar, Table of n, a(n) for n = 1..10000"
+          },
+          {
+            "citation": "A067720, source reference: /A067720/b067720.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A067720/b067720.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://oeis.org/LICENSE"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA67720.prime_add_one_of_a.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA67720.prime_add_one_of_a.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/67720.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/67720.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/67720.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/67720.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A067720",
+            "url": "https://oeis.org/A067720"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A070689",
+            "url": "https://oeis.org/A070689"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          },
+          {
+            "citation": "OEIS A070689, archived revision 30: successor and quadratic successor primality; creator Robert G. Wilson v; contributors Ely Golden, Harvey P. Dale, Charles R Greathouse IV; table credit Amiram Eldar and Zak Seidov.",
+            "url": "https://oeis.org/A070689"
+          },
+          {
+            "citation": "OEIS A070689 source snapshot, fetched 2 December 2026; source definition and cross-reference to A067720.",
+            "url": "https://oeis.org/search?fmt=text&q=id:A070689"
+          },
+          {
+            "citation": "OEIS A070689, archived revision 30, table reference: /A070689/b070689.txt."
+          }
+        ],
+        "comparison": "prime_successor_of_totient_square_identity: Chosen affirmative answer: the totient-square identity forces k+1 to be prime, with k=8 explicitly excluded. Closed mathematical clause: ∀ k : ℕ, Nat.totient (k ^ 2 + 1) = k * Nat.totient (k + 1) →\n    k ≠ 8 → (k + 1).Prime. Source location A067720, revision 18, comment[1]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA76495/Statement.lean",
+      "imported_sha256": "3b818324fb430b5b7720f9efa47bfbf6a3b75920bc0b28cb1cf7b34a2f9a3bd7",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA76495.divisor_sum_remainder_five_impossible"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/76495.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/76495.lean",
+          "sha256": "e769da2c51bb8186ef857f9e092b5214a5c7fde596cfd0751ddc634ee642afcf",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA76495.divisor_sum_remainder_five_impossible"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A076495, archived revision 34. Sequence creator credit: _Labos Elemer_, Oct 21 2002.",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "A076495: Charles R Greathouse IV, recorded contributions at program[0].",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "A076495: Donovan Johnson, recorded contributions at comment[1], comment[2].",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "A076495: Giovanni Resta, recorded contributions at comment[3].",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "A076495: Jud McCranie, recorded contributions at comment[4].",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "A076495: Labos Elemer, recorded contributions at author[0].",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "Donovan Johnson, Table of n, a(n) for n = 1..1000"
+          },
+          {
+            "citation": "Carl Pomerance, On the congruences σ(n) ≡ a (mod n) and n ≡ a (mod φ(n)), Acta Arithmetica 26:3 (1974-1975), pp. 265-272. (See theorem 4.)"
+          },
+          {
+            "citation": "A076495, source reference: /A076495/b076495.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "A076495, source reference: http://matwbn.icm.edu.pl/ksiazki/aa/aa26/aa2637.pdf."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A076495/b076495.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: http://matwbn.icm.edu.pl/ksiazki/aa/aa26/aa2637.pdf"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/76495.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/76495.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A076495",
+            "url": "https://oeis.org/A076495"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "divisor_sum_remainder_five_impossible: No positive integer has remainder 5 when its divisor sum is divided by that integer. This expresses the zero least-witness selector without retaining an unused minimization helper. Closed mathematical clause: ∀ n : ℕ, 0 < n → ArithmeticFunction.sigma 1 n % n ≠ 5. Source location A076495, revision 34, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
       }
     },
     {
@@ -11076,6 +13892,176 @@
           }
         ],
         "comparison": "central_binomial_cube_prime_square_congruence: At p^2, the cumulative central-binomial cube sum is congruent to 8+p^2 modulo p^3 for primes in residue classes 3, 5 or 6 modulo 7. Closed mathematical clause: ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →\n    Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p ^ 2)) (8 + p ^ 2). Source location A079727, revision 51, comment[5]. central_binomial_cube_prime_predecessor_congruence: At p*(p-1), the cumulative central-binomial cube sum is congruent to p^2 modulo p^3 for the specified prime residue classes. Closed mathematical clause: ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →\n    Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p * (p - 1))) (p ^ 2). Source location A079727, revision 51, comment[6]. central_binomial_cube_half_square_congruence: At (p^2-1)/2, the cumulative central-binomial cube sum is congruent to p^2 modulo p^4 for the specified prime residue classes. Closed mathematical clause: ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →\n    Nat.ModEq (p ^ 4) (centralBinomialCubeSum ((p ^ 2 - 1) / 2)) (p ^ 2). Source location A079727, revision 51, comment[7]. central_binomial_cube_squarefree_product_divisibility: For a nonempty finite set of distinct specified primes with product n, n^2 divides the cumulative central-binomial cube sum at (n-1)/2. Closed mathematical clause: ∀ S : Finset ℕ, S.Nonempty → (∀ p ∈ S, IsPrimeThreeFiveSixModSeven p) →\n    let n := ∏ p ∈ S, p\n    n ^ 2 ∣ centralBinomialCubeSum ((n - 1) / 2). Source location A079727, revision 51, comment[8]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA80326/Statement.lean",
+      "imported_sha256": "4a53e2598c0e62a295c7546b557147e34cba7f0aa971c2b623e98d831b4f7a1c",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA80326.mobius_power_sum_full_denominator_infinitely_often"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/80326.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/80326.lean",
+          "sha256": "27c245c9b79cc41d45b1e6c19267416457446564b5d415a32af582269908cd88",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA80326.mobius_power_sum_full_denominator_infinitely_often"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A080326, archived revision 14. Sequence creator credit: _Dean Hickerson_, Feb 15 2003.",
+            "url": "https://oeis.org/A080326"
+          },
+          {
+            "citation": "A080326: Chai Wah Wu, recorded contributions at program[4].",
+            "url": "https://oeis.org/A080326"
+          },
+          {
+            "citation": "A080326: Dean Hickerson, recorded contributions at author[0].",
+            "url": "https://oeis.org/A080326"
+          },
+          {
+            "citation": "A080326: Harvey P. Dale, recorded contributions at mathematica[0].",
+            "url": "https://oeis.org/A080326"
+          },
+          {
+            "citation": "A080326: Michel Marcus, recorded contributions at program[0].",
+            "url": "https://oeis.org/A080326"
+          },
+          {
+            "citation": "Harvey P. Dale, Table of n, a(n) for n = 1..1000"
+          },
+          {
+            "citation": "A080326, source reference: /A080326/b080326.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A080326/b080326.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/80326.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/80326.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A080326",
+            "url": "https://oeis.org/A080326"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "mobius_power_sum_full_denominator_infinitely_often: Chosen affirmative answer asking whether infinitely many reduced Möbius-power sums have denominator equal to the corresponding primorial. Closed mathematical clause: Set.Infinite {n : ℕ | mobiusPowerSumDenominator n = primorial n}. Source location A080326, revision 14, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
+      }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA93456/Statement.lean",
+      "imported_sha256": "9f2cef5764ab4b70b3fa59736ac945d2c9f8cc284644ed10c46cfcbe933a521f",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA93456.finite_adjacent_composite_product_nondivisibility"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_93456_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_93456_conjecture_0.lean",
+          "sha256": "421adf409a93d64fc4e318677a29e15ab779d976d20f0712df6c0bfa2e7a09f0",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/93456_fcb3c502.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/93456_fcb3c502.lean",
+          "sha256": "83af369e9dfcc821b76ae59014c48902e2aa39969ff315858deb2c0d8967bc2d",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/93456_fcb3c502.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/93456_fcb3c502.lean",
+          "sha256": "83af369e9dfcc821b76ae59014c48902e2aa39969ff315858deb2c0d8967bc2d",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA93456.finite_adjacent_composite_product_nondivisibility"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS Foundation, A093456, archived revision 24. Sequence creator credit: _Amarnath Murthy_, Apr 03 2004.",
+            "url": "https://oeis.org/A093456"
+          },
+          {
+            "citation": "A093456: Amarnath Murthy, recorded contributions at author[0].",
+            "url": "https://oeis.org/A093456"
+          },
+          {
+            "citation": "A093456: Harvey P. Dale, recorded contributions at mathematica[1].",
+            "url": "https://oeis.org/A093456"
+          },
+          {
+            "citation": "A093456: Michel Marcus, recorded contributions at formula[0].",
+            "url": "https://oeis.org/A093456"
+          },
+          {
+            "citation": "A093456: Stefan Steinerberger, recorded contributions at comment[1], mathematica[0], ext[0].",
+            "url": "https://oeis.org/A093456"
+          },
+          {
+            "citation": "Harvey P. Dale, Table of n, a(n) for n = 1..244"
+          },
+          {
+            "citation": "A093456, source reference: /A093456/b093456.txt (archived relative href, relative to https://oeis.org)."
+          },
+          {
+            "citation": "Public mathematical or code source reference: /A093456/b093456.txt"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_93456_conjecture_0.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_93456_conjecture_0.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/93456_fcb3c502.lean",
+            "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/93456_fcb3c502.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/93456_fcb3c502.lean",
+            "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/93456_fcb3c502.lean"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://oeis.org/A093456",
+            "url": "https://oeis.org/A093456"
+          },
+          {
+            "citation": "Public mathematical or code source reference: https://www.apache.org/licenses/LICENSE-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        ],
+        "comparison": "finite_adjacent_composite_product_nondivisibility: Only finitely many indices greater than 1 fail divisibility between the products of composites in adjacent triangular blocks. Closed mathematical clause: Set.Finite {n : ℕ | 1 < n ∧ ¬ triangularCompositeProduct (n - 1) ∣\n    triangularCompositeProduct n}. Source location A093456, revision 24, comment[0]. Definitions and domains follow the cited mathematical sources; all closed targets are unproved statements, not assumptions or proofs. No conjecture proof is supplied by this source comparison."
       }
     },
     {

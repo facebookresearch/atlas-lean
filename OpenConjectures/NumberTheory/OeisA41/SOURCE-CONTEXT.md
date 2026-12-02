@@ -1,0 +1,391 @@
+<!-- Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved. -->
+# Mathematical source references
+
+OEIS Foundation: https://oeis.org/A000041
+Archived revision: 1245. Sequence creator credit: _N. J. A. Sloane_.
+
+The mathematical descriptions below are freshly written. Closed propositions denote unproved records; reported answers and finite observations retain their stated limits. Bibliographic metadata and original source credits follow. Software notices apply to their code and do not assign a software license to source prose.
+
+- `partition_numbers_not_proper_powers`: No partition number is a natural power whose base and exponent both exceed 1. The unique partitions at indices 0 and 1 give the unit value.
+  Source location: A000041, revision 1245, comment[33]. Claim contribution: Zhi-Wei Sun (signed contribution).
+
+Source contributors by recorded location:
+
+- Alexander Elashvili: comment[3]
+- Amiram Eldar: formula[82], formula[83]
+- Artur Jasinski: comment[30]
+- Attila Egri-Nagy: program[39]
+- Bob Selcoe: comment[35], example[0]
+- Clark Kimberling: comment[34]
+- Dana Jacobsen: program[40]
+- David García Herrero: comment[55]
+- Doron Zeilberger: formula[78]
+- Emanuele Munarini: program[38]
+- Franklin T. Adams-Watters: formula[28], formula[30]
+- Gary W. Adamson: comment[31], formula[33], formula[51], formula[65], formula[78]
+- Geoffrey Critzer: comment[29]
+- Gregory L. Simay: comment[38], comment[39], example[3]
+- Henry Bottomley: comment[0]
+- Ilya Gutkovskiy: formula[80]
+- Jean-François Alcover: mathematica[6]
+- Jerome Malenfant: comment[11], comment[12], formula[36]
+- Joan Ludevid: program[63]
+- Joerg Arndt: comment[31], formula[1], program[11]
+- Jon E. Schoenfield: formula[6]
+- Jon Perry: formula[26], formula[27]
+- Jos Koot: formula[77], program[60]
+- L. Edson Jeffery: comment[28]
+- Lekraj Beedassy: comment[4]
+- Lorenzo Sauras Altuzarra: comment[52]
+- Lorraine Lee: formula[81]
+- Luuk Stehouwer: comment[51]
+- Matthew Azar: comment[56]
+- Michael Somos: formula[76], mathematica[2], mathematica[4]
+- Michel Marcus: comment[50]
+- Mircea Merca: formula[63]
+- N. J. A. Sloane: comment[49], link[41], link[56], link[112], author[0]
+- Oliver Seipel: mathematica[8]
+- Omar E. Pol: formula[35], formula[49], formula[54], formula[56], formula[64]
+- Peter Bala: formula[57], formula[93]
+- Peter Luschny: comment[10], formula[88], maple[9], program[25], program[29], program[66]
+- Philip Turecek: comment[53]
+- R. J. Mathar: formula[89], formula[91]
+- Ralf Stephan: comment[36], program[7]
+- Reinhard Zumkeller: formula[29], formula[31], formula[32], formula[34], program[37]
+- Richard R. Forberg: comment[36]
+- Ryan Brooks: formula[90]
+- Sergei N. Gladkovskii: formula[50], formula[52], formula[53]
+- Simon Plouffe: formula[47], formula[48], formula[84]
+- Stanislav Sykora: comment[48]
+- Thomas Baruchel: comment[6], formula[76], program[10]
+- Ugbene Ifeanyichukwu: comment[37]
+- Vaclav Kotesovec: comment[32], formula[15], formula[79], formula[87], formula[92], program[7]
+- Vladeta Jovovic: formula[25]
+- Vladimir Reshetnikov: formula[55]
+- Washington Bomfim: comment[5]
+- Zerinvary Lajos: maple[5], maple[7], program[12], program[13]
+- Zhi-Wei Sun: comment[33], comment[54]
+
+Bibliographic metadata:
+
+- George E. Andrews, The Theory of Partitions, Addison-Wesley, Reading, Mass., 1976.
+- George E. Andrews and K. Eriksson, Integer Partitions, Cambridge University Press 2004.
+- T. M. Apostol, Introduction to Analytic Number Theory, Springer-Verlag, 1976, page 307.
+- R. Ayoub, An Introduction to the Analytic Theory of Numbers, Amer. Math. Soc., 1963; Chapter III.
+- Mohammad K. Azarian, A Generalization of the Climbing Stairs Problem, Mathematics and Computer Education Journal, Vol. 31, No. 1, pp. 24-28, Winter 1997.
+- Mohammad K. Azarian, A Generalization of the Climbing Stairs Problem II, Missouri Journal of Mathematical Sciences, Vol. 16, No. 1, Winter 2004, pp. 12-17. Zentralblatt MATH, Zbl 1071.05501.
+- Bruce C. Berndt, Ramanujan's Notebooks Part V, Springer-Verlag.
+- B. C. Berndt, Number Theory in the Spirit of Ramanujan, Chap. I Amer. Math. Soc. Providence RI 2006.
+- Miklos Bona, editor, Handbook of Enumerative Combinatorics, CRC Press, 2015, page 999.
+- Miklos Bona, Introduction to Enumerative and Analytic Combinatorics, CRC Press, 2025, pp. 65-77.
+- J. M. Borwein, D. H. Bailey and R. Girgensohn, Experimentation in Mathematics, A K Peters, Ltd., Natick, MA, 2004. x+357 pp. See p. 183.
+- Florian Cajori, A History of Mathematical Notations, Dover edition (2012), par. 411.
+- John H. Conway and Richard K. Guy, The Book of Numbers, New York: Springer-Verlag, 1996. See pp. 94-96.
+- Elena Deza and Michel Marie Deza, Figurate numbers, World Scientific Publishing (2012), page 298.
+- L. E. Dickson, History of the Theory of Numbers, Vol.II Chapter III pp. 101-164, Chelsea NY 1992.
+- N. J. Fine, Basic Hypergeometric Series and Applications, Amer. Math. Soc., 1988; p. 37, Eq. (22.13).
+- H. Gupta et al., Tables of Partitions. Royal Society Mathematical Tables, Vol. 4, Cambridge Univ. Press, 1958, p. 90.
+- G. H. Hardy and S. Ramanujan, Asymptotic formulas in combinatorial analysis, Proc. London Math. Soc., 17 (1918), 75-.
+- G. H. Hardy, Ramanujan: twelve lectures on subjects suggested by his life and work, Cambridge, University Press, 1940, pp. 83-100, 113-131.
+- G. H. Hardy and E. M. Wright, An Introduction to the Theory of Numbers (Fifth edition), Oxford Univ. Press (Clarendon), 1979, 273-296.
+- Konrad Knopp, Theory and application of infinite series, Blackie & Son Limited, London and Glasgow, 1954. See p. 548.
+- D. E. Knuth, The Art of Computer Programming, vol. 4A, Combinatorial Algorithms, Section 7.2.1.4, p. 396.
+- D. S. Mitrinovic et al., Handbook of Number Theory, Kluwer, Section XIV.1, p. 491.
+- S. Ramanujan, Collected Papers, Chap. 25, Cambridge Univ. Press 1927 (Proceedings of the Camb. Phil. Soc., 19 (1919), pp. 207-213).
+- S. Ramanujan, Collected Papers, Chap. 28, Cambridge Univ. Press 1927 (Proceedings of the London Math. Soc., 2, 18(1920)).
+- S. Ramanujan, Collected Papers, Chap. 30, Cambridge Univ. Press 1927 (Mathematische Zeitschrift, 9 (1921), pp. 147-163).
+- S. Ramanujan, Collected Papers, Ed. G. H. Hardy et al., Cambridge 1927; Chelsea, NY, 1962. See Table IV on page 308.
+- J. Riordan, An Introduction to Combinatorial Analysis, Wiley, 1958, p. 122.
+- J. E. Roberts, Lure of the Integers, pp. 168-9 MAA 1992.
+- N. J. A. Sloane, A Handbook of Integer Sequences, Academic Press, 1973 (includes this sequence).
+- N. J. A. Sloane and Simon Plouffe, The Encyclopedia of Integer Sequences, Academic Press, 1995 (includes this sequence).
+- R. E. Tapscott and D. Marcovich, "Enumeration of Permutational Isomers: The Porphyrins", Journal of Chemical Education, 55 (1978), 446-447.
+- James J. Tattersall, Elementary Number Theory in Nine Chapters, Cambridge University Press, 1999, pages 286-289, 297-298, 303.
+- Robert M. Young, "Excursions in Calculus", Mathematical Association of America, p. 367.
+- David W. Wilson, Table of n, a(n) for n = 0..10000
+- Milton Abramowitz and Irene A. Stegun, eds., Handbook of Mathematical Functions, National Bureau of Standards, Applied Math. Series 55, Tenth Printing, 1972, p. 836. [scanned copy]
+- Scott Ahlgren and Ken Ono, Addition and Counting: The Arithmetic of Partitions, Notices of the AMS, 48 (2001) pp. 978-984.
+- Scott Ahlgren and Ken Ono, Congruence properties for the partition function, PNAS, vol. 98 no. 23, 12882-12884.
+- Scott Ahlgren and Ken Ono, Congruence properties for the partition function, PNAS, vol. 98 no. 23, 12882-12884.
+- Gert Almkvist, Asymptotic formulas and generalized Dedekind sums, Exper. Math., 7 (No. 4, 1998), pp. 343-359.
+- Gert Almkvist, On the differences of the partition function, Acta Arith., 61.2 (1992), 173-181.
+- Gert Almkvist and Herbert S. Wilf, On the coefficients in the Hardy-Ramanujan-Rademacher formula for p(n), Journal of Number Theory, Vol. 50, No. 2, 1995, pp. 329-334.
+- Amazing Mathematical Object Factory, Information on Partitions. [Wayback Machine link]
+- Edward Anderson, Rubber Relationalism: Smallest Graph-Theoretically Nontrivial Leibniz Spaces, arXiv:1805.03346 [gr-qc], 2018.
+- Theresa C. Anderson, Larry Rolen and Ruth Stoehr, Benford's Law for Coefficients of Modular Forms and Partition Functions, Proceedings of the American Mathematical Society, Vol. 139, No. 5, May 2011, pp. 1533-1541.
+- George E. Andrews, Three Aspects of Partitions, Séminaire Lotharingien de Combinatoire, B25f (1990), 1 p.
+- George E. Andrews, On a Partition Function of Richard Stanley, The Electronic Journal of Combinatorics, Volume 11, Issue 2 (2004-6) (The Stanley Festschrift volume), Research Paper #R1.
+- George E. Andrews and Ken Ono, Ramanujan's congruences and Dyson's crank, PNAS, October 25, 2005, vol. 102, no. 43.
+- George E. Andrews and Ranjan Roy, Ramanujan's Method in q-series Congruences, The Electronic Journal of Combinatorics, Volume 4, Issue 2 (1997) (The Wilf Festschrift volume) > Research Paper #R2.
+- George E. Andrews, Sumit Kumar Jha, and J. López-Bonilla, Sums of Squares, Triangular Numbers, and Divisor Sums, Journal of Integer Sequences, Vol. 26 (2023), Article 23.2.5.
+- Anonymous, Bibliography on Partitions
+- Riccardo Aragona, Roberto Civino, and Norberto Gavioli, An ultimately periodic chain in the integral Lie ring of partitions, J. Algebr. Comb. (2024). See p. 11.
+- Joerg Arndt, Matters Computational (The Fxtbook), section 16.4, pp.344-353.
+- A. O. L. Atkin and F. G. Garvan, Relations between the ranks and cranks of partitions, arXiv:math/0208050 [math.NT], 2002.
+- Koustav Banerjee, Peter Paule, Cristian-Silviu Radu, and WenHuan Zeng, New inequalities for p(n) and log p(n), Ramanujan J. 61 (2023) 1295-1338. See pp. 1297.
+- Helena Bergold, Lukas Egeling, and Hung. P. Hoang, Signotopes with few plus signs, arXiv:2411.19208 [math.CO], 2024. See p. 14.
+- Alexander Berkovich and Frank G. Garvan, On the Andrews-Stanley Refinement of Ramanujan's Partition Congruence Modulo 5, arXiv:math/0401012 [math.CO], 2004.
+- Alexander Berkovich and Frank G. Garvan, On the Andrews-Stanley Refinement of Ramanujan's Partition Congruence Modulo 5 and Generalizations, arXiv:math/0402439 [math.CO], 2004.
+- Bruce C. Berndt, Ramanujan's congruences for the partition function modulo 5,7 and 11
+- Bruce C. Berndt and K. Ono, Ramanujan's Unpublished Manuscript On The Partition And Tau Functions With Proofs And Commentary
+- Bruce C. Berndt and K. Ono, Ramanujan's Unpublished Manuscript on the Partition and Tau Functions with Proofs and Commentary, Séminaire Lotharingien de Combinatoire, B42c (1999), 63 pp.
+- Frits Beukers, Ramanujan and The Partition Function (text in Dutch), Pythagoras, Wiskundetijdschrift voor Jongeren, 38ste Jaargang, Nummer 6, Agustus 1999, pp. 15-16.
+- Henry Bottomley, Illustration of initial terms
+- Henry Bottomley, Illustration of initial terms of A000009, A000041 and A047967
+- Henry Bottomley, Partition and composition calculator [broken link]
+- Kevin S. Brown, Additive Partitions of Numbers [Broken link]
+- Kevin S. Brown, Additive Partitions of Numbers [Cached copy of lost web page]
+- Kevin S. Brown's Mathpages, Computing the Partitions of n
+- Jan Hendrik Bruinier, Amanda Folsom, Zachary A. Kent and Ken Ono, Recent work on the partition function
+- Jan Hendrik Bruinier and Ken Ono, Algebraic formulas for the coefficients of half-integral weight harmonic weak Maass forms
+- Peter J. Cameron, Sequences realized by oligomorphic permutation groups, J. Integ. Seqs. Vol. 3 (2000), #00.1.5.
+- Huantian Cao, AutoGF: An Automated System to Calculate Coefficients of Generating Functions, thesis, 2002.
+- Huantian Cao, AutoGF: An Automated System to Calculate Coefficients of Generating Functions, thesis, 2002 [Local copy, with permission]
+- Chao-Ping Chen and Hui-Jie Zhang, Padé approximant related to inequalities involving the constant e and a generalized Carleman-type inequality, Journal of Inequalities and Applications, 2017.
+- Yuriy Choliy and Andrew V. Sills, A formula for the partition function that 'counts'
+- Lynn Chua and Krishanu Roy Sankar, Equipopularity Classes of 132-Avoiding Permutations, The Electronic Journal of Combinatorics 21(1)(2014), #P59. [Cited by Shalosh B. Ekhad and Doron Zeilberger, 2014] - _N. J. A. Sloane_, Mar 31 2014
+- CombOS - Combinatorial Object Server, Generate integer partitions
+- Jimena Davis and Elizabeth Perez, Computations Of The Partition Function, p(n)
+- Stephen DeSalvo and Igor Pak, Log-Concavity of the Partition Function, arXiv:1310.7982 [math.CO], 2013-2014.
+- Dr. Math, Partitioning the Integers and Partitioning an Integer
+- F. J. Dyson, Some guesses in the theory of partitions, Eureka (Cambridge) 8 (1944), 10-15.
+- Shalosh B. Ekhad and Doron Zeilberger, Automatic Proofs of Asymptotic Abnormality (and much more!) of Natural Statistics Defined on Catalan-Counted Combinatorial Families, arXiv:1403.5664 [math.CO], 2014.
+- Wenjie Fang, Hsien-Kuei Hwang, and Mihyun Kang, Phase transitions from exp(n^(1/2)) to exp(n^(2/3)) in the asymptotics of banded plane partitions, arXiv:2004.08901 [math.CO], 2020.
+- FindStat - Combinatorial Statistic Finder, Integer partitions
+- Nathan J. Fine, Some New Results On Partitions, PNAS, December 15, 1948, 34 (12) 616-618.
+- P. Flajolet and R. Sedgewick, Analytic Combinatorics, 2009; see page 41.
+- Amanda Folsom, Zachary A. Kent and Ken Ono, l-adic properties of the partition function, in press.
+- Amanda Folsom, Zachary A. Kent and Ken Ono, l-adic properties of the partition function, Adv. Math. 229 (2012) 1586.
+- B. Forslund, Partitioning Integers
+- Harald Fripertinger, Partitions of an Integer
+- Bert Fristedt, The structure of random partitions of large integers, Transactions of the American Mathematical Society, 337.2 (1993): 703-735. [A classic paper - _N. J. A. Sloane_, Aug 27 2018]
+- GEO magazine, Zahlenspalterei
+- James Grime and Brady Haran, Partitions, Numberphile video (2016).
+- Harald Grosse, Alexander Hock, and Raimar Wulkenhaar, A Laplacian to compute intersection numbers on M_(g,n) and correlation functions in NCQFT, arXiv:1903.12526 [math-ph], 2019.
+- G. H. Hardy and S. Ramanujan, Asymptotic formulas in combinatorial analysis, Proc. London Math. Soc., 17 (1918), 75-115.
+- A. Hassen and T. J. Olsen, Playing With Partitions On The Computer
+- Tian-Xiao He, Peter J.-S. Shiue, Zihan Nie, and Minghao Chen, Recursive sequences and Girard-Waring identities with applications in sequence transformation, Electronic Research Archive (2020) Vol. 28, No. 2, 1049-1062.
+- Alexander D. Healy, Partition Identities
+- Ferdinand Ihringer, Remarks on the Erdős Matching Conjecture for Vector Spaces, arXiv:2002.06601 [math.CO], 2020.
+- INRIA Algorithms Project, Encyclopedia of Combinatorial Structures 61 and Encyclopedia of Combinatorial Structures 74
+- Fredrik Johansson, Fast arbitrary-precision evaluation of special functions in the Arb library, OPSFA13, NIST, June 2015, page 15.
+- Jonathan M. Kane, Distribution of orders of Abelian groups, Math. Mag., 49 (1976), 132-135.
+- Jerome Kelleher and Barry O'Sullivan, Generating All Partitions: A Comparison Of Two Encodings, arXiv:0909.2331 [cs.DS], 2009-2014.
+- Erica Klarreich, Pieces of Numbers: A proof brings closure to a dramatic tale of partitions and primes, Science News, Week of Jun 18, 2005; Vol. 167, No. 25, p. 392.
+- Martin Klazar, What is an answer? — remarks, results and problems on PIO formulas in combinatorial enumeration, part I, arXiv:1808.08449 [math.CO], 2018.
+- Vaclav Kotesovec, A method of finding the asymptotics of q-series based on the convolution of generating functions, arXiv:1509.08708 [math.CO], Sep 30 2015.
+- J. Laurendi, Partitions of Integers
+- Oleg Lazarev, Matt Mizuhara, and Ben Reid, Some Results in Partitions, Plane Partitions, and Multipartitions
+- Tim Lockette, Path To Partitions, Explore Magazine Volume 5 Issue 2.
+- M. MacMahon, Collected Papers of Ramanujan, Table for p(n);n=1 through 200
+- Jerome Malenfant, Finite, Closed-form Expressions for the Partition Function and for Euler, Bernoulli, and Stirling Numbers, arXiv:1103.1585 [math.NT], 2011.
+- S. Markovski and M. Mihova, An explicit formula for computing the partition numbers p(n), Math. Balkanica 22 (2008) 101-119 MR2467361
+- Victor Meally, Comparison of several sequences given in Motzkin's paper "Sorting numbers for cylinders...", letter to N. J. A. Sloane, N. D.
+- Johannes W. Meijer, Euler's ship on the Pentagonal Sea, pdf and jpg.
+- Johannes W. Meijer and Manuel Nepveu, Euler's ship on the Pentagonal Sea, Acta Nova, Volume 4, No.1, December 2008. pp. 176-187.
+- Mircea Merca, Fast algorithm for generating ascending compositions, arXiv:1903.10797 [math.CO], 2019.
+- Mircea Merca and M. D. Schmidt, The partition function p(n) in terms of the classical Mobius function, Ramanujan J. 49 (1) (2019) 87-96.
+- István Mező, Several special values of Jacobi theta functions arXiv:1106.2703v3 [math.CA], 2011-2013.
+- Gerard P. Michon, Table of partition function p(n) (n=0 through 4096)
+- Gerard P. Michon, Partition function
+- G. A. Miller, Number of the abelian groups of a given order
+- Hisanori Mishima, Factorization of Partition Numbers
+- T. S. Motzkin, Sorting numbers for cylinders and other classification numbers, in Combinatorics, Proc. Symp. Pure Math. 19, AMS, 1971, pp. 167-176. [Annotated, scanned copy]
+- D. J. Newman, A simplified proof of the partition formula, Michigan Math. J. 9:3 (1962), pp. 193-287.
+- Jean-Louis Nicolas, Sur les entiers N pour lesquels il y a beaucoup de groupes abéliens d'ordre N, Annales de l'Institut Fourier, Tome 28 (1978) no. 4, p. 1-16.
+- OEIS Wiki, Sorting numbers
+- Ken Ono, Arithmetic of the partition function
+- Ken Ono, Parity of the partition function, Electron. Res. Announc. Amer. Math. Soc. 1 (1995), 35-42.
+- Ken Ono, Distribution of the partition function modulo m, Annals Math. 151 (2000), 293-307.
+- Ken Ono (with J. Bruinier, A. Folsom and Z. Kent), Emory University, Adding and counting
+- T. J. Osler, Playing with Partitions on the Computer
+- Cormac O'Sullivan, Detailed asymptotic expansions for partitions into powers, arXiv:2205.13468 [math.NT], 2022-3.
+- I. Pak, Partition bijections, a survey, Ramanujan J. 12 (2006) 5-75.
+- Michael Penn, Rogers-Ramanujan Identities, Youtube playlist, 2019, 2020.
+- I. Peterson, The Power Of Partitions
+- Götz Pfeiffer, Counting Transitive Relations, Journal of Integer Sequences, Vol. 7 (2004), Article 04.3.2.
+- Michel Planat, Quantum 1/f Noise in Equilibrium: from Planck to Ramanujan, arXiv:math-ph/0307033, 2003.
+- M. Presern, Some Results On Partitions
+- W. A. Pribitkin, Revisiting Rademacher's Formula for the Partition Function p(n), The Ramanujan Journal 4(4) 2000.
+- Srinivasa Ramanujan, Some Properties Of p(n), The Number Of Partitions Of n
+- Srinivasa Ramanujan, Congruence Properties Of Partitions
+- Srinivasa Ramanujan, Congruence Properties Of Partitions
+- Srinivasa Ramanujan and G. H. Hardy, Une formule asymptotique pour le nombre de partitions de n
+- J. Riordan, Enumeration of trees by height and diameter, IBM J. Res. Dev. 4 (1960), 473-478.
+- J. D. Rosenhouse, Partitions of Integers
+- J. D. Rosenhouse, Solutions to Problems
+- Kate Rudolph, Pattern Popularity in 132-Avoiding Permutations, The Electronic Journal of Combinatorics 20(1)(2013), #P8. [Cited by Shalosh B. Ekhad and Doron Zeilberger, 2014] - _N. J. A. Sloane_, Mar 31 2014
+- Frank Ruskey, Generate Numerical Partitions
+- Frank Ruskey, The first 284547 partition numbers (52MB compressed file, archived link)
+- Milos Savic, The Partition Function and Ramanujan's 5k+4 Congruence.
+- Zhumagali Shomanov, Combinatorial formula for the partition function, arXiv:1508.03173 [math.CO], 2015-2016.
+- Torsten Sillke, Number of integer partitions.
+- Richard P. Stanley, A combinatorial miscellany.
+- Yi Wang and Bao-Xuan Zhu, Proofs of some conjectures on monotonicity of number-theoretic and combinatorial sequences, arXiv preprint arXiv:1303.5595 [math.CO], 2013.
+- R. L. Weaver, New Congruences for the Partition Function, The Ramanujan Journal 5(1) 2001.
+- Eric Weisstein's World of Mathematics, Partition, Partition Function P, q-Pochhammer Symbol, and Ramanujan's Identity.
+- Li Wenwei, Approximation of the Partition Number After Hardy and Ramanujan: An Application of Data Fitting Method in Combinatorics, arXiv preprint arXiv:1612.05526 [math.NT], 2016-2018.
+- West Sussex Grid for Learning, Multicultural Mathematics, Ramanujan's Partition of Numbers [broken link]
+- Thomas Wieder, Comment on A000041.
+- Wikipedia, Integer partition.
+- Herbert S. Wilf, Lectures on Integer Partitions.
+- Wolfram Research, Generating functions of p(n).
+- David J. Wright, Partitions.
+- Doron Zeilberger and Noam Zeilberger, Two Questions about the Fractional Counting of Partitions, arXiv:1810.12701 [math.CO], 2018.
+- Robert M. Ziff, On Cardy's formula for the critical crossing probability in 2D percolation, J. Phys. A. 28, 1249-1255 (1995).
+- Index entries for "core" sequences
+- Index entries for related partition-counting sequences
+- Index entries for expansions of Product_{k >= 1} (1-x^k)^m
+- Index entries for sequences related to rooted trees
+- Index entries for sequences related to Benford's law
+
+Source and immutable code links:
+
+- `/A000009/a000009.gif`
+- `/A000009/a000009.pdf`
+- `/A000041/a000041.jpg`
+- `/A000041/a000041.pdf`
+- `/A000041/a000041.txt`
+- `/A000041/a000041_1.txt`
+- `/A000041/b000041.txt`
+- `/A000262/a000262.pdf`
+- `/A002868/a002868.pdf`
+- `/A008284/a008284.gif`
+- `/index/Be#Benford`
+- `/index/Cor#core`
+- `/index/Par#partN`
+- `/index/Pro#1mxtok`
+- `/index/Ro#rooted`
+- <http://cobweb.cs.uga.edu/~rwr/STUDENTS/hcao.html>
+- <http://ecs.inria.fr/services/structure?nbr=61>
+- <http://ecs.inria.fr/services/structure?nbr=74>
+- <http://felix.unife.it/Root/d-Mathematics/d-Number-theory/b-Partitions>
+- <http://fredrikj.net/math/nist.pdf>
+- <http://home.dimacs.rutgers.edu/~asills/Durfee/CholiySillsRevAOC.pdf>
+- <http://klein.math.okstate.edu/~wrightd/4713/nt_essay/node14.html>
+- <http://math.la.asu.edu/~sf2000/kono.pdf>
+- <http://my.tbaytel.net/~forslund/partitio.html>
+- <http://wsgfl.westsussex.gov.uk/maths/Ramanujan.htm>
+- <http://www-ang.kfunigraz.ac.at/~fripert/fga/k1partn.html>
+- <http://www.alexhealy.net/papers/math192.pdf>
+- <http://www.ams.org/mathscinet-getitem?mr=2467361>
+- <http://www.asahi-net.or.jp/~KC2H-MSM/mathland/part>
+- <http://www.btinternet.com/~se16/js/partitions.htm>
+- <http://www.cs.bsu.edu/homepages/hfischer/Journal/01-01/savic.pdf>
+- <http://www.geo.de/GEO/wissenschaft_natur/technik/2000_11_GEO_11_zahlenspalterei/>
+- <http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper25/page1.htm>
+- <http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper28/page1.htm>
+- <http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper30/page1.htm>
+- <http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper31/page1.htm>
+- <http://www.math.bas.bg/infres/MathBalk/MB-22/MB-22-101-119.pdf>
+- <http://www.math.ksu.edu/~jasonr/Solutions4.pdf>
+- <http://www.math.ksu.edu/~jasonr/book4.pdf>
+- <http://www.math.niu.edu/~rusin/known-math/95/partitions>
+- <http://www.math.temple.edu/~melkamu/html/partition.pdf>
+- <http://www.math.uiuc.edu/~berndt/articles/partitions2.pdf>
+- <http://www.math.wisc.edu/~ono/reprints/044.pdf>
+- <http://www.mathcs.emory.edu/~ono/publications-cv/pdfs/134.pdf>
+- <http://www.mathematik.tu-darmstadt.de/fbereiche/AlgGeoFA/staff/bruinier/publications/ramapofn125.pdf>
+- <http://www.numericana.com/answer/numbers.htm#partitions>
+- <http://www.numericana.com/data/partition.htm>
+- <http://www.pnas.org/cgi/reprint/22/11/654.pdf>
+- <http://www.sciencenews.org/20000617/bob10.asp>
+- <http://www.sciencenews.org/articles/20050618/bob9.asp>
+- <http://www.ucbcba.edu.bo/Publicaciones/revistas/actanova/documentos/v4n1/v4.n1.Meijer.pdf>
+- <http://www2.arnes.si/massvega/documents/ke-2003/Some-Results-on-Partitions.pdf>
+- <http://www2.rowan.edu/mars/depts/math/HASSEN/NT/Playpart.html>
+- <https://algo.inria.fr/flajolet/Publications/books.html>
+- <https://archim.org.uk/eureka/archive/Eureka-8.pdf>
+- <https://arxiv.org/abs/0909.2331>
+- <https://arxiv.org/abs/1103.1585>
+- <https://arxiv.org/abs/1106.2703>
+- <https://arxiv.org/abs/1303.5595>
+- <https://arxiv.org/abs/1310.7982>
+- <https://arxiv.org/abs/1403.5664>
+- <https://arxiv.org/abs/1508.03173>
+- <https://arxiv.org/abs/1509.08708>
+- <https://arxiv.org/abs/1612.05526>
+- <https://arxiv.org/abs/1805.03346>
+- <https://arxiv.org/abs/1808.08449>
+- <https://arxiv.org/abs/1810.12701>
+- <https://arxiv.org/abs/1903.10797>
+- <https://arxiv.org/abs/1903.12526>
+- <https://arxiv.org/abs/2002.06601>
+- <https://arxiv.org/abs/2004.08901>
+- <https://arxiv.org/abs/2205.13468>
+- <https://arxiv.org/abs/2411.19208>
+- <https://arxiv.org/abs/math-ph/0307033>
+- <https://arxiv.org/abs/math/0008140>
+- <https://arxiv.org/abs/math/0208050>
+- <https://arxiv.org/abs/math/0401012>
+- <https://arxiv.org/abs/math/0402439>
+- <https://cecas.clemson.edu/~kevja/REU/2002/JDavisAndEPerez.pdf>
+- <https://combos.org/part>
+- <https://combos.org/part.html>
+- <https://cs.uwaterloo.ca/journals/JIS/VOL26/Jha/jha25.pdf>
+- <https://cs.uwaterloo.ca/journals/JIS/VOL3/groups.html>
+- <https://cs.uwaterloo.ca/journals/JIS/VOL7/Pfeiffer/pfeiffer6.html>
+- <https://doi.org/10.1006/jnth.1995.1027>
+- <https://doi.org/10.1007/s10801-024-01318-x>
+- <https://doi.org/10.1007/s11139-006-9576-1>
+- <https://doi.org/10.1007/s11139-017-9988-0>
+- <https://doi.org/10.1007/s11139-022-00653-6>
+- <https://doi.org/10.1016/j.aim.2011.11.013>
+- <https://doi.org/10.1023/A:1009828302300>
+- <https://doi.org/10.1023/A:1011493128408>
+- <https://doi.org/10.1073/pnas.0507844102>
+- <https://doi.org/10.1073/pnas.191488598>
+- <https://doi.org/10.1073/pnas.34.12.616>
+- <https://doi.org/10.1088/0305-4470/28/5/013>
+- <https://doi.org/10.1090/S0002-9939-2010-10577-4>
+- <https://doi.org/10.1090/S0002-9947-1993-1094553-1>
+- <https://doi.org/10.1090/S1079-6762-95-01005-5>
+- <https://doi.org/10.1147/rd.45.0473>
+- <https://doi.org/10.1186/s13660-017-1479-8>
+- <https://doi.org/10.1307/mmj/1028998729>
+- <https://doi.org/10.37236/1317>
+- <https://doi.org/10.37236/1858>
+- <https://doi.org/10.37236/2634>
+- <https://doi.org/10.37236/3675>
+- <https://doi.org/10.3934/era.2020057>
+- <https://doi.org/10.5802/aif.714>
+- <https://emis.dsd.sztaki.hu/journals/SLC/wpapers/s42berndt.html>
+- <https://en.wikipedia.org/wiki/Integer_partition>
+- <https://functions.wolfram.com/IntegerFunctions/PartitionsP/11>
+- <https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Isolated/OeisA41.noPowerPartitionNumber.lean>
+- <https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/fc100open/Sources/OEIS/41.lean>
+- <https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/41.lean>
+- <https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjecturesForMathlib/Data/Nat/PerfectPower.lean>
+- <https://math.mit.edu/~rstan/papers/comb.pdf>
+- <https://mathworld.wolfram.com/Partition.html>
+- <https://mathworld.wolfram.com/PartitionFunctionP.html>
+- <https://mathworld.wolfram.com/RamanujansIdentity.html>
+- <https://mathworld.wolfram.com/q-PochhammerSymbol.html>
+- <https://matwbn.icm.edu.pl/ksiazki/aa/aa61/aa6126.pdf>
+- <https://oeis.org/wiki/Sorting_numbers>
+- <https://projecteuclid.org/euclid.em/1047674152>
+- <https://pubmed.ncbi.nlm.nih.gov/11606715/>
+- <https://ramanujan.sirinudi.org/Volumes/published/ram36.pdf>
+- <https://web.archive.org/web/20011224145843/http://mathforum.org/dr.math/problems/huckin11.14.98.html>
+- <https://web.archive.org/web/20011224151740/http://mathforum.org/dr.math/problems/partitions.html>
+- <https://web.archive.org/web/20040903112006/http://www.imsc.res.in/~rao/ramanujan/CamUnivCpapers/Cpaper36/page33.htm>
+- <https://web.archive.org/web/20070920114320/http://www.aarms.math.ca/ACMN/amof/e_partI.htm>
+- <https://web.archive.org/web/20140705212501/http://www.artofproblemsolving.com/Resources/Papers/LaurendiPartitions.pdf>
+- <https://web.archive.org/web/20160604023632/http://www.theory.cs.uvic.ca/tables/partitions.txt.gz>
+- <https://web.archive.org/web/20170830011642/http://www.math.oregonstate.edu/~swisherh/LazarevMizuharaReid.pdf>
+- <https://www.aimath.org//news/partition/folsom-kent-ono.pdf>
+- <https://www.ams.org/notices/200109/fea-ahlgren.pdf>
+- <https://www.apache.org/licenses/LICENSE-2.0>
+- <https://www.convertit.com/Go/ConvertIt/Reference/AMS55.ASP>
+- <https://www.findstat.org/CollectionsDatabase/IntegerPartitions/>
+- <https://www.jjj.de/fxt/#fxtbook>
+- <https://www.jstor.org/stable/2690190>
+- <https://www.mat.univie.ac.at/~slc/opapers/s25andrews.html>
+- <https://www.math.uni-bielefeld.de/~sillke/SEQUENCES/series011>
+- <https://www.mathpages.com/home/kmath383.htm>
+- <https://www.pyth.eu/uploads/user/ArchiefPDF/Pyth38-6.pdf>
+- <https://www.research.ufl.edu/publications/explore/v05n2/math.html>
+- <https://www.youtube.com/playlist?list=PL22w63XsKjqxGzgFLMZUw46BzanIKKYWG>
+- <https://www.youtube.com/watch?v=NjCIq58rZ8I>
+- <https://www.youtube.com/watch?v=aj4FozCSg8g>
+- <https://www2.math.upenn.edu/~wilf/PIMS/PIMSLectures.pdf>
