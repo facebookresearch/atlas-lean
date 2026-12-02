@@ -14,9 +14,9 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Distributions.SetBernoulli
-public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.HasCondDistrib
+public import MathlibExt.Probability.Distributions.BernoulliBothOutcomes
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import MathlibExt.Probability.Distributions.BernoulliBothOutcomes
 import MathlibExt.Probability.Distributions.ZeroTruncatedPoisson
 
 /-!
@@ -41,10 +41,10 @@ significant counts from both species.
   probability `p`, and of species B otherwise. A partition whose set of species-A cells is `S` is
   mixed when it holds cells of both species, `(∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S`.
 * `K ≠ 0` cell barcodes are observed on a probability space: the `k`-th has `N k` cells and the
-  set `A k` of its species-A cells, both measurable; `N k` has the law `μ[|Ici 1]`, and given
-  `N k = j`, for each `j` of positive probability, `A k` has the law `setBer(Iio j, p)`. The
-  barcodes need not be independent. The observed fraction of mixed barcodes is `x`, and the
-  barnyard estimate of `m` is `m̂ = x / (2p(1 - p))`.
+  set `A k` of its species-A cells, both measurable; `N k` has the law `μ[|Ici 1]`, and the
+  conditional law of `A k` given `N k` is the kernel `setBernoulliIioKernel p`,
+  `j ↦ setBer(Iio j, p)` (`HasCondDistrib`). The barcodes need not be independent. The observed
+  fraction of mixed barcodes is `x`, and the barnyard estimate of `m` is `m̂ = x / (2p(1 - p))`.
 
 ## Main definitions
 
@@ -91,6 +91,11 @@ The facts about Poisson loading and about mixed partitions are generic and prove
   Nature Communications 8 (2017), 14049, <https://doi.org/10.1038/ncomms14049>, Results
   ("Technical demonstration with cell lines and synthetic RNAs"), Discussion and Methods
   ("Alignment, barcode assignment and UMI counting").
+* J. D. Bloom, "Estimating the frequency of multiplets in single-cell RNA sequencing from
+  cell-mixing experiments", PeerJ 6 (2018), e5578, <https://doi.org/10.7717/peerj.5578>, Results:
+  Eq. (3), the multiplet frequency under Poisson loading, and Table 1 and its notes, where twice
+  the fraction of mixed droplets overestimates the multiplet frequency of an equal mixture
+  because it ignores multiplets of more than two cells.
 -/
 
 @[expose] public section
@@ -103,11 +108,12 @@ open scoped NNReal ENNReal unitInterval
 /-! ### The estimator -/
 
 /-- **Barnyard estimator of the multiplet rate.** In a two-species mixing experiment in which each
-cell is of species A with probability `p` and of species B otherwise, the barnyard estimate of the
-multiplet rate (the fraction of cell barcodes whose partition holds two or more cells) from the
-observed fraction `x` of cell barcodes that are mixed, holding cells of both species, is
-`x / (2p(1 - p))`; for `0 ≤ p ≤ 1`, `2p(1 - p)` is the probability that a partition of two cells is
-mixed. The formula is read for all real `p` and `x`, with `x / 0 = 0` when `p = 0` or `p = 1`.
+cell is of species A independently with probability `p` and of species B otherwise, the barnyard
+estimate of the multiplet rate (the fraction of cell barcodes whose partition holds two or more
+cells) from the observed fraction `x` of cell barcodes that are mixed, holding cells of both
+species, is `x / (2p(1 - p))`; for `0 ≤ p ≤ 1`, `2p(1 - p)` is then the probability that a
+partition of two cells is mixed. The formula is read for all real `p` and `x`, with `x / 0 = 0`
+when `p = 0` or `p = 1`.
 
 G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and
 UMI counting", define the multiplet rate of human–mouse mixtures as twice the rate of cell barcodes
@@ -151,21 +157,25 @@ private lemma measurableSet_mixed_barcode {N : Ω → ℕ} {A : Ω → Set ℕ} 
     (hNm (measurableSet_singleton j)).inter
       (hAm (measurableSet_setOf_exists_mem_and_exists_not_mem j))
 
+omit [IsProbabilityMeasure P] in
 -- The law of total probability for a mixed barcode, over its number of cells.
-private lemma measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {p : I} (hNm : Measurable N)
-    (hAm : Measurable A) (hA : ∀ j, P (N ⁻¹' {j}) ≠ 0 → IsSetBernoulli A (Iio j) p P[|N ← j]) :
+private lemma measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {ν : Measure ℕ} [SFinite ν] {p : I}
+    (hNm : Measurable N) (hAm : Measurable A) (hN : HasLaw N ν P)
+    (hA : HasCondDistrib A N (setBernoulliIioKernel p) P) :
     P {ω | (∃ i < N ω, i ∈ A ω) ∧ ∃ i < N ω, i ∉ A ω} =
-      ∑' j, P (N ⁻¹' {j}) * setBer(Iio j, p) {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} := by
+      ∑' j, ν {j} * setBer(Iio j, p) {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} := by
+  have hlaw := hN.prodMk_of_hasCondDistrib hA
   rw [mixed_eq_iUnion, measure_iUnion]
   · congr 1
     ext j
-    by_cases hj : P (N ⁻¹' {j}) = 0
-    · rw [hj, zero_mul]
-      exact measure_mono_null inter_subset_left hj
-    · rw [← cond_mul_eq_inter (hNm (measurableSet_singleton j)), mul_comm]
-      congr 1
-      rw [← (hA j hj).map_eq,
-        Measure.map_apply hAm (measurableSet_setOf_exists_mem_and_exists_not_mem j)]
+    have hM := measurableSet_setOf_exists_mem_and_exists_not_mem j
+    have hset : N ⁻¹' {j} ∩ A ⁻¹' {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} =
+        (fun ω => (N ω, A ω)) ⁻¹' ({j} ×ˢ {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S}) := by
+      ext ω
+      simp only [mem_inter_iff, mem_preimage, mem_prod]
+    rw [hset, ← Measure.map_apply (hNm.prodMk hAm) ((measurableSet_singleton j).prod hM),
+      hlaw.map_eq, Measure.compProd_apply_prod (measurableSet_singleton j) hM,
+      lintegral_singleton, setBernoulliIioKernel_apply, mul_comm]
   · intro i j hij
     exact Disjoint.mono inter_subset_left inter_subset_left
       ((disjoint_singleton.mpr hij).preimage N)
@@ -175,13 +185,14 @@ private lemma measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {p : I} (hNm :
 
 /-- **Expected fraction of mixed barcodes.** Let the number `N` of cells in a partition have a law
 `μ` on `ℕ`, and observe `K ≥ 1` cell barcodes on a probability space, each from a partition that
-holds at least one cell: the `k`-th has `N k` cells and the set `A k` of its species-A cells among
-its cells `0, …, j - 1`, where `N k` and `A k` are measurable, `N k` has the law `μ[|Ici 1]`, and
-for each `j` with `Pr(N k = j) ≠ 0`, given `N k = j`, `A k` has the law `setBer(Iio j, p)`, each
-cell being of species A independently with probability `p ∈ [0, 1]`; the barcodes need not be
-independent. Then the expected fraction `x` of these barcodes that are mixed, holding cells of both
-species, is `E[x] = Σ_{j ≥ 2} Pr(N = j | N ≥ 1) h_j(p)`, where `h_j(p) = 1 - p ^ j - (1 - p) ^ j`;
-the sum is written over `j + 2` for `j ≥ 0`.
+holds at least one cell: the `k`-th has `N k` cells, numbered `0, …, N k - 1`, and the set `A k` of
+its species-A cells, where `N k` and `A k` are measurable, `N k` has the law `μ[|Ici 1]`, and the
+conditional law of `A k` given `N k` is `j ↦ setBer(Iio j, p)` (`HasCondDistrib` with
+`setBernoulliIioKernel p`): each cell is of species A independently with probability
+`p ∈ [0, 1]`. The barcodes need not be independent. Then the expected fraction `x` of these
+barcodes that are mixed, holding cells of both species, is
+`E[x] = Σ_{j ≥ 2} Pr(N = j | N ≥ 1) h_j(p)`, where `h_j(p) = 1 - p ^ j - (1 - p) ^ j`; the sum is
+written over `j + 2` for `j ≥ 0`.
 
 G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and
 UMI counting", define the multiplet rate of human–mouse mixtures as twice the rate of cell barcodes
@@ -189,19 +200,17 @@ with significant counts from both species. -/
 theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠ 0)
     {N : Fin K → Ω → ℕ} {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k))
     (hAm : ∀ k, Measurable (A k)) (hN : ∀ k, HasLaw (N k) μ[|Ici 1] P)
-    (hA : ∀ k j, P (N k ⁻¹' {j}) ≠ 0 → IsSetBernoulli (A k) (Iio j) p P[|N k ← j]) :
+    (hA : ∀ k, HasCondDistrib (A k) (N k) (setBernoulliIioKernel p) P) :
     ∫ ω, ({k | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω}.ncard : ℝ) / K ∂P =
       ∑' j, μ[|Ici 1].real {j + 2} * (1 - p ^ (j + 2) - (1 - p) ^ (j + 2)) := by
   set μ' := μ[|Ici 1] with hμ'
   have hk : ∀ k, P.real {ω | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω} =
       ∑' j, μ'.real {j + 2} * (1 - p ^ (j + 2) - (1 - p) ^ (j + 2)) := by
     intro k
-    have hlaw : ∀ j, P (N k ⁻¹' {j}) = μ' {j} := fun j => by
-      rw [← (hN k).map_eq, Measure.map_apply (hNm k) (measurableSet_singleton j)]
-    rw [measureReal_def, measure_mixed (hNm k) (hAm k) (hA k),
+    rw [measureReal_def, measure_mixed (hNm k) (hAm k) (hN k) (hA k),
       ENNReal.tsum_toReal_eq fun j => ENNReal.mul_ne_top (measure_ne_top _ _)
         (measure_ne_top _ _)]
-    simp only [ENNReal.toReal_mul, hlaw, ← measureReal_def]
+    simp only [ENNReal.toReal_mul, ← measureReal_def]
     set f : ℕ → ℝ := fun j => μ'.real {j} *
       setBer(Iio j, p).real {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} with hf
     have hfs : Summable f := by
@@ -248,9 +257,10 @@ theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠
 /-- **The expected mixed-barcode fraction is at least `2p(1 - p)` times the multiplet rate.** Let
 the number `N` of cells in a partition have a probability law `μ` on `ℕ`, and observe `K ≥ 1` cell
 barcodes on a probability space, each from a partition that holds at least one cell: the `k`-th
-has `N k` cells and the set `A k` of its species-A cells among its cells `0, …, j - 1`, where `N k`
-and `A k` are measurable, `N k` has the law `μ[|Ici 1]`, and for each `j` with `Pr(N k = j) ≠ 0`,
-given `N k = j`, `A k` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
+has `N k` cells, numbered `0, …, N k - 1`, and the set `A k` of its species-A cells, where `N k`
+and `A k` are measurable, `N k` has the law `μ[|Ici 1]`, and the conditional law of `A k` given
+`N k` is `j ↦ setBer(Iio j, p)` (`HasCondDistrib` with `setBernoulliIioKernel p`): each cell is of
+species A independently with probability `p`, where `0 < p < 1`. The barcodes need not be
 independent. Then the expected fraction `x` of these barcodes that are mixed, holding cells of both
 species, satisfies `E[x] ≥ 2p(1 - p) m`, where `m = Pr(N ≥ 2 | N ≥ 1)` is the multiplet rate, with
 equality exactly when no partition holds three or more cells, in the sense that
@@ -263,7 +273,7 @@ theorem le_integral_mixed_fraction {μ : Measure ℕ} [IsProbabilityMeasure μ] 
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
     (hN : ∀ k, HasLaw (N k) μ[|Ici 1] P)
-    (hA : ∀ k j, P (N k ⁻¹' {j}) ≠ 0 → IsSetBernoulli (A k) (Iio j) p P[|N k ← j]) :
+    (hA : ∀ k, HasCondDistrib (A k) (N k) (setBernoulliIioKernel p) P) :
     2 * p * (1 - p) * μ[|Ici 1].real (Ici 2) ≤
         ∫ ω, ({k | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω}.ncard : ℝ) / K ∂P ∧
       (∫ ω, ({k | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω}.ncard : ℝ) / K ∂P =
@@ -274,10 +284,11 @@ theorem le_integral_mixed_fraction {μ : Measure ℕ} [IsProbabilityMeasure μ] 
 
 /-- **Bias of the barnyard estimator.** Let the number `N` of cells in a partition have a
 probability law `μ` on `ℕ`, and observe `K ≥ 1` cell barcodes on a probability space, each from a
-partition that holds at least one cell: the `k`-th has `N k` cells and the set `A k` of its
-species-A cells among its cells `0, …, j - 1`, where `N k` and `A k` are measurable, `N k` has the
-law `μ[|Ici 1]`, and for each `j` with `Pr(N k = j) ≠ 0`, given `N k = j`, `A k` has the law
-`setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be independent. Let `x` be the fraction
+partition that holds at least one cell: the `k`-th has `N k` cells, numbered `0, …, N k - 1`, and
+the set `A k` of its species-A cells, where `N k` and `A k` are measurable, `N k` has the law
+`μ[|Ici 1]`, and the conditional law of `A k` given `N k` is `j ↦ setBer(Iio j, p)`
+(`HasCondDistrib` with `setBernoulliIioKernel p`): each cell is of species A independently with
+probability `p`, where `0 < p < 1`. The barcodes need not be independent. Let `x` be the fraction
 of these barcodes that are mixed, holding cells of both species. Then the barnyard estimate
 `m̂ = x / (2p(1 - p))` of the multiplet rate `m = Pr(N ≥ 2 | N ≥ 1)` is unbiased, `E[m̂] = m`, when
 the multiplets are doublets, in the sense that `Pr(N ≥ 3) = 0`, and biased upward, `E[m̂] > m`,
@@ -286,12 +297,16 @@ otherwise.
 For `p = 1 / 2`, `m̂ = 2x` is the estimate of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
 Methods, "Alignment, barcode assignment and UMI counting", who define the multiplet rate of
 human–mouse mixtures as twice the rate of cell barcodes with significant counts from both
-species. -/
+species.
+
+J. D. Bloom, PeerJ 6 (2018), e5578, Results, Table 1 and its notes, finds that twice the fraction
+of mixed droplets overestimates the multiplet frequency of an equal mixture at high multiplet
+frequencies, because it ignores multiplets of more than two cells. -/
 theorem integral_barnyardEstimator {μ : Measure ℕ} [IsProbabilityMeasure μ] {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
     (hN : ∀ k, HasLaw (N k) μ[|Ici 1] P)
-    (hA : ∀ k j, P (N k ⁻¹' {j}) ≠ 0 → IsSetBernoulli (A k) (Iio j) p P[|N k ← j]) :
+    (hA : ∀ k, HasCondDistrib (A k) (N k) (setBernoulliIioKernel p) P) :
     (μ (Ici 3) = 0 → ∫ ω, barnyardEstimator p
         (({k | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω}.ncard : ℝ) / K) ∂P =
         μ[|Ici 1].real (Ici 2)) ∧
@@ -311,24 +326,29 @@ theorem integral_barnyardEstimator {μ : Measure ℕ} [IsProbabilityMeasure μ] 
 
 /-- **Under Poisson loading the barnyard estimator is strictly biased upward.** Let the number `N`
 of cells in a partition be Poisson with mean `r > 0`, and observe `K ≥ 1` cell barcodes on a
-probability space, each from a partition that holds at least one cell: the `k`-th has `N k` cells
-and the set `A k` of its species-A cells among its cells `0, …, j - 1`, where `N k` and `A k` are
-measurable, `N k` has the law `Po(r)[|Ici 1]`, and for each `j` with `Pr(N k = j) ≠ 0`, given
-`N k = j`, `A k` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
-independent. Let `x` be the fraction of these barcodes that are mixed, holding cells of both
-species. Partitions of three or more cells have positive probability, so `E[x] > 2p(1 - p) m(r)`
-and the barnyard estimate `m̂ = x / (2p(1 - p))` satisfies `E[m̂] > m(r)`, where
+probability space, each from a partition that holds at least one cell: the `k`-th has `N k` cells,
+numbered `0, …, N k - 1`, and the set `A k` of its species-A cells, where `N k` and `A k` are
+measurable, `N k` has the law `Po(r)[|Ici 1]`, and the conditional law of `A k` given `N k` is
+`j ↦ setBer(Iio j, p)` (`HasCondDistrib` with `setBernoulliIioKernel p`): each cell is of species
+A independently with probability `p`, where `0 < p < 1`. The barcodes need not be independent.
+Let `x` be the fraction of these barcodes that are mixed, holding cells of both species.
+Partitions of three or more cells have positive probability, so `E[x] > 2p(1 - p) m(r)` and the
+barnyard estimate `m̂ = x / (2p(1 - p))` satisfies `E[m̂] > m(r)`, where
 `m(r) = 1 - r / (e^r - 1)` is the multiplet fraction.
 
 For `p = 1 / 2`, `m̂ = 2x` is the estimate of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
 Methods, "Alignment, barcode assignment and UMI counting", who define the multiplet rate of
 human–mouse mixtures as twice the rate of cell barcodes with significant counts from both
-species. -/
+species.
+
+J. D. Bloom, PeerJ 6 (2018), e5578, Results, Table 1 and its notes, finds that twice the fraction
+of mixed droplets overestimates the multiplet frequency of an equal mixture at high multiplet
+frequencies, because it ignores multiplets of more than two cells. -/
 theorem lt_integral_barnyardEstimator_of_poisson {r : ℝ≥0} (hr : 0 < r) {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
     (hN : ∀ k, HasLaw (N k) Po(r)[|Ici 1] P)
-    (hA : ∀ k j, P (N k ⁻¹' {j}) ≠ 0 → IsSetBernoulli (A k) (Iio j) p P[|N k ← j]) :
+    (hA : ∀ k, HasCondDistrib (A k) (N k) (setBernoulliIioKernel p) P) :
     2 * (p : ℝ) * (1 - p) * (1 - r / (exp r - 1)) <
         ∫ ω, ({k | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω}.ncard : ℝ) / K ∂P ∧
       1 - (r : ℝ) / (exp r - 1) < ∫ ω, barnyardEstimator p
