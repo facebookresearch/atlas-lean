@@ -36,25 +36,29 @@ Fubini's theorem from `exp (-(s * m)) = 1 - ∫ t in 0..m, s * exp (-(s * t))`.
   $f_0\bigl(e^{-rLT}e^{-sT} + \int_0^T rL\,e^{-rLt}e^{-st}\,dt\bigr)$, which equals
   $f_0\,(rL + s\,e^{-T(rL+s)})/(rL + s)$, and it tends to $f_0\,rL/(rL + s)$ as $T \to \infty$.
   In a linear model chosen so that the source's formula for a segregating deleterious allele
-  holds exactly, in which the part $(f_N - f_H) f_0$ of the initial frequency starts linked and the
-  rest is free, the expectation is
+  holds exactly, whose value after `T` generations is
+  $f_0(1 - f_N + f_H) + (f_N - f_H) f_0\,e^{-s\min(\tau, T)}$, the expectation is
   $f_0\bigl(1 - f_N + f_H + (f_N - f_H)(rL + s\,e^{-T(rL+s)})/(rL + s)\bigr)$ for all real
-  $f_N$ and $f_H$.
+  $f_N$ and $f_H$. The value is a frequency, between $f_0(1 - f_N + f_H)$ and $f_0$, when
+  $0 \le f_H \le f_N \le 1$ and $0 \le f_0 \le 1$; when $f_H > f_N$ and $f_0 > 0$, it is at least
+  $f_0$ and can exceed $1$.
 
 ## Why a linear model for a segregating deleterious allele
 
 The source gives its formula for a segregating deleterious allele without a derivation. The
 formula is exact in the linear model above, but in a per-copy reading it holds only to first
 order, by the following computation, which is not a theorem of this file. Take $s > 0$,
-$rL \ge 0$, $T \ge 0$ and $f_N, f_H \in [0, 1]$. Suppose each introgressed copy of `a` carries the
-deleterious allele with probability $f_N$ and each recipient copy with probability $f_H$, every
-copy that carries it is reduced by the factor $e^{-s\min(\tau, T)}$ with a breaking time of its
-own, independent of which allele it carries, and the frequency of `a` is measured relative to the
-recipient copies. With $h = s(1 - e^{-T(rL+s)})/(rL + s)$, the expected factors of an introgressed
-and of a recipient copy are then $1 - f_N h$ and $1 - f_H h$, and the frequency of `a` is
-$f_0(1 - f_N h)/(1 - f_H h)$. The source's formula, $f_0(1 - (f_N - f_H)h)$, exceeds this by
-$f_0 f_H (f_N - f_H) h^2/(1 - f_H h)$, so unless $f_H = 0$ or $f_H = f_N$ the two agree only to
-first order in $h$.
+$rL \ge 0$, $T \ge 0$ and $f_0, f_N, f_H \in [0, 1]$. Suppose each introgressed copy of `a` carries
+the deleterious allele with probability $f_N$ and each recipient copy with probability $f_H$, and
+every copy that carries it is reduced by the factor $e^{-s\min(\tau, T)}$ with a breaking time of
+its own, independent of which allele it carries. With $h = s(1 - e^{-T(rL+s)})/(rL + s)$, the
+expected factors of an introgressed and of a recipient copy are then $1 - f_N h$ and $1 - f_H h$,
+so the frequency of `a` is $f_0(1 - f_N h)/(f_0(1 - f_N h) + (1 - f_0)(1 - f_H h))$. To first
+order in $f_0$, which is small in the source (its Figure 7 starts from 2%), this is
+$f_0(1 - f_N h)/(1 - f_H h)$, the value of `a` measured relative to the recipient copies; for large
+$f_0$ that value is not a frequency and can exceed $1$. The source's formula,
+$f_0(1 - (f_N - f_H)h)$, exceeds it by $f_0 f_H (f_N - f_H) h^2/(1 - f_H h)$, so unless $f_H = 0$ or
+$f_H = f_N$ the two agree only to first order in $h$.
 
 ## References
 
@@ -191,13 +195,18 @@ allele.
 
 If instead the deleterious allele has frequency $f_N$ in the donor and $f_H$ in the recipient
 before admixture, Harris and Nielsen give the formula below without a derivation. In the linear
-model used here, chosen so that the formula holds exactly, the part $(f_N - f_H)\,f_a(0)$ of the
-initial frequency starts linked and decays as above and the rest stays constant, so that the
-frequency after $T$ generations is
-$f_a(0)(1 - f_N + f_H) + (f_N - f_H)\,f_a(0)\,e^{-s\min(\tau, T)}$; the linked part is negative
-when $f_H > f_N$ and $f_a(0) > 0$. For all real $f_N$ and $f_H$, its expectation is
+model used here, chosen so that the formula holds exactly, the model's value after $T$
+generations is $f_a(0)(1 - f_N + f_H) + (f_N - f_H)\,f_a(0)\,e^{-s\min(\tau, T)}$: the term
+$(f_N - f_H)\,f_a(0)$ decays as the linked frequency above, and the rest stays constant. For all
+real $f_N$ and $f_H$, its expectation is
 
-$$f_a(0)\left(1 - f_N + f_H + (f_N - f_H)\,\frac{rL + s\,e^{-T(rL+s)}}{rL + s}\right).$$ -/
+$$f_a(0)\left(1 - f_N + f_H + (f_N - f_H)\,\frac{rL + s\,e^{-T(rL+s)}}{rL + s}\right).$$
+
+The value is a frequency only where it lies in $[0, 1]$. When $0 \le f_H \le f_N \le 1$ and
+$0 \le f_a(0) \le 1$, it splits the initial frequency into a linked part $(f_N - f_H)\,f_a(0)$
+and a free part, and it lies between $f_a(0)(1 - f_N + f_H)$ and $f_a(0)$. When $f_H > f_N$ and
+$f_a(0) > 0$, the linked term is negative and the value is at least $f_a(0)$; it can exceed $1$,
+so there it need not be a frequency. -/
 theorem expected_frequency {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {r L s : ℝ} (hs : 0 < s) (f₀ : ℝ) {τ : Ω → ℝ≥0∞}
     (hτ : Measurable τ)
