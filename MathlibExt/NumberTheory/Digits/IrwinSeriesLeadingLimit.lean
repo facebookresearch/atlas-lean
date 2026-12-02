@@ -148,8 +148,10 @@ public theorem leadingIrwinSum_tendsto
   · apply (tendsto_add_atTop_iff_nat (digitCount b d n)).mp
     have hsum (k : ℕ) : leadingIrwinSum b d (k + digitCount b d n) n =
         ∫ x in Ico (0 : ℝ) 1, ((n : ℝ) + x)⁻¹ ∂irwinMeasure b d k hd := by
-      rw [Nat.add_comm k]
-      exact leadingIrwinSum_eq_of_hasSum (integral_eq_leadingReciprocal_hasSum b d hb hd n k hn)
+      rw [Nat.add_comm k, leadingIrwinSum_eq_tsum_support]
+      have h := hasSum_subtype_support.mpr (integral_eq_leadingReciprocal_hasSum b d hb hd n k hn)
+      refine (h.congr_fun fun m => ?_).tsum_eq
+      exact (leadingReciprocalTerm_eq_one_div_of_ne_zero (Function.mem_support.mp m.property)).symm
     simpa only [hsum] using
       tendsto_integral_inv_add_irwinMeasure b d hb hd (by exact_mod_cast hn : (0 : ℝ) < n)
 
