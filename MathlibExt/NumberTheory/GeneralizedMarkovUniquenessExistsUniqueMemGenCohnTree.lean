@@ -1386,8 +1386,7 @@ private theorem cohn_lift_classical {a b c : ℕ} (h : IsGenMarkovTriple 0 a b c
       rw [wideGenCohnTree_append_singleton]
       simpa only [genCohnStep, hback] using hw.step.2
 
-/-- **Upper-right entries of a generalized Cohn triple.** If $(P,Q,R)$ is a $k$-generalized
-Cohn triple associated with $(a,b,c)$, its upper-right entries are $a$, $b$, and $c$. -/
+/- Access the upper-right entries without unfolding `IsGenCohnTriple`. -/
 public theorem IsGenCohnTriple.upper_right_entries {k a b c : ℕ}
     {P Q R : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGenCohnTriple k P Q R a b c) :
     P 0 1 = a ∧ Q 0 1 = b ∧ R 0 1 = c := by
