@@ -16,6 +16,7 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.Wolstenholme
 
 /-!
 # Paired binomial products modulo the seventh power of a prime
@@ -44,6 +45,7 @@ harmonic congruences modulo `p⁵`, `p⁶` and `p⁷` (with `t = 0` immediate).
 namespace MetaMathlibExt
 
 open Finset
+open MathlibExt.NumberTheory.Wolstenholme (sum_Ico_pair)
 
 private lemma choose_sub_one_eq_prod (z : ℤ) (n : ℕ) :
     ((Ring.choose (z - 1) n : ℤ) : ℚ) =
@@ -451,7 +453,6 @@ public theorem ringChoose_mul_prime_sub_one_mul_congr (p : ℕ) (α : ℤ) (hp :
       Rat.cast_inv, Rat.cast_natCast, B]
 
 -- For odd `p`, reflection across `p / 2` matches the two halves of `[1, p - 1]`.
-@[to_additive]
 private lemma prod_Icc_pair_reflect {M : Type*} [CommMonoid M] {p : ℕ} (hp : Odd p)
     (f : ℕ → M) :
     (∏ j ∈ Icc 1 (p - 1), f j) = ∏ j ∈ Icc 1 (p / 2), f j * f (p - j) := by
@@ -493,7 +494,12 @@ private lemma toZMod_invPair_powerSum (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 �
     have hjb := mem_Icc.mp hj
     simp only [f, Nat.cast_sub (by omega : j ≤ p), ZMod.natCast_self, zero_sub, inv_neg,
       pow_mul _ 2, neg_sq]
-  rw [sum_Icc_pair_reflect (hp.out.odd_of_ne_two (by omega)) f] at hfull
+  have hIco : Icc 1 (p - 1) = Ico 1 p := by
+    rw [← Ico_add_one_right_eq_Icc, Nat.sub_add_cancel (by omega : 1 ≤ p)]
+  have hmid : (p - 1) / 2 = p / 2 := by
+    obtain ⟨k, hk⟩ := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+    omega
+  rw [hIco, sum_Ico_pair p hp.out (by omega) _ f, Ico_add_one_right_eq_Icc, hmid] at hfull
   have htwo : (2 : ZMod p) * (∑ j ∈ Icc 1 (p / 2), f j) = 0 := by
     rw [mul_sum]
     convert hfull using 1
@@ -600,19 +606,23 @@ private lemma harmonicLift_pair (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p) 
       harmonicDoubleLift p = E 1 + (p : ℤ_[p]) ^ 2 * E 2 := by
   let f : HalfIndex p → ℤ_[p] := fun j => invPair j.val
   let E (k : ℕ) := (univ.val.map f).esymm k
-  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  have hIco : Icc 1 (p - 1) = Ico 1 p := by
+    rw [← Ico_add_one_right_eq_Icc, Nat.sub_add_cancel (by omega : 1 ≤ p)]
+  have hmid : (p - 1) / 2 = p / 2 := by
+    obtain ⟨k, hk⟩ := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+    omega
   have hE : E 1 = ∑ j, f j := esymm_one_eq_sum f
   have h₁ : harmonicLift p 1 = (p : ℤ_[p]) * E 1 := by
     rw [harmonicLift, hE, mul_sum]
     simp only [pow_one]
-    rw [sum_Icc_pair_reflect hpodd, ← sum_coe_sort]
+    rw [hIco, sum_Ico_pair p hp.out (by omega), Ico_add_one_right_eq_Icc, hmid, ← sum_coe_sort]
     apply sum_congr rfl
     intro j _
     have hjb := mem_Icc.mp j.property
     exact inv_add_reflect (show 0 < j.val by omega) (show j.val < p by omega)
   have h₂ : harmonicLift p 2 = (p : ℤ_[p]) ^ 2 * (∑ j, f j ^ 2) - 2 * E 1 := by
     rw [harmonicLift, hE, mul_sum, mul_sum, ← sum_sub_distrib,
-      sum_Icc_pair_reflect hpodd, ← sum_coe_sort]
+      hIco, sum_Ico_pair p hp.out (by omega), Ico_add_one_right_eq_Icc, hmid, ← sum_coe_sort]
     apply sum_congr rfl
     intro j _
     have hjb := mem_Icc.mp j.property
