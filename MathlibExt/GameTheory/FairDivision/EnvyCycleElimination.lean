@@ -21,12 +21,13 @@ A partial allocation assigns each good either to an agent or to no one. A valuat
 on the whole bundle; it need not be a sum of individual good values. Give a new good to an
 unenvied agent, rotating bundles along envy cycles first if there is no such agent.
 
-The original allocation procedure and its edge-count argument are due to Lipton, Markakis,
-Mossel and Saberi, *On Approximately Fair Allocations of Indivisible Goods* (EC 2004),
-Theorem 2.1 and Lemma 2.2. See also Plaut and Roughgarden, *Almost Envy-Freeness with General
-Valuations* (SIAM Journal on Discrete Mathematics, 2020). The finite source-or-cycle argument
-reuses the additive development by representing the current bundle values as a matrix,
-without restricting the original valuations to be additive.
+This is a variant of the procedure of Lipton, Markakis, Mossel and Saberi, *On Approximately
+Fair Allocations of Indivisible Goods* (EC 2004), Theorem 2.1 and Lemma 2.2: we stop clearing
+as soon as a source exists and use an observer-specific marginal bound. For EF1 with general
+valuations, see Plaut and Roughgarden, *Almost Envy-Freeness with General Valuations*
+(SIAM Journal on Discrete Mathematics, 2020). The finite source-or-cycle argument reuses the
+additive development by representing the current bundle values as a matrix, without
+restricting the original valuations to be additive.
 -/
 
 public section
@@ -140,7 +141,8 @@ noncomputable def Cycle.donor {v : ι → Finset γ → ℝ} {A : γ → Option 
     ⟨(· + 1), (· - 1), fun t => add_sub_cancel_right t 1, fun t => sub_add_cancel t 1⟩
   exact shift.extendDomain (Equiv.ofInjective c.agent c.injective)
 
-/-- A cycle participant receives the bundle of its successor. -/
+/-- The donor permutation sends a cycle participant to its successor. Applying
+`bundle_reassign` then gives the successor's old bundle to that participant. -/
 theorem Cycle.donor_agent {v : ι → Finset γ → ℝ} {A : γ → Option ι}
     (c : Cycle v A) (t : ZMod c.length) : c.donor (c.agent t) = c.agent (t + 1) := by
   classical
@@ -151,7 +153,8 @@ theorem Cycle.donor_agent {v : ι → Finset γ → ℝ} {A : γ → Option ι}
         fun x => sub_add_cancel x 1⟩ : Equiv.Perm (ZMod c.length)))
       (Equiv.ofInjective c.agent c.injective) t
 
-/-- An agent not on the cycle retains its bundle. -/
+/-- The donor permutation fixes an agent outside the cycle, so `bundle_reassign` leaves
+that agent's bundle unchanged. -/
 theorem Cycle.donor_off {v : ι → Finset γ → ℝ} {A : γ → Option ι}
     (c : Cycle v A) {i : ι} (hi : i ∉ Set.range c.agent) : c.donor i = i := by
   classical
@@ -189,7 +192,7 @@ noncomputable def envyEdges [Fintype ι] (v : ι → Finset γ → ℝ) (A : γ 
   classical
   simp [envyEdges]
 
-/-- The envy graph is loopless, so there are at most `n * (n - 1)` edges. -/
+/-- With `n` agents, the envy graph is loopless and has at most `n * (n - 1)` edges. -/
 theorem card_envyEdges_le [Fintype ι] (v : ι → Finset γ → ℝ) (A : γ → Option ι) :
     (envyEdges v A).card ≤ Fintype.card ι * (Fintype.card ι - 1) := by
   classical
@@ -263,7 +266,8 @@ inductive Clears (v : ι → Finset γ → ℝ) : (γ → Option ι) → (γ →
   | rotate {A B n} (h : ¬ ∃ i, IsSource v A i) (c : Cycle v A)
       (tail : Clears v (reassign A c.donor) B n) : Clears v A B (n + 1)
 
-/-- Clearing terminates, since each rotation strictly decreases the number of envy edges. -/
+/-- For a finite, nonempty set of agents, some sequence of envy-cycle rotations reaches an
+allocation with a source. Each rotation strictly decreases the number of envy edges. -/
 theorem exists_clears [Finite ι] [Nonempty ι] (v : ι → Finset γ → ℝ) (A : γ → Option ι) :
     ∃ B n, Clears v A B n := by
   classical
@@ -306,6 +310,16 @@ theorem isSource_iff {v : ι → Finset γ → ℝ} {A : γ → Option ι} {j : 
     IsSource v A j ↔ ∀ i, v i (bundle A (some j)) ≤ v i (bundle A (some i)) := by
   simp only [IsSource, envy_iff, not_lt]
 
+/-- Every agent is a source in the empty allocation because every bundle is empty. -/
+theorem isSource_empty (v : ι → Finset γ → ℝ) (i : ι) :
+    IsSource v (fun _ => none) i := by
+  apply isSource_iff.mpr
+  have hb (j : ι) : bundle (fun _ : γ => (none : Option ι)) (some j) = ∅ := by
+    ext g
+    simp [mem_bundle]
+  intro j
+  simp only [hb, le_refl]
+
 /-- A run assigns the goods in the supplied order. Before assigning the next good, it
 clears cycles until a source is available and then gives the good to that source.
 The index counts only the cycle rotations, not the assignments. -/
@@ -315,7 +329,8 @@ inductive Run [DecidableEq γ] (v : ι → Finset γ → ℝ) :
   | cons {g gs A C B i r s} (clear : Clears v A C r) (source : IsSource v C i)
       (fresh : C g = none) (tail : Run v gs (give C g i) B s) : Run v (g :: gs) A B (r + s)
 
-/-- The procedure can run on any ordered list of distinct, currently unallocated goods. -/
+/-- For a finite, nonempty set of agents, the procedure can run on any ordered list of
+distinct, currently unallocated goods. -/
 theorem exists_run [Finite ι] [Nonempty ι] [DecidableEq γ] (v : ι → Finset γ → ℝ)
     (goods : List γ) (A : γ → Option ι) (ht : goods.Nodup)
     (hf : ∀ g ∈ goods, A g = none) : ∃ B n, Run v goods A B n := by
@@ -334,6 +349,62 @@ theorem exists_run [Finite ι] [Nonempty ι] [DecidableEq γ] (v : ι → Finset
       exact hf x (List.mem_cons_of_mem _ hx)
     obtain ⟨B, s, hs⟩ := ih (give C g i) hnd htail
     exact ⟨B, r + s, .cons hc hi hg hs⟩
+
+/-- A transition of the envy-cycle elimination procedure. The state contains the remaining
+list and the current allocation. With a good still to assign, either rotate a cycle when
+there is no source, or give the first fresh good to a source and remove it from the list. -/
+inductive Step [DecidableEq γ] (v : ι → Finset γ → ℝ) :
+    List γ × (γ → Option ι) → List γ × (γ → Option ι) → Prop
+  | rotate {g gs A} (h : ¬ ∃ i, IsSource v A i) (c : Cycle v A) :
+      Step v (g :: gs, A) (g :: gs, reassign A c.donor)
+  | assign {g gs A i} (source : IsSource v A i) (fresh : A g = none) :
+      Step v (g :: gs, A) (gs, give A g i)
+
+/-- With finitely many agents, the reverse step relation is well founded. Each rotation
+strictly decreases the edge count, while an assignment reduces the number of remaining goods.
+Thus no sequence of legal decisions can continue indefinitely. -/
+theorem step_wellFounded [Finite ι] [DecidableEq γ] (v : ι → Finset γ → ℝ) :
+    WellFounded (fun next current => Step v current next) := by
+  classical
+  let : Fintype ι := Fintype.ofFinite ι
+  let cap := Fintype.card ι * (Fintype.card ι - 1)
+  let weight (s : List γ × (γ → Option ι)) := s.1.length * (cap + 1) + (envyEdges v s.2).card
+  refine Subrelation.wf (r := InvImage (fun a b : ℕ => a < b) weight) ?_
+    (InvImage.wf weight Nat.lt_wfRel.wf)
+  intro next current h
+  change weight next < weight current
+  cases h with
+  | rotate _ c => exact Nat.add_lt_add_left c.card_envyEdges_lt _
+  | @assign g gs A i _ _ =>
+    have hcap : (envyEdges v (give A g i)).card ≤ cap := card_envyEdges_le v _
+    change gs.length * (cap + 1) + (envyEdges v (give A g i)).card <
+      (g :: gs).length * (cap + 1) + (envyEdges v A).card
+    rw [List.length_cons, Nat.succ_mul]
+    omega
+
+private theorem Step.pending [DecidableEq γ] {v : ι → Finset γ → ℝ}
+    {s t : List γ × (γ → Option ι)} (h : Step v s t) (hn : s.1.Nodup)
+    (hf : ∀ g ∈ s.1, s.2 g = none) : t.1.Nodup ∧ ∀ g ∈ t.1, t.2 g = none := by
+  cases h with
+  | rotate _ c =>
+    exact ⟨hn, fun x hx => (reassign_eq_none_iff _ _ _).mpr (hf x hx)⟩
+  | @assign g gs A i _ _ =>
+    obtain ⟨hnot, hgs⟩ := List.nodup_cons.mp hn
+    refine ⟨hgs, fun x hx => ?_⟩
+    have hne : x ≠ g := fun e => hnot (e ▸ hx)
+    change give A g i x = none
+    rw [give_apply, ite_eq_right hne]
+    exact hf x (List.mem_cons_of_mem _ hx)
+
+private theorem exists_step [Finite ι] [Nonempty ι] [DecidableEq γ]
+    (v : ι → Finset γ → ℝ) (g : γ) (gs : List γ) (A : γ → Option ι) (hf : A g = none) :
+    ∃ t, Step v (g :: gs, A) t := by
+  classical
+  by_cases h : ∃ i, IsSource v A i
+  · obtain ⟨i, hi⟩ := h
+    exact ⟨_, .assign hi hf⟩
+  · obtain ⟨c⟩ := (exists_source_or_cycle v A).resolve_left h
+    exact ⟨_, .rotate h c⟩
 
 /-- With monotone bundle valuations, a run from an EF1 allocation ends at an EF1 allocation.
 The unallocated goods are exactly those unallocated initially and not in the supplied order.
@@ -422,17 +493,15 @@ theorem envy_gap_le_maximum [DecidableEq γ] {v : ι → Finset γ → ℝ} {A :
       hm i (hb.symm ▸ Finset.empty_subset _)
     exact (sub_nonpos.mpr hi).trans (maximumMarginal_nonneg (v i))
 
-/-- For a finite, nonempty set of agents with monotone bundle valuations, any listing of the
-`m` goods admits a complete EF1 run. With `n` agents, the run uses at most `m * n * (n - 1)`
-rotations, and every envy gap is bounded by the observer's maximum one-good marginal value. -/
-theorem envyCycleElimination [Fintype ι] [Nonempty ι] [DecidableEq γ]
-    (v : ι → Finset γ → ℝ) (hm : ∀ i, Monotone (v i))
-    (goods : List γ) (hn : goods.Nodup) (ha : ∀ g, g ∈ goods) :
-    ∃ A k, Run v goods (fun _ => none) A k ∧ (∀ g, ∃ i, A g = some i) ∧
-      IsEF1 v A ∧ k ≤ Fintype.card γ * Fintype.card ι * (Fintype.card ι - 1) ∧
+/-- Every run from the empty allocation on a list containing each good exactly once is
+complete and EF1 for monotone valuations. With `m` goods and `n` agents it uses at most
+`m * n * (n - 1)` rotations; each envy gap is bounded by the observer's maximum marginal. -/
+theorem Run.complete_spec [Fintype ι] [DecidableEq γ] {v : ι → Finset γ → ℝ}
+    {goods : List γ} {A : γ → Option ι} {k : ℕ} (hr : Run v goods (fun _ => none) A k)
+    (hm : ∀ i, Monotone (v i)) (hn : goods.Nodup) (ha : ∀ g, g ∈ goods) :
+    (∀ g, ∃ i, A g = some i) ∧ IsEF1 v A ∧
+      k ≤ Fintype.card γ * Fintype.card ι * (Fintype.card ι - 1) ∧
       ∀ i j, v i (bundle A (some j)) - v i (bundle A (some i)) ≤ maximumMarginal (v i) := by
-  classical
-  obtain ⟨A, k, hr⟩ := exists_run v goods (fun _ => none) hn (fun _ _ => rfl)
   have hEmpty : IsEF1 v (fun _ => none) := by
     intro _ i h
     obtain ⟨g, hg⟩ := h
@@ -446,7 +515,69 @@ theorem envyCycleElimination [Fintype ι] [Nonempty ι] [DecidableEq γ]
     List.mem_toFinset.mpr (ha g)
   have hlen : goods.length = Fintype.card γ := by
     rw [← List.toFinset_card_of_nodup hn, ht, Finset.card_univ]
-  refine ⟨A, k, hr, hf, h, ?_, envy_gap_le_maximum hm h⟩
+  refine ⟨hf, h, ?_, envy_gap_le_maximum hm h⟩
   simpa only [hlen, Nat.mul_assoc] using hk
+
+/-- For a finite, nonempty set of agents with monotone bundle valuations, any listing of the
+`m` goods admits a complete EF1 run. With `n` agents, the run uses at most `m * n * (n - 1)`
+rotations, and every envy gap is bounded by the observer's maximum one-good marginal value. -/
+theorem envyCycleElimination [Fintype ι] [Nonempty ι] [DecidableEq γ]
+    (v : ι → Finset γ → ℝ) (hm : ∀ i, Monotone (v i))
+    (goods : List γ) (hn : goods.Nodup) (ha : ∀ g, g ∈ goods) :
+    ∃ A k, Run v goods (fun _ => none) A k ∧ (∀ g, ∃ i, A g = some i) ∧
+      IsEF1 v A ∧ k ≤ Fintype.card γ * Fintype.card ι * (Fintype.card ι - 1) ∧
+      ∀ i j, v i (bundle A (some j)) - v i (bundle A (some i)) ≤ maximumMarginal (v i) := by
+  obtain ⟨A, k, hr⟩ := exists_run v goods (fun _ => none) hn (fun _ _ => rfl)
+  exact ⟨A, k, hr, hr.complete_spec hm hn ha⟩
+
+private theorem run_of_finished_path [DecidableEq γ] {v : ι → Finset γ → ℝ}
+    {s : List γ × (γ → Option ι)} {B : γ → Option ι}
+    (h : Relation.ReflTransGen (Step v) s ([], B)) : ∃ k, Run v s.1 s.2 B k := by
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨0, .nil B⟩
+  | head step _ ih =>
+    obtain ⟨_, hr⟩ := ih
+    cases step with
+    | rotate hs c =>
+      cases hr with
+      | cons clear source fresh tail => exact ⟨_, .cons (.rotate hs c clear) source fresh tail⟩
+    | assign hs hf => exact ⟨_, .cons (.stopped _ ⟨_, hs⟩) hs hf hr⟩
+
+/-- For finite, nonempty agents with monotone bundle valuations, start with no assigned good
+and list each of the `m` goods once. Arbitrary legal choices of sources and cycles cannot
+continue forever, and any maximal finite sequence exhausts the list and gives a complete run.
+A complete run exists. Every complete run yields a complete EF1 allocation, uses at most
+`m * n * (n - 1)` rotations for `n` agents, and bounds each envy gap by the observer's
+maximum one-good marginal. -/
+theorem envyCycleElimination_allRuns [Fintype ι] [Nonempty ι] [DecidableEq γ]
+    (v : ι → Finset γ → ℝ) (hm : ∀ i, Monotone (v i))
+    (goods : List γ) (hn : goods.Nodup) (ha : ∀ g, g ∈ goods) :
+    WellFounded (fun next current => Step v current next) ∧
+      (∀ s : List γ × (γ → Option ι),
+        Relation.ReflTransGen (Step v) (goods, fun _ => none) s →
+        (∀ t, ¬ Step v s t) → s.1 = [] ∧ ∃ k, Run v goods (fun _ => none) s.2 k) ∧
+      (∃ A k, Run v goods (fun _ => none) A k) ∧
+      ∀ A k, Run v goods (fun _ => none) A k → (∀ g, ∃ i, A g = some i) ∧
+        IsEF1 v A ∧ k ≤ Fintype.card γ * Fintype.card ι * (Fintype.card ι - 1) ∧
+        ∀ i j, v i (bundle A (some j)) - v i (bundle A (some i)) ≤ maximumMarginal (v i) := by
+  refine ⟨step_wellFounded v, ?_, exists_run v goods (fun _ => none) hn (fun _ _ => rfl),
+    fun _ _ hr => hr.complete_spec hm hn ha⟩
+  intro s path
+  have hpending : s.1.Nodup ∧ ∀ g ∈ s.1, s.2 g = none := by
+    induction path with
+    | refl => exact ⟨hn, fun _ _ => rfl⟩
+    | tail _ step ih => exact step.pending ih.1 ih.2
+  intro hmax
+  have hdone : s.1 = [] := by
+    obtain ⟨remaining, allocation⟩ := s
+    cases remaining with
+    | nil => rfl
+    | cons g gs =>
+      obtain ⟨t, ht⟩ := exists_step v g gs allocation (hpending.2 g List.mem_cons_self)
+      exact (hmax t ht).elim
+  have heq : s = ([], s.2) := Prod.ext hdone rfl
+  refine ⟨hdone, ?_⟩
+  obtain ⟨k, hk⟩ := run_of_finished_path (heq ▸ path)
+  exact ⟨k, hk⟩
 
 end MathlibExt.GameTheory.FairDivision.EnvyCycleElimination
