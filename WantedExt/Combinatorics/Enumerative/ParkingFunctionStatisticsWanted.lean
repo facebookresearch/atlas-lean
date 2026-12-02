@@ -262,7 +262,6 @@ public theorem_wanted ascentToDescentRearrangement_bijOn (y : List ℕ) (I : Fin
     Set.BijOn ascentToDescentRearrangement {x | x.Perm y ∧ ascList x = I}
       {x | x.Perm y ∧ desList x = I}
 
-
 end
 
 end MetaMathlibExt

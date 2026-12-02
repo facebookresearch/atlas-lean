@@ -104,17 +104,7 @@ private theorem card_filter_le_orderEmbOfFin {S : Finset ℕ} {n : ℕ} (h : S.c
     simp only [mem_filter, mem_univ, true_and, Function.comp_apply]
     exact e.le_iff_le
   change (S.filter (· ≤ e j)).card = _
-  rw [hmap, card_map]
-  have hcast : (univ : Finset (Fin n)).filter (· ≤ j) =
-      (univ : Finset (Fin (j.val + 1))).map (Fin.castLEEmb (Nat.succ_le_of_lt j.isLt)) := by
-    ext i
-    simp only [mem_filter, mem_univ, true_and, mem_map, Fin.castLEEmb_apply]
-    constructor
-    · intro hi
-      exact ⟨⟨i.val, Nat.lt_succ_iff.mpr hi⟩, Fin.ext rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact Nat.lt_succ_iff.mp i.isLt
-  rw [hcast, card_map, card_univ, Fintype.card_fin]
+  rw [hmap, card_map, Finset.filter_ge_eq_Iic, Fin.card_Iic]
 
 private theorem rowPosition_U_lt_D (w : DyckWord) (j : Fin w.semilength) :
     rowPosition w .U j < rowPosition w .D j := by
