@@ -18,7 +18,8 @@ import Mathlib.Analysis.Meromorphic.NormalForm
 # Liouville's theorem for pole-free elliptic functions
 
 An elliptic function for a period pair with nonnegative meromorphic order at
-all points agrees with a single constant on every punctured neighbourhood.
+all points has a single constant that agrees with it on a punctured neighbourhood
+of each point; it need not equal that constant at every point.
 We apply Liouville's theorem to the analytic normal form rather than to the
 possibly altered values at the centres of the punctured neighbourhoods.
 
