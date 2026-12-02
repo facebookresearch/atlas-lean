@@ -67,4 +67,4 @@ This node is still to be broken down. A good expansion states and links:
   Springer (2008), 1–103,
   <https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf>: §1.3, Proposition 3,
   p. 12 ("Let Γ be a discrete subgroup of SL(2, R) for which Γ\H has finite volume V. Then
-  $\dim M_k(\Gamma) \le \frac{kV}{4\pi} + 1$ for all k ∈ Z"), with the subgroups of finite index of $\mathrm{SL}_2(\mathbb{Z})$ as examples, pp. 11–12; not read for this page.
+  $\dim M_k(\Gamma) \le \frac{kV}{4\pi} + 1$ for all k ∈ Z"), with the subgroups of finite index of $\mathrm{SL}_2(\mathbb{Z})$ as examples, pp. 11–12.
