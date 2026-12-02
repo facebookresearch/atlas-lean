@@ -160,13 +160,9 @@ private theorem sum_cubes_of_positive_recurrence {s t : ℝ} {f : ℕ → ℝ}
 private theorem q_power_ne_one {q : ℝ} (h₁ : q ≠ 1) (h₂ : q ≠ -1) {j : ℕ} (hj : j ≠ 0) :
     q ^ j ≠ 1 := by
   intro h
-  have ha : |q| ^ j = 1 := by rw [← abs_pow, h, abs_one]
-  rcases lt_trichotomy |q| 1 with hlt | he | hgt
-  · exact (pow_lt_one₀ (abs_nonneg q) hlt hj).ne ha
-  · rcases (abs_eq (show (0 : ℝ) ≤ 1 by norm_num)).mp he with h | h
-    · exact h₁ h
-    · exact h₂ h
-  · exact (one_lt_pow₀ hgt hj).ne' ha
+  rcases (pow_eq_one_iff_of_ne_zero hj).mp h with h | ⟨h, _⟩
+  · exact h₁ h
+  · exact h₂ h
 
 private theorem sum_cubes_q (n : ℕ) (q : ℝ) (h₁ : q ≠ 1) (h₂ : q ≠ -1) :
     ∑ k ∈ Finset.Icc 1 n, q ^ (2 * (n - k)) * ((1 - q ^ (2 * k)) / (1 - q ^ 2)) *
