@@ -12,7 +12,6 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
 - [Stable idempotents and relative K0](stable-idempotents-and-relative-k0.md).
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
-- [Completed graded interior tensor product](graded-interior-tensor-product.md).
 - [Kasparov stabilization](kasparov-stabilization.md).
 
 ## Unitization prerequisites
@@ -31,8 +30,18 @@ provide Hilbert-module constructions used in operator K-theory.
 - [C-star foundations](../cstar-foundations/README.md).
 - [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
 - [Exact C-star extensions](../../not-yet-classified/basic/cstar-extension.md).
+- [Completed interior tensor product](../../not-yet-classified/completion/completed-tensor.md).
+- [Completed tensor grading](../../not-yet-classified/grading/completed-grading.md).
 - [Completed standard Hilbert module](../../not-yet-classified/standard/standard.md).
 - [Index homotopy](../../operator-theory/compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/README.md).
+
+## Further source work
+
+Further source work concerns countable generation under general graded
+interior tensor products. The [source inventory](../../../../sources/functional-analysis-operator-k-foundations.md#graded-interior-tensor-scope)
+records this separate boundary. The existing [base-change countability](../../not-yet-classified/generation/countably-generated-base-change.md)
+and [two-factor product countability](../../not-yet-classified/generation/prod.md)
+results concern special cases.
 
 ## Sources
 

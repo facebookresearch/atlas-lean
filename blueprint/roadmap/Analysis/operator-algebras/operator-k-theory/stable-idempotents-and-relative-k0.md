@@ -52,11 +52,14 @@ and algebraic equivalence.
 - [Map induced on unitizations](unitization-star-map.md).
 - [Scalar character of unitization](../../not-yet-classified/unitization/fst-star-alg-hom.md).
 - [Matrix unitization map](../../not-yet-classified/unitization/matrix-unitization-map.md).
+- [Finite-matrix zero-padding homomorphism](../../not-yet-classified/padding/zero-extend-star-alg-hom.md).
 
 ## Proof depends on
 
 - [Tensor products and compact stabilization](cstar-tensor-products.md).
 - [Projection comparison](../../not-yet-classified/unitization/exists-is-star-projection-is-conj-unitiz.md).
+- [Compatibility of the positive-size padding system](../../not-yet-classified/direct-limit/positive-stage-directed-system.md).
+- [Isometry of finite-matrix zero-padding](../../not-yet-classified/padding/zero-extend-star-alg-hom-isometry.md).
 
 ## Expansion
 
