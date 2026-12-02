@@ -9,16 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.HardyWeinberg
+public import Domains.Biology.StatisticalGenetics.PolygenicTransmission
 public import Domains.Biology.StatisticalGenetics.RischRecurrenceLogAdditive
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -42,25 +41,30 @@ when `ln λ = 0`, that is when `λ ∈ {-1, 0, 1}`, as `x / 0 = 0`, and when `V`
      the estimate `Π̂(V)` has mean `(∑_{i ∈ V} p_i · (1 - p_i) · β_i²) / ln λ`.
   3. For `λ > 1`, `Π̂(V) < 0` exactly when
      `∑_{i ∈ V} p_i · (1 - p_i) · β̂_i² < ∑_{i ∈ V} p_i · (1 - p_i) · τ_i²`, and for nonempty `V`
-     the values of `Π̂(V)` are exactly the reals at least
+     the values of `Π̂(V)` over all values of the estimates are exactly the reals at least
      `-(∑_{i ∈ V} p_i · (1 - p_i) · τ_i²) / ln λ`.
-  4. For `λ > 1` and measurable estimates, selecting the variants of `V` with `β̂_i² > c_i` in the
-     same data biases the estimate upward in mean (winner's curse).
-* `familialRelativeRisk_proportionExplained_model`: let the variants have independent genotypes
-  `X_i` with the offspring laws of random union of gametes (Hardy–Weinberg), `p_i` the frequency
-  of the counted allele and `G_i ∈ {0, 1, 2}` its number of copies.
+  4. For `λ > 1` and measurable estimates, the variants `S` of `V` with `β̂_i² > c_i`, selected by
+     the same data, have `E[Π̂(S)]` at least the mean of their true share
+     `(∑_{i ∈ S} p_i · (1 - p_i) · β_i²) / ln λ`, strictly when some variant of `V` is selected
+     with probability strictly between `0` and `1` (winner's curse).
+* `familialRelativeRisk_proportionExplained_model`: let finitely many variants have independent
+  genotypes `X_i` with the offspring laws of random union of gametes (Hardy–Weinberg), `p_i` the
+  frequency of the counted allele and `G_i = alleleCount X_i ∈ {0, 1, 2}` its number of copies.
   1. `G_i` has the law `hweProb p_i` and variance `2 · p_i · (1 - p_i)`.
-  2. `∑_{i ∈ V} p_i · (1 - p_i) · β_i²` is half the variance of the log-risk score
-     `∑_{i ∈ V} β_i · G_i` of `V`.
+  2. The log-risk score `∑_i β_i · G_i` has variance `∑_i 2 · p_i · (1 - p_i) · β_i²`, and
+     `∑_{i ∈ V} p_i · (1 - p_i) · β_i²` is half the variance of the part `∑_{i ∈ V} β_i · G_i`
+     of `V`.
   3. For a parent and child, the log familial relative risk `ln λ_i` of a locus with risk
      `e^(β · g)` is `ln E[e^(β · (H + H'))] - 2 · ln E[e^(β · H)]` for the genotypes `H`, `H'` of
      the pair, their covariance is `p_i · (1 - p_i)`, and `ln λ_i = p_i · (1 - p_i) · β² + O(β³)`.
   4. Summed over the loci, `ln ∏_i λ_i(β_i)` is half the variance of `∑_i β_i · G_i` up to
      `O(‖β‖³)`.
-  5. The relation is not exact: a locus whose disease odds double per allele has parent and child
-     recurrence-risk ratio `6322/6241 < exp((ln 2)² / 4)`.
-  6. Two variants that carry the same genotype give a score whose variance exceeds the sum of
-     their two contributions by a covariance term.
+  5. The relation is not exact: at allele frequency `1/2` and disease probabilities `1/2`, `2/3`,
+     `4/5`, whose odds double per allele, a parent and child have recurrence-risk ratio
+     `6322/6241 < exp((ln 2)² / 4)`.
+  6. Two variants with effects `a` and `b` that carry the same genotype, whose counted allele has
+     frequency `q`, give a score whose variance differs from the sum of their two contributions
+     by the covariance term `4 · q · (1 - q) · a · b`.
 
 ## References
 
@@ -89,6 +93,7 @@ open WantedExt.Biology.StatisticalGenetics.RischRecurrenceWanted
 open MathlibExt.Biology.StatisticalGenetics.PearsonLimit
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 open Domains.Biology.StatisticalGenetics.RischRecurrenceLogAdditive
+open Domains.Biology.StatisticalGenetics.PolygenicTransmission (alleleCount)
 
 namespace Domains.Biology.StatisticalGenetics.FamilialRelativeRiskExplained
 
@@ -101,8 +106,9 @@ relative risk explained by a finite set `V` of variants is
 al., Nature 551 (2017), Methods, who take `λ = 2`. The intended domain is `0 < p_i < 1` and
 `λ > 1`. The definition is total: `Real.log` is `ln |λ|` for `λ ≠ 0` and `0` at `λ = 0`, and
 `x / 0 = 0`, so `Π̂(V) = 0` when `λ ∈ {-1, 0, 1}` and when `V` is empty. Counting the other allele
-of a variant replaces `p_i` by `1 - p_i` and `β̂_i` by `-β̂_i`, which leaves `Π̂(V)` unchanged.
-Its mean, sign and range are in `familialRelativeRisk_proportionExplained_estimate`. -/
+of a variant replaces `p_i` by `1 - p_i` and `β̂_i` by `-β̂_i`, which leaves `Π̂(V)` unchanged
+(`proportionExplained_one_sub`). Its mean, sign and range are in
+`familialRelativeRisk_proportionExplained_estimate`. -/
 noncomputable def proportionExplained {ι : Type*} (p βhat τ : ι → ℝ) (lam : ℝ) (V : Finset ι) :
     ℝ :=
   (∑ i ∈ V, p i * (1 - p i) * (βhat i ^ 2 - τ i ^ 2)) / Real.log lam
@@ -126,6 +132,13 @@ theorem proportionExplained_eq_sub (p βhat τ : ι → ℝ) (lam : ℝ) (V : Fi
       (∑ i ∈ V, p i * (1 - p i) * βhat i ^ 2 - ∑ i ∈ V, p i * (1 - p i) * τ i ^ 2) /
         Real.log lam := by
   simp only [proportionExplained, mul_sub, Finset.sum_sub_distrib]
+
+theorem proportionExplained_one_sub (p βhat τ : ι → ℝ) (lam : ℝ) (V : Finset ι) :
+    proportionExplained (fun i => 1 - p i) (fun i => -βhat i) τ lam V =
+      proportionExplained p βhat τ lam V := by
+  simp only [proportionExplained, neg_sq]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem proportionExplained_neg_iff (p βhat τ : ι → ℝ) {lam : ℝ} (hlam : 1 < lam)
     (V : Finset ι) :
@@ -172,7 +185,7 @@ section Estimates
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-theorem integral_sq_of_variance {X : Ω → ℝ} {m τ : ℝ} (hX : MemLp X 2 μ) (hm : μ[X] = m)
+private theorem integral_sq_of_variance {X : Ω → ℝ} {m τ : ℝ} (hX : MemLp X 2 μ) (hm : μ[X] = m)
     (hv : variance X μ = τ ^ 2) : μ[fun ω => X ω ^ 2] = m ^ 2 + τ ^ 2 := by
   have h := variance_eq_sub hX
   rw [hv, hm] at h
@@ -280,8 +293,9 @@ private theorem setIntegral_sq_sub_sq_eq {X : Ω → ℝ} (hX : MemLp X 2 μ)
     smul_eq_mul]
   ring
 
-theorem integral_sum_filter_le {p : ι → ℝ} (V : Finset ι) (hp : ∀ i ∈ V, 0 ≤ p i ∧ p i ≤ 1)
-    {βhat : ι → Ω → ℝ} {β τ : ι → ℝ} (hβm : ∀ i ∈ V, Measurable (βhat i))
+private theorem integral_sum_filter_le_lt {p : ι → ℝ} (V : Finset ι)
+    (hp : ∀ i ∈ V, 0 ≤ p i ∧ p i ≤ 1) {βhat : ι → Ω → ℝ} {β τ : ι → ℝ}
+    (hβm : ∀ i ∈ V, Measurable (βhat i))
     (hβhat : ∀ i ∈ V, MemLp (βhat i) 2 μ) (hmean : ∀ i ∈ V, μ[βhat i] = β i)
     (hvar : ∀ i ∈ V, variance (βhat i) μ = τ i ^ 2) (c : ι → ℝ) :
     μ[fun ω => ∑ i ∈ V with c i < βhat i ω ^ 2, p i * (1 - p i) * β i ^ 2] ≤
@@ -346,30 +360,32 @@ theorem integral_proportionExplained_filter_le {p : ι → ℝ} (V : Finset ι)
     {lam : ℝ} (hlam : 1 < lam) (c : ι → ℝ) :
     μ[fun ω => (∑ i ∈ V with c i < βhat i ω ^ 2, p i * (1 - p i) * β i ^ 2) / Real.log lam] ≤
       μ[fun ω => proportionExplained p (fun i => βhat i ω) τ lam
-        {i ∈ V | c i < βhat i ω ^ 2}] ∧
-    ((∃ j ∈ V, 0 < p j ∧ p j < 1 ∧ 0 < μ {ω | c j < βhat j ω ^ 2} ∧
-        μ {ω | c j < βhat j ω ^ 2} < 1) →
-      μ[fun ω => (∑ i ∈ V with c i < βhat i ω ^ 2, p i * (1 - p i) * β i ^ 2) / Real.log lam] <
-        μ[fun ω => proportionExplained p (fun i => βhat i ω) τ lam
-          {i ∈ V | c i < βhat i ω ^ 2}]) := by
-  have hL := Real.log_pos hlam
-  obtain ⟨hle, hlt⟩ := integral_sum_filter_le V hp hβm hβhat hmean hvar c
+        {i ∈ V | c i < βhat i ω ^ 2}] := by
   simp only [proportionExplained]
   rw [integral_div, integral_div]
-  exact ⟨div_le_div_of_nonneg_right hle hL.le, fun h => div_lt_div_of_pos_right (hlt h) hL⟩
+  exact div_le_div_of_nonneg_right (integral_sum_filter_le_lt V hp hβm hβhat hmean hvar c).1
+    (Real.log_pos hlam).le
+
+theorem integral_proportionExplained_filter_lt {p : ι → ℝ} (V : Finset ι)
+    (hp : ∀ i ∈ V, 0 ≤ p i ∧ p i ≤ 1) {βhat : ι → Ω → ℝ} {β τ : ι → ℝ}
+    (hβm : ∀ i ∈ V, Measurable (βhat i)) (hβhat : ∀ i ∈ V, MemLp (βhat i) 2 μ)
+    (hmean : ∀ i ∈ V, μ[βhat i] = β i) (hvar : ∀ i ∈ V, variance (βhat i) μ = τ i ^ 2)
+    {lam : ℝ} (hlam : 1 < lam) (c : ι → ℝ)
+    (hsel : ∃ j ∈ V, 0 < p j ∧ p j < 1 ∧ 0 < μ {ω | c j < βhat j ω ^ 2} ∧
+      μ {ω | c j < βhat j ω ^ 2} < 1) :
+    μ[fun ω => (∑ i ∈ V with c i < βhat i ω ^ 2, p i * (1 - p i) * β i ^ 2) / Real.log lam] <
+      μ[fun ω => proportionExplained p (fun i => βhat i ω) τ lam
+        {i ∈ V | c i < βhat i ω ^ 2}] := by
+  simp only [proportionExplained]
+  rw [integral_div, integral_div]
+  exact div_lt_div_of_pos_right ((integral_sum_filter_le_lt V hp hβm hβhat hmean hvar c).2 hsel)
+    (Real.log_pos hlam)
 
 end Estimates
 
 /-! ### Genotypes under the Hardy–Weinberg law -/
 
 section Genotypes
-
--- The number `0`, `1` or `2` of counted alleles, `true`, in an ordered genotype `(a, b)`.
-def countedAlleles (x : Bool × Bool) : Fin 3 :=
-  ⟨x.1.toNat + x.2.toNat, by have := Bool.toNat_le x.1; have := Bool.toNat_le x.2; omega⟩
-
-theorem countedAlleles_val (a b : Bool) : (countedAlleles (a, b) : ℕ) = a.toNat + b.toNat :=
-  rfl
 
 private theorem offspring_toReal (Q : PMF (Bool × Bool)) (a b : Bool) :
     (offspring Q (a, b)).toReal = (gamete Q a).toReal * (gamete Q b).toReal := by
@@ -379,76 +395,76 @@ private theorem gamete_false_toReal (Q : PMF (Bool × Bool)) :
     (gamete Q false).toReal = 1 - (gamete Q true).toReal := by
   linarith [freq_true_add_freq_false Q]
 
-theorem gamete_true_toReal_le_one (Q : PMF (Bool × Bool)) : (gamete Q true).toReal ≤ 1 := by
+private theorem gamete_true_toReal_le_one (Q : PMF (Bool × Bool)) : (gamete Q true).toReal ≤ 1 := by
   linarith [freq_true_add_freq_false Q, (ENNReal.toReal_nonneg : 0 ≤ (gamete Q false).toReal)]
 
-theorem measureReal_offspring_countedAlleles (Q : PMF (Bool × Bool)) (g : Fin 3) :
-    (offspring Q).toMeasure.real {x | countedAlleles x = g} =
+private theorem measureReal_offspring_alleleCount (Q : PMF (Bool × Bool)) (g : Fin 3) :
+    (offspring Q).toMeasure.real {x | alleleCount x = (g : ℕ)} =
       hweProb (gamete Q true).toReal g := by
   rw [← integral_indicator_one MeasurableSet.of_discrete, PMF.integral_eq_sum]
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, offspring_toReal, gamete_false_toReal,
     smul_eq_mul, Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply]
-  fin_cases g <;> simp [countedAlleles, Fin.ext_iff, hweProb] <;> ring
+  fin_cases g <;> simp [alleleCount, hweProb] <;> ring
 
-theorem variance_offspring_countedAlleles (Q : PMF (Bool × Bool)) :
-    variance (fun x => ((countedAlleles x : ℕ) : ℝ)) (offspring Q).toMeasure =
+private theorem variance_offspring_alleleCount (Q : PMF (Bool × Bool)) :
+    variance (fun x => (alleleCount x : ℝ)) (offspring Q).toMeasure =
       2 * (gamete Q true).toReal * (1 - (gamete Q true).toReal) := by
   rw [variance_eq_integral Measurable.of_discrete.aemeasurable]
   simp only [PMF.integral_eq_sum, Fintype.sum_prod_type, Fintype.sum_bool, offspring_toReal,
-    gamete_false_toReal, smul_eq_mul, countedAlleles_val, Bool.toNat_true, Bool.toNat_false]
+    gamete_false_toReal, smul_eq_mul, alleleCount, Bool.toNat_true, Bool.toNat_false]
   push_cast
   ring
 
 variable {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'}
 
-theorem measureReal_countedAlleles {Q : PMF (Bool × Bool)} {X : Ω' → Bool × Bool}
+private theorem measureReal_alleleCount {Q : PMF (Bool × Bool)} {X : Ω' → Bool × Bool}
     (hX : HasLaw X (offspring Q).toMeasure ν) (g : Fin 3) :
-    ν.real {ω | countedAlleles (X ω) = g} = hweProb (gamete Q true).toReal g := by
-  rw [hX.measureReal_eq (p := fun x => countedAlleles x = g) MeasurableSet.of_discrete]
-  exact measureReal_offspring_countedAlleles Q g
+    ν.real {ω | alleleCount (X ω) = (g : ℕ)} = hweProb (gamete Q true).toReal g := by
+  rw [hX.measureReal_eq (p := fun x => alleleCount x = (g : ℕ)) MeasurableSet.of_discrete]
+  exact measureReal_offspring_alleleCount Q g
 
-theorem variance_countedAlleles {Q : PMF (Bool × Bool)} {X : Ω' → Bool × Bool}
+private theorem variance_alleleCount {Q : PMF (Bool × Bool)} {X : Ω' → Bool × Bool}
     (hX : HasLaw X (offspring Q).toMeasure ν) :
-    variance (fun ω => ((countedAlleles (X ω) : ℕ) : ℝ)) ν =
+    variance (fun ω => (alleleCount (X ω) : ℝ)) ν =
       2 * (gamete Q true).toReal * (1 - (gamete Q true).toReal) := by
-  have h := variance_map (X := fun x : Bool × Bool => ((countedAlleles x : ℕ) : ℝ)) (μ := ν)
+  have h := variance_map (X := fun x : Bool × Bool => (alleleCount x : ℝ)) (μ := ν)
     (Y := X) Measurable.of_discrete.aemeasurable hX.aemeasurable
   rw [hX.map_eq] at h
-  rw [← variance_offspring_countedAlleles Q, h]
+  rw [← variance_offspring_alleleCount Q, h]
   rfl
 
-theorem variance_sum_countedAlleles {Q : ι → PMF (Bool × Bool)}
+private theorem variance_sum_alleleCount {Q : ι → PMF (Bool × Bool)}
     {X : ι → Ω' → Bool × Bool} (hX : ∀ i, HasLaw (X i) (offspring (Q i)).toMeasure ν)
     (hind : iIndepFun X ν) (b : ι → ℝ) (s : Finset ι) :
-    variance (fun ω => ∑ i ∈ s, b i * ((countedAlleles (X i ω) : ℕ) : ℝ)) ν =
+    variance (fun ω => ∑ i ∈ s, b i * (alleleCount (X i ω) : ℝ)) ν =
       ∑ i ∈ s, 2 * (gamete (Q i) true).toReal * (1 - (gamete (Q i) true).toReal) * b i ^ 2 := by
-  have hfun : (fun ω => ∑ i ∈ s, b i * ((countedAlleles (X i ω) : ℕ) : ℝ)) =
-      ∑ i ∈ s, fun ω => b i * ((countedAlleles (X i ω) : ℕ) : ℝ) := by
+  have hfun : (fun ω => ∑ i ∈ s, b i * (alleleCount (X i ω) : ℝ)) =
+      ∑ i ∈ s, fun ω => b i * (alleleCount (X i ω) : ℝ) := by
     funext ω
     simp [Finset.sum_apply]
   rw [hfun, IndepFun.variance_sum]
   · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [variance_const_mul, variance_countedAlleles (hX i)]
+    rw [variance_const_mul, variance_alleleCount (hX i)]
     ring
   · intro i _
-    exact (hX i).memLp_comp (f := fun x => b i * ((countedAlleles x : ℕ) : ℝ)) MemLp.of_discrete
+    exact (hX i).memLp_comp (f := fun x => b i * (alleleCount x : ℝ)) MemLp.of_discrete
   · intro i _ j _ hij
-    exact (hind.indepFun hij).comp (φ := fun x => b i * ((countedAlleles x : ℕ) : ℝ))
-      (ψ := fun x => b j * ((countedAlleles x : ℕ) : ℝ)) Measurable.of_discrete
+    exact (hind.indepFun hij).comp (φ := fun x => b i * (alleleCount x : ℝ))
+      (ψ := fun x => b j * (alleleCount x : ℝ)) Measurable.of_discrete
       Measurable.of_discrete
 
-theorem variance_mul_add_mul_countedAlleles {Q : PMF (Bool × Bool)} {Y : Ω' → Bool × Bool}
+private theorem variance_mul_add_mul_alleleCount {Q : PMF (Bool × Bool)} {Y : Ω' → Bool × Bool}
     (hY : HasLaw Y (offspring Q).toMeasure ν) (a b : ℝ) :
-    variance (fun ω => a * ((countedAlleles (Y ω) : ℕ) : ℝ) +
-        b * ((countedAlleles (Y ω) : ℕ) : ℝ)) ν =
+    variance (fun ω => a * (alleleCount (Y ω) : ℝ) +
+        b * (alleleCount (Y ω) : ℝ)) ν =
       2 * (gamete Q true).toReal * (1 - (gamete Q true).toReal) * a ^ 2 +
         2 * (gamete Q true).toReal * (1 - (gamete Q true).toReal) * b ^ 2 +
         4 * (gamete Q true).toReal * (1 - (gamete Q true).toReal) * a * b := by
-  have h : (fun ω => a * ((countedAlleles (Y ω) : ℕ) : ℝ) + b * ((countedAlleles (Y ω) : ℕ) : ℝ)) =
-      fun ω => (a + b) * ((countedAlleles (Y ω) : ℕ) : ℝ) := by
+  have h : (fun ω => a * (alleleCount (Y ω) : ℝ) + b * (alleleCount (Y ω) : ℝ)) =
+      fun ω => (a + b) * (alleleCount (Y ω) : ℝ) := by
     funext ω
     ring
-  rw [h, variance_const_mul, variance_countedAlleles hY]
+  rw [h, variance_const_mul, variance_alleleCount hY]
   ring
 
 end Genotypes
@@ -466,19 +482,19 @@ private theorem one_sub_add_mul_pos {p x : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤
   · simp
   · nlinarith [mul_pos hp hx]
 
-theorem sum_hweProb_mul_exp (p β : ℝ) :
+private theorem sum_hweProb_mul_exp (p β : ℝ) :
     ∑ g : Fin 3, hweProb p g * Real.exp (β * (g : ℕ)) = (1 - p + p * Real.exp β) ^ 2 := by
   simp [Fin.sum_univ_three, exp_mul_natCast]
   ring
 
-theorem sum_ibdPairLaw_mul_exp (p β : ℝ) :
+private theorem sum_ibdPairLaw_mul_exp (p β : ℝ) :
     ∑ g : Fin 3, ∑ h : Fin 3, ibdPairLaw 0 1 0 p g h * Real.exp (β * ((g : ℕ) + (h : ℕ) : ℝ)) =
       (1 - p + p * Real.exp β ^ 2) * (1 - p + p * Real.exp β) ^ 2 := by
   simp only [← Nat.cast_add, exp_mul_natCast]
   simp [Fin.sum_univ_three, ibdPairLaw]
   ring
 
-theorem logAdditiveRecurrenceRatio_parentOffspring_pos {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
+private theorem logAdditiveRecurrenceRatio_parentOffspring_pos {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
     (β : ℝ) : 0 < logAdditiveRecurrenceRatio 0 1 0 p β := by
   have hD := one_sub_add_mul_pos hp₀ hp₁ (Real.exp_pos β)
   have hN := one_sub_add_mul_pos hp₀ hp₁ (pow_pos (Real.exp_pos β) 2)
@@ -486,7 +502,7 @@ theorem logAdditiveRecurrenceRatio_parentOffspring_pos {p : ℝ} (hp₀ : 0 ≤ 
   simp only [zero_add, one_mul, zero_mul, add_zero]
   positivity
 
-theorem log_logAdditiveRecurrenceRatio_parentOffspring {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
+private theorem log_logAdditiveRecurrenceRatio_parentOffspring {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
     (β : ℝ) :
     Real.log (logAdditiveRecurrenceRatio 0 1 0 p β) =
       Real.log (∑ g : Fin 3, ∑ h : Fin 3,
@@ -500,26 +516,26 @@ theorem log_logAdditiveRecurrenceRatio_parentOffspring {p : ℝ} (hp₀ : 0 ≤ 
   push_cast
   ring
 
-theorem covariance_ibdPairLaw_parentOffspring (p : ℝ) :
+private theorem covariance_ibdPairLaw_parentOffspring (p : ℝ) :
     ∑ g : Fin 3, ∑ h : Fin 3, ibdPairLaw 0 1 0 p g h * ((g : ℕ) * (h : ℕ) : ℝ) -
       (∑ g : Fin 3, ∑ h : Fin 3, ibdPairLaw 0 1 0 p g h * (g : ℕ)) *
         (∑ g : Fin 3, ∑ h : Fin 3, ibdPairLaw 0 1 0 p g h * (h : ℕ)) = p * (1 - p) := by
   simp [Fin.sum_univ_three, ibdPairLaw]
   ring
 
-theorem isBigO_log_logAdditiveRecurrenceRatio_parentOffspring (p : ℝ) :
+private theorem isBigO_log_logAdditiveRecurrenceRatio_parentOffspring (p : ℝ) :
     (fun b => Real.log (logAdditiveRecurrenceRatio 0 1 0 p b) - p * (1 - p) * b ^ 2)
       =O[𝓝 0] fun b => b ^ 3 :=
   isBigO_log_logAdditiveRecurrenceRatio (by norm_num) (by norm_num) p
 
 variable {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'}
 
-theorem isBigO_log_prod_sub_half_variance [Fintype ι] {Q : ι → PMF (Bool × Bool)}
+private theorem isBigO_log_prod_sub_half_variance [Fintype ι] {Q : ι → PMF (Bool × Bool)}
     {X : ι → Ω' → Bool × Bool}
     (hX : ∀ i, HasLaw (X i) (offspring (Q i)).toMeasure ν) (hind : iIndepFun X ν) :
     (fun b : ι → ℝ =>
         Real.log (∏ i, logAdditiveRecurrenceRatio 0 1 0 (gamete (Q i) true).toReal (b i)) -
-          variance (fun ω => ∑ i, b i * ((countedAlleles (X i ω) : ℕ) : ℝ)) ν / 2)
+          variance (fun ω => ∑ i, b i * (alleleCount (X i ω) : ℝ)) ν / 2)
       =O[𝓝 0] fun b => ‖b‖ ^ 3 := by
   have hloc : ∀ i ∈ (univ : Finset ι),
       (fun b : ι → ℝ =>
@@ -538,23 +554,23 @@ theorem isBigO_log_prod_sub_half_variance [Fintype ι] {Q : ι → PMF (Bool × 
   simp only [Finset.sum_apply]
   rw [Real.log_prod fun i _ => (logAdditiveRecurrenceRatio_parentOffspring_pos
       ENNReal.toReal_nonneg (gamete_true_toReal_le_one (Q i)) (b i)).ne',
-    variance_sum_countedAlleles hX hind b univ, Finset.sum_div, ← Finset.sum_sub_distrib]
+    variance_sum_alleleCount hX hind b univ, Finset.sum_div, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
 -- The penetrances `1/2`, `2/3`, `4/5` have odds `1`, `2`, `4`: the odds double per allele.
-theorem odds_oddsDoubling (g : Fin 3) :
+private theorem odds_oddsDoubling (g : Fin 3) :
     (![1 / 2, 2 / 3, 4 / 5] : Fin 3 → ℝ) g / (1 - (![1 / 2, 2 / 3, 4 / 5] : Fin 3 → ℝ) g) =
       2 ^ (g : ℕ) := by
   fin_cases g <;> norm_num
 
-theorem recurrenceRatio_oddsDoubling :
+private theorem recurrenceRatio_oddsDoubling :
     recurrenceRatio (hweProb (1 / 2)) (ibdPairLaw 0 1 0 (1 / 2))
       (![1 / 2, 2 / 3, 4 / 5] : Fin 3 → ℝ) = 6322 / 6241 := by
   simp [recurrenceRatio, pairAffected, prevalence, Fin.sum_univ_three, ibdPairLaw]
   norm_num
 
-theorem lt_exp_log_two_sq_div_four : (6322 / 6241 : ℝ) < Real.exp (Real.log 2 ^ 2 / 4) := by
+private theorem lt_exp_log_two_sq_div_four : (6322 / 6241 : ℝ) < Real.exp (Real.log 2 ^ 2 / 4) := by
   have h2 : 1 / 2 ≤ Real.log 2 := by
     have := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
     norm_num at this ⊢
@@ -633,18 +649,20 @@ theorem familialRelativeRisk_proportionExplained_estimate {V : Finset ι}
     fun hβm hlam c => ?_⟩
   · rw [hsq i hi]
     field_simp
-  · obtain ⟨hle, hlt⟩ := integral_proportionExplained_filter_le V hp' hβm hβhat hmean hvar hlam c
-    exact ⟨hle, fun ⟨j, hj, h₀, h₁⟩ => hlt ⟨j, hj, (hp j hj).1, (hp j hj).2, h₀, h₁⟩⟩
+  · exact ⟨integral_proportionExplained_filter_le V hp' hβm hβhat hmean hvar hlam c,
+      fun ⟨j, hj, h₀, h₁⟩ => integral_proportionExplained_filter_lt V hp' hβm hβhat hmean hvar
+        hlam c ⟨j, hj, (hp j hj).1, (hp j hj).2, h₀, h₁⟩⟩
 
 /-- **Log-risk score variance and log recurrence-risk ratio behind the proportion of familial
 relative risk explained.** Let finitely many variants `i` have independent genotypes under a
 measure `ν`: the ordered genotype `X_i` has the offspring law `offspring (Q i)` of random union of
 gametes of a parental genotype law `Q i` on `Bool × Bool`, whose counted allele `true` has
-frequency `p_i` (so `0 ≤ p_i ≤ 1`), and `G_i = countedAlleles X_i ∈ {0, 1, 2}` is its number of
+frequency `p_i` (so `0 ≤ p_i ≤ 1`), and `G_i = alleleCount X_i ∈ {0, 1, 2}` is its number of
 copies of `true`. Then:
 1. `G_i` has the Hardy–Weinberg law `hweProb p_i = ((1 - p_i)², 2 · p_i · (1 - p_i), p_i²)` and
    variance `2 · p_i · (1 - p_i)`;
-2. for effects `β_i`, the log-risk score `∑_i β_i · G_i` has variance
+2. for effects `β_i`, the log-risk score `∑_i β_i · G_i` (the polygenic score `polygenicScore β`
+   of the genotypes when the variants are `Fin M`) has variance
    `∑_i 2 · p_i · (1 - p_i) · β_i²`, and for every finite set `V` of variants
    `∑_{i ∈ V} p_i · (1 - p_i) · β_i²` is half the variance of `∑_{i ∈ V} β_i · G_i`, the
    contribution of `V`;
@@ -666,7 +684,7 @@ copies of `true`. Then:
    less than `exp((ln 2)² / 4) = exp(p · (1 - p) · (ln 2)²)`;
 6. two variants that carry the same genotype `Y` (complete linkage disequilibrium), of law
    `offspring Q₀` whose counted allele has frequency `q`, with effects `a`, `b`, give a score
-   `a · N + b · N`, where `N = countedAlleles Y`, of variance
+   `a · N + b · N`, where `N = alleleCount Y`, of variance
    `2 · q · (1 - q) · a² + 2 · q · (1 - q) · b² + 4 · q · (1 - q) · a · b`: their two
    contributions `2 · q · (1 - q) · a²` and `2 · q · (1 - q) · b²` do not add up to it unless
    `q · (1 - q) · a · b = 0`.
@@ -679,12 +697,12 @@ theorem familialRelativeRisk_proportionExplained_model [Fintype ι] (V : Finset 
     (hp : ∀ i, (gamete (Q i) true).toReal = p i) {Ω : Type*} [MeasurableSpace Ω]
     {ν : Measure Ω} {X : ι → Ω → Bool × Bool}
     (hX : ∀ i, HasLaw (X i) (offspring (Q i)).toMeasure ν) (hind : iIndepFun X ν) :
-    ((∀ i (g : Fin 3), ν.real {ω | countedAlleles (X i ω) = g} = hweProb (p i) g) ∧
-      ∀ i, variance (fun ω => ((countedAlleles (X i ω) : ℕ) : ℝ)) ν = 2 * p i * (1 - p i)) ∧
-    (variance (fun ω => ∑ i, β i * ((countedAlleles (X i ω) : ℕ) : ℝ)) ν =
+    ((∀ i (g : Fin 3), ν.real {ω | alleleCount (X i ω) = (g : ℕ)} = hweProb (p i) g) ∧
+      ∀ i, variance (fun ω => (alleleCount (X i ω) : ℝ)) ν = 2 * p i * (1 - p i)) ∧
+    (variance (fun ω => ∑ i, β i * (alleleCount (X i ω) : ℝ)) ν =
         ∑ i, 2 * p i * (1 - p i) * β i ^ 2 ∧
       ∑ i ∈ V, p i * (1 - p i) * β i ^ 2 =
-        variance (fun ω => ∑ i ∈ V, β i * ((countedAlleles (X i ω) : ℕ) : ℝ)) ν / 2) ∧
+        variance (fun ω => ∑ i ∈ V, β i * (alleleCount (X i ω) : ℝ)) ν / 2) ∧
     ((∀ i (b : ℝ), Real.log (logAdditiveRecurrenceRatio 0 1 0 (p i) b) =
         Real.log (∑ g : Fin 3, ∑ h : Fin 3,
           ibdPairLaw 0 1 0 (p i) g h * Real.exp (b * ((g : ℕ) + (h : ℕ) : ℝ))) -
@@ -695,7 +713,7 @@ theorem familialRelativeRisk_proportionExplained_model [Fintype ι] (V : Finset 
       ∀ i, (fun b => Real.log (logAdditiveRecurrenceRatio 0 1 0 (p i) b) -
         p i * (1 - p i) * b ^ 2) =O[𝓝 0] fun b => b ^ 3) ∧
     (fun b : ι → ℝ => Real.log (∏ i, logAdditiveRecurrenceRatio 0 1 0 (p i) (b i)) -
-        variance (fun ω => ∑ i, b i * ((countedAlleles (X i ω) : ℕ) : ℝ)) ν / 2)
+        variance (fun ω => ∑ i, b i * (alleleCount (X i ω) : ℝ)) ν / 2)
       =O[𝓝 0] (fun b => ‖b‖ ^ 3) ∧
     ((∀ g : Fin 3, (![1 / 2, 2 / 3, 4 / 5] : Fin 3 → ℝ) g /
         (1 - (![1 / 2, 2 / 3, 4 / 5] : Fin 3 → ℝ) g) = 2 ^ (g : ℕ)) ∧
@@ -703,23 +721,23 @@ theorem familialRelativeRisk_proportionExplained_model [Fintype ι] (V : Finset 
         (![1 / 2, 2 / 3, 4 / 5] : Fin 3 → ℝ) = 6322 / 6241 ∧
       (6322 / 6241 : ℝ) < Real.exp (Real.log 2 ^ 2 / 4)) ∧
     (∀ (Q₀ : PMF (Bool × Bool)) (Y : Ω → Bool × Bool), HasLaw Y (offspring Q₀).toMeasure ν →
-      ∀ a b : ℝ, variance (fun ω => a * ((countedAlleles (Y ω) : ℕ) : ℝ) +
-          b * ((countedAlleles (Y ω) : ℕ) : ℝ)) ν =
+      ∀ a b : ℝ, variance (fun ω => a * (alleleCount (Y ω) : ℝ) +
+          b * (alleleCount (Y ω) : ℝ)) ν =
         2 * (gamete Q₀ true).toReal * (1 - (gamete Q₀ true).toReal) * a ^ 2 +
           2 * (gamete Q₀ true).toReal * (1 - (gamete Q₀ true).toReal) * b ^ 2 +
           4 * (gamete Q₀ true).toReal * (1 - (gamete Q₀ true).toReal) * a * b) := by
   obtain rfl : p = fun i => (gamete (Q i) true).toReal := funext fun i => (hp i).symm
   have hp₀ : ∀ i, 0 ≤ (gamete (Q i) true).toReal := fun i => ENNReal.toReal_nonneg
   have hp₁ : ∀ i, (gamete (Q i) true).toReal ≤ 1 := fun i => gamete_true_toReal_le_one (Q i)
-  refine ⟨⟨fun i g => measureReal_countedAlleles (hX i) g, fun i => variance_countedAlleles (hX i)⟩,
+  refine ⟨⟨fun i g => measureReal_alleleCount (hX i) g, fun i => variance_alleleCount (hX i)⟩,
     ⟨?_, ?_⟩, ⟨fun i b => log_logAdditiveRecurrenceRatio_parentOffspring (hp₀ i) (hp₁ i) b,
       fun i => covariance_ibdPairLaw_parentOffspring _,
       fun i => isBigO_log_logAdditiveRecurrenceRatio_parentOffspring _⟩,
     isBigO_log_prod_sub_half_variance hX hind,
     ⟨odds_oddsDoubling, recurrenceRatio_oddsDoubling, lt_exp_log_two_sq_div_four⟩,
-    fun Q₀ Y hY a b => variance_mul_add_mul_countedAlleles hY a b⟩
-  · exact (variance_sum_countedAlleles hX hind β univ)
-  · rw [variance_sum_countedAlleles hX hind β V, Finset.sum_div]
+    fun Q₀ Y hY a b => variance_mul_add_mul_alleleCount hY a b⟩
+  · exact (variance_sum_alleleCount hX hind β univ)
+  · rw [variance_sum_alleleCount hX hind β V, Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
 

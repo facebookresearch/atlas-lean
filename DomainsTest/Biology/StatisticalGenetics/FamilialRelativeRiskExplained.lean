@@ -25,8 +25,9 @@ import Mathlib.Tactic.NormNum
 * `familialRelativeRisk_proportionExplained_estimate` applies to estimates taking the values
   `β ± τ` with probability `1/2` each, and its strict winner's-curse inequality applies to the
   estimate `1 ± 1` selected when its square exceeds `1`.
-* `familialRelativeRisk_proportionExplained_model` applies to two independent loci on the
-  product of their Hardy–Weinberg genotype spaces.
+* The log-risk score of `familialRelativeRisk_proportionExplained_model` is a polygenic score
+  (`polygenicScore`), and the theorem applies to two independent loci on the product of their
+  Hardy–Weinberg genotype spaces.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -36,6 +37,7 @@ open MathlibExt.Biology.StatisticalGenetics.PearsonLimit
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 open Domains.Biology.StatisticalGenetics.RischRecurrenceLogAdditive
 open Domains.Biology.StatisticalGenetics.FamilialRelativeRiskExplained
+open Domains.Biology.StatisticalGenetics.PolygenicTransmission (alleleCount polygenicScore)
 
 namespace DomainsTest.Biology.StatisticalGenetics.FamilialRelativeRiskExplained
 
@@ -98,7 +100,8 @@ private noncomputable abbrev unif (α : Type*) [Fintype α] [Nonempty α] [Measu
     Measure α :=
   (PMF.uniformFintype α).toMeasure
 
-private theorem integral_unif_bool (f : Bool → ℝ) : ∫ ω, f ω ∂unif Bool = (f true + f false) / 2 := by
+private theorem integral_unif_bool (f : Bool → ℝ) :
+    ∫ ω, f ω ∂unif Bool = (f true + f false) / 2 := by
   rw [PMF.integral_eq_sum]
   simp
   ring
@@ -156,12 +159,18 @@ example : (unif Bool)[fun ω => (∑ _i ∈ (univ : Finset (Fin 1)) with 1 < two
 
 /-! ### The model theorem on two independent loci -/
 
+/-- The log-risk score of `familialRelativeRisk_proportionExplained_model` is the polygenic score
+of `Domains.Biology.StatisticalGenetics.PolygenicTransmission` when the variants are `Fin M`. -/
+example {M : ℕ} (β : Fin M → ℝ) (x : Fin M → Bool × Bool) :
+    polygenicScore β x = ∑ i, β i * (alleleCount (x i) : ℝ) :=
+  rfl
+
 /-- Two loci whose parental genotypes are uniform on `Bool × Bool`, on the product of their
 genotype spaces: the coordinates are independent with the offspring laws. -/
 example (β : Fin 2 → ℝ) :
     let Q : Fin 2 → PMF (Bool × Bool) := fun _ => PMF.uniformFintype (Bool × Bool)
     let ν : Measure (Fin 2 → Bool × Bool) := Measure.pi fun i => (offspring (Q i)).toMeasure
-    variance (fun ω => ∑ i, β i * ((countedAlleles (ω i) : ℕ) : ℝ)) ν =
+    variance (fun ω => ∑ i, β i * (alleleCount (ω i) : ℝ)) ν =
       ∑ i, 2 * (gamete (Q i) true).toReal * (1 - (gamete (Q i) true).toReal) * β i ^ 2 := by
   intro Q ν
   have hX : ∀ i, HasLaw (fun ω : Fin 2 → Bool × Bool => ω i) (offspring (Q i)).toMeasure ν :=
