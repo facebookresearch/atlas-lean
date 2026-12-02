@@ -1,6 +1,6 @@
 # Tetrahedralizations admitting a Hamiltonian traversal
 
-**Question as posed (TOPP 29).** Can every convex polytope in $\mathbb{R}^3$ be split into tetrahedra so that the dual graph has a Hamiltonian path? In the dual graph, two tetrahedra are adjacent when they share a triangular face.
+**Question as posed (TOPP 29).** Can every three-dimensional convex polytope be partitioned into tetrahedra using only the polytope’s original vertices, with a Hamiltonian path in the face-adjacency dual? The path must visit each tetrahedron exactly once, and consecutive tetrahedra must share a triangular face.
 
 ## Depends on
 
@@ -13,8 +13,9 @@ The question does not assume an answer.
 
 ## Expansion
 
-Record whether auxiliary vertices are permitted. A Hamiltonian path must visit every tetrahedron, not every original vertex.
+Distinguish the required tetrahedralization from a construction that first inserts extra (Steiner) vertices. Such a construction answers a different existence question.
 
 ## Sources
 
 - [The Open Problems Project, problem 29](https://topp.openproblem.net/p29).
+- Escalona, Fabila-Monroy and Urrutia, [Hamiltonian tetrahedralizations with Steiner points](https://doi.org/10.1007/s40590-015-0080-8), for the distinction between the original and augmented vertex sets.
