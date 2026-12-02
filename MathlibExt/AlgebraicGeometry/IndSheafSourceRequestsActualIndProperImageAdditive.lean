@@ -147,7 +147,7 @@ private theorem inverseImageGeneratorsAdditive (k : Type) [Field k] {X Y : TopCa
   have : (compactAsOrdinary k Y).Additive := ⟨rfl⟩
   have : (TopCat.Sheaf.pullback (ModuleCat.{0} k) f).Additive :=
     preservesFiniteColimits_le_additiveFunctor _ _ _ inferInstance
-  dsimp only [inverseImageGenerators]
+  rw [inverseImageGenerators_eq_comp]
   infer_instance
 
 /-- The same actual inverse-image extension is additive. -/
@@ -155,12 +155,9 @@ theorem actual_ind_inverse_image_additive (k : Type) [Field k] (X Y : TopCat.{0}
     [CompactSheafSource k X] [CompactSheafSource k Y]
     (f : X ⟶ Y) (S : OrdinaryIndSource k X) (D : IndInverseImageSource k f S) :
     (indInverseImage k f S D).Additive := by
-  let := D.hasKan
   let := indPointwise (inverseImageGenerators k f S)
   let := inverseImageGeneratorsAdditive k f S
-  have : (indInverseImage k f S D).IsLeftKanExtension (inverseImageGeneratorUnit k f S D) := by
-    dsimp [indInverseImage, inverseImageGeneratorUnit]
-    infer_instance
+  have := indInverseImage_isLeftKanExtension k f S D
   exact pointwiseAdditive Ind.yoneda (inverseImageGenerators k f S)
     (indInverseImage k f S D) (inverseImageGeneratorUnit k f S D)
     (Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension _ _)
