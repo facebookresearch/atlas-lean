@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/MultipleZeta/TBZToSZ.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a3c68572cc78a39d09e7e448f3e9716535d6dc98501b807f7078dad191a570f", "rationale": "Move the Formal-Math-derived TBZ letter encoding, qMZV definitions and lemmas, the TBZ-to-SZ map and its one-letter lemma, and the statement of the conversion theorem from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean. The conversion now has a proof in MathlibExt, and the original module re-exports the moved declarations."}
+  ]
+}

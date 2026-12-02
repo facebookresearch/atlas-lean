@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SanfordSymmetricSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f1a5b334464a3e6a2adfe037ce541228bde1077253d47dea292dafb527e4d6e", "rationale": "Moved from WantedExt/NumberTheory/RogersDilogarithmSeriesWanted.lean when the symmetric dilogarithm series was proved, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/RogersDilogarithmSeriesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Extract the shared Rogers dilogarithm facts into MathlibExt/Analysis/SpecialFunctions/RogersDilog.lean and use its public API without changing the series statement. Also: Reuse the public five-term argument bound and Mathlib's multiplication on the open unit interval. Also: Move and prove the principal Sanford series, sharing the telescoping argument with the symmetric series. Also: Clarify the normalization used for the limits of the two sequences."}
+  ]
+}

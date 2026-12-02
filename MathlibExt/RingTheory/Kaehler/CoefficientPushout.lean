@@ -62,8 +62,8 @@ def coefficientPushoutRingSquare : CoefficientRingSquare k K P Q A B where
     rw [← IsScalarTower.algebraMap_eq P A B,
       ← IsScalarTower.algebraMap_eq P Q B]
 
-variable [Algebra.IsPushout k K P Q]
-
+omit [Algebra k K] [Algebra k Q] [Algebra P Q] [IsScalarTower k K Q]
+  [IsScalarTower k P Q] [IsScalarTower P Q B] in
 /-- Coefficient differential map aligned with an ambient algebra action.
 
 For a coefficient square s with s.coefficient = algebraMap(A,B), its scalar-extended map can
@@ -76,6 +76,8 @@ def coefficientBaseChangeMapOfRingSquareOfAlgebra
     (congrArg RingHom.toAlgebra hs).trans toAlgebra_algebraMap
   exact hAlg ▸ coefficientBaseChangeMapOfRingSquare s
 
+omit [Algebra k K] [Algebra k Q] [Algebra P Q] [IsScalarTower k K Q]
+  [IsScalarTower k P Q] [IsScalarTower P Q B] in
 /-- Generator formula after coefficient-action alignment.
 
 If s.coefficient = algebraMap(A,B), the aligned B-linear map sends b⊗[A](a⊗[P]d p) to
@@ -89,6 +91,8 @@ theorem coefficientBaseChangeMapOfRingSquareOfAlgebra_tmul_D
   have hAlg : s.coefficient.toAlgebra = ‹Algebra A B› :=
     (congrArg RingHom.toAlgebra hs).trans toAlgebra_algebraMap
   exact hAlg ▸ coefficientBaseChangeMapOfRingSquare_tmul_D s b a p
+
+variable [Algebra.IsPushout k K P Q]
 
 /-- Coefficient Kähler equivalence from a structural algebra pushout.
 

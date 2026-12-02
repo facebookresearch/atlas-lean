@@ -77,19 +77,13 @@ abbrev mapAt {P Q : ModuleCat.{max v w} R} (f : P ⟶ Q)
 isomorphisms `h(j) : M(j) ≅ N(j)`, there is an isomorphism between the two
 left tensor folds. It applies the tensor congruence at each factor and
 retains their index order; for the empty family it is `e`. -/
-def isoAt (R : Type u) [CommRing R] :
-    ∀ {n : ℕ} {P Q : ModuleCat.{max v w} R} (_e : P ≅ Q)
-      (M N : Fin n → ModuleCat.{w} R) (_h : ∀ j, M j ≅ N j),
-      objAt R P (List.ofFn M) ≅ objAt R Q (List.ofFn N)
-  | 0, P, Q, e, M, N, h => by
-      simpa only [List.ofFn_zero, objAt, Functor.BifunctorFold.obj] using e
-  | n + 1, P, Q, e, M, N, h => by
-      simpa only [List.ofFn_succ, objAt, Functor.BifunctorFold.obj,
-        tensorBifunctorAt, tensorObjAt] using
-        (isoAt R
-          (TensorProduct.congr e.toLinearEquiv (h 0).toLinearEquiv).toModuleIso
-          (fun j : Fin n => M j.succ) (fun j : Fin n => N j.succ)
-          (fun j : Fin n => h j.succ))
+def isoAt (R : Type u) [CommRing R] {n : ℕ}
+    {P Q : ModuleCat.{max v w} R} (e : P ≅ Q)
+    (M N : Fin n → ModuleCat.{w} R) (h : ∀ j, M j ≅ N j) :
+    objAt R P (List.ofFn M) ≅ objAt R Q (List.ofFn N) :=
+  Functor.BifunctorFold.iso
+    (tensorBifunctorAt R : ModuleCat.{max v w} R ⥤ ModuleCat.{w} R ⥤
+      ModuleCat.{max v w} R) e M N h
 
 private theorem tensorIso_eq {P Q : ModuleCat.{max v w} R} {M N : ModuleCat.{w} R}
     (e : P ≅ Q) (h : M ≅ N) :
@@ -104,6 +98,26 @@ private theorem tensorIso_eq {P Q : ModuleCat.{max v w} R} {M N : ModuleCat.{w} 
         ModuleCat.{max v w} R)).map (Prod.mkHom e.hom h.hom)
   exact (tensorBifunctorAt_uncurry_map R (Prod.mkHom e.hom h.hom)).symm
 
+/-- The empty tensor-fold comparison is the prefix map with explicit list transports. -/
+@[simp]
+theorem isoAt_zero {P Q : ModuleCat.{max v w} R} (e : P ≅ Q)
+    (M N : Fin 0 → ModuleCat.{w} R) (h : ∀ j, M j ≅ N j) :
+    isoAt R e M N h =
+      eqToIso (congrArg (objAt R P) (List.ofFn_zero (f := M))) ≪≫ e ≪≫
+        (eqToIso (congrArg (objAt R Q) (List.ofFn_zero (f := N)))).symm := rfl
+
+/-- At a successor, transport the lists and tensor the prefix and first-factor isomorphisms. -/
+@[simp]
+theorem isoAt_succ {n : ℕ} {P Q : ModuleCat.{max v w} R} (e : P ≅ Q)
+    (M N : Fin (n + 1) → ModuleCat.{w} R) (h : ∀ j, M j ≅ N j) :
+    isoAt R e M N h =
+      eqToIso (congrArg (objAt R P) (List.ofFn_succ (f := M))) ≪≫
+        isoAt R (TensorProduct.congr e.toLinearEquiv (h 0).toLinearEquiv).toModuleIso
+          (Fin.tail M) (Fin.tail N) (fun j => h j.succ) ≪≫
+        (eqToIso (congrArg (objAt R Q) (List.ofFn_succ (f := N)))).symm := by
+  unfold isoAt
+  rw [Functor.BifunctorFold.iso_succ, tensorIso_eq.{u, v, w} R e (h 0)]
+
 /-- For a commutative ring `R`, a prefix isomorphism `e : P ≅ Q` in carrier
 height `max(v,w)`, and ordered coefficient families in `w` with pointwise
 isomorphisms, the isomorphism built from tensor congruences equals the
@@ -114,14 +128,7 @@ theorem isoAt_eq_bifunctorFold {n : ℕ} {P Q : ModuleCat.{max v w} R}
     isoAt R e M N h =
       Functor.BifunctorFold.iso
         (tensorBifunctorAt R : ModuleCat.{max v w} R ⥤ ModuleCat.{w} R ⥤
-          ModuleCat.{max v w} R) e M N h := by
-  induction n generalizing P Q with
-  | zero =>
-      simp only [isoAt, Functor.BifunctorFold.iso]
-  | succ n ih =>
-      simp only [isoAt, Functor.BifunctorFold.iso, ih]
-      rw [tensorIso_eq.{u, v, w} R e (h 0)]
-      rfl
+          ModuleCat.{max v w} R) e M N h := rfl
 
 /-- For a commutative ring `R`, let `f : P → P′`, `g : Q → Q′`,
 `e : P ≅ Q` and `e′ : P′ ≅ Q′` be module maps/isomorphisms at height

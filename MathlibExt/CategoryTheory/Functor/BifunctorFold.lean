@@ -121,10 +121,21 @@ agrees with first folding `f` along `Ms` and then folding that morphism
 along `Ns`, after the source and target objects are identified by the
 append formula for the fold. -/
 theorem map_append {P Q : C} (f : P ⟶ Q) (Ms Ns : List D) :
-    HEq (map F f (Ms ++ Ns)) (map F (map F f Ms) Ns) := by
+    map F f (Ms ++ Ns) ≫ eqToHom (obj_append F Q Ms Ns) =
+      eqToHom (obj_append F P Ms Ns) ≫ map F (map F f Ms) Ns := by
   induction Ms generalizing P Q with
-  | nil => exact HEq.rfl
+  | nil =>
+    change map F f Ns ≫ 𝟙 _ = 𝟙 _ ≫ map F f Ns
+    simp only [Category.comp_id, Category.id_comp]
   | cons M Ms ih => exact ih ((F.map f).app M)
+
+/-- Changing the factor list by equality commutes with every folded prefix map. -/
+@[reassoc]
+theorem map_eqToHom {P Q : C} (f : P ⟶ Q) {Ms Ns : List D} (h : Ms = Ns) :
+    map F f Ms ≫ eqToHom (congrArg (obj F Q) h) =
+      eqToHom (congrArg (obj F P) h) ≫ map F f Ns := by
+  cases h
+  simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
 
 /-- Let `F : C ⥤ D ⥤ C` be a bifunctor, `e : P ≅ Q` an isomorphism,
 and `M`, `N` ordered families in `D` indexed by `Fin n`. Isomorphisms
@@ -134,13 +145,31 @@ their index order, and for `n = 0` the isomorphism is `e`. -/
 def iso (F : C ⥤ D ⥤ C) :
     ∀ {n : ℕ} {P Q : C} (_e : P ≅ Q) (M N : Fin n → D) (_h : ∀ j, M j ≅ N j),
       obj F P (List.ofFn M) ≅ obj F Q (List.ofFn N)
-  | 0, P, Q, e, M, N, h => by
-      simpa only [List.ofFn_zero, obj] using e
-  | n + 1, P, Q, e, M, N, h => by
-      simpa only [List.ofFn_succ, obj, Functor.uncurry] using
-        (iso F ((Functor.uncurry.obj F).mapIso (Iso.prod e (h 0)))
-          (fun j : Fin n => M j.succ) (fun j : Fin n => N j.succ)
-          (fun j : Fin n => h j.succ))
+  | 0, P, Q, e, M, N, h =>
+      eqToIso (congrArg (obj F P) (List.ofFn_zero (f := M))) ≪≫ e ≪≫
+        (eqToIso (congrArg (obj F Q) (List.ofFn_zero (f := N)))).symm
+  | n + 1, P, Q, e, M, N, h =>
+      eqToIso (congrArg (obj F P) (List.ofFn_succ (f := M))) ≪≫
+        iso F ((Functor.uncurry.obj F).mapIso (Iso.prod e (h 0)))
+          (Fin.tail M) (Fin.tail N) (fun j => h j.succ) ≪≫
+        (eqToIso (congrArg (obj F Q) (List.ofFn_succ (f := N)))).symm
+
+/-- The empty finite-family comparison is the prefix isomorphism with explicit transports. -/
+@[simp]
+theorem iso_zero {P Q : C} (e : P ≅ Q) (M N : Fin 0 → D) (h : ∀ j, M j ≅ N j) :
+    iso F e M N h =
+      eqToIso (congrArg (obj F P) (List.ofFn_zero (f := M))) ≪≫ e ≪≫
+        (eqToIso (congrArg (obj F Q) (List.ofFn_zero (f := N)))).symm := rfl
+
+/-- At a successor, transport the lists and recurse on the tail using the binary comparison. -/
+@[simp]
+theorem iso_succ {n : ℕ} {P Q : C} (e : P ≅ Q) (M N : Fin (n + 1) → D)
+    (h : ∀ j, M j ≅ N j) :
+    iso F e M N h =
+      eqToIso (congrArg (obj F P) (List.ofFn_succ (f := M))) ≪≫
+        iso F ((Functor.uncurry.obj F).mapIso (Iso.prod e (h 0)))
+          (Fin.tail M) (Fin.tail N) (fun j => h j.succ) ≪≫
+        (eqToIso (congrArg (obj F Q) (List.ofFn_succ (f := N)))).symm := rfl
 
 private theorem factorIso_hom {P Q : C} {M N : D} (e : P ≅ Q) (h : M ≅ N) :
     ((Functor.uncurry.obj F).mapIso (Iso.prod e h)).hom =
@@ -172,32 +201,30 @@ private theorem factorIso_square {P Q P' Q' : C} {M N : D}
     _ = ((F.map e.hom).app M ≫ (F.obj Q).map h.hom) ≫ (F.map g).app N :=
       (Category.assoc _ _ _).symm
 
-private theorem square_of_heq {P Q P' Q' R S R' S' : C}
-    (hP : P = R) (hQ : Q = S) (hP' : P' = R') (hQ' : Q' = S')
-    (f : P ⟶ P') (g : Q ⟶ Q') (e : P ≅ Q) (e' : P' ≅ Q')
-    (a : R ⟶ R') (b : S ⟶ S') (u : R ≅ S) (u' : R' ≅ S')
-    (hf : HEq f a) (hg : HEq g b) (he : HEq e u) (he' : HEq e' u')
-    (hsquare : a ≫ u'.hom = u.hom ≫ b) : f ≫ e'.hom = e.hom ≫ g := by
-  have hehom : HEq e.hom u.hom := by
-    cases hP
-    cases hQ
-    exact heq_of_eq (congrArg Iso.hom (eq_of_heq he))
-  have hehom' : HEq e'.hom u'.hom := by
-    cases hP'
-    cases hQ'
-    exact heq_of_eq (congrArg Iso.hom (eq_of_heq he'))
-  have hfConj : f = (eqToIso hP.symm).homCongr (eqToIso hP'.symm) a :=
-    (conj_eqToHom_iff_heq f a hP hP').2 hf
-  have hgConj : g = (eqToIso hQ.symm).homCongr (eqToIso hQ'.symm) b :=
-    (conj_eqToHom_iff_heq g b hQ hQ').2 hg
-  have heConj : e.hom = (eqToIso hP.symm).homCongr (eqToIso hQ.symm) u.hom :=
-    (conj_eqToHom_iff_heq e.hom u.hom hP hQ).2 hehom
-  have heConj' : e'.hom = (eqToIso hP'.symm).homCongr (eqToIso hQ'.symm) u'.hom :=
-    (conj_eqToHom_iff_heq e'.hom u'.hom hP' hQ').2 hehom'
+private theorem square_transport {P Q P' Q' R S R' S' : C}
+    (eP : P ≅ R) (eQ : Q ≅ S) (eP' : P' ≅ R') (eQ' : Q' ≅ S')
+    (f : P ⟶ P') (g : Q ⟶ Q') (a : R ⟶ R') (b : S ⟶ S')
+    (u : R ≅ S) (u' : R' ≅ S')
+    (hf : f ≫ eP'.hom = eP.hom ≫ a) (hg : g ≫ eQ'.hom = eQ.hom ≫ b)
+    (hsquare : a ≫ u'.hom = u.hom ≫ b) :
+    f ≫ (eP' ≪≫ u' ≪≫ eQ'.symm).hom =
+      (eP ≪≫ u ≪≫ eQ.symm).hom ≫ g := by
+  have hf' : eP.hom ≫ a ≫ eP'.inv = f := by
+    calc
+      _ = (eP.hom ≫ a) ≫ eP'.inv := (Category.assoc _ _ _).symm
+      _ = (f ≫ eP'.hom) ≫ eP'.inv := congrArg (fun t => t ≫ eP'.inv) hf.symm
+      _ = f := by simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have hg' : eQ.hom ≫ b ≫ eQ'.inv = g := by
+    calc
+      _ = (eQ.hom ≫ b) ≫ eQ'.inv := (Category.assoc _ _ _).symm
+      _ = (g ≫ eQ'.hom) ≫ eQ'.inv := congrArg (fun t => t ≫ eQ'.inv) hg.symm
+      _ = g := by simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have sq : CommSq a u.hom u'.hom b := ⟨hsquare⟩
-  have transported := sq.homCongr (eqToIso hP.symm) (eqToIso hP'.symm)
-    (eqToIso hQ.symm) (eqToIso hQ'.symm)
-  simpa only [← hfConj, ← hgConj, ← heConj, ← heConj'] using transported.w
+  have ht := (sq.homCongr eP.symm eP'.symm eQ.symm eQ'.symm).w
+  change (eP.hom ≫ a ≫ eP'.inv) ≫ (eP'.hom ≫ u'.hom ≫ eQ'.inv) =
+    (eP.hom ≫ u.hom ≫ eQ.inv) ≫ (eQ.hom ≫ b ≫ eQ'.inv) at ht
+  rw [hf', hg'] at ht
+  simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc] using ht
 
 /-- For a bifunctor `F : C ⥤ D ⥤ C`, let `f : P → P′`, `g : Q → Q′`,
 `e : P ≅ Q` and `e′ : P′ ≅ Q′` satisfy `f ≫ e′.hom = e.hom ≫ g`.
@@ -213,62 +240,37 @@ theorem iso_naturality {n : ℕ} {P Q P' Q' : C}
       (iso F e M N h).hom ≫ map F g (List.ofFn N) := by
   induction n generalizing P Q P' Q' with
   | zero =>
-      have hP : obj F P (List.ofFn M) = P := by rw [List.ofFn_zero]; rfl
-      have hP' : obj F P' (List.ofFn M) = P' := by rw [List.ofFn_zero]; rfl
-      have hQ : obj F Q (List.ofFn N) = Q := by rw [List.ofFn_zero]; rfl
-      have hQ' : obj F Q' (List.ofFn N) = Q' := by rw [List.ofFn_zero]; rfl
-      have hf : HEq (map F f (List.ofFn M)) f :=
-        Eq.ndrec (motive := fun xs => HEq (map F f (List.ofFn M)) (map F f xs))
-          HEq.rfl (List.ofFn_zero (f := M))
-      have hg : HEq (map F g (List.ofFn N)) g :=
-        Eq.ndrec (motive := fun xs => HEq (map F g (List.ofFn N)) (map F g xs))
-          HEq.rfl (List.ofFn_zero (f := N))
-      have he : HEq (iso F e M N h) e := by
-        simp only [iso, Eq.mpr, eqRec_heq_iff, _root_.id]
-        exact HEq.rfl
-      have he' : HEq (iso F e' M N h) e' := by
-        simp only [iso, Eq.mpr, eqRec_heq_iff, _root_.id]
-        exact HEq.rfl
-      exact square_of_heq hP hQ hP' hQ'
-        (map F f (List.ofFn M)) (map F g (List.ofFn N))
-        (iso F e M N h) (iso F e' M N h) f g e e' hf hg he he' hprefix
+    let eP := eqToIso (congrArg (obj F P) (List.ofFn_zero (f := M)))
+    let eQ := eqToIso (congrArg (obj F Q) (List.ofFn_zero (f := N)))
+    let eP' := eqToIso (congrArg (obj F P') (List.ofFn_zero (f := M)))
+    let eQ' := eqToIso (congrArg (obj F Q') (List.ofFn_zero (f := N)))
+    have hf : map F f (List.ofFn M) ≫ eP'.hom = eP.hom ≫ f :=
+      map_eqToHom F f (List.ofFn_zero (f := M))
+    have hg : map F g (List.ofFn N) ≫ eQ'.hom = eQ.hom ≫ g :=
+      map_eqToHom F g (List.ofFn_zero (f := N))
+    simpa only [iso_zero, eP, eQ, eP', eQ'] using
+      square_transport eP eQ eP' eQ' (map F f (List.ofFn M))
+        (map F g (List.ofFn N)) f g e e' hf hg hprefix
   | succ n ih =>
-      let Mt := fun j : Fin n => M j.succ
-      let Nt := fun j : Fin n => N j.succ
-      let ht := fun j : Fin n => h j.succ
-      let a := (F.map f).app (M 0)
-      let b := (F.map g).app (N 0)
-      let u := (Functor.uncurry.obj F).mapIso (Iso.prod e (h 0))
-      let u' := (Functor.uncurry.obj F).mapIso (Iso.prod e' (h 0))
-      have hP : obj F P (List.ofFn M) =
-          obj F ((F.obj P).obj (M 0)) (List.ofFn Mt) := by
-        rw [List.ofFn_succ]; rfl
-      have hP' : obj F P' (List.ofFn M) =
-          obj F ((F.obj P').obj (M 0)) (List.ofFn Mt) := by
-        rw [List.ofFn_succ]; rfl
-      have hQ : obj F Q (List.ofFn N) =
-          obj F ((F.obj Q).obj (N 0)) (List.ofFn Nt) := by
-        rw [List.ofFn_succ]; rfl
-      have hQ' : obj F Q' (List.ofFn N) =
-          obj F ((F.obj Q').obj (N 0)) (List.ofFn Nt) := by
-        rw [List.ofFn_succ]; rfl
-      have hf : HEq (map F f (List.ofFn M)) (map F a (List.ofFn Mt)) :=
-        Eq.ndrec (motive := fun xs => HEq (map F f (List.ofFn M)) (map F f xs))
-          HEq.rfl (List.ofFn_succ (f := M))
-      have hg : HEq (map F g (List.ofFn N)) (map F b (List.ofFn Nt)) :=
-        Eq.ndrec (motive := fun xs => HEq (map F g (List.ofFn N)) (map F g xs))
-          HEq.rfl (List.ofFn_succ (f := N))
-      have he : HEq (iso F e M N h) (iso F u Mt Nt ht) := by
-        simp only [iso, Eq.mpr, eqRec_heq_iff, _root_.id]
-        exact HEq.rfl
-      have he' : HEq (iso F e' M N h) (iso F u' Mt Nt ht) := by
-        simp only [iso, Eq.mpr, eqRec_heq_iff, _root_.id]
-        exact HEq.rfl
-      have hrecursive := ih a b u u' Mt Nt ht (factorIso_square F f g e e' (h 0) hprefix)
-      exact square_of_heq hP hQ hP' hQ'
-        (map F f (List.ofFn M)) (map F g (List.ofFn N))
-        (iso F e M N h) (iso F e' M N h)
-        (map F a (List.ofFn Mt)) (map F b (List.ofFn Nt))
-        (iso F u Mt Nt ht) (iso F u' Mt Nt ht) hf hg he he' hrecursive
+    let Mt := Fin.tail M
+    let Nt := Fin.tail N
+    let ht := fun j : Fin n => h j.succ
+    let a := (F.map f).app (M 0)
+    let b := (F.map g).app (N 0)
+    let u := (Functor.uncurry.obj F).mapIso (Iso.prod e (h 0))
+    let u' := (Functor.uncurry.obj F).mapIso (Iso.prod e' (h 0))
+    let eP := eqToIso (congrArg (obj F P) (List.ofFn_succ (f := M)))
+    let eQ := eqToIso (congrArg (obj F Q) (List.ofFn_succ (f := N)))
+    let eP' := eqToIso (congrArg (obj F P') (List.ofFn_succ (f := M)))
+    let eQ' := eqToIso (congrArg (obj F Q') (List.ofFn_succ (f := N)))
+    have hf : map F f (List.ofFn M) ≫ eP'.hom = eP.hom ≫ map F a (List.ofFn Mt) :=
+      map_eqToHom F f (List.ofFn_succ (f := M))
+    have hg : map F g (List.ofFn N) ≫ eQ'.hom = eQ.hom ≫ map F b (List.ofFn Nt) :=
+      map_eqToHom F g (List.ofFn_succ (f := N))
+    have hs := ih a b u u' Mt Nt ht (factorIso_square F f g e e' (h 0) hprefix)
+    simpa only [iso_succ, eP, eQ, eP', eQ', Mt, Nt, ht, a, b, u, u'] using
+      square_transport eP eQ eP' eQ' (map F f (List.ofFn M))
+        (map F g (List.ofFn N)) (map F a (List.ofFn Mt)) (map F b (List.ofFn Nt))
+        (iso F u Mt Nt ht) (iso F u' Mt Nt ht) hf hg hs
 
 end CategoryTheory.Functor.BifunctorFold

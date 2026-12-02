@@ -49,8 +49,8 @@ private lemma nullHomotopicMap'_hom_eq
       h.hom := by
     funext i j
     by_cases hij : c.Rel j i
-    · simp only [dif_pos hij]
-    · rw [dif_neg hij, h.zero i j hij]
+    · simp only [dite_eq_left hij]
+    · rw [dite_eq_right hij, h.zero i j hij]
   rw [nullHomotopicMap', hs]
   apply HomologicalComplex.hom_ext
   intro i
@@ -144,18 +144,5 @@ theorem injective_of_id_homotopic_zero {I : HomologicalComplex C c}
         ((h.compLeft g).trans (Homotopy.ofEq (by simp)))
     exact ⟨hg.injectiveExtension m, hg.comp_injectiveExtension m⟩
 
-/-- In an abelian category, a contractible complex of any given shape
-with projective terms is projective in the category of complexes of that
-shape. Contractibility means that its identity is homotopic to zero. -/
-theorem Contractible.projective {P : HomologicalComplex C c}
-    [∀ i, Projective (P.X i)] (h : Nonempty (Homotopy (𝟙 P) 0)) : Projective P :=
-  projective_of_id_homotopic_zero h.some
-
-/-- In an abelian category, a contractible complex of any given shape
-with injective terms is injective in the category of complexes of that
-shape. Contractibility means that its identity is homotopic to zero. -/
-theorem Contractible.injective {I : HomologicalComplex C c}
-    [∀ i, Injective (I.X i)] (h : Nonempty (Homotopy (𝟙 I) 0)) : Injective I :=
-  injective_of_id_homotopic_zero h.some
 
 end HomologicalComplex

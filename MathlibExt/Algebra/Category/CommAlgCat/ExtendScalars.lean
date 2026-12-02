@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- SOURCE-ONLY PROPOSAL. Native Lean verification is UNEXECUTED.
 module
 
 public import MathlibExt.Algebra.Category.CommAlgCat.RestrictScalars
@@ -145,8 +144,7 @@ def extendRestrictScalarsCounit (f : R →+* S) :
     change l = t
     apply AlgHom.ext
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => exact l.map_zero.trans t.map_zero.symm
+    induction z using TensorProduct.inductionOn with
     | tmul s b =>
       change algebraMap S C s * g.hom b = g.hom (algebraMap S B s * b)
       exact (congrArg (fun a => a * g.hom b) (g.hom.commutes s).symm).trans

@@ -10,3 +10,5 @@
 - [Steady throughput of a rework loop](steady-throughput-of-a-rework-loop.md)
 - [Resource intensity of two biomass-separation routes](resource-intensity-of-two-biomass-separation-routes.md)
 - [Optimal biorefinery configuration](optimal-biorefinery-configuration.md)
+- [Species balances of variable-volume reactors](species-balances-of-variable-volume-reactors/README.md)
+- [Species balance of a finite flowsheet](species-balance-of-a-finite-flowsheet/README.md)

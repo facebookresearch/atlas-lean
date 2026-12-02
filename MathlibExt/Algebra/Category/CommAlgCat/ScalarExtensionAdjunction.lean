@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- SOURCE-ONLY PROPOSAL. Native verification is UNEXECUTED.
 module
 
 public import MathlibExt.Algebra.Category.CommAlgCat.ExtendScalars
@@ -57,8 +56,7 @@ def extendRestrictScalarsAdj :
     apply AlgHom.ext
     intro z
     change e z = z
-    induction z using TensorProduct.induction_on with
-    | zero => exact e.map_zero
+    induction z using TensorProduct.inductionOn with
     | tmul s a =>
       have hMap := extendScalars_map_tmul.{u, v, w} f
         ((extendScalarsUnit.{u, v, w} f).app A) s a
