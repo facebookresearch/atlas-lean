@@ -17,9 +17,10 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Addition and symmetric weighted sums for Lucas sequences
 
-This module proves $2U_{m+n} = U_m V_n + V_m U_n$ for integers $P, Q$ with $Q \ne 0$ and
-natural numbers $m, n$, where $U = U(P,Q)$ and $V = V(P,Q)$ are the Lucas sequences.
-Both sides satisfy the same recurrence in $n$. The case $n = 1$ follows from
+This module proves the addition formulas for integers $P, Q$ with $Q \ne 0$ and natural indices
+$m, n$, where $U = U(P,Q)$ and $V = V(P,Q)$ are the Lucas sequences:
+$2U_{m+n} = U_m V_n + V_m U_n$ and $2V_{m+n} = V_m V_n + (P^2 - 4Q) U_m U_n$.
+Both sides of each formula satisfy the same recurrence in $n$. The case $n = 1$ follows from
 $V_m = 2U_{m+1} - P U_m$.
 
 For the same parameters, a symmetric real array $T$ and natural numbers $k, m, n$, we also
@@ -40,6 +41,8 @@ $a = P$ and $b = -Q$ with $P, Q$ integral and $Q \ne 0$.
   Article A107, pp. 1–32, Proposition 2.3 (i) (p. 3) gives the doubling formula for nondegenerate
   sequences. Here the doubling formula uses the addition identity and does not need nondegeneracy.
   https://math.colgate.edu/~integers/z107/z107.pdf
+- The proof of `two_mul_lucasV_add` was moved from
+  `LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime`.
 -/
 
 public section
@@ -90,6 +93,29 @@ theorem two_mul_lucasU_add
     rw [show m + (n + 2) = m + n + 2 by omega, lucasU_add_two params (m + n),
       lucasU_add_two params n, hV]
     linear_combination params.p * ih1 - params.q * ih0
+
+/-- **Addition formula for the companion Lucas sequence.** For all integers $P$ and $Q$ with
+$Q \ne 0$ and all natural numbers $m$ and $n$, the Lucas sequences $U_n = U_n(P, Q)$ and
+$V_n = V_n(P, Q)$ satisfy $2V_{m+n} = V_m V_n + (P^2 - 4Q) U_m U_n$. -/
+theorem _root_.MetaMathlibExt.two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
+    2 * lucasV L (m + n) =
+      lucasV L m * lucasV L n + (L.p ^ 2 - 4 * L.q) * lucasU L m * lucasU L n := by
+  induction n using Nat.twoStepInduction with
+  | zero => simp only [lucasU, lucasV, Nat.add_zero]; ring
+  | one =>
+    have h0 := lucasV_eq_two_mul_lucasU_add_one_sub L m
+    have h1 := lucasV_eq_two_mul_lucasU_add_one_sub L (m + 1)
+    have hr := lucasU_add_two L m
+    simp only [lucasU, lucasV]
+    linear_combination 2 * h1 - L.p * h0 + 4 * hr
+  | more n ih0 ih1 =>
+    have hVm : lucasV L (m + n + 2) =
+        L.p * lucasV L (m + n + 1) - L.q * lucasV L (m + n) := rfl
+    have hVn : lucasV L (n + 2) =
+        L.p * lucasV L (n + 1) - L.q * lucasV L n := rfl
+    rw [show m + (n + 1) = m + n + 1 by omega] at ih1
+    rw [show m + (n + 2) = m + n + 2 by omega, hVm, hVn, lucasU_add_two L n]
+    linear_combination L.p * ih1 - L.q * ih0
 
 /-- **Theorem 2** (integer specialization): for a symmetric
 array `T` (`T_{i, j} = T_{j, i}`) and
