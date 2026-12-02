@@ -92,3 +92,32 @@ example (H : Subgroup (ZMod 6)ˣ) (k : ℤ) (A : Subring ℂ) :
     CuspForm.twoCuspLattice 6 H k 2 ⟨3, rfl, 2, 1, by norm_num⟩ A =
       CuspForm.twoCuspLattice 6 H k 2 ⟨3, rfl, 5, 3, by norm_num⟩ A :=
   CuspForm.twoCuspLattice_congr_datum 6 H k 2 _ A _
+
+/-- The stability hypothesis of the diamond operators on `Γ_H` holds for every weight. -/
+example (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (k : ℤ) : CuspForm.StableD M H k :=
+  CuspForm.stableD M H k
+
+open scoped ModularForm in
+/-- So the diamond operator on `Γ₁(M)`, as `Γ_H` for `H = ⊥`, is slashing by a lift of the unit. -/
+example (M : ℕ) [NeZero M] (k : ℤ) (d : (ZMod M)ˣ)
+    (f : CuspForm (CongruenceSubgroup.GammaH M (⊥ : Subgroup (ZMod M)ˣ)) k) :
+    ⇑(CuspForm.diamondLinH k d f) =
+      ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (CuspForm.gammaLift M d : SL(2, ℤ)) :
+        GL (Fin 2) ℝ)) :=
+  CuspForm.coe_diamondLinH_apply_eq_slash k d f
+
+open scoped ModularForm in
+/-- Slashing a cusp form on `Γ₁(M)` by an element of `Γ₀(M)` gives a cusp form on `Γ₁(M)`. -/
+example (M : ℕ) (k : ℤ) (f : CuspForm (CongruenceSubgroup.Gamma1 M) k)
+    (γ : CongruenceSubgroup.Gamma0 M) :
+    ∃ g : CuspForm (CongruenceSubgroup.Gamma1 M) k,
+      ⇑g = ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (γ : SL(2, ℤ)) : GL (Fin 2) ℝ)) :=
+  CuspForm.exists_coe_eq_slash_of_mem_Gamma0 f γ
+
+open scoped ModularForm in
+/-- Slashing a cusp form on `Γ_H` by an element of `Γ₀(M)` gives a cusp form on `Γ_H`. -/
+example (M : ℕ) (H : Subgroup (ZMod M)ˣ) (k : ℤ)
+    (f : CuspForm (CongruenceSubgroup.GammaH M H) k) (σ : CongruenceSubgroup.Gamma0 M) :
+    ∃ F : CuspForm (CongruenceSubgroup.GammaH M H) k,
+      ⇑F = ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (σ : SL(2, ℤ)) : GL (Fin 2) ℝ)) :=
+  CuspForm.exists_gammaH_coe_eq_slash_of_mem_Gamma0 f σ
