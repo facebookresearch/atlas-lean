@@ -21,6 +21,7 @@ hypotheses. For supercritical growth, compute the growth factor and the orbit no
 
 open MeasureTheory
 open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
+open Domains.Biology.Epidemiology.NextGenerationOperator (exists_nonneg_unbounded_of_one_lt)
 
 private abbrev Point := PUnit.{1}
 

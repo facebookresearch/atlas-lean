@@ -21,7 +21,8 @@ essentially bounded and `S a` integrable. If the bounded real operator `K` on `L
 everywhere by `K φ = S a ∫ b φ` for every `φ`, its Gelfand radius is `∫ b S a`.
 
 If a bounded real operator on `L¹` is positive and its Gelfand radius exceeds one, there is a
-nonnegative input whose orbit under its powers is unbounded in norm.
+single nonnegative input whose orbit under its powers is unbounded in norm. This strengthens the
+assertion on p. 367, which allows both the input and the generation to vary with the desired size.
 
 ## References
 
@@ -63,44 +64,8 @@ def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
 /-- **Order characterization of positivity.** A bounded real operator on `L¹` is positive
 if and only if it is monotone. -/
 theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
-    IsPositive K ↔ Monotone K := by
-  constructor
-  · intro h x y hxy
-    have hsub := h (y - x) (sub_nonneg.mpr hxy)
-    rwa [map_sub, sub_nonneg] at hsub
-  · intro h x hx
-    simpa only [map_zero] using h hx
-
-/-- **Supercritical growth** (Diekmann, Heesterbeek and Metz 1990, p. 367): for a positive
-next-generation operator with `R₀ > 1`, some nonnegative infective distribution `φ` has
-unbounded generation sizes `‖K^m φ‖`. -/
-theorem exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
-    (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
-    ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖) := by
-  by_contra! hbounded
-  have hmono : Monotone K := (isPositive_iff_monotone K).mp hpos
-  have hpow (m : ℕ) : Monotone (fun φ : Lp ℝ 1 μ => (K ^ m) φ) := by
-    induction m with
-    | zero =>
-      intro x y hxy
-      simpa only [pow_zero, one_apply_eq_self] using hxy
-    | succ m hm =>
-      intro x y hxy
-      simpa only [pow_succ', mul_apply_eq_comp] using hmono (hm hxy)
-  have hpointwise (φ : Lp ℝ 1 μ) : ∃ C : ℝ, ∀ m : ℕ, ‖(K ^ m) φ‖ ≤ C := by
-    obtain ⟨C, hC⟩ := hbounded |φ| (abs_nonneg φ)
-    refine ⟨C, fun m => ?_⟩
-    have hle : |(K ^ m) φ| ≤ (K ^ m) |φ| := by
-      apply abs_le'.2
-      exact ⟨hpow m (le_abs_self φ), by simpa only [map_neg] using hpow m (neg_le_abs φ)⟩
-    exact (norm_le_norm_of_abs_le_abs (hle.trans (le_abs_self _))).trans
-      (hC (Set.mem_range_self m))
-  obtain ⟨C, hC⟩ := banach_steinhaus (g := fun m : ℕ => K ^ m) hpointwise
-  have hr : gelfandRadius K ≤ 1 :=
-    gelfandRadius_le_of_bound zero_le_one (C := C) fun m => by
-      simpa only [one_pow, mul_one] using hC m
-  rw [generationGrowth_eq_gelfandRadius] at hK
-  exact (not_lt_of_ge hr) hK
+    IsPositive K ↔ Monotone K :=
+  (monotone_iff_map_nonneg K).symm
 
 /-- **`R₀` for a separable kernel** (Diekmann, Heesterbeek and Metz 1990, Section 3.1,
 Eqs. (3.1)–(3.3)). Let `a, b, S ≥ 0` be measurable with `b` essentially bounded and `S a`
@@ -176,3 +141,44 @@ theorem generationGrowth_eq_integral_of_separable (a b S : Ω → ℝ)
     simpa only [pow_two] using hr)
 
 end WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
+
+namespace Domains.Biology.Epidemiology.NextGenerationOperator
+
+open MeasureTheory
+open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+
+/-- **Supercritical growth from a fixed input.** For a positive next-generation operator with
+`R₀ > 1`, a single nonnegative infective distribution `φ` has unbounded generation sizes
+`‖K^m φ‖`. This strengthens Diekmann, Heesterbeek and Metz (1990, p. 367), where both the input
+and the generation may depend on the desired size. -/
+theorem exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
+    (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
+    ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖) := by
+  by_contra! hbounded
+  have hmono : Monotone K := (isPositive_iff_monotone K).mp hpos
+  have hpow (m : ℕ) : Monotone (fun φ : Lp ℝ 1 μ => (K ^ m) φ) := by
+    induction m with
+    | zero =>
+      intro x y hxy
+      simpa only [pow_zero, one_apply_eq_self] using hxy
+    | succ m hm =>
+      intro x y hxy
+      simpa only [pow_succ', mul_apply_eq_comp] using hmono (hm hxy)
+  have hpointwise (φ : Lp ℝ 1 μ) : ∃ C : ℝ, ∀ m : ℕ, ‖(K ^ m) φ‖ ≤ C := by
+    obtain ⟨C, hC⟩ := hbounded |φ| (abs_nonneg φ)
+    refine ⟨C, fun m => ?_⟩
+    have hle : |(K ^ m) φ| ≤ (K ^ m) |φ| := by
+      apply abs_le'.2
+      exact ⟨hpow m (le_abs_self φ), by simpa only [map_neg] using hpow m (neg_le_abs φ)⟩
+    exact (norm_le_norm_of_abs_le_abs (hle.trans (le_abs_self _))).trans
+      (hC (Set.mem_range_self m))
+  obtain ⟨C, hC⟩ := banach_steinhaus (g := fun m : ℕ => K ^ m) hpointwise
+  have hr : gelfandRadius K ≤ 1 :=
+    gelfandRadius_le_of_bound zero_le_one (C := C) fun m => by
+      simpa only [one_pow, mul_one] using hC m
+  rw [generationGrowth_eq_gelfandRadius] at hK
+  exact (not_lt_of_ge hr) hK
+
+end Domains.Biology.Epidemiology.NextGenerationOperator
