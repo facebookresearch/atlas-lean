@@ -66,22 +66,6 @@ public theorem_wanted oddProductBlock_congr_initial_segment
         (2 ^ (m - 1 - d))
 
 /--
-**A 2-adic limit of the odd parts of $(2^e)!$.** There is a 2-adic integer $z \in \mathbb{Z}_2$
-such that $z \equiv \operatorname{od}((2^{e-1})!) \pmod{2^e}$ in $\mathbb{Z}_2$ for every natural
-number $e \ge 3$, where $\operatorname{od}(n)$ is the odd part of $n$.
-
-The congruences start at $e = 3$: the one for $e = 2$, $z \equiv 1 \pmod 4$, contradicts the
-one for $e = 3$, $z \equiv 3 \pmod 8$.
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Corollary 8.
--/
-public theorem_wanted exists_twoAdic_oddPart_factorial_limit :
-    ∃ z : ℤ_[2], ∀ e : ℕ, 3 ≤ e →
-      (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2])
-
-
-/--
 **Powers of shifted products over the odd numbers below $2^e$.** For all integers $A$ and $B$ and
 all natural numbers $j$ and $e$ with $e \ge 2$, let $S_e$ be the set of odd integers $i$ with
 $1 \le i < 2^e$. Then
