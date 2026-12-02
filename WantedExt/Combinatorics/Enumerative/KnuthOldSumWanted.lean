@@ -564,7 +564,6 @@ public theorem_wanted sum_gammaBinom_of_poly_identity (s n m r : ℕ) (f g : ℕ
         g (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
           (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
 
-
 /-! ## Polynomial identities -/
 
 /-- **Polynomial identity for reciprocal generalized binomial coefficients.** For every natural
