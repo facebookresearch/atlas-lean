@@ -24,22 +24,23 @@ end symbol `⊣` (`Sym.start` and `Sym.stop`), which are not letters, and
 
 * `dictionary` is the dictionary `D`: the substrings `d` of `#T⊣^w` with exactly one proper
   prefix in `E′`, exactly one proper suffix in `E′`, and no other occurrence of an element of
-  `E′`. Condition 4 counts occurrences: read for strings, it would admit `#aa` for `w = 1`,
-  `E = {a}` and `T = aab` (the string `a` is its proper suffix as well as an inner substring),
-  and then `#a` and `#aa` would both lie in `S`.
+  `E′`. The last condition counts occurrences: read for strings, it would admit `#aa` for
+  `w = 1`, `E = {a}` and `T = aab` (the string `a` is its proper suffix and also occurs inside
+  it), and then `#a` and `#aa` would both lie in `S`, which would not be prefix-free.
 * `suffixSet` is the set `S` of the suffixes of length greater than `w` of elements of `D`.
 * `prefixMap` is the map `f` that sends a string to the least element of `S` that is a prefix
   of it.
 * `parse` is the parse `P`: the ranks in `D` of the elements of `D` occurring in `#T⊣^w`, from
   left to right.
 
-`mem_dictionary_iff` shows that the elements of `D` are the substrings of `#T⊣^w` that run from
-the start of an occurrence of an element of `E′` to the end of the next one, for `0 < w` and
-every element of `E` of length `w`. Under the same two hypotheses `prefixFreeParse_lemmas` proves
-Lemmas 1–5 of the source and that consecutive occurrences of elements of `D` overlap in exactly
-`w` symbols; Lemmas 2, 4 and 5 compare strings lexicographically for a linear order on the
-symbols, and Lemma 5 also assumes `#` and `⊣` smaller than every letter. The relative order of
-`#` and `⊣` is arbitrary. No running time, scan or workspace bound is claimed.
+For `0 < w` and every element of `E` of length `w`, `mem_dictionary_iff` shows that the elements
+of `D` are the substrings of `#T⊣^w` that run from the start of an occurrence of an element of
+`E′` to the end of the next one. Under these two hypotheses, for a linear order on the symbols in
+which `#` and `⊣` are smaller than every letter, in either order, `prefixFreeParse_lemmas` proves
+Lemmas 1–5 of the source, with `<` the lexicographic order, and that consecutive occurrences of
+elements of `D` overlap in exactly `w` symbols. Of these, only Lemma 5 uses that `#` and `⊣` are
+smallest, and Lemmas 1 and 3 use no order. No running time, single-scan or workspace bound is
+claimed.
 
 C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, *Prefix-free parsing for
 building big BWTs*, Algorithms for Molecular Biology 14 (2019), 13, Section "Theory of prefix
@@ -129,7 +130,7 @@ def IsPhrase (w : ℕ) (E : Set (List α)) (d : List (Sym α)) : Prop :=
     ∀ k' < d.length, d.take k' ∈ triggers w E → k' = k) ∧
   (∃ k < d.length, d.drop (k + 1) ∈ triggers w E ∧
     ∀ k' < d.length, d.drop (k' + 1) ∈ triggers w E → k' = k) ∧
-  ∀ i < d.length, ∀ j ≤ d.length, i < j → (d.drop i).take (j - i) ∈ triggers w E →
+  ∀ i < d.length, ∀ j ≤ d.length, i ≤ j → (d.drop i).take (j - i) ∈ triggers w E →
     (i = 0 ∧ j < d.length) ∨ (0 < i ∧ j = d.length)
 
 instance decidableIsPhrase [DecidableEq α] (w : ℕ) (E : Set (List α))
@@ -137,10 +138,10 @@ instance decidableIsPhrase [DecidableEq α] (w : ℕ) (E : Set (List α))
   @instDecidableAnd _ _ inferInstance <| @instDecidableAnd _ _ inferInstance <|
     @Nat.decidableBallLT _ _ fun _ _ => @Nat.decidableBallLE _ _ fun _ _ => inferInstance
 
-/-- **Dictionary of a prefix-free parse.** Let $w$ be a natural number, $E$ a set of strings over
-an alphabet $\alpha$ and $T$ a text over $\alpha$, and let $E' = E \cup \{\#, \dashv^w\}$, where
-$\#$ and $\dashv$ are two symbols that are not letters. The dictionary $D$ is the set of all
-strings $d$ such that
+/-- **Dictionary of the prefix-free parse of a text.** Let $w$ be a natural number, $E$ a set of
+strings over an alphabet $\alpha$ and $T$ a text over $\alpha$, and let
+$E' = E \cup \{\#, \dashv^w\}$, where $\#$ and $\dashv$ are two symbols that are not letters.
+The dictionary $D$ is the set of all strings $d$ such that
 1. $d$ is a substring of $\# T \dashv^w$;
 2. exactly one proper prefix of $d$ is in $E'$;
 3. exactly one proper suffix of $d$ is in $E'$;
@@ -153,10 +154,10 @@ def dictionary [DecidableEq α] (w : ℕ) (E : Set (List α)) [DecidablePred (·
     (T : List α) : Finset (List (Sym α)) :=
   ((padded w T).tails.flatMap List.inits).toFinset.filter (IsPhrase w E)
 
-/-- **Dictionary suffixes of a prefix-free parse.** For a natural number $w$, a set $E$ of strings
-over an alphabet $\alpha$ and a text $T$ over $\alpha$, the set $S$ of the suffixes of length
-greater than $w$ of the elements of the dictionary of $T$ for the window length $w$ and the
-trigger strings $E$.
+/-- **Dictionary suffixes of the prefix-free parse of a text.** For a natural number $w$, a set
+$E$ of strings over an alphabet $\alpha$ and a text $T$ over $\alpha$, the set $S$ of the
+suffixes of length greater than $w$ of the elements of the dictionary of $T$ for the window
+length $w$ and the trigger strings $E$.
 
 Source: C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, "Prefix-free
 parsing for building big BWTs", Algorithms for Molecular Biology 14 (2019), 13, Section "Theory
@@ -169,11 +170,12 @@ section Order
 
 variable [DecidableEq α] [LinearOrder (Sym α)]
 
-/-- **Prefix map of a prefix-free parse.** Fix a natural number $w$, a set $E$ of strings over an
-alphabet $\alpha$, a text $T$ over $\alpha$, and a linear order on the letters together with the
-symbols $\#$ and $\dashv$; strings are compared lexicographically. The prefix map $f$ sends a
-string $x$ to the least element of the set $S$ of dictionary suffixes of $T$ for $w$ and $E$
-that is a prefix of $x$, and to the empty string if no element of $S$ is a prefix of $x$.
+/-- **Prefix map of the prefix-free parse of a text.** Fix a natural number $w$, a set $E$ of
+strings over an alphabet $\alpha$, a text $T$ over $\alpha$, and a linear order on the letters
+together with the symbols $\#$ and $\dashv$; strings are compared lexicographically. The prefix
+map $f$ sends a string $x$ to the least element of the set $S$ of dictionary suffixes of $T$ for
+$w$ and $E$ that is a prefix of $x$, and to the empty string if no element of $S$ is a prefix of
+$x$.
 
 Source: C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, "Prefix-free
 parsing for building big BWTs", Algorithms for Molecular Biology 14 (2019), 13, Section "Theory
@@ -182,12 +184,12 @@ def prefixMap (w : ℕ) (E : Set (List α)) [DecidablePred (· ∈ E)] (T : List
     (x : List (Sym α)) : List (Sym α) :=
   (((suffixSet w E T).sort).find? fun s => s <+: x).getD []
 
-/-- **Parse of a prefix-free parse.** Fix a natural number $w$, a set $E$ of strings over an
-alphabet $\alpha$, a text $T$ over $\alpha$, and a linear order on the letters together with the
-symbols $\#$ and $\dashv$; strings are compared lexicographically. The parse $P$ lists, for the
-positions $i = 0, 1, \dots$ of $\# T \dashv^w$ from left to right at which an element of the
-dictionary $D$ of $T$ for $w$ and $E$ occurs, the rank in $D$, counted from $0$, of the least
-element of $D$ occurring at $i$.
+/-- **Phrase ranks of the prefix-free parse of a text.** Fix a natural number $w$, a set $E$ of
+strings over an alphabet $\alpha$, a text $T$ over $\alpha$, and a linear order on the letters
+together with the symbols $\#$ and $\dashv$; strings are compared lexicographically. The parse
+$P$ lists, for the positions $i = 0, 1, \dots$ of $\# T \dashv^w$ from left to right at which
+an element of the dictionary $D$ of $T$ for $w$ and $E$ occurs, the rank in $D$, counted from
+$0$, of the least element of $D$ occurring at $i$.
 
 Source: C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, "Prefix-free
 parsing for building big BWTs", Algorithms for Molecular Biology 14 (2019), 13, Section "Theory
@@ -768,9 +770,11 @@ $E$. Then
    $T[0..n-1] \dashv^w, \dots, T[n-1] \dashv^w, \# T \dashv^w$ in increasing order if and only if
    it is the suffix array of $T \dashv$.
 
-Moreover, at most one element of $D$ occurs at each position of $\# T \dashv^w$, and if elements
-$d$ and $d'$ of $D$ occur at positions $i < i'$ of $\# T \dashv^w$ and no element of $D$ occurs
-strictly between, then $i' + w = i + |d|$: the two occurrences overlap in exactly $w$ symbols.
+Moreover, every element of $D$ lies in $S$, so it is longer than $w$; at most one element of $D$
+occurs at each position of $\# T \dashv^w$; and if elements $d$ and $d'$ of $D$ occur at
+positions $i < i'$ of $\# T \dashv^w$ and no element of $D$ occurs strictly between, then
+$i' + w = i + |d|$: the occurrence of $d'$ starts $w$ symbols before the occurrence of $d$ ends,
+so the two overlap in exactly $w$ symbols.
 
 Source: C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, "Prefix-free
 parsing for building big BWTs", Algorithms for Molecular Biology 14 (2019), 13, Section "Theory
@@ -786,6 +790,7 @@ theorem prefixFreeParse_lemmas (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
     (∀ σ : List ℕ, σ.Perm (List.range (T.length + 1)) →
       ((σ.map (paddedSuffix w T)).Pairwise (· < ·) ↔
         σ = suffixArray (T.map letter ++ [stop]))) ∧
+    (∀ d ∈ dictionary w E T, d ∈ suffixSet w E T) ∧
     (∀ i, ∀ d ∈ dictionary w E T, ∀ d' ∈ dictionary w E T,
       d <+: (padded w T).drop i → d' <+: (padded w T).drop i → d = d') ∧
     (∀ i i', ∀ d ∈ dictionary w E T, ∀ d' ∈ dictionary w E T,
@@ -797,6 +802,7 @@ theorem prefixFreeParse_lemmas (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
     fun x hx hxw s => ?_,
     fun x x' hx hx' hxw hxw' h => lt_of_prefixMap_lt hw hE hx hx' hxw hxw' h,
     fun σ hσ => pairwise_paddedSuffix_iff_eq_suffixArray hstart hstop hσ,
+    fun d hd => mem_suffixSet_of_mem_dictionary hw hE hd,
     fun i d hd d' hd' h h' => eq_of_prefix_of_mem_dictionary hw hE hd hd' h h',
     fun i i' d hd d' hd' h h' hii' hb => add_eq_of_consecutive hw hE hd hd' h h' hii' hb⟩
   obtain ⟨t, ht, huniq⟩ := existsUnique_prefix_mem_suffixSet hw hE hx hxw
