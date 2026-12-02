@@ -66,37 +66,8 @@ end RightTensorProperty
 
 variable (C : Type u) [Category.{v} C] [ModelCategory C] [MonoidalCategory C]
 
-/-- The pushout-product laws for a selected model structure, with no unit
-axiom or tensor-unit cofibrancy included. -/
-structure MonoidalPushoutProductAxiom : Prop where
-  /-- The pushout-product of two cofibrations is a cofibration. -/
-  cofibration_pushoutProduct :
-    PushoutProductLe (cofibrations C) (cofibrations C) (cofibrations C)
-  /-- The pushout-product of a trivial cofibration on the left and a cofibration on the right is a
-trivial cofibration. -/
-  trivial_pushoutProduct_left :
-    PushoutProductLe (trivialCofibrations C) (cofibrations C)
-      (trivialCofibrations C)
-  /-- The pushout-product of a cofibration on the left and a trivial cofibration on the right is a
-trivial cofibration. -/
-  trivial_pushoutProduct_right :
-    PushoutProductLe (cofibrations C) (trivialCofibrations C)
-      (trivialCofibrations C)
 
 variable {C}
-
-/-- The full monoidal model axioms supply their pushout-product part. This
-extraction does not select or compare a unit replacement. -/
-theorem IsClosedSymmetricMonoidalModelCategory.pushoutProductAxiom
-    [SymmetricCategory C] [MonoidalClosed C]
-    [IsClosedSymmetricMonoidalModelCategory C] :
-    MonoidalPushoutProductAxiom C where
-  cofibration_pushoutProduct :=
-    IsClosedSymmetricMonoidalModelCategory.cofibration_pushoutProduct
-  trivial_pushoutProduct_left :=
-    IsClosedSymmetricMonoidalModelCategory.trivial_pushoutProduct_left
-  trivial_pushoutProduct_right :=
-    IsClosedSymmetricMonoidalModelCategory.trivial_pushoutProduct_right
 
 /-- For a selected monoidal model structure in a braided category, the ordinary cofibration
 pushout-product law together with the left-trivial law gives all three pushout-product laws.

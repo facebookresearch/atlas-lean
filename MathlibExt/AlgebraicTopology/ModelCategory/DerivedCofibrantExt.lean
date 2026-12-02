@@ -10,16 +10,17 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua, Codex
 module
 
-public import MathlibExt.AlgebraicTopology.ModelCategory.GeneratedReplacementConstruction
+public import Mathlib.AlgebraicTopology.ModelCategory.Basic
+public import Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant
 public import Mathlib.CategoryTheory.Localization.HasLocalization
 
 /-!
-# Equality of full derived transformations from actual cofibrant representatives
+# Equality of natural transformations from cofibrant representatives
 
-The actual chosen Q counit is weak at every original object. Its image and
-all functor images are invertible. Naturality therefore extends equality on
-the original cofibrant objects to equality of complete derived natural
-transformations, including two, three and four variables.
+In a model category, each initial map factors through a cofibrant object
+by a trivial fibration. Naturality along these individual weak maps extends
+equality on cofibrant representatives to the whole localization. No
+functorial replacement is required, including for several variables.
 -/
 
 @[expose] public section
@@ -32,9 +33,9 @@ noncomputable section
 
 universe u v uD vD
 
-open CategoryTheory
+open CategoryTheory Limits
 
-namespace HomotopicalAlgebra.GeneratedFunctorialReplacements
+namespace HomotopicalAlgebra
 
 variable {C : Type u} [Category.{v} C] [ModelCategory C]
   {D : Type uD} [Category.{vD} D]
@@ -42,51 +43,53 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 local notation "Ho" => MorphismProperty.Localization (weakEquivalences C)
 local notation "π" => MorphismProperty.Q (weakEquivalences C)
 
-/-- The exact chosen weak Q counits extend equality from every original cofibrant source. -/
-theorem natTrans_ext_cofibrant (d : Data (C := C)) {F G : Ho ⥤ D} {τ τ' : F ⟶ G}
+/-- Equality on cofibrant representatives determines a natural transformation
+on the localization. -/
+theorem natTrans_ext_cofibrant {F G : Ho ⥤ D} {τ τ' : F ⟶ G}
     (h : ∀ (X : C) [IsCofibrant X], τ.app ((π).obj X) = τ'.app ((π).obj X)) : τ = τ' := by
   apply Localization.natTrans_ext π (weakEquivalences C)
   intro X
-  let _ : IsCofibrant (d.Q.obj X) := d.q_cofibrant X
-  let qX : d.Q.obj X ⟶ X := d.q.app X
-  let _ : IsIso ((π).map qX) := Localization.inverts π (weakEquivalences C) qX
-    (d.q_trivialFibration X).2
-  apply (cancel_epi (F.map ((π).map qX))).mp
-  rw [τ.naturality, τ'.naturality, h (d.Q.obj X)]
+  let a := MorphismProperty.factorizationData (cofibrations C) (trivialFibrations C)
+    (initial.to X)
+  let : Cofibration a.i := (cofibration_iff a.i).mpr a.hi
+  let : IsCofibrant a.Z :=
+    (isCofibrant_iff_of_isInitial a.i initialIsInitial).mpr inferInstance
+  let : IsIso ((π).map a.p) :=
+    Localization.inverts π (weakEquivalences C) a.p a.hp.2
+  apply (cancel_epi (F.map ((π).map a.p))).mp
+  rw [τ.naturality, τ'.naturality, h a.Z]
 
-/-- Equality on the same two actual cofibrant source objects proves equality of full bifunctor
-maps. -/
-theorem natTrans₂_ext_cofibrant (d : Data (C := C)) {F G : Ho ⥤ Ho ⥤ D} {τ τ' : F ⟶ G}
+/-- Equality on pairs of cofibrant representatives determines a bifunctor transformation. -/
+theorem natTrans₂_ext_cofibrant {F G : Ho ⥤ Ho ⥤ D} {τ τ' : F ⟶ G}
     (h : ∀ (X Y : C) [IsCofibrant X] [IsCofibrant Y],
       (τ.app ((π).obj X)).app ((π).obj Y) = (τ'.app ((π).obj X)).app ((π).obj Y)) : τ = τ' := by
-  apply natTrans_ext_cofibrant d
+  apply natTrans_ext_cofibrant
   intro X _
-  apply natTrans_ext_cofibrant d
+  apply natTrans_ext_cofibrant
   intro Y _
   exact h X Y
 
-/-- The same original counit naturalities extend every three-variable source equality. -/
-theorem natTrans₃_ext_cofibrant (d : Data (C := C)) {F G : Ho ⥤ Ho ⥤ Ho ⥤ D} {τ τ' : F ⟶ G}
+/-- Equality on triples of cofibrant representatives determines a trifunctor transformation. -/
+theorem natTrans₃_ext_cofibrant {F G : Ho ⥤ Ho ⥤ Ho ⥤ D} {τ τ' : F ⟶ G}
     (h : ∀ (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z],
       ((τ.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =
         ((τ'.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)) : τ = τ' := by
-  apply natTrans_ext_cofibrant d
+  apply natTrans_ext_cofibrant
   intro X _
-  apply natTrans₂_ext_cofibrant d
+  apply natTrans₂_ext_cofibrant
   intro Y Z _ _
   exact h X Y Z
 
-/-- Four-variable coherence on actual cofibrant objects is coherence on the whole homotopy
-category. -/
-theorem natTrans₄_ext_cofibrant (d : Data (C := C)) {F G : Ho ⥤ Ho ⥤ Ho ⥤ Ho ⥤ D}
+/-- Equality on four cofibrant representatives determines a four-variable transformation. -/
+theorem natTrans₄_ext_cofibrant {F G : Ho ⥤ Ho ⥤ Ho ⥤ Ho ⥤ D}
     {τ τ' : F ⟶ G}
     (h : ∀ (X Y Z E : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] [IsCofibrant E],
       (((τ.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)).app ((π).obj E) =
         (((τ'.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)).app ((π).obj E)) : τ = τ' := by
-  apply natTrans_ext_cofibrant d
+  apply natTrans_ext_cofibrant
   intro X _
-  apply natTrans₃_ext_cofibrant d
+  apply natTrans₃_ext_cofibrant
   intro Y Z E _ _ _
   exact h X Y Z E
 
-end HomotopicalAlgebra.GeneratedFunctorialReplacements
+end HomotopicalAlgebra

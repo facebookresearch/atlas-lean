@@ -21,6 +21,10 @@ right-tensor transport. Their Quillen proofs require the selected
 pushout-product laws and a cofibrant tensor factor. No unit witness is used.
 The right-tensor Hom correspondence, unit and counit retain the original
 braiding and closed evaluation maps.
+
+## References
+
+* M. Hovey, *Model Categories*, Remark 4.2.3.
 -/
 
 @[expose] public section

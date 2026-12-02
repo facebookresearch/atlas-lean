@@ -9,18 +9,26 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceCoherence
-import MathlibExt.AlgebraicTopology.ModelCategory.GeneratedReplacementConstruction
+public import Mathlib.SetTheory.Cardinal.Defs
+public import Mathlib.SetTheory.Cardinal.Regular
+public import Mathlib.SetTheory.Ordinal.Basic
+public import MathlibExt.AlgebraicTopology.ModelCategory.GeneratedFunctorialReplacements
+public import MathlibExt.AlgebraicTopology.ModelCategory.ReplacementComparisons
 import MathlibExt.CategoryTheory.Monoidal.PushoutProductInitial
 import MathlibExt.AlgebraicTopology.ModelCategory.PushoutProductQuillen
 
 /-!
-# Generic derived tensor API probes
+# Derived tensor and replacement API examples
 
-The generic examples use supplied replacement data together with the literal
-tensor source criteria, without symmetry, closedness or unit cofibrancy.
-The constructor clients separately build replacements from specified factories
-and generation data, and build criteria through the closed symmetric PP/unit
-route. Initial-map and right-tensor clients retain their own weaker settings.
+The examples construct the monoidal homotopy category from cofibrant replacement alone.
+The pushout-product construction is checked in a braided closed category with a unit witness;
+the closed symmetric monoidal model axioms provide a second route by typeclass inference.
+
+Separate cofibrant and fibrant examples verify restriction of factorization functors to
+initial and terminal arrows, including generation at two independently chosen cardinals.
+The replacement comparison span and cospan commute with their counits and units.
+Initial tensor comparisons and right-tensor adjunctions are also checked under their stated
+monoidal, closed, and braided hypotheses.
 -/
 
 @[expose] public section
@@ -41,15 +49,15 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 local notation "γ" => MorphismProperty.Q (weakEquivalences C)
 local notation "Ho" => MorphismProperty.Localization (weakEquivalences C)
 
-example (d : GeneratedFunctorialReplacements.Data (C := C)) : MonoidalCategory Ho :=
+example (d : CofibrantReplacementData (C := C)) : MonoidalCategory Ho :=
   MonoidalHo.monoidalCategory d
 
-example (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y : C)
+example (d : CofibrantReplacementData (C := C)) (X Y : C)
     [IsCofibrant X] [IsCofibrant Y] :
     ((tensor d).obj ((γ).obj X)).obj ((γ).obj Y) ≅ (γ).obj (X ⊗ Y) :=
   cofibrantComparison d X Y
 
-example (d : GeneratedFunctorialReplacements.Data (C := C))
+example (d : CofibrantReplacementData (C := C))
     {X Y : C} (f : X ⟶ Y) (K : C) :
     ((tensor d).map ((γ).map f)).app ((γ).obj K) ≫ (comparison d Y K).hom =
       (comparison d X K).hom ≫ (γ).map (d.Q.map f ▷ d.Q.obj K) :=
@@ -59,38 +67,47 @@ end GenericCriteria
 
 namespace SpecifiedFactoryClients
 
-open Limits MorphismProperty GeneratedFunctorialReplacements
+open Limits MorphismProperty
 
 variable {C : Type u} [Category.{v} C] [ModelCategory C]
-  (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
-  (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
 
--- These clients construct the data rather than assume an arbitrary Data.
--- Both complete maps are compared with the specified factory on its square.
-example {X Y : C} (f : X ⟶ Y) :
-    (replacementsOfFactors Fc Ff).Q.map f =
-      Fc.Z.map (Arrow.homMk (𝟙 (⊥_ C)) f (by simp [initialMap])) :=
-  replacementsOfFactors_Q_map Fc Ff f
+section Cofibrant
 
+variable (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
+
+-- The cofibrant constructor restricts only the cofibration factorization functor.
 example {X Y : C} (f : X ⟶ Y) :
-    (replacementsOfFactors Fc Ff).R.map f =
-      Ff.Z.map (Arrow.homMk f (𝟙 (⊤_ C)) (by simp [terminalMap])) :=
-  replacementsOfFactors_R_map Fc Ff f
+    (CofibrantReplacementData.ofFunctorialFactorization Fc).Q.map f =
+      Fc.Z.map (Arrow.homMk (𝟙 (⊥_ C)) f
+        (by simp [CofibrantReplacementData.initialMap])) := rfl
 
 example {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (replacementsOfFactors Fc Ff).Q.map (f ≫ g) =
+    (CofibrantReplacementData.ofFunctorialFactorization Fc).Q.map (f ≫ g) =
       Fc.Z.map (Arrow.homMk (f := Arrow.mk (initial.to X))
         (g := Arrow.mk (initial.to Y)) (𝟙 (⊥_ C)) f (by simp)) ≫
         Fc.Z.map (Arrow.homMk (f := Arrow.mk (initial.to Y))
           (g := Arrow.mk (initial.to Z)) (𝟙 (⊥_ C)) g (by simp)) := by
-  rw [Functor.map_comp, replacementsOfFactors_Q_map, replacementsOfFactors_Q_map]
+  rw [Functor.map_comp]
   rfl
 
+end Cofibrant
+
+section Fibrant
+
+variable (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C))
+
+-- The fibrant constructor restricts only the trivial-cofibration factorization functor.
+example {X Y : C} (f : X ⟶ Y) :
+    (FibrantReplacementData.ofFunctorialFactorization Ff).R.map f =
+      Ff.Z.map (Arrow.homMk f (𝟙 (⊤_ C))
+        (by simp [FibrantReplacementData.terminalMap])) := rfl
+
+end Fibrant
 end SpecifiedFactoryClients
 
 namespace GeneratedComparisonClients
 
-open Limits MorphismProperty GeneratedFunctorialReplacements
+open Limits MorphismProperty
 
 variable {C : Type u} [Category.{v} C] [ModelCategory C]
   {κ₁ : Cardinal.{w₁}} [Fact κ₁.IsRegular] [OrderBot κ₁.ord.ToType]
@@ -98,44 +115,111 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
   (d : CofibrantGenerationData C κ₁) (e : CofibrantGenerationData C κ₂)
 
 example {X Y : C} (f : X ⟶ Y) :
-    (fromGeneration d).Q.map f =
-        d.cofibrantFactorizationData.Z.map
-          (Arrow.homMk (𝟙 (⊥_ C)) f (by simp [initialMap])) ∧
-      (fromGeneration d).R.map f =
-        d.fibrantFactorizationData.Z.map
-          (Arrow.homMk f (𝟙 (⊤_ C)) (by simp [terminalMap])) := by
+    (CofibrantReplacementData.fromGeneration (C := C) (κ := κ₁) d).Q.map f =
+        (CofibrantGenerationData.cofibrantFactorizationData
+          (C := C) (κ := κ₁) d).Z.map
+          (Arrow.homMk (𝟙 (⊥_ C)) f
+            (by simp [CofibrantReplacementData.initialMap])) ∧
+      (FibrantReplacementData.fromGeneration (C := C) (κ := κ₁) d).R.map f =
+        (CofibrantGenerationData.fibrantFactorizationData
+          (C := C) (κ := κ₁) d).Z.map
+          (Arrow.homMk f (𝟙 (⊤_ C))
+            (by simp [FibrantReplacementData.terminalMap])) := by
   constructor <;> rfl
 
--- The span center and each leg use the two actual generation choices.
+section Cofibrant
+
+open CofibrantReplacementData
+
+-- The comparison center and its legs use the two chosen cofibrant replacements.
 example (X : C) :
-    IsCofibrant (((fromGeneration d).Q ⋙ (fromGeneration e).Q).obj X) :=
-  (fromGeneration e).q_cofibrant ((fromGeneration d).Q.obj X)
+    IsCofibrant
+      (((fromGeneration (C := C) (κ := κ₁) d).Q ⋙
+        (fromGeneration (C := C) (κ := κ₂) e).Q).obj X) :=
+  Q_comparison_center_isCofibrant
+    (fromGeneration (C := C) (κ := κ₁) d)
+    (fromGeneration (C := C) (κ := κ₂) e) X
 
 example (X : C) :
-    (qComparisonLeft d e).app X = (fromGeneration e).q.app ((fromGeneration d).Q.obj X) ∧
-      (qComparisonRight d e).app X = (fromGeneration e).Q.map ((fromGeneration d).q.app X) := by
-  exact ⟨Q_comparison_left_app d e X, Q_comparison_right_app d e X⟩
+    (qComparisonLeft
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e)).app X =
+        (fromGeneration (C := C) (κ := κ₂) e).q.app
+          ((fromGeneration (C := C) (κ := κ₁) d).Q.obj X) ∧
+      (qComparisonRight
+        (fromGeneration (C := C) (κ := κ₁) d)
+        (fromGeneration (C := C) (κ := κ₂) e)).app X =
+        (fromGeneration (C := C) (κ := κ₂) e).Q.map
+          ((fromGeneration (C := C) (κ := κ₁) d).q.app X) := by
+  exact ⟨Q_comparison_left_app
+    (fromGeneration (C := C) (κ := κ₁) d)
+    (fromGeneration (C := C) (κ := κ₂) e) X,
+    Q_comparison_right_app
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e) X⟩
 
 example (X : C) :
-    (qComparisonLeft d e).app X ≫ (fromGeneration d).q.app X =
-      (qComparisonRight d e).app X ≫ (fromGeneration e).q.app X := by
-  exact NatTrans.congr_app (Q_comparison_counits d e) X
+    (qComparisonLeft
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e)).app X ≫
+        (fromGeneration (C := C) (κ := κ₁) d).q.app X =
+      (qComparisonRight
+        (fromGeneration (C := C) (κ := κ₁) d)
+        (fromGeneration (C := C) (κ := κ₂) e)).app X ≫
+        (fromGeneration (C := C) (κ := κ₂) e).q.app X := by
+  exact NatTrans.congr_app
+    (Q_comparison_counits
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e)) X
 
--- The cospan center and its two incoming legs retain the same R choices.
+end Cofibrant
+
+section Fibrant
+
+open FibrantReplacementData
+
+-- The dual center and legs use the two chosen fibrant replacements.
 example (X : C) :
-    IsFibrant (((fromGeneration d).R ⋙ (fromGeneration e).R).obj X) :=
-  (fromGeneration e).r_fibrant ((fromGeneration d).R.obj X)
+    IsFibrant
+      (((fromGeneration (C := C) (κ := κ₁) d).R ⋙
+        (fromGeneration (C := C) (κ := κ₂) e).R).obj X) :=
+  R_comparison_center_isFibrant
+    (fromGeneration (C := C) (κ := κ₁) d)
+    (fromGeneration (C := C) (κ := κ₂) e) X
 
 example (X : C) :
-    (rComparisonLeft d e).app X = (fromGeneration e).r.app ((fromGeneration d).R.obj X) ∧
-      (rComparisonRight d e).app X = (fromGeneration e).R.map ((fromGeneration d).r.app X) := by
-  exact ⟨R_comparison_left_app d e X, R_comparison_right_app d e X⟩
+    (rComparisonLeft
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e)).app X =
+        (fromGeneration (C := C) (κ := κ₂) e).r.app
+          ((fromGeneration (C := C) (κ := κ₁) d).R.obj X) ∧
+      (rComparisonRight
+        (fromGeneration (C := C) (κ := κ₁) d)
+        (fromGeneration (C := C) (κ := κ₂) e)).app X =
+        (fromGeneration (C := C) (κ := κ₂) e).R.map
+          ((fromGeneration (C := C) (κ := κ₁) d).r.app X) := by
+  exact ⟨R_comparison_left_app
+    (fromGeneration (C := C) (κ := κ₁) d)
+    (fromGeneration (C := C) (κ := κ₂) e) X,
+    R_comparison_right_app
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e) X⟩
 
 example (X : C) :
-    (fromGeneration d).r.app X ≫ (rComparisonLeft d e).app X =
-      (fromGeneration e).r.app X ≫ (rComparisonRight d e).app X := by
-  exact NatTrans.congr_app (R_comparison_units d e) X
+    (fromGeneration (C := C) (κ := κ₁) d).r.app X ≫
+        (rComparisonLeft
+          (fromGeneration (C := C) (κ := κ₁) d)
+          (fromGeneration (C := C) (κ := κ₂) e)).app X =
+      (fromGeneration (C := C) (κ := κ₂) e).r.app X ≫
+        (rComparisonRight
+          (fromGeneration (C := C) (κ := κ₁) d)
+          (fromGeneration (C := C) (κ := κ₂) e)).app X := by
+  exact NatTrans.congr_app
+    (R_comparison_units
+      (fromGeneration (C := C) (κ := κ₁) d)
+      (fromGeneration (C := C) (κ := κ₂) e)) X
 
+end Fibrant
 end GeneratedComparisonClients
 
 namespace ExplicitUnitConstructorClients
@@ -143,23 +227,17 @@ namespace ExplicitUnitConstructorClients
 open Limits MorphismProperty
 
 variable {C : Type u} [Category.{v} C] [ModelCategory C]
-  [MonoidalCategory C] [SymmetricCategory C] [MonoidalClosed C]
+  [MonoidalCategory C] [BraidedCategory C] [MonoidalClosed C]
   (P : MonoidalPushoutProductAxiom C)
 
--- The existing-witness route imposes no cofibrancy on the ordinary unit.
--- The criteria retain the supplied replacement object and its original map,
--- and their tensor laws are checked on that map rather than a fresh choice.
+-- Transferring an established unit witness uses the specified replacement object and map.
 example (w : MonoidalUnitAxiomWitness C) {U : C} (q : U ⟶ 𝟙_ C)
     (hU : IsCofibrant U) (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
-    (TensorCriteria.ofPushoutProduct P
-        (P.unitAxiomWitnessOfReplacementAndWitness w q hU hq)).unitWitness.Q = U ∧
-      (TensorCriteria.ofPushoutProduct P
-        (P.unitAxiomWitnessOfReplacementAndWitness w q hU hq)).unitWitness.q = q ∧
+    (P.unitAxiomWitnessOfReplacementAndWitness w q hU hq).Q = U ∧
+      (P.unitAxiomWitnessOfReplacementAndWitness w q hU hq).q = q ∧
       weakEquivalences C (q ▷ X) ∧ weakEquivalences C (X ◁ q) := by
-  let s := TensorCriteria.ofPushoutProduct P
-    (P.unitAxiomWitnessOfReplacementAndWitness w q hU hq)
-  exact ⟨rfl, rfl, s.unitWitness.tensor_weak X inferInstance,
-    s.unitWitness.tensorLeft_weak X inferInstance⟩
+  let v := P.unitAxiomWitnessOfReplacementAndWitness w q hU hq
+  exact ⟨rfl, rfl, v.tensor_weak X inferInstance, v.tensorLeft_weak X inferInstance⟩
 
 example (w : MonoidalUnitAxiomWitness C)
     (t : MapFactorizationData (cofibrations C) (trivialFibrations C)
@@ -173,21 +251,17 @@ example (w : MonoidalUnitAxiomWitness C)
     P.unitAxiomWitnessOfUnitFactorAndWitness_fac w t,
     (P.unitAxiomWitnessOfUnitFactorAndWitness w t).tensor_weak X inferInstance⟩
 
+-- Witness existence is used locally; the transferred witness has exactly the specified q.
 example (w : MonoidalUnitAxiomWitness C) {U : C} (q : U ⟶ 𝟙_ C)
     (hU : IsCofibrant U) (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
-    (WeakUnitWitness.withReplacement (TensorCriteria.ofPushoutProduct P w)
-      (TensorCriteria.ofPushoutProduct P w).unitWitness q hU hq).Q = U ∧
-      (WeakUnitWitness.withReplacement (TensorCriteria.ofPushoutProduct P w)
-        (TensorCriteria.ofPushoutProduct P w).unitWitness q hU hq).q = q ∧
-      weakEquivalences C (X ◁ q) := by
+    ∃ v : WeakUnitWitness C, v.Q = U ∧ HEq v.q q ∧ weakEquivalences C (X ◁ q) := by
   let s := TensorCriteria.ofPushoutProduct P w
-  let v := WeakUnitWitness.withReplacement s s.unitWitness q hU hq
-  exact ⟨WeakUnitWitness.withReplacement_Q s s.unitWitness q hU hq,
-    WeakUnitWitness.withReplacement_q s s.unitWitness q hU hq,
-    v.tensorLeft_weak X inferInstance⟩
+  obtain ⟨v⟩ := s.unitWitness
+  let v' := WeakUnitWitness.withReplacement s v q hU hq
+  exact ⟨v', WeakUnitWitness.withReplacement_Q s v q hU hq,
+    HEq.rfl, v'.tensorLeft_weak X inferInstance⟩
 
--- This route constructs the FIRST witness, so ordinary unit cofibrancy is
--- supplied explicitly rather than inferred from the replacement factor.
+-- Cofibrancy of the tensor unit provides a unit witness directly.
 example [IsCofibrant (𝟙_ C)] {U : C} (q : U ⟶ 𝟙_ C)
     (hU : IsCofibrant U) (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
     (P.unitAxiomWitnessOfCofibrantUnit q hU hq).Q = U ∧
@@ -219,16 +293,35 @@ example [IsCofibrant (𝟙_ C)]
   rw [P.unitAxiomWitnessOfFunctorialFactorization_q]
   exact Fc.fac_app
 
--- An end-to-end client supplies both factories and constructs TensorCriteria
--- from the supplied unit factor; no TensorCriteria outcome is assumed.
+-- Braided pushout-product laws and an established unit witness construct the criteria.
+example (w : MonoidalUnitAxiomWitness C)
+    (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C)) :
+    MonoidalCategory (MorphismProperty.Localization (weakEquivalences C)) := by
+  letI := TensorCriteria.ofPushoutProduct P w
+  exact MonoidalHo.monoidalCategory (CofibrantReplacementData.ofFunctorialFactorization Fc)
+
 example [IsCofibrant (𝟙_ C)]
-    (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C))
-    (Ff : FunctorialFactorizationData (trivialCofibrations C) (fibrations C)) :
+    (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C)) :
     MonoidalCategory (MorphismProperty.Localization (weakEquivalences C)) := by
   letI := TensorCriteria.ofPushoutProduct P (P.unitAxiomWitnessOfFunctorialFactorization Fc)
-  exact MonoidalHo.monoidalCategory (GeneratedFunctorialReplacements.replacementsOfFactors Fc Ff)
+  exact MonoidalHo.monoidalCategory (CofibrantReplacementData.ofFunctorialFactorization Fc)
 
 end ExplicitUnitConstructorClients
+
+namespace ClosedSymmetricModelClients
+
+open MorphismProperty
+
+variable {C : Type u} [Category.{v} C] [ModelCategory C]
+  [MonoidalCategory C] [SymmetricCategory C] [MonoidalClosed C]
+  [IsClosedSymmetricMonoidalModelCategory C]
+
+-- The model axioms infer tensor criteria, and the construction needs only the Q factory.
+example (Fc : FunctorialFactorizationData (cofibrations C) (trivialFibrations C)) :
+    MonoidalCategory (MorphismProperty.Localization (weakEquivalences C)) :=
+  MonoidalHo.monoidalCategory (CofibrantReplacementData.ofFunctorialFactorization Fc)
+
+end ClosedSymmetricModelClients
 
 namespace InitialTensorComparisonClients
 
@@ -237,8 +330,7 @@ open CategoryTheory.MonoidalCategory.Arrow.PushoutProduct
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [HasPushouts C]
 
--- Only the stated initial tensor objects are supplied: there is no
--- Cartesian structure in this constructor's context.
+-- The left comparison uses the specified initial tensor objects.
 example (X : Arrow C) {I : C} (hI : IsInitial I) (K : C)
     (hA : IsInitial (I ⊗ X.left)) (hB : IsInitial (I ⊗ X.right))
     {Z : C} (f : K ⊗ X.right ⟶ Z) :
@@ -255,8 +347,7 @@ example (X : Arrow C) {I : C} (hI : IsInitial I) (K : C)
         (Arrow.mk (hI.to K) □ X).hom ≫ u)
       (isInitialIsoOfTensor_hom_right X hI (K := K) hA hB)).trans (Category.comp_id _))
 
--- Closedness supplies left-tensor preservation for the RIGHT initial-map
--- comparison. Neither Cartesian structure nor braiding is assumed here.
+-- Closedness makes each left-tensor functor preserve the initial object.
 example [MonoidalClosed C] (X : Arrow C) {I : C} (hI : IsInitial I) (K : C)
     {Z : C} (f : X.right ⊗ K ⟶ Z) :
     (isInitialRightIsoOfPreservesInitial X hI (K := K)).hom.right ≫ f = f := by
@@ -272,8 +363,7 @@ namespace RightTensorAdjunctionClients
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
   [BraidedCategory C] [MonoidalClosed C]
 
--- Braiding is used in its actual orientation, without imposing symmetry.
--- Standard adjunction naturality checks composition with an arbitrary map.
+-- The right-tensor adjunction uses the braiding and is natural in the target map.
 example (K : C) {X Y Z : C} (f : X ⊗ K ⟶ Y) (g : Y ⟶ Z) :
     (tensorRightIhomAdjunction K).homEquiv X Z (f ≫ g) =
       MonoidalClosed.curry ((β_ K X).hom ≫ f) ≫ (ihom K).map g := by

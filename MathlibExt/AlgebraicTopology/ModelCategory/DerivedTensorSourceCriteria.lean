@@ -12,16 +12,16 @@ module
 public import MathlibExt.AlgebraicTopology.ModelCategory.MonoidalUnitReplacementComparison
 
 /-!
-# Point-set criteria for a chosen derived monoidal tensor
+# Tensor criteria for a derived monoidal structure
 
-`TensorCriteria` supplies binary tensor cofibrancy, left and right weak-map preservation between
-cofibrant endpoints, and a chosen unit replacement with both tensor conditions at cofibrant
-objects. It does not select the functorial replacement `Q,q` later supplied by `Data`. The
-generic tensor construction needs neither symmetry, closedness nor an ordinary cofibrant unit.
+`TensorCriteria` is a proposition recording cofibrancy of binary tensor products,
+weak-map preservation between cofibrant objects in each variable, and existence of
+a unit replacement satisfying both tensor-unit conditions. A functorial cofibrant
+replacement is separate data for the derived tensor construction.
 
-`TensorCriteria.ofPushoutProduct` is a separate sufficient construction for a model category
-with closed symmetric monoidal structures, from the actual pushout-product laws and a one-sided
-unit witness.
+Braided closed model categories obtain these criteria from the pushout-product laws
+and a unit witness. Closed symmetric monoidal model axioms supply an instance directly.
+The ordinary tensor unit is not required to be cofibrant.
 -/
 
 @[expose] public section
@@ -45,8 +45,8 @@ structure WeakUnitWitness extends MonoidalUnitAxiomWitness C where
 cofibrant `X`. -/
   tensorLeft_weak : ∀ X : C, IsCofibrant X → weakEquivalences C (X ◁ q)
 
-/-- Literal source properties of the original tensor and replacement unit. -/
-class TensorCriteria where
+/-- Tensor cofibrancy, weak-map preservation at cofibrant endpoints, and unit-witness existence. -/
+class TensorCriteria : Prop where
   /-- The tensor of two cofibrant objects is cofibrant. -/
   tensor_cofibrant : ∀ X Y : C, IsCofibrant X → IsCofibrant Y → IsCofibrant (X ⊗ Y)
   /-- Left tensor by a cofibrant object preserves weak maps between cofibrant endpoints. -/
@@ -56,21 +56,19 @@ class TensorCriteria where
 endpoints. -/
   right_weak : ∀ {X Y : C} (f : X ⟶ Y) (K : C), IsCofibrant K →
     IsCofibrant X → IsCofibrant Y → weakEquivalences C f → weakEquivalences C (f ▷ K)
-  /-- The original chosen unit witness and both tensor directions. -/
-  unitWitness : WeakUnitWitness C
+  /-- Existence of a unit replacement satisfying both tensor conditions. -/
+  unitWitness : Nonempty (WeakUnitWitness C)
 
 namespace TensorCriteria
 
 variable {C} (s : TensorCriteria C)
 include s
 
-/-- The supplied `TensorCriteria.tensor_cofibrant` field gives cofibrancy of `X ⊗ Y` when both
-inputs `X,Y` are cofibrant. -/
+/-- The tensor of two cofibrant objects is cofibrant under the tensor criteria. -/
 theorem isCofibrant_tensorObj (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     IsCofibrant (X ⊗ Y) := s.tensor_cofibrant X Y inferInstance inferInstance
 
-/-- The supplied right weak-preservation criterion makes `f ▷ K` weak when `f` is weak, both its
-source and target are cofibrant, and the fixed tensor factor `K` is cofibrant. -/
+/-- Right tensor by a cofibrant object preserves weak equivalences between cofibrant objects. -/
 theorem whiskerRight_weakEquivalence_of_cofibrant
     {X Y : C} (f : X ⟶ Y) (K : C)
     [IsCofibrant X] [IsCofibrant Y] [IsCofibrant K] [WeakEquivalence f] :
@@ -78,8 +76,7 @@ theorem whiskerRight_weakEquivalence_of_cofibrant
   (weakEquivalence_iff _).mpr
     (s.right_weak f K inferInstance inferInstance inferInstance WeakEquivalence.mem)
 
-/-- The supplied left weak-preservation criterion makes `K ◁ f` weak when `f` is weak, both its
-source and target are cofibrant, and `K` is cofibrant. -/
+/-- Left tensor by a cofibrant object preserves weak equivalences between cofibrant objects. -/
 theorem whiskerLeft_weakEquivalence_of_cofibrant
     (K : C) {X Y : C} (f : X ⟶ Y)
     [IsCofibrant K] [IsCofibrant X] [IsCofibrant Y] [WeakEquivalence f] :
@@ -94,9 +91,8 @@ namespace WeakUnitWitness
 variable {C} (s : TensorCriteria C) (w : WeakUnitWitness C)
   {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
 
-/-- Given tensor criteria `s`, an established two-sided unit witness `w`, cofibrant `Q` and
-trivial fibration `q : Q ⟶ 𝟙_ C`, transfer both unit conditions to exactly `Q,q` by the
-lifting comparison and the criteria's weak preservation at cofibrant endpoints. -/
+/-- Transfer both unit tensor conditions from a unit witness to a cofibrant replacement
+`q : Q ⟶ 𝟙_ C`, using the weak lifting comparison between the two cofibrant sources. -/
 def withReplacement : WeakUnitWitness C where
   Q := Q
   q := q
@@ -104,33 +100,33 @@ def withReplacement : WeakUnitWitness C where
   q_trivialFibration := hq
   tensor_weak X hX := by
     have ha := s.right_weak (w.toMonoidalUnitAxiomWitness.comparison q hQ) X hX
-      hQ w.Q_cofibrant (w.toMonoidalUnitAxiomWitness.comparison_weak q hQ hq)
+      hQ w.Q_cofibrant (w.toMonoidalUnitAxiomWitness.comparison_weak q hQ hq.2)
     rw [← w.toMonoidalUnitAxiomWitness.comparison_fac q hQ, comp_whiskerRight]
     exact (weakEquivalences C).comp_mem _ _ ha (w.tensor_weak X hX)
   tensorLeft_weak X hX := by
     have ha := s.left_weak X hX (w.toMonoidalUnitAxiomWitness.comparison q hQ)
-      hQ w.Q_cofibrant (w.toMonoidalUnitAxiomWitness.comparison_weak q hQ hq)
+      hQ w.Q_cofibrant (w.toMonoidalUnitAxiomWitness.comparison_weak q hQ hq.2)
     rw [← w.toMonoidalUnitAxiomWitness.comparison_fac q hQ, whiskerLeft_comp]
     exact (weakEquivalences C).comp_mem _ _ ha (w.tensorLeft_weak X hX)
 
-/-- The supplied replacement object remains unchanged. -/
+/-- The replacement witness has the specified cofibrant object. -/
 theorem withReplacement_Q : (withReplacement s w q hQ hq).Q = Q := rfl
 
-/-- The supplied original replacement arrow remains unchanged. -/
+/-- The replacement witness has the specified unit map. -/
 theorem withReplacement_q : (withReplacement s w q hQ hq).q = q := rfl
 
 end WeakUnitWitness
 
 namespace TensorCriteria
 
-variable {C} [SymmetricCategory C] [MonoidalClosed C]
+section Braided
 
-/-- For selected model and closed symmetric monoidal structures, actual pushout-product laws `P`
-and a one-sided unit witness `w` give `TensorCriteria`. Closedness and symmetry are required
-by this sufficient construction; braiding supplies `X ◁ w.q` for cofibrant `X`. These are
-not additional hypotheses of the independent generic criteria route. -/
-@[instance_reducible]
-def ofPushoutProduct (P : MonoidalPushoutProductAxiom C) (w : MonoidalUnitAxiomWitness C) :
+variable {C} [BraidedCategory C] [MonoidalClosed C]
+
+/-- Pushout-product laws in a braided closed model category and a one-sided unit witness
+supply tensor cofibrancy, both Brown preservation criteria, and a two-sided unit witness.
+Braiding supplies the other tensor-unit condition; ordinary-unit cofibrancy is not assumed. -/
+theorem ofPushoutProduct (P : MonoidalPushoutProductAxiom C) (w : MonoidalUnitAxiomWitness C) :
     TensorCriteria C where
   tensor_cofibrant X Y hX hY := by
     let _ : IsCofibrant X := hX
@@ -138,9 +134,25 @@ def ofPushoutProduct (P : MonoidalPushoutProductAxiom C) (w : MonoidalUnitAxiomW
     exact P.isCofibrant_tensorObj X Y
   left_weak K hK {X Y} f hX hY hf := P.whiskerLeft_mem_weakEquivalences K hK f hX hY hf
   right_weak {X Y} f K hK hX hY hf := P.whiskerRight_mem_weakEquivalences f K hK hX hY hf
-  unitWitness :=
-    { toMonoidalUnitAxiomWitness := w
-      tensorLeft_weak := w.tensorLeft_weak }
+  unitWitness := ⟨{
+    toMonoidalUnitAxiomWitness := w
+    tensorLeft_weak := w.tensorLeft_weak }⟩
+
+end Braided
+
+section Symmetric
+
+variable {C} [SymmetricCategory C] [MonoidalClosed C]
+
+/-- Closed symmetric monoidal model axioms supply the generic derived tensor criteria.
+The existential unit witness is eliminated into this proposition without choosing global data. -/
+instance ofClosedSymmetricMonoidalModel
+    [IsClosedSymmetricMonoidalModelCategory C] : TensorCriteria C := by
+  rcases IsClosedSymmetricMonoidalModelCategory.unit_axiom (C := C) with ⟨w⟩
+  exact ofPushoutProduct
+    ((inferInstance : IsClosedSymmetricMonoidalModelCategory C).toMonoidalPushoutProductAxiom) w
+
+end Symmetric
 
 end TensorCriteria
 

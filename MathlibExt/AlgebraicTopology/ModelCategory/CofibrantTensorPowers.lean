@@ -24,8 +24,8 @@ cofibrant coordinate and ordinary unit for degree zero, with preservation by eac
 used in the induction. The map-property result separately requires that property to respect
 isomorphisms.
 
-The final lemmas specialize to the selected closed symmetric monoidal model structure, whose
-tensor adjunctions supply the required empty-colimit preservation.
+Closed tensor adjunctions supply the stated empty-colimit preservation when the coefficient
+category is monoidal closed and braided.
 -/
 
 @[expose] public section
@@ -125,50 +125,5 @@ theorem whiskerLeft_mem_of_isCofibrant
 
 end Cofibrations
 
-section ModelCategory
-
-variable [ModelCategory C] [SymmetricCategory C] [MonoidalClosed C]
-  [IsClosedSymmetricMonoidalModelCategory C]
-
-/-- For the selected closed symmetric monoidal model structure, two cofibrant inputs `X,Y` have
-cofibrant tensor product. Its cofibration pushout-product law and tensor adjunctions supply
-the initial-preservation hypotheses. -/
-theorem IsClosedSymmetricMonoidalModelCategory.isCofibrant_tensorObj
-    (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
-    IsCofibrant (X ⊗ Y) :=
-  isCofibrant_tensorObj_of_pushoutProduct
-    (IsClosedSymmetricMonoidalModelCategory.cofibration_pushoutProduct (C := C)) X Y
-
-/-- For the selected closed symmetric monoidal model structure, cofibrancy of both `K` and the
-ordinary tensor unit gives cofibrant powers, including degree zero. Closedness supplies
-preservation of the required empty colimits. -/
-theorem IsClosedSymmetricMonoidalModelCategory.isCofibrant_tensorPowObj
-    (K : C) [IsCofibrant K] [IsCofibrant (𝟙_ C)] (r : ℕ) :
-    IsCofibrant (TensorPower.tensorPowObj K r) := by
-  let _ : ∀ n : ℕ, PreservesColimit (Functor.empty.{0} C)
-      (tensorLeft (TensorPower.tensorPowObj K n)) :=
-    fun _ ↦ inferInstance
-  exact isCofibrant_tensorPowObj_of_pushoutProduct
-    (IsClosedSymmetricMonoidalModelCategory.cofibration_pushoutProduct (C := C)) K r
-
-/-- In the selected closed symmetric monoidal model structure, left tensor by cofibrant `K`
-preserves cofibrations, using its cofibration pushout-product law and the empty-colimit
-preservation supplied by the tensor adjunctions. -/
-theorem IsClosedSymmetricMonoidalModelCategory.whiskerLeft_mem_cofibrations
-    (K : C) [IsCofibrant K] {A B : C} (j : A ⟶ B)
-    (hj : cofibrations C j) : cofibrations C (K ◁ j) :=
-  whiskerLeft_mem_of_isCofibrant (cofibrations C)
-    (IsClosedSymmetricMonoidalModelCategory.cofibration_pushoutProduct (C := C)) K j hj
-
-/-- In the selected closed symmetric monoidal model structure, left tensor by cofibrant `K`
-preserves trivial cofibrations, using the right-trivial pushout-product law and the tensor
-adjunctions' empty-colimit preservation. -/
-theorem IsClosedSymmetricMonoidalModelCategory.whiskerLeft_mem_trivialCofibrations
-    (K : C) [IsCofibrant K] {A B : C} (j : A ⟶ B)
-    (hj : trivialCofibrations C j) : trivialCofibrations C (K ◁ j) :=
-  whiskerLeft_mem_of_isCofibrant (trivialCofibrations C)
-    (IsClosedSymmetricMonoidalModelCategory.trivial_pushoutProduct_right (C := C)) K j hj
-
-end ModelCategory
 
 end HomotopicalAlgebra
