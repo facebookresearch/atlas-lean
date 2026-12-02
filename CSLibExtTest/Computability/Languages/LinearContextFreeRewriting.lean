@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Computability.Languages.ContextFree.Yields
 import CSLibExt.Computability.Languages.LinearContextFreeRewriting
 
 /-! # Tests for typed tuple substitutions and an exact LCFRS language -/
@@ -66,9 +67,47 @@ example : [0, 1, 2, 3, 0, 1, 2, 3] ∉ fourBlockGrammar.language := by
   subst n
   exact (by decide +kernel : ([0, 1, 2, 3, 0, 1, 2, 3] : List (Fin 4)) ≠ fourBlockWord 2) hw
 
+private abbrev nullary : Rule Bool unitWidth where
+  lhs := ()
+  arity := 0
+  child := Fin.elim0
+  output := fun _ => [.inl true]
+  linear := ⟨by decide +kernel, fun p => Fin.elim0 p.1⟩
+
+private abbrev nullaryGrammar : Grammar Bool Unit where
+  finiteTerminals := inferInstance
+  finiteNonterminals := inferInstance
+  fanOut := unitWidth
+  fanOut_pos := fun _ => Nat.zero_lt_one
+  start := ()
+  start_fanOut := rfl
+  rules := [nullary]
+
+-- A nullary production still forces its output into every closed family.
+example : ¬ nullaryGrammar.Closed (fun _ => ∅) := by
+  intro closed
+  exact closed nullary (List.mem_singleton_self _) (fun i => Fin.elim0 i)
+    (fun i => Fin.elim0 i)
+
+example : IsLCFRS {w | ∃ n, w = fourBlockWord n} := by
+  refine ⟨Bool, fourBlockGrammar, ?_⟩
+  ext w
+  exact mem_fourBlockGrammar_language_iff w
+
 private def epsilonRule : ContextFreeRule Bool Unit := ⟨(), []⟩
 
 private abbrev epsilonCFG : ContextFreeGrammar Bool := ⟨Unit, (), {epsilonRule}⟩
+
+example : (Grammar.ofContextFree epsilonCFG).fanOut () = 1 :=
+  Grammar.ofContextFree_fanOut epsilonCFG ()
+
+example : (Grammar.ofContextFree epsilonCFG).start = () :=
+  Grammar.ofContextFree_start epsilonCFG
+
+example : (Rule.ofContextFree epsilonRule).lhs = () :=
+  Rule.ofContextFree_lhs epsilonRule
+
+example : fourBlockGrammar.fanOut true = 2 := fourBlockGrammar_fanOut_true
 
 -- Empty right-hand sides become constant one-component tuple rules, not missing rules.
 example : [] ∈ (Grammar.ofContextFree epsilonCFG).language := by
