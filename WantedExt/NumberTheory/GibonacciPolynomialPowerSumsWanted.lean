@@ -210,7 +210,6 @@ public theorem_wanted tsum_lucasPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {
         (aeval x (𝔩 (2 * (n + 𝔏[k]))) ^ 2 + (x ^ 2 + 4) * aeval x (𝔣 k) ^ 2) ^ (2 * m + 1) =
       1 / (x ^ 2 + 4) * ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (𝔩 (2 * r)) ^ (2 * m + 1))
 
-
 /-- **Odd-power sums with odd-index Lucas polynomial denominators.** Let $f_n$ and $\ell_n$
 denote the Fibonacci and Lucas polynomials, given by $f_0 = 0$, $f_1 = 1$, $\ell_0 = 2$,
 $\ell_1 = x$ and $g_{n+2} = x g_{n+1} + g_n$ for $g \in \{f, \ell\}$, evaluated at a real number
