@@ -26,6 +26,8 @@ Equation (51). The moments are characterized by their Gamma recurrences. On poly
 these recurrences express the integration-by-parts identity for the symmetric weight
 $(1-Y^2)^{(v-1)/2}$, without needing endpoint regularity. The same moments transfer Simons's
 polynomial identity (Equation (61)), derived by shifted Legendre reflection, to Proposition 7.
+For natural `n` and real `v > -1`, evaluating the Bernstein form at two gives
+Theorem 17's first weighted alternating sum.
 The even-index sum of Corollary 2 follows by evaluating the Bernstein form at zero.
 For Equation (28), the transform also gives Equation (38) when the left exponents
 have the parity of their indices on the summation interval and `-1 < v.re`.
@@ -35,7 +37,8 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
 * Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
   INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equation (16) (p. 7);
   Theorem 11, part 2, equation (38) (p. 13), using Lemma 1 (equations (10) and (11));
-  Corollary 3; Theorem 15, equation (50) (p. 17); and Proposition 7, equation (62) (p. 23).
+  Corollary 3; Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
+  and Proposition 7, equation (62) (p. 23).
   https://math.colgate.edu/~integers/aa19/aa19.pdf.
 * I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
   Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
@@ -311,6 +314,36 @@ public theorem knuth_poly_gammaBinom_mul_pow (n : ℕ) (v : ℝ) (hv : -1 < v) (
   · refine sum_congr rfl fun k _ ↦ ?_
     rw [← evenMoment_eq t ht k]
     ring
+
+/-- **One-parameter extension of the alternating sum of $\binom{n}{k} 2^{n-2k} \binom{2k}{k}$.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex numbers $u$ and $w$. For every natural number $n$ and every real
+number $v > -1$, the following identity holds in $\mathbb{C}$:
+$$\sum_{k=0}^{n} (-1)^k \binom{n}{k} \frac{2^n}{2^{2k}} \binom{2k+v}{(2k+v)/2}
+\binom{k+v}{v/2}^{-1}
+= \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{1}{2^{2k}} \binom{2k}{k}
+\binom{(2k+v)/2}{k}^{-1}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 17 (`integers-2026-A19-thm-17`). -/
+public theorem sum_neg_one_pow_choose_two_pow_gammaBinom (n : ℕ) (v : ℝ)
+    (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        (-1) ^ k * (n.choose k : ℂ) * 2 ^ n / 2 ^ (2 * k) *
+          gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom (k + v) (v / 2))⁻¹ =
+      ∑ k ∈ range (n / 2 + 1),
+        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) k)⁻¹ := by
+  have h := knuth_poly_gammaBinom_mul_pow n v hv (2 : ℂ)
+  rw [show (1 : ℂ) - 2 = -1 by norm_num] at h
+  simp only [pow_mul (-1 : ℂ) 2, neg_one_sq, one_pow, mul_one] at h
+  refine (sum_congr rfl fun k hk ↦ ?_).trans h
+  have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+  have hpow : (2 : ℂ) ^ n = 2 ^ (n - k) * 2 ^ k := by
+    rw [← pow_add, Nat.sub_add_cancel hkn]
+  rw [hpow, Nat.mul_comm 2 k, pow_mul, pow_two]
+  have hnz : (2 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
+  field_simp [hnz]
 
 /-- **Even-index binomial sum with inverse generalized binomial coefficients.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial

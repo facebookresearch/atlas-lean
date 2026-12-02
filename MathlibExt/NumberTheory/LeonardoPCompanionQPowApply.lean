@@ -35,11 +35,16 @@ to show that the difference obeys the Fibonacci $p$-recurrence. For $p \ge 2$ an
 $n \ge 1$, the defect $A_p(n) - A_p(n-1) - A_p(n-p-1)$ is $1$ when
 $n \equiv 1 \pmod p$ and $0$ otherwise.
 
+For natural numbers $p \ge 2$ and $n \ge 1$, the correction in the four-term
+inhomogeneous identity for $B_p$ is periodic in $n$ modulo $p$: it is $1$ in
+class $1$, $-1$ in class $2$, and zero in the other classes. This is the
+positive-index case of Proposition 7(ii).
+
 ## References
 
 * Kantaphon Kuhapatanakul and Pongpol Ruankong, *On generalized Leonardo $p$-numbers*,
   Journal of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5 (p. 4),
-  Proposition 7(i) (p. 6), Theorem 9 (p. 7), and Theorem 10 (pp. 7–8).
+  Proposition 7(i)–(ii) (p. 6), Theorem 9 (p. 7), and Theorem 10 (pp. 7–8).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kuhapatanakul/kuha13.pdf>
 -/
 
@@ -463,7 +468,9 @@ theorem seqAZ_rec (p : ℕ) (hp : 1 ≤ p) (t : ℤ) :
     seqAZ p t = seqAZ p (t - 1) + seqAZ p (t - p) - seqAZ p (t - 2 * p - 1) :=
   hSeqZ_rec _ p hp t
 
-private theorem seqBZ_rec (p : ℕ) (hp : 1 ≤ p) (t : ℤ) :
+/-- **Homogeneous recurrence for $B_p$.** For $p \ge 1$ and every integer $t$,
+$B_p(t) = B_p(t-1) + B_p(t-p) - B_p(t-2p-1)$. -/
+theorem seqBZ_rec (p : ℕ) (hp : 1 ≤ p) (t : ℤ) :
     seqBZ p t = seqBZ p (t - 1) + seqBZ p (t - p) - seqBZ p (t - 2 * p - 1) :=
   hSeqZ_rec _ p hp t
 
@@ -567,13 +574,15 @@ theorem fibonacciP_eq_seqAZ_sub (p n : ℕ) (hp : 1 ≤ p)
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
   exact hall (m + 1)
 
-private theorem seqBZ_of_mem_one_mid (p : ℕ) (z : ℤ)
+/-- **Positive initial values of $B_p$.** The value at $z$ is one if $1 \le z \le p$. -/
+theorem seqBZ_of_mem_one_mid (p : ℕ) (z : ℤ)
     (hz1 : 1 ≤ z) (hz2 : z ≤ p) : seqBZ p z = 1 := by
   unfold seqBZ
   rw [hSeqZ_of_mem _ p z (by omega) (by omega)]
   simp [show ¬ (z ≤ 0) by omega]
 
-private theorem seqBZ_of_mem_special (p : ℕ) (hp : 1 ≤ p) :
+/-- **Exceptional nonpositive initial value of $B_p$.** For $p \ge 1$, $B_p(1-p) = 1$. -/
+theorem seqBZ_of_mem_special (p : ℕ) (hp : 1 ≤ p) :
     seqBZ p (-(p : ℤ) + 1) = 1 := by
   unfold seqBZ
   have hz1 : -(p : ℤ) ≤ -(p : ℤ) + 1 := by omega
@@ -582,7 +591,9 @@ private theorem seqBZ_of_mem_special (p : ℕ) (hp : 1 ≤ p) :
   have hle : (-(p : ℤ) + 1) ≤ 0 := by omega
   simp [hle]
 
-private theorem seqBZ_of_mem_zero (p : ℕ) (z : ℤ)
+/-- **Zero initial values of $B_p$.** The value at $z$ is zero if $-p \le z \le 0$
+and $z \ne 1-p$. -/
+theorem seqBZ_of_mem_zero (p : ℕ) (z : ℤ)
     (hz1 : -(p : ℤ) ≤ z) (hz2 : z ≤ 0) (hne : z ≠ -(p : ℤ) + 1) :
     seqBZ p z = 0 := by
   unfold seqBZ
@@ -1185,5 +1196,64 @@ theorem rMatrix_mul_companionQ_pow (p : ℕ) (hp : 2 ≤ p)
   | zero => simp
   | succ n ih =>
     rw [pow_succ, ← Matrix.mul_assoc, ih, rMatrix_mul_companionQ p hp H hH, Nat.add_assoc]
+
+/-- **Recurrence for the sequence $B_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
+auxiliary sequence $B_p$ satisfies $B_p(n) = B_p(n-1) + B_p(n-p-1) + \varepsilon$, where
+$\varepsilon = 1$ if $n \equiv 1 \pmod p$, $\varepsilon = -1$ if $n \equiv 2 \pmod p$, and
+$\varepsilon = 0$ otherwise. For $p = 2$ this means $\varepsilon = 1$ for odd $n$ and
+$\varepsilon = -1$ for even $n$.
+
+Source: "On Generalized Leonardo `p`-Numbers", Journal
+of Integer Sequences 27 (2024), Article 24.4.6,
+Proposition 7. -/
+public theorem seqBZ_recurrence (p n : ℕ) (hp : 2 ≤ p)
+    (hn : 1 ≤ n) :
+    seqBZ p (n : ℤ) =
+      seqBZ p ((n : ℤ) - 1) + seqBZ p ((n : ℤ) - p - 1) +
+        (if n % p = 1 % p then 1 else if n % p = 2 % p then -1 else 0) := by
+  let residual (t : ℤ) := seqBZ p t - seqBZ p (t - 1) - seqBZ p (t - p - 1)
+  -- Subtracting the two residuals gives the homogeneous recurrence.
+  have hperiod (t : ℤ) : residual t = residual (t - p) := by
+    dsimp only [residual]
+    rw [show t - p - p - 1 = t - 2 * p - 1 by omega]
+    have hrec := seqBZ_rec p (by omega) t
+    omega
+  have hres (m : ℕ) (hm : 1 ≤ m) : residual m =
+      (if m % p = 1 % p then 1 else if m % p = 2 % p then -1 else 0) := by
+    induction m using Nat.strong_induction_on with
+    | ind m ih =>
+      by_cases hmp : m ≤ p
+      · -- In the first period, distinct positive indices have distinct residues.
+        have hne (k : ℕ) (hk : 1 ≤ k) (hkm : k < m) : m % p ≠ k % p := by
+          rw [Nat.mod_eq_of_lt (show k < p by omega)]
+          rcases lt_or_eq_of_le hmp with hlt | heq
+          · rw [Nat.mod_eq_of_lt hlt]
+            omega
+          · rw [heq, Nat.mod_self]
+            omega
+        dsimp only [residual]
+        rw [seqBZ_of_mem_one_mid p m (by omega) (by omega)]
+        rcases eq_or_ne m 1 with rfl | h1
+        · rw [ite_eq_left rfl, seqBZ_of_mem_zero p _ (by omega) (by omega) (by omega),
+            seqBZ_of_mem_zero p _ (by omega) (by omega) (by omega)]
+          decide
+        · rw [ite_eq_right (hne 1 (by omega) (by omega)),
+            seqBZ_of_mem_one_mid p _ (by omega) (by omega)]
+          rcases eq_or_ne m 2 with rfl | h2
+          · rw [ite_eq_left rfl, show ((2 : ℕ) : ℤ) - p - 1 = -(p : ℤ) + 1 by omega,
+              seqBZ_of_mem_special p (by omega)]
+            decide
+          · rw [ite_eq_right (hne 2 (by omega) (by omega)),
+              seqBZ_of_mem_zero p _ (by omega) (by omega) (by omega)]
+            decide
+      · have hmod : (m - p) % p = m % p := by
+          calc
+            (m - p) % p = (m - p + p) % p := by simp
+            _ = m % p := by rw [Nat.sub_add_cancel (by omega : p ≤ m)]
+        rw [hperiod, ← show ((m - p : ℕ) : ℤ) = (m : ℤ) - p by omega,
+          ih (m - p) (by omega) (by omega), hmod]
+  have h := hres n hn
+  dsimp only [residual] at h
+  omega
 
 end MathlibExt.NumberTheory.LeonardoPWanted
