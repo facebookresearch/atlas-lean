@@ -64,9 +64,9 @@ example (i : I) : (kernelInput ≫ (biproductKernelIso f).hom ≫
       (1 : ℤ) = 1 := by
   rw [← Category.assoc (biproductKernelIso f).hom (kernel.ι (biproduct.map f))
     (biproduct.π X i ≫ (biprod.snd : B ⟶ Z)), biproductKernelIso_hom_comp_ι]
-  simp only [biproductKernelInclusion, Category.assoc, biproduct.map_π,
-    biproduct.lift_π_assoc, componentKernel, kernel.lift_ι, biprod.inr_snd]
-  rfl
+  simpa only [biproductKernelInclusion, Category.assoc, biproduct.map_π_assoc,
+    biproduct.lift_π_assoc, componentKernel, kernel.lift_ι_assoc, biprod.inr_snd] using
+      (show (𝟙 Z).hom (1 : ℤ) = 1 from rfl)
 
 private abbrev rawQuotient : Z ⟶ ⨁ X :=
   biproduct.lift (fun _ : I => (biprod.inr : Z ⟶ B))
@@ -85,7 +85,7 @@ example : ∀ i : I, g i ≠ 0 := by
 
 private lemma quotient_value (i : I) : cokernelInput ≫ (biproductCokernelIso g).hom ≫
     biproduct.π (fun j : I => cokernel (g j)) i ≫ componentDetector i = 𝟙 Z := by
-  rw [cokernelInput, ← Category.assoc (cokernel.π (biproduct.map g))
+  rw [cokernelInput, Category.assoc, ← Category.assoc (cokernel.π (biproduct.map g))
     (biproductCokernelIso g).hom
     (biproduct.π (fun j : I => cokernel (g j)) i ≫ componentDetector i),
     π_comp_biproductCokernelIso_hom]
@@ -101,7 +101,7 @@ example (i : I) : (cokernelInput ≫ (biproductCokernelIso g).hom ≫
 example : cokernelInput ≠ 0 := by
   intro h
   have hv := ConcreteCategory.congr_hom (quotient_value (0 : I)) (1 : ℤ)
-  rw [h, zero_comp, zero_comp, zero_comp] at hv
+  rw [h, zero_comp] at hv
   change (0 : ℤ) = 1 at hv
   norm_num at hv
 

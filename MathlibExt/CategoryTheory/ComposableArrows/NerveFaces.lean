@@ -60,7 +60,6 @@ theorem mapLeftHom_comp {Δ₁ Δ₂ Δ₃ : SimplexCategoryᵒᵖ}
       F.map (homOfLE (Fin.zero_le (Gf.obj (Gg.obj 0))))
   rw [← F.map_comp]
   congr 1
-  exact Subsingleton.elim _ _
 
 /-- The zeroth face changes the left endpoint to the old second object. -/
 theorem face_left_zero {n : ℕ} (F : ComposableArrows C (n + 1)) :

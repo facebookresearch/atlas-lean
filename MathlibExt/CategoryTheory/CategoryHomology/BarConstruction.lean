@@ -136,7 +136,7 @@ theorem coefficientBarι_degeneracy {n : ℕ} (i : Fin (n + 1))
 
 /-- A simplex arrow reindexes each chain and applies the coefficient functor
 to its endpoint arrow. -/
-def coefficientBarMap {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ') :
+def coefficientBarSimplexMap {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ') :
     coefficientBarObj M Δ.unop.len ⟶ coefficientBarObj M Δ'.unop.len :=
   Sigma.map' (f := coefficientBarFamily M Δ'.unop.len)
     (g := coefficientBarFamily M Δ.unop.len)
@@ -144,26 +144,26 @@ def coefficientBarMap {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ') :
 
 /-- A coefficient bar map is characterized on each chain summand. -/
 @[reassoc (attr := simp)]
-theorem coefficientBarι_map {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ')
+theorem coefficientBarι_simplexMap {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ')
     (F : (nerve C).obj Δ) :
-    coefficientBarι M F ≫ coefficientBarMap M f =
+    coefficientBarι M F ≫ coefficientBarSimplexMap M f =
       M.map (nerve.mapLeftHom f F) ≫ coefficientBarι M ((nerve C).map f F) := by
-  dsimp only [coefficientBarMap, coefficientBarι, Sigma.map']
+  dsimp only [coefficientBarSimplexMap, coefficientBarι, Sigma.map']
   exact Sigma.ι_comp_desc _ F
 
 /-- The coefficient bar is a simplicial object, with the given chain-indexed coproduct terms. -/
 def coefficientBarSimplicial : SimplicialObject A where
   obj Δ := coefficientBarObj M Δ.unop.len
-  map f := coefficientBarMap M f
+  map f := coefficientBarSimplexMap M f
   map_id Δ := by
     apply coefficientBar_hom_ext M
     intro F
-    rw [coefficientBarι_map, nerve.mapLeftHom_id, M.map_id]
+    rw [coefficientBarι_simplexMap, nerve.mapLeftHom_id, M.map_id]
     simp only [Category.id_comp, Category.comp_id]
   map_comp f g := by
     apply coefficientBar_hom_ext M
     intro F
-    rw [coefficientBarι_map, coefficientBarι_map_assoc, coefficientBarι_map]
+    rw [coefficientBarι_simplexMap, coefficientBarι_simplexMap_assoc, coefficientBarι_simplexMap]
     rw [← Category.assoc, ← M.map_comp, nerve.mapLeftHom_comp]
 
 /-- The degree-n object of the coefficient bar is its original chain-indexed coproduct. -/
