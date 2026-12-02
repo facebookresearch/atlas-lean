@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Languages.ContextFree.NonClosure
 public import CSLibExt.Computability.Languages.ContextFree.PDAEquiv
+public import Cslib.Computability.Automata.NA.Basic
 public import Mathlib.Computability.DFA
 
 import Mathlib.Data.Fintype.Option
@@ -72,7 +74,7 @@ are stored, in top-first order. -/
 abbrev Config (Q Γ : Type) := Q × List Γ
 
 /-- A step reading one letter. Calls push exactly one symbol, returns pop one symbol or read
-bottom without popping, and local actions only change the state. No steps consume no input. -/
+bottom without popping, and local actions only change the state. There are no ε-steps. -/
 inductive Step (M : VPA kind Q Γ) : Config Q Γ → A → Config Q Γ → Prop where
   /-- A call may select a next state and a new ordinary stack symbol. -/
   | push {q r : Q} {a : A} {γ : Γ} {s : List Γ} (h : kind a = .call)
@@ -87,43 +89,32 @@ inductive Step (M : VPA kind Q Γ) : Config Q Γ → A → Config Q Γ → Prop 
   | internal {q r : Q} {a : A} {s : List Γ} (h : kind a = .internal)
       (ht : r ∈ M.localStep q a) : Step M (q, s) a (r, s)
 
-/-- A run on a word is a sequence of steps consuming its letters in order from the first
-configuration to the second. The empty word admits the unchanged configuration. -/
-inductive Run (M : VPA kind Q Γ) : List A → Config Q Γ → Config Q Γ → Prop where
-  /-- A run on no input takes no steps. -/
-  | nil (c : Config Q Γ) : Run M [] c c
-  /-- Take the first letter's step and run on the rest of the word. -/
-  | cons {a : A} {w : List A} {c d e : Config Q Γ} (h : M.Step c a d)
-      (ht : Run M w d e) : Run M (a :: w) c e
-
-/-- Running on the concatenation of two words is equivalent to running through some
-intermediate configuration on the first word and then finishing on the second. -/
-theorem run_append_iff {u v : List A} {c e : Config Q Γ} :
-    M.Run (u ++ v) c e ↔ ∃ d, M.Run u c d ∧ M.Run v d e := by
-  induction u generalizing c with
-  | nil =>
-    constructor
-    · exact fun h => ⟨c, .nil c, h⟩
-    · rintro ⟨d, hd, he⟩
-      cases hd
-      exact he
-  | cons a u ih =>
-    constructor
-    · intro h
-      cases h with
-      | cons h₁ h₂ =>
-        obtain ⟨s, hs, he⟩ := ih.mp h₂
-        exact ⟨s, .cons h₁ hs, he⟩
-    · rintro ⟨d, hd, he⟩
-      cases hd with
-      | cons h₁ h₂ => exact .cons h₁ (ih.mpr ⟨d, h₂, he⟩)
+/-- View the VPA's configurations as a nondeterministic acceptor. Start configurations
+have an empty stack above bottom; final configurations may have any stack. -/
+def toNA (M : VPA kind Q Γ) : NA.FinAcc (Config Q Γ) A where
+  Tr := M.Step
+  start := {c | c.1 ∈ M.initial ∧ c.2 = []}
+  accept := {c | c.1 ∈ M.final}
 
 /-- The words with a run from some initial state above the bottom marker to some final
 state. The final stack may contain ordinary symbols. -/
-def language (M : VPA kind Q Γ) : Language A :=
-  {w | ∃ q ∈ M.initial, ∃ r ∈ M.final, ∃ s, M.Run w (q, []) (r, s)}
+def language (M : VPA kind Q Γ) : Language A := Acceptor.language M.toNA
 
-/-- View a DFA over a finite alphabet as a VPA under any partition of its letters. The
+/-- Acceptance is exactly a multistep transition from an initial state at bottom to a
+final state with any stack. -/
+theorem mem_language_iff {w : List A} : w ∈ M.language ↔
+    ∃ q ∈ M.initial, ∃ r ∈ M.final, ∃ s, M.toNA.MTr (q, []) w (r, s) := by
+  change (∃ c : Config Q Γ, (c.1 ∈ M.initial ∧ c.2 = []) ∧
+    ∃ d : Config Q Γ, d.1 ∈ M.final ∧ M.toNA.MTr c w d) ↔ _
+  constructor
+  · rintro ⟨⟨q, s⟩, ⟨hq, hs⟩, ⟨r, t⟩, hr, hw⟩
+    change s = [] at hs
+    subst s
+    exact ⟨q, hq, r, hr, t, hw⟩
+  · rintro ⟨q, hq, r, hr, t, hw⟩
+    exact ⟨(q, []), ⟨hq, rfl⟩, (r, t), hr, hw⟩
+
+/-- View a finite-state DFA over a finite alphabet as a VPA under any partition. The
 state follows the DFA; calls push a dummy symbol and returns ignore which symbol they read. -/
 noncomputable def ofDFA [Finite A] [Fintype Q] (kind : A → Action) (D : DFA A Q) :
     VPA kind Q Unit := by
@@ -140,19 +131,19 @@ private theorem ofDFA_step_state [Finite A] [Fintype Q] {D : DFA A Q}
   | pop _ ht | bottom _ ht | internal _ ht => exact Finset.mem_singleton.mp ht
 
 private theorem ofDFA_run_state [Finite A] [Fintype Q] {D : DFA A Q}
-    {w : List A} {c d : Config Q Unit} (h : (ofDFA kind D).Run w c d) :
+    {w : List A} {c d : Config Q Unit} (h : (ofDFA kind D).toNA.MTr c w d) :
     d.1 = D.evalFrom c.1 w := by
   induction h with
-  | nil => rfl
-  | cons h _ ih =>
+  | refl => rfl
+  | stepL h _ ih =>
     rw [ih, ofDFA_step_state h]
     rfl
 
 private theorem ofDFA_run_exists [Finite A] [Fintype Q] (D : DFA A Q)
     (w : List A) (q : Q) (s : List Unit) :
-    ∃ t, (ofDFA kind D).Run w (q, s) (D.evalFrom q w, t) := by
+    ∃ t, (ofDFA kind D).toNA.MTr (q, s) w (D.evalFrom q w, t) := by
   induction w generalizing q s with
-  | nil => exact ⟨s, .nil _⟩
+  | nil => exact ⟨s, .refl⟩
   | cons a w ih =>
     have step_exists : ∃ t, (ofDFA kind D).Step (q, s) a (D.step q a, t) := by
       cases hk : kind a with
@@ -164,14 +155,15 @@ private theorem ofDFA_run_exists [Finite A] [Fintype Q] (D : DFA A Q)
       | internal => exact ⟨s, .internal hk (Finset.mem_singleton_self _)⟩
     obtain ⟨t, ht⟩ := step_exists
     obtain ⟨s', hw⟩ := ih (D.step q a) t
-    exact ⟨s', .cons ht hw⟩
+    exact ⟨s', .stepL ht hw⟩
 
-/-- The VPA obtained from a DFA accepts exactly the DFA's language, for every choice of the
-call, return and local partition on the finite alphabet. -/
+/-- The VPA obtained from a finite-state DFA over a finite alphabet accepts exactly the DFA's
+language, for every choice of the call, return and local partition. -/
 theorem language_ofDFA [Finite A] [Fintype Q] (D : DFA A Q) :
     (ofDFA kind D).language = D.accepts := by
   classical
   ext w
+  rw [VPA.mem_language_iff]
   constructor
   · rintro ⟨q, hq, r, hr, s, hw⟩
     have hq' : q = D.start := Finset.mem_singleton.mp hq
@@ -246,12 +238,12 @@ private theorem consume_toPDA {c d : Config Q Γ} {a : A} (h : M.Step c a d) (w 
       exact Finset.mem_image.mpr ⟨r, ht, rfl⟩
     exact PDA.Step.consume (M := M.toPDA) (w := w) (s := stackRest s) hh
 
-private theorem run_toPDA {u : List A} {c d : Config Q Γ} (h : M.Run u c d) (v : List A) :
+private theorem run_toPDA {u : List A} {c d : Config Q Γ} (h : M.toNA.MTr c u d) (v : List A) :
     M.toPDA.Derives ⟨some (some c.1), u ++ v, stackCode c.2⟩
       ⟨some (some d.1), v, stackCode d.2⟩ := by
   induction h with
-  | nil => exact Relation.ReflTransGen.refl
-  | cons h _ ih => exact Relation.ReflTransGen.head (consume_toPDA h _) ih
+  | refl => exact Relation.ReflTransGen.refl
+  | stepL h _ ih => exact Relation.ReflTransGen.head (consume_toPDA h _) ih
 
 private theorem drain_to_empty (s : List (Option Γ)) :
     M.toPDA.Derives ⟨some none, [], s⟩ ⟨some none, [], []⟩ := by
@@ -264,7 +256,7 @@ private theorem drain_to_empty (s : List (Option Γ)) :
 private theorem language_le_toPDA (M : VPA kind Q Γ) : M.language ≤ M.toPDA.accepts := by
   classical
   intro w hw
-  obtain ⟨q, hq, r, hr, s, hrun⟩ := hw
+  obtain ⟨q, hq, r, hr, s, hrun⟩ := mem_language_iff.mp hw
   have hin : (some (some q), [none]) ∈ M.toPDA.step none none none :=
     Finset.mem_image.mpr ⟨q, hq, rfl⟩
   have h0 : M.toPDA.Step (M.toPDA.initConfig w) ⟨some (some q), w, stackCode []⟩ :=
@@ -324,7 +316,7 @@ private inductive Replay (M : VPA kind Q Γ) (w : List A) :
     PDA.Config A (Option (Option Q)) (Option Γ) → Prop where
   | boot : Replay M w (M.toPDA.initConfig w)
   | live {q r : Q} {u v : List A} {s : List Γ} (hw : w = u ++ v) (hq : q ∈ M.initial)
-      (hr : M.Run u (q, []) (r, s)) : Replay M w ⟨some (some r), v, stackCode s⟩
+      (hr : M.toNA.MTr (q, []) u (r, s)) : Replay M w ⟨some (some r), v, stackCode s⟩
   | drain {u v : List A} {s : List (Option Γ)} (hw : w = u ++ v) (hu : u ∈ M.language) :
       Replay M w ⟨some none, v, s⟩
 
@@ -339,19 +331,19 @@ private theorem replay_step {w : List A} {c d : PDA.Config A (Option (Option Q))
       change (_, _) ∈ M.initial.image (fun q => (some (some q), [none])) at ht
       obtain ⟨r, hr, he⟩ := Finset.mem_image.mp ht
       cases he
-      exact Replay.live (u := []) rfl hr (.nil _)
+      exact Replay.live (u := []) rfl hr (.refl)
     | consume ht => simp [toPDA] at ht
   | @live q r u v s hw hq hr =>
     obtain ⟨a, v', r', t, hv, hstep, rfl⟩ | ⟨hfinal, hdState, hdInput⟩ :=
       live_step_cases hd
     · subst v
       exact Replay.live (u := u ++ [a]) (by simpa [List.append_assoc] using hw) hq
-        (run_append_iff.mpr ⟨_, hr, .cons hstep (.nil _)⟩)
+        ((LTS.MTr.append_iff _).mpr ⟨_, hr, .stepL hstep (.refl)⟩)
     · obtain ⟨state, input, stk⟩ := d
       change state = some none at hdState
       change input = v at hdInput
       subst state input
-      exact Replay.drain hw ⟨q, hq, r, hfinal, s, hr⟩
+      exact Replay.drain hw (mem_language_iff.mpr ⟨q, hq, r, hfinal, s, hr⟩)
   | @drain u v s hw hu =>
     cases hd with
     | epsilon ht =>
@@ -404,11 +396,11 @@ private theorem step_nil_of_not_call {a : A} {c d : Config Q Γ} (hs : M.Step c 
   | bottom _ _ => rfl
   | internal _ _ => exact hb
 
-private theorem run_nil_of_no_calls {w : List A} {c d : Config Q Γ} (hr : M.Run w c d)
+private theorem run_nil_of_no_calls {w : List A} {c d : Config Q Γ} (hr : M.toNA.MTr c w d)
     (hb : c.2 = []) (hw : ∀ a ∈ w, kind a ≠ .call) : d.2 = [] := by
   induction hr with
-  | nil => exact hb
-  | cons hs _ ih =>
+  | refl => exact hb
+  | stepL hs _ ih =>
     apply ih (step_nil_of_not_call hs hb (hw _ List.mem_cons_self))
     exact fun a ha => hw a (List.mem_cons_of_mem _ ha)
 
@@ -419,14 +411,14 @@ private theorem step_restack_of_not_return {a : A} {c d : Config Q Γ} (hs : M.S
   | pop hc _ | bottom hc _ => exact (ha hc).elim
   | internal hc ht => exact ⟨s, .internal hc ht⟩
 
-private theorem run_restack_of_no_returns {w : List A} {c d : Config Q Γ} (hr : M.Run w c d)
-    (hw : ∀ a ∈ w, kind a ≠ .ret) (s : List Γ) : ∃ t, M.Run w (c.1, s) (d.1, t) := by
+private theorem run_restack_of_no_returns {w : List A} {c d : Config Q Γ} (hr : M.toNA.MTr c w d)
+    (hw : ∀ a ∈ w, kind a ≠ .ret) (s : List Γ) : ∃ t, M.toNA.MTr (c.1, s) w (d.1, t) := by
   induction hr generalizing s with
-  | nil => exact ⟨s, .nil _⟩
-  | cons hs _ ih =>
+  | refl => exact ⟨s, .refl⟩
+  | stepL hs _ ih =>
     obtain ⟨s', hs'⟩ := step_restack_of_not_return hs (hw _ List.mem_cons_self) s
     obtain ⟨t, ht⟩ := ih (fun a ha => hw a (List.mem_cons_of_mem _ ha)) s'
-    exact ⟨t, .cons hs' ht⟩
+    exact ⟨t, .stepL hs' ht⟩
 
 -- At the cut between the two blocks the stack can matter only if the first block can push and
 -- the second block can read what was pushed. Otherwise a repeated middle state allows splicing.
@@ -438,9 +430,10 @@ private theorem no_equal_blocks (M : VPA kind Q Γ) (a b : A)
   let _ : Finite Q := M.finiteStates
   let _ : Fintype Q := Fintype.ofFinite Q
   have witness (n : ℕ) : ∃ p : Q, ∃ q ∈ M.initial, ∃ r ∈ M.final, ∃ s t,
-      M.Run (List.replicate n a) (q, []) (p, s) ∧ M.Run (List.replicate n b) (p, s) (r, t) := by
-    obtain ⟨q, hq, r, hr, t, h⟩ := hyes n
-    obtain ⟨⟨p, s⟩, hp, hs⟩ := run_append_iff.mp h
+      M.toNA.MTr (q, []) (List.replicate n a) (p, s) ∧
+        M.toNA.MTr (p, s) (List.replicate n b) (r, t) := by
+    obtain ⟨q, hq, r, hr, t, h⟩ := mem_language_iff.mp (hyes n)
+    obtain ⟨⟨p, s⟩, hp, hs⟩ := (LTS.MTr.append_iff _).mp h
     exact ⟨p, q, hq, r, hr, s, t, hp, hs⟩
   let middle (n : ℕ) : Q := Classical.choose (witness n)
   have same : ∃ n m, n ≠ m ∧ middle n = middle m := by
@@ -457,10 +450,10 @@ private theorem no_equal_blocks (M : VPA kind Q Γ) (a b : A)
   obtain ⟨n, m, hnm, hmid⟩ := same
   obtain ⟨qn, hqn, rn, hrn, sn, tn, han, hbn⟩ := Classical.choose_spec (witness n)
   obtain ⟨qm, hqm, rm, hrm, sm, tm, ham, hbm⟩ := Classical.choose_spec (witness m)
-  change M.Run (List.replicate n a) (qn, []) (middle n, sn) at han
-  change M.Run (List.replicate m a) (qm, []) (middle m, sm) at ham
-  change M.Run (List.replicate m b) (middle m, sm) (rm, tm) at hbm
-  have hjoin : ∃ t, M.Run (List.replicate m b) (middle n, sn) (rm, t) := by
+  change M.toNA.MTr (qn, []) (List.replicate n a) (middle n, sn) at han
+  change M.toNA.MTr (qm, []) (List.replicate m a) (middle m, sm) at ham
+  change M.toNA.MTr (middle m, sm) (List.replicate m b) (rm, tm) at hbm
+  have hjoin : ∃ t, M.toNA.MTr (middle n, sn) (List.replicate m b) (rm, t) := by
     rcases hroles with hpush | hpop
     · have hn' : sn = [] := run_nil_of_no_calls han rfl (fun x hx => by
         rw [List.eq_of_mem_replicate hx]; exact hpush)
@@ -471,7 +464,8 @@ private theorem no_equal_blocks (M : VPA kind Q Γ) (a b : A)
         rw [List.eq_of_mem_replicate hx]; exact hpop) sn
       simpa only [hmid] using hm'
   obtain ⟨t, htm⟩ := hjoin
-  exact hno n m hnm ⟨qn, hqn, rm, hrm, t, run_append_iff.mpr ⟨_, han, htm⟩⟩
+  exact hno n m hnm (mem_language_iff.mpr
+    ⟨qn, hqn, rm, hrm, t, (LTS.MTr.append_iff _).mpr ⟨_, han, htm⟩⟩)
 
 end VPA
 
@@ -493,16 +487,6 @@ def callReturnPartition : Bool → Action
   | false => .call
   | true => .ret
 
-/-- **Matched blocks.** The Boolean words consisting of `n` copies of `false` followed by
-`n` copies of `true`, for any natural number `n`. This includes the empty word. -/
-def matchedBlocks : Language Bool :=
-  {w | ∃ n, w = List.replicate n false ++ List.replicate n true}
-
-/-- **Reversed blocks.** The Boolean words consisting of `n` copies of `true` followed by
-`n` copies of `false`, for any natural number `n`. This includes the empty word. -/
-def reversedBlocks : Language Bool :=
-  {w | ∃ n, w = List.replicate n true ++ List.replicate n false}
-
 /-- The Boolean words in which the number of `false` letters equals the number of `true` letters. -/
 def equalLetterCounts : Language Bool := {w | w.count false = w.count true}
 
@@ -512,10 +496,10 @@ private theorem equalCounts_blocks (a b : Bool) (hab : a ≠ b) (n m : ℕ) :
     (List.replicate n a ++ List.replicate m b).count true ↔ n = m
   cases a <;> cases b <;> simp_all [List.count_replicate, eq_comm]
 
-/-- Blocks of returns followed by equally many calls do not form a visibly pushdown
-language under the partition that designates those two letter roles. -/
-theorem not_visiblyPushdown_reversedBlocks :
-    ¬IsVisiblyPushdown callReturnPartition reversedBlocks := by
+/-- The words `true^n false^n` do not form a visibly pushdown language when `false` is a call
+and `true` is a return. -/
+theorem not_isVisiblyPushdown_eqPowLang_true_false :
+    ¬IsVisiblyPushdown callReturnPartition (Cslib.Language.eqPowLang true false) := by
   rintro ⟨Q, Γ, M, hM⟩
   apply VPA.no_equal_blocks M true false (Or.inl (by decide))
   · intro n
@@ -531,7 +515,7 @@ theorem not_visiblyPushdown_reversedBlocks :
 
 /-- The language of Boolean words with equal counts of the two letters is not visibly
 pushdown under any partition of those letters into calls, returns and local actions. -/
-theorem not_visiblyPushdown_equalLetterCounts (kind : Bool → Action) :
+theorem not_isVisiblyPushdown_equalLetterCounts (kind : Bool → Action) :
     ¬IsVisiblyPushdown kind equalLetterCounts := by
   rintro ⟨Q, Γ, M, hM⟩
   have forbidden (a b : Bool) (hab : a ≠ b) (hroles : kind a ≠ .call ∨ kind b ≠ .ret) : False := by
@@ -548,9 +532,10 @@ theorem not_visiblyPushdown_equalLetterCounts (kind : Bool → Action) :
     · exact forbidden false true (by decide) (Or.inr hret)
   · exact forbidden false true (by decide) (Or.inl hcall)
 
-/-- Recognize matched call and return blocks with a marker on the first push. State `0`
-is the initial accepting state, `1` is the call phase, `2` is the return phase, and `3`
-accepts just after the marked symbol has been popped. -/
+/-- On calls, state `0` pushes `true` and enters state `1`, and state `1` pushes `false`
+and stays there. On returns from states `1` and `2`, popping `false` enters state `2`,
+and popping `true` enters state `3`. There are no other transitions. The initial state
+is `0`, and the final states are `0` and `3`. -/
 def matchedBlockVPA : VPA callReturnPartition (Fin 4) Bool where
   finiteAlphabet := inferInstance
   finiteStates := inferInstance
@@ -675,36 +660,38 @@ private theorem matched_prefix_step {w : List Bool} {c d : VPA.Config (Fin 4) Bo
       cases h
 
 private theorem matched_prefix_run {u w : List Bool} {c d : VPA.Config (Fin 4) Bool}
-    (hp : MatchedPrefix u c) (hr : matchedBlockVPA.Run w c d) : MatchedPrefix (u ++ w) d := by
+    (hp : MatchedPrefix u c) (hr : matchedBlockVPA.toNA.MTr c w d) : MatchedPrefix (u ++ w) d := by
   induction hr generalizing u with
-  | nil => simpa only [List.append_nil] using hp
-  | cons hs _ ih =>
+  | refl => simpa only [List.append_nil] using hp
+  | stepL hs _ ih =>
     have hx := ih (matched_prefix_step hp hs)
     simpa only [List.append_assoc, List.singleton_append] using hx
 
 private theorem matched_calls (j : ℕ) :
-    matchedBlockVPA.Run (List.replicate (j + 1) false) (0, [])
+    matchedBlockVPA.toNA.MTr (0, []) (List.replicate (j + 1) false)
       (1, List.replicate j false ++ [true]) := by
   induction j with
-  | zero => exact .cons (matched_step_false.mpr (Or.inl ⟨rfl, rfl⟩)) (.nil _)
+  | zero => exact .stepL (matched_step_false.mpr (Or.inl ⟨rfl, rfl⟩)) (.refl)
   | succ j ih =>
     rw [List.replicate_succ']
-    exact VPA.run_append_iff.mpr ⟨_, ih,
-      .cons (matched_step_false.mpr (Or.inr ⟨rfl, rfl⟩)) (.nil _)⟩
+    exact (LTS.MTr.append_iff _).mpr ⟨_, ih,
+      .stepL (matched_step_false.mpr (Or.inr ⟨rfl, rfl⟩)) (.refl)⟩
 
 private theorem matched_returns (j : ℕ) (q : Fin 4) (hq : q = 1 ∨ q = 2) :
-    matchedBlockVPA.Run (List.replicate (j + 1) true)
-      (q, List.replicate j false ++ [true]) (3, []) := by
+    matchedBlockVPA.toNA.MTr (q, List.replicate j false ++ [true])
+      (List.replicate (j + 1) true) (3, []) := by
   induction j generalizing q with
-  | zero => exact .cons (matched_step_true.mpr ⟨true, [], rfl, hq, rfl⟩) (.nil _)
+  | zero => exact .stepL (matched_step_true.mpr ⟨true, [], rfl, hq, rfl⟩) (.refl)
   | succ j ih =>
     rw [List.replicate_succ]
-    exact .cons (matched_step_true.mpr ⟨false, _, rfl, hq, rfl⟩) (ih 2 (Or.inr rfl))
+    exact .stepL (matched_step_true.mpr ⟨false, _, rfl, hq, rfl⟩) (ih 2 (Or.inr rfl))
 
-/-- The marked-stack automaton accepts exactly the words with a block of calls followed by
-an equally long block of returns. The empty word is accepted. -/
-theorem matchedBlockVPA_language : matchedBlockVPA.language = matchedBlocks := by
+/-- The marked-stack automaton accepts exactly the words `false^n true^n` for natural `n`,
+including the empty word. -/
+theorem matchedBlockVPA_language :
+    matchedBlockVPA.language = Cslib.Language.eqPowLang false true := by
   ext w
+  rw [VPA.mem_language_iff]
   constructor
   · rintro ⟨q, hq, r, hr, s, h⟩
     have hq' : q = 0 := Finset.mem_singleton.mp hq
@@ -717,13 +704,14 @@ theorem matchedBlockVPA_language : matchedBlockVPA.language = matchedBlocks := b
     | done n => exact ⟨n, rfl⟩
   · rintro ⟨n, rfl⟩
     cases n with
-    | zero => exact ⟨0, by decide, 0, by decide, [], .nil _⟩
+    | zero => exact ⟨0, by decide, 0, by decide, [], .refl⟩
     | succ n => exact ⟨0, by decide, 3, by decide, [],
-        VPA.run_append_iff.mpr ⟨_, matched_calls n, matched_returns n 1 (Or.inl rfl)⟩⟩
+        (LTS.MTr.append_iff _).mpr ⟨_, matched_calls n, matched_returns n 1 (Or.inl rfl)⟩⟩
 
 /-- **Matched blocks are visibly pushdown.** The Boolean words `false^n true^n` for natural
 numbers `n` form a visibly pushdown language when `false` is a call and `true` is a return. -/
-theorem isVisiblyPushdown_matchedBlocks : IsVisiblyPushdown callReturnPartition matchedBlocks :=
+theorem isVisiblyPushdown_eqPowLang_false_true :
+    IsVisiblyPushdown callReturnPartition (Cslib.Language.eqPowLang false true) :=
   ⟨Fin 4, Bool, matchedBlockVPA, matchedBlockVPA_language⟩
 
 -- An ordinary PDA can cancel unlike letters, unlike a VPA whose direction is fixed by the letter.
@@ -737,6 +725,7 @@ private def cancelPDA : PDA Bool Unit (Option Bool) where
   step _ opt top :=
     match opt, top with
     | some a, top => {((), cancelPush a top)}
+    -- A balanced prefix can clear the marker, but acceptance also requires no unread input.
     | none, none => {((), [])}
     | none, some _ => ∅
 
@@ -891,8 +880,7 @@ private theorem cancelPDA_accepts : cancelPDA.accepts = equalLetterCounts := by
         (Finset.mem_singleton_self _)
     exact ⟨(), Relation.ReflTransGen.tail hs hfinish⟩
 
-/-- The language of Boolean words with equal letter counts is context-free. A pushdown
-machine cancels unlike letters and empties its bottom marker only when all counts cancel. -/
+/-- The Boolean language with equal counts of `false` and `true` is context-free. -/
 theorem equalLetterCounts_isContextFree : equalLetterCounts.IsContextFree := by
   rw [← cancelPDA_accepts]
   exact Cslib.Language.PDA.isContextFree_accepts (T₀ := (Finset.univ : Finset Bool)) (by simp)
