@@ -454,6 +454,13 @@ private theorem kruskal_sublist_ordered {n : Nat} (graph : Graph n) :
     simp only [kruskal, chosen, List.append_nil, List.reverse_reverse]
   simpa [this] using sublist
 
+/-- Kruskal selects at most one occurrence per valid input occurrence. -/
+public theorem kruskal_length_le_validEdges {n : Nat} (g : Graph n) :
+    (kruskal g).length ≤ (validEdges g).length := by
+  have hl : (orderedEdges g).length = (validEdges g).length :=
+    (List.mergeSort_perm (validEdges g) _).length_eq
+  exact hl ▸ (kruskal_sublist_ordered g).length_le
+
 /-- **Kruskal selects only valid input edges.** For every graph $G$ on $n$ vertices, every edge
 in the list returned by Kruskal's algorithm on $G$ is a valid edge of $G$: an input edge whose
 two endpoints are both below $n$, carrying its input ordinal. -/
@@ -1096,8 +1103,9 @@ private theorem edgeListGraph_filter_nonLoop {n : Nat} (edges : List (WeightedEd
       · exact hne.symm
     exact ⟨hne, e, List.mem_filter.mpr ⟨he, by simp [nonLoop, h]⟩, huv⟩
 
-/-- Kruskal preserves threshold connectivity when the predicate is downward closed on
-nonloop valid edges. Its value on self-loops is immaterial. -/
+/-- If `P` is downward closed on valid nonloop edges in lexicographic order by weight and
+input position, two vertices are joined by `P`-edges in Kruskal's output exactly when they
+are joined by valid input `P`-edges. Self-loops may have either value of `P`. -/
 public theorem kruskal_connected_filter_nonloops_iff {n : Nat} (g : Graph n)
     (P : WeightedEdge n → Bool)
     (down : ∀ a ∈ validEdges g, a.source ≠ a.target →

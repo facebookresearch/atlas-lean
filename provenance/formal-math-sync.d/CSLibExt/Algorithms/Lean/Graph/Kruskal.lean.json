@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/Kruskal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "65d601d16f5cfdde809933572e77bdd322cf391f0183a7f397fa4dbbf97b6c31", "rationale": "Preserve the mathematical docstring corrections and expose threshold connectivity of Kruskal’s simple graph, with self-loops omitted from the order condition.", "upstream_sha256": "b4929f15450ec870c4e29f4a38f371daeea5a1428ac7fd75ec441b4ea6f7811c"}
+    {"path": "CSLibExt/Algorithms/Lean/Graph/Kruskal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc6b7cbdc276aa8ca61a6bc88dc1df6b649f7fd4b607401eb5a7fb40f16615ca", "rationale": "Expose the selected-edge count bound and lexicographic threshold connectivity, with self-loops omitted from the order condition.", "upstream_sha256": "b4929f15450ec870c4e29f4a38f371daeea5a1428ac7fd75ec441b4ea6f7811c"}
   ]
 }
