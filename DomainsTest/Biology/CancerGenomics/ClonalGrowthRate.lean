@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CancerGenomics.CancerCellFraction
 import Domains.Biology.CancerGenomics.ClonalGrowthRate
 
 /-! Numerical examples and controls for growth estimates. All counts and times are illustrative. -/
 
 namespace DomainsTest.Biology.CancerGenomics.ClonalGrowthRate
 
+open MathlibExt.Analysis.ODE.ExponentialGrowth (expGrowthPath)
+open MathlibExt.Biology.Biophysics.CompartmentKinetics (halfLife)
 open Domains.Biology.CancerGenomics.ClonalGrowthRate MathlibExt.Probability.FiniteProbability
 open MathlibExt.Biology.CancerGenomics.CancerCellFraction MathlibExt.Biology.CancerGenomics.Absolute
 
@@ -28,10 +29,10 @@ private theorem decliningDespiteRisingFraction :
   apply (twoPointRate_neg_iff (by norm_num) (by norm_num [cloneSize]) (by norm_num [cloneSize])).2
   norm_num [cloneSize]
 
--- Distinct baseline and sampling times; this is a decline, not a nonnegative growth assumption.
+-- Reversing the visits does not change recovery of a nonzero, negative rate.
 private theorem noiselessDecline :
-    twoPointRate 2 5 (exponentialSize 7 (-3) 2) (exponentialSize 7 (-3) 5) = -3 :=
-  twoPointRate_exponentialSize (by norm_num) (by norm_num) _
+    twoPointRate 5 2 (expGrowthPath 7 (-3) 5) (expGrowthPath 7 (-3) 2) = -3 :=
+  twoPointRate_expGrowthPath (by norm_num) (by norm_num) _
 
 -- Holding the density fixed while changing the volume changes the sizes but not the rate.
 private theorem fixedVolumeRate :
@@ -68,11 +69,18 @@ private theorem irregularGridVolume :
 
 -- Two visits give the same nonzero log secant, without assuming a model for the data.
 private theorem twoVisitFit : logLinearRate ![1, 3] ![Real.exp 1, Real.exp 7] = 3 := by
-  rw [logLinearRate_pair _ _ (by norm_num)]
+  rw [logLinearRate_pair]
   norm_num [twoPointRate]
 
 -- Identical times destroy identifiability, even for distinct observations.
-private theorem repeatedTime (n₁ n₂ : ℝ) : twoPointRate 3 3 n₁ n₂ = 0 := by simp [twoPointRate]
+private theorem repeatedTime : twoPointRate 3 3 2 8 = 0 := by simp [twoPointRate]
+
+private theorem repeatedPairFit : logLinearRate ![3, 3] ![2, 8] = 0 := by
+  rw [logLinearRate_pair]
+  norm_num [twoPointRate]
+
+private theorem reverseZeroRate : twoPointRate 5 2 7 7 = 0 :=
+  (twoPointRate_eq_zero_iff (by norm_num) (by norm_num) (by norm_num)).2 rfl
 
 private theorem repeatedTimesFit : logLinearRate ![3, 3, 3] ![1, Real.exp 1, Real.exp 4] = 0 := by
   norm_num [logLinearRate, olsSlope, sxy, sampleMean_eq_sum_div, Fin.sum_univ_three]
@@ -99,21 +107,21 @@ private theorem zeroFraction : cloneSize 0 1 1 = 0 ∧
 
 -- On three distinct visits, an exactly declining trajectory identifies both slope and intercept.
 private theorem noiselessSerialFit :
-    logLinearRate ![1, 2, 4] (fun i => exponentialSize 7 (-2) (![1, 2, 4] i)) = -2 ∧
-    Real.exp (olsIntercept ![1, 2, 4] (fun i => Real.log (exponentialSize 7 (-2) (![1, 2, 4] i))))
+    logLinearRate ![1, 2, 4] (fun i => expGrowthPath 7 (-2) (![1, 2, 4] i)) = -2 ∧
+    Real.exp (olsIntercept ![1, 2, 4] (fun i => Real.log (expGrowthPath 7 (-2) (![1, 2, 4] i))))
       = 7 := by
   have ht : ∃ i j, (![1, 2, 4] : Fin 3 → ℝ) i ≠ ![1, 2, 4] j := ⟨0, 1, by norm_num⟩
-  exact ⟨logLinearRate_exponentialSize ht (by norm_num) _,
-    exp_olsIntercept_exponentialSize ht (by norm_num) _⟩
+  exact ⟨logLinearRate_expGrowthPath ht (by norm_num) _,
+    exp_olsIntercept_expGrowthPath ht (by norm_num) _⟩
 
 -- Known rates log 2 and -log 2 double or halve an initial population of six in one time unit.
 private theorem doublingAndHalving :
-    exponentialSize 6 (Real.log 2) 1 = 12 ∧ exponentialSize 6 (-Real.log 2) 1 = 3 := by
-  norm_num [exponentialSize, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+    expGrowthPath 6 (Real.log 2) 1 = 12 ∧ expGrowthPath 6 (-Real.log 2) 1 = 3 := by
+  norm_num [expGrowthPath, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
 
 private theorem negativeRateTime : factorTwoTime (-Real.log 2) = 1 := by
   have h : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  simp [factorTwoTime, abs_of_pos h, h.ne']
+  simp [factorTwoTime, halfLife, abs_of_pos h, h.ne']
 
 private theorem baselineSize : backExtrapolatedSize 8 (Real.log 2) 1 = 4 := by
   norm_num [backExtrapolatedSize, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
@@ -158,5 +166,59 @@ private theorem missingSizeStandardError : logRateStdError ![0, 1, 2] ![1, 0, 1]
   have h : ¬ ∀ i : Fin 3, 0 < (![1, 0, 1] : Fin 3 → ℝ) i := fun h => by
     simpa using h 1
   simp [logRateStdError, h]
+
+-- Two corrected fractions (1/2, 1) give sizes (1/2, 1) at times (1, 2). The distinct,
+-- constant posterior draw (1/4, 1/4) instead gives rate 0 and initial size 1/4.
+private theorem twoVisitComposite :
+    let t := OrderEmbedding.ofStrictMono (![1, 2] : Fin 2 → ℝ)
+      (Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i; norm_num))
+    let out := clonalGrowthFromSerialCCF t (fun _ => 1) (fun _ => 2) (fun _ => 4) ![1, 2]
+      (fun _ => 1) 1 (PMF.pure fun _ => 1 / 4)
+    out.1.sizes 0 = 1 / 2 ∧ out.1.sizes 1 = 1 ∧ out.1.rate = Real.log 2 ∧
+      out.1.standardError = none ∧ out.1.initialSize = 1 / 4 ∧ out.1.factorTwo = some 1 ∧
+      out.1.trajectory 3 = 2 ∧ out.2 = PMF.pure (0, 1 / 4) := by
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hhalf : Real.log (1 / 2) = -Real.log 2 := by rw [one_div, Real.log_inv]
+  have htwo := Real.exp_log (by norm_num : (0 : ℝ) < 2)
+  have he : Real.exp (Real.log 2 * 3) = 8 := by
+    rw [show Real.log 2 * 3 = (3 : ℕ) * Real.log 2 by ring, Real.exp_nat_mul, htwo]
+    norm_num
+  norm_num [clonalGrowthFromSerialCCF, OrderEmbedding.ofStrictMono, ccfMLE, somaticAF,
+    mixCopy, cloneSize, twoPointRate, logRateStdError, backExtrapolatedSize, factorTwoTime,
+    halfLife, expGrowthPath, hhalf, htwo, Real.exp_neg, abs_of_pos hl, hl.ne', PMF.pure_map, he]
+
+-- On the irregular grid (1, 2, 4), log sizes (0, 1, 4) have OLS slope 19/14, not the
+-- endpoint secant 4/3. Here RSS = 1/14 and S_tt = 14/3, so the squared slope SE is 3/196.
+private theorem threeVisitComposite :
+    let t := OrderEmbedding.ofStrictMono (![1, 2, 4] : Fin 3 → ℝ)
+      (Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i <;> norm_num))
+    let fit := (clonalGrowthFromSerialCCF t (fun _ => 1) (fun _ => 2) (fun _ => 2)
+      (fun _ => 1) ![1, Real.exp 1, Real.exp 4] 1 (PMF.pure fun _ => 1)).1
+    fit.rate = 19 / 14 ∧ fit.standardError = some (Real.sqrt (3 / 196)) ∧
+      fit.initialSize = Real.exp (-(19 / 14)) := by
+  have hp : ∀ i : Fin 3, 0 < (![1, Real.exp 1, Real.exp 4] : Fin 3 → ℝ) i := by
+    intro i
+    fin_cases i <;> simp [Real.exp_pos]
+  change logLinearRate (![1, 2, 4] : Fin 3 → ℝ) _ = _ ∧
+    logRateStdError (![1, 2, 4] : Fin 3 → ℝ) _ = _ ∧
+    backExtrapolatedSize _ (logLinearRate (![1, 2, 4] : Fin 3 → ℝ) _) 1 = _
+  norm_num [logLinearRate, ccfMLE, somaticAF, mixCopy, cloneSize, logRateStdError, hp,
+    backExtrapolatedSize, olsSlope, olsIntercept, rssLine, sxy, sampleMean_eq_sum_div,
+    Fin.sum_univ_three]
+
+-- With a decreasing pair of times, the same fitted log line still has positive slope three.
+private theorem reversedPairFit : logLinearRate ![3, 1] ![Real.exp 7, Real.exp 1] = 3 := by
+  rw [logLinearRate_pair]
+  norm_num [twoPointRate]
+
+-- At zero fitted rate there is no factor-two time; the trajectory stays at the observed size.
+private theorem constantComposite :
+    let t := OrderEmbedding.ofStrictMono (![1, 2] : Fin 2 → ℝ)
+      (Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i; norm_num))
+    let fit := (clonalGrowthFromSerialCCF t (fun _ => 1) (fun _ => 2) (fun _ => 4)
+      (fun _ => 1) (fun _ => 8) 5 (PMF.pure fun _ => 1 / 2)).1
+    fit.rate = 0 ∧ fit.initialSize = 20 ∧ fit.factorTwo = none ∧ fit.trajectory 4 = 20 := by
+  norm_num [clonalGrowthFromSerialCCF, OrderEmbedding.ofStrictMono, ccfMLE, somaticAF, mixCopy,
+    cloneSize, twoPointRate, backExtrapolatedSize, expGrowthPath]
 
 end DomainsTest.Biology.CancerGenomics.ClonalGrowthRate
