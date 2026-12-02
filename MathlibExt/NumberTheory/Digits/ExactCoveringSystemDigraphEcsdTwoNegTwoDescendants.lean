@@ -37,20 +37,6 @@ multiplication by `t` preserves and reflects cycles from offset `a'` to offset `
 
 namespace MetaMathlibExt
 
-private theorem isKDescendant_first (R : ℤ → ℤ → Prop) (k : ℕ) (m n : ℤ) :
-    IsKDescendant R (k + 1) m n ↔ ∃ x, R m x ∧ IsKDescendant R k x n := by
-  induction k generalizing n with
-  | zero => simp [isKDescendant_one, isKDescendant_zero]
-  | succ k ih =>
-    rw [isKDescendant_succ R (k + 1) m n]
-    simp only [ih]
-    simp only [isKDescendant_succ R k]
-    constructor
-    · rintro ⟨y, ⟨x, hmx, hxy⟩, hyn⟩
-      exact ⟨x, hmx, y, hxy, hyn⟩
-    · rintro ⟨x, hmx, y, hxy, hyn⟩
-      exact ⟨y, ⟨x, hmx, hxy⟩, hyn⟩
-
 private theorem descendants_ranges (a m n : ℤ) (k : ℕ) :
     IsKDescendant (ecsdAdj ![2, -2] ![0, a]) (k + 1) m n ↔
       (∃ b : ℕ, b < 2 ^ k ∧ n = 2 ^ (k + 1) * m - b * a) ∨
@@ -71,7 +57,7 @@ private theorem descendants_ranges (a m n : ℤ) (k : ℕ) :
         subst b
         exact Or.inr (by simpa [sub_eq_add_neg, add_comm] using h)
   | succ k ih =>
-    rw [isKDescendant_first]
+    rw [isKDescendant_succ_iff_first]
     simp only [ecsdAdj_two, add_zero, or_and_right, exists_or, exists_eq_left]
     rw [ih, ih]
     have hpow : (2 : ℤ) ^ (k + 1 + 1) = 2 * 2 ^ (k + 1) := by
