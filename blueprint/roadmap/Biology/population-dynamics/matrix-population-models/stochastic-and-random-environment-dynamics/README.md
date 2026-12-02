@@ -11,6 +11,7 @@ Invasion rates, stochastic persistence and exclusion, random-environment branchi
 - [Stochastic growth rate of random products of projection matrices](furstenberg-kesten-almost-sure-stochastic-growth-rate-of-random-matrix.md)
 - [Integrodifference equations in random environments](integrodifference-equations-in-random-environments/README.md)
 - [Stochastic population models](stochastic-population-models/README.md)
+- [Structured, stochastic and vector population dynamics](structured-stochastic-and-vector-population-dynamics/README.md)
 - [Allee effects in random environments](allee-effects-in-random-environments/README.md)
 
 ## Further mathematical reading
