@@ -11,3 +11,4 @@ Cardinals with strong closure or reflection properties, such as inaccessible, Ma
 - [Measurable cardinal](measurable-cardinal.md)
 - [Weakly compact cardinal](is-weakly-compact.md)
 - [$V_\kappa$ is a model of ZFC for an inaccessible cardinal $\kappa$](v-kappa-is-a-model-of-zfc.md)
+- [Extender models](extender-models/README.md)
