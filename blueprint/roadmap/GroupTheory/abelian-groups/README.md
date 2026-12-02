@@ -22,3 +22,8 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [Pi z mod dual product](nonempty-add-equiv-pi-zmod-of-prod-add-m.md)
 - [Torsion by square](nonempty-zmod-prod-add-equiv-torsion-by.md)
 - [Cyclic subgroups z mod square](cyclic-subgroups-z-mod-square/README.md)
+
+## In Mathlib
+
+- [Torsion subgroup of an abelian group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Torsion.lean#L371 "CommGroup.torsion")
+- [Every finite abelian group is a direct sum of cyclic groups of prime-power order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FiniteAbelian/Basic.lean#L135 "AddCommGroup.equiv_directSum_zmod_of_finite")

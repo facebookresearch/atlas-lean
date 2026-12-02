@@ -7,6 +7,10 @@ For every natural $\kappa$, tripartite Exact Triangle on three parts of size $n$
 - [The restricted integer word RAM](../machine-and-inputs/restricted-integer-word-ram.md)
 - [Integer problem and layout definitions](../machine-and-inputs/integer-word-ram-problems.md)
 
+## Proof depends on
+
+- [Two additional time bounds for tripartite integer Exact Triangle](exact-triangle-three-time-bounds.md)
+
 ## Proof outline
 
 Formalize the reduction on the exact instance domain and show its running time in the restricted word RAM, including padding and all terminal outcomes.

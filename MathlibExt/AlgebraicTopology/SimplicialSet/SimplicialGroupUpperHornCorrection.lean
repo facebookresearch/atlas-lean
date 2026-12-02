@@ -186,7 +186,8 @@ theorem upperPass_last {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underly
 /-- For `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, `i : Fin (n + 3)`, `h : Fin (n + 3) →
 (underlying G) _⦋n + 1⦌`, and `j : Fin (n + 2)`,
 `upperPass G i h (Fin.castSucc j) = correctUpper G j (upperPass G i h j.succ) (h j.succ)`.
-The step prescribes face `j + 1` by the corresponding degeneracy correction. -/
+The step prescribes face `j + 1` by the corresponding degeneracy correction. By the face law
+`correctUpper_face`, the right-hand side has face `h j.succ` at index `j.succ`. -/
 theorem upperPass_castSucc {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underlying G) _⦋n + 1⦌)
     (j : Fin (n + 2)) : upperPass G i h (Fin.castSucc j) =
       correctUpper G j (upperPass G i h j.succ) (h j.succ) := by
@@ -251,8 +252,9 @@ theorem upperPass_faces {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underl
 /-- For `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, missing index `i : Fin (n + 3)`, and face
 family `h : Fin (n + 3) → (underlying G) _⦋n + 1⦌`, the `(n + 2)`-simplex `hornFiller G i h`
 is `upperPass G i h i`. It is obtained by the increasing lower-face pass followed by the
-decreasing upper-face pass. When the prescribed faces are compatible away from `i`, it has
-each of those faces. -/
+decreasing upper-face pass. The definition accepts any family `h`; when the prescribed faces are
+compatible away from `i` (`FaceCompatible G i h`), `hornFiller_face` shows that it has each of
+those faces. -/
 def hornFiller {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underlying G) _⦋n + 1⦌) :
     (underlying G) _⦋n + 2⦌ := upperPass G i h i
 
