@@ -7,12 +7,7 @@ unique minimizer
 $$x_a = x_b + B H^{\mathsf T}(H B H^{\mathsf T} + R)^{-1}(y - H x_b),$$
 
 from the normal equation $(B^{-1} + H^{\mathsf T} R^{-1} H)(x_a - x_b) = H^{\mathsf T} R^{-1}(y - H x_b)$ and the Woodbury identity. No probability
-assumption is used. Identifying $x_a$ with a Gaussian posterior mean needs an independent Gaussian prior and observation-noise model;
-nonlinear four-dimensional assimilation and algorithm convergence are outside this result.
-
-## Depends on
-
-## Proof depends on
+assumption is used.
 
 ## Sources
 

@@ -22,11 +22,12 @@ Table 1 (DOMINATING SET on CLAW-FREE: N [GJ]).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -41,7 +42,7 @@ INSTANCE: a claw-free graph `G = (V, E)` (no induced `K₁,₃`) and a positive 
 QUESTION: is there a dominating set of size at most `K`, i.e. `V' ⊆ V` with `|V'| ≤ K` such that
 every vertex outside `V'` has a neighbour in `V'`?
 
-This is DOMINATING SET ([GT2], `DominatingSetWanted`) restricted to claw-free graphs. Johnson's
+This is DOMINATING SET ([GT2], `DominatingSetDefs`) restricted to claw-free graphs. Johnson's
 1985 table (NP-completeness column 16) and its 2022 revision list it as NP-complete with the
 reference [GJ]: Garey and Johnson's comment to [GT2] records that EDGE DOMINATING SET is
 NP-complete (Yannakakis and Gavril), and an edge dominating set of `H` is exactly a dominating set
@@ -64,11 +65,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed DOMINATING SET instance (a simple edge list on
@@ -86,12 +85,18 @@ noncomputable def dominatingSetClawFreeDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET for claw-free graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT2]; Yannakakis and Gavril (1980). -/
-public theorem_wanted dominatingSetClawFree_npComplete :
-    dominatingSetClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetClawFreeDec
+/-- **DOMINATING SET for claw-free graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetClawFree_mem_NP :
+    dominatingSetClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET for claw-free graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2]; Yannakakis and Gavril
+(1980). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetClawFree
