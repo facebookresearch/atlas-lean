@@ -248,12 +248,13 @@ theorem transProb_eval {R : Type w} [AddCommMonoid R] {M : DFA α σ} {d : ℕ}
     exact hc (eq_lastLetters hM h hp₀)
 
 /-- **Transition matrix of the pattern Markov chain.** Let `M` be a deterministic automaton over
-a finite alphabet `α` with finitely many states, `d` a natural number, `𝒬'` the set of the states
-that `M` reaches from its start state on words of length at least `d`, and
-`ρ : αᵈ → α → R` weights with values in a semiring `R` (for a Markov source, the probability
-`ρ(c, b)` of the letter `b` after the context `c` of `d` letters). The transition matrix is the
-matrix `T` indexed by `𝒬' × 𝒬'` whose entry `T(p, q)` is the sum of `ρ(c, b)` over the words `c`
-of length `d` that lead some state to `p` and the letters `b` with `δ(p, b) = q`.
+a finite alphabet `α`, with finitely many states and transition `δ`, let `d` be a natural number
+and let `𝒬'` be the set of the states that `M` reaches from its start state on words of length at
+least `d`. For weights `ρ(c, b)` indexed by a word `c` of length `d` and a letter `b`, with values
+in an additive commutative monoid `R` (the real numbers, for the transition probabilities of a
+Markov source), the transition matrix is the matrix `T` indexed by `𝒬' × 𝒬'` whose entry
+`T(p, q)` is the sum of `ρ(c, b)` over the words `c` of length `d` that lead some state to `p` and
+the letters `b` with `δ(p, b) = q`.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Methods, Theorem 1 (transition matrix of the embedding chain). -/

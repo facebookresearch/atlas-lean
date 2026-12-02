@@ -60,8 +60,8 @@ universe u
 
 /-! ### Truncation -/
 
-/-- **Truncation of a generating polynomial.** For a natural number `n` and a real polynomial
-`f = ∑ₖ pₖ yᵏ`, the truncation `T_{n+1}(f)` is the polynomial
+/-- **Truncation of the generating polynomial of a pattern count.** For a natural number `n` and a
+real polynomial `f = ∑ₖ pₖ yᵏ`, the truncation `T_{n+1}(f)` is the polynomial
 `p₀ + p₁ y + ⋯ + pₙ yⁿ + c y^{n+1}` with `c = f(1) - (p₀ + ⋯ + pₙ)`, the sum of the coefficients
 of `f` of degree greater than `n`.
 
@@ -310,10 +310,10 @@ noncomputable def recycleSeq (n : ℕ) (P Q : Matrix ι ι ℝ) (S : ℝ[X] × (
 `n`, real matrices `P` and `Q` indexed by a finite type `ι`, a natural number `d` and a list of
 sequences, each given by a real row vector `m` indexed by `ι` and a length `ℓ`, the algorithm
 starts from the polynomial `U = 1`, the polynomial column vector `E = 1ᵀ` of ones and the length
-`ℓ' = d`, and, for each sequence `(m, ℓ)` in turn, applies `ℓ - ℓ'` times the step
-`E ← T_{n+1}((P + y Q) E)`, computed as `E(p) ← T_{n+1}(∑_q (P(p, q) E(q) + Q(p, q) y E(q)))`
-with `T_{n+1}` the truncation `truncate n`, then sets `U ← T_{n+1}(U ∑_p m(p) E(p))` and
-`ℓ' ← ℓ`. It returns the last `U`.
+`ℓ' = d`, and, for each sequence `(m, ℓ)` in turn, applies `ℓ - ℓ'` times (no time when
+`ℓ ≤ ℓ'`) the step `E ← T_{n+1}((P + y Q) E)`, computed as
+`E(p) ← T_{n+1}(∑_q (P(p, q) E(q) + Q(p, q) y E(q)))` with `T_{n+1}` the truncation
+`truncate n`, then sets `U ← T_{n+1}(U ∑_p m(p) E(p))` and `ℓ' ← ℓ`. It returns the last `U`.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Algorithms, Algorithm 2. -/
@@ -407,13 +407,13 @@ theorem recyclePowers_eq_truncate (n : ℕ) (P Q : Matrix ι ι ℝ) (d : ℕ)
 noncomputable def truncMat (n : ℕ) (B : Matrix ι ι ℝ[X]) : Matrix ι ι ℝ[X] :=
   fun i j => truncate n (B i j)
 
-/-- **Truncated binary powers of a polynomial matrix.** For a natural number `n`, a square matrix
-`A` of real polynomials indexed by a finite type `ι` and a natural number `m`, `truncPow n A m`
-computes `A^m` by binary exponentiation, truncating every entry with `T_{n+1} = truncate n`
-after each product: it returns the identity matrix for `m = 0`, and otherwise computes
-`B = truncPow n A ⌊m / 2⌋`, then `S = T_{n+1}(B B)`, and returns `S` for even `m` and
-`T_{n+1}(S A)` for odd `m`. It is a `TimeM` computation that charges one unit for each product of
-two matrices.
+/-- **Binary powers of the transfer matrix of a pattern count.** For a natural number `n`, a square
+matrix `A` of real polynomials indexed by a finite type `ι` and a natural number `m`,
+`truncPow n A m` computes `A^m` by binary exponentiation, truncating every entry with
+`T_{n+1} = truncate n` after each product: it returns the identity matrix for `m = 0`, and
+otherwise computes `B = truncPow n A ⌊m / 2⌋`, then `S = T_{n+1}(B B)`, and returns `S` for even
+`m` and `T_{n+1}(S A)` for odd `m`. It is a `TimeM` computation that charges one unit for each
+product of two matrices.
 
 Source: G. Nuel, L. Regad, J. Martin and A.-C. Camproux, Algorithms for Molecular Biology 5
 (2010), 15, Algorithms, Algorithm 3 (powers of `P + y Q` by binary decomposition). -/
@@ -431,6 +431,12 @@ decreasing_by all_goals omega
 
 theorem truncPow_zero (n : ℕ) (A : Matrix ι ι ℝ[X]) : truncPow n A 0 = ⟨1, 0⟩ := by
   rw [truncPow, ite_eq_left rfl]
+
+-- The cost of the binary powers: one product for an even exponent, two for an odd one.
+theorem truncPow_time {n m : ℕ} (A : Matrix ι ι ℝ[X]) (hm : m ≠ 0) :
+    (truncPow n A m).time = (truncPow n A (m / 2)).time + if m % 2 = 0 then 1 else 2 := by
+  rw [truncPow, ite_eq_right hm]
+  split_ifs <;> rfl
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem map_truncMat (n : ℕ) (B : Matrix ι ι ℝ[X]) :
@@ -487,12 +493,13 @@ noncomputable def recycleBinaryAux (n : ℕ) (A : Matrix ι ι ℝ[X]) :
           (truncate n (U * ∑ p, s.1 p • truncate n (((truncPow n A (s.2 - ℓ')).ret *ᵥ E) p)))
           (fun p => truncate n (((truncPow n A (s.2 - ℓ')).ret *ᵥ E) p)) s.2 seqs).time⟩
 
-/-- **Recycling algorithm with binary powers.** For a natural number `n`, real matrices `P` and
-`Q` indexed by a finite type `ι`, a natural number `d` and a list of sequences, each given by a
-real row vector `m` indexed by `ι` and a length `ℓ`, the algorithm starts from the polynomial
-`U = 1`, the polynomial column vector `E = 1ᵀ` of ones and the length `ℓ' = d`, and, for each
-sequence `(m, ℓ)` in turn, computes `B = truncPow n (P + y Q) (ℓ - ℓ')` by truncated binary
-exponentiation, then sets `E ← T_{n+1}(B E)`, `U ← T_{n+1}(U ∑_p m(p) E(p))` and `ℓ' ← ℓ`, with
+/-- **Recycling algorithm with binary powers for the pattern count in a set of sequences.** For a
+natural number `n`, real matrices `P` and `Q` indexed by a finite type `ι`, a natural number `d`
+and a list of sequences, each given by a real row vector `m` indexed by `ι` and a length `ℓ`, the
+algorithm starts from the polynomial `U = 1`, the polynomial column vector `E = 1ᵀ` of ones and
+the length `ℓ' = d`, and, for each sequence `(m, ℓ)` in turn, computes
+`B = truncPow n (P + y Q) (ℓ - ℓ')` by truncated binary exponentiation, with `ℓ - ℓ'` read as `0`
+when `ℓ ≤ ℓ'`, then sets `E ← T_{n+1}(B E)`, `U ← T_{n+1}(U ∑_p m(p) E(p))` and `ℓ' ← ℓ`, with
 `T_{n+1}` the truncation `truncate n` applied entrywise. It returns the last `U`. It is a
 `TimeM` computation that charges one unit for each product of two matrices, of a matrix and a
 vector, or of two polynomials; additions, truncations and products with real numbers are free.

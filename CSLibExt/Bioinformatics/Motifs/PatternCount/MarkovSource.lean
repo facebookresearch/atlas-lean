@@ -138,13 +138,12 @@ theorem measureReal_textPrefix [Fintype α] [DecidableEq α] {P : Measure Ω} [I
 `X 1, …, X ℓ`), let `d` and `ℓ` be natural numbers, `μ` a function on the words of length `d`
 and `π_j(c, b)` numbers indexed by a position `j`, a word `c` of length `d` and a letter `b`. The
 letters form an order-`d` Markov chain of length `ℓ` with starting distribution `μ` and transition
-probabilities `π` when:
+probabilities `π` when, with `P(A)` the measure of an event `A` as a real number:
 
 * each `X i` is measurable;
 * `P(X₁ ⋯ X_d = a) = μ(a)` for every word `a` of length `d`;
 * `P(X₁ ⋯ X_{i+1} = x b) = P(X₁ ⋯ Xᵢ = x) π_{i+1}(c, b)` for `d ≤ i < ℓ`, every word `x` of
-  length `i` and every letter `b`, where `c` is the word of the last `d` letters of `x`: given the
-  first `i` letters, the next one is `b` with probability `π_{i+1}(c, b)`;
+  length `i` and every letter `b`, where `c` is the word of the last `d` letters of `x`;
 * for `d < j ≤ ℓ` and every context `c`, the numbers `π_j(c, b)` are nonnegative with sum `1`
   over the letters `b`.
 
@@ -552,16 +551,17 @@ deterministic automaton with finitely many states that recognizes `α*W`, the te
 occurrence of a word of `W`, and is non `d`-ambiguous: for every state `q`, at most one word of
 length `d` leads some state to `q`. Write `δ` for its transition, `σ` for its start state, `F` for
 its final states and `𝒬'` for the set of the states it reaches from `σ` on words of length at
-least `d`. For numbers `π_j(c, b)`, indexed by a position `j`, a word `c` of length `d` and a
-letter `b`, let `T_j` be the matrix on `𝒬'` whose entry `T_j(p, q)` is the sum of `π_j(c, b)` over
-the words `c` of length `d` that lead some state to `p` and the letters `b` with `δ(p, b) = q`,
-and split it as `T_j = P_j + Q_j`, where `Q_j` keeps the entries `T_j(p, q)` with `q ∈ F` and `P_j`
-the others. Let `P` be a probability measure.
+least `d`, whose size is the pattern complexity `L`. For numbers `π_j(c, b)`, indexed by a
+position `j`, a word `c` of length `d` and a letter `b`, let `T_j` be the matrix on `𝒬'` whose
+entry `T_j(p, q)` is the sum of `π_j(c, b)` over the words `c` of length `d` that lead some state
+to `p` and the letters `b` with `δ(p, b) = q`, and split it as `T_j = P_j + Q_j`, where `Q_j`
+keeps the entries `T_j(p, q)` with `q ∈ F` and `P_j` the others. Let `ℙ` (the argument `P`) be a
+probability measure on `Ω`, with expectation `E`.
 
 1. One sequence. Let `X₁, …, X_ℓ` with `ℓ ≥ d` be an order-`d` Markov chain with starting
    distribution `μ` and transition probabilities `π_j` (`IsOrderMarkovChain`), `Yᵢ = δ(σ, X₁ ⋯ Xᵢ)`
    the state reached after `i` letters, `N_ℓ` the number of positions `1 ≤ i ≤ ℓ` at which a word
-   of `W` ends (`patternCount`), and `u_d(q) = P(Y_d = q)` for `q ∈ 𝒬'`. Then:
+   of `W` ends (`patternCount`), and `u_d(q) = ℙ(Y_d = q)` for `q ∈ 𝒬'`. Then:
    * a word of `W` ends at position `1 ≤ i ≤ ℓ` exactly when `Yᵢ ∈ F`, so `N_ℓ` is the number of
      positions `1 ≤ i ≤ ℓ` with `Yᵢ ∈ F`;
    * `Yᵢ ∈ 𝒬'` for every `i ≥ d`;
@@ -571,7 +571,7 @@ the others. Let `P` be a probability measure.
      `T_j(δ(σ, x), q)` is the sum of `π_j(c, b)` over the letters `b` with `δ(δ(σ, x), b) = q`,
      where `c` is the word of the last `d` letters of `x`;
    * for every word `x` of length `d ≤ i < ℓ` and every `q ∈ 𝒬'`,
-     `P(X₁ ⋯ Xᵢ = x, Y_{i+1} = q) = P(X₁ ⋯ Xᵢ = x) T_{i+1}(δ(σ, x), q)`: given the first `i`
+     `ℙ(X₁ ⋯ Xᵢ = x, Y_{i+1} = q) = ℙ(X₁ ⋯ Xᵢ = x) T_{i+1}(δ(σ, x), q)`: given the first `i`
      letters, the next state is `q` with probability `T_{i+1}(Yᵢ, q)`;
    * for every real `y`, the probability generating function of `N_ℓ` is
      `E[y^{N_ℓ}] = u_d (P_{d+1} + y Q_{d+1}) ⋯ (P_ℓ + y Q_ℓ) 1ᵀ`, with `1` the vector of ones;
@@ -586,15 +586,15 @@ the others. Let `P` be a probability measure.
      `F_j(y) = u^{(j)}_d (P^{(j)}_{d+1} + y Q^{(j)}_{d+1}) ⋯ (P^{(j)}_{ℓ_j} + y Q^{(j)}_{ℓ_j}) 1ᵀ`;
    * for every `n`, the propagation algorithm `propagate n`, run on the vectors `u^{(j)}_d` and the
      pairs `(P^{(j)}_k, Q^{(j)}_k)`, `d < k ≤ ℓ_j`, returns a polynomial whose coefficient of `yᵏ`
-     is `P(N = k)` for `k ≤ n` and whose coefficient of `y^{n+1}` is `P(N > n)`;
+     is `ℙ(N = k)` for `k ≤ n` and whose coefficient of `y^{n+1}` is `ℙ(N > n)`;
    * if `π^{(j)}_k = π` for every `j` and every `d < k ≤ ℓ_j`, with parts `P` and `Q`, then
      `E[y^N] = ∏_j u^{(j)}_d (P + y Q)^{ℓ_j - d} 1ᵀ` for every real `y`; if moreover
      `ℓ_1 ≤ ⋯ ≤ ℓ_r`, then for every `n` the recycling algorithm `recyclePowers n`, run on `P`, `Q`,
      `d` and the pairs `(u^{(j)}_d, ℓ_j)`, returns a polynomial with the same coefficients
-     `P(N = k)` for `k ≤ n` and `P(N > n)` for `k = n + 1`, and its binary-power version
+     `ℙ(N = k)` for `k ≤ n` and `ℙ(N > n)` for `k = n + 1`, and its binary-power version
      `recycleBinaryPowers n` returns the same polynomial with a cost, in products of two matrices,
      of a matrix and a vector, or of two polynomials, of at most
-     `∑_j (2 ⌊log₂(ℓ_j - ℓ_{j-1})⌋ + 4)`, with `ℓ_0 = d`.
+     `∑_j (2 ⌊log₂(ℓ_j - ℓ_{j-1})⌋ + 4)`, with `ℓ_0 = d` and `⌊log₂ 0⌋` read as `0`.
 3. Such automata exist: the Nerode automaton of `α*W` has finitely many states, and the automaton
    that also keeps the last `d` letters read in its state recognizes `α*W` and is non
    `d`-ambiguous.
