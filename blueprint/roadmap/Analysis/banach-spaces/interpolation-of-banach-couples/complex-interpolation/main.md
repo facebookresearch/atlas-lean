@@ -40,5 +40,4 @@ bounds by a limiting argument and keep boundary continuity in the endpoint norms
 
 - Jöran Bergh and Jörgen Löfström, *Interpolation Spaces: An Introduction*, Springer-Verlag,
   1976, [The Complex Interpolation Method](https://link.springer.com/chapter/10.1007/978-3-642-66451-9_4).
-- Colin Bennett and Robert Sharpley, *Interpolation of Operators*.
 - [Edition and statement-source evidence](../../../../../sources/classical-functional-analysis-source-evidence.md).
