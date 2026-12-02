@@ -38,7 +38,8 @@ found, or the non-collision `(m₀, m₀)` when the search fails.
 * for `ℓ`-bit digests, `f : M → BitVec ℓ`, `2 ^ ℓ + 1` distinct messages suffice.
 
 The third clause is the pigeonhole principle (`Finset.exists_ne_map_eq_of_card_lt_of_maps_to`)
-applied to the `s` digests, which lie in `D`.
+applied to the `s` digests, which lie in `D`. As in the Framework's cost model for oracle
+algorithms, only the evaluations of `f` are counted; the comparisons of the search are free.
 
 ## References
 
