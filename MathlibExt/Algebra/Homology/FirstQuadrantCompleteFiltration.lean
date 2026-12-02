@@ -201,6 +201,7 @@ theorem horizontalCompleteFiltrationSpectralObject_δ
     CategoryTheory.Triangulated.SpectralObject.triangle]
   rw [hδ']
   simp only [CategoryTheory.Pretriangulated.Triangle.mk]
+  rfl
 
 end HomologicalComplex₂
 
