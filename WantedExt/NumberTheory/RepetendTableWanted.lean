@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.RepetendTable.InverseColumns
 public import MathlibExt.NumberTheory.RepetendTable.InversePairs
 public import MathlibExt.NumberTheory.RepetendTable.LastDigit
 public import MathlibExt.NumberTheory.RepetendTable.OrderCount
+public import MathlibExt.NumberTheory.RepetendTable.OrderTwoCount
 public import MathlibExt.NumberTheory.RepetendTable.OrderSix
 public import MathlibExt.NumberTheory.RepetendTable.PrimePowerValuation
 public import MathlibExt.Analysis.Series.InversePowerTail
@@ -62,6 +63,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 `MetaMathlibExt.totient_dvd_card_orderOf_eq` is proved in
 `MathlibExt.NumberTheory.RepetendTable.OrderCount`.
 
+`MetaMathlibExt.card_orderOf_eq_two_eq_two_pow_sub_one` is proved in
+`MathlibExt.NumberTheory.RepetendTable.OrderTwoCount`.
+
 `MetaMathlibExt.orderOf_eq_six_ne_small_residues` is proved in
 `MathlibExt.NumberTheory.RepetendTable.OrderSix`.
 
@@ -90,15 +94,6 @@ public theorem_wanted card_orderOf_eq_totient_classification (L n : ℕ) [NeZero
     (hE : (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = L).card = L.totient) (hL : 2 ∣ L) :
     (n = 4 ∧ L = 2) ∨
       ∃ t q : ℕ, (t = 1 ∨ t = 2) ∧ n = t * q ∧ Odd q ∧ IsPrimePow q ∧ L ∣ q.totient
-
-/-- **Elements of order two modulo $n$.** For every $n \ge 1$, the number of elements of
-multiplicative order $2$ in $(\mathbb{Z}/n\mathbb{Z})^\times$ is $2^k - 1$ for some natural
-number $k$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Corollary 6 (`integers-2025-A26-cor-6`). -/
-public theorem_wanted card_orderOf_eq_two_eq_two_pow_sub_one (n : ℕ) [NeZero n] :
-    ∃ k : ℕ, (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = 2).card = 2 ^ k - 1
 
 /-- **Sign balance for differences of shifted linear residues.** Let $p$ be prime, $j \ge 1$ and
 $Q = p^j$. Let $g_1, g_2, f_1, f_2$ be natural numbers with $g_1, g_2 < Q$ and $f_1 \le f_2 < Q$
