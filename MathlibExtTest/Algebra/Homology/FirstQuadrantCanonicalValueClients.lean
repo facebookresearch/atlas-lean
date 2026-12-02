@@ -181,7 +181,7 @@ private def lowerRecover : S.X₁.X 0 ⟶ Q :=
 private theorem lowerLift_recover : lowerLift ≫ lowerRecover = 𝟙 Q := by
   rw [lowerLift, lowerRecover]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [lowerChain_total, lowerCell_recover]
+  rw [← Category.assoc, lowerChain_total, lowerCell_recover]
 
 private theorem lowerIncoming_zero : S.X₁.d (-1) 0 = 0 := by
   have h0 := B.partialTotalZeroShortExact
@@ -350,7 +350,7 @@ private def triangleToComposition :
         CochainComplex.mappingCone.map zeroStep.f (zeroStep.f ≫ S.f)
           (𝟙 _) S.f (Category.id_comp (zeroStep.f ≫ S.f)).symm
     apply HomologicalComplex.Hom.ext
-    intro n
+    funext n
     simp only [HomologicalComplex.comp_f, CochainComplex.mappingCone.map,
       CochainComplex.mappingCone.inr_f_desc_f]
   comm₂ := by
@@ -359,7 +359,7 @@ private def triangleToComposition :
         CochainComplex.mappingCone.map (zeroStep.f ≫ S.f) S.f
           zeroStep.f (𝟙 _) (Category.comp_id (zeroStep.f ≫ S.f))
     apply HomologicalComplex.Hom.ext
-    intro n
+    funext n
     simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f,
       CochainComplex.mappingCone.map, CochainComplex.mappingCone.inr_f_desc_f,
       Category.id_comp, Category.comp_id]
@@ -397,25 +397,44 @@ private theorem composition_boundary_value : triangleInput ≫
     F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
       (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
         (CochainComplex.mappingCone.inr zeroStep.f)) := by
-    simpa only [triangleToComposition, CategoryTheory.Functor.map_id, Category.id_comp,
-      CategoryTheory.Functor.mapTriangle_obj,
-      CochainComplex.mappingConeCompTriangle_obj₁,
-      CochainComplex.mappingConeCompTriangle_obj₃] using h
-  erw [ht, compositionRecover]
-  dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
-    CategoryTheory.Pretriangulated.Triangle.mk, CategoryTheory.Functor.mapTriangle_obj]
-  erw [Category.assoc, ← CategoryTheory.Functor.map_comp_assoc,
-    ← CategoryTheory.Functor.map_comp]
+    dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
+      CategoryTheory.Functor.mapTriangle_obj, CategoryTheory.Pretriangulated.Triangle.mk,
+      CochainComplex.mappingCone.triangle_obj₁,
+      CochainComplex.mappingCone.triangle_obj₃] at h ⊢
+    simpa only [CategoryTheory.Functor.map_id, Category.id_comp] using h
   have hdesc : CochainComplex.mappingCone.inr zeroStep.f ≫
       CochainComplex.mappingCone.descShortComplex zeroStep = 𝟙 S.X₁ := by
     ext n
     change (CochainComplex.mappingCone.inr zeroStep.f).f n ≫
       (CochainComplex.mappingCone.descShortComplex zeroStep).f n = (𝟙 S.X₁).f n
     simp only [CochainComplex.mappingCone.descShortComplex,
-      CochainComplex.mappingCone.inr_f_desc_f, zeroStep,
-      HomologicalComplex.id_f]
-  rw [hdesc, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
-  exact triangle_boundary_value
+      CochainComplex.mappingCone.inr_f_desc_f, zeroStep, HomologicalComplex.id_f]
+  have hmap : (F.shift (0 : ℤ)).map
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+        (CochainComplex.mappingCone.inr zeroStep.f)) ≫
+      (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+        (CochainComplex.mappingCone.descShortComplex zeroStep)) =
+      𝟙 ((F.shift (0 : ℤ)).obj
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj S.X₁)) := by
+    simpa only [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id] using
+      congrArg ((F.shift (0 : ℤ)).map)
+        (congrArg ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map) hdesc)
+  calc
+    _ = triangleInput ≫
+        F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
+        ((F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+          (CochainComplex.mappingCone.inr zeroStep.f)) ≫
+        (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+          (CochainComplex.mappingCone.descShortComplex zeroStep))) ≫ triangleRecover := by
+      erw [ht, compositionRecover]
+      dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
+        CategoryTheory.Pretriangulated.Triangle.mk, CategoryTheory.Functor.mapTriangle_obj,
+        CochainComplex.mappingCone.triangle_obj₁, zeroStep]
+      simp only [Category.assoc]
+    _ = triangleInput ≫
+        F.homologySequenceδ (CochainComplex.mappingCone.triangleh S.f) (-1) 0 (by decide) ≫
+        triangleRecover := by rw [hmap, Category.id_comp]
+    _ = 𝟙 Q := triangle_boundary_value
 
 example : triangleInput ≫
     F.homologySequenceδ
@@ -501,7 +520,8 @@ private theorem completedTriangle_naturality :
           (QF.map targetConeIso.hom)⟦(1 : ℤ)⟧' :=
       CategoryTheory.Functor.commShiftIso_hom_naturality QF targetConeIso.hom (1 : ℤ)
     simp only [ShiftedHom.map, CochainComplex.mappingConeCompTriangle_obj₁] at ⊢
-    dsimp only [compositionTriangle]
+    dsimp only [compositionTriangle, CochainComplex.mappingConeCompTriangle,
+      CategoryTheory.Pretriangulated.Triangle.mk] at hm ⊢
     simpa only [CategoryTheory.Functor.map_comp, Category.assoc, hshift] using hm
   rw [horizontalCompleteFiltrationSpectralObject_δ]
   change (F.shift (-1 : ℤ)).map (QF.map sourceConeIso.hom) ≫
@@ -526,11 +546,30 @@ private def completedRecover : ((B.partialTotalSpectralObject.H 0).obj
 private theorem completed_boundary_value : completedInput ≫
     B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
       completedRecover = 𝟙 Q := by
-  erw [completedInput, completedRecover]
-  erw [Category.assoc, ← completedTriangle_naturality]
-  erw [← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id,
-    CategoryTheory.Functor.map_id, Category.id_comp]
-  exact composition_boundary_value
+  have hn := congrArg
+    (fun f => triangleInput ≫ (F.shift (-1 : ℤ)).map
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv) ≫
+        f ≫ compositionRecover) completedTriangle_naturality.symm
+  calc
+    _ = triangleInput ≫ (F.shift (-1 : ℤ)).map
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv) ≫
+        (B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
+        (F.shift (0 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+          targetConeIso.hom)) ≫ compositionRecover := by
+      erw [completedInput, completedRecover]
+      simp only [Category.assoc]
+    _ = triangleInput ≫ (F.shift (-1 : ℤ)).map
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map sourceConeIso.inv) ≫
+        ((F.shift (-1 : ℤ)).map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+          sourceConeIso.hom) ≫ F.homologySequenceδ
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
+          (-1) 0 (by decide)) ≫ compositionRecover := hn
+    _ = triangleInput ≫ F.homologySequenceδ
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj compositionTriangle)
+        (-1) 0 (by decide) ≫ compositionRecover := by
+      simp only [Category.assoc, ← CategoryTheory.Functor.map_comp_assoc,
+        Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+    _ = 𝟙 Q := composition_boundary_value
 
 example : completedInput ≫ B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide) ≫
     completedRecover = 𝟙 Q := completed_boundary_value
@@ -572,7 +611,9 @@ private theorem lowerLift_double : lowerLift ≫ stepDouble.τ₁.f 0 = doubleQ 
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   have hraw : lowerChain ≫ (B.partialTotalHom double 0).f 0 = doubleQ ≫ lowerChain := by
     dsimp only [lowerChain]
-    rw [B.partialTotalComponent_naturality, double_cell_zero]
+    rw [B.partialTotalComponent_naturality]
+    change (double.f 0).f 0 ≫ lowerChain = doubleQ ≫ lowerChain
+    rw [double_cell_zero]
   simpa only [lowerLift, Category.assoc, hcomponent] using
     congrArg (fun f => f ≫ lowerChart.inv) hraw
 
@@ -588,7 +629,9 @@ private theorem upperLift_double : upperLift ≫ stepDouble.τ₂.f (-1) = doubl
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   have hraw : upperChain ≫ (B.partialTotalHom double 1).f 1 = doubleQ ≫ upperChain := by
     dsimp only [upperChain]
-    rw [B.partialTotalComponent_naturality, double_cell_one]
+    rw [B.partialTotalComponent_naturality]
+    change (double.f 1).f 0 ≫ upperChain = doubleQ ≫ upperChain
+    rw [double_cell_one]
   simpa only [upperLift, Category.assoc, hcomponent] using
     congrArg (fun f => f ≫ upperChart.inv) hraw
 
@@ -712,8 +755,8 @@ private lemma totalChart_coordinate :
     CategoryTheory.GradedObject.ιMapObj, CategoryTheory.GradedObject.mapObjFun,
     firstQuadrantTotalXIso, Sigma.whiskerEquiv]
   erw [Sigma.ι_comp_map'_assoc]
-  simp [finiteOneDetector, downNatTotalFiberEquivFin, downNatTotalFiberToFin,
-    finToDownNatTotalFiber]
+  change (eqToIso (rfl : Q = Q)).inv ≫ 𝟙 Q = 𝟙 Q
+  rfl
 
 private lemma retainedLower_coordinate :
     lowerCell ≫ totalToHorizontalFilteredTotal B 0 0 ≫ (B.partialTotalι 0).f 0 ≫
