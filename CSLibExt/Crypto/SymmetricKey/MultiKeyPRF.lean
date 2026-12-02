@@ -23,9 +23,9 @@ Shoup) is the keyed function with keys `ks : Fin Q → K` and inputs `(j, x) : F
 at `(j, x)` is `F (ks j) x`. A PRF distinguisher `D` against it, with coins in a finite nonempty
 type `S`, is a distinguisher against `Q` oracles: its query `(j, x)` asks the oracle at position `j`
 for its value at `x`, and its number of queries counts the queries to all the oracles. Its PRF
-advantage `prfAdvantage (multiKey F Q) D` compares the oracles `F (ks 0, ·), …, F (ks (Q - 1), ·)`,
-for `Q` independent uniform keys, with `Q` independent uniformly random functions `X → Y` (a
-uniformly random function on `Fin Q × X`). This file proves the hybrid argument over the keys for
+advantage `prfAdvantage (multiKey F Q) D` compares the oracles `F (ks 0), …, F (ks (Q - 1))`, for
+`Q` independent uniform keys, with `Q` independent uniformly random functions `X → Y` (a uniformly
+random function on `Fin Q × X`). This file proves the hybrid argument over the keys for
 adaptive distinguishers (`OracleComp`).
 
 * `multiKeyHybrid F D i`: in hybrid `i` the oracles at the positions `j < i` are independent
@@ -51,8 +51,9 @@ adaptive distinguishers (`OracleComp`).
   position `i ≥ Q` plants the oracle nowhere. `prfAdvantage_multiKey_eq_mul` (the hybrid step,
   `advantage_hybrid_uniform`): under the same query bound and for `Q ≤ m`, the multi-key advantage
   is exactly `m` times its PRF advantage.
-* `isQueryBounded_multiKeyReduction`: if every `D s` makes at most `q` queries along every path, so
-  does every reduction `multiKeyReduction F t D i`, whatever its coins.
+* `isQueryBounded_multiKeyReduction` and `isQueryBounded_multiKeyReductionUniform`: if every `D s`
+  makes at most `q` queries along every path, so does every reduction `multiKeyReduction F t D i`
+  and every reduction `multiKeyReductionUniform F t D m`, whatever its coins.
 * `prfSecure_multiKey`: let the number of keys at `n` be `Q.eval n` for a polynomial `Q` with
   natural coefficients, let `t n` be a query budget, and let the classes of admissible
   distinguisher families be parameters, as in `CSLibExt.Crypto.Framework.Asymptotic`. If every
@@ -555,11 +556,18 @@ theorem isQueryBounded_multiKeyReduction [DecidableEq X] (F : K → X → Y) (t 
     (τ : (Fin Q → K) × S × (Fin t → Y)) : FreeM.IsQueryBounded q (multiKeyReduction F t D i τ) :=
   isQueryBounded_multiKeyPlant F i τ.1 τ.2.2 0 Table.empty (hD τ.2.1)
 
+-- So does the reduction with a uniform position below `m`, whatever its coins.
+theorem isQueryBounded_multiKeyReductionUniform [DecidableEq X] (F : K → X → Y) (t : ℕ) {q : ℕ}
+    {D : S → OracleComp (Fin Q × X) Y Bool} (hD : ∀ s, FreeM.IsQueryBounded q (D s)) (m : ℕ)
+    (ω : Fin m × (Fin Q → K) × S × (Fin t → Y)) :
+    FreeM.IsQueryBounded q (multiKeyReductionUniform F t D m ω) :=
+  isQueryBounded_multiKeyReduction F t hD ω.1 ω.2
+
 end MultiKey
 
 /-! ### Asymptotic security -/
 
--- Joint pseudorandomness of `Q n` keys, for admissible classes given as parameters.
+-- Joint pseudorandomness of `Q.eval n` keys, for admissible classes given as parameters.
 theorem prfSecure_multiKey {K X Y S : ℕ → Type*} [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)]
     [∀ n, Fintype (X n)] [∀ n, DecidableEq (X n)] [∀ n, Fintype (Y n)] [∀ n, Nonempty (Y n)]
     [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)] (F : (n : ℕ) → K n → X n → Y n)
@@ -596,7 +604,7 @@ theorem prfSecure_multiKey_of_queryBounded {K X Y S : ℕ → Type*} [∀ n, Fin
       fun D => ∀ n s, FreeM.IsQueryBounded (t n) (D n s) :=
   prfSecure_multiKey F Q t (fun D => ∀ n s, FreeM.IsQueryBounded (t n) (D n s))
     (fun B => ∀ n τ, FreeM.IsQueryBounded (t n) (B n τ))
-    (fun _ hD => ⟨hD, fun n ω => isQueryBounded_multiKeyReduction (F n) (t n) (hD n) ω.1 ω.2⟩)
+    (fun _ hD => ⟨hD, fun n => isQueryBounded_multiKeyReductionUniform (F n) (t n) (hD n) _⟩)
     hsec
 
 /-- **Several independent keys of a pseudorandom function.**
@@ -610,7 +618,7 @@ theorem prfSecure_multiKey_of_queryBounded {K X Y S : ℕ → Type*} [∀ n, Fin
    advantage against the `Q`-wise parallel composition `multiKey F Q` of `F`, whose key is a vector
    `ks` of `Q` keys and whose value at `(j, x)` is `F (ks j) x`: the absolute difference between the
    probabilities that `D` outputs `1`, with uniform coins, with the oracles
-   `F (ks 0, ·), …, F (ks (Q - 1), ·)` for `Q` independent uniform keys and with `Q` independent
+   `F (ks 0), …, F (ks (Q - 1))` for `Q` independent uniform keys and with `Q` independent
    uniformly random functions `X → Y` (a uniformly random function on `Fin Q × X`).
    For a natural number `i`, the reduction `multiKeyReduction F q D i` is a PRF distinguisher
    against `F` whose coins, drawn uniformly, are `Q` keys `ks`, coins `s` of `D` and a tape of `q`
@@ -619,15 +627,18 @@ theorem prfSecure_multiKey_of_queryBounded {K X Y S : ℕ → Type*} [∀ n, Fin
    repeated queries included) that the table does not answer gets the tape entry `n`, which the
    table records, and if the tape has no entry `n` the reduction stops with output `0`. It answers
    a query `(i, x)` by querying its own oracle at `x`, and a query `(j, x)` with `j > i` by
-   `F (ks j) x`. For `m ≥ 1`, the reduction `multiKeyReductionUniform F q D m` draws, with its
-   coins, also a position `i < m` uniformly and then runs `multiKeyReduction F q D i`. Then:
+   `F (ks j) x`. For a natural number `m`, the reduction `multiKeyReductionUniform F q D m` has as
+   coins a position `i < m` together with coins of `multiKeyReduction F q D i`, which it runs on
+   them; for `m ≥ 1`, uniform coins give it a uniform position. Then:
    * the advantage of `D` is at most the sum over `i < Q` of the PRF advantages against `F` of the
      reductions `multiKeyReduction F q D i`;
    * for every `m ≥ 1` with `Q ≤ m`, the advantage of `D` is exactly `m` times the PRF advantage
      against `F` of `multiKeyReductionUniform F q D m`; for `Q ≥ 1` and `m = Q`, it is `Q` times
      the PRF advantage of that one distinguisher;
-   * every reduction `multiKeyReduction F q D i` makes at most `q` queries along every path, and so
-     does `multiKeyReductionUniform F q D m` for all its coins.
+   * every reduction `multiKeyReduction F q D i` makes at most `q` queries along every path,
+     whatever its coins;
+   * for every `m`, the reduction `multiKeyReductionUniform F q D m` makes at most `q` queries along
+     every path, whatever its coins.
 2. Let `K n`, `X n`, `Y n` and `S n` be such types for every `n`, let `F n : K n → X n → Y n`, let
    `Q` be a polynomial with natural coefficients, the number `Q.eval n` of keys at `n`, and let
    `t : ℕ → ℕ` be a query budget. Take a class of admissible families of distinguishers against
@@ -659,7 +670,8 @@ theorem multiKey_prf_of_prf :
             ∑ i ∈ range Q, prfAdvantage F (multiKeyReduction F q D i) ∧
           (∀ (m : ℕ) [NeZero m], Q ≤ m →
             prfAdvantage (multiKey F Q) D = m * prfAdvantage F (multiKeyReductionUniform F q D m)) ∧
-          ∀ i τ, FreeM.IsQueryBounded q (multiKeyReduction F q D i τ)) ∧
+          (∀ i τ, FreeM.IsQueryBounded q (multiKeyReduction F q D i τ)) ∧
+          ∀ (m : ℕ) ω, FreeM.IsQueryBounded q (multiKeyReductionUniform F q D m ω)) ∧
     ∀ {K : ℕ → Type u₁} {X : ℕ → Type u₂} {Y : ℕ → Type u₃} {S : ℕ → Type u₄}
       [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)] [∀ n, Fintype (X n)] [∀ n, DecidableEq (X n)]
       [∀ n, Fintype (Y n)] [∀ n, Nonempty (Y n)] [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)]
@@ -672,7 +684,8 @@ theorem multiKey_prf_of_prf :
       PRFSecure F AdmF → PRFSecure (fun n => multiKey (F n) (Q.eval n)) AdmM :=
   ⟨fun F _ _ _ hD => ⟨prfAdvantage_multiKey_le_sum F hD,
       fun _ _ hQm => prfAdvantage_multiKey_eq_mul F hD hQm,
-      fun i τ => isQueryBounded_multiKeyReduction F _ hD i τ⟩,
+      fun i τ => isQueryBounded_multiKeyReduction F _ hD i τ,
+      fun m ω => isQueryBounded_multiKeyReductionUniform F _ hD m ω⟩,
     fun F Q t AdmM AdmF hred hsec => prfSecure_multiKey F Q t AdmM AdmF hred hsec⟩
 
 end Cslib.Crypto.PRF
