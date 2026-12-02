@@ -31,8 +31,8 @@ invariant of motion instead. Along a solution with `x(0) > 0` and `y(0) > 0`, `�
 gives `y = Y(x)` for an explicit profile `Y`, so `x` solves the scalar equation
 `x' = -H(x)`, `H(x) = x b(x) Y(x) / (1 + a Y(x))`, and `H > 0` between `x(0)` and the largest
 zero `x∞` of `Y` below `x(0)`. The time `T(x) = ∫ₓ^{x(0)} 1 / H` that a solution needs to go
-from `x(0)` to `x` is finite on `(x∞, x(0)]` and tends to `∞` at `x∞`, since `H` vanishes at
-`x∞` at most linearly. Every solution satisfies `T(x(t)) = t`, which gives uniqueness, and the
+from `x(0)` to `x` is finite on `(x∞, x(0)]` and tends to `∞` at `x∞`, since
+`H(x) ≤ C (x - x∞)` there for a constant `C`. Every solution satisfies `T(x(t)) = t`, which gives uniqueness, and the
 inverse of `T` is a solution, which gives existence.
 
 ## Main results
