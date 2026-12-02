@@ -10,6 +10,8 @@ module
 
 import MathlibExt.Combinatorics.RotationMapExpansion
 
+open scoped BigOperators
+
 namespace MathlibExt.Combinatorics.RotationMap.Regression
 
 private def swapGraph : RotationMap Bool Unit where
@@ -24,14 +26,14 @@ private def alternating : Bool → ℝ
   | false => 1
   | true => -1
 
-example : uniformMean alternating = 0 := by
-  norm_num [uniformMean, alternating, Fintype.sum_bool]
+example : (𝔼 v, alternating v) = 0 := by
+  norm_num [Finset.expect_eq_sum_div_card, alternating, Fintype.sum_bool]
 
 example : swapGraph.walkRayleigh alternating = -1 := by
-  norm_num [walkRayleigh, uniformInner, normalizedWalk, swapGraph, alternating, Fintype.sum_bool]
+  norm_num [walkRayleigh, Finset.expect_eq_sum_div_card, normalizedWalk, swapGraph, alternating, Fintype.sum_bool]
 
 example : (loopGraph Bool).walkRayleigh alternating = 1 := by
-  norm_num [walkRayleigh, uniformInner, normalizedWalk, loopGraph, alternating, Fintype.sum_bool]
+  norm_num [walkRayleigh, Finset.expect_eq_sum_div_card, normalizedWalk, loopGraph, alternating, Fintype.sum_bool]
 
 private theorem swap_singleton_darts (b : Bool) : swapGraph.crossingDarts {b} = 1 := by
   classical
@@ -73,6 +75,17 @@ example : (loopGraph Unit).lambdaTwo = 0 ∧ (loopGraph Unit).cheegerConstant = 
   ⟨(loopGraph Unit).lambdaTwo_of_card_le_one (by simp),
     (loopGraph Unit).cheegerConstant_of_card_le_one (by simp)⟩
 
+-- For one vertex, the only mean-zero function is zero, so zero itself is a walk bound.
+example : (loopGraph Unit).walkLambda = 0 := by
+  refine le_antisymm ((loopGraph Unit).walkLambda_le_of_bound ?_)
+    (loopGraph Unit).walkLambda_mem_unitInterval.1
+  refine ⟨le_rfl, ?_⟩
+  intro f hm
+  have hu : f () = 0 := by simpa [Fintype.expect_eq_sum_div_card] using hm
+  have hf : f = 0 := by funext u; cases u; exact hu
+  rw [hf]
+  simp [normalizedWalk]
+
 end MathlibExt.Combinatorics.RotationMap.Regression
 
 namespace MathlibExt.Combinatorics.RotationMap.ParallelDartsRegression
@@ -89,28 +102,27 @@ private theorem walk_apply (f : Bool → ℝ) (b : Bool) :
   norm_num [normalizedWalk, twoEdges, Fintype.sum_bool]
   ring
 
-private theorem quotient_eq (f : Bool → ℝ) (hm : uniformMean f = 0) (hn : f ≠ 0) :
+private theorem quotient_eq (f : Bool → ℝ) (hm : (𝔼 v, f v) = 0) (hn : f ≠ 0) :
     twoEdges.walkRayleigh f = -1 := by
   have hrel : f true = -f false := by
-    norm_num [uniformMean, Fintype.sum_bool] at hm
+    norm_num [Finset.expect_eq_sum_div_card, Fintype.sum_bool] at hm
     linarith
   have h0 : f false ≠ 0 := by
     intro hz
     apply hn
     funext b
     cases b <;> simp [hrel, hz]
-  have hden : uniformInner f f = (f false) ^ 2 := by
-    norm_num [uniformInner, Fintype.sum_bool, hrel]
-    ring
-  have hnum : uniformInner f (twoEdges.normalizedWalk f) = -((f false) ^ 2) := by
-    norm_num [uniformInner, Fintype.sum_bool, walk_apply, hrel]
+  have hden : (𝔼 v, f v ^ 2) = (f false) ^ 2 := by
+    norm_num [Finset.expect_eq_sum_div_card, Fintype.sum_bool, hrel]
+  have hnum : (𝔼 v, f v * twoEdges.normalizedWalk f v) = -((f false) ^ 2) := by
+    norm_num [Finset.expect_eq_sum_div_card, Fintype.sum_bool, walk_apply, hrel]
     ring
   rw [walkRayleigh, hnum, hden]
   exact (div_eq_iff (pow_ne_zero 2 h0)).mpr (by ring)
 
 /-- The entire signed Rayleigh spectrum on the mean-zero line is the singleton `{-1}`. -/
-example : twoEdges.lambdaTwo = -1 := by
-  have hs : {r : ℝ | ∃ f : Bool → ℝ, uniformMean f = 0 ∧ f ≠ 0 ∧ r = twoEdges.walkRayleigh f} =
+private theorem twoEdges_lambdaTwo : twoEdges.lambdaTwo = -1 := by
+  have hs : {r : ℝ | ∃ f : Bool → ℝ, (𝔼 v, f v) = 0 ∧ f ≠ 0 ∧ r = twoEdges.walkRayleigh f} =
       {(-1 : ℝ)} := by
     ext r
     constructor
@@ -120,13 +132,19 @@ example : twoEdges.lambdaTwo = -1 := by
       have hr' : r = -1 := Set.mem_singleton_iff.mp hr
       subst r
       let f : Bool → ℝ := fun b => if b then -1 else 1
-      have hm : uniformMean f = 0 := by norm_num [uniformMean, f, Fintype.sum_bool]
+      have hm : (𝔼 v, f v) = 0 := by norm_num [Finset.expect_eq_sum_div_card, f, Fintype.sum_bool]
       have hn : f ≠ 0 := by
         intro h
         have hh := congrFun h false
         norm_num [f] at hh
       exact ⟨f, hm, hn, (quotient_eq f hm hn).symm⟩
-  simp [lambdaTwo, hs]
+  rw [lambdaTwo, ite_eq_right (by decide : ¬ Fintype.card Bool ≤ 1), hs, csSup_singleton]
+
+-- On the mean-zero line the walk reverses sign but preserves norm.
+example : twoEdges.walkLambda = 1 := by
+  have h := twoEdges.lambdaTwo_bounds.1
+  rw [twoEdges_lambdaTwo] at h
+  exact le_antisymm twoEdges.walkLambda_mem_unitInterval.2 (by linarith)
 
 /-- The boundary of either singleton has both labels, though it has only one neighbor. -/
 private theorem singleton_darts (b : Bool) : twoEdges.crossingDarts {b} = 2 := by
