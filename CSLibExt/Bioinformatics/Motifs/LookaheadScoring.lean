@@ -659,4 +659,303 @@ private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
 
 end ESA
 
+/-! ## Alphabet reduction -/
+
+section Reduction
+
+variable {β : Type*} [DecidableEq β]
+
+omit [Nonempty α] in
+/-- **Alphabet-reduced PSSM.** For a PSSM `M` of length `m` over a finite alphabet `α` and a
+surjective alphabet map `Φ : α → β`, the transformed PSSM `M̲ : [0, m - 1] × β → ℝ` is
+`M̲(i, b) = max {M(i, a) | Φ(a) = b}`, the maximum over the character class `Φ⁻¹(b)`. -/
+noncomputable def reducedPSSM (M : Fin m → α → ℝ) (Φ : α → β) (hΦ : Function.Surjective Φ) :
+    Fin m → β → ℝ :=
+  fun i b => (univ.filter fun a => Φ a = b).sup' ⟨(hΦ b).choose, by simp [(hΦ b).choose_spec]⟩
+    (M i)
+
+omit [Nonempty α] in
+private lemma score_le_score_reducedPSSM (M : Fin m → α → ℝ) {Φ : α → β}
+    (hΦ : Function.Surjective Φ) (w : Fin m → α) :
+    score M w ≤ score (reducedPSSM M Φ hΦ) (Φ ∘ w) :=
+  sum_le_sum fun i _ => le_sup' (M i) (by simp)
+
+omit [Fintype α] [Nonempty α] [DecidableEq β] in
+private lemma textWindow_map (Φ : α → β) (S : List α) (j : Fin (S.length + 1 - m)) :
+    textWindow (S.map Φ) ⟨j.val, by simpa using j.isLt⟩ = Φ ∘ textWindow S j := by
+  funext h
+  simp [textWindow]
+
+omit [Nonempty α] in
+private lemma isMatch_reducedPSSM {M : Fin m → α → ℝ} {Φ : α → β} (hΦ : Function.Surjective Φ)
+    {th : ℝ} {S : List α} {p : ℕ} (h : IsMatch M th S p) :
+    IsMatch (reducedPSSM M Φ hΦ) th (S.map Φ) p := by
+  obtain ⟨j, rfl, hj⟩ := h
+  exact ⟨⟨j.val, by simpa using j.isLt⟩, rfl,
+    (textWindow_map Φ S j).symm ▸ hj.trans (score_le_score_reducedPSSM M hΦ _)⟩
+
+omit [Nonempty α] in
+private lemma filter_matchList_reducedPSSM (M : Fin m → α → ℝ) {Φ : α → β}
+    (hΦ : Function.Surjective Φ) (th : ℝ) (S : List α) :
+    (matchList (reducedPSSM M Φ hΦ) th (S.map Φ)).filter (fun p => decide (IsMatch M th S p)) =
+      matchList M th S := by
+  rw [matchList, matchList, List.filter_filter, List.length_map]
+  refine List.filter_congr fun p _ => ?_
+  by_cases h : IsMatch M th S p
+  · simp [h, isMatch_reducedPSSM hΦ h]
+  · simp [h]
+
+end Reduction
+
+/-! ## Score thresholds from p-values -/
+
+section Distribution
+
+open MathlibExt.Probability.FiniteDist
+
+-- The real PSSM with the entries of an integer matrix.
+abbrev castPSSM (Z : Fin m → α → ℤ) : Fin m → α → ℝ := fun h a => (Z h a : ℝ)
+
+omit [Nonempty α] in
+private lemma scoreStep_apply' (q : α → ℝ) (d : ℤ →₀ ℝ) (c : α → ℤ) (x : ℤ) :
+    scoreStep q d c x = ∑ b, q b * d (x - c b) := by
+  simp only [scoreStep, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
+  refine sum_congr rfl fun b _ => ?_
+  congr 1
+  conv_lhs => rw [show x = (x - c b) + c b by ring]
+  exact Finsupp.mapDomain_apply_of_injective (add_left_injective (c b)) d (x - c b)
+
+omit [Fintype α] [Nonempty α] in
+private lemma prefixScore_cons_zero {m : ℕ} (M : Fin (m + 1) → α → ℝ) (b : α)
+    (w : Fin m → α) : prefixScore M (Fin.cons b w : Fin (m + 1) → α) 0 = M 0 b := by
+  rw [prefixScore, sum_filter, Fin.sum_univ_succ]
+  simp [Fin.succ_ne_zero]
+
+omit [Fintype α] [Nonempty α] in
+private lemma prefixScore_cons_succ {m : ℕ} (M : Fin (m + 1) → α → ℝ) (b : α)
+    (w : Fin m → α) (k : Fin m) :
+    prefixScore M (Fin.cons b w : Fin (m + 1) → α) k.succ =
+      M 0 b + prefixScore (fun i => M i.succ) w k := by
+  rw [prefixScore, prefixScore, sum_filter, sum_filter, Fin.sum_univ_succ]
+  simp [Fin.succ_le_succ_iff]
+
+-- The column recursion that keeps only the partial scores meeting the thresholds `θ`.
+private noncomputable def filteredFold (q : α → ℝ) (Z : Fin m → α → ℤ) (θ : Fin m → ℝ)
+    (d : ℤ →₀ ℝ) : ℤ →₀ ℝ :=
+  (List.finRange m).foldl (fun Q k => (scoreStep q Q (Z k)).filter fun u => θ k ≤ u) d
+
+omit [Nonempty α] in
+private lemma filteredFold_apply (q : α → ℝ) :
+    ∀ {m : ℕ} (Z : Fin m → α → ℤ) (θ : Fin m → ℝ) (d : ℤ →₀ ℝ) (x : ℤ),
+      filteredFold q Z θ d x = ∑ w : Fin m → α,
+        if ∀ k, θ k ≤ ((x - score Z w : ℤ) : ℝ) + prefixScore (castPSSM Z) w k then
+          bgLik q w * d (x - score Z w) else 0
+  | 0, Z, θ, d, x => by
+    simp [filteredFold, bgLik, score]
+  | m + 1, Z, θ, d, x => by
+    rw [filteredFold, List.finRange_succ, List.foldl_cons, List.foldl_map]
+    have ih := filteredFold_apply q (fun i => Z i.succ) (fun i => θ i.succ)
+      ((scoreStep q d (Z 0)).filter fun u => θ 0 ≤ u) x
+    rw [filteredFold] at ih
+    rw [ih, ← (Fin.consEquiv fun _ : Fin (m + 1) => α).sum_comp, Fintype.sum_prod_type,
+      sum_comm]
+    refine sum_congr rfl fun w' _ => ?_
+    simp only [Finsupp.filter_apply, scoreStep_apply']
+    set s' := score (fun i => Z i.succ) w' with hs'
+    have hscore : ∀ b, score Z (Fin.cons b w' : Fin (m + 1) → α) = Z 0 b + s' := fun b => by
+      simp [hs', score, Fin.sum_univ_succ]
+    have hlik : ∀ b, bgLik q (Fin.cons b w' : Fin (m + 1) → α) = q b * bgLik q w' := fun b => by
+      simp [bgLik, Fin.prod_univ_succ]
+    have hcond : ∀ b, (∀ k : Fin (m + 1), θ k ≤ ((x - score Z (Fin.cons b w' : Fin (m + 1) → α) : ℤ) : ℝ) +
+          prefixScore (castPSSM Z) (Fin.cons b w' : Fin (m + 1) → α) k) ↔
+        (θ 0 ≤ ((x - s' : ℤ) : ℝ) ∧ ∀ k : Fin m, θ k.succ ≤ ((x - s' : ℤ) : ℝ) +
+          prefixScore (castPSSM fun i => Z i.succ) w' k) := fun b => by
+      rw [Fin.forall_fin_succ, prefixScore_cons_zero, hscore]
+      simp only [prefixScore_cons_succ]
+      have e1 : (((x - (Z 0 b + s')) : ℤ) : ℝ) + (Z 0 b : ℝ) = ((x - s' : ℤ) : ℝ) := by
+        push_cast; ring
+      have e2 : ∀ k, (((x - (Z 0 b + s')) : ℤ) : ℝ) +
+          ((Z 0 b : ℝ) + prefixScore (castPSSM fun i => Z i.succ) w' k) =
+            ((x - s' : ℤ) : ℝ) + prefixScore (castPSSM fun i => Z i.succ) w' k := fun k => by
+        push_cast; ring
+      simp only [castPSSM] at e1 e2 ⊢
+      simp only [e1, e2]
+    rw [sum_congr rfl fun b _ => show (if ∀ k : Fin (m + 1),
+        θ k ≤ ((x - score Z ((Fin.consEquiv fun _ : Fin (m + 1) => α) (b, w')) : ℤ) : ℝ) +
+          prefixScore (castPSSM Z) ((Fin.consEquiv fun _ : Fin (m + 1) => α) (b, w')) k then
+        bgLik q ((Fin.consEquiv fun _ : Fin (m + 1) => α) (b, w')) *
+          d (x - score Z ((Fin.consEquiv fun _ : Fin (m + 1) => α) (b, w'))) else 0) =
+        if θ 0 ≤ ((x - s' : ℤ) : ℝ) ∧ ∀ k : Fin m, θ k.succ ≤ ((x - s' : ℤ) : ℝ) +
+          prefixScore (castPSSM fun i => Z i.succ) w' k then
+          bgLik q w' * (q b * d (x - s' - Z 0 b)) else 0 by
+      simp only [Fin.consEquiv_apply]
+      simp only [hcond b]
+      rw [hlik, hscore, show x - (Z 0 b + s') = x - s' - Z 0 b by ring]
+      split_ifs <;> ring]
+    by_cases hp : ∀ k : Fin m, θ k.succ ≤ ((x - s' : ℤ) : ℝ) +
+        prefixScore (castPSSM fun i => Z i.succ) w' k
+    · by_cases hq : θ 0 ≤ ((x - s' : ℤ) : ℝ)
+      · simp only [hp, hq, implies_true, and_self, ↓reduceIte, mul_sum]
+      · simp only [hp, hq, implies_true, false_and, ↓reduceIte, mul_zero, sum_const_zero]
+    · simp only [hp, and_false, ↓reduceIte, sum_const_zero]
+
+/-- **Restricted score distribution of an integer PSSM.** For an integer-valued PSSM `Z` of length
+`m` over a finite nonempty alphabet, letter weights `q` and an integer threshold `t`, the restricted
+column recursion starts from the point mass at score `0` and, for each position `k = 0, …, m - 1`
+in turn, replaces the current distribution `Q` by `u ↦ ∑_b q(b) Q(u - Z(k, b))` restricted to the
+scores `u ≥ th_k`, the intermediate threshold of `t` at depth `k` for `Z` read as a real PSSM. -/
+noncomputable def restrictedDist (q : α → ℝ) (Z : Fin m → α → ℤ) (t : ℤ) :
+    ℤ →₀ ℝ :=
+  (List.finRange m).foldl
+    (fun Q k => (scoreStep q Q (Z k)).filter fun u =>
+      intermediateThreshold (castPSSM Z) t k ≤ u) (Finsupp.single 0 1)
+
+private lemma restrictedDist_apply [NeZero m] (q : α → ℝ) (Z : Fin m → α → ℤ) (t x : ℤ) :
+    restrictedDist q Z t x = if t ≤ x then scoreDist q Z x else 0 := by
+  have h := filteredFold_apply q Z (intermediateThreshold (castPSSM Z) t) (Finsupp.single 0 1) x
+  rw [filteredFold] at h
+  rw [restrictedDist, h, scoreDist_apply, sum_filter]
+  split_ifs with htx
+  · refine sum_congr rfl fun w _ => ?_
+    by_cases hw : score Z w = x
+    · subst hw
+      have hiff := forall_intermediateThreshold_le_iff (castPSSM Z) (t : ℝ) w
+      have hsc : score (castPSSM Z) w = ((score Z w : ℤ) : ℝ) := by simp [score, castPSSM]
+      simp only [sub_self, Int.cast_zero, zero_add, Finsupp.single_eq_same, mul_one, ↓reduceIte]
+      rw [ite_eq_left (hiff.2 (by rw [hsc]; exact_mod_cast htx))]
+    · simp [hw, sub_eq_zero, Ne.symm hw]
+  · refine sum_eq_zero fun w _ => ?_
+    by_cases hw : score Z w = x
+    · subst hw
+      have hiff := forall_intermediateThreshold_le_iff (castPSSM Z) (t : ℝ) w
+      have hsc : score (castPSSM Z) w = ((score Z w : ℤ) : ℝ) := by simp [score, castPSSM]
+      simp only [sub_self, Int.cast_zero, zero_add]
+      rw [ite_eq_right fun h => htx (by exact_mod_cast hsc ▸ hiff.1 h)]
+    · simp [sub_eq_zero, Ne.symm hw]
+
+-- The total mass of the restricted distribution.
+noncomputable def restrictedTail (q : α → ℝ) (Z : Fin m → α → ℤ) (t : ℤ) : ℝ :=
+  (restrictedDist q Z t).sum fun _ v => v
+
+private lemma restrictedTail_eq [NeZero m] (q : α → ℝ) (Z : Fin m → α → ℤ) (t : ℤ) :
+    restrictedTail q Z t = ∑ w with t ≤ score Z w, bgLik q w := by
+  rw [← pValue_eq, pValue, restrictedTail]
+  rw [Finsupp.sum_of_support_subset (restrictedDist q Z t)
+    (s := (scoreDist q Z).support.filter (t ≤ ·))
+    (fun u hu => by
+      rw [Finsupp.mem_support_iff, restrictedDist_apply] at hu
+      split_ifs at hu with htu
+      · exact mem_filter.2 ⟨Finsupp.mem_support_iff.2 hu, htu⟩
+      · exact absurd rfl hu) (fun _ v => v) (fun _ _ => rfl)]
+  refine sum_congr rfl fun u hu => ?_
+  rw [restrictedDist_apply, ite_eq_left (mem_filter.1 hu).2]
+
+-- The minimum and maximum scores `sc_min(Z)` and `sc_max(Z)` of an integer PSSM: the sums of
+-- its column minima and maxima.
+def minScore (Z : Fin m → α → ℤ) : ℤ := ∑ h, univ.inf' univ_nonempty (Z h)
+
+def maxScore (Z : Fin m → α → ℤ) : ℤ := ∑ h, univ.sup' univ_nonempty (Z h)
+
+private lemma minScore_le_score (Z : Fin m → α → ℤ) (w : Fin m → α) : minScore Z ≤ score Z w :=
+  sum_le_sum fun h _ => inf'_le (Z h) (mem_univ (w h))
+
+private lemma score_le_maxScore (Z : Fin m → α → ℤ) (w : Fin m → α) : score Z w ≤ maxScore Z :=
+  sum_le_sum fun h _ => le_sup' (Z h) (mem_univ (w h))
+
+private lemma minScore_le_maxScore (Z : Fin m → α → ℤ) : minScore Z ≤ maxScore Z :=
+  (minScore_le_score Z fun _ => Classical.arbitrary α).trans (score_le_maxScore Z _)
+
+omit [Nonempty α] in
+private lemma tail_anti {q : α → ℝ} (hq : ∀ a, 0 ≤ q a) (Z : Fin m → α → ℤ) {t t' : ℤ}
+    (h : t ≤ t') :
+    ∑ w with t' ≤ score Z w, bgLik q w ≤ ∑ w with t ≤ score Z w, bgLik q w :=
+  sum_le_sum_of_subset_of_nonneg (monotone_filter_right _ fun _ _ hw => h.trans hw)
+    fun w _ _ => prod_nonneg fun k _ => hq (w k)
+
+private lemma tail_maxScore (q : α → ℝ) (Z : Fin m → α → ℤ) :
+    ∑ w with maxScore Z + 1 ≤ score Z w, bgLik q w = 0 :=
+  sum_eq_zero fun w hw => absurd (mem_filter.1 hw).2 (by
+    have := score_le_maxScore Z w; omega)
+
+private lemma tail_le_minScore {q : α → ℝ} (hq : IsDist q) (Z : Fin m → α → ℤ) {t : ℤ}
+    (ht : t ≤ minScore Z) : ∑ w with t ≤ score Z w, bgLik q w = 1 := by
+  rw [filter_true_of_mem fun w _ => ht.trans (minScore_le_score Z w), sum_bgLik hq]
+
+-- From `t`, step down to `t - 1` while its restricted tail is at most `π`, at most `f` times.
+noncomputable def thresholdScan (q : α → ℝ) (Z : Fin m → α → ℤ) (π : ℝ) : ℕ → ℤ → ℤ
+  | 0, t => t
+  | f + 1, t => if restrictedTail q Z (t - 1) ≤ π then thresholdScan q Z π f (t - 1) else t
+
+/-- **p-value threshold of an integer PSSM.** For an integer-valued PSSM `Z` of length `m` over
+a finite nonempty alphabet, letter weights `q` and a p-value `π`, the threshold is found by
+stepping down from `t = sc_max(Z) + 1`: while `t > sc_min(Z)` and the total mass of the
+restricted score distribution of `Z` for the threshold `t - 1` is at most `π`, it replaces `t` by
+`t - 1`. Here `sc_min(Z)` and `sc_max(Z)` are the sums of the column minima and of the column
+maxima of `Z`. -/
+noncomputable def pValueThreshold (q : α → ℝ) (Z : Fin m → α → ℤ) (π : ℝ) : ℤ :=
+  thresholdScan q Z π (maxScore Z + 1 - minScore Z).toNat (maxScore Z + 1)
+
+private lemma thresholdScan_spec [NeZero m] (q : α → ℝ) (Z : Fin m → α → ℤ) (π : ℝ) :
+    ∀ (f : ℕ) (t : ℤ), ∑ w with t ≤ score Z w, bgLik q w ≤ π →
+      t - f ≤ thresholdScan q Z π f t ∧ thresholdScan q Z π f t ≤ t ∧
+        ∑ w with thresholdScan q Z π f t ≤ score Z w, bgLik q w ≤ π ∧
+        (t - f < thresholdScan q Z π f t →
+          π < ∑ w with thresholdScan q Z π f t - 1 ≤ score Z w, bgLik q w)
+  | 0, t, ht => ⟨by simp [thresholdScan], le_rfl, ht, fun h => by simp [thresholdScan] at h⟩
+  | f + 1, t, ht => by
+    rw [thresholdScan, restrictedTail_eq]
+    split_ifs with h
+    · obtain ⟨h1, h2, h3, h4⟩ := thresholdScan_spec q Z π f (t - 1) h
+      refine ⟨by push_cast; omega, by omega, h3, fun h' => h4 (by push_cast at h'; omega)⟩
+    · exact ⟨by push_cast; omega, le_rfl, ht, fun _ => not_le.1 h⟩
+
+private lemma pValueThreshold_spec [NeZero m] (q : α → ℝ) (Z : Fin m → α → ℤ) {π : ℝ}
+    (hπ : 0 ≤ π) :
+    minScore Z ≤ pValueThreshold q Z π ∧
+      ∑ w with pValueThreshold q Z π ≤ score Z w, bgLik q w ≤ π ∧
+      (minScore Z < pValueThreshold q Z π →
+        π < ∑ w with pValueThreshold q Z π - 1 ≤ score Z w, bgLik q w) := by
+  have hle := minScore_le_maxScore Z
+  obtain ⟨h1, -, h3, h4⟩ := thresholdScan_spec q Z π (maxScore Z + 1 - minScore Z).toNat
+    (maxScore Z + 1) (by rw [tail_maxScore]; exact hπ)
+  rw [Int.toNat_of_nonneg (by omega)] at h1 h4
+  exact ⟨by rw [pValueThreshold]; omega, h3, fun h => h4 (by rw [pValueThreshold] at h; omega)⟩
+
+private lemma pValueThreshold_isLeast [NeZero m] {q : α → ℝ} (hq : ∀ a, 0 ≤ q a)
+    (Z : Fin m → α → ℤ) {π : ℝ} (hπ : 0 ≤ π) :
+    IsLeast {t | minScore Z ≤ t ∧ ∑ w with t ≤ score Z w, bgLik q w ≤ π}
+      (pValueThreshold q Z π) := by
+  obtain ⟨h1, h2, h3⟩ := pValueThreshold_spec q Z hπ
+  refine ⟨⟨h1, h2⟩, fun t ⟨ht1, ht2⟩ => ?_⟩
+  by_contra hlt
+  replace hlt := not_le.1 hlt
+  exact absurd ((h3 (by omega)).trans_le (tail_anti hq Z (by omega))) (not_lt.2 ht2)
+
+private lemma pValueThreshold_isLeast_of_lt_one [NeZero m] {q : α → ℝ} (hq : IsDist q)
+    (Z : Fin m → α → ℤ) {π : ℝ} (hπ : 0 ≤ π) (hπ1 : π < 1) :
+    IsLeast {t | ∑ w with t ≤ score Z w, bgLik q w ≤ π} (pValueThreshold q Z π) := by
+  obtain ⟨⟨h1, h2⟩, h3⟩ := pValueThreshold_isLeast hq.1 Z hπ
+  refine ⟨h2, fun t ht => ?_⟩
+  by_cases htm : minScore Z ≤ t
+  · exact h3 ⟨htm, ht⟩
+  · have ht' : ∑ w with t ≤ score Z w, bgLik q w ≤ π := ht
+    rw [tail_le_minScore hq Z (by omega)] at ht'
+    exact absurd ht' (not_le.2 hπ1)
+
+omit [Nonempty α] in
+private lemma scoreDist_perm (q : α → ℝ) (Z : Fin m → α → ℤ) (σ : Equiv.Perm (Fin m)) :
+    scoreDist q (fun h => Z (σ h)) = scoreDist q Z := by
+  ext t
+  rw [scoreDist_apply, scoreDist_apply, sum_filter, sum_filter]
+  refine Fintype.sum_equiv (σ.arrowCongr (Equiv.refl α)) _ _ fun w => ?_
+  have hsc : score Z (σ.arrowCongr (Equiv.refl α) w) = score (fun h => Z (σ h)) w := by
+    rw [score, score, ← Equiv.sum_comp σ]
+    simp [Equiv.arrowCongr_apply]
+  have hlik : bgLik q (σ.arrowCongr (Equiv.refl α) w) = bgLik q w := by
+    rw [bgLik, bgLik, ← Equiv.prod_comp σ]
+    simp [Equiv.arrowCongr_apply]
+  rw [hsc, hlik]
+
+end Distribution
+
 end Cslib.Bioinformatics.Motifs.PWM.Lookahead
