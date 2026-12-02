@@ -17,3 +17,4 @@ Contact processes, interacting particle systems and lattice epidemic models on l
 - [Invasion of cooperative parasites](invasion-of-cooperative-parasites/README.md)
 - [Large deviations of SIS epidemics on spatial networks](large-deviations-of-sis-epidemics-on-spatial-networks/README.md)
 - [Scaling limits of spatial SIR epidemics](scaling-limits-of-spatial-sir-epidemics/README.md)
+- [SIR epidemic on a homogeneous tree](sir-epidemic-on-a-homogeneous-tree/README.md)
