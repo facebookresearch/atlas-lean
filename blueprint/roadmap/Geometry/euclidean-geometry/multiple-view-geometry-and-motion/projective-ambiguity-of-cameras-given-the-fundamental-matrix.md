@@ -25,4 +25,4 @@ Proof outline (Hartley–Zisserman, Section 9.5.2): (1) Invariance: PX = (PH)(H^
 
 ## Sources
 
-- R. Hartley and A. Zisserman, *Multiple View Geometry in Computer Vision*, 2nd ed., Cambridge University Press, 2004, [doi:10.1017/CBO9780511811685](https://doi.org/10.1017/CBO9780511811685), ISBN 978-0-521-54051-3. Chapter 9 ('Epipolar Geometry and the Fundamental Matrix'), Section 9.5: Result 9.8 (with proof), Result 9.9 and the canonical form, pp. 253–254; Theorem 9.10, Lemma 9.11 and the proof of Theorem 9.10 including the matrix H and the degree-of-freedom count, pp. 254–255.
+- R. Hartley and A. Zisserman, *Multiple View Geometry in Computer Vision*, 2nd ed., Cambridge University Press, 2004, [doi:10.1017/CBO9780511811685](https://doi.org/10.1017/CBO9780511811685), ISBN 978-0-521-54051-3. [Chapter 9, ‘Epipolar Geometry and the Fundamental Matrix’ (authors’ copy)](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook2/HZepipolar.pdf), Section 9.5: Result 9.8 (with proof), Result 9.9 and the canonical form, pp. 253–254; Theorem 9.10, Lemma 9.11 and the proof of Theorem 9.10 including the matrix H and the degree-of-freedom count, pp. 254–255.
