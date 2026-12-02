@@ -20,8 +20,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Lower bounds for the square-weighted Davenport constant of an odd modulus
 
-For an odd modulus $n \ge 2$, the pair $(u,v)$ of Proposition 17 gives a lower bound of three:
-if a square-weighted sum vanishes modulo a prime power, both weight squares must vanish there.
+For an odd modulus $n \ge 2$, the pair $(u,v)$ of Proposition 17 gives a lower bound of three.
+For each prime power dividing $n$, if a square-weighted sum of this pair vanishes modulo that
+prime power, both weights vanish there.
 
 For an odd square $n \ge 2$, the square-weighted Davenport constant of $\mathbb Z_n$ is at
 least five. Write $d$ for the radical of $n$. Proposition 17 supplies units $u,v$ whose
@@ -74,26 +75,57 @@ private theorem dvd_roots_of_square_pair_sum {p u v a b : ℕ} [Fact p.Prime]
   exact ⟨(ZMod.natCast_eq_zero_iff _ _).mp (eq_zero_of_pow_eq_zero (hall 0)),
     (ZMod.natCast_eq_zero_iff _ _).mp (eq_zero_of_pow_eq_zero (hall 1))⟩
 
-/- If the sum vanishes modulo `p ^ r`, both squares vanish modulo `p ^ r`.
-For `r ≥ 2`, reduction modulo `p` lets us cancel `p ^ 2` and apply the result at `r - 2`. -/
+/- The two pairs have scales $1$ and $pd$; one induction step removes $p^2$ from the sum. -/
+private theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p.Prime)
+    (hd : ¬ p ∣ d)
+    (hpair : ∀ a b : ℕ, p ∣ a ^ 2 * u + b ^ 2 * v → p ∣ a ∧ p ∣ b)
+    (k a b c e : ℕ)
+    (h : p ^ (k * 2) ∣ a ^ 2 * u + b ^ 2 * v + (p * d) * (c ^ 2 * u + e ^ 2 * v)) :
+    p ^ k ∣ a ∧ p ^ k ∣ b ∧ p ^ k ∣ c ∧ p ^ k ∣ e := by
+  induction k generalizing a b c e with
+  | zero => simp
+  | succ k ih =>
+    have h₂ := (pow_dvd_pow p (show 2 ≤ (k + 1) * 2 by omega)).trans h
+    have h₁ := (dvd_pow_self p two_ne_zero).trans h₂
+    have hfirst := (Nat.dvd_add_iff_left ((dvd_mul_right p d).mul_right _)).mpr h₁
+    obtain ⟨⟨a', rfl⟩, ⟨b', rfl⟩⟩ := hpair a b hfirst
+    -- The squares in the first pair now have a factor of `p²`.
+    have hsplit :
+        (p * a') ^ 2 * u + (p * b') ^ 2 * v + (p * d) * (c ^ 2 * u + e ^ 2 * v) =
+          p * (p * (a' ^ 2 * u + b' ^ 2 * v) + d * (c ^ 2 * u + e ^ 2 * v)) := by ring
+    rw [hsplit, pow_two, Nat.mul_dvd_mul_iff_left hp.pos] at h₂
+    have hsecond := (Nat.dvd_add_iff_right (dvd_mul_right p _)).mpr h₂
+    obtain ⟨⟨c', rfl⟩, ⟨e', rfl⟩⟩ := hpair c e ((hp.dvd_mul.mp hsecond).resolve_left hd)
+    -- Both pairs scale by `p²`, leaving the same expression with smaller roots.
+    have hsplit' :
+        (p * a') ^ 2 * u + (p * b') ^ 2 * v + (p * d) * ((p * c') ^ 2 * u + (p * e') ^ 2 * v) =
+          p ^ 2 * (a' ^ 2 * u + b' ^ 2 * v + (p * d) * (c' ^ 2 * u + e' ^ 2 * v)) := by ring
+    rw [show (k + 1) * 2 = 2 + k * 2 by omega, pow_add, hsplit',
+      Nat.mul_dvd_mul_iff_left (pow_pos hp.pos _)] at h
+    simpa only [pow_succ', Nat.mul_dvd_mul_iff_left hp.pos] using ih a' b' c' e' h
+
+/- Apply the two-pair descent with one pair zero. For odd `r`, scale the sum by `p`
+to reach the next even exponent, using the pair of scale `p` and the first pair zero. -/
 private theorem pow_dvd_squares_of_square_pair_sum {p u v : ℕ} (hp : p.Prime)
     (hpair : ∀ a b : ℕ, p ∣ a ^ 2 * u + b ^ 2 * v → p ∣ a ∧ p ∣ b)
     (r a b : ℕ) (h : p ^ r ∣ a ^ 2 * u + b ^ 2 * v) : p ^ r ∣ a ^ 2 ∧ p ^ r ∣ b ^ 2 := by
-  induction r using Nat.twoStepInduction generalizing a b with
-  | zero => simp
-  | one =>
-    obtain ⟨ha, hb⟩ := hpair a b (by simpa only [pow_one] using h)
-    simpa only [pow_one] using ⟨ha.trans (dvd_pow_self a two_ne_zero),
-      hb.trans (dvd_pow_self b two_ne_zero)⟩
-  | more k ih _ =>
-    have hp' : p ∣ p ^ (k + 2) := dvd_pow_self _ (by omega)
-    obtain ⟨⟨a', rfl⟩, ⟨b', rfl⟩⟩ := hpair a b (hp'.trans h)
-    have hfactor : (p * a') ^ 2 * u + (p * b') ^ 2 * v =
-        p ^ 2 * (a' ^ 2 * u + b' ^ 2 * v) := by ring
-    rw [Nat.add_comm k 2, pow_add, hfactor, Nat.mul_dvd_mul_iff_left (pow_pos hp.pos _)] at h
-    obtain ⟨ha, hb⟩ := ih a' b' h
-    rw [Nat.add_comm k 2, pow_add, mul_pow, mul_pow]
-    exact ⟨Nat.mul_dvd_mul_left _ ha, Nat.mul_dvd_mul_left _ hb⟩
+  have hd : ¬ p ∣ 1 := fun h => hp.ne_one (Nat.dvd_one.mp h)
+  rcases Nat.even_or_odd r with ⟨k, hk⟩ | ⟨k, hk⟩
+  · have hr : r = k * 2 := by omega
+    have h' : p ^ (k * 2) ∣ a ^ 2 * u + b ^ 2 * v + (p * 1) * (0 ^ 2 * u + 0 ^ 2 * v) := by
+      simpa only [hr, zero_pow two_ne_zero, zero_mul, add_zero, mul_zero] using h
+    obtain ⟨ha, hb, -, -⟩ := pow_dvd_roots_of_two_scaled_square_pairs hp hd hpair k a b 0 0 h'
+    rw [hr, pow_mul]
+    exact ⟨pow_dvd_pow_of_dvd ha 2, pow_dvd_pow_of_dvd hb 2⟩
+  · have hr : (k + 1) * 2 = r + 1 := by omega
+    have h' : p ^ ((k + 1) * 2) ∣ 0 ^ 2 * u + 0 ^ 2 * v + (p * 1) * (a ^ 2 * u + b ^ 2 * v) := by
+      simpa only [hr, pow_succ', zero_pow two_ne_zero, zero_mul, zero_add, mul_one] using
+        Nat.mul_dvd_mul_left p h
+    obtain ⟨-, -, ha, hb⟩ :=
+      pow_dvd_roots_of_two_scaled_square_pairs hp hd hpair (k + 1) 0 0 a b h'
+    have hle := pow_dvd_pow p (show r ≤ (k + 1) * 2 by omega)
+    rw [pow_mul] at hle
+    exact ⟨hle.trans (pow_dvd_pow_of_dvd ha 2), hle.trans (pow_dvd_pow_of_dvd hb 2)⟩
 
 /-- **The square-weighted Davenport constant of an odd modulus is at least three.** Let $n \ge 2$
 be odd, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set of
@@ -155,35 +187,6 @@ public theorem weightedDavenport_squareSet_odd_lowerBound (n : ℕ)
   have hlt := lt_weightedDavenport hfree
   change (2 : ℕ∞) < _ at hlt
   exact (ENat.add_one_le_iff (by simp : (2 : ℕ∞) ≠ ⊤)).mpr hlt
-
-/- The two pairs have scales $1$ and $pd$; one induction step removes $p^2$ from the sum. -/
-private theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p.Prime)
-    (hd : ¬ p ∣ d)
-    (hpair : ∀ a b : ℕ, p ∣ a ^ 2 * u + b ^ 2 * v → p ∣ a ∧ p ∣ b)
-    (k a b c e : ℕ)
-    (h : p ^ (k * 2) ∣ a ^ 2 * u + b ^ 2 * v + (p * d) * (c ^ 2 * u + e ^ 2 * v)) :
-    p ^ k ∣ a ∧ p ^ k ∣ b ∧ p ^ k ∣ c ∧ p ^ k ∣ e := by
-  induction k generalizing a b c e with
-  | zero => simp
-  | succ k ih =>
-    have h₂ := (pow_dvd_pow p (show 2 ≤ (k + 1) * 2 by omega)).trans h
-    have h₁ := (dvd_pow_self p two_ne_zero).trans h₂
-    have hfirst := (Nat.dvd_add_iff_left ((dvd_mul_right p d).mul_right _)).mpr h₁
-    obtain ⟨⟨a', rfl⟩, ⟨b', rfl⟩⟩ := hpair a b hfirst
-    -- The squares in the first pair now have a factor of `p²`.
-    have hsplit :
-        (p * a') ^ 2 * u + (p * b') ^ 2 * v + (p * d) * (c ^ 2 * u + e ^ 2 * v) =
-          p * (p * (a' ^ 2 * u + b' ^ 2 * v) + d * (c ^ 2 * u + e ^ 2 * v)) := by ring
-    rw [hsplit, pow_two, Nat.mul_dvd_mul_iff_left hp.pos] at h₂
-    have hsecond := (Nat.dvd_add_iff_right (dvd_mul_right p _)).mpr h₂
-    obtain ⟨⟨c', rfl⟩, ⟨e', rfl⟩⟩ := hpair c e ((hp.dvd_mul.mp hsecond).resolve_left hd)
-    -- Both pairs scale by `p²`, leaving the same expression with smaller roots.
-    have hsplit' :
-        (p * a') ^ 2 * u + (p * b') ^ 2 * v + (p * d) * ((p * c') ^ 2 * u + (p * e') ^ 2 * v) =
-          p ^ 2 * (a' ^ 2 * u + b' ^ 2 * v + (p * d) * (c' ^ 2 * u + e' ^ 2 * v)) := by ring
-    rw [show (k + 1) * 2 = 2 + k * 2 by omega, pow_add, hsplit',
-      Nat.mul_dvd_mul_iff_left (pow_pos hp.pos _)] at h
-    simpa only [pow_succ', Nat.mul_dvd_mul_iff_left hp.pos] using ih a' b' c' e' h
 
 /-- **Three-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
 $r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
