@@ -321,8 +321,8 @@ theorem tensorPowObjThreeRightIso_hom (X : C) :
     (tensorPowObjThreeRightIso X).hom =
       (associator X X X).inv ≫
         ((tensorPowObjTwoIso X).inv ⊗ₘ 𝟙 X) := by
-  unfold tensorPowObjThreeRightIso tensorPowObjRightSuccIso
-  unfold tensorPowObjHeadTailIso tensorPowObjTwoIso tensorPowObjOneIso tensorPowAddIso
+  simp only [tensorPowObjThreeRightIso, tensorPowObjRightSuccIso, tensorPowObjRightSucc,
+    tensorPowObjHeadTailIso, tensorPowObjTwoIso, tensorPowObjOneIso, tensorPowAddIso]
   monoidal_coherence
 
 /-- Triple coordinate in one factor unitor form.
@@ -333,7 +333,9 @@ theorem tensorPowObjThreeRightIso_hom_normalized (X : C) :
     (tensorPowObjThreeRightIso X).hom =
       (associator X X X).inv ≫
         (((tensorPowObjOneIso X).inv ⊗ₘ 𝟙 X) ⊗ₘ 𝟙 X) := by
-  rw [tensorPowObjThreeRightIso_hom, tensorPowObjTwoIso_inv]
+  exact (tensorPowObjThreeRightIso_hom X).trans
+    (congrArg (fun f : X ⊗ X ⟶ tensorPowObj X 2 =>
+      (associator X X X).inv ≫ (f ⊗ₘ 𝟙 X)) (tensorPowObjTwoIso_inv X))
 
 /-- Forward one factor coordinate is natural.
 
