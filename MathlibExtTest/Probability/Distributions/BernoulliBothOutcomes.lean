@@ -36,20 +36,20 @@ example (p : I) : ProbabilityTheory.IsMarkovKernel (setBernoulliIioKernel p) :=
 -- A single trial never shows both outcomes.
 example (p : I) :
     setBer(Iio 1, p).real {S | (∃ i < 1, i ∈ S) ∧ ∃ i < 1, i ∉ S} = 0 := by
-  rw [setBernoulli_real_exists_mem_and_exists_not_mem p one_ne_zero]
+  rw [setBernoulli_real_exists_mem_and_exists_notMem p one_ne_zero]
   ring
 
 -- Two trials show both outcomes with probability `2p(1 - p)`.
 example (p : I) :
     setBer(Iio 2, p).real {S | (∃ i < 2, i ∈ S) ∧ ∃ i < 2, i ∉ S} = 2 * p * (1 - p) := by
-  rw [setBernoulli_real_exists_mem_and_exists_not_mem p two_ne_zero]
+  rw [setBernoulli_real_exists_mem_and_exists_notMem p two_ne_zero]
   ring
 
 -- Three fair trials show both outcomes with probability `1 - 1 / 8 - 1 / 8 = 3 / 4`, more than
 -- the `1 / 2` of two.
 example : setBer(Iio 3, (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real
     {S | (∃ i < 3, i ∈ S) ∧ ∃ i < 3, i ∉ S} = 3 / 4 := by
-  rw [setBernoulli_real_exists_mem_and_exists_not_mem _ three_ne_zero]
+  rw [setBernoulli_real_exists_mem_and_exists_notMem _ three_ne_zero]
   norm_num
 
 example : 2 * (1 / 2 : ℝ) * (1 - 1 / 2) < 1 - (1 / 2) ^ 3 - (1 - 1 / 2) ^ 3 :=

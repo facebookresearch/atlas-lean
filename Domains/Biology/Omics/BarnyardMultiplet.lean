@@ -69,7 +69,7 @@ The facts about Poisson loading and about mixed partitions are generic and prove
   `ProbabilityTheory.strictMonoOn_poissonMeasure_cond_real_Ici_two`: `m(r)` is strictly increasing
   in `r > 0`; `ProbabilityTheory.poissonMeasure_cond_real_Ici_two_sub_isBigO`:
   `m(r) = r / 2 - r ^ 2 / 12 + O(r ^ 3)` as `r → 0⁺`.
-* `ProbabilityTheory.setBernoulli_real_exists_mem_and_exists_not_mem`: a partition of `j ≥ 1`
+* `ProbabilityTheory.setBernoulli_real_exists_mem_and_exists_notMem`: a partition of `j ≥ 1`
   cells is mixed with probability `h_j(p)`;
   `ProbabilityTheory.two_mul_mul_one_sub_le_one_sub_pow_sub_pow`: `h_2(p) = 2p(1 - p) ≤ h_j(p)`
   for `j ≥ 2` and `0 ≤ p ≤ 1`.
@@ -155,7 +155,7 @@ private lemma measurableSet_mixed_barcode {N : Ω → ℕ} {A : Ω → Set ℕ} 
   rw [mixed_eq_iUnion]
   exact MeasurableSet.iUnion fun j =>
     (hNm (measurableSet_singleton j)).inter
-      (hAm (measurableSet_setOf_exists_mem_and_exists_not_mem j))
+      (hAm (measurableSet_setOf_exists_mem_and_exists_notMem j))
 
 omit [IsProbabilityMeasure P] in
 -- The law of total probability for a mixed barcode, over its number of cells.
@@ -168,7 +168,7 @@ private lemma measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {ν : Measure 
   rw [mixed_eq_iUnion, measure_iUnion]
   · congr 1
     ext j
-    have hM := measurableSet_setOf_exists_mem_and_exists_not_mem j
+    have hM := measurableSet_setOf_exists_mem_and_exists_notMem j
     have hset : N ⁻¹' {j} ∩ A ⁻¹' {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S} =
         (fun ω => (N ω, A ω)) ⁻¹' ({j} ×ˢ {S | (∃ i < j, i ∈ S) ∧ ∃ i < j, i ∉ S}) := by
       ext ω
@@ -181,7 +181,7 @@ private lemma measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {ν : Measure 
       ((disjoint_singleton.mpr hij).preimage N)
   · intro j
     exact (hNm (measurableSet_singleton j)).inter
-      (hAm (measurableSet_setOf_exists_mem_and_exists_not_mem j))
+      (hAm (measurableSet_setOf_exists_mem_and_exists_notMem j))
 
 /-- **Expected fraction of mixed barcodes.** Let the number `N` of cells in a partition have a law
 `μ` on `ℕ`, and observe `K ≥ 1` cell barcodes on a probability space, each from a partition that
@@ -230,12 +230,12 @@ theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠
       rw [hM, measureReal_empty, mul_zero]
     have h1 : f 1 = 0 := by
       simp only [hf]
-      rw [setBernoulli_real_exists_mem_and_exists_not_mem p one_ne_zero]
+      rw [setBernoulli_real_exists_mem_and_exists_notMem p one_ne_zero]
       ring
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, h0, h1, zero_add]
     refine tsum_congr fun j => ?_
     simp only [hf]
-    rw [setBernoulli_real_exists_mem_and_exists_not_mem p (by omega)]
+    rw [setBernoulli_real_exists_mem_and_exists_notMem p (by omega)]
   have hmeas : ∀ k, MeasurableSet {ω | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω} :=
     fun k => measurableSet_mixed_barcode (hNm k) (hAm k)
   have hcard : ∀ ω, ({k | (∃ i < N k ω, i ∈ A k ω) ∧ ∃ i < N k ω, i ∉ A k ω}.ncard : ℝ) =
