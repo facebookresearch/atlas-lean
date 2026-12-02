@@ -82,7 +82,7 @@ private lemma textWindow_two (a b : Bool) (j : Fin ([a, b].length + 1 - 2)) :
 private lemma laSearch_two (a b : Bool) :
     (laSearch M 6 [a, b]).ret = (if (6 : ℝ) ≤ score M ![a, b] then [0] else []) ∧
       (laSearch M 6 [a, b]).time = min 2 (passDepth M 6 ![a, b] + 1) := by
-  obtain ⟨h1, h2, -⟩ := (intermediate_thresholds_pssm_search (β := Bool) M 6).2.1 [a, b]
+  obtain ⟨h1, h2, -⟩ := (intermediate_thresholds_pssm_search M 6).2.1 [a, b]
   refine ⟨?_, ?_⟩
   · rw [h1, matchList, show List.range ([a, b].length + 1 - 2) = [0] from rfl,
       List.filter_singleton]
@@ -112,7 +112,7 @@ example : (laSearch M 6 [true, false]).ret = [0] ∧ (laSearch M 6 [true, false]
 
 /-- A text shorter than the PSSM has no window: nothing is reported and nothing is evaluated. -/
 example : (laSearch M 6 [true]).ret = [] ∧ (laSearch M 6 [true]).time = 0 := by
-  obtain ⟨h1, h2, -⟩ := (intermediate_thresholds_pssm_search (β := Bool) M 6).2.1 [true]
+  obtain ⟨h1, h2, -⟩ := (intermediate_thresholds_pssm_search M 6).2.1 [true]
   rw [h1, h2]
   simp [matchList]
 
@@ -180,15 +180,16 @@ private lemma tail_eq (t : ℤ) : ∑ w with t ≤ score intCol w, bgLik half w 
 
 /-- The restricted distribution for the threshold `2` keeps the score `3` and drops `1`. -/
 example : restrictedDist half intCol 2 3 = 1 / 2 ∧ restrictedDist half intCol 2 1 = 0 := by
-  have h := (intermediate_thresholds_pssm_search (m := 1) (α := Bool) (β := Bool)
+  have h := (intermediate_thresholds_pssm_search (m := 1) (α := Bool)
     (fun _ _ => (0 : ℝ)) 0).2.2.2.2.2.2.1
   rw [h, h, sum_filter, sum_one]
   norm_num [score, bgLik, intCol, half]
 
 /-- For `π = 1/2` the threshold is `2`, the least `t` with `P(sc ≥ t) ≤ 1/2`. -/
 example : pValueThreshold half intCol (1 / 2) = 2 := by
-  have h := ((intermediate_thresholds_pssm_search (m := 1) (α := Bool) (β := Bool)
-    (fun _ _ => (0 : ℝ)) 0).2.2.2.2.2.2.2.1 intCol half half_dist (1 / 2) (by norm_num)).2 (by norm_num)
+  have h := ((intermediate_thresholds_pssm_search (m := 1) (α := Bool)
+    (fun _ _ => (0 : ℝ)) 0).2.2.2.2.2.2.2.1
+      intCol half half_dist (1 / 2) (by norm_num)).2 (by norm_num)
   refine h.unique ⟨?_, fun t ht => ?_⟩
   · change ∑ w with 2 ≤ score intCol w, bgLik half w ≤ 1 / 2
     rw [tail_eq]; norm_num
