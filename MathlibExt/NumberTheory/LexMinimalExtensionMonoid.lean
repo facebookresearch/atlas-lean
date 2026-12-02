@@ -81,6 +81,19 @@ public noncomputable def maxAverageIndices (η : ℕ → ℕ) (m : ℕ) : Finset
   (Finset.Icc 1 m).filter fun i =>
     ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i
 
+/-- **Maximal-average membership via natural-number inequalities.** A length `k` maximizes
+prefix average among the lengths from `1` to `m` exactly when it lies in that range and for each
+length `i` in the range, the sum at `k` times `i` is at least the sum at `i` times `k`. -/
+public theorem mem_maxAverageIndices_iff {η : ℕ → ℕ} {m k : ℕ} :
+    k ∈ maxAverageIndices η m ↔
+      k ∈ Finset.Icc 1 m ∧ ∀ i ∈ Finset.Icc 1 m,
+        (∑ l ∈ Finset.range i, η l) * k ≤ (∑ l ∈ Finset.range k, η l) * i := by
+  classical
+  simp only [maxAverageIndices, Finset.mem_filter]
+  constructor <;> rintro ⟨hk, h⟩ <;> refine ⟨hk, fun i hi => ?_⟩
+  · exact (binomidAverage_le_iff (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hk).1).mp (h i hi)
+  · exact (binomidAverage_le_iff (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hk).1).mpr (h i hi)
+
 /-- **Maximal-average indices for $m = 1$.** Let $\eta = (e_1, e_2, \dots)$ be a sequence of
 nonnegative integers and $A_i = (e_1 + \dots + e_i)/i$. For $m = 1$, the set of indices
 $1 \le i \le m$ at which $A_i$ is maximal among $A_1, \dots, A_m$ is $\{1\}$.
