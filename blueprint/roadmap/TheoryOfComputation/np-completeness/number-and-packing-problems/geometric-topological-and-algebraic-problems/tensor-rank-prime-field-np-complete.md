@@ -9,6 +9,7 @@ The proof has two independent parts: [TENSOR RANK over the prime field `ZMod p` 
 ## Depends on
 
 - [Tensor Rank Prime Field Dec](tensor-rank-prime-field-dec.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

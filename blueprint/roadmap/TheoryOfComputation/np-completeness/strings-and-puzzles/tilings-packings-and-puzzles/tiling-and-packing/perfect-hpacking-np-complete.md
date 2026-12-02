@@ -9,6 +9,7 @@ The proof has two independent parts: [PERFECT H-PACKING belongs to NP for every 
 ## Depends on
 
 - [Perfect HPacking Dec](perfect-hpacking-dec.md)
+- [Valid packing patterns](valid-pattern.md)
 - [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
