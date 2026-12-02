@@ -17,3 +17,4 @@ For $x,y\in H$, the associated finite scalar measure is $\mu_{x,y}(E)=\langle x,
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, §§2.2 and 3.1, Theorem 3.1 (projection-valued spectral measures).
