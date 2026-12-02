@@ -28,7 +28,7 @@ set_option autoImplicit false
 noncomputable section
 
 open CategoryTheory GradedModuleCat MvPolynomial
-open scoped GradedModuleCat
+open scoped GradedModuleCat DirectSum
 
 namespace MathlibExtTest.GradedModules
 
