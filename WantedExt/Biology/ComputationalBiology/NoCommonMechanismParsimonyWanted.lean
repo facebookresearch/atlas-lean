@@ -61,8 +61,6 @@ Theorems 1, 5 and 6.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestNcmLikelihoods
@@ -70,8 +68,6 @@ public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsG
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
-
-attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
 
 section Model
 

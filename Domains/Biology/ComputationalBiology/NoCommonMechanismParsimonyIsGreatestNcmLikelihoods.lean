@@ -18,10 +18,11 @@ import Mathlib.Tactic.Linarith
 # The joint maximum under no common mechanism
 
 This module defines unrooted phylogenetic trees, the joint likelihoods of `k` characters under
-no common mechanism (one parameter vector per character), and the total parsimony length. It
-proves equation (42): the largest joint likelihood is `r ^ (-(l(X, T) + k))`. Each character
-attains its single-character maximum by the rooted case, since the model does not see the root,
-and the joint maximum is the product of the per-character maxima.
+no common mechanism (one parameter vector per character), and the total parsimony length. For a
+state set `S` of size `r = |S| ≥ 2`, equation (42) gives the largest joint likelihood as
+`r ^ (-(totalLength T χ + k))`. Each character attains its single-character maximum by the
+rooted case, since the model does not see the root, and the joint maximum is the product of the
+per-character maxima.
 
 Sources: C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a
 simple model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,
@@ -119,8 +120,8 @@ private theorem charProb_nonneg {X S V : Type} [Fintype S] [Fintype V]
     exact sub_nonneg.mpr (he'.2.trans hle)
 
 /-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997, equation (42)): for
-`k` characters on an unrooted phylogenetic tree `T`, the largest joint likelihood with one
-parameter vector per character is `r ^ (-(l(X, T) + k))`.
+`k` characters taking values in a state set `S` of size `r = |S| ≥ 2`, the largest joint likelihood
+on an unrooted tree `T` with one parameter vector per character is `r ^ (-(totalLength T χ + k))`.
 
 Source: Tuffley and Steel (1997), equation (42). -/
 public theorem isGreatest_ncmLikelihoods (hS : 2 ≤ Fintype.card S) {k : ℕ}
