@@ -17,8 +17,7 @@ import MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEve
 
 namespace MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumTribTetraPenta
 
-open MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
-open MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumTribTetraPenta PowerSeries
+open MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted PowerSeries
 open MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 
 -- Only the composition (1, 1, 1) contributes at degree 3; none do at degree 2.
