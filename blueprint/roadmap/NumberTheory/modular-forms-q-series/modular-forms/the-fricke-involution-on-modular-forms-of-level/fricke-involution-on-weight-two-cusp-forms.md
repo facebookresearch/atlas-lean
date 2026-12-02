@@ -2,12 +2,12 @@
 
 Let $N \ge 1$ and $W_N = \begin{pmatrix} 0 & -1 \\ N & 0 \end{pmatrix} \in \mathrm{GL}_2(\mathbb{Q})$. Then:
 
-1. $W_N$ normalises [$\Gamma_0(N)$](../congruence-subgroup-gamma0.md): for
+1. $W_N$ normalises [$\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md): for
    $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(N)$,
 
     $$W_N \gamma W_N^{-1} = \begin{pmatrix} d & -c/N \\ -Nb & a \end{pmatrix} \in \Gamma_0(N).$$
 
-2. With the weight-$2$ slash action of the [cusp form](../cusp-form.md) page,
+2. With the weight-$2$ slash action of the [cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md) page,
    $(f \mid_2 W_N)(z) = N^{-1} z^{-2} f(-1/(Nz))$, and $f \mapsto f \mid_2 W_N$ maps the space $S_2(\Gamma_0(N))$ of cusp
    forms of weight $2$ for $\Gamma_0(N)$ to itself.
 3. $f \mid_2 W_N \mid_2 W_N = f$, as $W_N^2 = -N \cdot I$ and the scalar matrix $-N \cdot I$ acts trivially in weight $2$.

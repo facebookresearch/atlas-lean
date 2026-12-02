@@ -26,58 +26,13 @@ public import MathlibExt.NumberTheory.BinomidIndexBinomidUpperAverageEqISup
 public import MathlibExt.NumberTheory.BinomidIndexApplyPeriodEqApplyZero
 public import MathlibExt.NumberTheory.BinomidIndexPeriodicOfMonotone
 public import MathlibExt.NumberTheory.BinomidIndexBinomidShiftImageInterEqZero
+public import MathlibExt.NumberTheory.FibonomialPrimeRows
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Periodic binomid indices are lex-minimal extensions.** If an infinite binomid index
-$e = (e_1, e_2, \dots)$ is periodic, that is, there is $p \ge 1$ with $e_{i+p} = e_i$ for all
-$i$, then $e$ is a lex-minimal extension: it is the lex-minimal extension of
-$(e_1, \dots, e_m)$ for some $m \ge 0$.
 
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Proposition 5
-(`integers-2024-A53-prop-5`). -/
-public theorem_wanted isLexMinimalExtension_of_periodic {η : ℕ → ℕ}
-    (hη : IsBinomidIndex η) {p : ℕ} (hp : 0 < p) (hper : ∀ i, η (i + p) = η i) :
-    IsLexMinimalExtension η
-
-/-- **Primes divide all inner Fibonomial coefficients of infinitely many rows.** Let $F_n$ be
-the Fibonacci numbers and $F_n! = F_1 F_2 \cdots F_n$ the Fibonacci factorial. For every prime
-$p$ there are infinitely many natural numbers $n$ such that for every $k$ with $1 \le k < n$ the
-Fibonomial coefficient $F_n! / (F_k! \, F_{n-k}!)$ is an integer multiple of $p$.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Corollary 4
-(`integers-2024-A53-cor-4`). -/
-public theorem_wanted infinite_setOf_prime_dvd_fibonomial {p : ℕ} (hp : p.Prime) :
-    {n : ℕ | ∀ k, 1 ≤ k → k < n → ∃ z : ℤ,
-      fibonacciFactorial n / (fibonacciFactorial k * fibonacciFactorial (n - k))
-        = (p : ℚ) * z}.Infinite
-
-/-- **The lex-minimal extension is computed greedily.** Let $m \ge 1$ and let
-$f = (f_1, f_2, \dots)$ be a sequence of nonnegative integers whose first $m$ entries form a
-finite binomid index, that is, $\sum_{i=n-k+1}^{n} f_i \ge \sum_{i=1}^{k} f_i$ for all
-$1 \le k \le n \le m$. Suppose that for every $n > m$ the entry $f_n$ equals the maximum,
-over $1 \le k < n$, of the integers $\sum_{i=1}^{k} f_i - \sum_{i=n-k+1}^{n-1} f_i$. Then $f$
-is the lex-minimal extension of $(f_1, \dots, f_m)$.
-
-The differences are taken in the integers and may be negative; the condition says that
-$f_n + \sum_{i=n-k+1}^{n-1} f_i \ge \sum_{i=1}^{k} f_i$ for every $1 \le k < n$, with equality
-for some such $k$.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Proposition 2
-(`integers-2024-A53-prop-2`). -/
-public theorem_wanted isLexMinimalExtensionOf_of_greedy {m : ℕ} (hm : 0 < m) {f : ℕ → ℕ}
-    (hpre : ∀ k n : ℕ, k ≤ n → n ≤ m →
-      ∑ i ∈ Finset.range k, f i ≤ ∑ i ∈ Finset.Ico (n - k) n, f i)
-    (hle : ∀ j, m ≤ j → ∀ k, 1 ≤ k → k ≤ j →
-      ∑ i ∈ Finset.range k, f i ≤ f j + ∑ i ∈ Finset.Ico (j + 1 - k) j, f i)
-    (hex : ∀ j, m ≤ j → ∃ k, 1 ≤ k ∧ k ≤ j ∧
-      ∑ i ∈ Finset.range k, f i = f j + ∑ i ∈ Finset.Ico (j + 1 - k) j, f i) :
-    IsLexMinimalExtensionOf f m
 
 /-- **Lex-minimal extensions have a nomid coefficient equal to one.** Let $m \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and let $p$ be a

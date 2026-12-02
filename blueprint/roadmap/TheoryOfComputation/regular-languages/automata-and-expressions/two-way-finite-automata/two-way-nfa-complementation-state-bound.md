@@ -6,6 +6,10 @@ For each $n\ge4$ there is an $n$-state two-way NFA over all binary relations on 
 
 - Finite-word two-way nondeterminism with bounded head positions and exact finite-run language complement.
 
+## Proof depends on
+
+- [Joint two-way complementation and determinization bounds for relational liveness](relational-liveness-joint-state-lower-bounds.md)
+
 ## Proof outline
 
 Keep the same alphabet for the witness and complement and preserve the natural floors in the bound. Show that enabling transitions that would step off the marked input does not change runs, or restrict such transitions by normalization without adding states.
