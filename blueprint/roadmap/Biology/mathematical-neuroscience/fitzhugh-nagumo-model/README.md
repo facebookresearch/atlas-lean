@@ -109,3 +109,4 @@
 - [For b, ε > 0, periodic orbits with post-pulse factor ≤ 0 are at rest](eq-rest-of-periodic.md)
 - [For b, ε > 0 and vr² ≥ 4, periodic solutions are at rest](eq-rest-of-periodic-of-four-le-sq.md)
 - [For b, ε > 0 and vr² ≤ 4, nonconstant periodic orbits enter the window](exists-mem-pulse-window-of-periodic.md)
+- [Travelling pulses in nerve models](travelling-pulses-in-nerve-models/README.md)

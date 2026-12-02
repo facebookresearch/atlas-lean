@@ -17,7 +17,7 @@ abelian variety by a torus, such as the semi-abelian schemes of
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md)
+- [Abelian scheme](abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
 

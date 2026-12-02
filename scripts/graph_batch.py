@@ -16,7 +16,10 @@ of each module that no longer exists. It links each planned page that a merged p
 the one declaration that pull request adds in the page's topic and that could state it, and gives no page to the
 declarations that may state a named planned page it cannot link so (see link_plan). It then runs
 `sync_wiki.py declarations` scoped to every Lean change since that commit, on main's wiki with those links (see
-synthetic_base), and checks the commit it made as verify does. --body writes a description for the pull request.
+synthetic_base). It stops before it commits when a page it writes holds a math delimiter that does not pair, as the
+site's check would find it, which the page did not have on main, and warns of a math span there that opens or closes on
+a space, which the site shows as typed (see math_issues); it then checks the commit it made as verify does. --body
+writes a description for the pull request.
 
 verify checks that a commit is such a batch, made on main's first-parent history, starting no later than where the
 last batch before it ended, and exactly what make writes: its taxonomy is main's with the placement plan applied, byte
@@ -24,9 +27,11 @@ for byte, and the scoped check (`sync_wiki.py declarations --check`) finds its w
 exactly what the sync writes once the planned pages of the link plan are linked, fresh article ids aside. Run it from
 an up-to-date checkout of `main`: it runs the sync of the commit the batch was made on, which must be one of main's own
 states; from a newer main, it also checks that the batch still merges into it cleanly and that the scoped check finds
-nothing the merge breaks. It then prints the description it recomputes, every list in full, which the batch's
-reviewer reads instead of the pull request's (--body writes it as make does, its longest lists given as counts when it
-would pass BODY_LIMIT).
+nothing the merge breaks. Like make, it refuses a batch with a page that holds a math delimiter that does not pair,
+which the page did not have on the commit the batch was made on, and warns of a math span there that opens or closes on
+a space (math_issues). It then prints the description it recomputes, every list in full, which the batch's reviewer
+reads instead of the pull request's (--body writes it as make does, its longest lists in short form when it would pass
+BODY_LIMIT).
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -37,7 +42,8 @@ edited after the merge or given with no rendering (see parse_place, graph_claims
 module that the pull request's own merge changed, that no placement covers and that has no page outside that topic
 yet, under a field or subfield the taxonomy has, and an article id only for a planned page of main's wiki.
 
-Run it with a Python that has Autoform installed, as sync_wiki.py.
+Run it with a Python that has Autoform installed, as sync_wiki.py, and the site's Markdown
+(scripts/requirements-blueprint.txt).
 """
 
 from __future__ import annotations
@@ -55,11 +61,14 @@ import textwrap
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 
 if __package__:
+    from . import check_blueprint_site as site_check
     from . import generate_wiki as wiki
     from . import sync_wiki as sync
 else:
+    import check_blueprint_site as site_check
     import generate_wiki as wiki
     import sync_wiki as sync
 
@@ -83,7 +92,7 @@ ANY_CASE_GRAPH = re.compile(r"(?i:graph):[ \t]*(.*?)[ \t]*")
 # kind (sync_wiki.KINDS) states a definition, and links only a definition.
 RESULT_KINDS = frozenset({"theorem", "lemma"})
 # What the wiki's own extension on a planned page's row may hold for a batch to link the page: its kind and its
-# counterparts, which a linked row does not carry (docs/cards.md), and its origin, which it keeps.
+# counterparts, which a linked row does not carry (docs/cards.md), and its seed, which it keeps.
 LINKABLE = frozenset({"kind", "counterpart", "seed"})
 # The opening of a fenced code block: at most three spaces, then a run of three or more backticks or tildes.
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
@@ -99,9 +108,15 @@ PLACEMENT_START = re.compile(r'  "(?:[^"\\]|\\.)*": ')
 # A module of the five libraries, as scripts/taxonomy.json keys it: a path of Lean identifiers, without `.lean`.
 MODULE = re.compile(r"[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)+")
 TITLE_LIMIT = 160
-# The most characters a batch's description holds, its longest lists given as counts beyond it (describe): GitHub
+# The most characters a batch's description holds, its longest lists in short form beyond it (describe): GitHub
 # takes at most 65,536 in a pull request's, and whoever opens the pull request may add a paragraph.
 BODY_LIMIT = 60000
+# A math span that opens or closes on a space, such as `$G = $`, which Arithmatex does not take as math (no space just
+# inside either `$`, its rule), so the site shows both signs, and which the site's check may let pass, as it looks for
+# TeX beside a `$`. A `$` right before a digit is a price's, as in "$5, or $6".
+SPACED_MATH = re.compile(r"\$(?:\s[^$]*|[^\s$][^$]*\s)\$(?!\d)")
+# The same at the end of a run of text that math follows, as in `$b $c$`: the `$` that would close it opens that math.
+SPACED_OPEN = re.compile(r"\$(?!\d)(?:\s[^$]*|[^\s$][^$]*\s)\Z")
 # What a topic title from a description may not hold: Markdown and HTML that the site, a folder page or the batch's
 # description would read as more than text, and GitHub's mentions and references.
 UNSAFE = set("<>[]{}|`\\@#")
@@ -147,6 +162,37 @@ def blob(commit: str, path: str) -> bytes | None:
     if not git("ls-tree", "--name-only", "--full-tree", commit, "--", path).strip():
         return None
     return git("cat-file", "blob", f"{commit}:{path}")
+
+
+def blobs(specs: list[str]) -> dict[str, bytes | None]:
+    """The bytes of each file *specs* names as `<commit>:<path>`, or None for one with no such file, read with one git
+    process."""
+    if not specs:
+        return {}
+    output = git("cat-file", "--batch", data="".join(f"{spec}\n" for spec in specs).encode())
+    found: dict[str, bytes | None] = {}
+    at = 0
+    for spec in specs:
+        end = output.index(b"\n", at)
+        line, at = output[at:end], end + 1
+        # `<spec> missing` for no such file, else `<object> <type> <size>` and the object's bytes.
+        if line.endswith((b" missing", b" ambiguous")):
+            found[spec] = None
+            continue
+        _, kind, size = line.rsplit(b" ", 2)
+        found[spec] = output[at:at + int(size)] if kind == b"blob" else None
+        at += int(size) + 1
+    return found
+
+
+def files_holding(commit: str, text: str, path: str) -> set[str]:
+    """The files under *path* at *commit* (a commit or a tree) that hold *text*, by their path from the repository's
+    root."""
+    result = subprocess.run(["git", "-C", str(wiki.ROOT), "grep", "-l", "-z", "-F", "-e", text, commit, "--", path],
+                            capture_output=True, check=False)
+    if result.returncode not in (0, 1):
+        raise sync.GitError(result.stderr.decode("utf-8", "replace").strip() or "git grep failed")
+    return {os.fsdecode(name).split(":", 1)[1] for name in result.stdout.split(b"\0") if name}
 
 
 def tree_files(commit: str, *paths: str) -> set[str]:
@@ -301,8 +347,9 @@ def place_lines(text: str, pattern: re.Pattern = PLACE) -> list[str]:
     their own, as Markdown ends lines (at a line feed or a carriage return only), indented by less than four columns,
     outside fenced code blocks and HTML comments, which the rendered description does not show as text, possibly after
     the markers of a list item, a quotation, a heading or a table row (BLOCK_MARKERS), a table row's closing pipe
-    aside, and with emphasis or code around the label (LABEL_MARKUP). A fence closes only on a line of at most three spaces, a run of its own character at least as long, and
-    nothing after it but spaces and tabs; a line holding `<!--` anywhere opens a comment that runs to the next `-->`."""
+    aside, and with emphasis or code around the label (LABEL_MARKUP). A fence closes only on a line of at most three
+    spaces, a run of its own character at least as long, and nothing after it but spaces and tabs; a line holding `<!--`
+    anywhere opens a comment that runs to the next `-->`."""
     found, fence, comment = [], None, False
     for line in re.split(r"\r\n|\r|\n", text):
         if comment:
@@ -403,7 +450,8 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
     them when it names the topic; ValueError if it is anything else. The module is written as scripts/taxonomy.json
     keys it, a path of Lean identifiers without `.lean`, and the field as `<subject>/<field>` or
     `<subject>/<field>/<subfield>`. A title is one line of at most TITLE_LIMIT printable characters, none of UNSAFE,
-    with no address (`://`), which GitHub would read as a reference.
+    with no address (`://`), which GitHub would read as a reference, and no math the site would not show as such
+    (math_findings), as the folder pages show it.
     The error never repeats the line's text, which is untrusted."""
     match = PLACE_VALUE.fullmatch(value)
     if not match:
@@ -415,6 +463,9 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
                               or "://" in title):
         raise ValueError(f"its topic is not one line of at most {TITLE_LIMIT} printable characters free of "
                          f"{''.join(sorted(UNSAFE))} and of addresses")
+    if title is not None and any(math_findings(f"# {title}\n")):
+        raise ValueError("its topic holds a math delimiter that does not pair, or a math span that opens or closes on "
+                         "a space, which the site would show as typed")
     return module, to, title
 
 
@@ -812,8 +863,8 @@ def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str
             notes.append(f"#{number}: {len(hidden)} article id(s) of a `Graph:` line left out: GitHub does not show "
                          "them on a line of plain text")
         if odd:
-            notes.append(f"#{number}: {len(odd)} word(s) of its `Graph:` line left out, such as `{odd[0][:40]}`: an "
-                         "article id is `af_` and 24 lower-case hexadecimal digits")
+            notes.append(f"#{number}: {len(odd)} word(s) of its `Graph:` line that start like an article id left out: "
+                         "an article id is `af_` and 24 lower-case hexadecimal digits")
         if cased:
             notes.append(f"#{number}: {cased} line(s) labelled as a `Graph:` line in another case left out: only "
                          "`Graph:` counts")
@@ -835,6 +886,86 @@ def article_rows(head: str) -> dict[str, list[tuple[str, dict]]]:
         for row in rows:
             if isinstance(row, dict) and isinstance(row.get("id"), str):
                 found.setdefault(row["id"], []).append((path, row))
+    return found
+
+
+@dataclass(frozen=True)
+class Folder:
+    """A folder past autoform audit's limit (folder_sizes): its folder page, by path from the roadmap, how many
+    articles it directly contains, its limit, and how many it contained on the commit the batch was made on."""
+    page: str
+    count: int
+    limit: int
+    before: int
+
+
+def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
+    """How many articles each article of *commit*'s roadmap that contains any directly contains, with the limit
+    autoform audit sets for it (`overfull-container`), by its path from the roadmap. They are counted as Autoform's
+    graph loader counts them (autoform_cli.graph._discover_nodes and _article_parents): the articles are the roadmap's
+    regular `.md` files, hidden ones aside; an article's parent is the README.md of its own folder or of the nearest
+    folder above it, and a README.md's that of the nearest folder above its own. So a subfolder with a README.md counts
+    once, and the pages of a subfolder without one count in the folder above. The limits are autoform audit's own
+    (autoform_cli.audit): one for the roadmap's own README.md when it contains only folder pages, one for a
+    `navigation: module` page and one for any other. A page's navigation is read as the graph loader reads it: from its
+    annotations (autoform_cli.annotations.read_links: each key's first value, in the links files' order), or from its
+    frontmatter if it has none, in any case, and none on a page that names a declaration."""
+    from autoform_cli.annotations import read_links
+    from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
+    from autoform_cli.graph import _article_parents, _node_id, _normalize_value, _parse_node
+
+    root = Path("/roadmap")
+    paths: dict[str, str] = {}
+    for entry in git("ls-tree", "-r", "-z", "--full-tree", commit, "--", "blueprint/roadmap/").split(b"\0"):
+        if not entry:
+            continue
+        meta, name = entry.split(b"\t", 1)
+        mode, kind, _ = meta.split()
+        path = os.fsdecode(name).removeprefix("blueprint/roadmap/")
+        if (kind == b"blob" and mode in (b"100644", b"100755") and path.endswith(".md")
+                and not any(part.startswith(".") for part in path.split("/"))):
+            paths.setdefault(_node_id(root / path, root), path)
+    parents = _article_parents([SimpleNamespace(id=node, path=root / path) for node, path in paths.items()], root)
+    children: dict[str, list[str]] = {}
+    for node, parent in parents.items():
+        if parent is not None:
+            children.setdefault(parent, []).append(node)
+    with tempfile.TemporaryDirectory(prefix="atlas-batch-folders-") as folder:
+        blueprint = Path(folder).resolve() / "blueprint"
+        sync.extract_tree(commit, blueprint.parent, lambda path: path.startswith("blueprint/links/"))
+        spots = {node: blueprint / "roadmap" / paths[node] for node in children}
+        links = read_links(blueprint, {spot: node for node, spot in spots.items()})
+    sizes = {}
+    for node, contained in children.items():
+        page = paths[node]
+        if node == "roadmap" and parents[node] is None and all(paths[child].endswith("/README.md")
+                                                                for child in contained):
+            sizes[page] = (len(contained), _MAX_ROOT_CHILDREN)
+            continue
+        facts = links.facts.get(spots[node]) if links is not None else None
+        if facts is None:
+            text = (blob(commit, f"blueprint/roadmap/{page}") or b"").decode("utf-8", "replace")
+            parsed, _ = _parse_node(node, root / page, text)
+            facts = parsed.metadata if parsed is not None else {}
+            navigation = facts.get("navigation")
+        else:
+            navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
+            navigation = None if problem else navigation
+        if "declaration" in facts:
+            navigation = None
+        sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation == "module" else _MAX_DIRECT_CHILDREN)
+    return sizes
+
+
+def overfull_folders(head: str, commit: str) -> list[Folder]:
+    """The folders that the batch *commit*, made on *head*, leaves with more articles directly in them than autoform
+    audit allows (folder_sizes): those it takes past their limit, and those past it already that it adds articles to."""
+    before = folder_sizes(head)
+    found = []
+    for page, (count, limit) in sorted(folder_sizes(commit).items()):
+        old, old_limit = before.get(page, (0, limit))
+        if count > limit and (old <= old_limit or count > old):
+            found.append(Folder(page, count, limit, old))
     return found
 
 
@@ -1027,10 +1158,13 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     sections link any page (own_prerequisites): the batch cannot tell whether the declaration's Lean records that
     prerequisite, as a linked page's must (docs/BLUEPRINT.md, "Leave no gaps"). Otherwise it links nothing, and gives
     no page to the pageless candidates in the page's topic, or to all the pageless candidates if none is there, of
-    every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). When the one
-    candidate in the page's topic is gone or deprecated at *head*, the page is left for an editor too, with what the
-    merges that took it away added to its module (successors). A planned page with no such candidate, and any other
-    page a `Graph:` line names, is left as it is, and listed (LinkPlan.unchanged, LinkPlan.linked).
+    every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a candidate
+    gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's topic or in
+    the topic of the declaration it replaces, following it through later moves and renames (successors), whatever else
+    keeps the page from being linked; when that candidate was the page's one candidate in its topic, or, with none
+    there, its one candidate, the page is left for an editor even with nothing to withhold. A planned page with no such
+    candidate, and any other page a `Graph:` line names, is left as it is, and listed (LinkPlan.unchanged,
+    LinkPlan.linked).
     *indexes* gives the Lean indexes of *base* and *head* (see lean_index), read otherwise."""
     plan = LinkPlan()
     claims, plan.notes = graph_claims(base, head, bodies)
@@ -1050,7 +1184,7 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             text = blob(head, f"blueprint/roadmap/{page}").decode("utf-8")
             prerequisites = own_prerequisites(text, page)
             if prerequisites is None:
-                state, why = "keep", "Autoform cannot read its dependency sections: linking it is an editor's call"
+                state, why = "keep", "Autoform cannot read the page: linking it is an editor's call"
             elif targets := list(dict.fromkeys([*prerequisites[0], *prerequisites[1]])):
                 state, why = "keep", (f"its own dependency sections link {len(targets)} page(s), such as "
                                       f"`{targets[0].replace('`', '')}`, and the batch cannot tell whether the "
@@ -1092,27 +1226,72 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         spot = placement_of("/".join(target.module), taxonomy["placements"])
         return spot is not None and in_topic_folder(page, spot["to"], spot["title"])
 
+    def topic_of(target) -> tuple[str, ...]:
+        """The topic *taxonomy* places *target*'s module in, by its field and title; for an unplaced module, the
+        `not-yet-classified/` folder of its subject, where its pages go (subject_of), else the module itself."""
+        module = "/".join(target.module)
+        if (spot := placement_of(module, taxonomy["placements"])) is not None:
+            return spot["to"], spot["title"]
+        subject = subject_of(module, taxonomy) if module.split("/", 1)[0] in wiki.LIBRARIES else None
+        return (f"{subject}/not-yet-classified",) if subject else (module,)
+
     def fits(target, kind: str | None) -> bool:
         return kind is None or (kind in RESULT_KINDS) == (target.declaration in RESULT_KINDS)
 
-    def successors(gone: str, number: int, page: str, kind: str | None) -> list[str]:
-        """What later merges made of *gone*, the candidate #*number* added, which main no longer has as it was: of the
-        declarations that the merges that took it out of its module or deprecated it added to that module, those the
-        batch gives a page, in the page's topic and of its sort."""
-        module = "/".join(added[number][gone].module) + ".lean"
+    # What each later merge changed, and the targets of the library files it changed, after it and before it: read
+    # once, for every candidate followed through it.
+    changes: dict[str, set[str]] = {}
+    reads: dict[str, tuple[dict, dict]] = {}
+
+    def successors(gone: str, number: int, page: str, kind: str | None) -> tuple[list[str], bool]:
+        """What later merges made of *gone*, the candidate #*number* added, which main no longer has as it was: the
+        declarations that the merge that took it out of the library file holding it, or deprecated it, added in any
+        library file it changed (a rename may move it to another module too), following it from file to file through
+        the merges that move it, and those declarations in turn through later moves and renames. Of them, those the
+        batch gives a page, of the page's sort, in the page's topic or in the topic of the declaration each replaces
+        (topic_of), as a merge may add others anywhere: each judged where it was when it replaced that declaration, as
+        a candidate is where the merge that added it put it, whatever later merges do with it. Only those are followed.
+        With them, whether all of them were in the page's topic then."""
+        # Each declaration followed, with the library file that holds it then.
+        followed = {gone: "/".join(added[number][gone].module) + ".lean"}
         found: set[str] = set()
+        elsewhere: set[str] = set()
         later = [commit for merged, commit in merges][[merged for merged, _ in merges].index(number) + 1:]
         for commit in later:
-            if module not in changed_between(f"{commit}^1", commit):
+            if commit not in changes:
+                changes[commit] = set(changed_between(f"{commit}^1", commit))
+            if not set(followed.values()) & changes[commit]:
                 continue
-            after, before = keyed_targets(commit, {module}, taxonomy), keyed_targets(f"{commit}^1", {module}, taxonomy)
-            if gone in before and not before[gone][1] and (gone not in after or after[gone][1]):
-                found.update(key for key, (_, old) in after.items() if not old and (key not in before or before[key][1]))
-        at_head = keyed_targets(head, {module}, taxonomy, index) if found else {}
-        at_base = keyed_targets(base, {module}, taxonomy, old_index) if found else {}
-        return sorted(key for key in found if key in at_head and not at_head[key][1] and key not in taken
-                      and (key not in at_base or at_base[key][1]) and fits(at_head[key][0], kind)
-                      and in_its_topic(at_head[key][0], page))
+            if commit not in reads:
+                files = {path for path in changes[commit] if library_module(path)}
+                reads[commit] = (keyed_targets(commit, files, taxonomy), keyed_targets(f"{commit}^1", files, taxonomy))
+            after, before = reads[commit]
+            new = {key: target for key, (target, old) in after.items()
+                   if not old and (key not in before or before[key][1])}
+            for key, path in list(followed.items()):
+                if path not in changes[commit] or key not in before or before[key][1]:
+                    continue
+                if key in after and not after[key][1]:
+                    followed[key] = "/".join(after[key][0].module) + ".lean"
+                    continue
+                del followed[key]
+                # A name that comes back, as when a rename is reverted, is followed again. Only a declaration of the
+                # page's sort is followed: a helper the same merge adds is no successor, nor is what replaces it.
+                for successor, target in new.items():
+                    if not fits(target, kind):
+                        continue
+                    inside = in_its_topic(target, page)
+                    if inside or topic_of(target) == topic_of(before[key][0]):
+                        found.add(successor)
+                        (elsewhere.add if not inside else elsewhere.discard)(successor)
+                        followed[successor] = "/".join(target.module) + ".lean"
+        at_head = keyed_targets(head, {index.declarations[key].path.as_posix() for key in found
+                                       if key in index.declarations}, taxonomy, index)
+        at_base = keyed_targets(base, {old_index.declarations[key].path.as_posix() for key in found
+                                       if key in old_index.declarations}, taxonomy, old_index)
+        kept = sorted(key for key in found if key in at_head and not at_head[key][1] and key not in taken
+                      and (key not in at_base or at_base[key][1]) and fits(at_head[key][0], kind))
+        return kept, not elsewhere & set(kept)
 
     fields = fields_of(taxonomy)
     decided = {}
@@ -1132,18 +1311,20 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             candidates = sorted({key for _, mine, near in each for key in near or mine if key in pageless})
         else:
             number, mine, near = each[0]
-            candidates = [key for key in near or mine if key in pageless]
+            pool = near or mine
+            candidates = [key for key in pool if key in pageless]
             if state == "keep":
                 pass
             elif len(near) == 1 and near[0] in pageless:
                 target = near[0]
-            elif len(near) == 1 and (near[0] not in now or now[near[0]][1]):
+            elif len(pool) == 1 and (pool[0] not in now or now[pool[0]][1]):
                 # Renamed, deprecated or removed since: what it became, which may get a page, is the editor's to judge.
-                vanished, candidates = True, successors(near[0], number, page, kind)
-                why = (f"`{near[0]}`, the one declaration in its topic that #{number} adds and that could state it, is "
-                       "gone or deprecated on `main` now" + (", and the pull requests that took it away add these in "
-                                                            "its module" if candidates else
-                                                            ": compare what replaced it, if anything, with the page"))
+                where = " in its topic" if near else ""
+                (candidates, inside), vanished = successors(pool[0], number, page, kind), True
+                why = (f"`{pool[0]}`, the one declaration{where} that #{number} adds and that could state it, is "
+                       "gone or deprecated on `main` now"
+                       + (", and the pull requests that took it away add these" + " in its topic" * inside
+                          if candidates else ": compare what replaced it, if anything, with the page"))
             elif len(near) == 1:
                 why = (f"#{number} adds one documented declaration in its topic that could state it, `{near[0]}`, which "
                        + ("a row stands for already" if near[0] in taken else "`main` had before this batch's base"))
@@ -1156,6 +1337,18 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
                 why = f"#{number} adds no documented declaration in its topic that could state it, only elsewhere"
             else:
                 why = f"#{number} adds no documented declaration that could state it"
+        if target is None and not vanished:
+            # What later merges made of a candidate that main no longer has as it was, which may state the page too.
+            renamed: dict[str, tuple[list[str], str]] = {}
+            for number, mine, near in each:
+                for key in near or mine:
+                    if (key not in now or now[key][1]) and (found := successors(key, number, page, kind))[0]:
+                        renamed[key] = (found[0], " in its topic" * found[1])
+            if renamed:
+                candidates = sorted(set(candidates).union(*(found for found, _ in renamed.values())))
+                why += "".join(f"; `{key}` is gone or deprecated on `main` now, and the pull requests that took it away "
+                               "add " + ", ".join(f"`{name}`" for name in found) + where
+                               for key, (found, where) in sorted(renamed.items()))
         decided[article] = (path, row, page, numbers, target, why, candidates, vanished, state)
     # A declaration that may state two pages states neither for sure.
     shared = Counter(key for *_, candidates, _, _ in decided.values() for key in candidates)
@@ -1304,6 +1497,114 @@ def bodies_for(base: str, head: str, path: Path | None) -> dict[int, str]:
     return read_bodies(path) if path else fetch_bodies(merged_pull_requests(base, head))
 
 
+def page_title(text: str) -> str | None:
+    """A page's title as Autoform reads it: its first level-1 heading outside its front matter, code and comments."""
+    from autoform_cli.graph import _parse_frontmatter
+    from autoform_cli.ui.titles import _first_h1
+
+    lines = text.splitlines()
+    _, start, _ = _parse_frontmatter("page", lines)
+    return _first_h1("\n".join(lines[start:]))
+
+
+def math_findings(text: str) -> tuple[list[str], list[str]]:
+    """What the site shows of math on the page whose Markdown is *text*: the page as Autoform publishes it
+    (sync_wiki.published), rendered with the site's Markdown (sync_wiki.renderer) and read as the site's own check reads
+    the built page (check_blueprint_site's PageParser), outside code and math: for each run of text that holds a math
+    delimiter that does not pair, as that check finds it (unpaired_delimiters), which fails the site's build, and for
+    each other that holds a math span that opens or closes on a space (SPACED_MATH, or SPACED_OPEN when the `$` that
+    would close it opens the math that follows), which the site shows as typed, the start of that run, as the check
+    shows it. Of a page Autoform publishes as typed, math and all, only its title (page_title), which Autoform still
+    typesets."""
+    if "$" not in text:
+        return [], []
+    if (shown := sync.published(text)) is None:
+        title = page_title(text)
+        if title is None or "$" not in title or (shown := sync.published(f"# {title}\n")) is None:
+            return [], []
+    parser = site_check.PageParser()
+    parser.feed(sync.renderer().reset().convert(shown))
+    parser.close()
+    unpaired = parser.unpaired_delimiters()
+    # The page's runs of text, as the check joins them.
+    runs: list[object] = []
+    for item in parser.flow:
+        if isinstance(item, str) and runs and isinstance(runs[-1], str):
+            runs[-1] += item
+        else:
+            runs.append(item)
+    spaced = [shown for at, run in enumerate(runs) if isinstance(run, str)
+              and (SPACED_MATH.search(plain := site_check.ESCAPED.sub(site_check.LITERAL_DOLLAR, run))
+                   or at + 1 < len(runs) and runs[at + 1] is None and SPACED_OPEN.search(plain))
+              and (shown := " ".join(run.replace(site_check.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
+    return unpaired, spaced
+
+
+def math_issues(head: str, commit: str, index=None) -> tuple[list[str], list[str]]:
+    """What math_findings finds on the pages *commit* (a commit or a tree) adds or changes since *head*, but what the
+    page had on *head* already: the math delimiters that do not pair, which fail the site's build, and the other math
+    spans that open or close on a space, which the site shows as typed. Each with its page and, for a page whose row
+    credits a declaration, that declaration, whose docstring the page's text is, and its file and line in *index*,
+    *head*'s Lean index (read if not given)."""
+    refused: list[str] = []
+    doubtful: list[str] = []
+    credited: dict[str, str] | None = None
+    # Only a page with a `$` can have either, read in one go with what it was on *head*.
+    pages = sorted(set(changed_between(head, commit)) & files_holding(commit, "$", "blueprint/roadmap/"))
+    pages = [path for path in pages if path.endswith(".md")]
+    texts = blobs([f"{rev}:{path}" for path in pages for rev in (commit, head)])
+    for path in pages:
+        data, before = texts[f"{commit}:{path}"], texts[f"{head}:{path}"]
+        if data is None:
+            continue
+        old = math_findings(before.decode("utf-8", "replace")) if before is not None else ([], [])
+        for found, had, kept in zip(math_findings(data.decode("utf-8", "replace")), old, (refused, doubtful)):
+            left = Counter(had)
+            for text in found:
+                if left[text]:
+                    left[text] -= 1
+                    continue
+                if credited is None:
+                    credited = {}
+                    for entries in article_rows(commit).values():
+                        for _, row in entries:
+                            try:
+                                if name := sync.lean_name(row):
+                                    credited[sync.page_name(row)] = name
+                            except (ValueError, TypeError, AttributeError, KeyError):
+                                continue
+                page = path.removeprefix("blueprint/roadmap/")
+                where = ", a page that states no declaration: its titles come from docstrings and `Place:` lines"
+                if name := credited.get(page):
+                    index = index or lean_index(head)
+                    declaration = index.declarations.get(name)
+                    where = (f", the docstring of `{name}`, " + (f"declared at {declaration.path.as_posix()}:"
+                                                                f"{declaration.line}" if declaration else
+                                                                "which the Lean index lacks"))
+                kept.append(f"`{page}`{where}: “{text}”")
+    return refused, doubtful
+
+
+def math_problem(found: list[str]) -> str:
+    """What math_issues found that fails the site's build, and how to fix it."""
+    shown = "; ".join(found[:10]) + ("; …" if len(found) > 10 else "")
+    many = len(found) != 1
+    return (f"the site's check would refuse the batch's pages: {len(found)} math delimiter{'s' * many} on them "
+            f"{'do' if many else 'does'} not pair, leaving `$` in the text ({shown}). Fix each docstring on main, in a "
+            "Lean pull request, with no space just inside the `$` signs of a math span (`$\\Psi$ =`, not "
+            "`$\\Psi = $`) and a `$` that is no delimiter in code, and make the batch after it")
+
+
+def math_warning(found: list[str]) -> str:
+    """What math_issues found that the site shows as typed, and how to fix it."""
+    shown = "; ".join(found[:10]) + ("; …" if len(found) > 10 else "")
+    many = len(found) != 1
+    return (f"warning: {len(found)} math span{'s' * many} on the batch's pages open{'' if many else 's'} or "
+            f"close{'' if many else 's'} on a space, so the site shows {'them' if many else 'it'} as typed, `$` signs "
+            f"and all, though its check lets {'them' if many else 'it'} pass ({shown}). Fix each docstring on main, in "
+            "a Lean pull request: `$G$ =`, not `$G = $`, or put a `$` that is no delimiter in code")
+
+
 def message_for(base: str, head: str, plan: PlacementPlan, report: dict, links: LinkPlan | None = None) -> str:
     """The batch commit's message, with the trailers that name its base and the commit it brings the graph up to."""
     linked = f"; {len(links.links)} planned pages linked" if links and links.links else ""
@@ -1371,19 +1672,32 @@ def make(options) -> int:
             print(f"note: {note}")
         return 0
     git("add", "-A", "--", TAXONOMY_PATH, "scripts/wiki-sync.json", "blueprint/roadmap", "blueprint/links")
+    # The site's check, on the pages the batch writes, before the batch is committed.
+    refused, doubtful = math_issues(head, git("write-tree").decode().strip(), indexes[1])
+    if refused:
+        raise BatchError(f"{math_problem(refused)}; nothing is committed, and {restore}")
+    if doubtful:
+        sys.stdout.flush()
+        print(math_warning(doubtful), file=sys.stderr, flush=True)
     git("commit", "-q", "--no-verify", "-F", "-", data=message_for(base, head, plan, report, links).encode())
     commit = commit_of("HEAD")
     print(f"Committed the batch as {commit}.", flush=True)
+    folders = overfull_folders(head, commit)
+    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders)
+    if problem := body_problem(text):
+        raise BatchError(f"{problem}; `git reset --hard HEAD^` takes the commit away")
     try:
         verify_commit(commit, bodies, plan=plan, links=links)
     except BatchError as error:
         raise BatchError(f"{error}\nThe batch does not check: `git reset --hard HEAD^` takes the commit away") from None
     if options.body:
-        text = describe(commit, base, head, plan, report, report_sections(output), links)
         options.body.write_text(text, encoding="utf-8")
-        if text != describe(commit, base, head, plan, report, report_sections(output), links, full=True):
-            print(f"The description gives its longest lists as counts, to stay within GitHub's limit ({len(text)} "
-                  "characters): `verify` prints them in full.")
+    if folders:
+        print(f"The batch takes {len(folders)} folders past autoform audit's size limit, or adds to them while they "
+              "are past it already: the description gives them for an editor.")
+    if text != describe(commit, base, head, plan, report, report_sections(output), links, full=True, folders=folders):
+        print(f"The description gives its longest lists in short form, to stay within GitHub's limit ({len(text)} "
+              "characters): `verify` prints them in full.")
     return 0
 
 
@@ -1490,14 +1804,17 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
     return Verdict(base, through, plan, made, links)
 
 
+# The words a reason gives in code that are no page's own (reason_kind): the branch, and a kind.
+FIXED_WORDS = frozenset({"main", "instance"})
+
+
 def reason_kind(why: str) -> str:
     """*why*, the reason a page that a `Graph:` line names is left as it is, without what is that page's own, for
-    describe's short form to count the pages by the kind of reason: the pages its own dependency sections link, the
-    pages and declarations it names in code (a value with a `.` or a `/`; `main` or `instance` stays), and the numbers
-    of pull requests and of pages. No backtick stays, as in the full form."""
+    describe's short form to count the pages by the kind of reason: the pages its own dependency sections link, what it
+    names in code but FIXED_WORDS (a page, a declaration), and every number. No backtick stays, as in the full form."""
     why = re.sub(r"link \d+ page\(s\), such as `[^`]*`", "link other pages", why)
-    why = re.sub(r"#\d+(?:, #\d+)*", "#N", re.sub(r"`[^`]*[./][^`]*`", "…", why))
-    return re.sub(r"\b\d+\b", "N", why).replace("`", "")
+    why = re.sub(r"`([^`]*)`", lambda match: match.group(1) if match.group(1) in FIXED_WORDS else "…", why)
+    return re.sub(r"\b\d+\b", "N", re.sub(r"#\d+(?:, #\d+)*", "#N", why)).replace("`", "")
 
 
 # Short names for the reasons a planned page is left for an editor (link_plan), each found by a phrase that only its
@@ -1513,7 +1830,7 @@ LEFT_KINDS = (("does not choose between them", "several pull requests name it"),
               ("Autoform cannot read", "Autoform cannot read it"),
               ("own dependency sections link", "its own dependency sections link pages"),
               ("cannot drop its own dependency sections", "its dependency sections cannot be cut as Autoform reads them"),
-              ("is gone or deprecated on `main` now", "its one candidate is gone or deprecated"),
+              ("is gone or deprecated on `main` now", "a candidate is gone or deprecated"),
               ("documented declarations in its topic", "several candidates in its topic"),
               ("right in a field's folder", "it sits right in a field's folder"),
               ("only elsewhere", "its candidates are all outside its topic"),
@@ -1524,30 +1841,39 @@ LEFT_KINDS = (("does not choose between them", "several pull requests name it"),
 def left_line(page: str, why: str, names: list[str]) -> str:
     """The line of the short form of the planned pages left for an editor (describe) for *page*, left for *why*, with
     *names* given no page: the page, the pull requests that name it (outside code, *why* names them all, as link_plan
-    gives every reason), the short names of its reason (LEFT_KINDS) and how many declarations it gives no page."""
+    gives every reason), the short names of its reason (LEFT_KINDS) and how many declarations the batch withholds for
+    it."""
     numbers = dict.fromkeys(int(number) for number in re.findall(r"#(\d+)\b", re.sub(r"`[^`]*`", "", why)))
-    kind = ("; ".join(label for phrase, label in LEFT_KINDS if phrase in why)
-            or reason_kind(re.sub(r"^#\d+(?:, #\d+)* names? it; ", "", why)))
+    # Its clauses, cut at each "; " outside code, each by its short names, or its kind if it holds no phrase; the clause
+    # that names the page's pull requests aside.
+    cuts = [match.start() for match in re.finditer("; ", re.sub(r"`[^`]*`", lambda code: "`" * len(code[0]), why))]
+    clauses = [why[start:end] for start, end in zip([0] + [cut + 2 for cut in cuts], cuts + [len(why)])]
+    kinds = [kind for clause in clauses if not re.fullmatch(r"#\d+(?:, #\d+)* names? it", clause)
+             for kind in [label for phrase, label in LEFT_KINDS if phrase in clause] or [reason_kind(clause)]]
+    kind = "; ".join(dict.fromkeys(kinds))
     return f"- `{page}`, {numbered(list(numbers))}: {kind}" + (f"; {len(names)} given no page" if names else "")
 
 
 def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dict,
-             sections: dict[str, list[str]], links: LinkPlan | None = None, full: bool = False) -> str:
+             sections: dict[str, list[str]], links: LinkPlan | None = None, full: bool = False,
+             folders: list[Folder] = ()) -> str:
     """A description for the batch's pull request, in Markdown. Every value in it is the repository's, a description's
     line that parse_place checked, or an article id of a `Graph:` line, which ARTICLE matched.
 
     While the description would pass BODY_LIMIT characters, which fits GitHub's limit with room to spare, the list
-    whose short form saves the most gives way to it, one list at a time: how many entries the list holds, and a pointer
-    to `verify`, which prints the description with every list in full (*full*). The planned pages left for an editor,
-    the only record of the declarations a batch withholds, give way last, once no other list can, and only to a line a
-    page (left_line)."""
+    whose next shorter form saves the most gives way to it, one step at a time: how many entries the list holds, and a
+    pointer to `verify`, which prints the description with every list in full (*full*). A form that keeps every
+    entry goes before any that does not: the folders past Autoform's size limit give way to a short line a folder
+    first. The planned pages left for an editor, the only record of the declarations a batch withholds, give way last,
+    once no other list can, and only to a line a page (left_line). Once it fits, the lists that gave way take back
+    their longer forms, the last to give way first, as far as the bound allows."""
     links = links or LinkPlan()
     missing = report.get("missing", [])
     modules: dict[str, int] = {}
     for key in missing:
         modules[report["new"][key]] = modules.get(report["new"][key], 0) + 1
-    folders = sum(1 for path in changed_between(head, commit)
-                  if path.startswith("blueprint/roadmap/") and path.endswith("/README.md"))
+    folder_pages = sum(1 for path in changed_between(head, commit)
+                       if path.startswith("blueprint/roadmap/") and path.endswith("/README.md"))
     digests = report.get("digests", {})
     recorded = sum(1 for value in digests.values() if value is not None)
     unrecorded = [page for page in report.get("changed", []) if page.split(" (", 1)[0] in digests]
@@ -1556,24 +1882,34 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
              f"Pages for the documented declarations that the Lean merged into `main` after `{base}`, up to `{head}`, "
              "left without one, made by `scripts/graph_batch.py make` "
              "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).", "",
-             f"- {len(missing)} new pages, for declarations of {len(modules)} modules; {folders} folder pages written "
-             f"or extended; {recorded} docstring digests written and {len(digests) - recorded} dropped.",
+             f"- {len(missing)} new pages, for declarations of {len(modules)} modules; {folder_pages} folder pages "
+             f"written or extended; {recorded} docstring digests written and {len(digests) - recorded} dropped.",
              f"- {len(plan.added)} modules placed in `scripts/taxonomy.json`, {len(plan.dropped)} placements of modules "
              "that no longer exist dropped."]
     if links.links or links.left:
         lines.append(f"- {len(links.links)} planned pages that merged pull requests' `Graph:` lines name linked to a "
                      f"declaration; {len(links.left)} left for an editor, and {len(links.withheld)} declarations that "
                      "may state them given no page.")
+    if folders:
+        lines.append(f"- {len(folders)} folders left past `autoform audit`'s size limit, for an editor to regroup.")
     lines.append("")
-    # Each list: its lines in full, and the lines that stand for it in a description too long for GitHub.
-    parts: list[tuple[list[str], list[str]]] = []
+    # Each list: its forms, its lines in full and then those that stand for it in a description too long for GitHub,
+    # each shorter than the one before, with whether it keeps every entry; and whether it gives way only once no other
+    # list can.
+    parts: list[tuple[list[tuple[list[str], bool]], bool]] = []
 
-    def part(title: str, intro: list[str], body: list[str], short: str | list[str], last: bool = False) -> None:
-        """A list, which gives way to *short*: a line, which the pointer to `verify` follows, or lines of their own;
-        once no other list can, if *last*."""
+    def part(title: str, intro: list[str], body: list[str], *short: str | list[str], keep: int = 0,
+             last: bool = False) -> None:
+        """A list, which gives way to each of *short* in turn, those shorter than the form before them: a line, which
+        the pointer to `verify` follows, or lines of their own, the first *keep* of which keep every entry; once no
+        other list can, if *last*."""
         heading = [f"### {title}", ""]
-        parts.append((heading + intro + body + [""],
-                      heading + (short if isinstance(short, list) else [f"{short} {pointer}"]) + [""], last))
+        forms = [(heading + intro + body + [""], True)]
+        for at, lines_of in enumerate(short):
+            form = heading + (lines_of if isinstance(lines_of, list) else [f"{lines_of} {pointer}"]) + [""]
+            if len("\n".join(form)) < len("\n".join(forms[-1][0])):
+                forms.append((form, at < keep))
+        parts.append((forms, last))
 
     if plan.added:
         part("Placements", [], ["| Module | Field | Topic | From |", "| --- | --- | --- | --- |"]
@@ -1607,7 +1943,7 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
              [f"- `{article}` (`{page}`): {why}" + ("; given no page: " + ", ".join(f"`{name}`" for name in names)
                                                    if names else "") for article, page, why, names in links.left],
              intro("counted", ". A line a page gives the pull requests that name it, the short names of its reason and "
-                              f"how many declarations it gives no page, too many to name here: {pointer}")
+                              f"how many declarations the batch withholds for it, too many to name here: {pointer}")
              + [left_line(page, why, names) for _, page, why, names in links.left], last=True)
     if plan.unplaced:
         part("New modules left unplaced", [
@@ -1631,6 +1967,21 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
         if kind in EDITOR_ITEMS and sections.get(kind):
             part(title, [], ["```text"] + sections[kind] + ["```"],
                  f"{len(sections[kind])} lines, too many to list here:")
+    if folders:
+        part("Folders past Autoform's size limit", [
+            "The batch takes these folders past the number of articles `autoform audit` allows directly in one "
+            "(`overfull-container`), or adds to them while they are past it already, counted as Autoform counts them. "
+            "A batch is exactly what `make` writes, so an editor regroups each in a graph pull request "
+            "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)):", ""],
+            [f"- `{folder.page}`: {folder.count} articles, past its limit of {folder.limit} ({folder.before} before)"
+             for folder in folders],
+            [f"The batch takes these {len(folders)} folders past the number of articles `autoform audit` allows "
+             "directly in one, or adds to them while they are past it already: an editor regroups each in a graph pull "
+             "request ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). A line a folder gives how many "
+             "articles it holds directly, its limit and how many it held before, too many to say in full here: "
+             f"{pointer}", ""] + [f"- `{folder.page}`: {folder.count}, limit {folder.limit}, {folder.before} before"
+                                  for folder in folders],
+            f"{len(folders)} folders past Autoform's size limit, too many to list here:", keep=1)
     if unrecorded:
         part("Pages to check", ["Their declaration's docstring changed, and no pull request recorded the new digest:",
                                 ""], ["```text"] + unrecorded + ["```"],
@@ -1662,16 +2013,48 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     tail = ["## Validation", "",
             f"- `python3 scripts/graph_batch.py verify {commit}`, from a checkout of `main` that has `{head}`: the "
             "taxonomy is main's with the placement plan applied, and the scoped check finds the wiki in step, "
-            "exactly what the sync writes" + (" once the planned pages above are linked" if links.links else "") + "."]
-    chosen = [whole for whole, _, _ in parts]
-    while not full and len("\n".join(lines + [line for block in chosen for line in block] + tail)) >= BODY_LIMIT:
-        # The list whose short form saves the most, the earlier one on a tie; a last one only once no other can.
-        savings = [(not last, len("\n".join(chosen[index])) - len("\n".join(short)), -index)
-                   for index, (_, short, last) in enumerate(parts) if chosen[index] is not short]
-        if not (savings := [saving for saving in savings if saving[1] > 0]):
+            "exactly what the sync writes"
+            + (f" once the {len(links.links)} planned pages of the link plan are linked" if links.links else "")
+            + (f", withholding {len(links.withheld)} declarations" if links.withheld else "") + "."]
+    # The form each list takes.
+    chosen = [0] * len(parts)
+
+    def joined() -> str:
+        return "\n".join(lines + [line for (forms, _), at in zip(parts, chosen) for line in forms[at][0]] + tail)
+
+    # The lists that gave way, a list once a step, in the order they did.
+    taken: list[int] = []
+    while not full and len(joined()) >= BODY_LIMIT:
+        # The list whose next form saves the most, the earlier one on a tie: a form that keeps every entry before any
+        # that does not, and a last list's only once no other list can give way.
+        steps = [(forms[chosen[index] + 1][1], not last,
+                  len("\n".join(forms[chosen[index]][0])) - len("\n".join(forms[chosen[index] + 1][0])), -index)
+                 for index, (forms, last) in enumerate(parts) if chosen[index] + 1 < len(forms)]
+        if not steps:
             break
-        chosen[-max(savings)[2]] = parts[-max(savings)[2]][1]
-    return "\n".join(lines + [line for block in chosen for line in block] + tail) + "\n"
+        chosen[-max(steps)[3]] += 1
+        taken.append(-max(steps)[3])
+    # Once it fits, each step is undone in turn, the last first, where the description still fits: a list need not stay
+    # short when a later one made room for it, and the last list keeps its short form only if its full one cannot fit
+    # with every other list at its shortest.
+    if len(joined()) < BODY_LIMIT:
+        for index in reversed(taken):
+            chosen[index] -= 1
+            if len(joined()) >= BODY_LIMIT:
+                chosen[index] += 1
+    return joined() + "\n"
+
+
+def body_problem(text: str) -> str | None:
+    """What is wrong with a description that describe leaves past BODY_LIMIT, as it measures it (without the final line
+    feed), once every list has given way as far as it can, the planned pages left for an editor a line each: GitHub
+    would not take it with room to spare. None for any other."""
+    if len(text.removesuffix("\n")) < BODY_LIMIT:
+        return None
+    return (f"the batch's description would still have {len(text)} characters, more than a batch's description may "
+            f"hold ({BODY_LIMIT}), once every list has given way as far as it can, the planned pages left for an "
+            "editor to a line each: split the range, choosing an earlier end commit: make the batch on a checkout of "
+            "an earlier commit of main, and the rest in a batch after it")
 
 
 def run_verify(options) -> int:
@@ -1689,17 +2072,26 @@ def run_verify(options) -> int:
     # From a newer main, the batch must still merge into it as it is.
     onto = head if head not in (commit, found[1]) and not is_ancestor(head, commit) else None
     verdict = verify_commit(commit, bodies_for(*found, options.bodies), onto=onto, recompute=True)
+    refused, doubtful = math_issues(verdict.through, commit)
+    if refused:
+        raise BatchError(math_problem(refused))
+    if doubtful:
+        sys.stdout.flush()
+        print(math_warning(doubtful), file=sys.stderr, flush=True)
     # What the reviewer reads: recomputed here, not taken from the pull request's description, which can be edited.
     report, sections = verdict.made
-    whole = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links, full=True)
-    text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links)
+    folders = overfull_folders(verdict.through, commit)
+    whole = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links, full=True,
+                     folders=folders)
+    text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
+                    folders=folders)
     print("\nWhat the batch does, as verify recomputes it from main, every list in full (read this, not the pull "
           "request's description):\n")
     print(whole)
     if verdict.links.withheld:
         print(f"The declarations it withholds, so with no page: {', '.join(verdict.links.withheld)}")
     if text != whole:
-        print(f"\nThe description gives some of these lists as counts, to stay within GitHub's limit: "
+        print(f"\nThe description gives some of these lists in short form, to stay within GitHub's limit: "
               f"{len(text)} characters, against {len(whole)} in full.")
     if options.body:
         options.body.write_text(text, encoding="utf-8")

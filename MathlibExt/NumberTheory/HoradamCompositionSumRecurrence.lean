@@ -17,8 +17,20 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # The Horadam recurrence for composition sums
 
-We obtain the recurrence by clearing the denominator in the generating function of the
-weighted composition sums and comparing coefficients of degree at least three.
+For complex parameters with `(q - r) ^ 2 = 4 * s * (p - 1) ≠ 0`, weighted composition sums
+satisfy the Horadam recurrence from degree three onward. The first two positive-degree
+coefficients agree with the sequence with seeds `p` and `q`, so the sums give that sequence
+at every positive index.
+
+## References
+
+- Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical Recurrent
+  Sequences*, INTEGERS 25 (2025), Article A97, Theorem 1, identity (12) and its converse,
+  p. 6 (proof on p. 7). https://math.colgate.edu/~integers/z97/z97.pdf
+
+Here the generating-function identity is obtained directly from compositions, without using
+Toeplitz–Hessenberg determinants. The forward identity uses `horadam_composition_sum_recurrence`
+from this module.
 -/
 
 namespace MetaMathlibExt
@@ -186,5 +198,69 @@ public theorem horadam_composition_sum_recurrence (p q r s : ℂ)
   dsimp only at hrec
   rw [hr, hs] at hrec
   simpa only [compositionSum_eq, d, e] using hrec
+
+open PowerSeries horadam_composition_sum_recurrence in
+/-- **Horadam sequences as composition sums.** Let $p, q, r, s$ be complex numbers with
+$(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, and let $(v_k)_{k \ge 0}$ be the complex sequence
+with $v_0 = p$, $v_1 = q$ and $v_{k+2} = r v_{k+1} + s v_k$ for every $k \ge 0$. Put
+$e = 2ps/(r - q)$. Then for every $n \ge 1$,
+$$v_n = \sum_c \bigl((r - q)/2\bigr)^{n - \ell(c)} \prod_{j \in c} \bigl((q + e) j - e\bigr),$$
+where $c$ runs over the compositions of $n$ (ordered tuples of positive integers with sum $n$),
+$\ell(c)$ is the number of parts of $c$ and the product runs over the parts $j$ of $c$.
+
+In the source this is identity (12), a sum over $\alpha$ with
+$\alpha_1 + 2\alpha_2 + \dots + n\alpha_n = n$ weighted by multinomial coefficients, which is the
+same number.
+
+Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
+Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 1 (`integers-2025-A97-thm-1`). -/
+public theorem horadam_eq_composition_sum (p q r s : ℂ)
+    (h : (q - r) ^ 2 = 4 * s * (p - 1)) (h0 : 4 * s * (p - 1) ≠ 0) (v : ℕ → ℂ)
+    (hv0 : v 0 = p) (hv1 : v 1 = q) (hv : ∀ k, v (k + 2) = r * v (k + 1) + s * v k)
+    (n : ℕ) (hn : 1 ≤ n) :
+    v n = ∑ c : Composition n, ((r - q) / 2) ^ (n - c.length) *
+      ∏ i : Fin c.length,
+        ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q)) := by
+  let d := (r - q) / 2
+  let e := 2 * p * s / (r - q)
+  let S := compositionSum (blockWeight q d e)
+  have hne : r - q ≠ 0 := sub_ne_zero.mpr fun hrq => h0 (by simpa [hrq] using h.symm)
+  have hseries := weightedSeries q d e
+  rw [mul_sub, mul_sub, mul_one, ← mul_assoc, ← mul_assoc] at hseries
+  -- The constant coefficient is for the empty composition. The next two give the seeds.
+  have hzero : S 0 = 1 := by
+    simpa [S, coeff_zero_mul_X, coeff_mul_X_pow'] using congrArg (coeff 0) hseries
+  have hone : S 1 = q := by
+    have h1 : S 1 - S 0 * (2 * d + q) = -(2 * d) := by
+      simpa [S, coeff_succ_mul_X, coeff_mul_C, coeff_mul_X_pow'] using congrArg (coeff 1) hseries
+    rw [hzero, one_mul] at h1
+    linear_combination h1
+  have htwo : S 2 = r * q + p * s := by
+    have h2 : S 2 - S 1 * (2 * d + q) - S 0 * (e * d - d ^ 2) = d ^ 2 := by
+      have h2 := congrArg (coeff 2) hseries
+      simp only [map_add (coeff 2), map_sub (coeff 2), coeff_mul_X_pow', le_refl, ite_true,
+        Nat.sub_self, coeff_succ_mul_X, coeff_mul_C] at h2
+      simpa [S] using h2
+    rw [hzero, hone, one_mul] at h2
+    calc
+      S 2 = (2 * d + q) * q + e * d := by linear_combination h2
+      _ = r * q + p * s := by
+        dsimp [d, e]
+        field_simp [hne]
+        ring
+  have hrec (m : ℕ) (hm : 3 ≤ m) : S m = r * S (m - 1) + s * S (m - 2) := by
+    simpa only [S, compositionSum_eq, d, e] using
+      horadam_composition_sum_recurrence p q r s h h0 m hm
+  have agree (k : ℕ) : v (k + 1) = S (k + 1) ∧ v (k + 2) = S (k + 2) := by
+    induction k with
+    | zero => exact ⟨hv1.trans hone.symm, by rw [hv 0, hv0, hv1, htwo, mul_comm s p]⟩
+    | succ k ih =>
+      refine ⟨ih.2, ?_⟩
+      rw [show k + 1 + 2 = k + 3 by omega, hrec (k + 3) (by omega),
+        show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega, ← ih.1, ← ih.2]
+      exact hv (k + 1)
+  have heq := (agree (n - 1)).1
+  rw [Nat.sub_add_cancel hn] at heq
+  simpa only [S, compositionSum_eq, d, e] using heq
 
 end MetaMathlibExt

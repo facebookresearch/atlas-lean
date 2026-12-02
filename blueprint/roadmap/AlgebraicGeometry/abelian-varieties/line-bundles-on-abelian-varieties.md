@@ -1,7 +1,7 @@
 # Line bundles on abelian varieties
 
 This node is still to be broken down. It covers the results on line bundles on an
-[abelian variety](abelian-scheme.md) $A$ of dimension $g$ over a field $k$ that come after the
+[abelian variety](abelian-schemes/abelian-scheme.md) $A$ of dimension $g$ over a field $k$ that come after the
 construction of the [dual abelian variety](dual-abelian-variety.md) $A^\vee$, and that the facts on
 [polarizations](polarization.md) and [Zarhin's trick](zarhin-trick.md) use; the earlier results, the
 theorems of the cube and of the square, the seesaw principle and the group $K(L)$, are in
@@ -48,7 +48,7 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](dual-abelian-variety.md), for $A^\vee$, $\varphi_L$ and dual homomorphisms
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md), for
   $K(L)$

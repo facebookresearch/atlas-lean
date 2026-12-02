@@ -18,10 +18,10 @@ Let F be a field, V an F-vector space, and Q : V → F a quadratic form. Say tha
 half-dimensional totally isotropic subspace if V is finite-dimensional and there exists H ⊆ V
 with Q|H = 0 and 2 dim_F H = dim_F V. Total isotropy is also defined for module-valued
 quadratic maps by Q(x) = 0 for every x in the submodule. It is preserved by isometries,
-products and scalar multiplication. A similarity cQ ≃ Q gives a half-dimensional isotropic
-graph in Q ⊕ (−cQ); roundness supplies such a similarity when a nonzero ratio of represented
-values occurs. Every isotropic two-dimensional quadratic form has an isotropic line. These
-statements apply over arbitrary fields.
+products and scalar multiplication. For finite-dimensional V, a similarity cQ ≃ Q gives a
+half-dimensional isotropic graph in Q ⊕ (−cQ); roundness supplies such a similarity when a
+nonzero ratio of represented values occurs. Every isotropic two-dimensional quadratic form has
+an isotropic line. These statements apply over arbitrary fields.
 -/
 
 @[expose] public section
@@ -199,8 +199,9 @@ theorem prod_neg_smul_of_left
 /-- **An isotropic graph from a similarity.**
 
 Let F be a field, V an F-vector space, and Q : V → F a quadratic form. Assume V is
-finite-dimensional and cQ is isometric to Q. For an isometry e : cQ ≃ Q, the graph {(e(v),v) :
-v ∈ V} is totally isotropic for Q ⊕ (−cQ), with dimension dim V, half the dimension of V × V.
+finite-dimensional and cQ is isometric to Q. Then Q ⊕ (−cQ) on V × V has a half-dimensional
+totally isotropic subspace. The statement asserts only that one exists; the proof's witness is
+the graph {(e(v),v) : v ∈ V} of an isometry e : cQ ≃ Q, of dimension dim V.
 -/
 theorem prod_neg_smul_of_equivalent [FiniteDimensional F V]
     (Q : QuadraticForm F V) (c : F) (h : (c • Q).Equivalent Q) :

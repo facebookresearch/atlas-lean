@@ -35,8 +35,8 @@ formal-conjectures statement `ErdosProblems/379.lean` (equivalent to its ℕ∞-
 imported).
 -/
 
-/-- Every `n.choose k` with `1 ≤ k < n` is divisible by `p ^ s` for some prime `p` (depending on
-`k`). -/
+/-- The property of `n` and `s` that every `n.choose k` with `1 ≤ k < n` is divisible by `p ^ s`
+for some prime `p` (depending on `k`). -/
 def AllBinomialsHavePrimePowerDivisor (n s : ℕ) : Prop :=
   ∀ k ∈ Finset.Ico 1 n, ∃ p : ℕ, p.Prime ∧ p ^ s ∣ n.choose k
 

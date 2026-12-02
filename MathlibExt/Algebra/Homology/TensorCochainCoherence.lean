@@ -332,8 +332,8 @@ theorem tensor_add_right [MonoidalPreadditive C] {m n : ℤ}
 /-- Let 𝒞 be a preadditive monoidal category, in arbitrary object and morphism universes, with
 tensor additive in both variables. Let a:P→Q be a cochain of integer degree m and T another
 integer cochain complex. Assume tensor degree coproducts for P,T and Q,T. The extension a⊗id_T
-is a degree-m cochain P⊗T→Q⊗T, using the identification m+0=m; its component on P_p⊗T_q is
-a_p⊗id_{T_q} with no Koszul sign. -/
+is a degree-m cochain P⊗T→Q⊗T, using the identification m+0=m. Its component maps to
+Q_{p+m}⊗T_{q+0}, with the canonical right-degree identification and no Koszul sign. -/
 noncomputable def tensorRightId
     {P Q : CochainComplex C ℤ} {m : ℤ}
     (a : Cochain P Q m) (T : CochainComplex C ℤ)
@@ -348,7 +348,8 @@ noncomputable def tensorRightId
 tensor additive in both variables. Let a:P→Q have integer degree m, and assume tensor degree
 coproducts for P,T and Q,T. For r+m=s, the component of the extension a⊗id_T equals the
 component of the tensor with the degree-zero identity cochain, after identifying m+0=m. On
-P_p⊗T_q, p+q=r, it is (a_p⊗id_{T_q})≫ι_{p+m,q,s}. -/
+P_p⊗T_q, p+q=r, it is (a_p⊗id_{T_q})≫ι_{p+m,q,s} after the canonical identification
+of T_{q+0} with T_q. -/
 @[simp]
 theorem tensorRightId_v
     {P Q T : CochainComplex C ℤ} {m : ℤ}

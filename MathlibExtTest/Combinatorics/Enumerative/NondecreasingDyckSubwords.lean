@@ -81,3 +81,26 @@ example : nondecreasingDyckSubwordTotal (List.replicate 4 U) 6 = 30 := by
   rw [show (6 : ℕ) - 1 = 5 by decide, show (6 : ℕ) - 2 = 4 by decide, h₄, h₅, hi] at h
   norm_num [Finset.sum_insert, Nat.fib] at h
   exact_mod_cast h
+
+-- The excluded `(m, n) = (1, 2)` really has three peaks, not four.
+example : nondecreasingDyckSubwordTotal [U, D] 2 = 3 := by decide +kernel
+
+-- At semilength four the rightmost peaks of height one give a nonzero correction.
+example : nondecreasingDyckSubwordTotal [U, D, D] 4 = 14 := by decide +kernel
+
+example : nondecreasingDyckLastPeakCount 3 1 = 2 := by decide +kernel
+
+example : nondecreasingDyckLastPeakCount 2 1 = 1 := by decide +kernel
+
+-- Check the exported recurrence at its first allowed index for an actual down run.
+example : (nondecreasingDyckSubwordTotal [U, D, D] 3 : ℤ) =
+    3 * (nondecreasingDyckSubwordTotal [U, D, D] 2 : ℤ) -
+      nondecreasingDyckSubwordTotal [U, D, D] 1 + 1 := by
+  have h := (nondecreasingDyck_subword_U_D_pow 2 (by decide)).1 3 (by decide) (by decide)
+  have hl₂ : nondecreasingDyckLastPeakCount 2 1 = 1 := by decide +kernel
+  have hl₁ : nondecreasingDyckLastPeakCount 1 1 = 1 := by decide +kernel
+  change (nondecreasingDyckSubwordTotal [U, D, D] 3 : ℤ) =
+    3 * (nondecreasingDyckSubwordTotal [U, D, D] 2 : ℤ) -
+      nondecreasingDyckSubwordTotal [U, D, D] 1 + 1 +
+      nondecreasingDyckLastPeakCount 2 1 - nondecreasingDyckLastPeakCount 1 1 at h
+  simpa only [hl₂, hl₁, Nat.cast_one, add_sub_cancel_right] using h

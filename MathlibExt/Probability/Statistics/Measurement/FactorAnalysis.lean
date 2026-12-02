@@ -69,8 +69,9 @@ public theorem oneFactorCovariance_diag {ι : Type*} [DecidableEq ι]
   unfold oneFactorCovariance
   rw [Matrix.add_apply, Matrix.vecMulVec_apply, hdiag]
 
-/-- A squared loading is recovered from three off-diagonal covariances (the
-rank argument for one factor behind Anderson and Rubin (1956), Theorem 5.1). -/
+/-- For distinct indices `a`, `b` and `c` (`hab`, `hac`, `hbc`) and nonzero loadings `l b` and
+`l c` (`hb`, `hc`), the squared loading `l a * l a` is recovered from three off-diagonal
+covariances (the rank argument for one factor behind Anderson and Rubin (1956), Theorem 5.1). -/
 public theorem sq_loading_of_oneFactorCovariance {ι : Type*} [DecidableEq ι]
     (l ψ : ι → ℝ) (a b c : ι)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
@@ -244,7 +245,10 @@ public theorem loadingColumn_mul_transpose {ι : Type*} (l : ι → ℝ) :
   simp [loadingColumn, Matrix.mul_apply, Matrix.transpose_apply,
     Matrix.vecMulVec_apply, Matrix.of_apply]
 
-/-- The observation `X = Λ F + μ + E` of the one-factor loading model is
+/-- For a finite index type `ι` and a probability measure `P`, let the factor `F` and the errors
+`E` be measurable (`hFm`, `hEm`) and independent (`hindep`), with `F` standard Gaussian (`hF`)
+and `E` centered Gaussian with diagonal covariance `ψ` (`hE`; `_hψ` gives `ψ ≥ 0`). Then the
+observation `X = Λ F + μ + E` (almost surely, `hX`) of the one-factor loading model is
 Gaussian with mean `μ` and covariance `oneFactorCovariance l ψ` (Anderson
 and Rubin (1956), (3.1)); the law depends on `(l, ψ)` only through that
 covariance, so it does not identify the loadings by itself (see

@@ -6,7 +6,7 @@ abelian variety by a torus; the extension then descends to $k$: there is a uniqu
 $1 \to T \to G \to B \to 1$ with $T$ a $k$-torus and $B$ an abelian variety over $k$.
 
 Let $R$ be a discrete valuation ring with fraction field $K$ and residue field $k$. An
-[abelian variety](abelian-scheme.md) $A$ over $K$ has **semistable reduction** over $R$ if the
+[abelian variety](abelian-schemes/abelian-scheme.md) $A$ over $K$ has **semistable reduction** over $R$ if the
 identity component $(\mathcal{A}_k)^0$ of the special fibre of its [Néron model](neron-model.md)
 $\mathcal{A}$ is a semi-abelian variety over $k$. For a semi-local Dedekind domain $R'$ with fraction
 field $K'$, an abelian variety over $K'$ has semistable reduction over $R'$ if it has semistable
@@ -30,7 +30,7 @@ reduction theorem for curves and Raynaud's description of the Néron model of a 
 ## Depends on
 
 - [Néron model of an abelian variety](neron-model.md)
-- [Abelian scheme](abelian-scheme.md), for abelian varieties
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties
 
 ## Proof depends on
 
