@@ -270,20 +270,19 @@ private theorem unique_rep (a : ℕ) (ha : Odd a) (c : ℤ)
   rw [← rep_self a m (hstrict m hm'.1 hm'.2 hc) hm'.2]
   exact rep_eq a m c hc
 
-private theorem scale_cycle (a a' t : ℕ) (ha : 0 < a) (hat : a = t * a')
-    (c : List ℤ) :
-    IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a' : ℤ)]) c ↔
-      IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) (c.map ((t : ℤ) * ·)) := by
-  have ht : (t : ℤ) ≠ 0 := by
-    have : t ≠ 0 := by intro h; simp [h] at hat; omega
-    exact_mod_cast this
-  have hinj : Function.Injective ((t : ℤ) * ·) := mul_right_injective₀ ht
-  have hadj : ∀ m n : ℤ, ecsdAdj ![-2, -2] ![0, (a : ℤ)] (t * m) (t * n) ↔
-      ecsdAdj ![-2, -2] ![0, (a' : ℤ)] m n := by
+/-- **Scaling cycles in two-rule affine digraphs.** Let $d_1,d_2,a,t$ be integers with
+$t\ne 0$. A list of integers is a cycle of $G(d_1 n,d_2 n+a)$ if and only if multiplying each of
+its vertices by $t$ gives a cycle of $G(d_1 n,d_2 n+ta)$. -/
+public theorem ecsd_cycle_map_mul_iff (d₁ d₂ a t : ℤ) (ht : t ≠ 0) (c : List ℤ) :
+    IsDigraphCycle (ecsdAdj ![d₁, d₂] ![0, a]) c ↔
+      IsDigraphCycle (ecsdAdj ![d₁, d₂] ![0, t * a]) (c.map (t * ·)) := by
+  have hinj : Function.Injective (t * ·) := mul_right_injective₀ ht
+  have hadj : ∀ m n : ℤ, ecsdAdj ![d₁, d₂] ![0, t * a] (t * m) (t * n) ↔
+      ecsdAdj ![d₁, d₂] ![0, a] m n := by
     intro m n
-    rw [ecsdAdj_two, ecsdAdj_two, hat, Nat.cast_mul]
-    have h₀ : -2 * ((t : ℤ) * m) + 0 = t * (-2 * m + 0) := by ring
-    have h₁ : -2 * ((t : ℤ) * m) + t * a' = t * (-2 * m + a') := by ring
+    rw [ecsdAdj_two, ecsdAdj_two]
+    have h₀ : d₁ * (t * m) + 0 = t * (d₁ * m + 0) := by ring
+    have h₁ : d₂ * (t * m) + t * a = t * (d₂ * m + a) := by ring
     rw [h₀, h₁, hinj.eq_iff, hinj.eq_iff]
   simp only [IsDigraphCycle, ne_eq, List.map_eq_nil_iff, List.nodup_map_iff hinj,
     ← List.map_take, ← List.map_append, List.isChain_map, hadj]
@@ -383,7 +382,10 @@ public theorem ecsd_neg_two_neg_two_cycles (a : ℕ) (ha : Odd a) :
       simpa [rep] using h
   · intro b hl hu _ _
     exact orbit_cycle a ha b hl hu
-  · exact fun a' t hat c => scale_cycle a a' t ha.pos hat c
+  · intro a' t hat c
+    have ht : t ≠ 0 := fun h => ha.pos.ne' (by simpa [h] using hat)
+    simpa only [hat, Nat.cast_mul] using
+      ecsd_cycle_map_mul_iff (-2) (-2) a' t (by exact_mod_cast ht) c
 
 
 end
