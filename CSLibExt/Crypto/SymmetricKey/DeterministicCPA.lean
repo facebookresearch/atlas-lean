@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.Framework.Asymptotic
-public import Mathlib.Data.FinEnum
+import Mathlib.Data.FinEnum
 
 /-!
 # Deterministic symmetric ciphers are not CPA secure
@@ -31,10 +31,11 @@ then `(m₀, m₀)` (Example 5.1). It uses no coins and makes one oracle query
   `|Pr[b' = 1 | b = 1] - Pr[b' = 1 | b = 0]|`, the CPA advantage of Boneh and Shoup, is `1`
   (`advantage_cpaExp_reEncrypt`), and its guessing advantage `cpaAdvantage` is `1 / 2`, the
   largest possible (`cpaAdvantage_reEncrypt`).
-* `SymmEncScheme.exists_bijective_of_card_le`: a correct scheme whose ciphertext type is finite
-  and has at most as many elements as its message type encrypts, under every key in the support
-  of key generation, by a bijection from messages to ciphertexts, so deterministically. Distinct
-  messages have disjoint sets of possible ciphertexts, as decryption tells them apart.
+* `SymmEncScheme.exists_bijective_of_card_le`: a correct scheme whose ciphertext type `C` is
+  finite, with `Nat.card C ≤ Nat.card M` for its message type `M`, encrypts, under every key in
+  the support of key generation, by a bijection from messages to ciphertexts, so
+  deterministically. Distinct messages have disjoint sets of possible ciphertexts, as decryption
+  tells them apart.
 * `deterministic_not_cpaSecure`: let `S n` be a private-key encryption scheme on the `n`-bit
   messages `BitVec n` for every security parameter `n`, with ciphertexts of decidable equality,
   correct for every `n ≥ n₀`. If for every `n ≥ n₀` the encryption of `0ⁿ` is a point mass under
