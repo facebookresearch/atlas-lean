@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.NondecreasingDyckSubwords
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Tests for subwords in non-decreasing Dyck paths
@@ -114,23 +115,23 @@ example : dyckSubwordCount [D, D, D] [U, D] = 0 ∧
 -- An intervening up step keeps the two descents separate.
 example : dyckSubwordCount [D, D, D] [U, U, U, D, D, D, U, U, D, D] = 1 := by decide
 
-private theorem dddCoeff (n k : ℕ) (hn : n ≠ 0) :
-    (PowerSeries.coeff n (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff k =
+private theorem markedCoeff (w : List DyckStep) (n k : ℕ) (hn : n ≠ 0) :
+    (PowerSeries.coeff n (nondecreasingDyckSubwordBivariateGF w)).coeff k =
       (((nondecreasingDyckWords n).filter fun p =>
-        k = dyckSubwordCount [D, D, D] p.val.toList).card : ℤ) := by
+        k = dyckSubwordCount w p.val.toList).card : ℤ) := by
   simp [nondecreasingDyckSubwordBivariateGF, hn, Polynomial.coeff_X_pow]
 
 -- The semilength-four marking polynomial is 8 + 4y + y², not just a count of paths.
 example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff 0 = 8 := by
-  rw [dddCoeff 4 0 (by decide)]
+  rw [markedCoeff [D, D, D] 4 0 (by decide)]
   decide +kernel
 
 example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff 1 = 4 := by
-  rw [dddCoeff 4 1 (by decide)]
+  rw [markedCoeff [D, D, D] 4 1 (by decide)]
   decide +kernel
 
 example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff 2 = 1 := by
-  rw [dddCoeff 4 2 (by decide)]
+  rw [markedCoeff [D, D, D] 4 2 (by decide)]
   decide +kernel
 
 -- Check the last inhomogeneous coefficient and the first homogeneous term.
@@ -138,5 +139,89 @@ example : nondecreasingDyckSubwordTotal [D, D, D] 6 = 97 := by decide +kernel
 
 example : nondecreasingDyckSubwordTotal [D, D, D] 7 = 333 := by
   have h := nondecreasingDyck_subword_DDD.2.2 7 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h
+  omega
+
+/-! ### DUD: marks at a split valley -/
+
+-- A taller suffix peak starts UU, so the join contributes nothing. A unit peak after a
+-- taller pyramid does contribute, and a string of unit peaks gives overlapping copies.
+example : dyckSubwordCount [D, U, D] [U, D, U, U, D, D] = 0 ∧
+    dyckSubwordCount [D, U, D] [U, U, D, D, U, D] = 1 ∧
+    dyckSubwordCount [D, U, D] [U, D, U, D, U, D] = 2 := by decide
+
+-- The semilength-four distribution is 4 + 6y + 2y² + y³.
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, U, D])).coeff 0 = 4 := by
+  rw [markedCoeff [D, U, D] 4 0 (by decide)]
+  decide +kernel
+
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, U, D])).coeff 1 = 6 := by
+  rw [markedCoeff [D, U, D] 4 1 (by decide)]
+  decide +kernel
+
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, U, D])).coeff 2 = 2 := by
+  rw [markedCoeff [D, U, D] 4 2 (by decide)]
+  decide +kernel
+
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, U, D])).coeff 3 = 1 := by
+  rw [markedCoeff [D, U, D] 4 3 (by decide)]
+  decide +kernel
+
+-- At y = 0 the marked series counts only paths that avoid DUD. Check its x⁴ coefficient
+-- from the bivariate identity against the directly counted earlier coefficients.
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, U, D])).coeff 0 = 4 := by
+  let x : PowerSeries ℤ := PowerSeries.X
+  let evalZero := PowerSeries.map (Polynomial.evalRingHom (0 : ℤ))
+  let t := evalZero (nondecreasingDyckSubwordBivariateGF [D, U, D])
+  have h₀ : (1 - x ^ 2 + x ^ 3 - x * 2) * t = x * (1 - x - x ^ 2) := by
+    simpa [evalZero, t, x, PowerSeries.map_X, PowerSeries.map_C, map_ofNat] using
+      congrArg evalZero nondecreasingDyck_subword_DUD.1
+  have h : t - x * (x * t) + x * (x * (x * t)) - x * (2 * t) = x - x ^ 2 - x ^ 3 := by
+    linear_combination h₀
+  have c (n : ℕ) : PowerSeries.coeff n t =
+      (PowerSeries.coeff n (nondecreasingDyckSubwordBivariateGF [D, U, D])).coeff 0 := by
+    change PowerSeries.coeff n
+      (PowerSeries.map (Polynomial.evalRingHom (0 : ℤ))
+        (nondecreasingDyckSubwordBivariateGF [D, U, D])) = _
+    rw [PowerSeries.coeff_map, Polynomial.coeff_zero_eq_eval_zero]
+    rfl
+  have c₁ : PowerSeries.coeff 1 t = 1 := by
+    rw [c, markedCoeff [D, U, D] 1 0 (by decide)]
+    decide +kernel
+  have c₂ : PowerSeries.coeff 2 t = 1 := by
+    rw [c, markedCoeff [D, U, D] 2 0 (by decide)]
+    decide +kernel
+  have c₃ : PowerSeries.coeff 3 t = 2 := by
+    rw [c, markedCoeff [D, U, D] 3 0 (by decide)]
+    decide +kernel
+  have e := congrArg (PowerSeries.coeff 4) h
+  norm_num [x, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_ofNat_mul,
+    PowerSeries.coeff_X, PowerSeries.coeff_X_pow, c₁, c₂, c₃] at e
+  rw [← c]
+  omega
+
+-- Check the inhomogeneous term at x³ against direct counting, then use the total GF at x⁴.
+example : nondecreasingDyckSubwordTotal [D, U, D] 3 = 4 := by decide +kernel
+
+example : nondecreasingDyckSubwordTotal [D, U, D] 4 = 13 := by
+  let x : PowerSeries ℤ := PowerSeries.X
+  let t := nondecreasingDyckSubwordTotalGF [D, U, D]
+  have h : t - x * (6 * t) + x * (x * (11 * t)) - x * (x * (x * (6 * t))) +
+      x * (x * (x * (x * t))) = x ^ 2 - 2 * x ^ 3 := by
+    linear_combination nondecreasingDyck_subword_DUD.2.1
+  have e := congrArg (PowerSeries.coeff 4) h
+  have h₀ : nondecreasingDyckSubwordTotal [D, U, D] 0 = 0 := by decide +kernel
+  have h₁ : nondecreasingDyckSubwordTotal [D, U, D] 1 = 0 := by decide +kernel
+  have h₂ : nondecreasingDyckSubwordTotal [D, U, D] 2 = 1 := by decide +kernel
+  have h₃ : nondecreasingDyckSubwordTotal [D, U, D] 3 = 4 := by decide +kernel
+  norm_num [x, t, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_ofNat_mul,
+    PowerSeries.coeff_X_pow, nondecreasingDyckSubwordTotalGF, h₀, h₁, h₂, h₃] at e
+  omega
+
+-- Both even-index terms contribute at n = 5. Compare with a direct word count.
+example : nondecreasingDyckSubwordTotal [D, U, D] 5 = 40 := by decide +kernel
+
+example : nondecreasingDyckSubwordTotal [D, U, D] 5 = 40 := by
+  have h := nondecreasingDyck_subword_DUD.2.2 5 (by decide)
   norm_num [Nat.fib, lucasNumber] at h
   omega
