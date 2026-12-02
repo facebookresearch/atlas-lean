@@ -3418,6 +3418,144 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA108129/Statement.lean",
+      "imported_sha256": "3ef8fe8424519e0bc0aced5b801fbd444878550f5db6b06a3c5c29f16fdeba34",
+      "statements": [
+        "OpenConjectures.NumberTheory.OeisA108129.smallestRieselIndex"
+      ],
+      "upstream_code": [
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Isolated/oeis_a108129_conjecture_0.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Isolated/oeis_a108129_conjecture_0.lean",
+          "sha256": "20397bf918675790a16572e9da4f5e4f485e585d66e2193739f547e94e7578d6",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems",
+          "revision": "782ad77ad7dd1182f7b21c1601f9b50a14344a35",
+          "path": "apn/data/oeis/Sources/108129_0297a002.lean",
+          "url": "https://github.com/epoch-research/LeanOpenProblems/blob/782ad77ad7dd1182f7b21c1601f9b50a14344a35/apn/data/oeis/Sources/108129_0297a002.lean",
+          "sha256": "de6a10dd697608254130f9d2a79db3bd3ffd15f4c735a9becc6f925f3edd7ead",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/LeanOpenProblems.txt",
+          "license_file_sha256": "4bbffc4f8ea68b3d546fac6cb9d77a5eace25ae1203f84cba66454551835bbab",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "67338a157bbb8d87e9a349d662f82a868bda6327",
+          "path": "FormalConjectures/OEIS/Auto/108129_0297a002.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/67338a157bbb8d87e9a349d662f82a868bda6327/FormalConjectures/OEIS/Auto/108129_0297a002.lean",
+          "sha256": "de6a10dd697608254130f9d2a79db3bd3ffd15f4c735a9becc6f925f3edd7ead",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.OeisA108129.smallestRieselIndex"
+        ],
+        "sources": [
+          {
+            "citation": "OEIS A108129: complete sequence definition and mathematical comments, with the source index conventions.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS A108129, %C line 11.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS A108129, %C line 12.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS A108129, %C line 13.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS A108129, %C line 14.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS A108129, %O line 28.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "Preserved mathematical-source citation: https://oeis.org/A108129.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Charles R Greathouse IV.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jon E. Schoenfield.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Georg Fischer.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Michael De Vlieger.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Jorge Coveiro.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: T. D. Noe.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Harvey P. Dale.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "OEIS source contributor credit: Herman Jamke.",
+            "url": "https://oeis.org/A108129"
+          },
+          {
+            "citation": "Preserved current source-file mathematical attribution: Jorge Coveiro (2005); Browkin and Schinzel proved the candidate Riesel number; see Charles R Greathouse IV (2018)."
+          },
+          {
+            "citation": "Hans Riesel, Några stora primtal, Elementa 39 (1956), pp. 258-260. (OEIS A108129 bibliography line 15.)"
+          },
+          {
+            "citation": "Jon E. Schoenfield, Table of n, a(n) for n = 1..329 (OEIS A108129 bibliography line 16.) Original OEIS href: /A108129/b108129.txt.",
+            "url": "https://oeis.org/A108129/b108129.txt"
+          },
+          {
+            "citation": "A. Aigner, Folgen der Art ar^n + b, welche nur teilbare Zahlen liefern, Math. Nachr. 23 (1961), pp. 259-264. (Cited in Browkin & Schinzel) (OEIS A108129 bibliography line 17.)",
+            "url": "https://doi.org/10.1002/mana.1961.3210230405"
+          },
+          {
+            "citation": "R. Ballinger & W. Keller, The Riesel Problem: Definition and Status. (OEIS A108129 bibliography line 18.) Original URL: http://www.prothsearch.com/rieselprob.html"
+          },
+          {
+            "citation": "J. Browkin and A. Schinzel, On integers not of the form n-phi(n), Colloq. Math., 68 (1995), pp. 55-58. (OEIS A108129 bibliography line 19.) Original URL: http://matwbn.icm.edu.pl/ksiazki/cm/cm68/cm6817.pdf"
+          },
+          {
+            "citation": "Wilfrid Keller, List of primes k.2^n - 1 for k . (OEIS A108129 bibliography line 20.) Original URL: http://www.prothsearch.com/riesel2.html"
+          },
+          {
+            "citation": "Hans Riesel, Some large prime numbers. Translated from the Swedish original (Några stora primtal, Elementa 39 (1956), pp. 258-260) by Lars Blomberg. (OEIS A108129 bibliography line 21.) Original OEIS href: /A076337/a076337.pdf.",
+            "url": "https://oeis.org/A076337/a076337.pdf"
+          }
+        ],
+        "comparison": "At positive index n the odd multiplier is2n-1, and the helper chooses the least positive exponent making (2n-1)*2^m-1 prime, or minus1 when none exists. The target combines the value at index254602 with absence of that failure at every positive smaller index. The multiplier509203 and the open minimality facet are both represented; cited historical results are not re-established here."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA108866/Statement.lean",
       "imported_sha256": "091f8f51faff67fb6477981bfbe153bd9cb28bb8deea39d5d29228c700a63e2a",
       "statements": [
