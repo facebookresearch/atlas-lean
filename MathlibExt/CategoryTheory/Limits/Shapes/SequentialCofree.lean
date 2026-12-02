@@ -233,6 +233,7 @@ theorem sequentialCofreeTransition_π (F : ℕᵒᵖ ⥤ C) (n : ℕ) (i : Fin (
       (homOfLE (Nat.le_of_lt_succ i.isLt)).op =
       (homOfLE (Nat.le_of_lt_succ i.castSucc.isLt)).op := Subsingleton.elim _ _
   rw [← Category.assoc, ← Functor.map_comp, hf]
+  simpa only [Fin.val_castSucc]
 
 /-- Under the finite-prefix product comparisons, the cofree successor transition is the projection
 dropping the last coordinate. -/
