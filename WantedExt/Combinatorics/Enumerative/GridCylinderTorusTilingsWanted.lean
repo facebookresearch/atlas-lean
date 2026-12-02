@@ -34,7 +34,7 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
-public import MathlibExt.Combinatorics.Enumerative.TorusHalfTurnEnumeration
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
 
 namespace MetaMathlibExt
 
@@ -366,7 +366,6 @@ public theorem_wanted rectangularTorus_r2f_odd {T : Type*} [Fintype T] [Decidabl
 
 -- `squareTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
-
 
 -- The even square-torus half-turn count, `squareTorus_r2_even`, is proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven`.

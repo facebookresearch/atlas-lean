@@ -239,37 +239,6 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
   ∑ a : ZMod n, ∑ b : ZMod m,
     fixedTilingCount (fun c => cellG (c.1 + a, c.2 + b)) σ
 
-/-- **Half-turn fixed tilings for a doubled shift.** On a rectangular torus with positive
-side lengths $n,m$, let the finite set of tile designs have decidable equality and let $\sigma$
-be any permutation of the designs. Filtering all tilings for the half-turn preceded by the
-shift $(2a,2b)$ counts the same number as the unshifted half-turn, with the same $\sigma$.
-Translation by $(a,b)$ conjugates the two cell maps. -/
-public theorem card_filter_cellR2_double_shift {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (a : ZMod n) (b : ZMod m) (σ : Equiv.Perm T) :
-    (Finset.univ.filter fun F : ZMod n × ZMod m → T =>
-      ∀ c : ZMod n × ZMod m, F (-1 - (c.1 + (a + a)), -1 - (c.2 + (b + b))) = σ (F c)).card =
-      fixedTilingCount (cellR2 n m) σ := by
-  let C := ZMod n × ZMod m
-  let φ (c : C) : C := (-1 - (c.1 + (a + a)), -1 - (c.2 + (b + b)))
-  let τ : C ≃ C := Equiv.addRight (a, b)
-  have hcomm (c : C) : τ (φ c) = cellR2 n m (τ c) := by
-    change (-1 - (c.1 + (a + a)) + a, -1 - (c.2 + (b + b)) + b) =
-      (-1 - (c.1 + a), -1 - (c.2 + b))
-    exact Prod.ext (by ring) (by ring)
-  have hpre (c : C) : τ.symm (cellR2 n m (τ c)) = φ c := by
-    rw [← hcomm, Equiv.symm_apply_apply]
-  rw [← Fintype.card_subtype, fixedTilingCount]
-  refine Fintype.card_congr ((τ.arrowCongr (Equiv.refl T)).subtypeEquiv ?_)
-  intro F
-  change (∀ c, F (φ c) = σ (F c)) ↔
-    ∀ c, F (τ.symm (cellR2 n m c)) = σ (F (τ.symm c))
-  constructor
-  · intro h c
-    obtain ⟨d, rfl⟩ := τ.surjective c
-    simpa only [hpre, Equiv.symm_apply_apply] using h d
-  · intro h c
-    simpa only [hpre, Equiv.symm_apply_apply] using h (τ c)
-
 /-- **Rectangular-grid tilings fixed by the identity.** Let $n$ and $m$ be positive integers, let
 $T$ be a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is,
 the identity. Then the number of tilings $F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with

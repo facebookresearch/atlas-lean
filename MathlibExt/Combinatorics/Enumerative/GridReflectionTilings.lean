@@ -51,14 +51,6 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
     (σ : Equiv.Perm T) (k : ℕ) : ℕ :=
   Fintype.card {d : T // (σ ^ k) d = d}
 
-/-- **Computing the number of designs fixed by a permutation.** For a finite type of tile
-designs with decidable equality, the count at exponent one is the cardinality of the finite
-set obtained by retaining precisely the designs fixed by $\sigma$. -/
-public theorem tileFixedCount_one_eq_card_filter {T : Type*} [Fintype T] [DecidableEq T]
-    (σ : Equiv.Perm T) :
-    tileFixedCount σ 1 = (Finset.univ.filter fun d : T => σ d = d).card := by
-  rw [tileFixedCount, pow_one, Fintype.card_subtype]
-
 namespace rectangularGrid_f_even
 
 /-- Restriction to the left half, extended to the right half by reflection. -/
@@ -193,7 +185,7 @@ public theorem rectangularGrid_f_odd {T : Type*} [Fintype T] [DecidableEq T]
       rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, Fintype.card_prod,
         Fintype.card_fin, ZMod.card, Nat.add_sub_cancel, Nat.mul_left_comm m 2 k,
         Nat.mul_div_cancel_left _ (by decide : 0 < 2), Nat.mul_comm m k]
-      rw [tileFixedCount_one_eq_card_filter, Fintype.card_subtype]
+      simp [tileFixedCount]
 
 /-- **Square-grid tilings fixed by the reflection $f$ for odd $n$.** Let $n$ be an odd positive
 integer, let $T$ be a finite set, let $\sigma$ be a permutation of $T$ with $\sigma^2 = 1$, and
