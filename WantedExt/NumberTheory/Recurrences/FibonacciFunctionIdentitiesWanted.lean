@@ -243,29 +243,6 @@ public theorem_wanted alternating_binomial_sum_four_gibonacci_product
         (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
           E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
 
-/-- **Mixed Melham-type sum for two gibonacci sequences.** Let $F_m$ be the Fibonacci numbers
-($F_0 = 0$, $F_1 = 1$, $F_{m+2} = F_{m+1} + F_m$), and let $G, H \colon \mathbb{Z} \to \mathbb{R}$
-satisfy $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$. Then for
-every natural number $n$ and all integers $k$, $r$,
-$$6 \Bigl(\sum_{j=0}^{2n-1} G_{k+j}^2\Bigr) \Bigl(\sum_{j=0}^{2n-1} H_{r+j} G_{k+j}\Bigr)
-= F_{2n}^2 \bigl(H_{r+n-2} G_{k+n-2}^3 + 4 H_{r+n-1} G_{k+n-1}^3 +
-4 H_{r+n} G_{k+n}^3 + H_{r+n+1} G_{k+n+1}^3\bigr).$$
-
-The paper leaves $n$ unquantified; it is taken as a natural number, as in
-Proposition 8.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 33
-(`jis-2024-24.6.2-prop-33`). -/
-public theorem_wanted six_mul_sum_gibonacci_sq_mul_sum_mixed
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (n : ℕ) (k r : ℤ) :
-    6 * (∑ j ∈ Finset.range (2 * n), G (k + j) ^ 2) *
-        (∑ j ∈ Finset.range (2 * n), H (r + j) * G (k + j)) =
-      (Nat.fib (2 * n) : ℝ) ^ 2 *
-        (H (r + n - 2) * G (k + n - 2) ^ 3 + 4 * H (r + n - 1) * G (k + n - 1) ^ 3 +
-          4 * H (r + n) * G (k + n) ^ 3 + H (r + n + 1) * G (k + n + 1) ^ 3)
-
 
 /-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy

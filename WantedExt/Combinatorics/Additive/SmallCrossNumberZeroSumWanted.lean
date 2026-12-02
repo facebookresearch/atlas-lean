@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSum
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumCyclic
 public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumZModTwo
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -38,21 +39,6 @@ Cross Numbers in Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 3
 public theorem_wanted exists_zero_sum_cross_number_le_one {Γ : Type*} [AddCommGroup Γ]
     [Fintype Γ] (g : Fin (Fintype.card Γ) → Γ) :
     ∃ s : Finset (Fin (Fintype.card Γ)), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
-      ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
-
-/-- **Lemke–Kleitman theorem.** For every positive integer $n$, every sequence
-$g_1, \dots, g_n$ of $n$ elements of $\mathbb{Z}/n\mathbb{Z}$ has a nonempty zero-sum
-subsequence with cross number at most one: there is a nonempty set $S \subseteq \{1, \dots, n\}$
-of indices with $\sum_{i \in S} g_i = 0$ and $\sum_{i \in S} 1/\operatorname{ord}(g_i) \le 1$,
-where $\operatorname{ord}(g_i)$ is the additive order of $g_i$. The theorem is due to Lemke and
-Kleitman and to Chung.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small
-Cross Numbers in Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 2
-(`integers-2024-A93-thm-2`). -/
-public theorem_wanted ZMod.exists_zero_sum_cross_number_le_one {n : ℕ} (hn : 0 < n)
-    (g : Fin n → ZMod n) :
-    ∃ s : Finset (Fin n), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
       ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
 
 /-- **Good-sequence probability at length zero.** For every finite abelian group $\Gamma$, the
