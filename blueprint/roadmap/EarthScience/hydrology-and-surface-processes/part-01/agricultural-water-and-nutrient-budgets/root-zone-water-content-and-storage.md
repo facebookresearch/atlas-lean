@@ -63,7 +63,7 @@ The depletion fraction and the linear stress response are model choices, not con
 
 The content-domain assumption implies $0\le S\le S_{sat}$ at the instant being described. It does not prove that a time-evolution law preserves that domain. FAO's daily model constrains $0\le D_r\le\mathrm{TAW}$ in equation (86), corresponding here to $S_{wp}\le S\le S_{fc}$, and assumes excess above field capacity drains within the day. Field capacity is not generally saturation capacity.
 
-The existing [field water budget with capped losses](field-water-budget-with-capped-losses.md) is a different dynamical closure. It is not a transcription of FAO's coefficients, and is not a prerequisite for these definitions. Spatial soil-water transport and estimation of response parameters are graduate continuations.
+The [field water budget with capped losses](field-water-budget-with-capped-losses.md) is a different dynamical closure. It is not a transcription of FAO's coefficients, and is not a prerequisite for these definitions. Spatial soil-water transport and estimation of response parameters are graduate continuations.
 
 ## Depends on
 
@@ -75,4 +75,5 @@ None.
 
 ## Sources
 
+- FAO, [“Soil and water”](https://www.fao.org/4/R4082E/r4082e03.htm), §§2.3.1–2.3.4 and 2.4: equivalent-depth and volumetric moisture content, saturation (all pores filled), field capacity, wilting point and available water. The ordered contents above are the model's fixed-soil domain assumptions; multiplying by $1000Z_r$ gives their storage equivalents.
 - Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998), [*Crop Evapotranspiration*, FAO Irrigation and Drainage Paper 56, Chapter 8](https://www.fao.org/4/x0490e/x0490e0e.htm): “Total available water (TAW)”, (82); “Readily available water (RAW)”, (83) and Table 22; “Water stress coefficient”, (84), printed p. 169; “Soil water balance”, (86)–(87). Storage is the equivalent-depth interpretation of the source's volumetric content; the storage/depletion translations above are elementary rearrangements under the fixed-boundary convention.

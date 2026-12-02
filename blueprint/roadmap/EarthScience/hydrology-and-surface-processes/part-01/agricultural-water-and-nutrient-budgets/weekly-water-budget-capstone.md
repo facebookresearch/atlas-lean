@@ -1,6 +1,6 @@
 # What follows from a week's water budget?
 
-A worked field-accounting exercise: a closed weekly water ledger fixes final storage, but does not fix every intermediate storage or crop yield. Use the existing stock-flow and nutrient-budget results rather than treating this example as a new conservation law.
+A worked field-accounting exercise: a closed weekly water ledger fixes final storage, but does not fix every intermediate storage or crop yield. The stock-flow and nutrient-budget identities supply its accounting principles.
 
 Start from the [undergraduate course guide](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/agricultural-environmental-systems-undergraduate.md) and the [agricultural reading route](README.md). This page is exposition: the numerical data are stipulated teaching inputs, not field observations or fitted crop parameters.
 
@@ -45,7 +45,7 @@ Its irrigation is net infiltrated depth; $CR$ is capillary rise and $DP$ is deep
 
 For fixed field-capacity reference storage $S_{fc}$ and fixed root-zone depth, set $D_{r,i}=S_{fc}-S_i$. Cancelling $S_{fc}$ changes the signs: rainfall and irrigation increase storage but decrease depletion. With $CR=0$, $DP=DR$ and the actual ET loss denoted $ET_a$, summing those daily balances gives the weekly ledger above. Weekly depletion falls by 6 mm; its absolute value is unknown until $S_{fc}$ is specified. If the root-zone boundary or reference changes, this cancellation alone is not the balance for the new volume.
 
-The supplied drainage of 4 mm is **not calculated from FAO equation (88)**. That equation is a daily drainage closure following wetting, under FAO's field-capacity convention. A weekly budget without daily wetting/storage information cannot validate that closure. Likewise, the [existing capped-loss ODE](field-water-budget-with-capped-losses.md) is a different mathematical closure, not FAO's coefficient model.
+The supplied drainage of 4 mm is **not calculated from FAO equation (88)**. That equation is a daily drainage closure following wetting, under FAO's field-capacity convention. A weekly budget without daily wetting/storage information cannot validate that closure. Likewise, the [canonical capped-loss ODE](field-water-budget-with-capped-losses.md) is a different mathematical closure, not FAO's coefficient model.
 
 ## Many periods: cancel the intermediate stocks
 
@@ -68,7 +68,7 @@ S_n=S_0+\sum_{k=0}^{n-1}(P_k+I_k)
 -\sum_{k=0}^{n-1}(ET_{a,k}+RO_k+DR_k).
 $$
 
-For $n=0$ both sums are empty and the identity is $S_0=S_0$. This is the [canonical stock-flow identity](../../../../Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md), specialized to water, with other stock changes zero. It is not a new result to formalize. Aggregating daily data to a week requires **summing amounts**, or integrating rates; inserting a daily rate directly into this equation changes its units.
+For $n=0$ both sums are empty and the identity is $S_0=S_0$. This is the [canonical stock-flow identity](../../../../Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md), specialized to water, with other stock changes zero. Aggregating daily data to a week requires **summing amounts**, or integrating rates; inserting a daily rate directly into this equation changes its units.
 
 ## Conservation is not a feasibility certificate
 
@@ -114,7 +114,7 @@ Spatial soil-water transport needs flux laws and spatial boundary/initial condit
 ## Questions to submit
 
 1. Show both the signed 66 mm calculation and the 85 mm input/output check. Which assumptions make them the same account?
-2. Derive the $n$-period identity and explain the empty-period case. Link the existing stock-flow result.
+2. Derive the $n$-period identity and explain the empty-period case. Link the canonical stock-flow result.
 3. Give an intermediate-stock counterexample and state the prefix bounds that rule it out. What extra information is needed inside a week?
 4. Explain why substituting ETo for the given 12 mm actual ET is not licensed.
 5. Recompute both seasonal yield predictions and list every extra input that the weekly budget did not supply.
