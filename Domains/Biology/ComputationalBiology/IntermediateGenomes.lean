@@ -63,6 +63,11 @@ scenarios through them are built one cycle at a time (`exists_chain`). The count
 diagram along its cycle (`card_chordDiagramOn`) and uses the count of noncrossing perfect
 matchings, `NoncrossingPartition.card_ncMatching`.
 
+In this model a DCJ that cuts two adjacencies on different cycles of `X ∪ B` merges those cycles,
+so every DCJ of an optimal scenario from `A` to `B` acts within one cycle of the current genome
+and `B`, and hence within one `AB`-cycle: the qualifier "independent component" matters only for
+genomes with linear chromosomes, where an optimal DCJ may recombine two paths.
+
 The circular breakpoint graph is taken as given here; adding its telomere vertices to genomes
 with linear chromosomes, and the DCJ distance formula of Bergeron, Mixtacki and Stoye for such
 genomes (`WantedExt.Biology.ComputationalBiology.DCJDistanceWanted.dcj_distance`), are outside
@@ -71,8 +76,9 @@ this file.
 ## References
 
 * P. Feijão, "Reconstruction of ancestral gene orders using intermediate genomes",
-  BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods (circular breakpoint graph, Theorem 1,
-  Lemmas 1–4, Eq. (2)).
+  BMC Bioinformatics 16 (Suppl. 14) (2015) S3: Preliminaries (circular breakpoint graph, DCJ,
+  Eq. (1) on the circular breakpoint graph) and Intermediate genomes (Properties of intermediate
+  genomes: Theorem 1, Lemmas 1–4; Counting intermediate genomes: Eq. (2)).
 -/
 
 @[expose] public section
@@ -91,7 +97,7 @@ in which distinct vertices `u` and `v` are adjacent when `X u = v` or `Y u = v`.
 and `B` on the vertices of their circular breakpoint graph `BP(A, B)` it is `BP(A, B)`, an
 adjacency common to `A` and `B` giving one edge.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries
 (the circular breakpoint graph). -/
 def breakpointGraph (X Y : V → V) : SimpleGraph V :=
   SimpleGraph.fromRel fun u v => X u = v ∨ Y u = v
@@ -155,8 +161,8 @@ and `B`, do not cross: for any two different adjacencies `{x, M x}` and `{y, M y
 `y` on one cycle, `y` and `M y` stay connected once `x` and `M x` are deleted from the breakpoint
 graph, that is, they lie on the same side of the chord `{x, M x}`.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods,
-Theorem 1 (non-crossing chords in the `AB`-cycles). -/
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Intermediate genomes,
+Properties of intermediate genomes (Theorem 1: non-crossing chords in the `AB`-cycles). -/
 def NoncrossingChords (A B M : V → V) : Prop :=
   ∀ x y, M x ≠ x → M y ≠ y → y ≠ x → y ≠ M x → (breakpointGraph A B).Reachable x y →
     (delGraph A B fun u => u = x ∨ u = M x).Reachable y (M y)
@@ -166,8 +172,8 @@ of the breakpoint graph of `A` and `B`, the involution `N` of the vertices pairs
 of `K` among themselves, fixes every other vertex, and its chords do not cross
 (`NoncrossingChords`): a perfect non-crossing chord diagram on `K`.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
-(counting intermediate genomes: non-crossing chords of a cycle). -/
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Intermediate genomes,
+Counting intermediate genomes (non-crossing chords of a cycle). -/
 def IsChordDiagramOn (A B : V → V) (K : (breakpointGraph A B).ConnectedComponent) (N : V → V) :
     Prop :=
   Function.Involutive N ∧
@@ -195,7 +201,7 @@ def dcj (X : V → V) (p r : V) : V → V := fun v =>
 distinct adjacencies `{p, X p}` and `{r, X r}` are removed and their four extremities are joined
 the other way, as `{p, r}` and `{X p, X r}`.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries
 (DCJ on the circular breakpoint graph). -/
 def IsDCJ (X Y : V → V) : Prop :=
   ∃ p r, X p ≠ p ∧ X r ≠ r ∧ p ≠ r ∧ X p ≠ r ∧ Y = dcj X p r
@@ -576,7 +582,8 @@ theorem two_mul_numCycles_self (hY : Function.Involutive Y) (hYf : ∀ v, Y v �
 transforming the genome `X` into the genome `Y`: the least length of a list `l` with
 `X :: l` a chain of DCJs ending at `Y`; it is `0` when no such chain exists.
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods (DCJ distance). -/
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries
+(DCJ distance). -/
 noncomputable def dcjDist (X Y : V → V) : ℕ :=
   sInf {k | ∃ l : List (V → V), (X :: l).IsChain IsDCJ ∧ (X :: l).getLast? = some Y ∧
     l.length = k}
@@ -587,8 +594,8 @@ sorting scenario `A = M₀, M₁, …, M_k = B` of `k = d(A, B)` DCJs (an optima
 which every DCJ acts within one cycle of the breakpoint graph: the four extremities of the two
 adjacencies it cuts lie on one cycle (`IsDCJIn`).
 
-Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods
-(intermediate genomes, independent component scenarios). -/
+Source: P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Intermediate genomes,
+Properties of intermediate genomes (independent component scenarios). -/
 def IsICSIntermediate (A B M : V → V) : Prop :=
   ∃ l : List (V → V), (A :: l).IsChain (IsDCJIn (breakpointGraph A B)) ∧
     (A :: l).getLast? = some B ∧ l.length = dcjDist A B ∧ M ∈ A :: l
@@ -867,10 +874,9 @@ end Walk
 private theorem reachable_map_of {G H : SimpleGraph V} (φ : V → V)
     (hφ : ∀ a b, G.Adj a b → H.Reachable (φ a) (φ b)) {u w : V} (h : G.Reachable u w) :
     H.Reachable (φ u) (φ w) := by
-  obtain ⟨wk⟩ := h
-  induction wk with
-  | nil => rfl
-  | cons hab _ ih => exact (hφ _ _ hab).trans ih
+  rw [reachable_iff_reflTransGen] at h ⊢
+  exact Relation.ReflTransGen.lift' φ (fun a b hab => (reachable_iff_reflTransGen _ _).1
+    (hφ a b hab)) u w h
 
 theorem delGraph_false (X Y : V → V) : delGraph X Y (fun _ => False) = breakpointGraph X Y := by
   ext u v
@@ -1369,9 +1375,9 @@ end Small
 -- of `M` do not cross (Feijão 2015, Lemmas 2 and 3). The proof contracts a chord of `M` that is
 -- an adjacency of `A` or `B` by one DCJ on the other genome, which keeps both sides of the
 -- inequality balanced; if there is none, `M` crosses and the inequality is strict.
-theorem cycle_inequality [Finite V] : ∀ (m : ℕ) (A B M : V → V), Function.Involutive A →
-    (∀ v, A v ≠ v) → Function.Involutive B → (∀ v, B v ≠ v) → Function.Involutive M →
-    (∀ v, M v ≠ v) → (∀ v, (breakpointGraph A B).Reachable v (M v)) →
+private theorem cycle_inequality_aux [Finite V] : ∀ (m : ℕ) (A B M : V → V),
+    Function.Involutive A → (∀ v, A v ≠ v) → Function.Involutive B → (∀ v, B v ≠ v) →
+    Function.Involutive M → (∀ v, M v ≠ v) → (∀ v, (breakpointGraph A B).Reachable v (M v)) →
     Nat.card V - 2 * numCycles A B = m →
     2 * (numCycles A M + numCycles M B) ≤ Nat.card V + 2 * numCycles A B ∧
       (2 * (numCycles A M + numCycles M B) = Nat.card V + 2 * numCycles A B ↔
@@ -1474,6 +1480,18 @@ theorem cycle_inequality [Finite V] : ∀ (m : ℕ) (A B M : V → V), Function.
   · exact hp2 (hb p h)
   · exact hp2 (hc p h)
 
+-- The cycle inequality: for a genome `M` covering all vertices whose adjacencies lie within
+-- cycles of `A ∪ B`, `c(A, M) + c(M, B) ≤ n + c(A, B)`, with equality exactly when the chords of
+-- `M` do not cross.
+theorem cycle_inequality [Finite V] {A B M : V → V} (hA : Function.Involutive A)
+    (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
+    (hM : Function.Involutive M) (hMf : ∀ v, M v ≠ v)
+    (hin : ∀ v, (breakpointGraph A B).Reachable v (M v)) :
+    2 * (numCycles A M + numCycles M B) ≤ Nat.card V + 2 * numCycles A B ∧
+      (2 * (numCycles A M + numCycles M B) = Nat.card V + 2 * numCycles A B ↔
+        NoncrossingChords A B M) :=
+  cycle_inequality_aux _ A B M hA hAf hB hBf hM hMf hin rfl
+
 /-! ### Intermediate genomes -/
 
 section Intermediate
@@ -1569,7 +1587,7 @@ theorem isICSIntermediate_iff [Finite V] {A B M : V → V} (hA : Function.Involu
   constructor
   · rintro ⟨l, hc, hl, hlen, hMl⟩
     obtain ⟨-, hMf, hin⟩ := chain_props _ l A hA hAf hAH hc M hMl
-    have hineq := cycle_inequality _ A B M hA hAf hB hBf hM hMf hin rfl
+    have hineq := cycle_inequality hA hAf hB hBf hM hMf hin
     obtain ⟨l₁, l₂, h1, h2, h3, h4, h5⟩ := chain_split l A hc hl hMl
     have e1 := numCycles_self_le_of_chain hM l₁ A hA (h1.imp fun _ _ h => h.isDCJ) h2
     have e2 := numCycles_self_le_of_chain hB l₂ M hM (h3.imp fun _ _ h => h.isDCJ) h4
@@ -1577,7 +1595,7 @@ theorem isICSIntermediate_iff [Finite V] {A B M : V → V} (hA : Function.Involu
     refine ⟨hMf, hin, hineq.2.1 ?_⟩
     omega
   · rintro ⟨hMf, hin, hNC⟩
-    have hineq := (cycle_inequality _ A B M hA hAf hB hBf hM hMf hin rfl).2.2 hNC
+    have hineq := (cycle_inequality hA hAf hB hBf hM hMf hin).2.2 hNC
     have hMM := two_mul_numCycles_self hM hMf
     have hAM := numCycles_le_numCycles_self A M
     have hMB := numCycles_le_numCycles_self M B
@@ -2023,7 +2041,8 @@ one. Write `|V| = 2n`, and `c` for the number of connected components of `BP(A, 
   `AB`-cycles `K`.
 
 Source: P. Feijão, "Reconstruction of ancestral gene orders using intermediate genomes",
-BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Methods (Theorem 1, Lemmas 1–4, Eq. (2)). -/
+BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries (Eq. (1) on the circular breakpoint
+graph); Intermediate genomes (Theorem 1, Lemmas 1–4, Eq. (2)). -/
 theorem intermediate_genomes_noncrossing [Fintype V] {A B : V → V} (hA : Function.Involutive A)
     (hAf : ∀ v, A v ≠ v) (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v) :
     dcjDist A B = Fintype.card V / 2 - Nat.card (breakpointGraph A B).ConnectedComponent ∧
