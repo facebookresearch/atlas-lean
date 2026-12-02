@@ -1,16 +1,14 @@
 # Miquel point of four lines
 
-Let $\ell_1, \ell_2, \ell_3, \ell_4$ be four lines in the Euclidean plane, no two parallel and no three through a common point, and for $i \ne j$ let $P_{ij} = P_{ji}$ be the intersection point of $\ell_i$ and $\ell_j$. The six points $P_{ij}$ are pairwise distinct. For each three indices $i < j < k$ the points $P_{ij}$, $P_{ik}$, $P_{jk}$ are the vertices of a nondegenerate triangle; let $\Gamma_{ijk}$ be its circumcircle. Then the four circles $\Gamma_{123}$, $\Gamma_{124}$, $\Gamma_{134}$ and $\Gamma_{234}$ pass through a common point, the *Miquel point* of the four lines.
+Let $\ell_1, \ell_2, \ell_3, \ell_4$ be four distinct lines in the Euclidean plane $\mathbb{R}^2$, and for $i \ne j$ let $P_{ij} = P_{ji}$ be a point of both $\ell_i$ and $\ell_j$, such that the six points $P_{ij}$ are pairwise distinct. For each three indices $i < j < k$ the points $P_{ij}$, $P_{ik}$, $P_{jk}$ are the vertices of a nondegenerate triangle; let $\Gamma_{ijk}$ be its circumcircle. Then the four circles $\Gamma_{123}$, $\Gamma_{124}$, $\Gamma_{134}$ and $\Gamma_{234}$ pass through exactly one common point, the *Miquel point* of the four lines.
 
-Proof sketch: apply Miquel's theorem to the triangle $P_{12} P_{13} P_{23}$ of the lines $\ell_1, \ell_2, \ell_3$, cut by $\ell_4$ at $P_{14}$, $P_{24}$, $P_{34}$: the circles $\Gamma_{124}$, $\Gamma_{134}$, $\Gamma_{234}$ have a common point. Apply it again to the triangle of $\ell_1, \ell_2, \ell_4$, cut by $\ell_3$: $\Gamma_{123}$, $\Gamma_{134}$, $\Gamma_{234}$ have a common point. Neither common point is $P_{34}$, since $P_{34}$, $P_{14}$, $P_{24}$ lie on $\ell_4$ and $P_{34}$, $P_{13}$, $P_{23}$ on $\ell_3$, and a circle meets a line in at most two points; so both are the second common point of $\Gamma_{134}$ and $\Gamma_{234}$, which meet at $P_{34}$ and in at most one other point.
+## Remarks
 
-## Depends on
+Four distinct lines have six pairwise distinct intersection points exactly when no two of them are parallel and no three pass through a common point; such lines are in general position, and with their six points of intersection they form a complete quadrilateral (Johnson, §89, p. 61, and §196). $P_{ij}$ is then the intersection point of $\ell_i$ and $\ell_j$.
 
-None among the pages; the four lines, their intersection points and the circumcircles are defined in the statement.
+## Proof sketch
 
-## Proof depends on
-
-- [Miquel's theorem](../../circles-and-conics/miquel-theorem.md): applied twice, as in the proof sketch.
+Apply Miquel's theorem to the triangle $P_{12} P_{13} P_{23}$ of the lines $\ell_1, \ell_2, \ell_3$, cut by $\ell_4$ at $P_{14}$, $P_{24}$, $P_{34}$: the circles $\Gamma_{124}$, $\Gamma_{134}$, $\Gamma_{234}$ have a common point. Apply it again to the triangle of $\ell_1, \ell_2, \ell_4$, cut by $\ell_3$: $\Gamma_{123}$, $\Gamma_{134}$, $\Gamma_{234}$ have a common point. Neither common point is $P_{34}$, since $P_{34}$, $P_{14}$, $P_{24}$ lie on $\ell_4$ and $P_{34}$, $P_{13}$, $P_{23}$ on $\ell_3$, and a circle meets a line in at most two points; so both are the second common point of $\Gamma_{134}$ and $\Gamma_{234}$, which meet at $P_{34}$ and in at most one other point.
 
 ## Related results
 
