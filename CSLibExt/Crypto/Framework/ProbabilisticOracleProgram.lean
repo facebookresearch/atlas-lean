@@ -17,9 +17,10 @@ public import CSLibExt.Crypto.Framework.Monadic
 The existing free monad over `WithSample Smp P` supplies the syntax and sequencing. We interpret
 it against a probabilistic handler whose next state can depend on the current state, query and
 answer. The private sampling operations leave that state unchanged. `uniformFinFamily` supplies
-the private draws of the blueprint, one for each strictly positive size. The interpreter also
-works with other sampling families and with well-founded trees of infinite branching; it makes
-no claim of a uniform depth bound for such trees.
+uniform private draws of every positive size, and `uniformThen` constructs a draw and continuation.
+`FiniteTree` identifies the finite-tree fragment: only response types at actual operation nodes
+need to be finite, not every response type of the interface. The interpreter also handles
+well-founded trees with infinite branching.
 
 ## References
 
@@ -46,6 +47,56 @@ noncomputable abbrev uniformFinFamily : SampleFam.{u} :=
     fun n => uniformOfFintype (ULift.{u} (Fin (n.down + 1)))⟩
 
 variable {Smp : SampleFam.{u}} {P : PFunctor.{u, u}} {σ : Type v} {X : Type w}
+
+/-- **Numbered private draw.** Construct a sampling node for a uniform draw from `Fin (n + 1)`
+and pass its result to `k`. The lift to the interface universe is internal to the operation. -/
+noncomputable def uniformThen (n : ℕ) (k : Fin (n + 1) → (WithSample uniformFinFamily P).FreeM X) :
+    (WithSample uniformFinFamily P).FreeM X :=
+  sampleThen (Smp := uniformFinFamily) ⟨n⟩ fun b => k b.down
+
+/-- **Finite probabilistic oracle tree.** A return is finite; an operation node is finite if
+its response type is finite and each response has a finite continuation. Only the response
+types at nodes of the program are constrained, including on branches a particular handler
+never takes. With `uniformFinFamily` all sampling nodes have finite response types. -/
+inductive FiniteTree : (WithSample Smp P).FreeM X → Prop
+  | pure (x : X) : FiniteTree (pure x)
+  | node (a : (WithSample Smp P).A) (k : (WithSample Smp P).B a → (WithSample Smp P).FreeM X)
+      (hfinite : Finite ((WithSample Smp P).B a)) (hk : ∀ r, FiniteTree (k r)) :
+      FiniteTree (.liftBind a k)
+
+/-- **Finite query node.** Finiteness only requires the response type of the query being made
+and the finiteness of its continuations. -/
+theorem FiniteTree.queryThen (q : P.A) [Finite (P.B q)]
+    {k : P.B q → (WithSample Smp P).FreeM X} (hk : ∀ r, FiniteTree (k r)) :
+    FiniteTree (Framework.queryThen q k) :=
+  .node (.inr q) k ‹Finite (P.B q)› hk
+
+/-- **Finite query nodes have finite response types.** This concerns the particular query `q`,
+independently of the handler and the support of its response distribution. -/
+theorem FiniteTree.finite_response_of_queryThen (q : P.A)
+    {k : P.B q → (WithSample Smp P).FreeM X} (hc : FiniteTree (Framework.queryThen q k)) :
+    Finite (P.B q) := by
+  unfold Framework.queryThen at hc
+  cases hc with
+  | node _ _ hf _ => exact hf
+
+/-- **Finite numbered draw.** A private uniform draw has finitely many branches, so its tree
+is finite if each of the numbered continuations is finite. -/
+theorem FiniteTree.uniformThen (n : ℕ)
+    {k : Fin (n + 1) → (WithSample uniformFinFamily P).FreeM X}
+    (hk : ∀ r, FiniteTree (k r)) : FiniteTree (Framework.uniformThen n k) := by
+  change FiniteTree (.liftBind (Sum.inl (ULift.up n))
+    (fun r : ULift.{u} (Fin (n + 1)) => k r.down))
+  exact .node _ _ (inferInstanceAs (Finite (ULift.{u} (Fin (n + 1))))) (fun r => hk r.down)
+
+/-- **Sequencing finite trees.** Replacing the return leaves of a finite tree by finite
+continuation trees preserves finiteness. -/
+theorem FiniteTree.bind {Y : Type*} {c : (WithSample Smp P).FreeM X}
+    (hc : FiniteTree c) {k : X → (WithSample Smp P).FreeM Y} (hk : ∀ x, FiniteTree (k x)) :
+    FiniteTree (c.bind k) := by
+  induction hc with
+  | pure x => exact hk x
+  | node a f hf _ ih => exact .node a (fun r => (f r).bind k) hf ih
 
 /-- **Running a probabilistic oracle program.** Given a dependent oracle interface `P`, a private
 sampling family `Smp` and a handler `h` returning a distribution of the answer and next state,
@@ -75,13 +126,15 @@ change its state before running the continuation. -/
       (Smp.dist i).bind fun x => runProbabilisticOracle h (k x) s := rfl
 
 /-- **Uniform draw.** A numbered private draw uses the uniform mass function on `Fin (n + 1)`
-(lifted to the interface universe) and leaves the handler state unchanged before `k` runs. -/
+and leaves the handler state unchanged before `k` runs. -/
 theorem runProbabilisticOracle_uniform (n : ℕ)
-    (k : ULift.{u} (Fin (n + 1)) → (WithSample uniformFinFamily P).FreeM X) (s : σ) :
-    runProbabilisticOracle h (sampleThen (Smp := uniformFinFamily) ⟨n⟩ k) s =
-      (uniformOfFintype (ULift.{u} (Fin (n + 1)))).bind fun x =>
-        runProbabilisticOracle h (k x) s :=
-  runProbabilisticOracle_sampleThen (Smp := uniformFinFamily) h ⟨n⟩ k s
+    (k : Fin (n + 1) → (WithSample uniformFinFamily P).FreeM X) (s : σ) :
+    runProbabilisticOracle h (uniformThen n k) s =
+      (uniformOfFintype (Fin (n + 1))).bind fun x => runProbabilisticOracle h (k x) s := by
+  rw [uniformThen, runProbabilisticOracle_sampleThen,
+    ← uniformOfFintype_map_equiv (Equiv.ulift : ULift.{u} (Fin (n + 1)) ≃ Fin (n + 1)),
+    PMF.bind_map]
+  rfl
 
 /-- **Oracle query.** The continuation uses the handler's sampled answer and updated state. -/
 @[simp] theorem runProbabilisticOracle_queryThen (q : P.A)
