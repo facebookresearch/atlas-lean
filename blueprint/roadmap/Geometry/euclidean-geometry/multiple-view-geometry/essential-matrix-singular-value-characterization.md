@@ -23,12 +23,13 @@ The condition $\sigma > 0$ excludes the zero matrix. The zero matrix has singula
 
 - [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 - [Fundamental matrix of two projective cameras](fundamental-matrix.md)
+- [Mul Vec cross mul Vec of mem orthogonal Group](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
 
-## Expansion
+## Proof sketch
 
 For the forward direction, put $S=[t]_\times$. Then $E E^{\mathsf T}=S S^{\mathsf T}=\|t\|^2 I-tt^{\mathsf T}$ by the vector triple product. This matrix vanishes on $t$ and is multiplication by $\|t\|^2$ on its orthogonal complement. Thus the singular values are $\|t\|,\|t\|,0$.
 
-For the converse, write $E=\sigma U D V^{\mathsf T}$ with $D=\operatorname{diag}(1,1,0)$. Choose $U,V\in SO(3)$ by changing the sign of each third column if needed; the zero singular value leaves $E$ unchanged. Let $e_3=(0,0,1)^{\mathsf T}$, $J=[e_3]_\times$, and take $W$ to be the rotation by $+\pi/2$ around $e_3$. Then $J W^{\mathsf T}=D$. With $t=\sigma Ue_3$ and $R=U W^{\mathsf T} V^{\mathsf T}$, rotation equivariance gives $[t]_\times R=\sigma U J W^{\mathsf T} V^{\mathsf T}=E$.
+For the converse, write $E=\sigma U D V^{\mathsf T}$ with $D=\operatorname{diag}(1,1,0)$. Choose $U,V\in SO(3)$ by changing the sign of each third column if needed; the zero singular value leaves $E$ unchanged. Let $e_3=(0,0,1)^{\mathsf T}$, $J=[e_3]_\times$, and take $W$ to be the rotation by $+\pi/2$ around $e_3$. Then $J W^{\mathsf T}=D$. With $t=\sigma Ue_3$ and $R=U W^{\mathsf T} V^{\mathsf T}$, rotation equivariance, $[Ua]_\times = U[a]_\times U^{\mathsf T}$ for $U \in SO(3)$ (the case $\det U = 1$ of $(Ua) \times (Ub) = \det U \cdot U(a \times b)$), gives $[t]_\times R=\sigma U J W^{\mathsf T} V^{\mathsf T}=E$.
 
 ## Sources
 
