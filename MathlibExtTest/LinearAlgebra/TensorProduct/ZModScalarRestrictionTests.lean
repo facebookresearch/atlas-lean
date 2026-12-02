@@ -14,6 +14,7 @@ module
 public import MathlibExt.LinearAlgebra.TensorProduct.CompatibleSMulNaturality
 public import MathlibExt.LinearAlgebra.TensorProduct.KilledBy
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Module.ULift
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public meta import Mathlib.Tactic.NormNum
@@ -43,7 +44,7 @@ universe u v w
 private instance instCompatibleIntResidue (n : ℕ) (M : Type u) (N : Type v)
     [AddCommGroup M] [AddCommGroup N] [Module (ZMod n) M] [Module (ZMod n) N] :
     TensorProduct.CompatibleSMul ℤ (ZMod n) M N :=
-  TensorProduct.CompatibleSMul.of_algebraMap_surjective (ZMod.intCast_surjective)
+  TensorProduct.CompatibleSMul.of_algebraMap_surjective M N (ZMod.intCast_surjective)
 
 private instance instCompatibleIntLiftedResidue (n : ℕ) (M : Type u) (N : Type v)
     [AddCommGroup M] [AddCommGroup N]
@@ -95,7 +96,7 @@ example : (4 : ℕ) • (x ⊗ₜ[ℤ] y : L ⊗[ℤ] N) = 0 := by
   intro m
   apply ULift.ext
   change (4 : ℕ) • m.down = 0
-  rw [nsmul_eq_mul, show (4 : R) = 0 by decide, zero_mul]
+  rw [nsmul_eq_mul, Nat.cast_ofNat, show (4 : R) = 0 by decide, zero_mul]
 
 example : forward.symm (x ⊗ₜ[R] y) = x ⊗ₜ[ℤ] y := by
   rfl
@@ -124,7 +125,13 @@ private theorem naturality : top = bottom := by
   have hvalue : TensorProduct.map (f.restrictScalars ℤ) (g.restrictScalars ℤ) z =
       TensorProduct.equivOfCompatibleSMul ℤ R ℤ L' N'
         (TensorProduct.map f g (forward z)) := by
-    simpa only [LinearMap.comp_apply, forward, LinearEquiv.apply_symm_apply] using hn
+    let e := TensorProduct.equivOfCompatibleSMul ℤ R ℤ L N
+    have he : e (forward z) = z := e.apply_symm_apply z
+    change TensorProduct.map (f.restrictScalars ℤ) (g.restrictScalars ℤ)
+        (e (forward z)) = TensorProduct.equivOfCompatibleSMul ℤ R ℤ L' N'
+          (TensorProduct.map f g (forward z)) at hn
+    exact (congrArg (fun x =>
+      TensorProduct.map (f.restrictScalars ℤ) (g.restrictScalars ℤ) x) he).symm.trans hn
   change TensorProduct.equivOfCompatibleSMul ℤ R ℤ L' N'
       (TensorProduct.map f g (forward z)) =
     TensorProduct.equivOfCompatibleSMul ℤ R ℤ L' N'
@@ -176,9 +183,14 @@ private instance instResidueZeroIntegerModule : Module (ZMod 0) ℤ :=
 
 example :
     (TensorProduct.lid ℤ ℤ)
-      ((TensorProduct.equivOfCompatibleSMul ℤ (ZMod 0) ℤ ℤ ℤ).symm
-        ((5 : ℤ) ⊗ₜ[ℤ] (7 : ℤ))) = 35 := by
-  change (5 : ℤ) * 7 = 35
-  norm_num
+      (TensorProduct.equivOfCompatibleSMul ℤ (ZMod 0) ℤ ℤ ℤ
+        ((TensorProduct.equivOfCompatibleSMul ℤ (ZMod 0) ℤ ℤ ℤ).symm
+          ((5 : ℤ) ⊗ₜ[ℤ] (7 : ℤ)))) = 35 := by
+  have h := (TensorProduct.equivOfCompatibleSMul ℤ (ZMod 0) ℤ ℤ ℤ).apply_symm_apply
+    ((5 : ℤ) ⊗ₜ[ℤ] (7 : ℤ))
+  have hv : (TensorProduct.lid ℤ ℤ) ((5 : ℤ) ⊗ₜ[ℤ] (7 : ℤ)) = 35 := by
+    change (5 : ℤ) * 7 = 35
+    norm_num
+  exact (congrArg (TensorProduct.lid ℤ ℤ) h).trans hv
 
 end ZModScalarRestrictionTests

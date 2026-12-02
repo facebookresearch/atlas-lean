@@ -70,7 +70,7 @@ private def detector : M ⊗[ℤ] N →ₗ[ℤ] D :=
 
 private theorem rawIntegerClass_value : detector rawIntegerClass = 3 := by
   change residue8 (1 : R) * residue12 (3 : ZMod 12) = 3
-  norm_num
+  decide
 
 private theorem rawIntegerClass_ne_zero : rawIntegerClass ≠ 0 := by
   intro h
@@ -114,7 +114,7 @@ private def bottom : P →ₗ[ℤ] M ⊗[ℤ] N :=
 
 private theorem mappedIntegerClass_value : detector mappedIntegerClass = 2 := by
   change residue8 ((2 : R) * 1) * residue12 ((3 : ZMod 12) * 3) = 2
-  norm_num
+  decide
 
 private theorem top_rawMixedClass : top rawMixedClass = mappedIntegerClass := by
   change comparison (mixedCoefficientMap rawMixedClass) = mappedIntegerClass
@@ -125,7 +125,9 @@ private theorem top_rawMixedClass : top rawMixedClass = mappedIntegerClass := by
 private theorem bottom_rawMixedClass : bottom rawMixedClass = mappedIntegerClass := by
   change integerCoefficientMap (comparison rawMixedClass) = mappedIntegerClass
   rw [comparison_rawMixedClass]
-  simpa only [integerCoefficientMap, rawIntegerClass, mappedIntegerClass, TensorProduct.map_tmul]
+  change TensorProduct.map (f.restrictScalars ℤ) (g.restrictScalars ℤ)
+    (m ⊗ₜ[ℤ] n) = f m ⊗ₜ[ℤ] g n
+  exact TensorProduct.map_tmul (f.restrictScalars ℤ) (g.restrictScalars ℤ) m n
 
 /-- Both concrete routes agree as actual tensor classes, before applying the detector. -/
 example : top rawMixedClass = bottom rawMixedClass := by
