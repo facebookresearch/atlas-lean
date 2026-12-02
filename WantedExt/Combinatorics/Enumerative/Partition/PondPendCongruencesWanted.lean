@@ -217,19 +217,6 @@ public theorem_wanted f3_cube_div_f1_sub :
       - X * 𝔣 1 * 𝔣 2 ^ 2 * 𝔣 12 ^ 4 =
       𝔣 1 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
 
-/-- **Generating function for POND partitions.** Let $\mathrm{pond}(n)$ be the number of POND
-partitions of $n$, and let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series
-in $q$, $f_2^2 f_3 f_{12} \sum_{n \ge 0} \mathrm{pond}(n) q^n = f_4 f_6^2$. This is the identity
-$\sum_{n \ge 0} \mathrm{pond}(n) q^n = f_4 f_6^2 / (f_2^2 f_3 f_{12})$ with the denominator
-cleared.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 17
-(`jis-2024-24.4.7-thm-17`). -/
-public theorem_wanted pondCount_generatingFunction :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 12 * (PowerSeries.mk fun n => (pondCount n : ℤ)) =
-      𝔣 4 * 𝔣 6 ^ 2
-
 end
 
 end MetaMathlibExt
