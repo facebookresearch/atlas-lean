@@ -72,60 +72,60 @@ section Definitions
 
 variable [DecidableEq E]
 
-/-- **Fusion, fission and block-interchange events on circular genomes.** A genome whose genes
-form a set `E` is a permutation of `E`, whose cycles, fixed points included, are its chromosomes.
-`IsEvent k α β` says that one event of kind `k` transforms `α` into `β`:
-
-* a fusion: `β = swap x y * α` with `x` and `y` on different chromosomes of `α`;
-* a fission: `β = swap x y * α` with `x ≠ y` on the same chromosome of `α`;
-* a block-interchange: `β = swap u v * swap x y * α` with `x ≠ y` and `u`, `v` on the chromosome
-  of `x` and `y` in `α`, such that `u` and `v` lie on different chromosomes of `swap x y * α`.
-
-Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
-rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
-Methods (the permutation model of J. Meidanis and Z. Dias, and the block-interchange as two 2-cycles
-of Y. C. Lin, C. L. Lu, H.-Y. Chang and C. Y. Tang). -/
+-- **Fusion, fission and block-interchange events on circular genomes.** A genome whose genes form a
+-- set `E` is a permutation of `E`, whose cycles, fixed points included, are its chromosomes.
+-- `IsEvent k α β` says that one event of kind `k` transforms `α` into `β`:
+--
+-- * a fusion: `β = swap x y * α` with `x` and `y` on different chromosomes of `α`;
+-- * a fission: `β = swap x y * α` with `x ≠ y` on the same chromosome of `α`;
+-- * a block-interchange: `β = swap u v * swap x y * α` with `x ≠ y` and `u`, `v` on the chromosome
+--   of `x` and `y` in `α`, such that `u` and `v` lie on different chromosomes of `swap x y * α`.
+--
+-- Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
+-- rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
+-- Methods (the permutation model of J. Meidanis and Z. Dias, and the block-interchange as two
+-- 2-cycles of Y. C. Lin, C. L. Lu, H.-Y. Chang and C. Y. Tang).
 def IsEvent : EventKind → Perm E → Perm E → Prop
   | .fusion, α, β => ∃ x y, ¬ α.SameCycle x y ∧ β = swap x y * α
   | .fission, α, β => ∃ x y, x ≠ y ∧ α.SameCycle x y ∧ β = swap x y * α
   | .blockInterchange, α, β => ∃ x y u v, x ≠ y ∧ α.SameCycle x y ∧ α.SameCycle x u ∧
       α.SameCycle x v ∧ ¬ (swap x y * α).SameCycle u v ∧ β = swap u v * swap x y * α
 
-/-- **Fusion, fission and block-interchange scenarios.** A scenario is a list of steps `(k, γ)`,
-each an event of kind `k` that produces the genome `γ`. `IsScenario α steps β` says that the steps,
-in order, transform the genome `α` into the genome `β`: the first step is an event `IsEvent k α γ`
-from `α`, each later step is an event from the genome the previous one produced, and the last one
-produces `β`; the empty list transforms every genome into itself.
-
-Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
-rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
-Methods (series of events). -/
+-- **Fusion, fission and block-interchange scenarios.** A scenario is a list of steps `(k, γ)`, each
+-- an event of kind `k` that produces the genome `γ`. `IsScenario α steps β` says that the steps, in
+-- order, transform the genome `α` into the genome `β`: the first step is an event `IsEvent k α γ`
+-- from `α`, each later step is an event from the genome the previous one produced, and the last one
+-- produces `β`; the empty list transforms every genome into itself.
+--
+-- Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
+-- rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
+-- Methods (series of events).
 inductive IsScenario : Perm E → List (EventKind × Perm E) → Perm E → Prop
   | nil (α : Perm E) : IsScenario α [] α
   | cons {α β γ : Perm E} {k : EventKind} {steps : List (EventKind × Perm E)} :
       IsEvent k α β → IsScenario β steps γ → IsScenario α ((k, β) :: steps) γ
 
-/-- **Fusion, fission and block-interchange distance of circular genomes.** For genomes `α` and
-`β` on the same genes, `distance α β` is the least length of a scenario transforming `α` into `β`
-(`IsScenario`): the minimum number of fusions, fissions and block-interchanges transforming `α`
-into `β` (the infimum of a set of natural numbers, `0` if it were empty).
-
-Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
-rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
-section "Optimal scenario in canonical order" (the distance `d`). -/
+-- **Fusion, fission and block-interchange distance of circular genomes.** For genomes `α` and `β`
+-- on the same genes, `distance α β` is the least length of a scenario transforming `α` into `β`
+-- (`IsScenario`): the minimum number of fusions, fissions and block-interchanges transforming `α`
+-- into `β` (the infimum of a set of natural numbers, `0` if it were empty).
+--
+-- Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
+-- rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
+-- section "Optimal scenario in canonical order" (the distance `d`).
 noncomputable def distance (α β : Perm E) : ℕ :=
   sInf {m | ∃ steps : List (EventKind × Perm E), IsScenario α steps β ∧ steps.length = m}
 
 end Definitions
 
-/-- **Chromosome graph of two circular genomes.** For genomes `α` and `β` on the same genes, the
-bipartite graph whose vertices are the chromosomes of `α` (the classes of `SameCycle α`) and those
-of `β`, a chromosome of `α` being adjacent to a chromosome of `β` when they share a gene, and no
-two chromosomes of the same genome being adjacent.
-
-Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
-rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
-section "Algorithm" (the graph `G(α, I)`). -/
+-- **Chromosome graph of two circular genomes.** For genomes `α` and `β` on the same genes, the
+-- bipartite graph whose vertices are the chromosomes of `α` (the classes of `SameCycle α`) and
+-- those of `β`, a chromosome of `α` being adjacent to a chromosome of `β` when they share a gene,
+-- and no two chromosomes of the same genome being adjacent.
+--
+-- Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
+-- rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
+-- section "Algorithm" (the graph `G(α, I)`).
 def chromosomeGraph (α β : Perm E) :
     SimpleGraph (Quotient (SameCycle.setoid α) ⊕ Quotient (SameCycle.setoid β)) :=
   SimpleGraph.fromRel fun a b =>
@@ -551,24 +551,24 @@ def blockInterchangeSteps (genes : List E) (β : Perm E) : ℕ → Perm E → Li
         (swap u v * (swap x ((β * α⁻¹) x) * α)) ::
           blockInterchangeSteps genes β k (swap u v * (swap x ((β * α⁻¹) x) * α))
 
-/-- **Canonical fusion, fission and block-interchange scenario.** For a list `genes` of genes
-and genomes `α` and `β`, the list of steps `(k, γ)` (as in `IsScenario`, each with the genome `γ`
-it produces) computed as follows. Starting from `α`, at most `card E` times and while there is
-one, take the first pair `(x, y)` of `genes × genes`, in the order of their positions, with `x` and
-`y` on one cycle of `β * α⁻¹` but on different chromosomes of the current genome `α`, and fuse
-along it: `α ↦ swap x y * α`; let `α'` be the last genome. Do the same from `β` towards `α'`, which
-gives a genome `β'` and fusions from `β` to `β'`, read backwards as fissions from `β'` to `β`.
-Then, starting from `α'`, at most `card E` times and while `genes` holds a gene moved by
-`β' * α⁻¹`, where `α` is the current genome: take the first such gene `x`, split along `x` and
-`y = (β' * α⁻¹) x`, `σ = swap x y * α`, take the first pair `(u, v)` with `u` and `v` on one
-cycle of `β' * σ⁻¹` but on different chromosomes of `σ` (stopping if there is none), and apply the
-block-interchange `α ↦ swap u v * σ`. The steps are the fusions, then the block-interchanges, then
-the fissions.
-
-Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
-rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
-Algorithm Sorting-by-ffbi, here run on the whole genome rather than on each connected component of
-`G(α, I)`, with the pairs of genes found by search rather than with disjoint sets. -/
+-- **Canonical fusion, fission and block-interchange scenario.** For a list `genes` of genes and
+-- genomes `α` and `β`, the list of steps `(k, γ)` (as in `IsScenario`, each with the genome `γ` it
+-- produces) computed as follows. Starting from `α`, at most `card E` times and while there is one,
+-- take the first pair `(x, y)` of `genes × genes`, in the order of their positions, with `x` and
+-- `y` on one cycle of `β * α⁻¹` but on different chromosomes of the current genome `α`, and fuse
+-- along it: `α ↦ swap x y * α`; let `α'` be the last genome. Do the same from `β` towards `α'`,
+-- which gives a genome `β'` and fusions from `β` to `β'`, read backwards as fissions from `β'` to
+-- `β`. Then, starting from `α'`, at most `card E` times and while `genes` holds a gene moved by `β'
+-- * α⁻¹`, where `α` is the current genome: take the first such gene `x`, split along `x` and `y =
+-- (β' * α⁻¹) x`, `σ = swap x y * α`, take the first pair `(u, v)` with `u` and `v` on one cycle of
+-- `β' * σ⁻¹` but on different chromosomes of `σ` (stopping if there is none), and apply the
+-- block-interchange `α ↦ swap u v * σ`. The steps are the fusions, then the block-interchanges,
+-- then the fissions.
+--
+-- Source: C. L. Lu, Y. L. Huang, T. C. Wang and H.-T. Chiu, *Analysis of circular genome
+-- rearrangement by fusions, fissions and block-interchanges*, BMC Bioinformatics 7 (2006), 295,
+-- Algorithm Sorting-by-ffbi, here run on the whole genome rather than on each connected component
+-- of `G(α, I)`, with the pairs of genes found by search rather than with disjoint sets.
 def canonicalScenario (genes : List E) (α β : Perm E) : List (EventKind × Perm E) :=
   (fusionSteps genes β (Fintype.card E) α).1.map (EventKind.fusion, ·) ++
     (blockInterchangeSteps genes

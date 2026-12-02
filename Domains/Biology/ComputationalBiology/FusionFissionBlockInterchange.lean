@@ -44,13 +44,20 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 A genome whose genes form a finite set `E` with `n` elements, on circular chromosomes, is a
 permutation `α` of `E` whose cycles, fixed points included, are its chromosomes, each listing its
 genes in cyclic order; `χ(α) = f(α)` is `cycleQuotientCount α`, the number of cycles of `α`
-counting fixed points. Fusions, fissions and block-interchanges are as in `IsEvent`, scenarios
-(lists of events, each with the genome it produces) as in `IsScenario`, and `d(α, I) = distance α I`
-is the minimum number of events transforming `α` into a genome `I` on the same genes. The graph
-`G(α, I) = chromosomeGraph α I` joins a chromosome of `α` to a chromosome of `I` when they share a
-gene; let `ω` be its number of connected components. For an equivalence relation `s` on `E`, the
-classes of `s ⊔ SameCycle.setoid (swap x y)` are those of `s` with the classes of `x` and `y`
-merged. Then:
+counting fixed points, and permutations compose as maps, `(β * α) x = β (α x)`. One event of kind
+`k` transforms `α` into `β` (`IsEvent k α β`) when it is a fusion, `β = swap x y * α` with `x` and
+`y` on different chromosomes of `α`; a fission, `β = swap x y * α` with `x ≠ y` on one chromosome
+of `α`; or a block-interchange, `β = swap u v * swap x y * α` with `x ≠ y`, with `x`, `y`, `u`, `v`
+on one chromosome of `α`, and with `u` and `v` on different chromosomes of `swap x y * α` (a
+chromosome split in two and its two pieces joined again, which exchanges two non-overlapping
+blocks). A scenario `IsScenario α steps β` is a list of steps `(k, γ)`, each an event of kind `k`
+from the genome before it (`α` for the first) that produces `γ`, the last producing `β`; and
+`d(α, I) = distance α I` is the least length of a scenario transforming `α` into a genome `I` on
+the same genes. The graph `G(α, I) = chromosomeGraph α I` has the chromosomes of `α` and those of
+`I` as vertices, a chromosome of `α` being adjacent to a chromosome of `I` when they share a gene;
+let `ω` be its number of connected components. For an equivalence relation `s` on `E`, the classes
+of `s ⊔ SameCycle.setoid (swap x y)` are those of `s` with the classes of `x` and `y` merged.
+Then:
 
 1. (2-cycles and block-interchanges.) Let `x ≠ y`. If `x` and `y` lie on different cycles of `α`,
    the cycles of `swap x y * α` are those of `α` with the cycles of `x` and `y` merged, and
@@ -70,7 +77,13 @@ merged. Then:
 6. (Closed form.) `d(α, I) = (n - f(I α⁻¹) + χ(α) + χ(I)) / 2 - ω`, computed in `ℚ`.
 7. (Computing the scenario.) For every list `genes` containing every gene, the explicit algorithm
    `canonicalScenario genes α I` returns a scenario as in item 4: it transforms `α` into `I`, has
-   length `d(α, I)`, and consists of fusions, then block-interchanges, then fissions.
+   length `d(α, I)`, and consists of fusions, then block-interchanges, then fissions. The algorithm
+   fuses along the first pair of genes, in the order of `genes`, that share a cycle of `I α⁻¹` but
+   no chromosome of the current genome `α`, while there is one, giving `α'`; does the same from `I`
+   towards `α'`, giving `I'`, and reads these fusions backwards as fissions from `I'` to `I`; and
+   in between, while some gene is moved by `I' α⁻¹`, applies the block-interchange made of the
+   split along the first such gene `x` and `(I' α⁻¹) x` and of the join along the first pair of
+   genes that share a cycle of the new quotient but no chromosome.
 
 The source computes such a scenario in `O(n²)` time (Algorithm Sorting-by-ffbi); no running time is
 part of this statement.
