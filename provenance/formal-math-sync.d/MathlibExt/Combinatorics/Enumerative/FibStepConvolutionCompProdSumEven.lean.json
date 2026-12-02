@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e64b54970dd67935d560686d6c6d965e12521b91e9fe2f4ac8b21269537427f", "rationale": "Moved `compProdSum` from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean when `compProdSum_even` was proved, preserving their names, definitions and statements. Also: Move and prove the four-fold composition-product convolution; make its existing coefficient bridge public. Also: Correct the attribution of the four-fold proof and rename the public cast lemma with an implicit tuple length. Also: Promote the Fibonacci step denominator nonvanishing fact to a public lemma and reuse it in the four-fold generating-function proof."}
+  ]
+}

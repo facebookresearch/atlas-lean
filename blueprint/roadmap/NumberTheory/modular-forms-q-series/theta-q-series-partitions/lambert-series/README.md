@@ -10,6 +10,8 @@
 - [The power-weighted Lambert series $f_\mu$](lambert-fmu.md)
 - [Terms of the power-weighted Lambert series $g_\mu$](lambert-gmu-summand.md)
 - [The power-weighted Lambert series $g_\mu$](lambert-gmu.md)
+- [Uniform linear bound for the power-weighted Lambert series](exists-norm-lambert-fmu-le.md)
+- [Dyadic difference of the power-weighted Lambert series](lambert-gmu-eq-sub-lambert-fmu-sq.md)
 - [Terms of the Lambert family $L_m$](lambert-lm-summand.md)
 - [The Lambert family $L_m$](lambert-lm.md)
 - [Terms of the Lambert-type series $\tilde L_m$](tilde-lmsummand.md)

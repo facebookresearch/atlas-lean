@@ -50,13 +50,20 @@ Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and
 Section 2.2 (definition of `[p^k](x)`). -/
 def basePDigit (p : ℕ) (x : ℚ) (k : ℤ) : ℤ := ⌊x / (p : ℚ) ^ k⌋ % p
 
+/-- **A base-$p$ digit as a floor residue.** If $p$ is a natural number, $x$ is rational and $j$
+is an integer, the base-$p$ digit at exponent $-j$ is the residue of $\lfloor xp^j\rfloor$ modulo
+$p$. -/
+public lemma basePDigit_neg_eq_floor_emod (p : ℕ) (x : ℚ) (j : ℤ) :
+    basePDigit p x (-j) = ⌊x * (p : ℚ) ^ j⌋ % p := by
+  rw [basePDigit, zpow_neg, div_inv_eq_mul]
+
 /-- **Equality of base-$p$ digits by floor congruence.** For $p \in \mathbb N$, $x,y \in \mathbb Q$
  and $j,k \in \mathbb Z$, $[p^{-j}](x) = [p^{-k}](y)$ if and only if
  $\lfloor xp^j \rfloor \equiv \lfloor yp^k \rfloor \pmod p$. -/
 public theorem basePDigit_neg_eq_iff (p : ℕ) (x y : ℚ) (j k : ℤ) :
     basePDigit p x (-j) = basePDigit p y (-k) ↔
       ⌊x * (p : ℚ) ^ j⌋ ≡ ⌊y * (p : ℚ) ^ k⌋ [ZMOD p] := by
-  simp only [basePDigit, zpow_neg, div_inv_eq_mul, Int.ModEq]
+  simp only [basePDigit_neg_eq_floor_emod, Int.ModEq]
 
 /-- **The ratio $\tau = (p + 1)/d$.** For natural numbers $p$ and $d$, $\tau$ is the rational
 number $(p + 1)/d$, which is $0$ when $d = 0$.
