@@ -234,6 +234,8 @@ theorem map_add_prod_recombinationDistanceKernel :
   · rw [recombinationDistanceKernel_apply_of_nonpos ht, spanningLengthKernel_apply_of_nonpos ht,
       Measure.dirac_prod_dirac, Measure.map_dirac, add_zero]
 
+-- Given `t`, the sum of the distances to the first recombination on either side has the
+-- Erlang-2 kernel.
 theorem hasCondDistrib_add_of_recombinationDistance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [SFinite P] {t D₁ D₂ : Ω → ℝ}
     (h : HasCondDistrib (fun ω => (D₁ ω, D₂ ω)) t
@@ -353,7 +355,7 @@ private lemma lintegral_exponentialPDF_mul_gammaPDF_two {Ne : ℝ} (hNe : 0 < Ne
   field_simp
   ring
 
--- The spanning length law has the density `100 N_e² l / (50 + l N_e)³` on `l ≥ 0`.
+-- The spanning length law has the density `100 * N_e ^ 2 * l / (50 + l * N_e) ^ 3` on `l ≥ 0`.
 theorem spanningLengthLaw_eq_withDensity {Ne : ℝ} (hNe : 0 < Ne) :
     spanningLengthLaw Ne = volume.withDensity fun l =>
       ENNReal.ofReal (if 0 ≤ l then 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 else 0) := by
@@ -379,7 +381,7 @@ private lemma spanningFormula_nonneg {Ne l : ℝ} (hNe : 0 < Ne) (hl : 0 ≤ l) 
   have : 0 < 50 + l * Ne := by nlinarith
   exact div_nonneg (mul_nonneg (by positivity) hl) (pow_nonneg this.le 3)
 
--- `-(100 (25 + N_e x) / (50 + N_e x)²)` is an antiderivative of the spanning density.
+-- `-(100 * (25 + N_e * x) / (50 + N_e * x) ^ 2)` is an antiderivative of the spanning density.
 private lemma hasDerivAt_spanningTail {Ne x : ℝ} (hx : 0 < 50 + Ne * x) :
     HasDerivAt (fun y => -(100 * (25 + Ne * y) / (50 + Ne * y) ^ 2))
       (100 * Ne ^ 2 * x / (50 + x * Ne) ^ 3) x := by
@@ -502,7 +504,7 @@ private lemma segmentFormula_nonneg {Ne l : ℝ} (hNe : 0 < Ne) (hl : 0 ≤ l) :
   have : 0 < 50 + l * Ne := by nlinarith
   exact div_nonneg (by positivity) (pow_nonneg this.le 3)
 
--- `-(50² / (50 + N_e x)²)` is an antiderivative of the segment density.
+-- `-(50 ^ 2 / (50 + N_e * x) ^ 2)` is an antiderivative of the segment density.
 private lemma hasDerivAt_segmentTail {Ne x : ℝ} (hx : 0 < 50 + Ne * x) :
     HasDerivAt (fun y => -(50 ^ 2 * ((50 + Ne * y) ^ 2)⁻¹))
       (2 * 50 ^ 2 * Ne / (50 + x * Ne) ^ 3) x := by
@@ -569,7 +571,7 @@ theorem integral_inv_spanningLengthLaw {Ne : ℝ} (hNe : 0 < Ne) :
     integral_Ioi_segmentDensity hNe le_rfl]
   norm_num
 
--- The segment length law has the density `2 · 50² N_e / (50 + l N_e)³` on `l ≥ 0`.
+-- The segment length law has the density `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`.
 theorem segmentLengthLaw_eq_withDensity {Ne : ℝ} (hNe : 0 < Ne) :
     segmentLengthLaw Ne = volume.withDensity fun l =>
       ENNReal.ofReal (if 0 ≤ l then 2 * 50 ^ 2 * Ne / (50 + l * Ne) ^ 3 else 0) := by
@@ -740,7 +742,7 @@ theorem eq_segmentLengthLaw_of_withDensity_eq {Ne : ℝ} (hNe : 0 < Ne) {ν : Me
 /-! ### The estimator of the population size -/
 
 /-- **IBD population size estimate.** From the observed fraction `p̂` of the genome shared through
-segments longer than `u` cM, the estimate `N̂_e = 50 (1 - p̂ + √(1 - p̂)) / (u p̂)` of the
+segments longer than `u` cM, the estimate `N̂_e = 50 * (1 - p̂ + √(1 - p̂)) / (u * p̂)` of the
 constant haploid population size (Palamara et al. 2012, equation (20)). Lean's conventions
 `√x = 0` for `x < 0` and `x / 0 = 0` apply. -/
 def populationSizeEstimate (u p : ℝ) : ℝ :=
@@ -818,7 +820,7 @@ theorem pos_lt_one_of_populationSizeEstimate_pos {u p : ℝ} (hu : 0 < u)
     exact absurd h (not_lt.2 (div_nonpos_of_nonpos_of_nonneg (by linarith)
       (mul_nonneg hu.le (by linarith))))
 
--- Solving `p̂ = 100 (25 + N_e u) / (50 + N_e u)²` for `N_e > 0`, when `u > 0`.
+-- Solving `p̂ = 100 * (25 + N_e * u) / (50 + N_e * u) ^ 2` for `N_e > 0`, when `u > 0`.
 theorem spanningTail_eq_iff {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 < u) (p : ℝ) :
     100 * (25 + Ne * u) / (50 + Ne * u) ^ 2 = p ↔ Ne = populationSizeEstimate u p := by
   constructor
