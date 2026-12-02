@@ -11,6 +11,7 @@ Theorems about triangles, their centers, cevians, inscribed and circumscribed ci
 - [Morley's trisector theorem](morley-s-trisector-theorem/README.md)
 - [Napoleon's theorem](napoleon-s-theorem/README.md)
 - [Pompeiu's theorem](pompeiu-s-theorem/README.md)
+- [Shape parameters of triangles](shape-parameters-of-triangles/README.md)
 - [Van Schooten's theorem](van-schooten-s-theorem/README.md)
 - [Viviani's theorem](viviani-s-theorem/README.md)
 - [Cevians, isogonal conjugates and symmedians](cevians-and-isogonal-conjugates/README.md)
