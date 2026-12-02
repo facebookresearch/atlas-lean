@@ -45,7 +45,7 @@ Consequences: $m_S$ is nondecreasing, because infection removes low-protection s
 ## Depends on
 
 - [Beta equilibrium of the Fokker-Planck opinion model](beta-equilibrium-of-opinion-fokker-planck.md)
-- [The SEIR vector field](../../../seir-epidemic-model/seir-field.md)
+- [The SEIR vector field](../../../sir-seir-and-sis-models/seir-epidemic-model/seir-field.md)
 
 ## Expansion
 

@@ -14,3 +14,7 @@
 - [Lifting lemma for ordered resolution with selection](lifting-lemma-for-ordered-resolution-with-selection.md)
 - [Ground instances of a saturated clause set are saturated](ground-instances-of-saturated-clause-sets-are-saturated.md)
 - [Refutational completeness of ordered resolution with selection](refutational-completeness-of-ordered-resolution.md)
+- [Quantifier-free formulas](is-quantifier-free.md)
+- [Herbrand's theorem](herbrand-s-theorem.md)
+
+Herbrand's theorem reduces the unsatisfiability of a first-order sentence to that of a finite set of ground instances of its quantifier-free matrix, the step behind the Herbrand-model and resolution results above.

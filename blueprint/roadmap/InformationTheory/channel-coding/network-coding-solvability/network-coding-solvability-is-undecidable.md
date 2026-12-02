@@ -2,7 +2,7 @@
 
 No algorithm decides whether a network, with given source messages available at and demanded by its nodes, admits a coding scheme over some finite alphabet; consequently the alphabet size a solvable network may need is not bounded by any computable function.
 
-**Networks (Li, following Dougherty, Freiling and Zeger).** A *network* is a finite acyclic [directed multigraph](../../../Biology/bioinformatics/omnitigs-and-safe-walks-in-genome-assembly/multigraph.md) $(\mathcal{N}, \mathcal{L})$ with source messages $M_1, \dots, M_n$; each node $v$ has access to the messages with indices in a set $\mathcal{C}_v \subseteq \{1, \dots, n\}$ and demands those with indices in $\mathcal{D}_v$. For an alphabet size $q \ge 2$, the messages are independent and uniformly distributed on sets of size $q$, and each edge $f$ carries a signal $X_f$ taking at most $q$ values. Writing $Y \le_\iota X$ when $Y$ is a function of $X$, the *coding constraint* is that, for every node $v$, the demanded messages and the signals on the outgoing edges of $v$ are functions of the accessible messages and the signals on the incoming edges:
+**Networks (Li, following Dougherty, Freiling and Zeger).** A *network* is a finite acyclic [directed multigraph](../../../Biology/bioinformatics/sequencing-and-genome-assembly/omnitigs-and-safe-walks-in-genome-assembly/multigraph.md) $(\mathcal{N}, \mathcal{L})$ with source messages $M_1, \dots, M_n$; each node $v$ has access to the messages with indices in a set $\mathcal{C}_v \subseteq \{1, \dots, n\}$ and demands those with indices in $\mathcal{D}_v$. For an alphabet size $q \ge 2$, the messages are independent and uniformly distributed on sets of size $q$, and each edge $f$ carries a signal $X_f$ taking at most $q$ values. Writing $Y \le_\iota X$ when $Y$ is a function of $X$, the *coding constraint* is that, for every node $v$, the demanded messages and the signals on the outgoing edges of $v$ are functions of the accessible messages and the signals on the incoming edges:
 
 $$
 \bigl(M_{\mathcal{D}_v}, X_{\mathrm{out}(v)}\bigr) \le_\iota \bigl(M_{\mathcal{C}_v}, X_{\mathrm{in}(v)}\bigr).
@@ -16,7 +16,7 @@ The source also proves that for every fixed $c \ge 2$ it is undecidable, given a
 
 ## Depends on
 
-- [Directed multigraph](../../../Biology/bioinformatics/omnitigs-and-safe-walks-in-genome-assembly/multigraph.md)
+- [Directed multigraph](../../../Biology/bioinformatics/sequencing-and-genome-assembly/omnitigs-and-safe-walks-in-genome-assembly/multigraph.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
