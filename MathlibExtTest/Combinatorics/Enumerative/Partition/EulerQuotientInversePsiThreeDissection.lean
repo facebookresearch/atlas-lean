@@ -27,3 +27,23 @@ example :
 example : qPochhammerInf 0 0 (by simp) / qPochhammerInf 0 0 (by simp) ^ 2 = 1 := by
   have h := eulerFunction_one_div_two_sq_eq 0 (by simp)
   norm_num [qPochhammerInf_zero_left] at h ⊢
+
+-- At q = 0 all Euler factors are one. Check the leading and subtracted terms separately.
+example :
+    let f (k : ℕ) := qPochhammerInfRaw ((0 : ℂ) ^ k) ((0 : ℂ) ^ k)
+    f 1 * f 4 / f 2 = 1 ∧
+      f 3 * f 12 * f 18 ^ 5 / (f 6 ^ 2 * f 9 ^ 2 * f 36 ^ 2) = 1 ∧
+      (0 : ℂ) * f 9 * f 36 / f 18 = 0 := by
+  have h : qPochhammerInfRaw 0 0 = 1 := by
+    rw [qPochhammerInfRaw_eq_tprod]
+    simp
+  dsimp only
+  norm_num [h]
+
+-- A client at a nonzero argument, where the second term enters with a minus sign.
+example :
+    let q : ℂ := 1 / 2
+    let f (k : ℕ) := qPochhammerInfRaw (q ^ k) (q ^ k)
+    f 1 * f 4 / f 2 = f 3 * f 12 * f 18 ^ 5 / (f 6 ^ 2 * f 9 ^ 2 * f 36 ^ 2) -
+      q * f 9 * f 36 / f 18 := by
+  simpa only [pow_one] using ramanujanPsi_neg_dissection (1 / 2) (by norm_num)
