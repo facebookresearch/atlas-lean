@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/Probability/Quantile.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9a0d6de2144ffa2334b4b786ea2117fef72283c13c245c6c1c56e4d1ac65c8e", "rationale": "Preserve existing quantile counterexamples and endpoint tests while carrying four additional formal-math public API probes into Atlas before retiring their formal-math copy. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). ATLAS-side tests from the retirement of Atlas/CDISProbability (#5408): the cdf at the quantile on its range, the probability integral transform, and the inversion method for a cdf that maps an open set bijectively onto (0, 1), with the exponential law.", "upstream_sha256": "3d2db76dae0f30cb4f89ce6bfc40a47d3cfa8a98c20149e9d1a703dd9a4f0c47"}
+  ]
+}

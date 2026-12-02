@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/Quantile.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fcdafba047b687b5fb74feea7a4fda6c83d2ffb9367c5aec46b62a75307538d0", "rationale": "ATLAS-side additions in #3765 and #3767: the cdf at the quantile at continuity points, and the quantile inverting a strictly increasing cdf. Builds on earlier ATLAS-side edits to this file. Restate docstrings to match the Lean statements (Atlas wiki audit, #974). ATLAS-side additions from the retirement of Atlas/CDISProbability (#5408): the cdf at the quantile on the range of the cdf, the probability integral transform for a continuous cdf, the continuity of a cdf taking every value in (0, 1), and the inversion method for a cdf that maps an open set bijectively onto (0, 1).", "upstream_sha256": "8b2015e9d5db025b68e7dd852464b463972de818ede7a8bdde908d7364fd51ee"}
+  ]
+}

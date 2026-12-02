@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Probability.Distributions.GaussianCdf
 public import MathlibExt.Probability.Quantile
+public import MathlibExt.Probability.CdfContinuityPoints
+public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
 public import Mathlib.MeasureTheory.Measure.Real
@@ -24,6 +26,12 @@ Gaussian use-case, the discontinuous one-atom Dirac counterexample, and the
 # Tests for quantile inversion of strictly increasing cdfs
 
 Gaussian median use-case and the flat-cdf counterexample.
+
+# Tests for the cdf on its range and the probability integral transform
+
+The exponential law, whose cdf is continuous but flat on `(-∞, 0]`, and the inversion method in
+the case where the cdf maps an open set bijectively onto `(0, 1)`, as the CDIS course states it
+(Probabilités V, "Cas où F_X est bijective").
 -/
 
 @[expose] public section
@@ -146,5 +154,75 @@ the uniform law on `[0, 1]`. -/
 example (μ : Measure ℝ) [IsProbabilityMeasure μ] :
     Measure.map (cdfQuantile μ) (volume.restrict (Icc (0 : ℝ) 1)) = μ :=
   map_cdfQuantile_restrict_Icc μ
+
+/-!
+### The cdf on its range and the probability integral transform
+-/
+
+/-- Use: a value of the cdf is recovered at its quantile, even where the cdf jumps there. -/
+example (μ : Measure ℝ) (x : ℝ) (hx : cdf μ x ∈ Ioo (0 : ℝ) 1) :
+    cdf μ (cdfQuantile μ (cdf μ x)) = cdf μ x :=
+  cdf_cdfQuantile_eq_of_mem_range μ hx ⟨x, rfl⟩
+
+private theorem expMeasure_cdf {r : ℝ} (hr : 0 < r) (x : ℝ) :
+    cdf (expMeasure r) x = if 0 ≤ x then 1 - Real.exp (-(r * x)) else 0 :=
+  cdf_expMeasure_eq hr x
+
+/-- The exponential law has no atom, so its cdf is continuous. -/
+private theorem continuous_cdf_expMeasure {r : ℝ} (hr : 0 < r) :
+    Continuous (cdf (expMeasure r)) := by
+  have := isProbabilityMeasure_expMeasure hr
+  refine continuous_iff_continuousAt.2 fun x ↦ ?_
+  rw [MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero]
+  exact withDensity_absolutelyContinuous _ _ Real.volume_singleton
+
+/-- Boundary: the exponential cdf is not strictly increasing, so
+`QuantileLink.cdf_pushforward_eq_volume_restrict_Icc` does not apply to it. -/
+example {r : ℝ} (hr : 0 < r) : ¬ StrictMono (cdf (expMeasure r)) := fun h ↦ by
+  have := h (show (-2 : ℝ) < -1 by norm_num)
+  rw [expMeasure_cdf hr, expMeasure_cdf hr] at this
+  norm_num at this
+
+/-- Use: the probability integral transform for the exponential law: if `X` is exponential, then
+`F(X)` is uniform on `[0, 1]`. -/
+example {r : ℝ} (hr : 0 < r) :
+    letI := isProbabilityMeasure_expMeasure hr
+    (expMeasure r).map (cdf (expMeasure r)) = volume.restrict (Icc (0 : ℝ) 1) :=
+  letI := isProbabilityMeasure_expMeasure hr
+  map_cdf_eq_volume_restrict_Icc _ (continuous_cdf_expMeasure hr)
+
+/-- Use (the inversion method when `F` is a bijection, as the CDIS course states it in Probabilités
+V, "Cas où F_X est bijective"): if the cdf `F` of `μ` maps an open set `I` bijectively onto
+`(0, 1)`, with inverse `G`, then `G(U)` has law `μ` when `U` is uniform on `[0, 1]`, and `F(X)` is
+uniform on `[0, 1]` when `X` has law `μ`. The second claim is the probability integral transform,
+since such a cdf is continuous. -/
+example (μ : Measure ℝ) [IsProbabilityMeasure μ] {I : Set ℝ} (hI : IsOpen I) {G : ℝ → ℝ}
+    (hG : MapsTo G (Ioo 0 1) I) (hGF : ∀ x ∈ I, G (cdf μ x) = x)
+    (hFG : ∀ u ∈ Ioo (0 : ℝ) 1, cdf μ (G u) = u) :
+    (volume.restrict (Icc (0 : ℝ) 1)).map G = μ ∧
+      μ.map (cdf μ) = volume.restrict (Icc (0 : ℝ) 1) :=
+  ⟨map_volume_restrict_Icc_eq_of_cdf_inverse μ hI hG hGF hFG,
+    map_cdf_eq_volume_restrict_Icc μ
+      (continuous_cdf_of_Ioo_subset_range μ fun u hu ↦ ⟨G u, hFG u hu⟩)⟩
+
+/-- Use: the exponential law of rate `r`, with `F(x) = 1 - e^{-r x}` on `I = (0, ∞)` and
+`G(u) = -log(1 - u) / r`: if `U` is uniform on `[0, 1]`, then `-log(1 - U) / r` is exponential. -/
+example {r : ℝ} (hr : 0 < r) :
+    (volume.restrict (Icc (0 : ℝ) 1)).map (fun u ↦ -Real.log (1 - u) / r) = expMeasure r := by
+  have := isProbabilityMeasure_expMeasure hr
+  refine map_volume_restrict_Icc_eq_of_cdf_inverse (expMeasure r) (I := Ioi 0) isOpen_Ioi ?_ ?_ ?_
+  · intro u hu
+    have hlog : Real.log (1 - u) < 0 := Real.log_neg (by linarith [hu.2]) (by linarith [hu.1])
+    exact div_pos (neg_pos.2 hlog) hr
+  · intro x hx
+    have hx : 0 < x := hx
+    rw [expMeasure_cdf hr, ite_eq_left hx.le, sub_sub_cancel, Real.log_exp]
+    field_simp
+  · intro u hu
+    have hlog : Real.log (1 - u) < 0 := Real.log_neg (by linarith [hu.2]) (by linarith [hu.1])
+    have hG : 0 ≤ -Real.log (1 - u) / r := (div_pos (neg_pos.2 hlog) hr).le
+    rw [expMeasure_cdf hr, ite_eq_left hG, mul_div_cancel₀ _ hr.ne', neg_neg,
+      Real.exp_log (by linarith [hu.2])]
+    ring
 
 end ProbabilityTheory

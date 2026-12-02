@@ -27,6 +27,7 @@ import Mathlib.Order.CompletePartialOrder
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import MathlibExt.Probability.Independence.Blocks
 
 /-!
 # Finite-dimensional distributions of the rescaled random walk
@@ -335,50 +336,6 @@ theorem increment_tendstoInDistribution_gaussianReal
     hindep hident m_block a_block
     (t j.succ - t j.castSucc) hσ_sq_nn hm_ratio hY
 
-/-- Independence of $\sigma$-algebras indexed by disjoint families. Given an
-$ι$-indexed independent family of $\sigma$-algebras $(m_i)$ and a $κ$-indexed
-family of pairwise disjoint subsets $(S_j) \subseteq ι$, the bundled $\sigma$-algebras
-$\bigvee_{i \in S_j} m_i$ are independent across $j$. -/
-lemma iIndep_biSup_of_disjoint
-    {Ω : Type*} {_mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    {ι : Type*} {κ : Type*}
-    {m : ι → MeasurableSpace Ω} (hm : ∀ i, m i ≤ _mΩ)
-    (h_indep : iIndep m μ)
-    {S : κ → Set ι} (hS : ∀ j₁ j₂ : κ, j₁ ≠ j₂ → Disjoint (S j₁) (S j₂)) :
-    iIndep (fun j => ⨆ i ∈ S j, m i) μ := by
-  classical
-  rw [iIndep_iff]
-  intro s f hf
-  induction s using Finset.induction with
-  | empty => simp [h_indep.isProbabilityMeasure.measure_univ]
-  | insert j s hjs ih =>
-    simp only [Finset.mem_insert, forall_eq_or_imp] at hf
-    rw [Finset.prod_insert hjs]
-    have ih' : μ (⋂ j' ∈ s, f j') = ∏ j' ∈ s, μ (f j') := ih hf.2
-    have heq : (⋂ i ∈ insert j s, f i) = f j ∩ ⋂ i ∈ s, f i := by
-      ext x; simp
-    rw [heq, ← ih']
-    have hdisj : Disjoint (S j) (⋃ j' ∈ (s : Set κ), S j') := by
-      simp only [Set.disjoint_iUnion_right]
-      intro j' hj'
-      exact hS j j' (fun h => hjs (h ▸ hj'))
-    have hindep_blocks : Indep (⨆ i ∈ S j, m i) (⨆ i ∈ (⋃ j' ∈ (s : Set κ), S j'), m i) μ :=
-      indep_iSup_of_disjoint hm h_indep hdisj
-    have hfj : @MeasurableSet Ω (⨆ i ∈ S j, m i) (f j) := hf.1
-    have hle : (⨆ j' ∈ (s : Set κ), ⨆ i ∈ S j', m i) ≤
-        ⨆ i ∈ (⋃ j' ∈ (s : Set κ), S j'), m i :=
-      iSup₂_le fun j' hj' => iSup₂_le fun i hi =>
-        le_iSup₂_of_le i (Set.mem_biUnion hj' hi) le_rfl
-    have hfs : @MeasurableSet Ω (⨆ i ∈ (⋃ j' ∈ (s : Set κ), S j'), m i)
-        (⋂ j' ∈ s, f j') := by
-      apply hle
-      apply MeasurableSet.biInter (Finset.countable_toSet s)
-      intro j' hj'
-      exact (le_iSup₂_of_le j' hj' le_rfl : ⨆ i ∈ S j', m i ≤ _) _ (hf.2 j' hj')
-    have h_prod := hindep_blocks (f j) (⋂ j' ∈ s, f j') hfj hfs
-    simp only [Kernel.const_apply, ae_dirac_eq] at h_prod
-    exact h_prod
-
 /-- The collection of scaled increments
 $\bigl(\mathrm{scaledIncrement}\,R\,n\,\lfloor n t_j \rfloor\,\lfloor n t_{j+1} \rfloor\bigr)
 _{j \in \mathrm{Fin}\,m}$
@@ -411,7 +368,7 @@ theorem increments_iIndepFun
       exact absurd (lt_of_lt_of_le hx2.2 (le_trans hle hx1.1)) (not_lt.mpr le_rfl)
   have hσR_le : ∀ i, σR i ≤ ‹MeasurableSpace Ω› := fun i => (hR_meas i).comap_le
   have h_block_indep : iIndep (fun j => ⨆ i ∈ block j, σR i) P :=
-    iIndep_biSup_of_disjoint hσR_le hindep hblock_disj
+    iIndep_biSup_of_pairwise_disjoint hσR_le hindep hblock_disj
   have hincr_le : ∀ j : Fin m,
       (inferInstance : MeasurableSpace ℝ).comap
         (fun ω => scaledIncrement R n (gridIndex n t j.castSucc) (gridIndex n t j.succ) ω) ≤
