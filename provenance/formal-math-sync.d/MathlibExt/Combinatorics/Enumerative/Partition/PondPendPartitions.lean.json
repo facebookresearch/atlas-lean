@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/PondPendPartitions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62ba50851337e4e46bc3746c5a5e9a2b08f0267418d8de40fe1aa927528a6aef", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/Partition/PondPendCongruencesWanted.lean when the PEND generating function was proved, preserving the names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/Partition/PondPendCongruencesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove Sellers’ POND generating function using a shared multiplicity factor for the two parity restrictions."}
+  ]
+}

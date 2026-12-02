@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/Partition/PondPendCongruencesWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "10c2a09207969aa4fc11fbc7c00708b92cd07a685712ab97465ed00dcdf10309", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #977). Also: Move the proved `qEulerProduct_pow_prime_pow_congruence` to MathlibExt/Combinatorics/Enumerative/Partition/PondPendCongruencesQEulerProductPowPrimePowCongruence.lean and re-export it here. Also: Move the proved `pendCount_generatingFunction` to MathlibExt/Combinatorics/Enumerative/Partition/PondPendPartitions.lean and re-export it here. Import the proved POND and PEND partition module for the remaining wanted statements. Also: Move the proved `pondCount_generatingFunction` to the imported POND and PEND partition module.", "upstream_sha256": "b4a276d12d7f1efc7ea560762f5a4a3f44681ddccee4cbb9b8b0b19dbe0ecc57"}
+  ]
+}
