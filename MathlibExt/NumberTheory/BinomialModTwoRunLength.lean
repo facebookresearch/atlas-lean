@@ -61,16 +61,6 @@ public def bitRunLengths : List ℕ → ℕ → List ℕ
     if b = 1 then bitRunLengths bs (c + 1)
     else if c = 0 then bitRunLengths bs 0 else c :: bitRunLengths bs 0
 
--- Computation after the remaining digits are exhausted.
-public theorem bit_run_lengths_nil (c : ℕ) :
-    bitRunLengths [] c = if c = 0 then [] else [c] := rfl
-
--- Computation when there is a digit left to read.
-public theorem bit_run_lengths_cons (b : ℕ) (bs : List ℕ) (c : ℕ) :
-    bitRunLengths (b :: bs) c =
-      if b = 1 then bitRunLengths bs (c + 1)
-      else if c = 0 then bitRunLengths bs 0 else c :: bitRunLengths bs 0 := rfl
-
 /-- **Binary run lengths.** For a natural number $n$, the binary run lengths of $n$ form the list
 of the lengths of the maximal runs of $1$s in the binary expansion of $n$, in the order in which
 the runs occur when the digits are read from the least significant one. This is the paper's list
@@ -95,10 +85,6 @@ Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficient
 2-Regular Sequences*, INTEGERS 24 (2024), Article A73, Definition 1. -/
 public def runLengthTransform (S : ℕ → ℤ) (n : ℕ) : ℤ :=
   ((binaryRunLengths n).map S).prod
-
--- Compute the transform as the product over the binary run lengths.
-public theorem run_length_transform_eq (S : ℕ → ℤ) (n : ℕ) :
-    runLengthTransform S n = ((binaryRunLengths n).map S).prod := rfl
 
 /- The run length transform is the product over the runs in the binary digit list. -/
 public theorem runLengthTransform_eq_prod (S : ℕ → ℤ) (n : ℕ) :
