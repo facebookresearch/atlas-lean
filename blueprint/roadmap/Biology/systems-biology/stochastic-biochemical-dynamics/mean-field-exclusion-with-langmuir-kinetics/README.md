@@ -4,3 +4,4 @@ The mean-field approximation of the asymmetric simple exclusion process with Lan
 
 - [MFALK model and its globally attracting steady state](mfalk-model-and-its-globally-attracting-steady-state.md)
 - [Entrainment and detachment monotonicity of the MFALK](entrainment-and-detachment-monotonicity-of-the-mfalk.md)
+- [Nascent RNA fluctuations in segmented elongation models](nascent-rna-fluctuations-in-segmented-elongation-models/README.md)
