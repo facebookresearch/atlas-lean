@@ -44,3 +44,4 @@
 - [Token-list decoding inverts modal μ-calculus token encoding](mu-decode-list-mu-tokens.md)
 - [Injectivity of the μ-calculus number code](mu-code-injective.md)
 - [The enriched μ-calculus over a single P-transitive relation is undecidable](enriched-mu-calculus-on-p-transitive-graphs.md)
+- [Disjunctive modal automata](disjunctive-modal-automata/README.md)
