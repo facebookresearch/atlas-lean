@@ -47,9 +47,11 @@ exactly one point when `(1 - t) * dist (V a) (V b) = 2 * t * r`
 For the twenty vertices of a regular dodecahedron, Z. Sun, S. Pei, R. L. He and S. S.-T. Yau,
 *A novel numerical representation for proteins: three-dimensional chaos game representation and
 its extended natural vector*, Computational and Structural Biotechnology Journal 18 (2020),
-1904–1913, Theorem 1, state these properties for words of one and two letters, except that they
-say that the balls of distinct letters do not meet, and that the point after `n` letters of one
-sequence determines its first `n` letters.
+1904–1913, Theorem 1, state for words of one and two letters the inscribed balls, the balls that
+contain the points and the counts, and that the balls of distinct letters do not meet (parts
+(1)–(6)), and that the point after `n` letters of one sequence determines its first `n` letters
+(part (7)). They do not state the separation `2 * t ^ k * r` of the points or the characterization
+of the cuts whose point lies in a ball, and they do not say whether their balls are open or closed.
 -/
 
 @[expose] public section
