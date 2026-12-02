@@ -85,7 +85,8 @@ private theorem native_unit_value : nativeCoordinates.hom unitClass = (1 : ℤ) 
         ((HomologicalComplex.zeroDifferentialClassMap K 0 differentials_zero).hom (1 : ℤ)) :=
     ModuleCat.comp_apply (HomologicalComplex.zeroDifferentialClassMap K 0 differentials_zero)
       (HomologicalComplex.zeroDifferentialHomologyIso K 0 differentials_zero).hom (1 : ℤ)
-  have hid : (𝟙 (K.X 0)).hom (1 : ℤ) = (1 : ℤ) := ModuleCat.id_apply _ _
+  have hid : (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0).hom (1 : ℤ) = (1 : ℤ) :=
+    ModuleCat.id_apply _ _
   rw [hcomp, hid] at hv
   exact hv
 
