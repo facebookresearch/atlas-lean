@@ -13,7 +13,11 @@ public import PhyslibExt.Astrophysics.ChandrasekharMass.Equilibrium
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# The Chandrasekhar limit of an ideal white dwarf
+# The Chandrasekhar limit in the purely ultra-relativistic white-dwarf model
+
+The mass derived by Chandrasekhar in [the 1931 paper](https://doi.org/10.1086/143324)
+is independent of central density for this equation of state. The convergence of masses
+for the full cold-electron equation of state is a different assertion.
 -/
 
 @[expose] public section
@@ -50,7 +54,8 @@ theorem exists_freeSurface {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G) (hρ : 0 < 
     hsm.mono Ico_subset_Icc_self, hPR ▸ hlim, fun x hx => h.eos x (Ico_subset_Icc_self hx),
     h.hydro⟩, h0⟩
 
-/-- **Chandrasekhar limit for an ideal white dwarf.** For fixed positive constants there
+/-- **Chandrasekhar mass for a cold, purely ultra-relativistic white dwarf.**
+For fixed positive constants there
 is one equilibrium for every positive central density (uniqueness on the stellar interior).
 All have the same surface mass; the `n = 3` Lane–Emden surface and flux are independent
 of the density and composition. `H` denotes `ℏ c` and `m` denotes `μₑ mᵤ`. -/
