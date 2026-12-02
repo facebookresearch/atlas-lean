@@ -217,16 +217,14 @@ private theorem pqRFibonacci_div_succ_eq_add {K : Type*} [Field K] {r n : ℕ}
       (q / p) ^ (n - r) * y * pqRFibonacci r x (y * p ^ r * q ^ m / q ^ r) p q m (n - r) := by
   let t := q / p
   let z := y * p ^ r * q ^ m / q ^ r
-  have hcancel (v : K) : p * (v / p) = v := (mul_comm _ _).trans (div_mul_cancel₀ v hp)
   have hquot (v : K) : q * (v / p) = t * v := by
-    simp only [t, div_eq_mul_inv]
-    ring
+    rw [mul_div_left_comm, mul_comm v]
   have hz : q ^ (m + 1) * (y / p) = t ^ (r + 1) * z := by
     dsimp only [t, z]
     rw [div_pow, pow_succ q m, pow_succ q r, pow_succ p r]
     field_simp [hp, hq]
   have hU := pqRFibonacci_succ_eq_right hr hn (x / p) (y / p) p q m
-  rw [hcancel x, hcancel y, hquot x, hquot y, hz] at hU
+  rw [mul_div_cancel₀ x hp, mul_div_cancel₀ y hp, hquot x, hquot y, hz] at hU
   have hscale : t * y * pqRFibonacci r (t * x) (t ^ (r + 1) * z) p q m (n - r) =
       t ^ (n - r) * y * pqRFibonacci r x z p q m (n - r) := by
     cases n - r with
