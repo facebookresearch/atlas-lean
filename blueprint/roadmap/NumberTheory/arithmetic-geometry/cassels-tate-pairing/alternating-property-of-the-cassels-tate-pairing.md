@@ -1,6 +1,6 @@
 # The Cassels–Tate pairing is alternating for a polarization coming from a line bundle
 
-Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md)
+Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 over $K$ with [dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$,
 and let $\langle\,,\rangle \colon \text{Ш}(K, A) \times \text{Ш}(K, A^\vee) \to \mathbb{Q}/\mathbb{Z}$ be the
 [Cassels–Tate pairing](cassels-tate-pairing-of-an-abelian-variety.md). Let $D$ be a $K$-rational divisor on $A$,

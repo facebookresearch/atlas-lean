@@ -4,7 +4,7 @@ This node is still to be broken down: the construction below is precise, but the
 only outlined in the sources.
 
 Let $K$ be a number field, $\bar K$ an algebraic closure, $A$ an
-[abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over $K$ and $A^\vee$ its
+[abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $K$ and $A^\vee$ its
 [dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md). Let $\text{Ш}(K, A)$ and
 $\text{Ш}(K, A^\vee)$ be the Shafarevich–Tate groups, the classes in $H^1(G_K, A(\bar K))$ and
 $H^1(G_K, A^\vee(\bar K))$ that vanish in $H^1(G_v, A(\bar K_v))$ and $H^1(G_v, A^\vee(\bar K_v))$ at every place
@@ -87,7 +87,7 @@ $1/m$, $\tau/m$ on $\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau)$, with $E$ identifi
 
 ## Depends on
 
-- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee$, the Poincaré bundle through which $e_m$ is defined (its item 1), and the Cartier duality of $A[m]$ and $A^\vee[m]$ (its item 3)
 - [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](selmer-groups-of-abelian-varieties.md), for $\text{Ш}(K, A)$ and the local groups
 - [Vanishing of the third cohomology of the multiplicative group of a number field](../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for the cochain $\bar\varepsilon$ in step 2

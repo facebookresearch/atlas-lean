@@ -1,7 +1,7 @@
 # Autissier's matrix lemma
 
 Let $K$ be a number field, $\varepsilon \in \mathopen]0, 1\mathclose[$ a real number and $(A, L)$ a
-principally polarized [abelian variety](../abelian-scheme.md) of dimension $g \ge 1$ over $K$. For an
+principally polarized [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g \ge 1$ over $K$. For an
 embedding $\sigma \colon K \hookrightarrow \mathbb{C}$, let $\rho(A_\sigma, L_\sigma)$ be the least
 norm $\lVert \omega \rVert_{L,\sigma}$ of a nonzero period $\omega$ of the complex abelian variety
 $A_\sigma$, for the hermitian norm on its tangent space given by the Riemann form of $L_\sigma$ (the
@@ -44,7 +44,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md)
 - [Polarization](../polarization.md), for principal polarizations
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $K$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 
 ## Sources
 

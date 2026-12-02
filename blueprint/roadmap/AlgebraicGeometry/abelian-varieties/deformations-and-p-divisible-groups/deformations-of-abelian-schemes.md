@@ -1,7 +1,7 @@
 # Deformations of abelian schemes
 
 This node is still to be broken down. It covers the consequences for
-[abelian schemes](../abelian-scheme.md) of the [Serre–Tate theorem](serre-tate-theorem.md) and of
+[abelian schemes](../abelian-schemes/abelian-scheme.md) of the [Serre–Tate theorem](serre-tate-theorem.md) and of
 the [Grothendieck–Messing theorem](grothendieck-messing-theorem.md): deformations of an abelian
 scheme, and of homomorphisms between abelian schemes, along a nilpotent divided power thickening are
 governed by the Hodge filtration of de Rham homology. Let $R \to R_0$ be a surjection of rings whose
@@ -43,7 +43,7 @@ consequence of the $p$-nilpotent case.
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md)
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md)
 - [De Rham cohomology of abelian schemes](de-rham-cohomology-of-abelian-schemes.md), for the de Rham
   homology $H_1$ and its filtration $\operatorname{Fil} = \omega^\perp$ (item 2)
 - [Crystalline nature of the de Rham cohomology of abelian schemes](crystalline-nature-of-the-de-rham-cohomology-of-abelian-schemes.md),
