@@ -13,8 +13,9 @@ import Domains.Chemistry.Adsorption.ReducedSpreadingPressure
 /-!
 # Numerical checks of reduced spreading pressure
 
-All three examples have nonnegative fugacity, positive model coefficients, and integrable
-loading-to-fugacity ratios. They test the physical integral, not its extension to signed inputs.
+The examples use nonnegative fugacities and positive model coefficients. The Freundlich case
+`q f = 3 * √f` has a finite integral even though `q f / f` tends to `+∞` as `f → 0⁺`. It checks
+integration of an empirical fit, not its suitability for ideal adsorbed solution theory (IAST).
 -/
 
 @[expose] public section
@@ -31,11 +32,11 @@ private theorem langmuir_at_exp_one_sub_one :
   rw [reducedSpreadingPressure_langmuir 2 zero_lt_one hp]
   simp
 
-private theorem freundlich_at_four :
-    reducedSpreadingPressure (fun f ↦ 1 * f ^ (1 / 2 : ℝ)) 4 = 4 := by
-  rw [reducedSpreadingPressure_freundlich 1 (n := 2) (by norm_num) (by norm_num),
+private theorem freundlich_at_nine :
+    reducedSpreadingPressure (fun f ↦ 3 * f ^ (1 / 2 : ℝ)) 9 = 18 := by
+  rw [reducedSpreadingPressure_freundlich 3 (n := 2) (by norm_num) (by norm_num),
     ← Real.sqrt_eq_rpow]
-  have hs : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).2
+  have hs : Real.sqrt 9 = 3 := (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).2
     (by norm_num)
   norm_num [hs]
 
