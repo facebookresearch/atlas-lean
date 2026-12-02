@@ -25,16 +25,16 @@ composition-products. This file proves that it is the average of the pointwise d
 
   `klDiv (μ ⊗ₘ κ) (μ ⊗ₘ η) = ∫⁻ a, klDiv (κ a) (η a) ∂μ`,
 
-for finite kernels between countably generated spaces (`klDiv_compProd_eq_lintegral`), an identity
-in `[0, ∞]` with no integrability assumption; the value is `∞` exactly when the integrand is `∞`
-on a set of positive measure, or the integral diverges. It also records that a measurable
-equivalence leaves the divergence unchanged (`klDiv_map_measurableEquiv`).
+for a finite measure `μ` and finite kernels from a countable space or into a countably generated
+one (`klDiv_compProd_eq_lintegral`), an identity in `[0, ∞]` with no integrability assumption. It
+also records that a measurable equivalence leaves the divergence of two finite measures unchanged
+(`klDiv_map_measurableEquiv`).
 
-The second part disintegrates a measure with density on a product: its first marginal
-(`map_fst_withDensity_prod`, `map_snd_withDensity_prod`), a Markov kernel that agrees with a
-family of densities wherever they have total mass one (`exists_isMarkovKernel_eq_withDensity`),
-and the measure with density `F a * G a b` as the composition-product of the measure with
-density `F` and such a kernel (`withDensity_compProd_eq_withDensity_prod`).
+The second part disintegrates a measure with density on a product: its marginals
+(`map_fst_withDensity_prod`, `map_snd_withDensity_prod`), a Markov kernel that agrees with a family
+of densities wherever they have total mass one (`exists_isMarkovKernel_eq_withDensity`), and the
+measure with density `F a * G a b` as the composition-product of the measure with density `F` and
+such a kernel (`withDensity_compProd_eq_withDensity_prod`).
 -/
 
 public section
