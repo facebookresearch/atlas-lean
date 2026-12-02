@@ -18,6 +18,7 @@ Mathematical models of allele frequencies in populations under random mating, se
 - [Moran model](moran-model/README.md)
 - [Mutation–selection balance](mutation-selection-balance/README.md)
 - [Natural selection, Fisher's theorem and the Price equation](natural-selection-fisher-s-theorem-and-the-price/README.md)
+- [Neutral freeze-and-merge jumps](neutral-freeze-and-merge-jumps/README.md)
 - [Unequal allele frequencies in the sexes and X linkage](unequal-allele-frequencies-in-the-sexes-and-x-li/README.md)
 - [Baum–Eagon inequality for diploid selection](baum-eagon-inequality-for-diploid-selection/README.md)
 - [Wright's island model](wright-s-island-model/README.md)

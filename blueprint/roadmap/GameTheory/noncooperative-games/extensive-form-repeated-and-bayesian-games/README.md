@@ -7,3 +7,4 @@ Games with more structure than a single simultaneous move: backward induction an
 - [Grim trigger in the repeated prisoner's dilemma: one-shot incentive inequalities](grim-trigger-in-the-repeated-prisoner-s-dilemma/README.md)
 - [Finite Bayesian games and the agent normal form](finite-bayesian-games-and-the-agent-normal-form/README.md)
 - [Undiscounted equilibria of multiplayer stochastic games](undiscounted-equilibria-of-stochastic-games.md)
+- [Recovering the unnormalized interim utility](cond-interim-mul-marginal-eq-sum.md)

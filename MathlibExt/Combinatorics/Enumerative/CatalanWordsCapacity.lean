@@ -34,6 +34,19 @@ letter $i \ge 2$.
 
 `catalanWords_capacity_natDegree` bounds the total water by counting the deficit from the
 maximum column depth. A word with two rising ramps and a constant valley attains the bound.
+
+For positive lengths, the staircase and the all-ones word give the singleton smooth-word
+boundary distributions. At length at least two, appending a final $1$ preserves capacity and
+identifies the smooth words ending in $1$ with shorter smooth words ending in $1$ or $2$.
+
+## References
+
+* Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According to
+  Capacity*, INTEGERS 25 (2025), Article A5, pp. 1–36, Sections 1–3 (capacity and the Catalan
+  and smooth models), and Lemma 7 (boundary values, p. 19).
+  <https://math.colgate.edu/~integers/z5/z5.pdf>
+* The smooth boundary proof adapts `mem_catalanWords_succ_iff`, `snoc_mem_catalanWords`,
+  and `dist_succ_succ_one` from the Catalan proof in this module.
 -/
 
 namespace MetaMathlibExt
@@ -238,6 +251,11 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Section 2, definition of `a(n, i; 
 public noncomputable def capacityDist {n : ℕ} (S : Finset (Fin n → ℕ)) : ℤ[X] :=
   ∑ w ∈ S, X ^ wordCapacity w
 
+/-- **Capacity distribution as a finite sum.** Each word in $S$ contributes the monomial
+$X^{\operatorname{cap}(w)}$ to the capacity distribution. -/
+public theorem capacityDist_eq_sum {n : ℕ} (S : Finset (Fin n → ℕ)) :
+    capacityDist S = ∑ w ∈ S, X ^ wordCapacity w := rfl
+
 /-- **Capacity distribution of Catalan words with a given last letter.** For natural numbers $n$
 and $i$, $a(n, i; q) \in \mathbb{Z}[q]$ is the capacity distribution of the Catalan words of
 length $n$ whose last letter is $i$: the sum of $q^{\mathrm{cap}(w)}$ over all such words $w$,
@@ -268,7 +286,9 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Section 2, definition of `b(n, i; 
 public noncomputable def catalanMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
   capacityDist (wordsBoundedBy (wordsEndingIn (catalanWords n) i) i)
 
-private theorem wordCapacity_eq_zero_iff {n : ℕ} (w : Fin n → ℕ) :
+/-- **Characterization of zero capacity.** A word has capacity zero exactly when, at every
+position, either every letter to its left or every letter to its right is at most its height. -/
+public theorem wordCapacity_eq_zero_iff {n : ℕ} (w : Fin n → ℕ) :
     wordCapacity w = 0 ↔ ∀ k, (∀ j, j < k → w j ≤ w k) ∨ (∀ j, k < j → w j ≤ w k) := by
   simp only [wordCapacity, Finset.sum_eq_zero_iff, Finset.mem_univ, true_implies,
     Nat.sub_eq_zero_iff_le, min_le_iff, Finset.sup_le_iff, Finset.mem_filter, true_and]
@@ -1193,6 +1213,152 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `r(n, i; q)`. -/
 public noncomputable def smoothCapacityDist (n i : ℕ) : ℤ[X] :=
   capacityDist (wordsEndingIn (smoothWords n) i)
+
+/-- **Capacity distribution of smooth words ending in their largest letter.** For $n, i \ge 0$,
+$s(n, i; q)$ is the polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs
+over the smooth words of length $n$ whose last letter is $i$ and all of whose letters are at most
+$i$, and $\operatorname{cap}(w)$ is the capacity of $w$.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `s(n, i; q)`. -/
+public noncomputable def smoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
+  capacityDist (wordsBoundedBy (wordsEndingIn (smoothWords n) i) i)
+
+/-- **Smooth capacity distribution at positive length.** At length $n+1$, sum the capacity
+weights over the smooth words whose letter at the last position is $i$. -/
+public theorem smoothCapacityDist_succ (n i : ℕ) :
+    smoothCapacityDist (n + 1) i =
+      capacityDist ((smoothWords (n + 1)).filter fun w => w (Fin.last n) = i) := by
+  rw [smoothCapacityDist, wordsEndingIn_succ]
+
+/-- **Smooth capacity distribution for a final maximum at positive length.** At length $n+1$,
+sum the capacity weights over the smooth words ending in $i$ with every letter at most $i$. -/
+public theorem smoothMaxEndCapacityDist_succ (n i : ℕ) :
+    smoothMaxEndCapacityDist (n + 1) i = capacityDist ((smoothWords (n + 1)).filter
+      fun w => w (Fin.last n) = i ∧ ∀ j, w j ≤ i) := by
+  rw [smoothMaxEndCapacityDist, wordsEndingIn_succ, wordsBoundedBy, filter_filter]
+
+private theorem mem_smoothWords_succ_iff {n : ℕ} (w : Fin (n + 1) → ℕ) :
+    w ∈ smoothWords (n + 1) ↔ (∀ i, 1 ≤ w i) ∧ w 0 = 1 ∧
+      ∀ i : Fin n, w i.succ ≤ w i.castSucc + 1 ∧ w i.castSucc ≤ w i.succ + 1 := by
+  rw [mem_smoothWords_iff]
+  refine and_congr_right fun _ => and_congr ⟨fun h => h 0 rfl, fun h i hi => ?_⟩
+    ⟨fun h i => h _ _ rfl, fun h i j hij => ?_⟩
+  · rwa [show i = 0 from Fin.ext hi]
+  · have hi : i.val < n := by omega
+    have h' := h ⟨i.val, hi⟩
+    rwa [show (⟨i.val, hi⟩ : Fin n).castSucc = i from Fin.ext rfl,
+      show (⟨i.val, hi⟩ : Fin n).succ = j from Fin.ext (by simp [hij])] at h'
+
+private theorem snoc_one_mem_smoothWords {n : ℕ} (w : Fin (n + 1) → ℕ) :
+    Fin.snoc (α := fun _ => ℕ) w 1 ∈ smoothWords (n + 2) ↔
+      w ∈ smoothWords (n + 1) ∧ w (Fin.last n) ≤ 2 := by
+  have h0 : Fin.snoc (α := fun _ => ℕ) w 1 0 = w 0 := Fin.snoc_castSucc (i := 0) ..
+  rw [mem_smoothWords_succ_iff, mem_smoothWords_succ_iff, h0]
+  simp only [Fin.forall_fin_succ', Fin.snoc_castSucc, Fin.snoc_last, Fin.succ_castSucc,
+    Fin.succ_last, le_refl, true_and, Nat.le_add_left]
+  tauto
+
+private theorem smoothEndingIn_length (n : ℕ) :
+    ((smoothWords (n + 1)).filter fun w => w (Fin.last n) = n + 1) = {fun i => i.val + 1} := by
+  rw [eq_singleton_iff_unique_mem]
+  refine ⟨mem_filter.mpr ⟨(mem_smoothWords_succ_iff _).mpr ?_, rfl⟩, ?_⟩
+  · refine ⟨fun _ => Nat.succ_pos _, rfl, fun i => ⟨le_rfl, ?_⟩⟩
+    simp only [Fin.val_castSucc, Fin.val_succ]
+    omega
+  · intro w hw
+    obtain ⟨hw, hlast⟩ := mem_filter.mp hw
+    obtain ⟨hpos, hfirst, hstep⟩ := (mem_smoothWords_iff w).mp hw
+    have hc : w ∈ wordsEndingIn (catalanWords (n + 1)) (n + 1) := by
+      rw [wordsEndingIn_succ]
+      exact mem_filter.mpr ⟨(mem_catalanWords_iff w).mpr
+        ⟨hpos, hfirst, fun i j hij => (hstep i j hij).1⟩, hlast⟩
+    simpa only [catalanCapacityDist_boundary.wordsEndingIn_length, mem_singleton] using hc
+
+private theorem smoothBoundedBy_one (n : ℕ) :
+    ((smoothWords (n + 1)).filter fun w => w (Fin.last n) = 1 ∧ ∀ j, w j ≤ 1) =
+      {fun _ => 1} := by
+  rw [eq_singleton_iff_unique_mem]
+  refine ⟨mem_filter.mpr ⟨(mem_smoothWords_succ_iff _).mpr (by simp), rfl, fun _ => le_rfl⟩, ?_⟩
+  intro w hw
+  obtain ⟨hw, _, hbound⟩ := mem_filter.mp hw
+  funext i
+  exact le_antisymm (hbound i) (((mem_smoothWords_iff w).mp hw).1 i)
+
+private theorem smooth_dist_succ_succ_one (n : ℕ) :
+    smoothCapacityDist (n + 2) 1 = smoothCapacityDist (n + 1) 1 + smoothCapacityDist (n + 1) 2 := by
+  simp only [smoothCapacityDist_succ]
+  let S := (smoothWords (n + 1)).filter fun w => w (Fin.last n) ≤ 2
+  let A := (smoothWords (n + 1)).filter fun w => w (Fin.last n) = 1
+  let B := (smoothWords (n + 1)).filter fun w => w (Fin.last n) = 2
+  have hsplit : A ∪ B = S := by
+    ext w
+    simp only [A, B, S, mem_union, mem_filter]
+    constructor
+    · rintro (⟨hw, h⟩ | ⟨hw, h⟩) <;> exact ⟨hw, by omega⟩
+    · rintro ⟨hw, h⟩
+      have hp := ((mem_smoothWords_iff w).mp hw).1 (Fin.last n)
+      obtain h | h : w (Fin.last n) = 1 ∨ w (Fin.last n) = 2 := by omega
+      · exact Or.inl ⟨hw, h⟩
+      · exact Or.inr ⟨hw, h⟩
+  have hdis : Disjoint A B := Finset.disjoint_left.mpr fun w hw hwb => by
+    have ha := (mem_filter.mp hw).2
+    have hb := (mem_filter.mp hwb).2
+    omega
+  calc
+    _ = capacityDist S := by
+      rw [capacityDist_eq_sum, capacityDist_eq_sum]
+      symm
+      apply Finset.sum_nbij' (Fin.snoc (α := fun _ => ℕ) · 1) Fin.init
+      · intro w hw
+        exact mem_filter.mpr ⟨(snoc_one_mem_smoothWords w).mpr (mem_filter.mp hw), Fin.snoc_last ..⟩
+      · intro w hw
+        obtain ⟨hw, hlast⟩ := mem_filter.mp hw
+        rw [← Fin.snoc_init_self w, hlast, snoc_one_mem_smoothWords] at hw
+        exact mem_filter.mpr hw
+      · intro w _
+        exact Fin.init_snoc ..
+      · intro w hw
+        calc
+          Fin.snoc (α := fun _ => ℕ) (Fin.init w) 1 =
+              Fin.snoc (Fin.init w) (w (Fin.last (n + 1))) :=
+            congrArg _ (mem_filter.mp hw).2.symm
+          _ = w := Fin.snoc_init_self w
+      · intro w hw
+        rw [catalanCapacityDist_boundary.wordCapacity_snoc_of_le w
+          ((mem_smoothWords_iff w).mp (mem_filter.mp hw).1).1]
+    _ = capacityDist A + capacityDist B := by
+      rw [← hsplit]
+      simp only [capacityDist_eq_sum, Finset.sum_union hdis]
+
+/-- **Boundary values of the capacity distributions of smooth words.** For letters $i$, let
+$r(n, i; q)$ be the capacity distribution of the smooth words of length $n$ ending in $i$, and
+$s(n, i; q)$ that of those smooth words of length $n$ ending in $i$ whose largest letter is $i$.
+For $n \ge 1$, $r(n, n; q) = s(n, n; q) = s(n, 1; q) = 1$, and if $n \ge 2$ then
+$r(n, 1; q) = r(n - 1, 1; q) + r(n - 1, 2; q)$.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 7 (`integers-2025-A5-lem-7`). -/
+public theorem smoothCapacityDist_boundary (n : ℕ) (hn : 1 ≤ n) :
+    smoothCapacityDist n n = 1 ∧ smoothMaxEndCapacityDist n n = 1 ∧
+      smoothMaxEndCapacityDist n 1 = 1 ∧
+        (2 ≤ n → smoothCapacityDist n 1 =
+          smoothCapacityDist (n - 1) 1 + smoothCapacityDist (n - 1) 2) := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  have hmono : Monotone (fun i : Fin (n + 1) => i.val + 1) := fun _ _ h => Nat.succ_le_succ h
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [smoothCapacityDist_succ, smoothEndingIn_length]
+    exact catalanCapacityDist_boundary.capacityDist_singleton_of_mono hmono
+  · rw [smoothMaxEndCapacityDist_succ, ← filter_filter, smoothEndingIn_length]
+    have hb : ∀ i : Fin (n + 1), i.val + 1 ≤ n + 1 := fun i => i.isLt
+    rw [Finset.filter_singleton, ite_eq_left hb]
+    exact catalanCapacityDist_boundary.capacityDist_singleton_of_mono hmono
+  · rw [smoothMaxEndCapacityDist_succ, smoothBoundedBy_one]
+    exact catalanCapacityDist_boundary.capacityDist_singleton_of_mono (fun _ _ _ => le_rfl)
+  · intro hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    rw [Nat.succ_sub_one]
+    exact smooth_dist_succ_succ_one m
 
 namespace smoothCapacityDist_eval_zero
 
