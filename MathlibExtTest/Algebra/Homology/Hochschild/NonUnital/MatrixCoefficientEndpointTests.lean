@@ -52,36 +52,45 @@ private def permutation : A := ![![0, 1], ![1, 0]]
 
 private lemma g_apply (a : A) (i j : Fin 2) : g a i j = a (swap i) (swap j) := rfl
 
+private lemma product_entry (a b : A) (i j : Fin 2) :
+    (a * b) i j = a i 0 * b 0 j + a i 1 * b 1 j := by
+  change (∑ k : Fin 2, a i k * b k j) = _
+  exact Fin.sum_univ_two _
+
 private lemma g_conjugation (a : A) : g a = permutation * a * permutation := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [g_apply, swap, permutation, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [g_apply, product_entry, product_entry, product_entry]
+  fin_cases i <;> fin_cases j <;> simp [swap, permutation]
 
 private lemma product01_10 : e01 * e10 = e00 := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [e00, e01, e10, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [product_entry]
+  fin_cases i <;> fin_cases j <;> norm_num [e00, e01, e10]
 
 private lemma product10_01 : e10 * e01 = e11 := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [e11, e01, e10, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [product_entry]
+  fin_cases i <;> fin_cases j <;> norm_num [e11, e01, e10]
 
 private lemma g_e00 : g e00 = e11 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [g_apply, swap, e00, e11]
+  rw [g_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [swap, e00, e11]
 
 private lemma g_e01 : g e01 = e10 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [g_apply, swap, e01, e10]
+  rw [g_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [swap, e01, e10]
 
 private lemma g_e10 : g e10 = e01 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [g_apply, swap, e01, e10]
+  rw [g_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [swap, e01, e10]
 
 private lemma g_e11 : g e11 = e00 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [g_apply, swap, e00, e11]
+  rw [g_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [swap, e00, e11]
 
 private lemma e00_nonzero : e00 ≠ 0 := by
   intro h
@@ -151,16 +160,44 @@ private lemma decode_pure (m : A) (a : Fin 0 → A) :
   rw [ModuleCat.Algebra.Hochschild.zeroEquiv_tprod]
   rfl
 
+private lemma first_pure_raw (m a : A) :
+    first.hom (ULift.up m ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => a)) =
+      (ULift.up (m * a) : M) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+        (ModuleCat.Algebra.Hochschild.hochschildDropFirst (fun _ : Fin 1 => a)) := by
+  have h := ModuleCat.Algebra.Hochschild.NonUnital.face_first_tprod
+    l r commute 0 (ULift.up m : M) (fun _ : Fin 1 => a)
+  change first.hom (ULift.up m ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => a)) =
+    r (MulOpposite.op a) (ULift.up m) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+      (ModuleCat.Algebra.Hochschild.hochschildDropFirst (fun _ : Fin 1 => a)) at h
+  exact h.trans (congrArg
+    (fun z : M => z ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+      (ModuleCat.Algebra.Hochschild.hochschildDropFirst (fun _ : Fin 1 => a)))
+    (right_up a m))
+
+private lemma last_pure_raw (m a : A) :
+    last.hom (ULift.up m ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => a)) =
+      (ULift.up (a * m) : M) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+        (ModuleCat.Algebra.Hochschild.hochschildDropLast (fun _ : Fin 1 => a)) := by
+  have h := ModuleCat.Algebra.Hochschild.NonUnital.face_last_tprod
+    l r commute 0 (ULift.up m : M) (fun _ : Fin 1 => a)
+  change last.hom (ULift.up m ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => a)) =
+    l a (ULift.up m) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+      (ModuleCat.Algebra.Hochschild.hochschildDropLast (fun _ : Fin 1 => a)) at h
+  exact h.trans (congrArg
+    (fun z : M => z ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+      (ModuleCat.Algebra.Hochschild.hochschildDropLast (fun _ : Fin 1 => a)))
+    (left_up a m))
+
 private lemma first_pure (m a : A) :
     decode (first.hom (ULift.up m ⊗ₜ[ℤ]
       PiTensorProduct.tprod ℤ (fun _ : Fin 1 => a))) = m * a := by
-  rw [ModuleCat.Algebra.Hochschild.NonUnital.face_first_tprod, right_up]
+  rw [first_pure_raw]
   exact decode_pure (m * a) _
 
 private lemma last_pure (m a : A) :
     decode (last.hom (ULift.up m ⊗ₜ[ℤ]
       PiTensorProduct.tprod ℤ (fun _ : Fin 1 => a))) = a * m := by
-  rw [ModuleCat.Algebra.Hochschild.NonUnital.face_last_tprod, left_up]
+  rw [last_pure_raw]
   exact decode_pure (a * m) _
 
 private lemma map_zero_pure (m : A) (a : Fin 0 → A) :
@@ -195,8 +232,8 @@ example (a : A) : g a = permutation * a * permutation := g_conjugation a
 
 example : permutation * permutation = (1 : A) := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [permutation, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [product_entry]
+  fin_cases i <;> fin_cases j <;> norm_num [permutation]
 
 example : decode (first.hom word) = e00 := (first_pure e01 e10).trans product01_10
 example : decode (last.hom word) = e11 := (last_pure e01 e10).trans product10_01
@@ -217,14 +254,14 @@ example : decode (last.hom
 example : decode (ModuleCat.Algebra.Hochschild.NonUnital.degreeMap g f 0
     (first.hom word)) = e11 := by
   unfold word
-  rw [ModuleCat.Algebra.Hochschild.NonUnital.face_first_tprod, right_up]
+  rw [first_pure_raw]
   exact (map_zero_pure (e01 * e10) _).trans
     ((congrArg g product01_10).trans g_e00)
 
 example : decode (ModuleCat.Algebra.Hochschild.NonUnital.degreeMap g f 0
     (last.hom word)) = e00 := by
   unfold word
-  rw [ModuleCat.Algebra.Hochschild.NonUnital.face_last_tprod, left_up]
+  rw [last_pure_raw]
   exact (map_zero_pure (e10 * e01) _).trans
     ((congrArg g product10_01).trans g_e11)
 
