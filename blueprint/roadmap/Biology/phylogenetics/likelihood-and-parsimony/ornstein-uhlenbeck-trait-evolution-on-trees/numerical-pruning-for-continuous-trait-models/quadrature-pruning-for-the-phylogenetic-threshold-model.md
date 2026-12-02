@@ -14,11 +14,11 @@ $$f(x_i\mid z_1,\dots,z_n) = \frac{G_i(x_i)\,F_u(x_i)\,F_v(x_i)\,f(x_i)}{L(T)}.$
 
 ## Depends on
 
-- [Felsenstein's pruning algorithm computes the likelihood conditioned on the root state](../felsenstein-s-pruning-algorithm/prune-eq-brute-lik.md)
+- [Felsenstein's pruning algorithm computes the likelihood conditioned on the root state](../../felsenstein-s-pruning-algorithm/prune-eq-brute-lik.md)
 
 ## Proof depends on
 
-- [Error of the composite Simpson rule](../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
+- [Error of the composite Simpson rule](../../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
 
 ## Expansion
 

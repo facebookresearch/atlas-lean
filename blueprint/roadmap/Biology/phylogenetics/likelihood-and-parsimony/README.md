@@ -25,8 +25,3 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Consistency of maximum-likelihood tree inference on gapped alignments](consistency-of-maximum-likelihood-tree-inference-on-gapped-alignments/README.md)
 - [Simulation-based validation of Bayesian models](simulation-based-validation-of-bayesian-models/README.md)
 - [Phylogeny reconstruction from Cas9 lineage tracing](cas9-lineage-tracing-phylogeny-reconstruction/README.md)
-- [Ancestral genome linearization](ancestral-genome-linearization/README.md)
-- [Direct optimization for tree alignment](direct-optimization-for-tree-alignment/README.md)
-- [Indels as missing data in maximum likelihood](indels-as-missing-data-in-maximum-likelihood/README.md)
-- [Multiscale segmentation of traits on trees](multiscale-segmentation-of-traits-on-trees/README.md)
-- [Numerical pruning for continuous trait models](numerical-pruning-for-continuous-trait-models/README.md)
