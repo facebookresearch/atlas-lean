@@ -181,6 +181,9 @@ class Container:
     groups: list[str] | None = None
     # Whether a placement names its folder (topic_folders): assign_paths numbers a sibling, never it.
     named: bool = False
+    # For a field or subfield, the folder names its topics' placements name, which no other page or folder of it takes
+    # (in it or in its parts), whether the topic has a folder yet or not.
+    reserved: frozenset[str] = frozenset()
 
 
 # MkDocs serves a folder's README.md as its index.md, and a case-insensitive disk
@@ -1062,10 +1065,14 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
     folders = topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
     for (to, title), members in topics.items():
         at[to.split("/", 1)[1]].append(topic_node(title, members, folders.get((to, title))))
+    reserved: dict[str, set[str]] = defaultdict(set)
+    for (to, _), folder in folders.items():
+        reserved[to.split("/", 1)[1]].add(folder)
 
-    def page(spec: dict, children: list) -> Container:
+    def page(spec: dict, children: list, key: str) -> Container:
         node = chunk(spec["title"], spec["slug"], namesake_first(spec["title"], children), ranges=False)
         node.prose = spec["description"]
+        node.reserved = frozenset(reserved.get(key, ()))
         return node
 
     fields = []
@@ -1075,10 +1082,10 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
         for sub in spec["subfields"]:
             members = dependency_order(sorted(at.pop(f"{spec['slug']}/{sub['slug']}", []), key=lambda node: node.title.casefold()))
             if members:
-                inner.append(page(sub, members))
+                inner.append(page(sub, members, f"{spec['slug']}/{sub['slug']}"))
         inner += dependency_order(sorted(at.pop(spec["slug"], []), key=lambda node: node.title.casefold()))
         if inner:
-            fields.append(page(spec, inner))
+            fields.append(page(spec, inner, spec["slug"]))
     if at:
         raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: {subject} places topics in unknown fields {sorted(at)}")
     return Container(entry["title"], subject, fields, prose=entry["description"])
@@ -1104,10 +1111,14 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
                     seen.add(id(other))
 
 
-def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
+def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None,
+                 reserved: frozenset[str] = frozenset()) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another."""
+    name), so reordering siblings never hands its URL to another. A folder a placement
+    names keeps its name, and no other child takes a name its field reserves for one
+    (Container.reserved; *reserved*, the field's, for its parts)."""
+    reserved = reserved | node.reserved
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1122,6 +1133,7 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
         if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
             staying.add(id(child))
+    taken |= reserved
     for child in node.children:
         if id(child) not in staying:
             base, number = child.slug, 1
@@ -1130,7 +1142,8 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
                 child.slug = f"{base}-{number}"
             taken.add(child.slug)
         if isinstance(child, Container):
-            assign_paths(child, directory / child.slug, kept)
+            part = not child.named and re.fullmatch(r"part-\d+", child.slug) is not None
+            assign_paths(child, directory / child.slug, kept, reserved if part else frozenset())
         else:
             child.path = directory / f"{child.slug}.md"
 
