@@ -84022,7 +84022,7 @@
 "MathlibExt.Geometry.Euclidean.internalAngleBisector_dist_sq": "fac22824fa13043c",
 "MathlibExt.Geometry.Euclidean.isOrthocentricTetrahedron_iff_sq_dist": "9c4039d31cd7781e",
 "MathlibExt.Geometry.Euclidean.isOrthocentricTetrahedron_iff_two_pairs": "2f62b4db6d73c3f6",
-"MathlibExt.Geometry.Euclidean.steiner_lehmus": "657c8dec719a5cf3",
+"MathlibExt.Geometry.Euclidean.steiner_lehmus": "66dc10e0d9f83def",
 "MathlibExt.Geometry.EuclideanPacking": "0dc9f9a8a09273ea",
 "MathlibExt.Geometry.EuclideanPacking.centers_countable": "b9699df7cef399f5",
 "MathlibExt.Geometry.EuclideanPacking.densityAtRadius": "8a84c8363a9d2f17",
