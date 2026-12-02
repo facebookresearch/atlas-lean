@@ -19,7 +19,10 @@ In the graph of Liu and Li, shifting the second read by `s` charges for `|s|` un
 and for disagreements on the overlap. Taking the best alignment gives an undirected graph on
 any set of equal-length reads. Edge labels and duplicate counts are not part of the simple graph.
 
-The single-round formula is a model, not a theorem about an arbitrary minimizer algorithm.
+Liu and Li's Corollary 1 models the single-round probability as a square. Hypothesis 1 gives
+uniform minimizer probabilities within each read, but does not imply this square under a shared
+random ordering. For example, `{a, b}` and `{a, c}` have the same minimum exactly when `a` comes
+first among the three distinct symbols: this has probability `1/3`, not `1/4`.
 For independent rounds, the lower bound from the smallest probability is attained exactly
 when all round probabilities coincide.
 
@@ -65,9 +68,7 @@ theorem shiftDist_neg_swap (r₁ r₂ : Fin L → α) (s : ℤ) :
   · cases n <;> exact congrArg (· + _) (hammingDist_comm _ _)
   · exact congrArg (· + _) (hammingDist_comm _ _)
 
-/-- For length-`L` reads over an alphabet with decidable equality, the mismatching distance is the
-least shifted distance over `-L ≤ s ≤ L`. At either full shift the overlap is empty and the cost
-is `L`; for `L = 0` the only shift is zero. -/
+/-- The least shifted distance of the two reads over the integer shifts `-L ≤ s ≤ L`. -/
 def mismatchingDist (r₁ r₂ : Fin L → α) : ℕ :=
   (Finset.Icc (-(L : ℤ)) L).inf' (Finset.nonempty_Icc.mpr (by omega)) (shiftDist r₁ r₂)
 
@@ -143,19 +144,89 @@ theorem hammingGraph_le_hammingShiftingGraph (d : ℕ) (R : Set (Fin L → α)) 
     hammingGraph d R ≤ hammingShiftingGraph d R :=
   fun {a b} h ↦ ⟨h.1, (mismatchingDist_le_hammingDist a.val b.val).trans h.2⟩
 
-/-- For natural numbers `m` of overlapping mismatches and `o` of offset bases, the compression
-edge weight of Liu and Li is `3 * m + o`, not the mismatching distance `m + o`. -/
-def compressionWeight (m o : ℕ) : ℕ := 3 * m + o
+/-- For a signed shift `s`, Liu and Li's compression weight charges three units per mismatch
+on the overlap and one unit per unpaired offset position. -/
+def compressionWeight (r₁ r₂ : Fin L → α) (s : ℤ) : ℕ :=
+  3 * overlapMismatches r₁ r₂ s + s.natAbs
 
-/-- For natural `L,k,s,t` with `1 ≤ k ≤ L` and `s+t ≤ L-k+1`, Liu and Li's Hypothesis 1 gives
-each of a read's `L-k+1` windows probability `1/(L-k+1)` of being its smallest `k`-mer.
-Corollary 1 models sharing by `((L-k+1-(s+t))/(L-k+1))²`, the square of the fraction of windows
-neither offset nor disrupted. This definition returns that real expression; uniformity in each
-read does not imply the square under one shared random ordering. For example, `{a,b}` and `{a,c}`
-with distinct symbols have the same minimum exactly when `a` is first among all three: under a
-uniform ordering this has probability `1/3`, not `(1/2)²`. -/
+/-- At the same alignment the compression weight is at least the shifted distance. -/
+theorem shiftDist_le_compressionWeight (r₁ r₂ : Fin L → α) (s : ℤ) :
+    shiftDist r₁ r₂ s ≤ compressionWeight r₁ r₂ s := by
+  unfold shiftDist compressionWeight
+  omega
+
+/-- Starts of length-`k` windows contained in the overlap at shift `s` whose aligned entries
+agree at every position. For `k = 0` this includes both endpoints of the overlap. -/
+def overlapAgreeingStarts (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) : Finset ℕ :=
+  let agrees (p : ℕ) := if h : p < L - s.natAbs then
+    r₁ ⟨p + s.toNat, by omega⟩ = r₂ ⟨p + (-s).toNat, by omega⟩ else False
+  (Finset.range (L - s.natAbs + 1 - k)).filter fun i ↦ ∀ j : Fin k, agrees (i + j.val)
+
+/-- Number of aligned length-`k` windows that agree throughout the overlap. -/
+def overlapAgreeingKMers (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) : ℕ :=
+  (overlapAgreeingStarts r₁ r₂ s k).card
+
+/-- Number of aligned length-`k` windows in the overlap with at least one mismatch. -/
+def overlapDifferingKMers (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) : ℕ :=
+  ((Finset.range (L - s.natAbs + 1 - k)) \ overlapAgreeingStarts r₁ r₂ s k).card
+
+private theorem agreeingStarts_subset (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) :
+    overlapAgreeingStarts r₁ r₂ s k ⊆ Finset.range (L - s.natAbs + 1 - k) :=
+  Finset.filter_subset _ _
+
+/-- Agreeing and differing windows partition the possible starts, also when no window fits. -/
+theorem overlapAgreeingKMers_add_overlapDifferingKMers (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) :
+    overlapAgreeingKMers r₁ r₂ s k + overlapDifferingKMers r₁ r₂ s k = L - s.natAbs + 1 - k := by
+  simpa [overlapAgreeingKMers, overlapDifferingKMers, add_comm] using
+    Finset.card_sdiff_add_card_eq_card (agreeingStarts_subset r₁ r₂ s k)
+
+private theorem agreeingStart_of_succ {r₁ r₂ : Fin L → α} {s : ℤ} {k i : ℕ}
+    (hi : i ∈ overlapAgreeingStarts r₁ r₂ s (k + 1)) (d : ℕ) (hd : d ≤ 1) :
+    i + d ∈ overlapAgreeingStarts r₁ r₂ s k := by
+  simp only [overlapAgreeingStarts, Finset.mem_filter, Finset.mem_range] at hi ⊢
+  refine ⟨by omega, fun j ↦ ?_⟩
+  simpa only [Nat.add_assoc] using hi.2 (⟨d + j.val, by omega⟩ : Fin (k + 1))
+
+private theorem agreeingStarts_succ_subset (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) :
+    overlapAgreeingStarts r₁ r₂ s (k + 1) ⊆ overlapAgreeingStarts r₁ r₂ s k :=
+  fun _ hi ↦ agreeingStart_of_succ hi 0 (by decide)
+
+/-- Increasing the window length loses at least one agreeing start if any remain:
+the largest agreeing start cannot extend, since its suffix would give a larger start. -/
+theorem overlapAgreeingKMers_succ_add_one_le (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ)
+    (h : 0 < overlapAgreeingKMers r₁ r₂ s k) :
+    overlapAgreeingKMers r₁ r₂ s (k + 1) + 1 ≤ overlapAgreeingKMers r₁ r₂ s k := by
+  let A := overlapAgreeingStarts r₁ r₂ s k
+  have hA : A.Nonempty := Finset.card_pos.mp h
+  apply Finset.card_lt_card
+  refine (Finset.ssubset_iff_of_subset (agreeingStarts_succ_subset r₁ r₂ s k)).2
+    ⟨A.max' hA, A.max'_mem hA, fun hext ↦ ?_⟩
+  exact (Nat.not_succ_le_self _) (A.le_max' _ (agreeingStart_of_succ hext 1 le_rfl))
+
+/-- For all naturals `L, k, s, t`, the expression from Liu and Li, Corollary 1, is
+`(((L : ℝ) - k + 1 - (s + t)) / (L - k + 1 : ℝ)) ^ 2`, with subtraction in `ℝ`.
+At `k = L + 1` the denominator vanishes and the expression is zero. -/
 noncomputable def minimizerShareProb (L k s t : ℕ) : ℝ :=
   (((L : ℝ) - k + 1 - (s + t)) / (L - k + 1 : ℝ)) ^ 2
+
+/-- Liu and Li's single-round expression with the disrupted-window count taken from the two
+reads at shift `s`. Its probability interpretation requires that the window fit in the overlap. -/
+noncomputable def readMinimizerShareProb (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) : ℝ :=
+  minimizerShareProb L k s.natAbs (overlapDifferingKMers r₁ r₂ s k)
+
+/-- For a nonempty window that fits in the overlap, the read-pair formula is the square of
+the fraction of all read windows that agree at this alignment. -/
+theorem readMinimizerShareProb_eq (r₁ r₂ : Fin L → α) (s : ℤ) {k : ℕ}
+    (hk : 1 ≤ k) (hfit : k ≤ L - s.natAbs) : readMinimizerShareProb r₁ r₂ s k =
+      ((overlapAgreeingKMers r₁ r₂ s k : ℝ) / (L - k + 1 : ℝ)) ^ 2 := by
+  have h := overlapAgreeingKMers_add_overlapDifferingKMers r₁ r₂ s k
+  have hsum : overlapAgreeingKMers r₁ r₂ s k + overlapDifferingKMers r₁ r₂ s k +
+      s.natAbs + k = L + 1 := by omega
+  have hreal : (overlapAgreeingKMers r₁ r₂ s k : ℝ) + overlapDifferingKMers r₁ r₂ s k +
+      s.natAbs + k = L + 1 := by exact_mod_cast hsum
+  unfold readMinimizerShareProb minimizerShareProb
+  congr 2
+  linarith
 
 private theorem slots_pos {L k : ℕ} (h : k ≤ L) : 0 < (L : ℝ) - k + 1 := by
   have hk : (k : ℝ) ≤ L := by exact_mod_cast h
@@ -198,9 +269,42 @@ theorem minimizerShareProb_antitone {L k₁ k₂ s t₁ t₂ : ℕ} (hk : 1 ≤ 
   have h : (k₁ : ℝ) ≤ k₂ := by exact_mod_cast h₁₂
   linarith
 
-/-- For `n` rounds and real values `p i`, return `1 - ∏ i, (1 - p i)`. When the rounds are
-independent and `p i ∈ [0,1]` are their detection probabilities, this models detection in at least
-one round (Liu and Li, Proposition 1). Zero rounds give zero. -/
+private theorem offset_add_differing_le (r₁ r₂ : Fin L → α) (s : ℤ) {k : ℕ}
+    (hk : 1 ≤ k) (hfit : k ≤ L - s.natAbs) :
+    s.natAbs + overlapDifferingKMers r₁ r₂ s k ≤ L - k + 1 := by
+  have h := overlapAgreeingKMers_add_overlapDifferingKMers r₁ r₂ s k
+  omega
+
+private theorem readMinimizerShareProb_succ_le (r₁ r₂ : Fin L → α) (s : ℤ) {k : ℕ}
+    (hk : 1 ≤ k) (hfit : k + 1 ≤ L - s.natAbs) :
+    readMinimizerShareProb r₁ r₂ s (k + 1) ≤ readMinimizerShareProb r₁ r₂ s k := by
+  by_cases h : 0 < overlapAgreeingKMers r₁ r₂ s k
+  · apply minimizerShareProb_antitone ⟨hk, by omega, by omega⟩
+      (offset_add_differing_le r₁ r₂ s hk (by omega))
+      (offset_add_differing_le r₁ r₂ s (by omega) hfit)
+    have hdrop := overlapAgreeingKMers_succ_add_one_le r₁ r₂ s k h
+    have h₁ := overlapAgreeingKMers_add_overlapDifferingKMers r₁ r₂ s k
+    have h₂ := overlapAgreeingKMers_add_overlapDifferingKMers r₁ r₂ s (k + 1)
+    omega
+  · have hsub : overlapAgreeingKMers r₁ r₂ s (k + 1) ≤ overlapAgreeingKMers r₁ r₂ s k :=
+      Finset.card_le_card (agreeingStarts_succ_subset r₁ r₂ s k)
+    rw [readMinimizerShareProb_eq r₁ r₂ s (by omega) hfit,
+      readMinimizerShareProb_eq r₁ r₂ s hk (by omega)]
+    simp [show overlapAgreeingKMers r₁ r₂ s k = 0 by omega,
+      show overlapAgreeingKMers r₁ r₂ s (k + 1) = 0 by omega]
+
+/-- For a fixed read pair and shift, increasing a positive window length within the overlap
+cannot increase the modeled sharing probability. -/
+theorem readMinimizerShareProb_antitone (r₁ r₂ : Fin L → α) (s : ℤ) {k₁ k₂ : ℕ}
+    (hk₁ : 1 ≤ k₁) (h₁₂ : k₁ ≤ k₂) (hfit : k₂ ≤ L - s.natAbs) :
+    readMinimizerShareProb r₁ r₂ s k₂ ≤ readMinimizerShareProb r₁ r₂ s k₁ := by
+  induction k₂, h₁₂ using Nat.le_induction with
+  | base => exact le_rfl
+  | succ k hk ih =>
+    exact (readMinimizerShareProb_succ_le r₁ r₂ s (hk₁.trans hk) hfit).trans (ih (by omega))
+
+/-- The independent-round detection expression `1 - ∏ i, (1 - p i)` for `n` real-valued
+single-round probabilities (Liu and Li, Proposition 1). -/
 noncomputable def multiMinimizerDetectProb {n : ℕ} (p : Fin n → ℝ) : ℝ := 1 - ∏ i, (1 - p i)
 
 open MeasureTheory ProbabilityTheory in
@@ -209,9 +313,9 @@ of `n` rounds. If the events are mutually independent, the probability of detect
 one round is `multiMinimizerDetectProb` applied to their real probabilities, converted to `ℝ≥0∞`.
 This includes the empty family (`n = 0`), whose union has probability zero. -/
 theorem measure_iUnion_eq_multiMinimizerDetectProb {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {n : ℕ} {A : Fin n → Set Ω} (hm : ∀ i, MeasurableSet (A i))
-    (hi : iIndepSet A μ) : μ (⋃ i, A i) =
-      ENNReal.ofReal (multiMinimizerDetectProb (fun i ↦ (μ (A i)).toReal)) := by
+    {n : ℕ} {A : Fin n → Set Ω} (hm : ∀ i, MeasurableSet (A i)) (hi : iIndepSet A μ) :
+    μ (⋃ i, A i) = ENNReal.ofReal (multiMinimizerDetectProb (fun i ↦ μ.real (A i))) := by
+  have := hi.isProbabilityMeasure
   have hc : μ (⋂ i, (A i)ᶜ) = ∏ i, μ (A i)ᶜ := by
     apply ((iIndepSet_iff_iIndep _ _).mp hi).iIndepSets'.meas_iInter
     exact fun i ↦ (MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton _)).compl
@@ -221,7 +325,7 @@ theorem measure_iUnion_eq_multiMinimizerDetectProb {Ω : Type*} [MeasurableSpace
     ENNReal.toReal_sub_of_le prob_le_one ENNReal.one_ne_top, ENNReal.toReal_one] at hr
   rw [← ENNReal.ofReal_toReal (measure_ne_top μ (⋃ i, A i))]
   congr 1
-  unfold multiMinimizerDetectProb
+  simp only [multiMinimizerDetectProb, measureReal_def]
   linarith
 
 /-- For probabilities `p i ∈ [0,1]` and a minimum index `j : Fin n` (`p j ≤ p i` for all `i`,
@@ -233,11 +337,24 @@ theorem multiMinimizerDetectProb_lower_bound {n : ℕ} (p : Fin n → ℝ) (hp :
   simpa using Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ ↦ sub_nonneg.mpr (hp i).2)
     (fun i _ ↦ sub_le_sub_left (hj i) 1)
 
-/-- For `n` rounds with common read length `L` and offset `s`, suppose `1 ≤ k i ≤ L` and
-`s+t i ≤ L-k i+1` for every `i`. If `j : Fin n` maximizes both `k` and `t` (so `n > 0`), its
-modeled sharing probability `p j` is a minimum, and the independent-round detection formula
-for `p i = minimizerShareProb L (k i) s (t i)` is at least `1-(1-p j)^n`. -/
-theorem multiMinimizerDetectProb_lower_bound_of_max_k {n L s : ℕ} {k t : Fin n → ℕ} (j : Fin n)
+/-- For `n` rounds on the same two reads at shift `s`, suppose every positive window length fits
+in the overlap. A round `j` of maximum window length gives the lower bound `1 - (1 - p j)^n`,
+where `p i` is the read-pair sharing probability in round `i`. -/
+theorem multiMinimizerDetectProb_lower_bound_of_max_k (r₁ r₂ : Fin L → α) (s : ℤ)
+    {n : ℕ} {k : Fin n → ℕ} (j : Fin n) (hk : ∀ i, 1 ≤ k i ∧ k i ≤ L - s.natAbs)
+    (hkmax : ∀ i, k i ≤ k j) :
+    1 - (1 - readMinimizerShareProb r₁ r₂ s (k j)) ^ n ≤
+      multiMinimizerDetectProb (fun i ↦ readMinimizerShareProb r₁ r₂ s (k i)) := by
+  refine multiMinimizerDetectProb_lower_bound (fun i ↦ readMinimizerShareProb r₁ r₂ s (k i)) ?_ j
+    (fun i ↦ readMinimizerShareProb_antitone r₁ r₂ s (hk i).1 (hkmax i) (hk j).2)
+  intro i
+  exact minimizerShareProb_bounds ⟨(hk i).1, (hk i).2.trans (Nat.sub_le ..)⟩
+    (offset_add_differing_le r₁ r₂ s (hk i).1 (hk i).2)
+
+/-- Free-parameter `(k, t)` variant: for `1 ≤ k i ≤ L` and `s + t i ≤ L - k i + 1` in every
+round, a round `j` maximizing both parameters gives the lower bound `1 - (1 - p j)^n` for
+`p i = minimizerShareProb L (k i) s (t i)`. -/
+theorem multiMinimizerDetectProb_lower_bound_of_max_k_t {n L s : ℕ} {k t : Fin n → ℕ} (j : Fin n)
     (hk : ∀ i, 1 ≤ k i ∧ k i ≤ L) (hb : ∀ i, s + t i ≤ L - k i + 1)
     (hkmax : ∀ i, k i ≤ k j) (htmax : ∀ i, t i ≤ t j) :
     1 - (1 - minimizerShareProb L (k j) s (t j)) ^ n ≤

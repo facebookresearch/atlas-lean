@@ -37,7 +37,9 @@ example : mismatchingDist leftRead rightRead < hammingDist leftRead rightRead :=
 example (a b : Fin 0 → Bool) : mismatchingDist a b = 0 := by
   exact mismatchingDist_eq_zero.mpr (Subsingleton.elim _ _)
 
-example : compressionWeight 2 1 = 7 := by decide
+example : compressionWeight leftRead rightRead 1 = 1 := by decide
+
+example : compressionWeight leftRead rightRead 0 = 12 := by decide
 
 private def reads : Set (Fin 4 → Fin 4) := {leftRead, rightRead}
 private def a : reads := ⟨leftRead, by simp [reads]⟩
@@ -55,21 +57,39 @@ example : hammingGraph 1 reads < hammingShiftingGraph 1 reads :=
   lt_of_le_not_ge (hammingGraph_le_hammingShiftingGraph 1 reads) fun h ↦
     strictEdge.2 (h strictEdge.1)
 
--- Count actual unequal aligned windows, not just the number of mismatching bases.
-private def disrupted {L : ℕ} (r₁ r₂ : Fin L → Bool) (k : ℕ) : ℕ :=
-  hammingDist (fun i : Fin (L + 1 - k) ↦ fun j : Fin k ↦ r₁ ⟨i.val + j.val, by omega⟩)
-    (fun i j ↦ r₂ ⟨i.val + j.val, by omega⟩)
+-- All aligned windows differ, but there are fewer possible starts at the larger length.
+example : overlapDifferingKMers (L := 2) (fun _ ↦ false) (fun _ ↦ true) 0 1 = 2 ∧
+    overlapDifferingKMers (L := 2) (fun _ ↦ false) (fun _ ↦ true) 0 2 = 1 := by decide
 
--- This refutes the count-order premise `t₁ ≤ t₂` for arbitrary overlaps, not the conditional
--- probability inequality: here both window lengths have zero undisrupted windows.
-example : disrupted (L := 2) (fun _ ↦ false) (fun _ ↦ true) 1 = 2 ∧
-    disrupted (L := 2) (fun _ ↦ false) (fun _ ↦ true) 2 = 1 := by decide
+example : overlapAgreeingKMers leftRead rightRead 1 2 = 2 ∧
+    overlapAgreeingKMers rightRead leftRead (-1) 3 = 1 ∧
+    overlapAgreeingKMers leftRead rightRead (-1) 2 = 0 := by decide
+
+example : overlapAgreeingKMers leftRead rightRead 1 4 = 0 ∧
+    overlapDifferingKMers leftRead rightRead 1 4 = 0 := by decide
+
+-- A mismatch splits three agreeing positions into two runs; only one adjacent pair survives.
+example : overlapAgreeingKMers (L := 4) (fun _ ↦ false) (fun i ↦ decide (i = 1)) 0 1 = 3 ∧
+    overlapAgreeingKMers (L := 4) (fun _ ↦ false) (fun i ↦ decide (i = 1)) 0 2 = 1 := by decide
 
 example : minimizerShareProb 7 3 1 2 = 4 / 25 ∧ minimizerShareProb 7 2 1 1 = 4 / 9 := by
   norm_num [minimizerShareProb]
 
 example : minimizerShareProb 7 3 1 2 ≤ minimizerShareProb 7 2 1 1 :=
   minimizerShareProb_antitone (by decide) (by decide) (by decide) (by decide)
+
+example : readMinimizerShareProb leftRead rightRead 1 2 = 4 / 9 := by
+  rw [readMinimizerShareProb_eq _ _ _ (by decide) (by decide)]
+  norm_num [show overlapAgreeingKMers leftRead rightRead 1 2 = 2 by decide]
+
+example : minimizerShareProb 4 5 3 2 = 0 := by norm_num [minimizerShareProb]
+
+-- The raw real formula need not be a probability outside its overlap domain.
+example : readMinimizerShareProb leftRead rightRead 3 2 = 0 ∧
+    readMinimizerShareProb leftRead rightRead 3 4 = 4 := by
+  norm_num [readMinimizerShareProb, minimizerShareProb,
+    show overlapDifferingKMers leftRead rightRead 3 2 = 0 by decide,
+    show overlapDifferingKMers leftRead rightRead 3 4 = 0 by decide]
 
 example : minimizerShareProb 4 4 0 0 = 1 ∧ minimizerShareProb 4 4 0 1 = 0 := by
   norm_num [minimizerShareProb]
@@ -104,7 +124,7 @@ example : 1 - (1 - (1 : ℝ) / 4) ^ 2 <
 open MeasureTheory ProbabilityTheory in
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (B : Set Ω) (hB : MeasurableSet B) : μ B =
-      ENNReal.ofReal (multiMinimizerDetectProb (fun _ : Fin 1 ↦ (μ B).toReal)) := by
+      ENNReal.ofReal (multiMinimizerDetectProb (fun _ : Fin 1 ↦ μ.real B)) := by
   have hi : iIndepSet (fun _ : Fin 1 ↦ B) μ :=
     (iIndepSet_iff_iIndepSets_singleton (fun _ ↦ hB)).2 iIndepSets.of_subsingleton
   simpa only [Set.iUnion_const] using measure_iUnion_eq_multiMinimizerDetectProb (fun _ ↦ hB) hi
@@ -112,8 +132,15 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
 -- The second of two rounds simultaneously maximizes length (3 versus 2) and disruption (2 vs 1).
 example : 1 - (1 - minimizerShareProb 7 3 1 2) ^ 2 ≤
     multiMinimizerDetectProb (fun i : Fin 2 ↦ minimizerShareProb 7 (2 + i.val) 1 (1 + i.val)) :=
-  multiMinimizerDetectProb_lower_bound_of_max_k (k := fun i : Fin 2 ↦ 2 + i.val)
+  multiMinimizerDetectProb_lower_bound_of_max_k_t (k := fun i : Fin 2 ↦ 2 + i.val)
     (t := fun i ↦ 1 + i.val) 1 (by decide) (by decide) (by decide) (by decide)
+
+-- With actual reads, only the window lengths need to be ordered.
+example : 1 - (1 - readMinimizerShareProb leftRead rightRead 1 3) ^ 2 ≤
+    multiMinimizerDetectProb (fun i : Fin 2 ↦ readMinimizerShareProb leftRead rightRead 1
+      (2 + i.val)) :=
+  multiMinimizerDetectProb_lower_bound_of_max_k leftRead rightRead 1
+    (k := fun i : Fin 2 ↦ 2 + i.val) 1 (by decide) (by decide)
 
 example (p : Fin 20 → ℝ) (hp : ∀ i, p i ∈ Set.Icc 0 1) (j : Fin 20)
     (hj : ∀ i, p j ≤ p i) (h : p j = 3 / 20) : 961 / 1000 < multiMinimizerDetectProb p := by
