@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
+public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 
 namespace MetaMathlibExt
 
@@ -210,23 +211,6 @@ public theorem_wanted no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
       (fun i : Fin 2 => (ZMod.cast (![w₁, w₂] i) : ZMod p))) :
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r))
       ![u * w₁, u * w₂, (p : ZMod (p ^ r)) * w₁, (p : ZMod (p ^ r)) * w₂]
-
-
-/-- **Three unit-square cosets sum to every residue modulo an odd prime power.** Let $p$ be an
-odd prime, let $r \ge 1$, and let $A = U(p^r)^2$ be the set of squares of units of
-$\mathbb{Z}/p^r\mathbb{Z}$; for $y \in \mathbb{Z}/p^r\mathbb{Z}$ write $Ay = \{ay : a \in A\}$.
-For all units $y_1, y_2, y_3$ of $\mathbb{Z}/p^r\mathbb{Z}$, every element of
-$\mathbb{Z}/p^r\mathbb{Z}$ is a sum $x_1 + x_2 + x_3$ with $x_1 \in Ay_1$,
-$x_2 \in Ay_2 \cup \{0\}$ and $x_3 \in Ay_3 \cup \{0\}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 27. -/
-public theorem_wanted three_unitSquare_cosets_cover (p r : ℕ) (hp : p.Prime)
-    (hpOdd : Odd p) (hr : 0 < r) (y₁ y₂ y₃ : ZMod (p ^ r))
-    (hy₁ : IsUnit y₁) (hy₂ : IsUnit y₂) (hy₃ : IsUnit y₃) :
-    unitSquareSet (p ^ r) * {y₁} +
-      (unitSquareSet (p ^ r) * {y₂} ∪ {0} + (unitSquareSet (p ^ r) * {y₃} ∪ {0})) =
-        Set.univ
 
 
 /-- **The square-weighted Davenport constant of an odd square is five.** Let $n \ge 2$ be an odd
