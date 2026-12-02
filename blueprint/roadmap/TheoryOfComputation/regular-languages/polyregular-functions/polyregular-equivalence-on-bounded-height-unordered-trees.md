@@ -1,6 +1,6 @@
 # Equivalence of polyregular functions on unordered trees of bounded height is decidable
 
-For strings it is not known whether one can decide if two polyregular functions are equal; for nested multisets, that is unordered trees of bounded height, equivalence is decidable.
+Two polyregular functions on nested multisets may describe the same output tree in different orders. For unordered trees of bounded height, there is an algorithm to decide whether the two functions produce isomorphic outputs on every input.
 
 *Multiset types* are built from finite sets by products, coproducts and the finite-multiset constructor $\mathsf{M}$, where $\mathsf{M}X$ is the set of finite multisets of elements of $X$. A value of a multiset type is a nested multiset, which is an unordered tree whose height is bounded by the nesting depth of $\mathsf{M}$; each multiset type is viewed as a class of relational structures. A *first-order interpretation* between classes of structures has finitely many components, each with a dimension $k_i \in \{0, 1, \dots\}$ and a first-order universe formula with $k_i$ free variables, the output universe being the disjoint union over components of the tuples satisfying the universe formula, and output relations defined by first-order formulas on concatenated tuples. These interpretations are injective: no quotient by a definable equivalence is taken. Polyregular functions between multiset types are the first-order interpretations between them; on these structures first-order logic and monadic second-order logic have the same expressive power.
 

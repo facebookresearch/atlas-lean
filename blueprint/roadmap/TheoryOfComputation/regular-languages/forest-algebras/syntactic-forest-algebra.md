@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-Separate pages could state that $\sim_L$ is a congruence of $A^\Delta$ and the minimality property (factorization through every recognizing morphism) as lemmas, with the definition of division of forest algebras; the second source also shows that the two natural notions of division coincide (Lemma 4.1 of the first source).
+Separate pages could state that $\sim_L$ is a congruence of $A^\Delta$ and the minimality property (factorization through every recognizing morphism) as lemmas, with the definition of division of forest algebras; Bojańczyk, Straubing and Walukiewicz prove that division and transformation-monoid division coincide (Section 4.2, Lemma 4.1).
 
 ## Sources
 
