@@ -22,8 +22,9 @@ mean. The affine construction nevertheless defines a particular version at every
 
 Source: N. Eling, A. C. Richard, S. Richardson, J. C. Marioni and C. A. Vallejos,
 “Correcting the Mean-Variance Dependency for Differential Variability Testing Using Single-Cell
-RNA Sequencing Data”, *Cell Systems* 7 (2018), 284–294.e12, STAR Methods, “A Correlated Prior
-to Satisfy the Identifiability Restriction”, Propositions 1–3, equations (39)–(53).
+RNA Sequencing Data”, *Cell Systems* 7 (2018), 284–294.e12, STAR Methods: “Identifiability and
+Prior Specification”, equations (39)–(40), and “A Correlated Prior to Satisfy the Identifiability
+Restriction”, Propositions 1–3, equations (41)–(53).
 <https://doi.org/10.1016/j.cels.2018.06.011>
 -/
 
@@ -143,8 +144,9 @@ theorem marginal [Fintype J] [DecidableEq J] (hq : 0 < q) (e : J ↪ Fin q) (m a
 
 local notation "γ[" n "]" => (Measure.pi fun _ : Fin n => gaussianReal 0 1)
 
-/-- Each independent, unconstrained positive factor is log-normal with variance parameter `a²`
-on the log scale. Independence here is before, not after, imposing the constraint. -/
+/-- For any finite dimension and real scale `a`, exponentiating `a` times independent standard
+normals gives independent positive log-normal factors, each with log mean zero and common log
+variance `a²`. This product law is the prior before imposing a geometric-mean constraint. -/
 theorem unconstrained (q : ℕ) (a : ℝ) :
     γ[q].map (fun z i => Real.exp (a * z i)) =
       Measure.pi (fun _ : Fin q => logNormalMeasure 0 (NNReal.mk (a ^ 2) (sq_nonneg _))) := by
@@ -159,7 +161,7 @@ theorem unconstrained (q : ℕ) (a : ℝ) :
 
 /-- On positive factors the geometric-mean restriction is precisely the sample-log-mean
 restriction. Dimension zero is excluded. -/
-theorem geometricMean_iff {u : Fin (q + 1) → ℝ} (hu : ∀ i, 0 < u i)
+theorem geometric_mean_iff {u : Fin (q + 1) → ℝ} (hu : ∀ i, 0 < u i)
     {u₀ : ℝ} (h₀ : 0 < u₀) :
     (∏ i, u i) ^ (1 / ((q + 1 : ℕ) : ℝ)) = u₀ ↔
       (∑ i, Real.log (u i)) / (q + 1 : ℕ) = Real.log u₀ := by
@@ -175,7 +177,7 @@ theorem logVector_sum (hq : 0 < q) (m a : ℝ) (z : Fin q → ℝ) :
   simp [logVector, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, hn,
     mul_comm (q : ℝ)]
 
-private theorem fullLaw (hq : 0 < q) (m a : ℝ) :
+private theorem full_law (hq : 0 < q) (m a : ℝ) :
     γ[q].map (logVector m a) =
       multivariateGaussian (toLp 2 fun _ => m) (covBlock q a) :=
   marginal hq (Function.Embedding.refl (Fin q)) m a
@@ -184,14 +186,15 @@ private theorem fullLaw (hq : 0 < q) (m a : ℝ) :
 theorem concentrated (hq : 0 < q) (m a : ℝ) :
     ∀ᵐ x ∂multivariateGaussian (toLp 2 fun _ : Fin q => m) (covBlock q a),
       ∑ i, x i = q * m := by
-  rw [← fullLaw hq, ae_map_iff (by unfold logVector; fun_prop)
+  rw [← full_law hq, ae_map_iff (by unfold logVector; fun_prop)
     (measurableSet_eq_fun (by fun_prop) measurable_const)]
   exact Filter.Eventually.of_forall (logVector_sum hq m a)
 
-/-- A version of the conditional log law given the sample log mean. At `m = log μ₀` the
-right side is the paper's fixed-geometric-mean prior. Here `a` scales independent standard
-normals; the equality with a particular regular conditional distribution is almost everywhere. -/
-theorem givenMean (hq : 0 < q) (a : ℝ) :
+/-- For `q > 0`, scale independent standard normals by `a : ℝ` to obtain log coordinates of
+mean zero and common variance `a²`. Given their sample mean `m`, their conditional law is
+Gaussian with mean `m` in every coordinate and covariance `covBlock q a`, for almost every `m`
+under the law of the sample mean. -/
+theorem given_mean (hq : 0 < q) (a : ℝ) :
     let Y := fun z : Fin q → ℝ => (∑ i, a * z i) / q
     ∀ᵐ m ∂γ[q].map Y,
       condDistrib (fun z : Fin q → ℝ => toLp 2 fun i => a * z i) Y γ[q] m =
@@ -216,7 +219,7 @@ theorem givenMean (hq : 0 < q) (a : ℝ) :
     ring
   rw [heq] at h
   filter_upwards [h] with m hm
-  rw [hm, MetaMathlibExt.noiseKernel_apply, fullLaw hq,
+  rw [hm, MetaMathlibExt.noiseKernel_apply, full_law hq,
     MetaMathlibExt.map_add_multivariateGaussian]
   congr 1
   ext j
@@ -255,7 +258,7 @@ noncomputable def referenceChart (r : Fin q) (m : ℝ) :
 
 /-- Under the constrained Gaussian, the conditional law of a reference coordinate is Dirac at
 `q m` minus the sum of all retained coordinates. -/
-theorem givenOthers (r : Fin q) (m a : ℝ) :
+theorem given_others (r : Fin q) (m a : ℝ) :
     let P := multivariateGaussian (toLp 2 fun _ : Fin q => m) (covBlock q a)
     let Y := fun x : EuclideanSpace ℝ (Fin q) => fun j : ↥(Finset.univ.erase r) => x j
     ∀ᵐ y ∂P.map Y, condDistrib (fun x => x r) Y P y = .dirac (q * m - ∑ j, y j) := by
@@ -317,10 +320,12 @@ private theorem pair_center (i r : Fin q) (hir : i ≠ r) (m a : ℝ) (z : Fin q
   dsimp only [rest]
   linarith
 
-/-- Given all but two distinct coordinates of the constrained Gaussian, either missing
-coordinate has conditional mean half the remaining sum and variance `a² / 2`. With `q = 2`
-there are no conditioning coordinates. -/
-theorem givenAllButTwo (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
+/-- Let `i ≠ r` index two of `q ≥ 2` log coordinates with fixed mean `m : ℝ` and scale
+`a : ℝ`. For almost every vector `y` of the retained coordinates, the conditional law of
+coordinate `i` is Gaussian with mean `(q * m - ∑ j, y j) / 2` and variance `a² / 2`. The sum
+is over the retained coordinates only. Interchanging `i` and `r` gives the other conditional.
+For `q = 2` the sum is empty. -/
+theorem given_all_but_two (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
     let P := multivariateGaussian (toLp 2 fun _ : Fin q => m) (covBlock q a)
     let Y := fun x : EuclideanSpace ℝ (Fin q) => fun j : ↥((Finset.univ.erase r).erase i) => x j
     ∀ᵐ y ∂P.map Y, condDistrib (fun x => x i) Y P y =
@@ -356,7 +361,7 @@ theorem givenAllButTwo (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
     funext z
     exact (pair_center i r hir m a z).symm
   rw [he] at hk
-  have hp : γ[q].map X = P := fullLaw hq m a
+  have hp : γ[q].map X = P := full_law hq m a
   have hm := condDistrib_map (ν := γ[q]) (f := X) (X := Y)
     (Y := fun x : EuclideanSpace ℝ (Fin q) => x i) hY.aemeasurable (by fun_prop) hX.aemeasurable
   simp only [hp] at hm
@@ -367,7 +372,7 @@ theorem givenAllButTwo (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
   rw [hy, hy', MetaMathlibExt.noiseKernel_apply, contrast_law i r hir,
     gaussianReal_map_const_add, zero_add]
 
-private theorem squareBlock_eq (q : ℕ) (a : ℝ) :
+private theorem square_block_eq (q : ℕ) (a : ℝ) :
     (covBlock q a : Matrix (Fin q) (Fin q) ℝ) = rows id (a ^ 2) := rfl
 
 /-- The covariance annihilates exactly the constant vectors when the scale is nonzero. -/
@@ -375,7 +380,7 @@ theorem covariance_kernel (hq : 0 < q) {a : ℝ} (ha : a ≠ 0) :
     LinearMap.ker (covBlock q a : Matrix (Fin q) (Fin q) ℝ).mulVecLin =
       Submodule.span ℝ {(fun _ : Fin q => (1 : ℝ))} := by
   ext z
-  rw [LinearMap.mem_ker, Submodule.mem_span_singleton, squareBlock_eq]
+  rw [LinearMap.mem_ker, Submodule.mem_span_singleton, square_block_eq]
   have hn : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
   constructor
   · intro hz
@@ -408,13 +413,13 @@ theorem zero_scale (q : ℕ) (m : ℝ) :
   have hz : (covBlock q 0 : Matrix (Fin q) (Fin q) ℝ) = 0 := by ext; simp [covBlock]
   simp [hz, multivariateGaussian]
 
-/-- The marginal of the Gaussian itself (not just a simulation): delete any set of coordinates
-by selecting those retained with the injection `e`. -/
-theorem restrictLaw [Fintype J] [DecidableEq J] (hq : 0 < q) (e : J ↪ Fin q) (m a : ℝ) :
+/-- Selecting coordinates of the constrained Gaussian by an injection `e` gives a Gaussian
+marginal with the corresponding principal covariance block, still with denominator `q`. -/
+theorem restrict_law [Fintype J] [DecidableEq J] (hq : 0 < q) (e : J ↪ Fin q) (m a : ℝ) :
     (multivariateGaussian (toLp 2 fun _ : Fin q => m) (covBlock q a)).map
         (fun x => toLp 2 fun j => x (e j)) =
       multivariateGaussian (toLp 2 fun _ : J => m) (covBlock q a) := by
-  rw [← fullLaw hq, Measure.map_map (by fun_prop) (by unfold logVector; fun_prop)]
+  rw [← full_law hq, Measure.map_map (by fun_prop) (by unfold logVector; fun_prop)]
   exact marginal hq e m a
 
 /-- A pointwise version of the conditional prior, defined by translating the same Gaussian
@@ -432,10 +437,11 @@ theorem priorKernel_apply (q : ℕ) (a m : ℝ) : priorKernel q a m =
   rw [priorKernel, MetaMathlibExt.noiseKernel_apply, MetaMathlibExt.map_add_multivariateGaussian,
     add_zero]
 
-/-- Under the product log-normal prior, the log vector conditional on its sample log mean
-has `priorKernel` as a regular conditional distribution. This does not condition by dividing
-by the probability of the constraint event. -/
-theorem givenLogNormalMean (hq : 0 < q) (a : ℝ) :
+/-- For `q > 0` independent positive log-normal factors, each with log mean zero and common
+log variance `a²` (`a : ℝ`), `priorKernel q a` is a version of the conditional law of the log
+vector given its sample log mean. The kernels agree almost everywhere under the law of that
+mean, not necessarily at each prescribed value. -/
+theorem given_log_normal_mean (hq : 0 < q) (a : ℝ) :
     let P := Measure.pi (fun _ : Fin q => logNormalMeasure 0 (NNReal.mk (a ^ 2) (sq_nonneg _)))
     let X := fun u : Fin q → ℝ => toLp 2 fun i => Real.log (u i)
     let Y := fun u : Fin q → ℝ => (∑ i, Real.log (u i)) / q
@@ -457,7 +463,7 @@ theorem givenLogNormalMean (hq : 0 < q) (a : ℝ) :
   rw [h₁, h₂] at hm
   change condDistrib X Y P =ᵐ[P.map Y] priorKernel q a
   rw [hmarg, h₂]
-  filter_upwards [hm, givenMean hq a] with m hm' h
+  filter_upwards [hm, given_mean hq a] with m hm' h
   rw [hm', h, priorKernel_apply]
 
 end ProbabilityTheory.FixedLogMean
