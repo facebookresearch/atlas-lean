@@ -118,11 +118,13 @@ private theorem staircase_continuous : Continuous staircase := by
 
 private theorem staircase_zero {x : ℝ} (hx : x ≤ 0) : staircase x = 0 := by
   exact tendsto_nhds_unique (approx_tendsto x)
-    (by simpa only [approx_zero _ hx] using (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0 : ℝ)) atTop (𝓝 0)))
+    (by simpa only [approx_zero _ hx] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0 : ℝ)) atTop (𝓝 0)))
 
 private theorem staircase_one {x : ℝ} (hx : 1 ≤ x) : staircase x = 1 := by
   exact tendsto_nhds_unique (approx_tendsto x)
-    (by simpa only [approx_one _ hx] using (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (1 : ℝ)) atTop (𝓝 1)))
+    (by simpa only [approx_one _ hx] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (1 : ℝ)) atTop (𝓝 1)))
 
 private theorem staircase_eq (x : ℝ) :
     staircase x = (staircase (3 * x) + staircase (3 * x - 2)) / 2 := by
@@ -376,7 +378,8 @@ private theorem completed_le_one (t : ℝ) : completed t ≤ 1 := by
 private theorem completed_zero : completed 0 = 0 := by
   simp [completed, fun (p : Gap) ↦ (p.prop.bounds.1.trans p.prop.bounds.2.1).not_ge]
 
-private theorem completed_of_one_le {t : ℝ} (ht : 1 ≤ t) : completed t = ∑' p : Gap, gapLength p := by
+private theorem completed_of_one_le {t : ℝ} (ht : 1 ≤ t) :
+    completed t = ∑' p : Gap, gapLength p := by
   simp [completed, fun (p : Gap) ↦ p.prop.bounds.2.2.le.trans ht]
 
 private theorem completed_jump (p : Gap) : completed p.val.2 - completed p.val.1 = gapLength p := by
@@ -400,8 +403,10 @@ private theorem mixed_jump (p : Gap) : mixed p.val.2 - mixed p.val.1 = gapLength
   linarith [completed_jump p]
 
 private theorem mixed_bounds (t : ℝ) : 0 ≤ mixed t ∧ mixed t ≤ 2 := by
-  have hl : 0 ≤ staircase t := ge_of_tendsto (approx_tendsto t) (.of_forall fun n ↦ (approx_bounds n t).1)
-  have hu : staircase t ≤ 1 := le_of_tendsto (approx_tendsto t) (.of_forall fun n ↦ (approx_bounds n t).2)
+  have hl : 0 ≤ staircase t :=
+    ge_of_tendsto (approx_tendsto t) (.of_forall fun n ↦ (approx_bounds n t).1)
+  have hu : staircase t ≤ 1 :=
+    le_of_tendsto (approx_tendsto t) (.of_forall fun n ↦ (approx_bounds n t).2)
   exact ⟨add_nonneg hl (completed_nonneg t), by
     change staircase t + completed t ≤ 2
     linarith [completed_le_one t]⟩
@@ -411,7 +416,8 @@ private noncomputable def mixedTrace (t : ℝ≥0) (_ _ : Fin 1) : EReal := (mix
 private theorem clip_mixed (t : ℝ≥0) :
     (max ((0 : ℝ) : EReal) (min ((2 : ℝ) : EReal) (mixedTrace t 0 0))).toReal = mixed t := by
   have hl : ((0 : ℝ) : EReal) ≤ ↑(mixed (t : ℝ)) := EReal.coe_le_coe_iff.mpr (mixed_bounds t).1
-  have hu : (↑(mixed (t : ℝ)) : EReal) ≤ ((2 : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr (mixed_bounds t).2
+  have hu : (↑(mixed (t : ℝ)) : EReal) ≤ ((2 : ℝ) : EReal) :=
+    EReal.coe_le_coe_iff.mpr (mixed_bounds t).2
   rw [mixedTrace, min_eq_right hu, max_eq_right hl, EReal.toReal_coe]
 
 private abbrev FirstWindow := {p // p ∈ cantorWrites 0 (id 0) ∧ p.2 ∈ Ioc (0 : ℝ≥0) 1}
@@ -448,13 +454,15 @@ example (s t : ℝ≥0) (hst : s ≤ t)
       have hlen : 0 < gapLength p := sub_pos.mpr p.prop.bounds.2.1
       linarith [mixed_jump p]
     exact Set.disjoint_left.mp hgap
-      (show (gapInterval p).val.2 ∈ Ioc s t from ⟨NNReal.coe_lt_coe.mp hp.1, NNReal.coe_le_coe.mp hp.2⟩)
+      (show (gapInterval p).val.2 ∈ Ioc s t from
+        ⟨NNReal.coe_lt_coe.mp hp.1, NNReal.coe_le_coe.mp hp.2⟩)
       ⟨(gapInterval p).val, ⟨(gapInterval p).prop.1, hne⟩, rfl⟩
   have hstair := staircase_eq_of_no_gap_end (NNReal.coe_le_coe.mpr hst)
     (fun a b hp ↦ hcross ⟨(a, b), hp⟩)
   have hcompleted : completed t = completed s := by
     have hread (p : Gap) : p.val.2 ≤ (t : ℝ) ↔ p.val.2 ≤ (s : ℝ) :=
-      ⟨fun ht ↦ le_of_not_gt fun hs ↦ hcross p ⟨hs, ht⟩, fun hs ↦ hs.trans (NNReal.coe_le_coe.mpr hst)⟩
+      ⟨fun ht ↦ le_of_not_gt fun hs ↦ hcross p ⟨hs, ht⟩,
+        fun hs ↦ hs.trans (NNReal.coe_le_coe.mpr hst)⟩
     unfold completed
     congr 1
     funext p
@@ -470,12 +478,14 @@ example (f : ↑(univ : Set (Fin 1 → EReal)) → ↑(univ : Set (Fin 1 → ERe
   have hsum : HasSum (fun p : FirstWindow ↦ mixed p.val.2 - mixed p.val.1)
       (mixed (1 : ℝ) - mixed (0 : ℝ)) := by
     simpa only [clip_mixed, NNReal.coe_zero, NNReal.coe_one] using hs
-  have hsum' := (gapInterval_injective.hasSum_iff (fun p hp ↦ (hp (gapInterval_surjective p)).elim)).2 hsum
+  have hsum' :=
+    (gapInterval_injective.hasSum_iff (fun p hp ↦ (hp (gapInterval_surjective p)).elim)).2 hsum
   have hsum'' : HasSum gapLength (mixed (1 : ℝ) - mixed (0 : ℝ)) := by
     convert hsum' using 1
     funext p
     exact (mixed_jump p).symm
   have heq := hsum''.unique gapLength_summable.hasSum
-  simp [mixed, staircase_one le_rfl, staircase_zero le_rfl, completed_zero, completed_of_one_le le_rfl] at heq
+  simp [mixed, staircase_one le_rfl, staircase_zero le_rfl, completed_zero,
+    completed_of_one_le le_rfl] at heq
 
 end Cslib.Algorithms.Networking.AsynchronousIteration.Tests

@@ -42,7 +42,8 @@ private noncomputable def trace (t : ℝ≥0) (j i : Fin 2) : EReal :=
     (if i = 0 then (if 9 ≤ t then ⊤ else ⊥) else (if 2 ≤ t then ⊤ else ⊥))
   else (if i = 0 then (if 4 ≤ t ∧ t < 10 then ⊥ else ⊤) else ⊤)
 
-private noncomputable def update : (↑(univ : Set (Fin 2 → EReal))) → ↑(univ : Set (Fin 2 → EReal)) :=
+private noncomputable def update :
+    (↑(univ : Set (Fin 2 → EReal))) → ↑(univ : Set (Fin 2 → EReal)) :=
   fun v ↦ ⟨fun i ↦ if i = 0 then v.val 1 else ⊤, mem_univ _⟩
 
 private theorem periodic_pos {a b : ℕ} (hab : a < b) {p : ℝ≥0 × ℝ≥0}
