@@ -59,8 +59,9 @@ this is the in-school transmission rate `β₁₁ = β₂₂ S_2(0) / S_1(0)`.
   components of `W` are positive when `I(0) ≥ 0` and `I(0) ≠ 0`. The function `λmax` is strictly
   increasing and strictly convex, with the explicit slope `λ'max`, which is strictly increasing
   with values in `(0, 1)` and limits `0` and `1` at `-∞` and `∞`, satisfies
-  `λ'max(0) < a₁₂ a₂₁ / a₂₂²` and `λ'max(2 a₂₂) > 1 - a₁₂ a₂₁ / a₂₂²`, is strictly convex for
-  `a₁₁ ≤ a₂₂` and strictly concave for `a₁₁ ≥ a₂₂`, and changes fastest at `a₂₂`. For
+  `λ'max(0) < a₁₂ a₂₁ / a₂₂²` and `λ'max(2 a₂₂) > 1 - a₁₂ a₂₁ / a₂₂²`, is point-symmetric about
+  `a₂₂`, is strictly convex for `a₁₁ ≤ a₂₂` and strictly concave for `a₁₁ ≥ a₂₂`, and changes
+  fastest at `a₂₂`. For
   `0 < α < a₂₂ / √(a₁₂ a₂₁)` the two ratio bounds `≥ 2α / (√(4 + α²) - α)` hold. For
   `0 ≤ b < b'`, `I(0) ≥ 0` with `I(0) ≠ 0` and every `k > 0`, the deviation of the infected curve
   caused by raising `a₁₁` from `0` to `b'` eventually exceeds `k` times the deviation caused by
@@ -74,9 +75,10 @@ both eigenvalues positive, but `λmin > 0` holds only when `det A > 0`; nothing 
 
 ## References
 
-* A. Gandolfi, A. Aspri, E. Beretta and K. Jamshad, *A new threshold reveals the uncertainty
-  about the effect of school opening on diffusion of Covid-19*, arXiv:2104.04136 (2021),
-  Methods A.2–A.5 and Appendices B–D.
+* A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, *A new threshold reveals the
+  uncertainty about the effect of school opening on diffusion of Covid-19*, arXiv:2104.04136v2
+  (2021), Methods A.2–A.5 and Appendices B–D; published in Sci. Rep. 12 (2022) 3012,
+  doi:10.1038/s41598-022-06540-w, Methods and Appendices A–C.
 -/
 
 @[expose] public section
@@ -93,8 +95,8 @@ open MathlibExt.Biology.Dynamics.TuringBranches (leadingEigenvalue)
 `S_i' = -S_i ∑_j β_ij I_j`, `I_i' = S_i ∑_j β_ij I_j - I_i`, `R_i' = I_i` at the state
 `x = (S, I, R)`.
 
-Source: A. Gandolfi, A. Aspri, E. Beretta and K. Jamshad, arXiv:2104.04136 (2021), Methods,
-system (9). -/
+Source: A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, arXiv:2104.04136v2 (2021),
+Methods, system (9); Sci. Rep. 12 (2022) 3012, system (9). -/
 def sirField (β : Matrix (Fin 2) (Fin 2) ℝ) (x : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ)) :
     (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) :=
   (fun i => -(x.1 i * ∑ j, β i j * x.2.1 j), fun i => x.1 i * ∑ j, β i j * x.2.1 j - x.2.1 i,
@@ -105,8 +107,8 @@ initial susceptible numbers `S₀ = (S_1(0), S_2(0))`, the matrix `A` with entri
 `a_ij = β_ij S_i(0)`, that is `A = !![β₁₁ S_1(0), β₁₂ S_1(0); β₂₁ S_2(0), β₂₂ S_2(0)]`
 (indices `0, 1` in Lean for the groups `1, 2`).
 
-Source: A. Gandolfi, A. Aspri, E. Beretta and K. Jamshad, arXiv:2104.04136 (2021), Methods,
-Eq. (12). -/
+Source: A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, arXiv:2104.04136v2 (2021),
+Methods, Eq. (12); Sci. Rep. 12 (2022) 3012, Eq. (12). -/
 def reproductionMatrix (β : Matrix (Fin 2) (Fin 2) ℝ) (S₀ : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j => β i j * S₀ i
@@ -115,8 +117,8 @@ def reproductionMatrix (β : Matrix (Fin 2) (Fin 2) ℝ) (S₀ : Fin 2 → ℝ) 
 `t ≥ 0` with `I(0) = I₀`: `I 0 = I₀`, and at every `t ≥ 0` the function `I` has derivative
 `(A - 1) *ᵥ I t` within `[0, ∞)` (a right derivative at `t = 0`).
 
-Source: A. Gandolfi, A. Aspri, E. Beretta and K. Jamshad, arXiv:2104.04136 (2021), Methods,
-Eq. (11). -/
+Source: A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, arXiv:2104.04136v2 (2021),
+Methods, Eq. (11); Sci. Rep. 12 (2022) 3012, Eq. (11). -/
 def IsLinearizedSolution (A : Matrix (Fin 2) (Fin 2) ℝ) (I₀ : Fin 2 → ℝ) (I : ℝ → Fin 2 → ℝ) :
     Prop :=
   I 0 = I₀ ∧ ∀ t, 0 ≤ t → HasDerivWithinAt I ((A - 1) *ᵥ I t) (Ici 0) t
@@ -672,9 +674,10 @@ let `A(a₁₁) = !![a₁₁, a₁₂; a₂₁, a₂₂]`, let `λmax(a₁₁)` 
   derivative `λ'max(a₁₁) = 1/2 + (a₁₁ - a₂₂) / (2 √((a₁₁ - a₂₂)² + 4 a₁₂ a₂₁))`;
 * the slope `λ'max` is a sigmoid: it is strictly increasing with values in `(0, 1)`, tends to `0`
   as `a₁₁ → -∞` and to `1` as `a₁₁ → ∞`, and on `a₁₁ ≥ 0` it rises from `λ'max(0) < a₁₂ a₂₁ / a₂₂²`
-  to `λ'max(2 a₂₂) > 1 - a₁₂ a₂₁ / a₂₂²`; its inflection is at `a₂₂`: it is strictly convex for
-  `a₁₁ ≤ a₂₂` and strictly concave for `a₁₁ ≥ a₂₂`, and its own derivative is strictly largest at
-  `a₁₁ = a₂₂`;
+  to `λ'max(2 a₂₂) > 1 - a₁₂ a₂₁ / a₂₂²`; it is point-symmetric about `a₂₂`,
+  `λ'max(a₂₂ + u) + λ'max(a₂₂ - u) = 1` for every `u`; and its inflection is at `a₂₂`: it is
+  strictly convex for `a₁₁ ≤ a₂₂` and strictly concave for `a₁₁ ≥ a₂₂`, and its own derivative is
+  strictly largest at `a₁₁ = a₂₂`;
 * for every `α` with `0 < α < a₂₂ / c`, the differences `λ'max(a₂₂ - α c) - λ'max(0)` and
   `λ'max(2 a₂₂) - λ'max(a₂₂ + α c)` are positive, and dividing
   `λ'max(a₂₂ + α c) - λ'max(a₂₂ - α c)` by either gives at least `2α / (√(4 + α²) - α)`;
@@ -684,12 +687,13 @@ let `A(a₁₁) = !![a₁₁, a₁₂; a₂₁, a₂₂]`, let `λmax(a₁₁)` 
   `t` the deviation `J₂(t) - J₀(t)` exceeds `k` times the deviation `J₁(t) - J₀(t)`, in absolute
   value in each group and in the sup norm.
 
-Source: A. Gandolfi, A. Aspri, E. Beretta and K. Jamshad, *A new threshold reveals the
-uncertainty about the effect of school opening on diffusion of Covid-19*, arXiv:2104.04136
+Source: A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, *A new threshold reveals
+the uncertainty about the effect of school opening on diffusion of Covid-19*, arXiv:2104.04136v2
 (2021), Methods: the linearized system (11) with the reproduction matrix (12), Lemma A.1 (the
-representation, with `W > 0`), Theorem A.2 (the derivative of `λmax`, the positivity of its first
-two derivatives, and the ratio bounds), Corollary A.3 (the deviation bound, there for
-`b = a₂₂ - α c` and `b' = a₂₂ + α c`), and the critical value `β₁₁*`. -/
+representation, with `W > 0`), Theorem A.2 and its proof in Appendix C (the derivative of
+`λmax`, the positivity of its first two derivatives, and the ratio bounds), Corollary A.3 (the
+deviation bound, there for `b = a₂₂ - α c` and `b' = a₂₂ + α c`), and the critical value `β₁₁*`;
+published in Sci. Rep. 12 (2022) 3012, with the same numbering and that proof in Appendix B. -/
 theorem school_contact_threshold {a₁₂ a₂₁ a₂₂ : ℝ} (h₁₂ : 0 < a₁₂) (h₂₁ : 0 < a₂₁)
     (h₂₂ : 0 < a₂₂) :
     let A : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun a₁₁ => !![a₁₁, a₁₂; a₂₁, a₂₂]
@@ -724,6 +728,7 @@ theorem school_contact_threshold {a₁₂ a₂₁ a₂₂ : ℝ} (h₁₂ : 0 < 
     StrictMono (deriv lmax) ∧ (∀ a₁₁, 0 < deriv lmax a₁₁ ∧ deriv lmax a₁₁ < 1) ∧
     Tendsto (deriv lmax) atBot (𝓝 0) ∧ Tendsto (deriv lmax) atTop (𝓝 1) ∧
     deriv lmax 0 < a₁₂ * a₂₁ / a₂₂ ^ 2 ∧ 1 - a₁₂ * a₂₁ / a₂₂ ^ 2 < deriv lmax (2 * a₂₂) ∧
+    (∀ u, deriv lmax (a₂₂ + u) + deriv lmax (a₂₂ - u) = 1) ∧
     StrictConvexOn ℝ (Iic a₂₂) (deriv lmax) ∧ StrictConcaveOn ℝ (Ici a₂₂) (deriv lmax) ∧
     (∀ a₁₁, a₁₁ ≠ a₂₂ → deriv (deriv lmax) a₁₁ < deriv (deriv lmax) a₂₂) ∧
     (∀ α : ℝ, 0 < α → α < a₂₂ / c →
@@ -759,8 +764,9 @@ theorem school_contact_threshold {a₁₂ a₂₁ a₂₂ : ℝ} (h₁₂ : 0 < 
   refine ⟨fun β S₀ R₀ => hasFDerivAt_infected β S₀ R₀, fun β S₀ => ⟨?_, fun h0 => ?_⟩, fun a₁₁ =>
     ⟨spectrum_eq _ _ _ _ hp, mu_lt_lam _ _ _ _ hp, ?_, representation _ _ _ _ h₁₂ h₂₁⟩, hlmax,
     ?_, fun a₁₁ => (hasDerivAt_growth hp a₁₁).congr_deriv (by simp only [slope, mul_assoc]),
-    hd ▸ hmono, fun a₁₁ => ⟨hd ▸ slope_pos hp _, hd ▸ slope_lt_one hp _⟩, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, fun α hα hαc => ?_, fun b b' hb hbb' I₀ h0 hne J₀ J₁ J₂ hJ₀ hJ₁ hJ₂ k hk => ?_⟩
+    hd ▸ hmono, fun a₁₁ => ⟨hd ▸ slope_pos hp _, hd ▸ slope_lt_one hp _⟩, ?_, ?_, ?_, ?_,
+    fun u => ?_, ?_, ?_, ?_, fun α hα hαc => ?_,
+    fun b b' hb hbb' I₀ h0 hne J₀ J₁ J₂ hJ₀ hJ₁ hJ₂ k hk => ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;> rfl
   · rw [(hS β S₀).1, (hS β S₀).2, lt_div_iff₀ h0, eq_div_iff h0.ne']
@@ -783,6 +789,9 @@ theorem school_contact_threshold {a₁₂ a₂₁ a₂₂ : ℝ} (h₁₂ : 0 < 
     rw [slope_neg] at h
     simp only [show 2 * a₂₂ - a₂₂ = a₂₂ by ring]
     linarith
+  · rw [hd]
+    simp only [show a₂₂ + u - a₂₂ = u by ring, show a₂₂ - u - a₂₂ = -u by ring, slope_neg]
+    ring
   · refine StrictMonoOn.strictConvexOn_of_deriv (convex_Iic a₂₂) hcont.continuousOn ?_
     rw [interior_Iic, hdd]
     intro x hx y hy hxy
