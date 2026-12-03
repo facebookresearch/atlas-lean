@@ -8,3 +8,5 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.TensorFactorSwapInvariant
+
+/-! This module re-exports the polynomial invariant of four-by-four-by-eight complex tensors. -/
