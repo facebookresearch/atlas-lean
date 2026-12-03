@@ -323,10 +323,11 @@ folder that moves, makes a folder nested in a field a subfield in
 `scripts/taxonomy.json` and moves the placements of the topics it takes there
 (it refuses a nest that would leave a page of a moved placement behind), then
 runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
-default) must be in the branch: merge it first. The ledger rows go to the
-branch's own fragment if it has one, a fragment neither `--base` nor
-`origin/main` has, so a PR that regroups twice keeps one fragment and a fragment
-merged from main is never edited; several of its own are refused.
+default) must be in the branch: merge it first. The ledger rows go to a new
+fragment, or to the one an earlier run left uncommitted. A committed fragment
+is appended to only when named with `--fragment NAME`, never one `origin/main`
+has, so for two runs in one PR, commit between them and pass `--fragment NAME`,
+or run both before committing.
 `--dry-run` prints the moves and the ledger rows and writes nothing. An apply
 stopped part way, by an error, Ctrl-C, SIGTERM or SIGHUP (unless ignored, as
 under `nohup`), puts back what it wrote, except files someone else changed
