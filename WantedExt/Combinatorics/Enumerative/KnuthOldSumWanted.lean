@@ -15,6 +15,7 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
 public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPolynomial
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialConvolution
+public import MathlibExt.Combinatorics.Enumerative.AlternatingGammaBinomialConvolution
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.BinomialPolynomialRescale
 public import MathlibExt.Combinatorics.Enumerative.AlternatingWeightedCentralBinomialSum
@@ -107,32 +108,6 @@ public theorem_wanted sum_choose_odd_div_two_mul_add_one (n : ℕ) :
       2 ^ (n + 1) / (n + 2) - 2 ^ n / (n + 1)
 
 /-! ## Complements of Knuth's old sum -/
-
-/-- **Alternating convolution of generalized central binomial coefficients.** For every
-natural number $n$ and every real $v > -1$, the sum
-
-$$
-\sum_{k=0}^{n} (-1)^k \binom{n}{k} \binom{2k+v}{(2k+v)/2} \binom{2n-2k+v}{(2n-2k+v)/2}
-\binom{n+v}{(2k+v)/2}^{-1}
-$$
-
-equals $2^n \binom{n}{n/2} \binom{v}{v/2} \binom{(n+v)/2}{v/2}^{-1}$ when $n$ is even and $0$
-when $n$ is odd. Here $\binom{n}{k}$ and $\binom{n}{n/2}$ are ordinary binomial coefficients and
-otherwise $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 5 (`integers-2026-A19-thm-5`). -/
-public theorem_wanted sum_neg_one_pow_choose_gammaBinom_complement (n : ℕ) (v : ℝ)
-    (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (-1 : ℂ) ^ k * (n.choose k : ℂ) * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          gammaBinom (2 * n - 2 * k + v) ((2 * n - 2 * k + v) / 2) *
-          (gammaBinom (n + v) ((2 * k + v) / 2))⁻¹ =
-      if Even n then
-        2 ^ n * (n.choose (n / 2) : ℂ) * gammaBinom v (v / 2) *
-          (gammaBinom ((n + v) / 2) (v / 2))⁻¹
-      else 0
 
 /-- **Convolution of generalized central binomial coefficients.** For complex numbers $u$ and
 $w$ write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized
