@@ -67,9 +67,11 @@ local instance : IsScalarTower k R ℚ where
     exact mul_assoc r (evalB b) m
 local instance : SMulCommClass k R ℚ where
   smul_comm r b m := mul_left_comm r (evalB b) m
-local instance : Module P ℚ := Module.compHom ℚ ε.toRingHom
+local instance : Module P ℚ := coefficientModule k B ℚ U
 local instance : IsScalarTower k P ℚ := coefficientTower k B ℚ U
 local instance : SMulCommClass k P ℚ := coefficientCommutes k B ℚ U
+
+attribute [local instance] coefficientModule coefficientCommutes coefficientTower
 
 private abbrev regularElement : B := (Polynomial.X : R) - 1
 private lemma regularElement_ne_zero : regularElement ≠ 0 := by
@@ -88,7 +90,7 @@ private lemma coefficient_not_flat : ¬ Module.Flat B ℚ := by
     (annihilator.trans (smul_zero regularElement).symm)
   exact one_ne_zero he
 
-private def partialT : Derivation k P ℚ :=
+private def partialT : Derivation k U.left ℚ :=
   { toLinearMap := evaluate.toLinearMap.comp
       ((Polynomial.derivative : P →ₗ[R] P).restrictScalars k)
     map_one_eq_zero' := by
@@ -100,13 +102,13 @@ private def partialT : Derivation k P ℚ :=
           evaluate q * evaluate (Polynomial.derivative p)
       rw [Polynomial.derivative_mul, map_add, map_mul, map_mul]
       ring }
-private abbrev differentialEval : KaehlerDifferential k P →ₗ[P] ℚ :=
+private abbrev differentialEval : KaehlerDifferential k U.left →ₗ[U.left] ℚ :=
   partialT.liftKaehlerDifferential
 private lemma differentialEval_D (p : P) :
-    differentialEval (KaehlerDifferential.D k P p) = evaluate (Polynomial.derivative p) :=
+    differentialEval (KaehlerDifferential.D k U.left p) = evaluate (Polynomial.derivative p) :=
   Derivation.liftKaehlerDifferential_comp_D partialT p
-private def paired : ℚ →ₗ[P] KaehlerDifferential k P →ₗ[P] ℚ :=
-  LinearMap.mk₂ P (fun m w => m * differentialEval w)
+private def paired : ℚ →ₗ[U.left] KaehlerDifferential k U.left →ₗ[U.left] ℚ :=
+  LinearMap.mk₂ U.left (fun m w => m * differentialEval w)
     (fun m n w => add_mul m n (differentialEval w))
     (fun p m w => by
       change (evaluate p * m) * differentialEval w = evaluate p * (m * differentialEval w)
@@ -119,16 +121,16 @@ private def paired : ℚ →ₗ[P] KaehlerDifferential k P →ₗ[P] ℚ :=
 private abbrev Target := cotangentModule k B ℚ U
 private def detector (z : Target) : ℚ := (TensorProduct.lift paired) (ULift.down z)
 private abbrev wordTarget (p : P) : Target :=
-  ULift.up ((1 : ℚ) ⊗ₜ[P] KaehlerDifferential.D k P p)
+  ULift.up ((1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left p)
 private lemma detector_zero : detector (0 : Target) = 0 := by
   change (TensorProduct.lift paired) 0 = 0
   exact map_zero _
 private lemma detector_D (p : P) :
     detector (wordTarget p) = evaluate (Polynomial.derivative p) := by
   change (TensorProduct.lift paired)
-    ((1 : ℚ) ⊗ₜ[P] KaehlerDifferential.D k P p) = _
+    ((1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left p) = _
   rw [TensorProduct.lift.tmul]
-  change (1 : ℚ) * differentialEval (KaehlerDifferential.D k P p) = _
+  change (1 : ℚ) * differentialEval (KaehlerDifferential.D k U.left p) = _
   rw [one_mul, differentialEval_D]
 private lemma detector_T : detector (wordTarget T) = 1 := by
   rw [detector_D, Polynomial.derivative_X, map_one]
@@ -140,20 +142,23 @@ private lemma square_word : wordTarget (T ^ 2) = (2 : k) • wordTarget T := by
   have hcoeff : T • (1 : ℚ) = 1 := by
     change evaluate T * 1 = 1
     simp [evaluate, evalT, evalB]
-  have hbalance : (1 : ℚ) ⊗ₜ[P] (T • KaehlerDifferential.D k P T) =
-      (1 : ℚ) ⊗ₜ[P] KaehlerDifferential.D k P T :=
-    (TensorProduct.smul_tmul T (1 : ℚ) (KaehlerDifferential.D k P T)).symm.trans
-      (congrArg (fun m : ℚ => m ⊗ₜ[P] KaehlerDifferential.D k P T) hcoeff)
-  have hD : KaehlerDifferential.D k P (T ^ 2) =
-      T • KaehlerDifferential.D k P T + T • KaehlerDifferential.D k P T := by
+  have hbalance : (1 : ℚ) ⊗ₜ[U.left] (T • KaehlerDifferential.D k U.left T) =
+      (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left T :=
+    (TensorProduct.smul_tmul T (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
+      (congrArg (fun m : ℚ => m ⊗ₜ[U.left] KaehlerDifferential.D k U.left T) hcoeff)
+  have hD : KaehlerDifferential.D k U.left (T ^ 2) =
+      T • KaehlerDifferential.D k U.left T + T • KaehlerDifferential.D k U.left T := by
     rw [pow_two]
-    exact (KaehlerDifferential.D k P).leibniz T T
-  have hraw : (1 : ℚ) ⊗ₜ[P] KaehlerDifferential.D k P (T ^ 2) =
-      ((1 : ℚ) ⊗ₜ[P] KaehlerDifferential.D k P T) +
-        ((1 : ℚ) ⊗ₜ[P] KaehlerDifferential.D k P T) := by
+    exact (KaehlerDifferential.D k U.left).leibniz T T
+  have hraw : (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left (T ^ 2) =
+      ((1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left T) +
+        ((1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left T) := by
     rw [hD, TensorProduct.tmul_add]
     simp only [hbalance]
-  exact (congrArg ULift.up hraw).trans ((two_smul k (wordTarget T)).symm)
+  have hup : wordTarget (T ^ 2) = wordTarget T + wordTarget T := by
+    apply ULift.ext
+    exact hraw
+  exact hup.trans ((two_smul k (wordTarget T)).symm)
 
 private abbrev properClass : (complex k B ℚ U).X 0 :=
   (rawPositiveRelations k P ℚ 1).mkQ

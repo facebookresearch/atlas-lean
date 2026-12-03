@@ -60,7 +60,7 @@ def fullQuotientFunctor : Over B ⥤ ChainComplex (ModuleCat.{max u v w} k) ℕ 
     have hComp := chainMap_comp k f.left.hom g.left.hom
       (LinearMap.id : M →ₗ[k] M) (LinearMap.id : M →ₗ[k] M)
       (coefficientCompatibility k B M f) (coefficientCompatibility k B M g)
-    simpa only [LinearMap.id_comp] using hComp.symm
+    simpa only [Over.comp_left, CommAlgCat.hom_comp, LinearMap.id_comp] using hComp.symm
 
 /-- The natural full proper-shuffle quotient projection.
 
