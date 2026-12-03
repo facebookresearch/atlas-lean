@@ -26,7 +26,7 @@ private def lastSpotFamily (q : ℕ) : Finset (Fin 2 → Fin 3) :=
 -- In zero-based spot 1, the last car can prefer 1 after a different preference,
 -- or prefer 0 when both cars prefer 0. For spot 2, the corresponding options
 -- are preferring 2 after a different preference, or both preferring 1.
-example :
+private theorem lastSpotFamilies_eq :
     lastSpotFamily 1 = {![0, 1], ![2, 1], ![0, 0]} ∧
     lastSpotFamily 2 = {![0, 2], ![1, 2], ![1, 1]} := by
   constructor <;> ext f <;>
@@ -49,5 +49,15 @@ example : meteredOutcome 1 3 [2, 2] = [some 2, none] := by
 example : (lastSpotFamily 1).card = (lastSpotFamily 2).card :=
   one_metered_last_spot_card_eq (m := 2) (n := 3) (j := 2) (k := 3)
     (by decide) (by decide) (by decide) (by decide)
+
+-- Compute both counts independently: the displayed family has three distinct
+-- preferences, and one car can park at any of the three spots.
+example : (lastSpotFamily 2).card = 3 ∧ meteredParkingCount 1 1 3 = 3 := by
+  refine ⟨?_, (meteredParkingCount_one_recursion 3).1⟩
+  rw [lastSpotFamilies_eq.2]
+  decide
+
+example : (lastSpotFamily 2).card = meteredParkingCount 1 1 3 :=
+  one_metered_last_spot_n_card (m := 2) (n := 3) (by decide) (by decide)
 
 end MathlibExtTest.OneMeteredLastSpot

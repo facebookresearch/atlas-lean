@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "132279b9311b963a2731fbdd57d5a019a2f39b71de23f70b3fabf4bd995f376e", "rationale": "Moved the stated internal modulo-four congruence from WantedExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsWanted.lean into production, preserving its name, statement and docstring and proving it via the reduced generating function. Also: Use the shared Euler-product substitution and fourth-power congruence instead of local proofs. Also: Import the Euler-product congruence module explicitly after its generic API was relocated."}
+  ]
+}
