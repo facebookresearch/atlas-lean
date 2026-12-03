@@ -9,9 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Rat.Defs
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Data.Rat.BigOperators
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
@@ -21,7 +25,7 @@ import MathlibExt.Analysis.SpecialFunctions.Gamma.BetaPowerProduct
 import MathlibExt.LinearAlgebra.PowerSumMatrix
 
 /-!
-# An alternating sum of binomial ratios
+# Power-sum asymptotics and an alternating sum of binomial ratios
 
 For positive `k`, the sum of the signed binomial ratios is `2 / (k * (k + 1))`.
 The identity also holds at `k = 0` with Lean's convention for division by zero.
@@ -29,11 +33,17 @@ For `k ≥ 2`, integrate the trace of the `k`-th power of `diag(x, 1 - x)` over 
 the determinant terms give equal-power beta integrals, while reflection reduces the trace
 integral to twice the integral of `x ^ k`.
 
+For each $k\ge1$, evaluating this coefficient and comparing the power sum with integrals of
+$x^k$ gives the asymptotic equivalence in Theorem 3.
+
 ## References
 
 * Peiran Ding, Yanjun Zhu and Lei Wang, *A New Formula for the Sum of Integer Powers Based on
-  Elementary Matrix Theory*, INTEGERS 25 (2025), Article A98, pp. 1–15, Theorem 4 (§3.3, p. 11).
-  This proof uses Theorem 1 (eqs. (5)–(6)) and Lemma 3 rather than the paper's limit argument.
+  Elementary Matrix Theory*, INTEGERS 25 (2025), Article A98, pp. 1–15, Theorem 3 (§3.2, p. 10,
+  Eq. (9)) and Theorem 4 (§3.3, p. 11).
+  The proof of the coefficient identity uses Theorem 1 (eqs. (5)–(6)) and Lemma 3 rather than
+  the paper's limit argument.
+  The asymptotic equivalence then follows by a sum–integral comparison.
   <https://math.colgate.edu/~integers/z98/z98.pdf>
 * A K Amir, G Jeriko and M Jusmawati, *A method for calculating the sum of diagonal and anti
   diagonal of power matrices without explicitly calculating its matrices*, Journal of Physics:
@@ -152,5 +162,77 @@ public theorem sum_choose_div_choose_eq (k : ℕ) :
       sum_choose_div_choose_eq_real hk
   · obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
     all_goals norm_num [Finset.sum_range_succ]
+
+open Filter
+open scoped Topology
+
+/-- **Theorem 3**: for every positive integer `k`, as
+`n → ∞`,
+`S(n, k) ≈ k (n+1)^(k+1) / 2 * ∑_{r=0}^{⌊k/2⌋}
+  (-1)^r / ((k - r)(2r + 1)) * C(k - r, r) / C(2r, r)`,
+with `≈` read as asymptotic equivalence (ratio tending
+to `1`), as in the paper's proof of Theorem 4.
+
+Source: Peiran Ding, Yanjun Zhu and Lei Wang, "A New
+Formula for the Sum of Integer Powers Based on
+Elementary Matrix Theory", INTEGERS 25 (2025), Article A98, Theorem 3
+(`integers-2025-A98-thm-3`). -/
+public theorem sum_pow_isEquivalent (k : ℕ) (hk : 1 ≤ k) :
+    Asymptotics.IsEquivalent Filter.atTop
+      (fun n : ℕ => ∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k)
+      (fun n : ℕ => (k : ℝ) * ((n : ℝ) + 1) ^ (k + 1) / 2 *
+        ∑ r ∈ Finset.range (k / 2 + 1),
+          (-1 : ℝ) ^ r / (((k - r : ℕ) : ℝ) * (2 * r + 1)) *
+            ((Nat.choose (k - r) r : ℝ) /
+              (Nat.choose (2 * r) r : ℝ))) := by
+  have hc : (∑ r ∈ Finset.range (k / 2 + 1),
+      (-1 : ℝ) ^ r / (((k - r : ℕ) : ℝ) * (2 * r + 1)) *
+        ((Nat.choose (k - r) r : ℝ) / (Nat.choose (2 * r) r : ℝ))) =
+      2 / ((k : ℝ) * (k + 1)) := by
+    have h := congrArg (fun x : ℚ => (x : ℝ)) (sum_choose_div_choose_eq k)
+    simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_inv, Rat.cast_pow,
+      Rat.cast_add, Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_neg, Rat.cast_one,
+      div_eq_mul_inv, mul_assoc] using h
+  have hk' : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
+  have hscale (n : ℕ) : (k : ℝ) * ((n : ℝ) + 1) ^ (k + 1) / 2 *
+      (2 / ((k : ℝ) * (k + 1))) = ((n : ℝ) + 1) ^ (k + 1) / (k + 1 : ℝ) := by
+    field_simp
+  simp only [hc, hscale]
+  apply (Asymptotics.isEquivalent_iff_tendsto_one (Filter.Eventually.of_forall
+    (fun n : ℕ => show ((n : ℝ) + 1) ^ (k + 1) / (k + 1 : ℝ) ≠ 0 by positivity))).mpr
+  have hmono (a b : ℝ) (ha : 0 ≤ a) :
+      MonotoneOn (fun x : ℝ => x ^ k) (Set.Icc a b) :=
+    fun _ hx _ _ hxy => pow_le_pow_left₀ (ha.trans hx.1) hxy _
+  have hbounds (n : ℕ) : (n : ℝ) ^ (k + 1) / (k + 1 : ℝ) ≤
+      ∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k ∧
+      (∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k) ≤ ((n : ℝ) + 1) ^ (k + 1) / (k + 1 : ℝ) := by
+    constructor
+    · have hlo := MonotoneOn.integral_le_sum (x₀ := 0) (a := n)
+        (f := fun x : ℝ => x ^ k) (by simpa only [zero_add] using hmono 0 (n : ℝ) le_rfl)
+      simp only [zero_add, integral_pow, zero_pow (Nat.succ_ne_zero _), sub_zero] at hlo
+      have hshift : (∑ i ∈ Finset.range n, ((i + 1 : ℕ) : ℝ) ^ k) =
+          ∑ i ∈ Finset.Ico 1 (n + 1), (i : ℝ) ^ k := by
+        simpa only [Nat.zero_add, Nat.Ico_zero_eq_range] using
+          Finset.sum_Ico_add' (fun i : ℕ => (i : ℝ) ^ k) 0 n (c := 1)
+      rwa [← Finset.Ico_add_one_right_eq_Icc, ← hshift]
+    · have hhi := MonotoneOn.sum_le_integral_Ico (a := 1) (b := n + 1)
+        (f := fun x : ℝ => x ^ k) (by omega)
+        (by simpa only [Nat.cast_one] using hmono 1 (↑(n + 1) : ℝ) zero_le_one)
+      simp only [Nat.cast_one, Nat.cast_add, integral_pow, one_pow] at hhi
+      rw [← Finset.Ico_add_one_right_eq_Icc]
+      exact hhi.trans (div_le_div_of_nonneg_right (sub_le_self _ zero_le_one) (by positivity))
+  have hlim : Tendsto (fun n : ℕ => ((n : ℝ) / ((n : ℝ) + 1)) ^ (k + 1)) atTop (𝓝 1) := by
+    simpa only [one_pow] using (tendsto_natCast_div_add_atTop (1 : ℝ)).pow (k + 1)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlim tendsto_const_nhds ?_ ?_
+  · intro n
+    have hpos : (0 : ℝ) < ((n : ℝ) + 1) ^ (k + 1) / (k + 1 : ℝ) := by positivity
+    calc
+      _ = ((n : ℝ) ^ (k + 1) / (k + 1 : ℝ)) /
+          (((n : ℝ) + 1) ^ (k + 1) / (k + 1 : ℝ)) := by
+        dsimp only
+        rw [div_pow, div_div_div_cancel_right₀ (by positivity : (k + 1 : ℝ) ≠ 0)]
+      _ ≤ _ := div_le_div_of_nonneg_right (hbounds n).1 hpos.le
+  · intro n
+    exact (div_le_one₀ (by positivity)).mpr (hbounds n).2
 
 end MathlibExt.LinearAlgebra.PowerSumMatrixWanted

@@ -29,35 +29,6 @@ public theorem_wanted infinite_primes_not_dvd_mul_pow_sub (α β γ : ℤ) (hα 
     (hγ : γ ≠ 0) (h : ∀ k : ℕ, β ≠ γ * α ^ k ∧ β * α ^ k ≠ γ) :
     {p : ℕ | p.Prime ∧ ∀ n : ℕ, 0 < n → ¬ (p : ℤ) ∣ γ * α ^ n - β}.Infinite
 
-/-- **Classification of locally nilpotent polynomials at $0$.** A polynomial $u \in \mathbb{Z}[x]$
-of positive degree is locally nilpotent at $0$ if and only if it has one of the following forms:
-$x + b$ with $b \in \mathbb{Z}$, $b \ne 0$; $ax + b$ with $a, b \in \mathbb{Z}$, $b \ne 0$, $a$
-divisible by at least one prime, and every prime divisor of $a$ dividing $b$; $x\,p(x)$ with
-$p \in \mathbb{Z}[x]$, $p \ne 0$; or $(x - a)p(x)$ with $a \in \mathbb{Z}$, $a \ne 0$, and
-$p \in \mathbb{Z}[x]$ with $p(0) = -1$.
-
-Source: Sayak Sengupta, *Locally Nilpotent Polynomials over Z*, INTEGERS 24 (2024),
-Article A13, Theorem 4.4. -/
-public theorem_wanted locallyNilpotentAt_zero_classification :
-    {u : ℤ[X] | 0 < u.natDegree ∧ IsWeaklyLocallyNilpotentAt u 0 ∅} =
-      {u | ∃ b : ℤ, b ≠ 0 ∧ u = X + C b} ∪
-        {u | ∃ a b : ℤ, b ≠ 0 ∧ (∃ p : ℕ, p.Prime ∧ (p : ℤ) ∣ a) ∧
-          (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a → (p : ℤ) ∣ b) ∧ u = C a * X + C b} ∪
-        {u | ∃ p : ℤ[X], p ≠ 0 ∧ u = X * p} ∪
-        {u | ∃ (a : ℤ) (p : ℤ[X]), a ≠ 0 ∧ p.eval 0 = -1 ∧ u = (X - C a) * p}
-
-/-- **Polynomials locally nilpotent but not nilpotent at $0$.** A polynomial $u \in \mathbb{Z}[x]$
-of degree at least $1$ is locally nilpotent at $0$ and not nilpotent at $0$ if and only if either
-$u = x + b$ for some integer $b \ne 0$, or $u = ax + b$ for some integers $a$ and $b$ with
-$b \ne 0$ such that $a$ has at least one prime divisor and every prime divisor of $a$ divides $b$.
-
-Source: Sayak Sengupta, *Locally Nilpotent Polynomials over Z*, INTEGERS 24 (2024),
-Article A13, Corollary 4.5. -/
-public theorem_wanted locallyNilpotent_not_nilpotentAt_zero :
-    {u : ℤ[X] | 0 < u.natDegree ∧ IsWeaklyLocallyNilpotentAt u 0 ∅ ∧ ¬ IsNilpotentAt u 0} =
-      {u | ∃ b : ℤ, b ≠ 0 ∧ u = X + C b} ∪
-        {u | ∃ a b : ℤ, b ≠ 0 ∧ (∃ p : ℕ, p.Prime ∧ (p : ℤ) ∣ a) ∧
-          (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a → (p : ℤ) ∣ b) ∧ u = C a * X + C b}
 
 /-- **Linear polynomials weakly locally nilpotent but not nilpotent at $1$.** Let $A$ be a finite
 set of primes, and let $c$ range over the positive integers all of whose prime factors lie in $A$.
