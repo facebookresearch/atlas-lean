@@ -162,23 +162,6 @@ example : IsSolution tumorFreeParams (fun _ => 1) (fun t => min t 0) (fun _ => 0
 
 /-! ### Zero half-saturation constants -/
 
--- A function whose derivative within `[0, ∞)` is a constant `c` at every `t ≥ 0` is `f 0 + c t`
--- there.
-private theorem eq_add_mul_of_deriv {f : ℝ → ℝ} {c : ℝ}
-    (hf : ∀ t, 0 ≤ t → HasDerivWithinAt f c (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) :
-    f t = f 0 + c * t := by
-  have hc : ContinuousOn (fun s => f s - c * s) (Icc 0 t) := fun s hs =>
-    ((hf s hs.1).continuousWithinAt.mono Icc_subset_Ici_self).sub
-      (continuous_const.mul continuous_id).continuousWithinAt
-  have hd : ∀ s ∈ Ico 0 t, HasDerivWithinAt (fun s => f s - c * s) 0 (Ici s) s := fun s hs => by
-    have := ((hf s hs.1).mono (Ici_subset_Ici.2 hs.1)).sub
-      ((hasDerivWithinAt_id s (Ici s)).const_mul c)
-    rw [mul_one, sub_self] at this
-    exact this
-  have := constant_of_has_deriv_right_zero hc hd t ⟨ht, le_rfl⟩
-  simp only [mul_zero, sub_zero] at this
-  linarith
-
 -- No function has right derivative `0` and value `1` at `0` and derivative `c u` with `c ≠ 0` at
 -- every `t > 0`: on `[0, 1]` it would be `u(1) e^{c (t - 1)}`, with right derivative `c` at `0`.
 private theorem false_of_deriv_jump {u : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) (hu : u 0 = 1)
@@ -272,11 +255,13 @@ starts from `(0, 0, 0, 0, 1) ∈ ℝ⁵₊`, although `o`, `g` and `j_M` are pos
 `M'(0) = 0`. -/
 example {N T I E M : ℝ → ℝ} (h : IsSolution xiZeroParams (fun _ => 0) N T I E M)
     (hI : I 0 = 0) (hM : M 0 = 1) : False := by
-  have hIt : ∀ t, 0 ≤ t → I t = t := fun t ht => by
-    have := eq_add_mul_of_deriv (c := 1)
-      (fun s hs => by simpa [xiZeroParams] using h.deriv_immune s hs) ht
-    rw [this, hI]
-    ring
+  have hIt : ∀ t, 0 ≤ t → I t = t := fun t ht =>
+    eq_of_has_deriv_right_eq (f' := fun _ => 1) (g := id)
+      (fun s hs => by
+        simpa [xiZeroParams] using (h.deriv_immune s hs.1).mono (Ici_subset_Ici.2 hs.1))
+      (fun s _ => hasDerivWithinAt_id s (Ici s))
+      (fun s hs => (h.deriv_immune s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+      continuous_id.continuousOn hI t ⟨ht, le_rfl⟩
   refine false_of_deriv_jump one_ne_zero hM ?_ fun t ht => ?_
   · simpa [xiZeroParams, hI] using h.deriv_drug 0 le_rfl
   · have := (h.deriv_drug t ht.le).hasDerivAt (Ici_mem_nhds ht)
@@ -303,16 +288,20 @@ example {N T I E M : ℝ → ℝ} (h : IsSolution oZeroParams (fun _ => 0) N T I
     have := ((wellPosed_and_estrogen_relaxation oZeroParams).2.2.2.1 _ N T I E M h).1 t ht
     rw [this, hE]
     norm_num [oZeroParams, xiZeroParams]
-  have hNt : ∀ t, 0 ≤ t → N t = 1 := fun t ht => by
-    have := eq_add_mul_of_deriv (c := 0) (fun s hs => by
-      simpa [oZeroParams, xiZeroParams, hEt s hs] using h.deriv_normal s hs) ht
-    rw [this, hN]
-    ring
-  have hTt : ∀ t, 0 ≤ t → T t = t := fun t ht => by
-    have := eq_add_mul_of_deriv (c := 1) (fun s hs => by
-      simpa [oZeroParams, xiZeroParams, hEt s hs, hNt s hs] using h.deriv_tumor s hs) ht
-    rw [this, hT]
-    ring
+  have hNt : ∀ t, 0 ≤ t → N t = 1 := fun t ht =>
+    eq_of_has_deriv_right_eq (f' := fun _ => 0) (g := fun _ => 1)
+      (fun s hs => by simpa [oZeroParams, xiZeroParams, hEt s hs.1] using
+        (h.deriv_normal s hs.1).mono (Ici_subset_Ici.2 hs.1))
+      (fun s _ => hasDerivWithinAt_const s (Ici s) 1)
+      (fun s hs => (h.deriv_normal s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+      continuousOn_const hN t ⟨ht, le_rfl⟩
+  have hTt : ∀ t, 0 ≤ t → T t = t := fun t ht =>
+    eq_of_has_deriv_right_eq (f' := fun _ => 1) (g := id)
+      (fun s hs => by simpa [oZeroParams, xiZeroParams, hEt s hs.1, hNt s hs.1] using
+        (h.deriv_tumor s hs.1).mono (Ici_subset_Ici.2 hs.1))
+      (fun s _ => hasDerivWithinAt_id s (Ici s))
+      (fun s hs => (h.deriv_tumor s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+      continuous_id.continuousOn hT t ⟨ht, le_rfl⟩
   refine false_of_deriv_jump one_ne_zero hI ?_ fun t ht => ?_
   · simpa [oZeroParams, xiZeroParams, hT] using h.deriv_immune 0 le_rfl
   · have := (h.deriv_immune t ht.le).hasDerivAt (Ici_mem_nhds ht)
@@ -362,11 +351,13 @@ starts from `(0, 0, 1, 0, 0) ∈ ℝ⁵₊`, although `o`, `g` and `ξ` are posi
 `I'(0) = 0`. -/
 example {N T I E M : ℝ → ℝ} (h : IsSolution jMZeroParams (fun _ => 1) N T I E M)
     (hI : I 0 = 1) (hM : M 0 = 0) : False := by
-  have hMt : ∀ t, 0 ≤ t → M t = t := fun t ht => by
-    have := eq_add_mul_of_deriv (c := 1)
-      (fun s hs => by simpa [jMZeroParams, xiZeroParams] using h.deriv_drug s hs) ht
-    rw [this, hM]
-    ring
+  have hMt : ∀ t, 0 ≤ t → M t = t := fun t ht =>
+    eq_of_has_deriv_right_eq (f' := fun _ => 1) (g := id)
+      (fun s hs => by
+        simpa [jMZeroParams, xiZeroParams] using (h.deriv_drug s hs.1).mono (Ici_subset_Ici.2 hs.1))
+      (fun s _ => hasDerivWithinAt_id s (Ici s))
+      (fun s hs => (h.deriv_drug s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+      continuous_id.continuousOn hM t ⟨ht, le_rfl⟩
   refine false_of_deriv_jump one_ne_zero hI ?_ fun t ht => ?_
   · simpa [jMZeroParams, xiZeroParams, hM] using h.deriv_immune 0 le_rfl
   · have := (h.deriv_immune t ht.le).hasDerivAt (Ici_mem_nhds ht)
@@ -374,5 +365,54 @@ example {N T I E M : ℝ → ℝ} (h : IsSolution jMZeroParams (fun _ => 1) N T 
     convert this using 1
     simp [jMZeroParams, xiZeroParams]
     field_simp
+
+/-! ### Invariance and uniqueness without positivity or continuity -/
+
+/-- Positive invariance needs no positive half-saturation constants: with `ξ = 0` and the dosing
+schedule `0`, `(N, T, I, E, M)(t) = (0, 0, 1 + t, 0, e^t)` is a solution, and every solution whose
+state lies in `ℝ⁵₊` at a time `t₀ ≥ 0` stays in `ℝ⁵₊` at every later time. -/
+example : IsSolution xiZeroParams (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun t => 1 + t)
+      (fun _ => 0) Real.exp ∧
+    ∀ N T I E M : ℝ → ℝ, IsSolution xiZeroParams (fun _ => 0) N T I E M → ∀ t₀, 0 ≤ t₀ →
+      0 ≤ N t₀ → 0 ≤ T t₀ → 0 ≤ I t₀ → 0 ≤ E t₀ → 0 ≤ M t₀ →
+      ∀ t, t₀ ≤ t → 0 ≤ N t ∧ 0 ≤ T t ∧ 0 ≤ I t ∧ 0 ≤ E t ∧ 0 ≤ M t := by
+  refine ⟨⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_, fun t _ => ?_, fun t ht => ?_⟩,
+    (wellPosed_and_estrogen_relaxation xiZeroParams).2.2.1 _ fun _ _ => le_rfl⟩
+  · simpa [xiZeroParams] using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
+  · simpa [xiZeroParams] using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
+  · convert ((hasDerivAt_id' t).const_add (1 : ℝ)).hasDerivWithinAt (s := Ici 0) using 1
+    simp [xiZeroParams]
+  · simpa [xiZeroParams] using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
+  · have h1 : (1 : ℝ) + t ≠ 0 := by positivity
+    convert (Real.hasDerivAt_exp t).hasDerivWithinAt (s := Ici 0) using 1
+    simp [xiZeroParams]
+    field_simp
+
+/-- Uniqueness and positive invariance assume no continuity of the dosing schedule: they apply to
+the step schedule `1_{[1, ∞)}`, which is not continuous on `[0, ∞)`. -/
+example : ¬ ContinuousOn (Set.indicator (Ici (1 : ℝ)) fun _ => (1 : ℝ)) (Ici 0) ∧
+    (∀ N T I E M N' T' I' E' M' : ℝ → ℝ,
+      IsSolution unitParams (Set.indicator (Ici 1) fun _ => 1) N T I E M →
+      IsSolution unitParams (Set.indicator (Ici 1) fun _ => 1) N' T' I' E' M' →
+      0 ≤ N 0 → 0 ≤ T 0 → 0 ≤ I 0 → 0 ≤ E 0 → 0 ≤ M 0 →
+      N' 0 = N 0 → T' 0 = T 0 → I' 0 = I 0 → E' 0 = E 0 → M' 0 = M 0 →
+      ∀ t, 0 ≤ t → N' t = N t ∧ T' t = T t ∧ I' t = I t ∧ E' t = E t ∧ M' t = M t) ∧
+    ∀ N T I E M : ℝ → ℝ, IsSolution unitParams (Set.indicator (Ici 1) fun _ => 1) N T I E M →
+      ∀ t₀, 0 ≤ t₀ → 0 ≤ N t₀ → 0 ≤ T t₀ → 0 ≤ I t₀ → 0 ≤ E t₀ → 0 ≤ M t₀ →
+      ∀ t, t₀ ≤ t → 0 ≤ N t ∧ 0 ≤ T t ∧ 0 ≤ I t ∧ 0 ≤ E t ∧ 0 ≤ M t := by
+  have hstep : ∀ t : ℝ, 0 ≤ t → 0 ≤ Set.indicator (Ici (1 : ℝ)) (fun _ => (1 : ℝ)) t :=
+    fun t _ => Set.indicator_nonneg (fun _ _ => zero_le_one) t
+  refine ⟨fun hc => ?_, (wellPosed_and_estrogen_relaxation unitParams).2.1 zero_lt_one
+    zero_lt_one zero_lt_one zero_lt_one _ hstep,
+    (wellPosed_and_estrogen_relaxation unitParams).2.2.1 _ hstep⟩
+  -- By the intermediate value theorem on `[0, 1]`, the schedule would take the value `1 / 2`.
+  obtain ⟨x, -, hx⟩ := intermediate_value_Icc zero_le_one (hc.mono Icc_subset_Ici_self)
+    (show (1 / 2 : ℝ) ∈ Icc (Set.indicator (Ici (1 : ℝ)) (fun _ => (1 : ℝ)) 0)
+      (Set.indicator (Ici (1 : ℝ)) (fun _ => (1 : ℝ)) 1) by norm_num)
+  by_cases h1 : x ∈ Ici (1 : ℝ)
+  · rw [Set.indicator_of_mem h1] at hx
+    norm_num at hx
+  · rw [Set.indicator_of_notMem h1] at hx
+    norm_num at hx
 
 end DomainsTest.Biology.CancerGenomics.ERPositiveCombinedTherapy
