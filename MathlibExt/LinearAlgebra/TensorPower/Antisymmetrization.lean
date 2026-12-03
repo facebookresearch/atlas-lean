@@ -57,11 +57,17 @@ theorem exteriorProjection_tprod (n : ℕ) (a : Fin n → V) :
     exteriorProjection k V n (PiTensorProduct.tprod k a) = exteriorPower.ιMulti k n a :=
   PiTensorProduct.lift.tprod _
 
+end TensorPower
+
+namespace exteriorPower
+
+variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
+
 /-- Vanishing when two exterior entries agree.
 
 For a commutative ring k, a k-module V and a : Fin n → V, if a i = a j with i ≠ j, then
 Aₙ(ιₙ(a)) = 0. This follows from alternation and also holds in characteristic two. -/
-theorem exteriorAntisymmetrization_ιMulti_eq_zero
+theorem toTensorPower_ιMulti_eq_zero
     (n : ℕ) (a : Fin n → V) (i j : Fin n) (h : a i = a j) (hij : i ≠ j) :
     exteriorPower.toTensorPower k V n (exteriorPower.ιMulti k n a) = 0 := by
   rw [(exteriorPower.ιMulti k n).map_eq_zero_of_eq a h hij, map_zero]
@@ -70,12 +76,12 @@ theorem exteriorAntisymmetrization_ιMulti_eq_zero
 
 For a commutative ring k, a k-module V, a : Fin n → V and σ ∈ Sₙ, Aₙ(ιₙ(a ∘ σ)) = sign(σ) ·
 Aₙ(ιₙ(a)). The sign is an integer scalar. -/
-theorem exteriorAntisymmetrization_ιMulti_perm
+theorem toTensorPower_ιMulti_perm
     (n : ℕ) (a : Fin n → V) (π : Equiv.Perm (Fin n)) :
     exteriorPower.toTensorPower k V n (exteriorPower.ιMulti k n (a ∘ π)) =
       Equiv.Perm.sign π • exteriorPower.toTensorPower k V n (exteriorPower.ιMulti k n a) := by
   rw [(exteriorPower.ιMulti k n).map_perm a π]
-  exact linearMap_sign_smul k (exteriorPower.toTensorPower k V n) n π
+  exact TensorPower.linearMap_sign_smul k (exteriorPower.toTensorPower k V n) n π
     (exteriorPower.ιMulti k n a)
 
 section UniversalAlternatingMap
@@ -86,7 +92,7 @@ variable {N : Type w} [AddCommGroup N] [Module k N]
 
 Let k be a commutative ring, V and N k-modules, and f : Vⁿ → N an alternating k-multilinear
 map. The tensor lift of f composed with Aₙ equals n! times the induced map ⋀ⁿV → N. -/
-theorem lift_alternating_comp_exteriorAntisymmetrization
+theorem lift_alternating_comp_toTensorPower
     (n : ℕ) (a : V [⋀^Fin n]→ₗ[k] N) :
     (PiTensorProduct.lift a.toMultilinearMap).comp (exteriorPower.toTensorPower k V n) =
       n.factorial • exteriorPower.alternatingMapLinearEquiv a := by
@@ -107,24 +113,34 @@ theorem lift_alternating_comp_exteriorAntisymmetrization
 
 end UniversalAlternatingMap
 
+end exteriorPower
+
+namespace TensorPower
+
+variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
+
 /-- The exterior projection of antisymmetrization is multiplication by n!.
 
 For a commutative ring k and any k-module V, Qₙ ∘ Aₙ = n! · id on ⋀ⁿV. The formula requires
 no invertibility of n! in k. -/
-theorem exteriorProjection_comp_exteriorAntisymmetrization (n : ℕ) :
+theorem exteriorProjection_comp_toTensorPower (n : ℕ) :
     (exteriorProjection k V n).comp (exteriorPower.toTensorPower k V n) =
       n.factorial • (LinearMap.id : (⋀[k]^n V) →ₗ[k] (⋀[k]^n V)) := by
   simpa only [exteriorProjection, exteriorPower.alternatingMapLinearEquiv_ιMulti] using
-    lift_alternating_comp_exteriorAntisymmetrization k V n (exteriorPower.ιMulti k n)
+    exteriorPower.lift_alternating_comp_toTensorPower k V n (exteriorPower.ιMulti k n)
 
 /-- The factorial identity on an exterior element.
 
 For a commutative ring k, a k-module V and x ∈ ⋀ⁿV, Qₙ(Aₙ(x)) = n! · x. -/
-theorem exteriorProjection_exteriorAntisymmetrization (n : ℕ) (x : ⋀[k]^n V) :
+theorem exteriorProjection_toTensorPower (n : ℕ) (x : ⋀[k]^n V) :
     exteriorProjection k V n (exteriorPower.toTensorPower k V n x) = n.factorial • x :=
-  DFunLike.congr_fun (exteriorProjection_comp_exteriorAntisymmetrization k V n) x
+  DFunLike.congr_fun (exteriorProjection_comp_toTensorPower k V n) x
 
-section Naturality
+end TensorPower
+
+namespace exteriorPower
+
+variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
 
 variable {W : Type w} [AddCommGroup W] [Module k W]
 
@@ -132,7 +148,7 @@ variable {W : Type w} [AddCommGroup W] [Module k W]
 
 For a commutative ring k and a k-linear map f : V → W, the factorwise map f⊗n satisfies f⊗n
 ∘ Aₙ,V = Aₙ,W ∘ ⋀ⁿf. The modules V and W may lie in different universes. -/
-theorem exteriorAntisymmetrization_naturality (f : V →ₗ[k] W) (n : ℕ) :
+theorem toTensorPower_naturality (f : V →ₗ[k] W) (n : ℕ) :
     (PiTensorProduct.map (fun _ : Fin n => f)).comp (exteriorPower.toTensorPower k V n) =
       (exteriorPower.toTensorPower k W n).comp (exteriorPower.map n f) := by
   apply exteriorPower.linearMap_ext
@@ -140,9 +156,17 @@ theorem exteriorAntisymmetrization_naturality (f : V →ₗ[k] W) (n : ℕ) :
   intro a
   simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
     exteriorPower.toTensorPower_apply_ιMulti,
-    exteriorPower.map_apply_ιMulti, map_sum, linearMap_sign_smul,
+    exteriorPower.map_apply_ιMulti, map_sum, TensorPower.linearMap_sign_smul,
     PiTensorProduct.map_tprod]
   rfl
+
+end exteriorPower
+
+namespace TensorPower
+
+variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
+
+variable {W : Type w} [AddCommGroup W] [Module k W]
 
 /-- Naturality of the exterior projection.
 
@@ -158,13 +182,17 @@ theorem exteriorProjection_naturality (f : V →ₗ[k] W) (n : ℕ) :
     exteriorProjection_tprod, exteriorPower.map_apply_ιMulti]
   rfl
 
-end Naturality
+end TensorPower
+
+namespace exteriorPower
+
+variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
 
 /-- Antisymmetrization of an empty exterior word.
 
 For a commutative ring k and a k-module V, the degree-zero map sends ι₀(a) to tprod(a), for
 the unique empty family a : Fin 0 → V. -/
-theorem exteriorAntisymmetrization_zero_ιMulti (a : Fin 0 → V) :
+theorem toTensorPower_zero_ιMulti (a : Fin 0 → V) :
     exteriorPower.toTensorPower k V 0 (exteriorPower.ιMulti k 0 a) =
       PiTensorProduct.tprod k a := by
   rw [exteriorPower.toTensorPower_apply_ιMulti]
@@ -180,15 +208,15 @@ theorem exteriorAntisymmetrization_zero_ιMulti (a : Fin 0 → V) :
 
 For a commutative ring k and a k-module V, identifying both ⋀⁰V and V⊗0 with k identifies A₀
 with the identity map of k. -/
-theorem exteriorAntisymmetrization_zero_coordinate :
-    (zeroEquiv k V).toLinearMap.comp (exteriorPower.toTensorPower k V 0) =
+theorem toTensorPower_zero_coordinate :
+    (TensorPower.zeroEquiv k V).toLinearMap.comp (exteriorPower.toTensorPower k V 0) =
       (exteriorPower.zeroEquiv k V).toLinearMap := by
   apply exteriorPower.linearMap_ext
   apply AlternatingMap.ext
   intro a
   simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply]
-  erw [exteriorAntisymmetrization_zero_ιMulti,
+  erw [toTensorPower_zero_ιMulti,
     exteriorPower.zeroEquiv_ιMulti]
   exact PiTensorProduct.isEmptyEquiv_apply_tprod (R := k) (s := fun _ : Fin 0 => V) (Fin 0) a
 
-end TensorPower
+end exteriorPower

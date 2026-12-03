@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Algebra.Homology.BoundedDoubleComplex
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleUnit
 public import Mathlib.LinearAlgebra.TensorPower.Basic
-public import Mathlib.Data.Fintype.OfMap
+public import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
 # Signed shuffle products and degree-cut convolution
@@ -35,7 +36,6 @@ identity term. No rationality assumption is required.
 -/
 
 @[expose] public section
-noncomputable section
 
 open scoped TensorProduct BigOperators
 
@@ -43,47 +43,25 @@ universe u v w
 
 namespace TensorPower
 
-/-- For `n ∈ ℕ`, a weak shuffle degree cut is a pair of natural
-block lengths `(p,q)` with the specified equality `p+q=n`. -/
-abbrev ShuffleDegreeCut (n : ℕ) := {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-
 /-- For `n ∈ ℕ`, a proper shuffle degree cut is a weak cut
 `p+q=n` with both block lengths strictly positive. -/
 abbrev ProperShuffleDegreeCut (n : ℕ) :=
-  {z : ShuffleDegreeCut n // 0 < z.1.1 ∧ 0 < z.1.2}
+  {z : DoubleComplex.Diag n // 0 < z.1.1 ∧ 0 < z.1.2}
 
-/-- For a weak cut `(p,q)` of `n`, both lengths lie in
-`Fin(n+1)`; the bounded-pair map records those two lengths. -/
-def cutBound (n : ℕ) (z : ShuffleDegreeCut n) : Fin (n + 1) × Fin (n + 1) :=
-  (⟨z.1.1, by have h := z.2; omega⟩, ⟨z.1.2, by have h := z.2; omega⟩)
-
-/-- For each `n ∈ ℕ`, the map from weak cuts `p+q=n` to their
-bounded pairs in `Fin(n+1) × Fin(n+1)` is injective. -/
-theorem cutBound_injective (n : ℕ) : Function.Injective (cutBound n) := by
-  intro z z' h
-  apply Subtype.ext
-  apply Prod.ext
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.1.val) h
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.2.val) h
-
-instance shuffleDegreeCutFintype (n : ℕ) : Fintype (ShuffleDegreeCut n) :=
-  Fintype.ofInjective (cutBound n) (cutBound_injective n)
-
-instance properShuffleDegreeCutFintype (n : ℕ) : Fintype (ProperShuffleDegreeCut n) :=
-  Fintype.ofFinite _
+noncomputable section
 
 /-- For `n ∈ ℕ`, the left unit degree cut is `(0,n)`, with empty
 first block and the whole degree in the second block. -/
-def leftUnitDegreeCut (n : ℕ) : ShuffleDegreeCut n := ⟨(0, n), Nat.zero_add n⟩
+def leftUnitDegreeCut (n : ℕ) : DoubleComplex.Diag n := ⟨(0, n), Nat.zero_add n⟩
 
 /-- For `n ∈ ℕ`, the right unit degree cut is `(n,0)`, with the
 whole degree in the first block and an empty second block. -/
-def rightUnitDegreeCut (n : ℕ) : ShuffleDegreeCut n := ⟨(n, 0), Nat.add_zero n⟩
+def rightUnitDegreeCut (n : ℕ) : DoubleComplex.Diag n := ⟨(n, 0), Nat.add_zero n⟩
 
 /-- For `n>0`, the weak cuts `p+q=n` are in bijection with the
 two unit cuts and the proper cuts: `Cut(n) ≃ Fin 2 ⊕ ProperCut(n)`. -/
 def shuffleDegreeCutEquivUnitsProper (n : ℕ) (hn : 0 < n) :
-    ShuffleDegreeCut n ≃ Fin 2 ⊕ ProperShuffleDegreeCut n where
+    DoubleComplex.Diag n ≃ Fin 2 ⊕ ProperShuffleDegreeCut n where
   toFun z :=
     if hp : z.1.1 = 0 then Sum.inl 0
     else if hq : z.1.2 = 0 then Sum.inl 1
@@ -175,7 +153,7 @@ of `V^⊗n`, since there is only one shuffle with an empty first block. -/
 theorem signedShuffleEnd_left_zero (n : ℕ) :
     signedShuffleEnd (k := k) (V := V) 0 n = LinearMap.id := by
   classical
-  letI : Unique (AlgebraicTopology.EilenbergZilber.Shuffle 0 n) :=
+  let : Unique (AlgebraicTopology.EilenbergZilber.Shuffle 0 n) :=
     { default := AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle n
       uniq := AlgebraicTopology.EilenbergZilber.Shuffle.eq_leftUnitShuffle }
   have hdefault : (default : AlgebraicTopology.EilenbergZilber.Shuffle 0 n) =
@@ -201,7 +179,7 @@ of `V^⊗n`, since there is only one shuffle with an empty second block. -/
 theorem signedShuffleEnd_right_zero (n : ℕ) :
     signedShuffleEnd (k := k) (V := V) n 0 = LinearMap.id := by
   classical
-  letI : Unique (AlgebraicTopology.EilenbergZilber.Shuffle n 0) :=
+  let : Unique (AlgebraicTopology.EilenbergZilber.Shuffle n 0) :=
     { default := AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle n
       uniq := AlgebraicTopology.EilenbergZilber.Shuffle.eq_rightUnitShuffle }
   have hdefault : (default : AlgebraicTopology.EilenbergZilber.Shuffle n 0) =
@@ -226,7 +204,7 @@ of lengths `p,q`, and `ε(s)` for the integer sign of the shuffle. For a weak cu
 two block tensor powers and applying signed shuffle multiplication,
 then identifying the total degree with `n`, gives the cut
 endomorphism of `V^⊗n`. -/
-def shuffleCutEnd {n : ℕ} (z : ShuffleDegreeCut n) : Module.End k (TensorPower k n V) :=
+def shuffleCutEnd {n : ℕ} (z : DoubleComplex.Diag n) : Module.End k (TensorPower k n V) :=
   (TensorPower.cast k V z.2).toLinearMap.comp
     ((signedShuffleProduct (k := k) (V := V) z.1.1 z.1.2).comp
       ((TensorPower.mulEquiv (R := k) (M := V) (n := z.1.1) (m := z.1.2)).symm.toLinearMap.comp
@@ -239,7 +217,7 @@ cut endomorphism is
 `cast_(p+q=n) ∘ sh_(p,q) ∘ cast_(p+q=n)⁻¹`:
 it is the signed shuffle operator transported from degree `p+q`
 to degree `n`. -/
-theorem shuffleCutEnd_eq_cast {n : ℕ} (z : ShuffleDegreeCut n) :
+theorem shuffleCutEnd_eq_cast {n : ℕ} (z : DoubleComplex.Diag n) :
     shuffleCutEnd (k := k) (V := V) z = (TensorPower.cast k V z.2).toLinearMap.comp
       ((signedShuffleEnd (k := k) (V := V) z.1.1 z.1.2).comp
         (TensorPower.cast k V z.2).symm.toLinearMap) := by
@@ -290,7 +268,7 @@ degree `n` is the finite
 sum of cut endomorphisms over all weak cuts `p+q=n`, including
 the empty-block cuts. -/
 def shuffleConvolutionTwo (n : ℕ) : Module.End k (TensorPower k n V) :=
-  ∑ z : ShuffleDegreeCut n, shuffleCutEnd (k := k) (V := V) z
+  ∑ z : DoubleComplex.Diag n, shuffleCutEnd (k := k) (V := V) z
 
 /-- Let `k` be a commutative ring and `V` a `k`-module.
 Write `Sh(p,q)` for permutations that place two ordered blocks
@@ -301,10 +279,11 @@ def properShuffleConvolutionTwo (n : ℕ) : Module.End k (TensorPower k n V) :=
   ∑ z : ProperShuffleDegreeCut n, shuffleCutEnd (k := k) (V := V) z.val
 
 /-- The only weak degree-zero cut is the empty cut `(0,0)`. -/
-theorem shuffleDegreeCut_zero_eq (z : ShuffleDegreeCut 0) : z = leftUnitDegreeCut 0 := by
+theorem shuffleDegreeCut_zero_eq (z : DoubleComplex.Diag 0) : z = leftUnitDegreeCut 0 := by
   apply Subtype.ext
-  change z.val = (0, 0)
-  apply Prod.ext <;> have hz := z.2 <;> omega
+  have hz : z.val ∈ Finset.antidiagonal 0 := Finset.mem_antidiagonal.mpr z.property
+  rw [Finset.Nat.antidiagonal_zero, Finset.mem_singleton] at hz
+  exact hz
 
 /-- The full cut convolution in degree zero is the identity: its single cut is `(0,0)`. -/
 theorem shuffleConvolutionTwo_zero :
@@ -347,5 +326,7 @@ theorem shuffleConvolutionTwo_eq_two_add_proper (n : ℕ) (hn : 0 < n) :
       shuffleCutEnd (k := k) (V := V) (rightUnitDegreeCut n) +
         (∑ z : ProperShuffleDegreeCut n, shuffleCutEnd (k := k) (V := V) z.val) = _
   rw [shuffleCutEnd_left_unit, shuffleCutEnd_right_unit, two_smul]
+
+end
 
 end TensorPower

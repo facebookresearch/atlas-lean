@@ -1,4 +1,5 @@
 # Λ-coalescent limits of Cannings models
+- [Time-changed Λ-coalescents under population size change](time-changed-lambda-coalescents/README.md)
 
 ## One generation: merger probabilities of a sample
 
@@ -35,3 +36,4 @@
 - [Möhle–Sagitov classification of the coalescent limits of Cannings models](mohle-sagitov-classification-limiting-merger-rat.md)
 - [Convergence of Cannings ancestral partition chains for a fixed sample size](mohle-sagitov-fixed-n-cannings-partition-generat.md)
 - [Path-space limits of Cannings ancestral partitions to Λ-coalescents](partition-and-path-limits-of-cannings-models.md)
+- [Explicit skew-offspring models and their Λ-coalescent limits](explicit-skew-offspring-models.md)

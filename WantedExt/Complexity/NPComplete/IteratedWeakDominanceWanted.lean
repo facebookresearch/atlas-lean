@@ -17,6 +17,7 @@ Definition 3 and Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -52,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `m` of row strategies, the number `n` of column strategies, the
@@ -109,7 +108,10 @@ def WellFormed (i : IteratedWeakDominanceInstance) : Prop :=
     (if i.2.2.2.1 then i.2.2.2.2 < i.2.1 else i.2.2.2.2 < i.1)
 
 /-- Some sequence of iterated weak dominance steps, starting from the whole game, reaches a
-state in which the distinguished strategy has been eliminated. -/
+state in which the distinguished strategy has been eliminated: no surviving strategy of its
+player has its index. When that index is not a strategy of its player (at least `m` for the row
+player, at least `n` for the column player), the empty sequence qualifies, so the condition
+holds vacuously. -/
 def IteratedWeakDominanceFeasible (i : IteratedWeakDominanceInstance) : Prop :=
   ∃ S, Relation.ReflTransGen (EliminationStep i) (Finset.univ, Finset.univ) S ∧
     if i.2.2.2.1 then ∀ c ∈ S.2, (c : ℕ) ≠ i.2.2.2.2 else ∀ r ∈ S.1, (r : ℕ) ≠ i.2.2.2.2
@@ -123,12 +125,17 @@ noncomputable def iteratedWeakDominanceDec :
   | some i => decide (WellFormed i ∧ IteratedWeakDominanceFeasible i)
   | none => false
 
-/-- **IWD-STRATEGY-ELIMINATION is NP-complete** (two players, dominance by pure strategies).
-Source: Conitzer and Sandholm (2005), Theorem 1. -/
-public theorem_wanted iteratedWeakDominance_npComplete :
-    iteratedWeakDominanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L iteratedWeakDominanceDec
+/-- **IWD-STRATEGY-ELIMINATION belongs to NP (two players, dominance by pure strategies).** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted iteratedWeakDominance_mem_NP :
+    iteratedWeakDominanceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to IWD-STRATEGY-ELIMINATION (two players, dominance by pure strategies).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer and Sandholm (2005), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_iteratedWeakDominance :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec iteratedWeakDominanceDec
 
 end MetaMathlibExt.Complexity.NPComplete.IteratedWeakDominance

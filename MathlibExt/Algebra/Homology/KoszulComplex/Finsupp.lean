@@ -179,7 +179,7 @@ of the free coordinate module. -/
 theorem finsuppComplex_projective (a : I → R) (n : ℕ) :
     CategoryTheory.Projective ((finsuppComplex R a).X n) := by
   classical
-  letI : LinearOrder I := linearOrderOfSTO WellOrderingRel
+  let : LinearOrder I := linearOrderOfSTO WellOrderingRel
   change CategoryTheory.Projective (ModuleCat.of R (⋀[R]^n (I →₀ R)))
   exact ModuleCat.projective_of_free ((Finsupp.basisSingleOne (R := R)).exteriorPower n)
 

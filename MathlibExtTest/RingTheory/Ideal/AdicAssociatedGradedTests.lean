@@ -16,8 +16,8 @@ import Mathlib.Tactic.NormNum
 
 In the associated graded ring of (3) in the integers, the initial forms of
 three and nine in degrees one and two are nonzero. The former is killed by
-three, and its square is the latter. The symbol formulas for multiplication
-and scalar-ring transport are simplification rules over arbitrary
+three, and its square is the latter. The multiplication and scalar-ring transport
+equations are checked through their public coordinate lemmas over arbitrary
 commutative rings and independent ring universes.
 -/
 
@@ -83,14 +83,16 @@ example {R : Type u} [CommRing R] (I : Ideal R) (m n : ℕ)
     I.adicGradedMul m n (I.adicSymbol m x) (I.adicSymbol n y) =
       I.adicSymbol (m + n) ⟨(x : R) * y, by
         rw [pow_add]
-        exact Ideal.mul_mem_mul x.2 y.2⟩ := by simp
+        exact Ideal.mul_mem_mul x.2 y.2⟩ := by
+  simp
 
 example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
     I.adicGradedPieceMapEquiv e n (I.adicSymbol n x) =
       (I.map (e : R →+* S)).adicSymbol n ⟨e x, by
         rw [← Ideal.map_pow]
-        exact Ideal.mem_map_of_mem e x.2⟩ := by simp
+        exact Ideal.mem_map_of_mem e x.2⟩ := by
+  simp
 
 example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
@@ -99,6 +101,7 @@ example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
       DirectSum.of (fun n => (I.map (e : R →+* S)).adicGradedPiece n) n
         ((I.map (e : R →+* S)).adicSymbol n ⟨e x, by
           rw [← Ideal.map_pow]
-          exact Ideal.mem_map_of_mem e x.2⟩) := by simp
+          exact Ideal.mem_map_of_mem e x.2⟩) := by
+  simp
 
 end AdicSymbolExamples

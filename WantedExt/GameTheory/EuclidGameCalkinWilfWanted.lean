@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.GameTheory.EuclidGameCalkinWilf
+public import MathlibExt.GameTheory.EuclidGameGoldenRemoteness
 public import MathlibExt.GameTheory.SmithRemoteness
 
 namespace MetaMathlibExt
@@ -31,33 +32,6 @@ public theorem_wanted count_max_remoteness_calkinWilfRow (k : ℕ) :
         SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from p) = k).length =
       if Even k then 2 ^ (k / 2) else 2 ^ ((k + 1) / 2)
 
-/-- **Maximal-remoteness paths alternate in pairs.** In the Calkin–Wilf tree the vertex $a/b$ has
-son $a/(a+b)$ and daughter $(a+b)/b$. Let $w = (w_0, \dots, w_{\ell-1})$ be a sequence of steps,
-each "son" or "daughter", and let $a/b$ be the vertex reached from the root $1/1$ by following
-$w$. If the Smith remoteness of the position $(a, b)$ of Euclid equals $\ell$, then
-$w_{2i} \ne w_{2i+1}$ for every $i$ with $2i + 1 < \ell$; that is, steps $2i+1$ and $2i+2$ are
-one son step and one daughter step, in either order.
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.2. -/
-public theorem_wanted max_remoteness_path_alternates (w : List Bool)
-    (hw : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from
-      w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1)) = w.length)
-    (i : ℕ) (hi : 2 * i + 1 < w.length) :
-    w[2 * i]! ≠ w[2 * i + 1]!
-
-/-- **Golden-ratio bounds for N-positions of maximal remoteness above 1.** Let $\varphi$ be the
-golden ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf
-tree, $n < m$, the position $(m, n)$ of Euclid is not a P-position, and its Smith remoteness in
-Euclid equals $k$, then $\varphi < m/n < \varphi + 1$.
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.3. -/
-public theorem_wanted golden_bounds_of_max_remoteness_N (k m n : ℕ) (hk : (m, n) ∈ calkinWilfRow k)
-    (hmn : n < m) (hN : euclidPPosition m n = false)
-    (hr : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from (m, n)) = k) :
-    Real.goldenRatio < (m : ℝ) / n ∧ (m : ℝ) / n < Real.goldenRatio + 1
-
 /-- **Golden-ratio bounds for N-positions of maximal remoteness below 1.** Let $\varphi$ be the
 golden ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf
 tree, $m < n$, the position $(m, n)$ of Euclid is not a P-position, and its Smith remoteness in
@@ -70,24 +44,6 @@ public theorem_wanted golden_bounds_of_max_remoteness_N_symm (k m n : ℕ)
     (hr : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from (m, n)) = k) :
     1 / (Real.goldenRatio + 1) < (m : ℝ) / n ∧ (m : ℝ) / n < 1 / Real.goldenRatio
 
-/-- **Golden-ratio bounds for P-positions of maximal remoteness.** Let $\varphi$ be the golden
-ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf tree,
-$m \ne n$, the position $(m, n)$ of Euclid is a P-position, and its Smith remoteness in Euclid
-equals $k$, then $(\varphi + 2)/(\varphi + 1) < m/n < \varphi$ or
-$1/\varphi < m/n < (\varphi + 1)/(\varphi + 2)$.
-
-The hypothesis $m \ne n$ corrects the printed statement, which fails at the root $1/1$ (a
-P-position with $0$ moves in row $0$, and $1$ lies in neither interval).
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.5. -/
-public theorem_wanted golden_bounds_of_max_remoteness_P (k m n : ℕ)
-    (hk : (m, n) ∈ calkinWilfRow k) (hmn : m ≠ n) (hP : euclidPPosition m n = true)
-    (hr : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from (m, n)) = k) :
-    ((Real.goldenRatio + 2) / (Real.goldenRatio + 1) < (m : ℝ) / n ∧
-        (m : ℝ) / n < Real.goldenRatio) ∨
-      (1 / Real.goldenRatio < (m : ℝ) / n ∧
-        (m : ℝ) / n < (Real.goldenRatio + 1) / (Real.goldenRatio + 2))
 
 /-- **Continued fractions with maximal optimal play in Euclid.** For natural numbers
 $a_0, \dots, a_r$ write $[a_0, \dots, a_r]$ for the continued fraction

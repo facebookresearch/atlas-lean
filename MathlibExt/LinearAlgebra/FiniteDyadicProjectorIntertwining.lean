@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Algebra.Tower
+public import Mathlib.RingTheory.Idempotents
 public import Mathlib.Algebra.Module.LinearMap.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Order.Monotone.Basic
@@ -186,5 +187,55 @@ theorem dyadicProjectorIntertwiner_comp (p : ℕ → Module.End k V) (q : ℕ �
           intro j hj
           exact hcross j.val i (by have hjn := j.isLt; omega)
   exact hleft.trans hright.symm
+
+omit [Algebra ℚ k] in
+private theorem orthogonal_of_fin_support (p : ℕ → Module.End k V) (N : ℕ)
+    (hp : OrthogonalIdempotents (fun i : Fin (N + 1) => p i.val))
+    (hsupport : ∀ i : ℕ, N < i → p i = 0) : OrthogonalIdempotents p := by
+  apply OrthogonalIdempotents.iff_mul_eq.mpr
+  intro i j
+  by_cases hi : i ≤ N
+  · by_cases hj : j ≤ N
+    · let i₀ : Fin (N + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
+      let j₀ : Fin (N + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
+      simpa only [i₀, j₀, Fin.mk.injEq] using hp.mul_eq i₀ j₀
+    · have hij : i ≠ j := fun h => hj (h ▸ hi)
+      rw [hsupport j (Nat.lt_of_not_ge hj), mul_zero]
+      simp only [ite_eq_right hij]
+  · rw [hsupport i (Nat.lt_of_not_ge hi), zero_mul]
+    simp only [ite_self]
+
+/-- For modules over a commutative ℚ-algebra k, let p and q be orthogonal idempotent
+families with p i = 0 for i > N and q j = 0 for j > M. If T intertwines their dyadically
+weighted sums, then q j ∘ T ∘ p i = 0 for i ≠ j. The two module carrier universes are
+independent. -/
+theorem dyadicProjectorIntertwiner_cross_zero_of_orthogonalIdempotents
+    (p : ℕ → Module.End k V) (q : ℕ → Module.End k W) (N M : ℕ) (T : V →ₗ[k] W)
+    (hp : OrthogonalIdempotents p) (hq : OrthogonalIdempotents q)
+    (hpsupport : ∀ i : ℕ, N < i → p i = 0)
+    (hqsupport : ∀ j : ℕ, M < j → q j = 0)
+    (hT : T.comp (dyadicProjectorSum p N) = (dyadicProjectorSum q M).comp T)
+    (i j : ℕ) (hij : i ≠ j) : (q j).comp (T.comp (p i)) = 0 :=
+  dyadicProjectorIntertwiner_cross_zero p q N M T
+    (fun i j => hp.mul_eq i j) (fun i j => hq.mul_eq i j)
+    hpsupport hqsupport hT i j hij
+
+/-- For modules over a commutative ℚ-algebra k, suppose p on Fin (N + 1) and q on
+Fin (M + 1) are complete orthogonal-idempotent families, with p i = 0 for i > N and
+q j = 0 for j > M. If T intertwines their dyadically weighted sums, then
+T ∘ p i = q i ∘ T for every i : ℕ, including indices outside either support interval. -/
+theorem dyadicProjectorIntertwiner_comp_of_completeOrthogonalIdempotents
+    (p : ℕ → Module.End k V) (q : ℕ → Module.End k W) (N M : ℕ) (T : V →ₗ[k] W)
+    (hp : CompleteOrthogonalIdempotents (fun i : Fin (N + 1) => p i.val))
+    (hq : CompleteOrthogonalIdempotents (fun j : Fin (M + 1) => q j.val))
+    (hpsupport : ∀ i : ℕ, N < i → p i = 0)
+    (hqsupport : ∀ j : ℕ, M < j → q j = 0)
+    (hT : T.comp (dyadicProjectorSum p N) = (dyadicProjectorSum q M).comp T) (i : ℕ) :
+    T.comp (p i) = (q i).comp T := by
+  have hp' := orthogonal_of_fin_support p N hp.toOrthogonalIdempotents hpsupport
+  have hq' := orthogonal_of_fin_support q M hq.toOrthogonalIdempotents hqsupport
+  exact dyadicProjectorIntertwiner_comp p q N M T
+    (fun i j => hp'.mul_eq i j) (fun i j => hq'.mul_eq i j)
+    hpsupport hqsupport hp.complete hq.complete hT i
 
 end LinearMap
