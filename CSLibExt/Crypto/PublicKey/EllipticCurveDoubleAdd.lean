@@ -310,11 +310,10 @@ end ShortNF
 
 /-! ### The main statement -/
 
-/-- **Computing $2P+Q$ without the $y$-coordinate of $P+Q$** (Eisenträger, Lauter and Montgomery,
-Sections 2, 3 and 3.1 and Table 1). Let $F$ be a field of characteristic other than $2$ and $3$,
-let $W$ be an elliptic curve over $F$ in short Weierstrass form $y^2 = x^3 + ax + b$
-(`W.IsShortNF`; $a$ and $b$ are `W.a₄` and `W.a₆`), and let $P = (x_1, y_1)$ and
-$Q = (x_2, y_2)$ be points of $W$, given by solutions of its equation
+/-- **Computing $2P+Q$ without the $y$-coordinate of $P+Q$.** Let $F$ be a field of characteristic
+other than $2$ and $3$, let $W$ be an elliptic curve over $F$ in short Weierstrass form
+$y^2 = x^3 + ax + b$ (`W.IsShortNF`; $a$ and $b$ are `W.a₄` and `W.a₆`), and let
+$P = (x_1, y_1)$ and $Q = (x_2, y_2)$ be points of $W$, given by solutions of its equation
 (`WeierstrassCurve.Affine.Point.mk`), with $x_1 \ne x_2$. Put
 $\lambda_1 = (y_2 - y_1)/(x_2 - x_1)$, $x_3 = \lambda_1^2 - x_1 - x_2$ and
 $y_3 = (x_1 - x_3)\lambda_1 - y_1$ (`ℓ₁`, `x₃` and `y₃`). Then:
@@ -335,7 +334,8 @@ $y_3 = (x_1 - x_3)\lambda_1 - y_1$ (`ℓ₁`, `x₃` and `y₃`). Then:
 Costs are those of Cslib's cost monad `TimeM` with `FieldOpCount` records: each field
 multiplication, squaring or division counts once, and additions, subtractions, negations,
 multiplications by the constants $2$ and $3$, and comparisons are free. The proof does not use the
-hypothesis on the characteristic. -/
+hypothesis on the characteristic. The formulas are those of Eisenträger, Lauter and Montgomery,
+Section 3.1, and the operation counts those of their Sections 2 and 3 and Table 1. -/
 theorem two_nsmul_add_of_X_ne (_hchar : ringChar F ≠ 2 ∧ ringChar F ≠ 3)
     (W : WeierstrassCurve F) [W.IsElliptic] [W.IsShortNF] {x₁ y₁ x₂ y₂ : F}
     (h₁ : W.toAffine.Equation x₁ y₁) (h₂ : W.toAffine.Equation x₂ y₂) (hx : x₁ ≠ x₂) :
