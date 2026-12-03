@@ -158,7 +158,7 @@ example :
   constructor
   · rfl
   · change H ⊓ ⊥ = (⊥ : Subgroup G)
-    exact inf_bot_eq
+    exact inf_bot_eq H
 
 example :
     hTwo ∈ ((OpenNormalSubgroup.BelowOpen.comapFunctor openH).obj
