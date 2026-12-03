@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomComplex/HomologyRepresentatives.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "80ae323fc17ec6522591ace38445f0ad352e67ffebd952393c4d02ab5a7e10e3", "rationale": "Identify Hom-complex cocycle classes with their shifted homotopy classes, retaining the actual single-source and shift comparison maps. State the quotient homotopy-class interpretation accurately and use the general additive postcomposition equivalence in the isomorphism namespace, preserving all cocycle, homology and triangle-boundary formulas.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a5059a5b436435ca922cfffdfcb7bcebf132db81e0f66a4b467c387f0f56baa0"}
+  ]
+}

@@ -11,6 +11,7 @@ cache misses. Funnelsort splits the input into $n^{1/3}$ contiguous arrays of si
 ## Depends on
 
 - [The ideal-cache model](the-ideal-cache-model.md)
+- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
 
 ## Proof depends on
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/Projective/ComplexLift.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "617ef622c84ee13d3f723c450361a71fd4278bccbace08cb7a1ee37deaf82a64", "rationale": "Lift an arbitrary augmented projective-term chain complex through an actual projective resolution, using the mapped single-complex component at degree zero and explicit cycle equations at subsequent degrees. Remove the two file-wide backward elaboration settings while retaining the source projectivity hypothesis, augmentation identities, independent category universes and all public comparison statements.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ba840f30ad993b63ed9e6ccf723f1084549ce9f2d13f54508a3310d851763300"}
+  ]
+}
