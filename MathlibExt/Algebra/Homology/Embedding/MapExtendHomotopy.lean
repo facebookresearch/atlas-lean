@@ -72,10 +72,36 @@ theorem mapHomotopyCategoryExtendIso_hom_app (K : HomologicalComplex C c) :
   let τ : HomotopyCategory.quotient C c ⋙ A ⟶ HomotopyCategory.quotient C c ⋙ B :=
     (Functor.isoWhiskerRight (F.mapHomologicalComplexExtendIso e)
       (HomotopyCategory.quotient D c')).hom
-  have h := Quotient.natTransLift_app (homotopic C c) A B τ K
-  simpa only [mapHomotopyCategoryExtendIso, Quotient.natIsoLift, A, B, τ,
-    HomotopyCategory.quotient, Functor.comp_obj,
-    Functor.isoWhiskerRight_hom, whiskerRight_app] using h
+  let σ : HomotopyCategory.quotient C c ⋙ A ⟶ HomotopyCategory.quotient C c ⋙ B :=
+    whiskerRight (F.mapHomologicalComplexExtendIso e).hom (HomotopyCategory.quotient D c')
+  have hτσ : τ = σ :=
+    Functor.isoWhiskerRight_hom (F.mapHomologicalComplexExtendIso e)
+      (HomotopyCategory.quotient D c')
+  have hLift :
+      (Quotient.natTransLift (homotopic C c) τ).app
+          ((HomotopyCategory.quotient C c).obj K) =
+        (Quotient.natTransLift (homotopic C c) σ).app
+          ((HomotopyCategory.quotient C c).obj K) :=
+    congrArg (fun t : HomotopyCategory.quotient C c ⋙ A ⟶
+        HomotopyCategory.quotient C c ⋙ B =>
+      (Quotient.natTransLift (homotopic C c) t).app
+        ((HomotopyCategory.quotient C c).obj K)) hτσ
+  have hGetter := Quotient.natTransLift_app (homotopic C c) A B σ K
+  have hComponent : σ.app K =
+      (HomotopyCategory.quotient D c').map
+        ((F.mapHomologicalComplexExtendIso e).hom.app K) :=
+    whiskerRight_app (F.mapHomologicalComplexExtendIso e).hom
+      (HomotopyCategory.quotient D c') K
+  calc
+    (F.mapHomotopyCategoryExtendIso e).hom.app
+        ((HomotopyCategory.quotient C c).obj K) =
+      (Quotient.natTransLift (homotopic C c) τ).app
+        ((HomotopyCategory.quotient C c).obj K) := by rfl
+    _ = (Quotient.natTransLift (homotopic C c) σ).app
+          ((HomotopyCategory.quotient C c).obj K) := hLift
+    _ = σ.app K := hGetter
+    _ = (HomotopyCategory.quotient D c').map
+          ((F.mapHomologicalComplexExtendIso e).hom.app K) := hComponent
 
 end CategoryTheory.Functor
 

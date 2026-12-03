@@ -50,7 +50,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
-      "published_sha256": "35e43b510f1a20b9e4c1111652bbcd3c70d633005755200bf3e763078eb23198",
+      "published_sha256": "8938bbadd9bd5002d0a288a1cbadb7e3fb441d850d3b875db7f76b06b1766bce",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
