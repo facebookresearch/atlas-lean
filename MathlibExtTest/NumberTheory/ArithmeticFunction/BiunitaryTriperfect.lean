@@ -94,6 +94,63 @@ example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
   rw [h216] at h24
   exact h24
 
+-- The witnesses used at the three small exponents are primes outside the excluded set.
+example : ∀ p ∈ ({5, 7, 17, 157} : Finset ℕ),
+    p.Prime ∧ p ∉ ({2, 3, 41, 547} : Finset ℕ) := by decide
+
+-- Direct witnesses at the three small exponents.
+example : 5 ∣ sigmaBiunitary (13 ^ 2) ∧ 17 ∣ sigmaBiunitary (13 ^ 2) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : 5 ∣ sigmaBiunitary (13 ^ 3) ∧ 7 ∣ sigmaBiunitary (13 ^ 3) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 3 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : 7 ∣ sigmaBiunitary (13 ^ 4) ∧ 157 ∣ sigmaBiunitary (13 ^ 4) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 4 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+-- The geometric block has length three (a multiple of three), four (even), or five (odd).
+example : 157 ∣ sigmaBiunitary (13 ^ 5) ∧ 61 ∣ sigmaBiunitary (13 ^ 5) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 5 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : 14281 ∣ sigmaBiunitary (13 ^ 7) ∧ 5 ∣ sigmaBiunitary (13 ^ 7) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 7 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : 11 ∣ sigmaBiunitary (13 ^ 9) ∧ 30941 ∣ sigmaBiunitary (13 ^ 9) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 9 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+-- Order certificates for the excluded primes and replacement prime divisibilities.
+example : (13 : ℕ) ^ 40 % 41 = 1 ∧ 13 ^ 20 % 41 = 40 ∧ 13 ^ 8 % 41 = 10 ∧
+    (13 : ℕ) ^ 40 % 14281 = 1 ∧ 13 ^ 20 % 14281 = 14280 := by
+  norm_num
+
+example : (13 : ℕ) ^ 21 % 547 = 1 ∧ 13 ^ 7 % 547 = 506 ∧ 13 ^ 3 % 547 = 9 ∧
+    (13 : ℕ) ^ 3 % 61 = 1 := by
+  norm_num
+
+example (g : ℕ) (hg : 2 ≤ g) : 2 ≤ (sigmaBiunitary (13 ^ g)).primeFactors.card := by
+  obtain ⟨p, q, hpq, hp, hq, hpd, hqd, -, -⟩ :=
+    exists_two_primes_dvd_sigmaBiunitary_thirteen_pow g hg
+  have hσ : sigmaBiunitary (13 ^ g) ≠ 0 := by
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) g (by omega)]
+    have hr : 0 ∈ Finset.range ((g + 1) / 2) := Finset.mem_range.mpr (by omega)
+    have hpos : 0 < ∑ i ∈ Finset.range ((g + 1) / 2), (13 : ℕ) ^ i :=
+      lt_of_lt_of_le (by decide : 0 < (13 : ℕ) ^ 0)
+        (Finset.single_le_sum (fun i _ => Nat.zero_le ((13 : ℕ) ^ i)) hr)
+    exact (mul_pos (Nat.succ_pos _) hpos).ne'
+  have hsubset : ({p, q} : Finset ℕ) ⊆ (sigmaBiunitary (13 ^ g)).primeFactors := by
+    intro r hr
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hr
+    rcases hr with rfl | rfl
+    · exact Nat.mem_primeFactors.mpr ⟨hp, hpd, hσ⟩
+    · exact Nat.mem_primeFactors.mpr ⟨hq, hqd, hσ⟩
+  simpa [hpq] using Finset.card_le_card hsubset
+
 -- The same conclusion from the divisibility hypothesis `27 ∣ N`.
 example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N) (h27 : 27 ∣ N) :
     16 ∣ N := by
