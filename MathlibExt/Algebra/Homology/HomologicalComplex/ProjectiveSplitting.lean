@@ -67,10 +67,13 @@ def Splitting.ofProjectiveImagesAndHomology (K : HomologicalComplex C c)
       exact (Abelian.image.fac (K.d i j)).symm
     have hdr : K.d i j ≫ sC.r ≫ sB.r = e := by
       have hcr : K.iCycles j ≫ (sC.r ≫ sB.r) = sB.r := by
-        rw [← Category.assoc, hrC, Category.id_comp]
+        exact (Category.assoc (K.iCycles j) sC.r sB.r).symm.trans
+          ((congrArg (fun f : K.cycles j ⟶ K.cycles j => f ≫ sB.r) hrC).trans
+            (Category.id_comp sB.r))
       rw [hd]
       simp only [Category.assoc]
-      rw [hcr, hrB, Category.comp_id]
+      rw [hcr, hrB]
+      exact Category.comp_id e
     have hσd : σ ≫ K.d i j = Abelian.image.ι (K.d i j) := by
       calc
         _ = σ ≫ (e ≫ Abelian.image.ι (K.d i j)) :=
@@ -78,11 +81,11 @@ def Splitting.ofProjectiveImagesAndHomology (K : HomologicalComplex C c)
         _ = Abelian.image.ι (K.d i j) := by
           rw [← Category.assoc, hσ, Category.id_comp]
     refine ⟨sC.r ≫ sB.r ≫ σ, ?_⟩
-    calc
-      _ = (K.d i j ≫ sC.r ≫ sB.r) ≫ (σ ≫ K.d i j) := by
-        simp only [Category.assoc]
-      _ = e ≫ Abelian.image.ι (K.d i j) := by rw [hdr, hσd]
-      _ = K.d i j := Abelian.image.fac (K.d i j))
+    have hfinal : (K.d i j ≫ sC.r ≫ sB.r) ≫ (σ ≫ K.d i j) = K.d i j :=
+      (congrArg (fun f : K.X i ⟶ Abelian.image (K.d i j) => f ≫ (σ ≫ K.d i j)) hdr).trans
+        ((congrArg (fun f : Abelian.image (K.d i j) ⟶ K.X j => e ≫ f) hσd).trans
+          (Abelian.image.fac (K.d i j)))
+    simpa only [Category.assoc] using hfinal)
 
 /-- A complex with projective actual outgoing images and homology is split. -/
 theorem isSplit_of_projectiveImagesAndHomology (K : HomologicalComplex C c)
