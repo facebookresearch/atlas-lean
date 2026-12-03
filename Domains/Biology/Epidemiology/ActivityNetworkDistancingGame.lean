@@ -96,6 +96,7 @@ theorem weightedConnectivity_eq_half_smul [DecidableEq ι] (α : ι → ℝ) (A 
     weightedConnectivity, of_apply, smul_eq_mul]
   ring
 
+-- The bimatrix payoff of `-M` is minus the contacts `yᵀ M x`.
 private theorem bilinPayoff_neg_eq (M : Matrix ι ι ℝ) (y x : StdSimplex ℝ ι) :
     bilinPayoff (fun i j => -M i j) y x = -(⇑y.weights ⬝ᵥ (M *ᵥ ⇑x.weights)) := by
   rw [bilinPayoff_eq_left]
@@ -235,6 +236,7 @@ private theorem sum_eq_sum_sum [Fintype κ] {A : Matrix ι ι ℝ} (hdiag : ∀ 
     hx j fun i hi => hj (mem_biUnion.2 ⟨i, mem_univ i, hi⟩)).symm
 
 omit [Fintype ι] [DecidableEq ι] in
+-- `1 / λ = ∑ᵢ mᵢ / (αᵢ (rᵢ + 1)) > 0` when some group is nonempty, so `λ > 0`.
 private theorem lam_pos [Fintype κ] {α : ι → ℝ} (hα : ∀ j, 0 < α j) {V : κ → Finset ι} {c : κ → ℝ}
     {r : κ → ℕ} (hc : ∀ i, ∀ j ∈ V i, α j = c i) (hne : ∃ i, (V i).Nonempty) {lam : ℝ}
     (hlam : 1 / lam = ∑ i, ((V i).card : ℝ) / (c i * (r i + 1))) : 0 < lam := by
@@ -372,6 +374,7 @@ private theorem groups_conclusions [Fintype κ] {α : ι → ℝ} {A : Matrix ι
   linarith
 
 omit [Fintype ι] in
+-- A single activity has no other activity in its group.
 private theorem filter_singleton_self_eq_empty (A : Matrix ι ι ℝ) (j : ι) :
     ({k ∈ ({j} : Finset ι) | k ≠ j ∧ A j k = 1} : Finset ι) = ∅ := by
   rw [filter_singleton, ite_eq_right fun h => h.1 rfl]

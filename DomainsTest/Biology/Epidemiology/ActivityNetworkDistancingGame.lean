@@ -39,27 +39,33 @@ open Domains.Biology.Epidemiology.ActivityNetworkDistancingGame
 private def ofAdj {n : ℕ} (adj : Fin n → Fin n → Bool) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun j k => if adj j k then 1 else 0
 
+-- The entries `1` of `ofAdj adj` are the pairs of `adj`.
 private lemma ofAdj_eq_one {n : ℕ} (adj : Fin n → Fin n → Bool) (j k : Fin n) :
     ofAdj adj j k = 1 ↔ adj j k = true := by
   by_cases h : adj j k <;> simp [ofAdj, h]
 
+-- The entries `0` of `ofAdj adj` are the other pairs.
 private lemma ofAdj_eq_zero {n : ℕ} (adj : Fin n → Fin n → Bool) (j k : Fin n) :
     ofAdj adj j k = 0 ↔ adj j k = false := by
   by_cases h : adj j k <;> simp [ofAdj, h]
 
+-- `ofAdj adj` is a `0`/`1` matrix.
 private lemma ofAdj_mem {n : ℕ} (adj : Fin n → Fin n → Bool) (j k : Fin n) :
     ofAdj adj j k = 0 ∨ ofAdj adj j k = 1 := by
   by_cases h : adj j k <;> simp [ofAdj, h]
 
+-- A symmetric table gives a symmetric matrix.
 private lemma ofAdj_isSymm {n : ℕ} {adj : Fin n → Fin n → Bool} (h : ∀ j k, adj j k = adj k j) :
     (ofAdj adj).IsSymm := by
   ext j k
   simp [ofAdj, h j k]
 
+-- A reflexive table gives a unit diagonal.
 private lemma ofAdj_self {n : ℕ} {adj : Fin n → Fin n → Bool} (h : ∀ j, adj j j = true)
     (j : Fin n) : ofAdj adj j j = 1 := by
   simp [ofAdj, h j]
 
+-- The activities connected to `j` in `s`, read off the table.
 private lemma filter_ofAdj {n : ℕ} (adj : Fin n → Fin n → Bool) (s : Finset (Fin n)) (j : Fin n) :
     ({k ∈ s | k ≠ j ∧ ofAdj adj j k = 1} : Finset (Fin n)) = {k ∈ s | k ≠ j ∧ adj j k = true} :=
   filter_congr fun k _ => by rw [ofAdj_eq_one]
@@ -73,10 +79,12 @@ private def pathAdj : Fin 3 → Fin 3 → Bool :=
 -- Its contact values.
 private def pathα : Fin 3 → ℝ := ![1, 2, 4]
 
+-- The contact values of the path are positive.
 private lemma pathα_pos : ∀ j, 0 < pathα j := by
   intro j
   fin_cases j <;> norm_num [pathα]
 
+-- The path is symmetric and reflexive.
 private lemma pathAdj_symm : ∀ j k, pathAdj j k = pathAdj k j := by decide
 
 private lemma pathAdj_self : ∀ j, pathAdj j j = true := by decide
@@ -106,7 +114,8 @@ example : ∃ σ : StdSimplex ℝ (Fin 3), ⇑σ.weights = ![4 / 5, 0, 1 / 5] �
   obtain ⟨-, h⟩ := (nash_equilibria pathα (ofAdj pathAdj) pathα_pos (ofAdj_isSymm pathAdj_symm)
     (ofAdj_mem pathAdj) (ofAdj_self pathAdj_self)).2.2.2 {0, 2} (4 / 5) hindep
     (insert_nonempty 0 {2}) hlam _ hx0
-  have hval : ∀ j ∈ ({0, 2} : Finset (Fin 3)), (![4 / 5, 0, 1 / 5] : Fin 3 → ℝ) j = 4 / 5 / pathα j := by
+  have hval : ∀ j ∈ ({0, 2} : Finset (Fin 3)),
+      (![4 / 5, 0, 1 / 5] : Fin 3 → ℝ) j = 4 / 5 / pathα j := by
     intro j hj
     simp only [mem_insert, mem_singleton] at hj
     rcases hj with rfl | rfl <;> norm_num [pathα]
@@ -139,6 +148,7 @@ private def cycleAdj : Fin 4 → Fin 4 → Bool :=
   ![![true, true, false, true], ![true, true, true, false], ![false, true, true, true],
     ![true, false, true, true]]
 
+-- The cycle is symmetric and reflexive.
 private lemma cycleAdj_symm : ∀ j k, cycleAdj j k = cycleAdj k j := by decide
 
 private lemma cycleAdj_self : ∀ j, cycleAdj j j = true := by decide
@@ -151,6 +161,7 @@ private lemma cycle_regular : ∀ _ : Fin 1, ∀ j ∈ (univ : Finset (Fin 4)),
   revert j
   decide
 
+-- `1 / λ* = 4 / (1 · (2 + 1))` for `λ* = 3/4`.
 private lemma cycle_lam : 1 / (3 / 4 : ℝ) =
     ∑ i : Fin 1, (((fun _ => univ) i : Finset (Fin 4)).card : ℝ) /
       ((fun _ => (1 : ℝ)) i * (((fun _ => 2) i : ℕ) + 1)) := by
@@ -206,10 +217,12 @@ private def pairAdj : Fin 4 → Fin 4 → Bool :=
 -- Their contact values.
 private def pairα : Fin 4 → ℝ := ![2, 2, 1, 1]
 
+-- The contact values are positive.
 private lemma pairα_pos : ∀ j, 0 < pairα j := by
   intro j
   fin_cases j <;> norm_num [pairα]
 
+-- The table is symmetric and reflexive.
 private lemma pairAdj_symm : ∀ j k, pairAdj j k = pairAdj k j := by decide
 
 private lemma pairAdj_self : ∀ j, pairAdj j j = true := by decide
@@ -217,12 +230,14 @@ private lemma pairAdj_self : ∀ j, pairAdj j j = true := by decide
 -- The groups `{0, 1}` and `{2}`.
 private def pairGroups : Fin 2 → Finset (Fin 4) := ![{0, 1}, {2}]
 
+-- No connections between the two groups.
 private lemma pairGroups_indep : ∀ i i', i ≠ i' → ∀ j ∈ pairGroups i, ∀ k ∈ pairGroups i',
     ofAdj pairAdj j k = 0 := by
   have hb : ∀ i i', i ≠ i' → ∀ j ∈ pairGroups i, ∀ k ∈ pairGroups i', pairAdj j k = false := by
     decide
   exact fun i i' h j hj k hk => (ofAdj_eq_zero _ _ _).2 (hb i i' h j hj k hk)
 
+-- The pair is regular of degree `1`, the single activity of degree `0`.
 private lemma pairGroups_regular : ∀ i, ∀ j ∈ pairGroups i,
     #{k ∈ pairGroups i | k ≠ j ∧ ofAdj pairAdj j k = 1} = ![1, 0] i := by
   intro i j hj
@@ -230,6 +245,7 @@ private lemma pairGroups_regular : ∀ i, ∀ j ∈ pairGroups i,
   revert i j
   decide
 
+-- The contact values of the groups are `2` and `1`.
 private lemma pairGroups_contact : ∀ i, ∀ j ∈ pairGroups i, pairα j = ![2, 1] i := by
   intro i j hj
   fin_cases i <;> simp [pairGroups] at hj <;> rcases hj with rfl | rfl <;> simp [pairα]
@@ -239,6 +255,7 @@ private lemma mem_pairGroups : ∀ i j, j ∈ pairGroups i →
     (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) := by
   decide
 
+-- `1 / λ* = 2 / (2 · 2) + 1 / 1` for `λ* = 2/3`.
 private lemma pair_lam : 1 / (2 / 3 : ℝ) =
     ∑ i, ((pairGroups i).card : ℝ) / ((![2, 1] : Fin 2 → ℝ) i * ((![1, 0] : Fin 2 → ℕ) i + 1)) := by
   simp [Fin.sum_univ_two, pairGroups]
@@ -287,27 +304,34 @@ example : (∃ σ : StdSimplex ℝ (Fin 4), ⇑σ.weights = ![1 / 6, 1 / 6, 2 / 
       ![1 / 6, 1 / 6, 2 / 3, 0]) = 2 / 3 := by
   obtain ⟨h0, hpos, heq, hout⟩ := pair_hyps (a := 1 / 6) (b := 1 / 6) (by norm_num) (by norm_num)
     (by norm_num)
-  obtain ⟨-, -, -, hnash⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos (ofAdj_isSymm pairAdj_symm)
-    (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups ![2, 1] ![1, 0]
-    pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3) ⟨0, by simp [pairGroups]⟩
-    pair_lam).2 _ h0 hpos heq
+  obtain ⟨-, -, -, hnash⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos
+    (ofAdj_isSymm pairAdj_symm) (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups
+    ![2, 1] ![1, 0] pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3)
+    ⟨0, by simp [pairGroups]⟩ pair_lam).2 _ h0 hpos heq
   obtain ⟨hσ, hcontacts, -⟩ := hnash hout
   exact ⟨hσ, hcontacts⟩
 
-/-- The uniform choice is the one the theorem constructs: its values on the groups are
-`λ* / (αᵢ (rᵢ + 1))`. -/
-example : ∃ x : Fin 4 → ℝ, x 0 = 1 / 6 ∧ x 1 = 1 / 6 ∧ x 2 = 2 / 3 ∧ x 3 = 0 := by
-  obtain ⟨x, hx0, hx⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos (ofAdj_isSymm pairAdj_symm)
-    (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups ![2, 1] ![1, 0]
-    pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3) ⟨0, by simp [pairGroups]⟩
-    pair_lam).1
-  refine ⟨x, ?_, ?_, ?_, hx0 3 fun i => by fin_cases i <;> simp [pairGroups]⟩
-  · rw [(hx 0 0 (by simp [pairGroups])).1]
+/-- The uniform choice of item 3 is `(1/6, 1/6, 2/3, 0)`: `λ* / (2 · (1 + 1)) = 1/6` on the
+pair, `λ* / (1 · (0 + 1)) = 2/3` on the single activity and `0` off the groups; it is positive
+on the groups and solves the equations `x j + ∑_{k ∼ j} x k = λ* / αᵢ`. -/
+example : ∃ x : Fin 4 → ℝ, x = ![1 / 6, 1 / 6, 2 / 3, 0] ∧ ∀ i, ∀ j ∈ pairGroups i, 0 < x j ∧
+    x j + ∑ k ∈ pairGroups i with k ≠ j ∧ ofAdj pairAdj j k = 1, x k = 2 / 3 / ![2, 1] i := by
+  obtain ⟨x, hx0, hx⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos
+    (ofAdj_isSymm pairAdj_symm) (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups
+    ![2, 1] ![1, 0] pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3)
+    ⟨0, by simp [pairGroups]⟩ pair_lam).1
+  have h0 : x 0 = 1 / 6 := by
+    rw [(hx 0 0 (by simp [pairGroups])).1]
     norm_num
-  · rw [(hx 0 1 (by simp [pairGroups])).1]
+  have h1 : x 1 = 1 / 6 := by
+    rw [(hx 0 1 (by simp [pairGroups])).1]
     norm_num
-  · rw [(hx 1 2 (by simp [pairGroups])).1]
+  have h2 : x 2 = 2 / 3 := by
+    rw [(hx 1 2 (by simp [pairGroups])).1]
     norm_num
+  have h3 : x 3 = 0 := hx0 3 fun i => by fin_cases i <;> simp [pairGroups]
+  refine ⟨x, funext fun j => ?_, fun i j hj => (hx i j hj).2⟩
+  fin_cases j <;> simp [h0, h1, h2, h3]
 
 /-- The non-uniform choice `(1/4, 1/12, 2/3, 0)`, with the same group totals, is a Nash
 equilibrium with `2/3` contacts too. -/
@@ -317,10 +341,10 @@ example : (∃ σ : StdSimplex ℝ (Fin 4), ⇑σ.weights = ![1 / 4, 1 / 12, 2 /
       ![1 / 4, 1 / 12, 2 / 3, 0]) = 2 / 3 := by
   obtain ⟨h0, hpos, heq, hout⟩ := pair_hyps (a := 1 / 4) (b := 1 / 12) (by norm_num)
     (by norm_num) (by norm_num)
-  obtain ⟨-, -, -, hnash⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos (ofAdj_isSymm pairAdj_symm)
-    (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups ![2, 1] ![1, 0]
-    pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3) ⟨0, by simp [pairGroups]⟩
-    pair_lam).2 _ h0 hpos heq
+  obtain ⟨-, -, -, hnash⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos
+    (ofAdj_isSymm pairAdj_symm) (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups
+    ![2, 1] ![1, 0] pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3)
+    ⟨0, by simp [pairGroups]⟩ pair_lam).2 _ h0 hpos heq
   obtain ⟨hσ, hcontacts, -⟩ := hnash hout
   exact ⟨hσ, hcontacts⟩
 
