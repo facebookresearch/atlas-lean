@@ -24,6 +24,8 @@ maximal ideal of $\mathcal{O}_{S,s}$.
 ## Proof depends on
 
 - [Étaleness of a flat algebra at a prime](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-map-eq-of-flat.md)
+- [Étaleness at a prime through the fibres](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-is-etale-at-fiber.md),
+  the ring form of this statement at one point, on affine opens around $x$ and $f(x)$
 
 ## Expansion
 
