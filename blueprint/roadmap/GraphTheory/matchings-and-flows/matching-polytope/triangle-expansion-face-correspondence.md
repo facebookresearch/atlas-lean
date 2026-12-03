@@ -1,6 +1,16 @@
 # Face correspondence under triangle expansion
 
-Let $G$ be a finite loopless multigraph with a perfect matching and a vertex $v$ of degree exactly three, counting labelled edges. Label the three incident edges $e_i$ by $i\in\mathbb Z/3$. Replace $v$ by tips $v_i$, attaching $e_i$ at $v_i$ and placing a new edge $g_i$ between $v_{i+1}$ and $v_{i+2}$. If $P_G,P_H$ are the two perfect-matching polytopes, let $Q$ be the part of $P_H$ where the sum on the cut of the triangle is one. Define $f$ on all old-edge vectors by preserving old coordinates and setting $f(x)_{g_i}=x_{e_i}$. There is such a labelling for which $f(P_G)=Q$, $Q$ is convex and extreme in $P_H$, restriction to old coordinates is a left inverse on all vectors and a right inverse on $Q$, $f$ sends the all-$1/3$ vector to the all-$1/3$ vector, and for every $x\in P_G$ the minimal face of $P_H$ containing $f(x)$ is the image of the minimal face of $P_G$ containing $x$. Here a minimal face is the intersection of the convex extreme subsets of the polytope containing the point.
+Let $G$ be a finite loopless multigraph that has a perfect matching, with labelled edges, parallel edges keeping separate labels, and let $v$ be a vertex of degree three, with incident edges $e_i = vu_i$ ($1 \le i \le 3$); the $u_i$ need not be distinct. Replace $v$ by a triangle on new vertices $t_1, t_2, t_3$, reattach $e_i$ to $t_iu_i$ with its label, and let $f_i$ be the new triangle edge opposite $t_i$. Call the result $G'$ and put $T = \{t_1, t_2, t_3\}$. For a multigraph $H$, let $P(H) \subseteq \mathbb R^{E(H)}$ be the convex hull of the indicator vectors of its perfect matchings, and for $y \in \mathbb R^{E(G')}$ let $y(\delta(T))$ be the sum of the coordinates of the edges with exactly one end in $T$. Then
+
+$$Q_T = \{y \in P(G') : y(\delta(T)) = 1\}$$
+
+is a face of $P(G')$, and the map that keeps the coordinate of every old edge and sets $y_{f_i} = x_{e_i}$ ($1 \le i \le 3$) is an affine isomorphism of $P(G)$ onto $Q_T$, whose inverse is restriction to the old edges. If $x \in P(G)$ has every coordinate equal to $1/3$, so does its image $x'$, and the isomorphism maps the minimal face of $P(G)$ containing $x$ onto the minimal face of $P(G')$ containing $x'$.
+
+## Remarks
+
+In the source (OpenAI), a graph is finite, undirected and loopless, and parallel edges are distinguished both as coordinates and as choices in a matching (Section 1); the minimal face at $x$ is the smallest face of $P(G)$ containing $x$ (Section 1.2). The statement is Lemma 5.1, with the construction of Section 5.1, and repeated expansions from three parallel edges give a two-dimensional minimal face for every order (Section 5.2, Proposition 5.2).
+
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 3344da59991ed94f9ba711217b29c1d760badfa6, in the openai/math repository).
 
 ## Depends on
 
@@ -10,11 +20,10 @@ Let $G$ be a finite loopless multigraph with a perfect matching and a vertex $v$
 
 ## Proof outline
 
-Prove these prerequisites in that order; separate the coordinate restriction identities from minimal-face transport. The all-$1/3$ assertion is conditional on input coordinates, not membership in the polytope.
+Prove these prerequisites in that order; separate the coordinate restriction identities from minimal-face transport.
 
 - Perfect-matching bijection for the active cut, cut mass at least one for every matching, and transport of minimal faces through this face.
 
 ## Sources
 
-- [Comparator statement: `OAI.TriangleFace198.triangle_expansion_face`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangleFace.lean#L169-L186)
-- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/113.md)
+- OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, unrefereed preprint dated 23 September 2026, [main.pdf](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf): Section 1 (graphs and the perfect-matching polytope), Section 1.2 (minimal faces) and Section 5.1 (the triangle expansion and Lemma 5.1).
