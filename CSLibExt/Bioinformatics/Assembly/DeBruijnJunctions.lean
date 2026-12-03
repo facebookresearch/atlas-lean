@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Bioinformatics.Assembly.DeBruijn
+public import CSLibExt.Bioinformatics.Assembly.CompactedDeBruijn
 public import CSLibExt.Algorithms.Lean.DataStructures.BloomFilterFalsePositive
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Probability.Independence.Basic
@@ -57,8 +57,9 @@ alphabet:
   every `0`-mer is the empty word, and the substrings `A` and `C` of `AC` have the same walk.
 * `G(S, k)` is edge-centric: its edges are the `(k + 1)`-mers that occur in `S`. The node-centric
   graph of a set of `k`-mers in `CSLibExt.Bioinformatics.Assembly.CompactedDeBruijn` has an edge
-  for every `(k - 1)`-overlap, and its non-branching paths are made of forced steps, so its unitigs
-  are a different notion.
+  for every `(k - 1)`-overlap: it contains `G(S, k)` on the same vertices
+  (`deBruijnAdj_of_mem_edges`), not conversely, and its non-branching paths are made of forced
+  steps, so its unitigs are a different notion.
 * Filter-Junctions keeps a sentinel marked, as Algorithm 1 tests only positions whose `k`-mer is no
   sentinel. Its answers are given per vertex and query, `ans v x`; a Bloom filter `F` gives
   `F (queryWord v x)`. The second pass's table holds the `(k + 1)`-mers at the marked positions;
@@ -68,8 +69,9 @@ alphabet:
   answered positively, and assumes the queries independent; the theorem assumes exactly this, with
   the eight answers at each link independent. A Bloom filter answers a word the same way each time,
   which the model does not require: for a link `v = cᵏ`, the incoming query `c :: v` and the
-  outgoing query `v ++ [c]` ask the same word. Under uniform hashing the exact false-positive rate
-  is at least `q` (`Cslib.Algorithms.Lean.BloomFilter.exp_approx_le_falsePositiveProb`).
+  outgoing query `v ++ [c]` ask the same word. Under uniform hashing, for `b > 0`, the exact
+  false-positive rate is at least `q`
+  (`Cslib.Algorithms.Lean.BloomFilter.exp_approx_le_falsePositiveProb`).
 * The running time and memory of the algorithm, its multi-round version and reverse complements
   are not formalized here.
 
@@ -258,7 +260,7 @@ end Defs
 
 section Basic
 
-theorem mem_kmers {k : ℕ} {s w : List α} :
+private theorem mem_kmers {k : ℕ} {s w : List α} :
     w ∈ kmers k s ↔ ∃ i, i + k ≤ s.length ∧ (s.drop i).take k = w := by
   simp only [kmers, List.mem_map, List.mem_range]
   constructor
@@ -267,19 +269,19 @@ theorem mem_kmers {k : ℕ} {s w : List α} :
   · rintro ⟨i, hi, rfl⟩
     exact ⟨i, by omega, rfl⟩
 
-theorem length_kmers (k : ℕ) (s : List α) : (kmers k s).length = s.length + 1 - k := by
+private theorem length_kmers (k : ℕ) (s : List α) : (kmers k s).length = s.length + 1 - k := by
   simp [kmers]
 
-theorem getElem_kmers {k : ℕ} {s : List α} {i : ℕ} (h : i < (kmers k s).length) :
+private theorem getElem_kmers {k : ℕ} {s : List α} {i : ℕ} (h : i < (kmers k s).length) :
     (kmers k s)[i] = (s.drop i).take k := by
   simp [kmers]
 
-theorem length_window {k i : ℕ} {s : List α} (h : i + k ≤ s.length) :
+private theorem length_window {k i : ℕ} {s : List α} (h : i + k ≤ s.length) :
     ((s.drop i).take k).length = k := by
   simp only [List.length_take, List.length_drop]
   omega
 
-theorem kmers_window {k m i : ℕ} {s : List α} (h : i + m + k ≤ s.length) :
+private theorem kmers_window {k m i : ℕ} {s : List α} (h : i + m + k ≤ s.length) :
     kmers k ((s.drop i).take (m + k)) =
       (List.range (m + 1)).map fun l => (s.drop (i + l)).take k := by
   apply List.ext_getElem
@@ -293,20 +295,20 @@ theorem kmers_window {k m i : ℕ} {s : List α} (h : i + m + k ≤ s.length) :
     simp only [getElem_kmers, List.getElem_map, List.getElem_range]
     rw [List.drop_take, List.drop_drop, List.take_take, Nat.min_eq_left (by omega)]
 
-theorem dropLast_window {k i : ℕ} {s : List α} (h : i + k + 1 ≤ s.length) :
+private theorem dropLast_window {k i : ℕ} {s : List α} (h : i + k + 1 ≤ s.length) :
     ((s.drop i).take (k + 1)).dropLast = (s.drop i).take k := by
   rw [List.dropLast_take (by simp only [List.length_drop]; omega)]
   rfl
 
-theorem tail_window {k i : ℕ} {s : List α} :
+private theorem tail_window {k i : ℕ} {s : List α} :
     ((s.drop i).take (k + 1)).tail = (s.drop (i + 1)).take k := by
   rw [List.tail_take_eq_take_tail, List.tail_drop]
   rfl
 
-theorem window_infix {n i : ℕ} {s : List α} : (s.drop i).take n <:+: s :=
+private theorem window_infix {n i : ℕ} {s : List α} : (s.drop i).take n <:+: s :=
   (List.take_prefix n (s.drop i)).isInfix.trans (List.drop_suffix i s).isInfix
 
-theorem exists_window_of_infix {t s : List α} (h : t <:+: s) :
+private theorem exists_window_of_infix {t s : List α} (h : t <:+: s) :
     ∃ i, i + t.length ≤ s.length ∧ (s.drop i).take t.length = t := by
   obtain ⟨a, b, rfl⟩ := h
   refine ⟨a.length, by simp only [List.length_append]; omega, ?_⟩
@@ -366,7 +368,7 @@ section Structure
 
 variable [DecidableEq α] {S : Finset (List α)} {k : ℕ}
 
-theorem getElem_idx {β : Type*} {l : List β} {a b : ℕ} (h : a = b) (ha : a < l.length) :
+private theorem getElem_idx {β : Type*} {l : List β} {a b : ℕ} (h : a = b) (ha : a < l.length) :
     l[a] = l[b]'(h ▸ ha) := by
   subst h
   rfl
@@ -485,17 +487,17 @@ theorem IsNonBranchingPath.inner {p : List (List α)} (hp : IsNonBranchingPath S
   rw [List.getElem_dropLast, List.getElem_tail]
   exact getElem_idx (by omega) _
 
-theorem head?_map_range {β : Type*} (f : ℕ → β) (m : ℕ) :
+private theorem head?_map_range {β : Type*} (f : ℕ → β) (m : ℕ) :
     ((List.range (m + 1)).map f).head? = some (f 0) := by
   rw [List.head?_map, List.head?_range]
   simp
 
-theorem getLast?_map_range {β : Type*} (f : ℕ → β) (m : ℕ) :
+private theorem getLast?_map_range {β : Type*} (f : ℕ → β) (m : ℕ) :
     ((List.range (m + 1)).map f).getLast? = some (f m) := by
   rw [List.getLast?_map, List.getLast?_range]
   simp
 
-theorem mem_tail_dropLast_iff {β : Type*} {p : List β} {v : β} :
+private theorem mem_tail_dropLast_iff {β : Type*} {p : List β} {v : β} :
     v ∈ p.tail.dropLast ↔ ∃ l, ∃ (_ : 0 < l) (h : l + 1 < p.length), p[l] = v := by
   rw [List.mem_iff_getElem]
   constructor
@@ -1025,6 +1027,16 @@ theorem mem_edges_iff_edgeWords {u v : List α} :
     exact ⟨w, ⟨s, hs, hw⟩, hu, hv⟩
   · rintro ⟨w, ⟨s, hs, hw⟩, hu, hv⟩
     exact ⟨s, hs, w, hw, hu, hv⟩
+
+-- An edge of `G(S, k)` is an edge of the node-centric de Bruijn graph of its vertices
+-- (`CompactedDeBruijn.deBruijnAdj`), which also joins `k`-mers that overlap in `k - 1` letters
+-- without forming a `(k + 1)`-mer of a string of `S`.
+theorem deBruijnAdj_of_mem_edges {u v : List α} (h : (u, v) ∈ edges S k) :
+    CompactedDeBruijn.deBruijnAdj (vertices S k) u v := by
+  refine ⟨mem_vertices_of_mem_edges_left h, mem_vertices_of_mem_edges_right h, ?_⟩
+  obtain ⟨w, -, hu, hv⟩ := mem_edges_iff_edgeWords.mp h
+  simp only [kmerEdge]
+  rw [← hu, ← hv, List.tail_dropLast]
 
 theorem mem_positions {s : List α} {i : ℕ} :
     (s, i) ∈ positions S k ↔ s ∈ S ∧ i + k ≤ s.length := by
