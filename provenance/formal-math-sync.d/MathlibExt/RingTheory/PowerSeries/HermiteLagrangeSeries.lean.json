@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/PowerSeries/HermiteLagrangeSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82a96cd7f72e68d7278d8beee9d1419cd825d803f79582ebbc633b24ab70c7ce", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 93f20f31c (Apply the copyright header rule to MathlibExt, MathlibExtTest, CSLibExt, CSLibExtTest and WantedExt) Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. The author comment also names the AI as Meta Muse. Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ca5325a307a8e08b87ba76e54ce59eff52cbefb0bc04c511c8656af9670ea4ab"}
+  ]
+}
