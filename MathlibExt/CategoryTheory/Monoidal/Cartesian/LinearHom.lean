@@ -196,7 +196,8 @@ def evaluationPoints (M N : ModuleObjCat R)
     (v : A ⟶ M.X) (d : A ⟶ linearHom M N) : A ⟶ N.X :=
   lift v d ≫ evaluation M N
 
-/-- Evaluation of complete families commutes with arbitrary parameter substitution. -/
+/-- For `q : B ⟶ A`, evaluation of complete families commutes with parameter substitution:
+`q ≫ evaluationPoints M N v d = evaluationPoints M N (q ≫ v) (q ≫ d)`. -/
 theorem evaluationPoints_reindex (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
     [HasEqualizer (lawLhs M N) (lawRhs M N)] {A B : C}
@@ -399,7 +400,8 @@ theorem precomp_equalizes {M N : ModuleObjCat R} (f : M ⟶ N)
           ((MonoidalClosed.pre f.hom).app P.X ≫ smulLawRhs M P) := by
         rw [smulLawRhs_precomp]
 
-/-- Precomposition by a linear map, restricted from ambient internal-hom precomposition. -/
+/-- For `f : M ⟶ N`, precomposition is the equalizer morphism characterized by
+`precomp f P ≫ linearHomι M P = linearHomι N P ≫ (MonoidalClosed.pre f.hom).app P.X`. -/
 def precomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCat R) :
     linearHom N P ⟶ linearHom M P :=
   equalizer.lift
@@ -477,7 +479,8 @@ theorem postcomp_equalizes {M N P : ModuleObjCat R} (f : N ⟶ P) :
       _ = linearHomι M N ≫ ((ihom M.X).map f.hom ≫ smulLawRhs M P) := by
         rw [smulLawRhs_postcomp]
 
-/-- Postcomposition by a linear map, restricted from the covariant ambient internal-hom map. -/
+/-- For `f : N ⟶ P`, postcomposition is the equalizer morphism characterized by
+`postcomp f ≫ linearHomι M P = linearHomι M N ≫ (ihom M.X).map f.hom`. -/
 def postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
     linearHom M N ⟶ linearHom M P :=
   equalizer.lift
@@ -504,7 +507,8 @@ theorem postcomp_comp {M N P Q : ModuleObjCat R} (f : M ⟶ N) (g : N ⟶ P) :
   simp only [postcomp_linearHomι, postcomp_linearHomι_assoc,
     comp_hom, Functor.map_comp, Category.assoc]
 
-/-- Precomposition and postcomposition of internal linear maps commute. -/
+/-- For `f : M' ⟶ M` and `g : N ⟶ N'`, source and target changes satisfy:
+`precomp f N ≫ postcomp g = postcomp g ≫ precomp f N'`. -/
 theorem precomp_postcomp {M M' N N' : ModuleObjCat R}
     (f : M' ⟶ M) (g : N ⟶ N') :
     precomp f N ≫ postcomp g = postcomp g ≫ precomp f N' := by
@@ -539,7 +543,8 @@ noncomputable def linearHomFunctor : (ModuleObjCat R)ᵒᵖ ⥤ ModuleObjCat R �
       precomp f.unop N ≫ precomp g.unop N
     exact precomp_comp g.unop f.unop
 
-/-- Precomposition by a module isomorphism is an isomorphism of internal linear-hom objects. -/
+/-- For `e : M ≅ N`, construct `linearHom N P ≅ linearHom M P` with forward map
+`precomp e.hom P` and inverse map `precomp e.inv P`. -/
 def precompIso {M N : ModuleObjCat R} (e : M ≅ N) (P : ModuleObjCat R) :
     linearHom N P ≅ linearHom M P where
   hom := precomp e.hom P
@@ -553,7 +558,8 @@ def precompIso {M N : ModuleObjCat R} (e : M ≅ N) (P : ModuleObjCat R) :
     change precomp (e.hom ≫ e.inv) P = precomp (𝟙 M) P at h
     simpa only [precomp_comp, precomp_id] using h
 
-/-- Postcomposition by a module isomorphism is an isomorphism of internal linear-hom objects. -/
+/-- For `e : N ≅ P`, construct `linearHom M N ≅ linearHom M P` with forward map
+`postcomp e.hom` and inverse map `postcomp e.inv`. -/
 def postcompIso (M : ModuleObjCat R) {N P : ModuleObjCat R} (e : N ≅ P) :
     linearHom M N ≅ linearHom M P where
   hom := postcomp e.hom
@@ -567,7 +573,9 @@ def postcompIso (M : ModuleObjCat R) {N P : ModuleObjCat R} (e : N ≅ P) :
     change postcomp (e.inv ≫ e.hom) = postcomp (𝟙 P) at h
     simpa only [postcomp_comp, postcomp_id] using h
 
-/-- Internal linear-hom is invariant under isomorphisms in both module variables. -/
+/-- For `e : M ≅ M'` and `d : N ≅ N'`, construct `linearHom M N ≅ linearHom M' N'`.
+Its forward map is `precomp e.inv N ≫ postcomp d.hom`, and its inverse map is
+`postcomp d.inv ≫ precomp e.hom N`. -/
 def linearHomCongrIso {M M' N N' : ModuleObjCat R}
     (e : M ≅ M') (d : N ≅ N') : linearHom M N ≅ linearHom M' N' :=
   (precompIso e.symm N).trans (postcompIso M' d)
@@ -584,7 +592,10 @@ theorem linearHomCongrIso_inv {M M' N N' : ModuleObjCat R}
     (linearHomCongrIso e d).inv = postcomp d.inv ≫ precomp e.hom N :=
   rfl
 
-/-- The two-variable congruence acts on the ambient internal hom by conjugation. -/
+/-- The forward comparison for `e : M ≅ M'` and `d : N ≅ N'` satisfies the ambient inclusion
+equation:
+`(linearHomCongrIso e d).hom ≫ linearHomι M' N' = linearHomι M N ≫ (MonoidalClosed.pre
+e.inv.hom).app N.X ≫ (ihom M'.X).map d.hom.hom`. -/
 @[reassoc]
 theorem linearHomCongrIso_hom_linearHomι {M M' N N' : ModuleObjCat R}
     (e : M ≅ M') (d : N ≅ N') :
@@ -594,8 +605,10 @@ theorem linearHomCongrIso_hom_linearHomι {M M' N N' : ModuleObjCat R}
   simp only [linearHomCongrIso_hom, Category.assoc,
     postcomp_linearHomι, precomp_linearHomι_assoc]
 
-/-- The inverse two-variable congruence acts on the ambient internal hom by inverse
-conjugation. -/
+/-- The inverse comparison for `e : M ≅ M'` and `d : N ≅ N'` satisfies the ambient inclusion
+equation:
+`(linearHomCongrIso e d).inv ≫ linearHomι M N = linearHomι M' N' ≫ (ihom M'.X).map d.inv.hom
+≫ (MonoidalClosed.pre e.hom.hom).app N.X`. -/
 @[reassoc]
 theorem linearHomCongrIso_inv_linearHomι {M M' N N' : ModuleObjCat R}
     (e : M ≅ M') (d : N ≅ N') :
@@ -605,7 +618,8 @@ theorem linearHomCongrIso_inv_linearHomι {M M' N N' : ModuleObjCat R}
   simp only [linearHomCongrIso_inv, Category.assoc,
     precomp_linearHomι, postcomp_linearHomι_assoc]
 
-/-- Evaluation after pullback is evaluation after the original linear map. -/
+/-- For `f : M ⟶ N`, precomposition satisfies the actual evaluation equation:
+`M.X ◁ precomp f P ≫ evaluation M P = f.hom ▷ linearHom N P ≫ evaluation N P`. -/
 @[reassoc]
 theorem evaluation_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     (P : ModuleObjCat R) :
@@ -618,7 +632,8 @@ theorem evaluation_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
   exact MonoidalCategory.whisker_exchange_assoc f.hom (linearHomι N P)
     ((ihom.ev N.X).app P.X)
 
-/-- Evaluation after postcomposition is the original evaluation followed by the target map. -/
+/-- For `f : N ⟶ P`, postcomposition satisfies the actual evaluation equation:
+`M.X ◁ postcomp f ≫ evaluation M P = evaluation M N ≫ f.hom`. -/
 @[reassoc]
 theorem evaluation_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
     M.X ◁ postcomp f ≫ evaluation M P = evaluation M N ≫ f.hom := by
@@ -630,7 +645,9 @@ theorem evaluation_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
   simpa only [MonoidalClosed.uncurry_eq] using
     MonoidalClosed.uncurry_ihom_map (A := M.X) f.hom
 
-/-- Precomposition evaluates on the mapped vector, for every complete parameter family. -/
+/-- For `f : M ⟶ N`, `v : A ⟶ M.X` and `d : A ⟶ linearHom N P`, complete-family evaluation
+satisfies:
+`evaluationPoints M P v (d ≫ precomp f P) = evaluationPoints N P (v ≫ f.hom) d`. -/
 theorem evaluationPoints_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     (P : ModuleObjCat R) {A : C}
     (v : A ⟶ M.X) (d : A ⟶ linearHom N P) :
@@ -640,7 +657,9 @@ theorem evaluationPoints_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     ← Category.assoc, lift_whiskerRight]
   rfl
 
-/-- Postcomposition acts on the value of every complete parameter family. -/
+/-- For `f : N ⟶ P`, `v : A ⟶ M.X` and `d : A ⟶ linearHom M N`, complete-family evaluation
+satisfies:
+`evaluationPoints M P v (d ≫ postcomp f) = evaluationPoints M N v d ≫ f.hom`. -/
 theorem evaluationPoints_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P)
     {A : C} (v : A ⟶ M.X) (d : A ⟶ linearHom M N) :
     evaluationPoints M P v (d ≫ postcomp f) =
@@ -648,8 +667,8 @@ theorem evaluationPoints_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P)
   rw [evaluationPoints, ← lift_whiskerLeft, Category.assoc, evaluation_postcomp]
   simp only [evaluationPoints, Category.assoc]
 
-/-- Evaluating a classifier after postcomposing its represented linear maps is the original
-evaluation followed by the target map. -/
+/-- For `a : W ⟶ linearHom M N` and `f : N ⟶ P`, evaluation after the target change satisfies:
+`((𝟙 M.X) ⊗ₘ (a ≫ postcomp f)) ≫ evaluation M P = ((𝟙 M.X) ⊗ₘ a) ≫ evaluation M N ≫ f.hom`. -/
 theorem evaluation_postcomp_classifier {M N P : ModuleObjCat R} {W : C}
     (a : W ⟶ linearHom M N) (f : N ⟶ P) :
     ((𝟙 M.X) ⊗ₘ (a ≫ postcomp f)) ≫ evaluation M P =
@@ -673,7 +692,10 @@ theorem evaluation_postcomp_classifier {M N P : ModuleObjCat R} {W : C}
     _ = ((𝟙 M.X) ⊗ₘ a) ≫ evaluation M N ≫ f.hom :=
       rfl
 
-/-- Evaluation is natural under simultaneous isomorphisms of the source and target modules. -/
+/-- For `p : M ≅ M'` and `q : N ≅ N'`, simultaneous module comparisons satisfy the evaluation
+equation:
+`(p.hom.hom ⊗ₘ (linearHomCongrIso p q).hom) ≫ evaluation M' N' = evaluation M N ≫
+q.hom.hom`. -/
 theorem linearHomCongrIso_evaluation
     {M M' N N' : ModuleObjCat R} (p : M ≅ M') (q : N ≅ N') :
     (p.hom.hom ⊗ₘ (linearHomCongrIso p q).hom) ≫ evaluation M' N' =

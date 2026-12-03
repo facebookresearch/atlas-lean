@@ -227,8 +227,9 @@ noncomputable def linearHomForkIsLimit (M N : ModuleObjCat R)
   simpa only [linearHomFork, linearHomι] using
     (equalizerIsEqualizer (lawLhs M N) (lawRhs M N))
 
-/-- A candidate object satisfying the universal property of the two linearity equations
-canonically represents the internal linear-hom. -/
+/-- For `inclusion : L ⟶ ambientHom M N`,
+`hι : inclusion ≫ lawLhs M N = inclusion ≫ lawRhs M N` and
+`hL : IsLimit (Fork.ofι inclusion hι)`, construct the comparison `L ≅ linearHom M N`. -/
 noncomputable def linearHomIsoOfIsLimit {M N : ModuleObjCat R}
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
     [HasEqualizer (lawLhs M N) (lawRhs M N)] {L : C}
@@ -240,8 +241,8 @@ noncomputable def linearHomIsoOfIsLimit {M N : ModuleObjCat R}
     hL.conePointUniqueUpToIso
       (limit.isLimit (parallelPair (lawLhs M N) (lawRhs M N)))
 
-/-- The representability isomorphism intertwines the candidate inclusion and the canonical
-inclusion into the ambient exponential. -/
+/-- For `hL : IsLimit (Fork.ofι inclusion hι)`, the forward comparison satisfies:
+`(linearHomIsoOfIsLimit inclusion hι hL).hom ≫ linearHomι M N = inclusion`. -/
 @[reassoc]
 theorem linearHomIsoOfIsLimit_hom_ι {M N : ModuleObjCat R}
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -252,7 +253,8 @@ theorem linearHomIsoOfIsLimit_hom_ι {M N : ModuleObjCat R}
     (linearHomIsoOfIsLimit inclusion hι hL).hom ≫ linearHomι M N = inclusion :=
   IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
 
-/-- The inverse representability comparison also commutes with the ambient inclusion. -/
+/-- For `hL : IsLimit (Fork.ofι inclusion hι)`, the inverse comparison satisfies:
+`(linearHomIsoOfIsLimit inclusion hι hL).inv ≫ inclusion = linearHomι M N`. -/
 @[reassoc]
 theorem linearHomIsoOfIsLimit_inv_inclusion {M N : ModuleObjCat R}
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -291,7 +293,8 @@ theorem homLinearMapFamilyEquiv_apply_hom (W : C) (M N : ModuleObjCat R)
     (f : W ⟶ linearHom M N) :
     (homLinearMapFamilyEquiv W M N f).hom = f ≫ linearHomι M N := rfl
 
-/-- Classification followed by the ambient inclusion recovers the supplied family. -/
+/-- For `f : LinearMapFamily W M N`, the classifier satisfies the ambient inclusion equation:
+`(homLinearMapFamilyEquiv W M N).symm f ≫ linearHomι M N = f.hom`. -/
 @[reassoc (attr := simp)]
 theorem homLinearMapFamilyEquiv_symm_comp_linearHomι (W : C)
     (M N : ModuleObjCat R)
@@ -300,7 +303,8 @@ theorem homLinearMapFamilyEquiv_symm_comp_linearHomι (W : C)
     (homLinearMapFamilyEquiv W M N).symm f ≫ linearHomι M N = f.hom :=
   equalizer.lift_ι _ _
 
-/-- The classified family evaluates through the actual internal-Hom evaluation map. -/
+/-- For `f : W ⟶ linearHom M N`, the classified family satisfies the actual evaluation equation:
+`MonoidalClosed.uncurry (homLinearMapFamilyEquiv W M N f).hom = (M.X ◁ f) ≫ evaluation M N`. -/
 theorem homLinearMapFamilyEquiv_uncurry (W : C) (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
     [HasEqualizer (lawLhs M N) (lawRhs M N)] (f : W ⟶ linearHom M N) :
@@ -309,7 +313,9 @@ theorem homLinearMapFamilyEquiv_uncurry (W : C) (M N : ModuleObjCat R)
   rw [homLinearMapFamilyEquiv_apply_hom, MonoidalClosed.uncurry_natural_left]
   rfl
 
-/-- Classifying an evaluation family recovers its uncurried evaluation exactly. -/
+/-- For `f : LinearMapFamily W M N`, classification recovers the uncurried evaluation:
+`(M.X ◁ (homLinearMapFamilyEquiv W M N).symm f) ≫ evaluation M N = MonoidalClosed.uncurry
+f.hom`. -/
 theorem homLinearMapFamilyEquiv_symm_evaluation (W : C) (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
     [HasEqualizer (lawLhs M N) (lawRhs M N)] (f : LinearMapFamily W M N) :
@@ -378,7 +384,9 @@ theorem evaluationPoints_zero (M N : ModuleObjCat R)
   exact (add_left_cancel (a := evaluationPoints M N 0 d)
     ((add_zero _).trans h)).symm
 
-/-- The generalized-element description is natural in the parameter object. -/
+/-- For `q : V ⟶ W` and `f : W ⟶ linearHom M N`, classification commutes with parameter
+substitution:
+`homLinearMapFamilyEquiv V M N (q ≫ f) = (homLinearMapFamilyEquiv W M N f).reindex q`. -/
 theorem homLinearMapFamilyEquiv_precomp {V W : C} (q : V ⟶ W)
     (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -389,8 +397,10 @@ theorem homLinearMapFamilyEquiv_precomp {V W : C} (q : V ⟶ W)
   simp only [homLinearMapFamilyEquiv_apply_hom,
     LinearMapFamily.reindex_hom, Category.assoc]
 
-/-- Reconstructing the classifying morphism of a reindexed linear family is precomposition by
-the reindexing morphism. -/
+/-- For `q : V ⟶ W` and `a : LinearMapFamily W M N`, the inverse classifier commutes with
+reindexing:
+`(homLinearMapFamilyEquiv V M N).symm (a.reindex q) = q ≫ (homLinearMapFamilyEquiv W M
+N).symm a`. -/
 theorem homLinearMapFamilyEquiv_symm_reindex {V W : C} (q : V ⟶ W)
     (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -498,7 +508,10 @@ theorem LinearMapFamily.reindex_targetPostcomp {V W : C} (q : V ⟶ W)
   ext
   simp only [reindex_hom, targetPostcomp_hom, Category.assoc]
 
-/-- Generalized linear families are invariant under isomorphisms in both module variables. -/
+/-- For `e : M ≅ M'` and `d : N ≅ N'`, the equivalence
+`LinearMapFamily W M N ≃ LinearMapFamily W M' N'` sends `a` to
+`(a.sourcePrecomp e.inv).targetPostcomp d.hom`; its inverse sends `a` to
+`(a.targetPostcomp d.inv).sourcePrecomp e.hom`. -/
 def linearMapFamilyCongrEquiv (W : C)
     {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N') :
     LinearMapFamily W M N ≃ LinearMapFamily W M' N' where
@@ -527,8 +540,10 @@ theorem linearMapFamilyCongrEquiv_apply_hom (W : C)
   change ((a.sourcePrecomp e.inv).targetPostcomp d.hom).hom = _
   rw [LinearMapFamily.targetPostcomp_hom, LinearMapFamily.sourcePrecomp_hom, Category.assoc]
 
-/-- Classifying an ordinary source/target coordinate change is postcomposition by the induced
-internal-linear-Hom isomorphism. -/
+/-- For `e : M ≅ M'`, `d : N ≅ N'` and `a : LinearMapFamily W M N`, the coordinate-change
+classifier satisfies:
+`(homLinearMapFamilyEquiv W M' N').symm (linearMapFamilyCongrEquiv W e d a) =
+(homLinearMapFamilyEquiv W M N).symm a ≫ (linearHomCongrIso e d).hom`. -/
 theorem homLinearMapFamilyEquiv_symm_linearMapFamilyCongrEquiv (W : C)
     [HasEqualizers C] {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N')
     (a : LinearMapFamily W M N) :
@@ -542,7 +557,10 @@ theorem homLinearMapFamilyEquiv_symm_linearMapFamilyCongrEquiv (W : C)
     homLinearMapFamilyEquiv_symm_comp_linearHomι,
     linearMapFamilyCongrEquiv_apply_hom]
 
-/-- Changing source and target modules commutes with parameter substitution. -/
+/-- For `q : V ⟶ W`, `e : M ≅ M'`, `d : N ≅ N'` and `a : LinearMapFamily W M N`, coordinate
+change satisfies:
+`linearMapFamilyCongrEquiv V e d (a.reindex q) = (linearMapFamilyCongrEquiv W e d a).reindex
+q`. -/
 theorem linearMapFamilyCongrEquiv_reindex {V W : C} (q : V ⟶ W)
     {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N')
     (a : LinearMapFamily W M N) :
@@ -571,8 +589,9 @@ def linearMapFamilyPresheaf (M N : ModuleObjCat R)
       ((f.reindex q.unop).reindex p.unop).hom
     exact congrArg LinearMapFamily.hom (f.reindex_comp p.unop q.unop).symm
 
-/-- Isomorphic source and target modules have naturally isomorphic presheaves of generalized
-linear families. -/
+/-- For `e : M ≅ M'` and `d : N ≅ N'`, construct
+`linearMapFamilyPresheaf M N ≅ linearMapFamilyPresheaf M' N'`.
+The component at `Opposite.op W` is `(linearMapFamilyCongrEquiv W e d).toIso`. -/
 noncomputable def linearMapFamilyPresheafCongrIso
     {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N') :
     linearMapFamilyPresheaf M N ≅ linearMapFamilyPresheaf M' N' :=
@@ -586,8 +605,9 @@ noncomputable def linearMapFamilyPresheafCongrIso
       exact congrArg LinearMapFamily.hom
         (linearMapFamilyCongrEquiv_reindex q.unop e d a))
 
-/-- A component of the fixed-ring coordinate-change presheaf isomorphism is the corresponding
-equivalence of generalized linear families. -/
+/-- The component of the fixed-ring presheaf comparison satisfies:
+`((linearMapFamilyPresheafCongrIso e d).app (Opposite.op W)).toEquiv =
+linearMapFamilyCongrEquiv W e d`. -/
 @[simp]
 theorem linearMapFamilyPresheafCongrIso_app_toEquiv
     (W : C) {M M' N N' : ModuleObjCat R}
@@ -608,7 +628,10 @@ noncomputable def linearMapFamilyPresheafRepresentableBy (M N : ModuleObjCat R)
   homEquiv_comp q f := homLinearMapFamilyEquiv_precomp q M N f
 
 omit [MonoidalClosed C] in
-/-- The uncurried universal family of a representation is injective in parameter morphisms. -/
+/-- For `e : (linearMapFamilyPresheaf M N).RepresentableBy W`, the universal evaluation
+determines every parameter morphism by the following injectivity statement:
+`Function.Injective (fun f : V ⟶ W ↦ ((𝟙 M.X) ⊗ₘ f) ≫ MonoidalClosed.uncurry (e.homEquiv (𝟙
+W)).hom)`. -/
 theorem representableByUniversalEvaluation_right_injective {V W : C}
     (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -630,8 +653,11 @@ theorem representableByUniversalEvaluation_right_injective {V W : C}
   simpa only [MonoidalCategory.id_tensorHom] using h
 
 omit [MonoidalClosed C] in
-/-- A parameter automorphism is determined by the equivariance square it satisfies with a
-represented universal evaluation and fixed source and target module automorphisms. -/
+/-- For `e : (linearMapFamilyPresheaf M N).RepresentableBy W` and
+`hev : MonoidalClosed.uncurry (e.homEquiv (𝟙 W)).hom = ev`, assume
+`hg : (p.hom.hom ⊗ₘ g.hom) ≫ ev = ev ≫ q.hom.hom` and
+`hg' : (p.hom.hom ⊗ₘ g'.hom) ≫ ev = ev ≫ q.hom.hom`. Then:
+`g = g'`. -/
 theorem representableByUniversalEvaluation_iso_ext {W : C}
     (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -671,8 +697,10 @@ theorem representableByUniversalEvaluation_iso_ext {W : C}
   simpa only [hev] using hevgg
 
 omit [MonoidalClosed C] in
-/-- The unique comparison from any representing object to the internal linear Hom classifies the
-universal family of the given representation. -/
+/-- For `e : (linearMapFamilyPresheaf M N).RepresentableBy W`, the forward comparison classifies
+the universal family:
+`homLinearMapFamilyEquiv W M N (e.uniqueUpToIso (linearMapFamilyPresheafRepresentableBy M
+N)).hom = e.homEquiv (𝟙 W)`. -/
 theorem representableByUniqueUpToLinearHom_family {W : C} (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
     [HasEqualizer (lawLhs M N) (lawRhs M N)]
@@ -685,8 +713,10 @@ theorem representableByUniqueUpToLinearHom_family {W : C} (M N : ModuleObjCat R)
   exact e'.homEquiv.apply_symm_apply _
 
 omit [MonoidalClosed C] in
-/-- After inclusion into the ambient exponential, the unique comparison from a representing
-object is the ambient map of its universal linear family. -/
+/-- For `e : (linearMapFamilyPresheaf M N).RepresentableBy W`, the forward comparison satisfies
+the ambient inclusion equation:
+`(e.uniqueUpToIso (linearMapFamilyPresheafRepresentableBy M N)).hom ≫ linearHomι M N =
+(e.homEquiv (𝟙 W)).hom`. -/
 @[reassoc]
 theorem representableByUniqueUpToLinearHom_hom_linearHomι {W : C}
     (M N : ModuleObjCat R)
@@ -700,8 +730,10 @@ theorem representableByUniqueUpToLinearHom_hom_linearHomι {W : C}
     (representableByUniqueUpToLinearHom_family M N e)
 
 omit [MonoidalClosed C] in
-/-- Evaluation through the canonical isomorphism from any representing object is the
-uncurried universal family of that representation. -/
+/-- For `e : (linearMapFamilyPresheaf M N).RepresentableBy W`, the forward comparison satisfies
+the evaluation equation:
+`((𝟙 M.X) ⊗ₘ (e.uniqueUpToIso (linearMapFamilyPresheafRepresentableBy M N)).hom) ≫
+evaluation M N = MonoidalClosed.uncurry (e.homEquiv (𝟙 W)).hom`. -/
 theorem representableByUniqueUpToLinearHom_evaluation {W : C}
     (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
@@ -719,7 +751,10 @@ theorem representableByUniqueUpToLinearHom_evaluation {W : C}
     representableByUniqueUpToLinearHom_hom_linearHomι]
 
 omit [MonoidalClosed C] in
-/-- The inverse representation comparison restores the same universal evaluation. -/
+/-- For `e : (linearMapFamilyPresheaf M N).RepresentableBy W`, the inverse comparison satisfies
+the evaluation equation:
+`(M.X ◁ (e.uniqueUpToIso (linearMapFamilyPresheafRepresentableBy M N)).inv) ≫
+MonoidalClosed.uncurry (e.homEquiv (𝟙 W)).hom = evaluation M N`. -/
 theorem representableByUniqueUpToLinearHom_inv_evaluation {W : C}
     (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
