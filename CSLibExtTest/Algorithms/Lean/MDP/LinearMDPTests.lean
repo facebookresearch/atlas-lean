@@ -25,9 +25,10 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 * Every episodic MDP on two states and two actions is a linear MDP with the tabular features, in
   dimension `4`; its features have inner product `1` with the vector of total masses, and its
   signed measures satisfy the integrated normalization.
-* Features in the simplex with Dirac measures: the linear MDP that `exists_isLinearMDP_of_simplex`
-  builds has the expected transitions, and its signed measures satisfy the integrated
-  normalization, so the condition is not vacuous.
+* Features in the simplex with Dirac measures: by `isLinearMDP_of_simplex`, the process whose
+  transitions are all the uniform law on `Bool` is a linear MDP with the feature `(1/2, 1/2)`,
+  and its signed measures, the Dirac measures, satisfy the integrated normalization, so the
+  condition is not vacuous.
 * The signed measures `3 δ_false - 2 δ_true` and `3 δ_true - 2 δ_false` of
   `exists_isLinearMDP_not_integratedNormalization` have total masses `(1, 1)` and fail the
   integrated normalization at the indicator of `{false}`.
@@ -72,42 +73,50 @@ example : ∫ᵛ x, ({false} : Set Bool).indicator (fun _ => (1 : ℝ)) x ∂<�
 /-! ### Tabular MDPs -/
 
 -- Every episodic MDP on two states and two actions is a linear MDP with the tabular features.
-example (M : EpisodicMDP Bool Bool 3) :
-    IsLinearMDP M (fun xa => EuclideanSpace.single xa 1) :=
-  (isLinearMDP_tabular M).2.1
+example (P : Fin 3 → Bool × Bool → Measure Bool) [∀ h xa, IsProbabilityMeasure (P h xa)]
+    (r : Fin 3 → Bool × Bool → ℝ) (hr : ∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) :
+    IsLinearMDP P r (fun xa => EuclideanSpace.single xa 1) :=
+  (isLinearMDP_tabular P r hr).2.1
 
 -- The dimension is `|S| |A| = 4`.
-example (M : EpisodicMDP Bool Bool 3) : Fintype.card (Bool × Bool) = 4 := by
-  rw [(isLinearMDP_tabular M).1]
+example (P : Fin 3 → Bool × Bool → Measure Bool) [∀ h xa, IsProbabilityMeasure (P h xa)]
+    (r : Fin 3 → Bool × Bool → ℝ) (hr : ∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) :
+    Fintype.card (Bool × Bool) = 4 := by
+  rw [(isLinearMDP_tabular P r hr).1]
   rfl
 
 -- The tabular signed measures are probability measures, so they satisfy the integrated
 -- normalization.
-example (M : EpisodicMDP Bool Bool 3) (h : Fin 3) :
-    IntegratedNormalization fun xa => (M.transition h xa).toSignedMeasure :=
+example (P : Fin 3 → Bool × Bool → Measure Bool) [∀ h xa, IsProbabilityMeasure (P h xa)]
+    (h : Fin 3) :
+    IntegratedNormalization fun xa => (P h xa).toSignedMeasure :=
   integratedNormalization_of_isProbabilityMeasure _
 
 -- At a tabular stage, the features have inner product `1` with the vector of total masses.
-example (M : EpisodicMDP Bool Bool 3) (h : Fin 3) (xa : Bool × Bool) :
+example (P : Fin 3 → Bool × Bool → Measure Bool) [∀ h xa, IsProbabilityMeasure (P h xa)]
+    (r : Fin 3 → Bool × Bool → ℝ) (hr : ∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) (h : Fin 3)
+    (xa : Bool × Bool) :
     ∑ i, (EuclideanSpace.single xa (1 : ℝ) : EuclideanSpace ℝ (Bool × Bool)) i *
-      (M.transition h i).toSignedMeasure univ = 1 :=
-  (linear_transition_feature_constraints M (fun xa => EuclideanSpace.single xa 1) h
-    (fun xa => (M.transition h xa).toSignedMeasure)
-    ((isLinearMDP_tabular M).2.2 h).transition_eq).1 xa
+      (P h i).toSignedMeasure univ = 1 :=
+  (linear_transition_feature_constraints (P h) (fun xa => EuclideanSpace.single xa 1)
+    (fun xa => (P h xa).toSignedMeasure)
+    ((isLinearMDP_tabular P r hr).2.2 h).transition_eq).1 xa
 
 /-! ### Features in the probability simplex -/
 
--- The feature of state `b` puts weight `1/2` on each coordinate; the probability measures are the
--- Dirac measures, so every transition is the uniform law on `Bool`.
-example : ∃ M : EpisodicMDP Bool Unit 2,
-    (∀ h xa, M.transition h xa = ∑ i : Bool, ENNReal.ofReal (1 / 2) • Measure.dirac i) ∧
-      IsLinearMDP M (fun _ => (WithLp.toLp 2 fun _ => 1 / 2 : EuclideanSpace ℝ Bool)) ∧
-      IntegratedNormalization fun i : Bool => (Measure.dirac i).toSignedMeasure := by
-  obtain ⟨M, hP, -, hL, -⟩ := exists_isLinearMDP_of_simplex (S := Bool) (A := Unit) (H := 2)
+-- The feature of state `b` puts weight `1/2` on each coordinate and the probability measures are
+-- the Dirac measures, so every transition is the uniform law on `Bool`. The signed measures, the
+-- Dirac measures, satisfy the integrated normalization.
+example : IsLinearMDP (H := 2) (A := Unit)
+      (fun _ _ => ∑ i : Bool, ENNReal.ofReal (1 / 2) • Measure.dirac i) (fun _ _ => 0)
+      (fun _ => (WithLp.toLp 2 fun _ => 1 / 2 : EuclideanSpace ℝ Bool)) ∧
+    IntegratedNormalization fun i : Bool => (Measure.dirac i).toSignedMeasure := by
+  refine ⟨?_, integratedNormalization_of_isProbabilityMeasure _⟩
+  have := (isLinearMDP_of_simplex (S := Bool) (A := Unit) (H := 2)
     (fun _ => (WithLp.toLp 2 fun _ => (1 / 2 : ℝ) : EuclideanSpace ℝ Bool))
     (fun _ => ⟨fun _ => by norm_num, by simp⟩)
-    (fun _ i => Measure.dirac i) (fun _ => 0) (fun _ _ => by simp)
-  exact ⟨M, fun h xa => hP h xa, hL, integratedNormalization_of_isProbabilityMeasure _⟩
+    (fun _ i => Measure.dirac i) (fun _ => 0) (fun _ _ => by simp)).1
+  simpa using this
 
 /-! ### The counterexample to the integrated normalization -/
 
@@ -148,31 +157,30 @@ example : ¬ IntegratedNormalization μbad := by
 /-! ### Optimal values -/
 
 -- One state, a rewarding action `true` and a null action `false`, two stages.
-noncomputable def twoStage : EpisodicMDP Unit Bool 2 where
-  transition _ _ := Measure.dirac ()
-  isProbabilityMeasure_transition _ _ := inferInstance
-  reward _ xa := if xa.2 then 1 else 0
-  reward_mem_Icc _ xa := by by_cases h : xa.2 <;> simp [h]
+noncomputable def twoStageP : Fin 2 → Unit × Bool → Measure Unit := fun _ _ => Measure.dirac ()
+
+def twoStageR : Fin 2 → Unit × Bool → ℝ := fun _ xa => if xa.2 then 1 else 0
 
 theorem sup'_bool (f : Bool → ℝ) :
     Finset.univ.sup' Finset.univ_nonempty f = max (f false) (f true) := by
   apply le_antisymm
   · exact Finset.sup'_le _ _ fun b _ => by cases b <;> simp
-  · exact max_le (Finset.le_sup' f (Finset.mem_univ false)) (Finset.le_sup' f (Finset.mem_univ true))
+  · exact max_le (Finset.le_sup' f (Finset.mem_univ false))
+      (Finset.le_sup' f (Finset.mem_univ true))
 
-example : twoStage.optValue (Fin.last 2) = 0 := twoStage.optValue_last
+example : episodicOptValue twoStageP twoStageR (Fin.last 2) = 0 := episodicOptValue_last _ _
 
-theorem twoStage_optValue_one : twoStage.optValue 1 = fun _ => 1 := by
+theorem twoStage_optValue_one : episodicOptValue twoStageP twoStageR 1 = fun _ => 1 := by
   funext x
-  rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl, EpisodicMDP.optValue_castSucc, sup'_bool,
-    EpisodicMDP.optQ, EpisodicMDP.optQ, show (1 : Fin 2).succ = Fin.last 2 from rfl,
-    EpisodicMDP.optValue_last]
-  simp [twoStage]
+  rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl, episodicOptValue_castSucc, sup'_bool,
+    episodicOptQ, episodicOptQ, show (1 : Fin 2).succ = Fin.last 2 from rfl,
+    episodicOptValue_last]
+  simp [twoStageR]
 
-example : twoStage.optValue 0 () = 2 := by
-  rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl, EpisodicMDP.optValue_castSucc, sup'_bool,
-    EpisodicMDP.optQ, EpisodicMDP.optQ, show (0 : Fin 2).succ = 1 from rfl, twoStage_optValue_one]
-  simp [twoStage]
+example : episodicOptValue twoStageP twoStageR 0 () = 2 := by
+  rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl, episodicOptValue_castSucc, sup'_bool,
+    episodicOptQ, episodicOptQ, show (0 : Fin 2).succ = 1 from rfl, twoStage_optValue_one]
+  simp [twoStageP, twoStageR]
   norm_num
 
 end Cslib.Algorithms.Lean.MarkovDecision.LinearMDPTests
