@@ -53,6 +53,11 @@ def balancedBaseChangeEquiv (n : ℕ) :
     TensorProduct.Balanced k R M (⋀[R]^n (R ⊗[k] V)) ≃ₗ[k] M ⊗[k] (⋀[k]^n V) := by
   letI : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
+  letI : LinearMap.CompatibleSMul (⋀[R]^n (R ⊗[k] V)) (R ⊗[k] (⋀[k]^n V)) k R :=
+    ⟨fun g c x => by
+      change g ((algebraMap k R c) • x) = c • g x
+      rw [g.map_smul]
+      exact IsScalarTower.algebraMap_smul R c (g x)⟩
   let e : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[R] (R ⊗[k] (⋀[k]^n V)) :=
     (baseChangeEquiv k R V n).symm
   let eK : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[k] (R ⊗[k] (⋀[k]^n V)) := e.restrictScalars k
@@ -127,6 +132,10 @@ def balancedBaseChangeMap (f : V →ₗ[k] W) (n : ℕ) :
   letI : Module k (⋀[R]^n (R ⊗[k] W)) := Module.compHom _ (algebraMap k R)
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] W)) := IsScalarTower.of_compHom _ _ _
+  letI : LinearMap.CompatibleSMul (⋀[R]^n (R ⊗[k] V)) (⋀[R]^n (R ⊗[k] W)) k R :=
+    ⟨fun g c x => by
+      change g ((algebraMap k R c) • x) = (algebraMap k R c) • g x
+      exact g.map_smul _ _⟩
   let g : (⋀[R]^n (R ⊗[k] V)) →ₗ[R] (⋀[R]^n (R ⊗[k] W)) := map n (f.baseChange R)
   let gK : (⋀[R]^n (R ⊗[k] V)) →ₗ[k] (⋀[R]^n (R ⊗[k] W)) := g.restrictScalars k
   exact TensorProduct.Balanced.map (LinearMap.id : M →ₗ[k] M) gK
