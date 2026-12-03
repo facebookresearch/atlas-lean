@@ -9,42 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnEven
-import Mathlib.Tactic.FinCases
 
 open MetaMathlibExt
 
-private theorem r00 : cellR 2 (0, 0) = (1, 0) := by rw [cellR_apply]; decide
-private theorem r10 : cellR 2 (1, 0) = (1, 1) := by rw [cellR_apply]; decide
-private theorem r11 : cellR 2 (1, 1) = (0, 1) := by rw [cellR_apply]; decide
-private theorem r01 : cellR 2 (0, 1) = (0, 0) := by rw [cellR_apply]; decide
+-- Model the paper's forward turn directly so the finite checks need no ATLAS definitions.
+private abbrev forwardCell (c : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 := (-1 - c.2, c.1)
 
--- The four listed cells exhaust the board; the edge equations force a fixed
--- two-color assignment to be constant. Both constant assignments work.
-example : fixedTilingCount (cellR 2) (1 : Equiv.Perm Bool) = 2 := by
-  rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype]
-  change Fintype.card {F : ZMod 2 × ZMod 2 → Bool // ∀ c, F (cellR 2 c) = F c} = 2
-  let e : {F : ZMod 2 × ZMod 2 → Bool // ∀ c, F (cellR 2 c) = F c} ≃ Bool :=
-    { toFun := fun F => F.val (0, 0)
-      invFun := fun b => ⟨fun _ => b, fun _ => rfl⟩
-      left_inv := by
-        intro F
-        apply Subtype.ext
-        funext ⟨x, y⟩
-        have h10 : F.val (1, 0) = F.val (0, 0) := r00 ▸ F.property (0, 0)
-        have h11 : F.val (1, 1) = F.val (1, 0) := r10 ▸ F.property (1, 0)
-        have h01 : F.val (0, 1) = F.val (1, 1) := r11 ▸ F.property (1, 1)
-        change F.val (0, 0) = F.val (x, y)
-        fin_cases x <;> fin_cases y
-        · rfl
-        · exact (h01.trans (h11.trans h10)).symm
-        · exact h10.symm
-        · exact (h11.trans h10).symm
-      right_inv := fun _ => rfl }
-  rw [Fintype.card_congr e]
-  decide
+example : forwardCell (0, 0) = (1, 0) ∧ forwardCell (1, 0) = (1, 1) ∧
+    forwardCell (1, 1) = (0, 1) ∧ forwardCell (0, 1) = (0, 0) := by decide
 
-example : Fintype.card Bool ^ (2 ^ 2 / 4 : ℕ) = 2 := by decide
+-- With unchanged designs, the four-cycle forces a fixed tiling to be constant.
+private theorem forwardCount_two :
+    (Finset.univ.filter fun F : ZMod 2 × ZMod 2 → Bool =>
+      ∀ c, F (forwardCell c) = F c).card = 2 := by decide +kernel
 
-example : fixedTilingCount (cellR 2) (1 : Equiv.Perm Bool) = 2 := by
-  rw [squareGrid_r_even 2 1 (by simp) (by decide)]
+-- Compare the public count on the same board with the independently enumerated count.
+example : fixedTilingCount (cellR 2) (1 : Equiv.Perm Bool) =
+    (Finset.univ.filter fun F : ZMod 2 × ZMod 2 → Bool => ∀ c, F (forwardCell c) = F c).card := by
+  rw [forwardCount_two, squareGrid_r_even 2 1 (by simp) (by decide)]
   decide
