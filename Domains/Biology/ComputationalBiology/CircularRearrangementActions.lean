@@ -917,4 +917,85 @@ lemma card_parts_add (n : ℕ) : (pureParts n).card + (oddParts n).card + n / 2 
       rw [p6, o6, sq]
       omega
 
+
+lemma card_cutCount_eq_three :
+    Nat.card {a : Action n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
+  rw [card_cutCount_eq_three_aux, ← card_parts_add n, Nat.add_sub_cancel]
+
+/-! ### The symmetrizer of the dihedral subgroup -/
+
+/-- **Symmetrizer of the dihedral subgroup of a circular genome.** The element
+`z = (2n)⁻¹ ∑_{d ∈ 𝒟ₙ} d` of the group algebra `ℂ[Hₙ]`, Mathlib's `MonoidAlgebra ℂ Hₙ`, written as
+the sum over Mathlib's `DihedralGroup n` of `dihedralHom n g`, which runs once through `𝒟ₙ`. -/
+noncomputable def symmetrizer (n : ℕ) [NeZero n] : MonoidAlgebra ℂ (hyperoctahedral n) :=
+  ∑ g : DihedralGroup n, MonoidAlgebra.single (dihedralHom n g) ((2 * n : ℂ)⁻¹)
+
+lemma symmetrizer_mul_of {d : hyperoctahedral n} (hd : d ∈ dihedral n) :
+    symmetrizer n * MonoidAlgebra.of ℂ _ d = symmetrizer n := by
+  obtain ⟨h, rfl⟩ := hd
+  rw [symmetrizer, Finset.sum_mul, MonoidAlgebra.of_apply]
+  simp_rw [MonoidAlgebra.single_mul_single, mul_one, ← map_mul]
+  exact Fintype.sum_equiv (Equiv.mulRight h) _ _ fun g => rfl
+
+lemma of_mul_symmetrizer {d : hyperoctahedral n} (hd : d ∈ dihedral n) :
+    MonoidAlgebra.of ℂ _ d * symmetrizer n = symmetrizer n := by
+  obtain ⟨h, rfl⟩ := hd
+  rw [symmetrizer, Finset.mul_sum, MonoidAlgebra.of_apply]
+  simp_rw [MonoidAlgebra.single_mul_single, one_mul, ← map_mul]
+  exact Fintype.sum_equiv (Equiv.mulLeft h) _ _ fun g => rfl
+
+lemma coeff_symmetrizer_mul_mul (γ g : hyperoctahedral n) :
+    (symmetrizer n * MonoidAlgebra.of ℂ _ γ * symmetrizer n).coeff g =
+      ∑ a : DihedralGroup n, ∑ b : DihedralGroup n,
+        if dihedralHom n a * γ * dihedralHom n b = g then (2 * n : ℂ)⁻¹ * (2 * n : ℂ)⁻¹ else 0 := by
+  classical
+  simp only [symmetrizer, Finset.sum_mul, Finset.mul_sum, MonoidAlgebra.of_apply,
+    MonoidAlgebra.single_mul_single, mul_one, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+    MonoidAlgebra.coeff_single, Finsupp.single_apply]
+  exact Finset.sum_comm
+
+-- `z α z = z β z` exactly when `α` and `β` have the same action.
+theorem symmetrizer_mul_mul_eq_iff (α β : hyperoctahedral n) :
+    symmetrizer n * MonoidAlgebra.of ℂ _ α * symmetrizer n =
+        symmetrizer n * MonoidAlgebra.of ℂ _ β * symmetrizer n ↔ actionOf α = actionOf β := by
+  classical
+  constructor
+  · intro h
+    have hc : (2 * n : ℂ)⁻¹ * (2 * n : ℂ)⁻¹ ≠ 0 := by
+      have : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)
+      simp [this]
+    have hl := coeff_symmetrizer_mul_mul α α
+    have hr := coeff_symmetrizer_mul_mul β α
+    rw [h, hr] at hl
+    by_contra hne
+    have h0 : ∀ a b : DihedralGroup n, dihedralHom n a * β * dihedralHom n b ≠ α := by
+      intro a b hab
+      exact hne (by rw [← hab]; exact actionOf_mul_mul ⟨a, rfl⟩ ⟨b, rfl⟩)
+    simp only [h0, ite_false, Finset.sum_const_zero] at hl
+    have hpos : ∑ a : DihedralGroup n, ∑ b : DihedralGroup n,
+        (if dihedralHom n a * α * dihedralHom n b = α then
+          (2 * n : ℂ)⁻¹ * (2 * n : ℂ)⁻¹ else 0) =
+        (2 * n : ℂ)⁻¹ * (2 * n : ℂ)⁻¹ *
+          ((Finset.univ.filter fun ab : DihedralGroup n × DihedralGroup n =>
+            dihedralHom n ab.1 * α * dihedralHom n ab.2 = α).card : ℂ) := by
+      rw [← Finset.sum_product' (f := fun a b => if dihedralHom n a * α * dihedralHom n b = α then
+        (2 * n : ℂ)⁻¹ * (2 * n : ℂ)⁻¹ else 0), Finset.univ_product_univ, Finset.card_filter,
+        Nat.cast_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ab _ => ?_
+      split_ifs <;> simp
+    have hmem : ((1 : DihedralGroup n), (1 : DihedralGroup n)) ∈
+        Finset.univ.filter fun ab : DihedralGroup n × DihedralGroup n =>
+          dihedralHom n ab.1 * α * dihedralHom n ab.2 = α := by
+      simp
+    rw [hpos] at hl
+    exact mul_ne_zero hc (Nat.cast_ne_zero.2 (Finset.card_ne_zero_of_mem hmem)) hl.symm
+  · intro h
+    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := actionOf_eq_actionOf_iff.1 h
+    calc symmetrizer n * MonoidAlgebra.of ℂ _ α * symmetrizer n
+        = (symmetrizer n * MonoidAlgebra.of ℂ _ d₁) * MonoidAlgebra.of ℂ _ α *
+            (MonoidAlgebra.of ℂ _ d₂ * symmetrizer n) := by
+          rw [symmetrizer_mul_of hd₁, of_mul_symmetrizer hd₂]
+      _ = symmetrizer n * MonoidAlgebra.of ℂ _ (d₁ * α * d₂) * symmetrizer n := by
+          simp only [map_mul, mul_assoc]
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementActions
