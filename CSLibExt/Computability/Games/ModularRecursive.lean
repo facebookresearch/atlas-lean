@@ -9,6 +9,7 @@ module
 
 public import Cslib.Computability.Languages.OmegaLanguage
 public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Logic.Relation
 
 /-!
 # Modular strategies on recursive game graphs
@@ -28,8 +29,9 @@ caller without making the callee's vertices available to the strategy.
 namespace Cslib.Games.ModularRecursive
 
 /-- A single-entry recursive game graph with finite modules, nodes, call boxes and atomic
-propositions. Transitions leave nodes or returns and enter nodes or calls. Calls and exits have
-automatic stack actions. -/
+propositions. Transitions leave nodes or returns and enter nodes or calls. Calls and returns
+have automatic stack actions. Sinks and exits of the main module are allowed; the winning
+condition specifies how stopping affects the outcome. -/
 structure Arena (M AP : Type*) [Finite M] [Finite AP] where
   /-- The initial module, which is never invoked by a call. -/
   main : M
@@ -157,20 +159,25 @@ abbrev Step : G.State → G.State → Prop := G.StepWith fun _ _ _ _ => True
 def IsPlay (π : ωSequence G.State) : Prop :=
   π 0 = G.initial ∧ ∀ i, G.Step (π i) (π (i + 1))
 
-/-- A strategy supplies a legal move at every controlled source, using only the history of the
-current activation and its current source. No choice sees the call stack or a prior invocation. -/
+/-- A strategy sees only the current activation's history and source, not the stack or prior
+invocations. It chooses at a controlled source only if some local move is legal. -/
 structure ModularStrategy (p : Bool) where
-  /-- Given earlier local vertices from oldest to newest, choose one of the legal targets. -/
+  /-- Given earlier local vertices from oldest to newest and evidence that a move is available,
+  choose a legal target. -/
   choose : ∀ m, List (G.Vertex m) → (u : G.Source m) → G.Controlled m p u →
-    {v : G.Target m // G.edge m u v}
+    (∃ v, G.edge m u v) → {v : G.Target m // G.edge m u v}
 
-/-- A move agrees with the strategy whenever the source belongs to its player. -/
+/-- Every arena admits a modular strategy for either player, even if it contains sinks. -/
+theorem nonempty_modularStrategy (p : Bool) : Nonempty (G.ModularStrategy p) :=
+  ⟨⟨fun _ _ _ _ available => ⟨Classical.choose available, Classical.choose_spec available⟩⟩⟩
+
+/-- A legal local move agrees with the strategy whenever its player owns the source. -/
 def Consistent {p : Bool} (σ : G.ModularStrategy p) (m : M) (h : List (G.Vertex m))
     (u : G.Source m) (v : G.Target m) : Prop :=
-  ∀ own : G.Controlled m p u, v = (σ.choose m h u own).val
+  ∀ (legal : G.edge m u v) (own : G.Controlled m p u), v = (σ.choose m h u own ⟨v, legal⟩).val
 
-/-- An infinite sequence is a play conforming to a modular strategy if it starts at the main
-entry and every choice controlled by the strategy agrees with its local-history decision. -/
+/-- A sequence conforms if it starts at the main entry, every consecutive pair is a legal step,
+and each local move owned by the strategy's player follows its activation-history decision. -/
 def Conforms {p : Bool} (σ : G.ModularStrategy p) (π : ωSequence G.State) : Prop :=
   π 0 = G.initial ∧ ∀ i, G.StepWith (G.Consistent σ) (π i) (π (i + 1))
 
@@ -191,10 +198,20 @@ theorem Conforms.isPlay {p : Bool} {σ : G.ModularStrategy p} {π : ωSequence G
 def word (π : ωSequence G.State) : ωSequence (Set AP) :=
   π.map fun s => G.label s.2.vertex
 
-/-- A modular strategy of player 0 is winning when every conforming infinite play has its
-label word in the given objective. Finite prefixes are not checked against the ω-language. -/
+/-- The states reached by finite conforming play prefixes, including the initial state. -/
+def Reaches {p : Bool} (σ : G.ModularStrategy p) : G.State → Prop :=
+  Relation.ReflTransGen (G.StepWith (G.Consistent σ)) G.initial
+
+/-- Every finite conforming prefix admits a further conforming step. Equivalently, every
+maximal conforming play is infinite. -/
+def NeverStops {p : Bool} (σ : G.ModularStrategy p) : Prop :=
+  ∀ s, G.Reaches σ s → ∃ t, G.StepWith (G.Consistent σ) s t
+
+/-- A player-0 strategy wins if no conforming play stops after finitely many steps and the
+label word of every conforming infinite play belongs to `L`. A finite maximal play loses for
+player 0, regardless of who owns its last position. -/
 def IsWinning (L : ωLanguage (Set AP)) (σ : G.ModularStrategy false) : Prop :=
-  ∀ π : ωSequence G.State, G.Conforms σ π → G.word π ∈ L.toSet
+  G.NeverStops σ ∧ ∀ π : ωSequence G.State, G.Conforms σ π → G.word π ∈ L
 
 /-- The modular game problem asks for a winning modular strategy of player 0. -/
 def HasWinningStrategy (L : ωLanguage (Set AP)) : Prop :=

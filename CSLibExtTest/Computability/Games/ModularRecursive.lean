@@ -110,7 +110,7 @@ example : ¬ G.Step exitSite ⟨false, .bottom, callerPast, .ret ⟨true, result
   cases eq
 
 private def strategy : G.ModularStrategy false where
-  choose m history u owned := by
+  choose m history u owned _ := by
     cases m with
     | true =>
       cases u <;> simp [Arena.Controlled, G] at owned
@@ -130,11 +130,12 @@ private def strategy : G.ModularStrategy false where
 
 -- These two histories end at the same return, but the opposite order changes the choice.
 example : G.Consistent strategy false [.node 0, .call false] (.inr result) (.inl 2) :=
-  fun _ => rfl
+  fun _ _ => rfl
 
 example : ¬ G.Consistent strategy false callerPast (.inr result) (.inl 2) := by
   intro h
-  have eq : (Sum.inl (2 : Fin 3) : G.Target false) = .inl 1 := h rfl
+  have legal : G.edge false (.inr result) (.inl 2) := ⟨rfl, Or.inr rfl⟩
+  have eq : (Sum.inl (2 : Fin 3) : G.Target false) = .inl 1 := h legal rfl
   cases eq
 
 private def path : ωSequence G.State := ⟨fun
@@ -150,24 +151,24 @@ private theorem conforms : G.Conforms strategy path := by
   match i with
   | 0 =>
     exact .move (G := G) (m := false) (u := .inl 0) (v := .inr false)
-      (by simp [edge]) fun _ => rfl
+      (by simp [edge]) fun _ _ => rfl
   | 1 =>
     exact .call (G := G) (m := false) (s := .bottom) (h := [.node 0]) (b := false)
   | 2 =>
     apply Arena.StepWith.move (G := G) (m := true) (u := .inl 0) (v := .inl 1) (by simp [edge])
-    intro h
+    intro _ h
     simp [Arena.Controlled] at h
   | 3 => exact .ret (G := G) (m := false) (s := .bottom) (b := false) result.2
   | 4 =>
     exact .move (G := G) (m := false) (u := .inr result) (v := .inl 2)
-      (by simp [edge]) fun _ => rfl
+      (by simp [edge]) fun _ _ => rfl
   | n + 5 =>
     change G.StepWith (G.Consistent strategy) (home n) (home (n + 1))
     simpa only [home, List.replicate_succ, List.cons_append, Arena.sourceVertex,
       Arena.targetVertex] using
       (Arena.StepWith.move (G := G) (allow := G.Consistent strategy) (m := false) (s := .bottom)
         (h := List.replicate n (.node 2) ++ .ret result :: callerPast)
-        (u := .inl 2) (v := .inl 2) (by simp [edge]) (fun _ => rfl))
+        (u := .inl 2) (v := .inl 2) (by simp [edge]) (fun _ _ => rfl))
 
 example : G.IsPlay path := conforms.isPlay
 
@@ -175,9 +176,117 @@ example : G.word path 1 = {false} ∧ G.word path 4 = {true} := ⟨rfl, rfl⟩
 
 -- The empty objective loses on this actual conforming infinite play.
 example : ¬ G.IsWinning (ωLanguage.ofSet ∅) strategy :=
-  fun h => h path conforms
+  fun h => h.2 path conforms
 
-example : G.HasWinningStrategy (ωLanguage.ofSet Set.univ) :=
-  ⟨strategy, fun _ _ => Set.mem_univ _⟩
+private def stalledCall : ωSequence G.State :=
+  ⟨fun | 0 => G.initial | _ + 1 => callSite⟩
+
+-- A call is automatic: repeating the call vertex is illegal, even if all local choices agree.
+example : ¬ G.Conforms strategy stalledCall := by
+  intro h
+  have eq : callSite = enterSite := call_unique (h.2 1).toStep
+  cases eq
+
+private def tinyExit (stop : Bool) : Set (Fin 3) := {x | stop = true ∧ x = 1}
+
+-- No boxes. The entry leads to node 1; it loops unless node 1 is an exit. Node 2 is an
+-- unreachable player-0 sink in both arenas.
+private abbrev tiny (stop : Bool) : Arena Unit Bool where
+  main := ()
+  Node _ := Fin 3
+  Box _ := Empty
+  finite_node _ := inferInstance
+  finite_box _ := inferInstance
+  callee _ b := nomatch b
+  callee_ne_main _ b := nomatch b
+  entry _ := 0
+  exits _ := tinyExit stop
+  edge _
+    | .inl x, .inl y => (x = 0 ∨ x = 1 ∧ stop = false) ∧ y = 1
+    | .inr ⟨b, _⟩, _ => nomatch b
+    | _, .inr b => nomatch b
+  no_edge_to_entry _ u := by
+    cases u with
+    | inl x => simp
+    | inr r => exact nomatch r.1
+  no_edge_from_exit _ x hx d := by
+    change stop = true ∧ x = 1 at hx
+    obtain ⟨rfl, rfl⟩ := hx
+    cases d with
+    | inl y => simp
+    | inr b => exact nomatch b
+  no_call_from_return _ _ b := nomatch b
+  nodeOwner _ _ := false
+  returnOwner _ b _ := nomatch b
+  nodeLabel _ _ := ∅
+  callLabel _ b := nomatch b
+  returnLabel _ b _ := nomatch b
+
+private theorem tinyMove (stop : Bool) (σ : (tiny stop).ModularStrategy false)
+    (s : (tiny stop).Stack ()) (past : List ((tiny stop).Vertex ())) (x : Fin 3)
+    (hx : x = 0 ∨ x = 1 ∧ stop = false) :
+    (tiny stop).StepWith ((tiny stop).Consistent σ)
+      ⟨(), s, past, .node x⟩ ⟨(), s, .node x :: past, .node 1⟩ := by
+  apply Arena.StepWith.move (G := tiny stop) (u := .inl x) (v := .inl 1) ⟨hx, rfl⟩
+  intro legal own
+  generalize target : (σ.choose () past.reverse (.inl x) own ⟨.inl 1, legal⟩).val = y
+  have hy := (σ.choose () past.reverse (.inl x) own ⟨.inl 1, legal⟩).property
+  rw [target] at hy
+  cases y with
+  | inl y => exact congrArg Sum.inl hy.2.symm
+  | inr b => exact nomatch b
+
+private theorem tinyTarget (stop : Bool) {s t : (tiny stop).State} (hs : (tiny stop).Step s t) :
+    t.2.vertex = .node (1 : Fin 3) := by
+  cases hs with
+  | @move m s h u v legal _ =>
+    cases u with
+    | inl x =>
+      cases v with
+      | inl y => exact congrArg Arena.Vertex.node legal.2
+      | inr b => exact nomatch b
+    | inr r => exact nomatch r.1
+  | @call _ _ _ b => exact nomatch b
+  | @ret _ _ _ b _ _ => exact nomatch b
+
+-- Merely being owned by player 0 does not make the unreachable sink demand a move.
+example : (tiny false).HasWinningStrategy (ωLanguage.ofSet Set.univ) := by
+  classical
+  let σ := Classical.choice ((tiny false).nonempty_modularStrategy false)
+  refine ⟨σ, ?_, fun _ _ => Set.mem_univ _⟩
+  intro s hs
+  have h : s.2.vertex = .node (0 : Fin 3) ∨ s.2.vertex = .node (1 : Fin 3) := by
+    cases hs with
+    | refl => exact Or.inl rfl
+    | tail _ step => exact Or.inr (tinyTarget false step.toStep)
+  obtain ⟨m, stack, past, v⟩ := s
+  cases m
+  change v = .node (0 : Fin 3) ∨ v = .node (1 : Fin 3) at h
+  rcases h with rfl | rfl
+  · exact ⟨_, tinyMove false σ stack past 0 (Or.inl rfl)⟩
+  · exact ⟨_, tinyMove false σ stack past 1 (Or.inr ⟨rfl, rfl⟩)⟩
+
+private def mainExit : (tiny true).State := ⟨(), .bottom, [.node 0], .node 1⟩
+
+private theorem mainExit_stops (s : (tiny true).State) : ¬ (tiny true).Step mainExit s := by
+  intro h
+  generalize src : mainExit = t at h
+  cases h with
+  | @move m _ _ u v legal _ =>
+    cases u with
+    | inl x =>
+      cases src
+      exact (tiny true).no_edge_from_exit () (1 : Fin 3) ⟨rfl, rfl⟩ v legal
+    | inr r => exact nomatch r.1
+  | @call _ _ _ b => exact nomatch b
+  | @ret _ _ _ b _ _ => exact nomatch b
+
+-- The main exit ends the only maximal play. It loses even for the universal objective.
+example (L : ωLanguage (Set Bool)) : ¬ (tiny true).HasWinningStrategy L := by
+  rintro ⟨σ, h, _⟩
+  have hstep : (tiny true).StepWith ((tiny true).Consistent σ) (tiny true).initial mainExit :=
+    tinyMove true σ .bottom [] 0 (Or.inl rfl)
+  obtain ⟨t, ht⟩ := h mainExit (Relation.ReflTransGen.single hstep)
+  exact mainExit_stops t ht.toStep
 
 end ModularRecursiveTest
