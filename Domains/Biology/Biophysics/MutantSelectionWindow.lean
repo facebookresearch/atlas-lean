@@ -277,7 +277,8 @@ theorem mutantR0_eq_wildTypeR0_iff_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC5
   refine ⟨fun heq => ?_, fun h => by rw [h]; exact hx⟩
   rcases lt_trichotomy D Dx with hlt | rfl | hgt
   · rcases hD.lt_or_eq with hD0 | rfl
-    · exact absurd hx.symm (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 hlt heq.symm.le).ne
+    · exact absurd hx.symm
+        (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 hlt heq.symm.le).ne
     · exact absurd heq (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ).ne
   · rfl
   · exact absurd heq.symm
@@ -289,8 +290,10 @@ theorem mutantR0_lt_wildTypeR0_of_lt_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50
     mutantR0 R00 IC50 m s ρ σ D < wildTypeR0 R00 IC50 m D := by
   rcases lt_trichotomy (mutantR0 R00 IC50 m s ρ σ D) (wildTypeR0 R00 IC50 m D) with h | h | h
   · exact h
-  · exact absurd ((mutantR0_eq_wildTypeR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hx hD).mp h) hlt.ne
-  · exact absurd ((wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hx hD).mp h) (lt_asymm hlt)
+  · have heq := mutantR0_eq_wildTypeR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hx hD
+    exact absurd (heq.mp h) hlt.ne
+  · have hgt := wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hx hD
+    exact absurd (hgt.mp h) (lt_asymm hlt)
 
 /-- Either the wild type is strictly fitter at every concentration, or there is a crossing
 concentration `Dx > 0` below which the wild type is strictly fitter and above which the mutant is.
@@ -304,8 +307,12 @@ theorem fitness_dichotomy (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs :
   by_cases hC : ∃ D₁, 0 ≤ D₁ ∧ wildTypeR0 R00 IC50 m D₁ < mutantR0 R00 IC50 m s ρ σ D₁
   · obtain ⟨D₁, hD₁, h₁⟩ := hC
     obtain ⟨Dx, hx0, -, hx⟩ := exists_crossing hR00 hIC50 hm hs hρ hσ hD₁ h₁
-    exact Or.inr ⟨Dx, hx0, fun D hD hlt => mutantR0_lt_wildTypeR0_of_lt_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD hlt,
-      hx, fun D hD => (wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx (hx0.trans hD).le).mpr hD⟩
+    refine Or.inr ⟨Dx, hx0, fun D hD hlt =>
+      mutantR0_lt_wildTypeR0_of_lt_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD hlt, hx,
+      fun D hD => ?_⟩
+    have hgt := wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx
+      (hx0.trans hD).le
+    exact hgt.mpr hD
   · left
     push Not at hC
     intro D hD
@@ -486,7 +493,8 @@ private theorem ranges_of_nonempty (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 <
   have hDwt0 : 0 ≤ Dwt := hx0.le.trans hxwt.le
   refine ⟨Dx, hx0, hxwt, hwm, ?_, ?_, fun D hD =>
     mutantR0_eq_wildTypeR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD,
-    fun D hD hlt => mutantR0_lt_wildTypeR0_of_lt_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD hlt⟩
+    fun D hD hlt =>
+      mutantR0_lt_wildTypeR0_of_lt_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD hlt⟩
   · ext D
     simp only [mutantSelectionWindow, mem_ofPred_eq, mem_Ioo]
     constructor
@@ -720,7 +728,7 @@ theorem selection_ranges {R00 IC50 m s ρ σ Dwt Dmut : ℝ} (hR00 : 1 < R00) (h
     refine ⟨Dx, hx0, hxw, hwm, hMSW, hS, ?_, ?_, ?_, heq, hlt, fun k D₀ hk hD₀ => ?_⟩
     · rw [hMSW, hWGW]
       ext D
-      simp only [mem_diff, mem_Ioo, mem_Ico, not_and, not_lt]
+      simp only [mem_sdiff, mem_Ioo, mem_Ico, not_and, not_lt]
       constructor
       · rintro ⟨⟨h1, h2⟩, h3⟩
         exact ⟨h3 (hx0.le.trans h1.le), h2⟩
@@ -736,7 +744,7 @@ theorem selection_ranges {R00 IC50 m s ρ σ Dwt Dmut : ℝ} (hR00 : 1 < R00) (h
         exact ⟨⟨h1, h2.trans hwm⟩, hx0.le.trans h1.le, h2⟩
     · rw [hMSW, hWGW]
       ext D
-      simp only [mem_diff, mem_Ioo, mem_Ico, mem_Icc, not_and, not_lt]
+      simp only [mem_sdiff, mem_Ioo, mem_Ico, mem_Icc, not_and, not_lt]
       constructor
       · rintro ⟨⟨h1, h2⟩, h3⟩
         exact ⟨h1, not_lt.mp fun h => (h3 h).not_gt (h2.trans hwm)⟩
