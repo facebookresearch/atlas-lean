@@ -66516,6 +66516,7 @@
 "MathlibExt.Analysis.Control.exists_isHurwitz_add_mul": "df70a8109a037f75",
 "MathlibExt.Analysis.Control.exists_norm_exp_add_mul_le": "0a9df57b8d14675d",
 "MathlibExt.Analysis.Control.exists_span_pow_add_comp_eq_top": "4199a08f07e4dba2",
+"MathlibExt.Analysis.Control.exists_state_switching_feedback": "621f32e4fce33aaf",
 "MathlibExt.Analysis.Control.forwardOrbit": "51f1961a477f6693",
 "MathlibExt.Analysis.Control.gramian": "fcd0336463ce2121",
 "MathlibExt.Analysis.Control.inner_gramian_apply": "20851d663d540b03",
