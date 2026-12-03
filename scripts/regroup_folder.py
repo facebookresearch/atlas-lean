@@ -24,8 +24,8 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   folder included, as docs/cards.md "Move ledger" asks (a folder row moves the folder alone), in a new fragment made
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
-  for every remote the checkout knows, or, for a remote with no main, the branch its `<remote>/HEAD` names, whatever
-  BASE says (a pull request's own pushed topic branch is no publication). One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run
+  for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
+  publication); a remote without a main branch makes adding to a fragment refuse. One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run
   without --fragment refuses while the branch already has a fragment BASE lacks (one that a main branch or an
   operation in progress brought in excepted); the choice is made again just before the fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
@@ -1808,9 +1808,20 @@ def fragment_names(commit: str, label: str) -> set[str]:
 @dataclass(frozen=True)
 class Sources:
     """Where a fragment may have come from other than this branch (published_commits): *origin*, origin/main's commit,
-    or None when there is no such ref; *commits*, every such commit, with its name, origin/main's included."""
+    or None when there is no such ref; *commits*, every such commit, with its name, origin/main's included; *unknown*,
+    the remotes the checkout knows that have no main branch, whose publications cannot be read."""
     origin: str | None
     commits: tuple[tuple[str, str], ...]
+    unknown: tuple[str, ...] = ()
+
+    def unknown_problem(self, what: str) -> str | None:
+        """Why whether *what* is published cannot be told: a remote with no main branch; None when every remote has
+        one."""
+        if not self.unknown:
+            return None
+        names = ", ".join(self.unknown)
+        return (f"remote{'s' if len(self.unknown) > 1 else ''} {names} "
+                f"{'have' if len(self.unknown) > 1 else 'has'} no main branch: cannot tell whether {what} is published")
 
 
 def readable(commit: str, label: str) -> str:
@@ -1875,30 +1886,22 @@ def remote_names() -> list[str]:
 
 
 def published_commits() -> Sources:
-    """The commits whose fragments are published, besides BASE's: every remote's main branch, whatever --base says and
-    however it is spelt, whichever branch the checkout tracks. For each remote the checkout knows (remote_names),
-    `<remote>/main`, or, for a remote with no main (one whose default branch has another name), the branch its
-    `<remote>/HEAD` names, unless that is the current branch's own upstream. A topic branch, the pull request's own
-    pushed one included, is none of them, even where a remote's HEAD names it (a clone of a local checkout that was on
-    the topic). And every commit of MERGE_HEAD (an octopus merge's included), CHERRY_PICK_HEAD, REVERT_HEAD and
-    REBASE_HEAD. A ref that does not exist is skipped; one that exists but that Git cannot read raises Unreadable."""
+    """The commits whose fragments are published, besides BASE's: `<remote>/main` for every remote the checkout knows
+    (remote_names), whatever --base says and however it is spelt, whichever branch the checkout tracks; and every
+    commit of MERGE_HEAD (an octopus merge's included), CHERRY_PICK_HEAD, REVERT_HEAD and REBASE_HEAD. A topic branch,
+    the pull request's own pushed one included, is none of them. A remote with no main branch is listed as unknown:
+    what it publishes cannot be told, so adding to a fragment refuses while it is there (ledger_target). A ref that
+    does not exist is skipped; one that exists but that Git cannot read raises Unreadable."""
     origin = ref_commit("refs/remotes/origin/main", "origin/main")
     commits: list[tuple[str, str]] = [("origin/main", origin)] if origin else []
-    upstream = subprocess.run(["git", "rev-parse", "--symbolic-full-name", "@{upstream}"], cwd=wiki.ROOT,
-                              capture_output=True, text=True).stdout.strip()
+    unknown: list[str] = []
     for remote in remote_names():
         main = origin if remote == "origin" else ref_commit(f"refs/remotes/{remote}/main", f"{remote}/main")
-        if main:
-            if remote != "origin":
-                commits.append((f"{remote}/main", main))
-            continue
-        head = subprocess.run(["git", "symbolic-ref", "-q", f"refs/remotes/{remote}/HEAD"], cwd=wiki.ROOT,
-                              capture_output=True, text=True).stdout.strip()
-        if head and head != upstream:
-            label = head.removeprefix("refs/remotes/")
-            if commit := ref_commit(head, label):
-                commits.append((label, commit))
-    return Sources(origin, tuple(commits) + tuple(operation_heads()))
+        if not main:
+            unknown.append(remote)
+        elif remote != "origin":
+            commits.append((f"{remote}/main", main))
+    return Sources(origin, tuple(commits) + tuple(operation_heads()), tuple(unknown))
 
 
 def operation_in_progress() -> str | None:
@@ -1928,9 +1931,10 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
     NAME). One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run without --fragment refuses, naming
     them, while the checkout holds a fragment that *base* lacks and that none of the *published* commits
     (published_commits: the main branches and any operation in progress) has; those commits only spare a refusal for
-    fragments a main branch or an operation brought in, and never pick a fragment to write to. A named fragment must
+    fragments a main branch or an operation brought in, and never pick a fragment to write to. While a remote has no
+    main branch, whether such a fragment is published cannot be told, and the refusal says so. A named fragment must
     be one of the checkout's that *base* lacks, that origin/main (which must exist) and every other published commit
-    lack, and the branch's only such fragment. A
+    lack, and the branch's only such fragment, with no remote lacking a main branch. A
     commit or tree this needs that Git cannot read refuses, naming it. *shown* names BASE in a refusal (--base as
     given)."""
     shown = shown or base
@@ -1948,6 +1952,9 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
         elsewhere = set().union(*(fragment_names(commit, label) for label, commit in published.commits))
         own = [name for name in new if name not in elsewhere]
         if named is None:
+            if own and (problem := published.unknown_problem(listed(own))):
+                return None, (f"{problem}: fetch its main branch, or pass a --base that has "
+                              f"{'it' if len(own) == 1 else 'them'}")
             if own:
                 return None, (f"the branch already has fragments that {shown} lacks: {listed(own)}. One fragment holds "
                               "a pull request's rows (docs/BLUEPRINT.md), and a run writes a new one only while there "
@@ -1959,6 +1966,8 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
         if published.origin is None:
             return None, (f"--fragment {named}: there is no origin/main here, so that it is not a fragment main "
                           "published cannot be checked: fetch origin/main first")
+        if problem := published.unknown_problem(named):
+            return None, f"--fragment {named}: {problem}: fetch its main branch first"
         if named not in new:
             return None, (f"--fragment {named}: not a fragment of this checkout that {shown} lacks "
                           f"({'its base has it' if named in fragment_names(base, '--base') else 'no such fragment'})")
