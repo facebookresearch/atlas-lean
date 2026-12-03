@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BinomialGcdGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79577c593f4ad3e6619b1b0f2d9ef374937c7364112e5bca150ca6b775569c7d", "rationale": "Formalize Bergman’s binomial gcd growth argument and provide the original statement and theorem at their existing names."}
+  ]
+}
