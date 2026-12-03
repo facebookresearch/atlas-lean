@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.CategoryTheory.LocallyCartesianClosed.ExponentiableMorphism
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
 public import MathlibExt.CategoryTheory.Adjunction.ComonadComparison
 public import MathlibExt.CategoryTheory.Adjunction.DependentBeckChevalley

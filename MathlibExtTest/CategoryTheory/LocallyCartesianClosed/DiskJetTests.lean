@@ -292,7 +292,13 @@ example (ηL : A ⟶ L) (qKL : K ⟶ L) (qLB : L ⟶ B) [ChosenPullbacksAlong η
       jetRestrictionOfFactorization ηK (qKL ≫ qLB) η (by rw [← Category.assoc, hKL, hLB]) :=
   jetRestrictionOfFactorization_comp ηK η ηL qKL qLB hKL hLB
 
--- Order zero, with Mathlib's identity chosen pullback and pushforward along `𝟙 A`.
+-- Order zero, with arbitrary chosen data along `𝟙 A`.
+example [ChosenPullbacksAlong (𝟙 A)] [ExponentiableMorphism (𝟙 A)] :
+    jetRestrictionOfFactorization (𝟙 A) η η (Category.id_comp η) =
+      (ExponentiableMorphism.pullbackPushforwardAdj η).counit ≫ (jetBundleIsoId (𝟙 A)).inv :=
+  jetRestrictionOfFactorization_id_comp η
+
+-- and with Mathlib's identity choices.
 example : letI := ChosenPullbacksAlong.id A
     letI := ExponentiableMorphism.id A
     jetRestrictionOfFactorization (𝟙 A) η η (Category.id_comp η) =

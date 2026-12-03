@@ -30,11 +30,8 @@ variable {C : Type u} [Category.{v} C]
 
 /-- For any morphism `f : X ⟶ Y`, the functor `Over.map f : Over X ⥤ Over Y` is faithful: a
 morphism of `Over X` is determined by its underlying morphism `left`. -/
-instance map_faithful {X Y : C} (f : X ⟶ Y) : (Over.map f).Faithful where
-  map_injective {_ _} _ _ h := by
-    ext
-    have h' := congrArg CommaMorphism.left h
-    exact h'
+instance map_faithful {X Y : C} (f : X ⟶ Y) : (Over.map f).Faithful :=
+  Functor.Faithful.of_comp_eq (Over.mapForget_eq f)
 
 /-- For a monomorphism `f : X ⟶ Y`, the functor `Over.map f : Over X ⥤ Over Y` is full: a
 morphism `k : (Over.map f).obj U ⟶ (Over.map f).obj V` satisfies `k.left ≫ V.hom = U.hom`
