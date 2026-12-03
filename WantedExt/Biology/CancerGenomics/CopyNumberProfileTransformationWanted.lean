@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Defs
 public import Domains.Biology.CancerGenomics.CopyNumberProfileTransformation
-public import MathlibExt.Computability.Complexity
 
 /-!
 # Strong NP-hardness of copy-number profile transformation
@@ -23,8 +23,9 @@ and `v` have no null positions.
 "Strongly" is taken in the source's sense: hardness holds even when the largest copy number of `u`
 and `v` is polynomial in their dimension `n`. The statement fixes a polynomial `p` and restricts
 the problem to instances without null positions whose copy numbers lie in `[1, p(n)]`
-(`boundedTransformationDec`); NP-hardness is stated directly, as a polynomial-time many-one
-reduction to that language from every language of `MetaMathlibExt.ComplexityTheory.NP`.
+(`boundedTransformationDec`) and states that this language is NP-hard in the repository's
+canonical sense, `Cslib.Complexity.NPHard`: every language in NP has a polynomial-time many-one
+reduction to it.
 Taking `f = onlyDeletions`, which is unit-cost and deletion-permissive
 (`isUnitCost_onlyDeletions`, `isDeletionPermissive_onlyDeletions`), gives hardness when only
 deletions are allowed.
@@ -50,9 +51,10 @@ Theorem 1). Let $f : \mathbb{N} \times \mathbb{Z} \to \mathbb{N} \cup \{\infty\}
 for all $c$ and all $\delta < 0$) cost function. Then the CNP-transformation problem for $f$
 (given copy-number profiles $u, v \in \mathbb{N}^n$ and $k \in \mathbb{N}$, is
 $d_f(u, v) \le k$?) is strongly NP-hard, even when $u$ and $v$ have no null positions: there is a
-polynomial $p$ with natural-number coefficients such that, for every decision problem $L$ in NP,
-some polynomial-time computable map $g$ on bitstrings satisfies $L(x) = B_{f,p}(g(x))$ for every
-bitstring $x$, where $B_{f,p}$ (`boundedTransformationDec`) accepts exactly the encodings of the
+polynomial $p$ with natural-number coefficients such that $B_{f,p}$ is NP-hard
+(`Cslib.Complexity.NPHard`: for every decision problem $L$ in NP, some polynomial-time computable
+map $g$ on bitstrings satisfies $L(x) = B_{f,p}(g(x))$ for every bitstring $x$), where
+$B_{f,p}$ (`boundedTransformationDec`) accepts exactly the encodings of the
 triples $(u, v, k)$ with $u$ and $v$ of the same dimension $n$, every copy number of $u$ and $v$
 in $[1, p(n)]$, and $d_f(u, v) \le k$. Here $d_f(u, v)$ is the least cost of a sequence of events
 $(s, t, \delta)$ transforming $u$ into $v$ ($\infty$ when there is none), an event setting
@@ -66,8 +68,6 @@ amplifications and deletions", BMC Genomics 21 (Suppl 2) (2020), 198, Theorem 1 
 PMC7160889). -/
 public theorem_wanted boundedTransformationDec_stronglyNPHard (f : CostFunction)
     (hunit : IsUnitCost f) (hdel : IsDeletionPermissive f) :
-    ∃ p : Polynomial ℕ, ∀ L ∈ MetaMathlibExt.ComplexityTheory.NP,
-      ∃ g : List Bool → List Bool, MetaMathlibExt.ComplexityTheory.IsPolyTime g ∧
-        ∀ x, L x = boundedTransformationDec f p (g x)
+    ∃ p : Polynomial ℕ, Cslib.Complexity.NPHard (boundedTransformationDec f p)
 
 end WantedExt.Biology.CancerGenomics.CopyNumberProfileTransformationWanted

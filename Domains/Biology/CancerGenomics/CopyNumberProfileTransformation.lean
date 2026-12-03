@@ -299,12 +299,6 @@ https://doi.org/10.1186/s12864-020-6611-3 (open access: PMC7160889). -/
 def netChange (E : List (Event n)) (i : Fin n) : ℤ :=
   (E.map fun e => if e.Affects i then e.δ else 0).sum
 
-/-- **Profile of a list.** For a dimension $n$ and a finite list $l = (l_0, l_1, \dots)$ of natural
-numbers, the copy-number profile of dimension $n$ whose entry at position $i$ is $l_i$, and $0$
-for the positions $i$ past the end of $l$. -/
-def toProfile (n : ℕ) (l : List ℕ) : Profile n :=
-  fun i => l.getD i 0
-
 /-- **Bounded instances without null positions.** For a polynomial $p$ with natural-number
 coefficients, a triple $(u, v, k)$ of two finite lists of natural numbers and a natural number is
 a $p$-bounded instance without null positions when $u$ and $v$ have the same length $n$ and every
@@ -325,7 +319,8 @@ natural-number coefficients, the decision problem that accepts a bitstring $x$ e
 decodes, under the canonical bitstring encoding (natural numbers in binary), to a triple
 $(u, v, k)$ that is a $p$-bounded instance without null positions (`IsBoundedInstance`) and such
 that $d_f(u, v) \le k$, where $u$ and $v$ are read as copy-number profiles of dimension
-$n = |u|$. Bitstrings that do not decode to such a triple are rejected. It is the
+$n = |u|$ (entry $i$ of a list at position $i$, and $0$ past its end, which a bounded instance
+never uses). Bitstrings that do not decode to such a triple are rejected. It is the
 CNP-transformation problem (given $u$, $v$ and $k$, is $d_f(u, v) \le k$?) restricted to
 instances without null positions whose copy numbers are at most $p(n)$.
 
@@ -338,7 +333,7 @@ noncomputable def boundedTransformationDec (f : CostFunction) (p : Polynomial �
   match MetaMathlibExt.BitstringEncoding.bitDecode (α := List ℕ × List ℕ × ℕ) x with
   | some (u, v, k) =>
       decide (IsBoundedInstance p (u, v, k) ∧
-        distance f (toProfile u.length u) (toProfile u.length v) ≤ k)
+        distance f (fun i : Fin u.length => u.getD i 0) (fun i => v.getD i 0) ≤ k)
   | none => false
 
 /-! ### Basic facts -/

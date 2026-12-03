@@ -21,8 +21,8 @@ public import Mathlib.Tactic.FinCases
   `3`, and three unit deletions realize it, so `d_any = 3`. With a null target the bound fails:
   `(1, 2) → (0, 0)` takes one event although `(1, 2)` is a staircase of length `2`.
 * **Amp-first reordering.** `(2)` with a deletion by `1` then an amplification by `3` reaches
-  `(4)`, and so does the amp-first order. With a null target the reordering can change the result,
-  and a deletion-first reordering can break a valid sequence.
+  `(4)`, and so does the amp-first order. With a null target the reordering can change the result;
+  equivalently, moving a deletion first can break a valid amp-first sequence.
 * **Cost functions.** `mdc` forbids a deletion by `3` that `dbl` and `any` allow at cost `1`;
   `dbl` and `mdc` forbid an amplification from `1` to `3` that `any` allows; `onlyDeletions`
   forbids every amplification. An event's cost includes its null positions.
@@ -114,16 +114,12 @@ theorem ampFirst_example : applySeq ![2] [del1, amp3] = ![4] ∧ applySeq ![2] [
     (fun i => by fin_cases i; decide) (by decide)
     ⟨List.Perm.swap _ _ _, [amp3], [del1], rfl, by simp, by simp⟩⟩
 
-/-- With a null target the amp-first reordering can change the result: `(1)` loses its copy
-under a deletion then an amplification, but keeps it in the amp-first order. -/
+/-- Order matters once a position can be lost. Read one way, with the null target `(0)`, the
+amp-first reordering changes the result: `(1)` loses its copy under a deletion then an
+amplification, but keeps it in the amp-first order. Read the other way, with the non-null target
+`(1)`, moving the deletion first breaks the valid amp-first sequence. -/
 theorem ampFirst_needs_no_null :
     applySeq ![1] [del1, amp1] = ![0] ∧ applySeq ![1] [amp1, del1] = ![1] := by
-  decide
-
-/-- Reordering so that a deletion comes first can break a valid sequence even with a non-null
-target. -/
-theorem deletion_first_reordering_fails :
-    applySeq ![1] [amp1, del1] = ![1] ∧ applySeq ![1] [del1, amp1] = ![0] := by
   decide
 
 /-! ### Cost functions -/
@@ -192,11 +188,11 @@ theorem removeNth_strict :
 
 /-! ### The bounded decision problem -/
 
-private theorem toProfile_234 : toProfile 3 [2, 3, 4] = ![2, 3, 4] := by
+private theorem profile_234 : (fun i : Fin 3 => [2, 3, 4].getD i 0) = ![2, 3, 4] := by
   funext i
   fin_cases i <;> rfl
 
-private theorem toProfile_111 : toProfile 3 [1, 1, 1] = ![1, 1, 1] := by
+private theorem profile_111 : (fun i : Fin 3 => [1, 1, 1].getD i 0) = ![1, 1, 1] := by
   funext i
   fin_cases i <;> rfl
 
@@ -214,8 +210,9 @@ theorem dec_accepts :
   rw [bitDecode_bitEncode]
   simp only [decide_eq_true_eq]
   refine ⟨bounded_234, ?_⟩
-  change distance any (toProfile 3 [2, 3, 4]) (toProfile 3 [1, 1, 1]) ≤ ((3 : ℕ) : ℕ∞)
-  rw [toProfile_234, toProfile_111, distance_staircase_witness]
+  change distance any (fun i : Fin 3 => [2, 3, 4].getD i 0) (fun i => [1, 1, 1].getD i 0) ≤
+    ((3 : ℕ) : ℕ∞)
+  rw [profile_234, profile_111, distance_staircase_witness]
   rfl
 
 /-- The bounded problem rejects `((2, 3, 4), (1, 1, 1), 2)`, since `d_any = 3 > 2`. -/
@@ -226,8 +223,9 @@ theorem dec_rejects_small_bound :
   rw [bitDecode_bitEncode]
   simp only [decide_eq_false_iff_not]
   intro h
-  have h2 : distance any (toProfile 3 [2, 3, 4]) (toProfile 3 [1, 1, 1]) ≤ ((2 : ℕ) : ℕ∞) := h.2
-  rw [toProfile_234, toProfile_111, distance_staircase_witness] at h2
+  have h2 : distance any (fun i : Fin 3 => [2, 3, 4].getD i 0) (fun i => [1, 1, 1].getD i 0) ≤
+      ((2 : ℕ) : ℕ∞) := h.2
+  rw [profile_234, profile_111, distance_staircase_witness] at h2
   exact absurd h2 (by decide)
 
 /-- The bounded problem rejects an instance with a null position, here `((1), (0), 5)`, although
