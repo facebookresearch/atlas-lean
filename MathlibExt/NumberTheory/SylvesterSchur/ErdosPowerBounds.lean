@@ -119,35 +119,30 @@ private lemma nthRoot_two_le_sqrt (N : ℕ) : Nat.nthRoot 2 N ≤ Nat.sqrt N := 
   rw [Nat.le_sqrt']
   exact Nat.pow_nthRoot_le (Or.inl (by norm_num : 2 ≠ 0))
 
-private lemma nthRoot_le_sqrt_of_two_le {N m : ℕ} (hm : 2 ≤ m) :
-    Nat.nthRoot m N ≤ Nat.sqrt N := by
-  let s := Nat.sqrt N
-  have hNlt : N < (s + 1) ^ 2 := by
-    exact Nat.sqrt_lt'.mp (Nat.lt_succ_self s)
-  have hpow : (s + 1) ^ 2 ≤ (s + 1) ^ m := by
+/-- `Nat.nthRoot` is antitone in the root index: if `k ≠ 0` and `k ≤ m`, then
+`Nat.nthRoot m N ≤ Nat.nthRoot k N`. -/
+private lemma nthRoot_le_nthRoot_of_le {N k m : ℕ} (hk : k ≠ 0) (hkm : k ≤ m) :
+    Nat.nthRoot m N ≤ Nat.nthRoot k N := by
+  let c := Nat.nthRoot k N
+  have hNlt : N < (c + 1) ^ k := by
+    exact (Nat.nthRoot_lt_iff hk).mp (Nat.lt_succ_self c)
+  have hpow : (c + 1) ^ k ≤ (c + 1) ^ m := by
     apply Nat.pow_le_pow_right
     · omega
-    · exact hm
-  have hlt : Nat.nthRoot m N < s + 1 := by
-    rw [Nat.nthRoot_lt_iff (by omega : m ≠ 0)]
-    exact hNlt.trans_le hpow
-  dsimp [s] at hlt ⊢
-  omega
-
-private lemma nthRoot_le_nthRoot_three_of_three_le {N m : ℕ} (hm : 3 ≤ m) :
-    Nat.nthRoot m N ≤ Nat.nthRoot 3 N := by
-  let c := Nat.nthRoot 3 N
-  have hNlt : N < (c + 1) ^ 3 := by
-    exact (Nat.nthRoot_lt_iff (by norm_num : 3 ≠ 0)).mp (Nat.lt_succ_self c)
-  have hpow : (c + 1) ^ 3 ≤ (c + 1) ^ m := by
-    apply Nat.pow_le_pow_right
-    · omega
-    · exact hm
+    · exact hkm
   have hlt : Nat.nthRoot m N < c + 1 := by
     rw [Nat.nthRoot_lt_iff (by omega : m ≠ 0)]
     exact hNlt.trans_le hpow
   dsimp [c] at hlt ⊢
   omega
+
+private lemma nthRoot_le_sqrt_of_two_le {N m : ℕ} (hm : 2 ≤ m) :
+    Nat.nthRoot m N ≤ Nat.sqrt N :=
+  (nthRoot_le_nthRoot_of_le (by norm_num) hm).trans (nthRoot_two_le_sqrt N)
+
+private lemma nthRoot_le_nthRoot_three_of_three_le {N m : ℕ} (hm : 3 ≤ m) :
+    Nat.nthRoot m N ≤ Nat.nthRoot 3 N :=
+  nthRoot_le_nthRoot_of_le (by norm_num) hm
 
 /-! ### Power-of-four bounds for residual ranges -/
 
