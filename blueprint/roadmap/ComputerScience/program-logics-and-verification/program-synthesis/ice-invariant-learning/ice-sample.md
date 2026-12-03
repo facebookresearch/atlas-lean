@@ -19,4 +19,4 @@ Definition only.
 
 ## Sources
 
-- Pranav Garg, Christof Löding, P. Madhusudan and Daniel Neider, [*ICE: A Robust Framework for Learning Invariants*](https://madhu.cs.illinois.edu/CAV14ice.pdf), CAV 2014, §3, “ICE-learning” and “Iterative ICE-learning”.
+- Pranav Garg, Christof Löding, P. Madhusudan and Daniel Neider, [*ICE: A Robust Framework for Learning Invariants*](https://madhu.cs.illinois.edu/CAV14ice.pdf), CAV 2014, §3, “ICE-learning” and “Iterative ICE-learning” (target and sample), and “Convergence” immediately before Lemma 1 (sample consistency).

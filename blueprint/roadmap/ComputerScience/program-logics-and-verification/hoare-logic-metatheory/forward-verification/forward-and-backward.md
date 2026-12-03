@@ -1,6 +1,6 @@
 # Forward and backward characterizations of a partial-correctness triple
 
-Let $c$ be an IMP command, $R_c$ its input/output relation on terminating executions, and $P,Q$ predicates on stores. Write $\mathrm{SP}_c(P)$ for the strongest postcondition and $\mathrm{wlp}_c(Q)$ for the weakest liberal precondition. Then
+Let $c$ be an IMP command, $R_c$ its relational denotation, and $P,Q$ predicates on stores. Write $\mathrm{SP}_c(P)=\mathrm{SP}_{R_c}(P)$ for the image of $P$ under that relation, and $\mathrm{wlp}_c(Q)$ for the weakest liberal precondition. Then
 
 $$
 \mathrm{SP}_c(P)\subseteq Q
@@ -13,12 +13,13 @@ In particular $\mathrm{SP}_c(P)$ is itself a valid postcondition, and entails ev
 ## Depends on
 
 - [Final-state strongest postcondition](final-image.md)
+- [Relational denotation of IMP commands](../../../programming-language-semantics/denotational-semantics-of-imp/denote.md)
 - [Validity of a Hoare triple](../../hoare-logic/valid.md)
 - [Weakest liberal precondition](../../hoare-logic/wlp.md)
 
 ## Proof depends on
 
-Each condition says: for every pair of stores related by a terminating execution, membership of the initial store in $P$ implies membership of the final store in $Q$. For the strongest-postcondition claim take $Q$ to be the final-state image itself.
+- [Agreement of the denotational and big-step semantics of IMP](../../../programming-language-semantics/denotational-semantics-of-imp/iff-big-step.md): a pair belongs to $R_c$ exactly when it is related by a big-step execution of $c$. Using this equivalence, all three conditions say that every such pair with initial store in $P$ has final store in $Q$. Taking $Q$ to be the image itself gives validity of the strongest postcondition.
 
 ## Sources
 

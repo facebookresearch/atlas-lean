@@ -14,7 +14,5 @@
 - [The meet-over-all-paths solution versus the fixed-point solution](meet-over-all-paths-versus-the-fixed-point.md)
 - [Closure analysis (0-CFA) and the cubic algorithm](closure-analysis-0-cfa-and-the-cubic-algorithm.md)
 - [Charge for one work-list iteration](step-charge.md)
-
 - [Houdini inference of conjunctive loop invariants](houdini/README.md)
-
 - [Convergence of widening and narrowing](widening-and-narrowing/README.md)
