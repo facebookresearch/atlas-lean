@@ -9,6 +9,7 @@ module
 
 import MathlibExt.CategoryTheory.Monad.EilenbergMooreAdjointTriple
 import MathlibExt.CategoryTheory.Monad.KleisliEilenbergMoore
+import Mathlib.CategoryTheory.Functor.Const
 import Mathlib.CategoryTheory.Monad.Types
 
 /-!
@@ -123,6 +124,104 @@ example {L : C ⥤ D} {M : D ⥤ C} {R : C ⥤ D} (t : Adjunction.Triple L M R)
 
 end IndependentCategories
 
+section ConcreteCoherence
+
+private def boolCarrier : Type ⥤ Type := (Functor.const (Type)).obj Bool
+
+private def boolFlip : boolCarrier ⟶ boolCarrier :=
+  (Functor.const (Type)).map (↾(fun value => !value))
+
+private def boolForceTrue : boolCarrier ⟶ boolCarrier :=
+  (Functor.const (Type)).map (↾(fun _ => true))
+
+private def boolAlgebra : (Monad.id (Type)).Algebra := (Monad.id (Type)).free.obj Bool
+
+private def boolKleisli : Kleisli (Monad.id (Type)) := Kleisli.mk _ Bool
+
+-- A constant carrier sends a noninjective algebra map to identity on its Bool carrier.
+example : Function.Injective
+    (((identityMonadBaseChange boolCarrier).toEMBaseChange.lift ⋙ (Monad.id (Type)).forget).map
+      ((Monad.id (Type)).free.map (↾(fun _ : Bool => true)))) := by
+  rw [EMBaseChange.lift_comp_forget]
+  exact fun _ _ equality => equality
+
+-- The identity law fixes each value of the two-element carrier.
+example (value : Bool) :
+    ((EMBaseChange.TwoCell.id
+      (identityMonadBaseChange boolCarrier).toEMBaseChange).lift.app
+        boolAlgebra).f value = value := by
+  rw [EMBaseChange.TwoCell.lift_id]
+  rfl
+
+-- Flip followed by force-true differs from the reverse order.
+example :
+    (((identityMonadTwoCell boolFlip).comp
+      (identityMonadTwoCell boolForceTrue)).lift.app boolAlgebra).f true = true := by
+  rw [EMBaseChange.TwoCell.lift_comp]
+  rfl
+
+-- Horizontal lifting preserves both the flip and the carrier-changing `some` map.
+example :
+    (((identityMonadTwoCell boolFlip).hcomp
+      (identityMonadTwoCell (ofTypeMonad Option).η)).lift.app boolAlgebra).f true = some false := by
+  rw [EMBaseChange.TwoCell.lift_hcomp, NatTrans.comp_app, NatTrans.comp_app,
+    NatTrans.hcomp_app]
+  rfl
+
+example (value : Bool) :
+    ((StrongEMBaseChange.kleisliNatTrans (identityMonadBaseChange boolCarrier)
+      (identityMonadBaseChange boolCarrier)
+      (EMBaseChange.TwoCell.id (identityMonadBaseChange boolCarrier).toEMBaseChange)).app
+        boolKleisli).of value = value := by
+  rw [StrongEMBaseChange.kleisliNatTrans_id]
+  rfl
+
+example :
+    ((StrongEMBaseChange.kleisliNatTrans (identityMonadBaseChange boolCarrier)
+      (identityMonadBaseChange boolCarrier)
+      ((identityMonadTwoCell boolFlip).comp (identityMonadTwoCell boolForceTrue))).app
+        boolKleisli).of true = true := by
+  rw [StrongEMBaseChange.kleisliNatTrans_comp]
+  rfl
+
+example :
+    (((StrongEMBaseChange.kleisliFunctorCompIso (identityMonadBaseChange boolCarrier)
+      (identityMonadBaseChange (𝟭 (Type)))).hom ≫
+        (StrongEMBaseChange.kleisliNatTrans (identityMonadBaseChange boolCarrier)
+          (identityMonadBaseChange boolCarrier) (identityMonadTwoCell boolFlip) ◫
+            StrongEMBaseChange.kleisliNatTrans (identityMonadBaseChange (𝟭 (Type)))
+              (identityMonadBaseChange (ofTypeMonad Option).toFunctor)
+              (identityMonadTwoCell (ofTypeMonad Option).η)) ≫
+        (StrongEMBaseChange.kleisliFunctorCompIso (identityMonadBaseChange boolCarrier)
+          (identityMonadBaseChange (ofTypeMonad Option).toFunctor)).inv).app
+            boolKleisli).of true = some false := by
+  rw [← StrongEMBaseChange.kleisliNatTrans_hcomp]
+  change ((boolFlip ◫ (ofTypeMonad Option).η).app Bool ≫ 𝟙 (Option Bool)) true = some false
+  rw [NatTrans.hcomp_app]
+  rfl
+
+-- Free-algebra comparison naturality applies to a noninvertible carrier transformation.
+example :
+    (((Functor.whiskerRight
+      (StrongEMBaseChange.kleisliNatTrans (identityMonadBaseChange boolCarrier)
+        (identityMonadBaseChange boolCarrier) (identityMonadTwoCell boolForceTrue))
+      (kleisliToFreeAlgebra (Monad.id (Type)))) ≫
+        (identityMonadBaseChange boolCarrier).kleisliToFreeAlgebraIso.hom).app
+          boolKleisli).f false = true := by
+  rw [StrongEMBaseChange.kleisliToFreeAlgebraIso_naturality]
+  rfl
+
+-- The identity comparison fixes both successful and failed Option values.
+example (value : Option Bool) :
+    (((StrongEMBaseChange.id (ofTypeMonad Option)).kleisliToFreeAlgebraIso.hom ≫
+      Functor.whiskerLeft (kleisliToFreeAlgebra (ofTypeMonad Option))
+        (StrongEMBaseChange.liftIdIso (ofTypeMonad Option)).hom).app
+          (Kleisli.mk (ofTypeMonad Option) Bool)).f value = value := by
+  rw [StrongEMBaseChange.kleisliToFreeAlgebraIso_id]
+  cases value <;> rfl
+
+end ConcreteCoherence
+
 section UniverseChangingOption
 
 private def optionLiftComparison :
@@ -162,6 +261,13 @@ private def optionLift :
 private theorem optionLift_comparisonIso :
     optionLift.{w, u}.comparisonIso = optionLiftComparison.{w, u} := by
   apply Iso.ext
+  rw [StrongEMBaseChange.comparisonIso_hom]
+  rfl
+
+-- The categorical inverse retains both `none` and the payload of `some`.
+example {X : Type u} (value : Option X) :
+    (inv optionLift.{w, u}.comparison).app X (ULift.up value) = value.map ULift.up := by
+  rw [← StrongEMBaseChange.comparisonIso_inv, optionLift_comparisonIso]
   rfl
 
 -- The left-adjoint comparison is pure identity, not the right-adjoint comparison.
@@ -197,17 +303,23 @@ private def flipLift : Kleisli.mk (ofTypeMonad Option) Bool ⟶
     Kleisli.mk (ofTypeMonad Option) Bool :=
   ⟨↾(fun b => some (!b))⟩
 
+-- Strong forgetting exposes the collapse of failure even after the universe change.
+example : ¬ Function.Injective
+    ((optionLift.{1, 0}.lift ⋙ (ofTypeMonad Option).forget).map
+      ((kleisliToFreeAlgebra (ofTypeMonad Option)).map failLift)) := by
+  rw [StrongEMBaseChange.lift_comp_forget]
+  intro injective
+  have impossible := injective (a₁ := ULift.up (some PUnit.unit)) (a₂ := ULift.up none) rfl
+  have valueEquality := congrArg ULift.down impossible
+  cases valueEquality
+
 example : (optionLift.{1, 0}.kleisliFunctor.map failLift).of (ULift.up PUnit.unit) = none := by
-  change (uliftFunctor.{1, 0}.map failLift.of ≫
-    optionLift.{1, 0}.comparisonIso.inv.app Bool) (ULift.up PUnit.unit) = none
-  rw [optionLift_comparisonIso]
+  rw [StrongEMBaseChange.kleisliFunctor_map_of, optionLift_comparisonIso]
   rfl
 
 example : (optionLift.{1, 0}.kleisliFunctor.map flipLift).of (ULift.up true) =
     some (ULift.up false) := by
-  change (uliftFunctor.{1, 0}.map flipLift.of ≫
-    optionLift.{1, 0}.comparisonIso.inv.app Bool) (ULift.up true) = some (ULift.up false)
-  rw [optionLift_comparisonIso]
+  rw [StrongEMBaseChange.kleisliFunctor_map_of, optionLift_comparisonIso]
   rfl
 
 -- The comparison to free algebras is natural for an effectful operation.
@@ -217,6 +329,31 @@ example :
       optionLift.{1, 0}.kleisliToFreeAlgebraIso.hom.app (Kleisli.mk (ofTypeMonad Option) Bool) ≫
         (kleisliToFreeAlgebra (ofTypeMonad Option) ⋙ optionLift.{1, 0}.lift).map flipLift :=
   optionLift.{1, 0}.kleisliToFreeAlgebraIso.hom.naturality flipLift
+
+-- The inverse embedding comparison is the same payload-preserving carrier inverse.
+example {X : Type u} (value : Option X) :
+    (optionLift.{w, u}.kleisliToFreeAlgebraIso.inv.app (Kleisli.mk (ofTypeMonad Option) X)).f
+      (ULift.up value) = value.map ULift.up := by
+  rw [StrongEMBaseChange.kleisliToFreeAlgebraIso_inv_f, optionLift_comparisonIso]
+  rfl
+
+-- Two nonidentity universe-changing transports preserve the successful value and its wrappers.
+example :
+    ((((optionLift.{1, 0}.comp optionLift.{2, 1}).kleisliToFreeAlgebraIso.hom) ≫
+      Functor.whiskerLeft (kleisliToFreeAlgebra (ofTypeMonad Option))
+        (optionLift.{1, 0}.liftCompIso optionLift.{2, 1}).hom).app
+          (Kleisli.mk (ofTypeMonad Option) Bool)).f (some (ULift.up (ULift.up true))) =
+            ULift.up (ULift.up (some true)) := by
+  rw [StrongEMBaseChange.kleisliToFreeAlgebraIso_comp]
+  rfl
+
+example :
+    ((((optionLift.{1, 0}.comp optionLift.{2, 1}).kleisliToFreeAlgebraIso.hom) ≫
+      Functor.whiskerLeft (kleisliToFreeAlgebra (ofTypeMonad Option))
+        (optionLift.{1, 0}.liftCompIso optionLift.{2, 1}).hom).app
+          (Kleisli.mk (ofTypeMonad Option) Bool)).f none = ULift.up (ULift.up none) := by
+  rw [StrongEMBaseChange.kleisliToFreeAlgebraIso_comp]
+  rfl
 
 end UniverseChangingOption
 
