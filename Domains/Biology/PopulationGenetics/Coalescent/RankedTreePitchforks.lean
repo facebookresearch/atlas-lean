@@ -34,11 +34,14 @@ namespace MathlibExt.Biology.PopulationGenetics.Coalescent
 
 open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
-/-- The number of three-leaf fringe subtrees of a ranked, unordered shape. -/
+/-- For an unordered ranked shape $t$, let $U$ be the union of the partitions of any labeled
+representative. Its pitchfork count is $r(t)=|\{B\in U: |B|=3\}|$. Each three-leaf block is a
+fringe subtree whose two children are a leaf and a cherry, in either order. -/
 def RankedTreeShape.pitchforks {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
   shapeBlockCount 3 t
 
-/-- The pitchfork statistic computed on the ancestral partitions of a history. -/
+/-- For a labeled history $h$, let $U$ be the union of its ancestral partitions. Its pitchfork
+count is $r(h)=|\{B\in U: |B|=3\}|$: a three-leaf block that persists across ranks counts once. -/
 def RankedHistory.pitchforks {n : ℕ} (h : RankedHistory n) : ℕ :=
   historyBlockCount 3 h
 
@@ -82,9 +85,15 @@ private theorem markDegrees_eq_iff (a b k j : ℕ) :
 def jointCount (m k j : ℕ) : ℕ :=
   ((Finset.univ.image (markedKey (n := m + 1))).filter fun t => t.2 = (k, j)).card
 
-/-- The unweighted two-mark enumerator `P_m` of shapes with `m` internal ranks (`m + 1`
-leaves). The homogeneous polynomial of Disanto and Wiehe is `Y_m = z^m P_m / m!` for `m ≥ 1`.
-The variables `X false` and `X true` mark cherries and pitchforks respectively. -/
+/-- Let $T_m$ consist of the distinct unordered ranked shapes of histories on $m+1$ leaves
+($m$ internal ranks). The unweighted enumerator is
+
+$$
+P_m(x,v)=\sum_{t\in T_m}x^{c(t)}v^{r(t)},
+$$
+
+where $c$ counts cherries and $r$ pitchforks. Each shape contributes once, regardless of how
+many labelings give it. For $m\ge 1$ the source's polynomial is $Y_m=z^mP_m/m!$. -/
 noncomputable def jointPolynomial (m : ℕ) : MvPolynomial Bool ℚ :=
   ∑ t ∈ Finset.univ.image (markedKey (n := m + 1)),
     MvPolynomial.monomial (markDegrees t.2.1 t.2.2) 1
@@ -111,8 +120,14 @@ theorem jointPolynomial_one : jointPolynomial 1 = MvPolynomial.X false := by
   rw [jointPolynomial, he, Finset.sum_singleton]
   simp [markedKey, (hc h).1, (hc h).2, markDegrees, MvPolynomial.X]
 
-/-- Joint probability computed by counting the equiprobable labeled histories (as opposed to
-`jointCount`, which counts each unlabeled shape once). -/
+/-- Writing $H_n$ for the set of equiprobable ranked labeled histories on $n$ leaves, the joint
+mass at $k$ cherries and $j$ pitchforks is
+
+$$
+\frac{|\{h\in H_n:c(h)=k,\ r(h)=j\}|}{|H_n|}.
+$$
+
+This counts histories; the unweighted joint polynomial counts distinct shapes. -/
 def jointMass (n k j : ℕ) : ℚ :=
   ((Finset.univ.filter (fun h : RankedHistory n => h.cherries = k ∧ h.pitchforks = j)).card : ℚ) /
     Fintype.card (RankedHistory n)
@@ -129,8 +144,13 @@ theorem randomJoining_jointMass (n k j : ℕ) :
   simp_rw [randomJoining_singleton_eq_inv, ← card_rankedHistory]
   simp [jointMass, s, div_eq_mul_inv, ENNReal.toReal_mul, ENNReal.toReal_inv]
 
-/-- Given a positive cherry marginal, the conditional probability of `j` pitchforks is the
-joint probability divided by that marginal, and the conditional event measure is normalized. -/
+/-- Under random joining on $n$ leaves let $A$ be the event of $k$ cherries and $B$ the event
+of $j$ pitchforks. If $\Pr(A)>0$, conditioning assigns $A$ probability one and gives
+
+$$
+\Pr(B\mid A)=\frac{\Pr(A\cap B)}{\Pr(A)}
+             =\frac{\mathrm{jointMass}(n,k,j)}{\mathrm{mass}(n,k)}.
+$$ -/
 theorem cond_pitchforks_of_cherries (n k j : ℕ) (hk : 0 < mass n k) :
     let A := {h : RankedHistory n | h.cherries = k}
     let B := {h : RankedHistory n | h.pitchforks = j}

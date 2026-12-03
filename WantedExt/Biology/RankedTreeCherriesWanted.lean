@@ -27,17 +27,24 @@ open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 namespace WantedExt.Biology.RankedTreeCherriesWanted
 
-/-- **Shape probability** (equation (2)). Sum the probabilities of all labeled histories
-projecting to one shape; forgetting the labels does not make shapes equiprobable. -/
+/-- **Probability of one ranked shape** (Disanto and Wiehe, equation (2)). For every
+$m\ge 0$, let $t$ be an unordered ranked shape on $m+1$ leaves with $c$ cherries. Under random
+joining the probability that the labeled history projects to this particular shape is
+$2^{m-c}/m!$. The ranks of the $m$ internal vertices are retained; leaf labels are forgotten. -/
 public theorem_wanted shapeProbability (m : ℕ) (t : RankedTreeShape (m + 1) 1) :
     ((randomJoining (m + 1)) {h : RankedHistory (m + 1) | h.rankedTreeShape = t}).toReal =
       (2 : ℝ) ^ (m - t.cherries) / m.factorial
 
-/-- **Weighted generating function by cherries and leaves** (Proposition 2, equation (7)).
-Write `u` for the formal square root of `1 - x` by substituting `x = 1 - u²` in the
-coefficient polynomials. In the series variable `z`, let `E = exp(2uz)`. The identity
-is `F(1-u²,z) ((u-1) E + 1+u) = z (1-u²) (E-1)`. It is an identity in `ℚ[u][[z]]`,
-with no choice of analytic branch and no division at the removable singularity `x = 1`. -/
+/-- **Weighted cherry generating function** (Disanto and Wiehe, Proposition 2, equation (7)).
+Let $F(x,z)$ mark cherries by $x$ and leaf sizes $n\ge 2$ by $z$, weighting shapes by their
+random-joining probabilities. Set $x=1-u^2$ and $E=\exp(2uz)$. Then
+
+$$
+F(1-u^2,z)\big((u-1)E+1+u\big)=z(1-u^2)(E-1).
+$$
+
+This formal series identity over $\mathbb{Q}[u]$ clears the denominator without choosing an
+analytic branch or dividing at $x=1$. -/
 public theorem_wanted weightedSeries_closedForm :
     let u : Polynomial ℚ := Polynomial.X
     let x := 1 - u ^ 2
@@ -46,21 +53,27 @@ public theorem_wanted weightedSeries_closedForm :
     F * (PowerSeries.C (u - 1) * E + PowerSeries.C (1 + u)) =
       PowerSeries.X * PowerSeries.C x * (E - 1)
 
-/-- For more than two leaves the mean cherry count is one third of the leaf size
+/-- For $n>2$ leaves the mean number of cherries under random joining is $n/3$. Equivalently,
+the average of the cherry count over the equiprobable ranked labeled histories is $n/3$
 (Disanto and Wiehe, §3.1.2, p. 11). -/
 public theorem_wanted mean_cherries (n : ℕ) (hn : 2 < n) :
     (∑ h : RankedHistory n, (h.cherries : ℚ)) / Fintype.card (RankedHistory n) = (n : ℚ) / 3
 
-/-- For more than six leaves the variance of the cherry count is `2n/45`
-(Disanto and Wiehe, §3.1.2, p. 12), centered at its mean `n/3`. -/
+/-- For $n>6$ leaves the number of cherries under random joining has variance $2n/45$:
+the mean squared deviation from $n/3$ over the equiprobable ranked labeled histories is $2n/45$
+(Disanto and Wiehe, §3.1.2, p. 12). -/
 public theorem_wanted variance_cherries (n : ℕ) (hn : 6 < n) :
     (∑ h : RankedHistory n, ((h.cherries : ℚ) - (n : ℚ) / 3) ^ 2) /
       Fintype.card (RankedHistory n) = 2 * (n : ℚ) / 45
 
-/-- **Coincidence from the cherry polynomial** (Proposition 1). Averaging the mass
-`2^(n-1-o)/(n-1)!` of the first draw's shape over that draw gives the chance that a second
-independent draw has the same shape. Equivalently, this evaluates the weighted cherry
-polynomial at `1/2`, rather than squaring the masses of its cherry-count classes. -/
+/-- **Coincidence from the cherry polynomial** (Disanto and Wiehe, Proposition 1).
+For $n\ge 2$, let $G_n(x)$ be the probability generating polynomial of the number of cherries
+under random joining on $n$ leaves. The probability $p_n$ that two independent draws have the
+same unordered ranked shape is
+
+$$
+p_n=\frac{2^{n-1}}{(n-1)!}\,G_n(1/2).
+$$ -/
 public theorem_wanted coincidence_eq_eval (n : ℕ) (hn : 2 ≤ n) :
     coincidence n = (2 : ℚ) ^ (n - 1) / (n - 1).factorial * (pgf n).eval (1 / 2)
 

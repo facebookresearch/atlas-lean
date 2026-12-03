@@ -74,11 +74,16 @@ namespace MathlibExt.Biology.PopulationGenetics.Coalescent
 
 open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
-/-- The number of cherries of an unordered ranked shape with one sampling event. -/
+/-- For an unordered ranked shape $t$, let $U$ be the union of the partitions of any labeled
+representative: its elements are the distinct leaf blocks seen at some rank. The cherry count is
+$c(t)=|\{B\in U: |B|=2\}|$. Each such block represents an internal vertex with two leaf children;
+relabeling leaves preserves the count. -/
 def RankedTreeShape.cherries {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
   shapeBlockCount 2 t
 
-/-- The cherry count of a labeled history, computed without choosing a quotient representative. -/
+/-- For a labeled history $h$, let $U$ be the union of its ancestral partitions. Its cherry count
+is $c(h)=|\{B\in U: |B|=2\}|$: each two-leaf block is counted once, even if it persists for
+several ranks. -/
 def RankedHistory.cherries {n : ℕ} (h : RankedHistory n) : ℕ :=
   historyBlockCount 2 h
 
@@ -89,8 +94,9 @@ end MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
-/-- The mass of a cherry-count fiber, as a fraction of the equiprobable labeled histories.
-This is not the fraction of unlabeled shapes having that count. -/
+/-- Let $H_n$ be the set of ranked labeled histories on $n$ leaves, and let $c(h)$ be the
+cherry count. Under random joining, the mass at $k$ is $|\{h\in H_n:c(h)=k\}|/|H_n|$.
+The denominator counts histories, not unlabeled shapes. -/
 def mass (n k : ℕ) : ℚ :=
   ((Finset.univ.filter (fun h : RankedHistory n => h.cherries = k)).card : ℚ) /
     Fintype.card (RankedHistory n)
@@ -106,7 +112,14 @@ theorem randomJoining_cherries (n k : ℕ) :
   simp_rw [randomJoining_singleton_eq_inv, ← card_rankedHistory]
   simp [mass, s, div_eq_mul_inv, ENNReal.toReal_mul, ENNReal.toReal_inv]
 
-/-- The probability generating polynomial of the number of cherries at a fixed leaf size. -/
+/-- The cherry probability generating polynomial at leaf size $n$ is
+
+$$
+G_n(x)=\frac{1}{|H_n|}\sum_{h\in H_n}x^{c(h)}.
+$$
+
+Here $H_n$ is the set of equiprobable ranked labeled histories under random joining and $c(h)$
+counts the cherries of $h$. Thus the coefficient of $x^k$ is the probability of $k$ cherries. -/
 noncomputable def pgf (n : ℕ) : Polynomial ℚ :=
   ∑ h : RankedHistory n, Polynomial.monomial h.cherries (1 / (Fintype.card (RankedHistory n) : ℚ))
 
@@ -124,8 +137,9 @@ theorem pgf_eval_one (n : ℕ) : (pgf n).eval 1 = 1 := by
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, one_div]
   exact mul_inv_cancel₀ hc
 
-/-- The ordinary series in leaf size with cherry-count polynomials as coefficients. The
-one-leaf tree is not a term in Disanto and Wiehe's series. -/
+/-- The weighted ordinary generating function for cherries and leaf size is
+$F(x,z)=\sum_{n\ge 2}G_n(x)z^n$, where $G_n$ is the cherry probability generating polynomial
+under random joining on $n$ leaves. The coefficients of $z^0$ and $z^1$ are zero. -/
 noncomputable def series : PowerSeries (Polynomial ℚ) :=
   PowerSeries.mk fun n => if 2 ≤ n then pgf n else 0
 
@@ -135,8 +149,15 @@ theorem coeff_series (n k : ℕ) (hn : 2 ≤ n) :
       ((randomJoining n) {h | RankedHistory.cherries h = k}).toReal := by
   rw [series, PowerSeries.coeff_mk, ite_eq_left hn, coeff_pgf, randomJoining_cherries]
 
-/-- For two independent uniform histories, count pairs with identical **shapes**, not just
-identical cherry counts. Equality of their F matrices detects identity including all ranks. -/
+/-- Let $H_n$ be the set of ranked labeled histories on $n$ leaves and $M(h)$ the full F matrix
+of $h$. The coincidence probability is
+
+$$
+p_n=\frac{|\{(h,g)\in H_n^2:M(h)=M(g)\}|}{|H_n|^2}.
+$$
+
+The ordered pair represents two independent uniform draws. Equality of their matrices compares
+ranked shapes, not just cherry counts. -/
 def coincidence (n : ℕ) : ℚ :=
   let pairs := Finset.univ.filter (fun p : RankedHistory n × RankedHistory n =>
     p.1.fMatrix = p.2.fMatrix)
