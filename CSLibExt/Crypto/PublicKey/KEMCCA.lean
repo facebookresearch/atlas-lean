@@ -75,11 +75,11 @@ noncomputable def kemCcaExp (S : KEMScheme K PK SK E) (A : KEMCCAAdversary PK E 
   S.gen.bind fun kp => A.coins.bind fun r => (S.encaps kp.1).bind fun ke =>
     (challengeKey b ke.1).bind fun k => evalPMF (decapsOracle S kp.2 ke.2) (A.guess kp.1 ke.2 k r)
 
-/-- The **CCA experiment for key encapsulation** (Boneh and Shoup, Exercise 12.5, as a
-bit-guessing game): a uniform bit selects the encapsulated key or a uniform key, the adversary
-sees the public key, the encapsulation and that key and has a decapsulation oracle that answers
-`⊥` on the challenge encapsulation, and the experiment outputs `1` when the adversary guesses
-the bit. -/
+/-- The **CCA experiment for key encapsulation** (the 1CCA attack game of Boneh and Shoup,
+Exercise 12.5, as a bit-guessing game): a uniform bit selects the encapsulated key or a uniform
+key; the adversary sees the public key, the encapsulation and that key, and has a decapsulation
+oracle that answers `⊥` on the challenge encapsulation, where Boneh and Shoup forbid that query;
+the experiment outputs `1` when the adversary guesses the bit. -/
 noncomputable def kemCcaGame (S : KEMScheme K PK SK E) (A : KEMCCAAdversary PK E K R) :
     PMF Bool :=
   bitGame (kemCcaExp S A)

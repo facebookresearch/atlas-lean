@@ -109,8 +109,8 @@ theorem isQueryBounded_decodeAnswers (ι : K ↪ M) {α : Type*} :
 
 variable [Fintype K] [Nonempty K]
 
-/-- The **CCA reduction from a KEM CCA adversary to the public-key scheme**: its coins are the
-coins `r` of `A` and two independent uniform keys `k₀` and `k₁`; it submits `(ι k₀, ι k₁)` as its
+/-- The **public-key CCA adversary built from a KEM CCA adversary** `A`: its coins are the coins
+`r` of `A` and two independent uniform keys `k₀` and `k₁`; it submits `(ι k₀, ι k₁)` as its
 challenge messages without querying its oracle, then runs `A` on the public key, the challenge
 ciphertext, the candidate key `k₀` and the coins `r`, forwarding each decapsulation query to its
 decryption oracle and decoding each answer `m` to the key `k` with `ι k = m`, or to `⊥` if there
