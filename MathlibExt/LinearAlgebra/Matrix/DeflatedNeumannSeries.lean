@@ -209,9 +209,7 @@ end Fintype
 
 /-! ### Deflation -/
 
-/-- **Deflation by a vector.** The matrix `A - ψ ψᵀ`, with entries `A x y - ψ x ψ y`. For a unit
-eigenvector `ψ` of a symmetric matrix `A`, it replaces the eigenvalue of `ψ` by `0` and keeps the
-others. -/
+/-- **Deflation by a vector.** The matrix `A - ψ ψᵀ`, with entries `A x y - ψ x ψ y`. -/
 def deflation (A : Matrix ι ι ℝ) (ψ : ι → ℝ) : Matrix ι ι ℝ :=
   A - vecMulVec ψ ψ
 
@@ -230,8 +228,7 @@ variable [Fintype ι]
 
 /-- **A unit eigenvector for a simple dominant eigenvalue `1`.** `ψ` is a unit vector
 (`ψ ⬝ ψ = 1`) with `A ψ = ψ`, and every real eigenvector `v ≠ 0` of `A`, `A v = μ v`, is a real
-multiple of `ψ` or has `|μ| < 1`. For a symmetric `A` this says that `1` is a simple eigenvalue
-with eigenvector `ψ` and that every other eigenvalue lies in `(-1, 1)`. -/
+multiple of `ψ` or has `|μ| < 1`. -/
 structure IsSimpleDominantUnitEigenvector (A : Matrix ι ι ℝ) (ψ : ι → ℝ) : Prop where
   /-- `ψ` is a unit vector. -/
   dotProduct_self_eq_one : ψ ⬝ᵥ ψ = 1

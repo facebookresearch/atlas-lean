@@ -178,8 +178,8 @@ theorem isHermitian_symmetricNormalization {H : Matrix ι ι ℝ} (hH : H.IsSymm
 noncomputable def sqrtRowSumUnit (H : Matrix ι ι ℝ) : ι → ℝ :=
   fun x => √(∑ z, H x z) / √(∑ y, ∑ z, H y z)
 
-/-- For a matrix `H` with positive entries, `√d / ‖√d‖₂` is a unit vector: the sum of the
-squares of its coordinates is one. -/
+/-- For a matrix `H` with positive entries over a nonempty index type `ι`, `√d / ‖√d‖₂` is a unit
+vector: the sum of the squares of its coordinates is one. -/
 theorem sqrtRowSumUnit_dotProduct_self [Nonempty ι] {H : Matrix ι ι ℝ}
     (hH : ∀ x y, 0 < H x y) : sqrtRowSumUnit H ⬝ᵥ sqrtRowSumUnit H = 1 := by
   have htot : 0 < ∑ y, ∑ z, H y z := sum_pos (fun y _ => sum_row_pos hH y) univ_nonempty
