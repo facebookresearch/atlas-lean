@@ -88,4 +88,30 @@ example : complexityL 2 432 = 10 := complexityL_two_pow_mul_six_pow_eq 1 3 (by d
 example : complexityL 2 559872 = 22 :=
   complexityL_two_pow_mul_six_pow_eq 1 7 (by decide) (by decide)
 
+-- Independently certify the lower endpoint from the six binary exponents of 6^8.
+example : 23 ≤ complexityL 2 1679616 := by
+  have h := logb_two_add_two_le_of_five_powers 1679616 {8, 13, 15, 16, 19, 20}
+    (by decide) (by decide) (by decide) (by decide)
+  have hlog : (20 : ℝ) < Real.logb 2 (1679616 : ℕ) := calc
+    20 = Real.logb 2 ((2 : ℝ) ^ (20 : ℕ)) := by
+      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+      norm_num
+    _ < _ := Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+  have hcost : 22 < complexityL 2 1679616 := by
+    exact_mod_cast (show (22 : ℝ) < (complexityL 2 1679616 : ℝ) by linarith only [h, hlog])
+  exact hcost
+
+-- Three squarings of a concrete three-copy build certify the upper endpoint at 6^8.
+example : complexityL 2 1679616 ≤ 24 := by
+  have six : CanBuild 2 3 6 := CanBuild.base.add (CanBuild.base.mul CanBuild.base)
+  have square := six.mul six
+  have fourth := square.mul square
+  exact complexityL_min_le (fourth.mul fourth)
+
+example : 23 ≤ complexityL 2 1679616 ∧ complexityL 2 1679616 ≤ 24 :=
+  complexityL_two_pow_mul_six_pow_bounds 0 8 (by decide) (by decide)
+
+example : 29 ≤ complexityL 2 80621568 ∧ complexityL 2 80621568 ≤ 30 :=
+  complexityL_two_pow_mul_six_pow_bounds 3 9 (by decide) (by decide)
+
 end MathlibExtTest.NumberTheory.TwoComplexityBinaryExclusions
