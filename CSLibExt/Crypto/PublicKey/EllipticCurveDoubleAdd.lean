@@ -25,7 +25,8 @@ Let `P = (x₁, y₁)` and `Q = (x₂, y₂)` be points of an elliptic curve `y�
 has slope `λ₂ = (y₃ - y₁) / (x₃ - x₁) = -λ₁ - 2 y₁ / (x₃ - x₁)`, so `2P + Q = (P + Q) + P` can be
 computed without `y₃`. Eisenträger, Lauter and Montgomery compute `2P + Q` this way with one field
 multiplication, two squarings and two divisions, where a doubling followed by an addition takes two
-multiplications, three squarings and two divisions.
+multiplications, three squarings and two divisions when both take their generic branch (`2P ≠ 0`
+and `2P ≠ ±Q`).
 
 Points are those of Mathlib's `WeierstrassCurve.Affine.Point`, with its group law, on a curve in
 short normal form (`WeierstrassCurve.IsShortNF`: `a₁ = a₂ = a₃ = 0`, so that the curve is
