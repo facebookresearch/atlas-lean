@@ -12,6 +12,8 @@ i.e. each interaction event happens while both endpoints exist.
 
 **Proposition.** A network history is valid if and only if it contains no blocking loop of any length $k \ge 1$.
 
+## Remarks
+
 **Minimum Flips problem.** Given a duplication forest $F$ and an extant network $G$, find a valid history constructing $G$ with the minimum number of flip edges. Whether this problem is NP-hard or polynomial in general is open; avoiding only 1- and 2-blocking loops can be done optimally in polynomial time, which gives a fast heuristic.
 
 ## Expansion
