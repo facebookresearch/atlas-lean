@@ -10,6 +10,7 @@ module
 
 import MathlibExt.NumberTheory.LucasnomialSum
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt.lucasnomial_succ_eq_sum_lucasPolytopic
 
@@ -135,5 +136,45 @@ example :
   constructor
   · norm_num [c₂, c₃]
   · norm_num [h₂]
+
+open PowerSeries in
+-- For the double root 1 the first three input coefficients are 1, 2 and 3.
+-- Multiplication by (1 - X)^2 leaves coefficient 1 at index 1 and cancels indices 2 and 3.
+example (P : LucasParameters) (hs : P.s = 2) (ht : P.t = -1) :
+    let F := mk (fun n => if n = 0 then 0 else lucasPolytopicNumber P n 1)
+    let Q := ∏ k ∈ Finset.range (1 + 1), (1 - C ((1 : ℝ) ^ (1 - k) * 1 ^ k) * X)
+    coeff 0 (F * Q) = 0 ∧ coeff 1 (F * Q) = 1 ∧
+      coeff 2 (F * Q) = 0 ∧ coeff 3 (F * Q) = 0 := by
+  dsimp only
+  have h₁ := (lucasBracket_zero_one P).2
+  have h₂ : lucasBracket P 2 = 2 := by
+    rw [lucasBracket_add_two P 0]
+    norm_num [hs, h₁, (lucasBracket_zero_one P).1]
+  have h₃ : lucasBracket P 3 = 3 := by
+    rw [lucasBracket_add_two P 1]
+    norm_num [hs, ht, h₂, h₁]
+  have c (n : ℕ) : lucasPolytopicNumber P (n + 1) 1 = lucasBracket P (n + 1) := by
+    rw [lucasPolytopicNumber_succ, lucasnomial_of_le P (by omega : 1 ≤ n + 1),
+      Nat.add_sub_cancel, lucasFactorial_succ P n, lucasFactorial_succ P 0,
+      lucasFactorial_zero, h₁]
+    simp [lucasFactorial_ne_zero]
+  have hQ : (∏ k ∈ Finset.range (1 + 1),
+      (1 - C ((1 : ℝ) ^ (1 - k) * 1 ^ k) * X)) = 1 - C (2 : ℝ) * X + X ^ 2 := by
+    simp only [one_pow, mul_one, map_one, one_mul, Finset.prod_range_succ, Finset.prod_range_zero,
+      map_ofNat]
+    ring
+  have hlin (F : PowerSeries ℝ) (n : ℕ) :
+      coeff n (F * C 2 * X) = if 1 ≤ n then coeff (n - 1) F * 2 else 0 := by
+    rw [← pow_one X, coeff_mul_X_pow']
+    split_ifs <;> simp only [coeff_mul_C]
+  rw [hQ, mul_add, mul_sub, mul_one, ← mul_assoc]
+  simp only [map_add, map_sub, coeff_mul_X_pow', hlin, coeff_mk]
+  norm_num [c 0, c 1, c 2, h₁, h₂, h₃]
+
+open PowerSeries in
+example (P : LucasParameters) (hs : P.s = 2) (ht : P.t = -1) :
+    mk (fun n => if n = 0 then 0 else lucasPolytopicNumber P n 1) * (1 - X) ^ 2 = X := by
+  simpa [Finset.prod_range_succ, pow_two] using
+    lucasPolytopic_generatingFunction P 1 1 (by norm_num [hs]) (by norm_num [ht]) 1
 
 end MathlibExtTest.NumberTheory.LucasnomialSum
