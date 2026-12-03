@@ -12,4 +12,4 @@
 - [Element distinctness on a logarithmic-cost RAM](element-distinctness-log-cost-ram.md)
 - [Characterization of run-length multiplicity encoding](run-length-multiplicity-encoding-eq-iff.md)
 - [Keys and counts in a multiplicity encoding](mem-run-length-multiplicity-encoding-iff.md)
-- [Merge Sort Comparison Bound](merge-sort-comparison-bound.md)
+- [The merge-sort comparison budget](merge-sort-comparison-bound.md)
