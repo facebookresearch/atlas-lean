@@ -12,13 +12,9 @@ public import Mathlib.Algebra.QuadraticDiscriminant
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 import Domains.Biology.Epidemiology.SEIRGlobalStability
 import Domains.Biology.Epidemiology.SISVaccination
-import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Pi
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.RectangularInvariant
 
