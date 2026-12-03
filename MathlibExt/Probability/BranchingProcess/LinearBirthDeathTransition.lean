@@ -37,8 +37,8 @@ and mean `x e^{(b-d)t}`.
   `0 ≤ d`, `0 ≤ t`, `p(x → ·, t)` is a probability law on `ℕ` with mean `x e^{(b-d)t}`.
 * `hasSum_transitionProb_succ`, `transitionProb_zero_right_lt_one`: `∑_{k ≥ 1} p(x → k, t)
   = 1 - p(x → 0, t)`, which is positive for `x ≥ 1`.
-* `extinctionProb_mem_Ico`, `one_sub_extinctionProb_eq_of_ne`: `0 ≤ α(t) < 1` and, for `b ≠ d`,
-  `1 - α(t) = (b - d) e^{(b-d)t} / (b e^{(b-d)t} - d)`.
+* `extinctionProb_mem_Ico`: `0 ≤ α(t) < 1`, from `MathlibExt.Probability.LinearBirthDeath`'s
+  `extinctionProb_nonneg` and `one_sub_extinctionProb_pos`.
 
 ## Scope
 
@@ -77,7 +77,10 @@ noncomputable def transitionProb (b d t : ℝ) : ℕ → ℕ → ℝ
   | 0, y => if y = 0 then 1 else 0
   | x + 1, y => ∑ ij ∈ Finset.antidiagonal y, prob b d t ij.1 * transitionProb b d t x ij.2
 
-/-- From one individual, `p(1 → y, t)` is Kendall's law `prob b d t y`. -/
+/-- **From one individual.** `p(1 → y, t)` is Kendall's law `prob b d t y`.
+
+Source: D. G. Kendall (1948); A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898,
+Materials and methods (the exact law from one cell). -/
 theorem transitionProb_one_left (b d t : ℝ) (y : ℕ) :
     transitionProb b d t 1 y = prob b d t y := by
   simp only [transitionProb, mul_ite, mul_one, mul_zero]
@@ -102,40 +105,15 @@ theorem transitionProb_zero_right (b d t : ℝ) (x : ℕ) :
   | zero => simp [transitionProb]
   | succ x ih => simp [transitionProb, ih, prob, pow_succ, mul_comm]
 
-/-- From one individual, the probability of extinction by time `t` is Kendall's
-`p(1 → 0, t) = α(t)`. -/
+/-- **Extinction from one individual.** The probability of extinction by time `t` from one
+individual is Kendall's `p(1 → 0, t) = α(t)`.
+
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (1). -/
 theorem transitionProb_one_zero (b d t : ℝ) :
     transitionProb b d t 1 0 = extinctionProb b d t := by
   simp [transitionProb_one_left, prob]
 
 variable {b d t : ℝ}
-
-/-- For `0 ≤ b`, `0 ≤ t` and `b ≠ d`, the denominator `b e^{(b-d)t} - d` of Kendall's formulas is
-nonzero: it has the sign of `b - d`. -/
-theorem mul_exp_sub_ne_zero (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
-    b * exp ((b - d) * t) - d ≠ 0 := by
-  rcases lt_or_gt_of_ne h with h | h
-  · have : exp ((b - d) * t) ≤ 1 :=
-      exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
-    nlinarith
-  · have : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
-    nlinarith
-
-/-- For `b ≠ d` (`0 ≤ b`, `0 ≤ t`), Kendall's survival probability is
-`1 - α(t) = (b - d) e^{(b-d)t} / (b e^{(b-d)t} - d)`. -/
-theorem one_sub_extinctionProb_eq_of_ne (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
-    1 - extinctionProb b d t = (b - d) * exp ((b - d) * t) / (b * exp ((b - d) * t) - d) := by
-  have := mul_exp_sub_ne_zero hb ht h
-  simp only [extinctionProb, h, ↓reduceIte]
-  field_simp
-  ring
-
-private lemma one_sub_geomRatio_of_ne (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
-    1 - geomRatio b d t = (b - d) / (b * exp ((b - d) * t) - d) := by
-  have := mul_exp_sub_ne_zero hb ht h
-  simp only [geomRatio, h, ↓reduceIte]
-  field_simp
-  ring
 
 /-- **Kendall's law from one cell, `b ≠ d`.** With `E = e^{(b-d)t}`,
 `p(1 → 0, t) = d (E - 1) / (b E - d)` and
@@ -147,11 +125,11 @@ theorem transitionProb_one_succ_of_ne (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d
     transitionProb b d t 1 0 = d * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) ∧
       transitionProb b d t 1 (n + 1) = (b - d) ^ 2 * exp ((b - d) * t) *
         (b * (exp ((b - d) * t) - 1)) ^ n / (b * exp ((b - d) * t) - d) ^ (n + 2) := by
-  have hD := mul_exp_sub_ne_zero hb ht h
+  have hD := denom_ne hb ht h
   refine ⟨by simp [transitionProb_one_zero, extinctionProb, h], ?_⟩
   rw [transitionProb_one_left]
   simp only [prob]
-  rw [one_sub_extinctionProb_eq_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
+  rw [one_sub_extinctionProb_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
   simp only [geomRatio, h, ↓reduceIte]
   rw [div_pow]
   field_simp
@@ -172,37 +150,14 @@ theorem transitionProb_one_succ_balanced (b t : ℝ) (h : 1 + b * t ≠ 0) (n : 
   field_simp
   ring
 
-/-- Kendall's extinction probability satisfies `0 ≤ α(t) < 1` for `0 ≤ b`, `0 ≤ d`, `0 ≤ t`. -/
+/-- **The extinction probability lies in `[0, 1)`.** Kendall's extinction probability satisfies
+`0 ≤ α(t) < 1` for `0 ≤ b`, `0 ≤ d` and `0 ≤ t`. -/
 theorem extinctionProb_mem_Ico (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
-    0 ≤ extinctionProb b d t ∧ extinctionProb b d t < 1 := by
-  by_cases h : b = d
-  · subst h
-    have h1 : 0 < 1 + b * t := by positivity
-    simp only [extinctionProb, ↓reduceIte]
-    exact ⟨by positivity, (div_lt_one h1).2 (by linarith)⟩
-  · have hα := one_sub_extinctionProb_eq_of_ne hb ht h
-    have hD := mul_exp_sub_ne_zero hb ht h
-    have hE := exp_pos ((b - d) * t)
-    rcases lt_or_gt_of_ne h with h' | h'
-    · have hE1 : exp ((b - d) * t) ≤ 1 :=
-        exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
-      have hneg : b * exp ((b - d) * t) - d < 0 := by nlinarith
-      have hpos : 0 < 1 - extinctionProb b d t := by
-        rw [hα]
-        exact div_pos_of_neg_of_neg (mul_neg_of_neg_of_pos (by linarith) hE) hneg
-      refine ⟨?_, by linarith⟩
-      simp only [extinctionProb, h, ↓reduceIte]
-      exact div_nonneg_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hd (by linarith)) hneg.le
-    · have hE1 : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
-      have hpos' : 0 < b * exp ((b - d) * t) - d := by nlinarith
-      have hpos : 0 < 1 - extinctionProb b d t := by
-        rw [hα]
-        exact div_pos (mul_pos (by linarith) hE) hpos'
-      refine ⟨?_, by linarith⟩
-      simp only [extinctionProb, h, ↓reduceIte]
-      exact div_nonneg (mul_nonneg hd (by linarith)) hpos'.le
+    0 ≤ extinctionProb b d t ∧ extinctionProb b d t < 1 :=
+  ⟨extinctionProb_nonneg hb hd ht, sub_pos.1 (one_sub_extinctionProb_pos hb hd ht)⟩
 
-/-- The transition probabilities are nonnegative. -/
+/-- **The transition probabilities are nonnegative:** `0 ≤ p(x → y, t)` for `0 ≤ b`, `0 ≤ d`
+and `0 ≤ t`. -/
 theorem transitionProb_nonneg (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (x y : ℕ) :
     0 ≤ transitionProb b d t x y := by
   induction x generalizing y with
@@ -210,7 +165,8 @@ theorem transitionProb_nonneg (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (x y 
   | succ x ih =>
     exact Finset.sum_nonneg fun ij _ ↦ mul_nonneg (prob_nonneg hb hd ht _) (ih _)
 
-/-- Extinction by time `t` from `x ≥ 1` individuals is not certain: `p(x → 0, t) < 1`. -/
+/-- **Extinction is not certain at a finite time.** For `0 ≤ b`, `0 ≤ d`, `0 ≤ t` and `x ≥ 1`
+individuals at time `0`, `p(x → 0, t) < 1`. -/
 theorem transitionProb_zero_right_lt_one (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) {x : ℕ}
     (hx : x ≠ 0) : transitionProb b d t x 0 < 1 := by
   obtain ⟨h0, h1⟩ := extinctionProb_mem_Ico hb hd ht
@@ -275,7 +231,10 @@ theorem hasSum_mul_transitionProb (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (
       ring
 
 /-- **Survival from `x` individuals.** `∑_{k ≥ 1} p(x → k, t) = 1 - p(x → 0, t)` for `0 ≤ b`,
-`0 ≤ d`, `0 ≤ t`. -/
+`0 ≤ d`, `0 ≤ t`.
+
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, after Theorem 2
+(summing the spectrum over `k` gives the burden). -/
 theorem hasSum_transitionProb_succ (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (x : ℕ) :
     HasSum (fun k : ℕ ↦ transitionProb b d t x (k + 1)) (1 - transitionProb b d t x 0) := by
   have h := (hasSum_nat_add_iff' 1).2 (hasSum_transitionProb hb hd ht x)

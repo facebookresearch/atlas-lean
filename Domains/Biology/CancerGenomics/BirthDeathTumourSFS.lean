@@ -61,9 +61,11 @@ burden of the cell tree are those of `Domains.Biology.CancerGenomics.BirthDeathT
   are the means of `p(N₀ → ·, t)` and of `p(N₀ → ·, t)` given a positive size.
 * `hasSum_sfsNew`, `hasSum_sfsPre`: summing the spectrum of Theorem 1 over `k ≥ 1` gives the
   burden of Theorem 2, for new and for preexisting mutations.
-* `integral_burden_balanced`, `burdenNew_balanced`, `tendsto_burdenNew_balanced_div`: for
-  balanced rates `b = d` the burden integral is `2 m N₀ ln(1 + b t)` (Eq. (21)), and the
-  conditioned burden per initial cell tends to `2 m ln(1 + b t)` as `N₀ → ∞`.
+* `integral_burden_balanced`, `burdenNew_balanced`, `burdenNew_balanced_eq_conditionedSize`,
+  `tendsto_burdenNew_balanced_div`: for balanced rates `b = d` the burden integral is
+  `2 m N₀ ln(1 + b t)`, the conditioned burden is `2 m Ñ(t) ln(1 + b t)` (Eq. (21), with
+  `N_f = Ñ(t_f)` the expected size given survival), and the conditioned burden per initial cell
+  tends to `2 m ln(1 + b t)` as `N₀ → ∞`.
 * `integral_burden_of_ne`, `burdenNew_one_of_ne`, `tendsto_burdenNew_one_div`: for `b ≠ d` and
   `d > 0` the burden integral in closed form, Eq. (19) for a population started from one cell,
   and its limit `2 m (b / d) ln(b / (b - d))` per cell for `d < b` as `t → ∞`.
@@ -261,14 +263,16 @@ theorem hasSum_sfsPre (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (N₀ : ℕ) 
 
 /-! ### The burden of new mutations in closed form -/
 
-/-- **The burden integral for balanced rates (Eq. (21)).** When the birth and death rates are
-equal, `b = d ≥ 0`, the expected size stays `N(t') = N₀` and `p(1 → 0, u) = b u / (1 + b u)`, so
-for `t ≥ 0`
+/-- **The burden integral for balanced rates.** When the birth and death rates are equal,
+`b = d ≥ 0`, the expected size stays `N(t') = N₀` and `p(1 → 0, u) = b u / (1 + b u)`, so for
+`t ≥ 0`
 `∫_0^t 2 m b N(t') (1 - p(1 → 0, t - t')) dt' = 2 m N₀ ln(1 + b t)`.
 This is the expected burden of mutations newly arising during `[0, t]`, before conditioning on
-survival.
+survival; dividing by the survival probability gives Eq. (21)
+(`burdenNew_balanced_eq_conditionedSize`).
 
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21). -/
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Theorem 2 (Eq. (17))
+and Eq. (21). -/
 theorem integral_burden_balanced (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ : ℕ) :
     ∫ s in (0)..t, 2 * m * b * expectedSize N₀ b b s * (1 - transitionProb b b (t - s) 1 0) =
       2 * m * N₀ * log (1 + b * t) := by
@@ -301,21 +305,41 @@ theorem integral_burden_balanced (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ :
 
 /-- **The conditioned burden for balanced rates.** For `b = d ≥ 0` and `t ≥ 0`, the
 right-hand side of Theorem 2 for new mutations is
-`(1 - (b t / (1 + b t))^{N₀})⁻¹ · 2 m N₀ ln(1 + b t)`.
+`(1 - (b t / (1 + b t))^{N₀})⁻¹ · 2 m N₀ ln(1 + b t)`, the burden integral divided by the
+survival probability `1 - p(N₀ → 0, t)`.
 
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eqs. (17) and (21). -/
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eqs. (1), (17) and
+(21). -/
 theorem burdenNew_balanced (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ : ℕ) :
     burdenNew m b b N₀ t =
       1 / (1 - (b * t / (1 + b * t)) ^ N₀) * (2 * m * N₀ * log (1 + b * t)) := by
   rw [burdenNew, integral_burden_balanced m hb ht, transitionProb_zero_right]
   simp [extinctionProb]
 
-/-- **For many cells the conditioning is negligible (Eq. (21)).** For `b = d ≥ 0` and `t ≥ 0`,
-the conditioned burden of new mutations per initial cell tends to `2 m ln(1 + b t)` as the
-initial (and expected) population size `N₀` tends to infinity:
-`burdenNew m b b N₀ t / N₀ → 2 m ln(1 + b t)`.
+/-- **The burden of new mutations under balanced rates (Eq. (21)).** For `b = d ≥ 0` and `t ≥ 0`,
+the right-hand side of Theorem 2 for new mutations is `2 m Ñ(t) ln(1 + b t)`, where
+`Ñ(t) = N₀ / (1 - (b t / (1 + b t))^{N₀})` is the expected size at time `t` given survival
+(`conditionedSize`). With the source's `N_f = Ñ(t_f)`, the expected size after a treatment of
+length `t_f` conditioned on survival, this is Eq. (21), `E[B^{(new)}] = 2 m N_f ln(1 + b₂ t_f)`,
+exactly.
 
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21) (`N_f` large). -/
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eqs. (17) and (21),
+with `N_f = Ñ(t_f)` as defined after Eq. (12). -/
+theorem burdenNew_balanced_eq_conditionedSize (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ : ℕ) :
+    burdenNew m b b N₀ t = 2 * m * conditionedSize N₀ b b t * log (1 + b * t) := by
+  rw [burdenNew_balanced m hb ht, conditionedSize, expectedSize, transitionProb_zero_right]
+  simp only [extinctionProb, ↓reduceIte, sub_self, zero_mul, exp_zero, mul_one]
+  ring
+
+/-- **The large-population form of Eq. (21).** For `b = d ≥ 0` and `t ≥ 0`, the conditioned
+burden of new mutations per initial cell tends to `2 m ln(1 + b t)` as the initial (and
+unconditioned expected) population size `N₀` tends to infinity:
+`burdenNew m b b N₀ t / N₀ → 2 m ln(1 + b t)`. So for many cells conditioning on survival is
+negligible, and `N_f` in Eq. (21) may be read as the unconditioned size `N₀`, the reading for
+large `N_f` that the roadmap entry for this result gives; Eq. (21) itself holds exactly with
+`N_f = Ñ(t_f)` (`burdenNew_balanced_eq_conditionedSize`).
+
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21). -/
 theorem tendsto_burdenNew_balanced_div (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) :
     Tendsto (fun N₀ : ℕ ↦ burdenNew m b b N₀ t / N₀) atTop (𝓝 (2 * m * log (1 + b * t))) := by
   set q := b * t / (1 + b * t) with hq
@@ -356,9 +380,9 @@ theorem integral_burden_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠
       (fun s ↦ 2 * m * b * N₀ * (b - d) * exp ((b - d) * t) /
         (b * exp ((b - d) * (t - s)) - d)) (uIcc 0 t) := by
     intro s hs
-    have hD := mul_exp_sub_ne_zero hb (hts s hs) hbd
+    have hD := denom_ne hb (hts s hs) hbd
     simp only [expectedSize, transitionProb_one_zero]
-    rw [one_sub_extinctionProb_eq_of_ne hb (hts s hs) hbd,
+    rw [one_sub_extinctionProb_of_ne hb (hts s hs) hbd,
       show (b - d) * t = (b - d) * s + (b - d) * (t - s) by ring, exp_add]
     field_simp
   rw [intervalIntegral.integral_congr heq]
@@ -367,7 +391,7 @@ theorem integral_burden_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠
         (log (b * exp ((b - d) * (t - s)) - d) - (b - d) * (t - s)))
       (2 * m * b * N₀ * (b - d) * exp ((b - d) * t) / (b * exp ((b - d) * (t - s)) - d)) s := by
     intro s hs
-    have hD := mul_exp_sub_ne_zero hb (hts s hs) hbd
+    have hD := denom_ne hb (hts s hs) hbd
     have hlin : HasDerivAt (fun s ↦ (b - d) * (t - s)) ((b - d) * -1) s :=
       ((hasDerivAt_id s).const_sub t).const_mul (b - d)
     have hexp : HasDerivAt (fun s ↦ b * exp ((b - d) * (t - s)) - d)
@@ -380,10 +404,10 @@ theorem integral_burden_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠
   have hint : IntervalIntegrable (fun s ↦ 2 * m * b * N₀ * (b - d) * exp ((b - d) * t) /
       (b * exp ((b - d) * (t - s)) - d)) volume 0 t :=
     (continuousOn_const.div (by fun_prop) fun s hs ↦
-      mul_exp_sub_ne_zero hb (hts s hs) hbd).intervalIntegrable
+      denom_ne hb (hts s hs) hbd).intervalIntegrable
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   have hE := exp_pos ((b - d) * t)
-  have hDt := mul_exp_sub_ne_zero hb ht hbd
+  have hDt := denom_ne hb ht hbd
   have hlog : log (b / (b - d) - exp (-((b - d) * t)) * (d / (b - d))) =
       log (b * exp ((b - d) * t) - d) - (b - d) * t - log (b - d) := by
     rw [show b / (b - d) - exp (-((b - d) * t)) * (d / (b - d)) =
