@@ -15,7 +15,7 @@ section.
 
 ## Depends on
 
-- [Elliptic curve over a scheme](../moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
+- [Elliptic curve over a scheme](../../elliptic-curves/moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
 
 ## Proof depends on
 

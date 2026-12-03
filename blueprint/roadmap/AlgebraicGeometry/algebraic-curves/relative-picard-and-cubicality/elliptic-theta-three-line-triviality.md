@@ -14,7 +14,7 @@ S and is fixed by the identity normalization.
 ## Depends on
 
 - [Cubical structure on a line bundle](../../group-schemes/cubical-structures/cubical-structure.md)
-- [Elliptic curve over a scheme](../moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
+- [Elliptic curve over a scheme](../../elliptic-curves/moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
 
 ## Proof depends on
 

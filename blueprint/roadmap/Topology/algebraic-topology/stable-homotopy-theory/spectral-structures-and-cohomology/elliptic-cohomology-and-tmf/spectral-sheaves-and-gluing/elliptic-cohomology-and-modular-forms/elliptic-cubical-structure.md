@@ -20,8 +20,8 @@ isomorphism.
 
 ## Proof depends on
 
-- [The elliptic theta-three line has a normalized trivialization](../../../../../../../AlgebraicGeometry/elliptic-curves/relative-picard-and-cubicality/elliptic-theta-three-line-triviality.md)
-- [Global functions of a relative elliptic curve](../../../../../../../AlgebraicGeometry/elliptic-curves/relative-picard-and-cubicality/elliptic-global-functions.md)
+- [The elliptic theta-three line has a normalized trivialization](../../../../../../../AlgebraicGeometry/algebraic-curves/relative-picard-and-cubicality/elliptic-theta-three-line-triviality.md)
+- [Global functions of a relative elliptic curve](../../../../../../../AlgebraicGeometry/algebraic-curves/relative-picard-and-cubicality/elliptic-global-functions.md)
 
 ## Sources
 

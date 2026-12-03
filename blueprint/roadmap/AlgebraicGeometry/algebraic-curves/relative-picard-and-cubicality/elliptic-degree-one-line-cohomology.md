@@ -14,7 +14,7 @@ vanishing of h_1; constant dimensions alone would not suffice over a nonreduced 
 
 ## Depends on
 
-- [Elliptic curve over a scheme](../moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
+- [Elliptic curve over a scheme](../../elliptic-curves/moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
 
 ## Sources
 
