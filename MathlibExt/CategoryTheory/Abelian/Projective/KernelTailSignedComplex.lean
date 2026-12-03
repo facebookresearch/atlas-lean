@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.Projective.KernelTailResolution
+public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
 public import MathlibExt.CategoryTheory.Abelian.Projective.Horseshoe
 
 /-!
@@ -34,17 +35,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 local instance : ChainComplex.kernelTailEmbedding.IsRelIff :=
   ComplexShape.instIsRelIffEmbeddingDown'Add 1 1
-
-/-- For `n ∈ ℕ`, the integer cross coefficient of the kernel-tail
-horseshoe differential from degree `n+1` to `n` is
-`ε_n=(-1)^(n+1)`. -/
-def normalizationCrossSign (n : ℕ) : ℤ := (-1) ^ (n + 1)
-
-/-- For `n ∈ ℕ`, the integer cross coefficients
-`ε_n=(-1)^(n+1)` satisfy `ε_(n+1)=-ε_n`. -/
-theorem normalizationCrossSign_succ (n : ℕ) :
-    normalizationCrossSign (n + 1) = -normalizationCrossSign n := by
-  simp only [normalizationCrossSign, pow_succ, mul_neg, mul_one]
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its

@@ -10,12 +10,15 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionSignedNormalization
+public import Mathlib.CategoryTheory.Preadditive.Basic
+public import Mathlib.Tactic.NormNum
+public meta import Lean.Elab.Tactic.Omega
 public import Mathlib.Tactic.Linarith
 
 /-!
 # Triangular normalization scalars
 
+The cross sign `ε_n=(-1)^(n+1)` gives the recurrence `σ₀=1`, `σ_(n+1)=ε_n σ_n`.
 The recursively defined exponent `a_0=0`, `a_(n+1)=a_n+n+1`
 is `n(n+1)/2`. The associated sign `σ_n=(-1)^a_n` is
 self-inverse and gives a scalar automorphism of every object of
@@ -29,9 +32,31 @@ universe u v
 open CategoryTheory CategoryTheory.Preadditive
 namespace CategoryTheory.ProjectiveResolution
 
-/- Proof implementation note.
-The exponent obtained by summing the original kernel-tail cross exponents.
--/
+/-- For `n ∈ ℕ`, the integer cross coefficient of the kernel-tail
+horseshoe differential from degree `n+1` to `n` is
+`ε_n=(-1)^(n+1)`. -/
+def normalizationCrossSign (n : ℕ) : ℤ := (-1) ^ (n + 1)
+
+/-- For `n ∈ ℕ`, the integer cross coefficients
+`ε_n=(-1)^(n+1)` satisfy `ε_(n+1)=-ε_n`. -/
+theorem normalizationCrossSign_succ (n : ℕ) :
+    normalizationCrossSign (n + 1) = -normalizationCrossSign n := by
+  simp only [normalizationCrossSign, pow_succ, mul_neg, mul_one]
+
+/-- The integer normalization signs satisfy `σ₀=1` and
+`σ_(n+1)=(-1)^(n+1) σ_n`, the recurrence imposed by the kernel-tail
+boundary coefficients. -/
+def acyclicResolutionNormalizationSign : ℕ → ℤ
+  | 0 => 1
+  | n + 1 => normalizationCrossSign n * acyclicResolutionNormalizationSign n
+
+/-- The triangular normalization scalar in degree zero is `σ₀=1`. -/
+theorem acyclicResolutionNormalizationSign_zero : acyclicResolutionNormalizationSign 0 = 1 := rfl
+
+/-- The triangular normalization scalar in degree one is `σ₁=-1`. -/
+theorem acyclicResolutionNormalizationSign_one : acyclicResolutionNormalizationSign 1 = -1 := by
+  simp only [acyclicResolutionNormalizationSign, normalizationCrossSign, zero_add, pow_one, mul_one]
+
 
 /-- The normalization exponent is the natural-number sequence
 `a_0=0`, `a_(n+1)=a_n+n+1`, namely the sum of the
@@ -39,10 +64,6 @@ integers from one through `n`. -/
 def acyclicResolutionNormalizationExponent : ℕ → ℕ
   | 0 => 0
   | n + 1 => acyclicResolutionNormalizationExponent n + n + 1
-
-/- Proof implementation note.
-Twice the forced exponent is the literal triangular product.
--/
 
 /-- For each `n ∈ ℕ`, the normalization exponent defined by
 `a₀=0` and `a_(n+1)=a_n+n+1` satisfies `2a_n = n(n+1)`. -/
@@ -54,10 +75,6 @@ theorem acyclicResolutionNormalizationExponent_two_mul (n : ℕ) :
       rw [acyclicResolutionNormalizationExponent]
       nlinarith
 
-/- Proof implementation note.
-The original accumulated exponent is n(n+1)/2.
--/
-
 /-- For each `n ∈ ℕ`, the recursively defined exponent
 `a_0=0`, `a_(n+1)=a_n+n+1` has the closed formula
 `a_n = n(n+1)/2`. -/
@@ -65,10 +82,6 @@ theorem acyclicResolutionNormalizationExponent_eq (n : ℕ) :
     acyclicResolutionNormalizationExponent n = n * (n + 1) / 2 := by
   have h := acyclicResolutionNormalizationExponent_two_mul n
   omega
-
-/- Proof implementation note.
-The recursively proved normalization sign is the triangular sign.
--/
 
 /-- For each `n ∈ ℕ`, the integer scalar of the acyclic-resolution
 normalization is the triangular sign
@@ -88,10 +101,6 @@ theorem acyclicResolutionNormalizationSign_closed (n : ℕ) :
   rw [acyclicResolutionNormalizationExponent_eq] at h
   exact h
 
-/- Proof implementation note.
-The original normalization scalar is its own inverse.
--/
-
 /-- For each `n ∈ ℕ`, the integer normalization scalar
 `σ_n=(-1)^(n(n+1)/2)` satisfies `σ_n²=1`; it is its
 own multiplicative inverse. -/
@@ -99,10 +108,6 @@ theorem acyclicResolutionNormalizationSign_mul_self (n : ℕ) :
     acyclicResolutionNormalizationSign n * acyclicResolutionNormalizationSign n = 1 := by
   rw [acyclicResolutionNormalizationSign_closed, ← mul_pow]
   norm_num
-
-/- Proof implementation note.
-The canonical original scalar correction on any object in a preadditive category.
--/
 
 /-- For an object `X` of a preadditive category `C` and `n ∈ ℕ`,
 the normalization sign `σ_n=(-1)^(n(n+1)/2)` defines an

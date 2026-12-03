@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
+public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionZeroNormalization
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionOneNormalization
 
@@ -31,20 +32,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive
 namespace CategoryTheory.ProjectiveResolution
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasProjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
-
-/-- The integer normalization signs satisfy `σ₀=1` and
-`σ_(n+1)=(-1)^(n+1) σ_n`, the recurrence imposed by the kernel-tail
-boundary coefficients. -/
-def acyclicResolutionNormalizationSign : ℕ → ℤ
-  | 0 => 1
-  | n + 1 => normalizationCrossSign n * acyclicResolutionNormalizationSign n
-
-/-- The triangular normalization scalar in degree zero is `σ₀=1`. -/
-theorem acyclicResolutionNormalizationSign_zero : acyclicResolutionNormalizationSign 0 = 1 := rfl
-
-/-- The triangular normalization scalar in degree one is `σ₁=-1`. -/
-theorem acyclicResolutionNormalizationSign_one : acyclicResolutionNormalizationSign 1 = -1 := by
-  simp only [acyclicResolutionNormalizationSign, normalizationCrossSign, zero_add, pow_one, mul_one]
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`, and
 `F : C → D` additive. Every term of a projective resolution `P`
