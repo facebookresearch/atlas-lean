@@ -61,10 +61,11 @@ example {t : Fin 2 → ℝ} (ht : t ∈ gain31.feasible ![7 / 8, 1 / 8]) : t = !
   obtain ⟨hs, h⟩ := gain31.mem_feasible_iff.1 ht
   exact gain31.timing_unique isUnit_det_gain31 hs mem_timeSimplex_31 h
 
-/-- `3:1`: the closed form `t₀ = 3 q₂ / (q₁ + 2 q₂) = (3/8) / (9/8) = 1/3`. -/
-example : (3 : ℝ) * (1 / 8) / (7 / 8 + 2 * (1 / 8)) = 1 / 3 := by
-  have h := initiation_gain31 (gain31.mem_feasible_iff.2 ⟨mem_timeSimplex_31, stateFreq_31⟩)
-  norm_num at h ⊢
+/-- `3:1`: the closed form `t₀ = 3 q₂ / (q₁ + 2 q₂) = (3/8) / (9/8) = 1/3` for every compatible
+timing. -/
+example {t : Fin 2 → ℝ} (ht : t ∈ gain31.feasible ![7 / 8, 1 / 8]) : t 0 = 1 / 3 := by
+  rw [initiation_gain31 ht]
+  norm_num
 
 /-- `3:1`: `1 ⬝ A⁻¹ q = (sᵀ t)⁻¹ = 3/8`. -/
 example : ∑ k, (gain31.toMatrix⁻¹ *ᵥ ![7 / 8, 1 / 8]) k = 3 / 8 := by
