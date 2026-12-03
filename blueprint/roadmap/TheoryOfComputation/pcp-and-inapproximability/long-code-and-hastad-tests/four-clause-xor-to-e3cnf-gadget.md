@@ -6,7 +6,9 @@ Each linear equation $x_1 \oplus x_2 \oplus x_3 = b$ over three distinct variabl
 
 The four violating assignments of a parity constraint on three bits are pairwise at Hamming distance two, so each is excluded by its own clause, and any assignment falsifies at most the clause excluding it.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The MAX-3SAT objective](../approximability-of-max-3sat/max3-satval.md)
 
