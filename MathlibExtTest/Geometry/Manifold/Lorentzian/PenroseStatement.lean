@@ -17,7 +17,7 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 /-!
 # The statement of Penrose's singularity theorem
 
-`Lorentzian.PenroseSingularityClaim` is the proposition of Penrose's 1965 singularity theorem,
+`PenroseSingularityClaim` is the proposition of Penrose's 1965 singularity theorem,
 stated with the definitions of this library. It is a definition of the claim, not a theorem: no
 proof is given or assumed.
 
@@ -30,7 +30,7 @@ arXiv:1901.03928, §5.6.
 
 ## Main definitions
 
-* `Lorentzian.PenroseSingularityClaim`: for every connected, Hausdorff, second countable smooth
+* `PenroseSingularityClaim`: for every connected, Hausdorff, second countable smooth
   four-manifold `M` with a spacetime structure `S` satisfying the null convergence condition,
   every noncompact Cauchy hypersurface `C ⊆ M`, and every closed trapped surface `ι : N → M` from
   a nonempty compact Hausdorff smooth surface `N`, the spacetime is future null geodesically
@@ -41,7 +41,9 @@ arXiv:1901.03928, §5.6.
 
 open scoped Manifold ContDiff
 
-namespace Lorentzian
+namespace MathlibExtTest.Geometry.Manifold.Lorentzian.PenroseStatement
+
+open _root_.Lorentzian
 
 universe u v
 
@@ -65,4 +67,4 @@ def PenroseSingularityClaim : Prop :=
       S.IsClosedTrappedSurface (𝓡 2) ι →
     S.IsFutureNullGeodesicallyIncomplete
 
-end Lorentzian
+end MathlibExtTest.Geometry.Manifold.Lorentzian.PenroseStatement

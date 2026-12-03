@@ -36,7 +36,8 @@ The geodesic equation `∇_{γ'} γ' = 0` is stated in the weak form used by
 nondegeneracy of `g` the condition says `∇_{γ'} γ' = 0`. In a chart the condition forces the
 velocity to be differentiable (lowering an index with the invertible smooth matrix of `g`), so no
 regularity of the curve beyond differentiability is assumed. Derivatives are taken within the
-parameter set, so a geodesic on `[0, ∞)` has one-sided derivatives at `0`.
+parameter set, so a geodesic on `[0, ∞)` has one-sided derivatives at `0`. The equivalence to the
+classical geodesic equation on intervals is not proved here.
 
 Incompleteness is stated through initial data rather than maximal domains: `M` is future null
 geodesically complete when every future-directed null vector is the initial velocity of a geodesic
@@ -66,9 +67,7 @@ $\nabla$ and let $s \subseteq \mathbb{R}$. A curve $u : \mathbb{R} \to TM$, with
 $\gamma$ ($\gamma(t)$ the base point of $u(t)$), is a geodesic velocity curve on $s$ when for
 every $t \in s$: $\gamma$ has derivative $u(t)$ at $t$ within $s$; and for every vector field
 $W$ on $M$ differentiable at $\gamma(t)$, the function $r \mapsto g(u(r), W(\gamma(r)))$ has
-derivative $g(u(t), \nabla_{u(t)} W)$ at $t$ within $s$. This is the weak form of
-$\nabla_{\gamma'} \gamma' = 0$ (see the module documentation): $\gamma$ is an affinely
-parametrized geodesic on $s$ with velocity $u$.
+derivative $g(u(t), \nabla_{u(t)} W)$ at $t$ within $s$.
 Source: O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (geodesics). -/
 structure IsGeodesicVelocityCurveOn (u : ℝ → TangentBundle I M) (s : Set ℝ) : Prop where
   /-- Velocity link: the base curve has derivative `(u t).snd` at `t`, within `s`. -/
@@ -83,8 +82,7 @@ structure IsGeodesicVelocityCurveOn (u : ℝ → TangentBundle I M) (s : Set ℝ
 incomplete when there are a point $p \in M$ and a future-directed null vector $v \in T_pM$ such
 that no affinely parametrized geodesic $\gamma$ defined for all parameters $t \ge 0$ has
 $\gamma(0) = p$ and $\gamma'(0) = v$; that is, no geodesic velocity curve $u$ on $[0, \infty)$
-has $u(0) = v$. Equivalently (local existence and uniqueness of geodesics), the maximal geodesic
-with initial velocity $v$ is not defined on all of $[0, \infty)$.
+has base point $p$ and velocity $v$ at $0$.
 Source: Witten, arXiv:1901.03928, §4.4 and §5.6 ("at least one null geodesic in M cannot be
 continued in the future to an arbitrarily large value of its affine parameter"). -/
 def IsFutureNullGeodesicallyIncomplete : Prop :=
