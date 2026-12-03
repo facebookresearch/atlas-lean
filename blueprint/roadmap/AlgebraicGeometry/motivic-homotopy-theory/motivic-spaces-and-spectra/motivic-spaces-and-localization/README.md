@@ -25,3 +25,8 @@ The statements below develop motivic spaces and localization.
 - [The stable motivic homotopy category](stable-motivic-homotopy-category.md)
 - [The unstable motivic homotopy category](unstable-motivic-homotopy-category.md)
 - [Unstable motivic bigraded spheres](unstable-motivic-bigraded-sphere.md)
+
+## General-base Nisnevich foundations
+
+- [Finitely presented Nisnevich squares](finitely-presented-nisnevich-square.md)
+- [Nisnevich sheaves and excision on the general smooth site](nisnevich-sheaf-excision-comparison.md)
