@@ -18,3 +18,6 @@ Ordered dictionaries: binary search trees and their balanced variants (AVL, red-
 - [Randomized search trees](randomized-search-trees/README.md)
 - [Locality Theorems for Splay Trees](splay-tree-locality-theorems/README.md)
 - [Search Trees on the Pointer Machine](pointer-machine-search-trees/README.md)
+- [Dynamic optimality via fixed-start offline minima](is-dynamically-optimal-iff-forall-offlin.md)
+- [Serving repeated requests to the root without moves](serves-replicate-nil-of-root.md)
+- [Offline minimum for repeated requests to the root](is-offline-minimum-replicate-iff-cost-eq.md)

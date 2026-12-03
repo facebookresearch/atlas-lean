@@ -38,17 +38,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-
-/-- **Capacity distribution of smooth words ending in their largest letter.** For $n, i \ge 0$,
-$s(n, i; q)$ is the polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs
-over the smooth words of length $n$ whose last letter is $i$ and all of whose letters are at most
-$i$, and $\operatorname{cap}(w)$ is the capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `s(n, i; q)`. -/
-public noncomputable def smoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsBoundedBy (wordsEndingIn (smoothWords n) i) i)
-
 /-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
 natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
 $\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
@@ -182,28 +171,6 @@ public theorem_wanted catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 <
           T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
 
-/-- **Generating function of Catalan words by last letter.** Let $C(x) = \sum_{n \ge 0} C_n x^n$
-be the generating function of the Catalan numbers $C_n$. For every $i \ge 1$, let $a_{n,i}$ be the
-number of Catalan words of length $n$ whose last letter is $i$. Then, as formal power series with
-integer coefficients, $\sum_{n \ge 0} a_{n,i} x^n = x^i C(x)^i$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 3 (`integers-2025-A5-cor-3`). -/
-public theorem_wanted catalanWordsEndingIn_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)) =
-      PowerSeries.X ^ i * PowerSeries.mk (fun n => (catalan n : ℤ)) ^ i
-
-/-- **Number of Catalan words of maximum capacity.** For every $n \ge 4$, let $\mathcal{A}_n$ be
-the set of Catalan words of length $n$. The leading coefficient of the capacity distribution
-$\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ is $2$ if $3$ divides $n$ and $1$
-otherwise; equivalently, exactly two Catalan words of length $n$ have the largest capacity when
-$3 \mid n$, and exactly one does otherwise.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 4 (`integers-2025-A5-cor-4`). -/
-public theorem_wanted catalanWords_capacity_leadingCoeff (n : ℕ) (hn : 4 ≤ n) :
-    (capacityDist (catalanWords n)).leadingCoeff = if 3 ∣ n then 2 else 1
-
 /-- **Subleading coefficient of the capacity distribution of Catalan words.** For every $n \ge 4$,
 let $\mathcal{A}_n$ be the set of Catalan words of length $n$, let $\alpha$ be the degree of its
 capacity distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$, and let $d_n$ be the
@@ -233,57 +200,6 @@ public noncomputable def restrictedSmoothPlateauAreaDist (m j : ℕ) : ℤ[X] :=
       ∀ i k : Fin m, k.val = i.val + 1 →
         w k ≤ w i + 1 ∧ w i ≤ w k + 1 ∧ ¬(w i = 1 ∧ w k = 1)) j)
 
-/-- **Continued-fraction denominators.** Given a power series $B$ in $x$ over $\mathbb{Z}[q]$,
-define power series $K_k$ in $x$ over $\mathbb{Z}[q]$ by $K_0 = 1$, $K_1 = B$ and, for $k \ge 2$,
-$K_k = 1 - q^k x - q^{2k-1} x^2 K_{k-1}^{-1}$. Here $K_{k-1}^{-1}$ is the formal inverse of
-$K_{k-1}$ computed with constant term $1$. It is the true inverse whenever $K_{k-1}$ has constant
-term $1$, which always holds for $k \ge 3$, and for $k = 2$ when $B$ has constant term $1$.
-Lemma 8 takes $B = 1 - qx$ and Lemma 10 takes $B = 1$; the value $K_0$ is unused.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemmas 8 and 10. -/
-public noncomputable def capacityContinuedFractionDen (base : PowerSeries ℤ[X]) :
-    ℕ → PowerSeries ℤ[X]
-  | 0 => 1
-  | 1 => base
-  | k + 2 => 1 - PowerSeries.C (X ^ (k + 2)) * PowerSeries.X -
-      PowerSeries.C (X ^ (2 * k + 3)) * PowerSeries.X ^ 2 *
-        PowerSeries.invOfUnit (capacityContinuedFractionDen base (k + 1)) 1
-
-/-- **Continued-fraction denominators have constant term one.** Let $B$ be a power series in $x$
-over $\mathbb{Z}[q]$ with constant term $1$, and define power series $K_k$ in $x$ over
-$\mathbb{Z}[q]$ by $K_0 = 1$, $K_1 = B$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for
-$k \ge 2$. Then $K_k$ has constant term $1$ for every $k \ge 0$.
-
-Consequently every $K_k$ is invertible as a power series in $x$, and the inverses of $K_{k-1}$
-used to define $K_k$ are genuine inverses.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemmas 8 and 10. -/
-public theorem constantCoeff_capacityContinuedFractionDen (base : PowerSeries ℤ[X])
-    (h : PowerSeries.constantCoeff base = 1) :
-    ∀ k, PowerSeries.constantCoeff (capacityContinuedFractionDen base k) = 1
-  | 0 => by simp [capacityContinuedFractionDen]
-  | 1 => by simpa [capacityContinuedFractionDen] using h
-  | k + 2 => by simp [capacityContinuedFractionDen]
-
-/-- **Continued fraction for smooth words from $j$ to $j$ by area.** Let $t(m, j; q)$ be the area
-distribution of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$ and whose
-consecutive letters differ by at most $1$. Define power series $K_k$ in $x$ over $\mathbb{Z}[q]$ by
-$K_1 = 1 - qx$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for $k \ge 2$; each $K_k$ has constant
-term $1$. Then for every $j \ge 1$, in $\mathbb{Z}[q][[x]]$,
-$$\sum_{m \ge 0} t(m, j; q)\, x^m = \frac{q^j x}{K_j}.$$
-This is Mansour and Shattuck's Lemma 8: $q^j x / K_j$ is the finite continued fraction
-$q^j x / (1 - q^j x - q^{2j-1} x^2 / (1 - q^{j-1} x - \cdots / (1 - q^2 x - q^3 x^2 / (1 - qx))))$,
-and for $j = 1$ it is $qx / (1 - qx)$. The term $m = 0$ vanishes.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 8 (`integers-2025-A5-lem-8`). -/
-public theorem_wanted smoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 ≤ j) :
-    PowerSeries.mk (fun m => smoothPlateauAreaDist m j) =
-      PowerSeries.C (X ^ j) * PowerSeries.X *
-        PowerSeries.invOfUnit
-          (capacityContinuedFractionDen (1 - PowerSeries.C X * PowerSeries.X) j) 1
 
 /-- **Continued fraction for the area series of restricted smooth words.** For $j \ge 1$, let
 $t^*(m, j; q) = \sum_w q^{w_1 + \cdots + w_m}$, the sum over the words $w = w_1 \cdots w_m$ over
@@ -344,20 +260,6 @@ public theorem_wanted smoothMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < 
         ∑ m ∈ Finset.Icc 1 (n - i - 1),
           T ((m * i : ℕ) : ℤ) * toLaurent (smoothMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (smoothPlateauAreaDist m (i - 1)))
-
-/-- **Boundary values of the capacity distributions of smooth words.** For letters $i$, let
-$r(n, i; q)$ be the capacity distribution of the smooth words of length $n$ ending in $i$, and
-$s(n, i; q)$ that of those smooth words of length $n$ ending in $i$ whose largest letter is $i$.
-For $n \ge 1$, $r(n, n; q) = s(n, n; q) = s(n, 1; q) = 1$, and if $n \ge 2$ then
-$r(n, 1; q) = r(n - 1, 1; q) + r(n - 1, 2; q)$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 7 (`integers-2025-A5-lem-7`). -/
-public theorem_wanted smoothCapacityDist_boundary (n : ℕ) (hn : 1 ≤ n) :
-    smoothCapacityDist n n = 1 ∧ smoothMaxEndCapacityDist n n = 1 ∧
-      smoothMaxEndCapacityDist n 1 = 1 ∧
-        (2 ≤ n → smoothCapacityDist n 1 =
-          smoothCapacityDist (n - 1) 1 + smoothCapacityDist (n - 1) 2)
 
 /-- **Generating function of smooth words ending in their largest letter.** For $i \ge 1$, let
 $s(n, i; q)$ be the capacity distribution of the smooth words of length $n$ that end in $i$ and
