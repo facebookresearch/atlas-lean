@@ -113,8 +113,7 @@ theorem sessionReading_dual (a : Logic.CLL.Proposition Atom) :
   | bang _ _ => rfl
   | quest _ _ => rfl
 
-/-- Every proposition in the image of the session reading is a
-well-formed branching type. -/
+/-- Every branching type in the image of the session reading is well formed. -/
 theorem sessionReading_wellFormed {a : Logic.CLL.Proposition Atom}
     {t : SessionTypes.BranchingType (Logic.CLL.Proposition Atom) TwoLabel}
     (h : sessionReading a = some t) : t.WellFormed := by

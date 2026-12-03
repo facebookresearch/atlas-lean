@@ -387,8 +387,10 @@ theorem kummerHom_surjective (p : ℕ) :
   rw [kummerHom_apply_mk a α hα, ← hx]
   exact ofAdd_toAdd x
 
-/-- The first cohomology of the roots-of-unity representation has the
-same cardinal as the Kummer quotient `Δ / Kˣⁿ`. -/
+/-- Kummer theory: for a finite Galois extension `L/K` and a natural number `p`, the first
+cohomology of the Galois group with coefficients in the `p`-th roots of unity of `L` has the same
+`Nat.card` as the quotient of `Δ` by its subgroup of `p`-th powers of elements of `Kˣ`, where `Δ`
+is the subgroup of `Kˣ` of elements that become `p`-th powers in `L`. -/
 theorem natCard_H1_eq_natCard_quotient (p : ℕ) :
     Nat.card (H1 (kummerRep K L p))
       = Nat.card (powerSubgroup K L p ⧸

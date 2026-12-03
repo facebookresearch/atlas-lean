@@ -101,7 +101,9 @@ variable [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → α} {ℓ : Θ
   {μ₀ : Measure α} {μ : Θ → Measure α} {ℓ₀ : α → ℝ}
 
 /-- **The expected log-likelihood of a misspecified model** is `E_{μ₀} ℓ₀ - KL(μ₀ ‖ μ θ)`, where
-`μ₀` is the law of `X 0` and `ℓ₀ - ℓ θ = llr μ₀ (μ θ)` `μ₀`-almost everywhere. -/
+`X 0` is almost everywhere measurable (`hX`) with law `μ₀` (`hlaw`), `μ₀` and `μ θ` are
+probability measures with `μ₀ ≪ μ θ` (`hac`), `ℓ₀` and `ℓ θ` are `μ₀`-integrable (`hint₀`,
+`hint`), and `ℓ₀ - ℓ θ = llr μ₀ (μ θ)` `μ₀`-almost everywhere. -/
 theorem popCrit_eq_integral_sub_toReal_klDiv [IsProbabilityMeasure μ₀] {θ : Θ}
     [IsProbabilityMeasure (μ θ)] (hX : AEMeasurable (X 0) P) (hlaw : P.map (X 0) = μ₀)
     (hint₀ : Integrable ℓ₀ μ₀) (hint : Integrable (ℓ θ) μ₀) (hac : μ₀ ≪ μ θ)
@@ -128,7 +130,8 @@ theorem popCrit_lt_popCrit_iff [IsProbabilityMeasure μ₀] {θ θ' : Θ}
   constructor <;> intro h <;> linarith
 
 /-- **The pseudo-true value is the Kullback–Leibler projection** (abstract form; cf. White 1982,
-§2). Let `μ₀`, the law of `X 0`, be a probability measure with `ℓ₀` integrable, and for
+§2). Let `X 0` be almost everywhere measurable (`hX`) with law `μ₀` (`hlaw`), a probability
+measure with `ℓ₀` integrable, and for
 every `θ ∈ K` let `μ θ` be a probability measure with `μ₀ ≪ μ θ`, `ℓ θ` integrable under `μ₀` and
 `ℓ₀ - ℓ θ = llr μ₀ (μ θ)` `μ₀`-a.e. Then `θstar` is the unique maximizer of the expected
 log-likelihood on `K` if and only if it is the unique minimizer of `θ ↦ KL(μ₀ ‖ μ θ)` on `K`.
@@ -165,12 +168,13 @@ theorem llr_withDensity_densityModel_ae_eq [SigmaFinite ν] {θ : Θ} (hg : Meas
   llr_densityModel_ae_eq (ν := ν) (p := fun o : Option Θ => o.elim g p) (θ₀ := none)
     (θ := some θ) hg hmeas hgpos hpos
 
-/-- **The pseudo-true value is the Kullback–Leibler projection** (density form). Let the true
-law of `X 0` be `ν.withDensity g` with `g` measurable and `ν`-a.e. positive and `log g`
-integrable, and for `θ ∈ K` let `densityModel ν p θ` be a probability measure with `p θ`
-measurable, `ν`-a.e. positive and `log p θ` integrable under the true law. Then `θstar` uniquely
-maximizes the expected log-likelihood `θ ↦ E log p θ (X 0)` on `K` if and only if it uniquely
-minimizes `θ ↦ KL(ν.withDensity g ‖ densityModel ν p θ)` on `K`. -/
+/-- **The pseudo-true value is the Kullback–Leibler projection** (density form). Let `ν` be
+σ-finite and `X 0` a.e. measurable with true law the probability measure `ν.withDensity g`, with
+`g` measurable and `ν`-a.e. positive and `log g` integrable under the true law, and for `θ ∈ K` let
+`densityModel ν p θ` be a probability measure with `p θ` measurable, `ν`-a.e. positive and
+`log p θ` integrable under the true law. Then `θstar` uniquely maximizes the expected
+log-likelihood `θ ↦ E log p θ (X 0)` on `K` if and only if it uniquely minimizes
+`θ ↦ KL(ν.withDensity g ‖ densityModel ν p θ)` on `K`. -/
 theorem isIdentifiedOn_popCrit_iff_isKLProjectionOn_of_density [SigmaFinite ν]
     [IsProbabilityMeasure (ν.withDensity fun x => ENNReal.ofReal (g x))] {K : Set Θ}
     (hg : Measurable g) (hgpos : ∀ᵐ x ∂ν, 0 < g x)
@@ -223,11 +227,11 @@ section FirstOrder
 variable {𝓧 : Type*} [MeasurableSpace 𝓧]
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **The expected score vanishes at an interior maximum of the expected log-likelihood.** If
-`θ₀` is a local maximum of `θ ↦ ∫ ℓ θ dμ`, and on the ball of radius `δ > 0` about `θ₀` the
-function `ℓ · x` has gradient `ψ θ x` with `‖ψ θ x‖ ≤ G x` for an integrable `G`, `ℓ θ` is
-a.e. strongly measurable and `ℓ θ₀` integrable, then `∫ ψ θ₀ dμ = 0`. No model is involved: under
-misspecification this is the estimating equation `E ψ θ* = 0` satisfied by the pseudo-true value. -/
+/-- **The expected score vanishes at an interior maximum of the expected log-likelihood.** Let `E`
+be a finite-dimensional real inner product space. If `θ₀ : E` is a local maximum of
+`θ ↦ ∫ ℓ θ dμ`, and on the ball of radius `δ > 0` about `θ₀` the function `ℓ · x` has gradient
+`ψ θ x` with `‖ψ θ x‖ ≤ G x` for an integrable `G`, `ℓ θ` is a.e. strongly measurable, `ℓ θ₀`
+integrable and `ψ θ₀` a.e. strongly measurable, then `∫ ψ θ₀ dμ = 0`. -/
 theorem integral_eq_zero_of_isLocalMax {μ : Measure 𝓧} {ℓ : E → 𝓧 → ℝ} {ψ : E → 𝓧 → E}
     {θ₀ : E} {δ : ℝ} (hδ : 0 < δ) (hmax : IsLocalMax (fun θ => ∫ x, ℓ θ x ∂μ) θ₀)
     (hgrad : ∀ x, ∀ θ ∈ ball θ₀ δ, HasGradientAt (fun t => ℓ t x) (ψ θ x) θ)
