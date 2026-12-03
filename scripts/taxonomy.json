@@ -13406,6 +13406,7 @@
   "Domains/Biology/PopulationGenetics/SelectionScan/SAFE": {"to": "Biology/detecting-selection", "title": "Localizing the favored mutation in a sweep"},
   "Domains/Biology/PopulationGenetics/SelectionScan/SelectiveSweep": {"to": "Biology/detecting-selection", "title": "Selective sweeps"},
   "Domains/Biology/PopulationGenetics/SocialSelection/Hamilton": {"to": "Biology/population-genetics/selection-theorems-and-social-evolution", "title": "Hamilton's rule"},
+  "Domains/Biology/PopulationGenetics/SplittingTree": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "Domains/Biology/PopulationGenetics/Sprime": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
   "Domains/Biology/PopulationGenetics/StructuredCoalescent": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "Domains/Biology/PopulationGenetics/TreeFStatistics": {"to": "Biology/population-structure/f-statistics", "title": "Outgroup f3 and admixed branches"},
