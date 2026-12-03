@@ -26,7 +26,7 @@ injective. Its image is nonzero and killed by three, and multiplication by two c
 The native derived-Coyoneda comparison identifies it with a nonzero class in `Ext¹(ℤ/3,ℤ)`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
