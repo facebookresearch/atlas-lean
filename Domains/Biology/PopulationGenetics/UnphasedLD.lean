@@ -25,9 +25,9 @@ individual give the nine cell probabilities of Table 2 of Ragsdale and Gravel, *
 Estimation of Linkage Disequilibrium from Unphased Data*, Molecular Biology and Evolution 37
 (2020), 923–932, https://doi.org/10.1093/molbev/msz265. The split weights assign the double
 heterozygote equally to its two possible phases; they do not infer an individual's phase.
-Equation (4) yields a quartic in the nine probabilities. Applying the falling-factorial
-substitution (5) to its monomials, rather than plugging in sample proportions, removes the
-finite-sample bias. The target is gametic `D²`, not the normalized ratio `r²`.
+The display following Burrows' composite covariance (4) gives the homogeneous quartic for `D²`.
+Applying the falling-factorial substitution (5) to its monomials, rather than plugging in sample
+proportions, removes the finite-sample bias. The target is gametic `D²`, not the ratio `r²`.
 -/
 
 @[expose] public section
@@ -40,8 +40,11 @@ open MathlibExt.Biology.PopulationGenetics.Linkage (linkageDiseq sum_four)
 /-- An unphased genotype records only the number of copies of each of the two designated alleles. -/
 abbrev Genotype := Fin 3 × Fin 3
 
-/-- Table 2 under random union of gametes: rows count copies of `A`, columns copies of `B`,
-from zero to two. The central cell receives both possible phases. -/
+/-- Let `(a,b,c,d)` be the frequencies of `AB, Ab, aB, ab`, with `true` denoting `A` or `B`.
+Under random union of gametes the nine cell masses are, row by row,
+`(d², 2cd, c²)`, `(2bd, 2(ad+bc), 2ac)`, `(b², 2ab, a²)`. Rows count copies of `A` and
+columns copies of `B`, both in increasing order `0, 1, 2` (the reverse of Table 2). The middle
+cell includes both orders of both possible phases of the double heterozygote. -/
 noncomputable def genotypeProb (f : Bool × Bool → ℝ) (s : Genotype) : ℝ :=
   let a := f (true, true)
   let b := f (true, false)
@@ -49,7 +52,8 @@ noncomputable def genotypeProb (f : Bool × Bool → ℝ) (s : Genotype) : ℝ :
   let d := f (false, false)
   ![![d^2, 2*c*d, c^2], ![2*b*d, 2*(a*d+b*c), 2*a*c], ![b^2, 2*a*b, a^2]] s.1 s.2
 
-/-- The pair of allele counts observed when two haplotypes are paired. -/
+/-- Pairing haplotypes `h` and `k` gives the unphased observation
+`(b(h₁) + b(k₁), b(h₂) + b(k₂))`, where `b(true) = 1` and `b(false) = 0`. -/
 def observation (h k : Bool × Bool) : Genotype :=
   ((if h.1 then 1 else 0) + (if k.1 then 1 else 0),
    (if h.2 then 1 else 0) + (if k.2 then 1 else 0))
@@ -63,12 +67,14 @@ theorem genotypeProb_eq_sum (f : Bool × Bool → ℝ) (s : Genotype) :
     norm_num [genotypeProb, observation, Fintype.sum_prod_type, Fintype.sum_bool, Prod.ext_iff] <;>
     ring
 
-/-- The fraction of the two allele copies matching the designated allele (`true`) or its
-alternative (`false`). The split weight of a haplotype is the product of the two fractions. -/
+/-- If the designated allele occurs `i ∈ {0,1,2}` times, its fraction is `i/2` for `true`
+and the alternative allele's fraction is `1 − i/2` for `false`. -/
 noncomputable def alleleFraction (a : Bool) (i : Fin 3) : ℝ :=
   if a then (i.val : ℝ) / 2 else 1 - (i.val : ℝ) / 2
 
-/-- The four split-phase weights, as linear forms in the nine indeterminates. -/
+/-- The split weight of haplotype `(h,t)` is the linear form
+`x_ht = ∑_{i,j} u_h(i) u_t(j) X_{ij}` in the nine unphased genotype variables, where
+`u_true(i) = i/2`, `u_false(i) = 1 − i/2`, and `i,j ∈ {0,1,2}`. -/
 noncomputable def splitWeight (h : Bool × Bool) : MvPolynomial Genotype ℝ :=
   ∑ s, C (alleleFraction h.1 s.1 * alleleFraction h.2 s.2) * X s
 
@@ -84,7 +90,8 @@ theorem twice_split_determinant {f : Bool × Bool → ℝ} (hf : ∑ h, f h = 1)
       ring
     _ = _ := by rw [hf]; ring
 
-/-- The quartic in the nine genotype probabilities before the sampling correction. -/
+/-- The squared-LD polynomial in the nine genotype variables is `4 (x_AB x_ab − x_Ab x_aB)²`,
+where each `x_ht` is the linear form `splitWeight (h,t)`. -/
 noncomputable def squaredLDPolynomial : MvPolynomial Genotype ℝ :=
   C 4 * (splitWeight (true, true) * splitWeight (false, false) -
     splitWeight (true, false) * splitWeight (false, true))^2
@@ -97,37 +104,39 @@ theorem squaredLDPolynomial_homogeneous : squaredLDPolynomial.IsHomogeneous 4 :=
   ((((split_linear _).mul (split_linear _)).sub
     ((split_linear _).mul (split_linear _))).pow 2).C_mul 4
 
-/-- For a histogram of `n` individuals, replace each monomial of degree four by the product
-of the cell falling factorials divided by `(n)₄`. No haplotype phase is an input. Only `n ≥ 4`
-has the sampling interpretation; Lean's division by zero returns zero otherwise. -/
+/-- Let `c_α` be the coefficients of `squaredLDPolynomial`, indexed by the genotype exponents `α`.
+The unphased estimator is `∑_α c_α (∏_s (N_s)_{α_s}) / (n)₄`, where `(m)ᵣ` is the falling
+factorial. This estimates `D²` for `n ≥ 4` and `∑_s N_s = n`. The formula is still evaluated when
+the counts do not sum to the separately supplied `n`; for `n < 4` it returns zero. -/
 noncomputable def squaredLDEstimator (n : ℕ) (N : Genotype → ℕ) : ℝ :=
   ∑ α ∈ squaredLDPolynomial.support, squaredLDPolynomial.coeff α *
     ((∏ s, ((N s).descFactorial (α s) : ℝ)) / n.descFactorial 4)
 
-private theorem sum_genotypeProb {f : Bool × Bool → ℝ} (hf : ∑ h, f h = 1) :
+/-- If the four haplotype weights sum to one, the nine genotype weights under random union
+also sum to one: `∑_s genotypeProb f s = 1`. -/
+theorem sum_genotypeProb {f : Bool × Bool → ℝ} (hf : ∑ h, f h = 1) :
     ∑ s, genotypeProb f s = 1 := by
   rw [← one_pow 2, ← hf, sum_four]
   norm_num [Fintype.sum_prod_type, Fin.sum_univ_three, genotypeProb]
   ring
 
-private theorem genotypeProb_nonneg {f : Bool × Bool → ℝ} (hf : ∀ h, 0 ≤ f h) (s : Genotype) :
+/-- Nonnegative haplotype weights give `genotypeProb f s ≥ 0` for each unphased cell `s`;
+this requires neither normalization nor a sample. -/
+theorem genotypeProb_nonneg {f : Bool × Bool → ℝ} (hf : ∀ h, 0 ≤ f h) (s : Genotype) :
     0 ≤ genotypeProb f s := by
   rw [genotypeProb_eq_sum]
   refine sum_nonneg fun h _ => sum_nonneg fun k _ => ?_
   exact ite_nonneg (mul_nonneg (hf h) (hf k)) le_rfl
 
-/-- For `n ≥ 4` independently sampled diploids formed by random union of gametes, the nine
-unphased count probabilities are multinomial. Their expectation of the falling-factorial
-estimator is exactly the squared gametic linkage disequilibrium for every haplotype law,
-including laws with zero cells. The first two conclusions certify that the weights in this
-expectation form a probability distribution. -/
+/-- For a nonnegative haplotype law `f` of total mass one, let `g = genotypeProb f` be the nine
+unphased probabilities under random union of gametes. For `n ≥ 4` independent diploids, the
+expectation of `squaredLDEstimator n N` over the multinomial counts `N` equals `(linkageDiseq f)²`,
+including when some cell probabilities vanish. -/
 theorem unbiased_squaredLD {n : ℕ} (hn : 4 ≤ n) {f : Bool × Bool → ℝ}
-    (hpos : ∀ h, 0 ≤ f h) (hf : ∑ h, f h = 1) :
-    (∀ s, 0 ≤ genotypeProb f s) ∧ (∑ s, genotypeProb f s = 1) ∧
-      ∑ N ∈ piAntidiag univ n, squaredLDEstimator n N * multinomialReal n (genotypeProb f) N =
-        linkageDiseq f ^ 2 := by
+    (_hpos : ∀ h, 0 ≤ f h) (hf : ∑ h, f h = 1) :
+    ∑ N ∈ piAntidiag univ n, squaredLDEstimator n N * multinomialReal n (genotypeProb f) N =
+      linkageDiseq f ^ 2 := by
   have hg := sum_genotypeProb hf
-  refine ⟨genotypeProb_nonneg hpos, hg, ?_⟩
   have deg (α : Genotype →₀ ℕ) (hα : α ∈ squaredLDPolynomial.support) : ∑ s, α s = 4 := by
     rw [squaredLDPolynomial_homogeneous.degree_eq_sum_deg_support hα]
     symm
@@ -145,8 +154,10 @@ theorem unbiased_squaredLD {n : ℕ} (hn : 4 ≤ n) {f : Bool × Bool → ℝ}
 
 open MeasureTheory
 
-/-- In any probability experiment with independent unphased observations of the random-union
-law, applying the estimator to their actual sample counts has expectation `D²`. -/
+/-- For `n ≥ 4` independent unphased observations `X i` with common probability law `ν`,
+suppose its cell masses are `ν {s} = genotypeProb f s` for nonnegative haplotype frequencies `f`
+summing to one. With actual counts `N_s = #{i | X i = s}`, the expectation of
+`squaredLDEstimator n N` is `(linkageDiseq f)²`. -/
 theorem integral_squaredLDEstimator {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {ν : Measure Genotype} [IsProbabilityMeasure ν] {n : ℕ} (hn : 4 ≤ n)
     {X : Fin n → Ω → Genotype} (hlaw : ∀ i, HasLaw (X i) ν P) (hi : iIndepFun X P)
@@ -173,7 +184,7 @@ theorem integral_squaredLDEstimator {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     _ = ∫ N in ↑(piAntidiag univ n : Finset (Genotype → ℕ)),
         squaredLDEstimator n N ∂M.toMeasure := by rw [hrest]
     _ = _ := by
-      rw [setIntegral_finset _ IntegrableOn.finset, ← (unbiased_squaredLD hn hpos hf).2.2]
+      rw [setIntegral_finset _ IntegrableOn.finset, ← unbiased_squaredLD hn hpos hf]
       refine sum_congr rfl fun N _ => ?_
       rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
       simp [M, g, multinomial_apply, ENNReal.toReal_ofReal

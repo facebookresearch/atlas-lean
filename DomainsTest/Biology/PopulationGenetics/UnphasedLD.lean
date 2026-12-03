@@ -41,7 +41,7 @@ example : ∑ N ∈ piAntidiag univ 4, squaredLDEstimator 4 N *
     multinomialReal 4 (genotypeProb coupled) N = 1/16 := by
   have hpos (h : Bool × Bool) : 0 ≤ coupled h := by unfold coupled; split <;> norm_num
   have hsum : ∑ h, coupled h = 1 := by norm_num [coupled, Fintype.sum_prod_type]
-  rw [(unbiased_squaredLD le_rfl hpos hsum).2.2]
+  rw [unbiased_squaredLD le_rfl hpos hsum]
   norm_num [linkageDiseq, coupled]
 
 -- For three individuals Lean's totalized estimator is zero, not unbiased at the coupled law.
@@ -50,10 +50,14 @@ example (N : Genotype → ℕ) : squaredLDEstimator 3 N = 0 ∧ linkageDiseq cou
   · simp [squaredLDEstimator]
   · norm_num [linkageDiseq, coupled]
 
-#print axioms genotypeProb_eq_sum
-#print axioms twice_split_determinant
-#print axioms squaredLDPolynomial_homogeneous
-#print axioms unbiased_squaredLD
-#print axioms integral_squaredLDEstimator
+-- These cell masses form a probability law before any sample size is chosen.
+example : (∀ s, 0 ≤ genotypeProb coupled s) ∧ ∑ s, genotypeProb coupled s = 1 := by
+  constructor
+  · apply genotypeProb_nonneg
+    intro h
+    unfold coupled
+    split <;> norm_num
+  · apply sum_genotypeProb
+    norm_num [coupled, Fintype.sum_prod_type]
 
 end DomainsTest.Biology.PopulationGenetics.UnphasedLD

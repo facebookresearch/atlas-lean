@@ -51,10 +51,10 @@ private theorem shift_factorial_mass (p : ι → ℝ) (y k : ι → ℕ) {m d : 
     exact_mod_cast (Nat.descFactorial_pos.mpr (Nat.le_add_left (k i) (y i))).ne'
   field_simp
 
-/-- The normalized mixed falling-factorial moment of a multinomial histogram is the population
-monomial, even for repeated cells and zero cell probabilities. `k i` is the multiplicity of cell
-`i`, and `d = ∑ i, k i ≤ n`. The sum is the expectation for a probability vector `p`; algebraically
-only its normalization is needed. -/
+/-- Let `kᵢ` be the multiplicity of cell `i`, `d = ∑ᵢ kᵢ ≤ n`, and `(m)ᵣ` the falling factorial.
+For real weights `p` with `∑ᵢ pᵢ = 1`, the normalized mixed factorial moment satisfies
+`∑_{x : ∑ᵢ xᵢ = n} [(∏ᵢ (xᵢ)_{kᵢ}) / (n)_d] multinomialReal(n, p, x) = ∏ᵢ pᵢ^{kᵢ}`.
+For nonnegative `p` this sum is an expectation, including when some cells have zero probability. -/
 theorem sum_descFactorial_div_mul_multinomialReal [DecidableEq ι] {n d : ℕ}
     (k : ι → ℕ) (hk : ∑ i, k i = d) (hd : d ≤ n) {p : ι → ℝ} (hp : ∑ i, p i = 1) :
     ∑ x ∈ piAntidiag univ n, ((∏ i, ((x i).descFactorial (k i) : ℝ)) / n.descFactorial d) *
@@ -102,6 +102,16 @@ private def matchEquiv {d n : ℕ} (s : Fin n → ι) (w : Fin d → ι) :
     subst i
     rfl
 
+/-- The number of embeddings `e : Fin d ↪ Fin n` with `s (e j) = w j` for every position `j`
+is `∏ᵢ (Nᵢ)_{kᵢ}`, where `Nᵢ` counts occurrences of `i` in the sample `s` and `kᵢ` counts them
+in the word `w`. Each cell supplies an ordered choice of `kᵢ` distinct positions. -/
+theorem card_embedding_comp_eq_prod_descFactorial [DecidableEq ι] {n d : ℕ} (s : Fin n → ι)
+    (w : Fin d → ι) :
+    Fintype.card {e : Fin d ↪ Fin n // ∀ j, s (e j) = w j} =
+      ∏ i, (#{j | s j = i}).descFactorial (#{j | w j = i}) := by
+  rw [Fintype.card_congr (matchEquiv s w)]
+  simp [Fintype.card_pi, Fintype.card_subtype]
+
 /-- For a fixed sample, the fraction of ordered draws of distinct individuals matching a word
 `w` is the product of cell falling factorials divided by `n.descFactorial d`, for word length `d`.
 This is a probability when `d ≤ n`; for `d > n` both sides are zero by convention. -/
@@ -110,7 +120,7 @@ theorem fraction_matching_ordered_draws [DecidableEq ι] {n d : ℕ} (s : Fin n 
     (Fintype.card {e : Fin d ↪ Fin n // ∀ j, s (e j) = w j} : ℝ) /
         Fintype.card (Fin d ↪ Fin n) =
       (∏ i, ((#{j | s j = i}).descFactorial (#{j | w j = i}) : ℝ)) / n.descFactorial d := by
-  rw [Fintype.card_congr (matchEquiv s w)]
-  simp [Fintype.card_pi, Fintype.card_subtype]
+  rw [card_embedding_comp_eq_prod_descFactorial]
+  simp
 
 end ProbabilityTheory
