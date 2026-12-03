@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
@@ -21,12 +22,19 @@ import MathlibExt.NumberTheory.ModularForms.QParamProduct
 /-!
 # Two-dissections of reciprocal powers of the Euler product
 
-Splitting the Jacobi theta series by parity gives the two-dissection of `1 / f₁²`; the
-analytic identity on `0 < |q| < 1` transfers to integer formal power series after clearing
-Euler-product denominators. Splitting the square of the theta series gives the two-dissection
-of `1 / f₁⁴`. Squaring and cubing it gives the identities for `1 / f₁⁸` and `1 / f₁¹²`.
+Splitting the Jacobi theta series by parity gives the two-dissection of `1 / f₁²` for complex
+$q$ with $|q| < 1$. The analytic identity on `0 < |q| < 1` transfers to integer formal power
+series after clearing Euler-product denominators. Splitting the square of the theta series
+then gives the two-dissection of `1 / f₁⁴`. Squaring and cubing it gives the identities for
+`1 / f₁⁸` and `1 / f₁¹²`.
 
 ## References
+
+* Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions
+  with Smallest Part Even*, INTEGERS 26 (2026), Article A62, pp. 1–12, Lemma 1, eq. (15), p. 4.
+  https://math.colgate.edu/~integers/aa62/aa62.pdf#page=4
+  The complex q-Pochhammer formula uses the denominator-cleared identity proved below by
+  `analytic_reciprocal_square`.
 
 * S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility Properties for
   Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, pp. 1–9, Lemma 1, eq. (40).
@@ -326,6 +334,42 @@ private lemma analytic_reciprocal_square {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ <
   linear_combination hid
 
 end one_div_f1_pow_four_eight_twelve_two_dissection
+
+open QPochhammer one_div_f1_pow_four_eight_twelve_two_dissection in
+/--
+**2-dissection of the reciprocal square of Euler's product.** Let $q$ be a complex number with
+$|q| < 1$, and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$
+be the raw infinite q-Pochhammer product. Then
+$$\frac{1}{f_1^2} = \frac{f_8^5}{f_2^5 f_{16}^2} + 2q \frac{f_4^2 f_{16}^2}{f_2^5 f_8}.$$
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1.
+-/
+public theorem qPochhammer_two_dissection_inverse_square (q : ℂ) (hq : ‖q‖ < 1) :
+    1 / qPochhammerInfRaw q q ^ 2 =
+      qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
+          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
+            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) +
+        2 * q * qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 *
+            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 /
+          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
+            qPochhammerInfRaw (q ^ 8) (q ^ 8)) := by
+  by_cases hq₀ : q = 0
+  · subst q
+    have hzero : qPochhammerInfRaw 0 0 = 1 := by rw [qPochhammerInfRaw_eq_tprod]; simp
+    simp [hzero]
+  have hnorm (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg q) hq hk
+  have h₂ := hnorm 2 (by decide)
+  have h₄ := hnorm 4 (by decide)
+  have h₈ := hnorm 8 (by decide)
+  have h₁₆ := hnorm 16 (by decide)
+  rw [qPochhammerInfRaw_eq_eulerFunction hq, qPochhammerInfRaw_eq_eulerFunction h₂,
+    qPochhammerInfRaw_eq_eulerFunction h₄, qPochhammerInfRaw_eq_eulerFunction h₈,
+    qPochhammerInfRaw_eq_eulerFunction h₁₆]
+  field_simp [euler_ne hq, euler_ne h₂, euler_ne h₈, euler_ne h₁₆]
+  linear_combination analytic_reciprocal_square hq₀ hq
 
 local notation "𝔣" => qEulerProduct
 
