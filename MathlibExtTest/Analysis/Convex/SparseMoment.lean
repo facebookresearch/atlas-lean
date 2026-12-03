@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.Convex.SparseMomentSDP
 import MathlibExt.Analysis.Convex.SparseMomentAtoms
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Geometry.Convex.Cone.Face.Lattice
 
 /-! Boundary and sign checks on sparse moments, the projection maps and distance epigraph. -/
 
@@ -92,17 +93,17 @@ example : stepMoments {7} 0 = momentCone {7} := (stepMoments_zero_eq_iff _).2 (b
 
 -- The shifted left endpoint is nonzero even though the unshifted curve vanishes at zero.
 example : (fun a : A => if a.val = 1 then (1 : ℝ) else 0) ∈ stepMoments A 1 := by
-  convert shiftedCurve_zero_mem_one A (by decide) using 1
+  convert zero_pow_sub_min'_mem_stepMoments_one A (by decide) using 1
   funext a
   have ha : a.val = 1 ∨ a.val = 3 := by
     simpa only [A, Finset.mem_insert, Finset.mem_singleton] using a.property
   rcases ha with h | h <;> norm_num [h, A]
 
 example : (fun a : A => (1 / 2 : ℝ) ^ (a.val - 1)) ∈ stepMoments A 2 := by
-  simpa [A] using shiftedCurve_interior_mem_two A (by decide) (t := 1 / 2)
+  simpa [A] using pow_sub_min'_mem_stepMoments_two A (by decide) (t := 1 / 2)
     (by constructor <;> norm_num)
 
-example : (fun _ : A => (1 : ℝ)) ∈ stepMoments A 1 := rightEndpoint_mem_one A
+example : (fun _ : A => (1 : ℝ)) ∈ stepMoments A 1 := one_mem_stepMoments_one A
 
 -- Odd degree one requires m₀ ≥ m₁, not just nonnegative entries.
 example : ¬ hausdorffPSD 1 (fun j => if j.val = 0 then 1 else 2) := by
@@ -117,6 +118,40 @@ example : ¬ hausdorffPSD 2 (fun j => if j.val = 2 then 2 else 1) := by
   simp only [hausdorffPSD, even_two, ↓reduceIte] at h
   have bad := h.2.diag_nonneg (i := 0)
   norm_num [Matrix.hankelFin] at bad
+
+-- Two breaks are not a lower bound for each interior atom. At exponents zero and one,
+-- the constant unit density already matches the point mass at the midpoint.
+example : (fun a : ↥({0, 1} : Finset ℕ) => (1 / 2 : ℝ) ^ a.val) ∈ stepMoments {0, 1} 0 := by
+  apply subset_closure
+  refine ⟨fun _ => 1, (mem_stepDensities_zero_iff _).2 ⟨1, zero_le_one, fun _ _ => rfl⟩, ?_⟩
+  funext a
+  rw [densityMoment_const]
+  have ha : a.val = 0 ∨ a.val = 1 := by
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using a.property
+  rcases ha with h | h <;> norm_num [h]
+
+-- Monotonicity alone does not admit a signed density, in either direction.
+example (d : Direction) : (fun _ : ℝ => (-1 : ℝ)) ∉ monotoneDensities d := by
+  intro h
+  have hn := h.1 0 (show (0 : ℝ) ∈ Icc 0 1 by norm_num)
+  norm_num at hn
+
+-- Every lattice face has an extreme carrier; it need not be exhibited as an exposed face.
+example (F : (momentPointedCone A).Face) : IsExtreme ℝ (momentCone A) (F : Set (A → ℝ)) :=
+  F.isFaceOf.isExtreme
+
+-- The original linear-image optimization statement follows by specializing the set theorem.
+example {E ι : Type*} [AddCommMonoid E] [Module ℝ E] [Fintype ι] [DecidableEq ι]
+    (S : Set E) (L : E →ₗ[ℝ] (ι → ℝ)) (p : ι → ℝ) (t : ℝ) :
+    IsLeast ((fun v : ι → ℝ => ∑ i, (v i - p i) ^ 2) '' (L '' S)) t ↔
+      IsLeast {u : ℝ | ∃ x ∈ S, (distancePencil (L x - p) u).PosSemidef} t := by
+  simpa only [Set.exists_mem_image] using isLeast_squaredDistance_iff (L '' S) p t
+
+-- The generalized theorem also applies when there is no feasible point.
+example (p : Unit → ℝ) (t : ℝ) :
+    ¬ IsLeast {u : ℝ | ∃ v ∈ (∅ : Set (Unit → ℝ)), (distancePencil (v - p) u).PosSemidef} t := by
+  rw [← isLeast_squaredDistance_iff, Set.image_empty]
+  exact fun h => h.1
 
 /-- The epigraph includes its boundary but excludes strictly smaller squared distances. -/
 theorem SparseMomentTest.distancePencil_threshold :

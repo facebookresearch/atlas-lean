@@ -16,9 +16,10 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Semidefinite lifts for sparse moments
 
-The consecutive-moment description has two Hankel matrix inequalities. It and the three
-linear maps below are from Rosen, Scholten and Vinzant,
-[arXiv:2012.14467v1](https://arxiv.org/abs/2012.14467v1), Theorem 4.1 and Corollary 4.2.
+The two Hankel inequalities for consecutive moments are due to K. Schmüdgen, *The Moment
+Problem* (2017), Theorems 10.1 and 10.2, as cited in Theorem 4.1 of Rosen, Scholten and
+Vinzant, [arXiv:2012.14467v1](https://arxiv.org/abs/2012.14467v1). Their Corollary 4.2 gives
+the three linear projections below.
 The ordinary and decreasing maps use *shifted* exponents: omitting this shift need not give
 a closed image. The epigraph matrix is the Schur complement description used in §4.
 -/
@@ -78,27 +79,26 @@ theorem distancePencil_posSemidef_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [he, posSemidef_diagonal_iff]
   simp [s, sub_nonneg]
 
-/-- Minimizing squared Euclidean distance on a linear image has exactly the same optimal
-values as minimizing the scalar `t` on the lifted epigraph. In particular, taking `S` to
-be the consecutive Hankel spectrahedron and `L` a moment projection gives an SDP with a
-linear objective. This equivalence does not require or assume existence of a minimizer. -/
-theorem isLeast_squaredDistance_iff {E ι : Type*} [AddCommMonoid E] [Module ℝ E]
-    [Fintype ι] [DecidableEq ι] (S : Set E) (L : E →ₗ[ℝ] (ι → ℝ)) (p : ι → ℝ) (t : ℝ) :
-    IsLeast ((fun v : ι → ℝ => ∑ i, (v i - p i) ^ 2) '' (L '' S)) t ↔
-      IsLeast {u : ℝ | ∃ x ∈ S, (distancePencil (L x - p) u).PosSemidef} t := by
-  let q (x : E) := ∑ i, (L x i - p i) ^ 2
-  have h (x : E) (u : ℝ) : (distancePencil (L x - p) u).PosSemidef ↔ q x ≤ u :=
+/-- Minimizing squared Euclidean distance over a set `T` has exactly the same optimal values as
+minimizing `t` over its lifted epigraph. For `T` the linear image of the consecutive Hankel
+spectrahedron, this gives an SDP with linear objective. No minimizer is assumed to exist. -/
+theorem isLeast_squaredDistance_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (T : Set (ι → ℝ)) (p : ι → ℝ) (t : ℝ) :
+    IsLeast ((fun v : ι → ℝ => ∑ i, (v i - p i) ^ 2) '' T) t ↔
+      IsLeast {u : ℝ | ∃ v ∈ T, (distancePencil (v - p) u).PosSemidef} t := by
+  let q (v : ι → ℝ) := ∑ i, (v i - p i) ^ 2
+  have h (v : ι → ℝ) (u : ℝ) : (distancePencil (v - p) u).PosSemidef ↔ q v ≤ u :=
     distancePencil_posSemidef_iff _ _
   constructor
-  · rintro ⟨⟨_, ⟨x, hx, rfl⟩, rfl⟩, hl⟩
-    refine ⟨⟨x, hx, (h ..).2 le_rfl⟩, ?_⟩
-    rintro u ⟨y, hy, hu⟩
-    have hxy : q x ≤ q y := hl ⟨L y, ⟨y, hy, rfl⟩, rfl⟩
-    exact hxy.trans ((h y u).1 hu)
-  · rintro ⟨⟨x, hx, hu⟩, hl⟩
-    have lb {y : E} (hy : y ∈ S) : t ≤ q y := hl ⟨y, hy, (h ..).2 le_rfl⟩
-    refine ⟨⟨L x, ⟨x, hx, rfl⟩, ((h x t).1 hu).antisymm (lb hx)⟩, ?_⟩
-    rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    exact lb hy
+  · rintro ⟨⟨v, hv, rfl⟩, hl⟩
+    refine ⟨⟨v, hv, (h ..).2 le_rfl⟩, ?_⟩
+    rintro u ⟨w, hw, hu⟩
+    have hvw : q v ≤ q w := hl ⟨w, hw, rfl⟩
+    exact hvw.trans ((h w u).1 hu)
+  · rintro ⟨⟨v, hv, hu⟩, hl⟩
+    have lb {w} (hw : w ∈ T) : t ≤ q w := hl ⟨w, hw, (h ..).2 le_rfl⟩
+    refine ⟨⟨v, hv, ((h v t).1 hu).antisymm (lb hv)⟩, ?_⟩
+    rintro _ ⟨w, hw, rfl⟩
+    exact lb hw
 
 end SparseMoment

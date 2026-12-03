@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Convex.Cone.Closure
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
@@ -28,14 +29,37 @@ namespace SparseMoment
 open MeasureTheory Set
 open scoped Topology
 
+/-- The sparse moment cone bundled with its closure under addition and nonnegative scaling.
+Its faces are the nonempty cone faces of the closed set of moment vectors. -/
+noncomputable def momentPointedCone (A : Finset ℕ) : PointedCone ℝ (A → ℝ) := by
+  let C : PointedCone ℝ (A → ℝ) := {
+    carrier := {v | ∃ μ : Measure ℝ, ∀ a : A,
+      IntegrableOn (fun x : ℝ => x ^ (a : ℕ)) (Icc 0 1) μ ∧
+      v a = ∫ x in Icc 0 1, x ^ (a : ℕ) ∂μ}
+    zero_mem' := ⟨0, fun _ => by simp [IntegrableOn]⟩
+    add_mem' := by
+      rintro v w ⟨μ, hμ⟩ ⟨ν, hν⟩
+      refine ⟨μ + ν, fun a => ⟨(hμ a).1.add_measure (hν a).1, ?_⟩⟩
+      rw [Pi.add_apply, (hμ a).2, (hν a).2, Measure.restrict_add,
+        integral_add_measure (hμ a).1 (hν a).1]
+    smul_mem' := by
+      rintro c v ⟨μ, hμ⟩
+      let w : NNReal := ⟨c.val, c.property⟩
+      refine ⟨w • μ, fun a => ⟨?_, ?_⟩⟩
+      · rw [IntegrableOn, Measure.restrict_smul]
+        exact (hμ a).1.integrable.smul_measure_nnreal
+      · rw [Pi.smul_apply, (hμ a).2, Measure.restrict_smul, integral_smul_nnreal_measure]
+        rfl }
+  exact C.closure
+
 /-- The closed cone of sparse moment vectors of nonnegative Borel measures on `[0,1]`.
 Restricting the integrals to `[0,1]` discards any mass outside it. Requiring all selected
 coordinates to be integrable rules out the default value of a divergent Bochner integral
 without requiring a finite zeroth moment when zero is not selected. -/
-noncomputable def momentCone (A : Finset ℕ) : Set (A → ℝ) :=
-  closure {v | ∃ μ : Measure ℝ, ∀ a : A,
-    IntegrableOn (fun x : ℝ => x ^ (a : ℕ)) (Icc 0 1) μ ∧
-    v a = ∫ x in Icc 0 1, x ^ (a : ℕ) ∂μ}
+noncomputable def momentCone (A : Finset ℕ) : Set (A → ℝ) := momentPointedCone A
+
+@[simp] theorem coe_momentPointedCone (A : Finset ℕ) :
+    (momentPointedCone A : Set (A → ℝ)) = momentCone A := rfl
 
 /-- The `A`-moments of a density, integrated against Lebesgue measure on `[0,1]`. -/
 noncomputable def densityMoment (A : Finset ℕ) (f : ℝ → ℝ) : A → ℝ :=
@@ -66,11 +90,11 @@ def monotoneDensities (d : Direction) : Set (ℝ → ℝ) :=
     | .increasing => MonotoneOn f (Icc 0 1)
     | .decreasing => AntitoneOn f (Icc 0 1)}
 
-/-- The closed cone of sparse moments of all monotone densities in one direction. -/
+/-- The closed cone of sparse moments of nonnegative monotone densities in one direction. -/
 noncomputable def monotoneMoments (A : Finset ℕ) (d : Direction) : Set (A → ℝ) :=
   closure (densityMoment A '' monotoneDensities d)
 
-/-- Moments, up to closure, of monotone step densities in one direction, with a break budget. -/
+/-- Moments of nonnegative monotone step densities with at most `k` breaks, up to closure. -/
 noncomputable def monotoneStepMoments (A : Finset ℕ) (k : ℕ) (d : Direction) : Set (A → ℝ) :=
   closure (densityMoment A '' (stepDensities k ∩ monotoneDensities d))
 

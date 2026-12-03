@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Geometry.Convex.Cone.Face.Lattice
 public import Mathlib.Geometry.Convex.Cone.Simplicial
 public import MathlibExt.Analysis.Convex.SparseMomentSDP
 
@@ -29,13 +29,11 @@ cone up to closure exactly for `k ≥ |A| - 1` (Theorem 1.5 and Corollary 1.12).
 public theorem_wanted stepMoments_eq_momentCone_iff (A : Finset ℕ) (k : ℕ) :
     stepMoments A k = momentCone A ↔ A.card - 1 ≤ k
 
-/-- Each nonempty proper face of the moment cone is simplicial (Corollary 1.9).
-A face is convex and extreme, not merely exposed. The zero face is allowed; the empty
-face, if included by convention, has no rays and is omitted. -/
-public theorem_wanted properFace_isSimplicial (A : Finset ℕ) (F : Set (A → ℝ))
-    (hne : F.Nonempty) (hp : F ≠ momentCone A) (hc : Convex ℝ F)
-    (hf : IsExtreme ℝ (momentCone A) F) :
-    ∃ C : PointedCone ℝ (A → ℝ), (C : Set (A → ℝ)) = F ∧ C.IsSimplicial
+/-- Every proper face of the sparse moment cone is simplicial (Corollary 1.9). The face
+lattice includes the zero face and the whole cone, not the empty set; `F ≠ ⊤` excludes
+only the whole cone. No supporting functional or exposedness is assumed. -/
+public theorem_wanted properFace_isSimplicial (A : Finset ℕ) (F : (momentPointedCone A).Face)
+    (hF : F ≠ ⊤) : F.toPointedCone.IsSimplicial
 
 /-- For each direction separately, monotone step densities fill the cone of all nonnegative
 monotone densities, up to closure, exactly at `k ≥ ⌊|A|/2⌋` (Propositions 2.4–2.5). -/
@@ -44,7 +42,8 @@ public theorem_wanted monotoneStepMoments_eq_monotoneMoments_iff
     monotoneStepMoments A k dir = monotoneMoments A dir ↔ A.card / 2 ≤ k
 
 /-- For consecutive exponents, the two parity-dependent Hankel inequalities characterize
-membership in the moment cone (Theorem 4.1). For degree zero this simply says `0 ≤ m₀`. -/
+membership in the moment cone: K. Schmüdgen, *The Moment Problem* (2017), Theorems 10.1–10.2,
+as cited in Rosen–Scholten–Vinzant, Theorem 4.1. Degree zero reduces to `0 ≤ m₀`. -/
 public theorem_wanted consecutiveMomentCone_eq_psd (d : ℕ) :
     momentCone (Finset.Iic d) = {m | hausdorffPSD d m}
 

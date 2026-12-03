@@ -16,8 +16,8 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 
 Proposition 1.4 of Rosen, Scholten and Vinzant,
 [arXiv:2012.14467v1](https://arxiv.org/abs/2012.14467v1): after subtracting the minimum
-exponent, the endpoint rays need only one break and points on the interior curve need two.
-These are closure results; the approximants are actual nonnegative interval pulses.
+exponent, one breakpoint suffices at either endpoint and two suffice at every interior point.
+These are upper bounds in the closure; the approximants are nonnegative interval pulses.
 -/
 
 public section
@@ -71,7 +71,7 @@ private theorem primitive_deriv (n : ℕ) (t : ℝ) :
 
 /-- An interior point of the shifted moment curve is approximated using only two breakpoints
 (Proposition 1.4). The density is a rescaled pulse on `(t,r]`, with `r` decreasing to `t`. -/
-theorem shiftedCurve_interior_mem_two (A : Finset ℕ) (hA : A.Nonempty) {t : ℝ}
+theorem pow_sub_min'_mem_stepMoments_two (A : Finset ℕ) (hA : A.Nonempty) {t : ℝ}
     (ht : t ∈ Ioo 0 1) : (fun a : A => t ^ (a.val - A.min' hA)) ∈ stepMoments A 2 := by
   let b := A.min' hA
   let f (r : ℝ) := pulse t r ((r - t)⁻¹ * (t ^ b)⁻¹)
@@ -102,7 +102,7 @@ theorem shiftedCurve_interior_mem_two (A : Finset ℕ) (hA : A.Nonempty) {t : �
 
 /-- At the right endpoint a single break suffices. The normalized densities on `(l,1]`
 approach the all-ones moment vector as `l` increases to one (Proposition 1.4). -/
-theorem rightEndpoint_mem_one (A : Finset ℕ) : (fun _ : A => (1 : ℝ)) ∈ stepMoments A 1 := by
+theorem one_mem_stepMoments_one (A : Finset ℕ) : (1 : A → ℝ) ∈ stepMoments A 1 := by
   let f (l : ℝ) := pulse l 1 (1 - l)⁻¹
   apply mem_closure_of_tendsto (f := fun l => densityMoment A (f l)) (b := 𝓝[<] 1)
   · apply tendsto_pi_nhds.mpr
@@ -122,7 +122,7 @@ theorem rightEndpoint_mem_one (A : Finset ℕ) : (fun _ : A => (1 : ℝ)) ∈ st
 
 /-- At zero a pulse on `[0,r]` of height `(min A + 1) / r^(min A + 1)` recovers the shifted
 curve with one breakpoint, even when the unshifted curve vanishes there (Proposition 1.4). -/
-theorem shiftedCurve_zero_mem_one (A : Finset ℕ) (hA : A.Nonempty) :
+theorem zero_pow_sub_min'_mem_stepMoments_one (A : Finset ℕ) (hA : A.Nonempty) :
     (fun a : A => (0 : ℝ) ^ (a.val - A.min' hA)) ∈ stepMoments A 1 := by
   let b := A.min' hA
   let f (r : ℝ) := pulse 0 r (((b : ℝ) + 1) / r ^ (b+1))
