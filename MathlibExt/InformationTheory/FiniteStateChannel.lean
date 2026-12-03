@@ -48,12 +48,15 @@ namespace FiniteStateChannel
 
 variable {α β σ : Type*} (C : FiniteStateChannel α β σ)
 
-/-- The one-step output and next state are conditionally independent given the input and state. -/
+/-- For each input `x` and state `s`, the mass of `(y, t)` under `C.step x s` equals
+`P(Y = y | x, s) * P(S' = t | x, s)`, the product of its output and next-state marginals. -/
 @[expose] public def IsProductForm : Prop :=
   ∀ x s y t, C.step x s (y, t) = ((C.step x s).map Prod.fst) y * ((C.step x s).map Prod.snd) t
 
-/-- Joint law of the output word and the final state, given a fixed input word and starting state.
-At each step the previous final state is passed into the next kernel. -/
+/-- Joint law of the output word and final state for input `x` and starting state `s`.
+At length zero it is a point mass at the empty word paired with `s`. At length `n + 1`,
+sample the block law for the first `n` inputs, then sample `C.step` at the last input and
+that block's final state, append the new output, and keep the new state. -/
 @[expose] public noncomputable def blockFrom (C : FiniteStateChannel α β σ) :
     {n : ℕ} → σ → (Fin n → α) → PMF ((Fin n → β) × σ)
   | 0, s, _ => PMF.pure (Fin.elim0, s)
@@ -147,20 +150,22 @@ variable {n k : ℕ}
     (((C.outputFrom s (code.encode m s)).map fun y => decide (code.decode y s ≠ m)) true).toReal) /
       ((k + 1 : ℕ) : ℝ)
 
-/-- The base-two rate in bits per use; the coding limit uses positive block lengths. -/
+/-- The rate `log₂(k + 1) / n` in bits per use for `k + 1` messages at block length `n`.
+It is zero at `n = 0` by totalized division. -/
 @[expose] public noncomputable def rate (n k : ℕ) : ℝ :=
   Real.logb 2 ((k + 1 : ℕ) : ℝ) / (n : ℝ)
 
-/-- For every tolerance there is a sequence of codes whose rates eventually exceed the target
-minus the tolerance and whose average errors tend to zero. -/
+/-- A positive rate `R` is achievable from state `s` if, for every tolerance `τ > 0`, there is a
+sequence of codes whose block lengths are eventually positive and whose rates are eventually
+strictly above `R - τ`. Their uniform-message average errors from `s` must tend to zero. -/
 @[expose] public def AchievableFrom (s : σ) (R : ℝ) : Prop :=
   0 < R ∧ ∀ τ : ℝ, 0 < τ →
     ∃ (m : ℕ → ℕ) (code : ∀ n, Code α β σ n (m n)),
       (∀ᶠ n in atTop, 0 < n ∧ R - τ < rate n (m n)) ∧
         Tendsto (fun n => C.averageErrorFrom s (code n)) atTop (𝓝 0)
 
-/-- Operational capacity, in bits per use, with zero included when no positive rate is achievable.
-The extended nonnegative supremum does not rely on a convention for unbounded real sets. -/
+/-- The supremum in `ℝ≥0∞` of the positive rates achievable from `C.initial`, in bits per use.
+It is zero if there are no such rates. -/
 @[expose] public noncomputable def capacity : ℝ≥0∞ :=
   ⨆ R : ℝ, ⨆ (_ : C.AchievableFrom C.initial R), ENNReal.ofReal R
 
@@ -209,18 +214,24 @@ public theorem density_probabilities_ne_zero (s : σ) (input : PMF (Fin n → α
     (s : σ) (input : PMF (Fin n → α)) : ℝ :=
   finiteMutualInformation (C.jointFrom s input)
 
-/-- The supremum of mutual information per use over all input laws at block length `n`. -/
+/-- For starting state `s` and block length `n`, the supremum in `ℝ≥0∞` of `I(X; Y) / n`,
+in bits per use, over all input-word laws and their induced joint laws. Each real value is
+embedded by `ENNReal.ofReal`. At `n = 0` the result is zero. -/
 @[expose] public noncomputable def normalizedBlockCapacityFrom [Fintype α] [Fintype β]
     (s : σ) (n : ℕ) : ℝ≥0∞ :=
   ⨆ input : PMF (Fin n → α), ENNReal.ofReal (C.blockMutualInformationFrom s input / (n : ℝ))
 
-/-- Log-likelihood ratio in bits on the support of the joint law. On zero-mass atoms its value
-uses Lean's totalized division and logarithm and does not affect probabilities under this law. -/
+/-- For input law `input` and starting state `s`, the information density at `(x, y)` is
+`log₂(P(Y = y | X = x, s) / P(Y = y))` in bits. It is zero if either mass is zero by
+Lean's totalized division and logarithm. Neither mass is zero on the joint support. -/
 @[expose] public noncomputable def informationDensityFrom (s : σ) (input : PMF (Fin n → α))
     (x : Fin n → α) (y : Fin n → β) : ℝ :=
   Real.logb 2 ((C.outputFrom s x y).toReal / (((C.jointFrom s input).map Prod.snd) y).toReal)
 
-/-- Probability that the normalized information density is more than `γ` from one. -/
+/-- Under the joint input-output law from `s`, the probability of `|i(X; Y) / (n * Cₙ) - 1| > γ`,
+where `i` is the information density in bits and `Cₙ` is `C.normalizedBlockCapacityFrom s n`.
+The quotient is zero when `n = 0` or `Cₙ` is zero or infinite, using `ENNReal.toReal` and
+Lean's totalized division. In these cases the absolute deviation is one. -/
 @[expose] public noncomputable def densityTailFrom [Fintype α] [Fintype β]
     (s : σ) (input : PMF (Fin n → α)) (γ : ℝ) : ℝ := by
   classical
@@ -228,9 +239,11 @@ uses Lean's totalized division and logarithm and does not affect probabilities u
     (γ < |C.informationDensityFrom s input z.1 z.2 /
       ((n : ℝ) * (C.normalizedBlockCapacityFrom s n).toReal) - 1|)) true).toReal
 
-/-- Information stability at the specified initial state. For each tolerance a single consistent
-input process witnesses the limit. The normalizing capacities must eventually be positive and
-finite. -/
+/-- Information stability at `C.initial`. For each `γ > 0`, there must be a single input process
+(allowed to depend on `γ`) with consistent laws for its prefixes across block lengths. Under its
+induced joint input-output laws, the probability of `|i(X; Y) / (n * Cₙ) - 1| > γ` must tend to
+zero. Here `Cₙ` is the supremum of block mutual information per use over all input laws, not
+just the witness law. The normalizers `Cₙ` must eventually be positive and finite. -/
 @[expose] public def InformationStable [Fintype α] [Fintype β] : Prop :=
   (∀ᶠ n in atTop, 0 < C.normalizedBlockCapacityFrom C.initial n ∧
     C.normalizedBlockCapacityFrom C.initial n < ⊤) ∧
