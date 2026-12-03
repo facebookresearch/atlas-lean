@@ -107,6 +107,42 @@ example : toGroupOf noR (monoidWord noR (a * inverseWord a)) = 1 := by
     PresentedGroup.mk _ (FreeGroup.mk (FreeGroup.invRev a.toList)) = 1
   rw [← FreeGroup.inv_mk, map_inv, mul_inv_cancel]
 
+-- The displayed relation kills `a` even after passage to the presented group.
+example : toGroupOf killA (monoidWord killA a) = 1 := by
+  rw [toGroupOf_monoidWord]
+  apply PresentedGroup.one_of_mem
+  exact ⟨a, 1, ⟨rfl, rfl⟩, by rw [map_one, inv_one, mul_one]⟩
+
+-- The interpretation sending `a` to the identity and `b` to a swap satisfies
+-- the displayed group relation and therefore descends to the presented group.
+private def groupAssign (i : Fin 2) : Equiv.Perm (Fin 2) :=
+  if i = 0 then 1 else Equiv.swap 0 1
+
+private theorem killA_groupRelators_eval :
+    ∀ r ∈ groupRelators killA, FreeGroup.lift groupAssign r = 1 := by
+  rintro _ ⟨u, v, ⟨rfl, rfl⟩, rfl⟩
+  have ha : toFreeGroup a = FreeGroup.of (0 : Fin 2) := rfl
+  rw [map_mul, map_inv, map_one, ha, FreeGroup.lift_apply_of]
+  simp [groupAssign]
+
+private def killAGroupModel : GroupOf killA →* Equiv.Perm (Fin 2) :=
+  PresentedGroup.toGroup killA_groupRelators_eval
+
+private theorem killAGroupModel_b :
+    killAGroupModel (toGroupOf killA (monoidWord killA b)) = Equiv.swap 0 1 := by
+  have hb : toFreeGroup b = FreeGroup.of (1 : Fin 2) := rfl
+  rw [toGroupOf_monoidWord, hb]
+  change PresentedGroup.toGroup killA_groupRelators_eval (PresentedGroup.of (1 : Fin 2)) = _
+  rw [PresentedGroup.toGroup.of]
+  simp [groupAssign]
+
+example : toGroupOf killA (monoidWord killA b) ≠ 1 := by
+  intro h
+  have heq := killAGroupModel_b
+  rw [h, map_one] at heq
+  have hzero := congrArg (fun f : Equiv.Perm (Fin 2) ↦ f 0) heq
+  simp at hzero
+
 -- The actual list-input predicate retains both the empty word and a surviving letter.
 example : ¬EncodedWordProblem noR ([], [(1, true)]) := by
   intro h
