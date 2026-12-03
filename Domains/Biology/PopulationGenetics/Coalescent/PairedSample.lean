@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.VariableSFS
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Ring
@@ -26,7 +27,10 @@ or three reach the split. The daughter contribution counts marks below the split
 
 All lengths are in generations. The seven entries of `holdingForm` are *coefficients*
 per unit mutation rate, not finite-rate probabilities. Ancestral holding times need not be
-those of a constant-size population.
+those of a constant-size population. At finite rates `Experiment.observedPMF` gives a joint
+law: zero hits go to the residual, one hit is classified by its descendant copies, and only
+multiple hits are scored by a chosen kernel. `Experiment.observed_firstOrder` proves all seven
+slopes without specifying a finite-rate multiple-hit convention.
 
 Source: P. Sjödin, J. McKenna and M. Jakobsson, “Estimating divergence times from DNA
 sequences”, *Genetics* 217 (2021), iyab008, Theory, Table 2, equations (1)–(2), and Appendix,
@@ -530,10 +534,10 @@ noncomputable def Experiment.multipleMass {Ω : Type*} [MeasurableSpace Ω] (e :
     (P : Measure Ω) (μ : ℝ) : ℝ := mix e.left.survival e.right.survival fun u v =>
       ∫ ω, multiple (μ * e.total u v ω) ∂P
 
-/-- For any scoring of multiple hits, a segregating cell has the same first-order probability
-as its one-hit event. The envelope says only that zero hits are monomorphic and that outcomes
-beyond the counted single hits are contained in the multiple-hit event. It does not prescribe
-any of the seven coefficients. In equation (2), `μ t₁`, `μ ν₁`, `τᵢ = μ E[T₄ᵢ]` etc. multiply
+/-- Squeeze lemma for one scalar function between the single-hit and multiple-hit bounds.
+These bounds alone do not define a joint observation law. For a scoring rule, outcomes
+beyond the counted single hits are contained in the multiple-hit event.
+In equation (2), `μ t₁`, `μ ν₁`, `τᵢ = μ E[T₄ᵢ]` etc. multiply
 these slopes by the common per-generation rate. No independence across sites is needed for
 this one-site marginal; the paper uses site independence for its composite likelihood. -/
 theorem Experiment.pattern_probability_firstOrder {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -585,5 +589,235 @@ theorem Experiment.split_contrast_limit {Ω : Type*} [MeasurableSpace Ω] (P : M
     (∫ ω, e.left.age ω ∂P) (∫ ω, e.right.age ω ∂P) (fun k => ∫ ω, e.T k ω ∂P)]
   apply h''.congr'
   exact .of_forall fun μ => by ring
+
+/-- Given multiple hits, the scorer draws *one* output from a probability mass function on
+seven count patterns and a residual. The kernel may depend measurably on the genealogy and
+on both daughter flags. A family of such kernels can be chosen separately at each rate. -/
+structure Scoring (Ω : Type*) [MeasurableSpace Ω] where
+  allocate : Bool → Bool → Ω → PMF (Option Pattern)
+  measurable : ∀ u v q, Measurable (fun ω => ((allocate u v ω) q).toReal)
+
+/-- Regularity of the primitive durations, not a constraint on cell probabilities. -/
+structure Experiment.Regular {Ω : Type*} [MeasurableSpace Ω] (e : Experiment Ω)
+    (P : Measure Ω) : Prop where
+  left_int : Integrable e.left.age P
+  right_int : Integrable e.right.age P
+  times_int : ∀ k ∈ Finset.Icc 2 4, Integrable (e.T k) P
+  times_meas : ∀ k ∈ Finset.Icc 2 4, Measurable (e.T k)
+  left_meas : Measurable e.left.age
+  right_meas : Measurable e.right.age
+
+private theorem measurable_cell {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} (h : e.Regular P) (u v : Bool) (p : Pattern) : Measurable (e.cell u v p) := by
+  have hl := h.left_meas
+  have hr := h.right_meas
+  have h₂ := h.times_meas 2 (by decide)
+  have h₃ := h.times_meas 3 (by decide)
+  have h₄ := h.times_meas 4 (by decide)
+  unfold Experiment.cell conditional
+  simp only [(four_spectrum _).1, (four_spectrum _).2.1, (four_spectrum _).2.2]
+  cases p <;> cases u <;> cases v <;> dsimp [Pattern.counts, daughter] <;> fun_prop
+
+private theorem measurable_total {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} (h : e.Regular P) (u v : Bool) : Measurable (e.total u v) := by
+  have hl := h.left_meas
+  have hr := h.right_meas
+  have h₂ := h.times_meas 2 (by decide)
+  have h₃ := h.times_meas 3 (by decide)
+  have h₄ := h.times_meas 4 (by decide)
+  cases u <;> cases v <;> unfold Experiment.total <;> dsimp [exposure] <;> fun_prop
+
+/-- The length assigned to each single-hit outcome: a segregating hit is forced to its
+cell, and the unused slots contribute their remaining length to the residual. -/
+noncomputable def Experiment.singleLength {Ω : Type*} (e : Experiment Ω) (u v : Bool)
+    (ω : Ω) : Option Pattern → ℝ
+  | some p => e.cell u v p ω
+  | none => e.total u v ω - ∑ p, e.cell u v p ω
+
+/-- For a fixed genealogy and daughter flags, zero hits go to the residual, one hit follows
+its observed count, and two or more hits are scored once according to `K`. The first two
+terms in the residual distinguish no hit from a single hit that subsampling cannot see. -/
+noncomputable def Experiment.scoreMass {Ω : Type*} [MeasurableSpace Ω] (e : Experiment Ω)
+    (K : Scoring Ω) (μ : ℝ) (u v : Bool) (ω : Ω) (q : Option Pattern) : ℝ :=
+  let x := μ * e.total u v ω
+  (if q = none then Real.exp (-x) else 0) + μ * (e.singleLength u v ω q * Real.exp (-x)) +
+    multiple x * ((K.allocate u v ω) q).toReal
+
+private theorem sum_pmf_real {ι : Type*} [Fintype ι] (a : PMF ι) : ∑ q, (a q).toReal = 1 := by
+  have h := congrArg ENNReal.toReal a.tsum_coe
+  simpa only [tsum_fintype, ENNReal.toReal_sum (fun q _ => a.apply_ne_top q),
+    ENNReal.toReal_one] using h
+
+/-- Each conditional scoring row is a single normalized distribution, not seven unrelated
+marginals. Summing over the cells recovers the Poisson zero/one/multiple partition. -/
+theorem Experiment.sum_scoreMass {Ω : Type*} [MeasurableSpace Ω] (e : Experiment Ω)
+    (K : Scoring Ω) (μ : ℝ) (u v : Bool) (ω : Ω) : ∑ q, e.scoreMass K μ u v ω q = 1 := by
+  have hs : ∑ q, e.singleLength u v ω q = e.total u v ω := by
+    rw [Fintype.sum_option]
+    simp [singleLength]
+  simp only [scoreMass, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
+    sum_pmf_real, hs, mul_one, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  unfold multiple
+  ring
+
+/-- Every conditional score is nonnegative for a nonnegative rate. -/
+theorem Experiment.scoreMass_nonneg {Ω : Type*} [MeasurableSpace Ω] (e : Experiment Ω)
+    (K : Scoring Ω) {μ : ℝ} (hμ : 0 ≤ μ) (u v : Bool) (ω : Ω) (q : Option Pattern) :
+    0 ≤ e.scoreMass K μ u v ω q := by
+  have hs : 0 ≤ e.singleLength u v ω q := by
+    cases q with
+    | none => exact sub_nonneg.mpr (e.sum_cell_le u v ω)
+    | some p => exact e.cell_nonneg u v p ω
+  have hm := (multiple_bounds (μ * e.total u v ω)).1
+  unfold scoreMass
+  split_ifs <;> positivity
+
+private theorem measurable_scoreMass {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} (h : e.Regular P) (K : Scoring Ω) (μ : ℝ) (u v : Bool) (q : Option Pattern) :
+    Measurable (fun ω => e.scoreMass K μ u v ω q) := by
+  have hL := measurable_total h u v
+  have hc := measurable_cell h u v
+  have hK := K.measurable u v q
+  have hs : Measurable (fun ω => e.singleLength u v ω q) := by
+    cases q with
+    | none => exact hL.sub (Finset.measurable_fun_sum _ fun p _ => hc p)
+    | some p => exact hc p
+  dsimp only [Experiment.scoreMass, multiple]
+  split_ifs <;> exact Measurable.add (by fun_prop) (Measurable.mul (by fun_prop) hK)
+
+private theorem unit_integrable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : Measurable f) (hn : ∀ ω, 0 ≤ f ω)
+    (hb : ∀ ω, f ω ≤ 1) : Integrable f P := by
+  apply (integrable_const (μ := P) (1 : ℝ)).mono' hf.aestronglyMeasurable
+  exact ae_of_all _ fun ω => by simpa only [Real.norm_eq_abs, abs_of_nonneg (hn ω)] using hb ω
+
+private theorem integrable_scoreMass {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : Scoring Ω)
+    {μ : ℝ} (hμ : 0 ≤ μ) (u v : Bool) (q : Option Pattern) :
+    Integrable (fun ω => e.scoreMass K μ u v ω q) P := by
+  apply unit_integrable (measurable_scoreMass h K μ u v q)
+    (fun ω => e.scoreMass_nonneg K hμ u v ω q)
+  intro ω
+  rw [← e.sum_scoreMass K μ u v ω]
+  exact Finset.single_le_sum (fun j _ => e.scoreMass_nonneg K hμ u v ω j) (Finset.mem_univ q)
+
+/-- Distribution of the common observed output after drawing the genealogy, the survival
+flags and the score. `none` is a single residual, not a separate residual for each pattern. -/
+noncomputable def Experiment.observed {Ω : Type*} [MeasurableSpace Ω] (e : Experiment Ω)
+    (P : Measure Ω) (K : Scoring Ω) (μ : ℝ) (q : Option Pattern) : ℝ :=
+  mix e.left.survival e.right.survival fun u v => ∫ ω, e.scoreMass K μ u v ω q ∂P
+
+/-- The observed output probabilities are nonnegative. -/
+theorem Experiment.observed_nonneg {Ω : Type*} [MeasurableSpace Ω] (e : Experiment Ω)
+    (P : Measure Ω) (K : Scoring Ω) {μ : ℝ} (hμ : 0 ≤ μ) (q : Option Pattern) :
+    0 ≤ e.observed P K μ q := by
+  apply mix_nonneg e.left.survival.property e.right.survival.property
+  exact fun u v => integral_nonneg fun ω => e.scoreMass_nonneg K hμ u v ω q
+
+/-- The eight disjoint outputs (seven patterns and the residual) exhaust the experiment. -/
+theorem Experiment.sum_observed {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : Scoring Ω)
+    {μ : ℝ} (hμ : 0 ≤ μ) : ∑ q, e.observed P K μ q = 1 := by
+  have hs (u v : Bool) : ∑ q, (∫ ω, e.scoreMass K μ u v ω q ∂P) = 1 := by
+    rw [← integral_finsetSum _ (fun q _ => integrable_scoreMass h K hμ u v q)]
+    simp [e.sum_scoreMass]
+  simp only [observed, mix, Finset.sum_add_distrib, ← Finset.mul_sum, hs]
+  ring
+
+/-- The observed distribution as a mass function on mutually exclusive outcomes. Its values
+are exactly the nonnegative real cell probabilities in `Experiment.observed`. -/
+noncomputable def Experiment.observedPMF {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : Scoring Ω)
+    {μ : ℝ} (hμ : 0 ≤ μ) : PMF (Option Pattern) :=
+  PMF.ofFintype (fun q => ENNReal.ofReal (e.observed P K μ q)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun q _ => e.observed_nonneg P K hμ q),
+      Experiment.sum_observed h K hμ, ENNReal.ofReal_one])
+
+private theorem mix_mono {a b : ℝ} (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Icc 0 1)
+    {f g : Bool → Bool → ℝ} (h : ∀ u v, f u v ≤ g u v) : mix a b f ≤ mix a b g := by
+  have hd := mix_nonneg ha hb (f := fun u v => g u v - f u v) (fun u v => sub_nonneg.mpr (h u v))
+  have he : mix a b (fun u v => g u v - f u v) = mix a b g - mix a b f := by unfold mix; ring
+  linarith
+
+/-- The simultaneous scoring law satisfies the small-rate envelope in each cell: only a
+multiple hit can increase its mass beyond the forced single-hit event. -/
+theorem Experiment.observed_envelope {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : Scoring Ω)
+    {μ : ℝ} (hμ : 0 ≤ μ) (p : Pattern) : e.single P p μ ≤ e.observed P K μ (some p) ∧
+      e.observed P K μ (some p) ≤ e.single P p μ + e.multipleMass P μ := by
+  let s (u v : Bool) (ω : Ω) := μ * (e.cell u v p ω * Real.exp (-(μ * e.total u v ω)))
+  let m (u v : Bool) (ω : Ω) := multiple (μ * e.total u v ω)
+  have hd (u v : Bool) (ω : Ω) : e.scoreMass K μ u v ω (some p) = s u v ω +
+      m u v ω * ((K.allocate u v ω) (some p)).toReal := by simp [scoreMass, singleLength, s, m]
+  have hm₀ (u v : Bool) (ω : Ω) : 0 ≤ m u v ω := (multiple_bounds _).1
+  have hm₁ (u v : Bool) (ω : Ω) : m u v ω ≤ 1 := by
+    have hx := mul_nonneg hμ (e.total_nonneg u v ω)
+    dsimp [m, multiple]
+    exact sub_le_self _ (mul_nonneg (by linarith) (Real.exp_pos _).le)
+  have bounds (u v : Bool) (ω : Ω) : s u v ω ≤ e.scoreMass K μ u v ω (some p) ∧
+      e.scoreMass K μ u v ω (some p) ≤ s u v ω + m u v ω := by
+    rw [hd]
+    have hle := ENNReal.toReal_mono ENNReal.one_ne_top ((K.allocate u v ω).coe_le_one (some p))
+    rw [ENNReal.toReal_one] at hle
+    constructor
+    · exact le_add_of_nonneg_right (mul_nonneg (hm₀ u v ω) ENNReal.toReal_nonneg)
+    · exact add_le_add le_rfl (mul_le_of_le_one_right (hm₀ u v ω) hle)
+  have si (u v : Bool) : Integrable (s u v) P := by
+    have hL := measurable_total h u v
+    have hc := measurable_cell h u v p
+    have hsm : Measurable (s u v) := by dsimp [s]; fun_prop
+    apply unit_integrable hsm
+      (fun ω => mul_nonneg hμ (mul_nonneg (e.cell_nonneg u v p ω) (Real.exp_pos _).le))
+    intro ω
+    apply (bounds u v ω).1.trans
+    rw [← e.sum_scoreMass K μ u v ω]
+    exact Finset.single_le_sum (fun j _ => e.scoreMass_nonneg K hμ u v ω j) (Finset.mem_univ _)
+  have mi (u v : Bool) : Integrable (m u v) P := by
+    have hL := measurable_total h u v
+    exact unit_integrable (by dsimp [m, multiple]; fun_prop) (hm₀ u v) (hm₁ u v)
+  constructor
+  · apply mix_mono e.left.survival.property e.right.survival.property
+    exact fun u v => integral_mono (si u v) (integrable_scoreMass h K hμ u v _) (fun ω =>
+      (bounds u v ω).1)
+  · have hup (u v : Bool) : (∫ ω, e.scoreMass K μ u v ω (some p) ∂P) ≤
+        (∫ ω, s u v ω ∂P) + ∫ ω, m u v ω ∂P := by
+      rw [← integral_add (si u v) (mi u v)]
+      exact integral_mono (integrable_scoreMass h K hμ u v _) ((si u v).add (mi u v))
+        (fun ω => (bounds u v ω).2)
+    apply (mix_mono e.left.survival.property e.right.survival.property hup).trans_eq
+    unfold single multipleMass oneMark mix
+    dsimp [s, m]
+    ring
+
+/-- All seven scored cells of the *same* finite distribution have the slopes of equation (2).
+Multiple-hit allocation may even vary with the rate; no cellwise envelope is assumed. The
+source does not specify how multiple events would be polarized at a finite per-site rate. -/
+theorem Experiment.observed_firstOrder {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : ℝ → Scoring Ω) (p : Pattern) :
+    Tendsto (fun μ => e.observed P (K μ) μ (some p) / μ) (𝓝[>] 0)
+      (𝓝 (holdingForm e.left.survival e.right.survival e.left.time e.right.time
+        (∫ ω, e.left.age ω ∂P) (∫ ω, e.right.age ω ∂P) (fun k => ∫ ω, e.T k ω ∂P) p)) :=
+  e.pattern_probability_firstOrder P h.left_int h.right_int h.times_int h.times_meas
+    h.left_meas h.right_meas p _ (fun μ hμ => Experiment.observed_envelope h (K μ) hμ.le p)
+
+/-- The split-time contrast for observations drawn from the same scoring law. -/
+theorem Experiment.observed_contrast_limit {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : ℝ → Scoring Ω) :
+    let c := fun p μ => e.observed P (K μ) μ (some p)
+    Tendsto (fun μ => ((c .p10 μ - c .p01 μ) / 2 + (c .p20 μ - c .p02 μ) +
+      (c .p21 μ - c .p12 μ) / 2) / μ) (𝓝[>] 0) (𝓝 (e.left.time - e.right.time)) :=
+  e.split_contrast_limit P h.left_int h.right_int h.times_int h.times_meas h.left_meas
+    h.right_meas (fun p μ => e.observed P (K μ) μ (some p))
+    (fun p μ hμ => Experiment.observed_envelope h (K μ) hμ.le p)
+
+/-- Two distinct observed singleton probabilities cannot add to more than one. -/
+theorem Experiment.observed_pair_le_one {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : Scoring Ω)
+    {μ : ℝ} (hμ : 0 ≤ μ) {p q : Option Pattern} (hpq : p ≠ q) :
+    e.observed P K μ p + e.observed P K μ q ≤ 1 := by
+  rw [← Experiment.sum_observed h K hμ]
+  have hsub := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ ({p, q} : Finset _))
+    (fun r _ _ => e.observed_nonneg P K hμ r)
+  simpa [hpq] using hsub
 
 end Domains.Biology.PopulationGenetics.PairedSample

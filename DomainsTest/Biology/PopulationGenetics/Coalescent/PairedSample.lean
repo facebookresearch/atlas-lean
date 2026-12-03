@@ -75,6 +75,62 @@ example : point.law (Measure.dirac ()) 0 none = 1 := by
 
 example : holdingForm 1 1 2 0 0 0 (fun _ => 0) .p10 > 1 := by norm_num [holdingForm]
 
+-- Give every multiple hit to p01. The only segregating single hit in the point tree is p10.
+private noncomputable def toSecond : Scoring Unit where
+  allocate := fun _ _ _ => PMF.pure (some .p01)
+  measurable := by intros; exact measurable_const
+
+private lemma regularPoint : point.Regular (Measure.dirac ()) := by
+  constructor <;> intros <;> dsimp [point] <;> fun_prop
+
+private lemma pointScore (q : Option Pattern) :
+    point.scoreMass toSecond 1 true true () q =
+      (if q = none then Real.exp (-4) else 0) +
+      (if q = some .p10 then 4 * Real.exp (-4) else 0) +
+      (if q = some .p01 then multiple 4 else 0) := by
+  have hu : (Finset.univ : Finset Pattern) = {.p10, .p01, .p20, .p02, .p11, .p21, .p12} := rfl
+  cases q with
+  | none =>
+    norm_num [Experiment.scoreMass, Experiment.singleLength, Experiment.cell, Experiment.total,
+      point, toSecond, PMF.pure_apply, conditional, exposure, daughter, Pattern.counts, hu,
+      (four_spectrum _).1, (four_spectrum _).2.1, (four_spectrum _).2.2]
+  | some p =>
+    cases p <;> norm_num [Experiment.scoreMass, Experiment.singleLength, Experiment.cell,
+      Experiment.total, point, toSecond, PMF.pure_apply, conditional, exposure, daughter,
+      Pattern.counts, (four_spectrum _).1, (four_spectrum _).2.1, (four_spectrum _).2.2]
+
+-- This one rate-one law has a nonzero single-hit cell, a different multiple-hit cell and
+-- a residual consisting solely of zero hits. No multiple-hit mass is counted twice.
+example (q : Option Pattern) : point.observed (Measure.dirac ()) toSecond 1 q =
+    (if q = none then Real.exp (-4) else 0) + (if q = some .p10 then 4 * Real.exp (-4) else 0) +
+    (if q = some .p01 then multiple 4 else 0) := by
+  have hh := pointScore q
+  simpa [Experiment.observed, mix, point] using hh
+
+-- Two copies of the upper envelope are already impossible at rate one: the extra mass
+-- for multiple hits is greater than one half, regardless of the scoring kernel.
+example (K : Scoring Unit) : ¬ (∀ p, point.observed (Measure.dirac ()) K 1 (some p) =
+    point.single (Measure.dirac ()) p 1 + point.multipleMass (Measure.dirac ()) 1) := by
+  intro h
+  have hpq := Experiment.observed_pair_le_one regularPoint K (μ := 1) (by norm_num)
+    (p := some .p01) (q := some .p11) (by decide)
+  rw [h, h] at hpq
+  have hm : point.multipleMass (Measure.dirac ()) 1 = multiple 4 := by
+    norm_num [Experiment.multipleMass, point, mix, Experiment.total, exposure]
+  rw [hm] at hpq
+  have hpos (p : Pattern) : 0 ≤ point.single (Measure.dirac ()) p 1 :=
+    Experiment.law_nonneg (Measure.dirac ()) point regularPoint.left_int regularPoint.right_int
+      regularPoint.times_int regularPoint.times_meas regularPoint.left_meas regularPoint.right_meas
+      (by norm_num) (some p)
+  have he := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 4) 3
+  norm_num [Finset.sum_range_succ, Nat.factorial] at he
+  have hm' : 1/2 < multiple 4 := by
+    rw [multiple, Real.exp_neg, ← div_eq_mul_inv]
+    have hdiv : (1 + 4 : ℝ) / Real.exp 4 < 1/2 :=
+      (div_lt_iff₀ (Real.exp_pos _)).2 (by linarith)
+    linarith
+  linarith [hpos .p01, hpos .p11]
+
 -- Audit the public model and its results, including transitive proof dependencies.
 #print axioms Pattern
 #print axioms Pattern.counts
@@ -117,3 +173,17 @@ example : holdingForm 1 1 2 0 0 0 (fun _ => 0) .p10 > 1 := by norm_num [holdingF
 #print axioms Experiment.pattern_probability_firstOrder
 #print axioms Experiment.split_contrast_limit
 #print axioms instFintypePattern
+#print axioms Scoring
+#print axioms Experiment.Regular
+#print axioms Experiment.singleLength
+#print axioms Experiment.scoreMass
+#print axioms Experiment.sum_scoreMass
+#print axioms Experiment.scoreMass_nonneg
+#print axioms Experiment.observed
+#print axioms Experiment.observed_nonneg
+#print axioms Experiment.sum_observed
+#print axioms Experiment.observedPMF
+#print axioms Experiment.observed_envelope
+#print axioms Experiment.observed_firstOrder
+#print axioms Experiment.observed_contrast_limit
+#print axioms Experiment.observed_pair_le_one
