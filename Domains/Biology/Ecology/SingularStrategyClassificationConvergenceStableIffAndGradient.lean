@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Group.Constructions
 import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -101,21 +102,17 @@ private theorem PD2_eq_fderiv (s : ℝ → ℝ → ℝ)
 
 private theorem PD1_contDiff (s : ℝ → ℝ → ℝ)
     (h : ContDiff ℝ 2 fun p : ℝ × ℝ => s p.1 p.2) : ContDiff ℝ 1 (PD1 s) := by
-  have hF : ContDiff ℝ 1 (fderiv ℝ fun p : ℝ × ℝ => s p.1 p.2) :=
-    h.fderiv_right (by decide)
-  have hEq : PD1 s = fun p : ℝ × ℝ => (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) p) (1, 0) :=
-    funext fun p => PD1_eq_fderiv s h p
+  have hEq : PD1 s = fun p => (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) p) (1, 0) :=
+    funext (PD1_eq_fderiv s h)
   rw [hEq]
-  exact hF.clm_apply (g := fun _ : ℝ × ℝ => (1, 0)) contDiff_const
+  exact (h.contDiff_fderiv_apply (m := 1) (by norm_num)).comp (contDiff_id.prodMk contDiff_const)
 
 private theorem PD2_contDiff (s : ℝ → ℝ → ℝ)
     (h : ContDiff ℝ 2 fun p : ℝ × ℝ => s p.1 p.2) : ContDiff ℝ 1 (PD2 s) := by
-  have hF : ContDiff ℝ 1 (fderiv ℝ fun p : ℝ × ℝ => s p.1 p.2) :=
-    h.fderiv_right (by decide)
-  have hEq : PD2 s = fun p : ℝ × ℝ => (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) p) (0, 1) :=
-    funext fun p => PD2_eq_fderiv s h p
+  have hEq : PD2 s = fun p => (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) p) (0, 1) :=
+    funext (PD2_eq_fderiv s h)
   rw [hEq]
-  exact hF.clm_apply (g := fun _ : ℝ × ℝ => (0, 1)) contDiff_const
+  exact (h.contDiff_fderiv_apply (m := 1) (by norm_num)).comp (contDiff_id.prodMk contDiff_const)
 
 private theorem P1P2_continuous (s : ℝ → ℝ → ℝ)
     (h : ContDiff ℝ 2 fun p : ℝ × ℝ => s p.1 p.2) :
@@ -327,71 +324,47 @@ private theorem deriv2_diagSum_zero (s : ℝ → ℝ → ℝ) (xs : ℝ)
   rw [sxx_eq s xs xs, syy_eq s xs xs]
   exact hadd.deriv
 
-private theorem deriv_eq_fderiv_one (g : ℝ → ℝ) (h : Differentiable ℝ g) (t : ℝ) :
-    deriv g t = (fderiv ℝ g t) 1 :=
-  ((h t).hasFDerivAt.hasDerivAt).deriv
-
-private theorem continuous_deriv_of_contDiff1 (g : ℝ → ℝ) (h : ContDiff ℝ 1 g) :
-    Continuous (deriv g) := by
-  have hEq : deriv g = fun t => (fderiv ℝ g t) 1 :=
-    funext fun t => deriv_eq_fderiv_one _ (h.differentiable one_ne_zero) t
-  rw [hEq]
-  exact (h.continuous_fderiv one_ne_zero).clm_apply continuous_const
-
 private theorem deriv_diagSum_contDiff (s : ℝ → ℝ → ℝ) (xs : ℝ)
     (h : ContDiff ℝ 2 fun p : ℝ × ℝ => s p.1 p.2) :
-    ContDiff ℝ 1 (deriv (diagSum s xs)) := by
-  have hF : ContDiff ℝ 1 (fderiv ℝ (diagSum s xs)) :=
-    (diagSum_contDiff s xs h).fderiv_right (by decide)
-  have hEq : deriv (diagSum s xs) = fun t => (fderiv ℝ (diagSum s xs) t) 1 :=
-    funext fun t => deriv_eq_fderiv_one _ ((diagSum_contDiff s xs h).differentiable two_ne_zero) t
-  rw [hEq]
-  exact hF.clm_apply (g := fun _ : ℝ => (1 : ℝ)) contDiff_const
+    ContDiff ℝ 1 (deriv (diagSum s xs)) :=
+  (diagSum_contDiff s xs h).deriv'
+
+/-- l'Hôpital's rule at `0`: if `f` is `C¹`, `f 0 = 0 = g 0`, `g` has derivative `g' x` at every
+`x`, `g' ≠ 0` near `0`, and `deriv f / g' → L`, then `f / g → L`. -/
+private theorem tendsto_div_of_lhopital_zero {f g g' : ℝ → ℝ} {L : ℝ} (hf : ContDiff ℝ 1 f)
+    (hf0 : f 0 = 0) (hg : ∀ x, HasDerivAt g (g' x) x) (hg0 : g 0 = 0)
+    (hg' : ∀ᶠ x in 𝓝[≠] 0, g' x ≠ 0)
+    (hlim : Tendsto (fun x => deriv f x / g' x) (𝓝[≠] 0) (𝓝 L)) :
+    Tendsto (fun x => f x / g x) (𝓝[≠] 0) (𝓝 L) := by
+  refine HasDerivAt.lhopital_zero_nhdsNE (f' := deriv f) ?_ (Eventually.of_forall hg) hg' ?_ ?_
+    hlim
+  · exact Eventually.of_forall fun x => (hf.differentiable one_ne_zero x).hasDerivAt
+  · have hT := hf.continuous.tendsto 0
+    rw [hf0] at hT
+    exact hT.mono_left nhdsWithin_le_nhds
+  · have hT := (hg 0).continuousAt.tendsto
+    rw [hg0] at hT
+    exact hT.mono_left nhdsWithin_le_nhds
 
 private theorem tendsto_deriv_diagSum_div (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingular s xs) :
     Tendsto (fun t => deriv (diagSum s xs) t / (2 * t)) (𝓝[≠] 0)
       (𝓝 ((deriv (deriv (diagSum s xs)) 0) / 2)) := by
   have hC1 := deriv_diagSum_contDiff s xs h.contDiff
-  have hdiff : Differentiable ℝ (deriv (diagSum s xs)) := hC1.differentiable one_ne_zero
-  refine HasDerivAt.lhopital_zero_nhdsNE (f := deriv (diagSum s xs))
-    (f' := deriv (deriv (diagSum s xs))) (g := fun t => 2 * t) (g' := fun _ => 2) ?_ ?_ ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun x => (hdiff x).hasDerivAt
-  · exact Eventually.of_forall fun x => ((hasDerivAt_id' x).const_mul 2).congr_deriv (mul_one 2)
-  · exact Eventually.of_forall fun _ => two_ne_zero
-  · have hT : Tendsto (deriv (diagSum s xs)) (𝓝 0) (𝓝 (deriv (diagSum s xs) 0)) :=
-      hC1.continuous.continuousAt
-    rw [deriv_diagSum_zero s xs h] at hT
-    exact hT.mono_left nhdsWithin_le_nhds
-  · have hT : Tendsto (fun t : ℝ => 2 * t) (𝓝 (0 : ℝ)) (𝓝 ((2 : ℝ) * 0)) :=
-      (continuous_const.mul continuous_id).continuousAt
-    rw [mul_zero] at hT
-    exact hT.mono_left nhdsWithin_le_nhds
-  · have hT : Tendsto (deriv (deriv (diagSum s xs))) (𝓝 (0 : ℝ))
-        (𝓝 (deriv (deriv (diagSum s xs)) 0)) :=
-      (continuous_deriv_of_contDiff1 _ hC1).continuousAt
-    exact (hT.div_const 2).mono_left nhdsWithin_le_nhds
+  refine tendsto_div_of_lhopital_zero hC1 (deriv_diagSum_zero s xs h)
+    (fun x => ((hasDerivAt_id' x).const_mul 2).congr_deriv (mul_one 2)) (mul_zero 2)
+    (Eventually.of_forall fun _ => two_ne_zero) ?_
+  exact (hC1.continuous_deriv_one.continuousAt.div_const 2).tendsto.mono_left
+    nhdsWithin_le_nhds
 
 private theorem tendsto_diagSum_div (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingular s xs) :
     Tendsto (fun t => diagSum s xs t / (t * t)) (𝓝[≠] 0)
       (𝓝 ((deriv (deriv (diagSum s xs)) 0) / 2)) := by
-  have hC2 := diagSum_contDiff s xs h.contDiff
-  have hdiff : Differentiable ℝ (diagSum s xs) := hC2.differentiable two_ne_zero
-  refine HasDerivAt.lhopital_zero_nhdsNE (f := diagSum s xs) (f' := deriv (diagSum s xs))
-    (g := fun t => t * t) (g' := fun t => 2 * t) ?_ ?_ ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun x => (hdiff x).hasDerivAt
-  · exact Eventually.of_forall fun x =>
-      ((hasDerivAt_id' x).mul (hasDerivAt_id' x)).congr_deriv (by ring)
-  · filter_upwards [self_mem_nhdsWithin] with x hx
-    have hx0 : x ≠ 0 := by simpa using hx
-    exact mul_ne_zero two_ne_zero hx0
-  · have hT : Tendsto (diagSum s xs) (𝓝 0) (𝓝 (diagSum s xs 0)) := hC2.continuous.continuousAt
-    rw [diagSum_zero s xs h] at hT
-    exact hT.mono_left nhdsWithin_le_nhds
-  · have hT : Tendsto (fun t : ℝ => t * t) (𝓝 (0 : ℝ)) (𝓝 ((0 : ℝ) * 0)) :=
-      (continuous_id.mul continuous_id).continuousAt
-    rw [mul_zero] at hT
-    exact hT.mono_left nhdsWithin_le_nhds
-  · exact tendsto_deriv_diagSum_div s xs h
+  refine tendsto_div_of_lhopital_zero ((diagSum_contDiff s xs h.contDiff).of_le one_le_two)
+    (diagSum_zero s xs h) (fun x => ((hasDerivAt_id' x).mul (hasDerivAt_id' x)).congr_deriv
+      (by ring)) (mul_zero 0) ?_ (tendsto_deriv_diagSum_div s xs h)
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  have hx0 : x ≠ 0 := by simpa using hx
+  exact mul_ne_zero two_ne_zero hx0
 
 private theorem tendsto_diagSum_div_neg (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingular s xs) :
     Tendsto (fun t => diagSum s xs t / (t * t)) (𝓝[≠] 0) (𝓝 (-sxy s xs xs)) := by

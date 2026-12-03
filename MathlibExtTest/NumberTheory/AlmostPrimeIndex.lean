@@ -45,4 +45,44 @@ example : ¬ Summable fun n : almostPrimeIndexSet 1 [] => (1 : ℝ) / n := by
   rw [h]
   exact summable_subtype_iff_indicator.not.mpr not_summable_one_div_on_primes
 
+-- The smallest positive factor count may be fixed in either position.
+-- At innermost index 2, the chains are 2 → 3 → 9 and 2 → 6 → 13, respectively.
+private theorem nth_two_factor_at_two : Nat.nth (Nat.IsAlmostPrime 2) 2 = 9 := by
+  have h : Nat.count (Nat.IsAlmostPrime 2) 9 = 2 := by decide +kernel
+  simpa only [h] using Nat.nth_count (by decide +kernel : Nat.IsAlmostPrime 2 9)
+
+private theorem nth_two_factor_at_one : Nat.nth (Nat.IsAlmostPrime 2) 1 = 6 := by
+  have h : Nat.count (Nat.IsAlmostPrime 2) 6 = 1 := by decide +kernel
+  simpa only [h] using Nat.nth_count (by decide +kernel : Nat.IsAlmostPrime 2 6)
+
+example : 9 ∈ almostPrimeIndexSet 2 [1, 1] := by
+  exact ⟨3, ⟨2, Nat.prime_two.isAlmostPrime_one, by decide,
+    one_factor_eq_prime ▸ Nat.nth_prime_one_eq_three.symm⟩, by decide, nth_two_factor_at_two.symm⟩
+
+example : 13 ∈ almostPrimeIndexSet 1 [2, 1] := by
+  refine ⟨6, ⟨2, Nat.prime_two.isAlmostPrime_one, by decide, nth_two_factor_at_one.symm⟩,
+    by decide, ?_⟩
+  rw [one_factor_eq_prime]
+  have h : Nat.count Nat.Prime 13 = 5 := by decide +kernel
+  simpa only [h] using (Nat.nth_count (by decide : Nat.Prime 13)).symm
+
+-- A fixed positive outer index is not interchangeable with the inner index.
+example : 9 ∉ almostPrimeIndexSet 1 [2, 1] := by
+  rintro ⟨i, -, hi, he⟩
+  rw [one_factor_eq_prime] at he
+  have hp : Nat.Prime 9 := he ▸ Nat.prime_nth_prime _
+  exact (by decide : ¬ Nat.Prime 9) hp
+
+open Asymptotics Filter in
+example {j : ℕ} (hj : 1 ≤ j) :
+    (fun k : ℕ => ∑' n : almostPrimeIndexSet 1 [j, k], (1 : ℝ) / n)
+      =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2) :=
+  tsum_inv_almostPrimeIndexSet_triple_isBigO le_rfl hj
+
+open Asymptotics Filter in
+example {j : ℕ} (hj : 1 ≤ j) :
+    (fun k : ℕ => ∑' n : almostPrimeIndexSet j [1, k], (1 : ℝ) / n)
+      =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2) :=
+  tsum_inv_almostPrimeIndexSet_triple_isBigO hj le_rfl
+
 end MetaMathlibExt.AlmostPrimeIndex

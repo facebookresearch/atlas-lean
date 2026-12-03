@@ -27,7 +27,7 @@ This prior is defined only when $0 \le p_{T_i} \le 1$ for every $i$, that is, $0
 
 ## Depends on
 
-- [Random-effects model of stratified LD-score regression](../stratified-ld-score-regression/model.md)
+- [Random-effects model of stratified LD-score regression](../ld-score-regression-and-summary-statistics/stratified-ld-score-regression/model.md)
 
 ## Expansion
 

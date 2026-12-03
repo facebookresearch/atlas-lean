@@ -94,30 +94,20 @@ theorem isTransitiveDAG_transClosure (D : Digraph V) (hD : D.IsAcyclic) :
   irrefl := fun x h => hD x h
   trans := fun _ _ _ hab hbc => Relation.TransGen.trans hab hbc
 
-/-- The transitive closure of a DAG is again a DAG: a reachability cycle in
-the closure collapses to a reachability cycle in the original digraph. -/
-theorem isAcyclic_transClosure (D : Digraph V) (hD : D.IsAcyclic) :
-    (transClosure D).IsAcyclic := by
-  have collapse : ∀ a b, Relation.TransGen (transClosure D).Adj a b →
-      Relation.TransGen D.Adj a b := by
-    intro a b hab
-    induction hab with
-    | single h => exact h
-    | tail _ hbc ih => exact Relation.TransGen.trans ih hbc
-  intro x h
-  exact hD x (collapse x x h)
-
 /-- A transitive DAG is a DAG: a reachability cycle would compose (by
 transitivity) to a loop, contradicting irreflexivity. -/
 theorem isAcyclic_of_isTransitiveDAG (D : Digraph V) (hD : IsTransitiveDAG D) :
     D.IsAcyclic := by
-  have collapse : ∀ a b, Relation.TransGen D.Adj a b → D.Adj a b := by
-    intro a b hab
-    induction hab with
-    | single h => exact h
-    | tail _ hbc ih => exact hD.trans _ _ _ ih hbc
+  have : IsTrans V D.Adj := ⟨hD.trans⟩
   intro x h
-  exact hD.irrefl x (collapse x x h)
+  rw [Relation.transGen_eq_self] at h
+  exact hD.irrefl x h
+
+/-- The transitive closure of a DAG is again a DAG: a reachability cycle in
+the closure collapses to a reachability cycle in the original digraph. -/
+theorem isAcyclic_transClosure (D : Digraph V) (hD : D.IsAcyclic) :
+    (transClosure D).IsAcyclic :=
+  isAcyclic_of_isTransitiveDAG (transClosure D) (isTransitiveDAG_transClosure D hD)
 
 /-- The reachability relation of a transitive DAG: `x` reaches `y` iff they are
 equal or joined by an arc. This is the relation underlying `toPartialOrder`,
@@ -407,6 +397,16 @@ private theorem exists_valid_pathCover (D : Digraph V) [Fintype V] :
     rw [Finset.mem_powerset]
     exact Finset.subset_univ _
 
+open Classical in
+/-- Once some path cover exists, `minPathCoverSize` is the least size among the
+path covers. -/
+private theorem minPathCoverSize_eq_inf' (D : Digraph V) [Fintype V]
+    (h : (Finset.univ.powerset.powerset.filter fun P => IsPathCover D P).Nonempty) :
+    minPathCoverSize D =
+      (Finset.univ.powerset.powerset.filter fun P => IsPathCover D P).inf' h
+        fun P => P.card :=
+  dite_eq_left h
+
 /-- A path cover bounds `minPathCoverSize` from above. -/
 theorem minPathCoverSize_le_card (D : Digraph V) [Fintype V]
     {P : Finset (Finset V)}
@@ -417,12 +417,7 @@ theorem minPathCoverSize_le_card (D : Digraph V) [Fintype V]
   have hmem' : P ∈ (Finset.univ.powerset.powerset.filter
       fun P => IsPathCover D P) :=
     Finset.mem_filter.mpr ⟨hmem, hP⟩
-  unfold minPathCoverSize
-  change (if h : ((Finset.univ.powerset.powerset.filter
-      fun P => IsPathCover D P)).Nonempty
-    then ((Finset.univ.powerset.powerset.filter
-      fun P => IsPathCover D P)).inf' h fun P => P.card else 0) ≤ P.card
-  rw [dite_eq_left ⟨P, hmem'⟩]
+  rw [minPathCoverSize_eq_inf' D ⟨P, hmem'⟩]
   exact Finset.inf'_le _ hmem'
 
 /-- Some path cover attains `minPathCoverSize`. -/
@@ -436,12 +431,7 @@ theorem exists_isPathCover_card_eq_minPathCoverSize (D : Digraph V) [Fintype V] 
   obtain ⟨P, hPmem, hPeq⟩ := Finset.exists_mem_eq_inf' hne fun P => P.card
   obtain ⟨-, hP⟩ := Finset.mem_filter.mp hPmem
   refine ⟨P, hP, ?_⟩
-  unfold minPathCoverSize
-  change P.card = (if h : ((Finset.univ.powerset.powerset.filter
-      fun P => IsPathCover D P)).Nonempty
-    then ((Finset.univ.powerset.powerset.filter
-      fun P => IsPathCover D P)).inf' h fun P => P.card else 0)
-  rw [dite_eq_left hne]
+  rw [minPathCoverSize_eq_inf' D hne]
   exact hPeq.symm
 
 /-- The easy direction: a largest antichain is smaller than every path cover. -/

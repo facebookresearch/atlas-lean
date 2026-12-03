@@ -11,3 +11,7 @@
 - [Gross-substitutes valuations are submodular](gross-substitutes-valuations-are-submodular.md)
 - [The LOS greedy mechanism is truthful and √m-approximate](the-los-greedy-mechanism-is-truthful-and-m-approximate.md)
 - [Kelso–Crawford ascending auction and existence of Walrasian equilibria under gross substitutes](kelso-crawford-ascending-auction-and-existence-of-walrasian-equilibria-under-gro.md)
+- [Primal feasibility](mem-primal-feasible-iff.md)
+- [Primal objective evaluation](primal-objective-eq-welfare.md)
+- [Dual feasibility](mem-dual-feasible-iff.md)
+- [Dual objective evaluation](dual-objective-eq.md)
