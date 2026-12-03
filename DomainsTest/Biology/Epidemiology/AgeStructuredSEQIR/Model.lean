@@ -14,11 +14,11 @@ import Domains.Biology.Epidemiology.AgeStructuredSEQIR.Model
 # Tests for the age-structured SEQIR model
 
 The disease-free steady state and the disease-free solution (non-vacuity of `IsSteadyState` and
-`IsSolution`), and the recovered fraction of a steady state; closed forms of the profiles for
-`k₁ ≡ 1`; for constant mortality `μ = 1`, homogeneous mixing `k₁ ≡ 1`, `k₂ ≡ 12` and unit rates,
-the values `𝓡₁ = 2`, `𝓡₂ = 2 / 3`, `R₀ = 8 / 3`, the functional `F(h) = 8 / (3 (1 + h))`, an
-explicit endemic steady state at its root `h = 5 / 3 = μ (R₀ - 1)`, and the hypotheses of
-`basic_reproduction_number` holding together.
+`IsSolution`), and the recovered fraction of the disease-free steady state; closed forms of the
+profiles for `k₁ ≡ 1`; for constant mortality `μ = 1`, homogeneous mixing `k₁ ≡ 1`, `k₂ ≡ 12`
+and unit rates, the values `𝓡₁ = 2`, `𝓡₂ = 2 / 3`, `R₀ = 8 / 3`, the functional
+`F(h) = 8 / (3 (1 + h))`, an explicit endemic steady state at its root `h = 5 / 3 = μ (R₀ - 1)`,
+and the hypotheses of `basic_reproduction_number` holding together.
 -/
 
 open MeasureTheory Set Filter Real
@@ -73,7 +73,8 @@ theorem lyapunovFunctional_diseaseFree (p : Rates) (U k₂ : ℝ → ℝ) (t : �
     lyapunovFunctional p U k₂ (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) t = 0 := by
   simp [lyapunovFunctional]
 
-/-- The recovered fraction of the disease-free steady state is `0` and does not change. -/
+/-- The recovered fraction `1 - s - e - q - i` of the disease-free steady state has derivative `0`
+at every age `a > 0`, by `IsSteadyState.hasDerivAt_recovered`. -/
 theorem recovered_diseaseFree (p : Rates) (U k₁ k₂ : ℝ → ℝ) {a : ℝ} (ha : 0 < a) :
     HasDerivAt (fun a => 1 - (fun _ => (1 : ℝ)) a - (fun _ => (0 : ℝ)) a - (fun _ => (0 : ℝ)) a -
       (fun _ => (0 : ℝ)) a) 0 a := by
@@ -81,12 +82,12 @@ theorem recovered_diseaseFree (p : Rates) (U k₁ k₂ : ℝ → ℝ) {a : ℝ} 
 
 /-! ### Closed forms of the profiles -/
 
-/-- With `k₁ ≡ 1`, the susceptible fraction is `e^{-h a}`. -/
+/-- With `k₁ ≡ 1`, `susceptibleProfile` is `e^{-h a}`. -/
 theorem susceptibleProfile_one (h a : ℝ) :
     susceptibleProfile (fun _ => 1) h a = exp (-(h * a)) := by
   simp [susceptibleProfile, mul_comm]
 
-/-- With `k₁ ≡ 1` and `h = 0`, the exposed fraction is `(1 - e^{-(μ₁ + q₁) a}) / (μ₁ + q₁)` when
+/-- With `k₁ ≡ 1` and `h = 0`, `exposedProfile` is `(1 - e^{-(μ₁ + q₁) a}) / (μ₁ + q₁)` when
 `μ₁ + q₁ ≠ 0`. -/
 theorem exposedProfile_one (p : Rates) (hc : p.μ₁ + p.q₁ ≠ 0) (a : ℝ) :
     exposedProfile p (fun _ => 1) 0 a = (1 - exp (-((p.μ₁ + p.q₁) * a))) / (p.μ₁ + p.q₁) := by
@@ -130,8 +131,9 @@ theorem reproductionFunctional_unitRates {h : ℝ} (hh : 0 ≤ h) :
   field_simp
   norm_num [unitRates]
 
-/-- With unit rates, `μ = 1` and `κ = 12`, the profiles of `h = 5 / 3 = μ (R₀ - 1)` form an
-endemic steady state: `F(5 / 3) = 1`, `i ≥ 0` and `i` is not identically zero. -/
+/-- With unit rates, `μ = 1` and `κ = 12`, the profiles of the level `h = 5 / 3 = μ (R₀ - 1)`, the
+root of `F(h) = 1`, form a steady state whose infectious fraction is nonnegative on `[0, ∞)` and
+not identically zero there (an endemic steady state). -/
 theorem endemic_unitRates :
     IsSteadyState unitRates (fun a => 1 * exp (-(1 * a))) (fun _ => 1) (fun _ => 12)
       (susceptibleProfile (fun _ => 1) (5 / 3))
