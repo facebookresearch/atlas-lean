@@ -66,10 +66,11 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_bolus)
 
 namespace Domains.Biology.Biophysics.ThresholdBolusDosing
 
-/-- **Threshold pharmacodynamic effect.** The piecewise-linear drug effect `γ(u)` at
-concentration `u`, with lower threshold `θlo` (the minimum effective concentration `θ̲`), upper
-threshold `θhi` (the maximum effective concentration `θ̄`) and slope `q`: it is `0` if `u < θlo`,
-otherwise `q * (u - θlo)` if `u < θhi`, and otherwise the maximal effect `q * (θhi - θlo)`.
+/-- **Threshold pharmacodynamic effect.** The piecewise-linear (hybrid) drug effect $\gamma(u)$
+at concentration $u$, with lower threshold `θlo` ($\underline\theta$, the minimum effective
+concentration), upper threshold `θhi` ($\overline\theta$, the maximum effective concentration)
+and slope $q$: it is $0$ if $u < \underline\theta$, otherwise $q (u - \underline\theta)$ if
+$u < \overline\theta$, and otherwise the maximal effect $q (\overline\theta - \underline\theta)$.
 
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
@@ -77,11 +78,12 @@ tumor growth using hybrid systems*, Cancer Informatics 11 (2012), 41–60, Eq. (
 noncomputable def thresholdEffect (q θlo θhi u : ℝ) : ℝ :=
   if u < θlo then 0 else if u < θhi then q * (u - θlo) else q * (θhi - θlo)
 
-/-- **Periodic bolus concentration without accumulation.** The drug concentration `u(t)` when a
-bolus every `τ` resets it to `ζ`, after which it is eliminated at rate `lam`: the solution
-`amount lam 0 ζ` of the one-compartment washout equation `u' = -lam u` with `u(0) = ζ`, evaluated
-at the time `t - τ * ⌊t / τ⌋` elapsed since the last multiple of `τ`. With the convention
-`x / 0 = 0`, at `τ = 0` it is `amount lam 0 ζ t`.
+/-- **Periodic bolus concentration without accumulation.** The drug concentration $u(t)$ when a
+bolus every $\tau$ resets it to $\zeta$, after which it is eliminated at rate `lam`
+($\lambda_d$): the solution `amount lam 0 ζ` of the one-compartment washout equation
+$u' = -\lambda_d u$ with $u(0) = \zeta$, evaluated at the time $t - \tau \lfloor t / \tau \rfloor$
+elapsed since the last multiple of $\tau$. With the convention $x / 0 = 0$, at $\tau = 0$ it is
+`amount lam 0 ζ t`.
 
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
@@ -105,13 +107,15 @@ noncomputable def tumorMatrix (n : ℕ) (β₁ k₁ g : ℝ) : Matrix (Fin n) (F
     else if (i : ℕ) = j + 1 then (if (j : ℕ) = 0 then g else k₁) else 0
 
 /-- **Per-cycle growth exponent under periodic bolus dosing.** The net proliferation rate
-`β₁ - γ(u)` of the proliferating cells, `γ = thresholdEffect q θlo θhi`, integrated over one
-dosing cycle of length `τ` along the concentration `ζ * exp (-lam * s)` at time `s` after the
-bolus: `Ψ = β₁ * τ - ∫ s in 0..τ, γ(ζ * exp (-lam * s))`.
+$\beta_1 - \gamma(u)$ of the proliferating cells, $\gamma$ = `thresholdEffect q θlo θhi`,
+integrated over one dosing cycle of length $\tau$ along the concentration
+$\zeta e^{-\lambda_d s}$ at time $s$ after the bolus, with `lam` for $\lambda_d$:
+$\Psi = \beta_1 \tau - \int_0^\tau \gamma(\zeta e^{-\lambda_d s})\,ds$, an oriented interval
+integral (`∫ s in 0..τ`).
 
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
-tumor growth using hybrid systems*, Cancer Informatics 11 (2012), 41–60, the exponent `Ψ` of
+tumor growth using hybrid systems*, Cancer Informatics 11 (2012), 41–60, the exponent $\Psi$ of
 Eqs. (30) and (39), from the solutions (16), (20), (23), (32) and (34). -/
 noncomputable def cycleExponent (β₁ q θlo θhi ζ lam τ : ℝ) : ℝ :=
   β₁ * τ - ∫ s in (0 : ℝ)..τ, thresholdEffect q θlo θhi (ζ * exp (-lam * s))
@@ -120,7 +124,8 @@ variable {q θlo θhi : ℝ}
 
 /-! ### The threshold effect -/
 
--- Below `θhi`, the effect clamps the concentration to `[θlo, θhi]`.
+-- For `θlo ≤ θhi`, the effect is `q` times the excess over `θlo` of the concentration clamped to
+-- `[θlo, θhi]`.
 private theorem thresholdEffect_eq_clamp (hθ : θlo ≤ θhi) (u : ℝ) :
     thresholdEffect q θlo θhi u = q * (max θlo (min θhi u) - θlo) := by
   unfold thresholdEffect
@@ -562,7 +567,8 @@ threshold effect. Then:
    $k\tau \le t < (k + 1)\tau$, the concentration
    `bolusConcentration ζ lam τ t` $= \zeta e^{-\lambda_d (t - k\tau)}$;
 2. (Theorem 1) for every $n \ge 1$ and every frozen concentration $u$, the matrix
-   $A$ = `tumorMatrix n β₁ k₁ (γ u)` of $x' = A x$ is lower triangular, with characteristic
+   $A$ = `tumorMatrix n β₁ k₁ (γ u)` of $x' = A x$, whose state lists $x_1, \dots, x_n$ as
+   `x 0, …, x (n - 1)`, is lower triangular, with characteristic
    polynomial $(X - (\beta_1 - \gamma(u)))(X + k_1)^{n - 1}$, so its eigenvalues are
    $\beta_1 - \gamma(u)$ and $-k_1$ repeated $n - 1$ times. If $\gamma(u) > \beta_1$, every
    $x : \mathbb R \to \mathbb R^n$ with $x'(t) = A x(t)$ at every $t > 0$ tends to $0$: all
