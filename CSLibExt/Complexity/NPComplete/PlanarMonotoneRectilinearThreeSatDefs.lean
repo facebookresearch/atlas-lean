@@ -86,7 +86,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.PlanarMonotoneRectilinearThreeSat
 
 /-- An instance: the number `n` of variables, the CNF formula (a list of clauses, each a list
 of literals `(variable, polarity)`), the variable intervals `[aᵤ, bᵤ]`, the clause heights
-`h_c`, and for each clause the `x`-coordinates of its legs, one per literal. -/
+`h_c`, and for each clause the list of `x`-coordinates of its legs. A well-formed instance has
+one interval per variable, one height per clause and one leg per literal. -/
 abbrev PlanarMonotoneRectilinearThreeSatInstance :=
   ℕ × Cslib.Logic.LegacyPL.CNF × List (ℕ × ℕ) × List ℕ × List (List ℕ)
 
@@ -113,10 +114,11 @@ def leg (i : PlanarMonotoneRectilinearThreeSatInstance) (c j : ℕ) : ℕ :=
   (i.2.2.2.2.getD c []).getD j 0
 
 /-- The data form a crossing-free monotone rectilinear representation: one interval per
-variable, one height and one leg per literal for each clause; the intervals are disjoint; the
-heights are positive; each leg lies in the interval of its literal's variable; legs on the same
-side have different `x`; and no leg of a clause `c` lies in the `x`-range of the segment of a
-different clause `c'` on the same side with `h_{c'} ≤ h_c`. -/
+variable, one height and one leg per literal for each clause; every interval `[aᵤ, bᵤ]` of a
+variable `u < n` has `aᵤ ≤ bᵤ`; the intervals are disjoint; the heights are positive; each leg
+lies in the interval of its literal's variable; legs on the same side have different `x`; and no
+leg of a clause `c` lies in the `x`-range of the segment of a different clause `c'` on the same
+side with `h_{c'} ≤ h_c`. -/
 def IsMonotoneRectilinearRepresentation (i : PlanarMonotoneRectilinearThreeSatInstance) : Prop :=
   i.2.2.1.length = i.1 ∧ i.2.2.2.1.length = i.2.1.length ∧
     i.2.2.2.2.map List.length = i.2.1.map List.length ∧
