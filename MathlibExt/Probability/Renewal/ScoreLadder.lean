@@ -497,6 +497,13 @@ private lemma isRenewalSolution_iff_mk (f z Z : ℕ → ℝ) :
       at h'
     simpa using h'
 
+/-- For `f 0 = 0`, the generating function `U` of the renewal sequence satisfies
+`U = 1 + F * U`, where `F` is the generating function of `f`. -/
+private lemma mk_renewalSeq_eq_one_add_mul (hf0 : f 0 = 0) :
+    PowerSeries.mk (renewalSeq f) = 1 + PowerSeries.mk f * PowerSeries.mk (renewalSeq f) := by
+  simpa only [← PowerSeries.monomial_eq_mk, PowerSeries.monomial_zero_eq_C_apply, map_one] using
+    (isRenewalSolution_iff_mk _ _ _).1 (isRenewalSolution_renewalSeq hf0)
+
 /-- Every solution of the renewal equation is the convolution of the forcing with the
 renewal sequence: `Z n = ∑_{k ≤ n} z k * u (n - k)`. -/
 theorem IsRenewalSolution.eq_sum_renewalSeq (hf0 : f 0 = 0) {z Z : ℕ → ℝ}
@@ -504,14 +511,9 @@ theorem IsRenewalSolution.eq_sum_renewalSeq (hf0 : f 0 = 0) {z Z : ℕ → ℝ}
     Z n = ∑ k ∈ Finset.range (n + 1), z k * renewalSeq f (n - k) := by
   set F := PowerSeries.mk f
   set U := PowerSeries.mk (renewalSeq f)
-  have hU : U = 1 + F * U := by
-    have h := (isRenewalSolution_iff_mk _ _ _).1 (isRenewalSolution_renewalSeq hf0)
-    convert h using 2
-    ext n
-    simp [PowerSeries.coeff_one]
   have hZ' := (isRenewalSolution_iff_mk _ _ _).1 hZ
   have key : PowerSeries.mk Z = PowerSeries.mk z * U := by
-    have h1 : U - F * U = 1 := sub_eq_iff_eq_add.2 hU
+    have h1 : U - F * U = 1 := sub_eq_iff_eq_add.2 (mk_renewalSeq_eq_one_add_mul hf0)
     have h2 : PowerSeries.mk Z - F * PowerSeries.mk Z = PowerSeries.mk z :=
       sub_eq_iff_eq_add.2 hZ'
     calc PowerSeries.mk Z = PowerSeries.mk Z * (U - F * U) := by rw [h1, mul_one]
@@ -529,11 +531,7 @@ theorem isRenewalSolution_sum_renewalSeq (hf0 : f 0 = 0) (z : ℕ → ℝ) :
   rw [isRenewalSolution_iff_mk]
   set F := PowerSeries.mk f
   set U := PowerSeries.mk (renewalSeq f)
-  have hU : U = 1 + F * U := by
-    have h := (isRenewalSolution_iff_mk _ _ _).1 (isRenewalSolution_renewalSeq hf0)
-    convert h using 2
-    ext n
-    simp [PowerSeries.coeff_one]
+  have hU : U = 1 + F * U := mk_renewalSeq_eq_one_add_mul hf0
   have hmk : PowerSeries.mk (fun n => ∑ k ∈ Finset.range (n + 1), z k * renewalSeq f (n - k)) =
       PowerSeries.mk z * U := by
     ext n
@@ -936,21 +934,14 @@ theorem isRenewalSolution_maxTail {P : Measure Ω} [IsProbabilityMeasure P] {X :
     (hid : ∀ i, IdentDistrib (X i) (X 0) P P) :
     IsRenewalSolution (ladderLaw P X) (ladderTail (ladderLaw P X)) (maxTail P X) := by
   intro k
-  have hLm : ∀ n j, MeasurableSet (ladderEvent X n j) := fun n j =>
-    past_le hmeas n _ (measurableSet_ladderEvent_past X n j)
-  set G : ℕ → ENNReal := fun j => P (⋃ n, ladderEvent X n j) with hGdef
+  set G : ℕ → ENNReal := fun j => P (⋃ n, ladderEvent X n j)
   set H : ℕ → ENNReal := fun j => P {ω | ∃ m, (k : ℤ) - j < scoreWalk X m ω} with hHdef
-  have hGs : ∑' j, G j ≠ ⊤ := by
-    rw [hGdef, ← measure_iUnion (fun a b hab => Set.disjoint_iUnion_left.2 fun n =>
-        Set.disjoint_iUnion_right.2 fun n' => ladderEvent_disjoint X (p := (n, a)) (q := (n', b))
-          (by simp [hab]))
-      fun j => MeasurableSet.iUnion fun n => hLm n j]
-    exact measure_ne_top _ _
+  have hGH : P {ω | ∃ m, (k : ℤ) < scoreWalk X m ω} = ∑' j, G j * H j :=
+    measure_maxEvent hmeas hind hid k
   have hsum : Summable fun j => (G j * H j).toReal :=
-    ENNReal.summable_toReal (ne_top_of_le_ne_top hGs
-      (ENNReal.tsum_le_tsum fun j => mul_le_of_le_one_right' prob_le_one))
+    ENNReal.summable_toReal (hGH ▸ measure_ne_top _ _)
   have hmax : maxTail P X k = ∑' j, (G j * H j).toReal := by
-    rw [maxTail, measure_maxEvent hmeas hind hid k, ENNReal.tsum_toReal_eq fun j =>
+    rw [maxTail, hGH, ENNReal.tsum_toReal_eq fun j =>
       ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)]
   rw [hmax, ← hsum.sum_add_tsum_nat_add (k + 1), add_comm]
   congr 1
@@ -982,14 +973,13 @@ theorem tsum_ladderLaw {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω
   simp only [zero_add, Finset.range_one, Finset.sum_singleton, ladderLaw_zero, zero_mul,
     add_zero] at h
   rw [h, ladderTail]
-  have hs : Summable (ladderLaw P X) := by
-    refine ENNReal.summable_toReal ?_
-    rw [← measure_iUnion (fun a b hab => Set.disjoint_iUnion_left.2 fun n =>
+  have hs : Summable (ladderLaw P X) :=
+    MeasureTheory.summable_measure_toReal (μ := P) (f := fun j => ⋃ n, ladderEvent X n j)
+      (fun j => MeasurableSet.iUnion fun n =>
+        past_le hmeas n _ (measurableSet_ladderEvent_past X n j))
+      fun a b hab => Set.disjoint_iUnion_left.2 fun n =>
         Set.disjoint_iUnion_right.2 fun n' => ladderEvent_disjoint X (p := (n, a)) (q := (n', b))
-          (by simp [hab]))
-      fun j => MeasurableSet.iUnion fun n =>
-        past_le hmeas n _ (measurableSet_ladderEvent_past X n j)]
-    exact measure_ne_top _ _
+          (by simp [hab])
   rw [hs.tsum_eq_zero_add, ladderLaw_zero, zero_add]
 
 /-- **Ladder-height limit for an i.i.d. integer score walk** (Cramér–Lundberg /

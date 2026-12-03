@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassas
 public import MathlibExt.Combinatorics.Enumerative.BishopsArshonReindex
+public import MathlibExt.Combinatorics.Enumerative.AnassasBelowDiagonal
 
 /-!
 # Counting nonattacking placements of bishops and anassas
@@ -116,23 +117,6 @@ public theorem_wanted bishopsSquare_eq_quasi (m k : ℕ) :
             bishopColorQuasiCoeff (k - j) (d - i) ((m % 2 : ℕ) : ℂ)) * (m : ℂ) ^ d
 
 /-! ## The anassa -/
-
-/-- **Sum formula for anassas below the diagonal.** Let $A(m, k, p)$ be the number of
-nonattacking placements of $k$ anassas on the square board $\{1, \dots, m\}^2$ with exactly $p$
-of them strictly below the main diagonal, and let ${n \brace j}$ be Knuth's extended Stirling
-numbers of the second kind. For natural numbers $m$, $k$, $p$ with $p \le k$,
-$$A(m, k, p) = \sum_{j=0}^{p} (m-k+j)_j \binom{k-p-1}{j} \binom{k-j}{k-p}
-{m+1 \brace m-k+j+1}$$
-in the integers, where $(x)_j = x(x-1)\cdots(x-j+1)$ is the falling factorial and
-$\binom{k-p-1}{j}$ is the generalized binomial coefficient, so that $\binom{-1}{j} = (-1)^j$.
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 11 (`jis-2025-25.8.6-thm-11`). -/
-public theorem_wanted anassasBelow_eq_sum (m k p : ℕ) (hp : p ≤ k) :
-    (anassasBelow m k p : ℤ) =
-      ∑ j ∈ range (p + 1),
-        (∏ t ∈ range j, ((m : ℤ) - k + j - t)) * Ring.choose ((k : ℤ) - p - 1) j *
-          ((k - j).choose (k - p) : ℤ) * extStirlingSecond (m + 1 : ℕ) ((m : ℤ) - k + j + 1)
 
 /-- **Total number of nonattacking anassas on the square board.** For natural numbers $m$ and
 $k$ and each $p$, let $A_S(m, k, p)$ be the number of nonattacking placements of $k$ anassas on
