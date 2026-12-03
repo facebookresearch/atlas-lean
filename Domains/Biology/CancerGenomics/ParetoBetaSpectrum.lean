@@ -181,14 +181,17 @@ def paretoShapeUpdate {n k : ℕ} (x : Fin (n + 1) → I) (z : Fin (n + 1) → P
   let denom := ∑ i, (z i none).toReal * Real.log ((x i : ℝ) / s)
   if 0 < s ∧ 0 < mass ∧ 0 < denom then some (mass / denom) else none
 
-/-- Weighted method-of-moments update for Beta cluster `j`, not a Beta maximum-likelihood step.
-Divide both empirical moments by `n * π[j]`. A finite positive shape pair requires a positive
-normalizer and variance strictly between zero and `μ * (1 - μ)`. -/
+/-- Method-of-moments update for Beta cluster `j` using the model's posterior responsibilities.
+Both empirical moments divide by the cluster's expected count, namely `n` times its *updated*
+mixing proportion for nonempty data. The incoming weight is used only to compute the posterior.
+Responsibilities require positive finite observation densities. A zero expected count, zero
+variance, or variance at least `μ * (1 - μ)` yields no finite positive shape pair. -/
 def Model.betaMomentUpdate {n k : ℕ} [NeZero k] (M : Model k) (x : Fin n → I)
-    (z : Fin n → PMF (Option (Fin k))) (j : Fin k) : Option (ℝ × ℝ) :=
-  let d := n * (M.weight (some j)).toReal
-  let μ := (∑ i, (z i (some j)).toReal * (x i : ℝ)) / d
-  let v := (∑ i, (z i (some j)).toReal * ((x i : ℝ) - μ) ^ 2) / d
+    (h : ∀ i, M.density (x i) ∈ Set.Ioo 0 ∞) (j : Fin k) : Option (ℝ × ℝ) :=
+  let w i := (M.responsibilities (x i) (h i) (some j)).toReal
+  let d := ∑ i, w i
+  let μ := (∑ i, w i * (x i : ℝ)) / d
+  let v := (∑ i, w i * ((x i : ℝ) - μ) ^ 2) / d
   let c := μ * (1 - μ) / v - 1
   if 0 < d ∧ 0 < v ∧ v < μ * (1 - μ) then some (μ * c, (1 - μ) * c) else none
 

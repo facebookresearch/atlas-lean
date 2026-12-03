@@ -121,15 +121,82 @@ example : ({ uniformOnly with
 
 private def threeQuarters : I := ⟨3 / 4, by constructor <;> norm_num⟩
 
+private theorem uniformDensity (x : I) : uniformOnly.density x = 1 := by
+  rw [Model.density_eq]
+  simp only [uniformOnly, PMF.pure_apply, reduceCtorEq, ite_false, zero_mul, zero_add,
+    Fin.sum_univ_one, ite_true, one_mul]
+  by_cases h0 : (x : ℝ) = 0
+  · norm_num [closedBetaPDF, h0, beta11]
+  by_cases h1 : (x : ℝ) = 1
+  · norm_num [closedBetaPDF, h1, beta11]
+  have hx : 0 < (x : ℝ) ∧ (x : ℝ) < 1 := ⟨lt_of_le_of_ne x.2.1 (Ne.symm h0),
+    lt_of_le_of_ne x.2.2 h1⟩
+  norm_num [closedBetaPDF, h0, h1, betaPDF, betaPDFReal, hx, beta11]
+
+private theorem uniformReg (x : I) : uniformOnly.density x ∈ Set.Ioo 0 ∞ := by
+  rw [uniformDensity]; exact ⟨zero_lt_one, ENNReal.one_lt_top⟩
+
+private theorem uniformPost (x : I) :
+    (uniformOnly.responsibilities x (uniformReg x) (some 0)).toReal = 1 := by
+  have h := uniformOnly.density_eq x
+  rw [uniformDensity] at h
+  rw [Model.responsibilities_apply, uniformDensity, div_one]
+  simpa [Model.componentPDF, uniformOnly, PMF.pure_apply, Fin.sum_univ_one]
+    using congrArg ENNReal.toReal h.symm
+
 -- The two observations have mean 1/2 and variance 1/16, hence both fitted shapes are 3/2.
 example : uniformOnly.betaMomentUpdate (![quarter, threeQuarters] : Fin 2 → I)
-    (fun _ => PMF.pure (some 0)) 0 = some (3 / 2, 3 / 2) := by
-  norm_num [Model.betaMomentUpdate, uniformOnly, quarter, threeQuarters, PMF.pure_apply,
-    Fin.sum_univ_succ]
+    (fun _ => uniformReg _) 0 = some (3 / 2, 3 / 2) := by
+  norm_num [Model.betaMomentUpdate, uniformPost, quarter, threeQuarters, Fin.sum_univ_succ]
 
 example : uniformOnly.betaMomentUpdate (fun _ : Fin 2 => half)
-    (fun _ => PMF.pure (some 0)) 0 = none := by
-  norm_num [Model.betaMomentUpdate, uniformOnly, half, PMF.pure_apply, Fin.sum_univ_succ]
+    (fun _ => uniformReg _) 0 = none := by
+  norm_num [Model.betaMomentUpdate, uniformPost, half, Fin.sum_univ_succ]
+
+private def oneObs : Model 1 := { uniformOnly with
+  shape := ⟨3 / 2, by norm_num⟩
+  weight := PMF.ofFintype (fun _ => ENNReal.ofReal (1 / 2)) (by
+    rw [Fintype.sum_option, Fin.sum_univ_one, ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+    norm_num) }
+
+private theorem paretoHalf : paretoPDF (1 / 2) (3 / 2) (1 / 2) = 3 := by
+  have hx : 0 < (1 : ℝ) / 2 := by norm_num
+  rw [paretoPDF_of_le le_rfl, mul_assoc, ← Real.rpow_add hx]
+  norm_num [Real.rpow_neg_one]
+
+private theorem oneObsDensity : oneObs.density half = 2 := by
+  rw [Model.density_eq, Fin.sum_univ_one]
+  change ENNReal.ofReal (1 / 2) * paretoPDF (1 / 2) (3 / 2) (1 / 2) +
+    ENNReal.ofReal (1 / 2) * closedBetaPDF 1 1 (1 / 2) = 2
+  rw [paretoHalf, show (3 : ℝ≥0∞) = ENNReal.ofReal 3 by norm_num,
+    ← ENNReal.ofReal_mul (by norm_num)]
+  norm_num [closedBetaPDF, betaPDF, betaPDFReal, beta11, ← ENNReal.ofReal_add]
+
+private theorem oneObsReg : oneObs.density half ∈ Set.Ioo 0 ∞ := by
+  rw [oneObsDensity]; constructor <;> norm_num
+
+private theorem oneObsPost : (oneObs.responsibilities half oneObsReg (some 0)).toReal = 1 / 4 := by
+  rw [Model.responsibilities_apply, oneObsDensity]
+  norm_num [Model.componentPDF, oneObs, uniformOnly, closedBetaPDF, half, betaPDF, betaPDFReal,
+    beta11, ENNReal.toReal_div, ENNReal.toReal_mul]
+
+-- The prior Beta weight is 1/2, but its posterior is 1/4. With one observation the
+-- responsibility-weighted variance is zero, so there is no finite Beta shape update.
+private theorem singletonPosteriorUpdate :
+    oneObs.betaMomentUpdate (fun _ : Fin 1 => half) (fun _ => oneObsReg) 0 = none := by
+  simp only [Model.betaMomentUpdate, Fin.sum_univ_one, oneObsPost]
+  norm_num [half]
+
+private def inactiveBeta : Model 1 := { uniformOnly with weight := PMF.pure none }
+
+private theorem inactiveDensity : inactiveBeta.density half = 2 := by
+  norm_num [Model.density_eq, inactiveBeta, uniformOnly, PMF.pure_apply, paretoPDF, paretoPDFReal,
+    half, Real.rpow_neg (by norm_num : 0 ≤ (1 : ℝ) / 2), Real.rpow_two, Fin.sum_univ_one]
+
+-- A positive-density observation with no posterior mass in the Beta component gives no fit.
+example : inactiveBeta.betaMomentUpdate (fun _ : Fin 1 => half)
+    (fun _ => by rw [inactiveDensity]; constructor <;> norm_num) 0 = none := by
+  simp [Model.betaMomentUpdate, Model.responsibilities_apply, inactiveBeta, PMF.pure_apply]
 
 private def tailData : Fin 2 → I := ![half, 1]
 
@@ -202,8 +269,8 @@ example : mixed.score (fun _ : Fin 1 => quarter) (fun _ => regularQuarter) true 
 
 -- At the cutoff the tail ties the largest Beta and wins that tie. The reduced penalty
 -- drops the whole row, even though its two Beta contributions are both positive.
-example : mixed.score (fun _ : Fin 1 => half) (fun _ => regularCutoff) true (by simp) .reducedICL =
-    mixed.score (fun _ : Fin 1 => half) (fun _ => regularCutoff) true (by simp) .bic := by
+private theorem halfReduced :
+    reducedRowEntropy (mixed.responsibilities half regularCutoff) = 0 := by
   have drop : ¬ ∃ j, mixed.responsibilities half regularCutoff none <
       mixed.responsibilities half regularCutoff (some j) := by
     rintro ⟨j, hj⟩
@@ -216,6 +283,49 @@ example : mixed.score (fun _ : Fin 1 => half) (fun _ => regularCutoff) true (by 
       rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← ENNReal.ofReal_mul (by norm_num),
         ← ENNReal.ofReal_div_of_pos (by norm_num)] at hj
       norm_num [ENNReal.ofReal_lt_ofReal_iff_of_nonneg, ← ENNReal.ofReal_div_of_pos] at hj
-  simp only [Model.score, reducedRowEntropy, ite_eq_right drop, Finset.sum_const_zero, add_zero]
+  exact ite_eq_right drop
+
+example : mixed.score (fun _ : Fin 1 => half) (fun _ => regularCutoff) true (by simp) .reducedICL =
+    mixed.score (fun _ : Fin 1 => half) (fun _ => regularCutoff) true (by simp) .bic := by
+  simp only [Model.score, halfReduced, Finset.sum_const_zero, add_zero]
+
+private theorem quarterReduced :
+    reducedRowEntropy (mixed.responsibilities quarter regularQuarter) = Real.log 2 := by
+  have keep : ∃ j, mixed.responsibilities quarter regularQuarter none <
+      mixed.responsibilities quarter regularQuarter (some j) := by
+    refine ⟨0, ?_⟩
+    apply (ENNReal.toReal_lt_toReal (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)).mp
+    norm_num [quarterPost]
+  rw [reducedRowEntropy, ite_eq_left keep]
+  norm_num [quarterPost, Fin.sum_univ_succ, Real.negMulLog_def, Real.log_div]
+  ring
+
+private def pairData : Fin 2 → I := ![quarter, half]
+
+private theorem pairRegular (i : Fin 2) : mixed.density (pairData i) ∈ Set.Ioo 0 ∞ := by
+  fin_cases i
+  · exact regularQuarter
+  · exact regularCutoff
+
+-- The likelihood of the pair is 5/8, so its negative log-likelihood is log(8/5).
+-- Two Beta clusters with a tail give eight parameters in the paper's BIC score.
+private theorem pairAbsoluteBIC :
+    mixed.score pairData pairRegular true (by simp) .bic =
+      2 * Real.log (8 / 5) + 8 * Real.log 2 := by
+  have logL := mixed.log_likelihood pairData pairRegular
+  rw [show mixed.likelihood pairData = ENNReal.ofReal (5 / 8) from mixed_sample_likelihood] at logL
+  simp only [Model.score, ← logL]
+  norm_num [Real.log_div, show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+
+-- Only the first row survives tail assignment. The reduced entropy of the retained pair of
+-- equal Beta responsibilities is log 2, in addition to the absolute BIC rather than in its place.
+private theorem pairAbsoluteReICL :
+    mixed.score pairData pairRegular true (by simp) .reducedICL =
+      2 * Real.log (8 / 5) + 8 * Real.log 2 + Real.log 2 := by
+  rw [← pairAbsoluteBIC]
+  simp only [Model.score, Fin.sum_univ_succ]
+  change _ + (reducedRowEntropy (mixed.responsibilities quarter regularQuarter) +
+    (reducedRowEntropy (mixed.responsibilities half regularCutoff) + 0)) = _
+  rw [quarterReduced, halfReduced, add_zero, add_zero]
 
 end Domains.Biology.CancerGenomics.ParetoBetaSpectrum.Tests
