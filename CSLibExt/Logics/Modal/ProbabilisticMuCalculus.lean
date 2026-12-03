@@ -50,8 +50,8 @@ branching bound; countability of the label set is independent of the state space
 structure PLTS (State Label : Type*) [Countable Label] where
   transitions : Label → State → Set (PMF State)
 
-/-- Expectation of a truth-degree function with respect to a discrete distribution. Terms
-outside its countable support vanish. -/
+/-- `expectation d f` is the sum `∑' s, d s * (f s : ℝ≥0∞)` in the extended nonnegative
+reals. It is at most `1`: each `f s` is at most `1` and the masses `d s` sum to `1`. -/
 noncomputable def expectation (d : PMF State) : (State → Degree) →o Degree where
   toFun f := ⟨∑' s, d s * (f s : ℝ≥0∞), calc
     ∑' s, d s * (f s : ℝ≥0∞) ≤ ∑' s, d s := tsum_le_tsum fun s ↦ by
@@ -67,6 +67,8 @@ def extend {α : Type*} (ρ : ℕ → α) (x : α) : ℕ → α
   | 0 => x
   | n + 1 => ρ n
 
+/-- If `ρ ≤ σ` pointwise and `x ≤ y`, then `extend ρ x ≤ extend σ y` pointwise:
+index zero compares the new values, and each successor index compares the old values. -/
 theorem extend_mono {α : Type*} [Preorder α] {ρ σ : ℕ → α} {x y : α}
     (h : ρ ≤ σ) (hxy : x ≤ y) : extend ρ x ≤ extend σ y := by
   rintro (_ | n)
@@ -77,10 +79,15 @@ theorem extend_mono {α : Type*} [Preorder α] {ρ σ : ℕ → α} {x y : α}
 def bindBody {α : Type*} [CompleteLattice α] (f : (ℕ → α) →o α) (ρ : ℕ → α) : α →o α :=
   ⟨fun x ↦ f (extend ρ x), fun _ _ h ↦ f.mono (extend_mono le_rfl h)⟩
 
-/-- Denotation of a formula in a probabilistic labelled transition system as a monotone
-function of its variable assignment. At a state, diamond takes the supremum of transition
-expectations and box the infimum. The binders take the least and greatest fixed points,
-respectively, of the body as a function of the newly bound variable. -/
+/-- `denote M f ρ` assigns a truth degree in `[0, 1]` to each state. Its clauses are:
+
+- `var n` reads the assignment `ρ n`. `conj f g` takes the pointwise minimum (`⊓`) of
+  the two denotations, and `disj f g` takes their pointwise maximum (`⊔`).
+- At a state `s`, `diamond a f` takes the supremum in `[0, 1]` of `expectation d (denote M f ρ)`
+  over all `d ∈ M.transitions a s`; `box a f` takes the infimum of the same expectations.
+  If there are no such transitions, the diamond has value `0` and the box has value `1`.
+- `mu f` takes the least fixed point of `x ↦ denote M f (extend ρ x)` on state valuations
+  ordered pointwise. `nu f` takes the greatest fixed point of the same map. -/
 noncomputable def denote [Countable Label] (M : PLTS State Label) :
     Formula Label → (ℕ → State → Degree) →o (State → Degree)
   | .var n => ⟨fun ρ ↦ ρ n, fun _ _ h ↦ h n⟩
