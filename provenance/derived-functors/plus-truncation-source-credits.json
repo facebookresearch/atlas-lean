@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for right-derived models and truncation comparisons. New glue declarations use the existing Mathlib categories and right-derived functor; adapted proof portions retain their Apache notices.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "adapted_reference": {
+    "repository": "https://github.com/AxiomMath/Stacks",
+    "commit": "ea58435651f8d008abd1b5ec5e534e75a56957bb",
+    "license": "Apache-2.0"
+  },
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
+      "published_sha256": "d2de0e8a42c0bc2f2c81a0706ccbb20cd534c5119e2597057a895a28c85b0b7a",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncation.lean",
+      "published_sha256": "166e2452c60549da67477d8b06e4f768e772a3c5bbc0f9b0bd5a804d3c413bca",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncationTests.lean",
+      "published_sha256": "fd87542b8b127e38d90b0a767998668acd09f524f3553b9717eef6dba164e242",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusLeftTExact.lean",
+      "published_sha256": "09f8847bb9364e972962b1decc2c1d9ed7b9a8f09e5221f4f4d42f635a39f6ef",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
+      "published_sha256": "ebcd93f81645eb46bcfce41fb4347ad668ca74445eb0b3940c752eb6117b71dd",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
+      "published_sha256": "85bf9df3bde7cff9c6ff9cc35e96474befe64a9c0b5ddc2b5dad3be518931117",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
+      "published_sha256": "2b016fd2844898f0e95fc8ee5d2f547a511c4263954e780f53662fd8a71bbc32",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelComparison.lean",
+      "published_sha256": "e5397d7aa304df8d3911cecc8fe4d2b74325472601aa21e6ce2c81ae32de5c12",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelNaturality.lean",
+      "published_sha256": "10e3f06c5ceb8e95350faf420bb004a035daf76c736ec07dd15e36a079fda9a5",
+      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    }
+  ]
+}

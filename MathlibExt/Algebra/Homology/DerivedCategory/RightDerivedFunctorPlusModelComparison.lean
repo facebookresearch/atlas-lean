@@ -1,0 +1,130 @@
+/-
+Author: @toskua
+
+The localization and derived-functor interfaces used here are from
+Mathlib/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlus.lean and
+Mathlib/Algebra/Homology/DerivedCategory/Plus.lean.
+Copyright (c) 2026 Joël Riou. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+
+/-!
+# Computing bounded-below right-derived functors on injective models
+
+A native right resolution is an actual quasi-isomorphism from a bounded-below
+complex to a bounded-below complex of injective objects. The unit of the
+right-derived functor is invertible on the latter complex. Together these
+give the comparison between termwise application to the injective model and
+the right-derived object, including the map from the original termwise image.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+universe u₁ u₂ v₁ v₂ w₁ w₂
+
+open CategoryTheory
+
+namespace DerivedCategory.Plus
+
+variable (C : Type u₁) [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
+
+/-- Homology after the bounded-below localization is the literal cochain homology functor. -/
+def homologyFunctorFactorsIso (n : ℤ) :
+    Q ⋙ homologyFunctor C n ≅
+      CochainComplex.Plus.ι C ⋙
+        HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n :=
+  (Functor.associator Q ι (DerivedCategory.homologyFunctor C n)).symm ≪≫
+    isoWhiskerRight (QCompιIso C) (DerivedCategory.homologyFunctor C n) ≪≫
+    Functor.associator (CochainComplex.Plus.ι C) DerivedCategory.Q
+      (DerivedCategory.homologyFunctor C n) ≪≫
+    isoWhiskerLeft (CochainComplex.Plus.ι C) (DerivedCategory.homologyFunctorFactors C n)
+
+end DerivedCategory.Plus
+
+namespace CategoryTheory.Functor
+
+variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
+  [EnoughInjectives C]
+  {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]
+  (F : C ⥤ D) [F.Additive]
+
+variable {K : CochainComplex.Plus C}
+  (R : (CochainComplex.Plus.localizerMorphism C).RightResolution K)
+
+/-- An injective model computes the actual bounded-below right-derived object. -/
+def rightDerivedFunctorPlusModelIso :
+    DerivedCategory.Plus.Q.obj
+        (F.mapCochainComplexPlus.obj
+          ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≅
+      F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Q.obj K) :=
+  asIso (F.rightDerivedFunctorPlusUnit.app
+      ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≪≫
+    (F.rightDerivedFunctorPlus.mapIso
+      (Localization.isoOfHom DerivedCategory.Plus.Q
+        (CochainComplex.Plus.quasiIso C) R.w R.hw)).symm
+
+/-- The model comparison followed by the derived augmentation is the native unit on the model. -/
+@[reassoc]
+theorem rightDerivedFunctorPlusModelIso_hom_fac :
+    (F.rightDerivedFunctorPlusModelIso R).hom ≫
+        F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w) =
+      F.rightDerivedFunctorPlusUnit.app
+        ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁) := by
+  let e := Localization.isoOfHom DerivedCategory.Plus.Q
+    (CochainComplex.Plus.quasiIso C) R.w R.hw
+  change F.rightDerivedFunctorPlusUnit.app
+      ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁) ≫
+        F.rightDerivedFunctorPlus.map e.inv ≫ F.rightDerivedFunctorPlus.map e.hom = _
+  rw [Category.assoc, ← F.rightDerivedFunctorPlus.map_comp, e.inv_hom_id,
+    F.rightDerivedFunctorPlus.map_id, Category.comp_id]
+
+/-- Applying the functor to the actual augmentation gives the canonical map from termwise
+application to right derivation. -/
+@[reassoc]
+theorem rightDerivedFunctorPlusModelIso_termwise_fac :
+    DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map R.w) ≫
+        (F.rightDerivedFunctorPlusModelIso R).hom =
+      F.rightDerivedFunctorPlusUnit.app K := by
+  letI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
+    Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) R.w R.hw
+  apply (cancel_mono
+    (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w))).1
+  rw [Category.assoc, F.rightDerivedFunctorPlusModelIso_hom_fac R]
+  simpa only [Functor.comp_map] using F.rightDerivedFunctorPlusUnit.naturality R.w
+
+/-- The literal cohomology of the termwise image of an injective model computes cohomology
+of the bounded-below right-derived object in every integer degree. -/
+def rightDerivedFunctorPlusModelHomologyIso (n : ℤ) :
+    (F.mapCochainComplexPlus.obj
+        ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)).obj.homology n ≅
+      (DerivedCategory.Plus.homologyFunctor D n).obj
+        (F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Q.obj K)) :=
+  (DerivedCategory.Plus.homologyFunctorFactorsIso D n).symm.app
+      (F.mapCochainComplexPlus.obj
+        ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≪≫
+    (DerivedCategory.Plus.homologyFunctor D n).mapIso (F.rightDerivedFunctorPlusModelIso R)
+
+/-- The cohomological model comparison retains the actual map from termwise application. -/
+@[reassoc]
+theorem rightDerivedFunctorPlusModelHomologyIso_termwise_fac (n : ℤ) :
+    HomologicalComplex.homologyMap (F.mapCochainComplexPlus.map R.w).hom n ≫
+        (F.rightDerivedFunctorPlusModelHomologyIso R n).hom =
+      (DerivedCategory.Plus.homologyFunctorFactorsIso D n).inv.app
+          (F.mapCochainComplexPlus.obj K) ≫
+        (DerivedCategory.Plus.homologyFunctor D n).map
+          (F.rightDerivedFunctorPlusUnit.app K) := by
+  let e := DerivedCategory.Plus.homologyFunctorFactorsIso D n
+  let H := DerivedCategory.Plus.homologyFunctor D n
+  change HomologicalComplex.homologyMap (F.mapCochainComplexPlus.map R.w).hom n ≫
+      (e.inv.app _ ≫ H.map (F.rightDerivedFunctorPlusModelIso R).hom) = _
+  rw [← Category.assoc]
+  have he := e.inv.naturality (F.mapCochainComplexPlus.map R.w)
+  simp only [Functor.comp_map] at he
+  rw [he, Category.assoc, ← H.map_comp, F.rightDerivedFunctorPlusModelIso_termwise_fac R]
+
+end CategoryTheory.Functor
