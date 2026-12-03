@@ -134,7 +134,7 @@ instance rightDerivedFunctorPlusInclusion_isRightDerivedFunctor :
 private theorem isKInjective_bounded_injective (I : HomotopyCategory.Plus C)
     [∀ n : ℤ, Injective (I.obj.as.X n)] : CochainComplex.IsKInjective I.obj.as := by
   obtain ⟨n, hn⟩ := (HomotopyCategory.plus_quotient_obj_iff I.obj.as).1 I.property
-  letI : I.obj.as.IsStrictlyGE n := hn
+  letI : CochainComplex.IsStrictlyGE I.obj.as n := hn
   exact CochainComplex.isKInjective_of_injective I.obj.as n
 
 /-- The restriction of a genuine unbounded right derived functor is a right derived
