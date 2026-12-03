@@ -29,7 +29,7 @@ cumulative effect up to the factor `k₁ / λ`. With doses in `[d_min, d_max]`, 
 * **Palliative problem.** Minimize `∑ d_i` subject to `f̂₁(N, d) ≥ e^{T̃_R}`. With
   `N_min = ⌈T̃_R / log (1 + d_max / k)⌉` and `N_max = ⌈T̃_R / log (1 + d_min / k)⌉`, for each
   `N ∈ [N_min, N_max - 1]` the unique optimum is `d_i = k (e^{T̃_R / N} - 1)`
-  (`palliative_optimum_fixed`); the global optimum is `N_max - 1` doses of
+  (`palliative_optimum_fixed`); a global optimum is `N_max - 1` doses of
   `d* = k (e^{T̃_R / (N_max - 1)} - 1)` or `N_max` doses of `d_min`
   (`palliative_optimum`), and a single dose `d_min` when `N_max = 1`
   (`palliative_single_dose`).
@@ -387,7 +387,7 @@ theorem lt_TR_iff_two_le_Nmax {k dmin TR : ℝ} (hk : 0 < k) (hdmin : 0 < dmin) 
   rw [show (2 : ℤ) = 1 + 1 by norm_num, Int.add_one_le_iff, Int.lt_ceil, Int.cast_one,
     one_lt_div hℓ]
 
--- The global optimum of the palliative problem: for `T̃_R > log (1 + dmin / k)`,
+-- A global optimum of the palliative problem: for `T̃_R > log (1 + dmin / k)`,
 -- `N_max - 1` doses of `d*` when `N_min ≤ N_max - 1` and `(N_max - 1) d* ≤ N_max dmin`, and
 -- `N_max` doses of `dmin` otherwise.
 theorem palliative_optimum {k dmin dmax TR : ℝ} (hk : 0 < k) (hdmin : 0 < dmin)

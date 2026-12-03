@@ -95,7 +95,7 @@ private lemma exists_ae_abs_le (hρ : MemLp ρ ⊤ (volume.restrict (Ioo 0 T))) 
   rw [abs_le]
   constructor <;> linarith
 
-theorem intervalIntegrable_of_memLp (hT : 0 ≤ T)
+private lemma intervalIntegrable_of_memLp (hT : 0 ≤ T)
     (hρ : MemLp ρ ⊤ (volume.restrict (Ioo 0 T))) : IntervalIntegrable ρ volume 0 T := by
   rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hT]
   exact hρ.integrable le_top

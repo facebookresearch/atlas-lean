@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Biophysics.MetronomicChemotherapy.TumourGrowth
 public import Domains.Biology.Biophysics.MetronomicChemotherapy.BolusEffect
 public import Domains.Biology.Biophysics.MetronomicChemotherapy.DoseOptimization
+import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
 # Optimality of equal fractionated doses under Emax pharmacodynamics and the Norton–Simon hypothesis
@@ -59,10 +60,10 @@ and `f̂₁(N, d) = ∏ (1 + d_i / k̃₂)` (`fastClearanceObjective k̃₂ d`).
    `t ∈ (0, T)`; every Lipschitz `L` on `[0, T]` with `L(0) = L₀` satisfying the equation almost
    everywhere on `(0, T)` equals `L_ρ` on `[0, T]`.
 2. There is a strictly decreasing `Φ` with `L_ρ(T) = Φ (∫₀ᵀ ρ)` for every `ρ ∈ L^∞(0, T)`.
-3. For each schedule, `bolusConcentration λ σ t d` satisfies the integrated bolus equation at
-   every `s ∈ [0, T]`; every bolus solution `c` agrees with it almost everywhere on `[0, T]`, and
-   its Emax effect `ρ = response 0 k₁ k₂ 1 ∘ c`, `ρ = k₁ c / (k₂ + c)`, has
-   `∫₀ᵀ ρ = (k₁ / λ) log A`.
+3. For each schedule, `bolusConcentration λ σ t d` is integrable on `[0, T]` and satisfies the
+   integrated bolus equation at every `s ∈ [0, T]`, so it is a bolus solution; every bolus solution
+   `c` agrees with it almost everywhere on `[0, T]`, and its Emax effect
+   `ρ = response 0 k₁ k₂ 1 ∘ c`, `ρ = k₁ c / (k₂ + c)`, has `∫₀ᵀ ρ = (k₁ / λ) log A`.
 4. For any doses `d`, along any filter on which eventually the rate `λ` is positive and the times
    increase, and on which every `λ (t_{i+1} - t_i)` tends to `+∞` (`T` fixed), `A → f̂₁(N, d)`.
 5. If `D / d_max ≤ N ≤ D / d_min`, the doses `D / N` have total `D` and lie in
@@ -91,8 +92,11 @@ and `f̂₁(N, d) = ∏ (1 + d_i / k̃₂)` (`fastClearanceObjective k̃₂ d`).
    has total dose at least `2`.
 
 Source: Fernández, Pola and Sáinz-Pardo, Math. Model. Nat. Phenom. 17 (2022), 12;
-arXiv:2110.07250, Theorem 1, Proposition 1, Lemma 1, (10), (15)–(16), (22), Theorems 2–3 and
-Corollaries 1–2. -/
+arXiv:2110.07250: Theorem 1 and (8) (items 1–2); (5)–(6), Proposition 1 and Lemma 1 (item 3);
+the approximation (16) under (15), stated here as a limit (item 4); Theorem 2 and Corollary 1
+(items 5–6); (10), (22) and Lemma 1 (item 7); Theorem 3 (item 8); and Corollary 2 (item 9), to
+which item 9 adds `N_max ≥ 2` and, in case a), `N_min ≤ N_max - 1`. Items 10–11 are not in the
+source, whose Remark 2 ii) treats only the limit `e^{T̃_R} → 0`. -/
 theorem equal_dose_optimality {ξ θ L₀ T lam σ k₁ k₂ kt dmin dmax : ℝ}
     (hξ : 0 < ξ) (hθ : 0 < θ) (hL₀ : 0 < L₀) (hL₀θ : L₀ < θ) (hT : 0 < T)
     (hlam : 0 < lam) (hσ : 0 < σ) (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hkt : kt = k₂ / σ)
@@ -112,9 +116,10 @@ theorem equal_dose_optimality {ξ θ L₀ T lam σ k₁ k₂ kt dmin dmax : ℝ}
     -- 3. bolus kinetics and the cumulative Emax effect
     (∀ (N : ℕ) (t d : Fin N → ℝ), StrictMono t → (∀ i, 0 ≤ t i) → (∀ i, t i < T) →
       (∀ i, dmin ≤ d i ∧ d i ≤ dmax) →
-      (∀ s ∈ Icc 0 T, bolusConcentration lam σ t d s =
-        σ * ∑ i, (if t i ≤ s then d i else 0) -
-          lam * ∫ u in (0)..s, bolusConcentration lam σ t d u) ∧
+      (IntervalIntegrable (bolusConcentration lam σ t d) volume 0 T ∧
+        ∀ s ∈ Icc 0 T, bolusConcentration lam σ t d s =
+          σ * ∑ i, (if t i ≤ s then d i else 0) -
+            lam * ∫ u in (0)..s, bolusConcentration lam σ t d u) ∧
       ∀ c : ℝ → ℝ, IntervalIntegrable c volume 0 T →
         (∀ᵐ s, s ∈ Icc 0 T →
           c s = σ * ∑ i, (if t i ≤ s then d i else 0) - lam * ∫ u in (0)..s, c u) →
@@ -228,9 +233,11 @@ theorem equal_dose_optimality {ξ θ L₀ T lam σ k₁ k₂ kt dmin dmax : ℝ}
       ae_hasDerivAt_tumourVolume hθ hT0 hρ⟩, fun L ⟨K, hK⟩ hL0 hode =>
         eq_tumourVolume_of_isSolution hθ hL₀ hL₀θ hT0 hρ hK hL0 hode⟩,
     ⟨fun I => θ * exp (log (L₀ / θ) * exp (-(ξ * (T - I)))), strictAnti_finalVolume hξ hθ hL₀ hL₀θ,
-      fun ρ hρ => tumourVolume_final_eq (intervalIntegrable_of_memLp hT0 hρ)⟩,
-    fun N t d ht ht0 htT hd => ⟨fun s hs => bolusConcentration_eq_sub_integral hlam ht0 hs.1,
-      hbolus N t d ht ht0 htT hd⟩,
+      fun ρ hρ => tumourVolume_final_eq
+        ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT0).2 (hρ.integrable le_top))⟩,
+    fun N t d ht ht0 htT hd => ⟨⟨intervalIntegrable_bolusConcentration hlam.le hσ.le
+        (fun i => hdmin.le.trans (hd i).1) 0 T,
+      fun s hs => bolusConcentration_eq_sub_integral hlam ht0 hs.1⟩, hbolus N t d ht ht0 htT hd⟩,
     fun N d ι l lam' t hpos hgap => tendsto_effectLogArgument hkt0 d hpos hgap,
     fun D N hN₁ hN₂ => curative_optimum_fixed hkt0 hdmin hN₁ hN₂ hdmax,
     fun D hfeas => curative_optimum hkt0 hdmin hdmax hfeas,
