@@ -64,7 +64,8 @@ private theorem quaternionJ_sq : quaternionJ * quaternionJ = -(1 : ℍ) := by
 
 private theorem quaternionMatrix_sq :
     quaternionMatrix * quaternionMatrix = -(1 : Matrix (Fin 1) (Fin 1) ℍ) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   have hij : i = j := Subsingleton.elim i j
   subst j
   simpa [quaternionMatrix, Matrix.mul_apply] using quaternionJ_sq
@@ -85,12 +86,14 @@ example :
     (Complex.I • quaternionJ).imK = -1 ∧
       (coefficientEmbedding Complex.I * quaternionJ).imK = 1 := by
   letI := coefficientEmbedding.toRingHom.rightModule
+  have hI : coefficientEmbedding Complex.I = Quaternion.coeComplex Complex.I :=
+    congrFun Quaternion.coe_ofComplex Complex.I
   constructor
   · change (quaternionJ * coefficientEmbedding Complex.I).imK = -1
-    norm_num [quaternionJ, coefficientEmbedding, Quaternion.ofComplex,
-      Quaternion.coeComplex, Quaternion.imK_mul]
-  · norm_num [quaternionJ, coefficientEmbedding, Quaternion.ofComplex,
-      Quaternion.coeComplex, Quaternion.imK_mul]
+    rw [hI]
+    norm_num [quaternionJ, Quaternion.coeComplex, Quaternion.imK_mul]
+  · rw [hI]
+    norm_num [quaternionJ, Quaternion.coeComplex, Quaternion.imK_mul]
 
 -- The public dimension-based constructor produces an actual two-element right basis.
 example :

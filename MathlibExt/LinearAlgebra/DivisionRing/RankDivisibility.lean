@@ -16,7 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Rank divisibility from compatible division-algebra actions
 
-Let F,L be fields, D a division F-algebra,dim_F L=d>0 and dim_F D=d². If an L-linear map from a
+Let F,L be fields, D a division F-algebra, dim_F L=d>0 and dim_F D=d². If an L-linear map from a
 finite-dimensional L-space also preserves compatible D-actions on source and target, its
 L-rank is divisible by d. The D and L actions agree over F, not necessarily over each other.
 
@@ -78,7 +78,7 @@ variable {V : Type uV} {W : Type uW} [AddCommGroup V] [AddCommGroup W]
 
 /-- **Division-ring equivariance forces divisibility of a range dimension.**
 
-Let F,L be fields, D a division F-algebra,V a finite-dimensional L-space and W an L-space, both
+Let F,L be fields, D a division F-algebra, V a finite-dimensional L-space and W an L-space, both
 also D-modules with compatible common F-actions. Suppose f:V→W is L-linear and D-equivariant.
 If dim_F L=d>0 and dim_F D=d², then d divides dim_L range(f).
 -/
@@ -91,7 +91,7 @@ theorem dvd_finrank_range_of_divisionRing_action (F : Type uF) (D : Type uD)
     (hD : ∀ (a : D) (v : V), f (a • v) = a • f v)
     {d : ℕ} (hd : 0 < d) (hL : Module.finrank F L = d)
     (hDD : Module.finrank F D = d ^ 2) : d ∣ Module.finrank L f.range := by
-  letI : FiniteDimensional F L := FiniteDimensional.of_finrank_pos (by rw [hL]; exact hd)
+  let : FiniteDimensional F L := FiniteDimensional.of_finrank_pos (by rw [hL]; exact hd)
   obtain ⟨g, _, _, _, hdim⟩ := exists_divisionLinearMap_range (F := F) f hD
   rw [hDD, hL, pow_two, mul_assoc] at hdim
   exact ⟨Module.finrank D g.range, (Nat.eq_of_mul_eq_mul_left hd hdim).symm⟩
@@ -105,7 +105,7 @@ variable {m : Type um} {n : Type un} [Fintype n]
 
 /-- **Matrix rank divisibility under division-ring equivariance.**
 
-Let F,L be fields, D a division F-algebra,dim_F L=d>0 and dim_F D=d². Let n be finite,m
+Let F,L be fields, D a division F-algebra, dim_F L=d>0 and dim_F D=d². Let n be finite, m
 arbitrary, with D-actions on L^n,L^m compatible with their F-actions. If A:L^n→L^m is a matrix
 map commuting with D, then d divides rank_L(A).
 -/
