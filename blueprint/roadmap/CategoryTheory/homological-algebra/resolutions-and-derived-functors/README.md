@@ -65,3 +65,6 @@ Projective and injective objects, resolutions and dimensions, left and right der
 - [Two-term projective resolutions](two-term-projective-resolutions/README.md)
 - [Universal δ-functors](universal-functors/README.md)
 - [Weakly regular Koszul complexes and conormal exterior powers](weakly-regular-koszul-complexes-and-conormal-ext/README.md)
+
+- [Higher extensions and truncation methods](higher-extensions-and-truncation-methods.md)
+- [Derived inverse systems and completion](derived-inverse-systems-and-completion.md)
