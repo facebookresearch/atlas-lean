@@ -99,10 +99,10 @@ namespace Domains.Biology.Epidemiology.ImmunityAgeReinfection
 open MeasureTheory Set Filter Real
 open scoped Topology
 
-/-- The parameters of the immunity-age model of Jing, Xue and Yang (2024), eq. (1)–(2), with no
-sign conditions (`Params.Admissible` gives the source's). The transmission rate to immune
-individuals of immunity age `τ` is `β_r(τ) = β̄ β_{r0}(τ)`; its scale `β̄`, the bifurcation
-parameter, is not a field. -/
+/-- **Immunity-age reinfection model: parameters.** The parameters of the model of Jing, Xue and
+Yang (2024), eq. (1)–(2), with no sign conditions (`Params.Admissible` gives the source's). The
+transmission rate to immune individuals of immunity age `τ` is `β_r(τ) = β̄ β_{r0}(τ)`; its scale
+`β̄`, the bifurcation parameter, is not a field. -/
 structure Params where
   /-- Recruitment rate `Λ` of susceptible individuals. -/
   Λ : ℝ
@@ -130,9 +130,10 @@ structure Params where
   values on `[0, ∞)` matter. -/
   βr0 : ℝ → ℝ
 
-/-- The source's standing hypotheses on the parameters (Jing, Xue and Yang 2024, §1):
-`Λ, α, u, μ, σ, γ_A, γ_I, β_s > 0`, a proportion `0 < ρ ≤ 1`, `θ, ε ∈ (0, 1]`, and a profile
-`β_{r0}` with values in `(0, 1]` on `[0, ∞)` that is increasing there. -/
+/-- **Immunity-age reinfection model: admissible parameters.** The source's standing hypotheses
+on the parameters (Jing, Xue and Yang 2024, §1): `Λ, α, u, μ, σ, γ_A, γ_I, β_s > 0`, a proportion
+`0 < ρ ≤ 1`, `θ, ε ∈ (0, 1]`, and a profile `β_{r0}` with values in `(0, 1]` on `[0, ∞)` that is
+increasing there. -/
 structure Params.Admissible (p : Params) : Prop where
   Λ_pos : 0 < p.Λ
   α_pos : 0 < p.α
@@ -152,9 +153,9 @@ structure Params.Admissible (p : Params) : Prop where
   βr0_le_one : ∀ τ, 0 ≤ τ → p.βr0 τ ≤ 1
   βr0_monotoneOn : MonotoneOn p.βr0 (Ici 0)
 
-/-- A state `(S, E, A, I, r)` of the model: the numbers of susceptible, latent, asymptomatic and
-symptomatic individuals, and the density `r` of immune individuals over immunity age, of which
-only the values on `[0, ∞)` matter. -/
+/-- **Immunity-age reinfection model: states.** A state `(S, E, A, I, r)` of the model: the
+numbers of susceptible, latent, asymptomatic and symptomatic individuals, and the density `r` of
+immune individuals over immunity age, of which only the values on `[0, ∞)` matter. -/
 structure State where
   /-- Susceptible individuals `S`. -/
   S : ℝ
@@ -169,18 +170,21 @@ structure State where
 
 namespace State
 
-/-- The total population `N = S + E + A + I + ∫₀^∞ r(τ) dτ` of a state (with Lean's convention
-that the integral of a non-integrable density is `0`). -/
+/-- **Immunity-age reinfection model: total population.** The total population
+`N = S + E + A + I + ∫₀^∞ r(τ) dτ` of a state (with Lean's convention that the integral of a
+non-integrable density is `0`). -/
 noncomputable def total (x : State) : ℝ :=
   x.S + x.E + x.A + x.I + ∫ τ in Ioi 0, x.r τ
 
-/-- The distance `|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r(τ) - r'(τ)| dτ` of two
-states in `ℝ⁴ × L¹(0, ∞)` (with Lean's convention that the integral of a non-integrable function
-is `0`; for integrable densities it is the distance of `ℝ⁴ × L¹(0, ∞)`). -/
+/-- **Immunity-age reinfection model: distance between states.** The distance
+`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r(τ) - r'(τ)| dτ` of two states (with Lean's
+convention that the integral of a non-integrable function is `0`; for integrable densities it is
+the distance of `ℝ⁴ × L¹(0, ∞)`). -/
 noncomputable def l1Dist (x y : State) : ℝ :=
   |x.S - y.S| + |x.E - y.E| + |x.A - y.A| + |x.I - y.I| + ∫ τ in Ioi 0, |x.r τ - y.r τ|
 
-/-- A state is nonnegative: `S, E, A, I ≥ 0` and `r(τ) ≥ 0` for every `τ ≥ 0`. -/
+/-- **Immunity-age reinfection model: nonnegative states.** A state is nonnegative:
+`S, E, A, I ≥ 0` and `r(τ) ≥ 0` for every `τ ≥ 0`. -/
 def Nonneg (x : State) : Prop :=
   0 ≤ x.S ∧ 0 ≤ x.E ∧ 0 ≤ x.A ∧ 0 ≤ x.I ∧ ∀ τ, 0 ≤ τ → 0 ≤ x.r τ
 
@@ -197,14 +201,16 @@ namespace Params
 
 variable (p : Params)
 
-/-- The weighted infectious fraction `λ = (θ E + ε A + I) / N` of a state, `N` its total
-population (`λ = 0` when `N = 0`). Susceptible individuals are infected at rate `β_s λ`, and
-immune individuals of immunity age `τ` at rate `β̄ β_{r0}(τ) λ`. -/
+/-- **Immunity-age reinfection model: weighted infectious fraction.** The weighted infectious
+fraction `λ = (θ E + ε A + I) / N` of a state, `N` its total population (`λ = 0` when `N = 0`).
+Susceptible individuals are infected at rate `β_s λ`, and immune individuals of immunity age `τ`
+at rate `β̄ β_{r0}(τ) λ`. -/
 noncomputable def infectiousFraction (x : State) : ℝ :=
   (p.θ * x.E + p.ε * x.A + x.I) / x.total
 
-/-- `x` is an equilibrium (a stationary solution) of the model of Jing, Xue and Yang (2024),
-eq. (1)–(2), with reinfection scale `βbar` (the source's `β̄`), for `λ = p.infectiousFraction x`:
+/-- **Immunity-age reinfection model: equilibria.** `x` is an equilibrium (a stationary
+solution) of the model of Jing, Xue and Yang (2024), eq. (1)–(2), with reinfection scale `βbar`
+(the source's `β̄`), for `λ = p.infectiousFraction x`:
 the right-hand sides of the equations for `S`, `E`, `A` and `I` vanish,
 `Λ - β_s S λ - (α + u) S = 0`, `(β_s S + ∫₀^∞ β̄ β_{r0}(τ) r(τ) dτ) λ - (σ + u) E = 0`,
 `(1 - ρ) σ E - (γ_A + u) A = 0` and `ρ σ E - (γ_I + μ + u) I = 0`; the densities `r` and
@@ -223,8 +229,9 @@ structure IsEquilibrium (βbar : ℝ) (x : State) : Prop where
   immune : ∀ τ, 0 ≤ τ → x.r τ = p.α * x.S + p.γA * x.A + p.γI * x.I -
     ∫ h in (0 : ℝ)..τ, (βbar * p.βr0 h * p.infectiousFraction x + p.u) * x.r h
 
-/-- The disease-free equilibrium `P₀ = (S⁰, 0, 0, 0, r⁰)` of the model, with
-`S⁰ = Λ / (α + u)` and `r⁰(τ) = α Λ / (α + u) e^{-u τ}` (Jing, Xue and Yang 2024, §1). -/
+/-- **Immunity-age reinfection model: disease-free equilibrium.** The disease-free equilibrium
+`P₀ = (S⁰, 0, 0, 0, r⁰)` of the model, with `S⁰ = Λ / (α + u)` and
+`r⁰(τ) = α Λ / (α + u) e^{-u τ}` (Jing, Xue and Yang 2024, §1). -/
 noncomputable def diseaseFreeEquilibrium : State where
   S := p.Λ / (p.α + p.u)
   E := 0
@@ -232,16 +239,19 @@ noncomputable def diseaseFreeEquilibrium : State where
   I := 0
   r τ := p.α * p.Λ / (p.α + p.u) * exp (-p.u * τ)
 
-/-- The factor `K = θ + (1 - ρ) σ ε / (γ_A + u) + ρ σ / (γ_I + μ + u)` of the basic reproduction
-number (Jing, Xue and Yang 2024, §1). -/
+/-- **Immunity-age reinfection model: infectivity factor.** The factor
+`K = θ + (1 - ρ) σ ε / (γ_A + u) + ρ σ / (γ_I + μ + u)` of the basic reproduction number (Jing,
+Xue and Yang 2024, §1). -/
 noncomputable def infectivity : ℝ :=
   p.θ + (1 - p.ρ) * p.σ * p.ε / (p.γA + p.u) + p.ρ * p.σ / (p.γI + p.μ + p.u)
 
-/-- `J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`: the reinfection profile weighted by survival. -/
+/-- **Immunity-age reinfection model: survival-weighted reinfection profile.**
+`J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`, the reinfection profile weighted by survival. -/
 noncomputable def reinfectionIntegral : ℝ :=
   ∫ τ in Ioi 0, p.βr0 τ * exp (-p.u * τ)
 
-/-- The basic reproduction number at reinfection scale `βbar` (Jing, Xue and Yang 2024, §1),
+/-- **Immunity-age reinfection model: basic reproduction number.** The basic reproduction
+number at reinfection scale `βbar` (Jing, Xue and Yang 2024, §1),
 `R₀ = (β_s S⁰ + ∫₀^∞ β̄ β_{r0}(τ) r⁰(τ) dτ) K / ((σ + u) N₀)`, where `(S⁰, 0, 0, 0, r⁰)` is the
 disease-free equilibrium, `N₀ = S⁰ + ∫₀^∞ r⁰` its total population and `K` the `infectivity`. -/
 noncomputable def reproductionNumber (βbar : ℝ) : ℝ :=
@@ -249,15 +259,17 @@ noncomputable def reproductionNumber (βbar : ℝ) : ℝ :=
       ∫ τ in Ioi 0, βbar * p.βr0 τ * p.diseaseFreeEquilibrium.r τ) * p.infectivity /
     ((p.σ + p.u) * p.diseaseFreeEquilibrium.total)
 
-/-- The critical reinfection scale `β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, with `K` the
-`infectivity` and `J` the `reinfectionIntegral`: under `Params.Admissible` it is the value of `β̄`
-at which `R₀ = 1` (`reproductionNumber_eq_one_iff`). -/
+/-- **Immunity-age reinfection model: critical reinfection scale.** The critical reinfection
+scale `β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, with `K` the `infectivity` and `J` the
+`reinfectionIntegral`: under `Params.Admissible` it is the value of `β̄` at which `R₀ = 1`
+(`reproductionNumber_eq_one_iff`). -/
 noncomputable def criticalBeta : ℝ :=
   ((p.σ + p.u) * (p.α + p.u) / (p.u * p.infectivity) - p.βs) / (p.α * p.reinfectionIntegral)
 
-/-- The coefficient `a` of the quadratic nonlinearity at `(P₀, β̄*)` (Jing, Xue and Yang 2024,
-eq. (3)): with `K` the `infectivity`, `J` the `reinfectionIntegral` and `β̄*` the
-`criticalBeta`, `a` is `(2 u / Λ) K` times
+/-- **Immunity-age reinfection model: bifurcation coefficient.** The coefficient `a` of the
+quadratic nonlinearity at `(P₀, β̄*)` (Jing, Xue and Yang 2024, eq. (3)): with `K` the
+`infectivity`, `J` the `reinfectionIntegral` and `β̄*` the `criticalBeta`, `a` is `(2 u / Λ) K`
+times
 `β̄* J (α (σ + u) / (α + u) + γ_A (1 - ρ) σ / (γ_A + u) + γ_I ρ σ / (γ_I + μ + u))`
 `- u / (α + u) (β_s + α β̄* J) (1 + (1 - ρ) σ / u + (γ_I + u) ρ σ / (u (γ_I + μ + u)))`
 `- α u / (α + u) (β̄*)² K ∫₀^∞ β_{r0}(τ) e^{-u τ} ∫₀^τ β_{r0}(h) dh dτ`.
@@ -274,9 +286,10 @@ noncomputable def bifurcationCoefficient : ℝ :=
       p.α * p.u / (p.α + p.u) * p.criticalBeta ^ 2 * p.infectivity *
         ∫ τ in Ioi 0, p.βr0 τ * exp (-p.u * τ) * ∫ h in (0 : ℝ)..τ, p.βr0 h)
 
-/-- The disease-free equilibrium `P₀` undergoes a transcritical bifurcation at the critical
-reinfection scale `β̄*` (`criticalBeta`) along a branch of equilibria parametrized by the latent
-level `E`, whose reinfection scale has slope `slope ≠ 0` against `E` at `E = 0`: there are
+/-- **Immunity-age reinfection model: transcritical bifurcation.** The disease-free equilibrium
+`P₀` undergoes a transcritical bifurcation at the critical reinfection scale `β̄*`
+(`criticalBeta`) along a branch of equilibria parametrized by the latent level `E`, whose
+reinfection scale has slope `slope ≠ 0` against `E` at `E = 0`: there are
 `δ > 0` and, for `0 < |s| < δ`, equilibria `φ s` with `E = s` at reinfection scales `b s`, where
 `b 0 = β̄*` and `b` has derivative `slope` at `0`; the equilibria with `s > 0` are nonnegative;
 `φ s` tends to `P₀` in `ℝ⁴ × L¹(0, ∞)` as `s → 0`; and every equilibrium `x` with `E ≠ 0` within
