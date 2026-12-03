@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularGridHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareGridFEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareGridR2Odd
+public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnEven
 public import MathlibExt.Combinatorics.Enumerative.GridSecondReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
@@ -36,6 +37,7 @@ public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEv
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
+public import MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusReflectionOdd
@@ -177,31 +179,7 @@ public theorem_wanted rectangularGrid_r2_even {T : Type*} [Fintype T] [Decidable
 -- The even reflection case, `squareGrid_f_even`, is proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareGridFEven`, which this module imports.
 
-/-- **Square-grid tilings fixed by the quarter-turn for even $n$.** Let $n$ be an even positive
-integer, let $T$ be a finite set and let $\sigma$ be a permutation of $T$ with $\sigma^4 = 1$.
-Let $r$ be the quarter-turn of the grid $(\mathbb{Z}/n\mathbb{Z})^2$ given by
-$r(x, y) = (-1 - y, x)$. Then the number of maps $F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with
-$F(r(c)) = \sigma(F(c))$ for every cell $c$ is $|T|^{n^2/4}$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24. -/
-public theorem_wanted squareGrid_r_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (heven : Even n) :
-    fixedTilingCount (cellR n) σ = Fintype.card T ^ (n ^ 2 / 4)
-
 -- The odd quarter-turn count, `squareGrid_r_odd`, is proved in `SquareGridQuarterTurnOdd`.
-
-/-- **Square-grid tilings fixed by the rotation $r^3$, even $n$.** Let $n$ be an even positive
-integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
-$\sigma^4 = 1$. Let $r^3$ be the cell map $(x, y) \mapsto (y, -1-x)$ of the $n \times n$ grid
-$(\mathbb{Z}/n\mathbb{Z})^2$. Then the number of tilings $F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$
-with $F(r^3(c)) = \sigma(F(c))$ for every cell $c$ equals $|T|^{n^2/4}$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24. -/
-public theorem_wanted squareGrid_r3_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (heven : Even n) :
-    fixedTilingCount (cellR3 n) σ = Fintype.card T ^ (n ^ 2 / 4)
 
 -- The odd three-quarter-turn count, `squareGrid_r3_odd`, is proved in
 -- `SquareGridQuarterTurnOdd`.

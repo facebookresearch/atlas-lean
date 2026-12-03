@@ -48,6 +48,13 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 @[expose] public def cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (c.2, -1 - c.1)
 
+/-- **Swap conjugates the inverse quarter-turn to the forward turn.** Swapping the coordinates
+of the inverse quarter-turn of a cell equals applying the forward quarter-turn to the swapped
+cell. -/
+public theorem prodComm_cellR3 (n : ℕ) (c : ZMod n × ZMod n) :
+    Equiv.prodComm (ZMod n) (ZMod n) (cellR3 n c) =
+      cellR n (Equiv.prodComm (ZMod n) (ZMod n) c) := rfl
+
 /-- **Transport of fixed tilings.** A bijection intertwining two cell maps induces a bijection
 of the tilings fixed by those cell maps with the same tile permutation. -/
 public def fixedTilingsCongr {A B T : Type*} (e : A ≃ B) (f : A → A) (g : B → B)
@@ -245,10 +252,10 @@ public theorem squareGrid_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
     (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hodd : Odd n) :
     fixedTilingCount (cellR3 n) σ =
       Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1 := by
-  have e := fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
-    (cellR3 n) (cellR n) (fun _ => rfl) σ
   calc
-    fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ := Fintype.card_congr e
+    fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ :=
+      fixedTilingCount_congr (fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
+        (cellR3 n) (cellR n) (prodComm_cellR3 n) σ)
     _ = _ := squareGrid_r_odd n σ hσ hodd
 
 end MetaMathlibExt

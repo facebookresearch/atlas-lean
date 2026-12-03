@@ -37,18 +37,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
-$c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
-horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
-Then for every $y \in [0, n]$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
-one-dimensional Lebesgue measure at most $c$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.8
-(`integers-2024-A1-lem-2-8`). -/
-public theorem_wanted volume_section_le_of_segment_free {a b c n : ℝ} (hc : 0 ≤ c) {S : Set (ℝ × ℝ)}
-    (hS : IsOpen S) (hSn : S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n)
-    (hfree : ¬ PointSetContainsPattern S (Set.Icc a (a + c) ×ˢ {b})) :
-    ∀ y ∈ Set.Icc 0 n, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c
 
 /-- **Extending a pattern by a horizontal segment at its right edge.** Let
 $P \subseteq \mathbb{R}^2$ and $(x_0, y_0) \in P$ with $x \le x_0$ for every $(x, y) \in P$, and let
