@@ -162,9 +162,12 @@ def signedVerticalHomologyComplexIso
         (B.verticalHomologyComplexOfShapes q).d (p' + 1) p' =
       (q.negOnePow • (B.verticalHomologyComplexOfShapes q).d (p' + 1) p') ≫
         ((p' * q).negOnePow • 𝟙 _)
+    have hsign : ((p' + 1) * q).negOnePow = q.negOnePow * (p' * q).negOnePow := by
+      rw [add_mul, one_mul, Int.negOnePow_add]
+      exact mul_comm _ _
     simp only [Linear.units_smul_comp, Linear.comp_units_smul,
-      Category.id_comp, Category.comp_id, smul_smul,
-      add_mul, one_mul, Int.negOnePow_add, mul_comm])
+      Category.id_comp, Category.comp_id, smul_smul]
+    rw [hsign])
 
 /-- The normalization has the literal all-integer sign `(-1)^(p*q)`. -/
 @[simp]

@@ -13,9 +13,11 @@ Authors: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Homology.Opposite
+public import Mathlib.CategoryTheory.Abelian.Opposite
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 public import MathlibExt.Algebra.Homology.CartanEilenberg.Int
 public import MathlibExt.Algebra.Homology.BicomplexTotalAugmentationInt
+public import MathlibExt.CategoryTheory.Functor.Opposite
 
 /-!
 # Actual total models of integer Cartan--Eilenberg resolutions
@@ -85,7 +87,7 @@ theorem leftHyperDerivedBicomplexMapInt_id (F : C ⥤ D) [F.PreservesZeroMorphis
     {A : ChainComplex C ℤ} (Q : CartanEilenbergResolutionInt A)
     [(F.mapBicomplexInt Q.bicomplex).HasTotal (ComplexShape.down ℤ)] (n : ℤ) :
     F.leftHyperDerivedBicomplexMapInt Q Q (𝟙 Q.bicomplex) n = 𝟙 _ := by
-  simp [leftHyperDerivedBicomplexMapInt]
+  simp [leftHyperDerivedBicomplexMapInt, leftHyperDerivedOfInt, leftMappedTotalInt]
 
 @[reassoc]
 theorem leftHyperDerivedBicomplexMapInt_comp (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -99,7 +101,8 @@ theorem leftHyperDerivedBicomplexMapInt_comp (F : C ⥤ D) [F.PreservesZeroMorph
     F.leftHyperDerivedBicomplexMapInt P R (w ≫ v) n =
       F.leftHyperDerivedBicomplexMapInt P Q w n ≫
         F.leftHyperDerivedBicomplexMapInt Q R v n := by
-  simp [leftHyperDerivedBicomplexMapInt, homologyMap_comp]
+  simp [leftHyperDerivedBicomplexMapInt, leftHyperDerivedOfInt, leftMappedTotalInt,
+    homologyMap_comp]
 
 /-- The unop of the original mapped total in the opposite category. -/
 def rightMappedTotalInt (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -137,7 +140,8 @@ theorem rightHyperDerivedBicomplexMapInt_id (F : C ⥤ D) [F.PreservesZeroMorphi
     {A : CochainComplex C ℤ} (Q : CartanEilenbergResolutionInt A.op)
     [(F.op.mapBicomplexInt Q.bicomplex).HasTotal (ComplexShape.down ℤ)] (n : ℤ) :
     F.rightHyperDerivedBicomplexMapInt Q Q (𝟙 Q.bicomplex) n = 𝟙 _ := by
-  simp [rightHyperDerivedBicomplexMapInt, leftHyperDerivedBicomplexMapInt]
+  simp [rightHyperDerivedBicomplexMapInt, rightHyperDerivedOfInt,
+    leftHyperDerivedBicomplexMapInt, leftHyperDerivedOfInt, leftMappedTotalInt]
 
 @[reassoc]
 theorem rightHyperDerivedBicomplexMapInt_comp (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -151,7 +155,8 @@ theorem rightHyperDerivedBicomplexMapInt_comp (F : C ⥤ D) [F.PreservesZeroMorp
     F.rightHyperDerivedBicomplexMapInt P R (v ≫ w) n =
       F.rightHyperDerivedBicomplexMapInt P Q w n ≫
         F.rightHyperDerivedBicomplexMapInt Q R v n := by
-  simp [rightHyperDerivedBicomplexMapInt, leftHyperDerivedBicomplexMapInt,
+  simp [rightHyperDerivedBicomplexMapInt, rightHyperDerivedOfInt,
+    leftHyperDerivedBicomplexMapInt, leftHyperDerivedOfInt, leftMappedTotalInt,
     homologyMap_comp]
 
 end Functor
@@ -200,7 +205,8 @@ theorem mappedAugmentation_vertical_zero (F : C ⥤ D) [F.PreservesZeroMorphisms
     ((F.mapBicomplexInt Q.bicomplex).X p).d 1 0 ≫
       (Q.mappedAugmentation F).f p = 0 := by
   change F.map ((Q.bicomplex.X p).d 1 0) ≫ F.map (Q.aug.f p) = 0
-  rw [← F.map_comp, Q.aug_vertical_zero, F.map_zero]
+  exact (F.map_comp ((Q.bicomplex.X p).d 1 0) (Q.aug.f p)).symm.trans
+    ((congrArg F.map (Q.aug_vertical_zero p)).trans (F.map_zero _ _))
 
 /-- The actual total augmentation after degreewise application of `F`. -/
 def mappedTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -248,7 +254,7 @@ theorem cochainBicomplex_X_X (p q : ℤ) :
 /-- Original projective entries in the opposite category are actual injective entries. -/
 theorem injective (p q : ℤ) : Injective (((Q.cochainBicomplex).X p).X q) := by
   change Injective (Opposite.unop ((Q.bicomplex.X p).X q))
-  exact injective_iff_projective_op.mpr (Q.projective p q)
+  exact CategoryTheory.Injective.injective_iff_projective_op.mpr (Q.projective p q)
 
 /-- The original product total is the native opposite total with the original labels. -/
 def productTotalComplex [Q.bicomplex.HasTotal (ComplexShape.down ℤ)] : CochainComplex C ℤ :=
@@ -283,7 +289,9 @@ theorem productTotalAugmentation_πTotal_zero
     (fun g : ((Q.bicomplex.X p).X 0) ⟶ A.op.X p => g.unop) h
   change (Q.totalAugmentation.f p).unop ≫
     (Q.bicomplex.ιTotal (ComplexShape.down ℤ) p 0 p (by simp)).unop = (Q.aug.f p).unop
-  simpa only [unop_comp] using h'
+  exact (CategoryTheory.unop_comp (C := C)
+    (f := Q.bicomplex.ιTotal (ComplexShape.down ℤ) p 0 p (by simp))
+    (g := Q.totalAugmentation.f p)).symm.trans h'
 
 /-- Every nonzero resolution coordinate is killed by the actual product augmentation. -/
 @[reassoc]
@@ -295,7 +303,10 @@ theorem productTotalAugmentation_πTotal_ne_zero
     (fun g : ((Q.bicomplex.X p).X q) ⟶ A.op.X (p + q) => g.unop) h
   change (Q.totalAugmentation.f (p + q)).unop ≫
     (Q.bicomplex.ιTotal (ComplexShape.down ℤ) p q (p + q) rfl).unop = 0
-  simpa only [unop_comp, unop_zero] using h'
+  simpa only [unop_zero] using
+    (CategoryTheory.unop_comp (C := C)
+      (f := Q.bicomplex.ιTotal (ComplexShape.down ℤ) p q (p + q) rfl)
+      (g := Q.totalAugmentation.f (p + q))).symm.trans h'
 
 /-- The actual mapped cochain augmentation is obtained by the native unop functor. -/
 def mappedProductTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -319,7 +330,9 @@ theorem mappedProductTotalAugmentation_πMappedTotal_zero
   change ((Q.mappedTotalAugmentation F.op).f p).unop ≫
     ((F.op.mapBicomplexInt Q.bicomplex).ιTotal (ComplexShape.down ℤ) p 0 p (by simp)).unop =
       F.map ((Q.aug.f p).unop)
-  simpa only [unop_comp] using h'
+  exact (CategoryTheory.unop_comp (C := D)
+    (f := (F.op.mapBicomplexInt Q.bicomplex).ιTotal (ComplexShape.down ℤ) p 0 p (by simp))
+    (g := (Q.mappedTotalAugmentation F.op).f p)).symm.trans h'
 
 end InjectiveCartanEilenbergResolutionInt
 
