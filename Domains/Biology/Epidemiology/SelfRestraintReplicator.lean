@@ -13,31 +13,30 @@ public import MathlibExt.Dynamics.EquilibriumStability
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Domains.Biology.Dynamics.ReplicatorStability
-import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.LyapunovStability
+import MathlibExt.Analysis.ODE.ScalarStability
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Basic.Sign.Basic
 
 /-!
 # Replicator dynamics of self-restraint under infection risk and stigma
 
 A constant population chooses between going out and staying home, and `x` is the share going
-out. Going out pays `π_G(x) = u_out - γ(x) c - (1 + ρ ι) σ s(x)`, with subjective infection
-probability `γ(x) = η x`, infection cost `c`, relative stigma weight `σ` and stigma cost
-`s(x) = ζ₀ - ζ₁ x`; staying home pays `π_S = u_home`. The indicator `ι ∈ {0, 1}` (an element of
-`Fin 2`) marks a non-binding state of emergency that multiplies stigma by `1 + ρ`. Write
-`Δ = u_out - u_home` and `σ_ι = (1 + ρ ι) σ`.
+out. Going out pays `π_G(x) = u_out - γ(x) c - (1 + ρ ι) σ s(x)`, with `γ(x) = η x` (which the
+source calls the subjective probability of infection), infection cost `c`, relative stigma weight
+`σ` and stigma cost `s(x) = ζ₀ - ζ₁ x`; staying home pays `π_S = u_home`. The indicator
+`ι ∈ {0, 1}` (an element of `Fin 2`) marks a non-binding state of emergency that multiplies
+stigma by `1 + ρ`. Write `Δ = u_out - u_home` and `σ_ι = (1 + ρ ι) σ`. All parameters are
+arbitrary real numbers, and each result states the signs it uses.
 
 Since `π_G` is affine in `x`, this is a symmetric two-strategy matrix game (`payoffMatrix`): going
 out earns `π_G(1)` against going out and `π_G(0)` against staying home, and staying home earns
-`u_home` against both. The share evolves by the replicator dynamics of this game on the edge
-`(x, 1 - x)` of the simplex: `field P ι x` is the going-out coordinate of the replicator field
+`u_home` against both. The share evolves by the replicator dynamics of this game at the states
+`(x, 1 - x)`: `field P ι x` is the going-out coordinate of the replicator field
 `WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.replicatorField` of `payoffMatrix P ι` at
 the state `(x, 1 - x)`, and `IsSolution P ι p` says that `p` solves `ẋ = field P ι x` for all
 `t ≥ 0`. `restPoint P ι` is `x̂_ι = (Δ - σ_ι ζ₀) / (η c - σ_ι ζ₁)`.
@@ -56,10 +55,10 @@ the state `(x, 1 - x)`, and `IsSolution P ι p` says that `p` solves `ẋ = fiel
   `η c ≠ σ_ι ζ₁`); in each of the regimes `η c > σ_ι ζ₁` and `η c < σ_ι ζ₁`, the condition for
   `x̂_ι ∈ (0, 1)` and, when it holds, the stability of `0`, `1` and `x̂_ι`; for `σ, ρ, ζ₁ > 0`,
   the effect of the declaration when `x̂_0` and `x̂_1` are interior rest points of the regimes
-  `η c > σ_0 ζ₁` and `η c > σ_1 ζ₁`; and, for `η, c, σ, ρ, ζ₁ > 0`, the comparative statics of an
-  interior rest point `x̂_ι` of the regime `η c > σ_ι ζ₁`.
-* `gain_lt_of_mem_Ioo`: if `ζ₀ > ζ₁ > 0`, then `Δ < (ζ₀ / ζ₁) η c` at every interior rest point
-  of the regime `η c > σ_ι ζ₁`.
+  `η c > σ_0 ζ₁` and `η c > σ_1 ζ₁`; for `η, c, σ, ρ, ζ₁ > 0`, the comparative statics of an
+  interior rest point `x̂_ι` of the regime `η c > σ_ι ζ₁`; and, for `ζ₀ > ζ₁ > 0`, the source's
+  form of the last two: at such rest points `Δ < (ζ₀ / ζ₁) η c`, so that for `σ, ρ > 0` the
+  declaration lowers the share and the share decreases with `σ` and `ρ`.
 
 ## Implementation notes
 
@@ -72,11 +71,11 @@ when it is not Lyapunov stable for the solutions starting in `[0, 1]`.
 Forward solutions exist by the global existence theorem for matrix replicator dynamics,
 `MathlibExt.Biology.Dynamics.Replicator.exists_isSolution_mulVec`, and stay in `[0, 1]` by the
 invariance of the simplex, `MathlibExt.Biology.Dynamics.Replicator.IsSolution.mem_simplex`. The
-stability of a rest point with negative derivative of the field is Lyapunov's indirect method,
-`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`, in dimension
-one. The instability of a rest point with positive derivative is proved here, by the growth of
-the squared distance to the rest point along solutions that stay near it, starting from the
-solutions given by the existence theorem.
+stability of a rest point with negative derivative of the field is Lyapunov's indirect method in
+dimension one, `MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt`. The
+instability of a rest point with positive derivative is proved here, by the growth of the squared
+distance to the rest point along solutions that stay near it, starting from the solutions given
+by the existence theorem.
 
 ## References
 
@@ -96,54 +95,15 @@ namespace Domains.Biology.Epidemiology.SelfRestraintReplicator
 
 /-! ### Scalar linearization -/
 
--- Proof-only: the stability half of Lyapunov's indirect method in dimension one, from
--- `globalSolution_decay_of_hasFDerivAt` applied to the field `v ↦ (i ↦ f (v 0))` on `Fin 1 → ℝ`.
-private theorem decay_of_hasDerivAt_neg {f : ℝ → ℝ} {a f' : ℝ} (hfa : f a = 0)
-    (hf : HasDerivAt f f' a) (hf' : f' < 0) :
-    ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧ ∀ p : ℝ → ℝ,
-      (∀ t, 0 ≤ t → HasDerivAt p (f (p t)) t) → |p 0 - a| < δ →
-        ∀ t, 0 ≤ t → |p t - a| ≤ C * exp (-(α * t)) * |p 0 - a| := by
-  let F : (Fin 1 → ℝ) → Fin 1 → ℝ := fun v _ => f (v 0)
-  have hF : F (fun _ => a) = 0 := funext fun _ => hfa
-  have hFd : HasFDerivAt F
-      (LinearMap.toContinuousLinearMap
-        (Matrix.toLin' (f' • (1 : Matrix (Fin 1) (Fin 1) ℝ)))) (fun _ => a) := by
-    refine hasFDerivAt_pi'.2 fun i => ?_
-    have h0 : HasFDerivAt (fun v : Fin 1 → ℝ => v 0)
-        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0) (fun _ => a) :=
-      hasFDerivAt_apply 0 _
-    have h1 : HasFDerivAt (fun v : Fin 1 → ℝ => f (v 0))
-        (f' • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0) (fun _ => a) :=
-      hf.comp_hasFDerivAt (fun _ : Fin 1 => a) h0
-    have hclm : (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) i).comp
-        (LinearMap.toContinuousLinearMap
-          (Matrix.toLin' (f' • (1 : Matrix (Fin 1) (Fin 1) ℝ)))) =
-        f' • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0 := by
-      have hi : i = 0 := Subsingleton.elim i 0
-      subst hi
-      ext v
-      simp
-    rw [hclm]
-    exact h1
-  obtain ⟨δ, C, α, hδ, hC, hα, h⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hF hFd
-      (Matrix.isHurwitz_smul_one hf')
-  refine ⟨δ, C, α, hδ, hC, hα, fun p hp hp0 t ht => ?_⟩
-  have hx : ∀ s, 0 ≤ s → HasDerivAt (fun s (_ : Fin 1) => p s) (F fun _ => p s) s :=
-    fun s hs => hasDerivAt_pi.2 fun _ => hp s hs
-  have hnorm : ∀ s, ‖(fun _ : Fin 1 => p s) - fun _ => a‖ = |p s - a| := fun s => by
-    rw [show ((fun _ : Fin 1 => p s) - fun _ => a) = fun _ => p s - a from rfl, pi_norm_const,
-      Real.norm_eq_abs]
-  have := h (fun s _ => p s) hx (by rwa [hnorm]) t ht
-  rwa [hnorm, hnorm] at this
-
--- Proof-only: a rest point at which the field has negative derivative is Lyapunov stable and
--- locally attracting, relative to any set `D` of initial states.
+-- Proof-only: if every member of `Sol` solves `ẋ = f(x)` at every `t ≥ 0`, `f a = 0` and `f` has
+-- a negative derivative at `a`, then, for any set `D`, `a` is Lyapunov stable for the members of
+-- `Sol` starting in `D` and, for some `δ > 0`, attracts those starting in `D` within `δ` of `a`.
 private theorem stable_of_hasDerivAt_neg {Sol : (ℝ → ℝ) → Prop} {f : ℝ → ℝ} {a f' : ℝ}
     (hSol : ∀ p, Sol p → ∀ t, 0 ≤ t → HasDerivAt p (f (p t)) t) (hfa : f a = 0)
     (hf : HasDerivAt f f' a) (hf' : f' < 0) (D : Set ℝ) :
     IsLyapunovStable Sol a D ∧ ∃ δ > 0, IsGloballyAttracting Sol a (D ∩ Metric.ball a δ) := by
-  obtain ⟨δ, C, α, hδ, hC, hα, h⟩ := decay_of_hasDerivAt_neg hfa hf hf'
+  obtain ⟨δ, C, α, hδ, hC, hα, h⟩ :=
+    MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt hfa hf hf'
   refine ⟨fun ε hε => ⟨min δ (ε / C), lt_min hδ (div_pos hε hC), fun p hp _ hp0 t ht => ?_⟩,
     δ, hδ, fun p hp hp0 => ?_⟩
   · have h1 := h p (hSol p hp) (hp0.trans_le (min_le_left _ _)) t ht
@@ -169,10 +129,11 @@ private theorem stable_of_hasDerivAt_neg {Sol : (ℝ → ℝ) → Prop} {f : ℝ
       exact hbound t ht
     simpa using hsub.add_const a
 
--- Proof-only: a rest point at which the field has positive derivative is not Lyapunov stable
--- relative to `D`, provided that solutions start in `D` arbitrarily close to it, other than at
--- it. Along a solution that stays within the radius `r` of the linear bound, the squared
--- distance `V` to the rest point satisfies `V' ≥ f' V`, so it grows exponentially.
+-- Proof-only: if every member of `Sol` solves `ẋ = f(x)` at every `t ≥ 0`, `f a = 0`, `f` has a
+-- positive derivative at `a`, and for every `δ > 0` some member of `Sol` starts in `D` within `δ`
+-- of `a` but not at `a`, then `a` is not Lyapunov stable for the members of `Sol` starting in
+-- `D`. Along a solution that stays within the radius `r` of the linear bound, the squared
+-- distance `V` to `a` satisfies `V' ≥ f' V`, so it grows exponentially.
 private theorem not_isLyapunovStable_of_hasDerivAt_pos {Sol : (ℝ → ℝ) → Prop} {f : ℝ → ℝ}
     {a f' : ℝ} {D : Set ℝ} (hSol : ∀ p, Sol p → ∀ t, 0 ≤ t → HasDerivAt p (f (p t)) t)
     (hfa : f a = 0) (hf : HasDerivAt f f' a) (hf' : 0 < f')
@@ -228,11 +189,11 @@ private theorem not_isLyapunovStable_of_hasDerivAt_pos {Sol : (ℝ → ℝ) → 
 /-! ### The model -/
 
 /-- **Parameters of the self-restraint replicator model.** The utility `u_out` of going out and
-`u_home` of staying home, the slope `η` of the subjective infection probability `γ(x) = η x` in
-the share `x` going out, the infection cost `c`, the relative stigma weight `σ`, the fixed
-stigma cost `ζ₀` and its slope `ζ₁` in the stigma cost `s(x) = ζ₀ - ζ₁ x`, and the amplification
-`ρ` of stigma under a state of emergency. The fields are arbitrary real numbers: each theorem
-states the sign conditions it uses.
+`u_home` of staying home, the slope `η` of the term `γ(x) = η x` in the share `x` going out (the
+term the source calls the subjective probability of infection), the infection cost `c`, the
+relative stigma weight `σ`, the fixed stigma cost `ζ₀` and its slope `ζ₁` in the stigma cost
+`s(x) = ζ₀ - ζ₁ x`, and the amplification `ρ` of stigma under a state of emergency. The fields are
+arbitrary real numbers.
 
 Source: K. Kurita and S. Managi, Dynamic Games and Applications 12 (2022) 168–182, Eqs. (1)–(4)
 and (10). -/
@@ -241,7 +202,8 @@ structure Params where
   uOut : ℝ
   /-- utility `u_home` of staying home -/
   uHome : ℝ
-  /-- slope `η` of the subjective infection probability `γ(x) = η x` -/
+  /-- slope `η` of the term `γ(x) = η x`, which the source calls the subjective probability of
+  infection -/
   η : ℝ
   /-- infection cost `c` -/
   c : ℝ
@@ -260,7 +222,7 @@ def gain (P : Params) : ℝ := P.uOut - P.uHome
 -- The stigma weight `σ_ι = (1 + ρ ι) σ`, for `ι = 0` (no declaration) or `ι = 1`.
 def stigmaWeight (P : Params) (ι : Fin 2) : ℝ := (1 + P.ρ * ((ι : ℕ) : ℝ)) * P.σ
 
--- The payoff `π_G(x) = u_out - γ(x) c - σ_ι s(x)` of going out at the share `x` going out.
+-- The payoff `π_G(x) = u_out - η x c - σ_ι (ζ₀ - ζ₁ x)` of going out at the share `x` going out.
 def payoffOut (P : Params) (ι : Fin 2) (x : ℝ) : ℝ :=
   P.uOut - P.η * x * P.c - stigmaWeight P ι * (P.ζ₀ - P.ζ₁ * x)
 
@@ -286,8 +248,9 @@ against going out and `π_G(0) = u_out - σ_ι ζ₀` against staying home, and 
 
 Source: K. Kurita and S. Managi, Dynamic Games and Applications 12 (2022) 168–182, Eqs. (1)–(5)
 and (10) give the payoffs `π_G(x) = u_out - η x c - (1 + ρ ι) σ (ζ₀ - ζ₁ x)` and `π_S = u_home`
-and the replicator dynamics of the share going out. The payoff matrix is original to this
-formalization; the notion of forward solution is standard; not stated in the cited source. -/
+and the replicator dynamics of the share going out. Standard; not stated in the cited source:
+the payoff matrix, whose entries are the payoffs at the pure states, and the notion of forward
+solution. -/
 def IsSolution (P : Params) (ι : Fin 2) (p : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt p (field P ι (p t)) t
 
@@ -304,13 +267,15 @@ variable (P : Params) (ι : Fin 2)
 
 /-! ### The field -/
 
--- The replicator equation of the game on the share going out, `ẋ = x (1 - x) (π_G - π_S)`.
+-- For every real `x`, the field is `x (1 - x) (π_G(x) - π_S)`: the replicator equation of the
+-- game on the share going out.
 theorem field_eq (x : ℝ) : field P ι x = x * (1 - x) * (payoffOut P ι x - P.uHome) := by
   simp only [field, replicatorField, payoffMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   simp [payoffOut]
   ring
 
--- The field as `x (1 - x) (A - B x)` with `A = Δ - σ_ι ζ₀` and `B = η c - σ_ι ζ₁`.
+-- For every real `x`, the field is `x (1 - x) (A - B x)` with `A = Δ - σ_ι ζ₀` and
+-- `B = η c - σ_ι ζ₁`.
 theorem field_eq_mul (x : ℝ) : field P ι x =
     x * (1 - x) * ((gain P - stigmaWeight P ι * P.ζ₀) -
       (P.η * P.c - stigmaWeight P ι * P.ζ₁) * x) := by
@@ -318,7 +283,8 @@ theorem field_eq_mul (x : ℝ) : field P ι x =
   simp only [payoffOut, gain]
   ring
 
--- The staying-home coordinate of the replicator field is the opposite of the going-out one.
+-- At the state `(x, 1 - x)`, for every real `x`, the staying-home coordinate of the replicator
+-- field is the opposite of the going-out one.
 theorem replicatorField_one (x : ℝ) :
     replicatorField (payoffMatrix P ι) ![x, 1 - x] 1 = -field P ι x := by
   rw [field_eq]
@@ -326,7 +292,7 @@ theorem replicatorField_one (x : ℝ) :
   simp [payoffOut]
   ring
 
--- The derivative of the field.
+-- The derivative of the field at every real `x`.
 theorem hasDerivAt_field (x : ℝ) :
     HasDerivAt (field P ι)
       ((1 - 2 * x) * ((gain P - stigmaWeight P ι * P.ζ₀) -
@@ -370,8 +336,9 @@ theorem exists_isSolution {x₀ : ℝ} (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) :
   rw [hyt] at h
   exact h
 
--- Forward solutions are exactly the shares going out of the forward solutions of the replicator
--- dynamics of the game (`IsReplicatorSolution`) that move on the edge `(x, 1 - x)`.
+-- A real function `p` is a forward solution exactly when `t ↦ (p t, 1 - p t)`, a curve on the
+-- line `x₀ + x₁ = 1`, is a forward solution of the replicator dynamics of the game
+-- (`IsReplicatorSolution`).
 theorem isSolution_iff {p : ℝ → ℝ} :
     IsSolution P ι p ↔ IsReplicatorSolution (payoffMatrix P ι) fun t => ![p t, 1 - p t] := by
   refine ⟨fun hp i s hs => ?_, fun h t ht => h 0 t ht⟩
@@ -431,7 +398,7 @@ theorem field_eq_zero_iff_of_eq (hB : P.η * P.c = stigmaWeight P ι * P.ζ₁) 
     · simp [h]
     · rw [h, sub_self, mul_zero]
 
--- The interior condition in the regime `η c > σ_ι ζ₁`.
+-- If `η c > σ_ι ζ₁`, then `x̂_ι ∈ (0, 1)` if and only if `σ_ι ζ₀ < Δ < η c + σ_ι (ζ₀ - ζ₁)`.
 theorem restPoint_mem_Ioo_iff_of_lt (hB : stigmaWeight P ι * P.ζ₁ < P.η * P.c) :
     restPoint P ι ∈ Ioo 0 1 ↔ stigmaWeight P ι * P.ζ₀ < gain P ∧
       gain P < P.η * P.c + stigmaWeight P ι * (P.ζ₀ - P.ζ₁) := by
@@ -444,7 +411,7 @@ theorem restPoint_mem_Ioo_iff_of_lt (hB : stigmaWeight P ι * P.ζ₁ < P.η * P
   · rintro ⟨h1, h2⟩
     exact ⟨Or.inl ⟨by linarith, hB'⟩, by linarith⟩
 
--- The interior condition in the regime `η c < σ_ι ζ₁`.
+-- If `η c < σ_ι ζ₁`, then `x̂_ι ∈ (0, 1)` if and only if `η c + σ_ι (ζ₀ - ζ₁) < Δ < σ_ι ζ₀`.
 theorem restPoint_mem_Ioo_iff_of_gt (hB : P.η * P.c < stigmaWeight P ι * P.ζ₁) :
     restPoint P ι ∈ Ioo 0 1 ↔ P.η * P.c + stigmaWeight P ι * (P.ζ₀ - P.ζ₁) < gain P ∧
       gain P < stigmaWeight P ι * P.ζ₀ := by
@@ -486,7 +453,8 @@ private theorem hasDerivAt_field_restPoint (hB : P.η * P.c - stigmaWeight P ι 
   convert hasDerivAt_field P ι (restPoint P ι) using 1
   rw [restPoint, mul_div_cancel₀ _ hB, sub_self, mul_zero, zero_sub, neg_mul]
 
--- Proof-only: solutions start in `[0, 1]` arbitrarily close to any point `a` of `[0, 1]`.
+-- Proof-only: for every `a ∈ [0, 1]` and `δ > 0`, some forward solution starts in `[0, 1]` within
+-- `δ` of `a` but not at `a`.
 private theorem exists_isSolution_near {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) :
     ∀ δ > 0, ∃ p, IsSolution P ι p ∧ p 0 ∈ Icc (0 : ℝ) 1 ∧ p 0 ≠ a ∧ |p 0 - a| < δ := by
   intro δ hδ
@@ -509,8 +477,8 @@ private theorem exists_isSolution_near {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) :
   obtain ⟨p, hp0, hp⟩ := exists_isSolution P ι hx₀
   exact ⟨p, hp, hp0 ▸ hx₀, hp0 ▸ hx₀a, hp0 ▸ hx₀δ⟩
 
--- In the regime `η c > σ_ι ζ₁`, an interior `x̂_ι` is asymptotically stable on `[0, 1]`, and
--- `0` and `1` are unstable.
+-- If `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`, then `x̂_ι` is asymptotically stable relative to
+-- `[0, 1]`, and `0` and `1` are unstable relative to `[0, 1]`.
 theorem stability_of_lt (hB : stigmaWeight P ι * P.ζ₁ < P.η * P.c)
     (hx : restPoint P ι ∈ Ioo 0 1) :
     (IsLyapunovStable (IsSolution P ι) (restPoint P ι) (Icc 0 1) ∧
@@ -531,8 +499,8 @@ theorem stability_of_lt (hB : stigmaWeight P ι * P.ζ₁ < P.η * P.c)
   have := mul_pos hx.1 (sub_pos.2 hx.2)
   nlinarith
 
--- In the regime `η c < σ_ι ζ₁`, an interior `x̂_ι` is unstable, and `0` and `1` are
--- asymptotically stable on `[0, 1]`.
+-- If `η c < σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`, then `x̂_ι` is unstable relative to `[0, 1]`, and `0`
+-- and `1` are asymptotically stable relative to `[0, 1]`.
 theorem stability_of_gt (hB : P.η * P.c < stigmaWeight P ι * P.ζ₁)
     (hx : restPoint P ι ∈ Ioo 0 1) :
     ¬ IsLyapunovStable (IsSolution P ι) (restPoint P ι) (Icc 0 1) ∧
@@ -563,8 +531,8 @@ theorem stigmaWeight_zero : stigmaWeight P 0 = P.σ := by
 theorem stigmaWeight_one : stigmaWeight P 1 = (1 + P.ρ) * P.σ := by
   simp [stigmaWeight]
 
--- The effect of the declaration, in the regime `η c > σ_1 ζ₁` of the declaration (which
--- implies that of `ι = 0`).
+-- The effect of the declaration: if `σ, ρ, ζ₁ > 0` and `η c > σ_1 ζ₁` (which then implies
+-- `η c > σ_0 ζ₁`), then `x̂_1 < x̂_0` if and only if `Δ < (ζ₀ / ζ₁) η c`.
 theorem restPoint_one_lt_restPoint_zero_iff (hσ : 0 < P.σ) (hρ : 0 < P.ρ) (hζ₁ : 0 < P.ζ₁)
     (hB : stigmaWeight P 1 * P.ζ₁ < P.η * P.c) :
     restPoint P 1 < restPoint P 0 ↔ gain P < P.ζ₀ / P.ζ₁ * (P.η * P.c) := by
@@ -585,9 +553,7 @@ theorem restPoint_one_lt_restPoint_zero_iff (hσ : 0 < P.σ) (hρ : 0 < P.ρ) (h
   · intro h
     nlinarith [mul_pos hρσ (sub_pos.2 h)]
 
--- At an interior rest point of the regime `η c > σ_ι ζ₁`, `Δ < (ζ₀ / ζ₁) η c` when
--- `ζ₀ > ζ₁ > 0`, so the criterion of the declaration then always holds and the derivatives of
--- `x̂_ι` in `σ` and `ρ` are negative.
+-- If `ζ₀ > ζ₁ > 0`, `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`, then `Δ < (ζ₀ / ζ₁) η c`.
 theorem gain_lt_of_mem_Ioo (hζ₁ : 0 < P.ζ₁) (hζ : P.ζ₁ < P.ζ₀)
     (hB : stigmaWeight P ι * P.ζ₁ < P.η * P.c) (hx : restPoint P ι ∈ Ioo 0 1) :
     gain P < P.ζ₀ / P.ζ₁ * (P.η * P.c) := by
@@ -597,8 +563,9 @@ theorem gain_lt_of_mem_Ioo (hζ₁ : 0 < P.ζ₁) (hζ : P.ζ₁ < P.ζ₀)
 
 /-! ### Comparative statics -/
 
--- The derivatives of `x̂_ι` in each parameter. Those in `u_out`, `u_home` and `ζ₀` hold for all
--- parameters (with `x / 0 = 0`); the others need `η c ≠ σ_ι ζ₁`.
+-- The derivatives of `x̂_ι` in each parameter, the others fixed. Those in `u_out`, `u_home` and
+-- `ζ₀` hold for all parameters (with `x / 0 = 0`); those in `η`, `c`, `ζ₁` and `σ` need
+-- `η c ≠ σ_ι ζ₁`, and the one in `ρ`, for `ι = 1`, needs `η c ≠ σ_1 ζ₁`.
 theorem hasDerivAt_restPoint_uOut :
     HasDerivAt (fun v => restPoint { P with uOut := v } ι)
       (1 / (P.η * P.c - stigmaWeight P ι * P.ζ₁)) P.uOut :=
@@ -681,17 +648,9 @@ theorem hasDerivAt_restPoint_ρ (hB : P.η * P.c - stigmaWeight P 1 * P.ζ₁ �
       P.σ).mul_const P.ζ₁).const_sub (P.η * P.c)) hB using 1
   ring
 
--- Proof-only: `k X / D ^ 2` has the sign of `X` when `k > 0` and `D ≠ 0`.
-private theorem sign_mul_div_sq {k X D : ℝ} (hk : 0 < k) (hD : D ≠ 0) :
-    SignType.sign (k * X / D ^ 2) = SignType.sign X := by
-  have hD2 : 0 < D ^ 2 := lt_of_le_of_ne (sq_nonneg D) (Ne.symm (pow_ne_zero 2 hD))
-  rcases lt_trichotomy X 0 with h | h | h
-  · rw [sign_neg h, sign_neg (div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hk h) hD2)]
-  · simp [h]
-  · rw [sign_pos h, sign_pos (div_pos (mul_pos hk h) hD2)]
-
--- Proof-only: the sign of `k X / D ^ 2` on either side of `Δ = (ζ₀ / ζ₁) η c`, for
--- `X = ζ₁ Δ - ζ₀ η c`.
+-- Proof-only: if `k > 0`, `D ≠ 0` and `ζ₁ > 0`, then `k X / D ^ 2`, for `X = ζ₁ Δ - ζ₀ η c`, has
+-- the sign of `X`: it is negative when `Δ < (ζ₀ / ζ₁) η c` and positive when
+-- `Δ > (ζ₀ / ζ₁) η c`.
 private theorem sign_cases {k D : ℝ} (hk : 0 < k) (hD : D ≠ 0) (hζ₁ : 0 < P.ζ₁) :
     SignType.sign (k * (P.ζ₁ * gain P - P.ζ₀ * (P.η * P.c)) / D ^ 2) =
         SignType.sign (P.ζ₁ * gain P - P.ζ₀ * (P.η * P.c)) ∧
@@ -700,13 +659,16 @@ private theorem sign_cases {k D : ℝ} (hk : 0 < k) (hD : D ≠ 0) (hζ₁ : 0 <
       (P.ζ₀ / P.ζ₁ * (P.η * P.c) < gain P →
         0 < k * (P.ζ₁ * gain P - P.ζ₀ * (P.η * P.c)) / D ^ 2) := by
   have hD2 : 0 < D ^ 2 := lt_of_le_of_ne (sq_nonneg D) (Ne.symm (pow_ne_zero 2 hD))
-  refine ⟨sign_mul_div_sq hk hD, fun h => ?_, fun h => ?_⟩
+  refine ⟨by rw [mul_div_right_comm, sign_mul, sign_pos (div_pos hk hD2), one_mul],
+    fun h => ?_, fun h => ?_⟩
   · rw [div_mul_eq_mul_div, lt_div_iff₀ hζ₁] at h
     exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hk (by linarith)) hD2
   · rw [div_mul_eq_mul_div, div_lt_iff₀ hζ₁] at h
     exact div_pos (mul_pos hk (by linarith)) hD2
 
--- The comparative statics of an interior rest point of the regime `η c > σ_ι ζ₁`.
+-- The comparative statics: if `η, c, σ, ρ, ζ₁ > 0`, `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`, then
+-- `x̂_ι` has a positive derivative in `u_out` and `ζ₁`, a negative one in `u_home`, `η`, `c` and
+-- `ζ₀`, and derivatives in `σ` and, for `ι = 1`, in `ρ` with the sign of `ζ₁ Δ - ζ₀ η c`.
 theorem comparative_statics (hη : 0 < P.η) (hc : 0 < P.c) (hσ : 0 < P.σ) (hρ : 0 < P.ρ)
     (hζ₁ : 0 < P.ζ₁) (hB : stigmaWeight P ι * P.ζ₁ < P.η * P.c)
     (hx : restPoint P ι ∈ Ioo 0 1) :
@@ -744,6 +706,32 @@ theorem comparative_statics (hη : 0 < P.η) (hc : 0 < P.c) (hσ : 0 < P.σ) (h�
   rintro rfl
   exact ⟨_, hasDerivAt_restPoint_ρ P hD.ne', sign_cases P hσ hD.ne' hζ₁⟩
 
+-- The source's form of the effect of the declaration and of the comparative statics in `σ` and
+-- `ρ`: if `ζ₀ > ζ₁ > 0`, then `Δ < (ζ₀ / ζ₁) η c` whenever `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`. If
+-- moreover `σ, ρ > 0`, then `x̂_1 < x̂_0` when this holds for both `ι = 0` and `ι = 1`, and the
+-- derivative of `x̂_ι` in `σ`, and for `ι = 1` in `ρ`, is negative when it holds for `ι`.
+theorem effects_of_ζ₁_lt_ζ₀ (hζ₁ : 0 < P.ζ₁) (hζ : P.ζ₁ < P.ζ₀) :
+    (∀ ι, stigmaWeight P ι * P.ζ₁ < P.η * P.c → restPoint P ι ∈ Ioo 0 1 →
+      gain P < P.ζ₀ / P.ζ₁ * (P.η * P.c)) ∧
+    (0 < P.σ → 0 < P.ρ →
+      ((∀ ι, stigmaWeight P ι * P.ζ₁ < P.η * P.c ∧ restPoint P ι ∈ Ioo 0 1) →
+        restPoint P 1 < restPoint P 0) ∧
+      ∀ ι, stigmaWeight P ι * P.ζ₁ < P.η * P.c → restPoint P ι ∈ Ioo 0 1 →
+        (∃ d, HasDerivAt (fun v => restPoint { P with σ := v } ι) d P.σ ∧ d < 0) ∧
+        (ι = 1 → ∃ d, HasDerivAt (fun v => restPoint { P with ρ := v } 1) d P.ρ ∧ d < 0)) := by
+  refine ⟨fun ι hB hx => gain_lt_of_mem_Ioo P ι hζ₁ hζ hB hx, fun hσ hρ => ⟨fun h => ?_, ?_⟩⟩
+  · exact (restPoint_one_lt_restPoint_zero_iff P hσ hρ hζ₁ (h 1).1).2
+      (gain_lt_of_mem_Ioo P 1 hζ₁ hζ (h 1).1 (h 1).2)
+  · intro ι hB hx
+    have hD : 0 < P.η * P.c - stigmaWeight P ι * P.ζ₁ := sub_pos.2 hB
+    have hg := gain_lt_of_mem_Ioo P ι hζ₁ hζ hB hx
+    have hk : 0 < 1 + P.ρ * ((ι : ℕ) : ℝ) := by
+      have : (0 : ℝ) ≤ ((ι : ℕ) : ℝ) := Nat.cast_nonneg _
+      nlinarith
+    refine ⟨⟨_, hasDerivAt_restPoint_σ P ι hD.ne', (sign_cases P hk hD.ne' hζ₁).2.1 hg⟩, ?_⟩
+    rintro rfl
+    exact ⟨_, hasDerivAt_restPoint_ρ P hD.ne', (sign_cases P hσ hD.ne' hζ₁).2.1 hg⟩
+
 /-! ### The page -/
 
 /-- **Replicator dynamics of self-restraint under infection risk and stigma.** For parameters
@@ -780,20 +768,32 @@ parameters:
    `u_home`, `η`, `c` and `ζ₀`. Its derivative in `σ`, and for `ι = 1` its derivative in `ρ`,
    has the sign of `ζ₁ Δ - ζ₀ η c`: it is negative when `Δ < (ζ₀ / ζ₁) η c` and positive when
    `Δ > (ζ₀ / ζ₁) η c`.
+8. Under the page's assumption `ζ₀ > ζ₁ > 0`: `Δ < (ζ₀ / ζ₁) η c` whenever `η c > σ_ι ζ₁` and
+   `x̂_ι ∈ (0, 1)`. If moreover `σ, ρ > 0`, then the declaration lowers the share, `x̂_1 < x̂_0`,
+   whenever `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)` for both `ι = 0` and `ι = 1`; and whenever
+   `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`, the derivative of `x̂_ι` in `σ`, and for `ι = 1` its
+   derivative in `ρ`, is negative.
 
 Source: K. Kurita and S. Managi, "COVID-19 and stigma: evolution of self-restraint behavior",
 Dynamic Games and Applications 12 (2022) 168–182. The payoffs and the replicator equation are
-its Eqs. (1)–(6) and (10); the rest points `0`, `x̂_ι` and `1` are Eqs. (7)–(8) and (11)–(14);
-item 4 is Lemmas 1–2 (Eqs. (9) and (15)) and Propositions 1–2 (conditions (C.1) and (C.2)),
-proved by linearization in Appendix A.1–A.4; the derivatives of the field at `0` and `1` are
-Eqs. (20), (22), (27) and (29), and Appendix A.2 states, for `ι = 0`, the conditions for `0` and
-`1` to be asymptotically stable that item 5 uses; item 6 is Proposition 3 (condition (C.3))
-with Appendix A.5; the derivatives of item 7 are Eqs. (32)–(47) of Appendix A.6, and
-Proposition 4 states their signs, those in `σ` and `ρ` as negative. Original to this
-formalization: the encoding of the dynamics through the payoff matrix. Standard; not stated in
-the cited source: the notions of forward solution and of stability, item 2, the case
-`η c = σ_ι ζ₁` of item 3, the interior condition and the instability of `x̂_ι` in item 5, and
-the sign of the derivatives in `σ` and `ρ` in terms of `ζ₁ Δ - ζ₀ η c`. -/
+its Eqs. (1)–(6) and (10), and the rest points `0`, `x̂_ι` and `1` are Eqs. (7)–(8) and
+(11)–(14). Item 4 is Lemmas 1–2 (Eqs. (9) and (15)), which as printed omit the hypothesis
+`η c > σ_ι ζ₁` that their proofs in Appendix A.1 and A.3 use, and Propositions 1–2 (conditions
+(C.1) and (C.2)), proved by linearization in Appendix A.2 and A.4. For item 5, Eqs. (20)–(22)
+and (27)–(29) give the derivative of the field at `0`, `x̂_ι` and `1`, and Appendix A.2 (for
+`ι = 0`) and A.4 (for `ι = 1`) state the conditions for `0` and `1` to be asymptotically stable;
+A.4 misprints the condition at `1` as `Δ > (1 + ρ) η c + σ (ζ₀ - ζ₁)`, where its Eq. (29) gives
+`Δ > η c + (1 + ρ) σ (ζ₀ - ζ₁)`. Item 6 is Proposition 3 (condition (C.3)), which states only
+that `Δ < (ζ₀ / ζ₁) η c` implies `x̂_1 < x̂_0`, with Appendix A.5. The derivatives of item 7 are
+Eqs. (32)–(47) of Appendix A.6, and Proposition 4 states their signs, those in `σ` and `ρ` as
+negative. Item 8 gives that sign and the conclusion of Proposition 3 under the source's
+assumptions `ζ₁ > 0` and `s(1) = ζ₀ - ζ₁ > 0` (after its Eq. (4)). Standard; not stated in the
+cited source: the payoff matrix of the game, whose entries are the payoffs at the pure states,
+and the notions of forward solution and of stability. Not stated in the cited source either:
+item 2, the case `η c = σ_ι ζ₁` of item 3, the interior condition and the instability of `x̂_ι`
+in item 5, the sign of the derivatives in `σ` and `ρ` in terms of `ζ₁ Δ - ζ₀ η c`, and the
+inequality `Δ < (ζ₀ / ζ₁) η c` of item 8, which follows from the upper bound of Lemma 1 and from
+`ζ₀ > ζ₁`. -/
 theorem replicator_dynamics_of_self_restraint (P : Params) :
     (∀ ι x, field P ι x = x * (1 - x) * (payoffOut P ι x - P.uHome) ∧
       field P ι x =
@@ -841,13 +841,23 @@ theorem replicator_dynamics_of_self_restraint (P : Params) :
       (ι = 1 → ∃ d, HasDerivAt (fun v => restPoint { P with ρ := v } 1) d P.ρ ∧
         SignType.sign d = SignType.sign (P.ζ₁ * gain P - P.ζ₀ * (P.η * P.c)) ∧
         (gain P < P.ζ₀ / P.ζ₁ * (P.η * P.c) → d < 0) ∧
-        (P.ζ₀ / P.ζ₁ * (P.η * P.c) < gain P → 0 < d))) :=
+        (P.ζ₀ / P.ζ₁ * (P.η * P.c) < gain P → 0 < d))) ∧
+    (0 < P.ζ₁ → P.ζ₁ < P.ζ₀ →
+      (∀ ι, stigmaWeight P ι * P.ζ₁ < P.η * P.c → restPoint P ι ∈ Ioo 0 1 →
+        gain P < P.ζ₀ / P.ζ₁ * (P.η * P.c)) ∧
+      (0 < P.σ → 0 < P.ρ →
+        ((∀ ι, stigmaWeight P ι * P.ζ₁ < P.η * P.c ∧ restPoint P ι ∈ Ioo 0 1) →
+          restPoint P 1 < restPoint P 0) ∧
+        ∀ ι, stigmaWeight P ι * P.ζ₁ < P.η * P.c → restPoint P ι ∈ Ioo 0 1 →
+          (∃ d, HasDerivAt (fun v => restPoint { P with σ := v } ι) d P.σ ∧ d < 0) ∧
+          (ι = 1 → ∃ d, HasDerivAt (fun v => restPoint { P with ρ := v } 1) d P.ρ ∧ d < 0))) :=
   ⟨fun ι x => ⟨field_eq P ι x, by rw [field_eq]; simp only [payoffOut, gain]; ring⟩,
     fun ι _ hx₀ => exists_isSolution P ι hx₀, fun _ _ hp hp0 _ ht => hp.mem_Icc hp0 ht,
     fun ι hB => field_eq_zero_iff P ι hB, fun ι hB => field_eq_zero_iff_of_eq P ι hB,
     fun ι hB => ⟨restPoint_mem_Ioo_iff_of_lt P ι hB, stability_of_lt P ι hB⟩,
     fun ι hB => ⟨restPoint_mem_Ioo_iff_of_gt P ι hB, stability_of_gt P ι hB⟩,
     fun hσ hρ hζ₁ h => restPoint_one_lt_restPoint_zero_iff P hσ hρ hζ₁ (h 1).1,
-    fun hη hc hσ hρ hζ₁ ι hB hx => comparative_statics P ι hη hc hσ hρ hζ₁ hB hx⟩
+    fun hη hc hσ hρ hζ₁ ι hB hx => comparative_statics P ι hη hc hσ hρ hζ₁ hB hx,
+    fun hζ₁ hζ => effects_of_ζ₁_lt_ζ₀ P hζ₁ hζ⟩
 
 end Domains.Biology.Epidemiology.SelfRestraintReplicator

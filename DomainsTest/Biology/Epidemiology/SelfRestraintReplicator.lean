@@ -18,7 +18,8 @@ figures; witnesses that the hypotheses of every clause of
 `replicator_dynamics_of_self_restraint` are satisfiable: an interior asymptotically stable rest
 point `x̂_0 = 28/55` with the declaration lowering it to `x̂_1 = 26/95`, a bistable case with
 the unstable interior rest point `1/2`, and the degenerate case `η c = σ_ι ζ₁`; the criterion
-of the declaration failing outside the interior regime; and the comparative statics.
+of the declaration failing outside the interior regime; the comparative statics; and the
+source's form of the declaration's effect and of the statics in `σ` and `ρ`.
 -/
 
 open Set MathlibExt.Dynamics.EquilibriumStability
@@ -61,8 +62,8 @@ example : field figureParams 0 (1 / 2) = 1 / 320 := by
 example : restPoint figureParams 0 = 28 / 55 ∧ restPoint figureParams 1 = 26 / 95 := by
   refine ⟨?_, ?_⟩ <;> norm_num [restPoint, gain, stigmaWeight, figureParams]
 
-/-- A constant forward solution at the rest point `x̂_0 = 28/55` of the figures, which is also a
-forward solution of the replicator dynamics of the game on the edge `(x, 1 - x)`. -/
+/-- A constant forward solution at the rest point `x̂_0 = 28/55` of the figures; the constant
+state `(28/55, 1 - 28/55)` is then a forward solution of the replicator dynamics of the game. -/
 example : IsSolution figureParams 0 (fun _ => 28 / 55) ∧
     WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.IsReplicatorSolution
       (payoffMatrix figureParams 0) fun _ => ![28 / 55, 1 - 28 / 55] := by
@@ -76,8 +77,8 @@ example : IsSolution figureParams 0 (fun _ => 28 / 55) ∧
   exact ⟨hsol, (isSolution_iff figureParams 0).1 hsol⟩
 
 /-- The figures without the declaration: forward solutions exist from every share in `[0, 1]`
-and stay there, `x̂_0 = 28/55` is asymptotically stable on `[0, 1]`, and `0` and `1` are
-unstable. -/
+and stay there, `x̂_0 = 28/55` is asymptotically stable relative to `[0, 1]`, and `0` and `1`
+are unstable relative to `[0, 1]`. -/
 example : (∀ x₀ ∈ Icc (0 : ℝ) 1, ∃ p : ℝ → ℝ, p 0 = x₀ ∧ IsSolution figureParams 0 p) ∧
     (IsLyapunovStable (IsSolution figureParams 0) (28 / 55) (Icc 0 1) ∧
       ∃ δ > 0, IsGloballyAttracting (IsSolution figureParams 0) (28 / 55)
@@ -111,7 +112,7 @@ example : restPoint figureParams 1 < restPoint figureParams 0 ∧
   exact ⟨h.2 hcrit, hcrit⟩
 
 /-- The bistable case: `x̂_0 = 1/2` is interior and unstable, and `0` and `1` are
-asymptotically stable on `[0, 1]`. -/
+asymptotically stable, relative to `[0, 1]`. -/
 example : restPoint bistableParams 0 = 1 / 2 ∧
     ¬ IsLyapunovStable (IsSolution bistableParams 0) (1 / 2) (Icc 0 1) ∧
     (IsLyapunovStable (IsSolution bistableParams 0) 0 (Icc 0 1) ∧
@@ -151,12 +152,30 @@ example (x : ℝ) : field degenerateParams 0 x = 0 := by
   exact (hdeg 0 (by norm_num [stigmaWeight, degenerateParams]) x).2
     (Or.inr (Or.inr (by norm_num [gain, stigmaWeight, degenerateParams])))
 
-/-- With `ζ₀ > ζ₁ > 0`, the criterion `Δ < (ζ₀ / ζ₁) η c` holds at every interior rest point of
-the regime `η c > σ_ι ζ₁`. -/
+/-- With `ζ₀ > ζ₁ > 0`, the criterion `Δ < (ζ₀ / ζ₁) η c` holds at every rest point
+`x̂_ι ∈ (0, 1)` of the regime `η c > σ_ι ζ₁`. -/
 example (P : Params) (ι : Fin 2) (hζ₁ : 0 < P.ζ₁) (hζ : P.ζ₁ < P.ζ₀)
     (hB : stigmaWeight P ι * P.ζ₁ < P.η * P.c) (hx : restPoint P ι ∈ Ioo 0 1) :
     gain P < P.ζ₀ / P.ζ₁ * (P.η * P.c) :=
-  gain_lt_of_mem_Ioo P ι hζ₁ hζ hB hx
+  ((replicator_dynamics_of_self_restraint P).2.2.2.2.2.2.2.2.2 hζ₁ hζ).1 ι hB hx
+
+/-- The source's form for the figures (`ζ₀ = 1/2 > ζ₁ = 1/4 > 0`, `σ, ρ > 0`): the declaration
+lowers the interior rest point, and the derivatives of `x̂_0` in `σ` and of `x̂_1` in `ρ` are
+negative. -/
+example : restPoint figureParams 1 < restPoint figureParams 0 ∧
+    (∃ d, HasDerivAt (fun v => restPoint { figureParams with σ := v } 0) d figureParams.σ ∧
+      d < 0) ∧
+    ∃ d, HasDerivAt (fun v => restPoint { figureParams with ρ := v } 1) d figureParams.ρ ∧
+      d < 0 := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, hsrc⟩ := replicator_dynamics_of_self_restraint figureParams
+  have hint : ∀ ι, stigmaWeight figureParams ι * figureParams.ζ₁ <
+      figureParams.η * figureParams.c ∧ restPoint figureParams ι ∈ Ioo 0 1 := by
+    intro ι
+    fin_cases ι <;>
+      norm_num [restPoint, gain, stigmaWeight, figureParams]
+  obtain ⟨-, hpos⟩ := hsrc (by norm_num [figureParams]) (by norm_num [figureParams])
+  obtain ⟨hdecl, hderiv⟩ := hpos (by norm_num [figureParams]) (by norm_num [figureParams])
+  exact ⟨hdecl hint, (hderiv 0 (hint 0).1 (hint 0).2).1, (hderiv 1 (hint 1).1 (hint 1).2).2 rfl⟩
 
 /-- Outside the interior regime the criterion can fail, and then the declaration raises the
 rest point: here `Δ = 3 > (ζ₀ / ζ₁) η c = 2`, `x̂_0 = 22/7 ∉ (0, 1)` and `x̂_1 = 10/3`. -/
@@ -182,7 +201,7 @@ example : HasDerivAt (fun v => restPoint { figureParams with uOut := v } 0) (8 /
       figureParams.uOut ∧
     ∃ d, HasDerivAt (fun v => restPoint { figureParams with σ := v } 0) d figureParams.σ ∧
       d < 0 := by
-  obtain ⟨-, -, -, -, -, -, -, -, hcs⟩ := replicator_dynamics_of_self_restraint figureParams
+  obtain ⟨-, -, -, -, -, -, -, -, hcs, -⟩ := replicator_dynamics_of_self_restraint figureParams
   have hB : stigmaWeight figureParams 0 * figureParams.ζ₁ < figureParams.η * figureParams.c := by
     norm_num [stigmaWeight, figureParams]
   have hx : restPoint figureParams 0 ∈ Ioo 0 1 := by
@@ -197,7 +216,7 @@ example : HasDerivAt (fun v => restPoint { figureParams with uOut := v } 0) (8 /
 /-- Under the declaration, the derivative of `x̂_1` in `ρ` for the figures is negative. -/
 example : ∃ d, HasDerivAt (fun v => restPoint { figureParams with ρ := v } 1) d
       figureParams.ρ ∧ d < 0 := by
-  obtain ⟨-, -, -, -, -, -, -, -, hcs⟩ := replicator_dynamics_of_self_restraint figureParams
+  obtain ⟨-, -, -, -, -, -, -, -, hcs, -⟩ := replicator_dynamics_of_self_restraint figureParams
   have hB : stigmaWeight figureParams 1 * figureParams.ζ₁ < figureParams.η * figureParams.c := by
     norm_num [stigmaWeight, figureParams]
   have hx : restPoint figureParams 1 ∈ Ioo 0 1 := by
