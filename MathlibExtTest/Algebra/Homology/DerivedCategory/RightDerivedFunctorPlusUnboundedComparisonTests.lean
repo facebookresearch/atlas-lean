@@ -236,7 +236,7 @@ private def sourceHomologyIso :
 
 private theorem sourceHomologyIso_hom : sourceHomologyIso.hom.app P =
     (DerivedCategory.homologyFunctorFactors D 0).hom.app R := by
-  simp only [sourceHomologyIso, Iso.trans_hom, NatTrans.comp_app,
+  simp only [sourceHomologyIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
     Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
     Functor.associator_inv_app, DerivedCategory.Plus.QCompιIso_hom_app,
@@ -352,7 +352,8 @@ private theorem homology_comparison_component :
     (F.rightDerivedFunctorPlusUnboundedHomologyIso replacements RF α 0).hom.app
         (DerivedCategory.Plus.Q.obj P) =
       H.map (comparison.hom.app (DerivedCategory.Plus.Q.obj P)) := by
-  simp only [Functor.rightDerivedFunctorPlusUnboundedHomologyIso, Iso.trans_hom,
+  dsimp only [Functor.rightDerivedFunctorPlusUnboundedHomologyIso]
+  simp only [Iso.trans_hom, Iso.symm_hom,
     NatTrans.comp_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app,
     Category.id_comp, Category.comp_id]

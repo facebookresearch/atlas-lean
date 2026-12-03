@@ -26,7 +26,7 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusUnboundedComparisonTests.lean",
-      "published_sha256": "9db5aae08d88b1317b0aec5fcab47ba2f61b25f9e099dc5b5b29a92da6e8bdc2",
+      "published_sha256": "96fc854febf4b67fda32ad46162a337c9588f47cd1ccca19190431446cc7e5a3",
       "classification": "authored rational cycle, class, unit and coefficient-naturality client using native APIs",
       "has_imported_legacy_origin_row": false
     }
