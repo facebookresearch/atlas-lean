@@ -87,17 +87,6 @@ public theorem naplesCount_two_one :
       descendingNaplesCount 2 1 = 3 ∧ descendingStrictNaplesCount 2 1 = 1 := by
   decide
 
-/-- **Height of a sequence of Dyck steps.** For a finite sequence $l$ of Up steps $U$ and Down
-steps $D$ and a natural number $j$, the height of $l$ after $j$ steps is the integer obtained as
-the number of $U$ minus the number of $D$ among the first $j$ steps of $l$ (among all of $l$
-when $j$ exceeds its length).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3. -/
-public def dyckStepHeight (l : List DyckStep) (j : ℕ) : ℤ :=
-  ((l.take j).count DyckStep.U : ℤ) - ((l.take j).count DyckStep.D : ℤ)
-
 /-- **A $1$-Dyck path that is not a $0$-Dyck path.** Write $U$ for an Up step $(1, 1)$ and $D$
 for a Down step $(1, -1)$. The path $DUUD$ is a $1$-Dyck path of semilength $2$ but not a
 $0$-Dyck path, and the path $UUD$ has height $1$ after its three steps.
@@ -133,24 +122,6 @@ public theorem naplesParkInt_example_three :
     naplesParkInt 3 [] [1, 2, 2, 5, 7, 7, 7, 3] = [3, 4, 6, 7, 5, 0, 2, 1] := by
   decide
 
-open Classical in
-/-- **Descending strictly $k$-Naples parking functions and Dyck paths with an early return.**
-For $n \ge 1$ and $k \ge 1$, the number of descending strictly $k$-Naples parking functions of
-length $n$ (descending preferences that are $k$-Naples but not $(k - 1)$-Naples) equals the
-number of Dyck paths of semilength $n + k$, that is, with $2(n + k)$ Up and Down steps, whose
-first $k$ steps are Up, whose last $k + 1$ steps are Down, and whose height after $j$ steps is
-$0$ for some $j$ with $0 < j < 2(n + k)$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 4. -/
-public theorem_wanted descendingStrictNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) :
-    descendingStrictNaplesCount n k = (Finset.univ.filter
-      fun p : {p : DyckWord // p.semilength = n + k} =>
-        List.replicate k DyckStep.U <+: p.1.toList ∧
-          List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
-          ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight p.1.toList j = 0).card
 
 /-- **Recurrence for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the number of
 weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the number of

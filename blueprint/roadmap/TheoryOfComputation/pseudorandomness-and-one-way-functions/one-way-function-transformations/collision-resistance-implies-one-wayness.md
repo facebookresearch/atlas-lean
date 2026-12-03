@@ -8,7 +8,7 @@ Given an inverter, the collision finder samples $x$, inverts $(k, H_k(x))$ and o
 
 ## Depends on
 
-- [Collision resistance and target collision resistance](../../../ComputerScience/cryptography/hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
 
 ## Sources
