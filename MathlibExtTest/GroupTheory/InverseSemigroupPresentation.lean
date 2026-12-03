@@ -13,7 +13,7 @@ import MathlibExt.GroupTheory.InverseSemigroupPresentation
 
 /-! Tests for signed words and inverse semigroup and monoid presentations. -/
 
-open Cslib.Decidability.InverseSemigroupPresentation
+open MetaMathlibExt.InverseSemigroupPresentation
 
 private def a : Word (Fin 2) := FreeMonoid.of (0, true)
 private def b : Word (Fin 2) := FreeMonoid.of (1, true)
@@ -58,11 +58,18 @@ example : ¬ IsFinitePresentation (fun _ _ : Word ℕ ↦ False) := fun h ↦
 example : ¬ IsFiniteSemigroupPresentation (fun _ _ : NonemptyWord ℕ ↦ False) := fun h ↦
   (not_finite_iff_infinite.mpr inferInstance : ¬ Finite ℕ) h.1
 
-example : semigroupWordProblem identify (sa * sb) (sb * sb) := by
-  change semigroupWord identify (sa * sb) = semigroupWord identify (sb * sb)
-  exact congrArg (· * semigroupWord identify sb) (semigroupWord_eq_of_rel ⟨rfl, rfl⟩)
+private abbrev identifyRelations := relations inverseNonemptyWord identify
 
-example : ∃! x, MutualInverse (semigroupWord identify (sa * inverseNonemptyWord sb)) x :=
+example : semigroupWordProblem identify (sa * sb) (sb * sb) := by
+  change PresentedSemigroup.mk identifyRelations (sa * sb) =
+    PresentedSemigroup.mk identifyRelations (sb * sb)
+  have h :
+      PresentedSemigroup.mk identifyRelations sa = PresentedSemigroup.mk identifyRelations sb :=
+    PresentedSemigroup.mk_eq_mk_of_rel (Or.inr (show identify sa sb from ⟨rfl, rfl⟩))
+  simpa only [map_mul] using congrArg (· * PresentedSemigroup.mk identifyRelations sb) h
+
+example : ∃! x,
+    MutualInverse (PresentedSemigroup.mk identifyRelations (sa * inverseNonemptyWord sb)) x :=
   semigroup_existsUnique_inverse identify _
 
 private def noR : Word (Fin 2) → Word (Fin 2) → Prop := fun _ _ ↦ False

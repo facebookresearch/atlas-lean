@@ -10,10 +10,10 @@ module
 
 import Mathlib.GroupTheory.FreeGroup.Reduce
 import CSLibExt.Computability.Decidability.InverseSemigroupPresentation
-import MathlibExt.GroupTheory.SemigroupPresentation
 
 /-! Tests for the signed-list and first-letter-and-tail encodings of the word problems. -/
 
+open MetaMathlibExt.InverseSemigroupPresentation
 open Cslib.Decidability.InverseSemigroupPresentation
 
 private def a : Word (Fin 2) := FreeMonoid.of (0, true)
@@ -91,7 +91,8 @@ private def semigroupZeroModel : SemigroupOf noSemigroupRel →ₙ* ℕ :=
       · exact h.elim)
 
 private theorem semigroupZeroModel_apply (w : NonemptyWord (Fin 2)) :
-    semigroupZeroModel (semigroupWord noSemigroupRel w) = evalNonempty w :=
+    semigroupZeroModel (PresentedSemigroup.mk (relations inverseNonemptyWord noSemigroupRel) w) =
+      evalNonempty w :=
   PresentedSemigroup.lift_mk (rels := relations inverseNonemptyWord noSemigroupRel)
     nonemptyWeight _ w
 
@@ -110,5 +111,6 @@ example : ¬EncodedSemigroupWordProblem noSemigroupRel
   exact Nat.zero_ne_one heq
 
 example : EncodedSemigroupWordProblem identify (((0, true), []), ((1, true), [])) := by
-  change semigroupWord identify sa = semigroupWord identify sb
-  exact semigroupWord_eq_of_rel ⟨rfl, rfl⟩
+  change PresentedSemigroup.mk (relations inverseNonemptyWord identify) sa =
+    PresentedSemigroup.mk (relations inverseNonemptyWord identify) sb
+  exact PresentedSemigroup.mk_eq_mk_of_rel (Or.inr (show identify sa sb from ⟨rfl, rfl⟩))

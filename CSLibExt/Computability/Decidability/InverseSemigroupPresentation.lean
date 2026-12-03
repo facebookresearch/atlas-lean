@@ -14,9 +14,9 @@ public import MathlibExt.GroupTheory.InverseSemigroupPresentation
 /-!
 # TM2 word problems for inverse semigroup and inverse monoid presentations
 
-The algebraic presentations and their word-equality predicates are re-exported from
-`MathlibExt.GroupTheory.InverseSemigroupPresentation`. Here signed lists and first-letter
-and tail pairs supply inputs to the two `TM2Decidable` predicates.
+The presentation algebra lives in `MathlibExt.GroupTheory.InverseSemigroupPresentation`.
+Here signed lists and first-letter and tail pairs supply inputs to the two `TM2Decidable`
+predicates.
 -/
 
 @[expose] public section
@@ -24,6 +24,8 @@ and tail pairs supply inputs to the two `TM2Decidable` predicates.
 set_option autoImplicit false
 
 namespace Cslib.Decidability.InverseSemigroupPresentation
+
+open MetaMathlibExt.InverseSemigroupPresentation
 
 /-- The inverse monoid word problem on two signed lists, allowing the empty word. -/
 def EncodedWordProblem {n : ℕ} (rel : Word (Fin n) → Word (Fin n) → Prop)
