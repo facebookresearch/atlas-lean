@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/FibonacciGapTwoColoring.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "439cc12154dfbf3b3d8819e20b0a22da874dc7637acf408493194272bb9a60df", "rationale": "Move fibonacci_two_coloring_avoids_six_term_AP from WantedExt/Combinatorics/AccessibleSetsWanted.lean, preserving its name, statement, and docstring, and prove it with a fractional-part coloring and an integer recurrence modulo five. Also: Move and prove fibonacci_not_two_large using the six-term coloring obstruction, preserving its name, statement and docstring. Also: Prove the five-term Fibonacci-gap obstruction and determine the degree of regularity by the centered residues of the scaled Fibonacci gaps."}
+  ]
+}

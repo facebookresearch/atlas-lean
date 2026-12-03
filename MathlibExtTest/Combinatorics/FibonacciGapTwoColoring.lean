@@ -64,4 +64,50 @@ example : IsDAP positiveFibonacciSet 6 (threeGapAP 1) ∧
 -- Client example: 2-largeness of the positive Fibonacci set leads to a contradiction.
 example (h : IsRLarge 2 positiveFibonacciSet) : False := fibonacci_not_two_large h
 
+-- The five-term construction cuts at √5 / 5 rather than 1 / 2.
+private def fiveTermAP (d : ℕ) (i : Fin 5) : ℕ+ :=
+  ⟨1 + i.val * d, by omega⟩
+
+private lemma fiveTermAP_isDAP {d : ℕ} (hd : d ∈ positiveFibonacciSet) :
+    IsDAP positiveFibonacciSet 5 (fiveTermAP d) :=
+  (isDAP_iff _ _ _).mpr ⟨1, d, hd, fun _ => rfl⟩
+
+-- With initial term 1, the gaps 2, 3 and 233 give the terms 3, 7 and 234,
+-- respectively, in the opposite color interval from the initial term.
+example :
+    let α := (5 - √(5 : ℝ)) / 10
+    Int.fract α < √5 / 5 ∧ √5 / 5 ≤ Int.fract (α * (fiveTermAP 2 1 : ℕ)) ∧
+      √5 / 5 ≤ Int.fract (α * (fiveTermAP 3 2 : ℕ)) ∧
+      √5 / 5 ≤ Int.fract (α * (fiveTermAP 233 1 : ℕ)) := by
+  let α := (5 - √(5 : ℝ)) / 10
+  have hlo : (2.236 : ℝ) < √5 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
+  have hhi : √5 < (2.2361 : ℝ) := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have hα₁ : (0.27639 : ℝ) < α := by dsimp [α]; linarith only [hhi]
+  have hα₂ : α < 0.2764 := by dsimp [α]; linarith only [hlo]
+  have h0 : ⌊α⌋ = 0 := Int.floor_eq_iff.mpr (by
+    norm_num; constructor <;> linarith only [hα₁, hα₂])
+  have h3 : ⌊α * 3⌋ = 0 := Int.floor_eq_iff.mpr (by
+    norm_num; constructor <;> linarith only [hα₁, hα₂])
+  have h7 : ⌊α * 7⌋ = 1 := Int.floor_eq_iff.mpr (by
+    norm_num; constructor <;> linarith only [hα₁, hα₂])
+  have h234 : ⌊α * 234⌋ = 64 := Int.floor_eq_iff.mpr (by
+    norm_num; constructor <;> linarith only [hα₁, hα₂])
+  change Int.fract α < √5 / 5 ∧ √5 / 5 ≤ Int.fract (α * 3) ∧
+    √5 / 5 ≤ Int.fract (α * 7) ∧ √5 / 5 ≤ Int.fract (α * 234)
+  rw [Int.fract, Int.fract, Int.fract, Int.fract, h0, h3, h7, h234]
+  norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith only [hα₁, hα₂, hlo, hhi]
+
+-- The length-five gap-one progression independently witnesses the one-color case.
+example (c : ℕ+ → Fin 1) :
+    IsMonochromatic c (fiveTermAP 1) ∧ IsDAP positiveFibonacciSet 5 (fiveTermAP 1) := by
+  exact ⟨IsMonochromatic.of_color_eq (fun _ => Subsingleton.elim _ (0 : Fin 1)),
+    fiveTermAP_isDAP ((mem_positiveFibonacciSet_iff 1).mpr ⟨2, by decide, by decide⟩)⟩
+
+-- Client: the two-color witness splits five terms with Fibonacci gap 233.
+example : ∃ c : ℕ+ → Fin 2, ¬ IsMonochromatic c (fiveTermAP 233) := by
+  obtain ⟨c, hc⟩ := fibonacci_gap_progressions_not_two_regular.1
+  exact ⟨c, fun h => hc ⟨_, h,
+    fiveTermAP_isDAP ((mem_positiveFibonacciSet_iff 233).mpr ⟨13, by decide, by decide⟩)⟩⟩
+
 end MetaMathlibExt
