@@ -83,7 +83,7 @@ with carrier universe v. The scalar restriction Res(A) to ℤ keeps
 the carrier and G-action. The case n=0 is included.
 For z∈ℤ and x∈Res(A), its integer scalar has value
 z•x=(z mod n)•_A x. -/
-theorem zmodRestrictInt_smul (n : ℕ) (A : Rep.{v} (ZMod n) G)
+private theorem zmodRestrictInt_smul (n : ℕ) (A : Rep.{v} (ZMod n) G)
     (z : ℤ) (x : zmodRestrictInt n A) :
     z • x = A.hV2.smul (z : ZMod n) x := by
   let _ : Module (ZMod n) (zmodRestrictInt n A : Type v) := A.hV2

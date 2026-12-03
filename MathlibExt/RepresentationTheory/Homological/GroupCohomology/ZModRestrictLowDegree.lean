@@ -33,6 +33,7 @@ gives linear versions of the comparisons. The case n=0 is included.
 
 noncomputable section
 
+-- The native low-degree group-cochain interfaces here use groups in universe zero.
 set_option autoImplicit false
 
 open CategoryTheory
@@ -46,34 +47,25 @@ its scalar restriction to ℤ. The coefficient group and G-action are
 unchanged, including n=0.
 The underlying coefficient comparison A≅+Res(A) is the identity
 on the additive group. It preserves the values of all G-actions. -/
-noncomputable def zmodRestrictIntCoefficientAddEquiv
+private noncomputable def zmodRestrictIntCoefficientAddEquiv
     (n : ℕ) (A : Rep (ZMod n) G) :
-    A ≃+ Rep.zmodRestrictInt n A where
-  toFun x := by
-    change A
-    exact x
-  invFun x := by
-    change A at x
-    exact x
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
+    A ≃+ Rep.zmodRestrictInt n A := AddEquiv.refl A
 
 @[simp]
-theorem zmodRestrictIntCoefficientAddEquiv_apply
+private theorem zmodRestrictIntCoefficientAddEquiv_apply
     (n : ℕ) (A : Rep (ZMod n) G) (x : A) :
     zmodRestrictIntCoefficientAddEquiv n A x = x :=
   rfl
 
 @[simp]
-theorem zmodRestrictIntCoefficientAddEquiv_symm_apply
+private theorem zmodRestrictIntCoefficientAddEquiv_symm_apply
     (n : ℕ) (A : Rep (ZMod n) G)
     (x : Rep.zmodRestrictInt n A) :
     (zmodRestrictIntCoefficientAddEquiv n A).symm x = x :=
   rfl
 
 @[simp]
-theorem zmodRestrictIntCoefficientAddEquiv_action
+private theorem zmodRestrictIntCoefficientAddEquiv_action
     (n : ℕ) (A : Rep (ZMod n) G) (g : G) (x : A) :
     zmodRestrictIntCoefficientAddEquiv n A (A.ρ g x) =
       (Rep.zmodRestrictInt n A).ρ g
@@ -81,7 +73,7 @@ theorem zmodRestrictIntCoefficientAddEquiv_action
   rfl
 
 @[simp]
-theorem zmodRestrictIntCoefficientAddEquiv_symm_action
+private theorem zmodRestrictIntCoefficientAddEquiv_symm_action
     (n : ℕ) (A : Rep (ZMod n) G) (g : G)
     (x : Rep.zmodRestrictInt n A) :
     (zmodRestrictIntCoefficientAddEquiv n A).symm
@@ -509,38 +501,6 @@ theorem H1ZModRestrictIntAddEquiv_H1π
         (cocycles₁ZModRestrictIntEquiv n A z) :=
   H1ZModRestrictIntToFun_H1π n A z
 
-/-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
-its scalar restriction to ℤ. The coefficient group and G-action are
-unchanged, including n=0.
-The transported ZMod n-action on integral H¹ is
-r•y=χ₁(r•χ₁⁻¹(y)). -/
-@[instance_reducible]
-noncomputable def H1ZModRestrictIntModule
-    (n : ℕ) (A : Rep (ZMod n) G) :
-    Module (ZMod n) (H1 (Rep.zmodRestrictInt n A)) :=
-  (H1ZModRestrictIntAddEquiv n A).symm.module (ZMod n)
-
-/-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
-its scalar restriction to ℤ. The coefficient group and G-action are
-unchanged, including n=0.
-For the transported target action, χ₁ gives the linear equivalence
-H¹(G,A)≅ₗ[ZMod n]H¹(G,Res(A)). -/
-noncomputable def H1ZModRestrictIntLinearEquiv
-    (n : ℕ) (A : Rep (ZMod n) G) :
-    let _ : Module (ZMod n) (H1 (Rep.zmodRestrictInt n A)) :=
-      H1ZModRestrictIntModule n A
-    H1 A ≃ₗ[ZMod n] H1 (Rep.zmodRestrictInt n A) := by
-  let _ : Module (ZMod n) (H1 (Rep.zmodRestrictInt n A)) :=
-    H1ZModRestrictIntModule n A
-  exact ((H1ZModRestrictIntAddEquiv n A).symm.linearEquiv (ZMod n)).symm
-
-@[simp]
-theorem H1ZModRestrictIntLinearEquiv_apply
-    (n : ℕ) (A : Rep (ZMod n) G) (x : H1 A) :
-    H1ZModRestrictIntLinearEquiv n A x =
-      H1ZModRestrictIntAddEquiv n A x :=
-  rfl
-
 /-!
 # Second cohomology classes
 
@@ -746,37 +706,5 @@ theorem H2ZModRestrictIntAddEquiv_H2π
       H2π (Rep.zmodRestrictInt n A)
         (cocycles₂ZModRestrictIntEquiv n A z) :=
   H2ZModRestrictIntToFun_H2π n A z
-
-/-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
-its scalar restriction to ℤ. The coefficient group and G-action are
-unchanged, including n=0.
-The transported target ZMod n-action on integral H² is
-r•y=χ₂(r•χ₂⁻¹(y)). -/
-@[instance_reducible]
-noncomputable def H2ZModRestrictIntModule
-    (n : ℕ) (A : Rep (ZMod n) G) :
-    Module (ZMod n) (H2 (Rep.zmodRestrictInt n A)) :=
-  (H2ZModRestrictIntAddEquiv n A).symm.module (ZMod n)
-
-/-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
-its scalar restriction to ℤ. The coefficient group and G-action are
-unchanged, including n=0.
-For that transported target action, the additive χ₂ becomes
-H²(G,A)≅ₗ[ZMod n]H²(G,Res(A)). -/
-noncomputable def H2ZModRestrictIntLinearEquiv
-    (n : ℕ) (A : Rep (ZMod n) G) :
-    let _ : Module (ZMod n) (H2 (Rep.zmodRestrictInt n A)) :=
-      H2ZModRestrictIntModule n A
-    H2 A ≃ₗ[ZMod n] H2 (Rep.zmodRestrictInt n A) := by
-  let _ : Module (ZMod n) (H2 (Rep.zmodRestrictInt n A)) :=
-    H2ZModRestrictIntModule n A
-  exact ((H2ZModRestrictIntAddEquiv n A).symm.linearEquiv (ZMod n)).symm
-
-@[simp]
-theorem H2ZModRestrictIntLinearEquiv_apply
-    (n : ℕ) (A : Rep (ZMod n) G) (x : H2 A) :
-    H2ZModRestrictIntLinearEquiv n A x =
-      H2ZModRestrictIntAddEquiv n A x :=
-  rfl
 
 end groupCohomology
