@@ -14,6 +14,9 @@ import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Nat.Find
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 
 /-!
@@ -22,13 +25,15 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 In a smooth word of length at least two beginning and ending at its greatest letter `j`,
 inspect the last occurrence of `j` before the closing letter. It either precedes the closing
 letter immediately or is followed by a nonempty segment beginning and ending at `j - 1`.
+For every positive `j`, the recurrence for these pieces gives a finite continued fraction
+for the area generating function.
 
 ## References
 
 - Toufik Mansour and Mark Shattuck, [*Enumeration of Catalan and Smooth Words According to
   Capacity*](https://math.colgate.edu/~integers/z5/z5.pdf), INTEGERS 25 (2025), Article A5,
-  §3, Lemma 6, equation (25), p. 18. The proof uses their partition by the penultimate letter
-  and the last earlier occurrence of the top letter.
+  pp. 1–36. The recurrence uses §3, Lemma 6, equation (25), p. 18. The generating function
+  is §3, Lemma 8, p. 20; the denominator also supports the variant in §4, Lemma 10.
 -/
 
 namespace MetaMathlibExt
@@ -455,5 +460,164 @@ public theorem smoothPlateauAreaDist_recurrence (m j : ℕ) (hm : 2 ≤ m) (hj :
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
   have hlen (l : ℕ) : n + 2 - l - 1 = n + 1 - l := by omega
   simpa [hlen] using recurrence n j hj
+
+
+@[expose] public section
+
+/-- **Continued-fraction denominators.** Given a power series $B$ in $x$ over $\mathbb{Z}[q]$,
+define power series $K_k$ in $x$ over $\mathbb{Z}[q]$ by $K_0 = 1$, $K_1 = B$ and, for $k \ge 2$,
+$K_k = 1 - q^k x - q^{2k-1} x^2 K_{k-1}^{-1}$. Here $K_{k-1}^{-1}$ is the formal inverse of
+$K_{k-1}$ computed with constant term $1$. It is the true inverse whenever $K_{k-1}$ has constant
+term $1$, which always holds for $k \ge 3$, and for $k = 2$ when $B$ has constant term $1$.
+Lemma 8 takes $B = 1 - qx$ and Lemma 10 takes $B = 1$; the value $K_0$ is unused.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemmas 8 and 10. -/
+public noncomputable def capacityContinuedFractionDen (base : PowerSeries ℤ[X]) :
+    ℕ → PowerSeries ℤ[X]
+  | 0 => 1
+  | 1 => base
+  | k + 2 => 1 - PowerSeries.C (X ^ (k + 2)) * PowerSeries.X -
+      PowerSeries.C (X ^ (2 * k + 3)) * PowerSeries.X ^ 2 *
+        PowerSeries.invOfUnit (capacityContinuedFractionDen base (k + 1)) 1
+
+/-- **Continued-fraction denominators have constant term one.** Let $B$ be a power series in $x$
+over $\mathbb{Z}[q]$ with constant term $1$, and define power series $K_k$ in $x$ over
+$\mathbb{Z}[q]$ by $K_0 = 1$, $K_1 = B$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for
+$k \ge 2$. Then $K_k$ has constant term $1$ for every $k \ge 0$.
+
+Consequently every $K_k$ is invertible as a power series in $x$, and the inverses of $K_{k-1}$
+used to define $K_k$ are genuine inverses.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemmas 8 and 10. -/
+public theorem constantCoeff_capacityContinuedFractionDen (base : PowerSeries ℤ[X])
+    (h : PowerSeries.constantCoeff base = 1) :
+    ∀ k, PowerSeries.constantCoeff (capacityContinuedFractionDen base k) = 1
+  | 0 => by simp [capacityContinuedFractionDen]
+  | 1 => by simpa [capacityContinuedFractionDen] using h
+  | k + 2 => by simp [capacityContinuedFractionDen]
+
+end
+
+/-- **Factored recurrence for the continued-fraction denominator.** For any base power series
+$B$ over $\mathbb{Z}[q]$ and any $k \ge 0$, the denominator at height $k+2$ is
+$1-q^{k+2}x(1+q^{k+1}x K_{k+1}^{-1})$, with the lower inverse computed with constant term $1$. -/
+public theorem capacityContinuedFractionDen_eq_sub_mul (base : PowerSeries ℤ[X]) (k : ℕ) :
+    capacityContinuedFractionDen base (k + 2) =
+      1 - PowerSeries.C (X ^ (k + 2)) * PowerSeries.X *
+        (1 + PowerSeries.C (X ^ (k + 1)) * PowerSeries.X *
+          PowerSeries.invOfUnit (capacityContinuedFractionDen base (k + 1)) 1) := by
+  have hp : PowerSeries.C (X ^ (2 * k + 3) : ℤ[X]) =
+      PowerSeries.C (X ^ (k + 2)) * PowerSeries.C (X ^ (k + 1)) := by
+    rw [← map_mul, ← pow_add, show 2 * k + 3 = (k + 2) + (k + 1) by omega]
+  rw [capacityContinuedFractionDen, hp]
+  ring
+
+private theorem plateau_zero (j : ℕ) : smoothPlateauAreaDist 0 j = 0 := by
+  rw [SmoothPlateauAreaDist.dist_eq_sum]
+  have he : SmoothPlateauAreaDist.plateauWords 0 j = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro w hw
+    obtain ⟨i, -, -⟩ := (SmoothPlateauAreaDist.mem_plateauWords.mp hw).2.2
+    exact i.elim0
+  simp [he]
+
+private noncomputable abbrev plateauSeries (j : ℕ) : PowerSeries ℤ[X] :=
+  PowerSeries.mk (fun m => smoothPlateauAreaDist m j)
+
+-- The two boundary terms in the antidiagonal vanish because there is no empty plateau.
+private theorem coeff_plateau_product (a b n : ℕ) :
+    PowerSeries.coeff (n + 1) (plateauSeries a * plateauSeries b) =
+      ∑ l ∈ Icc 1 n, smoothPlateauAreaDist l a * smoothPlateauAreaDist (n + 1 - l) b := by
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [plateauSeries, PowerSeries.coeff_mk]
+  symm
+  apply Finset.sum_subset
+  · intro l hl
+    simp only [mem_range, mem_Icc] at hl ⊢
+    omega
+  · intro l hl hnot
+    simp only [mem_range, mem_Icc] at hl hnot
+    have h : l = 0 ∨ l = n + 1 := by omega
+    rcases h with rfl | rfl <;> simp [plateau_zero]
+
+private theorem plateau_series_one :
+    plateauSeries 1 = PowerSeries.C X * PowerSeries.X * (1 + plateauSeries 1) := by
+  have hr := (smoothPlateauAreaDist_recurrence 2 2 le_rfl le_rfl).2
+  apply PowerSeries.ext
+  intro m
+  cases m with
+  | zero => simp [plateauSeries, plateau_zero, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  | succ n =>
+    rw [mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, map_add,
+      PowerSeries.coeff_one]
+    simp only [plateauSeries, PowerSeries.coeff_mk, (hr (n + 1) (by omega)).1]
+    cases n with
+    | zero => simp [plateau_zero]
+    | succ n => simp [(hr (n + 1) (by omega)).1, pow_succ']
+
+private theorem plateau_series_succ_succ (k : ℕ) :
+    plateauSeries (k + 2) = PowerSeries.C (X ^ (k + 2)) * PowerSeries.X *
+      (1 + plateauSeries (k + 2) + plateauSeries (k + 1) * plateauSeries (k + 2)) := by
+  apply PowerSeries.ext
+  intro m
+  cases m with
+  | zero => simp [plateauSeries, plateau_zero, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  | succ n =>
+    rw [mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, map_add, map_add,
+      PowerSeries.coeff_one]
+    cases n with
+    | zero =>
+      have hr := (smoothPlateauAreaDist_recurrence 2 2 le_rfl le_rfl).2 (k + 2) (by omega)
+      rw [PowerSeries.coeff_mk]
+      simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply, plateau_zero] using hr.2
+    | succ n =>
+      rw [coeff_plateau_product]
+      have hlen (l : ℕ) : n + 2 - l - 1 = n + 1 - l := by omega
+      have hr := (smoothPlateauAreaDist_recurrence (n + 2) (k + 2) (by omega) (by omega)).1
+      simpa [plateauSeries, Nat.succ_eq_add_one, mul_add, hlen] using hr
+
+private theorem eq_mul_inv_of_mul_eq {K F A : PowerSeries ℤ[X]}
+    (hK : PowerSeries.constantCoeff K = 1) (h : K * F = A) :
+    F = A * PowerSeries.invOfUnit K 1 := by
+  rw [← h, mul_comm K F, mul_assoc, PowerSeries.mul_invOfUnit K 1 (by simpa using hK), mul_one]
+
+/-- **Continued fraction for smooth words from $j$ to $j$ by area.** Let $t(m, j; q)$ be the area
+distribution of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$ and whose
+consecutive letters differ by at most $1$. Define power series $K_k$ in $x$ over $\mathbb{Z}[q]$ by
+$K_1 = 1 - qx$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for $k \ge 2$; each $K_k$ has constant
+term $1$. Then for every $j \ge 1$, in $\mathbb{Z}[q][[x]]$,
+$$\sum_{m \ge 0} t(m, j; q)\, x^m = \frac{q^j x}{K_j}.$$
+This is Mansour and Shattuck's Lemma 8: $q^j x / K_j$ is the finite continued fraction
+$q^j x / (1 - q^j x - q^{2j-1} x^2 / (1 - q^{j-1} x - \cdots / (1 - q^2 x - q^3 x^2 / (1 - qx))))$,
+and for $j = 1$ it is $qx / (1 - qx)$. The term $m = 0$ vanishes.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 8 (`integers-2025-A5-lem-8`). -/
+public theorem smoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 ≤ j) :
+    PowerSeries.mk (fun m => smoothPlateauAreaDist m j) =
+      PowerSeries.C (X ^ j) * PowerSeries.X *
+        PowerSeries.invOfUnit
+          (capacityContinuedFractionDen (1 - PowerSeries.C X * PowerSeries.X) j) 1 := by
+  induction j with
+  | zero => omega
+  | succ j ih =>
+    let B : PowerSeries ℤ[X] := 1 - PowerSeries.C X * PowerSeries.X
+    have hB : PowerSeries.constantCoeff B = 1 := by simp [B]
+    apply eq_mul_inv_of_mul_eq (constantCoeff_capacityContinuedFractionDen B hB _)
+    change capacityContinuedFractionDen B (j + 1) * plateauSeries (j + 1) =
+      PowerSeries.C (X ^ (j + 1)) * PowerSeries.X
+    cases j with
+    | zero =>
+      rw [capacityContinuedFractionDen]
+      dsimp only [B]
+      simp only [zero_add, pow_one]
+      linear_combination plateau_series_one
+    | succ k =>
+      have hprev : plateauSeries (k + 1) = PowerSeries.C (X ^ (k + 1)) * PowerSeries.X *
+          PowerSeries.invOfUnit (capacityContinuedFractionDen B (k + 1)) 1 := ih (by omega)
+      rw [capacityContinuedFractionDen_eq_sub_mul, ← hprev]
+      linear_combination plateau_series_succ_succ k
 
 end MetaMathlibExt
