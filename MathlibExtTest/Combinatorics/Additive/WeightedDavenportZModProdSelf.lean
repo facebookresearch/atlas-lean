@@ -38,4 +38,20 @@ example : weightedDavenport {2} (ZMod 12 × ZMod 12) = 11 :=
   (weightedDavenport_zmod_prod_self_of_dvd 6 12 (by decide) (by decide) (by decide)
     {2} (by decide) (by decide)).trans (by decide)
 
+/-- For $h = 2$ and $k = 6$ the Davenport constant of
+$\mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/6\mathbb{Z}$ is $2 + 6 - 1 = 7$. -/
+example : weightedDavenport {1} (ZMod 2 × ZMod 6) = 7 :=
+  (weightedDavenport_one_zmod_prod_of_dvd 2 6 (by decide) (by decide) (by decide)).trans
+    (by decide)
+
+/-- For $h = 1$ the group is cyclic and the theorem gives $D(\mathbb{Z}/5\mathbb{Z}) = 5$. -/
+example : weightedDavenport {1} (ZMod 1 × ZMod 5) = 5 :=
+  (weightedDavenport_one_zmod_prod_of_dvd 1 5 (by decide) (by decide) (by decide)).trans
+    (by decide)
+
+/-- For $h = k = 4$ the theorem recovers $D((\mathbb{Z}/4\mathbb{Z})^2) = 7$. -/
+example : weightedDavenport {1} (ZMod 4 × ZMod 4) = 7 :=
+  (weightedDavenport_one_zmod_prod_of_dvd 4 4 (by decide) (by decide) (by decide)).trans
+    (by decide)
+
 end MetaMathlibExt

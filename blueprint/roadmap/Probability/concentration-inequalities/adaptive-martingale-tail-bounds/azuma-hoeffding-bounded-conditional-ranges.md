@@ -24,8 +24,8 @@ Fix a supported history $h$ at step $k$ and center the next value at its conditi
 
 ## Proof depends on
 
-- [Conditional Hoeffding lemma](../has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
-- [Azuma's inequality](../azuma-inequality.md)
+- [Conditional Hoeffding lemma](../azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
+- [Azuma's inequality](../azuma-s-inequality/azuma-inequality.md)
 
 ## Sources
 
