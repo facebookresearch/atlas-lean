@@ -27,6 +27,15 @@ example (p : PMF (Fin 2)) :
   have hu := (shannonEntropy_eq_logb_card_iff (PMF.uniformFintype (Fin 3))).2 rfl
   simpa only [hu, sub_self] using h.1 p
 
+-- The channel itself witnesses that the output alphabet is nonempty. No separate
+-- output `Nonempty` instance is needed to use the theorem from another module.
+example {β : Type*} [Fintype β] (W : Fin 2 → PMF β)
+    (hRow : ∀ a, ∃ e : β ≃ β, W a = (W 0).map e)
+    (hCol : ∀ y z, (∑ a, W a y) = ∑ a, W a z) (p : PMF (Fin 2)) :
+    finiteMutualInformation (p.bind fun a => (W a).map (Prod.mk a)) ≤
+      Real.logb 2 (Fintype.card β) - shannonEntropy (W 0) :=
+  (weaklySymmetric_finiteMutualInformation_max W 0 hRow hCol).1 p
+
 -- With no crossover, the BSC sends a uniform bit without information loss.
 example : finiteMutualInformation (bscJoint 0 (by simp) (PMF.uniformFintype (Fin 2))) = 1 := by
   simpa using (bsc_finiteMutualInformation_max (δ := 0) (by simp)).2
