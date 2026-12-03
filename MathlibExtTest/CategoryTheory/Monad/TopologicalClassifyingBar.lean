@@ -178,7 +178,11 @@ theorem conjugation_coordinate :
     rw [monadPowHom_succ_app, monadPowHom_zero_app]
     change 𝟙 _ ≫ (topTensorMonadHom G conjugate).app topPoint = _
     exact Category.id_comp _
-  rw [ClassifyingBar.classifyingBarMap_app_op_mk (GTopMonMap G conjugate) 1, hp]
+  have hbar : (BBarMap G conjugate).app (op (SimplexCategory.mk 1)) =
+      (MonoidalCategory.tensorLeft topPoint).map
+        ((monadPowHom (topTensorMonadHom G conjugate) 1).app topPoint) :=
+    ClassifyingBar.classifyingBarMap_app_op_mk (GTopMonMap G conjugate) 1
+  rw [hbar, hp]
   let z : (BBar G).obj (op (SimplexCategory.mk 1)) :=
     ((MonoidalCategory.tensorLeft topPoint).map
       ((topTensorMonadHom G conjugate).app topPoint)) y
@@ -289,8 +293,6 @@ private lemma extra_degeneracy_zero_coordinate :
   letI instGTopMonObjForExtraClient : MonObj (GTop G) := GTopMonObj G
   rw [EBarExtraDegeneracy_s, BarRegularContraction.s_app]
   change EBarDegreeHomeomorph G 1 ((1 : G), y) = ![1, a]
-  rw [EBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_succ_apply,
-    topMonadPowTupleHomeomorph_zero_apply]
   change Fin.cons (1 : G) (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.1) = ![1, a]
   rw [hy]
   funext i
@@ -317,17 +319,31 @@ example : EBarDegreeHomeomorph G 0
     change y.1 = a at h
     exact h
   letI instGTopMonObjForAugmentedClient : MonObj (GTop G) := GTopMonObj G
+  have hmap : (EBarAugmentedMap G conjugate).left.app (op (SimplexCategory.mk 0)) =
+      (topTensorMonadHom G conjugate).app topPoint ≫
+        (tensorMonad (GTop G)).map (𝟙 topPoint) :=
+    ClassifyingBar.universalBarMap_app_op_mk (GTopMonMap G conjugate) 0
+  have hid : (tensorMonad (GTop G)).map (𝟙 topPoint) =
+      𝟙 ((tensorMonad (GTop G)).obj topPoint) :=
+    CategoryTheory.Functor.map_id _ _
+  have hcomp : (topTensorMonadHom G conjugate).app topPoint ≫
+      (tensorMonad (GTop G)).map (𝟙 topPoint) =
+        (topTensorMonadHom G conjugate).app topPoint :=
+    (congrArg (fun q => (topTensorMonadHom G conjugate).app topPoint ≫ q) hid).trans
+      (Category.comp_id _)
+  let z : (EBar G).obj (op (SimplexCategory.mk 0)) := (b * y.1 * b, y.2)
+  have hvalue : (EBarAugmentedMap G conjugate).left.app (op (SimplexCategory.mk 0)) y = z := by
+    rw [hmap.trans hcomp]
+    rfl
+  have hz : EBarDegreeHomeomorph G 0 z = ![b * a * b] := by
+    change Fin.cons (b * y.1 * b) (fun i : Fin 0 => Fin.elim0 i) = ![b * a * b]
+    rw [hy]
+    funext i
+    fin_cases i
+    rfl
   change EBarDegreeHomeomorph G 0
-    ((ClassifyingBar.universalBarMap (GTopMonMap G conjugate)).app
-      (op (SimplexCategory.mk 0)) y) = ![b * a * b]
-  rw [ClassifyingBar.universalBarMap_app_op_mk, monadPowHom_zero_app,
-    Functor.map_id, Category.comp_id]
-  rw [EBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_zero_apply]
-  change Fin.cons (b * y.1 * b) (fun i : Fin 0 => Fin.elim0 i) = ![b * a * b]
-  rw [hy]
-  funext i
-  fin_cases i
-  rfl
+    ((EBarAugmentedMap G conjugate).left.app (op (SimplexCategory.mk 0)) y) = ![b * a * b]
+  exact (congrArg (EBarDegreeHomeomorph G 0) hvalue).trans hz
 
 example : (EBarAugmentedMap G conjugate).right PUnit.unit = PUnit.unit := by
   rw [EBarAugmentedMap_right]
