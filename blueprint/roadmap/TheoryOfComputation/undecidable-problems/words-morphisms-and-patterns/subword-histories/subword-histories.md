@@ -20,14 +20,6 @@ $c\,|w|_{SH}$ and $|w|_{SH}^e$. Two subword histories are *equivalent* if they t
 $\Sigma^*$; for instance, for distinct letters $a \ne b$, $a \times b$ and $ab + ba$ are equivalent. A subword history is *letter-restricted* if each of its
 monomials is a single letter of $\Sigma$ or $\lambda$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The value of a letter $a$ in $w$ is the number of occurrences of $a$, so letter-restricted subword histories evaluate
