@@ -25,7 +25,7 @@ from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "check_copyright.py"
 GIT_BIN = shutil.which("git")
-GIT = ["git", "--no-lazy-fetch", "-c", "protocol.allow=never", "-c", "core.hooksPath=/dev/null",
+GIT = ["git", "--no-lazy-fetch", "--no-replace-objects", "-c", "protocol.allow=never", "-c", "core.hooksPath=/dev/null",
        "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false"]
 BODY = "import Mathlib\n\ndef x : Nat := 1\n"
 APACHE = "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0.\n-/\n"
@@ -380,6 +380,34 @@ class SparseCopyrightTest(unittest.TestCase):
         a = "a" * 40
         with self.fake_run(b"", returncode=129):
             self.assertEqual(CC.read_blobs([a]), {a: None})
+
+    def test_fix_refuses_a_hard_linked_file(self) -> None:
+        self.commit({"A/a.lean": META, "A/x.lean": BODY})
+        decoy = self.make_decoy()
+        (self.repo / "A" / "x.lean").unlink()
+        os.link(decoy / "x.lean", self.repo / "A" / "x.lean")
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("A/x.lean: missing copyright header; not fixed: has other hard links", done.stderr)
+        self.assertEqual((decoy / "x.lean").read_text(), BODY)
+
+    def test_git_reads_are_local_only(self) -> None:
+        calls = []
+
+        def run(argv, **kwargs):
+            calls.append(argv)
+            out = b"" if "ls-files" in argv else ("a" * 40 + " missing\n").encode()
+            return subprocess.CompletedProcess(argv, 0, out, b"")
+        with mock.patch.object(CC.subprocess, "run", run):
+            CC.tracked_entries()
+            CC.read_blobs(["a" * 40])
+        self.assertEqual(len(calls), 2)
+        for argv in calls:
+            command = argv.index("ls-files") if "ls-files" in argv else argv.index("cat-file")
+            options = argv[:command]
+            self.assertEqual(options[:3], ["git", "--no-lazy-fetch", "--no-replace-objects"])
+            for setting in ("core.fsmonitor=false", "core.hooksPath=/dev/null", "protocol.allow=never"):
+                self.assertIn(setting, options)
 
     def test_index_problem_rejects_unsafe_entries(self) -> None:
         oid = "a" * 40

@@ -12,7 +12,8 @@ Formal Conjectures (Apache 2.0). `--fix` prepends the Meta header to files that 
 In a sparse checkout, `--all` reads a skip-worktree file that is absent from the working tree from
 the index (a stage-0 regular file only), says how many it read that way, and never writes it. Any
 other tracked file missing from the working tree fails. `--all` reads and fixes files only as
-regular files reached without following a symlink.
+regular files reached without following a symlink, and `--all --fix` writes only a file with no
+other hard link that is still the one it read. The file and --base modes read paths as given.
 """
 import argparse
 import errno
@@ -48,8 +49,10 @@ def problem(text: str) -> str | None:
     return "leading comment is not a copyright header"
 
 
-# Local reads only: no hooks, no fsmonitor, no transport, no lazy fetch of missing objects.
-GIT = ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never"]
+# How --all reads the index and its blobs: locally only, with no lazy fetch of missing objects, no
+# replacement objects, no hooks, no fsmonitor and no transport.
+GIT = ["git", "--no-lazy-fetch", "--no-replace-objects", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+       "-c", "protocol.allow=never"]
 REGULAR_MODES = ("100644", "100755")
 OBJECT_ID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
@@ -125,33 +128,41 @@ def in_tree_error(error: Exception) -> str:
     return f"cannot be read ({type(error).__name__})"
 
 
-def read_in_tree(path: str) -> tuple[str | None, str | None]:
-    """(text, None), or (None, why it cannot be checked). FileNotFoundError means it is absent."""
+def read_in_tree(path: str) -> tuple[str | None, str | None, tuple[int, int] | None]:
+    """(text, None, file identity), or (None, why it cannot be checked, None).
+
+    FileNotFoundError means it is absent."""
     try:
         fd = open_in_tree(path, os.O_RDONLY)
     except FileNotFoundError:
         raise
     except (OSError, ValueError) as error:
-        return None, in_tree_error(error)
-    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        return None, in_tree_error(error), None
+    info = os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode):
         os.close(fd)
-        return None, "is not a regular file in the working tree"
+        return None, "is not a regular file in the working tree", None
     with os.fdopen(fd, "rb") as handle:
         try:
-            return decode(handle.read()), None
+            return decode(handle.read()), None, (info.st_dev, info.st_ino)
         except (OSError, UnicodeDecodeError) as error:
-            return None, f"cannot be read ({type(error).__name__})"
+            return None, f"cannot be read ({type(error).__name__})", None
 
 
-def write_in_tree(path: str, text: str) -> str | None:
-    """Replace a regular file's content without following a symlink; why it failed, or None."""
+def write_in_tree(path: str, text: str, identity: tuple[int, int]) -> str | None:
+    """Replace the content of the file that was read, if it is still that one, a regular file with
+    no other hard link, reached without following a symlink. Why it was not written, or None."""
     try:
         fd = open_in_tree(path, os.O_WRONLY)
     except (OSError, ValueError) as error:
         return "not fixed: " + in_tree_error(error)
-    if not stat.S_ISREG(os.fstat(fd).st_mode):
+    info = os.fstat(fd)
+    why = ("is not a regular file in the working tree" if not stat.S_ISREG(info.st_mode)
+           else "has other hard links" if info.st_nlink != 1
+           else "changed since it was read" if (info.st_dev, info.st_ino) != identity else None)
+    if why:
         os.close(fd)
-        return "not fixed: is not a regular file in the working tree"
+        return "not fixed: " + why
     with os.fdopen(fd, "wb") as handle:
         handle.truncate(0)
         handle.write(text.encode("utf-8"))
@@ -162,7 +173,7 @@ def read_blobs(oids: list[str]) -> dict[str, bytes | None]:
     """The content of each blob, or None when it is missing or not a blob. No object is fetched."""
     if not oids:
         return {}
-    done = subprocess.run(["git", "--no-lazy-fetch", "--no-replace-objects", *GIT[1:], "cat-file", "--batch"],
+    done = subprocess.run(GIT + ["cat-file", "--batch"],
                           input="".join(oid + "\n" for oid in oids).encode(), capture_output=True)
     if done.returncode:
         return dict.fromkeys(oids)
@@ -208,7 +219,7 @@ def main() -> int:
     for f in files:
         if a.all:
             try:
-                text, why = read_in_tree(f)
+                text, why, identity = read_in_tree(f)
             except FileNotFoundError:
                 why = index_problem(f, entries[f])
                 if why is None:
@@ -218,7 +229,7 @@ def main() -> int:
                 if why is None:
                     why = problem(text)
                     if why == "missing copyright header" and a.fix:
-                        fixed = write_in_tree(f, META + "\n" + text.lstrip("\n"))
+                        fixed = write_in_tree(f, META + "\n" + text.lstrip("\n"), identity)
                         if fixed is None:
                             continue
                         why = f"{why}; {fixed}"
