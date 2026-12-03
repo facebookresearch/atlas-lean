@@ -135,11 +135,11 @@ where `ℓ_s` is the nodewise loss (`nodeLoss`) and `Reg` sums over the columns 
 matrix the elastic-net penalty `((1 - λ)/2) ‖a_j‖² + λ ‖a_j‖₁` (`elasticNetPenalty`).
 
 Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse distributions",
-*Bioinformatics* 31(12) (2015), i230–i239, Section 3.4, Eq. (8), with the elastic-net penalty of H.
-Zou and T. Hastie, "Regularization and variable selection via the elastic net", *Journal of the
+*Bioinformatics* 31(12) (2015), i230–i239, Section 3.4, Eq. (8), with the elastic-net penalty of
+H. Zou and T. Hastie, "Regularization and variable selection via the elastic net", *Journal of the
 Royal Statistical Society: Series B* 67 (2005), 301–320, which the source names, summed over the
-columns. The source's display `Reg(U) = (1 − λ)½‖U‖²_{2,1} + λ‖U‖_{1,1}`, with `‖U‖_{2,1} = ∑_s
-‖u_s‖²₂`, read literally, squares a sum of squares. -/
+columns. The source's display `Reg(U) = (1 − λ)½‖U‖²_{2,1} + λ‖U‖_{1,1}`, with
+`‖U‖_{2,1} = ∑_s ‖u_s‖²₂`, read literally, squares a sum of squares. -/
 noncomputable def objective (θ : V → ℝ) (α lam : ℝ) {n : ℕ} (x : Fin n → V → ℕ)
     (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) : ℝ :=
   ∑ s, nodeLoss θ U W s x +
@@ -168,8 +168,8 @@ omit [DecidableEq V] in
 positive semidefinite, and of rank at most `r`.
 
 Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse distributions",
-*Bioinformatics* 31(12) (2015), i230–i239, Section 3.3 (the symmetry of the pairwise weights of Eq.
-(6)). -/
+*Bioinformatics* 31(12) (2015), i230–i239, Section 3.3 (the symmetry of the pairwise weights of
+Eq. (6)). -/
 theorem edgeWeights_gram (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) :
     edgeWeights U W = (W * U)ᵀ * (W * U) ∧ (edgeWeights U W).IsSymm ∧
       (edgeWeights U W).PosSemidef ∧ (edgeWeights U W).rank ≤ r := by
@@ -268,8 +268,8 @@ genes with `θ_st ≠ 0`. Moreover, for intercepts `θ`, counts `x` and genes
 mean of `X_t`.
 
 Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse distributions",
-*Bioinformatics* 31(12) (2015), i230–i239, Section 3.3 (the contribution of `X_t` to `P(X_s |
-X_{V∖s})` is that of `X_s` to `P(X_t | X_{V∖t})`) and Section 3.4. -/
+*Bioinformatics* 31(12) (2015), i230–i239, Section 3.3 (the contribution of `X_t` to
+`P(X_s | X_{V∖s})` is that of `X_s` to `P(X_t | X_{V∖t})`) and Section 3.4. -/
 theorem edgeSet_symm (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) :
     (∀ s t, edgeWeights U W s t = edgeWeights U W t s) ∧
       (∀ s t, t ∈ neighbourhood U W s ↔ s ∈ neighbourhood U W t) ∧
