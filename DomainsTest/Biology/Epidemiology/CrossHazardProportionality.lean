@@ -39,12 +39,19 @@ theorem followsAPCModel_apcHazard (A P : ℕ) (m : APCModel) :
 -- The reference stratum: all parameters zero, so its hazard rate is `1`.
 def reference : APCModel := ⟨0, fun _ => 0, fun _ => 0, fun _ => 0⟩
 
--- Strata with a cohort effect, an age effect, a period effect, an intercept, and age and period
--- effects.
+-- A stratum with cohort effect `γ(c) = c` and no other effect: log hazard rate `p - a`.
 def cohortStratum : APCModel := ⟨0, fun _ => 0, fun _ => 0, fun c => c⟩
+
+-- A stratum with age effect `α(a) = a` and no other effect: log hazard rate `a`.
 def ageStratum : APCModel := ⟨0, fun a => a, fun _ => 0, fun _ => 0⟩
+
+-- A stratum with period effect `π(p) = p` and no other effect: log hazard rate `p`.
 def periodStratum : APCModel := ⟨0, fun _ => 0, fun p => p, fun _ => 0⟩
+
+-- A stratum with intercept `1` and no effects: log hazard rate `1`.
 def shiftedStratum : APCModel := ⟨1, fun _ => 0, fun _ => 0, fun _ => 0⟩
+
+-- A stratum with age effect `a` and period effect `p`: log hazard rate `a + p`.
 def agePeriodStratum : APCModel := ⟨0, fun a => a, fun p => p, fun _ => 0⟩
 
 -- The cross-hazard rate ratio of a stratum against the reference stratum.
@@ -56,8 +63,10 @@ theorem ratio_eq (m : APCModel) (a p : ℕ) :
     ratio m a p = Real.exp (m.μ + m.α a + m.π p + m.γ ((p : ℤ) - a)) := by
   simp [ratio, apcHazard, reference]
 
--- The ages and periods of the diagram with two age groups and two periods.
+-- `1` is an age and a period of the diagram with two age groups and two periods.
 theorem one_mem_Icc_two : (1 : ℕ) ∈ Icc 1 2 := ⟨le_rfl, by norm_num⟩
+
+-- `2` is an age and a period of the diagram with two age groups and two periods.
 theorem two_mem_Icc_two : (2 : ℕ) ∈ Icc 1 2 := ⟨by norm_num, le_rfl⟩
 
 -- The cohort stratum's ratio `e^{p - a}` is PH-L only.
