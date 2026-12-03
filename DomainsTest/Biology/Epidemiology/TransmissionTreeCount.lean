@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.TransmissionTreeCount
+import Domains.Biology.PopulationGenetics.Coalescent.LodgepoleHistories
 
 /-!
 # Tests for counting transmission trees compatible with a phylogeny
@@ -37,18 +38,11 @@ abbrev ttThreeTips : BinaryTree Unit := .node () ttCherry .nil
 -- The balanced tree with four tips.
 abbrev ttBalancedFour : BinaryTree Unit := .node () ttCherry ttCherry
 
--- The caterpillar with `n + 1` tips, each internal node having a tip as its right child.
-def ttComb : ℕ → BinaryTree Unit
-  | 0 => .nil
-  | n + 1 => .node () (ttComb n) .nil
-
-theorem isCaterpillar_ttComb : ∀ n, IsCaterpillar (ttComb n)
+-- `caterpillar k`, from the coalescent histories, has `k + 1` tips (`numLeaves_caterpillar`), and
+-- each of its internal nodes has a tip as its right child.
+private theorem tt_isCaterpillar_caterpillar : ∀ k, IsCaterpillar (caterpillar k)
   | 0 => trivial
-  | n + 1 => Or.inr ⟨rfl, isCaterpillar_ttComb n⟩
-
-theorem numLeaves_ttComb : ∀ n, (ttComb n).numLeaves = n + 1
-  | 0 => rfl
-  | n + 1 => by simp [ttComb, numLeaves_ttComb n]
+  | k + 1 => Or.inr ⟨rfl, tt_isCaterpillar_caterpillar k⟩
 
 /-! ### Nodes and tips -/
 
@@ -162,9 +156,9 @@ example : (postorderCounts ttBalancedFour).ret = (12, 21) := rfl
 
 example : (postorderCounts ttBalancedFour).time = 15 := rfl
 
-example : (postorderCounts (ttComb 9)).ret = (4181, 6765) := rfl
+example : (postorderCounts (caterpillar 9)).ret = (4181, 6765) := rfl
 
-example : (postorderCounts (ttComb 9)).time = 45 := rfl
+example : (postorderCounts (caterpillar 9)).time = 45 := rfl
 
 /-- The three-tip tree has five admissible partitions and its planted version eight. -/
 example : #(admissiblePartitions (nodeAddrs ttThreeTips) (leafAddrs ttThreeTips)) = 5 ∧
@@ -193,28 +187,31 @@ example : #(admissiblePartitions (plantedNodes ttCherry) (plantedTips ttCherry))
 /-- The balanced four-tip tree has twelve admissible partitions, fewer than the thirteen of the
 caterpillar with four tips. -/
 example : #(admissiblePartitions (nodeAddrs ttBalancedFour) (leafAddrs ttBalancedFour)) = 12 ∧
-    #(admissiblePartitions (nodeAddrs (ttComb 3)) (leafAddrs (ttComb 3))) = 13 := by
+    #(admissiblePartitions (nodeAddrs (caterpillar 3)) (leafAddrs (caterpillar 3))) = 13 := by
   refine ⟨?_, ?_⟩
   · have h := ret_postorderCounts ttBalancedFour
     rw [show (postorderCounts ttBalancedFour).ret = (12, 21) from rfl, Prod.mk.injEq] at h
     exact h.1.symm
-  · rw [(card_admissiblePartitions_caterpillar (isCaterpillar_ttComb 3) (numLeaves_ttComb 3)
-      (by norm_num)).1]
+  · rw [(card_admissiblePartitions_caterpillar (tt_isCaterpillar_caterpillar 3)
+      (numLeaves_caterpillar 3) (by norm_num)).1]
     rfl
 
 /-- The caterpillar with ten tips has `4181` admissible partitions, the nineteenth Fibonacci
 number. -/
-example : #(admissiblePartitions (nodeAddrs (ttComb 9)) (leafAddrs (ttComb 9))) = 4181 :=
-  card_admissiblePartitions_formulas.2.2.2.2.2 (ttComb 9) (isCaterpillar_ttComb 9)
-    (numLeaves_ttComb 9)
+example : #(admissiblePartitions (nodeAddrs (caterpillar 9)) (leafAddrs (caterpillar 9))) = 4181 :=
+  card_admissiblePartitions_formulas.2.2.2.2.2 (caterpillar 9) (tt_isCaterpillar_caterpillar 9)
+    (numLeaves_caterpillar 9)
 
 /-- The cost on the ten-tip caterpillar is `5 (10 - 1)`. -/
-example : (postorderCounts (ttComb 9)).time = 5 * ((ttComb 9).numLeaves - 1) :=
+example : (postorderCounts (caterpillar 9)).time = 5 * ((caterpillar 9).numLeaves - 1) :=
   time_postorderCounts _
 
 example : Nat.fib 19 = 4181 := rfl
 
 /-! ### Caterpillars -/
+
+example : IsCaterpillar (caterpillar 9) ∧ (caterpillar 9).numLeaves = 10 :=
+  ⟨tt_isCaterpillar_caterpillar 9, numLeaves_caterpillar 9⟩
 
 example : IsCaterpillar ttThreeTips := Or.inr ⟨rfl, Or.inl ⟨rfl, trivial⟩⟩
 
