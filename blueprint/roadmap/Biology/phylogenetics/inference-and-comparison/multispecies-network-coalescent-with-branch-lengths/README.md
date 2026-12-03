@@ -4,3 +4,7 @@ When species histories include hybridization or introgression, gene trees evolve
 
 - [Gene-tree density on a species network and integration over population sizes](gene-tree-density-and-inverse-gamma-integration-over-population-sizes.md)
 - [Birth–hybridization prior on species networks](birth-hybridization-prior-on-species-networks.md)
+- [Gene tree topology probabilities on a phylogenetic network via MUL-trees and allele mappings](gene-tree-topology-probability-on-a-network-via-mul-trees.md)
+- [Maximum-likelihood inference of phylogenetic networks from gene trees](maximum-likelihood-network-inference-from-gene-trees.md)
+- [Quartet concordance factors of a four-taxon level-1 network](quartet-concordance-factors-of-a-four-taxon-level-1-network.md)
+- [Quartet concordance-factor pseudolikelihood of a phylogenetic network](quartet-concordance-factor-pseudolikelihood-of-a-network.md)

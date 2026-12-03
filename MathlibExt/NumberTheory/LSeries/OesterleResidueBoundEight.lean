@@ -38,10 +38,10 @@ open scoped ComplexOrder
 namespace OesterleResidueBoundEight
 
 /-- The measure `ν = δ_1 + λ_{[1, ∞)}` on `ℝ`, the unit mass at `1` plus Lebesgue measure on
-`[1, ∞)`. Its transform is `s/(s - 1)` for `Re s > 1` (`transform_nu`). -/
+`[1, ∞)`. -/
 noncomputable def nu : Measure ℝ := Measure.dirac 1 + volume.restrict (Ici 1)
 
--- `ν` restricted to `(0, ∞)`.
+/-- The restriction of `ν` to `(0, ∞)` is `δ_1 + λ_{(1, ∞)}`. -/
 theorem nu_restrict : nu.restrict (Ioi 0) = Measure.dirac 1 + volume.restrict (Ioi 1) := by
   rw [nu, Measure.restrict_add, Measure.restrict_eq_self_of_ae_mem
     ((ae_dirac_iff measurableSet_Ioi).2 one_pos), Measure.restrict_restrict measurableSet_Ioi,
@@ -50,14 +50,14 @@ theorem nu_restrict : nu.restrict (Ioi 0) = Measure.dirac 1 + volume.restrict (I
       exact ⟨fun h => h.2, fun h => ⟨one_pos.trans_le h, h⟩⟩]
   exact congrArg _ (Measure.restrict_congr_set Ioi_ae_eq_Ici.symm)
 
--- `t^{-σ}` is integrable on `(0, ∞)` for `ν` when `σ > 1`.
+/-- For `σ > 1`, `t ↦ t^{-σ}` is integrable on `(0, ∞)` for `ν`. -/
 theorem integrableOn_nu {σ : ℝ} (hσ : 1 < σ) :
     IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) nu := by
   rw [IntegrableOn, nu_restrict]
   exact (integrable_dirac eNorm_lt_top).add_measure
     (integrableOn_Ioi_rpow_of_lt (by linarith) one_pos)
 
--- `ν̂(s) = s/(s - 1)` for `Re s > 1`.
+/-- The transform of `ν`: `ν̂(s) = ∫_{(0, ∞)} t^{-s} dν(t) = s/(s - 1)` for `Re s > 1`. -/
 theorem transform_nu {s : ℂ} (hs : 1 < s.re) :
     ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂nu = s / (s - 1) := by
   have hint : IntegrableOn (fun t : ℝ => (t : ℂ) ^ (-s)) (Ioi 1) :=
@@ -71,7 +71,8 @@ theorem transform_nu {s : ℂ} (hs : 1 < s.re) :
   field_simp
   ring
 
--- The kernel `(s/(s - 1)) (s - 1/2)^{-3}` is integrable on `Re s = σ > 1`.
+/-- For `σ > 1`, the kernel `(s/(s - 1)) (s - 1/2)^{-3}` is integrable on the line `Re s = σ`:
+`y ↦ G(σ + iy)` is integrable on `ℝ`. -/
 theorem integrable_div_sub_one_mul_inv_sub_half_pow_three {σ : ℝ} (hσ : 1 < σ) :
     Integrable fun y : ℝ => ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1) *
       (((σ : ℂ) + y * I - 1 / 2) ^ 3)⁻¹ := by
@@ -110,7 +111,9 @@ private theorem K_of_one_le {σ z : ℝ} (hσ : 1 / 2 < σ) (hz1 : 1 ≤ z) : K 
   convert mellinInv_inv_sub_pow_of_one_le (m := 3) (a := 1 / 2) (by norm_num) hσ hz1 using 1
   congr 1; funext s; push_cast; ring
 
--- The antiderivative `A(u) = x √(u/x) ((log (u/x))² - 4 log (u/x) + 8)` of `K(u/x)` on `u > 0`.
+-- On `u > 0`, `A(u) = x √(u/x) ((log (u/x))² - 4 log (u/x) + 8)` is an antiderivative of
+-- `(u/x)^{-1/2} (log (u/x))²/2`; for `σ > 1/2` this equals `K(u/x)` only for `0 < u ≤ x`
+-- (`K = 0` beyond `x`), which is the range where it is used.
 private theorem hasDerivAt_A {x u : ℝ} (hx : 0 < x) (hu : 0 < u) :
     HasDerivAt (fun u => x * √(x⁻¹ * u) * (Real.log (x⁻¹ * u) ^ 2 - 4 * Real.log (x⁻¹ * u) + 8))
       ((x⁻¹ * u) ^ (-(1 / 2 : ℝ)) * Real.log (x⁻¹ * u) ^ 2 / 2) u := by
