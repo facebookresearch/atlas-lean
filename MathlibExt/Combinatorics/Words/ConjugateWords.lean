@@ -30,7 +30,7 @@ Words are lists, and the `k`-th power of a word `w` is the concatenation
   `List.append_eq_append_iff`). The converse is a computation.
 
 Hasan, Wu, Watson and Zhang meet the same equation, `d₁ S = S d₂` for two equivalent indels, and
-solve it by three cases on the length of `S` to show that `d₂` is a cyclic permutation of `d₁`
+treat it by three cases on the length of `S` to show that `d₂` is a cyclic permutation of `d₁`
 (the proof of their Theorem 1).
 
 ## References
