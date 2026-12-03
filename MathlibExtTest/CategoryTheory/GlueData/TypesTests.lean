@@ -10,11 +10,16 @@ module
 import MathlibExt.CategoryTheory.GlueData.Basic
 import MathlibExt.CategoryTheory.GlueData.Types
 import MathlibExtTest.CategoryTheory.GlueData.Examples
+import MathlibExtTest.CategoryTheory.GlueData.ThreeCharts
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+import Mathlib.Tactic.FinCases
 
 /-!
 Checks on two proper overlapping charts: the common point is glued, the other points stay
 distinct, the chart maps are monic, and both quotient-comparison maps have the stated values.
-The empty-family gluing and its explicit quotient are empty.
+The empty-family gluing and its explicit quotient are empty. A separate three-chart
+regression composes two proper-overlap witnesses through an actual nonempty triple
+pullback, checks the exact first-to-third witness and excludes a private chart point.
 -/
 
 noncomputable section
@@ -165,5 +170,154 @@ example (x : emptyCharts.{0}.typesQuotient) : False := by
   refine Quotient.inductionOn x ?_
   intro a
   exact a.1.elim
+
+section ThreeChartTransitivity
+
+private abbrev T := ThreeCharts.datum
+private abbrev chart₀ : T.J := (0 : Fin 3)
+private abbrev chart₁ : T.J := (1 : Fin 3)
+private abbrev chart₂ : T.J := (2 : Fin 3)
+
+-- Explicit index/carrier expressions retain exactly Mathlib's completed gluing data.
+example : T = GlueData.ofGlueData' ThreeCharts.core := rfl
+
+private theorem eqToHom_apply_cast {A B : Type 0} (h : A = B) (a : A) :
+    (eqToHom h) a = cast h a := by
+  cases h
+  rfl
+
+private def overlap (i j : T.J) (hij : i ≠ j) : Fin 2 ≃ T.V (i, j) :=
+  Equiv.cast (by simp [hij])
+
+private theorem overlap_f (i j : T.J) (hij : i ≠ j) (a : Fin 2) :
+    T.f i j (overlap i j hij a) = ThreeCharts.chartMap i a := by
+  dsimp [T, ThreeCharts.datum, GlueData.ofGlueData', ThreeCharts.core] at i j hij ⊢
+  simp [overlap, T, ThreeCharts.datum, GlueData.ofGlueData', GlueData'.f',
+    ThreeCharts.core, hij, ThreeCharts.chartMap, eqToHom_apply_cast, Equiv.cast_apply]
+
+private theorem overlap_t (i j : T.J) (hij : i ≠ j) (a : Fin 2) :
+    T.t i j (overlap i j hij a) = overlap j i hij.symm a := by
+  dsimp [T, ThreeCharts.datum, GlueData.ofGlueData', ThreeCharts.core] at i j hij ⊢
+  simp [overlap, T, ThreeCharts.datum, GlueData.ofGlueData', ThreeCharts.core, hij, Ne.symm hij,
+    eqToHom_apply_cast, Equiv.cast_apply]
+
+private theorem overlap_related (i j : T.J) (hij : i ≠ j) (a : Fin 2) :
+    T.typesRelation ⟨i, ThreeCharts.chartMap i a⟩ ⟨j, ThreeCharts.chartMap j a⟩ := by
+  refine ⟨overlap i j hij a, overlap_f i j hij a, ?_⟩
+  rw [overlap_t, overlap_f]
+
+-- All three indices are distinct, and both common points have different chart-local labels.
+example : chart₀ ≠ chart₁ ∧ chart₀ ≠ chart₂ ∧ chart₁ ≠ chart₂ := by decide
+
+example : ThreeCharts.chartMap 0 (0 : Fin 2) = 0 ∧
+    ThreeCharts.chartMap 1 (0 : Fin 2) = 1 ∧ ThreeCharts.chartMap 2 (0 : Fin 2) = 2 ∧
+    ThreeCharts.chartMap 0 (1 : Fin 2) = 1 ∧ ThreeCharts.chartMap 1 (1 : Fin 2) = 2 ∧
+    ThreeCharts.chartMap 2 (1 : Fin 2) = 0 := by decide
+
+-- Every off-diagonal overlap is proper, not merely the first-to-third overlap.
+example (i j : T.J) (hij : i ≠ j) :
+    ∃ x : T.U i, ∀ z : T.V (i, j), T.f i j z ≠ x := by
+  refine ⟨(2 : Fin 3) + i, ?_⟩
+  intro z hz
+  obtain ⟨a, rfl⟩ := (overlap i j hij).surjective z
+  rw [overlap_f] at hz
+  have ha : a.castSucc = (2 : Fin 3) := add_right_cancel hz
+  fin_cases a <;> simp at ha
+
+-- The actual middle-chart pullback pairs witnesses from overlaps 0--1 and 1--2.
+private def middlePair (a : Fin 2) : Types.PullbackObj (T.f chart₁ chart₀) (T.f chart₁ chart₂) :=
+  ⟨⟨T.t chart₀ chart₁ (overlap chart₀ chart₁ (by decide) a),
+    overlap chart₁ chart₂ (by decide) a⟩, by rw [overlap_t, overlap_f, overlap_f]⟩
+
+private def triplePoint (a : Fin 2) : pullback (T.f chart₁ chart₀) (T.f chart₁ chart₂) :=
+  (Types.pullbackIsoPullback (T.f chart₁ chart₀) (T.f chart₁ chart₂)).inv (middlePair a)
+
+private theorem triplePoint_fst (a : Fin 2) :
+    pullback.fst (T.f chart₁ chart₀) (T.f chart₁ chart₂) (triplePoint a) =
+      T.t chart₀ chart₁ (overlap chart₀ chart₁ (by decide) a) :=
+  ConcreteCategory.congr_hom
+    (Types.pullbackIsoPullback_inv_fst (T.f chart₁ chart₀) (T.f chart₁ chart₂)) (middlePair a)
+
+private theorem triplePoint_snd (a : Fin 2) :
+    pullback.snd (T.f chart₁ chart₀) (T.f chart₁ chart₂) (triplePoint a) =
+      overlap chart₁ chart₂ (by decide) a :=
+  ConcreteCategory.congr_hom
+    (Types.pullbackIsoPullback_inv_snd (T.f chart₁ chart₀) (T.f chart₁ chart₂)) (middlePair a)
+
+example : Nonempty (pullback (T.f chart₁ chart₀) (T.f chart₁ chart₂)) := ⟨triplePoint 0⟩
+
+-- This is the witness formula used by typesRelation_equivalence.trans, at distinct 0,1,2.
+private def composedOverlap (a : Fin 2) : T.V (chart₀, chart₂) :=
+  pullback.fst (T.f chart₀ chart₂) (T.f chart₀ chart₁) (T.t' chart₁ chart₀ chart₂ (triplePoint a))
+
+private theorem composedOverlap_fst (a : Fin 2) :
+    T.f chart₀ chart₂ (composedOverlap a) = ThreeCharts.chartMap chart₀ a := by
+  have h := ConcreteCategory.congr_hom
+    (T.tripleFirst_image chart₀ chart₁ chart₂) (triplePoint a)
+  change T.f chart₀ chart₂ (composedOverlap a) =
+    T.f chart₀ chart₁
+      (T.t chart₁ chart₀
+        (pullback.fst (T.f chart₁ chart₀) (T.f chart₁ chart₂) (triplePoint a))) at h
+  rw [triplePoint_fst] at h
+  exact (h.trans (congrArg (T.f chart₀ chart₁)
+    (T.t_inv_apply chart₀ chart₁ (overlap chart₀ chart₁ (by decide) a)))).trans
+      (overlap_f chart₀ chart₁ (by decide) a)
+
+private theorem composedOverlap_snd (a : Fin 2) :
+    T.f chart₂ chart₀ (T.t chart₀ chart₂ (composedOverlap a)) = ThreeCharts.chartMap chart₂ a := by
+  have h := ConcreteCategory.congr_hom
+    (T.tripleSecond_image chart₀ chart₁ chart₂) (triplePoint a)
+  change T.f chart₂ chart₀ (T.t chart₀ chart₂ (composedOverlap a)) =
+    T.f chart₂ chart₁
+      (T.t chart₁ chart₂
+        (pullback.snd (T.f chart₁ chart₀) (T.f chart₁ chart₂) (triplePoint a))) at h
+  rw [triplePoint_snd, overlap_t, overlap_f] at h
+  exact h
+
+private theorem composedOverlap_eq (a : Fin 2) :
+    composedOverlap a = overlap chart₀ chart₂ (by decide) a := by
+  let : Mono (T.f chart₀ chart₂) := T.f_mono chart₀ chart₂
+  exact (injective_of_mono (T.f chart₀ chart₂))
+    ((composedOverlap_fst a).trans (overlap_f chart₀ chart₂ (by decide) a).symm)
+
+-- The common points have local label chains 0→1→2 and 1→2→0 across charts 0,1,2.
+example : composedOverlap 0 = overlap chart₀ chart₂ (by decide) 0 ∧
+    T.f chart₀ chart₂ (composedOverlap 0) = (0 : Fin 3) ∧
+      T.f chart₂ chart₀ (T.t chart₀ chart₂ (composedOverlap 0)) = (2 : Fin 3) :=
+  ⟨composedOverlap_eq 0, composedOverlap_fst 0, composedOverlap_snd 0⟩
+
+example : composedOverlap 1 = overlap chart₀ chart₂ (by decide) 1 ∧
+    T.f chart₀ chart₂ (composedOverlap 1) = (1 : Fin 3) ∧
+      T.f chart₂ chart₀ (T.t chart₀ chart₂ (composedOverlap 1)) = (0 : Fin 3) :=
+  ⟨composedOverlap_eq 1, composedOverlap_fst 1, composedOverlap_snd 1⟩
+
+-- Apply the production transitivity theorem itself, then its colimit identification criterion.
+private theorem three_transitive (a : Fin 2) :
+    T.typesRelation ⟨chart₀, ThreeCharts.chartMap chart₀ a⟩
+      ⟨chart₂, ThreeCharts.chartMap chart₂ a⟩ :=
+  T.typesRelation_equivalence.trans
+    (overlap_related chart₀ chart₁ (by decide) a) (overlap_related chart₁ chart₂ (by decide) a)
+
+example (a : Fin 2) :
+    T.ι chart₀ (ThreeCharts.chartMap chart₀ a) = T.ι chart₂ (ThreeCharts.chartMap chart₂ a) :=
+  (T.types_ι_eq_iff_relation chart₀ chart₂ _ _).2 (three_transitive a)
+
+-- The private point of chart 0 is not identified with any point of chart 2.
+private theorem outside_not_related (y : Fin 3) :
+    ¬ T.typesRelation ⟨chart₀, (2 : Fin 3)⟩ ⟨chart₂, y⟩ := by
+  rintro ⟨z, hz, _⟩
+  obtain ⟨a, rfl⟩ := (overlap chart₀ chart₂ (by decide)).surjective z
+  rw [overlap_f] at hz
+  fin_cases a
+  · change (0 : Fin 3) = 2 at hz
+    exact (by decide : (0 : Fin 3) ≠ 2) hz
+  · change (1 : Fin 3) = 2 at hz
+    exact (by decide : (1 : Fin 3) ≠ 2) hz
+
+example (y : Fin 3) : T.ι chart₀ (2 : Fin 3) ≠ T.ι chart₂ y := by
+  intro h
+  exact outside_not_related y ((T.types_ι_eq_iff_relation chart₀ chart₂ _ _).1 h)
+
+end ThreeChartTransitivity
 
 end MathlibExtTest.CategoryTheory.GlueData.TypesTests
