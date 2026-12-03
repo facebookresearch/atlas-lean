@@ -16,7 +16,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 supercritical regimes (with the threshold located from these signs alone), strict monotonicity
 on explicit values, the deterministic threshold `log 2 / τ`, a Gamma closed form, and the lineage
 Galton–Watson process at the critical rate (offspring `0` or `2` with probability `1/2` each,
-extinction certain) and at a supercritical rate (extinction not certain). -/
+extinction certain) and at a supercritical rate (extinction probability `1/2`). -/
 
 public section
 
@@ -124,16 +124,26 @@ example : lineageOffspring (expMeasure 1) 1 =
   have hL : cycleLaplace (expMeasure 1) 1 = 1 / 2 := by
     rw [(extinctionThreshold_expMeasure one_pos).1 1 zero_le_one]
     norm_num
-  refine ⟨by rw [lineageOffspring, hL]; norm_num, ?_⟩
+  refine ⟨by rw [lineageOffspring, hL, binaryOffspring]; norm_num, ?_⟩
   rw [extinctionProb_lineageOffspring_eq_one_iff (expMeasure_Iic 1) zero_le_one,
     (extinctionThreshold_expMeasure one_pos).2]
 
-/-- At a supercritical rate (exponential rate `1`, `m = 1/2`) extinction is not certain. -/
-example : extinctionProb (lineageOffspring (expMeasure 1) (1 / 2)) ≠ 1 := by
+/-- At a supercritical rate (exponential rate `1`, `m = 1/2`) extinction is not certain: the
+threshold criterion rules it out, and the binary-law closed form `(1 - p) / p` at the survival
+probability `p = ℒ(1/2) = 2/3` gives extinction probability `1/2`. -/
+example : extinctionProb (lineageOffspring (expMeasure 1) (1 / 2)) ≠ 1 ∧
+    extinctionProb (lineageOffspring (expMeasure 1) (1 / 2)) = 1 / 2 := by
   have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  rw [Ne, extinctionProb_lineageOffspring_eq_one_iff (expMeasure_Iic 1) (by norm_num),
-    (extinctionThreshold_expMeasure one_pos).2]
-  norm_num
+  have hL : cycleLaplace (expMeasure 1) (1 / 2) = 2 / 3 := by
+    rw [(extinctionThreshold_expMeasure one_pos).1 (1 / 2) (by norm_num)]
+    norm_num
+  refine ⟨?_, ?_⟩
+  · rw [Ne, extinctionProb_lineageOffspring_eq_one_iff (expMeasure_Iic 1) (by norm_num),
+      (extinctionThreshold_expMeasure one_pos).2]
+    norm_num
+  · rw [lineageOffspring, hL, extinctionProb_binaryOffspring_of_gt (by norm_num) (by norm_num)
+      (by norm_num)]
+    norm_num
 
 /-- The lineage mean is the mean offspring number: `2 ℒ(1) = 1` at the critical rate. -/
 example : mean (lineageOffspring (expMeasure 1) 1) = 1 := by
