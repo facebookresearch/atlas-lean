@@ -58,61 +58,32 @@ private noncomputable abbrev homGrammar (φ : T → List T') (g : ContextFreeGra
   initial := g.initial
   rules := g.rules.image (expandRule φ)
 
+/-- The homomorphic image of a concatenation `L * M` is the concatenation of the images. -/
+private theorem homImageLang_mul (φ : T → List T') (L M : Language T) :
+    homImageLang φ (L * M) = homImageLang φ L * homImageLang φ M :=
+  Set.image_image2_distrib fun x₁ x₂ => by simp
+
 private theorem evalForm_expandForm (φ : T → List T') (u : List (Symbol T g.NT)) :
     evalForm (fun A => homImageLang φ (languageFrom g A))
         (expandForm φ u) =
       homImageLang φ (evalForm (languageFrom g) u) := by
   induction u with
-  | nil =>
-    ext y
-    constructor
-    · intro hy
-      have hy0 : y = [] := hy
-      subst hy0
-      exact ⟨[], rfl, rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      have hx0 : x = [] := hx
-      subst hx0
-      rfl
+  | nil => exact (Set.image_singleton (f := fun w : List T => (w.map φ).flatten) (a := [])).symm
   | cons s u ih =>
     cases s with
     | terminal a =>
       rw [show expandForm φ (Symbol.terminal (N := g.NT) a :: u) =
           (φ a).map Symbol.terminal ++ expandForm φ u from rfl, evalForm_append,
         evalForm_map_terminal, ih]
-      ext y
-      constructor
-      · intro hy
-        obtain ⟨x, hx, z, hz, hxy⟩ := Language.mem_mul.mp hy
-        obtain ⟨z₀, hz₀, hzfl⟩ : ∃ z₀ ∈ evalForm (languageFrom g) u,
-            (z₀.map φ).flatten = z := hz
-        have hx' : x = φ a := hx
-        refine ⟨a :: z₀, Language.mem_mul.mpr ⟨[a], rfl, z₀, hz₀, rfl⟩, ?_⟩
-        simp only [List.map_cons, List.flatten_cons, ← hxy, hx', hzfl]
-      · rintro ⟨x, hx, rfl⟩
-        obtain ⟨x₁, hx₁, x₂, hx₂, hxapp⟩ := Language.mem_mul.mp hx
-        have hx₁' : x₁ = [a] := hx₁
-        subst hx₁'
-        exact Language.mem_mul.mpr
-          ⟨φ a, rfl, (x₂.map φ).flatten, ⟨x₂, hx₂, rfl⟩, by rw [← hxapp]; simp⟩
+      have hImage : homImageLang φ ({[a]} : Language T) = {φ a} := by
+        change (fun w : List T => (w.map φ).flatten) '' ({[a]} : Set (List T)) = {φ a}
+        simp
+      rw [evalForm_cons, evalSymbol_terminal, homImageLang_mul, hImage]
     | nonterminal A =>
       rw [show expandForm φ (Symbol.nonterminal (T := T) A :: u) =
           Symbol.nonterminal (T := T') A :: expandForm φ u from rfl]
       simp only [evalForm_cons, evalSymbol_nonterminal, ih]
-      ext y
-      constructor
-      · intro hy
-        obtain ⟨x, hx, z, hz, hxy⟩ := Language.mem_mul.mp hy
-        obtain ⟨x₀, hx₀, hxfl⟩ : ∃ x₀ ∈ languageFrom g A, (x₀.map φ).flatten = x := hx
-        obtain ⟨z₀, hz₀, hzfl⟩ : ∃ z₀ ∈ evalForm (languageFrom g) u,
-            (z₀.map φ).flatten = z := hz
-        exact ⟨x₀ ++ z₀, Language.mem_mul.mpr ⟨x₀, hx₀, z₀, hz₀, rfl⟩, by
-          simp [hxfl, hzfl, hxy]⟩
-      · rintro ⟨x, hx, rfl⟩
-        obtain ⟨x₁, hx₁, x₂, hx₂, hxapp⟩ := Language.mem_mul.mp hx
-        exact Language.mem_mul.mpr
-          ⟨(x₁.map φ).flatten, ⟨x₁, hx₁, rfl⟩, (x₂.map φ).flatten, ⟨x₂, hx₂, rfl⟩, by
-            rw [← hxapp]; simp⟩
+      exact (homImageLang_mul φ (languageFrom g A) (evalForm (languageFrom g) u)).symm
 
 private theorem isValuation_homGrammar (φ : T → List T') :
     IsValuation (homGrammar φ g)
