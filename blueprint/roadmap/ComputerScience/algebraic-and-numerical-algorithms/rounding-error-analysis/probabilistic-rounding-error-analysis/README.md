@@ -13,4 +13,4 @@ Worst-case rounding error bounds grow like $nu$, through the constant $\gamma_n 
 ## Related topics
 
 - [The constant γₙ of rounding error analysis](../gamma.md)
-- [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-inequality.md)
+- [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
