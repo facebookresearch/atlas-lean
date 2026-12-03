@@ -14,8 +14,8 @@ import Domains.Biology.Epidemiology.AgeStructuredSEQIR.ReproductionNumber
 # Tests for the basic reproduction number of the age-structured SEQIR model
 
 The hypotheses of `basic_reproduction_number` hold together for unit rates, `U(a) = e^{-a}`,
-`k₁ ≡ 1` and `k₂ ≡ 12` (non-vacuity), and its conclusions then give `R₀ = 8 / 3`, an endemic
-steady state at the level `h = 5 / 3 = μ (R₀ - 1)`, and the bound on `V̇` along the disease-free
+`k₁ ≡ 1` and `k₂ ≡ 12` (non-vacuity), and its conclusions then give `R₀ = 8 / 3`, a steady state
+at the level `h = 5 / 3 = μ (R₀ - 1)`, and the derivative of `V` along the disease-free
 solution.
 -/
 
@@ -29,8 +29,9 @@ open Domains.Biology.Epidemiology.AgeStructuredSEQIR
 def unitRates : Rates := ⟨1, 1, 1, 1, 1⟩
 
 /-- With unit rates, `U(a) = e^{-a}`, `k₁ ≡ 1` and `k₂ ≡ 12`, `basic_reproduction_number` applies
-and gives `R₀ = 8 / 3`, the endemic steady state of level `5 / 3`, and `V̇ = -0 ≤ 0` along the
-disease-free solution. -/
+and gives `R₀ = 8 / 3`, the steady state of level `5 / 3`, and the derivative of `V` at time `1`
+along the disease-free solution `s ≡ 1`, `e = q = i ≡ 0`, in the form
+`(∫₀^∞ α₁ s k₁ - 1) ∫₀^∞ k₂ i U`. -/
 theorem unitRates_example :
     reproductionFunctional unitRates (fun a => 1 * exp (-(1 * a))) (fun _ => 1) (fun _ => 12) 0 =
       8 / 3 ∧

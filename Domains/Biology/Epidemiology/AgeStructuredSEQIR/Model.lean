@@ -33,12 +33,13 @@ with `s = 1` and `e = q = i = 0` at age `0` and the force of infection
 
 * `Rates`: the rates `μ₁, q₁, γ₁, γ₂, γ`.
 * `IsSteadyState`: the steady-state equations in age (their Eq. (3.1)).
-* `exposedProfile`, `quarantinedProfile`, `infectiousProfile`: the steady-state fractions, per
-  unit of `h`, when the force of infection is `h k₁` (their Eqs. (3.3)–(3.5) divided by `h`).
-* `reproductionFunctional`: `F(h) = ∫₀^∞ k₂ U î_h`, so that endemic steady states solve
-  `F(h) = 1` (their Eq. (3.10)); `R₀ = F(0)` (their Eq. (3.11)).
-* `directReproduction`, `quarantineReproduction`: the contributions `𝓡₁` and `𝓡₂` of direct
-  progression and of quarantine to `R₀` (their Eqs. (3.26)–(3.27)).
+* `exposedProfile`, `quarantinedProfile`, `infectiousProfile`: their formulas (3.3)–(3.5) for
+  the steady-state fractions when the force of infection is `h k₁`, divided by `h`.
+* `reproductionFunctional`: `F(h) = ∫₀^∞ k₂ U î_h`, the right-hand side of their Eq. (3.10);
+  they define `R₀` as `F(0)` (their Eq. (3.11)).
+* `directReproduction`, `quarantineReproduction`: the two terms `𝓡₁` and `𝓡₂` of their formula
+  (3.26) for `R₀`, the first carrying the rate `μ₁` of `E → I`, the second the rates `q₁` of
+  `E → Q` and `γ₁` of `Q → I`.
 * `IsSolution`: classical solutions of the model.
 * `lyapunovFunctional`: `V(t) = ∫₀^∞ (α₁ e + α₂ q + α₃ i) da` (their Eq. (3.12)), with the weights
   `lyapunovWeight₁`, `lyapunovWeight₂`, `lyapunovWeight₃` (their Eqs. (3.17), (3.18), (3.21)).
@@ -61,16 +62,15 @@ statement.
 
 * The age density `U` and the mixing factors `k₁, k₂` are continuous on `ℝ`, nonnegative on
   `[0, ∞)`, and `k₂ U` is integrable on `(0, ∞)`. Only their values at ages `a ≥ 0` enter, so a
-  function continuous on `[0, ∞)` can be extended by its value at `0`. The stationary age density
-  `U(a) = β₀ e^{-∫₀ᵃ μ}` of a locally integrable mortality `μ ≥ 0` with finite life expectancy
-  `1 / β₀`, so extended, is continuous and nonnegative, and `k₂ U` is then integrable when `k₂` is
-  bounded.
+  function continuous on `[0, ∞)` can be extended by its value at `0`. Kumar and Abbas take for `U`
+  the stationary age density `U(a) = β₀ e^{-∫₀ᵃ μ}` of a locally integrable mortality `μ` with
+  `∫₀^∞ μ = ∞` (their Section 2).
 * Fractions are functions of age (and time) on `ℝ`; only their values at ages `a ≥ 0` enter.
   Derivatives in age are taken at ages `a > 0`, with continuity at age `0` from the right.
-* The derivative of `V` is computed for solutions with values in `[0, 1]` and with bounded time
-  derivatives of `e, q, i`, when `α₃` is integrable, as when `γ > 0`; these conditions justify the
-  differentiation under the integral sign and the integration by parts in age that the source
-  performs.
+* `hasDerivAt_lyapunovFunctional` computes `V̇` for solutions with values in `[0, 1]` and bounded
+  time derivatives of `e, q, i`, when `α₃` is integrable on `(0, ∞)`, as it is when `γ > 0`
+  (`integrableOn_lyapunovWeight₃_of_pos`). Under these conditions it differentiates under the
+  integral sign and integrates by parts in age, as the source does without stating conditions.
 * In the bound on `V̇` the weight is `k₂`, as the source's Eqs. (3.20)–(3.21) give; its
   Eqs. (3.22) and (3.30) print `k₁`.
 
@@ -80,6 +80,11 @@ statement.
   optimal vaccination*, arXiv:2012.10068 (2020), Sections 2 and 3; Math. Methods Appl. Sci.
   45(17) (2022), 10718–10735.
 -/
+
+-- The stationary age density `U(a) = β₀ e^{-∫₀ᵃ μ}` of a locally integrable mortality `μ ≥ 0`
+-- with finite life expectancy `1 / β₀`, extended to negative ages by its value at `0`, is
+-- continuous and nonnegative, and `k₂ U` is integrable on `(0, ∞)` when `k₂` is bounded, since
+-- `∫₀^∞ U = 1`.
 
 @[expose] public section
 
@@ -174,7 +179,7 @@ structure Rates where
   γ : ℝ
 
 -- The **force of infection** at age `a` with separable mixing `k(a, σ) = k₁(a) k₂(σ)`, when the
--- infectious fraction at age `σ` is `i σ` and the stationary age density is `U`:
+-- infectious fraction at age `σ` is `i σ` and the age density is `U`:
 -- `φ(a) = ∫₀^∞ k₁(a) k₂(σ) U(σ) i(σ) dσ` (Kumar and Abbas 2020, Section 2 and Eq. (3.1)). Lean's
 -- integral is `0` when the integrand is not integrable.
 noncomputable def forceOfInfection (U k₁ k₂ i : ℝ → ℝ) (a : ℝ) : ℝ :=
@@ -185,8 +190,7 @@ profiles `s, e, q, i` of the susceptible, exposed, quarantined and infectious fr
 at age `0` from the right, with `s(0) = 1`, `e(0) = q(0) = i(0) = 0` and, at every age `a > 0`,
 `s' = -φ s`, `e' = φ s - (μ₁ + q₁) e`, `q' = q₁ e - (γ₁ + γ₂) q`, `i' = μ₁ e + γ₁ q - γ i`, where
 `φ = forceOfInfection U k₁ k₂ i`, that is `φ(a) = ∫₀^∞ k₁(a) k₂(σ) U(σ) i(σ) dσ`. The recovered
-fraction is `r = 1 - s - e - q - i`; it solves `r' = γ i + γ₂ q` at ages `a > 0`, with `r(0) = 0`
-(`IsSteadyState.hasDerivAt_recovered`). -/
+fraction is `r = 1 - s - e - q - i`. -/
 structure IsSteadyState (p : Rates) (U k₁ k₂ s e q i : ℝ → ℝ) : Prop where
   s_zero : s 0 = 1
   e_zero : e 0 = 0
@@ -202,55 +206,54 @@ structure IsSteadyState (p : Rates) (U k₁ k₂ s e q i : ℝ → ℝ) : Prop w
   hasDerivAt_q : ∀ a, 0 < a → HasDerivAt q (p.q₁ * e a - (p.γ₁ + p.γ₂) * q a) a
   hasDerivAt_i : ∀ a, 0 < a → HasDerivAt i (p.μ₁ * e a + p.γ₁ * q a - p.γ * i a) a
 
--- The susceptible fraction at age `a` in a steady state whose force of infection is
--- `φ = h k₁`: `exp (-∫₀ᵃ h k₁)` (Kumar and Abbas 2020, Eq. (3.2)).
+-- `exp (-∫₀ᵃ h k₁)`: Kumar and Abbas's formula for the susceptible fraction at age `a` of a
+-- steady state whose force of infection is `h k₁` (their Eq. (3.2)).
 noncomputable def susceptibleProfile (k₁ : ℝ → ℝ) (h a : ℝ) : ℝ :=
   exp (-∫ z in 0..a, h * k₁ z)
 
-/-- **Exposed profile of the age-structured SEQIR model.** The exposed fraction at age `a`, per
-unit of `h`, in a steady state whose force of infection is `φ = h k₁`:
-`∫₀ᵃ k₁(y) e^{-∫₀ʸ h k₁} e^{(μ₁ + q₁)(y - a)} dy` (Kumar and Abbas 2020, Eq. (3.3) divided by `h`,
-as in Eq. (3.10)). -/
+/-- **Exposed profile of the age-structured SEQIR model.**
+`ê_h(a) = ∫₀ᵃ k₁(y) e^{-∫₀ʸ h k₁} e^{(μ₁ + q₁)(y - a)} dy`: Kumar and Abbas's formula for the
+exposed fraction at age `a` of a steady state whose force of infection is `h k₁`, divided by `h`
+(their Eq. (3.3), as in Eq. (3.10)). -/
 noncomputable def exposedProfile (p : Rates) (k₁ : ℝ → ℝ) (h a : ℝ) : ℝ :=
   ∫ y in 0..a, k₁ y * susceptibleProfile k₁ h y * exp ((p.μ₁ + p.q₁) * (y - a))
 
-/-- **Quarantined profile of the age-structured SEQIR model.** The quarantined fraction at age `a`,
-per unit of `h`, in a steady state whose force of infection is `φ = h k₁`:
-`∫₀ᵃ q₁ ê(η) e^{(γ₁ + γ₂)(η - a)} dη`, with `ê = exposedProfile p k₁ h` (Kumar and Abbas 2020,
-Eq. (3.4) divided by `h`). -/
+/-- **Quarantined profile of the age-structured SEQIR model.**
+`q̂_h(a) = ∫₀ᵃ q₁ ê_h(η) e^{(γ₁ + γ₂)(η - a)} dη`, with `ê_h = exposedProfile p k₁ h`: Kumar and
+Abbas's formula for the quarantined fraction at age `a` of a steady state whose force of infection
+is `h k₁`, divided by `h` (their Eq. (3.4)). -/
 noncomputable def quarantinedProfile (p : Rates) (k₁ : ℝ → ℝ) (h a : ℝ) : ℝ :=
   ∫ η in 0..a, p.q₁ * exposedProfile p k₁ h η * exp ((p.γ₁ + p.γ₂) * (η - a))
 
-/-- **Infectious profile of the age-structured SEQIR model.** The infectious fraction at age `a`,
-per unit of `h`, in a steady state whose force of infection is `φ = h k₁`:
-`∫₀ᵃ (μ₁ ê(σ) + γ₁ q̂(σ)) e^{γ (σ - a)} dσ`, with `ê = exposedProfile p k₁ h` and
-`q̂ = quarantinedProfile p k₁ h` (Kumar and Abbas 2020, Eq. (3.5) divided by `h`). -/
+/-- **Infectious profile of the age-structured SEQIR model.**
+`î_h(a) = ∫₀ᵃ (μ₁ ê_h(σ) + γ₁ q̂_h(σ)) e^{γ (σ - a)} dσ`, with `ê_h = exposedProfile p k₁ h` and
+`q̂_h = quarantinedProfile p k₁ h`: Kumar and Abbas's formula for the infectious fraction at age
+`a` of a steady state whose force of infection is `h k₁`, divided by `h` (their Eq. (3.5)). -/
 noncomputable def infectiousProfile (p : Rates) (k₁ : ℝ → ℝ) (h a : ℝ) : ℝ :=
   ∫ σ in 0..a, (p.μ₁ * exposedProfile p k₁ h σ + p.γ₁ * quarantinedProfile p k₁ h σ) *
     exp (p.γ * (σ - a))
 
 /-- **Reproduction functional of the age-structured SEQIR model.**
 `F(h) = ∫₀^∞ k₂(b) U(b) î_h(b) db`, with `î_h = infectiousProfile p k₁ h`: the right-hand side of
-Kumar and Abbas (2020, Eq. (3.10)), so that a steady state whose force of infection is `h k₁`,
-`h ≠ 0`, has `F(h) = 1` (`isSteadyState_iff`). Its value at `h = 0` is the basic reproduction
-number `R₀` of their Eq. (3.11). -/
+Kumar and Abbas's Eq. (3.10). They define the basic reproduction number `R₀` as `F(0)` (their
+Eq. (3.11)). -/
 noncomputable def reproductionFunctional (p : Rates) (U k₁ k₂ : ℝ → ℝ) (h : ℝ) : ℝ :=
   ∫ b in Ioi 0, k₂ b * U b * infectiousProfile p k₁ h b
 
-/-- **Direct-progression part of R₀ in the age-structured SEQIR model.** The contribution `𝓡₁` of
-direct progression `E → I` to the basic reproduction number:
-`∫₀^∞ k₂(b) U(b) e^{-γ b} ∫₀ᵇ μ₁ e^{(γ - μ₁ - q₁) σ} ∫₀^σ k₁(y) e^{(μ₁ + q₁) y} dy dσ db`
-(Kumar and Abbas 2020, first term of Eq. (3.26)). -/
+/-- **Direct-progression part of R₀ in the age-structured SEQIR model.**
+`𝓡₁ = ∫₀^∞ k₂(b) U(b) e^{-γ b} ∫₀ᵇ μ₁ e^{(γ - μ₁ - q₁) σ} ∫₀^σ k₁(y) e^{(μ₁ + q₁) y} dy dσ db`:
+the first term of Kumar and Abbas's formula (3.26) for the basic reproduction number, the term
+that carries the rate `μ₁` of `E → I`. -/
 noncomputable def directReproduction (p : Rates) (U k₁ k₂ : ℝ → ℝ) : ℝ :=
   ∫ b in Ioi 0, k₂ b * U b * exp (-(p.γ * b)) *
     ∫ σ in 0..b, p.μ₁ * exp ((p.γ - p.μ₁ - p.q₁) * σ) *
       ∫ y in 0..σ, k₁ y * exp ((p.μ₁ + p.q₁) * y)
 
-/-- **Quarantine-route part of R₀ in the age-structured SEQIR model.** The contribution `𝓡₂` of
-the quarantine route `E → Q → I` to the basic reproduction number:
-`∫₀^∞ k₂(x) U(x) e^{-γ x} ∫₀ˣ γ₁ e^{(γ - γ₁ - γ₂) y} ∫₀ʸ q₁ e^{(γ₁ + γ₂ - μ₁ - q₁) z}
-∫₀ᶻ k₁(a) e^{(μ₁ + q₁) a} da dz dy dx` (Kumar and Abbas 2020, first term of Eq. (3.27), there
-named `𝓡₁`). -/
+/-- **Quarantine-route part of R₀ in the age-structured SEQIR model.**
+`𝓡₂ = ∫₀^∞ k₂(x) U(x) e^{-γ x} ∫₀ˣ γ₁ e^{(γ - γ₁ - γ₂) y} ∫₀ʸ q₁ e^{(γ₁ + γ₂ - μ₁ - q₁) z}
+∫₀ᶻ k₁(a) e^{(μ₁ + q₁) a} da dz dy dx`: the second term of Kumar and Abbas's formula (3.26) for
+the basic reproduction number, the term that carries the rates `q₁` of `E → Q` and `γ₁` of
+`Q → I`, written as the first term of their Eq. (3.27), where it is named `𝓡₁`. -/
 noncomputable def quarantineReproduction (p : Rates) (U k₁ k₂ : ℝ → ℝ) : ℝ :=
   ∫ x in Ioi 0, k₂ x * U x * exp (-(p.γ * x)) *
     ∫ y in 0..x, p.γ₁ * exp ((p.γ - p.γ₁ - p.γ₂) * y) *
@@ -875,7 +878,8 @@ end Duality
 /-! ### The Lyapunov functional -/
 
 -- The weight `α₃(a) = ∫_a^∞ k₂(x) U(x) e^{γ (a - x)} dx` of the infectious fraction in the
--- Lyapunov functional (Kumar and Abbas 2020, Eq. (3.21)): it solves `α₃' - γ α₃ = -k₂ U`.
+-- Lyapunov functional (Kumar and Abbas 2020, Eq. (3.21)): it solves `α₃' - γ α₃ = -k₂ U` at ages
+-- `a > 0` (`hasDerivAt_lyapunovWeight₃`).
 noncomputable def lyapunovWeight₃ (p : Rates) (U k₂ : ℝ → ℝ) (a : ℝ) : ℝ :=
   ∫ x in Ioi a, k₂ x * U x * exp (p.γ * (a - x))
 
