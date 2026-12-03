@@ -86294,6 +86294,7 @@
 "MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted.embedsInFrobeniusKernelWithRightOrderableComplement_holds": "ac1a8b23692b31e8",
 "MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted.everyGroupEmbedsInFrobeniusKernel": "8b8fc89fd6c5b2ea",
 "MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted.everyGroupEmbedsInFrobeniusKernel_holds": "90b7566f6ef93177",
+"MathlibExt.GroupTheory.FrobeniusReciprocityCharactersWanted.frobeniusReciprocity_characters": "67d1bd4ca24d7de9",
 "MathlibExt.GroupTheory.FrobeniusSolutionsSubgroupOpenGardenProblem732Wanted.frobeniusSolutionsSubgroup": "1bd4fcc9b8184d27",
 "MathlibExt.GroupTheory.FrobeniusSolutionsSubgroupOpenGardenProblem732Wanted.frobeniusSolutionsSubgroup_holds": "14c82cc06196a099",
 "MathlibExt.GroupTheory.FrobeniusWanted.GroupTheory.frobenius_kernel_isNormal": "ea8361cf57005884",
