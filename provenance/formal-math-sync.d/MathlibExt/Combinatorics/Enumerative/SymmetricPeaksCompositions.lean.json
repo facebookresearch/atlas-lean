@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SymmetricPeaksCompositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e39c519697b9490d88da843d5168109a0d3e075aab23cbd9bfefe608107e3285", "rationale": "Moved the word statistics, their examples and the three-part valley depth statement from WantedExt/Combinatorics/Enumerative/SymmetricPeaksCompositionsWanted.lean when the latter was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/SymmetricPeaksCompositionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the fixed-length formula for total symmetric peak height, preserving the statement and docstring. Also: Reuse the public internal-cut length lemma to count the remaining compositions."}
+  ]
+}

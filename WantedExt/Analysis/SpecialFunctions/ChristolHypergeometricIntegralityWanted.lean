@@ -52,12 +52,18 @@ Statement notes:
 -/
 
 /-- **Christol's criterion** (Delaygue–Rivoal–Roques, Theorem 3,
-after Christol).  For admissible rational parameters `α β` (no
-parameter in `ℤ_{≤ 0}`), the hypergeometric series with coefficients
-`pochhammerCoeff α β` is `N`-integral if and only if Christol's
-counting function `christolXi α β a x` is nonnegative for every
-`a ∈ {1, …, d}` coprime to the denominator lcm `d = paramDenLcm α β`
-and every real `x`.
+after Christol).  For multisets `α = (α_1, …, α_r)`,
+`β = (β_1, …, β_s)` of rationals none of which lies in `ℤ_{≤ 0}`, let
+`F_{α,β}(z) = ∑_n (α_1)_n ⋯ (α_r)_n / ((β_1)_n ⋯ (β_s)_n) z^n`, with
+`(x)_n` the ascending Pochhammer symbol (no `1/n!`); call `F_{α,β}`
+`N`-integral if `F_{α,β}(Cz) ∈ ℤ[[z]]` for some rational `C > 0`.
+Let `d` be the lcm of the denominators of all `α_i`, `β_j`; let `⟨x⟩`
+be the element of `(0, 1]` with `x - ⟨x⟩ ∈ ℤ`; order the reals by
+`x ≼ y` iff `⟨x⟩ < ⟨y⟩` or (`⟨x⟩ = ⟨y⟩` and `x ≥ y`); and let
+`ξ_{α,β}(a, x) = #{i : aα_i ≼ x} - #{j : aβ_j ≼ x}` (with
+multiplicity).  Then `F_{α,β}` is `N`-integral if and only if
+`ξ_{α,β}(a, x) ≥ 0` for every `a ∈ {1, …, d}` coprime to `d` and
+every real `x`.
 
 Source: E. Delaygue, T. Rivoal, J. Roques, *On Dwork's `p`-adic
 formal congruences theorem and hypergeometric mirror maps*, Mem.
@@ -72,9 +78,9 @@ public theorem_wanted christol_criterion (α β : Multiset ℚ)
         ∀ x : ℝ, 0 ≤ christolXi α β a x
 
 /-- **Least rescaling, general form** (Delaygue–Rivoal–Roques,
-Theorem 4, first part).  If the series is `N`-integral, then for
-some positive integer `K`, the product `K * baseConstant α β` is
-the least positive good scaling: it makes every coefficient
+Theorem 4, first part).  If the parameters `α` and `β` are admissible
+and the series is `N`-integral, then for some positive integer `K`,
+the product `K * baseConstant α β` is the least positive good scaling: it makes every coefficient
 integral, and no smaller positive rational does.  In general `K`
 is not specified further; see `least_scaling_eq_baseConstant` for
 the case `K = 1`.
@@ -88,8 +94,9 @@ public theorem_wanted least_scaling_nat_mul_baseConstant (α β : Multiset ℚ)
       ∀ C : ℚ, 0 < C → GoodScaling α β C → (K : ℚ) * baseConstant α β ≤ C
 
 /-- **Least rescaling, exact form** (Delaygue–Rivoal–Roques,
-Theorem 4, second part).  If `α` and `β` have the same cardinality
-and every parameter lies in `(0, 1]`, then `baseConstant α β`
+Theorem 4, second part).  If the admissible parameters `α` and `β`
+give an `N`-integral series, have the same cardinality and every
+parameter lies in `(0, 1]`, then `baseConstant α β`
 itself is the least positive good scaling.  For example, with
 `α = {1/2, 1/2}` and `β = {1, 1}` the base constant is `16`, and
 the rescaled coefficients are the squared central binomial

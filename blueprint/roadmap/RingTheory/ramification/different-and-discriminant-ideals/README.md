@@ -21,3 +21,5 @@
 - [Not dividing the discriminant implies unramified at a prime](is-unramified-at-of-not-dvd-discriminant.md)
 - [Height-one form of the discriminant ramification criterion](is-unramified-at-iff-not-dvd-discriminan.md)
 - [Differents of completions and the local factorization of the norm of the different](differents-of-completions.md)
+- [Trace criterion against a principal fractional ideal](map-trace-le-span-singleton-iff.md)
+- [Trace of powers of the maximal ideal](map-trace-maximal-ideal-zpow.md)

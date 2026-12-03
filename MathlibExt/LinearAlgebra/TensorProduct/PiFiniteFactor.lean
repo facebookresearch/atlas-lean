@@ -16,15 +16,12 @@ public import Mathlib.RingTheory.Finiteness.Projective
 public import MathlibExt.LinearAlgebra.LinearMap.RetractComparison
 
 /-!
-# A finite projective factor commutes with arbitrary products
+# Tensoring arbitrary products with a finite-projective factor
 
-Let R be commutative, N_i an arbitrary family of R-modules and U a finitely generated projective
-R-module. The canonical map π:U⊗_R(∏_iN_i)→∏_i(U⊗_RN_i), π(u⊗x)_i=u⊗x_i, is bijective and gives
-a linear equivalence. The product index may be infinite.
-
-For U=R^n this is finite-free coordinate interchange. Taking a finite projective U as a retract
-of a finite free module and using factor naturality gives the general result. The forward map
-remains π, with independent scalar, index and carrier universes.
+For a commutative ring R, an arbitrary index type I and R-modules N_i,U, the product
+comparison Π_U:U⊗_R(∏i N_i)→∏i(U⊗_R N_i) sends u⊗x to i↦u⊗x_i. It is natural in U
+and is an R-linear isomorphism when U is finitely generated projective over R. The product
+index and modules N_i remain arbitrary; the equivalence has Π_U as its forward map.
 -/
 
 @[expose] public section
@@ -43,9 +40,9 @@ variable (R : Type uR) [CommRing R] {ι : Type uI}
 
 attribute [local ext high] TensorProduct.ext
 
-/-- Let R be a commutative ring, ι an arbitrary index type and N_i R-modules, with independent ring,
-index and carrier universes. For n∈ℕ, the R-linear equivalence (Fin n→∏_iN_i)≅∏_i(Fin n→N_i)
-sends x to y_i(j)=x_j(i). Its inverse exchanges the same coordinates. -/
+/-- For a commutative ring R, arbitrary index type I, R-modules N_i and n∈ℕ, interchange finite
+coordinates and the product by the linear equivalence (Fin n→∏i N_i)≃∏i(Fin n→N_i),
+x↦(i↦(j↦x(j)(i))). -/
 def finitePiFlip (n : ℕ) : (Fin n → ∀ i, N i) ≃ₗ[R] ∀ i, Fin n → N i where
   toFun x i j := x j i
   invFun x j i := x i j
@@ -54,10 +51,8 @@ def finitePiFlip (n : ℕ) : (Fin n → ∀ i, N i) ≃ₗ[R] ∀ i, Fin n → N
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Let R be a commutative ring, ι an arbitrary index type and N_i R-modules, with independent ring,
-index and carrier universes. For linear f:U→V in independent carrier universes,
-π_V∘(f⊗id_{∏N_i})=(∏_i(f⊗id_{N_i}))∘π_U, where π_U,π_V are the componentwise tensor maps.
-Neither factor needs to be finite for this square. -/
+/-- For a commutative ring R, arbitrary I, R-modules N_i,U,V and a linear f:U→V, the product
+comparison Π_U(u⊗x)(i)=u⊗x_i satisfies Π_V∘(f⊗id)=(∏i(f⊗id_(N_i)))∘Π_U. -/
 theorem piRightHom_factor_naturality
     {U : Type uU} {V : Type uV}
     [AddCommGroup U] [Module R U] [AddCommGroup V] [Module R V]
@@ -69,9 +64,8 @@ theorem piRightHom_factor_naturality
   funext i
   rfl
 
-/-- Let R be a commutative ring, ι an arbitrary index type and N_i R-modules, with independent ring,
-index and carrier universes. For n∈ℕ, R^n⊗_R(∏_iN_i)→∏_i(R^n⊗_RN_i) is bijective. Finite-free
-coordinates identify both sides with ∏_i(N_i)^n, including n=0. -/
+/-- For a commutative ring R, arbitrary I, R-modules N_i and n∈ℕ, the product comparison R^(Fin
+n)⊗_R(∏i N_i)→∏i(R^(Fin n)⊗_R N_i), u⊗x↦(i↦u⊗x_i), is bijective. -/
 theorem piRightHom_finiteFree_bijective (n : ℕ) :
     Function.Bijective (piRightHom R R (Fin n → R) N) := by
   let eD : (Fin n → R) ⊗[R] (∀ i, N i) ≃ₗ[R] (∀ i, Fin n → N i) :=
@@ -99,10 +93,8 @@ theorem piRightHom_finiteFree_bijective (n : ℕ) :
     obtain ⟨x, hx⟩ := hb.surjective (eC y)
     exact ⟨x, eC.injective hx⟩
 
-/-- Let R be a commutative ring, ι an arbitrary index type and N_i R-modules, with independent ring,
-index and carrier universes. For finitely generated projective U, π_U:U⊗_R(∏_iN_i)→∏_i(U⊗_RN_i)
-is bijective. U is a retract of a finite free module and factor naturality carries the
-comparison through that retract. -/
+/-- For a commutative ring R, arbitrary I, R-modules N_i and finitely generated projective U over R,
+the product comparison U⊗_R(∏i N_i)→∏i(U⊗_R N_i), u⊗x↦(i↦u⊗x_i), is bijective. -/
 theorem piRightHom_finiteFactor_bijective
     (U : Type uU) [AddCommGroup U] [Module R U]
     [Module.Finite R U] [Module.Projective R U] :
@@ -124,22 +116,27 @@ theorem piRightHom_finiteFactor_bijective
     dG dF cG cF hd hc (piRightHom_factor_naturality R N g)
       (piRightHom_factor_naturality R N f) (piRightHom_finiteFree_bijective R N n)
 
-/-- Let R be a commutative ring, ι an arbitrary index type and N_i R-modules, with independent ring,
-index and carrier universes. For finitely generated projective U, this is the R-linear
-equivalence U⊗_R(∏_iN_i)≅∏_i(U⊗_RN_i), with forward map u⊗x↦(i↦u⊗x_i). U is the left factor and
-the arbitrary product is on the right. -/
+/-- For a commutative ring R, arbitrary I, R-modules N_i and finitely generated projective U over R,
+the product comparison gives an R-linear equivalence U⊗_R(∏i N_i)≃∏i(U⊗_R N_i) with pure value
+u⊗x↦(i↦u⊗x_i). -/
 def piRightFiniteFactor
     (U : Type uU) [AddCommGroup U] [Module R U]
     [Module.Finite R U] [Module.Projective R U] :
     U ⊗[R] (∀ i, N i) ≃ₗ[R] ∀ i, U ⊗[R] N i :=
   LinearEquiv.ofBijective (piRightHom R R U N) (piRightHom_finiteFactor_bijective R N U)
 
-/-- Let R be a commutative ring, ι an arbitrary index type and N_i R-modules, with independent ring,
-index and carrier universes. For finitely generated projective U, the underlying linear map of
-the product equivalence is π_U, characterized by π_U(u⊗x)_i=u⊗x_i. -/
 theorem piRightFiniteFactor_toLinearMap
     (U : Type uU) [AddCommGroup U] [Module R U]
     [Module.Finite R U] [Module.Projective R U] :
     (piRightFiniteFactor R N U).toLinearMap = piRightHom R R U N := rfl
+
+/-- Over a commutative ring R, with arbitrary product index I and modules N_i and finitely generated
+projective tensor factor U, the product equivalence evaluates by Π_U. -/
+@[simp]
+theorem piRightFiniteFactor_apply
+    (U : Type uU) [AddCommGroup U] [Module R U]
+    [Module.Finite R U] [Module.Projective R U]
+    (x : U ⊗[R] (∀ i, N i)) :
+    piRightFiniteFactor R N U x = piRightHom R R U N x := rfl
 
 end TensorProduct

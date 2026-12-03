@@ -15,16 +15,12 @@ public import MathlibExt.LinearAlgebra.TensorProduct.PiFiniteFactor
 public import MathlibExt.LinearAlgebra.TensorProduct.SurjectiveScalarHom
 
 /-!
-# Arbitrary product tensor comparisons under a scalar surjection
+# Product tensor comparison through a scalar quotient
 
-Let R→S be a surjective algebra map of commutative rings. Let U and every member N_i of an
-arbitrary product family be compatible R,S-modules. If U is finitely generated projective over
-S, scalar balancing transports the product comparison over S to the R-linear equivalence
-U⊗_R(∏_iN_i)≅∏_i(U⊗_RN_i).
-
-Its forward map is the canonical componentwise tensor map, sending u⊗x to i↦u⊗x_i. The family
-and index may be infinite. The S-actions on U and the family are part of the hypotheses, and all
-ring, index and carrier universes are independent.
+Let R,S be commutative rings with surjective algebra map R→S, and let U,N_i be S-modules
+with compatible restricted R-actions, indexed by an arbitrary type I. If U is finitely
+generated projective over S, the R-linear product comparison U⊗_R(∏i N_i)→∏i(U⊗_R N_i)
+is an isomorphism with pure value u⊗x↦(i↦u⊗x_i).
 -/
 
 @[expose] public section
@@ -44,28 +40,24 @@ variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S] [Algebra R S]
   [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)] [∀ i, Module S (N i)]
   [∀ i, IsScalarTower R S (N i)]
 
-/-- Let S be a commutative R-algebra with surjective algebra map, and let all R,S-module actions
-below be compatible scalar towers. The ring, module and index universes are independent. Let U
-and the family N_i be compatible R,S-modules and U finitely generated projective over S. This is
-the R-linear equivalence U⊗_R(∏_iN_i)≅∏_i(U⊗_RN_i). It compares R- and S-balancing on the input
-and outputs and applies the finite-factor product equivalence over S. -/
+/-- For commutative rings R,S with surjective algebra map R→S, compatible S- and R-actions on U,N_i,
+arbitrary index I and U finitely generated projective over S, the R-linear product comparison
+gives U⊗_R(∏i N_i)≃∏i(U⊗_R N_i). -/
 def piRightFiniteFactorOfSurjectiveScalars
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) :
     U ⊗[R] (∀ i, N i) ≃ₗ[R] ∀ i, U ⊗[R] N i := by
   letI : CompatibleSMul R S U (∀ i, N i) :=
-    CompatibleSMul.of_algebraMap_surjective (M := U) (N := ∀ i, N i) h
+    CompatibleSMul.of_algebraMap_surjective _ _ h
   letI (i : ι) : CompatibleSMul R S U (N i) :=
-    CompatibleSMul.of_algebraMap_surjective (M := U) (N := N i) h
+    CompatibleSMul.of_algebraMap_surjective _ _ h
   exact TensorProduct.equivOfCompatibleSMul S R R U (∀ i, N i) ≪≫ₗ
     (piRightFiniteFactor S N U).restrictScalars R ≪≫ₗ
       LinearEquiv.piCongrRight (fun i => TensorProduct.equivOfCompatibleSMul R S R U (N i))
 
-/-- Let S be a commutative R-algebra with surjective algebra map, and let all R,S-module actions
-below be compatible scalar towers. The ring, module and index universes are independent. For
-compatible R,S-modules U,N_i with U finitely generated projective over S, the product
-equivalence satisfies e(u⊗_R x)_i=u⊗_R x_i for every u∈U, family x and index i. The formula
-includes arbitrary product indices. -/
+/-- For commutative rings R,S with surjective algebra map R→S, compatible S- and R-actions on U,N_i,
+arbitrary I and U finitely generated projective over S, the scalar-quotient product equivalence
+sends u⊗_R x to i↦u⊗_R x_i. -/
 theorem piRightFiniteFactorOfSurjectiveScalars_tmul
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) (u : U) (x : ∀ i, N i) (i : ι) :
@@ -73,10 +65,9 @@ theorem piRightFiniteFactorOfSurjectiveScalars_tmul
   simp [piRightFiniteFactorOfSurjectiveScalars, piRightFiniteFactor,
     TensorProduct.equivOfCompatibleSMul, TensorProduct.piRightHom_tmul]
 
-/-- Let S be a commutative R-algebra with surjective algebra map, and let all R,S-module actions
-below be compatible scalar towers. The ring, module and index universes are independent. For U
-finitely generated projective over S and an arbitrary compatible R,S-module family N_i, the
-underlying R-linear map of U⊗_R(∏_iN_i)≅∏_i(U⊗_RN_i) is π_R, with π_R(u⊗x)_i=u⊗x_i. -/
+/-- For commutative rings R,S with surjective algebra map R→S, compatible S- and R-actions on U,N_i,
+arbitrary I and U finitely generated projective over S, the forward linear map of the
+scalar-quotient product equivalence is Π_U(u⊗x)(i)=u⊗x_i. -/
 theorem piRightFiniteFactorOfSurjectiveScalars_toLinearMap
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) :
