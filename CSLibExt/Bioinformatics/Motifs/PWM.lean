@@ -292,7 +292,7 @@ from the point mass at `0` (Staden 1989; Touzet and Varré 2007). -/
 noncomputable def scoreDist (q : α → ℝ) (M : Fin w → α → ℤ) : ℤ →₀ ℝ :=
   (List.ofFn M).foldl (scoreStep q) (Finsupp.single 0 1)
 
-private lemma scoreStep_apply (q : α → ℝ) (d : ℤ →₀ ℝ) (c : α → ℤ) (x : ℤ) :
+theorem scoreStep_apply (q : α → ℝ) (d : ℤ →₀ ℝ) (c : α → ℤ) (x : ℤ) :
     scoreStep q d c x = ∑ b, q b * d (x - c b) := by
   simp only [scoreStep, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
   refine sum_congr rfl fun b _ => ?_
