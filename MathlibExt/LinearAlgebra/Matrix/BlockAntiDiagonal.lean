@@ -327,9 +327,9 @@ private theorem exists_pos_eigenvector_mul_right {L : Matrix m n ℝ} {M : Matri
 `[[0, L], [M, 0]]` on `m ⊕ n` is irreducible (Mathlib's `Matrix.IsIrreducible`: nonnegative
 entries and, for all indices `i, j`, `i = j` included, a path of positive length from `i` to `j`
 along positive entries). Let `ρ` be the spectral radius of `[[0, L], [M, 0]]`, the largest modulus
-of a complex eigenvalue, a finite nonnegative real number. Then there are vectors `x, y : m → ℝ`
-with all entries positive such that `(L M) x = ρ² x` and `yᵀ (L M) = ρ² yᵀ`, and likewise vectors
-indexed by `n` for `M L`. -/
+of a complex eigenvalue (`0` for an empty matrix), a finite nonnegative real number. Then there are
+vectors `x, y : m → ℝ` with all entries positive such that `(L M) x = ρ² x` and
+`yᵀ (L M) = ρ² yᵀ`, and likewise vectors indexed by `n` for `M L`. -/
 theorem exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks {L : Matrix m n ℝ}
     {M : Matrix n m ℝ} (h : (fromBlocks 0 L M 0).IsIrreducible) :
     (∃ x : m → ℝ, (∀ i, 0 < x i) ∧ (L * M) *ᵥ x =
