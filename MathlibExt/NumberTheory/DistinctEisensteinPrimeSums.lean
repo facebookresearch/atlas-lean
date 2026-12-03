@@ -28,7 +28,7 @@ combine finite certificates with Makowski's theorem.
 ## References
 
 * Elchin Hasanalizade, *Sums of Distinct Eisenstein Primes*, INTEGERS **24** (2024), Article A57,
-  pp. 1–4, Theorem 1 and Section 3, using Lemma 1, Corollary 1 and Lemmas 2–3.
+  pp. 1–4, Theorem 1 and Section 3, using Lemma 1, Corollary 1 (p. 2) and Lemmas 2–3.
   https://math.colgate.edu/~integers/y57/y57.pdf
 * T. Kløve, *Sums of distinct Gaussian primes*, Nord. Mat. Tidskr. **23** (1975), pp. 20–22.
   Hasanalizade's Lemma 1 adapts Kløve's interval argument to Eisenstein integers.
@@ -211,6 +211,40 @@ theorem sum_distinct_of_doubling_seq_real
   intro m hm
   obtain ⟨S, hS, hsum⟩ := extend_interval (· ∈ H) (AddMonoidHom.inl ℕ ℕ)
     (fun _ _ h => congrArg Prod.fst h) x hinj hpos hdouble hxH a (0, b)
+    (fun k hk hle => by simpa using hseeds k hk hle) m hm
+  exact ⟨S, hS, by simpa using hsum⟩
+
+/-- **Corollary 1**: the same with the roles of the
+coordinates exchanged: let `H ⊆ E` contain `y₁ω, y₂ω, …`
+(the pairs `(0, y_n)`) for distinct positive integers
+`y_n` with `y_{n+1} ≤ 2 y_n`, and let `Y` be the set of
+these `y_nω`. If, for fixed `a`, every `a + mω` with
+`b < m ≤ b + y₁` is a sum of distinct elements of
+`H \ Y`, then every `a + mω` with `m > b` is a sum of
+distinct elements of `H`. The sequence is indexed from
+`0` (`y 0 = y₁`).
+
+Source: Elchin Hasanalizade, "Sums of Distinct
+Eisenstein Primes", INTEGERS 24 (2024), Article A57,
+Corollary 1. -/
+theorem sum_distinct_of_doubling_seq_omega
+    (H : Set (ℕ × ℕ)) (y : ℕ → ℕ) (hinj : Function.Injective y)
+    (hpos : ∀ n, 0 < y n) (hdouble : ∀ n, y (n + 1) ≤ 2 * y n)
+    (hyH : ∀ n, (0, y n) ∈ H) (a b : ℕ)
+    (hbase : ∀ m, b < m → m ≤ b + y 0 →
+      ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (0, y n))) ∧
+        ∑ z ∈ S, z = (a, m)) :
+    ∀ m, b < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (a, m) := by
+  have hseeds (k : ℕ) (hk : b < k) (hle : k ≤ b + y 0) :
+      SumFrom (fun z => z ∈ H ∧ ∀ i, z ≠ (0, y i)) (a, k) := by
+    obtain ⟨S, hS, hsum⟩ := hbase k hk hle
+    refine ⟨S, ?_, hsum⟩
+    intro z hz
+    have hmem := hS hz
+    exact ⟨hmem.1, fun i hi => hmem.2 ⟨i, hi.symm⟩⟩
+  intro m hm
+  obtain ⟨S, hS, hsum⟩ := extend_interval (· ∈ H) (AddMonoidHom.inr ℕ ℕ)
+    (fun _ _ h => congrArg Prod.snd h) y hinj hpos hdouble hyH b (a, 0)
     (fun k hk hle => by simpa using hseeds k hk hle) m hm
   exact ⟨S, hS, by simpa using hsum⟩
 

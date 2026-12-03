@@ -10,9 +10,9 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
+public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Interval.Finset.Basic
-import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
@@ -43,6 +43,9 @@ step is also nonincreasing.
   (2025), Article A60, pp. 1–17. Section 1 (diagonal sequences and classes), Lemma 1 (p. 3),
   Corollary 1 and Propositions 1–2 (normal form and extremal partitions), and Corollary 6 (3)
   (class sizes).
+* The positivity and ordering arguments for the maximal partition are factored out of
+  `diagonalMaxPartition_spec` in
+  `MathlibExt.Combinatorics.Enumerative.Partition.DiagonalMaxPartitionSpec`.
 -/
 
 namespace MetaMathlibExt
@@ -124,6 +127,30 @@ Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Part
 INTEGERS 25 (2025), Article A60, Proposition 1. -/
 def diagonalMaxPartition (q : ℕ) (s : ℕ → ℕ) : List ℕ :=
   (List.range q).map fun j => q - j + ∑ k ∈ Finset.Icc (j + 1) q, s k
+
+/-- **Positivity of the maximal partition's parts.** For any natural staircase height `q` and
+natural multiplicities `s`, every entry of `diagonalMaxPartition q s` is positive. -/
+theorem diagonalMaxPartition_pos (q : ℕ) (s : ℕ → ℕ) :
+    ∀ x ∈ diagonalMaxPartition q s, 0 < x := by
+  intro x hx
+  rw [diagonalMaxPartition, List.mem_map] at hx
+  obtain ⟨j, hj, rfl⟩ := hx
+  have := List.mem_range.mp hj
+  omega
+
+/-- **Strict ordering of the maximal partition's parts.** For any natural staircase height `q`
+and natural multiplicities `s`, the entries of `diagonalMaxPartition q s` are strictly
+decreasing. -/
+theorem diagonalMaxPartition_sortedGT (q : ℕ) (s : ℕ → ℕ) :
+    (diagonalMaxPartition q s).SortedGT := by
+  rw [List.sortedGT_iff_pairwise, diagonalMaxPartition, List.pairwise_map]
+  apply List.Pairwise.imp_of_mem _ List.pairwise_lt_range
+  intro j i hj hi hji
+  have hiq := List.mem_range.mp hi
+  have hjq := List.mem_range.mp hj
+  have hsum : (∑ k ∈ Finset.Icc (i + 1) q, s k) ≤ ∑ k ∈ Finset.Icc (j + 1) q, s k :=
+    Finset.sum_le_sum_of_subset (Finset.Icc_subset_Icc (by omega) le_rfl)
+  omega
 
 /-- **Maximal partition for $q = 4$ and $s = (1, 1, 0, 2)$.** For $q = 4$ and $s_1 = 1$,
 $s_2 = 1$, $s_3 = 0$, $s_4 = 2$, the maximal partition $\bar\alpha$, with parts
@@ -354,7 +381,10 @@ private theorem countP_parts_eq_colLen {n : ℕ} (p : Nat.Partition n) (j : ℕ)
   simp only [mem_filter, mem_range, Nat.succ_le_iff, ← mem_iff_lt_rowLen, ← mem_iff_lt_colLen]
   exact ⟨And.right, fun h => ⟨μ.up_left_mem le_rfl (Nat.zero_le _) h, h⟩⟩
 
-private theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
+/-- **Successor diagonal as a cell count.** For a partition `p` of `n`, the diagonal at
+index `k + 1` has as many entries as there are cells `(i, j)` of its Young diagram with
+`i + j = k`, where rows and columns are indexed from zero. -/
+public theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
     diagonalSequence p.parts (k + 1) =
       ((antidiagonal k).filter fun c => c ∈ ofPartition p).card := by
   have hrows : Icc 1 (k + 1) = (range (k + 1)).map (addRightEmbedding 1) := by

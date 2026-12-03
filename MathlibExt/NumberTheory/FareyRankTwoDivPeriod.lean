@@ -29,8 +29,9 @@ import Mathlib.Tactic.Ring
 For odd `k > 2`, positive even `c`, and positive `p`, let `k' = k + p * lcm(1, …, c)`.
 Corollary 8 relates the rank of `2/k` at order `c * k / 2` to the rank of `2/k'` at order
 `c * k' / 2`. We group reduced fractions by numerator, then translate the denominator intervals
-and count the additional complete coprime blocks. This does not require the paper's formula
-for the rank at arbitrary Farey orders. Here `φ` denotes Euler’s totient function and
+and count the additional complete coprime blocks. The first part of Corollary 8 gives the rank
+at order `n ≥ k` using a Möbius sum: the half-unit corrections for numerators `1` and `2`
+cancel. Here `φ` denotes Euler’s totient function and
 `Φ(c) = ∑_{j ≤ c} φ(j)`, written as a finite sum in the statement.
 
 For Corollary 7, the numerator $h>2$, odd $k>1$, and $(k+1)h<2n$ put the interval between
@@ -42,8 +43,10 @@ count of Lemma 1 to the unit-fraction count yields the result.
 * Rogelio Tomás García, [Farey Fractions with Equal Numerators and the Rank of Unit
   Fractions](https://math.colgate.edu/~integers/y63/y63.pdf), *INTEGERS* 24 (2024),
   Article A63, pp. 1–9, §1 (rank convention, pp. 1–2), Lemma 1 (p. 2), Corollary 5 (p. 7),
-  Corollary 7 (p. 8) with the hypotheses required by Lemma 1, and Corollary 8, second part
-  (pp. 8–9).
+  Corollary 7 (p. 8) with the hypotheses required by Lemma 1, and Corollary 8 (pp. 8–9).
+  The rank formula uses the coprime-denominator count from `FareyNumeratorFormula`
+  (from the proof of Theorem 1) and the upper-half residue count from `FareyNumerator`
+  (Lemma 1).
 -/
 
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
@@ -329,5 +332,135 @@ public theorem fareyNumeratorCountBelow_two_div_formula (h n k : ℕ)
   have hinv := fareyNumeratorCountBelow_inv_formula h n (t + 1) (by omega) hhn (by omega) hbig
   push_cast at hsplitq hhalfq hinv ⊢
   linear_combination hsplitq + hinv + (1 / 2 : ℚ) * hhalfq
+
+-- Partition a coprime interval at a point between its endpoints.
+private theorem card_coprime_Ioc_add (j : ℕ) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
+    ((Ioc a b).filter j.Coprime).card + ((Ioc b c).filter j.Coprime).card =
+      ((Ioc a c).filter j.Coprime).card := by
+  rw [← Ioc_union_Ioc_eq_Ioc hab hbc, filter_union,
+    card_union_of_disjoint ((Ioc_disjoint_Ioc_of_le (le_refl b)).mono
+      (filter_subset _ _) (filter_subset _ _))]
+
+-- For j > 2 the complementary lower half also contains exactly half the reduced residues.
+private theorem twice_card_coprime_half {j : ℕ} (hj : 2 < j) :
+    2 * ((Ioc 0 (j / 2)).filter j.Coprime).card = j.totient := by
+  have hset : (Ioc 0 (j / 2)).filter j.Coprime =
+      ((range j).filter j.Coprime).filter (fun r => ¬j < 2 * r) := by
+    ext b
+    simp only [mem_filter, mem_Ioc, mem_range]
+    have hpos (hc : j.Coprime b) : 0 < b := by
+      by_contra! hb
+      have he : b = 0 := by omega
+      rw [he, Nat.coprime_zero_right] at hc
+      omega
+    constructor
+    · rintro ⟨⟨_, hb⟩, hc⟩
+      exact ⟨⟨by omega, hc⟩, by omega⟩
+    · rintro ⟨⟨_, hc⟩, hb⟩
+      exact ⟨⟨hpos hc, by omega⟩, hc⟩
+  rw [hset]
+  have hpartition := card_filter_add_card_filter_not (s := (range j).filter j.Coprime)
+    (fun r => j < 2 * r)
+  rw [← Nat.totient_eq_card_coprime] at hpartition
+  have hupper := twice_card_upper_residues hj
+  omega
+
+-- Complete blocks contribute t φ(j). The last half block has exceptions at j = 1 and j = 2.
+private theorem card_coprime_Ioc_odd_half (j t : ℕ) (hj : 0 < j) :
+    (((Ioc 0 (j * (2 * t + 1) / 2)).filter j.Coprime).card : ℚ) =
+      ((2 * t + 1 : ℕ) : ℚ) / 2 * j.totient +
+        (if j = 2 then 1 / 2 else 0) - (if j = 1 then 1 / 2 else 0) := by
+  have hcut : j * (2 * t + 1) / 2 = j / 2 + j * t := by
+    rw [show j * (2 * t + 1) = j + 2 * (j * t) by ring]
+    omega
+  have hblocks : ((Ioc 0 (j * t)).filter j.Coprime).card = t * j.totient := by
+    simpa using card_coprime_Ioc_blocks j 0 t
+  have hsplit := card_coprime_Ioc_add j (Nat.zero_le (j * t))
+    (Nat.le_add_left (j * t) (j / 2))
+  have hshift : ((Ioc (j * t) (j / 2 + j * t)).filter j.Coprime).card =
+      ((Ioc 0 (j / 2)).filter j.Coprime).card := by
+    simpa only [zero_add] using card_coprime_Ioc_translate j 0 (j / 2) t
+  rw [hblocks, hshift, ← hcut] at hsplit
+  rw [← hsplit, Nat.cast_add, Nat.cast_mul]
+  by_cases h1 : j = 1
+  · subst j
+    norm_num [Nat.totient_one]
+    ring
+  by_cases h2 : j = 2
+  · subst j
+    have hc : ((Ioc 0 (2 / 2)).filter (Nat.Coprime 2)).card = 1 := by decide
+    rw [hc]
+    norm_num [Nat.totient_two]
+    ring
+  have hh := twice_card_coprime_half (show 2 < j by omega)
+  have hq : (2 : ℚ) * ((Ioc 0 (j / 2)).filter j.Coprime).card = j.totient := by exact_mod_cast hh
+  simp only [ite_eq_right h1, ite_eq_right h2, add_zero, sub_zero]
+  push_cast
+  linear_combination hq / 2
+
+/-- **Corollary 8**, first part: for odd `k` with
+`n ≥ k > 2`, with `q = ⌊2n/k⌋`,
+`I_n(2/k) = n ∑_{j ≤ q} φ(j)/j - (k/2) Φ(q)
+  - ∑_{j ≤ q} ∑_{d ∣ j} μ(d) {n/d}`.
+
+Source: Rogelio Tomás García, "Farey Fractions with
+Equal Numerators and the Rank of Unit Fractions",
+INTEGERS 24 (2024), Article A63, Corollary 8. -/
+public theorem fareyRank_two_div_formula (k n : ℕ)
+    (hk : Odd k) (hk2 : 2 < k) (hkn : k ≤ n) :
+    (fareyRank n (2 / (k : ℚ)) : ℚ) =
+      (n : ℚ) * ∑ j ∈ Finset.Icc 1 (2 * n / k), (Nat.totient j : ℚ) / j -
+        (k : ℚ) / 2 * ∑ j ∈ Finset.Icc 1 (2 * n / k), (Nat.totient j : ℚ) -
+        ∑ j ∈ Finset.Icc 1 (2 * n / k), ∑ d ∈ j.divisors,
+          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d) := by
+  let q := 2 * n / k
+  have hk0 : 0 < k := by omega
+  have hq2 : 2 ≤ q := by
+    exact (Nat.le_div_iff_mul_le hk0).2 (Nat.mul_le_mul_left 2 hkn)
+  have hqn : q ≤ n := calc
+    2 * n / k ≤ 2 * n / 2 := Nat.div_le_div_left hk2.le (by decide)
+    _ = n := by omega
+  have hsub : Icc 1 q ⊆ Icc 1 n := Icc_subset_Icc_right hqn
+  rw [fareyRank_eq_sum_fareyNumeratorCountBelow, Nat.cast_sum,
+    ← sum_subset hsub (f := fun j => (fareyNumeratorCountBelow n j (2 / (k : ℚ)) : ℚ))]
+  swap
+  · intro j hj hjq
+    have hj1 := (mem_Icc.mp hj).1
+    have hjq' : q < j := by
+      by_contra! h
+      exact hjq (mem_Icc.mpr ⟨hj1, h⟩)
+    have hjk := (Nat.div_lt_iff_lt_mul hk0).mp hjq'
+    have hcut : n ≤ j * k / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).2 (by omega)
+    rw [fareyNumeratorCountBelow_two_div_eq_card_Ioc _ _ _ hj1 hk2.le,
+      Ioc_eq_empty (not_lt.mpr hcut)]
+    simp
+  have hterm (j : ℕ) (hj : j ∈ Icc 1 q) :
+      (fareyNumeratorCountBelow n j (2 / (k : ℚ)) : ℚ) =
+        (n : ℚ) * ((j.totient : ℚ) / j) - (k : ℚ) / 2 * j.totient -
+          (∑ d ∈ j.divisors, (ArithmeticFunction.moebius d : ℚ) * ((n % d : ℚ) / d)) +
+          (if j = 1 then 1 / 2 else 0) - (if j = 2 then 1 / 2 else 0) := by
+    obtain ⟨hj1, hjq⟩ := mem_Icc.mp hj
+    have hjk := (Nat.le_div_iff_mul_le hk0).mp hjq
+    have hcut : j * k / 2 ≤ n := by omega
+    have htotal := card_coprime_Ioc_mul_lower j n 0 hj1 (by simp)
+    simp only [zero_mul, Nat.cast_zero, sub_zero] at htotal
+    have hsplit := congrArg (fun x : ℕ => (x : ℚ))
+      (card_coprime_Ioc_add j (Nat.zero_le (j * k / 2)) hcut)
+    push_cast at hsplit
+    obtain ⟨t, ht⟩ := hk
+    have hprefix : (((Ioc 0 (j * k / 2)).filter j.Coprime).card : ℚ) =
+        (k : ℚ) / 2 * j.totient +
+          (if j = 2 then 1 / 2 else 0) - (if j = 1 then 1 / 2 else 0) := by
+      rw [ht]
+      exact card_coprime_Ioc_odd_half j t hj1
+    rw [fareyNumeratorCountBelow_two_div_eq_card_Ioc _ _ _ hj1 hk2.le]
+    rw [hprefix, htotal] at hsplit
+    linear_combination hsplit
+  rw [sum_congr rfl hterm, sum_sub_distrib, sum_add_distrib, sum_sub_distrib, sum_sub_distrib,
+    ← mul_sum, ← mul_sum]
+  have h1 : 1 ∈ Icc 1 q := mem_Icc.mpr ⟨le_rfl, by omega⟩
+  have h2 : 2 ∈ Icc 1 q := mem_Icc.mpr ⟨by decide, hq2⟩
+  simp [h1, h2]
+  rfl
 
 end MathlibExt.NumberTheory.FareyNumeratorWanted

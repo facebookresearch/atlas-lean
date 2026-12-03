@@ -34,3 +34,5 @@ The literature on BI contains several algebraic and relational semantics, some o
 - P. Jipsen and T. Litak, "An algebraic glimpse at bunched implications and separation logic", preprint (2017), abstract. <https://arxiv.org/abs/1709.07063>
 - N. Galatos, P. Jipsen, S. B. Knudstorp and R. Ramanayake, "The logic of bunched implications is undecidable", in *41st Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2026)*, Leibniz International Proceedings in Informatics, Schloss Dagstuhl, 2026, article 46, <https://doi.org/10.4230/LIPIcs.LICS.2026.46>: abstract, Section 1 and Section 4.
 - D. Pym, "A summary of the more recent papers on the completeness of the Logic of Bunched Implications", dated 2 November 2025, <https://www.cantab.net/users/david.pym/BI-completeness-papers.pdf>.
+
+- [Plug congr](plug-congr.md)

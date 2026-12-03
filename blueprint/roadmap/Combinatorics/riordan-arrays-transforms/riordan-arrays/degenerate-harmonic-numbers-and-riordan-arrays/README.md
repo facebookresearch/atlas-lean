@@ -30,6 +30,7 @@
 - [Partial sums of degenerate harmonic numbers of rank as a convolution](degenerate-harmonic-rank-succ-partial-su.md)
 - [Shifted alternating degenerate exponential sum of degenerate harmonic numbers of rank](degenerate-harmonic-rank-shifted-exp-wei.md)
 - [A binomial sum equal to a degenerate hyperharmonic number](degenerate-hyperharmonic-eq-binomial-sum.md)
+- [Normalized coefficients of powers of the degenerate logarithm](degenerate-stirling-first-div-factorial.md)
 - [Degenerate harmonic numbers of rank and degenerate Stirling numbers of the first kind](degenerate-harmonic-rank-exp-sum-eq-stir.md)
 - [Degenerate Bernoulli and Euler sums of higher-rank degenerate harmonic numbers](degenerate-harmonic-rank-bernoulli-euler.md)
 - [Degenerate harmonic numbers of rank and degenerate Stirling numbers of the second kind](degenerate-harmonic-rank-stirling-second.md)
