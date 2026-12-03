@@ -20,7 +20,8 @@ Montgomery's with one multiplication, two squarings and two divisions and the do
 an addition with two multiplications, three squarings and two divisions. The main statement applies
 to these points. The other branches of the affine doubling and addition are tested on
 `y² = x³ - x`, whose points `(0, 0)`, `(1, 0)` and `(-1, 0)` have order `2`, and the addition of a
-point to itself on `y² = x³ - x + 1`.
+point to itself on `y² = x³ - x + 1`; on `y² = x³ + 17`, the doubling followed by an addition costs
+otherwise when `Q = 2P` or `Q = -2P`, off its generic branches.
 -/
 
 set_option autoImplicit false
@@ -80,6 +81,30 @@ example : affineAdd (-1 : ℚ) (some (1, 1)) (some (1, 1)) = ⟨some (-1, 1), �
     simp only [affineAdd]
     norm_num]
   exact affineDouble_some (by norm_num) rfl (by norm_num) (by norm_num)
+
+-- Off the generic branches the doubling followed by an addition costs otherwise. On `y² = x³ + 17`,
+-- `2P = (137/64, -2651/512)` for `P = (-1, 4)`. For `Q = 2P` the addition doubles, with two
+-- multiplications, four squarings and two divisions in all; for `Q = -2P` it returns the point at
+-- infinity at no cost, after the doubling's one multiplication, two squarings and one division.
+example : (affineDouble (0 : ℚ) (some (-1, 4))).ret = some (137/64, -2651/512) := by
+  simp only [affineDouble, divT, sqT, mulT]
+  norm_num
+
+example : (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (137/64, -2651/512))).time =
+    { mul := 2, sq := 4, div := 2 } := by
+  simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.time_bind]
+  norm_num
+  rfl
+
+example : (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (137/64, 2651/512))).ret = none := by
+  simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.ret_bind]
+  norm_num
+
+example : (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (137/64, 2651/512))).time =
+    { mul := 1, sq := 2, div := 1 } := by
+  simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.time_bind]
+  norm_num
+  rfl
 
 -- When `2P = 0`, the doubling followed by an addition returns `Q`, at no cost.
 example : doubleThenAdd (-1 : ℚ) (some (0, 0)) (some (1, 0)) = ⟨some (1, 0), 0⟩ := by
