@@ -61,13 +61,12 @@ def CartanEilenbergResolutionInt.rowSplittingNat
       exact R.projective n
     exact h
   exact Splitting.ofProjectiveImagesAndHomology K (fun q => by
-    letI := hB (q - 1)
     have hnext : (ComplexShape.down ℤ).next q = q - 1 :=
       (ComplexShape.down ℤ).next_eq' (by change (q - 1) + 1 = q; omega)
     have hprev : (ComplexShape.down ℤ).prev (q - 1) = q :=
       (ComplexShape.down ℤ).prev_eq' (by change (q - 1) + 1 = q; omega)
     simpa only [hnext, hprev] using
-      (Projective.of_iso (incomingImageKernelIso K (q - 1)).symm)) hH
+      (Projective.of_iso (incomingImageKernelIso K (q - 1)).symm (hB (q - 1)))) hH
 
 /-- Every actual integer resolution row splits; negative rows use the
 recorded upper-half-plane vanishing rather than an existence theorem. -/
