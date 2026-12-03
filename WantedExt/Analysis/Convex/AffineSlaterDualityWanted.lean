@@ -25,12 +25,13 @@ Source: S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge University
 
 namespace MathlibExt.Analysis.Convex.LagrangeDuality
 
-/-- **Strong duality under the refined Slater condition.** Suppose that a point in the
-relative interior of the common effective domain satisfies `Ax = b`, satisfies the designated
-affine inequalities weakly, and satisfies every other inequality strictly. The mixed dual and
-primal optimal values are equal. Unless the dual value is `-∞`, the dual optimum is attained
-by a nonnegative inequality multiplier and a free equality multiplier. Taking `affine = ∅`
-gives the usual strict Slater condition. -/
+/-- **Strong duality under the refined Slater condition.** Let `D` be a convex subset of `ℝⁿ`,
+and let the objective `f₀` and every inequality function `f i` be convex on `D`. Suppose a point
+in the relative interior of `D` satisfies `Ax = b`, satisfies the designated affine inequalities
+weakly, and satisfies every other inequality strictly. The mixed dual and primal optimal values
+are equal. Unless the dual value is `-∞`, the dual optimum is attained by a nonnegative inequality
+multiplier and a free equality multiplier. Taking `affine = ∅` gives the usual strict Slater
+condition. -/
 public theorem_wanted mixedDualValue_eq_and_attained_of_slater {n m p : ℕ}
     {D : Set (Fin n → ℝ)} {f₀ : (Fin n → ℝ) → ℝ} {f : Fin m → (Fin n → ℝ) → ℝ}
     (A : (Fin n → ℝ) →ₗ[ℝ] (Fin p → ℝ)) (b : Fin p → ℝ) (affine : Set (Fin m))
