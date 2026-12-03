@@ -105,4 +105,17 @@ example : ∃ τ : Fin 3 → ℝ, (∀ k, τ k ∈ Set.Icc (e k) (l k)) ∧
     change step 1 (step 0 (e 0)) ≤ l 2
     norm_num [step, e, l, service, travel, Fin.succ, max_def]
 
+-- Client: starting with load 1, delivering 1 at visit 0 before picking it up at visit 1 passes
+-- the prefix test with capacity 1, although the delivery comes first.
+example : ∀ k : Fin 3,
+    1 + Fin.partialSum (Pi.single 1 1 - Pi.single 0 1 : Fin 2 → ℝ) k ∈ Set.Icc 0 1 :=
+  (fixed_route_feasibility (m := 2) (fun _ => 0) (fun _ => 0) ⟨fun _ => 0, rfl, fun _ => le_rfl⟩
+    ⟨fun _ => 0, fun _ => le_rfl⟩ (fun _ => le_rfl) 1).2.2.2.2 1 0 1 (by decide) zero_le_one le_rfl
+
+-- Starting empty, the same route is rejected: its load is `-1` after the delivery.
+example : 0 + Fin.partialSum (Pi.single 1 1 - Pi.single 0 1 : Fin 2 → ℝ) 1 = -1 := by
+  change 0 + Fin.partialSum (Pi.single 1 1 - Pi.single 0 1 : Fin 2 → ℝ) (0 : Fin 2).succ = -1
+  rw [Fin.partialSum_succ]
+  simp
+
 end Domains.OperationsResearch.VehicleRouting

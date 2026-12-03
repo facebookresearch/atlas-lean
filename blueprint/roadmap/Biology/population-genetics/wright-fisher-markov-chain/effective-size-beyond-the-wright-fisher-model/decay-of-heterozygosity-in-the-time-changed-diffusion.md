@@ -6,7 +6,7 @@ Under the time-changed neutral Wright–Fisher diffusion $X_t = Y_{A(t)}$ with $
 
 - [Effective population size under fluctuating population size](../../effective-population-size/effective-size-under-fluctuating-population-size.md)
 - [Time-changed neutral diffusion under deterministic population-size change: construction and fixation](../../diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/time-changed-neutral-diffusion-under-determinist.md)
-- [Mass at infinity, density and mean of the pairwise coalescence time under a variable population size](../../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
+- [Mass at infinity, density and mean of the pairwise coalescence time under a variable population size](../../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
 
 ## Proof depends on
 
@@ -17,7 +17,7 @@ Under the time-changed neutral Wright–Fisher diffusion $X_t = Y_{A(t)}$ with $
 1. The eigen-relation $L_0[x(1 - x)] = -x(1 - x)$ and the time-changed expectation.
 2. Moment systems for higher polynomials under the time change.
 3. Translation to generations and the product formula over generations.
-4. The coalescent check: the [pairwise coalescence time under a variable population size](../../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md), $P(T_2 > t) = e^{-A(t)}$, and moment duality.
+4. The coalescent check: the [pairwise coalescence time under a variable population size](../../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md), $P(T_2 > t) = e^{-A(t)}$, and moment duality.
 
 ## Sources
 

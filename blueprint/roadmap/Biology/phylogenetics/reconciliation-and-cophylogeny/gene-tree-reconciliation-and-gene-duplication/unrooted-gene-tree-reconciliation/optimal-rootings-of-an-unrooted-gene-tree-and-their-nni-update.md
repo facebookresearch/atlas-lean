@@ -18,7 +18,7 @@ Consequently the minimum weighted mutation cost over all rootings of all trees i
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 
