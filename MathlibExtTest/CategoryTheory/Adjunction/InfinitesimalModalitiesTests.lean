@@ -75,7 +75,9 @@ example [PreservesFiniteProducts L] :
 
 variable [I.Full] [I.Faithful]
 
-example : L.FullyFaithful := q.infinitesimalLeftFullyFaithful
+-- Full faithfulness of `L` follows from that of `I` by Mathlib's triple equivalence.
+example : L.FullyFaithful :=
+  q.leftTriple.fullyFaithfulEquiv.symm (Functor.FullyFaithful.ofFullyFaithful I)
 
 example : IsIso q.infinitesimalReduction.δ ∧ IsIso q.infinitesimalShape.μ ∧
     IsIso q.infinitesimalFlat.δ :=
@@ -97,30 +99,33 @@ example (X : C) :
     q.infinitesimalShapeReductionAbsorptionIso.hom.app X = I.map (U.map (q.adj₁.counit.app X)) ∧
       q.infinitesimalShapeReductionAbsorptionIso.inv.app X =
         I.map (q.adj₁.unit.app (U.obj X)) :=
-  ⟨q.infinitesimalShapeReductionAbsorptionIso_hom_app X,
-    q.infinitesimalShapeReductionAbsorptionIso_inv_app X⟩
+  have hL := q.leftTriple.fullyFaithfulEquiv.symm (Functor.FullyFaithful.ofFullyFaithful I)
+  have : L.Full := hL.full
+  have : L.Faithful := hL.faithful
+  ⟨q.leftTriple.outerCoreflectionReflectionIso_hom_app X,
+    q.leftTriple.outerCoreflectionReflectionIso_inv_app X⟩
 
 example (X : C) :
     q.infinitesimalReductionShapeAbsorptionIso.hom.app X =
         L.map (q.adj₂.counit.app (U.obj X)) ∧
       q.infinitesimalReductionShapeAbsorptionIso.inv.app X = L.map (U.map (q.adj₂.unit.app X)) :=
-  ⟨q.infinitesimalReductionShapeAbsorptionIso_hom_app X,
-    q.infinitesimalReductionShapeAbsorptionIso_inv_app X⟩
+  ⟨q.leftTriple.outerReflectionCoreflectionIso_hom_app X,
+    q.leftTriple.outerReflectionCoreflectionIso_inv_app X⟩
 
 example (X : C) :
     q.infinitesimalShapeFlatAbsorptionIso.hom.app X = I.map (q.adj₂.counit.app (V.obj X)) ∧
       q.infinitesimalShapeFlatAbsorptionIso.inv.app X = q.adj₂.unit.app (I.obj (V.obj X)) :=
-  ⟨q.infinitesimalShapeFlatAbsorptionIso_hom_app X,
-    q.infinitesimalShapeFlatAbsorptionIso_inv_app X⟩
+  ⟨q.rightTriple.coreflectionReflectionIso_hom_app X,
+    q.rightTriple.coreflectionReflectionIso_inv_app X⟩
 
 example (X : C) :
     q.infinitesimalFlatShapeAbsorptionIso.hom.app X = q.adj₃.counit.app (I.obj (U.obj X)) ∧
       q.infinitesimalFlatShapeAbsorptionIso.inv.app X = I.map (q.adj₃.unit.app (U.obj X)) :=
-  ⟨q.infinitesimalFlatShapeAbsorptionIso_hom_app X,
-    q.infinitesimalFlatShapeAbsorptionIso_inv_app X⟩
+  ⟨q.rightTriple.reflectionCoreflectionIso_hom_app X,
+    q.rightTriple.reflectionCoreflectionIso_inv_app X⟩
 
 example (X : C) : IsIso (q.adj₂.unit.app X) ↔ IsIso (q.adj₃.counit.app X) :=
-  q.infinitesimalShapeFixed_iff_infinitesimalFlatFixed X
+  q.rightTriple.isIso_adj₁_unit_app_iff_isIso_adj₂_counit_app X
 
 end IndependentUniverses
 
@@ -222,7 +227,7 @@ example : ((restriction ⋙ right) ⋙ (exceptional ⋙ right)).obj (1 : Fin 4) 
 
 -- The unit of `U ⊣ I` and the counit of `I ⊣ V` are invertible at `2` and not at `1`.
 example : IsIso (quadruple.adj₃.counit.app (2 : Fin 4)) :=
-  (quadruple.infinitesimalShapeFixed_iff_infinitesimalFlatFixed 2).1
+  (quadruple.rightTriple.isIso_adj₁_unit_app_iff_isIso_adj₂_counit_app 2).1
     ⟨⟨homOfLE (by decide), Subsingleton.elim _ _, Subsingleton.elim _ _⟩⟩
 
 example : ¬ IsIso (quadruple.adj₂.unit.app (1 : Fin 4)) := fun h ↦
@@ -271,40 +276,40 @@ theorem twisted_counit : twistedAdjunction.counit.app object = (zinv : object �
 
 -- The inverse absorption components are the units, hence `z`, not identities.
 example : quadruple.infinitesimalReductionShapeAbsorptionIso.inv.app object = z := by
-  rw [quadruple.infinitesimalReductionShapeAbsorptionIso_inv_app]
+  rw [Adjunction.Triple.outerReflectionCoreflectionIso_inv_app]
   exact twisted_unit
 
 example : quadruple.infinitesimalShapeReductionAbsorptionIso.inv.app object = z := by
-  rw [quadruple.infinitesimalShapeReductionAbsorptionIso_inv_app]
+  rw [Adjunction.Triple.outerCoreflectionReflectionIso_inv_app]
   exact twisted_unit
 
 example : quadruple.infinitesimalShapeFlatAbsorptionIso.inv.app object = z := by
-  rw [quadruple.infinitesimalShapeFlatAbsorptionIso_inv_app]
+  rw [Adjunction.Triple.coreflectionReflectionIso_inv_app]
   exact twisted_unit
 
 example : quadruple.infinitesimalFlatShapeAbsorptionIso.inv.app object = z := by
-  rw [quadruple.infinitesimalFlatShapeAbsorptionIso_inv_app]
+  rw [Adjunction.Triple.reflectionCoreflectionIso_inv_app]
   exact twisted_unit
 
 -- The forward components are the counits, hence `z⁻¹`.
 example : quadruple.infinitesimalFlatShapeAbsorptionIso.hom.app object =
     (zinv : object ⟶ object) := by
-  rw [quadruple.infinitesimalFlatShapeAbsorptionIso_hom_app]
+  rw [Adjunction.Triple.reflectionCoreflectionIso_hom_app]
   exact twisted_counit
 
 example : quadruple.infinitesimalShapeFlatAbsorptionIso.hom.app object =
     (zinv : object ⟶ object) := by
-  rw [quadruple.infinitesimalShapeFlatAbsorptionIso_hom_app]
+  rw [Adjunction.Triple.coreflectionReflectionIso_hom_app]
   exact twisted_counit
 
 example : quadruple.infinitesimalReductionShapeAbsorptionIso.hom.app object =
     (zinv : object ⟶ object) := by
-  rw [quadruple.infinitesimalReductionShapeAbsorptionIso_hom_app]
+  rw [Adjunction.Triple.outerReflectionCoreflectionIso_hom_app]
   exact twisted_counit
 
 example : quadruple.infinitesimalShapeReductionAbsorptionIso.hom.app object =
     (zinv : object ⟶ object) := by
-  rw [quadruple.infinitesimalShapeReductionAbsorptionIso_hom_app]
+  rw [Adjunction.Triple.outerCoreflectionReflectionIso_hom_app]
   exact twisted_counit
 
 example : (z : object ⟶ object) ≠ 𝟙 object ∧ (zinv : object ⟶ object) ≠ 𝟙 object := by

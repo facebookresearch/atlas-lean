@@ -22,14 +22,17 @@ comonad `V ⋙ I` of `I ⊣ V`. The composite adjunctions `q.adj₂.comp q.adj�
 `q.adj₂.comp q.adj₃ : U ⋙ I ⊣ V ⋙ I` form an adjoint triple of endofunctors, so `U ⋙ I` is both a
 left and a right adjoint.
 
-If `I` is fully faithful, then so is `L`, and the three structures are idempotent: the
-comultiplication of reduction, the multiplication of infinitesimal shape and the comultiplication
-of infinitesimal flat are isomorphisms. The infinitesimal shape monad then gives a left-exact
-modality with unit `q.adj₂.unit`. The two overlapping triples `L ⊣ U ⊣ I` and `U ⊣ I ⊣ V` give
-the four absorption isomorphisms `(U ⋙ L) ⋙ (U ⋙ I) ≅ U ⋙ I`, `(U ⋙ I) ⋙ (U ⋙ L) ≅ U ⋙ L`,
-`(V ⋙ I) ⋙ (U ⋙ I) ≅ V ⋙ I` and `(U ⋙ I) ⋙ (V ⋙ I) ≅ U ⋙ I`, and the unit of `U ⊣ I` is
-invertible at an object exactly when the counit of `I ⊣ V` is. If `L` preserves finite products,
-so does reduction.
+If `I` is fully faithful, then so is `L` (Mathlib's `Adjunction.Triple.fullyFaithfulEquiv` for
+the triple `L ⊣ U ⊣ I`), and the three structures are idempotent: the comultiplication of
+reduction, the multiplication of infinitesimal shape and the comultiplication of infinitesimal
+flat are isomorphisms. The infinitesimal shape monad then gives a left-exact modality with unit
+`q.adj₂.unit`. The two overlapping triples `L ⊣ U ⊣ I` and `U ⊣ I ⊣ V` give the four absorption
+isomorphisms `(U ⋙ L) ⋙ (U ⋙ I) ≅ U ⋙ I`, `(U ⋙ I) ⋙ (U ⋙ L) ≅ U ⋙ L`,
+`(V ⋙ I) ⋙ (U ⋙ I) ≅ V ⋙ I` and `(U ⋙ I) ⋙ (V ⋙ I) ≅ U ⋙ I`, named applications of the
+absorption isomorphisms of `Adjunction.Triple` whose component lemmas apply to them; the unit of
+`U ⊣ I` is invertible at an object exactly when the counit of `I ⊣ V` is
+(`Adjunction.Triple.isIso_adj₁_unit_app_iff_isIso_adj₂_counit_app` for `U ⊣ I ⊣ V`). If `L`
+preserves finite products, so does reduction.
 
 The three endofunctors and their adjoint triple are the ordinary-category form of
 `Red ⊣ Π_inf ⊣ ♭_inf = i_! i^* ⊣ i_* i^* ⊣ i_* i^!` in Schreiber, *Differential cohomology in a
@@ -108,16 +111,13 @@ section FullyFaithful
 
 variable [I.Full] [I.Faithful]
 
-/-- If `I` is fully faithful, so is `L`: the equivalence `Adjunction.Triple.fullyFaithfulEquiv`
-of the triple `L ⊣ U ⊣ I`, applied to the full faithfulness of `I`. -/
-def infinitesimalLeftFullyFaithful : L.FullyFaithful :=
-  q.leftTriple.fullyFaithfulEquiv.symm (Functor.FullyFaithful.ofFullyFaithful I)
-
 /-- If `I` is fully faithful, the comultiplication `whiskerRight (whiskerLeft U q.adj₁.unit) L`
-of reduction is an isomorphism. -/
+of reduction is an isomorphism; `L` is fully faithful by `Adjunction.Triple.fullyFaithfulEquiv`
+for the triple `L ⊣ U ⊣ I`. -/
 instance infinitesimalReductionComultiplicationIsIso : IsIso q.infinitesimalReduction.δ := by
-  have : L.Full := q.infinitesimalLeftFullyFaithful.full
-  have : L.Faithful := q.infinitesimalLeftFullyFaithful.faithful
+  have hL := q.leftTriple.fullyFaithfulEquiv.symm (Functor.FullyFaithful.ofFullyFaithful I)
+  have : L.Full := hL.full
+  have : L.Faithful := hL.faithful
   change IsIso (whiskerRight (whiskerLeft U q.adj₁.unit) L)
   infer_instance
 
@@ -147,100 +147,37 @@ theorem infinitesimalModality_functor : q.infinitesimalModality.functor = U ⋙ 
 @[simp]
 theorem infinitesimalModality_unit : q.infinitesimalModality.unit = q.adj₂.unit := rfl
 
-/-- If `I` is fully faithful, `(U ⋙ L) ⋙ (U ⋙ I) ≅ U ⋙ I`: infinitesimal shape absorbs
-reduction. The forward component at `X` is `I.map (U.map (q.adj₁.counit.app X))`, the inverse
-component `I.map (q.adj₁.unit.app (U.obj X))`. -/
-def infinitesimalShapeReductionAbsorptionIso : (U ⋙ L) ⋙ (U ⋙ I) ≅ U ⋙ I :=
-  letI : L.Full := q.infinitesimalLeftFullyFaithful.full
-  letI : L.Faithful := q.infinitesimalLeftFullyFaithful.faithful
+/-- If `I` is fully faithful, infinitesimal shape absorbs reduction:
+`(U ⋙ L) ⋙ (U ⋙ I) ≅ U ⋙ I` is `Adjunction.Triple.outerCoreflectionReflectionIso` for the triple
+`L ⊣ U ⊣ I`, with `L` fully faithful by `Adjunction.Triple.fullyFaithfulEquiv`. Its forward
+component at `X` is `I.map (U.map (q.adj₁.counit.app X))` and its inverse component
+`I.map (q.adj₁.unit.app (U.obj X))`. -/
+abbrev infinitesimalShapeReductionAbsorptionIso : (U ⋙ L) ⋙ (U ⋙ I) ≅ U ⋙ I :=
+  letI hL := q.leftTriple.fullyFaithfulEquiv.symm (Functor.FullyFaithful.ofFullyFaithful I)
+  letI : L.Full := hL.full
+  letI : L.Faithful := hL.faithful
   q.leftTriple.outerCoreflectionReflectionIso
 
-/-- The forward component of `q.infinitesimalShapeReductionAbsorptionIso` at `X` is
-`I.map (U.map (q.adj₁.counit.app X))`. -/
-@[simp]
-theorem infinitesimalShapeReductionAbsorptionIso_hom_app (X : C) :
-    q.infinitesimalShapeReductionAbsorptionIso.hom.app X = I.map (U.map (q.adj₁.counit.app X)) := by
-  have : L.Full := q.infinitesimalLeftFullyFaithful.full
-  have : L.Faithful := q.infinitesimalLeftFullyFaithful.faithful
-  exact q.leftTriple.outerCoreflectionReflectionIso_hom_app X
-
-/-- The inverse component of `q.infinitesimalShapeReductionAbsorptionIso` at `X` is
-`I.map (q.adj₁.unit.app (U.obj X))`. -/
-@[simp]
-theorem infinitesimalShapeReductionAbsorptionIso_inv_app (X : C) :
-    q.infinitesimalShapeReductionAbsorptionIso.inv.app X = I.map (q.adj₁.unit.app (U.obj X)) := by
-  rw [← cancel_mono (q.infinitesimalShapeReductionAbsorptionIso.hom.app X), Iso.inv_hom_id_app,
-    infinitesimalShapeReductionAbsorptionIso_hom_app, ← I.map_comp,
-    q.adj₁.right_triangle_components]
-  exact (I.map_id _).symm
-
-/-- If `I` is fully faithful, `(U ⋙ I) ⋙ (U ⋙ L) ≅ U ⋙ L`: reduction absorbs infinitesimal
-shape. The forward component at `X` is `L.map (q.adj₂.counit.app (U.obj X))`, the inverse
-component `L.map (U.map (q.adj₂.unit.app X))`. -/
-def infinitesimalReductionShapeAbsorptionIso : (U ⋙ I) ⋙ (U ⋙ L) ≅ U ⋙ L :=
+/-- If `I` is fully faithful, reduction absorbs infinitesimal shape:
+`(U ⋙ I) ⋙ (U ⋙ L) ≅ U ⋙ L` is `Adjunction.Triple.outerReflectionCoreflectionIso` for the triple
+`L ⊣ U ⊣ I`. Its forward component at `X` is `L.map (q.adj₂.counit.app (U.obj X))` and its
+inverse component `L.map (U.map (q.adj₂.unit.app X))`. -/
+abbrev infinitesimalReductionShapeAbsorptionIso : (U ⋙ I) ⋙ (U ⋙ L) ≅ U ⋙ L :=
   q.leftTriple.outerReflectionCoreflectionIso
 
-/-- The forward component of `q.infinitesimalReductionShapeAbsorptionIso` at `X` is
-`L.map (q.adj₂.counit.app (U.obj X))`. -/
-@[simp]
-theorem infinitesimalReductionShapeAbsorptionIso_hom_app (X : C) :
-    q.infinitesimalReductionShapeAbsorptionIso.hom.app X = L.map (q.adj₂.counit.app (U.obj X)) :=
-  q.leftTriple.outerReflectionCoreflectionIso_hom_app X
-
-/-- The inverse component of `q.infinitesimalReductionShapeAbsorptionIso` at `X` is
-`L.map (U.map (q.adj₂.unit.app X))`. -/
-@[simp]
-theorem infinitesimalReductionShapeAbsorptionIso_inv_app (X : C) :
-    q.infinitesimalReductionShapeAbsorptionIso.inv.app X = L.map (U.map (q.adj₂.unit.app X)) :=
-  q.leftTriple.outerReflectionCoreflectionIso_inv_app X
-
-/-- If `I` is fully faithful, `(V ⋙ I) ⋙ (U ⋙ I) ≅ V ⋙ I`: infinitesimal shape absorbs
-infinitesimal flat. The forward component at `X` is `I.map (q.adj₂.counit.app (V.obj X))`, the
+/-- If `I` is fully faithful, infinitesimal shape absorbs infinitesimal flat:
+`(V ⋙ I) ⋙ (U ⋙ I) ≅ V ⋙ I` is `Adjunction.Triple.coreflectionReflectionIso` for the triple
+`U ⊣ I ⊣ V`. Its forward component at `X` is `I.map (q.adj₂.counit.app (V.obj X))` and its
 inverse component `q.adj₂.unit.app (I.obj (V.obj X))`. -/
-def infinitesimalShapeFlatAbsorptionIso : (V ⋙ I) ⋙ (U ⋙ I) ≅ V ⋙ I :=
+abbrev infinitesimalShapeFlatAbsorptionIso : (V ⋙ I) ⋙ (U ⋙ I) ≅ V ⋙ I :=
   q.rightTriple.coreflectionReflectionIso
 
-/-- The forward component of `q.infinitesimalShapeFlatAbsorptionIso` at `X` is
-`I.map (q.adj₂.counit.app (V.obj X))`. -/
-@[simp]
-theorem infinitesimalShapeFlatAbsorptionIso_hom_app (X : C) :
-    q.infinitesimalShapeFlatAbsorptionIso.hom.app X = I.map (q.adj₂.counit.app (V.obj X)) :=
-  q.rightTriple.coreflectionReflectionIso_hom_app X
-
-/-- The inverse component of `q.infinitesimalShapeFlatAbsorptionIso` at `X` is
-`q.adj₂.unit.app (I.obj (V.obj X))`. -/
-@[simp]
-theorem infinitesimalShapeFlatAbsorptionIso_inv_app (X : C) :
-    q.infinitesimalShapeFlatAbsorptionIso.inv.app X = q.adj₂.unit.app (I.obj (V.obj X)) :=
-  q.rightTriple.coreflectionReflectionIso_inv_app X
-
-/-- If `I` is fully faithful, `(U ⋙ I) ⋙ (V ⋙ I) ≅ U ⋙ I`: infinitesimal flat absorbs
-infinitesimal shape. The forward component at `X` is `q.adj₃.counit.app (I.obj (U.obj X))`, the
+/-- If `I` is fully faithful, infinitesimal flat absorbs infinitesimal shape:
+`(U ⋙ I) ⋙ (V ⋙ I) ≅ U ⋙ I` is `Adjunction.Triple.reflectionCoreflectionIso` for the triple
+`U ⊣ I ⊣ V`. Its forward component at `X` is `q.adj₃.counit.app (I.obj (U.obj X))` and its
 inverse component `I.map (q.adj₃.unit.app (U.obj X))`. -/
-def infinitesimalFlatShapeAbsorptionIso : (U ⋙ I) ⋙ (V ⋙ I) ≅ U ⋙ I :=
+abbrev infinitesimalFlatShapeAbsorptionIso : (U ⋙ I) ⋙ (V ⋙ I) ≅ U ⋙ I :=
   q.rightTriple.reflectionCoreflectionIso
-
-/-- The forward component of `q.infinitesimalFlatShapeAbsorptionIso` at `X` is
-`q.adj₃.counit.app (I.obj (U.obj X))`. -/
-@[simp]
-theorem infinitesimalFlatShapeAbsorptionIso_hom_app (X : C) :
-    q.infinitesimalFlatShapeAbsorptionIso.hom.app X = q.adj₃.counit.app (I.obj (U.obj X)) :=
-  q.rightTriple.reflectionCoreflectionIso_hom_app X
-
-/-- The inverse component of `q.infinitesimalFlatShapeAbsorptionIso` at `X` is
-`I.map (q.adj₃.unit.app (U.obj X))`. -/
-@[simp]
-theorem infinitesimalFlatShapeAbsorptionIso_inv_app (X : C) :
-    q.infinitesimalFlatShapeAbsorptionIso.inv.app X = I.map (q.adj₃.unit.app (U.obj X)) := by
-  rw [← cancel_mono (q.infinitesimalFlatShapeAbsorptionIso.hom.app X), Iso.inv_hom_id_app,
-    infinitesimalFlatShapeAbsorptionIso_hom_app]
-  exact (q.adj₃.left_triangle_components (U.obj X)).symm
-
-/-- If `I` is fully faithful, the unit of `U ⊣ I` is invertible at `X` exactly when the counit of
-`I ⊣ V` is: `IsIso (q.adj₂.unit.app X) ↔ IsIso (q.adj₃.counit.app X)`. -/
-theorem infinitesimalShapeFixed_iff_infinitesimalFlatFixed (X : C) :
-    IsIso (q.adj₂.unit.app X) ↔ IsIso (q.adj₃.counit.app X) :=
-  q.rightTriple.isIso_adj₁_unit_app_iff_isIso_adj₂_counit_app X
 
 end FullyFaithful
 

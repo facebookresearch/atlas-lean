@@ -133,8 +133,11 @@ example : quadruple.formallyEtale (homOfLE (by decide : (0 : Fin 4) ≤ 2)) :=
       (homOfLE (by decide : (2 : Fin 4) ≤ 3)) (by decide))
     ((formallyEtale_iff _).2 (by decide))
 
-instance : left.Full := quadruple.infinitesimalLeftFullyFaithful.full
-instance : left.Faithful := quadruple.infinitesimalLeftFullyFaithful.faithful
+instance : left.Full :=
+  (quadruple.leftTriple.fullyFaithfulEquiv.symm (Functor.FullyFaithful.ofFullyFaithful right)).full
+instance : left.Faithful :=
+  (quadruple.leftTriple.fullyFaithfulEquiv.symm
+    (Functor.FullyFaithful.ofFullyFaithful right)).faithful
 
 /-- A morphism `x ⟶ y` of `Fin 3` is reduced formally étale exactly when every common lower bound
 of `L y` and `I x` lies below `L x`. -/
