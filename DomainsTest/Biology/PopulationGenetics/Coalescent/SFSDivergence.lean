@@ -76,9 +76,11 @@ theorem unit_siteMass_three : siteMass (fun _ => 1) 3 0 = 2 / 3 ∧
 private def grid : BottleneckFamily 1 3 where
   recent_pos := by decide
   older_pos := by decide
-  start j := j
+  start j := if j = 3 then 4 else j
   start_zero := by simp
-  start_lt j _ := by exact_mod_cast Nat.lt_succ_self j
+  start_lt j hj := by
+    have : j ≤ 2 := by omega
+    interval_cases j <;> norm_num
   recentSize _ := 1
   size_pos _ _ := zero_lt_one
   smallest _ _ := le_rfl
@@ -86,9 +88,14 @@ private def grid : BottleneckFamily 1 3 where
   above := by norm_num
   delta := 2
   delta_pos := by norm_num
-  spacing := 1
-  spacing_pos := zero_lt_one
-  older_spacing j _ _ := by push_cast; ring
+
+-- Starts 0,1,2,4: the two finite older durations are 1 and 2.
+example : ¬ grid.EquallySpaced := by
+  rintro ⟨s, _, hs⟩
+  have h₁ := hs 1 (by decide) (by decide)
+  have h₂ := hs 2 (by decide) (by decide)
+  norm_num [grid] at h₁ h₂
+  linarith
 
 private def early : Fin 3 → Bool := fun i => decide (i.val = 0)
 private def late : Fin 3 → Bool := fun i => decide (i.val ≠ 0)
@@ -100,7 +107,7 @@ example : (grid.history late).size 1 < (grid.history early).size 1 ∧
     early, late, sum_range_succ]
 
 -- The final epoch includes its left endpoint and continues indefinitely.
-example {t : ℝ} (ht : 3 ≤ t) : (grid.history late).sizeFn t = 7 := by
+example {t : ℝ} (ht : 4 ≤ t) : (grid.history late).sizeFn t = 7 := by
   rw [(grid.history late).sizeFn_eq (j := 3) (by decide) (by simpa [grid,
     BottleneckFamily.history] using ht) (by omega)]
   norm_num [grid, BottleneckFamily.history, BottleneckFamily.jumpsThrough, late, sum_range_succ]
