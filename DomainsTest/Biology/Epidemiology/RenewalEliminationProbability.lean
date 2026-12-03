@@ -78,15 +78,16 @@ example : extendHistory (fun i : Iic 2 => twoCaseCurve i) 2 = 1 ∧
     extendHistory (fun i : Iic 2 => twoCaseCurve i) 3 = 0 := by
   simp [extendHistory, twoCaseCurve]
 
--- The window of day `2` and its posterior parameters: `α = 1 + I_2 = 2` and
--- `β = 1 / (1 + Λ_2) = 1 / 2`.
+-- The window of day `2` is `{2}`.
 theorem window_oneDayModel_two : window oneDayModel.k 2 = {2} := by
   decide
 
+-- The posterior shape of day `2`: `α = 1 + I_2 = 2`.
 theorem posteriorShape_two : oneDayModel.posteriorShape twoCaseCurve 2 = 2 := by
   rw [posteriorShape, window_oneDayModel_two, sum_singleton]
   norm_num [oneDayModel, twoCaseCurve]
 
+-- The posterior scale of day `2`: `β = 1 / (1 + Λ_2) = 1 / 2`.
 theorem posteriorScale_two : oneDayModel.posteriorScale twoCaseCurve 2 = 1 / 2 := by
   rw [posteriorScale, window_oneDayModel_two, sum_singleton]
   change (1 + totalInfectiousness oneDayWeights twoCaseCurve 2)⁻¹ = 1 / 2
@@ -147,6 +148,7 @@ example : ∫ R, R ∂gammaMeasure (oneDayModel.posteriorShape twoCaseCurve 2)
 
 /-! ### The negative binomial predictive -/
 
+-- The parameter of the predictive of day `3`: `p = Λ_3 β / (1 + Λ_3 β) = 1 / 3`.
 theorem predictiveProb_two : oneDayModel.predictiveProb twoCaseCurve 2 = 1 / 3 := by
   rw [predictiveProb, posteriorScale_two]
   change totalInfectiousness oneDayWeights twoCaseCurve 3 * (1 / 2) /
@@ -196,7 +198,7 @@ theorem eliminationProbability_eq_factor (s : ℕ) :
   rw [hf] at h
   exact h.unique (hasProd_ite_eq 0 _)
 
-/-- `z_1 = (1 + 1)^(-2) = 1/4`: on day `1`, `α = 2`, `β = 1` and `Î_2 = Λ_2 α β = 2`. -/
+-- `z_1 = (1 + 1)^(-2) = 1/4`: on day `1`, `α = 2`, `β = 1` and `Î_2 = Λ_2 α β = 2`.
 theorem eliminationProbability_one : oneDayModel.eliminationProbability twoCaseCurve 1 = 1 / 4 := by
   rw [eliminationProbability_eq_factor, eliminationFactor]
   have hw : window oneDayModel.k 1 = {1} := by decide
@@ -207,7 +209,7 @@ theorem eliminationProbability_one : oneDayModel.eliminationProbability twoCaseC
   rw [totalInfectiousness_oneDayWeights, totalInfectiousness_oneDayWeights]
   norm_num [twoCaseCurve]
 
-/-- `z_2 = (1 + 1/2)^(-2) = 4/9`: on day `2`, `α = 2`, `β = 1/2` and `Î_3 = Λ_3 α β = 1`. -/
+-- `z_2 = (1 + 1/2)^(-2) = 4/9`: on day `2`, `α = 2`, `β = 1/2` and `Î_3 = Λ_3 α β = 1`.
 theorem eliminationProbability_two : oneDayModel.eliminationProbability twoCaseCurve 2 = 4 / 9 := by
   rw [eliminationProbability_eq_factor, eliminationFactor, posteriorShape_two, posteriorScale_two]
   change (1 + totalInfectiousness oneDayWeights twoCaseCurve 3 * (2 * (1 / 2)) / 2) ^ (-(2 : ℝ)) =
@@ -215,7 +217,7 @@ theorem eliminationProbability_two : oneDayModel.eliminationProbability twoCaseC
   rw [totalInfectiousness_oneDayWeights]
   norm_num [twoCaseCurve]
 
-/-- `z_3 = 1`: no case on day `3`, so `Λ_4 = 0` and every factor is `1`. -/
+-- `z_3 = 1`: no case on day `3`, so `Λ_4 = 0` and every factor is `1`.
 theorem eliminationProbability_three : oneDayModel.eliminationProbability twoCaseCurve 3 = 1 := by
   rw [eliminationProbability_eq_factor, eliminationFactor]
   have hΛ : totalInfectiousness oneDayModel.w twoCaseCurve (3 + 1) = 0 := by

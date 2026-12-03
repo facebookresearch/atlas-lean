@@ -24,13 +24,16 @@ import MathlibExt.Probability.Distributions.GammaMoments
 In the renewal model of an epidemic, the count `I_s` of new cases on day `s` is, given the counts
 of the earlier days, Poisson with mean `R Λ_s`, where `Λ_s = ∑_{u=1}^{s-1} I_{s-u} w_u` is the
 total infectiousness and `w_u` are the serial-interval probabilities. With `R` constant over the
-look-back window `τ(s) = {s - k + 1, …, s}` and a `Gam(a, 1/c)` prior (shape–scale), the posterior
-of `R` is `Gam(α, β)` with `α = a + ∑_{u ∈ τ(s)} I_u` and `β = 1 / (c + ∑_{u ∈ τ(s)} Λ_u)`, and the
-one-step posterior predictive of `I_{s+1}` is negative binomial with zero class
-`(1 + Λ_{s+1} β)^{-α}`. Parag, Donnelly, Jha and Thompson (2020) condition the next counts on
-hypothesized zeros, one day at a time, and obtain the probability that no case follows day `s` as
-the infinite product of these zero classes along the zero-extended curve; an outbreak is declared
-over with confidence `μ%` at the first day at which it reaches `μ / 100`.
+look-back window `τ(s) = {s - k + 1, …, s}` and a `Gam(a, 1/c)` prior (shape–scale, `a, c > 0`),
+the posterior of `R` is `Gam(α, β)` with `α = a + ∑_{u ∈ τ(s)} I_u` and
+`β = 1 / (c + ∑_{u ∈ τ(s)} Λ_u)` when every day `u ∈ τ(s)` with `Λ_u = 0` has `I_u = 0`
+(otherwise the counts of the window have likelihood `0` for every `R`). The one-step posterior
+predictive of `I_{s+1}`, the Poisson law of mean `R Λ_{s+1}` mixed over `Gam(α, β)`, is negative
+binomial with zero class `(1 + Λ_{s+1} β)^{-α}`. Parag, Donnelly, Jha and Thompson (2020)
+condition the next counts on hypothesized zeros, one day at a time, and obtain the probability
+that no case follows day `s` as the infinite product of these zero classes along the zero-extended
+curve; an outbreak is declared over with confidence `μ%` at the first day at which it reaches
+`μ / 100`.
 
 ## Main definitions
 
@@ -54,7 +57,7 @@ over with confidence `μ%` at the first day at which it reaches `μ / 100`.
 
 Days are the natural numbers; the counts are read on the days `u ≥ 1` and the count of day `0` is
 never read. The window `τ(s)` is cut at day `1` (`Finset.Ioc (s - k) s`), which reads the counts
-and infectiousness of the days `u ≤ 0` the page's `τ(s)` may contain for `s < k` as `0`.
+and infectiousness of the days `u ≤ 0` that `τ(s)` contains for `s < k` as `0`.
 
 The probability `z_s = Pr(I_{s+1} = I_{s+2} = ⋯ = 0 | I_1^s)` is that of the law of the curve in
 which, from day `s` on, the count of each day `j + 1` is drawn from the one-step posterior
@@ -75,12 +78,11 @@ positive infectiousness. A day with `Λ_u = 0` and `I_u > 0` makes the likelihoo
 
 Reuse: the negative binomial law is MathlibExt's `ProbabilityTheory.negBinomialMeasure` (size and
 mean) and `ProbabilityTheory.negBinomialPMF` (size `r` and success probability `q`, with mass
-`r⁽ʸ⁾ / y! · q ^ r · (1 - q) ^ y`), the gamma–Poisson mixture is identified with it by
+`r⁽ʸ⁾ / y! · q ^ r · (1 - q) ^ y`); the gamma–Poisson mixture is identified with it by
 `Domains.Biology.Omics.PseudobulkGammaPoisson.negBinomialMeasure_eq_comp`, whose kernel
-`subjectPoissonKernel m`, `R ↦ Po(m R)` with a negative mean read as `0`, is the kernel the
-posterior predictive mixes; the Poisson law is
-Mathlib's `ProbabilityTheory.poissonMeasure`; the trajectory law, the hitting time and the stopping
-times are Mathlib's.
+`subjectPoissonKernel m`, `R ↦ Po(m R)` with a negative mean read as `0`, is the kernel that the
+posterior predictive mixes; the Poisson law is Mathlib's `ProbabilityTheory.poissonMeasure`; the
+trajectory law, the hitting time and the stopping times are Mathlib's.
 
 ## References
 
@@ -657,12 +659,12 @@ theorem posterior_windowLikelihood (I : ℕ → ℕ) (s : ℕ)
     congr 1
     exact sum_subset hTsub fun u hu hT => (hzero u hu hT).1
 
-/-! ### The page -/
+/-! ### The elimination probability theorem -/
 
 /-- **Elimination probability under a renewal model with gamma posterior.** Let `M` be a renewal
-model with weights `w_u ≥ 0`, prior `Gam(a, 1/c)` (shape `a > 0`, scale `1/c`) and window length
-`k`, let `I` be an incidence curve, `Λ_u` its total infectiousness, and `s` a day. Write
-`τ(s) = {s - k + 1, …, s}` for the window cut at day `1`, `α = a + ∑_{u ∈ τ(s)} I_u`
+model with weights `w_u ≥ 0`, prior `Gam(a, 1/c)` (shape `a > 0`, scale `1/c` with `c > 0`) and
+window length `k`, let `I` be an incidence curve, `Λ_u` its total infectiousness, and `s` a day.
+Write `τ(s) = {s - k + 1, …, s}` for the window cut at day `1`, `α = a + ∑_{u ∈ τ(s)} I_u`
 (`posteriorShape`), `β = 1 / (c + ∑_{u ∈ τ(s)} Λ_u)` (`posteriorScale`), `R̂ = α β` and
 `p = Λ_{s+1} β / (1 + Λ_{s+1} β)` (`predictiveProb`). Then:
 
