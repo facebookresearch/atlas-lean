@@ -401,7 +401,7 @@ private lemma choose_two_mul_shiftedChoose (x : ℚ) (k : ℕ) :
       _ = _ := by rw [← hfirst]; ring
 
 -- The first two scaled rows agree with Vandermonde. The third differs in its middle term.
-private lemma scaledChoose_zero_one_two (p k : ℕ) (x : ℚ) :
+private lemma scaled_choose_zero_one_two (p k : ℕ) (x : ℚ) :
     let b (j i : ℕ) : ℚ := ((j * p).choose (i * p) : ℚ)
     let c (j : ℕ) := ∑ i ∈ range (j + 1), b j i * shiftedChoose (x - j) k i
     c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
@@ -431,7 +431,7 @@ private lemma sum_d_two (p k : ℕ) (x : ℚ) :
   intro b c
   obtain ⟨hc0, hc1, hc2⟩ : c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
       c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 :=
-    scaledChoose_zero_one_two p k x
+    scaled_choose_zero_one_two p k x
   calc
     _ = Ring.choose x 2 * shiftedChoose (x - 2) k 1 * (b 2 1 - 2) := by
       rw [show Icc 1 2 = ({1, 2} : Finset ℕ) by decide]
@@ -457,7 +457,7 @@ private lemma sum_d_three (p k : ℕ) (x : ℚ) :
   have h32 : (3 : ℕ).choose 2 = 3 := by decide
   obtain ⟨hc0, hc1, hc2⟩ : c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
       c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 :=
-    scaledChoose_zero_one_two p k x
+    scaled_choose_zero_one_two p k x
   have hc3 : c 3 = Ring.choose x k + (b 3 1 - 3) * shiftedChoose (x - 2) k 1 := by
     rw [← sum_choose_mul_shiftedChoose x 3 k, show x - 2 = x - 3 + 1 by ring, shiftedChoose_pascal]
     norm_num [c, bzero, bself, bsymm, h32, sum_range_succ]
