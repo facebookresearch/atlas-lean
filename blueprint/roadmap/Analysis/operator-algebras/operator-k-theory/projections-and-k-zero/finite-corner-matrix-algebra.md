@@ -11,7 +11,7 @@ give its norm.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Zero Extend Star Alg Hom](../../../not-yet-classified/padding/zero-extend-star-alg-hom.md)
 
 ## Proof depends on

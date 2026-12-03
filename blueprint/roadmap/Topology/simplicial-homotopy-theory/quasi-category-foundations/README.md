@@ -9,6 +9,10 @@ The chapters and statements below develop quasi category foundations.
 
 ## Definitions and theorems
 
+- [Enriched diagrams and rectification](enriched-diagrams-and-rectification/README.md)
+- [Mapping spaces and cores](mapping-spaces-and-cores/README.md)
+- [Model structures and fibrations](model-structures-and-fibrations/README.md)
+- [Quasi categories and functors](quasi-categories-and-functors/README.md)
 - [A right fibration over a Kan complex is a Kan fibration](right-fibration-over-kan-is-kan.md)
 - [An equivalence edge admits the finite coherent inverse witness](finite-inverse-edge-characterization.md)
 - [Cartesian edges are detected by final-horn lifting](cartesian-edge-final-horn-criterion.md)

@@ -20,5 +20,5 @@ formal-coordinate atlas proves the relative moduli presentation.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Theorem7.2 proof, pp36–37.
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), AppendixB, Weierstrass changes of variables and the c_4/Δ strata.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Theorem 7.2 proof, pp36–37.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Appendix B, Weierstrass changes of variables and the c_4/Δ strata.

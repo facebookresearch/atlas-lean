@@ -5,3 +5,8 @@ Exact sequences, projective modules and stable categories give complementary con
 ## Statements
 
 - [Exact categories and s constructions](exact-categories-and-s-constructions/README.md)
+
+## Chapters and statements
+
+- [Noncommutative motives](noncommutative-motives/README.md)
+- [K-theory of stable categories](stable-categorical-k-theory/README.md)

@@ -16,4 +16,4 @@ construction give the compatibility.
 
 ## Sources
 
-- Bunke–Nikolaus, Twisted differential cohomology, AGT 19 (2019), 1631–1710 — [checked edition](https://doi.org/10.2140/agt.2019.19.1631), Proposition5.1(1).
+- Bunke–Nikolaus, Twisted differential cohomology, AGT 19 (2019), 1631–1710 — [checked edition](https://doi.org/10.2140/agt.2019.19.1631), Proposition 5.1(1).

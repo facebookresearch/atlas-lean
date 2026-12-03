@@ -20,4 +20,4 @@ representable resolution of every presheaf.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 5.1.5.5(1),(2), complete proof; Lemmas 5.1.5.2–5.1.5.3.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 5.1.5.5(1), (2), complete proof; Lemmas 5.1.5.2–5.1.5.3.

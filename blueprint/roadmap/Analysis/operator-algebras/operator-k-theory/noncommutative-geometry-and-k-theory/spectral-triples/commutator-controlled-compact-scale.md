@@ -9,7 +9,7 @@ j.
 
 ## Proof sketch
 
-Take a nested quasicentral approximate unitu_n inC*(h), pass to a subsequence
+Take a nested quasicentral approximate unitu_n in C*(h), pass to a subsequence
 controlling finitely many commutators at each stage, and
 setl=(Σ_n2^n(u_{n+1}−u_n))^{-1}. The commutator series converge in operator norm.
 
@@ -24,4 +24,4 @@ setl=(Σ_n2^n(u_{n+1}−u_n))^{-1}. The commutator series converge in operator n
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Lemma17.11.5 and proof, pp.165–166; the nested quasicentral unit input isPedersen1979§3.12.14 as explicitly reused there.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Lemma 17.11.5 and proof, pp.165–166; the nested quasicentral unit input is Pedersen 1979§3.12.14 as explicitly reused there.

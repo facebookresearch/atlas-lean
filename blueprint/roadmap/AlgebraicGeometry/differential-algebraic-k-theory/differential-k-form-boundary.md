@@ -19,4 +19,4 @@ complexes.
 ## Sources
 
 - U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), fiber sequences(45)–(46).
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition5.2 and induced form map in(113)–(120).
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition 5.2 and induced form map in(113)–(120).

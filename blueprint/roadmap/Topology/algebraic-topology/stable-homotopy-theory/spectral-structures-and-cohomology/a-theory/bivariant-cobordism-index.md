@@ -8,7 +8,7 @@ bivariant theories and of infinite-loop spaces.
 
 The strongly excisive bivariant mapping property classifies these transformations by
 their universal disk-bundle characteristic. Both send that bundle to the same unit
-retractive A-object, so the source Theorem3.3 proves equality.
+retractive A-object, so the source Theorem 3.3 proves equality.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ retractive A-object, so the source Theorem3.3 proves equality.
 
 ## Sources
 
-- Raptis–Steimle, Parametrized cobordism categories and the Dwyer–Weiss–Williams index theorem, J. Topol. 10 (2017), 700–719 — [checked edition](https://doi.org/10.1112/topo.12019), Theorem3.3, §4 coassembly, Theorem5.2 and proof.
+- Raptis–Steimle, Parametrized cobordism categories and the Dwyer–Weiss–Williams index theorem, J. Topol. 10 (2017), 700–719 — [checked edition](https://doi.org/10.1112/topo.12019), Theorem 3.3, §4 coassembly, Theorem 5.2 and proof.

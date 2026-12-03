@@ -8,8 +8,8 @@ expectations.
 
 ## Construction
 
-The expectations extend as contractions onLp; in the modular case their dense formula
-isE_p(xD^{1/p})=E(x)D^{1/p}. State preservation/modular invariance is required, not
+The expectations extend as contractions on Lp; in the modular case their dense formula
+is E_p(xD^{1/p})=E(x)D^{1/p}. State preservation/modular invariance is required, not
 automatic.
 
 ## Depends on
@@ -20,6 +20,6 @@ automatic.
 
 ## Sources
 
-- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), §1, martingale definitions.
-- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), Introduction, expectation extension formula.
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §6.1.
+- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics 189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), §1, martingale definitions.
+- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), Introduction, expectation extension formula.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §6.1.

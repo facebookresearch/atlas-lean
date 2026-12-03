@@ -25,4 +25,4 @@ proving exactness.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Lemmas3.38–3.39, Propositions3.37/3.40 and Corollary3.41, pp646–648.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Lemmas 3.38–3.39, Propositions 3.37/3.40 and Corollary 3.41, pp646–648.

@@ -36,3 +36,5 @@ Form $X \cup CA$ by attaching the cone on $A$. It is a CW complex, and $X$ and $
 ## Expansion
 
 - Homotopy excision for CW triads remains held by the active [relative cellular approximation claim](https://github.com/facebookresearch/atlas-lean/pull/16116).
+
+- Verify the homotopy-group isomorphisms induced by the unbased homotopy equivalences used in the contractible-subcomplex comparison, including the tracks needed when inverse homotopies move the chosen basepoint. Identify these comparisons with the stated map of triples and its based-sphere quotient identification.

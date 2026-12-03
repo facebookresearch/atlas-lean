@@ -1,7 +1,10 @@
-# Derived morita theory
+# Derived Morita theory
 
-The definitions and results in this topic describe derived morita theory.
+Derived tensor products, bimodules, and equivalences of module categories, with their higher categorical compositions.
 
-## Definitions and theorems
+## Chapters and statements
 
+- [Module categories and linear functors](module-categories-and-linear-functors/README.md)
+- [Monoidal categories and algebras](monoidal-categories-and-algebras/README.md)
 - [Stable linear categories](stable-linear-categories/README.md)
+- [Tensor products and bimodules](tensor-products-and-bimodules/README.md)

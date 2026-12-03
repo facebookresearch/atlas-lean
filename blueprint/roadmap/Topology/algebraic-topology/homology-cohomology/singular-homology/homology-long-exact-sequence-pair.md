@@ -25,3 +25,8 @@ The chain map induced by the inclusion is injective, and the quotient map is sur
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Theorem 2.16 and pair sequence, §2.1.
+
+## Expansion
+
+- Establish the short exact sequence $0\to C_\bullet(A)\to C_\bullet(X)\to C_\bullet(X,A)\to0$ as a sequence of chain complexes, including injectivity and degreewise quotient surjectivity.
+- Identify its general long exact homology sequence with the exact sequence of groups in the statement: verify the inclusion map, quotient map, connecting representative $[x]\mapsto[\partial x]$, and the degree-zero termination.

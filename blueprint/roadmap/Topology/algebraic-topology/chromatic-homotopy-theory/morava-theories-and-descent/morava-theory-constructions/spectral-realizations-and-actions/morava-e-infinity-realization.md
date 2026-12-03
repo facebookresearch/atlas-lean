@@ -11,7 +11,7 @@ deformation ring with the periodicity generator.
 
 Use the Goerss–Hopkins realization tower in its E_*T/E_*E operation-enriched comodule
 context. Relative Frobenius makes the reduced cooperation cotangent complex
-contractible. Propositions6.4–6.5 and6.8 transfer that calculation to the
+contractible. Propositions 6.4–6.5 and 6.8 transfer that calculation to the
 operation-enriched André–Quillen obstruction groups, which vanish. The marked
 mapping-space comparison supplies coherent functoriality; this is not a bare graded-ring
 realizability criterion.

@@ -25,4 +25,4 @@ preserve the collapsed K(n)-AHSS rank and the zero Q_n action.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), TheoremC.3.2 and its proof, pp.199–200; HS Theorem4.11.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem C.3.2 and its proof, pp. 199–200; HS Theorem 4.11.

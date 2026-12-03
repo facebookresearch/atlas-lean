@@ -15,4 +15,4 @@ common stabilizing class. Thus the formula is well defined and additive.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition5.3.1 and its following functoriality paragraph.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 5.3.1 and its following functoriality paragraph.

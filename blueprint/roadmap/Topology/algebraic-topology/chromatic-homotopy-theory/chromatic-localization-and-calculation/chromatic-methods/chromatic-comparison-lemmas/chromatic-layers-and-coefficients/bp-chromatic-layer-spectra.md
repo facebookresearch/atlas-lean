@@ -11,4 +11,4 @@ cofiber N_nBP→M_nBP. The iterated connecting maps give Σ^(−n−1)N_(n+1)BP�
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), §8.1, p.88; LOC equations5.7 and Theorem6.1, pp.380–383.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), §8.1, p. 88; LOC equations 5.7 and Theorem 6.1, pp. 380–383.

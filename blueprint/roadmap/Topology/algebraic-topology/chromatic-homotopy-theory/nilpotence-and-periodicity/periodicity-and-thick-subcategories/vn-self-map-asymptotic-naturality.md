@@ -24,4 +24,4 @@ equality on h yields the commuting square.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma6.1.4 (Extended uniqueness), and its proof from Lemma6.1.3; Theorem6.1.5.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma 6.1.4 (Extended uniqueness), and its proof from Lemma 6.1.3; Theorem 6.1.5.

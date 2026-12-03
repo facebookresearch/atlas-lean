@@ -23,5 +23,5 @@ P_(x−y)=P_x⊗P_(-y), and P_-y=P_y^−1. Thus the Abel map respects addition.
 
 ## Sources
 
-- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu6 (2007),209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2 Picard representation and translation action.
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Theorem2.55 proof, with the introduction’s divisor relation; the source cites DR1973Proposition2.7/KM1985Theorem2.1.2.
+- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu 6 (2007), 209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2 Picard representation and translation action.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Theorem 2.55 proof, with the introduction’s divisor relation; the source cites DR1973Proposition2.7/KM1985Theorem2.1.2.

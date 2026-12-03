@@ -18,4 +18,4 @@ themselves as computads.
 
 ## Sources
 
-- Emily Riehl and Dominic Verity, Homotopy coherent adjunctions and the formal theory of monads, Advances in Mathematics 286 (2016), 802–888, DOI 10.1016/j.aim.2015.09.011 — [checked edition](https://emilyriehl.github.io/files/adjunctions.pdf), Observation2.1.7.
+- Emily Riehl and Dominic Verity, Homotopy coherent adjunctions and the formal theory of monads, Advances in Mathematics 286 (2016), 802–888, DOI 10.1016/j.aim.2015.09.011 — [checked edition](https://emilyriehl.github.io/files/adjunctions.pdf), Observation 2.1.7.

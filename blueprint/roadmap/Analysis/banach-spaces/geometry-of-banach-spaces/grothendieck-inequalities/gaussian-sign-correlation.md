@@ -6,7 +6,7 @@ $E[\operatorname{sign}G(x)\operatorname{sign}G(y)]=(2/\pi)\arcsin\langle x,y\ran
 
 ## Proof sketch
 
-For correlation t strictly between−1 and1, represent the pair as X=G1 and
+For correlation t strictly between−1 and 1, represent the pair as X=G1 and
 Y=tG1+sqrt(1−t²)G2 with independent standard normals. Write t=cos(theta),0<theta<pi. The
 joint density of G1,G2 is radial, so its polar angle is uniform. The two signs differ in
 sectors of total angle2theta, giving expectation1−2theta/pi=(2/pi)arcsin(t). For t=±1,

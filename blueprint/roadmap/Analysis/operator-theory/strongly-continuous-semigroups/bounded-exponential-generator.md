@@ -7,7 +7,7 @@ contraction semigroup.
 ## Proof sketch
 
 The operator power series is locally uniformly convergent with its differentiated
-series. Its Cauchy product gives the semigroup law and termwise differentiation at0
+series. Its Cauchy product gives the semigroup law and termwise differentiation at 0
 gives the generator and its whole domain.
 
 ## Depends on
@@ -17,4 +17,4 @@ gives the generator and its whole domain.
 
 ## Sources
 
-- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics11(1961),679–698, DOI10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), §2 and Theorem2.1, bounded exponential semigroups.
+- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics 11 (1961), 679–698, DOI 10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), §2 and Theorem 2.1, bounded exponential semigroups.

@@ -19,6 +19,6 @@ actual homology and its norm map, rather than a freely chosen norm-exact group.
 
 ## Sources
 
-- Voevodsky, “On motivic cohomology with Z/l-coefficients,” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), §6, paragraph before Definition 6.2.
+- Voevodsky, “On motivic cohomology with Z/l-coefficients, ” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), §6, paragraph before Definition 6.2.
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Proposition 1.19 and Examples 1.21.
-- Haesemeyer–Weibel, “Norm Varieties and the Chain Lemma (After Markus Rost),” Algebraic Topology, Abel Symposia 4 (2009), 95–130 — [checked edition](https://doi.org/10.1007/978-3-642-01200-6_6), Definition 0.2.
+- Haesemeyer–Weibel, “Norm Varieties and the Chain Lemma (After Markus Rost), ” Algebraic Topology, Abel Symposia 4 (2009), 95–130 — [checked edition](https://doi.org/10.1007/978-3-642-01200-6_6), Definition 0.2.

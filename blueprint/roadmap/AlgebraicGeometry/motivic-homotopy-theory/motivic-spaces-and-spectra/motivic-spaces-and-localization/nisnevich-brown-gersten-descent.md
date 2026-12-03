@@ -20,4 +20,4 @@ the descent property of a fibrant sheaf.
 
 ## Sources
 
-- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1, Proposition 1.16 and Lemmas 1.17–1.18, printed pp.100–102.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1, Proposition 1.16 and Lemmas 1.17–1.18, printed pp.100–102.

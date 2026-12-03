@@ -20,3 +20,7 @@ The singular simplices of A form a subbasis of those of X, and the alternating b
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, relative singular homology.
+
+## Expansion
+
+- Construct the inclusion-induced singular chain map, verify that its image is the stated singular subcomplex, and identify the induced maps on absolute homology and on the quotient homology groups with the singular homology functors. Preserve the stated integral coefficient convention.

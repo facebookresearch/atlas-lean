@@ -10,4 +10,4 @@ condition, beyond plain conservativity.
 
 ## Sources
 
-- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Definitions3.17–3.18.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Definitions 3.17–3.18.

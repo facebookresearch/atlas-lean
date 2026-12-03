@@ -13,6 +13,4 @@ The chapters and statements below develop spectral structures and cohomology.
 - [Topological cyclic homology](topological-cyclic-homology/README.md)
 - [Twisted k theory](twisted-k-theory/README.md)
 
-## Further constructions and comparisons
-
-- [Cohomology operations](cohomology-operations/README.md)
+- [Stable cohomology operations](cohomology-operations/README.md)

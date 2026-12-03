@@ -16,4 +16,4 @@ cochain model.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §2α, pp.212–213, and AppendixB topological cochain convention.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §2α, pp.212–213, and Appendix B topological cochain convention.

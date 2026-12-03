@@ -30,4 +30,4 @@ the class uniquely. The restricted synthetic tau square has that same unit image
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4, Theorem 7.30, Theorem 7.34, Remark 7.36; §4 tau-inversion recovery.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4, Theorem 7.30, Theorem 7.34, Remark 7.36; §4 tau-inversion recovery.

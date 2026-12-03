@@ -4,7 +4,7 @@ For a quasi-compact quasi-separated scheme $S$, let $\mathcal H_\infty(S)$ be th
 
 ## Construction
 
-Localize jointly at the finite-presentation Nisnevich-square maps and affine-line projections. Equivalently use the source Nisnevich sheafification and affine-line singular construction with their required transfinite iteration. The result uses ordinary sheaves of spaces on the corrected general-base site.
+Localize jointly at the finite-presentation Nisnevich-square maps and affine-line projections. Equivalently use the source Nisnevich sheafification and affine-line singular construction with their required transfinite iteration. The result consists of ordinary Nisnevich sheaves of spaces that are affine-line invariant.
 
 ## Depends on
 
@@ -16,5 +16,5 @@ Localize jointly at the finite-presentation Nisnevich-square maps and affine-lin
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Definition of H(B) after PropositionC.5 and PropositionC.6, with its transfinite construction.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula, ” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Definition of H(B) after Proposition C.5 and Proposition C.6, with its transfinite construction.
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §2.2, H(S) and L_mot.

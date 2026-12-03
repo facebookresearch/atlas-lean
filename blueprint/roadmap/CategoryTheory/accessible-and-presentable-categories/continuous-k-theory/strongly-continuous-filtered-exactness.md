@@ -15,4 +15,4 @@ full faithfulness identify the colimit units with identities, giving weak AB5.
 
 ## Sources
 
-- A. I. Efimov, K-theory and localizing invariants of large categories, Publications Mathématiques de l’IHÉS, online first (2026), DOI 10.5802/pmihes.32 — [checked edition](https://pmihes.centre-mersenne.org/item/10.5802/pmihes.32.pdf), Proposition3.67 and proof using3.63–3.65.
+- A. I. Efimov, K-theory and localizing invariants of large categories, Publications Mathématiques de l’IHÉS, online first (2026), DOI 10.5802/pmihes.32 — [checked edition](https://pmihes.centre-mersenne.org/item/10.5802/pmihes.32.pdf), Proposition 3.67 and proof using 3.63–3.65.

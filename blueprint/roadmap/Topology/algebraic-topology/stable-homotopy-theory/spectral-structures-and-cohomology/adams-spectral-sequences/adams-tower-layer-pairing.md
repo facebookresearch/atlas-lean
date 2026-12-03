@@ -8,7 +8,7 @@ truncated-tower boundary maps and their Leibniz sign.
 
 Replace the tower maps by inclusions. The smash quotient is I^s∧I^t modulo the union
 I^{s+r}∧I^t∪I^s∧I^{t+r}; both pieces map into I^{s+t+r}. The quotient therefore maps to
-K_{s+t,r}. The diagram of these quotients at r and2r identifies the boundary as the sum
+K_{s+t,r}. The diagram of these quotients at r and 2r identifies the boundary as the sum
 of the two boundaries, with the suspension interchange sign.
 
 ## Depends on

@@ -6,7 +6,7 @@ coproducts are the C*-direct sums.
 
 ## Proof sketch
 
-Use Meyer–Nest AppendixA: replace KK morphisms by the source’s Cuntz-picture
+Use Meyer–Nest Appendix A: replace KK morphisms by the source’s Cuntz-picture
 representatives and check the triangulated axioms for mapping cones. Retain the ungraded
 C*-algebra restriction of this ordinary-category construction.
 
@@ -23,4 +23,4 @@ C*-algebra restriction of this ordinary-category construction.
 
 ## Sources
 
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), Proposition2.1 and AppendixA; author-copy pp.8–9 and AppendixA.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), Proposition 2.1 and Appendix A; author-copy pp.8–9 and Appendix A.

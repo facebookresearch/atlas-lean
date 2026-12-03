@@ -10,4 +10,4 @@ category, with its associated connective spectrum.
 
 ## Sources
 
-- Charles Weibel, The K-book, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.IV.pdf), IV§4, Example4.9.2 and Theorem4.9.3.
+- Charles Weibel, The K-book, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.IV.pdf), IV §4, Example 4.9.2 and Theorem 4.9.3.

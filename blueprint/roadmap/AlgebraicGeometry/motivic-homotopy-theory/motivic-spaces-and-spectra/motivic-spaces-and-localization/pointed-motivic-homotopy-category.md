@@ -16,4 +16,4 @@ the relevant weak equivalences, so its derived product is well defined.
 
 ## Sources
 
-- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §2.2, pointed sheaves; §3.2, Lemma 2.13, printed pp.109–110.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §2.2, pointed sheaves; §3.2, Lemma 2.13, printed pp.109–110.

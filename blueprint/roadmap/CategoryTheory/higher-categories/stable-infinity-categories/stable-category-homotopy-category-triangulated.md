@@ -18,4 +18,4 @@ comparison axiom. The stable suspension-loop equivalence provides translation.
 ## Sources
 
 - Gaitsgory–Rozenblyum, A Study in Derived Algebraic Geometry, Vol. I, AMS, 2017, Chapter I.1: Some higher algebra — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §5.1.2.
-- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), §2.2, Definition2.12 and Remark2.13.
+- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), §2.2, Definition 2.12 and Remark 2.13.

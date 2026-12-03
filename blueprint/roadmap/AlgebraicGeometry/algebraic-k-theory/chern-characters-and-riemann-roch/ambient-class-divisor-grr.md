@@ -5,8 +5,8 @@ closed field,and y=j^*x for x∈K0(X). Then $ch(j_*y)=j_*(ch(y)Td(N_j)^{-1})$.
 
 ## Proof sketch
 
-The divisor resolution identifies j_*1 with1-[O(-D)]. Multiplicativity and the
-projection formula reduce to1-exp(-D)=D/Td(O(D)).
+The divisor resolution identifies j_*1 with 1-[O(-D)]. Multiplicativity and the
+projection formula reduce to 1-exp(-D)=D/Td(O(D)).
 
 ## Depends on
 
@@ -19,4 +19,4 @@ projection formula reduce to1-exp(-D)=D/Td(O(D)).
 
 ## Sources
 
-- A. Borel and J.-P. Serre,Le théorème de Riemann–Roch,Bulletin de la Société Mathématique de France86(1958),97–136 — [checked edition](https://www.numdam.org/item/BSMF_1958__86__97_0/), §11 Proposition14 and divisor resolution in§10 Proposition13.
+- A. Borel and J.-P. Serre, Le théorème de Riemann–Roch, Bulletin de la Société Mathématique de France 86 (1958), 97–136 — [checked edition](https://www.numdam.org/item/BSMF_1958__86__97_0/), §11 Proposition 14 and divisor resolution in §10 Proposition 13.

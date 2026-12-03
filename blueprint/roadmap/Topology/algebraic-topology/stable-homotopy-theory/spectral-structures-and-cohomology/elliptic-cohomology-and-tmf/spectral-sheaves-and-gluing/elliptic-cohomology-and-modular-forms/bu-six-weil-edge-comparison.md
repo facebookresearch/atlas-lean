@@ -21,4 +21,4 @@ truncated polynomial algebras, hence on their coordinate rings.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Lemmas4.11–4.12 and Proposition4.13, pp656–657.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Lemmas 4.11–4.12 and Proposition 4.13, pp. 656–657.

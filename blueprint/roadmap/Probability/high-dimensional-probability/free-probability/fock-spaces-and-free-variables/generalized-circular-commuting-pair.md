@@ -1,6 +1,6 @@
 # Double commutation of the circular pairs
 
-For allindicesi,j,thegeneralizedcircularoperatorssatisfyc_i d_j=d_j c_i andc_i* d_j=d_j
+For allindicesi,j,thegeneralizedcircularoperatorssatisfyc_i d_j=d_j c_i and c_i* d_j=d_j
 c_i*. Thechosenright-operatorweights andbasis placement are essential.
 
 ## Proof sketch
@@ -14,4 +14,4 @@ thepairing; thetwo weightedcross terms cancel.
 
 ## Sources
 
-- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), Lemma2.4(ii) and itsproof.
+- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), Lemma 2.4(ii) and itsproof.

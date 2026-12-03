@@ -26,4 +26,4 @@ positive-anticommutator homotopy give uniqueness.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition18.3.3 and Theorem18.4.3 with proof, pp.169–175.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 18.3.3 and Theorem 18.4.3 with proof, pp.169–175.

@@ -20,5 +20,5 @@ classes.
 
 ## Sources
 
-- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), §6.3 Todd correction in Theorem6.3.1.
+- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), §6.3 Todd correction in Theorem 6.3.1.
 - C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V §11 Chern class theory and splitting principle.

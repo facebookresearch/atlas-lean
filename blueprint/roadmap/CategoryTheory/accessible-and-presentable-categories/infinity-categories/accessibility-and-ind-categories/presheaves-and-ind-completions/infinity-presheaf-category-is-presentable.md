@@ -18,4 +18,4 @@ The compact-presheaf Ind presentation gives accessibility. The presheaf model ha
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Example5.4.2.7, Proposition5.3.5.12, Corollary5.1.2.4 and Remark5.5.3.7.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Example 5.4.2.7, Proposition 5.3.5.12, Corollary 5.1.2.4 and Remark 5.5.3.7.

@@ -34,3 +34,7 @@ For a based map, $h(g_*[f]) = (g \circ f)_*(\alpha_n) = g_* f_*(\alpha_n)$ by fu
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.2, Hurewicz naturality diagram after Proposition 4.36, pp. 369–370.
+
+## Expansion
+
+- Verify functoriality of the homomorphisms induced on relative singular homology by maps of pairs and their compatibility with quotient and connecting maps. With the fixed compatible disk and sphere generators, identify these maps with both naturality equations and the asserted long-exact-sequence comparisons.

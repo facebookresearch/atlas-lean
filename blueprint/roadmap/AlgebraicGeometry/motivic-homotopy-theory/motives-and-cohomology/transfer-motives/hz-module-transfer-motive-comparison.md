@@ -19,4 +19,4 @@ smooth scheme to the projective case.
 
 ## Sources
 
-- Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic,” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 5.8 and its proof; perfect field and p-inverted coefficients are explicit.
+- Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic, ” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 5.8 and its proof; perfect field and p-inverted coefficients are explicit.

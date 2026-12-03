@@ -1,7 +1,7 @@
 # The commutant criterion for correctability
 
-LetΦ(ρ)=Σ_aE_aρE_a* be a finite-dimensional complexCPTP channel andP a projection.
-A*-subalgebraA⊂B(PH) is correctable iff[X,PE_a*E_bP]=0 for everyX∈A and all a,b. The
+Let Φ(ρ)=Σ_aE_aρE_a* be a finite-dimensional complex CPTP channel and P a projection.
+A*-subalgebraA⊂B(PH) is correctable iff[X,PE_a*E_bP]=0 for every X∈A and all a,b. The
 statement allows1_A≠P.
 
 ## Proof sketch
@@ -20,4 +20,4 @@ correction maps and use the cross-sector Kraus orthogonality to assemble one cha
 
 ## Sources
 
-- Cédric Bény, Achim Kempf and David W. Kribs, Quantum error correction of observables, Physical Review A76 (2007), 042303 — [checked edition](https://arxiv.org/abs/0705.1574), Theorem9 and its constructive proof, author-copy pp.10–11.
+- Cédric Bény, Achim Kempf and David W. Kribs, Quantum error correction of observables, Physical Review A76 (2007), 042303 — [checked edition](https://arxiv.org/abs/0705.1574), Theorem 9 and its constructive proof, author-copy pp.10–11.

@@ -11,4 +11,4 @@ class. Its underlyingku-module is the telescope of multiplication by
 
 ## Sources
 
-- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), VIII§4, Proposition4.1 and Theorems4.2–4.3.
+- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), VIII §4, Proposition 4.1 and Theorems 4.2–4.3.

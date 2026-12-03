@@ -14,6 +14,12 @@ cohomological-dimension bound.
 
 ## Depends on
 
+- [Field](../../../Algebra/rings-and-fields/field.md)
+
 ## Sources
 
 - R. W. Thomason, Algebraic K-theory and étale cohomology, Annales scientifiques de l’École Normale Supérieure 18 (1985), 437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), Theorem 2.43, condition (2.112), and the induction in (2.40).
+
+## Expansion
+
+- Provide the continuous ell-torsion Galois cohomological-dimension input and the separable-closure/compositum base-change tower data defining this predicate. Keep it as the additional Tate-Tsen source condition, not a consequence of the separate uniform cohomological-dimension bound or a discrete-group cohomology model.

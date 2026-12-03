@@ -1,6 +1,6 @@
 # The Powers factor and its product state
 
-For0<λ<1,letω_λ(x)=Tr(h_λx) onM₂(C),withh_λ=diag(λ/(1+λ),1/(1+λ)). ThePowersfactorR_λ is
+For 0<λ<1,let ω_λ(x)=Tr(h_λx) on M₂(C),with h_λ=diag(λ/(1+λ),1/(1+λ)). ThePowersfactorR_λ is
 theweakGNS closure of theinfinite tensor product ofthese matrix algebras in
 theproductstateφ_λ=⊗ω_λ.
 
@@ -15,5 +15,5 @@ thechosenPowersmodel. Themodular/type properties areseparate statements.
 
 ## Sources
 
-- Uffe Haagerup and Magdalena Musat, The Effros–Ruan conjecture for bilinear forms on C*-algebras, Inventiones Mathematicae174 (2008), 139–163 — [checked edition](https://arxiv.org/abs/0711.1851), §2 opening productconstruction.
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§4 Powers/Araki–Woods construction.
+- Uffe Haagerup and Magdalena Musat, The Effros–Ruan conjecture for bilinear forms on C*-algebras, Inventiones Mathematicae 174 (2008), 139–163 — [checked edition](https://arxiv.org/abs/0711.1851), §2 opening productconstruction.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§4 Powers/Araki–Woods construction.

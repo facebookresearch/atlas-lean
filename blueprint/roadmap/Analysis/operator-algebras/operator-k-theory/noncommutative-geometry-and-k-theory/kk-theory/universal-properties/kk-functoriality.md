@@ -1,7 +1,7 @@
 # Functoriality of the KK groups
 
-For separable graded complex C*-algebrasA,B,KK(A,B) is contravariant inA and covariant
-inB for graded *-homomorphisms. Pullback composes the representation with a source map;
+For separable graded complex C*-algebrasA,B,KK(A,B) is contravariant in A and covariant
+in B for graded *-homomorphisms. Pullback composes the representation with a source map;
 pushforward forms the completed coefficient interior tensor. Both operations preserve
 identity and composition before the Kasparov product is introduced.
 
@@ -23,5 +23,5 @@ provide the separate ungraded presentation route.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §17.8, Examples17.8.2(a)–(b), pp.158–159.
-- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics126(2) (1987) — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), §2.4–2.7, pp.260–262.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §17.8, Examples 17.8.2(a)–(b), pp.158–159.
+- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987) — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), §2.4–2.7, pp.260–262.

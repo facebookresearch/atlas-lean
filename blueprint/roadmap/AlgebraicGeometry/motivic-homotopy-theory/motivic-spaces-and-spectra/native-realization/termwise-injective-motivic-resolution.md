@@ -20,4 +20,4 @@ augmentation and K-injective and termwise-injective conclusions.
 
 ## Sources
 
-- Beke, “Sheafifiable homotopy model categories,” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Proposition3.13 and its sheaf/Grothendieck applications.
+- Beke, “Sheafifiable homotopy model categories, ” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Proposition 3.13 and its sheaf/Grothendieck applications.

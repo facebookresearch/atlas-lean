@@ -20,4 +20,4 @@ does also.
 
 ## Sources
 
-- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie,” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), Proposition 3.8 and Remark 2.17.
+- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie, ” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), Proposition 3.8 and Remark 2.17.

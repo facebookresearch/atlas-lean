@@ -19,4 +19,4 @@ smooth base change gives pullback, and products give the external product.
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §§0.2–0.6, equation (0.5), and §5.1 grading; Lemma 7 verifies the Borel–Moore functor operations.
+- Levine–Pandharipande, “Algebraic cobordism revisited, ” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §§0.2–0.6, equation (0.5), and §5.1 grading; Lemma 7 verifies the Borel–Moore functor operations.

@@ -16,5 +16,5 @@ equivalence is asserted without this comparison.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, Vol.II,151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 all cyclic variants as functors of D(Λ).
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 homotopy inverse-limit periodic construction, p.5.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, Vol.II, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 all cyclic variants as functors of D(Λ).
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 homotopy inverse-limit periodic construction, p.5.

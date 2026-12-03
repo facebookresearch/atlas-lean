@@ -25,4 +25,4 @@ existence required by that comparison proof.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Corollary 8.15 and equation (8.14); source cites Levine comparison proof.
+- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Corollary 8.15 and equation (8.14); source cites Levine comparison proof.

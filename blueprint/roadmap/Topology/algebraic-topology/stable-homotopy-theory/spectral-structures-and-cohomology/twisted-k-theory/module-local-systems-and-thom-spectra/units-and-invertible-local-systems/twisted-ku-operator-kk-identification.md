@@ -21,5 +21,5 @@ identifications.
 
 ## Sources
 
-- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Proposition7.2, Remark7.7 for comparison conventions.
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Propositions17.5.5–17.5.6.
+- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Proposition 7.2, Remark 7.7 for comparison conventions.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Propositions 17.5.5–17.5.6.

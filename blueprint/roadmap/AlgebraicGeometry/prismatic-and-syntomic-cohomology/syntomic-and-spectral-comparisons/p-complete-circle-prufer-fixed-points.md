@@ -14,4 +14,4 @@ on bounded Postnikov pieces and pass to their complete tower.
 
 ## Sources
 
-- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409; arXiv:1707.01799 — [checked edition](https://arxiv.org/abs/1707.01799), RemarkII.1.3; proof of LemmaII.4.2.
+- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409; arXiv:1707.01799 — [checked edition](https://arxiv.org/abs/1707.01799), Remark II.1.3; proof of Lemma II.4.2.

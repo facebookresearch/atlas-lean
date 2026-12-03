@@ -28,5 +28,5 @@ and unit coherence.
 
 ## Sources
 
-- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Lemma4.19, Corollary4.49 and Proposition4.53, coherent bar/extension construction.
+- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Lemma 4.19, Corollary 4.49 and Proposition 4.53, coherent bar/extension construction.
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §§3.4–3.5, right coefficient actions.

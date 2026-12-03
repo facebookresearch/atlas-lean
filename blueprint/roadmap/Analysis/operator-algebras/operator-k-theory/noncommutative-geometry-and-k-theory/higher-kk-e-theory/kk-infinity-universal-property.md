@@ -19,4 +19,4 @@ exactness condition is distinct from ordinary additive split exactness.
 
 ## Sources
 
-- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Definition1.1; Definition2.4; Theorem8.5(1)–(2), pp.2–3,53–54.
+- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Definition 1.1; Definition 2.4; Theorem 8.5(1)–(2), pp.2–3, 53–54.

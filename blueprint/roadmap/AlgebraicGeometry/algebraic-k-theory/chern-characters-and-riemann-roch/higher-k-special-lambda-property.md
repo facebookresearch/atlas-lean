@@ -20,4 +20,4 @@ classes in the same suspension-cohomotopy group vanish, giving additivity.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Proposition5.3,Theorem5.5,Corollary5.5.1.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Proposition 5.3, Theorem 5.5, Corollary 5.5.1.

@@ -22,4 +22,4 @@ therefore every projective smooth generator.
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), Theorems 1–2, §13 complete generator/inverse proof; §§10–12 supply formal-group/Chern/Dim/Sect/FGL route.
+- Levine–Pandharipande, “Algebraic cobordism revisited, ” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), Theorems 1–2, §13 complete generator/inverse proof; §§10–12 supply formal-group/Chern/Dim/Sect/FGL route.

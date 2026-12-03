@@ -7,7 +7,7 @@ equivalent A(X), as do their compatible simplicial/geometric-realization present
 
 Waldhausen applies the Approximation Theorem to finite CW approximation and geometric
 realization. The structural retraction is transported along each approximation, giving
-the compatible2×2 comparison of Theorem2.1.5.
+the compatible2×2 comparison of Theorem 2.1.5.
 
 ## Depends on
 
@@ -16,4 +16,4 @@ the compatible2×2 comparison of Theorem2.1.5.
 
 ## Sources
 
-- Friedhelm Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Math. 1126, Springer, 1985, 318–419 — [checked edition](https://doi.org/10.1007/BFb0074449), Propositions2.1.1–2.1.2 and Theorem2.1.5.
+- Friedhelm Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Math. 1126, Springer, 1985, 318–419 — [checked edition](https://doi.org/10.1007/BFb0074449), Propositions 2.1.1–2.1.2 and Theorem 2.1.5.

@@ -11,4 +11,4 @@ operation induced by D_2R→R on the class e_{s−q}⊗x⊗x from the standard f
 
 ## Sources
 
-- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer,1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, Theorem 1.1 and the cellular-resolution definition following it, pp56–59.
+- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, Theorem 1.1 and the cellular-resolution definition following it, pp56–59.

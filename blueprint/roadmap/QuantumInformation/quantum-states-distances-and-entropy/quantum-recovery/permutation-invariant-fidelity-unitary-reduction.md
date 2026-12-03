@@ -1,7 +1,7 @@
 # A unitary reduction for permutation-invariant fidelity
 
-For finite-dimensional complexR,S, permutation-invariantρ_{R^nS^n}≥0, σ_RS≥0 and a
-permutation-invariantW onR^n with||W||≤1, there is a unitaryU_R
+For finite-dimensional complex R,S, permutation-invariantρ_{R^nS^n}≥0, σ_RS≥0 and a
+permutation-invariantW on R^n with||W||≤1, there is a unitaryU_R
 satisfyingF(ρ_{R^nS^n},U_R^⊗nσ_RS^⊗n(U_R*)^⊗n)≥(n+1)^{-d²}F(Wρ_{R^nS^n}W*,σ_RS^⊗n),
 where d=dimR(dimS)².
 
@@ -18,8 +18,8 @@ disappears after taking nth roots in the recovery proof.
 
 ## Expansion
 
-- Fawzi–RennerLemma3.1 fixed-marginal deFinetti domination andLemma4.1 fidelity extension: precise source passages read, not yet separate candidate pages
+- Fawzi–RennerLemma3.1 fixed-marginal deFinetti domination and Lemma4.1 fidelity extension: precise source passages read, not yet separate candidate pages
 
 ## Sources
 
-- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Lemma4.2 and proof viaLemma4.1 andLemma3.1, equations88–99.
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Lemma 4.2 and proof viaLemma 4.1 and Lemma 3.1, equations 88–99.

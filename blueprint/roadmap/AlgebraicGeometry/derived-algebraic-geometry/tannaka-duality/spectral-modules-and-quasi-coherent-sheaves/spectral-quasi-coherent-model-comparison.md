@@ -23,5 +23,5 @@ categories retains tensor and unit coherence.
 
 ## Sources
 
-- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, AMS Mathematical Surveys and Monographs221.1 (2017), ChapterI.3 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/QCoh.pdf), §1.1.4, the defining limit.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition4.1.1.8, invariance under cofinal reindexing, applied to an indexing equivalence.
+- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, AMS Mathematical Surveys and Monographs 221.1 (2017), Chapter I.3 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/QCoh.pdf), §1.1.4, the defining limit.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 4.1.1.8, invariance under cofinal reindexing, applied to an indexing equivalence.

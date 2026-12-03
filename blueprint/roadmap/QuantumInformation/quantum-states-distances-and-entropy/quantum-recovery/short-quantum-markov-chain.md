@@ -1,7 +1,7 @@
 # Short quantum Markov chains
 
-A finite-dimensional complex stateρ_ABC is a short quantum Markov chainA–B–C when aCPTP
-mapR:B(H_B)→B(H_B⊗H_C) satisfies(id_A⊗R)(ρ_AB)=ρ_ABC. The map acts only onB.
+A finite-dimensional complex stateρ_ABC is a short quantum Markov chainA–B–C when a CPTP
+mapR:B(H_B)→B(H_B⊗H_C) satisfies(id_A⊗R)(ρ_AB)=ρ_ABC. The map acts only on B.
 
 ## Construction
 
@@ -15,5 +15,5 @@ classical conditional-product definition.
 
 ## Sources
 
-- Patrick Hayden, Richard Jozsa, Dénes Petz and Andreas Winter, Structure of states which satisfy strong subadditivity of quantum entropy with equality, Communications in Mathematical Physics246 (2004), 359–374 — [checked edition](https://arxiv.org/abs/quant-ph/0304007), §V, equations10–11.
-- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Introduction equation1 and Markov-chain discussion.
+- Patrick Hayden, Richard Jozsa, Dénes Petz and Andreas Winter, Structure of states which satisfy strong subadditivity of quantum entropy with equality, Communications in Mathematical Physics 246 (2004), 359–374 — [checked edition](https://arxiv.org/abs/quant-ph/0304007), §V, equations 10–11.
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Introduction equation 1 and Markov-chain discussion.

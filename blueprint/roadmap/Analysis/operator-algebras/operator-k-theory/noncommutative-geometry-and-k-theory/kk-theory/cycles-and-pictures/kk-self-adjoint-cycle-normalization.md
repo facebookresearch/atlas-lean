@@ -1,7 +1,7 @@
 # Self-adjoint contractive representatives
 
 For a graded Kasparov cycle(E,φ,F), there is a locally compact perturbation(E,φ,G)
-withG=G* and||G||≤1. Locally compact perturbation means(G−F)φ(a)∈K_B(E) for alla∈A. The
+with G=G* and||G||≤1. Locally compact perturbation means(G−F)φ(a)∈K_B(E) for alla∈A. The
 same normalization can be applied to a cycle homotopy.
 
 ## Proof sketch
@@ -20,4 +20,4 @@ perturbation homotopy preserves the class.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Propositions17.4.2–17.4.3 and their proofs, p.152.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Propositions 17.4.2–17.4.3 and their proofs, p.152.

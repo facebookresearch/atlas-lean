@@ -1,14 +1,18 @@
 # Monotone maps into a dual space
 
-For a real normed space E and D⊂E, a map A:D→E* is monotone if $\langle
-Au-Av,u-v\rangle\ge0$ for u,v∈D. It is strictly monotone when the inequality is strict
-for u≠v.
+Let $E$ be a real normed space, $D\subseteq E$ and $A:D\to E^*$.
+The map is monotone if
+$$(A(u)-A(v))(u-v)\ge 0\qquad(u,v\in D).$$
+It is strictly monotone if the inequality is strict whenever $u\ne v$.
 
 ## Construction
 
-Definition using the real duality pairing.
+The pairing is evaluation of a continuous linear functional on a vector.
 
 ## Depends on
+
+- [Normed vector spaces](../../banach-spaces/normed-spaces/normed-space.md)
+- [Continuous duals](../../../Topology/topological-modules/dual-space.md)
 
 ## Sources
 

@@ -18,5 +18,5 @@ spectrum is finite.
 
 ## Sources
 
-- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), III§7, Theorem 7.9 and proof.
+- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), III §7, Theorem 7.9 and proof.
 - Douglas Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Princeton, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem 5.2.1(i), (vi).

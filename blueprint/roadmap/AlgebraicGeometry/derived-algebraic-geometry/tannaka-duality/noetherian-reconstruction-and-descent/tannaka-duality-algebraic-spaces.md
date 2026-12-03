@@ -27,4 +27,4 @@ reconstructs the map S→X.
 
 ## Sources
 
-- Bhargav Bhatt, Algebraization and Tannaka duality, Cambridge Journal of Mathematics 4(4) (2016), DOI 10.4310/cjm.2016.v4.n4.a1 — [checked edition](https://arxiv.org/pdf/1404.7483v1), Theorem 1.5, Theorem 2.1 and Lemmas 2.2–2.3.
+- Bhargav Bhatt, Algebraization and Tannaka duality, Cambridge Journal of Mathematics 4(4) (2016), DOI 10.4310/cjm.2016.v4.n4.a 1 — [checked edition](https://arxiv.org/pdf/1404.7483v1), Theorem 1.5, Theorem 2.1 and Lemmas 2.2–2.3.

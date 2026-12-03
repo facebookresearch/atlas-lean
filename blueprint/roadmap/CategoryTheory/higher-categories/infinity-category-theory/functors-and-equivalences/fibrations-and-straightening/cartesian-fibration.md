@@ -14,4 +14,4 @@ edges.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition2.4.1.1 and Definition2.4.2.1, arbitrary simplicial base; quasi-category specialization by inner-horn lifting.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 2.4.1.1 and Definition 2.4.2.1, arbitrary simplicial base; quasi-category specialization by inner-horn lifting.

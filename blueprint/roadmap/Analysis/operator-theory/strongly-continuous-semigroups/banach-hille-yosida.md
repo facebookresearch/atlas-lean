@@ -8,7 +8,7 @@ is closed and densely defined, every real lambda>omega belongs to its resolvent,
 ## Proof sketch
 
 Necessity follows from closed/dense generators and the Laplace power formula. For
-sufficiency shift omega to0 and set A_lambda=lambda²R_lambda−lambda I. The
+sufficiency shift omega to 0 and set A_lambda=lambda²R_lambda−lambda I. The
 resolvent-power bounds give ||exp(tA_lambda)||≤M by its exponential series, and lambda
 R_lambda→I strongly gives A_lambda x→Ax on D(A). These bounded approximants commute, so
 the published commuting-limit lemma produces a semigroup with generator extending A.
@@ -27,5 +27,5 @@ identify the entire generator domain with D(A). Undo the scalar shift.
 
 ## Sources
 
-- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics2(1952),343–369, DOI10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), Theorem4.2 and its full proof, printed pp.361–362; §4 Laplace resolvent formula, p.367.
-- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics11(1961),679–698, DOI10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), Theorem3.1 invokes the Hille–Yosida criterion in the contraction case, printed pp.686–687.
+- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics 2 (1952), 343–369, DOI 10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), Theorem 4.2 and its full proof, printed pp.361–362; §4 Laplace resolvent formula, p.367.
+- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics 11 (1961), 679–698, DOI 10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), Theorem 3.1 invokes the Hille–Yosida criterion in the contraction case, printed pp.686–687.

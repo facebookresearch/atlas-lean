@@ -25,4 +25,4 @@ graded product proof.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition13.5.1; §14.4.2; Proposition18.3.4(f) and Theorem18.6.1, pp.111,171,178.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 13.5.1; §14.4.2; Proposition 18.3.4(f) and Theorem 18.6.1, pp.111, 171, 178.

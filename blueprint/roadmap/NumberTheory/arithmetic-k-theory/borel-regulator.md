@@ -18,5 +18,5 @@ image-lattice and zeta comparison are separate theorems.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV RegulatorMaps1.18.1.
-- A. Borel, Cohomologie de SL_n et valeurs de fonctions zeta aux points entiers, Annali della Scuola Normale Superiore di Pisa, Classe di Scienze (4)4 (1977),613–636 — [checked edition](https://www.numdam.org/item/ASNSP_1977_4_4_4_613_0/), §6.4 printed633,equation(2).
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV RegulatorMaps 1.18.1.
+- A. Borel, Cohomologie de SL_n et valeurs de fonctions zeta aux points entiers, Annali della Scuola Normale Superiore di Pisa, Classe di Scienze (4)4 (1977), 613–636 — [checked edition](https://www.numdam.org/item/ASNSP_1977_4_4_4_613_0/), §6.4 printed 633, equation (2).

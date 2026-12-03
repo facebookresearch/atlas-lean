@@ -20,4 +20,4 @@ extends the sphere comparison.
 
 ## Sources
 
-- Levine, “A comparison of motivic and classical stable homotopy theories,” Journal of Topology 7 (2014), 327–362 — [checked edition](https://doi.org/10.1112/jtopol/jtt031), Theorem 1, Corollary 2, §6 and the proof outline in the Introduction; algebraically closed characteristic-zero field specialized to C.
+- Levine, “A comparison of motivic and classical stable homotopy theories, ” Journal of Topology 7 (2014), 327–362 — [checked edition](https://doi.org/10.1112/jtopol/jtt031), Theorem 1, Corollary 2, §6 and the proof outline in the Introduction; algebraically closed characteristic-zero field specialized to C.

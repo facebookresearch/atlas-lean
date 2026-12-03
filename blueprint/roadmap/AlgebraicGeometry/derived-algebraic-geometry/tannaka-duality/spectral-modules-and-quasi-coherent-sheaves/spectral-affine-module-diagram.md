@@ -15,4 +15,4 @@ module maps.
 ## Sources
 
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §3.5.5, the module-pair coCartesian fibration via induction.
-- Bertrand Toën and Gabriele Vezzosi, Homotopical Algebraic Geometry II: Geometric Stacks and Applications, Memoirs of the AMS193(902) (2008), DOI10.1090/memo/0902; author math/0404373v7 — [checked edition](https://arxiv.org/pdf/math/0404373v7), §1.3.7 before Definition1.3.7.1, the full left-Quillen affine module presheaf; §2.4.1, its explicit symmetric-spectrum model.
+- Bertrand Toën and Gabriele Vezzosi, Homotopical Algebraic Geometry II: Geometric Stacks and Applications, Memoirs of the AMS 193(902) (2008), DOI 10.1090/memo/0902; author math/0404373v7 — [checked edition](https://arxiv.org/pdf/math/0404373v7), §1.3.7 before Definition 1.3.7.1, the full left-Quillen affine module presheaf; §2.4.1, its explicit symmetric-spectrum model.

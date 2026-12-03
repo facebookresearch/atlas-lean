@@ -17,4 +17,4 @@ sequence.
 
 ## Sources
 
-- M. J. Hopkins and B. H. Gross, The rigid analytic period mapping, Lubin–Tate space, and stable homotopy theory, Bulletin of the AMS30 (1994),76–86 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/grosshopkins.pdf), §1.2, pp.5–6, with the universal-vector-extension construction in Gross–Hopkins Equivariant Vector Bundles§§6–9.
+- M. J. Hopkins and B. H. Gross, The rigid analytic period mapping, Lubin–Tate space, and stable homotopy theory, Bulletin of the AMS 30 (1994), 76–86 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/grosshopkins.pdf), §1.2, pp. 5–6, with the universal-vector-extension construction in Gross–Hopkins Equivariant Vector Bundles §§6–9.

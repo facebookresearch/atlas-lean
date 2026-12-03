@@ -20,5 +20,5 @@ of the universal formal law gives the atlas presentation.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), §2.1, coordinate groupoid(SpecL,SpecW).
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), §2.1, coordinate groupoid(SpecL, SpecW).
 - D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), A2.1.15–A2.1.16; a_0 accounts for non-strict isomorphisms.

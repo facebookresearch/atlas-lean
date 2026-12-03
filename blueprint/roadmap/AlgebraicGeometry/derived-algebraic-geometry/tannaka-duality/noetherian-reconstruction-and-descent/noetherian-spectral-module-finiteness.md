@@ -20,5 +20,5 @@ degree; finite generation and finite presentation agree over pi_0(R).
 
 ## Sources
 
-- D. Lukas B. Brantner and Akhil Mathew, Deformation theory and partition Lie algebras, Acta Mathematica 235(1) (2025), DOI 10.4310/acta.2025.v235.n1.a1; arXiv1904.07352v5 — [checked edition](https://arxiv.org/pdf/1904.07352v5), Paragraph after Definition5.10, explicit noetherian module criterion.
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Recalled pseudo-coherent resolution description after Theorem1.4.
+- D. Lukas B. Brantner and Akhil Mathew, Deformation theory and partition Lie algebras, Acta Mathematica 235(1) (2025), DOI 10.4310/acta.2025.v235.n1.a 1; arXiv 1904.07352v5 — [checked edition](https://arxiv.org/pdf/1904.07352v5), Paragraph after Definition 5.10, explicit noetherian module criterion.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv 1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Recalled pseudo-coherent resolution description after Theorem 1.4.

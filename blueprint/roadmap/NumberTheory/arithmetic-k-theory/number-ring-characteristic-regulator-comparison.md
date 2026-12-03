@@ -22,4 +22,4 @@ and determinant give the low weights.
 
 ## Sources
 
-- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Proposition3.29,Corollary3.32,§6.8,diagram(351),Proposition6.114.
+- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Proposition 3.29, Corollary 3.32, §6.8, diagram(351), Proposition 6.114.
