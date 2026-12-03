@@ -1272,6 +1272,24 @@ def install(path: Path, data: bytes, mode: int | None = None) -> None:
     """Write *path* whole or not at all: *data* goes to a temporary file in the same folder, is flushed and synced, and
     replaces *path* (os.replace) only once complete, so that *path* always holds its old bytes or all the new ones, never
     part of them. The file keeps its mode, or takes *mode*, or the umask's default for a new file."""
+    temporary = stage(path, data, mode)
+    try:
+        os.replace(temporary, path)
+    except BaseException:
+        unstage(temporary)
+        raise
+
+
+def unstage(temporary: str) -> None:
+    try:
+        os.unlink(temporary)
+    except FileNotFoundError:
+        pass
+
+
+def stage(path: Path, data: bytes, mode: int | None = None) -> str:
+    """*data*, complete and synced, in a temporary file in *path*'s folder with the mode install gives it, for
+    os.replace to put at *path*."""
     if mode is None:
         try:
             mode = stat.S_IMODE(os.stat(path).st_mode)
@@ -1286,13 +1304,10 @@ def install(path: Path, data: bytes, mode: int | None = None) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.chmod(temporary, stat.S_IMODE(mode))
-        os.replace(temporary, path)
     except BaseException:
-        try:
-            os.unlink(temporary)
-        except FileNotFoundError:
-            pass
+        unstage(temporary)
         raise
+    return temporary
 
 
 class Journal:
@@ -1375,43 +1390,61 @@ class Journal:
             return found + [other for other in written if source is not None and other != path
                             and other.resolve() == source and other not in found]
 
-        def put_back(path: Path, data: bytes | None, mode: int | None) -> None:
-            try:
-                if data is None:
-                    path.unlink()
-                else:
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    install(path, data, mode)
-            except OSError as error:
-                left.append(f"{path}: {error}")
+        def settle(path: Path) -> str:
+            """Judge *path* on its live bytes and, when it holds what this run left in it and is no other file's only
+            copy, put it back: "same", "changed", "waiting", "error" or "done". Nothing is judged on bytes read earlier:
+            every step that removes or replaces a file reads it again just before."""
+            data, mode = self.saved[path]
+            while True:
+                try:
+                    now = now_of(path)
+                    if now == data:
+                        return "same"
+                    if now not in self.wrote[path]:
+                        return "changed"
+                    if any(not back(other) for other in originals(path, now)):
+                        return "waiting"
+                    if data is not None:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                    staged = stage(path, data, mode) if data is not None else None
+                except OSError as error:
+                    left.append(f"{path}: {error}")
+                    return "error"
+                try:
+                    # Read, compare, act, with nothing in between: the bytes judged above are read again, and the file
+                    # is removed or replaced (os.replace of the staged copy) only if it still holds them. A save landing
+                    # after this read and before the unlink or replace, a window of two statements, is not seen: POSIX
+                    # has no compare-and-replace on a path, so the window cannot be closed, only kept this small.
+                    if now_of(path) != now:
+                        continue
+                    if staged is None:
+                        path.unlink()
+                    else:
+                        os.replace(staged, path)
+                        staged = None
+                except OSError as error:
+                    left.append(f"{path}: {error}")
+                    return "error"
+                finally:
+                    if staged is not None:
+                        unstage(staged)
+                return "done"
 
         waiting = []
-        for path, (data, mode) in reversed(list(self.saved.items())):
-            if path not in self.wrote:
-                continue
-            try:
-                now = now_of(path)
-            except OSError as error:
-                left.append(f"{path}: {error}")
-                continue
-            if now == data:
-                continue
-            if now not in self.wrote[path]:
-                changed.append(str(path))
-                continue
-            if originals(path, now):
-                waiting.append((path, data, mode, now))
-                continue
-            put_back(path, data, mode)
-        # Then each file that may be another's only copy, once each of those others has its bytes from before again.
+        for path in reversed(list(self.saved)):
+            if path in self.wrote and (state := settle(path)) in ("changed", "waiting"):
+                (changed.append(str(path)) if state == "changed" else waiting.append(path))
+        # Then each file that may be another's only copy, judged again on its live bytes each time, once each of those
+        # others has its bytes from before again.
         while waiting:
-            ready = [entry for entry in waiting if all(back(other) for other in originals(entry[0], entry[3]))]
-            if not ready:
+            states = {path: settle(path) for path in waiting}
+            changed += [str(path) for path, state in states.items() if state == "changed"]
+            still = [path for path, state in states.items() if state == "waiting"]
+            if len(still) == len(waiting):
                 break
-            for path, data, mode, _ in ready:
-                put_back(path, data, mode)
-            waiting = [entry for entry in waiting if entry not in ready]
-        for path, _, _, now in waiting:
+            waiting = still
+        for path in waiting:
+            now = now_of(path)
             for other in originals(path, now):
                 if not back(other):
                     state = "holds someone else's version" if other.exists() else "is gone"
@@ -1423,7 +1456,7 @@ class Journal:
                 pass
         # A full restore is said only of a checked one: each file this run wrote, but those someone else changed and
         # the copies kept, has its before bytes.
-        named = {entry.split(": ", 1)[0] for entry in left} | set(changed) | {str(path) for path, *_ in waiting}
+        named = {entry.split(": ", 1)[0] for entry in left} | set(changed) | {str(path) for path in waiting}
         for path, (data, _) in self.saved.items():
             if path in self.wrote and str(path) not in named:
                 now = path.read_bytes() if path.is_file() else None
