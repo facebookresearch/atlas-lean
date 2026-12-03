@@ -53,7 +53,7 @@ open scoped IntermediateField
 namespace Algebra.FormallySmooth
 
 /-- If `K/k` is a formally smooth extension of fields of exponent
-characteristic `p`, then raising to the `p`-th power preserves `k`-linear
+characteristic `p`, with `p` prime, then raising to the `p`-th power preserves `k`-linear
 independence of finite subsets of `K`. -/
 public theorem linearIndepOn_pow_of_linearIndepOn_id
     {k K : Type*} [Field k] [Field K] [Algebra k K] [Algebra.FormallySmooth k K]
