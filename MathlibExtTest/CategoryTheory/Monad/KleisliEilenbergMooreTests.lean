@@ -62,6 +62,38 @@ private def flip : Kleisli.mk (ofTypeMonad Option) Bool ⟶
     Kleisli.mk (ofTypeMonad Option) Bool :=
   ⟨↾(fun b => some (!b))⟩
 
+-- The named full/faithful instances recover the effectful arrow, not just its object.
+example :
+    ((kleisliToFreeAlgebra (ofTypeMonad Option)).preimage
+      ((kleisliToFreeAlgebra (ofTypeMonad Option)).map fail)).of PUnit.unit = none := by
+  let : (kleisliToFreeAlgebra (ofTypeMonad Option)).Full :=
+    kleisliToFreeAlgebra_full (ofTypeMonad Option)
+  let : (kleisliToFreeAlgebra (ofTypeMonad Option)).Faithful :=
+    kleisliToFreeAlgebra_faithful (ofTypeMonad Option)
+  rw [Functor.preimage_map]
+  rfl
+
+example :
+    ((kleisliToFreeAlgebra (ofTypeMonad Option)).preimage
+      ((kleisliToFreeAlgebra (ofTypeMonad Option)).map flip)).of true = some false := by
+  let : (kleisliToFreeAlgebra (ofTypeMonad Option)).Full :=
+    kleisliToFreeAlgebra_full (ofTypeMonad Option)
+  let : (kleisliToFreeAlgebra (ofTypeMonad Option)).Faithful :=
+    kleisliToFreeAlgebra_faithful (ofTypeMonad Option)
+  rw [Functor.preimage_map]
+  rfl
+
+-- The forgetful comparison exposes that failure collapses two distinct Option inputs.
+example : ¬ Function.Injective
+    ((Kleisli.Adjunction.fromKleisli (ofTypeMonad Option)).map fail) := by
+  rw [← kleisliToFreeAlgebra_comp_forget]
+  intro injective
+  have impossible := injective (a₁ := some PUnit.unit) (a₂ := none) rfl
+  cases impossible
+
+example : (Kleisli.Adjunction.fromKleisli (ofTypeMonad Option)).map (flip ≫ flip)
+    (some true) = some true := rfl
+
 example : ((kleisliToFreeAlgebra (ofTypeMonad Option)).map fail).f (some PUnit.unit) =
     none := rfl
 
