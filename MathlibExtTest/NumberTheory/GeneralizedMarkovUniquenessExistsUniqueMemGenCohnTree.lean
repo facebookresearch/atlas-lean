@@ -153,4 +153,29 @@ example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [] :=
 example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [false] :=
   (cohn_at_path 0 (markov_first_left 1)).mem_wideGenCohnTree (by decide) (by decide)
 
+-- The wide root and its right child have different middle matrices: their (1,2)-entries
+-- are 1 and 3, computed from the corresponding Markov vertices.
+example : (wideGenCohnTree 1 0 []).2.1 ≠ (wideGenCohnTree 1 0 [true]).2.1 := by
+  have hmarkov : wideGenMarkovTree 1 [true] = (1, 3, 1) := by
+    rw [← List.nil_append [true], wideGenMarkovTree_append_singleton, wideGenMarkovTree_nil,
+      genMarkovVieta_true]
+    decide
+  intro h
+  have hroot := (cohn_at_path 0 (wideGenMarkovTree_nil 1)).upper_right_entries.2.1
+  have hchild := (cohn_at_path 0 hmarkov).upper_right_entries.2.1
+  rw [h, hchild] at hroot
+  norm_num at hroot
+
+-- These two paths have the same first step and equal middle (1,2)-entries, but the
+-- concrete middle matrices computed above differ (already in their (1,1)-entries).
+example : (wideGenCohnTree 0 1 [false, false]).2.1 ≠
+    (wideGenCohnTree 0 1 [false, true]).2.1 := by
+  rw [← genCohnTree_eq_wideGenCohnTree 0 1 [false],
+    ← genCohnTree_eq_wideGenCohnTree 0 1 [true], classical_left, classical_right]
+  decide
+
+example (w : List Bool) (h : (wideGenCohnTree 1 0 w).2.1 = (wideGenCohnTree 1 0 []).2.1) :
+    w = [] :=
+  wideGenCohnTree_snd_injective 1 0 h
+
 end MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
