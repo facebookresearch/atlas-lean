@@ -58,12 +58,16 @@ def dualFunctor (R : C) [RingObj R] : (ModuleObjCat R)ᵒᵖ ⥤ C where
   map_id M := precomp_id M.unop (regular R)
   map_comp f g := precomp_comp g.unop f.unop
 
-/-- A module isomorphism induces the contravariant isomorphism of internal dual objects. -/
+/-- For `e : M ≅ N`, construct the contravariant isomorphism `dual R N ≅ dual R M`.
+Its forward map is `precomp e.hom (regular R)`, and its inverse map is
+`precomp e.inv (regular R)`. -/
 def dualIso {M N : ModuleObjCat R} (e : M ≅ N) : dual R N ≅ dual R M :=
   (dualFunctor R).mapIso e.op
 
-/-- A precomposed dual family evaluates on the original mapped vector, before any parameter
-or scalar is selected. -/
+/-- For `h : M ⟶ N` and `a : P ⟶ dual R N`, evaluation through the actual dual-functor map
+satisfies:
+`(M.X ◁ (a ≫ (dualFunctor R).map h.op)) ≫ evaluation M (regular R) = (h.hom ⊗ₘ a) ≫
+evaluation N (regular R)`. -/
 theorem dualEvaluation_precomp {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
     (a : P ⟶ dual R N) :
     (M.X ◁ (a ≫ (dualFunctor R).map h.op)) ≫ evaluation M (regular R) =
@@ -72,7 +76,9 @@ theorem dualEvaluation_precomp {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
   rw [MonoidalCategory.whiskerLeft_comp, Category.assoc, evaluation_precomp]
   simp only [MonoidalCategory.tensorHom_def', Category.assoc]
 
-/-- A constructed dual composite satisfies the complete evaluation diagram. -/
+/-- For `h : M ⟶ N`, `a : P ⟶ dual R N` and `c : P ⟶ dual R M`, assume
+`hc : c = a ≫ (dualFunctor R).map h.op`. Then the complete evaluation diagram is:
+`(M.X ◁ c) ≫ evaluation M (regular R) = (h.hom ⊗ₘ a) ≫ evaluation N (regular R)`. -/
 theorem dualCompositeEvaluation {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
     (a : P ⟶ dual R N) (c : P ⟶ dual R M)
     (hc : c = a ≫ (dualFunctor R).map h.op) :
@@ -81,7 +87,11 @@ theorem dualCompositeEvaluation {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
   rw [hc]
   exact dualEvaluation_precomp h a
 
-/-- The same dual composite evaluates on all complete vector and covector families. -/
+/-- For `h : M ⟶ N`, `a : P ⟶ dual R N` and `c : P ⟶ dual R M`, assume
+`hc : c = a ≫ (dualFunctor R).map h.op`. For `v : A ⟶ M.X` and `d : A ⟶ P`, the
+complete-family equation is:
+`evaluationPoints M (regular R) v (d ≫ c) = evaluationPoints N (regular R) (v ≫ h.hom) (d ≫
+a)`. -/
 theorem dualCompositeEvaluation_points {M N : ModuleObjCat R} (h : M ⟶ N) {P A : C}
     (a : P ⟶ dual R N) (c : P ⟶ dual R M)
     (hc : c = a ≫ (dualFunctor R).map h.op)
@@ -92,8 +102,10 @@ theorem dualCompositeEvaluation_points {M N : ModuleObjCat R} (h : M ⟶ N) {P A
   rw [hc', ← Category.assoc]
   exact evaluationPoints_precomp h (regular R) v (d ≫ a)
 
-/-- The actual inverse dual of an isomorphism restores evaluation on the original complete
-vector family. -/
+/-- For `e : M ≅ N`, `v : A ⟶ M.X` and `d : A ⟶ dual R M`, the actual inverse dual restores
+evaluation:
+`evaluationPoints N (regular R) (v ≫ e.hom.hom) (d ≫ (dualIso e).inv) = evaluationPoints M
+(regular R) v d`. -/
 theorem evaluationPoints_inverse_dualIso {M N : ModuleObjCat R} (e : M ≅ N)
     {A : C} (v : A ⟶ M.X) (d : A ⟶ dual R M) :
     evaluationPoints N (regular R) (v ≫ e.hom.hom) (d ≫ (dualIso e).inv) =
