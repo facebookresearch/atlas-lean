@@ -54,15 +54,9 @@ private noncomputable def localizationQuotientEquiv (ϖ : A) (q : Ideal (A ⧸ I
         Ideal.span {(algebraMap A
           (Localization.AtPrime (q.comap (Ideal.Quotient.mk (Ideal.span {ϖ})))) ϖ)} := by
   set P := q.comap (Ideal.Quotient.mk (Ideal.span {ϖ}))
-  have hsub : Algebra.algebraMapSubmonoid (A ⧸ Ideal.span {ϖ}) P.primeCompl = q.primeCompl := by
-    ext b
-    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
-    constructor
-    · rintro ⟨a', ha', h⟩
-      rw [← h]
-      exact ha'
-    · intro hb
-      exact ⟨a, hb, rfl⟩
+  have hsub : Algebra.algebraMapSubmonoid (A ⧸ Ideal.span {ϖ}) P.primeCompl = q.primeCompl :=
+    Ideal.algebraMapSubmonoid_primeCompl_of_liesOver_surjective q (q.under A)
+      Ideal.Quotient.mk_surjective
   have : IsLocalization q.primeCompl
       (Localization.AtPrime P ⧸ Ideal.map (algebraMap A (Localization.AtPrime P))
         (Ideal.span {ϖ})) := by
