@@ -47,11 +47,8 @@ noncomputable abbrev chainHalf : Measure (ℕ → Fin 2 → ℕ) :=
   markovChainMeasure kernelHalf (Measure.dirac (Pi.single 0 1))
 
 -- The canonical chain starts from one type-`0` cell almost surely.
-theorem chainHalf_start : ∀ᵐ ω ∂chainHalf, ω 0 = Pi.single 0 1 := by
-  have h : ∀ᵐ x ∂chainHalf.map (fun ω ↦ ω 0), x = Pi.single 0 1 := by
-    rw [markovChainMeasure_initial_distribution]
-    exact (ae_dirac_iff (measurableSet_singleton _)).mpr rfl
-  exact ae_of_ae_map (measurable_pi_apply 0).aemeasurable h
+theorem chainHalf_start : ∀ᵐ ω ∂chainHalf, ω 0 = Pi.single 0 1 :=
+  ae_eval_zero_markovChainMeasure_dirac _ _
 
 /-- From one type-`0` cell, with probability `1/2` both daughters are type `0`: the next state is
 `(2, 0)`. -/
@@ -119,14 +116,8 @@ population doubles each generation: `E π₀(t) = 2^t`. -/
 example (t : ℕ) :
     ∫ ω, (ω t 0 : ℝ) ∂markovChainMeasure (transitionKernel (m := 0) ![1] (by simp) (by simp))
       (Measure.dirac (Pi.single 0 1)) = 2 ^ t := by
-  have hstart : ∀ᵐ ω ∂markovChainMeasure (transitionKernel (m := 0) ![1] (by simp) (by simp))
-      (Measure.dirac (Pi.single 0 1)), ω 0 = Pi.single 0 1 := by
-    have h : ∀ᵐ x ∂(markovChainMeasure (transitionKernel (m := 0) ![1] (by simp) (by simp))
-        (Measure.dirac (Pi.single 0 1))).map (fun ω ↦ ω 0), x = Pi.single 0 1 := by
-      rw [markovChainMeasure_initial_distribution]
-      exact (ae_dirac_iff (measurableSet_singleton _)).mpr rfl
-    exact ae_of_ae_map (measurable_pi_apply 0).aemeasurable h
-  rw [(expected_counts _ _ (isMarkovChain_markovChainMeasure _ _) hstart t).2.1]
+  rw [(expected_counts _ _ (isMarkovChain_markovChainMeasure _ _)
+    (ae_eval_zero_markovChainMeasure_dirac _ _) t).2.1]
   norm_num
 
 end DomainsTest.Biology.CancerGenomics.BinaryDivisionResistance

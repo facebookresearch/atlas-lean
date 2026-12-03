@@ -40,4 +40,10 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] (n : ℕ) :
   simp only [Kernel.id_apply]
   exact Measure.bind_dirac
 
+/-- Started from the point mass at `true`, the canonical chain is at `true` at time `0` almost
+surely. -/
+example : ∀ᵐ ω ∂markovChainMeasure (Kernel.id : Kernel Bool Bool) (Measure.dirac true),
+    ω 0 = true :=
+  ae_eval_zero_markovChainMeasure_dirac _ true
+
 end MathlibExtTest.Probability.CanonicalMarkovChain
