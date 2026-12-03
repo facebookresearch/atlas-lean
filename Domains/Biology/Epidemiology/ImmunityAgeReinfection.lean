@@ -342,8 +342,8 @@ theorem integrableOn_diseaseFreeEquilibrium_r (hu : 0 < p.u) :
     IntegrableOn p.diseaseFreeEquilibrium.r (Ioi 0) :=
   (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hu) 0).const_mul _
 
-/-- The total population at the disease-free equilibrium is `N₀ = Λ / u` (under
-`Params.Admissible`). -/
+-- The total population at the disease-free equilibrium is `N₀ = Λ / u` (under
+-- `Params.Admissible`).
 theorem diseaseFreeEquilibrium_total (hp : p.Admissible) :
     p.diseaseFreeEquilibrium.total = p.Λ / p.u := by
   have hu := hp.u_pos
@@ -360,8 +360,8 @@ theorem infectiousFraction_diseaseFreeEquilibrium :
     p.infectiousFraction p.diseaseFreeEquilibrium = 0 := by
   simp [infectiousFraction, diseaseFreeEquilibrium]
 
-/-- Under `Params.Admissible`, the disease-free equilibrium `P₀` is an equilibrium for every
-reinfection scale `βbar`. -/
+-- Under `Params.Admissible`, the disease-free equilibrium `P₀` is an equilibrium for every
+-- reinfection scale `βbar`.
 theorem isEquilibrium_diseaseFreeEquilibrium (hp : p.Admissible) (βbar : ℝ) :
     p.IsEquilibrium βbar p.diseaseFreeEquilibrium := by
   have hu := hp.u_pos
@@ -398,9 +398,9 @@ theorem isEquilibrium_diseaseFreeEquilibrium (hp : p.Admissible) (βbar : ℝ) :
     simp only [diseaseFreeEquilibrium]
     ring
 
-/-- Under `Params.Admissible`, the basic reproduction number is
-`R₀ = u K (β_s + α β̄ J) / ((σ + u) (α + u))`, with `K` the `infectivity` and `J` the
-`reinfectionIntegral`. -/
+-- Under `Params.Admissible`, the basic reproduction number is
+-- `R₀ = u K (β_s + α β̄ J) / ((σ + u) (α + u))`, with `K` the `infectivity` and `J` the
+-- `reinfectionIntegral`.
 theorem reproductionNumber_eq (hp : p.Admissible) (βbar : ℝ) :
     p.reproductionNumber βbar = p.u * p.infectivity * (p.βs + p.α * βbar * p.reinfectionIntegral) /
       ((p.σ + p.u) * (p.α + p.u)) := by
@@ -450,7 +450,7 @@ theorem reproductionNumber_criticalBeta (hp : p.Admissible) :
   rw [reproductionNumber_eq_one_add hp]
   simp
 
-/-- Under `Params.Admissible`, `R₀ < 1` exactly below the critical reinfection scale `β̄*`. -/
+-- Under `Params.Admissible`, `R₀ < 1` exactly below the critical reinfection scale `β̄*`.
 theorem reproductionNumber_lt_one_iff (hp : p.Admissible) {βbar : ℝ} :
     p.reproductionNumber βbar < 1 ↔ βbar < p.criticalBeta := by
   rw [reproductionNumber_eq_one_add hp]
@@ -463,7 +463,7 @@ theorem reproductionNumber_lt_one_iff (hp : p.Admissible) {βbar : ℝ} :
   · intro h
     nlinarith
 
-/-- Under `Params.Admissible`, `R₀ = 1` exactly at the critical reinfection scale `β̄*`. -/
+-- Under `Params.Admissible`, `R₀ = 1` exactly at the critical reinfection scale `β̄*`.
 theorem reproductionNumber_eq_one_iff (hp : p.Admissible) {βbar : ℝ} :
     p.reproductionNumber βbar = 1 ↔ βbar = p.criticalBeta := by
   rw [reproductionNumber_eq_one_add hp]
@@ -491,8 +491,8 @@ theorem one_lt_reproductionNumber_iff (hp : p.Admissible) {βbar : ℝ} :
   · intro h
     nlinarith
 
-/-- Under `Params.Admissible`, the critical reinfection scale `β̄*` is positive exactly when
-transmission to susceptible individuals alone is subcritical: `R₀ < 1` at `β̄ = 0`. -/
+-- Under `Params.Admissible`, the critical reinfection scale `β̄*` is positive exactly when
+-- transmission to susceptible individuals alone is subcritical: `R₀ < 1` at `β̄ = 0`.
 theorem criticalBeta_pos_iff (hp : p.Admissible) :
     0 < p.criticalBeta ↔ p.reproductionNumber 0 < 1 :=
   (reproductionNumber_lt_one_iff hp).symm
@@ -501,10 +501,10 @@ theorem abs_E_le_l1Dist_diseaseFreeEquilibrium (x : State) :
     |x.E| ≤ x.l1Dist p.diseaseFreeEquilibrium := by
   simpa [diseaseFreeEquilibrium] using x.abs_E_sub_le_l1Dist p.diseaseFreeEquilibrium
 
-/-- A transcritical bifurcation with negative slope is backward: arbitrarily close to `β̄*` and
-`P₀` there are nonnegative equilibria with `E > 0` at reinfection scales with `R₀ < 1`, and every
-equilibrium with `E > 0` close enough to `P₀`, at a reinfection scale close enough to `β̄*`, has
-`R₀ < 1` (under `Params.Admissible`). -/
+-- A transcritical bifurcation with negative slope is backward: arbitrarily close to `β̄*` and
+-- `P₀` there are nonnegative equilibria with `E > 0` at reinfection scales with `R₀ < 1`, and every
+-- equilibrium with `E > 0` close enough to `P₀`, at a reinfection scale close enough to `β̄*`, has
+-- `R₀ < 1` (under `Params.Admissible`).
 theorem HasTranscriticalBifurcation.backward (hp : p.Admissible) {m : ℝ}
     (h : p.HasTranscriticalBifurcation m) (hm : m < 0) :
     (∀ η > 0, ∃ βbar x, |βbar - p.criticalBeta| < η ∧ x.l1Dist p.diseaseFreeEquilibrium < η ∧
@@ -551,10 +551,10 @@ theorem HasTranscriticalBifurcation.backward (hp : p.Admissible) {m : ℝ}
     rw [hβb]
     exact (reproductionNumber_lt_one_iff hp).mpr hlt
 
-/-- A transcritical bifurcation with positive slope is forward: arbitrarily close to `β̄*` and
-`P₀` there are nonnegative equilibria with `E > 0` at reinfection scales with `R₀ > 1`, and every
-equilibrium with `E > 0` close enough to `P₀`, at a reinfection scale close enough to `β̄*`, has
-`R₀ > 1` (under `Params.Admissible`). -/
+-- A transcritical bifurcation with positive slope is forward: arbitrarily close to `β̄*` and
+-- `P₀` there are nonnegative equilibria with `E > 0` at reinfection scales with `R₀ > 1`, and every
+-- equilibrium with `E > 0` close enough to `P₀`, at a reinfection scale close enough to `β̄*`, has
+-- `R₀ > 1` (under `Params.Admissible`).
 theorem HasTranscriticalBifurcation.forward (hp : p.Admissible) {m : ℝ}
     (h : p.HasTranscriticalBifurcation m) (hm : 0 < m) :
     (∀ η > 0, ∃ βbar x, |βbar - p.criticalBeta| < η ∧ x.l1Dist p.diseaseFreeEquilibrium < η ∧
