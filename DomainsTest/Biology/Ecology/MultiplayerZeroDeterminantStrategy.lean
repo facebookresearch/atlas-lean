@@ -1,0 +1,127 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Ecology.MultiplayerZeroDeterminantStrategy
+import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+
+/-!
+# Tests for zero-determinant strategies in multiplayer social dilemmas
+
+A feasible extortionate strategy of the three-player public goods game and the guarantee it
+gives; proportional Tit-for-Tat for three players; and, for two players, the reduction of the
+multiplayer condition to the Press–Dyson condition `p̃ = α S_X + β S_Y + γ 1` of
+`zeroDeterminant_linear_relation`.
+-/
+
+open Finset Filter Topology Matrix
+open Domains.Biology.Ecology.IteratedMultiplayerDilemma
+open Domains.Biology.Ecology.MultiplayerZeroDeterminantStrategy
+open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
+
+/- The strategy `p_{C,j} = (j + 1) / 6`, `p_{D,j} = j / 6` of the three-player public goods game
+with `c = 1` and `r = 2`. -/
+private noncomputable def testExtortioner (S : Bool) (j : ℕ) : ℝ :=
+  if S then ((j : ℝ) + 1) / 6 else (j : ℝ) / 6
+
+-- It is the zero-determinant strategy with baseline `0`, slope `1/2` and convergence factor `1`.
+private theorem testExtortioner_isZeroDeterminant :
+    IsZeroDeterminant 3 (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) testExtortioner 0 (1 / 2) 1 := by
+  refine ⟨one_ne_zero, fun j hj => ?_⟩
+  interval_cases j <;> norm_num [testExtortioner, publicGoodsA, publicGoodsB]
+
+-- Its entries are probabilities, so it is a strategy.
+private theorem testExtortioner_mem (S : Bool) (j : ℕ) (hj : j < 3) :
+    testExtortioner S j ∈ Set.Icc (0 : ℝ) 1 := by
+  interval_cases j <;> cases S <;> norm_num [testExtortioner]
+
+-- Whatever the two co-players do, a player using it from the second round on earns at least
+-- their average long-run payoff.
+example (σ : Fin 3 → Strategy 3)
+    (hσ : σ 0 = memoryOne 0 testExtortioner 0 testExtortioner_mem ⟨le_refl 0, zero_le_one⟩)
+    (π : Fin 3 → ℝ)
+    (hπ : ∀ k, Tendsto (fun N => meanPayoff (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) σ N k)
+      atTop (𝓝 (π k))) :
+    (∑ k ∈ univ.erase 0, π k) / ((3 : ℕ) - 1 : ℝ) ≤ π 0 := by
+  have hm : IsMemoryOne 0 testExtortioner (σ 0) := by
+    rw [hσ]
+    exact isMemoryOne_memoryOne _ _ _ _ _
+  exact ((zeroDeterminant_payoff_relations (by norm_num : 2 ≤ 3)).2.2 2 1 one_pos
+    one_lt_two).2.2.2.1
+    testExtortioner (1 / 2) 1 testExtortioner_isZeroDeterminant (by norm_num) (by norm_num) 0 σ
+    hm π hπ
+
+-- The rate of the enforced relation with this strategy is `1 / N`.
+example (σ : Fin 3 → Strategy 3) (hσ : IsMemoryOne 0 testExtortioner (σ 0)) (N : ℕ)
+    (hN : 0 < N) :
+    |(∑ k ∈ univ.erase 0, meanPayoff (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) σ N k) /
+        ((3 : ℕ) - 1 : ℝ) -
+      (1 / 2 * meanPayoff (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) σ N 0 + (1 - 1 / 2) * 0)| ≤
+      1 / (|(1 : ℝ)| * N) :=
+  testExtortioner_isZeroDeterminant.abs_coplayer_sub_le (by norm_num) σ hσ hN
+
+-- Proportional Tit-for-Tat for three players cooperates with probabilities `0, 1/2, 1`.
+example (S : Bool) :
+    ((fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) S 0,
+      (fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) S 1,
+      (fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) S 2) = (0, 1 / 2, 1) := by
+  norm_num
+
+-- For two players with `a 1 = R`, `a 0 = S`, `b 1 = T` and `b 0 = P`, a multiplayer
+-- zero-determinant strategy, read in the order `CC, CD, DC, DD`, satisfies the Press–Dyson
+-- condition `p̃ = φ s S_X - φ S_Y + φ (1 - s) l 1`.
+private theorem test_pTilde_eq {R S T P l s φ : ℝ} {p : Bool → ℕ → ℝ}
+    (hp : IsZeroDeterminant 2 (fun j => if j = 0 then S else R) (fun j => if j = 0 then P else T)
+      p l s φ) :
+    pTilde ![p true 1, p true 0, p false 1, p false 0] =
+      fun i => φ * s * payoffX R S T P i + -φ * payoffY R S T P i + φ * (1 - s) * l := by
+  obtain ⟨-, h⟩ := hp
+  obtain ⟨h0C, h0D⟩ := h 0 (by norm_num)
+  obtain ⟨h1C, h1D⟩ := h 1 (by norm_num)
+  norm_num at h0C h0D h1C h1D
+  funext i
+  fin_cases i
+  · simp only [pTilde, payoffX, payoffY]
+    norm_num
+    rw [h1C]
+    ring
+  · simp only [pTilde, payoffX, payoffY]
+    norm_num
+    rw [h0C]
+    ring
+  · simp only [pTilde, payoffX, payoffY]
+    norm_num
+    rw [h1D]
+    ring
+  · simp only [pTilde, payoffX, payoffY]
+    norm_num
+    rw [h0D]
+    ring
+
+-- So, with the Press–Dyson relation for stationary distributions, a feasible two-player
+-- zero-determinant strategy enforces `s_Y = s s_X + (1 - s) l` against every memory-one `q`.
+example {R S T P l s φ : ℝ} {p : Bool → ℕ → ℝ}
+    (hp : IsZeroDeterminant 2 (fun j => if j = 0 then S else R) (fun j => if j = 0 then P else T)
+      p l s φ)
+    (hfeas : IsStrategy ![p true 1, p true 0, p false 1, p false 0]) {q v : Fin 4 → ℝ}
+    (hq : IsStrategy q) (hv : IsStationary (markovMatrix ![p true 1, p true 0, p false 1,
+      p false 0] q) v) :
+    v ⬝ᵥ payoffY R S T P = s * (v ⬝ᵥ payoffX R S T P) + (1 - s) * l := by
+  have h := zeroDeterminant_linear_relation hfeas (test_pTilde_eq hp) hq hv
+  have hφ := hp.1
+  have h' : φ * (v ⬝ᵥ payoffY R S T P - (s * (v ⬝ᵥ payoffX R S T P) + (1 - s) * l)) = 0 := by
+    linear_combination -h
+  have := (mul_eq_zero.1 h').resolve_left hφ
+  linarith
