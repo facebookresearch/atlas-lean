@@ -164,13 +164,13 @@ example : ¬ Projective quotientObject := by
 
 /-- The actual chosen comparison of complexes evaluates the quotient map at `1`. -/
 example : (chosenComparison.f 0) (1 : ℤ) = (1 : ZMod 2) := by
-  rw [chosenComparison_eq]
-  have hq : quotient.hom (1 : ℤ) = (1 : ZMod 2) := by
+  have hc : chosenComparison.f 0 = quotient :=
+    (congrArg (fun f : integerResolution.complex ⟶ target => f.f 0)
+      chosenComparison_eq).trans (ChainComplex.single₀_map_f_zero quotient)
+  have hq : quotient (1 : ℤ) = (1 : ZMod 2) := by
     change (1 : ZMod 2) = 1
     rfl
-  dsimp only [ChainComplex.single₀, HomologicalComplex.single]
-  simpa only [dif_pos rfl, ite_eq_left rfl, eqToHom_refl,
-    Category.id_comp, Category.comp_id] using hq
+  exact (ConcreteCategory.congr_hom hc (1 : ℤ)).trans hq
 
 /-- The canonical derived comparison has the independently computed quotient coordinate `1`. -/
 example : augmentedValue 1 = 1 := by
