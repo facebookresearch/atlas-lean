@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import MathlibExt.NumberTheory.BalLogarithmicIntegralSum
 import MathlibExt.NumberTheory.PrimeCounting.PrimePrimeRatio
-import MathlibExt.NumberTheory.PrimeNumberTheorem
+import Mathlib.NumberTheory.LSeries.WeakPNT
 
 /-!
 # Realizing a prescribed profile
@@ -419,9 +419,10 @@ private lemma sum_Icc_one_isEquivalent_rpow_div_log (a : ℕ → ℝ) {β c : �
       (fun m : ℕ => c * ((m : ℝ) ^ β / (β * log m))) :=
     (IsEquivalent.refl.mul (sum_rpow_div_log_isEquivalent hβ)).congr_left
       (.of_forall fun m => (hb m).symm)
+  have hscale : Tendsto (fun x : ℝ => x ^ β / (β * log x)) atTop atTop := by
+    simpa only [div_div, mul_comm β] using (tendsto_rpow_div_log_atTop hβ).atTop_div_const hβ
   have hdiv : Tendsto (fun m : ℕ => ∑ i ∈ Icc 1 m, b i) atTop atTop :=
-    he.symm.tendsto_atTop ((tendsto_rpow_div_mul_log_atTop hβ).comp
-      tendsto_natCast_atTop_atTop |>.const_mul_atTop hc)
+    he.symm.tendsto_atTop ((hscale.comp tendsto_natCast_atTop_atTop).const_mul_atTop hc)
   have hreindex (f : ℕ → ℝ) (m : ℕ) : ∑ i ∈ Icc 1 m, f i = ∑ j ∈ range m, f (1 + j) := by
     rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
   have hdiff : (fun j : ℕ => a (1 + j) - b (1 + j)) =o[atTop] (fun j : ℕ => b (1 + j)) := by
@@ -443,8 +444,7 @@ private lemma primeCounting_rpow_div_log_isEquivalent {β : ℝ} :
     (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ) ^ β / log (Nat.primeCounting ⌊x⌋₊)) ~[atTop]
       (fun x : ℝ => x ^ β / log x ^ (1 + β)) := by
   let m (x : ℝ) := (Nat.primeCounting ⌊x⌋₊ : ℝ)
-  have hm : m ~[atTop] (fun x => x / log x) :=
-    MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem_floor
+  have hm : m ~[atTop] (fun x => x / log x) := Nat.isEquivalent_primeCounting
   have hmul : (fun x => m x * log x) ~[atTop] (fun x : ℝ => x) := by
     refine (hm.mul IsEquivalent.refl).congr_right ?_
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
@@ -506,10 +506,9 @@ public theorem canonicalSeq_primeHarmonicSum {π : ℕ → ℕ} {C α : ℝ} (hC
       rw [Real.div_rpow hi₀.le hC.le, Real.rpow_sub hi₀, Real.rpow_one]
       field_simp [(Real.log_pos hi').ne', (Real.rpow_pos_of_pos hC (1 / α)).ne']
   have hmodel : Tendsto (fun x : ℝ => x / Real.log x) atTop atTop := by
-    simpa only [Real.rpow_one, one_mul] using Real.tendsto_rpow_div_mul_log_atTop (β := 1) one_pos
+    simpa only [Real.rpow_one] using Real.tendsto_rpow_div_log_atTop (β := 1) one_pos
   have hm : Tendsto m atTop atTop := tendsto_natCast_atTop_iff.mp
-    (MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem_floor.symm.tendsto_atTop
-      hmodel)
+    (Nat.isEquivalent_primeCounting.symm.tendsto_atTop hmodel)
   have hsum := (sum_Icc_one_isEquivalent_rpow_div_log a hβ hc hterm).comp_tendsto hm
   have hmain :
       (fun x : ℝ => ∑ p ∈ (Iic ⌊x⌋₊).filter Nat.Prime, (canonicalSeqHeight π p : ℝ) / p) ~[atTop]

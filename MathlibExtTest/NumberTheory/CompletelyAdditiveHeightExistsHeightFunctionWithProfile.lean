@@ -184,8 +184,8 @@ example :
     have hp₀ : (0 : ℝ) < p i := Nat.cast_pos.mpr (Nat.prime_nth_prime i).pos
     field_simp [hi₀.ne', hl.ne', hp₀.ne']
   have hdiv : Tendsto (fun m : ℕ => (m : ℝ) / Real.log m) atTop atTop := by
-    exact ((Real.tendsto_rpow_div_mul_log_atTop (β := 1) one_pos).comp ht).congr fun m => by
-      simp only [Function.comp_apply, Real.rpow_one, one_mul]
+    exact ((Real.tendsto_rpow_div_log_atTop (β := 1) one_pos).comp ht).congr fun m => by
+      simp only [Function.comp_apply, Real.rpow_one]
   have hlimit : Tendsto (fun m => A m / D m) atTop (𝓝 (1 / 2 : ℝ)) := by
     refine stolz_cesaro hmono (hD.symm.tendsto_atTop hdiv) ?_
     have h := hnum.div hdl one_ne_zero
