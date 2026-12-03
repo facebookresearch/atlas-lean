@@ -48,9 +48,10 @@ instance qh_mapArrow_essSurj :
     refine ⟨Arrow.mk ((inclusion C).map g), ⟨Arrow.isoMk eI eJ ?_⟩⟩
     symm
     change (toDerived C).map g ≫ eJ.hom = eI.hom ≫ φ.hom
-    dsimp [g]
-    rw [Functor.map_preimage]
-    simp only [Category.assoc, eJ.inv_hom_id, Category.comp_id]
+    have hg : (toDerived C).map g = eI.hom ≫ φ.hom ≫ eJ.inv :=
+      (toDerived C).map_preimage (eI.hom ≫ φ.hom ≫ eJ.inv)
+    simpa only [Category.assoc, eJ.inv_hom_id, Category.comp_id] using
+      congrArg (fun f => f ≫ eJ.hom) hg
 
 variable {H : Type uH} [Category.{vH} H]
 
