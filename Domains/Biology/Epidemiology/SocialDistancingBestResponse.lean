@@ -78,7 +78,8 @@ equations for `I_i`, `R_i` and `D_i`, which do not enter `J_i`.
 
 The hypothesis "`b > 0` or every `ū_k ≠ 0`" cannot be dropped: for `b = 0`, `u_m < u_M` and
 `ū_k = 0`, the auxiliary cost does not depend on `u_k`, so changing the `k`-th entry of a
-minimizer within `[u_m, u_M]` gives another minimizer, which need not be bang-bang. The source's
+minimizer within `[u_m, u_M]` gives another minimizer, which need not be bang-bang; with two such
+periods there are minimizers that are not comparable. The source's
 model has `κ > 0` and `u_m > 0`, so every `ū_k > 0` and the hypothesis holds; there `f` is also
 non-increasing.
 
@@ -86,8 +87,8 @@ non-increasing.
 
 * I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, *Dynamic Games of Social Distancing During
   an Epidemic: Analysis of Asymmetric Solutions*, Dynamic Games and Applications 12 (2022),
-  214–236, doi:10.1007/s13235-021-00403-1: Section 2, Equations (1)–(10) and Assumptions 1–5;
-  Section 3, Propositions 1–2 and Corollary 1; Appendix A.2–A.3 (proofs).
+  214–236, doi:10.1007/s13235-021-00403-1: Section 2, Equations (1)–(8) and Assumptions 1–5;
+  Section 3, Equations (9)–(10), Propositions 1–2 and Corollary 1; Appendix A.2–A.3 (proofs).
 -/
 
 @[expose] public section
@@ -98,7 +99,7 @@ namespace Domains.Biology.Epidemiology.SocialDistancingBestResponse
 
 variable {N : ℕ}
 
--- The feasible action vectors `[u_m, u_M]^N` of one player.
+-- The action vectors whose entries all lie in `[uMin, uMax]`.
 def actionSet (uMin uMax : ℝ) : Set (Fin N → ℝ) :=
   Set.univ.pi fun _ => Icc uMin uMax
 
@@ -133,8 +134,9 @@ Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and App
 noncomputable def thresholdAction (uMin uMax lam : ℝ) (I ubar : Fin N → ℝ) : Fin N → ℝ :=
   fun k => if lam < ubar k / I k then uMax else uMin
 
--- The piecewise-constant action `τ ↦ u k` on `[t k, t (k + 1))`; for increasing times it is `0`
--- outside `[t 0, t N)`.
+-- The sum over `k` of `u k` times the indicator of `[t k, t (k + 1))`. For strictly increasing
+-- times these intervals are disjoint, so it is the piecewise-constant action `τ ↦ u k` on
+-- `[t k, t (k + 1))`, and `0` outside `[t 0, t N)`.
 noncomputable def piecewiseAction (t : Fin (N + 1) → ℝ) (u : Fin N → ℝ) (τ : ℝ) : ℝ :=
   ∑ k, (Ico (t k.castSucc) (t k.succ)).indicator (fun _ => u k) τ
 
@@ -144,14 +146,6 @@ variable {r b uMin uMax : ℝ} {I ubar u : Fin N → ℝ}
 
 private theorem mem_actionSet : u ∈ actionSet uMin uMax ↔ ∀ k, u k ∈ Icc uMin uMax := by
   simp only [actionSet, Set.mem_univ_pi]
-
-private theorem update_mem_actionSet (hu : u ∈ actionSet uMin uMax) (k : Fin N) {x : ℝ}
-    (hx : x ∈ Icc uMin uMax) : Function.update u k x ∈ actionSet uMin uMax := by
-  rw [mem_actionSet] at hu ⊢
-  intro j
-  by_cases h : j = k
-  · subst h; simpa using hx
-  · simpa [Function.update_of_ne h] using hu j
 
 private theorem sum_update_mul (u c : Fin N → ℝ) (k : Fin N) (x : ℝ) :
     ∑ j, Function.update u k x j * c j = ∑ j, u j * c j + (x - u k) * c k := by
@@ -176,16 +170,20 @@ private theorem exposure_mem_Icc (hI : ∀ k, 0 < I k) (hu : u ∈ actionSet uMi
   exact ⟨Finset.sum_le_sum fun k _ => by nlinarith [(hu k).1, hI k],
     Finset.sum_le_sum fun k _ => by nlinarith [(hu k).2, hI k]⟩
 
-/- An optimal action has no coordinate strictly between `u_m` and `u_M`: along that coordinate the
-auxiliary cost is strictly concave (`b > 0`) or affine with nonzero slope (`b = 0`, `ū_k ≠ 0`). -/
+/- For `r > 0`, every `I k > 0`, `b ≥ 0`, and `b > 0` or `ubar k ≠ 0`: a minimizer `u` of the
+auxiliary cost over `[uMin, uMax]^N` has `u k ∉ (uMin, uMax)`, since along the `k`-th coordinate the
+auxiliary cost is strictly concave (`b > 0`) or affine with nonzero slope (`b = 0`,
+`ubar k ≠ 0`). -/
 private theorem not_isMinOn_of_mem_Ioo (hr : 0 < r) (hI : ∀ k, 0 < I k) (hb : 0 ≤ b) {k : Fin N}
     (hpos : 0 < b ∨ ubar k ≠ 0) (hu : u ∈ actionSet uMin uMax) (hk : u k ∈ Ioo uMin uMax) :
     ¬ IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u := by
   intro hmin
   have hlt : uMin < uMax := hk.1.trans hk.2
   have huk := mem_actionSet.1 hu k
-  have hlo := isMinOn_iff.1 hmin _ (update_mem_actionSet hu k (left_mem_Icc.2 hlt.le))
-  have hhi := isMinOn_iff.1 hmin _ (update_mem_actionSet hu k (right_mem_Icc.2 hlt.le))
+  have hlo := isMinOn_iff.1 hmin (Function.update u k uMin)
+    ((Set.update_mem_pi_iff_of_mem hu).2 fun _ => left_mem_Icc.2 hlt.le)
+  have hhi := isMinOn_iff.1 hmin (Function.update u k uMax)
+    ((Set.update_mem_pi_iff_of_mem hu).2 fun _ => right_mem_Icc.2 hlt.le)
   rw [auxCost_update] at hlo hhi
   simp only [auxCost] at hlo hhi
   set E := ∑ j, u j * I j
@@ -247,9 +245,10 @@ private theorem auxCost_exchange (hI : ∀ k, 0 < I k) {j k : Fin N} (hjk : j �
   rw [h1]
   ring
 
-/- In an optimal action a period played at `u_m` has a smaller benefit-to-risk ratio than a
-period played at `u_M`: otherwise moving exposure between them lowers the cost (different
-ratios) or gives an optimal action that is not bang-bang (equal ratios). -/
+/- For `r > 0`, every `I k > 0`, `b ≥ 0`, `b > 0` or every `ubar k ≠ 0`, and `uMin < uMax`: in a
+minimizer of the auxiliary cost over `[uMin, uMax]^N`, a period `j` played at `uMin` has a smaller
+ratio `ubar j / I j` than a period `k` played at `uMax`. Otherwise moving exposure from `k` to `j`
+lowers the cost (different ratios) or gives a minimizer that is not bang-bang (equal ratios). -/
 private theorem ratio_lt_of_isMinOn (hr : 0 < r) (hI : ∀ k, 0 < I k) (hb : 0 ≤ b)
     (hpos : 0 < b ∨ ∀ k, ubar k ≠ 0) (hu : u ∈ actionSet uMin uMax)
     (hmin : IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u) (hlt : uMin < uMax)
@@ -271,8 +270,8 @@ private theorem ratio_lt_of_isMinOn (hr : 0 < r) (hI : ∀ k, 0 < I k) (hb : 0 �
   have hεk0 : 0 < ε / I k := div_pos hε0 (hI k)
   have hu'mem : Function.update (Function.update u j (u j + ε / I j)) k (u k - ε / I k) ∈
       actionSet uMin uMax :=
-    update_mem_actionSet (update_mem_actionSet hu j ⟨by linarith, by linarith⟩) k
-      ⟨by linarith, by linarith⟩
+    (Set.update_mem_pi_iff_of_mem ((Set.update_mem_pi_iff_of_mem (i := j) hu).2
+      fun _ => ⟨by linarith, by linarith⟩)).2 fun _ => ⟨by linarith, by linarith⟩
   have hcost := auxCost_exchange (r := r) (b := b) (ubar := ubar) (u := u) hI hjk ε
   rcases hle.lt_or_eq with hlt' | heq
   · have := isMinOn_iff.1 hmin _ hu'mem
@@ -289,9 +288,9 @@ private theorem ratio_lt_of_isMinOn (hr : 0 < r) (hI : ∀ k, 0 < I k) (hb : 0 �
     exact not_isMinOn_of_mem_Ioo hr hI hb (hpos.imp_right fun h => h j) hu'mem
       (by rw [hu'j, hj]; exact ⟨by linarith, by linarith⟩) hmin'
 
-/- The threshold of a bang-bang action that plays `u_m` in some period, when each period at `u_m`
-has a smaller ratio `ū_k / I^f_k` than each period at `u_M`: the largest ratio among the periods
-at `u_m`. -/
+/- If `u` is bang-bang, plays `uMin` in some period, and each period at `uMin` has a smaller ratio
+`ubar k / I k` than each period at `uMax`, then `u` follows the threshold rule whose threshold is
+the largest ratio among the periods at `uMin`. -/
 private theorem threshold_of_sup' (hbb : ∀ k, u k = uMin ∨ u k = uMax)
     (hratio : ∀ j k, u j = uMin → u k = uMax → ubar j / I j < ubar k / I k)
     (hL : (Finset.univ.filter fun i => u i = uMin).Nonempty) (k : Fin N) :
@@ -445,7 +444,8 @@ private theorem exists_isMinOn_auxCost (hu : uMin ≤ uMax) :
   isCompact_actionSet.exists_isMinOn ⟨fun _ => uMin, mem_actionSet.2 fun _ => left_mem_Icc.2 hu⟩
     continuous_auxCost.continuousOn
 
-/- Corollary 1: some threshold rule with `λ' ∈ {ū_k / I^f_k} ∪ {0}` is optimal. -/
+/- Corollary 1, for `r > 0`, `uMin ≤ uMax`, every `I k > 0` and `b ≥ 0`: some threshold action with
+`λ' ∈ {ubar k / I k} ∪ {0}` minimizes the auxiliary cost over `[uMin, uMax]^N`. -/
 private theorem exists_candidate_isMinOn (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k)
     (hb : 0 ≤ b) :
     ∃ lam ∈ insert (0 : ℝ) (Finset.univ.image fun k => ubar k / I k),
@@ -475,7 +475,8 @@ private theorem exists_candidate_isMinOn (hr : 0 < r) (hu : uMin ≤ uMax) (hI :
         have hū : ubar k ≤ 0 := by
           have := (div_le_iff₀ (hI k)).1 hk0
           linarith
-        exact absurd (isMinOn_iff.1 hmin _ (update_mem_actionSet hu' k (left_mem_Icc.2 hu)))
+        exact absurd (isMinOn_iff.1 hmin (Function.update u k uMin)
+            ((Set.update_mem_pi_iff_of_mem hu').2 fun _ => left_mem_Icc.2 hu))
           (not_le.2 (auxCost_update_uMin_lt hr hI hb' (hk ▸ hlt) hū))
     · refine ⟨0, Finset.mem_insert_self _ _, ?_⟩
       convert hmin using 1
@@ -609,7 +610,8 @@ private theorem composite_cases (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k, 0
     rw [exposureValue_eq_top fun v hv hvA => hA (mem_range_of_feasible hr hI hv hvA),
       EReal.coe_add_top]
 
-/- The proof-only dual bound of the exposure problem at the price `lam`. -/
+/- The Lagrangian dual function of the exposure problem at the price `lam` and the exposure level
+`c` (proof only); `dualValue_le` shows that it bounds the exposure problem from below. -/
 private noncomputable def dualValue (uMin uMax lam : ℝ) (I ubar : Fin N → ℝ) (c : ℝ) : ℝ :=
   -(lam * c) - ∑ k, max (uMin * (ubar k - lam * I k)) (uMax * (ubar k - lam * I k))
 
@@ -629,7 +631,7 @@ private theorem dualValue_le (hu : u ∈ actionSet uMin uMax) (lam : ℝ) :
   simp only [dualValue]
   linarith
 
-/- The periods sorted by non-increasing benefit-to-risk ratio. -/
+/- A permutation that lists the periods in non-increasing order of `ubar k / I k`. -/
 private noncomputable def sortPerm (I ubar : Fin N → ℝ) : Equiv.Perm (Fin N) :=
   Tuple.sort fun k => -(ubar k / I k)
 
@@ -685,8 +687,11 @@ private theorem prefixSum_mono (hI : ∀ k, 0 < I k) : Monotone (prefixSum (N :=
     · exact (hI _).le
     · exact le_rfl
 
-/- The greedy solution of the exposure problem on the `j`-th piece: the first `j` sorted periods
-at `u_M`, the `j`-th sorted period in between, the others at `u_m`. -/
+/- The greedy action of the exposure problem for the exposure level `c` on the `j`-th piece: the
+periods before `j` in sorted order at `uMax`, the `j`-th at
+`uMin + (c - breakpoint j) / I (sortPerm j)`, and the others at `uMin`. For `uMin ≤ uMax`, every
+`I k > 0` and `c` between the `j`-th and `(j + 1)`-th breakpoints it lies in `[uMin, uMax]^N`
+(`greedy_mem`). -/
 private noncomputable def greedy (uMin uMax : ℝ) (I ubar : Fin N → ℝ) (j : Fin N) (c : ℝ) :
     Fin N → ℝ := fun k =>
   if ((sortPerm I ubar).symm k : ℕ) < j then uMax
@@ -700,10 +705,6 @@ private theorem greedy_sortPerm (j : Fin N) (c : ℝ) (i : Fin N) :
       else if i = j then uMin + (c - breakpoint uMin uMax I ubar j) / I (sortPerm I ubar j)
       else uMin := by
   simp only [greedy, Equiv.symm_apply_apply]
-
-private theorem sum_sortPerm (F : Fin N → ℝ) :
-    ∑ k, F k = ∑ i, F (sortPerm I ubar i) :=
-  (Equiv.sum_comp (sortPerm I ubar) F).symm
 
 private theorem greedy_mem (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) (j : Fin N) {c : ℝ}
     (hc : c ∈ Icc (breakpoint uMin uMax I ubar j) (breakpoint uMin uMax I ubar (j + 1))) :
@@ -728,7 +729,7 @@ private theorem greedy_mem (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) (j : Fin N
 
 private theorem greedy_exposure (hI : ∀ k, 0 < I k) (j : Fin N) (c : ℝ) :
     ∑ k, greedy uMin uMax I ubar j c k * I k = c := by
-  rw [sum_sortPerm (I := I) (ubar := ubar)]
+  rw [← Equiv.sum_comp (sortPerm I ubar)]
   have hIj := (hI (sortPerm I ubar j)).ne'
   have h : ∀ i : Fin N, greedy uMin uMax I ubar j c (sortPerm I ubar i) * I (sortPerm I ubar i) =
       uMin * I (sortPerm I ubar i) + (uMax - uMin) *
@@ -744,7 +745,7 @@ private theorem greedy_exposure (hI : ∀ k, 0 < I k) (j : Fin N) (c : ℝ) :
       · simp only [h1, h2, ite_false]; ring
   simp only [h, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     ← Finset.mul_sum]
-  rw [← sum_sortPerm (I := I) (ubar := ubar) I]
+  rw [Equiv.sum_comp (sortPerm I ubar) I]
   simp only [breakpoint, prefixSum]
   ring
 
@@ -788,9 +789,8 @@ private theorem greedy_value (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) (j : Fin
   have hexp := greedy_exposure (uMin := uMin) (uMax := uMax) (ubar := ubar) hI j c
   have hsum : ∑ k, greedy uMin uMax I ubar j c k * (ubar k - lam * I k) =
       ∑ k, max (uMin * (ubar k - lam * I k)) (uMax * (ubar k - lam * I k)) := by
-    rw [sum_sortPerm (I := I) (ubar := ubar),
-      sum_sortPerm (I := I) (ubar := ubar) (fun k => max (uMin * (ubar k - lam * I k))
-        (uMax * (ubar k - lam * I k)))]
+    rw [← Equiv.sum_comp (sortPerm I ubar), ← Equiv.sum_comp (sortPerm I ubar)
+      (fun k => max (uMin * (ubar k - lam * I k)) (uMax * (ubar k - lam * I k)))]
     exact Finset.sum_congr rfl fun i _ => hslack i
   have hid : ∑ k, greedy uMin uMax I ubar j c k * (ubar k - lam * I k) =
       ∑ k, greedy uMin uMax I ubar j c k * ubar k -
@@ -865,7 +865,10 @@ private theorem exposureValue_eq_sup' (hr : 0 < r) (hu : uMin ≤ uMax) (hI : �
   rw [exposureValue_eq hg hgE (fun v hv hvA => by rw [hgV, ← hvA]; exact dualValue_le hv _),
     sup'_dualValue_eq hu hI (univ_nonempty_of_pos hN) j hj, hgV]
 
-/- Item 3 of the page: the shape of the exposure value function on `[A_m, A_M]`. -/
+/- Item 3 of the page in corrected form, for `r > 0`, `uMin ≤ uMax` and every `I k > 0`: on
+`[A_m, A_M]` the exposure value function equals a real function that is continuous, convex, affine
+on each piece of a monotone subdivision into at most `N` pieces, and antitone only under the extra
+hypothesis that every `ubar k ≥ 0`. -/
 private theorem exposureValue_shape (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) :
     ∃ φ : ℝ → ℝ,
       (∀ A ∈ Icc (r * uMin * ∑ k, I k) (r * uMax * ∑ k, I k),
@@ -957,7 +960,8 @@ private theorem piecewiseAction_eq {t : Fin (N + 1) → ℝ} (ht : StrictMono t)
       linarith [hτ.2, hτ'.1]
   · intro h; exact absurd (Finset.mem_univ k) h
 
-/- On one decision interval the S-equation `Ṡ = -c S g` gives `S b = S a e^{-c ∫ g}`. -/
+/- For `a < b`, `S` continuous on `[a, b]`, and `g` integrable on `[a, b]` and continuous on
+`(a, b)`: if `Ṡ = -c S g` on `(a, b)`, then `S b = S a e^{-c ∫_a^b g}`. -/
 private theorem susceptible_piece {S g : ℝ → ℝ} {a b c : ℝ} (hab : a < b)
     (hS : ContinuousOn S (Icc a b)) (hg : IntervalIntegrable g volume a b)
     (hgc : ContinuousOn g (Ioo a b)) (hd : ∀ τ ∈ Ioo a b, HasDerivAt S (-(c * S τ * g τ)) τ) :
@@ -1013,19 +1017,6 @@ private theorem susceptible_last {t : Fin (N + 1) → ℝ} (ht : StrictMono t) {
     congr 2
     ring
 
-private theorem integral_eq_sum_pieces {t : Fin (N + 1) → ℝ} {f : ℝ → ℝ}
-    (hf : ∀ k : Fin N, IntervalIntegrable f volume (t k.castSucc) (t k.succ)) :
-    ∀ j : Fin (N + 1), IntervalIntegrable f volume (t 0) (t j) ∧
-      ∫ τ in t 0..t j, f τ =
-        ∑ k : Fin N, if (k : ℕ) < j then ∫ τ in t k.castSucc..t k.succ, f τ else 0 := by
-  intro j
-  induction j using Fin.induction with
-  | zero => simp
-  | succ j ih =>
-    refine ⟨ih.1.trans (hf j), ?_⟩
-    rw [← intervalIntegral.integral_add_adjacent_intervals ih.1 (hf j), ih.2, Fin.val_succ,
-      Fin.val_castSucc, sum_lt_succ (fun k => ∫ τ in t k.castSucc..t k.succ, f τ) j]
-
 private theorem integral_piecewiseAction_mul {t : Fin (N + 1) → ℝ} (ht : StrictMono t)
     (u : Fin N → ℝ) {h : ℝ → ℝ}
     (hh : ∀ k : Fin N, IntervalIntegrable h volume (t k.castSucc) (t k.succ)) :
@@ -1042,9 +1033,23 @@ private theorem integral_piecewiseAction_mul {t : Fin (N + 1) → ℝ} (ht : Str
     exact IntegrableOn.congr_fun
       (((intervalIntegrable_iff_integrableOn_Ioo_of_le (hle k)).1 (hh k)).const_mul (u k))
       (hEq k).symm measurableSet_Ioo
-  rw [(integral_eq_sum_pieces hint (Fin.last N)).2]
+  -- Mathlib's sum over adjacent intervals, indexed by `ℕ`
+  let a : ℕ → ℝ := fun k => if h : k < N + 1 then t ⟨k, h⟩ else 0
+  have ha : ∀ k : Fin (N + 1), a k = t k := fun k => by
+    simp only [a]
+    split_ifs with hk
+    · rfl
+    · exact absurd k.is_lt hk
+  have hsum := intervalIntegral.sum_integral_adjacent_intervals (μ := volume)
+    (f := fun τ => piecewiseAction t u τ * h τ) (a := a) (n := N) fun k hk => by
+      simpa only [← ha, Fin.val_castSucc, Fin.val_succ] using hint ⟨k, hk⟩
+  rw [← Fin.sum_univ_eq_sum_range (fun k => ∫ x in a k..a (k + 1),
+    piecewiseAction t u x * h x)] at hsum
+  have hsum' : ∫ τ in t 0..t (Fin.last N), piecewiseAction t u τ * h τ =
+      ∑ k : Fin N, ∫ τ in t k.castSucc..t k.succ, piecewiseAction t u τ * h τ := by
+    simpa only [← ha, Fin.val_castSucc, Fin.val_succ, Fin.val_zero, Fin.val_last] using hsum.symm
+  rw [hsum']
   refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [Fin.val_last, Fin.is_lt, ite_true]
   rw [intervalIntegral.integral_congr_Ioo_of_le (hle k) (hEq k),
     intervalIntegral.integral_const_mul]
 
@@ -1086,8 +1091,10 @@ the intervals as data: `I k = I^f_k > 0` and `ubar k = ū_k`. Write `U = [uMin, 
 
 The hypothesis of (1), (4), (5) and the comparability is needed: for `b = 0`, `uMin < uMax` and
 some `ubar k = 0`, `J̃_b` does not depend on `u k`, so changing the `k`-th entry of a minimizer
-within `[uMin, uMax]` gives another minimizer. In the source's model `κ > 0` and `u_m > 0`, so
-every `ū_k > 0`; this gives that hypothesis and the hypothesis of the antitone clause of (3).
+within `[uMin, uMax]` gives another minimizer, and (1), (4) and (5) fail; with two such periods
+`j ≠ k`, the minimizers that play `uMin` at `j` and `uMax` at `k`, and the reverse, are not
+comparable. In the source's model `κ > 0` and `u_m > 0`, so every `ū_k > 0`; this gives that
+hypothesis and the hypothesis of the antitone clause of (3).
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
 (2022), 214–236: Equations (1), (6) and (7), Assumption 2 and the remark before Equation (8) for
@@ -1123,7 +1130,7 @@ theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → 
           s * ∫ τ in t 0..t (Fin.last N), piecewiseAction t v τ * ubarF τ)
           (actionSet uMin uMax) u ↔
         IsMinOn (auxCost r (S₀ * G / s) I ubar) (actionSet uMin uMax) u) ∧
-    -- (1) every optimal action is bang-bang
+    -- (1) bang-bang optimal actions, under the hypotheses that follow
     (∀ b, 0 ≤ b → (0 < b ∨ ∀ k, ubar k ≠ 0) → ∀ u ∈ actionSet uMin uMax,
       IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u → ∀ k, u k = uMin ∨ u k = uMax) ∧
     -- (2) the reduction to the exposure problem
@@ -1146,11 +1153,11 @@ theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → 
       ∃ p ≤ N, ∃ a : Fin (p + 1) → ℝ, Monotone a ∧ a 0 = r * uMin * ∑ k, I k ∧
         a (Fin.last p) = r * uMax * ∑ k, I k ∧
         ∀ j : Fin p, ∃ α β : ℝ, ∀ A ∈ Icc (a j.castSucc) (a j.succ), φ A = α * A + β) ∧
-    -- (4) at most `N + 1` optimal actions
+    -- (4) the number of optimal actions, under the hypotheses that follow
     (∀ b, 0 ≤ b → (0 < b ∨ ∀ k, ubar k ≠ 0) →
       {u | u ∈ actionSet uMin uMax ∧ IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u}.encard
         ≤ N + 1) ∧
-    -- (5) the threshold structure
+    -- (5) the threshold structure, under the hypotheses that follow
     (∀ b, 0 ≤ b → (0 < b ∨ ∀ k, ubar k ≠ 0) → ∀ u ∈ actionSet uMin uMax,
       IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u →
       ∃ lam : ℝ, ∀ k, (ubar k / I k ≤ lam → u k = uMin) ∧ (lam < ubar k / I k → u k = uMax)) ∧
@@ -1281,12 +1288,14 @@ theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → 
       rcases lt_or_ge 0 (ubar k) with hū | hū
       · have : u₁ k = uMax := by
           by_contra hne
-          exact absurd (isMinOn_iff.1 hmin₁ _ (update_mem_actionSet hu₁ k (right_mem_Icc.2 hu)))
+          exact absurd (isMinOn_iff.1 hmin₁ (Function.update u₁ k uMax)
+              ((Set.update_mem_pi_iff_of_mem hu₁).2 fun _ => right_mem_Icc.2 hu))
             (not_le.2 (auxCost_zero_update_uMax_lt (lt_of_le_of_ne hk₁.2 hne) hū))
         rw [this]; exact hk₂.2
       · have : u₂ k = uMin := by
           by_contra hne
-          exact absurd (isMinOn_iff.1 hmin₂ _ (update_mem_actionSet hu₂ k (left_mem_Icc.2 hu)))
+          exact absurd (isMinOn_iff.1 hmin₂ (Function.update u₂ k uMin)
+              ((Set.update_mem_pi_iff_of_mem hu₂).2 fun _ => left_mem_Icc.2 hu))
             (not_le.2 (auxCost_update_uMin_lt hr hI hb₁₂ (lt_of_le_of_ne hk₂.1 (Ne.symm hne)) hū))
         rw [this]; exact hk₁.1
   · -- Proposition 2 for `b₁ = b₂`
