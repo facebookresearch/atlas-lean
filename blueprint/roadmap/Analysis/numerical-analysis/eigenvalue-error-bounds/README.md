@@ -39,7 +39,6 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 
 ## Spectral projectors of a square matrix
 
-- [Spectral projectors of a complex square matrix](spectral-projectors-2.md)
 
 ## Related topics
 
