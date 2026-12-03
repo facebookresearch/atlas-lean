@@ -310,6 +310,20 @@ move its annotation to the new subject's links file, which `autoform move` does
 not do. A move into a card inside the page's topic leaves the taxonomy as it is;
 record it in the PR's fragment of the move ledger instead ([Cards](#cards)).
 
+To regroup an overfull folder, `scripts/regroup_folder.py` takes these steps
+for a whole group of entries: `nest FOLDER ENTRY... --title TITLE` moves the
+entries named into a new folder below FOLDER, `parts FOLDER` splits all its
+entries into `part-NN/` folders as `generate_wiki.py` lays out parts, and
+`by-module FOLDER` gives each Lean module with two or more of a topic folder's
+pages a folder of its own. It moves each entry with `autoform move`, writes the
+new folder pages and their rows, lists the moved entries on the new page in
+the order FOLDER listed them, writes the PR's fragment of the move ledger with
+a row for every page and folder that moves, makes a folder nested in a field a
+subfield in `scripts/taxonomy.json` and moves the placements of the topics it
+takes there, then runs `card_moves.py check` and `autoform check`; `--dry-run`
+prints the moves and the ledger rows and writes nothing. What to group and the
+new folder's title stay the editor's choice.
+
 #### Expanding a node
 
 1. Add the new pages beside the node and list them on the folder page. Move
