@@ -164,30 +164,6 @@ public theorem_wanted alternating_binomial_sum_fib_cube_mul_gibonacci
       (25 : ℝ) ^ n * ((Int.fib (2 * n + k + 1) : ℝ) ^ 3 * G (2 * n + r + 1) -
         (Int.fib (2 * n + k) : ℝ) ^ 3 * G (2 * n + r))
 
-/-- **Hoggatt–Bicknell-type binomial sum of four gibonacci sequences.** Let
-$E, G, H, I : \mathbb{Z} \to \mathbb{R}$ satisfy $E_{j+2} = E_{j+1} + E_j$ for every integer $j$,
-and likewise $G$, $H$ and $I$. Then for every natural number $n$ and all integers $k$, $r$, $s$
-and $t$,
-$$
-\sum_{j=0}^{4n+1} (-1)^{j+1} \binom{4n+1}{j} E_{j+k} G_{j+r} H_{j+s} I_{j+t}
-= 25^n \left(E_{2n+k+1} G_{2n+r+1} H_{2n+s+1} I_{2n+t+1} -
-E_{2n+k} G_{2n+r} H_{2n+s} I_{2n+t}\right).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 32
-(`jis-2024-24.6.2-prop-32`). -/
-public theorem_wanted alternating_binomial_sum_four_gibonacci_product
-    (E G H I : ℤ → ℝ) (hE : ∀ j : ℤ, E (j + 2) = E (j + 1) + E j)
-    (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j)
-    (hI : ∀ j : ℤ, I (j + 2) = I (j + 1) + I j) (n : ℕ) (k r s t : ℤ) :
-    ∑ j ∈ Finset.range (4 * n + 2), -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) *
-        E (j + k) * G (j + r) * H (j + s) * I (j + t) =
-      (25 : ℝ) ^ n *
-        (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
-          E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
-
 /-- **Real part of the derivative of the generalized Fibonacci function at integers.** Let $p$
 be a real number and let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for
 every integer $j$. Put $\delta = \sqrt{p^2 + 4}$, $\sigma = (p + \delta)/2$,
