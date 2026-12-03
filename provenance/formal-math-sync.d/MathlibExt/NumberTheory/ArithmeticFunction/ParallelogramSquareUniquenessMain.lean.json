@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/ParallelogramSquareUniquenessMain.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9ec037f941da9600dedb9726f0174a0d7bfc6791abd0d93c4a21739c17cddc72", "rationale": "Prove Park’s Theorem 1 from the small-value equations and prime-power induction, retaining the statement and docstring from ParallelogramSquareUniquenessWanted.lean. Also: Use the public smooth_eq_sq lemma through an ordinary import and replace import-sensitive algebra search with exact linear combinations. Also: Prove the existing parallelogram_multiplicative_prime_pow statement (Park, Theorem 4) using the odd-prime-power induction and reuse it in Theorem 1. Also: Prove `parallelogram_multiplicative_two_pow` (Park, Theorem 3) in the existing module, preserving the wanted statement and docstring. Also: Document Park’s powers-of-two result in the module overview. Also: Prove Park's Theorem 2, deriving the small-value split and using mixed-parity parallelogram identities to induct on odd arguments. Preserve the original name, statement, and docstring."}
+  ]
+}

@@ -5,12 +5,12 @@ Under the standard neutral model with an outgroup, a [general linear neutrality 
 ## Depends on
 
 - [General linear neutrality tests and weight-consistent scaling](../linear-and-optimal-neutrality-tests/general-linear-neutrality-tests-and-weight-consistent-scaling.md)
-- [Achaz's weighted estimator of $\theta$](../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/theta-weighted.md)
-- [Achaz's estimator is unbiased under Kingman's coalescent](../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/integral-theta-weighted-kingman.md)
-- [Variance of a weighted SFS estimator](../../coalescent-theory/covariances-of-the-site-frequency-spectrum/variance-theta-weighted-kingman.md)
-- [Fay and Wu's $\theta_H$](../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/theta-h.md)
-- [Fay and Wu's H statistic](../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/fay-wu-h.md)
-- [Fay and Wu's H has mean zero at constant size](../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/integral-fay-wu-h.md)
+- [Achaz's weighted estimator of $\theta$](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/theta-weighted.md)
+- [Achaz's estimator is unbiased under Kingman's coalescent](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/integral-theta-weighted-kingman.md)
+- [Variance of a weighted SFS estimator](../../coalescent-theory/site-frequency-spectrum/covariances-of-the-site-frequency-spectrum/variance-theta-weighted-kingman.md)
+- [Fay and Wu's $\theta_H$](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/theta-h.md)
+- [Fay and Wu's H statistic](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/fay-wu-h.md)
+- [Fay and Wu's H has mean zero at constant size](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/integral-fay-wu-h.md)
 
 ## Expansion
 

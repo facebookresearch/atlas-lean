@@ -3,6 +3,7 @@
 Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit conjecture), Zassenhaus conjectures, augmentation and dimension subgroups, Ore conditions, Jordan decomposition, projective modules over group rings.
 
 - [Augmentation ideals of group rings](augmentation-ideals-of-group-rings/README.md)
+- [Class sums and the center of a finite group algebra](class-sums-and-the-center-of-a-finite-group-alge/README.md)
 - [Dimension subgroups](dimension-subgroups/README.md)
 - [Faithful irreducible representations of soluble groups](faithful-irreducible-representations-of-soluble/README.md)
 - [Group-ring powers in fields](group-ring-powers-in-fields/README.md)
