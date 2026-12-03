@@ -20,8 +20,10 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPZero
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetGapConditions
 public import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourOneRegularGap
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetTwoExceptionalGaps
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualOuterSumEq
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFibonacciGrowth
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourUnequalOuterGaps
 
 /-!
 # Restricted signed sumsets (statements)
@@ -278,63 +280,6 @@ public theorem_wanted card_restrictedSignedSumset_four_ge_of_one_exceptional_gap
     (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hgaps : (Finset.univ.filter fun i : Fin 4 =>
       a i.succ - a i.castSucc ≠ 2 * a 0).card = 1) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
-
-/-- **Restricted signed fourfold sumsets when exactly two gaps differ from twice the least
-element.** Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let
-$A = \{a_1, \ldots, a_5\}$ and let $4^{\wedge}_{\pm} A$ be the restricted signed sumset of $A$. If
-exactly two of the four gaps $a_{i+1} - a_i$ ($1 \le i \le 4$) differ from $2a_1$, then
-$|4^{\wedge}_{\pm} A| \ge 26$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 4. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge_of_two_exceptional_gaps
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
-    (hgaps : (Finset.univ.filter fun i : Fin 4 =>
-      a i.succ - a i.castSucc ≠ 2 * a 0).card = 2) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
-
-
-/-- **Restricted signed fourfold sumsets when no gap equals twice the least element and the first
-and third gaps differ.** Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let
-$A = \{a_1, \ldots, a_5\}$ and let $4^{\wedge}_{\pm} A$ be the restricted signed sumset of $A$. If
-none of the four gaps $a_{i+1} - a_i$ ($1 \le i \le 4$) equals $2a_1$ and
-$a_4 - a_3 \ne a_2 - a_1$, then $|4^{\wedge}_{\pm} A| \ge 26$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 6. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge_of_unequal_outer_gaps
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
-    (hnone : ∀ i : Fin 4, a i.succ - a i.castSucc ≠ 2 * a 0)
-    (hneq : a 3 - a 2 ≠ a 1 - a 0) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
-
-/-- **Restricted signed fourfold sumsets when no gap equals twice the least element, the first and
-third gaps agree, and the last two gaps do not sum to twice the least element.** Let
-$a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \ldots, a_5\}$ and let
-$4^{\wedge}_{\pm} A$ be the restricted signed sumset of $A$. If none of the four gaps
-$a_{i+1} - a_i$ ($1 \le i \le 4$) equals $2a_1$, $a_4 - a_3 = a_2 - a_1$ and
-$a_5 - a_3 \ne 2a_1$, then $|4^{\wedge}_{\pm} A| \ge 26$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 7. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_ne
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
-    (hnone : ∀ i : Fin 4, a i.succ - a i.castSucc ≠ 2 * a 0)
-    (heq : a 3 - a 2 = a 1 - a 0) (hneq : a 4 - a 2 ≠ 2 * a 0) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
-
-
-/-- **Restricted signed 4-fold sumsets when no gap equals twice the minimum.** Let
-$a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \dots, a_5\}$, and
-write $4^{\wedge}_{\pm} A$ for the restricted signed 4-fold sumset of $A$. If
-$a_{i+1} - a_i \ne 2a_1$ for every $i \in \{1, 2, 3, 4\}$, then $|4^{\wedge}_{\pm} A| \ge 26$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 9. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge_of_no_regular_gap
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
-    (hnone : ∀ i : Fin 4, a i.succ - a i.castSucc ≠ 2 * a 0) :
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
 
 end

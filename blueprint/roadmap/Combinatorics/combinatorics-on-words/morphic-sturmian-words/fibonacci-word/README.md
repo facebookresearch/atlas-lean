@@ -1,5 +1,6 @@
 # Fibonacci word
 
+- [The second and third upper Wythoff unsum palindromes](upper-wythoff-unsum-palindrome-two-three.md)
 - [Fibonacci substitution](fib-subst.md)
 - [Fibonacci morphism](fib-morph.md)
 - [Finite Fibonacci words](fib-word.md)
@@ -14,6 +15,7 @@
 - [Letters of the finite Fibonacci words stabilize](fib-word-get-d-eq.md)
 - [The finite Fibonacci word of index $n + 2$ has more than $n$ letters](fib-inf-bound.md)
 - [Finite Fibonacci words agree with the infinite Fibonacci word](fib-inf-agrees.md)
+- [Fourth finite Fibonacci word](fib-word-four.md)
 - [Recurrence for the finite Fibonacci words](fib-word-add-two.md)
 - [Concatenating the finite Fibonacci words](fib-word-factorization.md)
 - [Finite Fibonacci words are prefixes of the infinite Fibonacci word](fib-word-eq-of-fn-fib-inf.md)

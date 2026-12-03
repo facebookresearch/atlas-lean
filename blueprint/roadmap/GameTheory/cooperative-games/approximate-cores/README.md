@@ -6,3 +6,6 @@
 - [Cooperative facility location game](cooperative-facility-location-game.md)
 - [The best approximate-core factor equals the integrality gap of the cover LP](the-best-approximate-core-factor-equals-the-integrality-gap-of-the-cover-lp.md)
 - [The Shapley value can lie outside a nonempty core](the-shapley-value-can-lie-outside-a-nonempty-core.md)
+- [A partition gives balanced coalition weights](is-balanced-weights-indicator.md)
+- [The `1`-core is the ordinary core](is-gamma-core-one-iff-is-core-allocation.md)
+- [Game balancedness can be checked on families with zero empty weight](is-balanced-iff-forall-is-balanced-weigh.md)

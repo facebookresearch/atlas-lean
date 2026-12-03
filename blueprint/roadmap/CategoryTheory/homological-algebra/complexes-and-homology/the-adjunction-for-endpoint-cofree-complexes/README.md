@@ -1,0 +1,16 @@
+# The adjunction for endpoint cofree complexes
+
+- [Endpoint Cofree Functor](endpoint-cofree-functor.md)
+- [Endpoint Cofree Adjunction](endpoint-cofree-adjunction.md)
+- [Endpoint Cofree Adjunction hom Equiv](endpoint-cofree-adjunction-hom-equiv.md)
+- [Endpoint Cofree Adjunction hom Equiv apply](endpoint-cofree-adjunction-hom-equiv-app.md)
+- [Endpoint Cofree Adjunction hom Equiv symm apply](endpoint-cofree-adjunction-hom-equiv-sym.md)
+- [Endpoint Cofree Unit](endpoint-cofree-unit.md)
+- [Endpoint Cofree Counit](endpoint-cofree-counit.md)
+- [Endpoint Cofree Unit app](endpoint-cofree-unit-app.md)
+- [Endpoint Cofree Unit fst](endpoint-cofree-unit-fst.md)
+- [Endpoint Cofree Unit snd of rel](endpoint-cofree-unit-snd-of-rel.md)
+- [Endpoint Cofree Unit snd of no next](endpoint-cofree-unit-snd-of-no-next.md)
+- [Endpoint Cofree Unit mono](endpoint-cofree-unit-mono.md)
+- [Endpoint Cofree Counit app](endpoint-cofree-counit-app.md)
+- [Endpoint Cofree Functor map fst](endpoint-cofree-functor-map-fst.md)

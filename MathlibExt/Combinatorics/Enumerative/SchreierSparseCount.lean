@@ -35,11 +35,15 @@ partitions of the integers `0` through `n - 1` into distinct parts at least `ℓ
 Adding `ℓ` to each positive, strictly increasing gap gives the parts; the maximum
 determines the starting point for reconstructing the set.
 
+For `n ≥ 1` and `ℓ ≥ 1`, the sparse `ℓ`-strong Schreier sets with maximum `n` match the partitions
+of `n - 1` with no part from `2` through `ℓ`. Transferring `ℓ - 1` units from the padding into
+each gap makes every non-one part exceed `ℓ`.
+
 ## References
 
 * Kevin Beanland and Hùng Việt Chu, *On Schreier-Type Sets, Partitions, and Compositions*,
   Journal of Integer Sequences 27 (2024), Article 24.4.4, pp. 1–13, Proposition 2, p. 2,
-  Corollaries 3, 12 and 13, and Theorem 6, identity (4), p. 4.
+  Corollaries 3, 12 and 13, and Theorems 6 and 7, identities (4) and (5), p. 4.
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Beanland/bean4.pdf>
 
 The proof with prescribed minimum restricts this module's bijections
@@ -1203,5 +1207,325 @@ theorem stronglySparseStrongCount_eq_sum (n l : ℕ)
       · change (points (n - (S.sort.map (· - l)).sum) (S.sort.map (· - l))).toFinset = A
         rw [hback, hstart, hset]
 
+/-! ### Sparse strong Schreier sets and partitions avoiding small parts -/
+
+/-- **Number of sparse strong Schreier sets with maximum $n$.** For natural numbers $n$ and
+$\ell$, $|A_{n,\ell}|$ is the number of sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ that
+are sparse and $\ell$-strong Schreier. -/
+def sparseStrongCount (n l : ℕ) : ℕ :=
+  ((Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧
+    IsSparse A ∧ IsStrongSchreier l A)).card
+
+/-- **Partitions avoiding parts from 2 up to a bound.** For natural numbers $n$ and $\ell$,
+$|G_{n,\ell}|$ is the number of partitions of $n$ none of whose parts lies in
+$\{2, \dots, \ell\}$. -/
+def partitionNoSmallPartCount (n l : ℕ) : ℕ :=
+  (Nat.Partition.restricted n (fun x => ¬ (2 ≤ x ∧ x ≤ l))).card
+
+private theorem shiftGap_up_down (t : ℕ) (xs : List ℕ) :
+    ((xs.map (· + t)).map (· - t)) = xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp only [List.map_cons, Nat.add_sub_cancel, ih]
+
+private theorem GapData.eq_of_ones_gaps {u : ℕ} {c d : GapData u}
+    (hk : c.ones = d.ones) (hg : c.gaps = d.gaps) : c = d := by
+  cases c
+  cases d
+  simp_all
+
+-- Transfer t units from the padding into every gap. The ordinary partition
+-- bijection adds one more unit, so the resulting non-one parts exceed t + 1.
+private def GapData.shiftOut {u : ℕ} (t : ℕ)
+    (c : {v : GapData u // t * v.gaps.length ≤ v.ones}) :
+    {v : GapData u // ∀ d ∈ v.gaps, t < d} := by
+  refine ⟨⟨c.val.ones - t * c.val.gaps.length, c.val.gaps.map (· + t), ?_, ?_, ?_⟩, ?_⟩
+  · intro x hx
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+    have := c.val.positive d hd
+    omega
+  · exact c.val.ordered.map (· + t) (fun _ _ h => Nat.add_le_add_right h t)
+  · simp only [List.length_map, sum_map_add]
+    have := c.property
+    have := c.val.total
+    omega
+  · intro x hx
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+    have := c.val.positive d hd
+    omega
+
+private def GapData.shiftIn {u : ℕ} (t : ℕ)
+    (c : {v : GapData u // ∀ d ∈ v.gaps, t < d}) :
+    {v : GapData u // t * v.gaps.length ≤ v.ones} := by
+  have hsum := sum_map_add t (c.val.gaps.map (· - t))
+  rw [unshift_parts (fun x hx => Nat.add_one_le_of_lt (c.property x hx)), List.length_map] at hsum
+  refine ⟨⟨c.val.ones + t * c.val.gaps.length, c.val.gaps.map (· - t), ?_, ?_, ?_⟩, ?_⟩
+  · intro x hx
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+    exact Nat.sub_pos_of_lt (c.property d hd)
+  · exact c.val.ordered.map (· - t) (fun _ _ h => Nat.sub_le_sub_right h t)
+  · simp only [List.length_map]
+    have := c.val.total
+    omega
+  · change t * (c.val.gaps.map (· - t)).length ≤ c.val.ones + t * c.val.gaps.length
+    simp
+
+private def GapData.shiftEquiv (u t : ℕ) :
+    {v : GapData u // t * v.gaps.length ≤ v.ones} ≃
+      {v : GapData u // ∀ d ∈ v.gaps, t < d} where
+  toFun := GapData.shiftOut t
+  invFun := GapData.shiftIn t
+  left_inv c := by
+    apply Subtype.ext
+    apply GapData.eq_of_ones_gaps
+    · change (c.val.ones - t * c.val.gaps.length) +
+          t * (c.val.gaps.map (· + t)).length = c.val.ones
+      simpa only [List.length_map] using Nat.sub_add_cancel c.property
+    · exact shiftGap_up_down t c.val.gaps
+  right_inv c := by
+    apply Subtype.ext
+    apply GapData.eq_of_ones_gaps
+    · change (c.val.ones + t * c.val.gaps.length) -
+          t * (c.val.gaps.map (· - t)).length = c.val.ones
+      simp
+    · exact unshift_parts (fun x hx => Nat.add_one_le_of_lt (c.property x hx))
+
+private theorem GapData.noSmall_iff {u t : ℕ} (c : GapData u) :
+    c.toPartition ∈ Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1)) ↔
+      ∀ d ∈ c.gaps, t < d := by
+  classical
+  simp only [Nat.Partition.restricted, Finset.mem_filter, Finset.mem_univ, true_and]
+  change (∀ x ∈ partList c.ones c.gaps, ¬ (2 ≤ x ∧ x ≤ t + 1)) ↔ _
+  constructor
+  · intro h d hd
+    have hpos := c.positive d hd
+    have hpart : d.succ ∈ partList c.ones c.gaps :=
+      List.mem_append.mpr (.inr (List.mem_map.mpr ⟨d, hd, rfl⟩))
+    have := h _ hpart
+    omega
+  · intro h x hx
+    rcases List.mem_append.mp hx with hx | hx
+    · have := List.eq_of_mem_replicate hx
+      omega
+    · obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+      have := h d hd
+      omega
+
+private abbrev strongFamily (n l : ℕ) :=
+  (Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧ IsSparse A ∧ IsStrongSchreier l A)
+
+private theorem partitionPart_le_of_mem_sort {i l : ℕ} {P : Nat.Partition i}
+    (hP : P ∈ Nat.Partition.restricted i (fun x => l + 1 ≤ x)) {x : ℕ}
+    (hx : x ∈ P.parts.sort) : l + 1 ≤ x :=
+  (Finset.mem_filter.mp hP).2 x ((Multiset.mem_sort _).mp hx)
+
+private theorem partitionGaps_pos {i l : ℕ} {P : Nat.Partition i}
+    (hP : P ∈ Nat.Partition.restricted i (fun x => l + 1 ≤ x)) :
+    ∀ d ∈ P.parts.sort.map (· - l), 0 < d := by
+  intro d hd
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hd
+  have := partitionPart_le_of_mem_sort hP hx
+  omega
+
+-- For a partition of `i < n` whose parts are at least `l + 1`, subtracting `l` from each sorted
+-- part gives the gaps of a set ending at `n`.
+private def partitionPoints (n l : ℕ) {i : ℕ} (P : Nat.Partition i) : List ℕ :=
+  let ds := P.parts.sort.map (· - l)
+  points (n - ds.sum) ds
+
+/-- **Sparse strong Schreier sets as a sum of partition counts.** For every integer $n \ge 1$
+ and every natural number $\ell$, the number of sparse $\ell$-strong Schreier sets
+$A \subseteq \{1, \dots, n\}$ with $n \in A$ equals $\sum_{i=0}^{n-1} |E_{i,\ell+1}|$, where
+$|E_{i,\ell+1}|$ is the number of partitions of $i$ into parts that are all at least $\ell + 1$.
+
+The bijection adds $\ell$ to each consecutive gap. It retains repeated gaps as repeated
+parts, and the singleton $\{n\}$ gives the empty partition.
+
+Source: Kevin Beanland and Hùng Việt Chu, *On Schreier-Type Sets, Partitions, and Compositions*,
+Journal of Integer Sequences 27 (2024), Article 24.4.4, Theorem 6, equation (3). -/
+theorem sparseStrongCount_eq_sum (n l : ℕ) (hn : 1 ≤ n) :
+    sparseStrongCount n l =
+      ∑ i ∈ Finset.range n, partitionMinPartCount i (l + 1) := by
+  classical
+  change (strongFamily n l).card =
+    ∑ i ∈ Finset.range n, (Nat.Partition.restricted i (fun x => l + 1 ≤ x)).card
+  rw [← Finset.card_sigma]
+  symm
+  refine Finset.card_bij (fun p _ => (partitionPoints n l p.2).toFinset) ?_ ?_ ?_
+  · rintro ⟨i, P⟩ hP
+    obtain ⟨hi, hp⟩ := Finset.mem_sigma.mp hP
+    let ds := P.parts.sort.map (· - l)
+    have hshift : ds.map (· + l) = P.parts.sort :=
+      unshift_parts fun _ hx => partitionPart_le_of_mem_sort hp hx
+    have hsort : (↑P.parts.sort : Multiset ℕ) = P.parts := by simp
+    have hsum : P.parts.sort.sum = i := by
+      simpa only [Multiset.sum_coe] using (congrArg Multiset.sum hsort).trans P.parts_sum
+    have hmass : ds.sum + l * ds.length = i := by
+      rw [← sum_map_add, hshift, hsum]
+    have hi' : i < n := Finset.mem_range.mp hi
+    have hpos : ∀ d ∈ ds, 0 < d := partitionGaps_pos hp
+    have hord : ds.Pairwise (· ≤ ·) :=
+      (Multiset.pairwise_sort _ _).map _ (fun _ _ hab => Nat.sub_le_sub_right hab l)
+    let a := n - ds.sum
+    have ha : l * ds.length + 1 ≤ a := by dsimp [a]; omega
+    have hlast : a + ds.sum = n := by dsimp [a]; omega
+    have hcard : (points a ds).toFinset.card = ds.length + 1 := by
+      rw [List.toFinset_card_of_nodup (points_sorted a hpos).sortedLT.nodup]
+      simp [points]
+    change (points a ds).toFinset ∈ strongFamily n l
+    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_,
+      (points_sparse_iff a hpos).2 hord, ?_⟩
+    · intro x hx
+      obtain ⟨hxlo, hxhi⟩ := mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)
+      exact Finset.mem_Icc.mpr ⟨by omega, hxhi.trans_eq hlast⟩
+    · rw [← hlast, List.mem_toFinset]
+      exact (endpoints_mem a ds).2
+    · intro x hx
+      have := (mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)).1
+      rw [hcard, Nat.mul_succ]
+      omega
+  · rintro ⟨i, P⟩ hP ⟨j, Q⟩ hQ heq
+    obtain ⟨-, hp⟩ := Finset.mem_sigma.mp hP
+    obtain ⟨-, hq⟩ := Finset.mem_sigma.mp hQ
+    have sorted {k : ℕ} {R : Nat.Partition k}
+        (hr : R ∈ Nat.Partition.restricted k (fun x => l + 1 ≤ x)) :
+        (partitionPoints n l R).toFinset.sort = partitionPoints n l R := by
+      have hs := (points_sorted (n - (R.parts.sort.map (· - l)).sum)
+        (partitionGaps_pos hr)).sortedLT
+      exact (List.toFinset_sort _ hs.nodup).2 hs.sortedLE.pairwise
+    have hpoints := congrArg (fun A : Finset ℕ => A.sort) heq
+    change (partitionPoints n l P).toFinset.sort = (partitionPoints n l Q).toFinset.sort at hpoints
+    rw [sorted hp, sorted hq] at hpoints
+    have hg := congrArg (List.map (· + l)) (points_inj hpoints).2
+    rw [unshift_parts (fun _ => partitionPart_le_of_mem_sort hp),
+      unshift_parts (fun _ => partitionPart_le_of_mem_sort hq)] at hg
+    have hparts : P.parts = Q.parts := by
+      simpa using congrArg (fun xs : List ℕ => (xs : Multiset ℕ)) hg
+    have hij : i = j := P.parts_sum.symm.trans ((congrArg Multiset.sum hparts).trans Q.parts_sum)
+    subst j
+    obtain rfl : P = Q := Nat.Partition.ext hparts
+    rfl
+  · intro A hA
+    obtain ⟨hsub, hnA, hsp, hstrong⟩ := Finset.mem_filter.mp hA
+    have hs := A.sortedLT_sort.pairwise
+    cases he : A.sort with
+    | nil =>
+      have hm : n ∈ A.sort := (Finset.mem_sort _).mpr hnA
+      simp [he] at hm
+    | cons a t =>
+      rw [he] at hs
+      obtain ⟨ds, hpos, hds⟩ := exists_points a t hs
+      have hlist := hds.trans he.symm
+      have hset : (points a ds).toFinset = A := by simp [hlist]
+      have hlen : ds.length + 1 = A.card := by
+        simpa [points] using congrArg List.length hlist
+      have ha := hstrong a (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).1)
+      rw [← hlen, Nat.mul_succ] at ha
+      have hupper := (Finset.mem_Icc.mp (Finset.mem_powerset.mp hsub
+        (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).2))).2
+      have hlower := (mem_bounds (a := a) (ds := ds)
+        (List.mem_toFinset.mp (hset.symm ▸ hnA))).2
+      let ps := ds.map (· + l)
+      have hmass : ps.sum < n := by
+        have hle : ps.sum ≤ n - 1 := by
+          dsimp [ps]
+          rw [sum_map_add]
+          omega
+        exact hle.trans_lt (Nat.sub_lt hn (by decide))
+      let P : Nat.Partition ps.sum :=
+        { parts := ps
+          parts_pos := by
+            intro x hx
+            change x ∈ ps at hx
+            obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+            exact (hpos d hd).trans_le (Nat.le_add_right _ _)
+          parts_sum := Multiset.sum_coe _ }
+      have hps : ps.Pairwise (· ≤ ·) :=
+        ((points_sparse_iff a hpos).1 (hset.symm ▸ hsp)).map _
+          (fun _ _ h => Nat.add_le_add_right h _)
+      have hsort : P.parts.sort = ps := by
+        have hms : (↑P.parts.sort : Multiset ℕ) = (↑ps : Multiset ℕ) :=
+          Multiset.sort_eq P.parts (· ≤ ·)
+        exact (Multiset.coe_eq_coe.mp hms).eq_of_pairwise' (Multiset.pairwise_sort _ _) hps
+      have hback : P.parts.sort.map (· - l) = ds := by
+        simp [hsort, ps, List.map_map, Function.comp_def]
+      have hstart : n - ds.sum = a := by omega
+      refine ⟨⟨ps.sum, P⟩, Finset.mem_sigma.mpr ⟨Finset.mem_range.mpr hmass, ?_⟩, ?_⟩
+      · refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+        intro x hx
+        change x ∈ ps at hx
+        obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+        have := hpos d hd
+        omega
+      · change (partitionPoints n l P).toFinset = A
+        simpa [partitionPoints, hback, hstart] using hset
+
+private theorem strongFamily_sub {u t : ℕ} {F : Finset ℕ}
+    (hF : F ∈ strongFamily (u + 1) (t + 1)) : F ∈ family (u + 1) := by
+  obtain ⟨hsub, hmax, hsp, hstrong⟩ := Finset.mem_filter.mp hF
+  refine Finset.mem_filter.mpr ⟨hsub, ?_, hsp, hmax⟩
+  intro x hx
+  have h := hstrong x hx
+  have hc : 1 ≤ F.card := Finset.card_pos.mpr ⟨_, hmax⟩
+  have ht : t ≤ t * F.card := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left t hc
+  simp only [Nat.add_mul, Nat.one_mul] at h
+  omega
+
+private theorem GapData.strong_iff {u t : ℕ} (c : GapData u) :
+    c.toSet.val ∈ strongFamily (u + 1) (t + 1) ↔ t * c.gaps.length ≤ c.ones := by
+  have hcard : c.toSet.val.card = c.gaps.length + 1 := by
+    change (points c.start c.gaps).toFinset.card = _
+    rw [List.toFinset_card_of_nodup (points_sorted c.start c.positive).sortedLT.nodup]
+    simp [points]
+  have hmin : c.start ∈ c.toSet.val := List.mem_toFinset.mpr (endpoints_mem _ _).1
+  have hlow (x : ℕ) (hx : x ∈ c.toSet.val) : c.start ≤ x :=
+    (mem_bounds (List.mem_toFinset.mp hx)).1
+  have harith : (t + 1) * c.toSet.val.card + 1 ≤ c.start + (t + 1) ↔
+      t * c.gaps.length ≤ c.ones := by
+    simp only [hcard, GapData.start, Nat.mul_add, Nat.mul_one, Nat.add_mul, Nat.one_mul]
+    omega
+  have hbase := Finset.mem_filter.mp c.toSet.property
+  constructor
+  · intro h
+    exact harith.mp ((Finset.mem_filter.mp h).2.2.2 _ hmin)
+  · intro h
+    exact Finset.mem_filter.mpr ⟨hbase.1, hbase.2.2.2, hbase.2.2.1,
+      fun x hx => (harith.mpr h).trans (Nat.add_le_add_right (hlow x hx) _)⟩
+
+private noncomputable def GapData.strongSetEquiv (u t : ℕ) :
+    {v : GapData u // t * v.gaps.length ≤ v.ones} ≃ strongFamily (u + 1) (t + 1) :=
+  ((Equiv.ofBijective _ (GapData.toSet_bijective u)).subtypeEquiv
+    (q := fun F => F.val ∈ strongFamily (u + 1) (t + 1))
+    (fun c => (GapData.strong_iff (t := t) c).symm)).trans
+    (Equiv.subtypeSubtypeEquivSubtype strongFamily_sub)
+
+private noncomputable def GapData.noSmallEquiv (u t : ℕ) :
+    {v : GapData u // ∀ d ∈ v.gaps, t < d} ≃
+      (Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1))) :=
+  (Equiv.ofBijective _ (GapData.toPartition_bijective u)).subtypeEquiv
+    fun c => (GapData.noSmall_iff (t := t) c).symm
+
+/-- **Sparse strong Schreier sets and partitions avoiding small parts.** For all integers
+$n \ge 1$ and $\ell \ge 1$, the number of sparse $\ell$-strong Schreier sets
+$A \subseteq \{1, \dots, n\}$ with $n \in A$ equals the number of partitions of $n - 1$ with no
+part in $\{2, \dots, \ell\}$.
+
+The identity fails at $\ell = 0$; the paper's $\mathbb{N}$ is the positive integers.
+
+Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
+Sets, Partitions, and Compositions", Theorem 7. -/
+theorem sparseStrongCount_eq_noSmall (n l : ℕ) (hn : 1 ≤ n)
+    (hl : 1 ≤ l) :
+    sparseStrongCount n l = partitionNoSmallPartCount (n - 1) l := by
+  obtain _ | u := n
+  · omega
+  obtain _ | t := l
+  · omega
+  let A := strongFamily (u + 1) (t + 1)
+  let B := Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1))
+  change A.card = B.card
+  rw [← Fintype.card_coe A, ← Fintype.card_coe B]
+  exact Fintype.card_congr (((GapData.strongSetEquiv u t).symm.trans
+    (GapData.shiftEquiv u t)).trans (GapData.noSmallEquiv u t))
 
 end MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
