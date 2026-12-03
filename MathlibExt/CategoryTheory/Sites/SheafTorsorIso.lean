@@ -93,9 +93,10 @@ private noncomputable def ofSection [J.HasSheafCompose (forget (ModuleCat.{w} R)
   comm U p m := (T.act_add U (s.1 U) (show M.obj.obj U from p) m)
 
 /-- **A torsor is trivial exactly when it has a global section.** Let `M` be a sheaf of
-`R`-modules on a site. An `M`-torsor `T` is isomorphic to the trivial torsor `M` if and only if its
-sheaf of sets has a global section: a family of sections over all objects compatible with the
-restriction maps.
+`R`-modules on a site on which sheaves of `R`-modules stay sheaves after forgetting to sets
+(`J.HasSheafCompose (forget (ModuleCat R))`), so that the trivial torsor `M` is defined. An
+`M`-torsor `T` is isomorphic to the trivial torsor `M` if and only if its sheaf of sets has a global
+section: a family of sections over all objects compatible with the restriction maps.
 
 Source: the Stacks Project, Lemma 21.4.2 (Tag 03AI). -/
 theorem nonempty_iso_trivial_iff [J.HasSheafCompose (forget (ModuleCat.{w} R))]
