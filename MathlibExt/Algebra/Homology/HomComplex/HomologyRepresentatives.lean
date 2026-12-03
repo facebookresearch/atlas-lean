@@ -12,11 +12,10 @@ module
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Mathlib.CategoryTheory.Abelian.Injective.Ext
 public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
 public import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
-public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
-public import MathlibExt.CategoryTheory.Preadditive.HomCongr
+public import Mathlib.CategoryTheory.Linear.Basic
+public import MathlibExt.Algebra.Homology.HomComplex.Map
 
 /-!
 # Hom-complex classes, shifts and triangle representatives
@@ -66,30 +65,21 @@ f at source degree zero, namely fromSingleMk f. -/
       (ConcreteCategory.hom ((mappedComplexIsoHomSingle Z K).hom.f n)) f =
       CochainComplex.HomComplex.Cochain.fromSingleMk f (zero_add n) := rfl
 
-/-- Let C be abelian, Z an object and g : K → L a map of integer cochain complexes. Postcomposition
-gives a cochain map HomComplex(Z[0],K) → HomComplex(Z[0],L). In degree n it sends a homogeneous
-cochain θ to the composite of θ with the degree-zero cochain associated to g. -/
-def homComplexPostcompSingle (Z : C) {K L : CochainComplex C ℤ} (g : K ⟶ L) :
-    CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K ⟶
-      CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) L where
-  f n := AddCommGrpCat.ofHom {
-    toFun := fun z => z.comp (CochainComplex.HomComplex.Cochain.ofHom g) (add_zero n)
-    map_zero' := by simp
-    map_add' := fun z z' => CochainComplex.HomComplex.Cochain.add_comp z z'
-      (CochainComplex.HomComplex.Cochain.ofHom g) (add_zero n) }
-  comm' i j hij := by
-    ext z
-    exact CochainComplex.HomComplex.δ_comp_ofHom z g j
-
 /-- Let C be abelian, Z an object and g : K → L a cochain map. If e_K : F_Z(K) ≅ HomComplex(Z[0],K)
 and e_L are the canonical comparisons, then F_Z(g) ≫ e_L.hom = e_K.hom ≫
-homComplexPostcompSingle(Z,g). -/
+HomComplex.map(𝟙 Z[0],g). -/
 theorem mappedComplexIsoHomSingle_naturality (Z : C)
     {K L : CochainComplex C ℤ} (g : K ⟶ L) :
     ((preadditiveCoyoneda.obj (op Z)).mapHomologicalComplex (.up ℤ)).map g ≫
         (mappedComplexIsoHomSingle Z L).hom =
-      (mappedComplexIsoHomSingle Z K).hom ≫ homComplexPostcompSingle Z g := by
+      (mappedComplexIsoHomSingle Z K).hom ≫
+        CochainComplex.HomComplex.map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) g := by
   ext n f
+  change CochainComplex.HomComplex.Cochain.fromSingleMk (f ≫ g.f n) (zero_add n) =
+    ((CochainComplex.HomComplex.Cochain.ofHom (𝟙 ((CochainComplex.singleFunctor C 0).obj Z))).comp
+      (CochainComplex.HomComplex.Cochain.fromSingleMk f (zero_add n)) (zero_add n)).comp
+        (CochainComplex.HomComplex.Cochain.ofHom g) (add_zero n)
+  rw [CochainComplex.HomComplex.Cochain.id_comp]
   exact CochainComplex.HomComplex.Cochain.fromSingleMk_postcomp f (zero_add n) g
 
 end CategoryTheory.DerivedCoyoneda
@@ -161,8 +151,8 @@ def homologyShiftedHomEquiv (K L : CochainComplex C ℤ) (q : ℤ) :
         ((HomotopyCategory.quotient C (.up ℤ)).obj L)⟦q⟧) :=
   (homologyAddEquiv K L q).trans
     ((CohomologyClass.homAddEquiv (K := K) (L := L) (n := q)).trans
-      (Iso.homPostcompAddEquiv ((HomotopyCategory.quotient C (.up ℤ)).obj K)
-        (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso q).app L)))
+      (Linear.homCongr ℤ (Iso.refl ((HomotopyCategory.quotient C (.up ℤ)).obj K))
+        (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso q).app L)).toAddEquiv)
 
 /-- Let C be abelian, K,L integer cochain complexes, q ∈ ℤ and z a degree-q cocycle from K to L. The
 shifted-Hom equivalence sends cocycleClassMap(z) to z.shiftedHom : [K] → [L][q] in the
@@ -171,6 +161,10 @@ theorem homologyShiftedHomEquiv_cocycleClassMap
     (K L : CochainComplex C ℤ) (q : ℤ) (z : Cocycle K L q) :
     homologyShiftedHomEquiv K L q (cocycleClassMap K L q z) = z.shiftedHom := by
   rw [homologyShiftedHomEquiv, AddEquiv.trans_apply, homologyAddEquiv_cocycleClassMap]
+  change (𝟙 _ ≫ (CohomologyClass.homAddEquiv (K := K) (L := L) (n := q)
+      (CohomologyClass.mk z))) ≫
+      (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso q).app L).hom = z.shiftedHom
+  rw [Category.id_comp]
   rfl
 
 end CochainComplex.HomComplex
@@ -185,17 +179,17 @@ namespace CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
 /-- Let C be abelian, Z an object, g : K → L a cochain map and q ∈ ℤ. For a degree-q cocycle z from
-Z[0] to K, the homology map induced by homComplexPostcompSingle(Z,g) sends [z] to the canonical
+Z[0] to K, the homology map induced by HomComplex.map(𝟙 Z[0],g) sends [z] to the canonical
 class of z postcomposed with g. -/
 theorem cocycleClassMap_postcomp (Z : C) {K L : CochainComplex C ℤ}
     (g : K ⟶ L) (q : ℤ)
     (z : Cocycle ((CochainComplex.singleFunctor C 0).obj Z) K q) :
-    HomologicalComplex.homologyMap (CategoryTheory.DerivedCoyoneda.homComplexPostcompSingle Z g) q
+    HomologicalComplex.homologyMap (map (𝟙 ((singleFunctor C 0).obj Z)) g) q
       (cocycleClassMap _ K q z) =
         cocycleClassMap _ L q (z.postcomp g) := by
   let A := HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K
   let B := HomComplex ((CochainComplex.singleFunctor C 0).obj Z) L
-  let f := CategoryTheory.DerivedCoyoneda.homComplexPostcompSingle Z g
+  let f := map (𝟙 ((singleFunctor C 0).obj Z)) g
   let t : AddCommGrpCat.of (Cocycle ((singleFunctor C 0).obj Z) K q) ⟶
       AddCommGrpCat.of (Cocycle ((singleFunctor C 0).obj Z) L q) :=
     AddCommGrpCat.ofHom {
@@ -212,7 +206,12 @@ theorem cocycleClassMap_postcomp (Z : C) {K L : CochainComplex C ℤ}
     have hc : (B.sc q).liftCycles
         (AddCommGrpCat.ofHom (Cocycle.toCochainAddMonoidHom ((singleFunctor C 0).obj Z) K q) ≫
           ((HomologicalComplex.shortComplexFunctor AddCommGrpCat (.up ℤ) q).map f).τ₂)
-        (by ext z; exact (z.postcomp g).δ_eq_zero _) =
+        (by
+          ext z
+          change δ q _ (((Cochain.ofHom (𝟙 _)).comp z.val (zero_add q)).comp
+            (Cochain.ofHom g) (add_zero q)) = 0
+          rw [Cochain.id_comp]
+          exact (z.postcomp g).δ_eq_zero _) =
       t ≫
         (B.sc q).liftCycles
           (AddCommGrpCat.ofHom (Cocycle.toCochainAddMonoidHom ((singleFunctor C 0).obj Z) L q))
@@ -220,7 +219,10 @@ theorem cocycleClassMap_postcomp (Z : C) {K L : CochainComplex C ℤ}
       apply (cancel_mono (B.iCycles q)).1
       change _ ≫ (B.sc q).iCycles = _ ≫ _ ≫ (B.sc q).iCycles
       simp only [ShortComplex.liftCycles_i]
-      dsimp only [t, f, CategoryTheory.DerivedCoyoneda.homComplexPostcompSingle]
+      ext z
+      change ((Cochain.ofHom (𝟙 _)).comp z.val (zero_add q)).comp
+        (Cochain.ofHom g) (add_zero q) = (z.postcomp g).val
+      rw [Cochain.id_comp]
       rfl
     exact congrArg (fun a => a ≫ B.homologyπ q) hc
   simpa only [t, AddCommGrpCat.comp_apply] using! (ConcreteCategory.congr_hom h z)
@@ -238,14 +240,14 @@ theorem cocycleClassMap_surjective (K L : CochainComplex C ℤ) (q : ℤ) :
   exact hz
 
 /-- Let C be abelian, Z an object, g : K → L a cochain map, q ∈ ℤ and x ∈ H^q(HomComplex(Z[0],K)).
-Under the shifted-Hom equivalences, the image of x by H^q(homComplexPostcompSingle(Z,g)) is the
+Under the shifted-Hom equivalences, the image of x by H^q(HomComplex.map(𝟙 Z[0],g)) is the
 shifted homotopy morphism representing x followed by [g][q] : [K][q] → [L][q]. -/
 theorem homologyShiftedHomEquiv_postcomp (Z : C) {K L : CochainComplex C ℤ}
     (g : K ⟶ L) (q : ℤ)
     (x : (HomComplex ((singleFunctor C 0).obj Z) K).homology q) :
     homologyShiftedHomEquiv ((singleFunctor C 0).obj Z) L q
       (HomologicalComplex.homologyMap
-        (CategoryTheory.DerivedCoyoneda.homComplexPostcompSingle Z g) q x) =
+        (map (𝟙 ((singleFunctor C 0).obj Z)) g) q x) =
       homologyShiftedHomEquiv ((singleFunctor C 0).obj Z) K q x ≫
         ((HomotopyCategory.quotient C (.up ℤ)).map g)⟦q⟧' := by
   obtain ⟨z, rfl⟩ := cocycleClassMap_surjective ((singleFunctor C 0).obj Z) K q x
@@ -377,58 +379,6 @@ noncomputable section
 set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
-namespace CochainComplex
-variable {C : Type u} [Category.{v} C] [Abelian C]
-
-/-- Let C be abelian, K an integer cochain complex, a,q ∈ ℤ and f : A → K[a]^q satisfy f ≫
-d_{K[a],q,q+1} = 0. Let s : H^q(K[a]) ≅ H^{q+a}(K) be the canonical homology shift and τ₂ :
-K[a]^q → K^{q+a} the middle component of the shifted short-complex comparison. Then
-liftCycles(f) ≫ π_K[a],q ≫ s.hom = liftCycles(f ≫ τ₂) ≫ π_K,q+a. -/
-theorem liftCycles_shiftIso_homologyProjection (K : CochainComplex C ℤ) (a q : ℤ)
-    {A : C} (f : A ⟶ (K⟦a⟧).X q) (hf : f ≫ (K⟦a⟧).d q (q + 1) = 0) :
-    ((K⟦a⟧).sc q).liftCycles f (by
-      have hn : (ComplexShape.up ℤ).next q = q + 1 :=
-        ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-      change f ≫ (K⟦a⟧).d q ((ComplexShape.up ℤ).next q) = 0
-      rw [hn]; exact hf) ≫ (K⟦a⟧).homologyπ q ≫
-        (ShiftSequence.shiftIso C a q (q + a) (by omega)).hom.app K =
-      (K.sc (q + a)).liftCycles
-        (f ≫ ((shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K).τ₂)
-        (by
-          have h := ((shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K).comm₂₃
-          rw [Category.assoc, h, ← Category.assoc]
-          have hn : (ComplexShape.up ℤ).next q = q + 1 :=
-            ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-          have hcycle : f ≫ ((K⟦a⟧).sc q).g = 0 := by
-            change f ≫ (K⟦a⟧).d q ((ComplexShape.up ℤ).next q) = 0
-            rw [hn]
-            exact hf
-          exact (congrArg (fun z => z ≫
-            ((shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K).τ₃)
-              hcycle).trans zero_comp) ≫ K.homologyπ (q + a) := by
-  let e : (K⟦a⟧).sc q ⟶ K.sc (q + a) :=
-    (shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K
-  have hf' : f ≫ ((K⟦a⟧).sc q).g = 0 := by
-    have hn : (ComplexShape.up ℤ).next q = q + 1 :=
-      ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-    change f ≫ (K⟦a⟧).d q ((ComplexShape.up ℤ).next q) = 0
-    rw [hn]
-    exact hf
-  have he : (ShiftSequence.shiftIso C a q (q + a) (by omega)).hom.app K =
-      ShortComplex.homologyMap e :=
-    ShiftSequence.shiftIso_hom_app (C := C) a q (q + a) (by omega) K
-  rw [he]
-  exact ShortComplex.liftCycles_homologyMap e f hf'
-
-
-end CochainComplex
-
-end
-
-noncomputable section
-set_option autoImplicit false
-open CategoryTheory CategoryTheory.Limits
-universe u v
 namespace CategoryTheory.DerivedCoyoneda
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
@@ -512,8 +462,29 @@ theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
         (z.rightUnshift (q + a) rfl) := by
   let A := CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K
   have hm := homSingleShiftCycleClassMap Z K a q
-  have hp := CochainComplex.liftCycles_shiftIso_homologyProjection A a q
-    (homSingleShiftCycleInclusion Z K a q) (homSingleShiftCycleInclusion_cycle Z K a q)
+  let u := homSingleShiftCycleInclusion Z K a q
+  have hu : u ≫ (A⟦a⟧).d q (q + 1) = 0 :=
+    homSingleShiftCycleInclusion_cycle Z K a q
+  have hn : (ComplexShape.up ℤ).next q = q + 1 :=
+    ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+  have hn' : (ComplexShape.up ℤ).next (q + a) = q + a + 1 :=
+    ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+  let σ := (CochainComplex.ShiftSequence.shiftIso AddCommGrpCat.{v}
+    a q (q + a) (by omega)).app A
+  have hτ : ((CochainComplex.shiftShortComplexFunctorIso AddCommGrpCat.{v}
+      a q (q + a) (by omega)).hom.app A).τ₂ =
+      (A.shiftFunctorObjXIso a q (q + a) rfl).hom := by
+    dsimp only [CochainComplex.shiftShortComplexFunctorIso,
+      CochainComplex.shiftShortComplexFunctor', CochainComplex.shiftEval,
+      CochainComplex.shiftFunctorObjXIso]
+    rfl
+  have hp₀ := CochainComplex.liftCycles_shift_homologyπ A u (q + 1) hn hu
+    (q + a) (by omega) (q + a + 1) hn'
+  change (A⟦a⟧).liftCycles u (q + 1) hn hu ≫ (A⟦a⟧).homologyπ q = _ ≫ σ.inv at hp₀
+  have hp := congrArg (fun t => t ≫ σ.hom) hp₀
+  simp only [HomologicalComplex.liftCycles, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id] at hp
+  rw [← hτ] at hp
   have h := (Category.assoc
     (CochainComplex.HomComplex.cocycleClassMap _ (K⟦a⟧) q)
     (HomologicalComplex.homologyMap (homSingleShiftIso Z K a).inv q)
@@ -594,7 +565,8 @@ theorem homSingleShiftHomology_boundary (Z : C)
         ((CochainComplex.singleFunctor C 0).obj Z) T.obj₁ (q + 1)
         ((homSingleShiftHomologyIso Z T.obj₁ 1 q).hom
           (HomologicalComplex.homologyMap
-            (homComplexPostcompSingle Z T.mor₃) q x)) =
+            (CochainComplex.HomComplex.map
+              (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) q x)) =
       (preadditiveCoyoneda.obj (op
           ((HomotopyCategory.quotient C (.up ℤ)).obj
             ((CochainComplex.singleFunctor C 0).obj Z)))).homologySequenceδ
@@ -717,35 +689,3 @@ end CategoryTheory.DerivedCoyoneda
 
 end
 
-namespace CochainComplex.HomComplex
-
-@[deprecated cocycleClassMap (since := "2026-12-03")]
-alias originalCycleClassMap := cocycleClassMap
-
-@[deprecated homologyAddEquiv_cocycleClassMap (since := "2026-12-03")]
-alias homologyAddEquiv_originalCycleClass := homologyAddEquiv_cocycleClassMap
-
-@[deprecated cocycleClassMap_eq (since := "2026-12-03")]
-alias originalCycleClassMap_eq := cocycleClassMap_eq
-
-@[deprecated homologyShiftedHomEquiv_cocycleClassMap (since := "2026-12-03")]
-alias homologyShiftedHomEquiv_originalCycleClass := homologyShiftedHomEquiv_cocycleClassMap
-
-@[deprecated cocycleClassMap_postcomp (since := "2026-12-03")]
-alias originalCycleClassMap_postcomp := cocycleClassMap_postcomp
-
-@[deprecated cocycleClassMap_surjective (since := "2026-12-03")]
-alias originalCycleClassMap_surjective := cocycleClassMap_surjective
-
-end CochainComplex.HomComplex
-
-namespace CategoryTheory.DerivedCoyoneda
-
-@[deprecated homSingleShiftCycleInclusion_rightUnshift (since := "2026-12-03")]
-alias homSingleShiftCycleInclusion_original_rightUnshift :=
-  homSingleShiftCycleInclusion_rightUnshift
-
-@[deprecated homSingleShiftHomologyIso_cocycleClassMap (since := "2026-12-03")]
-alias homSingleShiftHomologyIso_originalCycleClass := homSingleShiftHomologyIso_cocycleClassMap
-
-end CategoryTheory.DerivedCoyoneda

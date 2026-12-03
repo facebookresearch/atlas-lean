@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Category.ModuleCat.Basic
+import Mathlib.Algebra.Category.ModuleCat.Limits
 import MathlibExt.Algebra.Homology.HomComplex.HomologyRepresentatives
 import MathlibExt.Algebra.Homology.HomologicalComplex.ConeBoundary
 import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
@@ -216,7 +218,7 @@ private abbrev positiveClass := cocycleClassMap U U 0 A
 private lemma shifted_boundary_class :
     (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
       (HomologicalComplex.homologyMap
-        (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) = negativeClass := by
+        (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) = negativeClass := by
   have hp := cocycleClassMap_postcomp Z (T.mor₃ : W ⟶ U⟦(1 : ℤ)⟧) (-1) Γ
   have hs := DerivedCoyoneda.homSingleShiftHomologyIso_cocycleClassMap
     Z U 1 (-1) (Γ.postcomp T.mor₃)
@@ -245,12 +247,12 @@ private lemma sign_classes_differ : negativeClass ≠ positiveClass := by
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
     (HomologicalComplex.homologyMap
-      (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) = negativeClass :=
+      (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) = negativeClass :=
   shifted_boundary_class
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
     (HomologicalComplex.homologyMap
-      (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) ≠ positiveClass := by
+      (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) ≠ positiveClass := by
   rw [shifted_boundary_class]
   exact sign_classes_differ
 
@@ -262,7 +264,7 @@ example : homologyShiftedHomEquiv U U 0 negativeClass =
   have h := DerivedCoyoneda.homSingleShiftHomology_boundary Z T (-1) Γclass
   have hx : (DerivedCoyoneda.homSingleShiftHomologyIso Z T.obj₁ 1 (-1)).hom
       (HomologicalComplex.homologyMap
-        (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) =
+        (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) =
           negativeClass := by
     simpa only [T, CochainComplex.mappingCone.triangle_obj₁] using! shifted_boundary_class
   rw [hx] at h
@@ -543,7 +545,7 @@ example : homologyShiftedHomEquiv U U 0
   have hb := DerivedCoyoneda.homSingleShiftHomology_boundary Z T (-1) Γclass
   have hc : (DerivedCoyoneda.homSingleShiftHomologyIso Z T.obj₁ 1 (-1)).hom
       (HomologicalComplex.homologyMap
-        (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) =
+        (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) =
           negativeClass := by
     simpa only [T, CochainComplex.mappingCone.triangle_obj₁] using! shifted_boundary_class
   rw [hc] at hb

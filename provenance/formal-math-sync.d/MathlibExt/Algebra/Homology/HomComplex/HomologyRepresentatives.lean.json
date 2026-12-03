@@ -1,5 +1,13 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/HomComplex/HomologyRepresentatives.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "837df06a1ea266fc5d69de14656882c3af040d6acf09de4fcdcac3996b9dd4d3", "rationale": "Identify Hom-complex cocycle classes with their shifted homotopy classes, retaining the actual single-source and shift comparison maps. State the quotient homotopy-class interpretation accurately and use the general additive postcomposition equivalence in the isomorphism namespace, preserving all cocycle, homology and triangle-boundary formulas. Use canonical cocycle-class and literal cone-homology formula names. The original mathematical source, including every statement, hypothesis, map, sign, universe and proof, is unchanged after the recorded identifier substitution; directly deprecated aliases preserve the authentic published spellings.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a5059a5b436435ca922cfffdfcb7bcebf132db81e0f66a4b467c387f0f56baa0"}
+    {
+      "path": "MathlibExt/Algebra/Homology/HomComplex/HomologyRepresentatives.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d8af03052a224be80a46aee0b42b23bf6422fea84f65c643dd293667c4f0a02e",
+      "rationale": "Identify Hom-complex cocycle classes with their shifted homotopy classes, retaining the actual single-source, homology and triangle-boundary comparisons. Use canonical cocycle-class names, the existing two-variable HomComplex.map with identity source map, the native integral Linear.homCongr, and the native liftCycles_shift_homologyπ with the same signed shifts and index transport. Remove unused Ext-stack imports and deprecated spellings after checking Main and the owned dependent callers.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a5059a5b436435ca922cfffdfcb7bcebf132db81e0f66a4b467c387f0f56baa0"
+    }
   ]
 }

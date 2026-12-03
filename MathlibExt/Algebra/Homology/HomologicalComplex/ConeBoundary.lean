@@ -12,7 +12,6 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
-public import MathlibExt.Algebra.Homology.HomComplex.HomologyRepresentatives
 
 /-!
 # Mapping-cone boundaries and connecting morphisms
@@ -140,28 +139,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
 
 /--
-Let C be an abelian category, S a short complex of c-complexes, and e:c→c' a shape embedding.
-At i'=e(i), extending all three complexes by zero and evaluating at i' gives a short complex
-canonically isomorphic to evaluation of S at i, through the three original
-extension-coordinate isomorphisms.
--/
-def extendDiagramEvalIso (S : ShortComplex (HomologicalComplex C c))
-    (e : c.Embedding c') (i : ι) (i' : ι') (h : e.f i = i') :
-    ((S.map (e.extendFunctor C)).map (eval C c' i')) ≅ S.map (eval C c i) := by
-  refine ShortComplex.isoMk (extendXIso S.X₁ e h) (extendXIso S.X₂ e h)
-    (extendXIso S.X₃ e h) ?_ ?_
-  · symm
-    change (extendMap S.f e).f i' ≫ (extendXIso S.X₂ e h).hom =
-      (extendXIso S.X₁ e h).hom ≫ S.f.f i
-    rw [extendMap_f _ e h]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  · symm
-    change (extendMap S.g e).f i' ≫ (extendXIso S.X₃ e h).hom =
-      (extendXIso S.X₂ e h).hom ≫ S.g.f i
-    rw [extendMap_f _ e h]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
-/--
 Let C be an abelian category and S a short complex of c-complexes with a splitting at every
 evaluated degree i. For a shape embedding e:c→c', its extension by zero has a splitting at
 every degree i': at i'=e(i) transport the original splitting, and outside the image all three
@@ -173,7 +150,7 @@ def extendDiagramSplitting (S : ShortComplex (HomologicalComplex C c))
   classical
   by_cases h : ∃ i : ι, e.f i = i'
   · exact (s (Classical.choose h)).ofIso
-      (extendDiagramEvalIso S e (Classical.choose h) i' (Classical.choose_spec h)).symm
+      (S.mapNatIso (e.extendFunctorCompEvalIso C (Classical.choose_spec h))).symm
   · exact ShortComplex.Splitting.ofIsZero
       ((S.map (e.extendFunctor C)).map (eval C c' i'))
       (S.X₁.isZero_extend_X e i' (fun i hi => h ⟨i, hi⟩))
@@ -184,12 +161,3 @@ end HomologicalComplex
 
 end
 
-namespace CochainComplex.mappingCone
-
-@[deprecated homologyMap_triangle_mor₃_comp_shiftIso (since := "2026-12-03")]
-alias native_boundary_of_shortExact := homologyMap_triangle_mor₃_comp_shiftIso
-
-@[deprecated homologyMap_map_triangle_mor₃_comp_shiftIso (since := "2026-12-03")]
-alias mapped_native_boundary := homologyMap_map_triangle_mor₃_comp_shiftIso
-
-end CochainComplex.mappingCone
