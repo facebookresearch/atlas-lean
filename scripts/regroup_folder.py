@@ -22,9 +22,10 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   `autoform move` left (it rewrites them itself at the pinned Autoform);
 - it writes the move ledger's rows, one per moved page and per moved folder, every page and folder inside a moved
   folder included, as docs/cards.md "Move ledger" asks (a folder row moves the folder alone): appended to the branch's
-  fragment if it has one beside BASE (origin/main by default, as `card_moves.py new-moves`), so that a pull request
-  regrouping twice keeps one fragment, or else in a new fragment, made as `card_moves.py new-moves SLUG` makes one; a
-  branch with several new fragments is refused;
+  own fragment if it has one, a fragment that neither BASE (origin/main by default, as `card_moves.py new-moves`) nor
+  origin/main has, so that a pull request regrouping twice keeps one fragment and a fragment that came in from main is
+  never edited; or else in a new fragment, made as `card_moves.py new-moves SLUG` makes one; a branch with several
+  fragments of its own is refused, and so is one with a fragment new beside BASE when origin/main cannot be read;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
@@ -36,7 +37,9 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   there; a placement places every page of its modules, so a nest that would move one while the field keeps a page it
   places is refused, naming those pages: nest them too;
 - after it writes, it runs `card_moves.py check --base BASE` and `autoform check blueprint --lean-root .` (the
-  latter as CI runs it, from a checkout without v1/ and Atlas/) and reports both, unless --skip-checks.
+  latter as CI runs it, from a checkout without v1/ and Atlas/) and reports both, unless --skip-checks; the ledger
+  check compares with the newest commit of origin/main the branch holds instead of BASE when BASE is older, as CI
+  compares a pull request with main.
 
 The modes choose the entries and G:
 
@@ -108,7 +111,7 @@ by-module, a FOLDER that is no topic folder, or whose pages give no module two o
 --title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a regular file (a symbolic link, say), which a
 regroup would read through and rewrite whole; a BASE the branch does not contain (merge it first, or pass a --base the
 branch contains), one against which card_moves.py new-moves would refuse to start the fragment, or a branch with
-several new fragments beside it. A folder that still holds more than 24 entries once regrouped, or more than 120 for a
+several fragments of its own. A folder that still holds more than 24 entries once regrouped, or more than 120 for a
 folder whose navigation is `module`, is warned about.
 """
 
@@ -206,6 +209,9 @@ class Plan:
     source: Folder | None = None
     #: scripts/taxonomy.json's text the new text was made from: the file must still read so when it is written.
     taxonomy_base: str | None = None
+    #: The commits whose fragments are published, besides BASE's (published_commits), or None when origin/main cannot
+    #: be read.
+    published: list[str] | None = None
 
 
 def roadmap_id(given: str) -> str:
@@ -1773,23 +1779,53 @@ def stale_base(name: str, sha: str) -> str | None:
             "a --base the branch contains")
 
 
+def fragment_names(commit: str) -> set[str]:
+    """The names in scripts/card-moves.d at *commit*, read from Git's tree alone; none for a commit without the folder."""
+    try:
+        listed = git("ls-tree", "--name-only", f"{commit}:{card_moves.FRAGMENTS}")
+    except subprocess.CalledProcessError:
+        return set()
+    return {name for name in listed.splitlines() if name}
+
+
+def published_commits(base: str) -> list[str] | None:
+    """The commits whose fragments are published, besides BASE's: origin/main's tip and, when BASE is taken from another
+    remote-tracking branch (`upstream/main~2`, say), that branch's tip; None when origin/main cannot be read. A fragment
+    one of them has came in from main (by a merge, say), and is never this branch's own."""
+    try:
+        commits = [git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}").strip()]
+    except subprocess.CalledProcessError:
+        return None
+    stem = re.split(r"[~^@:]", base, maxsplit=1)[0]
+    try:
+        full = git("rev-parse", "--symbolic-full-name", stem).strip()
+    except subprocess.CalledProcessError:
+        full = ""
+    if full.startswith("refs/remotes/") and full != "refs/remotes/origin/main":
+        try:
+            commits.append(git("rev-parse", "--verify", "--quiet", f"{full}^{{commit}}").strip())
+        except subprocess.CalledProcessError:
+            pass
+    return commits
+
+
 def new_fragments(base: str, fragments: int | None) -> list[str]:
     """The fragments of the checkout's scripts/card-moves.d (``fragments``, a descriptor; None for a missing folder)
-    that the commit *base* does not have: those of this branch, as card_moves.py check --base BASE counts them."""
+    that the commit *base* does not have, as card_moves.py check --base BASE counts them."""
     if fragments is None:
         return []
-    try:
-        files, _ = card_moves.read_revision(base, wiki.ROOT)
-    except FileNotFoundError:
-        files = []
-    at_base = {path.rsplit("/", 1)[1] for path, _ in files if path != card_moves.FROZEN}
+    at_base = fragment_names(base)
     return sorted(name for name in os.listdir(fragments) if name not in at_base)
 
 
-def ledger_target(base: str) -> tuple[str | None, str | None]:
-    """Where this run's ledger rows go: the branch's one new fragment, which they are appended to so that a pull
-    request keeps one fragment (docs/cards.md), or None for a new one; and why neither can be, or None. Read without
-    writing anything."""
+def ledger_target(base: str, published: list[str] | None) -> tuple[str | None, str | None]:
+    """Where this run's ledger rows go, and why they can go nowhere, or None. Read without writing anything.
+
+    The branch's own fragments are those that neither *base* nor any of the *published* commits (published_commits)
+    has: a fragment that came in from main, by a merge after an older BASE say, is never one, and is never appended
+    to. None of them: the rows go to a new fragment. One: they are appended to it, so that a pull request keeps one
+    fragment (docs/cards.md). Several: refused, naming them. When origin/main cannot be read (*published* None) and
+    some fragment is new beside BASE, whose it is cannot be told: refused rather than guessed."""
     if problem := card_moves.checkout_problem():
         return None, f"the ledger fragment cannot be made: {problem}"
     try:
@@ -1797,11 +1833,17 @@ def ledger_target(base: str) -> tuple[str | None, str | None]:
     except card_moves.FolderRefused as refused:
         return None, f"the ledger fragment cannot be made: {refused}"
     try:
-        found = new_fragments(base, fragments)
+        candidates = new_fragments(base, fragments)
+        named = ", ".join(f"{card_moves.FRAGMENTS}/{name}" for name in candidates)
+        if candidates and published is None:
+            return None, (f"origin/main cannot be read here, so whether {named} (new beside {base}) is this branch's "
+                          "own or came in from main cannot be told: fetch origin/main first")
+        merged = set().union(*(fragment_names(commit) for commit in published or []))
+        found = [name for name in candidates if name not in merged]
         if len(found) > 1:
-            return None, (f"the branch has {len(found)} new fragments beside {base}: "
-                          f"{', '.join(f'{card_moves.FRAGMENTS}/{name}' for name in found)}; this run appends its rows "
-                          "to a branch's one new fragment and does not choose among several")
+            return None, (f"the branch has {len(found)} fragments of its own (neither {base} nor origin/main has "
+                          f"them): {', '.join(f'{card_moves.FRAGMENTS}/{name}' for name in found)}; this run appends "
+                          "its rows to a branch's one fragment and does not choose among several")
         if found:
             name = found[0]
             if problem := card_moves.name_problem(name):
@@ -1816,18 +1858,19 @@ def ledger_target(base: str) -> tuple[str | None, str | None]:
             os.close(fragments)
 
 
-def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> Path:
+def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal, published: list[str] | None) -> Path:
     """The ledger rows *rows*, in the checkout card_moves binds to (card_moves.checkout_problem), its scripts/ and
     scripts/card-moves.d opened without following a link (card_moves.ledger_folders):
-    - appended, through the journal, to the branch's one new fragment if it has one (ledger_target), so that a pull
-      request regrouping twice keeps one fragment; a branch with several new ones is refused;
+    - appended, through the journal, to the branch's own fragment if it has one (ledger_target: one that neither BASE
+      nor origin/main has), so that a pull request regrouping twice keeps one fragment; a branch with several of its
+      own is refused;
     - otherwise in a new fragment, made as `card_moves.py new-moves SLUG --base BASE` makes one
       (card_moves.made_fragment): named by card_moves.fresh_name, written whole to a temporary file in scripts/, synced,
       then given its name in scripts/card-moves.d with os.link, which never takes a name already there. No partial
       file ever sits in scripts/card-moves.d, whose every entry the ledger's readers take for a fragment.
     Either way the fragment is in the journal before it is written, so that a stop at any point puts it back."""
     text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
-    name, problem = ledger_target(base)
+    name, problem = ledger_target(base, published)
     if problem:
         raise Refused(problem)
     folder = wiki.ROOT / card_moves.FRAGMENTS
@@ -1902,15 +1945,32 @@ def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
     return plan_.rows
 
 
-def base_problem(slug: str, base: str) -> str | None:
+def base_problem(slug: str, base: str, published: list[str] | None) -> str | None:
     """Why this run's ledger rows could not be written against *base*, read before anything is written: why
     card_moves.py new-moves would refuse to start a fragment (card_moves.fresh_name, which writes nothing: a base whose
-    move ledger cannot be read in full, say), or why they could go neither to the branch's one new fragment nor to a
-    new one (ledger_target: several new fragments, say)."""
+    move ledger cannot be read in full, say), or why they could go neither to the branch's own fragment nor to a new
+    one (ledger_target: several fragments of its own, say)."""
     _, problem = card_moves.fresh_name(slug, None, base)
     if problem:
         return f"card_moves.py new-moves would refuse: {problem}"
-    return ledger_target(base)[1]
+    return ledger_target(base, published)[1]
+
+
+def check_base(base: str, published: list[str] | None) -> str:
+    """The commit the final ledger check compares with: the newest commit of origin/main this branch holds (their merge
+    base) when BASE is in its history, as CI compares a pull request with main; else BASE. Fragments that main merged
+    after an older BASE are then the base's, as they are: counted new beside BASE, two of them that touch one address
+    would fail the check's guard against each other, whatever this run wrote."""
+    if not published:
+        return base
+    try:
+        newest = git("merge-base", "HEAD", published[0]).strip()
+    except subprocess.CalledProcessError:
+        return base
+    if newest and subprocess.run(["git", "merge-base", "--is-ancestor", base, newest], cwd=wiki.ROOT,
+                                 capture_output=True).returncode == 0:
+        return newest
+    return base
 
 
 def run_checks(base: str, log) -> list[tuple[str, int, str]]:
@@ -2039,10 +2099,11 @@ def main(argv: list[str]) -> int:
     if not card_moves.SLUG.fullmatch(slug):
         print(f"error: --slug {slug}: lowercase letters, digits and hyphens", file=sys.stderr)
         return 2
-    if problem := base_problem(slug, plan_.base):
+    plan_.published = published_commits(options.base)
+    if problem := base_problem(slug, plan_.base, plan_.published):
         print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
-    target, _ = ledger_target(plan_.base)
+    target, _ = ledger_target(plan_.base, plan_.published)
     where = f"the branch's new fragment {card_moves.FRAGMENTS}/{target}" if target else "a new fragment"
     log(f"ledger: the rows go to {where} (new beside {options.base})")
     if options.plan_only:
@@ -2119,7 +2180,7 @@ def main(argv: list[str]) -> int:
             journal.write(wiki.ROOT / "scripts" / "taxonomy.json", plan_.taxonomy.encode("utf-8"),
                           base=plan_.taxonomy_base.encode("utf-8"))
             log("wrote scripts/taxonomy.json")
-        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal)
+        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal, plan_.published)
         log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
         if options.skip_checks:
             writing = False
@@ -2128,7 +2189,11 @@ def main(argv: list[str]) -> int:
             log("note: v1/ or Atlas/ is checked out; CI runs autoform check without them")
         # The rollback stays armed through the checks: an interrupt or error while they run undoes the apply. A check
         # that runs and fails leaves the regroup in place for its report to be read, and exits 1.
-        failed = [name for name, code, _ in run_checks(plan_.base, log) if code != 0]
+        against = check_base(plan_.base, plan_.published)
+        if against != plan_.base:
+            log(f"the ledger check compares with {against}, the newest commit of origin/main this branch holds "
+                f"(--base {options.base} is older)")
+        failed = [name for name, code, _ in run_checks(against, log) if code != 0]
         writing = False
         return 1 if failed else 0
     except BaseException as error:

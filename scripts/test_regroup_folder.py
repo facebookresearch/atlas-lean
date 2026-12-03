@@ -6,6 +6,7 @@ autoform check. Run with a Python that has Autoform installed."""
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 import os
 import re
 import shutil
@@ -1801,7 +1802,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
             with self.subTest(extra=extra):
                 result = fixture.tool(*second, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn("the branch has 2 new fragments beside", result.stderr)
+                self.assertIn("the branch has 2 fragments of its own (neither", result.stderr)
                 self.assertNotIn("merge", result.stderr)
                 self.assertIn(made.name, result.stderr)
                 self.assertIn(other.name, result.stderr)
@@ -1869,6 +1870,70 @@ class LinksSignalsAndLedger(unittest.TestCase):
         result = fixture.tool(*NEST, "--skip-checks")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("ledger: the rows go to a new fragment (new beside origin/main)", result.stdout)
+
+    def test_a_fragment_merged_from_main_is_never_appended_to(self) -> None:
+        # The branch merges a newer main that carries two fragments of its own, merged one after the other, the second
+        # moving on what the first moved; --base names the older commit, which the branch contains. Those fragments are
+        # new beside --base, but origin/main has them: they are main's, never the branch's, and the final ledger check
+        # compares with the main the branch holds (beside the older base, the two would meet in the check's guard).
+        day = datetime.now(timezone.utc) - timedelta(days=1)
+        main = {f"{day:%Y%m%dT%H%M%S}Z-elsewhere.jsonl": ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                                                         '"article_id": "af_000000000000000000000fff"}\n'),
+                f"{day + timedelta(hours=1):%Y%m%dT%H%M%S}Z-elsewhere-again.jsonl": (
+                    '{"page": "Algebra/elsewhere/new", "to": "Algebra/elsewhere/newer", '
+                    '"article_id": "af_000000000000000000000fff"}\n')}
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.write("notes.txt", "A change of the branch.\n")
+                fixture.git("add", "-A")
+                fixture.git("commit", "-q", "-m", "the branch's own change")
+                fixture.git("checkout", "-q", "-b", "mainline", old)
+                for name, text in main.items():
+                    fixture.write(f"scripts/card-moves.d/{name}", text)
+                    fixture.git("add", "-A")
+                    fixture.git("commit", "-q", "-m", f"main merges {name}")
+                newest = fixture.git("rev-parse", "HEAD").strip()
+                fixture.git("update-ref", "refs/remotes/origin/main", newest)
+                fixture.git("checkout", "-q", "main")
+                fixture.git("merge", "-q", "--no-edit", "origin/main")
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"ledger: the rows go to a new fragment (new beside {old})", result.stdout)
+                self.assertIn(f"the ledger check compares with {newest}, the newest commit of origin/main this branch "
+                              f"holds (--base {old} is older)", result.stdout)
+                self.assertIn("card_moves.py check: exit 0", result.stdout)
+                fragments = sorted(path.name for path in (fixture.root / "scripts/card-moves.d").iterdir())
+                self.assertEqual(len(fragments), 3)
+                for name, text in main.items():
+                    self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                ours = next(other for other in fragments if other not in main)
+                self.assertIn('"to": "Algebra/groups/big-topic/nested/first-1"', fixture.read(f"scripts/card-moves.d/{ours}"))
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", "origin/main"],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_without_origin_main_a_fragment_new_beside_the_base_is_never_appended_to(self) -> None:
+        fixture = Fixture(self)
+        one = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+        fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+        before = self.snapshot(fixture)
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--base", fixture.base)
+        for extra in (("--plan-only",), ("--dry-run",), ()):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*second, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("origin/main cannot be read here, so whether scripts/card-moves.d/", result.stderr)
+                self.assertIn("fetch origin/main first", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+        # With no fragment new beside the base, a new one is made, origin/main or not.
+        fixture = Fixture(self)
+        fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+        result = fixture.tool(*NEST, "--base", fixture.base, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
 
     def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
         fixture = Fixture(self)
