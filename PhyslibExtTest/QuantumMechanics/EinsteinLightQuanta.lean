@@ -34,7 +34,6 @@ confinement powers, threshold equality, and zero work.
 
 * A. Entropy and relative weight
 * B. Photoelectric thresholds and stopping voltage
-* C. Axiom audit
 
 ## iv. References
 
@@ -290,51 +289,3 @@ private lemma analyticEndpointIntegrability : IntervalIntegrable
   convert intervalIntegrable_wienInverseTemperature (1 : BoltzmannConstant)
     ⟨2, by norm_num⟩ ⟨3, by norm_num⟩ ⟨1, by norm_num⟩ ⟨1, by norm_num⟩ using 1
   norm_num
-
-/-! ## C. Axiom audit -/
-
-#print axioms EinsteinLightQuanta.wienEntropyDensity
-#print axioms EinsteinLightQuanta.wienEntropyDensity_zero
-#print axioms EinsteinLightQuanta.intervalIntegrable_wienInverseTemperature
-#print axioms EinsteinLightQuanta.wienEntropyDensity_eq
-#print axioms EinsteinLightQuanta.wien_inverse_temperature
-#print axioms EinsteinLightQuanta.wien_density_lt_prefactor
-#print axioms EinsteinLightQuanta.hasDerivAt_wienEntropyDensity
-#print axioms EinsteinLightQuanta.wienEntropy
-#print axioms EinsteinLightQuanta.wienEntropy_eq
-#print axioms EinsteinLightQuanta.wien_entropy_volume_change
-#print axioms EinsteinLightQuanta.boltzmann_weight
-#print axioms EinsteinLightQuanta.existsUnique_boltzmann_weight
-#print axioms EinsteinLightQuanta.boltzmann_weight_bounds
-#print axioms EinsteinLightQuanta.boltzmann_weight_of_integer_quanta
-#print axioms EinsteinLightQuanta.photoelectric_threshold
-#print axioms EinsteinLightQuanta.photoelectric_subthreshold
-#print axioms EinsteinLightQuanta.existsUnique_stoppingPotential
-#print axioms EinsteinLightQuanta.stoppingPotential_slope
-
-#print axioms analyticZeroDensityNormalization
-#print axioms analyticIntegrand_zero
-#print axioms analyticEntropyDensity_negative
-#print axioms analyticNegativeUnitDensity
-#print axioms analyticBoundaryBandEntropy
-#print axioms wienInversion
-#print axioms positiveTemperatureModelDerivative
-#print axioms positiveTemperatureSideCompression
-#print axioms analyticOutOfRegimeConfinementWeight
-#print axioms analyticBoundaryCrossingExpansion
-#print axioms physlibPlanckTypeCompatibility
-#print axioms lowDensityTemperatureDomain
-#print axioms lowDensityBoltzmannRelation
-#print axioms lowDensityConfinementWeight
-#print axioms lowDensityIntegerQuanta
-#print axioms positiveTemperatureDensityBound
-#print axioms thresholdEquality
-#print axioms belowThreshold
-#print axioms aboveThreshold
-#print axioms zeroWork
-#print axioms thresholdStopping
-#print axioms aboveThresholdStopping
-#print axioms thresholdKineticIsZero
-#print axioms computedStoppingPotential
-#print axioms measuredSlope
-#print axioms analyticEndpointIntegrability
