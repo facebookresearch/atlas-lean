@@ -21,6 +21,8 @@ examples with ranks outside `{1, …, N}`.
 
 open Finset Domains.Biology.Omics.SingleSampleEnrichment
 
+namespace DomainsTest.Biology.Omics.SingleSampleEnrichment
+
 /-- The ranks `1, 2, 3, 4` of the genes `0, 1, 2, 3`. -/
 private abbrev r₀ : Fin 4 → ℕ := ![1, 2, 3, 4]
 
@@ -86,3 +88,5 @@ example : (#{i ∈ ({0, 1} : Finset (Fin 4))ᶜ | ![1, 2, 3, 10] i ≤ 4} : ℝ)
   have hc : ({0, 1} : Finset (Fin 4))ᶜ = {2, 3} := by decide
   rw [hc]
   simp [Finset.filter_insert, Finset.filter_singleton]
+
+end DomainsTest.Biology.Omics.SingleSampleEnrichment
