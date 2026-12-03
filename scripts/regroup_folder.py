@@ -75,10 +75,12 @@ narrowed copy, after the same planning checks, as a dry run without it does.
 
 Nothing is written in the checkout until every move has passed in the copy and card_moves.py new-moves would start
 the fragment against BASE, and a file the copy made is never written over one the checkout has. Every file the apply
-writes in the checkout is first kept, with the bytes it had, in a journal, and an apply that stops part way, by an
-error, a refusal or an interrupt, puts back each of those files that still holds what this run left in it, and
-nothing else: a file someone else changed during the run is left as it is and named, and a file this run never
-wrote is never touched; it says every file is back only when every one is. With --whole-vault, each file a move's plan changes is kept before apply_move writes it, which writes
+writes in the checkout is written whole or not at all (a temporary file in its folder, synced, then os.replace), and
+before each write the journal keeps the bytes the file had and records what the write may leave in it (for a move,
+the plan's bytes, recorded before apply_move runs). An apply that stops part way, by an error, a short write, a
+refusal or an interrupt at any point, puts back each of those files that holds what this run may have left in it,
+and nothing else: a file someone else changed during the run is left as it is and named, and a file this run never
+wrote is never touched; it says every file is back only once it has checked each one has its bytes from before. With --whole-vault, each file a move's plan changes is kept before apply_move writes it, which writes
 only the plan's changes and each only while it has the bytes the plan read; a file changed between the plan and the
 journal is refused before the move writes anything. The ledger fragment's path is in the journal before the fragment
 is made. After the moves, the pages and rows are read again with Autoform's readers: one that still names what moved
@@ -102,7 +104,9 @@ import argparse
 import json
 import os
 import re
+import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -1158,20 +1162,21 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
             raise Refused(f"autoform move {old} {new} refused: {'; '.join(error.issues)}") from None
         for path, data in planned.changes.items():
             # Kept as it was before the run (an earlier move of the run may have written it already), then checked as
-            # it is now against what the plan read.
+            # it is now against what the plan read; and, before apply_move writes anything, what it will leave in it,
+            # so that a stop right after apply_move, before this loop's next line, still finds it.
             journal.keep(path)
             if data is not None:
                 journal.parents(path)
             now = path.read_bytes() if path.is_file() else None
             if (hashlib.sha256(now).hexdigest() if now is not None else None) != planned.expected.get(path):
                 raise Refused(f"autoform move {old} {new}: {path} changed after the move read it; run again")
+        for path, data in planned.changes.items():
+            journal.mark(path, data)
         try:
             done = apply_move(planned)
         except MoveError as error:
             left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
             raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
-        for path, data in planned.changes.items():
-            journal.mark(path, data)
         if done.interrupted:
             raise KeyboardInterrupt
         results.append(json.loads(planned.to_json(dry_run=False)))
@@ -1249,15 +1254,43 @@ def changes_of(scratch: Scratch) -> tuple[dict[str, bytes], list[str]]:
     return written, removed
 
 
+def install(path: Path, data: bytes, mode: int | None = None) -> None:
+    """Write *path* whole or not at all: *data* goes to a temporary file in the same folder, is flushed and synced, and
+    replaces *path* (os.replace) only once complete, so that *path* always holds its old bytes or all the new ones, never
+    part of them. The file keeps its mode, or takes *mode*, or the umask's default for a new file."""
+    if mode is None:
+        try:
+            mode = stat.S_IMODE(os.stat(path).st_mode)
+        except FileNotFoundError:
+            umask = os.umask(0)
+            os.umask(umask)
+            mode = 0o666 & ~umask
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".partial")
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temporary, stat.S_IMODE(mode))
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 class Journal:
-    """Every file the apply writes in the checkout: the bytes it had before the run (None for no file) and the bytes
-    this run left in it (None for removed), so that a stop part way, an error or an interrupt included, puts back each
-    file that still holds what this run wrote (undo). A file someone else changed since this run wrote it is left as it
-    is, and named; a file this run never wrote is never touched."""
+    """Every file the apply writes in the checkout: the bytes it had before the run (None for no file), and every
+    content this run may leave in it (None for no file), recorded before the write that leaves it, so that a stop at any
+    point, an error, a short write or an interrupt included, finds each. A rollback (undo) puts back each file holding
+    one of those, or its before bytes already, and leaves any other as it is, named: someone else changed it. A file
+    this run never wrote is never touched. Every write of the run goes through install, whole or not at all."""
 
     def __init__(self) -> None:
         self.saved: dict[Path, tuple[bytes | None, int | None]] = {}
-        #: For each file this run wrote, the contents it may hold as this run left it, None for no file.
+        #: For each file this run writes, every content it may leave in it, None for no file.
         self.wrote: dict[Path, list[bytes | None]] = {}
         self.made: list[Path] = []
 
@@ -1269,9 +1302,10 @@ class Journal:
                 self.saved[path] = (None, None)
 
     def mark(self, path: Path, *states: bytes | None) -> None:
-        """What this run left in *path*, written by someone this run called (apply_move, say), once it is written."""
+        """Before a write by someone this run calls (apply_move, say): its before bytes kept, and *states*, what that
+        write may leave in it, recorded."""
         self.keep(path)
-        self.wrote[path] = list(states)
+        self.wrote.setdefault(path, []).extend(states)
 
     def folder(self, path: Path) -> None:
         missing = []
@@ -1293,31 +1327,29 @@ class Journal:
         self.made += [folder for folder in reversed(missing) if folder not in self.made]
 
     def write(self, path: Path, data: bytes, mode: int | None = None) -> None:
-        self.keep(path)
+        self.mark(path, data)
         self.folder(path.parent)
-        self.wrote[path] = [data]
-        path.write_bytes(data)
-        if mode is not None:
-            os.chmod(path, mode)
+        install(path, data, mode)
 
     def remove(self, path: Path) -> None:
-        self.keep(path)
-        self.wrote[path] = [None]
+        self.mark(path, None)
         if path.exists():
             path.unlink()
 
     def undo(self) -> tuple[list[str], list[str]]:
-        """Put back each file this run wrote that still holds what this run left in it, and remove the folders made once
-        empty. What could not be put back, and the files someone else changed since this run wrote them, which are left
-        as they are."""
+        """Put back, whole, each file this run wrote that holds what this run may have left in it, and remove the
+        folders made once empty; then check that each of them has its before bytes. What is not back, and the files
+        someone else changed during the run, which are left as they are."""
         left, changed = [], []
         for path, (data, mode) in reversed(list(self.saved.items())):
+            if path not in self.wrote:
+                continue
             try:
                 now = path.read_bytes() if path.is_file() else None
             except OSError as error:
                 left.append(f"{path}: {error}")
                 continue
-            if now == data or path not in self.wrote:
+            if now == data:
                 continue
             if now not in self.wrote[path]:
                 changed.append(str(path))
@@ -1327,8 +1359,7 @@ class Journal:
                     path.unlink()
                 else:
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(data)
-                    os.chmod(path, mode)
+                    install(path, data, mode)
             except OSError as error:
                 left.append(f"{path}: {error}")
         for folder in reversed(self.made):
@@ -1336,6 +1367,14 @@ class Journal:
                 folder.rmdir()
             except OSError:
                 pass
+        # A full restore is said only of a checked one: each file this run wrote, but those someone else changed, has
+        # its before bytes.
+        named = {entry.split(": ", 1)[0] for entry in left} | set(changed)
+        for path, (data, _) in self.saved.items():
+            if path in self.wrote and str(path) not in named:
+                now = path.read_bytes() if path.is_file() else None
+                if now != data:
+                    left.append(f"{path}: not back to its bytes before the run")
         return left, changed
 
 
@@ -1432,16 +1471,26 @@ def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> 
             raise Refused(f"card_moves.py new-moves would refuse: {problem}")
         path = folder / name
         text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
-        # Empty from the moment it is made, then its rows: either is what this run left in it.
-        journal.saved.setdefault(path, (None, None))
-        journal.wrote[path] = [b"", text]
+        # Written whole to a temporary file in the folder, synced, then given its name with os.link, which, like the
+        # exclusive create new-moves makes, never takes a name already there: the fragment is all its rows or absent.
+        journal.mark(path, text)
+        temporary = f".{name}.{secrets.token_hex(6)}.partial"
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=fragments)
         try:
-            descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=fragments)
-        except FileExistsError:
-            del journal.saved[path], journal.wrote[path]
-            raise Refused(f"{card_moves.FRAGMENTS}/{name} is there already; run again in a second") from None
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(text)
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(text)
+                handle.flush()
+                os.fsync(handle.fileno())
+            try:
+                os.link(temporary, name, src_dir_fd=fragments, dst_dir_fd=fragments, follow_symlinks=False)
+            except FileExistsError:
+                del journal.saved[path], journal.wrote[path]
+                raise Refused(f"{card_moves.FRAGMENTS}/{name} is there already; run again in a second") from None
+        finally:
+            try:
+                os.unlink(temporary, dir_fd=fragments)
+            except FileNotFoundError:
+                pass
         return path
     finally:
         os.close(scripts)
