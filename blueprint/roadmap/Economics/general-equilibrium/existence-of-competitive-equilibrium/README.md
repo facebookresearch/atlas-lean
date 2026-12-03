@@ -23,3 +23,7 @@
 
 - [Existence of a free-disposal equilibrium](exists-is-free-disposal-equilibrium.md)
 - [Existence of market-clearing positive prices](exists-excess-demand-eq-zero.md)
+
+## Economies with production
+
+- [Variational inequalities and Walrasian equilibrium](variational-inequalities-and-walrasian-equilibrium/README.md)
