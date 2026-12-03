@@ -4,7 +4,7 @@ Let $h_1, h_2, \dots$ be the hashes of the consecutive $k$-grams of a document, 
 
 ## Depends on
 
-- [The k-mers of a string](../../../Biology/bioinformatics/de-bruijn-graph-genome-assembly/kmers.md): the consecutive $k$-grams, as an ordered sequence of windows rather than a multiset
+- [The k-mers of a string](../../../Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/kmers.md): the consecutive $k$-grams, as an ordered sequence of windows rather than a multiset
 
 ## Proof depends on
 

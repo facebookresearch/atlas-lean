@@ -328,8 +328,10 @@ theorem hasFDerivAt_kmMap (m : Fin k) {p : CellSpace k}
     ring
   exact HasFDerivAt.finsetProd hfac
 
-/-- The linear map `kmMapDeriv m p` vanishes at its own base point, `L p = 0`, for every `p`;
-when every at-risk mass through `m` is nonzero it is the derivative of the Kaplan–Meier map. -/
+/-- The product-rule linear map `L = kmMapDeriv m p` vanishes in the direction of its own base
+point, `L p = 0`, for every cell vector `p`: no nonzero-risk condition is needed. Nonzero at-risk
+masses `Yⱼ = Aⱼ(p)` for every `j ≤ m` are sufficient, not claimed necessary, for `L` to be the
+derivative of the Kaplan–Meier map `kmMap m` at `p` (`hasFDerivAt_kmMap`). -/
 theorem kmMapDeriv_self (m : Fin k) (p : CellSpace k) : kmMapDeriv m p p = 0 := by
   rw [kmMapDeriv_apply]
   refine sum_eq_zero fun j _ => ?_
@@ -470,9 +472,16 @@ theorem tendstoInDistribution_kmSurvival (pT pC : PMF (Fin k)) (hind : iIndepFun
   refine h.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   rw [kmMap_cellProportions, kmMap_cellProbs_indepLaw pT pC m hm]
 
-/-- **Asymptotic distribution of the Kaplan–Meier estimator at a grid time**, with the
-constructed Gaussian limit `A` of `exists_tendstoInDistribution_cellProportions`:
-`√n (Ŝₙ(m) - P(T > m)) →ᵈ L ∘ A` on the standard Gaussian space of `CellSpace k`. -/
+/-- **Asymptotic distribution of the Kaplan–Meier estimator at a grid time**, with a constructed
+Gaussian limit. Let the subjects `Zᵢ = (Tᵢ, Cᵢ)` be independent with the independent censoring
+law `indepLaw pT pC`, and let `P(min T C ≥ m) ≠ 0`. Then there is a continuous linear map `A` on
+`CellSpace k` such that, for `W` standard Gaussian on `CellSpace k`, `A W` is Gaussian and each
+`⟪A W, t⟫` has law `N(0, Var⟪cellVec Z, t⟫)`, the variance taken under the subject law
+`indepLaw pT pC`. So `A W` is
+a limit in distribution of `√n (p̂ₙ - p)` (`tendstoInDistribution_cellProportions`), where `p̂ₙ`
+are the empirical cell proportions of the first `n` subjects and `p` the cell probabilities. And
+`√n (Ŝₙ(m) - P(T > m)) →ᵈ L (A W)`, where `Ŝₙ` is the Kaplan–Meier estimate of the first `n`
+subjects and `L = kmMapDeriv m p` is the derivative of the Kaplan–Meier map at `p`. -/
 theorem exists_tendstoInDistribution_kmSurvival (pT pC : PMF (Fin k)) (hind : iIndepFun Z P)
     (hlaw : ∀ i, HasLaw (Z i) (indepLaw pT pC) P) (m : Fin k)
     (hm : obsAtRiskMass (indepLaw pT pC) m ≠ 0) :

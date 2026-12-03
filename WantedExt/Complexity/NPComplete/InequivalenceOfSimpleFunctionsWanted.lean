@@ -52,7 +52,7 @@ token list `SimpleExpr.tokens`: `(0, k, 0)` is the variable `xₖ`, `(1, 0, 0)` 
 `(2, 0, 0)` is `p`, `(3, 0, 0)` is `plus`, `(4, t, 0)` is `div(·, t)`, `(5, t, 0)` is
 `mod(·, t)`, `(6, 0, 0)` is `w`, and `(7, i, n)` is `selectᵢⁿ`, each operator followed by the
 tokens of its operands in order. Every token fixes its operator's arity, so a token list
-determines its tree.
+determines its tree (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
