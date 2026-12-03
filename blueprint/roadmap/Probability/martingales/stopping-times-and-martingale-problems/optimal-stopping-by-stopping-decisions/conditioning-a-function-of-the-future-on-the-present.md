@@ -3,10 +3,10 @@
 In the setting of [stopping times built from stopping decisions](decision-stopping-times.md), that is, for an $\mathbb{R}^d$-valued process
 $X = (X_m)_{m=0}^{N}$ on $(\Omega, \mathcal F, P)$ with $\mathcal F_m = \sigma(X_0, \dots, X_m)$ and the one-step Markov property
 $E[f(X_{m+1}) \mid \mathcal F_m] = E[f(X_{m+1}) \mid \sigma(X_m)]$ almost surely for every $m < N$ and bounded Borel $f$, let
-$n < N$ and let $\Phi : (\mathbb{R}^d)^{N-n} \to \mathbb{R}$ be Borel with $E|\Phi(X_{n+1}, \dots, X_N)| < \infty$. Then there is a Borel
-$h : \mathbb{R}^d \to \mathbb{R}$ such that $h(X_n)$ is integrable and is a version of both
+$n < N$, let $f_{n+1}, \dots, f_N$ be measurable stopping decisions with $f_N \equiv 1$, let $\tau_{n+1}$ be the stopping time they build, and let $g$ be the
+reward of that setting. Then there is a Borel $h : \mathbb{R}^d \to \mathbb{R}$ such that $h(X_n)$ is integrable and is a version of both
 [conditional expectations](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-$E[\Phi(X_{n+1}, \dots, X_N) \mid \mathcal F_n]$ and $E[\Phi(X_{n+1}, \dots, X_N) \mid \sigma(X_n)]$; in particular the two agree almost surely.
+$E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid \mathcal F_n]$ and $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid \sigma(X_n)]$; in particular the two agree almost surely.
 
 ## Depends on
 
@@ -19,7 +19,8 @@ $E[\Phi(X_{n+1}, \dots, X_N) \mid \mathcal F_n]$ and $E[\Phi(X_{n+1}, \dots, X_N
 - [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
 
-This proof is a derivation written for this page. For an integrable random variable $Z$, say that $Z$ *has a present version* if
+The proof shows that every integrable $Z = \Phi(X_{n+1}, \dots, X_N)$ with $\Phi : (\mathbb{R}^d)^{N-n} \to \mathbb{R}$ Borel has a present version (defined
+below), and then applies this to $g(\tau_{n+1}, X_{\tau_{n+1}})$. For an integrable random variable $Z$, say that $Z$ *has a present version* if
 there is a Borel $h$ with $h(X_n)$ integrable and $\int_B Z\,dP = \int_B h(X_n)\,dP$ for every $B \in \mathcal F_n$. Such an $h(X_n)$ is
 $\sigma(X_n)$-measurable, hence $\mathcal F_n$-measurable, and satisfies the defining identity on $\mathcal F_n$ and on its sub-σ-field
 $\sigma(X_n)$, so it is a version of both conditional expectations. Two facts are used throughout. (i) If $h(X_n)$ and $k(X_n)$ are
@@ -52,7 +53,9 @@ $B = \{h(X_n) < k(X_n)\}$). (ii) By the Doob–Dynkin lemma, a $\sigma(X_m)$-mea
    almost surely, so $h(X_n)$ is integrable and $\int_B Z = \int_B h(X_n)$ for every $B \in \mathcal F_n$.
 4. *Integrable functions.* $Z = \Phi(X_{n+1}, \dots, X_N)$ is $\mathcal G$-measurable because $\Phi$ is Borel; $Z^+$ and $Z^-$ are $\mathcal G$-measurable,
    nonnegative and integrable, and if $h^\pm$ give their present versions then $h^+ - h^-$ gives one for $Z$.
+5. *The reward at $\tau_{n+1}$.* $\tau_{n+1}$ is determined by $X_{n+1}, \dots, X_N$, so $g(\tau_{n+1}, X_{\tau_{n+1}}) = \Phi(X_{n+1}, \dots, X_N)$ for a
+   Borel $\Phi$, and $|g(\tau_{n+1}, X_{\tau_{n+1}})| \le \sum_{m=n+1}^{N}|g(m, X_m)|$ is integrable; step 4 gives its present version.
 
 ## Sources
 
-- S. Becker, P. Cheridito and A. Jentzen, "Deep optimal stopping", *Journal of Machine Learning Research* 20(74):1–25, 2019, <https://jmlr.org/papers/v20/18-232.html>, proof of Theorem 1 (p. 4): they deduce from the Markov property of $X$ that $h_n(X_n)$, a version of $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid X_n]$, is also a version of $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid \mathcal F_n]$. The general statement and the derivation above are written for this page; they are not taken from the source.
+- S. Becker, P. Cheridito and A. Jentzen, "Deep optimal stopping", *Journal of Machine Learning Research* 20(74):1–25, 2019, <https://jmlr.org/papers/v20/18-232.html>, proof of Theorem 1 (p. 4): they deduce from the Markov property of $X$ that $h_n(X_n)$, a version of $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid X_n]$, is also a version of $E[g(\tau_{n+1}, X_{\tau_{n+1}}) \mid \mathcal F_n]$.
