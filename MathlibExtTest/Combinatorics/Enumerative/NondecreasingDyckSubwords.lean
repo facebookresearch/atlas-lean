@@ -316,3 +316,12 @@ example : nondecreasingDyckSubwordTotal [U, U, U, D] 3 = 1 ∧
   have h₇ := nondecreasingDyck_subword_UUUD.2.2 7 (by decide)
   norm_num [Nat.fib, lucasNumber] at h₃ h₇
   omega
+
+-- A long ascent contributes at most one occurrence; a new ascent after a down step can add one.
+example : dyckSubwordCount [U, U, D] [U, U, U, D, D, D] = 1 ∧
+    dyckSubwordCount [U, U, D] [U, U, D, U, U, D, D, D] = 2 ∧
+    dyckSubwordCount [U, U, D] [U, D, U, D, U, D] = 0 := by decide
+
+-- Check the first nonzero total and a further coefficient directly from the path model.
+example : nondecreasingDyckSubwordTotal [U, U, D] 2 = 1 ∧
+    nondecreasingDyckSubwordTotal [U, U, D] 4 = 14 := by decide +kernel
