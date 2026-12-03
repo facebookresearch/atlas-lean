@@ -161,13 +161,13 @@ instance (M N : Mod C A) : Mono (ihomι M N) :=
 /-- The inclusion of `A`-linear maps equalizes precomposition with the source action and
 postcomposition with the target action. -/
 @[reassoc]
-lemma ihom_ι_condition (M N : Mod C A) :
+lemma ihomι_condition (M N : Mod C A) :
     ihomι M N ≫ ihomPrecomp M N = ihomι M N ≫ ihomPostcomp M N :=
   equalizer.condition _ _
 
 /-- The defining fork of `Hom_A(M, N)` is a limit of the two action maps. -/
 noncomputable def ihomIsLimit (M N : Mod C A) :
-    IsLimit (Fork.ofι (ihomι M N) (ihom_ι_condition M N)) :=
+    IsLimit (Fork.ofι (ihomι M N) (ihomι_condition M N)) :=
   equalizerIsEqualizer _ _
 
 /-- Maps into `Hom_A(M, N)` are determined by their composites with the inclusion into

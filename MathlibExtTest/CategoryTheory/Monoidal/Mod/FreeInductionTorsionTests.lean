@@ -19,12 +19,12 @@ import Mathlib.LinearAlgebra.Prod
 meta import Mathlib.Tactic.NormNum
 
 /-!
-# Free-module and Mod.extendScalars coordinates with torsion coefficients
+# Free-module and extension-of-scalars coordinates with torsion coefficients
 
 The ground ring is ℤ/6. Two is a nonzero coefficient, and multiplication
-by three kills it. Raw pure tensors and Mod.extendScalars generators are formed
-before the counit and identity-Mod.extendScalars comparison. Concrete internal-Hom
-equalizers and their maps are constructed on the regular unit module.
+by three kills it. Raw pure tensors and `Mod.extendScalars` generators are formed
+before the counit and the identity comparison for extension of scalars. Concrete
+internal-Hom equalizers and their maps are constructed on the regular unit module.
 -/
 
 noncomputable section
@@ -145,10 +145,10 @@ private abbrev H := (Mod.internalHomToTarget commA M).obj M
 
 example : Mod.ihomι M M ≫ Mod.ihomPrecomp M M =
     Mod.ihomι M M ≫ Mod.ihomPostcomp M M :=
-  Mod.ihom_ι_condition M M
+  Mod.ihomι_condition M M
 
 example : IsLimit (Fork.ofι (Mod.ihomι M M)
-    (Mod.ihom_ι_condition M M)) := Mod.ihomIsLimit M M
+    (Mod.ihomι_condition M M)) := Mod.ihomIsLimit M M
 
 example : ((Mod.internalHomToTarget commA M).map twice).hom ≫ Mod.ihomι M M =
     Mod.ihomι M M ≫ (ihom M.X).map twice.hom :=

@@ -331,7 +331,7 @@ noncomputable def internalHomToTargetSMul (M N : Mod C A.X) :
     (A.X ◁ Mod.ihomPostcomp M N) ≫
       (internalHomAuxiliary A (A.X ⊗ M.X) N).mod.smul at hpost
   dsimp only [k]
-  rw [Category.assoc, hpre, ← whiskerLeft_comp_assoc, Mod.ihom_ι_condition,
+  rw [Category.assoc, hpre, ← whiskerLeft_comp_assoc, Mod.ihomι_condition,
     whiskerLeft_comp_assoc, ← hpost, ← Category.assoc]
 
 @[reassoc]
@@ -351,7 +351,7 @@ noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
   smul := internalHomToTargetSMul A M N
   one_smul := by
     let V := (CategoryTheory.ihom M.X).obj N.X
-    letI instAmbientTargetMod : ModObj A.X V := (internalHomAuxiliary A M.X N).mod
+    let instAmbientTargetMod : ModObj A.X V := (internalHomAuxiliary A M.X N).mod
     have hu : (η[A.X] ▷ V) ≫ (internalHomAuxiliary A M.X N).mod.smul =
         (λ_ V).hom := ModObj.one_smul_self A.X V
     apply Mod.ihom_hom_ext
@@ -375,7 +375,7 @@ noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
       _ = (α_ A.X A.X H).hom ≫ (A.X ◁ (A.X ◁ Mod.ihomι M N)) ≫
           (A.X ◁ (internalHomAuxiliary A M.X N).mod.smul) ≫
           (internalHomAuxiliary A M.X N).mod.smul := by
-        letI instAmbientTargetMod : ModObj A.X V := (internalHomAuxiliary A M.X N).mod
+        let instAmbientTargetMod : ModObj A.X V := (internalHomAuxiliary A M.X N).mod
         have hm : (μ[A.X] ▷ V) ≫ (internalHomAuxiliary A M.X N).mod.smul =
             (α_ A.X A.X V).hom ≫ (A.X ◁ (internalHomAuxiliary A M.X N).mod.smul) ≫
               (internalHomAuxiliary A M.X N).mod.smul := ModObj.mul_smul_self A.X V
@@ -411,7 +411,7 @@ noncomputable abbrev internalHomToTarget (M : Mod C A.X) : Mod C A.X ⥤ Mod C A
     exact Mod.Hom.mk' ((Mod.ihom M).map g) (by
       apply Mod.ihom_hom_ext
       simp only [selfLeftAction_actionObj, selfLeftAction_actionHomRight,
-        ModObj.smul, internalHomToTargetModObj, Category.assoc]
+        ModObj.smul, Category.assoc]
       have hg := (internalHomAuxiliaryOfMonObjMap A.X g M.X).isModHom.smul_hom
       change (internalHomAuxiliary A M.X N).mod.smul ≫ (CategoryTheory.ihom M.X).map g.hom =
         (A.X ◁ (CategoryTheory.ihom M.X).map g.hom) ≫
