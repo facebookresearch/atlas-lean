@@ -70,9 +70,8 @@ theorem restrictCoords_mono {n : ℕ} (S : Finset (Fin n)) :
     Monotone (restrictCoords S) := fun _ _ h _ => h _
 
 theorem measurable_restrictCoords {n : ℕ} (S : Finset (Fin n)) :
-    Measurable (restrictCoords S) := by
-  apply Measurable.of_eval
-  intro i; exact measurable_pi_apply _
+    Measurable (restrictCoords S) :=
+  Finset.measurable_restrict S
 
 /-- Harris–FKG on `[0, 1]ⁿ` with the uniform measure: for a set `S` of coordinates and
 measurable monotone functions `f₀`, `g₀` of the coordinates in `S`, bounded in absolute value by
