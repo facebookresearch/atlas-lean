@@ -1,0 +1,558 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.FieldSimp
+import Domains.Biology.PopulationGenetics.HomozygosityMajorization
+import MathlibExt.Analysis.Convex.GreedyMajorization
+
+/-!
+# Rényi entropy bounds given the most frequent allele
+
+A frequency vector is a sequence `p : ℕ → ℝ`, `p i` being the frequency of the `(i + 1)`-th most
+frequent allele at a locus: nonnegative, antitone, with finitely many nonzero terms and
+`∑ᶠ i, p i = 1`. It has at most `I` alleles when `p i = 0` for `i ≥ I`, and its largest frequency
+is `M = p 0`. These are the frequency vectors of
+`Domains.Biology.PopulationGenetics.HomozygosityMajorization`. For an order
+`α ∈ (0, 1) ∪ (1, ∞)`, the Rényi entropy of `p` is `H_α(p) = 1 / (1 - α) * log J_α(p)`, where
+`J_α(p) = ∑ᶠ i, p i ^ α` is its `α`-homozygosity and `log` is the natural logarithm.
+
+With at most `I ≥ 2` alleles, `1/I ≤ M ≤ 1` and `L_α(M) ≤ H_α(p) ≤ U_α(M, I)`, where
+`L_α(M) = 1 / (1 - α) * log (⌊1/M⌋ * M ^ α + (1 - M * ⌊1/M⌋) ^ α)` and
+`U_α(M, I) = 1 / (1 - α) * log (M ^ α + (I - 1) * ((1 - M) / (I - 1)) ^ α)`. Equality holds on
+the right exactly at the even vector `u = (M, (1 - M) / (I - 1), …, (1 - M) / (I - 1), 0, …)`,
+with `I - 1` entries `(1 - M) / (I - 1)`, and on the left exactly at the greedy vector
+`t = (M, …, M, 1 - M * ⌊1/M⌋, 0, …)`, with `⌊1/M⌋` entries `M`, which is also
+`(M, …, M, 1 - (⌈1/M⌉ - 1) * M, 0, …)`, with `⌈1/M⌉ - 1` entries `M`. For every
+`M ∈ [1/I, 1]`, `t` and `u` are frequency vectors with at most `I` alleles and largest frequency
+`M`, and `L_α(M) = H_α(t)`, `U_α(M, I) = H_α(u)`. With no bound on the number of alleles, `H_α`
+is unbounded above on the frequency vectors with largest frequency `M ∈ (0, 1)` when `α < 1`,
+while `H_α(p) ≤ α / (α - 1) * log (1/M)` for every frequency vector when `α > 1`.
+
+The map `J ↦ 1 / (1 - α) * log J` is increasing on `(0, ∞)` for `α < 1` and decreasing for
+`α > 1`, so the bounds are bounds on `J_α`. For `α > 1` they are those of
+`HomozygosityMajorization.majorization_bounds_of_most_frequent_allele` for the convex
+`x ↦ x ^ α`. For `α < 1`, where `x ↦ x ^ α` is concave, they are the greedy majorization bound
+`ConvexOn.sum_le_mul_add_of_sum_eq` for `x ↦ -x ^ α` and Jensen's inequality for the `I - 1`
+frequencies after the largest. The equality case on the right is that of Jensen's inequality.
+On the left, `StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq` describes the equality case in the
+same terms for every strictly convex function that vanishes at `0`, such as `x ↦ x ^ α` for
+`α > 1` and `x ↦ -x ^ α` for `α < 1`; for `x ↦ x ^ 2`, the majorization bounds on homozygosity
+identify the vector it describes as `t`.
+
+## Main result
+
+* `renyi_entropy_bounds_of_most_frequent_allele`
+
+## References
+
+* A. J. Aw, N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
+  majorization*, J. Math. Biol. 77 (2018), 711–737, Theorem 3.9, Equations (3.11), (3.12),
+  (3.17) and (3.18) and Corollary 3.19, <https://doi.org/10.1007/s00285-018-1226-x>.
+-/
+
+public section
+
+open Finset Filter
+
+namespace Domains.Biology.PopulationGenetics.RenyiEntropyMajorization
+
+/-- A sum over a sequence that vanishes from `N` on, of a function that vanishes at `0`, is
+its sum over `range N`. -/
+private theorem finsum_comp_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0)
+    (g : ℝ → ℝ) (hg : g 0 = 0) : ∑ᶠ i, g (p i) = ∑ i ∈ range N, g (p i) := by
+  apply finsum_eq_sum_of_support_subset
+  intro i hi
+  rw [Function.mem_support] at hi
+  rw [Finset.coe_range, Set.mem_Iio]
+  by_contra h
+  exact hi (by rw [hN i (not_lt.1 h), hg])
+
+private theorem finsum_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0) :
+    ∑ᶠ i, p i = ∑ i ∈ range N, p i :=
+  finsum_comp_eq_sum_range hN id rfl
+
+/-- A sequence that vanishes from `N` on has finite support. -/
+private theorem support_finite {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0) :
+    (Function.support p).Finite :=
+  (Set.finite_Iio N).subset fun i hi => by
+    by_contra h
+    exact hi (hN i (not_lt.1 h))
+
+/-- A sequence with finite support vanishes from some index on. -/
+private theorem exists_eq_zero_of_le {p : ℕ → ℝ} (hfin : (Function.support p).Finite) :
+    ∃ N, ∀ i, N ≤ i → p i = 0 := by
+  obtain ⟨B, hB⟩ := hfin.bddAbove
+  refine ⟨B + 1, fun i hi => ?_⟩
+  by_contra h
+  have := hB (Function.mem_support.2 h)
+  omega
+
+/-- A nonnegative antitone sequence whose sum over `range N` is `1` has its largest term `p 0` in
+`[1/N, 1]`, hence positive, and every term in `[0, p 0]`. -/
+private theorem freq_facts {p : ℕ → ℝ} {N : ℕ} (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p)
+    (hsum : ∑ i ∈ range N, p i = 1) :
+    1 / (N : ℝ) ≤ p 0 ∧ p 0 ≤ 1 ∧ 0 < p 0 ∧ ∀ i, p i ∈ Set.Icc 0 (p 0) := by
+  have hle : ∀ i, p i ≤ p 0 := fun i => hanti (Nat.zero_le i)
+  have hN : 0 < N := by
+    rcases Nat.eq_zero_or_pos N with h | h
+    · subst h; simp at hsum
+    · exact h
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hNM : 1 ≤ (N : ℝ) * p 0 := by
+    calc (1 : ℝ) = ∑ i ∈ range N, p i := hsum.symm
+      _ ≤ ∑ _i ∈ range N, p 0 := Finset.sum_le_sum fun i _ => hle i
+      _ = N * p 0 := by simp
+  refine ⟨?_, ?_, ?_, fun i => ⟨hp i, hle i⟩⟩
+  · rw [div_le_iff₀ hNpos]; linarith
+  · rw [← hsum]
+    exact Finset.single_le_sum (fun i _ => hp i) (Finset.mem_range.2 hN)
+  · exact pos_of_mul_pos_right (by linarith) hNpos.le
+
+/-- For `M > 0`: `⌊1/M⌋₊` and `⌊1/M⌋` agree, `{1/M} * M = 1 - M * ⌊1/M⌋`, and this lies in
+`[0, M)`. -/
+private theorem floor_facts {M : ℝ} (hM : 0 < M) :
+    ((⌊1 / M⌋₊ : ℕ) : ℝ) = (⌊1 / M⌋ : ℝ) ∧ Int.fract (1 / M) * M = 1 - M * ⌊1 / M⌋ ∧
+      0 ≤ 1 - M * ⌊1 / M⌋ ∧ 1 - M * ⌊1 / M⌋ < M := by
+  have h1 : 0 ≤ 1 / M := by positivity
+  have hfr : Int.fract (1 / M) * M = 1 - M * ⌊1 / M⌋ := by
+    rw [← Int.self_sub_floor]
+    field_simp
+  refine ⟨natCast_floor_eq_intCast_floor h1, hfr, ?_, ?_⟩
+  · rw [← hfr]
+    exact mul_nonneg (Int.fract_nonneg _) hM.le
+  · rw [← hfr]
+    calc Int.fract (1 / M) * M < 1 * M := mul_lt_mul_of_pos_right (Int.fract_lt_one _) hM
+      _ = M := one_mul M
+
+/-- The map `J ↦ 1 / (1 - α) * log J` is increasing on `(0, ∞)` for `α < 1`. -/
+private theorem renyi_le_iff_of_lt_one {α a b : ℝ} (hα : α < 1) (ha : 0 < a) (hb : 0 < b) :
+    1 / (1 - α) * Real.log a ≤ 1 / (1 - α) * Real.log b ↔ a ≤ b := by
+  have h : 0 < 1 / (1 - α) := div_pos one_pos (by linarith)
+  rw [mul_le_mul_iff_of_pos_left h, Real.log_le_log_iff ha hb]
+
+/-- The map `J ↦ 1 / (1 - α) * log J` is decreasing on `(0, ∞)` for `α > 1`. -/
+private theorem renyi_le_iff_of_one_lt {α a b : ℝ} (hα : 1 < α) (ha : 0 < a) (hb : 0 < b) :
+    1 / (1 - α) * Real.log a ≤ 1 / (1 - α) * Real.log b ↔ b ≤ a := by
+  have h : 1 / (1 - α) < 0 := div_neg_of_pos_of_neg one_pos (by linarith)
+  rw [mul_le_mul_left_of_neg h, Real.log_le_log_iff hb ha]
+
+/-- The map `J ↦ 1 / (1 - α) * log J` is injective on `(0, ∞)` for `α ≠ 1`. -/
+private theorem renyi_eq_iff {α a b : ℝ} (hα : α ≠ 1) (ha : 0 < a) (hb : 0 < b) :
+    1 / (1 - α) * Real.log a = 1 / (1 - α) * Real.log b ↔ a = b := by
+  have h : 1 / (1 - α) ≠ 0 := one_div_ne_zero (sub_ne_zero.2 (Ne.symm hα))
+  rw [mul_right_inj' h]
+  exact Real.log_injOn_pos.eq_iff (Set.mem_Ioi.2 ha) (Set.mem_Ioi.2 hb)
+
+/-- For `0 < α < 1`, a nonnegative antitone sequence whose sum over `range (n + 2)` is `1`, with
+largest term `M = p 0`, satisfies `⌊1/M⌋ * M ^ α + (1 - M * ⌊1/M⌋) ^ α ≤ ∑ i < n + 2, p i ^ α`
+and `∑ i < n + 2, p i ^ α ≤ M ^ α + (n + 1) * ((1 - M) / (n + 1)) ^ α`: the greedy
+majorization bound for the convex `x ↦ -x ^ α`, and Jensen's inequality for the concave
+`x ↦ x ^ α` and the `n + 1` terms after the largest. -/
+private theorem rpow_sum_bounds_of_lt_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {n : ℕ}
+    {p : ℕ → ℝ} (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p) (hsum : ∑ i ∈ range (n + 2), p i = 1) :
+    ⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α ≤ ∑ i ∈ range (n + 2), p i ^ α ∧
+      ∑ i ∈ range (n + 2), p i ^ α ≤ p 0 ^ α + (n + 1) * ((1 - p 0) / (n + 1)) ^ α := by
+  obtain ⟨-, -, hM, hpM⟩ := freq_facts hp hanti hsum
+  obtain ⟨hcast, -, hr0, hrM⟩ := floor_facts hM
+  have hconc : ConcaveOn ℝ (Set.Ici 0) fun x : ℝ => x ^ α := Real.concaveOn_rpow hα0.le hα1.le
+  constructor
+  · have hconv : ConvexOn ℝ (Set.Icc 0 (p 0)) fun x : ℝ => -x ^ α :=
+      hconc.neg.subset Set.Icc_subset_Ici_self (convex_Icc 0 (p 0))
+    have h := hconv.sum_le_mul_add_of_sum_eq (q := ⌊1 / p 0⌋₊) (r := 1 - p 0 * ⌊1 / p 0⌋)
+      (by simp [Real.zero_rpow hα0.ne']) (fun i _ => hpM i) ⟨hr0, hrM.le⟩
+      (by rw [hsum, hcast]; ring)
+    simp only [Finset.sum_neg_distrib, hcast] at h
+    linarith
+  · rw [Finset.sum_range_succ'] at hsum ⊢
+    have hn : (0 : ℝ) < n + 1 := by positivity
+    have hJ := hconc.le_map_sum (t := range (n + 1)) (w := fun _ => 1 / ((n : ℝ) + 1))
+      (p := fun i => p (i + 1)) (fun _ _ => by positivity)
+      (by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; field_simp)
+      (fun i _ => hp (i + 1))
+    simp only [smul_eq_mul, ← Finset.mul_sum] at hJ
+    have hs : ∑ i ∈ range (n + 1), p (i + 1) = 1 - p 0 := by linarith
+    have h1 : 1 / ((n : ℝ) + 1) * (1 - p 0) = (1 - p 0) / (n + 1) := by ring
+    rw [hs, h1] at hJ
+    have h2 := mul_le_mul_of_nonneg_left hJ hn.le
+    rw [← mul_assoc, mul_one_div_cancel hn.ne', one_mul] at h2
+    linarith
+
+/-- For `α ∈ (0, 1) ∪ (1, ∞)`, a nonnegative sequence whose sum over `range (n + 2)` is `1`
+satisfies `∑ i < n + 2, p i ^ α = p 0 ^ α + (n + 1) * ((1 - p 0) / (n + 1)) ^ α` exactly when
+its `n + 1` terms after the first all equal `(1 - p 0) / (n + 1)`: the equality case of Jensen's
+inequality for the strictly convex or strictly concave `x ↦ x ^ α`. -/
+private theorem rpow_sum_eq_even_iff {α : ℝ} (hα0 : 0 < α) (hα1 : α ≠ 1) {n : ℕ} {p : ℕ → ℝ}
+    (hp : ∀ i, 0 ≤ p i) (hsum : ∑ i ∈ range (n + 2), p i = 1) :
+    ∑ i ∈ range (n + 2), p i ^ α = p 0 ^ α + (n + 1) * ((1 - p 0) / (n + 1)) ^ α ↔
+      ∀ i ∈ range (n + 1), p (i + 1) = (1 - p 0) / (n + 1) := by
+  rw [Finset.sum_range_succ'] at hsum ⊢
+  have hn : (0 : ℝ) < n + 1 := by positivity
+  have hs : ∑ i ∈ range (n + 1), p (i + 1) = 1 - p 0 := by linarith
+  have hw : ∑ _i ∈ range (n + 1), 1 / ((n : ℝ) + 1) = 1 := by
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; field_simp
+  have hmean : ∑ i ∈ range (n + 1), 1 / ((n : ℝ) + 1) * p (i + 1) = (1 - p 0) / (n + 1) := by
+    rw [← Finset.mul_sum, hs]; ring
+  have key : ((1 - p 0) / (n + 1)) ^ α =
+      ∑ i ∈ range (n + 1), 1 / ((n : ℝ) + 1) * p (i + 1) ^ α ↔
+        ∀ j ∈ range (n + 1), p (j + 1) = (1 - p 0) / (n + 1) := by
+    rcases lt_or_gt_of_ne hα1 with hlt | hgt
+    · have h := (Real.strictConcaveOn_rpow hα0 hlt).map_sum_eq_iff (t := range (n + 1))
+        (w := fun _ => 1 / ((n : ℝ) + 1)) (p := fun i => p (i + 1)) (fun _ _ => by positivity)
+        hw (fun i _ => hp (i + 1))
+      simp only [smul_eq_mul, hmean] at h
+      exact h
+    · have h := (strictConvexOn_rpow hgt).map_sum_eq_iff (t := range (n + 1))
+        (w := fun _ => 1 / ((n : ℝ) + 1)) (p := fun i => p (i + 1)) (fun _ _ => by positivity)
+        hw (fun i _ => hp (i + 1))
+      simp only [smul_eq_mul, hmean] at h
+      exact h
+  rw [← key, ← Finset.mul_sum]
+  constructor
+  · intro h
+    field_simp
+    linarith
+  · intro h
+    rw [h]
+    field_simp
+    ring
+
+/-- For `0 < M ≤ 1`, the vector with `⌈1/M⌉ - 1` entries `M` followed by
+`1 - (⌈1/M⌉ - 1) * M` is the one with `⌊1/M⌋` entries `M` followed by `1 - M * ⌊1/M⌋`: by the
+majorization bounds on homozygosity, the first is a frequency vector with largest term `M` at
+which the homozygosity attains its upper bound, which only the second does. -/
+private theorem ceil_form_eq_floor_form {M : ℝ} (hM : 0 < M) (hM1 : M ≤ 1) (i : ℕ) :
+    (if (i : ℤ) + 1 < ⌈1 / M⌉ then M
+      else if (i : ℤ) + 1 = ⌈1 / M⌉ then 1 - (⌈1 / M⌉ - 1) * M else 0) =
+    if (i : ℤ) < ⌊1 / M⌋ then M else if (i : ℤ) = ⌊1 / M⌋ then 1 - M * ⌊1 / M⌋ else 0 := by
+  obtain ⟨g, hg⟩ : ∃ g : ℕ → ℝ, ∀ i, g i = if (i : ℤ) + 1 < ⌈1 / M⌉ then M
+      else if (i : ℤ) + 1 = ⌈1 / M⌉ then 1 - (⌈1 / M⌉ - 1) * M else 0 := ⟨_, fun _ => rfl⟩
+  obtain ⟨hnn, hanti, hfin, hsum, h0, hval⟩ :=
+    HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.1
+      (fun x : ℝ => x ^ (2 : ℝ)) (by norm_num) M hM hM1 g hg
+  have h5 := (HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.2.2.1
+    2 one_lt_two g hnn hanti hfin hsum).2.2.1
+  rw [h0] at h5
+  have h := h5.1 hval i
+  rw [hg, mul_comm (⌊1 / M⌋ : ℝ) M] at h
+  exact h
+
+/-- For `α ∈ (0, 1) ∪ (1, ∞)`, a nonnegative antitone sequence that vanishes from `N` on and
+sums to `1` over `range N`, with largest term `M = p 0`, satisfies
+`∑ i < N, p i ^ α = ⌊1/M⌋ * M ^ α + (1 - M * ⌊1/M⌋) ^ α` exactly when it is the vector with
+`⌈1/M⌉ - 1` entries `M` followed by `1 - (⌈1/M⌉ - 1) * M`. The equality case of the greedy
+majorization bound, `StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq`, describes these vectors in the
+same terms for every strictly convex function that vanishes at `0`: `x ↦ x ^ α` for `α > 1`,
+`x ↦ -x ^ α` for `α < 1`, and `x ↦ x ^ 2`, for which the majorization bounds on homozygosity
+identify them. -/
+private theorem rpow_sum_eq_greedy_iff {α : ℝ} (hα0 : 0 < α) (hα1 : α ≠ 1) {N : ℕ}
+    {p : ℕ → ℝ} (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p) (hN : ∀ i, N ≤ i → p i = 0)
+    (hsum : ∑ i ∈ range N, p i = 1) :
+    ∑ i ∈ range N, p i ^ α = ⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α ↔
+      ∀ i, p i = if (i : ℤ) + 1 < ⌈1 / p 0⌉ then p 0
+        else if (i : ℤ) + 1 = ⌈1 / p 0⌉ then 1 - (⌈1 / p 0⌉ - 1) * p 0 else 0 := by
+  obtain ⟨-, hM1, hM, hpM⟩ := freq_facts hp hanti hsum
+  obtain ⟨hcast, hfr, hr0, hrM⟩ := floor_facts hM
+  have hsum' : ∑ i ∈ range N, p i = ⌊1 / p 0⌋₊ * p 0 + (1 - p 0 * ⌊1 / p 0⌋) := by
+    rw [hsum, hcast]; ring
+  have hx : ∀ i ∈ range N, p i ∈ Set.Icc 0 (p 0) := fun i _ => hpM i
+  have hIcc : Set.Icc 0 (p 0) ⊆ Set.Ici 0 := Set.Icc_subset_Ici_self
+  -- the equality case of the greedy bound for `x ↦ x ^ 2`
+  have hsq := ((strictConvexOn_rpow one_lt_two).subset hIcc
+    (convex_Icc 0 (p 0))).sum_eq_mul_add_iff_of_sum_eq (by norm_num) hx ⟨hr0, hrM⟩ hsum'
+  -- the equality case of the greedy bound for `x ↦ x ^ α` or `x ↦ -x ^ α`
+  have hpow : ∑ i ∈ range N, p i ^ α = ⌊1 / p 0⌋₊ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α ↔
+      (∀ i ∈ range N, p i = 0 ∨ p i = 1 - p 0 * ⌊1 / p 0⌋ ∨ p i = p 0) ∧
+        ((range N).filter fun i => p i = p 0).card = ⌊1 / p 0⌋₊ := by
+    rcases lt_or_gt_of_ne hα1 with hlt | hgt
+    · rw [← ((Real.strictConcaveOn_rpow hα0 hlt).neg.subset hIcc
+        (convex_Icc 0 (p 0))).sum_eq_mul_add_iff_of_sum_eq
+        (by simp [Real.zero_rpow hα0.ne']) hx ⟨hr0, hrM⟩ hsum']
+      simp only [Pi.neg_apply, Finset.sum_neg_distrib]
+      constructor <;> intro h <;> linarith
+    · exact ((strictConvexOn_rpow hgt).subset hIcc
+        (convex_Icc 0 (p 0))).sum_eq_mul_add_iff_of_sum_eq
+        (by simp [Real.zero_rpow hα0.ne']) hx ⟨hr0, hrM⟩ hsum'
+  -- the majorization bounds on homozygosity: equality for `J = ∑ i, p i ^ 2`
+  have hJ2 : ∑ i ∈ range N, p i ^ (2 : ℝ) =
+      ⌊1 / p 0⌋₊ * p 0 ^ (2 : ℝ) + (1 - p 0 * ⌊1 / p 0⌋) ^ (2 : ℝ) ↔
+      ∀ i, p i = if (i : ℤ) < ⌊1 / p 0⌋ then p 0
+        else if (i : ℤ) = ⌊1 / p 0⌋ then 1 - p 0 * ⌊1 / p 0⌋ else 0 := by
+    have hsumf : ∑ᶠ i, p i = 1 := by rw [finsum_eq_sum_range hN]; exact hsum
+    have h5 := (HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.2.2.1
+      2 one_lt_two p hp hanti (support_finite hN) hsumf).2.2.1
+    have e2 : ∑ᶠ i, p i ^ (2 : ℝ) = ∑ i ∈ range N, p i ^ (2 : ℝ) :=
+      finsum_comp_eq_sum_range hN (fun x : ℝ => x ^ (2 : ℝ)) (by norm_num)
+    rw [e2, hfr, mul_comm (⌊1 / p 0⌋ : ℝ) (p 0)] at h5
+    rw [hcast]
+    exact h5
+  calc ∑ i ∈ range N, p i ^ α = ⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α ↔
+        ∑ i ∈ range N, p i ^ α = ⌊1 / p 0⌋₊ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α := by
+          rw [hcast]
+    _ ↔ _ := hpow
+    _ ↔ ∑ i ∈ range N, p i ^ (2 : ℝ) =
+        ⌊1 / p 0⌋₊ * p 0 ^ (2 : ℝ) + (1 - p 0 * ⌊1 / p 0⌋) ^ (2 : ℝ) := hsq.symm
+    _ ↔ _ := hJ2
+    _ ↔ _ := by simp only [ceil_form_eq_floor_form hM hM1]
+
+/-- **Rényi entropy bounds given the most frequent allele.** A frequency vector is a sequence
+$p : \mathbb{N} \to \mathbb{R}$ with $p_i \ge 0$, $p_{i+1} \le p_i$, finitely many nonzero terms
+and $\sum_i p_i = 1$: the allele frequencies at a locus in decreasing order, indexed from $0$. Its
+largest term is $M = p_0$, and it has at most $I$ alleles when $p_i = 0$ for $i \ge I$. For
+$\alpha \in (0, 1) \cup (1, \infty)$, its Rényi entropy of order $\alpha$ is
+$H_\alpha(p) = \frac{1}{1 - \alpha} \log \sum_i p_i^\alpha$, with the natural logarithm. Write
+$\lfloor x \rfloor$ and $\lceil x \rceil$ for the floor and the ceiling. For $I \ge 2$ and
+$1/I \le M \le 1$, let $t$ be the vector with $t_i = M$ for $i < \lfloor 1/M \rfloor$,
+$t_i = 1 - M \lfloor 1/M \rfloor$ for $i = \lfloor 1/M \rfloor$ and $t_i = 0$ for
+$i > \lfloor 1/M \rfloor$, let $u$ be the vector with $u_0 = M$, $u_i = (1 - M)/(I - 1)$ for
+$1 \le i < I$ and $u_i = 0$ for $i \ge I$, and put
+
+$$L_\alpha(M) = \frac{1}{1 - \alpha} \log\Bigl[\lfloor 1/M \rfloor M^\alpha +
+\bigl(1 - M \lfloor 1/M \rfloor\bigr)^\alpha\Bigr], \qquad
+U_\alpha(M, I) = \frac{1}{1 - \alpha} \log\Bigl[M^\alpha +
+(I - 1) \Bigl(\frac{1 - M}{I - 1}\Bigr)^\alpha\Bigr].$$
+
+1. If $I \ge 2$, every frequency vector $p$ with at most $I$ alleles satisfies
+   $1/I \le M \le 1$ and, for every $\alpha \in (0, 1) \cup (1, \infty)$,
+   $L_\alpha(M) \le H_\alpha(p) \le U_\alpha(M, I)$. Equality holds on the right exactly when
+   $p_i = (1 - M)/(I - 1)$ for $1 \le i < I$, that is, when $p = u$, and on the left exactly
+   when, with $K = \lceil 1/M \rceil$, $p_i = M$ for $i + 1 < K$, $p_i = 1 - (K - 1) M$ for
+   $i + 1 = K$ and $p_i = 0$ for $i + 1 > K$.
+2. If $I \ge 2$ and $1/I \le M \le 1$, then $t$ is a frequency vector with at most $I$ alleles
+   and $t_0 = M$; with $K = \lceil 1/M \rceil$, $t_i = M$ for $i + 1 < K$,
+   $t_i = 1 - (K - 1) M$ for $i + 1 = K$ and $t_i = 0$ for $i + 1 > K$, so that the equality on
+   the left in 1 holds exactly when $p = t$; and $H_\alpha(t) = L_\alpha(M)$ for every
+   $\alpha \in (0, 1) \cup (1, \infty)$.
+3. If $I \ge 2$ and $1/I \le M \le 1$, then $u$ is a frequency vector with at most $I$ alleles
+   and $u_0 = M$, and $H_\alpha(u) = U_\alpha(M, I)$ for every
+   $\alpha \in (0, 1) \cup (1, \infty)$.
+4. If $0 < \alpha < 1$ and $0 < M < 1$, then for every real $C$ some frequency vector $p$ with
+   $p_0 = M$ has $H_\alpha(p) > C$: with no bound on the number of alleles, $H_\alpha$ is
+   unbounded above.
+5. If $\alpha > 1$, every frequency vector $p$ satisfies
+   $H_\alpha(p) \le \frac{\alpha}{\alpha - 1} \log \frac{1}{M}$.
+
+A. J. Aw and N. A. Rosenberg, *Bounding measures of genetic similarity and diversity using
+majorization*, J. Math. Biol. 77 (2018), 711–737, state 1 to 3 in Corollary 3.19, for vectors
+$(p_1, \dots, p_I)$ indexed from $1$ and every $\alpha > 0$, the case $\alpha = 1$ being the
+Shannon index as a limit: $t$ and $u$ are the vectors of their Equations (3.11) and (3.12),
+which the proof of their Theorem 3.9 shows to majorize and to be majorized by every such vector,
+and $H_\alpha(t)$ and $H_\alpha(u)$ are written out in their Equations (3.17) and (3.18). Items 4
+and 5 are not stated there: 4 is the analogue for $\alpha < 1$ of their remark at Equation
+(3.15) that the Shannon index is unbounded for a fixed $M < 1$ when the number of alleles is not
+fixed, and 5 follows from the bound $M^\alpha \le \sum_i p_i^\alpha$ of their Corollary 3.5. -/
+theorem renyi_entropy_bounds_of_most_frequent_allele :
+    (∀ I : ℕ, 2 ≤ I → ∀ p : ℕ → ℝ, (∀ i, 0 ≤ p i) → Antitone p → (∀ i, I ≤ i → p i = 0) →
+      ∑ᶠ i, p i = 1 →
+      1 / I ≤ p 0 ∧ p 0 ≤ 1 ∧
+      ∀ α : ℝ, 0 < α → α ≠ 1 →
+        1 / (1 - α) * Real.log (⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α) ≤
+          1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α) ∧
+        1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α) ≤
+          1 / (1 - α) * Real.log (p 0 ^ α + (I - 1) * ((1 - p 0) / (I - 1)) ^ α) ∧
+        (1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α) =
+            1 / (1 - α) * Real.log (p 0 ^ α + (I - 1) * ((1 - p 0) / (I - 1)) ^ α) ↔
+          ∀ i, 1 ≤ i → i < I → p i = (1 - p 0) / (I - 1)) ∧
+        (1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α) =
+            1 / (1 - α) * Real.log (⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α) ↔
+          ∀ i, p i = if (i : ℤ) + 1 < ⌈1 / p 0⌉ then p 0
+            else if (i : ℤ) + 1 = ⌈1 / p 0⌉ then 1 - (⌈1 / p 0⌉ - 1) * p 0 else 0)) ∧
+    (∀ I : ℕ, 2 ≤ I → ∀ M : ℝ, 1 / I ≤ M → M ≤ 1 → ∀ t : ℕ → ℝ,
+      (∀ i, t i = if (i : ℤ) < ⌊1 / M⌋ then M
+        else if (i : ℤ) = ⌊1 / M⌋ then 1 - M * ⌊1 / M⌋ else 0) →
+      (∀ i, 0 ≤ t i) ∧ Antitone t ∧ (∀ i, I ≤ i → t i = 0) ∧ ∑ᶠ i, t i = 1 ∧ t 0 = M ∧
+        (∀ i, t i = if (i : ℤ) + 1 < ⌈1 / M⌉ then M
+          else if (i : ℤ) + 1 = ⌈1 / M⌉ then 1 - (⌈1 / M⌉ - 1) * M else 0) ∧
+        ∀ α : ℝ, 0 < α → α ≠ 1 →
+          1 / (1 - α) * Real.log (∑ᶠ i, t i ^ α) =
+            1 / (1 - α) * Real.log (⌊1 / M⌋ * M ^ α + (1 - M * ⌊1 / M⌋) ^ α)) ∧
+    (∀ I : ℕ, 2 ≤ I → ∀ M : ℝ, 1 / I ≤ M → M ≤ 1 → ∀ u : ℕ → ℝ,
+      (∀ i, u i = if i = 0 then M else if i < I then (1 - M) / (I - 1) else 0) →
+      (∀ i, 0 ≤ u i) ∧ Antitone u ∧ (∀ i, I ≤ i → u i = 0) ∧ ∑ᶠ i, u i = 1 ∧ u 0 = M ∧
+        ∀ α : ℝ, 0 < α → α ≠ 1 →
+          1 / (1 - α) * Real.log (∑ᶠ i, u i ^ α) =
+            1 / (1 - α) * Real.log (M ^ α + (I - 1) * ((1 - M) / (I - 1)) ^ α)) ∧
+    (∀ α : ℝ, 0 < α → α < 1 → ∀ M : ℝ, 0 < M → M < 1 → ∀ C : ℝ, ∃ p : ℕ → ℝ,
+      (∀ i, 0 ≤ p i) ∧ Antitone p ∧ (Function.support p).Finite ∧ ∑ᶠ i, p i = 1 ∧
+        p 0 = M ∧ C < 1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α)) ∧
+    (∀ α : ℝ, 1 < α → ∀ p : ℕ → ℝ, (∀ i, 0 ≤ p i) → Antitone p →
+      (Function.support p).Finite → ∑ᶠ i, p i = 1 →
+        1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α) ≤ α / (α - 1) * Real.log (1 / p 0)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · -- bounds and their equality cases
+    intro I hI p hp hanti hvan hsumf
+    have hsum : ∑ i ∈ range I, p i = 1 := by rw [← finsum_eq_sum_range hvan]; exact hsumf
+    obtain ⟨hIM, hM1, hM, -⟩ := freq_facts hp hanti hsum
+    refine ⟨hIM, hM1, fun α hα0 hα1 => ?_⟩
+    have hf0 : (fun x : ℝ => x ^ α) 0 = 0 := Real.zero_rpow hα0.ne'
+    have e : ∑ᶠ i, p i ^ α = ∑ i ∈ range I, p i ^ α :=
+      finsum_comp_eq_sum_range hvan (fun x : ℝ => x ^ α) hf0
+    obtain ⟨hcast, hfr, hr0, -⟩ := floor_facts hM
+    -- the three arguments of the logarithm are positive
+    have hMα : 0 < p 0 ^ α := Real.rpow_pos_of_pos hM α
+    have hJ : 0 < ∑ i ∈ range I, p i ^ α :=
+      hMα.trans_le (Finset.single_le_sum (f := fun i => p i ^ α)
+        (fun i _ => Real.rpow_nonneg (hp i) α) (Finset.mem_range.2 (by omega)))
+    have hU : 0 < p 0 ^ α + (I - 1) * ((1 - p 0) / (I - 1)) ^ α := by
+      have hI1 : (1 : ℝ) ≤ (I : ℝ) - 1 := by
+        have : (2 : ℝ) ≤ I := by exact_mod_cast hI
+        linarith
+      have : 0 ≤ ((I : ℝ) - 1) * ((1 - p 0) / (I - 1)) ^ α :=
+        mul_nonneg (by linarith) (Real.rpow_nonneg (div_nonneg (by linarith) (by linarith)) α)
+      linarith
+    have hL : 0 < ⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α := by
+      have hq : (1 : ℝ) ≤ ⌊1 / p 0⌋ := by
+        rw [← hcast]
+        exact_mod_cast Nat.one_le_floor_iff _ |>.2 (by rw [le_div_iff₀ hM]; linarith)
+      have := Real.rpow_nonneg hr0 α
+      nlinarith
+    rw [e]
+    -- the bounds on `J_α(p) = ∑ i, p i ^ α`
+    have hlt1 : α < 1 → ⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α ≤
+        ∑ i ∈ range I, p i ^ α ∧
+          ∑ i ∈ range I, p i ^ α ≤ p 0 ^ α + (I - 1) * ((1 - p 0) / (I - 1)) ^ α := by
+      intro hlt
+      obtain ⟨n, rfl⟩ : ∃ n, I = n + 2 := ⟨I - 2, by omega⟩
+      have hn : ((n + 2 : ℕ) : ℝ) - 1 = n + 1 := by push_cast; ring
+      rw [hn]
+      exact rpow_sum_bounds_of_lt_one hα0 hlt hp hanti hsum
+    have hgt1 : 1 < α → p 0 ^ α + (I - 1) * ((1 - p 0) / (I - 1)) ^ α ≤
+        ∑ i ∈ range I, p i ^ α ∧
+          ∑ i ∈ range I, p i ^ α ≤ ⌊1 / p 0⌋ * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α := by
+      intro hgt
+      have h3 := HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.1
+        (fun x : ℝ => x ^ α) (convexOn_rpow hgt.le) hf0 (fun x hx => Real.rpow_nonneg hx.1 α)
+        I hI p hp hanti hvan hsumf
+      simp only [e, hfr] at h3
+      exact h3
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rcases lt_or_gt_of_ne hα1 with hlt | hgt
+      · exact (renyi_le_iff_of_lt_one hlt hL hJ).2 (hlt1 hlt).1
+      · exact (renyi_le_iff_of_one_lt hgt hL hJ).2 (hgt1 hgt).2
+    · rcases lt_or_gt_of_ne hα1 with hlt | hgt
+      · exact (renyi_le_iff_of_lt_one hlt hJ hU).2 (hlt1 hlt).2
+      · exact (renyi_le_iff_of_one_lt hgt hJ hU).2 (hgt1 hgt).1
+    · rw [renyi_eq_iff hα1 hJ hU]
+      obtain ⟨n, rfl⟩ : ∃ n, I = n + 2 := ⟨I - 2, by omega⟩
+      have hn : ((n + 2 : ℕ) : ℝ) - 1 = n + 1 := by push_cast; ring
+      rw [hn, rpow_sum_eq_even_iff hα0 hα1 hp hsum]
+      constructor
+      · intro h i hi1 hi2
+        obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+        exact h j (Finset.mem_range.2 (by omega))
+      · intro h j hj
+        exact h (j + 1) (by omega) (by rw [Finset.mem_range] at hj; omega)
+    · rw [renyi_eq_iff hα1 hJ hL]
+      exact rpow_sum_eq_greedy_iff hα0 hα1 hp hanti hvan hsum
+  · -- the vector `t`
+    intro I hI M hIM hM1 t ht
+    have hIpos : (0 : ℝ) < I := by positivity
+    have hM : 0 < M := lt_of_lt_of_le (by positivity) hIM
+    have htK : ∀ i, t i = if (i : ℤ) + 1 < ⌈1 / M⌉ then M
+        else if (i : ℤ) + 1 = ⌈1 / M⌉ then 1 - (⌈1 / M⌉ - 1) * M else 0 := fun i => by
+      rw [ht, ceil_form_eq_floor_form hM hM1]
+    obtain ⟨hnn, hanti, -, hsum, h0, -⟩ :=
+      HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.1
+        (fun x : ℝ => x) rfl M hM hM1 t htK
+    have hvan : ∀ i, I ≤ i → t i = 0 := by
+      intro i hi
+      have hfl : (⌊1 / M⌋ : ℝ) ≤ 1 / M := Int.floor_le _
+      have h1M : 1 / M ≤ I := by
+        rw [div_le_iff₀ hIpos] at hIM
+        rw [div_le_iff₀ hM]
+        linarith
+      have hiI : (I : ℝ) ≤ i := by exact_mod_cast hi
+      rw [ht]
+      split_ifs with h1 h2
+      · exfalso
+        have : ((i : ℤ) : ℝ) < (⌊1 / M⌋ : ℝ) := by exact_mod_cast h1
+        push_cast at this
+        linarith
+      · have hq : (⌊1 / M⌋ : ℝ) = i := by rw [← h2]; push_cast; ring
+        have h1 : 1 / M = i := le_antisymm (h1M.trans hiI) (hq ▸ hfl)
+        rw [hq, ← h1]
+        field_simp
+        ring
+      · rfl
+    refine ⟨hnn, hanti, hvan, hsum, h0, htK, fun α hα0 hα1 => ?_⟩
+    have hval := (HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.1
+      (fun x : ℝ => x ^ α) (Real.zero_rpow hα0.ne') M hM hM1 t htK).2.2.2.2.2
+    rw [(floor_facts hM).2.1] at hval
+    exact congrArg (fun J => 1 / (1 - α) * Real.log J) hval
+  · -- the vector `u`
+    intro I hI M hIM hM1 u hu
+    obtain ⟨hnn, hanti, hvan, hsum, h0, -⟩ :=
+      HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.2.1
+        (fun x : ℝ => x) rfl I hI M hIM hM1 u hu
+    refine ⟨hnn, hanti, hvan, hsum, h0, fun α hα0 hα1 => ?_⟩
+    have hval := (HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.2.1
+      (fun x : ℝ => x ^ α) (Real.zero_rpow hα0.ne') I hI M hIM hM1 u hu).2.2.2.2.2
+    exact congrArg (fun J => 1 / (1 - α) * Real.log J) hval
+  · -- unbounded for `α < 1` without a bound on the number of alleles
+    intro α hα0 hα1 M hM0 hM1 C
+    have hA : 0 < 1 / (1 - α) := div_pos one_pos (by linarith)
+    have hB : 0 < (1 - M) ^ α := Real.rpow_pos_of_pos (by linarith) α
+    -- `(n + 1) * ((1 - M) / (n + 1)) ^ α = (1 - M) ^ α * (n + 1) ^ (1 - α)` grows without bound
+    have hlim : Tendsto (fun n : ℕ => 1 / (1 - α) *
+        Real.log (M ^ α + ((n : ℝ) + 1) * ((1 - M) / ((n : ℝ) + 1)) ^ α)) atTop atTop := by
+      have h1 : Tendsto (fun n : ℕ => ((n : ℝ) + 1) ^ (1 - α)) atTop atTop :=
+        (tendsto_rpow_atTop (by linarith)).comp
+          (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+      have h2 : Tendsto (fun n : ℕ => M ^ α + ((n : ℝ) + 1) * ((1 - M) / ((n : ℝ) + 1)) ^ α)
+          atTop atTop := by
+        refine tendsto_atTop_add_const_left _ _ ((h1.const_mul_atTop hB).congr fun n => ?_)
+        have hn : (0 : ℝ) < n + 1 := by positivity
+        rw [Real.div_rpow (by linarith) hn.le, Real.rpow_sub hn, Real.rpow_one]
+        field_simp
+      exact (Real.tendsto_log_atTop.comp h2).const_mul_atTop hA
+    obtain ⟨n, hnC, hnM⟩ :=
+      ((hlim.eventually_gt_atTop C).and (eventually_ge_atTop ⌈1 / M⌉₊)).exists
+    have hIM : 1 / ((n + 2 : ℕ) : ℝ) ≤ M := by
+      have h1 : 1 / M ≤ n := (Nat.le_ceil _).trans (by exact_mod_cast hnM)
+      rw [div_le_iff₀ (by positivity)]
+      rw [div_le_iff₀ hM0] at h1
+      push_cast
+      nlinarith
+    obtain ⟨u, hu⟩ : ∃ u : ℕ → ℝ, ∀ i, u i = if i = 0 then M
+        else if i < n + 2 then (1 - M) / ((n + 2 : ℕ) - 1) else 0 := ⟨_, fun _ => rfl⟩
+    obtain ⟨hnn, hanti, hvan, hsum, h0, hval⟩ :=
+      HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.2.1
+        (fun x : ℝ => x ^ α) (Real.zero_rpow hα0.ne') (n + 2) (by omega) M hIM hM1.le u hu
+    refine ⟨u, hnn, hanti, support_finite hvan, hsum, h0, ?_⟩
+    have hn : ((n + 2 : ℕ) : ℝ) - 1 = n + 1 := by push_cast; ring
+    have hval' : ∑ᶠ i, u i ^ α = M ^ α + ((n : ℝ) + 1) * ((1 - M) / ((n : ℝ) + 1)) ^ α := by
+      rw [← hn]; exact hval
+    rw [hval']
+    exact hnC
+  · -- for `α > 1`, the bound `M ^ α ≤ J_α(p)` with any number of alleles
+    intro α hα p hp hanti hfin hsumf
+    have hle := (HomozygosityMajorization.majorization_bounds_of_most_frequent_allele.2.2.2.2.1
+      α hα p hp hanti hfin hsumf).1
+    obtain ⟨N, hN⟩ := exists_eq_zero_of_le hfin
+    have hsum : ∑ i ∈ range N, p i = 1 := by rw [← finsum_eq_sum_range hN]; exact hsumf
+    obtain ⟨-, -, hM, -⟩ := freq_facts hp hanti hsum
+    have hneg : 1 / (1 - α) < 0 := div_neg_of_pos_of_neg one_pos (by linarith)
+    calc 1 / (1 - α) * Real.log (∑ᶠ i, p i ^ α) ≤ 1 / (1 - α) * Real.log (p 0 ^ α) :=
+          mul_le_mul_of_nonpos_left (Real.log_le_log (Real.rpow_pos_of_pos hM α) hle) hneg.le
+      _ = α / (α - 1) * Real.log (1 / p 0) := by
+          have hα1 : 1 - α ≠ 0 := by linarith
+          have hα1' : α - 1 ≠ 0 := by linarith
+          rw [Real.log_rpow hM, one_div (p 0), Real.log_inv]
+          field_simp
+          ring
+
+end Domains.Biology.PopulationGenetics.RenyiEntropyMajorization
