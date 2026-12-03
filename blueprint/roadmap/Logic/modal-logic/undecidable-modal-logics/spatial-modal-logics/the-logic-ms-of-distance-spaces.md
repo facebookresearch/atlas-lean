@@ -18,14 +18,6 @@ $$
 
 and similarly for $\exists^{=a}$ and $\exists^{>a}$; the duals $\forall^{=a}, \forall^{<a}, \ldots$ are defined as usual. Atomic formulas are $\tau_1 \sqsubseteq \tau_2$, true in $\mathfrak M$ iff $\tau_1^{\mathfrak M} \subseteq \tau_2^{\mathfrak M}$, and formulas are Boolean combinations of atomic formulas. A formula is *satisfiable in a model based on a metric space* if it is true in some model over a metric space.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Over metric spaces MS is as expressive as the two-variable fragment of first-order logic with equality, constants, unary predicates for the region variables and binary predicates $d(x, y) < a$ and $d(x, y) = a$, by an effective translation. The operator $\exists^{<b}_{>a}$ (the "doughnut") is not the intersection of $\exists^{<b}$ and $\exists^{>a}$: in general $\exists^{<b}_{>a}\tau \ne \exists^{<b}\tau \sqcap \exists^{>a}\tau$ (Section 3.3 and Figure 1.6 of the survey); the fragment with only $\exists^{\le a}$ and $\exists^{>a}$ behaves much better.
