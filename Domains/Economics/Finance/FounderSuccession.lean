@@ -49,9 +49,11 @@ outside utility net of his amenity. The family's outside option is normalized to
 `vM - c > vF`, `vM / k + c / vM < 1`,
 and a legal diversion cap `cap ∈ [0, 1]` (a smaller cap gives stronger protection).
 
-At date 3, `φ ∈ [0, cap]` is the gross fraction diverted. The family, with no date-1 acceptance
-or date-2 monitoring (`m = 0`), diverts at the cap if `α < 1` and can choose any eligible `φ`
-if `α = 1`. Its welfare is `V = α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B`:
+At date 3, `φ ∈ [0, cap]` is the gross fraction diverted. For a family outcome, require `0 < vF`
+so that the family's retained dividends plus private benefits increase with `φ` when `α < 1`.
+With no date-1 acceptance or date-2 monitoring (`m = 0`), the family diverts at the cap if `α < 1`
+and can choose any eligible `φ` if `α = 1`. Its welfare is
+`V = α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B`:
 retained dividends, private benefits, sale proceeds and the family amenity, respectively.
 For `some w`, the professional chooses `φ = cap`, monitoring is `m = min cap (α * vM / k)`,
 and participation requires `c ≤ (w + φ - m) * vM`, including equality. The founder's
@@ -67,7 +69,7 @@ def FounderSuccessionOutcome (vF vM B c k cap : ℝ) (wageRate : Option ℝ)
     cap ∈ Icc 0 1 ∧ α ∈ Icc 0 1 ∧ φ ∈ Icc 0 cap ∧
     match wageRate with
     | none =>
-      (α < 1 → φ = cap) ∧ m = 0 ∧
+      0 < vF ∧ (α < 1 → φ = cap) ∧ m = 0 ∧
         V = α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B
     | some w =>
       0 ≤ w ∧ φ = cap ∧ m = min cap (α * vM / k) ∧ c ≤ (w + φ - m) * vM ∧
@@ -76,15 +78,16 @@ def FounderSuccessionOutcome (vF vM B c k cap : ℝ) (wageRate : Option ℝ)
 variable {vF vM B c k cap α φ m V w : ℝ}
 
 /-- **Feasible family outcomes.** Assume `vM, k > 0`, `vF < vM - c`,
-`vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. The family can choose any legal
-diversion `φ ∈ [0, cap]` at full ownership (`α = 1`) and otherwise must choose the cap. There is
-no monitoring and the founder's welfare is `vF + B`, because the price of the sold shares
-offsets the change in dividends. -/
+`vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. A family outcome requires `0 < vF`
+so that diversion raises the family's date-3 payoff whenever `α < 1`. Diversion is then the cap
+unless `α = 1`, in which case any `φ ∈ [0, cap]` is allowed. There is no monitoring and the
+founder's welfare is `vF + B`, because the price of the sold shares offsets the change in
+dividends. -/
 theorem founderSuccessionOutcome_none_iff (hvM : 0 < vM) (hk : 0 < k)
     (hrev : vF < vM - c) (hcost : vM / k + c / vM < 1)
     (hcap : cap ∈ Icc 0 1) (hα : α ∈ Icc 0 1) :
     FounderSuccessionOutcome vF vM B c k cap none α φ m V ↔
-      φ ∈ Icc 0 cap ∧ (α = 1 ∨ φ = cap) ∧ m = 0 ∧ V = vF + B := by
+      φ ∈ Icc 0 cap ∧ 0 < vF ∧ (α = 1 ∨ φ = cap) ∧ m = 0 ∧ V = vF + B := by
   have hpay : α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B = vF + B := by
     ring
   have hchoice : (α < 1 → φ = cap) ↔ α = 1 ∨ φ = cap := by
