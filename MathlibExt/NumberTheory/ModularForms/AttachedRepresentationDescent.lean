@@ -14,6 +14,7 @@ public import MathlibExt.RepresentationTheory.RealizabilityFiniteField
 public import MathlibExt.RingTheory.SimpleModule.SemisimpleDescent
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.CharpolyFibers
+public import Mathlib.RepresentationTheory.Intertwining
 
 /-!
 # Descent of a residual representation to the field of traces
@@ -35,26 +36,6 @@ namespace MetaMathlibExt.DeligneSerre67
 
 open CongruentForms
 
--- An intertwining linear equivalence of representations gives an equivalence of their modules.
-def asModuleEquivOfIntertwine {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
-    (σ₁ σ₂ : Representation k G V) (T : V ≃ₗ[k] V) (hT : ∀ g v, T (σ₁ g v) = σ₂ g (T v)) :
-    σ₁.asModule ≃ₗ[MonoidAlgebra k G] σ₂.asModule where
-  toFun x := σ₂.asModuleEquiv.symm (T (σ₁.asModuleEquiv x))
-  invFun y := σ₁.asModuleEquiv.symm (T.symm (σ₂.asModuleEquiv y))
-  left_inv x := by simp
-  right_inv y := by simp
-  map_add' x y := by simp
-  map_smul' r x := by
-    apply σ₂.asModuleEquiv.injective
-    simp only [RingHom.id_apply, LinearEquiv.apply_symm_apply,
-      Representation.asModuleEquiv_map_smul]
-    induction r using MonoidAlgebra.induction_on generalizing x with
-    | of g =>
-      simp only [MonoidAlgebra.of_apply, Representation.asAlgebraHom_single, one_smul]
-      exact hT g _
-    | add a b ha hb => simp only [map_add, LinearMap.add_apply, ha, hb]
-    | smul c a ha => simp only [map_smul, LinearMap.smul_apply, ha]
-
 -- The map `GL_n(F) → GL_n(K)` induced by an injective ring map is injective.
 theorem glMap_injective {F K : Type*} [Field F] [Field K] (f : F →+* K) {n : Type*} [Fintype n]
     [DecidableEq n] : Function.Injective (map (n := n) f) := by
@@ -65,8 +46,9 @@ theorem glMap_injective {F K : Type*} [Field F] [Field K] (f : F →+* K) {n : T
 variable {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ}
 
 /-- **Descent of a residual representation to the field `k_f`.** Let `O ⊂ ℂ` be a local subring
-with residue field `k_λ`, `ℓ` a prime with `N ℓ ≠ 0`, `ε` a Dirichlet character mod `N` with values
-in `O`, `k ≥ 1`, and `a_p ∈ k_λ`. Let `K` be a finite field, `R : k_λ → K` a field embedding and
+with residue field `k_λ`, `N` and `ℓ` natural numbers with `N ℓ ≠ 0`, `ε` a Dirichlet character
+mod `N` with values in `O`, `k` a natural number, and `a_p ∈ k_λ`. Let `K` be a finite field,
+`R : k_λ → K` a field embedding and
 `φ : Gal(ℚ̄/ℚ) → GL₂(K)` a semisimple representation with open kernel, unramified at every prime
 `p ∤ Nℓ`, such that every arithmetic Frobenius element `σ` at such a `p` has
 `Tr φ(σ) = R(a_p)` and `det φ(σ) = R(ε(p) p^(k-1) mod λ)`. Assume the Chebotarev density theorem
@@ -162,14 +144,21 @@ theorem exists_isAttached_of_finite (hCheb : FrobeniusFillsImage.ChebotarevFrob)
       let T : (Fin 2 → K) ≃ₗ[K] (Fin 2 → K) := LinearEquiv.ofLinearMap (Matrix.toLin' gm)
         (Matrix.toLin' gi) (by rw [← Matrix.toLin'_mul, h1, Matrix.toLin'_one])
         (by rw [← Matrix.toLin'_mul, h2, Matrix.toLin'_one])
-      refine IsSemisimpleModule.congr (asModuleEquivOfIntertwine
-        ((stdRep (Fin 2) K).comp ((Matrix.GeneralLinearGroup.map (algebraMap F K)).comp ρ))
-        ((stdRep (Fin 2) K).comp φ) T fun s v ↦ ?_)
-      change gm.mulVec (((Matrix.GeneralLinearGroup.map (algebraMap F K)) (ρ s) :
-          Matrix (Fin 2) (Fin 2) K).mulVec v) =
-        (φ s : Matrix (Fin 2) (Fin 2) K).mulVec (gm.mulVec v)
-      rw [hg, Units.val_mul, Units.val_mul, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-        Matrix.mul_assoc _ gi gm, h2, Matrix.mul_one]
+      let σA := (stdRep (Fin 2) K).comp ((Matrix.GeneralLinearGroup.map (algebraMap F K)).comp ρ)
+      let σφ := (stdRep (Fin 2) K).comp φ
+      have hT : ∀ s v, T (σA s v) = σφ s (T v) := fun s v ↦ by
+        change gm.mulVec (((Matrix.GeneralLinearGroup.map (algebraMap F K)) (ρ s) :
+            Matrix (Fin 2) (Fin 2) K).mulVec v) =
+          (φ s : Matrix (Fin 2) (Fin 2) K).mulVec (gm.mulVec v)
+        rw [hg, Units.val_mul, Units.val_mul, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+          Matrix.mul_assoc _ gi gm, h2, Matrix.mul_one]
+      -- the intertwining equivalence `T`, as an equivalence of `K[GQ]`-modules
+      let e : Representation.Equiv σA σφ :=
+        Representation.Equiv.mk T fun s ↦ LinearMap.ext fun v ↦ hT s v
+      exact IsSemisimpleModule.congr (LinearEquiv.ofLinearMap
+        (Representation.IntertwiningMap.equivLinearMapAsModule σA σφ e.toIntertwiningMap)
+        (Representation.IntertwiningMap.equivLinearMapAsModule σφ σA e.symm.toIntertwiningMap)
+        (LinearMap.ext fun x ↦ T.apply_symm_apply x) (LinearMap.ext fun x ↦ T.symm_apply_apply x))
     exact isSemisimpleModule_asModule_of_map (K := K) ρ
   · have : (ρ.ker : Set GQ) = φ.ker := by
       ext s
