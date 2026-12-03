@@ -8,7 +8,7 @@ by solving the relations $(z - q)F(z) + zF_A(z) = z$ and $F(z) = zAA_zF_A(z)$ (e
 
 ## Remarks
 
-Related results: the pages of the [avoidance generating function](string-correlation/avoid-series-mul-eq.md), the [expected waiting time](string-correlation/lintegral-waiting-time.md) and [Conway's odds for Penney's game](string-correlation/conway-odds.md) state its three clauses with an occurrence of $A$ in a word defined as a contiguous factor of the word, and with the waiting time defined beside them, rather than through the [pattern match at an offset](../../../ComputerScience/string-algorithms/string-matching-problem/match-at.md) used here. The first is a power-series identity in $x = 1/z$, equivalent to the closed form above.
+Related results: the pages of the [avoidance generating function](string-correlation/avoid-series-mul-eq.md), the [expected waiting time](string-correlation/lintegral-waiting-time.md) and [Conway's odds for Penney's game](string-correlation/conway-odds.md) state its three clauses, the last two with the waiting time defined beside them. The first is a power-series identity in $x = 1/z$.
 
 ## Depends on
 
