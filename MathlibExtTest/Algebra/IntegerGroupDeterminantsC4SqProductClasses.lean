@@ -162,6 +162,31 @@ private theorem prime_in_c_computation :
   simp only [circulantDetFour_eq]
   decide
 
+-- Check the witnesses independently of the two client applications below.
+example :
+    (8 * 1 - 3 : ℤ) ∈ primesFiveModEight ∧ ¬ (0 : ℤ) ≡ 1 [ZMOD 2] ∧
+      circulantDetFour (c4SqB primeInB) * circulantDetFour (c4SqC primeInB) =
+        (8 * 0 - 3) * (8 * 1 - 3) := by
+  obtain ⟨_, _, _, hb, hc⟩ := prime_in_b_computation
+  refine ⟨five_thirteen_mem_primesFiveModEight.1, by decide, ?_⟩
+  rw [hb, hc]
+  decide
+
+example :
+    (8 * 1 - 3 : ℤ) ∈ primesFiveModEight ∧ (-3 : ℤ) ≡ 1 [ZMOD 2] ∧
+      circulantDetFour (c4SqB primeInC) * circulantDetFour (c4SqC primeInC) =
+        (8 * (-3) - 3) * (8 * 1 - 3) := by
+  obtain ⟨_, _, _, hb, hc⟩ := prime_in_c_computation
+  refine ⟨five_thirteen_mem_primesFiveModEight.1, by decide, ?_⟩
+  rw [hb, hc]
+  decide
+
+-- The input 2² + 3² = 13 is (8·0 + 1)(8·2 − 3).
+example :
+    (2 : ℤ) ^ 2 + 3 ^ 2 ≡ -3 [ZMOD 8] ∧ (8 * 2 - 3 : ℤ) ∈ primesFiveModEight ∧
+      (2 : ℤ) ^ 2 + 3 ^ 2 = (8 * 0 + 1) * (8 * 2 - 3) :=
+  ⟨by decide, five_thirteen_mem_primesFiveModEight.2, by decide⟩
+
 example :
     ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ ¬ k ≡ l [ZMOD 2] ∧
       circulantDetFour (c4SqB primeInB) * circulantDetFour (c4SqC primeInB) =
