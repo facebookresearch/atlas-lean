@@ -369,4 +369,41 @@ example : splitAtOne.lineages 0 = 1 ∧ splitAtOne.lineages (1/2) = 1 ∧
     splitAtOne.lineages 1 = 2 := by
   norm_num [History.lineages, splitAtOne, descendants, twins, track, width]
 
+-- Joint observation: deleting the first positive cut removes exactly mass 7 (not 11 or 13)
+-- and contracts that same genealogical layer while preserving both unequal root families.
+private def markedMass : ℕ → ℝ≥0
+  | 0 => 5
+  | 1 => 7
+  | 2 => 11
+  | 3 => 13
+  | _ => 0
+
+example : (forgetObservation 0 (refined, markedMass)).1 = threeAndOne ∧
+    (forgetObservation 0 (refined, markedMass)).2 0 = 5 ∧
+    (forgetObservation 0 (refined, markedMass)).2 1 = 11 ∧
+    (forgetObservation 0 (refined, markedMass)).2 2 = 13 ∧
+    (forgetObservation 0 (refined, markedMass)).2 3 = 0 := by
+  exact ⟨by decide, rfl, rfl, rfl, rfl⟩
+
+-- This is a joint atom, not a product of two marginal probabilities. On the empty-forest
+-- event the Poisson count is zero, so terminal mass is zero in that *same* Erlang draw.
+public theorem critical_joint_extinction : fellerObservation 0 2 [] 0 1
+    {a | a.1 = nil ∧ a.2 1 = 0} = ENNReal.ofReal (exp (-1)) := by
+  let A : Set CutObservation := {a | a.1 = nil ∧ a.2 1 = 0}
+  have hA : MeasurableSet A := (measurable_fst (measurableSet_singleton nil)).inter
+    (((measurable_pi_apply 1).comp measurable_snd) (measurableSet_singleton 0))
+  change fellerObservation 0 2 [] 0 1 A = _
+  rw [fellerObservation, Measure.bind_apply hA Measurable.of_discrete.aemeasurable,
+    lintegral_countable', tsum_eq_single 0]
+  · simp [FellerBranchingDiffusion.erlang, Measure.dirac_apply' _ hA, A, tips,
+      poissonMeasure_singleton,
+      FellerBranchingDiffusion.clusterMean, FellerBranchingDiffusion.growth]
+  · intro k hk
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+    rw [Measure.map_apply (by fun_prop) hA]
+    have hpre : (fun (y : ℝ≥0) => (tips (n+1), fun i : ℕ =>
+        if i = 0 then (1:ℝ≥0) else if i = 1 then y else 0)) ⁻¹' A = ∅ := by
+      ext z; simp [A, tips]
+    rw [hpre, measure_empty, zero_mul]
+
 end MathlibExtTest.Probability.FellerGenealogy

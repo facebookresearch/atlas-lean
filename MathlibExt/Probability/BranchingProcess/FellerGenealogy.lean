@@ -10,7 +10,6 @@ module
 public import MathlibExt.Probability.BranchingProcess.FellerDiffusion
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 public import Mathlib.Probability.Distributions.Geometric
-public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Tactic.DeriveCountable
@@ -38,16 +37,19 @@ namespace MathlibExt.Probability.FellerGenealogy
 
 open FellerBranchingDiffusion LinearBirthDeath
 
-/-- Per-lineage birth rate at distance `s > 0` from the observation; at zero drift it is
-`1/s`. The value at `s = 0` is totalized, not a finite terminal intensity. -/
+/-- At positive observation lag `s`, the birth rate per lineage is `α/(1-exp(-α*s))`
+for `α ≠ 0` and `1/s` for `α = 0`. At `s = 0` the definition returns zero by totalized
+inversion; this is not a finite rate at observation. -/
 noncomputable def birthRate (α s : ℝ) : ℝ :=
   (growth (-α) s)⁻¹
 
-/-- Death rate of the unpruned birth–death process used at cutoff lag `s > 0`. -/
+/-- The unpruned death rate at positive cutoff lag `s` is `birthRate α s * exp(-α*s)`,
+hence `α*exp(-α*s)/(1-exp(-α*s))` off criticality and `1/s` at zero drift. -/
 noncomputable def deathRate (α s : ℝ) : ℝ :=
   birthRate α s * exp (-α * s)
 
-/-- Equation (19) off criticality. -/
+/-- For `α ≠ 0`, the birth component of (19) is `birthRate α s = α/(1-exp(-α*s))`.
+Both sides are totalized at `s = 0`. -/
 theorem birthRate_of_ne {α : ℝ} (hα : α ≠ 0) (s : ℝ) :
     birthRate α s = α / (1 - exp (-α * s)) := by
   simp only [birthRate, growth, neg_ne_zero.mpr hα, ↓reduceIte, inv_div]
@@ -160,7 +162,7 @@ theorem tendsto_rates_critical {s : ℝ} (hs : 0 < s) :
 
 /-- An ordered forest at a finite sequence of cuts. `cons children rest` is one root
 with its forest of children at the next cut, followed by its siblings. `cons nil nil` is
-one tip. Ordering independent siblings is just an enumeration; their laws are exchangeable. -/
+one tip. The order records sibling enumeration; this datatype carries no probability law. -/
 inductive CutForest where
   | nil
   | cons (children rest : CutForest)
@@ -253,8 +255,9 @@ end CutForest
 
 open CutForest
 
-/-- Concatenate `n` independent copies of a random forest. Zero founders give the empty
-forest, irrespective of the descendant law. -/
+/-- Concatenate `n` independent forests, each with the same probability law `μ`.
+It is the identical factor laws as well as independence that make the sampled factors
+exchangeable. Zero founders give the empty forest. -/
 noncomputable def forestPower (μ : Measure CutForest) : ℕ → Measure CutForest
   | 0 => .dirac .nil
   | n+1 => ((μ.prod (forestPower μ n)).map fun p => p.1.append p.2)
@@ -349,8 +352,9 @@ noncomputable def bdFounder (b d T : ℝ) : List ℝ → ℝ → Measure CutFore
   | v :: vs, u => Measure.sum fun n : ℕ => ENNReal.ofReal (prob b d (v-u) n) •
       (forestPower (bdFounder b d T vs v) n).map parent
 
-/-- One lineage's no-split probability on the integrated Yule clock. On an ordered
-interval with nonnegative integrable rate the clamp is inactive. -/
+/-- `exp(-max(0, ∫ w in u..v, rate w))`, as a point of `[0,1]`. For `u ≤ v` and a
+nonnegative integrable per-lineage rate, this is the probability of no split on `[u,v]`;
+the maximum with zero then does not affect the integral. -/
 noncomputable def clockSuccess (rate : ℝ → ℝ) (u v : ℝ) : unitInterval :=
   ⟨exp (-max 0 (∫ w in u..v, rate w)), (exp_pos _).le,
     exp_le_one_iff.mpr (neg_nonpos.mpr (le_max_left _ _))⟩
@@ -380,20 +384,16 @@ noncomputable def poissonForest (α t : ℝ) (x : ℝ≥0) (μ : Measure CutFore
     Measure CutForest :=
   (poissonMeasure (clusterMean (1/2) α t * x).toNNReal).bind (forestPower μ)
 
-/-- The number at a last cut `v > 0`, conditional on positive mass at the observation `t`.
-The conditioning is on the same two-cut forest, not on the unpruned population at `v`.
-Used for `v < t` and positive initial mass. -/
-noncomputable def survivingWidthLaw (α t : ℝ) (x : ℝ≥0) (v : ℝ) : Measure ℕ :=
-  (cond (fellerForest α t [v] 0 x) {f | f ≠ nil}).map (fun f => f.width 1)
-
 /-- Noninitial cut times in increasing order, strictly between zero and observation. -/
 def ValidCuts (t : ℝ) (cuts : List ℝ) : Prop :=
   (0 :: cuts).Pairwise (· < ·) ∧ ∀ v ∈ cuts, v < t
 
 /-- One genealogy as compatible restrictions on *the same outcome*, with fixed founder cut
 and common observation. These are geometric conditions only: no stochastic law, birth rate,
-or terminal divergence is part of this space. Its measurable structure is the one generated
-by its finite-cut observations. -/
+or terminal divergence is part of this space. Shape and compatibility constrain only valid
+grids. The measurable structure is induced by evaluation at *every* list, including invalid
+lists whose values are unconstrained. Agreement on valid grids need not determine an ambient
+law at invalid coordinates. -/
 def History (t : ℝ) := {g : List ℝ → CutForest //
   (∀ l, ValidCuts t l → AtDepth l.length (g l)) ∧
   ∀ a v b, ValidCuts t (a ++ v :: b) → eraseLayer (a.length+1) (g (a ++ v :: b)) = g (a ++ b)}
@@ -448,32 +448,14 @@ noncomputable def fellerObservation (α t : ℝ) : List ℝ → ℝ → ℝ≥0 
       (observationPower (family.map fun a => (parent a.1, a.2)))
     siblings.map fun a => (a.1, fun i => Nat.casesOn (motive := fun _ => ℝ≥0) i x a.2)
 
-/-- Mass paths observed on `[0,t]`, with continuous sample paths there. The measurable
-structure is generated by coordinate evaluations. Values outside `[0,t]` are immaterial. -/
-def MassPath (t : ℝ) := {X : ℝ → ℝ≥0 // ContinuousOn X (Icc 0 t)}
-
-instance (t : ℝ) : MeasurableSpace (MassPath t) :=
-  MeasurableSpace.comap Subtype.val inferInstance
-
-/-- Successive total masses from the Feller transition kernel itself, with the same
-indexing as `CutObservation`. No forest or reconstructed birth rate enters this law. -/
-noncomputable def massGrid (α t : ℝ) : List ℝ → ℝ → ℝ≥0 → Measure (ℕ → ℝ≥0)
-  | [], u, x => (transitionKernel (1/2) α (t-u) x).map fun y i =>
-      if i = 0 then x else if i = 1 then y else 0
-  | v :: vs, u, x => ((transitionKernel (1/2) α (v-u) x).bind (massGrid α t vs v)).map
-      fun m i => Nat.casesOn (motive := fun _ => ℝ≥0) i x m
-
-/-- Read the same finite observation from a mass path and one compatible forest history. -/
-def observe {t : ℝ} (ω : MassPath t × History t) (l : List ℝ) : CutObservation :=
-  (ω.2.val l, fun i => (((0 :: l) ++ [t])[i]?).elim 0 ω.1.val)
-
 /-- Forget one noninitial observation time in both parts of a joint observation:
 contract its genealogical layer and omit exactly the matching mass coordinate. -/
 def forgetObservation (j : ℕ) (a : CutObservation) : CutObservation :=
   (eraseLayer (j+1) a.1, fun i => a.2 (if i ≤ j then i else i+1))
 
-/-- Reading the mass at `t` and counting surviving founders is coupled: the same family
-count `k` gives `k` tips and an Erlang mass of shape `k` (zero mass for `k = 0`). -/
+/-- For `u < t`, the forest marginal `(fellerObservation α t [] u x).map Prod.fst` equals
+`fellerForest α t [] u x`, the Poisson founder count mapped to a forest of tips. This
+marginal identity makes no independence or coupling claim about the terminal mass. -/
 theorem rootForest_noCuts (α t u : ℝ) (x : ℝ≥0) (h : u < t) :
     (fellerObservation α t [] u x).map Prod.fst = fellerForest α t [] u x := by
   have hr : 0 < clusterRate (1/2) α (t-u) := by
