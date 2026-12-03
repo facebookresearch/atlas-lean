@@ -41,7 +41,7 @@ private instance groundModule : Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))
 
 private instance targetModule :
     Module (ULift.{1} (Polynomial (ZMod 6))) (ULift.{2} (Polynomial (ZMod 6))) :=
-  Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
+  ULift.module (R := Polynomial (ZMod 6)) (M := ULift.{2} (Polynomial (ZMod 6)))
 
 private def targetSmulCommClass : SMulCommClass k B N := by
   letI : Module k N := groundModule
