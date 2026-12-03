@@ -6,12 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic
+module
+
+public import Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 
 /-! # Tests for the harmonic system of the fixed-size tumour spectrum -/
 
+@[expose] public section
+
 open Finset
 open Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
+
+namespace DomainsTest.Biology.CancerGenomics.TumorFixedSizeHarmonic
 
 /-- An explicit solution for `N = 2` and the target `(1, 1)`: every state of `S₂` is a boundary
 state, and only `(1, 1)` is absorbed at `(1, 1)`. -/
@@ -113,3 +122,5 @@ example : fixedSizeSpectrum 4 0 1 = 2 := by
 -- The same identity summed over the finite set `A` of targets.
 example (p : ℝ) (hp : 0 ≤ p) : ∑ x ∈ absorbingTargets 3, absorptionProb 3 p x.1 x.2 1 1 = 1 :=
   sum_absorbingTargets_absorptionProb 3 (by norm_num) hp (by norm_num)
+
+end DomainsTest.Biology.CancerGenomics.TumorFixedSizeHarmonic

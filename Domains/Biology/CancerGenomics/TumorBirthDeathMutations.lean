@@ -66,9 +66,9 @@ lifetime and `(v, 1)` for its fate, and one natural number per cell, its count o
 mutations. -/
 abbrev Noise := (Cell × Fin 2 → unitInterval) × (Cell → ℕ)
 
-/-- The law of the noise for a mutation-count law `μ` on `ℕ`: the product of Lebesgue measure on
-`[0, 1]` over all clock and fate coordinates and of `μ` over all mutation counts, every coordinate
-independent. It is a probability measure when `μ` is one.
+/-- The law of the noise for a mutation-count law `μ` on `ℕ`: the product of the infinite product
+of Lebesgue measure on `[0, 1]` over the clock and fate coordinates `Cell × Fin 2` and the infinite
+product of `μ` over the mutation counts `Cell`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Sections 2.1 and 2.3. -/
 noncomputable def noiseLaw (μ : Measure ℕ) : Measure Noise :=
@@ -84,16 +84,15 @@ namespace BirthDeathParams
 
 variable (P : BirthDeathParams)
 
-/-- The lifetime `-log (ω.1 (v, 0)) / (r₀ + d₀)` of the cell `v`, exponential with rate
-`r₀ + d₀` under `noiseLaw μ` (`Real.log 0 = 0` gives the lifetime `0` on the null event
-`ω.1 (v, 0) = 0`).
+/-- The lifetime `-log (ω.1 (v, 0)) / (r₀ + d₀)` of the cell `v`; with Lean's `Real.log 0 = 0` it
+is `0` when `ω.1 (v, 0) = 0`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1. -/
 noncomputable def lifetime (ω : Noise) (v : Cell) : ℝ :=
   -Real.log (ω.1 (v, 0) : ℝ) / (P.divisionRate + P.deathRate)
 
-/-- The cell `v` divides into its two daughters at the end of its life (rather than dying) when
-`ω.1 (v, 1) < r₀ / (r₀ + d₀)`, an event of probability `r₀ / (r₀ + d₀)` under `noiseLaw μ`.
+/-- The cell `v` divides into its two daughters at the end of its life (rather than dying):
+`ω.1 (v, 1) < r₀ / (r₀ + d₀)`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1. -/
 def Divides (ω : Noise) (v : Cell) : Prop :=

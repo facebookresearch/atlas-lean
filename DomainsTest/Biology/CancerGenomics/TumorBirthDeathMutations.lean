@@ -6,13 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Domains.Biology.CancerGenomics.TumorBirthDeathMutations
+module
+
+public import Domains.Biology.CancerGenomics.TumorBirthDeathMutations
 
 /-! # Tests for the birth–death tumour with neutral mutations -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval ENNReal
 open Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
+
+namespace DomainsTest.Biology.CancerGenomics.TumorBirthDeathMutations
 
 -- The noise law is a probability measure (here with one mutation per daughter).
 example : IsProbabilityMeasure (noiseLaw (Measure.dirac 1)) := inferInstance
@@ -125,3 +131,5 @@ example : halfNoise ∈ pureBirth.reachesSize 2 := by
   have h := cloneSize_halfNoise []
   simp only [BirthDeathParams.cloneSize, List.nil_suffix, true_and, ↓reduceIte] at h
   exact_mod_cast h
+
+end DomainsTest.Biology.CancerGenomics.TumorBirthDeathMutations

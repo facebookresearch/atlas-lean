@@ -259,9 +259,8 @@ Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2
 noncomputable def totalSpectrumIntegral (p : ℝ) (N j : ℕ) : ℝ :=
   ∫ y in (0 : ℝ)..(1 - 1 / (N : ℝ)), (1 - y) * y ^ (j - 1) / (1 - p * y)
 
-/-- The series `∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` of the asymptotic fixed-time spectrum (eq. (21)),
-a `tsum` (so `0` when it does not converge). For `0 ≤ p < 1` and `j ≥ 1` it converges and equals
-`∫₀¹ (1 - y) y^{j-1} / (1 - p y) dy` (`integral_eq_transitionSeries`).
+/-- The series `∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` of eq. (21), as a `tsum`: it is `0` when the
+terms are not summable, and with Lean's `x / 0 = 0` its `k = 0` term is `0` when `j = 0`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
 noncomputable def transitionSeries (p : ℝ) (j : ℕ) : ℝ :=
