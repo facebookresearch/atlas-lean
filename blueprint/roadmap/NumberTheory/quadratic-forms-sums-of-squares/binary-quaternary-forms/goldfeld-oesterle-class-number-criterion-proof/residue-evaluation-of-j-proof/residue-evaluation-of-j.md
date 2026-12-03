@@ -11,7 +11,7 @@ $[1 - i\eta', 1 - \eta - i\eta']$, $[1 - \eta - i\eta', 1 - \eta + i\eta']$ and 
 
 Let $\varphi(s) = \gamma(s) \Psi(s)/(s - 1) = \gamma(s) \Psi_1(s)$, holomorphic on the same neighbourhood, and put $c_1 = \varphi(1)$, which is
 $M \Psi_1(1) \ne 0$, and $c_2 = \varphi'(1)/\varphi(1)$. On $\Delta$ and in $R_0$ below, $\Psi$ denotes this holomorphic extension; the Dirichlet series need not converge
-there. Then for every real $U$, $G(U, 1) \ne 0$ and (Oesterlé's (3.2.1))
+there. Then for every real $U \ge 1$, $G(U, 1) \ne 0$ and (Oesterlé's (3.2.1))
 
 $$J(U) = c_1 G(U, 1)\Bigl(\log d + \frac{G'(U, 1)}{G(U, 1)} + c_2\Bigr) + J_1(U), \qquad J_1(U) = \int_\Delta d^{s - 1} \gamma(s) \Psi(s) G(U, s) (s - 1)^{-3} \, \frac{ds}{2\pi i},$$
 
@@ -20,7 +20,7 @@ $c_3 = \int_\Delta |\gamma(s) \Psi(s) (s - 1)^{-3}| \, \frac{|ds|}{2\pi}$, which
 
 $$|J_1(U)| \le c_3 \sup_{s \in \Delta} |G(U, s)|.$$
 
-The argument, by the residue theorem as in the exposé, with the details recomputed.
+The argument, by the residue theorem.
 $G(U, \cdot)$ is holomorphic and bounded on $\operatorname{Re} s \ge 3/4$, and $G(U, 1) \ne 0$
 ([Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), with $a = 3/4$); this is where $\eta \le 1/4$ is used. The
 integrand $f(s) = d^{s - 1} \gamma(s) \Psi(s) G(U, s) (s - 1)^{-3}$ of $J(U)$ is holomorphic on a neighbourhood of

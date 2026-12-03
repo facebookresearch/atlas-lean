@@ -23,3 +23,15 @@ example : IsSPerfect {0, 2} 63 := by
 
 example : IsSPerfect {0, 2} 63 :=
   isSPerfect_zero_mul_succ 2 (by decide) 21 isSPerfect_zero_two_twentyOne
+
+-- At m = 3 the seed is 52. Its divisors 4 and 13 receive weight 3; 2 and 26 receive 0.
+example : IsSPerfect {0, 3} 52 := by
+  refine ⟨by decide, fun d => if d = 4 ∨ d = 13 then 3 else 0, ?_, by decide⟩
+  intro d _
+  by_cases hd : d = 4 ∨ d = 13 <;> simp [hd]
+
+-- The boundary weight m = 1 already yields positive examples above every natural bound.
+example (b : ℕ) : ∃ n : ℕ, b < n ∧ IsSPerfect {0, 1} n := by
+  have h := (setOf_isSPerfect_zero_infinite 1 (by decide)).exists_gt b
+  obtain ⟨n, hn, hnb⟩ := h
+  exact ⟨n, hnb, hn⟩
