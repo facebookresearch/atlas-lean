@@ -7,11 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Portions of the injective-resolution construction are adapted from
-Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean.
+Portions of this file are adapted from:
+
+`Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean` (Mathlib):
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Jujian Zhang, Kim Morrison, Joël Riou
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Jujian Zhang, Kim Morrison
 -/
 module
 
