@@ -20,7 +20,6 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.ODE.ComparisonBounds
@@ -51,24 +50,6 @@ hypothesis c) of the paper by requiring nonnegative signals only on `[0, ∞)`.
 -/
 
 @[expose] public section
-
-namespace WantedExt.Biology.Neuroscience.CohenGrossbergWanted
-
-open Filter MeasureTheory Topology
-
-variable {ι : Type*} [Fintype ι]
-
-/-- Hypotheses e) and f) of Theorem 1 of Cohen and Grossberg (1983, Eqs. (33)–(36)): for each
-`i`, `b_i(ξ) - c_ii d_i(ξ)` is eventually at most some negative constant as `ξ → ∞` (negative
-upper limit); and either `b_i(ξ) → ∞` as `ξ → 0⁺`, or `b_i` has a finite limit at `0⁺` and
-`∫_0^ε dξ / a_i(ξ) = ∞` for some `ε > 0`. -/
-structure BoundaryHypotheses (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) : Prop where
-  limsup_neg : ∀ i, ∃ c < 0, ∀ᶠ ξ in atTop, b i ξ - C i i * d i ξ ≤ c
-  boundary : ∀ i, Tendsto (b i) (𝓝[>] 0) atTop ∨
-    ((∃ L, Tendsto (b i) (𝓝[>] 0) (𝓝 L)) ∧
-      ∃ ε > 0, ∫⁻ ξ in Set.Ioc 0 ε, ENNReal.ofReal (1 / a i ξ) = ⊤)
-
-end WantedExt.Biology.Neuroscience.CohenGrossbergWanted
 
 namespace Domains.Biology.Neuroscience.CohenGrossberg
 
@@ -116,6 +97,16 @@ structure StandingHypotheses (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
   nonneg_d : ∀ i ξ, 0 ≤ ξ → 0 ≤ d i ξ
   differentiableOn_d : ∀ i, DifferentiableOn ℝ (d i) (Set.Ici 0)
   monotoneOn_d : ∀ i, MonotoneOn (d i) (Set.Ici 0)
+
+/-- Hypotheses e) and f) of Theorem 1 of Cohen and Grossberg (1983, Eqs. (33)–(36)): for each
+`i`, `b_i(ξ) - c_ii d_i(ξ)` is eventually at most some negative constant as `ξ → ∞` (negative
+upper limit); and either `b_i(ξ) → ∞` as `ξ → 0⁺`, or `b_i` has a finite limit at `0⁺` and
+`∫_0^ε dξ / a_i(ξ) = ∞` for some `ε > 0`. -/
+structure BoundaryHypotheses (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) : Prop where
+  limsup_neg : ∀ i, ∃ c < 0, ∀ᶠ ξ in atTop, b i ξ - C i i * d i ξ ≤ c
+  boundary : ∀ i, Tendsto (b i) (𝓝[>] 0) atTop ∨
+    ((∃ L, Tendsto (b i) (𝓝[>] 0) (𝓝 L)) ∧
+      ∃ ε > 0, ∫⁻ ξ in Set.Ioc 0 ε, ENNReal.ofReal (1 / a i ξ) = ⊤)
 
 /-- **The Lyapunov identity** (Cohen and Grossberg 1983, Proposition 1, Eqs. (21)–(22), with
 the lower limits of Proposition 2). Assume hypotheses a)–d) (`StandingHypotheses`) and that each
@@ -194,8 +185,6 @@ theorem hasDerivAt_lyapunov (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
       exact ((hstd.monotoneOn_d i).mono Ioi_subset_Ici_self).derivWithin_nonneg
     exact mul_nonneg (mul_nonneg (hstd.pos_a i _ (hxt i)).le hp) (sq_nonneg _)
 
-open WantedExt.Biology.Neuroscience.CohenGrossbergWanted (BoundaryHypotheses)
-
 private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
     (hstd : StandingHypotheses a b d C) (hbdry : BoundaryHypotheses a b d C) (x : ℝ → ι → ℝ)
     (hx : ∀ t, 0 ≤ t → HasDerivWithinAt x (field a b d C (x t)) (Ici 0) t)
@@ -258,7 +247,7 @@ private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
     obtain ⟨s, hs, hsT⟩ := exists_between (max_lt hTpos hl)
     exact ⟨s, ⟨(le_max_left _ _).trans_lt hs, hsT⟩,
       fun r hr => h ⟨(le_max_right _ _).trans_lt (hs.trans hr.1), hr.2⟩⟩
-  rcases hbdry.boundary i with hb | ⟨⟨L, hL⟩, ε, hε, hInt⟩
+  rcases hbdry.boundary i with hb | ⟨⟨L, hL⟩, ε, _, hInt⟩
   · have hlarge : ∀ᶠ r in 𝓝[<] T, B ≤ b i (y i r) :=
       (tendsto_atTop.1 (hb.comp hleft)) B
     obtain ⟨s, hs, hsB⟩ := hnear _ hlarge
@@ -278,16 +267,16 @@ private theorem all_pos (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
   · have hlow : ∀ᶠ r in 𝓝[<] T, L - 1 < b i (y i r) :=
       (hL.comp hleft).eventually (Ioi_mem_nhds (sub_lt_self _ zero_lt_one))
     obtain ⟨s, hs, hsL⟩ := hnear _ hlow
-    let K := max 0 (B - (L - 1))
+    let K := B - (L - 1)
     refine MathlibExt.Analysis.ODE.ComparisonBounds.ne_zero_of_lintegral_one_div_eq_top
       (K := K)
-      ((hstd.continuousOn_a i).mono Ioi_subset_Ici_self) (hstd.pos_a i) hs.2 hε
-      (le_max_left _ _) ((hc i).mono (fun _ hr => hs.1.le.trans hr.1))
+      ((hstd.continuousOn_a i).mono Ioi_subset_Ici_self) (hstd.pos_a i) hs.2
+      ((hc i).mono (fun _ hr => hs.1.le.trans hr.1))
       (fun r hr => hbefore i r ⟨hs.1.le.trans hr.1, hr.2⟩) ?_ hInt hi
     intro r hr
     refine ⟨b i (y i r) - input r, ?_, hd i r (hs.1.trans hr.1)⟩
-    linarith [le_max_right 0 (B - (L - 1)), hsL r hr,
-      hinput_le r ⟨(hs.1.trans hr.1).le, hr.2.le⟩]
+    dsimp [K]
+    linarith [hsL r hr, hinput_le r ⟨(hs.1.trans hr.1).le, hr.2.le⟩]
 
 /-- **Positivity and boundedness** (Cohen and Grossberg 1983, Lemma 1). Assume hypotheses a)–d)
 (`StandingHypotheses`) and e)–f) (`BoundaryHypotheses`). Let `x` be a forward solution of
