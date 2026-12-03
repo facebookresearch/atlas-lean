@@ -10,11 +10,11 @@ a binary string $B$ is mapped to $M_B = M_{b_1}M_{b_2}\cdots M_{b_l}$, and to th
 
 **Proposition 2.** For integer matrices $F, G$, $\operatorname{tr}(WF) = \operatorname{tr}(WG)$ if and only if $F = G$.
 
-**Corollary.** Two reads of the same length have the same quadruplet if and only if they are identical. Hence binning reads by distinct quadruplets reproduces exact $k$-mer counting ($k = l$), while nearby quadruplets correspond to similar reads, so histogram estimates of the four-dimensional quadruplet distribution and the Hellinger distance between samples interpolate between exact matching and similarity.
+**Corollary.** Two reads of the same length have the same quadruplet if and only if they are identical.
 
-## Depends on
+## Remarks
 
-- [Hellinger distance](../../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md)
+Hence binning reads by distinct quadruplets reproduces exact $k$-mer counting ($k = l$), while nearby quadruplets correspond to similar reads, so histogram estimates of the four-dimensional quadruplet distribution and the [Hellinger distance](../../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md) between samples interpolate between exact matching and similarity.
 
 ## Expansion
 
