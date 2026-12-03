@@ -274,6 +274,19 @@ example :
     (2 - 1 : ℤ) * ∑ i ∈ Finset.Icc 1 3, lucasU zeroParams i = lucasU zeroParams 4 - 1 - 3 :=
   (lucasU_sum_formula zeroParams 3).2 (by decide)
 
+private abbrev commonFactorParams : LucasSequenceParams := ⟨3, -18, by decide⟩
+
+-- The first three terms are 1, 3, and 27. Their sum is 31, which is not divisible by 3.
+example : ¬ (3 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 3, lucasU commonFactorParams i := by
+  have h12 : (1 : ℕ) ∉ ({2, 3} : Finset ℕ) := by decide
+  rw [firstThree, Finset.sum_insert h12, Finset.sum_pair (by decide : (2 : ℕ) ≠ 3)]
+  rw [lucasU_one, lucasU_two_eq, lucasU_three_eq]
+  decide
+
+example (hnd : IsNondegenerateLucasPair commonFactorParams.p commonFactorParams.q) :
+    ¬ (3 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 3, lucasU commonFactorParams i :=
+  not_dvd_lucasU_sum_of_gcd commonFactorParams hnd (by decide) 3 (by decide) (by decide)
+
 end MathlibExtTest.LucasPeriodAverage
 
 namespace MathlibExtTest.LucasIntegralAveragesLcm

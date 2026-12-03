@@ -129,11 +129,11 @@ private theorem ventilation_iff {x Q P : ℝ} (hQ : 0 < Q) (hP0 : 0 < P) (hP1 : 
   rw [h, ← Real.log_le_iff_le_exp (by linarith), le_neg, div_le_iff₀ hQ, div_le_iff₀ hL,
     mul_comm]
 
-/-- **Wells–Riley equation.** Consider a well-mixed room of volume $V > 0$, ventilated at the
-rate $Q > 0$ with outdoor air, which carries no quanta, holding $I \ge 0$ infectors ($I$ a
-natural number) who each emit infectious quanta at the rate $q > 0$, and susceptibles who
-breathe at the pulmonary ventilation rate $p > 0$ for an exposure time $t > 0$, all rates in
-one unit of time. The quanta concentration $C$ obeys the mass balance
+/-- **Wells–Riley equation with room mass balance.** Consider a well-mixed room of volume $V > 0$,
+ventilated at the rate $Q > 0$ with outdoor air, which carries no quanta, holding $I \ge 0$
+infectors ($I$ a natural number) who each emit infectious quanta at the rate $q > 0$, and
+susceptibles who breathe at the pulmonary ventilation rate $p > 0$ for an exposure time $t > 0$, all
+rates in one unit of time. The quanta concentration $C$ obeys the mass balance
 $V\,C'(\tau) = Iq - Q\,C(\tau)$ for $\tau \ge 0$, with a two-sided derivative at every such
 $\tau$.
 
