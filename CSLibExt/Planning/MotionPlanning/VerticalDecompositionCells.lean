@@ -909,7 +909,6 @@ private theorem edgeY_nondegenerate_of_between {e₁ e₂ : plane × plane}
   have hba : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hab)
   have heqOn : Set.EqOn ⇑(affineEdge e₁) ⇑(affineEdge e₂) {a, b} := by
     intro t ht
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
     rcases ht with rfl | rfl
     · rw [affineEdge_apply, affineEdge_apply]
       exact hea
@@ -3656,7 +3655,6 @@ noncomputable def verticalTrapDecomp (W : Workspace)
 /-- Critical abscissas are bounded by the vertex count. -/
 theorem length_critX_le (W : Workspace) :
     (critX W).length ≤ W.vertexCount := by
-  classical
   rw [← length_allVertices]
   simp only [critX, List.length_insertionSort]
   calc ((W.allVertices.map fun v => v 0).dedup).length
@@ -4061,7 +4059,6 @@ private theorem map_snd_cyclicEdgesAux (first : plane) :
   induction vs with
   | nil => intro h; exact absurd rfl h
   | cons v vs ih =>
-    intro _
     cases vs with
     | nil => simp [cyclicEdgesAux]
     | cons w ws => simp [cyclicEdgesAux, ih]
@@ -4182,18 +4179,36 @@ theorem card_filter_faceQuadruples_le_startPairsAt (W : Workspace)
     (fun q : (plane × plane) × (plane × plane) × ℝ × ℝ => (q.1, q.2.1))
     hmaps hinj
 
-/-- Start pairs at the left end of a slab inject into the crossing edges at
-the slab midpoint by taking the lower edge, so there are at most
-`W.vertexCount` of them. -/
-theorem card_startPairsAt_le_vertexCount {W : Workspace} {a a₁ : ℝ}
+/-- Start pairs at the left end of a slab are determined by their lower
+edge: at the midpoint sample the upper partner is unique. -/
+private theorem injOn_fst_startPairsAt {W : Workspace} {a a₁ : ℝ}
     (hslab : IsSlab W a a₁) :
-    (startPairsAt W a).card ≤ W.vertexCount := by
+    Set.InjOn (fun p : (plane × plane) × (plane × plane) => p.1)
+      ↑(startPairsAt W a) := by
   have haa₁ : a < a₁ := hslab.2.2.1
   have ham : a < (a + a₁) / 2 := by linarith
   have hma₁ : (a + a₁) / 2 < a₁ := by linarith
   have hv : ∀ v ∈ W.allVertices, v 0 ≠ (a + a₁) / 2 :=
     fun v hvmem => vertex_x_ne_of_slab ham hma₁
       (vertex_outside_of_isSlab hslab) hvmem
+  intro p hp p' hp' heq
+  have hc : ConsecFreeAt W p.1 p.2 ((a + a₁) / 2) :=
+    consecFreeAt_of_mem_startPairsAt hslab hp
+  have hc' : ConsecFreeAt W p'.1 p'.2 ((a + a₁) / 2) :=
+    consecFreeAt_of_mem_startPairsAt hslab hp'
+  have heq1 : p.1 = p'.1 := heq
+  have hc'' : ConsecFreeAt W p.1 p'.2 ((a + a₁) / 2) := by
+    rw [heq1]
+    exact hc'
+  have heq2 : p.2 = p'.2 := consecFreeAt_upper_unique hv hc hc''
+  exact Prod.ext heq1 heq2
+
+/-- Start pairs at the left end of a slab inject into the crossing edges at
+the slab midpoint by taking the lower edge, so there are at most
+`W.vertexCount` of them. -/
+theorem card_startPairsAt_le_vertexCount {W : Workspace} {a a₁ : ℝ}
+    (hslab : IsSlab W a a₁) :
+    (startPairsAt W a).card ≤ W.vertexCount := by
   have hmaps : Set.MapsTo
       (fun p : (plane × plane) × (plane × plane) => p.1)
       ↑(startPairsAt W a)
@@ -4203,24 +4218,11 @@ theorem card_startPairsAt_le_vertexCount {W : Workspace} {a a₁ : ℝ}
       consecFreeAt_of_mem_startPairsAt hslab hp
     rw [Finset.mem_coe, List.mem_toFinset]
     exact hc.1
-  have hinj : Set.InjOn
-      (fun p : (plane × plane) × (plane × plane) => p.1)
-      ↑(startPairsAt W a) := by
-    intro p hp p' hp' heq
-    have hc : ConsecFreeAt W p.1 p.2 ((a + a₁) / 2) :=
-      consecFreeAt_of_mem_startPairsAt hslab hp
-    have hc' : ConsecFreeAt W p'.1 p'.2 ((a + a₁) / 2) :=
-      consecFreeAt_of_mem_startPairsAt hslab hp'
-    have heq1 : p.1 = p'.1 := heq
-    have hc'' : ConsecFreeAt W p.1 p'.2 ((a + a₁) / 2) := by
-      rw [heq1]
-      exact hc'
-    have heq2 : p.2 = p'.2 := consecFreeAt_upper_unique hv hc hc''
-    exact Prod.ext heq1 heq2
   calc (startPairsAt W a).card
       ≤ ((crossingEdges W ((a + a₁) / 2)).toFinset).card :=
         Finset.card_le_card_of_injOn
-          (fun p : (plane × plane) × (plane × plane) => p.1) hmaps hinj
+          (fun p : (plane × plane) × (plane × plane) => p.1) hmaps
+          (injOn_fst_startPairsAt hslab)
     _ ≤ (crossingEdges W ((a + a₁) / 2)).length :=
         List.toFinset_card_le _
     _ ≤ (edges W).length := List.length_filter_le _ _
@@ -4307,18 +4309,9 @@ theorem card_startPairsAt_le_five {W : Workspace}
       obtain ⟨he1, -, -⟩ := mem_startPairsAt.mp hpmem
       exact Finset.mem_coe.mpr (hmem_inc p.1 he1 hinc)
     have hinj : Set.InjOn
-        (fun p : (plane × plane) × (plane × plane) => p.1) ↑S₁ := by
-      intro p hp p' hp' heq
-      have hpmem := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).1
-      have hpmem' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp')).1
-      have hc := consecFreeAt_of_mem_startPairsAt hslabR hpmem
-      have hc' := consecFreeAt_of_mem_startPairsAt hslabR hpmem'
-      have heq1 : p.1 = p'.1 := heq
-      have hc'' : ConsecFreeAt W p.1 p'.2 ((a + a₁) / 2) := by
-        rw [heq1]
-        exact hc'
-      have heq2 : p.2 = p'.2 := consecFreeAt_upper_unique hv hc hc''
-      exact Prod.ext heq1 heq2
+        (fun p : (plane × plane) × (plane × plane) => p.1) ↑S₁ :=
+      (injOn_fst_startPairsAt hslabR).mono
+        (Finset.coe_subset.mpr (Finset.filter_subset _ _))
     calc S₁.card
         ≤ (((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset).card :=
           Finset.card_le_card_of_injOn _ hmaps hinj
