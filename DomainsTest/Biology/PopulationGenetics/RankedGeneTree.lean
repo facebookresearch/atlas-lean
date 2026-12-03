@@ -195,4 +195,211 @@ public theorem arithmetic_inputs {t : ℝ} (ht : 0 < t) :
       Cost.input S G 10 = 1 + t ∧ Cost.input S G 11 = 0 := by
   exact ⟨dated ab t ht, ac, rfl, rfl, rfl, rfl⟩
 
+private noncomputable def quartet : DatedTree 4 where
+  history := leftFirst
+  age i := 1 + (i.val : ℝ) * Real.log 2
+  increasing := by
+    intro i j hij
+    exact add_lt_add_right (mul_lt_mul_of_pos_right (Nat.cast_lt.mpr hij)
+      (Real.log_pos (by norm_num))) _
+  nonneg := by intro i; positivity
+
+private abbrev young := blocksAfter leftFirst 1
+private abbrev older := blocksAfter leftFirst 2
+private noncomputable abbrev L := Real.log 2
+
+private theorem expL : Real.exp (-L) = 1 / 2 := by
+  rw [Real.exp_neg, Real.exp_log (by norm_num : (0:ℝ) < 2)]
+  norm_num
+
+private theorem exp2L : Real.exp (-(2 * L)) = 1 / 4 := by
+  rw [show -(2 * L) = -L + -L by ring, Real.exp_add, expL]
+  norm_num
+
+private theorem young_epoch : epoch quartet (0 : Fin 2) = (young, L) := by
+  refine Prod.ext ?_ ?_
+  · rfl
+  norm_num [epoch, quartet, L]
+
+private theorem old_epoch : epoch quartet (1 : Fin 2) = (older, L) := by
+  refine Prod.ext ?_ ?_
+  · rfl
+  norm_num [epoch, quartet, L]
+  ring
+
+private theorem survival_integral (t : ℝ) :
+    (∫ u in (0 : ℝ)..t, Real.exp (-u)) = 1 - Real.exp (-t) := by
+  rw [intervalIntegral.integral_comp_neg Real.exp, integral_exp]
+  simp
+
+private theorem from_one_pair (P : List (Finset (Fin 4))) (G : RankedHistory 4) {q : ℕ}
+    (hq : q < 3) (r : totalRate P G q = 1) (s : totalRate P G (q + 1) = 0)
+    (f : fits P G (q + 1) = true) (t : ℝ) : intervalMass P G q 1 t = 1 - Real.exp (-t) := by
+  simp [intervalMass, hq, r, s, f]
+
+private theorem exp_product (u t : ℝ) :
+    Real.exp (-(2*u)) * Real.exp (-(t-u)) = Real.exp (-t) * Real.exp (-u) := by
+  rw [← Real.exp_add, ← Real.exp_add]
+  congr 1
+  ring
+
+private theorem older_one (G : RankedHistory 4) (r₀ : totalRate older G 0 = 2)
+    (r₁ : totalRate older G 1 = 1) (f : fits older G 1 = true) :
+    intervalMass older G 0 1 L = 1 / 4 := by
+  simp only [intervalMass, show 0 < 4 - 1 by decide, f, and_self, ite_true, r₀, r₁,
+    Nat.cast_ofNat, Nat.cast_one, neg_mul, one_mul, exp_product,
+    intervalIntegral.integral_const_mul, survival_integral, expL]
+  norm_num
+
+private theorem older_two (G : RankedHistory 4) (r₀ : totalRate older G 0 = 2)
+    (r₁ : totalRate older G 1 = 1) (r₂ : totalRate older G 2 = 0)
+    (f₁ : fits older G 1 = true) (f₂ : fits older G 2 = true) :
+    intervalMass older G 0 2 L = 1 / 8 := by
+  rw [intervalMass]
+  simp only [show 0 < 4 - 1 by decide, f₁, and_self, ite_true, r₀, Nat.cast_ofNat,
+    neg_mul, from_one_pair older G (q := 1) (by decide) r₁ r₂ f₂, mul_sub, mul_one, exp_product]
+  have hInt : (∫ u in (0 : ℝ)..L, Real.exp (-(2*u))) = 3 / 8 := by
+    simp_rw [← neg_mul]
+    rw [intervalIntegral.integral_comp_mul_left Real.exp (by norm_num : (-2 : ℝ) ≠ 0), integral_exp]
+    norm_num [neg_mul, exp2L]
+  rw [intervalIntegral.integral_sub, hInt, intervalIntegral.integral_const_mul,
+    survival_integral, expL]
+  · norm_num
+  all_goals apply Continuous.intervalIntegrable; fun_prop
+
+/-- Pair words, not just times and sample size: the species history first merges 1,2;
+the discordant history first merges 0,1. Matching and discordant raw inputs differ. -/
+private def bc : RankedHistory 3
+  | ⟨0, _⟩ => pair (n := 3) 1 2 (by decide)
+  | ⟨1, _⟩ => pair (n := 2) 0 1 (by decide)
+
+/-- Unequal merger pairs distinguish the raw matching and discordant RAM inputs. -/
+private theorem raw_pair_words {t : ℝ} (ht : 0 < t) :
+    let S := dated bc t ht
+    ([1, 2, 3, 4, 6, 7, 8, 9].map (Cost.input S ab)) = ([1, 2, 0, 1, 0, 1, 0, 1] : List ℝ) ∧
+    ([1, 2, 3, 4].map (Cost.input S bc)) = ([1, 2, 1, 2] : List ℝ) ∧
+    Cost.input S bc ≠ Cost.input S ab := by
+  dsimp only
+  have zero : ((0 : ℕ) : ℝ) = 0 := Nat.cast_zero
+  have one : ((1 : ℕ) : ℝ) = 1 := Nat.cast_one
+  refine ⟨?_, ?_, fun he => ?_⟩
+  · simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true]
+    repeat' apply And.intro
+    all_goals first | exact zero | exact one | rfl
+  · simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true]
+    repeat' apply And.intro
+    all_goals first | exact one | rfl
+  have h := congrFun he 3
+  have x : Cost.input (dated bc t ht) bc 3 = (1 : ℝ) := one
+  have y : Cost.input (dated bc t ht) ab 3 = (0 : ℝ) := zero
+  exact one_ne_zero (x.symm.trans (h.trans y))
+
+private theorem quartet_epochs :
+    (List.finRange (4 - 2)).map (epoch quartet) = [(young, L), (older, L)] := by
+  change [epoch quartet 0, epoch quartet 1] = _
+  rw [young_epoch, old_epoch]
+
+private theorem impossible_two (P : List (Finset (Fin 4))) (G : RankedHistory 4)
+    (q m : ℕ) (h : fits P G (q + 1 + 1) = false) (t : ℝ) :
+    intervalMass P G q (m + 2) t = 0 := by simp [intervalMass, h]
+
+private theorem impossible_three (P : List (Finset (Fin 4))) (G : RankedHistory 4)
+    (h : fits P G 3 = false) (t : ℝ) : intervalMass P G 0 3 t = 0 := by
+  simp [intervalMass, h]
+
+/-- In the younger epoch, `y` is the mass of the one permitted first jump (`0` if it
+would give the wrong ranking). Both cherries can merge in the older epoch. -/
+private theorem quartet_integral (G : RankedHistory 4) (y : ℝ)
+    (hy : totalRate young G 0 = 1) (hf : fits young G 2 = false)
+    (hy₁ : intervalMass young G 0 1 L = y)
+    (r₀ : totalRate older G 0 = 2) (r₁ : totalRate older G 1 = 1)
+    (r₂ : totalRate older G 2 = 0) (f₁ : fits older G 1 = true)
+    (f₂ : fits older G 2 = true) (f₃ : fits older G 3 = false) :
+    rankedProbability quartet G = 1 / 9 + y * (2 / 3) := by
+  have z₂ := impossible_two young G 0 0 hf L
+  have z₃ := impossible_two young G 0 1 hf L
+  have o₂ := impossible_two older G 1 0 f₃ L
+  have o₃ := impossible_three older G f₃ L
+  have a := older_one G r₀ r₁ f₁
+  have b := older_two G r₀ r₁ r₂ f₁ f₂
+  have c := from_one_pair older G (q := 1) (by decide) r₁ r₂ f₂ L
+  rw [rankedProbability, quartet_epochs]
+  norm_num [pathSum, sum_range_succ, rootSuffix, show Icc 2 4 = {2, 3, 4} by decide,
+    show Icc 2 3 = {2, 3} by decide, show (4 : ℕ).choose 2 = 6 by decide,
+    hy₁, hy, z₂, z₃, o₂, o₃, a, b, c,
+    intervalMass_noJump, r₀, r₁, r₂, expL, exp2L]
+
+/-- Full two-epoch jump-time integrals, in opposite orders on the same unranked topology. -/
+private theorem full_integrals : rankedProbability quartet leftFirst = 4 / 9 ∧
+    rankedProbability quartet rightFirst = 1 / 9 := by
+  have left : intervalMass young leftFirst 0 1 L = 1 / 2 := by
+    rw [from_one_pair _ _ (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel),
+      expL]; norm_num
+  have right : intervalMass young rightFirst 0 1 L = 0 := by
+    simp [intervalMass, show fits young rightFirst 1 = false by decide +kernel]
+  constructor
+  · rw [quartet_integral leftFirst (1/2) (by decide +kernel) (by decide +kernel) left
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)]
+    norm_num
+  · rw [quartet_integral rightFirst 0 (by decide +kernel) (by decide +kernel) right
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)]
+    ring
+
+private theorem quartet_table (G : RankedHistory 4) (g : ℕ)
+    (hg₀ : minimumLineages quartet G 0 = 4) (hg₁ : minimumLineages quartet G 1 = g)
+    (hg₂ : minimumLineages quartet G 2 = 2) (hg : g = 3 ∨ g = 4)
+    (hy₀ : totalRate young G 0 = 1) (hy₁ : totalRate young G 1 = 0 ∨ g = 4)
+    (r₀ : totalRate older G 0 = 2) (r₁ : totalRate older G 1 = 1)
+    (r₂ : totalRate older G 2 = 0) :
+    tableProbability quartet G = (if g = 3 then 4 / 9 else 1 / 9) := by
+  have c₄ : Fintype.card (RankedHistory 4) = 18 := by decide +kernel
+  have c₃ : Fintype.card (RankedHistory 3) = 3 := by decide +kernel
+  have c₂ : Fintype.card (RankedHistory 2) = 1 := by decide +kernel
+  have zs : List.finRange (4 - 2) = [0, 1] := by decide
+  have e₁ : ((1 : Fin 2).val) = 1 := rfl
+  have i₂ : Icc 2 4 = {2, 3, 4} := by decide
+  have i₃ : Icc 3 4 = {3, 4} := by decide
+  have roots (k : ℕ) : (∏ i : Fin (k - 1), (((k - i.val).choose 2 : ℕ) : ℝ)) =
+      (Fintype.card (RankedHistory k) : ℝ) := by
+    rw [← Nat.cast_prod, prod_fin_choose_two, card_rankedHistory]
+  rcases hg with rfl | rfl
+  · have hy := hy₁.resolve_right (by decide)
+    norm_num [tableProbability, forwardRow, zs, young_epoch, old_epoch, e₁, hg₀, hg₁, hg₂,
+      i₂, i₃, c₂, c₃, c₄, spectral, show range 2 = {0, 1} by decide,
+      show range 3 = {0, 1, 2} by decide, show ({0, 1} : Finset ℕ).erase 1 = {0} by decide,
+      show ({0, 1, 2} : Finset ℕ).erase 1 = {0, 2} by decide,
+      show ({0, 1, 2} : Finset ℕ).erase 2 = {0, 1} by decide,
+      hy₀, hy, r₀, r₁, r₂, expL, exp2L]
+    rw [roots 3, roots 4, c₃, c₄]
+    norm_num
+  · norm_num [tableProbability, forwardRow, zs, young_epoch, old_epoch, e₁, hg₀, hg₁, hg₂,
+      i₂, i₃, c₂, c₃, c₄, spectral, show range 2 = {0, 1} by decide,
+      show range 3 = {0, 1, 2} by decide, show ({0, 1} : Finset ℕ).erase 1 = {0} by decide,
+      show ({0, 1, 2} : Finset ℕ).erase 1 = {0, 2} by decide,
+      show ({0, 1, 2} : Finset ℕ).erase 2 = {0, 1} by decide,
+      hy₀, r₀, r₁, r₂, expL, exp2L]
+    rw [roots 3, roots 4, c₃, c₄]
+    norm_num
+
+/-- Both complete forward-table probabilities and the sum over the two rankings of the
+balanced tree. In the left-first term the older epoch can start with one jump already made. -/
+private theorem full_tables : tableProbability quartet leftFirst = 4 / 9 ∧
+    tableProbability quartet rightFirst = 1 / 9 := by
+  constructor
+  · convert quartet_table leftFirst 3 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) using 1; rfl
+  · convert quartet_table rightFirst 4 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) using 1; rfl
+
+example : ∑ G ∈ rankings 4 (topology leftFirst), rankedProbability quartet G = 5 / 9 ∧
+    ∑ G ∈ rankings 4 (topology leftFirst), tableProbability quartet G = 5 / 9 := by
+  rw [show rankings 4 (topology leftFirst) = {leftFirst, rightFirst} by decide +kernel]
+  simp only [sum_pair (by decide +kernel : leftFirst ≠ rightFirst), full_integrals.1,
+    full_integrals.2, full_tables.1, full_tables.2]
+  norm_num
+
 end DomainsTest.Biology.RankedGeneTree
