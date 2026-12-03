@@ -1280,7 +1280,7 @@ variable {X Y : V → V}
 
 omit [DecidableEq V] in
 -- An `X`-closed set grows by adjacencies of `X` to any even size up to `|V|`.
-theorem exists_superset_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+private theorem exists_superset_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     ∀ (m : ℕ) (S : Finset V), (∀ v ∈ S, X v ∈ S) → S.card + 2 * m ≤ Fintype.card V →
       ∃ T : Finset V, S ⊆ T ∧ T.card = S.card + 2 * m ∧ ∀ v ∈ T, X v ∈ T
   | 0, S, hS, _ => ⟨S, subset_rfl, by simp, hS⟩
