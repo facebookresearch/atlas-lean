@@ -7,4 +7,3 @@ $\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$.
 
 - [Galois representation of a weight-one Eisenstein eigenform](galois-representation-of-a-weight-one-eisenstein-eigenform.md)
 - [Hecke eigenvalues of the weight-one Eisenstein series](hecke-eigenvalues-of-weight-one-eisenstein-series.md)
-- [Dirichlet characters as characters of Gal(Q̄/Q)](dirichlet-characters-as-galois-characters.md)

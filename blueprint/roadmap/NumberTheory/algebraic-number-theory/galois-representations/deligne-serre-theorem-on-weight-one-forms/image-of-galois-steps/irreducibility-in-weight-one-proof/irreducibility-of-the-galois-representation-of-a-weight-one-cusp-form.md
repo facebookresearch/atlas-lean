@@ -22,7 +22,7 @@ primes $p \nmid N$. As $|\chi_1| = |\chi_2| = 1$,
 
 $$|a_p|^2 = |\chi_1(F_p) + \chi_2(F_p)|^2 = 2 + 2 \operatorname{Re} \psi(p) \qquad (p \nmid N).$$
 
-If $\psi \ne 1$, the sum $\sum_p \psi(p) p^{-s}$ is $O(1)$ by the [estimates for prime sums](prime-sums-of-dirichlet-characters-near-one.md);
+If $\psi \ne 1$, the sum $\sum_p \psi(p) p^{-s}$ is $O(1)$ by the [estimates for prime sums](../../../../../distribution-of-primes/primes-in-progressions/prime-sums-near-one.md);
 if $\psi = 1$, then $\psi(p) = 1$ for every $p \nmid N$, and $\sum_{p \nmid N} \operatorname{Re} \psi(p) p^{-s} \ge 0$. In both cases, as
 $\sum_p p^{-s} = \log\bigl(1/(s-1)\bigr) + O(1)$ and the finitely many primes dividing $N$ change each sum by $O(1)$,
 
@@ -41,7 +41,7 @@ that step unnecessary.
 
 - [A reducible two-dimensional representation with finite image is a sum of two characters](reducible-two-dimensional-representation-with-finite-image.md), for $\chi_1$ and $\chi_2$
 - [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md), for $\psi$
-- [Prime sums of Dirichlet characters near s = 1](prime-sums-of-dirichlet-characters-near-one.md), for $\sum p^{-s} = \log(1/(s-1)) + O(1)$ and $\sum \psi(p) p^{-s} = O(1)$ when $\psi \ne 1$
+- [Prime sums of Dirichlet characters near s = 1](../../../../../distribution-of-primes/primes-in-progressions/prime-sums-near-one.md), for $\sum p^{-s} = \log(1/(s-1)) + O(1)$ and $\sum \psi(p) p^{-s} = O(1)$ when $\psi \ne 1$
 - [Rankin's bound for the mean square of Hecke eigenvalues](../../analytic-input-steps/proof-of-rankin-bound/rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md), for the contradiction
 
 ## Sources

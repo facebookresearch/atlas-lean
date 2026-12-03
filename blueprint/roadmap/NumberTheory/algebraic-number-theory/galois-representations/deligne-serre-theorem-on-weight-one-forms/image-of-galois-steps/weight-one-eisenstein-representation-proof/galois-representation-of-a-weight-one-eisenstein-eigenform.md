@@ -20,7 +20,7 @@ Hecke.
 
 Proof. The characters $\chi_1$, $\chi_2$ are given by
 [Hecke's description of the eigenvalues](hecke-eigenvalues-of-weight-one-eisenstein-series.md).
-As [characters of G](dirichlet-characters-as-galois-characters.md), $\chi_1$ and
+As [characters of G](../../../cyclotomic-character/dirichlet-character-comp-kappa.md), $\chi_1$ and
 $\chi_2$ have finite image and are unramified at every $p \nmid N$, with
 $F_{\chi_i,p} = \chi_i(\mathrm{Frob}_p) = \chi_i(p)$ for $p \nmid N$ (the character of $G$ in the middle, the Dirichlet character on the right); so
 $\rho = \chi_1 \oplus \chi_2$ has finite image, is unramified outside $N$, and $\operatorname{Tr}(F_{\rho,p}) = \chi_1(p) + \chi_2(p) = a_p$ and
@@ -35,7 +35,7 @@ $\det(F_{\rho,p}) = \chi_1(p)\chi_2(p) = \varepsilon(p)$ for $p \nmid N$.
 ## Proof depends on
 
 - [Hecke eigenvalues of the weight-one Eisenstein series](hecke-eigenvalues-of-weight-one-eisenstein-series.md), for $\chi_1$ and $\chi_2$
-- [Dirichlet characters as characters of Gal(Q̄/Q)](dirichlet-characters-as-galois-characters.md), for the characters $\chi_i$ of $G$, unramified outside $N$, and their values at the Frobenius substitutions
+- [Dirichlet characters as characters of Gal(Q̄/Q)](../../../cyclotomic-character/dirichlet-character-comp-kappa.md), for the characters $\chi_i$ of $G$, unramified outside $N$, and their values at the Frobenius substitutions
 
 ## Sources
 
