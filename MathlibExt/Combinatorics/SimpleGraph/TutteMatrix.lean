@@ -33,8 +33,9 @@ one have total degree zero (`MvPolynomial.totalDegree_zero`, `MvPolynomial.total
   Theory (FCT 1979), Akademie-Verlag (1979), pp. 565–574, §2, Theorem 1 (p. 566): the matrix
   of an oriented graph. Here the vertex order fixes the orientation, and the variable type
   also includes pairs that are not edges.
-* Anupam Gupta, *Graph Matchings III: Algebraic Algorithms*, CMU 15-850 lecture notes
-  (Fall 2020), §8.2.1, Definition 8.9 (p. 105), for the entry convention.
+* Anupam Gupta, *Graph Matchings II: Algebraic Algorithms*, chapter 8 of
+  *Advanced Algorithms: notes for CMU 15-850 (Fall 2020)*, §8.2.1, Definition 8.9 (p. 83),
+  https://www.cs.cmu.edu/~15850/notes/cmu850-f20.pdf, for the entry convention.
 * `CSLibExt.Algorithms.Lean.Matrix.EdmondsMatrix`, `edmondsMatrix_det_totalDegree_le`,
   for the analogous total-degree argument using Mathlib's determinant expansion.
 -/
@@ -49,7 +50,7 @@ each pair $i<j$, including nonedges. For an edge at $(i,j)$ use $x_{ij}$ if $i<j
 $-x_{ji}$ if $j<i$. Nonedges, including the diagonal, have entry zero. If $n=0$ the
 matrix is empty.
 
-This uses the sign convention of Anupam Gupta, Definition 8.9 (p. 105), and allows any
+This uses the sign convention of Anupam Gupta, Definition 8.9 (p. 83), and allows any
 commutative ring in place of the integers in W. T. Tutte, §2 (pp. 108–109). -/
 public noncomputable def tutteMatrix :
     Matrix (Fin n) (Fin n) (MvPolynomial {p : Fin n × Fin n // p.1 < p.2} R) := by

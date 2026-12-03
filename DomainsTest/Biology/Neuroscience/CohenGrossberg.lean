@@ -13,10 +13,13 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
+open Filter MeasureTheory Topology
 open Domains.Biology.Neuroscience.CohenGrossberg
 
 private def amplification : Fin 2 → ℝ → ℝ := fun _ _ => 1
@@ -86,3 +89,50 @@ example : HasDerivAt (fun s => lyapunov input signal coupling (path 0) (path s))
     path 0 hpath hpos).1
   norm_num [amplification, input, signal, coupling, path, Fin.sum_univ_two] at h
   exact h
+
+-- An uncoupled coordinate with a(x) = x and b(x) = -1 solves x' = -x.
+private noncomputable def decayPath (t : ℝ) : Unit → ℝ := fun _ => Real.exp (-t)
+
+private theorem decay_solution (t : ℝ) :
+    HasDerivWithinAt decayPath
+      (field (fun _ => id) (fun _ _ => -1) (fun _ _ => 0) 0 (decayPath t)) (Set.Ici 0) t := by
+  rw [hasDerivWithinAt_pi]
+  intro i
+  rw [field_apply]
+  simpa [decayPath] using ((hasDerivAt_id' t).neg.exp).hasDerivWithinAt
+
+-- Check both conclusions independently of the theorem on a nonconstant solution.
+example (t : ℝ) (ht : 0 ≤ t) : 0 < decayPath t () ∧ decayPath t () ≤ 1 :=
+  ⟨Real.exp_pos _, Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht)⟩
+
+-- This model uses the finite-input / divergent reciprocal integral boundary hypothesis.
+private theorem lintegral_one_div_Ioc :
+    ∫⁻ z in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal (1 / z) = ⊤ := by
+  by_contra! h
+  have hnonneg : 0 ≤ᵐ[volume.restrict (Set.Ioc (0 : ℝ) 1)] fun z : ℝ => 1 / z :=
+    (ae_restrict_mem measurableSet_Ioc).mono fun _ hz => one_div_nonneg.mpr hz.1.le
+  have hint : IntegrableOn (fun z : ℝ => 1 / z) (Set.Ioc 0 1) :=
+    ⟨(measurable_const.div measurable_id).aestronglyMeasurable,
+      (hasFiniteIntegral_iff_ofReal hnonneg).2 (lt_top_iff_ne_top.mpr h)⟩
+  have hinterval : IntervalIntegrable (fun z : ℝ => z⁻¹) volume 0 1 := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
+    simpa only [one_div] using hint
+  simp [intervalIntegrable_inv_iff] at hinterval
+
+example : (∀ t ≥ 0, 0 < decayPath t ()) ∧ ∃ M, ∀ t ≥ 0, decayPath t () ≤ M := by
+  let a : Unit → ℝ → ℝ := fun _ => id
+  let b : Unit → ℝ → ℝ := fun _ _ => -1
+  let d : Unit → ℝ → ℝ := fun _ _ => 0
+  let C : Matrix Unit Unit ℝ := 0
+  have hstd : StandingHypotheses a b d C :=
+    StandingHypotheses.mk (by simp [C]) (by simp [C])
+      (fun _ => continuous_id.continuousOn) (fun _ _ h => h)
+      (fun _ => continuous_const.continuousOn) (by simp [d])
+      (fun _ => differentiable_const _ |>.differentiableOn)
+      (fun _ => monotone_const.monotoneOn _)
+  have hbdry : BoundaryHypotheses a b d C := BoundaryHypotheses.mk
+    (fun _ => ⟨-1, by norm_num, Eventually.of_forall (by simp [b, C])⟩)
+    (fun _ => Or.inr ⟨⟨-1, tendsto_const_nhds⟩, 1, zero_lt_one, lintegral_one_div_Ioc⟩)
+  obtain ⟨hpos, M, hM⟩ := pos_and_bounded a b d C hstd hbdry decayPath
+    (fun t _ => decay_solution t) (fun _ => Real.exp_pos _)
+  exact ⟨fun t ht => hpos t ht (), M, fun t ht => hM t ht ()⟩
