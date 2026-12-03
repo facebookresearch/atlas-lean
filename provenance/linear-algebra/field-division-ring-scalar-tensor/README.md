@@ -19,10 +19,12 @@ Their field-extension hypotheses, maps and proof bodies are unchanged apart from
 the namespace. Current rows record implementation adaptations truthfully;
 original records and historical copied-export fields remain preserved.
 
-`consumer-files.jsonl` records the concrete importing consumers. The Čech
-consumer retains all seven assertions, including the signed overlap coordinates
-and nonsymmetric contraction values. The Galois consumer retains its nonreal
-coordinate, factor-order and self-extension values under the generic names.
+`consumer-files.jsonl` records the five consumers of the contributed APIs.
+The canonical Čech and residue tests belong to their providers on Main. The
+additional nonsymmetric contraction checks with values 20 and 42 remain preserved
+in the original consumer at commit `3570e19795d27a5f75ea25156790bfddb57d0055`
+for a separate contribution to the canonical tests. The Galois consumer retains
+its nonreal coordinate, factor-order and self-extension values under generic names.
 The Complex consumer uses the standard real scalar structures. The regular-action
 consumers cover the original degree-one cases and a degree-two quaternion example,
 including the right-action sign, the constructed basis, and matrix rank.
