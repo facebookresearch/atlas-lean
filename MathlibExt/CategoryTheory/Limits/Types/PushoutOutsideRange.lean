@@ -103,4 +103,18 @@ theorem pushoutCocone_inr_injectiveOn_compl_range_of_isColimit
   intro x hx y _ hxy
   exact pushoutCocone_inr_eq_inr_of_notMem_range_of_isColimit hc hx hxy
 
+/-- Equality on the unattached part of the right summand is reflected by a Type pushout.
+
+This is the snake-case interface used by the existing topological pushout module. -/
+theorem pushoutCocone_inr_eq_inr_of_not_mem_range_of_isColimit
+    {c : PushoutCocone f g} (hc : IsColimit c)
+    {x y : X₂} (hx : x ∉ Set.range g) (hxy : c.inr x = c.inr y) : x = y :=
+  pushoutCocone_inr_eq_inr_of_notMem_range_of_isColimit hc hx hxy
+
+/-- A point in the unattached part of the right summand cannot meet the left summand. -/
+theorem pushoutCocone_inl_ne_inr_of_not_mem_range_of_isColimit
+    {c : PushoutCocone f g} (hc : IsColimit c)
+    {z : X₁} {x : X₂} (hx : x ∉ Set.range g) : c.inl z ≠ c.inr x :=
+  pushoutCocone_inl_ne_inr_of_notMem_range_of_isColimit hc hx
+
 end CategoryTheory.Limits.Types
