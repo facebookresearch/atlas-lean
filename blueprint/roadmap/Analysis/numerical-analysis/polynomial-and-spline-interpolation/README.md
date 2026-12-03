@@ -25,6 +25,9 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 
 ## Cubic splines
 
+- [Cubic spline pieces](is-cubic-spline-pieces.md)
+- [Cubic spline](is-cubic-spline.md)
+- [Natural cubic spline pieces](is-natural-cubic-spline-pieces.md)
 - [Natural cubic spline](natural-cubic-spline.md)
 - [Existence and uniqueness of the natural cubic spline](existence-and-uniqueness-of-the-natural-cubic-spline.md)
 - [The natural cubic spline minimizes curvature](minimal-curvature-of-the-natural-cubic-spline.md)
