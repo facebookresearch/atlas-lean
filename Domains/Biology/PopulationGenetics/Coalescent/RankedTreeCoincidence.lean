@@ -70,7 +70,8 @@ theorem coincidence_two : coincidence 2 = 1 := by decide +kernel
 /-- For three leaves, forgetting the labels again gives one ranked shape. -/
 theorem coincidence_three : coincidence 3 = 1 := by decide +kernel
 
-/-- At four leaves the two shape masses are `2/3` and `1/3`. -/
+/-- Two independently generated four-leaf ranked shapes coincide with probability `5/9`,
+the sum of the squares of the two shape masses `2/3` and `1/3`. -/
 theorem coincidence_four : coincidence 4 = 5 / 9 := by decide +kernel
 
 /-- Two independently generated five-leaf ranked shapes coincide with probability `2/9`. -/
