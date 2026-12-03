@@ -73,7 +73,8 @@ piece. -/
 @[deprecated adicSymbol (since := "2026-12-03")]
 alias initialForm := adicSymbol
 
-@[simp]
+attribute [simp] adicSymbol_apply
+
 @[deprecated adicSymbol_apply (since := "2026-12-03")]
 alias initialForm_apply := adicSymbol_apply
 
