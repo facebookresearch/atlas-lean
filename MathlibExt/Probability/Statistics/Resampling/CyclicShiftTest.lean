@@ -9,13 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.Resampling.CyclicRowShift
-public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProductMeasure
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.StrongLaw
 
 /-!
 # The cyclic-shift permutation test
 
+By `ProbabilityTheory.uniformOn_pi`, a uniform offset vector has independent uniform row offsets.
 The observed matrix is fixed throughout. The draws are independent offset vectors sampled
 with replacement. This sampling limit increases the number of draws, not the number of columns.
 It is distinct from Theorem 1 of the source. That theorem fixes the number of rows and lets
@@ -31,7 +33,7 @@ aberrations*, Biometrika 102 (2015), §§2.2–2.4. https://doi.org/10.1093/biom
 
 @[expose] public section
 
-namespace MathlibExt.Statistics.CyclicShift
+namespace MathlibExt.Probability.Statistics.CyclicShift
 
 open MeasureTheory ProbabilityTheory Filter Finset
 open scoped Topology
@@ -106,4 +108,4 @@ theorem tendstoInMeasure_monteCarlo (T : (Fin n → Fin m → ℝ) → ℝ) (X :
       (hω.comp (tendsto_add_atTop_nat 1)).max
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
-end MathlibExt.Statistics.CyclicShift
+end MathlibExt.Probability.Statistics.CyclicShift
