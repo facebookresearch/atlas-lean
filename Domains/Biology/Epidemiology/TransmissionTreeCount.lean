@@ -1615,15 +1615,17 @@ of its nodes in which every part contains exactly one tip and induces a connecte
 Let `T*` be `T` with one extra tip attached to its root by a new edge, viewed as an unrooted tree:
 its nodes `plantedNodes T` are those of `T`, moved one step down below the extra tip, which has the
 empty address, and its tips `plantedTips T` are those of `T` and the extra tip; `𝒫(T*)` is defined
-in the same way. Then (Hall and Colijn 2019, Propositions 1–3):
+in the same way. Then:
 * a single tip has `|𝒫(T)| = |𝒫(T*)| = 1`;
-* if `T` has at least two tips, so that `T` is a root with left subtree `l` and right subtree `r`,
-  then `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|`;
+* (Hall and Colijn 2019, Propositions 1 and 2) if `T` has at least two tips, so that `T` is a root
+  with left subtree `l` and right subtree `r`, then `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and
+  `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|`;
 * the postorder traversal `postorderCounts` returns `|𝒫(T)|` and `|𝒫(T*)|`, using exactly
   `5 (n - 1)` arithmetic operations on a tree with `n` tips;
-* if `T` is a caterpillar (`IsCaterpillar`: every internal node has a tip as a child) with `n ≥ 1`
-  tips, then `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}`, where `F` is `Nat.fib` (`F₁ = F₂ = 1`); in
-  particular a caterpillar with `10` tips has `4181` admissible partitions.
+* (Hall and Colijn 2019, Proposition 3) if `T` is a caterpillar (`IsCaterpillar`: every internal
+  node has a tip as a child) with `n ≥ 1` tips, then `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}`,
+  where `F` is `Nat.fib` (`F₁ = F₂ = 1`); in particular a caterpillar with `10` tips has `4181`
+  admissible partitions.
 
 Under complete sampling, one sample per host and a complete bottleneck at transmission, an
 admissible partition is read as a transmission tree compatible with `T`, the part of a host being
