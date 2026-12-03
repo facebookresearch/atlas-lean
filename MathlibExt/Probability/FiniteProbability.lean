@@ -707,6 +707,33 @@ lemma sxy_eq_zero_of_sxy_self_eq_zero {ι : Type*} [Fintype ι] {x : ι → ℝ}
     (y : ι → ℝ) : sxy x y = 0 :=
   Finset.sum_eq_zero fun i _ => by rw [sub_sampleMean_eq_zero_of_sxy_self_eq_zero h i, zero_mul]
 
+-- Data with divide-by-`n` sample variance `0` equal their mean, as `sampleVar x = sxy x x / n`.
+lemma sub_sampleMean_eq_zero_of_sampleVar_eq_zero {ι : Type*} [Fintype ι] {x : ι → ℝ}
+    (h : sampleVar x = 0) (i : ι) : x i - sampleMean x = 0 := by
+  have : Nonempty ι := ⟨i⟩
+  rw [sampleVar, div_eq_zero_iff, or_iff_left (Nat.cast_ne_zero.mpr Fintype.card_ne_zero),
+    ← sxy_self_eq] at h
+  exact sub_sampleMean_eq_zero_of_sxy_self_eq_zero h i
+
+-- The divide-by-`n` sample variance is `0` exactly when the data are equal, the empty family
+-- included; `MathlibExt.Probability.Causality.popVar_eq_zero_iff` is the divide-by-`(n - 1)`
+-- counterpart.
+lemma sampleVar_eq_zero_iff {ι : Type*} [Fintype ι] {x : ι → ℝ} :
+    sampleVar x = 0 ↔ ∀ i j, x i = x j := by
+  constructor
+  · intro h i j
+    linarith [sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i,
+      sub_sampleMean_eq_zero_of_sampleVar_eq_zero h j]
+  · intro h
+    rcases isEmpty_or_nonempty ι with hι | hι
+    · simp [sampleVar]
+    · obtain ⟨i₀⟩ := id hι
+      have hG : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+      have hmean : sampleMean x = x i₀ := by
+        rw [sampleMean_eq_sum_div, Finset.sum_congr rfl fun j _ => h j i₀, Finset.sum_const,
+          Finset.card_univ, nsmul_eq_mul, mul_div_cancel_left₀ _ hG]
+      simp [sampleVar, hmean, h _ i₀]
+
 lemma sum_resid_eq {ι : Type*} [Fintype ι] (x y : ι → ℝ) (a b : ℝ) :
     ∑ i, (y i - (a + b * x i)) =
       Fintype.card ι * (sampleMean y - a - b * sampleMean x) := by

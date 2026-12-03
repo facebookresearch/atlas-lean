@@ -442,4 +442,20 @@ example : standardize (fun _ : Fin 3 => (7 : ℝ)) = 0 := by
   ext i
   simp [standardize, sampleMean_eq_sum_div]
 
+/-- The divide-by-`n` variance is `0` exactly when the data are equal: constant data have
+variance `0`, the data `(1, 3)` do not, and data of variance `0` equal their mean. -/
+example : sampleVar (fun _ : Fin 3 => (7 : ℝ)) = 0 :=
+  sampleVar_eq_zero_iff.mpr fun _ _ => rfl
+
+example : sampleVar ![(1 : ℝ), 3] ≠ 0 := fun h => by
+  have := sampleVar_eq_zero_iff.mp h 0 1
+  norm_num at this
+
+example (x : Fin 2 → ℝ) (h : sampleVar x = 0) : x 1 = sampleMean x := by
+  linarith [sub_sampleMean_eq_zero_of_sampleVar_eq_zero h 1]
+
+/-- The empty family has variance `0`: its entries are vacuously equal. -/
+example (x : Fin 0 → ℝ) : sampleVar x = 0 :=
+  sampleVar_eq_zero_iff.mpr fun i => i.elim0
+
 end MathlibExtTest.Probability.FiniteProbability
