@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.Combinatorics.Enumerative.CatalanCapacityRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
@@ -128,28 +129,6 @@ public theorem_wanted catalanMaxEndCapacityDist_genFun (i : ℕ) (hi : 1 ≤ i) 
             ∑ m ∈ Finset.Icc 1 (j - 1),
               PowerSeries.C (T (((j * (j - m) + m.choose 2 : ℕ) : ℤ) - (j.choose 2 : ℕ))) *
                 PowerSeries.X ^ (j - m) * dilateInvertSeries j (catalanGrowthDen (m - 1))) 1
-
-/-- **Recurrence for the capacity distribution on Catalan words.** Write $a(n, i)$ for the
-capacity distribution of the Catalan words of length $n$ ending in $i$, $b(n, i)$ for that of
-those Catalan words of length $n$ ending in $i$ whose largest letter is $i$, and $c(m, j)$ for the
-area distribution of the set $\mathcal{C}_{m,j}$ of words of length $m$ over $\{1, \dots, j\}$
-ending in $j$ in which each letter is at most one more than the letter before it. For
-$1 < i < n$, in the Laurent polynomial ring $\mathbb{Z}[q, q^{-1}]$,
-$$
-a(n,i) = b(n-1,i-1) + \sum_{j=i}^{n-1} a(n-1,j) +
-\sum_{m=1}^{n-i-1} \sum_{j=i}^{n-m-1} q^{mi} \, a(n-m-1,j) \, c(m,i-1;1/q),
-$$
-where $c(m, i-1; 1/q)$ is the image of $c(m, i-1)$ under $q \mapsto q^{-1}$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 2 (`integers-2025-A5-lem-2`). -/
-public theorem_wanted catalanCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
-    toLaurent (catalanCapacityDist n i) =
-      toLaurent (catalanMaxEndCapacityDist (n - 1) (i - 1)) +
-        ∑ j ∈ Finset.Icc i (n - 1), toLaurent (catalanCapacityDist (n - 1) j) +
-        ∑ m ∈ Finset.Icc 1 (n - i - 1), ∑ j ∈ Finset.Icc i (n - m - 1),
-          T ((m * i : ℕ) : ℤ) * toLaurent (catalanCapacityDist (n - m - 1) j) *
-            invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
 
 /-- **Recurrence for the capacity of Catalan words ending in their largest letter.** For natural
 numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of length
