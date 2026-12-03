@@ -52,7 +52,8 @@ def IsForwardVolume (f : ℝ → ℝ) (a : ℝ) (x : ℝ → ℝ) : Prop :=
 `v > 0`. The same real expression has value `−loss` at `v = 0`. -/
 noncomputable def surfaceRate (r K loss v : ℝ) : ℝ := r * v ^ (1 / 3 : ℝ) * Real.log (K / v) - loss
 
-/-- On positive volumes the surface factor times the surface rate is the original field. -/
+/-- For `v > 0`, the Gompertz field `f(v) = r v log(K/v) − loss v^(2/3)` factors as
+`f(v) = v^(2/3) g(v)`, where the surface rate is `g(v) = r v^(1/3) log(K/v) − loss`. -/
 theorem growth_eq_surface_mul {v : ℝ} (hv : 0 < v) (r K loss : ℝ) :
     growth r K loss v = v ^ (2 / 3 : ℝ) * surfaceRate r K loss v := by
   have h : v ^ (2 / 3 : ℝ) * v ^ (1 / 3 : ℝ) = v := by
@@ -108,8 +109,9 @@ theorem adjusted_growth_nonpos_iff {b : ℝ} (hb : 0 < b) (r K loss δ : ℝ) :
 Here `r` is the net linear rate and `κ` is the surface-loss coefficient. -/
 noncomputable def earlyGrowth (r κ v : ℝ) : ℝ := r * v - κ * v ^ (2 / 3 : ℝ)
 
-/-- On a positive part of a forward solution, the cube root satisfies the affine equation
-`u' = (r u - κ)/3`. There is no differentiation of a fractional power at extinction. -/
+/-- Let `x` be a nonnegative forward solution of `x′ = r x − κ x^(2/3)` on `[a,∞)`.
+At each `t ≥ a` with `x(t) > 0`, its cube root `u(t) = x(t)^(1/3)` has derivative
+`u′(t) = (r u(t) − κ)/3` within `[a,∞)`, a right derivative at `t = a`. -/
 theorem earlyGrowth_cubeRoot_derivative {r κ a t : ℝ} {x : ℝ → ℝ}
     (hx : IsForwardVolume (earlyGrowth r κ) a x) (ht : a ≤ t) (hp : 0 < x t) :
     HasDerivWithinAt (fun z ↦ x z ^ (1 / 3 : ℝ)) ((r * x t ^ (1 / 3 : ℝ) - κ) / 3)
@@ -175,9 +177,9 @@ theorem terminalVolume_le_iff {v₀ : ℝ} (hv : 0 < v₀) (T : ℝ) (ψ u w : �
       (∫ t in Icc 0 T, ψ t * w t) ≤ ∫ t in Icc 0 T, ψ t * u t := by
   rw [terminalVolume, terminalVolume, mul_le_mul_iff_right₀ hv, Real.exp_le_exp, neg_le_neg_iff]
 
-/-- If the budget covers the entire interval at the upper bound, the constant maximal control
-is a minimizer for any nonnegative continuous sensitivity. This does not assert uniqueness
-on a set where sensitivity vanishes. -/
+/-- Suppose `v₀ > 0`, `T ≥ 0`, `cap ≥ 0`, `T cap ≤ budget`, and `ψ` is continuous and
+nonnegative on `[0,T]`. The constant control `u(t) = cap` is admissible and minimizes the
+terminal objective `v₀ exp(−∫_[0,T] ψ(t)u(t) dt)` over all admissible controls. -/
 theorem constantCap_minimizes {T v₀ cap budget : ℝ} (hT : 0 ≤ T) (hv : 0 < v₀)
     (hcap : 0 ≤ cap) (hbudget : T * cap ≤ budget) {ψ : ℝ → ℝ}
     (hc : ContinuousOn ψ (Icc 0 T)) (hψ : ∀ t ∈ Icc 0 T, 0 ≤ ψ t) :
@@ -197,8 +199,10 @@ theorem constantCap_minimizes {T v₀ cap budget : ℝ} (hT : 0 ≤ T) (hv : 0 <
   · filter_upwards [hu.2.1, ae_restrict_mem (μ := volume) measurableSet_Icc] with t h ht
     exact mul_le_mul_of_nonneg_left h.2 (hψ t ht)
 
-/-- With constant nonnegative sensitivity, every admissible control spending the budget is a
-minimizer, including intermediate-valued controls. -/
+/-- Suppose `v₀ > 0` and the sensitivity is constant, `ψ(t) = α` with `α ≥ 0`.
+Any admissible control `u` with `∫_[0,T] u(t) dt = budget` minimizes the terminal objective
+`v₀ exp(−∫_[0,T] ψ(t)u(t) dt)` over all admissible controls. Here admissibility means
+integrability on `[0,T]`, `0 ≤ u ≤ cap` almost everywhere there, and integral at most `budget`. -/
 theorem constantWeight_minimizes {T v₀ cap budget α : ℝ} (hv : 0 < v₀) (hα : 0 ≤ α)
     {u : ℝ → ℝ} (hu : AdmissibleControl T cap budget u) (hspent : (∫ t in Icc 0 T, u t) = budget) :
     AdmissibleControl T cap budget u ∧
