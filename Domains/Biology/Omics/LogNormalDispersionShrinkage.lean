@@ -25,9 +25,9 @@ Wu, Wang and Wu (2013) model the read count `Y_{gi}` of gene `g` in sample `i` b
 
 where the Gamma law has shape `1 / φ_g`, `k(i)` is the group of sample `i` and `s_i > 0` a known
 normalizing factor. Given the means, the conditional posterior of `φ_g` is proportional to the
-negative binomial likelihood times the log-normal prior density, their Eq. (4.1); the estimate
-`φ̃_g` is its mode after the group means are replaced by plug-in estimates. This file states that
-model and procedure and proves what is provable about it for fixed data.
+negative binomial likelihood times the log-normal prior density, their Eq. (4.1); an estimate
+`φ̃_g` is a mode of it after the group means are replaced by plug-in estimates. This file states
+that procedure for fixed data and proves the results listed below about it.
 
 Negative binomial laws are `ProbabilityTheory.negBinomialReal θ ν` with size `θ = 1 / φ` and
 mean `ν`; the log-normal prior density is `ProbabilityTheory.logNormalPDFReal m₀ τ²`, the density
@@ -62,17 +62,19 @@ Jacobian factor `1 / φ`.
   does not depend on `φ`; the `- log φ` term is the log-Jacobian of the log-normal prior.
 * `unnormalizedPosterior_eq_withDensity`: the reweighted prior has Lebesgue density
   likelihood times prior density.
-* `isDispersionShrinkageEstimate_iff_posterior_mode`: the estimate is exactly a maximizer of that
-  density, i.e. a posterior mode.
+* `isDispersionShrinkageEstimate_iff_posterior_mode`: an estimate is exactly a maximizer of that
+  density, i.e. a posterior mode; uniqueness is not claimed in general.
 * `exists_isDispersionShrinkageEstimate`: a posterior mode exists for all data with `τ² > 0`.
 * `nuHat_eq_zero_imp`, `isDispersionShrinkageEstimate_zero_iff`: plug-in means vanish only on
-  all-zero groups, and with all counts zero the estimate is the prior mode `exp (m₀ - τ²)`.
+  all-zero groups, and with all counts zero the estimate is unique and is the prior mode
+  `exp (m₀ - τ²)`.
 * `hasSum_crudeZ`, `crudeDispersion_moment_equation`: `E zᵢ = μ²_{k(i)} (φ + 1)`, and the moment
   equation returns `φ` exactly at the true means.
 * `le_tauSqHat`: `τ̂² ≥ c₀`.
-* `waldVarHat_eq_sum_variance`, `waldVarHat_of_unit`: the plug-in variance is
-  `(1 / n_k²) ∑_{k(j) = k} Var(Y_j) / s_j²` for the negative binomial variance at the plug-in
-  mean, and reduces to `(μ̂ + φ̃ μ̂²) / n_k` when every `s_j = 1`.
+* `waldVarHat_eq_sum_variance`, `waldVarHat_of_unit`: the algebraic identity
+  `σ̂²_k = (1 / n_k²) ∑_{k(j) = k} v_j / s_j²`, with `v_j` the negative binomial variance formula
+  at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when every `s_j = 1`; no independence
+  of counts is formalized.
 
 ## Scope
 
@@ -340,14 +342,16 @@ end PlugIn
 
 /-! ### The shrinkage estimate -/
 
-/-- **The shrinkage estimate.** `φ` is an estimate when `φ > 0` maximizes
+/-- **A shrinkage estimate.** `φ` is an estimate when `φ > 0` maximizes
 `dispersionObjective m₀ τ² y ν` over the positive dispersions. Applied to the plug-in means
-`nuHat` and estimated hyperparameters this is the estimate `φ̃_g` of Wu, Wang and Wu (2013). -/
+`nuHat` and estimated hyperparameters such a `φ` is an estimate `φ̃_g` in the sense of Wu, Wang and
+Wu (2013): one exists (`exists_isDispersionShrinkageEstimate`), and it is unique where that is
+proved separately, as in the all-zero case `isDispersionShrinkageEstimate_zero_iff`. -/
 def IsDispersionShrinkageEstimate (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ)
     (φ : ℝ) : Prop :=
   0 < φ ∧ ∀ ψ, 0 < ψ → dispersionObjective m₀ τ2 y ν ψ ≤ dispersionObjective m₀ τ2 y ν φ
 
-/-- **The estimate is a posterior mode.** Under the hypotheses of `logPosteriorKernel_eq`, `φ` is
+/-- **An estimate is a posterior mode.** Under the hypotheses of `logPosteriorKernel_eq`, `φ` is
 an estimate exactly when `φ > 0` maximizes likelihood times prior density over all real `ψ`,
 the Lebesgue density of `unnormalizedPosterior`. -/
 theorem isDispersionShrinkageEstimate_iff_posterior_mode {m₀ : ℝ} {τ2 : ℝ≥0} (hτ : τ2 ≠ 0)
@@ -547,9 +551,11 @@ def waldVarHat (s : Fin n → ℝ) (k : Fin n → K) (c : K) (μ φ : ℝ) : ℝ
 /-- The two-group Wald statistic `t = (μ̂₁ - μ̂₂) / √(σ̂₁² + σ̂₂²)`. -/
 def waldStat (μ₁ μ₂ v₁ v₂ : ℝ) : ℝ := (μ₁ - μ₂) / √(v₁ + v₂)
 
-/-- **The plug-in variance is the variance of a mean of independent counts.**
-`σ̂²_c = (1 / n_c²) ∑_{k(j) = c} Var(Y_j) / s_j²`, where `Var(Y_j)` is the negative binomial
-variance (size `1 / φ`, mean `μ s_j`) of `variance_negBinomialReal_inv`. -/
+/-- **The plug-in Wald variance as a sum of negative binomial variance formulas.** An algebraic
+identity: `σ̂²_c = (1 / n_c²) ∑_{k(j) = c} v_j / s_j²`, where `v_j`, the second moment minus the
+squared mean of the negative binomial law with size `1 / φ` and mean `μ s_j`, equals
+`μ s_j + φ (μ s_j)²` (`variance_negBinomialReal_inv`). No independence of counts and no
+data-generating law are assumed or formalized. -/
 theorem waldVarHat_eq_sum_variance (k : Fin n → K) (c : K) {s : Fin n → ℝ}
     (hs : ∀ j, 0 < s j) {μ φ : ℝ} (hμ : 0 ≤ μ) (hφ : 0 < φ) :
     waldVarHat s k c μ φ =
