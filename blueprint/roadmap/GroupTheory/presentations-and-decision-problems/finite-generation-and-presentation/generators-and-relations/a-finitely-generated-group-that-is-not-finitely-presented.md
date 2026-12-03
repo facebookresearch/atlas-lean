@@ -28,3 +28,4 @@ Separate the identification of the group with $\mathbb{Z}\wr\mathbb{Z}$; the fac
 ## Sources
 
 - Clara Löh, *Geometric Group Theory*, lecture notes, Universität Regensburg, summer semester 2022 (version of July 29, 2022), [author-hosted notes](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Example 1.2.27, pp. 28–29, for the displayed presentation and failure of finite presentability (left as an exercise), and Example 1.3.5, pp. 32–33, for the wreath-product construction and its restricted variant.
+- M. Kassabov and T. R. Riley, "The Dehn function of Baumslag's metabelian group", arXiv:1008.1966v2 (2011), <https://arxiv.org/abs/1008.1966>, Section 1: $\mathbb{Z}\wr\mathbb{Z}=(\bigoplus_{i\in\mathbb{Z}}\mathbb{Z})\rtimes\mathbb{Z}=\langle a,t\mid[a,a^{t^k}]=1\ (k\in\mathbb{Z})\rangle$, with $x^y=y^{-1}xy$. With $a=s$, its relators for $k<0$ are the displayed ones, and those for $k>0$ follow from them by conjugation by $t^k$.

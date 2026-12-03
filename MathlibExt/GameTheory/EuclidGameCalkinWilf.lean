@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.GameTheory.SpragueGrundy
+public import MathlibExt.GameTheory.SmithRemoteness
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -129,17 +130,33 @@ public def euclidGame : SpragueGrundy.ImpartialGame where
   rank_lt := euclidMoves_rank_lt
   start := (1, 1)
 
-/-- **Legal moves in Euclid.** For $a,b$ natural numbers, $q$ is a move from $(a,b)$ in the
-Euclid game exactly when either $b>0$ and $q=(a-jb,b)$ for some natural $j>0$ with $jb<a$,
-or $a>0$ and $q=(a,b-ja)$ for some natural $j>0$ with $ja<b$.
+/-- **Smith remoteness in pair coordinates.** For a natural-number pair $p$, this is the
+Smith remoteness of $p$ as a position of Euclid. -/
+public noncomputable abbrev euclidRemoteness (p : ℕ × ℕ) : ℕ :=
+  SpragueGrundy.smithRemoteness euclidGame p
+
+/-- **Recursion for Euclid remoteness in pair coordinates.** For a pair of natural numbers, the
+Euclid remoteness is zero if there are no moves, one plus the least even follower remoteness if
+one exists, and one plus the greatest follower remoteness otherwise. -/
+public theorem euclidRemoteness_eq (p : ℕ × ℕ) :
+    euclidRemoteness p =
+      if hE : (((euclidMoves p).image euclidRemoteness).filter Even).Nonempty then
+        1 + (((euclidMoves p).image euclidRemoteness).filter Even).min' hE
+      else if hV : ((euclidMoves p).image euclidRemoteness).Nonempty then
+        1 + ((euclidMoves p).image euclidRemoteness).max' hV
+      else 0 :=
+  SpragueGrundy.smithRemoteness_eq euclidGame p
+
+/-- **Legal moves in pair coordinates.** For natural-number pairs $(a,b)$ and $q$, membership
+in `euclidMoves (a, b)` is given by subtracting a positive multiple of the positive smaller
+entry, leaving the larger entry positive and the smaller entry unchanged.
 
 Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
 of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 3. -/
-public theorem mem_euclidGame_moves_iff {a b : ℕ} {q : ℕ × ℕ} :
-    q ∈ euclidGame.moves (a, b) ↔
+public theorem mem_euclidMoves_iff {a b : ℕ} {q : ℕ × ℕ} :
+    q ∈ euclidMoves (a, b) ↔
       (0 < b ∧ ∃ j : ℕ, 0 < j ∧ j * b < a ∧ q = (a - j * b, b)) ∨
       (0 < a ∧ ∃ j : ℕ, 0 < j ∧ j * a < b ∧ q = (a, b - j * a)) := by
-  change q ∈ euclidMoves (a, b) ↔ _
   have impossible {x y j : ℕ} (hj : 0 < j) (hxy : y ≤ x) : ¬j * x < y :=
     not_lt_of_ge (hxy.trans (Nat.le_mul_of_pos_left _ hj))
   have range_iff {x y k : ℕ} (hx : 0 < x) : k < (y - 1) / x ↔ (k + 1) * x < y := by
@@ -174,6 +191,11 @@ public theorem mem_euclidGame_moves_iff {a b : ℕ} {q : ℕ × ℕ} :
     simp only [hright, or_false]
     simp only [hb, true_and, Finset.mem_image, Finset.mem_range,
       range_iff hb, eq_comm (a := q), ← shift]
+
+/-- **Move projection for the Euclid game.** For natural-number pairs `p` and `q`, the
+impartial-game model has a move from `p` to `q` exactly when `q` belongs to `euclidMoves p`. -/
+public theorem mem_euclidGame_moves {p q : ℕ × ℕ} :
+    q ∈ euclidGame.moves p ↔ q ∈ euclidMoves p := Iff.rfl
 
 /-- **Correctness of the fuel-bounded Euclid classifier.** For all natural numbers $f$, $a$ and $b$
 with $a + b \le f$, the fuel-bounded evaluation of the P-positions of Euclid with fuel $f$ returns
@@ -258,6 +280,20 @@ public theorem calkinWilfRow_one_two :
     calkinWilfRow 1 = [(1, 2), (2, 1)] ∧
       calkinWilfRow 2 = [(1, 3), (3, 2), (2, 3), (3, 1)] := by
   decide
+
+/-- **A Calkin–Wilf walk ends in its length's row.** Starting from $(1,1)$, each `false` step
+keeps the numerator and each `true` step keeps the denominator, adding the kept entry to the
+other one. The endpoint lies in the row indexed by the number of steps. -/
+public theorem foldl_mem_calkinWilfRow (w : List Bool) :
+    w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1) ∈
+      calkinWilfRow w.length := by
+  induction w using List.reverseRecOn with
+  | nil => simp [calkinWilfRow]
+  | append_singleton w b ih =>
+    simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, List.length_append,
+      List.length_singleton, calkinWilfRow]
+    refine List.mem_flatMap.mpr ⟨_, ih, ?_⟩
+    cases b <;> simp
 
 namespace euclidPPosition_tops_of_arch
 
@@ -453,7 +489,10 @@ private theorem child_pos {p : ℕ × ℕ} (hp : 0 < p.1 ∧ 0 < p.2) (b : Bool)
     0 < (child p b).1 ∧ 0 < (child p b).2 := by
   cases b <;> simp [child, hp.1, hp.2]
 
-private theorem row_pos {k : ℕ} {p : ℕ × ℕ} (h : p ∈ calkinWilfRow k) :
+/-- **Both coordinates of a Calkin–Wilf vertex are positive.** A pair in any row of the tree
+has strictly positive numerator and denominator. -/
+public theorem _root_.MetaMathlibExt.calkinWilfRow_pos {k : ℕ} {p : ℕ × ℕ}
+    (h : p ∈ calkinWilfRow k) :
     0 < p.1 ∧ 0 < p.2 := by
   induction k generalizing p with
   | zero =>
@@ -489,7 +528,7 @@ public theorem calkinWilfRow_sub_mul {k a b : ℕ} (h : (a, b) ∈ calkinWilfRow
       simp
     | succ k =>
       obtain ⟨⟨x, y⟩, hxy, hchild⟩ := List.mem_flatMap.mp h
-      obtain ⟨hx, hy⟩ := row_pos hxy
+      obtain ⟨hx, hy⟩ := calkinWilfRow_pos hxy
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hchild
       rcases hchild with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · constructor
@@ -570,7 +609,7 @@ public theorem euclidPPosition_self_similar (k : ℕ) (V : ℕ × ℕ)
     let walk : ℕ × ℕ → ℕ × ℕ := fun p =>
       w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) p
     euclidPPosition (walk V).1 (walk V).2 = euclidPPosition (walk (1, 1)).1 (walk (1, 1)).2 := by
-  have hp := row_pos hV
+  have hp := calkinWilfRow_pos hV
   have hr : 0 < (1 : ℕ) ∧ 0 < (1 : ℕ) := by decide
   apply walk_congr w hp hr (hP.trans euclidPPosition_small.1.symm)
   intro b
@@ -793,7 +832,7 @@ private theorem row_count_step (k : ℕ) :
     (calkinWilfRow (k + 2)).countP outcome + (calkinWilfRow (k + 1)).countP outcome =
       2 * 2 ^ k := by
   rw [row_two, row_succ, ← row_length]
-  exact count_two _ (fun _ h => row_pos h)
+  exact count_two _ (fun _ h => calkinWilfRow_pos h)
 
 private theorem row_count_sum (k : ℕ) :
     (calkinWilfRow (k + 1)).countP outcome + (calkinWilfRow k).countP outcome = 2 ^ k := by
@@ -878,7 +917,7 @@ private theorem arch_count (k : ℕ) :
     (calkinWilfRow (k + 2)).countP (archPredicate (calkinWilfRow k)) =
       (calkinWilfRow k).countP outcome := by
   rw [row_two]
-  exact arch_flatMap_count _ _ (fun _ h => row_pos h) (fun _ h => h)
+  exact arch_flatMap_count _ _ (fun _ h => calkinWilfRow_pos h) (fun _ h => h)
 
 end count_arch_tops_calkinWilfRow
 

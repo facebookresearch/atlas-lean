@@ -20,7 +20,25 @@ import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 Merca's identities express two sums over the partitions of `n` in terms of partition numbers.
 The first sums distinct parts in a residue class, and the second sums distinct parts occurring
 at least `m` times. The module also gives the values of these sums, Dyson's rank and the
-partition crank on small partitions.
+partition crank on small partitions. For $0 \le r < m$, the signed shifted sum of $a_{r,m}$
+counts weighted Garden of Eden partitions. For $m \ge 1$, the same shift applied to $s_m$
+counts Garden of Eden partitions with multiplicity shifts $mj$ and weights $j$.
+
+## References
+
+- Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of Different
+  Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024), Article A15,
+  pp. 1–14, especially Theorem 10 (ii), p. 12.
+  https://math.colgate.edu/~integers/y15/y15.pdf
+- Brian Hopkins and James A. Sellers, *Exact Enumeration of Garden of Eden Partitions*,
+  INTEGERS 7(2) (2007), Article A19, pp. 1–5, §3, the rank involution used in Theorem 10.
+  https://math.colgate.edu/~integers/a19int2005/a19int2005.pdf
+- Mircea Merca, *Linear inequalities concerning the sum of the distinct parts congruent to r
+  modulo m in all the partitions of n*, Quaestiones Mathematicae 46(12) (2023), pp. 2637–2659,
+  Corollaries 6.2 and 6.3, as cited by Ballantine.
+
+The private `MercaGardenOfEden.weighted_convolution` extracts the finite-sum interchange from
+this module's original proof of `sumDistinctPartsModEq_eq_gardenOfEden`.
 -/
 
 namespace MetaMathlibExt
@@ -79,6 +97,13 @@ Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (20
 Article A15, Section 2 (definition of the rank before Theorem 8). -/
 public def dysonRank {n : ℕ} (μ : n.Partition) : ℤ :=
   (μ.parts.sup : ℤ) - μ.parts.card
+
+/-- **Garden of Eden rank criterion.** A partition has Dyson rank at most $-2$ exactly
+when its number of parts exceeds its largest part by at least two. -/
+public theorem dyson_rank_le_neg_two_iff {n : ℕ} (μ : n.Partition) :
+    dysonRank μ ≤ -2 ↔ μ.parts.sup + 2 ≤ μ.parts.card := by
+  rw [dysonRank]
+  omega
 
 /-- **Rank of the partitions of $0$ and $1$.** The empty partition of $0$ and the partition $(1)$
 of $1$ both have Dyson rank $0$.
@@ -614,8 +639,7 @@ private theorem sup_eq_sorted_head {k : ℕ} (p : Nat.Partition k) :
 private theorem rank_iff_head {k : ℕ} (p : Nat.Partition k) :
     dysonRank p ≤ -2 ↔ (sortedParts p).headD 0 + 2 ≤ (sortedParts p).length := by
   have hcard : (sortedParts p).length = p.parts.card := Multiset.length_sort _
-  rw [dysonRank, sup_eq_sorted_head p, ← hcard]
-  omega
+  rw [dyson_rank_le_neg_two_iff, sup_eq_sorted_head p, hcard]
 
 private theorem sortedParts_inj {k : ℕ} : Function.Injective (sortedParts (k := k)) := by
   intro p q h
@@ -785,6 +809,49 @@ private theorem gardenOfEden_card_eq_signed_sum (n : ℕ) :
       refine Finset.sum_congr rfl fun j _ => ?_
       simp [g, pow_succ]
 
+-- Convolve the signed partition sum with an arbitrary weighted family of shifts.
+private theorem weighted_convolution (n : ℕ) (a : ℕ → ℕ) (w : ℕ → ℤ) (A : ℕ → ℤ)
+    (ha : ∀ j, j ≤ a j)
+    (hA : ∀ k, A k = ∑ j ∈ (Finset.range (k + 1)).filter (fun j => a j ≤ k),
+      w j * (Fintype.card (Nat.Partition (k - a j)) : ℤ)) :
+    ∑ i ∈ (Finset.Icc 1 n).filter (fun i => offset i ≤ n),
+        (-1 : ℤ) ^ (i + 1) * A (n - offset i)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => a j ≤ n),
+          w j * ((Finset.univ.filter fun μ : Nat.Partition (n - a j) =>
+            dysonRank μ ≤ -2).card : ℤ) := by
+  let S (k : ℕ) := (Finset.Icc 1 k).filter (fun i => offset i ≤ k)
+  let T (k : ℕ) := (Finset.range (k + 1)).filter (fun j => a j ≤ k)
+  let P (k : ℕ) : ℤ := (Fintype.card (Nat.Partition k) : ℤ)
+  let G (k : ℕ) : ℤ :=
+    ((Finset.univ.filter fun μ : Nat.Partition k => dysonRank μ ≤ -2).card : ℤ)
+  let sgn (i : ℕ) : ℤ := (-1 : ℤ) ^ (i + 1)
+  let F (i j : ℕ) : ℤ := sgn i * (w j * P (n - offset i - a j))
+  have hG (k : ℕ) : G k = ∑ i ∈ S k, sgn i * P (k - offset i) :=
+    gardenOfEden_card_eq_signed_sum k
+  change (∑ i ∈ S n, sgn i * A (n - offset i)) =
+    ∑ j ∈ T n, w j * G (n - a j)
+  calc
+    _ = ∑ i ∈ S n, ∑ j ∈ T (n - offset i), F i j := by
+      simp only [hA, Finset.mul_sum, F, T, P]
+    _ = ∑ j ∈ T n, ∑ i ∈ S (n - a j), F i j := by
+      refine Finset.sum_comm' (s := S n) (t := fun i => T (n - offset i))
+        (t' := T n) (s' := fun j => S (n - a j)) (f := F) ?_
+      intro i j
+      have hi := le_offset i
+      have hj := ha j
+      simp only [S, T, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range_succ_iff]
+      constructor <;> rintro ⟨⟨⟨hi₁, _⟩, hbi⟩, ⟨_, haj⟩⟩ <;>
+        exact ⟨⟨⟨hi₁, by omega⟩, by omega⟩, ⟨by omega, by omega⟩⟩
+    _ = _ := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [hG (n - a j), Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hsub : n - offset i - a j = n - a j - offset i := by
+        simp only [Nat.sub_sub, Nat.add_comm]
+      dsimp only [F]
+      rw [hsub]
+      exact mul_left_comm _ _ _
+
 end MercaGardenOfEden
 
 open MercaGardenOfEden in
@@ -809,48 +876,44 @@ public theorem sumDistinctPartsModEq_eq_gardenOfEden (m r n : ℕ) (hrm : r < m)
           ((m * j + r : ℕ) : ℤ) *
             ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
               dysonRank μ ≤ -2).card : ℤ) := by
-  let b (i : ℕ) : ℕ := 3 * (i * (i + 1)) / 2
-  let a (j : ℕ) : ℕ := m * j + r
-  let S (k : ℕ) := (Finset.Icc 1 k).filter (fun i => b i ≤ k)
-  let T (k : ℕ) := (Finset.range (k + 1)).filter (fun j => a j ≤ k)
-  let P (k : ℕ) : ℤ := (Fintype.card (Nat.Partition k) : ℤ)
-  let G (k : ℕ) : ℤ :=
-    ((Finset.univ.filter fun μ : Nat.Partition k => dysonRank μ ≤ -2).card : ℤ)
-  let sgn (i : ℕ) : ℤ := (-1 : ℤ) ^ (i + 1)
-  let F (i j : ℕ) : ℤ := sgn i * ((a j : ℤ) * P (n - b i - a j))
-  have hG (k : ℕ) : G k = ∑ i ∈ S k, sgn i * P (k - b i) :=
-    gardenOfEden_card_eq_signed_sum k
-  have hA (k : ℕ) : (sumDistinctPartsModEq m r k : ℤ) =
-      ∑ j ∈ T k, (a j : ℤ) * P (k - a j) := by
-    rw [sumDistinctPartsModEq_eq_sum_partition m r k hrm]
-    simp only [T, a, P, Nat.cast_sum, Nat.cast_mul]
-  have hb (i : ℕ) : i ≤ b i := le_offset i
-  have ha (j : ℕ) : j ≤ a j := by
+  refine weighted_convolution n (fun j => m * j + r) (fun j => (m * j + r : ℕ))
+    (fun k => (sumDistinctPartsModEq m r k : ℤ)) ?_ ?_
+  · intro j
     have hj : j ≤ m * j := by
       simpa only [Nat.one_mul] using Nat.mul_le_mul_right j (show 1 ≤ m by omega)
     exact hj.trans (Nat.le_add_right _ _)
-  change (∑ i ∈ S n, sgn i * (sumDistinctPartsModEq m r (n - b i) : ℤ)) =
-    ∑ j ∈ T n, (a j : ℤ) * G (n - a j)
-  calc
-    _ = ∑ i ∈ S n, ∑ j ∈ T (n - b i), F i j := by
-      simp only [hA, Finset.mul_sum, F]
-    _ = ∑ j ∈ T n, ∑ i ∈ S (n - a j), F i j := by
-      refine Finset.sum_comm' (s := S n) (t := fun i => T (n - b i))
-        (t' := T n) (s' := fun j => S (n - a j)) (f := F) ?_
-      intro i j
-      have hi := hb i
-      have hj := ha j
-      simp only [S, T, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range_succ_iff]
-      constructor <;> rintro ⟨⟨⟨hi₁, _⟩, hbi⟩, ⟨_, haj⟩⟩ <;>
-        exact ⟨⟨⟨hi₁, by omega⟩, by omega⟩, ⟨by omega, by omega⟩⟩
-    _ = _ := by
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [hG (n - a j), Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have hsub : n - b i - a j = n - a j - b i := by
-        simp only [Nat.sub_sub, Nat.add_comm]
-      dsimp only [F]
-      rw [hsub]
-      exact mul_left_comm _ _ _
+  · intro k
+    rw [sumDistinctPartsModEq_eq_sum_partition m r k hrm]
+    simp only [Nat.cast_sum, Nat.cast_mul]
+
+open MercaGardenOfEden in
+/-- **Garden of Eden identity for $s_m$.** Let $m \ge 1$ and $n$ be natural numbers. Write
+$s_m(k)$ for the sum of the different parts that appear at least $m$ times in partitions of
+$k$, and $G(k)$ for the number of Garden of Eden partitions of $k$, those whose Dyson rank is
+at most $-2$ (so $G(0) = 0$). Then
+$$
+\sum_{j \ge 1,\ 3j(j+1)/2 \le n} (-1)^{j+1} s_m\bigl(n - 3j(j+1)/2\bigr)
+= \sum_{j \ge 0,\ mj \le n} j\, G(n - mj).
+$$
+
+The paper assumes $0 \le r < m$, which forces $m \ge 1$; $r$ does not enter this identity.
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 10 (ii) (`integers-2024-A15-thm-10`). -/
+public theorem sumDistinctPartsMultAtLeast_eq_gardenOfEden (m n : ℕ) (hm : 0 < m) :
+    ∑ j ∈ (Finset.Icc 1 n).filter (fun j => 3 * (j * (j + 1)) / 2 ≤ n),
+        (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsMultAtLeast m (n - 3 * (j * (j + 1)) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
+          (j : ℤ) *
+            ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) =>
+              dysonRank μ ≤ -2).card : ℤ) := by
+  refine weighted_convolution n (fun j => m * j) (fun j => (j : ℤ))
+    (fun k => (sumDistinctPartsMultAtLeast m k : ℤ)) ?_ ?_
+  · intro j
+    simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hm
+  · intro k
+    rw [sumDistinctPartsMultAtLeast_eq_sum_partition m k hm]
+    simp only [Nat.cast_sum, Nat.cast_mul]
 
 end MetaMathlibExt

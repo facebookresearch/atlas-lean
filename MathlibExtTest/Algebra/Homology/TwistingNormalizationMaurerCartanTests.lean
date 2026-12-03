@@ -405,9 +405,9 @@ private instance : MonObj A := algebraMonoid.mon
 private lemma reconstructed_mul_summand (i j k : ℤ) (h : i + j = k) :
     ιTensorObj A A i j k h ≫ (MonObj.mul (X := A)).f k = mulMap i j k h := by
   change ιTensorObj A A i j k h ≫
-    ((Functor.LaxMonoidal.μ (ZeroDifferential.ofGradedFunctor M (ComplexShape.up ℤ))
+    ((Functor.LaxMonoidal.μ (HomologicalComplex.zeroDifferentialFunctor (C := M) (ComplexShape.up ℤ))
       algebraGraded algebraGraded).f k ≫ gradedMultiplication k) = _
-  erw [ZeroDifferential.Monoidal.ofGradedFunctor_mu_f, Category.id_comp]
+  erw [ZeroDifferential.Monoidal.zeroDifferentialFunctor_mu_f, Category.id_comp]
   exact gradedMultiplication_summand i j k h
 
 private def augmentationLinear : grade 0 →ₗ[ℚ] ℚ :=
@@ -518,7 +518,7 @@ private instance gradedAugmentationIsMonHom : IsMonHom gradedAugmentation where
     · exact unit_target_unique n hn _ _
 
 private abbrev reconstruction : G ⥤ H :=
-  ZeroDifferential.ofGradedFunctor M (ComplexShape.up ℤ)
+  HomologicalComplex.zeroDifferentialFunctor (C := M) (ComplexShape.up ℤ)
 
 private def aug : A ⟶ 𝟙_ H :=
   reconstruction.map gradedAugmentation ≫ Functor.OplaxMonoidal.η reconstruction
@@ -919,7 +919,7 @@ private lemma comul_h :
     have hδ : (Functor.OplaxMonoidal.δ reconstruction
         coalgebraGraded coalgebraGraded).f 0 =
         𝟙 ((coalgebraGraded ⊗ coalgebraGraded) 0) :=
-      ZeroDifferential.Monoidal.ofGradedFunctor_delta_f
+      ZeroDifferential.Monoidal.zeroDifferentialFunctor_delta_f
         coalgebraGraded coalgebraGraded 0
     change d ≫ (Functor.OplaxMonoidal.δ reconstruction
       coalgebraGraded coalgebraGraded).f 0 = d

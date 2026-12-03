@@ -139,6 +139,20 @@ example : ((Finset.range 6).filter fun a =>
 
 end MetaMathlibExt.card_ulam_zeros_one_zeros
 
+namespace MetaMathlibExt.isUlamWord_zeros_one_zero_one_zeros_iff
+
+-- One zero on the left and two on the right give odd total padding.
+example : IsUlamWord [false, true, false, true, false, false] :=
+  (isUlamWord_zeros_one_zero_one_zeros_iff 1 2 (by decide)).2 (by decide)
+
+-- At the boundary, one zero on each side gives even total padding.
+example : ¬ IsUlamWord [false, true, false, true, false] := by
+  intro h
+  have hne : (1 + 1 : ℕ) % 2 ≠ 1 := by decide
+  exact hne ((isUlamWord_zeros_one_zero_one_zeros_iff 1 1 (by decide)).1 h)
+
+end MetaMathlibExt.isUlamWord_zeros_one_zero_one_zeros_iff
+
 namespace MetaMathlibExt.two_mul_add_four_le_ulamWordCount
 
 -- Compute the exact count independently at the first admissible length.
