@@ -4,7 +4,7 @@ Sen's comparison of $p$-th powers with the upper numbering, the class-field-theo
 
 $$\begin{cases} (G^v)^p \subseteq G^{pv}, & \text{if } v \le \dfrac{e_G}{p-1}, \\ (G^v)^p = G^{v + e_G}, & \text{if } v > \dfrac{e_G}{p-1}. \end{cases} \qquad (1.59)$$
 
-The proof reduces, by [Ramification groups after completed unramified base change](ramification-groups-after-completed-unramified-base-change.md) and [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-to-a-quasi-finite-residue-field.md), to the case of a quasi-finite residue field, where the reciprocity map $\omega$ carries $U_v$ onto $G^v$ ([Units and the upper ramification groups under the reciprocity map](units-and-upper-ramification-groups-under-the-reciprocity-map.md)); as $\omega$ is a homomorphism, $(G^v)^p = \omega(U_v^p)$, and (1.59) follows from [p-th powers of principal units](p-th-powers-of-principal-units.md).
+The proof reduces, by [Ramification groups after completed unramified base change](ramification-groups-after-completed-unramified-base-change.md) and [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-to-a-quasi-finite-residue-field.md), to the case of a quasi-finite residue field, where the reciprocity map $\omega$ carries $U_v$ onto $G^v$ ([Units and the upper ramification groups under the reciprocity map](units-and-upper-ramification-groups-under-the-reciprocity-map.md)); as $\omega$ is a homomorphism, $(G^v)^p = \omega(U_v^p)$, and (1.59) follows from [`p`-th powers of principal units](../../../../../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/pow-principal-units-properties.md).
 
 ## Depends on
 
@@ -15,7 +15,7 @@ The proof reduces, by [Ramification groups after completed unramified base chang
 - [Ramification groups after completed unramified base change](ramification-groups-after-completed-unramified-base-change.md), to reduce to an algebraically closed residue field
 - [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-to-a-quasi-finite-residue-field.md), to reduce further to a quasi-finite residue field
 - [Units and the upper ramification groups under the reciprocity map](units-and-upper-ramification-groups-under-the-reciprocity-map.md), for $\omega(U_v) = G^v$ over a quasi-finite residue field
-- [p-th powers of principal units](p-th-powers-of-principal-units.md), for $U_v^p \subseteq U_{pv}$ when $v \le e_G/(p-1)$ and $U_v^p = U_{v + e_G}$ when $v > e_G/(p-1)$
+- [`p`-th powers of principal units](../../../../../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/pow-principal-units-properties.md), for $U_v^p \subseteq U_{pv}$ when $v \le e_G/(p-1)$ and $U_v^p = U_{v + e_G}$ when $v > e_G/(p-1)$
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for the upper numbering of the extensions to which the proof reduces
 - [The upper numbering is compatible with quotients](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-and-quotients.md), for the passage to quotients in those reductions
 

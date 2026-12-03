@@ -7,5 +7,5 @@ The steps of [Ramification groups after completed unramified base change](../ram
 - [Completion of the maximal unramified extension](completion-of-the-maximal-unramified-extension.md)
 - [The completed maximal unramified extension](completed-maximal-unramified-extension/README.md), the steps of the previous page
 - [An Eisenstein uniformizer after completed unramified base change](eisenstein-generator-after-completed-unramified-base-change.md)
-- [Ramification groups through a common generator](ramification-groups-through-a-common-generator.md)
-- [Upper ramification groups through a common generator](upper-ramification-groups-through-a-common-generator.md)
+
+The lower and upper ramification groups are compared through a common generator by [Ramification groups through a common generator](../../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-group-eq-comap-of-algebra-m.md) and [Upper ramification groups through a common generator](../../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-ramification-group-properties-of-a.md).
