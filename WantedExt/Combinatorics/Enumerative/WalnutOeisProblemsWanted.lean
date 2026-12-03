@@ -104,7 +104,6 @@ public theorem_wanted mem_greedySubsumfree_iff {z : ℕ} (hz : 0 < z) :
     (z ∈ greedySubsumfreeBelow 1 4 5 (z + 1) ↔
       z ∈ ({1, 9, 25} : Finset ℕ) ∨ z % 43 ∈ ({4, 5, 6, 7, 8, 26, 27, 28, 29} : Finset ℕ))
 
-
 /-- **A word $3V3$ between markers is followed by a word starting with $3V$.** Let $V$ be a
 finite word of natural numbers, and suppose that the $j$-th word between markers of the unsum
 gap sequence is $3V3$. Then $3V$ is a prefix of the $(j+1)$-th word between markers, and if the
