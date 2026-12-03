@@ -248,3 +248,26 @@ example : oddGammaBinomialRhs 3 2 = 7 := by
 example (v : ℝ) (hv : -1 < v) : oddGammaBinomialRhs 0 v = 0 := by
   rw [oddGammaBinomialRhs, ← sum_choose_two_mul_sub_one_inv_gammaBinom 0 v hv,
     show Icc 1 (((0 : ℕ) + 1) / 2) = (∅ : Finset ℕ) by decide, sum_empty]
+
+private noncomputable def evenGammaBinomialLhs (n : ℕ) (v : ℝ) : ℂ :=
+  ∑ k ∈ range (n + 1),
+    ((2 * n).choose (2 * k) : ℂ) * ((2 * (n - k)).choose (n - k) : ℂ) *
+      gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+      (gammaBinom ((2 * n + v) / 2) ((n : ℂ) - k))⁻¹
+
+-- Both even indices are present at n = 2. Changing v changes the two weights.
+example : evenGammaBinomialLhs 2 0 = 24 := by
+  rw [evenGammaBinomialLhs, sum_choose_two_mul_gammaBinom_even 2 0 (by norm_num)]
+  norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]
+
+example : evenGammaBinomialLhs 2 2 = 48 := by
+  rw [evenGammaBinomialLhs, sum_choose_two_mul_gammaBinom_even 2 2 (by norm_num)]
+  norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]
+
+-- Degree zero retains the term at k = 0 even for the negative parameters.
+example (v : ℝ) (hv : -1 < v) : evenGammaBinomialLhs 0 v = gammaBinom v (v / 2) := by
+  have hz : -1 < (((v : ℂ) / 2).re) := by
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  rw [evenGammaBinomialLhs, sum_choose_two_mul_gammaBinom_even 0 v hv]
+  norm_num [sum_range_succ, gammaBinom_at_zero (v / 2) hz]

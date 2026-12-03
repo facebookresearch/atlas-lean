@@ -32,6 +32,8 @@ The even-index sum of Corollary 2 follows by evaluating the Bernstein form at ze
 For the odd-index sum, set the second index of equation (14) to one and scale by $2^n$.
 For Equation (28), the transform also gives Equation (38) when the left exponents
 have the parity of their indices on the summation interval and `-1 < v.re`.
+Theorem 19's even-index identity (Equation (56)) compares two binomial expansions and
+integrates against a sine power. The odd cosine moments vanish.
 
 ## References
 
@@ -789,5 +791,221 @@ public theorem sum_choose_two_mul_sub_one_inv_gammaBinom (n : ℕ) (v : ℝ)
       field_simp
       ring
     _ = _ := by dsimp only [a, b]; ring
+
+namespace even_index_gamma_binomial
+
+open MeasureTheory
+
+private noncomputable def wholeAngleMoment (m : ℕ) (v : ℂ) : ℂ :=
+  ∫ x in (0 : ℝ)..Real.pi, (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v
+
+-- The halves are related by reflection, so no continuity at the endpoints is needed.
+private lemma intervalIntegrable_wholeAngle (m : ℕ) (v : ℂ) (hv : -1 < v.re) :
+    IntervalIntegrable (fun x : ℝ => (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v)
+      volume 0 Real.pi := by
+  let f (x : ℝ) := (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v
+  have hm : -1 < (m : ℂ).re := by
+    rw [Complex.natCast_re]
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  have hHalf : IntervalIntegrable (fun x : ℝ => f (x / 2)) volume 0 Real.pi := by
+    simpa only [f, Complex.cpow_natCast] using
+      intervalIntegrable_cos_half_cpow_mul_sin_half_cpow m v hm hv
+  have hUndo (x : ℝ) : 2 * x / 2 = x := by ring
+  have hLeft : IntervalIntegrable f volume 0 (Real.pi / 2) := by
+    simpa only [hUndo, zero_div] using hHalf.comp_mul_left (c := 2)
+  have hReflect (x : ℝ) : f (Real.pi - x) = (-1 : ℂ) ^ m * f x := by
+    simp only [f, Real.cos_pi_sub, Real.sin_pi_sub, Complex.ofReal_neg]
+    rw [← neg_one_mul (Real.cos x : ℂ), mul_pow, mul_assoc]
+  have hmid : Real.pi - Real.pi / 2 = Real.pi / 2 := by ring
+  have hReflected : IntervalIntegrable (fun x => f (Real.pi - x)) volume (Real.pi / 2) Real.pi := by
+    simpa only [hmid, sub_zero] using (hLeft.comp_sub_left Real.pi).symm
+  have hBack : (fun x => (-1 : ℂ) ^ m * f (Real.pi - x)) = f := by
+    funext x
+    rw [← hReflect (Real.pi - x), sub_sub_cancel]
+  exact hLeft.trans (hBack ▸ hReflected.const_mul ((-1 : ℂ) ^ m))
+
+-- Compare the two binomial expansions before integrating against the sine weight.
+private lemma moment_sum (n : ℕ) (v : ℂ) (hv : -1 < v.re) :
+    ∑ j ∈ range (2 * n + 1), ((2 * n).choose j : ℂ) * wholeAngleMoment (2 * n - j) (j + v) =
+      ∑ j ∈ range (n + 1), (n.choose j : ℂ) * 2 ^ j * wholeAngleMoment j (j + v) := by
+  have hint (m j : ℕ) : IntervalIntegrable
+      (fun x : ℝ => (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ ((j : ℂ) + v)) volume 0 Real.pi := by
+    apply intervalIntegrable_wholeAngle
+    rw [Complex.add_re, Complex.natCast_re]
+    linarith [Nat.cast_nonneg (α := ℝ) j]
+  unfold wholeAngleMoment
+  simp only [← intervalIntegral.integral_const_mul]
+  rw [← intervalIntegral.integral_finsetSum (fun j _ => (hint (2 * n - j) j).const_mul _),
+    ← intervalIntegral.integral_finsetSum (fun j _ => (hint j j).const_mul _)]
+  apply intervalIntegral.integral_congr_Ioo_of_le Real.pi_pos.le
+  intro x hx
+  let s : ℂ := Real.sin x
+  let c : ℂ := Real.cos x
+  have hs : s ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne'
+  have hunit : s ^ 2 + c ^ 2 = 1 := by
+    dsimp only [s, c]
+    exact_mod_cast Real.sin_sq_add_cos_sq x
+  have hpowers : (s + c) ^ (2 * n) = (2 * s * c + 1) ^ n := by
+    rw [pow_mul]
+    congr 1
+    linear_combination hunit
+  have h := congrArg (fun y : ℂ => y * s ^ v) hpowers
+  rw [add_pow s c, add_pow (2 * s * c) 1] at h
+  simp only [one_pow, mul_one, Finset.sum_mul, mul_pow] at h
+  change (∑ j ∈ range (2 * n + 1), ((2 * n).choose j : ℂ) * (c ^ (2 * n - j) *
+      s ^ ((j : ℂ) + v))) = ∑ j ∈ range (n + 1), (n.choose j : ℂ) * 2 ^ j *
+        (c ^ j * s ^ ((j : ℂ) + v))
+  refine (Finset.sum_congr rfl fun j _ => ?_).trans (h.trans (Finset.sum_congr rfl fun j _ => ?_))
+  all_goals rw [Complex.cpow_add _ _ hs, Complex.cpow_natCast]; ring
+
+private lemma sum_range_even (m : ℕ) (f : ℕ → ℂ) (hf : ∀ j ≤ m, j % 2 = 1 → f j = 0) :
+    ∑ j ∈ range (m + 1), f j = ∑ k ∈ range (m / 2 + 1), f (2 * k) := by
+  let s := (range (m + 1)).filter (fun j => j % 2 = 0)
+  have h : ∑ j ∈ s, f j = ∑ j ∈ range (m + 1), f j := by
+    apply Finset.sum_subset (filter_subset _ _)
+    intro j hj hjs
+    simp only [mem_filter, hj, true_and] at hjs
+    exact hf j (by have := mem_range.mp hj; omega) (by omega)
+  rw [← h]
+  symm
+  refine Finset.sum_bij (fun j _ => 2 * j) ?_ ?_ ?_ ?_
+  · intro j hj
+    simp only [s, mem_filter, mem_range] at hj ⊢
+    omega
+  · intro i _ j _ e
+    omega
+  · intro j hj
+    simp only [s, mem_filter, mem_range] at hj
+    exact ⟨j / 2, mem_range.mpr (by omega), by omega⟩
+  · intro _ _
+    rfl
+
+-- Apply the even case of the beta integral and absorb a common power of two.
+private lemma scaled_moment (a b N : ℕ) (v : ℂ) (hv : -1 < v.re)
+    (hN : 2 * a + 2 * b ≤ N) :
+    (2 : ℂ) ^ ((N : ℂ) + v) * wholeAngleMoment (2 * a) (2 * (b : ℂ) + v) =
+      (2 : ℂ) ^ (N - (2 * a + 2 * b)) * Real.pi * ((2 * a).choose a : ℂ) *
+        gammaBinom (2 * (b : ℂ) + v) ((2 * (b : ℂ) + v) / 2) *
+          (gammaBinom ((((2 * a : ℕ) : ℂ) + (2 * (b : ℂ) + v)) / 2) a)⁻¹ := by
+  have hval : -1 < (2 * (b : ℂ) + v).re := by
+    simp [Complex.add_re, Complex.mul_re]
+    linarith [Nat.cast_nonneg (α := ℝ) b]
+  have he : Even (2 * a) := ⟨a, by omega⟩
+  have ha : ((2 * a : ℕ) : ℂ) / 2 = a := by push_cast; ring
+  have hpow : (2 : ℂ) ^ ((N : ℂ) + v) *
+      (2 : ℂ) ^ (-((2 * a : ℕ) : ℂ) - (2 * (b : ℂ) + v)) =
+        (2 : ℂ) ^ (N - (2 * a + 2 * b)) := by
+    rw [← Complex.cpow_add _ _ (by norm_num), ← Complex.cpow_natCast]
+    congr 1
+    rw [Nat.cast_sub hN]
+    push_cast
+    ring
+  unfold wholeAngleMoment
+  rw [integral_cos_pow_mul_sin_cpow (2 * a) _ hval, ite_eq_left he, ha, gammaBinom_natCast]
+  simpa only [← mul_assoc] using congrArg
+    (fun f : ℂ => f * Real.pi * ((2 * a).choose a : ℂ) *
+      gammaBinom (2 * (b : ℂ) + v) ((2 * (b : ℂ) + v) / 2) *
+        (gammaBinom ((((2 * a : ℕ) : ℂ) + (2 * (b : ℂ) + v)) / 2) a)⁻¹) hpow
+
+private lemma odd_moment (m : ℕ) (z : ℂ) (hz : -1 < z.re) (ho : m % 2 = 1) :
+    wholeAngleMoment m z = 0 := by
+  have hne : ¬ Even m := by
+    rintro ⟨i, hi⟩
+    omega
+  simp only [wholeAngleMoment, integral_cos_pow_mul_sin_cpow m z hz, ite_eq_right hne]
+
+private lemma moment_sum_even (n : ℕ) (v : ℂ) (hv : -1 < v.re) :
+    ∑ k ∈ range (n + 1), ((2 * n).choose (2 * k) : ℂ) *
+        wholeAngleMoment (2 * (n - k)) (2 * (k : ℂ) + v) =
+      ∑ k ∈ range (n / 2 + 1), (n.choose (2 * k) : ℂ) * 2 ^ (2 * k) *
+        wholeAngleMoment (2 * k) (2 * (k : ℂ) + v) := by
+  have hz (j : ℕ) : -1 < ((j : ℂ) + v).re := by
+    rw [Complex.add_re, Complex.natCast_re]
+    linarith [Nat.cast_nonneg (α := ℝ) j]
+  have hL := sum_range_even (2 * n)
+    (fun j => ((2 * n).choose j : ℂ) * wholeAngleMoment (2 * n - j) ((j : ℂ) + v)) (by
+      intro j hj hjodd
+      rw [odd_moment _ _ (hz j) (by omega), mul_zero])
+  have hR := sum_range_even n
+    (fun j => (n.choose j : ℂ) * 2 ^ j * wholeAngleMoment j ((j : ℂ) + v)) (by
+      intro j _ hj
+      rw [odd_moment _ _ (hz j) hj, mul_zero])
+  have hhalf : 2 * n / 2 = n := by omega
+  simpa only [hhalf, ← Nat.mul_sub, Nat.cast_mul, Nat.cast_ofNat] using
+    hL.symm.trans ((moment_sum n v hv).trans hR)
+
+end even_index_gamma_binomial
+
+/-- **Even-index identity for generalized central binomial coefficients.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
+For every natural number $n$ and every real $v > -1$,
+$$
+\sum_{k=0}^{n} \binom{2n}{2k} \binom{2(n-k)}{n-k} \binom{2k+v}{(2k+v)/2}
+\binom{(2n+v)/2}{n-k}^{-1}
+= \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} 2^{2n-2k} \binom{2k}{k}
+\binom{2k+v}{(2k+v)/2} \binom{(4k+v)/2}{k}^{-1}.
+$$
+
+This is equation (56) of the source.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 19 (`integers-2026-A19-thm-19`). -/
+public theorem sum_choose_two_mul_gammaBinom_even (n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        ((2 * n).choose (2 * k) : ℂ) * ((2 * (n - k)).choose (n - k) : ℂ) *
+          gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          (gammaBinom ((2 * n + v) / 2) ((n : ℂ) - k))⁻¹ =
+      ∑ k ∈ range (n / 2 + 1),
+        (n.choose (2 * k) : ℂ) * 2 ^ (2 * n - 2 * k) * ((2 * k).choose k : ℂ) *
+          gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom ((4 * k + v) / 2) k)⁻¹ := by
+  have hv' : -1 < (v : ℂ).re := by simpa using hv
+  let scale : ℂ := (2 : ℂ) ^ (((2 * n : ℕ) : ℂ) + (v : ℂ))
+  let L (k : ℕ) : ℂ :=
+    ((2 * n).choose (2 * k) : ℂ) * ((2 * (n - k)).choose (n - k) : ℂ) *
+      gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+        (gammaBinom ((2 * n + v) / 2) ((n : ℂ) - k))⁻¹
+  let R (k : ℕ) : ℂ :=
+    (n.choose (2 * k) : ℂ) * 2 ^ (2 * n - 2 * k) * ((2 * k).choose k : ℂ) *
+      gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom ((4 * k + v) / 2) k)⁻¹
+  have hL (k : ℕ) (hk : k ∈ range (n + 1)) :
+      scale * (((2 * n).choose (2 * k) : ℂ) *
+          even_index_gamma_binomial.wholeAngleMoment (2 * (n - k)) (2 * (k : ℂ) + v)) =
+        (Real.pi : ℂ) * L k := by
+    have hkn : k ≤ n := by have := mem_range.mp hk; omega
+    have he : 2 * (n - k) + 2 * k = 2 * n := by omega
+    have ha : ((n - k : ℕ) : ℂ) = (n : ℂ) - k := Nat.cast_sub hkn
+    have htop : (((2 * (n - k) : ℕ) : ℂ) + (2 * (k : ℂ) + v)) / 2 =
+        (2 * (n : ℂ) + v) / 2 := by
+      rw [Nat.cast_mul, Nat.cast_ofNat, ha]
+      ring
+    have hm := even_index_gamma_binomial.scaled_moment (n - k) k (2 * n) (v : ℂ) hv' he.le
+    rw [he, Nat.sub_self, pow_zero, one_mul, htop, ha] at hm
+    let m := even_index_gamma_binomial.wholeAngleMoment (2 * (n - k)) (2 * (k : ℂ) + v)
+    calc
+      _ = ((2 * n).choose (2 * k) : ℂ) * (scale * m) := by dsimp only [m]; ring
+      _ = _ := by dsimp only [scale, m, L]; rw [hm]; ring
+  have hR (k : ℕ) (hk : k ∈ range (n / 2 + 1)) :
+      scale * ((n.choose (2 * k) : ℂ) * 2 ^ (2 * k) *
+          even_index_gamma_binomial.wholeAngleMoment (2 * k) (2 * (k : ℂ) + v)) =
+        (Real.pi : ℂ) * R k := by
+    have hbound : 2 * k + 2 * k ≤ 2 * n := by have := mem_range.mp hk; omega
+    have htop : (((2 * k : ℕ) : ℂ) + (2 * (k : ℂ) + v)) / 2 =
+        (4 * (k : ℂ) + v) / 2 := by push_cast; ring
+    have hm := even_index_gamma_binomial.scaled_moment k k (2 * n) (v : ℂ) hv' hbound
+    rw [htop] at hm
+    have hp : (2 : ℂ) ^ (2 * k) * 2 ^ (2 * n - (2 * k + 2 * k)) = 2 ^ (2 * n - 2 * k) := by
+      rw [← pow_add, show 2 * k + (2 * n - (2 * k + 2 * k)) = 2 * n - 2 * k by omega]
+    let m := even_index_gamma_binomial.wholeAngleMoment (2 * k) (2 * (k : ℂ) + v)
+    calc
+      _ = (n.choose (2 * k) : ℂ) * 2 ^ (2 * k) * (scale * m) := by dsimp only [m]; ring
+      _ = _ := by dsimp only [scale, m, R]; rw [hm, ← hp]; ring
+  have h := congrArg (scale * ·) (even_index_gamma_binomial.moment_sum_even n (v : ℂ) hv')
+  simp only [Finset.mul_sum] at h
+  change (∑ k ∈ range (n + 1), L k) = ∑ k ∈ range (n / 2 + 1), R k
+  apply mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+  simp only [Finset.mul_sum]
+  exact (Finset.sum_congr rfl fun k hk => (hL k hk).symm).trans
+    (h.trans (Finset.sum_congr rfl fun k hk => hR k hk))
 
 end MetaMathlibExt
