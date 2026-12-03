@@ -16,9 +16,9 @@ import Mathlib.Tactic.Ring
 # The unrestricted Arndt generating function
 
 An Arndt composition has positive parts and a descent from each odd-indexed part to the
-next part, when it exists. We specialize the restricted pair decomposition to positive
-parts, reuse the formula for the number of two-part compositions, and clear the two
-geometric denominators in the bivariate series by coefficient identities over `ℤ[y]`.
+next part, when it exists. Thus requiring each part to be at least one does not change the
+unrestricted counts. We specialize `arndtGF_ge_mul` to this lower bound and rearrange the
+factors of the resulting identity over `ℤ[y]`.
 
 ## References
 
@@ -33,7 +33,7 @@ geometric denominators in the bivariate series by coefficient identities over `�
 
 namespace MetaMathlibExt
 
-open Finset PowerSeries
+open PowerSeries
 
 /-- **Generating function of all Arndt compositions.** Let $A(x, y)$ be the formal power series
 in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number of Arndt compositions of
@@ -52,46 +52,15 @@ public theorem arndtGF_univ_mul :
           PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
       (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X) *
         (1 - PowerSeries.X ^ 2) := by
-  let P := mk fun i => if 0 < i then (1 : Polynomial ℤ) else 0
-  let Q := mk fun n => ((((range n) ×ˢ (range n)).filter fun ij =>
-    ij.2 < ij.1 ∧ 0 < ij.1 ∧ 0 < ij.2 ∧ ij.1 + ij.2 = n).card : Polynomial ℤ)
-  have hcount (n k : ℕ) :
-      arndtCompositionCount (fun i => 0 < i) n k = arndtCompositionCount (fun _ => True) n k :=
-    arndtCompositionCount_congr (fun _ hi => iff_true_intro hi) n k
-  have hGF : arndtGF (fun i => 0 < i) = arndtGF (fun _ => True) := by
+  have hGF : arndtGF (fun i => 1 ≤ i) = arndtGF (fun _ => True) := by
     ext n : 1
-    simp only [coeff_arndtGF, hcount]
-  have h := arndtGF_mul_one_sub_pairs (fun i => 0 < i) (by simp)
-  change arndtGF (fun i => 0 < i) * (1 - C (Polynomial.X ^ 2) * Q) = 1 + C Polynomial.X * P at h
+    simp only [coeff_arndtGF, arndtCompositionCount_congr (S := fun i => 1 ≤ i)
+      (T := fun _ => True) (fun _ hi => iff_true_intro hi)]
+  have h := arndtGF_ge_mul 1 le_rfl
   rw [hGF] at h
-  have hp : P * (1 - X) = X := by
-    ext n : 1
-    have hshift : coeff n (P * X) = if 1 ≤ n then coeff (n - 1) P else 0 := by
-      simpa only [pow_one] using coeff_mul_X_pow' P 1 n
-    rw [mul_sub, mul_one, map_sub, hshift]
-    rcases n with _ | _ | n <;> simp [P, coeff_X]
-  have hq : Q * (1 - X ^ 2) = P * X ^ 2 := by
-    ext n : 1
-    simp only [mul_sub, mul_one, map_sub, coeff_mul_X_pow', P, Q, coeff_mk,
-      ← RestrictedArndt.arndtCompositionCount_two_eq_card_pairs, hcount,
-      arndtCompositionCount_univ_two]
-    rcases n with _ | _ | _ | n
-    · norm_num
-    · norm_num
-    · norm_num
-    · have hd : (n + 2) / 2 = n / 2 + 1 := by omega
-      simp [show 2 ≤ n + 3 by omega, show n + 3 - 2 = n + 1 by omega, hd]
-  have hclear : Q * ((1 - X) * (1 - X ^ 2)) = X ^ 3 := calc
-    _ = (Q * (1 - X ^ 2)) * (1 - X) := by ring
-    _ = (P * (1 - X)) * X ^ 2 := by rw [hq]; ring
-    _ = X ^ 3 := by rw [hp]; ring
   calc
-    _ = (arndtGF (fun _ => True) * (1 - C (Polynomial.X ^ 2) * Q)) *
-          ((1 - X) * (1 - X ^ 2)) := by
-      rw [← hclear]
-      ring
-    _ = (1 + C Polynomial.X * P) * ((1 - X) * (1 - X ^ 2)) := by rw [h]
-    _ = (1 - X) * (1 - X ^ 2) + C Polynomial.X * (P * (1 - X)) * (1 - X ^ 2) := by ring
-    _ = _ := by rw [hp]; ring
+    _ = arndtGF (fun _ => True) *
+        (1 - X - X ^ 2 + X ^ 3 - X ^ (2 * 1 + 1) * C (Polynomial.X ^ 2)) := by ring
+    _ = _ := h.trans (by ring)
 
 end MetaMathlibExt
