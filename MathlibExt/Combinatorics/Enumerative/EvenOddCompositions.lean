@@ -66,8 +66,11 @@ of Integer Sequences 27 (2024), Article 24.6.5, Section 1. -/
 public noncomputable def compositionOddMinusEven (N : ℕ) (P : Composition N → Prop) : ℤ :=
   ∑ c : Composition N, if P c then (-1) ^ (c.length + 1) else 0
 
-/-- **Signed counts grouped by length.** For a bound `B ≥ N` and a decidable restriction `P`,
-    sum the numbers of `P`-compositions of each length `i ≤ B`, with signs `(-1)^(i+1)`. -/
+/-- **Signed count grouped by length.** Let $N \le B$ be natural numbers and let $P$ be a
+decidable property of compositions of $N$. The number of compositions of $N$ satisfying $P$
+with an odd number of parts minus the number with an even number of parts equals
+$\sum_{i=0}^{B} (-1)^{i+1} c_i$, where $c_i$ is the number of compositions of $N$ with exactly
+$i$ parts that satisfy $P$. -/
 public theorem compositionOddMinusEven_eq_sum_card_length {N B : ℕ} (hNB : N ≤ B)
     (P : Composition N → Prop) [DecidablePred P] :
     compositionOddMinusEven N P = ∑ i ∈ Finset.range (B + 1), (-1 : ℤ) ^ (i + 1) *
@@ -124,21 +127,6 @@ public def IsHuangSmallPartPlacement (k : ℕ) (L : List ℕ) : Prop :=
     0 < i ∧ (∃ b, L[i - 1]? = some b ∧ k ≤ b) ∧
       ∃ c, L[i + 1]? = some c ∧ (i + 2 = L.length ∨ k < c)
 
-/-- **A finite criterion for Huang's placement condition.** Each entry smaller than `k`
-    must have a predecessor of size at least `k` and a successor that is either the last entry
-    or strictly greater than `k`. -/
-public theorem isHuangSmallPartPlacement_iff_forall_fin (k : ℕ) (L : List ℕ) :
-    IsHuangSmallPartPlacement k L ↔ ∀ i : Fin L.length, L[i] < k →
-      0 < (i : ℕ) ∧ L[(i : ℕ) - 1]?.any (fun b => decide (k ≤ b)) ∧
-        L[(i : ℕ) + 1]?.any (fun c => decide ((i : ℕ) + 2 = L.length ∨ k < c)) := by
-  simp only [Option.any_eq_true, decide_eq_true_eq]
-  constructor
-  · intro h i hi
-    exact h i L[i] (List.getElem?_eq_some_iff.mpr ⟨i.isLt, rfl⟩) hi
-  · intro h i a hi ha
-    obtain ⟨hi', rfl⟩ := List.getElem?_eq_some_iff.mp hi
-    exact h ⟨i, hi'⟩ ha
-
 /-- **Sequences without small parts satisfy Huang's placement condition.** If every entry of a
 finite sequence of natural numbers is at least $k$, then the sequence satisfies Huang's placement
 condition for $k$, vacuously.
@@ -147,9 +135,9 @@ Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
 of Integer Sequences 27 (2024), Article 24.6.5, Theorem 15. -/
 public theorem isHuangSmallPartPlacement_of_forall_le {k : ℕ} {L : List ℕ}
     (h : ∀ a ∈ L, k ≤ a) : IsHuangSmallPartPlacement k L := by
-  apply (isHuangSmallPartPlacement_iff_forall_fin k L).2
-  intro i hi
-  exact (not_lt_of_ge (h _ (List.getElem_mem i.isLt)) hi).elim
+  intro i a hi ha
+  have := h a (List.mem_of_getElem? hi)
+  omega
 
 namespace card_composition_huang_franklin
 
