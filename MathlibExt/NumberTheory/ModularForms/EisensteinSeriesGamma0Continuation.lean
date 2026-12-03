@@ -94,27 +94,22 @@ lemma eisensteinSeriesGamma0Cont_eq {N : ℕ} (hN : 0 < N) {z : ℂ} (hz : 0 < z
   rw [hsum, mul_assoc, ← h]
   ring
 
-lemma differentiableAt_epsteinZeta' {w : ℂ} (hw : 0 < w.im) {s : ℂ} (hs : s ≠ 1) :
-    DifferentiableAt ℂ (epsteinZeta' w) s := by
-  have : epsteinZeta' w = epsteinZeta w hw := funext fun s => epsteinZeta'_of_pos hw s
-  rw [this]
-  exact differentiableAt_epsteinZeta hw hs
-
-lemma differentiableAt_nat_cpow_neg (n : ℕ) (hn : 0 < n) (s : ℂ) :
-    DifferentiableAt ℂ (fun s : ℂ => (n : ℂ) ^ (-s)) s :=
-  (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hn.ne'))
-
 lemma analyticAt_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z : ℂ} (hz : 0 < z.im)
     {s : ℂ} (hs : s ≠ 1) : AnalyticAt ℂ (eisensteinSeriesGamma0Cont N z) s := by
+  have hcpow : ∀ n : ℕ, 0 < n → ∀ s : ℂ, DifferentiableAt ℂ (fun s : ℂ => (n : ℂ) ^ (-s)) s :=
+    fun n hn _ => (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hn.ne'))
   refine DifferentiableOn.analyticAt (s := {1}ᶜ) (fun w hw => ?_)
     (isOpen_compl_singleton.mem_nhds hs)
   refine DifferentiableAt.differentiableWithinAt ?_
   unfold eisensteinSeriesGamma0Cont
-  refine ((differentiableAt_nat_cpow_neg N hN w).const_mul _).mul ?_
+  refine ((hcpow N hN w).const_mul _).mul ?_
   refine DifferentiableAt.fun_sum fun δ hδ => ?_
   have hδ0 := Nat.pos_of_mem_divisors hδ
-  exact ((differentiableAt_nat_cpow_neg δ hδ0 w).const_mul _).mul
-    (differentiableAt_epsteinZeta' (im_mul_div_pos hN hδ0 hz) hw)
+  have hw' := im_mul_div_pos hN hδ0 hz
+  have hZ : epsteinZeta' ((N : ℂ) * z / δ) = epsteinZeta _ hw' :=
+    funext fun s => epsteinZeta'_of_pos hw' s
+  rw [hZ]
+  exact ((hcpow δ hδ0 w).const_mul _).mul (differentiableAt_epsteinZeta hw' hw)
 
 lemma tendsto_sub_one_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z : ℂ}
     (hz : 0 < z.im) :
@@ -122,7 +117,9 @@ lemma tendsto_sub_one_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z :
       (𝓝 (π * Nat.totient N / (2 * N ^ 2))) := by
   have hc : ∀ n : ℕ, 0 < n → Tendsto (fun s : ℂ => (n : ℂ) ^ (-s)) (𝓝[≠] 1)
       (𝓝 ((n : ℂ)⁻¹)) := fun n hn => by
-    have := ((differentiableAt_nat_cpow_neg n hn 1).continuousAt).tendsto.mono_left
+    have hd : DifferentiableAt ℂ (fun s : ℂ => (n : ℂ) ^ (-s)) 1 :=
+      (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hn.ne'))
+    have := (hd.continuousAt).tendsto.mono_left
       (nhdsWithin_le_nhds (s := {1}ᶜ))
     simpa [Complex.cpow_neg_one] using this
   have hterm : ∀ δ ∈ N.divisors, Tendsto (fun s => (ArithmeticFunction.moebius δ : ℂ) *
