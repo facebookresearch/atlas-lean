@@ -10,15 +10,25 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.LambdaIntegralTypeKEpsilon
 public import MathlibExt.NumberTheory.ModularForms.HeckeTypeStableCoefficients
+public import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # The Hecke operators on λ-integral modular forms of type `(k, ε)`
 
-For a family `T` of Hecke operators that preserve the type `(k, ε)` with Deligne–Serre's
-`q`-coefficients (1.6.1) (`MetaMathlibExt.DeligneSerre67.IsHeckeFamily`), the operators `T_p`,
-`p ∤ N`, map the λ-integral forms of type `(k, ε)` into themselves
-(`MetaMathlibExt.DeligneSerre67.heckeT_mem_lambdaIntegral`) and commute there
-(`MetaMathlibExt.DeligneSerre67.commute_lambdaIntegralHeckeT`).
+Let `T` be a family of `ℂ`-linear operators on the modular forms of weight `k` on `Γ₁(N)`
+satisfying `MetaMathlibExt.DeligneSerre67.IsHeckeFamily`: for every prime `p ∤ N`, `T p` preserves
+the type `(k, ε)` with Deligne–Serre's `q`-coefficients (1.6.1) `c_{pn} + ε(p) p^{k-1} c_{n/p}`,
+where `k - 1` is the truncated subtraction of natural numbers. Suppose that the values of `ε` lie
+in `O`. Then for every prime `p ∤ N` the operator `T p` maps the λ-integral forms of type `(k, ε)`
+into themselves (`MetaMathlibExt.DeligneSerre67.heckeT_mem_lambdaIntegral`), and for primes
+`p, p' ∤ N` the restricted operators commute
+(`MetaMathlibExt.DeligneSerre67.commute_lambdaIntegralHeckeT`). The predicate puts no condition on
+`T p` at a prime `p ∣ N`, and nothing is stated there.
+
+The family `MetaMathlibExt.DeligneSerre67.heckeFamily`, built from `ModularForm.heckeTGamma1`,
+satisfies the predicate in weight `k ≥ 1`
+(`MetaMathlibExt.DeligneSerre67.isHeckeFamily_heckeFamily`). In weight `0` the classical operator
+has the factor `p^{-1}` where the predicate, with `k - 1` truncated to `0`, has `p^0`.
 -/
 
 @[expose] public section
@@ -76,12 +86,6 @@ theorem heckeSeq_comm {p p' : ℕ} (hp : 0 < p) (hp' : 0 < p') (hpp' : p.Coprime
 
 variable {O : Subring ℂ} [IsLocalRing O] {N k : ℕ} {ε : DirichletCharacter ℂ N}
 
--- A modular form on `Γ₁(N)` is determined by its `q`-coefficients.
-omit [IsLocalRing O] in
-theorem eq_of_qCoeff_eq {f g : ModularForm (Gamma1 N) (k : ℤ)}
-    (h : ∀ n, qCoeff f n = qCoeff g n) : f = g :=
-  ModularForm.qExpansion_injective one_pos (one_mem_strictPeriods_Gamma1 N) (PowerSeries.ext h)
-
 -- `heckeCoeff` is the Hecke recurrence applied to the `q`-coefficients.
 omit [IsLocalRing O] in
 theorem heckeCoeff_eq_heckeSeq (f : ModularForm (Gamma1 N) (k : ℤ)) (p n : ℕ) :
@@ -91,7 +95,11 @@ theorem heckeCoeff_eq_heckeSeq (f : ModularForm (Gamma1 N) (k : ℤ)) (p n : ℕ
 variable (O ε) in
 /-- A family `T` of `ℂ`-linear operators on the modular forms of weight `k` on `Γ₁(N)` such that,
 for every prime `p ∤ N`, `T p` maps forms of type `(k, ε)` on `Γ₀(N)` to forms of the same type,
-with Deligne–Serre's `q`-coefficients (1.6.1): `c_n(T_p f) = c_{pn} + ε(p) p^{k-1} c_{n/p}`. -/
+with Deligne–Serre's `q`-coefficients (1.6.1): `c_n(T_p f) = c_{pn} + ε(p) p^{k-1} c_{n/p}`, the
+last term present only when `p ∣ n` (`heckeCoeff`). Here `k - 1` is the truncated subtraction of
+natural numbers: for `k ≥ 1` this is the formula of the classical `T_p`
+(`isHeckeFamily_heckeFamily`), while for `k = 0` the factor is `ε(p)`, not the classical
+`ε(p) p^{-1}`. The predicate puts no condition on `T p` when `p` is not a prime or divides `N`. -/
 def IsHeckeFamily
     (T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ)) : Prop :=
   ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ f, ModularForm.HasNebentypus ε f →
@@ -100,9 +108,9 @@ def IsHeckeFamily
 variable {T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ)}
 
 omit [IsLocalRing O] in
-/-- The Hecke operators preserve the λ-integral forms of type `(k, ε)` when the values of `ε` lie
-in `O`: the coefficients `c_{pn} + ε(p) p^{k-1} c_{n/p}` lie in `O` (Deligne–Serre §6.10, (1.6.1)).
--/
+/-- Let `T` be a family satisfying `IsHeckeFamily`, let the values of `ε` lie in `O`, and let
+`p ∤ N` be a prime. Then `T p` maps the λ-integral forms of type `(k, ε)` into themselves: the
+coefficients `c_{pn} + ε(p) p^{k-1} c_{n/p}` lie in `O` (Deligne–Serre §6.10, (1.6.1)). -/
 theorem heckeT_mem_lambdaIntegral (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFamily ε T) {p : ℕ}
     (hp : p.Prime) (hpN : ¬p ∣ N) {f : ModularForm (Gamma1 N) (k : ℤ)}
     (hf : f ∈ lambdaIntegral O N (k : ℤ) ε) : T p f ∈ lambdaIntegral O N (k : ℤ) ε := by
@@ -117,7 +125,8 @@ theorem heckeT_mem_lambdaIntegral (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFamily 
   · exact O.zero_mem
 
 omit [IsLocalRing O] in
-/-- The Hecke operator `T_p` on the λ-integral forms of type `(k, ε)`, as an `O`-linear map. -/
+/-- For a family `T` satisfying `IsHeckeFamily`, `ε` with values in `O` and a prime `p ∤ N`, the
+restriction of `T p` to the λ-integral forms of type `(k, ε)`, as an `O`-linear map. -/
 noncomputable def lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFamily ε T) {p : ℕ}
     (hp : p.Prime) (hpN : ¬p ∣ N) : Module.End O (lambdaIntegral O N (k : ℤ) ε) :=
   ((T p).restrictScalars O).restrict fun _ hf => heckeT_mem_lambdaIntegral hε hT hp hpN hf
@@ -129,8 +138,9 @@ theorem coe_lambdaIntegralHeckeT_apply (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFa
   rfl
 
 omit [IsLocalRing O] in
-/-- The Hecke operators on the λ-integral forms commute (Deligne–Serre §2.3): the `q`-coefficients
-of `T_p T_{p'} f` and `T_{p'} T_p f` agree. -/
+/-- Let `T` be a family satisfying `IsHeckeFamily` and let the values of `ε` lie in `O`. For primes
+`p, p' ∤ N`, the restrictions of `T p` and `T p'` to the λ-integral forms of type `(k, ε)` commute
+(Deligne–Serre §2.3): the `q`-coefficients of `T_p T_{p'} f` and `T_{p'} T_p f` agree. -/
 theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFamily ε T) {p p' : ℕ}
     (hp : p.Prime) (hpN : ¬p ∣ N) (hp' : p'.Prime) (hp'N : ¬p' ∣ N) :
     Commute (lambdaIntegralHeckeT hε hT hp hpN) (lambdaIntegralHeckeT hε hT hp' hp'N) := by
@@ -144,7 +154,7 @@ theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFami
   have h2 := hT p hp hpN f hty
   have h3 := hT p hp hpN _ h1.1
   have h4 := hT p' hp' hp'N _ h2.1
-  refine eq_of_qCoeff_eq fun n => ?_
+  refine eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N) fun n => ?_
   rw [h3.2, h4.2, heckeCoeff_eq_heckeSeq, heckeCoeff_eq_heckeSeq]
   have e1 : qCoeff (T p' f) = heckeSeq p' (ε (p' : ZMod N) * (p' : ℂ) ^ (k - 1)) (qCoeff f) :=
     funext h1.2
@@ -161,7 +171,7 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
   toFun f := ⟨ModularForm.heckeTGamma1 hp f.1, ModularForm.HasNebentypus.heckeTGamma1 hp hpN f.2⟩
   map_add' f g := by
     apply Subtype.ext
-    apply eq_of_qCoeff_eq
+    apply eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N)
     intro n
     have hfg : ModularForm.HasNebentypus ε (f.1 + g.1) := (f + g).2
     simp only [Submodule.coe_add]
@@ -171,7 +181,7 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
     split_ifs <;> ring
   map_smul' c f := by
     apply Subtype.ext
-    apply eq_of_qCoeff_eq
+    apply eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N)
     intro n
     have hcf : ModularForm.HasNebentypus ε (c • f.1) := (c • f).2
     simp only [SetLike.val_smul, RingHom.id_apply]
@@ -181,8 +191,12 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
     split_ifs <;> ring
 
 variable (N k) in
-/-- A Hecke family: `T_p` on the forms of type `(k, ε)`, extended by a projection along a
-complement, for primes `p ∤ N`, and `0` otherwise. -/
+/-- A family of operators on the modular forms of weight `k` on `Γ₁(N)`: for a prime `p ∤ N`,
+the classical `T_p` (`ModularForm.heckeTGamma1`) on the forms of type `(k, ε)`, composed with a
+projection onto them along a chosen complement; `0` when `p` is not a prime or divides `N`. It is
+defined for every `k : ℕ` and satisfies `IsHeckeFamily` for `k ≥ 1` (`isHeckeFamily_heckeFamily`);
+in weight `0` the classical coefficient has the factor `p^{-1}`, while `IsHeckeFamily` has `p^0`,
+the truncated `k - 1` being `0`. -/
 noncomputable def heckeFamily [NeZero N] (ε : DirichletCharacter ℂ N) (p : ℕ) :
     ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ) :=
   if h : p.Prime ∧ ¬p ∣ N then
@@ -191,8 +205,8 @@ noncomputable def heckeFamily [NeZero N] (ε : DirichletCharacter ℂ N) (p : �
         (Submodule.exists_isCompl (ModularForm.typeSubmodule N (k : ℤ) ε)).choose_spec
   else 0
 
--- The Hecke family built from `ModularForm.heckeTGamma1` satisfies `IsHeckeFamily` in weight
--- `k ≥ 1`.
+/-- For `k ≥ 1`, the family `heckeFamily`, built from `ModularForm.heckeTGamma1`, satisfies
+`IsHeckeFamily`. -/
 theorem isHeckeFamily_heckeFamily [NeZero N] (hk : 1 ≤ k) (ε : DirichletCharacter ℂ N) :
     IsHeckeFamily ε (heckeFamily N k ε) := by
   intro p hp hpN f hf
