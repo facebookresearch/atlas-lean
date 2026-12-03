@@ -60,7 +60,7 @@ private def data (d : Fin 2 → ℝ) : Array₃ (Fin 2) (Fin 2) Unit := fun k x 
 private def rowFrame : Matrix (Fin 2) J ℝ := of fun k a => (1 : Matrix (Fin 2) _ ℝ) k a.1
 private def xFrame : Matrix (Fin 2 × Unit) (Fin 2) ℝ := of fun k a => (1 : Matrix (Fin 2) _ ℝ) k.1 a
 
-private def rowG : MatrixPair (rowMode (data s)) (rowMode (data t)) where
+private def rowG : Matrix.GSVD (rowMode (data s)) (rowMode (data t)) where
   left₁ := rowFrame
   left₂ := rowFrame
   right := rightRow
@@ -85,7 +85,7 @@ private def rowG : MatrixPair (rowMode (data s)) (rowMode (data t)) where
       norm_num [rowMode, data, rowFrame, rightRow, v, t, Matrix.mul_apply, Fintype.sum_prod_type,
         Fin.sum_univ_two, Function.swap, one_apply, diagonal_apply]
 
-private def xG : MatrixPair (xMode (data s)) (xMode (data t)) where
+private def xG : Matrix.GSVD (xMode (data s)) (xMode (data t)) where
   left₁ := xFrame
   left₂ := xFrame
   right := rightX
@@ -110,7 +110,7 @@ private def xG : MatrixPair (xMode (data s)) (xMode (data t)) where
 private def yFrame (d : Fin 2 → ℝ) : Matrix (Fin 2 × Fin 2) Unit ℝ :=
   of fun p _ => -(data d p.1 p.2 ()) / 5
 
-private def yG : MatrixPair (yMode (data s)) (yMode (data t)) where
+private def yG : Matrix.GSVD (yMode (data s)) (yMode (data t)) where
   left₁ := yFrame s
   left₂ := yFrame t
   right := -1
@@ -162,9 +162,8 @@ example : weightAngle 0 0 = none ∧ weightAngle 0 3 = some (-(Real.pi / 4)) ∧
 /-- Squared-norm shares distinguish unequal negative coefficients; their signs play no role. -/
 theorem squared_shares :
     let R : Matrix Unit (Fin 2) ℝ := of fun _ j => (![(-3 : ℝ), 4] : Fin 2 → ℝ) j
-    ∃ h, significance R h () 0 = 9 / 25 ∧ significance R h () 1 = 16 / 25 := by
-  dsimp only
-  refine ⟨?_, ?_⟩ <;> norm_num [significance, Fin.sum_univ_two]
+    significance R () 0 = 9 / 25 ∧ significance R () 1 = 16 / 25 := by
+  norm_num [significance, Fin.sum_univ_two]
 
 -- Applying the nonorthogonal change in both nonsingleton matched modes can produce a
 -- signed off-diagonal coefficient even when the input is a single coordinate vector.
@@ -184,7 +183,7 @@ private def rotationUnit : (Matrix (Fin 2) (Fin 2) ℝ)ˣ where
     norm_num [rotation, Matrix.mul_apply, Fin.sum_univ_two]
 
 private def rotatedIdentity :
-    MatrixPair (1 : Matrix (Fin 2) (Fin 2) ℝ) (1 : Matrix (Fin 2) (Fin 2) ℝ) where
+    Matrix.GSVD (1 : Matrix (Fin 2) (Fin 2) ℝ) (1 : Matrix (Fin 2) (Fin 2) ℝ) where
   left₁ := rotation
   left₂ := rotation
   right := rotationUnit
@@ -207,7 +206,7 @@ example : rotatedIdentity.σ₁ 0 / rotatedIdentity.σ₂ 0 =
 
 private abbrev Sq := Matrix (Fin 2) (Fin 2) ℝ
 
-private def idFactors : MatrixPair (1 : Sq) (1 : Sq) where
+private def idFactors : Matrix.GSVD (1 : Sq) (1 : Sq) where
   left₁ := 1
   left₂ := 1
   right := 1
@@ -264,7 +263,7 @@ private abbrev twice (d : Fin 2 → ℝ) (j : Fin 2) := 2 * d j
 private abbrev wtA : Sq := diagonal (twice weights)
 private abbrev wtB : Sq := diagonal weights
 
-private def weighted : MatrixPair wtA wtB where
+private def weighted : Matrix.GSVD wtA wtB where
   left₁ := 1
   left₂ := 1
   right := 1
@@ -288,7 +287,7 @@ private def normalizedRight : Sqˣ where
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;>
     norm_num [Matrix.mul_apply, Fin.sum_univ_two]
 
-private def renormalized : MatrixPair wtA wtB where
+private def renormalized : Matrix.GSVD wtA wtB where
   left₁ := q
   left₂ := q
   right := normalizedRight
@@ -338,6 +337,113 @@ theorem unequal_mode_sizes :
     let D : Array₃ (Fin 3) (Fin 2) (Fin 4) := fun k b c => k.val * 100 + b.val * 10 + c.val
     xMode D (1, 3) 0 = 103 ∧ yMode D (2, 1) 0 = 210 ∧ rowMode D 1 (0, 2) = 102 := by
   norm_num [xMode, yMode, rowMode]
+
+-- Preserving mode zero in a 2-by-3 matched box leaves the 3-coordinate in the row;
+-- preserving mode one instead leaves the 2-coordinate. The same column label 1 does
+-- not designate the same original entry.
+private abbrev shape : Fin 2 → ℕ := ![2, 3]
+private def coded : Array₃ (Fin 2) (Fin (shape 0)) (Fin (shape 1)) :=
+  fun k x y => (100 * k.val + 10 * x.val + y.val : ℕ)
+
+example :
+    columnMode (twoMode (d := shape) coded) 0
+      (1, (otherIndex shape 0 1 (by decide)).symm (2 : Fin 3)) (1 : Fin 2) = 112 ∧
+    columnMode (twoMode (d := shape) coded) 1
+      (1, (otherIndex shape 1 0 (by decide)).symm (0 : Fin 2)) (1 : Fin 3) = 101 := by
+  change (((100 * 1 + 10 * 1 + 2 : ℕ) : ℝ) = 112) ∧ (((100 * 1 + 10 * 0 + 1 : ℕ) : ℝ) = 101)
+  norm_num
+
+-- Two nontrivial, distinct factors: a nonorthogonal basis in mode zero and a rotation in
+-- mode one. Swapping the factors, or using the primal rather than the dual, gives a
+-- different entry of the contracted delta array.
+private abbrev box : Fin 2 → ℕ := fun _ => 2
+private abbrev factors : (i : Fin 2) → Sq := ![rightX.invᵀ, rotationUnit.invᵀ]
+private abbrev swapped : (i : Fin 2) → Sq := ![rotationUnit.invᵀ, rightX.invᵀ]
+private abbrev primal : (i : Fin 2) → Sq := ![rightX.valᵀ, rotationUnit.valᵀ]
+
+private theorem delta_contract (T : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℝ) :
+    contract (1 : Matrix (Fin 2 → Fin 2) _ ℝ) 1 T = T := by simp [contract]
+
+example :
+    let i : Fin 2 → Fin 2 := ![1, 0]
+    let j : Fin 2 → Fin 2 := ![0, 1]
+    let C (F : Fin 2 → Sq) := contract (1 : Matrix (Fin 2 → Fin 2) _ ℝ) 1 (modeProduct (d := box) F)
+    C factors i j = 3 / 5 ∧ C swapped i j = 0 ∧ C primal i j = 12 / 25 := by
+  dsimp only
+  simp only [delta_contract, modeProduct_two]
+  norm_num [factors, swapped, primal, rightX, rotationUnit, rotation, v, w, Matrix.kronecker_apply,
+    Matrix.submatrix, piFinTwoEquiv, Function.swap]
+
+private abbrev edge := Fin 2 × Fin 2
+private abbrev delta : Array₃ edge (Fin 2) (Fin 2) := identityArray
+
+private def identityRows : Matrix.GSVD (rowMode delta) (rowMode delta) where
+  left₁ := 1
+  left₂ := 1
+  right := 1
+  σ₁ := fun _ => 1
+  σ₂ := fun _ => 1
+  gram₁ := by simp
+  gram₂ := by simp
+  normalized j := by simp [Matrix.one_apply]
+  pos₁ := by simp
+  pos₂ := by simp
+  decomp₁ := by simp [delta, rowMode_identityArray]
+  decomp₂ := by simp [delta, rowMode_identityArray]
+
+-- A genuine third-order factorization with both matched modes of size two: independent
+-- orthogonal bases in the matched modes give a nondiagonal core in both APIs.
+private def flipX : Sqˣ where
+  val := !![0, 1; 1, 0]
+  inv := !![0, 1; 1, 0]
+  val_inv := by ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+  inv_val := by ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+private def matchedDelta : Pair delta delta := by
+  let hr := identityRows
+  let makeMode (D : Matrix (edge × Fin 2) (Fin 2) ℝ) (V : Sqˣ) (hV : V.valᵀ * V.val = 1)
+      (hn : ∀ j, ∑ i, V.val i j ^ 2 = 1) (hD : Dᵀ * D = (2 : ℝ) • (1 : Sq)) :
+      Matrix.GSVD D D := by
+    let U := (Real.sqrt 2)⁻¹ • (D * V.val)
+    have hs : 0 < Real.sqrt 2 := by positivity
+    have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have hvv : V.val * V.valᵀ = 1 := by
+      have h := congrArg (fun Z : Sq => V.val * Z * V.inv) hV
+      simpa [Matrix.mul_assoc] using h
+    have hu : Uᵀ * U = 1 := by
+      dsimp [U]
+      rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.transpose_mul,
+        Matrix.mul_assoc, ← Matrix.mul_assoc Dᵀ D, hD, Matrix.smul_mul, Matrix.one_mul,
+        Matrix.mul_smul, hV, smul_smul, smul_smul]
+      have e : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ * 2 = 1 := by field_simp; nlinarith
+      rw [e, one_smul]
+    have hd : D = U * diagonal (fun _ => Real.sqrt 2) * V.valᵀ := by
+      have dd : diagonal (fun _ : Fin 2 => Real.sqrt 2) = (Real.sqrt 2) • (1 : Sq) := by
+        ext i j; by_cases h : i = j <;> simp [h]
+      simp [U, dd, Matrix.mul_smul, smul_smul, hs.ne', Matrix.mul_assoc, hvv]
+    exact ⟨U, U, V, _, _, hu, hu, hn, fun _ => hs, fun _ => hs, hd, hd⟩
+  obtain ⟨hx,hy⟩ := identityArray_grams (X := Fin 2) (Y := Fin 2)
+  refine ⟨hr, makeMode _ flipX ?_ ?_ (by simpa using hx),
+    makeMode _ rotationUnit rotationUnit.inv_val rotatedIdentity.normalized (by simpa using hy)⟩
+  · ext i j; fin_cases i <;> fin_cases j <;>
+      norm_num [flipX, Matrix.mul_apply, Fin.sum_univ_two]
+  · intro j; fin_cases j <;> norm_num [flipX, Fin.sum_univ_two]
+
+example :
+    let m := Pair.toMultiPair (d := box) matchedDelta
+    let i : Fin 2 → Fin 2 := ![1, 0]
+    let j : Fin 2 → Fin 2 := ![0, 1]
+    contract m.row.left₁ (twoMode delta) m.analysis i j = -(4 / 5) ∧
+    contract m.row.left₂ (twoMode delta) m.analysis i j = -(4 / 5) := by
+  dsimp only
+  obtain ⟨h₁, h₂⟩ := Pair.toMultiPair_cores (d := box) matchedDelta
+  rw [h₁, h₂]
+  change contract (1 : Matrix edge edge ℝ) 1 (analysisMap flipX rotationUnit) (1, 0) (0, 1) = _ ∧ _
+  norm_num [matchedDelta, Pair.core₂, contract, analysisMap, delta, flipX, rotationUnit,
+    rotation, rowMode_identityArray, piFinTwoEquiv, Matrix.submatrix, Matrix.kronecker_apply,
+    identityRows, Function.swap]
 
 end
 

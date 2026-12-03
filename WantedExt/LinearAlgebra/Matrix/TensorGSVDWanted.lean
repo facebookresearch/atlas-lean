@@ -17,7 +17,10 @@ public import MathlibExt.LinearAlgebra.Matrix.TensorGSVD
 
 Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10 (2015),
 e0121396, Mathematical Method: Tensor GSVD, “Construction” and “Existence, uniqueness and
-special cases”, <https://doi.org/10.1371/journal.pone.0121396>.
+special cases”, <https://doi.org/10.1371/journal.pone.0121396>. The Methods section uses the
+classical matrix GSVD (its references [5–13]) and refers to Lemmas A and B of its S1 Appendix
+for tensor existence and uniqueness. The matrix statements here use its positive, unit-column
+convention; the block relation below states necessary conditions in these coordinates.
 -/
 
 open Matrix
@@ -29,7 +32,7 @@ linear order on the column labels one can arrange the generalized ratios in decr
 public theorem_wanted exists_matrixPair {K H J : Type*} [Fintype K] [Fintype H] [Fintype J]
     [LinearOrder J] (A : Matrix K J ℝ) (B : Matrix H J ℝ)
     (hA : A.rank = Fintype.card J) (hB : B.rank = Fintype.card J) :
-    ∃ g : MatrixPair A B, Antitone fun a => g.σ₁ a / g.σ₂ a
+    ∃ g : Matrix.GSVD A B, Antitone fun a => g.σ₁ a / g.σ₂ a
 
 /-- Existence in any positive finite number of matched modes: the row unfolding and each
 column-preserving unfolding of each array must have independent columns. The factors of the
@@ -47,7 +50,7 @@ agree after relabeling and the left frames differ by a common orthogonal change 
 equal-ratio blocks. The **weighted** common right columns transform by that change. In a
 simple block it is a sign. No converse about realizing prescribed transformations is asserted. -/
 public theorem_wanted matrixPair_unique_blocks {K H J : Type*} [Fintype K] [Fintype H]
-    [Fintype J] [DecidableEq J] {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g f : MatrixPair A B) :
+    [Fintype J] [DecidableEq J] {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g f : Matrix.GSVD A B) :
     ∃ (e : Equiv.Perm J) (Q : Matrix J J ℝ),
       (∀ j, f.σ₁ j / f.σ₂ j = g.σ₁ (e j) / g.σ₂ (e j)) ∧ Qᵀ * Q = 1 ∧
       (∀ i j, g.σ₁ i / g.σ₂ i ≠ f.σ₁ j / f.σ₂ j → Q i j = 0) ∧
