@@ -21,8 +21,7 @@ Let `M` be a sheaf of `R`-modules on a site and `P` an `M`-torsor
 (`CategoryTheory.SheafTorsor`). This file builds the presheaf of `R`-modules whose sections over
 `U` are `(M(U) × R[P(U)]) ⧸ ⟨(m, [p] - [p · m])⟩`, so that `[p · m] = [p] + m`, with the maps
 `M ⟶ extensionPresheaf`, `m ↦ (m, 0)`, and `extensionPresheaf ⟶ R` to the constant presheaf,
-induced by the augmentation `R[P(U)] → R`, `[p] ↦ 1`. Its sheafification is the extension
-`0 → M → E_P → R → 0` of `CategoryTheory.SheafTorsor.extensionSequence`.
+induced by the augmentation `R[P(U)] → R`, `[p] ↦ 1`.
 
 * `CategoryTheory.SheafTorsor.extensionPresheafSequence`: the presheaf short complex
   `M ⟶ extensionPresheaf ⟶ R`;
@@ -59,15 +58,12 @@ noncomputable def relations (U : Cᵒᵖ) : Submodule R (M.obj.obj U × (T.P.obj
 /-- The sections `(M(U) × R[P(U)]) ⧸ ⟨(m, [p] - [p · m])⟩` of the presheaf `extensionPresheaf`. -/
 abbrev Sections (U : Cᵒᵖ) := (M.obj.obj U × (T.P.obj.obj U →₀ R)) ⧸ T.relations U
 
-/-- Restriction of `M(U) × R[P(U)]` along `f : U ⟶ V`. -/
+/-- Restriction of `M(U) × R[P(U)]` along `f : U ⟶ V`, `(m, Σ r_q [q]) ↦ (m|_V, Σ r_q [q|_V])`: the
+product of the restriction map of `M` and of the map of free modules induced by the restriction
+map of `P`. -/
 noncomputable def restrict {U V : Cᵒᵖ} (f : U ⟶ V) :
     (M.obj.obj U × (T.P.obj.obj U →₀ R)) →ₗ[R] (M.obj.obj V × (T.P.obj.obj V →₀ R)) :=
   (M.obj.map f).hom.prodMap (Finsupp.lmapDomain R R (T.P.obj.map f))
-
--- Restriction, componentwise.
-@[simp]
-lemma restrict_apply {U V : Cᵒᵖ} (f : U ⟶ V) (m : M.obj.obj U) (g : T.P.obj.obj U →₀ R) :
-    T.restrict f (m, g) = ((M.obj.map f).hom m, Finsupp.mapDomain (T.P.obj.map f) g) := rfl
 
 -- Restriction preserves the relations.
 lemma relations_le_comap {U V : Cᵒᵖ} (f : U ⟶ V) :
@@ -77,9 +73,10 @@ lemma relations_le_comap {U V : Cᵒᵖ} (f : U ⟶ V) :
   rw [relations, SetLike.mem_coe, Submodule.mem_comap]
   apply Submodule.subset_span
   refine ⟨⟨T.P.obj.map f p, (M.obj.map f).hom m⟩, ?_⟩
-  simp [Finsupp.mapDomain_sub, Finsupp.mapDomain_single, T.act_map]
+  simp [restrict, Finsupp.mapDomain_sub, Finsupp.mapDomain_single, T.act_map]
 
-/-- The presheaf `U ↦ (M(U) × R[P(U)]) ⧸ ⟨(m, [p] - [p · m])⟩`, whose sheafification is `E_P`. -/
+/-- The presheaf `U ↦ (M(U) × R[P(U)]) ⧸ ⟨(m, [p] - [p · m])⟩`, with the restriction maps induced
+by `restrict`. -/
 noncomputable def extensionPresheaf : Cᵒᵖ ⥤ ModuleCat.{w} R where
   obj U := ModuleCat.of R (T.Sections U)
   map f := ModuleCat.ofHom ((T.relations _).mapQ (T.relations _) (T.restrict f)
@@ -89,18 +86,13 @@ noncomputable def extensionPresheaf : Cᵒᵖ ⥤ ModuleCat.{w} R where
     apply Submodule.linearMap_qext
     refine LinearMap.ext fun x ↦ ?_
     obtain ⟨m, g⟩ := x
-    simp
+    simp [restrict]
   map_comp f g := by
     apply ModuleCat.hom_ext
     apply Submodule.linearMap_qext
     refine LinearMap.ext fun x ↦ ?_
     obtain ⟨m, g'⟩ := x
-    simp [← Finsupp.mapDomain_comp]
-
--- Restriction in `extensionPresheaf`, on representatives.
-lemma extensionPresheaf_map_mk {U V : Cᵒᵖ} (f : U ⟶ V) (x : M.obj.obj U × (T.P.obj.obj U →₀ R)) :
-    (T.extensionPresheaf.map f).hom (Submodule.Quotient.mk x : T.Sections U) =
-      (Submodule.Quotient.mk (T.restrict f x) : T.Sections V) := rfl
+    simp [restrict, ← Finsupp.mapDomain_comp]
 
 /-- The map `M ⟶ extensionPresheaf`, `m ↦ (m, 0)`. -/
 noncomputable def extensionPresheafι : M.obj ⟶ T.extensionPresheaf where
@@ -109,8 +101,8 @@ noncomputable def extensionPresheafι : M.obj ⟶ T.extensionPresheaf where
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun m ↦ ?_
     change (Submodule.Quotient.mk ((M.obj.map f).hom m, 0) : T.Sections V) =
-      (T.extensionPresheaf.map f).hom (Submodule.Quotient.mk (m, 0))
-    rw [extensionPresheaf_map_mk, restrict_apply, Finsupp.mapDomain_zero]
+      Submodule.Quotient.mk (T.restrict f (m, 0))
+    rw [restrict, LinearMap.prodMap_apply, Finsupp.lmapDomain_apply, Finsupp.mapDomain_zero]
 
 -- `extensionPresheafι` on sections.
 lemma extensionPresheafι_app (U : Cᵒᵖ) (m : M.obj.obj U) :
@@ -141,20 +133,16 @@ noncomputable def extensionPresheafπ :
     refine LinearMap.ext fun x ↦ ?_
     obtain ⟨m, g⟩ := x
     change T.augmentation V (T.restrict f (m, g)) = T.augmentation U (m, g)
-    simp [Finsupp.linearCombination_mapDomain, Function.comp_def]
-
--- `extensionPresheafπ` on representatives.
-lemma extensionPresheafπ_app_mk (U : Cᵒᵖ) (x : M.obj.obj U × (T.P.obj.obj U →₀ R)) :
-    (T.extensionPresheafπ.app U).hom (Submodule.Quotient.mk x : T.Sections U) =
-      T.augmentation U x := rfl
+    simp [restrict, Finsupp.linearCombination_mapDomain, Function.comp_def]
 
 -- The composite `M ⟶ extensionPresheaf ⟶ R` is zero.
 lemma extensionPresheafι_π : T.extensionPresheafι ≫ T.extensionPresheafπ = 0 := by
   ext U m
-  change (T.extensionPresheafπ.app U).hom ((T.extensionPresheafι.app U).hom m) = 0
-  rw [extensionPresheafι_app, extensionPresheafπ_app_mk, augmentation_apply, map_zero]
+  change T.augmentation U (m, 0) = 0
+  rw [augmentation_apply, map_zero]
 
-/-- The presheaf short complex `M ⟶ extensionPresheaf ⟶ R`. -/
+/-- The presheaf short complex `M ⟶ extensionPresheaf ⟶ R`, with first map `m ↦ [(m, 0)]`
+(`extensionPresheafι`) and second map `[(m, Σ r_q [q])] ↦ Σ r_q` (`extensionPresheafπ`). -/
 noncomputable def extensionPresheafSequence : ShortComplex (Cᵒᵖ ⥤ ModuleCat.{w} R) :=
   ShortComplex.mk T.extensionPresheafι T.extensionPresheafπ T.extensionPresheafι_π
 
@@ -162,18 +150,16 @@ noncomputable def extensionPresheafSequence : ShortComplex (Cᵒᵖ ⥤ ModuleCa
 noncomputable def diff (U : Cᵒᵖ) (p₀ : T.P.obj.obj U) : T.P.obj.obj U → M.obj.obj U :=
   (Equiv.ofBijective _ (T.bijective U p₀)).symm
 
--- `p₀ · diff U p₀ q = q`.
-lemma act_diff (U : Cᵒᵖ) (p₀ q : T.P.obj.obj U) : T.act U p₀ (T.diff U p₀ q) = q :=
-  Equiv.ofBijective_apply_symm_apply _ (T.bijective U p₀) q
-
 -- `diff U p₀ (q · m) = diff U p₀ q + m`.
 lemma diff_act (U : Cᵒᵖ) (p₀ q : T.P.obj.obj U) (m : M.obj.obj U) :
     T.diff U p₀ (T.act U q m) = T.diff U p₀ q + m := by
+  have hd (q : T.P.obj.obj U) : T.act U p₀ (T.diff U p₀ q) = q :=
+    Equiv.ofBijective_apply_symm_apply _ (T.bijective U p₀) q
   apply (T.bijective U p₀).injective
-  rw [act_diff, T.act_add, act_diff]
+  rw [hd, T.act_add, hd]
 
-/-- For `p₀ ∈ P(U)`, the linear map `(m, g) ↦ m + Σ g(q) · diff p₀ q`, which kills the relations
-and so splits `M(U) → extensionPresheaf(U)`. -/
+/-- For `p₀ ∈ P(U)`, the linear map `M(U) × R[P(U)] → M(U)`,
+`(m, Σ r_q [q]) ↦ m + Σ r_q · diff U p₀ q`. -/
 noncomputable def retraction (U : Cᵒᵖ) (p₀ : T.P.obj.obj U) :
     (M.obj.obj U × (T.P.obj.obj U →₀ R)) →ₗ[R] M.obj.obj U :=
   LinearMap.fst R _ _ + Finsupp.linearCombination R (T.diff U p₀) ∘ₗ LinearMap.snd R _ _
@@ -217,7 +203,9 @@ lemma mk_zero_eq (U : Cᵒᵖ) (p₀ : T.P.obj.obj U) (g : T.P.obj.obj U →₀ 
     have h0 : (T.diff U p₀ q, Finsupp.single p₀ (1 : R) - Finsupp.single q 1) ∈ T.relations U := by
       rw [relations]
       apply Submodule.subset_span
-      exact ⟨⟨p₀, T.diff U p₀ q⟩, by simp [act_diff]⟩
+      have hd : T.act U p₀ (T.diff U p₀ q) = q :=
+        Equiv.ofBijective_apply_symm_apply _ (T.bijective U p₀) q
+      exact ⟨⟨p₀, T.diff U p₀ q⟩, by simp [hd]⟩
     have hq : (r • T.diff U p₀ q, r • Finsupp.single p₀ (1 : R)) -
         ((0 : M.obj.obj U), Finsupp.single q r) ∈ T.relations U := by
       convert Submodule.smul_mem _ r h0 using 1
@@ -230,7 +218,8 @@ lemma extensionPresheaf_exact_app (U : Cᵒᵖ) (x : T.Sections U)
     (hx : (T.extensionPresheafπ.app U).hom x = 0) :
     ∃ m, (T.extensionPresheafι.app U).hom m = x := by
   obtain ⟨⟨m, g⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [extensionPresheafπ_app_mk, augmentation_apply] at hx
+  change T.augmentation U (m, g) = 0 at hx
+  rw [augmentation_apply] at hx
   have e : (m, g) = (m, 0) + ((0 : M.obj.obj U), g) := by simp
   by_cases hP : Nonempty (T.P.obj.obj U)
   · obtain ⟨p₀⟩ := hP
