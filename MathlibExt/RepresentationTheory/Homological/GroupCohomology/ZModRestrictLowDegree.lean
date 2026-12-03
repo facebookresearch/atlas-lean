@@ -59,8 +59,9 @@ noncomputable def cocycles₁ZModRestrictIntEquiv
   invFun z := ⟨(fun g => z g : G → A), by
     refine (mem_cocycles₁_iff (A := A) _).mpr ?_
     intro g h
-    change z (g * h) = A.ρ g (z h) + z g
-    exact (mem_cocycles₁_iff z).mp z.property g h⟩
+    have hz := (mem_cocycles₁_iff z).mp z.property g h
+    change (z (g * h) : A) = A.ρ g (z h : A) + (z g : A) at hz ⊢
+    exact hz⟩
   left_inv z := by
     apply cocycles₁_ext
     intro g
@@ -104,8 +105,10 @@ noncomputable def cocycles₂ZModRestrictIntEquiv
   invFun z := ⟨(fun gh => z gh : G × G → A), by
     refine (mem_cocycles₂_iff (A := A) _).mpr ?_
     intro g h j
-    change z (g * h, j) + z (g, h) = A.ρ g (z (h, j)) + z (g, h * j)
-    exact (mem_cocycles₂_iff z).mp z.property g h j⟩
+    have hz := (mem_cocycles₂_iff z).mp z.property g h j
+    change (z (g * h, j) : A) + (z (g, h) : A) =
+      A.ρ g (z (h, j) : A) + (z (g, h * j) : A) at hz ⊢
+    exact hz⟩
   left_inv z := by
     apply cocycles₂_ext
     intro g h
@@ -140,15 +143,15 @@ theorem mem_coboundaries₁_zmodRestrictInt_iff
     refine ⟨(show Rep.zmodRestrictInt n A from x), ?_⟩
     funext g
     have hxg := congrFun hx g
-    change A.ρ g x - x = f g at hxg
-    change A.ρ g x - x = f g
+    change A.ρ g (x : A) - (x : A) = f g at hxg
+    change A.ρ g (x : A) - (x : A) = f g
     exact hxg
   · rintro ⟨x, hx⟩
     refine ⟨(show A from x), ?_⟩
     funext g
     have hxg := congrFun hx g
-    change A.ρ g x - x = f g at hxg
-    change A.ρ g x - x = f g
+    change A.ρ g (x : A) - (x : A) = f g at hxg
+    change A.ρ g (x : A) - (x : A) = f g
     exact hxg
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
@@ -166,15 +169,19 @@ theorem mem_coboundaries₂_zmodRestrictInt_iff
     refine ⟨(fun g => x g : G → Rep.zmodRestrictInt n A), ?_⟩
     funext gh
     have hxgh := congrFun hx gh
-    change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 = f gh at hxgh
-    change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 = f gh
+    change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) +
+      (x gh.1 : A) = f gh at hxgh
+    change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) +
+      (x gh.1 : A) = f gh
     exact hxgh
   · rintro ⟨x, hx⟩
     refine ⟨(fun g => x g : G → A), ?_⟩
     funext gh
     have hxgh := congrFun hx gh
-    change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 = f gh at hxgh
-    change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 = f gh
+    change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) +
+      (x gh.1 : A) = f gh at hxgh
+    change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) +
+      (x gh.1 : A) = f gh
     exact hxgh
 
 /-!
@@ -288,12 +295,12 @@ theorem H1ZModRestrictIntInvToFun_H1π
   refine ⟨(show A from x), ?_⟩
   funext g
   have hxg := congrFun hx g
-  change A.ρ g x - x =
-    H1Representative (Rep.zmodRestrictInt n A)
-      (H1π (Rep.zmodRestrictInt n A) z) g - z g at hxg
-  change A.ρ g x - x =
-    H1Representative (Rep.zmodRestrictInt n A)
-      (H1π (Rep.zmodRestrictInt n A) z) g - z g
+  change A.ρ g (x : A) - (x : A) =
+    (H1Representative (Rep.zmodRestrictInt n A)
+      (H1π (Rep.zmodRestrictInt n A) z) g : A) - (z g : A) at hxg
+  change A.ρ g (x : A) - (x : A) =
+    (H1Representative (Rep.zmodRestrictInt n A)
+      (H1π (Rep.zmodRestrictInt n A) z) g : A) - (z g : A)
   exact hxg
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
@@ -467,12 +474,12 @@ theorem H2ZModRestrictIntInvToFun_H2π
   refine ⟨(fun g => x g : G → A), ?_⟩
   funext gh
   have hxgh := congrFun hx gh
-  change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 =
-    H2Representative (Rep.zmodRestrictInt n A)
-      (H2π (Rep.zmodRestrictInt n A) z) gh - z gh at hxgh
-  change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 =
-    H2Representative (Rep.zmodRestrictInt n A)
-      (H2π (Rep.zmodRestrictInt n A) z) gh - z gh
+  change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) + (x gh.1 : A) =
+    (H2Representative (Rep.zmodRestrictInt n A)
+      (H2π (Rep.zmodRestrictInt n A) z) gh : A) - (z gh : A) at hxgh
+  change A.ρ gh.1 (x gh.2 : A) - (x (gh.1 * gh.2) : A) + (x gh.1 : A) =
+    (H2Representative (Rep.zmodRestrictInt n A)
+      (H2π (Rep.zmodRestrictInt n A) z) gh : A) - (z gh : A)
   exact hxgh
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
