@@ -14,14 +14,6 @@ $$
 \mathrm{rdiv}(a_0,d)+\mathrm{rdiv}(a_1,d)+(\mathrm{corr}\cdot n^1+1-C-B)\equiv\mathrm{rdiv}(a,d)\pmod n .
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The signed lift of $a$ minus the sum of the signed lifts of the shares is exactly $\mathrm{corr}\cdot n$ (App. C). Expanding each signed lift with $a_b=a_b^1d+a_b^0$ and $n=n^1d+n^0$ leaves the remainder sum $A\in[-2d+2,2d-2]$, for which $\mathrm{idiv}(A,d)=1-C$. Each summand of $B$ and each $\mathrm{rdiv}(a_b,d)$ depends on one share only; the protocols that compute shares of the remaining terms (§4.2, App. D) are separate.
