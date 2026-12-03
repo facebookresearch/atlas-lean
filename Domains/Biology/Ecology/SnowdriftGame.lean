@@ -104,7 +104,7 @@ benefit `b` that only the other player receives.
 
 Source: F. Fu, M. A. Nowak and C. Hauert, J. Theor. Biol. 266 (2010), 358–366, Introduction,
 payoff matrix (1). -/
-noncomputable def prisonersDilemmaMatrix (b c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+def prisonersDilemmaMatrix (b c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![b - c, -c; b, 0]
 
 -- The fitnesses `(A y)_C` and `(A y)_D` of the two payoff matrices at a state `y`.
