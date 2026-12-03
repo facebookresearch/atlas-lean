@@ -295,10 +295,9 @@ public theorem wordCapacity_eq_zero_iff {n : ℕ} (w : Fin n → ℕ) :
 
 private theorem wordsEndingIn_succ {n k : ℕ} (S : Finset (Fin (n + 1) → ℕ)) :
     wordsEndingIn S k = S.filter fun w => w (Fin.last n) = k := by
-  unfold wordsEndingIn
-  refine Finset.filter_congr fun w _ =>
-    ⟨fun ⟨i, hi, hw⟩ => ?_, fun h => ⟨Fin.last n, by simp, h⟩⟩
-  rwa [show i = Fin.last n from Fin.ext (by simp; omega)] at hw
+  ext w
+  rw [mem_wordsEndingIn_iff, Finset.mem_filter]
+  exact and_congr_right fun _ => ⟨fun ⟨_, h⟩ => h, fun h => ⟨Nat.succ_pos n, h⟩⟩
 
 private theorem capacityDist_eval_zero_eq_card {n : ℕ} (S : Finset (Fin n → ℕ)) :
     (capacityDist S).eval 0 = ((S.filter fun w => wordCapacity w = 0).card : ℤ) := by

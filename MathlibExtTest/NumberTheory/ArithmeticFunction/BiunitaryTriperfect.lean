@@ -85,6 +85,33 @@ example (p e : ℕ) (hp : p.Prime) (hodd : Odd p) (he : 1 ≤ e) :
   rw [hcard, pow_one] at h
   exact even_iff_two_dvd.mpr h
 
+-- The chain for `f = 3` uses the factors `5 ∣ 40`, `13 ∣ 26` and `17 ∣ 170`.
+example : sigmaBiunitary (3 ^ 3) = 40 ∧ sigmaBiunitary (5 ^ 2) = 26 ∧
+    sigmaBiunitary (13 ^ 2) = 170 ∧ sigmaBiunitary (17 ^ 2) = 290 := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 3) (by decide) 3 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 5) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 17) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : (3 : ℚ) < (495 / 256) * (40 / 27) * (6 / 5) ∧
+    (3 : ℚ) < (495 / 256) * (40 / 27) * (26 / 25) * (14 / 13) ∧
+    (3 : ℚ) < (495 / 256) * (40 / 27) * (26 / 25) * (170 / 169) * (18 / 17) := by
+  norm_num
+
+-- The sums at `3^3`, `13^2` and `17^2` each contribute a factor of five.
+example : 125 ∣ sigmaBiunitary (3 ^ 3) * sigmaBiunitary (13 ^ 2) * sigmaBiunitary (17 ^ 2) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 3) (by decide) 3 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 17) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
+    (hf : N.factorization 3 = 3) : N.factorization 2 < 7 := by
+  have hf' : 3 ≤ N.factorization 3 := by omega
+  exact lt_of_not_ge fun he =>
+    not_seven_le_and_factorization_three_eq_three N hN hσ hf' ⟨he, hf⟩
+
 -- A biunitary triperfect number with `3`-exponent at least `3` is divisible by `16`.
 example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
     (hf : 3 ≤ N.factorization 3) : 16 ∣ N := by
