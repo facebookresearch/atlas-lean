@@ -58,6 +58,7 @@ private theorem liftFromComplexFZero_comp
   change Projective.factorThru
       (ε.f 0 ≫ ((ChainComplex.single₀ C).map f).f 0) (Q.π.f 0) ≫ Q.π.f 0 = _
   rw [Projective.factorThru_comp, ChainComplex.single₀_map_f_zero]
+  rfl
 
 private def liftFromComplexFOne
     (f : Y ⟶ Z) (K : ChainComplex C ℕ)
@@ -68,8 +69,9 @@ private def liftFromComplexFOne
   let _ : Projective (K.X 1) := hK 1
   let g : K.X 1 ⟶ Q.complex.X 0 := K.d 1 0 ≫ liftFromComplexFZero f K ε Q hK
   have hg : g ≫ Q.π.f 0 = 0 := by
-    dsimp only [g]
-    rw [Category.assoc, liftFromComplexFZero_comp]
+    let _ : Projective (K.X 0) := hK 0
+    dsimp only [g, liftFromComplexFZero]
+    rw [Category.assoc, Projective.factorThru_comp]
     have hε : K.d 1 0 ≫ ε.f 0 = 0 := by
       rw [← ε.comm 1 0, HomologicalComplex.single_obj_d, comp_zero]
     rw [← Category.assoc, hε, zero_comp]
@@ -149,9 +151,11 @@ theorem liftFromComplex_commutes
   intro n
   cases n with
   | zero =>
-      simpa only [HomologicalComplex.comp_f,
-        ChainComplex.single₀_map_f_zero] using
-          liftFromComplex_f_zero_comp f K ε Q hK
+      let _ : Projective (K.X 0) := hK 0
+      simp only [HomologicalComplex.comp_f]
+      rw [liftFromComplex, ChainComplex.mkHom_f_0]
+      dsimp only [liftFromComplexFZero]
+      exact Projective.factorThru_comp _ _
   | succ n =>
       have hε : ε.f (n + 1) = 0 :=
         (HomologicalComplex.isZero_single_obj_X
