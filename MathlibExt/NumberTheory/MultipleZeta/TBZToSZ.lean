@@ -243,6 +243,80 @@ Proposition 9 (ii). -/
 public theorem szToTBZ_one : szToTBZ [1] = Finsupp.single [none] 1 := by
   simp [szToTBZ]
 
+/-- **Coefficients of the translation of the empty index.** Only the empty TBZ word occurs,
+with coefficient one. -/
+public theorem szToTBZ_nil_apply (w : List (Option ℕ)) :
+    szToTBZ [] w = if w = [] then 1 else 0 := by
+  simp [szToTBZ, Finsupp.single_apply, eq_comm]
+
+private theorem mapDomain_cons_apply_nil (f : List (Option ℕ) →₀ ℚ) (b : Option ℕ) :
+    (f.mapDomain (List.cons b)) [] = 0 :=
+  Finsupp.mapDomain_of_notMem_range _ _ (by simp)
+
+private theorem mapDomain_cons_apply_cons (f : List (Option ℕ) →₀ ℚ) (b c : Option ℕ)
+    (w : List (Option ℕ)) : (f.mapDomain (List.cons b)) (c :: w) = if b = c then f w else 0 := by
+  by_cases h : b = c
+  · subst b
+    simp [Finsupp.mapDomain_apply_of_injective (List.cons_injective (a := c))]
+  · rw [ite_eq_right h]
+    exact Finsupp.mapDomain_of_notMem_range _ _ (fun ⟨_, he⟩ => h (List.cons.inj he).1)
+
+/-- **Coefficients of a nonempty SZ index in the TBZ translation.** The empty TBZ word has
+coefficient zero. For a nonempty TBZ word multiply the translated tail's coefficient by the
+first-letter weight. An SZ zero has weight $+1$ at the letter $1$, $-1$ at $\bar 1$, and zero
+elsewhere. A positive SZ letter $a$ has weight $(-1)^{a-1}$ at $\bar 1$, $(-1)^{a-j}$ at
+numbered letters $2 \le j \le a$, and zero elsewhere. -/
+public theorem szToTBZ_cons_apply (a : ℕ) (k : List ℕ) (w : List (Option ℕ)) :
+    szToTBZ (a :: k) w =
+      match w with
+      | [] => 0
+      | b :: v =>
+        (if a = 0 then if b = some 1 then 1 else if b = none then -1 else 0
+         else match b with
+           | none => (-1 : ℚ) ^ (a - 1)
+           | some j => if 2 ≤ j ∧ j ≤ a then (-1 : ℚ) ^ (a - j) else 0) * szToTBZ k v := by
+  cases w with
+  | nil =>
+    cases a <;> simp [szToTBZ, mapDomain_cons_apply_nil, Finset.sum_apply', Finsupp.smul_apply]
+  | cons b v =>
+    cases a with
+    | zero =>
+      cases b with
+      | none => simp [szToTBZ, mapDomain_cons_apply_cons]
+      | some j =>
+        by_cases h : j = 1
+        · simp [szToTBZ, mapDomain_cons_apply_cons, h]
+        · simp [szToTBZ, mapDomain_cons_apply_cons, h, Ne.symm h]
+    | succ a =>
+      simp only [szToTBZ, Finset.sum_apply', Finsupp.smul_apply, smul_eq_mul,
+        mapDomain_cons_apply_cons, Nat.succ_ne_zero, ite_false]
+      cases b with
+      | none =>
+        rw [sum_eq_single 1]
+        · simp
+        · intro j _ hj
+          simp [hj]
+        · simp
+      | some j =>
+        change _ = (if 2 ≤ j ∧ j ≤ a + 1 then (-1 : ℚ) ^ (a + 1 - j) else 0) * szToTBZ k v
+        by_cases hj : 2 ≤ j ∧ j ≤ a + 1
+        · rw [ite_eq_left hj, sum_eq_single j]
+          · have h : j ≠ 1 := by omega
+            simp [h]
+          · intro i _ hi
+            by_cases hi' : i = 1 <;> simp [hi, hi']
+          · exact fun h => (h (mem_Icc.mpr ⟨by omega, hj.2⟩)).elim
+        · rw [ite_eq_right hj, zero_mul]
+          refine sum_eq_zero fun i hi => ?_
+          by_cases h : i = 1
+          · simp [h]
+          · have hne : i ≠ j := by
+              intro hi'
+              subst i
+              exact hj ⟨by have := (mem_Icc.mp hi).1; omega, (mem_Icc.mp hi).2⟩
+            simp [h, hne]
+
+
 private noncomputable def tbzWeight (m : ℕ) (a : Option ℕ) : ℚ⟦X⟧ :=
   Polynomial.aeval (X ^ m : ℚ⟦X⟧) (tbzLetter a).2 * ((1 - X ^ m)⁻¹) ^ (tbzLetter a).1
 
@@ -309,45 +383,39 @@ private theorem sz_partial_eq (k : List ℕ) (M : ℕ) :
       simp_rw [← smul_mul_assoc]
       rw [← sum_mul, sum_tbzWeight a (mem_Ioo.mp hm).1]
 
--- Each supported word comes from one of the prepended letters and a supported tail.
+-- Recover admissible heads and a supported tail from the coefficient formula.
 private theorem mem_support_szToTBZ_cons {a : ℕ} {k : List ℕ} {w : List (Option ℕ)}
     (hw : w ∈ (szToTBZ (a :: k)).support) :
     ∃ b v, w = b :: v ∧ v ∈ (szToTBZ k).support ∧ (∀ j ∈ b, 1 ≤ j) ∧
       (0 < a → b ≠ some 1) := by
-  have extract (b : Option ℕ) (h : w ∈ ((szToTBZ k).mapDomain (List.cons b)).support)
-      (hb : ∀ j ∈ b, 1 ≤ j) (hfirst : 0 < a → b ≠ some 1) :
-      ∃ b v, w = b :: v ∧ v ∈ (szToTBZ k).support ∧ (∀ j ∈ b, 1 ≤ j) ∧
-        (0 < a → b ≠ some 1) := by
-    obtain ⟨v, hv, he⟩ := mem_image.mp (Finsupp.mapDomain_support h)
-    exact ⟨b, v, he.symm, hv, hb, hfirst⟩
-  cases a with
-  | zero =>
-    rw [szToTBZ] at hw
-    rcases mem_union.mp (Finsupp.support_sub hw) with h | h
-    · exact extract _ h (by simp) (by simp)
-    · exact extract _ h (by simp) (by simp)
-  | succ a =>
-    let f (j : ℕ) := ((-1 : ℚ) ^ (a + 1 - j)) •
-      (szToTBZ k).mapDomain (List.cons (if j = 1 then none else some j))
-    have hw' : (∑ j ∈ Icc 1 (a + 1), f j) w ≠ 0 := by
-      rw [← Finsupp.mem_support_iff]
-      simpa only [szToTBZ, f] using hw
-    have hex : ∃ j ∈ Icc 1 (a + 1), f j w ≠ 0 := by
-      by_contra! hz
-      exact hw' ((Finset.sum_apply' (i := w)).trans (sum_eq_zero hz))
-    obtain ⟨j, hj, hwj⟩ := hex
-    have hj₀ := (mem_Icc.mp hj).1
-    apply extract _ (Finsupp.support_smul (Finsupp.mem_support_iff.mpr hwj))
-    · split <;> simp [hj₀]
-    · intro _
-      split <;> simp_all
+  rw [Finsupp.mem_support_iff, szToTBZ_cons_apply] at hw
+  cases w with
+  | nil => exact (hw rfl).elim
+  | cons b v =>
+    have hv : v ∈ (szToTBZ k).support := Finsupp.mem_support_iff.mpr fun h => hw (by simp [h])
+    refine ⟨b, v, rfl, hv, ?_, ?_⟩
+    · cases b with
+      | none => simp
+      | some j =>
+        have hj : 1 ≤ j := by
+          by_contra! hz
+          have hzero : j = 0 := by omega
+          subst j
+          exact hw (by by_cases ha : a = 0 <;> simp [ha])
+        simpa using hj
+    · intro ha h
+      subst b
+      exact hw (by simp [ha.ne'])
+
+private theorem eq_nil_of_mem_support_szToTBZ_nil {w : List (Option ℕ)}
+    (hw : w ∈ (szToTBZ []).support) : w = [] := by
+  by_contra h
+  exact (Finsupp.mem_support_iff.mp hw) (by simp [szToTBZ_nil_apply, h])
 
 private theorem szToTBZ_support_letters {k : List ℕ} {w : List (Option ℕ)}
     (hw : w ∈ (szToTBZ k).support) : ∀ a ∈ w, ∀ j ∈ a, 1 ≤ j := by
   induction k generalizing w with
-  | nil =>
-    have hw₀ : w = [] := by simpa [szToTBZ] using hw
-    simp [hw₀]
+  | nil => simp [eq_nil_of_mem_support_szToTBZ_nil hw]
   | cons a k ih =>
     obtain ⟨b, v, rfl, hv, hb, _⟩ := mem_support_szToTBZ_cons hw
     simpa [List.mem_cons] using And.intro hb (ih hv)
@@ -356,9 +424,7 @@ private theorem szToTBZ_support_head {k : List ℕ} {w : List (Option ℕ)}
     (hk : ∀ a ∈ k.head?, 1 ≤ a) (hw : w ∈ (szToTBZ k).support) :
     w.head? ≠ some (some 1) := by
   cases k with
-  | nil =>
-    have hw₀ : w = [] := by simpa [szToTBZ] using hw
-    simp [hw₀]
+  | nil => simp [eq_nil_of_mem_support_szToTBZ_nil hw]
   | cons a k =>
     obtain ⟨b, v, rfl, _, _, hb⟩ := mem_support_szToTBZ_cons hw
     simpa using hb (hk a (by simp))
