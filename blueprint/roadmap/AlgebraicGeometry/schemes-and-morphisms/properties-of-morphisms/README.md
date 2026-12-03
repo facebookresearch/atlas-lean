@@ -14,6 +14,7 @@ Properties of morphisms of schemes and how they behave under composition, base c
 - [Pullback of an isomorphism on residue fields is surjective](surjective-residue-field-map-of-is-iso-r.md)
 - [Regularity of stalks is preserved by open immersions](is-regular-local-ring-stalk-iff.md)
 - [Relative dimensions subtract along a surjective smooth morphism](of-comp-of-smooth-of-relative-dimension.md)
+- [Points of smooth schemes lift over Henselian local rings](exists-comp-eq-id-and-spec-map-comp-eq-o.md)
 - [Sections of a smooth scheme over a Henselian local ring are dense in the closed fibre](dense-set-of-exists-section-of-henselian.md)
 - [Separatedness from an open cover](of-is-closed-immersion-map-desc-open-cov.md)
 - [Stalks over an affine open with regular sections are regular](is-regular-local-ring-stalk-of-is-regula.md)
