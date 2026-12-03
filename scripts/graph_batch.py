@@ -821,7 +821,20 @@ def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]
         # A folder page is a regular file: not a folder, a link or a submodule of that name.
         if entry and (meta := entry.split("\t", 1))[0].split()[:2] in (["100644", "blob"], ["100755", "blob"]):
             found.add(meta[1].removeprefix("blueprint/roadmap/").removesuffix("/README.md"))
-    return wiki.missing_folders(named, found.__contains__)
+    # A card is a folder whose page's row says so (docs/cards.md): the rows of the named folders' pages, from Git.
+    cards = set()
+    for folder in sorted(found):
+        uri = json.dumps(f"../roadmap/{folder}/README.md")
+        try:
+            lines = git("grep", "-h", "-F", "-e", uri, commit, "--", "blueprint/links/").decode().splitlines()
+        except sync.GitError:
+            lines = []
+        for line in lines:
+            row = json.loads(line)
+            if any(subject.get("uri") == f"../roadmap/{folder}/README.md" for subject in row.get("subject", [])) \
+                    and "card" in row.get("extensions", {}).get(sync.OWN, {}):
+                cards.add(folder)
+    return wiki.missing_folders(named, found.__contains__, cards.__contains__)
 
 
 def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:

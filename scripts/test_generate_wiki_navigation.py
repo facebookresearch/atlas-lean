@@ -385,7 +385,7 @@ This section studies the distances determined by finite point configurations.
 
     def test_a_placement_s_folder_must_be_a_folder_name_its_topic_agrees_on(self):
         base = {"to": "Field/f", "title": "Topic"}
-        for folder in ("Has Caps", "with/slash", "part-02", "readme", "", "x" * 256, 3):
+        for folder in ("Has Caps", "with/slash", "part-02", "readme", "", "x" * 256, 3, None):
             with self.subTest(folder=folder), self.assertRaises(SystemExit):
                 wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}})
         with self.assertRaises(SystemExit):
@@ -421,6 +421,29 @@ This section studies the distances determined by finite point configurations.
         wiki.assign_paths(field, Path("/r/F/f"))
         self.assertEqual(topic.slug, "alpha-entry")
         self.assertEqual(page.slug, "alpha-entry-2")
+
+    def test_two_topics_that_share_a_cut_name(self):
+        # Two long titles cut to one name: without keys the second is numbered; a topic that names its folder takes it,
+        # and the other keeps the cut name.
+        first = "Inaccessible entropy and universal one-way hashing functions"
+        second = "Inaccessible entropy and universal one-way hashing schemes"
+        cut = wiki.slugify(first)
+        self.assertEqual(cut, wiki.slugify(second))
+
+        def items(n):
+            return {f"MathlibExt/M{n}": [_target(2 * n), _target(2 * n + 1)]}
+        topics = [wiki.topic_node(first, items(0)), wiki.topic_node(second, items(1))]
+        wiki.assign_paths(wiki.Container("F", "f", topics), Path("/r/F/f"))
+        self.assertEqual([topic.slug for topic in topics], [cut, f"{cut}-2"])
+        whole = wiki.slugify(first, 10 ** 6)
+        topics = [wiki.topic_node(first, items(0), whole), wiki.topic_node(second, items(1))]
+        wiki.assign_paths(wiki.Container("F", "f", topics), Path("/r/F/f"))
+        self.assertEqual([topic.slug for topic in topics], [whole, cut])
+
+    def test_a_card_is_no_folder_a_placement_names(self):
+        folders = {("Field/f", "Topic"): "home"}
+        self.assertEqual(wiki.missing_folders(folders, lambda folder: True), [])
+        self.assertIn("which is a card", wiki.missing_folders(folders, lambda folder: True, lambda folder: True)[0])
 
     def test_a_placement_names_only_a_folder_that_exists_right_in_its_field(self):
         folders = {("Field/f", "Topic"): "home"}

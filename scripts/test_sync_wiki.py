@@ -2007,6 +2007,12 @@ class Declarations(Vault):
                 sync.apply_declarations(targets, index)
             self.page("Algebra/groups/alpha-entry/README.md", "# Alpha\n")
             sync.apply_declarations(targets, index)
+            # Nor one that is a card, which holds only the statements its editors place in it.
+            self.annotate([*sync.read_annotations()[sync.LINKS / "Algebra.jsonl"],
+                           self.about("Algebra/groups/alpha-entry/README.md", id="af_000000000000000000000002",
+                                      extensions={sync.OWN: {"card": {"main": "af_000000000000000000000001"}}})])
+            with self.assertRaises(SystemExit):
+                sync.apply_declarations(targets, index)
 
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it
