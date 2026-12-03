@@ -1633,6 +1633,24 @@
       "upstream_sha256": "e628a41f253ded16a7b351e5d246df7637f0d0626b0a03c5f5bfd2cadff372da"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/DgTotalCoLeibnizCombination.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "15c0264c7f066eca45db436e799dbe305746cafc4e530a107c0b02e86f48dc82",
+      "rationale": "Retain the degree-one co-Leibniz addition theorem with mathematical documentation and require only the self-tensor coproducts used by its canonical cochain tensor.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "586ee25d3382e9e1a4d26e166201dd6334d5dbcfccfbeea8f47a6c90a48bcd70"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DgTotalLeibnizCombination.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2febf9829acc21f2bb8daffaf83e9022c74ee5d57277c9b50ba431f678a3760c",
+      "rationale": "Retain the degree-one Leibniz addition theorem with mathematical documentation and require only the self-tensor coproducts used by its canonical cochain tensor.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "20d252cf498a592ed63c63936000f4d2eb39ecf5dd7eb39ad15abc741df700d1"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/Embedding/Composition.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -3665,6 +3683,15 @@
       "upstream_sha256": "0bf0d98b404b586fe8bb6d73015970bb877fcf6e1eb908d527eae997e3b9a9fc"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/TensorCochainCoherence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b53bad9b46a851ee04e102dd2e37b77d0d2e00235f047a96396f1f5e1f4448f6",
+      "rationale": "Port the general signed tensor of homogeneous cochains to the pinned Mathlib tensor complexes and the existing CochainBifunctor and CochainTensorSummands interfaces. Retain the degree m+n, component sign (-1)^(np), signed interchange, associator, differential and unitor equations with the original tensor additivity, degree-coproduct and independent-universe hypotheses. Replace removed wrapper names by canonical tensor-map and homogeneous-summand APIs; typed binary summand identities and associator naturality prove the unchanged reassociation law. Identity coherence follows from the existing CochainBifunctor mapBifunctorMap_id equation through a typed ofHom congruence, with no new helper or stronger tensor-existence condition. Mathematical module and declaration documentation describes these contracts, and the source legal and author notices are retained. Clarify the canonical identification of the right degree q+0 with q in the right-identity component documentation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "56be448f3afc481edf66596da7f120ffd35ead583071bcf2a6e430eba73c381f"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/TensorComponentProjection.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -4609,33 +4636,6 @@
       "disposition": "diverged",
       "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124",
       "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/DgTotalCoLeibnizCombination.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "15c0264c7f066eca45db436e799dbe305746cafc4e530a107c0b02e86f48dc82",
-      "rationale": "Retain the degree-one co-Leibniz addition theorem with mathematical documentation and require only the self-tensor coproducts used by its canonical cochain tensor.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "586ee25d3382e9e1a4d26e166201dd6334d5dbcfccfbeea8f47a6c90a48bcd70"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/DgTotalLeibnizCombination.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2febf9829acc21f2bb8daffaf83e9022c74ee5d57277c9b50ba431f678a3760c",
-      "rationale": "Retain the degree-one Leibniz addition theorem with mathematical documentation and require only the self-tensor coproducts used by its canonical cochain tensor.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "20d252cf498a592ed63c63936000f4d2eb39ecf5dd7eb39ad15abc741df700d1"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/TensorCochainCoherence.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "b53bad9b46a851ee04e102dd2e37b77d0d2e00235f047a96396f1f5e1f4448f6",
-      "rationale": "Port the general signed tensor of homogeneous cochains to the pinned Mathlib tensor complexes and the existing CochainBifunctor and CochainTensorSummands interfaces. Retain the degree m+n, component sign (-1)^(np), signed interchange, associator, differential and unitor equations with the original tensor additivity, degree-coproduct and independent-universe hypotheses. Replace removed wrapper names by canonical tensor-map and homogeneous-summand APIs; typed binary summand identities and associator naturality prove the unchanged reassociation law. Identity coherence follows from the existing CochainBifunctor mapBifunctorMap_id equation through a typed ofHom congruence, with no new helper or stronger tensor-existence condition. Mathematical module and declaration documentation describes these contracts, and the source legal and author notices are retained. Clarify the canonical identification of the right degree q+0 with q in the right-identity component documentation.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "56be448f3afc481edf66596da7f120ffd35ead583071bcf2a6e430eba73c381f"
     }
   ]
 }
