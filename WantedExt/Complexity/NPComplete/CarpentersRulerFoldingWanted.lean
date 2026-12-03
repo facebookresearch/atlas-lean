@@ -22,6 +22,7 @@ that the problem is NP-complete using a reduction from the NP-complete problem P
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -52,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
 /-- An instance: the link lengths, in order along the ruler, and the bound `K`. -/
@@ -87,12 +86,18 @@ noncomputable def carpentersRulerFoldingDec :
   | some i => decide (WellFormed i ∧ RulerFoldingFeasible i)
   | none => false
 
-/-- **CARPENTER'S RULER FOLDING is NP-complete.** Source: Hopcroft, Joseph and Whitesides (1985);
-Călinescu and Dumitrescu (2005). -/
-public theorem_wanted carpentersRulerFolding_npComplete :
-    carpentersRulerFoldingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L carpentersRulerFoldingDec
+/-- **CARPENTER'S RULER FOLDING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted carpentersRulerFolding_mem_NP :
+    carpentersRulerFoldingDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to CARPENTER'S RULER FOLDING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hopcroft, Joseph and Whitesides (1985); Călinescu and
+Dumitrescu (2005). -/
+public theorem_wanted partitionDec_polyManyOneRed_carpentersRulerFolding :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec carpentersRulerFoldingDec
 
 end MetaMathlibExt.Complexity.NPComplete.CarpentersRulerFolding

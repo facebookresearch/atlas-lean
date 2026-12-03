@@ -16,6 +16,10 @@ namespace MathlibExtTest.TotientSqrtLowerBound
 
 open MetaMathlibExt
 
+-- The stronger lower bound is attained at `n = 2`.
+example : Real.sqrt ((2 : ℝ) / 2) = (Nat.totient 2 : ℝ) :=
+  le_antisymm (sqrt_half_le_totient 2) (by norm_num [Nat.totient_two])
+
 -- At `n = 1` the bound reads `√1 / 2 ≤ φ 1 = 1`.
 example : Real.sqrt 1 / 2 ≤ 1 := by
   simpa using sqrt_div_two_le_totient 1 one_pos
