@@ -82,3 +82,37 @@ example (n : ℕ) : ∃ b c : ℂ, b ≠ c ∧
     sum_trinomialCoefficient_diagonal_binet 0 1 1 b c
       (by linear_combination hsum) (by linear_combination hsum + hprod)
       (by linear_combination hprod) hb hc hbc n
+
+-- The n/(n-k) factor distinguishes these from the preceding unweighted regressions.
+example :
+    ∑ k ∈ range (2 * 4 / 3 + 1),
+      (trinomialCoefficient (4 - k) k : ℂ) * 4 / (4 - k : ℕ) *
+        (2 : ℂ) ^ (2 * 4 - 3 * k) * (3 : ℂ) ^ k = 856 := by
+  norm_num [sum_range_succ, trinomialCoefficient, pow_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_succ, coeff_add, coeff_one, coeff_X]
+
+-- The endpoint at w = 0 contributes the factor 3/(3-2), not just z².
+example :
+    ∑ k ∈ range (2 * 3 / 3 + 1),
+      (trinomialCoefficient (3 - k) k : ℂ) * 3 / (3 - k : ℕ) *
+        (0 : ℂ) ^ (2 * 3 - 3 * k) * (3 : ℂ) ^ k = 27 := by
+  norm_num [sum_range_succ, trinomialCoefficient, pow_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_succ, coeff_add, coeff_one, coeff_X]
+
+-- Corollary 35's zero-root specialization at n = 2.
+example :
+    ∑ k ∈ range (2 * 2 / 3 + 1),
+      (trinomialCoefficient (2 - k) k : ℂ) * 2 / (2 - k : ℕ) *
+        (1 : ℂ) ^ (2 * 2 - 3 * k) * (-1 : ℂ) ^ k = -1 := by
+  have hpair : (0 : ℂ) * (1 + Complex.I) + 0 * (1 - Complex.I) +
+      (1 + Complex.I) * (1 - Complex.I) = 2 := by
+    linear_combination -Complex.I_sq
+  have h := sum_trinomialCoefficient_diagonal_weighted_power_sum (-1) 1 0
+    (1 + Complex.I) (1 - Complex.I) (by ring) (by simpa using hpair) (by norm_num) 2 (by decide)
+  refine h.trans ?_
+  have hb : (1 : ℂ) ^ 2 - 1 * (1 + Complex.I) + (1 + Complex.I) ^ 2 = Complex.I := by
+    linear_combination Complex.I_sq
+  have hc : (1 : ℂ) ^ 2 - 1 * (1 - Complex.I) + (1 - Complex.I) ^ 2 = -Complex.I := by
+    linear_combination Complex.I_sq
+  rw [hb, hc]
+  norm_num [Complex.I_sq]
