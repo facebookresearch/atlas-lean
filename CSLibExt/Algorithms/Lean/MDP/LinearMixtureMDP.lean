@@ -259,12 +259,13 @@ and let $\theta_h \in \mathbb{R}^d$, one for each stage $h$, satisfy
 $P_h(s' \mid s, a) = \langle \phi(s' \mid s, a), \theta_h \rangle$ for all $s, s', a$ and $h$.
 For a bounded $V : \mathcal{S} \to \mathbb{R}$ write
 $(P_h V)(s, a) = \mathbb{E}_{s' \sim P_h(\cdot \mid s, a)}[V(s')]$ for its expectation under the
-probability mass function $P_h(\cdot \mid s, a)$, $\phi_V(s, a)$ for the sum above, and
-$V^2$ for the function $s' \mapsto V(s')^2$. Then for every bounded
-$V : \mathcal{S} \to \mathbb{R}$, in particular every $V : \mathcal{S} \to [0, 1]$, every stage
-$h$ and every pair $(s, a)$:
+probability mass function $P_h(\cdot \mid s, a)$,
+$\phi_V(s, a) = \sum_{s'} \phi(s' \mid s, a) V(s')$, and $V^2$ for the function
+$s' \mapsto V(s')^2$. Then for every bounded $V : \mathcal{S} \to \mathbb{R}$, in particular every
+$V : \mathcal{S} \to [0, 1]$, every stage $h$ and every pair $(s, a)$:
 
-1. the series $\sum_{s'} P_h(s' \mid s, a) V(s')$ converges absolutely, and
+1. the families $(P_h(s' \mid s, a) V(s'))_{s'}$ and $(V(s')\,\phi(s' \mid s, a))_{s'}$ are
+summable, and
 $(P_h V)(s, a) = \sum_{s'} P_h(s' \mid s, a) V(s') = \langle \phi_V(s, a), \theta_h \rangle$;
 2. $(P_h V^2)(s, a) = \langle \phi_{V^2}(s, a), \theta_h \rangle$;
 3. the conditional variance is
@@ -281,6 +282,7 @@ theorem linear_mixture_moments {M : CountableEpisodicMDP S A H}
     (hP : ∀ h s a s', (M.trans h s a s').toReal = ⟪φ s a s', θ h⟫_ℝ) {V : S → ℝ}
     (hV : ∃ C, ∀ s', |V s'| ≤ C) (h : Fin H) (s : S) (a : A) :
     (Summable (fun s' => (M.trans h s a s').toReal * V s') ∧
+        Summable (fun s' => V s' • φ s a s') ∧
         (M.trans h s a).expect V = ∑' s', (M.trans h s a s').toReal * V s' ∧
         ∑' s', (M.trans h s a s').toReal * V s' = ⟪valueFeature φ V s a, θ h⟫_ℝ) ∧
       (M.trans h s a).expect (fun s' => V s' ^ 2) =
@@ -302,7 +304,7 @@ theorem linear_mixture_moments {M : CountableEpisodicMDP S A H}
   have h2 := tsum_mul_eq_inner_valueFeature hφ hP ⟨C, hC⟩ h s a
   have h3 := expect_eq_tsum_of_bounded (M.trans h s a) hV2
   have h4 := tsum_mul_eq_inner_valueFeature hφ hP hV2 h s a
-  exact ⟨⟨hsum, h1, h2⟩, h3.trans h4, by rw [h3, h4, h1, h2]⟩
+  exact ⟨⟨hsum, hφ.summable ⟨C, hC⟩ s a, h1, h2⟩, h3.trans h4, by rw [h3, h4, h1, h2]⟩
 
 end Moments
 

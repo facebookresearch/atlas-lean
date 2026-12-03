@@ -165,7 +165,8 @@ indicator `V` of `0`, the only state the series `φ_V` charges. -/
 example : (geomMDP.trans 0 5 ()).expect (fun n => if n = 0 then 1 else 0) = 1 / 2 := by
   have hV : ∃ C, ∀ n : ℕ, |(fun n => if n = 0 then (1 : ℝ) else 0) n| ≤ C :=
     ⟨1, fun n => by by_cases hn : n = 0 <;> simp [hn]⟩
-  obtain ⟨⟨-, h1, h2⟩, -⟩ := linear_mixture_moments geomFeature_admissible geomMDP_trans hV 0 5 ()
+  obtain ⟨⟨-, -, h1, h2⟩, -⟩ :=
+    linear_mixture_moments geomFeature_admissible geomMDP_trans hV 0 5 ()
   rw [h1, h2, valueFeature, tsum_eq_single 0 fun n hn => by simp [hn]]
   simp [geomFeature, PiLp.inner_apply]
 
