@@ -1000,8 +1000,8 @@ private theorem mem_fibre_scaleResistant (hp : Nondegenerate .labile p) (hη : 0
     · simp only [scaleResistant, initialAmount]
       field_simp
 
--- Every apparent parameter set of an admissible parameter set has infinitely many admissible
--- preimages.
+-- A parameter set nondegenerate for `Y`, with `0 < η ≤ 1` if `Y = E₁`, shares its apparent
+-- parameters with infinitely many such parameter sets.
 private theorem infinite_fibre {Y : Observation} (hp : Nondegenerate Y p)
     (hη : Y = .labile → 0 < p.η ∧ p.η ≤ 1) :
     {p' | Nondegenerate Y p' ∧ (Y = .labile → 0 < p'.η ∧ p'.η ≤ 1) ∧
@@ -1099,7 +1099,8 @@ private theorem exists_labile_of_apparent {q : ApparentParams} (hab : q.b < q.a)
       field_simp
       ring
 
--- Every apparent parameter set of `E` with `0 ≤ η ≤ 1` is also one of `E₁`.
+-- The apparent parameters of `E` for a parameter set nondegenerate for `E` with `0 ≤ η ≤ 1` are
+-- those of `E₁` for a parameter set nondegenerate for `E₁` with `0 < η ≤ 1`.
 private theorem exists_labile_twin (hp : Nondegenerate .total p) (hη0 : 0 ≤ p.η)
     (hη1 : p.η ≤ 1) :
     ∃ p', Nondegenerate .labile p' ∧ (0 < p'.η ∧ p'.η ≤ 1) ∧
