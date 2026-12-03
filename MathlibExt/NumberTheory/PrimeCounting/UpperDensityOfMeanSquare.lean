@@ -26,12 +26,7 @@ open MetaMathlibExt.UniformBoundModL MetaMathlibExt.NumberTheory.PrimeCounting
 
 namespace MetaMathlibExt.UpperDensityOfMeanSquare
 
--- `n ↦ n^{-x}` is summable for `x > 1`.
-private theorem summable_rpow_neg₃ {x : ℝ} (hx : 1 < x) :
-    Summable fun n : ℕ ↦ (n : ℝ) ^ (-x) := by
-  simpa [Real.rpow_neg (Nat.cast_nonneg _)] using Real.summable_nat_rpow_inv.2 hx
-
--- `-log (s - 1) → ∞` as `s → 1⁺`.
+/-- `-log (s - 1) → ∞` as `s → 1⁺`. -/
 theorem tendsto_neg_log_sub_one :
     Tendsto (fun s : ℝ ↦ -Real.log (s - 1)) (𝓝[>] 1) atTop := by
   have h0 : Tendsto (fun s : ℝ ↦ s - 1) (𝓝[>] 1) (𝓝[>] 0) := by
@@ -43,7 +38,8 @@ theorem tendsto_neg_log_sub_one :
       exact sub_pos.2 (show (1 : ℝ) < x from hx)
   exact tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsGT_zero.comp h0)
 
--- A lower bound `∑_p p^{-s} ≥ -log (s - 1) - C₀` near `1`.
+/-- There is `C₀` with `-log (s - 1) - C₀ ≤ ∑_p p^{-s}`, the sum over all primes, for every `s`
+close enough to `1` with `s > 1`. -/
 theorem exists_le_primeSum : ∃ C₀ : ℝ, ∀ᶠ s in 𝓝[>] (1 : ℝ),
     -Real.log (s - 1) - C₀ ≤ ∑' p : {p : ℕ // p.Prime}, ((p : ℕ) : ℝ) ^ (-s) := by
   obtain ⟨hS, -⟩ := prime_sums_near_one
@@ -53,14 +49,17 @@ theorem exists_le_primeSum : ∃ C₀ : ℝ, ∀ᶠ s in 𝓝[>] (1 : ℝ),
   rw [Real.norm_eq_abs, norm_one, mul_one, one_div, Real.log_inv] at hs
   linarith [(abs_le.1 hs).1]
 
-/-- **Upper density from mean-square bounds.** Let `b_j`, `j` in a finite type `ι`, be nonnegative
-functions on the primes such that each `∑_{p ∤ N} b_j(p) p^{-s}` converges for `s > 1` and is at
-most `log (1/(s-1)) + C_j` near `s = 1⁺`. Then for `c > 0` the primes `p ∤ N` with
-`∑_j b_j(p) > c` have upper Dirichlet density at most `|ι|/c`.
+/-- **Upper density from mean-square bounds.** Let `N` be a natural number and `b_j : ℕ → ℝ`, `j` in
+a finite type `ι`, with `b_j(n) ≥ 0` for every `j` and every natural number `n`, such that for each
+`j` the sum `∑_{p ∤ N} b_j(p) p^{-s}` over the primes `p ∤ N` converges for every `s > 1` and is at
+most `-log (s - 1) + C_j` for some constant `C_j` and every `s > 1` close enough to `1`. Then for
+`c > 0` the set of primes `p ∤ N` with `∑_j b_j(p) > c` has upper Dirichlet density at most
+`|ι|/c`, in the sense of `UpperDensityLE`: for every `η' > |ι|/c`, `primeRatio X s ≤ η'` for every
+`s > 1` close enough to `1`, where `X` is that set.
 
 This is the density argument of Deligne–Serre's Proposition 5.5, applied there to
-`b_σ(p) = |σ(a_p)|²` for the embeddings `σ` of the field of the eigenvalues; the upper density is
-UBML's `UpperDensityLE`, against `∑_p p^{-s} = log (1/(s-1)) + O(1)` (`prime_sums_near_one`).
+`b_σ(p) = |σ(a_p)|²` for the embeddings `σ` of the field of the eigenvalues, measured against
+`∑_p p^{-s} = log (1/(s-1)) + O(1)` (`prime_sums_near_one`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Proposition 5.5 and its proof, pp. 519–520. -/
@@ -90,7 +89,7 @@ theorem upperDensityLE_of_meanSquare {ι : Type*} [Fintype ι] (N : ℕ) (b : ι
   set fX : ℕ → ℝ := ({p : ℕ | p.Prime ∧ p ∈ X} : Set ℕ).indicator fun n ↦ (n : ℝ) ^ (-s)
   set gj : ι → ℕ → ℝ := fun j ↦ ({p : ℕ | p.Prime ∧ ¬p ∣ N} : Set ℕ).indicator
     fun n ↦ b j n * (n : ℝ) ^ (-s)
-  have hfX : Summable fX := (summable_rpow_neg₃ hs1).indicator _
+  have hfX : Summable fX := (Real.summable_nat_rpow.2 (neg_lt_neg hs1)).indicator _
   have hgj : ∀ j, Summable (gj j) := fun j ↦ (summable_subtype_iff_indicator).1 (hsum j s hs1)
   have hle : ∀ n, c * fX n ≤ ∑ j, gj j n := fun n ↦ by
     by_cases hn : n ∈ ({p : ℕ | p.Prime ∧ p ∈ X} : Set ℕ)
