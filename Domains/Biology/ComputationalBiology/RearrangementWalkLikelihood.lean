@@ -38,7 +38,8 @@ the length of a shortest walk (`minDistance`).
 A circular genome with `N` regions has positions `ZMod N` (the source's `1, …, N`, with `N = 0`),
 the adjacent-pair inversions `(i, i + 1)` (`circularSwaps`) and the symmetries of the circle, the
 rotations and reflections (`dihedralSubgroup`), which for `N ≥ 3` form the dihedral group `D_N`
-of order `2N` (`card_dihedralSubgroup`); a genome free to rotate is a coset `g D_N`, whose
+of order `2N` (`card_dihedralSubgroup`); a genome free to rotate is a coset `D_N g` (the
+source's `g D_N`, as its products compose the other way; see the conventions below), whose
 likelihood is that of the walk ending in the coset (`setLikelihood`).
 
 `maximum_likelihood_rearrangement_distance` states the walk-count recursion, the convergence of
@@ -323,9 +324,10 @@ section Coset
 /-- **Likelihood of reaching a set of genome arrangements.** For `a : G`, `X ⊆ G` and `μ ≥ 0`,
 `setLikelihood S a X μ` is `∑_{i ≥ 0} e^{-μ} μ^i / i! · α_i(a, X) / n^i`, with `n = |S|`, where
 `α_i(a, X)` is the number of words `(s₁, …, sᵢ) ∈ Sⁱ` with `a s₁ ⋯ sᵢ ∈ X`: the walks of length `i`
-from `a` that end in `X`. With `a = 1` and a coset `X = g D` it is the source's `L(μ | g D)`, the
-likelihood of the coset `g D` of a genome free to rotate. It is a `tsum`, which is `0` for a family
-that is not summable, read with `x / 0 = 0`.
+from `a` that end in `X`. With `a = 1` it is the source's `L(μ | X)` of Section 6; the source
+composes permutations the other way, so its coset `g D` of a genome free to rotate is the coset
+`D g` of the products here. It is a `tsum`, which is `0` for a family that is not summable, read
+with `x / 0 = 0`.
 
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
