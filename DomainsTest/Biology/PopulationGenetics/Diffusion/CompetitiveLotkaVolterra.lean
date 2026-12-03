@@ -100,8 +100,8 @@ example : (3 : ℝ) / (3 + 4) = coexistenceFrequency 1 2 3 1 :=
   coexistenceFrequency_eq_of_rate_eq one_ne_zero two_ne_zero three_ne_zero one_ne_zero
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- In a symmetric game (`a = d`, `b = c`, `b ≠ d`) the coexistence frequency is `1 / 2`
-(Czuppon and Traulsen 2018, Section 3.3.1). -/
+/-- In a symmetric game (`a = d`, `b = c`), for nonzero `b` and `d` with `b ≠ d`, the coexistence
+frequency is `1 / 2` (Czuppon and Traulsen 2018, Section 3.3.1). -/
 theorem coexistenceFrequency_symmetric (hb : b ≠ 0) (hd : d ≠ 0) (hbd : b ≠ d) :
     coexistenceFrequency d b b d = 1 / 2 := by
   have hbd' : b - d ≠ 0 := sub_ne_zero.mpr hbd
@@ -163,14 +163,14 @@ theorem isSizeFactor_degenerate : IsSizeFactor 0 1 0 1 (fun z => Real.log (1 + z
 
 /-! ### The first-order formula -/
 
-/-- Neutral competition, `a = b = c = d`: the first-order formula is the neutral fixation
-probability `p` (Czuppon and Traulsen 2018, Remark 1). -/
+/-- Neutral competition, `a = b = c = d` with `d ≠ 0`: the first-order formula is the neutral
+fixation probability `p` (Czuppon and Traulsen 2018, Remark 1). -/
 theorem weakSelectionApprox_neutral (hd : d ≠ 0) (ψ : ℝ → ℝ) (p z : ℝ) :
     weakSelectionApprox d d d d ψ p z = p := by
   simp [weakSelectionApprox, div_self hd]
 
-/-- In a symmetric game (`a = d`, `b = c`, `b ≠ d`) the first-order formula is
-`p + p (1 - p) (1 - 2 p) (1 - d / b) ψ(z)` (Czuppon and Traulsen 2018, Eq. (12)). -/
+/-- In a symmetric game (`a = d`, `b = c`), for nonzero `b` and `d` with `b ≠ d`, the first-order
+formula is `p + p (1 - p) (1 - 2 p) (1 - d / b) ψ(z)` (Czuppon and Traulsen 2018, Eq. (12)). -/
 theorem weakSelectionApprox_symmetric (hb : b ≠ 0) (hd : d ≠ 0) (hbd : b ≠ d) (ψ : ℝ → ℝ)
     (p z : ℝ) :
     weakSelectionApprox d b b d ψ p z = p + p * (1 - p) * (1 - 2 * p) * (1 - d / b) * ψ z := by
@@ -195,8 +195,8 @@ theorem deriv_weakSelectionApprox_eq_source (ψ : ℝ → ℝ) (p z : ℝ) (ha :
 /-! ### Non-vacuity of the weak-selection conditions -/
 
 /-- A family satisfying the conditions of the weak-selection theorem
-(`WantedExt.Biology.PopulationGenetics.Diffusion.CompetitiveLotkaVolterraWanted`): the
-symmetric games `a n = d`, `b n = c n = d (n + 2) / (n + 1)` along `atTop`, with
+(`WantedExt.Biology.PopulationGenetics.Diffusion.CompetitiveLotkaVolterraWanted`), for `d > 0`:
+the symmetric games `a n = d`, `b n = c n = d (n + 2) / (n + 1)` along `atTop`, with
 `s = 1 - d / b n = 1 / (n + 2)`, `2 - d / c - d / b = 2 s`, `1 + d / a - 2 d / b = 2 s` and
 `p* = 1 / 2`. -/
 theorem weakSelection_conditions_symmetricFamily (hd : 0 < d) :
