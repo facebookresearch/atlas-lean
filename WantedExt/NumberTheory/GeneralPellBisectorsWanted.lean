@@ -26,6 +26,7 @@ public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNi
 public import MathlibExt.NumberTheory.GeneralPellBisectorsNegPellFDvdIff
 public import MathlibExt.NumberTheory.NegativePellSequences
 public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
+public import MathlibExt.NumberTheory.RationalBisectorParametrization
 
 namespace MetaMathlibExt
 
@@ -193,23 +194,6 @@ theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := b
   have h2 : Nat.find hp.2 ≤ 1 :=
     Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
   omega
-
-/-- **Parametric rational solutions of the bisector equation.** Let $l, m, n$ be integers with
-$|l| \ne |m|$, $l m \ne n^2$ and $l m n \ne 0$, and put
-$$a = \frac{l^2 - n^2}{2 l n}, \qquad b = \frac{m^2 - n^2}{2 m n}.$$
-Then each of the rational numbers
-$$c = \frac{l m - n^2}{(l + m) n} \qquad \text{and} \qquad c = -\frac{(l + m) n}{l m - n^2}$$
-satisfies $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1, converse
-for (2) (`integers-2024-A111-thm-1`). -/
-public theorem_wanted bisector_equation_form_two (l m n : ℤ) (hlm : |l| ≠ |m|)
-    (hn2 : l * m ≠ n ^ 2) (h0 : l * m * n ≠ 0) :
-    let a : ℚ := ((l : ℚ) ^ 2 - n ^ 2) / (2 * l * n)
-    let b : ℚ := ((m : ℚ) ^ 2 - n ^ 2) / (2 * m * n)
-    ∀ c ∈ ({((l : ℚ) * m - n ^ 2) / ((l + m) * n), -(((l : ℚ) + m) * n) / (l * m - n ^ 2)} :
-        Set ℚ), (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)
 
 /-- **Powers of strictly primitive solutions.** Let $d > 1$ be a square-free integer, $p$ an odd
 prime, and $m, n > 0$ natural numbers. Write elements of $\mathbb{Z}[\sqrt{d}]$ as $u + v\sqrt{d}$
