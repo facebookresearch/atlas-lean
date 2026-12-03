@@ -34,5 +34,5 @@ $x \mapsto x^{-1}$, which turns $x g x^{-1}$ into $x^{-1} g x$.
 - P. Webb, *A Course in Finite Group Representation Theory*, Cambridge University Press (2016); prepublication version,
   <https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf>: §4.3, the definition of $RG \otimes_{RH} V$ and
   Proposition 4.3.1, pp. 54–55 (over any commutative ring $R$, its decomposition into the $|G : H|$ summands
-  $g_i \otimes V$, which $G$ permutes, with $S$ the stabilizer of the identity coset, which indexes the summand
-  $1 \otimes V$).
+  $g_i \otimes V$, which $G$ permutes, with $H$ the stabilizer of the identity coset $H$, which indexes the summand
+  $1 \otimes V$) (Webb's $H$ is the subgroup $S$ above).
