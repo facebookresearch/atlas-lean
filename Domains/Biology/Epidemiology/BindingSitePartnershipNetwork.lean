@@ -131,10 +131,9 @@ of partners at the rates `partnerRate n ρ σ μ F`.
 Source: K. Y. Leung, M. Kretzschmar and O. Diekmann, *SI infection on a dynamic partnership
 network: characterization of R₀*, J. Math. Biol. 71(1) (2015) 1–56. Section 2: newborns with no
 partner, death at per-capita rate `μ`, the transition rates, and Eq. (3) for the free-site
-fraction. Section 3.3: the balance equations (18) of the network with an SI infection
-superimposed, obtained by differentiating the age averages (12) and written with the free-site
-fraction held at `F̄`, in which the disease-free network is embedded, the fraction of individuals
-with `k` partners being given by Eq. (20). Writing the disease-free network on its own as such a
+fraction. Section 3.3: Eq. (18), balance equations of this form for the network with an SI
+infection superimposed, with the free-site fraction held at `F̄`, and Eq. (20) for the fraction
+of its individuals with `k` partners. Writing the disease-free network on its own as such a
 system, with the free-site fraction of `x` in place of `F̄`, is original to this formalization. -/
 noncomputable def populationField (n : ℕ) (ρ σ μ : ℝ) (x : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   μ • (Pi.single 0 1 - x) + x ᵥ* partnerRate n ρ σ μ (freeSiteFraction n x)
@@ -1063,9 +1062,9 @@ independent of time, and `P` as the distribution of the number of partners of an
 probability distribution, the second form of Eq. (7) giving `∑_l (n - l) P_l = n F̄` (items 8
 to 10). Appendix C: the occupancy `ε₀(t)` at time `t` of a binding site that is free at time `0`,
 given that its owner survives, with `ε₀(0) = 0` and its differential equation in the display
-before Eq. (67), which is printed with its two terms swapped, and Eq. (67), whose `ε₀` is `ε` and
-solves the equation of item 5 (items 5 and 6). Items 1, 4 and 7, the uniqueness in item 5 and the
-uniqueness in item 8 are original to this formalization. -/
+before Eq. (67), which is printed with `ε₀` and `1 - ε₀` interchanged, and Eq. (67), whose `ε₀`
+is `ε` and solves the equation of item 5 (items 5 and 6). Items 1, 4 and 7, the uniqueness in
+item 5 and the uniqueness in item 8 are original to this formalization. -/
 public theorem stationary_degree_distribution {n : ℕ} (hn : 1 ≤ n) {ρ σ μ : ℝ} (hρ : 0 < ρ)
     (hσ : 0 ≤ σ) (hμ : 0 < μ) :
     (∀ F, 0 ≤ F → IsRateMatrix (partnerRate n ρ σ μ F)) ∧
