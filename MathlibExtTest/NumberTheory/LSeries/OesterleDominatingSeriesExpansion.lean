@@ -24,7 +24,7 @@ example : reducedFormsFirstCoeffs {(1, 0, 1)} 1 = 1 := by
   simp only [reducedFormsFirstCoeffs, Finset.sum_singleton]
   norm_num
 
-/-- For `R = {x² + y²}` the expansion holds at `s = 2`. -/
+/-- For `R = {x² + y²}` the dominating series is absolutely summable at `s = 2`. -/
 example : LSeriesSummable (fun n => (((zetaTwoSqCoeffs ⍟ fun m => (reducedFormsCoeffs {(1, 0, 1)} ⍟
         reducedFormsCoeffs {(1, 0, 1)}) m - if (m : ℝ) < 5 then (reducedFormsFirstCoeffs {(1, 0, 1)} ⍟
           reducedFormsFirstCoeffs {(1, 0, 1)}) m else 0) n : ℝ) : ℂ)) 2 :=
