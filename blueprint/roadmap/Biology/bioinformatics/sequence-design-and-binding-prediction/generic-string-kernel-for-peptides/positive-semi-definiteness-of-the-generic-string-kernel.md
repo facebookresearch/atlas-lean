@@ -14,13 +14,15 @@ is symmetric positive semi-definite on strings of length at least $L$.
 
 **Computation.** With $E(a,a') = \|\psi(a) - \psi(a')\|^2$ precomputed for all residue pairs, $\|\psi_l(y) - \psi_l(y')\|^2 = \sum_{k=1}^l E(y_k,y'_k)$, and
 
-$$\mathrm{GS}(x,x',L,\sigma_p,\sigma_c) = \sum_{i=0}^{|x|}\sum_{j=0}^{|x'|} e^{-\frac{(i-j)^2}{2\sigma_p^2}}\, B_{i,j},\qquad B_{i,j} = \sum_{l=1}^{\min(L,|x|-i,|x'|-j)} e^{-\frac{1}{2\sigma_c^2}\sum_{k=1}^{l} E(x_{i+k},x'_{j+k})},$$
+$$\mathrm{GS}(x,x',L,\sigma_p,\sigma_c) = \sum_{i=0}^{|x|}\sum_{j=0}^{|x'|} e^{-\frac{(i-j)^2}{2\sigma_p^2}}\, S_{i,j},\qquad S_{i,j} = \sum_{l=1}^{\min(L,|x|-i,|x'|-j)} e^{-\frac{1}{2\sigma_c^2}\sum_{k=1}^{l} E(x_{i+k},x'_{j+k})},$$
 
-where the inner sums of $B_{i,j}$ share prefixes and are accumulated incrementally in $l$.
+where the inner sums of $S_{i,j}$ share prefixes and are accumulated incrementally in $l$.
 
 ## Remarks
 
-Giguère et al. (Theorem 1) state the theorem for any $A$ that is a convolution of a function $B$ by itself, with no condition that makes the integrals $\int B(z - t)\,B(z' - t)\,dt$ exist. Some such condition is needed (derived): if the integral of a function that is not Lebesgue integrable is read as $0$, then $B(t) = |t|^{-1/2} e^{-t^2}$ gives $A(0) = 0 < A(1) = A(-1)$, and with $L = 1$ and $K_1(a, b) = 1$ if $a = b$ and $0$ otherwise, the strings $pq$ and $qp$ ($p \ne q$) have the kernel matrix with diagonal entries $0$ and off-diagonal entries $2A(1) > 0$, which is not positive semi-definite.
+Giguère et al. (Theorem 1) state the theorem for any $A$ that is a convolution of a function $B$ by itself, $A(z - z') = \int_{-\infty}^{\infty} B(z - t)\,B(z' - t)\,dt$ for all real $z, z'$, and state no condition on $B$. That equation presupposes that these integrals exist, which is the integrability hypothesis of the statement. For a measurable $B$, the hypothesis amounts to the square-integrability of $B$, by the case $z = z'$ and the Cauchy–Schwarz inequality (derived). The hypothesis cannot be dropped if the integral of a function that is not Lebesgue integrable is read as $0$ (derived): $B(t) = |t|^{-1/2} e^{-t^2}$ gives $A(0) = 0 < A(1) = A(-1)$, and with $L = 1$ and $K_1(a, b) = 1$ if $a = b$ and $0$ otherwise, the strings $pq$ and $qp$ ($p \ne q$) have the kernel matrix with diagonal entries $0$ and off-diagonal entries $2A(1) > 0$, which is not positive semi-definite.
+
+The hypothesis is implicit in the displayed equation of the source's Theorem 1, in its section "Symmetric positive semi-definiteness of the GS kernel", whose proof the source gives in its Additional file 1.
 
 ## Depends on
 
