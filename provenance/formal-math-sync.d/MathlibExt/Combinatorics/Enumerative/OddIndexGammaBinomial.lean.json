@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/OddIndexGammaBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5765460587bb94af6700bd7a851bc727dc4ee53e690982fa5f2bdc7b3ebebb94", "rationale": "Prove equation (57) via odd parts of binomial expansions and mixed half-angle integrals."}
+  ]
+}
