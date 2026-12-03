@@ -16,6 +16,17 @@ use $\Lambda$ and $\Lambda^*$ in their small-maturity analysis of the model (see
 
 - [Heston model](heston-model.md)
 - [Limiting cumulant generating function of the Heston model](heston-limiting-cumulant-generating-function.md)
+- [Maximizer in the Legendre transform of the Heston limiting function](maximizer-in-the-legendre-transform-of-the-heston-function.md)
+- [Leading-order small-time implied volatility in the Heston model](leading-order-small-time-implied-volatility-heston.md)
+- [Leading-order small-time implied volatility near the money](leading-order-implied-volatility-near-the-money.md)
+- [Small-maturity call prices in the Heston model](small-time-call-prices-in-the-heston-model.md)
+- [The Heston limiting function on a vertical strip](heston-limiting-function-on-a-strip.md)
+- [The real part of the Heston limiting function is largest on the real axis](real-part-of-the-heston-limiting-function-off-the-real-axis.md)
+- [Saddlepoint of the exponent in the Heston call-price integral](saddlepoint-of-the-heston-exponent.md)
+- [Black–Scholes call prices at small maturity](black-scholes-call-at-small-maturity.md)
+- [Black–Scholes call prices at small maturity with constant volatility](black-scholes-call-at-small-maturity-constant-volatility.md)
+- [Asymptotic expansion of the Gaussian tail](gaussian-tail-expansion-with-remainder.md)
+- [The standard normal distribution function near zero](standard-normal-cdf-near-zero.md)
 
 ## Sources
 
