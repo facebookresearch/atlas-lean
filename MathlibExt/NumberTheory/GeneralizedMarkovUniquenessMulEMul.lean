@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
 
 /-!
 # A product identity for generalized Cohn matrices
@@ -42,6 +43,17 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 1.2. -/
 public def IsGenMarkovNumber (k b : ℕ) : Prop :=
   ∃ a c, IsGenMarkovTriple k a b c
 
+/-- **Coprime witnesses for a generalized Markov number.** A natural number $b$ is a
+$k$-generalized Markov number if and only if it is the middle entry of a $k$-generalized
+Markov triple $(a,b,c)$ with $b$ coprime to $ac$. -/
+public theorem isGenMarkovNumber_iff_exists_coprime_triple {k b : ℕ} :
+    IsGenMarkovNumber k b ↔ ∃ a c, IsGenMarkovTriple k a b c ∧ b.Coprime (a * c) := by
+  constructor
+  · rintro ⟨a, c, ht⟩
+    exact ⟨a, c, ht, ht.pairwise_coprime.1.symm.mul_right ht.pairwise_coprime.2.1⟩
+  · rintro ⟨a, c, ht, _⟩
+    exact ⟨a, c, ht⟩
+
 /-- **Generalized Cohn matrices.** Let $k$ be a natural number. An integer $2 \times 2$ matrix
 $P = (p_{ij})$ is a $k$-generalized Cohn matrix if $\det P = 1$, its entry $p_{12}$ is a
 $k$-generalized Markov number, and its trace equals $(3 + 3k) p_{12} - k$.
@@ -50,6 +62,11 @@ Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numb
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Definition 3.1. -/
 public def IsGenCohnMatrix (k : ℕ) (P : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
   P.det = 1 ∧ ∃ n : ℕ, P 0 1 = n ∧ IsGenMarkovNumber k n ∧ P.trace = (3 + 3 * k) * n - k
+
+/-- **Determinant of a generalized Cohn matrix.** For every natural number $k$,
+a $k$-generalized Cohn matrix has determinant one. -/
+public theorem IsGenCohnMatrix.det_eq_one {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
+    (h : IsGenCohnMatrix k M) : M.det = 1 := h.1
 
 /-- **A product identity for generalized Cohn matrices.** Let $k$ be a natural number, let $M$
 be a $k$-generalized Cohn matrix, and let $E$ be the $2 \times 2$ integer matrix whose only
