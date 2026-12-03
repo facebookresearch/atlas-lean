@@ -140,4 +140,38 @@ example : (![-1, 2, 1 / 2] : Fin 3 → ℝ) ∈
   · exact ⟨![0, 2, 0], by simp, rfl⟩
   · exact ⟨![0, 0, 1 / 2], by simp, rfl⟩
 
+private theorem example_grid_card : (hananGrid terminals).card = 6 := by
+  classical
+  rw [hananGrid, Fintype.card_piFinset, Fin.prod_univ_two]
+  norm_num [terminals, a, b, c]
+
+private theorem example_optional_card : (hananGrid terminals \ terminals).card = 3 := by
+  rw [card_sdiff_of_subset (subset_hananGrid _), example_grid_card, card_terminals]
+
+-- Three optional points give 1, 3, 3, 1 subsets of sizes 0, 1, 2, 3.
+-- Their complete distance tables contain 3 + 3*6 + 3*10 + 15 = 66 entries: fewer than
+-- charging all eight subsets for the largest six-vertex complete graph (8*15 = 120).
+private theorem example_distance_table :
+    (distanceTable terminals (candidates terminals)).card = 66 := by
+  rw [card_distanceTable, all_distanceRequests_by_size, example_optional_card, card_terminals]
+  decide
+
+example : (distanceTable terminals (candidates terminals)).card ≤ 120 := by
+  have hsize (T : Finset Point) (hT : T ∈ candidates terminals) : (terminals ∪ T).card ≤ 6 := by
+    rw [← example_grid_card]
+    exact card_le_card (union_subset (subset_hananGrid _) ((mem_powerset.mp hT).trans sdiff_subset))
+  have h := card_distanceRequests_le (S := terminals) (Subset.rfl) 6 hsize
+  rw [example_optional_card] at h
+  rwa [card_distanceTable]
+
+example : ((distanceRequests terminals (candidates terminals)) ×ˢ (univ : Finset (Fin 2))).card =
+    132 := by
+  rw [card_product, ← card_distanceTable, example_distance_table]
+  decide
+
+-- A pruned search that tests only the empty subset still builds the terminal-only table.
+example : (distanceTable terminals {∅}).card = 3 := by
+  rw [card_distanceTable, card_distanceRequests]
+  simp [card_terminals]
+
 end RectilinearSteiner.Test
