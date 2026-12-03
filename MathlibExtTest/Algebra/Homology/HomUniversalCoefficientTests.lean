@@ -595,8 +595,9 @@ example : UCT.X₃ = AddCommGrpCat.uliftFunctor.{1, 0}.obj
     (AddCommGrpCat.of (∀ p : ℤ, P.homology p ⟶ Q.homology (0 - p))) := rfl
 
 example :
-    (AddCommGrpCat.uliftIntPiIso.{0, 1} (fun _ : ℤ => AddCommGrpCat.of ℤ)).hom
-      (ULift.up (fun p : ℤ => p)) (-3) = ULift.up (-3 : ℤ) := rfl
+    (AddCommGrpCat.uliftPiIso.{0, 0, 1} (fun _ : ℤ => AddCommGrpCat.of ℤ)).hom
+      (ULift.up (fun p : ℤ => p)) (-3) = ULift.up (-3 : ℤ) :=
+  AddCommGrpCat.uliftPiIso_hom_up (fun _ : ℤ => AddCommGrpCat.of ℤ) (fun p : ℤ => p) (-3)
 
 private abbrev sourceMap : P ⟶ P := (3 : ℤ) • 𝟙 P
 
@@ -679,7 +680,7 @@ example (e : UCT.X₁) :
       ((Ext.mk₀ (HomologicalComplex.homologyMap sourceMap (-1))).comp (e (-1))
         (zero_add 1)).comp (Ext.mk₀ (HomologicalComplex.homologyMap coefficientMap 0))
           (add_zero 1) := by
-  letI : HasExt.{1} (ModuleCat.{0} ℤ) := HasExt.standard (ModuleCat.{0} ℤ)
+  let _ : HasExt.{1} (ModuleCat.{0} ℤ) := HasExt.standard (ModuleCat.{0} ℤ)
   have postComp_heq {A B B' : ModuleCat.{0} ℤ} (hB : B = B')
       (x : Ext.{1} A B 1) (y : Ext.{1} A B' 1) (hxy : HEq x y)
       (f : B ⟶ B) (g : B' ⟶ B') (hfg : HEq f g) :
@@ -1553,10 +1554,14 @@ private abbrev positiveYonedaThree : UCTThree.X₁ :=
   fun p => (positiveYonedaFamilyThree p).down
 
 private lemma UCTThree_f_apply (e : UCTThree.X₁) :
-    UCTThreeF.hom e = EngineThreeF.hom (fun p => ULift.up (e p)) := rfl
+    UCTThreeF.hom e = EngineThreeF.hom (fun p => ULift.up (e p)) :=
+  homUniversalCoefficientSequence_f_apply PThree QThree 0
+    projectiveTermsThree projectiveImagesThree e
 
 private lemma UCTThree_g_apply (z : UCTThree.X₂) (p : ℤ) :
-    (UCTThreeG.hom z).down p = (EngineThreeG.hom z p).down := rfl
+    (UCTThreeG.hom z).down p = (EngineThreeG.hom z p).down :=
+  homUniversalCoefficientSequence_g_apply PThree QThree 0
+    projectiveTermsThree projectiveImagesThree z p
 
 private lemma positiveYonedaThree_left :
     UCTThree.f positiveYonedaThree = ULift.up firstClassThree := by
@@ -1617,8 +1622,7 @@ private lemma secondInjectionThree_first : secondInjectionThree ≫ firstCoordin
   intro x
   funext i
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    firstCoordinate, secondInjectionThree, ModuleCat.hom_zero, LinearMap.zero_apply,
-    Pi.zero_apply]
+    firstCoordinate, secondInjectionThree, ModuleCat.hom_zero, LinearMap.zero_apply]
   norm_num
   change (0 : ℤ) = (0 : Fin 1 → ℤ) i
   rfl
@@ -1897,11 +1901,5 @@ example : UCTThree.f positiveYonedaThree = ULift.up firstClassThree ∧
   exact (by decide : (1 : ZMod 3) ≠ 2) h
 
 end TripledEndpoints
-
-
-
-
-
-
 
 end MathlibExtTest.Algebra.Homology.HomUniversalCoefficient
