@@ -320,9 +320,9 @@ _INDENTED_LINE = re.compile(r"^(?: {4}|\t)")
 _REFERENCE_LINE = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*\S")
 # Display math, whole, before any line of it is read as code: $$...$$, \[...\] and a LaTeX environment.
 _DISPLAY = re.compile(r"(?<!\\)\$\$|\\\[|\\begin\{([A-Za-z]+\*?)\}")
-# Within a line, before the formulas: a code span (code_spans), an HTML comment and an autolink (tag_literals), which
-# the site shows as written; after them, in what is left, a bare URL and a link's destination when it is one
-# (LINK_TARGET), with any title, which the site follows as written.
+# Within a line, before the formulas: a code span, an HTML comment and an autolink, read in source order
+# (inline_literals), which the site shows as written; after them, in what is left, a bare URL and a link's destination
+# when it is one (LINK_TARGET), with any title, which the site follows as written.
 _BACKTICK_RUN = re.compile(r"`+")
 _ENVIRONMENT_TAG = re.compile(r"\\(begin|end)\{([A-Za-z]+\*?)\}")
 _AUTOLINK = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>")
@@ -407,15 +407,7 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
             code = False
         blank = not line.strip()
     for start, stop in list(free(taken)):
-        # What either reading takes for code, a comment or an autolink stays as written: the site's Markdown reads
-        # code spans first, but a comment at the start of a block before them.
-        literal = sorted(code_spans(text, start, stop) + tag_literals(text, start, stop))
-        for begin, end in literal:
-            if taken and taken[-1][2] == "inline" and begin <= taken[-1][1]:
-                taken[-1] = (taken[-1][0], max(taken[-1][1], end), "inline")
-            else:
-                taken.append((begin, end, "inline"))
-    taken = [(begin, end, "literal" if kind == "inline" else kind) for begin, end, kind in taken]
+        taken += [(begin, end, "literal") for begin, end in inline_literals(text, start, stop)]
     for start, stop in list(free(taken)):
         at = start
         while (formula := _FORMULA.search(text, at, stop)) is not None:
@@ -497,27 +489,59 @@ def code_spans(text: str, start: int = 0, stop: int | None = None) -> list[tuple
     return spans
 
 
-def tag_literals(text: str, start: int, stop: int) -> list[tuple[int, int]]:
-    """The HTML comments and autolinks in text[start:stop], none across a blank line; a comment closes at the first
-    `-->`. In linear time: the next close and the next blank line are each looked for once as the scan moves on."""
-    found, at, close, blank = [], start, -1, -1
-    while (begin := text.find("<", at, stop)) >= 0:
-        end = None
+def inline_literals(text: str, start: int, stop: int) -> list[tuple[int, int]]:
+    """The code spans, HTML comments and autolinks in text[start:stop], read in source order, so that whichever opens
+    first takes the text up to its end and nothing inside it opens another: a code span as code_spans reads it, a
+    comment closed at the first `-->`, an autolink; none across a blank line. In time O(n log n): each length of each
+    backtick run is looked up once, and the next `<` and the next `-->` are each looked for once as the scan moves
+    on."""
+    runs = [(run.start(), run.end()) for run in _BACKTICK_RUN.finditer(text, start, stop)]
+    by_length: dict[int, list[int]] = defaultdict(list)
+    for index, (begin, end) in enumerate(runs):
+        by_length[end - begin].append(index)
+    blanks = [blank.start() for blank in _BLANK_LINE.finditer(text, start, stop)]
+
+    def limit(at: int) -> int:
+        after = bisect.bisect_left(blanks, at)
+        return blanks[after] if after < len(blanks) else stop
+
+    found, at, run, angle, close = [], start, 0, -1, -1
+    while at < stop:
+        while run < len(runs) and runs[run][0] < at:
+            run += 1
+        if angle < at:
+            angle = text.find("<", at, stop)
+            angle = stop if angle < 0 else angle
+        tick = runs[run][0] if run < len(runs) else stop
+        if tick >= stop and angle >= stop:
+            break
+        if tick < angle:
+            begin, end = runs[run]
+            slashes = begin
+            while slashes > start and text[slashes - 1] == "\\":
+                slashes -= 1
+            opening, closer, bound = begin + (begin - slashes) % 2, None, limit(begin)
+            for length in range(end - opening, 0, -1):
+                later = by_length[length]
+                after = bisect.bisect_right(later, run)
+                if after < len(later) and runs[later[after]][1] <= bound:
+                    closer = later[after]
+                    break
+            if closer is None:
+                run, at = run + 1, end
+                continue
+            found.append((opening, runs[closer][1]))
+            run, at = closer + 1, runs[closer][1]
+            continue
+        begin, end = angle, None
         if text.startswith("<!--", begin):
             if close < begin + 4:
                 close = text.find("-->", begin + 4, stop)
-                if close < 0:
-                    close = stop
+                close = stop if close < 0 else close
             end = close + 3 if close + 3 <= stop else None
         elif autolink := _AUTOLINK.match(text, begin, stop):
             end = autolink.end()
-        if end is not None:
-            if blank < begin:
-                next_blank = _BLANK_LINE.search(text, begin, stop)
-                blank = next_blank.start() if next_blank else stop
-            if blank < end:
-                end = None
-        if end is None:
+        if end is None or limit(begin) < end:
             at = begin + 1
             continue
         found.append((begin, end))

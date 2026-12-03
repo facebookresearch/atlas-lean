@@ -253,6 +253,14 @@ class SafeMathMarkdown(unittest.TestCase):
         self.assertEqual(wiki.escaped_markdown("``[x](y)` here.\n\n``a_{b}` and j<a"),
                          "``[x](y)` here.\n\n``a_{b}` and j< a")
 
+    def test_code_and_comments_are_read_in_source_order(self) -> None:
+        # Whichever opens first takes the text to its end; a delimiter inside it opens nothing.
+        self.assertEqual(wiki.escaped_markdown("An <!-- unused ` here --> example `f_{n}` and j<a."),
+                         "An <!-- unused ` here --> example `f_{n}` and j< a.")
+        self.assertEqual(wiki.escaped_markdown("Use `<!--` when j<a or j>b, and `-->` to close."),
+                         "Use `<!--` when j< a or j>b, and `-->` to close.")
+        self.assertFalse(wiki.site_refuses(wiki.safe_math_markdown("Use `<!--` when j<a or j>b, and `-->` to close.")))
+
     def test_environments_are_paired_in_one_reading(self) -> None:
         import itertools, time
         names = ["".join(letters) for letters in itertools.islice(itertools.product("abcdefghij", repeat=4), 3000)]
