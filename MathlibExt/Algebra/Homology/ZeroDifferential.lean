@@ -160,14 +160,14 @@ theorem homologyIso_inv (i : I) [K.HasHomology i] :
 
 /-- Chain maps commute with the existing homology-to-degree comparison. -/
 @[reassoc]
+@[deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality
+  (since := "2026-12-03")]
 theorem homologyIso_naturality (hL : ZeroDifferential L) (f : K ⟶ L) (i : I)
     [K.HasHomology i] [L.HasHomology i] :
     K.homologyMap f i ≫ (L.zeroDifferentialHomologyIso i hL).hom =
       (K.zeroDifferentialHomologyIso i hK).hom ≫ f.f i :=
   zeroDifferentialHomologyIso_naturality f i hK hL
 
-attribute [deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality
-  (since := "2026-12-03")] homologyIso_naturality
 attribute [deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality_assoc
   (since := "2026-12-03")] homologyIso_naturality_assoc
 
