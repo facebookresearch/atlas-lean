@@ -21,27 +21,29 @@ import Mathlib.NumberTheory.Pell
 import Mathlib.RingTheory.Int.Basic
 
 /-!
-# Infinite families for the sum of consecutive squares equation
+# The Pell parameter and solution planes for sums of consecutive squares
 
-The Pell parameter in Corollary 1 is positive and nonsquare: it is the discriminant
-multiplied by the square of the positive second gap.
+For a solution `(a, b, c)` of the sum of consecutive squares problem, write `p = b - a` and
+`q = c - b`. This module proves two results from Anderson, Woodall and Zaharescu, *Arithmetic
+Polygons and Sums of Consecutive Squares*, INTEGERS 26 (2026), Article A1:
 
-This module proves `MetaMathlibExt.soCS_infinite_family_plane`: the plane through a solution of
-the sum of consecutive squares problem and the diagonal contains infinitely many integer
-solutions of the equation with pairwise distinct coordinates whose spans have the parity of the
-given span.
+* `MetaMathlibExt.soCS_pell_param_pos_nonsquare` (Corollary 1): the Pell parameter is
+  `q² · 3 (12 p² q² - (p - q)⁴)`, a positive nonsquare integer.
+* `MetaMathlibExt.soCS_infinite_family_plane` (Proposition 1): the plane through the solution
+  and the diagonal contains infinitely many integer solutions of the equation with pairwise
+  distinct coordinates whose spans have the parity of the given span.
 
 ## Proof outline
 
-Write `p = b - a` and `q = c - b` for the solution `(a, b, c)`. In the plane, the equation becomes
-a generalized Pell equation with discriminant `3 (12 p² q² - (p - q)⁴)`. As in the source, the
-family comes from multiplying the given solution by powers of a unit of the Pell equation; here
-these are the powers congruent to `1` modulo `6 (p - q)`, which keep the coordinates integral. The
-Pell coordinate stays odd, so for either parity of the span the coordinates of each triple are
-pairwise distinct.
+In the plane, the equation becomes a generalized Pell equation with discriminant
+`3 (12 p² q² - (p - q)⁴)`. As in the source, the family comes from multiplying the given solution
+by powers of a unit of the Pell equation; here these are the powers congruent to `1` modulo
+`6 (p - q)`, which keep the coordinates integral. The Pell coordinate stays odd, so for either
+parity of the span the coordinates of each triple are pairwise distinct.
 
-The source deduces that the discriminant is not a square from the rational points of an elliptic
-curve (arXiv:2411.08398v2, Corollary 2.3). Here an elementary descent proves it instead. A square
+In the proof of Corollary 1 (Corollary 2.3 in arXiv:2411.08398v2), the source deduces that the
+discriminant is not a square from the rational points of an elliptic curve. Here an elementary
+descent proves it instead. A square
 discriminant would give a solution of `W² = u⁴ - 18u²v² - 27v⁴` with `u = p + q` and
 `v = (p - q) / 3 ≠ 0`. Such a solution gives a solution of `V² = α⁴ + 9α²β² + 27β⁴` with
 `|αβ| = |v|`, which in turn gives a solution of the first quartic with a smaller nonzero `|v|`.
