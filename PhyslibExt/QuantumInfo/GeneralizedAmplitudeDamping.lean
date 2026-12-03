@@ -68,8 +68,16 @@ abbrev Basis (n : ℕ) := Fin n → Fin 2
 
 namespace Parameters
 
-/-- In order: the downward-branch diagonal operator, the downward jump, the upward-branch
- diagonal operator, and the upward jump. Matrix rows index output and columns index input. -/
+/-- For damping and excitation parameters $\gamma,\nu\in[0,1]$, the Kraus operators
+$K_0,K_1,K_2,K_3$ in order are
+$$
+\sqrt{1-\nu}\,\operatorname{diag}(1,\sqrt{1-\gamma}),\qquad
+\sqrt{\gamma(1-\nu)}\,|0\rangle\langle1|,\qquad
+\sqrt{\nu}\,\operatorname{diag}(\sqrt{1-\gamma},1),\qquad
+\sqrt{\gamma\nu}\,|1\rangle\langle0|.
+$$
+Rows index the output and columns index the input, both in the computational basis
+$(|0\rangle,|1\rangle)$. -/
 def kraus (p : Parameters) : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
   ![!![Real.sqrt (1 - p.ν), 0;
        0, (Real.sqrt (1 - p.ν) * Real.sqrt (1 - p.γ) : ℝ)],
@@ -99,7 +107,10 @@ lemma kraus_complete (p : Parameters) : ∑ r, (p.kraus r)ᴴ * p.kraus r = 1 :=
 def tensorKraus (p : Parameters) {n : ℕ} (r : Fin n → Fin 4) : Matrix (Basis n) (Basis n) ℂ :=
   Matrix.of fun i j ↦ ∏ k, p.kraus (r k) (i k) (j k)
 
-/-- Completeness persists for ordered tensor Kraus families, including the empty block. -/
+/-- Let $T_r$ be the ordered tensor Kraus operator for the choices
+$r:\operatorname{Fin}(n)\to\operatorname{Fin}(4)$ of the generalized amplitude-damping channel.
+The adjoint-products satisfy $\sum_r T_r^\dagger T_r=I$ on the block basis
+$\operatorname{Fin}(n)\to\operatorname{Fin}(2)$, including the empty block. -/
 lemma tensorKraus_complete (p : Parameters) (n : ℕ) :
     ∑ r : Fin n → Fin 4, (p.tensorKraus r)ᴴ * p.tensorKraus r = 1 := by
   ext i j
@@ -125,8 +136,16 @@ lemma tensorKraus_complete (p : Parameters) (n : ℕ) :
         rw [Matrix.one_apply_ne hij]
         exact Finset.prod_eq_zero (Finset.mem_univ k) (Matrix.one_apply_ne hk)
 
-/-- The memoryless `n`-use generalized amplitude-damping channel, including the one-dimensional
- empty block when `n = 0`. -/
+/-- For the one-qubit generalized amplitude-damping Kraus matrices $K_0,\ldots,K_3$
+with $\gamma,\nu\in[0,1]$, the memoryless channel on $n$ qubits is
+$$
+\Phi_n(A)=\sum_{r:\operatorname{Fin}(n)\to\operatorname{Fin}(4)} T_r A T_r^\dagger,
+\qquad T_r(i,j)=\prod_{k\in\operatorname{Fin}(n)} K_{r(k)}(i(k),j(k)).
+$$
+Here $A$ is a block matrix, $i,j:\operatorname{Fin}(n)\to\operatorname{Fin}(2)$ are output and
+input basis words, and $T_r^\dagger$ is the adjoint of $T_r$. For $n=0$ there is one empty word
+and one empty Kraus choice; the empty product is $1$, so $\Phi_0$ is the identity on $1\times1$
+matrices. -/
 def channel (p : Parameters) (n : ℕ) : CPTPMap (Basis n) (Basis n) :=
   Channels.ofKraus p.tensorKraus (p.tensorKraus_complete n)
 
@@ -150,8 +169,17 @@ def ensembleValue (p : Parameters) {n : ℕ} {α : Type*} [Fintype α]
   let out := p.outputEnsemble e
   (Sᵥₙ (Ensemble.mix out) - ∑ a, (e.distr a : ℝ) * Sᵥₙ (out.states a)) / Real.log 2
 
-/-- The entropy difference for a finite ensemble, expressed using the matrix function
- `Real.negMulLog` (which vanishes at zero) and the weighted sum of the output matrices. -/
+/-- Let $(w_a,\rho_a)_{a\in I}$ be a finite ensemble of $n$-qubit density matrices, with
+$w_a\ge 0$ and $\sum_{a\in I}w_a=1$. For the $n$-use generalized amplitude-damping channel
+$\Phi_n$ with parameters $\gamma,\nu\in[0,1]$, set $A_a=\Phi_n(\rho_a)$ and
+$\bar A=\sum_{a\in I}w_a A_a$. The ensemble's Holevo information in bits is
+$$
+\frac{\operatorname{Re}\operatorname{Tr}f(\bar A)
+-\sum_{a\in I}w_a\,\operatorname{Re}\operatorname{Tr}f(A_a)}{\log 2},
+$$
+where $f(t)=-t\log t$ for $t>0$, $f(0)=0$, and $f$ acts on each matrix by spectral
+functional calculus. Here $\log$ is natural, $\operatorname{Tr}$ is the matrix trace, and
+$\operatorname{Re}$ takes its real part. -/
 lemma ensembleValue_eq (p : Parameters) {n : ℕ} {α : Type*} [Fintype α]
     (e : MEnsemble (Basis n) α) :
     p.ensembleValue e =
@@ -185,7 +213,8 @@ structure Code (n : ℕ) where
   encoding : Fin messages → MState (Basis n)
   decoding : POVM (Fin messages) (Basis n)
 
-/-- The rate in bits per use, with the canonical real-division value zero at `n = 0`. -/
+/-- A length-$n$ code with $M>0$ messages has rate $\log_2(M)/n$ bits per use for $n>0$.
+At $n=0$ the rate is zero by the real-division convention. -/
 def Code.rate {n : ℕ} (c : Code n) : ℝ :=
   Real.log (c.messages : ℝ) / Real.log 2 / (n : ℝ)
 
@@ -195,7 +224,16 @@ namespace Parameters
 def averageError (p : Parameters) {n : ℕ} (c : Code n) : ℝ :=
   1 - (∑ a, (c.decoding.measure (p.channel n (c.encoding a)) a : ℝ)) / (c.messages : ℝ)
 
-/-- The uniform-message error as an explicit mean of Born trace expressions. -/
+/-- For a length-$n$ code with $M>0$ equiprobable messages, let $\rho_a$ be the density matrix
+encoding message $a\in\operatorname{Fin}(M)$ and let $(D_a)_a$ be the collective decoding POVM:
+$D_a\succeq 0$ and $\sum_a D_a=I$. With $\Phi_n$ the $n$-use generalized amplitude-damping
+channel at parameters $\gamma,\nu\in[0,1]$, the average decoding error is
+$$
+1-\frac{1}{M}\sum_{a\in\operatorname{Fin}(M)}
+  \operatorname{Re}\operatorname{Tr}(D_a\,\Phi_n(\rho_a)).
+$$
+Here $\operatorname{Re}\operatorname{Tr}$ is the real part of the matrix trace; each summand
+is the Born probability of decoding $a$ when $a$ was sent. -/
 lemma averageError_eq (p : Parameters) {n : ℕ} (c : Code n) :
     p.averageError c = 1 -
       (∑ a, ((c.decoding.mats a).mat * (p.channel n).map (c.encoding a).m).trace.re) /
