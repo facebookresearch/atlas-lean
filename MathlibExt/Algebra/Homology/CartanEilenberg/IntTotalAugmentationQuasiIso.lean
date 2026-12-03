@@ -133,13 +133,34 @@ def resolutionZeroRowIso (A : ChainComplex C ℤ) :
 private theorem resolutionZeroTarget_vertical_zero (A : ChainComplex C ℤ) (p : ℤ) :
     ((resolutionZeroTarget A).X p).d 1 0 ≫ (resolutionZeroRowIso A).hom.f p = 0 := by
   change (((HomologicalComplex.single (ChainComplex C ℤ) (ComplexShape.down ℤ) 0).obj A).d
-    1 0).f p ≫ (resolutionZeroRowIso A).hom.f p = 0
+    1 0).f p ≫
+      (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A).hom.f p = 0
   rw [HomologicalComplex.single_obj_d, HomologicalComplex.zero_f, zero_comp]
+
+private def resolutionZeroColumnZeroIso (A : ChainComplex C ℤ) (p : ℤ) :
+    (colCx (resolutionZeroTarget A) p).X 0 ≅ A.X p :=
+  (HomologicalComplex.eval C (ComplexShape.down ℤ) p).mapIso
+    (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A)
+
+private def resolutionZeroCellIso (A : ChainComplex C ℤ) (p : ℤ) :
+    ((resolutionZeroTarget A).X p).X 0 ≅ A.X p :=
+  (HomologicalComplex.eval C (ComplexShape.down ℤ) p).mapIso
+    (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A)
 
 private def resolutionZeroColumnNatAugmentation (A : ChainComplex C ℤ) (p : ℤ) :
     colCx (resolutionZeroTarget A) p ⟶ (ChainComplex.single₀ C).obj (A.X p) :=
   (ChainComplex.toSingle₀Equiv (colCx (resolutionZeroTarget A) p) (A.X p)).symm
-    ⟨(resolutionZeroRowIso A).hom.f p, resolutionZeroTarget_vertical_zero A p⟩
+    ⟨(resolutionZeroColumnZeroIso A p).hom, by
+      change (((HomologicalComplex.single (ChainComplex C ℤ) (ComplexShape.down ℤ) 0).obj A).d
+        1 0).f p ≫
+          (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A).hom.f p = 0
+      rw [HomologicalComplex.single_obj_d, HomologicalComplex.zero_f, zero_comp]⟩
+
+private theorem resolutionZeroColumnNatAugmentation_f_zero
+    (A : ChainComplex C ℤ) (p : ℤ) :
+    (resolutionZeroColumnNatAugmentation A p).f 0 =
+      (resolutionZeroColumnZeroIso A p).hom :=
+  ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
 
 private theorem isIso_resolutionZeroColumnNatAugmentation
     (A : ChainComplex C ℤ) (p : ℤ) :
@@ -147,9 +168,7 @@ private theorem isIso_resolutionZeroColumnNatAugmentation
   let _ : ∀ q : ℕ, IsIso ((resolutionZeroColumnNatAugmentation A p).f q) := fun q => by
     cases q with
     | zero =>
-        dsimp only [resolutionZeroColumnNatAugmentation]
-        rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
-        change IsIso ((resolutionZeroRowIso A).hom.f p)
+        rw [resolutionZeroColumnNatAugmentation_f_zero]
         infer_instance
     | succ q =>
         exact IsZero.isIso
@@ -163,20 +182,21 @@ gives a quasi-isomorphism, through the earned column resolution. -/
 theorem quasiIso_restricted_augmentationBicomplexMap_column (p : ℤ) :
     QuasiIso (HomologicalComplex.restrictionMap (Q.augmentationBicomplexMap.f p)
       ComplexShape.embeddingDownNatToInt) := by
-  let φ := HomologicalComplex.restrictionMap (Q.augmentationBicomplexMap.f p)
-    ComplexShape.embeddingDownNatToInt
+  let φ : colCx Q.bicomplex p ⟶ colCx (resolutionZeroTarget A) p :=
+    HomologicalComplex.restrictionMap (Q.augmentationBicomplexMap.f p)
+      ComplexShape.embeddingDownNatToInt
   let _ : IsIso (resolutionZeroColumnNatAugmentation A p) :=
     isIso_resolutionZeroColumnNatAugmentation A p
+  let _ : QuasiIso (resolutionZeroColumnNatAugmentation A p) := quasiIso_of_isIso _
   have h : φ ≫ resolutionZeroColumnNatAugmentation A p = Q.columnAugmentation p := by
     apply (ChainComplex.toSingle₀Equiv (colCx Q.bicomplex p) (A.X p)).injective
     apply Subtype.ext
     change (φ ≫ resolutionZeroColumnNatAugmentation A p).f 0 =
       (Q.columnAugmentation p).f 0
-    rw [HomologicalComplex.comp_f, Q.columnAugmentation_f_zero]
-    dsimp only [resolutionZeroColumnNatAugmentation]
-    rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
-    change (colZeroMap Q.augmentationBicomplexMap ≫ (resolutionZeroRowIso A).hom).f p =
-      Q.aug.f p
+    rw [HomologicalComplex.comp_f, resolutionZeroColumnNatAugmentation_f_zero,
+      Q.columnAugmentation_f_zero]
+    change (colZeroMap Q.augmentationBicomplexMap ≫
+      (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A).hom).f p = Q.aug.f p
     exact HomologicalComplex.congr_hom Q.augmentationBicomplexMap_colZero p
   let _ : QuasiIso (φ ≫ resolutionZeroColumnNatAugmentation A p) := by
     rw [h]
@@ -272,6 +292,7 @@ theorem quasiIso_totalMap_boundedSignedAugmentation (b : ℤ) :
   change QuasiIso (F.map φ)
   let _ : QuasiIso (F.map φ ≫ e.hom.app _) := by
     rw [e.hom.naturality φ]
+    change QuasiIso (e.hom.app _ ≫ φ)
     infer_instance
   exact quasiIso_of_comp_right (F.map φ) (e.hom.app _)
 
@@ -285,6 +306,44 @@ theorem boundedVerticalSign (b : ℤ) (p : ℕ) :
       Int.negOnePow_def, zpow_natCast]
   rw [h, mul_comm]
 
+/-- The signed restriction retains the original cell at `(b + p, q)`. -/
+def boundedSignedCellIso
+    (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
+    (b : ℤ) (p q : ℕ) :
+    (((boundedSignedBicomplexFunctor b).obj K).X p).X q ≅
+      (K.X (b + p)).X q := Iso.refl _
+
+private theorem boundedSignedCellIso_horizontal
+    (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
+    (b : ℤ) (p q : ℕ) :
+    (((boundedSignedBicomplexFunctor b).obj K).d (p + 1) p).f q ≫
+        (boundedSignedCellIso K b p q).hom =
+      (boundedSignedCellIso K b (p + 1) q).hom ≫
+        (K.d (b + (p + 1 : ℕ)) (b + p)).f q := by
+  change (K.d (b + (p + 1 : ℕ)) (b + p)).f q ≫ 𝟙 _ =
+    𝟙 _ ≫ (K.d (b + (p + 1 : ℕ)) (b + p)).f q
+  exact (Category.comp_id _).trans (Category.id_comp _).symm
+
+private theorem boundedSignedCellIso_vertical
+    (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
+    (b : ℤ) (p q : ℕ) :
+    (((boundedSignedBicomplexFunctor b).obj K).X p).d (q + 1) q ≫
+        (boundedSignedCellIso K b p q).hom =
+      (boundedSignedCellIso K b p (q + 1)).hom ≫
+        ((ComplexShape.down ℤ).ε b • (K.X (b + p)).d (q + 1 : ℕ) q) := by
+  change ((ComplexShape.down ℤ).ε b • (K.X (b + p)).d (q + 1 : ℕ) q) ≫ 𝟙 _ =
+    𝟙 _ ≫ ((ComplexShape.down ℤ).ε b • (K.X (b + p)).d (q + 1 : ℕ) q)
+  exact (Category.comp_id _).trans (Category.id_comp _).symm
+
+private theorem boundedSignedCellIso_naturality
+    {K L : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)}
+    (φ : K ⟶ L) (b : ℤ) (p q : ℕ) :
+    (((boundedSignedBicomplexFunctor b).map φ).f p).f q ≫
+        (boundedSignedCellIso L b p q).hom =
+      (boundedSignedCellIso K b p q).hom ≫ (φ.f (b + p)).f q := by
+  change (φ.f (b + p)).f q ≫ 𝟙 _ = 𝟙 _ ≫ (φ.f (b + p)).f q
+  exact (Category.comp_id _).trans (Category.id_comp _).symm
+
 /-- The canonical coordinate map from a signed restricted total to the original total. -/
 def boundedTotalXMap
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -292,7 +351,8 @@ def boundedTotalXMap
     (((boundedSignedBicomplexFunctor b).obj K).total (ComplexShape.down ℕ)).X n ⟶
       (K.total (ComplexShape.down ℤ)).X (b + n) :=
   ((boundedSignedBicomplexFunctor b).obj K).totalDesc (c₁₂ := ComplexShape.down ℕ)
-    (fun p q hpq => K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + n) (by
+    (fun p q hpq => (boundedSignedCellIso K b p q).hom ≫
+      K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + n) (by
       change p + q = n at hpq
       change (b + (p : ℤ)) + (q : ℤ) = b + n
       omega))
@@ -307,7 +367,30 @@ theorem ι_boundedTotalXMap
         change (b + (p : ℤ)) + (q : ℤ) = b + n
         omega) := by
   unfold boundedTotalXMap
-  rw [HomologicalComplex₂.ι_totalDesc]
+  have h := ((boundedSignedBicomplexFunctor b).obj K).ι_totalDesc
+    (c₁₂ := ComplexShape.down ℕ) (i₁₂ := n)
+    (fun p q hpq => (boundedSignedCellIso K b p q).hom ≫
+      K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + n) (by
+      change p + q = n at hpq
+      change (b + (p : ℤ)) + (q : ℤ) = b + n
+      omega)) p q hpq
+  simpa only [boundedSignedCellIso, Iso.refl_hom, Category.id_comp] using h
+
+private theorem ι_boundedTotalXMap_coordinate
+    (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
+    (b : ℤ) (n p q : ℕ) [K.HasTotal (ComplexShape.down ℤ)] (hpq : p + q = n) :
+    ((boundedSignedBicomplexFunctor b).obj K).ιTotal (ComplexShape.down ℕ)
+        p q n hpq ≫ boundedTotalXMap K b n =
+      (boundedSignedCellIso K b p q).hom ≫
+        K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + n) (by omega) := by
+  unfold boundedTotalXMap
+  exact ((boundedSignedBicomplexFunctor b).obj K).ι_totalDesc
+    (c₁₂ := ComplexShape.down ℕ) (i₁₂ := n)
+    (fun p q hpq => (boundedSignedCellIso K b p q).hom ≫
+      K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + n) (by
+        change p + q = n at hpq
+        change (b + (p : ℤ)) + (q : ℤ) = b + n
+        omega)) p q hpq
 
 private def boundedTotalXInverseLeg
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -317,6 +400,7 @@ private def boundedTotalXInverseLeg
   if hp : p < b then 0 else if hq : q < 0 then 0 else
     (K.XXIsoOfEq _ _ _ (by omega : p = b + (p - b).toNat)
       (by omega : q = (q.toNat : ℤ))).hom ≫
+        (boundedSignedCellIso K b (p - b).toNat q.toNat).inv ≫
         ((boundedSignedBicomplexFunctor b).obj K).ιTotal (ComplexShape.down ℕ)
           (p - b).toNat q.toNat n (by
             change (p - b).toNat + q.toNat = n
@@ -326,8 +410,9 @@ private theorem boundedTotalXInverseLeg_at_range
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (b : ℤ) (n p q : ℕ) (hpq : p + q = n) :
     boundedTotalXInverseLeg K b n (b + p) q (by omega) =
-      ((boundedSignedBicomplexFunctor b).obj K).ιTotal
-        (ComplexShape.down ℕ) p q n hpq := by
+      (boundedSignedCellIso K b p q).inv ≫
+        ((boundedSignedBicomplexFunctor b).obj K).ιTotal
+          (ComplexShape.down ℕ) p q n hpq := by
   unfold boundedTotalXInverseLeg
   rw [dif_neg (by omega : ¬ b + (p : ℤ) < b),
     dif_neg (by omega : ¬ (q : ℤ) < 0)]
@@ -350,10 +435,30 @@ private theorem boundedTotalXMap_comp_inverse
   apply HomologicalComplex₂.total.hom_ext
   intro p q hpq
   change p + q = n at hpq
-  rw [← Category.assoc, ι_boundedTotalXMap]
-  unfold boundedTotalXInverse
-  rw [HomologicalComplex₂.ι_totalDesc, boundedTotalXInverseLeg_at_range,
-    Category.comp_id]
+  calc
+    _ = (((boundedSignedBicomplexFunctor b).obj K).ιTotal
+        (ComplexShape.down ℕ) p q n hpq ≫ boundedTotalXMap K b n) ≫
+          boundedTotalXInverse K b n := (Category.assoc _ _ _).symm
+    _ = ((boundedSignedCellIso K b p q).hom ≫
+        K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + n) (by omega)) ≫
+          boundedTotalXInverse K b n := by
+      exact congrArg (fun f => f ≫ boundedTotalXInverse K b n)
+        (ι_boundedTotalXMap_coordinate K b n p q hpq)
+    _ = (boundedSignedCellIso K b p q).hom ≫
+        boundedTotalXInverseLeg K b n (b + p) q (by omega) := by
+      exact (Category.assoc _ _ _).trans
+        (congrArg (fun f => (boundedSignedCellIso K b p q).hom ≫ f)
+          (K.ι_totalDesc (c₁₂ := ComplexShape.down ℤ) (i₁₂ := b + n)
+            (boundedTotalXInverseLeg K b n) (b + p) q (by omega)))
+    _ = (boundedSignedCellIso K b p q).hom ≫
+        (boundedSignedCellIso K b p q).inv ≫
+          ((boundedSignedBicomplexFunctor b).obj K).ιTotal
+            (ComplexShape.down ℕ) p q n hpq := by
+      exact congrArg (fun f => (boundedSignedCellIso K b p q).hom ≫ f)
+        (boundedTotalXInverseLeg_at_range K b n p q hpq)
+    _ = ((boundedSignedBicomplexFunctor b).obj K).ιTotal
+        (ComplexShape.down ℕ) p q n hpq := Iso.hom_inv_id_assoc _ _
+    _ = _ := (Category.comp_id _).symm
 
 private theorem boundedTotalXInverse_comp_map
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -372,8 +477,11 @@ private theorem boundedTotalXInverse_comp_map
   unfold boundedTotalXInverse
   rw [HomologicalComplex₂.ι_totalDesc]
   unfold boundedTotalXInverseLeg
-  rw [dif_neg hp, dif_neg hq, Category.assoc, ι_boundedTotalXMap,
-    HomologicalComplex₂.XXIsoOfEq_hom_ιTotal, Category.comp_id]
+  rw [dif_neg hp, dif_neg hq]
+  simp only [Category.assoc]
+  rw [ι_boundedTotalXMap_coordinate]
+  simp only [Iso.inv_hom_id_assoc]
+  rw [HomologicalComplex₂.XXIsoOfEq_hom_ιTotal, Category.comp_id]
 
 /-- The explicit finite-support coordinate isomorphism between the signed
 restricted total and the original total. Its two support conditions are actual
@@ -390,6 +498,7 @@ def boundedTotalXIso
     if hp : p < b then 0 else if hq : q < 0 then 0 else
       (K.XXIsoOfEq _ _ _ (by omega : p = b + (p - b).toNat)
         (by omega : q = (q.toNat : ℤ))).hom ≫
+          (boundedSignedCellIso K b (p - b).toNat q.toNat).inv ≫
           ((boundedSignedBicomplexFunctor b).obj K).ιTotal (ComplexShape.down ℕ)
             (p - b).toNat q.toNat n (by
               change (p - b).toNat + q.toNat = n
@@ -408,7 +517,8 @@ private theorem d₁_boundedTotalXMap
     (hpq : p + q = j + 1) :
     ((boundedSignedBicomplexFunctor b).obj K).d₁ (ComplexShape.down ℕ) p q j ≫
         boundedTotalXMap K b j =
-      K.d₁ (ComplexShape.down ℤ) (b + p) q (b + j) := by
+      (boundedSignedCellIso K b p q).hom ≫
+        K.d₁ (ComplexShape.down ℤ) (b + p) q (b + j) := by
   let B := (boundedSignedBicomplexFunctor b).obj K
   cases p with
   | zero =>
@@ -416,11 +526,14 @@ private theorem d₁_boundedTotalXMap
         intro h
         change (ComplexShape.down ℕ).next 0 + 1 = 0 at h
         omega), zero_comp]
+      simp only [Nat.cast_zero, add_zero]
       have hd : (K.d b (b - 1)).f (q : ℤ) = 0 :=
         (hBelow (b - 1) q (by omega)).eq_of_tgt _ _
-      rw [K.d₁_eq' (ComplexShape.down ℤ)
-        (ComplexShape.down_mk _ _ (sub_add_cancel b 1)) q (b + j),
-        hd, zero_comp, smul_zero]
+      have htotal : K.d₁ (ComplexShape.down ℤ) b q (b + j) = 0 := by
+        rw [K.d₁_eq' (ComplexShape.down ℤ)
+          (ComplexShape.down_mk _ _ (sub_add_cancel b 1)) q (b + j),
+          hd, zero_comp, smul_zero]
+      rw [htotal, comp_zero]
   | succ p =>
       have hNat : (ComplexShape.down ℕ).Rel (p + 1) p :=
         ComplexShape.down_mk _ _ rfl
@@ -430,13 +543,14 @@ private theorem d₁_boundedTotalXMap
       have hz : (b + (p : ℤ)) + (q : ℤ) = b + j := by omega
       rw [B.d₁_eq (ComplexShape.down ℕ) hNat q j hn,
         K.d₁_eq (ComplexShape.down ℤ) hInt q (b + j) hz]
-      change ((1 : ℤˣ) •
-          ((K.d (b + (p + 1 : ℕ)) (b + p)).f q ≫
-            B.ιTotal (ComplexShape.down ℕ) p q j hn)) ≫ boundedTotalXMap K b j =
-        (1 : ℤˣ) • ((K.d (b + (p + 1 : ℕ)) (b + p)).f q ≫
-          K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + j) hz)
+      change ((1 : ℤˣ) • ((B.d (p + 1) p).f q ≫
+          B.ιTotal (ComplexShape.down ℕ) p q j hn)) ≫ boundedTotalXMap K b j =
+        (boundedSignedCellIso K b (p + 1) q).hom ≫
+          ((1 : ℤˣ) • ((K.d (b + (p + 1 : ℕ)) (b + p)).f q ≫
+            K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + j) hz))
       simp only [one_smul]
-      rw [Category.assoc, ι_boundedTotalXMap]
+      rw [Category.assoc, ι_boundedTotalXMap_coordinate,
+        ← Category.assoc, boundedSignedCellIso_horizontal, Category.assoc]
 
 private theorem d₂_boundedTotalXMap
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -445,7 +559,8 @@ private theorem d₂_boundedTotalXMap
     (hpq : p + q = j + 1) :
     ((boundedSignedBicomplexFunctor b).obj K).d₂ (ComplexShape.down ℕ) p q j ≫
         boundedTotalXMap K b j =
-      K.d₂ (ComplexShape.down ℤ) (b + p) q (b + j) := by
+      (boundedSignedCellIso K b p q).hom ≫
+        K.d₂ (ComplexShape.down ℤ) (b + p) q (b + j) := by
   let B := (boundedSignedBicomplexFunctor b).obj K
   cases q with
   | zero =>
@@ -453,11 +568,14 @@ private theorem d₂_boundedTotalXMap
         intro h
         change (ComplexShape.down ℕ).next 0 + 1 = 0 at h
         omega), zero_comp]
+      simp only [Nat.cast_zero]
       have hd : (K.X (b + p)).d 0 (-1) = 0 :=
         (hNeg (b + p) (-1) (by omega)).eq_of_tgt _ _
-      rw [K.d₂_eq' (ComplexShape.down ℤ) (b + p)
-        (ComplexShape.down_mk _ _ (by omega : (-1 : ℤ) + 1 = 0)) (b + j),
-        hd, zero_comp, smul_zero]
+      have htotal : K.d₂ (ComplexShape.down ℤ) (b + p) 0 (b + j) = 0 := by
+        rw [K.d₂_eq' (ComplexShape.down ℤ) (b + p)
+          (ComplexShape.down_mk _ _ (by omega : (-1 : ℤ) + 1 = 0)) (b + j),
+          hd, zero_comp, smul_zero]
+      rw [htotal, comp_zero]
   | succ q =>
       have hNat : (ComplexShape.down ℕ).Rel (q + 1) q :=
         ComplexShape.down_mk _ _ rfl
@@ -467,14 +585,17 @@ private theorem d₂_boundedTotalXMap
       have hz : (b + (p : ℤ)) + (q : ℤ) = b + j := by omega
       rw [B.d₂_eq (ComplexShape.down ℕ) p hNat j hn,
         K.d₂_eq (ComplexShape.down ℤ) (b + p) hInt (b + j) hz]
-      change ((ComplexShape.down ℕ).ε p •
-          (((ComplexShape.down ℤ).ε b • (K.X (b + p)).d (q + 1 : ℕ) q) ≫
-            B.ιTotal (ComplexShape.down ℕ) p q j hn)) ≫ boundedTotalXMap K b j =
-        (ComplexShape.down ℤ).ε (b + p) •
-          ((K.X (b + p)).d (q + 1 : ℕ) q ≫
-            K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + j) hz)
-      rw [Linear.units_smul_comp, Category.assoc, ι_boundedTotalXMap,
-        Linear.units_smul_comp, smul_smul, boundedVerticalSign]
+      change ((ComplexShape.down ℕ).ε p • ((B.X p).d (q + 1) q ≫
+          B.ιTotal (ComplexShape.down ℕ) p q j hn)) ≫ boundedTotalXMap K b j =
+        (boundedSignedCellIso K b p (q + 1)).hom ≫
+          ((ComplexShape.down ℤ).ε (b + p) •
+            ((K.X (b + p)).d (q + 1 : ℕ) q ≫
+              K.ιTotal (ComplexShape.down ℤ) (b + p) q (b + j) hz))
+      rw [Linear.units_smul_comp, Category.assoc, ι_boundedTotalXMap_coordinate,
+        ← Category.assoc, boundedSignedCellIso_vertical]
+      simp only [Category.assoc, Linear.units_smul_comp, Linear.comp_units_smul,
+        smul_smul]
+      rw [boundedVerticalSign]
 
 /-- The explicit finite-support coordinate map commutes with both actual
 total differentials, including the boundary and integer-offset sign. -/
@@ -492,10 +613,11 @@ theorem boundedTotalXMap_comm
   change p + q = i at hpq
   change j + 1 = i at hij
   have h : p + q = j + 1 := by omega
-  rw [← Category.assoc, ι_boundedTotalXMap]
+  rw [← Category.assoc, ι_boundedTotalXMap_coordinate]
   simp only [HomologicalComplex₂.total_d, Preadditive.comp_add,
-    Preadditive.add_comp, ← Category.assoc,
-    HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+    Preadditive.add_comp, Category.assoc,
+    HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂,
+    HomologicalComplex₂.ι_D₁_assoc, HomologicalComplex₂.ι_D₂_assoc]
   rw [d₁_boundedTotalXMap K b j p q hBelow h,
     d₂_boundedTotalXMap K b j p q hNeg h]
 
@@ -554,10 +676,11 @@ theorem boundedTotalXMap_naturality
   apply HomologicalComplex₂.total.hom_ext
   intro p q hpq
   change p + q = n at hpq
-  rw [← Category.assoc, ι_boundedTotalXMap, HomologicalComplex₂.ιTotal_map]
+  rw [← Category.assoc, ι_boundedTotalXMap_coordinate, Category.assoc,
+    HomologicalComplex₂.ιTotal_map]
   rw [← Category.assoc, HomologicalComplex₂.ιTotal_map,
-    Category.assoc, ι_boundedTotalXMap]
-  rfl
+    Category.assoc, ι_boundedTotalXMap_coordinate]
+  rw [← Category.assoc, boundedSignedCellIso_naturality, Category.assoc]
 
 theorem boundedTotalRestrictionIso_hom_f
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -649,10 +772,7 @@ theorem resolutionZeroTarget_cell_isZero_below_bound (A : ChainComplex C ℤ) (b
     IsZero (((resolutionZeroTarget A).X p).X q) := by
   by_cases hq : q = 0
   · subst q
-    rw [IsZero.iff_id_eq_zero]
-    apply (cancel_mono ((resolutionZeroRowIso A).hom.f p)).1
-    rw [Category.id_comp, zero_comp]
-    exact (hA p hp).eq_of_tgt _ _
+    exact IsZero.of_iso (hA p hp) (resolutionZeroCellIso A p)
   · exact resolutionZeroTarget_cell_isZero A p q hq
 
 /-- The actual CE bicomplex augmentation induces a quasi-isomorphism of the
@@ -672,14 +792,22 @@ theorem quasiIso_totalMap_augmentationBicomplexMap
   let _ : QuasiIso
       (HomologicalComplex₂.total.map (Q.boundedSignedAugmentationMap b)
         (ComplexShape.down ℕ)) := Q.quasiIso_totalMap_boundedSignedAugmentation b
-  let _ : QuasiIso (HomologicalComplex.extendMap
+  let f := HomologicalComplex.extendMap
       (HomologicalComplex₂.total.map (Q.boundedSignedAugmentationMap b)
-        (ComplexShape.down ℕ)) (ComplexShape.embeddingDownNatToIntShift b)) := inferInstance
+        (ComplexShape.down ℕ)) (ComplexShape.embeddingDownNatToIntShift b)
+  let _ : QuasiIso f := by
+    change QuasiIso (HomologicalComplex.extendMap
+      (HomologicalComplex₂.total.map (Q.boundedSignedAugmentationMap b)
+        (ComplexShape.down ℕ)) (ComplexShape.embeddingDownNatToIntShift b))
+    infer_instance
   have h : QuasiIso
       ((boundedTotalIso Q.bicomplex b hKBelow hKNeg).hom ≫
         HomologicalComplex₂.total.map Q.augmentationBicomplexMap (ComplexShape.down ℤ)) := by
     rw [← boundedTotalIso_hom_naturality
       Q.augmentationBicomplexMap b hKBelow hKNeg hLBelow hLNeg]
+    change QuasiIso (f ≫ (boundedTotalIso (resolutionZeroTarget A) b hLBelow hLNeg).hom)
+    let _ : QuasiIso (boundedTotalIso (resolutionZeroTarget A) b hLBelow hLNeg).hom :=
+      quasiIso_of_isIso _
     infer_instance
   let _ : QuasiIso
       ((boundedTotalIso Q.bicomplex b hKBelow hKNeg).hom ≫
@@ -699,7 +827,7 @@ def resolutionZeroTotalAugmentation (A : ChainComplex C ℤ)
 private def resolutionZeroTotalInverse (A : ChainComplex C ℤ)
     [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)] (n : ℤ) :
     A.X n ⟶ ((resolutionZeroTarget A).total (ComplexShape.down ℤ)).X n :=
-  (resolutionZeroRowIso A).inv.f n ≫
+  (resolutionZeroCellIso A n).inv ≫
     (resolutionZeroTarget A).ιTotal (ComplexShape.down ℤ) n 0 n
       (by change n + 0 = n; exact add_zero n)
 
@@ -709,13 +837,13 @@ private theorem resolutionZeroTotalInverse_comp_augmentation (A : ChainComplex C
       𝟙 (A.X n) := by
   unfold resolutionZeroTotalInverse
   rw [Category.assoc]
-  change (resolutionZeroRowIso A).inv.f n ≫
+  change (resolutionZeroCellIso A n).inv ≫
       ((resolutionZeroTarget A).ιTotal (ComplexShape.down ℤ) n 0 n _ ≫
         (resolutionZeroTarget A).totalAugmentationComponentDownInt
           A (resolutionZeroRowIso A).hom n) = 𝟙 (A.X n)
   rw [(resolutionZeroTarget A).ι_totalAugmentationComponentDownInt_zero]
-  simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
-    HomologicalComplex.congr_hom (resolutionZeroRowIso A).inv_hom_id n
+  change (resolutionZeroCellIso A n).inv ≫ (resolutionZeroCellIso A n).hom = 𝟙 _
+  exact (resolutionZeroCellIso A n).inv_hom_id
 
 private theorem resolutionZeroTotalAugmentation_comp_inverse (A : ChainComplex C ℤ)
     [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)] (n : ℤ) :
@@ -734,10 +862,10 @@ private theorem resolutionZeroTotalAugmentation_comp_inverse (A : ChainComplex C
     rw [← Category.assoc,
       (resolutionZeroTarget A).ι_totalAugmentationComponentDownInt_zero]
     unfold resolutionZeroTotalInverse
-    rw [← Category.assoc]
-    have h := HomologicalComplex.congr_hom (resolutionZeroRowIso A).hom_inv_id n
-    simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at h
-    rw [h, Category.id_comp, Category.comp_id]
+    change (resolutionZeroCellIso A n).hom ≫
+        (resolutionZeroCellIso A n).inv ≫
+          (resolutionZeroTarget A).ιTotal (ComplexShape.down ℤ) n 0 n _ = _
+    rw [Iso.hom_inv_id_assoc, Category.comp_id]
   · exact (resolutionZeroTarget_cell_isZero A p q hq).eq_of_src _ _
 
 /-- The native total of the target concentrated in resolution degree zero
@@ -779,6 +907,7 @@ theorem quasiIso_totalAugmentation_of_termwise_bound
     (ComplexShape.down ℤ)) := Q.quasiIso_totalMap_augmentationBicomplexMap b hA
   let _ : IsIso (resolutionZeroTotalAugmentation A) :=
     isIso_resolutionZeroTotalAugmentation A
+  let _ : QuasiIso (resolutionZeroTotalAugmentation A) := quasiIso_of_isIso _
   infer_instance
 
 /-- Explicit finite diagonal support in the original integer coordinates. -/
