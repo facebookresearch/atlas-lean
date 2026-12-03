@@ -11,7 +11,7 @@ The ratio $\frac{N - \mathrm{df} + 1/2}{\mathrm{df} + 1/2}$ is below $1$ exactly
 
 ## Depends on
 
-- [Binary independence model and BM25 term weighting](binary-independence-model-and-bm25-term-weighting.md)
+- [Rsj](rsj.md)
 
 ## Sources
 
