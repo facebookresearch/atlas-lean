@@ -111,8 +111,10 @@ private theorem drawEdge_mem {edges : List (V × V)} {h : 0 < edges.length} {e :
   exact List.get_mem _ _
 
 /-- Given a maximum number of steps `fuel` and a state, contract one uniformly chosen edge
-occurrence per step, stopping early if no edges remain. The second component of each outcome
-maps the input vertices to their final super-vertices. -/
+occurrence per step, stopping early if no edges remain. For any input state, the second
+component of each outcome is the composition of the endpoint renamings in contraction order,
+or the identity if no step occurs. For a valid input state, this map sends each vertex in the
+input vertex list to its surviving super-vertex in the output state. -/
 noncomputable def contractSteps : ℕ → State V → PMF (State V × (V → V))
   | 0, st => PMF.pure (st, id)
   | fuel + 1, st =>
