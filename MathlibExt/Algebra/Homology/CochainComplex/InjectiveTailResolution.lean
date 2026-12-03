@@ -10,6 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean` (Mathlib):
+https://github.com/leanprover-community/mathlib4
+Revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Jujian Zhang, Kim Morrison
