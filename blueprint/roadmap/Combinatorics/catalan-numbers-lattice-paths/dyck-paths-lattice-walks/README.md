@@ -4,6 +4,7 @@ Statistics on Dyck paths (peaks, valleys, marked steps, subwords) and their vari
 
 - [Generalized Delannoy numbers](generalized-delannoy-numbers/README.md)
 - [Gessel words](gessel-words/README.md)
+- [Histoires d'Hermite](histoires-d-hermite/README.md)
 - [k-box paths and skew Dyck paths](k-box-paths-and-skew-dyck-paths/README.md)
 - [Marked Dyck paths](marked-dyck-paths/README.md)
 - [Peak descents of Dyck paths](peak-descents-of-dyck-paths/README.md)
