@@ -137,24 +137,22 @@ private abbrev Z : C := ModuleCat.of ℤ ℤ
 nonidentity construction before the independent universe lift. -/
 private def doubleFunctor : C ⥤ C where
   obj M := ModuleCat.of ℤ (M × M)
-  map f := ModuleCat.ofHom (f.hom.prodMap f.hom)
+  map {M N} f := ModuleCat.ofHom (R := ℤ) (X := M × M) (Y := N × N)
+    (f.hom.prodMap f.hom)
   map_id M := by
     apply ModuleCat.hom_injective
-    change (LinearMap.id : M →ₗ[ℤ] M).prodMap (LinearMap.id : M →ₗ[ℤ] M) =
-      (LinearMap.id : M × M →ₗ[ℤ] M × M)
-    exact LinearMap.prodMap_id
+    simp only [ModuleCat.hom_ofHom, ModuleCat.hom_id]
+    exact LinearMap.prodMap_id (R := ℤ) (M := M) (M₂ := M)
   map_comp f g := by
     apply ModuleCat.hom_injective
-    change (g.hom.comp f.hom).prodMap (g.hom.comp f.hom) =
-      (g.hom.prodMap g.hom).comp (f.hom.prodMap f.hom)
+    simp only [ModuleCat.hom_ofHom, ModuleCat.hom_comp]
     exact (LinearMap.prodMap_comp f.hom g.hom f.hom g.hom).symm
 
 private instance instDoubleFunctorPreservesZero : doubleFunctor.PreservesZeroMorphisms where
   map_zero M N := by
     apply ModuleCat.hom_injective
-    change (0 : M →ₗ[ℤ] N).prodMap (0 : M →ₗ[ℤ] N) =
-      (0 : M × M →ₗ[ℤ] N × N)
-    exact LinearMap.prodMap_zero
+    simp only [doubleFunctor, ModuleCat.hom_ofHom, ModuleCat.hom_zero]
+    exact LinearMap.prodMap_zero (R := ℤ) (M := M) (M₂ := M) (M₃ := N) (M₄ := N)
 
 private abbrev F : C ⥤ D := doubleFunctor ⋙ ModuleCat.uliftFunctor.{1, 0} ℤ
 private abbrev V : D := F.obj Z
