@@ -1,0 +1,180 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.PopulationGenetics.Coalescent.FMatrix
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+
+/-!
+# The cherry count of an unordered ranked binary tree
+
+An internal vertex is a cherry if its two children are leaves. In a ranked history it creates
+exactly one block of size two. The block may persist for several ranks: we count distinct
+blocks, not the number of partitions in which they occur. Relabeling leaves preserves the
+count, so it descends to the existing quotient of histories by leaf permutations.
+
+Disanto and Wiehe, *Exact enumeration of cherries and pitchforks in ranked trees under the
+coalescent model*, §2.1 and Proposition 2, [arXiv:1112.1295v3](https://arxiv.org/abs/1112.1295v3).
+-/
+
+@[expose] public section
+
+namespace MathlibExt.Biology.PopulationGenetics.Coalescent
+
+open Finset
+open scoped Pointwise
+
+/-- The two-leaf blocks occurring at any rank, with persistent blocks included only once. -/
+def twoBlocks {n : ℕ} : List (Finset (Finset (Fin n))) → Finset (Finset (Fin n))
+  | [] => ∅
+  | S :: Ss => S.filter (fun B => B.card = 2) ∪ twoBlocks Ss
+
+private theorem twoBlocks_relabel {n : ℕ} (σ : Equiv.Perm (Fin n))
+    (Ss : List (Finset (Finset (Fin n)))) :
+    twoBlocks (Ss.map (σ • ·)) = σ • twoBlocks Ss := by
+  induction Ss with
+  | nil => simp [twoBlocks]
+  | cons S Ss ih =>
+    simp only [List.map_cons, twoBlocks, ih, Finset.smul_finset_union]
+    congr 1
+    ext B
+    simp only [Finset.mem_filter, Finset.mem_smul_finset]
+    constructor
+    · rintro ⟨⟨A, hA, rfl⟩, hc⟩
+      exact ⟨A, ⟨hA, (Finset.card_smul_finset σ A).symm.trans hc⟩, rfl⟩
+    · rintro ⟨A, ⟨hA, hc⟩, rfl⟩
+      exact ⟨⟨A, hA, rfl⟩, (Finset.card_smul_finset σ A).trans hc⟩
+
+/-- The number of cherries of an unordered ranked shape with one sampling event. -/
+def RankedTreeShape.cherries {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
+  Quotient.lift (fun h : LabeledRankedHistory n 1 => (twoBlocks h.lineages).card)
+    (by
+      rintro h h' ⟨σ, e⟩
+      rw [← e, twoBlocks_relabel, Finset.card_smul_finset]) t
+
+/-- The cherry count of a labeled history, computed without choosing a quotient representative. -/
+def RankedHistory.cherries {n : ℕ} (h : RankedHistory n) : ℕ :=
+  (twoBlocks (partitionsOf h)).card
+
+@[simp] theorem RankedHistory.cherries_rankedTreeShape {m : ℕ} (h : RankedHistory (m + 1)) :
+    h.rankedTreeShape.cherries = h.cherries := rfl
+
+namespace RankedTreeCherries
+
+/-- The mass of a cherry-count fiber, as a fraction of the equiprobable labeled histories.
+This is not the fraction of unlabeled shapes having that count. -/
+def mass (n k : ℕ) : ℚ :=
+  ((Finset.univ.filter (fun h : RankedHistory n => h.cherries = k)).card : ℚ) /
+    Fintype.card (RankedHistory n)
+
+/-- Each fiber has exactly its counted mass under the random-joining measure. -/
+theorem randomJoining_cherries (n k : ℕ) :
+    ((randomJoining n) {h | RankedHistory.cherries h = k}).toReal = (mass n k : ℝ) := by
+  let s := Finset.univ.filter (fun h : RankedHistory n => h.cherries = k)
+  have hs : (s : Set (RankedHistory n)) = {h | RankedHistory.cherries h = k} := by
+    ext h
+    simp [s]
+  rw [← hs, ← MeasureTheory.sum_measure_singleton]
+  simp_rw [randomJoining_singleton_eq_inv, ← card_rankedHistory]
+  simp [mass, s, div_eq_mul_inv, ENNReal.toReal_mul, ENNReal.toReal_inv]
+
+/-- The probability generating polynomial of the number of cherries at a fixed leaf size. -/
+noncomputable def pgf (n : ℕ) : Polynomial ℚ :=
+  ∑ h : RankedHistory n, Polynomial.monomial h.cherries (1 / (Fintype.card (RankedHistory n) : ℚ))
+
+/-- Coefficient extraction from the fixed-size polynomial recovers the cherry-count marginal. -/
+theorem coeff_pgf (n k : ℕ) : (pgf n).coeff k = mass n k := by
+  simp only [pgf, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply]
+  simp [mass, Finset.sum_ite, div_eq_mul_inv]
+
+/-- Substituting one for the cherry marker gives total mass one at each leaf size. -/
+theorem pgf_eval_one (n : ℕ) : (pgf n).eval 1 = 1 := by
+  classical
+  let : Nonempty (RankedHistory n) := ⟨fun _ => Classical.ofNonempty⟩
+  have hc : (Fintype.card (RankedHistory n) : ℚ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  simp only [pgf, Polynomial.eval_finsetSum, Polynomial.eval_monomial, one_pow, mul_one,
+    Finset.sum_const, Finset.card_univ, nsmul_eq_mul, one_div]
+  exact mul_inv_cancel₀ hc
+
+/-- The ordinary series in leaf size with cherry-count polynomials as coefficients. The
+one-leaf tree is not a term in Disanto and Wiehe's series. -/
+noncomputable def series : PowerSeries (Polynomial ℚ) :=
+  PowerSeries.mk fun n => if 2 ≤ n then pgf n else 0
+
+/-- For `n ≥ 2`, the bivariate coefficient counts cherries under random joining. -/
+theorem coeff_series (n k : ℕ) (hn : 2 ≤ n) :
+    ((PowerSeries.coeff n series).coeff k : ℝ) =
+      ((randomJoining n) {h | RankedHistory.cherries h = k}).toReal := by
+  rw [series, PowerSeries.coeff_mk, ite_eq_left hn, coeff_pgf, randomJoining_cherries]
+
+/-- For two independent uniform histories, count pairs with identical **shapes**, not just
+identical cherry counts. Equality of their F matrices detects identity including all ranks. -/
+def coincidence (n : ℕ) : ℚ :=
+  let pairs := Finset.univ.filter (fun p : RankedHistory n × RankedHistory n =>
+    p.1.fMatrix = p.2.fMatrix)
+  (pairs.card : ℚ) / (Fintype.card (RankedHistory n) : ℚ) ^ 2
+
+/-- The finite pair count for positive sizes is the probability that the two quotient shapes
+coincide under independent random joining. -/
+theorem randomJoining_coincidence (m : ℕ) :
+    (((randomJoining (m + 1)).prod (randomJoining (m + 1)))
+      {p : RankedHistory (m + 1) × RankedHistory (m + 1) |
+        p.1.rankedTreeShape = p.2.rankedTreeShape}).toReal = (coincidence (m + 1) : ℝ) := by
+  let s := Finset.univ.filter (fun p : RankedHistory (m + 1) × RankedHistory (m + 1) =>
+    p.1.fMatrix = p.2.fMatrix)
+  have hs : (s : Set (RankedHistory (m + 1) × RankedHistory (m + 1))) =
+      {p | p.1.rankedTreeShape = p.2.rankedTreeShape} := by
+    ext p
+    simp only [s, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
+    exact (RankedHistory.fMatrix_eq_fMatrix_iff p.1 p.2).trans
+      (RankedHistory.rankedTreeShape_eq_iff p.1 p.2).symm
+  rw [← hs, ← MeasureTheory.sum_measure_singleton]
+  have hpair (p : RankedHistory (m + 1) × RankedHistory (m + 1)) :
+      ((randomJoining (m + 1)).prod (randomJoining (m + 1))) {p} =
+        ((Fintype.card (RankedHistory (m + 1)) : ENNReal)⁻¹) ^ 2 := by
+    obtain ⟨a, b⟩ := p
+    rw [← Set.singleton_prod_singleton, MeasureTheory.Measure.prod_prod,
+      randomJoining_singleton_eq_inv, randomJoining_singleton_eq_inv, ← card_rankedHistory, pow_two]
+  simp_rw [hpair]
+  simp [coincidence, s, div_eq_mul_inv, ENNReal.toReal_mul, ENNReal.toReal_inv]
+
+open Classical in
+/-- The probability of identical independent draws is the sum of **squared shape masses**
+(Disanto and Wiehe, proof of Proposition 1). The finite image removes duplicate representatives
+before summing. -/
+theorem coincidence_eq_sum_sq (m : ℕ) :
+    ENNReal.ofReal (coincidence (m + 1) : ℝ) =
+      ∑ t ∈ (Finset.univ.image fun h : RankedHistory (m + 1) => h.rankedTreeShape :
+        Finset (RankedTreeShape (m + 1) 1)),
+        ((randomJoining (m + 1)) {h : RankedHistory (m + 1) | h.rankedTreeShape = t}) ^ 2 := by
+  classical
+  let S := Finset.univ.image (fun h : RankedHistory (m + 1) => h.rankedTreeShape)
+  let fiber (t : RankedTreeShape (m + 1) 1) := {h : RankedHistory (m + 1) | h.rankedTreeShape = t}
+  have he : {p : RankedHistory (m + 1) × RankedHistory (m + 1) |
+      p.1.rankedTreeShape = p.2.rankedTreeShape} = ⋃ t ∈ S, fiber t ×ˢ fiber t := by
+    ext p
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_prod, exists_prop, fiber]
+    constructor
+    · intro h
+      exact ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ p.1), rfl, h.symm⟩
+    · rintro ⟨t, -, ht, ht'⟩
+      exact ht.trans ht'.symm
+  have hd : (S : Set _).PairwiseDisjoint (fun t => fiber t ×ˢ fiber t) := by
+    intro a _ b _ hab
+    refine Set.disjoint_left.mpr fun p ha hb => hab ?_
+    exact ha.1.symm.trans hb.1
+  rw [← randomJoining_coincidence, ENNReal.ofReal_toReal (MeasureTheory.measure_ne_top _ _),
+    he, MeasureTheory.measure_biUnion_finset hd (fun _ _ => (Set.toFinite _).measurableSet)]
+  simp only [MeasureTheory.Measure.prod_prod, pow_two, fiber, S]
+
+end RankedTreeCherries
+
+end MathlibExt.Biology.PopulationGenetics.Coalescent
