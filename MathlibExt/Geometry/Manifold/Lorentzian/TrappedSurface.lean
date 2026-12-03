@@ -15,9 +15,10 @@ public import Mathlib.Topology.Maps.Basic
 # Spacelike surfaces and trapped surfaces
 
 For a smooth map `ι : N → M` from a surface into a spacetime we define spacelike immersions,
-future-directed null normals, the null expansion `θ_k` along a null normal, and closed trapped
-surfaces: compact spacelike surfaces both of whose future null expansions are negative at every
-point. References: R. Penrose, *Gravitational collapse and space-time singularities*,
+future-directed null normals, null expansion and closed trapped surfaces. A closed trapped surface
+has negative expansion in every future null normal direction at every point.
+
+References: R. Penrose, *Gravitational collapse and space-time singularities*,
 Phys. Rev. Lett. 14 (1965) 57; Witten, arXiv:1901.03928, §5.5; J. Senovilla and D. Garfinkle,
 *The 1965 Penrose singularity theorem*, arXiv:1410.5226, §4.2;
 G. Galloway and J. Senovilla, *Singularity theorems based on trapped submanifolds of arbitrary
@@ -147,8 +148,9 @@ def IsFutureTrappedAt (ι : N → M) (y : N) : Prop :=
 
 /-- **Closed trapped surfaces.** A map $\iota : N \to M$ into a spacetime is a closed trapped
 surface when $N$ is a nonempty compact manifold without boundary modelled on a two-dimensional
-space, $\iota$ is a spacelike immersion and a topological embedding, and $\iota$ is future
-trapped at every point: both future-directed null expansions are negative everywhere.
+space, $\iota$ is a spacelike immersion and a topological embedding, and at every point it is
+future trapped: a future-directed null normal exists, and the expansion is negative in every
+future null normal direction (both such directions in four-dimensional spacetime).
 Source: Penrose, Phys. Rev. Lett. 14 (1965) 57; Witten, arXiv:1901.03928, §5.5;
 Senovilla-Garfinkle, arXiv:1410.5226, §4.2. -/
 def IsClosedTrappedSurface (ι : N → M) : Prop :=

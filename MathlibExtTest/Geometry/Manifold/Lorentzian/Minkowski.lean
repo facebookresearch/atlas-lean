@@ -23,10 +23,10 @@ public import MathlibExt.Geometry.Manifold.Riemannian.LeviCivitaVectorSpace
 
 Non-vacuity tests for `MathlibExt.Geometry.Manifold.Lorentzian`: four-dimensional Minkowski space
 `ℝ^{1,3}`, with metric `η = -dx₀² + dx₁² + dx₂² + dx₃²`, its flat connection and the time
-orientation `∂₀`, is a `Spacetime`; it satisfies the null convergence condition; it has future
-null vectors; it is future null geodesically complete (straight lines are geodesics), so the
-conclusion of `Lorentzian.PenroseSingularityClaim` is not automatic; straight timelike lines are
-inextendible future-directed timelike curves, so the empty set is not a Cauchy hypersurface.
+orientation `∂₀`, is a `Spacetime` satisfying null convergence. It has future null vectors, and
+every such initial velocity extends along a straight geodesic for all future affine parameters.
+Thus the incompleteness conclusion of Penrose's theorem is not automatic. Straight timelike lines
+are inextendible future-directed timelike curves, so the empty set is not a Cauchy hypersurface.
 -/
 
 @[expose] public section
@@ -216,8 +216,8 @@ theorem isGeodesicVelocityCurveOn_line (p v : F) (s : Set ℝ) :
     refine ((η v).hasFDerivAt.comp_hasDerivAt t hcomp).hasDerivWithinAt.congr_deriv ?_
     exact congrArg (fun z : F ↦ η v z) hcov.symm
 
-/-- **Minkowski space is future null geodesically complete.** Hence the conclusion of
-`Lorentzian.PenroseSingularityClaim` does not hold in every spacetime. -/
+/-- **Minkowski space is future null geodesically complete.** For each future null initial
+velocity, the corresponding straight line is a geodesic on all future affine parameters. -/
 theorem not_minkowski_isFutureNullGeodesicallyIncomplete :
     ¬ minkowski.IsFutureNullGeodesicallyIncomplete := by
   rintro ⟨p, v, -, h⟩
