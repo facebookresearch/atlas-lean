@@ -92,7 +92,7 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2IntervalIso_naturality
     Hom.spectralSequencePageMap, Hom.pageMap] using
     Hom.pageMapComponent_spectralSequenceFirstPageXIso_hom
       (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f) coreE₂Cohomological
-      (p, q) q (q + 1) (by simp) (by simp)
+      (p, q) q (q + 1) (by simp) (by rfl)
       (p + q - 1) (p + q) (p + q + 1) rfl (by omega) rfl
 
 /-- The natural functor calculation from the length-one truncation to the
@@ -128,11 +128,18 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2Iso_naturality
       (F.rightDerivedFunctorPlusSpectralSequenceE2Iso L p q).hom =
     (F.rightDerivedFunctorPlusSpectralSequenceE2Iso K p q).hom ≫
       (F.rightDerived p).map ((DerivedCategory.Plus.homologyFunctor C q).map f) := by
+  have hnat :
+      (DerivedCategory.Plus.homologyFunctor D (p + q : ℤ)).map
+          (F.rightDerivedFunctorPlus.map
+            ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).map f)) ≫
+        ((F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).app L).hom =
+      ((F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).app K).hom ≫
+        (F.rightDerived p).map ((DerivedCategory.Plus.homologyFunctor C q).map f) := by
+    simpa only [Functor.comp_map] using
+      (F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).hom.naturality f
   dsimp only [rightDerivedFunctorPlusSpectralSequenceE2Iso, Iso.trans_hom]
   rw [← Category.assoc,
     F.rightDerivedFunctorPlusSpectralSequenceE2IntervalIso_naturality f p q,
-    Category.assoc,
-    (F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).hom.naturality f,
-    ← Category.assoc]
+    Category.assoc, hnat, ← Category.assoc]
 
 end CategoryTheory.Functor

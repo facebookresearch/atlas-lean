@@ -103,7 +103,7 @@ theorem inversePageOfIncomingZero_naturality (φ : S ⟶ T) (r r' : ℤ) (i : κ
   rw [S.homologyπ_iso_inversePageOfIncomingZero_assoc r r' i hrr' hr hinS,
     ← φ.comm_assoc r r' i hrr' hr,
     HomologicalComplex.homologyπ_naturality_assoc,
-    T.homologyπ_iso_inversePageOfIncomingZero_assoc r r' i hrr' hr hinT]
+    T.homologyπ_iso_inversePageOfIncomingZero r r' i hrr' hr hinT]
   exact (HomologicalComplex.cyclesMap_i (φ.hom r hr) i).symm
 
 variable (S)
