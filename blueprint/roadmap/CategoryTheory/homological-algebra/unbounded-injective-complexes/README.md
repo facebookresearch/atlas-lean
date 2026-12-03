@@ -13,4 +13,3 @@ The statements below develop unbounded injective complexes.
 
 - [Grothendieck abelian categories](grothendieck-abelian-category.md)
 - [Quasi-isomorphisms of homological complexes](quasi-isomorphism-of-complexes.md)
-- [Termwise-injective comparison for a K-injective complex](termwise-injective-k-injective-comparison.md)
