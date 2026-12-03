@@ -66886,6 +66886,8 @@
 "MathlibExt.Analysis.DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted.determinantalTrilinearBound": "c9cddba932f6eaad",
 "MathlibExt.Analysis.DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted.determinantalTrilinearBound_holds": "c667ce02f5731efa",
 "MathlibExt.Analysis.DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted.truncatedDeterminantalForm": "613d0bd8824b21d6",
+"MathlibExt.Analysis.DifferentialDynamicLogicSemanticsWanted.IsEvolutionFlow": "be5006256f20eeae",
+"MathlibExt.Analysis.DifferentialDynamicLogicSemanticsWanted.differential_dynamic_logic_semantics": "f0e833246e33cd3c",
 "MathlibExt.Analysis.DilatedMultiplesPositiveMeasureErdosProblem1197Wanted.dilatedMultiplesEventuallyHit": "25120a7c9b6f5875",
 "MathlibExt.Analysis.DilatedMultiplesPositiveMeasureErdosProblem1197Wanted.dilatedMultiplesEventuallyHit_refuted": "08d3b860539d10df",
 "MathlibExt.Analysis.DirichletEigenvaluesWanted.Analysis.ODE.dirichlet_eigenvalues_eq_nat_sq": "ef1adfc322a30ca1",
