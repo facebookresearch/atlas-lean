@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""check_copyright.py --all in a sparse checkout, run in tiny throwaway repositories.
+
+Each test builds its own git repository under a temporary directory and runs the script there with a
+rebuilt environment: its own HOME, TMPDIR and git configuration files, no system or global git
+configuration, no remotes and no templates, and network tools on PATH that fail and are checked
+unused. The real repository is never scanned.
+
+Run with: python3 -m unittest discover -s scripts -p test_check_copyright_sparse.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent / "check_copyright.py"
+GIT_BIN = shutil.which("git")
+GIT = ["git", "--no-lazy-fetch", "-c", "protocol.allow=never", "-c", "core.hooksPath=/dev/null",
+       "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false"]
+BODY = "import Mathlib\n\ndef x : Nat := 1\n"
+APACHE = "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0.\n-/\n"
+NETWORK = ("curl", "wget", "ssh", "scp", "nc")
+
+
+def load_script():
+    spec = importlib.util.spec_from_file_location("check_copyright", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+CC = load_script()
+META = CC.META + "\n" + BODY
+
+
+@unittest.skipUnless(GIT_BIN, "needs git")
+class SparseCopyrightTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="test-copyright-sparse-")).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.bin = self.tmp / "bin"
+        for name in ("bin", "home", "tmp", "gh"):
+            (self.tmp / name).mkdir()
+        (self.bin / "git").symlink_to(GIT_BIN)
+        self.network_log = self.tmp / "network.log"
+        for name in NETWORK:
+            stub = self.bin / name
+            stub.write_text(f"#!/bin/sh\necho \"$0 $*\" >> {self.network_log}\nexit 97\n")
+            stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
+        (self.tmp / "gitconfig").write_text("")
+        self.env = {
+            "PATH": f"{self.bin}:/usr/bin:/bin",
+            "HOME": str(self.tmp / "home"),
+            "TMPDIR": str(self.tmp / "tmp"),
+            "GH_CONFIG_DIR": str(self.tmp / "gh"),
+            "LC_ALL": "C",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": str(self.tmp / "gitconfig"),
+            "GIT_CEILING_DIRECTORIES": str(self.tmp),
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
+        }
+        self.repo = self.tmp / "repo"
+        self.repo.mkdir()
+        self.git("init", "-q", "--template=")
+        self.assertEqual(self.git("remote"), "")
+
+    def tearDown(self) -> None:
+        self.assertFalse(self.network_log.exists(), "a network tool was called")
+
+    def git(self, *args: str, input: bytes | None = None) -> str:
+        done = subprocess.run(GIT + list(args), cwd=self.repo, env=self.env, input=input,
+                              capture_output=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr.decode())
+        return done.stdout.decode().strip()
+
+    def write(self, path: str, text: str) -> None:
+        target = self.repo / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+
+    def commit(self, files: dict[str, str]) -> None:
+        for path, text in files.items():
+            self.write(path, text)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "base")
+
+    def hide(self, *paths: str) -> None:
+        """Leave `paths` out of the working tree as skip-worktree entries."""
+        self.git("update-index", "--skip-worktree", "--", *paths)
+        for path in paths:
+            (self.repo / path).unlink()
+
+    def check(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.repo, env=self.env,
+                              capture_output=True, text=True, timeout=60)
+
+    def index_digest(self) -> str:
+        return hashlib.sha256((self.repo / ".git" / "index").read_bytes()).hexdigest()
+
+    def test_plain_repository_output_is_unchanged(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": APACHE + "\n" + BODY})
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout, "ok [copyright]: 2 file(s) checked.\n")
+
+    def test_sparse_checkout_reads_left_out_files_from_index(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META, "B/c.lean": APACHE + "\n" + BODY})
+        self.git("sparse-checkout", "set", "--no-cone", "/*", "!/B/")
+        self.assertFalse((self.repo / "B").exists())
+        self.assertIn("S B/b.lean", self.git("ls-files", "-t"))
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout,
+                         "ok [copyright]: 3 file(s) checked (2 skip-worktree file(s) read from the index).\n")
+
+    def test_visible_bad_header_fails_although_index_is_good(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META})
+        self.hide("B/b.lean")
+        self.write("A/a.lean", BODY)
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL [copyright]: A/a.lean: missing copyright header\n", done.stderr)
+        self.assertIn("note [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).",
+                      done.stderr)
+
+    def test_hidden_bad_header_fails_from_index(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": "/-! module doc -/\n" + BODY})
+        self.hide("B/b.lean")
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL [copyright]: B/b.lean: missing copyright header (skip-worktree, read from the index)",
+                      done.stderr)
+
+    def test_hidden_altered_meta_header_fails(self) -> None:
+        altered = CC.META.replace("All rights reserved.\n", "") + "\n" + BODY
+        self.commit({"B/b.lean": altered})
+        self.hide("B/b.lean")
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/b.lean: Meta copyright header differs from the standard text", done.stderr)
+
+    def test_present_skip_worktree_file_is_read_from_working_tree(self) -> None:
+        self.commit({"B/b.lean": META, "B/c.lean": BODY})
+        self.git("update-index", "--skip-worktree", "--", "B/b.lean", "B/c.lean")
+        self.write("B/b.lean", BODY)   # bad on disk, good in the index
+        self.write("B/c.lean", META)   # good on disk, bad in the index
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL [copyright]: B/b.lean: missing copyright header\n", done.stderr)
+        self.assertNotIn("B/c.lean", done.stderr)
+        self.assertNotIn("read from the index", done.stderr)
+
+    def test_missing_ordinary_tracked_file_fails(self) -> None:
+        self.commit({"A/a.lean": META, "A/gone.lean": META})
+        (self.repo / "A" / "gone.lean").unlink()
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL [copyright]: A/gone.lean: tracked file is missing from the working tree", done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_fix_never_writes_left_out_file_or_index(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": BODY, "B/c.lean": APACHE + "\n" + BODY})
+        self.hide("B/b.lean", "B/c.lean")
+        self.write("A/new.lean", BODY)
+        self.git("add", "A/new.lean")
+        before = self.index_digest()
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/b.lean: missing copyright header (skip-worktree, read from the index)", done.stderr)
+        self.assertFalse((self.repo / "B" / "b.lean").exists())
+        self.assertFalse((self.repo / "B" / "c.lean").exists())
+        self.assertEqual(self.index_digest(), before)
+        self.assertTrue((self.repo / "A" / "new.lean").read_text().startswith(CC.META))
+        self.assertEqual(self.git("show", ":B/c.lean"), (APACHE + "\n" + BODY).strip())
+
+    def test_third_party_header_is_kept_by_fix(self) -> None:
+        self.commit({"A/apache.lean": APACHE + "\n" + BODY})
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual((self.repo / "A" / "apache.lean").read_text(), APACHE + "\n" + BODY)
+
+    def test_symlink_and_gitlink_entries_fail(self) -> None:
+        self.commit({"A/a.lean": META})
+        blob = self.git("hash-object", "-w", "--stdin", input=b"A/a.lean")
+        head = self.git("rev-parse", "HEAD")
+        self.git("update-index", "--add", "--cacheinfo", f"120000,{blob},B/link.lean")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{head},B/sub.lean")
+        self.git("update-index", "--skip-worktree", "--", "B/link.lean", "B/sub.lean")
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/link.lean: skip-worktree entry is not a regular file (mode 120000)", done.stderr)
+        self.assertIn("B/sub.lean: skip-worktree entry is not a regular file (mode 160000)", done.stderr)
+
+    def test_unmerged_missing_entry_fails(self) -> None:
+        self.commit({"A/a.lean": META})
+        blob = self.git("hash-object", "-w", "--stdin", input=META.encode())
+        info = "".join(f"100644 {blob} {stage}\tB/u.lean\n" for stage in (1, 2, 3))
+        self.git("update-index", "--index-info", input=info.encode())
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL [copyright]: B/u.lean:", done.stderr)
+        self.assertNotIn("read from the index", done.stderr)
+
+    def test_missing_blob_fails_without_fetch(self) -> None:
+        self.commit({"A/a.lean": META})
+        blob = self.git("hash-object", "-w", "--stdin", input=b"-- lost\n")
+        self.git("update-index", "--add", "--cacheinfo", f"100644,{blob},B/lost.lean")
+        self.git("update-index", "--skip-worktree", "--", "B/lost.lean")
+        (self.repo / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/lost.lean: cannot be read from the index (skip-worktree, read from the index)",
+                      done.stderr)
+
+    def test_unreadable_index_fails_cleanly(self) -> None:
+        self.commit({"A/a.lean": META})
+        (self.repo / ".git" / "index").write_bytes(b"not an index\n")
+        done = self.check("--all")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("FAIL [copyright]: git ls-files failed", done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_index_problem_rejects_unsafe_entries(self) -> None:
+        oid = "a" * 40
+        good = [["S", "100644", oid, "0"]]
+        self.assertIsNone(CC.index_problem("B/b.lean", good))
+        self.assertIsNone(CC.index_problem("B/b.lean", [["S", "100755", "b" * 64, "0"]]))
+        self.assertEqual(CC.index_problem("B/b.lean", [["H", "100644", oid, "0"]]),
+                         "tracked file is missing from the working tree")
+        for path in ("../b.lean", "/abs/b.lean", "B/../../b.lean", "B\\b.lean"):
+            self.assertEqual(CC.index_problem(path, good), "skip-worktree entry has an unsafe path", path)
+        self.assertEqual(CC.index_problem("B/b.lean", [["S", "100644", "xyz", "0"]]),
+                         "skip-worktree entry has a malformed object id")
+        self.assertEqual(CC.index_problem("B/b.lean", [["S", "100644", oid, "2"]]),
+                         "skip-worktree entry is unmerged")
+
+
+if __name__ == "__main__":
+    unittest.main()
