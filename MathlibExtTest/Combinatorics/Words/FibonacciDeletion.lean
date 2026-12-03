@@ -11,6 +11,7 @@ module
 import MathlibExt.Combinatorics.Words.BinaryWordDeletion
 import MathlibExt.Combinatorics.Words.FibonacciDeletion
 import MathlibExt.Combinatorics.Words.FibonacciIccanobiF
+import MathlibExt.Data.Nat.Count
 import Mathlib.Tactic.IntervalCases
 
 /-!
@@ -50,7 +51,7 @@ example : relativePosition (deletion^[2] (fun i => !fibInf i)) 1 = 2 ∧
   have hu₀ : u 0 = true := hF 2 (by decide)
   have hu₂ : u 2 = false := hF 4 (by decide)
   have hcount : Nat.count (fun i => u i = false) 2 = 0 := by
-    rw [count_congr (q := fun _ => true = false) (by
+    rw [Nat.count_congr (q := fun _ => true = false) (by
       intro i hi
       interval_cases i
       · rw [hu₀]
@@ -76,7 +77,7 @@ example : relativePosition (deletion^[2] (fun i => !fibInf i)) 1 = 2 ∧
     split <;> rw [hF _ (by omega)] <;> interval_cases i <;> first | omega | decide
   have hc (b : Bool) (i : ℕ) (hi : i ≤ 6) :
       Nat.count (fun j => w j = b) i = Nat.count (fun j => expected j = b) i :=
-    count_congr fun j hj => by rw [hprefix j (by omega)]
+    Nat.count_congr fun j hj => by rw [hprefix j (by omega)]
   constructor
   · apply relativePosition_succ_eq_sub_of_count (k := 0) (i := 0) (j := 2)
       (hprefix 0 (by decide)) (hprefix 2 (by decide))
