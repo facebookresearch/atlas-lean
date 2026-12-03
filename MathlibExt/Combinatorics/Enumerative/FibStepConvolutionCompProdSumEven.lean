@@ -278,7 +278,9 @@ lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (seqs : Fin r → ℕ → ℤ)
   have hmk (i : Fin r) : g i = PowerSeries.mk (fun k => (seqs i k : ℚ)) := by
     ext k
     rw [coeff_mk, hg]
-  simp only [hmk, compProdSum, Int.cast_sum, Int.cast_prod]
+  simp only [hmk]
+  unfold compProdSum
+  push_cast
   exact (coeff_prod_mk_aux r (fun i k => (seqs i k : ℚ)) t t le_rfl).symm
 
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
@@ -288,6 +290,21 @@ lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) :=
   cast_compProdSum_eq_coeff_prod _ _ (fun j k => coeff_fibStepGF (s j) k) t
+
+/-- **Splitting off the first part of a composition.** The composition-product sum for a tuple
+with head sequence `a` and tail `g` sums `a k` times the composition-product sum for `g` at
+`n - k`, over `0 ≤ k ≤ n`. -/
+lemma compProdSum_cons {r : ℕ} (a : ℕ → ℤ) (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    compProdSum (Fin.cons (α := fun _ => ℕ → ℤ) a g) n =
+      ∑ k ∈ Finset.range (n + 1), a k * compProdSum g (n - k) := by
+  have hmk {s : ℕ} (seqs : Fin s → ℕ → ℤ) (t : ℕ) :
+      (compProdSum seqs t : ℚ) = coeff t (∏ j, PowerSeries.mk (fun k => (seqs j k : ℚ))) :=
+    cast_compProdSum_eq_coeff_prod seqs _ (fun _ _ => coeff_mk _ _) t
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  rw [hmk, Fin.prod_univ_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [hmk, Fin.cons_zero, Fin.cons_succ, coeff_mk]
 
 private lemma coeff_compProdSum_diff (l m t : ℕ) :
     ((compProdSum (fun (j : Fin l) k =>

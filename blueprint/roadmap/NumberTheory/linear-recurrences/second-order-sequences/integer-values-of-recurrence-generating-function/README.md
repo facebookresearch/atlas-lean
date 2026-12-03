@@ -16,6 +16,7 @@
 - [The backward step undoes the forward step](fibonacci-pair-step-back-step.md)
 - [The forward step undoes the backward step](fibonacci-pair-step-step-back.md)
 - [Two-sided orbit of a Fibonacci-type pair](fibonacci-pair-orbit.md)
+- [Membership in a two-sided Fibonacci pair orbit](mem-fibonacci-pair-orbit-iff.md)
 - [Members of the Fibonacci orbit](fibonacci-pair-orbit-zero-one.md)
 - [Knapp's quantity M](knapp-m.md)
 - [Knapp's M at the pair (1, 0)](knapp-m-one-zero.md)
