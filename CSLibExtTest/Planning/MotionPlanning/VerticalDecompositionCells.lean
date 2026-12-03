@@ -2352,6 +2352,39 @@ theorem test_exists_uniform_card_le_slant :
   obtain ⟨K, C, hKC⟩ := exists_uniform_card_le
   exact ⟨K, C, hKC slantTriWorkspace slant_gp⟩
 
+/-- The known slant edge pair starts a strip at the left abscissa. -/
+theorem test_mem_startPairsAt_slant :
+    ((slA, slB), (slC, slA)) ∈ startPairsAt slantTriWorkspace 0 := by
+  obtain ⟨he₁, he₂, -, -, hface⟩ :=
+    mem_faceQuadruples.mp test_mem_faceQuadruples_slant
+  exact mem_startPairsAt.mpr ⟨he₁, he₂, hface.1⟩
+
+/-- No strip starts inside the open slab: the abscissa is not critical. -/
+theorem test_startPairsAt_slant_one_empty :
+    startPairsAt slantTriWorkspace 1 = ∅ := by
+  ext p
+  simp only [Finset.notMem_empty, iff_false]
+  intro hp
+  have hstart := (mem_startPairsAt.mp hp).2.2
+  have h1 : (1 : ℝ) ∈ critX slantTriWorkspace := hstart.1
+  rw [test_critX_slantTri] at h1
+  simp at h1
+
+/-- No strip starts at the rightmost critical abscissa: no critical
+abscissa lies to its right for a strip end. -/
+theorem test_startPairsAt_slant_four_empty :
+    startPairsAt slantTriWorkspace 4 = ∅ := by
+  ext p
+  simp only [Finset.notMem_empty, iff_false]
+  intro hp
+  have hstart := (mem_startPairsAt.mp hp).2.2
+  obtain ⟨b, hb⟩ := hstart.2.1
+  have hbmem : b ∈ critX slantTriWorkspace := hb.2.1
+  have hlt : (4 : ℝ) < b := hb.2.2.1
+  rw [test_critX_slantTri] at hbmem
+  simp at hbmem
+  rcases hbmem with rfl | rfl | rfl <;> norm_num at hlt
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
