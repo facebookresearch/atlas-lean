@@ -88,13 +88,9 @@ theorem norm_average_le {y : ℕ → E} {R : ℝ} (hy : ∀ k, ‖y k‖ ≤ R) 
     ‖average y n‖ ≤ R := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simpa [average] using (norm_nonneg _).trans (hy 0)
-  · rw [average, norm_smul, Real.norm_of_nonneg (by positivity)]
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    calc (n : ℝ)⁻¹ * ‖∑ k ∈ range n, y k‖ ≤ (n : ℝ)⁻¹ * ∑ k ∈ range n, ‖y k‖ :=
-          mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
-      _ ≤ (n : ℝ)⁻¹ * ∑ _k ∈ range n, R :=
-          mul_le_mul_of_nonneg_left (sum_le_sum fun k _ => hy k) (by positivity)
-      _ = R := by rw [sum_const, card_range, nsmul_eq_mul]; field_simp
+  · rw [average, smul_sum]
+    refine norm_sum_smul_le (fun _ _ => by positivity) ?_ fun k _ => hy k
+    rw [sum_const, card_range, nsmul_eq_mul, mul_inv_cancel₀ (by exact_mod_cast hn.ne')]
 
 /-- **One step of Blackwell's recursion.** Let `y : ℕ → E` be a sequence in a real inner product
 space `E`. Let `x̄_n` be the averages of a sequence `y` and let `c ∈ C`. Then, for every `n`,
@@ -223,14 +219,8 @@ theorem sum_range_strategyPayoffs {A B : Type*} [Fintype A] (v : A → B → E) 
 bound `‖v a b‖ ≤ R` on them. -/
 theorem norm_mixedPayoff_le {A B : Type*} [Fintype A] {v : A → B → E} {R : ℝ}
     (hR : ∀ a b, ‖v a b‖ ≤ R) (q : Convexity.StdSimplex ℝ A) (b : B) :
-    ‖mixedPayoff v q.weights b‖ ≤ R := by
-  calc ‖mixedPayoff v q.weights b‖ ≤ ∑ a, ‖q.weights a • v a b‖ := norm_sum_le _ _
-    _ = ∑ a, q.weights a * ‖v a b‖ := by
-        refine sum_congr rfl fun a _ => ?_
-        rw [norm_smul, Real.norm_of_nonneg (q.weights_nonneg a)]
-    _ ≤ ∑ a, q.weights a * R :=
-        sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (hR a b) (q.weights_nonneg a)
-    _ = R := by rw [← sum_mul, q.total_of_fintype, one_mul]
+    ‖mixedPayoff v q.weights b‖ ≤ R :=
+  norm_sum_smul_le (fun a _ => q.weights_nonneg a) q.total_of_fintype fun a _ => hR a b
 
 /-- **Blackwell's approachability theorem, expected-payoff form.** Let `E` be a real Hilbert
 space, `v : A → B → E` a vector-payoff function with `A` finite and `‖v a b‖ ≤ R`, and `C ⊆ E`
