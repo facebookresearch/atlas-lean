@@ -36,7 +36,6 @@ public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
 public import MathlibExt.Combinatorics.KnuthOldSumBinomialQuotients
 public import MathlibExt.Combinatorics.Enumerative.KnuthTwoParameterGammaBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.KnuthReciprocalGammaBinomialTransform
-public import MathlibExt.Combinatorics.Enumerative.KnuthReciprocalGammaBinomial
 
 /-!
 # Knuth's old sum, generalizations and related sums
