@@ -74,8 +74,8 @@ example (p : Params) (E₀ F₀ : ℝ) :
   exact h'.limsup_eq
 
 /-- With no fat, estrogen washes out and the tumor stalls below its carrying capacity: for
-`k₁ = a₁ = m₁ = r = μ = α = 1` and `(T₀, E₀, F₀) = (1/2, 1, 0)`, the solution is
-`T(t) = 2 / (3 + e^{-t})`, `E(t) = e^{-t}`, `F(t) = 0`, and `T(t) → 2/3 < 1/m₁`. -/
+`k₁ = a₁ = m₁ = r = μ = α = 1`, `T(t) = 2 / (3 + e^{-t})`, `E(t) = e^{-t}`, `F(t) = 0` is a
+solution, with initial values `(1/2, 1, 0)`, and `T(t) → 2/3`, below `1/m₁ = 1`. -/
 example : IsSolution unitParams (fun t => 2 / (3 + exp (-t))) (fun t => exp (-t)) (fun _ => 0) ∧
     Tendsto (fun t => 2 / (3 + exp (-t))) atTop (𝓝 (2 / 3)) := by
   refine ⟨⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩, ?_⟩
