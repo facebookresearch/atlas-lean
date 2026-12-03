@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
-import Mathlib.Topology.Sheaves.Sheafify
 
 /-!
 # Compact support of the sheafified coefficient tensor
@@ -66,21 +65,14 @@ private theorem isZero_stalk_tensor_of_left {k : Type} [Field k] {X : TopCat.{0}
 /-- The sheafification of the actual coefficient tensor preserves compact support on generators. -/
 public theorem actual_compact_tensor_source (k : Type) [Field k] (X : TopCat.{0})
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)] : CompactTensorSource k X := by
-  refine ⟨fun F G ↦ ?_⟩
-  change IsCompact (ordinarySupport k X ((ordinaryTensor k X).obj (F.obj, G.obj)))
-  have hF : IsCompact (ordinarySupport k X F.obj) := F.property
-  refine hF.of_isClosed_subset isClosed_closure (closure_minimal ?_ isClosed_closure)
+  refine ⟨fun F G ↦ (isCompactSupported_iff k X _).2 ?_⟩
+  have hF := (isCompactSupported_iff k X F.obj).1 F.property
+  refine hF.of_isClosed_subset (isClosed_ordinarySupport k X _) ?_
+  apply (ordinarySupport_subset_iff k X _ (isClosed_ordinarySupport k X F.obj)).2
   intro x hx
-  by_contra hxF
-  have hFzero : IsZero (F.obj.presheaf.stalk x) := by
-    by_contra h
-    exact hxF (subset_closure h)
-  let P : (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k :=
-    (F.obj.presheaf : (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k) ⊗ G.obj.presheaf
-  have hP : IsZero (stalk P x) := isZero_stalk_tensor_of_left _ _ _ hFzero
-  let f := (TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x).map
-    (toSheafify (Opens.grothendieckTopology X) P)
-  have : IsIso f := TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x (ModuleCat.{0} k) P
-  exact hx (hP.of_iso (asIso f).symm)
+  apply (ordinaryTensor_stalk_isZero_iff k X F.obj G.obj x).2
+  apply isZero_stalk_tensor_of_left
+  exact (ordinarySupport_subset_iff k X F.obj (isClosed_ordinarySupport k X F.obj)).1
+    Set.Subset.rfl x hx
 
 end MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
