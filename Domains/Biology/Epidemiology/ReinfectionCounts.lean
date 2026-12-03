@@ -13,6 +13,9 @@ public import MathlibExt.Probability.Distributions.PoissonGamma
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import MathlibExt.Probability.Configuration.CylinderDeriv
 import MathlibExt.Probability.Distributions.BinomialTail
+import MathlibExt.Probability.Distributions.PoissonBinomial
+import MathlibExt.Probability.Percolation.TreePercolation
+import MathlibExt.Probability.PoissonConvergenceCore
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -58,7 +61,9 @@ infection, followed by `L` days of immunity. For every real `β`, the weight of 
 days with at most `r` infections is the binomial sum `∑_{j ≤ r} C(m, j) β^j (1 - β)^(m - j)`, that
 is `1 - ProbabilityTheory.binomTail m (r + 1) β`, with `m = n - L r` truncated at `0`. Differences
 of these sums give the weights, Cherednik's formula follows by telescoping, and the continuous
-limit from the Poisson limit of each binomial term.
+limit from the Poisson limit of each binomial term, which is
+`ProbabilityTheory.elem_symm_poly_tendsto_poisson` with constant rows
+(`ProbabilityTheory.poissonBinomialPMF_const`).
 
 ## References
 
@@ -68,6 +73,7 @@ limit from the Poisson limit of each binomial term.
 -/
 
 open Filter Topology Finset ProbabilityTheory
+open StatMech.Percolation (binomialOffspringPMF)
 
 namespace Domains.Biology.Epidemiology.ReinfectionCounts
 
@@ -116,34 +122,32 @@ end
 
 /-! ### Binomial probabilities and distribution functions -/
 
--- `b(n, j) = C(n, j) β^j (1 - β)^(n - j)`, the summand of `ProbabilityTheory.binomTail`, with
--- truncated subtraction in the exponent.
-private noncomputable def binPMF (β : ℝ) (n j : ℕ) : ℝ :=
-  (n.choose j : ℝ) * β ^ j * (1 - β) ^ (n - j)
-
 -- The binomial distribution function `F(n; s) = 1 - P(Bin(n, β) ≥ s + 1)`, through the upper
 -- tail `ProbabilityTheory.binomTail`.
 private noncomputable def binCDF (β : ℝ) (n s : ℕ) : ℝ :=
   1 - binomTail n (s + 1) β
 
-private lemma binPMF_eq_zero (β : ℝ) {n j : ℕ} (h : n < j) : binPMF β n j = 0 := by
-  simp [binPMF, Nat.choose_eq_zero_of_lt h]
+private lemma offspringPMF_eq_zero (β : ℝ) {n j : ℕ} (h : n < j) :
+    binomialOffspringPMF n β j = 0 := by
+  simp [binomialOffspringPMF, Nat.choose_eq_zero_of_lt h]
 
-private lemma binPMF_nonneg {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1) (n j : ℕ) : 0 ≤ binPMF β n j := by
-  unfold binPMF
+private lemma offspringPMF_nonneg {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1) (n j : ℕ) :
+    0 ≤ binomialOffspringPMF n β j := by
+  unfold binomialOffspringPMF
   have : 0 ≤ 1 - β := by linarith
   positivity
 
-private lemma binPMF_pos {β : ℝ} (h0 : 0 < β) (h1 : β < 1) {n j : ℕ} (h : j ≤ n) :
-    0 < binPMF β n j := by
-  unfold binPMF
+private lemma offspringPMF_pos {β : ℝ} (h0 : 0 < β) (h1 : β < 1) {n j : ℕ} (h : j ≤ n) :
+    0 < binomialOffspringPMF n β j := by
+  unfold binomialOffspringPMF
   have : 0 < 1 - β := by linarith
   have := Nat.choose_pos h
   positivity
 
-private lemma binPMF_succ_succ (β : ℝ) (n j : ℕ) :
-    binPMF β (n + 1) (j + 1) = (1 - β) * binPMF β n (j + 1) + β * binPMF β n j := by
-  unfold binPMF
+private lemma offspringPMF_succ_succ (β : ℝ) (n j : ℕ) :
+    binomialOffspringPMF (n + 1) β (j + 1) =
+      (1 - β) * binomialOffspringPMF n β (j + 1) + β * binomialOffspringPMF n β j := by
+  unfold binomialOffspringPMF
   rw [Nat.choose_succ_succ, Nat.add_sub_add_right]
   rcases lt_or_ge n (j + 1) with h | h
   · rw [Nat.choose_eq_zero_of_lt h]
@@ -161,8 +165,8 @@ private lemma binCDF_zero_left (β : ℝ) (s : ℕ) : binCDF β 0 s = 1 :=
   binCDF_eq_one β (Nat.zero_le s)
 
 private lemma binCDF_succ_left (β : ℝ) (n s : ℕ) :
-    binCDF β (n + 1) s = binCDF β n s - β * binPMF β n s := by
-  rw [binCDF, binCDF, binomTail_succ_trials, binPMF]
+    binCDF β (n + 1) s = binCDF β n s - β * binomialOffspringPMF n β s := by
+  rw [binCDF, binCDF, binomTail_succ_trials, binomialOffspringPMF]
   ring
 
 private lemma binCDF_zero_right (β : ℝ) (n : ℕ) : binCDF β n 0 = (1 - β) ^ n := by
@@ -170,17 +174,17 @@ private lemma binCDF_zero_right (β : ℝ) (n : ℕ) : binCDF β n 0 = (1 - β) 
   | zero => exact binCDF_zero_left β 0
   | succ n ih =>
     rw [binCDF_succ_left, ih]
-    simp only [binPMF, Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.sub_zero,
-      pow_succ]
+    simp only [binomialOffspringPMF, Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul,
+      Nat.sub_zero, pow_succ]
     ring
 
 private lemma binCDF_succ_right (β : ℝ) (n s : ℕ) :
-    binCDF β n (s + 1) = binCDF β n s + binPMF β n (s + 1) := by
+    binCDF β n (s + 1) = binCDF β n s + binomialOffspringPMF n β (s + 1) := by
   induction n with
   | zero =>
-    rw [binCDF_zero_left, binCDF_zero_left, binPMF_eq_zero β (Nat.succ_pos s), add_zero]
+    rw [binCDF_zero_left, binCDF_zero_left, offspringPMF_eq_zero β (Nat.succ_pos s), add_zero]
   | succ n ih =>
-    rw [binCDF_succ_left, binCDF_succ_left, ih, binPMF_succ_succ]
+    rw [binCDF_succ_left, binCDF_succ_left, ih, offspringPMF_succ_succ]
     ring
 
 private lemma binCDF_succ_succ (β : ℝ) (n s : ℕ) :
@@ -189,13 +193,13 @@ private lemma binCDF_succ_succ (β : ℝ) (n s : ℕ) :
   ring
 
 private lemma binCDF_eq_sum (β : ℝ) (n s : ℕ) :
-    binCDF β n s = ∑ j ∈ range (s + 1), binPMF β n j := by
+    binCDF β n s = ∑ j ∈ range (s + 1), binomialOffspringPMF n β j := by
   induction s with
-  | zero => simp [binCDF_zero_right, binPMF]
+  | zero => simp [binCDF_zero_right, binomialOffspringPMF]
   | succ s ih => rw [binCDF_succ_right, ih, sum_range_succ _ (s + 1)]
 
 private lemma binCDF_sub_binCDF (β : ℝ) (s : ℕ) {a c : ℕ} (h : a ≤ c) :
-    binCDF β a s - binCDF β c s = ∑ t ∈ Ico a c, β * binPMF β t s := by
+    binCDF β a s - binCDF β c s = ∑ t ∈ Ico a c, β * binomialOffspringPMF t β s := by
   induction c, h using Nat.le_induction with
   | base => simp
   | succ c hac ih =>
@@ -323,8 +327,8 @@ private lemma infectionWeight_succ_eq (N L : ℕ) (β : ℝ) (s : ℕ) :
   split_ifs <;> first | (exfalso; omega) | ring
 
 private lemma infectionWeight_succ_expand (N L : ℕ) (β : ℝ) (s : ℕ) :
-    infectionWeight N L β (s + 1) = binPMF β (N - L * (s + 1)) (s + 1) +
-      ∑ t ∈ Ico (N - L * (s + 1)) (N - L * s), β * binPMF β t s := by
+    infectionWeight N L β (s + 1) = binomialOffspringPMF (N - L * (s + 1)) β (s + 1) +
+      ∑ t ∈ Ico (N - L * (s + 1)) (N - L * s), β * binomialOffspringPMF t β s := by
   rw [infectionWeight_succ_eq, binCDF_succ_right,
     ← binCDF_sub_binCDF β s (Nat.sub_le_sub_left (Nat.mul_le_mul_left L (Nat.le_succ s)) N)]
   ring
@@ -336,8 +340,8 @@ private lemma hardcoreTerm_neg (L : ℕ) (β : ℝ) {r : ℤ} (h : r < 0) (N : �
   ite_eq_left (Or.inl h)
 
 private lemma hardcoreTerm_natCast (L : ℕ) (β : ℝ) (s N : ℕ) :
-    hardcoreTerm L β s N = binPMF β (N - L * s) s := by
-  unfold hardcoreTerm binPMF
+    hardcoreTerm L β s N = binomialOffspringPMF (N - L * s) β s := by
+  unfold hardcoreTerm binomialOffspringPMF
   by_cases h : (N : ℤ) < (L + 1) * s
   · have h' : N < L * s + s := by
       have : N < (L + 1) * s := by exact_mod_cast h
@@ -356,7 +360,8 @@ private lemma hardcoreTerm_natCast (L : ℕ) (β : ℝ) (s N : ℕ) :
     simp only [Int.toNat_natCast]
 
 private lemma hardcoreTerm_sub (L : ℕ) (β : ℝ) (s N i : ℕ) :
-    hardcoreTerm L β s ((N : ℤ) - i) = if i ≤ N then binPMF β (N - i - L * s) s else 0 := by
+    hardcoreTerm L β s ((N : ℤ) - i) =
+      if i ≤ N then binomialOffspringPMF (N - i - L * s) β s else 0 := by
   split_ifs with h
   · rw [show (N : ℤ) - i = ((N - i : ℕ) : ℤ) by omega, hardcoreTerm_natCast]
   · have : (0 : ℤ) ≤ (L + 1) * s := by positivity
@@ -364,7 +369,7 @@ private lemma hardcoreTerm_sub (L : ℕ) (β : ℝ) (s N i : ℕ) :
 
 private lemma page_term (L : ℕ) (β : ℝ) (s N i : ℕ) :
     β * hardcoreTerm L β s ((N : ℤ) - i) =
-      if i ≤ N - L * s then β * binPMF β (N - L * s - i) s else 0 := by
+      if i ≤ N - L * s then β * binomialOffspringPMF (N - L * s - i) β s else 0 := by
   rw [hardcoreTerm_sub]
   by_cases hi : i ≤ N - L * s
   · rw [ite_eq_left (by omega : i ≤ N), ite_eq_left hi, Nat.sub_right_comm]
@@ -375,7 +380,7 @@ private lemma page_term (L : ℕ) (β : ℝ) (s N i : ℕ) :
         · simp only [mul_zero, Nat.sub_zero] at hi
           omega
         · exact hs
-      rw [ite_eq_left hN, show N - i - L * s = 0 by omega, binPMF_eq_zero β hs, mul_zero]
+      rw [ite_eq_left hN, show N - i - L * s = 0 by omega, offspringPMF_eq_zero β hs, mul_zero]
     · rw [ite_eq_right hN, mul_zero]
 
 private lemma sum_Icc_reflect (f : ℕ → ℝ) (c K : ℕ) :
@@ -396,13 +401,14 @@ private lemma infectionWeight_eq_page (N L : ℕ) (β : ℝ) (r : ℕ) :
   rcases r with _ | s
   · rw [infectionWeight_zero_eq, sum_eq_zero fun i _ => hardcoreTerm_neg L β (by norm_num) _,
       mul_zero, add_zero, hardcoreTerm_natCast]
-    simp [binPMF]
+    simp [binomialOffspringPMF]
   · have e : ((s + 1 : ℕ) : ℤ) - 1 = s := by push_cast; ring
     rw [infectionWeight_succ_expand, e, hardcoreTerm_natCast, mul_sum]
     simp only [page_term]
-    rw [show (∑ i ∈ Icc 1 L, if i ≤ N - L * s then β * binPMF β (N - L * s - i) s else 0) =
-        ∑ t ∈ Ico (N - L * s - L) (N - L * s), β * binPMF β t s from
-        sum_Icc_reflect (fun t => β * binPMF β t s) _ _,
+    rw [show (∑ i ∈ Icc 1 L,
+          if i ≤ N - L * s then β * binomialOffspringPMF (N - L * s - i) β s else 0) =
+        ∑ t ∈ Ico (N - L * s - L) (N - L * s), β * binomialOffspringPMF t β s from
+        sum_Icc_reflect (fun t => β * binomialOffspringPMF t β s) _ _,
       show N - L * s - L = N - L * (s + 1) by rw [mul_add_one, Nat.sub_sub]]
 
 private lemma iteratedDeriv_geom (a L s : ℕ) {x : ℝ} (hx : x ≠ 1) :
@@ -434,7 +440,7 @@ private lemma infectionWeight_eq_deriv (N L : ℕ) (β : ℝ) (s : ℕ) (h : L *
   · rw [iteratedDeriv_geom _ _ _ (by intro h'; apply hβ; linarith), mul_sum]
     refine sum_congr rfl fun j _ => ?_
     rw [Nat.descFactorial_eq_factorial_mul_choose]
-    unfold binPMF
+    unfold binomialOffspringPMF
     push_cast
     field_simp
     ring
@@ -456,21 +462,22 @@ private lemma infectionWeight_pos_iff {β : ℝ} (h0 : 0 < β) (h1 : β < 1) (N 
     constructor
     · intro hpos
       by_contra hlt
-      have hA : binPMF β (N - (L * s + L)) (s + 1) = 0 := binPMF_eq_zero β (by omega)
-      have hB : ∑ t ∈ Ico (N - (L * s + L)) (N - L * s), β * binPMF β t s = 0 :=
+      have hA : binomialOffspringPMF (N - (L * s + L)) β (s + 1) = 0 :=
+        offspringPMF_eq_zero β (by omega)
+      have hB : ∑ t ∈ Ico (N - (L * s + L)) (N - L * s), β * binomialOffspringPMF t β s = 0 :=
         sum_eq_zero fun t ht => by
           rw [mem_Ico] at ht
-          rw [binPMF_eq_zero β (by omega), mul_zero]
+          rw [offspringPMF_eq_zero β (by omega), mul_zero]
       rw [hA, hB, add_zero] at hpos
       exact lt_irrefl 0 hpos
     · intro hc
       by_cases ha : s + 1 ≤ N - (L * s + L)
-      · exact add_pos_of_pos_of_nonneg (binPMF_pos h0 h1 ha)
-          (sum_nonneg fun t _ => mul_nonneg h0.le (binPMF_nonneg h0.le h1.le t s))
-      · refine add_pos_of_nonneg_of_pos (binPMF_nonneg h0.le h1.le _ _) ?_
-        exact sum_pos' (fun t _ => mul_nonneg h0.le (binPMF_nonneg h0.le h1.le t s))
+      · exact add_pos_of_pos_of_nonneg (offspringPMF_pos h0 h1 ha)
+          (sum_nonneg fun t _ => mul_nonneg h0.le (offspringPMF_nonneg h0.le h1.le t s))
+      · refine add_pos_of_nonneg_of_pos (offspringPMF_nonneg h0.le h1.le _ _) ?_
+        exact sum_pos' (fun t _ => mul_nonneg h0.le (offspringPMF_nonneg h0.le h1.le t s))
           ⟨N - L * s - 1, mem_Ico.mpr ⟨by omega, by omega⟩,
-            mul_pos h0 (binPMF_pos h0 h1 (by omega))⟩
+            mul_pos h0 (offspringPMF_pos h0 h1 (by omega))⟩
 
 private lemma sum_range_infectionWeight (N L : ℕ) (β : ℝ) (R : ℕ) :
     ∑ r ∈ range (R + 1), infectionWeight N L β r = binCDF β (N - L * R) R := by
@@ -498,68 +505,28 @@ private lemma infectionWeight_eq_real (N L : ℕ) (β : NNReal) (hβ : β ≤ 1)
 
 /-! ### The continuous limit -/
 
-private lemma tendsto_natSub_div {n : ℕ → ℕ} {c : ℝ}
-    (hn : Tendsto (fun N : ℕ => (n N : ℝ) / N) atTop (𝓝 c)) (i : ℕ) :
-    Tendsto (fun N : ℕ => ((n N - i : ℕ) : ℝ) / N) atTop (𝓝 c) := by
-  have hlow := hn.sub (tendsto_const_div_atTop_nhds_zero_nat (i : ℝ))
-  rw [sub_zero] at hlow
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow hn (fun N => ?_) (fun N => ?_)
-  · rw [← sub_div]
-    refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg N)
-    rcases le_total i (n N) with h | h
-    · rw [Nat.cast_sub h]
-    · rw [Nat.sub_eq_zero_of_le h, Nat.cast_zero, sub_nonpos]
-      exact_mod_cast h
-  · exact div_le_div_of_nonneg_right (by exact_mod_cast Nat.sub_le _ _) (Nat.cast_nonneg N)
-
-private lemma tendsto_binPMF (α : ℝ) {n : ℕ → ℕ} {c : ℝ}
+-- The Poisson limit of a binomial term along `N`, at `n_N` trials of probability `α / N`, from
+-- `ProbabilityTheory.elem_symm_poly_tendsto_poisson` with constant rows.
+private lemma tendsto_offspringPMF {α : ℝ} (hα : 0 ≤ α) {n : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ c)
     (hn : Tendsto (fun N : ℕ => (n N : ℝ) / N) atTop (𝓝 c)) (k : ℕ) :
-    Tendsto (fun N : ℕ => binPMF (α / N) (n N) k) atTop
+    Tendsto (fun N : ℕ => binomialOffspringPMF (n N) (α / N) k) atTop
       (𝓝 (Real.exp (-(α * c)) * (α * c) ^ k / k.factorial)) := by
-  have hA : Tendsto (fun N : ℕ => ((n N).choose k : ℝ) * (α / N) ^ k) atTop
-      (𝓝 ((α * c) ^ k / k.factorial)) := by
-    have hprod : Tendsto (fun N : ℕ => ∏ i ∈ range k, (α * (((n N - i : ℕ) : ℝ) / N))) atTop
-        (𝓝 ((α * c) ^ k)) := by
-      have := tendsto_finsetProd (range k) fun i _ => (tendsto_natSub_div hn i).const_mul α
-      simpa [prod_const, card_range] using this
-    refine (hprod.div_const (k.factorial : ℝ)).congr fun N => ?_
-    have h1 : ((n N).descFactorial k : ℝ) = (k.factorial : ℝ) * (n N).choose k := by
-      exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose _ _
-    rw [Nat.descFactorial_eq_prod_range, Nat.cast_prod] at h1
-    rw [div_eq_iff (by positivity)]
-    have h2 : ∏ i ∈ range k, (α * (((n N - i : ℕ) : ℝ) / N)) =
-        (∏ i ∈ range k, ((n N - i : ℕ) : ℝ)) * (α / N) ^ k := by
-      rw [show (α / N) ^ k = ∏ _i ∈ range k, (α / N) by rw [prod_const, card_range],
-        ← prod_mul_distrib]
-      exact prod_congr rfl fun i _ => by ring
-    rw [h2, h1]
-    ring
-  have hB : Tendsto (fun N : ℕ => (1 - α / N) ^ (n N - k)) atTop (𝓝 (Real.exp (-(α * c)))) := by
-    have hbase : Tendsto (fun N : ℕ => (1 - α / N) ^ N) atTop (𝓝 (Real.exp (-α))) := by
-      have := Real.tendsto_one_add_div_pow_exp (-α)
-      simp only [neg_div, ← sub_eq_add_neg] at this
-      exact this
-    have hrpow := hbase.rpow (tendsto_natSub_div hn k) (Or.inl (Real.exp_pos _).ne')
-    rw [← Real.exp_mul, neg_mul] at hrpow
-    refine hrpow.congr' ?_
-    filter_upwards [eventually_gt_atTop 0,
-      (tendsto_const_div_atTop_nhds_zero_nat α).eventually (ge_mem_nhds one_pos)] with N hN hα
-    have hx : (0 : ℝ) ≤ 1 - α / N := by linarith
-    have hN' : (N : ℝ) ≠ 0 := by positivity
-    rw [← Real.rpow_natCast (1 - α / N) N, ← Real.rpow_mul hx,
-      show (N : ℝ) * (((n N - k : ℕ) : ℝ) / N) = ((n N - k : ℕ) : ℝ) by field_simp,
-      Real.rpow_natCast]
-  have h := hA.mul hB
-  rw [show (α * c) ^ k / k.factorial * Real.exp (-(α * c)) =
-    Real.exp (-(α * c)) * (α * c) ^ k / k.factorial by ring] at h
-  exact h
+  have hp : Tendsto (fun N : ℕ => α / N) atTop (𝓝 0) := tendsto_const_div_atTop_nhds_zero_nat α
+  have hsum : Tendsto (fun N : ℕ => ∑ _i : Fin (n N), α / N) atTop
+      (𝓝 ((⟨α * c, mul_nonneg hα hc⟩ : NNReal) : ℝ)) := by
+    simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    exact (hn.const_mul α).congr fun N => by ring
+  have h := elem_symm_poly_tendsto_poisson (k := n) (p := fun N _ => α / N)
+    (fun N _ => by positivity) (fun ε hε => (hp.eventually (gt_mem_nhds hε)).mono fun N hN _ => hN)
+    hsum k
+  exact h.congr fun N => poissonBinomialPMF_const (α / N) k
 
-private lemma tendsto_binCDF (α : ℝ) {n : ℕ → ℕ} {c : ℝ}
+private lemma tendsto_binCDF {α : ℝ} (hα : 0 ≤ α) {n : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ c)
     (hn : Tendsto (fun N : ℕ => (n N : ℝ) / N) atTop (𝓝 c)) (s : ℕ) :
     Tendsto (fun N : ℕ => binCDF (α / N) (n N) s) atTop
       (𝓝 (ProbabilityTheory.poissonCDF (α * c) s)) := by
   simp_rw [binCDF_eq_sum]
-  exact tendsto_finsetSum _ fun j _ => tendsto_binPMF α hn j
+  exact tendsto_finsetSum _ fun j _ => tendsto_offspringPMF hα hc hn j
 
 private lemma tendsto_sub_mul_div {L : ℕ → ℕ} {ν : ℝ}
     (hL : Tendsto (fun N : ℕ => (L N : ℝ) / N) atTop (𝓝 ν)) (s : ℕ) :
@@ -583,14 +550,14 @@ private lemma tendsto_sub_mul_div {L : ℕ → ℕ} {ν : ℝ}
     · rw [sub_nonpos, mul_div_assoc', le_div_iff₀ hN']
       linarith
 
-private lemma tendsto_infectionWeight_succ (α : ℝ) {L : ℕ → ℕ} {ν : ℝ}
+private lemma tendsto_infectionWeight_succ {α : ℝ} (hα : 0 ≤ α) {L : ℕ → ℕ} {ν : ℝ}
     (hL : Tendsto (fun N : ℕ => (L N : ℝ) / N) atTop (𝓝 ν)) (s : ℕ) :
     Tendsto (fun N : ℕ => infectionWeight N (L N) (α / N) (s + 1)) atTop
       (𝓝 (ProbabilityTheory.poissonCDF (α * max (1 - ((s + 1 : ℕ) : ℝ) * ν) 0) (s + 1) -
         ProbabilityTheory.poissonCDF (α * max (1 - (s : ℝ) * ν) 0) s)) := by
   simp_rw [infectionWeight_succ_eq]
-  exact (tendsto_binCDF α (tendsto_sub_mul_div hL (s + 1)) (s + 1)).sub
-    (tendsto_binCDF α (tendsto_sub_mul_div hL s) s)
+  exact (tendsto_binCDF hα (le_max_right _ _) (tendsto_sub_mul_div hL (s + 1)) (s + 1)).sub
+    (tendsto_binCDF hα (le_max_right _ _) (tendsto_sub_mul_div hL s) s)
 
 private lemma tendsto_infectionWeight_zero (α : ℝ) (L : ℕ → ℕ) :
     Tendsto (fun N : ℕ => infectionWeight N (L N) (α / N) 0) atTop (𝓝 (Real.exp (-α))) := by
@@ -629,15 +596,15 @@ In item 7 the limit of `π_0` is the formula for `1 ≤ r ≤ r♭` taken at `r 
 `Π(λ, -1) = 0` is an empty sum.
 
 Source: I. Cherednik, *Discrete Poisson hardcore 1D model and applications*, Contemporary
-Mathematics 823 (2025), 169–187; arXiv:2202.09176 (v3), which takes `L < N` throughout.
-Section 2, "Adding immunity": the definition of `π_r` (item 1), formula (3) with its convention
-for `P` (item 2), `∑_r π_r = 1` with only `r ≤ (N + L) / (L + 1)` contributing (items 4 and 5),
-`π_0 = p_0 = (1 - β)^N` for all `N` and `L` (item 6), and Theorem 2.1, stated there for `L > 0`
-(item 3). Section 3: `π_r > 0` for `r ≤ (N + L) / (L + 1)` (item 4); Theorem 3.1 with formula (6),
-the formula for `π′_{r♭ + 1}` and the remark on the last nonzero `π_r`, at `r♯` (item 7; the case
-`ν = 0` is formula (6) at `ν = 0`, and Section 2 states it for a fixed `L`). The range
-`0 < β < 1` in item 4 is original to this formalization, as the source leaves the range of `β`
-implicit. -/
+Mathematics 823 (2025), 169–187; arXiv:2202.09176 (v3), which assumes `L < N` when it introduces
+the immunity interval (Section 2). Section 2, "Adding immunity": the definition of `π_r`
+(item 1), formula (3) with its convention for `P` (item 2), `∑_r π_r = 1` with only
+`r ≤ (N + L) / (L + 1)` contributing (items 4 and 5), `π_0 = p_0 = (1 - β)^N` for all `N` and `L`
+(item 6), and Theorem 2.1, stated there for `L > 0` (item 3). Section 3: `π_r > 0` for
+`r ≤ (N + L) / (L + 1)` (item 4); Theorem 3.1 with formula (6), the formula for `π′_{r♭ + 1}` and
+the remark on the last nonzero `π′_r`, at `r♯` (item 7; the case `ν = 0` is formula (6) at
+`ν = 0`, and Section 2 states it for a fixed `L`). The range `0 < β < 1` in item 4 is original to
+this formalization, as the source leaves the range of `β` implicit. -/
 public theorem infectionCount_distribution :
     (∀ (N L : ℕ) (β : NNReal) (hβ : β ≤ 1) (r : ℕ),
       infectionWeight N L β r = (StatMech.bernoulliProductMeasure β hβ).real
@@ -673,7 +640,7 @@ public theorem infectionCount_distribution :
   refine ⟨infectionWeight_eq_real, fun N L β _ _ r => infectionWeight_eq_page N L β r,
     fun N L β _ _ r hr hLr => ?_, fun N L β h0 h1 r => infectionWeight_pos_iff h0 h1 N L r,
     fun N L β _ _ => hasSum_infectionWeight N L β,
-    fun N L β _ _ => infectionWeight_zero_eq N L β, fun α ν L _ _ _ hL => ⟨?_, ?_, ?_, ?_, ?_⟩⟩
+    fun N L β _ _ => infectionWeight_zero_eq N L β, fun α ν L hα _ _ hL => ⟨?_, ?_, ?_, ?_, ?_⟩⟩
   · obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
     rw [Nat.add_sub_cancel]
     exact infectionWeight_eq_deriv N L β s hLr
@@ -690,7 +657,7 @@ public theorem infectionCount_distribution :
       refine le_trans ?_ hle
       gcongr
       exact_mod_cast Nat.le_succ s
-    have h := tendsto_infectionWeight_succ α hL s
+    have h := tendsto_infectionWeight_succ hα.le hL s
     rw [max_eq_left (by linarith), max_eq_left (by linarith)] at h
     rw [show ((s + 1 : ℕ) : ℝ) - 1 = s by push_cast; ring, Nat.add_sub_cancel]
     exact h
@@ -704,7 +671,7 @@ public theorem infectionCount_distribution :
       have h1 := Nat.floor_le (by positivity : (0 : ℝ) ≤ 1 / ν)
       calc (⌊1 / ν⌋₊ : ℝ) * ν ≤ 1 / ν * ν := by gcongr
         _ = 1 := by field_simp
-    have h := tendsto_infectionWeight_succ α hL ⌊1 / ν⌋₊
+    have h := tendsto_infectionWeight_succ hα.le hL ⌊1 / ν⌋₊
     rw [max_eq_right (by linarith), max_eq_left (by linarith), mul_zero,
       poissonCDF_zero_left] at h
     exact h
@@ -714,14 +681,14 @@ public theorem infectionCount_distribution :
       have h1 : 1 / ν ≤ (s : ℝ) := Nat.ceil_le.mp (by omega)
       calc (1 : ℝ) = 1 / ν * ν := by field_simp
         _ ≤ s * ν := by gcongr
-    have h := tendsto_infectionWeight_succ α hL s
+    have h := tendsto_infectionWeight_succ hα.le hL s
     rw [max_eq_right (by push_cast; linarith), max_eq_right (by linarith), mul_zero,
       poissonCDF_zero_left, poissonCDF_zero_left, sub_self] at h
     exact h
   · rintro rfl r
     rcases r with _ | s
     · simpa [poissonCDF_zero_right] using tendsto_infectionWeight_zero α L
-    · have h := tendsto_infectionWeight_succ α hL s
+    · have h := tendsto_infectionWeight_succ hα.le hL s
       simp only [mul_zero, sub_zero, max_eq_left (zero_le_one : (0 : ℝ) ≤ 1), mul_one] at h
       rw [show poissonCDF α (s + 1) - poissonCDF α s =
           Real.exp (-α) * α ^ (s + 1) / ((s + 1).factorial : ℝ) by
