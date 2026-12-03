@@ -107,8 +107,25 @@ example : ([] : List ℕ) ∉ dumontThomasLanguage twice constantWord 1 ∧
     [0, 0, 1] ∉ dumontThomasLanguage twice constantWord 1 ∧
     [1, 1, 0] ∉ dumontThomasLanguage twice constantWord 1 ∧
     [0, 2] ∉ dumontThomasLanguage twice constantWord 1 := by
-  simp only [mem_dumontThomasLanguage_iff_of_uniform_two twice twice_length]
-  simp
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro h
+    have hrun := ((mem_dumontThomasLanguage _ _ _ _).mp h).2.1
+    simp [seedAutomaton_nil] at hrun
+  · intro h
+    exact ((mem_dumontThomasLanguage _ _ _ _).mp h).2.2.1 (by decide)
+  · intro h
+    have hprefix := ((mem_dumontThomasLanguage _ _ _ _).mp h).2.2.2
+    have hlast : lastLetterDigits twice 1 (constantWord (-1)) = [1] := by
+      have himage : (twice (constantWord (-1))).getLast? = some () := rfl
+      rw [lastLetterDigits_succ_of_getLast? twice 0 _ _ himage, lastLetterDigits_zero,
+        twice_length]
+    rw [hlast] at hprefix
+    exact hprefix (by decide)
+  · intro h
+    have hrun := ((mem_dumontThomasLanguage _ _ _ _).mp h).2.1
+    rw [seedAutomaton_zero_cons, substitutionAutomaton_cons] at hrun
+    have himage : (twice (constantWord 0))[2]? = none := rfl
+    simp [himage] at hrun
 
 example : ¬ IsDumontThomasRep twice constantWord 1 3 [1, 0, 1] := by
   intro h

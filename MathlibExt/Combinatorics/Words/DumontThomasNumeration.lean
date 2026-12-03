@@ -750,6 +750,10 @@ public theorem lastLetterDigits_succ_of_getLast? {A : Type*} (η : A → List A)
     lastLetterDigits η (k + 1) c = ((η c).length - 1) :: lastLetterDigits η k d := by
   simp [lastLetterDigits, h]
 
+/- At depth zero there is no last-letter digit. -/
+public theorem lastLetterDigits_zero {A : Type*} (η : A → List A) (a : A) :
+    lastLetterDigits η 0 a = [] := rfl
+
 /-- **Last-letter digit word for the Fibonacci substitution.** Let $\varphi$ be the Fibonacci
 substitution on the alphabet $\{0, 1\}$, given by $\varphi(0) = 01$ and $\varphi(1) = 0$.
 Following the last letter twice from the letter $1$, where each step from a letter $c$ records
@@ -1143,8 +1147,8 @@ public theorem mem_dumontThomasLanguage_iff_of_uniform_two {A : Type*}
       w ≠ [] ∧ (∀ d ∈ w, d < 2) ∧ ¬ [0, 0] <+: w ∧ ¬ [1, 1] <+: w := by
   have hlast : lastLetterDigits ψ 1 (β (-1)) = [1] := by
     have hne : ψ (β (-1)) ≠ [] := by intro h; simpa [h] using hψ (β (-1))
-    exact (lastLetterDigits_succ_of_getLast? ψ 0 _ _ (List.getLast?_eq_some_getLast hne)).trans
-      (by simp [hψ, lastLetterDigits])
+    rw [lastLetterDigits_succ_of_getLast? ψ 0 _ _ (List.getLast?_eq_some_getLast hne),
+      hψ, lastLetterDigits_zero]
   rw [mem_dumontThomasLanguage, hlast]
   cases w with
   | nil => simp [seedAutomaton_nil]
