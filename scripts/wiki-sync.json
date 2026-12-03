@@ -85703,6 +85703,8 @@
 "MathlibExt.GroupTheory.CarlsonThevenazConjectureOWR13681Problem015Wanted.rhoInfty": "47404aac8a2c9676",
 "MathlibExt.GroupTheory.CartesianSquareManyOneReducibleKourovka4Problem20aWanted.cartesianSquareManyOneReducible": "bf4f8b2d20b417c8",
 "MathlibExt.GroupTheory.CartesianSquareManyOneReducibleKourovka4Problem20aWanted.cartesianSquareManyOneReducible_refuted": "e401398e858ee84e",
+"MathlibExt.GroupTheory.CentralExtensionWanted.IsCentral": "36904af91bb0171f",
+"MathlibExt.GroupTheory.CentralExtensionWanted.central_extension_abelian_kernel": "802bce710f89d571",
 "MathlibExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Problem101Wanted.CDimLE": "8f4f3899bf23d80c",
 "MathlibExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Problem101Wanted.IsLocallySoluble": "5cd957e4cb387480",
 "MathlibExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Problem101Wanted.IsMinimalNormal": "68a9e29dc16c0c8c",
