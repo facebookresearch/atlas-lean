@@ -14,9 +14,10 @@ public import Domains.Biology.PopulationGenetics.TaxonDeletion
 # Tests for species tree estimation under taxon deletion
 
 Unrooted topologies of four-species trees; restrictions of a gene tree and of a species tree;
-the i.i.d. deletion model `M_iid(p)` as a deletion mechanism, with all `n` taxa present with
-probability `p ^ n`; a model species tree and a tree that is not one; and, for three taxa, where
-every model species tree has the same unrooted topology, a statistically consistent estimator.
+the i.i.d. deletion model `M_iid(p)`, `0 ≤ p ≤ 1`, as a deletion mechanism, under which complete
+data has weight `p ^ n`; a model species tree and two trees that are not; and, for three taxa,
+where every model species tree has the same unrooted topology, a statistically consistent
+estimator.
 -/
 
 @[expose] public section
@@ -37,8 +38,15 @@ example : unrootedTopology (caterpillar 1 1).clusters =
   simp only [caterpillar, balanced, SpeciesTree.clusters, SpeciesTree.taxa, unrootedTopology]
   decide
 
-/-- The caterpillar `(((0, 2), 1), 3)` has the unrooted topology `02|13`, not `01|23`. -/
+/-- The caterpillar `(((0, 2), 1), 3)` has the unrooted topology `02|13` of the balanced tree
+`((0, 2), (1, 3))`, which is not the unrooted topology `01|23` of `(((0, 1), 2), 3)`. -/
 example : unrootedTopology
+      (SpeciesTree.node (.node (.node (.leaf 0) (.leaf 2) 1) (.leaf 1) 1) (.leaf 3) 0 :
+        SpeciesTree 4).clusters =
+      unrootedTopology
+        (SpeciesTree.node (.node (.leaf 0) (.leaf 2) 1) (.node (.leaf 1) (.leaf 3) 1) 0 :
+          SpeciesTree 4).clusters ∧
+    unrootedTopology
       (SpeciesTree.node (.node (.node (.leaf 0) (.leaf 2) 1) (.leaf 1) 1) (.leaf 3) 0 :
         SpeciesTree 4).clusters ≠
     unrootedTopology (caterpillar 1 1).clusters := by
@@ -74,22 +82,26 @@ example (x y : ℝ) : restrictTree ∅ (caterpillar x y) = none := by
 
 /-! ### Deletion mechanisms -/
 
-/-- The i.i.d. deletion model `M_iid(p)` of Nute et al. (2018): each taxon is present
-independently with probability `p`, whatever the gene tree. -/
+/-- The i.i.d. deletion model `M_iid(p)` of Nute et al. (2018), for `0 ≤ p ≤ 1` (Nute et al. take
+`0 < p < 1`): each taxon is present independently with probability `p`, whatever the gene
+tree. -/
 noncomputable def iidDeletion (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) : Deletion n where
   prob _ Y := p ^ Y.card * (1 - p) ^ (n - Y.card)
   nonneg _ Y := mul_nonneg (pow_nonneg hp₀ _) (pow_nonneg (by linarith) _)
   sum_eq_one _ := by rw [Fin.sum_pow_mul_eq_add_pow]; simp
 
-/-- Under `M_iid(p)` all `n` taxa are present for a gene with probability `p ^ n`. -/
+/-- Under `M_iid(p)`, for `0 ≤ p ≤ 1`, complete data has weight `p ^ n` for every species tree: on
+a model species tree, all `n` taxa are present for a gene with probability `p ^ n`. -/
 example {n : ℕ} (T : SpeciesTree n) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
     fullDataProb T (iidDeletion n p hp₀ hp₁) = p ^ n := by
   simp [fullDataProb, iidDeletion, ← sum_mul, sum_geneTreeProb_eq_one]
 
-/-- Under `M_iid(p)` the observed gene tree has a probability law. -/
-example {n : ℕ} (T : SpeciesTree n) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
-    ∑ g, obsProb T (iidDeletion n p hp₀ hp₁) g = 1 :=
-  sum_obsProb T _
+/-- On a model species tree, under `M_iid(p)` for `0 ≤ p ≤ 1`, the observed gene tree has a
+probability law: its weights are nonnegative and sum to one. -/
+example {n : ℕ} {T : SpeciesTree n} (hT : Admissible T) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
+    (∀ g, 0 ≤ obsProb T (iidDeletion n p hp₀ hp₁) g) ∧
+      ∑ g, obsProb T (iidDeletion n p hp₀ hp₁) g = 1 :=
+  ⟨obsProb_nonneg hT _, sum_obsProb T _⟩
 
 /-! ### Model species trees -/
 
@@ -112,7 +124,7 @@ example : ¬ Admissible (caterpillar 1 0) := by
 /-! ### Three taxa: a consistent estimator -/
 
 -- The taxa of a species tree are the labels of its leaves.
-theorem taxa_eq_toFinset_leaves {n : ℕ} (T : SpeciesTree n) :
+private theorem taxa_eq_toFinset_leaves {n : ℕ} (T : SpeciesTree n) :
     T.taxa = T.shape.leaves.toFinset := by
   induction T with
   | leaf i => simp [SpeciesTree.taxa, SpeciesTree.shape,
@@ -122,8 +134,8 @@ theorem taxa_eq_toFinset_leaves {n : ℕ} (T : SpeciesTree n) :
       MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.leaves, ihl, ihr, Multiset.toFinset_add]
 
 -- Each leaf is a cluster.
-theorem singleton_mem_clusters {n : ℕ} (T : SpeciesTree n) {i : Fin n} (hi : i ∈ T.taxa) :
-    {i} ∈ T.clusters := by
+private theorem singleton_mem_clusters {n : ℕ} (T : SpeciesTree n) {i : Fin n}
+    (hi : i ∈ T.taxa) : {i} ∈ T.clusters := by
   induction T with
   | leaf j =>
     simp only [SpeciesTree.taxa, mem_singleton] at hi
@@ -136,15 +148,15 @@ theorem singleton_mem_clusters {n : ℕ} (T : SpeciesTree n) {i : Fin n} (hi : i
     · exact Or.inr (Or.inr (ihr hi))
 
 -- The set of all taxa below the root is a cluster.
-theorem taxa_mem_clusters {n : ℕ} (T : SpeciesTree n) : T.taxa ∈ T.clusters := by
+private theorem taxa_mem_clusters {n : ℕ} (T : SpeciesTree n) : T.taxa ∈ T.clusters := by
   cases T with
   | leaf i => simp [SpeciesTree.taxa, SpeciesTree.clusters]
   | node l r t => simp [SpeciesTree.taxa, SpeciesTree.clusters]
 
 -- On three taxa, a tree whose clusters contain the singletons and the set of all taxa has every
 -- subset of the taxa as a side of a split.
-theorem unrootedTopology_eq_univ_of_three {C : Finset (Finset (Fin 3))} (hs : ∀ i, {i} ∈ C)
-    (hu : univ ∈ C) : unrootedTopology C = univ := by
+private theorem unrootedTopology_eq_univ_of_three {C : Finset (Finset (Fin 3))}
+    (hs : ∀ i, {i} ∈ C) (hu : univ ∈ C) : unrootedTopology C = univ := by
   rw [eq_univ_iff_forall]
   intro A
   simp only [unrootedTopology, mem_union, mem_image]
