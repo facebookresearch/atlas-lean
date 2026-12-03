@@ -29,6 +29,8 @@ public rank-divisibility theorem.
 
 noncomputable section
 
+open scoped Quaternion
+
 namespace QuaternionRegularRepresentationSmoke
 
 private abbrev coefficientEmbedding := Quaternion.ofComplex
