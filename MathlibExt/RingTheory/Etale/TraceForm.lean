@@ -136,13 +136,9 @@ Multiplication by a nilpotent element is a nilpotent endomorphism, whose trace v
 theorem traceForm_apply_eq_zero_of_isNilpotent {R : Type*} [CommRing R]
     [Algebra K R] {x y : R} (hx : IsNilpotent x) :
     traceForm K R x y = 0 := by
-  rw [traceForm_apply, trace_apply]
+  rw [traceForm_apply]
   have hxy : IsNilpotent (x * y) := (Commute.all x y).isNilpotent_mul_right hx
-  obtain ⟨n, hn⟩ := hxy
-  have hnil : IsNilpotent (lmul K R (x * y)) := by
-    refine ⟨n, ?_⟩
-    rw [← map_pow, hn, map_zero]
-  exact (LinearMap.isNilpotent_trace_of_isNilpotent hnil).eq_zero
+  exact (Algebra.isNilpotent_trace_of_isNilpotent hxy).eq_zero
 
 /-- **A nondegenerate trace form forces the algebra to be reduced.** Let $R$ be a commutative
 algebra over a field $K$. For $z \in R$ write $\operatorname{Tr}_{R/K}(z)$ for the trace of the

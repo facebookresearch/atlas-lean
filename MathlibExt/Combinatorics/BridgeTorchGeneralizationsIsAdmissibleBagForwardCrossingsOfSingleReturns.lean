@@ -74,7 +74,7 @@ member of $F$ with its multiplicity and $n - 1$ is read as $0$ when $n = 0$.
 
 Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
 and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition (admissible bag), Section 3 (journal version). -/
+Definition 13 (admissible bag), Section 3.2 (journal version). -/
 def IsAdmissibleBag (n : ℕ) (F : Multiset (Finset ℕ)) : Prop :=
   (∀ T ∈ F, T.Nonempty ∧ T ⊆ Icc 1 n ∧ T.card ≤ 3) ∧
     (∀ i ∈ Icc 1 n, ∃ T ∈ F, i ∈ T) ∧ (F.map fun T => T.card - 1).sum = n - 1
@@ -86,7 +86,7 @@ set counts with its multiplicity in $F$ and $\max \emptyset = 0$.
 
 Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
 and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition (admissible bag), Section 3 (journal version). -/
+Definition 13 (admissible bag), Section 3.2 (journal version). -/
 noncomputable def bagWeight (n : ℕ) (F : Multiset (Finset ℕ)) : ℝ :=
   (((F.map fun T => T.sup id + ∑ i ∈ T, i).sum : ℕ) : ℝ) - n * (n + 1) / 2
 

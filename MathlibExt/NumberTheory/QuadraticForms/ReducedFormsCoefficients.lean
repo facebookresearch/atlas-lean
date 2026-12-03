@@ -33,6 +33,7 @@ number of `β` modulo `2n` with `β² ≡ D (mod 4n)`
 ## Main results
 
 * `MetaMathlibExt.reducedFormsCoeffs_eq_nu`.
+* `MetaMathlibExt.reducedFormsCoeffs_zero`: the constant coefficient `b_0` is `0`.
 -/
 
 @[expose] public section
@@ -165,7 +166,8 @@ where `ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`) has Dirichlet series `ζ
 `K = ℚ(√D)`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3, (1.3.2) and its proof (p. 311). -/
+exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (pp. 311–312), the identity (1.3.2)
+(p. 312), compared coefficient by coefficient; the count behind it is worked out here. -/
 theorem reducedFormsCoeffs_eq_nu {D : ℤ} (hD : IsFundamentalDiscriminant D) (h4 : D < -4)
     {n : ℕ} (hn : 0 < n) :
     reducedFormsCoeffs (reducedFormsOfDiscriminant D) n = (AbsMoebiusKronecker.nu D n : ℝ) := by
@@ -186,5 +188,33 @@ theorem reducedFormsCoeffs_eq_nu {D : ℤ} (hD : IsFundamentalDiscriminant D) (h
     exact_mod_cast hS2
   push_cast at h2
   linarith
+
+/-- **The constant coefficient of the series of reduced forms vanishes.** For every integer `D`,
+the coefficient `b_0` of
+`B(s) = Σ_q (a(q)^{-s} + Σ_{(m, k), k ≥ 1, gcd(m, k) = 1} q(m, k)^{-s})`, the sum running over the
+reduced forms `q = (a, b, c)` of discriminant `D` (`reducedFormsCoeffs`), is `0`: a reduced form
+has `a > 0`, and it takes the value `0` at no pair `(m, k)` with `k ≥ 1`. -/
+theorem reducedFormsCoeffs_zero (D : ℤ) :
+    reducedFormsCoeffs (reducedFormsOfDiscriminant D) 0 = 0 := by
+  unfold reducedFormsCoeffs reducedFormsFirstCoeffs
+  have h1 : ∀ q ∈ reducedFormsOfDiscriminant D, (if q.1 = ((0 : ℕ) : ℤ) then (1 : ℝ) else 0) = 0 :=
+    fun q hq => by
+      have := (GaussClassNumberTotient.mem_reducedForms.1 hq).1.1
+      have hne : q.1 ≠ ((0 : ℕ) : ℤ) := by push_cast; omega
+      simp only [hne, ↓reduceIte]
+  have h2 : ∀ q ∈ reducedFormsOfDiscriminant D, (Nat.card {p : ℤ × ℤ //
+      0 < p.2 ∧ IsCoprime p.1 p.2 ∧ binaryFormValue q p.1 p.2 = ((0 : ℕ) : ℤ)} : ℝ) = 0 := by
+    intro q hq
+    have hr := (GaussClassNumberTotient.mem_reducedForms.1 hq).1
+    rw [Nat.cast_eq_zero, Nat.card_eq_zero]
+    left
+    refine ⟨fun ⟨p, hp, _, hv⟩ => ?_⟩
+    have h := hr.le_eval_of_ne_zero (m := p.1) (n := p.2) hp.ne'
+    have ha := hr.1
+    have hac := hr.2.2.2.1
+    unfold binaryFormValue at hv
+    push_cast at hv
+    omega
+  rw [sum_eq_zero h1, sum_eq_zero h2, add_zero]
 
 end MetaMathlibExt

@@ -169,6 +169,24 @@ public def IsZigzagBelow (p : ℕ) (a b : ℕ → ℤ) : Prop :=
     (∀ n, 1 ≤ n → n ≤ m → a n < b n) ∧
     (∀ n, m < n → n ≤ p → a n = b n)
 
+/-- **Pointwise comparison from zigzag order.** If $a$ is zigzag-below $b$ up to $p$,
+then $a(n) \le b(n)$ for every $1 \le n \le p$. -/
+public theorem IsZigzagBelow.le {p : ℕ} {a b : ℕ → ℤ} (h : IsZigzagBelow p a b)
+    {n : ℕ} (hn : 1 ≤ n) (hnp : n ≤ p) : a n ≤ b n := by
+  obtain ⟨m, _, hlt, heq⟩ := h
+  rcases le_or_gt n m with hnm | hmn
+  · exact (hlt n hn hnm).le
+  · exact (heq n hmn hnp).le
+
+/-- **Equality persists in zigzag order.** If $a$ is zigzag-below $b$ up to $p$ and the
+functions agree at an index $i$ with $1 \le i \le p$, then they agree at every index
+$j$ with $i \le j \le p$. -/
+public theorem IsZigzagBelow.eq_of_eq {p : ℕ} {a b : ℕ → ℤ} (h : IsZigzagBelow p a b)
+    {i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) (hjp : j ≤ p) (he : a i = b i) : a j = b j := by
+  obtain ⟨m, _, hlt, heq⟩ := h
+  have hmi : m < i := lt_of_not_ge fun him => (hlt i hi him).ne he
+  exact heq j (hmi.trans_le hij) hjp
+
 /-- **The sign sequence $a_{p,l}$.** For natural numbers $p$ and $l$, a function
 $a : \mathbb{N} \to \mathbb{Z}$ is an $a_{p,l}$-sequence when all of the following hold:
 $a(n) \in \{1, -1\}$ for $1 \le n \le p-1$; $a(n) = 0$ for $n = 0$ and for every $n \ge p$;
