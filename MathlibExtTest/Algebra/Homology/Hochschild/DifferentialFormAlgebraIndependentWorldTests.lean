@@ -43,10 +43,7 @@ private instance targetModule :
     Module (ULift.{1} (Polynomial (ZMod 6))) (ULift.{2} (Polynomial (ZMod 6))) :=
   Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
 
-private def targetSmulCommClass :
-    letI : Module k N := groundModule
-    letI : Module B N := targetModule
-    SMulCommClass k B N := by
+private def targetSmulCommClass : SMulCommClass k B N := by
   letI : Module k N := groundModule
   letI : Module B N := targetModule
   refine ⟨?_⟩
@@ -56,10 +53,7 @@ private def targetSmulCommClass :
   simp only [Algebra.smul_def]
   ring
 
-private def targetScalarTower :
-    letI : Module k N := groundModule
-    letI : Module B N := targetModule
-    IsScalarTower k B N := by
+private def targetScalarTower : IsScalarTower k B N := by
   letI : Module k N := groundModule
   letI : Module B N := targetModule
   refine ⟨?_⟩
@@ -68,10 +62,7 @@ private def targetScalarTower :
   change (r • b.down) * n.down = r • (b.down * n.down)
   simp only [Algebra.smul_def, mul_assoc]
 
-private def targetGroundSmulCommClass :
-    letI : Module k N := groundModule
-    letI : Module B N := targetModule
-    SMulCommClass B k N := by
+private def targetGroundSmulCommClass : SMulCommClass B k N := by
   letI : Module k N := groundModule
   letI : Module B N := targetModule
   letI : SMulCommClass k B N := targetSmulCommClass
