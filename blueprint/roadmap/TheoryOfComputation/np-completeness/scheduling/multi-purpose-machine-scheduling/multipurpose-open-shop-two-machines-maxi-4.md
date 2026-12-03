@@ -2,6 +2,22 @@
 
 The decision problem TWO-MACHINE MULTI-PURPOSE MACHINE OPEN SHOP, MAXIMUM LATENESS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [`OMPM2||L_max` belongs to NP](multipurpose-open-shop-two-machines-maxi-4-2.md), and [SAT reduces to `OMPM2||L_max`](sat-dec-poly-many-one-red-multipurpose-o-3.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [TWO-MACHINE MULTI-PURPOSE MACHINE OPEN SHOP, MAXIMUM LATENESS as a decision problem](multipurpose-open-shop-two-machines-maxi-3.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [`OMPM2||L_max` belongs to NP](multipurpose-open-shop-two-machines-maxi-4-2.md)
+- [SAT reduces to `OMPM2||L_max`](sat-dec-poly-many-one-red-multipurpose-o-3.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück, class "Shop problems with multipurpose machines" (`OMPM2||L_max`, minimal NP-hard in the strong sense, credited to Lawler, Lenstra, and Rinnooy Kan 1981, 1982).

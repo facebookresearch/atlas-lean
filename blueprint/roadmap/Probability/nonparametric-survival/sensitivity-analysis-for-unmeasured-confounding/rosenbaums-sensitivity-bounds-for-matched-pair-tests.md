@@ -4,7 +4,7 @@ In $I$ matched pairs, each with one treated and one control unit, let $Y_i$ be t
 
 $$P(\underline T_\Gamma \ge t) \le P(T \ge t) \le P(\overline T_\Gamma \ge t) \qquad \text{for all } t,$$
 
-the bounds are attained for particular assignment probabilities in the model, and for $\Gamma = 1$ both equal the randomization distribution (Rosenbaum 2002, Section 4.4, as stated by Zhao 2017). The sign-test case, $q_i = 1$ for every pair with a nonzero difference and $q_i = 0$ for tied pairs, is [the binomial bounds on the sign-test tail](../../not-yet-classified/part-17/rosenbaum-sensitivity/upper-tail-bounds.md); this page states the bounds for general scores and their attainment.
+the bounds are attained for particular assignment probabilities in the model, and for $\Gamma = 1$ both equal the randomization distribution (Rosenbaum 2002, Section 4.4, as stated by Zhao 2017). The sign-test case, $q_i = 1$ for every pair with a nonzero difference and $q_i = 0$ for tied pairs, is [the binomial bounds on the sign-test tail](rosenbaum-sensitivity/upper-tail-bounds.md); this page states the bounds for general scores and their attainment.
 
 ## Expansion
 
