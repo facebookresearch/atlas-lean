@@ -53,6 +53,17 @@ example (ε : ℝ≥0∞) (hε : ε ≤ 1) :
 example (ε : ℝ≥0∞) (hε : ε ≤ 1) : erasureChannel ε hε (0 : Fin 2) (some 1) = 0 := by
   simp [erasureChannel_some]
 
+-- A plain importing module can unfold the public erasure kernel at every output.
+example (ε : ℝ≥0∞) (hε : ε ≤ 1) (x : Fin 2) (y : Option (Fin 2)) :
+    erasureChannel ε hε x y = match y with
+      | none => ε
+      | some a => if a = x then 1 - ε else 0 := by
+  unfold erasureChannel
+  rw [PMF.ofFintype_apply]
+  cases y with
+  | none => rfl
+  | some a => by_cases h : a = x <;> simp [h]
+
 #print axioms InformationTheory.weaklySymmetric_finiteMutualInformation_max
 #print axioms InformationTheory.bsc_finiteMutualInformation_max
 #print axioms InformationTheory.bec_finiteMutualInformation_max
