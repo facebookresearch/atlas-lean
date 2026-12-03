@@ -493,4 +493,89 @@ theorem sum_meanPayoff_publicGoods_mem {r c : ℝ} (hc : 0 ≤ c) (hr : 1 ≤ r)
 
 end Play
 
+/-! ### Players who all use one memory-one strategy -/
+
+section Symmetric
+
+/- Relabelling the players by a permutation `e` relabels the co-player counts. -/
+theorem numCoopOthers_comp_perm (e : Equiv.Perm (Fin n)) (x : Fin n → Bool) (k : Fin n) :
+    numCoopOthers (x ∘ e) k = numCoopOthers x (e k) := by
+  unfold numCoopOthers
+  refine card_bij (fun m _ => e m) (fun m hm => ?_) (fun m₁ _ m₂ _ h => e.injective h)
+    (fun m hm => ⟨e.symm m, ?_, by simp⟩)
+  · simp only [mem_filter, mem_univ, true_and, Function.comp_apply] at hm ⊢
+    exact ⟨fun h => hm.1 (e.injective h), hm.2⟩
+  · simp only [mem_filter, mem_univ, true_and, Function.comp_apply, Equiv.apply_symm_apply] at hm ⊢
+    exact ⟨fun h => hm.1 (by rw [← h, Equiv.apply_symm_apply]), hm.2⟩
+
+/- Relabelling the players by `e` relabels the stage payoffs. -/
+theorem stagePayoff_comp_perm (a b : ℕ → ℝ) (e : Equiv.Perm (Fin n)) (x : Fin n → Bool)
+    (k : Fin n) : stagePayoff a b (x ∘ e) k = stagePayoff a b x (e k) := by
+  simp only [stagePayoff, numCoopOthers_comp_perm, Function.comp_apply]
+
+variable (p : Bool → ℕ → ℝ) (p₀ : ℝ) (hp : ∀ S j, j < n → p S j ∈ Set.Icc (0 : ℝ) 1)
+  (hp₀ : p₀ ∈ Set.Icc (0 : ℝ) 1)
+
+private theorem memoryOne_coop_relabel (e : Equiv.Perm (Fin n)) (k : Fin n) :
+    ∀ (t : ℕ) (h : Fin t → Fin n → Bool),
+      (memoryOne k p p₀ hp hp₀).coop t (fun u => h u ∘ e) =
+        (memoryOne (e k) p p₀ hp hp₀).coop t h
+  | 0, _ => rfl
+  | t + 1, h => by
+    change p ((h (Fin.last t) ∘ e) k) (numCoopOthers (h (Fin.last t) ∘ e) k) =
+      p (h (Fin.last t) (e k)) (numCoopOthers (h (Fin.last t)) (e k))
+    rw [numCoopOthers_comp_perm]
+    rfl
+
+private theorem profileProb_relabel (e : Equiv.Perm (Fin n)) (t : ℕ) (h : Fin t → Fin n → Bool)
+    (x : Fin n → Bool) :
+    profileProb (fun m => memoryOne m p p₀ hp hp₀) t (fun u => h u ∘ e) (x ∘ e) =
+      profileProb (fun m => memoryOne m p p₀ hp hp₀) t h x := by
+  unfold profileProb
+  simp only [Function.comp_apply, memoryOne_coop_relabel]
+  exact Equiv.prod_comp e fun k => if x k = true then (memoryOne k p p₀ hp hp₀).coop t h
+    else 1 - (memoryOne k p p₀ hp hp₀).coop t h
+
+private theorem histProb_relabel (e : Equiv.Perm (Fin n)) :
+    ∀ (t : ℕ) (h : Fin t → Fin n → Bool),
+      histProb (fun m => memoryOne m p p₀ hp hp₀) t (fun u => h u ∘ e) =
+        histProb (fun m => memoryOne m p p₀ hp hp₀) t h
+  | 0, _ => rfl
+  | t + 1, h => by
+    change histProb _ t (fun u => Fin.init h u ∘ e) *
+        profileProb _ t (fun u => Fin.init h u ∘ e) (h (Fin.last t) ∘ e) =
+      histProb _ t (Fin.init h) * profileProb _ t (Fin.init h) (h (Fin.last t))
+    rw [histProb_relabel e t, profileProb_relabel]
+
+/- If every player uses the memory-one strategy `p` with first-round cooperation probability `p₀`,
+relabelling the players leaves every round distribution unchanged. -/
+theorem outcomeDist_memoryOne_comp_perm (e : Equiv.Perm (Fin n)) (t : ℕ) (x : Fin n → Bool) :
+    outcomeDist (fun m => memoryOne m p p₀ hp hp₀) t (x ∘ e) =
+      outcomeDist (fun m => memoryOne m p p₀ hp hp₀) t x := by
+  unfold outcomeDist
+  have hbij : Function.Bijective fun (h : Fin t → Fin n → Bool) => fun u => h u ∘ e := by
+    refine ⟨fun h₁ h₂ heq => funext fun u => funext fun k => ?_,
+      fun h => ⟨fun u => h u ∘ e.symm, ?_⟩⟩
+    · have := congrFun (congrFun heq u) (e.symm k)
+      simpa using this
+    · funext u k
+      simp
+  refine (Fintype.sum_bijective _ hbij _ _ fun h => ?_).symm
+  rw [histProb_relabel, profileProb_relabel]
+
+/- So, when every player uses the memory-one strategy `p` with first-round cooperation probability
+`p₀`, all players have the same mean payoff. -/
+theorem meanPayoff_memoryOne_eq (a b : ℕ → ℝ) (N : ℕ) (i k : Fin n) :
+    meanPayoff a b (fun m => memoryOne m p p₀ hp hp₀) N i =
+      meanPayoff a b (fun m => memoryOne m p p₀ hp hp₀) N k := by
+  unfold meanPayoff
+  congr 1
+  refine sum_congr rfl fun t _ => ?_
+  have hbij : Function.Bijective fun (x : Fin n → Bool) => x ∘ Equiv.swap i k :=
+    (Equiv.arrowCongr (Equiv.swap i k).symm (Equiv.refl Bool)).bijective
+  refine Fintype.sum_bijective _ hbij _ _ fun x => ?_
+  rw [outcomeDist_memoryOne_comp_perm, stagePayoff_comp_perm, Equiv.swap_apply_right]
+
+end Symmetric
+
 end Domains.Biology.Ecology.IteratedMultiplayerDilemma

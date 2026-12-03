@@ -48,7 +48,8 @@ and `l` satisfies the bounds of Eq. 6 of Hilbe, Wu, Traulsen and Nowak (2014)
 ## Main results
 
 * `zeroDeterminant_payoff_relations`: ZD strategies enforce the linear relation, in the limit and
-  with the rate `1 / (|φ| N)`; equal baselines and slopes give every player the payoff `l`; and
+  with the rate `1 / (|φ| N)`; equal baselines and slopes, or one shared strategy, give every
+  player the payoff `l`; and
   in the linear public goods game proportional Tit-for-Tat, ALLD and ALLC are ZD strategies and
   extortionate and generous ZD strategies guarantee `π_i ≥ π_{-i}` and `π_i ≤ π_{-i}`.
 * `exists_isZeroDeterminant_iff`: the feasible baselines and slopes in a social dilemma.
@@ -249,6 +250,44 @@ theorem IsZeroDeterminant.eq_baseline_of_tendsto (hn : 2 ≤ n) (hs₁ : s ≠ 1
     exact hs₂ (by linarith)
   have := (mul_eq_zero.1 h2).resolve_left h3
   linarith
+
+/- **One shared strategy.** If every player uses the same zero-determinant strategy `p`, with slope
+`s ≠ 1` and with the same first-round cooperation probability `p₀`, then every player's mean payoff
+converges to the baseline `l`. -/
+theorem IsZeroDeterminant.tendsto_meanPayoff_memoryOne (hn : 2 ≤ n)
+    (hp : IsZeroDeterminant n a b p l s φ) (hs : s ≠ 1) {p₀ : ℝ} (hp₀ : p₀ ∈ Set.Icc (0 : ℝ) 1)
+    (k : Fin n) :
+    Tendsto (fun N => meanPayoff a b (fun m => memoryOne m p p₀ hp.1 hp₀) N k) atTop (𝓝 l) := by
+  set σ : Fin n → Strategy n := fun m => memoryOne m p p₀ hp.1 hp₀ with hσdef
+  have hσ : IsMemoryOne k p (σ k) := isMemoryOne_memoryOne k p p₀ hp.1 hp₀
+  have hn1 := sub_one_ne_zero hn
+  have hs' : 0 < |1 - s| := abs_pos.2 (sub_ne_zero.2 (Ne.symm hs))
+  have hφ : 0 < |φ| := abs_pos.2 hp.2.1
+  have hsym (N : ℕ) :
+      (∑ m ∈ univ.erase k, meanPayoff a b σ N m) / ((n : ℝ) - 1) = meanPayoff a b σ N k := by
+    rw [sum_congr rfl fun m _ => meanPayoff_memoryOne_eq p p₀ hp.1 hp₀ a b N m k, sum_const,
+      card_erase_of_mem (mem_univ k), card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+    field_simp
+    rfl
+  have hbound (N : ℕ) (hN : 0 < N) :
+      |meanPayoff a b σ N k - l| ≤ 1 / (|φ| * |1 - s|) / N := by
+    have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+    have h := hp.abs_coplayer_sub_le hn σ hσ hN
+    rw [hsym, show meanPayoff a b σ N k - (s * meanPayoff a b σ N k + (1 - s) * l) =
+      (1 - s) * (meanPayoff a b σ N k - l) by ring, abs_mul] at h
+    have h' := (le_div_iff₀ (by positivity : (0 : ℝ) < |φ| * N)).1 h
+    rw [div_div, le_div_iff₀ (by positivity)]
+    calc |meanPayoff a b σ N k - l| * (|φ| * |1 - s| * N)
+        = |1 - s| * |meanPayoff a b σ N k - l| * (|φ| * N) := by ring
+      _ ≤ 1 := h'
+  have hlim : Tendsto (fun N => meanPayoff a b σ N k - l) atTop (𝓝 0) := by
+    have hev : ∀ᶠ N in atTop, ‖meanPayoff a b σ N k - l‖ ≤ 1 / (|φ| * |1 - s|) / N := by
+      filter_upwards [eventually_gt_atTop 0] with N hN
+      rw [Real.norm_eq_abs]
+      exact hbound N hN
+    exact squeeze_zero_norm' hev (tendsto_const_div_atTop_nhds_zero_nat _)
+  exact tendsto_sub_nhds_zero_iff.1 hlim
 
 end Enforcement
 
@@ -657,7 +696,9 @@ co-players cooperate, and write `π_k(N)` for player `k`'s mean payoff over the 
   `(∑_{k ≠ i} π_k) / (n - 1) = s π_i + (1 - s) l`.
 2. If every player `k` uses a zero-determinant strategy with the same baseline `l` and slope
   `s`, where `s ≠ 1` and `(n - 1) s ≠ -1`, and every `π_k(N)` converges to some `π_k`, then
-  every `π_k` is `l`.
+  every `π_k` is `l`. If every player uses the same zero-determinant strategy `p`, with slope
+  `s ≠ 1`, from the second round on and cooperates in the first round with the same probability
+  `p₀` (`memoryOne`), then every `π_k(N)` converges to `l`.
 3. In the linear public goods game, `a j = r c (j + 1) / n - c` and `b j = r c j / n` with
   `c > 0` and `r > 1`: the payoffs form a social dilemma (`IsSocialDilemma`); proportional
   Tit-for-Tat, `p_{C,j} = p_{D,j} = j / (n - 1)`, is a zero-determinant strategy with slope `1`,
@@ -686,6 +727,10 @@ theorem zeroDeterminant_payoff_relations (hn : 2 ≤ n) :
       ∀ σ : Fin n → Strategy n, (∀ k, IsMemoryOne k (p k) (σ k)) →
       ∀ π : Fin n → ℝ, (∀ k, Tendsto (fun N => meanPayoff a b σ N k) atTop (𝓝 (π k))) →
         ∀ k, π k = l) ∧
+    (∀ (a b : ℕ → ℝ) (p : Bool → ℕ → ℝ) (l s φ : ℝ) (hp : IsZeroDeterminant n a b p l s φ),
+      s ≠ 1 → ∀ (p₀ : ℝ) (hp₀ : p₀ ∈ Set.Icc (0 : ℝ) 1) (k : Fin n),
+        Tendsto (fun N => meanPayoff a b (fun m => memoryOne m p p₀ hp.1 hp₀) N k) atTop
+          (𝓝 l)) ∧
     ∀ r c : ℝ, 0 < c → 1 < r →
       IsSocialDilemma n (publicGoodsA n r c) (publicGoodsB n r c) ∧
       (∀ l, IsZeroDeterminant n (publicGoodsA n r c) (publicGoodsB n r c)
@@ -719,6 +764,7 @@ theorem zeroDeterminant_payoff_relations (hn : 2 ≤ n) :
         hp.coplayer_eq_of_tendsto hn σ hσ hπ⟩,
     fun a b p l s φ hs₁ hs₂ hp σ hσ π hπ k => IsZeroDeterminant.eq_baseline_of_tendsto hn hs₁ hs₂
       hp σ hσ hπ k,
+    fun a b p l s φ hp hs p₀ hp₀ k => hp.tendsto_meanPayoff_memoryOne hn hs hp₀ k,
     fun r c hc hr => ⟨isSocialDilemma_publicGoods (by omega) hc hr,
       fun l => isZeroDeterminant_proportionalTitForTat hn hc.ne' l, fun i σ hσ π hπ => ?_,
       fun p s φ hp hs₀ hs₁ i σ hσ π hπ => hp.coplayer_le_of_extortionate hn hc hr hs₀ hs₁ σ hσ hπ,

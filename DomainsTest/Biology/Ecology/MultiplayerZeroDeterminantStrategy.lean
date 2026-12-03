@@ -72,10 +72,18 @@ example (σ : Fin 3 → Strategy 3)
   have hm : IsMemoryOne 0 testExtortioner (σ 0) := by
     rw [hσ]
     exact isMemoryOne_memoryOne _ _ _ _ _
-  exact ((zeroDeterminant_payoff_relations (by norm_num : 2 ≤ 3)).2.2 2 1 one_pos
+  exact ((zeroDeterminant_payoff_relations (by norm_num : 2 ≤ 3)).2.2.2 2 1 one_pos
     one_lt_two).2.2.2.1
     testExtortioner (1 / 2) 1 testExtortioner_isZeroDeterminant (by norm_num) (by norm_num) 0 σ
     hm π hπ
+
+-- Three players who all use it, and all start by defecting, each earn the baseline `0` in the
+-- long run.
+example (k : Fin 3) :
+    Tendsto (fun N => meanPayoff (publicGoodsA 3 2 1) (publicGoodsB 3 2 1)
+      (fun m => memoryOne m testExtortioner 0 testExtortioner_isZeroDeterminant.1
+        ⟨le_refl 0, zero_le_one⟩) N k) atTop (𝓝 0) :=
+  testExtortioner_isZeroDeterminant.tendsto_meanPayoff_memoryOne (by norm_num) (by norm_num) _ k
 
 -- The rate of the enforced relation with this strategy is `1 / N`.
 example (σ : Fin 3 → Strategy 3) (hσ : IsMemoryOne 0 testExtortioner (σ 0)) (N : ℕ)
