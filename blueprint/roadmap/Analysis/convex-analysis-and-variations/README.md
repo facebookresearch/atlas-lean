@@ -45,6 +45,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Karush–Kuhn–Tucker conditions for inequality constraints](karush-kuhn-tucker-inequality.md)
 - [Convex KKT conditions are sufficient](is-min-on-of-karush-kuhn-tucker-convex.md)
 - [Finite sums of convex functions are convex](convex-on-finset-sum.md)
+- [Carathéodory's convexity theorem](caratheodory-convexity-theorem.md)
 - [Subdifferential calculus](subdifferential-calculus/README.md)
 
 ## Related topics
