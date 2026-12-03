@@ -4,7 +4,7 @@ Let $\kappa$, $\sigma$ and $\rho$ be cardinals and let $\langle \lambda_\alpha :
 
 ## Remarks
 
-Monk (Chapter 20, before Theorem 20.12) defines the relation for a nonzero $\rho$ and cardinals with $1 \le \sigma \le \lambda_\alpha \le \kappa$; here the relation is false for other parameters, so on those parameters the two agree, and the negation $\kappa \not\to (\langle \lambda_\alpha : \alpha < \rho \rangle)^\sigma$ is the negation of the relation. A set $\Gamma$ as above is *homogeneous* for $f$.
+Monk (Chapter 20, before Theorem 20.12) defines the relation only for a nonzero $\rho$ and cardinals with $1 \le \sigma \le \lambda_\alpha \le \kappa$. On those parameters the relation here is his, and its negation, written $\kappa \not\to (\langle \lambda_\alpha : \alpha < \rho \rangle)^\sigma$, is the negation of his. For any other parameters the relation here is false. A set $\Gamma$ as above is *homogeneous* for $f$.
 
 For two colours one writes $\kappa \to (\lambda_0, \lambda_1)^\sigma$, and when all $\lambda_\alpha$ equal one cardinal $\lambda$ one writes $\kappa \to (\lambda)^\sigma_\rho$ (Monk, Chapter 24, before Theorem 24.7). The relation $\kappa \to (\mu)^2_2$, equivalently $\kappa \to (\mu, \mu)^2$, is the [partition relation for pairs with two colours](../partition-calculus/arrows-pairs.md). The relation depends only on the cardinal $\kappa$: any set of cardinality $\kappa$ may replace $\kappa$ itself.
 
