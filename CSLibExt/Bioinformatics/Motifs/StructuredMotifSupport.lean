@@ -331,7 +331,8 @@ most the weighted support of `m.suffix i`. -/
 theorem weightedSupport_div_le_suffix [Fintype ι] (m : StructuredMotif α) (S : ι → List α)
     (i : Fin (m.gaps.length + 1)) :
     (weightedSupport m S : ℝ) / gapSpanProd m i ≤ weightedSupport (m.suffix i) S :=
-  quorum_div_le_suffix m S i le_rfl
+  (div_le_iff₀ (Nat.cast_pos.mpr (gapSpanProd_pos m i))).mpr
+    (by exact_mod_cast weightedSupport_le_suffix_mul m S i)
 
 /-- If `m` has weighted support at least `q`, then `m.suffix i` has weighted support at least
 `⌈q / gapSpanProd m i⌉`, written `(q + gapSpanProd m i - 1) / gapSpanProd m i`. -/
