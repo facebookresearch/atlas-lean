@@ -46,7 +46,7 @@ example :
     (preliminaryEnlargement.inclusion.app originalComplex).f (-3) ≫
       (preliminaryEnlargement.functor.map diagonalMap).f (-3) at h
   have hp := ConcreteCategory.congr_hom h rawPoint
-  simpa only [ConcreteCategory.comp_apply, diagonalMap_rawPoint] using hp.symm
+  simpa only [ModuleCat.comp_apply, diagonalMap_rawPoint] using hp.symm
 
 example :
     (preliminaryEnlargement.inclusion.app originalComplex).f (-1) rawPoint ≠
