@@ -41,22 +41,23 @@ individuals form `betweenPairs n`.
 
 * `card_betweenPairs`: `betweenPairs n` has `C(2n, 2) - n = 2 n (n - 1) = 4 C(n, 2)` elements, so
   that the score is the mean windowed IBD length of the pairs of haplotypes of two different
-  individuals (`ibdScore_eq_sum_div_card`).
+  individuals (`choose_two_sub_eq_card`, `ibdScore_eq_sum_div_card`).
 * `integral_ibdScore`: for `n ≥ 2`, if the windowed IBD length of every pair of haplotypes of two
-  different individuals has integral `c`, then so has the score. Under a probability measure the
-  score is thus an unbiased estimate of the expected windowed IBD length `c` of such a pair,
-  whatever the sample size `n ≥ 2`.
+  different individuals is integrable with integral `c`, then the score has integral `c`. Under a
+  probability measure the score is thus an unbiased estimate of the expected windowed IBD length
+  `c` of such a pair, whatever the sample size `n ≥ 2`.
 * `integral_ibdScore_of_exchangeable`: if relabeling the haplotypes by any permutation leaves the
-  joint law of the windowed IBD lengths of all pairs unchanged, then every pair of haplotypes of two
-  different individuals has the same expected windowed IBD length, which is the expected score.
+  joint law of the windowed IBD lengths of all pairs unchanged, and the windowed IBD length of some
+  pair of haplotypes of two different individuals is integrable, then every such pair has the same
+  expected windowed IBD length, which is the expected score.
 
 ## Conventions
 
 The IBD score is a sample statistic, of the IBD segments detected in one sample; its integral under
 a probability measure on the outcomes of sampling and detection is its expectation. Genetic lengths
 are in centimorgans, and the source's window is `[3, 20]` cM. For `n ≤ 1` there is no pair of
-haplotypes of two different individuals and `C(2n, 2) - n = 0`, so that the score is `0` by Lean's
-convention `x / 0 = 0`.
+haplotypes of two different individuals and `C(2n, 2) - n = 0` (`card_betweenPairs`), so that the
+score is `0` by Lean's convention `x / 0 = 0`.
 
 ## References
 
@@ -88,11 +89,12 @@ haplotypes, `seg p` is the multiset of the genetic lengths of the segments ident
 those segments whose length lies in the window `[ℓmin, ℓmax]`. The IBD score is the sum of the
 windowed IBD lengths of the unordered pairs `s((k, h), (k', h'))` of haplotypes of two different
 individuals, `k ≠ k'`, divided by `C(2n, 2) - n`. The values of `seg` at the other pairs, a
-haplotype with itself or the two haplotypes of one individual, do not enter. For `n ≥ 2` the
-denominator is the number of pairs in the sum (`card_betweenPairs`), so that the score is their
-mean windowed IBD length; for `n ≤ 1` there is no such pair, the denominator is `0`, and the score
-is `0` by Lean's convention `x / 0 = 0`. The source measures genetic lengths in centimorgans and
-takes the window `[3, 20]` cM.
+haplotype with itself or the two haplotypes of one individual, do not enter. The denominator is
+the number of pairs in the sum (`card_betweenPairs`, `choose_two_sub_eq_card`), so that the score
+is their mean windowed IBD length (`ibdScore_eq_sum_div_card`); for `n ≤ 1` there is no such pair
+(`card_betweenPairs`: their number is `2 n (n - 1)`), the denominator is `0`, and the score is `0`
+by Lean's convention `x / 0 = 0`. The source measures genetic lengths in centimorgans and takes
+the window `[3, 20]` cM.
 
 Source: N. Nakatsuka, P. Moorjani, N. Rai et al., "The promise of discovering population-specific
 disease-associated genes in South Asia", *Nature Genetics* 49 (2017), 1403–1407, main text and
@@ -167,21 +169,21 @@ private theorem choose_two_two_mul (n : ℕ) : (2 * n).choose 2 = 2 * n * (n - 1
       Nat.div_eq_of_eq_mul_right two_pos]
     ring
 
-/-- **The haplotype pairs counted by the IBD score.** Of the `C(2n, 2)` unordered pairs of two
-different haplotypes of `n` diploid individuals, `n` pair the two haplotypes of one individual. So
-the unordered pairs of haplotypes of two different individuals, the pairs `s((k, h), (k', h'))`
-of `betweenPairs n` with `k ≠ k'`, number `C(2n, 2) - n`, and `C(2n, 2) - n = 2 n (n - 1) =
-4 C(n, 2)`. These identities hold for every `n`, and the subtraction is exact in `ℕ`:
-`C(2n, 2) = 2 n (n - 1) + n`.
+/-- **The haplotype pairs counted by the IBD score.** For `n` diploid individuals, the unordered
+pairs of haplotypes of two different individuals, the pairs `s((k, h), (k', h'))` of
+`betweenPairs n` with `k ≠ k'`, number `C(2n, 2) - n`: their number plus `n` is `C(2n, 2)`, the
+number of unordered pairs of two different haplotypes among the `2 n`
+(`Sym2.card_subtype_not_diag`), so that the subtraction is exact in `ℕ`. Moreover
+`C(2n, 2) - n = 2 n (n - 1) = 4 C(n, 2)`. These identities hold for every `n`.
 
 The IBD score is that of N. Nakatsuka, P. Moorjani, N. Rai et al., "The promise of discovering
 population-specific disease-associated genes in South Asia", *Nature Genetics* 49 (2017),
 1403–1407, Online Methods ("Phasing, IBD Detection, and IBD Score Algorithm"),
 <https://doi.org/10.1038/ng.3917> (PMC5675555). -/
 theorem card_betweenPairs (n : ℕ) :
-    #(betweenPairs n) = (2 * n).choose 2 - n ∧ (2 * n).choose 2 - n = 2 * n * (n - 1) ∧
-      2 * n * (n - 1) = 4 * n.choose 2 := by
-  refine ⟨Nat.eq_sub_of_add_eq (card_betweenPairs_add n),
+    #(betweenPairs n) + n = (2 * n).choose 2 ∧ #(betweenPairs n) = (2 * n).choose 2 - n ∧
+      (2 * n).choose 2 - n = 2 * n * (n - 1) ∧ 2 * n * (n - 1) = 4 * n.choose 2 := by
+  refine ⟨card_betweenPairs_add n, Nat.eq_sub_of_add_eq (card_betweenPairs_add n),
     Nat.sub_eq_of_eq_add (choose_two_two_mul n), ?_⟩
   rw [Nat.choose_two_right, show 4 = 2 * 2 from rfl, mul_assoc 2 2,
     Nat.mul_div_cancel' (Nat.even_mul_pred_self n).two_dvd, mul_assoc]
@@ -204,7 +206,7 @@ theorem ibdScore_eq_sum_div_card (n : ℕ) (ℓmin ℓmax : ℝ)
 
 -- For `n ≥ 2` there are pairs of haplotypes of two different individuals.
 theorem card_betweenPairs_pos {n : ℕ} (hn : 2 ≤ n) : 0 < #(betweenPairs n) := by
-  rw [(card_betweenPairs n).1, (card_betweenPairs n).2.1]
+  rw [(card_betweenPairs n).2.1, (card_betweenPairs n).2.2.1]
   exact Nat.mul_pos (Nat.mul_pos two_pos (by omega)) (by omega)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -259,7 +261,8 @@ far as these lengths go: for every permutation `σ` of the haplotypes, the rando
 `p ↦ L ω (p.map σ)` of the windowed IBD lengths of the relabeled pairs has the same joint law
 under `μ` as the family `p ↦ L ω p` (both almost everywhere measurable, for the product
 σ-algebra on families). Let `p₀` be a pair of haplotypes of two different individuals
-(`p₀ ∈ betweenPairs n`, so that `n ≥ 2`) whose windowed IBD length `L · p₀` is integrable. Then
+(`p₀ ∈ betweenPairs n`, which has `2 n (n - 1)` elements by `card_betweenPairs`, so that `n ≥ 2`)
+whose windowed IBD length `L · p₀` is integrable. Then
 every pair `p` of haplotypes of two different individuals has the same integral of `L · p` as `p₀`,
 and the IBD score has that integral too. Under a probability measure this says
 `E[IBD_n] = E[L p₀]`, the expected windowed IBD length common to these pairs.
