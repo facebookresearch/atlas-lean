@@ -1,13 +1,11 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
--- Author: @toskua
-/-
-Adapted from `SyntheticGeometry/Topos/SheafLocallyCartesianClosed.lean`
-(Apache License 2.0): small and successor-universe cases are replaced by essential smallness
-in an independently chosen value universe, using Mathlib's functor-to-types closed structure.
--/
+
 module
 
 public import Mathlib.CategoryTheory.Comma.Presheaf.Basic
@@ -17,16 +15,14 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-public import MathlibExt.CategoryTheory.Comma.Over.Equivalence
 public import MathlibExt.CategoryTheory.LocallyCartesianClosed.OfClosedOver
 
 /-!
 # Local Cartesian closure of presheaf categories
 
 Presheaves valued in `Type w` on a category essentially small in `w` have Cartesian closed
-slices. The proof passes to a small model and identifies a slice with presheaves on its category
-of elements. This preserves independent object and morphism universes of the original category,
-and permits any choice of finite products in the target slice.
+slices, for any chosen Cartesian structure on the slice. The object and morphism universes of
+the original category are independent of `w`.
 -/
 
 @[expose] public section
@@ -45,15 +41,17 @@ closed for any chosen Cartesian structure on the slice. -/
 noncomputable def overMonoidalClosed (B : Cᵒᵖ ⥤ Type w)
     [CartesianMonoidalCategory (Over B)] : MonoidalClosed (Over B) := by
   let e : (SmallModel.{w} C)ᵒᵖ ⥤ Type w ≌ Cᵒᵖ ⥤ Type w :=
-    Functor.asEquivalence
-      ((Functor.whiskeringLeft _ _ _).obj (equivSmallModel.{w} C).op.functor)
+    (equivSmallModel.{w} C).op.symm.congrLeft
   let P := e.inverse.obj B
   letI : CartesianMonoidalCategory (Over P) := Over.cartesianMonoidalCategory P
   letI : MonoidalClosed (Over P) :=
     cartesianClosedOfEquiv (overEquivPresheafCostructuredArrow P).symm
-  exact cartesianClosedOfEquiv (e.over B)
+  exact cartesianClosedOfEquiv
+    (show Over (e.inverse.obj B) ≌ Over B from (Over.postEquiv B e.symm).symm)
 
-/-- Every map of such presheaves admits a dependent product for the caller's chosen pullbacks. -/
+/-- For presheaves valued in `Type w` on a category essentially small in `w`, every map
+`f : A ⟶ B` admits a dependent product right adjoint to the caller's chosen pullback functor
+along `f`. The target slice `Over B` uses the library's Cartesian structure. -/
 @[instance_reducible]
 noncomputable def exponentiableMorphism {A B : Cᵒᵖ ⥤ Type w} (f : A ⟶ B)
     [ChosenPullbacksAlong f] : ExponentiableMorphism f := by

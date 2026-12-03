@@ -5,10 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Adapted from `SyntheticGeometry/Topos/SmallSheafImageRange.lean` (Apache License 2.0).
-Authors: @toskua
--/
 
 module
 
@@ -21,11 +17,12 @@ public import Mathlib.Logic.Small.Basic
 /-!
 # Small selections from arbitrary sheaf families
 
-The selected family consists of original domains and original arrows. Its
-index is a small model of the range of the original image subobjects. Equal
-image subobjects supply actual image-domain isomorphisms over the fixed
-target, which preserve joint epimorphy. The domains remain the selected
-original domains, and the original indexing type has no size hypothesis.
+For sheaves valued in `Type s` on an arbitrary site, a family `p i : U i ⟶ X` with an
+arbitrary index type has a selection indexed by a type in `Type s`, whenever `Subobject X` is
+small in `s`. The selected family consists of original domains and original arrows, one for each
+image subobject of the original family, and the two families have the same images. If the
+original family is jointly epic (in particular, effective epimorphic) and the selected domains
+have a coproduct, the induced map from that coproduct to `X` is an epimorphism.
 -/
 
 @[expose] public section
@@ -38,8 +35,8 @@ namespace CategoryTheory
 
 universe s t v u
 
-/-- A classifier bounds the subobjects by the actual characteristic-map hom set.
-This is a local dictionary constructor, rather than a new global instance. -/
+/-- In a category `D` with pullbacks and a subobject classifier, if `D` is
+locally small in `s`, then `Subobject X` is small in `s` for every object `X`. -/
 theorem smallSubobjectOfClassifier
     {D : Type u} [Category.{v} D] [HasPullbacks D]
     [HasSubobjectClassifier D] [LocallySmall.{s} D] (X : D) :
@@ -51,7 +48,11 @@ theorem smallSubobjectOfClassifier
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 variable {I : Type t} {X : Sheaf J (Type s)}
 
-/-- A small image-range selection retaining the original family domains. -/
+/-- On an arbitrary site, for `p i : U i ⟶ X` between sheaves valued in
+`Type s`, a selection consists of a type `Index : Type s`, a map
+`select : Index → I`, and a map `index : I → Index` such that every `p i`
+and `p (select (index i))` have equal image subobjects of `X`. The selected
+family retains the original domains, and `I` has no size bound. -/
 structure SheafImageRangeSelection
     (U : I → Sheaf J (Type s)) (p : (i : I) → U i ⟶ X) where
   Index : Type s
@@ -61,7 +62,9 @@ structure SheafImageRangeSelection
     Subobject.mk (Sheaf.imageι (p i)) =
       Subobject.mk (Sheaf.imageι (p (select (index i))))
 
-/-- Select one original arrow for each image subobject, with no bound on `I`. -/
+/-- If `Subobject X` is small in `s` for a sheaf `X : Sheaf J (Type s)`, select
+one original arrow for each image subobject of `p i : U i ⟶ X`, with a
+selection index in `Type s` and no bound on the original index `I`. -/
 def sheafImageRangeSelection
     (U : I → Sheaf J (Type s)) (p : (i : I) → U i ⟶ X)
     [Small.{s} (Subobject X)] : SheafImageRangeSelection U p := by
@@ -84,13 +87,15 @@ namespace SheafImageRangeSelection
 variable {U : I → Sheaf J (Type s)} {p : (i : I) → U i ⟶ X}
 variable (S : SheafImageRangeSelection U p)
 
-/-- The small family has precisely the original domains chosen by `select`. -/
+/-- On an arbitrary site, a selection's family has the original domains
+`U (S.select k)`. -/
 def objects : S.Index → Sheaf J (Type s) := fun k ↦ U (S.select k)
 
-/-- Its arrows are the same original arrows, without replacing their domains by images. -/
+/-- A selection's arrows are the original arrows `p (S.select k)`, with their original
+domains rather than image domains. -/
 def arrows : (k : S.Index) → S.objects k ⟶ X := fun k ↦ p (S.select k)
 
-/-- The small and original families have equal ranges of actual image subobjects. -/
+/-- The selected and original families have equal ranges of image subobjects of `X`. -/
 theorem image_range :
     Set.range (fun k : S.Index ↦ Subobject.mk (Sheaf.imageι (S.arrows k))) =
       Set.range (fun i : I ↦ Subobject.mk (Sheaf.imageι (p i))) := by
@@ -101,21 +106,25 @@ theorem image_range :
   · rintro ⟨i, rfl⟩
     exact ⟨S.index i, (S.image_eq i).symm⟩
 
-/-- The original and selected image domains are actually isomorphic over `X`. -/
+/-- For each original index `i`, the image of `p i` is isomorphic to the image of the selected
+arrow `S.arrows (S.index i)`; both isomorphism directions commute with the inclusions into `X`. -/
 def imageIso (i : I) :
     Sheaf.image (p i) ≅ Sheaf.image (S.arrows (S.index i)) :=
   Subobject.isoOfMkEqMk (Sheaf.imageι (p i))
     (Sheaf.imageι (S.arrows (S.index i))) (S.image_eq i)
 
+/-- The forward image-domain isomorphism commutes with the inclusions into `X`. -/
 theorem imageIso_hom_comp (i : I) :
     (S.imageIso i).hom ≫ Sheaf.imageι (S.arrows (S.index i)) = Sheaf.imageι (p i) := by
   exact Subobject.ofMkLEMk_comp (S.image_eq i).le
 
+/-- The inverse image-domain isomorphism commutes with the inclusions into `X`. -/
 theorem imageIso_inv_comp (i : I) :
     (S.imageIso i).inv ≫ Sheaf.imageι (p i) = Sheaf.imageι (S.arrows (S.index i)) := by
   exact Subobject.ofMkLEMk_comp (S.image_eq i).ge
 
-/-- Joint epimorphy is preserved by the small selection of original family domains. -/
+/-- If the original family is jointly epic (maps out of `X` agreeing after every `p i` are
+equal), then so is the selected family `S.arrows`. The original index has no size bound. -/
 theorem hom_ext
     (hjoint : ∀ (Z : Sheaf J (Type s)) (f g : X ⟶ Z),
       (∀ i : I, p i ≫ f = p i ≫ g) → f = g)
@@ -134,7 +143,9 @@ theorem hom_ext
   simpa only [← Category.assoc, Sheaf.toImage_ι] using
     congrArg (fun h ↦ Sheaf.toImage (p i) ≫ h) himage
 
-/-- The genuine small coproduct desc is epic whenever the original family is jointly epic. -/
+/-- If the original family is jointly epic and the selected domains
+`S.objects` have a coproduct, the induced map `Sigma.desc S.arrows` from that
+selected coproduct to `X` is an epimorphism. The original index has no size bound. -/
 theorem epi_sigmaDesc [HasCoproduct S.objects]
     (hjoint : ∀ (Z : Sheaf J (Type s)) (f g : X ⟶ Z),
       (∀ i : I, p i ≫ f = p i ≫ g) → f = g) :
@@ -146,7 +157,9 @@ theorem epi_sigmaDesc [HasCoproduct S.objects]
   simpa only [← Category.assoc, Sigma.ι_comp_desc] using
     congrArg (fun h ↦ Sigma.ι S.objects k ≫ h) hfg
 
-/-- An original effective covering family supplies joint epimorphy without a size premise. -/
+/-- If the original family is effective epimorphic and the selected domains
+have a coproduct, the induced map `Sigma.desc S.arrows` from that coproduct to
+`X` is an epimorphism. No smallness is required of the original index. -/
 theorem epi_sigmaDesc_of_effectiveEpiFamily
     [EffectiveEpiFamily U p] [HasCoproduct S.objects] :
     Epi (Sigma.desc S.arrows) :=

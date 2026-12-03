@@ -5,10 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Adapted from `SyntheticGeometry/Topos/SheafRepresentablePresentation.lean`
-(Apache License 2.0). Authors: @toskua
--/
 
 module
 
@@ -20,14 +16,14 @@ public import Mathlib.CategoryTheory.Sites.Subcanonical
 /-!
 # Representable colimit presentations of sheaves
 
-On any site with weak sheafification, a sheaf is a colimit of sheafified
-representables, indexed by the opposite category of elements of its underlying
-presheaf. On a subcanonical site the representables themselves are sheaves.
-Their canonical cocone is colimiting even after applying the sheaf inclusion;
-this construction requires no sheafification assumption.
+With `HasWeakSheafify J (Type (max w v))`, any `X : Sheaf J (Type (max w v))` is a colimit
+of sheafified universe-raised representables, indexed by the opposite category of elements of
+`X.obj`. On a subcanonical site, the represented sheaves themselves give a colimit
+presentation with the same index and legs `J.uliftYonedaEquiv.symm j.unop.val`; this requires
+no sheafification hypothesis, and the same cocone stays colimiting after `sheafToPresheaf`.
 
-The underlying-presheaf statement concerns this particular cocone. It does not
-assert that the sheaf inclusion preserves arbitrary colimits.
+The underlying-presheaf statement concerns this particular cocone. It does not assert that the
+sheaf inclusion preserves arbitrary colimits.
 -/
 
 @[expose] public section
@@ -42,8 +38,12 @@ universe w v u
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- The opposite category of elements presents every sheaf by sheafified
-representables on a site with weak sheafification. -/
+/-- With `HasWeakSheafify J (Type (max w v))`, the opposite category of elements
+of `X.obj` presents `X` by the diagram
+`(Functor.Elements.π X.obj).leftOp ⋙ uliftYoneda ⋙ presheafToSheaf J`.
+Its leg at `j` is `(presheafToSheaf J).map (uliftYonedaEquiv.symm j.unop.val)`
+followed by `(sheafificationNatIso J).inv.app X`, the sheafification counit
+at `X`. No subcanonicity is required. -/
 def sheafifiedRepresentableColimitPresentation
     [HasWeakSheafify J (Type (max w v))]
     (X : Sheaf J (Type (max w v))) :
@@ -55,8 +55,9 @@ def sheafifiedRepresentableColimitPresentation
   (P.map (presheafToSheaf J (Type (max w v)))).ofIso
     ((sheafificationNatIso J (Type (max w v))).app X).symm
 
-/-- A sheafified presentation leg is the sheafification of the raw Yoneda leg,
-followed by the sheafification counit. -/
+/-- With `HasWeakSheafify J (Type (max w v))`, the leg at `j` of the sheafified presentation
+is `(presheafToSheaf J).map ((Functor.Elements.uliftYonedaCocone X.obj).ι.app j)` followed
+by `(sheafificationNatIso J (Type (max w v))).inv.app X`. -/
 theorem sheafifiedRepresentableColimitPresentation_ι
     [HasWeakSheafify J (Type (max w v))]
     (X : Sheaf J (Type (max w v))) (j : X.obj.Elementsᵒᵖ) :
@@ -67,8 +68,10 @@ theorem sheafifiedRepresentableColimitPresentation_ι
 
 variable [J.Subcanonical]
 
-/-- The canonical cocone of represented sheaves whose legs are the sections
-indexing the opposite category of elements. -/
+/-- On a subcanonical site, the cocone indexed by `X.obj.Elementsᵒᵖ` has
+vertex `X : Sheaf J (Type (max w v))`, diagram
+`(Functor.Elements.π X.obj).leftOp ⋙ J.uliftYoneda`, and leg at `j` equal to
+`J.uliftYonedaEquiv.symm j.unop.val`. No sheafification is required. -/
 def representableCocone (X : Sheaf J (Type (max w v))) :
     Cocone ((Functor.Elements.π X.obj).leftOp ⋙ J.uliftYoneda.{w}) where
   pt := X
@@ -81,15 +84,19 @@ def representableCocone (X : Sheaf J (Type (max w v))) :
     congr 1
     exact f.unop.map_val
 
-/-- Forgetting the represented-sheaf cocone recovers Mathlib's colimiting
-category-of-elements cocone of presheaves. -/
+/-- On a subcanonical site, applying `sheafToPresheaf J (Type (max w v))` to
+the represented-sheaf cocone of `X` yields a colimiting presheaf cocone. Its
+diagram is the universe-raised Yoneda diagram over `X.obj.Elementsᵒᵖ`, with
+vertex `X.obj` and inverse-Yoneda legs. No sheafification is required. -/
 def representableCoconeIsColimitUnderlying (X : Sheaf J (Type (max w v))) :
     IsColimit ((sheafToPresheaf J (Type (max w v))).mapCocone
       (representableCocone J X)) :=
   Functor.Elements.isColimitUliftYonedaCocone X.obj
 
-/-- Every sheaf on a subcanonical site is canonically a colimit of represented
-sheaves, without a sheafification or target-wide colimit hypothesis. -/
+/-- On a subcanonical site, `X : Sheaf J (Type (max w v))` is presented by
+`(Functor.Elements.π X.obj).leftOp ⋙ J.uliftYoneda`, with leg at `j` equal to
+`J.uliftYonedaEquiv.symm j.unop.val`. The index is `X.obj.Elementsᵒᵖ`.
+No sheafification or category-wide colimit hypothesis is required. -/
 def representableColimitPresentation (X : Sheaf J (Type (max w v))) :
     ColimitPresentation X.obj.Elementsᵒᵖ X where
   diag := (Functor.Elements.π X.obj).leftOp ⋙ J.uliftYoneda.{w}
@@ -97,8 +104,10 @@ def representableColimitPresentation (X : Sheaf J (Type (max w v))) :
   isColimit := isColimitOfReflects (sheafToPresheaf J (Type (max w v)))
     (representableCoconeIsColimitUnderlying J X)
 
-/-- A presentation leg, viewed as a presheaf morphism, is the raw Yoneda leg
-preceded by the represented-sheaf comparison. -/
+/-- On a subcanonical site, for `X : Sheaf J (Type (max w v))`, the underlying presheaf
+morphism of the presentation leg at `j` is the component at `j.unop.obj.unop` of
+`J.uliftYonedaCompSheafToPresheaf` followed by the Yoneda cocone leg
+`(Functor.Elements.uliftYonedaCocone X.obj).ι.app j`. -/
 theorem representableColimitPresentation_ι_hom
     (X : Sheaf J (Type (max w v))) (j : X.obj.Elementsᵒᵖ) :
     ((representableColimitPresentation J X).ι.app j).hom =
@@ -108,7 +117,8 @@ theorem representableColimitPresentation_ι_hom
     𝟙 _ ≫ CategoryTheory.uliftYonedaEquiv.symm j.unop.val
   exact (Category.id_comp _).symm
 
-/-- Each leg represents exactly the section indexing that leg. -/
+/-- On a subcanonical site, `J.uliftYonedaEquiv` sends the presentation leg at `j` to the
+section `j.unop.val` indexing it. -/
 @[simp]
 theorem representableColimitPresentation_ι_uliftYonedaEquiv
     (X : Sheaf J (Type (max w v))) (j : X.obj.Elementsᵒᵖ) :
@@ -116,23 +126,16 @@ theorem representableColimitPresentation_ι_uliftYonedaEquiv
       j.unop.val :=
   J.uliftYonedaEquiv.apply_symm_apply _
 
-/-- The inverse Yoneda equivalence reconstructs the actual presentation leg. -/
+/-- On a subcanonical site, the presentation leg at `j` equals
+`J.uliftYonedaEquiv.symm j.unop.val`. -/
 @[simp]
 theorem representableColimitPresentation_ι_eq
     (X : Sheaf J (Type (max w v))) (j : X.obj.Elementsᵒᵖ) :
     (representableColimitPresentation J X).ι.app j =
       J.uliftYonedaEquiv.symm j.unop.val := rfl
 
-/-- The underlying cocone of this presentation is colimiting in presheaves.
-This requires no preservation assumption on the sheaf inclusion. -/
-def representableColimitPresentationIsColimitUnderlying
-    (X : Sheaf J (Type (max w v))) :
-    IsColimit ((sheafToPresheaf J (Type (max w v))).mapCocone
-      (representableColimitPresentation J X).cocone) :=
-  representableCoconeIsColimitUnderlying J X
-
-/-- Maps of sheaves carry presentation legs to the legs indexed by their
-images under the induced map on categories of elements. -/
+/-- On a subcanonical site, for `f : X ⟶ Y`, the leg of `X` at `j` followed by `f` is the
+leg of `Y` at `(NatTrans.mapElements f.hom).op.obj j`. -/
 @[reassoc]
 theorem representableColimitPresentation_ι_natural
     {X Y : Sheaf J (Type (max w v))} (f : X ⟶ Y)
@@ -142,8 +145,8 @@ theorem representableColimitPresentation_ι_natural
         ((NatTrans.mapElements f.hom).op.obj j) :=
   J.uliftYonedaEquiv_symm_naturality_right _ f j.unop.val
 
-/-- The leg indexed by the identity section of a represented sheaf is its
-identity morphism. -/
+/-- On a subcanonical site, for `n : C`, the presentation leg of the represented sheaf
+`J.uliftYoneda.obj n` at the element given by `𝟙 n` is the identity of that sheaf. -/
 @[simp]
 theorem representableColimitPresentation_uliftYoneda_identity (n : C) :
     let X := J.uliftYoneda.{w}.obj n
@@ -156,8 +159,8 @@ theorem representableColimitPresentation_uliftYoneda_identity (n : C) :
   exact (J.uliftYonedaEquiv_uliftYoneda_map (𝟙 n)).symm.trans
     (congrArg J.uliftYonedaEquiv (J.uliftYoneda.map_id n))
 
-/-- The colimit descent morphism has the sections prescribed by its cocone
-legs. This computes the descent map on every represented probe. -/
+/-- On a subcanonical site, for a cocone `s` over the presentation diagram, the descended map
+`X ⟶ s.pt` sends the section `j.unop.val` at `j.unop.obj` to `J.uliftYonedaEquiv (s.ι.app j)`. -/
 theorem representableColimitPresentation_desc_section
     (X : Sheaf J (Type (max w v)))
     (s : Cocone (representableColimitPresentation J X).diag)

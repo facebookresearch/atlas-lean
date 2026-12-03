@@ -5,14 +5,7 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Portions of this file are adapted from
-`SyntheticGeometry/Topos/SheafLocallyCartesianClosed.lean`:
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua.
-The reflective-slice construction is generalized to arbitrary reflective functors.
--/
+
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Reflective
@@ -45,7 +38,9 @@ noncomputable instance reflectivePost (i : D ⥤ C) [Reflective i] (X : D) :
   L := Over.post (reflector i) ⋙ Over.map ((reflectorAdjunction i).counit.app X)
   adj := Over.postAdjunctionRight (reflectorAdjunction i)
 
-/-- The slice reflector of a left exact reflective functor is left exact. -/
+/-- If `i : D ⥤ C` is reflective and its reflector preserves finite limits,
+the reflector of `Over.post i` also preserves finite limits. No existence of
+limits in either category is assumed. -/
 noncomputable instance preservesFiniteLimitsReflectorPost (i : D ⥤ C) [Reflective i]
     [Limits.PreservesFiniteLimits (reflector i)] (X : D) :
     Limits.PreservesFiniteLimits (reflector (Over.post (X := X) i)) := by

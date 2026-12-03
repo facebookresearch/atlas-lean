@@ -1,40 +1,28 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
--- Author: @toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-/-
-Adapted from `SyntheticGeometry/Topos/TrivialCoverEvaluation.lean` (Apache License 2.0).
-Authors: @toskua
--/
-/-
-Portions of the universe-polymorphic plus-construction arguments are adapted from:
-`Mathlib/CategoryTheory/Sites/LocallyInjective.lean` (Mathlib):
-Copyright (c) 2024 Joël Riou. All rights reserved.
-Released under Apache 2.0 license. Authors: Joël Riou
-`Mathlib/CategoryTheory/Sites/LocallySurjective.lean` (Mathlib):
-Copyright (c) 2022 Andrew Yang. All rights reserved.
-Released under Apache 2.0 license. Authors: Andrew Yang, Joël Riou
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
 module
 
 public import Mathlib.CategoryTheory.Sites.Coverage
 public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.CategoryTheory.Sites.LocallyBijective
+public import MathlibExt.CategoryTheory.Sites.SheafificationUnit
 public import Mathlib.CategoryTheory.Sites.Subcanonical
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 
 /-!
 # Evaluation at an object with no nontrivial covers
 
-If every covering sieve of `X` is maximal, then local bijectivity at `X` is ordinary
-bijectivity.  Consequently sheafification does not change the value at `X`, and evaluation at
-`X` preserves colimits of type-valued sheaves.
+If every covering sieve of `X` is maximal, local bijectivity at `X` is ordinary
+bijectivity. With weak sheafification for `Type (max u v z)`, the chosen unit
+therefore induces an equivalence on the value at `X`. Evaluation preserves a
+specified diagram's colimit when that diagram shape has colimits in the value category.
 
-If the site is subcanonical, its represented sheaf at `X` is also projective: its Hom functor
-preserves the self-pushout of each epimorphism, so Mathlib's epi-preservation criterion applies.
+If the site is also subcanonical, the represented sheaf at `X` is projective.
 -/
 
 @[expose] public section
@@ -81,81 +69,17 @@ theorem app_injective_of_isLocallyInjective
     simpa using Presheaf.equalizerSieve_mem J f x y hxy
   exact (Presheaf.equalizerSieve_eq_top_iff (F := P) x y).mp (hX _ hmem)
 
-/-! The library instances for local bijectivity of the explicit plus-plus sheafification are
-stated in the smallest possible universe.  The following two proofs are universe-polymorphic
-versions of the same argument, needed for large type-valued sheaves. -/
-
-open GrothendieckTopology.Plus
-
-theorem isLocallyInjective_toPlus_large
-    (P : Cᵒᵖ ⥤ Type (max u v z)) :
-    Presheaf.IsLocallyInjective J (J.toPlus P) := by
-  constructor
-  intro X x y h
-  rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
-  obtain ⟨W, h₁, h₂, eq⟩ := h
-  exact J.superset_covering
-    (fun Y f hf ↦ congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.2
-
-theorem isLocallySurjective_toPlus_large
-    (P : Cᵒᵖ ⥤ Type (max u v z)) :
-    Presheaf.IsLocallySurjective J (J.toPlus P) := by
-  constructor
-  intro X x
-  obtain ⟨S, x, rfl⟩ := exists_rep x
-  refine J.superset_covering (fun Y f hf => ⟨x.1 ⟨Y, f, hf⟩, ?_⟩) S.2
-  rw [toPlus_eq_mk, res_mk_eq_mk_pullback, eq_mk_iff_exists]
-  refine ⟨S.pullback f, homOfLE le_top, 𝟙 _, ?_⟩
-  ext ⟨Z, g, hg⟩
-  simpa using!
-    x.2
-    { fst.hf := hf, snd.hf := S.1.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
-
-theorem isLocallyInjective_toConcreteSheafify_large
-    (P : Cᵒᵖ ⥤ Type (max u v z)) :
-    Presheaf.IsLocallyInjective J (J.toSheafify P) := by
-  dsimp [GrothendieckTopology.toSheafify]
-  rw [GrothendieckTopology.plusMap_toPlus]
-  let _ : Presheaf.IsLocallyInjective J (J.toPlus P) :=
-    isLocallyInjective_toPlus_large (J := J) P
-  let _ : Presheaf.IsLocallyInjective J (J.toPlus (J.plusObj P)) :=
-    isLocallyInjective_toPlus_large (J := J) (J.plusObj P)
-  exact Presheaf.isLocallyInjective_comp J (J.toPlus P) (J.toPlus (J.plusObj P))
-
-theorem isLocallySurjective_toConcreteSheafify_large
-    (P : Cᵒᵖ ⥤ Type (max u v z)) :
-    Presheaf.IsLocallySurjective J (J.toSheafify P) := by
-  dsimp [GrothendieckTopology.toSheafify]
-  rw [GrothendieckTopology.plusMap_toPlus]
-  let _ : Presheaf.IsLocallySurjective J (J.toPlus P) :=
-    isLocallySurjective_toPlus_large (J := J) P
-  let _ : Presheaf.IsLocallySurjective J (J.toPlus (J.plusObj P)) :=
-    isLocallySurjective_toPlus_large (J := J) (J.plusObj P)
-  exact Presheaf.isLocallySurjective_comp J (J.toPlus P) (J.toPlus (J.plusObj P))
-
 variable [HasWeakSheafify J (Type (max u v z))]
 
-/-- The abstract sheafification unit is locally surjective in every larger coefficient
-universe.  Mathlib's default instance only covers the smallest universe of the site; the
-explicit plus-plus comparison transfers the universe-polymorphic result above to the chosen
-left adjoint. -/
-theorem isLocallySurjective_toAbstractSheafify_large
-    (P : Cᵒᵖ ⥤ Type (max u v z)) :
-    Presheaf.IsLocallySurjective J (CategoryTheory.toSheafify J P) := by
-  rw [← toSheafify_plusPlusIsoSheafify_hom
-    (J := J) (D := Type (max u v z)) P]
-  let _ : Presheaf.IsLocallySurjective J (J.toSheafify P) :=
-    isLocallySurjective_toConcreteSheafify_large (J := J) P
-  infer_instance
-
-/-- Sheafification is pointwise bijective at an object with trivial covers. -/
+/-- With `HasWeakSheafify J (Type (max u v z))`, the chosen sheafification unit
+is pointwise bijective at any object whose only `J`-covering sieve is maximal. -/
 theorem toSheafify_app_bijective
     (hX : J.IsCoverTrivialAt X) (P : Cᵒᵖ ⥤ Type (max u v z)) :
     Function.Bijective ((CategoryTheory.toSheafify J P).app (op X)) := by
   let _ : Presheaf.IsLocallyInjective J (J.toSheafify P) :=
-    isLocallyInjective_toConcreteSheafify_large (J := J) P
+    Presheaf.isLocallyInjective_toConcreteSheafify_large (J := J) P
   let _ : Presheaf.IsLocallySurjective J (J.toSheafify P) :=
-    isLocallySurjective_toConcreteSheafify_large (J := J) P
+    Presheaf.isLocallySurjective_toConcreteSheafify_large (J := J) P
   have hConcrete : Function.Bijective ((J.toSheafify P).app (op X)) :=
     ⟨hX.app_injective_of_isLocallyInjective (J.toSheafify P),
       hX.app_surjective_of_isLocallySurjective (J.toSheafify P)⟩
@@ -169,15 +93,19 @@ theorem toSheafify_app_bijective
   rw [← happ]
   simpa only [NatTrans.comp_app, types_comp] using hcomp
 
-/-- Evaluation of the sheafification unit is an actual equivalence at an object
-with trivial covers. Its inverse recovers the original presheaf section. -/
+/-- With `HasWeakSheafify J (Type (max u v z))`, at an object `X` with trivial
+covers, the actual unit gives an equivalence
+`P.obj (op X) ≃ (sheafify J P).obj (op X)` whose forward map is
+`(toSheafify J P).app (op X)`. -/
 noncomputable def sheafifySectionEquiv
     (hX : J.IsCoverTrivialAt X) (P : Cᵒᵖ ⥤ Type (max u v z)) :
     P.obj (op X) ≃ (CategoryTheory.sheafify J P).obj (op X) :=
   Equiv.ofBijective ((CategoryTheory.toSheafify J P).app (op X))
     (hX.toSheafify_app_bijective P)
 
-/-- The section equivalence commutes with every morphism of presheaves. -/
+/-- For every presheaf map `f : P ⟶ Q`, the section equivalence at a trivial-cover
+object sends `f.app (op X) x` to `(sheafifyMap J f).app (op X)` applied to the
+image of `x`. -/
 theorem sheafifySectionEquiv_naturality
     (hX : J.IsCoverTrivialAt X)
     {P Q : Cᵒᵖ ⥤ Type (max u v z)} (f : P ⟶ Q) (x : P.obj (op X)) :
@@ -186,7 +114,9 @@ theorem sheafifySectionEquiv_naturality
   ConcreteCategory.congr_hom
     (NatTrans.congr_app (CategoryTheory.toSheafify_naturality J f) (op X)) x
 
-/-- The inverse section equivalence is natural as well. -/
+/-- For every presheaf map `f : P ⟶ Q`, the inverse section equivalence at a
+trivial-cover object sends `(sheafifyMap J f).app (op X) x` to `f.app (op X)`
+applied to the inverse image of `x`. -/
 theorem sheafifySectionEquiv_symm_naturality
     (hX : J.IsCoverTrivialAt X)
     {P Q : Cᵒᵖ ⥤ Type (max u v z)} (f : P ⟶ Q)
@@ -196,11 +126,14 @@ theorem sheafifySectionEquiv_symm_naturality
   apply (hX.sheafifySectionEquiv Q).injective
   rw [Equiv.apply_symm_apply, sheafifySectionEquiv_naturality, Equiv.apply_symm_apply]
 
+#adaptation_note
+/-- The evaluated cocone legs contain definitionally equal types involving the
+chosen colimit cocone and sheafification. Backward elaboration needs their
+semireducible unfoldings for this comparison; the setting is declaration-local. -/
 set_option backward.isDefEq.respectTransparency false in
-/-- Evaluation of type-valued sheaves at an object with trivial covers preserves any specified
-colimit.  The proof compares the pointwise presheaf colimit with its sheafification; their values
-at `X` are isomorphic because the sheafification unit is locally bijective and all covers of `X`
-are maximal. -/
+/-- With `HasWeakSheafify J (Type (max u v z))`, evaluation at a trivial-cover
+object preserves the colimit of `F : K ⥤ Sheaf J (Type (max u v z))` whenever
+`Type (max u v z)` has colimits of shape `K`. No subcanonicity is required. -/
 theorem preservesColimit_sheafSections
     (hX : J.IsCoverTrivialAt X)
     {K : Type w} [Category.{t} K]
@@ -225,8 +158,10 @@ theorem preservesColimit_sheafSections
   have hι := congrArg (fun q ↦ q.app (op X)) (Sheaf.sheafifyCocone_ι_app_val E k)
   simpa only [NatTrans.comp_app] using hι.symm
 
-/-- A represented sheaf is compact at a trivial-cover object.  This is the Yoneda form of
-`preservesColimit_sheafSections`, including the universe lift built into `uliftYoneda`. -/
+/-- On a subcanonical site with weak sheafification for `Type (max u v z)`,
+Hom out of the represented sheaf at a trivial-cover object preserves the
+colimit of `F` when the value category has colimits of its shape `K`.
+This includes the universe lift in the sheaf Yoneda equivalence. -/
 theorem preservesColimit_uliftYoneda_coyoneda
     (hX : J.IsCoverTrivialAt X)
     [J.Subcanonical]
@@ -249,7 +184,8 @@ theorem preservesColimit_uliftYoneda_coyoneda
   exact preservesColimit_of_natIso F
     (J.uliftYonedaOpCompCoyoneda.app (op X)).symm
 
-/-- A represented sheaf at an object with trivial covers is projective. -/
+/-- On a subcanonical site with weak sheafification for `Type (max u v z)`,
+the represented sheaf at a trivial-cover object is projective. -/
 theorem projective_uliftYoneda
     (hX : J.IsCoverTrivialAt X)
     [J.Subcanonical] :

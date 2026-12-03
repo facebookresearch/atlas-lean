@@ -5,21 +5,18 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 /-
 Portions of this file are adapted from:
 
-`SyntheticGeometry/Topos/SheafLocallyCartesianClosed.lean`:
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua.
-
-`Mathlib/CategoryTheory/LocallyCartesianClosed/Over.lean`:
+`Mathlib/CategoryTheory/LocallyCartesianClosed/Over.lean` (Mathlib):
+Repository: https://github.com/leanprover-community/mathlib4
+Revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 Copyright (c) 2025 Sina Hazratpour. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Sina Hazratpour.
-
-The construction is localized to the required target slice and chosen pullbacks.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Sina Hazratpour
 -/
+
 module
 
 public import Mathlib.CategoryTheory.LocallyCartesianClosed.ExponentiableMorphism
@@ -28,14 +25,10 @@ public import Mathlib.CategoryTheory.LocallyCartesianClosed.Sections
 /-!
 # Exponentiability from an exponential in the target slice
 
-For `f : A ⟶ B`, the pullback functor is the composite of `toOver (Over.mk f)` and the
-iterated-slice equivalence. If `Over.mk f` is an exponentiable object of `Over B`, the section
-functor is a right adjoint to `toOver (Over.mk f)` and therefore supplies a dependent product
-along `f`.
-
-Only the chosen pullbacks along `f` and along the map defining sections are required. The
-Cartesian structure of `Over B` can be any choice; the category and its other slices need not
-be closed or have pullbacks.
+For `f : A ⟶ B` with a chosen pullback functor along `f`, if `Over.mk f` is closed in
+`Over B` for some Cartesian structure on `Over B`, and a pullback along
+`curryRightUnitorHom (Over.mk f)` is chosen, then `f` has a dependent product. The category
+and its other slices need not be closed or have pullbacks.
 -/
 
 @[expose] public section
@@ -47,8 +40,9 @@ universe v u
 variable {C : Type u} [Category.{v} C] {A B : C} (f : A ⟶ B)
 variable [ChosenPullbacksAlong f] [CartesianMonoidalCategory (Over B)]
 
-/-- For any Cartesian structure on the target slice, its product-with-`f` functor followed by
-the iterated-slice equivalence agrees with the caller's chosen pullback functor. -/
+/-- For `f : A ⟶ B` with a chosen pullback functor and any Cartesian structure on
+`Over B`, the functor `toOver (Over.mk f) ⋙ (Over.mk f).iteratedSliceForward` is
+naturally isomorphic to the chosen pullback functor along `f`. -/
 noncomputable def toOverIteratedSliceForwardIsoChosenPullback :
     toOver (Over.mk f) ⋙ (Over.mk f).iteratedSliceForward ≅
       ChosenPullbacksAlong.pullback f :=
@@ -62,8 +56,11 @@ namespace ExponentiableMorphism
 variable [Closed (Over.mk f)]
 variable [ChosenPullbacksAlong (curryRightUnitorHom (Over.mk f))]
 
-/-- An exponential for the object `f` in the target slice, together with the pullback used to
-form sections, supplies a dependent product for the caller's chosen pullback along `f`. -/
+/-- Let `f : A ⟶ B` have a chosen pullback functor, let `Over B` carry any Cartesian structure
+for which `Over.mk f` is closed, and choose a pullback along
+`curryRightUnitorHom (Over.mk f)`. Then
+`(Over.mk f).iteratedSliceBackward ⋙ Over.sections (Over.mk f)` is right adjoint to the chosen
+pullback along `f`, so it is a dependent product along `f`. -/
 @[instance_reducible]
 noncomputable def ofClosedOver : ExponentiableMorphism f := by
   letI : BraidedCategory (Over B) := .ofCartesianMonoidalCategory

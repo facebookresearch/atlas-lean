@@ -35,6 +35,17 @@ example (S : Over B) (E : Over A) :
       (S ⟶ (ExponentiableMorphism.ofClosedOver f).pushforward.obj E) :=
   (ExponentiableMorphism.ofClosedOver f).pullbackPushforwardAdj.homEquiv S E
 
+-- The comparison uses the caller's pullback and has a genuine inverse.
+example (S : Over B) :
+    (toOverIteratedSliceForwardIsoChosenPullback f).hom.app S ≫
+      (toOverIteratedSliceForwardIsoChosenPullback f).inv.app S = 𝟙 _ :=
+  (toOverIteratedSliceForwardIsoChosenPullback f).hom_inv_id_app S
+
+example (S : Over B) :
+    (toOverIteratedSliceForwardIsoChosenPullback f).inv.app S ≫
+      (toOverIteratedSliceForwardIsoChosenPullback f).hom.app S = 𝟙 _ :=
+  (toOverIteratedSliceForwardIsoChosenPullback f).inv_hom_id_app S
+
 example {S : Over B} {E : Over A} (h : (ChosenPullbacksAlong.pullback f).obj S ⟶ E) :
     ((ExponentiableMorphism.ofClosedOver f).pullbackPushforwardAdj.homEquiv S E).symm
       ((ExponentiableMorphism.ofClosedOver f).pullbackPushforwardAdj.homEquiv S E h) = h :=

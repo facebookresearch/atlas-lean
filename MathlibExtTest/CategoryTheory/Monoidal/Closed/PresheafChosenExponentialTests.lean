@@ -28,7 +28,29 @@ namespace MathlibExtTest.CategoryTheory.Monoidal.Closed.PresheafChosenExponentia
 
 variable {C : Type u} [Category.{v} C]
 variable [MonoidalCategory (Cᵒᵖ ⥤ Type (max (max w u) v))]
-variable (F G : Cᵒᵖ ⥤ Type (max (max w u) v)) [Closed F]
+variable (F G : Cᵒᵖ ⥤ Type (max (max w u) v))
+
+-- The explicit presheaf and its restriction map do not assume Closed F.
+example (Q : Cᵒᵖ) :
+    (Functor.chosenExp.{v, u, w} F G).obj Q =
+      (F ⊗ uliftYoneda.{max w u}.obj Q.unop ⟶ G) := rfl
+
+example {Q R : Cᵒᵖ} (f : Q ⟶ R)
+    (h : (Functor.chosenExp.{v, u, w} F G).obj Q) :
+    (Functor.chosenExp.{v, u, w} F G).map f h =
+      (F ◁ uliftYoneda.{max w u}.map f.unop) ≫ h := rfl
+
+variable [Closed F]
+
+example (Q : Cᵒᵖ) (x : ((ihom F).obj G).obj Q) :
+    (Functor.expObjIsoChosenExp.{v, u, w} F G).hom.app Q x =
+      MonoidalClosed.uncurry (uliftYonedaEquiv.{max w u}.symm x) :=
+  Functor.expObjIsoChosenExp_hom_app_apply.{v, u, w} F G Q x
+
+example (Q : Cᵒᵖ) (h : (Functor.chosenExp.{v, u, w} F G).obj Q) :
+    (Functor.expObjIsoChosenExp.{v, u, w} F G).inv.app Q h =
+      uliftYonedaEquiv.{max w u} (MonoidalClosed.curry h) :=
+  Functor.expObjIsoChosenExp_inv_app_apply.{v, u, w} F G Q h
 
 example (Q : Cᵒᵖ) (x : ((ihom F).obj G).obj Q) :
     (Functor.expObjIsoChosenExp.{v, u, w} F G).inv.app Q
