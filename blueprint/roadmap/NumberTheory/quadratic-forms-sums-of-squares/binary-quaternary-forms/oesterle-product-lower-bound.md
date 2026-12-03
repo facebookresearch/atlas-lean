@@ -8,7 +8,7 @@ $$\vartheta(|D|) = \prod_{p \in P(|D|)} \left(1 - \frac{\lfloor 2\sqrt{p} \rfloo
 
 ## Remarks
 
-Fowler (read in the preprint arXiv:2405.06456v2, proof of Proposition 2.6, p. 8) proves the bound for a fundamental discriminant $D < 0$, writing $F(D)$ for the product, taken over all the primes $p$ which divide $D$ except the largest, in [Oesterlé's effective lower bound for class numbers](oesterle-class-number-lower-bound.md), $h(D) \ge \frac{\log|D|}{7000} F(D)$; the product here is that $F(D)$, written $\vartheta(|D|)$.
+Fowler (read in the preprint arXiv:2405.06456v2, proof of Proposition 2.6) proves the bound for a fundamental discriminant $D < 0$, writing $F(D)$ for the product, taken over all the primes $p$ which divide $D$ except the largest, in [Oesterlé's effective lower bound for class numbers](oesterle-class-number-lower-bound.md), $h(D) \ge \frac{\log|D|}{7000} F(D)$; the product here is that $F(D)$, written $\vartheta(|D|)$.
 
 ## Proof sketch
 
