@@ -53,13 +53,16 @@ their UPS coordinates agree.
 The proof reads the calls of one type as the deletions of length `|d|` from one word, the
 reference for deletions and the alternate sequence for insertions, and takes their contiguity
 from `List.contiguity_of_equivalent_deletions`; along a region that word has period `|d|`
-(`List.HasPeriod`), and the conjugacy step is `MetaMathlibExt.append_eq_append_iff_conjugate`.
+(`List.HasPeriod`), and the conjugacy step is `MetaMathlibExt.append_eq_append_iff_conjugate`,
+Lemma 2 of Lyndon and Schützenberger.
 
 ## References
 
 * M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System for
   Indels", Scientific Reports 7 (2017), 14106, Materials and Methods: the definitions, Theorem 1
   with its proof, the UPS-indel algorithm (Table 2) and the reading of the UPS-coordinate.
+* R. C. Lyndon and M.-P. Schützenberger, "The equation `a^M = b^N c^P` in a free group",
+  Michigan Mathematical Journal 9 (1962), 289–298, §2, Lemma 2 (p. 290).
 -/
 
 namespace Cslib.Bioinformatics.Variants
@@ -451,14 +454,20 @@ natural numbers `a ≤ p ≤ b` and a word `d₁` such that:
    coordinate, that is, the same type, the same interval and the same indel string when placed
    at the left end of the interval.
 
-Item 4 solves `y.str ++ S = S ++ z.str` with `MetaMathlibExt.append_eq_append_iff_conjugate`, as
-the source's proof of Theorem 1 solves `d₁ S = S d₂`.
+Item 4 solves `y.str ++ S = S ++ z.str` with `MetaMathlibExt.append_eq_append_iff_conjugate`,
+Lemma 2 of Lyndon and Schützenberger.
 
-Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
-for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods: the definitions
-"Alternate Sequence", "Equivalent Indels", "Region of Equivalence" and "Cyclic Permutation";
-Theorem 1 with its proof from `d₁ S = S d₂` (items 1 to 4); and the UPS-indel algorithm (Table 2)
-with the reading of the UPS-coordinate in the UVCF file (items 1 and 5). -/
+Sources: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning
+System for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, for the
+definitions "Alternate Sequence", "Equivalent Indels", "Region of Equivalence" and "Cyclic
+Permutation", for Theorem 1 (equivalent indels in the region of equivalence are cyclic
+permutations of each other) with its proof, which derives `d₁ S = S d₂` (item 3 and the
+equation of item 4), and for the UPS-indel algorithm (Table 2), which extends the region one
+position at a time and rotates the indel string by one step at each, with the reading of the
+UPS-coordinate in the UVCF file (items 1, 2 and 5); R. C. Lyndon and M.-P. Schützenberger, "The
+equation `a^M = b^N c^P` in a free group", Michigan Mathematical Journal 9 (1962), 289–298, §2,
+Lemma 2 (p. 290), for the decomposition `y.str = u ++ v`, `z.str = v ++ u` and `S = (u v)^k u`
+of item 4. -/
 theorem equivalent_indels_are_cyclic_permutations (R : List α) (x : IndelCall α)
     (hx : x.IsValid R) :
     ∃ (a b : ℕ) (d₁ : List α), upsCoordinate R x = (x.type, d₁, a, b) ∧
