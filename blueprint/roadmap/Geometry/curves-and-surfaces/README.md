@@ -9,6 +9,7 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Curvature and geodesics of surfaces of revolution](surfaces-of-revolution/README.md)
 - [Developable surfaces and straight rulings](developable-surfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
+- [Total bending of traversed curves](total-bending/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Tangent plane of a smooth embedded surface](tangent-plane-of-an-embedded-surface.md)
 - [Orienting a smooth surface in three-space](orientation-of-an-embedded-surface.md)
