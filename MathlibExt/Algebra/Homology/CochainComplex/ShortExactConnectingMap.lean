@@ -197,10 +197,11 @@ theorem mappingCone.shiftMap_eq_shortExact_delta
       ((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).shift n').obj
         (CochainComplex.mappingCone.triangleh S.f).obj₁ =>
       ν.inv.app (CochainComplex.mappingCone S.f) ≫ f ≫ ν'.hom.app S.X₁) h
-  simpa only [ν, ν', CochainComplex.mappingCone.triangle, Category.assoc,
+  simp only [ν, ν', CochainComplex.mappingCone.triangle, Category.assoc,
     CategoryTheory.Pretriangulated.Triangle.mk_obj₁,
     CategoryTheory.Pretriangulated.Triangle.mk_obj₃,
     CategoryTheory.Pretriangulated.Triangle.mk_mor₃, HomologicalComplex.homologyFunctor_obj,
-    Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Category.id_comp, Category.comp_id] using h'
+    Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Category.id_comp, Category.comp_id] at h'
+  exact (Category.comp_id _).symm.trans h'
 
 end CochainComplex
