@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/EulerOI.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6432081dea80e266168b11a086f560a080bf5ebc66ce1805ca0f6b7131264a88", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ada5fcb97b0e73815acc1e3c681e9997054d479b13c57ca524543d7d06f55b02"}
+  ]
+}
