@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Data.Fintype.BigOperators
 public import MathlibExt.Combinatorics.SimpleGraph.IncidentMinimum
 
@@ -100,6 +101,78 @@ def candidates (S : Finset (Fin d → ℝ)) : Finset (Finset (Fin d → ℝ)) :=
 open Classical in
 theorem card_candidates (S : Finset (Fin d → ℝ)) :
     (candidates S).card = 2 ^ (hananGrid S \ S).card := card_powerset _
+
+open Classical in
+/-- The distance-table entries needed by the tested subsets `F`: one request for every
+unordered pair of distinct augmented vertices, tagged with its subset. This counts repeated
+pairs in different tables separately, but never charges a loop or the reverse of a pair. -/
+def distanceRequests (S : Finset (Fin d → ℝ)) (F : Finset (Finset (Fin d → ℝ))) :
+    Finset (Σ T : Finset (Fin d → ℝ), Sym2 ↥(S ∪ T)) :=
+  F.sigma fun T => (⊤ : SimpleGraph ↥(S ∪ T)).edgeFinset
+
+open Classical in
+theorem card_distanceRequests (S : Finset (Fin d → ℝ)) (F : Finset (Finset (Fin d → ℝ))) :
+    (distanceRequests S F).card = ∑ T ∈ F, (S ∪ T).card.choose 2 := by
+  simp only [distanceRequests, card_sigma, card_edgeFinset_top_eq_card_choose_two, Fintype.card_coe]
+
+open Classical in
+/-- **Distance work bound for subset enumeration.** Building the complete distance table once
+for each tested candidate `T` costs at most `2 ^ k * n.choose 2` pair evaluations, where `k`
+is the number of optional grid points and each `S ∪ T` has at most `n` vertices. This counts
+distance evaluations, not the time to find an MST from a table. -/
+theorem card_distanceRequests_le {S : Finset (Fin d → ℝ)} {F : Finset (Finset (Fin d → ℝ))}
+    (hF : F ⊆ candidates S) (n : ℕ) (hn : ∀ T ∈ F, (S ∪ T).card ≤ n) :
+    (distanceRequests S F).card ≤ 2 ^ (hananGrid S \ S).card * n.choose 2 := by
+  rw [card_distanceRequests, ← card_candidates]
+  calc
+    _ ≤ ∑ _ ∈ F, n.choose 2 := sum_le_sum fun T hT => Nat.choose_le_choose 2 (hn T hT)
+    _ = F.card * n.choose 2 := by simp
+    _ ≤ _ := Nat.mul_le_mul_right _ (card_le_card hF)
+
+open Classical in
+/-- The materialized ℓ¹ distance table, indexed by the candidate and its unordered edge.
+Keeping the key means two equal distances at different positions remain distinct entries. -/
+def distanceTable (S : Finset (Fin d → ℝ)) (F : Finset (Finset (Fin d → ℝ))) :
+    Finset ((Σ T : Finset (Fin d → ℝ), Sym2 ↥(S ∪ T)) × ℝ) :=
+  (distanceRequests S F).map
+    ⟨fun q => (q, rectilinearWeight (S ∪ q.1) q.2), fun _ _ h => congrArg Prod.fst h⟩
+
+@[simp] theorem card_distanceTable (S : Finset (Fin d → ℝ)) (F : Finset (Finset (Fin d → ℝ))) :
+    (distanceTable S F).card = (distanceRequests S F).card := card_map _
+
+open Classical in
+/-- Charging one unit per coordinate contribution in the sum of absolute differences at each
+requested pair costs at most `2 ^ k * n.choose 2 * d` such contributions. Table allocation,
+subset generation, MST operations and the bit cost of scalar arithmetic are not charged. -/
+theorem coordinateContributions_le {S : Finset (Fin d → ℝ)} {F : Finset (Finset (Fin d → ℝ))}
+    (hF : F ⊆ candidates S) (n : ℕ) (hn : ∀ T ∈ F, (S ∪ T).card ≤ n) :
+    ((distanceRequests S F) ×ˢ (univ : Finset (Fin d))).card ≤
+      2 ^ (hananGrid S \ S).card * n.choose 2 * d := by
+  simpa only [card_product, card_univ, Fintype.card_fin] using
+    Nat.mul_le_mul_right d (card_distanceRequests_le hF n hn)
+
+open Classical in
+/-- Exact number of complete-table entries before pruning, grouped by the number of chosen
+Steiner vertices. There are `k.choose j` subsets adding exactly `j` vertices. -/
+theorem all_distanceRequests_by_size (S : Finset (Fin d → ℝ)) :
+    (distanceRequests S (candidates S)).card =
+      ∑ j ∈ range ((hananGrid S \ S).card + 1),
+        (hananGrid S \ S).card.choose j * (S.card + j).choose 2 := by
+  let Q := hananGrid S \ S
+  rw [card_distanceRequests]
+  change (∑ T ∈ Q.powerset, (S ∪ T).card.choose 2) = _
+  calc
+    _ = ∑ T ∈ Q.powerset, (S.card + T.card).choose 2 := by
+      apply sum_congr rfl
+      intro T hT
+      have hd : Disjoint S T := disjoint_left.mpr fun _ hs ht =>
+        (mem_sdiff.mp (mem_powerset.mp hT ht)).2 hs
+      rw [card_union_of_disjoint hd]
+    _ = _ := by
+      rw [sum_powerset]
+      apply sum_congr rfl
+      intro j _
+      exact sum_powersetCard j Q (fun i => (S.card + i).choose 2)
 
 open Classical in
 /-- The least MST length over all subsets of the nonterminal grid points. For a fixed subset

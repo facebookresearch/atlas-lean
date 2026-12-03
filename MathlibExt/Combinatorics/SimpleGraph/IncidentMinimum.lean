@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Metric
+import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
 # An incident-weight lower bound for spanning trees
@@ -54,23 +54,15 @@ theorem le_minIncidentWeight [Nontrivial V] (w : Sym2 V → ℝ) (v : V) {k : �
   obtain ⟨u, hu, rfl⟩ := mem_image.mp hz
   exact h u (ne_of_mem_erase hu)
 
-omit [Fintype V] in
-private theorem exists_closer_neighbor {G : SimpleGraph V} (hG : G.Connected)
-    {v r : V} (h : v ≠ r) : ∃ u, G.Adj v u ∧ G.dist u r < G.dist v r := by
-  obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist v r
-  cases p with
-  | nil => exact (h rfl).elim
-  | @cons _ u _ hvu q =>
-    exact ⟨u, hvu, (G.dist_le q).trans_lt (by rw [← hp, Walk.length_cons]; omega)⟩
-
 open Classical in
 private theorem IsTree.exists_parent_edges {G : SimpleGraph V} (hG : G.IsTree) (r : V) :
     ∃ p : V → V, (∀ v ≠ r, G.Adj v (p v)) ∧
       Set.InjOn (fun v => s(v, p v)) (↑(univ.erase r) : Set V) ∧
       (univ.erase r).image (fun v => s(v, p v)) = G.edgeFinset := by
-  let p (v : V) := if h : v = r then r else (exists_closer_neighbor hG.connected h).choose
-  have hp (v : V) (h : v ≠ r) : G.Adj v (p v) ∧ G.dist (p v) r < G.dist v r := by
-    simpa [p, h] using (exists_closer_neighbor hG.connected h).choose_spec
+  let p (v : V) := if h : v = r then r else (exists_parent hG.connected h).choose
+  have hp (v : V) (h : v ≠ r) : G.Adj v (p v) ∧ G.dist r (p v) < G.dist r v := by
+    obtain ⟨hadj, hdist⟩ := (exists_parent hG.connected h).choose_spec
+    simpa [p, h] using And.intro hadj (Nat.lt_of_succ_le hdist.le)
   have hinj : Set.InjOn (fun v => s(v, p v)) (↑(univ.erase r) : Set V) := by
     intro a ha b hb he
     rcases Sym2.eq_iff.mp he with h | ⟨hab, hba⟩
