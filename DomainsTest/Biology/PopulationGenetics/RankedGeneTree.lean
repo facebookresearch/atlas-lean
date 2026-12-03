@@ -19,11 +19,11 @@ The expected probabilities are obtained from the continuous-time integral and un
 pairs; none of the deferred theorems are imported.
 -/
 
-namespace DomainsTest.Biology.RankedGeneTree
+namespace DomainsTest.Biology.PopulationGenetics.RankedGeneTree
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
-open Domains.Biology.RankedGeneTree Finset
+open Domains.Biology.PopulationGenetics.RankedGeneTree Finset
 
 private def pair {n : ℕ} (a b : Fin n) (h : a ≠ b) : LineagePair n := ⟨{a, b}, card_pair h⟩
 
@@ -181,13 +181,6 @@ example : intervalMass pops ab 0 0 0 = 1 ∧ intervalMass pops ab 0 1 0 = 0 ∧
     intervalMass pops ac 0 1 1 = 0 := by
   have hf : fits pops ac 1 = false := by decide +kernel
   simp [intervalMass, hf]
-
-/-- One arithmetic step is not a complete run: the halt also costs a step. Exponentiating
-an input word produces its actual exponential, not a preloaded probability. -/
-example (x : ℝ) :
-    Cost.run [.exp 0 1, .halt] 1 0 (fun _ => x) = none ∧
-    (Cost.run [.exp 0 1, .halt] 2 0 (fun _ => x)).map (fun mem => mem 0) = some (Real.exp x) := by
-  simp [Cost.run]
 
 /-- The raw input stores both ages and the sample size, with no precomputed probabilities. -/
 public theorem arithmetic_inputs {t : ℝ} (ht : 0 < t) :
@@ -402,4 +395,4 @@ example : ∑ G ∈ rankings 4 (topology leftFirst), rankedProbability quartet G
     full_integrals.2, full_tables.1, full_tables.2]
   norm_num
 
-end DomainsTest.Biology.RankedGeneTree
+end DomainsTest.Biology.PopulationGenetics.RankedGeneTree

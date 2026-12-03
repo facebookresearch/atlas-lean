@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Machines.RealExpRAM
 public import Domains.Biology.PopulationGenetics.RankedGeneTree
 
 /-!
@@ -26,47 +27,9 @@ Corollaries 4–5 and “An algorithm”. <https://doi.org/10.1186/1748-7188-7-7
 
 @[expose] public section
 
-namespace Domains.Biology.RankedGeneTree.Cost
+namespace Domains.Biology.PopulationGenetics.RankedGeneTree.Cost
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
-
-/-- Instructions of a unit-cost arithmetic RAM. Operand fields are register addresses;
-indirect reads and writes copy one word or reject a nonintegral or negative address. There
-is no floor instruction returning a rounded real. Branch destinations are
-instruction offsets. `literal` loads a natural number, never a real oracle or function. -/
-inductive Instruction where
-  | literal (dst k : ℕ)
-  | read (dst addr : ℕ)
-  | write (addr src : ℕ)
-  | add (dst a b : ℕ)
-  | sub (dst a b : ℕ)
-  | mul (dst a b : ℕ)
-  | div (dst a b : ℕ)
-  | exp (dst a : ℕ)
-  | branchLE (a b yes no : ℕ)
-  | halt
-
-/-- Execute at most `fuel` instructions. A missing instruction or an exhausted budget is
-not a successful halt. The result includes the complete final memory, so intermediate
-quantities as well as the answer can be required as outputs. -/
-noncomputable def run (code : List Instruction) : ℕ → ℕ → (ℕ → ℝ) → Option (ℕ → ℝ)
-  | 0, _, _ => none
-  | fuel + 1, pc, mem =>
-    let next := fun m => run code fuel (pc + 1) m
-    match code[pc]? with
-    | none => none
-    | some .halt => some mem
-    | some (.literal d k) => next (Function.update mem d k)
-    | some (.read d a) => if mem a = (⌊mem a⌋₊ : ℕ) then
-        next (Function.update mem d (mem ⌊mem a⌋₊)) else none
-    | some (.write a b) => if mem a = (⌊mem a⌋₊ : ℕ) then
-        next (Function.update mem ⌊mem a⌋₊ (mem b)) else none
-    | some (.add d a b) => next (Function.update mem d (mem a + mem b))
-    | some (.sub d a b) => next (Function.update mem d (mem a - mem b))
-    | some (.mul d a b) => next (Function.update mem d (mem a * mem b))
-    | some (.div d a b) => next (Function.update mem d (mem a / mem b))
-    | some (.exp d a) => next (Function.update mem d (Real.exp (mem a)))
-    | some (.branchLE a b yes no) => run code fuel (if mem a ≤ mem b then yes else no) mem
 
 /-- Input layout: word zero holds `n`; each successive block of five words contains the
 smaller/larger indices of the next pair in each of the species and gene histories, then the
@@ -103,14 +66,4 @@ def Outputs {n : ℕ} (S : DatedTree n) (G : RankedHistory n) (mem : ℕ → ℝ
     (∀ m, q + m < n → mem (slot n 3 e q m) = intervalMass (epoch S e).1 G q m (epoch S e).2)) ∧
   ∀ r < n - 1, ∀ ℓ ∈ Finset.Icc 1 n, mem (slot n 4 r ℓ 0) = boundaryMass S G r ℓ
 
-/-- If the number of rankings is at most `A (n+1)^d`, multiplying a per-ranking
-quintic budget by that count gives a bound polynomial of degree `d+5`. This arithmetic
-implication does not establish the existence or correctness of the evaluator. -/
-theorem polynomial_ranking_budget {n R A C d : ℕ} (h : R ≤ A * (n + 1) ^ d) :
-    C * R * n ^ 5 ≤ C * A * (n + 1) ^ (d + 5) := by
-  calc
-    _ ≤ (C * (A * (n + 1) ^ d)) * (n + 1) ^ 5 :=
-      Nat.mul_le_mul (Nat.mul_le_mul_left C h) (Nat.pow_le_pow_left (by omega) _)
-    _ = _ := by rw [pow_add]; ring
-
-end Domains.Biology.RankedGeneTree.Cost
+end Domains.Biology.PopulationGenetics.RankedGeneTree.Cost

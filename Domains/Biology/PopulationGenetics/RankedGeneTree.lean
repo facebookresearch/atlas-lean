@@ -18,6 +18,12 @@ A ranked tree specifies *which* two lineages merge at each step, not just the cl
 occur. We use the random-joining encoding of unordered pairs on labeled leaves. Both histories
 run from the present towards the root (the reverse of the paper's vertex numbering).
 
+Stadler and Degnan attribute enumeration over ranked coalescent histories and the
+within-interval joint density to J. H. Degnan, N. A. Rosenberg and T. Stadler, “The probability
+distribution of ranked gene trees on a species tree”, Mathematical Biosciences 235 (2012),
+45–55, <https://doi.org/10.1016/j.mbs.2011.10.006> (their ref. 18, Background and proof of
+Theorem 3). Their forward algorithm avoids enumerating the allocations.
+
 The reference law below follows the first jump of competing unit-rate pairs in continuous
 time. It neither tabulates boundary probabilities nor uses a partial fraction expansion.
 
@@ -29,7 +35,7 @@ probability of a ranked gene tree given a species tree”, Algorithms for Molecu
 
 @[expose] public section
 
-namespace Domains.Biology.RankedGeneTree
+namespace Domains.Biology.PopulationGenetics.RankedGeneTree
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
@@ -48,6 +54,24 @@ variable {n : ℕ}
 /-- The unranked labeled tree records all clades, not the order in which disjoint clades form. -/
 def topology (G : RankedHistory n) : Finset (Finset (Fin n)) :=
   (partitionsOf G).foldl (· ∪ ·) ∅
+
+private theorem mem_fold_union (ss : List (Finset (Finset (Fin n)))) (a : Finset (Finset (Fin n)))
+    (B : Finset (Fin n)) : B ∈ ss.foldl (· ∪ ·) a ↔ B ∈ a ∨ ∃ s ∈ ss, B ∈ s := by
+  induction ss generalizing a with
+  | nil => simp
+  | cons s ss ih => simp only [List.foldl_cons, ih, mem_union, List.mem_cons]; aesop
+
+/-- Forgetting merge times gives exactly the MSC clade set starting from singleton leaves. -/
+theorem topology_eq_cladesAlong (G : RankedHistory n) :
+    topology G = cladesAlong ((List.finRange n).map fun i => {i}) G (n - 1) := by
+  cases n with
+  | zero => rfl
+  | succ k =>
+    ext B
+    simp only [topology, mem_fold_union, notMem_empty, false_or, partitionsOf, blocksOf,
+      List.mem_map, List.mem_range, cladesAlong, Nat.add_sub_cancel, mem_biUnion,
+      mem_range, mergeAlong_singletons]
+    aesop
 
 /-- The fiber of the forgetful map over a specified set of clades. -/
 def rankings (n : ℕ) (U : Finset (Finset (Fin n))) : Finset (RankedHistory n) :=
@@ -198,7 +222,9 @@ theorem rootSuffix_eq_inv_card (n q : ℕ) :
   rw [rootSuffix, card_rankedHistory, Nat.cast_prod]
 
 /-- Probability of the given ranked genealogy: integrate over its jump times in all finite
-intervals, then perform its remaining pair mergers in the unbounded root population. -/
+intervals, then perform its remaining pair mergers in the unbounded root population. Stadler and
+Degnan (2012, Background and proof of Theorem 3) attribute the history enumeration and
+interval density to Degnan, Rosenberg and Stadler (2012), their reference 18. -/
 noncomputable def rankedProbability (S : DatedTree n) (G : RankedHistory n) : ℝ :=
   pathSum G (rootSuffix n) ((List.finRange (n - 2)).map (epoch S)) 0
 
@@ -269,4 +295,4 @@ def DatedTree.toSpeciesTree (S : DatedTree n) (hn : 0 < n) : SpeciesTree n :=
     (bs.set a (tree, t)).eraseIdx b) initial
   (forest.getD 0 (defaultTree, 0)).1
 
-end Domains.Biology.RankedGeneTree
+end Domains.Biology.PopulationGenetics.RankedGeneTree

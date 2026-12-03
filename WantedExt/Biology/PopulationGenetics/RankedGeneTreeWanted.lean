@@ -29,8 +29,9 @@ Remark 6 and “Computing probabilities of unranked gene tree topologies”.
 
 @[expose] public section
 
-namespace Domains.Biology.RankedGeneTree
+namespace Domains.Biology.PopulationGenetics.RankedGeneTree
 
+open Cslib.Computability
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 open Finset
@@ -78,9 +79,9 @@ theorem_wanted tableProbability_correct (S : DatedTree n) (G : RankedHistory n) 
 boundary and transition tables and the ranked probability in at most `C n^5` unit steps.
 The cost model counts real arithmetic, exponential, indexing, and comparisons; this is not
 a bit-complexity estimate and does not assert that naive unfolding of `pathSum` is fast. -/
-theorem_wanted ranked_unit_cost : ∃ (code : List Cost.Instruction) (C : ℕ),
+theorem_wanted ranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ), 2 ≤ n → ∀ (S : DatedTree n) (G : RankedHistory n), ∃ mem,
-      Cost.run code (C * n ^ 5) 0 (Cost.input S G) = some mem ∧ Cost.Outputs S G mem
+      RealExpRAM.run code (C * n ^ 5) 0 (Cost.input S G) = some mem ∧ Cost.Outputs S G mem
 
 /-- Remark 6: forgetting ranks partitions the MSC outcome by its (non-planar) clade set.
 The left side uses the existing branchwise probability law, not a sum defined on rankings. -/
@@ -106,9 +107,10 @@ theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k �
 a presentation of the unranked topology, a single program computes its unranked probability
 in `O(R n^5)` operations, including enumeration, where `R` is the actual number of rankings.
 No bound polynomial in `n` alone is asserted for unrestricted unranked trees. -/
-theorem_wanted unranked_unit_cost : ∃ (code : List Cost.Instruction) (C : ℕ),
+theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
-      Cost.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) = some mem ∧
+      RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =
+        some mem ∧
       mem 0 = geneTreeProb (S.toSpeciesTree (by omega)) (· = topology G)
 
-end Domains.Biology.RankedGeneTree
+end Domains.Biology.PopulationGenetics.RankedGeneTree
