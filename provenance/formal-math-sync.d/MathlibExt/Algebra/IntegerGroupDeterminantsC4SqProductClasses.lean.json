@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductClasses.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "801f15a79caa0f036e4bda3c7bcec169231400d2ffc6e8b9a8c1d724309e70ef", "rationale": "Move and prove Lemma 9 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement, and docstring. Also: Move and prove Lemma 13 and take ownership of the prime set and its example, preserving their names and statements. Also: Prove Lemma 11 and make the existing Gaussian norm specialization of Corollary 3 public."}
+  ]
+}
