@@ -42,7 +42,7 @@ The source states no condition on $T$, but its explicit bound needs one, and the
 $2 A T D \Delta^2 \log T > 1$, which makes the logarithms positive, does not suffice: for $A = 2$ Bernoulli arms with
 means $1$ (the first arm) and $1 - \Delta$, $D = 1$, $T = 2$, $2 A T D \Delta^2 \log T = e^{10^{-6}}$ and $M = 50$, the
 expected regret is about $0.35$, while $\sqrt{324 A T D L} = 0.036$. The step (4.35) of the proof needs $L$ bounded
-below, and the explicit bound is stated here under $2 A T D \Delta^2 \log T \ge e$, that is $L \ge 1$. With it the
+below, and the explicit bound is stated here under $2 A T D \Delta^2 \log T \ge e$, which gives $L \ge 1$. With it the
 constants $81$ of (4.35) and $324$ of the theorem hold, the proof taking $48 D L / \Delta_a^2$ instead of
 $64 D L / \Delta_a^2$ as the number of choices of arm $a$ after which, on the concentration event used in the proof
 (for every $1 \le n \le T - 1$, the mean of the first $n$ rewards of arm $a$ is at most $\mu_a + \sqrt{L / n}$), arm
@@ -66,7 +66,7 @@ p. 17), arm $a$ is represented by $M$ corticostriatal weights. At each trial, sp
 arm, a uniformly random set of $K$ of its weights and forms their average, so that the value belief of the arm is the
 uniform distribution over averages of $K$ weights. The motor stage chooses the arm with the largest sample (winner take
 all), and each weight of the chosen arm is updated by its own reward prediction error, as above. Its Theorem 2 takes
-$K = 1$, the case formalized here; larger $K$ averages more weights and narrows the value belief.
+$K = 1$, the case stated above; larger $K$ averages more weights and narrows the value belief.
 
 **The weights.** With $\eta(n) = 1/(1 + n)$, after $n$ choices of arm $a$ with rewards $r_1, \dots, r_n$, its $m$-th
 weight is $(\bar V_{a,m} + r_1 + \dots + r_n)/(n + 1)$, which is $c\, m / M$ for $n = 0$ ((4.19)). After $n \ge 1$

@@ -18,7 +18,7 @@ In general $L_{bd} \ne L_{std}$: for $gt = ((a,b),c)$ and $ST = ((a,(b,d)),c)$ o
 
 ## Proof depends on
 
-- [Optimality of the LCA reconciliation](../../../../not-yet-classified/lcareconciliation/lca-optimal.md)
+- [Optimality of the LCA reconciliation](../lcareconciliation/lca-optimal.md)
 
 ## Expansion
 
