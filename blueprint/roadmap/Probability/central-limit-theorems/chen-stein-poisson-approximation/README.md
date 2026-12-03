@@ -1,4 +1,6 @@
-# Chen Stein Poisson Approximation
+# Chen–Stein Poisson approximation
+
+The Chen–Stein method in the form of Arratia, Goldstein and Gordon: for a sum of dependent Bernoulli indicators with chosen neighbourhoods of dependence, the total-variation distance to the Poisson law of the same mean, and of the indicator process to independent Poisson variables, is bounded by the quantities b₁, b₂ and b₃, through bounds on the solution of the Stein equation.
 
 - [Poisson probability](poisson-prob.md)
 - [Poisson expectation](poisson-mean.md)
