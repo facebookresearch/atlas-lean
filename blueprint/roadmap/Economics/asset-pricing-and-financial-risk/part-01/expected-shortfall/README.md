@@ -10,6 +10,7 @@
 - [Subadditivity of expected shortfall](expected-shortfall-add-le.md)
 - [Lift Cost](lift-cost.md)
 - [Threshold Cost](threshold-cost.md)
+- [Is Least range threshold Cost](is-least-range-threshold-cost.md)
 - [Feasible Lift](feasible-lift.md)
 - [CVaR minimization over finitely many scenarios as a linear program](cvar-minimization-as-a-linear-program.md)
 - [Union-bound approximation of a joint chance constraint](union-bound-approximation-of-joint-chance-constraints.md)

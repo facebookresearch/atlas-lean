@@ -14,6 +14,13 @@ open Finset
 
 namespace MetaMathlibExt
 
+-- Check the natural-input computation independently at q = 3 and n = 2, using the
+-- difference formula and real squaring on the bracket side.
+example : qBracket 3 (2 : ℕ) = 4 ∧ ((3 : ℝ) ^ (2 : ℕ) - 1) / (3 - 1) = 4 := by
+  have h := qBracket_sub (q := 3) (by norm_num) (by norm_num) 2 0
+  norm_num [Real.rpow_two] at h ⊢
+  exact h
+
 -- The zeroth term of `[x]^n` is the zeroth associated value.
 example {q : ℝ} (hq0 : 0 < q) (x : ℝ) : ((q ^ x - 1) / (q - 1)) ^ 0 = 1 :=
   (qBracket.isCarlitzTypeWith_pow hq0).apply_zero x
@@ -80,7 +87,10 @@ example (S : ℕ → ℝ → ℝ)
     (hS : IsCarlitzTypeWith 2 S fun k => 1 / ((2 - 1) * qBracket 2 ((k + 2 : ℕ) : ℝ))) :
     64 * S 2 3 - S 2 0 = 148 := by
   have h := sum_qpow_mul_qBracket_pow 2 (by norm_num) (by norm_num) 2 2 3 (by decide) S hS
-  norm_num [sum_range_succ, qBracket] at h
+  have h2 := qBracket_natCast 2 2
+  norm_num at h2
+  norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (2 : ℝ) ≠ 1 by norm_num),
+    h2] at h
   exact h.symm
 
 -- At degree one the initial summand is 0^0 = 1.
@@ -92,7 +102,10 @@ example {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) : carlitzEtaPoly q 1 1 = 1 := by
 example : carlitzEtaPoly (1 / 2) 3 3 - carlitzEtaPoly (1 / 2) 3 0 = 51 / 16 := by
   have h := sum_qpow_mul_qBracket_pow_eq_carlitzEta (1 / 2) (by norm_num) (by norm_num)
     3 3 (by decide)
-  norm_num [sum_range_succ, qBracket] at h
+  have h2 := qBracket_natCast (1 / 2) 2
+  norm_num at h2
+  norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (1 / 2 : ℝ) ≠ 1 by norm_num),
+    h2] at h
   linarith
 
 -- At degree zero the first sum drops out and the second is geometric.
@@ -120,5 +133,17 @@ example : 16 * extendedCarlitzBetaPoly 2 2 1 2 - extendedCarlitzBetaPoly 2 2 1 0
   have h := sum_qpow_mul_qBracket_pow_eq_extendedCarlitzBeta 2 (by norm_num) (by norm_num) 2 1 2
   norm_num [sum_range_succ, qBracket] at h
   exact h.symm
+
+-- Independent regression for the order-one identification: compute the extended side from its
+-- recurrence and the initial eta values, and the ordinary side from its degree-zero formula.
+example : extendedCarlitzBetaPoly 2 1 0 1 = 1 ∧ carlitzBetaPoly 2 0 1 = 1 := by
+  have hq : (2 : ℝ) ≠ 1 := by norm_num
+  have hη : carlitzEtaPoly 2 1 1 = 1 := by
+    simpa [carlitzEtaPoly_one_zero hq] using
+      (sum_qpow_mul_qBracket_pow_eq_carlitzEta 2 (by norm_num) hq 1 1 Nat.one_pos).symm
+  refine ⟨?_, carlitzBetaPoly_zero hq 1⟩
+  rw [extendedCarlitzBetaPoly_succ, extendedCarlitzBetaPoly_zero, extendedCarlitzBetaPoly_zero,
+    carlitzEtaPoly_zero, hη]
+  norm_num [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)]
 
 end MetaMathlibExt

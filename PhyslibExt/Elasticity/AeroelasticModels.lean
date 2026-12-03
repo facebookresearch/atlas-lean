@@ -245,8 +245,8 @@ lemma restoringMoment_divergencePressure {K S e CLα : ℝ} (hc : S * e * CLα �
   rw [heq, hK]
   simp
 
-/-- Neutral displacement: the divergence pressure is positive and a nonzero twist
-balances the moment there with zero rigid angle. -/
+/-- Neutral displacement: for `0 < K` and `0 < S e CLα`, the divergence pressure is positive and a
+nonzero twist balances the moment there with zero rigid angle. -/
 lemma exists_neutral_displacement {K S e CLα : ℝ} (hK : 0 < K) (hc : 0 < S * e * CLα) :
     0 < divergencePressure K S e CLα ∧
       ∃ θ : ℝ, θ ≠ 0 ∧ restoringMoment K (divergencePressure K S e CLα) S e CLα 0 θ = 0 := by
