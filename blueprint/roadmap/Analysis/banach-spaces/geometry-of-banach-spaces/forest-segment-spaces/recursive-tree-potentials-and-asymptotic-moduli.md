@@ -35,6 +35,7 @@ For weakly null sequences there is also the following consequence. If $0<\epsilo
 ## Depends on
 
 - The head restriction and least-pair potential recursion, the completion and coordinate models and the exact norm/modulus conventions above.
+- [Unit-direction asymptotic moduli of a norm](unit-direction-asymptotic-moduli.md)
 
 ## Proof depends on
 

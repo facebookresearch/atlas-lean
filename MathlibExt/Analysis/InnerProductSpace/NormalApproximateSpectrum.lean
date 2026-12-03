@@ -101,15 +101,8 @@ theorem isApproximateEigenvalue_iff_forall_eps (T : E →L[𝕜] E) (μ : 𝕜) 
 
 /-- Shifting by a scalar preserves normality. -/
 theorem isStarNormal_smul_one_sub (T : E →L[𝕜] E) (hT : IsStarNormal T) (μ : 𝕜) :
-    IsStarNormal (μ • (1 : E →L[𝕜] E) - T) := by
-  rw [isStarNormal_iff]
-  show Commute (star (μ • (1 : E →L[𝕜] E) - T)) _
-  rw [star_sub, star_smul, star_one]
-  apply Commute.sub_left
-  · exact (Commute.one_left _).smul_left _
-  · apply Commute.sub_right
-    · exact (Commute.one_right _).smul_right _
-    · exact (isStarNormal_iff T).mp hT
+    IsStarNormal (μ • (1 : E →L[𝕜] E) - T) :=
+  ((Commute.one_left (star T)).smul_left μ).isStarNormal_sub
 
 /-- Every spectral value of a normal operator is an approximate eigenvalue. -/
 theorem isApproximateEigenvalue_of_mem_spectrum {T : E →L[𝕜] E} (hT : IsStarNormal T)
