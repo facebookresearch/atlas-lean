@@ -40,4 +40,17 @@ example (d M η η' : ℝ) (H : ℂ → ℂ) : residueRemainder d M (fun _ => 0)
 example (M η η' : ℝ) : residueRemainderConst M (fun _ => 0) η η' = 0 := by
   simp [residueRemainderConst]
 
+open MetaMathlibExt Set Complex in
+/-- The supremum form of (3.2.2) bounds `J₁(U)` by `c₃` times the supremum of `|G(U, ·)|`. -/
+example {α β α' β' : ℕ → ℂ}
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    (U : ℝ) {d M : ℝ} (hd : 1 ≤ d) (hM : 0 < M) {η η' : ℝ} (hη : 0 < η) (hη4 : η ≤ 1 / 4)
+    (hη' : 0 < η') {V : Set ℂ} {Ψ' : ℂ → ℂ} (hsub : {s : ℂ | 1 ≤ s.re} ⊆ V)
+    (hΔ : indentedPath η η' ⊆ V) (hΨ' : DifferentiableOn ℂ Ψ' V)
+    (hdec : RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Ici 1)) :
+    ‖residueRemainder d M Ψ' (partialEuler α β α' β' U) η η'‖ ≤
+      residueRemainderConst M Ψ' η η' *
+        sSup ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') :=
+  (norm_residueRemainder_le_sSup hC2 U hd hM hη hη4 hη' hsub hΔ hΨ' hdec).2.2.2.2.2.2
+
 end OesterleResidueRemainderBoundTest
