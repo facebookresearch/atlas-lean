@@ -54,7 +54,7 @@ The proof reads the calls of one type as the deletions of length `|d|` from one 
 reference for deletions and the alternate sequence for insertions, and takes their contiguity
 from `List.contiguity_of_equivalent_deletions`; along a region that word has period `|d|`
 (`List.HasPeriod`), and the conjugacy step is `MetaMathlibExt.append_eq_append_iff_conjugate`,
-Lemma 2 of Lyndon and Schützenberger.
+whose forward direction is Lemma 2 of Lyndon and Schützenberger.
 
 ## References
 
@@ -455,7 +455,7 @@ natural numbers `a ≤ p ≤ b` and a word `d₁` such that:
    at the left end of the interval.
 
 Item 4 solves `y.str ++ S = S ++ z.str` with `MetaMathlibExt.append_eq_append_iff_conjugate`,
-Lemma 2 of Lyndon and Schützenberger.
+whose forward direction is Lemma 2 of Lyndon and Schützenberger.
 
 Sources: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning
 System for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, for the
