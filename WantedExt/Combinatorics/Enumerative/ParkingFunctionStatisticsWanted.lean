@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardPeaklessParkingFunctionTiesEqSubTwo
 public import MathlibExt.Combinatorics.Enumerative.DyckWordYoungTableau
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardPeaklessTielessFirstLtLast
 
 /-!
 # Discrete statistics of parking functions: wishlist
@@ -150,21 +151,6 @@ set_option quotPrecheck false in
 /-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
 local notation "ptpfEnds" m:max r:max =>
   ((ptpfSet m).filter (fun f => ∃ i j : Fin m, i.val = 0 ∧ j.val + 1 = m ∧ r (f i) (f j))).card
-
-/-- **Peakless-tieless parking functions with first entry below the last.** For every
-$n \in \mathbb{N}$, the number of parking functions $(a_1, \dots, a_{n+1})$ of length $n + 1$
-with no ties (no $i$ with $a_i = a_{i+1}$), no peaks (no $i$ with $a_{i-1} < a_i$ and
-$a_i > a_{i+1}$) and $a_1 < a_{n+1}$ is the Fine number $F(n + 1)$, indexed from $0$ so that
-$F(0) = 1$.
-
-In the indexing of OEIS A000957, $F(n + 1)$ is the term of index $n + 2$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
-(`jis-2024-24.8.6-thm-41`). -/
-public theorem_wanted card_peakless_tieless_first_lt_last (n : ℕ) :
-    ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1)
 
 /-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
 function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
