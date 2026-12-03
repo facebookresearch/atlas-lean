@@ -15,7 +15,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 # Greedy digits for natural place values
 -/
 
-namespace MetaMathlibExt
+namespace Nat
 
 open Finset
 
@@ -23,7 +23,7 @@ open Finset
 natural weights with `R 0 = 1`, and let `n` and `t` be natural numbers with `t < R n`. Then there
 are natural digits $a_k$ such that $\sum_{k<m} a_k R_k < R_m$ for every natural number $m$, and
 the sum equals $t$ whenever $m \ge n$. -/
-public lemma exists_nat_greedy_digits (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
+public lemma exists_greedy_digits (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono : StrictMono R)
     (n t : ℕ) (ht : t < R n) :
     ∃ a : ℕ → ℕ, ∀ m, (∑ k ∈ range m, a k * R k) < R m ∧
       (n ≤ m → (∑ k ∈ range m, a k * R k) = t) := by
@@ -43,4 +43,4 @@ public lemma exists_nat_greedy_digits (R : ℕ → ℕ) (h₀ : R 0 = 1) (hmono 
       exact ⟨ht.trans_le (hmono.monotone hnm), fun _ ↦ rfl⟩
     · simp [hnm, (ha m).1, show ¬ n + 1 ≤ m from by omega]
 
-end MetaMathlibExt
+end Nat

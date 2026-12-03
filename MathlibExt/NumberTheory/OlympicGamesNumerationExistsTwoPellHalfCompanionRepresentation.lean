@@ -229,7 +229,7 @@ public theorem exists_two_pell_halfCompanion_representation (R : ℕ → ℕ)
   have h₀ : R 0 = 1 := by simp [hR]
   have hmono := mixed_strictMono R hR
   obtain ⟨n, -, hlo, hhi⟩ := hmono.tendsto_atTop.exists_le_lt_succ (show R 0 ≤ t by omega)
-  obtain ⟨a, ha⟩ := exists_nat_greedy_digits R h₀ hmono (n + 1) t hhi
+  obtain ⟨a, ha⟩ := Nat.exists_greedy_digits R h₀ hmono (n + 1) t hhi
   exact ⟨n, a, hlo, hhi, ((ha (n + 1)).2 le_rfl).symm,
     digit_conditions R hR a (fun m ↦ (ha m).1)⟩
 

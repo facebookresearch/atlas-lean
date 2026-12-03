@@ -33,7 +33,7 @@ digit restrictions of Theorem 9 (1)–(5).
   Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, pp. 1–38,
   Theorem 9 (1)–(5) (p. 21) and Theorem 10 (1).
   <https://math.colgate.edu/~integers/yg3/yg3.pdf>
-* The greedy construction reuses `exists_nat_greedy_digits` from
+* The greedy construction reuses `Nat.exists_greedy_digits` from
   `MathlibExt.Data.Nat.GreedyDigits`.
 -/
 
@@ -521,7 +521,7 @@ private theorem exists_companion_greedy_digits (R : ℕ → ℤ)
     exact_mod_cast (by simpa only [hS] using weights_lt_succ R hR (k + 1) (by omega) :
       (S k : ℤ) < (S (k + 1) : ℤ))
   obtain ⟨j, -, hlo, hhi⟩ := hmono.tendsto_atTop.exists_le_lt_succ (show S 0 ≤ t by omega)
-  obtain ⟨digits, hdigits⟩ := exists_nat_greedy_digits S h₀ hmono (j + 1) t hhi
+  obtain ⟨digits, hdigits⟩ := Nat.exists_greedy_digits S h₀ hmono (j + 1) t hhi
   let a : ℕ → ℕ | 0 => 0 | k + 1 => digits k
   have hsum (m : ℕ) : greedySum R a m = ↑(∑ k ∈ range m, digits k * S k) := by
     induction m with
