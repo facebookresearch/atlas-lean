@@ -89,10 +89,12 @@ private theorem boundaryAugmentation_component_isIso (p : ℤ) (n : ℕ) :
     IsIso ((boundaryAugmentation p).f n) := by
   cases n with
   | zero =>
-      unfold boundaryAugmentation
-      rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
-      change IsIso ((boundariesFunctor C (ComplexShape.down ℤ) p).map augmentation)
-      infer_instance
+      have h0 : (boundaryAugmentation p).f 0 = boundariesMap augmentation p :=
+        ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
+      have hMap : IsIso (boundariesMap augmentation p) := by
+        change IsIso ((boundariesFunctor C (ComplexShape.down ℤ) p).map augmentation)
+        infer_instance
+      exact h0.symm ▸ hMap
   | succ n =>
       have hSource : IsZero ((hBoundaries bicomplex p).X (n + 1)) :=
         (boundariesFunctor C (ComplexShape.down ℤ) p).map_isZero
@@ -105,10 +107,12 @@ private theorem homologyAugmentation_component_isIso (p : ℤ) (n : ℕ) :
     IsIso ((homologyAugmentation p).f n) := by
   cases n with
   | zero =>
-      unfold homologyAugmentation
-      rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
-      change IsIso ((homologyFunctor C (ComplexShape.down ℤ) p).map augmentation)
-      infer_instance
+      have h0 : (homologyAugmentation p).f 0 = homologyMap augmentation p :=
+        ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
+      have hMap : IsIso (homologyMap augmentation p) := by
+        change IsIso ((homologyFunctor C (ComplexShape.down ℤ) p).map augmentation)
+        infer_instance
+      exact h0.symm ▸ hMap
   | succ n =>
       have hSource : IsZero ((hHomologyCx bicomplex p).X (n + 1)) :=
         (homologyFunctor C (ComplexShape.down ℤ) p).map_isZero
