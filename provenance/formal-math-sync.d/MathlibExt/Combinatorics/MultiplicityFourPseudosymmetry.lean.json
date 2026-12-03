@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/MultiplicityFourPseudosymmetry.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5aa4e827443570c69826c9b4c047e48ad282c17e4dd9cc17739796531ae392da", "rationale": "Move and prove `numericalSemigroup_four_pseudoSymmetric_iff` from WantedExt/Combinatorics/SylverCoinageFourWanted.lean, preserving its name, statement, and docstring."}
+  ]
+}
