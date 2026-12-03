@@ -41,7 +41,9 @@ have no claim yet, read the pull request's comments and reviews, skip it if
 another reviewer has claimed or reviewed it unless that step makes an exception,
 and otherwise claim the review with a comment. Once you have a claim, including
 one posted for you, read the comments and reviews again, and withdraw yours if a
-claim made before it wins under the same test.
+claim made before it wins under the same test. If you withdraw, dismiss any
+change request you posted there, with a note that hands its findings to the
+reviewer whose claim stands, or ask a maintainer to dismiss it if you cannot.
 
 1. Record the base and head commits, changed files, and claimed scope.
 2. State the intended mathematical claim in ordinary language, inspect its
