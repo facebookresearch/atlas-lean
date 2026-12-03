@@ -112,15 +112,10 @@ private lemma density_change {α θ ρ b : ℝ} (hθ : 0 < θ) (hρ : ρ < 1) (h
     Real.rpow_add hd]
   field_simp [hc.ne', hd.ne', hs.ne', (Real.rpow_pos_of_pos hd α).ne']
 
-private lemma lintegral_on_unit {g : ℝ → ℝ≥0∞} (hg : ∀ x ∉ Ioo (0 : ℝ) 1, g x = 0) :
-    ∫⁻ x, g x = ∫⁻ x in Ioo 0 1, g x := by
-  rw [← lintegral_indicator measurableSet_Ioo]
-  exact congrArg (fun f : ℝ → ℝ≥0∞ ↦ ∫⁻ x, f x)
-    (funext fun x ↦ ((Ioo (0 : ℝ) 1).indicator_apply_eq_self.mpr (fun h ↦ hg x h)).symm)
-
-/-- The closed-form density integrates to one for positive shape and rate ratio, including
-the independent boundary. Proof: transport the normalized symmetric beta density along
-`b ↦ (1 + (θb - (1-b)) / √d) / 2` on the open unit interval. -/
+/-- For `α > 0`, `θ > 0` and `ρ < 1`, the closed-form ratio density integrates to one
+against Lebesgue measure. This includes `ρ = 0` and does not require the joint density:
+the substitution `b ↦ (1 + (θb - (1-b)) / √d) / 2`, with `d = (θb + 1-b)² - 4ρθb(1-b)`,
+reduces the integral on `(0,1)` to the symmetric beta integral. -/
 public theorem lintegral_ratioPDFReal {α θ ρ : ℝ} (hα : 0 < α) (hθ : 0 < θ) (hρ : ρ < 1) :
     ∫⁻ b, ENNReal.ofReal (ratioPDFReal α θ ρ b) = 1 := by
   obtain ⟨hi, hm⟩ := coord_image hθ hρ
@@ -129,8 +124,8 @@ public theorem lintegral_ratioPDFReal {α θ ρ : ℝ} (hα : 0 < α) (hθ : 0 <
       (hasDerivAt_coord (ratioDiscriminant_pos hθ hρ (Ioo_subset_Icc_self hb))).hasDerivWithinAt)
     (hm.monotoneOn.mono Ioo_subset_Icc_self) (betaPDF α α)
   rw [hi] at hc
-  rw [lintegral_on_unit (fun b hb ↦ by
-    simp [ratioPDFReal, ite_eq_right (show ¬ (0 < b ∧ b < 1) from hb)])]
+  rw [← setLIntegral_eq_of_support_subset (s := Ioo 0 1) (Function.support_subset_iff'.2
+    (fun b hb ↦ by simp [ratioPDFReal, ite_eq_right (show ¬ (0 < b ∧ b < 1) from hb)]))]
   calc
     _ = ∫⁻ b in Ioo 0 1, ENNReal.ofReal (jac θ ρ b) * betaPDF α α (coord θ ρ b) := by
       apply setLIntegral_congr_fun measurableSet_Ioo
@@ -140,8 +135,8 @@ public theorem lintegral_ratioPDFReal {α θ ρ : ℝ} (hα : 0 < α) (hθ : 0 <
         ENNReal.ofReal (jac θ ρ b) * ENNReal.ofReal (betaPDFReal α α (coord θ ρ b))
       rw [density_change hθ hρ hb ht, ENNReal.ofReal_mul (jac_pos hθ hρ hb).le]
     _ = ∫⁻ t in Ioo 0 1, betaPDF α α t := hc.symm
-    _ = ∫⁻ t, betaPDF α α t := (lintegral_on_unit (fun t ht ↦ by
-      simp [betaPDF, betaPDFReal, ite_eq_right (show ¬ (0 < t ∧ t < 1) from ht)])).symm
+    _ = ∫⁻ t, betaPDF α α t := setLIntegral_eq_of_support_subset (Function.support_subset_iff'.2
+      (fun t ht ↦ by simp [betaPDF, betaPDFReal, ite_eq_right (show ¬ (0 < t ∧ t < 1) from ht)]))
     _ = 1 := lintegral_betaPDF_eq_one hα hα
 
 end

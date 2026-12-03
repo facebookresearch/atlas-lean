@@ -18,11 +18,11 @@ open MeasureTheory Set
 
 namespace ProbabilityTheory.WicksellKibble
 
-/-- Under the Wicksell–Kibble joint density with common shape `α`, rates `p, q`, and
-correlation `ρ`, the law of `m / (m + u)` has the indicated Lebesgue density. The rates
-enter this density only as `p / q`, the ratio of the second marginal mean to the first.
-This is Proposition 1 of Weinhold et al. (2016), Eq. (9), in the parametrization of
-Eq. (10), https://doi.org/10.1186/s12859-016-1347-4. -/
+/-- For common shape `α > 0`, rates `p, q > 0` and correlation `0 < ρ < 1`, if `(M,U)`
+has Lebesgue density `jointPDF α p q ρ`, then `M / (M + U)` has Lebesgue density
+`ratioPDFReal α (p / q) ρ`. The rate ratio `p / q` is the second marginal mean divided by
+the first. This is Proposition 1 of Weinhold et al. (2016), Eq. (9), in the parametrization
+of Eq. (10), https://doi.org/10.1186/s12859-016-1347-4. -/
 public theorem_wanted map_ratio_eq_withDensity {α p q ρ : ℝ} (hα : 0 < α) (hp : 0 < p)
     (hq : 0 < q) (hρ : ρ ∈ Ioo 0 1) :
     Measure.map (fun x : ℝ × ℝ ↦ x.1 / (x.1 + x.2))
