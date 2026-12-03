@@ -28,6 +28,12 @@ These elements satisfy `C_n(a)C_n(b)=C_n(ab)` for all natural parameters. The em
 The parameter-signed element is `Λ_n(m)=(-1)^(m-1) C_n(m)`, with subtraction in `ℕ`. Its
 composition law is `Λ_n(l)Λ_n(m)=(-1)^((l-1)(m-1)) Λ_n(lm)` for positive `l,m`. This
 definition specifies its parameter sign directly.
+
+The multiplication identity is the tensor-bialgebra form of the composition law for
+convolution powers of the identity, with odd generators giving the permutation signs.
+For that law in commutative or cocommutative graded bialgebras, see F. Patras,
+*La décomposition en poids des algèbres de Hopf*, Ann. Inst. Fourier 43 (1993),
+1067–1087, Proposition 1.4, credited there to Gerstenhaber and Schack.
 -/
 
 @[expose] public section
@@ -199,29 +205,30 @@ theorem parameterSignedConvolutionElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0
       simp only [Nat.succ_sub_one]
       rw [trueLambda_sign_composition]
 
-/-- Compatibility name for the parameter-signed convolution element at a positive
-parameter. The proof argument is retained here for existing callers. -/
+/-- For a commutative ring `R`, `n,m : ℕ`, and `hm : 0 < m`,
+`trueLambdaElement R n m hm = (-1:R)^(m-1) • integralConvolutionElement R n m`.
+The proof parameter retains the original positive-parameter call signature. -/
+@[deprecated "Use `parameterSignedConvolutionElement` without the positivity proof."
+  (since := "2026-12-03")]
 abbrev trueLambdaElement (n m : ℕ) (_hm : 0 < m) : MonoidAlgebra R (Perm (Fin n)) :=
   parameterSignedConvolutionElement R n m
 
-/-- Compatibility form of the degree-zero parameter-signed formula at a positive parameter. -/
+/-- For a commutative ring `R`, `m : ℕ`, and `hm : 0 < m`,
+`trueLambdaElement R 0 m hm = (-1:R)^(m-1) • 1` in `R[S_0]`. -/
+@[deprecated "Use `parameterSignedConvolutionElement_degree_zero` without the positivity proof."
+  (since := "2026-12-03")]
 theorem trueLambdaElement_degree_zero (m : ℕ) (hm : 0 < m) :
     trueLambdaElement R 0 m hm =
       (-1 : R) ^ (m - 1) • (1 : MonoidAlgebra R (Perm (Fin 0))) :=
   parameterSignedConvolutionElement_degree_zero R m
 
-/-- Compatibility form of the parameter-sign composition law, retaining the old proof
-arguments for callers of `trueLambdaElement`. -/
+/-- For a commutative ring `R`, `n,l,m : ℕ`, and positive-parameter proofs `hl` and `hm`,
+`trueLambdaElement R n l hl * trueLambdaElement R n m hm` equals
+`(-1:R)^((l-1)*(m-1)) • trueLambdaElement R n (l*m) (Nat.mul_pos hl hm)`. -/
+@[deprecated "Use `parameterSignedConvolutionElement_mul`." (since := "2026-12-03")]
 theorem trueLambdaElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
     trueLambdaElement R n l hl * trueLambdaElement R n m hm =
       (-1 : R) ^ ((l - 1) * (m - 1)) • trueLambdaElement R n (l * m) (Nat.mul_pos hl hm) :=
   parameterSignedConvolutionElement_mul R n l m hl hm
-
-attribute [deprecated parameterSignedConvolutionElement (since := "2026-12-03")]
-  trueLambdaElement
-attribute [deprecated parameterSignedConvolutionElement_degree_zero (since := "2026-12-03")]
-  trueLambdaElement_degree_zero
-attribute [deprecated parameterSignedConvolutionElement_mul (since := "2026-12-03")]
-  trueLambdaElement_mul
 
 end Equiv.Perm
