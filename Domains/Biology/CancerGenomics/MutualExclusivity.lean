@@ -215,7 +215,9 @@ def coverageMLE (n : ℕ) (c : ℕ → ℕ) : ℝ :=
 pattern of `n` genes,
 `δ̂ = (∑_{k=1}^{n} (k - 1) cₖ) / ((n - 1) ∑_{k=1}^{n} cₖ)`: the fraction of impure alterations
 among the `n - 1` non-exclusive genes of the nonempty rows. It equals the source's
-`(∑_{k=1}^{n} k cₖ - N γ̂) / ((n - 1) N γ̂)`.
+`(∑_{k=1}^{n} k cₖ - N γ̂) / ((n - 1) N γ̂)`. In the degenerate cases `n ≤ 1` (no
+non-exclusive gene) and `∑_{k=1}^{n} cₖ = 0` (no nonempty row) the denominator is `0` and, by
+Lean's `x / 0 = 0`, the estimate is `0`.
 
 Source: E. Szczurek and N. Beerenwinkel, PLoS Comput. Biol. 10 (2014) e1003503, Materials and
 Methods, "Parameter estimation in the model without errors". -/
@@ -283,7 +285,10 @@ ratios `ℓ i` of two non-nested models with `kME` and `kIND` free parameters,
 `V = (∑ᵢ ℓ i) / (√m σ) - (log m / 2) (kME - kIND)`, where `σ = stdDev ℓ`: the log-likelihood
 ratio standardized by `√m σ`, minus the correction `(log m / 2) (kME - kIND)` for the difference
 in the numbers of free parameters, subtracted after the standardization as in the source's
-equation (5). A large `V` favours the first model.
+equation (5). A large `V` favours the first model. In the degenerate cases `σ = 0` (all ratios
+equal) and `m = 0` (no observation, where also `σ = 0`) the standardization divides by `0`, so by
+Lean's `x / 0 = 0` the statistic reduces to the correction term
+`-(log m / 2) (kME - kIND)`, which is `0` when `m = 0` (`Real.log 0 = 0`).
 
 Source: E. Szczurek and N. Beerenwinkel, PLoS Comput. Biol. 10 (2014) e1003503, Materials and
 Methods, "Testing for mutual exclusivity", equation (5), after Q. H. Vuong, Econometrica 57
@@ -1036,7 +1041,7 @@ theorem sum_indepRowLikelihood (q : Fin n → ℝ) :
   rw [Fintype.sum_bool]
   simp
 
-/-- **Likelihood of a data matrix under the independence model** (Szczurek and Beerenwinkel,
+/-- **Independence-model likelihood from alteration frequencies** (Szczurek and Beerenwinkel,
 equation (4)). For a data matrix `Y` with `N` rows and gene alteration frequencies `N_g`,
 the independence-model likelihood is `∏_g q_g^{N_g} (1 - q_g)^{N - N_g}`, whose logarithm is the
 source's `∑_g (N_g log q_g + (N - N_g) log (1 - q_g))` when it is positive.
@@ -1109,8 +1114,9 @@ theorem sum_logLikelihoodRatio {m : ℕ} (γ δ α β : ℝ) (q : Fin n → ℝ)
   rw [Real.log_div (prod_pos fun i _ => hME i).ne' (prod_pos fun i _ => hIND i).ne',
     Real.log_prod fun i _ => (hME i).ne', Real.log_prod fun i _ => (hIND i).ne', sum_sub_distrib]
 
-/-- **The mutual exclusivity test statistic** (Szczurek and Beerenwinkel, equation (5)). For a
-data matrix `Y` with `m` rows and `n` genes, every row of positive probability under both models,
+/-- **Mutual exclusivity test statistic as a standardized likelihood ratio** (Szczurek and
+Beerenwinkel, equation (5)). For a data matrix `Y` with `m` rows and `n` genes, every row of
+positive probability under both models,
 `V(Y) = log (P(Y | θ) / P(Y | q)) / (√m σ) - (log m / 2) (4 - n)`, where `σ` is the standard
 deviation of the pointwise log-likelihood ratios; the test evaluates it at the maximum
 likelihood estimates `θ = (γ̂, δ̂, α̂, β̂)` and `q = q̂`.
