@@ -12,6 +12,7 @@
 - [False discovery proportion is at most one](false-discovery-proportion-le-one.md)
 - [Rounding a valid p-value up preserves validity](mono-ae.md)
 - [Tail bound of a valid p-value](valid-measure-real-le.md)
+- [Valid p-values: the open unit interval suffices](is-valid-pvalue-iff-forall-mem-ioo.md)
 - [False discovery proportion as a sum over true nulls](fdp-eq-sum.md)
 - [Setting a p-value to zero does not decrease the count below a threshold](num-below-update-le.md)
 - [Setting a small p-value to zero keeps the count below a threshold](num-below-update-eq.md)

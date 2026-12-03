@@ -7,3 +7,4 @@ This page records the statement as a proposition. Its resolution: [Skorobogatov'
 ## Sources
 
 - AIM workshop Rational and integral points on higher dimensional varieties (2002), problem list, https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 20 (J.-L. Colliot-Thélène).
+- B. Creutz, Zero-cycles of degree one on Skorobogatov's bielliptic surface, arXiv:1702.02629 (2017), introduction (the surface, in this form on p. 2).

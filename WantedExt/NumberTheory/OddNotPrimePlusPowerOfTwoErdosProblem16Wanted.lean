@@ -31,7 +31,7 @@ density is natural density (`Set.HasDensity`). Compared with the formal-conjectu
 `ErdosProblems/16.lean` (equivalent; no code imported).
 -/
 
-/-- The odd integers that are not of the form `2^k + p` with `k ≥ 0` and `p` prime. -/
+/-- The odd natural numbers that are not of the form `2^k + p` with `k ≥ 0` and `p` prime. -/
 def oddNotPrimePlusPowerOfTwo : Set ℕ :=
   {n | Odd n ∧ ¬ ∃ k p : ℕ, p.Prime ∧ n = 2 ^ k + p}
 
