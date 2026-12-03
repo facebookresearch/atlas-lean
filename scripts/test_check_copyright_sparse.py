@@ -231,6 +231,29 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertIn("FAIL [copyright]: git ls-files failed", done.stderr)
         self.assertNotIn("Traceback", done.stderr)
 
+    def test_file_and_base_modes_are_unchanged(self) -> None:
+        """The cases scripts/test_scripts.sh checks, outside --all."""
+        self.commit({"Meta.lean": META, "Doc.lean": "/-! module doc -/\n" + BODY})
+        self.write("Apache.lean", APACHE + "\n" + BODY)
+        self.write("None.lean", BODY)
+        self.write("Altered.lean", CC.META.replace("All rights reserved.\n", "") + "\n" + BODY)
+        self.assertEqual(self.check("Meta.lean", "Apache.lean").returncode, 0)
+        for name, why in (("None.lean", "missing copyright header"), ("Doc.lean", "missing copyright header"),
+                          ("Altered.lean", "differs from the standard text")):
+            done = self.check(name)
+            self.assertEqual(done.returncode, 1, name)
+            self.assertIn(why, done.stderr, name)
+        self.assertEqual(self.check("--fix", "None.lean").returncode, 0)
+        self.assertEqual(self.check("None.lean").returncode, 0)
+        self.assertTrue((self.repo / "None.lean").read_text().endswith(BODY))
+        self.write("New.lean", "def y : Nat := 2\n")
+        self.git("add", "New.lean")
+        self.git("commit", "-q", "-m", "new")
+        done = self.check("--base", "HEAD~1")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("New.lean", done.stderr)
+        self.assertNotIn("Doc.lean", done.stderr)
+
     def test_index_problem_rejects_unsafe_entries(self) -> None:
         oid = "a" * 40
         good = [["S", "100644", oid, "0"]]
