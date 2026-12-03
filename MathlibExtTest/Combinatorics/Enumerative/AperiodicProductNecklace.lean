@@ -78,14 +78,23 @@ private def alternating : Fin 4 → C₂ :=
 
 private abbrev rotate (x : Fin 4 → C₂) := x ∘ finRotate 4
 
-private lemma orbit_eq_periodicOrbit (x : Fin 4 → C₂) :
-    tupleRotationOrbit x = {y | y ∈ periodicOrbit rotate x} := by
-  have hinj : Injective rotate := fun _ _ h => (finRotate 4).surjective.injective_comp_right h
-  have hrotate (m : ℕ) (z : Fin 4 → C₂) : rotate^[m] z = z ∘ ⇑(finRotate 4 ^ m) :=
-    iterate_comp_finRotate (entries := id) (fun _ => rfl) m z
+-- Two steps return this tuple to its start, so only zero and one steps need checking.
+private lemma orbit_pair (x : Fin 4 → C₂) (hx : IsPeriodicPt rotate 2 x) :
+    tupleRotationOrbit x = {x, rotate x} := by
+  have hiter (m : ℕ) : rotate^[m] x = x ∘ ⇑(finRotate 4 ^ m) :=
+    iterate_comp_finRotate (entries := id) (fun _ => rfl) m x
   ext y
-  simp only [mem_tupleRotationOrbit_iff, Set.mem_ofPred_eq,
-    mem_periodicOrbit_iff (hinj.mem_periodicPts x), hrotate, eq_comm]
+  rw [mem_tupleRotationOrbit_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨m, rfl⟩
+    rw [← hiter, ← hx.iterate_mod_apply m]
+    have hm : m % 2 = 0 ∨ m % 2 = 1 := by omega
+    rcases hm with hm | hm
+    · exact Or.inl (by simp [hm])
+    · exact Or.inr (by simp [hm])
+  · rintro (rfl | rfl)
+    · exact ⟨0, by simp⟩
+    · exact ⟨1, by simp [rotate]⟩
 
 -- Of the 16 tuples, only the two alternating tuples have period 2 but not period 1.
 -- They rotate into one another, giving one orbit, and their products are both one.
@@ -107,9 +116,11 @@ private lemma card_c₂_identity_period_two :
     · exact (hnot (minimalPeriod_eq_one_iff_isFixedPt.mp h)).elim
     · exact h
   have hrot : tupleRotationOrbit (rotate alternating) = tupleRotationOrbit alternating := by
-    rw [orbit_eq_periodicOrbit, orbit_eq_periodicOrbit]
-    have he := periodicOrbit_apply_iterate_eq (mk_mem_periodicPts (by decide) hfixed) 1
-    simpa using congrArg (fun s => {y | y ∈ s}) he
+    have hcycle : rotate (rotate alternating) = alternating := hfixed
+    have hfixed' : IsPeriodicPt rotate 2 (rotate alternating) := by
+      change rotate (rotate (rotate alternating)) = rotate alternating
+      rw [hcycle]
+    rw [orbit_pair _ hfixed', orbit_pair _ hfixed, hcycle, Set.pair_comm]
   apply Set.ncard_eq_one.mpr
   refine ⟨tupleRotationOrbit alternating, ?_⟩
   ext O
