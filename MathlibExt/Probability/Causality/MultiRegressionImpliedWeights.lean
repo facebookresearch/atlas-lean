@@ -176,32 +176,30 @@ private noncomputable def groupSlope (T : Finset ι) (X : ι → κ → ℝ) (Y 
 
 -- The least squares fit on `T`: the slope, and the intercept `Ȳ_T - slopeᵀ * X̄_T`.
 private noncomputable def groupFit (T : Finset ι) (X : ι → κ → ℝ) (Y : ι → ℝ) : ℝ × (κ → ℝ) :=
-  (outcomeMean T Y - groupSlope T X Y ⬝ᵥ covariateMean T X, groupSlope T X Y)
+  (T.expect Y - groupSlope T X Y ⬝ᵥ covariateMean T X, groupSlope T X Y)
 
 -- Its residual at a unit.
 private theorem res_groupFit (Y : ι → ℝ) (i : ι) :
     Y i - ((groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ X i) =
-      Y i - outcomeMean T Y - groupSlope T X Y ⬝ᵥ (X i - covariateMean T X) := by
+      Y i - T.expect Y - groupSlope T X Y ⬝ᵥ (X i - covariateMean T X) := by
   simp only [groupFit, dotProduct_sub]
   ring
 
 -- It solves the normal equations on `T`.
-private theorem normal_groupFit (hT : T.Nonempty) (hA : IsUnit (covariateScatter T X))
-    (Y : ι → ℝ) :
+private theorem normal_groupFit (hA : IsUnit (covariateScatter T X)) (Y : ι → ℝ) :
     (∑ i ∈ T, (Y i - ((groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ X i)) = 0) ∧
       ∑ i ∈ T, (Y i - ((groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ X i)) • X i = 0 := by
   simp only [res_groupFit]
-  refine ⟨sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean X hT Y _, ?_⟩
-  rw [sum_sub_outcomeMean_sub_dotProduct_sub_covariateMean_smul X hT Y, groupSlope, mulVec_mulVec,
+  refine ⟨sum_sub_expect_sub_dotProduct_sub_covariateMean X T Y _, ?_⟩
+  rw [sum_sub_expect_sub_dotProduct_sub_covariateMean_smul X T Y, groupSlope, mulVec_mulVec,
     mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hA), one_mulVec, sub_self]
 
--- A least squares fit on `T` solves the normal equations on `T`, when `T` is nonempty and `S_T` is
--- invertible.
-private theorem normal_of_forall_mriRSS_le (hT : T.Nonempty) (hA : IsUnit (covariateScatter T X))
-    (Y : ι → ℝ) {θ : ℝ × (κ → ℝ)} (hθ : ∀ θ', mriRSS T X Y θ ≤ mriRSS T X Y θ') :
+-- A least squares fit on `T` solves the normal equations on `T`, when `S_T` is invertible.
+private theorem normal_of_forall_mriRSS_le (hA : IsUnit (covariateScatter T X)) (Y : ι → ℝ)
+    {θ : ℝ × (κ → ℝ)} (hθ : ∀ θ', mriRSS T X Y θ ≤ mriRSS T X Y θ') :
     (∑ i ∈ T, (Y i - (θ.1 + θ.2 ⬝ᵥ X i)) = 0) ∧
       ∑ i ∈ T, (Y i - (θ.1 + θ.2 ⬝ᵥ X i)) • X i = 0 := by
-  obtain ⟨h1, h2⟩ := normal_groupFit X hT hA Y
+  obtain ⟨h1, h2⟩ := normal_groupFit X hA Y
   have hle := hθ (groupFit T X Y)
   rw [mriRSS_eq_add_of_normal X Y _ θ h1 h2] at hle
   have hnn : ∀ i ∈ T,
@@ -225,13 +223,13 @@ private theorem fit_eq_sum_mul_of_forall_mriRSS_le (hT : T.Nonempty)
     (hw : ∀ i ∈ T, w i = 1 / (#T : ℝ) +
       (X i - covariateMean T X) ⬝ᵥ (covariateScatter T X)⁻¹ *ᵥ (x - covariateMean T X)) :
     θ.1 + θ.2 ⬝ᵥ x = ∑ i ∈ T, w i * Y i :=
-  fit_eq_sum_mul_of_normal X hT hA Y (normal_of_forall_mriRSS_le X hT hA Y hθ).1
-    (normal_of_forall_mriRSS_le X hT hA Y hθ).2 x w hw
+  fit_eq_sum_mul_of_normal X hT hA Y (normal_of_forall_mriRSS_le X hA Y hθ).1
+    (normal_of_forall_mriRSS_le X hA Y hθ).2 x w hw
 
 -- With `T` nonempty and `S_T` invertible, the least squares fit on `T` exists and is unique.
 theorem existsUnique_forall_mriRSS_le (hT : T.Nonempty) (hA : IsUnit (covariateScatter T X))
     (Y : ι → ℝ) : ∃! θ : ℝ × (κ → ℝ), ∀ θ', mriRSS T X Y θ ≤ mriRSS T X Y θ' := by
-  obtain ⟨h1, h2⟩ := normal_groupFit X hT hA Y
+  obtain ⟨h1, h2⟩ := normal_groupFit X hA Y
   refine ⟨groupFit T X Y, forall_mriRSS_le_of_normal X Y h1 h2, fun θ hθ => ?_⟩
   -- Two fits impute the same value at every `x`.
   have key (x : κ → ℝ) : θ.1 + θ.2 ⬝ᵥ x = (groupFit T X Y).1 + (groupFit T X Y).2 ⬝ᵥ x := by
