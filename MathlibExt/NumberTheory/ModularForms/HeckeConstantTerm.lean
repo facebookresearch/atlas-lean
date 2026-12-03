@@ -185,7 +185,7 @@ theorem cuspConstTerm_heckeTGamma1 [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
           if (p : ℤ) ∣ σ 1 0 then (p : ℂ) ^ (k - 1) * B else (p : ℂ)⁻¹ * A)) := by
     rw [hT]
     exact hlim
-  rw [cuspConstTerm, valueAtInfty_eq_of_tendsto hlim', Finset.sum_ite, Finset.sum_const,
+  rw [cuspConstTerm, valueAtInfty, hlim'.limUnder_eq, Finset.sum_ite, Finset.sum_const,
     Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
   have hcard := card_not_dvd_add_mul hp σ
   have htot := Finset.card_filter_add_card_filter_not (s := Finset.range p)
