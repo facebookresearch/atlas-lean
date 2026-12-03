@@ -1,0 +1,106 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Portions of this file are adapted from
+`SyntheticGeometry/FormalGeometry/InternalModuleDual.lean` and
+`SyntheticGeometry/Internal/Modules/EvaluationPoints.lean` and
+`SyntheticGeometry/Internal/Modules/DualDerivativeEvaluation.lean`:
+Copyright (c) 2026. All rights reserved.
+Released under the Apache 2.0 license as described in the source project's LICENSE.
+Author: @toskua
+-/
+
+module
+
+public import MathlibExt.CategoryTheory.Monoidal.Cartesian.LinearHomRepresentability
+
+/-!
+# Internal module duals
+
+The internal linear dual is the equalizer object of linear maps into the regular module.
+It is contravariant in the module, and its evaluation equations retain arbitrary parameter
+objects and the actual inverse of a module isomorphism. This file constructs the dual as an
+object of the ambient category; a module structure on that object is a separate construction.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory
+
+namespace CategoryTheory.ModuleObjCat
+
+universe v u
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+  [BraidedCategory C] {R : C} [RingObj R]
+
+/-- The internal object of linear maps from a module into its scalar ring. -/
+abbrev dual (R : C) [RingObj R] (M : ModuleObjCat R)
+    [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+    [HasEqualizer (lawLhs M (regular R)) (lawRhs M (regular R))] : C :=
+  linearHom M (regular R)
+
+variable [MonoidalClosed C] [HasEqualizers C]
+
+/-- Internal linear dualization is a contravariant functor into the ambient category. -/
+@[simps]
+def dualFunctor (R : C) [RingObj R] : (ModuleObjCat R)ᵒᵖ ⥤ C where
+  obj M := dual R M.unop
+  map f := precomp f.unop (regular R)
+  map_id M := precomp_id M.unop (regular R)
+  map_comp f g := precomp_comp g.unop f.unop
+
+/-- A module isomorphism induces the contravariant isomorphism of internal dual objects. -/
+def dualIso {M N : ModuleObjCat R} (e : M ≅ N) : dual R N ≅ dual R M :=
+  (dualFunctor R).mapIso e.op
+
+/-- A precomposed dual family evaluates on the original mapped vector, before any parameter
+or scalar is selected. -/
+theorem dualEvaluation_precomp {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
+    (a : P ⟶ dual R N) :
+    (M.X ◁ (a ≫ (dualFunctor R).map h.op)) ≫ evaluation M (regular R) =
+      (h.hom ⊗ₘ a) ≫ evaluation N (regular R) := by
+  change (M.X ◁ (a ≫ precomp h (regular R))) ≫ evaluation M (regular R) = _
+  rw [MonoidalCategory.whiskerLeft_comp, Category.assoc, evaluation_precomp]
+  simp only [MonoidalCategory.tensorHom_def', Category.assoc]
+
+/-- A constructed dual composite satisfies the complete evaluation diagram. -/
+theorem dualCompositeEvaluation {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
+    (a : P ⟶ dual R N) (c : P ⟶ dual R M)
+    (hc : c = a ≫ (dualFunctor R).map h.op) :
+    (M.X ◁ c) ≫ evaluation M (regular R) =
+      (h.hom ⊗ₘ a) ≫ evaluation N (regular R) := by
+  rw [hc]
+  exact dualEvaluation_precomp h a
+
+/-- The same dual composite evaluates on all complete vector and covector families. -/
+theorem dualCompositeEvaluation_points {M N : ModuleObjCat R} (h : M ⟶ N) {P A : C}
+    (a : P ⟶ dual R N) (c : P ⟶ dual R M)
+    (hc : c = a ≫ (dualFunctor R).map h.op)
+    (v : A ⟶ M.X) (d : A ⟶ P) :
+    evaluationPoints M (regular R) v (d ≫ c) =
+      evaluationPoints N (regular R) (v ≫ h.hom) (d ≫ a) := by
+  have hc' : c = a ≫ precomp h (regular R) := hc
+  rw [hc', ← Category.assoc]
+  exact evaluationPoints_precomp h (regular R) v (d ≫ a)
+
+/-- The actual inverse dual of an isomorphism restores evaluation on the original complete
+vector family. -/
+theorem evaluationPoints_inverse_dualIso {M N : ModuleObjCat R} (e : M ≅ N)
+    {A : C} (v : A ⟶ M.X) (d : A ⟶ dual R M) :
+    evaluationPoints N (regular R) (v ≫ e.hom.hom) (d ≫ (dualIso e).inv) =
+      evaluationPoints M (regular R) v d := by
+  change evaluationPoints N (regular R) (v ≫ e.hom.hom)
+    (d ≫ precomp e.inv (regular R)) = _
+  rw [evaluationPoints_precomp]
+  simp only [Category.assoc, ← comp_hom, e.hom_inv_id, id_hom, Category.comp_id]
+
+end CategoryTheory.ModuleObjCat
