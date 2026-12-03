@@ -76,9 +76,10 @@ tube around the non-negative solution. The estrogen equation is linear, and its 
 
 ## References
 
-* H. Akil and N. Idrissi Fatmi, "A mathematical model of Breast cancer (ER+) with excess estrogen:
-  Mixed treatments using Ketogenic diet, endocrine therapy and Immunotherapy", arXiv:2205.11974
-  (2022): Section II (the model (1)), Section III.A (Theorems 1 and 2, Remark 1).
+* Hassnaa Akil and Nadia Idrissi Fatmi, "A mathematical model of Breast cancer (ER+) with excess
+  estrogen: Mixed treatments using Ketogenic diet, endocrine therapy and Immunotherapy",
+  arXiv:2205.11974 (2022): Section II (the model (1)), Section III.A (Theorems 1 and 2,
+  Remark 1) and Section III.B (positive parameters, the equilibrium value of `E`).
 -/
 
 @[expose] public section
@@ -314,6 +315,7 @@ private def pos (y : Fin 5 → ℝ) : Fin 5 → ℝ := fun i => max (y i) 0
 private noncomputable def posField (vM : ℝ → ℝ) (q : ℝ × (Fin 5 → ℝ)) : Fin 5 → ℝ :=
   field P (vM (max q.1 0)) (pos q.2)
 
+-- With positive half-saturation constants, the positive-part field is continuous.
 private lemma continuous_posField (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ : 0 < P.ξ)
     {vM : ℝ → ℝ} (hv : ContinuousOn vM (Ici 0)) : Continuous (posField P vM) := by
   have hw : Continuous fun q : ℝ × (Fin 5 → ℝ) => vM (max q.1 0) :=
@@ -334,6 +336,7 @@ private lemma dist_pos_le (y z : Fin 5 → ℝ) : dist (pos y) (pos z) ≤ dist 
   have h := lipschitzWith_posPart.dist_le_mul y z
   rwa [NNReal.coe_one, one_mul] at h
 
+-- The positive part of a state in the unit ball around `c` lies in the box `[0, ‖c‖ + 1]⁵`.
 private lemma pos_mem_Icc {y c : Fin 5 → ℝ} (hy : y ∈ closedBall c 1) :
     pos y ∈ Icc 0 (fun _ => ‖c‖ + 1) := by
   refine ⟨fun i => le_max_right _ _, fun i => max_le ?_ (by positivity)⟩
@@ -414,7 +417,7 @@ private lemma sum_field_le (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ :
   have l4 : P.χ * y 4 ≤ L * y 4 := mul_le_mul_of_nonneg_right hL₄ h4
   simp only [Fin.sum_univ_five, field, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val]
-  nlinarith
+  linarith
 
 -- A non-negative solution of the packed system for all `t ≥ 0`, with two-sided derivatives.
 private lemma exists_nonneg_solution (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM)
@@ -482,7 +485,7 @@ private lemma exists_nonneg_solution (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.
             (∑ i, x₀ i + (P.s + P.p * (1 - P.k) + V) + 1) *
               Real.exp ((P.a₁ + P.a₂ * P.d + P.r + P.pM + P.χ + 1) * s) :=
           le_mul_of_one_le_right (by linarith) hexp
-        nlinarith
+        linarith
     obtain ⟨⟨c, hcJ, hc⟩, -⟩ := hexit (Icc 0 T ×ˢ Icc 0 (fun _ => (∑ i, x₀ i +
         (P.s + P.p * (1 - P.k) + V) + 1) *
           Real.exp ((P.a₁ + P.a₂ * P.d + P.r + P.pM + P.χ + 1) * T)))
@@ -620,10 +623,11 @@ take solutions in the sense of `IsSolution`.
   `l₁ N E* (1 - k) = l₁ p (1 - k)² N / θ`.
 
 Source: H. Akil and N. Idrissi Fatmi, arXiv:2205.11974, Section III.A: Theorem 1 (system (1) has a
-unique solution in `ℝ⁵₊`) and Theorem 2 (`ℝ⁵₊` is positively invariant), with Remark 1's
-non-negative parameters; Section III.B takes all parameters positive. The continuity of `vM` is
-original to this formalization. The last two items are standard and not stated in the cited
-source, which gives the equilibrium value `E* = (1 - k) p / θ` in Section III.B. -/
+unique solution in `ℝ⁵₊`) and Theorem 2 (`ℝ⁵₊` is positively invariant), stated for the
+non-negative parameters of Remark 1 and with no hypothesis on `vM`; Section III.B takes all
+parameters positive. The continuity of `vM` is original to this formalization. The last two items
+are standard and not stated in the cited source, which gives the equilibrium value
+`E* = (1 - k) p / θ` in Section III.B. -/
 theorem wellPosed_and_estrogen_relaxation :
     (0 < P.o → 0 < P.g → 0 < P.jM → 0 < P.ξ → ∀ vM : ℝ → ℝ, ContinuousOn vM (Ici 0) →
       (∀ t, 0 ≤ t → 0 ≤ vM t) →
