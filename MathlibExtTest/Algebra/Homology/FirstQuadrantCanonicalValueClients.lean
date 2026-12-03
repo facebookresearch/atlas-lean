@@ -972,12 +972,16 @@ example : (finiteSpectralInput ≫ finiteSpectralDetector).hom (1 : ℚ) = (1 : 
   have h : finiteSpectralInput ≫ finiteSpectralDetector = 𝟙 Q := by
     change triangleInput ≫ (triangleDelta ≫ triangleRecover) = 𝟙 Q
     simpa only [triangleDelta, Category.assoc] using triangle_boundary_value
-  refine ⟨ConcreteCategory.congr_hom h (1 : ℚ), ?_⟩
-  intro hz
-  have hv := ConcreteCategory.congr_hom h (1 : ℚ)
-  rw [hz, zero_comp] at hv
-  change (0 : ℚ) = (1 : ℚ) at hv
-  exact (by decide : (0 : ℚ) ≠ 1) hv
+  refine ⟨?_, ?_⟩
+  · rw [h]
+    rfl
+  · intro hz
+    have hv : (finiteSpectralInput ≫ finiteSpectralDetector).hom (1 : ℚ) = (1 : ℚ) := by
+      rw [h]
+      rfl
+    rw [hz, zero_comp] at hv
+    change (0 : ℚ) = (1 : ℚ) at hv
+    exact (by decide : (0 : ℚ) ≠ 1) hv
 
 /-- The completed preadditive construction agrees with the canonical abelian specialization. -/
 example : horizontalCompleteFiltrationTriangulatedSpectralObject B =
@@ -992,7 +996,8 @@ private def completedTriangularClass : Q ⟶
 example : (completedTriangularClass ≫ completedRecover).hom (1 : ℚ) = (1 : ℚ) := by
   change (completedInput ≫ B.partialTotalSpectralObject.δ
     fIndex gIndex (-1) 0 (by decide) ≫ completedRecover).hom (1 : ℚ) = 1
-  exact ConcreteCategory.congr_hom completed_boundary_value (1 : ℚ)
+  rw [completed_boundary_value]
+  rfl
 
 private abbrev completedStageChart :
     B.partialTotalEIntFiltration.obj ((1 : ℤ) : EInt) ≅ B.partialTotal 1 :=
