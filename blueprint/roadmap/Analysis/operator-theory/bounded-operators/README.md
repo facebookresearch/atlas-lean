@@ -30,3 +30,5 @@ General bounded operators: Douglas lemma, direct sums, strong and weak operator 
 ## Chapters and statements
 
 - [Norms and operator topologies](norms-and-operator-topologies/README.md)
+
+- [Complete spaces of continuous linear maps](spaces-of-operators/README.md)
