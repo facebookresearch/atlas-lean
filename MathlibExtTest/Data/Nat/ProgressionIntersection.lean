@@ -31,3 +31,36 @@ example : {x : ℕ | 3 ∣ x ∧ x % 4 = 1}.Infinite := by
   refine h.mono ?_
   rintro x ⟨⟨⟨i, hi⟩, ⟨j, hj⟩⟩, _⟩
   exact ⟨⟨i, by simpa only [Nat.zero_add] using hi⟩, by simp [hj, Nat.add_mul_mod_self_left]⟩
+
+-- The gcd is 2, the common difference is 12, and the first common term is 10.
+example :
+    ({x | ∃ i : ℕ, x = 2 + 4 * i} ∩ {x | ∃ j : ℕ, x = 4 + 6 * j} : Set ℕ).Nonempty ∧
+      ((Nat.gcd 4 6 : ℕ) : ℤ) ∣ (2 : ℤ) - 4 ∧ Nat.lcm 4 6 = 12 :=
+  ⟨⟨10, ⟨2, rfl⟩, ⟨1, rfl⟩⟩, by decide, by decide⟩
+
+example :
+    ({x | ∃ i : ℕ, x = 2 + 4 * i} ∩ {x | ∃ j : ℕ, x = 4 + 6 * j} : Set ℕ) =
+      {x | ∃ k : ℕ, x = 10 + 12 * k} := by
+  ext x
+  constructor
+  · rintro ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
+    have hj' : j % 2 = 1 := by omega
+    exact ⟨j / 2, by omega⟩
+  · rintro ⟨k, rfl⟩
+    exact ⟨⟨2 + 3 * k, by omega⟩, ⟨1 + 2 * k, by omega⟩⟩
+
+-- The even and odd progressions are disjoint, and 2 does not divide their starting gap.
+example :
+    ({x | ∃ i : ℕ, x = 0 + 2 * i} ∩ {x | ∃ j : ℕ, x = 1 + 2 * j} : Set ℕ) = ∅ ∧
+      ¬ ((Nat.gcd 2 2 : ℕ) : ℤ) ∣ (0 : ℤ) - 1 := by
+  refine ⟨?_, by decide⟩
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  rintro x ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
+  omega
+
+-- A client can obtain the progression form from the divisible starting gap alone.
+example :
+    ∃ a : ℕ, ({x | ∃ i : ℕ, x = 2 + 4 * i} ∩ {x | ∃ j : ℕ, x = 4 + 6 * j} : Set ℕ) =
+      {x | ∃ k : ℕ, x = a + 12 * k} := by
+  have h := natProgression_inter 2 4 4 6 (by decide) (by decide)
+  simpa only [show Nat.lcm 4 6 = 12 by decide] using h.2 (h.1.mpr (by decide))
