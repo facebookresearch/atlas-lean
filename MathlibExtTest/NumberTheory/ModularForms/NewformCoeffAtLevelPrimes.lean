@@ -16,6 +16,8 @@ namespace MathlibExtTest.NewformCoeffAtLevelPrimes
 
 variable {N : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2}
 
+-- Throughout, `f` is a normalized weight-two newform (`hf : f.IsGamma0Newform`).
+
 -- The page statement, both clauses.
 example (hf : f.IsGamma0Newform) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     (p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
@@ -24,7 +26,7 @@ example (hf : f.IsGamma0Newform) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
           alSlash W 2 ⇑f = w • ⇑f ∧ qCoeff ⇑f p = -w) :=
   hf.qCoeff_of_prime_dvd hp hpN
 
--- For a prime `p`, `f ∣ W_p = -a_p f`.
+-- For a normalized newform `f`, a prime `p` and a datum `W` at `p`, `f ∣ W_p = -a_p f`.
 example (hf : f.IsGamma0Newform) {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum N p) :
     alSlash W 2 ⇑f = -qCoeff ⇑f p • ⇑f :=
   hf.alSlash_eq_neg_smul hp W
