@@ -41,10 +41,10 @@ example : timeIntegratedActivity (fun _ ↦ 1) = 0 := by
 `f_S A₀ T_e / log 2` with `T_e = log 2 / 3`. -/
 example : timeIntegratedActivity (fun t ↦ 1 / 2 * 12 * exp (-(1 + 2) * t)) = 2 ∧
     halfLife (1 + 2) = log 2 / 3 := by
-  refine ⟨?_, by norm_num [halfLife]⟩
-  rw [(timeIntegratedActivity_monoExponential (A := fun t ↦ 1 / 2 * 12 * exp (-(1 + 2) * t))
-    one_pos two_pos fun _ _ ↦ rfl).2.2.1]
-  norm_num
+  have h := ((absorbedDose_timeIntegratedActivity_monoExponential (σ := Unit) (τ := Unit)
+    (fun _ t ↦ 1 / 2 * 12 * exp (-(1 + 2) * t)) 0 (fun _ _ ↦ 0) (fun _ ↦ 1)).2 () (1 / 2) 12 1 2
+    one_pos two_pos fun _ _ ↦ rfl).2.2.1
+  exact ⟨h.trans (by norm_num), by norm_num [halfLife]⟩
 
 /-- Biological half-life `6` and physical half-life `3` give the effective half-life `2`, as
 `1 / 2 = 1 / 6 + 1 / 3`. -/
