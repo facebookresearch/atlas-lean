@@ -30,6 +30,8 @@ least common multiples. For members of that set, any whole number of blocks has 
 by the member, both for the Lucas sequence and for any recurrence with the same parameters.
 If $P=Q+1$, $Q\neq\pm1$ and the pair is nondegenerate, the first-order recurrence
 $U_{n+1}=Q U_n+1$ gives equality of the two periods at every positive modulus coprime to $Q$.
+For a nondegenerate pair with $d=\gcd(P,Q)>1$, the Lucas average at a positive index $n$
+is not integral if $\gcd(n,d)>1$.
 
 ## References
 
@@ -38,6 +40,7 @@ $U_{n+1}=Q U_n+1$ gives equality of the two periods at every positive modulus co
   Theorem 1.1 and Section 2, especially Theorem 2.5 (p. 13), which uses Theorem 2.4
   (p. 12) for the closure of the period set; Theorem 3.3 (p. 33) and its first-order
   recurrence (3.1), https://math.colgate.edu/~integers/y36/y36.pdf.
+* Theorem 2.13 (p. 22) from the same article gives the nonintegral-average result.
 * The proof for $P=Q+1$ uses `lucasUPeriod_isPeriod_of_secondOrder` and `lucasUPeriod_dvd_iff`
   from this module.
 -/
@@ -612,6 +615,42 @@ public theorem lcm_mem_lucasAverageSet (params : LucasSequenceParams) (m n r : �
     dvd_sum_Icc_of_mem_lucasAverageSet params hn dvd_rfl,
     dvd_sum_Icc_of_mem_lucasAverageSet params hl dvd_rfl,
     dvd_sum_Icc_of_mem_lucasAverageSet params hm hmr⟩
+
+/-- **Nonintegral Lucas averages when $\gcd(n,P,Q)>1$.** Let $(P,Q)$ be a nondegenerate
+Lucas pair with $d=\gcd(P,Q)>1$, and let $U=U(P,Q)$ be its Lucas sequence. For every
+positive integer $n$ with $\gcd(n,d)>1$, we have $n \nmid U_1+\cdots+U_n$.
+
+In the paper's notation, $a=P$ and $b=-Q$, so $d=\gcd(a,b)$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.13
+(`integers-2024-A36-thm-2-13`). -/
+public theorem not_dvd_lucasU_sum_of_gcd (params : LucasSequenceParams)
+    (hnd : IsNondegenerateLucasPair params.p params.q) (hd : 1 < Int.gcd params.p params.q) (n : ℕ)
+    (hn0 : 0 < n) (hn : 1 < Nat.gcd n (Int.gcd params.p params.q)) :
+    ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i := by
+  -- The common divisor suffices; retain nondegeneracy and the gcd hypothesis from the source.
+  have _ := And.intro hnd hd
+  let e := Nat.gcd n (Int.gcd params.p params.q)
+  have : Fact (1 < e) := ⟨hn⟩
+  have hdiv : (e : ℤ) ∣ (Int.gcd params.p params.q : ℤ) :=
+    Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_right _ _)
+  have hp : (params.p : ZMod e) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    (hdiv.trans (Int.gcd_dvd_left _ _))
+  have hq : (params.q : ZMod e) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    (hdiv.trans (Int.gcd_dvd_right _ _))
+  have hsum : (↑(∑ i ∈ Finset.Icc 1 n, lucasU params i) : ZMod e) = 1 := by
+    rw [Int.cast_sum, Finset.sum_eq_single 1]
+    · rw [lucasU_one, Int.cast_one]
+    · intro i hi hne
+      have hlo := (Finset.mem_Icc.mp hi).1
+      obtain ⟨k, rfl⟩ : ∃ k : ℕ, i = k + 2 := ⟨i - 2, by omega⟩
+      simp only [lucasU_add_two, Int.cast_sub, Int.cast_mul, hp, hq, zero_mul, sub_zero]
+    · exact fun h => (h (Finset.mem_Icc.mpr ⟨le_rfl, hn0⟩)).elim
+  intro h
+  have hen : (e : ℤ) ∣ (n : ℤ) := Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_left _ _)
+  have hzero := (ZMod.intCast_zmod_eq_zero_iff_dvd _ e).mpr (hen.trans h)
+  exact one_ne_zero (hsum.symm.trans hzero)
 
 end
 
