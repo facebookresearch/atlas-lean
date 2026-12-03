@@ -98,8 +98,8 @@ private lemma class_two : (2 : ℤ) • c₁ = 0 := by
 
 private lemma class_three : (3 : ℤ) • c₁ = c₁ := by
   calc
-    (3 : ℤ) • c₁ = (2 : ℤ) • c₁ + (1 : ℤ) • c₁ := add_smul (2 : ℤ) (1 : ℤ) c₁
-    _ = c₁ := by rw [class_two, one_smul, zero_add]
+    (3 : ℤ) • c₁ = (2 : ℤ) • c₁ + (1 : ℤ) • c₁ := add_zsmul c₁ (2 : ℤ) (1 : ℤ)
+    _ = c₁ := by rw [class_two, one_zsmul, zero_add]
 
 private lemma boundary_reduction : L.toCycles 1 0 ≫ (L.iCycles 0 ≫ reduce) = 0 := by
   calc
@@ -137,15 +137,23 @@ private lemma class_ne_zero : c₁ ≠ 0 := by
 private lemma vertical_map : (B.verticalHomologyComplexOfShapes 0).d 1 0 =
     (3 : ℤ) • 𝟙 (L.homology 0) := by
   change HomologicalComplex.homologyMap triple 0 = _
-  change (HomologicalComplex.homologyFunctor C (ComplexShape.down ℕ) 0).map
-      ((3 : ℤ) • 𝟙 L) = _
-  rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
+  have hm : HomologicalComplex.homologyMap ((3 : ℤ) • 𝟙 L) 0 =
+      (3 : ℤ) • HomologicalComplex.homologyMap (𝟙 L) 0 :=
+    CategoryTheory.Functor.map_zsmul
+      (HomologicalComplex.homologyFunctor C (ComplexShape.down ℕ) 0)
+        (f := 𝟙 L) (r := (3 : ℤ))
+  exact hm.trans (congrArg (fun f : L.homology 0 ⟶ L.homology 0 => (3 : ℤ) • f)
+    (HomologicalComplex.homologyMap_id (K := L) (i := 0)))
 
 private lemma vertical_one : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c₁ = c₁ := by
-  rw [vertical_map]
-  simp only [ModuleCat.hom_zsmul, ModuleCat.hom_id, LinearMap.smul_apply,
-    LinearMap.id_apply]
-  exact class_three
+  have hm : ((B.verticalHomologyComplexOfShapes 0).d 1 0 :
+      L.homology 0 ⟶ L.homology 0) = (3 : ℤ) • 𝟙 (L.homology 0) := vertical_map
+  have hv := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
+  have h3 : (((3 : ℤ) • 𝟙 (L.homology 0) :
+      L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := by
+    simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id, LinearMap.smul_apply,
+      LinearMap.id_apply] using class_three
+  exact hv.trans h3
 
 example : (2 : ℤ) • c₁ = 0 ∧ c₁ ≠ 0 := ⟨class_two, class_ne_zero⟩
 
@@ -159,8 +167,11 @@ example : decoder.hom (((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c₁) =
 
 example : (B.verticalHomologyComplexOfShapes 0).d 1 0 ≠ 0 := by
   intro h
-  have hc := vertical_one
-  rw [h, ModuleCat.hom_zero, LinearMap.zero_apply] at hc
-  exact class_ne_zero hc.symm
+  have hm : ((B.verticalHomologyComplexOfShapes 0).d 1 0 :
+      L.homology 0 ⟶ L.homology 0) = (0 : L.homology 0 ⟶ L.homology 0) := h
+  have hc := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
+  have hz : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c₁ = 0 := by
+    simpa only [ModuleCat.hom_zero, LinearMap.zero_apply] using hc
+  exact class_ne_zero (vertical_one.symm.trans hz)
 
 end VerticalHomologyQuotientValueTests
