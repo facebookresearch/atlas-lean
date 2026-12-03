@@ -1,0 +1,16 @@
+# Automorphisms of Riemann surfaces
+
+## Germs of finite order with derivative one
+
+- [A germ of finite order with derivative one is the identity](eventually-eq-id-of-iterate-eventually-e.md)
+
+## Stabilizers of holomorphic actions
+
+- [Stabilizer Multiplier](stabilizer-multiplier.md)
+- [Stabilizer Multiplier apply](stabilizer-multiplier-apply.md)
+- [The multiplier of a finite stabilizer is injective](stabilizer-multiplier-injective.md)
+- [Finite stabilizers of holomorphic actions are cyclic](is-cyclic-stabilizer.md)
+
+## Automorphism bounds
+
+- [Arithmetic of the Hurwitz bound](hurwitz-automorphism-bound/README.md)

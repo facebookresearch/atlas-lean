@@ -11,6 +11,9 @@ module
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Data.Rat.Defs
+import Mathlib.Algebra.GCDMonoid.Nat
+import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Data.Rat.Lemmas
 
 /-!
 # Denominators of rational polynomials
@@ -45,6 +48,10 @@ Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, 
 public def polynomialDenominator (P : ℚ[X]) : ℕ :=
   P.support.lcm fun i => (P.coeff i).den
 
+/- Defining equation for the polynomial denominator. -/
+public theorem polynomialDenominator_eq_lcm_support (P : ℚ[X]) :
+    polynomialDenominator P = P.support.lcm (fun i => (P.coeff i).den) := rfl
+
 /-- **Coefficient denominators divide the denominator of a polynomial.** For every polynomial
 $P \in \mathbb{Q}[x]$ and every $i \in \mathbb{N}$, the denominator (in lowest terms) of the
 coefficient of $x^i$ in $P$ divides the denominator $\operatorname{denom}(P)$ of $P$.
@@ -58,6 +65,32 @@ public theorem coeff_den_dvd_polynomialDenominator (P : ℚ[X]) (i : ℕ) :
   · exact Finset.dvd_lcm hi
   · rw [Polynomial.notMem_support_iff.mp hi]
     simp
+
+/-- **Divisibility by a polynomial denominator.** A natural number is divisible by the
+least common denominator of a rational polynomial exactly when it is divisible by every
+coefficient denominator. -/
+public theorem polynomialDenominator_dvd_iff {P : ℚ[X]} {u : ℕ} :
+    polynomialDenominator P ∣ u ↔ ∀ i, (P.coeff i).den ∣ u :=
+  ⟨fun h i => (coeff_den_dvd_polynomialDenominator P i).trans h,
+    fun h => Finset.lcm_dvd fun i _ => h i⟩
+
+/-- **Denominator after natural scaling.** Multiplying a rational polynomial by a positive
+natural number cancels the greatest common divisor of that number and the polynomial's
+least common denominator. -/
+public theorem polynomialDenominator_natCast_mul (P : ℚ[X]) (a : ℕ) (ha : 0 < a) :
+    polynomialDenominator ((a : ℚ[X]) * P) =
+      polynomialDenominator P / Nat.gcd (polynomialDenominator P) a := by
+  have clear (m u : ℕ) : m / Nat.gcd m a ∣ u ↔ m ∣ a * u := by
+    rw [Nat.div_dvd_iff_dvd_mul (Nat.gcd_dvd_left m a) (Nat.gcd_pos_of_pos_right m ha)]
+    exact dvd_gcd_mul_iff_dvd_mul
+  have coeffDen (q : ℚ) : ((a : ℚ) * q).den = q.den / Nat.gcd q.den a := by
+    rw [Rat.mul_den, Rat.den_natCast, one_mul, Rat.num_natCast, Int.natAbs_mul,
+      Int.natAbs_natCast, Nat.gcd_comm (a * q.num.natAbs),
+      q.reduced.gcd_mul_right_cancel_right]
+  have h (u : ℕ) : polynomialDenominator ((a : ℚ[X]) * P) ∣ u ↔
+      polynomialDenominator P / Nat.gcd (polynomialDenominator P) a ∣ u := by
+    simp only [clear, polynomialDenominator_dvd_iff, coeff_natCast_mul, coeffDen]
+  exact Nat.dvd_antisymm ((h _).mpr dvd_rfl) ((h _).mp dvd_rfl)
 
 /-- **Denominator one characterizes integer polynomials.** For every polynomial
 $P \in \mathbb{Q}[x]$, its denominator $\operatorname{denom}(P)$ equals $1$ if and only if, for

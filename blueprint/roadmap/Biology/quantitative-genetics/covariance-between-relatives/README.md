@@ -38,3 +38,6 @@
 - [Classical twin design and the ACE model](classical-twin-design-and-the-ace-model/README.md)
 - [Alpha model of frequency-dependent effect sizes](alpha-model-of-frequency-dependent-effect-sizes/README.md)
 - [Cross-validated forward search QTL mapping](cross-validated-forward-search-qtl-mapping/README.md)
+- [Heritability from relatedness classes](heritability-from-relatedness-classes/README.md)
+- [Haley–Knott regression with additive and dominance effects](haley-knott-regression-with-additive-and-dominance-effects.md)
+- [Risch's recurrence-risk ratios for relatives](risch-recurrence-risk-ratios-lambda-r-1-halves-per-degree-of-relations.md)

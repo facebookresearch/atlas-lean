@@ -40,6 +40,11 @@ to help:
   follow the steps below. A maintainer approves a change to `.github/`,
   `REVIEWING.md`, `AGENTS.md`, `.agents/` or `.claude/` before it is queued:
   these files steer CI, the automated reviews and the agents that work here.
+  Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
+  Human-facing skills, which people install with AutoformBot and call by name,
+  such as `/autoform:setup`, go in
+  [AutoformBot](https://github.com/facebookresearch/autoform-bot), with the
+  skills they call.
 - **Build on the data.** The site publishes
   [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
   [`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
@@ -82,6 +87,18 @@ imported from mathgraph may only need a missing link
 ([Pages imported from mathgraph](docs/BLUEPRINT.md#pages-imported-from-mathgraph)),
 and other nodes are expanded as
 [Expanding a node](docs/BLUEPRINT.md#expanding-a-node) says.
+
+To work in one area or on one kind of task, narrow the list:
+`--domain Biology` (or a field, `--domain Biology/population-genetics`, given
+more than once for several) keeps the tasks and nodes whose node id is it or
+starts with it and a slash, compared without regard to case, so `--domain Bio`
+keeps nothing. `--type statement`, `proof`, `graph` or `all` keeps the
+statements to write, the proofs, the nodes to expand, or the tasks and the
+nodes. The pull requests are matched against all the tasks first, so a task
+stays taken, or free, as without the options. With `--domain` or `--type`,
+`--json` adds the counts of the selection as `selection` (and
+`graph.selection` with the nodes). `--graph` lists what `--type all` lists,
+but on its own adds neither.
 
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
@@ -174,7 +191,8 @@ A pull request changes the Lean or the graph:
   writes their docstring digests, and places the new modules that a `Place:`
   line names or that take a placed module's declarations.
 - **Graph side:** everything under `blueprint/`, and `scripts/taxonomy.json`,
-  `scripts/wiki-sync.json`, `scripts/card-moves.jsonl` and
+  `scripts/wiki-sync.json`, the card move ledger (`scripts/card-moves.jsonl`
+  and `scripts/card-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. A **graph pull request** changes the wiki.
   It changes Lean only as the [graph rules](docs/BLUEPRINT.md#graph-rules)
   allow, such as an expansion's wanted statements or the docstring a page's fix
@@ -200,9 +218,9 @@ a fresh `main`, one at a time, every one or two hours: a maintainer,
 or an agent a maintainer runs, makes it, and someone else reviews it. When no
 batch has merged for several hours, any maintainer may make one. So `main`'s
 graph trails its Lean by about one batch, plus the batch's review and queue
-time; the site, built from `main` once a day, can trail `main` by up to a day
-more. Pull requests opened before this rule may land with the graph files they
-carry.
+time. The site builds from `main` every six hours, so a merge can wait about
+six hours for the next scheduled run, plus build and publication time. Pull
+requests opened before this rule may land with the graph files they carry.
 
 Why: of the 379 pull requests merged into `main` from 24 November 18:22 to
 25 November 17:04 UTC,
@@ -489,11 +507,12 @@ included, makes it a graph PR in full.
   own](docs/BLUEPRINT.md#what-the-tools-own)).
 - **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
   the sync writes, as above, **and Codex reviews it:**
-  automatically for the repository's owners, members and collaborators and for
-  forks on `codex.yml`'s trusted list; on any other fork PR a maintainer
-  comments `@codex` for an advisory review. Agents produce graph changes faster
-  than people can check them, and a poor expansion spreads into every task
-  below it.
+  a maintainer comments `@codex` in the PR conversation to request it
+  (automatic reviews are disabled while the review budget is out); on a fork
+  PR outside `codex.yml`'s trusted list the review stays advisory. While
+  Codex's review is not required, [How PRs merge](#how-prs-merge) says what
+  stands in. Agents produce graph changes faster than people can check them,
+  and a poor expansion spreads into every task below it.
 
 ## How PRs merge
 
@@ -534,6 +553,36 @@ queues a READY PR with `enqueuePullRequest`, pinned to the head it checked. The
 rules that no check enforces. Never push to a queued PR. Take a PR out of the
 middle of the queue only when it is known to be bad. After a bump, check PRs
 again before you queue them.
+
+Codex's review job has reached no verdict on any pull request since 25 November
+2026, first because of a spending limit and then because of the size of its
+checkout. Until a maintainer removes this paragraph and the pointers to it,
+which ends that period, no pull request needs Codex's review. Each still needs
+an approval at its exact head, posted from an account attributable to a named
+person (their own account, or an app or agent account whose approval names the
+maintainer who runs it; not a workflow's or other shared login), by a
+maintainer, someone with write access, an agent one of them runs, or a reviewer
+the maintainers have vetted for it, who authored and committed none of its
+commits and is on no side that did (a person and the agents acting for them
+count as one side), besides every other approval this file requires. A NOT READY
+from preflight whose only failure is Codex's missing verdict does not hold such
+a pull request back, but `--enqueue` refuses it: a maintainer, or an agent a
+maintainer runs, queues it by hand, pinned to the approved head (its merge box,
+or `enqueuePullRequest` with `expectedHeadOid`), after checking that every other
+item of preflight passes and that no change request stands, and says in the pull
+request what was checked, which approval stands in for Codex's review, and why
+its reviewer is eligible, naming the maintainers' vetting when that is the
+reason. A Codex change request still blocks, even where preflight reports only a
+missing verdict. One from an earlier head clears when the approval at the exact
+head says how each of its findings was addressed; it may then be dismissed with
+a note that lists them, and once dismissed it no longer blocks. A Codex change
+request at the exact head is never dismissed, and one dismissed there still
+blocks until the approval this paragraph requires, at a later head, says how
+each of its findings was addressed. A change to this paragraph or its pointers
+also needs a maintainer's own approval at its exact head, never an agent's: an
+approving review from a maintainer on no side that authored or committed to it,
+or, on a pull request from that maintainer's own account, a comment the
+maintainer posts in person that approves the head by its full commit SHA.
 
 To queue a stack of pull requests (its branches must be in this repository), use
 the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
@@ -586,7 +635,17 @@ group before it merges:
 
 - `repository integrity` (CI): the deterministic repository checks.
 - `build` (CI): the Lean build and its policy checks.
-- `check the graph` (CI): `autoform check` on the graph as committed.
+- `check the graph` (CI): `autoform check` on the graph as committed, and the
+  card move ledger's integrity as the merge commit or merge group combines it,
+  against the commit it was made from, with `scripts/card_moves.py check`,
+  which reads the ledger's files and Git tree-entry metadata (names, modes and
+  types) for regular roadmap `README.md` files, not page contents, and nothing
+  else: it fails on rows that break a rule among them, an edited
+  frozen file, an edited, renamed or deleted merged fragment, or new fragments
+  that interact ([Move ledger](docs/cards.md#move-ledger)). What needs the
+  rest of the tree is not required: whether each move ends at a live page of
+  its article is the site build's ledger step's, and whether every move since
+  the base has its row is `check the cards`'s.
 - `source-diagnostics` (Source diagnostics).
 - `guard` (Bump guard): the Lean and Mathlib pin check. On a merge group it
   checks a pin change again against the queue's base.
@@ -601,11 +660,12 @@ job-level `strategy` and no job-level `if` but the one that skips `build` on
 some PRs. CI's `decide which checks to run` job (`scripts/ci_scope.py`) skips
 `build` on a PR whose every changed path is graph data (`blueprint/`,
 `scripts/taxonomy.json`, `scripts/wiki-sync.json`, `scripts/card-moves.jsonl`,
+the move ledger's fragments in `scripts/card-moves.d/`,
 `scripts/mathgraph-map.jsonl`) or documentation (Markdown outside `scripts/`
 and `.github/`, and `.agents/` and `.claude/`), and a skipped required check
 counts as passed. On a PR whose every changed path is graph data, documentation,
 a Lean file of the nine libraries or under `provenance/`, `repository integrity`
-skips the nine tool test suites of `scripts/test_scripts.sh`, whose tests read
+skips the tool test suites of `scripts/test_scripts.sh`, whose tests read
 only scripts, workflows and the pins (`ATLAS_TOOL_TESTS`). Merge groups and
 pushes to `main` always run every required check, and all of its tests.
 
@@ -620,7 +680,7 @@ link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
 with its own Lean
 ([Maintaining articles](docs/BLUEPRINT.md#maintaining-articles)).
 Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
-Pages builds `main` once a day. On a PR, its first job reads the whole diff and
+Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
 lets the build run only when the PR changes the wiki (`blueprint/`), the import
 map, the card move ledger, the tooling that builds and checks the site, the
 toolchain pins, a path where the build writes or fetches its outputs, Git
