@@ -4,11 +4,13 @@ A Fisher or Arrow–Debreu market with separable piecewise-linear concave (SPLC)
 
 ## Idea
 
-Separable piecewise-linear concave utilities generalize linear utilities: each good contributes a concave piecewise-linear function of its quantity. Vazirani and Yannakakis study the rationality of equilibrium prices, the complexity of deciding whether an equilibrium exists, and the complexity of computing one, in the Fisher and Arrow–Debreu models; Garg, Mehta, Sohoni and Vazirani study a complementary pivot algorithm for the Arrow–Debreu model. The main theorems of both papers are not stated here; this card states the market models only.
+Separable piecewise-linear concave utilities generalize linear utilities: each good contributes a concave piecewise-linear function of its quantity. Vazirani and Yannakakis study the rationality of equilibrium prices, the complexity of deciding whether an equilibrium exists, and the complexity of computing one, in the Fisher and Arrow–Debreu models; Garg, Mehta, Sohoni and Vazirani study a complementary pivot algorithm for the Arrow–Debreu model. The rationality of equilibrium prices and the NP-completeness of deciding existence are stated below as planned statements whose proofs are still to be broken down; the other theorems of both papers are not stated here.
 
 ## Statements
 
 - [Fisher and Arrow–Debreu markets with separable piecewise-linear concave utilities](splc-fisher-and-arrow-debreu-markets.md)
+- [Equilibria of SPLC markets can be chosen rational](splc-equilibria-can-be-chosen-rational.md)
+- [Existence of an SPLC market equilibrium is NP-complete](existence-of-splc-equilibrium-is-np-complete.md)
 
 ## Sources
 

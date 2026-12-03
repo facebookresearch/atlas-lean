@@ -4,3 +4,4 @@ The Erdős–Székely labelling of internal tree vertices extends to exactly tho
 
 - [Labellable phylogenetic networks and expanding covers](labellable-networks-and-expanding-covers.md)
 - [Labellable networks among tree-based, orchard and tree-sibling networks](labellable-networks-among-tree-based-orchard-and-tree-sibling-networks.md)
+- [Cover characterizations of tree-based, tree-child and tree-sibling networks](cover-characterizations-of-tree-based-tree-child-and-tree-sibling-networks.md)

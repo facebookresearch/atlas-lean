@@ -4,11 +4,13 @@ When technology $\theta$ is chosen to maximize a net production function $F(Z, L
 
 ## Idea
 
-The definitions above separate the effect through the induced change of technology (weak bias) from the total effect (strong bias). Acemoglu's theorems on when induced technological change is weakly or strongly biased are not stated here; this card states the definitions only.
+The definitions above separate the effect through the induced change of technology (weak bias) from the total effect (strong bias). Acemoglu's theorems on when induced technological change is weakly or strongly biased are stated below as planned statements whose proofs are still to be broken down.
 
 ## Statements
 
 - [Technology choice by a net production function](technology-choice-by-a-net-production-function.md)
+- [Weak absolute equilibrium bias](weak-absolute-equilibrium-bias.md)
+- [Strong absolute bias holds exactly when the Hessian is not negative semidefinite](strong-absolute-bias-iff-hessian-not-negative-semidefinite.md)
 
 ## Sources
 

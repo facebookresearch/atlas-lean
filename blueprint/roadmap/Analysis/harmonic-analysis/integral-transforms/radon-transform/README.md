@@ -1,5 +1,6 @@
 # Radon transform
 
+- [Lines of the Radon transform](lines-of-the-radon-transform/README.md)
 - [Euclidean Radon transform](euclidean-radon-transform.md)
 - [Sectional volumes of a set](sectional-volume.md)
 - [Radon transform on the plane](radon.md)

@@ -19,3 +19,7 @@ Finite groups as built from simple groups: existence of composition series, the 
 - [The alternating group is the only subgroup of index two of the symmetric group](the-alternating-group-is-the-only-subgroup-of-index-two.md)
 - [A simple group of order 60 is isomorphic to A₅](a-simple-group-of-order-sixty-is-isomorphic-to-a5.md)
 - [Classification of finite simple groups](classification-of-finite-simple-groups.md)
+- [Factors in arbitrary universes](subsingleton-factor.md)
+- [Criterion by complementary normal subgroups](is-indecomposable-group-iff-normal-compl.md)
+- [Simple groups are indecomposable](is-indecomposable-group-of-is-simple-gro.md)
+- [$S_3$ is indecomposable but not simple](perm-fin-three-indecomposable-with-prope.md)

@@ -7,7 +7,15 @@ In the setting of [proportional response dynamics and Shmyrev's objective](propo
 1. The proportional response update $b(t+1)$ minimizes over $a \in S$ the function $\ell_\varphi(a; b(t)) + D(a \,\|\, b(t))$: it is the step of the generalized gradient method with the Kullback–Leibler divergence, the Bregman divergence of the unnormalized negative entropy, and step parameter $\gamma = 1$, applied to $\varphi$ on $S$.
 2. For all $a, b \in S$ with $b$ positive, $\varphi(a) = \ell_\varphi(a; b) + D(p(a) \,\|\, p(b))$, where $D(p(a) \,\|\, p(b)) = \sum_j p_j(a) \log (p_j(a)/p_j(b))$.
 
-For part 1, the function to minimize separates over buyers. After dividing buyer $i$'s bids by $B_i$, buyer $i$'s part is $B_i$ times an entropic prox step on the probability simplex with linear term $(\nabla\varphi(b(t)))_{i\cdot}$, since $D(a\|b) = \sum_i B_i\, \mathrm{KL}(a_{i\cdot}/B_i \,\|\, b_{i\cdot}/B_i)$ on $S$. That step is solved by the multiplicative update $b_{ij}(t+1) \propto b_{ij}(t)\, e^{-(\nabla\varphi(b(t)))_{ij}} \propto b_{ij}(t)\, u_{ij}/p_j(t)$, which is the proportional response rule; the update satisfies the optimality condition of the step with equality, and a convex function lies above its tangent, so it is a minimizer. Part 2 is a direct computation using $\sum_{i,j} a_{ij} = \sum_{i,j} b_{ij} = 1$: the difference $\varphi(a) - \ell_\varphi(a; b)$ telescopes to $\sum_{i,j} a_{ij} \log(p_j(a)/p_j(b))$. The source writes the linearization in its update (12) with its arguments in the other order; this page follows its general update (7).
+For part 1, the function to minimize separates over buyers. After dividing buyer $i$'s bids by $B_i$, buyer $i$'s part is $B_i$ times an entropic prox step on the probability simplex with linear term $(\nabla\varphi(b(t)))_{i\cdot}$, since
+
+$$D(a\|b) = \sum_i B_i\, \mathrm{KL}(a_{i\cdot}/B_i \,\|\, b_{i\cdot}/B_i)$$
+
+on $S$. That step is solved by the multiplicative update
+
+$$b_{ij}(t+1) \propto b_{ij}(t)\, e^{-(\nabla\varphi(b(t)))_{ij}} \propto b_{ij}(t)\, u_{ij}/p_j(t),$$
+
+which is the proportional response rule; the update satisfies the optimality condition of the step with equality, and a convex function lies above its tangent, so it is a minimizer. Part 2 is a direct computation using $\sum_{i,j} a_{ij} = \sum_{i,j} b_{ij} = 1$: the difference $\varphi(a) - \ell_\varphi(a; b)$ telescopes to $\sum_{i,j} a_{ij} \log(p_j(a)/p_j(b))$. The source writes the linearization in its update (12) with its arguments in the other order; this page follows its general update (7).
 
 ## Depends on
 

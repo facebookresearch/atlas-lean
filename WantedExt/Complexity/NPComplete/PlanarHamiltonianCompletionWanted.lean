@@ -62,7 +62,8 @@ reduction from every language in `NP`
 toward the input size, as in `HamiltonianCompletionWanted`) and the edge list. -/
 abbrev PlanarHamiltonianCompletionInstance := List ℕ × List (ℕ × ℕ)
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
+/-- The graph of the instance as a `SimpleGraph (Fin n)`: the vertex set comes from `n`, the
+length of the vertex list; the edges from the edge list (`Cslib.Complexity.Karp.edgeGraph`). -/
 def Graph (i : PlanarHamiltonianCompletionInstance) : SimpleGraph (Fin i.1.length) :=
   Cslib.Complexity.Karp.edgeGraph i.1.length i.2
 

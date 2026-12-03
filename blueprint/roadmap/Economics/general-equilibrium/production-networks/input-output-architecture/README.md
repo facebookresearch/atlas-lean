@@ -4,11 +4,20 @@ In Oberfield's model each producer's ways of producing are random techniques, ea
 
 ## Idea
 
-In this model the input–output network is formed by producers' choices among random techniques, each using one other producer's good. Oberfield studies how these choices shape the distributions of producers' customers, sizes and productivities, and aggregate productivity; his results are not stated here. This card states the environment only.
+In this model the input–output network is formed by producers' choices among random techniques, each using one other producer's good. In a countably stable equilibrium each producer's efficiency is that of its best supply chain, and the equilibrium is efficient. When technique productivities are Pareto, efficiencies are Fréchet, and the counts of customers and the sizes of producers follow power laws: star suppliers emerge from the selection of suppliers on price.
 
 ## Statements
 
 - [Random techniques and supply chains](random-techniques-and-supply-chains.md)
+- [Countably stable equilibrium](countably-stable-equilibrium.md)
+- [Efficient labor allocation along a supply chain](efficient-labor-allocation-along-a-supply-chain.md)
+- [Efficiencies in stable equilibria](efficiencies-in-stable-equilibria.md)
+- [Surplus transfers in countably stable equilibria](surplus-transfers-in-countably-stable-equilibria.md)
+- [Efficiency of the best of a Poisson number of techniques](efficiency-of-the-best-of-a-poisson-number-of-techniques.md)
+- [Fréchet distribution of efficiencies](frechet-distribution-of-efficiencies.md)
+- [Customers and employment under Pareto techniques](customers-and-employment-under-pareto-techniques.md)
+- [Correlations and cost shares under Pareto techniques](correlations-and-cost-shares-under-pareto-techniques.md)
+- [Aggregate productivity under Pareto techniques](aggregate-productivity-under-pareto-techniques.md)
 
 ## Background
 
@@ -16,4 +25,4 @@ In this model the input–output network is formed by producers' choices among r
 
 ## Sources
 
-- E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 1 (the environment: preferences, techniques and the production function (1), the random set of techniques, Assumption 1, supply chains) and Section 2 (market structure and countable stability).
+- E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Sections 1–4.

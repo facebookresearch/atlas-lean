@@ -5,7 +5,10 @@ Let $E$ be an ordered Hausdorff locally convex space: a real ordered vector spac
 A *differential information economy* with commodity space $E^\Omega$ is a family $\mathcal E = [(\mathcal H_i, P_i, w_i)_{i \in I}]$ with a finite set of agents $I = \{1, \dots, n\}$, where for each agent $i$:
 
 - $\mathcal H_i$ is a partition of $\Omega$, agent $i$'s private information;
-- the consumption set is $X_i = \{x \in E^\Omega_+ : x \text{ is } \mathcal H_i\text{-measurable}\}$;
+- the consumption set is
+
+    $$X_i = \{x \in E^\Omega_+ : x \text{ is } \mathcal H_i\text{-measurable}\};$$
+
 - $P_i : X_i \to 2^{X_i}$ is a strict preference relation, $P_i(x)$ being the bundles agent $i$ prefers to $x$;
 - $w_i \in X_i$ is the initial endowment, with $\sum_{i} w_i \ne 0$.
 

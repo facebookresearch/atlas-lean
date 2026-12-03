@@ -4,3 +4,6 @@
 - [The uniform law minimizes the probability of a repeat among i.i.d. samples](uniform-law-minimizes-collisions.md)
 - [Birthday lower bounds for every sampling law](birthday-bounds-for-every-law.md)
 - [Collision lower bound for a function on uniform samples](function-collision-lower-bound.md)
+- [Iid Tuple](iid-tuple.md)
+- [Iid Distinct Probability](iid-distinct-probability.md)
+- [Iid Repeat Probability](iid-repeat-probability.md)

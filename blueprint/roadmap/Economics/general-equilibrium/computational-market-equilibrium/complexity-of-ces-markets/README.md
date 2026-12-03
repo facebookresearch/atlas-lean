@@ -4,11 +4,12 @@ In an Arrow–Debreu exchange market whose traders have CES utilities $(\sum_j \
 
 ## Idea
 
-CES utilities interpolate between linear utilities ($\rho \to 1$) and Leontief utilities ($\rho \to -\infty$), and the definition above isolates the approximation problem for the strongly complementary range $\rho < -1$. Chen, Paparas and Yannakakis study the computational complexity of this search problem; their main theorem concerns PPAD-completeness for every fixed rational $\rho < -1$. This card states the model and the problem only.
+CES utilities interpolate between linear utilities ($\rho \to 1$) and Leontief utilities ($\rho \to -\infty$), and the definition above isolates the approximation problem for the strongly complementary range $\rho < -1$. Chen, Paparas and Yannakakis study the computational complexity of this search problem; their main theorem, PPAD-completeness for every fixed rational $\rho < -1$, is stated below as a planned statement whose proof is still to be broken down.
 
 ## Statements
 
 - [CES exchange market and approximate equilibrium](ces-exchange-market-and-approximate-equilibrium.md)
+- [Computing an approximate CES market equilibrium is PPAD-complete](approximate-ces-equilibrium-is-ppad-complete.md)
 
 ## Background
 

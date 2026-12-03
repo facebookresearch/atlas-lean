@@ -15,7 +15,11 @@ An *equilibrium* is a tuple $(P^*, S^*, C^*, L^*, X^*, Y^*)$ such that:
 1. (contestability) $P^*_i = (1 + \mu_i)\, K_i(S^*_i, A_i(S^*_i), P^*)$ for every $i$;
 2. (consumer maximization) $C^*$ maximizes $u$ subject to $\sum_i P^*_i C_i \le 1 + \sum_i \Lambda^*_i$, where $\Lambda^*_i = \lambda_i \frac{\mu_i}{1+\mu_i} P^*_i Y^*_i$;
 3. (cost minimization) $(L^*_i, X^*_i)$ solves the unit-cost problem scaled to output $Y^*_i$, and $S^*_i$ minimizes $K_i(S_i, A_i(S_i), P^*)$ over all $S_i \subseteq N$;
-4. (market clearing) $C^*_i + \sum_j X^*_{ji} = \bigl(1 - (1 - \lambda_i)\frac{\mu_i}{1+\mu_i}\bigr) Y^*_i$, $Y^*_i = F_i(S^*_i, A_i(S^*_i), L^*_i, X^*_i)$, and $\sum_j L^*_j = 1$.
+4. (market clearing)
+
+    $$C^*_i + \sum_j X^*_{ji} = \bigl(1 - (1 - \lambda_i)\frac{\mu_i}{1+\mu_i}\bigr) Y^*_i,$$
+
+    $Y^*_i = F_i(S^*_i, A_i(S^*_i), L^*_i, X^*_i)$, and $\sum_j L^*_j = 1$.
 
 The vector $S^* = (S^*_1, \dots, S^*_n)$ is the *equilibrium production network*.
 
