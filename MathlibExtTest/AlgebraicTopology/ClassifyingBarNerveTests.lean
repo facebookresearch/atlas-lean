@@ -95,7 +95,7 @@ private lemma powOne_component (X : TopCat.{0}) :
 
 private lemma map_barOne (x : G) :
     (BBarMap G π).app (op (SimplexCategory.mk 1)) (barOne G x) = barOne H (π x) := by
-  have hdegree := (BBarMap_app_op_mk G π 1).trans
+  have hdegree := (ClassifyingBar.classifyingBarMap_app_op_mk (GTopMonMap G π) 1).trans
     (congrArg (fun q => (MonoidalCategory.tensorLeft topPoint).map q)
       (powOne_component topPoint))
   have hmap := ConcreteCategory.congr_hom hdegree (barOne G x)
@@ -128,7 +128,7 @@ private lemma map_barTwo (x y : G) :
         (π x, (π y, PUnit.unit)) :=
     hcomp.trans ((congrArg (fun z => (GTop H ◁ (topTensorMonadHom G π).app topPoint) z)
       hfirst).trans (hsecond.trans (congrArg (fun z => (π x, z)) hlast)))
-  have hmap := ConcreteCategory.congr_hom (BBarMap_app_op_mk G π 2) (barTwo G x y)
+  have hmap := ConcreteCategory.congr_hom (ClassifyingBar.classifyingBarMap_app_op_mk (GTopMonMap G π) 2) (barTwo G x y)
   have houter := TopCat.whiskerLeft_apply topPoint
     ((monadPowHom (topTensorMonadHom G π) 2).app topPoint) (barTwo G x y)
   exact hmap.trans (houter.trans
