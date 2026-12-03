@@ -14,7 +14,7 @@ Assume the source's hypotheses (λ) and (dr): $\lambda$ is continuous and Lipsch
 **Theorem.**
 
 1. (Age-targeted policy.) For all vaccination ages $0 < \bar a_1 < \dots < \bar a_N$ and every control $\eta \in \mathrm{BV}(\mathbb I; [0,1]^N)$, the problem has a unique solution $(S, I, R) \in C^{0,1}\big(\mathbb I; L^1(\mathbb R^+; \mathbb R^3)\big)$ with $S, I, R \ge 0$.
-2. (Time-targeted policy.) For all campaign times $\bar t_1 < \dots < \bar t_N$ in $\mathbb I$ and every control $\nu \in \mathrm{BV}(\mathbb R^+; [0,1]^N)$, a function of age, the problem has a unique solution with $S, I, R \ge 0$; on each interval between consecutive campaign times, $[\bar t_k, \bar t_{k+1}]$ with $\bar t_0 = 0$ and $\bar t_{N+1} = T$, it is Lipschitz continuous in time with values in $L^1(\mathbb R^+; \mathbb R^3)$, starting at $\bar t_k$ from the values the jump conditions give.
+2. (Time-targeted policy.) For all campaign times $0 < \bar t_1 < \dots < \bar t_N \le T$ and every control $\nu \in \mathrm{BV}(\mathbb R^+; [0,1]^N)$, a function of age, the problem has a unique solution with $S, I, R \ge 0$; on each interval $[\bar t_k, \bar t_{k+1})$, $0 \le k < N$, with $\bar t_0 = 0$, and on $[\bar t_N, T]$, it is Lipschitz continuous in time with values in $L^1(\mathbb R^+; \mathbb R^3)$, starting at $\bar t_k$ from the values the jump conditions give.
 
 In both cases the solution depends Lipschitz continuously on the initial datum in $L^1$ and on the control in $L^\infty$, with a Lipschitz constant uniform over initial data bounded in $L^1$ and in total variation and controls bounded in total variation.
 
