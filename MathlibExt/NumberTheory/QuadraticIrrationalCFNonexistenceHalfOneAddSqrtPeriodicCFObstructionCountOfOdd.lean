@@ -381,7 +381,7 @@ not a perfect square and a natural number $a_0$ with
 $\sqrt{d} = [a_0; \overline{a_1, \dots, a_{l-1}, 2a_0}]$ if and only if $q_{l-1}$ is odd.
 
 The paper fixes $d$ in its preamble; here $d$ and $a_0$ are quantified existentially, as in its
-Proposition 2.
+Proposition 1.
 
 Source: Jun Ho Lee, *Nonexistence of the Continued Fraction of a Quadratic Irrational
 Number with a Given Sequence*, INTEGERS 26 (2026), Article A69, Theorem 1 (i)
