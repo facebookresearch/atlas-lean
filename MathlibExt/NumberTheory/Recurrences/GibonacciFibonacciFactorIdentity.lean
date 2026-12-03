@@ -8,14 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Int.Fib.Basic
-import Mathlib.Algebra.Group.ForwardDiff
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Int.Fib.Lemmas
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.BinetClosedForm
 
 /-!
 # A two-sequence gibonacci identity with a Fibonacci factor
@@ -44,16 +50,27 @@ rewrites its sign-weighted term.
   addition formula shows that `G_0 H_(k+s-1) + G_1 H_(k+s)` is the same sum
   `G_k H_(s-1) + G_(k+1) H_s`.
 
-For a gibonacci sequence `G` and any integer shifts `k`, `r`, the alternating binomial sum
-of `F_(j+k)^3 G_(j+r)` of order `4n+1`, for `n : ℕ`, reduces to a first difference at `2n`
-multiplied by `25^n`. The reduction iterates a six-point identity for the product.
+The alternating binomial sum for four such sequences with arbitrary integer shifts uses a different
+expansion. For a natural number `n`, after writing the shifted sequences in terms of the two
+Fibonacci roots, each geometric term in the binomial sum through `4 * n + 1` is supported on one
+of five bases. The binomial theorem reduces each term to `25 ^ n` times its difference between
+indices `2 * n + 1` and `2 * n`. Zero sequences are also allowed, in which case both sides vanish.
+
+The corresponding identity for `F_(j+k)^3 G_(j+r)`, with `G` a gibonacci sequence,
+integer shifts `k`, `r` and `n : ℕ`, specializes the four-sequence formula to three
+copies of Fibonacci with the same shift.
 
 ## References
 
 * Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences 27
-  (2024), Article 24.6.2, Propositions 20 and 21 (p. 32), Proposition 31, equation (131) (p. 38),
-  and Propositions 35 and 36 (p. 41),
-  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf.
+  (2024), Article 24.6.2, Propositions 20 and 21 (p. 32), Proposition 31, equation (131)
+  (p. 38), Proposition 32 (p. 39), and
+  Propositions 35 and 36 (p. 41), https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf.
+* The expansion uses `binet_closed_form_second_order` from the ATLAS module
+  `MathlibExt.NumberTheory.BinetClosedForm`. For the source of that formula, see Hongshen Chua,
+  *A Study of Second-Order Linear Recurrence Sequences via Continuants*, Journal of Integer
+  Sequences 26 (2023), Article 23.8.8, Theorem 14 (p. 6).
+  https://cs.uwaterloo.ca/journals/JIS/VOL26/Chua2/chua13.pdf#page=6
 -/
 
 @[expose] public section
@@ -325,43 +342,136 @@ theorem gibonacci_product_four_index_identity
   rw [← hsign] at h
   linear_combination -h + (-1 : ℝ) ^ r * G k * hshift
 
--- The fifth forward difference of the quartic product is 25 times the first difference
--- two steps further on. Only the first two values of each recurrence enter the calculation.
-private theorem fwdDiff_five_gibonacci_cube_mul (A B : ℤ → ℝ)
-    (hA : ∀ j : ℤ, A (j + 2) = A (j + 1) + A j)
-    (hB : ∀ j : ℤ, B (j + 2) = B (j + 1) + B j) :
-    (fwdDiff (1 : ℤ))^[5] (fun j => A j ^ 3 * B j) =
-      (25 : ℝ) • fun j => fwdDiff (1 : ℤ) (fun k => A k ^ 3 * B k) (j + 2) := by
-  funext j
-  have steps (C : ℤ → ℝ) (hC : ∀ j : ℤ, C (j + 2) = C (j + 1) + C j) :
-      C (j + 2) = C (j + 1) + C j ∧
-      C (j + 3) = C (j + 2) + C (j + 1) ∧
-      C (j + 4) = C (j + 3) + C (j + 2) ∧
-      C (j + 5) = C (j + 4) + C (j + 3) := by
-    exact ⟨hC j, by simpa [add_assoc] using hC (j + 1),
-      by simpa [add_assoc] using hC (j + 2), by simpa [add_assoc] using hC (j + 3)⟩
-  obtain ⟨ha₂, ha₃, ha₄, ha₅⟩ := steps A hA
-  obtain ⟨hb₂, hb₃, hb₄, hb₅⟩ := steps B hB
-  norm_num [Function.iterate_succ_apply', fwdDiff, add_assoc, Pi.smul_apply, smul_eq_mul]
-  rw [ha₅, hb₅, ha₄, hb₄, ha₃, hb₃, ha₂, hb₂]
+open scoped goldenRatio
+
+-- Binet's formula is applied after shifting the origin, so natural-index powers suffice.
+private theorem exists_golden_pow_expansion (u : ℕ → ℝ)
+    (hu : ∀ j : ℕ, u (j + 2) = u (j + 1) + u j) :
+    ∃ a b : ℝ, ∀ m : ℕ, u m = a * φ ^ m + b * ψ ^ m := by
+  have hne : φ - ψ ≠ 0 := by rw [Real.goldenRatio_sub_goldenConj]; positivity
+  refine ⟨(u 1 - ψ * u 0) / (φ - ψ), -(u 1 - φ * u 0) / (φ - ψ), fun m => ?_⟩
+  rw [binet_closed_form_second_order u 1 (-1) φ ψ
+    (by rw [Real.goldenRatio_sq]; ring) (by rw [Real.goldenConj_sq]; ring)
+    (sub_ne_zero.mp hne) (by simpa using hu) m]
   ring
 
--- Iterate the fifth-difference reduction, commuting differences with the shift by two.
-private theorem fwdDiff_four_mul_add_one {U : ℤ → ℝ}
-    (hU : (fwdDiff (1 : ℤ))^[5] U = (25 : ℝ) • fun j => fwdDiff (1 : ℤ) U (j + 2))
-    (n : ℕ) :
-    (fwdDiff (1 : ℤ))^[4 * n + 1] U =
-      (25 : ℝ) ^ n • fun j => fwdDiff (1 : ℤ) U (j + 2 * (n : ℤ)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [show 4 * (n + 1) + 1 = 4 * n + 5 by omega,
-      Function.iterate_add_apply, hU, fwdDiff_iter_const_smul]
-    funext j
-    rw [Pi.smul_apply, fwdDiff_iter_comp_add, ← Function.iterate_succ_apply, ih, Pi.smul_apply]
-    simp only [Pi.smul_apply, smul_eq_mul, pow_succ, Nat.cast_succ]
-    rw [show j + 2 + 2 * (n : ℤ) = j + 2 * ((n : ℤ) + 1) by ring]
+private theorem signed_choose_geom (m : ℕ) (q : ℝ) :
+    ∑ j ∈ Finset.range (m + 1), -(-1 : ℝ) ^ j * (m.choose j : ℝ) * q ^ j =
+      -(1 - q) ^ m := by
+  rw [sub_eq_add_neg, add_comm (1 : ℝ), add_pow, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [neg_pow, one_pow]
+  ring
+
+-- The nonunit bases are fourth powers and negative squares of the two Fibonacci roots.
+private theorem fourth_power_difference_of_fibonacci_root (a : ℝ) (ha : a ^ 2 = a + 1) :
+    (1 - a ^ 4) ^ 4 = 25 * (a ^ 4) ^ 2 ∧ (1 - (-a ^ 2)) ^ 4 = 25 * (-a ^ 2) ^ 2 := by
+  have h4 : 1 - a ^ 4 = -(2 * a - 1) * a ^ 2 := by
+    linear_combination -(1 + a * (a - 1)) * ha
+  have hδ : (2 * a - 1) ^ 2 = 5 := by linear_combination 4 * ha
+  have h1 : (1 - a ^ 4) ^ 2 = 5 * a ^ 4 := by
+    rw [h4, mul_pow, neg_sq, hδ]
     ring
+  have h2 : (1 - (-a ^ 2)) ^ 2 = -5 * (-a ^ 2) := by
+    linear_combination (a ^ 2 + a - 1) * ha
+  constructor
+  · rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, h1, mul_pow]
+    norm_num
+  · rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, h2, mul_pow]
+    norm_num
+
+private theorem signed_choose_golden_modes (n d : ℕ) (hd : d ≤ 4) :
+    let q := φ ^ d * ψ ^ (4 - d)
+    ∑ j ∈ Finset.range (4 * n + 2), -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) * q ^ j =
+      (25 : ℝ) ^ n * (q ^ (2 * n + 1) - q ^ (2 * n)) := by
+  intro q
+  rw [show 4 * n + 2 = (4 * n + 1) + 1 by omega, signed_choose_geom]
+  have hφ := fourth_power_difference_of_fibonacci_root φ Real.goldenRatio_sq
+  have hψ := fourth_power_difference_of_fibonacci_root ψ Real.goldenConj_sq
+  have hpair := Real.goldenRatio_mul_goldenConj
+  have hmode1 : φ * ψ ^ 3 = -ψ ^ 2 := by linear_combination ψ ^ 2 * hpair
+  have hmode2 : φ ^ 2 * ψ ^ 2 = 1 := by rw [← mul_pow, hpair]; norm_num
+  have hmode3 : φ ^ 3 * ψ = -φ ^ 2 := by linear_combination φ ^ 2 * hpair
+  have hq : q = 1 ∨ (1 - q) ^ 4 = 25 * q ^ 2 := by
+    dsimp [q]
+    interval_cases d
+    · exact Or.inr (by simpa only [pow_zero, one_mul] using hψ.1)
+    · exact Or.inr (by simpa only [Nat.reduceSub, pow_one, hmode1] using hψ.2)
+    · exact Or.inl hmode2
+    · exact Or.inr (by simpa only [Nat.reduceSub, pow_one, hmode3] using hφ.2)
+    · exact Or.inr (by simpa only [Nat.sub_self, pow_zero, mul_one] using hφ.1)
+  rcases hq with h | h
+  · simp [h]
+  · rw [pow_add (1 - q), pow_mul (1 - q), h, mul_pow, ← pow_mul, pow_one, pow_add q, pow_one]
+    ring
+
+open Finset in
+private theorem signed_choose_prod_golden (a b : Fin 4 → ℝ) (n : ℕ) :
+    ∑ j ∈ range (4 * n + 2),
+        -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) * ∏ i, (a i * φ ^ j + b i * ψ ^ j) =
+      (25 : ℝ) ^ n *
+        ((∏ i, (a i * φ ^ (2 * n + 1) + b i * ψ ^ (2 * n + 1))) -
+          (∏ i, (a i * φ ^ (2 * n) + b i * ψ ^ (2 * n)))) := by
+  let c (S : Finset (Fin 4)) := (∏ i ∈ S, a i) * ∏ i ∈ Sᶜ, b i
+  let q (S : Finset (Fin 4)) := φ ^ S.card * ψ ^ (4 - S.card)
+  have hexpand (m : ℕ) : ∏ i, (a i * φ ^ m + b i * ψ ^ m) = ∑ S, c S * q S ^ m := by
+    rw [Fintype.prod_add]
+    apply sum_congr rfl
+    intro S _
+    simp only [c, q, prod_mul_distrib, prod_const, card_compl, Fintype.card_fin, mul_pow]
+    ring
+  simp_rw [hexpand, mul_sum]
+  rw [sum_comm, ← sum_sub_distrib, mul_sum]
+  apply sum_congr rfl
+  intro S _
+  calc
+    _ = c S * (∑ j ∈ range (4 * n + 2),
+        -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) * q S ^ j) := by
+      rw [mul_sum]
+      exact sum_congr rfl (fun _ _ => by ring)
+    _ = c S * ((25 : ℝ) ^ n * (q S ^ (2 * n + 1) - q S ^ (2 * n))) := by
+      exact congrArg (c S * ·) (signed_choose_golden_modes n S.card (by simpa using S.card_le_univ))
+    _ = _ := by ring
+
+/-- **Hoggatt–Bicknell-type binomial sum of four gibonacci sequences.** Let
+$E, G, H, I : \mathbb{Z} \to \mathbb{R}$ satisfy $E_{j+2} = E_{j+1} + E_j$ for every integer $j$,
+and likewise $G$, $H$ and $I$. Then for every natural number $n$ and all integers $k$, $r$, $s$
+and $t$,
+$$
+\sum_{j=0}^{4n+1} (-1)^{j+1} \binom{4n+1}{j} E_{j+k} G_{j+r} H_{j+s} I_{j+t}
+= 25^n \left(E_{2n+k+1} G_{2n+r+1} H_{2n+s+1} I_{2n+t+1} -
+E_{2n+k} G_{2n+r} H_{2n+s} I_{2n+t}\right).
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 32
+(`jis-2024-24.6.2-prop-32`). -/
+public theorem alternating_binomial_sum_four_gibonacci_product
+    (E G H I : ℤ → ℝ) (hE : ∀ j : ℤ, E (j + 2) = E (j + 1) + E j)
+    (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
+    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j)
+    (hI : ∀ j : ℤ, I (j + 2) = I (j + 1) + I j) (n : ℕ) (k r s t : ℤ) :
+    ∑ j ∈ Finset.range (4 * n + 2), -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) *
+        E (j + k) * G (j + r) * H (j + s) * I (j + t) =
+      (25 : ℝ) ^ n *
+        (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
+          E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t)) := by
+  let u : Fin 4 → ℤ → ℝ := ![E, G, H, I]
+  let d : Fin 4 → ℤ := ![k, r, s, t]
+  have hu (i : Fin 4) (j : ℤ) : u i (j + 2) = u i (j + 1) + u i j := by
+    fin_cases i <;> first | exact hE j | exact hG j | exact hH j | exact hI j
+  have hshift (i : Fin 4) (j : ℕ) :
+      u i (↑(j + 2) + d i) = u i (↑(j + 1) + d i) + u i (j + d i) := by
+    push_cast
+    simpa only [add_right_comm (j : ℤ)] using hu i (j + d i)
+  choose a b hab using fun i => exists_golden_pow_expansion (fun j => u i (j + d i)) (hshift i)
+  have hprod (m : ℕ) : (∏ i, (a i * φ ^ m + b i * ψ ^ m)) =
+      E (m + k) * G (m + r) * H (m + s) * I (m + t) := by
+    simp only [← hab, Fin.prod_univ_four, u, d]
+    rfl
+  have hsucc (x : ℤ) : (↑(2 * n + 1) : ℤ) + x = 2 * n + x + 1 := by push_cast; ring
+  simpa only [hprod, hsucc, Nat.cast_mul, Nat.cast_ofNat, mul_assoc] using
+    signed_choose_prod_golden a b n
 
 /-- **Hoggatt–Bicknell-type binomial sum with Fibonacci cubes.** Let $F_m$ denote the Fibonacci
 numbers, extended to all integers $m$ by $F_{-m} = (-1)^{m+1} F_m$. If
@@ -381,38 +491,11 @@ theorem alternating_binomial_sum_fib_cube_mul_gibonacci
         (Int.fib (j + k) : ℝ) ^ 3 * G (j + r) =
       (25 : ℝ) ^ n * ((Int.fib (2 * n + k + 1) : ℝ) ^ 3 * G (2 * n + r + 1) -
         (Int.fib (2 * n + k) : ℝ) ^ 3 * G (2 * n + r)) := by
-  let A (j : ℤ) : ℝ := Int.fib (j + k)
-  let B (j : ℤ) : ℝ := G (j + r)
-  let U (j : ℤ) := A j ^ 3 * B j
-  have hA (j : ℤ) : A (j + 2) = A (j + 1) + A j := by
-    simpa only [A, Int.cast_add, add_right_comm j] using
-      congrArg (fun z : ℤ => (z : ℝ)) ((Int.fib_add_two (j + k)).trans (add_comm _ _))
-  have hB (j : ℤ) : B (j + 2) = B (j + 1) + B j := by
-    simpa only [B, add_right_comm j 2 r, add_right_comm j 1 r] using hG (j + r)
-  have hdiff := congrFun (fwdDiff_four_mul_add_one
-    (fwdDiff_five_gibonacci_cube_mul A B hA hB) n) 0
-  calc
-    _ = (fwdDiff (1 : ℤ))^[4 * n + 1] U 0 := by
-      rw [fwdDiff_iter_eq_sum_shift]
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hj' := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-      have hs : (-1 : ℝ) ^ (4 * n + 1 - j) = -(-1 : ℝ) ^ j := by
-        have hsq : (-1 : ℝ) ^ j * (-1 : ℝ) ^ j = 1 := by
-          rw [← pow_add, ← two_mul, pow_mul]
-          norm_num
-        have hodd : (-1 : ℝ) ^ (4 * n + 1) = -1 := by
-          rw [pow_succ, pow_mul]
-          norm_num
-        calc
-          _ = (-1 : ℝ) ^ (4 * n + 1 - j) * ((-1 : ℝ) ^ j * (-1 : ℝ) ^ j) := by
-            rw [hsq, mul_one]
-          _ = _ := by rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hj', hodd, neg_one_mul]
-      simp only [← Int.cast_smul_eq_zsmul ℝ, Int.cast_mul, Int.cast_pow, Int.cast_neg,
-        Int.cast_one, Int.cast_natCast, smul_eq_mul, hs, zero_add, nsmul_eq_mul, mul_one,
-        U, A, B, mul_assoc]
-    _ = _ := by
-      simpa only [Pi.smul_apply, smul_eq_mul, fwdDiff, zero_add,
-        U, A, B, add_right_comm (2 * (n : ℤ)) 1] using hdiff
+  let F (j : ℤ) : ℝ := Int.fib j
+  have hF (j : ℤ) : F (j + 2) = F (j + 1) + F j := by
+    simpa only [F, Int.cast_add] using
+      congrArg (fun z : ℤ => (z : ℝ)) ((Int.fib_add_two j).trans (add_comm _ _))
+  simpa only [F, pow_three, mul_assoc] using
+    alternating_binomial_sum_four_gibonacci_product F F F G hF hF hF hG n k k k r
 
 end MetaMathlibExt
