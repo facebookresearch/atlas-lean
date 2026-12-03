@@ -29,3 +29,10 @@
 - [The function with prescribed prime-power values at a prime power](multiplicative-of-prime-powers-prime-pow.md)
 - [Multiplicativity of the function with prescribed prime-power values](is-multiplicative-multiplicative-of-prim.md)
 - [A multiplicative function with prescribed prime-power values](eq-multiplicative-of-prime-powers.md)
+
+## Arithmetic functions from prime-power values
+
+- [Arithmetic function with prescribed prime-power values](of-prime-power-values.md)
+- [Product formula for the prime-power extension](of-prime-power-values-apply-of-ne-zero.md)
+- [Multiplicativity of the prime-power extension](is-multiplicative-of-prime-power-values.md)
+- [Evaluation of the extension at a prime power](of-prime-power-values-prime-pow.md)
