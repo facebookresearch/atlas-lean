@@ -218,7 +218,6 @@ private theorem actionData_mul_mul {d₁ α d₂ : hyperoctahedral n} (hd₁ : d
   | r s => exact actionData_mul_rot α.1 s
   | sr j => exact actionData_mul_refl α.2 j
 
-
 /-! ### Rearrangement actions -/
 
 /-- **Rearrangement actions on a circular genome.** The double cosets `𝒟ₙ α 𝒟ₙ` of the signed
@@ -439,7 +438,6 @@ private lemma actionData_inversion {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓn : ℓ < n
     ite_true, ite_false]
   rfl
 
-
 /-! ### The four cosets over three cuts are told apart by orientations -/
 
 private lemma cuts_segPerm_shift {x y : ℕ} {fx fy : Bool} (h : x + y < n) (hx : 0 < x) (hy : 0 < y)
@@ -650,7 +648,6 @@ private lemma exchAct_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u)
       show ¬ (n - 1 < v + u) by omega, show ¬ (v + u - 1 < v) by omega,
       show v + u - 1 < v + u by omega, show v < v + (n - v - u) by omega,
       show ¬ (v + (n - v - u) < v) by omega, ite_true, ite_false]
-
 
 /-! ### Counting the actions with two cuts -/
 
@@ -876,7 +873,6 @@ private lemma card_cutCount_eq_three_aux :
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, Nat.card_eq_fintype_card,
     Nat.card_eq_fintype_card, Fintype.card_coe, Fintype.card_coe]
 
-
 /-! ### The closed form -/
 
 omit [NeZero n] in
@@ -960,7 +956,6 @@ private lemma card_parts_add (n : ℕ) :
       have sq : (m + 6) ^ 2 = m ^ 2 + 12 * m + 36 := by ring
       rw [p6, o6, sq]
       omega
-
 
 -- The number of actions with three cuts.
 lemma card_cutCount_eq_three :
@@ -1046,7 +1041,6 @@ theorem symmetrizer_mul_mul_eq_iff (α β : hyperoctahedral n) :
           rw [symmetrizer_mul_of hd₁, of_mul_symmetrizer hd₂]
       _ = symmetrizer n * MonoidAlgebra.of ℂ _ (d₁ * α * d₂) * symmetrizer n := by
           simp only [map_mul, mul_assoc]
-
 
 /-! ### The statement -/
 
