@@ -12,7 +12,6 @@ Author: @toskua
 module
 
 import MathlibExt.CategoryTheory.Abelian.RightDerived.FiniteCohomologicalDimensionTail
-import MathlibExt.Algebra.Homology.DerivedCategory.TruncGELTSingle
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import Mathlib.Algebra.Category.ModuleCat.Injective
@@ -96,6 +95,18 @@ private abbrev S : DerivedCategory C := DA⟦(2 : ℤ)⟧
 private abbrev Tail : DerivedCategory C :=
   (DerivedCategory.TStructure.t.truncLE (-1)).obj S
 
+private instance : A.IsStrictlyLE 1 := by
+  apply (CochainComplex.isStrictlyLE_iff A 1).mpr
+  intro i hi
+  have h : ¬ i ≤ 1 := by omega
+  change IsZero (term i)
+  simpa only [term, if_neg h] using (isZero_zero C)
+
+private instance : S.IsLE (-1) := by
+  haveI : A.IsLE 1 := inferInstance
+  haveI : DA.IsLE 1 := inferInstance
+  exact DerivedCategory.TStructure.t.isLE_shift DA 1 2 (-1) (by decide)
+
 private def zeroData (i : ℤ) : (A.sc i).LeftHomologyData :=
   ShortComplex.LeftHomologyData.ofZeros (A.sc i)
     (by
@@ -120,8 +131,7 @@ private def sourceChart (i : ℤ) (hi : i ≤ 1) :
 private def shiftedTailChart (i : ℤ) (hi : i ≤ -1) :
     (DerivedCategory.homologyFunctor C i).obj Tail ≅ Q :=
   (DerivedCategory.homologyFunctor C i).mapIso
-      ((DerivedCategory.TStructure.t.truncLEIsoTruncLT (-1) 0 (by decide)).app S) ≪≫
-    (DerivedCategory.truncLTCompHomologyFunctorIso 0 i (by omega)).app S ≪≫
+      (asIso ((DerivedCategory.TStructure.t.truncLEι (-1)).app S)) ≪≫
     ((DerivedCategory.homologyFunctor C 0).shiftIso 2 i (i + 2) (by omega)).app DA ≪≫
     sourceChart (i + 2) (by omega)
 

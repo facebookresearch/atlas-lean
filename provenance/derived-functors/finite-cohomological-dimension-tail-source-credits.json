@@ -1,23 +1,12 @@
 {
   "schema_version": 1,
-  "description": "Source credits for finite cohomological-dimension upper tails and their retained one-step truncation comparison.",
+  "description": "Source credits for finite cohomological-dimension upper tails.",
   "mathlib": {
     "repository": "https://github.com/leanprover-community/mathlib4",
     "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
     "license": "Apache-2.0"
   },
-  "adapted_reference": {
-    "repository": "https://github.com/AxiomMath/Stacks",
-    "commit": "ea58435651f8d008abd1b5ec5e534e75a56957bb",
-    "license": "Apache-2.0"
-  },
   "files": [
-    {
-      "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
-      "published_sha256": "ebcd93f81645eb46bcfce41fb4347ad668ca74445eb0b3940c752eb6117b71dd",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/FiniteCohomologicalDimensionTail.lean",
       "published_sha256": "23b2e266f16b029fa8bb4d0cd68fb11653eda78393b91243a39c0bd34fbd8df3",
@@ -26,7 +15,7 @@
     },
     {
       "path": "MathlibExtTest/CategoryTheory/Abelian/RightDerived/FiniteCohomologicalDimensionTailTests.lean",
-      "published_sha256": "1272ab945c60aa3a619c85be520f0ae0076fe62c7f1b67ec9b67a3096a1a70fd",
+      "published_sha256": "a56c85593e030eac6240e95f7a8cd449fe41deda0da2d80ad2d8b9e404f035cc",
       "classification": "authored mathematics using native Mathlib and MathlibExt APIs",
       "has_imported_legacy_origin_row": false
     }
