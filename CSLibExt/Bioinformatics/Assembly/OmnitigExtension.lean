@@ -397,7 +397,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     have hi1 : i = 1 := by omega
     subst hi1
     have hlt' : G.tgt f = G.tgt l := by rw [htgt, h1src]
-    exact hp.not_mem_of_tgt_eq hl hlt' (fun h => hlne (by rw [← h]; rfl)) hfp
+    exact hp.notMem_of_tgt_eq hl hlt' (fun h => hlne (by rw [← h]; rfl)) hfp
   -- Step 3: split the path at `f`; the part after `f` is nonempty.
   obtain ⟨p₁, p₂, hsplit⟩ := List.mem_iff_append.mp hfp
   have hprev : (f :: W ++ [g])[i - 1]'(by simp; omega) = W[i - 2]'(by omega) := by
