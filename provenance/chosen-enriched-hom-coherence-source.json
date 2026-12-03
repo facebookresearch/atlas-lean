@@ -1,0 +1,106 @@
+{
+  "schema": "atlas-chosen-enriched-hom-coherence-source/v1",
+  "source_files": [
+    {
+      "module": "MathlibExt.CategoryTheory.Enriched.HomFamilyTransport",
+      "path": "MathlibExt/CategoryTheory/Enriched/HomFamilyTransport.lean",
+      "sha256": "10a5aafab65a6ef8e2e8afb9e073c03c59855aaf7065a20e0bc228893b64d557",
+      "lines": 173
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Enriched.BivariantHomChange",
+      "path": "MathlibExt/CategoryTheory/Enriched/BivariantHomChange.lean",
+      "sha256": "c044ae7e6e818b0ab11bbd68a9c7d6ad7e5550da55d704933d699d9807421d3d",
+      "lines": 125
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ProjectedEnrichedHomChange",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ProjectedEnrichedHomChange.lean",
+      "sha256": "69d0637b157564e47cec302c307b03d86d431c408daad2bfd8a48aafcaa174f0",
+      "lines": 76
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.BifibrantEnrichedHomComparison",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/BifibrantEnrichedHomComparison.lean",
+      "sha256": "198bae70194462eee1f820c73484e918d455f56d995cb92b75aa13a125b695b7",
+      "lines": 163
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceIso",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceIso.lean",
+      "sha256": "0f88c08d8cb9f74f710ad1276e0b602996b0a6f17acca196e3c3c0ab1fd46ec6",
+      "lines": 212
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenDerivedEnrichedComposition",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenDerivedEnrichedComposition.lean",
+      "sha256": "ebd428b8e59bb667fdf4dfd2410b18d8f7ce963d657dfe07137017f0abe7b02c",
+      "lines": 161
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.DerivedEnrichedChoiceCoherence",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedEnrichedChoiceCoherence.lean",
+      "sha256": "2f5b27f2dfbaa7f83bac0c2ac921951490e4d93efb7e4e25cddd7b13ea07bd41",
+      "lines": 151
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ReplacementEnrichedHomMap",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementEnrichedHomMap.lean",
+      "sha256": "115094a1291fac81ac107b20e916980db76b36ca48c2ccb284d4a22a8b122da7",
+      "lines": 178
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocalization",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedHomLocalization.lean",
+      "sha256": "106102b9a45199aa5b22fa393d367a76800f71376e7b8f2bafc5ac750d561a77",
+      "lines": 273
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedHomClassesFromAdjunctions",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedHomClassesFromAdjunctions.lean",
+      "sha256": "e35e69196878bf53d0ec56e4a5ac836efc56fe7d78632fb13c588fa6bf21be93",
+      "lines": 102
+    }
+  ],
+  "semantic_client": {
+    "path": "MathlibExtTest/CategoryTheory/Enriched/HomFamilyTransportNoninitialTest.lean",
+    "sha256": "5f16bdf0e725031ebb8ed069de2b470af40e42a3afbfb56ba772a5639215b439",
+    "lines": 106,
+    "meaning": "Noninitial ZMod-2 full Hom; translation changes identity, composition and comparison and preserves the comparison unit equation."
+  },
+  "credits": {
+    "brown_factorization_argument": "Tsutomu Okano and Avocado",
+    "existing_file_copyright_notices_retained": true
+  },
+  "mathematical_scope": "Hom-family isomorphism transport, bivariant maps, compatible chosen Q/R Hom localization and enriched replacement-choice coherence.",
+  "requirements": [
+    "Enriched ordinary source category over a monoidal value model category",
+    "Original separate cofibrant/fibrant replacement records",
+    "Fixed-object trivial-fibration Hom classes, or actual tensor/cotensor adjunctions with the stated cofibration conditions",
+    "For enriched composition, a supplied monoidal weak-value localization and lax monoidal projection"
+  ],
+  "validation": {
+    "Lean": "4.36.0",
+    "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "strict_kernel_checks": true,
+    "no_sorry": true,
+    "warnings_as_errors": true,
+    "checked_api_declarations": 54,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_checked_current_Main_binding": true,
+    "unchanged_native_providers_reused_without_replay": true,
+    "semantic_client_qualified": true,
+    "full_repository_build_performed": false,
+    "local_independent_review_performed": false
+  },
+  "separate_remaining": [
+    "Native model/tensor/cotensor SM7 producer",
+    "Canonical monoidal Ho(V) and its actual lax monoidal weak projection",
+    "Recognition of ordinary unit-components as the canonical Ho(C) morphisms",
+    "Native iterated-stabilization and independent-shift presentation claims"
+  ]
+}
