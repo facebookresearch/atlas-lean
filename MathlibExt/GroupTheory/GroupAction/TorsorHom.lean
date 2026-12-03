@@ -106,9 +106,8 @@ homomorphisms `G →* M` with `g • x = ρ_X g • x` and `g • y = ρ_Y g •
 `X ≃ Y` equivariant for both actions exactly when `ρ_X = ρ_Y`.
 
 Source: A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Exposé XI, §5,
-pp. 230–231 of the annotated edition (Documents Mathématiques 3, SMF, 2003), arXiv:math/0206203v2;
-for the étale application, J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013),
-Example 11.3, p. 78. -/
+pp. 230–231 of the annotated edition (Documents Mathématiques 3, SMF, 2003),
+arXiv:math/0206203v2. -/
 theorem exists_equivariant_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulAction M Y]
     [SMulCommClass G M Y] [IsPretransitive M X] [IsCancelSMul M X] [Nonempty X]
     [IsPretransitive M Y] [IsCancelSMul M Y] [Nonempty Y] :
@@ -144,17 +143,16 @@ theorem exists_equivariant_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y]
 
 /-- **The principal homogeneous set of a homomorphism.** For a group `G`, a commutative group `M`
 and a homomorphism `ρ : G →* M`, `TorsorOfHom ρ` is `M`, on which `M` acts by left multiplication
-and `G` acts through `ρ` by left multiplication, `g • x = ρ g * x`; the instances below show that it
-is nonempty, that the two actions commute and that `M` acts freely and transitively. `G` and `M`
-must be different types: for `G = M` the two actions are both instances of
-`MulAction M (TorsorOfHom ρ)`, and instance search picks the action through `ρ`; supply the actions
-explicitly in that case. -/
+and `G` acts through `ρ` by left multiplication, `g • x = ρ g * x`. It is nonempty, the two actions
+commute, and `M` acts freely and transitively. -/
 def TorsorOfHom (_ρ : G →* M) : Type _ := M
 
 namespace TorsorOfHom
 
 variable (ρ : G →* M)
 
+-- For `G = M` the two instances below are both instances of `MulAction M (TorsorOfHom ρ)`, and
+-- instance search picks the action through `ρ`; supply the actions explicitly in that case.
 instance : MulAction M (TorsorOfHom ρ) := Monoid.toMulAction M
 
 instance : MulAction G (TorsorOfHom ρ) := MulAction.compHom M ρ
