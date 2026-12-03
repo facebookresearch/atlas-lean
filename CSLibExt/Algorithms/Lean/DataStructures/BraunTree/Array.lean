@@ -48,7 +48,7 @@ rather than moved to `MathlibExt`.
 `Tlookup1` / `Tupdate1` count one unit per call and descend along a
 single branch, so they are logarithmic on Braun trees
 (`Tlookup1_le_braun` / `Tupdate1_le_braun`). `Tlist` counts one unit
-per call plus the `splice` cost. `Tadds` counts one unit per call
+per call plus the `List.interleave` cost. `Tadds` counts one unit per call
 plus the `update1` cost; building an array from a list is O(n lg n)
 (`Tadds_le_array`). The counters measure calls of these functions,
 not allocation, traversal, or total runtime.
@@ -76,14 +76,14 @@ variable {α : Type u}
 /-- `list t` = the elements of `t` in index order (book §11.3). -/
 def list : Tree α → List α
   | .Leaf => []
-  | .Node l x r => x :: splice (list l) (list r)
+  | .Node l x r => x :: List.interleave (list l) (list r)
 
 /-- `(list t).length = size t`. -/
 theorem list_length {t : Tree α} : (list t).length = size t := by
   induction t with
   | Leaf => rfl
   | Node l x r ihl ihr =>
-    simp only [list, size_node, List.length_cons, splice_length, ihl, ihr]
+    simp only [list, size_node, List.length_cons, List.length_interleave, ihl, ihr]
 
 /-- `lookup1 i t`: element at 1-based index `i` (root = 1, left child
 holds even indices, right child odd ones). Argument order `(i, t)`
@@ -197,7 +197,7 @@ theorem lookup1_list {t : Tree α} (h : braun t) (i : ℕ) (hi : 1 ≤ i) :
         have e2 : (list (Tree.Node l x r))[i - 1]? = (list l)[(i - 2) / 2]? := by
           have hstep : i - 1 = (i - 2) + 1 := by omega
           simp only [list, hstep, List.getElem?_cons_succ]
-          rw [splice_getElem? hcond (i - 2), ite_eq_left (by omega : (i - 2) % 2 = 0)]
+          rw [interleave_getElem? hcond (i - 2), ite_eq_left (by omega : (i - 2) % 2 = 0)]
         rw [e1, e2, h1, hd]
       · have hi2 : 1 ≤ i / 2 := by omega
         have h1 := ihr hbr (i / 2) hi2
@@ -207,7 +207,7 @@ theorem lookup1_list {t : Tree α} (h : braun t) (i : ℕ) (hi : 1 ≤ i) :
         have e2 : (list (Tree.Node l x r))[i - 1]? = (list r)[(i - 2) / 2]? := by
           have hstep : i - 1 = (i - 2) + 1 := by omega
           simp only [list, hstep, List.getElem?_cons_succ]
-          rw [splice_getElem? hcond (i - 2), ite_eq_right (by omega : (i - 2) % 2 ≠ 0)]
+          rw [interleave_getElem? hcond (i - 2), ite_eq_right (by omega : (i - 2) % 2 ≠ 0)]
         rw [e1, e2, h1, hd]
 
 /-- If `lookup1 i t` succeeds for a Braun tree, `i` is in range. -/
@@ -368,7 +368,7 @@ theorem add_hi_spec {t : Tree α} (h : braun t) (x : α) :
   induction t with
   | Leaf =>
     exact ⟨rfl, braun_node.mpr ⟨Or.inl rfl, braun_leaf, braun_leaf⟩,
-      by simp [update1, list, splice]⟩
+      by simp [update1, list]⟩
   | Node l a r ihl ihr =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     by_cases hpar : (size (Tree.Node l a r) + 1) % 2 = 0
@@ -389,9 +389,9 @@ theorem add_hi_spec {t : Tree α} (h : braun t) (x : α) :
       refine ⟨?_, ?_, ?_⟩
       · simp only [size_node]; omega
       · exact braun_node.mpr ⟨Or.inr (by omega), hb1, hbr⟩
-      · change a :: splice (list (update1 x (size l + 1) l)) (list r)
+      · change a :: List.interleave (list (update1 x (size l + 1) l)) (list r)
             = list (Tree.Node l a r) ++ [x]
-        rw [hl1, splice_append_left (by rw [list_length, list_length]; omega) x]
+        rw [hl1, List.interleave_append_left (by rw [list_length, list_length]; omega) [x]]
         rfl
     · have hsl : size l = size r + 1 := by
         have h1 : size (Tree.Node l a r) = size l + size r + 1 := rfl; omega
@@ -410,9 +410,9 @@ theorem add_hi_spec {t : Tree α} (h : braun t) (x : α) :
       refine ⟨?_, ?_, ?_⟩
       · simp only [size_node]; omega
       · exact braun_node.mpr ⟨Or.inl (by omega), hbl, hb2⟩
-      · change a :: splice (list l) (list (update1 x (size r + 1) r))
+      · change a :: List.interleave (list l) (list (update1 x (size r + 1) r))
             = list (Tree.Node l a r) ++ [x]
-        rw [hl2, splice_append_right (by rw [list_length, list_length]; omega) x]
+        rw [hl2, List.interleave_append_right (by rw [list_length, list_length]; omega) [x]]
         rfl
 
 /-- For a Braun tree `t`, `size (update1 x (|t| + 1) t) = size t + 1`. -/
@@ -948,7 +948,7 @@ theorem Tupdate1_le_braun {x : α} {i : ℕ} {t : Tree α} (h : braun t) :
   have h2 := height_add_one_le_log2_add_two h
   omega
 
-/-- `Tlist t`: running time of `list t` (1 per call, plus the `splice`). -/
+/-- `Tlist t`: running time of `list t` (1 per call, plus the `List.interleave`). -/
 def Tlist : Tree α → ℕ
   | .Leaf => 1
   | .Node l _ r => 1 + Tlist l + Tlist r + Tsplice (list l) (list r)

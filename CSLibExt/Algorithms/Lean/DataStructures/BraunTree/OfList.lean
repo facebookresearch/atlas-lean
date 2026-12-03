@@ -117,24 +117,24 @@ theorem take_nths_00 (xs : List α) : take_nths 0 0 xs = xs := by
     change x :: take_nths (2 ^ 0 - 1) 0 xs = x :: xs
     rw [show (2 : ℕ) ^ 0 - 1 = 0 from by norm_num, ih]
 
-/-- (11.9) `take_nths_01_splice`. -/
-theorem take_nths_01_splice (xs : List α) :
-    splice (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
+/-- (11.9) `take_nths_01_interleave`. -/
+theorem take_nths_01_interleave (xs : List α) :
+    List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
   have key : ∀ (n : ℕ) (xs : List α), xs.length = n →
-      splice (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
+      List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
       intro xs hlen
       cases xs with
-      | nil => simp [take_nths, splice]
+      | nil => simp [take_nths]
       | cons x xs' =>
         cases xs' with
-        | nil => simp [take_nths, splice]
+        | nil => simp [take_nths]
         | cons y xs'' =>
           have h := ih xs''.length (by simp only [List.length_cons] at hlen; omega) xs'' rfl
           rw [take_nths_0_cons_cons, take_nths_1_cons_cons]
-          simp only [splice]
+          simp only [List.interleave]
           rw [h]
   exact key _ xs rfl
 
@@ -254,30 +254,32 @@ theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
         rw [show (i' + 1) * 2 ^ n + (j' + 1) - 1 = (i' + 1) * 2 ^ n + j' from by omega]
         exact ih (i' + 1) j'
 
-/-- (11.13) `take_nths_01_splice`: `take_nths` inverts `splice`
+/-- (11.13) `take_nths_01_interleave`: `take_nths` inverts `List.interleave`
 (for the length condition of Braun siblings). -/
-theorem take_nths_01_splice' {xs ys : List α}
+theorem take_nths_01_interleave' {xs ys : List α}
     (h : xs.length = ys.length ∨ xs.length = ys.length + 1) :
-    take_nths 0 1 (splice xs ys) = xs ∧ take_nths 1 1 (splice xs ys) = ys := by
-  refine splice_ind (P := fun xs ys =>
+    take_nths 0 1 (List.interleave xs ys) = xs
+      ∧ take_nths 1 1 (List.interleave xs ys) = ys := by
+  refine interleave_ind (P := fun xs ys =>
     (xs.length = ys.length ∨ xs.length = ys.length + 1) →
-    take_nths 0 1 (splice xs ys) = xs ∧ take_nths 1 1 (splice xs ys) = ys) ?_ ?_ xs ys h
+    take_nths 0 1 (List.interleave xs ys) = xs
+      ∧ take_nths 1 1 (List.interleave xs ys) = ys) ?_ ?_ xs ys h
   · intro ys h
     have hy : ys = [] := by
       have hnil : ([ ] : List α).length = 0 := rfl
       rcases h with h | h
       · exact List.eq_nil_of_length_eq_zero (by omega)
       · omega
-    subst hy; simp [splice, take_nths]
+    subst hy; simp [take_nths]
   · intro a xs ys ih h
     have h' : ys.length = xs.length ∨ ys.length = xs.length + 1 := by
       have hlen : (a :: xs).length = xs.length + 1 := rfl; omega
     obtain ⟨h1, h2⟩ := ih h'
     constructor
-    · simp only [splice]
+    · simp only [List.interleave]
       rw [take_nths_0_cons]
       rw [show (2 : ℕ) ^ 1 - 1 = 1 from by norm_num, h2]
-    · simp only [splice]
+    · simp only [List.interleave]
       rw [take_nths_1_cons, h1]
 
 /-- `braun_list t xs`: `t` is the Braun tree with list `xs`
@@ -325,8 +327,8 @@ theorem braun_list_eq {t : Tree α} {xs : List α} (h : braun_list t xs) :
     · exact braun_node.mpr ⟨by
         rw [← list_length, ← list_length, ← hl1, ← hl2, htake1, htake2]
         exact hlen, hb1, hb2⟩
-    · change xs = a :: splice (list l) (list r)
-      rw [hxs, ← hl1, ← hl2, htake1, htake2, take_nths_01_splice]
+    · change xs = a :: List.interleave (list l) (list r)
+      rw [hxs, ← hl1, ← hl2, htake1, htake2, take_nths_01_interleave]
 
 /-- Converse of Lemma 11.4: a Braun tree with list `xs` satisfies
 `braun_list`. -/
@@ -340,18 +342,18 @@ theorem braun_list_of_braun {t : Tree α} (h : braun t) {ys : List α}
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     have hcond : (list l).length = (list r).length ∨ (list l).length = (list r).length + 1 := by
       rw [list_length, list_length]; exact hsz
-    obtain ⟨h1, h2⟩ := take_nths_01_splice' hcond
+    obtain ⟨h1, h2⟩ := take_nths_01_interleave' hcond
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro hys'; rw [← hys] at hys'; simp [list] at hys'
-    · have e : ys = a :: splice (list l) (list r) := by rw [← hys]; rfl
+    · have e : ys = a :: List.interleave (list l) (list r) := by rw [← hys]; rfl
       rw [e]; simp [List.head?_cons]
     · apply ihl hbl
       -- list l = take_nths 1 1 ys
-      have e : ys = a :: splice (list l) (list r) := by rw [← hys]; rfl
+      have e : ys = a :: List.interleave (list l) (list r) := by rw [← hys]; rfl
       rw [e, take_nths_1_cons]
       exact h1.symm
     · apply ihr hbr
-      have e : ys = a :: splice (list l) (list r) := by rw [← hys]; rfl
+      have e : ys = a :: List.interleave (list l) (list r) := by rw [← hys]; rfl
       rw [e, take_nths_2_cons]
       exact h2.symm
 

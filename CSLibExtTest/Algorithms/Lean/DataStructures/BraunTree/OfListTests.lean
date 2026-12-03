@@ -59,13 +59,13 @@ example : Tnodes [t3] [1, 2] [t3] = 3 := by decide
 
 /-- The `braun_list` relation at a concrete tree. -/
 example : braun_list t3 [1, 2, 3] :=
-  braun_list_of_braun (by simp [braun, size, t3]) (by simp [list, splice, t3])
+  braun_list_of_braun (by simp [braun, size, t3]) (by simp [list, t3])
 
 /-- The `braun_list` relation fails for the wrong list. -/
 example : ¬ braun_list t3 [1, 2, 4] := by
   intro h
   have h2 := (braun_list_eq h).2
-  rw [show list t3 = [1, 2, 3] from by simp [list, splice, t3]] at h2
+  rw [show list t3 = [1, 2, 3] from by simp [list, t3]] at h2
   simp at h2
 
 /-- (11.7): dropping then taking every nth is taking with a shift. -/
@@ -77,10 +77,10 @@ example {α : Type u} (i k : ℕ) (j : ℕ) (xs : List α) :
 example {α : Type u} (xs : List α) : take_nths 0 0 xs = xs :=
   take_nths_00 xs
 
-/-- (11.9): splicing the even and odd subsequences recovers the list. -/
+/-- (11.9): interleaving the even and odd subsequences recovers the list. -/
 example {α : Type u} (xs : List α) :
-    splice (take_nths 0 1 xs) (take_nths 1 1 xs) = xs :=
-  take_nths_01_splice xs
+    List.interleave (take_nths 0 1 xs) (take_nths 1 1 xs) = xs :=
+  take_nths_01_interleave xs
 
 /-- (11.11): taking is empty exactly past the end. -/
 example {α : Type u} (i k : ℕ) (xs : List α) :
@@ -98,11 +98,11 @@ example {α : Type u} (i m j n : ℕ) (xs : List α) :
     take_nths i m (take_nths j n xs) = take_nths (i * 2 ^ n + j) (m + n) xs :=
   take_nths_take_nths i m j n xs
 
-/-- (11.13): taking from a splice recovers the two lists. -/
+/-- (11.13): taking from an interleave recovers the two lists. -/
 example {α : Type u} {xs ys : List α}
     (h : xs.length = ys.length ∨ xs.length = ys.length + 1) :
-    take_nths 0 1 (splice xs ys) = xs ∧ take_nths 1 1 (splice xs ys) = ys :=
-  take_nths_01_splice' h
+    take_nths 0 1 (List.interleave xs ys) = xs ∧ take_nths 1 1 (List.interleave xs ys) = ys :=
+  take_nths_01_interleave' h
 
 /-- `braun_list` at a leaf is the empty list. -/
 example {α : Type u} {xs : List α} :

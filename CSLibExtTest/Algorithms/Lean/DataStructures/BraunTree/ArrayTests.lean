@@ -47,10 +47,10 @@ private def o5 : Tree Nat :=
   .Node (.Node (.Node .Leaf 4 .Leaf) 2 .Leaf) 1
     (.Node (.Node .Leaf 5 .Leaf) 3 .Leaf)
 
-example : list t3 = [1, 2, 3] := by simp [list, splice, t3]
-example : list t4 = [1, 2, 3, 4] := by simp [list, splice, t4]
-example : list t7 = [1, 2, 3, 4, 6, 5, 7] := by simp [list, splice, t7]
-example : list o5 = [1, 2, 3, 4, 5] := by simp [list, splice, o5]
+example : list t3 = [1, 2, 3] := by simp [list, t3]
+example : list t4 = [1, 2, 3, 4] := by simp [list, t4]
+example : list t7 = [1, 2, 3, 4, 6, 5, 7] := by simp [list, t7]
+example : list o5 = [1, 2, 3, 4, 5] := by simp [list, o5]
 example : list (.Leaf : Tree Nat) = [] := by decide
 
 example : lookup1 1 t3 = some 1 := by decide

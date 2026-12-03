@@ -47,18 +47,18 @@ example : add_lo 0 t3 =
     .Node (.Node (.Node .Leaf 3 .Leaf) 1 .Leaf) 0 (.Node .Leaf 2 .Leaf) :=
   by decide
 example : add_lo 0 (.Leaf : Tree Nat) = .Node .Leaf 0 .Leaf := by decide
-example : list (add_lo 0 t3) = [0, 1, 2, 3] := by simp [list, splice, add_lo, t3]
+example : list (add_lo 0 t3) = [0, 1, 2, 3] := by simp [list, add_lo, t3]
 
 example : merge t3 t9 =
     .Node t9 1 (.Node (.Node .Leaf 3 .Leaf) 2 .Leaf) := by decide
 example : merge (.Leaf : Tree Nat) t3 = t3 := by decide
 example : merge t3 (.Leaf : Tree Nat) =
     .Node .Leaf 1 (.Node (.Node .Leaf 3 .Leaf) 2 .Leaf) := by decide
-example : list (merge t3 t9) = [1, 9, 2, 3] := by simp [list, splice, merge, t3, t9]
+example : list (merge t3 t9) = [1, 9, 2, 3] := by simp [list, merge, t3, t9]
 
 example : del_lo t3 = .Node (.Node .Leaf 3 .Leaf) 2 .Leaf := by decide
 example : del_lo (.Leaf : Tree Nat) = .Leaf := by decide
-example : list (del_lo t3) = [2, 3] := by simp [list, splice, del_lo, merge, t3]
+example : list (del_lo t3) = [2, 3] := by simp [list, del_lo, merge, t3]
 
 example : del_lo2 t3 = .Node (.Node .Leaf 3 .Leaf) 2 .Leaf := by simp [del_lo2, t3]
 example : del_lo2 (.Leaf : Tree Nat) = .Leaf := by simp [del_lo2]
@@ -80,7 +80,7 @@ example : Tdel_lo t3 = 3 := by decide
 
 /-- Merging the children of a Braun node: Braunness, list, size. -/
 example {α : Type u} {l r : Tree α} {x : α} (h : braun (.Node l x r)) :
-    braun (merge l r) ∧ list (merge l r) = splice (list l) (list r)
+    braun (merge l r) ∧ list (merge l r) = List.interleave (list l) (list r)
       ∧ size (merge l r) = size l + size r :=
   merge_spec h
 
