@@ -16,7 +16,8 @@ import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Tests for the kinetic tumour growth model: the transition functions, the explicit von
+/-! Tests for the kinetic tumour growth model: the transition functions and the von Bertalanffy
+form of the growth law, the degenerate shape and scale at `δ = 0`, the explicit von
 Bertalanffy equilibrium at `δ = -1` and Gompertz equilibrium at `δ = 0` (values, zero flux,
 stationarity, normalization, moments, tails and uniqueness), the Gompertz limit, averages over
 two-point laws of the clinical parameters, and non-vacuity witnesses for the quasi-invariant
@@ -38,6 +39,13 @@ example : transition 2 0 (exp 1) = -1 := by norm_num [transition]
 example : Tendsto (fun δ => transition 2 δ (exp 1)) (𝓝 0) (𝓝 (-1)) := by
   simpa using tendsto_transition_zero 2 (exp_pos 1)
 
+-- The von Bertalanffy form `p x ^ (δ + 1) - q x` at `μ = 1`, `δ = -1`, `x_L = 1`, `x = 2`:
+-- `p = q = 1 / 2`, so the growth rate is `1 / 2 - 1 = -1 / 2 = 2 Φ_{-1}(2)`.
+example : -(1 / (2 * (-1) * (1 : ℝ) ^ (-1 : ℝ))) * (2 : ℝ) ^ ((-1 : ℝ) + 1) -
+    -(1 / (2 * (-1))) * 2 = -1 / 2 := by
+  rw [← transition_mul_eq (μ := 1) (by norm_num) (by norm_num) (by norm_num)]
+  norm_num [transition, rpow_neg_one]
+
 example : Tendsto (fun ε => microTransition 1 (1 / 2) (-1) ε 2 / ε) (𝓝[>] 0) (𝓝 (-1 / 4)) := by
   have h := tendsto_microTransition_div 1 (1 / 2) (by norm_num : (-1 : ℝ) ≠ 0) 2
   rwa [show transition 1 (-1) 2 = -1 / 4 by norm_num [transition, rpow_neg_one]] at h
@@ -49,6 +57,12 @@ theorem gamma_two : Gamma 2 = 1 := by
 /-! ### von Bertalanffy growth at `δ = -1`: `μ = σ = x_L = 1`, so `γ = 1`, `k = 2`, `θ = 1` -/
 
 example : amorosoShape 1 1 (-1) = 2 := by norm_num [amorosoShape]
+
+-- The shape and scale formulas are meant for `δ ≠ 0`; at `δ = 0` Lean's conventions give
+-- `k = 1` and `θ = x_L`.
+example (μ σ : ℝ) : amorosoShape μ σ 0 = 1 := by simp [amorosoShape]
+
+example (μ σ xL : ℝ) : amorosoScale μ σ xL 0 = xL := by simp [amorosoScale]
 
 example : amorosoScale 1 1 1 (-1) = 1 := by norm_num [amorosoScale]
 
