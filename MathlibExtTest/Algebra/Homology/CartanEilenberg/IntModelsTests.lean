@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.CategoryTheory.Center.Linear
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesComplex
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntAugmentationMaps
@@ -39,9 +40,6 @@ namespace MathlibExtTest.CartanEilenbergIntModels
 
 private abbrev C := ModuleCat ℚ
 private abbrev V : C := ModuleCat.of ℚ ℚ
-
-private instance instAllRationalModulesProjective : ∀ Y : C, Projective Y :=
-  fun Y => ModuleCat.projective_of_free (Module.Basis.ofVectorSpace ℚ Y)
 
 private def original : ChainComplex C ℤ :=
   (zeroDifferentialFunctor (C := C) (ComplexShape.down ℤ)).obj (fun _ => V)
@@ -166,13 +164,6 @@ private def tripleOriginal : original ⟶ original := (3 : ℤ) • 𝟙 origina
 private def tripleBicomplex : model.bicomplex ⟶ model.bicomplex :=
   (3 : ℤ) • 𝟙 model.bicomplex
 
-private theorem zsmul_identity_comm {X Y : C} (f : X ⟶ Y) (n : ℤ) :
-    (n • 𝟙 X) ≫ f = f ≫ (n • 𝟙 Y) :=
-  (Preadditive.zsmul_comp (𝟙 X) f n).trans
-    ((congrArg (fun g => n • g) (Category.id_comp f)).trans
-      ((congrArg (fun g => n • g) (Category.comp_id f)).symm.trans
-        (Preadditive.comp_zsmul f (𝟙 Y) n).symm))
-
 private theorem triple_augmentation_square :
     colZeroMap tripleBicomplex ≫ model.aug = model.aug ≫ tripleOriginal := by
   apply HomologicalComplex.hom_ext
@@ -188,7 +179,7 @@ private theorem triple_augmentation_square :
   change (colZeroMap tripleBicomplex).f p ≫ model.aug.f p =
     model.aug.f p ≫ tripleOriginal.f p
   exact (congrArg (fun g => g ≫ model.aug.f p) hs).trans
-    ((zsmul_identity_comm (model.aug.f p) (3 : ℤ)).trans
+    ((((CategoryTheory.Linear.toCatCenter ℤ C (3 : ℤ)).naturality (model.aug.f p)).symm).trans
       (congrArg (fun g => model.aug.f p ≫ g) ht).symm)
 
 private def originalHomologyIso (p : ℤ) : original.homology p ≅ V :=
@@ -236,11 +227,11 @@ private theorem triple_row_decode (p : ℤ) :
   have h3 : w ≫ ρ = ρ ≫ ((3 : ℤ) • 𝟙 (original.homology p)) :=
     h0.trans (congrArg (fun g : original.homology p ⟶ original.homology p => ρ ≫ g) hTriple)
   have hw : w = (3 : ℤ) • 𝟙 ((model.homologyResolution p).complex.X 0) :=
-    (cancel_mono ρ).1 (h3.trans (zsmul_identity_comm ρ (3 : ℤ)).symm)
+    (cancel_mono ρ).1 (h3.trans (((CategoryTheory.Linear.toCatCenter ℤ C (3 : ℤ)).naturality ρ).symm).symm)
   let e := selectedRowZeroIso p
   have hConj : e.inv ≫ ((3 : ℤ) • 𝟙 ((model.homologyResolution p).complex.X 0)) ≫
       e.hom = (3 : ℤ) • 𝟙 V :=
-    (congrArg (fun g => e.inv ≫ g) (zsmul_identity_comm e.hom (3 : ℤ))).trans
+    (congrArg (fun g => e.inv ≫ g) (((CategoryTheory.Linear.toCatCenter ℤ C (3 : ℤ)).naturality e.hom).symm)).trans
       ((Category.assoc e.inv e.hom ((3 : ℤ) • 𝟙 V)).symm.trans
         ((congrArg (fun g => g ≫ ((3 : ℤ) • 𝟙 V)) e.inv_hom_id).trans
           (Category.id_comp ((3 : ℤ) • 𝟙 V))))
