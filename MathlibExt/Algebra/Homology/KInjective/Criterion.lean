@@ -19,6 +19,7 @@ Original contributors are credited by the pinned reference; port by Toskua.
 module
 
 public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.CategoryTheory.Abelian.Exact
 public import Mathlib.Algebra.Homology.GrothendieckAbelian
 public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Subobject
