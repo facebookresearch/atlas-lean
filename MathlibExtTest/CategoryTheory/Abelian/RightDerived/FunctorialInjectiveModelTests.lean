@@ -141,10 +141,14 @@ private lemma sections_nonzero : ¬ IsZero (G.obj K) := by
     ShortComplex.LeftHomologyData.ofZeros (FK.sc 0)
       (by
         change F.map (K.d ((ComplexShape.up ℤ).prev 0) 0) = 0
-        simp [K, CochainComplex.of.d])
+        have hd : K.d ((ComplexShape.up ℤ).prev 0) 0 = 0 := by
+          simp [K, CochainComplex.of.d]
+        exact (congrArg F.map hd).trans (F.map_zero _ _))
       (by
         change F.map (K.d 0 ((ComplexShape.up ℤ).next 0)) = 0
-        simp [K, CochainComplex.of.d])
+        have hd : K.d 0 ((ComplexShape.up ℤ).next 0) = 0 := by
+          simp [K, CochainComplex.of.d]
+        exact (congrArg F.map hd).trans (F.map_zero _ _))
   let ec : FK.homology 0 ≅ AddCommGrpCat.of ℚ := data.homologyIso
   let eh : (DerivedCategory.homologyFunctor D 0).obj (G.obj K) ≅ FK.homology 0 :=
     (DerivedCategory.homologyFunctorFactors D 0).app FK
@@ -185,7 +189,8 @@ example : ε.app K ≫ e.hom.app K = G.map (ι.app K) ∧ ε.app K ≠ 0 := by
   have hid : 𝟙 (G.obj K) = 0 := by
     calc
       _ = G.map (ι.app K) ≫ inv (G.map (ι.app K)) := (IsIso.hom_inv_id _).symm
-      _ = 0 := by rw [hmap, zero_comp]
+      _ = 0 :=
+        (congrArg (fun z => z ≫ inv (G.map (ι.app K))) hmap).trans (zero_comp _)
   exact sections_nonzero ((IsZero.iff_id_eq_zero _).2 hid)
 
 /-- The comparison also retains the actual nonidentity multiplication map. -/
@@ -193,10 +198,13 @@ example :
     ε.app K ≫ R.map (DerivedCategory.Q.map triple) ≫ e.hom.app K =
       G.map triple ≫ G.map (ι.app K) ∧
       (triple.f 0).hom (1 : ℚ) = (3 : ℚ) := by
+  have hn : G.map triple ≫ ε.app K =
+      ε.app K ≫ R.map (DerivedCategory.Q.map triple) := ε.naturality triple
   constructor
   · calc
-      _ = (G.map triple ≫ ε.app K) ≫ e.hom.app K := by
-        rw [← Category.assoc, ← ε.naturality triple]
+      _ = (G.map triple ≫ ε.app K) ≫ e.hom.app K :=
+        (Category.assoc _ _ _).symm.trans
+          (congrArg (fun z => z ≫ e.hom.app K) hn.symm)
       _ = G.map triple ≫ (ε.app K ≫ e.hom.app K) := Category.assoc _ _ _
       _ = G.map triple ≫ G.map (ι.app K) := by
         rw [F.rightDerivedFunctorialInjectiveModelIso_unit_app 0 finite_dimension
@@ -217,10 +225,11 @@ private abbrev zeroUnit : F.obj Q ⟶
   F.rightDerivedSingleZeroUnit R ε Q
 
 private lemma zeroUnit_read : zeroUnit ≫ zeroComparison.hom = 𝟙 (F.obj Q) := by
-  have h := F.rightDerivedSingleZeroIsoOfResolution_inv 0 finite_dimension
-    ρ ι resolution_quasiIso R ε coefficientResolution
-  rw [← h]
-  exact zeroComparison.inv_hom_id
+  have h : zeroComparison.inv = zeroUnit :=
+    F.rightDerivedSingleZeroIsoOfResolution_inv 0 finite_dimension
+      ρ ι resolution_quasiIso R ε coefficientResolution
+  exact (congrArg (fun z => z ≫ zeroComparison.hom) h.symm).trans
+    zeroComparison.inv_hom_id
 
 /-- An independently chosen coefficient `1` is carried by the actual
 degree-zero unit to the cohomology class decoded as `1`. -/
@@ -239,9 +248,15 @@ private lemma zeroComparison_naturality :
     (DerivedCategory.homologyFunctor D 0).map
         (R.map ((DerivedCategory.singleFunctor C 0).map threeCoefficient)) ≫
       zeroComparison.hom = zeroComparison.hom ≫ F.map threeCoefficient := by
-  have h := F.rightDerivedSingleIsoOfResolution_naturality 0 finite_dimension
-    ρ ι resolution_quasiIso R ε coefficientResolution coefficientResolution
-    threeCoefficient coefficientHom 0
+  have h : (DerivedCategory.homologyFunctor D 0).map
+      (R.map ((DerivedCategory.singleFunctor C 0).map threeCoefficient)) ≫
+        (F.rightDerivedSingleIsoOfResolution 0 finite_dimension ρ ι resolution_quasiIso
+          R ε coefficientResolution 0).hom =
+      (F.rightDerivedSingleIsoOfResolution 0 finite_dimension ρ ι resolution_quasiIso
+          R ε coefficientResolution 0).hom ≫ (F.rightDerived 0).map threeCoefficient :=
+    F.rightDerivedSingleIsoOfResolution_naturality 0 finite_dimension
+      ρ ι resolution_quasiIso R ε coefficientResolution coefficientResolution
+      threeCoefficient coefficientHom 0
   have hs := F.rightDerivedZeroIsoSelf.hom.naturality threeCoefficient
   change (DerivedCategory.homologyFunctor D 0).map
       (R.map ((DerivedCategory.singleFunctor C 0).map threeCoefficient)) ≫
@@ -250,11 +265,15 @@ private lemma zeroComparison_naturality :
   calc
     _ = ((F.rightDerivedSingleIsoOfResolution 0 finite_dimension ρ ι resolution_quasiIso
           R ε coefficientResolution 0).hom ≫ (F.rightDerived 0).map threeCoefficient) ≫
-        F.rightDerivedZeroIsoSelf.hom.app Q := by rw [← Category.assoc, h]
+        F.rightDerivedZeroIsoSelf.hom.app Q :=
+      (Category.assoc _ _ _).symm.trans
+        (congrArg (fun z => z ≫ F.rightDerivedZeroIsoSelf.hom.app Q) h)
     _ = (F.rightDerivedSingleIsoOfResolution 0 finite_dimension ρ ι resolution_quasiIso
           R ε coefficientResolution 0).hom ≫
-        (F.rightDerivedZeroIsoSelf.hom.app Q ≫ F.map threeCoefficient) := by
-          rw [Category.assoc, hs]
+        (F.rightDerivedZeroIsoSelf.hom.app Q ≫ F.map threeCoefficient) :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun z => (F.rightDerivedSingleIsoOfResolution 0 finite_dimension
+          ρ ι resolution_quasiIso R ε coefficientResolution 0).hom ≫ z) hs)
     _ = _ := (Category.assoc _ _ _).symm
 
 /-- The actual derived coefficient map multiplies the independently formed
