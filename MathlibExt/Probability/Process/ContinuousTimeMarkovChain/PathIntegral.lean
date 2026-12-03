@@ -63,13 +63,13 @@ P_{ik}(s,t)=\mathbf{1}_{i=k} S_i(s,t)
 $$
 
 The first term is no jump; the integral conditions on the first jump time and destination.
-Neither law assumes an equation for a path integral. The predicate itself takes a measure;
-the transport theorem assumes that measure is a probability measure.
+Neither law assumes an equation for a path integral. The underlying measure $\mu$ must be a
+probability measure; the real-valued masses in the Markov law are then finite event masses.
 
 Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, (A1)–(A2);
 (A.12) gives the holding-time survival law used in the decomposition. -/
 structure IsRegularMarkovJumpProcess {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (μ : Measure Ω)
-    (X : ℝ≥0 → Ω → Fin n) (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) : Prop where
+    [IsProbabilityMeasure μ] (X : ℝ≥0 → Ω → Fin n) (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) : Prop where
   measurable : Measurable (Function.uncurry X)
   paths : ∀ᵐ ω ∂μ, IsCadlag fun t ↦ X t ω
   conservative : ∀ t, IsRateMatrix (Q t)
@@ -107,7 +107,8 @@ noncomputable def occupationIntegral (X : ℝ≥0 → Ω → Fin n) (v : Fin n �
     (t : ℝ) (ω : Ω) : Fin d → ℝ :=
   fun j ↦ ∫ s in 0..t, v (X s.toNNReal ω) j
 
-/-- Under a probability measure, the closed lower-orthant CDF in endpoint state $k$ is
+/-- For a jointly measurable process $X$ under a probability measure and at $t\ge0$, this is the
+joint probability of endpoint state $k$ and a closed lower orthant for the path integral:
 
 $$
 F_k(t,x)=\mu\{\omega:X(t_+,\omega)=k,\ L(t,\omega)\le x\},

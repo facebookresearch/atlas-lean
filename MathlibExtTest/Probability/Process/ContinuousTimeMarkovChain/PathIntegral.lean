@@ -347,6 +347,10 @@ private theorem integrated_hazard (s t : ℝ) :
     (∫ r in s..t, Real.exp (s - r)) = 1 - Real.exp (s - t) := by
   simp
 
+-- The unit-rate exponential law is a probability measure by positivity of the rate.
+local instance unitRateProbability : IsProbabilityMeasure (expMeasure 1) :=
+  isProbabilityMeasure_expMeasure one_pos
+
 private theorem exponential_jump_chain :
     IsRegularMarkovJumpProcess (expMeasure 1) jump (fun _ ↦ rate) := by
   refine ⟨measurable_jump, ae_of_all _ jump_cadlag, ?_, fun _ _ ↦ continuous_const,
@@ -395,5 +399,30 @@ private theorem one_way_transport :
       (exteriorCDF (t := 1) (x := x) (by norm_num) hx.le).1
   · simpa [jointRateFlow, Matrix.vecMul, dotProduct, Fin.sum_univ_two, rate,
       (exteriorCDF (t := 1) (x := 2) (by norm_num) (by norm_num)).2] using Real.exp_pos (-1)
+
+-- An infinite multiple of the unit point mass collapses all events under `Measure.real`.
+-- In particular a certain switch and an impossible return cannot be told apart that way.
+private noncomputable def infiniteLaw : Measure Unit := (⊤ : ENNReal) • Measure.dirac ()
+
+private noncomputable def switchAtOne (t : ℝ≥0) (_ : Unit) : Fin 2 := jump t 1
+
+open scoped Classical in
+private theorem infiniteLaw_mass (A : Set Unit) :
+    infiniteLaw A = (if () ∈ A then (⊤ : ENNReal) else 0) := by
+  by_cases h : () ∈ A <;> simp [infiniteLaw, Measure.dirac_apply', h]
+
+private theorem infiniteLaw_real (A : Set Unit) : infiniteLaw.real A = 0 := by
+  rw [measureReal_def, infiniteLaw_mass]
+  split <;> simp
+
+private theorem reject_infinite_switch :
+    let crossing := {ω | switchAtOne 0 ω = 0 ∧ switchAtOne 2 ω = 1}
+    let reversal := {ω | switchAtOne 0 ω = 1 ∧ switchAtOne 2 ω = 0}
+    infiniteLaw crossing = ⊤ ∧ infiniteLaw reversal = 0 ∧
+      infiniteLaw.real crossing = infiniteLaw.real reversal ∧
+      ¬IsProbabilityMeasure infiniteLaw := by
+  -- Removing the probability premise makes this very process type elaborate: the test must fail.
+  fail_if_success let _ : Prop := IsRegularMarkovJumpProcess infiniteLaw switchAtOne (fun _ ↦ 0)
+  norm_num [infiniteLaw_mass, infiniteLaw_real, isProbabilityMeasure_iff, switchAtOne, jump]
 
 end FiniteStatePathTest
