@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.EisensteinBasis
+public import MathlibExt.LinearAlgebra.Eigenspace.JointEigenvectors
 public import MathlibExt.NumberTheory.ModularForms.HeckeTpNebentypusCuspForms
 
 /-!

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.EisensteinHecke
-public import MathlibExt.LinearAlgebra.Eigenspace.JointEigenvectors
 public import MathlibExt.NumberTheory.ModularForms.EigenformWith
 public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 
@@ -19,7 +18,8 @@ public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 * `MetaMathlibExt.EisensteinBasis`: the decomposition of the forms of type `(k, ε)` into cusp forms
   and the coefficient sequences `EisData.coeff`, as an explicit hypothesis on `q`-coefficients.
 * `MetaMathlibExt.EisensteinBasis.EisData.isHeckeRec`: the sequences `EisData.coeff` satisfy the
-  Hecke recurrence at the primes `p ∤ N`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
+  Hecke recurrence at the primes `p ∤ N`, with eigenvalue `ψ(p) + φ(p) p^{k-1}` (`k - 1` the
+  truncated subtraction of natural numbers).
 * `MetaMathlibExt.EisensteinBasis.eq_zero_of_qCoeff_eq_zero`: a form of nonzero weight whose
   coefficients `a_n`, `n ≥ 1`, vanish is `0`.
 -/
@@ -31,10 +31,12 @@ open scoped MatrixGroups
 
 namespace MetaMathlibExt.EisensteinBasis
 
-/-- **Index data of a coefficient sequence of Eisenstein type** for `(k, ε)` on `Γ₀(N)`: characters
-`ψ` mod `u` and `φ` mod `v` with `ψ φ = ε` mod `N`, a factor `t ∣ N`, and a flag `e2` choosing the
-second of the two sequences of `EisData.coeff`. The data are not required to come from a modular
-form: at level `5`, weight `3` and trivial characters, `t = 1` and `e2 = false` give a sequence with
+/-- **Index data of a coefficient sequence of Eisenstein type** for a Dirichlet character `ε` mod
+`N`: Dirichlet characters `ψ` mod `u` and `φ` mod `v` with `u ∣ N` and `v ∣ N`, not necessarily
+primitive, such that `ψ φ = ε` as characters mod `N`; a factor `t ∣ N`; and a flag `e2` choosing the
+second of the two sequences of `EisData.coeff`. The product `u v t` need not divide `N`, and the
+weight is not part of the data, so the data are not required to come from a modular form of level
+`N`: at level `5`, weight `3` and trivial characters, `t = 1` and `e2 = false` give a sequence with
 first coefficient `1`, although a form of odd weight and trivial character on `Γ₀(5)` vanishes;
 and `e2 = true` with `t = 1` gives the zero sequence. -/
 structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
@@ -52,38 +54,42 @@ structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
 variable {N : ℕ} {ε : DirichletCharacter ℂ N}
 
 /-- **The coefficient sequence of the data `D` in weight `k`.** With `σ(n) = eisCoeff k ψ φ n`, the
-twisted divisor sum `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, it is `n ↦ σ(n/t)`, zero unless `t ∣ n`, when
-`e2` is false, and `n ↦ σ(n) - t σ(n/t)`, the second term zero unless `t ∣ n`, when `e2` is true.
-For suitable data these are the coefficients `a_n`, `n ≥ 1`, of `E_k^{ψ,φ}(q^t)` and of
-`E_k^{ψ,φ}(q) - t E_k^{ψ,φ}(q^t)`; the definition does not ask for this. -/
+twisted divisor sum `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` (`k - 1` the truncated subtraction of natural
+numbers), it is `n ↦ σ(n/t)`, zero unless `t ∣ n`, when `e2` is false, and `n ↦ σ(n) - t σ(n/t)`,
+the second term zero unless `t ∣ n`, when `e2` is true. For suitable data these are the
+coefficients `a_n`, `n ≥ 1`, of `E_k^{ψ,φ}(q^t)` and of `E_k^{ψ,φ}(q) - t E_k^{ψ,φ}(q^t)`; the
+definition does not ask for this. -/
 noncomputable def EisData.coeff (D : EisData N ε) (k n : ℕ) : ℂ :=
   if D.e2 then eisCoeff k D.ψ D.φ n -
       D.t * (if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0)
   else if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0
 
-/-- The eigenvalue `ψ(p) + φ(p) p^{k-1}` of the Hecke recurrence of `EisData.coeff` at a prime
-`p ∤ N` (`EisData.isHeckeRec`). -/
+/-- The number `ψ(p) + φ(p) p^{k-1}`, with `k - 1` the truncated subtraction of natural numbers.
+At a prime `p ∤ N` it is the eigenvalue of the Hecke recurrence of `EisData.coeff`
+(`EisData.isHeckeRec`). -/
 noncomputable def EisData.eigenvalue (D : EisData N ε) (k p : ℕ) : ℂ :=
   D.ψ (p : ZMod D.u) + D.φ (p : ZMod D.v) * (p : ℂ) ^ (k - 1)
 
 /-- **The decomposition of the forms of type `(k, ε)` into cusp forms and coefficient sequences of
-Eisenstein type**, as an explicit hypothesis, stated on `q`-coefficients. For `N ≥ 1`, `k ≥ 1` and a
-Dirichlet character `ε` mod `N`:
+Eisenstein type**, as an explicit hypothesis, stated on `q`-coefficients. For `N ≥ 1`, a weight
+`k : ℕ` and a Dirichlet character `ε` mod `N`:
 
 1. every form `f` of type `(k, ε)` on `Γ₀(N)` is a cusp form `g` of type `(k, ε)` plus a finite
    combination of the sequences `EisData.coeff` on the positive coefficients: for `n ≥ 1`,
    `a_n(f) = a_n(g) + ∑_i y_i c_i(n)`, where each `c_i` is `n ↦ σ^{ψ,φ}_{k-1}(n/t)` (zero unless
-   `t ∣ n`) or `n ↦ σ^{ψ,φ}_{k-1}(n) - t σ^{ψ,φ}_{k-1}(n/t)`, with `ψ φ = ε`;
+   `t ∣ n`) or `n ↦ σ^{ψ,φ}_{k-1}(n) - t σ^{ψ,φ}_{k-1}(n/t)`, for Dirichlet characters `ψ` mod `u`
+   and `φ` mod `v` with `u ∣ N` and `v ∣ N`, not necessarily primitive, such that `ψ φ = ε` mod
+   `N`, and a factor `t ∣ N` (`EisData`); the product `u v t` need not divide `N`;
 2. the sum is direct: a cusp form of type `(k, ε)` whose positive coefficients are such a
    combination is `0`.
 
-The hypothesis asks for spanning on the positive coefficients and for a trivial intersection with
-the cusp forms; it does not ask that the sequences be coefficients of modular forms, nor that they
-form a basis of a space of modular forms. For suitable data, it is the decomposition
-`M_k(N, ε) = E_k(N, ε) ⊕ S_k(N, ε)`, with the basis of `E_k(N, ε)` of the series `E_k^{ψ,φ}(q^t)`
-(and `E₂(q) - t E₂(q^t)`). That the cusp forms of type `(k, ε)` are
-stable under the Hecke operators is not part of the hypothesis: it is
-`CuspForm.hasNebentypus_heckeT_and_qCoeff`.
+The proposition is stated for every `k : ℕ`. It asks for spanning by this family on the positive
+coefficients and for a trivial intersection with the cusp forms; it does not ask that the sequences
+be coefficients of modular forms, nor that they form a basis. As background: Stein's Theorems 5.8
+and 5.9 give a basis of `E_k(N, ε)` by such series with primitive characters and `u v t ∣ N`; the
+hypothesis asserts only that the wider family above spans the Eisenstein part, and directness. That
+the cusp forms of type `(k, ε)` are stable under the `T_p`, `p ∤ N`, is not part of the hypothesis:
+it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
 
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
@@ -112,9 +118,10 @@ theorem EisData.eps_eq (D : EisData N ε) {p : ℕ} (hp : p.Prime) (hpN : ¬p �
     ZMod.cast_natCast D.hv] at h
   exact h.symm
 
-/-- The sequence `EisData.coeff` satisfies the Hecke recurrence of type `(k, ε)` at every prime
-`p ∤ N`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`: a recurrence on coefficients away from the
-level. -/
+/-- The sequence `c = EisData.coeff D k` satisfies the Hecke recurrence of type `(k, ε)` at every
+prime `p ∤ N`: for every `n`,
+`c(pn) + ε(p) p^{k-1} c(n/p) = (ψ(p) + φ(p) p^{k-1}) c(n)`, with `c(n/p) = 0` when `p ∤ n` and
+`k - 1` the truncated subtraction of natural numbers. -/
 theorem EisData.isHeckeRec [NeZero N] (D : EisData N ε) (k : ℕ) :
     IsHeckeRec (D.eigenvalue k) (fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1)) N
       (D.coeff k) := by
