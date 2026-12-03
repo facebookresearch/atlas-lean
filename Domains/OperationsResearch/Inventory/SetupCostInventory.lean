@@ -27,6 +27,9 @@ not the order quantity. The analytic step uses the asymmetric, ordered version o
 
 ## References
 
+- H. E. Scarf, "The optimality of (S, s) policies in the dynamic inventory problem", in
+  K. J. Arrow, S. Karlin and P. Suppes (eds.), *Mathematical Methods in the Social Sciences*,
+  Stanford University Press, 1960, pp. 196–202.
 - J. Le Ny, *Dynamic programming*, lecture 3, "Inventory control", Polytechnique Montréal
   (2009), §3.1 for the model, and §3.3, Definition 3.3.1 and Lemmas 3.3.2–3.3.5 for ordered
   K-convexity and the threshold argument.
@@ -47,10 +50,6 @@ def IsKConvex (K : ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ ⦃x y t : ℝ⦄, x ≤ y → 0 ≤ t → t ≤ 1 →
     f ((1 - t) * x + t * y) ≤ (1 - t) * f x + t * (f y + K)
 
-/-- The function tends to positive infinity at both ends of the real line. -/
-def IsTwoSidedCoercive (f : ℝ → ℝ) : Prop :=
-  Tendsto f atBot atTop ∧ Tendsto f atTop atTop
-
 private lemma IsKConvex.segment_le {K : ℝ} {f : ℝ → ℝ} (hf : IsKConvex K f)
     {x z y : ℝ} (hx : x ≤ z) (hy : z ≤ y) : f z ≤ max (f x) (f y + K) := by
   obtain he | hxy := (hx.trans hy).eq_or_lt
@@ -70,26 +69,11 @@ private lemma IsKConvex.segment_le {K : ℝ} {f : ℝ → ℝ} (hf : IsKConvex K
           (mul_le_mul_of_nonneg_left (le_max_right _ _) ht)
       _ = _ := by ring
 
-private lemma exists_minimum {f : ℝ → ℝ} (hc : Continuous f) (hg : IsTwoSidedCoercive f) :
-    ∃ S, ∀ y, f S ≤ f y := by
-  obtain ⟨l, hl⟩ := eventually_atBot.1 (hg.1.eventually (eventually_ge_atTop (f 0)))
-  obtain ⟨r, hr⟩ := eventually_atTop.1 (hg.2.eventually (eventually_ge_atTop (f 0)))
-  have h0 : (0 : ℝ) ∈ Icc (min l 0) (max r 0) := ⟨min_le_right _ _, le_max_right _ _⟩
-  obtain ⟨S, _, hS⟩ := isCompact_Icc.exists_isMinOn ⟨0, h0⟩ hc.continuousOn
-  refine ⟨S, fun y ↦ ?_⟩
-  by_cases hy : y ∈ Icc (min l 0) (max r 0)
-  · exact hS hy
-  · apply (hS h0).trans
-    rw [mem_Icc, not_and_or] at hy
-    rcases hy with hy | hy
-    · exact hl _ ((lt_of_not_ge hy).le.trans (min_le_left _ _))
-    · exact hr _ ((le_max_left _ _).trans (lt_of_not_ge hy).le)
-
 private lemma exists_reorderPoint {K S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K) (hc : Continuous f)
-    (hg : IsTwoSidedCoercive f) :
+    (hg : Tendsto f atBot atTop) :
     ∃ s, IsLeast {x | x ≤ S ∧ f x = K + f S} s ∧ ∀ x < s, K + f S < f x := by
   let T := K + f S
-  have ha : ∀ᶠ x : ℝ in atBot, T < f x := hg.1.eventually (eventually_gt_atTop T)
+  have ha : ∀ᶠ x : ℝ in atBot, T < f x := hg.eventually (eventually_gt_atTop T)
   obtain ⟨l, hl⟩ := eventually_atBot.1 ha
   have getLevel (x : ℝ) (hx : x ≤ S) (hfx : f x ≤ T) :
       ∃ z ∈ Icc l x, f z = T := by
@@ -216,18 +200,18 @@ At `s < S` ordering to `S` also achieves the value. If `K = 0` and `S` is the le
 minimizer, then `s = S`. -/
 structure IsOptimalSS (K : ℝ) (f : ℝ → ℝ) (s S : ℝ) : Prop where
   minimum (y : ℝ) : f S ≤ f y
-  reorderPoint : IsLeast {x | x ≤ S ∧ f x = K + f S} s
+  reorder_point : IsLeast {x | x ≤ S ∧ f x = K + f S} s
   feasible (x : ℝ) : x ≤ orderUpTo s S x
   attains (x : ℝ) : adjustedActionCost K f x (orderUpTo s S x) = adjustedValue K f x
-  lowerBound (x y : ℝ) : x ≤ y → adjustedValue K f x ≤ adjustedActionCost K f x y
+  lower_bound (x y : ℝ) : x ≤ y → adjustedValue K f x ≤ adjustedActionCost K f x y
   tie : s < S → adjustedActionCost K f s S = adjustedValue K f s
   base_stock : K = 0 → IsLeast {x | ∀ y, f x ≤ f y} S → s = S
 
 private lemma optimalSS_of_minimum {K S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K) (hf : IsKConvex K f)
-    (hc : Continuous f) (hg : IsTwoSidedCoercive f) (hS : ∀ y, f S ≤ f y) :
+    (hc : Continuous f) (hg : Tendsto f (cocompact ℝ) atTop) (hS : ∀ y, f S ≤ f y) :
     ∃ s, IsOptimalSS K f s S ∧ Continuous (adjustedValue K f) ∧
       IsKConvex K (adjustedValue K f) := by
-  obtain ⟨s, hs, hlt⟩ := exists_reorderPoint (S := S) hK hc hg
+  obtain ⟨s, hs, hlt⟩ := exists_reorderPoint (S := S) hK hc (hg.mono_left atBot_le_cocompact)
   have hfs : f s = K + f S := hs.1.2
   have hsS : s ≤ S := hs.1.1
   have he x := optimal_adjusted hK hf hS hsS hfs hlt x
@@ -252,10 +236,12 @@ private lemma optimalSS_of_minimum {K S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K) 
     rw [hfs, hk, zero_add]
     exact hS y
 
-private lemma exists_least_minimum {f : ℝ → ℝ} (hc : Continuous f) (hg : IsTwoSidedCoercive f) :
+private lemma exists_least_minimum {f : ℝ → ℝ} (hc : Continuous f)
+    (hg : Tendsto f (cocompact ℝ) atTop) :
     ∃ S, IsLeast {x | ∀ y, f x ≤ f y} S := by
-  obtain ⟨S, hS⟩ := exists_minimum hc hg
-  obtain ⟨s, hs, _⟩ := exists_reorderPoint (K := 0) (S := S) le_rfl hc hg
+  obtain ⟨S, hS⟩ := hc.exists_forall_le hg
+  obtain ⟨s, hs, _⟩ := exists_reorderPoint (K := 0) (S := S) le_rfl hc
+    (hg.mono_left atBot_le_cocompact)
   have hfs : f s = f S := by simpa using hs.1.2
   refine ⟨s, ⟨fun y ↦ hfs.le.trans (hS y), ?_⟩⟩
   intro y hy
@@ -372,7 +358,7 @@ private lemma expectedCost_kConvex {μ : Measure ℝ} [IsProbabilityMeasure μ]
 private lemma postOrderCost_coercive {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {b h c M : ℝ} {J : ℝ → ℝ} (hc : 0 ≤ c) (hb : c < b) (hh : 0 ≤ h) (hch : 0 < c + h)
     (hM : ∀ᵐ w ∂μ, |w| ≤ M) (hJ : ∀ x, 0 ≤ J x) :
-    IsTwoSidedCoercive (postOrderCost μ b h c J) := by
+    Tendsto (postOrderCost μ b h c J) (cocompact ℝ) atTop := by
   have hb0 : 0 ≤ b := hc.trans hb.le
   have hμ : μ.real univ = 1 := by simp [measureReal_def]
   have hnonneg (x : ℝ) : 0 ≤ expectedCost μ J x := integral_nonneg fun w ↦ hJ (x - w)
@@ -399,6 +385,7 @@ private lemma postOrderCost_coercive {μ : Measure ℝ} [IsProbabilityMeasure μ
     simp only [integral_const, hμ, one_smul] at hL
     simp only [postOrderCost, expectedCost] at *
     linarith [hnonneg y]
+  rw [cocompact_eq_atBot_atTop, tendsto_sup]
   constructor <;> rw [tendsto_atTop]
   · intro m
     refine eventually_atBot.2 ⟨-(m + b * M) / (b - c), fun x hx ↦ ?_⟩
@@ -415,7 +402,7 @@ private lemma regular_postOrderCost {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {b h K c M : ℝ} {J : ℝ → ℝ} (hc : 0 ≤ c) (hb : c < b) (hh : 0 ≤ h) (hch : 0 < c + h)
     (hM : ∀ᵐ w ∂μ, |w| ≤ M) (hJc : Continuous J) (hJk : IsKConvex K J) (hJ : ∀ x, 0 ≤ J x) :
     Continuous (postOrderCost μ b h c J) ∧ IsKConvex K (postOrderCost μ b h c J) ∧
-      IsTwoSidedCoercive (postOrderCost μ b h c J) := by
+      Tendsto (postOrderCost μ b h c J) (cocompact ℝ) atTop := by
   have hL := continuous_periodCost b h
   refine ⟨((continuous_const.mul continuous_id).add (continuous_expectedCost hL hM)).add
     (continuous_expectedCost hJc hM), ?_, postOrderCost_coercive hc hb hh hch hM hJ⟩
@@ -440,7 +427,7 @@ private lemma regular_value {μ : Measure ℝ} [IsProbabilityMeasure μ]
     let G := postOrderCost μ b h c J
     obtain ⟨hJc, hJk, hJ0⟩ := ih
     obtain ⟨hGc, hGk, hGg⟩ := regular_postOrderCost hc hb hh hch hM hJc hJk hJ0
-    obtain ⟨S, hS⟩ := exists_minimum hGc hGg
+    obtain ⟨S, hS⟩ := hGc.exists_forall_le hGg
     obtain ⟨s, hOpt, hVc, hVk⟩ := optimalSS_of_minimum hK hGk hGc hGg hS
     change Continuous (fun x ↦ adjustedValue K G x - c * x) ∧
       IsKConvex K (fun x ↦ adjustedValue K G x - c * x) ∧ ∀ x, 0 ≤ adjustedValue K G x - c * x
@@ -477,7 +464,7 @@ lemma finiteHorizon_optimalSS {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hch : 0 < c + h) (hM : ∀ᵐ w ∂μ, |w| ≤ M) (ht : ConvexOn ℝ univ terminal)
     (ht0 : ∀ x, 0 ≤ terminal x) (n : ℕ) :
     let G := postOrderCost μ b h c (value μ b h K c terminal n)
-    IsKConvex K G ∧ Continuous G ∧ IsTwoSidedCoercive G ∧
+    IsKConvex K G ∧ Continuous G ∧ Tendsto G (cocompact ℝ) atTop ∧
       (∃ S, IsLeast {x | ∀ y, G x ≤ G y} S) ∧
       ∀ S, (∀ y, G S ≤ G y) → ∃ s, IsOptimalSS K G s S := by
   dsimp only

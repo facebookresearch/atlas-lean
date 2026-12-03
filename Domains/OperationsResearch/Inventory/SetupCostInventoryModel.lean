@@ -31,7 +31,9 @@ def adjustedActionCost (K : ℝ) (f : ℝ → ℝ) (x y : ℝ) : ℝ :=
 lemma adjustedActionCost_of_lt (K : ℝ) (f : ℝ → ℝ) {x y : ℝ} (hxy : x < y) :
     adjustedActionCost K f x y = K + f y := ite_eq_left hxy
 
-/-- The minimum of the no-order cost and the infimum of costs of strictly positive orders. -/
+/-- The smaller of the no-order cost `f x` and the real `sInf` of the costs `K + f y` for
+`y > x`. The `sInf` is `0` if those costs are not bounded below; this formula by itself
+asserts neither a lower bound nor attainment. -/
 def adjustedValue (K : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   min (f x) (sInf ((fun y ↦ K + f y) '' Ioi x))
 
@@ -60,7 +62,9 @@ lemma periodCost_of_nonneg (b h : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     periodCost b h x = h * x := by
   simp [periodCost, max_eq_left (neg_nonpos.mpr hx), max_eq_right hx]
 
-/-- Expected cost after demand drawn from the distribution `μ`, starting at post-order level `y`. -/
+/-- The Bochner integral of `w ↦ f (y - w)` against `μ`, where `y` is the post-order level.
+For a probability measure and an integrable cost, this is the expected cost after demand.
+Lean's Bochner integral equals `0` when the integrand is not integrable. -/
 def expectedCost (μ : Measure ℝ) (f : ℝ → ℝ) (y : ℝ) : ℝ := ∫ w, f (y - w) ∂μ
 
 /-- Deterministic demand `w` evaluates the expected cost at the remaining stock `y - w`. -/
@@ -68,20 +72,20 @@ lemma expectedCost_dirac (w : ℝ) (f : ℝ → ℝ) (y : ℝ) :
     expectedCost (Measure.dirac w) f y = f (y - w) :=
   integral_dirac _ _
 
-/-- Cost of reaching post-order stock `y` before subtracting the current-stock term or charging
-setup: `c * y` plus the expected period and continuation costs. -/
+/-- Cost at post-order stock `y` before subtracting the current-stock term or charging setup:
+`c * y` plus the integrals, against `μ`, of the period and continuation costs after demand. -/
 def postOrderCost (μ : Measure ℝ) (b h c : ℝ) (next : ℝ → ℝ) (y : ℝ) : ℝ :=
   c * y + expectedCost μ (periodCost b h) y + expectedCost μ next y
 
-/-- The post-order cost combines the linear purchase cost, expected holding and backlog cost,
-and expected continuation cost. -/
+/-- The post-order cost combines `c * y` with the two cost integrals at level `y`. -/
 lemma postOrderCost_eq (μ : Measure ℝ) (b h c : ℝ) (next : ℝ → ℝ) (y : ℝ) :
     postOrderCost μ b h c next y =
       c * y + expectedCost μ (periodCost b h) y + expectedCost μ next y := rfl
 
-/-- Bellman value with `n` periods remaining, using the same demand law each period.
-At zero remaining periods, charge the terminal cost. With one more period remaining, minimize
-adjusted action cost over levels at least the current stock `x`, then subtract `c * x`. -/
+/-- Backward Bellman formula for `n` periods remaining, using the measure `μ` at each step.
+At zero periods it is the terminal cost. For one more period at stock `x`, apply `adjustedValue`
+to the post-order cost and subtract `c * x`. The formula is an attained minimum over levels
+`y ≥ x` under the hypotheses of `finiteHorizon_optimalSS`, not for arbitrary inputs. -/
 def value (μ : Measure ℝ) (b h K c : ℝ) (terminal : ℝ → ℝ) : ℕ → ℝ → ℝ
   | 0 => terminal
   | n + 1 => fun x ↦ adjustedValue K (postOrderCost μ b h c (value μ b h K c terminal n)) x - c * x
