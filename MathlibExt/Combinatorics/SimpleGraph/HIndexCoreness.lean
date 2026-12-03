@@ -327,9 +327,10 @@ at least $y$. The $n$-order H-indices of the vertices are given by $h^{(0)}_i$, 
 and $h^{(n+1)}_i = \mathcal H(h^{(n)}_j : j \in N(i))$, where $N(i)$ is the set of neighbours of
 $i$. For every vertex $i$, the sequence $h^{(0)}_i, h^{(1)}_i, h^{(2)}_i, \dots$ is nonincreasing
 and eventually constant, equal to the coreness $c_i$ of $i$: the largest $k$ such that $i$ lies in
-the $k$-core of $G$, the largest vertex set in which every vertex has at least $k$ neighbours.
-Moreover $c_i$ is the shell index of $i$: the least $k \ge 0$ such that repeatedly deleting, from
-the whole vertex set, the vertices with at most $k$ neighbours among those remaining deletes $i$.
+the $k$-core of $G$, the largest vertex set in which every vertex has at least $k$ neighbours in
+that set. Moreover $c_i$ is the shell index of $i$: the least $k \ge 0$ such that repeatedly
+deleting, from the whole vertex set, the vertices with at most $k$ neighbours among those remaining
+deletes $i$.
 
 Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
 Theorem 1. -/
