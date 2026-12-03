@@ -16,5 +16,5 @@ The complex is $(d+1)$-partite (coloured by type) and [$d$-dimensional](exists-f
 
 ## Sources
 
-- T. Kaufman, I. Oppenheim, "Construction of new local spectral high dimensional expanders", STOC (2018); Combinatorica 43 (2023), arXiv:1710.05304.
+- T. Kaufman, I. Oppenheim, "High dimensional expanders and coset geometries", European Journal of Combinatorics 111 (2023), 103696, <https://doi.org/10.1016/j.ejc.2023.103696>; arXiv:1710.05304v4 (Section 1.2, Section 2.2 and the proof of Proposition 2.6). An earlier version appeared as "Construction of new local spectral high dimensional expanders", STOC 2018, 773–786.
 - A. Lubotzky, "High dimensional expanders", Proceedings of the ICM (2018), arXiv:1712.02526.

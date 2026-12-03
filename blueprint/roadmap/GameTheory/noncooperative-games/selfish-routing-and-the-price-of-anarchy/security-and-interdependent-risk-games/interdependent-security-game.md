@@ -10,10 +10,10 @@ Player $i$'s payoff is minus the sum of its investment cost, $c_i$ if it invests
 
 ## Remarks
 
-Kunreuther and Heal's model (in the version presented at the NBER Insurance Project Workshop, 1 February 2002, "The 2-Agent Problem", Table 1) has identical agents: each faces a loss $L$, the probability of damage starting on its own property is $p$ if it has not invested in security and zero if it has, and, whether or not it has invested, an agent may in addition suffer contagion from another agent that has not invested, with probability the probability $p$ that the other agent suffers damage times the probability $q$ that the damage spreads; a loss is suffered at most once. Here risks, costs and losses differ between players, and $q_{ji}$ is the whole probability that $j$ transmits a disaster to $i$. Baseline wealth is left out.
+Kunreuther and Heal's model (Journal of Risk and Uncertainty 26 (2003), Section 2, "A Model of Interdependent Security", "The 2-Agent Problem" and Table 1) has identical agents: each faces a loss $L$, the probability of a loss initiated on its own property is $p$ if it has not invested in security and zero if it has, and, whether or not it has invested, an agent may in addition suffer a loss by contagion from another agent that has not invested, with probability $q$ (with $n$ agents, $q/(n-1)$ from each other agent); damages are not additive, so a loss is suffered at most once. In the version presented at the NBER Insurance Project Workshop (1 February 2002), the contagion probability is $p$ times $q$. Here risks, costs and losses differ between players, and $q_{ji}$ is the probability that $j$ transmits a disaster to $i$. Baseline wealth is left out.
 
 ## Sources
 
-- Howard Kunreuther and Geoffrey Heal, "Interdependent Security", Journal of Risk and Uncertainty, 2003.
-- Geoffrey Heal and Howard Kunreuther, "Modeling Interdependent Risks", Risk Analysis, 2007.
+- Howard Kunreuther and Geoffrey Heal, "Interdependent Security", Journal of Risk and Uncertainty 26 (2003), 231–249, Section 2 and Table 1.
 - Howard Kunreuther and Geoffrey Heal, "Interdependent Security: The Case of Identical Agents", paper presented at the National Bureau of Economic Research Insurance Project Workshop, 1 February 2002, <https://users.nber.org/~confer/2002/insw02/kunreuther.pdf>, section "The 2-Agent Problem" and Table 1.
+- Geoffrey Heal and Howard Kunreuther, "Modeling Interdependent Risks", Risk Analysis, 2007.

@@ -8,7 +8,7 @@ Let $G$ be a group and let $\ell^\infty(G,\mathbb{R})$ be the space of bounded r
 
 ## Remarks
 
-Löh (Definition 2.1.11) calls $G$ amenable when it admits a left-invariant mean, an $\mathbb{R}$-linear map $m : \ell^\infty(G, \mathbb{R}) \to \mathbb{R}$ with normalisation, positivity and left-invariance; the topology of $G$, if it has one, plays no part, every bounded function counting.
+Löh (Definition 2.1.11) calls $G$ amenable when it admits a left-invariant mean, an $\mathbb{R}$-linear map $m : \ell^\infty(G, \mathbb{R}) \to \mathbb{R}$ with normalisation, positivity and left-invariance. Here the topology of $G$, if it has one, plays no part: every bounded function counts.
 
 Löh uses the right-translation action $(g\cdot f)(h)=f(hg)$ and calls means invariant under this action left-invariant. Existence is equivalent under the two conventions ([equivalence of the conventions](nonempty-left-invariant-mean-iff.md)): if $m$ is invariant under right translation, then $f\mapsto m(f\circ\iota)$, with $\iota(x)=x^{-1}$, is left-invariant for the action used here, and conversely.
 
