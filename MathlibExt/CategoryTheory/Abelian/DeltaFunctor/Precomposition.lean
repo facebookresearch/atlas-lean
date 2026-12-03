@@ -27,7 +27,7 @@ namespace CategoryTheory.CohomologicalDeltaFunctor
 
 open CategoryTheory CategoryTheory.Limits
 
-universe vA vB vD uA uB uD
+universe vA vB vC vD uA uB uC uD
 
 variable {A : Type uA} [Category.{vA} A] [Preadditive A]
 variable {B : Type uB} [Category.{vB} B] [Preadditive B]
@@ -48,6 +48,56 @@ def precompose (R : A ⥤ B) [R.Additive]
   exactMiddle n S := T.exactMiddle n ⟨S.obj.map R, hR S.obj S.property⟩
   exactRight n S := T.exactRight n ⟨S.obj.map R, hR S.obj S.property⟩
   monoZero S := T.monoZero ⟨S.obj.map R, hR S.obj S.property⟩
+
+
+/-- The connecting map of an exact precomposition is the original connecting
+map evaluated on the canonical mapped short exact sequence. This equation
+retains the sequence object and its zero-morphism structure. -/
+@[simp]
+theorem precompose_connecting_app (R : A ⥤ B) [R.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (T : CohomologicalDeltaFunctor B D) (n : ℕ)
+    (S : ShortComplex.ShortExactSequences A) :
+    ((precompose R hR T).connecting n).app S =
+      (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S) := rfl
+
+/-- A morphism between exact precompositions commutes with the original
+connecting maps on the two mapped input sequences. All category object and
+morphism universes remain independent. -/
+theorem precompose_connecting_comm
+    {C : Type uC} [Category.{vC} C] [Preadditive C]
+    (R : A ⥤ B) [R.Additive] (F : A ⥤ C) [F.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (hF : ∀ S : ShortComplex A, S.ShortExact → (S.map F).ShortExact)
+    (T : CohomologicalDeltaFunctor B D) (U : CohomologicalDeltaFunctor C D)
+    (f : precompose R hR T ⟶ precompose F hF U)
+    (n : ℕ) (S : ShortComplex.ShortExactSequences A) :
+    (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S) ≫
+        (Hom.app f (n + 1)).app S.obj.X₁ =
+      (Hom.app f n).app S.obj.X₃ ≫
+        (U.connecting n).app ((ShortComplex.mapFunctor F hF).obj S) := by
+  have h := DeltaFunctor.System.comm f.hom n S
+  change ((precompose R hR T).connecting n).app S ≫
+      (Hom.app f (n + 1)).app S.obj.X₁ =
+    (Hom.app f n).app S.obj.X₃ ≫
+      ((precompose F hF U).connecting n).app S at h
+  dsimp only [precompose, ShortComplex.mapFunctor, ObjectProperty.lift,
+    ObjectProperty.ι, ShortComplex.π₃, Functor.comp_obj,
+    Functor.mapShortComplex, ShortComplex.map] at h ⊢
+  exact h
+
+/-- Naturality on canonical mapped short exact inputs follows from the
+original connecting natural transformation, without choosing a second
+encoding of exact sequences. -/
+theorem precompose_connecting_naturality (R : A ⥤ B) [R.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (T : CohomologicalDeltaFunctor B D) (n : ℕ)
+    {S S' : ShortComplex.ShortExactSequences A} (f : S ⟶ S') :
+    (T.T n).map (R.map f.hom.τ₃) ≫
+        (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S') =
+      (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S) ≫
+        (T.T (n + 1)).map (R.map f.hom.τ₁) :=
+  (T.connecting n).naturality ((ShortComplex.mapFunctor R hR).map f)
 
 /-- Precomposition of every degree and connector square. -/
 def precomposeFunctor (R : A ⥤ B) [R.Additive]
@@ -148,3 +198,77 @@ theorem normalizedExtension_comparison_app
     (normalizedExtension_comparison T S T' S' hT hS eT eS eT' eS' f c d m hc hd hm)
 
 end CategoryTheory.CohomologicalDeltaFunctor
+
+
+namespace CategoryTheory.HomologicalDeltaFunctor
+
+open CategoryTheory CategoryTheory.Limits
+
+universe vA vB vC vD uA uB uC uD
+
+variable {A : Type uA} [Category.{vA} A] [Preadditive A]
+variable {B : Type uB} [Category.{vB} B] [Preadditive B]
+variable {D : Type uD} [Category.{vD} D] [Preadditive D]
+
+/-- Exact precomposition of a homological δ-functor retains its lowering
+connecting maps on the canonical mapped short exact sequences. -/
+def precompose (R : A ⥤ B) [R.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (T : HomologicalDeltaFunctor B D) : HomologicalDeltaFunctor A D where
+  T n := R ⋙ T.T n
+  additive _ := inferInstance
+  connecting n :=
+    { app S := (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S)
+      naturality {_S _S'} f :=
+        (T.connecting n).naturality ((ShortComplex.mapFunctor R hR).map f) }
+  exactLeft n S := T.exactLeft n ((ShortComplex.mapFunctor R hR).obj S)
+  exactMiddle n S := T.exactMiddle n ((ShortComplex.mapFunctor R hR).obj S)
+  exactRight n S := T.exactRight n ((ShortComplex.mapFunctor R hR).obj S)
+  epiZero S := T.epiZero ((ShortComplex.mapFunctor R hR).obj S)
+
+/-- The original lowering connecting map evaluated on the mapped exact input
+is the connecting map of the exact precomposition. -/
+@[simp]
+theorem precompose_connecting_app (R : A ⥤ B) [R.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (T : HomologicalDeltaFunctor B D) (n : ℕ)
+    (S : ShortComplex.ShortExactSequences A) :
+    ((precompose R hR T).connecting n).app S =
+      (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S) := rfl
+
+/-- Morphisms of exact precompositions commute with the lowering connecting
+maps on the two canonical mapped exact inputs. -/
+theorem precompose_connecting_comm
+    {C : Type uC} [Category.{vC} C] [Preadditive C]
+    (R : A ⥤ B) [R.Additive] (F : A ⥤ C) [F.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (hF : ∀ S : ShortComplex A, S.ShortExact → (S.map F).ShortExact)
+    (T : HomologicalDeltaFunctor B D) (U : HomologicalDeltaFunctor C D)
+    (f : precompose R hR T ⟶ precompose F hF U)
+    (n : ℕ) (S : ShortComplex.ShortExactSequences A) :
+    (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S) ≫
+        (Hom.app f n).app S.obj.X₁ =
+      (Hom.app f (n + 1)).app S.obj.X₃ ≫
+        (U.connecting n).app ((ShortComplex.mapFunctor F hF).obj S) := by
+  have h := DeltaFunctor.System.comm f.hom n S
+  change ((precompose R hR T).connecting n).app S ≫
+      (Hom.app f n).app S.obj.X₁ =
+    (Hom.app f (n + 1)).app S.obj.X₃ ≫
+      ((precompose F hF U).connecting n).app S at h
+  dsimp only [precompose, ShortComplex.mapFunctor, ObjectProperty.lift,
+    ObjectProperty.ι, ShortComplex.π₃, Functor.comp_obj,
+    Functor.mapShortComplex, ShortComplex.map] at h ⊢
+  exact h
+
+/-- Naturality of the lowering connecting map on canonical mapped exact inputs. -/
+theorem precompose_connecting_naturality (R : A ⥤ B) [R.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (T : HomologicalDeltaFunctor B D) (n : ℕ)
+    {S S' : ShortComplex.ShortExactSequences A} (f : S ⟶ S') :
+    (T.T (n + 1)).map (R.map f.hom.τ₃) ≫
+        (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S') =
+      (T.connecting n).app ((ShortComplex.mapFunctor R hR).obj S) ≫
+        (T.T n).map (R.map f.hom.τ₁) :=
+  (T.connecting n).naturality ((ShortComplex.mapFunctor R hR).map f)
+
+end CategoryTheory.HomologicalDeltaFunctor
