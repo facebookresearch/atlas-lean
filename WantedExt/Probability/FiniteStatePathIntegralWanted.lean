@@ -49,6 +49,6 @@ theorem_wanted jointCDF_transport {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} 
     ∀ᵐ z ∂volume.restrict U, ∀ k, ∃ D : (ℝ × (Fin d → ℝ)) →L[ℝ] ℝ,
       HasFDerivAt (fun y ↦ jointCDF μ X v y k) D z ∧
       D (1, 0) + ∑ j, v k j * D (0, Pi.single j 1) =
-        ∑ i, jointCDF μ X v z i * Q z.1.toNNReal i k
+        jointRateFlow μ X v Q z k
 
 end ProbabilityTheory.FiniteStatePath
