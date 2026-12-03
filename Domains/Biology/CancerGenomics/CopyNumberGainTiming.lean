@@ -141,13 +141,22 @@ def stageCopies (k : Fin (K + 1)) : ℝ := ∑ j, H.toMatrix j k
 point mutations at a constant rate per copy. -/
 def weightedTime (t : Fin (K + 1) → ℝ) : ℝ := H.stageCopies ⬝ᵥ t
 
-/-- The **allele-state distribution** `q = A t / (sᵀ t)` (Eq. (7); Eqs. (4)–(5) for `5:1`): the
-probability that a randomly acquired clonal point mutation ends in allele state `j`. -/
+/-- The **allele-state distribution** `q = A t / (sᵀ t)`: the probability that a randomly
+acquired clonal point mutation ends in allele state `j`. When `sᵀ t = 0`, which no timing on the
+time simplex has (`one_le_weightedTime`), Lean's division gives `0`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eq. (7) (Eqs. (4)–(5)
+for `5:1`),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 noncomputable def stateFreq (t : Fin (K + 1) → ℝ) : ι → ℝ :=
   fun j => (H.toMatrix *ᵥ t) j / H.weightedTime t
 
-/-- The **feasible set** of the linear programs: the timings `t` with `t ≥ 0`, `1 ⬝ t = 1`
-(Eq. (9)) and `(A - q sᵀ) t = 0` (Eq. (8)). -/
+/-- The **feasible set** of the linear programs: the timings `t` with `t ≥ 0`, `1 ⬝ t = 1` and
+`(A - q sᵀ) t = 0`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eqs. (8)–(9) and the
+linear program after them,
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 def feasible (q : ι → ℝ) : Set (Fin (K + 1) → ℝ) :=
   {t | t ∈ timeSimplex K ∧ (H.toMatrix - vecMulVec q H.stageCopies) *ᵥ t = 0}
 
@@ -196,8 +205,11 @@ theorem sum_eq_one_of_balanced {q : ι → ℝ} {t : Fin (K + 1) → ℝ}
   simp only [sum_mulVec, Pi.smul_apply, smul_eq_mul, ← mul_sum] at h
   exact (mul_eq_left₀ hc).1 h.symm
 
-/-- **The model as a homogeneous linear system** (Eqs. (7)–(8)): on the time simplex,
-`q = A t / (sᵀ t)` iff `(A - q sᵀ) t = 0`. -/
+/-- **The model as a homogeneous linear system**: on the time simplex, `q = A t / (sᵀ t)` iff
+`(A - q sᵀ) t = 0`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eqs. (7)–(8),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 theorem stateFreq_eq_iff {t : Fin (K + 1) → ℝ} (ht : t ∈ timeSimplex K) (q : ι → ℝ) :
     H.stateFreq t = q ↔ (H.toMatrix - vecMulVec q H.stageCopies) *ᵥ t = 0 := by
   have hc : H.weightedTime t ≠ 0 := (one_pos.trans_le (H.one_le_weightedTime ht)).ne'
@@ -238,7 +250,7 @@ theorem mem_feasible_stateFreq {t : Fin (K + 1) → ℝ} (ht : t ∈ timeSimplex
     t ∈ H.feasible (H.stateFreq t) :=
   H.mem_feasible_iff.2 ⟨ht, rfl⟩
 
-/-- A nonempty feasible set forces `q` to be a probability vector. -/
+/-- A nonempty feasible set forces `∑_j q_j = 1`. -/
 theorem sum_eq_one_of_mem_feasible {q : ι → ℝ} {t : Fin (K + 1) → ℝ} (ht : t ∈ H.feasible q) :
     ∑ j, q j = 1 := by
   obtain ⟨hs, rfl⟩ := H.mem_feasible_iff.1 ht
@@ -250,12 +262,17 @@ section Square
 
 variable {K : ℕ} (H : HistoryMatrix (Fin (K + 1)) K)
 
-/-- The timing `(1 ⬝ A⁻¹ q)⁻¹ A⁻¹ q` that a square invertible history matrix assigns to `q`. -/
+/-- The timing `(1 ⬝ A⁻¹ q)⁻¹ A⁻¹ q` that a square invertible history matrix assigns to `q`.
+When `A` is singular (Mathlib's `A⁻¹` is then `0`) or `1 ⬝ A⁻¹ q = 0` (and `0⁻¹ = 0`), the value is
+the zero vector, which is no timing. -/
 noncomputable def identifiedTiming (q : Fin (K + 1) → ℝ) : Fin (K + 1) → ℝ :=
   (∑ k, (H.toMatrix⁻¹ *ᵥ q) k)⁻¹ • (H.toMatrix⁻¹ *ᵥ q)
 
-/-- **Eq. (6)**: for an invertible history matrix, a solution of `(A - q sᵀ) t = 0` is
-`t = c A⁻¹ q` with `c = sᵀ t`. -/
+/-- **Timing from the inverse history matrix**: for an invertible history matrix, a solution of
+`(A - q sᵀ) t = 0` is `t = c A⁻¹ q` with `c = sᵀ t`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eq. (6),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 theorem eq_weightedTime_smul_inv_mulVec (hA : IsUnit H.toMatrix.det) {q t : Fin (K + 1) → ℝ}
     (hb : (H.toMatrix - vecMulVec q H.stageCopies) *ᵥ t = 0) :
     t = H.weightedTime t • (H.toMatrix⁻¹ *ᵥ q) := by
@@ -279,8 +296,9 @@ theorem eq_of_balanced (hA : IsUnit H.toMatrix.det) {q t : Fin (K + 1) → ℝ}
   rw [identifiedTiming, ← hc]
   exact h6
 
-/-- **Identifiability** (existence): for an invertible history matrix, a probability vector `q`
-with `1 ⬝ A⁻¹ q ≠ 0` is produced by the timing `(1 ⬝ A⁻¹ q)⁻¹ A⁻¹ q`. -/
+/-- **Identifiability** (existence): for an invertible history matrix, a vector `q` with
+`∑_j q_j = 1` and `1 ⬝ A⁻¹ q ≠ 0` solves `(A - q sᵀ) t = 0`, `1 ⬝ t = 1` at the timing
+`t = (1 ⬝ A⁻¹ q)⁻¹ A⁻¹ q`. -/
 theorem balanced_identifiedTiming (hA : IsUnit H.toMatrix.det) {q : Fin (K + 1) → ℝ}
     (hq : ∑ j, q j = 1) (hS : ∑ k, (H.toMatrix⁻¹ *ᵥ q) k ≠ 0) :
     (H.toMatrix - vecMulVec q H.stageCopies) *ᵥ H.identifiedTiming q = 0 ∧
@@ -296,7 +314,7 @@ theorem balanced_identifiedTiming (hA : IsUnit H.toMatrix.det) {q : Fin (K + 1) 
     ring
   · simp only [identifiedTiming, Pi.smul_apply, smul_eq_mul, ← mul_sum, inv_mul_cancel₀ hS]
 
-/-- **Identifiability**: for an invertible history matrix and a probability vector `q` with
+/-- **Identifiability**: for an invertible history matrix and a vector `q` with `∑_j q_j = 1` and
 `1 ⬝ A⁻¹ q ≠ 0`, the timings solving `(A - q sᵀ) t = 0`, `1 ⬝ t = 1` are exactly
 `t = (1 ⬝ A⁻¹ q)⁻¹ A⁻¹ q`. -/
 theorem balanced_iff (hA : IsUnit H.toMatrix.det) {q : Fin (K + 1) → ℝ} (hq : ∑ j, q j = 1)
@@ -400,11 +418,19 @@ noncomputable def stageBound (q : ι → ℝ) (k : Fin (K + 1)) : ℝ :=
   sSup ((fun t => t k) '' H.feasible q)
 
 /-- The **lead-time bound**: the optimum of `max t_K` subject to `(A - q sᵀ) t = 0`, `1 ⬝ t = 1`,
-`t ≥ 0`. -/
+`t ≥ 0`. It is `0` when the feasible set is empty (`sSup ∅ = 0`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, the linear program after
+Eq. (9),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 noncomputable def leadBound (q : ι → ℝ) : ℝ := H.stageBound q (Fin.last K)
 
 /-- The **initiation-time bound**: the optimum of `max t₀` subject to `(A - q sᵀ) t = 0`,
-`1 ⬝ t = 1`, `t ≥ 0`. -/
+`1 ⬝ t = 1`, `t ≥ 0`. It is `0` when the feasible set is empty (`sSup ∅ = 0`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, the linear program after
+Eq. (9),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 noncomputable def initiationBound (q : ι → ℝ) : ℝ := H.stageBound q 0
 
 /-- Stage fractions of feasible timings are bounded above by `1`. -/
@@ -653,12 +679,12 @@ theorem det_gain51b : gain51b.toMatrix.det = 0 :=
 /-- The allele-state distribution `q = (5/7, 3/14, 0, 1/14)` of one to four mutant copies. -/
 noncomputable def q51 : Fin 4 → ℝ := ![5 / 7, 3 / 14, 0, 1 / 14]
 
-/-- Both `5:1` histories have stage copy numbers `2, 3, 4, 5`. -/
+/-- The balanced `5:1` history `gain51b` has stage copy numbers `2, 3, 4, 5`. -/
 theorem stageCopies_gain51b : gain51b.stageCopies = ![2, 3, 4, 5] := by
   funext k
   fin_cases k <;> norm_num [stageCopies, toMatrix, gain51b, Fin.sum_univ_succ]
 
-/-- Both `5:1` histories have stage copy numbers `2, 3, 4, 5`. -/
+/-- The nested `5:1` history `gain51a` has stage copy numbers `2, 3, 4, 5`. -/
 theorem stageCopies_gain51a : gain51a.stageCopies = ![2, 3, 4, 5] := by
   funext k
   fin_cases k <;> norm_num [stageCopies, toMatrix, gain51a, Fin.sum_univ_succ]
@@ -798,13 +824,17 @@ def readPmf (p q : ι → ℝ) (d m : ℕ) : ℝ := ∑ j, binomPmf d (p j) m * 
 /-- The **detection probability** `1 - ∑_j (1 - p_j)^d q_j`. -/
 def detectionProb (p q : ι → ℝ) (d : ℕ) : ℝ := 1 - ∑ j, (1 - p j) ^ d * q j
 
-/-- The read-count law conditioned on detection, `P(m) / (1 - ∑_j (1 - p_j)^d q_j)`. -/
+/-- The read-count law conditioned on detection, `P(m) / (1 - ∑_j (1 - p_j)^d q_j)`. When the
+detection probability is `0`, Lean's division gives `0`. -/
 noncomputable def detectedPmf (p q : ι → ℝ) (d m : ℕ) : ℝ :=
   readPmf p q d m / detectionProb p q d
 
 /-- The **detection-conditioned binomial log-likelihood** of `M` clonal mutations with `mᵢ`
 mutant reads out of `dᵢ` and read success probabilities `pᵢ j` in allele state `j`:
-`∑ᵢ log ((∑_j Binom(mᵢ; dᵢ, pᵢ_j) q_j) / (1 - ∑_j (1 - pᵢ_j)^{dᵢ} q_j))`. -/
+`∑ᵢ log ((∑_j Binom(mᵢ; dᵢ, pᵢ_j) q_j) / (1 - ∑_j (1 - pᵢ_j)^{dᵢ} q_j))`. A zero denominator
+gives the quotient `0`, and `Real.log` takes `log 0 = 0` and `log x = log (-x)` for `x < 0`; such
+terms are no log-probabilities (`detectedPmf_pos` gives conditions under which every argument is
+positive). -/
 noncomputable def detectionLogLikelihood {M : ℕ} (p : Fin M → ι → ℝ) (q : ι → ℝ)
     (d m : Fin M → ℕ) : ℝ :=
   ∑ i, Real.log ((∑ j, binomPmf (d i) (p i j) (m i) * q j) /
@@ -814,9 +844,14 @@ noncomputable def detectionLogLikelihood {M : ℕ} (p : Fin M → ι → ℝ) (q
 `0`) in a region with total and minor copy numbers `N_t : N_b`. -/
 noncomputable def alleleState (Nt Nb : ℕ) (j : Fin (Nt - Nb)) : ℝ := ((j : ℕ) + 1) / Nt
 
-/-- **Eq. (3)**: the detection-conditioned log-likelihood
+/-- **Detection-conditioned log-likelihood of allele-state read counts**:
 `∑ᵢ log ((∑_{j=1}^{N_t - N_b} Pr(mᵢ | fᵢ = a_j) q_j) / (1 - ∑_j (1 - a_j)^{dᵢ} q_j))` with
-binomial read counts of success probability `a_j = j / N_t`. -/
+binomial read counts of success probability `a_j = j / N_t`. A zero denominator gives the
+quotient `0`, and `Real.log` takes `log 0 = 0` and `log x = log (-x)` for `x < 0`; such terms are
+no log-probabilities.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eq. (3),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 noncomputable def alleleStateLogLikelihood (Nt Nb : ℕ) {M : ℕ} (q : Fin (Nt - Nb) → ℝ)
     (d m : Fin M → ℕ) : ℝ :=
   detectionLogLikelihood (fun _ => alleleState Nt Nb) q d m
@@ -841,7 +876,8 @@ theorem readPmf_nonneg {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (hq 
     (d m : ℕ) : 0 ≤ readPmf p q d m :=
   sum_nonneg fun j _ => mul_nonneg (binomPmf_nonneg (hp j).1 (hp j).2 m) (hq j)
 
-/-- **The denominator is the probability of detection**, `P(m ≥ 1) = ∑_{m = 1}^{d} P(m)`. -/
+/-- **The denominator is the probability of detection**: for `∑_j q_j = 1`,
+`1 - ∑_j (1 - p_j)^d q_j = P(m ≥ 1) = ∑_{m = 1}^{d} P(m)`. -/
 theorem detectionProb_eq_sum (p : ι → ℝ) {q : ι → ℝ} (hq : ∑ j, q j = 1) (d : ℕ) :
     detectionProb p q d = ∑ m ∈ Icc 1 d, readPmf p q d m := by
   have h := sum_readPmf p hq d
@@ -850,8 +886,8 @@ theorem detectionProb_eq_sum (p : ι → ℝ) {q : ι → ℝ} (hq : ∑ j, q j 
   rw [detectionProb]
   linarith
 
-/-- Detection has positive probability when some allele state of positive probability has
-`p_j > 0` and `d ≥ 1`. -/
+/-- For success probabilities in `[0, 1]`, `q ≥ 0` with `∑_j q_j = 1` and `d ≥ 1`, detection has
+positive probability when some allele state with `q_j > 0` has `p_j > 0`. -/
 theorem detectionProb_pos {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (hq0 : ∀ j, 0 ≤ q j)
     (hq : ∑ j, q j = 1) {d : ℕ} (hd : d ≠ 0) (h : ∃ j, 0 < q j ∧ 0 < p j) :
     0 < detectionProb p q d := by
@@ -865,30 +901,35 @@ theorem detectionProb_pos {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (
   rw [detectionProb]
   linarith
 
-/-- **The detection-conditioned law is a probability law on `{1, …, d}`**: it sums to one. -/
+/-- **The detection-conditioned law is a probability law on `{1, …, d}`**: for `∑_j q_j = 1` and
+a nonzero detection probability, it sums to one over `m = 1, …, d`. -/
 theorem sum_detectedPmf (p : ι → ℝ) {q : ι → ℝ} (hq : ∑ j, q j = 1) {d : ℕ}
     (hD : detectionProb p q d ≠ 0) : ∑ m ∈ Icc 1 d, detectedPmf p q d m = 1 := by
   simp only [detectedPmf, ← sum_div, ← detectionProb_eq_sum p hq d, div_self hD]
 
-/-- The detection-conditioned law is the conditional law of the read count given `m ≥ 1`. -/
+/-- For `∑_j q_j = 1`, the detection-conditioned law is the conditional law of the read count
+given `m ≥ 1`: `P(m) / ∑_{m' = 1}^{d} P(m')`. -/
 theorem detectedPmf_eq (p : ι → ℝ) {q : ι → ℝ} (hq : ∑ j, q j = 1) (d m : ℕ) :
     detectedPmf p q d m = readPmf p q d m / ∑ m' ∈ Icc 1 d, readPmf p q d m' := by
   rw [detectedPmf, detectionProb_eq_sum p hq d]
 
-/-- The detection-conditioned law is nonnegative. -/
+/-- For success probabilities in `[0, 1]`, `q ≥ 0` and a positive detection probability, the
+detection-conditioned law is nonnegative. -/
 theorem detectedPmf_nonneg {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (hq0 : ∀ j, 0 ≤ q j)
     {d : ℕ} (hD : 0 < detectionProb p q d) (m : ℕ) : 0 ≤ detectedPmf p q d m :=
   div_nonneg (readPmf_nonneg hp hq0 d m) hD.le
 
-/-- The detection-conditioned law is at most `1` on `{1, …, d}`. -/
+/-- For success probabilities in `[0, 1]`, `q ≥ 0` with `∑_j q_j = 1`, a positive detection
+probability and `1 ≤ m ≤ d`, the detection-conditioned law is at most `1`. -/
 theorem detectedPmf_le_one {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (hq0 : ∀ j, 0 ≤ q j)
     (hq : ∑ j, q j = 1) {d m : ℕ} (hm : m ∈ Icc 1 d) (hD : 0 < detectionProb p q d) :
     detectedPmf p q d m ≤ 1 := by
   rw [detectedPmf, div_le_one hD, detectionProb_eq_sum p hq d]
   exact single_le_sum (fun m' _ => readPmf_nonneg hp hq0 d m') hm
 
-/-- **Well-definedness**: for `m ≤ d` the conditioned law is positive when some allele state of
-positive probability has `0 < p_j < 1`, so its logarithm is not a junk value. -/
+/-- **Well-definedness**: for success probabilities in `[0, 1]`, `q ≥ 0` with `∑_j q_j = 1`,
+`d ≥ 1` and `m ≤ d`, the conditioned law is positive when some allele state with `q_j > 0` has
+`0 < p_j < 1`, so its logarithm is not a junk value. -/
 theorem detectedPmf_pos {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (hq0 : ∀ j, 0 ≤ q j)
     (hq : ∑ j, q j = 1) {d m : ℕ} (hd : d ≠ 0) (hm : m ≤ d)
     (h : ∃ j, 0 < q j ∧ 0 < p j ∧ p j < 1) : 0 < detectedPmf p q d m := by
@@ -898,8 +939,9 @@ theorem detectedPmf_pos {p q : ι → ℝ} (hp : ∀ j, p j ∈ Set.Icc 0 1) (hq
   exact sum_pos' (fun j _ => mul_nonneg (binomPmf_nonneg (hp j).1 (hp j).2 m) (hq0 j))
     ⟨j₀, mem_univ _, mul_pos (binomPmf_pos hp₀ hp₁ hm) hq₀⟩
 
-/-- Every term of the detection-conditioned log-likelihood is the logarithm of a number in
-`[0, 1]`, so the log-likelihood is at most `0`. -/
+/-- For success probabilities in `[0, 1]`, `q ≥ 0` with `∑_j q_j = 1`, read counts
+`1 ≤ mᵢ ≤ dᵢ` and positive detection probabilities, every term of the detection-conditioned
+log-likelihood is the logarithm of a number in `[0, 1]`, so the log-likelihood is at most `0`. -/
 theorem detectionLogLikelihood_nonpos {M : ℕ} {p : Fin M → ι → ℝ} {q : ι → ℝ}
     (hp : ∀ i j, p i j ∈ Set.Icc 0 1) (hq0 : ∀ j, 0 ≤ q j) (hq : ∑ j, q j = 1)
     {d m : Fin M → ℕ} (hm : ∀ i, m i ∈ Icc 1 (d i))
@@ -926,7 +968,7 @@ theorem alleleState_mem_Icc {Nt Nb : ℕ} (j : Fin (Nt - Nb)) : alleleState Nt N
   ⟨(alleleState_pos j).le, alleleState_le_one j⟩
 
 /-- With allele-state success probabilities every state can produce a mutant read, so detection
-has positive probability for every probability vector `q` and depth `d ≥ 1`. -/
+has positive probability for every `q ≥ 0` with `∑_j q_j = 1` and depth `d ≥ 1`. -/
 theorem detectionProb_alleleState_pos {Nt Nb : ℕ} {q : Fin (Nt - Nb) → ℝ} (hq0 : ∀ j, 0 ≤ q j)
     (hq : ∑ j, q j = 1) {d : ℕ} (hd : d ≠ 0) : 0 < detectionProb (alleleState Nt Nb) q d := by
   refine detectionProb_pos alleleState_mem_Icc hq0 hq hd ?_
@@ -935,14 +977,22 @@ theorem detectionProb_alleleState_pos {Nt Nb : ℕ} {q : Fin (Nt - Nb) → ℝ} 
     sum_nonpos fun j _ => not_lt.1 fun hj => (h j hj).not_gt (alleleState_pos j)
   linarith
 
-/-- **Normalization in Eq. (3)**: with allele-state success probabilities, the
-detection-conditioned law of the read count sums to one over `m = 1, …, d`. -/
+/-- **Normalization of the allele-state conditioned read law**: for `q ≥ 0` with
+`∑_j q_j = 1` and depth `d ≥ 1`, the detection-conditioned law of the read count with success
+probabilities `a_j` sums to one over `m = 1, …, d` (for `d = 0` that range is empty).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eq. (3),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 theorem sum_detectedPmf_alleleState {Nt Nb : ℕ} {q : Fin (Nt - Nb) → ℝ} (hq0 : ∀ j, 0 ≤ q j)
     (hq : ∑ j, q j = 1) {d : ℕ} (hd : d ≠ 0) :
     ∑ m ∈ Icc 1 d, detectedPmf (alleleState Nt Nb) q d m = 1 :=
   sum_detectedPmf _ hq (detectionProb_alleleState_pos hq0 hq hd).ne'
 
-/-- The Eq. (3) log-likelihood is at most `0` for read counts `1 ≤ mᵢ ≤ dᵢ`. -/
+/-- For `q ≥ 0` with `∑_j q_j = 1` and read counts `1 ≤ mᵢ ≤ dᵢ`, the detection-conditioned
+log-likelihood of allele-state read counts is at most `0`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, Eq. (3),
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). -/
 theorem alleleStateLogLikelihood_nonpos {Nt Nb M : ℕ} {q : Fin (Nt - Nb) → ℝ}
     (hq0 : ∀ j, 0 ≤ q j) (hq : ∑ j, q j = 1) {d m : Fin M → ℕ} (hm : ∀ i, m i ∈ Icc 1 (d i)) :
     alleleStateLogLikelihood Nt Nb q d m ≤ 0 :=
