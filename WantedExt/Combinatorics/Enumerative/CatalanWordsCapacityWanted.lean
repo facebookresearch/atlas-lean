@@ -38,17 +38,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-
-/-- **Capacity distribution of smooth words ending in their largest letter.** For $n, i \ge 0$,
-$s(n, i; q)$ is the polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs
-over the smooth words of length $n$ whose last letter is $i$ and all of whose letters are at most
-$i$, and $\operatorname{cap}(w)$ is the capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `s(n, i; q)`. -/
-public noncomputable def smoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsBoundedBy (wordsEndingIn (smoothWords n) i) i)
-
 /-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
 natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
 $\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
@@ -293,20 +282,6 @@ public theorem_wanted smoothMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < 
         ∑ m ∈ Finset.Icc 1 (n - i - 1),
           T ((m * i : ℕ) : ℤ) * toLaurent (smoothMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (smoothPlateauAreaDist m (i - 1)))
-
-/-- **Boundary values of the capacity distributions of smooth words.** For letters $i$, let
-$r(n, i; q)$ be the capacity distribution of the smooth words of length $n$ ending in $i$, and
-$s(n, i; q)$ that of those smooth words of length $n$ ending in $i$ whose largest letter is $i$.
-For $n \ge 1$, $r(n, n; q) = s(n, n; q) = s(n, 1; q) = 1$, and if $n \ge 2$ then
-$r(n, 1; q) = r(n - 1, 1; q) + r(n - 1, 2; q)$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 7 (`integers-2025-A5-lem-7`). -/
-public theorem_wanted smoothCapacityDist_boundary (n : ℕ) (hn : 1 ≤ n) :
-    smoothCapacityDist n n = 1 ∧ smoothMaxEndCapacityDist n n = 1 ∧
-      smoothMaxEndCapacityDist n 1 = 1 ∧
-        (2 ≤ n → smoothCapacityDist n 1 =
-          smoothCapacityDist (n - 1) 1 + smoothCapacityDist (n - 1) 2)
 
 /-- **Generating function of smooth words ending in their largest letter.** For $i \ge 1$, let
 $s(n, i; q)$ be the capacity distribution of the smooth words of length $n$ that end in $i$ and
