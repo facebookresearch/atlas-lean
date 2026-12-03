@@ -9,7 +9,8 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
@@ -25,7 +26,10 @@ row elimination over the field of eleven elements on a single integer specializa
 
 The coordinate action and existence statement are from D. Cooper's question in J. Delp,
 D. Hoffoss and J. F. Manning, *Problems in Groups, Geometry, and Three-Manifolds* (2015),
-item 2.2. Here nonconstant excludes the trivial nonzero constant polynomials.
+item 2.2 (arXiv:1512.04620), cataloged in ulamai/UnsolvedMath v1.8.0 as UM-10900007
+(`AMR-108-0007`). Cooper asks for a nonzero polynomial, but nonzero constants are invariant.
+Here the intended reading is a polynomial in the 128 complex coordinates that takes two different
+values, with invariance as equality of polynomial functions.
 -/
 
 public section
@@ -178,14 +182,29 @@ private theorem map_square {R S : Type*} [CommRing R] [CommRing S] (f : R →+* 
       simp only [map_add, map_nsmul, submatrix_apply, id_eq, hh]
   exact congrArg (fun M => M.submatrix rowNumber.symm colNumber.symm) hf
 
-/-- The determinant of the doubled slice map, with the second block obtained by adding three
-copies of the first-factor interchange to the interchange of both factors. -/
-noncomputable def factorSwapInvariant : MvPolynomial (Fin 4 × Fin 4 × Fin 8) ℂ :=
-  (square (flatten MvPolynomial.X)).det
+/-- The determinant of `[H | 3sH + tH]`, where `F[(i,j),a] = X_(i,j,a)`, `H = F ⊗ I₁₆`,
+and `sH` and `tH` read row `(k,j,i,l)` and `(k,l,i,j)`, respectively, at row `(i,j,k,l)`.
+All indices start at zero. Row `(i,j,k,l)` has number `64i + 16j + 4k + l`; column `(a,p,q)`
+has number `16a + 4p + q` in the first block and `128 + 16a + 4p + q` in the second.
+These orders fix the sign of the polynomial. -/
+@[expose] noncomputable def factorSwapInvariant : MvPolynomial (Fin 4 × Fin 4 × Fin 8) ℂ :=
+  let E := Fin 4 × Fin 4
+  let F : Matrix E (Fin 8) (MvPolynomial (Fin 4 × Fin 4 × Fin 8) ℂ) :=
+    fun u a => MvPolynomial.X (u.1, u.2, a)
+  let H := F ⊗ₖ (1 : Matrix E E _)
+  let s (r : E × E) := ((r.2.1, r.1.2), (r.1.1, r.2.2))
+  let rows : E × E ≃ Fin 256 := (finProdFinEquiv.prodCongr finProdFinEquiv).trans finProdFinEquiv
+  let half : Fin 8 × E ≃ Fin 128 :=
+    ((Equiv.refl (Fin 8)).prodCongr finProdFinEquiv).trans finProdFinEquiv
+  let cols := (half.sumCongr half).trans finSumFinEquiv
+  ((fromCols H (3 • H.submatrix s id + H.submatrix Prod.swap id)).submatrix rows.symm cols.symm).det
+
+private theorem factorSwapInvariant_eq_square :
+    factorSwapInvariant = (square (flatten MvPolynomial.X)).det := rfl
 
 private theorem eval_factorSwap (T : Fin 4 × Fin 4 × W → ℂ) :
     MvPolynomial.eval T factorSwapInvariant = (square (flatten T)).det := by
-  rw [factorSwapInvariant, RingHom.map_det]
+  rw [factorSwapInvariant_eq_square, RingHom.map_det]
   change ((square (flatten MvPolynomial.X)).map (MvPolynomial.eval T)).det = _
   rw [map_square]
   congr 2
@@ -400,16 +419,16 @@ private theorem witness_nonzero :
   rw [← det_specialization_map]
   exact Int.cast_ne_zero.mpr hz
 
-/-- The two blocks of the factor-swap determinant transform by determinant-one matrices under
-independent special-linear changes of basis in the three factors. -/
+/-- For every complex tensor `T`, every `A, B ∈ SL₄(ℂ)` and every `C ∈ SL₈(ℂ)`, the
+factor-swap polynomial has the same value at `(A ⊗ B ⊗ C) T` as at `T`. -/
 theorem factorSwapInvariant_invariant (A B : SpecialLinearGroup (Fin 4) ℂ)
     (C : SpecialLinearGroup (Fin 8) ℂ) (T : Fin 4 × Fin 4 × Fin 8 → ℂ) :
     MvPolynomial.eval (tensorAction A B C T) factorSwapInvariant =
       MvPolynomial.eval T factorSwapInvariant := by
   simpa only [eval_factorSwap] using square_det_invariant A B C T
 
-/-- The determinant vanishes at the zero tensor but is nonzero on an integer tensor with two
-nonzero entries per slice. Row elimination modulo eleven certifies the latter. -/
+/-- There are two four-by-four-by-eight complex tensors at which the factor-swap polynomial
+takes different values. -/
 theorem factorSwapInvariant_nonconstant :
     ∃ T₁ T₂, MvPolynomial.eval T₁ factorSwapInvariant ≠
       MvPolynomial.eval T₂ factorSwapInvariant := by
@@ -422,11 +441,18 @@ theorem factorSwapInvariant_nonconstant :
   rw [hs, det_zero]
   exact witness_nonzero
 
-/-- Cooper's question has a positive answer. Existence already follows from J. Bryan,
-Z. Reichstein and M. Van Raamsdonk, *Ann. Henri Poincaré* 19 (2018), Corollaries 3.2–3.3
-(arXiv:1708.01645), after M. Sato and T. Kimura, §3, Proposition 1: the semisimple group has
-dimension `15 + 15 + 63 = 93 < 128`, the dimension of the tensor space. The proof here instead
-exhibits a specific invariant, the factor-swap determinant, and certifies its nonconstancy. -/
+/--
+Resolved true: by Bryan–Reichstein–Van Raamsdonk, Corollary 3.3 (Sato–Kimura), a semisimple group
+acting on a space of larger dimension has a non-constant invariant polynomial (`ℂ[V]^G ≠ ℂ`,
+Corollary 3.2); `SL₄ × SL₄ × SL₈` has dimension `93 < 128`. Source: J. Delp, D. Hoffoss and J. F.
+Manning, Problems in Groups, Geometry, and Three-Manifolds (2015), arXiv:1512.04620, item 2.2 (D.
+Cooper); resolution: J. Bryan, Z. Reichstein and M. Van Raamsdonk, Existence of locally maximally
+entangled quantum states via geometric invariant theory, Ann. Henri Poincaré 19 (2018),
+arXiv:1708.01645 (after M. Sato and T. Kimura, Nagoya Math. J. 65 (1977), §3, Proposition 1),
+Corollary 3.3: for a representation V of a semisimple linear algebraic group G with dim V > dim G,
+P(V)//G ≠ ∅, and by Corollary 3.2 ((c) ⟺ (d)) this means ℂ[V]^G ≠ ℂ; here G = SL₄ × SL₄ × SL₈ has
+dimension 15 + 15 + 63 = 93 < 128 = dim(ℂ⁴ ⊗ ℂ⁴ ⊗ ℂ⁸), https://arxiv.org/abs/1708.01645.
+-/
 theorem nonconstantInvariantExists_holds : nonconstantInvariantExists :=
   ⟨factorSwapInvariant, factorSwapInvariant_invariant, factorSwapInvariant_nonconstant⟩
 
