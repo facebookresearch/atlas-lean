@@ -1220,5 +1220,38 @@ class SixthReview(unittest.TestCase):
                     self.assertFalse((fixture.root / "scripts/card-moves.d").exists())
 
 
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class SeventhReview(unittest.TestCase):
+    """The case of the independent review of 90bf1861 (finding 23): Autoform cannot put a file back and keeps a new copy
+    of it, as in its own test_a_file_the_undo_cannot_put_back_keeps_its_new_copy."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_23_a_copy_autoform_keeps_when_its_undo_cannot_put_the_source_back_is_rolled_back(self) -> None:
+        # As in Autoform's test: the read-back fails, and the source's old path cannot take it back, as on a full disk,
+        # so apply_move keeps the new copy and names the source in MoveError.left.
+        source = f"blueprint/roadmap/{FIRST_1}.md"
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nimport autoform_cli.annotation_writer as w\n"
+                 f"m._read_back = lambda *args, **kwargs: [{NESTED_1!r} + ': reads back otherwise']\n"
+                 "real = w.atomic_write\n"
+                 "def full_disk(path, *args, **kwargs):\n"
+                 f"    if Path(path).resolve() == Path({source!r}).resolve():\n"
+                 "        raise OSError('No space left on device')\n"
+                 "    return real(path, *args, **kwargs)\n"
+                 "w.atomic_write = full_disk")
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"autoform move could not restore roadmap/{FIRST_1}.md", result.stderr)
+        self.assertIn("kept, since", result.stderr)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+        self.assertEqual(fixture.status(), "")
+
+
 if __name__ == "__main__":
     unittest.main()
