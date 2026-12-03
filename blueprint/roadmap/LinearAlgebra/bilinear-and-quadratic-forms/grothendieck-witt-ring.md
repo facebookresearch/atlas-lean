@@ -12,6 +12,8 @@ bilinearly.
 
 ## Depends on
 
+- [Field](../../Algebra/rings-and-fields/field.md)
+
 ## Sources
 
 - Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §1, printed pp.1036–1037, definition of GW(k).
