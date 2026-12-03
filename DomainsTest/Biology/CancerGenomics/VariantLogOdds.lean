@@ -149,6 +149,80 @@ example : sensitivity 1 (by decide) 10 (Real.logb 10 100) 1 = 0 := by
   rw [sensitivity, no_pass]
   exact MathlibExt.Biology.CancerGenomics.DetectionPower.upperTail_eq_zero _ (by decide)
 
+/-! A positive quality with error probability 9/10 separates the two events at depth two. -/
+
+private def lowQuality : ℝ≥0 := ⟨-10 * Real.logb 10 (9 / 10), by
+  have h := Real.logb_neg (by norm_num : (1 : ℝ) < 10) (by norm_num : (0 : ℝ) < 9 / 10)
+    (by norm_num : (9 / 10 : ℝ) < 1)
+  linarith⟩
+
+private theorem lowQuality_error : phredErrorProb lowQuality = 9 / 10 := by
+  change (10 : ℝ) ^ (-(-10 * Real.logb 10 (9 / 10)) / 10) = 9 / 10
+  rw [show -(-10 * Real.logb 10 (9 / 10)) / 10 = Real.logb 10 (9 / 10) by ring]
+  exact Real.rpow_logb (by norm_num) (by norm_num) (by norm_num)
+
+private abbrev threshold := Real.logb 10 (5 / 4)
+private abbrev half : I := ⟨1 / 2, by constructor <;> norm_num⟩
+
+private theorem lowQuality_scores (x : Fin 3) : countLOD 2 (by decide) lowQuality x =
+    some (Real.logb 10 ((![1, 4 / 3, 1 / 9] : Fin 3 → ℝ) x) : ℝ) := by
+  let obs : Fin 2 → Fin 4 := fun i ↦ if i.val < x.val then 1 else 0
+  let s := site 2 (fun _ ↦ lowQuality)
+  have product (f : I) : likelihood s f obs = callMass s f (0 : Fin 2) (obs 0) *
+      callMass s f (1 : Fin 2) (obs 1) := Fin.prod_univ_two _
+  change tumorLOD s (countFraction 2 x (by decide) (Nat.le_of_lt_succ x.isLt)) obs = _
+  simp only [tumorLOD, logEvidence, product, callMass_eq, s, site, lowQuality_error, obs,
+    countFraction]
+  fin_cases x <;> norm_num
+
+private theorem lowQuality_passes (x : Fin 3) :
+    x ∈ passingCounts 2 (by decide) lowQuality threshold ↔ x = 1 := by
+  let ratios : Fin 3 → ℝ := ![1, 4 / 3, 1 / 9]
+  have hpass : x ∈ passingCounts 2 (by decide) lowQuality threshold ↔
+      5 / 4 ≤ ratios x := by
+    have hpos : 0 < ratios x := by fin_cases x <;> norm_num [ratios]
+    rw [← Real.logb_le_logb (by norm_num : (1 : ℝ) < 10) (by norm_num) hpos]
+    change (∃ v ∈ countLOD 2 _ lowQuality x, (threshold : EReal) ≤ v) ↔ _
+    rw [lowQuality_scores]
+    constructor
+    · rintro ⟨v, hv, h⟩
+      obtain rfl := Option.mem_some_iff.mp hv
+      exact EReal.coe_le_coe_iff.mp h
+    · intro h
+      exact ⟨_, Option.mem_some_self _, EReal.coe_le_coe_iff.mpr h⟩
+  rw [hpass]
+  fin_cases x <;> norm_num [ratios]
+
+private theorem lowQuality_cutoff : firstPassingCount 2 (by decide) lowQuality threshold = 1 := by
+  have h (x : Fin 3) : firstPassingCount 2 (by decide) lowQuality threshold ≤ x.val ↔
+      (1 : Fin 3) ≤ x := by
+    rw [firstPassingCount_le_iff]
+    change (∃ y : Fin 3, y ≤ x ∧ y ∈ passingCounts 2 _ lowQuality threshold) ↔ _
+    simp [lowQuality_passes]
+  have h₀ := (h 0).not.mpr (by decide : ¬ (1 : Fin 3) ≤ 0)
+  have h₁ := (h 1).mpr le_rfl
+  change ¬ firstPassingCount 2 _ lowQuality threshold ≤ 0 at h₀
+  change firstPassingCount 2 _ lowQuality threshold ≤ 1 at h₁
+  omega
+
+-- The actual pass probability sums only the mass of count one; the tail includes count two.
+-- Both use the same binomial law at the same true fraction and positive Phred quality.
+open scoped Classical in
+private theorem lowQuality_tail_vs_pass :
+    0 < lowQuality ∧ sensitivity 2 (by decide) lowQuality threshold half = 3 / 4 ∧
+    (∑ x : Fin 3, if x ∈ passingCounts 2 (by decide) lowQuality threshold then
+      binomPmf 2 (worstCaseAltRate half lowQuality) x else 0) = 1 / 2 := by
+  classical
+  refine ⟨?_, ?_, ?_⟩
+  · change 0 < -10 * Real.logb 10 (9 / 10)
+    exact mul_pos_of_neg_of_neg (by norm_num) (Real.logb_neg (by norm_num) (by norm_num)
+      (by norm_num))
+  · rw [sensitivity, lowQuality_cutoff]
+    norm_num [upperTail, binomPmf, worstCaseAltRate, half, lowQuality_error,
+      Finset.sum_Ico_succ_top]
+  · simp only [lowQuality_passes, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    norm_num [binomPmf, worstCaseAltRate, half, lowQuality_error]
+
 end
 
 end Domains.Biology.CancerGenomics.VariantLogOdds.Tests

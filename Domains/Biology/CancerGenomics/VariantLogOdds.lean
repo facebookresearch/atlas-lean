@@ -21,6 +21,10 @@ base-call error, each of the three other calls is equally likely. The likelihood
 of mixtures, one per independent observation, not a mixture of two whole-sample likelihoods.
 The null is the same model at zero fraction (or at a specified contamination fraction).
 
+The sensitivity formula is the probability that the alternate count is **at least the first
+passing count**. It is not in general the probability that the score **at the observed count**
+passes: larger counts need not pass. The events coincide if the passing counts form an upper set.
+
 Source: K. Cibulskis et al., *Sensitive detection of somatic point mutations in impure and
 heterogeneous cancer samples*, Nature Biotechnology 31 (2013), 213–219, Online Methods,
 “Variant detection” and “Sensitivity calculation”. <https://doi.org/10.1038/nbt.2514>
@@ -188,14 +192,20 @@ def countLOD (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (x : Fin (n + 1)) : Option ERe
   tumorLOD s (countFraction n x hn (Nat.le_of_lt_succ x.isLt))
     (fun i ↦ if i.val < x.val then 1 else 0)
 
+/-- The counts whose own plug-in LOD is defined and at least `θ`. This need not be an upper
+set in the feasible counts. -/
+def passingCounts (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ) : Set (Fin (n + 1)) :=
+  {x | ∃ v ∈ countLOD n hn q x, (θ : EReal) ≤ v}
+
 /-- Least feasible count with a defined score at least `θ`. The sentinel `n + 1` makes the
 binomial tail zero when the threshold cannot be reached. -/
 def firstPassingCount (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ) : ℕ := by
   classical
   exact Nat.find (p := fun k ↦ k = n + 1 ∨ ∃ y : Fin (n + 1), y.val = k ∧
-    ∃ v ∈ countLOD n hn q y, (θ : EReal) ≤ v) ⟨n + 1, Or.inl rfl⟩
+    y ∈ passingCounts n hn q θ) ⟨n + 1, Or.inl rfl⟩
 
-/-- Crossing by count `x ≤ n` means some feasible count at most `x` attains the threshold. -/
+/-- Reaching the first passing count means *some* count at most `x` passes, not necessarily
+that `x` itself passes. -/
 theorem firstPassingCount_le_iff (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ) (x : Fin (n + 1)) :
     firstPassingCount n hn q θ ≤ x.val ↔ ∃ y : Fin (n + 1), y ≤ x ∧
       ∃ v ∈ countLOD n hn q y, (θ : EReal) ≤ v := by
@@ -207,6 +217,14 @@ theorem firstPassingCount_le_iff (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ)
     · exact ⟨y, hk, h⟩
   · rintro ⟨y, hy, h⟩
     exact ⟨y.val, hy, Or.inr ⟨y, rfl, h⟩⟩
+
+/-- The observed count passes exactly when it reaches the cutoff **if** the passing counts
+are upward closed. This condition is not needed for the binomial tail formula itself. -/
+theorem firstPassingCount_le_iff_mem_of_isUpperSet (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ)
+    (h : IsUpperSet (passingCounts n hn q θ)) (x : Fin (n + 1)) :
+    firstPassingCount n hn q θ ≤ x.val ↔ x ∈ passingCounts n hn q θ := by
+  rw [firstPassingCount_le_iff]
+  exact ⟨fun ⟨_, hy, hp⟩ ↦ h hy hp, fun hp ↦ ⟨x, le_rfl, hp⟩⟩
 
 /-- If no feasible count reaches the threshold, the cutoff lies just above the depth. -/
 theorem firstPassingCount_of_no_pass (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ)
@@ -235,14 +253,16 @@ def worstCaseAltRate (f : I) (q : ℝ≥0) : I :=
 
 open MathlibExt.Biology.CancerGenomics.DetectionPower (upperTail)
 
-/-- Sensitivity at the true fraction `f`: the binomial upper tail, starting at the least
-passing count calibrated with the plug-in score, not with `f`. -/
+/-- Count-tail sensitivity at the true fraction `f`: the probability `P(X ≥ k)` in the
+worst-case binary model, where `k` is the first count passing the plug-in LOD threshold.
+This need not equal `P(X ∈ passingCounts)`: the observed count may exceed `k` without passing. -/
 def sensitivity (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ) (f : I) : ℝ :=
   upperTail n (worstCaseAltRate f q) (firstPassingCount n hn q θ)
 
 /-- For independent Bernoulli alternate-call indicators in the worst-case model, the
-probability of reaching the cutoff is the stated sensitivity. This includes rates zero and
-one and the case of an unattainable cutoff. -/
+probability of reaching the cutoff is the stated count-tail sensitivity. This includes rates zero
+and one and an unattainable cutoff. No monotonicity of the plug-in score, or equality with the
+probability that the observed count passes, is asserted. -/
 theorem probability_reaching_cutoff {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : ℝ) (f : I)
     (X : Fin n → Ω → ℕ) (hm : ∀ i, Measurable (X i)) (hi : iIndepFun X μ)
