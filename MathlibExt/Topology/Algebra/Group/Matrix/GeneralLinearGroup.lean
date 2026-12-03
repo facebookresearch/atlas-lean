@@ -101,7 +101,8 @@ theorem prodContinuousMulEquiv_apply_fst (g : GL ι (R × S)) :
       mapRingHom (RingHom.fst R S) g := by
   rfl
 
-/-- The second coordinate of the continuous product equivalence is the entrywise second projection. -/
+/-- The second coordinate of the continuous product equivalence is the entrywise second
+projection. -/
 @[simp]
 theorem prodContinuousMulEquiv_apply_snd (g : GL ι (R × S)) :
     (prodContinuousMulEquiv (ι := ι) (R := R) (S := S) g).2 =
