@@ -19,6 +19,7 @@ public import Mathlib.Algebra.Squarefree.Basic
 public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveTwoPower
@@ -132,17 +133,6 @@ public theorem_wanted weightedDavenport_squareSet_even_twoValuation_lowerBound (
     (hn : 2 ≤ n) (hvalEven : Even (n.factorization 2))
     (hval : 2 ≤ n.factorization 2) :
     3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Consecutive square-weighted constant of an odd prime to an odd power is at most three.**
-For every odd prime $p$ and every odd natural number $r$, the consecutive $S(p^r)$-weighted
-zero-sum constant satisfies $C_{S(p^r)} \le 3$, where $S(p^r)$ is the set of nonzero squares of
-$\mathbb{Z}/p^r\mathbb{Z}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 21. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_oddPrimePower_le_three
-    (p r : ℕ) (hp : p.Prime) (hpOdd : Odd p) (hrOdd : Odd r) :
-    weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤ 3
 
 /-- **Square-weighted constants of nonsquares with even $2$-adic valuation.** Let $n \ge 2$ be a
 natural number that is not a perfect square and whose $2$-adic valuation $v_2(n)$ is even
