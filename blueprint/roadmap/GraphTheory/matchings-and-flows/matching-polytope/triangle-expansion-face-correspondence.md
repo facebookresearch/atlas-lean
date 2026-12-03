@@ -4,13 +4,13 @@ Let $G$ be a finite loopless multigraph that has a perfect matching, with labell
 
 $$Q_T = \{y \in P(G') : y(\delta(T)) = 1\}$$
 
-is a face of $P(G')$, and the map that keeps the coordinate of every old edge and sets $y_{f_i} = x_{e_i}$ ($1 \le i \le 3$) is an affine isomorphism of $P(G)$ onto $Q_T$, whose inverse is restriction to the old edges. If $x \in P(G)$ has every coordinate equal to $1/3$, so does its image, and for every $x \in P(G)$ the isomorphism maps the minimal face at $x$ onto the minimal face at its image.
+is a face of $P(G')$, and the map that keeps the coordinate of every old edge and sets $y_{f_i} = x_{e_i}$ ($1 \le i \le 3$) is an affine isomorphism of $P(G)$ onto $Q_T$, whose inverse is restriction to the old edges. If $x \in P(G)$ has every coordinate equal to $1/3$, so does its image, and for every $x \in P(G)$ the isomorphism maps the smallest face of $P(G)$ containing $x$ onto the smallest face of $P(G')$ containing its image.
 
 ## Remarks
 
 In the source (OpenAI), a graph is finite, undirected and loopless, and parallel edges are distinguished both as coordinates and as choices in a matching (Section 1); the minimal face at $x$ is the smallest face of $P(G)$ containing $x$ (Section 1.2). The statement is Lemma 5.1, with the construction of Section 5.1, and repeated expansions from three parallel edges give a two-dimensional minimal face for every order (Section 5.2, Proposition 5.2).
 
-The source is an unrefereed preprint; an unproved Lean challenge statement (a comparator) states a variant of these results, for some labelling of the three edges (cited at 3344da59991ed94f9ba711217b29c1d760badfa6, in the openai/math repository).
+The source is an unrefereed preprint.
 
 ## Depends on
 
