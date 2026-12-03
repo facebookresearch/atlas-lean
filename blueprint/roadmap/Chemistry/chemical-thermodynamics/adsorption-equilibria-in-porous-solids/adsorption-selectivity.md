@@ -10,13 +10,13 @@ the ratio of the adsorbed loadings divided by the bulk ratio, with the totalized
 
 ## Remarks
 
-Krishna and van Baten (Eqn (1)) define the selectivity of component $i$ with respect to $j$ in an $n$-component mixture, with $q_i$ and $q_j$ the molar loadings in the adsorbed phase in equilibrium with a bulk fluid mixture of partial fugacities $f_i, f_j$ and mole fractions $y_i, y_j$ ([mole fraction](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)), writing both ratios:
+Krishna and van Baten (Eqn (1)) define the selectivity of component $i$ with respect to $j$ in an $n$-component mixture, with $q_i$ and $q_j$ the molar loadings in the adsorbed phase in equilibrium with a bulk fluid mixture of partial fugacities $f_i, f_j$ and mole fractions $y_i = f_i/f_t$, $f_t = \sum_k f_k$ ([mole fraction](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)), writing both ratios, which are therefore equal there:
 
 $$
 S^{f}_{ads,ij} = \frac{q_i/q_j}{f_i/f_j}, \qquad S^{y}_{ads,ij} = \frac{q_i/q_j}{y_i/y_j} .
 $$
 
-They are equal exactly when $f_i/f_j = y_i/y_j$ and differ otherwise ([equality of the two](adsorption-selectivity-eq-iff-bulk-ratio.md)). $S^{y}_{ads,ij} > 1$ means that $q_i/q_j$ exceeds the bulk
+For bulk mole fractions not obtained from the fugacities in this way, they are equal exactly when $f_i/f_j = y_i/y_j$ and differ otherwise ([equality of the two](adsorption-selectivity-eq-iff-bulk-ratio.md)). $S^{y}_{ads,ij} > 1$ means that $q_i/q_j$ exceeds the bulk
 composition ratio $y_i/y_j$ ([selectivity above one](one-lt-adsorption-selectivity-iff.md)), so $i$ is enriched relative to $j$ in the adsorbed phase; $S^{f}_{ads,ij} > 1$ means only that
 $q_i/q_j$ exceeds the fugacity ratio $f_i/f_j$, which need not imply that enrichment (with $y_i = y_j$, $f_i/f_j = 1/2$ and
 $q_i/q_j = 2/3$, $S^{f}_{ads,ij} = 4/3$ while $S^{y}_{ads,ij} = 2/3$; [the example](fugacity-selectivity-without-composition.md)). With three or more components, $S^{y}_{ads,ij} > 1$ also
