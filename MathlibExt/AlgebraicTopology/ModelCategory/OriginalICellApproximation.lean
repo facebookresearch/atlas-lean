@@ -9,17 +9,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.GeneratedFunctorialReplacements
-public import Mathlib.CategoryTheory.SmallObject.IsCardinalForSmallObjectArgument
 
 /-!
-# The original fixed-cardinal Q/I arrow approximation
+# Cofibrant replacement of arrows by relative I-cell complexes
 
-The construction first applies the caller's original Q and then the original
-I factor at the same cardinal and bottom. Its complete Arrow functor, both
-original comparison maps and every natural square retain the source
-algorithm. The full relative I-cell history has the original ordinal.
-No localized model, locality test, recognition, compactness or final
-approximation is supplied as an input.
+Let `d` be cofibrant generation data for a model category `C` at a regular
+cardinal `κ`, and let `Q` and `q` be the functor and counit of
+`CofibrantReplacementData.fromGeneration d`. The construction sends a map
+`f : X ⟶ Y` to the first factor `Q X ⟶ Z` of the `d.I` small-object
+factorization of `Q.map f`.
+
+The natural comparison to `f` has components `q.app X` and the second
+factor followed by `q.app Y`; both are trivial fibrations. The first factor
+is a cofibration between cofibrant objects and carries a relative
+`d.I`-cell complex indexed by `κ.ord.ToType`.
 -/
 
 @[expose] public section
@@ -37,120 +40,160 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
   {κ : Cardinal.{w}} [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
   (d : CofibrantGenerationData C κ)
 
-noncomputable abbrev originalReplacement (d : CofibrantGenerationData C κ) :
-    CofibrantReplacementData (C := C) := CofibrantReplacementData.fromGeneration d
+/-- For cofibrant generation data `d`, a functor `Arrow C ⥤ Arrow C` sending
+`f : X ⟶ Y` to the first factor `Q X ⟶ Z` of the `d.I` factorization of
+`Q.map f`, where `Q = (CofibrantReplacementData.fromGeneration d).Q`.
 
-noncomputable abbrev originalQ (d : CofibrantGenerationData C κ) : C ⥤ C :=
-  (CofibrantReplacementData.fromGeneration d).Q
-
-noncomputable abbrev originalq (d : CofibrantGenerationData C κ) : originalQ d ⟶ 𝟭 C :=
-  (CofibrantReplacementData.fromGeneration d).q
-
-noncomputable abbrev IFactor (d : CofibrantGenerationData C κ) :
-    FunctorialFactorizationData (cofibrations C) (trivialFibrations C) :=
-  d.cofibrantFactorizationData
-
-/-- The auxiliary Arrow is constructed by the actual original Q and I factories. -/
+Source: adapted from Hirschhorn, *Model Categories and Their Localizations*,
+Proposition 8.1.23(1). Here `Q.map f` is factored, then the second factor is
+composed with the replacement counit at `Y`. -/
 def cellApproximation : Arrow C ⥤ Arrow C where
-  obj p := Arrow.mk ((IFactor d).i.app ((originalQ d).mapArrow.obj p))
-  map φ := Arrow.homMk ((originalQ d).map φ.left)
-    ((IFactor d).Z.map ((originalQ d).mapArrow.map φ))
-    ((IFactor d).i.naturality ((originalQ d).mapArrow.map φ))
+  obj p := Arrow.mk (d.cofibrantFactorizationData.i.app ((CofibrantReplacementData.fromGeneration
+    d).Q.mapArrow.obj p))
+  map φ := Arrow.homMk ((CofibrantReplacementData.fromGeneration d).Q.map φ.left)
+    (d.cofibrantFactorizationData.Z.map ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.map
+      φ))
+    (d.cofibrantFactorizationData.i.naturality ((CofibrantReplacementData.fromGeneration
+      d).Q.mapArrow.map φ))
   map_id p := by
     apply Arrow.hom_ext
-    · change (originalQ d).map (𝟙 p.left) = 𝟙 _
-      exact (originalQ d).map_id p.left
-    · change (IFactor d).Z.map ((originalQ d).mapArrow.map (𝟙 p)) = 𝟙 _
-      rw [(originalQ d).mapArrow.map_id p, (IFactor d).Z.map_id]
+    · change (CofibrantReplacementData.fromGeneration d).Q.map (𝟙 p.left) = 𝟙 _
+      exact (CofibrantReplacementData.fromGeneration d).Q.map_id p.left
+    · change d.cofibrantFactorizationData.Z.map ((CofibrantReplacementData.fromGeneration
+      d).Q.mapArrow.map (𝟙 p)) = 𝟙 _
+      rw [(CofibrantReplacementData.fromGeneration d).Q.mapArrow.map_id p,
+        d.cofibrantFactorizationData.Z.map_id]
   map_comp φ ψ := by
     apply Arrow.hom_ext
-    · change (originalQ d).map (φ.left ≫ ψ.left) =
-        (originalQ d).map φ.left ≫ (originalQ d).map ψ.left
-      exact (originalQ d).map_comp φ.left ψ.left
-    · change (IFactor d).Z.map ((originalQ d).mapArrow.map (φ ≫ ψ)) =
-        (IFactor d).Z.map ((originalQ d).mapArrow.map φ) ≫
-          (IFactor d).Z.map ((originalQ d).mapArrow.map ψ)
+    · change (CofibrantReplacementData.fromGeneration d).Q.map (φ.left ≫ ψ.left) =
+        (CofibrantReplacementData.fromGeneration d).Q.map φ.left ≫
+          (CofibrantReplacementData.fromGeneration d).Q.map ψ.left
+      exact (CofibrantReplacementData.fromGeneration d).Q.map_comp φ.left ψ.left
+    · change d.cofibrantFactorizationData.Z.map ((CofibrantReplacementData.fromGeneration
+      d).Q.mapArrow.map (φ ≫ ψ)) =
+        d.cofibrantFactorizationData.Z.map ((CofibrantReplacementData.fromGeneration
+          d).Q.mapArrow.map φ) ≫
+          d.cofibrantFactorizationData.Z.map ((CofibrantReplacementData.fromGeneration
+            d).Q.mapArrow.map ψ)
       rw [Functor.map_comp, Functor.map_comp]
 
-/-- Each original source is the original generated-Q source. -/
+/-- The source of `(cellApproximation d).obj p` is the cofibrant replacement
+`(CofibrantReplacementData.fromGeneration d).Q.obj p.left`. -/
+@[simp]
 theorem cellApproximation_left (p : Arrow C) :
-    ((cellApproximation d).obj p).left = (originalQ d).obj p.left := rfl
+    ((cellApproximation d).obj p).left = (CofibrantReplacementData.fromGeneration d).Q.obj p.left :=
+      rfl
 
-/-- Each actual middle object uses the same original small-object factory. -/
+/-- With the eligibility dictionary supplied by `d`, the target of
+`(cellApproximation d).obj p` is `SmallObject.obj d.I κ (Q.map p.hom)`, where
+`Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
+@[simp]
 theorem cellApproximation_right (p : Arrow C) :
     let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-    ((cellApproximation d).obj p).right = SmallObject.obj d.I κ ((originalQ d).map p.hom) := rfl
+    ((cellApproximation d).obj p).right = SmallObject.obj d.I κ
+      ((CofibrantReplacementData.fromGeneration d).Q.map p.hom) := rfl
 
-/-- Every actual attaching inclusion is the same original I factor. -/
+/-- With the eligibility dictionary supplied by `d`, the map of
+`(cellApproximation d).obj p` is the relative `d.I`-cell inclusion
+`SmallObject.ιObj d.I κ (Q.map p.hom)`, where
+`Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
+@[simp]
 theorem cellApproximation_hom (p : Arrow C) :
     let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-    ((cellApproximation d).obj p).hom = SmallObject.ιObj d.I κ ((originalQ d).map p.hom) := rfl
+    ((cellApproximation d).obj p).hom = SmallObject.ιObj d.I κ
+      ((CofibrantReplacementData.fromGeneration d).Q.map p.hom) := rfl
 
-/-- Every source square map remains the image under the same original Q functor. -/
+/-- The source component of the image of a square `φ` under
+`cellApproximation d` is `(CofibrantReplacementData.fromGeneration d).Q.map φ.left`. -/
+@[simp]
 theorem cellApproximation_map_left {p q : Arrow C} (φ : p ⟶ q) :
-    ((cellApproximation d).map φ).left = (originalQ d).map φ.left := rfl
+    ((cellApproximation d).map φ).left = (CofibrantReplacementData.fromGeneration d).Q.map φ.left :=
+      rfl
 
-/-- Every target square map remains the original I middle-functor square map. -/
+/-- With the eligibility dictionary supplied by `d`, the target component
+of `cellApproximation d` applied to `φ` is
+`SmallObject.objMap d.I κ (Q.mapArrow.map φ)`, where
+`Q = (CofibrantReplacementData.fromGeneration d).Q`. -/
+@[simp]
 theorem cellApproximation_map_right {p q : Arrow C} (φ : p ⟶ q) :
     let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
     ((cellApproximation d).map φ).right =
-      SmallObject.objMap d.I κ ((originalQ d).mapArrow.map φ) := rfl
+      SmallObject.objMap d.I κ ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.map φ) := rfl
 
-/-- The actual whole original Arrow comparison retains both original Q counits. -/
+/-- The natural map `cellApproximation d ⟶ 𝟭 (Arrow C)`. At `f : X ⟶ Y`,
+its source component is `q.app X`; its target component is the projection
+of the factorization of `Q.map f` followed by `q.app Y`, where `Q` and `q`
+come from `CofibrantReplacementData.fromGeneration d`. -/
 def toOriginal : cellApproximation d ⟶ 𝟭 (Arrow C) where
-  app p := Arrow.homMk ((originalq d).app p.left)
-    ((IFactor d).p.app ((originalQ d).mapArrow.obj p) ≫ (originalq d).app p.right) (by
-      change (originalq d).app p.left ≫ p.hom =
-        (IFactor d).i.app ((originalQ d).mapArrow.obj p) ≫
-          ((IFactor d).p.app ((originalQ d).mapArrow.obj p) ≫ (originalq d).app p.right)
-      rw [← Category.assoc, (IFactor d).fac_app]
-      exact ((originalq d).naturality p.hom).symm)
+  app p := Arrow.homMk ((CofibrantReplacementData.fromGeneration d).q.app p.left)
+    (d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj
+      p) ≫ (CofibrantReplacementData.fromGeneration d).q.app p.right) (by
+      change (CofibrantReplacementData.fromGeneration d).q.app p.left ≫ p.hom =
+        d.cofibrantFactorizationData.i.app ((CofibrantReplacementData.fromGeneration
+          d).Q.mapArrow.obj p) ≫
+          (d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration
+            d).Q.mapArrow.obj p) ≫ (CofibrantReplacementData.fromGeneration d).q.app p.right)
+      rw [← Category.assoc, d.cofibrantFactorizationData.fac_app]
+      exact ((CofibrantReplacementData.fromGeneration d).q.naturality p.hom).symm)
   naturality p q φ := by
     apply Arrow.hom_ext
-    · exact (originalq d).naturality φ.left
-    · change (IFactor d).Z.map ((originalQ d).mapArrow.map φ) ≫
-          ((IFactor d).p.app ((originalQ d).mapArrow.obj q) ≫ (originalq d).app q.right) =
-        ((IFactor d).p.app ((originalQ d).mapArrow.obj p) ≫ (originalq d).app p.right) ≫ φ.right
-      rw [← Category.assoc, (IFactor d).p.naturality, Category.assoc]
-      change (IFactor d).p.app ((originalQ d).mapArrow.obj p) ≫
-          ((originalQ d).map φ.right ≫ (originalq d).app q.right) =
-        ((IFactor d).p.app ((originalQ d).mapArrow.obj p) ≫ (originalq d).app p.right) ≫ φ.right
-      rw [(originalq d).naturality φ.right, ← Category.assoc]
+    · exact (CofibrantReplacementData.fromGeneration d).q.naturality φ.left
+    · change d.cofibrantFactorizationData.Z.map ((CofibrantReplacementData.fromGeneration
+      d).Q.mapArrow.map φ) ≫
+          (d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration
+            d).Q.mapArrow.obj q) ≫ (CofibrantReplacementData.fromGeneration d).q.app q.right) =
+        (d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration
+          d).Q.mapArrow.obj p) ≫ (CofibrantReplacementData.fromGeneration d).q.app p.right) ≫
+          φ.right
+      rw [← Category.assoc, d.cofibrantFactorizationData.p.naturality, Category.assoc]
+      change d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration
+        d).Q.mapArrow.obj p) ≫
+          ((CofibrantReplacementData.fromGeneration d).Q.map φ.right ≫
+            (CofibrantReplacementData.fromGeneration d).q.app q.right) =
+        (d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration
+          d).Q.mapArrow.obj p) ≫ (CofibrantReplacementData.fromGeneration d).q.app p.right) ≫
+          φ.right
+      rw [(CofibrantReplacementData.fromGeneration d).q.naturality φ.right, ← Category.assoc]
       rfl
 
-/-- The entire original source comparison is precisely the original Q counit. -/
+/-- The source component of `(toOriginal d).app p` is the counit
+`(CofibrantReplacementData.fromGeneration d).q.app p.left`. -/
+@[simp]
 theorem toOriginal_left (p : Arrow C) :
-    ((toOriginal d).app p).left = (originalq d).app p.left := rfl
+    ((toOriginal d).app p).left = (CofibrantReplacementData.fromGeneration d).q.app p.left := rfl
 
-/-- The entire original target comparison retains the actual I projection and Q counit. -/
+/-- The target component of `(toOriginal d).app p` is the projection of
+`d.cofibrantFactorizationData` at `Q.mapArrow.obj p`, followed by `q.app p.right`,
+where `Q` and `q` come from `CofibrantReplacementData.fromGeneration d`. -/
+@[simp]
 theorem toOriginal_right (p : Arrow C) :
     ((toOriginal d).app p).right =
-      (IFactor d).p.app ((originalQ d).mapArrow.obj p) ≫ (originalq d).app p.right := rfl
+      d.cofibrantFactorizationData.p.app ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj
+        p) ≫ (CofibrantReplacementData.fromGeneration d).q.app p.right := rfl
 
-/-- The same original natural square recovers every original localizing map. -/
-@[reassoc]
-theorem toOriginal_square (p : Arrow C) :
-    ((toOriginal d).app p).left ≫ p.hom =
-      ((cellApproximation d).obj p).hom ≫ ((toOriginal d).app p).right :=
-  ((toOriginal d).app p).w
-
-/-- The original fixed-cardinal I-cell chain presents each same actual auxiliary map. -/
+/-- For an arrow `p`, the map of `(cellApproximation d).obj p` carries a
+relative `d.I`-cell complex indexed by `κ.ord.ToType`. -/
 def cellComplex (p : Arrow C) :
     RelativeCellComplex.{w} (fun _ : κ.ord.ToType => d.I.homFamily)
       ((cellApproximation d).obj p).hom := by
   let : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
-  exact SmallObject.relativeCellComplexιObj d.I κ ((originalQ d).map p.hom)
+  exact SmallObject.relativeCellComplexιObj d.I κ ((CofibrantReplacementData.fromGeneration d).Q.map
+    p.hom)
 
-/-- Every actual auxiliary arrow is an original base cofibration. -/
+/-- For every arrow `p`, the map of `(cellApproximation d).obj p` is a
+cofibration in the model category `C`. -/
 theorem cellApproximation_cofibration (p : Arrow C) :
     cofibrations C ((cellApproximation d).obj p).hom :=
-  (IFactor d).hi ((originalQ d).mapArrow.obj p)
+  d.cofibrantFactorizationData.hi ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj p)
 
-/-- The actual original generated-Q source is cofibrant. -/
+/-- The source of `(cellApproximation d).obj p` is cofibrant, since it is
+`(CofibrantReplacementData.fromGeneration d).Q.obj p.left`. -/
 theorem cellApproximation_source_cofibrant (p : Arrow C) :
-    IsCofibrant ((cellApproximation d).obj p).left := (originalReplacement d).q_cofibrant p.left
+    IsCofibrant ((cellApproximation d).obj p).left := (CofibrantReplacementData.fromGeneration
+      d).q_cofibrant p.left
 
-/-- The actual target is cofibrant by the same original I attaching inclusion. -/
+/-- The target of `(cellApproximation d).obj p` is cofibrant: its source is
+cofibrant and its map is a relative `d.I`-cell inclusion, hence a cofibration. -/
 theorem cellApproximation_target_cofibrant (p : Arrow C) :
     IsCofibrant ((cellApproximation d).obj p).right := by
   let _ : IsCofibrant ((cellApproximation d).obj p).left :=
@@ -159,16 +202,19 @@ theorem cellApproximation_target_cofibrant (p : Arrow C) :
     (cofibration_iff _).mpr (cellApproximation_cofibration d p)
   exact isCofibrant_of_cofibration ((cellApproximation d).obj p).hom
 
-/-- The original source comparison is a base trivial fibration. -/
+/-- The source component of `(toOriginal d).app p` is a trivial fibration
+in `C`, by the counit property of `CofibrantReplacementData.fromGeneration d`. -/
 theorem toOriginal_left_trivialFibration (p : Arrow C) :
     trivialFibrations C ((toOriginal d).app p).left :=
-  (originalReplacement d).q_trivialFibration p.left
+  (CofibrantReplacementData.fromGeneration d).q_trivialFibration p.left
 
-/-- The original target comparison is a base trivial fibration. -/
+/-- The target component of `(toOriginal d).app p` is a trivial fibration
+in `C`: it composes the second factor of `Q.map p.hom` with the replacement
+counit at `p.right`, and both maps are trivial fibrations. -/
 theorem toOriginal_right_trivialFibration (p : Arrow C) :
     trivialFibrations C ((toOriginal d).app p).right :=
   (trivialFibrations C).comp_mem _ _
-    ((IFactor d).hp ((originalQ d).mapArrow.obj p))
-    ((originalReplacement d).q_trivialFibration p.right)
+    (d.cofibrantFactorizationData.hp ((CofibrantReplacementData.fromGeneration d).Q.mapArrow.obj p))
+    ((CofibrantReplacementData.fromGeneration d).q_trivialFibration p.right)
 
 end HomotopicalAlgebra.OriginalICellApproximation
