@@ -481,6 +481,7 @@ theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
     rfl
   have hp₀ := CochainComplex.liftCycles_shift_homologyπ A u (q + 1) hn hu
     (q + a) (by omega) (q + a + 1) hn'
+  rw [← Category.assoc] at hp₀
   change (A⟦a⟧).liftCycles u (q + 1) hn hu ≫ (A⟦a⟧).homologyπ q = _ ≫ σ.inv at hp₀
   have hp := congrArg (fun t => t ≫ σ.hom) hp₀
   simp only [HomologicalComplex.liftCycles, Category.assoc,
