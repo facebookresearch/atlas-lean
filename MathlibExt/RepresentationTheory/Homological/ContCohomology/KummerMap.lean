@@ -73,16 +73,6 @@ theorem range_map_torsionByι (hm : m ∈ 𝓜) (n : ℕ) :
   rw [Functor.map_nsmul, CategoryTheory.Functor.map_id, TopModuleCat.hom_nsmul]
   exact Iff.rfl
 
-omit [LocallyCompactSpace G] [DiscreteTopology M] in
--- The map on `H⁰` induced by multiplication by `m` is multiplication by `m` on invariants.
-private lemma zeroIso_hom_map_nsmul (m : ℕ)
-    (x : (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).obj (continuousCohomology 0 M)) :
-    (ContinuousCohomology.zeroIso M).hom ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
-      (ContinuousCohomology.map (.id _) (m • 𝟙 M) 0) x) =
-      m • (ContinuousCohomology.zeroIso M).hom x :=
-  Subtype.ext (congrArg Subtype.val (ConcreteCategory.congr_hom
-    (ContinuousCohomology.map_id_comp_zeroIso_hom (m • 𝟙 M)) x))
-
 /-- The Kummer map of a discrete divisible topological representation `M` of a locally compact
 group `G` over `ℤ`, for `m ∈ 𝓜`: the map from the invariants `(TopRep.invariantsFunctor ℤ G).obj M`
 of `M` to the underlying `ℤ`-module of `continuousCohomology 1 (M.torsionBy m)` that sends an
@@ -102,6 +92,13 @@ elements of `M`. -/
 theorem ker_kummerMap (hm : m ∈ 𝓜) :
     (M.kummerMap hm).ker = m • (⊤ : AddSubgroup ((TopRep.invariantsFunctor ℤ G).obj M)) := by
   have hS := M.kummerShortComplex_contShortExact hm
+  -- The map on `H⁰` induced by multiplication by `m` is multiplication by `m` on invariants.
+  have hg (x : (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).obj (continuousCohomology 0 M)) :
+      (ContinuousCohomology.zeroIso M).hom ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+        (ContinuousCohomology.map (.id _) (m • 𝟙 M) 0) x) =
+        m • (ContinuousCohomology.zeroIso M).hom x :=
+    Subtype.ext (congrArg Subtype.val (ConcreteCategory.congr_hom
+      (ContinuousCohomology.map_id_comp_zeroIso_hom (m • 𝟙 M)) x))
   ext v
   rw [AddMonoidHom.mem_ker, AddSubgroup.mem_smul_pointwise_iff_exists]
   constructor
@@ -110,7 +107,7 @@ theorem ker_kummerMap (hm : m ∈ 𝓜) :
       (ContinuousCohomology.mapShortComplex₃_exact hS (i := 0) rfl)
       ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map (ContinuousCohomology.zeroIso M).inv v) hv
     refine ⟨(ContinuousCohomology.zeroIso M).hom x, trivial, ?_⟩
-    refine (M.zeroIso_hom_map_nsmul m x).symm.trans ?_
+    refine (hg x).symm.trans ?_
     exact (congrArg (fun z => (ContinuousCohomology.zeroIso M).hom z) hx).trans
       (Iso.inv_hom_id_apply _ _)
   · rintro ⟨w, -, rfl⟩
@@ -119,7 +116,7 @@ theorem ker_kummerMap (hm : m ∈ 𝓜) :
       ⟨_, Iso.inv_hom_id_apply _ _⟩
     have h2 : (ContinuousCohomology.zeroIso M).hom ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
         (ContinuousCohomology.map (.id _) (m • 𝟙 M) 0) y) = m • w :=
-      (M.zeroIso_hom_map_nsmul m y).trans (congrArg (m • ·) hy)
+      (hg y).trans (congrArg (m • ·) hy)
     have h3 := (Iso.hom_inv_id_apply (ContinuousCohomology.zeroIso M) _).symm.trans
       (congrArg (fun z => (ContinuousCohomology.zeroIso M).inv z) h2)
     refine (congrArg (fun z => ContinuousCohomology.δ hS 0 1 rfl z) h3.symm).trans ?_
