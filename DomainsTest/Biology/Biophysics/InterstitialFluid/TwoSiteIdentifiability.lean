@@ -58,7 +58,7 @@ private theorem effectConc_two_bolus {t : ℝ} (ht : 0 ≤ t) :
 /-- The flip-flop of item 2: the plasma profile `2 exp (-2t)` at rate `1` and the bolus at rate `2`
 give the same ISF profile. -/
 example : effectConc 1 0 bolus₂ = effectConc 2 0 bolus := by
-  obtain ⟨-, h⟩ :=
+  obtain ⟨-, h, -⟩ :=
     plasma_identifiable_from_two_isf_sites.2.1 2 1 bolus two_pos one_pos isPlasmaProfile_bolus
   convert h using 2
   funext t

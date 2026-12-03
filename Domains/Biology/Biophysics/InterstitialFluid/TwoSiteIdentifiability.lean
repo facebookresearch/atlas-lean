@@ -57,7 +57,7 @@ transforms instead.
 
 open Real Set MeasureTheory
 open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment
-  (effectConc effectConc_zero effectConc_zero_input hasDerivAt_effectConc)
+  (effectConc effectConc_nonneg effectConc_zero effectConc_zero_input hasDerivAt_effectConc)
 
 namespace Domains.Biology.Biophysics.InterstitialFluid
 
@@ -155,6 +155,51 @@ private theorem eq_effectConc_of_hasDerivAt {C : ℝ → ℝ} {S : Set ℝ} (hCP
       (by ring)) hT
   exact sub_eq_zero.mp h
 
+/- A plasma profile whose ISF profile vanishes is zero: at every `t > 0`, `0 = k C_P(t)`. -/
+private theorem eq_zero_of_effectConc_eq_zero (hk : k ≠ 0) (hCP : IsPlasmaProfile CP)
+    (h : effectConc k 0 CP = 0) : CP = 0 := by
+  have hpos : EqOn CP (fun _ => 0) (Ioi 0) := fun t ht => by
+    have hd := hasDerivAt_effectConc_of_pos (k := k) hCP ht
+    rw [h] at hd
+    have h0 := hd.unique (hasDerivAt_const t (0 : ℝ))
+    simpa [hk] using h0
+  have hnn : EqOn CP (fun _ => 0) (Ici 0) :=
+    hpos.of_subset_closure hCP.2 continuousOn_const Ioi_subset_Ici_self (closure_Ioi 0).ge
+  funext t
+  rcases lt_or_ge t 0 with ht | ht
+  · exact hCP.1 t ht
+  · exact hnn ht
+
+/- One site: for `k' > 0`, the plasma profile `(k / k') C_P + (1 - k / k') C`, where `C` is the
+ISF profile of `C_P` at rate `k`, has the ISF profile `C` at rate `k'`, since
+`k' (C_P' - C) = k (C_P - C)`; it is nonnegative when `C_P` is and `0 < k ≤ k'`. -/
+private theorem one_site_partner {k' : ℝ} (hk' : 0 < k') (hCP : IsPlasmaProfile CP) :
+    IsPlasmaProfile (fun t => k / k' * CP t + (1 - k / k') * effectConc k 0 CP t) ∧
+    effectConc k' 0 (fun t => k / k' * CP t + (1 - k / k') * effectConc k 0 CP t) =
+      effectConc k 0 CP ∧
+    (0 < k → k ≤ k' → (∀ t, 0 ≤ CP t) →
+      ∀ t, 0 ≤ k / k' * CP t + (1 - k / k') * effectConc k 0 CP t) := by
+  have hE : Continuous (effectConc k 0 CP) := continuous_effectConc hCP
+  have hk'0 : k' ≠ 0 := hk'.ne'
+  have hadm : IsPlasmaProfile (fun t => k / k' * CP t + (1 - k / k') * effectConc k 0 CP t) := by
+    refine ⟨fun t ht => ?_, ?_⟩
+    · simp only [hCP.1 t ht, effectConc_eq_zero_of_nonpos hCP ht.le, mul_zero, add_zero]
+    · exact (continuousOn_const.mul hCP.2).add (continuousOn_const.mul hE.continuousOn)
+  refine ⟨hadm, funext fun t => ?_, fun hk hkk' hnn t => ?_⟩
+  · rcases le_or_gt 0 t with ht | ht
+    · refine (eq_effectConc_of_hasDerivAt hadm countable_empty hE.continuousOn
+        (effectConc_zero k 0 CP) (fun s hs _ => ?_) ht).symm
+      refine (hasDerivAt_effectConc_of_pos hCP hs).congr_deriv ?_
+      field_simp
+      ring
+    · rw [effectConc_eq_zero_of_nonpos hadm ht.le, effectConc_eq_zero_of_nonpos hCP ht.le]
+  · have hC : 0 ≤ effectConc k 0 CP t := by
+      rcases lt_or_ge t 0 with ht | ht
+      · rw [effectConc_eq_zero_of_nonpos hCP ht.le]
+      · exact effectConc_nonneg hk le_rfl ht fun s _ => hnn s
+    exact add_nonneg (mul_nonneg (div_nonneg hk.le hk'.le) (hnn t))
+      (mul_nonneg (sub_nonneg.mpr ((div_le_one₀ hk').mpr hkk')) hC)
+
 /- The core of the two-site argument. Let `C₁, C₂` be continuous for `t ≥ 0`, vanish at `0` and
 have derivatives `d₁, d₂` at every `t > 0`, where `C₁ + u₁ d₁ = C₂ + u₂ d₂` and `a d₁ = b d₂`
 with `b ≠ 0`. Then `C₂ = (a / b) C₁` for `t ≥ 0`, and the first relation forces `C₁ = C₂` there. -/
@@ -207,9 +252,10 @@ from an output when any two distinct values give distinct outputs (`Set.InjOn`).
    has $D(0) = 0$ and has derivative $k (C_P(t) - D(t))$ at every $t > 0$ outside a countable set
    equals $C$ for $t \ge 0$.
 2. One site: for $k, k' > 0$, the profile $C_P' = \frac{k}{k'} C_P + (1 - \frac{k}{k'}) C$,
-   which is $C + C'/k'$ for $t > 0$, is a plasma profile whose ISF profile at rate $k'$ is $C$.
-   The pair $(k, C_P)$, with $k > 0$, is not uniquely identifiable from $C$, at either site, even
-   among nonnegative plasma profiles: $C_P = 0$ gives $C = 0$ at every rate.
+   which is $C + C'/k'$ for $t > 0$, is a plasma profile whose ISF profile at rate $k'$ is $C$,
+   and it is nonnegative when $C_P$ is and $k \le k'$. So the pair $(k, C_P)$, with $k > 0$, is
+   not uniquely identifiable from $C$, at either site, even among the nonnegative plasma profiles
+   whose ISF profile is not zero.
 3. Two sites: let $C_1$ and $C_2$ be the ISF profiles at rates $k_1$ and $k_2$. Among the
    parameter values $(k_1, k_2, C_P)$ with $k_1, k_2 > 0$, $k_1 \ne k_2$ and $C_1 \ne C_2$, the
    parameters are uniquely identifiable from the pair $(C_1, C_2)$: two such values that give the
@@ -232,9 +278,10 @@ theorem plasma_identifiable_from_two_isf_sites :
         ∀ t, 0 ≤ t → D t = effectConc k 0 CP t) ∧
     (∀ (k k' : ℝ) (CP : ℝ → ℝ), 0 < k → 0 < k' → IsPlasmaProfile CP →
       let CP' := fun t => k / k' * CP t + (1 - k / k') * effectConc k 0 CP t
-      IsPlasmaProfile CP' ∧ effectConc k' 0 CP' = effectConc k 0 CP) ∧
+      IsPlasmaProfile CP' ∧ effectConc k' 0 CP' = effectConc k 0 CP ∧
+        (k ≤ k' → (∀ t, 0 ≤ CP t) → ∀ t, 0 ≤ CP' t)) ∧
     ¬ InjOn (fun p : ℝ × (ℝ → ℝ) => effectConc p.1 0 p.2)
-      {p | 0 < p.1 ∧ IsPlasmaProfile p.2 ∧ ∀ t, 0 ≤ p.2 t} ∧
+      {p | 0 < p.1 ∧ IsPlasmaProfile p.2 ∧ (∀ t, 0 ≤ p.2 t) ∧ effectConc p.1 0 p.2 ≠ 0} ∧
     InjOn (fun p : ℝ × ℝ × (ℝ → ℝ) => (effectConc p.1 0 p.2.2, effectConc p.2.1 0 p.2.2))
       {p | 0 < p.1 ∧ 0 < p.2.1 ∧ IsPlasmaProfile p.2.2 ∧ p.1 ≠ p.2.1 ∧
         effectConc p.1 0 p.2.2 ≠ effectConc p.2.1 0 p.2.2} ∧
@@ -247,29 +294,23 @@ theorem plasma_identifiable_from_two_isf_sites :
     ?_, ?_, ?_, fun k₁ k₂ => ⟨funext fun t => effectConc_zero_input k₁ t,
       funext fun t => effectConc_zero_input k₂ t⟩, ?_⟩
   · -- One site: the matching plasma profile at another rate.
-    intro k k' CP _ hk' hCP CP'
-    have hE : Continuous (effectConc k 0 CP) := continuous_effectConc hCP
-    have hk'0 : k' ≠ 0 := hk'.ne'
-    have hadm : IsPlasmaProfile CP' := by
-      refine ⟨fun t ht => ?_, ?_⟩
-      · simp only [CP', hCP.1 t ht, effectConc_eq_zero_of_nonpos hCP ht.le, mul_zero, add_zero]
-      · exact (continuousOn_const.mul hCP.2).add (continuousOn_const.mul hE.continuousOn)
-    refine ⟨hadm, funext fun t => ?_⟩
-    rcases le_or_gt 0 t with ht | ht
-    · refine (eq_effectConc_of_hasDerivAt hadm countable_empty hE.continuousOn
-        (effectConc_zero k 0 CP) (fun s hs _ => ?_) ht).symm
-      refine (hasDerivAt_effectConc_of_pos hCP hs).congr_deriv ?_
-      simp only [CP']
-      field_simp
-      ring
-    · rw [effectConc_eq_zero_of_nonpos hadm ht.le, effectConc_eq_zero_of_nonpos hCP ht.le]
-  · -- One site: rates `1` and `2` with the zero plasma profile give the same output.
+    intro k k' CP hk hk' hCP
+    obtain ⟨hadm, hout, hnn⟩ := one_site_partner (k := k) hk' hCP
+    exact ⟨hadm, hout, hnn hk⟩
+  · -- One site: a nonzero step of plasma concentration at rate `1`, and its partner at rate `2`.
     intro hinj
-    have hmem : ∀ k : ℝ, 0 < k → ((k, (0 : ℝ → ℝ)) : ℝ × (ℝ → ℝ)) ∈
-        {p : ℝ × (ℝ → ℝ) | 0 < p.1 ∧ IsPlasmaProfile p.2 ∧ ∀ t, 0 ≤ p.2 t} :=
-      fun k hk => ⟨hk, ⟨fun _ _ => rfl, continuousOn_const⟩, fun _ => le_rfl⟩
-    have h := hinj (hmem 1 one_pos) (hmem 2 two_pos)
-      (funext fun t => (effectConc_zero_input 1 t).trans (effectConc_zero_input 2 t).symm)
+    have hCP₀ : IsPlasmaProfile fun t : ℝ => if t < 0 then (0 : ℝ) else 1 := by
+      refine ⟨fun t ht => ite_eq_left ht, (continuousOn_const (c := (1 : ℝ))).congr fun t ht => ?_⟩
+      exact ite_eq_right (not_lt.mpr ht)
+    have hnn₀ : ∀ t : ℝ, 0 ≤ if t < 0 then (0 : ℝ) else 1 := fun t => by
+      split_ifs <;> norm_num
+    have hne₀ : effectConc 1 0 (fun t : ℝ => if t < 0 then (0 : ℝ) else 1) ≠ 0 := fun h => by
+      have h0 := congrFun (eq_zero_of_effectConc_eq_zero one_ne_zero hCP₀ h) 0
+      norm_num at h0
+    obtain ⟨hadm, hout, hnn⟩ := one_site_partner (k := 1) two_pos hCP₀
+    have h := hinj (show ((1, _) : ℝ × (ℝ → ℝ)) ∈ _ from ⟨one_pos, hCP₀, hnn₀, hne₀⟩)
+      (show ((2, _) : ℝ × (ℝ → ℝ)) ∈ _ from
+        ⟨two_pos, hadm, hnn one_pos one_le_two hnn₀, hout.symm ▸ hne₀⟩) hout.symm
     have h12 := congrArg Prod.fst h
     norm_num at h12
   · -- Two sites: identifiability.
@@ -341,7 +382,7 @@ theorem plasma_identifiable_from_two_isf_sites :
     · rw [hCP.1 t ht, hCP'.1 t ht]
     · exact hnn ht
   · -- For `k₁ ≠ k₂`, the profiles differ exactly when the plasma profile is not zero.
-    intro k₁ k₂ CP _ _ hk hCP
+    intro k₁ k₂ CP hk₁ _ hk hCP
     constructor
     · rintro hne rfl
       exact hne ((funext fun t => effectConc_zero_input k₁ t).trans
@@ -361,12 +402,9 @@ theorem plasma_identifiable_from_two_isf_sites :
           (continuous_effectConc hCP).continuousOn (effectConc_zero k₁ 0 CP)
           (fun s hs _ => (hasDerivAt_effectConc_of_pos hCP hs).congr_deriv
             (by rw [← hCPeq s hs]; ring)) ht
-      have hpos : EqOn CP (fun _ => 0) (Ioi 0) := fun t ht => (hCPeq t ht).trans (hC0 t ht.le)
-      have hnn : EqOn CP (fun _ => 0) (Ici 0) :=
-        hpos.of_subset_closure hCP.2 continuousOn_const Ioi_subset_Ici_self (closure_Ioi 0).ge
-      funext t
+      refine eq_zero_of_effectConc_eq_zero hk₁.ne' hCP (funext fun t => ?_)
       rcases lt_or_ge t 0 with ht | ht
-      · exact hCP.1 t ht
-      · exact hnn ht
+      · exact effectConc_eq_zero_of_nonpos hCP ht.le
+      · exact hC0 t ht
 
 end Domains.Biology.Biophysics.InterstitialFluid
