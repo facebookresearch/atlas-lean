@@ -134,9 +134,12 @@ example : (liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ) = (3 : ℚ) :=
 example :
     (liftedComparison.{uObj, vHom}.app Q ≫
       (L.{uObj, vHom} ⋙ R.{uObj, vHom}).map scalarTwo).hom (1 : ℚ) = (6 : ℚ) := by
-  change (2 : ℚ) * (((liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ)) : ℚ) = (6 : ℚ)
-  rw [lifted_comparison_value.{uObj, vHom}]
-  norm_num
+  let value : ℚ := (liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ)
+  have hv : value = (3 : ℚ) := lifted_comparison_value.{uObj, vHom}
+  have h : (2 : ℚ) * value = (6 : ℚ) := by
+    rw [hv]
+    norm_num
+  exact h
 
 example : scalarTwo ≫ liftedComparison.{uObj, vHom}.app Q =
     liftedComparison.{uObj, vHom}.app Q ≫ (L.{uObj, vHom} ⋙ R.{uObj, vHom}).map scalarTwo :=
