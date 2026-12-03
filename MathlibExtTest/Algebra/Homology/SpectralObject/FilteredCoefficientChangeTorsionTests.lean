@@ -366,7 +366,8 @@ example (a : ℤ) :
 
 private abbrev adjustedBoundary (a : ℤ) : U.obj A ⟶ U.obj A :=
   U.map quotientClass ≫
-    ((((coefficientAction a).coefficientChangeSpectralObject (Fin 3)).app X).hom (-1)).app (mk₁ f₁₂) ≫
+    ((((coefficientAction a).coefficientChangeSpectralObject (Fin 3)).app X).hom (-1)).app
+      (mk₁ f₁₂) ≫
       upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
 
 private theorem adjustedBoundary_formula (a : ℤ) :
@@ -446,9 +447,6 @@ private abbrev V : AddCommGrpCat.{0} ⥤ AddCommGrpCat.{0} :=
   AddCommGrpCat.uliftFunctor.{0, 0}
 
 private instance liftedCoefficientHomology : V.PreservesHomology := by infer_instance
-
-private instance compositeCoefficientHomology : (U ⋙ V).PreservesHomology :=
-  Functor.preservesHomology_comp U V
 
 example : (U ⋙ V).PreservesHomology := by infer_instance
 
@@ -713,16 +711,19 @@ private def cutIndex (i : EInt) : Fin 3 :=
 private lemma cutIndex_monotone : Monotone cutIndex := by
   intro a b hab
   by_cases ha₀ : a ≤ (0 : EInt)
-  · simpa only [cutIndex, if_pos ha₀] using Fin.zero_le (cutIndex b)
+  · simpa only [cutIndex, ite_eq_left ha₀] using Fin.zero_le (cutIndex b)
   · have hb₀ : ¬ b ≤ (0 : EInt) := fun h => ha₀ (hab.trans h)
     by_cases ha₁ : a ≤ (1 : EInt)
     · by_cases hb₁ : b ≤ (1 : EInt)
-      · simpa only [cutIndex, if_neg ha₀, if_neg hb₀, if_pos ha₁, if_pos hb₁] using
+      · simpa only [cutIndex, ite_eq_right ha₀, ite_eq_right hb₀,
+          ite_eq_left ha₁, ite_eq_left hb₁] using
           (le_rfl : (1 : Fin 3) ≤ 1)
-      · simpa only [cutIndex, if_neg ha₀, if_neg hb₀, if_pos ha₁, if_neg hb₁] using
+      · simpa only [cutIndex, ite_eq_right ha₀, ite_eq_right hb₀,
+          ite_eq_left ha₁, ite_eq_right hb₁] using
           (by decide : (1 : Fin 3) ≤ 2)
     · have hb₁ : ¬ b ≤ (1 : EInt) := fun h => ha₁ (hab.trans h)
-      simpa only [cutIndex, if_neg ha₀, if_neg hb₀, if_neg ha₁, if_neg hb₁] using
+      simpa only [cutIndex, ite_eq_right ha₀, ite_eq_right hb₀,
+        ite_eq_right ha₁, ite_eq_right hb₁] using
         (le_rfl : (2 : Fin 3) ≤ 2)
 
 private def cutoffFunctor : EInt ⥤ Fin 3 where
@@ -781,7 +782,7 @@ example : rawEIntQuotientUnit ≠ 0 := by
 
 /-- Multiplication by two on ZMod 6 is not assumed monic: only the actual cone inclusion
 is needed for the short-exact cokernel sequence. -/
-example : (CategoryTheory.cokernelCompShortComplex φ inclusion).ShortExact :=
-  CategoryTheory.cokernelCompShortComplex_shortExact φ inclusion
+example : (Abelian.cokernelTriangleSequence φ inclusion (φ ≫ inclusion) rfl).ShortExact :=
+  Abelian.cokernelTriangleSequence_shortExact φ inclusion (φ ≫ inclusion) rfl
 
 end FilteredCoefficientChangeTorsionTests

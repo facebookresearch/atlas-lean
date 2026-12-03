@@ -44,9 +44,9 @@ namespace CategoryTheory.Abelian
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
 /-- For a commutative triangle `f ≫ g = h`, the quotient maps give
-`cokernel f → cokernel h → cokernel g`. The middle object is the cokernel of the specified
-third arrow, accommodating the equality `F.map (f ≫ g) = F.map f ≫ F.map g`.
-Preservation of composition explains that equality; it does not by itself preserve the quotient. -/
+`cokernel f → cokernel h → cokernel g`. The middle object is the cokernel of the given
+`h`, which need only equal `f ≫ g` propositionally. The interval quotient sequence uses
+this transport for the image of a diagram composite. -/
 def cokernelTriangleSequence {A B D : C} (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ D)
     (w : f ≫ g = h) : ShortComplex C :=
   ShortComplex.mk
@@ -119,7 +119,7 @@ is short exact for every composable pair. -/
 theorem intervalQuotientSequence_shortExact (F : ι ⥤ C)
     (hMono : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f))
     (S : ComposableArrows ι 2) : (intervalQuotientSequence F S).ShortExact := by
-  letI instMonoSecondInterval : Mono (F.map (S.map' 1 2)) := hMono _
+  let instMonoSecondInterval : Mono (F.map (S.map' 1 2)) := hMono _
   exact Abelian.cokernelTriangleSequence_shortExact _ _ _ _
 
 /-- A morphism of composable pairs gives the corresponding morphism between their quotient

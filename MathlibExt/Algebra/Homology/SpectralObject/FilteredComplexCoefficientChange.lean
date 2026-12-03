@@ -200,9 +200,9 @@ consequences of the original preservation hypothesis. -/
 instance _root_.CategoryTheory.Functor.preservesHomology_mapHomologicalComplex
     {J : Type*} (c : ComplexShape J) :
     (U.mapHomologicalComplex c).PreservesHomology := by
-  letI instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
+  let instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
     Functor.preservesFiniteLimits_of_preservesHomology U
-  letI instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
+  let instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
     Functor.preservesFiniteColimits_of_preservesHomology U
   infer_instance
 
@@ -389,9 +389,9 @@ theorem intervalHomologyMapFunctorIso_δ (F : ι ⥤ CochainComplex C ℤ)
         (intervalQuotientSequence_shortExact
           (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))
           (fun f => mapMonicComplexDiagram_mono U F hF f) S).δ n₀ n₁ hn := by
-  letI instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
+  let instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
     Functor.preservesFiniteLimits_of_preservesHomology U
-  letI instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
+  let instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
     Functor.preservesFiniteColimits_of_preservesHomology U
   let UF := U.mapHomologicalComplex (ComplexShape.up ℤ)
   let A := intervalQuotientSequence F S

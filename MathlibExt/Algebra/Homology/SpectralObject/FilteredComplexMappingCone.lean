@@ -310,7 +310,7 @@ private theorem intervalMappingConeHomologyIso_delta (F : ι ⥤ CochainComplex 
   have hg : (H0.shift n).map eg.inv ≫
       (intervalMappingConeHomologyIso F hF n).hom.app (mk₁ g) = ug :=
     intervalMappingConeHomologyIso_transport F hF g n
-  letI instMonoMappedSecond : Mono (F.map g) := hF g
+  let instMonoMappedSecond : Mono (F.map g) := hF g
   have hraw : H0.homologySequenceδ
       (QF.mapTriangle.obj (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g)))
       n n' hn ≫ uf = ug ≫ (ofMonicComplexDiagram F hF).δ f g n n' hn :=
@@ -326,7 +326,8 @@ private theorem intervalMappingConeHomologyIso_delta (F : ι ⥤ CochainComplex 
       (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f) =
       (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f) :=
     (Category.assoc _ _ _).symm.trans
-      ((congrArg (fun q => q ≫ (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)) hRound).trans
+      ((congrArg (fun q => q ≫ (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f))
+        hRound).trans
         (Category.id_comp _))
   have hLeft : (H0.shift n).map eg.inv ≫
       (canonicalDiagramSpectralObject F).δ f g n n' hn ≫
