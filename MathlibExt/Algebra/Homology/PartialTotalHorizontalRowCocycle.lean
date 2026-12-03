@@ -401,25 +401,8 @@ noncomputable def partialTotalHorizontalRowHomology (m q : ℕ) :
         ComplexShape.embeddingDownNat.f (m + q) =
           -((m + q : ℕ) : ℤ) by rfl)).hom
 
-/-- Regrading formula for the horizontal row homology map.
-
-The horizontal row homology map is the inverse source extension-homology isomorphism, followed
-by the shift map in cochain degrees `-(m + 1 + q)` and `-(m + q)`, followed by the target
-extension-homology isomorphism. -/
-theorem partialTotalHorizontalRowHomology_eq (m q : ℕ) :
-    B.partialTotalHorizontalRowHomology m q =
-      ((B.totalRow (m + 1)).extendHomologyIso
-        ComplexShape.embeddingDownNat (show
-          ComplexShape.embeddingDownNat.f (m + 1 + q) =
-            -((m + 1 + q : ℕ) : ℤ) by rfl)).inv ≫
-      (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
-        (B.partialTotalHorizontalRowShift m)
-        (-((m + 1 + q : ℕ) : ℤ)) (-((m + q : ℕ) : ℤ)) (by omega) ≫
-      ((B.totalRow m).extendHomologyIso
-        ComplexShape.embeddingDownNat (show
-          ComplexShape.embeddingDownNat.f (m + q) =
-            -((m + q : ℕ) : ℤ) by rfl)).hom :=
-  rfl
+/-- Compatibility name for the generated horizontal-row homology equation. -/
+alias partialTotalHorizontalRowHomology_eq := partialTotalHorizontalRowHomology.eq_def
 
 end Homology
 

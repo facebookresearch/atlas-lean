@@ -80,7 +80,7 @@ theorem partialTotalSpectralObject_isZero_i₀_le
   have hneg := B.isZero_partialTotalSpectralObjectHObj_of_neg
     ((core).deg (p, q) + 1) ((p : ℤ) - (r + 1)) ((p : ℤ) - r)
     (by omega) (by omega) (by omega)
-  convert hneg using 1; subsingleton
+  exact hneg
 
 /-- Outer-right interval vanishing when a page arrow has no source.
 
