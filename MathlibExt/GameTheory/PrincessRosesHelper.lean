@@ -89,9 +89,14 @@ public theorem mem_princessRosesHelperMoves {x y z x' y' z' : ℕ} :
   · rintro ⟨h₁, h₂, h₃, h₄, h₅, hm⟩
     exact ⟨x - x', y - y', z - z', ⟨hm, by omega⟩, by omega⟩
 
-/-- **Legal successors from an ordered P&R Helper position.** For `x ≤ y ≤ z`, the legality of
-an individual decrement is determined by positivity of `x` and the strict gaps `x < y` and
-`y < z`. The successor uses ordinary natural-number subtraction. -/
+/-- **Options of a sorted P&R Helper position.** For natural numbers $x \le y \le z$, the
+options of the P&R Helper position $[x, y, z]$ are exactly $[x - 1, y - 1, z - 1]$ and
+$[x - 1, y, z]$ when $x > 0$; $[x - 1, y - 2, z - 1]$ when $0 < x < y$;
+$[x - 1, y - 1, z - 2]$ when $x > 0$ and $y < z$; $[x, y - 1, z]$ and $[x, y - 1, z - 1]$
+when $x < y$; and $[x, y, z - 1]$ when $y < z$.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Section 3.1. -/
 public theorem mem_princessRosesHelperMoves_of_le {x y z x' y' z' : ℕ}
     (hxy : x ≤ y) (hyz : y ≤ z) :
     (x', y', z') ∈ princessRosesHelperMoves (x, y, z) ↔
