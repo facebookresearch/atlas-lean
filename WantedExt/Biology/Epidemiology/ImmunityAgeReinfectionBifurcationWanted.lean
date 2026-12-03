@@ -46,18 +46,19 @@ namespace WantedExt.Biology.Epidemiology.ImmunityAgeReinfectionBifurcationWanted
 
 open Domains.Biology.Epidemiology.ImmunityAgeReinfection
 
--- Not stated: the source's numerical observations (§3), such as the saddle-node bifurcations on
--- the bifurcating branches and the bistability they produce, which the theorem does not imply.
+-- Not stated: the case `a = 0`, which the source leaves aside, and its numerical observations
+-- (§3), such as the saddle-node bifurcations on the bifurcating branches and the bistability they
+-- produce, which the theorem does not imply.
 
 /-- **Backward and forward bifurcation from waning immunity** (Jing, Xue and Yang 2024,
 Theorem 1.1). Assume the source's standing hypotheses (`Params.Admissible`: positive rates,
 `0 < ρ ≤ 1`, `θ, ε ∈ (0, 1]`, and a reinfection profile `β_{r0}` increasing on `[0, ∞)` with
 values in `(0, 1]`) and a positive critical reinfection scale `β̄*` (`Params.criticalBeta`, at
-which `R₀ = 1`). Then the disease-free equilibrium undergoes a transcritical bifurcation at
-`β̄ = β̄*` (`Params.HasTranscriticalBifurcation`): if the coefficient `a` of eq. (3)
-(`Params.bifurcationCoefficient`) is positive, along a branch of negative slope, so that it is
-backward and the endemic equilibria near the disease-free equilibrium have `R₀ < 1`; if `a < 0`,
-along a branch of positive slope, so that it is forward and those equilibria have `R₀ > 1`. -/
+which `R₀ = 1`). If the coefficient `a` of eq. (3) (`Params.bifurcationCoefficient`) is positive,
+the disease-free equilibrium undergoes at `β̄ = β̄*` a transcritical bifurcation
+(`Params.HasTranscriticalBifurcation`) along a branch of negative slope: it is backward, and the
+endemic equilibria near the disease-free equilibrium have `R₀ < 1`. If `a < 0`, it undergoes one
+along a branch of positive slope: it is forward, and those equilibria have `R₀ > 1`. -/
 theorem_wanted transcritical_bifurcation_criticalBeta (p : Params) (hp : p.Admissible)
     (hβ : 0 < p.criticalBeta) :
     (0 < p.bifurcationCoefficient → ∃ slope < 0, p.HasTranscriticalBifurcation slope) ∧
