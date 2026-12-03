@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointGaloisInvariants
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointsDiscreteDivisible
 public import MathlibExt.FieldTheory.Galois.AbsoluteGaloisGroupTopology
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.DeltaNaturality
+public import MathlibExt.RepresentationTheory.Homological.ContCohomology.KummerMap
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSequence
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.ZeroIsoNaturality
 
@@ -75,10 +76,12 @@ private noncomputable def kummerShortComplexHom (m : ℕ) :
     (TopRep.hom_ext rfl)
 
 /-- Let `W` be an elliptic curve over a field `K` such that `Field.absoluteGaloisGroup K` is
-locally compact, and let `m ≠ 0`. Then the connecting map of the generic Kummer sequence of the
-discrete divisible representation `W.galoisPoints`, followed by the map on cohomology induced by
-the isomorphism `W.galoisPointsTorsionByIso m` of the generic `m`-torsion with the `m`-torsion
-points, is the connecting map of the Kummer sequence of `W`. -/
+locally compact, and let `m ≠ 0`. Then in every degree, for natural numbers `i` and `j = i + 1`,
+the connecting map `Hⁱ(G_K, W(AlgebraicClosure K)) → Hʲ(G_K, W.galoisPoints.torsionBy m)` of the
+generic Kummer sequence of the discrete divisible representation `W.galoisPoints`, followed by the
+map on `Hʲ` induced by the isomorphism `W.galoisPointsTorsionByIso m` of the generic `m`-torsion
+with the `m`-torsion points, is the connecting map `Hⁱ(G_K, W(AlgebraicClosure K)) → Hʲ(G_K, W[m])`
+of the Kummer sequence of `W`. -/
 theorem δ_galoisPoints_comp_map_galoisPointsTorsionByIso_hom
     [LocallyCompactSpace (Field.absoluteGaloisGroup K)] [W.IsElliptic] (hm : m ≠ 0)
     (i j : ℕ) (hij : i + 1 = j) :
@@ -96,26 +99,10 @@ theorem δ_galoisPoints_comp_map_galoisPointsTorsionByIso_hom
   exact (congrArg (· ≫ ContinuousCohomology.δ (W.kummer_contShortExact hm) i j hij) e).trans
     (Category.id_comp _)
 
-variable [DecidableEq K]
+variable [DecidableEq K] [PerfectField K]
 
--- The base change of points from `K` to the algebraic closure is injective.
-private lemma baseChange_injective :
-    Function.Injective (Affine.Point.baseChange (W' := W.toAffine) K (AlgebraicClosure K)) :=
-  Affine.Point.map_injective (Algebra.ofId K (AlgebraicClosure K))
-
-variable [PerfectField K]
-
--- An invariant point over the algebraic closure is the base change of a point over `K`.
-private lemma exists_baseChange_eq (v : W.galoisPoints.ρ.invariants) :
-    ∃ Q : (W.toAffine⁄K).Point, Affine.Point.baseChange K (AlgebraicClosure K) Q = v.1 := by
-  have hv : v.1 ∈ MulAction.fixedPoints (AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K)
-      (W.toAffine⁄(AlgebraicClosure K)).Point :=
-    fun σ => (ContRepresentation.mem_invariants _).1 v.2 σ
-  rw [← Affine.Point.range_baseChange_eq_fixedPoints] at hv
-  exact hv
-
-/-- The points of the Weierstrass curve `W` over the perfect field `K` are the invariant points of
-`W.galoisPoints`: the additive equivalence from the points of `W` over `K` to the invariants of the
+/-- The additive equivalence, for a perfect field `K`, from the group of nonsingular points
+(including the point at infinity) of the Weierstrass curve `W` over `K` to the invariants of the
 representation `W.galoisPoints` of `Field.absoluteGaloisGroup K` that sends a point `P` to its base
 change `Point.baseChange K (AlgebraicClosure K) P`. -/
 noncomputable def pointsAddEquivInvariants :
@@ -135,6 +122,16 @@ noncomputable def pointsAddEquivInvariants :
         rw [← Affine.Point.range_baseChange_eq_fixedPoints] at hv
         obtain ⟨Q, hQ⟩ := hv
         exact ⟨Q, Subtype.ext hQ⟩⟩
+
+-- The base change of points from `K` to the algebraic closure is injective.
+private lemma baseChange_injective :
+    Function.Injective (Affine.Point.baseChange (W' := W.toAffine) K (AlgebraicClosure K)) :=
+  fun _ _ h => W.pointsAddEquivInvariants.injective (Subtype.ext h)
+
+-- An invariant point over the algebraic closure is the base change of a point over `K`.
+private lemma exists_baseChange_eq (v : W.galoisPoints.ρ.invariants) :
+    ∃ Q : (W.toAffine⁄K).Point, Affine.Point.baseChange K (AlgebraicClosure K) Q = v.1 :=
+  (W.pointsAddEquivInvariants.surjective v).imp fun _ h => congrArg Subtype.val h
 
 variable [W.IsElliptic]
 
