@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveTwoPower
 public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
@@ -80,16 +81,6 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
     omega
   · simp
 
-
-/-- **Consecutive square-weighted constant of an even power of two is at most four.** For every
-even natural number $r \ne 0$, the consecutive $S(2^r)$-weighted zero-sum constant satisfies
-$C_{S(2^r)} \le 4$, where $S(2^r)$ is the set of nonzero squares of $\mathbb{Z}/2^r\mathbb{Z}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 15. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_twoPower_le_four (r : ℕ)
-    (hr0 : r ≠ 0) (hrEven : Even r) :
-    weightedConsecutiveConstant (2 ^ r) (squareSet (2 ^ r)) ≤ 4
 
 /-- **Square-weighted constants of even squares.** Let $n \ge 2$ be an even perfect square and let
 $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport
