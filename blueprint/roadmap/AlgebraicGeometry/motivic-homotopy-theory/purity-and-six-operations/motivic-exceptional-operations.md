@@ -19,3 +19,14 @@ pullback.
 ## Sources
 
 - Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.1 and §2.1.2(2)–(3).
+
+## Expansion
+
+Construct extension by zero for open immersions and proper direct image with its
+base-change comparison. For a separated finite-type morphism, use compactifications
+to form the compact-support functor and prove independence of compactification by
+the common-refinement and gluing arguments. Establish coherent composition and
+colimit preservation, obtain the right adjoint, and prove the proper and open
+comparisons. These constructions must apply to the stated quasi-compact
+quasi-separated schemes. The cited §2.1.1–2 summarizes the resulting formalism;
+it does not supply these construction prerequisites.

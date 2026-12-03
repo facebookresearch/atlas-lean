@@ -14,8 +14,8 @@ The operator and the form need not be bounded. The density and closedness hypoth
 
 - [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md)
 - [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
-- [The nonnegative self-adjoint square root](nonnegative-self-adjoint-square-root.md)
-- [Self-adjointness of real measurable spectral integrals](unbounded-real-borel-calculus.md)
+- [The nonnegative self-adjoint square root](unbounded-spectral-theory/nonnegative-self-adjoint-square-root.md)
+- [Self-adjointness of real measurable spectral integrals](unbounded-spectral-theory/unbounded-real-borel-calculus.md)
 
 ## Proof depends on
 

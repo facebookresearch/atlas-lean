@@ -29,3 +29,18 @@ for the fundamental square; this replaces the characteristic-zero resolution arg
 
 - Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic,” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 1.1(1)–(2); §§3–4 proof outline.
 - Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 3.49, characteristic-zero comparison only.
+
+## Expansion
+
+Construct the generated motivic operation algebra, its admissible basis, and its
+dual presentation using the geometric reduced powers. This requires the classical
+admissible spanning theorem, the lens-space power action, the Milnor triangular
+pairing, and the generated classical dual presentation, together with their ordinary
+cohomology and Eilenberg–MacLane-spectrum prerequisites.
+
+The subsequent classification of all bistable operations also needs the
+finite-coefficient motivic-to-étale comparison, split-Tate Eilenberg–MacLane motives,
+and the positive-characteristic fundamental-square and ell-dh-descent arguments.
+Hoyois–Kelly–Østvær §3.3, Lemma 3.5 explicitly uses Voevodsky's 2011 Theorem 6.17.
+Place this full classification after that comparison and the norm-residue induction;
+the induction uses the independently generated operations.

@@ -12,7 +12,7 @@ Use asymptotic rather than exact algebra laws; the individual maps φ_t need not
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

@@ -12,7 +12,7 @@ Use exact rather than semisplit exact localization. Bunke excludes the
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Stable Infinity Category](../../../../../Topology/not-yet-classified/stable-infinity-category-models/stable-infinity-category.md)
 - [Ind-completion of a small infinity-category](../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/ind-completion.md)
 - [Presentable infinity-category](../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/presentable-infinity-category.md)

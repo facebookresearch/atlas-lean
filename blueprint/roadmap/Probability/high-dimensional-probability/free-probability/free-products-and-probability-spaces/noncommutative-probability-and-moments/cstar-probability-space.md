@@ -12,7 +12,7 @@ variables.
 ## Depends on
 
 - [Noncommutative probability spaces](noncommutative-probability-space.md)
-- [C*-algebra, not necessarily with an identity element](../../../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../../Analysis/operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

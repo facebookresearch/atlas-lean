@@ -4,7 +4,10 @@ For a quasi-compact quasi-separated scheme $S$, give $\mathrm{Sm}^{\mathrm{fp}}_
 
 ## Construction
 
-Use the generalized source topology, with coherent/finitely-presented refinement. On the finite-presentation site its sheaves are precisely the Nisnevich-excisive presheaves. The classical field-lifting pretopology agrees in the noetherian finite-dimension setting; it is not used to define the topology on arbitrary qcqs bases. The existing residue-field-lifting predicate records the classical covering-family convention under that noetherian finite-dimension hypothesis.
+The finite-presentation Nisnevich-square topology is coherent. Its sheaves are
+precisely the Nisnevich-excisive presheaves. On a noetherian base of finite Krull
+dimension, the étale residue-field-lifting covering families generate the same
+topology.
 
 ## Depends on
 

@@ -11,7 +11,7 @@ automatically contractive by the C*-homomorphism norm theorem.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Real and complex Hilbert spaces](../../hilbert-spaces/hilbert-space.md)
 - [Bounded linear operators between normed spaces](../../operator-theory/bounded-operators/norms-and-operator-topologies/bounded-linear-operator.md)
 

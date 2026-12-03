@@ -29,3 +29,5 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Tensor triangulated categories](tensor-triangulated-categories/README.md)
 
 - [Unbounded injective complexes](unbounded-injective-complexes/README.md)
+
+- [Hochschild and cyclic homology](hochschild-and-cyclic-homology/README.md)

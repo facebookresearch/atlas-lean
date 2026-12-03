@@ -14,7 +14,7 @@ norm-continuous on compact operators.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../../../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../../../../Analysis/operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [The classical degree-three KU twist](../../classical-and-differential-twists/classical-ku-degree-three-twist.md)
 - [Compact End](../../../../../../../Analysis/not-yet-classified/compact/compact-end.md)
 

@@ -15,7 +15,7 @@ equivalently it is finite for some sufficiently large cutoff.
 
 ## Proof depends on
 
-- [The nonnegative self-adjoint square root](../../../../../operator-theory/spectral-theory/nonnegative-self-adjoint-square-root.md)
+- [The nonnegative self-adjoint square root](../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/nonnegative-self-adjoint-square-root.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ sequence, with the source’s S normalization.
 ## Depends on
 
 - [Cyclic cochains](cyclic-cochain-complex.md)
-- [Coefficient Hochschild cohomology](../../../../../CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cohomology.md)
+- [Coefficient Hochschild cohomology](../../../../../CategoryTheory/homological-algebra/hochschild-and-cyclic-homology/bar-resolutions-and-comparisons/hochschild-cohomology.md)
 
 ## Sources
 

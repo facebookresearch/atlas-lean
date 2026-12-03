@@ -13,7 +13,7 @@ convention is fixed explicitly.
 ## Depends on
 
 - [The ordinary Kasparov category](../universal-properties/kk-category.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

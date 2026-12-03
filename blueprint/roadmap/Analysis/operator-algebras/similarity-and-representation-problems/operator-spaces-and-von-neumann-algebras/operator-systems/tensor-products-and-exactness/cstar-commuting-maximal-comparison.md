@@ -17,7 +17,7 @@ two-C*-algebra completion clause uses the existing maximal C*-order comparison.
 
 - [Commuting operator-system tensor product](commuting-tensor-product.md)
 - [Maximal operator-system tensor product](maximal-tensor-product.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Maximal C*-tensor products](../../../../operator-k-theory/tensor-products-and-nuclearity/maximal-cstar-tensor-product.md)
 
 ## Proof depends on

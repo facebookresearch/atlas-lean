@@ -13,7 +13,7 @@ sigma-unitality and separability conditions remain explicit.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Grading of a multiplier algebra](../../../../../not-yet-classified/multiplier/multiplier.md)
 - [Grading of a nonunital C*-algebra](../../../../../not-yet-classified/grading/cstar-grading.md)
 

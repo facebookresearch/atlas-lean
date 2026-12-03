@@ -19,7 +19,7 @@ normalized linear loops to idempotent loops by holomorphic functional calculus, 
 ## Proof depends on
 
 - [K1 and suspended K0](../unitaries-and-k-one/k1-suspension-comparison.md)
-- [Holomorphic functional calculus in a unital Banach algebra](../cstar-algebra-structure/functional-calculus/holomorphic-functional-calculus.md)
+- [Holomorphic functional calculus in a unital Banach algebra](../../cstar-algebra-structure/functional-calculus/holomorphic-functional-calculus.md)
 
 ## Sources
 

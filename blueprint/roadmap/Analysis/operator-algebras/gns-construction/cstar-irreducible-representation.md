@@ -12,7 +12,7 @@ Definition with the retained nonzero convention. The source identifies invariant
 - [Real and complex Hilbert spaces](../../hilbert-spaces/hilbert-space.md)
 - [Closed invariant subspaces of bounded operators](../../operator-theory/bounded-operators/norms-and-operator-topologies/closed-invariant-subspace.md)
 - [Closed submodule of a module equipped with a topology](../../../Topology/topological-modules/closed-linear-subspace.md)
-- [C*-algebra, not necessarily with an identity element](../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

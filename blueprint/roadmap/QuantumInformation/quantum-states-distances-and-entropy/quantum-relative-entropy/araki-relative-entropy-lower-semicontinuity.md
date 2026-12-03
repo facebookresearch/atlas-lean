@@ -18,7 +18,7 @@ logarithmic tail using the first-moment identity; finally take the truncation li
 - [Natural-cone and predual norm bounds](../../../Analysis/operator-algebras/similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/modular-theory/tomita-modular-operators/standard-forms-and-natural-cones/natural-cone-predual-norm-bound.md)
 - [Balanced weights on two-by-two matrices](../../../Analysis/operator-algebras/similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/modular-theory/weights-and-gns-constructions/balanced-weight.md)
 - [The relative modular cone-vector identity](../../../Analysis/operator-algebras/similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/modular-theory/tomita-modular-operators/standard-forms-and-natural-cones/relative-modular-cone-vector-identity.md)
-- [Self-adjointness of real measurable spectral integrals](../../../Analysis/operator-theory/spectral-theory/unbounded-real-borel-calculus.md)
+- [Self-adjointness of real measurable spectral integrals](../../../Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-real-borel-calculus.md)
 
 ## Sources
 

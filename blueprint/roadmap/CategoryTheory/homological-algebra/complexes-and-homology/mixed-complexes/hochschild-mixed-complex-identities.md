@@ -15,7 +15,7 @@ faces give bB+Bb=0.
 
 ## Proof depends on
 
-- [Normalization preserves Hochschild homology](../normalized-hochschild-comparison.md)
+- [Normalization preserves Hochschild homology](../../hochschild-and-cyclic-homology/bar-resolutions-and-comparisons/normalized-hochschild-comparison.md)
 
 ## Sources
 

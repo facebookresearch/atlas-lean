@@ -4,7 +4,7 @@ For a quasi-compact quasi-separated scheme $S$, let $\mathcal H_\infty(S)$ be th
 
 ## Construction
 
-Localize jointly at the finite-presentation Nisnevich-square maps and affine-line projections. Equivalently use the source Nisnevich sheafification and affine-line singular construction with their required transfinite iteration. The result uses ordinary sheaves of spaces on the corrected general-base site.
+Localize jointly at the finite-presentation Nisnevich-square maps and affine-line projections. Equivalently use the source Nisnevich sheafification and affine-line singular construction with their required transfinite iteration. The result consists of ordinary Nisnevich sheaves of spaces that are affine-line invariant.
 
 ## Depends on
 

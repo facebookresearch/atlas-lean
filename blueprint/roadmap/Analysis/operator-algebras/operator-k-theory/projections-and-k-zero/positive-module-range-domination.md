@@ -17,7 +17,7 @@ R_epsilon=I−epsilon R_epsilon converges strongly to I, proving dense range of 
 
 ## Proof depends on
 
-- [Continuous functional calculus for a normal element](../cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../../cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 
 ## Sources
 

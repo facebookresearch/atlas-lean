@@ -13,7 +13,7 @@ specified q_s model.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Spatial C*-tensor products](../../../tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
 
 ## Sources

@@ -10,7 +10,7 @@ The signed cyclic condition is preserved by b. Its degree-zero cocycles are trac
 
 ## Depends on
 
-- [Coefficient Hochschild cochains](../../../../../CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cochain-complex.md)
+- [Coefficient Hochschild cochains](../../../../../CategoryTheory/homological-algebra/hochschild-and-cyclic-homology/bar-resolutions-and-comparisons/hochschild-cochain-complex.md)
 
 ## Sources
 

@@ -15,7 +15,7 @@ unit-norm formula proves the norm equality.
 
 - [Concrete operator system](../../../../completely-positive-maps/concrete-operator-system.md)
 - [Completely positive map between operator systems](../../../../completely-positive-maps/completely-positive-map.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Proof depends on
 

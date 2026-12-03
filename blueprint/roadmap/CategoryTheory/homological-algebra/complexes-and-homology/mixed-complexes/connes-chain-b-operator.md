@@ -11,7 +11,7 @@ operator.
 
 ## Depends on
 
-- [Normalized Hochschild chains](../normalized-hochschild-chain-complex.md)
+- [Normalized Hochschild chains](../../hochschild-and-cyclic-homology/bar-resolutions-and-comparisons/normalized-hochschild-chain-complex.md)
 
 ## Sources
 
