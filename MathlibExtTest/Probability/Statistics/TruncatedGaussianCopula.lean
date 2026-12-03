@@ -8,7 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.Statistics.TruncatedGaussianCopula
 import MathlibExt.Probability.Statistics.TruncatedGaussianCopulaFit
+import MathlibExt.Probability.Distributions.GaussianCdf
+import Mathlib.Probability.Distributions.Gaussian.Fernique
+
 open ProbabilityTheory ProbabilityTheory.TruncatedGaussianCopula MeasureTheory
 
 noncomputable section
@@ -43,6 +47,100 @@ example : sigmaA (1/2) 0 1 = 0 ∧ sigmaB (1/2) 0 1 = 1/2 ∧
   norm_num [sigmaA, sigmaB]
 
 example (a : ℝ) : bridge a (-2) 0 = 0 := bridge_zero _ _
+
+-- A nonzero-correlation oracle, using only Gaussian marginals and covariance.
+-- At r = 1 the last two A coordinates are opposites: its lower orthant is null.
+-- In B the first two coordinates agree, as do the last two. At cutoffs -1 the
+-- remaining two half-spaces have masses Φ(1) and 1/2, whose sum exceeds one.
+private abbrev E₄ := EuclideanSpace ℝ (Fin 4)
+private abbrev coord (i : Fin 4) (z : E₄) : ℝ := z i
+
+private lemma standard_coord {S : Matrix (Fin 4) (Fin 4) ℝ} (hS : S.PosSemidef)
+    (i : Fin 4) (hd : S i i = 1) :
+    HasLaw (coord i) (gaussianReal 0 1) (multivariateGaussian 0 S) := by
+  simpa [coord, hd] using (measurePreserving_eval_multivariateGaussian (μ := 0) hS (i := i)).hasLaw
+
+-- Perfect (anti)correlation makes the appropriate coordinate difference (sum) identically
+-- zero almost surely, by its variance and its mean. Parameterize the sign by a Boolean so
+-- the same moment calculation applies in both orthants.
+private lemma coord_perfect {S : Matrix (Fin 4) (Fin 4) ℝ} (hS : S.PosSemidef)
+    (i j : Fin 4) (hi : S i i = 1) (hj : S j j = 1) (same : Bool)
+    (hij : S i j = if same then 1 else -1) :
+    ∀ᵐ z ∂multivariateGaussian 0 S, coord i z = if same then coord j z else -coord j z := by
+  have li := standard_coord hS i hi
+  have lj := standard_coord hS j hj
+  have mi := li.memLp IsGaussian.memLp_two_id
+  have mj := lj.memLp IsGaussian.memLp_two_id
+  have ei : ∫ z, coord i z ∂multivariateGaussian 0 S = 0 :=
+    li.integral_eq.trans integral_id_gaussianReal
+  have ej : ∫ z, coord j z ∂multivariateGaussian 0 S = 0 :=
+    lj.integral_eq.trans integral_id_gaussianReal
+  have vi := (variance_eval_multivariateGaussian (μ := 0) hS i).trans hi
+  have vj := (variance_eval_multivariateGaussian (μ := 0) hS j).trans hj
+  have cij := (covariance_eval_multivariateGaussian (μ := 0) hS i j).trans hij
+  cases same
+  · have hv : variance (fun z => coord i z + coord j z) (multivariateGaussian 0 S) = 0 := by
+      rw [variance_fun_add mi mj, vi, vj, cij]; norm_num
+    have he := ae_eq_integral_of_variance_eq_zero (mi.add mj) hv
+    filter_upwards [he] with z hz
+    change coord i z + coord j z = ∫ w, coord i w + coord j w ∂multivariateGaussian 0 S at hz
+    rw [integral_add (mi.integrable (by norm_num)) (mj.integrable (by norm_num)), ei, ej] at hz
+    simpa using eq_neg_of_add_eq_zero_left (by simpa using hz)
+  · have hv : variance (fun z => coord i z - coord j z) (multivariateGaussian 0 S) = 0 := by
+      rw [variance_fun_sub mi mj, vi, vj, cij]; norm_num
+    have he := ae_eq_integral_of_variance_eq_zero (mi.sub mj) hv
+    filter_upwards [he] with z hz
+    change coord i z - coord j z = ∫ w, coord i w - coord j w ∂multivariateGaussian 0 S at hz
+    rw [integral_sub (mi.integrable (by norm_num)) (mj.integrable (by norm_num)), ei, ej] at hz
+    simpa using sub_eq_zero.mp (by simpa using hz)
+
+namespace MathlibExtTest.TruncatedGaussianCopula
+
+/-- A sign-sensitive regression for the actual bridge, not for its deferred identification
+with population tau. With unit correlation and latent cutoffs `-1`, `B` has positive mass
+and `A` has zero mass. -/
+public theorem bridge_negative_cutoffs_pos : 0 < bridge (-1) (-1) 1 := by
+  obtain ⟨ha, hb⟩ := bridge_matrices_posSemidef (r := 1) (by constructor <;> norm_num)
+  have ha23 := coord_perfect ha 2 3 (by rfl) (by rfl) false (by norm_num [sigmaA])
+  have hb01 := coord_perfect hb 0 1 (by rfl) (by rfl) true (by rfl)
+  have hb23 := coord_perfect hb 2 3 (by rfl) (by rfl) true (by rfl)
+  have a0 : thresholdCdf (sigmaA 1) (-1) (-1) = 0 := by
+    have := nullSingletonClass_gaussianReal (μ := (0 : ℝ)) (v := 1) one_ne_zero
+    have hz := (standard_coord ha 2 rfl).measure_eq (p := fun z => z = 0)
+      (measurableSet_singleton 0)
+    apply (measureReal_eq_zero_iff).2
+    apply measure_mono_null_ae _ (hz.trans (measure_singleton 0))
+    filter_upwards [ha23] with z he
+    rintro ⟨_, _, h₂, h₃⟩
+    change z 2 = -z 3 at he
+    change z 2 = 0
+    linarith
+  let μ := multivariateGaussian 0 (sigmaB 1)
+  let L := {z : E₄ | z 0 ≤ 1}
+  let H := {z : E₄ | z 2 ≤ 0}
+  have hL : μ.real L = cdf (gaussianReal 0 1) 1 := by
+    rw [cdf_eq_real]; exact (standard_coord hb 0 rfl).measureReal_eq measurableSet_Iic
+  have hH : μ.real H = 1 / 2 := by
+    rw [← cdf_gaussianReal_zero, cdf_eq_real]
+    exact (standard_coord hb 2 rfl).measureReal_eq measurableSet_Iic
+  have hbCDF : thresholdCdf (sigmaB 1) (-1) (-1) = μ.real (L ∩ H) := by
+    apply measureReal_congr
+    filter_upwards [hb01, hb23] with z he₁ he₂
+    change z 0 = z 1 at he₁
+    change z 2 = z 3 at he₂
+    simp [L, H, he₁, he₂]
+  have hh : MeasurableSet H := measurableSet_le (by fun_prop) measurable_const
+  have hu := measureReal_union_add_inter (μ := μ) (s := L) hh
+  have hu1 : μ.real (L ∪ H) ≤ 1 := by
+    simpa only [probReal_univ] using (measureReal_mono (μ := μ) (Set.subset_univ (L ∪ H)))
+  have hs := strictMono_cdf_gaussianReal 0 (v := 1) one_ne_zero (by norm_num : (0 : ℝ) < 1)
+  rw [cdf_gaussianReal_zero] at hs
+  rw [bridge, a0, hbCDF]
+  linarith
+
+#print axioms bridge_negative_cutoffs_pos
+
+end MathlibExtTest.TruncatedGaussianCopula
 
 -- Endpoint zero fractions do not silently become the finite threshold zero.
 example : thresholdEstimate ![(0 : ℝ), 0] = none ∧ thresholdEstimate ![(1 : ℝ), 2] = none := by

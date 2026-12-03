@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 G. Yoon, I. Gaynanova and C. L. Müller, *Microbial Networks in SPRING*, Frontiers in Genetics
 10:516 (2019), §2.1, Theorem 1 and Remark 1, doi:10.3389/fgene.2019.00516. See also
 G. Yoon, R. J. Carroll and I. Gaynanova, *Sparse semiparametric canonical correlation analysis
-for data of mixed types*, Biometrika 107 (2020), §3.1, Theorems 1, 4–5,
+for data of mixed types*, Biometrika 107 (2020), §2.2, Theorem 1, and §3.1, Theorems 4–5,
 doi:10.1093/biomet/asaa007. The latter specifies `-1 < r < 1` for strict increase. The observed law
 and its population tau-a are defined independently of the Gaussian CDF expression. Together
 with `mean_sampleTau`, the population statement gives the expectation of the sample statistic
