@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/WordProblemSolvableShared.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b15b0acc8dfa2f8b35ac6223b01770496ef0b7f95cb5b30bcdcdb6b4b5a67eee", "rationale": "Moved unchanged from WantedExt/GroupTheory/WordProblemSolvableShared.lean so the proved Kuznetsov theorem can use the same definition. The declaration name, type, and body are unchanged. Also: House the ATLAS-authored primitive-recursiveness theorem for free-group word reduction alongside the shared definition, without changing that definition."}
+    {"path": "MathlibExt/GroupTheory/WordProblemSolvableShared.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "4944d2e7bcaf3c224a1644009bdb3108a4fa98ad627e3f9d83e21208406eb2e6", "rationale": "Moved unchanged from WantedExt/GroupTheory/WordProblemSolvableShared.lean so the proved Kuznetsov theorem can use the same definition. The declaration name, type, and body are unchanged. Also: House the ATLAS-authored primitive-recursiveness theorem for free-group word reduction alongside the shared definition, without changing that definition. Also: Share ATLAS-authored signed words and computable generator substitution with the order, torsion and power problems, without changing the word-problem predicate."}
   ]
 }

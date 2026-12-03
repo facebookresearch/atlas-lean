@@ -19,6 +19,7 @@ import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
 set_option autoImplicit false
@@ -32,7 +33,9 @@ identities over the pairs expresses the product of the differences as a monomial
 the product of all `2 * l` consecutive generating functions. Comparing coefficients,
 identified with the composition sums `compProdSum`, gives the even convolution identity for
 `l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold specialization of orders 2, 3, 4 and 5
-has an explicit linear expression in the four sequences for `n ≥ 5`.
+has an explicit linear expression in the four sequences for `n ≥ 5`. For
+`m ≥ 1` and `n ≥ 2 * m + 2`, the four-consecutive-step case is written as a sum
+over the index of the second difference.
 
 ## References
 
@@ -43,6 +46,12 @@ convolution is Theorem 35, equation (38) (p. 21); the four-fold convolution is T
 denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
 equation (36), with $m = 2$.
 <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=20>.
+
+The four-consecutive-step identity is Theorem 34 (p. 21); it uses $k_4$ for the
+fourth factor, as in Theorem 35, equation (38). The two differences have orders
+$(m+3,m+2)$ and $(m+1,m)$; the last line of the printed generating-function
+calculation repeats the latter difference. Its proof specializes `compProdSum_even`
+and uses `coeff_compProdSum_diff` and `coeff_X_pow_mul_fibStepGF`.
 -/
 
 @[expose] public section
@@ -265,16 +274,36 @@ private lemma prod_diff_eq (l m : ℕ) :
     rw [hLHS, hRHS, ih, diff_single, shift_succ, pow_add]
     ring
 
+private lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    (compProdSum g n : ℚ) = coeff n (∏ j, PowerSeries.mk (fun k => (g j k : ℚ))) := by
+  unfold compProdSum
+  push_cast
+  exact (coeff_prod_mk_aux r (fun j k => (g j k : ℚ)) n n le_rfl).symm
+
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
 the product of their generating functions. -/
 lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) := by
-  have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
-  unfold compProdSum fibStepGF at ⊢
-  push_cast at ⊢
-  exact h.symm
+  rw [cast_compProdSum_eq_coeff_prod]
+  refine congrArg (coeff t) (Finset.prod_congr rfl ?_)
+  intro j _
+  ext k
+  simpa only [coeff_mk, pow_zero, one_mul, Nat.sub_zero] using
+    (coeff_X_pow_mul_fibStepGF (s j) 0 k).symm
+
+/-- **Splitting off the first part of a composition.** The composition-product sum for a tuple
+with head sequence `a` and tail `g` sums `a k` times the composition-product sum for `g` at
+`n - k`, over `0 ≤ k ≤ n`. -/
+lemma compProdSum_cons {r : ℕ} (a : ℕ → ℤ) (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    compProdSum (Fin.cons (α := fun _ => ℕ → ℤ) a g) n =
+      ∑ k ∈ Finset.range (n + 1), a k * compProdSum g (n - k) := by
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  rw [cast_compProdSum_eq_coeff_prod, Fin.prod_univ_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [cast_compProdSum_eq_coeff_prod, Fin.cons_zero, Fin.cons_succ, coeff_mk]
 
 private lemma coeff_compProdSum_diff (l m t : ℕ) :
     ((compProdSum (fun (j : Fin l) k =>
@@ -392,5 +421,45 @@ theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
   push_cast
   rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
   exact h
+
+/-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
+Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
+$(k_1, k_2, k_3, k_4) \in \mathbb{N}^4$ with $k_1 + k_2 + k_3 + k_4 = N$. For all natural numbers
+$m \ge 1$ and $n \ge 2m + 2$,
+$$
+\sum_{K(4, n - 2m - 2)} F^{(m)}_{k_1} F^{(m+1)}_{k_2} F^{(m+2)}_{k_3} F^{(m+3)}_{k_4} =
+\sum_{j=0}^{n} \left(F^{(m+3)}_j - F^{(m+2)}_j\right) \left(F^{(m+1)}_{n-j} - F^{(m)}_{n-j}\right).
+$$
+
+The paper prints the index of the last factor on the left as $k_3$; it is corrected to $k_4$
+here.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 34. -/
+theorem compProdSum_four_consecutive (m n : ℕ)
+    (hm : 1 ≤ m) (hn : 2 * m + 2 ≤ n) :
+    compProdSum (fun i k => ![fibStep m, fibStep (m + 1),
+        fibStep (m + 2), fibStep (m + 3)] i k) (n - 2 * m - 2) =
+      ∑ j ∈ Finset.range (n + 1),
+        (fibStep (m + 3) j - fibStep (m + 2) j) *
+          (fibStep (m + 1) (n - j) - fibStep m (n - j)) := by
+  have hshift : 2 * (m + 2 - 1) = 2 * m + 2 := by omega
+  have h := compProdSum_even 2 m n (by decide) hm (by rwa [hshift])
+  have hseq : (fun (i : Fin 4) k => fibStep (m + i.val) k) =
+      (fun i k => ![fibStep m, fibStep (m + 1), fibStep (m + 2), fibStep (m + 3)] i k) := by
+    funext i k
+    fin_cases i <;> rfl
+  rw [hseq, hshift, ← Nat.sub_sub] at h
+  rw [h]
+  have hcoeff (s t : ℕ) : coeff t (fibStepGF s) = (fibStep s t : ℚ) := by
+    simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF s 0 t
+  apply Int.cast_injective (α := ℚ)
+  rw [coeff_compProdSum_diff, Fin.prod_univ_two]
+  change coeff n ((fibStepGF (m + 1) - fibStepGF m) *
+    (fibStepGF (m + 3) - fibStepGF (m + 2))) = _
+  rw [mul_comm]
+  push_cast
+  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub, hcoeff]
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
