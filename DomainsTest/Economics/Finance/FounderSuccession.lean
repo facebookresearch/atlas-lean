@@ -45,6 +45,12 @@ example : ¬ FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) (some 0)
     (1 / 2) (1 / 5) (1 / 8) (143 / 16) := by
   rw [founderSuccessionOutcome_some_iff] <;> norm_num [mem_Icc, min_def]
 
+-- At α = m = 0, diversion pays the manager 2. A transfer of −1/2 leaves 3/2 ≥ c,
+-- so the offer is feasible, and the founder receives 17/2 entirely as fair sale proceeds.
+example : FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) (some (-(1 / 20)))
+    0 (1 / 5) 0 (17 / 2) := by
+  rw [founderSuccessionOutcome_some_iff] <;> norm_num [mem_Icc, min_def]
+
 -- The 1/20 cap binds, the manager keeps no private benefits, and the founder's welfare is
 -- 9 less the 1/20 monitoring cost. The family's amenity is not added.
 example : FounderSuccessionOutcome 6 10 2 1 40 (1 / 20) (some (1 / 10))
