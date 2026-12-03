@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.PellInverseClosedForm
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.RealSqrt
@@ -96,5 +97,90 @@ example :
         Real.log (2 + Real.sqrt 3)⌋ : ℤ) := by
   have h := ((pell_solutions_in_rotated_square_explicit isFundamental 3).2 (by norm_num)).2
   simpa [fundamental] using h
+
+-- The inner floor is essential: at 2.99 the two formulas round to different exponents.
+private theorem cutoff_299 :
+    let C := Real.log (2 * Real.sqrt 3 / (1 + Real.sqrt 3))
+    let L := Real.log (2 + Real.sqrt 3)
+    ⌊(Real.log (⌊(299 / 100 : ℝ)⌋ : ℝ) + C) / L⌋ = (0 : ℤ) ∧
+      ⌊(Real.log (299 / 100) + C) / L⌋ = (1 : ℤ) := by
+  intro C L
+  let r := Real.sqrt 3
+  let q := 2 * r / (1 + r)
+  let E := 2 + r
+  have hr₀ : 0 < r := Real.sqrt_pos.mpr (by norm_num)
+  have hr₂ : r ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hrl : 17 / 10 < r := by nlinarith [sq_nonneg (r - 17 / 10)]
+  have hru : r < 2 := by nlinarith [sq_nonneg (r - 2)]
+  have hd : 0 < 1 + r := by positivity
+  have hq : 0 < q := div_pos (by positivity) hd
+  have hE : 1 < E := by dsimp [E]; linarith
+  have hlog (x : ℝ) (hx : 0 < x) : (Real.log x + C) / L = Real.logb E (x * q) := by
+    change (Real.log x + Real.log q) / Real.log E = _
+    rw [← Real.log_mul hx.ne' hq.ne', Real.log_div_log]
+  have hmul (x : ℝ) : x * q = (x * (2 * r)) / (1 + r) := (mul_div_assoc _ _ _).symm
+  refine ⟨?_, ?_⟩
+  · have hinner : ⌊(299 / 100 : ℝ)⌋ = (2 : ℤ) := by
+      apply Int.floor_eq_iff.mpr
+      norm_num
+    rw [hinner, Int.cast_ofNat, hlog 2 (by norm_num)]
+    apply Int.floor_eq_iff.mpr
+    simp only [Int.cast_zero, zero_add]
+    constructor
+    · apply Real.logb_nonneg hE
+      rw [hmul, le_div_iff₀ hd]
+      linarith
+    · apply (Real.logb_lt_iff_lt_rpow hE (by positivity)).2
+      rw [Real.rpow_one, hmul, div_lt_iff₀ hd]
+      dsimp only [E]
+      nlinarith
+  · rw [hlog (299 / 100) (by norm_num)]
+    apply Int.floor_eq_iff.mpr
+    simp only [Int.cast_one]
+    constructor
+    · apply (Real.le_logb_iff_rpow_le hE (by positivity)).2
+      rw [Real.rpow_one, hmul, le_div_iff₀ hd]
+      dsimp only [E]
+      nlinarith
+    · apply (Real.logb_lt_iff_lt_rpow hE (by positivity)).2
+      rw [show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast,
+        hmul, div_lt_iff₀ hd]
+      have hE₂ : E ^ 2 = 7 + 4 * r := by dsimp only [E]; nlinarith
+      rw [hE₂]
+      nlinarith
+
+-- Independently exhaust the integer box [-2, 2]² below the first positive threshold.
+example :
+    let Q : Set (ℤ × ℤ) := {p | p.1 ^ 2 - 3 * p.2 ^ 2 = 1 ∧
+      ((|p.1| + |p.2| : ℤ) : ℝ) ≤ 299 / 100}
+    Q = {(1, 0), (-1, 0)} ∧ Q.ncard = 2 := by
+  intro Q
+  have heq : Q = {(1, 0), (-1, 0)} := by
+    ext ⟨x, y⟩
+    simp only [Q, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨hp, hbound⟩
+      have hb : |x| + |y| < (3 : ℤ) := by
+        exact_mod_cast hbound.trans_lt (by norm_num : (299 / 100 : ℝ) < 3)
+      have hax : |x| ≤ 2 := by have := abs_nonneg y; omega
+      have hay : |y| ≤ 2 := by have := abs_nonneg x; omega
+      obtain ⟨hxl, hxu⟩ := abs_le.mp hax
+      obtain ⟨hyl, hyu⟩ := abs_le.mp hay
+      interval_cases x <;> interval_cases y <;> norm_num at hp
+      all_goals norm_num at hb
+      all_goals norm_num
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> norm_num
+  exact ⟨heq, by rw [heq]; exact Set.ncard_pair (by decide)⟩
+
+-- The public count agrees with the independently evaluated cutoff just below 3.
+example :
+    ({p : ℤ × ℤ | p.1 ^ 2 - 3 * p.2 ^ 2 = 1 ∧
+      ((|p.1| + |p.2| : ℤ) : ℝ) ≤ 299 / 100}).ncard = 2 := by
+  have h := ((pell_solutions_in_rotated_square_explicit isFundamental (299 / 100)).2
+    (by norm_num)).2
+  have hc := cutoff_299.1
+  simp only [fundamental, Pell.Solution₁.x_mk, Pell.Solution₁.y_mk, Int.cast_one, Int.cast_ofNat,
+    one_mul, hc, mul_zero, add_zero] at h
+  exact_mod_cast h
 
 end MetaMathlibExt.pell_inverse_closed_form
