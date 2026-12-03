@@ -12,9 +12,10 @@ import Domains.Biology.Biophysics.LoeweAdditivityConsistency
 
 /-! Tests for the Loewe additivity consistency condition: the Hill curves `x / (1 + x)`,
 `x / (2 + x)` and `x ^ 2 / (1 + x ^ 2)` in the source's four-parameter form, their
-response-equivalent doses, the consistency condition for the pair with equal slopes, explicit
-values of the two null response surfaces showing that it fails for the pair with different
-slopes, and the general isobole equation for the consistent pair. -/
+response-equivalent doses, the consistency condition for the pair with equal slopes, the general
+isobole equation for that pair, the decreasing pair of the source's Figure 1, explicit values of
+the two null response surfaces showing that the condition fails for the pair with different
+slopes, and curves with different maximal effects. -/
 
 open Set
 
@@ -118,6 +119,36 @@ example (y : ℝ) (hy : y ∈ loeweTestHill 1 1 '' Ici 0) :
     loeweTestHill_one_one two_pos.le]
   norm_num
 
+/-! ### Decreasing curves: the source's Figure 1 -/
+
+/-- The decreasing Hill curve with baseline `1`, maximal effect `0`, slope `2` and half-maximal
+dose `e`, as in the source's Figure 1 (`e = 1` and `e = 2`). -/
+private noncomputable def loeweTestFig (e : ℝ) (x : ℝ) : ℝ :=
+  0 + (1 - 0) / (1 + (x / e) ^ (2 : ℝ))
+
+private theorem loeweTestFig_eq (e : ℝ) :
+    ∀ x, 0 ≤ x → loeweTestFig e x = 0 + (1 - 0) / (1 + (x / e) ^ (2 : ℝ)) :=
+  fun _ _ => rfl
+
+/-- The curve decreases from `1` at zero dose to `1 / 2` at its half-maximal dose. -/
+example : loeweTestFig 2 0 = 1 ∧ loeweTestFig 2 2 = 1 / 2 := by
+  constructor <;> norm_num [loeweTestFig]
+
+/-- The two curves of the source's Figure 1 satisfy the consistency condition. -/
+example : LoeweConsistent (loeweTestFig 1) (loeweTestFig 2) := by
+  have hH := loewe_additivity_consistency_condition.2.2 (loeweTestFig 1) (loeweTestFig 2) 1 0 1 2
+    1 0 2 2 one_pos two_pos one_ne_zero two_pos two_pos one_ne_zero (loeweTestFig_eq 1)
+    (loeweTestFig_eq 2)
+  exact (hH.2.2 rfl rfl).1.2 rfl
+
+/-- For them, dose `2` of compound 2 is equivalent to dose `1` of compound 1: both give `1 / 2`. -/
+example : equivDose (loeweTestFig 1) (loeweTestFig 2) 2 = 1 := by
+  have hH := loewe_additivity_consistency_condition.2.2 (loeweTestFig 1) (loeweTestFig 2) 1 0 1 2
+    1 0 2 2 one_pos two_pos one_ne_zero two_pos two_pos one_ne_zero (loeweTestFig_eq 1)
+    (loeweTestFig_eq 2)
+  rw [(hH.2.2 rfl rfl).2 rfl 2 two_pos.le]
+  norm_num
+
 /-! ### Different slopes: the condition fails -/
 
 /-- Curves with slopes `1` and `2` violate the consistency condition. -/
@@ -149,7 +180,8 @@ example : surfaceTwoToOne (loeweTestHill 1 1) (loeweTestHill 1 2) 1 1 = 2 / 3 �
     loeweTestHill_one_one two_pos.le, loeweTestHill_one_two 2]
   norm_num
 
-/-- Hill curves with different baselines are not shifts of each other on the log-dose axis. -/
+/-- Hill curves with the same baseline but different maximal effects are not shifts of each other
+on the log-dose axis. -/
 example : ¬ ∃ c > 0, ∀ u, loeweTestHill 1 1 (Real.exp u) =
     (fun x => 2 + (0 - 2) / (1 + (x / 1) ^ (1 : ℝ))) (Real.exp (Real.log c + u)) := by
   rw [(loewe_additivity_consistency_condition.2.2 (fun x => 2 + (0 - 2) / (1 + (x / 1) ^ (1 : ℝ)))
