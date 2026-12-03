@@ -95,31 +95,6 @@ public theorem_wanted knuth_old_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v)
       else 0
 
 
-/-- **Odd-index binomial sum with inverse generalized binomial coefficients.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
-For every natural number $n$ and every real $v > -1$,
-$$
-\sum_{k=1}^{\lceil n/2 \rceil} \binom{n}{2k-1} \frac{2^n}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{k}^{-1}
-= \frac{1}{2} \binom{2n+v+2}{(2n+v+2)/2} \binom{n+v+1}{v/2}^{-1} -
-\binom{2n+v}{(2n+v)/2} \binom{n+v}{v/2}^{-1}.
-$$
-
-This is equation (17) of the source, the case $n = 1$ of its two-parameter identity (14), whose
-parameter $m$ is called $n$ here.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 2 (`integers-2026-A19-cor-2`). -/
-public theorem_wanted sum_choose_two_mul_sub_one_inv_gammaBinom (n : ℕ) (v : ℝ)
-    (hv : -1 < v) :
-    ∑ k ∈ Icc 1 ((n + 1) / 2),
-        (n.choose (2 * k - 1) : ℂ) * 2 ^ n / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) k)⁻¹ =
-      1 / 2 * gammaBinom (2 * n + v + 2) ((2 * n + v + 2) / 2) *
-          (gammaBinom (n + v + 1) (v / 2))⁻¹ -
-        gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
-
 /-- **Odd-index binomial sum with odd reciprocal weights.** For every natural number $n$,
 $$\sum_{k=1}^{\lceil n/2 \rceil} \frac{1}{2k+1} \binom{n}{2k-1} =
 \frac{2^{n+1}}{n+2} - \frac{2^n}{n+1}.$$
