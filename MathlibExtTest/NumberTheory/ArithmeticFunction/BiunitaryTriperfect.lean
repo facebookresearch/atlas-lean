@@ -181,4 +181,29 @@ example : ∃ p, p.Prime ∧ p ∣ sigmaBiunitary (3 ^ 12) ∧ 5 < p ∧ p ^ 2 �
   · exact h
   · exact (by decide : ¬ (4 : ℕ) ∣ 7).elim h.1
 
+-- The sum at `2^5` forces a factor of seven; the sum at `7^2` forces two factors of five.
+example : sigmaBiunitary (2 ^ 5) = 63 ∧ sigmaBiunitary (7 ^ 2) = 50 ∧
+    sigmaBiunitary (3 ^ 6) = 1066 := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 2) (by decide) 5 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 7) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 3) (by decide) 6 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+-- These products exclude exponent other than two at seven, and then `f ≠ 4`.
+example : (3 : ℚ) < (63 / 32) * (112 / 81) * (8 / 7) ∧
+    (3 : ℚ) < (63 / 32) * (1066 / 729) * (50 / 49) * (26 / 25) := by
+  norm_num
+
+-- At `f = 4`, there are six factors of two in the product already at exponent two at five.
+example : 64 ∣ sigmaBiunitary (3 ^ 4) * sigmaBiunitary (7 ^ 2) * sigmaBiunitary (5 ^ 2) ∧
+    ¬ (64 : ℕ) ∣ 3 * (2 ^ 5 * 3 ^ 4 * 7 ^ 2 * 5 ^ 2) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 3) (by decide) 4 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 7) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 5) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example (N : ℕ) (hN : 0 < N) (he : N.factorization 2 = 5)
+    (hf : 3 ≤ N.factorization 3) : sigmaBiunitary N ≠ 3 * N :=
+  fun hσ => factorization_two_ne_five_of_biunitaryTriperfect N hN hσ hf he
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.BiunitaryTriperfect
