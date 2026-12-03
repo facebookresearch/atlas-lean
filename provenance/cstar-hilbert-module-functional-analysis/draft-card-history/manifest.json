@@ -1,0 +1,28 @@
+{
+  "schema": "atlas.draft-card-history.v1",
+  "source_repository": "facebookresearch/atlas-lean",
+  "source_head": "e086d8ebc44e924c98dceb78262b78e78c0263b3",
+  "CI_base": "0ac80de362fa5465052be098351d9d73906a1634",
+  "classification": "Unmerged draft-only article reconciliation history. These rows do not describe moves of statement pages present at the CI base, and are retained as provenance rather than active card-move operations.",
+  "fragments": [
+    {
+      "old_active_path": "scripts/card-moves.d/20261130T140459Z-pr7628-duplicate-results.jsonl",
+      "new_history_path": "provenance/cstar-hilbert-module-functional-analysis/draft-card-history/20261130T140459Z-pr7628-duplicate-results.jsonl",
+      "sha256": "f0821d81bb86ff29ed2a77cd656e51ab96820dcad32440926fdfc609d85339bd",
+      "bytes": 20652,
+      "rows": 118,
+      "all_rawrow_values_andIDs_byteexact": true
+    },
+    {
+      "old_active_path": "scripts/card-moves.d/20261203T081018Z-pr7628-exact-grouped-id-successors.jsonl",
+      "new_history_path": "provenance/cstar-hilbert-module-functional-analysis/draft-card-history/20261203T081018Z-pr7628-exact-grouped-id-successors.jsonl",
+      "sha256": "cccca09be5975fcff36c78da3accfc4257c290ec6fe5fdf81ce423e8dbc2d846",
+      "bytes": 1340,
+      "rows": 8,
+      "all_rawrow_values_andIDs_byteexact": true
+    }
+  ],
+  "statement_ID_count": 126,
+  "source_page_mathematics_and_original_source_outcomes_preserved": true,
+  "no_live_Main_move_row_removed": true
+}
