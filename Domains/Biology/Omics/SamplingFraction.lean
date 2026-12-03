@@ -217,10 +217,14 @@ section Limits
 
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Consistency of Eq. (8) for fixed presence sets (or under a law conditional on them).
-The exact sufficient sparsity condition is on the *weighted covariance sum* of the centered
-signal-plus-error residuals that are present. A signed unweighted average over all features
-need not control the selected, precision-weighted average. The target residual can be random. -/
+/-- Consistency of Eq. (8) for a centered log row of the form `s ω + y k ω`, where the
+sampling offset `s ω` is common to all features. A common sample panel for column centering
+gives this decomposition; otherwise it must be assumed separately. Fixing the presence sets,
+or conditioning on them, does not make the centered offsets equal across different panels.
+For the given supports and precisions, the mean-zero, square-integrable residuals must have a
+weighted covariance sum tending to zero under the law in use. A signed unweighted average over
+all features need not control this sum. The limit is the ideal residual `y j`, not the latent
+log abundance. -/
 theorem residual_consistency (p : ℕ → Finset J) (hp : ∀ d, (p d).Nonempty)
     (v : ℕ → J → ℝ) (hv : ∀ d j, j ∈ p d → 0 < v d j) (y : J → Ω → ℝ) (s : Ω → ℝ)
     (hY : ∀ j, MemLp (y j) 2 P) (hmean : ∀ j, ∫ ω, y j ω ∂P = 0)
