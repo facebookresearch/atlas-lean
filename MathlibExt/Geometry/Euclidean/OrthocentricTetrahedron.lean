@@ -30,9 +30,9 @@ its circumcenter in its centroid.
 -/
 
 open scoped RealInnerProductSpace
-open AffineSubspace Set
+open Affine AffineSubspace Set
 
-namespace Affine.Simplex
+namespace MathlibExt.Geometry.Euclidean
 
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace P]
   [NormedAddTorsor V P]
@@ -76,7 +76,7 @@ private theorem distSq_identities (s : Simplex ℝ P 3) :
 /-- A tetrahedron is orthocentric if and only if edges `01` and `23` are orthogonal and
 edges `02` and `13` are orthogonal. -/
 public theorem isOrthocentricTetrahedron_iff_two_pairs (s : Simplex ℝ P 3) :
-    s.IsOrthocentricTetrahedron ↔
+    IsOrthocentricTetrahedron s ↔
     ⟪s.points 1 -ᵥ s.points 0, s.points 3 -ᵥ s.points 2⟫ = 0 ∧
     ⟪s.points 2 -ᵥ s.points 0, s.points 3 -ᵥ s.points 1⟫ = 0 := by
   obtain ⟨h₁, h₂, h₃⟩ := distSq_identities s
@@ -85,7 +85,7 @@ public theorem isOrthocentricTetrahedron_iff_two_pairs (s : Simplex ℝ P 3) :
 /-- A tetrahedron is orthocentric if and only if the sums of the squared edge lengths of
 `01` and `23`, of `02` and `13`, and of `03` and `12` are all equal. -/
 public theorem isOrthocentricTetrahedron_iff_sq_dist (s : Simplex ℝ P 3) :
-    s.IsOrthocentricTetrahedron ↔
+    IsOrthocentricTetrahedron s ↔
       (dist (s.points 0) (s.points 1) ^ 2 + dist (s.points 2) (s.points 3) ^ 2 =
         dist (s.points 0) (s.points 2) ^ 2 + dist (s.points 1) (s.points 3) ^ 2) ∧
       (dist (s.points 0) (s.points 2) ^ 2 + dist (s.points 1) (s.points 3) ^ 2 =
@@ -106,7 +106,7 @@ private theorem exists_complement_pair (i j k : Fin 4) (hij : i ≠ j) (hik : i 
 /-- For an orthocentric tetrahedron, the direction vectors of any two opposite edges
 are orthogonal, independently of the ordering of the four distinct vertices. -/
 public theorem IsOrthocentricTetrahedron.inner_opposite_eq_zero {s : Simplex ℝ P 3}
-    (hs : s.IsOrthocentricTetrahedron) {a b c d : Fin 4}
+    (hs : IsOrthocentricTetrahedron s) {a b c d : Fin 4}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     ⟪s.points b -ᵥ s.points a, s.points d -ᵥ s.points c⟫ = 0 := by
   obtain ⟨h₁, h₂⟩ := (isOrthocentricTetrahedron_iff_sq_dist s).1 hs
@@ -130,7 +130,7 @@ public theorem IsOrthocentricTetrahedron.inner_opposite_eq_zero {s : Simplex ℝ
     linarith only [h, h₁, h₂, h10, h20, h21, h30, h31, h32]
 
 private theorem inner_mongePoint_vertex_edge {s : Simplex ℝ P 3}
-    (hs : s.IsOrthocentricTetrahedron) {i j k : Fin 4}
+    (hs : IsOrthocentricTetrahedron s) {i j k : Fin 4}
     (hij : i ≠ j) (hik : i ≠ k) : ⟪s.mongePoint -ᵥ s.points i, s.points j -ᵥ s.points k⟫ = 0 := by
   by_cases hjk : j = k
   · simp [hjk]
@@ -148,7 +148,7 @@ open scoped Pointwise in
 Each altitude is the line through that vertex in the tetrahedron's affine span perpendicular to
 its opposite face. -/
 public theorem IsOrthocentricTetrahedron.mongePoint_mem_altitude {s : Simplex ℝ P 3}
-    (hs : s.IsOrthocentricTetrahedron) (i : Fin 4) : s.mongePoint ∈ s.altitude i := by
+    (hs : IsOrthocentricTetrahedron s) (i : Fin 4) : s.mongePoint ∈ s.altitude i := by
   rw [s.altitude_def, mem_inf_iff]
   refine ⟨?_, s.mongePoint_mem_affineSpan⟩
   rw [mem_mk', direction_affineSpan, Submodule.mem_orthogonal', vectorSpan_def]
@@ -165,7 +165,7 @@ public theorem IsOrthocentricTetrahedron.mongePoint_mem_altitude {s : Simplex �
 /-- In an orthocentric tetrahedron the reflection of the circumcenter `O` in the centroid `G`
 belongs to all four altitudes. In point-vector notation this point is `2 • (G -ᵥ O) +ᵥ O`. -/
 public theorem IsOrthocentricTetrahedron.reflected_circumcenter_mem_altitude
-    {s : Simplex ℝ P 3} (hs : s.IsOrthocentricTetrahedron) (i : Fin 4) :
+    {s : Simplex ℝ P 3} (hs : IsOrthocentricTetrahedron s) (i : Fin 4) :
     (2 : ℝ) • (s.centroid -ᵥ s.circumcenter) +ᵥ s.circumcenter ∈ s.altitude i := by
   have h : s.mongePoint = (2 : ℝ) • (s.centroid -ᵥ s.circumcenter) +ᵥ s.circumcenter := by
     rw [s.mongePoint_eq_smul_vsub_vadd_circumcenter]
@@ -176,9 +176,9 @@ public theorem IsOrthocentricTetrahedron.reflected_circumcenter_mem_altitude
 /-- In an orthocentric tetrahedron a point on all four altitudes must be the Monge point.
 No ambient dimension hypothesis is needed because the altitudes lie in its affine span. -/
 public theorem IsOrthocentricTetrahedron.eq_mongePoint_of_mem_all_altitudes
-    {s : Simplex ℝ P 3} (hs : s.IsOrthocentricTetrahedron) {q : P}
+    {s : Simplex ℝ P 3} (hs : IsOrthocentricTetrahedron s) {q : P}
     (hq : ∀ i : Fin 4, q ∈ s.altitude i) : q = s.mongePoint := by
-  apply eq_mongePoint_of_forall_mem_mongePlane (i₁ := (0 : Fin 4))
+  apply Simplex.eq_mongePoint_of_forall_mem_mongePlane (i₁ := (0 : Fin 4))
   intro j hj
   let i : Fin 4 := if j = 1 then 2 else 1
   have choose_face : ∀ j : Fin 4, 0 ≠ j →
@@ -199,8 +199,8 @@ public theorem IsOrthocentricTetrahedron.eq_mongePoint_of_mem_all_altitudes
 
 /-- The four altitudes of an orthocentric tetrahedron have exactly one common point. -/
 public theorem IsOrthocentricTetrahedron.existsUnique_mem_all_altitudes
-    {s : Simplex ℝ P 3} (hs : s.IsOrthocentricTetrahedron) :
+    {s : Simplex ℝ P 3} (hs : IsOrthocentricTetrahedron s) :
     ∃! q : P, ∀ i : Fin 4, q ∈ s.altitude i :=
   ⟨s.mongePoint, hs.mongePoint_mem_altitude, fun _ hq => hs.eq_mongePoint_of_mem_all_altitudes hq⟩
 
-end Affine.Simplex
+end MathlibExt.Geometry.Euclidean

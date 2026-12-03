@@ -135,4 +135,40 @@ example : squares (2 ^ 5) = 1024 := by
   have h := (parallelogram_multiplicative_two_pow squares hmul hpar).2 h4 5 (by decide)
   simpa only [show (2 : ℂ) ^ (2 * 5) = 1024 by norm_num] using h
 
+-- Use the already independently checked residue model to exercise the first branch.
+example : residueModel 0 = 0 ∧ residueModel 14 = 4 ∧ residueModel 25 = 1 := by
+  have h4 : residueModel 4 = 0 := by norm_num [residueModel, residueValue]
+  rcases multiplicative_parallelogram_squares_of_f_four_eq_zero residueModel
+      residueModel_multiplicative residueModel_parallelogram h4 with h | ⟨_, _, h⟩
+  · have h₁₄ := h 14
+    have h₂₅ := h 25
+    norm_num at h₁₄ h₂₅
+    exact ⟨ArithmeticFunction.map_zero, h₁₄, h₂₅⟩
+  · have h₃ := h 3 1 (by decide) (by decide) (by decide)
+    have hj : jacobiSym (-1) 3 = -1 := by
+      rw [jacobiSym.at_neg_one (by decide : Odd 3), ZMod.χ₄_nat_three_mod_four (by decide)]
+    norm_num [hj, residueModel, residueValue] at h₃
+
+-- The hypothesis on f(3) excludes the first branch; the second gives both exponent parities.
+example (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
+    (hpar : ∀ m n : ℕ, 0 < n → n < m →
+      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
+    (h4 : f 4 = 0) (h3 : f 3 = -3) :
+    f 9 = 9 ∧ f 27 = -27 ∧ f 125 = 125 ∧ f 7 = -7 := by
+  rcases multiplicative_parallelogram_squares_of_f_four_eq_zero f hf hpar h4 with h | ⟨_, _, h⟩
+  · have e := h 3
+    norm_num [h3] at e
+  · have j₃ : jacobiSym (-1) 3 = -1 := by
+      rw [jacobiSym.at_neg_one (by decide : Odd 3), ZMod.χ₄_nat_three_mod_four (by decide)]
+    have j₅ : jacobiSym (-1) 5 = 1 := by
+      rw [jacobiSym.at_neg_one (by decide : Odd 5), ZMod.χ₄_nat_one_mod_four (by decide)]
+    have j₇ : jacobiSym (-1) 7 = -1 := by
+      rw [jacobiSym.at_neg_one (by decide : Odd 7), ZMod.χ₄_nat_three_mod_four (by decide)]
+    have h₉ := h 3 2 (by decide) (by decide) (by decide)
+    have h₂₇ := h 3 3 (by decide) (by decide) (by decide)
+    have h₁₂₅ := h 5 3 (by decide) (by decide) (by decide)
+    have h₇ := h 7 1 (by decide) (by decide) (by decide)
+    norm_num [j₃, j₅, j₇] at h₉ h₂₇ h₁₂₅ h₇
+    exact ⟨h₉, h₂₇, h₁₂₅, h₇⟩
+
 end MetaMathlibExt
