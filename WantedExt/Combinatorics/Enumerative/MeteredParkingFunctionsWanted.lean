@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.ClassicalMeteredParkingFuncti
 public import MathlibExt.Combinatorics.Enumerative.LongMeteredParkingFunctions
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingDiagonalChoose
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingFunctions
+public import MathlibExt.Combinatorics.Enumerative.MeteredParkingOneVacancy
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingLowerBound
 public import MathlibExt.Combinatorics.Enumerative.OneMeteredLuckyLaces
 public import MathlibExt.Combinatorics.Enumerative.OneMeteredParkingFunctions
@@ -72,25 +73,6 @@ public theorem_wanted meteredParkingCount_sub_two {m n : ℕ} (hm : 2 < m) (hmn 
                 (j * k - (j + 1).choose 2) * (m + k - 2 - n).choose (k - 1 - j) * (n + 1 - m) *
                   j ^ (j + m - 2 - n) * (k - j) ^ (k - j - 2))
 
-/-- **Metered parking functions with one spot fewer than cars.** Let $m \ge 2$ be a natural
-number. The number $\mathrm{mpf}_{m,m-1}(m-2)$ of $(m-2)$-metered $(m, m-1)$-parking functions
-equals the sum, over all parking functions $f$ of length $m - 1$, of $f(0) + 1$ (the preferred
-spot of the first car, with spots numbered from $1$), and it also equals
-$$\sum_{i=1}^{m-1} \sum_{s=0}^{m-1-i} \binom{m-2}{s}\, i\, (s+1)^{s-1} (m-s-1)^{m-s-3}.$$
-The only negative exponents occur at $s = 0$ and $s = m - 2$, where the base is $1$, so the
-formula is the same with exponents truncated at $0$.
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Corollary 7 (`integers-2025-A73-cor-7`). -/
-public theorem_wanted meteredParkingCount_sub_two_pred (k : ℕ) :
-    meteredParkingCount k (k + 2) (k + 1) =
-        ∑ f ∈ Finset.univ.filter (fun f : Fin (k + 1) → Fin (k + 1) => IsParkingFunction (k + 1) f),
-          ((f 0 : ℕ) + 1) ∧
-      meteredParkingCount k (k + 2) (k + 1) =
-        ∑ i ∈ Finset.Icc 1 (k + 1), ∑ s ∈ Finset.range (k + 2 - i),
-          k.choose s * i * (s + 1) ^ (s - 1) * (k + 1 - s) ^ (k - 1 - s)
-
-
 /-- **Characterization of $(m-2)$-metered parking functions.** Let $2 < m \le n + 1$,
 $f : \{0, \dots, m-1\} \to \{0, \dots, n-1\}$, $1 \le k \le n$ and $j \in \mathbb{N}$. Write
 $\mathrm{Sh}_p(q - 1, N - q)$ for the set of $(p, N)$-parking-function shuffles with parameter
@@ -118,26 +100,6 @@ public theorem_wanted isMeteredParkingFunction_sub_two_iff {m n k j : ℕ} (hm :
       ((f ⟨0, by omega⟩ : ℕ) + 1 ≤ j ∧ (f ⟨m - 1, by omega⟩ : ℕ) + 1 ≤ k) ∨
         (j < (f ⟨0, by omega⟩ : ℕ) + 1 ∧ (f ⟨0, by omega⟩ : ℕ) + 1 ≤ k ∧
           (f ⟨m - 1, by omega⟩ : ℕ) ≤ f ⟨0, by omega⟩)
-
-/-- **Metered parking functions with meter $n - 1$ and more cars than spots.** Let $k > 0$ and
-$f : \{0, \dots, n+k-1\} \to \{0, \dots, n-1\}$, and let $\pi_0, \dots, \pi_{n-1}$ be the
-$(n-1)$-metered outcome of the first $n$ preferences $(f(0), \dots, f(n-1))$ on $n$ spots, where
-$\pi_c$ is the spot in which car $c$ parks, if it parks. Then $f$ is an $(n-1)$-metered parking
-function if and only if $(f(0), \dots, f(n-1))$ is a parking function and, for every
-$i \in \{0, \dots, k-1\}$, car $i \bmod n$ parks in this outcome and $f(n + i) \le \pi_{i \bmod n}$.
-
-The outcome is read periodically: the later preferences $f(n), f(n+1), \dots$ are compared with
-$\pi_0, \dots, \pi_{n-1}, \pi_0, \dots$ in turn.
-
-Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
-Functions*, INTEGERS 25 (2025), Article A73, Theorem 6 (`integers-2025-A73-thm-6`). -/
-public theorem_wanted isMeteredParkingFunction_pred_iff {n k : ℕ} (hk : 0 < k)
-    (f : Fin (n + k) → Fin n) :
-    IsMeteredParkingFunction (n - 1) f ↔
-      IsParkingFunction n (fun i => f (Fin.castAdd k i)) ∧
-        ∀ i : Fin k, ∃ s, (meteredOutcome (n - 1) n
-            (List.ofFn fun i : Fin n => (f (Fin.castAdd k i) : ℕ)))[(i : ℕ) % n]? = some (some s) ∧
-          (f (Fin.natAdd n i) : ℕ) ≤ s
 
 end
 
