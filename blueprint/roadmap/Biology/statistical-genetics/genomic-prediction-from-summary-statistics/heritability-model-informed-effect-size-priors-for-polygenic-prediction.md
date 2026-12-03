@@ -16,7 +16,7 @@ For the Bolt prior, $p\cdot\frac{1-f^2}{p}e_j + (1-p)\cdot\frac{f^2}{1-p}e_j = e
 ## Depends on
 
 - [SumHer: expected association statistics under an annotation-based heritability model](sumher-expected-association-statistics-under-a-heritability-model.md)
-- [Two-Gaussian mixture prior on a SNP effect](../bolt-lmm-mixed-model-association/mixture-prior.md)
+- [Two-Gaussian mixture prior on a SNP effect](../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/mixture-prior.md)
 
 ## Sources
 
