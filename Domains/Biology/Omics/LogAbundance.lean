@@ -24,8 +24,9 @@ PLoS Comput. Biol. 17 (2021), e1009442, doi:10.1371/journal.pcbi.1009442, Fig. 5
 fit a separate linear model to each transformed feature. The HMP2 model has both subject and
 site random intercepts. Its positive observations are not shifted. The publication-era
 Bioconductor package `Maaslin2` 1.8.0, `R/utility_scripts.R` (`TSSnorm`, `transformFeatures`,
-`LOG`), specifies the logarithm and the zero replacement. S2 Text describes a different zero
-rule for the benchmarking study; it is not the rule for the HMP2 analysis.
+`LOG`), specifies the logarithm and the zero replacement. S2 Text's general benchmarking
+paragraph replaces undefined transformed values by zero, but its MaAsLin 2 paragraph specifically
+uses half the minimum relative abundance, as does the HMP2 analysis in S3 Text.
 -/
 
 @[expose] public section
