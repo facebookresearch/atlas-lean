@@ -7,7 +7,9 @@ Given prices $(p_i)_{i \le N}$, every consumer chooses consumptions $x_i \ge 0$ 
 $$U = \int_0^N u(x_i)\,di \quad \text{subject to} \quad \int_0^N p_i x_i\,di = E,$$
 
 where $u$ is thrice continuously differentiable, strictly increasing and strictly concave on $(0, \infty)$, and
-$u(0) = 0$. The *relative love for variety* at a consumption level $x > 0$ with $u'(x) \ne 0$ is
+$u(0) = 0$. The *relative love for variety* at a consumption level $x > 0$ with $u'(x) \ne 0$ is the
+[Arrow–Pratt coefficient of relative risk aversion](../../../choice-and-utility/arrow-pratt-measures-of-risk-aversion/relative-risk-aversion.md)
+of $u$ at $x$,
 
 $$r_u(x) = -\frac{x\,u''(x)}{u'(x)}.$$
 
@@ -30,7 +32,7 @@ profit is zero, $\pi(\bar q) = 0$, with variety markets clearing at the consumpt
 
 ## Depends on
 
-None.
+- [Arrow–Pratt coefficient of relative risk aversion](../../../choice-and-utility/arrow-pratt-measures-of-risk-aversion/relative-risk-aversion.md)
 
 ## Proof depends on
 

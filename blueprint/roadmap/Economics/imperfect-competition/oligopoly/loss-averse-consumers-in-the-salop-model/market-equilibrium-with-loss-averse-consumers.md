@@ -2,8 +2,8 @@
 
 Consider the products $y_1, \dots, y_n$ on the circle and a consumer with the
 [reference-dependent utility](reference-dependent-utility-of-a-salop-consumer.md) $U$, her taste $\chi$ having the uniform prior on $[0, 1]$, the circle of
-circumference $1$. The consumer has a prior $H$, a probability distribution on the nonnegative price vectors
-$p \in \mathbb{R}_+^n$ she might face; she chooses which good to buy after observing the realized $\chi$ and the realized
+circumference $1$. The consumer has a prior $H$, a probability distribution with finite mean on the nonnegative price
+vectors $p \in \mathbb{R}_+^n$ she might face, so that $\Gamma_{\sigma, H}$ has finite first moments; she chooses which good to buy after observing the realized $\chi$ and the realized
 price vector, by a *strategy* $\sigma \colon [0, 1] \times \mathbb{R}_+^n \to \{1, \dots, n\}$, which is assumed measurable. Her reference point is the
 distribution $\Gamma_{\sigma, H}$ of the outcome
 

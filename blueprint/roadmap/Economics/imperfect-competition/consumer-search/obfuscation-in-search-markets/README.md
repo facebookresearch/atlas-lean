@@ -1,9 +1,13 @@
 # Search market with obfuscation
 
-Firms selling a homogeneous good choose prices and obfuscation levels; a fraction $\mu$ of consumers learn all prices
-for free, while the others search firms one at a time, each search of a firm with obfuscation $t$ taking time
-$\tau + t$ and total time $T$ costing $g(T)$ for a convex $g$. Equilibria are symmetric sequential equilibria, and an
-equilibrium is nontrivial when every costly searcher gets at least one price quote.
+$N \ge 2$ firms selling a homogeneous good at zero marginal cost choose prices and obfuscation levels $t \ge 0$, at a
+differentiable cost $c(t)$ with $c(0) = 0$ and $c' \ge 0$. A fraction $\mu \in (0, 1)$ of consumers learn all prices for
+free, while the others search firms one at a time, a search of a firm with obfuscation $t$ taking time $\tau + t$ with
+$\tau > 0$, and total time $T$ costing $g(T)$ for a twice continuously differentiable, strictly increasing and weakly
+convex $g$ with $g(0) = 0$. Every consumer has the same downward-sloping demand $D$ with $\int_0^\infty D(x)\,dx < \infty$,
+and the revenue $pD(p)$ is continuously differentiable with a unique maximizer $p_m$ and increasing below it.
+Equilibria are symmetric sequential equilibria, and an equilibrium is nontrivial when every costly searcher gets at
+least one price quote.
 
 ## Idea
 

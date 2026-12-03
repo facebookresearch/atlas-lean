@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FareyNumerator.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf430430c394babe18c5f1a424017e752ff583ca7bbb978865062f100e9dd384", "rationale": "Move the interval count from WantedExt/NumberTheory/FareyNumeratorWanted.lean when proving it, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/FareyNumeratorWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose the existing upper-half residue count for the rank formula."}
+  ]
+}

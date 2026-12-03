@@ -17,9 +17,15 @@ likewise $u_2^i - u_2^j = 2\alpha_2 a - \Delta_2$; the share equations become
 $2t_1 a - 2\alpha_1 b = -\Delta_1$ and $-2\alpha_2 a + 2t_2 b = -\Delta_2$. As $t_2 > 0$, the second gives
 $b = (2\alpha_2 a - \Delta_2)/(2t_2)$; substituting into the first and multiplying by $t_2$ gives
 $2(t_1 t_2 - \alpha_1\alpha_2)\,a = -(t_2\Delta_1 + \alpha_1\Delta_2)$, and since $t_1 t_2 \neq \alpha_1\alpha_2$,
-$a = -(t_2\Delta_1 + \alpha_1\Delta_2)/\bigl(2(t_1 t_2 - \alpha_1\alpha_2)\bigr)$. Then
-$b = \bigl(-\alpha_2(t_2\Delta_1 + \alpha_1\Delta_2) - (t_1 t_2 - \alpha_1\alpha_2)\Delta_2\bigr)/\bigl(2t_2(t_1 t_2 - \alpha_1\alpha_2)\bigr)
-= -(\alpha_2\Delta_1 + t_1\Delta_2)/\bigl(2(t_1 t_2 - \alpha_1\alpha_2)\bigr)$. Every solution therefore equals this pair, and
+
+$$a = -(t_2\Delta_1 + \alpha_1\Delta_2)/\bigl(2(t_1 t_2 - \alpha_1\alpha_2)\bigr).$$
+
+Then
+
+$$b = \bigl(-\alpha_2(t_2\Delta_1 + \alpha_1\Delta_2) - (t_1 t_2 - \alpha_1\alpha_2)\Delta_2\bigr)/\bigl(2t_2(t_1 t_2 - \alpha_1\alpha_2)\bigr)
+= -(\alpha_2\Delta_1 + t_1\Delta_2)/\bigl(2(t_1 t_2 - \alpha_1\alpha_2)\bigr).$$
+
+Every solution therefore equals this pair, and
 substituting it back satisfies both equations; that is,
 
 $$n_1^i = \tfrac12 + \frac{\alpha_1 (p_2^j - p_2^i) + t_2 (p_1^j - p_1^i)}{2 (t_1 t_2 - \alpha_1 \alpha_2)}, \qquad

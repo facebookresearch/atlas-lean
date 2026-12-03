@@ -3,7 +3,7 @@
 $N \ge 2$ firms sell a homogeneous good at zero marginal cost to a unit mass of consumers. A fraction
 $\mu \in (0, 1)$ of consumers are *costless searchers*, who learn all prices; the others are *costly searchers*, who
 incur disutility $g(t)$ from spending total time $t$ searching, where $g(0) = 0$ and $g$ is twice continuously
-differentiable, strictly increasing and weakly convex. Each consumer has demand $D(p)$ at price $p$, with
+differentiable, strictly increasing and weakly convex. Each consumer has the same downward-sloping demand $D(p)$ at price $p$, with
 $\int_0^\infty D(x)\,dx < \infty$; the revenue $R(p) = pD(p)$ is continuously differentiable with a unique maximizer
 $p_m$ and $R'(p) > 0$ for $p < p_m$.
 

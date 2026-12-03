@@ -73,12 +73,6 @@ public theorem poissonDensity_eq_div_norm_sq (α : ℂ) (θ : ℝ) :
   rw [poissonKernel_eq_of_mem_sphere hθ, sub_zero, norm_conj, one_pow, hnorm, div_div,
     mul_comm (2 * Real.pi)]
 
-end Domains.Biology.Neuroscience.OttAntonsenDensity
-
-namespace WantedExt.Biology.Neuroscience.OttAntonsenWanted
-
-open Domains.Biology.Neuroscience.OttAntonsenDensity (poissonDensity_eq_div_norm_sq)
-
 /-- **Density and order-parameter moment** (Ott and Antonsen 2008, Eqs. (7)–(8)). For `‖α‖ < 1`
 the density `poissonDensity α` is nonnegative, has integral `1` over `[0, 2π]`, and its first
 moment `∫_0^{2π} poissonDensity α θ e^{iθ} dθ` equals `ᾱ`. The sentence after Eq. (8) prints
@@ -110,4 +104,4 @@ public theorem poissonDensity_moments (α : ℂ) (hα : ‖α‖ < 1) :
     simpa only [Pi.smul_apply', id_eq, hcircle, poissonDensity, div_eq_inv_mul,
       Complex.real_smul, ofReal_mul, mul_assoc] using h
 
-end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+end Domains.Biology.Neuroscience.OttAntonsenDensity

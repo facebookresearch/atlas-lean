@@ -1,8 +1,9 @@
 # Demand manifold
 
-The *demand manifold* of an inverse demand function $p_0$ is the set of pairs $(\varepsilon, \rho)$ of the elasticity
-$\varepsilon = -p_0(x)/(x\,p_0'(x))$ and the convexity $\rho = -x\,p_0''(x)/p_0'(x)$ of demand attained at the outputs
-$x \ge 0$ with $p_0(x) \ge 0$.
+Let $p_0$ be a twice-differentiable inverse demand function with $p_0' < 0$. Its *demand manifold* is the set of pairs
+$(\varepsilon, \rho)$ of the elasticity $\varepsilon = -p_0(x)/(x\,p_0'(x))$ and the convexity
+$\rho = -x\,p_0''(x)/p_0'(x)$ of demand at the outputs $x \ge 0$ with $p_0(x) \ge 0$ where these expressions are
+defined.
 
 ## Idea
 
@@ -15,4 +16,7 @@ comparative statics of firms with market power, such as pass-through. The demand
 
 ## Sources
 
-- M. Mrázová and J. P. Neary, "Not so demanding: demand structure and firm behavior", *American Economic Review* 107(12):3835–3874, 2017, <https://doi.org/10.1257/aer.20160175>, Section II.A, Definition 1. The accepted manuscript was read; see the evidence ledger for its version.
+- M. Mrázová and J. P. Neary, "Not so demanding: demand structure and firm behavior", *American Economic Review* 107(12):3835–3874, 2017, <https://doi.org/10.1257/aer.20160175>, Section II.A, Definition 1.
+  Read in the authors' accepted manuscript (Oxford University Research Archive), 67 pages, SHA-256
+  559a2785e88f1a2f470ec00b67d79c70b08cc2bc90c896e70c77898f9f257f59; Section II.A and Definition 1 are on its p. 10, and
+  the section and definition numbering is as there.

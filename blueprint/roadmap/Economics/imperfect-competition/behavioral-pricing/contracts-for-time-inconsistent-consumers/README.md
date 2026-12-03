@@ -1,9 +1,11 @@
 # Two-part tariff for a quasi-hyperbolic consumer
 
-A monopolist offers a two-part tariff, a lump-sum fee and a per-use price, to a consumer who will learn her cost of
-using the good only after signing, who discounts quasi-hyperbolically with short-run factor $\beta \le 1$, and who
-believes her future short-run factor is $\hat\beta \in [\beta, 1]$. The firm chooses the tariff to maximize profit
-subject to the consumer's participation, as she perceives it when signing.
+A monopolist offers a two-part tariff, a lump-sum fee $L$ and a per-use price $p$, to a consumer who learns her cost
+$c$ of using the good, drawn from a distribution with a strictly positive density, only after signing, and who gets
+the benefit $b > 0$ a period after use. She discounts quasi-hyperbolically with $0 < \beta \le 1$ and $\delta > 0$ and
+believes her future short-run factor is $\hat\beta \in [\beta, 1]$. The firm, with setup cost $K \ge 0$ and per-use
+cost $a \ge 0$, chooses the tariff to maximize profit subject to the consumer's participation at her reservation
+utility $\bar u$, as she perceives it when signing.
 
 ## Idea
 

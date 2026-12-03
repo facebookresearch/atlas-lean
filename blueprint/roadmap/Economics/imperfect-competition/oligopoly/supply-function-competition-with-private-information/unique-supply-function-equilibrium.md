@@ -21,15 +21,22 @@ when the other sellers use these schedules and $1 + \beta(n - 1)c > 0$, the mark
 $p = \alpha - \beta\bigl(x_i + \sum_{j \neq i}(b - a s_j + c p)\bigr)$ for seller $i$'s output $x_i$ solves to the residual
 inverse demand $p = I_i - d\,x_i$, with $d$ as above and $I_i = d\bigl(\alpha/\beta - (n - 1)b + a\sum_{j \neq i} s_j\bigr)$. Then
 seller $i$'s expected profit given $s_i$ and $I_i$ is
-$(I_i - \mathbb{E}[\theta_i \mid s_i, p])\,x_i - (d + \lambda/2)\,x_i^2$, where the conditional mean does not depend on $x_i$ because
+
+$$(I_i - \mathbb{E}[\theta_i \mid s_i, p])\,x_i - (d + \lambda/2)\,x_i^2,$$
+
+where the conditional mean does not depend on $x_i$ because
 $I_i$ and $p$ carry the same information. When $2d + \lambda > 0$ this is a concave quadratic; completing the square, its
 maximizer solves $I_i - \mathbb{E}[\theta_i \mid s_i, p] = (2d + \lambda)x_i$, that is $p - \mathbb{E}[\theta_i \mid s_i, p] = (d + \lambda)x_i$,
 while when $2d + \lambda < 0$ the profit is unbounded above over outputs $x_i \in \mathbb{R}$, so there is no best
 response. Matching the coefficients of this first-order condition with the conjectured schedule gives
 $c = (d + \lambda)^{-1} - M(1 + \beta n c)/(\beta n)$, equivalently $g(c; M) = 0$.
 
-Only the largest root is an equilibrium. First, $1 + M = (1 + (n-1)\rho)(\sigma_\varepsilon^2 + (1 - \rho)\sigma_\theta^2)
-/ \bigl((1 - \rho)(\sigma_\varepsilon^2 + (1 + (n-1)\rho)\sigma_\theta^2)\bigr) > 0$, so $g$ has positive leading coefficient. At
+Only the largest root is an equilibrium. First,
+
+$$1 + M = (1 + (n-1)\rho)(\sigma_\varepsilon^2 + (1 - \rho)\sigma_\theta^2)
+/ \bigl((1 - \rho)(\sigma_\varepsilon^2 + (1 + (n-1)\rho)\sigma_\theta^2)\bigr) > 0,$$
+
+so $g$ has positive leading coefficient. At
 $c_0 = -M/((1 + M)\beta n)$ a direct computation gives $g(c_0; M) = -(M + n)/((1 + M)n) < 0$, as $M + n > n - 1 > 0$; so $g$
 has one root on each side of $c_0$. The coefficient identity rewrites as
 

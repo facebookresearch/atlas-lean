@@ -16,7 +16,10 @@ The condition implies $t_1 t_2 > \alpha_1 \alpha_2$, so the market shares of the
 profit is a quadratic function $Q$ of its own prices $(x, y) = (p_1^i, p_2^i)$. With $D = t_1 t_2 - \alpha_1\alpha_2$, which is
 positive because $4t_1t_2 > (\alpha_1 + \alpha_2)^2 \ge 4\alpha_1\alpha_2$, its expansion is
 $Q(p + h) = Q(p) + \nabla Q(p) \cdot h + Q_2(h)$ with
-$Q_2(h) = -\bigl(t_2 h_1^2 + (\alpha_1 + \alpha_2) h_1 h_2 + t_1 h_2^2\bigr)/(2D)$, so $\nabla Q(p)$ is its Fréchet derivative and
+
+$$Q_2(h) = -\bigl(t_2 h_1^2 + (\alpha_1 + \alpha_2) h_1 h_2 + t_1 h_2^2\bigr)/(2D),$$
+
+so $\nabla Q(p)$ is its Fréchet derivative and
 $|Q_2(h)| \le C\|h\|^2$; the form in brackets is positive definite because $t_1, t_2 > 0$ and
 $(\alpha_1 + \alpha_2)^2 < 4t_1t_2$, so $-Q$ is convex and best responses are exactly the solutions of $\nabla Q = 0$:
 
@@ -25,8 +28,11 @@ $$t_2(x - f_1) + \alpha_2(y - f_2) = 2D\,n_1^i, \qquad \alpha_1(x - f_1) + t_1(y
 Subtracting these conditions for the two platforms and using $n_k^A - n_k^B$ from the share formulas gives, for the
 differences $\Delta x, \Delta y$ of the two platforms' prices, $3t_2\Delta x + (2\alpha_1 + \alpha_2)\Delta y = 0$ and
 $(\alpha_1 + 2\alpha_2)\Delta x + 3t_1\Delta y = 0$, whose determinant $9t_1t_2 - (2\alpha_1 + \alpha_2)(\alpha_1 + 2\alpha_2)$
-exceeds $\tfrac94(\alpha_1 + \alpha_2)^2 - (2\alpha_1 + \alpha_2)(\alpha_1 + 2\alpha_2) = \tfrac14(\alpha_1 - \alpha_2)^2 \ge 0$, so
-every equilibrium is symmetric. With shares $\tfrac12$ the conditions have the unique solution
+exceeds
+
+$$\tfrac94(\alpha_1 + \alpha_2)^2 - (2\alpha_1 + \alpha_2)(\alpha_1 + 2\alpha_2) = \tfrac14(\alpha_1 - \alpha_2)^2 \ge 0,$$
+
+so every equilibrium is symmetric. With shares $\tfrac12$ the conditions have the unique solution
 $x - f_1 = t_1 - \alpha_2$, $y - f_2 = t_2 - \alpha_1$ (their determinant is $D \ne 0$), and the profit is
 $\tfrac12(t_1 + t_2 - \alpha_1 - \alpha_2)$, positive because $t_1 + t_2 \ge 2\sqrt{t_1t_2} > |\alpha_1 + \alpha_2|$. These are the
 first-order conditions, which admit no asymmetric solution; in a symmetric equilibrium they read

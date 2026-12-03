@@ -1,8 +1,9 @@
 # Two-sided network game
 
-One or two firms establish networks and set registration fees on the two sides of the market; then consumers on each
-side, a continuum with heterogeneous utilities that increase in the number of consumers on the other side of the
-network they join, choose which network to join, if any.
+In three stages with observable actions, one or two firms establish networks and set registration fees, any real
+numbers, on the two sides of the market; then consumers on each side, a continuum, choose which network to join, if
+any, a consumer's utility from a network being a strictly increasing function, zero at zero, of the mass of consumers
+on the other side of it, less its fee.
 
 ## Idea
 
