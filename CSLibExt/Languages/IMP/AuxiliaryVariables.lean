@@ -15,10 +15,15 @@ public import Mathlib.Data.Set.Basic
 # Auxiliary-variable erasure in parallel IMP
 
 An auxiliary variable may occur only in an assignment whose target is itself auxiliary.
-Erasure replaces each such assignment with `skip`, preserving every guard and descending
-into `await` bodies. The erasure theorem identifies the criterion with absence of auxiliary
-variables from the erased program. Erasure is also an idempotent projection and is the
-identity for an empty set of auxiliaries.
+Apt and Olderog's deletion `S_A` removes those assignments, using `skip` where a statement
+would otherwise be empty. Here `Program.erase` instead replaces each such assignment with
+`skip` in place: it keeps both operands of every sequence, preserves all guards, and descends
+into `await` bodies. For example, when only `x` is auxiliary, `x := 1; y := 2` erases to
+`skip; y := 2` here, whereas deletion gives `y := 2`.
+
+The erasure theorem identifies the criterion with absence of auxiliary variables from the
+erased program. Erasure is also an idempotent projection and is the identity for an empty set
+of auxiliaries.
 
 We use IMP's natural-number variables and values. Binary parallel composition represents
 finite compositions by trees and is allowed under other commands, including parallel
@@ -80,8 +85,10 @@ through all branches, loops, await bodies and parallel components. -/
 
 /-- **Auxiliary-assignment erasure.** Given a set `A` with decidable membership, replace every
 assignment whose target belongs to `A` by `skip`, leaving all other assignments and guards
-unchanged. Erasure recurses into every subcommand, including atomic await bodies, and preserves
-the surrounding syntax. It is defined even when `A` does not satisfy the auxiliary criterion. -/
+unchanged, and recurse into every subcommand, including atomic await bodies. Unlike deletion
+`S_A`, which uses `skip` only where a statement would otherwise be empty, this map keeps both
+operands of every sequence. For example, if only `x` is auxiliary, `x := 1; y := 2` becomes
+`skip; y := 2` rather than `y := 2`. The map is defined even when `A` is not auxiliary. -/
 @[expose] def erase (A : Set Nat) [DecidablePred (· ∈ A)] :
     {atomic : Bool} → Program atomic → Program atomic
   | _, .skip => .skip
@@ -146,8 +153,10 @@ private def toCmdOf : {atomic : Bool} → Program atomic → atomic = true → C
   | _, .ite g c d, h => .ite g (toCmdOf c h) (toCmdOf d h)
   | _, .while _ _, h | _, .await _ _, h | _, .par _ _, h => nomatch h
 
--- Interpret an atomic body in sequential IMP. The await result below uses `BigStep`
--- on this translation to run the entire body without interruption.
+/-- **Sequential IMP translation of an atomic body.** Map `skip` to sequential IMP's `skip`
+and an assignment to the same target and right-hand side. Map a sequence to the sequence
+of the translated operands and a conditional to the conditional with the same guard and
+the translated branches. `BigStep` on the result executes the body without interleaving. -/
 def toCmd (c : Program true) : Cmd := toCmdOf c rfl
 
 @[simp] theorem toCmd_skip : (skip (atomic := true)).toCmd = .skip := by rfl
