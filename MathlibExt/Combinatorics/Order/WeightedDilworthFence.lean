@@ -168,5 +168,46 @@ theorem strict_gap {z Z : ℕ} (hzZ : z < Z) (hZ : Z < 2 * z) :
   ⟨twoChains, bestTower, price_twoChains hzZ.le, value_bestTower hzZ.le,
     fun Q => lower_price hZ Q, upper_value hzZ.le, by omega⟩
 
+private def threeChains : ChainPartition Fence 3 where
+  label x := match x with | b | ab => 0 | a => 1 | bc => 2
+  onto := by decide
+  comparable := by decide
+
+/-- The binary fence has width two. Its unrestricted minimum price and maximum tower value
+are one, but its minimum price among two-chain partitions is two. -/
+theorem binary_fence_optima : maxAntichainSize Fence = 2 ∧
+    ∃ (P : ChainPartition Fence 3) (Q : ChainPartition Fence 2) (T : Tower Fence),
+      P.price (weight 0 1) = 1 ∧ Q.price (weight 0 1) = 2 ∧ T.value (weight 0 1) = 1 ∧
+      (∀ {n} (R : ChainPartition Fence n), 1 ≤ R.price (weight 0 1)) ∧
+      (∀ R : ChainPartition Fence 2, 2 ≤ R.price (weight 0 1)) ∧
+      ∀ U : Tower Fence, U.value (weight 0 1) ≤ 1 := by
+  have ht : bestTower.value (weight 0 1) = 1 := value_bestTower (z := 0) (Z := 1) (by decide)
+  refine ⟨width_eq, threeChains, twoChains, bestTower, by decide, by decide, ht,
+    fun R => ht.ge.trans (value_le_price bestTower R _), ?_,
+    upper_value (z := 0) (Z := 1) (by decide)⟩
+  intro R
+  -- The two middle vertices must occupy different blocks: putting them together leaves
+  -- the incomparable outer vertices needing two further blocks.
+  have separate : R.label b ≠ R.label ab := by
+    have diff {x y} (h : ¬ (x ≤ y ∨ y ≤ x)) : R.label x ≠ R.label y :=
+      fun he => h (R.comparable x y he)
+    have hab : R.label a ≠ R.label b := diff (by decide)
+    have hbc : R.label ab ≠ R.label bc := diff (by decide)
+    have hac : R.label a ≠ R.label bc := diff (by decide)
+    intro he
+    have := (R.label a).isLt
+    have := (R.label b).isLt
+    have := (R.label bc).isLt
+    omega
+  let cost (i : Fin 2) := (Finset.univ.filter fun x => R.label x = i).sup (weight 0 1)
+  have own (x) : weight 0 1 x ≤ cost (R.label x) :=
+    Finset.le_sup (f := weight 0 1) (Finset.mem_filter.mpr ⟨Finset.mem_univ x, rfl⟩)
+  have hb : 1 ≤ cost (R.label b) := own b
+  have ht : 1 ≤ cost (R.label ab) := own ab
+  calc
+    2 ≤ cost (R.label b) + cost (R.label ab) := by omega
+    _ = ∑ i ∈ {R.label b, R.label ab}, cost i := by simp [separate]
+    _ ≤ R.price (weight 0 1) := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+
 end Fence
 end WeightedDilworth

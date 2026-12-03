@@ -112,4 +112,80 @@ example : (reachabilityOrder arc (fun _ h => Nat.lt_irrefl _ (rises h))).le 0 2 
   exact (Relation.ReflTransGen.single (show arc 0 1 from rfl)).tail
     (show arc 1 2 from rfl)
 
+-- Zero weights have support width zero, including when the ambient type is empty.
+example (α : Type*) [PartialOrder α] [Fintype α] :
+    ∃ (n : ℕ) (P : ChainPartition α n) (T : Tower α),
+      P.price (fun _ => 0) = 0 ∧ T.value (fun _ => 0) = 0 := by
+  let f : α → ℕ := fun _ => 0
+  have hw : maxAntichainSize {x // f x = 1} = 0 := by
+    let _ : IsEmpty {x // f x = 1} := ⟨fun x => Nat.zero_ne_one x.property⟩
+    obtain ⟨A, _, hA⟩ := exists_isAntichain_card_eq_maxAntichainSize (α := {x // f x = 1})
+    rw [← hA, Finset.eq_empty_of_isEmpty A, Finset.card_empty]
+  obtain ⟨n, P, T, hP, hT, _, _⟩ := binary_optimal_pair f (fun _ => by decide)
+  exact ⟨n, P, T, hP.trans hw, hT.trans hw⟩
+
+-- On the path 0 → 1 → 2 only the endpoints have weight one. Although no arc joins them,
+-- their inherited comparison runs through the middle point; the support has width one.
+private inductive Site where
+  | left | mid | right
+  deriving DecidableEq
+
+private instance : Fintype Site where
+  elems := {.left, .mid, .right}
+  complete := by intro x; cases x <;> simp
+
+private def rank : Site → Fin 3
+  | .left => 0 | .mid => 1 | .right => 2
+
+private def step (x y : Site) : Prop := arc (rank x) (rank y)
+
+private theorem step_rises {x y : Site} (h : Relation.TransGen step x y) :
+    (rank x).val < (rank y).val := by
+  induction h with
+  | single h => exact h ▸ Nat.lt_succ_self _
+  | tail _ h ih => exact ih.trans (h ▸ Nat.lt_succ_self _)
+
+private instance : PartialOrder Site := reachabilityOrder step (fun _ h => (step_rises h).false)
+
+private def endpoints : Site → ℕ
+  | .left | .right => 1 | .mid => 0
+
+example : ∃ (n : ℕ) (P : ChainPartition Site n) (T : Tower Site),
+    maxAntichainSize {x // endpoints x = 1} = 1 ∧
+      P.price endpoints = 1 ∧ T.value endpoints = 1 := by
+  let Pos := {x // endpoints x = 1}
+  have path : Relation.ReflTransGen step .left .right :=
+    (Relation.ReflTransGen.single (show step .left .mid from rfl)).tail
+      (show step .mid .right from rfl)
+  have total (x y : Pos) : x ≤ y ∨ y ≤ x := by
+    rcases x with ⟨x, hx⟩
+    rcases y with ⟨y, hy⟩
+    change Relation.ReflTransGen step x y ∨ Relation.ReflTransGen step y x
+    cases x <;> cases y <;> first | exact Or.inl .refl | exact Or.inl path | exact Or.inr path |
+      contradiction
+  obtain ⟨A, hA, hcard⟩ := exists_isAntichain_card_eq_maxAntichainSize (α := Pos)
+  have hw : maxAntichainSize Pos = 1 := by
+    apply le_antisymm
+    · rw [← hcard]
+      apply Finset.card_le_one.mpr
+      intro x hx y hy
+      by_contra hne
+      obtain h | h := total x y
+      · exact hA hx hy hne h
+      · exact hA hy hx (Ne.symm hne) h
+    · let x : Pos := ⟨.left, rfl⟩
+      simpa using card_le_maxAntichainSize (A := {x}) (by simp)
+  obtain ⟨n, P, T, hP, hT, _, _⟩ := binary_optimal_pair endpoints (by intro x; cases x <;> decide)
+  exact ⟨n, P, T, hw, hP.trans hw, hT.trans hw⟩
+
+-- A width-two optimizer must not be inferred from binary duality on the fence.
+example : (∃ P : ChainPartition Fence 3, P.price (Fence.weight 0 1) = 1) ∧
+    (∃ T : Tower Fence, T.value (Fence.weight 0 1) = 1) ∧
+    ¬ ∃ P : ChainPartition Fence 2, P.price (Fence.weight 0 1) = 1 := by
+  obtain ⟨_, P, _, T, hp, _, ht, _, lower, _⟩ := Fence.binary_fence_optima
+  refine ⟨⟨P, hp⟩, ⟨T, ht⟩, ?_⟩
+  rintro ⟨Q, hQ⟩
+  have := lower Q
+  omega
+
 end WeightedDilworth
