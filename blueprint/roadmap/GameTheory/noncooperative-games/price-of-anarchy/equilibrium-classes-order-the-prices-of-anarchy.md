@@ -17,18 +17,6 @@ social cost; the mixed class is nonempty by Nash's theorem, so all later classes
 large. The extension theorem with $\varepsilon = 0$ and $t$ an optimal profile bounds the expected social cost of every coarse correlated equilibrium by
 $\lambda / (1 - \mu)$ times $\mathrm{OPT}$.
 
-## Depends on
-
-- [Price of anarchy and price of stability](remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
-- [Smooth game](is-smooth.md)
-
-## Proof depends on
-
-- [Nash's theorem](../nash-s-theorem/exists-is-mixed-nash.md)
-- [Mixed Nash equilibria are correlated equilibria](../correlated-equilibria/is-correlated-eq-product-dist-of-is-mixe.md)
-- [Correlated equilibria are coarse correlated equilibria](../correlated-equilibria/is-coarse-correlated-eq.md)
-- [Extension theorem for coarse correlated equilibria](expected-social-cost-le.md)
-
 ## Sources
 
 - T. Roughgarden, *Intrinsic robustness of the price of anarchy*, Journal of the ACM 62(5) (2015), <https://doi.org/10.1145/2806883>: Section 1 and Figure 1 (the price of anarchy, pure Nash equilibria (Eq. (1)) and the nested equilibrium concepts), Definitions 2.1 and 2.2 (smooth games and the robust price of anarchy), Section 3.1 (mixed Nash, correlated and coarse correlated equilibria) and Theorem 3.2 (the extension theorem); numbering of the author's copy of 14 July 2015, <https://timroughgarden.org/papers/robust.pdf>.
