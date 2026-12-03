@@ -1,6 +1,9 @@
 # Pattern avoidance in inversion sequences
 
 - [Containment of a length-3 pattern](inv-seq-contains-pattern.md)
+- [Inv Seq Pattern Same Order](inv-seq-pattern-same-order.md)
+- [Inv Seq Pattern Same Order iff](inv-seq-pattern-same-order-iff.md)
+- [Inv Seq Contains Pattern iff exists indices](inv-seq-contains-pattern-iff-exists-indi.md)
 - [Short sequences contain no length-3 pattern](not-inv-seq-contains-pattern-of-lt.md)
 - [Number of inversion sequences avoiding a set of patterns](inv-seq-avoid-count.md)
 - [One inversion sequence of length one](inv-seq-avoid-count-one.md)
@@ -29,7 +32,9 @@
 - [Length-2 signed pattern](signed-pattern2.md)
 - [Number of length-2 signed patterns](card-signed-pattern2.md)
 - [Containment of a length-2 signed pattern](signed-inv-seq-contains.md)
+- [Witnesses for signed pattern containment](signed-inv-seq-contains-iff.md)
 - [Number of signed inversion sequences avoiding a set of patterns](signed-inv-avoid-count.md)
+- [Cardinality of the signed avoider subtype](signed-inv-avoid-count-eq-card.md)
 - [Signed inversion sequences of length zero](signed-inv-avoid-count-zero.md)
 - [Signed inversion sequences of length one](signed-inv-avoid-count-one.md)
 - [Generating function of signed inversion sequences avoiding a set of patterns](signed-inv-avoid-gf.md)

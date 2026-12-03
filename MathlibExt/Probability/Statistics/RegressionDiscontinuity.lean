@@ -68,8 +68,10 @@ and `m₀ x` for `x < c`, where `m_d` is a version of `x ↦ E[Y(d) | X = x]`. -
 noncomputable def sharpRDMean (c : ℝ) (m₀ m₁ : ℝ → ℝ) (x : ℝ) : ℝ :=
   if c ≤ x then m₁ x else m₀ x
 
-/-- In a sharp RD design (treated event `{X ≥ c}`), `sharpRDMean c m₀ m₁ ∘ X` is a version of the
-conditional expectation of the observed outcome given `X`. -/
+/-- In a sharp RD design (treated event `{X ≥ c}`) with a measurable running variable `X`,
+integrable potential outcomes `Y₀` and `Y₁`, and `m₀ ∘ X` and `m₁ ∘ X` versions of `E[Y₀ | X]`
+and `E[Y₁ | X]`, `sharpRDMean c m₀ m₁ ∘ X` is a version of the conditional expectation of the
+observed outcome given `X`. -/
 theorem condExp_observed_ae_eq_sharpRDMean {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} {X : Ω → ℝ} (hX : Measurable X) (c : ℝ)
     {Y₀ Y₁ : Ω → ℝ} (hY₀ : Integrable Y₀ μ) (hY₁ : Integrable Y₁ μ) {m₀ m₁ : ℝ → ℝ}

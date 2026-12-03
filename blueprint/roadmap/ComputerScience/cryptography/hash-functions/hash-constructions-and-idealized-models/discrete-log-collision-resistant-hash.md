@@ -9,7 +9,7 @@ From $g^a h^b = g^{a'} h^{b'}$ we get $g^{a - a'} = h^{b' - b}$; $b \ne b'$ sinc
 ## Depends on
 
 - [Discrete-logarithm experiment](../../public-key/hardness-assumptions/dlog-game.md)
-- [Collision resistance and target collision resistance](../collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
 ## Proof depends on
 

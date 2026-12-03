@@ -40,6 +40,11 @@ to help:
   follow the steps below. A maintainer approves a change to `.github/`,
   `REVIEWING.md`, `AGENTS.md`, `.agents/` or `.claude/` before it is queued:
   these files steer CI, the automated reviews and the agents that work here.
+  Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
+  Human-facing skills, which people install with AutoformBot and call by name,
+  such as `/autoform:setup`, go in
+  [AutoformBot](https://github.com/facebookresearch/autoform-bot), with the
+  skills they call.
 - **Build on the data.** The site publishes
   [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
   [`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
@@ -82,6 +87,18 @@ imported from mathgraph may only need a missing link
 ([Pages imported from mathgraph](docs/BLUEPRINT.md#pages-imported-from-mathgraph)),
 and other nodes are expanded as
 [Expanding a node](docs/BLUEPRINT.md#expanding-a-node) says.
+
+To work in one area or on one kind of task, narrow the list:
+`--domain Biology` (or a field, `--domain Biology/population-genetics`, given
+more than once for several) keeps the tasks and nodes whose node id is it or
+starts with it and a slash, compared without regard to case, so `--domain Bio`
+keeps nothing. `--type statement`, `proof`, `graph` or `all` keeps the
+statements to write, the proofs, the nodes to expand, or the tasks and the
+nodes. The pull requests are matched against all the tasks first, so a task
+stays taken, or free, as without the options. With `--domain` or `--type`,
+`--json` adds the counts of the selection as `selection` (and
+`graph.selection` with the nodes). `--graph` lists what `--type all` lists,
+but on its own adds neither.
 
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
@@ -201,9 +218,9 @@ a fresh `main`, one at a time, every one or two hours: a maintainer,
 or an agent a maintainer runs, makes it, and someone else reviews it. When no
 batch has merged for several hours, any maintainer may make one. So `main`'s
 graph trails its Lean by about one batch, plus the batch's review and queue
-time; the site, built from `main` once a day, can trail `main` by up to a day
-more. Pull requests opened before this rule may land with the graph files they
-carry.
+time. The site builds from `main` every six hours, so a merge can wait about
+six hours for the next scheduled run, plus build and publication time. Pull
+requests opened before this rule may land with the graph files they carry.
 
 Why: of the 379 pull requests merged into `main` from 24 November 18:22 to
 25 November 17:04 UTC,
@@ -490,12 +507,12 @@ included, makes it a graph PR in full.
   own](docs/BLUEPRINT.md#what-the-tools-own)).
 - **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
   the sync writes, as above, **and Codex reviews it:**
-  automatically for the repository's owners, members and collaborators and for
-  forks on `codex.yml`'s trusted list; on any other fork PR a maintainer
-  comments `@codex` for an advisory review. While Codex's review is not
-  required, [How PRs merge](#how-prs-merge) says what stands in. Agents produce
-  graph changes faster than people can check them, and a poor expansion spreads
-  into every task below it.
+  a maintainer comments `@codex` in the PR conversation to request it
+  (automatic reviews are disabled while the review budget is out); on a fork
+  PR outside `codex.yml`'s trusted list the review stays advisory. While
+  Codex's review is not required, [How PRs merge](#how-prs-merge) says what
+  stands in. Agents produce graph changes faster than people can check them,
+  and a poor expansion spreads into every task below it.
 
 ## How PRs merge
 
@@ -663,7 +680,7 @@ link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
 with its own Lean
 ([Maintaining articles](docs/BLUEPRINT.md#maintaining-articles)).
 Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
-Pages builds `main` once a day. On a PR, its first job reads the whole diff and
+Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
 lets the build run only when the PR changes the wiki (`blueprint/`), the import
 map, the card move ledger, the tooling that builds and checks the site, the
 toolchain pins, a path where the build writes or fetches its outputs, Git
