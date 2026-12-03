@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Order.OrderIsoNat
 
 /-!
 # H-index iteration converges to coreness
@@ -175,12 +176,6 @@ variable (G) in
 theorem mem_kCore_coreness (i : V) : i ∈ G.kCore (G.coreness i) :=
   le_coreness_iff.1 le_rfl
 
--- A nonincreasing sequence of natural numbers is eventually constant.
-private theorem exists_eq_of_antitone {f : ℕ → ℕ} (hf : Antitone f) :
-    ∃ N, ∀ n ≥ N, f n = f N := by
-  obtain ⟨N, hN⟩ : sInf (Set.range f) ∈ Set.range f := Nat.sInf_mem (Set.range_nonempty f)
-  exact ⟨N, fun n hn => le_antisymm (hf hn) (hN ▸ Nat.sInf_le ⟨n, rfl⟩)⟩
-
 -- One pruning round at level `k`.
 private def prune (G : SimpleGraph V) (k : ℕ) (S : Set V) : Set V :=
   {v ∈ S | k < (G.neighborSet v ∩ S).ncard}
@@ -205,12 +200,11 @@ private theorem exists_prune_iterate_fixed (k : ℕ) :
   have hsub (n : ℕ) : (G.prune k)^[n + 1] Set.univ ⊆ (G.prune k)^[n] Set.univ := by
     rw [Function.iterate_succ_apply']
     exact prune_subset k _
-  have hanti : Antitone fun n => ((G.prune k)^[n] Set.univ).ncard :=
-    antitone_nat_of_succ_le fun n => Set.ncard_le_ncard (hsub n)
-  obtain ⟨N, hN⟩ := exists_eq_of_antitone hanti
+  obtain ⟨N, hN⟩ := WellFoundedLT.antitone_chain_condition
+    (antitone_nat_of_succ_le (f := fun n => (G.prune k)^[n] Set.univ) hsub)
   refine ⟨N, ?_⟩
   rw [← Function.iterate_succ_apply' (G.prune k)]
-  exact Set.eq_of_subset_of_ncard_le (hsub N) (hN (N + 1) (Nat.le_succ N)).ge
+  exact (hN (N + 1) (Nat.le_succ N)).symm
 
 -- A vertex survives every pruning round at level `k` exactly when it lies in the `(k + 1)`-core.
 private theorem forall_mem_prune_iterate_iff (k : ℕ) (i : V) :
@@ -332,11 +326,11 @@ theorem iteratedHIndex_antitone_eventually_eq_coreness (i : V) :
     Antitone (G.iteratedHIndex · i) ∧
       (∃ N, ∀ n ≥ N, G.iteratedHIndex n i = G.coreness i) ∧ G.coreness i = G.shellIndex i := by
   refine ⟨G.antitone_iteratedHIndex i, ?_, G.coreness_eq_shellIndex i⟩
-  choose M hM using fun j => exists_eq_of_antitone (G.antitone_iteratedHIndex j)
+  choose M hM using fun j => WellFoundedLT.antitone_chain_condition (G.antitone_iteratedHIndex j)
   have hstable (n : ℕ) (hn : univ.sup M ≤ n) (j : V) :
       G.iteratedHIndex n j = G.iteratedHIndex (univ.sup M) j := by
     have hj : M j ≤ univ.sup M := le_sup (mem_univ j)
-    rw [hM j n (hj.trans hn), hM j _ hj]
+    rw [← hM j n (hj.trans hn), ← hM j _ hj]
   refine ⟨univ.sup M, fun n hn => ?_⟩
   rw [hstable n hn i]
   exact le_antisymm
