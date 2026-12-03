@@ -13,8 +13,8 @@ simplicial-circle and torus suspensions.
 
 ## Construction
 
-Choose the actual simplicial geometric power of Construction5.3, not an arbitrary map sharing its affine-cycle normalization. Transport through the canonical affine/Tate comparison and expand by the native completed BS_ell decomposition. Lemma5.9 gives total Cartan; Lemma9.2 and Proposition2.6 extend the D and independent C coefficients to bistable P and B. Theorems9.4–9.5 prove negative-index vanishing and P0=id, using the weight/uniqueness lemmas3.6–3.7. The transfer-image lift of §§8 and the coefficient Bockstein rule give beta P=B and beta B=0. No uniqueness of all merely cycle-normalized maps is asserted.
+Choose the actual simplicial geometric power of Construction 5.3, not an arbitrary map sharing its affine-cycle normalization. Transport through the canonical affine/Tate comparison and expand by the native completed BS_ell decomposition. Lemma 5.9 gives total Cartan; Lemma 9.2 and Proposition 2.6 extend the D and independent C coefficients to bistable P and B. Theorems 9.4–9.5 prove negative-index vanishing and P0=id, using the weight/uniqueness lemmas 3.6–3.7. The transfer-image lift of §§8 and the coefficient Bockstein rule give beta P=B and beta B=0. No uniqueness of all merely cycle-normalized maps is asserted.
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Constructions5.1,5.3; Lemmas5.2,5.7,5.9; Theorem6.16; Theorem8.4; equation(9.1), Lemma9.2, Theorems9.4–9.5, Lemma9.6 and Proposition9.7; Proposition2.6.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Constructions 5.1,5.3; Lemmas 5.2,5.7,5.9; Theorem 6.16; Theorem 8.4; equation(9.1), Lemma 9.2, Theorems 9.4–9.5, Lemma 9.6 and Proposition 9.7; Proposition 2.6.
