@@ -53,8 +53,8 @@ theorem isCountingRegular_congr_counts {L : Language α} {M : Language β}
   · rintro ⟨k, R, hR, hM⟩
     exact ⟨k, R, hR, fun n => (h n).trans (hM n)⟩
 
-/-- Pulling a language back along a bijective relabeling of words preserves its number of words
-at every length. -/
+/-- Pulling back a language by a bijection of alphabets applied letter by letter preserves its
+number of words at every length. -/
 theorem countAtLength_relabel (e : α ≃ β) (L : Language β) (n : ℕ) :
     countAtLength (List.map e ⁻¹' L) n = countAtLength L n := by
   change (lengthFiber (List.map e ⁻¹' L) n).encard = (lengthFiber L n).encard
