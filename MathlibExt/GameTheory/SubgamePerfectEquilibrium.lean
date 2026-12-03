@@ -30,11 +30,14 @@ subtree's strategic form.
 
 ## Main results
 
+* `PerfectInfoChanceGame.exists_isSubgamePerfect`: backward induction gives every finite
+  perfect-information game tree with chance nodes a pure subgame-perfect equilibrium.
+
+## Further results
+
 * `PerfectInfoChanceGame.isSubgamePerfect_iff_isBackwardInduction`: a pure profile is subgame
   perfect exactly when it is a backward-induction profile: at each decision node the chosen action
   is optimal for the mover given the profile below (the one-shot deviation principle).
-* `PerfectInfoChanceGame.exists_isSubgamePerfect`: backward induction gives every finite
-  perfect-information game tree with chance nodes a pure subgame-perfect equilibrium.
 * `PerfectInfoChanceGame.isSubgamePerfect_ofPerfectInfoGame_iff`: on a tree without chance nodes
   (`MathlibExt.GameTheory.PerfectInfoGame`), subgame perfection agrees with
   `PerfectInfoGame.Profile.IsSubgamePerfect`; there the pure strategies are those of
@@ -200,22 +203,14 @@ variable [DecidableEq ι]
 private theorem update_restrict_node {j : ι} {n : ℕ} {child : Fin (n + 1) → PerfectInfoChanceGame ι}
     (σ : ∀ i, Strategy (node j child) i) (i : ι) (s : Strategy (node j child) i)
     (k : Fin (n + 1)) :
-    (fun p => (Function.update σ i s p).2 k) = Function.update (fun p => (σ p).2 k) i (s.2 k) := by
-  funext p
-  by_cases h : p = i
-  · subst h
-    simp only [Function.update_self]
-  · simp only [Function.update_of_ne h]
+    (fun p => (Function.update σ i s p).2 k) = Function.update (fun p => (σ p).2 k) i (s.2 k) :=
+  funext fun p => Function.apply_update (fun _ x => x.2 k) σ i s p
 
 private theorem update_restrict_chance {n : ℕ} {law : PMF (Fin n)}
     {child : Fin n → PerfectInfoChanceGame ι} (σ : ∀ i, Strategy (chance law child) i) (i : ι)
     (s : Strategy (chance law child) i) (k : Fin n) :
-    (fun p => Function.update σ i s p k) = Function.update (fun p => σ p k) i (s k) := by
-  funext p
-  by_cases h : p = i
-  · subst h
-    simp only [Function.update_self]
-  · simp only [Function.update_of_ne h]
+    (fun p => Function.update σ i s p k) = Function.update (fun p => σ p k) i (s k) :=
+  funext fun p => Function.apply_update (fun _ x => x k) σ i s p
 
 private theorem outcome_update_node_self {j : ι} {n : ℕ}
     {child : Fin (n + 1) → PerfectInfoChanceGame ι} (σ : ∀ i, Strategy (node j child) i)

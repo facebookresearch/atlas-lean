@@ -111,9 +111,8 @@ example : ¬ IsSubgamePerfect game (profile 0 0) := by
   change (1 : ℝ) ≤ 0 at hle
   norm_num at hle
 
-private theorem profile_one_isBackwardInduction (b : Fin 2) (hb : b = 0) :
-    IsBackwardInduction game (profile 1 b) := by
-  subst hb
+private theorem profile_one_isBackwardInduction :
+    IsBackwardInduction game (profile 1 0) := by
   intro k
   fin_cases k
   · refine ⟨fun k' => ?_, fun k' => ?_⟩
@@ -133,7 +132,7 @@ private theorem profile_one_isBackwardInduction (b : Fin 2) (hb : b = 0) :
 
 -- Choosing the better action at the undrawn node is subgame perfect.
 example : IsSubgamePerfect game (profile 1 0) :=
-  (profile_one_isBackwardInduction 0 rfl).isSubgamePerfect
+  profile_one_isBackwardInduction.isSubgamePerfect
 
 -- Every subgame-perfect equilibrium chooses the better action at the undrawn node.
 example (σ : ∀ i, Strategy game i) (h : IsSubgamePerfect game σ) : (σ 0 1).1 rfl = 1 := by
