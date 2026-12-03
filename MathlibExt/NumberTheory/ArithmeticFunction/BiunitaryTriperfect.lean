@@ -53,6 +53,14 @@ import MathlibExt.NumberTheory.PrimitivePrimeDivisorPowSubOne
   biunitary divisor sum is multiplicative, and its value at an odd prime power is even.
 * `four_le_factorization_two_of_biunitaryTriperfect`: a positive integer `N` with `σ**(N) = 3N`
   and `3 ≤ N.factorization 3` satisfies `4 ≤ N.factorization 2`.
+* `not_seven_le_and_factorization_three_eq_three`: a positive integer `N` with `σ**(N) = 3N`
+  and `3 ≤ N.factorization 3` does not have both `7 ≤ N.factorization 2` and
+  `N.factorization 3 = 3` (Lemma 12).
+* `not_seven_le_and_factorization_three_eq_four`: a positive integer `N` with `σ**(N) = 3N`
+  and `3 ≤ N.factorization 3` does not have both `7 ≤ N.factorization 2` and
+  `N.factorization 3 = 4` (Lemma 13). Since `σ**(3 ^ 4) = 2 ^ 4 * 7`, lower bounds for the
+  normalized sums force `7`, `5` and `13`, in turn, to occur exactly squared, and then `5 ^ 3`
+  divides `σ**(7 ^ 2) * σ**(13 ^ 2)`, hence `N`.
 * `eq_2160_of_factorization_two_eq_four`: a positive integer `N` with `σ**(N) = 3N`, exact
   exponent four at two and exponent three or four at three equals `2160` (Lemma 14). After
   removing the factor `2 ^ 4`, the multiplicativity of `σ**` and the parity of `σ**` at odd
