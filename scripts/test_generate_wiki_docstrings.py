@@ -153,14 +153,39 @@ class SafeMathMarkdown(unittest.TestCase):
     def test_plain_text_math_reads_as_no_markup_the_site_refuses(self) -> None:
         # A brace would open an attribute list, a `<` before a letter an HTML tag: the site would show the page as
         # typed.
-        self.assertEqual(wiki.safe_math_markdown("satisfies z•_{rec}x=z•_X x."), "satisfies z•_\\{rec\\}x=z•_X x.")
+        self.assertEqual(wiki.safe_math_markdown("satisfies z•_{rec}x=z•_X x."), "satisfies z•\\_\\{rec\\}x=z•\\_X x.")
         self.assertEqual(wiki.safe_math_markdown("IsZero(K^j) for every j<a or j>b."),
                          "IsZero(K^j) for every j< a or j>b.")
         # Formulas, code spans and braces already escaped are left as they are.
         for text in ("for $x_{n+1} < a$", "with `Finset.sum {x | p x}`", "the set \\{1, 2\\}", "a < b and b <= c",
-                     "\\begin{definition}[Erosion]\nLet $\\mathcal{B}$ hold.\n\\end{definition}"):
+                     "\\begin{definition}[Erosion]\nLet $\\mathcal{B}$ hold.\n\\end{definition}",
+                     "see <https://example.org/a.pdf> or <mail@example.org>", "a <!-- note {x} --> here",
+                     "~~~\nfun {x} => x <y\n~~~", "```lean\ndef f {α} : α → α := id\n```",
+                     "\\begin{aligned}\\begin{aligned}a_{1}\\end{aligned}\\end{aligned}"):
             with self.subTest(text=text):
                 self.assertEqual(wiki.safe_math_markdown(text), text)
+
+    def test_an_underscore_of_plain_text_math_is_no_emphasis(self) -> None:
+        # Where Markdown would open or close emphasis on it, an underscore of plain-text math is escaped.
+        self.assertEqual(wiki.safe_math_markdown("∑_{i_0,…,i_n}X_{i_0,i_1} and (XB_1)_{ij} and z•_X x"),
+                         "∑\\_\\{i_0,…,i_n\\}X\\_\\{i_0,i_1\\} and (XB_1)\\_\\{ij\\} and z•\\_X x")
+        # Not inside a word, nor where prose means emphasis, nor one escaped already, nor in a formula or code.
+        for text in ("E_R and snake_case and __init__", "see _Annals of Math_. and (_this_)", "a \\_ b",
+                     "$x_{i}$ and `f_{x}`"):
+            self.assertEqual(wiki.safe_math_markdown(text), text)
+        # As the site renders them.
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        self.assertNotIn("<em>", parser.convert(wiki.safe_math_markdown("∑_{i_0,…,i_n}X_{i_0,i_1}")))
+        parser.reset()
+        self.assertIn("<em>Annals</em>", parser.convert(wiki.safe_math_markdown("see _Annals_. here")))
+
+    def test_code_comes_before_formulas(self) -> None:
+        # A dollar in a code span opens no formula: the formula after it is still one.
+        self.assertEqual(wiki.safe_math_markdown("costs `$3` and then $x_{k}<a$ in z_{k}"),
+                         "costs `$3` and then $x_{k}\\lt a$ in z\\_\\{k\\}")
+        # Nor does link-like text in code change.
+        self.assertEqual(wiki.safe_math_markdown("use `[a](b)` here"), "use `[a](b)` here")
 
     def test_the_site_shows_such_a_page(self) -> None:
         from autoform_cli.ui.publishable import publishable_article

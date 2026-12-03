@@ -73,6 +73,9 @@ class TitleLead(unittest.TestCase):
                      "**Hasse bound**\nThe bound holds.\n", "**hasse  bound:** The bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
         self.assertEqual(sync.without_title_lead("The map ℤ(∞)", "**The map ℤ[∞].** For a set.\n"), "For a set.\n")
+        # A docstring the generator escaped (generate_wiki.plain_prose) still restates its raw title.
+        body = wiki.safe_math_markdown("**Sumset of {0, 1, 2}.** It equals {1, 2, 3}.\n")
+        self.assertEqual(sync.without_title_lead("Sumset of {0, 1, 2}", body), "It equals \\{1, 2, 3\\}.\n")
         for body in ("**Hasse bound**: the bound holds.\n", "**Hasse bound:** the bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
 

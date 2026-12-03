@@ -246,7 +246,9 @@ def without_title_lead(title: str, body: str) -> str:
     most docstrings open ("**Title.** The statement", "**Title**: the statement"), since the heading already says
     it; else *body* as written. What follows a label starts its sentence, so it gets a capital."""
     match = BOLD_LEAD.match(body)
-    if not match or plain_title(match.group("lead")) != plain_title(title):
+    # The body is the docstring as the generator writes it, whose prose it escapes (generate_wiki.plain_prose).
+    titles = {plain_title(title), plain_title(wiki.safe_math_markdown(title))}
+    if not match or plain_title(match.group("lead")) not in titles:
         return body
     lead = match.group("lead").rstrip()
     stop = lead[-1] if lead.endswith((".", ":")) else match.group("stop")
