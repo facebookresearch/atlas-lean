@@ -2,7 +2,13 @@
 
 Consider the [structural model with double exponential jumps and endogenous default](structural-model-with-double-exponential-jumps-and-endogenous-default.md), with asset value $V$, debt principal $P$, retirement rate $m$, coupon rate $\rho$, tax rate $\kappa$, recovery fraction $\alpha$, firm value $v(V; V_B)$ and equity value $S(V; V_B)$.
 
-Assume $r > 0$. For $\beta \in \{0, m\}$, the equation $G(x) = r + \beta$, with $G(x) = -(r - \delta - \frac{1}{2}\sigma^2 - \lambda\xi) x + \frac{1}{2}\sigma^2 x^2 + \lambda\big( \frac{p_d \eta_d}{\eta_d - x} + \frac{p_u \eta_u}{\eta_u + x} - 1 \big)$, has exactly four real roots, two of which satisfy $0 < \gamma_{1,\beta} < \eta_d < \gamma_{2,\beta}$. Put
+Assume $r > 0$. For $\beta \in \{0, m\}$, the equation $G(x) = r + \beta$, with
+
+$$
+G(x) = -(r - \delta - \frac{1}{2}\sigma^2 - \lambda\xi) x + \frac{1}{2}\sigma^2 x^2 + \lambda\big( \frac{p_d \eta_d}{\eta_d - x} + \frac{p_u \eta_u}{\eta_u + x} - 1 \big) ,
+$$
+
+has exactly four real roots, two of which satisfy $0 < \gamma_{1,\beta} < \eta_d < \gamma_{2,\beta}$. Put
 
 $$
 c_{1,\beta} = \frac{\eta_d - \gamma_{1,\beta}}{\gamma_{2,\beta} - \gamma_{1,\beta}} \cdot \frac{\gamma_{2,\beta} + 1}{\eta_d + 1}, \quad
@@ -37,14 +43,21 @@ Part 1 proves the smooth-pasting principle that Leland and Toft had conjectured,
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchanging the Laplace transform in maturity and the expectation (Lemma 2.1).
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): exchanging the Laplace transform in maturity and the expectation in Lemma 2.1 (Appendix A), where every integrand is non-negative, so no integrability hypothesis is needed.
 - [The one-sided Laplace transform](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace.md): the Laplace transform of the bond price in maturity (Lemma 2.1).
-- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): the short-maturity limit of part 3.
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): the limit
+
+    $$
+    \lim_{T \to 0} E\big[ \frac{1}{T} \int_0^T e^{-r s} \, ds \cdot \mathbf{1}_{\{\tau \ge T\}} \big] = 1
+    $$
+
+    in part 3, for integrands bounded by $1$, applied along every sequence $T_k \downarrow 0$, which gives the limit as $T \to 0$ (Appendix C, (C.3)).
+
 - The remaining steps use the prerequisites listed under Expansion.
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
+A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
 - First-passage Laplace transforms of double exponential jump diffusions: the joint Laplace transform of the first time the asset value falls to a level below its start and of the overshoot, in terms of the roots $\gamma_{1,\beta}, \gamma_{2,\beta}$ (Kou and Wang 2003, used in Lemma 2.1).
 - Memoryless overshoot of double exponential jumps: given that the level is crossed by a downward jump, the overshoot is exponential with rate $\eta_d$ and independent of the crossing time (used in parts 1 and 3).

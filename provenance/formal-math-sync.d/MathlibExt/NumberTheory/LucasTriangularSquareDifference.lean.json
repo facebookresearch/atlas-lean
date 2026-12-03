@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LucasTriangularSquareDifference.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "89960d23a065af09db21a49f730edf1ca9caf8bb01698db80ff7f3e3c8716f4b", "rationale": "Contains the statement and docstring of Orozco López’s Theorem 4, equation (6), moved from WantedExt/NumberTheory/LucasPolytopicNumberWanted.lean and proved using the public Lucas bracket recurrence and column-two formula. Also: Prove the weighted sum of cubes by telescoping the difference of squared Lucas triangular numbers."}
+  ]
+}

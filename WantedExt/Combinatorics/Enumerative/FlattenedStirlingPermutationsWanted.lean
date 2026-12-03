@@ -57,17 +57,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Flattened Stirling permutations and type $B$ set partitions.** For every natural number
-$n \ge 1$, the set of flattened Stirling permutations of order $n + 1$ is in bijection with the
-set of type $B$ set partitions of $[-n, n] = \{-n, \dots, n\}$.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Theorem 2. -/
-public theorem_wanted nonempty_flattenedStirling_equiv_typeBSetPartition (n : ℕ)
-    (hn : 1 ≤ n) :
-    Nonempty ({w : Fin (2 * (n + 1)) → ℕ //
-        IsStirlingPermutation (n + 1) w ∧ IsFlattenedWord w} ≃
-      {P : Finpartition (Finset.Icc (-(n : ℤ)) n) // IsTypeBSetPartition P})
 
 /-- **Flattened Stirling permutations are counted by Dowling numbers.** For every $n \ge 1$, the
 number $|\mathrm{flat}(Q_{n+1})|$ of flattened Stirling permutations of order $n + 1$ equals the

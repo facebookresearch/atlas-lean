@@ -1,6 +1,6 @@
 # g-expectation
 
-Let $B$ be a real Brownian motion on a probability space $(\Omega, \mathcal{F}, P)$, let $(\mathcal{F}_t)$ be its [augmented filtration](../is-augmented-brownian-filtration.md) and let $T > 0$. A *driver* is a function $g : \Omega \times [0, T] \times \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ such that
+Let $B$ be a real Brownian motion on a probability space $(\Omega, \mathcal{F}, P)$, let $(\mathcal{F}_t)$ be its [augmented filtration](../is-augmented-brownian-filtration.md) and let $T > 0$. A *driver* is a function $g : \Omega \times [0, T] \times \mathbb{R} \times \mathbb{R}$ $\to \mathbb{R}$ such that
 
 1. for each $(y, z)$ the process $g(\cdot, \cdot, y, z)$ is progressive with $E \int_0^T g(t, y, z)^2 \, dt < \infty$;
 2. $g(\omega, t, y, 0) = 0$ for all $\omega$, $t$ and $y$;
@@ -28,4 +28,4 @@ The solution exists and is unique, so $\mathcal{E}_g$ is well defined; it preser
 
 ## Sources
 
-- F. Coquet, Y. Hu, J. Mémin and S. Peng, “Filtration-consistent nonlinear expectations and related g-expectations”, *Probability Theory and Related Fields* 123 (2002), 1–27, <https://doi.org/10.1007/s004400100172>: Section 2, conditions (2.1), Definition 2.1 and the notation $\mathcal{E}_\mu$, $\mathcal{E}_{-\mu}$ before Lemma 2.2. The source allows a $d$-dimensional Brownian motion; this page states the case $d = 1$.
+- F. Coquet, Y. Hu, J. Mémin and S. Peng, “Filtration-consistent nonlinear expectations and related g-expectations”, *Probability Theory and Related Fields* 123 (2002), 1–27, <https://doi.org/10.1007/s004400100172>; publisher-hosted version of record (Springer): Section 2, conditions (2.1), Definition 2.1 and the notation $\mathcal{E}_\mu$, $\mathcal{E}_{-\mu}$ before Lemma 2.2. The source allows a $d$-dimensional Brownian motion; this page states the case $d = 1$.

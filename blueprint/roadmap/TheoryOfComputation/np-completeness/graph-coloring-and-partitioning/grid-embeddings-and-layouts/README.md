@@ -11,3 +11,4 @@
 - [Feasible instances of RECTILINEAR PLANARITY TESTING](rectilinear-planarity-feasible.md)
 - [RECTILINEAR PLANARITY TESTING as a decision problem](rectilinear-planarity-dec.md)
 - [RECTILINEAR PLANARITY TESTING is NP-complete](rectilinear-planarity-np-complete.md)
+- [BOOK THICKNESS AT MOST 2](book-thickness-at-most-2/README.md)

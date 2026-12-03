@@ -10,6 +10,8 @@
 - [Completely specified automaton](completion.md)
 - [CONSISTENT FINITE AUTOMATON OVER A BINARY ALPHABET as a decision problem](consistent-finite-automaton-binary-dec.md)
 - [Instances of CONSISTENT FINITE AUTOMATON OVER A BINARY ALPHABET](consistent-finite-automaton-binary-insta.md)
+- [CONSISTENT FINITE AUTOMATON over a binary alphabet belongs to NP](consistent-finite-automaton-binary-mem-n.md)
+- [SAT reduces to CONSISTENT FINITE AUTOMATON over a binary alphabet](sat-dec-poly-many-one-red-consistent-fin.md)
 - [CONSISTENT FINITE AUTOMATON OVER A BINARY ALPHABET is NP-complete](consistent-finite-automaton-binary-np-co.md)
 - [Completions of specified transitions](extends.md)
 - [REDUCTION OF INCOMPLETELY SPECIFIED AUTOMATA FOR FIXED K as a decision problem](fixed-bound-dec.md)

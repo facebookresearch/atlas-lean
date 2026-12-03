@@ -504,25 +504,6 @@ public theorem_wanted lucasUPeriod_prime_dvd_discr (params : LucasSequenceParams
       (params.p ≡ -2 [ZMOD ℓ] → 2 < ℓ → ∀ i, 1 ≤ i →
         lucasUPeriod params (ℓ ^ i) = 2 * lucasURestrictedPeriod params (ℓ ^ i)))
 
-/-- **Lucas sequences with $P = Q + 1$.** Let $U$ be the Lucas sequence with integer parameters
-$P$ and $Q$, where $P = Q + 1$, $Q \neq \pm 1$ and the pair $(P, Q)$ is nondegenerate, and write
-$\pi(n)$ and $\rho(n)$ for the period and the restricted period of $U$ modulo $n$. Then
-$P^2 - 4Q = (Q - 1)^2$; for every natural number $n$, $(Q - 1) U_n = Q^n - 1$ and
-$U_{n+1} = Q U_n + 1$; $U_i \equiv 1 \pmod Q$ for every $i \ge 1$; and $\pi(n) = \rho(n)$ for
-every positive integer $n$ with $\gcd(n, Q) = 1$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 3.3
-(`integers-2024-A36-thm-3-3`). -/
-public theorem_wanted lucasUPeriod_eq_restricted_of_p_eq_q_add_one
-    (params : LucasSequenceParams) (hp : params.p = params.q + 1) (hq1 : params.q ≠ 1)
-    (hq2 : params.q ≠ -1) (hnd : IsNondegenerateLucasPair params.p params.q) :
-    params.p ^ 2 - 4 * params.q = (params.q - 1) ^ 2 ∧
-    (∀ n, (params.q - 1) * lucasU params n = params.q ^ n - 1) ∧
-    (∀ n, lucasU params (n + 1) = params.q * lucasU params n + 1) ∧
-    (∀ i, 1 ≤ i → lucasU params i ≡ 1 [ZMOD params.q]) ∧
-    ∀ n : ℕ, 0 < n → IsCoprime (n : ℤ) params.q →
-      lucasUPeriod params n = lucasURestrictedPeriod params n
 
 /-- **Lucas sequences with $P = -Q - 1$.** Let $U$ be the Lucas sequence with integer parameters
 $P$ and $Q$, where $P = -Q - 1$, $Q \neq \pm 1$ and the pair $(P, Q)$ is nondegenerate, and write

@@ -13,6 +13,8 @@ public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Data.Set.Card.Arithmetic
+import Mathlib.Order.Interval.Finset.Nat
 import MathlibExt.NumberTheory.WatsonCotangentDerivatives
 
 /-!
@@ -23,12 +25,13 @@ $m \ge 2$, when $m$ is the only positive integer whose cotangent ceiling is $r$.
 The ceilings of $\cot(\pi/(2m))$ for integers $m \ge 1$ have increments of zero or one,
 and each positive integer occurs once or twice. For the multiplicity bound, the mean
 value theorem shows that the real-valued cotangent increases by more than one in
-any two consecutive steps on this range.
+any two consecutive steps on this range. For an integer $r \ge 1$, counting the disjoint
+fibers for values $1$ through $r$ gives the number of indices $m \ge 2$ with ceiling at most $r$.
 
 ## References
 
 * Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29 (2026),
-  Article 26.1.8, pp. 1–23, Lemma 9 (p. 13) and Lemma 11 (p. 14).
+  Article 26.1.8, pp. 1–23, Lemma 9 (p. 13), Lemma 10 (pp. 13–14), and Lemma 11 (p. 14).
 * The derivative computation uses `MetaMathlibExt.hasDerivAt_cot` from
   `MathlibExt.NumberTheory.WatsonCotangentDerivatives`.
 -/
@@ -249,6 +252,76 @@ public theorem ceil_cot_pi_div_two_mul_steps :
   rw [Set.ncard_pair (by omega : k ≠ k + 1)] at hhi
   change S.ncard ∈ ({1, 2} : Set ℕ)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  omega
+
+/-- **Counting $m$ with $\lceil \cot(\pi/(2m)) \rceil \le r$.** Let
+$g(m) = \lceil \cot(\pi / (2m)) \rceil$ for integers $m \ge 1$, and call an integer $j$ a
+singleton if exactly one integer $m \ge 1$ satisfies $g(m) = j$. For an integer $r \ge 1$, let
+$s(r)$ be the number of singletons in $\{1, \dots, r\}$. Then the number of integers $m \ge 2$
+with $g(m) \le r$ equals $2r - s(r)$.
+
+Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
+(2026), Article 26.1.8, Lemma 10 (`jis-2026-26.1.8-lem-10`). -/
+public theorem ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr : 1 ≤ r) :
+    let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
+    let mult : ℕ → ℕ := fun j => {m : ℕ | 1 ≤ m ∧ g m = j}.ncard
+    {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - ((Finset.Icc 1 r).filter fun j => mult j = 1).card
+    := by
+  classical
+  intro g mult
+  let fiber (j : ℕ) : Set ℕ := {m | 1 ≤ m ∧ g m = j}
+  let I := Finset.Icc 1 r
+  have h₁ : g 1 = 0 := by norm_num [g, cot_eq_cos_div_sin, cos_pi_div_two]
+  have h₂ : g 2 = 1 := by
+    norm_num [g, cot_eq_cos_div_sin, cos_pi_div_four, sin_pi_div_four]
+  have hmono : MonotoneOn g (Set.Ici 1) :=
+    monotoneOn_nat_Ici_of_le_succ ceil_cot_pi_div_two_mul_steps.1
+  have hmult (j : ℕ) (hj : j ∈ I) : mult j = 1 ∨ mult j = 2 := by
+    have hj' := Finset.mem_Icc.mp hj
+    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using
+      ceil_cot_pi_div_two_mul_steps.2.2 j hj'.1
+  have hfinite (j : ℕ) (hj : j ∈ (I : Set ℕ)) : (fiber j).Finite := by
+    apply Set.finite_of_ncard_ne_zero
+    rcases hmult j (Finset.mem_coe.mp hj) with h | h <;> exact h.trans_ne (by decide)
+  have hdisj : (I : Set ℕ).PairwiseDisjoint fiber := by
+    intro i _ j _ hij
+    refine Set.disjoint_left.mpr fun m hm hn => hij ?_
+    exact_mod_cast (hm.2.symm.trans hn.2)
+  have hunion : {m : ℕ | 2 ≤ m ∧ g m ≤ r} = ⋃ j ∈ (I : Set ℕ), fiber j := by
+    ext m
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
+    constructor
+    · rintro ⟨hm, hmr⟩
+      have hm₁ : m ∈ Set.Ici (1 : ℕ) := (le_trans (by decide : 1 ≤ 2) hm : 1 ≤ m)
+      have hpos : 1 ≤ g m := h₂ ▸ hmono (by decide : 2 ∈ Set.Ici (1 : ℕ)) hm₁ hm
+      refine ⟨(g m).toNat, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+      exact ⟨hm₁, by omega⟩
+    · rintro ⟨j, hj, hjm⟩
+      obtain ⟨hj₁, hjr⟩ := Finset.mem_Icc.mp (Finset.mem_coe.mp hj)
+      rcases hjm with ⟨hm, hgm⟩
+      refine ⟨?_, by omega⟩
+      by_contra! h
+      have hmeq : m = 1 := by omega
+      rw [hmeq, h₁] at hgm
+      omega
+  have hsum : (⋃ j ∈ (I : Set ℕ), fiber j).ncard = ∑ j ∈ I, mult j := by
+    rw [I.finite_toSet.ncard_biUnion hfinite hdisj,
+      finsum_mem_eq_finite_toFinset_sum _ I.finite_toSet, Finset.finite_toSet_toFinset]
+  have hcount : (∑ j ∈ I, mult j) + (I.filter fun j => mult j = 1).card = 2 * r := by
+    have hfilter : (∑ j ∈ I, if mult j = 1 then 1 else 0 : ℕ) =
+        (I.filter fun j => mult j = 1).card := by
+      exact Finset.sum_boole _ _
+    rw [← hfilter, ← Finset.sum_add_distrib]
+    calc
+      _ = ∑ _j ∈ I, (2 : ℕ) := Finset.sum_congr rfl fun j hj => by
+        rcases hmult j hj with h | h <;> simp [h]
+      _ = 2 * r := by
+        have hcard : I.card = r := by
+          rw [show I = Finset.Icc 1 r from rfl, Nat.card_Icc, Nat.sub_add_comm hr,
+            Nat.sub_add_cancel hr]
+        simp [Finset.sum_const, hcard, Nat.mul_comm]
+  change {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - (I.filter fun j => mult j = 1).card
+  rw [hunion, hsum]
   omega
 
 end MetaMathlibExt

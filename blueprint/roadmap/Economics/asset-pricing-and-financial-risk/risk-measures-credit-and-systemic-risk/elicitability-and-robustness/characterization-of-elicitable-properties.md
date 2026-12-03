@@ -28,17 +28,17 @@ Conversely, for a $\sigma$-finite measure space, a set $\mathcal{P}$ of $\mu$-ab
 ## Proof depends on
 
 - Elicitable functionals have convex level sets, linked under Depends on: convex level sets (Theorem 2).
-- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md): separation of convex level sets by linear functionals, which yields the identification function (Appendix D).
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchanging the order of integration when the identification function is integrated into a score (Theorem 7).
+- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md): in Lemma 26 of Appendix D, applied in the normed span of Lemma 25 to the relative interior of one convex set, which is non-empty there, and to a convex set disjoint from that interior, followed by the closure step that extends the inequality from the interior to the whole convex set; the resulting separation (Theorem 19) gives the identification function in the proof of Theorem 8. In the space of signed measures itself the level sets have empty interior, so the separation does not apply there directly.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchanging the order of integration in the proof of Theorem 7, for the integrands $\mathbf{1}_{(t_0, t]} w V$ and $\mathbf{1}_{(t_2, t_1]} V$, which are integrable for $\lambda \otimes P$, respectively $\nu \otimes P$, because they are bounded and vanish outside a set of finite measure.
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
+A sound expansion replaces this node by one result page for each of parts 1–5, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
 - Fundamental theorem of calculus for absolutely continuous functions, giving the form of order-sensitive scores (Corollary 9).
 - Measurable selection of the separating hyperplanes as the level varies (Appendix E).
 
 ## Sources
 
-- I. Steinwart, C. Pasin, R. C. Williamson and S. Zhang, “Elicitation and identification of properties”, *Proceedings of the 27th Conference on Learning Theory*, PMLR 35 (2014), 482–526, <https://proceedings.mlr.press/v35/steinwart14.html>: Definition 4 and the sets (5)–(7); Theorem 7 (the converse construction); Theorem 8 (the normalized identification function $V^*$); Corollary 9 (the equivalence and the form (18) of all order-sensitive scoring functions). The null set in (18) is printed with a typographical slip, $\mu(Y) = 0$, for $\mu(N) = 0$.
+- I. Steinwart, C. Pasin, R. C. Williamson and S. Zhang, “Elicitation and identification of properties”, *Proceedings of the 27th Conference on Learning Theory*, PMLR 35 (2014), 482–526, <https://proceedings.mlr.press/v35/steinwart14.html>: Definition 4 and the sets (5)–(7); Theorem 7 (the converse construction); Theorem 8 (the normalized identification function $V^*$); Corollary 9 (the equivalence and the form (18) of all order-sensitive scoring functions). This page writes the null-set condition in (18) as $\mu(N) = 0$.
 - N. S. Lambert, D. M. Pennock and Y. Shoham, “Eliciting properties of probability distributions”, *Proceedings of the 9th ACM Conference on Electronic Commerce* (2008), 129–138, <https://doi.org/10.1145/1386790.1386813>: the finite-outcome case.

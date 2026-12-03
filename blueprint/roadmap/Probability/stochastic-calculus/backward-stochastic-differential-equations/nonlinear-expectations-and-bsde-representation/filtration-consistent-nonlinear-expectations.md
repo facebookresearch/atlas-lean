@@ -23,4 +23,4 @@ Such an $\eta$ is unique up to almost sure equality: if $\eta_1, \eta_2 \in L^2(
 
 ## Sources
 
-- F. Coquet, Y. Hu, J. Mémin and S. Peng, “Filtration-consistent nonlinear expectations and related g-expectations”, *Probability Theory and Related Fields* 123 (2002), 1–27, <https://doi.org/10.1007/s004400100172>: Section 3, Definitions 3.1 and 3.2 and Lemma 3.1 with its proof, and Section 5, Definition 5.1.
+- F. Coquet, Y. Hu, J. Mémin and S. Peng, “Filtration-consistent nonlinear expectations and related g-expectations”, *Probability Theory and Related Fields* 123 (2002), 1–27, <https://doi.org/10.1007/s004400100172>; publisher-hosted version of record (Springer): Section 3, Definitions 3.1 and 3.2 and Lemma 3.1 with its proof, and Section 5, Definition 5.1.

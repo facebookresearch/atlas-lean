@@ -10,7 +10,6 @@ module
 
 import Batteries.Util.ProofWanted
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
@@ -25,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.CentralBinomialBernstein
 public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
 public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
+public import MathlibExt.Combinatorics.Enumerative.KnuthGammaSimonsTwoParameter
 public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TouchardCatalanIdentity
@@ -53,27 +53,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Finset
-
-/-- **The generalized binomial coefficient at natural arguments.** For all natural numbers $n$
-and $k$, the generalized binomial coefficient of complex arguments at $(n, k)$, namely
-$\Gamma(n+1)/(\Gamma(k+1)\,\Gamma(n-k+1))$, equals the ordinary binomial coefficient
-$\binom{n}{k}$; in particular it is $0$ when $k > n$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Section 2 (definitions of the binomial and the
-generalized binomial coefficients). -/
-public theorem gammaBinom_natCast (n k : ℕ) : gammaBinom n k = n.choose k := by
-  unfold gammaBinom
-  rcases le_or_gt k n with h | h
-  · have e : (n : ℂ) - k + 1 = ((n - k : ℕ) : ℂ) + 1 := by
-      rw [Nat.cast_sub h]
-    rw [e, Complex.Gamma_nat_eq_factorial, Complex.Gamma_nat_eq_factorial,
-      Complex.Gamma_nat_eq_factorial, Nat.cast_choose ℂ h]
-  · obtain ⟨d, rfl⟩ : ∃ d, k = n + d + 1 := ⟨k - n - 1, by omega⟩
-    have e : (n : ℂ) - ((n + d + 1 : ℕ) : ℂ) + 1 = -(d : ℂ) := by
-      push_cast; ring
-    rw [e, Complex.Gamma_neg_nat_eq_zero, mul_zero, div_zero,
-      Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
 
 /-- **The generalized binomial coefficient with lower argument zero.** For every complex number $u$
 with $\operatorname{Re} u > -1$, the generalized binomial coefficient of complex arguments
@@ -169,26 +148,6 @@ public theorem_wanted knuth_old_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v)
         (n.choose (n / 2) : ℂ) / 2 ^ n * (gammaBinom ((n + v) / 2) (v / 2))⁻¹
       else 0
 
-/-- **Even-index binomial sum with inverse generalized binomial coefficients.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
-For every natural number $n$ and every real $v > -1$,
-$$
-\sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} \frac{1}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{k}^{-1}
-= \frac{1}{2^n} \binom{2n+v}{(2n+v)/2} \binom{n+v}{v/2}^{-1}.
-$$
-
-This is equation (16) of the source, the case $n = 0$ of its two-parameter identity (14), whose
-parameter $m$ is called $n$ here.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 2 (`integers-2026-A19-cor-2`). -/
-public theorem_wanted sum_choose_two_mul_inv_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ range (n / 2 + 1),
-        (n.choose (2 * k) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) k)⁻¹ =
-      1 / 2 ^ n * gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
 
 /-- **Odd-index binomial sum with inverse generalized binomial coefficients.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
@@ -484,41 +443,6 @@ public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_q_odd (s n m r : 
         g (2 * k - 1) / 2 ^ q (2 * k - 1) *
           gammaBinom (q (2 * k - 1)) ((q (2 * k - 1) : ℂ) / 2) *
           (gammaBinom ((q (2 * k - 1) + v) / 2) (v / 2))⁻¹
-
-/-- **Central binomial sums from a polynomial identity: left exponents even at even indices.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$. Let $s, n, m, r$ be natural numbers, let $f, g$ be
-complex-valued functions and $p, q$ natural-number-valued functions on the natural numbers, and
-suppose that for every complex $t$,
-$$
-\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}.
-$$
-Suppose also that $p(2j)$ is even whenever $s \le 2j \le n$, and $p(2j+1)$ is odd whenever
-$s \le 2j+1 \le n$. Then for every complex $v$ with $\operatorname{Re} v > -1$,
-$$
-\sum_{k=m}^{r} \frac{(-1)^{q(k)} g(k)}{2^{q(k)}} \binom{2q(k)+v}{(2q(k)+v)/2}
-\binom{q(k)+v}{v/2}^{-1}
-= \sum_{k=\lfloor (s+1)/2 \rfloor}^{\lfloor n/2 \rfloor} \frac{(-1)^{p(2k)} f(2k)}{2^{p(2k)}}
-\binom{p(2k)}{p(2k)/2} \binom{(p(2k)+v)/2}{v/2}^{-1}.
-$$
-
-This is equation (38) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 11, part 2 (`integers-2026-A19-thm-11`). -/
-public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_p_even (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (hp_even : ∀ j, 2 * j ∈ Icc s n → Even (p (2 * j)))
-    (hp_odd : ∀ j, 2 * j + 1 ∈ Icc s n → Odd (p (2 * j + 1)))
-    (v : ℂ) (hv : -1 < v.re) :
-    ∑ k ∈ Icc m r,
-        g k * (-1) ^ q k / 2 ^ q k * gammaBinom (2 * q k + v) ((2 * q k + v) / 2) *
-          (gammaBinom (q k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((s + 1) / 2) (n / 2),
-        (-1) ^ p (2 * k) * f (2 * k) / 2 ^ p (2 * k) *
-          gammaBinom (p (2 * k)) ((p (2 * k) : ℂ) / 2) *
-          (gammaBinom ((p (2 * k) + v) / 2) (v / 2))⁻¹
 
 /-- **Central binomial sums from a polynomial identity: left exponents odd at even indices.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
@@ -853,26 +777,6 @@ public theorem_wanted waring_sum_gammaBinom (n : ℕ) (hn : 0 < n) (v : ℝ) (hv
           gammaBinom (2 * k + v) ((2 * k + v) / 2) =
       gammaBinom (2 * n + v) ((2 * n + v) / 2) * gammaBinom v (v / 2) * 2 / 2 ^ (2 * n) *
         (gammaBinom (n + v) (v / 2))⁻¹
-
-/-- **Two-parameter Simons-type symmetry.** Let $\binom{a}{b}$ denote the generalized binomial
-coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every natural number $n$ and all real
-$u > -1$ and $v > -1$,
-$$\sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} 2^{-2k} \binom{n+k}{k} \binom{v}{v/2}
-\binom{2k+u}{(2k+u)/2} \binom{(2k+u+v)/2}{v/2}^{-1} = \sum_{k=0}^{n} (-1)^k \binom{n}{k}
-2^{-2k} \binom{n+k}{k} \binom{u}{u/2} \binom{2k+v}{(2k+v)/2} \binom{(2k+u+v)/2}{u/2}^{-1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Proposition 8 (`integers-2026-A19-prop-8`). -/
-public theorem_wanted simons_two_param_gammaBinom (n : ℕ) (u v : ℝ) (hu : -1 < u)
-    (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (-1) ^ (n - k) * (n.choose k : ℂ) / 2 ^ (2 * k) * ((n + k).choose k : ℂ) *
-          gammaBinom v (v / 2) * gammaBinom (2 * k + u) ((2 * k + u) / 2) *
-          (gammaBinom ((2 * k + u + v) / 2) (v / 2))⁻¹ =
-      ∑ k ∈ range (n + 1),
-        (-1) ^ k * (n.choose k : ℂ) / 2 ^ (2 * k) * ((n + k).choose k : ℂ) *
-          gammaBinom u (u / 2) * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          (gammaBinom ((2 * k + u + v) / 2) (u / 2))⁻¹
 
 end
 

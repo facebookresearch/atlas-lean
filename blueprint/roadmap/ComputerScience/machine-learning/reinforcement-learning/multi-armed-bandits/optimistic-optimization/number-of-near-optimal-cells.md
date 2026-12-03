@@ -5,7 +5,7 @@ factor $K$, let $\ell$ be a [semi-metric](semi-metric.md) on $\mathcal X$, and l
 $f \colon \mathcal X \to \mathbb{R}$ attain its maximum $f^*$. Let $\delta \colon \mathbb{N} \to \mathbb{R}$ satisfy
 $\delta(h) > 0$ and $\delta(h + 1) \le \delta(h)$ for every $h$, let the cells be [well shaped](well-shaped-cells.md)
 for $\ell$ and $\delta$ with constant $\nu > 0$, and let $d \ge 0$ and $C > 0$ satisfy the
-[$\nu$-near-optimality condition up to $\delta(0)$](near-optimality-dimension.md) for $f$. For $h \ge 0$ let
+[$\nu$-near-optimality condition up to $\delta(0)$](near-optimality-condition.md) for $f$. For $h \ge 0$ let
 
 $$
 I_h = \{i : 0 \le i \le K^h - 1, \ f(x_{h,i}) + \delta(h) \ge f^*\}.
@@ -17,8 +17,8 @@ $$
 |I_h| \le C \delta(h)^{-d}.
 $$
 
-The nodes $(h, i)$ with $i \in I_h$ are those whose b-value $f(x_{h,i}) + \delta(h)$, as
-[DOO](deterministic/doo.md) computes it, is at least $f^*$; the proof of the
+The nodes $(h, i)$ with $i \in I_h$ are those whose [b-value](deterministic/b-value-of-a-node-for-doo.md)
+$f(x_{h,i}) + \delta(h)$ for [DOO](deterministic/doo.md) is at least $f^*$; the proof of the
 [loss of DOO](deterministic/loss-of-doo.md) shows that DOO expands only such nodes.
 
 ## Proof
@@ -44,7 +44,7 @@ Here $|I_h|$ is a natural number, compared as a real number with $C \delta(h)^{-
 - [Hierarchical partition](hierarchical-partition.md)
 - [Semi-metric](semi-metric.md)
 - [Well-shaped cells](well-shaped-cells.md)
-- [Near-optimality dimension](near-optimality-dimension.md)
+- [Near-optimality condition](near-optimality-condition.md)
 - [Cardinality of a finite set](../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
 - [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
@@ -53,3 +53,4 @@ Here $|I_h|$ is a natural number, compared as a real number with $C \delta(h)^{-
 - [Counting through a map that is injective on a finite set](../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
 - [Each point lies in exactly one cell of each depth](each-point-lies-in-one-cell-of-each-depth.md)
 - [Open ball of a semi-metric](open-ball-of-a-semi-metric.md)
+- [Set of ε-optimal points](epsilon-optimal-points.md)

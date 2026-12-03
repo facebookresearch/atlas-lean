@@ -122,6 +122,12 @@ theorem lucasU_add_two (params : LucasSequenceParams) (n : ℕ) :
     lucasU params (n + 2) =
       params.p * lucasU params (n + 1) - params.q * lucasU params n := rfl
 
+/-- **Initial zero of the Lucas sequence.** For any parameters, $U_0=0$. -/
+theorem lucasU_zero (params : LucasSequenceParams) : lucasU params 0 = 0 := rfl
+
+/-- **Initial one of the Lucas sequence.** For any parameters, $U_1=1$. -/
+theorem lucasU_one (params : LucasSequenceParams) : lucasU params 1 = 1 := rfl
+
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
 $U_{n+1}^2 - U_n U_{n+2} = Q^n$. -/

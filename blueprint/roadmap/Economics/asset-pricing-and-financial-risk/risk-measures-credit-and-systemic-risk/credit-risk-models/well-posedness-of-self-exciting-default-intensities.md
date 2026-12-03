@@ -1,6 +1,6 @@
 # Well-posedness of self-exciting default intensities
 
-Let $W^*$ and $V$ be independent standard Brownian motions adapted to a filtration $(\mathcal{G}_t)$, let $X$ be the systematic factor $dX_t = -\gamma X_t \, dt + dV_t$, $X_0 = 0$, with $\gamma > 0$, and let $\xi$ be a $(\mathcal{G}_t)$-adapted point process with values in $[0, 1]$ and $\xi_0 = 0$. For a type $p = (\alpha, \bar\lambda, \sigma, \beta^C, \beta^S) \in \mathbb{R}^4_+ \times \mathbb{R}$ and $\lambda_\circ \ge 0$ consider the single-name equation
+Let $W^*$ and $V$ be independent standard Brownian motions adapted to a filtration $(\mathcal{G}_t)$, let $X$ be the systematic factor $dX_t = -\gamma X_t \, dt + dV_t$, $X_0 = 0$, with $\gamma > 0$, and let $\xi$ be a $(\mathcal{G}_t)$-adapted point process with values in $[0, 1]$ and $\xi_0 = 0$. For a type $p = (\alpha, \bar\lambda, \sigma, \beta^C, \beta^S)$ $\in \mathbb{R}^4_+ \times \mathbb{R}$ and $\lambda_\circ \ge 0$ consider the single-name equation
 
 $$
 d\lambda_t = -\alpha(\lambda_t - \bar\lambda) \, dt + \sigma \sqrt{\lambda_t \vee 0} \, dW^*_t + \beta^C \, d\xi_t + \beta^S \lambda_t \, dX_t, \qquad \lambda_0 = \lambda_\circ .
@@ -25,7 +25,7 @@ Part 3 follows from parts 1 and 2 by solving the system between consecutive defa
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
+A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
 - Existence for part 1 (Lemma 3.1 of the source, proved in its Section 10): after removing the linear drift and the factor term by an exponential change of variables, the solution is the limit of approximations frozen on the grid $\lfloor tN \rfloor / N$; the approximations satisfy uniform moment bounds from a moment inequality for stochastic integrals and Gronwall's inequality, and form a Cauchy sequence in $L^1$ by a Yamada–Watanabe estimate.
 - Pathwise uniqueness for part 2 (Lemma 3.2 of the source): the Yamada–Watanabe argument for equations whose diffusion coefficient is Hölder continuous of order $1/2$, here $\sqrt{\lambda \vee 0}$, combined with the Lipschitz factor term.

@@ -79,6 +79,13 @@ namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 @[expose] def payoffX (R S T P : ℝ) : Fin 4 → ℝ :=
   ![R, S, T, P]
 
+end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
+
+open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
+
 /-- **X's payoff after mutual cooperation.** The `CC` coordinate of X's payoff vector is `R`. -/
 theorem payoffX_apply_zero (R S T P : ℝ) : payoffX R S T P 0 = R := rfl
 
@@ -137,4 +144,4 @@ theorem own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
   · exact (pTilde_apply_of_two_le p 2 (by decide)).symm.trans (hzero 2)
   · exact (pTilde_apply_of_two_le p 3 (by decide)).symm.trans (hzero 3)
 
-end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+end Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals

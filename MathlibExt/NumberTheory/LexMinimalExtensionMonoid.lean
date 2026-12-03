@@ -28,14 +28,20 @@ For a lex-minimal extension of a prefix of length $m \ge 1$ and a capacity $c \g
 partial sum is the optimal unbounded knapsack value, attained at total weight $c$, with the
 first $m$ partial sums as values and their lengths as weights.
 
+For a sequence of nonnegative integers whose first $k ≥ 1$ entries have superadditive partial
+sums, lexicographic minimality among binomid extensions is equivalent to superadditivity and
+attainment at a positive split at every length $r > k$.
+
 ## References
 
 * Jonathan Caalim and Yu-ichi Tanaka, *Generalized Binomial Coefficients and the Monoid of
   Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113, pp. 1–14.
-  The knapsack result is Proposition 2 (pp. 4–5), which uses Proposition 1 for the tight split.
+  The partial-sum criterion is Proposition 1(2) (p. 3); the knapsack result is Proposition 2
+  (pp. 4–5).
 * Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite Binomid
   Index*, INTEGERS 24 (2024), Article A53, pp. 1–13, Lemma 1 (p. 5): the partial-sum criterion
-  and recurrence behind Proposition 1 of the later paper.
+  and recurrence behind Proposition 1 of the later paper; Proposition 2 is the greedy
+  construction used for the converse.
 -/
 
 namespace MetaMathlibExt
@@ -219,6 +225,71 @@ private theorem prefixSum_bound_and_dvd {η : ℕ → ℕ} {m j : ℕ}
       exact dvd_add (ha_dvd ha_eq) (hb_dvd hb_eq)
 
 end IsLexMinimalExtensionOf
+
+/-- **Partial-sum criterion for lex-minimal extensions.** Let $k \ge 1$, let
+$\eta = (e_1, e_2, \dots)$ be a sequence of nonnegative integers and write
+$S_i = e_1 + \dots + e_i$. Suppose $S_i + S_j \le S_{i+j}$ for all $i, j \ge 1$ with
+$i + j \le k$. Then $\eta$ is the lex-minimal extension of $(e_1, \dots, e_k)$ if and only if,
+for every $r > k$, $S_i + S_j \le S_r$ for all $i, j \ge 1$ with $i + j = r$, with equality for
+at least one such pair $(i, j)$.
+
+In the paper's notation, the condition says that $\Delta_\eta(r) = 0$ for every $r > k$, where
+$\Delta_\eta(r) = \min \{S_r - S_i - S_j : i + j = r,\ i, j \ge 1\}$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Proposition 1 (`integers-2026-A113-prop-1`). -/
+public theorem isLexMinimalExtensionOf_iff_forall_lt {η : ℕ → ℕ} {k : ℕ}
+    (hk : 1 ≤ k)
+    (hpre : ∀ i j : ℕ, 1 ≤ i → 1 ≤ j → i + j ≤ k →
+      ∑ l ∈ Finset.range i, η l + ∑ l ∈ Finset.range j, η l
+        ≤ ∑ l ∈ Finset.range (i + j), η l) :
+    IsLexMinimalExtensionOf η k ↔ ∀ r : ℕ, k < r →
+      (∀ i j : ℕ, 1 ≤ i → 1 ≤ j → i + j = r →
+        ∑ l ∈ Finset.range i, η l + ∑ l ∈ Finset.range j, η l
+          ≤ ∑ l ∈ Finset.range r, η l) ∧
+      ∃ i j : ℕ, 1 ≤ i ∧ 1 ≤ j ∧ i + j = r ∧
+        ∑ l ∈ Finset.range i, η l + ∑ l ∈ Finset.range j, η l
+          = ∑ l ∈ Finset.range r, η l := by
+  constructor
+  · intro hη r hr
+    refine ⟨?_, IsLexMinimalExtensionOf.exists_tight_split hη hk hr⟩
+    intro i j _ _ hij
+    exact hij ▸ IsLexMinimalExtensionOf.prefixSum_superadditive hη.isBinomidIndex i j
+  · intro h
+    have hsplit (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+        (∑ i ∈ Finset.range a, η i) + (∑ i ∈ Finset.range b, η i) ≤
+          ∑ i ∈ Finset.range (a + b), η i := by
+      by_cases hle : a + b ≤ k
+      · exact hpre a b ha hb hle
+      · exact (h (a + b) (lt_of_not_ge hle)).1 a b ha hb rfl
+    have hstep (j b : ℕ) (hb : 1 ≤ b) :
+        (∑ i ∈ Finset.range (j + 1), η i) =
+          (∑ i ∈ Finset.range (j + 1 - b), η i) +
+          (η j + ∑ i ∈ Finset.Ico (j + 1 - b) j, η i) := by
+      rw [← Finset.sum_range_add_sum_Ico η (Nat.sub_le (j + 1) b),
+        Finset.sum_Ico_succ_top (show j + 1 - b ≤ j by omega),
+        Nat.add_comm (η j)]
+    apply isLexMinimalExtensionOf_of_greedy hk
+    · intro b n hbn hnk
+      rcases eq_or_lt_of_le hbn with rfl | hbn
+      · simp
+      rcases Nat.eq_zero_or_pos b with rfl | hb
+      · simp
+      have hle := hpre (n - b) b (by omega) hb (by omega)
+      rw [Nat.sub_add_cancel hbn.le, ← Finset.sum_range_add_sum_Ico η (Nat.sub_le n b)] at hle
+      exact Nat.le_of_add_le_add_left hle
+    · intro j hj b hb hbj
+      have hle := hsplit (j + 1 - b) b (by omega) hb
+      rw [Nat.sub_add_cancel (by omega : b ≤ j + 1), hstep j b hb] at hle
+      exact Nat.le_of_add_le_add_left hle
+    · intro j hj
+      obtain ⟨a, b, ha, hb, hab, heq⟩ := (h (j + 1) (by omega)).2
+      refine ⟨b, hb, by omega, ?_⟩
+      have ha' : j + 1 - b = a := by omega
+      have hstep' := hstep j b hb
+      rw [ha'] at hstep'
+      simpa only [ha'] using Nat.add_left_cancel (heq.trans hstep')
 
 /-- **Every index with maximal average is a multiple of the gcd of those up to $m$.** Let
 $m \ge 0$, let $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries,

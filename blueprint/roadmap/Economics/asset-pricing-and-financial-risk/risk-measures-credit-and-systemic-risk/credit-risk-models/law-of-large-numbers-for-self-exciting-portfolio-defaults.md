@@ -10,13 +10,14 @@ Consider [self-exciting default intensities in a large portfolio](self-exciting-
     Q(t) = \int \beta^C \Big[ \dot b_p(t) \lambda_\circ + \int_0^t \dot b_p(t - r) \{ Q(r) + \alpha\bar\lambda \} \, dr \Big] \exp\Big[ -b_p(t) \lambda_\circ - \int_0^t b_p(t - r) \{ Q(r) + \alpha\bar\lambda \} \, dr \Big] \, \pi(dp) \, \Lambda_\circ(d\lambda_\circ),
     $$
 
-    and with $\lambda^*_t(p, \lambda_\circ) = \lambda_\circ - \alpha \int_0^t (\lambda^*_s - \bar\lambda) \, ds + \sigma \int_0^t \sqrt{\lambda^*_s} \, dW^*_s + \int_0^t Q(s) \, ds$ for a reference Brownian motion $W^*$, set
+    and with $\lambda^*_t(p, \lambda_\circ)$ $= \lambda_\circ - \alpha \int_0^t (\lambda^*_s - \bar\lambda) \, ds$ $+ \sigma \int_0^t \sqrt{\lambda^*_s} \, dW^*_s + \int_0^t Q(s) \, ds$ for a reference Brownian motion $W^*$, set
 
     $$
     F(t) = 1 - \int E\Big[ \exp\Big( -\int_0^t \lambda^*_s(p, \lambda_\circ) \, ds \Big) \Big] \, \pi(dp) \, \Lambda_\circ(d\lambda_\circ).
     $$
 
     Then $\sup_{0 \le t \le T} |L^N_t - F(t)| \to 0$ in probability for every $T > 0$.
+
 2. In a homogeneous pool with type $p$ and initial intensity $\lambda_\circ$, $F$ is the unique solution of
 
     $$
@@ -38,7 +39,7 @@ The systematic factor disappears from the limit because its loading vanishes, so
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
+A sound expansion replaces this node by one result page for each of parts 1–2, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
 - Uniform moment bounds $\sup_{t \le T, N} \frac{1}{N} \sum_n E[|\lambda^{N,n}_t|^q] < \infty$ (Lemma 3.4 of the source).
 - Tightness criteria and weak convergence in the Skorokhod space $D([0, T])$ for the empirical measures of the pool.

@@ -119,16 +119,6 @@ public theorem_wanted princessRoses_five_piles_isP_iff (a b c d e : ℕ) (hab : 
         (Odd a ∧ Even b ∧ Even c ∧ Odd d ∧ Odd e)
 
 
-/-- **Adding to the three largest piles of four-pile P&R.** For natural numbers
-$a \ge b \ge c \ge d$ and every natural number $n$, the Princess and the Roses positions
-$(a, b, c, d)$ and $(a + n, b + n, c + n, d)$ are equivalent; that is, they have the same
-Sprague–Grundy value.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Lemma 9 (`integers-2026-G4-lem-9`). -/
-public theorem_wanted princessRoses_four_piles_equiv_add_three_largest (a b c d n : ℕ)
-    (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c) :
-    Equiv (princessRoses ![a, b, c, d]) (princessRoses ![a + n, b + n, c + n, d])
 
 /-! ### Simplified P&R -/
 

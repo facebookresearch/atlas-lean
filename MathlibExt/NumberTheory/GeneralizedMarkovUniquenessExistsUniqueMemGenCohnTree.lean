@@ -13,9 +13,12 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroupTrace
 import Mathlib.Tactic.FinCases
+import MathlibExt.NumberTheory.GeneralizedMarkovEquation
+import Mathlib.Tactic.Positivity
 import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -45,11 +48,16 @@ For every natural number $k$, the two first moves of the wide tree lead to the s
 Thus every wide vertex is a $k$-generalized Markov triple, and each such triple $(a,b,c)$ with
 $a < b$ and $c < b$ occurs on exactly one path in each first branch.
 
+For every natural number $k$, the affine image of the $k$-generalized Markov tree
+consists of induced positive solutions of the second equation. Every induced solution
+$(a,b,c)$ with $a < b$ and $c < b$ occurs along a unique path.
+
 ## References
 
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Theorems 1.9 and 3.5,
-  Proposition 2.1 and Corollary 2.2 (p. 7), Propositions 3.4 (p. 10) and 3.17, and Sections 2
+  Proposition 2.1 and Corollary 2.2 (p. 7), Proposition 2.4 (p. 8), Corollary 2.8 (p. 9),
+  Propositions 3.4 (p. 10) and 3.17, and Sections 2
   and 3.1 (numerical descent and lifting). https://math.colgate.edu/~integers/aa91/aa91.pdf#page=7
 * Martin Aigner, *Markov's Theorem and 100 Years of the Uniqueness Conjecture:
   A Mathematical Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham, 2013,
@@ -64,6 +72,8 @@ $a < b$ and $c < b$ occurs on exactly one path in each first branch.
 * The numerical tree proof reuses `markov_child`, `markov_jump`, `markov_descent_lt` and
   `markov_equal_endpoints` in this module and uses the descent and last-step analysis of
   `cohn_exists` and `cohn_tree_injective` for numerical rather than matrix vertices.
+* The second tree uses `genMarkovTree_isGenMarkovTriple_and_once` from this module and
+  `genMarkov_iff_genSecondMarkov` from `MathlibExt.NumberTheory.GeneralizedMarkovEquation`.
 -/
 
 namespace MetaMathlibExt
@@ -137,6 +147,16 @@ public def genCohnStep (k : ℕ) : Bool →
   | false, (P, Q, _) => (P, P * Q - genCohnS k, Q)
   | true, (_, Q, R) => (Q, Q * R - genCohnS k, R)
 
+/-- **Left generalized Cohn step.** For any natural number $k$ and matrices $P,Q,R$, the left
+child retains $P$ and $Q$ as its endpoints and has middle matrix $PQ-S$. -/
+public theorem genCohnStep_false (k : ℕ) (P Q R : Matrix (Fin 2) (Fin 2) ℤ) :
+    genCohnStep k false (P, Q, R) = (P, P * Q - genCohnS k, Q) := rfl
+
+/-- **Right generalized Cohn step.** For any natural number $k$ and matrices $P,Q,R$, the right
+child retains $Q$ and $R$ as its endpoints and has middle matrix $QR-S$. -/
+public theorem genCohnStep_true (k : ℕ) (P Q R : Matrix (Fin 2) (Fin 2) ℤ) :
+    genCohnStep k true (P, Q, R) = (Q, Q * R - genCohnS k, R) := rfl
+
 /-- **Paths of generalized Cohn steps.** Fix a natural number $k$ and let $S$ be the integer
 $2 \times 2$ matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. For a triple $T$ of integer
 $2 \times 2$ matrices and a path $w$, a finite sequence of left and right moves, this is the
@@ -172,6 +192,11 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.1. -/
 public def wideGenCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ :=
   genCohnPath k (genCohnP1 k ℓ, genCohnQ1 k ℓ, genCohnR1 k ℓ) w
+
+/-- **Root of the wide generalized Cohn tree.** For any natural number $k$ and integer $\ell$,
+the empty path in $\mathrm{WGCT}(k,\ell)$ gives $(P_{1;\ell},Q_{1;\ell},R_{1;\ell})$. -/
+public theorem wideGenCohnTree_nil (k : ℕ) (ℓ : ℤ) :
+    wideGenCohnTree k ℓ [] = (genCohnP1 k ℓ, genCohnQ1 k ℓ, genCohnR1 k ℓ) := rfl
 
 /-- **Children in the wide generalized Cohn tree.** Let $k$ be a natural number, $\ell$ an
 integer, and $S$ the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. For every path $w$
@@ -485,6 +510,79 @@ public theorem genMarkovTree_isGenMarkovTriple_and_once (k : ℕ) :
       (genMarkovTree k w).2.2) ∧
     ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b → ∃! w, genMarkovTree k w = (a, b, c) :=
   ⟨fun w => (markov_tree_vertex k w).1, fun _ _ _ => markov_tree_once⟩
+
+/-- **Vertices of the second generalized Markov tree.** For a natural number $k$, let $SMT(k)$
+be the tree obtained from the $k$-generalized Markov tree $MT(k)$ by replacing each vertex
+$(a, b, c)$ with the integer triple $((3 + 3k)a - k, (3 + 3k)b - k, (3 + 3k)c - k)$. Every vertex
+of $SMT(k)$ is an induced solution of the $k$-generalized second Markov equation, and for every
+induced solution $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$ such that the
+vertex of $SMT(k)$ at $w$ is $(a, b, c)$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.8. -/
+public theorem genSecondMarkovTree_induced_and_once (k : ℕ) :
+    (∀ w, IsInducedGenSecondMarkovSolution k ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k)
+      ((3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k)
+      ((3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k)) ∧
+    ∀ a b c, IsInducedGenSecondMarkovSolution k a b c → a < b → c < b →
+      ∃! w, ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k,
+        (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k,
+        (3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k) = (a, b, c) := by
+  let s : ℤ := 3 + 3 * (k : ℤ)
+  let f (x : ℤ) : ℤ := s * x - k
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hf : StrictMono f := fun _ _ h => sub_lt_sub_right (mul_lt_mul_of_pos_left h hs) _
+  have hpos (x : ℕ) (hx : 0 < x) : 0 < f x := by
+    have hx' : (1 : ℤ) ≤ (x : ℤ) := by exact_mod_cast Nat.succ_le_of_lt hx
+    exact lt_of_lt_of_le (by dsimp [f, s]; omega) (hf.monotone hx')
+  have hdvd (x : ℤ) : s ∣ f x + k := ⟨x, by simp [f]⟩
+  have hpreimage (a : ℤ) (ha : 0 < a) (hd : s ∣ a + k) :
+      ∃ x : ℕ, 0 < x ∧ f x = a := by
+    obtain ⟨z, hz⟩ := hd
+    have hmul : 0 < s * z := by rw [← hz]; positivity
+    have hz' : 0 < z := pos_of_mul_pos_right hmul hs.le
+    refine ⟨z.toNat, by omega, ?_⟩
+    rw [Int.toNat_of_nonneg hz'.le]
+    exact sub_eq_of_eq_add hz.symm
+  have heq (x y z : ℕ) :
+      x ^ 2 + y ^ 2 + z ^ 2 + k * (y * z + z * x + x * y) = (3 + 3 * k) * x * y * z ↔
+      f x ^ 2 + f y ^ 2 + f z ^ 2 + ((k : ℤ) ^ 2 + 2 * k) * (f x + f y + f z) +
+          2 * (k : ℤ) ^ 3 + 3 * (k : ℤ) ^ 2 = f x * f y * f z := by
+    have h := genMarkov_iff_genSecondMarkov k (x : ℚ) (y : ℚ) (z : ℚ)
+    dsimp only at h
+    dsimp only [f, s]
+    constructor
+    · intro h₁
+      have h₂ := h.mp (by exact_mod_cast h₁)
+      exact_mod_cast h₂
+    · intro h₂
+      have h₁ := h.mpr (by exact_mod_cast h₂)
+      exact_mod_cast h₁
+  obtain ⟨hvertices, honce⟩ := genMarkovTree_isGenMarkovTriple_and_once k
+  constructor
+  · intro w
+    obtain ⟨ha, hb, hc, h⟩ := isGenMarkovTriple_iff.mp (hvertices w)
+    exact isInducedGenSecondMarkovSolution_iff.mpr
+      ⟨hpos _ ha, hpos _ hb, hpos _ hc, (heq _ _ _).mp h, hdvd _, hdvd _, hdvd _⟩
+  · intro a b c habc hab hcb
+    obtain ⟨ha, hb, hc, h, hda, hdb, hdc⟩ := isInducedGenSecondMarkovSolution_iff.mp habc
+    obtain ⟨x, hx, rfl⟩ := hpreimage a ha hda
+    obtain ⟨y, hy, rfl⟩ := hpreimage b hb hdb
+    obtain ⟨z, hz, rfl⟩ := hpreimage c hc hdc
+    have hxyz := isGenMarkovTriple_iff.mpr ⟨hx, hy, hz, (heq x y z).mpr h⟩
+    have hxy : x < y := by exact_mod_cast hf.lt_iff_lt.mp hab
+    have hzy : z < y := by exact_mod_cast hf.lt_iff_lt.mp hcb
+    obtain ⟨w, hw, huniq⟩ := honce x y z hxyz hxy hzy
+    let g (u : ℕ) : ℤ := f u
+    let F := Prod.map g (Prod.map g g)
+    have hg : Function.Injective g := by
+      intro u v huv
+      exact_mod_cast hf.injective huv
+    have hF : Function.Injective F :=
+      Prod.map_injective.mpr ⟨hg, Prod.map_injective.mpr ⟨hg, hg⟩⟩
+    refine ⟨w, congrArg F hw, ?_⟩
+    intro v hv
+    exact huniq v (hF hv)
 
 /-- **Generalized Markov triples in the wide Markov tree.** Let $k$ be a natural number. Every
 vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ is a $k$-generalized Markov
@@ -827,6 +925,74 @@ public theorem isGenCohnTriple_one_iff (k : ℕ) :
   rw [hℓ]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [genCohnQ1, genCohnR1] <;> ring
+
+/-!
+## Association of the wide Cohn and Markov trees
+
+For natural $k$ and integer $\ell$, the Cohn and Markov vertices at the same path are associated.
+Every $k$-generalized Markov triple $(a,b,c)$ with $a \le b$ and $c \le b$ has an associated
+Cohn triple. The proof uses the root and child computations and narrow Markov tree reachability.
+
+## References
+
+* Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Corollary 3.9 (p. 13).
+  The root and child results are Proposition 3.4 (p. 10) and Theorem 3.5 (statement on p. 10,
+  proof on pp. 11–12); numerical reachability is Corollary 2.2 (p. 7).
+  https://math.colgate.edu/~integers/aa91/aa91.pdf#page=13
+-/
+
+/-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
+natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
+$k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at $w$ is a $k$-generalized Cohn triple
+associated with the vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ at $w$.
+Moreover, every $k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$ has an
+associated $k$-generalized Cohn triple.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.9. -/
+public theorem wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
+    (∀ w, IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
+      (wideGenCohnTree k ℓ w).2.2 (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
+      (wideGenMarkovTree k w).2.2) ∧
+    ∀ a b c, IsGenMarkovTriple k a b c → a ≤ b → c ≤ b → ∃ P Q R, IsGenCohnTriple k P Q R a b c
+    := by
+  have hroot := (isGenCohnTriple_one_iff k).1 ℓ
+  have htree (w : List Bool) :
+      IsGenCohnTriple k (wideGenCohnTree k ℓ w).1 (wideGenCohnTree k ℓ w).2.1
+        (wideGenCohnTree k ℓ w).2.2 (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
+        (wideGenMarkovTree k w).2.2 := by
+    induction w using List.reverseRecOn with
+    | nil =>
+      rw [wideGenCohnTree_nil]
+      exact hroot
+    | append_singleton w dir ih =>
+      rw [wideGenCohnTree_append_singleton, wideGenMarkovTree_append_singleton]
+      generalize wideGenCohnTree k ℓ w = T at ih ⊢
+      generalize wideGenMarkovTree k w = U at ih ⊢
+      obtain ⟨P, Q, R⟩ := T
+      obtain ⟨a, b, c⟩ := U
+      cases dir with
+      | false =>
+        simpa only [genCohnStep_false, genMarkovVieta_false] using ih.step.1
+      | true =>
+        simpa only [genCohnStep_true, genMarkovVieta_true] using ih.step.2
+  refine ⟨htree, ?_⟩
+  intro a b c h hab hcb
+  by_cases ha : a = b
+  · subst a
+    obtain ⟨rfl, rfl⟩ := markov_max_tie (markov_swap h) hcb
+    exact ⟨_, _, _, hroot⟩
+  by_cases hc : c = b
+  · subst c
+    obtain ⟨rfl, rfl⟩ := markov_max_tie h hab
+    exact ⟨_, _, _, hroot⟩
+  obtain ⟨w, hw, _⟩ := (genMarkovTree_isGenMarkovTriple_and_once k).2 a b c h
+    (lt_of_le_of_ne hab ha) (lt_of_le_of_ne hcb hc)
+  have hw' : wideGenMarkovTree k (false :: w) = (a, b, c) := hw
+  have ht := htree (false :: w)
+  rw [hw'] at ht
+  exact ⟨_, _, _, ht⟩
 
 private theorem cohn_tree_vertex (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     CohnVertex k (genCohnTree k ℓ w) := by

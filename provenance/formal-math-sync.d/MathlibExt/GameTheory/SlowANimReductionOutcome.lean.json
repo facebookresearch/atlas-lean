@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimReductionOutcome.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6cde0b95c7e2e36c36d42ed8c1b8d58cac45c33c2b4bf64068468e6e8c0e6030", "rationale": "Move and prove slowANim_isP_iff_of_reduction_eq from WantedExt/Combinatorics/SlowANimWanted.lean, preserving its statement and docstring. Also: Move unplayable_le_of_reachable to MathlibExt/GameTheory/SlowANim.lean and reuse it here. Also: Use the renamed public reachability bound."}
+  ]
+}
