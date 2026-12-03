@@ -90,4 +90,37 @@ example : ∃ S : Finset (ℕ × ℕ),
   exact sum_distinct_of_doubling_seq_real H swappedFirstPair hinj hpos hdouble
     haxis 0 7 hseed 10 (by decide)
 
+-- The only off-axis seed is (4, 3); the chain starts at (0, 1).
+private def verticalChain : Set (ℕ × ℕ) :=
+  Set.range (fun n : ℕ => (0, n + 1)) ∪ {(4, 3)}
+
+private lemma vertical_seed (m : ℕ) (hm : 2 < m) (hle : m ≤ 2 + (0 + 1)) :
+    ∃ S : Finset (ℕ × ℕ),
+      (↑S ⊆ verticalChain \ Set.range (fun n : ℕ => (0, n + 1))) ∧
+        ∑ z ∈ S, z = (4, m) := by
+  have h : m = 3 := by omega
+  subst m
+  refine ⟨{(4, 3)}, ?_, by simp⟩
+  intro z hz
+  have hz' : z = (4, 3) := Finset.mem_singleton.mp hz
+  subst z
+  refine ⟨Or.inr rfl, ?_⟩
+  rintro ⟨n, hn⟩
+  exact (by decide : (0 : ℕ) ≠ 4) (congrArg Prod.fst hn)
+
+-- Independently check a sum beyond the seed interval, using two distinct chain terms.
+example : ∃ S : Finset (ℕ × ℕ), ↑S ⊆ verticalChain ∧ ∑ z ∈ S, z = (4, 6) := by
+  refine ⟨{(4, 3), (0, 1), (0, 2)}, ?_, by decide⟩
+  intro z hz
+  simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hz
+  rcases hz with rfl | rfl | rfl
+  · exact Or.inr rfl
+  · exact Or.inl ⟨0, rfl⟩
+  · exact Or.inl ⟨1, rfl⟩
+
+example : ∃ S : Finset (ℕ × ℕ), ↑S ⊆ verticalChain ∧ ∑ z ∈ S, z = (4, 6) := by
+  exact sum_distinct_of_doubling_seq_omega verticalChain (· + 1)
+    (fun _ _ h => Nat.add_right_cancel h) (fun _ => Nat.succ_pos _)
+    (fun n => by omega) (fun n => Or.inl ⟨n, rfl⟩) 4 2 vertical_seed 6 (by decide)
+
 end MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted

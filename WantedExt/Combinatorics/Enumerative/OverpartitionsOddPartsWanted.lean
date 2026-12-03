@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentago
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven
 public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
+public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 
 /-!
 # Linear relations for overpartitions into odd parts (statements)
@@ -45,18 +46,6 @@ Corollary 5 is proved in
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Triangular recurrence for overpartitions into odd parts.** Write $\mathrm{po}(m)$ for the
-number of overpartitions of $m$ into odd parts. For every natural number $n$, the sum
-$\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{\lceil k/2 \rceil} \, \mathrm{po}(n - k(k+1)/2)$ equals
-$1$ if $n = m(m+1)/2$ for some natural number $m$, and equals $0$ otherwise.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 4 (`integers-2026-A60-thm-4`). -/
-public theorem_wanted overpartitionOdd_triangular_recurrence (n : ℕ) :
-    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ ((k + 1) / 2) * (overpartitionOddPartsCount (n - k * (k + 1) / 2) : ℤ)
-      = if n ∈ (Finset.range (n + 1)).image (fun m => m * (m + 1) / 2) then 1 else 0
 
 /-- **Bipartitions into distinct parts.** Let $\operatorname{pd}(m)$ be the number of partitions
 of $m$ into distinct parts. For a natural number $n$, $q(n)$ is the number of ordered pairs of
