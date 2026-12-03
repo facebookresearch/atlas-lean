@@ -192,7 +192,7 @@ private theorem part_ofLabeling {f : List Bool → List Bool} {v : List Bool} (h
   classical
   ext w
   rw [ofLabeling, Finpartition.mem_part_ofSetSetoid_iff_rel, Finset.mem_filter]
-  show v ∈ V ∧ w ∈ V ∧ f v = f w ↔ w ∈ V ∧ f w = f v
+  change v ∈ V ∧ w ∈ V ∧ f v = f w ↔ w ∈ V ∧ f w = f v
   constructor
   · rintro ⟨-, hw, h⟩
     exact ⟨hw, by simpa using h.symm⟩
@@ -324,8 +324,8 @@ private theorem mem_of_mem_support {F : Set (List Bool)} {x y : F}
 private def PrefixClosed (V : Finset (List Bool)) : Prop := ∀ v ∈ V, ∀ u, u <+: v → u ∈ V
 
 -- The local form of a tip labeling on a tree rooted at `ρ`.
-private structure IsLocalLabeling (ρ : List Bool) (V τ : Finset (List Bool)) (f : List Bool → List Bool) :
-    Prop where
+private structure IsLocalLabeling (ρ : List Bool) (V τ : Finset (List Bool))
+    (f : List Bool → List Bool) : Prop where
   mem : ∀ v ∈ V, f v ∈ τ
   tip : ∀ t ∈ τ, f t = t
   up : ∀ v ∈ V, v <+: f v ∨ (v ≠ ρ ∧ f v = f v.dropLast)
@@ -475,7 +475,8 @@ private theorem isLocalLabeling_push (hφ : Movable φ ρ V τ) {f : List Bool �
   out p hp := by simp [push, hp]
 
 private theorem isLocalLabeling_pull (hφ : Movable φ ρ V τ) {g : List Bool → List Bool}
-    (hg : IsLocalLabeling (φ ρ) (V.image φ) (τ.image φ) g) : IsLocalLabeling ρ V τ (pull φ V g) := by
+    (hg : IsLocalLabeling (φ ρ) (V.image φ) (τ.image φ) g) :
+    IsLocalLabeling ρ V τ (pull φ V g) := by
   have key : ∀ v ∈ V, ∃ t ∈ τ, g (φ v) = φ t := fun v hv => by
     obtain ⟨t, ht, e⟩ := Finset.mem_image.1 (hg.mem _ (Finset.mem_image_of_mem φ hv))
     exact ⟨t, ht, e.symm⟩
@@ -1050,13 +1051,15 @@ private noncomputable def plantedEquiv (hA : Branch (ρ ++ [c]) a A τA)
       right_inv := ?_ }
   · obtain ⟨f, hf, hfr⟩ := f
     obtain ⟨cA, -⟩ := planted_cases hA hB hab hf
-    exact isLocalLabeling_starPart hA hfr hρτA (fun v hv => (cA v hv).imp_right fun h => h.trans hfr)
+    exact isLocalLabeling_starPart hA hfr hρτA
+      (fun v hv => (cA v hv).imp_right fun h => h.trans hfr)
       (fun t ht => hf.tip t (Finset.mem_insert_of_mem (Finset.mem_union_left _ ht)))
       (fun v hv => (hf.up v (memA hv)).imp_right And.right)
       (fun v hv h => hf.down v (memA hv) (fun e => hρA (e ▸ hv)) h) hshortA
   · obtain ⟨f, hf, hfr⟩ := f
     obtain ⟨-, cB⟩ := planted_cases hA hB hab hf
-    exact isLocalLabeling_starPart hB hfr hρτB (fun v hv => (cB v hv).imp_right fun h => h.trans hfr)
+    exact isLocalLabeling_starPart hB hfr hρτB
+      (fun v hv => (cB v hv).imp_right fun h => h.trans hfr)
       (fun t ht => hf.tip t (Finset.mem_insert_of_mem (Finset.mem_union_right _ ht)))
       (fun v hv => (hf.up v (memB hv)).imp_right And.right)
       (fun v hv h => hf.down v (memB hv) (fun e => hρB (e ▸ hv)) h) hshortB
@@ -1235,7 +1238,8 @@ private theorem swapHead_prefix {u v : List Bool} : swapHead u <+: swapHead v �
     | nil => simp [swapHead]
     | cons y v => simp [swapHead, List.cons_prefix_cons]
 
-private theorem swapHead_dropLast {v : List Bool} : swapHead v.dropLast = (swapHead v).dropLast := by
+private theorem swapHead_dropLast {v : List Bool} :
+    swapHead v.dropLast = (swapHead v).dropLast := by
   match v with
   | [] => rfl
   | [x] => rfl
@@ -1317,7 +1321,8 @@ def plantedNodes (T : BinaryTree Unit) : Finset (List Bool) :=
 def plantedTips (T : BinaryTree Unit) : Finset (List Bool) :=
   insert [] ((leafAddrs T).map ⟨List.cons false, List.cons_injective⟩)
 
-private theorem prefixClosed_plantedNodes (T : BinaryTree Unit) : PrefixClosed (plantedNodes T) := by
+private theorem prefixClosed_plantedNodes (T : BinaryTree Unit) :
+    PrefixClosed (plantedNodes T) := by
   intro v hv u hu
   simp only [plantedNodes, Finset.mem_insert, Finset.mem_map, Function.Embedding.coeFn_mk] at hv ⊢
   rcases hv with rfl | ⟨w, hw, rfl⟩
@@ -1440,7 +1445,8 @@ private theorem movable_consSwap {V τ : Finset (List Bool)} (hV : PrefixClosed 
     rw [List.dropLast_cons_of_ne_nil this, swapHead_dropLast]
 
 private theorem natCard_planted_node (l r : BinaryTree Unit) :
-    Nat.card {f // IsLocalLabeling [] (plantedNodes (.node () l r)) (plantedTips (.node () l r)) f} =
+    Nat.card {f // IsLocalLabeling [] (plantedNodes (.node () l r))
+        (plantedTips (.node () l r)) f} =
       Nat.card {f // IsLocalLabeling [] (nodeAddrs (.node () l r)) (leafAddrs (.node () l r)) f} +
         Nat.card {f // IsLocalLabeling [] (plantedNodes l) (plantedTips l) f} *
           Nat.card {f // IsLocalLabeling [] (plantedNodes r) (plantedTips r) f} := by
@@ -1512,8 +1518,8 @@ private theorem natCard_planted_node (l r : BinaryTree Unit) :
 /-! ### The counts -/
 
 private theorem card_nil :
-    #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit)) (leafAddrs (.nil : BinaryTree Unit)))
-      = 1 := by
+    #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit))
+      (leafAddrs (.nil : BinaryTree Unit))) = 1 := by
   rw [card_eq_natCard]
   exact natCard_eq_one_of_eq [] _
 
@@ -1622,8 +1628,8 @@ Under complete sampling, one sample per host and a complete bottleneck at transm
 admissible partition is read as a transmission tree compatible with `T`, the part of a host being
 the set of lineages present in that host. -/
 theorem card_admissiblePartitions_formulas :
-    #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit)) (leafAddrs (.nil : BinaryTree Unit)))
-        = 1 ∧
+    #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit))
+        (leafAddrs (.nil : BinaryTree Unit))) = 1 ∧
       #(admissiblePartitions (plantedNodes .nil) (plantedTips .nil)) = 1 ∧
       (∀ l r : BinaryTree Unit,
         #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) =
