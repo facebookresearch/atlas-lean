@@ -187,20 +187,6 @@ public theorem_wanted alternating_binomial_sum_four_gibonacci_product
         (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
           E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
 
-/-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
-with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$
-for every integer $j$, and let $V \colon \mathbb{Z} \to \mathbb{R}$ (the companion Lucas sequence)
-satisfy the same recurrence with $V_0 = 2$ and $V_1 = P$. Then for all integers $k$, $r$,
-$$V_r W_{k+1} - Q V_{r-1} W_k = W_{k+r+1} - Q W_{k+r-1}.$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 49
-(`jis-2024-24.6.2-prop-49`). -/
-public theorem_wanted horadam_companion_lucas_mul_identity
-    (V W : ℤ → ℝ) (P Q : ℝ) (hQ : Q ≠ 0)
-    (hV : ∀ j : ℤ, V (j + 2) = P * V (j + 1) - Q * V j) (hV0 : V 0 = 2) (hV1 : V 1 = P)
-    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j) (k r : ℤ) :
-    V r * W (k + 1) - Q * V (r - 1) * W k = W (k + r + 1) - Q * W (k + r - 1)
 
 /-- **Companion Binet formula for generalized Fibonacci sequences.** Let $p$ be a real number and
 let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for every integer $j$. Put
