@@ -111,10 +111,20 @@ private def read : A ⊗[ℤ] TensorPower ℤ 2 A →ₗ[ℤ] ℤ :=
 private lemma read_word (a : Fin 2 → A) :
     read ((1 : A) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ a) =
       Polynomial.aeval (0 : ℤ) (a 0) * Polynomial.aeval (1 : ℤ) (a 1) := by
-  simp [read, evaluation, LinearMap.comp_apply, TensorProduct.map_tmul,
-    PiTensorProduct.lift.tprod, TensorProduct.lid_tmul,
-    MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply,
-    Fin.prod_univ_two]
+  change (TensorProduct.lid ℤ ℤ).toLinearMap
+    ((TensorProduct.map (evaluation 0)
+      (PiTensorProduct.lift
+        ((MultilinearMap.mkPiAlgebra ℤ (Fin 2) ℤ).compLinearMap
+          ![evaluation 0, evaluation 1])))
+      ((1 : A) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ a)) = _
+  rw [TensorProduct.map_tmul, PiTensorProduct.lift.tprod]
+  change (TensorProduct.lid ℤ ℤ)
+    (evaluation 0 (1 : A) ⊗ₜ[ℤ]
+      ((MultilinearMap.mkPiAlgebra ℤ (Fin 2) ℤ).compLinearMap
+        ![evaluation 0, evaluation 1]) a) = _
+  rw [TensorProduct.lid_tmul, MultilinearMap.compLinearMap_apply,
+    MultilinearMap.mkPiAlgebra_apply, Fin.prod_univ_two]
+  simp [evaluation]
 
 private lemma pullback_σ (i : Fin 2) :
     SimplexCategory.pullbackEdges (SimplexCategory.σ i) word = Fin.insertNth i (1 : A) word := by
