@@ -11,7 +11,9 @@ Part 1 is a continuation and invariance statement only; it does not assert conve
 
 For part 2, part 1 gives each orbit on $[0, \infty)$ inside $K$, and uniqueness of solutions gives $\varphi_{s + t} = \varphi_s \circ \varphi_t$ and $\varphi_0 = \mathrm{id}$. For $x, y \in K$ the difference $e(t) = \varphi_t(x) - \varphi_t(y)$ satisfies $\|e(t)\| \le \|x - y\| + L \int_0^t \|e(s)\|\, ds$, because both orbits stay in $K$, so Grönwall's inequality gives $\|\varphi_t(x) - \varphi_t(y)\| \le e^{Lt} \|x - y\|$. Together with the continuity of each orbit in $t$, this gives $\|\varphi_t(x) - \varphi_s(y)\| \le e^{Lt}\|x - y\| + \|\varphi_t(y) - \varphi_s(y)\|$, so $(t, x) \mapsto \varphi_t(x)$ is continuous on $[0, \infty) \times K$. The space $K$ is Hausdorff and compact, $V$ is continuous on it and nonincreasing along orbits by part 1, so LaSalle's invariance principle applies to every $x_0 \in K$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the maximal solution and its exit from compact sets, used to rule out a finite right endpoint
 - [LaSalle's invariance principle](../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md): the ω-limit conclusion for a continuous semiflow with a nonincreasing continuous function along an orbit in a compact set
