@@ -82,7 +82,7 @@ B to E). The source decomposes the fitted rates into products of its estimable f
 exponentials of the period or cohort deviations (section "PH-L: Longitudinal in age"; Table 1,
 row A) and compares the estimable functions on the log scale (Table 1, rows G to J and
 footnote c), but does not write the model out. Taking the age, period and cohort effects as
-arbitrary functions that absorb the trend parameters is original to this formalization. -/
+arbitrary functions that absorb the trend parameters is this formalization's encoding. -/
 structure APCModel where
   /-- The intercept `μ`. -/
   μ : ℝ
@@ -103,8 +103,9 @@ Source: P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-pe
 analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods: section "Cross-hazard rate ratios: four
 canonical proportionalities", for sets of hazard rates over one Lexis diagram, each following an
 age-period-cohort model, and Table 1, footnote a, for a diagram with `A` age groups and `P`
-calendar periods. The explicit positivity hypothesis, which `Real.log` needs, and the encoding
-cell by cell, which requires nothing off the diagram, are original to this formalization. -/
+calendar periods. The explicit positivity hypothesis, which lets the equation for the logarithm
+determine the rate, and the encoding cell by cell, which requires nothing off the diagram, are
+original to this formalization. -/
 def FollowsAPCModel (A P : ℕ) (ℓ : ℕ → ℕ → ℝ) (m : APCModel) : Prop :=
   ∀ a ∈ Icc 1 A, ∀ p ∈ Icc 1 P,
     0 < ℓ a p ∧ Real.log (ℓ a p) = m.μ + m.α a + m.π p + m.γ ((p : ℤ) - a)
@@ -194,15 +195,15 @@ PH-X.
 
 Source: P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-period-cohort
 analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods: section "Cross-hazard rate ratios: four
-canonical proportionalities" and Fig. 3, for the five classes, five possible models rather than
-eight since any two of PH-L, PH-T and PH-X give the third, with PH-A constant everywhere (panel
-D); section "PH-A: Absolute proportionality", for PH-A as the case where all three hold; the
-subsections "PH-L: Longitudinal in age", "PH-T: Cross-sectional in period", "PH-T:
+canonical proportionalities" and Fig. 3, for the five classes, with PH-A constant everywhere
+(panel D); section "PH-A: Absolute proportionality", for PH-A as the case where all three hold;
+the subsections "PH-L: Longitudinal in age", "PH-T: Cross-sectional in period", "PH-T:
 Cross-sectional in cohort" and "PH-X: Cross-sectional in age", whose definitions of PH-L, PH-T and
 PH-X require rate ratio curves of the strata that are "not equal for any two or more stratum",
 which leaves PH-A out of each; and section "N-PH: Not proportional", for N-PH as the case where
-none of PH-L, PH-T and PH-X holds. Stating the classes for any function on the diagram is
-original to this formalization. -/
+none of PH-L, PH-T and PH-X holds. Reading PH-L only, PH-T only and PH-X only as the cases where
+exactly one of PH-L, PH-T and PH-X holds, and stating the classes for any function on the
+diagram, are original to this formalization. -/
 def ProportionalityClass.Holds (c : ProportionalityClass) (A P : ℕ) (R : ℕ → ℕ → ℝ) : Prop :=
   match c with
   | .phlOnly => IsPHL A P R ∧ ¬IsPHT A P R ∧ ¬IsPHX A P R
