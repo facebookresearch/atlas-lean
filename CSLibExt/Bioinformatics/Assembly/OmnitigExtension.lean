@@ -692,9 +692,12 @@ head of `g` to `h(f)`; the walk may be empty. Then:
 
 Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
 to theory: safe, complete and linear-time*, ICALP 2021; arXiv:2002.10498, Theorem 6 (Extension
-Property) and its proof in Section 5. The source states (1) without the condition on `W` and
-lets `g` range over all arcs, `f` included; both changes are needed, as the module documentation
-shows. -/
+Property) and its proof in Section 5.
+
+The source states (1) for every omnitig `fW`, with `g` ranging over all arcs. Both changes are
+needed: in the multigraph with one node and two loops `a = f` and `b`, the walk `[a, b]` is an
+omnitig although `a` also leaves `x` and reaches back, and `[a, b, b]` is not an omnitig although
+`b` is the only arc other than `a` that leaves `x` and reaches back. -/
 theorem isOmnitig_extension_property (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f : E}
     (hf : ∃ f', f' ≠ f ∧ G.tgt f' = G.tgt f) {W : List E} (hw : IsOmnitig G (f :: W)) :
     ((∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g, (IsOmnitig G (f :: W ++ [g]) ↔
