@@ -15,10 +15,10 @@ public import Mathlib.CategoryTheory.Monoidal.Bimod
 /-!
 # Balanced extension of scalars for internal left modules
 
-For an actual monoid map `p : A ⟶ B`, extension of scalars is the
-coequalizer of the right `A` action on `B` and the left action on the input
-module. Both functions of the Mod.extendScalars/restriction Hom correspondence
-are constructed from this parallel pair.
+For a monoid map `p : A ⟶ B`, extension of scalars is the coequalizer of the
+right `A` action on `B` and the left action on the input module. Both directions
+of the Hom correspondence of `Mod.extendScalars p ⊣ Mod.comap p` are constructed
+from this parallel pair.
 -/
 
 @[expose] public section
@@ -305,18 +305,21 @@ on the balanced quotient. -/
 theorem unit_eq_toRestriction_id (M : Mod C A) :
     (Mod.extendRestrictScalarsAdj p).unit.app M = toRestriction p (𝟙 (object p M)) := by
   exact ((Mod.extendRestrictScalarsAdj p).homEquiv_id M).symm.trans
-    (congrArg (fun e => e (𝟙 (object p M))) (Mod.extendRestrictScalarsAdj_homEquiv p M (object p M)))
+    (congrArg (fun e => e (𝟙 (object p M)))
+      (Mod.extendRestrictScalarsAdj_homEquiv p M (object p M)))
 
 /-- The extension–restriction counit is the balanced descent of the identity map
 on the restricted module. -/
 theorem counit_eq_fromRestriction_id (N : Mod C B) :
-    (Mod.extendRestrictScalarsAdj p).counit.app N = fromRestriction p (𝟙 ((Mod.comap p).obj N)) := by
+    (Mod.extendRestrictScalarsAdj p).counit.app N =
+      fromRestriction p (𝟙 ((Mod.comap p).obj N)) := by
   exact ((Mod.extendRestrictScalarsAdj p).homEquiv_symm_id N).symm.trans
     (congrArg (fun e => e.symm (𝟙 ((Mod.comap p).obj N)))
       (Mod.extendRestrictScalarsAdj_homEquiv p ((Mod.comap p).obj N) N))
 
 /-- The underlying extension–restriction unit is the unit generator of the balanced quotient. -/
-theorem unit_hom (M : Mod C A) : ((Mod.extendRestrictScalarsAdj p).unit.app M).hom = generator p M := by
+theorem unit_hom (M : Mod C A) :
+    ((Mod.extendRestrictScalarsAdj p).unit.app M).hom = generator p M := by
   have h := congrArg Mod.Hom.hom (unit_eq_toRestriction_id p M)
   exact h.trans ((toRestriction_hom p (𝟙 (object p M))).trans (Category.comp_id _))
 
@@ -369,7 +372,8 @@ map and precomposition by the original `A`-module map. -/
 theorem homEquiv_naturality_left {M M' : Mod C A} (f : M ⟶ M') (N : Mod C B)
     (h : object p M' ⟶ N) :
     homEquiv p M N ((Mod.extendScalars p).map f ≫ h) = f ≫ homEquiv p M' N h := by
-  exact (congrArg (fun e => e ((Mod.extendScalars p).map f ≫ h)) (Mod.extendRestrictScalarsAdj_homEquiv p M N)).symm.trans
+  exact (congrArg (fun e => e ((Mod.extendScalars p).map f ≫ h))
+    (Mod.extendRestrictScalarsAdj_homEquiv p M N)).symm.trans
     (((Mod.extendRestrictScalarsAdj p).homEquiv_naturality_left f h).trans
       (congrArg (fun e => f ≫ e h) (Mod.extendRestrictScalarsAdj_homEquiv p M' N)))
 
