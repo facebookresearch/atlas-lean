@@ -50,29 +50,28 @@ section Construction
 
 variable {S : ShortComplex (Sheaf J (ModuleCat.{max u v} R))}
 
--- On sections over `U`, `0 → S.X₁(U) → S.X₂(U) → S.X₃(U)` is exact.
-lemma exact_app [HasSheafify J (ModuleCat.{max u v} R)] (hS : S.ShortExact) (U : Cᵒᵖ) :
-    (S.map (sheafToPresheaf J _ ⋙ (evaluation Cᵒᵖ (ModuleCat.{max u v} R)).obj U)).Exact :=
-  hS.exact.map_of_mono_of_preservesKernel _ hS.mono_f inferInstance
-
--- On sections, `S.X₁ ⟶ S.X₂` is injective.
-lemma f_app_injective (hS : S.ShortExact) (U : Cᵒᵖ) : Function.Injective (S.f.hom.app U).hom := by
+-- On sections, `S.X₁ ⟶ S.X₂` is injective (`ModuleCat.mono_iff_injective`).
+private lemma f_app_injective (hS : S.ShortExact) (U : Cᵒᵖ) :
+    Function.Injective (S.f.hom.app U).hom := by
   have := hS.mono_f
   exact (ModuleCat.mono_iff_injective _).1
     (inferInstanceAs (Mono ((sheafToPresheaf J _ ⋙ (evaluation Cᵒᵖ _).obj U).map S.f)))
 
--- On sections, the composite `S.X₁ ⟶ S.X₂ ⟶ S.X₃` is zero.
-lemma g_app_f_app (U : Cᵒᵖ) (m : S.X₁.obj.obj U) :
-    (S.g.hom.app U).hom ((S.f.hom.app U).hom m) = 0 := by
-  have := congrArg (fun φ ↦ ModuleCat.Hom.hom φ m)
-    (S.map (sheafToPresheaf J _ ⋙ (evaluation Cᵒᵖ (ModuleCat.{max u v} R)).obj U)).zero
-  simpa using this
+-- On sections, the composite `S.X₁ ⟶ S.X₂ ⟶ S.X₃` is zero (`ShortComplex.moduleCat_zero_apply`).
+private lemma g_app_f_app (U : Cᵒᵖ) (m : S.X₁.obj.obj U) :
+    (S.g.hom.app U).hom ((S.f.hom.app U).hom m) = 0 :=
+  ShortComplex.moduleCat_zero_apply
+    (S.map (sheafToPresheaf J _ ⋙ (evaluation Cᵒᵖ (ModuleCat.{max u v} R)).obj U)) m
 
--- On sections, the kernel of `S.X₂ ⟶ S.X₃` is the image of `S.X₁`.
-lemma exists_f_app_eq [HasSheafify J (ModuleCat.{max u v} R)] (hS : S.ShortExact) (U : Cᵒᵖ)
-    (e : S.X₂.obj.obj U)
-    (he : (S.g.hom.app U).hom e = 0) : ∃ m, (S.f.hom.app U).hom m = e :=
-  (ShortComplex.moduleCat_exact_iff _).1 (exact_app hS U) e he
+-- On sections, the kernel of `S.X₂ ⟶ S.X₃` is the image of `S.X₁`: exactness on the sections over
+-- `U` (`ShortComplex.Exact.map_of_mono_of_preservesKernel`) and `ShortComplex.moduleCat_exact_iff`.
+private lemma exists_f_app_eq [HasSheafify J (ModuleCat.{max u v} R)] (hS : S.ShortExact)
+    (U : Cᵒᵖ) (e : S.X₂.obj.obj U) (he : (S.g.hom.app U).hom e = 0) :
+    ∃ m, (S.f.hom.app U).hom m = e :=
+  (ShortComplex.moduleCat_exact_iff _).1
+    (hS.exact.map_of_mono_of_preservesKernel
+      (sheafToPresheaf J _ ⋙ (evaluation Cᵒᵖ (ModuleCat.{max u v} R)).obj U) hS.mono_f
+      inferInstance) e he
 
 -- The subfunctor of the sections of `S.X₂` that map to `q`.
 def fibre (q : (S.X₃.obj ⋙ forget (ModuleCat.{max u v} R)).sections) :
