@@ -67,13 +67,13 @@ noncomputable abbrev mappedCocomplex : CochainComplex AddCommGrpCat.{v} ℕ :=
 `I` an injective resolution of `Y`. The degree-`n` cocycle subgroup consists of maps
 `f : X → I^n` satisfying `f ≫ d_I^n=0`, with its inherited
 additive group structure. -/
-def cocycleSubgroup : AddSubgroup (X ⟶ R.cocomplex.X n) :=
+noncomputable def cocycleSubgroup : AddSubgroup (X ⟶ R.cocomplex.X n) :=
   ((mappedCocomplex X R).d n (n + 1)).hom.ker
 
 /-- Let `C` be abelian with hom-set universe `v`, `X : C`, and
 `I` an injective resolution of `Y`. The degree-`n` cocycle subgroup of `Hom_C(X,I^n)` defines
 an additive-group object of `Ab_v`. -/
-def cocyclesObj : AddCommGrpCat.{v} :=
+noncomputable def cocyclesObj : AddCommGrpCat.{v} :=
   AddCommGrpCat.of (cocycleSubgroup X R n)
 
 /- The type ascriptions are kept transparent for index rewriting. -/
@@ -104,7 +104,7 @@ lemma sc_f_apply (t : ↥(((mappedCocomplex X R).sc n).X₁)) :
 /-- Let `C` be abelian with hom-set universe `v`, `X : C`, and
 `I` an injective resolution of `Y`. The cocycle inclusion sends the degree-`n` subgroup into
 `Hom_C(X,I^n)` by its underlying morphism. -/
-def cocycleInclusion :
+noncomputable def cocycleInclusion :
     cocyclesObj X R n ⟶ ((mappedCocomplex X R).sc n).X₂ :=
   AddCommGrpCat.ofHom (cocycleSubgroup X R n).subtype
 
@@ -127,35 +127,30 @@ lemma cocycle_wi :
   rw [← hnext] at hx
   exact hx
 
-/- The kernel proof uses a C-valued intermediary for the index equality. -/
-
-private lemma cocycleSubgroup_eq_kernel :
-    cocycleSubgroup X R n = ((mappedCocomplex X R).sc n).g.hom.ker := by
-  ext f
-  change (f ≫ R.cocomplex.d n (n + 1) = 0) ↔
-    ((mappedCocomplex X R).sc n).g f = 0
-  have hn : (ComplexShape.up ℕ).next n = n + 1 :=
-    ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-  constructor
-  · intro hf
-    have hg := sc_g_apply X R n f
-    rw [hg]
-    rw [← hn] at hf
-    exact hf
-  · intro hf
-    have hg := sc_g_apply X R n f
-    rw [hg] at hf
-    have h : f ≫ R.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := hf
-    rwa [hn] at h
-
 /-- Let `C` be abelian with hom-set universe `v`, `X : C`, and
 `I` an injective resolution of `Y`. The degree-`n` cocycle inclusion is a kernel of the outgoing
 postcomposition differential `Hom_C(X,I^n) → Hom_C(X,I^(n+1))`. -/
 noncomputable def cocycleIsKernel :
     IsLimit (KernelFork.ofι (cocycleInclusion X R n) (cocycle_wi X R n)) := by
-  simpa only [cocycleInclusion, cocyclesObj, cocycleSubgroup_eq_kernel,
-    AddCommGrpCat.kernelCone] using
-      AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g
+  have hker : cocycleSubgroup X R n = ((mappedCocomplex X R).sc n).g.hom.ker := by
+    ext f
+    change (f ≫ R.cocomplex.d n (n + 1) = 0) ↔
+      ((mappedCocomplex X R).sc n).g f = 0
+    have hn : (ComplexShape.up ℕ).next n = n + 1 :=
+      ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+    constructor
+    · intro hf
+      have hg := sc_g_apply X R n f
+      rw [hg]
+      rw [← hn] at hf
+      exact hf
+    · intro hf
+      have hg := sc_g_apply X R n f
+      rw [hg] at hf
+      have h : f ≫ R.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := hf
+      rwa [hn] at h
+  simpa only [cocycleInclusion, cocyclesObj, hker, AddCommGrpCat.kernelCone] using
+    AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g
 
 variable [HasExt.{v} C]
 
@@ -263,7 +258,7 @@ lemma cocycle_wπ :
     have hmem : (t : X ⟶ R.cocomplex.X ((ComplexShape.up ℕ).prev (k + 1))) ≫
         R.cocomplex.d ((ComplexShape.up ℕ).prev (k + 1)) (k + 1)
         = (((cyclesLiftMap X R (k + 1)) t).val : X ⟶ R.cocomplex.X (k + 1)) :=
-      eSf.symm.trans hval
+      eSf.symm.trans hval.symm
     have hvan : R.extMk
         (((cyclesLiftMap X R (k + 1)) t).val : X ⟶ R.cocomplex.X (k + 1))
         (k + 2) rfl
@@ -286,7 +281,9 @@ lemma cocycle_indep (s : CokernelCofork (cyclesLiftMap X R n))
       R.extMk c₂.val (n + 1) rfl c₂.property) :
     s.π c₁ = s.π c₂ := by
   have hsubhf : (c₁.val - c₂.val) ≫ R.cocomplex.d n (n + 1) = 0 := by
-    rw [_root_.CategoryTheory.Preadditive.sub_comp, c₁.property, c₂.property, sub_self]
+    have hc₁ : c₁.val ≫ R.cocomplex.d n (n + 1) = 0 := c₁.property
+    have hc₂ : c₂.val ≫ R.cocomplex.d n (n + 1) = 0 := c₂.property
+    rw [_root_.CategoryTheory.Preadditive.sub_comp, hc₁, hc₂, sub_self]
   have hsub : R.extMk (c₁.val - c₂.val) (n + 1) rfl hsubhf = 0 := by
     have hsub2 := R.sub_extMk c₁.val c₂.val (n + 1) rfl
       c₁.property c₂.property
