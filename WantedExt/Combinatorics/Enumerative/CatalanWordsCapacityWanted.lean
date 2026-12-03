@@ -171,17 +171,6 @@ public theorem_wanted catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 <
           T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
 
-/-- **Generating function of Catalan words by last letter.** Let $C(x) = \sum_{n \ge 0} C_n x^n$
-be the generating function of the Catalan numbers $C_n$. For every $i \ge 1$, let $a_{n,i}$ be the
-number of Catalan words of length $n$ whose last letter is $i$. Then, as formal power series with
-integer coefficients, $\sum_{n \ge 0} a_{n,i} x^n = x^i C(x)^i$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 3 (`integers-2025-A5-cor-3`). -/
-public theorem_wanted catalanWordsEndingIn_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)) =
-      PowerSeries.X ^ i * PowerSeries.mk (fun n => (catalan n : ℤ)) ^ i
-
 /-- **Number of Catalan words of maximum capacity.** For every $n \ge 4$, let $\mathcal{A}_n$ be
 the set of Catalan words of length $n$. The leading coefficient of the capacity distribution
 $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ is $2$ if $3$ divides $n$ and $1$
