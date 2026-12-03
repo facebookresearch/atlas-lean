@@ -313,7 +313,10 @@ section TargetAction
 
 variable [HasEqualizers C]
 
-private noncomputable def internalHomTargetAction (M N : Mod C A.X) :
+/-- In a braided closed monoidal category with equalizers, the target scalar action on
+`Hom_A(M, N)` factors `A.X ◁ ihomι M N` followed by the ambient target action through
+its canonical linear-map inclusion. Here `A` is a commutative monoid object. -/
+noncomputable def internalHomToTargetSMul (M N : Mod C A.X) :
     A.X ⊗ (Mod.ihom M).obj N ⟶ (Mod.ihom M).obj N := by
   let k : A.X ⊗ (Mod.ihom M).obj N ⟶ (CategoryTheory.ihom M.X).obj N.X :=
     (A.X ◁ Mod.ihomι M N) ≫ (internalHomAuxiliary A M.X N).mod.smul
@@ -333,9 +336,9 @@ private noncomputable def internalHomTargetAction (M N : Mod C A.X) :
 
 @[reassoc]
 private theorem internalHomTargetAction_comp_ihomι (M N : Mod C A.X) :
-    internalHomTargetAction A M N ≫ Mod.ihomι M N =
+    internalHomToTargetSMul A M N ≫ Mod.ihomι M N =
       (A.X ◁ Mod.ihomι M N) ≫ (internalHomAuxiliary A M.X N).mod.smul := by
-  dsimp only [internalHomTargetAction]
+  dsimp only [internalHomToTargetSMul]
   exact Mod.ihomLift_ihomι _ _
 
 /-- In a braided closed monoidal category with equalizers, the object `Hom_A(M, N)` of
@@ -345,7 +348,7 @@ through its inclusion into the ambient internal Hom. -/
 @[instance_reducible]
 noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
     ModObj A.X ((Mod.ihom M).obj N) where
-  smul := internalHomTargetAction A M N
+  smul := internalHomToTargetSMul A M N
   one_smul := by
     apply Mod.ihom_hom_ext
     simp only [selfLeftAction_actionObj, selfLeftAction_actionHomLeft,
@@ -358,9 +361,9 @@ noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
       selfLeftAction_actionHomRight, selfLeftAction_actionAssocIso, Category.assoc]
     let H := (Mod.ihom M).obj N
     let V := (CategoryTheory.ihom M.X).obj N.X
-    change (μ[A.X] ▷ H) ≫ internalHomTargetAction A M N ≫ Mod.ihomι M N =
-      (α_ A.X A.X H).hom ≫ (A.X ◁ internalHomTargetAction A M N) ≫
-        internalHomTargetAction A M N ≫ Mod.ihomι M N
+    change (μ[A.X] ▷ H) ≫ internalHomToTargetSMul A M N ≫ Mod.ihomι M N =
+      (α_ A.X A.X H).hom ≫ (A.X ◁ internalHomToTargetSMul A M N) ≫
+        internalHomToTargetSMul A M N ≫ Mod.ihomι M N
     calc
       _ = ((A.X ⊗ A.X) ◁ Mod.ihomι M N) ≫ (μ[A.X] ▷ V) ≫
           (internalHomAuxiliary A M.X N).mod.smul := by
@@ -371,16 +374,16 @@ noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
         rw [(internalHomAuxiliary A M.X N).mod.mul_smul,
           associator_naturality_right_assoc]
       _ = _ := by
-        have hr : (A.X ◁ internalHomTargetAction A M N) ≫
-            internalHomTargetAction A M N ≫ Mod.ihomι M N =
+        have hr : (A.X ◁ internalHomToTargetSMul A M N) ≫
+            internalHomToTargetSMul A M N ≫ Mod.ihomι M N =
           (A.X ◁ (A.X ◁ Mod.ihomι M N)) ≫
             (A.X ◁ (internalHomAuxiliary A M.X N).mod.smul) ≫
             (internalHomAuxiliary A M.X N).mod.smul := by
           calc
-            _ = (A.X ◁ internalHomTargetAction A M N) ≫
+            _ = (A.X ◁ internalHomToTargetSMul A M N) ≫
                 (A.X ◁ Mod.ihomι M N) ≫ (internalHomAuxiliary A M.X N).mod.smul := by
               rw [internalHomTargetAction_comp_ihomι]
-            _ = (A.X ◁ (internalHomTargetAction A M N ≫ Mod.ihomι M N)) ≫
+            _ = (A.X ◁ (internalHomToTargetSMul A M N ≫ Mod.ihomι M N)) ≫
                 (internalHomAuxiliary A M.X N).mod.smul := by
               rw [whiskerLeft_comp_assoc]
             _ = (A.X ◁ ((A.X ◁ Mod.ihomι M N) ≫
