@@ -26,6 +26,7 @@
 - [Symmetry of edit distance](edit-distance-comm.md)
 - [Triangle inequality for edit distance](edit-distance-triangle.md)
 - [Edit distance between distinct lists is positive](edit-distance-pos-iff.md)
+- [Edit distance](edit-distance-of-fn-le-one-iff.md)
 - [Binary equal-length edit-distance distortion lower bound](binary-edit-distance-distortion-lower-bound.md)
 - [Uniform sharp exponential scale of edit-distance distortion](uniform-edit-distance-distortion-scale.md)
 - [Finite-circle edit distortion and local binary codes](finite-circle-edit-distortion-and-binary-codes.md)
