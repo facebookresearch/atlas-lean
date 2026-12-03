@@ -18,9 +18,7 @@ $$a = \frac{2u}{\Lambda}K\Big[\bar\beta^* J\Big(\frac{\alpha(\sigma+u)}{\alpha+u
 
 (The source's eq. (3) prints the third term in the second bracket as $\frac{(\gamma_I + u)\rho\sigma}{\gamma_I + \mu + u}$, a rate added to dimensionless terms; the kernel vector gives $\hat x_4(1 + \gamma_I/u) = \frac{(\gamma_I + u)\rho\sigma}{u(\gamma_I + \mu + u)}$, as written here.)
 
-**Theorem.** At $\mathcal R_0 = 1$ the disease-free equilibrium undergoes a transcritical bifurcation, which is **backward** if $a > 0$ and **forward** if $a < 0$.
-
-*Numerical observations (not part of the theorem).* The source proves only the local transcritical bifurcation (Theorem 1.1); the following are its numerical results (Section 3) and do not follow in general. For $\beta_s = 0.1$ ($a \approx 9.72\times10^{-6} > 0$) the backward branch folds at a saddle-node at $\mathcal R_0^{\mathrm{fsn}} \approx 0.9723$, and for $\mathcal R_0 \in (\mathcal R_0^{\mathrm{fsn}}, 1)$ a stable endemic equilibrium coexists with the stable disease-free state, so lowering $\mathcal R_0$ just below $1$ need not eliminate the disease from large initial outbreaks. For $\beta_s = 0.10345$ ($a < 0$) the forward branch folds back through two saddle-nodes, producing bistability of two endemic states above $1$.
+**Theorem.** Assume $\Lambda, \alpha, u, \mu, \sigma, \gamma_A, \gamma_I, \beta_s > 0$, $0 < \rho \le 1$, $\theta, \epsilon \in (0, 1]$, $\beta_{r0}$ increasing on $[0, \infty)$ with values in $(0, 1]$, and $\bar\beta^* > 0$. At $\mathcal R_0 = 1$ the disease-free equilibrium undergoes a transcritical bifurcation, which is **backward** if $a > 0$ and **forward** if $a < 0$.
 
 ## Expansion
 
@@ -28,4 +26,4 @@ Linearizing at $P_0$ gives a simple zero eigenvalue at $\bar\beta = \bar\beta^*$
 
 ## Sources
 
-- Shuanglin Jing, Ling Xue, Jichen Yang, "Backward bifurcation arising from decline of immunity against emerging infectious diseases", arXiv (2024). Model (COVID_BB_EQ1) with boundary condition, disease-free equilibrium and $\mathcal R_0$, coefficient $a$ (EQ_DI4), Theorem 1.1, numerical section on saddle-node branches. <https://doi.org/10.48550/arXiv.2406.01957>. Published version: Applied Mathematics Letters 158 (2024), article 109241, <https://doi.org/10.1016/j.aml.2024.109241>; locators above refer to the arXiv version.
+- Shuanglin Jing, Ling Xue, Jichen Yang, "Backward bifurcation arising from decline of immunity against emerging infectious diseases", arXiv (2024). Model, eq. (1) with the boundary condition (2), and its standing hypotheses; disease-free equilibrium and $\mathcal R_0$ (§1); coefficient $a$, eq. (3); Theorem 1.1 and its proof (§2). <https://doi.org/10.48550/arXiv.2406.01957>. Published version: Applied Mathematics Letters 158 (2024), article 109241, <https://doi.org/10.1016/j.aml.2024.109241>; locators above refer to the arXiv version.
