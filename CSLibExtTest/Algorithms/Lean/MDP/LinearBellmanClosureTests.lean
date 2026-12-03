@@ -25,6 +25,12 @@ import Mathlib.Tactic.FinCases
   class into itself whatever the reward and the kernel, and the two actions at each state have
   different features. The hypotheses of `exists_linear_transition_of_bellman_closed` can thus
   hold together, for every kernel on two states.
+* Features, kernel and reward that depend only on the action, `φ x a = e_a`: the linear class is
+  the functions of the action alone, which the Bellman operator of every policy preserves, so the
+  kernel is linear and the optimal action values are linear at every horizon
+  (`exists_linear_transition_of_bellman_closed`,
+  `optimal_qValue_mem_linearQClass_of_bellman_closed`,
+  `backup_mem_linearQClass_of_bellman_closed`), with a linear class that is not every function.
 * A kernel linear in features that vanish at an action gives every next state mass `0` after it,
   which no probability mass function does: the mechanism of the counterexample in
   `exists_realizable_not_linear_transition`.
@@ -84,6 +90,52 @@ example (r : Fin 2 → Fin 2 → ℝ) (P : Fin 2 → Fin 2 → PMF (Fin 2)) :
     ∃ μ : Fin 2 → Fin (2 * 2) → ℝ, ∀ x x' a, (P x a x').toReal = tabular x a ⬝ᵥ μ x' :=
   exists_linear_transition_of_bellman_closed r P tabular (fun x => ⟨0, 1, tabular_ne x⟩)
     (bellman_closed_tabular r P)
+
+/-- The features `φ x a = e_a`, which depend only on the action. -/
+noncomputable def actionFeature : Fin 2 → Fin 2 → Fin 2 → ℝ :=
+  fun _ a => Pi.single a 1
+
+theorem actionFeature_ne (x : Fin 2) : actionFeature x 0 ≠ actionFeature x 1 := by
+  intro h
+  have h' := congr_fun h 0
+  simp [actionFeature] at h'
+
+/-- With a reward and a kernel that depend only on the action, the Bellman operator of every
+policy sends every action-value function to a function of the action alone, which is linear in
+`actionFeature`. -/
+theorem bellman_closed_actionFeature (r : Fin 2 → ℝ) (P : Fin 2 → PMF (Fin 2))
+    (π : Fin 2 → Fin 2) :
+    qPolicyBellman (fun _ a => r a) (fun _ a => P a) π '' linearQClass actionFeature ⊆
+      linearQClass actionFeature := by
+  rintro _ ⟨Q, -, rfl⟩
+  refine mem_linearQClass.mpr ⟨fun a => r a + (P a).expect fun x' => Q x' (π x'), fun x a => ?_⟩
+  simp [qPolicyBellman, actionFeature, single_dotProduct]
+
+theorem not_mem_linearQClass_actionFeature :
+    (fun x _ => if x = 0 then 1 else 0 : Fin 2 → Fin 2 → ℝ) ∉ linearQClass actionFeature := by
+  intro h
+  obtain ⟨w, hw⟩ := mem_linearQClass.mp h
+  have h0 := hw 0 0
+  have h1 := hw 1 0
+  simp [actionFeature, single_dotProduct] at h0 h1
+  linarith
+
+example (r : Fin 2 → ℝ) (P : Fin 2 → PMF (Fin 2)) :
+    ∃ μ : Fin 2 → Fin 2 → ℝ, ∀ x x' a, (P a x').toReal = actionFeature x a ⬝ᵥ μ x' :=
+  exists_linear_transition_of_bellman_closed (fun _ a => r a) (fun _ a => P a) actionFeature
+    (fun x => ⟨0, 1, actionFeature_ne x⟩) (bellman_closed_actionFeature r P)
+
+example (r : Fin 2 → ℝ) (P : Fin 2 → PMF (Fin 2)) (k : ℕ) :
+    (fun x a => qValue (MDP.ofPMF (fun _ a => r a) fun _ a => P a) 1
+      (FiniteHorizon.finiteHorizonValue (MDP.ofPMF (fun _ a => r a) fun _ a => P a) 1 k) x a) ∈
+        linearQClass actionFeature :=
+  optimal_qValue_mem_linearQClass_of_bellman_closed _ _ actionFeature
+    (bellman_closed_actionFeature r P) k
+
+example (r : Fin 2 → ℝ) (P : Fin 2 → PMF (Fin 2)) (V : Fin 2 → ℝ) :
+    (fun _ a => r a + (P a).expect V) ∈ linearQClass actionFeature :=
+  backup_mem_linearQClass_of_bellman_closed (fun _ a => r a) (fun _ a => P a) actionFeature
+    (fun x => ⟨0, 1, actionFeature_ne x⟩) (bellman_closed_actionFeature r P) V
 
 example {S A : Type} [Fintype S] [Nonempty S] {d : ℕ} (P : S → A → PMF S)
     (φ : S → A → Fin d → ℝ) (a₀ : A) (h₀ : ∀ x, φ x a₀ = 0) :
