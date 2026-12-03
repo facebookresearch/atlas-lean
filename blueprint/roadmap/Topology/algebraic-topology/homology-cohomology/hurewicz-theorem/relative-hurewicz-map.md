@@ -20,3 +20,7 @@ A homotopy of triples is also a homotopy of maps of pairs, so it induces the sam
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.2, relative Hurewicz map, p. 369.
+
+## Expansion
+
+- For a homotopy through maps of pairs, verify that the prism chain homotopy sends boundary-subspace chains to boundary-subspace chains and descends to the relative quotient. Deduce equality of the induced relative homology maps on the fixed disk generator, including the pointed-set case $n=1$.

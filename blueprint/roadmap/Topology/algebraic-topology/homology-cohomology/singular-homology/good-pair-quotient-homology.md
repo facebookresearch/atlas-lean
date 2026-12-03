@@ -25,3 +25,8 @@ Let $V$ be a neighborhood of $A$ that deformation retracts onto $A$; then $A \su
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Proposition 2.22 and proof, pp. 124–125.
+
+## Expansion
+
+- Construct the map on relative singular chain quotients induced by the closed-subspace collapse and identify its induced homology map with the stated $q_*$.
+- Establish the reduced homology sequence of $(X/A,\{*\})$ and identify its basepoint comparison with the stated $H_n(X/A,\{*\})\cong\widetilde H_n(X/A)$ in every degree. Verify that the composite is the quotient-induced isomorphism in the statement.

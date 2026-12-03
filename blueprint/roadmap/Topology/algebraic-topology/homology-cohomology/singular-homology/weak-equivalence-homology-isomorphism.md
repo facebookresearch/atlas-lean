@@ -25,3 +25,8 @@ If $X$ is empty, so is $Y$, because $f$ is bijective on path components, and the
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Proposition 4.21 and proof, pp. 356–357.
+
+## Expansion
+
+- Construct singular homology with every abelian coefficient group and identify the absolute and relative coefficient complexes used by this proof with the stated $H_n(-;G)$.
+- Verify the homotopy-group isomorphisms for the unbased mapping-cylinder comparison, including moving-basepoint tracks, and connect the finite relative-cycle argument to the claimed isomorphism for arbitrary $G$ in every nonnegative degree.
