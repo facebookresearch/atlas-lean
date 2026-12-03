@@ -55,16 +55,14 @@ def balancedBaseChangeEquiv (n : ℕ) :
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
   let e : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[R] (R ⊗[k] (⋀[k]^n V)) :=
     (baseChangeEquiv k R V n).symm
-  let eK : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[k] (R ⊗[k] (⋀[k]^n V)) := {
-    toFun := e
-    invFun := e.symm
-    left_inv := e.symm_apply_apply
-    right_inv := e.apply_symm_apply
-    map_add' := e.map_add
-    map_smul' := fun c x => by
-      change e ((algebraMap k R c) • x) = c • e x
-      rw [e.map_smul]
-      exact IsScalarTower.algebraMap_smul R c (e x) }
+  let eK : (⋀[R]^n (R ⊗[k] V)) ≃ₗ[k] (R ⊗[k] (⋀[k]^n V)) :=
+    @LinearEquiv.restrictScalars k R (⋀[R]^n (R ⊗[k] V)) (R ⊗[k] (⋀[k]^n V))
+      inferInstance inferInstance inferInstance inferInstance
+      inferInstance inferInstance inferInstance inferInstance
+      ⟨fun g c x => by
+        change g ((algebraMap k R c) • x) = c • g x
+        rw [g.map_smul]
+        exact IsScalarTower.algebraMap_smul R c (g x)⟩ e
   exact (TensorProduct.Balanced.congr (LinearEquiv.refl k M) eK
     (fun _ _ => rfl) (fun r x => e.map_smul r x)).trans
       (TensorProduct.Balanced.cancelEquiv k R M (⋀[k]^n V))
@@ -81,8 +79,8 @@ theorem balancedBaseChangeEquiv_mk_smul_ιMulti
       (TensorProduct.Balanced.mk k R M (⋀[R]^n (R ⊗[k] V)) m
         (r • ιMulti R n (fun j => (1 : R) ⊗ₜ[k] a j))) =
       (op r • m) ⊗ₜ[k] ιMulti k n a := by
-  letI : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
-  letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
+  let : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
+  let : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
   erw [balancedBaseChangeEquiv, LinearEquiv.trans_apply,
     TensorProduct.Balanced.congr_mk]
   change TensorProduct.Balanced.cancelEquiv k R M (⋀[k]^n V)
@@ -115,7 +113,7 @@ theorem balancedBaseChangeEquiv_symm_tmul_ιMulti
     (balancedBaseChangeEquiv k R M V n).symm (m ⊗ₜ[k] ιMulti k n a) =
       TensorProduct.Balanced.mk k R M (⋀[R]^n (R ⊗[k] V)) m
         (ιMulti R n (fun j => (1 : R) ⊗ₜ[k] a j)) := by
-  letI : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
+  let : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
   apply (balancedBaseChangeEquiv k R M V n).injective
   rw [LinearEquiv.apply_symm_apply, balancedBaseChangeEquiv_mk_ιMulti]
 
@@ -137,12 +135,13 @@ def balancedBaseChangeMap (f : V →ₗ[k] W) (n : ℕ) :
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
   letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] W)) := IsScalarTower.of_compHom _ _ _
   let g : (⋀[R]^n (R ⊗[k] V)) →ₗ[R] (⋀[R]^n (R ⊗[k] W)) := map n (f.baseChange R)
-  let gK : (⋀[R]^n (R ⊗[k] V)) →ₗ[k] (⋀[R]^n (R ⊗[k] W)) := {
-    toFun := g
-    map_add' := g.map_add
-    map_smul' := fun c x => by
-      change g ((algebraMap k R c) • x) = (algebraMap k R c) • g x
-      exact g.map_smul _ _ }
+  let gK : (⋀[R]^n (R ⊗[k] V)) →ₗ[k] (⋀[R]^n (R ⊗[k] W)) :=
+    @LinearMap.restrictScalars k R (⋀[R]^n (R ⊗[k] V)) (⋀[R]^n (R ⊗[k] W))
+      inferInstance inferInstance inferInstance inferInstance
+      inferInstance inferInstance inferInstance inferInstance
+      ⟨fun g c x => by
+        change g ((algebraMap k R c) • x) = (algebraMap k R c) • g x
+        exact g.map_smul _ _⟩ g
   exact TensorProduct.Balanced.map (LinearMap.id : M →ₗ[k] M) gK
     (fun _ _ => rfl) (fun r x => g.map_smul r x)
 
@@ -160,10 +159,10 @@ theorem balancedBaseChangeMap_mk_ιMulti
         (ιMulti R n (fun j => (1 : R) ⊗ₜ[k] a j))) =
       TensorProduct.Balanced.mk k R M (⋀[R]^n (R ⊗[k] W)) m
         (ιMulti R n (fun j => (1 : R) ⊗ₜ[k] f (a j))) := by
-  letI : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
-  letI : Module k (⋀[R]^n (R ⊗[k] W)) := Module.compHom _ (algebraMap k R)
-  letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
-  letI : IsScalarTower k R (⋀[R]^n (R ⊗[k] W)) := IsScalarTower.of_compHom _ _ _
+  let : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
+  let : Module k (⋀[R]^n (R ⊗[k] W)) := Module.compHom _ (algebraMap k R)
+  let : IsScalarTower k R (⋀[R]^n (R ⊗[k] V)) := IsScalarTower.of_compHom _ _ _
+  let : IsScalarTower k R (⋀[R]^n (R ⊗[k] W)) := IsScalarTower.of_compHom _ _ _
   erw [balancedBaseChangeMap, TensorProduct.Balanced.map_mk]
   change TensorProduct.Balanced.mk k R M (⋀[R]^n (R ⊗[k] W)) m
     ((map n (f.baseChange R)) (ιMulti R n (fun j => (1 : R) ⊗ₜ[k] a j))) = _
@@ -187,8 +186,8 @@ theorem balancedBaseChangeEquiv_naturality (f : V →ₗ[k] W) (n : ℕ) :
         (balancedBaseChangeMap k R M V f n) =
       (TensorProduct.map LinearMap.id (map n f)).comp
         (balancedBaseChangeEquiv k R M V n).toLinearMap := by
-  letI : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
-  letI : Module k (⋀[R]^n (R ⊗[k] W)) := Module.compHom _ (algebraMap k R)
+  let : Module k (⋀[R]^n (R ⊗[k] V)) := Module.compHom _ (algebraMap k R)
+  let : Module k (⋀[R]^n (R ⊗[k] W)) := Module.compHom _ (algebraMap k R)
   apply LinearMap.ext
   intro x
   obtain ⟨y, rfl⟩ := (balancedBaseChangeEquiv k R M V n).symm.surjective x

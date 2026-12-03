@@ -58,6 +58,17 @@ example : HasSquareElementarySymmetricFunctions (0 * 0) (0 * 0) (0 * 0) :=
   hasSquareElementarySymmetricFunctions_pairwise_products
     ⟨⟨0, by norm_num⟩, ⟨0, by norm_num⟩, ⟨0, by norm_num⟩⟩
 
+-- Check the product independently for the (3.31) triple in Choudhry's Table 1.
+example : (9216 : ℤ) * 5184 * 1225 = 241920 ^ 2 := by
+  norm_num
+
+-- The public criterion supplies the product condition from the other five squares.
+example : HasSquareElementarySymmetricFunctions 9216 5184 1225 := by
+  refine (hasSquareElementarySymmetricFunctions_iff_of_isSquare
+    (a := 9216) (b := 5184) (c := 1225)
+    ⟨96, by norm_num⟩ ⟨72, by norm_num⟩ ⟨35, by norm_num⟩).2 ?_
+  exact ⟨⟨125, by norm_num⟩, ⟨8088, by norm_num⟩⟩
+
 -- Opposite parameters make the first two entries vanish.
 example : HasSquareElementarySymmetricFunctions 0 0 4 := by
   convert hasSquareElementarySymmetricFunctions_family33 (-1) 1 using 1 <;> norm_num

@@ -24,8 +24,11 @@ A constant Nat-indexed lifted integral system uses the native Nat DecidableEq
 at the module direct-limit interface. Its degree-one class of two is detected
 through the canonical degree-one exterior equivalence and the limit lift.
 A cross-universe projection has zero kernel in exterior degree zero.
+Two lifts of its unit give the same nonzero descended quotient word.
 Signed deletion is read in characteristic two, and balanced base change over
 the map from integers to ZMod 4 retains the nonzero coefficient two.
+Doubling an integral generator changes a balanced word from one to two;
+both routes around the base-change naturality square give that same value.
 -/
 
 noncomputable section
@@ -91,7 +94,7 @@ example : LinearMap.ker (exteriorPower.map 0 projection) = ⊥ := by
       {x : ⋀[ℤ]^0 V | ∃ (v : Fin 0 → V) (i : Fin 0),
         projection (v i) = 0 ∧ x = exteriorPower.ιMulti ℤ 0 v} = ∅ := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     rintro ⟨v, i, _⟩
     exact Fin.elim0 i
   rw [hempty, Submodule.span_empty]
@@ -108,6 +111,41 @@ example : w ∈ exteriorPower.kernelSlotWords projection 1 ∧ w ≠ 0 := by
     rw [exteriorPower.oneEquiv_ιMulti, map_zero] at bad
     have bad' := congrArg (fun x : V => x 1) bad
     exact (by decide : (1 : ℤ) ≠ 0) bad'
+
+private abbrev v0 : Fin 1 → V := fun _ => ![1, 0]
+private abbrev v1 : Fin 1 → V := fun _ => ![1, 1]
+private abbrev survivingWord : (⋀[ℤ]^1 V) ⧸ exteriorPower.kernelSlotWords projection 1 :=
+  exteriorPower.descendedKernelWord projection projection_surjective 1
+    (fun _ : Fin 1 => (ULift.up 1 : U))
+
+private def quotientRead :
+    ((⋀[ℤ]^1 V) ⧸ exteriorPower.kernelSlotWords projection 1) →ₗ[ℤ] (⋀[ℤ]^1 U) :=
+  (exteriorPower.kernelSlotWords projection 1).liftQ (exteriorPower.map 1 projection)
+    (exteriorPower.ker_exteriorPower_map projection projection_surjective 1).ge
+
+example :
+    survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+        (exteriorPower.ιMulti ℤ 1 v0) ∧
+      survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+        (exteriorPower.ιMulti ℤ 1 v1) ∧ survivingWord ≠ 0 := by
+  have h0 := exteriorPower.descendedKernelWord_comp projection projection_surjective 1 v0
+  change survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+    (exteriorPower.ιMulti ℤ 1 v0) at h0
+  have h1 := exteriorPower.descendedKernelWord_comp projection projection_surjective 1 v1
+  change survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+    (exteriorPower.ιMulti ℤ 1 v1) at h1
+  have hread : quotientRead survivingWord =
+      exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => (ULift.up 1 : U)) := by
+    rw [h0]
+    change exteriorPower.map 1 projection (exteriorPower.ιMulti ℤ 1 v0) = _
+    rw [exteriorPower.map_apply_ιMulti]
+    rfl
+  refine ⟨h0, h1, ?_⟩
+  intro h
+  have bad := congrArg (fun z => exteriorPower.oneEquiv ℤ U (quotientRead z)) h
+  have bad' : (ULift.up 1 : U) = 0 := by
+    simpa only [hread, exteriorPower.oneEquiv_ιMulti, map_zero] using bad
+  exact (by decide : (1 : ℤ) ≠ 0) (congrArg ULift.down bad')
 end ExteriorKernelTests
 
 namespace ExteriorDeletionTests
@@ -132,7 +170,7 @@ example :
   have hs : (-1 : R) = 1 := by decide
   simp only [hs, one_pow, one_smul]
   simp [read, LinearMap.comp_apply, TensorProduct.map_tmul, TensorProduct.lid_tmul,
-    exteriorPower.oneEquiv_ιMulti, e, Pi.single_apply]
+    exteriorPower.oneEquiv_ιMulti, e]
 end ExteriorDeletionTests
 
 namespace ExteriorBalancedTests
@@ -157,10 +195,68 @@ example :
       (TensorProduct.Balanced.mk ℤ R R (⋀[R]^1 (R ⊗[ℤ] ℤ)) (2 : R)
         ((3 : R) • exteriorPower.ιMulti R 1
           (fun _ : Fin 1 => (1 : R) ⊗ₜ[ℤ] (1 : ℤ))))) = 2 ∧ (2 : R) ≠ 0 := by
-  letI : Module ℤ (⋀[R]^1 (R ⊗[ℤ] ℤ)) := Module.compHom _ (algebraMap ℤ R)
+  let : Module ℤ (⋀[R]^1 (R ⊗[ℤ] ℤ)) := Module.compHom _ (algebraMap ℤ R)
   constructor
   · rw [exteriorPower.balancedBaseChangeEquiv_mk_smul_ιMulti]
     rw [read_one_word, MulOpposite.smul_eq_mul_unop]
     decide
   · decide
+
+private def double : ℤ →ₗ[ℤ] ℤ := (2 : ℤ) • LinearMap.id
+
+private lemma double_one : double 1 = 2 := by
+  simp [double]
+
+private lemma read_word (a : R) (b : ℤ) :
+    read (a ⊗ₜ[ℤ] exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => b)) = b • a := by
+  change (TensorProduct.rid ℤ R).toLinearMap
+    ((TensorProduct.map (LinearMap.id : R →ₗ[ℤ] R)
+      (exteriorPower.oneEquiv ℤ ℤ).toLinearMap)
+        (a ⊗ₜ[ℤ] exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => b))) = b • a
+  rw [TensorProduct.map_tmul]
+  simp only [LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
+    exteriorPower.oneEquiv_ιMulti, TensorProduct.rid_tmul]
+
+example :
+    letI : Module ℤ (⋀[R]^1 (R ⊗[ℤ] ℤ)) := Module.compHom _ (algebraMap ℤ R)
+    let x := TensorProduct.Balanced.mk ℤ R R (⋀[R]^1 (R ⊗[ℤ] ℤ)) (1 : R)
+      (exteriorPower.ιMulti R 1 (fun _ : Fin 1 => (1 : R) ⊗ₜ[ℤ] (1 : ℤ)))
+    let E := exteriorPower.balancedBaseChangeEquiv ℤ R R ℤ 1
+    let B := exteriorPower.balancedBaseChangeMap ℤ R R ℤ double 1
+    let G := TensorProduct.map (LinearMap.id : R →ₗ[ℤ] R) (exteriorPower.map 1 double)
+    read (E (B x)) = (2 : R) ∧ read (G (E x)) = (2 : R) ∧
+      E (B x) = G (E x) ∧ B x ≠ 0 ∧ B x ≠ x := by
+  let : Module ℤ (⋀[R]^1 (R ⊗[ℤ] ℤ)) := Module.compHom _ (algebraMap ℤ R)
+  let x := TensorProduct.Balanced.mk ℤ R R (⋀[R]^1 (R ⊗[ℤ] ℤ)) (1 : R)
+    (exteriorPower.ιMulti R 1 (fun _ : Fin 1 => (1 : R) ⊗ₜ[ℤ] (1 : ℤ)))
+  let E := exteriorPower.balancedBaseChangeEquiv ℤ R R ℤ 1
+  let B := exteriorPower.balancedBaseChangeMap ℤ R R ℤ double 1
+  let G := TensorProduct.map (LinearMap.id : R →ₗ[ℤ] R) (exteriorPower.map 1 double)
+  change read (E (B x)) = (2 : R) ∧ read (G (E x)) = (2 : R) ∧
+    E (B x) = G (E x) ∧ B x ≠ 0 ∧ B x ≠ x
+  have hx : read (E x) = (1 : R) := by
+    dsimp only [E, x]
+    rw [exteriorPower.balancedBaseChangeEquiv_mk_ιMulti, read_one_word]
+  have hleft : read (E (B x)) = (2 : R) := by
+    dsimp only [E, B, x]
+    rw [exteriorPower.balancedBaseChangeMap_mk_ιMulti,
+      exteriorPower.balancedBaseChangeEquiv_mk_ιMulti]
+    have hword : (fun _ : Fin 1 => double 1) = fun _ : Fin 1 => (2 : ℤ) := by
+      funext i
+      exact double_one
+    rw [hword, read_word]
+    decide
+  have hsquare : E (B x) = G (E x) :=
+    LinearMap.congr_fun
+      (exteriorPower.balancedBaseChangeEquiv_naturality ℤ R R ℤ double 1) x
+  have hright : read (G (E x)) = (2 : R) := (congrArg read hsquare).symm.trans hleft
+  refine ⟨hleft, hright, hsquare, ?_, ?_⟩
+  · intro h
+    have bad := congrArg (fun y => read (E y)) h
+    have bad' : (2 : R) = 0 := by simpa only [hleft, map_zero] using bad
+    exact (by decide : (2 : R) ≠ 0) bad'
+  · intro h
+    have bad := congrArg (fun y => read (E y)) h
+    rw [hleft, hx] at bad
+    exact (by decide : (2 : R) ≠ 1) bad
 end ExteriorBalancedTests

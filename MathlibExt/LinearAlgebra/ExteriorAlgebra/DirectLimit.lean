@@ -215,16 +215,8 @@ maps, `C=colim_i ExteriorAlgebra R M_i`, and `j_i` for the stage algebra maps. T
 is the `R`-algebra equivalence `directLimitEquiv : C ≃ₐ[R] ExteriorAlgebra R L`, with forward
 map `fromDirectLimit` and inverse `toDirectLimit`. -/
 def directLimitEquiv : directLimitAlgebra R M f ≃ₐ[R] ExteriorAlgebra R (DirectLimit M f) :=
-  AlgEquiv.ofBijective (fromDirectLimit R M f) (by
-    constructor
-    · intro x y hxy
-      have hx := DFunLike.congr_fun (toDirectLimit_comp_fromDirectLimit R M f) x
-      have hy := DFunLike.congr_fun (toDirectLimit_comp_fromDirectLimit R M f) y
-      have h := congrArg (toDirectLimit R M f) hxy
-      exact hx.symm.trans (h.trans hy)
-    · intro x
-      exact ⟨toDirectLimit R M f x,
-        DFunLike.congr_fun (fromDirectLimit_comp_toDirectLimit R M f) x⟩)
+  AlgEquiv.ofAlgHom (fromDirectLimit R M f) (toDirectLimit R M f)
+    (fromDirectLimit_comp_toDirectLimit R M f) (toDirectLimit_comp_fromDirectLimit R M f)
 
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.

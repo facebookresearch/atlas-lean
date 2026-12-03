@@ -40,22 +40,30 @@ variable (R : Type u) [CommRing R] {I : Type v}
 R) →ₗ[R] (I →₀ R)` extends a finite coordinate function by zero outside `s`. -/
 def finsetInclude (s : Finset I) : (s → R) →ₗ[R] (I →₀ R) := by
   classical
-  exact Fintype.linearCombination R (fun i : s => Finsupp.single i.val 1)
+  exact (Finsupp.lmapDomain R R (Subtype.val : s → I)).comp
+    (Finsupp.linearEquivFunOnFinite R R s).symm.toLinearMap
 
 /-- For a commutative ring `R`, an index type `I`, and `s : Finset I`, `finsetRestrict R s : (I →₀
 R) →ₗ[R] (s → R)` is coordinate evaluation on the indices in `s`. -/
-def finsetRestrict (s : Finset I) : (I →₀ R) →ₗ[R] (s → R) :=
-  LinearMap.pi (fun i : s => Finsupp.lapply i.val)
+def finsetRestrict (s : Finset I) : (I →₀ R) →ₗ[R] (s → R) := by
+  classical
+  exact (Finsupp.linearEquivFunOnFinite R R s).toLinearMap.comp
+    (Finsupp.lcomapDomain (R := R) (M := R) (Subtype.val : s → I) Subtype.val_injective)
 
 theorem finsetInclude_apply (s : Finset I) (m : s → R) :
     finsetInclude R s m = ∑ i : s, Finsupp.single i.val (m i) := by
   classical
-  simp only [finsetInclude, Fintype.linearCombination_apply,
-    Finsupp.smul_single, smul_eq_mul, mul_one]
+  change ((Finsupp.linearEquivFunOnFinite R R s).symm m).sum
+    (fun i a => Finsupp.single i.val a) = _
+  simpa only [Finsupp.linearEquivFunOnFinite_symm_apply] using
+    Finsupp.sum_fintype ((Finsupp.linearEquivFunOnFinite R R s).symm m)
+      (fun i a => Finsupp.single i.val a) (fun i => Finsupp.single_zero i.val)
 
 @[simp]
 theorem finsetRestrict_apply (s : Finset I) (m : I →₀ R) (i : s) :
-    finsetRestrict R s m i = m i.val := rfl
+    finsetRestrict R s m i = m i.val := by
+  classical
+  rfl
 
 /-- For a commutative ring `R`, an index type `I`, and `s : Finset I`, `(finsetRestrict R s).comp
 (finsetInclude R s)=LinearMap.id` on `(s → R)`. -/
@@ -64,17 +72,15 @@ theorem finsetRestrict_comp_include (s : Finset I) :
   classical
   apply LinearMap.ext
   intro m
-  funext i
-  change finsetRestrict R s (finsetInclude R s m) i = m i
-  rw [finsetRestrict_apply, finsetInclude_apply]
-  change (Finsupp.lapply i.val : (I →₀ R) →ₗ[R] R)
-    (∑ j : s, Finsupp.single j.val (m j)) = m i
-  rw [map_sum, Finset.sum_eq_single i]
-  · simp only [Finsupp.lapply_apply, Finsupp.single_eq_same]
-  · intro j hj hji
-    have hval : j.val ≠ i.val := fun h => hji (Subtype.ext h)
-    simp only [Finsupp.lapply_apply, Finsupp.single_eq_of_ne hval.symm]
-  · simp only [Finset.mem_univ, not_true_eq_false, false_implies]
+  have h := Finsupp.leftInverse_lcomapDomain_mapDomain (R := R) (M := R)
+    (Subtype.val : s → I) Subtype.val_injective
+    ((Finsupp.linearEquivFunOnFinite R R s).symm m)
+  change (Finsupp.linearEquivFunOnFinite R R s)
+    (Finsupp.lcomapDomain (R := R) (M := R) (Subtype.val : s → I) Subtype.val_injective
+      (Finsupp.mapDomain (Subtype.val : s → I)
+        ((Finsupp.linearEquivFunOnFinite R R s).symm m))) = m
+  exact (congrArg (Finsupp.linearEquivFunOnFinite R R s) h).trans
+    ((Finsupp.linearEquivFunOnFinite R R s).apply_symm_apply m)
 
 /-- For a commutative ring `R`, an index type `I`, `s : Finset I`, and `m : I →₀ R` with
 `m.support⊆s`, `finsetInclude R s (finsetRestrict R s m)=m`. -/

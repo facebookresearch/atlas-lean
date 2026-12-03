@@ -36,12 +36,6 @@ universe u v
 
 namespace Polynomial
 
-/-- For `N : ℕ`, `a : Fin N → ℚ`, and `i : Fin N`, `(ofFn N a).coeff i.val = a
-i`. -/
-theorem finitePowerPolynomial_coeff (N : ℕ) (a : Fin N → ℚ) (i : Fin N) :
-    (ofFn N a).coeff i.val = a i := by
-  exact ofFn_coeff_eq_val_of_lt a i.isLt
-
 /-- For `N : ℕ`, `a : Fin N → ℚ`, and `x : ℚ`, `(ofFn N a).eval x = ∑ i : Fin N,
 a i * x^i.val`. -/
 theorem finitePowerPolynomial_eval (N : ℕ) (a : Fin N → ℚ) (x : ℚ) :
@@ -62,8 +56,7 @@ theorem finitePowerPolynomial_coefficients_eq (N : ℕ) (a b : Fin N → ℚ)
     rintro x ⟨m, rfl⟩
     change (ofFn N a).eval (m : ℚ) = (ofFn N b).eval (m : ℚ)
     simpa only [finitePowerPolynomial_eval] using h m
-  funext i
-  simpa only [finitePowerPolynomial_coeff] using congrArg (fun p => p.coeff i.val) hp
+  exact Polynomial.injective_ofFn N hp
 
 section Weighted
 

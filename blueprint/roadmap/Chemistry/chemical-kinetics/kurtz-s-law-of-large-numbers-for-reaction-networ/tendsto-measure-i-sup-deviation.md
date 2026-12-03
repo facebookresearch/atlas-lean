@@ -1,7 +1,7 @@
 # Kurtz's law of large numbers in supremum form
 
 Let $(\Omega, P)$ be a probability space and $G$ a
-[chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with finite
+[chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with finite
 species set $S$ and finite reaction set $\rho$. For each natural number $N$, the system size, let
 $C_N$ be a
 [stochastic reaction network](../non-explosion-of-stochastic-reaction-networks/stochastic-crn.md) on
