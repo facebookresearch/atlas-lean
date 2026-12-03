@@ -102,3 +102,38 @@ example :
   have h := card_sq_add_two_mul_sq_ellipse_eq.2.2.2.2 8 (by decide) (by decide) (by decide)
   norm_num [Int.fract] at h ⊢
   simpa using h
+
+-- At n = 6, the offset is 1/2. The two quotient lists are (2, 1) and (1, 1),
+-- and the ellipse has five points at each of y = -1, 0, and 1.
+example :
+    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ 6} : ℤ) =
+      1 + 2 * shiftedFloorResidueCount 2 (3 / 4) (Int.fract (-(6 : ℝ) / 4)) 1 2 +
+        2 * shiftedFloorResidueCount 2 (1 / 4) (Int.fract (-(6 : ℝ) / 4)) 1 2 +
+        2 * 6 + 2 * 2 - 4 * 2 := by
+  have hθ : Int.fract (-(6 : ℝ) / 4) = 1 / 2 := by norm_num [Int.fract]
+  have hquot (a : ℕ) :
+      shiftedFloorResidueCount 2 (a / (4 : ℝ)) (1 / 2) 1 2 =
+        ((Icc 1 2).filter (fun k => (((6 + a * k) / (4 * k) : ℕ) : ℤ) ≡ 1 [ZMOD 2])).card := by
+    simpa only [Nat.cast_ofNat] using
+      shiftedFloorResidueCount_eq_card_filter_nat_div 2 6 a 4 (by decide) (1 / 2) (by norm_num) 1 2
+  have h₃ : shiftedFloorResidueCount 2 (3 / 4) (1 / 2) 1 2 = 1 := by
+    simpa only [Nat.cast_ofNat] using (hquot 3).trans (by decide +kernel)
+  have h₁ : shiftedFloorResidueCount 2 (1 / 4) (1 / 2) 1 2 = 2 := by
+    simpa only [Nat.cast_one] using (hquot 1).trans (by decide +kernel)
+  have hcard : Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (↑(6 : ℕ) : ℤ)} = 15 := by
+    rw [card_small_ellipse 6 (by decide)]
+    decide +kernel
+  change (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (↑(6 : ℕ) : ℤ)} : ℤ) = _
+  rw [hcard, hθ, h₃, h₁]
+  norm_num
+
+-- Specializing the public theorem checks that it retains this nonzero offset.
+example :
+    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ 6} : ℤ) =
+      1 + 2 * shiftedFloorResidueCount 2 (3 / 4) (1 / 2) 1 2 +
+        2 * shiftedFloorResidueCount 2 (1 / 4) (1 / 2) 1 2 + 2 * 6 + 2 * 2 - 4 * 2 := by
+  have h := card_sq_add_two_mul_sq_ellipse_eq.2.2.2.2 6 (by decide) (by decide) (by decide)
+  have hN : ⌈(3 / 2 : ℝ)⌉₊ = 2 := (Nat.ceil_eq_iff (by decide)).2 (by norm_num)
+  norm_num [Int.fract] at h ⊢
+  norm_num [hN] at h
+  exact h
