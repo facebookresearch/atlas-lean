@@ -152,7 +152,7 @@ theorem exists_true_eigenform_of_isDatum
   · intro p hp hpN n
     rw [← (hT p hp hpN g htype).2 n, ha' p hp hpN, qCoeff_smul]
   · intro p hp hpNℓ
-    have hpN := not_dvd_left_of_not_dvd_mul hpNℓ
+    have hpN : ¬p ∣ N := mt (fun hd => dvd_mul_of_dvd_left hd ℓ) hpNℓ
     have hpℓ : ¬p ∣ ℓ := fun h => hpNℓ (dvd_mul_of_dvd_right h N)
     have hL : Lp p hp hpN ∈ 𝒯 := ⟨p, hp, hpN, rfl⟩
     obtain ⟨b, hb, hbc⟩ := heig _ hL

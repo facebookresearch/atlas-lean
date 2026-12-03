@@ -40,24 +40,24 @@ open CongruentForms
 variable {O : Subring ℂ} [IsDiscreteValuationRing O] {N ℓ k : ℕ} [NeZero N]
   {ε : DirichletCharacter ℂ N}
 
-omit [IsDiscreteValuationRing O] [NeZero N] in
--- A prime `p ∤ Nℓ` does not divide `N`.
-theorem not_dvd_left_of_not_dvd_mul {p : ℕ} (h : ¬p ∣ N * ℓ) : ¬p ∣ N :=
-  fun h' => h (dvd_mul_of_dvd_left h' ℓ)
-
 omit [NeZero N] in
--- The datum's congruence `T_p f ≡ a_p f` modulo `𝔪`, for any representative of `a_p`.
+/-- The congruence of a datum of Théorème 6.7 on the λ-integral forms: let `T` be a family
+satisfying `IsHeckeFamily ε T` and `f` a datum `IsDatum O N ℓ k ε f a` lying in the λ-integral
+forms. For every prime `p ∤ N * ℓ` and every `c ∈ O` whose residue is `a p`, the restricted operator
+`T_p` on the λ-integral forms satisfies `T_p f - c • f ∈ 𝔪 M`, where `𝔪` is the maximal ideal of
+`O` and `M` the λ-integral forms of type `(k, ε)`. -/
 theorem heckeT_sub_smul_mem {T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ]
       ModularForm (Gamma1 N) (k : ℤ)} (hT : IsHeckeFamily ε T)
     {f : ModularForm (Gamma1 N) (k : ℤ)} {a : ℕ → IsLocalRing.ResidueField O}
     (hf : IsDatum O N ℓ k ε f a) (hfM : f ∈ lambdaIntegral O N (k : ℤ) ε) {p : ℕ} (hp : p.Prime)
     (hpN : ¬p ∣ N * ℓ) {c : O} (hc : IsLocalRing.residue O c = a p) :
-    lambdaIntegralHeckeT hf.2.1 hT hp (not_dvd_left_of_not_dvd_mul hpN) ⟨f, hfM⟩ - c • ⟨f, hfM⟩ ∈
+    lambdaIntegralHeckeT hf.2.1 hT hp (mt (fun hd => dvd_mul_of_dvd_left hd ℓ) hpN) ⟨f, hfM⟩ -
+        c • ⟨f, hfM⟩ ∈
       IsLocalRing.maximalIdeal O • (⊤ : Submodule O (lambdaIntegral O N (k : ℤ) ε)) := by
   rw [mem_maximalIdeal_smul_top_iff]
   intro n
   obtain ⟨y, z, hy, hz, hyz⟩ := hf.2.2.2.2.2 p hp hpN n
-  have hTf := (hT p hp (not_dvd_left_of_not_dvd_mul hpN) f hf.2.2.1).2 n
+  have hTf := (hT p hp (mt (fun hd => dvd_mul_of_dvd_left hd ℓ) hpN) f hf.2.2.1).2 n
   refine ⟨y - c * z, ?_, ?_⟩
   · rw [← IsLocalRing.residue_eq_zero_iff, map_sub, map_mul, hyz, hc, sub_self]
   · rw [Submodule.coe_sub, Submodule.coe_smul, qCoeff_sub]
@@ -66,11 +66,15 @@ theorem heckeT_sub_smul_mem {T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ
     push_cast
     ring
 
--- Main's Lemme 6.11 on the λ-integral forms of type `(k, ε)`, carried into `ℂ` and normalized: for
--- a commuting family `𝒯` of endomorphisms with a common eigenvector `f₀` modulo `𝔪` and
--- eigenvalues `c L`, a form `g` of type `(k, ε)` with coefficients in a discrete valuation ring
--- `O' ⊆ ℂ` over `O`, not `≡ 0`, is an eigenvector of every `ℂ`-linear extension of every `L ∈ 𝒯`,
--- with an eigenvalue in `O'` congruent to `c L`. Helper for Deligne–Serre's §6.10.
+/-- Deligne–Serre's Lemme 6.11 on the λ-integral forms of type `(k, ε)`, carried into `ℂ` and
+normalized. Let `O ⊆ ℂ` be a discrete valuation ring with maximal ideal `𝔪`, `N ≠ 0`, `𝒯` a
+commuting set of `O`-linear endomorphisms of the λ-integral forms `M` of type `(k, ε)`, `f₀ ∈ M`
+with `f₀ ∉ 𝔪 M`, and `c L ∈ O` with `L f₀ - c L • f₀ ∈ 𝔪 M` for every `L ∈ 𝒯`. Then there are a
+discrete valuation ring `O' ⊆ ℂ` containing `O`, whose maximal ideal meets `O` in `𝔪` and whose
+residue field is finite when that of `O` is, and a form `g` of nebentypus `ε` with every
+`q`-coefficient in `O'` and some `q`-coefficient not in the maximal ideal of `O'`, such that for
+every `L ∈ 𝒯` there is `a' ∈ O'`, congruent to `c L` modulo the maximal ideal of `O'`, with
+`T' g = a' • g` for every `ℂ`-linear `T'` that agrees with `L` on `M`. -/
 theorem exists_eigenform_lift_of_family
     (𝒯 : Set (Module.End O (lambdaIntegral O N (k : ℤ) ε)))
     (h𝒯 : ∀ S ∈ 𝒯, ∀ L ∈ 𝒯, Commute S L)
