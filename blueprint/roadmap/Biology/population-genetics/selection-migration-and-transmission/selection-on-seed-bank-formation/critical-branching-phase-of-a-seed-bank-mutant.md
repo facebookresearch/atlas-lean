@@ -18,7 +18,7 @@ $$\lim_{t\to\infty}\mathbb P_{\mathbf e_0}\!\Big(\tfrac{Z_0(t)}{t}\ge y\ \Big|\ 
 
 $$\psi_B(y)=\frac{1}{2(B+1)^2}\log\frac{B+1}{B+e^{-2y}},$$
 
-which is strictly increasing in $y$ and strictly decreasing in $B$, with $\psi_0(y)=y$.
+which satisfies $\psi_B(0)=0$ for every $B$, is strictly increasing in $y$ for each fixed $B\ge0$, and, for each fixed $y>0$, is strictly decreasing in $B$ (Lemma 2.2 (i)–(ii)); also $\psi_0(y)=y$.
 
 ## Proof depends on
 
@@ -26,7 +26,7 @@ which is strictly increasing in $y$ and strictly decreasing in $B$, with $\psi_0
 
 ## Proof idea
 
-Each mutant seed eventually germinates with total mean offspring $\sum_i b_i=1$, so the mean matrix has Perron root $1$ (criticality). For a critical multitype Galton–Watson process, Kolmogorov–Yaglom asymptotics give survival $\sim 2/(t\,Q)$ and an exponential conditional limit, where $Q$ is the offspring variance projected on the left and right Perron eigenvectors. Here the right eigenvector weighs a seed by the time it still has to wait, and the normalization introduces the factor $B+1$, the mean generation length. Since a seed-bank family spends a fraction $B/(B+1)$ of its mass dormant, it reaches fewer mature plants at a given time than a neutral family, which is why $\psi_B(y)<y$ for $B>0$.
+Each mutant seed eventually germinates with total mean offspring $\sum_i b_i=1$, so the mean matrix has Perron root $1$ (criticality). For a critical multitype Galton–Watson process, Kolmogorov–Yaglom asymptotics give survival $\sim 2/(t\,Q)$ and an exponential conditional limit, where $Q$ is the offspring variance projected on the left and right Perron eigenvectors. Here the right eigenvector weighs a seed by the time it still has to wait, and the normalization introduces the factor $B+1$, the mean generation length. Since a seed-bank family spends a fraction $B/(B+1)$ of its mass dormant, it reaches fewer mature plants at a given time than a neutral family, which is why $\psi_B(y)<y$ for $B>0$ and $y>0$.
 
 ## Sources
 
