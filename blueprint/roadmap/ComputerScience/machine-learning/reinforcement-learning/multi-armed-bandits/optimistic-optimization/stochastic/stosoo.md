@@ -33,8 +33,8 @@ $t \le n$. A sweep does the following.
 
 After $n$ evaluations, when $t = n + 1$, StoSOO returns the center $x(n)$ of an expanded node whose average
 $\hat\mu_{h,j}$ is the largest among the expanded nodes. Ties are broken by a fixed rule, such as the smallest index,
-so that StoSOO chooses each point from the past rewards: it is a deterministic strategy in the model of noisy
-evaluations.
+so that StoSOO chooses each point from the past rewards: its $n$ evaluations are the first $n$ rounds of a
+deterministic strategy in the model of noisy evaluations.
 
 The bounds on $n$ make the run reach its output. For $p \in P_H$ let $T_p$ be the number of evaluations made at $p$.
 Only points of $P_H$ are evaluated, each only while it has fewer than $k$ evaluations, so after $t - 1$ evaluations
@@ -74,6 +74,7 @@ of largest depth.
 - [Hierarchical partition](../hierarchical-partition.md)
 - [Exploration trees](../exploration-trees.md)
 - [Noisy evaluations](noisy-evaluations.md)
+- [Deterministic strategy](strategies-and-interaction/deterministic-strategy.md)
 - [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
 - [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)

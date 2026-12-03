@@ -24,6 +24,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.SymmetricContinuantParity
+import MathlibExt.NumberTheory.SymmetricConvergentDenParity
 
 /-!
 # Symmetric periods of quadratic irrational continued fractions
@@ -31,9 +32,9 @@ import MathlibExt.NumberTheory.SymmetricContinuantParity
 For a symmetric block of positive digits, continuant parities determine whether there is a
 nonsquare natural number `d` such that the block followed by the closing digit repeats in the
 regular continued fraction. For `(1 + √d) / 2` with `d ≡ 1` modulo four and even period length
-at least two, the obstruction is exactly that the middle digit is even. For `√d` at even length
-at least two, the block is realizable if the middle digit is even or if it and the final
-continuant are both odd.
+at least two, the obstruction is exactly that the middle digit is even, and at odd period length
+every symmetric block is realizable. For `√d` at even length at least two, the block is
+realizable if the middle digit is even or if it and the final continuant are both odd.
 
 For `√d`, we quantify `d` existentially as in Lee's 2024 Theorem 2 (ii), which the 2026 paper
 cites in Theorem 1 (ii). The closing digit can be made larger than all the prescribed digits
@@ -45,8 +46,8 @@ period in `HasPeriodicCF` does not change the existence criterion.
 - Jun Ho Lee, *Nonexistence of the Continued Fraction of a Quadratic Irrational Number with a
   Given Sequence*, INTEGERS 26 (2026), Article A69, pp. 1–9, Theorems 1 (ii) and 6 and Corollary 1.
 - Jun Ho Lee, *Classification for Existence of the Continued Fraction Expansions of √D and
-  (1 + √D)/2*, INTEGERS 24 (2024), Article A50, pp. 1–7, Proposition 2 and Theorems 2 (ii) and
-  3 (ii).
+  (1 + √D)/2*, INTEGERS 24 (2024), Article A50, pp. 1–7, Proposition 2 and Theorems 2 (ii)
+  and 3.
 - Ryūta Hashimoto, *Ankeny–Artin–Chowla Conjecture and Continued Fraction Expansion*,
   J. Number Theory 90 (1) (2001), pp. 143–153. This is the source Lee credits for the square-root
   realizability criterion in Proposition 1 of the 2024 and 2026 articles.
@@ -735,5 +736,145 @@ public theorem half_one_add_sqrt_periodicCF_obstruction_count_of_even (l : ℕ)
   simp only [Set.mem_ofPred_eq, exists_pattern_iff_last_one l hl hm v]
   have hbit : ∀ z : ZMod 2, (¬ z = 1) ↔ z = 0 := by decide
   exact hbit _
+
+end MetaMathlibExt
+
+namespace MetaMathlibExt.half_one_add_sqrt_hasPeriodicCF_exists_classification
+
+open half_one_add_sqrt_hasPeriodicCF_exists_iff_parity
+
+-- With r_{j+1} the j-th denominator of [a₁; a₂, …], the determinant identity
+-- q_{n+2} r_{n+1} - q_{n+1} r_{n+2} = ±1 makes the corresponding sum odd.
+private theorem odd_cross (a : ℕ → ℕ) (n : ℕ) :
+    Odd (convergentDen a (n + 2) * convergentDen (fun k => a (k + 1)) n +
+      convergentDen a (n + 1) * convergentDen (fun k => a (k + 1)) (n + 1)) := by
+  induction n with
+  | zero => exact ⟨a 2 * a 1, by simp [convergentDen]; ring⟩
+  | succ n ih =>
+    have h : convergentDen a (n + 3) * convergentDen (fun k => a (k + 1)) (n + 1) +
+        convergentDen a (n + 2) * convergentDen (fun k => a (k + 1)) (n + 2) =
+        2 * (a (n + 3) * convergentDen a (n + 2) * convergentDen (fun k => a (k + 1)) (n + 1)) +
+          (convergentDen a (n + 2) * convergentDen (fun k => a (k + 1)) n +
+            convergentDen a (n + 1) * convergentDen (fun k => a (k + 1)) (n + 1)) := by
+      rw [convergentDen_add_two a (n + 1), convergentDen_add_two (fun k => a (k + 1)) n]
+      ring
+    rw [h]
+    exact (even_two_mul _).add_odd ih
+
+-- Since q_{l-1} and q_{l-2} are coprime, the criterion only asks q_{l-1} or r_{l-2} to be odd.
+private theorem criterion_iff (a : ℕ → ℕ) (l : ℕ) (hl : 3 ≤ l) :
+    (Odd (convergentDen a (l - 1)) ∨
+      (Odd (convergentDen a (l - 2)) ∧ Odd (convergentDen (fun n => a (n + 1)) (l - 3)) ∧
+        Even (convergentDen a (l - 1)))) ↔
+      Odd (convergentDen a (l - 1)) ∨ Odd (convergentDen (fun n => a (n + 1)) (l - 3)) := by
+  have hcop := coprime_den a (l - 2)
+  rw [show l - 2 + 1 = l - 1 by omega] at hcop
+  constructor
+  · rintro (h | ⟨_, h, _⟩)
+    · exact Or.inl h
+    · exact Or.inr h
+  · rintro (h | h)
+    · exact Or.inl h
+    · by_cases hA : Odd (convergentDen a (l - 1))
+      · exact Or.inl hA
+      · have hA' := Nat.not_odd_iff_even.mp hA
+        exact Or.inr ⟨(hcop.of_dvd_left hA'.two_dvd).odd_of_left, h, hA'⟩
+
+-- For odd l ≥ 3, q_{l-1} or r_{l-2} is odd: for l = 2m + 1 ≥ 5 they are congruent modulo two
+-- to q_m + q_{m-1} and r_m + r_{m-1}, and q_m r_{m-1} + q_{m-1} r_m is odd.
+private theorem odd_case (l : ℕ) (hl : Odd l) (hl3 : 3 ≤ l) (a : ℕ → ℕ)
+    (hsymm : ∀ i, 1 ≤ i → i < l → a i = a (l - i)) :
+    Odd (convergentDen a (l - 1)) ∨ Odd (convergentDen (fun n => a (n + 1)) (l - 3)) := by
+  rcases (show l = 3 ∨ 5 ≤ l by obtain ⟨k, rfl⟩ := hl; omega) with rfl | hl5
+  · exact Or.inr (by simp [convergentDen])
+  have hA := (ZMod.natCast_eq_natCast_iff _ _ 2).mpr
+    (convergentDen_parity_of_odd l hl hl3 a hsymm)
+  have hD := (ZMod.natCast_eq_natCast_iff _ _ 2).mpr
+    (shifted_convergentDen_parity_of_odd l hl hl5 a hsymm)
+  obtain ⟨m, hm⟩ := hl
+  have hc := odd_cross a (m - 2)
+  rw [show m - 2 + 2 = m by omega, show m - 2 + 1 = m - 1 by omega] at hc
+  rw [show (l - 1) / 2 = m by omega, show (l - 3) / 2 = m - 1 by omega] at hA
+  rw [show (l - 1) / 2 - 1 = m - 1 by omega, show (l - 3) / 2 - 1 = m - 2 by omega] at hD
+  simp only [← ZMod.natCast_eq_one_iff_odd] at hc ⊢
+  push_cast at hA hD hc
+  rw [hA, hD]
+  clear hA hD
+  generalize (convergentDen a m : ZMod 2) = q at *
+  generalize (convergentDen a (m - 1) : ZMod 2) = q' at *
+  generalize (convergentDen (fun n => a (n + 1)) (m - 1) : ZMod 2) = r at *
+  generalize (convergentDen (fun n => a (n + 1)) (m - 2) : ZMod 2) = r' at *
+  revert q q' r r'
+  decide
+
+-- The expansion [k + 1; 2k + 1, 2k + 1, …] is that of (1 + √((2k + 1)² + 4)) / 2.
+private theorem exists_const (k : ℕ) :
+    ∃ d : ℕ, d % 4 = 1 ∧ ¬IsSquare d ∧
+      HasPeriodicCF ((1 + √(d : ℝ)) / 2) (k + 1) (fun _ => 2 * k + 1) 3 (2 * k + 1) := by
+  obtain ⟨y, hy, _, hper, he⟩ := canonical 1 (fun _ => 2 * k + 1) (fun _ _ _ => by omega)
+    (fun _ _ _ => rfl) (k + 1) (2 * k + 1) (by omega)
+  simp only [Nat.reduceAdd, innerDen, convergentDen_two, convergentDen_one,
+    convergentDen_zero] at he
+  push_cast at he hper
+  have hyt : y * (2 * k + 1 + y) = 1 := by
+    have hc : (0 : ℝ) < (2 * k + 1) * (2 * k + 1) + 1 := by positivity
+    apply mul_left_cancel₀ hc.ne'
+    linear_combination he
+  have hr : √(((2 * k + 1) ^ 2 + 4 : ℕ) : ℝ) = 2 * k + 1 + 2 * y := by
+    rw [Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)]
+    push_cast
+    linear_combination -4 * hyt
+  have hx : (1 + √(((2 * k + 1) ^ 2 + 4 : ℕ) : ℝ)) / 2 = k + 1 + y := by
+    rw [hr]
+    ring
+  rw [← hx] at hper
+  refine ⟨(2 * k + 1) ^ 2 + 4, ?_, nonsquare_of_periodic hper, ?_⟩
+  · have h : (2 * k + 1) ^ 2 + 4 = 4 * (k ^ 2 + k + 1) + 1 := by ring
+    omega
+  · exact_mod_cast hper
+
+-- When every partial quotient equals c, the expansion has period l for every positive l.
+private theorem hasPeriodicCF_const {x : ℝ} {b c l : ℕ} {a : ℕ → ℕ} (hl : 0 < l)
+    (ha : ∀ i, 1 ≤ i → i < l → a i = c) (hx : HasPeriodicCF x b (fun _ => c) 3 c) :
+    HasPeriodicCF x b a l c := by
+  refine ⟨hx.1, fun n => ?_⟩
+  rw [hx.2 n, ite_self]
+  split_ifs with h
+  · rfl
+  · rw [ha _ (Nat.pos_of_ne_zero h) (Nat.mod_lt _ hl)]
+
+end MetaMathlibExt.half_one_add_sqrt_hasPeriodicCF_exists_classification
+
+namespace MetaMathlibExt
+
+open half_one_add_sqrt_hasPeriodicCF_exists_iff_parity
+open half_one_add_sqrt_hasPeriodicCF_exists_classification
+
+/-- **Existence of $(1 + \sqrt{d})/2$ with a given symmetric period.** Let $l$ be a natural number
+and $a_1, \dots, a_{l-1}$ positive integers with $a_i = a_{l-i}$ for $1 \le i < l$. If $l$ is odd,
+there are natural numbers $d$ and $a_0$ with $d \equiv 1 \pmod 4$, $d$ not a perfect square, and
+$(1 + \sqrt{d})/2 = [a_0; \overline{a_1, \dots, a_{l-1}, 2a_0 - 1}]$. If $l$ is even and positive,
+such $d$ and $a_0$ exist if and only if $a_{l/2}$ is odd.
+
+Source: Jun Ho Lee, *Classification for Existence of the Continued Fraction Expansions of √D and
+(1 + √D)/2*, INTEGERS 24 (2024), Article A50, Theorem 3 (`integers-2024-A50-thm-3`). -/
+public theorem half_one_add_sqrt_hasPeriodicCF_exists_classification (l : ℕ)
+    (a : ℕ → ℕ) (hpos : ∀ i, 1 ≤ i → i < l → 0 < a i)
+    (hsymm : ∀ i, 1 ≤ i → i < l → a i = a (l - i)) :
+    (Odd l →
+      ∃ d a₀ : ℕ, d % 4 = 1 ∧ ¬IsSquare d ∧
+        HasPeriodicCF ((1 + √(d : ℝ)) / 2) a₀ a l (2 * a₀ - 1)) ∧
+    (Even l → 0 < l →
+      ((∃ d a₀ : ℕ, d % 4 = 1 ∧ ¬IsSquare d ∧
+          HasPeriodicCF ((1 + √(d : ℝ)) / 2) a₀ a l (2 * a₀ - 1)) ↔
+        Odd (a (l / 2)))) := by
+  refine ⟨fun hl => ?_, fun hl hl0 => ?_⟩
+  · rcases (show l = 1 ∨ 3 ≤ l by obtain ⟨k, rfl⟩ := hl; omega) with rfl | hl3
+    · -- For l = 1 the golden ratio (1 + √5) / 2 = [1; 1, 1, …] works.
+      obtain ⟨d, hd, hns, hper⟩ := exists_const 0
+      exact ⟨d, 1, hd, hns, hasPeriodicCF_const one_pos (fun i _ _ => by omega) hper⟩
+    · exact (half_one_add_sqrt_hasPeriodicCF_exists_iff_parity l hl3 a hpos hsymm).mpr
+        ((criterion_iff a l hl3).mpr (odd_case l hl hl3 a hsymm))
+  · exact exists_iff_middle_odd l hl hl0 a hpos hsymm
 
 end MetaMathlibExt
