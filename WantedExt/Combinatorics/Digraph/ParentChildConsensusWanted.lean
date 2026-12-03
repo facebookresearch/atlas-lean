@@ -46,9 +46,9 @@ public theorem_wanted exists_unanimous_multiple {V : Type*} [DecidableEq V] [Fin
     ∃ (σ : Clustering (Fin n) (Fin k)) (R : Fin k → Tree V), Optimal T σ R ∧
       ∀ s, RetainsCommon T (univ.filter (σ.1 · = s)) (R s)
 
-/-- Lemma 4: for any fixed surjection in the gadget instance, even its best centers cost at
-least twice the excess edge count minus the sum of the within-cluster pair counts. For optimal
-centers of this fixed surjection, equality means every fiber induces a clique. -/
+/-- Lemma 4: for a fixed surjection with fiber sizes $n_s$, the minimum cost over centers is at
+least $2\big((c-1)|E(H)|-\sum_s \binom{n_s}{2}\big)$. Equality holds if and only if every
+fiber induces a clique in $H$. -/
 public theorem_wanted gadget_fiber_bound {n c : ℕ} (hc : 0 < c) (hcn : c ≤ n)
     (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] (σ : Clustering (Fin n) (Fin (n - c + 1)))
     (R : Fin (n - c + 1) → Tree (GadgetLabel H))
@@ -92,7 +92,9 @@ def WithinBudget (input : DecisionInput) : Prop :=
     ∃ (σ : Clustering (Fin rows.length) (Fin k)) (R : Fin k → Tree (Fin m)), multiCost T σ.1 R ≤ b
 
 open Classical in
-/-- The MCT language on canonical bitstrings; a failed decode is a no-instance. -/
+/-- A bitstring is accepted exactly when it decodes to an instance satisfying `WithinBudget`.
+A failed decode is rejected. Different bitstrings decoding to the same instance have the same
+answer; the decoder does not require them to be the encoder's spelling. -/
 noncomputable def consensusDec : Cslib.Complexity.DecisionProblem := fun bits ↦
   match MetaMathlibExt.BitstringEncoding.bitDecode (α := DecisionInput) bits with
   | none => false
