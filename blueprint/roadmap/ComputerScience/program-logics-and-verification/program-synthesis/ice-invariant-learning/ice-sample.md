@@ -7,7 +7,7 @@ E\subseteq H,\qquad C\cap H=\varnothing,\qquad
 \forall (x,y)\in I.\ x\in H\Rightarrow y\in H.
 $$
 
-For invariant synthesis one can take $P$ to be the entry states, $N$ the bad states and $R$ the transition relation. Sample consistency is not correctness for the full target: the sample need not contain every entry, bad state or transition.
+For example, for a safety invariant take $P$ to be the entry states, $N$ the bad states and $R$ the transition relation. Sample consistency is not correctness for the full target: the sample need not contain every entry, bad state or transition.
 
 ## Depends on
 

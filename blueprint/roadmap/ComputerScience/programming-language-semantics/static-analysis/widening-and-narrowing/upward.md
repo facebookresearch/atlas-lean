@@ -6,7 +6,7 @@ $$
 F(a)\le a,\qquad \operatorname{lfp}F\le a.
 $$
 
-The test before extrapolating matters: a widening need not be idempotent or monotone in either argument.
+The recurrence stops extrapolating as soon as the current approximation contains its image.
 
 ## Depends on
 

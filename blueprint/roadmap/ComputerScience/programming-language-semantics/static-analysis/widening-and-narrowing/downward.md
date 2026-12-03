@@ -6,7 +6,7 @@ $$
 \operatorname{lfp}F\le F(v_n)\le v_n.
 $$
 
-The starting bound can come from widening but need not do so. The final bound need not be a fixed point of $F$.
+The starting bound can come from widening but need not do so. The decrease follows from the narrowing bounds applied to $F(v_n)\le v_n$.
 
 ## Depends on
 
