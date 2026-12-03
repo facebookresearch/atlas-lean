@@ -89,9 +89,9 @@ open BraunTree.Complete
 
 
 
-variable {α : Type u} [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α]
+variable {α : Type u} [LinearOrder α]
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- `size t = (msetTree t).card`. Used to get `size_heapOfA` from
     `mset_heapOfA`. -/
 theorem size_eq_card_msetTree (t : Tree α) :
@@ -108,21 +108,18 @@ def heapOfA : List α → Tree α
   | [] => Tree.Leaf
   | a :: as => insert a (heapOfA as)
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- The heap built by repeated insertion satisfies the heap invariant. -/
 theorem heap_heapOfA (xs : List α) : Heap (heapOfA xs) := by
   induction xs with
   | nil => exact trivial
   | cons a as ih => exact heap_insert a ih
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- The heap built by repeated insertion satisfies the Braun invariant. -/
 theorem braun_heapOfA (xs : List α) : braun (heapOfA xs) := by
   induction xs with
   | nil => exact trivial
   | cons a as ih => exact braun_insert a ih
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- The heap built by repeated insertion contains exactly the elements of the list. -/
 theorem mset_heapOfA (xs : List α) :
     msetTree (heapOfA xs) = (xs : Multiset α) := by
@@ -133,13 +130,11 @@ theorem mset_heapOfA (xs : List α) :
       rw [mset_insert, ih]
       rfl
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- The heap built by repeated insertion has as many elements as the list. -/
 theorem size_heapOfA (xs : List α) : size (heapOfA xs) = xs.length := by
   rw [size_eq_card_msetTree, mset_heapOfA]
   simp
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- `insert` never decreases `height`. -/
 theorem height_insert_ge {t : Tree α} (x : α) :
     height t ≤ height (insert x t) := by
@@ -157,7 +152,6 @@ theorem height_insert_ge {t : Tree α} (x : α) :
         simp only [height]
         omega
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- The insertion step count is `T_insert`, bounded by the height plus one. -/
 theorem t_insert_height (x : α) (t : Tree α) : T_insert x t ≤ height t + 1 :=
   T_insert_le x t
@@ -168,7 +162,6 @@ def T_heapOfA : List α → ℕ
   | [] => 0
   | a :: as => T_insert a (heapOfA as) + T_heapOfA as
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- The step count of building a heap by repeated insertion is at most
     the list length times the height plus one. -/
 theorem T_heapOfA_bound (xs : List α) :
@@ -205,7 +198,6 @@ def heapify : ℕ → List α → Tree α × List α
 termination_by n _ => n
 decreasing_by all_goals omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- One-step equation for `heapify` on a non-empty list. -/
 theorem heapify_succ_cons (n : ℕ) (x : α) (xs : List α) :
     heapify (n + 1) (x :: xs) =
@@ -214,7 +206,6 @@ theorem heapify_succ_cons (n : ℕ) (x : α) (xs : List α) :
       (siftDown l x r, zs) := by
   simp [heapify]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `heapify` leaves `xs.drop n` unconsumed: `(heapify n xs).2 = xs.drop n`
     when `n ≤ xs.length`, proved by strong induction on `length xs`. -/
 theorem heapify_snd : ∀ (n : ℕ) (xs : List α), n ≤ xs.length →
@@ -258,7 +249,6 @@ theorem heapify_snd : ∀ (n : ℕ) (xs : List α), n ≤ xs.length →
                   have hdiv : (n' + 1) / 2 + n' / 2 = n' := by omega
                   rw [hdiv]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Tuple form of `heapify_snd`: if `heapify n xs = (t, ys)` and
     `n ≤ xs.length`, then `ys = xs.drop n`. Used only inside this
     module's induction proofs. -/
@@ -268,7 +258,6 @@ theorem heapify_snd_tup {n : ℕ} {xs : List α} {t : Tree α} {ys : List α}
   rw [h] at h2
   exact h2
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Correctness of the `heapify` construction: if `heapify n xs = (t, ys)`
     and `n ≤ xs.length`, then `size t = n`, `Heap t`, `braun t`, and
     `msetTree t` is the multiset of `xs.take n`. Proved by strong
@@ -340,7 +329,6 @@ theorem heapify_correct : ∀ (n : ℕ) (xs : List α),
                             {x} + ((xs'.take n') : Multiset α) := by simp
                         rw [hrhs, ← htake]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The heap built by `heapify` satisfies the Braun invariant. -/
 theorem braun_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     braun (heapify n xs).1 := by
@@ -349,7 +337,6 @@ theorem braun_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
       have hc := heapify_correct n xs hn t ys h
       exact hc.2.2.1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The heap built by `heapify` satisfies the heap invariant. -/
 theorem heap_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     Heap (heapify n xs).1 := by
@@ -358,7 +345,6 @@ theorem heap_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
       have hc := heapify_correct n xs hn t ys h
       exact hc.2.1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The heap built by `heapify` contains exactly the elements taken from the list. -/
 theorem mset_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     msetTree (heapify n xs).1 = (xs.take n : Multiset α) := by
@@ -369,7 +355,7 @@ theorem mset_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
 
 /-! ### Phase 1, Algorithm B: running time of `heapify` -/
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- `braun (Node l a r)` does not mention the root `a`. -/
 theorem braun_node_root {l r : Tree α} {a b : α} :
     braun (Tree.Node l a r) ↔ braun (Tree.Node l b r) :=
@@ -391,7 +377,6 @@ def tSiftDown : Tree α → α → Tree α → ℕ
 termination_by l _ r => size l + size r
 decreasing_by all_goals simp only [size]; omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `tSiftDown l x r ≤ height (Node l x r)` when `Node l x r` is `braun`:
     Sorting's sift-down step count is bounded by the height of the node
     it rebuilds. -/
@@ -431,7 +416,6 @@ theorem tSiftDown_height {l : Tree α} {x : α} {r : Tree α}
       simp only [size] at hb
       omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Sifting down does not increase the height: `height (siftDown l x r) ≤ height (Node l x r)`
     when `Node l x r` is `braun`. -/
 theorem siftDown_height {l : Tree α} {x : α} {r : Tree α}
@@ -477,7 +461,6 @@ theorem siftDown_height {l : Tree α} {x : α} {r : Tree α}
       simp only [height] at h1 ⊢
       omega
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- `T_heapOfA xs ≤ xs.length * (Nat.clog 2 (xs.length + 1) + 1)`:
     building the insertion heap costs at most one height-plus-one step
     per element, with the height in `Nat.clog 2` form via
@@ -503,7 +486,6 @@ def tHeapify : ℕ → List α → ℕ
 termination_by n _ => n
 decreasing_by all_goals omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for `heapify`, proved by strong induction on `n`:
     `tHeapify n xs + height (heapify n xs).1 ≤ 5 * n + 1` when
     `n ≤ xs.length`. It is the bound itself, not an induction
@@ -564,7 +546,6 @@ theorem t_heapify_induct : ∀ (n : ℕ) (xs : List α), n ≤ xs.length →
                       rw [ht, hhep]
                       omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for `heapify`: `tHeapify n xs ≤ 5 * n + 1` when `n ≤ xs.length`. -/
 theorem t_heapify_bound {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     tHeapify n xs ≤ 5 * n + 1 := by
@@ -587,7 +568,6 @@ def merge : Tree α → Tree α → Tree α
 termination_by l r => size l + size r
 decreasing_by all_goals simp only [size]; omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The size of a merge is the sum of the sizes. -/
 theorem merge_size (l r : Tree α) :
     size (merge l r) = size l + size r := by
@@ -603,7 +583,6 @@ theorem merge_size (l r : Tree α) :
       simp only [size]
       omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The element set of a merge is the union of the element sets. -/
 theorem set_merge (l r : Tree α) :
     setTree (merge l r) = setTree l ∪ setTree r := by
@@ -621,7 +600,6 @@ theorem set_merge (l r : Tree α) :
       simp [setTree, ih]
       tauto
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The multiset of a merge is the sum of the multisets. -/
 theorem mset_merge_sort (l r : Tree α) :
     msetTree (merge l r) = msetTree l + msetTree r := by
@@ -647,7 +625,6 @@ theorem mset_merge_sort (l r : Tree α) :
       rw [m2, m3]
       ac_rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Merging two heaps yields a heap: `Heap (merge l r)` when `Heap l` and `Heap r`, with no
     `braun` hypothesis. -/
 theorem merge_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
@@ -713,13 +690,11 @@ def listOfA : Tree α → List α
 termination_by t => size t
 decreasing_by simp only [merge_size, size]; omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- One-step equation for `listOfA` on a node. -/
 theorem listOfA_node (l : Tree α) (a : α) (r : Tree α) :
     listOfA (Tree.Node l a r) = a :: listOfA (merge l r) := by
   simp [listOfA]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Extraction by repeated merging, at the level of element sets, by
     strong induction on `size t`. Stated as an `Iff` over `List.Mem`
     (the List→Set coercion is not in scope with this file's narrow
@@ -747,7 +722,6 @@ theorem set_listOfA : ∀ (t : Tree α) (y : α),
           simp only [setTree, Set.mem_union, Set.mem_singleton_iff]
           tauto
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Extraction by repeated merging preserves the multiset, for every `t` and with no hypotheses,
     by strong induction on `size t`. -/
 theorem mset_listOfA : ∀ (t : Tree α), ((listOfA t : List α) : Multiset α) = msetTree t := by
@@ -771,7 +745,6 @@ theorem mset_listOfA : ∀ (t : Tree α), ((listOfA t : List α) : Multiset α) 
           rw [hcoe, h1]
           ac_rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Extraction by repeated merging produces a sorted list:
     `List.Pairwise (· ≤ ·) (listOfA t)` when `Heap t`, with no `braun`
     hypothesis, by strong induction on `size t`. -/
@@ -804,19 +777,16 @@ theorem sorted_listOfA : ∀ (t : Tree α), Heap t → List.Pairwise (· ≤ ·)
               omega
             exact ih (size (merge l r)) hlt (merge l r) rfl (merge_heap htl htr)
 
-omit [DecidableEq α] in
 /-- The list produced by Algorithm A is sorted. -/
 theorem sortedA (xs : List α) :
     List.Pairwise (· ≤ ·) (listOfA (heapOfA xs)) :=
   sorted_listOfA (heapOfA xs) (heap_heapOfA xs)
 
-omit [DecidableEq α] in
 /-- Algorithm A preserves the multiset. -/
 theorem msetA (xs : List α) :
     ((listOfA (heapOfA xs) : List α) : Multiset α) = (xs : Multiset α) := by
   rw [mset_listOfA, mset_heapOfA]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Height bound for merging two heaps: `height (merge l r) ≤ max (height l) (height r) + 1`,
     for all `l`, `r`, with no hypotheses. -/
 theorem merge_height (l r : Tree α) :
@@ -835,7 +805,6 @@ theorem merge_height (l r : Tree α) :
       have h1 := ih
       omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Corollary: `height (merge l r) ≤ height (Node l x r)` for every root `x`:
     the merge is no taller than the node built from its arguments. -/
 theorem merge_height_display (l r : Tree α) (x : α) :
@@ -861,7 +830,6 @@ def tListOfA : Tree α → ℕ
 termination_by t => size t
 decreasing_by simp only [merge_size, size]; omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The step count of merging is at most the maximum height. -/
 theorem tMerge_height (l r : Tree α) :
     tMerge l r ≤ max (height l) (height r) := by
@@ -879,7 +847,6 @@ theorem tMerge_height (l r : Tree α) :
       simp only [height] at *
       omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for extraction by merging, proved by strong
     induction on `size t`: if `height t ≤ n` then `tListOfA t ≤ 2 * n * size t`,
     for every `t`, with no `braun` / `Heap` hypothesis. It is the bound
@@ -917,14 +884,12 @@ theorem tListOfA_induct : ∀ (t : Tree α) (n : ℕ),
           rw [ht, hexp]
           omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for extraction by merging: `tListOfA t ≤ 2 * height t * size t`, for every
     `t`. -/
 theorem tListOfA_bound (t : Tree α) :
     tListOfA t ≤ 2 * height t * size t :=
   tListOfA_induct t (height t) le_rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Logarithmic step-count bound for extraction by merging on `braun`
     trees: `tListOfA t ≤ 2 * Nat.clog 2 (size t + 1) * size t` when
     `braun t`, via `height_acomplete`. -/
@@ -938,7 +903,6 @@ theorem tListOfA_log_bound (t : Tree α) (hb : braun t) :
   rw [hheight] at hbound
   exact hbound
 
-omit [DecidableEq α] in
 /-- Step-count bound for Algorithm A: `T_heapOfA xs + tListOfA (heapOfA xs) ≤ 3 * xs.length *
     (Nat.clog 2 (xs.length + 1) + 1)`. -/
 theorem t_sortA (xs : List α) :
@@ -972,7 +936,6 @@ def listOfB : ℕ → Tree α → List α
 /-- `listOfB'` of a tree, with fuel `size t`. -/
 def listOfB' (t : Tree α) : List α := listOfB (size t) t
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Unfolding equation for `listOfB'` on a Braun node. -/
 theorem listOfB'_node {l : Tree α} {a : α} {r : Tree α}
     (hb : braun (Tree.Node l a r)) :
@@ -988,7 +951,6 @@ theorem listOfB'_node {l : Tree α} {a : α} {r : Tree α}
   rw [hfuel]
   simp only [listOfB]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Extraction by repeated deletion preserves the multiset, when `braun t`, by strong induction
     on `size t`. -/
 theorem mset_listOfB : ∀ (t : Tree α), braun t →
@@ -1017,7 +979,6 @@ theorem mset_listOfB : ∀ (t : Tree α), braun t →
             Multiset.singleton_le.mpr (by simp [msetTree])
           rw [hcoe, h1, hdelm, add_tsub_cancel_of_le hle]
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Extraction by repeated deletion, at the level of element sets:
     `y ∈ listOfB' t ↔ y ∈ setTree t` when `braun t`. -/
 theorem set_listOfB : ∀ (t : Tree α), braun t →
@@ -1076,7 +1037,6 @@ theorem set_listOfB : ∀ (t : Tree α), braun t →
               rw [← Multiset.count_pos, hcount]
               exact Multiset.count_pos.mpr hy_mset
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Extraction by repeated deletion produces a sorted list:
     `List.Pairwise (· ≤ ·) (listOfB' t)` when `braun t` and `Heap t`,
     by strong induction on `size t`. -/
@@ -1116,12 +1076,10 @@ theorem sorted_listOfB : ∀ (t : Tree α), braun t → Heap t →
 /-- the `heapify` heap of a list. -/
 def heapOfB (xs : List α) : Tree α := (heapify xs.length xs).1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The list produced by Algorithm B is sorted. -/
 theorem sortedB (xs : List α) : List.Pairwise (· ≤ ·) (listOfB' (heapOfB xs)) :=
   sorted_listOfB (heapOfB xs) (braun_heapify (le_refl _)) (heap_heapify (le_refl _))
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Algorithm B preserves the multiset. -/
 theorem msetB (xs : List α) :
     ((listOfB' (heapOfB xs) : List α) : Multiset α) = (xs : Multiset α) := by
@@ -1132,7 +1090,6 @@ theorem msetB (xs : List α) :
 /-- Time of building a heap by `heapify`: `length xs + tHeapify (length xs) xs`. -/
 def T_heapOfB (xs : List α) : ℕ := xs.length + tHeapify xs.length xs
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The `heapify` heap
     has `length xs` elements. -/
 theorem size_heapOfB (xs : List α) : size (heapOfB xs) = xs.length := by
@@ -1170,7 +1127,6 @@ def tListOfB : ℕ → Tree α → ℕ
 /-- `tListOfB'` of a tree, with fuel `size t`. -/
 def tListOfB' (t : Tree α) : ℕ := tListOfB (size t) t
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Unfolding equation for `tListOfB'` on a Braun node. -/
 theorem tListOfB'_node {l : Tree α} {a : α} {r : Tree α}
     (hb : braun (Tree.Node l a r)) :
@@ -1189,7 +1145,7 @@ theorem tListOfB'_node {l : Tree α} {a : α} {r : Tree α}
   rw [hfuel]
   simp only [tListOfB]
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- Step-count bound for `tDelLeft`: `tDelLeft t ≤ 2 * height t` for non-empty `t`, with no
     `braun` / `Heap` hypothesis. -/
 theorem tDelLeft_bound {t : Tree α} (ht : t ≠ Tree.Leaf) :
@@ -1217,7 +1173,7 @@ theorem tDelLeft_bound {t : Tree α} (ht : t ≠ Tree.Leaf) :
               rw [hT]
               omega
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- Height bound for the tree left after deleting the leftmost element: `height t' ≤ height t`
     when `delLeft t = some (y, t')`; the `t ≠ Leaf` hypothesis is redundant (implied by `some`)
     but kept for the induction. -/
@@ -1254,7 +1210,6 @@ theorem delLeft_height {t : Tree α} {y : α} {t' : Tree α}
                 all_goals omega
               exact Nat.add_le_add_right hmax 1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for `tDelMin`: `tDelMin t ≤ 3 * height t` when `braun t`. -/
 theorem tDelMin_bound {t : Tree α} (hb : braun t) :
     tDelMin t ≤ 3 * height t := by
@@ -1297,7 +1252,6 @@ theorem tDelMin_bound {t : Tree α} (hb : braun t) :
               rw [hT]
               omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Deleting the minimum does not increase the height: `height (delMin t) ≤ height t` when
     `braun t`. -/
 theorem delMin_height {t : Tree α} (hb : braun t) :
@@ -1330,7 +1284,6 @@ theorem delMin_height {t : Tree α} (hb : braun t) :
               rw [hsd]
               omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for extraction by repeated deletion, proved by
     strong induction on `size t`: if `braun t` and `height t ≤ n` then
     `tListOfB' t ≤ 3 * (n + 1) * size t`. It is the bound itself, not an
@@ -1369,14 +1322,12 @@ theorem tListOfB_induct : ∀ (t : Tree α) (n : ℕ),
             omega
           exact hgoal
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for extraction by repeated deletion: `tListOfB' t ≤ 3 * (height t + 1) *
     size t` when `braun t`. -/
 theorem tListOfB_bound (t : Tree α) (hb : braun t) :
     tListOfB' t ≤ 3 * (height t + 1) * size t :=
   tListOfB_induct t (height t) hb le_rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Logarithmic step-count bound for extraction by repeated deletion on
     `braun` trees: `tListOfB' t ≤ 3 * (Nat.clog 2 (size t + 1) + 1) * size t`
     when `braun t`, via `height_acomplete`. -/
@@ -1390,7 +1341,6 @@ theorem tListOfB_log_bound (t : Tree α) (hb : braun t) :
   rw [hheight] at hbound
   exact hbound
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for building the `heapify` heap: `T_heapOfB xs ≤ 6 * xs.length + 1`. -/
 theorem tHeapOfB_bound (xs : List α) :
     T_heapOfB xs ≤ 6 * xs.length + 1 := by
@@ -1398,7 +1348,6 @@ theorem tHeapOfB_bound (xs : List α) :
   have h := t_heapify_bound (le_refl xs.length)
   omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Step-count bound for Algorithm B: `T_heapOfB xs + tListOfB' (heapOfB xs) ≤ 3 * xs.length *
     (Nat.clog 2 (xs.length + 1) + 3) + 1`. -/
 theorem t_sortB (xs : List α) :

@@ -90,7 +90,7 @@ universe u
 
 namespace Cslib.Algorithms.Lean.BraunTree
 
-variable {α : Type u} [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α]
+variable {α : Type u} [LinearOrder α]
 
 /-- Multiset of the elements of a tree. -/
 def msetTree : Tree α → Multiset α
@@ -104,10 +104,8 @@ def Heap : Tree α → Prop
   | .Node l a r =>
       (∀ x ∈ msetTree l, a ≤ x) ∧ (∀ x ∈ msetTree r, a ≤ x) ∧ Heap l ∧ Heap r
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 theorem heap_leaf : Heap (Tree.Leaf : Tree α) := trivial
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 theorem heap_node {l r : Tree α} {a : α} :
     Heap (Tree.Node l a r) ↔
       (∀ x ∈ msetTree l, a ≤ x) ∧ (∀ x ∈ msetTree r, a ≤ x) ∧ Heap l ∧ Heap r :=
@@ -118,7 +116,7 @@ def getMin : Tree α → Option α
   | .Leaf => none
   | .Node _ a _ => some a
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 theorem getMin_node (l r : Tree α) (a : α) : getMin (Tree.Node l a r) = some a := rfl
 
 /-- The set of elements of a tree. The `Heap`
@@ -129,7 +127,7 @@ def setTree : Tree α → Set α
   | .Leaf => ∅
   | .Node l a r => {a} ∪ setTree l ∪ setTree r
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 theorem mem_setTree {t : Tree α} {x : α} :
     x ∈ setTree t ↔ x ∈ msetTree t := by
   induction t with
@@ -145,11 +143,9 @@ theorem mem_setTree {t : Tree α} {x : α} :
 def Min_mset (m : Multiset α) : Option α :=
   if h : m.toFinset.Nonempty then some (m.toFinset.min' h) else none
 
-omit [DecidableLT α] [DecidableLE α] in
 theorem Min_mset_empty : Min_mset (0 : Multiset α) = none := by
   simp [Min_mset]
 
-omit [DecidableLT α] [DecidableLE α] in
 theorem Min_mset_some {m : Multiset α} {a : α} (ha : a ∈ m)
     (hle : ∀ y ∈ m, a ≤ y) : Min_mset m = some a := by
   have hne : m.toFinset.Nonempty := ⟨a, Multiset.mem_toFinset.mpr ha⟩
@@ -166,14 +162,14 @@ def isEmpty : Tree α → Bool
   | .Leaf => true
   | .Node _ _ _ => false
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 theorem isEmpty_leaf : isEmpty (Tree.Leaf : Tree α) = true := rfl
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 theorem isEmpty_node (l r : Tree α) (a : α) :
     isEmpty (Tree.Node l a r) = false := rfl
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- `isEmpty` is the emptiness test: it holds exactly when the tree's
     multiset is empty. -/
 theorem isEmpty_iff_mset_eq_zero (t : Tree α) :
@@ -200,10 +196,10 @@ def delLeft : Tree α → Option (α × Tree α)
       | some (y, l') => some (y, Tree.Node r x l')
       | none => none
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 theorem delLeft_leaf : delLeft (Tree.Leaf : Tree α) = none := rfl
 
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 theorem delLeft_node_leaf (x : α) (r : Tree α) :
     delLeft (Tree.Node Tree.Leaf x r) = some (x, r) := rfl
 
@@ -242,16 +238,13 @@ def delMin : Tree α → Tree α
       | some (y, l') => siftDown r y l'
       | none => Tree.Leaf
 
-omit [DecidableLT α] [DecidableEq α] in
 theorem delMin_leaf : delMin (Tree.Leaf : Tree α) = Tree.Leaf := rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 theorem delMin_node_leaf (x : α) (r : Tree α) :
     delMin (Tree.Node Tree.Leaf x r) = Tree.Leaf := rfl
 
 /-! ### Correctness of `insert` -/
 
-omit [DecidableLE α] [DecidableEq α] in
 theorem size_insert (a : α) (t : Tree α) : size (insert a t) = size t + 1 := by
   induction t generalizing a with
   | Leaf => rfl
@@ -261,7 +254,6 @@ theorem size_insert (a : α) (t : Tree α) : size (insert a t) = size t + 1 := b
       · simp only [size, ihr]; omega
       · simp only [size, ihr]; omega
 
-omit [DecidableLE α] [DecidableEq α] in
 theorem mset_insert (a : α) (t : Tree α) :
     msetTree (insert a t) = {a} + msetTree t := by
   induction t generalizing a with
@@ -272,7 +264,6 @@ theorem mset_insert (a : α) (t : Tree α) :
       · simp only [msetTree, ihr]; ac_rfl
       · simp only [msetTree, ihr]; ac_rfl
 
-omit [DecidableLE α] [DecidableEq α] in
 theorem braun_insert {t : Tree α} (a : α) (ht : braun t) : braun (insert a t) := by
   induction t generalizing a with
   | Leaf => exact ⟨Or.inl rfl, trivial, trivial⟩
@@ -290,7 +281,6 @@ theorem braun_insert {t : Tree α} (a : α) (ht : braun t) : braun (insert a t) 
         rw [size_insert]
         rcases hsize with hs | hs <;> omega
 
-omit [DecidableLE α] [DecidableEq α] in
 theorem heap_insert {t : Tree α} (a : α) (ht : Heap t) : Heap (insert a t) := by
   induction t generalizing a with
   | Leaf =>
@@ -329,8 +319,7 @@ theorem heap_insert {t : Tree α} (a : α) (ht : Heap t) : Heap (insert a t) := 
 
 /-! ### Correctness of `delLeft` -/
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- `delLeft t` returns `some` pair for every non-empty tree `t`. -/
 theorem delLeft_some_of_ne_leaf {t : Tree α} (ht : t ≠ Tree.Leaf) :
     ∃ x t', delLeft t = some (x, t') := by
@@ -343,7 +332,6 @@ theorem delLeft_some_of_ne_leaf {t : Tree α} (ht : t ≠ Tree.Leaf) :
           obtain ⟨y, l', hdl⟩ := ih (by simp)
           exact ⟨y, Tree.Node r c l', by simp [delLeft, hdl]⟩
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- Combined specification of `delLeft`: when `delLeft t = some (x, t')`,
     `msetTree t = {x} + msetTree t'`, `size t = size t' + 1`,
     `Heap t → Heap t'`, `braun t → braun t'`, and `height t' ≤ height t`.
@@ -420,42 +408,36 @@ theorem delLeft_spec {t : Tree α} {x : α} {t' : Tree α}
                     = max (height r) (height l') + 1 := rfl
                 omega
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- The plus form: the multiset of the tree is the removed element
     plus the multiset of the remaining tree. -/
 theorem delLeft_mset {t : Tree α} {x : α} {t' : Tree α}
     (h : delLeft t = some (x, t')) : msetTree t = {x} + msetTree t' :=
   (delLeft_spec h).1
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- Deleting the leftmost element drops the size by one: `size t = size t' + 1` when `delLeft t
     = some (x, t')`. -/
 theorem delLeft_size {t : Tree α} {x : α} {t' : Tree α}
     (h : delLeft t = some (x, t')) : size t = size t' + 1 :=
   (delLeft_spec h).2.1
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- Deleting the leftmost element preserves the heap invariant: if `Heap t` and `delLeft t =
     some (x, t')` then `Heap t'`. -/
 theorem delLeft_heap {t : Tree α} {x : α} {t' : Tree α}
     (h : delLeft t = some (x, t')) (ht : Heap t) : Heap t' :=
   (delLeft_spec h).2.2.1 ht
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- Deleting the leftmost element preserves `braun`: if `braun t` and `delLeft t = some (x, t')`
     then `braun t'`. -/
 theorem delLeft_braun {t : Tree α} {x : α} {t' : Tree α}
     (h : delLeft t = some (x, t')) (ht : braun t) : braun t' :=
   (delLeft_spec h).2.2.2.1 ht
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- Deleting the leftmost element does not increase the height: `height t' ≤ height t` when
     `delLeft t = some (x, t')`. -/
 theorem delLeft_height {t : Tree α} {x : α} {t' : Tree α}
     (h : delLeft t = some (x, t')) : height t' ≤ height t :=
   (delLeft_spec h).2.2.2.2
 
-omit [DecidableLT α] [DecidableLE α] in
 /-- The minus form of `delLeft_mset`: the removed element `x` occurs in
     `msetTree t`, and `msetTree t' = msetTree t - {x}`. If `x` occurs
     more than once, one occurrence remains in `t'`. -/
@@ -467,7 +449,6 @@ theorem delLeft_mset_sub {t : Tree α} {x : α} {t' : Tree α}
     exact (Multiset.mem_add).mpr (Or.inl (Multiset.mem_singleton.mpr rfl))
   · rw [delLeft_mset h, add_tsub_cancel_left]
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- The set version of `delLeft_mset`: `setTree t = {x} ∪ setTree t'`. This does not say `x`
     leaves the set: if `x` also occurs in `t'`, it remains in `setTree t'`. -/
 theorem delLeft_set {t : Tree α} {x : α} {t' : Tree α}
@@ -477,7 +458,6 @@ theorem delLeft_set {t : Tree α} {x : α} {t' : Tree α}
   rw [mem_setTree, delLeft_mset h]
   simp [mem_setTree]
 
-omit [DecidableLE α] [DecidableEq α] in
 /-- Insertion, at the level of element sets: inserting `a` adds `a` to the set. -/
 theorem set_insert (a : α) (t : Tree α) :
     setTree (insert a t) = ({a} : Set α) ∪ setTree t := by
@@ -489,7 +469,6 @@ theorem set_insert (a : α) (t : Tree α) :
 
 /-! ### Helper: the root of a heap is `≤` every element of the tree -/
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 theorem heap_root_le {l r : Tree α} {a : α} (h : Heap (Tree.Node l a r)) :
     ∀ y ∈ msetTree (Tree.Node l a r), a ≤ y := by
   rw [heap_node] at h
@@ -500,7 +479,6 @@ theorem heap_root_le {l r : Tree α} {a : α} (h : Heap (Tree.Node l a r)) :
   · exact le_refl _
   · exact h1 y hy
   · exact h2 y hy
-omit [DecidableLT α] [DecidableLE α] in
 /-- On a non-empty heap, `getMin` is the minimum of the multiset of
     elements: if `Heap t` and `t ≠ Leaf` then `getMin t = Min_mset (msetTree t)`. -/
 theorem getMin_eq_Min_mset {t : Tree α} (ht : Heap t) (hne : t ≠ Tree.Leaf) :
@@ -515,7 +493,6 @@ theorem getMin_eq_Min_mset {t : Tree α} (ht : Heap t) (hne : t ≠ Tree.Leaf) :
 
 /-! ### Correctness of `siftDown` -/
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Combined specification of `siftDown`: for a `braun` node `Node l a r`,
     `siftDown l a r` has size `size l + size r + 1`, is `braun`, has
     multiset `{a} + (msetTree l + msetTree r)`, and is a heap whenever
@@ -749,7 +726,6 @@ theorem siftDown_spec {l : Tree α} {a : α} {r : Tree α}
 
 
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Sifting down preserves the size: `size (siftDown l a r) = size l + size r + 1` when `Node l
     a r` is `braun`. -/
 theorem size_siftDown {l : Tree α} {a : α} {r : Tree α}
@@ -757,13 +733,11 @@ theorem size_siftDown {l : Tree α} {a : α} {r : Tree α}
     size (siftDown l a r) = size l + size r + 1 :=
   (siftDown_spec h).1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Sifting down preserves `braun`: `siftDown l a r` is `braun` when `Node l a r` is `braun`. -/
 theorem braun_siftDown {l : Tree α} {a : α} {r : Tree α}
     (h : braun (Tree.Node l a r)) : braun (siftDown l a r) :=
   (siftDown_spec h).2.1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Sifting down preserves the multiset: `msetTree (siftDown l a r) = {a} + (msetTree l +
     msetTree r)` when `Node l a r` is `braun`. -/
 theorem mset_siftDown {l : Tree α} {a : α} {r : Tree α}
@@ -771,7 +745,6 @@ theorem mset_siftDown {l : Tree α} {a : α} {r : Tree α}
     msetTree (siftDown l a r) = {a} + (msetTree l + msetTree r) :=
   (siftDown_spec h).2.2.1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Sifting down preserves the heap invariant: `siftDown l a r` is a heap when `Node l a r` is
     `braun` and `l`, `r` are heaps. -/
 theorem heap_siftDown {l : Tree α} {a : α} {r : Tree α}
@@ -779,7 +752,6 @@ theorem heap_siftDown {l : Tree α} {a : α} {r : Tree α}
     Heap (siftDown l a r) :=
   (siftDown_spec h).2.2.2 hl hr
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Sifting down preserves the element set: `setTree (siftDown l a r) = {a} ∪ (setTree l ∪
     setTree r)` when `Node l a r` is `braun`. -/
 theorem set_siftDown {l : Tree α} {a : α} {r : Tree α}
@@ -791,7 +763,6 @@ theorem set_siftDown {l : Tree α} {a : α} {r : Tree α}
 
 /-! ### Correctness of `delMin` -/
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- If `Node l c r` is `braun` and `delLeft l = some (y, l')`, then the
     node `Node r y l'` built by `delMin`'s sift-down step is `braun`.
     Used in `braun_delMin` and `heap_delMin`. -/
@@ -808,7 +779,6 @@ theorem braun_siftDown_arg {l : Tree α} {c : α} {r : Tree α} {y : α} {l' : T
       have hsz : size (Tree.Node l₁ x₁ r₁) = size l' + 1 := delLeft_size hdl
       rcases hsize with hs | hs <;> omega
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `delMin` preserves `braun`: `braun (delMin t)` when `braun t` (on `Leaf`, `delMin` is the
     identity). -/
 theorem braun_delMin {t : Tree α} (ht : braun t) : braun (delMin t) := by
@@ -833,7 +803,6 @@ theorem braun_delMin {t : Tree α} (ht : braun t) : braun (delMin t) := by
               rw [hsd]
               exact braun_siftDown hs
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `delMin` preserves the heap invariant: `Heap (delMin t)` when `Heap t` and `braun t`. -/
 theorem heap_delMin {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
     Heap (delMin t) := by
@@ -861,7 +830,6 @@ theorem heap_delMin {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
               have hl' : Heap l' := delLeft_heap hdl' hhl
               exact heap_siftDown hs hhr hl'
 
-omit [DecidableLT α] in
 /-- In root form: if `t = Node l a r` is `braun`, then
     `msetTree (delMin t) = msetTree t - {a}`: exactly one occurrence of
     the root is removed. The root form (quantified over `l`, `a`, `r` with
@@ -908,7 +876,6 @@ theorem mset_delMin {t : Tree α} (hbraun : braun t) (ht : t ≠ Tree.Leaf) :
           rw [add_tsub_cancel_left]
           ac_rfl
 
-omit [DecidableLT α] in
 /-- The element `delMin` deletes is `getMin t`: for a non-empty `braun` tree there is `a` with
     `getMin t = some a` and `msetTree (delMin t) = msetTree t - {a}`. -/
 theorem mset_delMin_getMin {t : Tree α} (hbraun : braun t) (ht : t ≠ Tree.Leaf) :
@@ -918,7 +885,6 @@ theorem mset_delMin_getMin {t : Tree α} (hbraun : braun t) (ht : t ≠ Tree.Lea
   | Node l a r =>
       exact ⟨a, rfl, mset_delMin hbraun ht l a r rfl⟩
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `delMin` removes exactly one element: `size (delMin t) = size t - 1` when `t` is `braun`. No
     non-emptiness hypothesis is needed: on `Leaf` both sides are `0`. -/
 theorem size_delMin {t : Tree α} (hbraun : braun t) :
@@ -996,8 +962,6 @@ def T_delMin : Tree α → ℕ
          | some (y, l') => T_siftDown r y l'
          | none => 0)
 
-omit [DecidableLT α] [DecidableEq α] in
-omit [DecidableLT α] [DecidableEq α] in
 /-- The defining equation of
     `T_delMin` on a non-empty left subtree. (For `l = Leaf`,
     `T_delMin (Node Leaf x r) = 0` by definition.) -/
@@ -1010,8 +974,6 @@ theorem T_delMin_eq {l : Tree α} {x : α} {r : Tree α} (hl : l ≠ Tree.Leaf) 
   | Leaf => exact absurd rfl hl
   | Node l₁ x₁ r₁ => rfl
 
-omit [DecidableLE α] [DecidableEq α] in
-omit [DecidableLE α] [DecidableEq α] in
 /-- `T_insert a t ≤ height t + 1`: inserting costs at most the height plus one recursive-call
     step, for every `a` and `t`, with no invariant hypothesis. -/
 theorem T_insert_le (a : α) (t : Tree α) : T_insert a t ≤ height t + 1 := by
@@ -1025,8 +987,7 @@ theorem T_insert_le (a : α) (t : Tree α) : T_insert a t ≤ height t + 1 := by
       · have h1 : T_insert a r ≤ height r + 1 := ihr a
         omega
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- `T_delLeft t ≤ height t` for every non-empty `t` (the `t ≠ Leaf` hypothesis is the only one;
     no `braun` / `Heap` hypothesis). -/
 theorem T_delLeft_le {t : Tree α} (ht : t ≠ Tree.Leaf) :
@@ -1048,7 +1009,6 @@ theorem T_delLeft_le {t : Tree α} (ht : t ≠ Tree.Leaf) :
           exact le_trans (Nat.add_le_add_right h1 1)
             (Nat.add_le_add_right (le_max_left _ _) 1)
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `T_siftDown l a r ≤ max (height l) (height r) + 1` when `Node l a r` is `braun`. -/
 theorem T_siftDown_le {l : Tree α} {a : α} {r : Tree α}
     (hbraun : braun (Tree.Node l a r)) :
@@ -1125,7 +1085,6 @@ theorem T_siftDown_le {l : Tree α} {a : α} {r : Tree α}
         rw [h2]; exact le_max_right _ _
       exact le_trans (Nat.add_le_add_right hih 1) (Nat.add_le_add_right hA 1)
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- `T_delMin t ≤ 2 * height t` when `t` is `braun`: deleting the minimum
     costs at most twice the height in recursive-call steps, hence
     logarithmically many steps on `braun` trees via `braun_height_bound`. -/
