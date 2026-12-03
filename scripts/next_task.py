@@ -41,12 +41,14 @@ The default invocation reads both tasks.json and graph-tasks.json. The latter li
 or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
 when its title, body or branch names its node id or page path as a whole word.
 
-Automatic allocation replays the claiming PRs created since tasks.json's commit date, within the selected
-domains, as a bounded chronological feedback balance. Each PR counts once, in order of creation instant and then
-PR number; an expansion claim counts as graph even with related task mentions, and bulk mentions in one PR are
-still one unit. Older holds still exclude tasks but do not enter the balance. Starting from 0, each formalization
-PR adds 1 and each graph PR subtracts 3, and every update is clamped to [-45, 45]; select graph when the balance
-is at least 0, otherwise formalization. Fresh sequential claims go graph, formalization, formalization,
+Automatic allocation replays the claiming PRs created since tasks.json's commit date as a bounded chronological
+feedback balance. The selected domains choose which PRs enter: those that take a selected task or node. A PR's
+category comes from the whole inventories: it is graph when it takes any expansion node anywhere in the graph,
+even with related task mentions or a node outside the selected domains, and formalization otherwise. Each PR
+counts once, in order of creation instant and then PR number, and bulk mentions in one PR are still one unit.
+Older holds still exclude tasks but do not enter the balance. Starting from 0, each formalization PR adds 1 and
+each graph PR subtracts 3, and every update is clamped to [-45, 45]; select graph when the balance is at least
+0, otherwise formalization. Fresh sequential claims go graph, formalization, formalization,
 formalization. After a large all-formalization cohort, the clamp limits the graph catch-up: with immediate
 visibility and no other arrivals, at most 16 graph claims come first, and sequential claims then settle into the
 same one-in-four rhythm without recurring bursts. That is not a maximum streak for one caller: formalization-only
@@ -766,8 +768,9 @@ def clamped(balance: int) -> int:
 def recent_work(pulls: list[dict], formal_prs: set[int], graph_prs: set[int], since: str) -> dict:
     """Replay the claiming PRs created since the inventory as a clamped feedback balance, one unit per PR.
 
-    Each PR counts once, in order of creation instant and then PR number. Expansion-node claims count as graph
-    even with related task mentions, and bulk mentions in one PR are still one unit. Older holds still exclude
+    The caller picks the PRs (those taking a selected task or node) and their categories (graph when taking any
+    expansion node in the whole graph). Each PR counts once, in order of creation instant and then PR number,
+    and bulk mentions in one PR are still one unit. Older holds still exclude
     tasks but do not enter the balance. Starting at 0, a formalization PR adds 1 and a graph PR subtracts 3, and
     EACH update is clamped to [-45, 45]; clamping only the final totals would let an old surplus drive future
     selections. The full counts since the cutoff are diagnostics only.
@@ -881,8 +884,13 @@ def main(argv: list[str] | None = None) -> int:
     graph_chosen = graph_picked_free[:args.count]
     allocation = None
     if kind == "all":
-        formal_prs = {number for item in picked for number in held.get(item["node_id"], [])}
-        graph_prs = {number for item in graph_picked for number in graph_held.get(item["node_id"], [])}
+        # --domain narrows which claiming PRs form the cohort; a PR's category is global: graph when it takes any
+        # expansion node anywhere in the complete graph, even one outside the selected domains.
+        cohort = ({number for item in picked for number in held.get(item["node_id"], [])}
+                  | {number for item in graph_picked for number in graph_held.get(item["node_id"], [])})
+        graph_anywhere = {number for numbers in graph_held.values() for number in numbers}
+        graph_prs = cohort & graph_anywhere
+        formal_prs = cohort - graph_anywhere
         try:
             counts = recent_work(pulls, formal_prs, graph_prs, tasks["commit_date"])
         except Failure as failure:

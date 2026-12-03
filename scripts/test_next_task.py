@@ -1454,6 +1454,40 @@ class Allocation(unittest.TestCase):
         self.assertEqual(fresh["allocation"]["recent_work_prs"], 0)
         self.assertEqual(fresh["allocation"]["next_type"], "graph")
 
+    def test_domains_choose_the_cohort_but_a_prs_category_comes_from_the_whole_graph(self) -> None:
+        claimed, free = item(1401, "statement", "Cross.a0"), item(1402, "statement", "Cross.a1")
+        nodes = [node("Algebra/cross/free"), node("Biology/cross/claimed"), node("Biology/other/free"),
+                 node("Chemistry/cross/other")]
+        mixed = pull(1500, body=f"Formal: {claimed['article_id']}\nGraph: Biology/cross/claimed")
+        unrelated = pull(1501, body="Chemistry/cross/other")
+        for pulls, unfiltered_graph in (([mixed, mixed], 1), ([mixed, unrelated, mixed], 2)):
+            site = lambda: self.site(pulls, items=[claimed, free], nodes=nodes)  # noqa: E731
+            # The mixed PR claims an expansion node, so it is graph work under every selection, counted once.
+            result = json.loads(run(site(), "--json", env=TOKEN)[1])
+            self.assertEqual(result["allocation"]["recent_work"], {"formalization": 0, "graph": unfiltered_graph})
+            self.assertEqual(result["allocation"]["feedback"]["balance"], -3 * unfiltered_graph)
+            self.assertEqual(result["allocation"]["next_type"], "formalization")
+            local = json.loads(run(site(), "--json", "--domain", "Algebra", env=TOKEN)[1])
+            # A pure out-of-domain graph claim does not enter Algebra's cohort.
+            self.assertEqual(local["allocation"]["recent_work"], {"formalization": 0, "graph": 1})
+            self.assertEqual(local["allocation"]["recent_work_prs"], 1)
+            self.assertEqual(local["allocation"]["feedback"]["balance"], -3)
+            self.assertEqual((local["allocation"]["preferred_type"], local["allocation"]["next_type"],
+                              local["allocation"]["reason"]), ("formalization", "formalization", "share"))
+            self.assertEqual([row["claim_target"] for row in local["next"]], [free["article_id"]])
+            biology = json.loads(run(site(), "--json", "--domain", "Biology", env=TOKEN)[1])
+            self.assertEqual(biology["allocation"]["recent_work"], {"formalization": 0, "graph": 1})
+            self.assertEqual(biology["allocation"]["feedback"]["balance"], -3)
+            # Biology has no formalization task, so its free graph node is the reported fallback.
+            self.assertEqual((biology["allocation"]["next_type"], biology["allocation"]["reason"]),
+                             ("graph", "formalization_pool_empty"))
+            self.assertEqual(ids(biology["next"]), ["Biology/other/free"])
+        chemistry = json.loads(run(self.site([mixed, unrelated], items=[claimed, free], nodes=nodes), "--json",
+                                   "--domain", "Chemistry", env=TOKEN)[1])
+        self.assertEqual(chemistry["allocation"]["recent_work"], {"formalization": 0, "graph": 1})
+        self.assertEqual(chemistry["allocation"]["next_type"], None)
+        self.assertEqual(chemistry["allocation"]["reason"], "no_free_tasks")
+
     def test_recent_cycle_does_not_rebalance_historical_or_bulk_claims(self) -> None:
         tasks = [item(1001 + n, "statement", f"Allocation.bulk{n}") for n in range(1000)]
         body = " ".join(row["article_id"] for row in tasks[:900])

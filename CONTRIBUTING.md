@@ -93,13 +93,15 @@ and other nodes follow [Expanding a node](docs/BLUEPRINT.md#expanding-a-node).
 
 The picker targets 1/4 graph work across claiming PRs, not separately for
 one caller. It replays the claiming PRs created since the inventories' commit
-date within the selected domains, each PR once, in order of creation instant
-and then PR number, as a **bounded feedback balance**. An expansion-node claim
-counts as graph work even with related formalization mentions, and bulk
-mentions in one PR are still one unit. Starting from 0, each formalization PR
-adds 1 and each graph PR subtracts 3, and every update is clamped to
-[-45, 45]; the picker selects graph when the balance is at least 0, otherwise
-formalization. Older PRs still hold their tasks, but do not enter the balance.
+date, each PR once, in order of creation instant and then PR number, as a
+**bounded feedback balance**. The selected domains choose which PRs enter:
+those that take a selected task or node. A PR's category comes from the whole
+inventories: a PR that claims any expansion node anywhere in the graph counts
+as graph work, even with related formalization mentions or a node outside the
+selected domains. Bulk mentions in one PR are still one unit. Starting from
+0, each formalization PR adds 1 and each graph PR subtracts 3, and every
+update is clamped to [-45, 45]; the picker selects graph when the balance is
+at least 0, otherwise formalization. Older PRs still hold their tasks, but do not enter the balance.
 `allocation` reports the balance, its bound, the full counts since the cutoff
 (diagnostics only), the cutoff and the choice.
 
