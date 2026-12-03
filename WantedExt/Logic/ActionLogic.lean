@@ -14,8 +14,9 @@ public import Batteries.Util.ProofWanted
 /-!
 # Metatheorems for action logic
 
-Deferred statements from S. Kuznetsov, “Action Logic is Undecidable”, §1.2
-(doi:10.1145/3445810). No production result uses these declarations.
+Source: S. Kuznetsov, “Action Logic is Undecidable” (doi:10.1145/3445810). Page references are to
+the [author's version](https://arxiv.org/abs/1912.11273v1). These are deferred statements; no
+production result uses them.
 -/
 
 @[expose] public section
@@ -26,17 +27,27 @@ universe u
 
 variable {V : Type u}
 
-/-- Lindenbaum–Tarski completeness for MALC, ACT and ACTω, each with its own language, rules
-and model class. Carriers in the universe of the variables suffice for the syntactic algebra. -/
+/-- **Completeness.** Let `s` be MALC, ACT, or ACTω. If the ordered product of `Γ` is at most
+`a`'s value under every valuation in every `s`-model whose carrier is in the universe of variables
+`V`, then `Γ ⊢ a` has a derivation in `s`. The empty product is `1`. The model classes are,
+respectively, residuated lattices with bottom and monoid unit, action lattices, and star-continuous
+action lattices. Kuznetsov, “Action Logic is Undecidable”, §1.2, p. 5 (Lindenbaum–Tarski). -/
 public theorem_wanted complete {s : System} {Γ : List (Formula V s.hasStar)} {a} :
     Valid.{u, u} s Γ a → Derives s Γ a
 
-/-- Cut is admissible for the infinitary calculus (Palka), not one of its constructors. -/
+/-- **Admissibility of cut in ACTω.** If `P ⊢ a` and `Γ, a, Δ ⊢ c` are derivable in ACTω,
+then `Γ, P, Δ ⊢ c` is derivable there without a primitive cut rule. The lists `P`, `Γ`, and `Δ`
+may be empty; insertion preserves their order. Kuznetsov, “Action Logic is Undecidable”, §1.2,
+p. 5, credits E. Palka, “An infinitary sequent system for the equational theory of ∗-continuous
+action lattices”, *Fundamenta Informaticae* 78(2), 2007, pp. 295–309. -/
 public theorem_wanted omega_cut {Γ Δ P : List (Formula V true)} {a c} :
     Derives .omega P a → Derives .omega (Γ ++ a :: Δ) c → Derives .omega (Γ ++ P ++ Δ) c
 
-/-- The source's inclusion of the finitary derivability set in the infinitary one. This is a
-metatheorem about derivations, not the immediate inclusion between the two semantic theories. -/
+/-- **Syntactic inclusion of ACT in ACTω.** For every sequent in their common language, if
+`Γ ⊢ a` is derivable in ACT, then the same sequent is derivable in ACTω. This direction follows
+from ACT soundness, restriction to star-continuous action lattices, and ACTω completeness;
+it does not assert the converse. Kuznetsov, “Action Logic is Undecidable”, §1.1, p. 3 (model
+classes), and §1.2, p. 5 (soundness and completeness). -/
 public theorem_wanted act_subset_omega {Γ : List (Formula V true)} {a} :
     Derives .act Γ a → Derives .omega Γ a
 
