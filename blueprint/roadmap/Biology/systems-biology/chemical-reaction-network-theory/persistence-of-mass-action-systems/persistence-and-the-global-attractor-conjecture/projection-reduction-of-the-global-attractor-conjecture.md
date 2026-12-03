@@ -4,20 +4,20 @@
 
 **Theorem.**
 
-1. *(Projection argument.)* For a *vertexical* family of differential inclusions on hypercubes, that is, one indexed by finite species sets $S$ such that for each member $X$ on $(0,1)^S$, each proper nonempty $U \subseteq S$ and each face $F$ of $[0,1]^S$ along which exactly the coordinates outside $U$ vary, there is $\varepsilon_0 > 0$ such that for every $\varepsilon \in (0,\varepsilon_0)$ some member $Y$ on $(0,1)^U$ has the following property: for every trajectory of $X$ staying in the $\varepsilon$-block of $F$ (the points within $\varepsilon$, in the $U$ coordinates, of the shrunken face $(1-2\varepsilon)F$), its projection to the $U$ coordinates is a trajectory of $Y$ after an order-preserving continuous change of time, if every member is persistent relative to the union of faces opposite to the origin and repelled by the origin, then every member is persistent relative to the whole boundary. This applies to the mass-action inclusions of confined networks that are *integer* (all complexes in $\mathbb Z^S$), *chemical* (all complexes in $\mathbb Z^S_{\ge0}$), reversible, strongly connected, weakly reversible, endotactic or strongly endotactic (as defined on [Permanence of strongly endotactic networks](../global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)), and to every class defined by a *monotone combination* of these properties, i.e. a propositional formula built from them with *and* and *or* only (no negation). For strongly endotactic networks, persistence is strengthened to permanence on that page.
+1. *(Projection argument.)* For a *vertexical* family of differential inclusions on hypercubes, that is, one indexed by finite species sets $S$ such that for each member $X$ on $(0,1)^S$, each proper nonempty $U \subseteq S$ and each face $F$ of $[0,1]^S$ along which exactly the coordinates outside $U$ vary, there is $\varepsilon_0 > 0$ such that for every $\varepsilon \in (0,\varepsilon_0)$ some member $Y$ on $(0,1)^U$ has the following property: for every trajectory of $X$ staying in the $\varepsilon$-block of $F$ (the points within $\varepsilon$, in the $U$ coordinates, of the shrunken face $(1-2\varepsilon)F$), its projection to the $U$ coordinates is a trajectory of $Y$ after an order-preserving continuous change of time, if every member is persistent relative to the union of faces opposite to the origin and repelled by the origin, then every member is persistent relative to the whole boundary. This applies to the mass-action inclusions of confined networks that are *integer* (all complexes in $\mathbb Z^S$), *chemical* (all complexes in $\mathbb Z^S_{\ge0}$), reversible, strongly connected, weakly reversible, endotactic or strongly endotactic (as defined on [Permanence of strongly endotactic networks](global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)), and to every class defined by a *monotone combination* of these properties, i.e. a propositional formula built from them with *and* and *or* only (no negation). For strongly endotactic networks, persistence is strengthened to permanence on that page.
 2. *(Induction on species.)* If, for every confined weakly reversible system with at most $n$ species, the mass-action inclusion is persistent and repelled by the origin, then the global attractor conjecture holds for complex balanced systems with at most $n+1$ species. In particular, the conjecture follows from the statement that the mass-action inclusion of every confined weakly reversible system is repelled by the origin and has bounded trajectories.
 
 ## Depends on
 
-- [Complex-balanced concentrations](../../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Horn–Jackson: one equilibrium per compatibility class](../../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
-- [Weakly reversible reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
-- [Permanence of strongly endotactic networks](../global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)
+- [Complex-balanced concentrations](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Horn–Jackson: one equilibrium per compatibility class](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
+- [Permanence of strongly endotactic networks](global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)
 
 ## Proof depends on
 
-- [The pseudo-Helmholtz function does not increase along solutions](../../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/antitone-on-pseudo-helmholtz.md)
-- [Equality in the Horn–Jackson inequality](../../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-eq-zero-iff.md)
+- [The pseudo-Helmholtz function does not increase along solutions](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/antitone-on-pseudo-helmholtz.md)
+- [Equality in the Horn–Jackson inequality](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-eq-zero-iff.md)
 
 ## Expansion
 

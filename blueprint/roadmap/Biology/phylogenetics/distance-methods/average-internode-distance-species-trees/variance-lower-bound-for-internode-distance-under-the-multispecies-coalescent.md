@@ -20,8 +20,8 @@ The source's Theorem 1 prints "a constant $C>0$ such that, for any integer $n\ge
 
 ## Depends on
 
-- [The multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
-- [Rooted binary species tree with branch lengths](../../../../../coalescent-theory/multispecies-coalescent/species-tree.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
 
 ## Expansion
 
