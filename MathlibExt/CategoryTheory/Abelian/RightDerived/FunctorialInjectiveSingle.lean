@@ -83,12 +83,13 @@ lemma rightDerivedSingleResolutionIso_unit {X : C} (I : InjectiveResolution X) :
       RF.map (DerivedCategory.Q.map I.ι') := by
     rw [← RF.map_comp, ← Category.assoc, e.inv_hom_id, Category.id_comp]
   change ε.app _ ≫ RF.map e.inv ≫
-    (RF.map (e.hom ≫ DerivedCategory.Q.map I.ι') ≫ inv (ε.app I.cochainComplex)) = _
+    (RF.map (e.hom ≫ DerivedCategory.Q.map I.ι') ≫ CategoryTheory.inv (ε.app I.cochainComplex)) = _
   calc
-    _ = ε.app _ ≫ RF.map (DerivedCategory.Q.map I.ι') ≫ inv (ε.app I.cochainComplex) := by
+    _ = ε.app _ ≫ RF.map (DerivedCategory.Q.map I.ι') ≫ CategoryTheory.inv (ε.app I.cochainComplex)
+        := by
       rw [← Category.assoc (RF.map e.inv), hc]
     _ = ((Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map I.ι' ≫ ε.app
-        I.cochainComplex) ≫ inv (ε.app I.cochainComplex) := by
+        I.cochainComplex) ≫ CategoryTheory.inv (ε.app I.cochainComplex) := by
       rw [← Category.assoc, ← ε.naturality I.ι']
     _ = (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map I.ι' := by rw
         [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
@@ -120,22 +121,24 @@ lemma rightDerivedSingleResolutionIso_naturality
       _ = _ := by rw [DerivedCategory.Q.map_comp, Category.assoc]
   have hr := congrArg RF.map hs
   simp only [Functor.map_comp] at hr
-  have hu := congrArg (fun g => inv (ε.app I.cochainComplex) ≫ g ≫
-      inv (ε.app J.cochainComplex)) (ε.naturality φ.hom').symm
+  have hu := congrArg (fun g => CategoryTheory.inv (ε.app I.cochainComplex) ≫ g ≫
+      CategoryTheory.inv (ε.app J.cochainComplex)) (ε.naturality φ.hom').symm
   simp only [Category.assoc, IsIso.inv_hom_id_assoc, IsIso.hom_inv_id,
     Category.comp_id] at hu
   change RF.map ((DerivedCategory.singleFunctor C 0).map f) ≫
       (RF.map (s.hom.app Y ≫ DerivedCategory.Q.map J.ι') ≫
-        inv (ε.app J.cochainComplex)) =
+        CategoryTheory.inv (ε.app J.cochainComplex)) =
     (RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
-      inv (ε.app I.cochainComplex)) ≫ (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙
+      CategoryTheory.inv (ε.app I.cochainComplex)) ≫ (Functor.mapHomologicalComplex F
+          (ComplexShape.up ℤ) ⋙
           DerivedCategory.Q).map φ.hom'
   calc
     _ = (RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
-        RF.map (DerivedCategory.Q.map φ.hom')) ≫ inv (ε.app J.cochainComplex) := by
+        RF.map (DerivedCategory.Q.map φ.hom')) ≫ CategoryTheory.inv (ε.app J.cochainComplex) := by
           rw [← Category.assoc, hr]
     _ = RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
-        (inv (ε.app I.cochainComplex) ≫ (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙
+        (CategoryTheory.inv (ε.app I.cochainComplex) ≫ (Functor.mapHomologicalComplex F
+            (ComplexShape.up ℤ) ⋙
             DerivedCategory.Q).map φ.hom') := by rw [Category.assoc, hu]
     _ = _ := (Category.assoc _ _ _).symm
 

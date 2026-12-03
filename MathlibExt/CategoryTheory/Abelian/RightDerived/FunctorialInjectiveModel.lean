@@ -136,22 +136,28 @@ theorem isIso_unit_of_injective (I : CochainComplex C ℤ)
     HomologicalComplex.liftObjectProperty (isInjective C) I (fun n => inferInstance)
   exact isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε J
 
+include d hF ρ ι hι ε in
 /-- The computed model comparison is a natural isomorphism on all integer
 cochain complexes, without a lower boundedness assumption. -/
 def rightDerivedFunctorialInjectiveModelIso :
     DerivedCategory.Q ⋙ RF ≅ (ρ ⋙ (Functor.mapHomologicalComplex (InjectiveObject.ι C)
         (ComplexShape.up ℤ))) ⋙ (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q) := by
-  haveI : IsIso (whiskerRight ι DerivedCategory.Q) := by
-    apply NatIso.isIso_of_isIso_app
+  haveI : ∀ K : CochainComplex C ℤ,
+      IsIso ((whiskerRight ι DerivedCategory.Q).app K) := by
     intro K
     change IsIso (DerivedCategory.Q.map (ι.app K))
     exact (DerivedCategory.isIso_Q_map_iff_quasiIso C _).2 (hι K)
-  haveI : IsIso (whiskerLeft (ρ ⋙ (Functor.mapHomologicalComplex (InjectiveObject.ι C)
-      (ComplexShape.up ℤ))) ε) := by
-    apply NatIso.isIso_of_isIso_app
+  haveI : IsIso (whiskerRight ι DerivedCategory.Q) := NatIso.isIso_of_isIso_app _
+  haveI : ∀ K : CochainComplex C ℤ,
+      IsIso ((whiskerLeft (ρ ⋙ (Functor.mapHomologicalComplex (InjectiveObject.ι C)
+        (ComplexShape.up ℤ))) ε).app K) := by
     intro K
+    change IsIso (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
+      (ComplexShape.up ℤ)).obj (ρ.obj K)))
     exact isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε (ρ.obj K)
+  haveI : IsIso (whiskerLeft (ρ ⋙ (Functor.mapHomologicalComplex (InjectiveObject.ι C)
+      (ComplexShape.up ℤ))) ε) := NatIso.isIso_of_isIso_app _
   exact (Functor.leftUnitor (DerivedCategory.Q ⋙ RF)).symm ≪≫
     (Functor.associator (𝟭 (CochainComplex C ℤ)) DerivedCategory.Q RF).symm ≪≫
     asIso (whiskerRight (whiskerRight ι DerivedCategory.Q) RF) ≪≫
@@ -165,7 +171,8 @@ include d hF ρ ι hι in
 the inverse of the earned model-unit component. -/
 lemma rightDerivedFunctorialInjectiveModelIso_hom_app (K : CochainComplex C ℤ) :
     (rightDerivedFunctorialInjectiveModelIso F d hF ρ ι hι RF ε).hom.app K =
-      RF.map (DerivedCategory.Q.map (ι.app K)) ≫ inv (ε.app ((Functor.mapHomologicalComplex
+      RF.map (DerivedCategory.Q.map (ι.app K)) ≫ CategoryTheory.inv (ε.app
+          ((Functor.mapHomologicalComplex
           (InjectiveObject.ι C) (ComplexShape.up ℤ)).obj (ρ.obj K))) := by
   dsimp only [rightDerivedFunctorialInjectiveModelIso, Iso.trans_hom, Iso.symm_hom,
     NatTrans.comp_app, Functor.leftUnitor, Functor.associator,
@@ -182,19 +189,21 @@ lemma rightDerivedFunctorialInjectiveModelIso_unit_app (K : CochainComplex C ℤ
   rw [rightDerivedFunctorialInjectiveModelIso_hom_app]
   calc
     ε.app K ≫ RF.map (DerivedCategory.Q.map (ι.app K)) ≫
-        inv (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C) (ComplexShape.up ℤ)).obj
+        CategoryTheory.inv (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
+            (ComplexShape.up ℤ)).obj
             (ρ.obj K))) =
       ((Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map (ι.app K) ≫
           ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C) (ComplexShape.up ℤ)).obj
           (ρ.obj K))) ≫
-        inv (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C) (ComplexShape.up ℤ)).obj
+        CategoryTheory.inv (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
+            (ComplexShape.up ℤ)).obj
             (ρ.obj K))) := by
           rw [← Category.assoc, ← ε.naturality (ι.app K)]
     _ = (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map (ι.app K) :=
         by
       rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
-include d hF ρ ι hι in
+include d hF ρ ι hι ε in
 /-- A right-derived functor with its genuine universal unit has finite upper
 amplitude on unbounded complexes, using actual functorial injective models. -/
 theorem isLE_rightDerived_of_functorialInjectiveResolutions
@@ -211,8 +220,10 @@ theorem isLE_rightDerived_of_functorialInjectiveResolutions
     DerivedCategory.TStructure.t.isLE_of_iso eX.symm b
   haveI : IsIso (DerivedCategory.Q.map (ι.app K)) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso C _).2 (hι K)
+  let eι : DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj I :=
+    asIso (DerivedCategory.Q.map (ι.app K))
   have hI : (DerivedCategory.Q.obj I).IsLE b :=
-    DerivedCategory.TStructure.t.isLE_of_iso (asIso (DerivedCategory.Q.map (ι.app K))) b
+    DerivedCategory.TStructure.t.isLE_of_iso eι b
   have hmodel : (DerivedCategory.Q.obj
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).IsLE (b + (d : ℤ)) :=
     F.isLE_Q_mapHomologicalComplex_of_injective d hF I b hI
