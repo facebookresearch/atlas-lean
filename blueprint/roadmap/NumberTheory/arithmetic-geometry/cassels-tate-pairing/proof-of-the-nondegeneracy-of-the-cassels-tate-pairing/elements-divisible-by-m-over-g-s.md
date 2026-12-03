@@ -32,6 +32,7 @@ the elements of $\text{Ш}(K, A)(m)$ that become divisible by $m$ over $G_S$.
 - [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/reduction-lemma-for-isogenies.md), for the surjectivity of multiplication by $m$ on $A(K_S)$
 - [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the long exact cohomology sequence
 - [Functoriality and the connecting homomorphisms](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/functoriality-and-connecting-homomorphisms.md), for its compatibility with restriction
+- [The m-primary Shafarevich–Tate and Selmer groups do not depend on S](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/shafarevich-tate-group-does-not-depend-on-s.md), for the remark after the proof
 
 ## Sources
 

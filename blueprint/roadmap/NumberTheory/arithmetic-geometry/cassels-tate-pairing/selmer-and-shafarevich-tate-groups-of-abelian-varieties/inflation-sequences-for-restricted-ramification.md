@@ -12,8 +12,9 @@ $$0 \to H^1(G_S, A)(m) \to H^1(K, A)(m) \to \prod_{v \notin S} H^1(K_v, A).$$
 Proof (Milne). For $v \notin S$, the localization of the image of $H^1(G_S, A(m))$ factors through
 $H^1(G_v/I_v, A(K_v^{\mathrm{un}}))$, which is zero, so that image lies in the kernel. Conversely, let $a$ lie in the kernel;
 after replacing $m$ by a power, $a$ is the image of some $b \in H^1(K, A_m)$, and it suffices to show that $b$ is split by a
-finite extension of $K$ unramified outside $S$. After such an extension, $A_m(K) = A_m(\bar K)$, by the reduction lemma, and
-$b$ is a homomorphism $f \colon G_K \to A_m(K)$; its fixed field $K_f$ is unramified outside $S$, as can be checked locally: for
+finite extension of $K$ unramified outside $S$. After such an extension, $A[m](K) = A_m$, by the
+reduction lemma, and $b$ is a homomorphism $f \colon G_K \to A_m$; the fixed field $K_f$ of $\ker(f)$ is unramified outside $S$,
+as can be checked locally: for
 $v \notin S$ the image of $b$ in $H^1(K_v, A_m)$ comes from some $c_v \in A(K_v)$, and the closure of $K_f$ in $\bar K_v$ is
 $K_v(m^{-1}c_v)$, which is unramified. Injectivity is that of inflation on $H^1$. The second sequence follows from the first by the
 snake lemma, through the Kummer sequences $\varinjlim_n A(K)/m^nA(K) \to H^1(\cdot, A(m)) \to H^1(\cdot, A)(m) \to 0$.

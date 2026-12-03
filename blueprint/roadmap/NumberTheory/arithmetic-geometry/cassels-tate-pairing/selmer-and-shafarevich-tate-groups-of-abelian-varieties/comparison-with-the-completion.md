@@ -6,8 +6,10 @@ over $K$. Then the map
 
 $$H^1(K, A) \to H^1(\hat K, A),$$
 
-induced by $K \subseteq \hat K$ on Galois cohomology, with $H^1(K, A) = H^1(\operatorname{Gal}(\bar K/K), A(\bar K))$ and likewise
-over $\hat K$, is an isomorphism.
+induced by $K \subseteq \hat K$ on Galois cohomology, is an isomorphism. Here the coefficients are the separable points:
+$H^1(K, A) = H^1(\operatorname{Gal}(K^{\mathrm{sep}}/K), A(K^{\mathrm{sep}}))$ for a separable closure $K^{\mathrm{sep}}$ of $K$, and
+$H^1(\hat K, A) = H^1(\operatorname{Gal}((\hat K)^{\mathrm{sep}}/\hat K), A((\hat K)^{\mathrm{sep}}))$ for a separable closure
+$(\hat K)^{\mathrm{sep}}$ of $\hat K$, with the map given by a $K$-embedding $K^{\mathrm{sep}} \to (\hat K)^{\mathrm{sep}}$.
 
 Milne's proof: the injectivity follows from Greenberg's approximation theorem, because an element of $H^1(K, A)$ is
 represented by a torsor $P$ over $K$, which extends to a flat projective scheme $\mathcal{P}$ over $R$; if $P(\hat K)$ is nonempty,
@@ -41,6 +43,8 @@ This node is still to be broken down. A good expansion states and links:
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, Remark 3.10 (a) (ii) and its proof, pp. 47–48 ("Let $R$ be an excellent Henselian discrete valuation ring with
   finite residue field, and let $K$ be the field of fractions of $R$. … Let $\hat K$ be the completion of $K$. Then … (ii) the map
-  $H^1(K, A) \to H^1(\hat K, A)$ is an isomorphism"), and Proposition 3.8, pp. 46–47.
+  $H^1(K, A) \to H^1(\hat K, A)$ is an isomorphism"), and Proposition 3.8, pp. 46–47; Chapter I, §0, "Extensions of
+  algebraic groups", p. 11, for the coefficients ("Let $k$ be a field, and let $G = \operatorname{Gal}(k^s/k)$. … we often
+  write $H^r(k, A)$ for $H^r(G, A(k^s))$").
 - Milne attributes the approximation theorem to M. J. Greenberg, 1966, and the structure of algebraic group on
   $Z^1(L/K, A)$ to J. S. Milne, 1980, p. 115 (ADT pp. 47–48).
