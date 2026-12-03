@@ -74,11 +74,11 @@ def conjectureII : Prop :=
       ((A.card.choose 2 + B.card.choose 2 : ℕ) : ℝ) ≤
         (1 - c + o N) * ((f N).choose 2 : ℝ)
 
-/-- Both parts are false (companion recording the disproof). -/
+/-- Both parts are reported false (companion recording the claimed disproof). -/
 def disprovedForm : Prop := ¬ conjectureI ∧ ¬ conjectureII
 
 /--
-Claimed not to hold (unrefereed): Both parts are refuted, and the database status is 'disproved (Lean)'. Part I:
+Claimed not to hold (unrefereed): both parts are reported refuted, and the database status is 'disproved (Lean)'. Part I:
 the solution of Problem 42 (database: solved (Lean)) gives, for each M and large N, a B of size
 M with disjoint differences next to any Sidon A, in particular a maximum one (|A| = f(N)). So
 binom(|B|,2) is unbounded and no constant C works. Part II: Barreto's Bose-Chowla parity
@@ -101,7 +101,7 @@ F. Bloom, Erdos Problem #42, https://www.erdosproblems.com/42. Moved from
 public theorem_wanted conjectureI_refuted : ¬ conjectureI
 
 /--
-Claimed not to hold (unrefereed): Both parts are refuted, and the database status is 'disproved (Lean)'. Part I:
+Claimed not to hold (unrefereed): both parts are reported refuted, and the database status is 'disproved (Lean)'. Part I:
 the solution of Problem 42 (database: solved (Lean)) gives, for each M and large N, a B of size
 M with disjoint differences next to any Sidon A, in particular a maximum one (|A| = f(N)). So
 binom(|B|,2) is unbounded and no constant C works. Part II: Barreto's Bose-Chowla parity
