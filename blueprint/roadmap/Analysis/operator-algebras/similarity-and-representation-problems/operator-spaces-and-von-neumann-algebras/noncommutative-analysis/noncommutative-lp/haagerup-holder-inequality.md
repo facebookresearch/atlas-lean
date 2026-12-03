@@ -1,12 +1,12 @@
 # Hölder for Haagerup Lp
 
-For 0<p,q,r≤∞ with 1/r=1/p+1/q,theclosed product
-mapsL_p(M)×L_q(M)→L_r(M),and||xy||_r≤||x||_p||y||_q.
+For 0<p,q,r≤∞ with 1/r=1/p+1/q, the closed product
+maps L_p(M)×L_q(M)→L_r(M), and ||xy||_r≤||x||_p||y||_q.
 
 ## Proof sketch
 
-Thecore product has eigenweight1/r. Apply the HaagerupHölder theorem in the source,with
-the transportedL₁ trace norm; the result includes quasi-Banach exponents.
+The core product has eigenweight 1/r. Apply the Haagerup Hölder theorem in the source, with
+the transported L₁ trace norm; the result includes quasi-Banach exponents.
 
 ## Depends on
 

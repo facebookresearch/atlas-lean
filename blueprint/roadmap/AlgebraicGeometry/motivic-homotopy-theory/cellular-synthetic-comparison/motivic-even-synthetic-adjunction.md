@@ -20,4 +20,4 @@ constructs the adjunction before any equivalence claim or completion.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Notation 7.33 and the construction preceding Theorem 7.34.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Notation 7.33 and the construction preceding Theorem 7.34.

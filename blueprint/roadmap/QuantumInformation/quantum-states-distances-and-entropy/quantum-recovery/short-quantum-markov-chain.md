@@ -1,7 +1,7 @@
 # Short quantum Markov chains
 
-A finite-dimensional complex stateρ_ABC is a short quantum Markov chainA–B–C when a CPTP
-mapR:B(H_B)→B(H_B⊗H_C) satisfies(id_A⊗R)(ρ_AB)=ρ_ABC. The map acts only on B.
+A finite-dimensional complex state ρ_ABC is a short quantum Markov chain A–B–C when a CPTP
+map R:B(H_B)→B(H_B⊗H_C) satisfies (id_A⊗R)(ρ_AB)=ρ_ABC. The map acts only on B.
 
 ## Construction
 

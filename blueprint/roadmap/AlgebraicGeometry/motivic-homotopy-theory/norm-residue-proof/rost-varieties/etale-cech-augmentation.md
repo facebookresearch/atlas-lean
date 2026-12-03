@@ -17,4 +17,4 @@ and derived Homs into A(q) give the comparison.
 
 ## Sources
 
-- Voevodsky, “Motivic cohomology with Z/2-coefficients, ” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Lemma 7.3 and its strictly-henselian proof.
+- Voevodsky, “Motivic cohomology with Z/2-coefficients,” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Lemma 7.3 and its strictly-henselian proof.

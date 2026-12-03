@@ -49,8 +49,8 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [Subgroups of prime-power order](nat-card-add-subgroup-eq-sigma-one.md)
 - [Cyclic subgroups of prime-power order](nat-card-is-add-cyclic-add-subgroup-eq-d.md)
 
-## Further constructions and comparisons
+## Related topics
 
-- [Moduli of elliptic curves](moduli-of-elliptic-curves/README.md)
+- [Moduli of elliptic curves](../algebraic-curves/moduli-of-elliptic-curves/README.md)
 
-- [Relative picard and cubicality](relative-picard-and-cubicality/README.md)
+- [Relative Picard functors and elliptic Abel maps](../algebraic-curves/relative-picard-and-cubicality/README.md)

@@ -14,7 +14,7 @@ and the KO-based theory from Appendix A to realize the spectrum.
 ## Depends on
 
 - [Bott-periodic reduced theta data at the prime two](bott-periodic-reduced-theta-algebra.md)
-- [Affineness of sufficiently high Igusa levels](../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-affineness.md)
+- [Affineness of sufficiently high Igusa levels](../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-affineness.md)
 - [Real topological K-theory spectrum](../../../stable-structure/stable-limits-and-exactness/real-k-theory.md)
 
 ## Proof depends on

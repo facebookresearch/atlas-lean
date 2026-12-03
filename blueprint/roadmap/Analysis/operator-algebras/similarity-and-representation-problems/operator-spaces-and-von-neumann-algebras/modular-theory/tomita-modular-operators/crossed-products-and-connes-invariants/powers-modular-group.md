@@ -1,13 +1,13 @@
 # The modular group of the Powers state
 
-Thefaithfulnormalproductstateφ_λ has σ_t^{φ_λ}=⊗Ad(h_λ^{it}). On amatrixunit,e_{12}
-hasweightλ^{it} and e_{21} hasweightλ^{-it}. Theminimal positiveperiod is 2π/|logλ|,and R_λ
-is the Powers typeIII_λ factor.
+The faithful normal product state φ_λ has σ_t^{φ_λ}=⊗Ad(h_λ^{it}). On a matrix unit, e_{12}
+has weight λ^{it} and e_{21} has weight λ^{-it}. The minimal positive period is 2π/|log λ|, and R_λ
+is the Powers type III_λ factor.
 
 ## Proof sketch
 
-Compute themodular actionat eachfinite matrixstage and extend in theproductGNS
-representation. Thefactor/type assertion is thepublishedPowersclassification model.
+Compute the modular action at each finite matrix stage and extend in the product GNS
+representation. The factor/type assertion is the published Powers classification model.
 
 ## Depends on
 
@@ -17,5 +17,5 @@ representation. Thefactor/type assertion is thepublishedPowersclassification mod
 
 ## Sources
 
-- Uffe Haagerup and Magdalena Musat, The Effros–Ruan conjecture for bilinear forms on C*-algebras, Inventiones Mathematicae 174 (2008), 139–163 — [checked edition](https://arxiv.org/abs/0711.1851), §2, displayedmodular action andperiod.
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§4/§5, Powers typeIII_λ model.
+- Uffe Haagerup and Magdalena Musat, The Effros–Ruan conjecture for bilinear forms on C*-algebras, Inventiones Mathematicae 174 (2008), 139–163 — [checked edition](https://arxiv.org/abs/0711.1851), §2, displayed modular action and period.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V §4/§5, Powers type III_λ model.

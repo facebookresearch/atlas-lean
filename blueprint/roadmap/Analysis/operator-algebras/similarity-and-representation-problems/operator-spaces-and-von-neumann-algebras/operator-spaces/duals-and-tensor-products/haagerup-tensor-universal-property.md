@@ -15,7 +15,7 @@ products gives equality of norms.
 ## Depends on
 
 - [Haagerup operator-space tensor product](haagerup-tensor-product.md)
-- [Christensen–Sinclair completely bounded bilinear forms](../../../../../banach-spaces/geometry-of-banach-spaces/grothendieck-inequalities/christensen-sinclair-bounded-form.md)
+- [Christensen–Sinclair completely bounded bilinear forms](../../../../../banach-spaces/tensor-products/grothendieck-inequalities/christensen-sinclair-bounded-form.md)
 - [Completely bounded linear maps](../matrix-norms-and-complete-boundedness/completely-bounded-map.md)
 
 ## Sources

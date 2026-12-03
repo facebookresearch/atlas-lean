@@ -1,14 +1,14 @@
 # The manifold/arithmetic K input
 
-For M a smooth manifold and X a regular separated finite-type Z-scheme,let iVect(M,X) be
+For M a smooth manifold and X a regular separated finite-type Z-scheme, let iVect(M,X) be
 the symmetric monoidal groupoid of locally free finite-rank modules over the product
-ringed-space sheaf pr_X^*O_X. Group-complete its stack,apply connective spectrum
-recognition,and impose manifold and Zariski descent to construct K_Mf,Z(M,X). At M=point
+ringed-space sheaf pr_X^*O_X. Group-complete its stack, apply connective spectrum
+recognition, and impose manifold and Zariski descent to construct K_Mf,Z(M,X). At M=point
 it recovers the source arithmetic K_Z(X).
 
 ## Construction
 
-Use direct sum on the actual vector-bundle stack,then group completion and
+Use direct sum on the actual vector-bundle stack, then group completion and
 sheafification; this input is defined before the differential regulator pullback.
 
 ## Depends on
@@ -22,4 +22,4 @@ sheafification; this input is defined before the differential regulator pullback
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition 2.7, §4.1 ringed-space input, construction(82).
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition 2.7, §4.1 ringed-space input, construction (82).

@@ -5,5 +5,5 @@ Nisnevich descent and A1-localization, pointed motivic spaces, stabilization, an
 ## Chapters and statements
 
 - [Motivic spaces and localization](motivic-spaces-and-localization/README.md)
-- [Native realization](native-realization/README.md)
+- [Eilenberg–MacLane realization and cohomology](native-realization/README.md)
 - [Realization functors](realization-functors/README.md)

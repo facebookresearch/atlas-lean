@@ -3,8 +3,12 @@
 Let $\mathcal P=\mathbb C\langle X_1,\ldots,X_n\rangle$ be the unital free
 polynomial star-algebra with $X_i^*=X_i$. A linearization of $p\in\mathcal P$ is
 an affine matrix pencil of size $m\ge 1$
-$$L_p=b_0+\sum_{i=1}^n b_iX_i
-=\begin{pmatrix}0&u\\ v&Q\end{pmatrix},\qquad b_i\in M_m(\mathbb C),$$
+
+$$
+L_p=b_0+\sum_{i=1}^n b_iX_i
+=\begin{pmatrix}0&u\\ v&Q\end{pmatrix},\qquad b_i\in M_m(\mathbb C),
+$$
+
 where $u$ and $v$ have sizes $1\times(m-1)$ and $(m-1)\times1$, $Q\in M_{m-1}(\mathcal P)$ is invertible over the free polynomial algebra, and
 $p=-uQ^{-1}v$. It is self-adjoint if $b_i^*=b_i$ for every coefficient.
 

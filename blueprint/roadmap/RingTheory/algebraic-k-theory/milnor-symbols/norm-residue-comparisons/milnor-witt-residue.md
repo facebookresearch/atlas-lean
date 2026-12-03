@@ -23,4 +23,4 @@ Unlike Milnor residues the untwisted map depends on the uniformizer.
 
 ## Sources
 
-- Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4, printed p.1047, residue formulas and canonical cotangent-line target.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4, printed p.1047, residue formulas and canonical cotangent-line target.

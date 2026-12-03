@@ -23,5 +23,5 @@ measurable-operator construction.
 
 ## Sources
 
-- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics 189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), §1, equation 1.1 andcolumn/row matrix realization.
+- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics 189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), §1, equation 1.1 and column/row matrix realization.
 - Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §6 sequence spaces.

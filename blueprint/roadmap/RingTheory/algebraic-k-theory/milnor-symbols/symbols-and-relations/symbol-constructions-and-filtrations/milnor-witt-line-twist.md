@@ -17,4 +17,4 @@ orientation line rather than choosing a basis and forgetting the change-of-basis
 
 ## Sources
 
-- Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4, “Unramified Milnor–Witt K-theory, ” printed p.1047.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4, “Unramified Milnor–Witt K-theory,” printed p.1047.

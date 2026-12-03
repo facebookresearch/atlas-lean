@@ -16,4 +16,4 @@ quotient description of the Thom space of the trivial line.
 
 ## Sources
 
-- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Lemma 2.15 and Proposition 2.17(3), printed pp.111–112.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Lemma 2.15 and Proposition 2.17(3), printed pp.111–112.

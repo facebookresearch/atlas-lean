@@ -20,10 +20,10 @@ Coefficient naturality holds on the original tensor maps.
 
 ## Proof depends on
 
-- [The native realization comparison is bijective](native-realization-represents.md)
+- [Representability of reduced Nisnevich motivic cohomology](native-realization-represents.md)
 - [The Tate sphere and pointed projective line](../motivic-spaces-and-localization/motivic-tate-sphere-equivalence.md)
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology, ” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem 2.1, equation (2.2), and §2/§4 rank-one Thom orientation.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem 2.1, equation (2.2), and §2/§4 rank-one Thom orientation.
 - Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Definition 3.1; Lectures 14, 16: Tate quotient/derived transfer construction.

@@ -15,4 +15,4 @@ weaker condition.
 
 ## Sources
 
-- Morel, “The stable A¹-connectivity theorems, ” K-Theory 35 (2005), 1–68 — [checked edition](https://doi.org/10.1007/s10977-005-1562-7), Definition 4 and Definition 6.2.1.
+- Morel, “The stable A¹-connectivity theorems,” K-Theory 35 (2005), 1–68 — [checked edition](https://doi.org/10.1007/s10977-005-1562-7), Definition 4 and Definition 6.2.1.

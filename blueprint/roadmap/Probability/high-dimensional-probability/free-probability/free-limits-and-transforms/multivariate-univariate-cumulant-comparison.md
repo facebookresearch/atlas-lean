@@ -2,11 +2,18 @@
 
 Let $(A,\varphi)$ be a noncommutative probability space and $a\in A$.
 Set $m_k=\varphi(a^k)$ for $k\ge 0$. Define $r_n$ for $n\ge 1$ recursively by
-$$r_n=m_n-\sum_{\substack{\pi\in NC(n)\\\pi\ne 1_n}}
-             \prod_{V\in\pi}r_{|V|},$$
+
+$$
+r_n=m_n-\sum_{\substack{\pi\in NC(n)\\\pi\ne 1_n}}
+             \prod_{V\in\pi}r_{|V|},
+$$
+
 where $1_n$ is the one-block partition of $\{1,\ldots,n\}$.
 Then the multivariate free cumulants satisfy
-$$\kappa_n(a,\ldots,a)=r_n\qquad(n\ge 1).$$
+
+$$
+\kappa_n(a,\ldots,a)=r_n\qquad(n\ge 1).
+$$
 
 ## Proof sketch
 

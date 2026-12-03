@@ -1,13 +1,13 @@
 # Coherent information of a channel
 
-For a finite-dimensional complex channelΦ with chosen complementΦ^c and inputρ,
-defineI_c(ρ,Φ)=H(Φρ)−H(Φ^cρ). PutI_c(Φ)=max_ρI_c(ρ,Φ). A purification identifies this
+For a finite-dimensional complex channel Φ with chosen complement Φ^c and input ρ,
+define I_c(ρ,Φ)=H(Φρ)−H(Φ^cρ). Put I_c(Φ)=max_ρI_c(ρ,Φ). A purification identifies this
 with the negative conditional entropy of the reference given the receiver; complement
 isometry changes no entropy.
 
 ## Construction
 
-The output and environment are two marginals of the sameStinespring isometry. This
+The output and environment are two marginals of the same Stinespring isometry. This
 quantity is not automatically additive.
 
 ## Depends on

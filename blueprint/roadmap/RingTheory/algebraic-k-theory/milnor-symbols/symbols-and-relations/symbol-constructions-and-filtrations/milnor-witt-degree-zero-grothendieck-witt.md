@@ -16,4 +16,4 @@ symmetric bilinear forms under group completion.
 
 ## Sources
 
-- Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Remark 4.2 and its preceding degree-zero presentation, printed p.1045.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Remark 4.2 and its preceding degree-zero presentation, printed p.1045.

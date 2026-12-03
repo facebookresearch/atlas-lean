@@ -1,14 +1,14 @@
 # The information–disturbance tradeoff
 
-For a finite-dimensional complex channelΦ and a complementary channelΦ^c,
+For a finite-dimensional complex channel Φ and a complementary channel Φ^c,
 let ε_rec=inf_R||RΦ−id||_diamond and ε_env=inf_σ||Φ^c−C_σ||_diamond, where R ranges over
-decodingCPTP maps and C_σ(X)=Tr(X)σ over constant channels. Then ε_rec²/4≤ε_env≤2√ε_rec.
+decoding CPTP maps and C_σ(X)=Tr(X)σ over constant channels. Then ε_rec²/4≤ε_env≤2√ε_rec.
 
 ## Proof sketch
 
-ApplyStinespring continuity to a decoded channel versus the identity, and to the
+Apply Stinespring continuity to a decoded channel versus the identity, and to the
 complementary branch versus a constant channel. Optimize both the decoder and the
-constant environment state; a bound for arbitrary fixedσ would be false when Φ is the
+constant environment state; a bound for arbitrary fixed σ would be false when Φ is the
 identity.
 
 ## Depends on

@@ -7,8 +7,8 @@ presentation.
 
 ## Proof sketch
 
-Normalize to a self-adjoint contractionF. OnE⊕E^op with representationφ⊕0, the
-matrix[[F,√(1−F²)],[√(1−F²),−F]] is odd, self-adjoint and squares to 1. The off-diagonal
+Normalize to a self-adjoint contraction F. On E⊕E^op with representation φ⊕0, the
+matrix [[F,√(1−F²)],[√(1−F²),−F]] is odd, self-adjoint and squares to 1. The off-diagonal
 perturbation is locally compact by the square-defect condition.
 
 ## Depends on

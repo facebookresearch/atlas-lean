@@ -7,8 +7,8 @@ Re(x*(Ax))≤0.
 
 ## Construction
 
-A norming functional gives the norm inequality. Conversely separate the ray{x−tAx:t>0}
-from the open ball of radius||x|| to obtain a supporting functional with nonpositive
+A norming functional gives the norm inequality. Conversely separate the ray {x−tAx:t>0}
+from the open ball of radius ||x|| to obtain a supporting functional with nonpositive
 real value on Ax; normalize it. These choices give the source’s compatible semi-inner
 product. The zero vector is treated by its zero functional.
 

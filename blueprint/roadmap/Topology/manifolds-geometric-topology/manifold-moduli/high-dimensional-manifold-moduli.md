@@ -1,8 +1,8 @@
 # Moduli of high-dimensional θ-manifolds
 
-For a compact2n-manifold W with prescribed boundary θ-structure ℓ₀, BDiff^θ(W;ℓ₀) is the
-homotopy orbit of the space of θ-lifts TW→θ^*γ_{2n} extending ℓ₀ under Diff(W rel∂). The
-source null-bordism spaces N^θ(P,ℓ_P) restrict to(W,P) that are(n−1)-connected.
+For a compact 2n-manifold W with prescribed boundary θ-structure ℓ₀, BDiff^θ(W;ℓ₀) is the
+homotopy orbit of the space of θ-lifts TW→θ^*γ_{2n} extending ℓ₀ under Diff(W rel ∂). The
+source null-bordism spaces N^θ(P,ℓ_P) restrict to (W,P) that are (n−1)-connected.
 
 ## Depends on
 

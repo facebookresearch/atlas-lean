@@ -1,14 +1,14 @@
 # Special standard-module cycles
 
-For a separable complex C*-algebraB, let B̃ be its minimal unitization when B is nonunital
-and B itself when unital. A Higson standard-module cycle(φ₊,φ₋,U) is special
-if φ₊(A),φ₋(A), and U all lie in the canonical subalgebraM(K⊗B̃)⊂M(K⊗B). This condition is
+For a separable complex C*-algebra B, let B̃ be its minimal unitization when B is nonunital
+and B itself when unital. A Higson standard-module cycle (φ₊,φ₋,U) is special
+if φ₊(A),φ₋(A), and U all lie in the canonical subalgebra M(K⊗B̃)⊂M(K⊗B). This condition is
 distinct from U=1.
 
 ## Construction
 
-UseB as an essential ideal of B̃ and the corresponding canonical inclusion of multiplier
-algebras. The subalgebra is M(K⊗B̃), notM(K)⊗B̃.
+Use B as an essential ideal of B̃ and the corresponding canonical inclusion of multiplier
+algebras. The subalgebra is M(K⊗B̃), not M(K)⊗B̃.
 
 ## Depends on
 

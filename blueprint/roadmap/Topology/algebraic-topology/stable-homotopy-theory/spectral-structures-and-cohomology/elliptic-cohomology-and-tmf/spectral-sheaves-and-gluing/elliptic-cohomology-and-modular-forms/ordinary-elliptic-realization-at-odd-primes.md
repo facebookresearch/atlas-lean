@@ -14,7 +14,7 @@ spectrum realizes the formal group of the universal curve.
 
 ## Depends on
 
-- [Affineness of sufficiently high Igusa levels](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-affineness.md)
+- [Affineness of sufficiently high Igusa levels](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-affineness.md)
 - [Canonical-subgroup operations satisfy the Frobenius congruence](../../height-one-realization/igusa-frobenius-congruence.md)
 - [p-adic K-homology of a K(1)-local elliptic spectrum](../../height-one-realization/elliptic-k-homology-igusa-comparison.md)
 

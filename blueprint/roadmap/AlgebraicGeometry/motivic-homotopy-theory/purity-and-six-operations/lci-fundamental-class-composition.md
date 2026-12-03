@@ -16,4 +16,4 @@ smooth-purity normalization give the associativity formula.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), Theorem 3.3.2, proof part (iii), and Definition 2.3.6.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), Theorem 3.3.2, proof part (iii), and Definition 2.3.6.

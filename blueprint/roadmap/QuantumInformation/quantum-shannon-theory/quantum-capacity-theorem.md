@@ -1,6 +1,6 @@
 # The quantum capacity theorem
 
-For a memoryless finite-dimensional complex channelΦ, the unassisted operational quantum
+For a memoryless finite-dimensional complex channel Φ, the unassisted operational quantum
 capacity is Q(Φ)=lim_{n→∞}I_c(Φ^⊗n)/n. The coherent information is maximized over block
 input states; no additivity or universal one-use formula is asserted.
 
@@ -22,7 +22,7 @@ to Φ^⊗n and regularize.
 
 ## Expansion
 
-- Entanglement-generation capacity and Watrous8.53 coherent-information direct-coding theorem require individual support leaves
+- Entanglement-generation capacity and Watrous 8.53 coherent-information direct-coding theorem require individual support leaves
 
 ## Sources
 

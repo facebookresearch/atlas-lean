@@ -19,5 +19,5 @@ original augmentation with this natural map gives the required stronger replacem
 
 ## Sources
 
-- Beke, “Sheafifiable homotopy model categories, ” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Proposition 3.13 injective model, with the explicit acyclic-cone characterization.
+- Beke, “Sheafifiable homotopy model categories,” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Proposition 3.13 injective model, with the explicit acyclic-cone characterization.
 - Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Lecture 10, computation of derived morphisms by K-injective replacements.

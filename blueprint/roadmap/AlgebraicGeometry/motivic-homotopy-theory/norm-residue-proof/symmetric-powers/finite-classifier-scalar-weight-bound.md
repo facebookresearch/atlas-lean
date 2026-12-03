@@ -22,4 +22,4 @@ corresponding to alpha^m and beta(alpha)alpha^{m−1}.
 
 ## Sources
 
-- Voevodsky, “On motivic cohomology with Z/l-coefficients, ” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Lemma 2.4 and proof, formula (2.1) and equality formula (2.2).
+- Voevodsky, “On motivic cohomology with Z/l-coefficients,” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Lemma 2.4 and proof, formula (2.1) and equality formula (2.2).

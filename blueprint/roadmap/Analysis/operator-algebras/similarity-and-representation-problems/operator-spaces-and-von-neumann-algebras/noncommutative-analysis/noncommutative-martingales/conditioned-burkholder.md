@@ -7,8 +7,8 @@ p. For p < 2, h_p uses an adapted diagonal, column and row decomposition.
 
 ## Proof sketch
 
-Use the Junge–Xu conditionedHardy inequality and Haagerup reduction. The conditioning is
-part of the result; it is distinct from the unconditionedBurkholder–Gundy norm.
+Use the Junge–Xu conditioned Hardy inequality and Haagerup reduction. The conditioning is
+part of the result; it is distinct from the unconditioned Burkholder–Gundy norm.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ part of the result; it is distinct from the unconditionedBurkholder–Gundy norm
 ## Sources
 
 - Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem 6.6 and Theorem 6.8.
-- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1 and §4, cited conditionedBurkholder route.
+- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1 and §4, cited conditioned Burkholder route.
 
 ## Expansion
 

@@ -30,4 +30,4 @@ stabilized presentation, not the false unstable-stability claim.
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), Proof of Theorem 15.22, citing Robalo Theorem 4.7; Lemma 15.11 and Remark 15.12.
-- Robalo, “K-theory and the bridge from motives to noncommutative motives, ” Advances in Mathematics 269 (2015), 399–550 — [checked edition](https://doi.org/10.1016/j.aim.2014.10.011), Actually checked precursor: Theorems 1.9, 1.11, 1.12, Corollary 1.14; §§3.2–3.3, with BH stabilized correction.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [checked edition](https://doi.org/10.1016/j.aim.2014.10.011), Actually checked precursor: Theorems 1.9, 1.11, 1.12, Corollary 1.14; §§3.2–3.3, with BH stabilized correction.

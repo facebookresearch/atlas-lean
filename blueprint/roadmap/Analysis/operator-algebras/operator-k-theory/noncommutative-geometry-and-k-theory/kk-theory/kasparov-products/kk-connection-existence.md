@@ -2,8 +2,8 @@
 
 Let D,B be separable graded complex C*-algebras, let E₁,E₂ be complete countably generated
 graded Hilbert modules over D,B, and let ψ:D→L_B(E₂) be graded. For E=E₁⊗̂_ψE₂ and a
-homogeneousF₂ graded-commuting with ψ(D) modulo compacts, an F₂-connection exists. A
-norm-continuous homogeneous familyF₂,t admits a norm-continuous family of connections;
+homogeneous F₂ graded-commuting with ψ(D) modulo compacts, an F₂-connection exists. A
+norm-continuous homogeneous family F₂,t admits a norm-continuous family of connections;
 self-adjointness and its specified degree can be retained.
 
 ## Proof sketch

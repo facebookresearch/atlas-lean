@@ -27,8 +27,8 @@ for the fundamental square; this replaces the characteristic-zero resolution arg
 
 ## Sources
 
-- Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic, ” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 1.1(1)–(2); §§3–4 proof outline.
-- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 3.49, characteristic-zero comparison only.
+- Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic,” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 1.1(1)–(2); §§3–4 proof outline.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 3.49, characteristic-zero comparison only.
 
 ## Expansion
 

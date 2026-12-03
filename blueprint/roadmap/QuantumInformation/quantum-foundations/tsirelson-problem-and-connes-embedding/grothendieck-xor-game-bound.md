@@ -15,7 +15,7 @@ inequality, treating zero classical advantage by continuity or the zero matrix c
 
 ## Depends on
 
-- [The real Grothendieck constant](../../../Analysis/banach-spaces/geometry-of-banach-spaces/grothendieck-inequalities/real-grothendieck-constant.md)
+- [The real Grothendieck constant](../../../Analysis/banach-spaces/tensor-products/grothendieck-inequalities/real-grothendieck-constant.md)
 - [Two-player nonlocal games: classical and entangled values](../two-player-nonlocal-games-classical-and-entangled-values.md)
 
 ## Proof depends on

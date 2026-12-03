@@ -1,13 +1,13 @@
 # The qubit teleportation identity
 
-A Bell pair, a Bell-basis measurement on the input and sender’s half, and the fourPauli
+A Bell pair, a Bell-basis measurement on the input and sender’s half, and the four Pauli
 corrections determined by two classical bits implement the identity channel on a qubit.
-TheBell vectors are(|00⟩±|11⟩)/√2 and(|01⟩±|10⟩)/√2.
+The Bell vectors are (|00⟩±|11⟩)/√2 and (|01⟩±|10⟩)/√2.
 
 ## Proof sketch
 
-Expand the input vector against the fourBell measurement vectors; conditional on each
-outcome the receiver gets the correspondingPauli transform. The correction removes it,
+Expand the input vector against the four Bell measurement vectors; conditional on each
+outcome the receiver gets the corresponding Pauli transform. The correction removes it,
 and summing the four subnormalized branches gives the identity on every matrix.
 
 ## Depends on

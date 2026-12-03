@@ -1,11 +1,11 @@
 # Asymptotic freeness of independent Wigner matrices
 
-For each N,let Ξ_{i,N},1≤i≤m fixed,be real symmetric orcomplexHermitian matrices. Their
-upper-triangular entries areindependent acrossindices
-andmatrices,centered,with E|Ξ_{i,N}(k,l)|²=1,andall absoluteentrymoments uniformly
-bounded over N,i,k,l;diagonal entries arereal andlower entries areconjugates. Thejoint
-normalizedtrace moments of N^{-1/2}Ξ_{i,N} converge almost surely andinexpectation to a
-free standardsemicircular family.
+For each N, let Ξ_{i,N}, 1≤i≤m fixed, be real symmetric or complex Hermitian matrices. Their
+upper-triangular entries are independent across indices
+and matrices, centered, with E|Ξ_{i,N}(k,l)|²=1, and all absolute entry moments uniformly
+bounded over N,i,k,l; diagonal entries are real and lower entries are conjugates. The joint
+normalized trace moments of N^{-1/2}Ξ_{i,N} converge almost surely and in expectation to a
+free standard semicircular family.
 
 ## Proof sketch
 
