@@ -2950,6 +2950,13 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Geometry/metric-geometry/similarity-matrix.md"}], "id": "af_ca499af7233d2d789a41545f", "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.similarityMatrix"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Geometry/metric-geometry/weighting.md"}], "id": "af_716c9bd90ce287403264b638", "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.weighting"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/README.md"}], "id": "af_841a964767b5b93d41f99967"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/algebraic-analytic-and-super-models/README.md"}], "id": "af_60a54e2ee1489d2d65b8cf6e"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/connections-and-metric-geometry/README.md"}], "id": "af_f85ebe05a3a18c38e40020b6"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/differential-forms-and-de-rham-theory/README.md"}], "id": "af_ef0bb4c933479b07fd0b741a"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/jets-and-differential-operators/README.md"}], "id": "af_9b474270f5919d0f1aab3242"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/synthetic-calculus-and-integration/README.md"}], "id": "af_d9505493d6c007160358429a"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/synthetic-differential-topology/README.md"}], "id": "af_6e79ba348b85f6cf5d6b1e27"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/synthetic-lie-theory/README.md"}], "id": "af_8321ebeb295e3850fa448789"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/kock-lawvere-axiom/README.md"}], "id": "af_7bde71c0d3ca7728dc594f35"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/kock-lawvere-axiom/higher-order-infinitesimals-and-taylor-formulae/README.md"}], "id": "af_402614b6aab28c55ba48cb7b"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Geometry/synthetic-differential-geometry/kock-lawvere-axiom/higher-order-infinitesimals-and-taylor-formulae/commutation-of-mixed-partial-derivatives.md"}], "id": "af_0316785ba6dd2090fdd7a30e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
