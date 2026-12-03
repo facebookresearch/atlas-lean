@@ -32,8 +32,6 @@ example : Module.Finite 𝕜 W.carrier := inferInstance
 
 example : RingHom.ker W.augmentation ^ (W.order + 1) = ⊥ := W.augmentationKernel_pow_succ
 
-example (r : 𝕜) : ∃ a : W.carrier, W.augmentation a = r := W.augmentation_surjective r
-
 /-- An element of the augmentation ideal is nilpotent, with exponent `W.order + 1`. -/
 example (x : W.carrier) (hx : W.augmentation x = 0) : IsNilpotent x :=
   mem_nilradical.mp (W.ker_augmentation_le_nilradical (RingHom.mem_ker.mpr hx))

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.AugmentedWeilAlgebra.SquareZero
+public import MathlibExt.RingTheory.TensorProduct.Augmentation
 public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.RingTheory.LocalRing.Pullback
@@ -59,14 +60,6 @@ def scalarCoefficientIsTerminal : IsTerminal (trivialScalar.{u} 𝕜) :=
     apply ULift.ext
     exact DFunLike.congr_fun (augmentation_comm f) x)
 
-/-- If `εX.comp p = εP` and `ker εX ^ n = ⊥`, then `ker εP ^ n ≤ ker p`. -/
-private theorem ker_pow_le_ker_of_comp_eq {P X : Type*} [CommRing P] [CommRing X] [Algebra 𝕜 P]
-    [Algebra 𝕜 X] (εP : P →ₐ[𝕜] 𝕜) (εX : X →ₐ[𝕜] 𝕜) (p : P →ₐ[𝕜] X) (h : εX.comp p = εP)
-    {n : ℕ} (hn : RingHom.ker εX ^ n = ⊥) : RingHom.ker εP ^ n ≤ RingHom.ker p := by
-  rw [← h, ← AlgHom.comap_ker]
-  refine (Ideal.le_comap_pow _ n).trans ?_
-  rw [hn, ← RingHom.ker_eq_comap_bot]
-
 variable {𝕜} {A B C : AugmentedWeilAlgebra.{u} 𝕜}
 
 /-- The augmentation of the pullback carrier `AlgHom.pullback f g ⊆ A.carrier × B.carrier`:
@@ -110,10 +103,17 @@ def pullbackWeil (f : A ⟶ C) (g : B ⟶ C) : AugmentedWeilAlgebra.{u} 𝕜 whe
         Ideal.pow_le_pow_right (Nat.succ_le_succ (le_max_right A.order B.order)))
     apply le_bot_iff.mp
     intro x hx
-    have h1 : AlgHom.pullbackFst f' g' x = 0 := RingHom.mem_ker.mp
-      (ker_pow_le_ker_of_comp_eq 𝕜 _ _ _ rfl hA hx)
-    have h2 : AlgHom.pullbackSnd f' g' x = 0 := RingHom.mem_ker.mp
-      (ker_pow_le_ker_of_comp_eq 𝕜 _ _ _ (pullbackAugmentation_eq_snd f g).symm hB hx)
+    have h1 : AlgHom.pullbackFst f' g' x ∈
+        RingHom.ker A.augmentation ^ (max A.order B.order + 1) :=
+      Ideal.map_ker_pow_le_ker_pow (pullbackAugmentation f g) A.augmentation
+        (AlgHom.pullbackFst f' g') (fun _ ↦ rfl) _ (Ideal.mem_map_of_mem _ hx)
+    have h2 : AlgHom.pullbackSnd f' g' x ∈
+        RingHom.ker B.augmentation ^ (max A.order B.order + 1) :=
+      Ideal.map_ker_pow_le_ker_pow (pullbackAugmentation f g) B.augmentation
+        (AlgHom.pullbackSnd f' g') (DFunLike.congr_fun (pullbackAugmentation_eq_snd f g).symm) _
+        (Ideal.mem_map_of_mem _ hx)
+    rw [hA, Ideal.mem_bot] at h1
+    rw [hB, Ideal.mem_bot] at h2
     exact Ideal.mem_bot.mpr (Subtype.ext (Prod.ext h1 h2))
 
 /-- The first projection `pullbackWeil f g ⟶ A`, with algebra map `(a, b) ↦ a`. -/
@@ -277,10 +277,13 @@ def equalizerWeil {A B : AugmentedWeilAlgebra.{u} 𝕜} (f g : A ⟶ B) :
     moduleFinite := FiniteDimensional.of_injective E.val.toLinearMap Subtype.val_injective
     order := A.order
     augmentationKernel_pow_succ := by
-      have hval : RingHom.ker E.val = ⊥ :=
-        (RingHom.injective_iff_ker_eq_bot _).mp Subtype.val_injective
-      exact le_bot_iff.mp (hval ▸ ker_pow_le_ker_of_comp_eq 𝕜 _ _ E.val rfl
-        A.augmentationKernel_pow_succ) }
+      apply le_bot_iff.mp
+      intro x hx
+      have h : E.val x ∈ RingHom.ker A.augmentation ^ (A.order + 1) :=
+        Ideal.map_ker_pow_le_ker_pow (A.augmentation.comp E.val) A.augmentation E.val
+          (fun _ ↦ rfl) _ (Ideal.mem_map_of_mem _ hx)
+      rw [A.augmentationKernel_pow_succ, Ideal.mem_bot] at h
+      exact Ideal.mem_bot.mpr (Subtype.ext h) }
 
 /-- The inclusion `equalizerWeil f g ⟶ A`, with algebra map the subalgebra inclusion. -/
 def equalizerWeilι {A B : AugmentedWeilAlgebra.{u} 𝕜} (f g : A ⟶ B) : equalizerWeil f g ⟶ A :=

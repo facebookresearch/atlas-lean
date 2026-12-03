@@ -20,6 +20,8 @@ Let `R` be a commutative ring and let `εA : A →ₐ[R] R` and `εB : B →ₐ[
 (algebra maps to `R`) of commutative `R`-algebras. Then `A ⊗[R] B` is augmented by
 `Algebra.TensorProduct.productMap εA εB`, which sends `a ⊗ₜ b` to `εA a * εB b`.
 
+* `AlgHom.leftInverse_algebraMap`: an augmentation `ε` satisfies `ε (algebraMap R A r) = r`, so it
+  is surjective.
 * `AlgHom.isAugmentation_ker`: the kernel of an augmentation is an augmentation ideal in the sense
   of `Ideal.IsAugmentation`.
 * `Algebra.TensorProduct.productMap_ker`: the kernel of `productMap εA εB` is the sum of the images
@@ -45,6 +47,12 @@ open scoped TensorProduct
 
 namespace AlgHom
 
+/-- An algebra map `ε : A →ₐ[R] R` to the base ring is a left inverse of `algebraMap R A`:
+`ε (algebraMap R A r) = r` for every `r : R`. -/
+theorem leftInverse_algebraMap {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+    (ε : A →ₐ[R] R) : Function.LeftInverse ε (algebraMap R A) :=
+  ε.commutes
+
 /-- The kernel of an algebra map `ε : A →ₐ[R] R` to the base ring is an augmentation ideal in
 the sense of `Ideal.IsAugmentation R`: the `R`-submodules `1 = R • 1` and `ker ε` of `A` are
 complements. -/
@@ -66,42 +74,39 @@ end AlgHom
 
 namespace Ideal
 
-variable {R A B : Type*} [Semiring R] [CommSemiring A] [CommSemiring B]
+variable {R A B F G H K : Type*} [Semiring R] [CommSemiring A] [CommSemiring B]
+  [FunLike F A R] [RingHomClass F A R] [FunLike G B R] [RingHomClass G B R]
+  [FunLike H A B] [RingHomClass H A B] [FunLike K B A] [RingHomClass K B A]
 
-/-- If `f : A →+* B` satisfies `εB.comp f = εA` for ring maps `εA : A →+* R` and `εB : B →+* R`,
-then `f` maps the `d`-th power of `ker εA` into the `d`-th power of `ker εB`:
+/-- If a ring map `f : A → B` satisfies `εB (f a) = εA a` for ring maps `εA : A → R` and
+`εB : B → R`, then `f` maps the `d`-th power of `ker εA` into the `d`-th power of `ker εB`:
 `(ker εA ^ d).map f ≤ ker εB ^ d`. -/
-theorem map_ker_pow_le_ker_pow (εA : A →+* R) (εB : B →+* R) (f : A →+* B)
-    (h : εB.comp f = εA) (d : ℕ) :
+theorem map_ker_pow_le_ker_pow (εA : F) (εB : G) (f : H) (h : ∀ a, εB (f a) = εA a) (d : ℕ) :
     (RingHom.ker εA ^ d).map f ≤ RingHom.ker εB ^ d := by
   rw [Ideal.map_pow]
   apply Ideal.pow_right_mono
-  rw [Ideal.map_le_iff_le_comap, RingHom.comap_ker, h]
+  rw [Ideal.map_le_iff_le_comap]
+  intro a ha
+  rw [Ideal.mem_comap, RingHom.mem_ker, h]
+  exact RingHom.mem_ker.mp ha
 
-/-- Let `f : A →+* B` and `g : B →+* A` satisfy `εB.comp f = εA`, `εA.comp g = εB` and
-`g.comp f = RingHom.id A` for ring maps `εA : A →+* R` and `εB : B →+* R`. Then
+/-- Let ring maps `f : A → B` and `g : B → A` satisfy `εB (f a) = εA a`, `εA (g b) = εB b` and
+`g (f a) = a` for ring maps `εA : A → R` and `εB : B → R`. Then
 `(ker εB ^ d).comap f = ker εA ^ d` for every `d`. -/
-theorem comap_ker_pow_eq_of_retraction (εA : A →+* R) (εB : B →+* R) (f : A →+* B)
-    (g : B →+* A) (hf : εB.comp f = εA) (hg : εA.comp g = εB)
-    (hgf : g.comp f = RingHom.id A) (d : ℕ) :
+theorem comap_ker_pow_eq_of_retraction (εA : F) (εB : G) (f : H) (g : K)
+    (hf : ∀ a, εB (f a) = εA a) (hg : ∀ b, εA (g b) = εB b) (hgf : ∀ a, g (f a) = a) (d : ℕ) :
     (RingHom.ker εB ^ d).comap f = RingHom.ker εA ^ d := by
   apply le_antisymm
   · intro x hx
     have hgfx : g (f x) ∈ RingHom.ker εA ^ d :=
       map_ker_pow_le_ker_pow εB εA g hg d (Ideal.mem_map_of_mem g (Ideal.mem_comap.mp hx))
-    rwa [← RingHom.comp_apply, hgf, RingHom.id_apply] at hgfx
+    rwa [hgf] at hgfx
   · rw [← Ideal.map_le_iff_le_comap]
     exact map_ker_pow_le_ker_pow εA εB f hf d
 
 end Ideal
 
 namespace Algebra.TensorProduct
-
-/-- An algebra map `ε : A →ₐ[R] R` to the base ring is surjective, as
-`ε (algebraMap R A r) = r`. -/
-private theorem surjective_of_algHom_base {R A : Type*} [CommSemiring R] [Semiring A]
-    [Algebra R A] (ε : A →ₐ[R] R) : Function.Surjective ε :=
-  fun r ↦ ⟨algebraMap R A r, ε.commutes r⟩
 
 variable {R A B : Type*} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
 
@@ -169,7 +174,8 @@ theorem productMap_ker (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) :
   have hlmul : Function.Injective (lmul' R : R ⊗[R] R →ₐ[R] R) := (lmulEquiv R R).injective
   rw [productMap_eq_comp_map, ← AlgHom.comap_ker, (RingHom.injective_iff_ker_eq_bot _).mp hlmul,
     ← RingHom.ker_eq_comap_bot]
-  exact map_ker εA εB (surjective_of_algHom_base εA) (surjective_of_algHom_base εB)
+  exact map_ker εA εB (AlgHom.leftInverse_algebraMap εA).surjective
+    (AlgHom.leftInverse_algebraMap εB).surjective
 
 /-- The kernel of `augmentRight ε : A ⊗[R] B →ₐ[R] A` for `ε : B →ₐ[R] R` is
 `(ker ε).map includeRight`. -/
@@ -179,7 +185,7 @@ theorem augmentRight_ker (ε : B →ₐ[R] R) :
   have hrid := (RingHom.injective_iff_ker_eq_bot (Algebra.TensorProduct.rid R R A).toAlgHom).mp
     (Algebra.TensorProduct.rid R R A).injective
   rw [augmentRight, ← AlgHom.comap_ker, hrid, ← RingHom.ker_eq_comap_bot]
-  exact lTensor_ker ε (surjective_of_algHom_base ε)
+  exact lTensor_ker ε (AlgHom.leftInverse_algebraMap ε).surjective
 
 /-- If `ker ε ^ d = ⊥` for `ε : B →ₐ[R] R`, then `ker (augmentRight ε) ^ d = ⊥` in
 `A ⊗[R] B`, for every commutative `R`-algebra `A`. -/
@@ -193,11 +199,10 @@ theorem augmentRight_ker_pow_eq_bot (ε : B →ₐ[R] R) {d : ℕ} (h : RingHom.
 theorem comap_includeLeft_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ) :
     (RingHom.ker (productMap εA εB) ^ d).comap (includeLeft : A →ₐ[R] A ⊗[R] B) =
       RingHom.ker εA ^ d :=
-  Ideal.comap_ker_pow_eq_of_retraction (εA : A →+* R) (productMap εA εB : A ⊗[R] B →+* R)
-    (includeLeft : A →ₐ[R] A ⊗[R] B) (augmentRight εB : A ⊗[R] B →ₐ[R] A)
-    (congrArg AlgHom.toRingHom (productMap_left εA εB))
-    (congrArg AlgHom.toRingHom (productMap_eq_comp_augmentRight εA εB).symm)
-    (congrArg AlgHom.toRingHom (augmentRight_comp_includeLeft εB)) d
+  Ideal.comap_ker_pow_eq_of_retraction εA (productMap εA εB) (includeLeft : A →ₐ[R] A ⊗[R] B)
+    (augmentRight εB) (DFunLike.congr_fun (productMap_left εA εB))
+    (DFunLike.congr_fun (productMap_eq_comp_augmentRight εA εB).symm)
+    (DFunLike.congr_fun (augmentRight_comp_includeLeft εB)) d
 
 /-- `includeRight` preserves and reflects every power of the augmentation ideal: for
 `εA : A →ₐ[R] R` and `εB : B →ₐ[R] R`,
@@ -205,11 +210,10 @@ theorem comap_includeLeft_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →�
 theorem comap_includeRight_ker_productMap_pow (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ) :
     (RingHom.ker (productMap εA εB) ^ d).comap (includeRight : B →ₐ[R] A ⊗[R] B) =
       RingHom.ker εB ^ d :=
-  Ideal.comap_ker_pow_eq_of_retraction (εB : B →+* R) (productMap εA εB : A ⊗[R] B →+* R)
-    (includeRight : B →ₐ[R] A ⊗[R] B) (augmentLeft εA : A ⊗[R] B →ₐ[R] B)
-    (congrArg AlgHom.toRingHom (productMap_right εA εB))
-    (congrArg AlgHom.toRingHom (productMap_eq_comp_augmentLeft εA εB).symm)
-    (congrArg AlgHom.toRingHom (augmentLeft_comp_includeRight εA)) d
+  Ideal.comap_ker_pow_eq_of_retraction εB (productMap εA εB) (includeRight : B →ₐ[R] A ⊗[R] B)
+    (augmentLeft εA) (DFunLike.congr_fun (productMap_right εA εB))
+    (DFunLike.congr_fun (productMap_eq_comp_augmentLeft εA εB).symm)
+    (DFunLike.congr_fun (augmentLeft_comp_includeRight εA)) d
 
 /-- For `a : A`, `a ⊗ₜ 1 ∈ ker (productMap εA εB) ^ d` if and only if `a ∈ ker εA ^ d`. -/
 theorem includeLeft_mem_ker_productMap_pow_iff (εA : A →ₐ[R] R) (εB : B →ₐ[R] R) (d : ℕ)
@@ -281,7 +285,7 @@ theorem isUnit_iff_apply_ne_zero_of_ker_le_jacobson {K W : Type*} [Field K] [Com
     IsUnit x ↔ ε x ≠ 0 := by
   have : IsLocalHom (ε : W →+* K) :=
     (RingHom.isLocalHom_iff_ker_le_jacobson (g := (ε : W →+* K))
-      fun r ↦ ⟨algebraMap K W r, ε.commutes r⟩).mpr hε
+      (leftInverse_algebraMap ε).surjective).mpr hε
   rw [← isUnit_iff_ne_zero]
   exact (isUnit_map_iff (ε : W →+* K) x).symm
 

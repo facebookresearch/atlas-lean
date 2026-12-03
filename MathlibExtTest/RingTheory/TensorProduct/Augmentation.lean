@@ -37,6 +37,10 @@ section Generic
 variable {R A B : Type*} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
   (εA : A →ₐ[R] R) (εB : B →ₐ[R] R)
 
+example (r : R) : εA (algebraMap R A r) = r := AlgHom.leftInverse_algebraMap εA r
+
+example : Function.Surjective εA := (AlgHom.leftInverse_algebraMap εA).surjective
+
 example : (RingHom.ker εA).IsAugmentation R := AlgHom.isAugmentation_ker εA
 
 example (a : A) (b : B) : augmentRight (A := A) εB (a ⊗ₜ[R] b) = εB b • a :=
@@ -81,10 +85,15 @@ example {m n : ℕ} (hA : RingHom.ker εA ^ (m + 1) = ⊥) (hB : RingHom.ker εB
 example {d : ℕ} (h : RingHom.ker εB ^ d = ⊥) : RingHom.ker (augmentRight (A := A) εB) ^ d = ⊥ :=
   augmentRight_ker_pow_eq_bot εB h
 
-/-- The retraction lemma for ring maps over a semiring of scalars. -/
+/-- The ideal lemmas for ring maps over a semiring of scalars. -/
 example {S P Q : Type*} [Semiring S] [CommSemiring P] [CommSemiring Q] (εP : P →+* S)
-    (εQ : Q →+* S) (f : P →+* Q) (g : Q →+* P) (hf : εQ.comp f = εP) (hg : εP.comp g = εQ)
-    (hgf : g.comp f = RingHom.id P) (d : ℕ) :
+    (εQ : Q →+* S) (f : P →+* Q) (h : ∀ a, εQ (f a) = εP a) (d : ℕ) :
+    (RingHom.ker εP ^ d).map f ≤ RingHom.ker εQ ^ d :=
+  Ideal.map_ker_pow_le_ker_pow εP εQ f h d
+
+example {S P Q : Type*} [Semiring S] [CommSemiring P] [CommSemiring Q] (εP : P →+* S)
+    (εQ : Q →+* S) (f : P →+* Q) (g : Q →+* P) (hf : ∀ a, εQ (f a) = εP a)
+    (hg : ∀ b, εP (g b) = εQ b) (hgf : ∀ a, g (f a) = a) (d : ℕ) :
     (RingHom.ker εQ ^ d).comap f = RingHom.ker εP ^ d :=
   Ideal.comap_ker_pow_eq_of_retraction εP εQ f g hf hg hgf d
 
@@ -111,11 +120,13 @@ theorem eps_ne_zero : (DualNumber.eps : D) ≠ 0 := by
 
 example : (RingHom.ker εD).IsAugmentation ℚ := AlgHom.isAugmentation_ker εD
 
+example : εD (algebraMap ℚ D 3) = 3 := AlgHom.leftInverse_algebraMap εD 3
+
 /-- Doubling the dual coordinate preserves the augmentation, hence every power of its kernel. -/
-example : (RingHom.ker (εD : D →+* ℚ) ^ 2).map
-      ((TrivSqZeroExt.map ((2 : ℚ) • LinearMap.id : ℚ →ₗ[ℚ] ℚ) : D →ₐ[ℚ] D) : D →+* D) ≤
-    RingHom.ker (εD : D →+* ℚ) ^ 2 :=
-  Ideal.map_ker_pow_le_ker_pow _ _ _ (RingHom.ext fun x ↦ TrivSqZeroExt.fst_map _ x) 2
+example : (RingHom.ker εD ^ 2).map
+      (TrivSqZeroExt.map ((2 : ℚ) • LinearMap.id : ℚ →ₗ[ℚ] ℚ) : D →ₐ[ℚ] D) ≤
+    RingHom.ker εD ^ 2 :=
+  Ideal.map_ker_pow_le_ker_pow εD εD _ (fun x ↦ TrivSqZeroExt.fst_map _ x) 2
 
 example : augmentRight (A := D) εD (DualNumber.eps ⊗ₜ[ℚ] (TrivSqZeroExt.inl 3 + DualNumber.eps)) =
     (3 : ℚ) • DualNumber.eps := by

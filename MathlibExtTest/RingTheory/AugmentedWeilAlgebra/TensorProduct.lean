@@ -32,6 +32,9 @@ universe u v
 
 variable {𝕜 : Type v} [Field 𝕜] {A B C : AugmentedWeilAlgebra.{u} 𝕜}
 
+example (r : 𝕜) : ∃ a : A.carrier, A.augmentation a = r :=
+  (AlgHom.leftInverse_algebraMap A.augmentation).surjective r
+
 example : ((tensorProduct 𝕜 A B).carrier : Type (max u v)) = (A.carrier ⊗[𝕜] B.carrier) := rfl
 
 example (a : A.carrier) (b : B.carrier) :

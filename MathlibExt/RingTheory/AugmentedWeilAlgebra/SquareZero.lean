@@ -39,8 +39,7 @@ universe u v
 variable (𝕜 : Type v) [Field 𝕜]
 
 /-- The field `𝕜` as an augmented Weil algebra over itself: carrier `ULift.{u} 𝕜`, augmentation
-`ULift.algEquiv : ULift.{u} 𝕜 ≃ₐ[𝕜] 𝕜` (that is, `x ↦ x.down`) and order `0`; its augmentation
-ideal is `⊥`. -/
+`ULift.algEquiv : ULift.{u} 𝕜 ≃ₐ[𝕜] 𝕜` (that is, `x ↦ x.down`) and order `0`. -/
 def trivialScalar : AugmentedWeilAlgebra.{u} 𝕜 where
   carrier := CommAlgCat.of 𝕜 (ULift.{u} 𝕜)
   augmentation := ULift.algEquiv.toAlgHom
@@ -57,7 +56,7 @@ theorem trivialScalar_augmentation (x : (trivialScalar.{u} 𝕜).carrier) :
 
 /-- The trivial square-zero extension `𝕜 ⊕ 𝕜 ^ r` as an augmented Weil algebra: carrier
 `ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜))`, in which `(a, v) * (b, w) = (a * b, a • w + b • v)`,
-augmentation `z ↦ z.down.fst` and order `1`; the square of its augmentation ideal is `⊥`. -/
+augmentation `z ↦ z.down.fst` and order `1`. -/
 def finiteSquareZero (r : ℕ) : AugmentedWeilAlgebra.{u} 𝕜 where
   carrier := CommAlgCat.of 𝕜 (ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜)))
   augmentation := (TrivSqZeroExt.fstHom 𝕜 𝕜 (Fin r → 𝕜)).comp ULift.algEquiv.toAlgHom
@@ -161,9 +160,8 @@ theorem finiteSquareZeroZeroAlgEquiv_symm_apply (x : (trivialScalar.{u} 𝕜).ca
     ((finiteSquareZeroZeroAlgEquiv 𝕜).symm x).down = TrivSqZeroExt.inl x.down := rfl
 
 /-- The isomorphism `finiteSquareZero 𝕜 0 ≅ trivialScalar 𝕜` with forward algebra map
-`finiteSquareZeroZeroAlgEquiv 𝕜` and inverse algebra map its inverse; both preserve the
-augmentations. The chosen orders differ: `1` for `finiteSquareZero 𝕜 0` and `0` for
-`trivialScalar 𝕜`. -/
+`finiteSquareZeroZeroAlgEquiv 𝕜` and inverse algebra map `(finiteSquareZeroZeroAlgEquiv 𝕜).symm`.
+-/
 def finiteSquareZeroZeroIso : finiteSquareZero.{u} 𝕜 0 ≅ trivialScalar.{u} 𝕜 :=
   isoMk (finiteSquareZeroZeroAlgEquiv 𝕜) (by
     apply AlgHom.ext
