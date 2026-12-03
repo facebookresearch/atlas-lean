@@ -703,10 +703,10 @@ jobs:
           retention-days: 14
 
       # The nodes still to expand (docs/BLUEPRINT.md, Nodes still to expand), from the index the render wrote, with
-      # tasks.json's commit and date, so that `next_task.py --graph` can check that both come from one build
-      # (CONTRIBUTING.md, Picking a task). A failure leaves no graph-tasks.json, which only `--graph` needs.
+      # tasks.json's commit and date, so that the task picker's default/all and graph modes can check that both
+      # come from one build (CONTRIBUTING.md, Picking a task). This required input blocks publication on failure,
+      # leaving the last consistent tasks.json/graph-tasks.json pair live.
       - name: List the nodes still to expand
-        continue-on-error: true
         run: |
           set -euo pipefail
           jq --compact-output --slurpfile tasks build/tasks.json \
@@ -717,9 +717,14 @@ jobs:
                 nodes: [.nodes[] | select(.kind == "node" and .status == "not_ready")
                         | {node_id: .id, title: .title,
                            page: (if (.route | type) == "string" then .route | ltrimstr("../") else null end)}]}
-             | if any(.nodes[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not))
+             | if any(.nodes[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not)
+                                or (.node_id | test("[\\n\\r]")))
                   or (.nodes | map(.node_id) | unique | length) != (.nodes | length)
-               then error("the index marks a node to expand without an id, or one id twice") else . end' \
+               then error("the index marks a node to expand without an id, with a line break in its id (a `Nodes:` "
+                          + "claim line cannot spell it), or one id twice") else . end
+             | ($tasks[0].items | map({key: .node_id, value: true}) | from_entries) as $ready
+             | if any(.nodes[]; $ready[.node_id])
+               then error("a node is both a task and a node to expand") else . end' \
             site-src/dependencies/index.json > build/graph-tasks.json.part
           mv build/graph-tasks.json.part site-src/graph-tasks.json
 
