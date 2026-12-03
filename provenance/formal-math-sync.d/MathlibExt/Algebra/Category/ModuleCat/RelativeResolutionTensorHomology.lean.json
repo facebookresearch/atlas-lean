@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/RelativeResolutionTensorHomology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f54d518228f645ef9e2945e8f4d7d4dac7c2d93721a68cde2fd669c7a390e356",
+      "rationale": "Retain the current general relative-resolution tensor homology comparison and its computation on augmentation-compatible chain maps, with independent coefficient and resolution universes. Receive the actual published provider source at c519c5c, preserving the contracting splitting and kernel-preservation hypotheses. Historical source fields remain unchanged."
+    }
+  ]
+}

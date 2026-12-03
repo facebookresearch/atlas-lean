@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/PositiveTail.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "e0084d9dad708ffb460caece3b32f2d9a69c59e26d12f8c8aa1a95b84afeb55b",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d2563826afd320503af95463e64bad02f51205ee4aa7359dea410130e1b5b186"
+    }
+  ]
+}

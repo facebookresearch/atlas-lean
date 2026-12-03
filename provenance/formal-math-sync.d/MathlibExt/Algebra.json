@@ -671,13 +671,6 @@
       "rationale": "Specialize the canonical originalCoefficientTensorComplex and augmentedFlatComplexTensorAugmentation for a projective resolution. Reuse the native degree-zero formula and tensor-augmentation quasi-isomorphism; preserve every positive homology vanishing and original-carrier lift result with arbitrary coefficients and the original universes."
     },
     {
-      "path": "MathlibExt/Algebra/Category/ModuleCat/RelativeResolutionTensorHomology.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "fd45c8d7368058988f6843e3ec6f2c80c362d2e7f51a1c2952e438f20fb7f857",
-      "rationale": "Introduce the verified general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged."
-    },
-    {
       "path": "MathlibExt/Algebra/Category/ModuleCat/RingEquivTensor.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -1299,15 +1292,6 @@
       "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Correct punctuation and wrap the two reported long proof lines; all noncomment tokens, shift signs, indices and coherence maps remain unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e9d30e953a8951106543a9bbaf74202d23c9e1e9af24b812d473a90fa71ec8e4"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ChainComplex/PositiveTail.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "e0084d9dad708ffb460caece3b32f2d9a69c59e26d12f8c8aa1a95b84afeb55b",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "d2563826afd320503af95463e64bad02f51205ee4aa7359dea410130e1b5b186"
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/PositiveTailFunctor.lean",
