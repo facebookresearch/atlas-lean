@@ -15,9 +15,10 @@ public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Epstein
 # Continuation of the Eisenstein series of `Γ₀(N)` at the cusp `∞`
 
 For `N ≥ 1` and `z` in the upper half-plane, `ζ_N(2s) E_N(z, s)` extends to a meromorphic
-function of `s` whose only pole is a simple pole at `s = 1` of residue `π φ(N) / (2N²)`, and
-`2 π^{-s} Γ(s) ζ_N(2s) E_N(z, s) = N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Λ(Nz/d, s)` with
-`Λ(w, s) = Λ(w, 1 - s)` (`MetaMathlibExt.exists_eisensteinSeriesGamma0_continuation`).
+function `F` of `s` whose only pole is a simple pole at `s = 1` of residue `π φ(N) / (2N²)`; for
+`s` not a nonpositive integer, `2 π^{-s} Γ(s) F(s) = N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Λ(Nz/d, s)`; and
+for every `s`, `Λ(w, s) = Λ(w, 1 - s)`
+(`MetaMathlibExt.exists_eisensteinSeriesGamma0_continuation`).
 -/
 
 @[expose] public section
@@ -152,7 +153,7 @@ lemma completedEpsteinZeta'_of_pos {w : ℂ} (hw : 0 < w.im) (s : ℂ) :
   split_ifs
   rfl
 
--- Ogg's identity for the continuation:
+-- Ogg's identity for the continuation, for `s` not a nonpositive integer:
 -- `2 π^{-s} Γ(s) F(s) = N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Λ(Nz/d, s)`.
 lemma two_mul_cpow_mul_Gamma_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z : ℂ}
     (hz : 0 < z.im) {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(n : ℂ)) :
@@ -168,13 +169,14 @@ lemma two_mul_cpow_mul_Gamma_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < 
 /-- **Continuation of the Eisenstein series of `Γ₀(N)` at the cusp `∞`.** Let `N ≥ 1`, let `z` be
 in the upper half-plane, let `E_N(z, s)` be the Eisenstein series of `Γ₀(N)` at `∞`
 (`eisensteinSeriesGamma0 N z s`) and `ζ_N(s) = ∑_{(n, N) = 1} n^{-s}`, the `L`-series of the
-principal character modulo `N`, and let `Λ(w, s) = π^{-s} Γ(s) Z(w, s)` be the completed Epstein
-zeta function of `Q_w` (`completedEpsteinZeta`, extended by `0` off the upper half-plane as
-`completedEpsteinZeta'`). Then `ζ_N(2s) E_N(z, s)` extends to a function `F` of `s ∈ ℂ` that is
-analytic except at `s = 1`, where it has a simple pole of residue `π φ(N) / (2N²)`, with `φ`
-Euler's function; and away from the poles `0, -1, -2, …` of `Γ`,
-$$2\, \pi^{-s}\, \Gamma(s)\, F(s) = N^{-s} \sum_{d \mid N} \mu(d)\, d^{-s}\,
-  \Lambda(Nz/d, s), \qquad \Lambda(w, s) = \Lambda(w, 1 - s).$$
+principal character modulo `N`, and let `Λ(w, s)` be the completed Epstein zeta function of `Q_w`
+(`completedEpsteinZeta`, extended by `0` off the upper half-plane as `completedEpsteinZeta'`),
+equal to `π^{-s} Γ(s) Z(w, s)` for `s` away from the poles `0, -1, -2, …` of `Γ`. Then
+`ζ_N(2s) E_N(z, s)` extends to a function `F` of `s ∈ ℂ` that is analytic except at `s = 1`,
+where it has a simple pole of residue `π φ(N) / (2N²)`, with `φ` Euler's function; away from the
+poles `0, -1, -2, …` of `Γ`,
+$$2\, \pi^{-s}\, \Gamma(s)\, F(s) = N^{-s} \sum_{d \mid N} \mu(d)\, d^{-s}\, \Lambda(Nz/d, s);$$
+and for every `s`, `Λ(w, s) = Λ(w, 1 - s)`.
 
 `F(s) = ½ N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Z(Nz/d, s)`, which on `Re s > 1` is `ζ_N(2s) E_N(z, s)` by
 Ogg's identity (`two_mul_LSeries_one_mul_eisensteinSeriesGamma0`). Each `Z(w, ·)` is analytic

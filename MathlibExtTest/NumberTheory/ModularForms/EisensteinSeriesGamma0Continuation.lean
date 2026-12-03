@@ -16,4 +16,16 @@ namespace EisensteinSeriesGamma0ContinuationTest
 
 #check @MetaMathlibExt.exists_eisensteinSeriesGamma0_continuation
 
+-- Off the upper half-plane both primed functions take the value `0`.
+example (s : ℂ) : MetaMathlibExt.epsteinZeta' 0 s = 0 := by
+  simp [MetaMathlibExt.epsteinZeta']
+
+example (s : ℂ) : MetaMathlibExt.completedEpsteinZeta' 0 s = 0 := by
+  simp [MetaMathlibExt.completedEpsteinZeta']
+
+-- At level one the continuation is half the Epstein zeta function.
+example (z s : ℂ) :
+    MetaMathlibExt.eisensteinSeriesGamma0Cont 1 z s = 1 / 2 * MetaMathlibExt.epsteinZeta' z s := by
+  simp [MetaMathlibExt.eisensteinSeriesGamma0Cont]
+
 end EisensteinSeriesGamma0ContinuationTest
