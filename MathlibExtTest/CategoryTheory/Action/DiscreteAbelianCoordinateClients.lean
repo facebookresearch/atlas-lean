@@ -52,7 +52,7 @@ example : ((DiscreteAbelianAction.forget PUnit).map f).hom (3 : ℤ) = (6 : ℤ)
 
 example :
     DiscreteAbelianAction.homToAdd
-      ((GaloisUnits.restrictModules (ContinuousMonoidHom.id PUnit)).map f)
+      ((DiscreteAbelianAction.res (ContinuousMonoidHom.id PUnit)).map f)
       (3 : ℤ) = (6 : ℤ) := by
   rfl
 

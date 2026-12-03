@@ -88,8 +88,12 @@ example : c₁ℤ ≠ 0 := by
 example : (H1ZModRestrictIntAddEquiv 2 A).symm c₁ℤ = c₁ := by
   rw [← c₁_comparison, AddEquiv.symm_apply_apply]
 
-example : H1ZModRestrictIntLinearEquiv 2 A c₁ = c₁ℤ := by
-  rw [H1ZModRestrictIntLinearEquiv_apply]
+example :
+    let _ : Module (ZMod 2) (H1 Aℤ) :=
+      (H1ZModRestrictIntAddEquiv 2 A).symm.module (ZMod 2)
+    (((H1ZModRestrictIntAddEquiv 2 A).symm.linearEquiv (ZMod 2)).symm) c₁ =
+      c₁ℤ := by
+  change H1ZModRestrictIntAddEquiv 2 A c₁ = c₁ℤ
   exact c₁_comparison
 
 private def z₂ : cocycles₂ A :=
@@ -145,8 +149,12 @@ example : c₂ℤ ≠ 0 := by
 example : (H2ZModRestrictIntAddEquiv 2 A).symm c₂ℤ = c₂ := by
   rw [← c₂_comparison, AddEquiv.symm_apply_apply]
 
-example : H2ZModRestrictIntLinearEquiv 2 A c₂ = c₂ℤ := by
-  rw [H2ZModRestrictIntLinearEquiv_apply]
+example :
+    let _ : Module (ZMod 2) (H2 Aℤ) :=
+      (H2ZModRestrictIntAddEquiv 2 A).symm.module (ZMod 2)
+    (((H2ZModRestrictIntAddEquiv 2 A).symm.linearEquiv (ZMod 2)).symm) c₂ =
+      c₂ℤ := by
+  change H2ZModRestrictIntAddEquiv 2 A c₂ = c₂ℤ
   exact c₂_comparison
 
 private def χ : C₂ →* C₂ := MonoidHom.id C₂
@@ -175,7 +183,7 @@ example :
 
 example :
     (Rep.res (1 : C₂ →* C₂) (Rep.zmodRestrictInt 2 P)).ρ generator
-      ((zmodRestrictIntResIso 2 (1 : C₂ →* C₂) P).hom.hom p) 0 = 0 := by
+      ((Rep.zmodRestrictIntResIso 2 (1 : C₂ →* C₂) P).hom.hom p) 0 = 0 := by
   rfl
 
 private abbrev A₄ := Rep.trivial (ZMod 4) C₂ (ZMod 4)
@@ -184,8 +192,7 @@ example :
     (TensorProduct.lid (ZMod 4) (ZMod 4))
       ((Rep.zmodRestrictIntTensorIso 4 A₄ A₄).hom.hom
         ((1 : A₄) ⊗ₜ[ℤ] (3 : A₄))) = 3 := by
-  change (TensorProduct.lid (ZMod 4) (ZMod 4))
-    ((1 : ZMod 4) ⊗ₜ[ZMod 4] (3 : ZMod 4)) = 3
+  simp only [Rep.zmodRestrictIntTensorIso_hom_tmul]
   simp
 
 private abbrev A₀ := Rep.trivial (ZMod 0) C₂ (ZMod 0)
@@ -194,7 +201,31 @@ example :
     (TensorProduct.lid (ZMod 0) (ZMod 0))
       ((Rep.zmodRestrictIntTensorIso 0 A₀ A₀).hom.hom
         ((5 : A₀) ⊗ₜ[ℤ] (7 : A₀))) = 35 := by
+  simp only [Rep.zmodRestrictIntTensorIso_hom_tmul]
   change (5 : ZMod 0) * 7 = 35
   norm_num
+
+example : (Rep.zmodRestrictIntTensorIso 4 A₄ A₄).inv.hom
+    ((1 : A₄) ⊗ₜ[ZMod 4] (3 : A₄)) = (1 : A₄) ⊗ₜ[ℤ] (3 : A₄) := by
+  simp only [Rep.zmodRestrictIntTensorIso_inv_tmul]
+
+example : (Rep.cyclicPermutationTwoShortComplex χ A).f.hom (1 : A) 0 = 1 ∧
+    (Rep.cyclicPermutationTwoShortComplex χ A).f.hom (1 : A) 1 = 1 := by
+  constructor <;> rfl
+
+example : (Rep.cyclicPermutationTwoShortComplex χ A).g.hom p = (1 : A) := by
+  rw [Rep.cyclicPermutationTwoShortComplex_g, Rep.cyclicPermutationAugmentation_apply]
+  calc
+    (∑ i : ZMod 2, p i) = ∑ i : Fin 2, p (ZMod.finEquiv 2 i) :=
+      (Equiv.sum_comp (ZMod.finEquiv 2).toEquiv p).symm
+    _ = 1 := by
+      rw [Fin.sum_univ_two]
+      rfl
+
+example : (Rep.cyclicPermutationShapiroIso 2 χ χ_surjective A 0).hom =
+    groupCohomology.map (MonoidHom.id C₂)
+      (Rep.cyclicPermutationCoinducedIso 2 χ χ_surjective A).hom 0 ≫
+      (groupCohomology.coindIso (Rep.res χ.ker.subtype A) 0).hom := by
+  exact Rep.cyclicPermutationShapiroIso_hom 2 χ χ_surjective A 0
 
 end ZModRestrictionNonzeroClients

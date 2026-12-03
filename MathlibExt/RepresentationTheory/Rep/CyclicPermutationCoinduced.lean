@@ -102,7 +102,7 @@ noncomputable def cyclicPermutationCoinducedLinearEquiv
       (A.ρ s (p (Multiplicative.toAdd (chi s)))) = p i
     rw [cyclicCharacterLift_spec]
     change A.ρ s⁻¹ (A.ρ s (p i)) = p i
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     simp
   right_inv F := by
     apply Subtype.ext
@@ -120,7 +120,7 @@ noncomputable def cyclicPermutationCoinducedLinearEquiv
     have hF := F.2 h s
     change F.1 ((h : G) * s) = A.ρ h (F.1 s) at hF
     change A.ρ g (A.ρ s⁻¹ (F.1 s)) = F.1 g
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     change A.ρ (g * s⁻¹) (F.1 s) = F.1 g
     rw [← show (h : G) = g * s⁻¹ from rfl, ← hF, hgs]
 
@@ -182,7 +182,7 @@ noncomputable def cyclicPermutationCoinducedIso
             Multiplicative.toAdd (chi x)))) =
         A.ρ (g * x)
           (p (Multiplicative.toAdd (chi (g * x))))
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       rw [map_mul chi]
       rfl))
 
@@ -258,14 +258,8 @@ noncomputable def cyclicPermutationCoinducedCohomologyIso
       groupCohomology
         (Rep.coind chi.ker.subtype
           (Rep.res chi.ker.subtype A)) n :=
-  groupCohomology.mapIso (MulEquiv.refl G)
-    (Rep.cyclicPermutationCoinducedLinearEquiv ell chi hsurj A)
-    (fun g => by
-      apply LinearMap.ext
-      intro p
-      exact Rep.hom_comm_apply
-        (Rep.cyclicPermutationCoinducedIso ell chi hsurj A).hom g p)
-    n
+  (groupCohomology.functor k G n).mapIso
+    (Rep.cyclicPermutationCoinducedIso ell chi hsurj A)
 
 @[simp]
 theorem cyclicPermutationCoinducedCohomologyIso_hom

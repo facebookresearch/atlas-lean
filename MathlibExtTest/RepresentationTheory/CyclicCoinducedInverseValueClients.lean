@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RepresentationTheory.Rep.CyclicPermutationCoinduced
+public meta import Mathlib.Tactic.NormNum
 
 /-!
 # Inverse coinduction with a nontrivial kernel and coefficient action
@@ -87,3 +88,50 @@ example : (Rep.cyclicPermutationCoinducedIso 2 χ χ_surjective A).inv.hom F 1 1
   simp [values, lift_character]
 
 end CyclicCoinducedInverseValueClients
+
+namespace CyclicCoinducedOrderThreeClients
+
+private abbrev C₃ := Multiplicative (ZMod 3)
+private abbrev G := C₃ × C₃
+private def χ : G →* C₃ := MonoidHom.fst C₃ C₃
+private theorem χ_surjective : Function.Surjective χ := fun g => ⟨(g, 1), rfl⟩
+private abbrev A := Rep.cyclicPermutation 3 χ (Rep.trivial ℤ G ℤ)
+
+private def v (i : ZMod 3) : ℤ := if i = 0 then 10 else if i = 1 then 20 else 30
+
+private def F : Rep.coind χ.ker.subtype (Rep.res χ.ker.subtype A) :=
+  ⟨fun _ => v, by
+    intro h g
+    funext i
+    have hh : χ (h : G) = 1 := h.property
+    change v i = v (i + (χ (h : G)).toAdd)
+    rw [hh]
+    change v i = v (i + 0)
+    rw [add_zero]⟩
+
+private def lift : G := Rep.cyclicCharacterLift χ χ_surjective (1 : ZMod 3)
+private theorem lift_character : χ lift = Multiplicative.ofAdd (1 : ZMod 3) :=
+  Rep.cyclicCharacterLift_spec χ χ_surjective 1
+
+private theorem inverse_character : (χ lift⁻¹).toAdd = (2 : ZMod 3) := by
+  rw [map_inv, lift_character]
+  rfl
+
+-- Positive translation would give twenty, and omitting the action would give ten.
+example :
+    (Rep.cyclicPermutationCoinducedLinearEquiv 3 χ χ_surjective A).symm F 1 0 =
+      (30 : ℤ) := by
+  rw [Rep.cyclicPermutationCoinducedLinearEquiv_symm_apply]
+  change v (0 + (χ lift⁻¹).toAdd) = 30
+  rw [inverse_character]
+  norm_num [v]
+
+example : (Rep.cyclicPermutationCoinducedIso 3 χ χ_surjective A).inv.hom F 1 1 =
+    (10 : ℤ) := by
+  rw [Rep.cyclicPermutationCoinducedIso_inv_apply]
+  change v (1 + (χ lift⁻¹).toAdd) = 10
+  rw [inverse_character]
+  change v 0 = 10
+  simp [v]
+
+end CyclicCoinducedOrderThreeClients
