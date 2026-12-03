@@ -197,7 +197,21 @@ def line (p v : F) : ℝ → TangentBundle 𝓘(ℝ, F) F := fun t ↦ ⟨p + t 
 lemma hasDerivAt_line (p v : F) (t : ℝ) : HasDerivAt (fun r : ℝ ↦ p + r • v) v t := by
   simpa using ((hasDerivAt_id t).smul_const v).const_add p
 
-/-- Straight lines are geodesics of Minkowski space, on every parameter set. -/
+-- On a singleton neither within-derivative condition constrains even an arbitrary `u`.
+private example (u : ℝ → TangentBundle 𝓘(ℝ, F) F) (t : ℝ) :
+    minkowski.IsGeodesicVelocityCurveOn u {t} := by
+  have hi : ¬ AccPt t (𝓟 ({t} : Set ℝ)) := by
+    rw [accPt_iff_clusterPt, inf_principal]
+    simp [ClusterPt]
+  constructor
+  · rintro s (hs : s = t)
+    subst s
+    exact hasMFDerivWithinAt_iff_hasFDerivWithinAt.mpr (.of_not_accPt hi)
+  · rintro s (hs : s = t) W _
+    subst s
+    exact hasDerivWithinAt_iff_hasFDerivWithinAt.mpr (.of_not_accPt hi)
+
+/-- Straight lines satisfy the weak geodesic velocity conditions on every parameter set. -/
 theorem isGeodesicVelocityCurveOn_line (p v : F) (s : Set ℝ) :
     minkowski.IsGeodesicVelocityCurveOn (line p v) s where
   hasMFDerivWithinAt_proj t _ := by
