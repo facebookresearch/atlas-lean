@@ -464,8 +464,8 @@ private theorem sum_sgn_mem [Fintype ι] [Fintype κ] [Fintype α] (v : Interval
   rw [Edge.sum_eq, hI, hR, hA]
   ring
 
-/-- **Balance (1) as Eq. (3).** Balance outside `T` says that `μ(e_I(v)) - μ(e_R(v)) -
-∑_{a ∈ E_A(v)} μ(a) = 0` at every `v ∉ T`, as an integer equation. -/
+/-- **Copy-number balance as linear equations.** Balance (1) outside `T` is the constraint Eq. (3):
+`μ(e_I(v)) - μ(e_R(v)) - ∑_{a ∈ E_A(v)} μ(a) = 0` at every `v ∉ T`, as an integer equation. -/
 theorem balanced_iff_sub_eq_zero [Fintype κ] [Fintype α]
     {T : Set (IntervalEnd ι)} : G.Balanced T μ ↔ ∀ v ∉ T,
       (μ (.interval v.interval) : ℤ) -
@@ -1164,10 +1164,11 @@ theorem reachable_oneChromosome (x : IntervalEnd (Fin (m + 1))) :
   reachable_of_isAlternatingEulerianTour _ isAlternatingEulerianTour_referenceTour
     (e := .interval x.interval) Nat.one_pos (by cases x <;> simp)
 
-/-- **Theorem 1 (Oesper et al.).** For a one-chromosome interval-adjacency graph with `n = m + 1`
-intervals, telomeric vertices `T = {s_1, t_n}` and any variant edges, there is a multiplicity
-`μ : E → ℕ` satisfying the copy-number balance conditions (1) if and only if there is a multigraph
-`G_μ` with an alternating Eulerian tour beginning at `s_1` and ending at `t_n`. The source assumes
+/-- **Copy-number balance and alternating Eulerian tours, one chromosome.** This is Theorem 1 of
+the source: for a one-chromosome interval-adjacency graph with `n = m + 1` intervals, telomeric
+vertices `T = {s_1, t_n}` and any variant edges, there is a multiplicity `μ : E → ℕ` satisfying the
+copy-number balance conditions (1) if and only if there is a multigraph `G_μ` with an alternating
+Eulerian tour beginning at `s_1` and ending at `t_n`. The source assumes
 `G` connected; a one-chromosome graph always is (`reachable_oneChromosome`). Both sides always
 hold, witnessed by the reference genome (`isAlternatingEulerianTour_referenceTour`); for a fixed
 `μ`, a tour forces balance (`balanced_of_isAlternatingEulerianTour`) but balance does not give a
@@ -1224,13 +1225,14 @@ theorem interval_last_eq_one_of_isAlternatingEulerianTour [Finite α]
 
 end OneChromosome
 
-/-- **Theorem 2 (Oesper et al.).** For an interval-adjacency graph `G` of several chromosomes with
-any set `T` of telomeric vertices (including telomeres other than the reference chromosome ends),
-there is a multiplicity `μ : E → ℕ` satisfying the copy-number balance conditions (1) at every
-`v ∉ T` if and only if there is a multigraph `G_μ` with a set of edge-disjoint telomeric trails
-whose union is the edge multiset of `G_μ`. Both sides always hold (`μ = 0` and no trails); for a
-fixed `μ`, such trails force balance (`balanced_of_isTelomericDecomposition`) but balance does not
-give them (`not_isTelomericDecomposition_cycle`).
+/-- **Copy-number balance and telomeric trail decompositions.** This is Theorem 2 of the source: for
+an interval-adjacency graph `G` of several chromosomes with any set `T` of telomeric vertices
+(including telomeres other than the reference chromosome ends), there is a multiplicity
+`μ : E → ℕ` satisfying the copy-number balance conditions (1) at every `v ∉ T` if and only if there
+is a multigraph `G_μ` with a set of edge-disjoint telomeric trails whose union is the edge multiset
+of `G_μ`. Both sides always hold (`μ = 0` and no trails); for a fixed `μ`, such trails force
+balance (`balanced_of_isTelomericDecomposition`) but balance does not give them
+(`not_isTelomericDecomposition_cycle`).
 
 Source: L. Oesper, A. Ritz, S. J. Aerni, R. Drebin, B. J. Raphael, Reconstructing cancer genomes
 from paired-end sequencing data, BMC Bioinformatics 13 (Suppl 6), S10 (2012), Theorem 2;
@@ -1357,9 +1359,9 @@ negative log-likelihood up to a constant exactly where `ρ x > 0` or `r = 0`
 (`neg_log_poissonProbMeasure_real_singleton`). -/
 noncomputable def poissonTerm (ρ r x : ℝ) : ℝ := ρ * x - r * Real.log (ρ * x)
 
-/-- **Objective (2).** The negative Poisson log-likelihood, constant terms removed, of the
-interval multiplicities `x j` (`μ_j = μ(e_I(j))` for integer multiplicities):
-`∑_j (ρ_j x_j - r_j log(ρ_j x_j))`.
+/-- **Poisson negative log-likelihood of interval multiplicities.** Objective Eq. (2): the
+negative Poisson log-likelihood, constant terms removed, of the interval multiplicities `x j`
+(`μ_j = μ(e_I(j))` for integer multiplicities): `∑_j (ρ_j x_j - r_j log(ρ_j x_j))`.
 
 Source: L. Oesper, A. Ritz, S. J. Aerni, R. Drebin, B. J. Raphael, Reconstructing cancer genomes
 from paired-end sequencing data, BMC Bioinformatics 13 (Suppl 6), S10 (2012), Eq. (2);
@@ -1433,8 +1435,9 @@ theorem strictConvexOn_poissonTerm {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r) :
     rw [← add_mul, hab, one_mul]
   nlinarith [mul_lt_mul_of_pos_left hlog hr]
 
-/-- **Objective (2) is convex** on the multiplicities `x` with every `x_j > 0`: it is a sum of
-convex functions of one coordinate each (separable convex). -/
+/-- **Convexity of the Poisson objective.** Objective Eq. (2) is convex on the multiplicities `x`
+with every `x_j > 0`: it is a sum of convex functions of one coordinate each (separable
+convex). -/
 theorem convexOn_negLogLikelihood {ι : Type*} [Fintype ι] (ρ : ι → ℝ≥0) (r : ι → ℕ) :
     ConvexOn ℝ {x : ι → ℝ | ∀ j, 0 < x j} (negLogLikelihood ρ r) := by
   have hset : {x : ι → ℝ | ∀ j, 0 < x j} = Set.univ.pi fun _ => Set.Ioi 0 := by
