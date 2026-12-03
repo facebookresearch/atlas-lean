@@ -15,7 +15,8 @@ import Mathlib.Tactic.NormNum
 /-! Tests for the generative mutual exclusivity model: row probabilities that add up to one, the
 marginal row likelihood of a concrete row, an explicit error-free maximum likelihood estimate
 compared with a suboptimal parameter pair, a witness of the unattained impurity supremum, the
-independence-model estimates, and the sign of Vuong's statistic. -/
+independence-model estimates, the sign of Vuong's statistic, and the row counts and test
+statistic of a two-gene data matrix. -/
 
 @[expose] public section
 
@@ -64,7 +65,8 @@ example : rowCountLikelihood (3 / 10) (1 / 5) 0 0 4 0 = 7 / 10 := by
   rw [rowCountLikelihood_errorFree_zero]
   norm_num
 
-/-- Error-free normalization for two genes, `C(2,1) (1/2) + C(2,2) δ = 1 - δ + δ`. -/
+/-- Error-free normalization for two genes, `C(2,1) (1/2) (1 - δ) + C(2,2) δ = (1 - δ) + δ = 1`,
+here with `δ = 1/3`. -/
 example : ∑ k ∈ Icc 1 2, ((2 : ℕ).choose k : ℝ) * ((k / 2) * (1 / 3 : ℝ) ^ (k - 1) *
     (1 - 1 / 3) ^ (2 - k)) = 1 := by
   rw [show Icc 1 2 = {1, 2} by decide]
@@ -154,6 +156,11 @@ private theorem freq_zero : alterationFrequency data 0 = 2 := by decide
 
 private theorem freq_one : alterationFrequency data 1 = 1 := by decide
 
+/-- The row counts of `data`: no empty row, one row with one 1 and one row with two 1s. -/
+private theorem rowCounts_data :
+    rowCounts data 0 = 0 ∧ rowCounts data 1 = 1 ∧ rowCounts data 2 = 1 := by
+  decide
+
 example : indepMLE data 0 = 1 ∧ indepMLE data 1 = 1 / 2 := by
   refine ⟨?_, ?_⟩ <;> norm_num [indepMLE, freq_zero, freq_one]
 
@@ -197,5 +204,55 @@ example : vuongStatistic ![(-1 : ℝ), -3] 4 4 < 0 := by
 fewer parameters. -/
 example : vuongStatistic ![(1 : ℝ), 3] 4 6 = 4 / √2 + Real.log 2 := by
   norm_num [vuongStatistic, stdDev_one_three, Fin.sum_univ_two]
+
+/-- The error-free estimates of `data` are `γ̂ = 1` and `δ̂ = 1/2`. -/
+example : coverageMLE 2 (rowCounts data) = 1 ∧ impurityMLE 2 (rowCounts data) = 1 / 2 := by
+  obtain ⟨h0, h1, h2⟩ := rowCounts_data
+  have hI : Icc 1 2 = {1, 2} := by decide
+  constructor
+  · norm_num [coverageMLE, hI, sum_range_succ, h0, h1, h2]
+  · norm_num [impurityMLE, hI, h1, h2]
+
+/-- The test statistic of `data` at the error-free estimates `(γ, δ, α, β) = (1, 1/2, 0, 0)` and
+the independence estimates `q̂ = (1, 1/2)`. The rows have probabilities `p₁ = 1/4` and
+`p₂ = 1/2` under the first model and `1/2`, `1/2` under the second, so the log-likelihood ratios
+are `(-log 2, 0)`, with standard deviation `log 2 / 2`, and
+`V = -log 2 / (√2 (log 2 / 2)) - (log 2 / 2) (4 - 2) = -√2 - log 2`. -/
+example : meTestStatistic 1 (1 / 2) 0 0 (indepMLE data) data = -√2 - Real.log 2 := by
+  have q0 : indepMLE data 0 = 1 := by norm_num [indepMLE, freq_zero]
+  have q1 : indepMLE data 1 = 1 / 2 := by norm_num [indepMLE, freq_one]
+  have p0 : rowLikelihood 1 (1 / 2) 0 0 (data 0) = (1 / 2) ^ 2 := by
+    rw [rowLikelihood_eq_rowCountLikelihood (by norm_num),
+      show alterationCount (data 0) = 1 by decide]
+    norm_num [rowCountLikelihood, nonExclusiveObservedProb]
+  have p1 : rowLikelihood 1 (1 / 2) 0 0 (data 1) = 1 / 2 := by
+    rw [rowLikelihood_eq_rowCountLikelihood (by norm_num),
+      show alterationCount (data 1) = 2 by decide]
+    norm_num [rowCountLikelihood, nonExclusiveObservedProb]
+  have i0 : indepRowLikelihood (indepMLE data) (data 0) = 1 / 2 := by
+    rw [indepRowLikelihood, Fin.prod_univ_two, q0, q1]
+    norm_num [data]
+  have i1 : indepRowLikelihood (indepMLE data) (data 1) = 1 / 2 := by
+    rw [indepRowLikelihood, Fin.prod_univ_two, q0, q1]
+    norm_num [data]
+  have h0 : logLikelihoodRatio 1 (1 / 2) 0 0 (indepMLE data) (data 0) = -Real.log 2 := by
+    rw [logLikelihoodRatio, p0, i0, Real.log_pow, one_div, Real.log_inv]
+    push_cast
+    ring
+  have h1 : logLikelihoodRatio 1 (1 / 2) 0 0 (indepMLE data) (data 1) = 0 := by
+    rw [logLikelihoodRatio, p1, i1, sub_self]
+  have hL : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hσ : stdDev (fun i => logLikelihoodRatio 1 (1 / 2) 0 0 (indepMLE data) (data i)) =
+      Real.log 2 / 2 := by
+    conv_rhs => rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ Real.log 2 / 2)]
+    simp only [stdDev, Fin.sum_univ_two, h0, h1, Nat.cast_ofNat]
+    congr 1
+    ring
+  have hdiv : -Real.log 2 / (√2 * (Real.log 2 / 2)) = -√2 := by
+    rw [div_eq_iff (by positivity)]
+    linear_combination (Real.log 2 / 2) * Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  simp only [meTestStatistic, vuongStatistic, hσ, Fin.sum_univ_two, h0, h1, add_zero,
+    Nat.cast_ofNat, hdiv]
+  ring
 
 end DomainsTest.Biology.CancerGenomics.MutualExclusivity
