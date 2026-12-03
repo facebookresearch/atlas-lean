@@ -44,15 +44,18 @@ def CompleteEdge.upper {n : ℕ} (e : CompleteEdge n) : Fin n := e.1.2
 def CompleteEdge.endpointSet {n : ℕ} (e : CompleteEdge n) : Finset (Fin n) :=
   {e.lower, e.upper}
 
+/-- A pair of distinct vertices determines its canonically ordered edge. -/
 def CompleteEdge.ofDistinct {n : ℕ} (u v : Fin n) (huv : u ≠ v) : CompleteEdge n :=
   if h : u < v then
     ⟨(u, v), h⟩
   else
     ⟨(v, u), lt_of_le_of_ne (le_of_not_gt h) huv.symm⟩
 
+/-- Incidence between a vertex and an edge of the complete graph. -/
 def CompleteEdge.Incident {n : ℕ} (v : Fin n) (e : CompleteEdge n) : Prop :=
   v = e.lower ∨ v = e.upper
 
+/-- Two edges are adjacent when they have a common endpoint. -/
 def CompleteEdge.Adjacent {n : ℕ} (e f : CompleteEdge n) : Prop :=
   ∃ v : Fin n, e.Incident v ∧ f.Incident v
 

@@ -31,8 +31,7 @@ namespace MathlibExt.Analysis.ErdosProblem119Wanted
 `ErdosProblems/119.lean` (`theorem erdos_119.parts.i/ii/iii`) and checked
 against erdosproblems.com/119. `Complex`, `EReal.limsup`, and `Real.rpow`
 are Mathlib's. All three `answer(True)` wrappers are elaborated to the
-direct claims. Status: resolved true (all parts; Wagner, Beck, GPT
-5.6/Korsky). -/
+direct claims. Status: resolved true (parts i-ii: Wagner, Beck; part iii: claimed, unrefereed, GPT-5.6/Korsky). -/
 
 /-- The degree-`n` unitary polynomial for the sequence `z`. -/
 noncomputable def p (z : ℕ → ℂ) (n : ℕ) : ℂ → ℂ :=
@@ -53,9 +52,9 @@ def conjecture : Prop :=
       ∑ k ∈ range n, M z k > n ^ (1 + c))
 
 /--
-Claimed to hold (unrefereed): All three conjuncts hold. (i) Wagner 1980: limsup M_n=inf. (ii) Beck 1991:
+Parts i-ii hold as published; part iii is claimed (unrefereed). (i) Wagner 1980: limsup M_n=inf. (ii) Beck 1991:
 max_{n<=N} M_n > N^c, which forces M_n > n^c for infinitely many n. (iii) Korsky (with GPT-5.6
-Pro) proved sum_{k<=N} M_k >> N^{5/4}/sqrt(log N) (later N^{3/2}); erdosproblems.com marks the
+Pro) claimed to prove sum_{k<=N} M_k >> N^{5/4}/sqrt(log N) (later N^{3/2}); erdosproblems.com marks the
 proof accepted as correct and upstream FormalConjectures marks all three parts solved with Lean
 proofs. Statement is identical to upstream (0-indexed, sum over range n, harmless). Part (iii)
 evidence is a site-accepted proof plus a third-party Lean proof, not a refereed paper. This

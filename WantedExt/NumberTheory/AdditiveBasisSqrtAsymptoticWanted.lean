@@ -52,6 +52,7 @@ noncomputable def optimalSize (n : ℕ) : ℕ :=
   @Nat.find (fun k => ∃ A : Finset ℕ, A.card = k ∧ IsAdditiveBasis A n)
     (fun _ => Classical.propDecidable _) (basisNonempty n)
 
+/-- [EP-791] Optimal sizes are asymptotic to 2√n. -/
 def conjecture : Prop :=
   Filter.Tendsto (fun n => (optimalSize n : ℝ) / (2 * Real.sqrt n))
     Filter.atTop (nhds 1)

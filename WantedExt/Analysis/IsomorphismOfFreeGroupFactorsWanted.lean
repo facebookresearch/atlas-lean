@@ -50,12 +50,6 @@ def reindexL2 {ι : Type*} (e : ι ≃ ι) :
     congr 1
     simpa using e.tsum_eq (fun i ↦ ‖f i‖ ^ (2 : ℝ≥0∞).toReal)
 
-@[simp]
-theorem reindexL2_symm {ι : Type*} (e : ι ≃ ι) :
-    (reindexL2 e).symm = reindexL2 e.symm := by
-  ext f i
-  rfl
-
 /-- The Hilbert space of square-summable complex functions indexed by `G`. -/
 abbrev GroupL2 (G : Type*) := lp (fun _ : G ↦ ℂ) 2
 
@@ -78,12 +72,6 @@ def leftRegularRepresentation (G : Type*) [Group G] :
     ext ξ h
     simp [leftRegularOperator_apply, mul_assoc]
 
-@[simp]
-theorem star_leftRegularOperator (G : Type*) [Group G] (g : G) :
-    star (leftRegularOperator G g) = leftRegularOperator G g⁻¹ := by
-  rw [leftRegularOperator, LinearIsometryEquiv.star_eq_symm, reindexL2_symm]
-  simp [leftRegularOperator]
-
 /-- The free group of rank `n`, represented as the free group on `Fin n`. -/
 abbrev RankFreeGroup (n : ℕ) := FreeGroup (Fin n)
 
@@ -104,6 +92,7 @@ def freeGroupVonNeumannAlgebra (n : ℕ) :
 /-- The type of elements of the free-group von Neumann factor `λ(Fₙ)'`. -/
 abbrev FreeGroupFactor (n : ℕ) := (freeGroupVonNeumannAlgebra n).toStarSubalgebra
 
+/-- The compression `P A P` of a star algebra by a projection `P`, with `P` as its unit. -/
 abbrev Compression {A : Type*} [Semiring A] [Star A] {P : A} (hP : IsStarProjection P) : Type _ :=
   hP.isIdempotentElem.Corner
 
@@ -159,6 +148,7 @@ instance compressionStarModule {R A : Type*} [CommSemiring R] [StarRing R]
     exact star_smul c x.1
 
 @[simp]
+/-- The positive answer to the distinct finite-rank free-group-factor isomorphism question. -/
 def PairwiseFiniteRankIsomorphic : Prop :=
   ∀ n m : ℕ, 1 < n → 1 < m → n ≠ m →
     Nonempty (FreeGroupFactor n ≃⋆ₐ[ℂ] FreeGroupFactor m)

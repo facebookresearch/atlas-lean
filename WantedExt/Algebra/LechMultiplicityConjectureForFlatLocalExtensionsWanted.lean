@@ -24,12 +24,7 @@ noncomputable def localKrullDimension (R : Type*) [CommRing R]
     [IsLocalRing R] : ℕ :=
   (IsLocalRing.maximalIdeal R).height.toNat
 
-/-- The natural-number dimension recovers the extended height of the maximal ideal. -/
-theorem localKrullDimension_coe_enat (R : Type*) [CommRing R] [IsNoetherianRing R]
-    [IsLocalRing R] :
-    (localKrullDimension R : ℕ∞) = (IsLocalRing.maximalIdeal R).height := by
-  exact ENat.natCast_toNat (Ideal.height_ne_top (IsLocalRing.maximalIdeal.isMaximal R).ne_top)
-
+/-- Hilbert--Samuel multiplicity at the maximal ideal, in its standard asymptotic form. -/
 noncomputable def hilbertSamuelMultiplicity (R : Type*) [CommRing R]
     [IsLocalRing R] : ℝ≥0∞ :=
   limsup (fun n : ℕ =>
@@ -37,6 +32,7 @@ noncomputable def hilbertSamuelMultiplicity (R : Type*) [CommRing R]
       (Module.length R (R ⧸ (IsLocalRing.maximalIdeal R) ^ n) : ℝ≥0∞) /
         (n : ℝ≥0∞) ^ localKrullDimension R) atTop
 
+/-- Lech's conjectured inequality for every flat local extension of Noetherian local rings. -/
 def statement : Prop :=
   ∀ (R S : Type*) [CommRing R] [CommRing S]
       [IsNoetherianRing R] [IsNoetherianRing S]

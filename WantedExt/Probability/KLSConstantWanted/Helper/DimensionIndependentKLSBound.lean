@@ -28,6 +28,7 @@ abbrev Ambient (d : ℕ) := EuclideanSpace ℝ (Fin d)
 noncomputable def densityMeasure {d : ℕ} (p : Ambient d → ℝ) : Measure (Ambient d) :=
   Measure.withDensity volume (fun x => ENNReal.ofReal (p x))
 
+/-- `p` is measurable and nonnegative, and its density measure has total mass `1`. -/
 def IsProbabilityDensity {d : ℕ} (p : Ambient d → ℝ) : Prop :=
   Measurable p ∧ (∀ x, 0 ≤ p x) ∧ densityMeasure p univ = 1
 
@@ -60,6 +61,7 @@ noncomputable def covarianceOperator {d : ℕ} (p : Ambient d → ℝ) :
 noncomputable def covarianceOperatorNorm {d : ℕ} (p : Ambient d → ℝ) : ℝ :=
   ‖covarianceOperator p‖
 
+/-- `p` is isotropic: its mean is `0` and its covariance matrix is the identity. -/
 def IsIsotropic {d : ℕ} (p : Ambient d → ℝ) : Prop :=
   mean p = 0 ∧ covarianceMatrix p = 1
 

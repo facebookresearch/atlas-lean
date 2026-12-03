@@ -29,6 +29,8 @@ abbrev Point (n : ℕ) := EuclideanSpace ℝ (Fin n)
 def IsKakeya {n : ℕ} (S : Set (Point n)) : Prop :=
   ∀ v : Point n, ‖v‖ = 1 → ∃ a : Point n, affineSegment ℝ a (a + v) ⊆ S
 
+/-- Every compact Kakeya set in Euclidean dimension at least four has full Hausdorff
+dimension. -/
 def conjecture : Prop :=
   ∀ n : ℕ, 4 ≤ n → ∀ S : Set (Point n),
     IsCompact S → IsKakeya S → dimH S = n

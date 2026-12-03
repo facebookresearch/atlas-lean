@@ -22,8 +22,8 @@ namespace MathlibExt.Combinatorics.ErdosProblem193Wanted
 /-! Source record `UM-00001985-Q001`, checked against erdosproblems.com/193.
 
 Erdős Problem 193 (Gerver–Ramsey: every infinite-range finite-step `ℤ³`-walk
-contains three distinct collinear points) was DISPROVED in September 2026:
-Cambie and Kalviainen constructed an infinite small-step `ℤ³`-walk with no
+contains three distinct collinear points) was reported disproved in September 2026:
+Cambie and Kalviainen claim to have constructed an infinite small-step `ℤ³`-walk with no
 collinear triple ("An infinite small-step ℤ³-walk with no collinear triple",
 arXiv:2609.01766). The definition below records the historical statement. -/
 /-- Three points p,q,r in Z^3 are collinear iff q-p and r-p are linearly
@@ -31,7 +31,7 @@ dependent, i.e. all 2x2 minors of the matrix with rows q-p and r-p vanish. -/
 def CollinearInt (p q r : Fin 3 → ℤ) : Prop :=
   ∀ i j : Fin 3, (q i - p i) * (r j - p j) = (q j - p j) * (r i - p i)
 
-/-- Historical statement of Erdős Problem 193, now known to be false. -/
+/-- Historical statement of Erdős Problem 193, reported to be false (unrefereed). -/
 def conjecture : Prop :=
   ∀ (S : Finset (Fin 3 → ℤ)) (a : ℕ → Fin 3 → ℤ),
     Set.Infinite (Set.range a) →
@@ -43,11 +43,11 @@ def conjecture : Prop :=
 -- Carried source audit `UM-00001985-Q001` (see the Moved/ record).
 
 /--
-Claimed not to hold (unrefereed): Claimed refuted (unrefereed). Cambie-Kalviainen construct a walk in Z^3 with 16 fixed step vectors
+Claimed not to hold (unrefereed): Cambie-Kalviainen's preprint constructs a walk in Z^3 with 16 fixed step vectors
 (z-steps 1..7, so every vertex is distinct and the range is infinite) and no three collinear
 vertices; their public Lean file proves exactly that statement (sorry-free text, not compiled
 here). Our encoding (finite S, infinite range, distinct indices and points, collinearity via
-vanishing 2x2 minors of q-p, r-p) is matched by that witness, so the target is false.
+vanishing 2x2 minors of q-p, r-p) is matched by that witness, so the target is claimed to be false.
 erdosproblems.com and upstream FormalConjectures both record the negative answer. This records
 external mathematics; no external Lean proof was replayed or imported by this migration. Source:
 S. Cambie, E. Kalviainen, An infinite small-step Z^3-walk with no collinear triple,

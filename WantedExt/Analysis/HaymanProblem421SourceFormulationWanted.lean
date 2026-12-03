@@ -79,55 +79,10 @@ def UniformFourthMomentBound (A : ℝ) : Prop :=
   ∀ n : ℕ, 0 < n → ∀ a : Fin (n + 1) → ℝ, IsSignSequence n a →
     normalizedFourthMoment n a ≥ (n : ℝ) ^ 2 * (1 + A)
 
-private theorem autocorrelation_at_last_lag
-    (n : ℕ) (a : Fin (n + 1) → ℝ) :
-    autocorrelation n n a =
-      a ⟨n, Nat.lt_succ_self n⟩ * a ⟨0, Nat.zero_lt_succ n⟩ := by
-  let last : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
-  have hfilter :
-      Finset.univ.filter (fun j : Fin (n + 1) => n ≤ j.val) = {last} := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro hj
-      apply Fin.ext
-      dsimp [last]
-      omega
-    · intro hj
-      subst j
-      exact Nat.le_refl n
-  rw [autocorrelation, hfilter]
-  simp [last]
-
-/-- For a nontrivial sign sequence, the autocorrelation energy is at least one. -/
-theorem one_le_autocorrelationEnergy
-    (n : ℕ) (hn : 0 < n) (a : Fin (n + 1) → ℝ) (ha : IsSignSequence n a) :
-    1 ≤ autocorrelationEnergy n a := by
-  have hnmem : n ∈ Finset.Icc 1 n := by
-    simp only [Finset.mem_Icc, le_refl, and_true]
-    omega
-  have hlastSquare : (a ⟨n, Nat.lt_succ_self n⟩) ^ 2 = (1 : ℝ) := by
-    rcases ha ⟨n, Nat.lt_succ_self n⟩ with hlast | hlast
-    · rw [hlast]
-      norm_num
-    · rw [hlast]
-      norm_num
-  have hfirstSquare : (a ⟨0, Nat.zero_lt_succ n⟩) ^ 2 = (1 : ℝ) := by
-    rcases ha ⟨0, Nat.zero_lt_succ n⟩ with hfirst | hfirst
-    · rw [hfirst]
-      norm_num
-    · rw [hfirst]
-      norm_num
-  have hterm : |autocorrelation n n a| ^ 2 = (1 : ℝ) := by
-    rw [autocorrelation_at_last_lag]
-    rw [sq_abs, mul_pow, hlastSquare, hfirstSquare, one_mul]
-  have hsingle :
-      |autocorrelation n n a| ^ 2 ≤
-        ∑ k ∈ Finset.Icc 1 n, |autocorrelation n k a| ^ 2 := by
-    exact Finset.single_le_sum (fun k _ => sq_nonneg |autocorrelation n k a|) hnmem
-  rw [hterm] at hsingle
-  exact hsingle
-
+/-- Problem 4.21: the uniform positive autocorrelation gap, its equivalent
+bounded-merit-factor characterization, the corrected boundary identity, and the
+stated implication for fourth moments. The source attributes the problem to
+F. R. Keogh. -/
 def statement : Prop :=
   ∃ A : ℝ, 0 < A ∧
       UniformAutocorrelationGap A ∧
