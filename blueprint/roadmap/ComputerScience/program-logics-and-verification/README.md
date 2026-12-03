@@ -3,6 +3,7 @@
 Logics for proving programs correct: Hoare logic for partial and total correctness with soundness and relative completeness, weakest preconditions, verification-condition generation, and separation logic.
 
 - [Annotated separation-logic verification conditions](annotated-separation-logic-verification-conditio/README.md)
+- [Arithmetic assertions in IMP](arithmetic-assertions-in-imp/README.md)
 - [Hoare logic](hoare-logic/README.md)
 - [Hoare logic for an imperative language with arrays](hoare-logic-for-an-imperative-language-with-arra/README.md)
 - [Metatheory of Hoare logic](hoare-logic-metatheory/README.md)
@@ -24,7 +25,9 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Model checking hyperproperties and multi-agent logics](hyperproperty-and-multi-agent-model-checking/README.md)
 - [Termination analysis](termination-analysis/README.md)
 - [Expected run-time calculus](expected-run-time-calculus/README.md)
+- [First-order integer arithmetic](first-order-integer-arithmetic/README.md)
 - [Testing and runtime verification](testing-and-runtime-verification/README.md)
+- [Unital resource algebras](unital-resource-algebras/README.md)
 
 - [Concurrency logics](concurrency-logics/README.md)
 - [Incorrectness logic](incorrectness-logic/README.md)
@@ -32,3 +35,4 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Crash safety](crash-safety/README.md)
 - [Completeness of simulation methods](completeness-of-simulation-methods/README.md)
 - [Refinement](refinement/README.md)
+- [Fault-domain membership on an enumerated state space](in-fault-domain-iff-card-le.md)
