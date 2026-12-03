@@ -237,12 +237,13 @@ assumptions are:
 * `tendsto_atTop`: `T κ → ∞` in distribution, that is `P(T κ ≤ t) → 0` for every `t`
   (Assumption 2.4);
 * `superlinear`: growth is superlinear before the sampling time: for some `α ∈ (0, 1)` and
-  `c > 0`, the probability that at every time `t ≤ T κ` at which the population is alive its
-  growth rate `growthRate (Λ κ N)`, at its size `N`, is at least `c / N ^ α` tends to `1`
+  `c > 0`, the probability that at every time `t ≤ T κ` the population is alive and its growth
+  rate `growthRate (Λ κ N)`, at its size `N`, is at least `c / N ^ α` tends to `1`
   (Assumption 2.5).
 
-Cheek's ranges `κ ≥ 1` become `κ ≥ 0` here. Assumption 2.5 is required while the population is
-alive (`N ≠ 0`): the rates `Λ κ n` are those of a population of `n ≥ 1` individuals. -/
+Cheek's ranges `κ ≥ 1` become `κ ≥ 0` here. In Assumption 2.5 the bound `c / N ^ α` is infinite
+at `N = 0`, so the population must be alive on `[0, T κ]`, as in Cheek's proof (§5), where the
+bound counts as broken when the population becomes extinct. -/
 structure IsGeneralizedLogistic (Λ : ℕ → ℕ → ℕ → ℝ≥0) (Λinf : ℕ → ℝ≥0)
     (T : ℕ → Steps → ℝ≥0) : Prop where
   secondMoment : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ κ n, n ≠ 0 → ∑' i : ℕ, (i : ℝ≥0∞) ^ 2 * Λ κ n i ≤ C
@@ -254,7 +255,7 @@ structure IsGeneralizedLogistic (Λ : ℕ → ℕ → ℕ → ℝ≥0) (Λinf : 
   isStoppingTime : ∀ κ t, MeasurableSet[naturalSigma (Λ κ) t] {ω | T κ ω ≤ t}
   tendsto_atTop : ∀ t : ℝ≥0, Tendsto (fun κ ↦ stepLaw (Λ κ) {ω | T κ ω ≤ t}) atTop (𝓝 0)
   superlinear : ∃ α ∈ Set.Ioo (0 : ℝ) 1, ∃ c : ℝ, 0 < c ∧
-    Tendsto (fun κ ↦ stepLaw (Λ κ) {ω | ∀ t ≤ T κ ω, size (Λ κ) ω t ≠ 0 →
+    Tendsto (fun κ ↦ stepLaw (Λ κ) {ω | ∀ t ≤ T κ ω, size (Λ κ) ω t ≠ 0 ∧
       c / (size (Λ κ) ω t : ℝ) ^ α ≤ growthRate (Λ κ (size (Λ κ) ω t))}) atTop (𝓝 1)
 
 end ProbabilityTheory.SizeDependentBranching
