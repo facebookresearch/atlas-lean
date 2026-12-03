@@ -1749,6 +1749,111 @@ class Allocation(unittest.TestCase):
         self.assertNotIn("allocation", result)
         self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
 
+    def test_a_returned_claim_target_round_trips_through_its_nodes_line(self) -> None:
+        items = [item(1601, "statement", "RoundTrip.f0"), item(1602, "statement", "RoundTrip.f1")]
+        nodes = [node("Algebra/part.v2"), node("Algebra/part"), node("Geometry/other")]
+        pulls: list[dict] = []
+        picked = json.loads(run(self.site(pulls, items=items, nodes=nodes), "--json", env=TOKEN)[1])
+        self.assertEqual(picked["allocation"]["next_type"], "graph")
+        row = picked["next"][0]
+        self.assertEqual((row["phase"], row["claim_target"]), ("graph", "Algebra/part.v2"))
+        # Prepare the claim as CONTRIBUTING.md says: the claim_target on a `Nodes:` line of the draft's description.
+        pulls.append(pull(1700, title="Expand a node", branch="graph/part-v2",
+                          body=f"Nodes: {row['claim_target']}\nRelated reading: the Algebra overview."))
+        again = json.loads(run(self.site(pulls, items=items, nodes=nodes), "--json", env=TOKEN)[1])
+        self.assertEqual(again["graph"]["taken_by"], [{"node_id": "Algebra/part.v2", "pull_requests": [1700]}])
+        self.assertEqual((again["graph"]["taken"], again["graph"]["free"]), (1, 2))
+        self.assertEqual(again["allocation"]["recent_work"], {"formalization": 0, "graph": 1})
+        self.assertEqual(again["allocation"]["feedback"]["balance"], -3)
+        # The default now gives a formalization turn, with no graph alternatives.
+        self.assertEqual(again["allocation"]["next_type"], "formalization")
+        self.assertEqual(again["graph"]["next"], [])
+        self.assertEqual([row["claim_target"] for row in again["next"]], [task["article_id"] for task in items])
+        # Explicit graph work no longer offers the claimed node, and its neighbors stay free.
+        graph = json.loads(run(self.site(pulls, items=items, nodes=nodes), "--json", "--type", "graph", env=TOKEN)[1])
+        self.assertEqual(ids(graph["next"]), ["Algebra/part", "Geometry/other"])
+        self.assertEqual(graph["graph"]["taken_by"], [{"node_id": "Algebra/part.v2", "pull_requests": [1700]}])
+
+    def test_nodes_lines_match_whole_inventory_ids_and_legacy_names_still_count(self) -> None:
+        items = [{"node_id": name} for name in ("Algebra/part", "Algebra/part.v2", "Algebra/part.v20", "Algebra/a, b",
+                                                "Algebra/x", "Topology/y", "Topology/z")]
+        pulls = [pull(1, body="Nodes: Algebra/part.v2"),
+                 pull(2, body="Intro\r\n  Nodes:   `Algebra/part.v20`  \r\nmore"),
+                 pull(3, body="Nodes: Algebra/a, b"),
+                 pull(4, body="Nodes: Algebra/x, `Topology/y`\nNodes: Algebra/part"),
+                 pull(5, title="Expand Topology/z"),
+                 pull(6, body="See blueprint/roadmap/Algebra/x.md")]
+        self.assertEqual(next_task.graph_taken(items, pulls), {
+            "Algebra/part": [4], "Algebra/part.v2": [1], "Algebra/part.v20": [2], "Algebra/a, b": [3],
+            "Algebra/x": [4, 6], "Topology/y": [4], "Topology/z": [5]})
+        # Only a whole `Nodes:` line value or item is exact: not one inside prose, a branch name, or a longer id.
+        others = [pull(7, body="See Nodes: Algebra/part.v2"), pull(8, branch="Algebra/part.v2"),
+                  pull(9, body="Nodes: Algebra/part.v2x"), pull(10, body="Nodes: Algebra/part.v2/extra")]
+        held = next_task.graph_taken(items, others)
+        self.assertNotIn("Algebra/part.v2", held)
+        self.assertNotIn("Algebra/part.v20", held)
+        self.assertNotIn("Algebra/a, b", next_task.graph_taken(items, [pull(11, body="Nodes: Algebra/a")]))
+        # The loader takes any nonblank id: other punctuation round-trips too, the whole value first.
+        odd = [{"node_id": name} for name in ("Algebra/p(1)", "Algebra/q: r; s", "`Algebra/tick`", "Algebra/tick",
+                                              "Algebra/x", "Algebra/x.md")]
+        self.assertEqual(next_task.graph_taken(odd, [pull(12, body="Nodes: Algebra/p(1)"),
+                                                     pull(13, body="Nodes: Algebra/q: r; s"),
+                                                     pull(14, body="Nodes: `Algebra/tick`"),
+                                                     pull(15, body="Nodes: Algebra/x.md")]),
+                         {"Algebra/p(1)": [12], "Algebra/q: r; s": [13], "`Algebra/tick`": [14], "Algebra/x.md": [15]})
+        synthetic = ["Synthetic/deep/leaf", "deep/leaf", "leaf", "Synthetic/it's +a#b.", " Synthetic/padded ",
+                     "Synthetic/padded", "Synthetic/x y", "Synthetic/x"]
+        inventory = [{"node_id": name} for name in synthetic]
+        for name in synthetic:
+            # The documented spelling, `Nodes: <claim_target>`, takes exactly that node and no neighbor.
+            self.assertEqual(next_task.graph_taken(inventory, [pull(20, body=f"Intro\nNodes: {name}\nOutro")]),
+                             {name: [20]}, name)
+        self.assertEqual(next_task.graph_taken(inventory, [pull(21, body="Nodes: deep/leaf, Synthetic/x y")]),
+                         {"deep/leaf": [21], "Synthetic/x y": [21]})
+        # The suffixes of a run still count in other text, as before.
+        self.assertEqual(next_task.graph_taken(inventory, [pull(22, title="Expand Synthetic/deep/leaf")]),
+                         {"Synthetic/deep/leaf": [22], "deep/leaf": [22], "leaf": [22]})
+
+    def test_a_node_id_with_a_line_break_is_refused_as_its_claim_line_cannot_spell_it(self) -> None:
+        for name in ("Algebra/a\nb", "Algebra/a\rb", "Algebra/a\r\n"):
+            site = self.site(nodes=[node("Algebra/ok"), node(name)])
+            code, out, err = run(site, "--json", env=TOKEN)
+            self.assertEqual((code, out), (1, ""), repr(name))
+            self.assertIn("each with its node id on one line", err)
+            self.assertEqual(site.open_listings, [])
+        self.assertEqual(run(self.site(nodes=[node("Algebra/ok"), node("Algebra/a\tb")]), "--json", env=TOKEN)[0], 0)
+
+    def test_any_case_of_this_repository_is_this_repository(self) -> None:
+        for spelling in ("FacebookResearch/Atlas-Lean", "FACEBOOKRESEARCH/ATLAS-LEAN", REPO):
+            for args in ((), ("--graph",), ("--type", "all")):
+                unnamed = json.loads(run(self.site(), "--json", *args, env=TOKEN)[1])
+                self.assertIn("allocation", unnamed)
+                site = self.site()
+                code, out, err = run(site, "--json", "--repo", spelling, *args, env=TOKEN)
+                self.assertEqual((code, err), (0, ""), (spelling, args))
+                # The site asserts GitHub's canonical owner and name in what it is asked.
+                self.assertEqual(json.loads(out), unnamed, (spelling, args))
+            code, out, err = run(self.site(), "--json", "--repo", spelling, "--type", "graph", env=TOKEN)
+            self.assertEqual((code, err), (0, ""), spelling)
+            self.assertTrue(all(row["phase"] == "graph" for row in json.loads(out)["next"]))
+            result = json.loads(run(self.site(), "--json", "--repo", spelling, "--type", "formalization",
+                                    env=TOKEN)[1])
+            self.assertNotIn("allocation", result)
+            self.assertNotIn("graph", result)
+        for other in ("facebookresearch/atlas-lean-fork", "Someone/Atlas-Lean"):
+            for kind in ("graph", "all"):
+                site = self.site()
+                code, err = refused(site, "--type", kind, "--repo", other)
+                self.assertEqual(code, 2, (other, kind))
+                self.assertEqual(site.read, [])
+            site = self.site()
+            with mock.patch.object(next_task, "pull_requests", return_value=[]) as listed:
+                code, out, err = run(site, "--json", "--repo", other, env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(listed.call_args.args[0], other)
+            self.assertNotIn("allocation", json.loads(out))
+            self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
 
 class WorkerProfile(unittest.TestCase):
     """AutoformBot's worker loop (.autoform/work.toml) is assigned proofs only, so it must not take the default
