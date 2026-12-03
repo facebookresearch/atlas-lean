@@ -52,7 +52,8 @@ example : ¬ IsKBreak 2 kbX kbY := fun h => by
 
 /-! A DCJ is a `2`-break with two breaks, and so also a `3`-break. -/
 
-private theorem kbX_kbW : IsDCJ kbX kbW := ⟨0, 2, by decide, by decide, by decide, by decide, by decide⟩
+private theorem kbX_kbW : IsDCJ kbX kbW :=
+  ⟨0, 2, by decide, by decide, by decide, by decide, by decide⟩
 
 example : IsKBreak 2 kbX kbW := (isKBreak_two_iff kbX_involutive kbX_ne).2 kbX_kbW
 
@@ -75,7 +76,7 @@ example : kBreakDist 3 kbX kbY = 1 := by
 
 /-! The breakpoints of `X` and `Y` are the adjacencies of `X` that `Y` lacks. -/
 
-example : IsBreakpoint kbX kbY s(0, 1) := ⟨0, by decide, rfl⟩
+example : s(0, 1) ∈ adjacencies kbX \ adjacencies kbY := by decide
 
 /-! Four breaks placed at two positions reuse a position twice. -/
 

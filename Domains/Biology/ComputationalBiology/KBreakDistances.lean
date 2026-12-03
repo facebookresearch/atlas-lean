@@ -99,15 +99,20 @@ def IsKBreak (k : ℕ) (X Y : V → V) : Prop :=
 -- The vertices whose partner differs in `X` and `Y`.
 def changed (X Y : V → V) : Finset V := Finset.univ.filter fun v => Y v ≠ X v
 
+-- The adjacencies of `X`: the pairs `{v, X v}` with `X v ≠ v`.
+def adjacencies (X : V → V) : Finset (Sym2 V) :=
+  (Finset.univ.filter fun v => X v ≠ v).image fun v => s(v, X v)
+
 /-- **Number of breaks of a rearrangement on the circular breakpoint graph.** For genomes `X` and
-`Y` on the vertex set `V` (involutions of `V`), half the number of vertices `v` with
-`Y v ≠ X v`: the number of adjacencies `{v, X v}` of `X` that a rearrangement from `X` to `Y`
-breaks. A `k`-break is complete when it makes `k` breaks.
+`Y` on the vertex set `V`, the number of adjacencies of `X` (pairs `{v, X v}` with `X v ≠ v`) that
+are not adjacencies of `Y`: the adjacencies that a rearrangement from `X` to `Y` breaks. A `k`-break
+is complete when it makes `k` breaks. For genomes `P` and `Q`, `numBreaks P Q` is also the number
+of breakpoints of `P` and `Q`, the adjacencies of `P` that are not adjacencies of `Q`.
 
 Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
 genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Transpositions and breakpoint re-use
 (breaks made by a `k`-break; complete and incomplete `3`-breaks). -/
-def numBreaks (X Y : V → V) : ℕ := (changed X Y).card / 2
+def numBreaks (X Y : V → V) : ℕ := (adjacencies X \ adjacencies Y).card
 
 /-- **k-break distance on the circular breakpoint graph.** The least number `m` of `k`-breaks
 (`IsKBreak k`) transforming the genome `X` into the genome `Y`: the least length of a list `l`
@@ -120,14 +125,14 @@ noncomputable def kBreakDist (k : ℕ) (X Y : V → V) : ℕ :=
   sInf {m | ∃ l : List (V → V), (X :: l).IsChain (IsKBreak k) ∧ (X :: l).getLast? = some Y ∧
     l.length = m}
 
--- The number of adjacencies `{v, X v}` of `X` (black edges) with `v` in the component `K`.
+-- The number of pairs `{v, X v}` with `v` in the component `K`: its black edges.
 noncomputable def numBlackEdges (X : V → V) {G : SimpleGraph V} (K : G.ConnectedComponent) : ℕ :=
   ((fun v => s(v, X v)) '' K.supp).ncard
 
 /-- **Number of odd cycles of the circular breakpoint graph.** For genomes `X` and `Y` on the
 vertex set `V`, the number of connected components `K` of their breakpoint graph
-`breakpointGraph X Y` (its black-gray cycles) in which the number of adjacencies `{v, X v}` of `X`
-with `v` in `K`, the black edges of `K`, is odd.
+`breakpointGraph X Y` (its black-gray cycles) in which the number of pairs `{v, X v}` with `v` in
+`K` is odd: these pairs are the black edges of `K` when `X` has no fixed point.
 
 Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
 genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Multi-Break Distance between Circular
@@ -145,8 +150,6 @@ def numCompleteAlong (k : ℕ) : (V → V) → List (V → V) → ℕ
   | _, [] => 0
   | X, Y :: l => (if numBreaks X Y = k then 1 else 0) + numCompleteAlong k Y l
 
--- An adjacency `{v, P v}` of `P` that is not an adjacency of `Q`: a breakpoint of `P` and `Q`.
-def IsBreakpoint (P Q : V → V) (e : Sym2 V) : Prop := ∃ v, Q v ≠ P v ∧ e = s(v, P v)
 
 -- The number of reuses in a list of positions: entries at a position that occurs earlier.
 def numReuses {α : Type*} [DecidableEq α] (pos : List α) : ℕ := pos.length - pos.dedup.length
@@ -255,11 +258,33 @@ theorem changed_nonempty (h : Y ≠ X) : (changed X Y).Nonempty := by
   rw [hc] at this
   exact Finset.notMem_empty v this
 
+-- The adjacencies of `X` that `Y` lacks are those at the changed vertices.
+theorem adjacencies_sdiff_eq (hXf : ∀ v, X v ≠ v) (hY : Function.Involutive Y) :
+    adjacencies X \ adjacencies Y = (changed X Y).image fun v => s(v, X v) := by
+  ext e
+  simp only [adjacencies, Finset.mem_sdiff, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+    true_and, mem_changed]
+  constructor
+  · rintro ⟨⟨v, hv, rfl⟩, hn⟩
+    refine ⟨v, fun h => hn ⟨v, ?_, ?_⟩, rfl⟩
+    · rw [h]; exact hv
+    · rw [h]
+  · rintro ⟨v, hv, rfl⟩
+    refine ⟨⟨v, hXf v, rfl⟩, ?_⟩
+    rintro ⟨w, -, he⟩
+    rw [Sym2.eq_iff] at he
+    rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · subst h1
+      exact hv h2
+    · apply hv
+      calc Y v = Y (Y w) := by rw [h2]
+        _ = w := hY w
+        _ = X v := h1
+
 theorem two_mul_numBreaks (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) : 2 * numBreaks X Y = (changed X Y).card := by
-  have := card_eq_two_mul_card_image hX hXf (changed X Y) fun v hv => mem_changed_left hX hY hv
-  rw [numBreaks]
-  omega
+  rw [numBreaks, adjacencies_sdiff_eq hXf hY]
+  exact (card_eq_two_mul_card_image hX hXf _ fun v hv => mem_changed_left hX hY hv).symm
 
 theorem card_changed_le_of_agree {S : Finset V} (hS : ∀ v ∉ S, Y v = X v) :
     (changed X Y).card ≤ S.card := by
@@ -271,9 +296,10 @@ theorem IsKBreak.card_changed_le (h : IsKBreak k X Y) : (changed X Y).card ≤ 2
   obtain ⟨-, -, -, S, hS, -, hS'⟩ := h
   exact (card_changed_le_of_agree hS').trans hS
 
-theorem IsKBreak.numBreaks_le (h : IsKBreak k X Y) : numBreaks X Y ≤ k := by
+theorem IsKBreak.numBreaks_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (h : IsKBreak k X Y) : numBreaks X Y ≤ k := by
   have := h.card_changed_le
-  rw [numBreaks]
+  have := two_mul_numBreaks hX hXf h.1
   omega
 
 omit [Fintype V] [DecidableEq V] in
@@ -905,7 +931,7 @@ theorem exists_twoBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ 
   have hK := isKBreak_two_of_isDCJ hW hWf hD
   have hc : numCycles (dcj W p (Z p)) Z = numCycles W Z + 1 := by
     rw [numCycles_comm, numCycles_dcj_split hZ hW hZf hWf hp, numCycles_comm]
-  refine ⟨_, hK, le_antisymm hK.numBreaks_le ?_, hc⟩
+  refine ⟨_, hK, le_antisymm (hK.numBreaks_le hW hWf) ?_, hc⟩
   have := numCycles_add_one_le hW hWf hK.1 hK.2.1 hZ hK.2.2.1
   omega
 
@@ -993,7 +1019,7 @@ theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ 
     rcases hv with h | h | h | h | h | h <;> rw [h] <;> simp [hW p, hW (Z p), hW (Z (W p))]
   have hK : IsKBreak 3 W W2 := ⟨hW2i, hW2f, hne, S, hS3, hSc, hagree⟩
   have hb : numBreaks W W2 = 3 := by
-    refine le_antisymm hK.numBreaks_le ?_
+    refine le_antisymm (hK.numBreaks_le hW hWf) ?_
     have := numCycles_add_one_le hW hWf hW2i hW2f hZ hne
     omega
   refine ⟨W2, hK, hb, by omega, ?_⟩
@@ -1119,7 +1145,7 @@ theorem numOddCycles_le_add_length [Finite V] (hZ : Function.Involutive Z) :
     rw [List.isChain_cons_cons] at hc
     obtain ⟨h, hc⟩ := hc
     have ih := numOddCycles_le_add_length hZ l Y W h.1 h.2.1 hc (by simpa using hl)
-    have := numOddCycles_le_add_two hX hXf h.1 h.2.1 hZ h.numBreaks_le
+    have := numOddCycles_le_add_two hX hXf h.1 h.2.1 hZ (h.numBreaks_le hX hXf)
     simp only [List.length_cons]
     omega
 
@@ -1136,7 +1162,7 @@ theorem numCycles_le_add_numComplete (hZ : Function.Involutive Z) :
     obtain ⟨h, hc⟩ := hc
     have ih := numCycles_le_add_numComplete hZ l Y W h.1 h.2.1 hc (by simpa using hl)
     have h1 := numCycles_add_one_le hX hXf h.1 h.2.1 hZ h.2.2.1
-    have h2 := h.numBreaks_le
+    have h2 := h.numBreaks_le hX hXf
     simp only [List.length_cons, numCompleteAlong]
     split_ifs with hb <;> omega
 
@@ -1354,20 +1380,17 @@ theorem length_add_kBreakDist_two_le (hP : Function.Involutive P) (hPf : ∀ v, 
   omega
 
 -- Pigeonhole: breaks placed at `b` breakpoints reuse one at least `breaks - b` times.
-theorem sub_le_numReuses (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
-    (hQ : Function.Involutive Q) {pos : List (Sym2 V)} (h : ∀ e ∈ pos, IsBreakpoint P Q e) :
+theorem sub_le_numReuses {pos : List (Sym2 V)}
+    (h : ∀ e ∈ pos, e ∈ adjacencies P \ adjacencies Q) :
     pos.length - numBreaks P Q ≤ numReuses pos := by
-  have hB := card_eq_two_mul_card_image hP hPf (changed P Q) fun v hv => mem_changed_left hP hQ hv
-  have hsub : pos.dedup.toFinset ⊆ (changed P Q).image fun v => s(v, P v) := by
+  have hsub : pos.dedup.toFinset ⊆ adjacencies P \ adjacencies Q := by
     intro e he
     rw [List.mem_toFinset, List.mem_dedup] at he
-    obtain ⟨v, hv, rfl⟩ := h e he
-    exact Finset.mem_image.2 ⟨v, mem_changed.2 hv, rfl⟩
+    exact h e he
   have hd : pos.dedup.toFinset.card = pos.dedup.length :=
     List.toFinset_card_of_nodup (List.nodup_dedup pos)
   have h1 := Finset.card_le_card hsub
-  have h2 := two_mul_numBreaks hP hPf hQ
-  unfold numReuses
+  unfold numReuses numBreaks
   omega
 
 end Main
@@ -1392,14 +1415,14 @@ Then, with subtraction truncated at `0`:
    `Q` with `t` complete `3`-breaks makes at least `d_2 + max (d_2 - t) d_3` breaks, and at least
    `2 d_2 - t` breaks when `t ≤ d_2 - d_3`;
 5. let `b = numBreaks P Q` be the number of breakpoints of `P` and `Q`, the adjacencies of `P`
-   that are not adjacencies of `Q` (`IsBreakpoint P Q`). If the breaks of a series of `k`-breaks
-   from `P` to `Q` are placed at breakpoints, as a list of breakpoints with one entry per break,
-   then at least `(number of breaks) - b` entries repeat an earlier entry (`numReuses`): the series
-   reuses breakpoints at least that many times. If moreover `n = 281`, `d_2 = 246`, `d_3 = 139` and
-   `b = 281`, the values the source reports for the circularized human and mouse genomes on 281
-   synteny blocks, then every series of `3`-breaks from `P` to `Q` makes at least `385` breaks,
-   reuses breakpoints at least `104` times however its breaks are placed at breakpoints, and has
-   reuse rate `(number of breaks)/b` at least `385/281`.
+   that are not adjacencies of `Q` (`adjacencies P \ adjacencies Q`). If the breaks of a series
+   of `k`-breaks from `P` to `Q` are placed at breakpoints, as a list of breakpoints with one
+   entry per break, then at least `(number of breaks) - b` entries repeat an earlier entry
+   (`numReuses`): the series reuses breakpoints at least that many times. If moreover `n = 281`,
+   `d_2 = 246`, `d_3 = 139` and `b = 281`, the values the source reports for the circularized
+   human and mouse genomes on 281 synteny blocks, then every series of `3`-breaks from `P` to `Q`
+   makes at least `385` breaks, reuses breakpoints at least `104` times however its breaks are
+   placed at breakpoints, and has reuse rate `(number of breaks)/b` at least `385/281`.
 
 A `k`-break here cuts at most `k` adjacencies and joins their extremities in a new way, so a
 `2`-break is also a `3`-break, as in the source.
@@ -1430,13 +1453,14 @@ theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involut
         2 * kBreakDist 2 P Q - numCompleteAlong 3 P l ≤ numBreaksAlong P l)) ∧
     ((∀ (k : ℕ) (l : List (V → V)) (pos : List (Sym2 V)), (P :: l).IsChain (IsKBreak k) →
         (P :: l).getLast? = some Q → pos.length = numBreaksAlong P l →
-        (∀ e ∈ pos, IsBreakpoint P Q e) → numBreaksAlong P l - numBreaks P Q ≤ numReuses pos) ∧
+        (∀ e ∈ pos, e ∈ adjacencies P \ adjacencies Q) →
+          numBreaksAlong P l - numBreaks P Q ≤ numReuses pos) ∧
       (Fintype.card V = 2 * 281 → kBreakDist 2 P Q = 246 → kBreakDist 3 P Q = 139 →
         numBreaks P Q = 281 →
         ∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
           385 ≤ numBreaksAlong P l ∧
           (∀ pos : List (Sym2 V), pos.length = numBreaksAlong P l →
-            (∀ e ∈ pos, IsBreakpoint P Q e) → 104 ≤ numReuses pos) ∧
+            (∀ e ∈ pos, e ∈ adjacencies P \ adjacencies Q) → 104 ≤ numReuses pos) ∧
           (385 / 281 : ℚ) ≤ (numBreaksAlong P l : ℚ) / numBreaks P Q)) := by
   have h1 := kBreakDist_two_eq hP hPf hQ hQf
   have h2 := kBreakDist_three_eq hP hPf hQ hQf
@@ -1459,10 +1483,11 @@ theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involut
     omega
   have hr : ∀ (k : ℕ) (l : List (V → V)) (pos : List (Sym2 V)), (P :: l).IsChain (IsKBreak k) →
       (P :: l).getLast? = some Q → pos.length = numBreaksAlong P l →
-      (∀ e ∈ pos, IsBreakpoint P Q e) → numBreaksAlong P l - numBreaks P Q ≤ numReuses pos := by
+      (∀ e ∈ pos, e ∈ adjacencies P \ adjacencies Q) →
+          numBreaksAlong P l - numBreaks P Q ≤ numReuses pos := by
     intro k l pos _ _ hlen hpos
     rw [← hlen]
-    exact sub_le_numReuses hP hPf hQ hpos
+    exact sub_le_numReuses hpos
   refine ⟨h1, h2, ⟨fun k l hl1 hl2 => length_add_kBreakDist_two_le hP hPf hQ hQf hl1 hl2, ?_⟩,
     ⟨hm, ?_, hb, ?_⟩, ⟨hr, ?_⟩⟩
   · obtain ⟨l, hl1, hl2, hlen, -, hbr⟩ := exists_series hP hPf hQ hQf
