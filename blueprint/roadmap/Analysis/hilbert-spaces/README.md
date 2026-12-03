@@ -32,3 +32,5 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Real and complex Hilbert spaces](hilbert-space.md)
 
 - [Hilbert triples](hilbert-triples/README.md)
+
+- [Orthogonal projections](orthogonal-projections/README.md)
