@@ -53,14 +53,14 @@ For `n ≥ 1`, which the results below assume through `[NeZero n]`:
 
 ## Implementation notes
 
-`coeffEquiv R n` adapts Mathlib's `AdjoinRoot.powerBasisAux'`, the coordinates of the basis
-`AdjoinRoot.powerBasis'`: `coeffEquiv R n a` lists the coefficients of the remainder modulo
-`X^n + 1` of a representative of `a`, indexed by `Fin n` rather than by
-`Fin (X ^ n + 1).natDegree`, which is `Fin 0` over the zero ring, so that the results hold over
-every commutative ring. `basis_apply` adapts the proof of `basis_eq_pow` in
-`AdjoinRoot.powerBasis'`. Flattening puts coefficient `s` of block `i` at index `n * i + s`
-(`finProdFinEquiv`), and `blockRot` is `Matrix.comp` of the matrix of rotation matrices, reindexed
-the same way.
+`coeffEquiv R n` adapts the linear equivalence from which Mathlib builds the basis
+`AdjoinRoot.powerBasisAux'` of `AdjoinRoot.powerBasis'` (by `Module.Basis.ofEquivFun`):
+`coeffEquiv R n a` lists the coefficients of the remainder modulo `X^n + 1` of a representative of
+`a`, indexed by `Fin n` rather than by `Fin (X ^ n + 1).natDegree`, which is `Fin 0` over the zero
+ring, so that the results hold over every commutative ring. `basis_apply` adapts the proof of
+`basis_eq_pow` in `AdjoinRoot.powerBasis'`. Flattening puts coefficient `s` of block `i` at index
+`n * i + s` (`finProdFinEquiv`), and `blockRot` is `Matrix.comp` of the matrix of rotation
+matrices, reindexed the same way.
 
 ## References
 
