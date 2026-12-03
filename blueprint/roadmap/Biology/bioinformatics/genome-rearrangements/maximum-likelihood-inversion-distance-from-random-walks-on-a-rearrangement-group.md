@@ -14,7 +14,7 @@ For example, for a circular genome with three regions and adjacent-pair inversio
 
 **Proposition.** Let $N_{\mathcal{G}}(\mathcal{S}) = \{h : h^{-1}\mathcal{S}h = \mathcal{S}\}$ be the normaliser of the generating set. If $g_1 = h^{-1}g_2h$ for some $h \in N_{\mathcal{G}}(\mathcal{S})$, then $L(\lambda \mid g_1) \equiv L(\lambda \mid g_2)$, hence $\hat\lambda_{g_1} = \hat\lambda_{g_2}$.
 
-**Non-monotonicity relative to minimal distance.** Because $\mathcal{G}$ is non-abelian, different elements at the same minimal distance $d_{\min}$ have very different walk counts, and the MLE can reverse the order induced by the minimal distance: there are pairs with $d_{\min}(g_1) > d_{\min}(g_2)$ but $\hat\lambda_{g_1} < \hat\lambda_{g_2}$ (e.g. $d_{\min}((2,7,6,5,3)) = 6 < 7 = d_{\min}((2,3)(4,6)(7,9))$ with reversed MLE order).
+**Non-monotonicity relative to minimal distance.** Because $\mathcal{G}$ is non-abelian, the endpoints of walks of a given length are not all equally likely: elements at the same minimal distance $d_{\min}$ can have different walk counts, although elements conjugate under $N_{\mathcal{G}}(\mathcal{S})$ have equal walk counts and likelihoods (the Proposition and its proof). The MLE can then reverse the order induced by the minimal distance: there are pairs with $d_{\min}(g_1) > d_{\min}(g_2)$ but $\hat\lambda_{g_1} < \hat\lambda_{g_2}$ (e.g. $d_{\min}((2,7,6,5,3)) = 6 < 7 = d_{\min}((2,3)(4,6)(7,9))$ with reversed MLE order).
 
 ## Proof sketch
 
@@ -22,4 +22,4 @@ Conditioning on the number $i$ of events gives the Poisson mixture, and uniform 
 
 ## Sources
 
-- Stuart Serdoz, Attila Egri-Nagy, Jeremy Sumner, Barbara R. Holland, Peter D. Jarvis, Mark M. Tanaka and Andrew R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", *Journal of Theoretical Biology* 423 (2017), 31–40, <https://doi.org/10.1016/j.jtbi.2017.04.015>. Preprint version: arXiv:1602.03962 (2016), Sections 2–6 (group-theoretic model, likelihood function, normaliser proposition, coset likelihood, comparison with minimal distance), <https://doi.org/10.48550/arXiv.1602.03962>.
+- Stuart Serdoz, Attila Egri-Nagy, Jeremy Sumner, Barbara R. Holland, Peter D. Jarvis, Mark M. Tanaka and Andrew R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", *Journal of Theoretical Biology* 423 (2017), 31–40, <https://doi.org/10.1016/j.jtbi.2017.04.015>. Version read: arXiv:1602.03962v3 (14 April 2017), announced there as to appear in the journal, Section 2 (group-theoretic model), Section 3 (likelihood function, Example 1, three-region example), Section 4 (comparison with minimal distance, Figure 2), Section 5 (Proposition 4), Section 6 (coset likelihood), <https://doi.org/10.48550/arXiv.1602.03962>.
