@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Decidability.Basic
-public import Mathlib.Computability.Reduce
+public import CSLibExt.Computability.Decidability.Undecidable
 public import Mathlib.GroupTheory.OrderOfElement
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
@@ -26,7 +25,7 @@ positive exponent whose power represents the identity.
 
 * J. McCool, *Unsolvable problems in groups with solvable word problem*, Canadian Journal of
   Mathematics 22 (1970), 836–838, [doi:10.4153/CJM-1970-094-6](https://doi.org/10.4153/CJM-1970-094-6),
-  §1, p. 836, for the order problem and its relation to the word problem.
+  §1, p. 836, for the order problem; §2, p. 838, for the implication to the word problem.
 * J. Belk and C. Bleak, *Some undecidability results for asynchronous transducers and the
   Brin–Thompson group 2V*, Trans. Amer. Math. Soc. 369 (2017), 3157–3172,
   [arXiv:1405.0982v1](https://arxiv.org/abs/1405.0982v1), §1, for the torsion problem.
@@ -36,12 +35,10 @@ public section
 
 namespace Cslib.Decidability.GroupOrderProblem
 
-open MathlibExt.GroupTheory.WordProblemSolvableShared (WordProblemSolvable)
+open MathlibExt.GroupTheory.WordProblemSolvableShared (Word WordProblemSolvable
+  exists_computable_word_translation)
 
 variable {G : Type*} [Group G] {m n : ℕ}
-
-/-- Signed words on `n` generators. The sign `true` denotes a generator and `false` its inverse. -/
-abbrev Word (n : ℕ) := List (Fin n × Bool)
 
 /-- The order of the value of a signed word, using Mathlib's convention that `0` denotes
 infinite order. Positive values are the least positive exponents returning to the identity. -/
@@ -156,54 +153,32 @@ theorem orderProblemSolvable_iff_torsion_and_word (φ : FreeGroup (Fin n) →* G
   ⟨fun h ↦ ⟨h.torsionProblemSolvable, h.wordProblemSolvable⟩,
     fun h ↦ h.1.orderProblemSolvable h.2⟩
 
-private theorem exists_word_translation (φ : FreeGroup (Fin m) →* G)
-    {ψ : FreeGroup (Fin n) →* G} (hψ : Function.Surjective ψ) :
-    ∃ trans : Word m → Word n, Computable trans ∧
-      ∀ w, ψ (FreeGroup.mk (trans w)) = φ (FreeGroup.mk w) := by
-  have repr (i : Fin m) : ∃ w : Word n, ψ (FreeGroup.mk w) = φ (FreeGroup.of i) := by
-    obtain ⟨v, hv⟩ := hψ (φ (FreeGroup.of i))
-    induction v using Quot.ind with
-    | mk w => exact ⟨w, hv⟩
-  choose images himages using repr
-  let letter (a : Fin m × Bool) : Word n :=
-    cond a.2 (images a.1) (FreeGroup.invRev (images a.1))
-  refine ⟨fun w ↦ (w.map letter).flatten,
-    (Primrec.list_flatten.comp (Primrec.list_map Primrec.id
-      (Primrec₂.mk ((Primrec.dom_finite letter).comp Primrec.snd)))).to_comp, ?_⟩
-  have he (a : Fin m × Bool) : ψ (FreeGroup.mk (letter a)) = φ (FreeGroup.mk [a]) := by
-    obtain ⟨i, b⟩ := a
-    cases b
-    · simp [letter, ← FreeGroup.inv_mk, FreeGroup.mk_eq_inv_of, himages]
-    · simp [letter, FreeGroup.mk_eq_of, himages]
-  intro w
-  induction w with
-  | nil => simp [← FreeGroup.one_eq_mk]
-  | cons a w ih =>
-    change ψ (FreeGroup.mk (letter a ++ (w.map letter).flatten)) = φ (FreeGroup.mk ([a] ++ w))
-    rw [← FreeGroup.mul_mk, ← FreeGroup.mul_mk, map_mul, map_mul, he, ih]
-
-private theorem order_transfer (φ : FreeGroup (Fin m) →* G) {ψ : FreeGroup (Fin n) →* G}
-    (hψ : Function.Surjective ψ) (h : OrderProblemSolvable ψ) : OrderProblemSolvable φ := by
-  obtain ⟨f, hf, he⟩ := exists_word_translation φ hψ
+/-- Transfer a solution for a surjective evaluation `ψ` to any finite signed-word evaluation
+`φ` in the same group. Translate each word before invoking the order algorithm for `ψ`. -/
+theorem OrderProblemSolvable.of_surjective {φ : FreeGroup (Fin m) →* G}
+    {ψ : FreeGroup (Fin n) →* G} (h : OrderProblemSolvable ψ)
+    (hψ : Function.Surjective ψ) : OrderProblemSolvable φ := by
+  obtain ⟨f, hf, he⟩ := exists_computable_word_translation φ hψ
   exact h.comp hf |>.of_eq fun w ↦ congrArg orderOf (he w)
 
-private theorem torsion_transfer (φ : FreeGroup (Fin m) →* G) {ψ : FreeGroup (Fin n) →* G}
-    (hψ : Function.Surjective ψ) (h : TorsionProblemSolvable ψ) : TorsionProblemSolvable φ := by
-  obtain ⟨f, hf, he⟩ := exists_word_translation φ hψ
-  refine tm2Decidable_iff_computablePred.mpr
-    ((tm2Decidable_iff_computablePred.mp h).computable_of_manyOneReducible ⟨f, hf, fun w ↦ ?_⟩)
-  simp only [torsionProblem, he]
+/-- Transfer a torsion decider for a surjective evaluation `ψ` to any finite signed-word
+evaluation `φ` in the same group. The translation preserves whether the value has finite order. -/
+theorem TorsionProblemSolvable.of_surjective {φ : FreeGroup (Fin m) →* G}
+    {ψ : FreeGroup (Fin n) →* G} (h : TorsionProblemSolvable ψ)
+    (hψ : Function.Surjective ψ) : TorsionProblemSolvable φ := by
+  obtain ⟨f, hf, he⟩ := exists_computable_word_translation φ hψ
+  exact tm2Decidable_of_manyOneReducible ⟨f, hf, fun w ↦ by simp only [torsionProblem, he]⟩ h
 
 /-- Computing element orders does not depend on which finite generating alphabet is used. -/
-theorem orderProblemSolvable_iff (φ : FreeGroup (Fin m) →* G) (ψ : FreeGroup (Fin n) →* G)
+theorem orderProblemSolvable_iff {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup (Fin n) →* G}
     (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ) :
     OrderProblemSolvable φ ↔ OrderProblemSolvable ψ :=
-  ⟨order_transfer ψ hφ, order_transfer φ hψ⟩
+  ⟨fun h ↦ h.of_surjective hφ, fun h ↦ h.of_surjective hψ⟩
 
 /-- Deciding torsion does not depend on which finite generating alphabet is used. -/
-theorem torsionProblemSolvable_iff (φ : FreeGroup (Fin m) →* G) (ψ : FreeGroup (Fin n) →* G)
+theorem torsionProblemSolvable_iff {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup (Fin n) →* G}
     (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ) :
     TorsionProblemSolvable φ ↔ TorsionProblemSolvable ψ :=
-  ⟨torsion_transfer ψ hφ, torsion_transfer φ hψ⟩
+  ⟨fun h ↦ h.of_surjective hφ, fun h ↦ h.of_surjective hψ⟩
 
 end Cslib.Decidability.GroupOrderProblem
