@@ -36,12 +36,6 @@ namespace DomainsTest.Biology.PopulationGenetics.AncestralConfigurationProduct
 open Domains.Biology.PopulationGenetics.AncestralConfiguration
 open MathlibExt.Biology.Phylogenetics.TreeCount MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
 
-/-- Antipodality is decidable for labels with decidable equality. -/
-instance {β : Type*} [DecidableEq β] (S : PlaneTree β) : DecidableRel (Antipodal S) :=
-  fun x y => by
-    unfold Antipodal
-    infer_instance
-
 /-- Lower sets of a finite partial order, as finsets closed downwards. -/
 noncomputable def lowerSetEquiv (P : Type*) [PartialOrder P] [Fintype P] [DecidableEq P] :
     LowerSet P ≃ {s : Finset P // ∀ a ∈ s, ∀ b, b ≤ a → b ∈ s} := by
