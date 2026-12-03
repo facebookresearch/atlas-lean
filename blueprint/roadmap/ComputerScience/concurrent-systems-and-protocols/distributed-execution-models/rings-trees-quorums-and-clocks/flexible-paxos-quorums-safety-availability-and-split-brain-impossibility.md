@@ -12,6 +12,7 @@ The safety invariant only needs that the prepare quorum of a higher ballot meets
 - [Quorum system](../../paxos-consensus/quorum-system.md)
 - [Partial synchrony](../partial-synchrony.md)
 - [Fail-stop, omission and Byzantine faults](../fail-stop-omission-and-byzantine-faults.md)
+- [Resilient consensus protocols](../../consensus-and-agreement/resilient-consensus-protocols.md)
 
 ## Proof depends on
 
