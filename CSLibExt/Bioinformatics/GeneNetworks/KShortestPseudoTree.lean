@@ -66,7 +66,9 @@ otherwise.
 
 Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
 regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, Definitions 1–3
-and Theorems 1 and 2. -/
+and Theorems 1 and 2. The source uses the assumption of distinct lengths without stating it, and
+its graphs for the lower bound (Fig. 3) have paths of equal length; the graphs here are a variant
+with distinct lengths. -/
 theorem pseudoTree_dummy_structure_and_size {V : Type*} [Fintype V] [DecidableEq V]
     (G : Digraph V) (d : V → V → ℝ) (s : V) (hd : ∀ u v, G.Adj u v → 0 ≤ d u v)
     (hinj : ∀ a, Set.InjOn (pathLength d) (simplePaths G s a)) (k : ℕ) :
