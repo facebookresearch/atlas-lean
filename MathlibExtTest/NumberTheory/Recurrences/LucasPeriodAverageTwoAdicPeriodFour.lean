@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
+import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 import Mathlib.Tactic.NormNum
 
 /-! # Concrete returns and sums for $U(4,1)$ -/
@@ -65,6 +67,15 @@ example : lucasAllAveragesIntegral params 4 := by
       step 3, step 2, step 1, step 0, lucasU_zero, lucasU_one]
   exact (lucasAllAveragesIntegral_iff_dvd_lucas_sums params 4).mpr
     ⟨by norm_num [sumFour], by norm_num [hshift]⟩
+
+-- Exercise the promoted low-index formulas and shared lift separately from the checks above.
+example : lucasU params 2 = 4 ∧ lucasU params 3 = 15 := by
+  norm_num [lucasU_two, lucasU_three, params]
+
+example : (16 : ℤ) ∣ lucasU params 8 ∧ (16 : ℤ) ∣ lucasU params 9 - 1 := by
+  have hreturn : (2 : ℤ) ^ 3 ∣ lucasU params 4 ∧ (2 : ℤ) ^ 3 ∣ lucasU params 5 - 1 := by
+    norm_num [step 3, step 2, step 1, step 0, lucasU_zero, lucasU_one]
+  exact lucasU_double_return_two_pow params ⟨2, by decide⟩ (n := 4) (k := 2) hreturn
 
 -- Client of the new theorem, in addition to the independent arithmetic checks above.
 example (hnd : IsNondegenerateLucasPair params.p params.q) :

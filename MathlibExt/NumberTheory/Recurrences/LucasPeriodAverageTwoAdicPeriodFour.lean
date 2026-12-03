@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage
 import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -36,9 +37,11 @@ four-step return modulo eight to a return at $2^k$ modulo $2^{k+1}$.
   American Mathematical Society 35 (1933), pp. 600–628, especially pp. 619–620 and 627–628.
   The source invokes this via Theorem 1.4 (viii); here we lift the return directly using
   the doubling identities in `MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility`.
-* We reuse `lucasU_sum_odd_of_even_p` from
-  `MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo` for period-set leastness and
-  the odd two-term Lucas sum. Its return argument uses the same doubling identities.
+* We reuse `lucasU_two` and `lucasU_three` from
+  `MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation` for the base return. We use
+  `lucasU_double_return_two_pow` and `lucasU_sum_odd_of_even_p` from
+  `MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo` for the lift, period-set leastness,
+  and the odd two-term Lucas sum.
 -/
 
 namespace MetaMathlibExt
@@ -49,40 +52,17 @@ private theorem lucas_return_mod_two_pow_succ (params : LucasSequenceParams) {a 
     (hp : params.p = 4 * a) (hq : params.q = 4 * b + 1) (j : ℕ) :
     (2 : ℤ) ^ (j + 3) ∣ lucasU params (2 ^ (j + 2)) ∧
       (2 : ℤ) ^ (j + 3) ∣ lucasU params (2 ^ (j + 2) + 1) - 1 := by
-  obtain ⟨hd, ho, -⟩ := lucasU_two_mul_and_lucasU_dvd params
   induction j with
   | zero =>
-    have hu₂ : lucasU params 2 = params.p := by
-      have h : lucasU params 2 = params.p * lucasU params 1 - params.q * lucasU params 0 :=
-        lucasU_add_two params 0
-      simpa only [lucasU_zero, lucasU_one, mul_one, mul_zero, sub_zero] using h
-    have hu₃ : lucasU params 3 = params.p ^ 2 - params.q := by
-      have h : lucasU params 3 = params.p * lucasU params 2 - params.q * lucasU params 1 :=
-        lucasU_add_two params 1
-      simpa only [hu₂, lucasU_one, mul_one, pow_two] using h
+    obtain ⟨hd, ho, -⟩ := lucasU_two_mul_and_lucasU_dvd params
     change (8 : ℤ) ∣ lucasU params (2 * 2) ∧ (8 : ℤ) ∣ lucasU params (2 * 2 + 1) - 1
-    rw [hd, ho, lucasV_eq_two_mul_lucasU_add_one_sub, hu₂, hu₃, hp, hq]
+    rw [hd, ho, lucasV_eq_two_mul_lucasU_add_one_sub, lucasU_two, lucasU_three, hp, hq]
     exact ⟨⟨a * (8 * a ^ 2 - 4 * b - 1), by ring⟩,
       ⟨32 * a ^ 4 - 6 * (4 * b + 1) * a ^ 2 + 2 * b ^ 2 + b, by ring⟩⟩
   | succ j ih =>
-    let r : ℕ := 2 ^ (j + 2)
-    change (2 : ℤ) ^ (j + 3 + 1) ∣ lucasU params (2 ^ (j + 2 + 1)) ∧
-      (2 : ℤ) ^ (j + 3 + 1) ∣ lucasU params (2 ^ (j + 2 + 1) + 1) - 1
-    rw [pow_succ' (2 : ℕ) (j + 2), hd, ho, pow_succ (2 : ℤ) (j + 3)]
-    constructor
-    · refine mul_dvd_mul ih.1 ?_
-      rw [lucasV_eq_two_mul_lucasU_add_one_sub, hp]
-      exact ⟨lucasU params (r + 1) - 2 * a * lucasU params r, by dsimp [r]; ring⟩
-    · obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ := ih
-      have hy' : lucasU params (r + 1) = 1 + 2 ^ (j + 3) * y := by
-        dsimp [r]
-        omega
-      change (2 : ℤ) ^ (j + 3) * 2 ∣ -params.q * lucasU params r ^ 2 +
-        lucasU params (r + 1) ^ 2 - 1
-      refine ⟨y + 2 ^ (j + 2) * (y ^ 2 - params.q * x ^ 2), ?_⟩
-      change lucasU params r = _ at hx
-      rw [hx, hy', pow_succ' (2 : ℤ) (j + 2)]
-      ring
+    have hpEven : Even params.p := ⟨2 * a, by omega⟩
+    simpa only [pow_succ' (2 : ℕ) (j + 2)] using
+      lucasU_double_return_two_pow params hpEven (k := j + 2) ih
 
 /-- **Powers of two when $P \equiv 0$ and $-Q \equiv -1 \pmod 4$.** Let $P$ and $Q \ne 0$ be
 integers forming a nondegenerate Lucas pair with $P \equiv 0 \pmod 4$ and $-Q \equiv -1 \pmod 4$,
