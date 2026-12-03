@@ -34,9 +34,16 @@ kernel by Cauchy–Schwarz. The argument covers sets containing zero.
 See P. Erdős and W. H. J. Fuchs, [*On a problem of additive number theory*](
 https://users.renyi.hu/~p_erdos/1956-07.pdf), J. London Math. Soc. 31 (1956), 67–73, Theorem 1,
 interpretation (I). This formalization proves the bounded-error consequence, not the paper's
-stronger error estimate. See also [Erdős Problem 763](https://www.erdosproblems.com/763),
-UnsolvedMath record UM-30007021 (`EP-763`), and Formal Conjectures' `ErdosProblems/763.lean`
-(no code imported).
+stronger error estimate.
+
+Source: T. F. Bloom, Erdős Problems, Problem #763, https://www.erdosproblems.com/763 (status
+DISPROVED). UnsolvedMath record UM-30007021 (`EP-763`), dataset ulamai/UnsolvedMath v1.8.0.
+
+`1_A ∗ 1_A (n)` is the convolution, the number of ordered pairs `(a, b) ∈ A × A` with `a + b = n`,
+`MathlibExt`'s `AdditiveCombinatorics.orderedRepresentationCount`; `A` may contain `0`. `c N + O(1)`
+is a uniform bound `|∑_{n ≤ N} 1_A ∗ 1_A (n) - c N| ≤ C` for all `N` (equivalent to an eventual
+bound, the sum being finite for each `N`). Compared with the formal-conjectures statement
+`ErdosProblems/763.lean` (equivalent; no code imported).
 -/
 
 namespace MathlibExt.NumberTheory.ErdosFuchsPairRepresentationsErdosProblem763Wanted
