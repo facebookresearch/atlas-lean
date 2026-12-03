@@ -1,8 +1,7 @@
 # Ramification estimates for totally ramified Z_p-extensions
 
-The different through the upper numbering, Sen's filtration theorem, and Tate's trace theorem, almost étale condition and trace estimate for a totally ramified $\mathbb{Z}_p$-extension, on which [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), [Tate's normalized traces](../tate-normalized-traces.md) and Sen's almost étale descent rest, following Fontaine–Ouyang, §§1.3.5–1.4.
+The different through the upper numbering, Sen's filtration theorem, and Tate's trace theorem, almost étale condition and trace estimate for a totally ramified $\mathbb{Z}_p$-extension, on which [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), [Tate's normalized traces](../tate-normalized-traces.md) and Sen's almost étale descent rest, following Fontaine–Ouyang, §§1.3.5–1.4. They also use [Trace of powers of the maximal ideal](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/map-trace-maximal-ideal-zpow.md) and [`p`-th powers of principal units](../../../../../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/pow-principal-units-properties.md).
 
-- [Trace of powers of the maximal ideal](trace-of-powers-of-the-maximal-ideal.md)
 - [The different through the ramification groups](different-through-the-upper-numbering.md)
 - [The different in a tower through the upper numbering](different-in-a-tower-through-the-upper-numbering.md)
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md)
@@ -10,7 +9,6 @@ The different through the upper numbering, Sen's filtration theorem, and Tate's 
 - [Completed unramified base change](completed-unramified-base-change/README.md), the steps of the previous page
 - [Reduction of a totally ramified extension to a quasi-finite residue field](reduction-to-a-quasi-finite-residue-field.md)
 - [Units and the upper ramification groups under the reciprocity map](units-and-upper-ramification-groups-under-the-reciprocity-map.md)
-- [p-th powers of principal units](p-th-powers-of-principal-units.md)
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md)
 - [Lower bound for the lower ramification break of a small abelian p-extension](lower-bound-for-small-abelian-p-extensions.md)
 - [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-and-a-lie-filtration.md)

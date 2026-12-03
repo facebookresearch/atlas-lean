@@ -19,7 +19,7 @@ None among the pages; the different and the trace are in Mathlib.
 ## Proof depends on
 
 - [Different of the layers of a totally ramified Z_p-extension](different-of-the-layers-of-a-totally-ramified-z-p-extension.md), for (1.70) for $K_n/K$ and $K_{n+1}/K$
-- [Trace of powers of the maximal ideal](trace-of-powers-of-the-maximal-ideal.md), for $\operatorname{Tr}_{K_{n+1}/K_n}(\mathfrak{m}_{n+1}^i) = \mathfrak{m}_n^j$ with $j = \lfloor (i + d_{n+1})/p \rfloor$, where $\mathfrak{D}_{K_{n+1}/K_n} = \mathfrak{m}_{n+1}^{d_{n+1}}$
+- [Trace of powers of the maximal ideal](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/map-trace-maximal-ideal-zpow.md), for $\operatorname{Tr}_{K_{n+1}/K_n}(\mathfrak{m}_{n+1}^i) = \mathfrak{m}_n^j$ with $j = \lfloor (i + d_{n+1})/p \rfloor$, where $\mathfrak{D}_{K_{n+1}/K_n} = \mathfrak{m}_{n+1}^{d_{n+1}}$
 
 ## Sources
 

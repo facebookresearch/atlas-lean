@@ -15,7 +15,7 @@ None among the pages.
 - [The different in a tower through the upper numbering](different-in-a-tower-through-the-upper-numbering.md), for (1.55) applied to $L_n \supseteq K_n \supseteq K$, where $L = L_0K_\infty$ and $L_n = L_0K_n$
 - [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), for (1.68), which gives $\int_{-1}^{h} |\operatorname{Gal}(K_n/K)^v|^{-1}\,dv \to 0$ as $n \to \infty$, hence $v_K(\mathfrak{D}_{L_n/K_n}) \to 0$
 - [The upper numbering is compatible with quotients](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-and-quotients.md), for $\operatorname{Gal}(L_n/K)^v = \operatorname{Gal}(K_n/K)^v$ for $v \ge h$, where $\operatorname{Gal}(L_0/K)^v = 1$ for $v \ge h$, through the compatibility of the upper numbering with quotients
-- [Trace of powers of the maximal ideal](trace-of-powers-of-the-maximal-ideal.md), which turns $v_K(\mathfrak{D}_{L_n/K_n}) \to 0$ into the inclusion
+- [Trace of powers of the maximal ideal](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/map-trace-maximal-ideal-zpow.md), which turns $v_K(\mathfrak{D}_{L_n/K_n}) \to 0$ into the inclusion
 - the reduction, after replacing $K$ by some $K_n$, to $L = L_0K_\infty$ with $L_0/K$ finite Galois and linearly disjoint from $K_\infty$ over $K$, and for general $M$ the same statement over a finite extension $K'$ of $K$ with $M = K'K_\infty$ (Galois theory of finite extensions)
 
 ## Sources
