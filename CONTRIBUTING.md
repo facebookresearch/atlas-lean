@@ -526,6 +526,12 @@ checks pass on that combined tree (**Only merge non-failing pull requests**), so
 each commit the queue adds to `main`'s first-parent history has passed them on
 its own tree.
 
+Once the repository's **Allow auto-merge** setting is on, the Auto-merge
+workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
+into `main` that is not a draft, so that it joins the queue as soon as it has
+its approvals and its required checks pass. A PR that must not merge yet
+carries a change request or stays a draft.
+
 To queue a standalone PR, use one of:
 
 - **Merge when ready** in the PR's merge box. Someone with write access can
