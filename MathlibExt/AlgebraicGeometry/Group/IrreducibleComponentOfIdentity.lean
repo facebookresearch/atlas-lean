@@ -136,7 +136,7 @@ private theorem existsUnique_mem_irreducibleComponents_unit_mem_of_field {k : Ty
       ∃ x ∈ W, pullback.fst f gK x = e :=
     ⟨W, ⟨hW, eK, heW, hpe⟩, fun W' ⟨hW', x, hx, hxe⟩ => hu W' ⟨hW', hfib x hxe ▸ hx⟩⟩
   have H := existsUnique_mem_irreducibleComponents_of_isAlgClosed_pullback (K := K) f e h
-  exact ⟨H.1, fun Z hZ heZ => (H.2 Z hZ heZ W hW ⟨eK, heW, hpe⟩).2⟩
+  exact ⟨H.1, fun Z hZ heZ => (H.2 Z hZ heZ).2⟩
 
 variable {k : Type u} [Field k] {G : Scheme.{u}} (f : G ⟶ Spec (CommRingCat.of k))
   [GrpObj (Over.mk f)]
