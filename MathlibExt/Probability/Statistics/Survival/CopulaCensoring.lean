@@ -45,8 +45,9 @@ distribution functions.
   copula with continuous first partial derivatives on `(0, 1)²`, `P(T = C) = 0`, the conditional
   distribution function `condCDF μ t c = h_{C|T}(F_C(c) | F_T(t))` for `μ.fst`-almost every `t`,
   `F_Y(y) = F_T(y) + F_C(y) - 𝒞(F_T(y), F_C(y))` and the two densities above; the partial
-  derivatives of `archimedeanCopula ψ` on `(0, 1]²`; and the classical densities
-  `f_T(y) {1 - F_C(y)}` and `f_C(y) {1 - F_T(y)}` under independence.
+  derivatives of `archimedeanCopula ψ` on the region `ψ(u) + ψ(v) < ψ(0)` of `(0, 1]²`, where the
+  derivatives involved exist; and the classical densities `f_T(y) {1 - F_C(y)}` and
+  `f_C(y) {1 - F_T(y)}` under independence.
 
 ## Implementation notes
 
