@@ -25,8 +25,9 @@ and reaches `h(e₀)` by the empty walk, so the candidates must exclude `f`.
 
 `G₂` has one node and two loops `a = 0`, `b = 1`. Boundary: `[a, b]` is an omnitig, but
 `[a, b, b]` is not, although `b` is the only arc other than `a` that leaves the end of `[a, b]`
-and reaches back; the tail `[b]` enters `h(a)`, so the condition on `W` in part 1 cannot be
-dropped. Axiom audit follows.
+and reaches back; the tail `[b]` enters `h(a)`, so the condition on `W` in part 1b cannot be
+dropped. Part 1a, which has no such condition, still rules out `[a, b, a]`. Axiom audit
+follows.
 -/
 
 namespace Cslib.Bioinformatics.Assembly.Omnitig.ExtensionTests
@@ -63,10 +64,10 @@ theorem isOmnitig_e₀_e₂ : IsOmnitig G₁ [0, 2] := by
 theorem tail_avoids : ∀ e ∈ [(2 : Fin 3)], G₁.tgt e ≠ G₁.tgt 0 := by
   simp [G₁]
 
-/-- Unique extension: `[e₀, e₂, e₁]` is an omnitig, by part 1 of the extension property. -/
+/-- Unique extension: `[e₀, e₂, e₁]` is an omnitig, by part 1b of the extension property. -/
 theorem isOmnitig_e₀_e₂_e₁ : IsOmnitig G₁ [0, 2, 1] := by
-  have h := ((isOmnitig_extension_property G₁ strongly_connected_G₁ join_e₀
-    isOmnitig_e₀_e₂).1 tail_avoids 1).mpr
+  have h := (isOmnitig_extension_property G₁ strongly_connected_G₁ join_e₀
+    isOmnitig_e₀_e₂).2.1 tail_avoids 1
   refine h ⟨by decide, by simp [G₁], ⟨[], by simp [WalkFrom, G₁], by simp⟩, ?_⟩
   intro g' hg' hsrc _
   revert hg' hsrc
@@ -75,12 +76,12 @@ theorem isOmnitig_e₀_e₂_e₁ : IsOmnitig G₁ [0, 2, 1] := by
 /-- Non-extension: `[e₀, e₂, e₀]` is not an omnitig, by part 2 (at most one extension). -/
 theorem not_isOmnitig_e₀_e₂_e₀ : ¬ IsOmnitig G₁ [0, 2, 0] := fun h =>
   absurd ((isOmnitig_extension_property G₁ strongly_connected_G₁ join_e₀
-    isOmnitig_e₀_e₂).2.1 1 0 isOmnitig_e₀_e₂_e₁ h) (by decide)
+    isOmnitig_e₀_e₂).2.2.1 1 0 isOmnitig_e₀_e₂_e₁ h) (by decide)
 
-/-- Non-extension: `[e₀, e₂, e₂]` is not an omnitig, by part 1 (`e₂` does not leave `0`). -/
+/-- Non-extension: `[e₀, e₂, e₂]` is not an omnitig, by part 1a (`e₂` does not leave `0`). -/
 theorem not_isOmnitig_e₀_e₂_e₂ : ¬ IsOmnitig G₁ [0, 2, 2] := fun h => by
-  have := (((isOmnitig_extension_property G₁ strongly_connected_G₁ join_e₀
-    isOmnitig_e₀_e₂).1 tail_avoids 2).mp h).2.1
+  have := ((isOmnitig_extension_property G₁ strongly_connected_G₁ join_e₀
+    isOmnitig_e₀_e₂).1 2 h).2.1
   simp [G₁] at this
 
 /-- The oracle step on the candidate list `[e₁]` returns `e₁` after one query. -/
@@ -91,7 +92,7 @@ theorem extensionStep_G₁ :
 example : (extensionStep G₁ (fun _ => true) [1]).time = 1 ∧
     ((extensionStep G₁ (fun _ => true) [1]).ret = some 1 ↔ IsOmnitig G₁ [0, 2, 1]) := by
   have h3 := (isOmnitig_extension_property G₁ strongly_connected_G₁ join_e₀
-    isOmnitig_e₀_e₂).2.2 [1] (by simp) (by
+    isOmnitig_e₀_e₂).2.2.2 [1] (by simp) (by
       intro e
       fin_cases e <;> simp [G₁]) (fun _ => true) (by
       intro v
@@ -134,7 +135,7 @@ theorem not_isOmnitig_a_b_b : ¬ IsOmnitig G₂ [0, 1, 1] := by
     0 (by simp) 0 (by simp) (by simp [G₂]) (by simp [G₂]) (by decide) (by decide)
 
 /-- In `G₂`, `b` is the only arc other than `a` that leaves the end of `[a, b]` and reaches
-back, and `a` is a join arc; so part 1 needs its condition that no arc of `W` enters `h(a)`. -/
+back, and `a` is a join arc; so part 1b needs its condition that no arc of `W` enters `h(a)`. -/
 example : (∀ g', g' ≠ (0 : Fin 2) → G₂.src g' = G₂.tgt 1 →
       (∃ p, WalkFrom G₂ (G₂.tgt g') (G₂.tgt 0) p ∧ (0 : Fin 2) ∉ p) → g' = 1) ∧
     (∃ p, WalkFrom G₂ (G₂.tgt 1) (G₂.tgt 0) p ∧ (0 : Fin 2) ∉ p) ∧
@@ -143,6 +144,20 @@ example : (∀ g', g' ≠ (0 : Fin 2) → G₂.src g' = G₂.tgt 1 →
     not_isOmnitig_a_b_b⟩
   revert hg'
   fin_cases g' <;> simp
+
+/-- `a` is a join arc of `G₂`: `b` has the same head. -/
+theorem join_a : ∃ f', f' ≠ (0 : Fin 2) ∧ G₂.tgt f' = G₂.tgt 0 :=
+  ⟨1, by decide, rfl⟩
+
+/-- `G₂` is strongly connected. -/
+theorem strongly_connected_G₂ : ∀ u v : Fin 1, ∃ p, WalkFrom G₂ u v p := by
+  intro u v
+  exact ⟨[], Subsingleton.elim u v⟩
+
+/-- Part 1a needs no condition on `W`: the tail `[b]` of the omnitig `[a, b]` enters `h(a)`, and
+part 1a still rules out `[a, b, a]`, whose last arc is `a` itself. -/
+theorem not_isOmnitig_a_b_a : ¬ IsOmnitig G₂ [0, 1, 0] := fun h =>
+  ((isOmnitig_extension_property G₂ strongly_connected_G₂ join_a isOmnitig_a_b).1 0 h).1 rfl
 
 end Cslib.Bioinformatics.Assembly.Omnitig.ExtensionTests
 

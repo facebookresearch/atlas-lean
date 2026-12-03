@@ -107,21 +107,25 @@ def IsOmnitig (w : List E) : Prop :=
       ∀ f ∈ p.head?, ∀ l ∈ p.getLast?,
         G.src f = G.src w[j] → G.tgt l = G.src w[i] → f ≠ w[j] → l ≠ w[i - 1] → False
 
-/-- `WalkFrom G u v s`: the edge list `s` is a walk from `u` to `v`, that is, either `s` is empty
-and `u = v`, or the first edge of `s` leaves `u` and the rest of `s` is a walk from its target
-to `v`. -/
+/-- **Walk between two nodes.** `WalkFrom G u v s`: the edge list `s` is a walk from `u` to `v`,
+that is, either `s` is empty and `u = v`, or the first edge of `s` leaves `u` and the rest of `s`
+is a walk from its target to `v`.
+
+Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
+to theory: safe, complete and linear-time*, arXiv:2002.10498v3, Section 3 (a walk goes from
+`t(W)` to `h(W)`, and every node has an empty walk). -/
 def WalkFrom {V E : Type*} (G : Multigraph V E) (u v : V) : List E → Prop
   | [] => u = v
   | e :: es => G.src e = u ∧ WalkFrom G (G.tgt e) v es
 
-theorem walkFrom_append {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_append {V E : Type*} (G : Multigraph V E)
     (u v z : V) (s t : List E) (hs : WalkFrom G u v s) (ht : WalkFrom G v z t) :
     WalkFrom G u z (s ++ t) := by
   induction s generalizing u with
   | nil => simp only [WalkFrom] at hs; simpa [hs] using ht
   | cons e es ih => exact ⟨hs.1, ih _ hs.2⟩
 
-theorem walkFrom_split {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_split {V E : Type*} (G : Multigraph V E)
     (u v : V) (s t : List E) (h : WalkFrom G u v (s ++ t)) :
     ∃ z, WalkFrom G u z s ∧ WalkFrom G z v t := by
   induction s generalizing u with
@@ -130,7 +134,7 @@ theorem walkFrom_split {V E : Type*} (G : Multigraph V E)
     obtain ⟨z, hz, ht⟩ := ih _ h.2
     exact ⟨z, ⟨h.1, hz⟩, ht⟩
 
-theorem walkFrom_walk {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_walk {V E : Type*} (G : Multigraph V E)
     (u v : V) (s : List E) (h : WalkFrom G u v s) : IsWalk G s := by
   induction s generalizing u with
   | nil => exact .nil
@@ -139,7 +143,7 @@ theorem walkFrom_walk {V E : Type*} (G : Multigraph V E)
     | nil => exact .singleton e
     | cons f fs => exact .cons_cons (h.2.1.symm) (ih _ h.2)
 
-theorem walkFrom_endpoints {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_endpoints {V E : Type*} (G : Multigraph V E)
     (u v : V) (s : List E) (h : WalkFrom G u v s) :
     (∀ e ∈ s.head?, G.src e = u) ∧ (∀ e ∈ s.getLast?, G.tgt e = v) := by
   induction s generalizing u with
@@ -151,7 +155,7 @@ theorem walkFrom_endpoints {V E : Type*} (G : Multigraph V E)
       | nil => simpa [WalkFrom] using h.2
       | cons f fs => simpa using (ih _ h.2).2
 
-theorem walkFrom_of_walk {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_of_walk {V E : Type*} (G : Multigraph V E)
     (u v : V) (s : List E) (hne : s ≠ []) (hw : IsWalk G s)
     (hh : ∀ e ∈ s.head?, G.src e = u) (hl : ∀ e ∈ s.getLast?, G.tgt e = v) :
     WalkFrom G u v s := by
@@ -215,7 +219,7 @@ private theorem path_src_ne {V E : Type*} (G : Multigraph V E)
     have hmem := List.getElem_mem hbound
     simpa only [List.getElem_dropLast, List.getElem_map, hinc] using hmem
 
-theorem path_tgt_ne {V E : Type*} (G : Multigraph V E)
+private theorem path_tgt_ne {V E : Type*} (G : Multigraph V E)
     (p : List E) (hp : IsPath G p) (l a : E) (hl : l ∈ p.getLast?)
     (ha : G.tgt a = G.tgt l) (hal : a ≠ l) : a ∉ p := by
   intro hm
@@ -240,7 +244,7 @@ private theorem circularSubwalk_singleton {E : Type*} (e : E) (A : List E)
   subst i
   simpa [Nat.mod_eq_of_lt hk, he] using List.getElem?_eq_getElem hk
 
-theorem walkFrom_segment {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_segment {V E : Type*} (G : Multigraph V E)
     (w : List E) (hw : IsWalk G w) (i n : ℕ) (hn : i + n < w.length) :
     WalkFrom G (G.src w[i]) (G.src w[i + n]) ((w.drop i).take n) := by
   induction n with
@@ -252,7 +256,7 @@ theorem walkFrom_segment {V E : Type*} (G : Multigraph V E)
     simp only [WalkFrom, List.getElem_drop]
     exact ⟨trivial, List.isChain_iff_getElem.mp hw (i + n) (by omega)⟩
 
-theorem long_buffer {V E : Type*} (G : Multigraph V E)
+private theorem long_buffer {V E : Type*} (G : Multigraph V E)
     (u : V) (D : List E) (hD : WalkFrom G u u D) (hne : D ≠ [])
     (a b : E) (ha : a ∉ D) (hb : b ∉ D) (n : ℕ) :
     ∃ C, WalkFrom G u u C ∧ n ≤ C.length ∧ a ∉ C ∧ b ∉ C := by
@@ -402,7 +406,7 @@ private theorem bufferEdges_noPair {E : Type*} (a b : E) (C A : List E)
   obtain ⟨hpa, hea⟩ := List.getElem?_eq_some_iff.mp ha
   exact hne (by simpa only [hsub] using hea)
 
-theorem walkFrom_suffix {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_suffix {V E : Type*} (G : Multigraph V E)
     (u v : V) (s : List E) (hs : WalkFrom G u v s) (k : ℕ) (hk : k < s.length) :
     WalkFrom G (G.src s[k]) v (s.drop k) := by
   induction s generalizing u k with
@@ -429,7 +433,7 @@ private theorem path_tail {V E : Type*} (G : Multigraph V E)
       rw [← hsrc]
       exact fun hm => hnodes.1 (List.mem_of_mem_dropLast hm)
 
-theorem path_drop {V E : Type*} (G : Multigraph V E)
+private theorem path_drop {V E : Type*} (G : Multigraph V E)
     (p : List E) (hp : IsPath G p) (k : ℕ) (hk : k < p.length) :
     IsPath G (p.drop k) := by
   induction k generalizing p with
@@ -476,7 +480,7 @@ private theorem walkFrom_shortest_simple {V E : Type*} (G : Multigraph V E)
     obtain ⟨hes, hsrc⟩ := ih _ hq.2 hbes hmines
     exact ⟨List.nodup_cons.mpr ⟨hsrc, hes⟩, hnotu⟩
 
-theorem walkFrom_shortest {V E : Type*} (G : Multigraph V E)
+private theorem walkFrom_shortest {V E : Type*} (G : Multigraph V E)
     (b : E) (u v : V) (s : List E) (hs : WalkFrom G u v s) (hb : b ∉ s) :
     ∃ q, WalkFrom G u v q ∧ b ∉ q ∧ (q.map G.tgt).Nodup ∧ u ∉ q.map G.tgt := by
   classical
@@ -489,7 +493,7 @@ theorem walkFrom_shortest {V E : Type*} (G : Multigraph V E)
     exact Nat.find_min' hex ⟨r, rfl, hr, hbr⟩
   exact ⟨q, hq, hqb, walkFrom_shortest_simple G b u v q hq hqb hmin⟩
 
-theorem path_append_edge {V E : Type*} (G : Multigraph V E)
+private theorem path_append_edge {V E : Type*} (G : Multigraph V E)
     (u v : V) (q : List E) (d : E) (h : WalkFrom G u v (q ++ [d]))
     (hn : (q.map G.tgt).Nodup) (hu : u ∉ q.map G.tgt) (hv : v ∉ q.map G.tgt)
     (hd : G.tgt d = v) : IsPath G (q ++ [d]) := by
@@ -555,7 +559,7 @@ private theorem periodic_incident {V E : Type*} (G : Multigraph V E)
       simp [List.head?_eq_getElem?]
     simpa only [hmod, heq, Nat.mod_self] using hc _ hlast _ hhead
 
-theorem omnitig_cycle_contains {V E : Type*} (G : Multigraph V E)
+private theorem omnitig_cycle_contains {V E : Type*} (G : Multigraph V E)
     (w : List E) (hw : IsOmnitig G w) (i j : ℕ) (hi : 1 ≤ i)
     (hij : i ≤ j) (hj : j < w.length) (c : List E) (hp : IsPath G c)
     (hc : WalkFrom G (G.src w[i]) (G.src w[i]) c)
@@ -604,7 +608,7 @@ theorem omnitig_cycle_contains {V E : Type*} (G : Multigraph V E)
   rw [← hf]
   exact List.getElem_mem (Nat.mod_lt (j - i) hpos)
 
-theorem omnitig_last_edge {V E : Type*} (G : Multigraph V E)
+private theorem omnitig_last_edge {V E : Type*} (G : Multigraph V E)
     (w : List E) (hw : IsOmnitig G w) (i j : ℕ) (hi : 1 ≤ i)
     (hij : i ≤ j) (hj : j < w.length) (s : List E)
     (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s)
@@ -619,7 +623,7 @@ theorem omnitig_last_edge {V E : Type*} (G : Multigraph V E)
       ((walkFrom_endpoints G _ _ _ hW).2 d hcd) hfb hda
   · exact hcb (omnitig_cycle_contains G w hw i j hi hij hj c hp hW d hcd hda)
 
-theorem omnitig_backward {V E : Type*} (G : Multigraph V E)
+private theorem omnitig_backward {V E : Type*} (G : Multigraph V E)
     (w : List E) (hw : IsOmnitig G w) (j : ℕ) (hj : j < w.length)
     (i : ℕ) (hij : i ≤ j) (s : List E)
     (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s)
