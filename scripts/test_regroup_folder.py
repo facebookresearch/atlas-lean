@@ -1,0 +1,573 @@
+#!/usr/bin/env python3
+"""Tests for scripts/regroup_folder.py: its parts on their own, then each mode applied to a small repository with
+copies of the real scripts, checked with card_moves.py check, the cards' check of every move since the base and
+autoform check. Run with a Python that has Autoform installed."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from argparse import Namespace
+from pathlib import Path
+
+if __package__:
+    from . import generate_wiki as wiki
+    from . import regroup_folder as regroup
+    from . import sync_wiki as sync
+else:
+    import generate_wiki as wiki
+    import regroup_folder as regroup
+    import sync_wiki as sync
+
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
+COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "extract_v2_lean_dependencies.py",
+          "cards.py")
+
+TAXONOMY = {
+    "schema": "atlas-wiki-taxonomy/v1",
+    "regions": {"Algebra & Number Theory": ["Algebra"]},
+    "subjects": {"Algebra": {"title": "Algebra", "description": "Operations.", "fields": [
+        {"slug": "polynomials", "title": "Polynomials", "description": "Polynomials.", "msc": ["12"], "subfields": []},
+        {"slug": "groups", "title": "Groups", "description": "Groups.", "msc": ["20"], "subfields": [
+            {"slug": "finite-groups", "title": "Finite groups", "description": "Finite groups."}]}]}},
+    "placements": {
+        "MathlibExt/Algebra/First": {"to": "Algebra/groups", "title": "Big topic"},
+        "MathlibExt/Algebra/PolyA": {"to": "Algebra/polynomials", "title": "Topic A"},
+        "MathlibExt/Algebra/PolyB": {"to": "Algebra/polynomials", "title": "Topic B"},
+        "MathlibExt/Algebra/Second": {"to": "Algebra/groups", "title": "Big topic"},
+        "MathlibExt/Algebra/Single": {"to": "Algebra/polynomials", "title": "Single"},
+        "WantedExt/Algebra/PolyAWanted": {"to": "Algebra/polynomials", "title": "Topic A"}},
+    "mathlib_exclusions": {}}
+
+FIRST = [f"first_{number}" for number in range(1, 13)]
+SECOND = [f"second_{number}" for number in range(1, 10)]
+
+
+def module(names: list[str], heading: str = "") -> str:
+    head = f"/-! # {heading} -/\n\n" if heading else ""
+    body = "".join(f"/-- The statement {name}. -/\ntheorem {name} : True := trivial\n\n" for name in names)
+    return f"{head}namespace Ext\n\n{body}end Ext\n"
+
+
+LEAN = {
+    "MathlibExt/Algebra/First.lean": module(FIRST, "Results of the first module"),
+    "MathlibExt/Algebra/Second.lean": module(SECOND),
+    "MathlibExt/Algebra/PolyA.lean": module(["poly_a1", "poly_a2"]),
+    "MathlibExt/Algebra/PolyB.lean": module(["poly_b1"]),
+    "MathlibExt/Algebra/Single.lean": module(["single"]),
+}
+
+
+def title(name: str) -> str:
+    return name.replace("_", " ").capitalize()
+
+
+def big_topic() -> dict[str, str]:
+    """A topic folder of 24 entries: 12 pages of one module, a planned page, 9 of another, and a subfolder."""
+    pages = {}
+    items = []
+    names = FIRST + ["planned"] + SECOND
+    for name in names:
+        slug = name.replace("_", "-")
+        pages[f"Algebra/groups/big-topic/{slug}.md"] = f"# {title(name)}\n\nThe statement {name}.\n"
+        items.append(f"- [{title(name)}]({slug}.md)")
+    pages["Algebra/groups/big-topic/first-2.md"] = "# First 2\n\nThe statement first_2, which uses [First 1](first-1.md).\n"
+    pages["Algebra/groups/big-topic/planned.md"] = ("# Planned\n\nA planned statement.\n\n## Depends on\n\n"
+                                                    "- [First 1](first-1.md)\n")
+    pages["Algebra/groups/big-topic/sub/README.md"] = "# Sub\n\n- [Inner one](inner-one.md)\n- [Inner two](inner-two.md)\n"
+    pages["Algebra/groups/big-topic/sub/inner-one.md"] = "# Inner one\n\nPlanned.\n"
+    pages["Algebra/groups/big-topic/sub/inner-two.md"] = "# Inner two\n\nPlanned.\n"
+    items.append("- [Sub](sub/README.md)")
+    # An unlisted page: the folder page does not list it.
+    pages["Algebra/groups/big-topic/stray.md"] = "# Stray\n\nPlanned.\n"
+    pages["Algebra/groups/big-topic/README.md"] = "# Big topic\n\nMany results.\n\n" + "\n".join(items) + "\n"
+    return pages
+
+
+PAGES = {
+    "README.md": "# ATLAS roadmap\n\n## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n",
+    "Algebra/README.md": "# Algebra\n\nOperations.\n\n- [Polynomials](polynomials/README.md)\n- [Groups](groups/README.md)\n",
+    "Algebra/polynomials/README.md": ("# Polynomials\n\nPolynomials.\n\n- [Topic A](topic-a/README.md)\n"
+                                      "- [Single](single.md)\n- [Topic B](topic-b/README.md)\n"
+                                      "- [Planned topic](planned-topic/README.md)\n"),
+    "Algebra/polynomials/topic-a/README.md": "# Topic A\n\n- [Poly a1](poly-a1.md)\n- [Poly a2](poly-a2.md)\n",
+    "Algebra/polynomials/topic-a/poly-a1.md": "# Poly a1\n\nThe statement poly_a1.\n",
+    "Algebra/polynomials/topic-a/poly-a2.md": "# Poly a2\n\nThe statement poly_a2.\n",
+    "Algebra/polynomials/topic-b/README.md": "# Topic B\n\n- [Poly b1](poly-b1.md)\n",
+    "Algebra/polynomials/topic-b/poly-b1.md": "# Poly b1\n\nThe statement poly_b1.\n",
+    "Algebra/polynomials/single.md": "# Single\n\nThe statement single.\n",
+    "Algebra/polynomials/planned-topic/README.md": "# Planned topic\n\n- [Wish](wish.md)\n",
+    "Algebra/polynomials/planned-topic/wish.md": ("# Wish\n\nA planned statement.\n\n## Depends on\n\n"
+                                                  "- [Poly a1](../topic-a/poly-a1.md)\n"),
+    "Algebra/groups/README.md": ("# Groups\n\nGroups.\n\n- [Finite groups](finite-groups/README.md)\n"
+                                 "- [Big topic](big-topic/README.md)\n"),
+    "Algebra/groups/finite-groups/README.md": "# Finite groups\n\nFinite groups.\n\n- [Far](far.md)\n",
+    "Algebra/groups/finite-groups/far.md": ("# Far\n\nA planned statement.\n\n## Depends on\n\n"
+                                            "- [Second 3](../big-topic/second-3.md)\n- [Inner one](../big-topic/sub/inner-one.md)\n"),
+    **big_topic(),
+}
+
+DECLARATIONS = {
+    **{f"Algebra/groups/big-topic/{name.replace('_', '-')}.md": f"Ext.{name}" for name in FIRST + SECOND},
+    "Algebra/polynomials/topic-a/poly-a1.md": "Ext.poly_a1",
+    "Algebra/polynomials/topic-a/poly-a2.md": "Ext.poly_a2",
+    "Algebra/polynomials/topic-b/poly-b1.md": "Ext.poly_b1",
+    "Algebra/polynomials/single.md": "Ext.single",
+}
+NAVIGATION = {"Algebra/polynomials/topic-a/README.md": "module", "Algebra/polynomials/topic-b/README.md": "module"}
+
+
+def taxonomy_text(taxonomy: dict) -> str:
+    """The taxonomy as the repository writes it: a field or subfield a line, a placement a line."""
+    lines = ["{", f' "schema": {json.dumps(taxonomy["schema"])},', " \"regions\": {"]
+    regions = list(taxonomy["regions"].items())
+    lines += [f"  {json.dumps(key)}: {json.dumps(value)}" + ("," if number < len(regions) - 1 else "")
+              for number, (key, value) in enumerate(regions)]
+    lines += [" },", " \"subjects\": {"]
+    subjects = list(taxonomy["subjects"].items())
+    for number, (subject, entry) in enumerate(subjects):
+        lines.append(f"  {json.dumps(subject)}: {{")
+        lines.append(f'   "title": {json.dumps(entry["title"])}, "description": {json.dumps(entry["description"])}, '
+                     '"fields": [')
+        for index, spec in enumerate(entry["fields"]):
+            comma = "," if index < len(entry["fields"]) - 1 else ""
+            head = json.dumps({key: value for key, value in spec.items() if key != "subfields"})[:-1]
+            if not spec["subfields"]:
+                lines.append(f'    {head}, "subfields": []}}{comma}')
+                continue
+            lines.append(f'    {head}, "subfields": [')
+            lines += [f"     {json.dumps(sub)}" + ("," if place < len(spec["subfields"]) - 1 else "")
+                      for place, sub in enumerate(spec["subfields"])]
+            lines.append(f"    ]}}{comma}")
+        lines.append("   ]")
+        lines.append("  }" + ("," if number < len(subjects) - 1 else ""))
+    lines += [" },", ' "placements": {']
+    placements = list(taxonomy["placements"].items())
+    lines += [f"  {json.dumps(key, ensure_ascii=False)}: {json.dumps(value, ensure_ascii=False)}"
+              + ("," if number < len(placements) - 1 else "") for number, (key, value) in enumerate(placements)]
+    lines += [" },", ' "mathlib_exclusions": {}', "}"]
+    text = "\n".join(lines) + "\n"
+    assert json.loads(text) == taxonomy
+    return text
+
+
+class Fixture:
+    """A repository of a few files, with copies of the real scripts, committed."""
+
+    def __init__(self, case: unittest.TestCase) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="regroup-fixture-")).resolve()
+        case.addCleanup(shutil.rmtree, self.root, True)
+        for name in COPIED:
+            self.write(f"scripts/{name}", (SCRIPTS / name).read_text())
+        self.write(".gitignore", "__pycache__/\n")
+        self.write("scripts/taxonomy.json", taxonomy_text(TAXONOMY))
+        self.write("scripts/card-moves.jsonl", "")
+        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {}}) + "\n")
+        for path, text in LEAN.items():
+            self.write(path, text)
+        rows: dict[str, list[dict]] = {}
+        for number, (page, text) in enumerate(sorted(PAGES.items()), 1):
+            self.write(f"blueprint/roadmap/{page}", text)
+            row: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
+            if page in DECLARATIONS:
+                row["object"] = [{"location": {"declaration": DECLARATIONS[page]}}]
+                row["extensions"] = {"org.atlas-wiki": {"from": "docstring"}}
+            if page in NAVIGATION:
+                row["extensions"] = {"org.autoform": {"navigation": NAVIGATION[page]}}
+            rows.setdefault("roadmap" if "/" not in page else page.split("/")[0], []).append(row)
+        for subject, subject_rows in rows.items():
+            self.write(f"blueprint/links/{subject}.jsonl",
+                       "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in subject_rows))
+        self.write("blueprint/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
+        self.git("init", "-q", "-b", "main")
+        self.base = self.commit("base")
+
+    def write(self, path: str, text: str) -> None:
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+
+    def read(self, path: str) -> str:
+        return (self.root / path).read_text(encoding="utf-8")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def tool(self, *args: str) -> subprocess.CompletedProcess:
+        env = {**os.environ, "TMPDIR": str(self.root.parent)}
+        return subprocess.run([sys.executable, str(self.root / "scripts" / "regroup_folder.py"), *args],
+                              cwd=self.root, capture_output=True, text=True, env=env)
+
+    def rows(self, subject: str = "Algebra") -> list[dict]:
+        return [json.loads(line) for line in self.read(f"blueprint/links/{subject}.jsonl").splitlines() if line]
+
+    def fragment(self) -> list[dict]:
+        names = sorted((self.root / "scripts" / "card-moves.d").glob("*.jsonl"))
+        assert len(names) == 1, names
+        return [json.loads(line) for line in names[0].read_text().splitlines()]
+
+    def cards_check(self) -> subprocess.CompletedProcess:
+        """The cards' check of every change since the base against the new fragment's rows."""
+        base = self.root.parent / f"{self.root.name}-base"
+        shutil.rmtree(base, ignore_errors=True)
+        (base / "ledger").mkdir(parents=True)
+        (base / "ledger" / "card-moves.jsonl").write_text(self.git("show", f"{self.base}:scripts/card-moves.jsonl"))
+        links = base / "links"
+        links.mkdir()
+        for name in self.git("ls-tree", "--name-only", f"{self.base}:blueprint/links").splitlines():
+            (links / name).write_text(self.git("show", f"{self.base}:blueprint/links/{name}") + "\n")
+        self.git("add", "-A")
+        renames = base / "renames.txt"
+        renames.write_text(self.git("diff", "--cached", "--name-status", "-M", self.base, "--", "blueprint/roadmap") + "\n")
+        try:
+            return subprocess.run([sys.executable, "scripts/cards.py", "check", "--base-ledger", str(base / "ledger"),
+                                   "--base-links", str(links), "--renames", str(renames)],
+                                  cwd=self.root, capture_output=True, text=True)
+        finally:
+            self.git("reset", "-q")
+            shutil.rmtree(base, ignore_errors=True)
+
+
+def options(**given) -> Namespace:
+    values = {"entries": [], "title": "", "name": None, "description": None, "navigation": None, "part_titles": None,
+              "base_sha": "0" * 40}
+    values.update(given)
+    return Namespace(**values)
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
+class Parts(unittest.TestCase):
+    """The pieces, on a fixture read in place (sync_wiki.relocated)."""
+
+    def setUp(self) -> None:
+        self.fixture = Fixture(self)
+        self.relocated = sync.relocated(root=self.fixture.root, vault=self.fixture.root / "blueprint")
+        self.relocated.__enter__()
+        self.addCleanup(self.relocated.__exit__, None, None, None)
+        saved = wiki.TAXONOMY
+        wiki.TAXONOMY = self.fixture.root / "scripts" / "taxonomy.json"
+        self.addCleanup(setattr, wiki, "TAXONOMY", saved)
+
+    def test_folder_arguments_are_read_from_the_root_or_the_roadmap(self) -> None:
+        self.assertEqual(regroup.roadmap_id("blueprint/roadmap/Algebra/groups/"), "Algebra/groups")
+        self.assertEqual(regroup.roadmap_id("Algebra/groups"), "Algebra/groups")
+
+    def test_levels_follow_the_taxonomy(self) -> None:
+        taxonomy = json.loads(taxonomy_text(TAXONOMY))
+        self.assertEqual(regroup.level("Algebra", taxonomy), "subject")
+        self.assertEqual(regroup.level("Algebra/polynomials", taxonomy), "field")
+        self.assertEqual(regroup.level("Algebra/not-yet-classified", taxonomy), "unplaced")
+        self.assertEqual(regroup.level("Algebra/groups/finite-groups", taxonomy), "subfield")
+        self.assertEqual(regroup.level("Algebra/groups/big-topic", taxonomy), "topic")
+
+    def test_parts_follow_generate_wiki_chunk(self) -> None:
+        plan = regroup.plan("parts", "Algebra/groups/big-topic", options())
+        entries = [child.name for group in plan.groups for _, child in regroup.leaves(group)]
+        # The listed entries in their order, then the unlisted one.
+        self.assertEqual(entries[:3], ["first-1.md", "first-2.md", "first-3.md"])
+        self.assertEqual(entries[-2:], ["sub", "stray.md"])
+        self.assertEqual([(group.slug, group.title, group.navigation, len(group.children)) for group in plan.groups],
+                         [("part-01", "Part 1 of 2", "transparent", 20), ("part-02", "Part 2 of 2", "transparent", 4)])
+        chunked = wiki.chunk("", "", [wiki.Container(str(number), str(number), []) for number in range(24)], False)
+        self.assertEqual([len(part.children) for part in chunked.children], [20, 4])
+        many = wiki.chunk("", "", [wiki.Container(str(number), str(number), []) for number in range(450)], False)
+        self.assertEqual([len(part.children) for part in many.children], [20, 3])
+        ranged = regroup.plan("parts", "Algebra/groups/big-topic", options(part_titles="ranges"))
+        self.assertEqual([group.title for group in ranged.groups], ["First 1 to Second 7", "Second 8 to Stray"])
+
+    def test_the_folder_page_lists_the_parts_as_generate_wiki_renders_them(self) -> None:
+        plan = regroup.plan("parts", "Algebra/groups/big-topic", options())
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        self.assertTrue(page.startswith("# Big topic\n\nMany results.\n\n## [Part 1 of 2](part-01/README.md)\n\n"
+                                        "- [First 1](part-01/first-1.md)\n"))
+        self.assertIn("\n\n## [Part 2 of 2](part-02/README.md)\n\n- [Second 8](part-02/second-8.md)\n", page)
+        self.assertTrue(page.endswith("- [Sub](part-02/sub/README.md)\n- [Stray](part-02/stray.md)\n"))
+        # generate_wiki's own rendering of the same parts, folder for folder.
+        targets = [wiki.Container(child.title, child.name, []) if child.folder else
+                   wiki.Target("", 0, child.title, child.name.removesuffix(".md"), "", "", "", None, False, False, [])
+                   for group in plan.groups for _, child in regroup.leaves(group)]
+        node = wiki.chunk("Big topic", "big-topic", targets, False)
+        node.prose = "Many results."
+        wiki.assign_paths(node, wiki.ROADMAP / "Algebra/groups/big-topic")
+        for part in node.children:
+            for child in part.children:
+                if isinstance(child, wiki.Container):
+                    child.path = child.path.parent / "README.md"
+        rendered = sync.split_frontmatter(wiki.render_container(node, None))[1]
+        self.assertEqual(page.replace("sub/README.md", "sub/README.md"), rendered.replace("/sub/README.md/README.md",
+                                                                                          "/sub/README.md"))
+        part = plan.pages["Algebra/groups/big-topic/part-02/README.md"]
+        self.assertEqual(part, sync.split_frontmatter(wiki.render_container(node.children[1], None))[1])
+
+    def test_nest_takes_the_items_off_and_lists_the_folder_in_place_of_the_first(self) -> None:
+        plan = regroup.plan("nest", "Algebra/groups/big-topic",
+                            options(entries=["second-2.md", "first-3.md", "sub/"], title="A few results"))
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        self.assertIn("- [First 2](first-2.md)\n- [A few results](a-few-results/README.md)\n- [First 4](first-4.md)\n",
+                      page)
+        self.assertNotIn("second-2.md", page)
+        self.assertNotIn("sub/README.md", page)
+        self.assertEqual(plan.pages["Algebra/groups/big-topic/a-few-results/README.md"],
+                         "# A few results\n\n- [First 3](first-3.md)\n- [Second 2](second-2.md)\n- [Sub](sub/README.md)\n")
+        self.assertIsNone(plan.taxonomy)
+        self.assertEqual(plan.rows, [{"subject": [{"type": "generic",
+                                                   "uri": "../roadmap/Algebra/groups/big-topic/a-few-results/README.md"}],
+                                      "id": None}])
+
+    def test_a_blank_line_between_items_does_not_double(self) -> None:
+        folder = regroup.read_folder("Algebra/groups/big-topic", json.loads(taxonomy_text(TAXONOMY)))
+        body = "# T\n\n- [A](a.md)\n\n- [B](b.md)\n\n- [C](c.md)\n"
+        folder.body, folder.items = body, [(number, match.group(2), match) for number, row in enumerate(body.split("\n"))
+                                           if (match := sync.simple_item(row))]
+        group = regroup.Group("Algebra/groups/big-topic/g", "G", None)
+        group.children = [regroup.Entry("b.md", False, "B", "- [B](b.md)", group.path),
+                          regroup.Entry("c.md", False, "C", "- [C](c.md)", group.path)]
+        self.assertEqual(regroup.edited_body(folder, body, [group], False), "# T\n\n- [A](a.md)\n\n- [G](g/README.md)\n")
+        # As autoform move leaves it: the items link the moved pages.
+        moved = body.replace("(b.md)", "(g/b.md)").replace("(c.md)", "(g/c.md)")
+        self.assertEqual(regroup.edited_body(folder, moved, [group], False), "# T\n\n- [A](a.md)\n\n- [G](g/README.md)\n")
+
+    def test_ledger_rows_move_each_page_and_folder_on_its_own(self) -> None:
+        plan = regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["sub", "first-1.md"], title="Nested"))
+        ids = {row["subject"][0]["uri"].removeprefix("../roadmap/"): row["id"] for row in self.fixture.rows()}
+        old = "Algebra/groups/big-topic"
+        self.assertEqual(plan.ledger, [
+            {"page": f"{old}/first-1", "to": f"{old}/nested/first-1", "article_id": ids[f"{old}/first-1.md"]},
+            {"folder": f"{old}/sub", "to": f"{old}/nested/sub", "article_id": ids[f"{old}/sub/README.md"]},
+            {"page": f"{old}/sub/inner-one", "to": f"{old}/nested/sub/inner-one",
+             "article_id": ids[f"{old}/sub/inner-one.md"]},
+            {"page": f"{old}/sub/inner-two", "to": f"{old}/nested/sub/inner-two",
+             "article_id": ids[f"{old}/sub/inner-two.md"]}])
+        self.assertEqual(plan.moves, [(f"{old}/first-1.md", f"{old}/nested/first-1.md"),
+                                      (f"{old}/sub/README.md", f"{old}/nested/sub/README.md")])
+
+    def test_by_module_makes_a_folder_per_module_with_two_pages(self) -> None:
+        plan = regroup.plan("by-module", "Algebra/groups/big-topic", options())
+        self.assertEqual([(group.slug, group.title, group.navigation, len(group.children)) for group in plan.groups],
+                         [("results-of-the-first-module", "Results of the first module", "module", 12),
+                          ("second", "Second", "module", 9)])
+        self.assertTrue(any("planned.md" in note and "stray.md" in note for note in plan.notes))
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        # The two module folders, the planned page and the subfolder; the unlisted page stays unlisted.
+        self.assertEqual(page.count("\n- ["), 4)
+
+    def test_a_field_nest_makes_a_subfield_and_moves_the_placements(self) -> None:
+        plan = regroup.plan("nest", "Algebra/polynomials",
+                            options(entries=["topic-a", "single.md"], title="Several variables",
+                                    description="Polynomials in several variables."))
+        taxonomy = json.loads(plan.taxonomy)
+        self.assertEqual(taxonomy["subjects"]["Algebra"]["fields"][0]["subfields"],
+                         [{"slug": "several-variables", "title": "Several variables",
+                           "description": "Polynomials in several variables."}])
+        moved = {key for key, spot in taxonomy["placements"].items() if spot["to"] == "Algebra/polynomials/several-variables"}
+        self.assertEqual(moved, {"MathlibExt/Algebra/PolyA", "WantedExt/Algebra/PolyAWanted", "MathlibExt/Algebra/Single"})
+        before = taxonomy_text(TAXONOMY).split("\n")
+        after = plan.taxonomy.split("\n")
+        # Three placement lines changed in place; the field's line opens a subfield list of one line.
+        self.assertEqual(len(after), len(before) + 2)
+        self.assertEqual(sum(line not in before for line in after), 6)
+
+    def test_refusals_write_nothing(self) -> None:
+        cases = [
+            (("nest", "Algebra/polynomials", options(entries=["topic-a"], title="Topic B")), "the folder of the topic"),
+            (("nest", "Algebra/groups", options(entries=["finite-groups"], title="X")), "cannot nest"),
+            (("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="X", name="a--b")), "not a folder name"),
+            (("parts", "Algebra/polynomials/topic-a", options()), "leaves in one folder"),
+            (("nest", "Algebra/groups/finite-groups", options(entries=["far.md"], title="X")), "a subfield"),
+            (("nest", "Algebra/groups/big-topic", options(entries=["missing.md"], title="X")), "no page"),
+            (("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Sub", name="sub")),
+             "exists already"),
+            (("parts", "Algebra/polynomials", options()), "leaves in one folder"),
+            (("by-module", "Algebra/polynomials", options()), "a field"),
+            (("parts", "Algebra", options()), "a subject"),
+        ]
+        for arguments, message in cases:
+            with self.subTest(arguments[:2]):
+                with self.assertRaises(regroup.Refused) as raised:
+                    regroup.plan(*arguments)
+                self.assertIn(message, str(raised.exception))
+
+    def test_a_retired_address_is_never_taken(self) -> None:
+        self.fixture.write("scripts/card-moves.jsonl", json.dumps(
+            {"page": "Algebra/groups/big-topic/nested", "to": "Algebra/groups/finite-groups/far",
+             "article_id": "af_" + "f" * 24}) + "\n")
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Nested"))
+        self.assertIn("records that address as left", str(raised.exception))
+
+    def test_a_page_without_an_id_has_no_ledger_row(self) -> None:
+        path = self.fixture.root / "blueprint/links/Algebra.jsonl"
+        path.write_text(re.sub(r'(big-topic/first-1\.md"\}\]), "id": "af_[0-9a-f]+"', r"\1", path.read_text()))
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Nested"))
+        self.assertIn("no article id", str(raised.exception))
+
+    def test_folders_split_into_parts_and_cards_are_refused(self) -> None:
+        self.fixture.write("blueprint/roadmap/Algebra/groups/big-topic/part-01/README.md", "# Part 1 of 1\n")
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("parts", "Algebra/groups/big-topic", options())
+        self.assertIn("split into parts already", str(raised.exception))
+        path = self.fixture.root / "blueprint/links/Algebra.jsonl"
+        rows = self.fixture.rows()
+        for row in rows:
+            if row["subject"][0]["uri"].endswith("topic-a/README.md"):
+                row["extensions"] = {"org.atlas-wiki": {"card": {"kind": "concept"}}}
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("nest", "Algebra/polynomials/topic-a", options(entries=["poly-a1.md"], title="X"))
+        self.assertIn("a card", str(raised.exception))
+
+    def test_taxonomy_edits_keep_every_other_line(self) -> None:
+        text = (ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
+        taxonomy = json.loads(text)
+        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
+                             for spec in entry["fields"] if not spec["subfields"])
+        sub = {"slug": "zz-new", "title": "New", "description": "New."}
+        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 2)
+        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
+                             for spec in entry["fields"] if spec["subfields"])
+        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 1)
+        key = next(iter(taxonomy["placements"]))
+        moved = regroup.with_places(text, {key: {**taxonomy["placements"][key], "to": "Elsewhere/x"}})
+        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), moved.split("\n"))), 1)
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
+class EndToEnd(unittest.TestCase):
+    """Each mode applied to the fixture, then the ledger check, the cards' check of every move and autoform check."""
+
+    def apply(self, *args: str) -> Fixture:
+        fixture = Fixture(self)
+        result = fixture.tool(*args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("card_moves.py check: exit 0", result.stdout)
+        self.assertIn("autoform check: exit 0", result.stdout)
+        cards = fixture.cards_check()
+        self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
+        self.assertNotIn("no row moves it", cards.stdout + cards.stderr)
+        self.result = result
+        return fixture
+
+    def assert_moved_rows(self, fixture: Fixture) -> None:
+        """Every row names a page that exists, and every page has its row, with the id it had."""
+        before = {row["id"]: row for subject in ("Algebra",) for row in
+                  (json.loads(line) for line in fixture.git("show", f"{fixture.base}:blueprint/links/Algebra.jsonl")
+                   .splitlines())}
+        pages = {path.relative_to(fixture.root / "blueprint/roadmap").as_posix()
+                 for path in (fixture.root / "blueprint/roadmap/Algebra").rglob("*.md")}
+        named = {}
+        for row in fixture.rows():
+            page = row["subject"][0]["uri"].removeprefix("../roadmap/")
+            self.assertIn(page, pages)
+            named[page] = row["id"]
+        self.assertEqual(set(named), pages)
+        self.assertTrue(set(before) <= set(named.values()))
+
+    def test_parts(self) -> None:
+        fixture = self.apply("parts", "blueprint/roadmap/Algebra/groups/big-topic")
+        folder = "blueprint/roadmap/Algebra/groups/big-topic"
+        self.assertTrue((fixture.root / folder / "part-01/first-1.md").is_file())
+        self.assertTrue((fixture.root / folder / "part-02/sub/inner-two.md").is_file())
+        self.assertFalse((fixture.root / folder / "first-1.md").exists())
+        self.assert_moved_rows(fixture)
+        rows = {row["subject"][0]["uri"]: row for row in fixture.rows()}
+        part = rows[f"../roadmap/Algebra/groups/big-topic/part-01/README.md"]
+        self.assertEqual(part["extensions"], {"org.autoform": {"navigation": "transparent"}})
+        # Links into the moved pages were rewritten, inside and outside the folder.
+        self.assertIn("- [Second 3](../big-topic/part-01/second-3.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
+        self.assertIn("(../big-topic/part-02/sub/inner-one.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
+        self.assertIn("[First 1](first-1.md)", fixture.read(f"{folder}/part-01/first-2.md"))
+        # The folder page's copies of the parts' lists are what sync_wiki would refresh them to.
+        readme = fixture.root / folder / "README.md"
+        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+            text, unrefreshed, dropped = sync.with_part_lists(readme, readme.read_text())
+        self.assertEqual((text, unrefreshed, dropped), (readme.read_text(), [], []))
+        ledger = fixture.fragment()
+        # 24 entries, 22 pages and a folder holding two pages: 24 + 2 rows, one each.
+        self.assertEqual(len(ledger), 26)
+        self.assertIn({"folder": "Algebra/groups/big-topic/sub", "to": "Algebra/groups/big-topic/part-02/sub",
+                       "article_id": next(row["id"] for row in fixture.rows()
+                                          if row["subject"][0]["uri"].endswith("part-02/sub/README.md"))}, ledger)
+
+    def test_by_module(self) -> None:
+        fixture = self.apply("by-module", "Algebra/groups/big-topic")
+        folder = fixture.root / "blueprint/roadmap/Algebra/groups/big-topic"
+        self.assertEqual(sorted(path.name for path in folder.iterdir()),
+                         ["README.md", "planned.md", "results-of-the-first-module", "second", "stray.md", "sub"])
+        self.assert_moved_rows(fixture)
+        self.assertIn("[First 1](results-of-the-first-module/first-1.md)", (folder / "planned.md").read_text())
+        rows = {row["subject"][0]["uri"]: row for row in fixture.rows()}
+        self.assertEqual(rows["../roadmap/Algebra/groups/big-topic/second/README.md"]["extensions"],
+                         {"org.autoform": {"navigation": "module"}})
+        self.assertEqual(len(fixture.fragment()), 21)
+
+    def test_nest_in_a_field(self) -> None:
+        fixture = self.apply("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                             "--description", "Polynomials in several variables.")
+        self.assert_moved_rows(fixture)
+        self.assertIn("(../several-variables/topic-a/poly-a1.md)",
+                      fixture.read("blueprint/roadmap/Algebra/polynomials/planned-topic/wish.md"))
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Single"]["to"], "Algebra/polynomials/several-variables")
+        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/polynomials/README.md"),
+                         "# Polynomials\n\nPolynomials.\n\n- [Several variables](several-variables/README.md)\n"
+                         "- [Topic B](topic-b/README.md)\n- [Planned topic](planned-topic/README.md)\n")
+        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/polynomials/several-variables/README.md"),
+                         "# Several variables\n\nPolynomials in several variables.\n\n- [Topic A](topic-a/README.md)\n"
+                         "- [Single](single.md)\n")
+        self.assertEqual(len(fixture.fragment()), 4)
+        # The generator places the moved topics in the new subfield.
+        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+            saved = wiki.TAXONOMY
+            wiki.TAXONOMY = fixture.root / "scripts" / "taxonomy.json"
+            try:
+                spot = wiki.placement(("MathlibExt", "Algebra", "PolyA"), wiki.load_taxonomy()["placements"])
+            finally:
+                wiki.TAXONOMY = saved
+        self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")
+
+    def test_dry_run_writes_nothing(self) -> None:
+        fixture = Fixture(self)
+        result = fixture.tool("parts", "Algebra/groups/big-topic", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("dry run: nothing written in the checkout", result.stdout)
+        self.assertIn("autoform move: 24 moves", result.stdout)
+        self.assertEqual(fixture.git("status", "--porcelain"), "")
+
+    def test_the_narrowed_copy_writes_what_the_whole_vault_does(self) -> None:
+        arguments = ("nest", "Algebra/groups/big-topic", "first-1.md", "sub", "second-3.md", "--title", "Nested",
+                     "--skip-checks")
+        narrowed, whole = Fixture(self), Fixture(self)
+        for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
+            result = fixture.tool(*arguments, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        def tree(fixture: Fixture) -> dict[str, str]:
+            files = {}
+            for path in sorted((fixture.root / "blueprint").rglob("*")):
+                if path.is_file():
+                    files[path.relative_to(fixture.root).as_posix()] = path.read_text()
+            new = [row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md")]
+            return {key: value.replace(new[0], "af_new") for key, value in files.items()}
+
+        self.assertEqual(tree(narrowed), tree(whole))
+        self.assertEqual(narrowed.fragment(), whole.fragment())
+
+
+if __name__ == "__main__":
+    unittest.main()
