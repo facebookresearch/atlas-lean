@@ -2143,6 +2143,7 @@
   "WantedExt/Combinatorics/EuclideanRamseyCosphericalWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Euclidean Ramsey configurations are cospherical"},
   "WantedExt/Combinatorics/SimpleGraph/RamseyThreeThreeWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Small Ramsey numbers"},
   "WantedExt/Combinatorics/SimpleGraph/SecondKahnKalaiWanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Thresholds and expectation thresholds"},
+  "WantedExt/LinearAlgebra/FourRowPermanentWanted": {"to": "LinearAlgebra/special-matrices", "title": "Weighted permutation averages and four-row power means"},
   "WantedExt/LinearAlgebra/TwoSidedPavingQuadraticOWR13674Problem020Wanted": {"to": "LinearAlgebra/matrix-algebra", "title": "Paving of zero-diagonal Hermitian matrices"},
   "WantedExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Wanted": {"to": "LinearAlgebra/special-matrices", "title": "M-matrices and Hurwitz stability"},
   "WantedExt/Logic/AIMLogicProblem65Wanted": {"to": "Logic/model-theory", "title": "Koenigsmann's question on fields elementarily equivalent to the rationals"},
