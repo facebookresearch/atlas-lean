@@ -59,6 +59,34 @@ example : fallback.eval [false] = some [true] := by decide +kernel
 
 example : fallback.eval [false, true] = none := by decide +kernel
 
+-- Both letter targets accept. The public relation must expose only the earlier target's output.
+private def orderedLetters : Machine (Fin 3) Bool Unit where
+  statesFinite := inferInstance
+  alphabetFinite := inferInstance
+  registersFinite := inferInstance
+  initial := 0
+  letter q a := if q = 0 ∧ a = false then [1, 2] else []
+  high _ := []
+  low _ := []
+  letterNodup := by
+    intro q a
+    split
+    · decide
+    · simp
+  epsilonNodup := by intros; simp
+  update _ _ _ _ := []
+  output q := if q = 0 then none else some [.inr (q == 2)]
+
+example : (orderedLetters.runs [false]).length = 2 := by decide +kernel
+
+example : Cslib.Automata.Transducer.Translates orderedLetters [false] [false] := by
+  show (orderedLetters.eval [false] = some [false])
+  decide +kernel
+
+example : ¬ Cslib.Automata.Transducer.Translates orderedLetters [false] [true] := by
+  show ¬ (orderedLetters.eval [false] = some [true])
+  decide +kernel
+
 -- After taking the ε-loop, it is disabled only until a letter is consumed. With no input
 -- left, taking it once more beats the proper accepting prefix that would stop immediately.
 private def epsilonLoop : Machine Unit Bool Unit where
