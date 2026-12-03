@@ -12,5 +12,5 @@ The alphabet is any set of letters that can be compared for equality, and positi
 
 ## Sources
 
-- D. E. Knuth, J. H. Morris Jr. and V. R. Pratt, "Fast Pattern Matching in Strings", SIAM Journal on Computing 6(2), 1977.
-- M. Lothaire, "Combinatorics on Words", Cambridge University Press, 1997.
+- D. E. Knuth, J. H. Morris Jr. and V. R. Pratt, "Fast Pattern Matching in Strings", SIAM Journal on Computing 6(2) (1977), 323–350, §2, pp. 327–328 (the function $f$, with $f[1] = 0$, and the computation of $f[j+1]$; their one-based $f[m+1]$ is $\pi(m) + 1$ here) and §5, p. 333, equations (5)–(8) (periods, and the shift by a border's complement as a period), doi:10.1137/0206024.
+- M. Lothaire, "Combinatorics on Words", Cambridge University Press, 1997, Exercise 1.1.3(a).
