@@ -124,10 +124,17 @@ example : ¬ Nonempty (InfiniteExecution noOperations) := by
   rw [run.initial] at first
   exact noOperationsInitialNoStep _ _ first
 
-example : FiniteExecution registers
+private theorem mixedStatusRun : FiniteExecution registers
     [.operate false false (.swap 9), .operate false false .read, .operate true false .read]
     afterReaderRead [registers.initial, afterSwap, afterFinalRead, afterReaderRead] :=
   LTS.Execution.stepL swapStep (.stepL finalReadStep (.of_tr readerStep))
+
+-- Process `false` has halted, but `true` is still running at the end of this finite run.
+private theorem mixedStatusRun_not_fair : ¬ mixedStatusRun.Fair := by
+  intro fair
+  obtain ⟨s, halted | crashed⟩ := fair true
+  · cases halted
+  · cases crashed
 
 private def normalTermination : InfiniteExecution registers where
   configuration
@@ -178,6 +185,48 @@ example : ¬ starvation.Fair := by
   · obtain ⟨i, _, o, op, h⟩ := often 0
     change Event.operate (M := registers) true false .read = .operate false o op at h
     cases h
+
+private def afterSwapReaderRead : Configuration registers where
+  processState p := if p then .running 9 else .running 7
+  objectState := afterSwap.objectState
+
+private theorem readerAfterSwap : Step registers afterSwap (.operate true false .read)
+    afterSwapReaderRead := by
+  refine .operate (s := (7 : Nat)) (resume := id) rfl rfl rfl rfl ?_ (fun _ _ => rfl)
+  intro q h
+  cases q with
+  | false => rfl
+  | true => exact (h rfl).elim
+
+private theorem steadyReaderAfterSwap : Step registers afterSwapReaderRead
+    (.operate true false .read) afterSwapReaderRead :=
+  .operate (s := (9 : Nat)) (resume := id) rfl rfl rfl rfl (fun _ _ => rfl) (fun _ _ => rfl)
+
+private def starvationAfterSwap : InfiniteExecution registers where
+  configuration
+    | 0 => registers.initial
+    | 1 => afterSwap
+    | _ + 2 => afterSwapReaderRead
+  event
+    | 0 => .operate false false (.swap 9)
+    | _ + 1 => .operate true false .read
+  initial := rfl
+  execution := fun
+    | 0 => swapStep
+    | 1 => readerAfterSwap
+    | _ + 2 => steadyReaderAfterSwap
+
+-- Process `false` swaps once and stays running, but only `true` operates from position 1 on.
+private theorem starvationAfterSwap_not_fair : ¬ starvationAfterSwap.Fair := by
+  intro fair
+  rcases fair false with ⟨i, s, stopped⟩ | often
+  · rcases i with _ | _ | i <;> rcases stopped with h | h <;> cases h
+  · obtain ⟨i, hi, o, op, operated⟩ := often 1
+    cases i with
+    | zero => omega
+    | succ i =>
+      change Event.operate (M := registers) true false .read = .operate false o op at operated
+      cases operated
 
 private def afterCrash : Configuration registers where
   processState p := if p then .running 7 else .crashed 0
