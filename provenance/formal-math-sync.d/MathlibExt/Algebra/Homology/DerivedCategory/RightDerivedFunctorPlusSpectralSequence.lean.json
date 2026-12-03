@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee764ae0fafcc3df6e1c6369f38879c1c70b053c59157aca08a4cf43ff1fa314", "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice, canonical truncation spectral object, integer cohomological page convention and full-interval comparison."}
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b083740e6d28f280ba04bf2900c8d1bc881e466eb8b6b255a4f20706e0462b57", "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and corrects the literal cohomological pair annotation and finite extended-integer endpoint arithmetic of the same canonical truncation sequence."}
   ]
 }

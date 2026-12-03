@@ -80,7 +80,9 @@ private lemma eint_add_one_le_of_lt {n : ℤ} {i : EInt} (hi : (n : EInt) < i) :
   | bot => simp at hi
   | coe i =>
     simp only [WithBotTop.coe_lt_coe] at hi
-    simpa only [WithBotTop.coe_le_coe] using (show n + 1 ≤ i by omega)
+    have hcoe : ((n + 1 : ℤ) : EInt) = (n : EInt) + 1 := rfl
+    rw [← hcoe, WithBotTop.coe_le_coe]
+    omega
   | top => exact le_top
 
 /-- A connective input gives the native first-quadrant spectral object. -/
@@ -97,7 +99,7 @@ instance rightDerivedFunctorPlusSpectralObject_isFirstQuadrant
   isZero₂ i j hij n hi := by
     let L := (DerivedCategory.Plus.TStructure.t.eTruncGE.obj i).obj
       ((DerivedCategory.Plus.TStructure.t.eTruncLT.obj j).obj K)
-    letI : L.IsGE (n + 1) :=
+    let _ : L.IsGE (n + 1) :=
       DerivedCategory.Plus.TStructure.t.isGE_eTruncGE_obj_obj (n + 1) i
         (eint_add_one_le_of_lt hi) _
     rw [F.rightDerivedFunctorPlusSpectralObject_H_obj K n i j hij]
@@ -107,7 +109,7 @@ instance rightDerivedFunctorPlusSpectralObject_isFirstQuadrant
 bounded-below and Grothendieck constructions. -/
 noncomputable def rightDerivedFunctorPlusSpectralSequence (K : DerivedCategory.Plus C) :
     CategoryTheory.SpectralSequence D
-      (fun r ↦ ComplexShape.up' (r, 1 - r : ℤ × ℤ)) 2 :=
+      (fun r ↦ ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)) 2 :=
   (F.rightDerivedFunctorPlusSpectralObject K).spectralSequence coreE₂Cohomological
 
 /-- Page two is obtained by applying `RF` to the actual length-one truncation. -/
@@ -118,7 +120,7 @@ noncomputable def rightDerivedFunctorPlusSpectralSequenceE2IntervalIso
         (F.rightDerivedFunctorPlus.obj
           ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).obj K)) :=
   (F.rightDerivedFunctorPlusSpectralObject K).spectralSequenceFirstPageXIso
-    coreE₂Cohomological (p, q) q (q + 1) (by simp) (by simp) (p + q) rfl
+    coreE₂Cohomological (p, q) q (q + 1) (by simp) (by rfl) (p + q) rfl
 
 /-- The length-one truncation is canonically its cohomology object in
 degree `q`; the shift comparison then leaves only the outer degree `p`. -/

@@ -44,7 +44,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 successor-page homology isomorphisms. -/
 def rightDerivedFunctorPlusSpectralSequenceFunctor :
     DerivedCategory.Plus C ⥤ CategoryTheory.SpectralSequence D
-      (fun r ↦ ComplexShape.up' (r, 1 - r : ℤ × ℤ)) 2 := by
+      (fun r ↦ ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)) 2 := by
   letI : ∀ S : Abelian.SpectralObject D EInt, S.HasSpectralSequence coreE₂Cohomological := by
     intro S
     infer_instance

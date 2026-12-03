@@ -154,9 +154,9 @@ theorem isZero_rightDerivedFunctorPlus_page_of_below_bound
 theorem rightDerivedFunctorPlus_incoming_eq_zero
     (K : DerivedCategory.Plus C) (r : ℤ) (hr : 2 ≤ r) (p q : ℤ) (hp : p < r) :
     (((F.rightDerivedFunctorPlusSpectralSequence K).page r hr).sc (p, q)).f = 0 := by
-  have hprev : (ComplexShape.up' (r, 1 - r : ℤ × ℤ)).prev (p, q) =
+  have hprev : (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev (p, q) =
       (p - r, q + r - 1) :=
-    (ComplexShape.up' (r, 1 - r : ℤ × ℤ)).prev_eq' (by
+    (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev_eq' (by
       change (p - r, q + r - 1) + (r, 1 - r) = (p, q)
       ext <;> dsimp <;> omega)
   simp only [HomologicalComplex.shortComplexFunctor_obj_f, hprev]
@@ -168,9 +168,9 @@ theorem rightDerivedFunctorPlus_outgoing_eq_zero
     (K : DerivedCategory.Plus C) (b : ℤ) [K.IsGE b]
     (r : ℤ) (hr : 2 ≤ r) (p q : ℤ) (hq : q - r + 1 < b) :
     (((F.rightDerivedFunctorPlusSpectralSequence K).page r hr).sc (p, q)).g = 0 := by
-  have hnext : (ComplexShape.up' (r, 1 - r : ℤ × ℤ)).next (p, q) =
+  have hnext : (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next (p, q) =
       (p + r, q - r + 1) :=
-    (ComplexShape.up' (r, 1 - r : ℤ × ℤ)).next_eq' (by
+    (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next_eq' (by
       change (p, q) + (r, 1 - r) = (p + r, q - r + 1)
       ext <;> dsimp <;> omega)
   simp only [HomologicalComplex.shortComplexFunctor_obj_g, hnext]

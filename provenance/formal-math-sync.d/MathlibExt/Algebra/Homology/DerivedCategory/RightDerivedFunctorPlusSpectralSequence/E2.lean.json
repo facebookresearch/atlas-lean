@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence/E2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83f4c2c94eca11f8b601bf4f37dc2290c587854cc6f3caae233dedf018c0552a", "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice, actual ordinary-derived second-page comparison and fixed/full sequence-map naturality."}
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence/E2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b7297706f9af403c34844d3703b71aaaaf42dad2cd75c595777a2018ce3674d7", "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice, actual ordinary-derived second-page comparison and fixed/full sequence-map naturality; the cohomological pair annotation is made explicit without changing its degree or page maps."}
   ]
 }

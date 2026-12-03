@@ -62,8 +62,11 @@ theorem homologyπ_iso_inversePageOfIncomingZero (r r' : ℤ) (i : κ)
         S.inversePageOfIncomingZero r r' i hrr' hr hin =
       (S.page r hr).iCycles i := by
   dsimp only [inversePageOfIncomingZero]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc,
-    ShortComplex.homologyπ_comp_asIsoHomologyπ_inv_assoc]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  change (((S.page r hr).sc i).asIsoHomologyπ hin).hom ≫
+    (((S.page r hr).sc i).asIsoHomologyπ hin).inv ≫
+      (S.page r hr).iCycles i = _
+  exact Iso.hom_inv_id_assoc _ _
 
 instance inversePageOfIncomingZero_mono (r r' : ℤ) (i : κ)
     (hrr' : r + 1 = r') (hr : r₀ ≤ r)
@@ -78,7 +81,7 @@ theorem isIso_inversePageOfIncomingZero (r r' : ℤ) (i : κ)
     (hin : ((S.page r hr).sc i).f = 0)
     (hout : ((S.page r hr).sc i).g = 0) :
     IsIso (S.inversePageOfIncomingZero r r' i hrr' hr hin) := by
-  letI : IsIso ((S.page r hr).iCycles i) :=
+  let _ : IsIso ((S.page r hr).iCycles i) :=
     ShortComplex.isIso_iCycles ((S.page r hr).sc i) hout
   dsimp only [inversePageOfIncomingZero]
   infer_instance
@@ -97,14 +100,10 @@ theorem inversePageOfIncomingZero_naturality (φ : S ⟶ T) (r r' : ℤ) (i : κ
         T.inversePageOfIncomingZero r r' i hrr' hr hinT := by
   apply (cancel_epi (S.iso r r' i hrr' hr).hom).1
   apply (cancel_epi ((S.page r hr).homologyπ i)).1
-  dsimp only [inversePageOfIncomingZero]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc,
-    ShortComplex.homologyπ_comp_asIsoHomologyπ_inv_assoc]
-  rw [← φ.comm_assoc r r' i hrr' hr]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  rw [HomologicalComplex.homologyπ_naturality_assoc]
-  simp only [Category.assoc,
-    ShortComplex.homologyπ_comp_asIsoHomologyπ_inv_assoc]
+  rw [S.homologyπ_iso_inversePageOfIncomingZero_assoc r r' i hrr' hr hinS,
+    ← φ.comm_assoc r r' i hrr' hr,
+    HomologicalComplex.homologyπ_naturality_assoc,
+    T.homologyπ_iso_inversePageOfIncomingZero_assoc r r' i hrr' hr hinT]
   exact (HomologicalComplex.cyclesMap_i (φ.hom r hr) i).symm
 
 variable (S)
@@ -179,8 +178,8 @@ theorem inversePageInfinity_π_succ (a : ℤ) (ha : r₀ ≤ a) (i : κ)
         S.inversePageOfIncomingZero (a + k) (a + (k + 1 : ℕ)) i
           (by omega) (by omega) (hin k) =
       limit.π (S.inversePageTower a ha i hin) (op k) := by
-  simpa only [inversePageTower_map_succ] using
-    limit.w (S.inversePageTower a ha i hin) (homOfLE (Nat.le_succ k)).op
+  rw [← S.inversePageTower_map_succ a ha i hin k]
+  exact limit.w (S.inversePageTower a ha i hin) (homOfLE (Nat.le_succ k)).op
 
 /-- A stable-stage projection identifies that actual infinity term with the actual page. -/
 def inversePageInfinityIsoAt (a : ℤ) (ha : r₀ ≤ a) (i : κ)
@@ -227,8 +226,11 @@ theorem inversePageInfinityIsoAt_naturality (φ : S ⟶ T) (a : ℤ) (ha : r₀ 
   dsimp only [inversePageInfinityMap, inversePageInfinityIsoAt]
   rw [Functor.sequentialLimitIsoAtOfEventuallyTransitionIso_hom,
     Functor.sequentialLimitIsoAtOfEventuallyTransitionIso_hom]
-  simpa [inversePageTowerMap] using
-    limMap_π (S.inversePageTowerMap φ a ha i hinS hinT) (op N)
+  have h := limMap_π (S.inversePageTowerMap φ a ha i hinS hinT) (op N)
+  have hcomponent : (S.inversePageTowerMap φ a ha i hinS hinT).app (op N) =
+      (φ.hom (a + N) (by omega)).f i := rfl
+  rw [hcomponent] at h
+  exact h
 
 end CategoryTheory.SpectralSequence
 
