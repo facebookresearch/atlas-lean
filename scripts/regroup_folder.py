@@ -112,8 +112,9 @@ by-module, a FOLDER that is no topic folder, or whose pages give no module two o
 --title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a regular file (a symbolic link, say), which a
 regroup would read through and rewrite whole; a BASE the branch does not contain (merge it first, or pass a --base the
 branch contains), one against which card_moves.py new-moves would refuse to start the fragment, a branch with several
-uncommitted fragments or an unnamed committed one beside it, or a commit or tree of the ledger Git cannot read. A folder that still holds more than 24 entries once regrouped, or more than 120 for a
-folder whose navigation is `module`, is warned about.
+uncommitted fragments or an unnamed committed one beside it, or a commit or tree of the ledger Git cannot read; and a
+merge, cherry-pick, revert or rebase in progress in the checkout. A folder that still holds more than 24 entries once
+regrouped, or more than 120 for a folder whose navigation is `module`, is warned about.
 """
 
 from __future__ import annotations
@@ -210,9 +211,8 @@ class Plan:
     source: Folder | None = None
     #: scripts/taxonomy.json's text the new text was made from: the file must still read so when it is written.
     taxonomy_base: str | None = None
-    #: The commits whose fragments came from elsewhere, besides BASE's, with their names (published_commits), or None
-    #: when origin/main cannot be read.
-    published: list[tuple[str, str]] | None = None
+    #: The commits whose fragments came from elsewhere, besides BASE's (published_commits).
+    published: Sources | None = None
 
 
 def roadmap_id(given: str) -> str:
@@ -1803,27 +1803,78 @@ def fragment_names(commit: str, label: str) -> set[str]:
     return {PurePosixPath(path).name for path in listed.split("\0") if path}
 
 
-def published_commits(base: str) -> list[tuple[str, str]] | None:
-    """The commits whose fragments came from elsewhere, besides BASE's, each with its name: origin/main's tip; when
-    BASE is taken from another remote-tracking branch (`upstream/main~2`, say), that branch's tip; and MERGE_HEAD while
-    a merge is in progress, whose fragments are staged but not this branch's. None when origin/main cannot be read."""
+@dataclass(frozen=True)
+class Sources:
+    """Where a fragment may have come from other than this branch (published_commits): *origin*, origin/main's commit,
+    or None when it cannot be read; *commits*, every such commit that exists, with its name, origin/main's included."""
+    origin: str | None
+    commits: tuple[tuple[str, str], ...]
+
+
+def resolved(ref: str) -> str | None:
+    """The commit *ref* names, or None when it names none."""
     try:
-        commits = [("origin/main", git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}").strip())]
+        return git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").strip() or None
     except subprocess.CalledProcessError:
         return None
+
+
+#: The files Git keeps while a merge, cherry-pick, revert or rebase is in progress: each a commit id per line (two or
+#: more in MERGE_HEAD for an octopus merge), or a folder.
+OPERATION_FILES = (("MERGE_HEAD", "a merge"), ("CHERRY_PICK_HEAD", "a cherry-pick"), ("REVERT_HEAD", "a revert"),
+                   ("REBASE_HEAD", "a rebase"))
+OPERATION_FOLDERS = (("rebase-merge", "a rebase"), ("rebase-apply", "a rebase or git am"),
+                     ("sequencer", "a cherry-pick or revert"))
+
+
+def git_path(name: str) -> Path:
+    """The path of *name* in the checkout's Git folder (`git rev-parse --git-path`), its worktree's own included."""
+    return wiki.ROOT / git("rev-parse", "--git-path", name).strip()
+
+
+def operation_heads() -> list[tuple[str, str]]:
+    """Every commit id in MERGE_HEAD, CHERRY_PICK_HEAD, REVERT_HEAD and REBASE_HEAD, each line of each read, with its
+    name."""
+    found = []
+    for name, _ in OPERATION_FILES:
+        try:
+            lines = git_path(name).read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError:
+            continue
+        for number, line in enumerate(lines, 1):
+            if words := line.split():
+                found.append((name if number == 1 else f"{name} (line {number})", words[0]))
+    return found
+
+
+def published_commits(base: str) -> Sources:
+    """The commits whose fragments came from elsewhere, besides BASE's, each gathered on its own: origin/main; the
+    remote-tracking branch BASE was taken from (`upstream/main~2`, say); and every commit of MERGE_HEAD (an octopus
+    merge's included), CHERRY_PICK_HEAD, REVERT_HEAD and REBASE_HEAD when present. None depends on another, so an
+    absent origin/main never hides a readable upstream. A run refuses while such an operation is in progress
+    (operation_in_progress), so those last are read only should one begin during the run."""
+    origin = resolved("refs/remotes/origin/main")
+    commits = [("origin/main", origin)] if origin else []
     stem = re.split(r"[~^@:]", base, maxsplit=1)[0]
     try:
         full = git("rev-parse", "--symbolic-full-name", stem).strip()
     except subprocess.CalledProcessError:
         full = ""
-    others = [full] if full.startswith("refs/remotes/") and full != "refs/remotes/origin/main" else []
-    for ref in others + ["MERGE_HEAD"]:
-        try:
-            commits.append((ref.removeprefix("refs/remotes/"), git("rev-parse", "--verify", "--quiet",
-                                                                   f"{ref}^{{commit}}").strip()))
-        except subprocess.CalledProcessError:
-            pass
-    return commits
+    refs = [full] if full.startswith("refs/remotes/") and full != "refs/remotes/origin/main" else []
+    for ref in refs:
+        if commit := resolved(ref):
+            commits.append((ref.removeprefix("refs/remotes/"), commit))
+    return Sources(origin, tuple(commits) + tuple(operation_heads()))
+
+
+def operation_in_progress() -> str | None:
+    """Why no regroup may run now: a merge, cherry-pick, revert or rebase in progress in the checkout, whose staged
+    files, fragments included, are not yet this branch's. Told from the presence of Git's own files for them
+    (`git rev-parse --git-path`), whatever they hold."""
+    for name, what in OPERATION_FILES + OPERATION_FOLDERS:
+        if os.path.lexists(git_path(name)):
+            return f"{what} is in progress ({name}): finish or abort it first"
+    return None
 
 
 def new_fragments(base: str, fragments: int | None) -> list[str]:
@@ -1835,12 +1886,11 @@ def new_fragments(base: str, fragments: int | None) -> list[str]:
     return sorted(name for name in os.listdir(fragments) if name not in at_base)
 
 
-def ledger_target(base: str, published: list[tuple[str, str]] | None,
-                  named: str | None = None) -> tuple[str | None, str | None]:
+def ledger_target(base: str, published: Sources, named: str | None = None) -> tuple[str | None, str | None]:
     """Where this run's ledger rows go, and why they can go nowhere, or None. Read without writing anything.
 
     The candidates are the fragments of the working tree that neither *base* nor any of the *published* commits
-    (published_commits) has. Whether a committed one is the branch's own or one main published, come in by a merge
+    (published_commits) has: one that any of them has, committed or only staged, is never the branch's own. Whether a committed one is the branch's own or one main published, come in by a merge
     while the local origin/main is out of date, no ref can prove; an uncommitted one is never main's. So:
     - *named* (--fragment NAME): the rows are appended to that candidate, which origin/main, readable, must lack; no
       other candidate may be uncommitted;
@@ -1860,14 +1910,14 @@ def ledger_target(base: str, published: list[tuple[str, str]] | None,
             return ", ".join(f"{card_moves.FRAGMENTS}/{name}" for name in names)
 
         new = new_fragments(base, fragments)
-        elsewhere = set().union(*(fragment_names(commit, label) for label, commit in published or []))
+        elsewhere = set().union(*(fragment_names(commit, label) for label, commit in published.commits))
         candidates = [name for name in new if name not in elsewhere]
         committed = fragment_names("HEAD", "HEAD") if candidates else set()
         uncommitted = [name for name in candidates if name not in committed]
         if named is not None:
             if problem := card_moves.name_problem(named):
                 return None, f"--fragment {named}: {problem}"
-            if published is None:
+            if published.origin is None:
                 return None, (f"--fragment {named}: origin/main cannot be read here, so that it is not a fragment "
                               "main published cannot be checked: fetch origin/main first")
             if named not in new:
@@ -1906,7 +1956,7 @@ def ledger_target(base: str, published: list[tuple[str, str]] | None,
             os.close(fragments)
 
 
-def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal, published: list[tuple[str, str]] | None,
+def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal, published: Sources,
                    named: str | None = None) -> Path:
     """The ledger rows *rows*, in the checkout card_moves binds to (card_moves.checkout_problem), its scripts/ and
     scripts/card-moves.d opened without following a link (card_moves.ledger_folders):
@@ -1993,7 +2043,7 @@ def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
     return plan_.rows
 
 
-def base_problem(slug: str, base: str, published: list[tuple[str, str]] | None, named: str | None = None) -> str | None:
+def base_problem(slug: str, base: str, published: Sources, named: str | None = None) -> str | None:
     """Why this run's ledger rows could not be written against *base*, read before anything is written: why
     card_moves.py new-moves would refuse to start a fragment (card_moves.fresh_name, which writes nothing: a base whose
     move ledger cannot be read in full, say), or why they could go neither to a fragment of the branch nor to a new
@@ -2004,15 +2054,15 @@ def base_problem(slug: str, base: str, published: list[tuple[str, str]] | None, 
     return ledger_target(base, published, named)[1]
 
 
-def check_base(base: str, published: list[tuple[str, str]] | None) -> str:
+def check_base(base: str, published: Sources) -> str:
     """The commit the final ledger check compares with: the newest commit of origin/main this branch holds (their merge
     base) when BASE is in its history, as CI compares a pull request with main; else BASE. Fragments that main merged
     after an older BASE are then the base's, as they are: counted new beside BASE, two of them that touch one address
     would fail the check's guard against each other, whatever this run wrote."""
-    if not published:
+    if published.origin is None:
         return base
     try:
-        newest = git("merge-base", "HEAD", published[0][1]).strip()
+        newest = git("merge-base", "HEAD", published.origin).strip()
     except subprocess.CalledProcessError:
         return base
     if newest and subprocess.run(["git", "merge-base", "--is-ancestor", base, newest], cwd=wiki.ROOT,
@@ -2070,6 +2120,13 @@ def describe(plan_: Plan, log) -> None:
 
 
 def _stop(signum: int, frame) -> None:
+    """SIGTERM or SIGHUP in the run's own process: stop it as Ctrl-C does. A process forked from it (a worker of the
+    scan's multiprocessing pool, which the pool ends with SIGTERM) inherits this handler, and ends as the signal's
+    default would, never running any of the run's code."""
+    if os.getpid() != getattr(_stop, "owner", os.getpid()):
+        signal.signal(signum, signal.SIG_DFL)
+        os.kill(os.getpid(), signum)
+        return
     raise KeyboardInterrupt(signal.Signals(signum).name)
 
 
@@ -2133,6 +2190,11 @@ def main(argv: list[str]) -> int:
     if problem := stale_base(options.base, options.base_sha):
         print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
+    # A merge, cherry-pick, revert or rebase in progress stages files, fragments included, that are not yet the
+    # branch's: no regroup runs then.
+    if problem := operation_in_progress():
+        print(f"error: {problem} (nothing written)", file=sys.stderr)
+        return 1
     folder = roadmap_id(options.folder)
     try:
         plan_ = plan(options.mode, folder, options)
@@ -2167,6 +2229,7 @@ def main(argv: list[str]) -> int:
     # SIGTERM and SIGHUP (a closed terminal, `timeout`) stop the run as Ctrl-C does, so that an apply stopped part way
     # is rolled back; the handlers there before are put back when the run ends. One ignored when the run starts (SIGHUP
     # under nohup, say) stays ignored. kill -9 and a crash are not caught.
+    _stop.owner = os.getpid()
     handlers = {signum: signal.signal(signum, _stop) for signum in (signal.SIGTERM, signal.SIGHUP)
                 if signal.getsignal(signum) is not signal.SIG_IGN}
     try:
