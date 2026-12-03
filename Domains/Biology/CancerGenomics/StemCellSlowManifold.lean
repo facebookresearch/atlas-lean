@@ -40,13 +40,13 @@ relaxes to the slow manifold `M = {(u, v) : α v = F(u + v) (u + v)}` (`slowMani
 slow time scale `τ = ε t` the stem cells obey the scalar equation `u_τ = d u_xx + f(u)` with
 `f(u) = F(u + v_α(u)) u` (`reaction`).
 
-This file proves the exact properties of the slow manifold and of the reduced reaction term that
-the invasion paradox rests on, computes the slow manifold in closed form for `F(n) = (1 - n)⁺`,
-and proves the minimal-speed formula `σ* = 2 √(d f'(0))` in the forms that do not need PDE
-theory: `σ*` is the least speed of exponential fronts of the linearised equation, and no
-travelling front of the reduced equation has a speed `σ` with `σ² < 4 d f'(0)`. The existence of
-fronts at every speed `σ ≥ σ*` and the convergence of invasion data to the minimal front are
-deferred to `WantedExt.Biology.CancerGenomics.StemCellInvasionSpeedWanted`.
+The slow manifold and the reduced reaction term have the exact properties on which the invasion
+paradox rests; for `F(n) = (1 - n)⁺` the slow manifold has a closed form; and the minimal speed
+`σ* = 2 √(d f'(0))` has two characterisations that need no PDE theory: `σ*` is the least speed
+of exponential fronts of the linearised equation, and no travelling front of the reduced equation
+has a speed `σ` with `σ² < 4 d f'(0)`. The existence of fronts at every speed `σ ≥ σ*` and the
+convergence of invasion data to the minimal front are
+`WantedExt.Biology.CancerGenomics.StemCellInvasionSpeedWanted.invasion_converges_to_minimal_front`.
 
 ## Conventions
 
@@ -62,9 +62,9 @@ deferred to `WantedExt.Biology.CancerGenomics.StemCellInvasionSpeedWanted`.
 * `v_α` is computed through the total density `n_α(u) = u + v_α(u)` (`totalDensity`), the unique
   `n ∈ [v*_α, 1]` with `n - F(n) n / α = u` (`stemDensity`). Outside `α > 0` and `u ∈ [0, 1]`,
   `totalDensity` is `0` by convention, and `vStar F α` is `0` for `α ≤ 0`.
-* `invasionSpeed d α = 2 √(d min(α, 1))` is the source's piecewise speed; for `α ≤ 0`, outside
-  the model, it is `0`.
-* The singular-perturbation reduction `ε → 0` is formal in the source and is not stated here.
+* `invasionSpeed d α = 2 √(d min(α, 1))` is the piecewise speed of Shyntar et al., Theorem 1; for
+  `α ≤ 0`, outside the model, it is `0`.
+* The singular-perturbation reduction `ε → 0` is not stated.
 
 ## Main definitions
 
@@ -113,8 +113,8 @@ differentiable on `[0, 1]` with `F'(n) < 0` for `0 ≤ n ≤ 1`, the derivative 
 (one-sided at `0` and `1`). Continuity on `[0, ∞)` and values in `[0, 1]` follow
 (`VolumeLimitation.continuousOn_mapsTo_strictAntiOn`).
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, assumptions
-A2 and A3. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+assumptions A2 and A3. -/
 structure VolumeLimitation where
   /-- The function `F`, read on densities `n ≥ 0`. -/
   toFun : ℝ → ℝ
@@ -177,8 +177,8 @@ private theorem hasDerivWithinAt {n : ℝ} (hn : n ∈ Icc (0 : ℝ) 1) :
 decreasing on `[0, 1]`: these are the remaining clauses of assumption A2 of Shyntar et al. and the
 monotonicity used throughout their Lemmas 1–4.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, assumptions
-A2 and A3. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+assumptions A2 and A3. -/
 theorem continuousOn_mapsTo_strictAntiOn :
     ContinuousOn F (Ici 0) ∧ MapsTo F (Ici 0) (Icc 0 1) ∧ StrictAntiOn F (Icc 0 1) := by
   refine ⟨fun x hx ↦ ?_, fun x hx ↦ ⟨F.nonneg hx, F.le_one hx⟩, F.strictAntiOn'⟩
@@ -197,8 +197,12 @@ theorem continuousOn_mapsTo_strictAntiOn :
     filter_upwards [Ioi_mem_nhds h] with y hy
     exact (F.eq_zero_of_one_le y hy.le).symm
 
-/-- The canonical volume-limitation function `F(n) = (1 - n)⁺ = max (1 - n) 0`, the one the source
-uses in its simulations; on `[0, 1]` its derivative is `-1`. -/
+/-- **Linear volume limitation.** The volume-limitation function
+`F(n) = (1 - n)⁺ = max (1 - n) 0`, which Shyntar et al. use in their numerical simulations of the
+reduced equation; on `[0, 1]` its derivative is `-1`.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+section Numerical Simulations of the Continuum Model and the first function of equation (15). -/
 noncomputable def linear : VolumeLimitation where
   toFun n := max (1 - n) 0
   map_zero := by norm_num
@@ -221,7 +225,7 @@ tumour-cell death rate `α`, the set `M = {(u, v) : α v = F(u + v) (u + v)}` of
 tumour-cell densities `(u, v)` at which the fast tumour-cell dynamics
 `v_t = F(n) u + F(n) v - α v`, `n = u + v`, is at rest.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139,
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 equations (5) and (6). -/
 def slowManifold (F : VolumeLimitation) (α : ℝ) : Set (ℝ × ℝ) :=
   {p | α * p.2 = F (p.1 + p.2) * (p.1 + p.2)}
@@ -230,8 +234,8 @@ def slowManifold (F : VolumeLimitation) (α : ℝ) : Set (ℝ × ℝ) :=
 `v ∈ (0, 1)` with `F(v) = α`: the tumour-cell density `v*_α` at which the slow manifold meets the
 axis `u = 0`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-item 3. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, item 3. -/
 theorem exists_unique_vStar (F : VolumeLimitation) {α : ℝ} (h0 : 0 < α) (h1 : α < 1) :
     ∃! v, v ∈ Ioo (0 : ℝ) 1 ∧ F v = α := by
   obtain ⟨v, hv, hFv⟩ := intermediate_value_Icc' zero_le_one F.continuousOn_Icc
@@ -248,9 +252,13 @@ theorem exists_unique_vStar (F : VolumeLimitation) {α : ℝ} (h0 : 0 < α) (h1 
   rintro w ⟨hw, hFw⟩
   exact F.strictAntiOn'.injOn (Ioo_subset_Icc_self hw) hv (hFw.trans hFv.symm)
 
-/-- The starting tumour-cell density `v*_α` of the slow manifold: for `0 < α < 1` the unique
-`v ∈ (0, 1)` with `F(v) = α` (`exists_unique_vStar`), and `0` otherwise, which for `α ≥ 1` is the
-source's `v*_α = 0`. -/
+/-- **Starting tumour-cell density of the slow manifold.** The tumour-cell density `v*_α` at which
+the slow manifold `M` meets the axis `u = 0`: for `0 < α < 1` the unique `v ∈ (0, 1)` with
+`F(v) = α` (`exists_unique_vStar`), and for `α ≥ 1` the value `v*_α = 0` of Shyntar et al.,
+Lemma 1, item 4; for `α ≤ 0`, outside the model, it is `0` by convention.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, items 3 and 4. -/
 noncomputable def vStar (F : VolumeLimitation) (α : ℝ) : ℝ :=
   if h : 0 < α ∧ α < 1 then (exists_unique_vStar F h.1 h.2).exists.choose else 0
 
@@ -299,15 +307,19 @@ private theorem F_le_of_vStar_le (F : VolumeLimitation) {α n : ℝ} (h0 : 0 < �
 /-- **Starting point of the slow manifold.** If `0 < α < 1`, then `v*_α ∈ (0, 1)` and
 `F(v*_α) = α`; if `α ≥ 1`, then `v*_α = 0`. In both cases `F(v*_α) = min(α, 1)`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-items 3 and 4. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, items 3 and 4. -/
 theorem vStar_spec (F : VolumeLimitation) {α : ℝ} (h0 : 0 < α) :
     (α < 1 → vStar F α ∈ Ioo (0 : ℝ) 1 ∧ F (vStar F α) = α) ∧ (1 ≤ α → vStar F α = 0) ∧
       F (vStar F α) = min α 1 :=
   ⟨vStar_spec' F h0, vStar_of_one_le F, F_vStar F h0⟩
 
-/-- The stem-cell density `n - F(n) n / α` of the point of the slow manifold with total density
-`n`: a point `(u, v)` with `u + v = n` lies on `M` exactly when `v = F(n) n / α`. -/
+/-- **Stem-cell density on the slow manifold.** The stem-cell density `u = n - F(n) n / α` of the
+point of the slow manifold `M` with total density `n`: a point `(u, v)` with `u + v = n` lies on
+`M` exactly when `α v = F(n) n`, that is `v = F(n) n / α`.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+equations (6) and (10). -/
 noncomputable def stemDensity (F : VolumeLimitation) (α n : ℝ) : ℝ := n - F n * n / α
 
 private theorem stemDensity_vStar (F : VolumeLimitation) {α : ℝ} (h0 : 0 < α) :
@@ -358,8 +370,8 @@ stem-cell density `u ∈ [0, 1]`, exactly one total density `n ∈ [v*_α, 1]` s
 `n - F(n) n / α = u`; equivalently, exactly one point `(u, n - u)` of the slow manifold `M` has
 total density `n ≥ v*_α`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-item 1, and equation (10). -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, item 1, and equation (10). -/
 theorem exists_unique_totalDensity (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α)
     (hu : u ∈ Icc (0 : ℝ) 1) : ∃! n, n ∈ Icc (vStar F α) 1 ∧ stemDensity F α n = u := by
   have hv := vStar_mem F hα
@@ -368,15 +380,22 @@ theorem exists_unique_totalDensity (F : VolumeLimitation) {α u : ℝ} (hα : 0 
   exact ⟨n, ⟨hn, hsn⟩, fun m hm ↦
     (stemDensity_strictMonoOn F hα).injOn hm.1 hn (hm.2.trans hsn.symm)⟩
 
-/-- The total density `n_α(u) = u + v_α(u)` on the slow manifold over the stem-cell density `u`:
-for `α > 0` and `u ∈ [0, 1]` the unique `n ∈ [v*_α, 1]` with `n - F(n) n / α = u`
-(`exists_unique_totalDensity`), and `0` otherwise. -/
+/-- **Total density on the slow manifold.** The total density `n_α(u) = u + v_α(u)` of the point of
+the slow manifold over the stem-cell density `u`: for `α > 0` and `u ∈ [0, 1]` the unique
+`n ∈ [v*_α, 1]` with `n - F(n) n / α = u` (`exists_unique_totalDensity`), and `0` otherwise.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, items 1 and 2, Lemma 3 and equation (10). -/
 noncomputable def totalDensity (F : VolumeLimitation) (α u : ℝ) : ℝ :=
   if h : 0 < α ∧ u ∈ Icc (0 : ℝ) 1 then (exists_unique_totalDensity F h.1 h.2).exists.choose
   else 0
 
-/-- The slow manifold as a graph: the tumour-cell density `v_α(u) = n_α(u) - u` over the
-stem-cell density `u ∈ [0, 1]`, where `n_α` is `totalDensity`. -/
+/-- **Graph of the slow manifold.** The tumour-cell density `v_α(u) = n_α(u) - u` over the
+stem-cell density `u ∈ [0, 1]`, where `n_α` is `totalDensity`: the slow manifold `M` written as
+a graph.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+equation (6) and Lemma 1, item 1. -/
 noncomputable def slowManifoldGraph (F : VolumeLimitation) (α u : ℝ) : ℝ :=
   totalDensity F α u - u
 
@@ -496,8 +515,8 @@ private theorem mul_slowManifoldGraph (F : VolumeLimitation) {α u : ℝ} (hα :
 `v*_α ≤ u + v_α(u) ≤ 1`; and `v_α(u)` is the only `v` with `(u, v) ∈ M` and
 `u + v ∈ [v*_α, 1]`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-item 1, and equation (10). -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, item 1, and equation (10). -/
 theorem slowManifoldGraph_mem (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α)
     (hu : u ∈ Icc (0 : ℝ) 1) :
     (u, slowManifoldGraph F α u) ∈ slowManifold F α ∧ 0 ≤ slowManifoldGraph F α u ∧
@@ -528,8 +547,8 @@ theorem slowManifoldGraph_mem (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α)
 /-- **The slow manifold is a graph over positive stem-cell densities.** For `α > 0`, `0 < u ≤ 1`
 and `v ≥ 0`, the point `(u, v)` lies on the slow manifold `M` if and only if `v = v_α(u)`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-item 1. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, item 1. -/
 theorem mem_slowManifold_iff (F : VolumeLimitation) {α u v : ℝ} (hα : 0 < α)
     (hu : u ∈ Ioc (0 : ℝ) 1) (hv : 0 ≤ v) :
     (u, v) ∈ slowManifold F α ↔ v = slowManifoldGraph F α u := by
@@ -560,8 +579,8 @@ theorem mem_slowManifold_iff (F : VolumeLimitation) {α u v : ℝ} (hα : 0 < α
 on `M` if and only if `v = 0` or `v = v*_α`: the trivial state and the starting point of the
 graph, which coincide when `α ≥ 1`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-items 3 and 4, and its proof. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, items 3 and 4, and its proof. -/
 theorem mem_slowManifold_zero_iff (F : VolumeLimitation) {α v : ℝ} (hα : 0 < α) (hv : 0 ≤ v) :
     ((0 : ℝ), v) ∈ slowManifold F α ↔ v = 0 ∨ v = vStar F α := by
   change α * v = F (0 + v) * (0 + v) ↔ _
@@ -595,8 +614,8 @@ theorem mem_slowManifold_zero_iff (F : VolumeLimitation) {α v : ℝ} (hα : 0 <
 starts at `v_α(0) = v*_α` and ends at `v_α(1) = 0`, is positive on `(0, 1)` and continuous on
 `[0, 1]`; in particular `v_α(u) → v*_α` as `u → 0⁺` and `v_α(u) → 0` as `u → 1⁻`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-items 3–5. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, items 3–5. -/
 theorem slowManifoldGraph_endpoints (F : VolumeLimitation) {α : ℝ} (hα : 0 < α) :
     slowManifoldGraph F α 0 = vStar F α ∧ slowManifoldGraph F α 1 = 0 ∧
       (∀ u ∈ Ioo (0 : ℝ) 1, 0 < slowManifoldGraph F α u) ∧
@@ -697,8 +716,8 @@ derivative `α / D > 0`, and `v_α` has derivative
 `v_α'(u) = (F'(n) n + F(n)) / (α - F'(n) n - F(n))`, all within `[0, 1]` (one-sided at the
 endpoints). The excluded point is the vertical tangent of `slowManifoldGraph_slope_zero`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-item 2, equation (9), and Lemma 3. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, item 2, equation (9), and Lemma 3. -/
 theorem hasDerivWithinAt_slowManifoldGraph (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α)
     (hu : u ∈ Icc (0 : ℝ) 1) (hu₀ : u ≠ 0 ∨ α ≠ 1) :
     let n := u + slowManifoldGraph F α u
@@ -727,8 +746,8 @@ derivative of `F` within `[0, 1]`. If `α < 1`, then
 then `v_α` is not differentiable within `[0, 1]` at `0` (its tangent there is vertical). The
 derivatives are taken within `[0, 1]`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 1,
-item 6, and the proof of Lemma 3. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 1, item 6, and the proof of Lemma 3. -/
 theorem slowManifoldGraph_slope_zero (F : VolumeLimitation) {α : ℝ} (hα : 0 < α) :
     let v := vStar F α
     let F' := derivWithin F (Icc 0 1)
@@ -775,7 +794,8 @@ theorem slowManifoldGraph_slope_zero (F : VolumeLimitation) {α : ℝ} (hα : 0 
 /-- **A higher tumour-cell death rate lowers the slow manifold.** If `0 < α₂ < α₁` and
 `0 < u < 1`, then `v_{α₁}(u) < v_{α₂}(u)`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 2. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 2. -/
 theorem slowManifoldGraph_lt_of_lt (F : VolumeLimitation) {α₁ α₂ u : ℝ} (hα₂ : 0 < α₂)
     (hα : α₂ < α₁) (hu : u ∈ Ioo (0 : ℝ) 1) :
     slowManifoldGraph F α₁ u < slowManifoldGraph F α₂ u := by
@@ -813,15 +833,20 @@ theorem slowManifoldGraph_lt_of_lt (F : VolumeLimitation) {α₁ α₂ u : ℝ} 
 `n(u) = u + v_α(u)` is strictly increasing on `[0, 1]`, from `n(0) = v*_α` to `n(1) = 1`; its
 derivative is positive (`hasDerivWithinAt_slowManifoldGraph`).
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Lemma 3. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Lemma 3. -/
 theorem totalDensity_strictMonoOn (F : VolumeLimitation) {α : ℝ} (hα : 0 < α) :
     StrictMonoOn (fun u ↦ u + slowManifoldGraph F α u) (Icc 0 1) ∧
       0 + slowManifoldGraph F α 0 = vStar F α ∧ 1 + slowManifoldGraph F α 1 = 1 := by
   simp only [add_slowManifoldGraph]
   exact ⟨totalDensity_strictMonoOn' F hα, totalDensity_zero F hα, totalDensity_one F hα⟩
 
-/-- The reaction term `f(u) = F(u + v_α(u)) u` of the reduced equation `u_τ = d u_xx + f(u)` on
-the slow manifold, for stem-cell densities `u ∈ [0, 1]`. -/
+/-- **Reaction term on the slow manifold.** The reaction term `f(u) = F(u + v_α(u)) u` of the
+reduced equation `u_τ = d u_xx + f(u)` on the slow manifold, for stem-cell densities
+`u ∈ [0, 1]`.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+equation (11) and the proof of Lemma 4. -/
 noncomputable def reaction (F : VolumeLimitation) (α u : ℝ) : ℝ :=
   F (u + slowManifoldGraph F α u) * u
 
@@ -843,7 +868,7 @@ and `F₁ = F'(1)`, the derivative of `F` within `[0, 1]` at `1`. Then `f(0) = f
 `[0, 1]` (one-sided). So `u_τ = d u_xx + f(u)` is monostable with carrying capacity `1`. The
 formula `f'(0) = F(v*_α)` holds also for `α = 1`, where `v_α` has a vertical tangent at `0`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139,
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 Definition 1, Lemma 4 and equations (12) and (13). -/
 theorem reaction_fisherKPP (F : VolumeLimitation) {α : ℝ} (hα : 0 < α) :
     let f := reaction F α
@@ -895,12 +920,12 @@ theorem reaction_fisherKPP (F : VolumeLimitation) {α : ℝ} (hα : 0 < α) :
   · exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hα hF₁) (by linarith)
 
 /-- **The reduced reaction term lies below its tangent at `0`.** For `α > 0` and `u ∈ [0, 1]`,
-`f(u) = F(u + v_α(u)) u ≤ F(v*_α) u = f'(0) u`. This is the source's sufficient condition (14) for
-the reduced front to be linearly determined; since `F` is decreasing it amounts to
-`u + v_α(u) ≥ v*_α`.
+`f(u) = F(u + v_α(u)) u ≤ F(v*_α) u = f'(0) u`. This is the sufficient condition (14) of
+Shyntar et al. for the reduced front to be linearly determined; since `F` is decreasing it
+amounts to `u + v_α(u) ≥ v*_α`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, proof of
-Theorem 1, condition (14). -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+proof of Theorem 1, condition (14). -/
 theorem reaction_le_mul (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α) (hu : u ∈ Icc (0 : ℝ) 1) :
     reaction F α u ≤ F (vStar F α) * u := by
   rw [reaction_eq]
@@ -909,16 +934,20 @@ theorem reaction_le_mul (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α) (hu :
   exact mul_le_mul_of_nonneg_right (F.strictAntiOn'.antitoneOn ⟨hv.1, hv.2.le⟩
     ⟨hv.1.trans hspec.1.1, hspec.1.2⟩ hspec.1.1) hu.1
 
-/-- The minimal invasion speed on the slow manifold, `σ*(α) = 2 √(d min(α, 1))`: `2 √(d α)` for
-`0 < α < 1` and `2 √d` for `α ≥ 1`; for `α ≤ 0`, outside the model, its value is `0`. -/
+/-- **Piecewise minimal invasion speed.** The speed `σ*(α) = 2 √(d min(α, 1))` for stem-cell
+motility `d` and tumour-cell death rate `α`: `2 √(d α)` for `0 < α < 1` and `2 √d` for `α ≥ 1`;
+for `α ≤ 0`, outside the model, its value is `0`.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Theorem 1. -/
 noncomputable def invasionSpeed (d α : ℝ) : ℝ := 2 * √(d * min α 1)
 
 /-- **Linear spreading speed.** For `d, r > 0`, the linearised equation `u_τ = d u_xx + r u` has an
 exponential front `u = e^{-μ (x - σ τ)}` with decay rate `μ > 0`, that is `d μ² - σ μ + r = 0`,
 exactly for `σ ≥ 2 √(d r)`: `2 √(d r)` is the least such speed.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, proof of
-Theorem 1 (the minimal speed `2 √(d f'(0))` of a linearly determined front). -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+proof of Theorem 1 (the minimal speed `2 √(d f'(0))` of a linearly determined front). -/
 theorem isLeast_linearSpreadingSpeed {d r : ℝ} (hd : 0 < d) (hr : 0 < r) :
     IsLeast {σ : ℝ | ∃ μ > 0, d * μ ^ 2 - σ * μ + r = 0} (2 * √(d * r)) := by
   constructor
@@ -951,8 +980,8 @@ theorem isLeast_linearSpreadingSpeed {d r : ℝ} (hd : 0 < d) (hr : 0 < r) :
 `σ*(α) = 2 √(d f'(0))` is the least speed of an exponential front of the linearised reduced
 equation, and `σ*(α) = 2 √(d α)` for `α < 1`, `σ*(α) = 2 √d` for `α ≥ 1`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Theorem 1
-and its proof. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Theorem 1 and its proof. -/
 theorem invasionSpeed_eq (F : VolumeLimitation) {d α : ℝ} (hd : 0 < d) (hα : 0 < α) :
     invasionSpeed d α = 2 * √(d * F (vStar F α)) ∧
       IsLeast {σ : ℝ | ∃ μ > 0, d * μ ^ 2 - σ * μ + F (vStar F α) = 0} (invasionSpeed d α) ∧
@@ -969,8 +998,8 @@ theorem invasionSpeed_eq (F : VolumeLimitation) {d α : ℝ} (hd : 0 < d) (hα :
 rate `≥ 1`; it is continuous in `α`, so the branches `2 √(d α)` and `2 √d` join at `α = 1`, and it
 tends to `0` as `α → 0⁺`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Theorem 1
-and the Remark after it. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Theorem 1 and the Remark after it. -/
 theorem invasionSpeed_paradox {d : ℝ} (hd : 0 < d) :
     StrictMonoOn (invasionSpeed d) (Ioc 0 1) ∧ (∀ α, 1 ≤ α → invasionSpeed d α = 2 * √d) ∧
       (∀ α ∈ Ioo (0 : ℝ) 1, ∀ β, 1 ≤ β → invasionSpeed d α < invasionSpeed d β) ∧
@@ -994,7 +1023,7 @@ theorem invasionSpeed_paradox {d : ℝ} (hd : 0 < d) :
 `v*_α = max(1 - α, 0)`, and for `u ∈ [0, 1]`, with `s = √((1 - α)² + 4 α u)`,
 `v_α(u) = (1 - α - 2 u + s) / 2` and `f(u) = F(u + v_α(u)) u = u (1 + α - s) / 2`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139,
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 equations (6) and (11) with the volume limitation `F = (1 - n)⁺` of their simulations. -/
 theorem linear_slowManifold {α : ℝ} (hα : 0 < α) :
     vStar VolumeLimitation.linear α = max (1 - α) 0 ∧
@@ -1038,29 +1067,38 @@ theorem linear_slowManifold {α : ℝ} (hα : 0 < α) :
   rw [reaction_eq, htd, hFN, hN]
   ring
 
-/-- **Invasion initial data** (Definition 2 and assumption A1 of Shyntar et al.): a continuous,
-nonincreasing stem-cell density `u₀ : ℝ → [0, 1]` with `u₀(x) → 1` as `x → -∞` that vanishes to
-the right of some threshold `x*`. -/
+/-- **Invasion initial data.** A continuous, nonincreasing stem-cell density `u₀ : ℝ → [0, 1]`
+with `u₀(x) → 1` as `x → -∞` that vanishes to the right of some threshold `x*`.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Definition 2 and assumption A1. -/
 def IsInvasionData (u₀ : ℝ → ℝ) : Prop :=
   Continuous u₀ ∧ Antitone u₀ ∧ (∀ x, u₀ x ∈ Icc (0 : ℝ) 1) ∧ Tendsto u₀ atBot (𝓝 1) ∧
     ∃ xStar, ∀ x, xStar < x → u₀ x = 0
 
-/-- A classical solution `u(x, τ)` of the reduced equation `u_τ = d u_xx + f(u)` on the slow
-manifold, `f = reaction F α`, on `ℝ × [0, ∞)` with initial data `u₀`: `u` is jointly continuous
-on `ℝ × [0, ∞)`, equals `u₀` at `τ = 0`, takes values in `[0, 1]`, and for `τ > 0` is twice
-continuously differentiable in `x` and differentiable in `τ` with
-`∂u/∂τ = d ∂²u/∂x² + f(u)`. -/
+/-- **Classical solution of the reduced equation.** A solution `u(x, τ)` of the reduced equation
+`u_τ = d u_xx + f(u)` on the slow manifold, `f = reaction F α`, on `ℝ × [0, ∞)` with initial
+data `u₀`: `u` is jointly continuous on `ℝ × [0, ∞)`, equals `u₀` at `τ = 0`, takes values in
+`[0, 1]`, and for `τ > 0` is twice continuously differentiable in `x` and differentiable in `τ`
+with `∂u/∂τ = d ∂²u/∂x² + f(u)`.
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+equation (11), assumption A1 and Theorem 1. -/
 def IsReducedSolution (F : VolumeLimitation) (α d : ℝ) (u₀ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (univ ×ˢ Ici 0) ∧ (∀ x, u x 0 = u₀ x) ∧
     (∀ x τ, 0 ≤ τ → u x τ ∈ Icc (0 : ℝ) 1) ∧
     ∀ τ, 0 < τ → ContDiff ℝ 2 (fun y ↦ u y τ) ∧
       ∀ x, HasDerivAt (fun s ↦ u x s) (d * deriv (deriv fun y ↦ u y τ) x + reaction F α (u x τ)) τ
 
-/-- A travelling front of speed `σ` of the reduced equation `u_τ = d u_xx + f(u)`,
-`f = reaction F α`: a twice continuously differentiable profile `φ` with
+/-- **Travelling front of the reduced equation.** A front of speed `σ` of the reduced equation
+`u_τ = d u_xx + f(u)`, `f = reaction F α`: a twice continuously differentiable profile `φ` with
 `d φ'' + σ φ' + f(φ) = 0`, `0 < φ < 1`, `φ(z) → 1` as `z → -∞` and `φ(z) → 0` as `z → ∞`, so
 that `u(x, τ) = φ(x - σ τ)` invades the empty state at speed `σ`
-(`IsTravellingFront.isReducedSolution`). -/
+(`IsTravellingFront.isReducedSolution`).
+
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+section Travelling Wave Analysis: the ansatz `u(x, τ) = φ(x - σ τ)` with `φ(-∞) = 1` and `φ(∞) = 0`.
+-/
 def IsTravellingFront (F : VolumeLimitation) (α d σ : ℝ) (φ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 φ ∧ (∀ z, d * deriv (deriv φ) z + σ * deriv φ z + reaction F α (φ z) = 0) ∧
     (∀ z, φ z ∈ Ioo (0 : ℝ) 1) ∧ Tendsto φ atBot (𝓝 1) ∧ Tendsto φ atTop (𝓝 0)
@@ -1069,8 +1107,8 @@ def IsTravellingFront (F : VolumeLimitation) (α d σ : ℝ) (φ : ℝ → ℝ) 
 speed `σ`, then `u(x, τ) = φ(x - σ τ)` is a classical solution of `u_τ = d u_xx + f(u)` with
 initial data `φ`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, the
-travelling-wave ansatz `u(x, τ) = φ(x - σ τ)` of their travelling wave analysis. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+the travelling-wave ansatz `u(x, τ) = φ(x - σ τ)` of their travelling wave analysis. -/
 theorem IsTravellingFront.isReducedSolution {F : VolumeLimitation} {α d σ : ℝ} {φ : ℝ → ℝ}
     (h : IsTravellingFront F α d σ φ) : IsReducedSolution F α d φ (fun x τ ↦ φ (x - σ * τ)) := by
   obtain ⟨hφ, hode, hrange, -, -⟩ := h
@@ -1096,8 +1134,8 @@ Consequently every front of nonnegative speed `σ` has `σ ≥ σ*(α) = invasio
 writes the profile as `φ = e^{-σ z / (2d)} w`, where `d w'' + (F(n_α(φ)) - σ² / (4d)) w = 0`, and
 compares `w` with a sine near `+∞` (Sturm), which forces `φ` to change sign.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Theorem 1
-(the minimal speed `σ* = 2 √(d f'(0))` of the reduced fronts). -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Theorem 1 (the minimal speed `σ* = 2 √(d f'(0))` of the reduced fronts). -/
 theorem not_isTravellingFront_of_sq_lt (F : VolumeLimitation) {α d σ : ℝ} {φ : ℝ → ℝ}
     (hα : 0 < α) (hd : 0 < d) :
     (σ ^ 2 < 4 * d * F (vStar F α) → ¬ IsTravellingFront F α d σ φ) ∧
