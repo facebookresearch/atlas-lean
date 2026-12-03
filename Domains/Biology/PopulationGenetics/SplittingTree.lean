@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.ProductMeasure
+public import MathlibExt.Analysis.LaplaceTransform.Basic
 public import MathlibExt.Probability.Process.PoissonProcess
 
 /-!
@@ -24,9 +24,10 @@ birth to single offspring at the points of a Poisson process of rate `b` during 
 population size `N_t` is a homogeneous binary Crump–Mode–Jagers process. Neutral mutations fall
 along each lifetime at the points of an independent Poisson process of rate `ν` per unit time,
 and each mutation gives its carrier a new allele, which it passes on to the children it bears
-afterwards (infinitely-many-alleles model). Champagnat and Lambert (2012) write `θ` for `ν`;
-time is the calendar time of the tree, in the units of `b` and `ν`, and there is no population
-size here, so `ν` is not the scaled rate `θ = 4Nu` of the coalescent conventions of
+afterwards (infinitely-many-alleles model). Individuals are haploid and reproduce asexually:
+each carries one allele and passes it on to each child it bears. Champagnat and Lambert (2012)
+write `θ` for `ν`; time is the calendar time of the tree, in the units of `b` and `ν`, and there is
+no population size here, so `ν` is not the scaled rate `θ = 4Nu` of the coalescent conventions of
 `Domains/Biology/README.md`.
 
 ## The model
@@ -57,7 +58,8 @@ At time `t`, `popSize ω t` is the number `N_t` of individuals alive, `ancestral
 number `Z_0(t)` of them that carry the ancestral allele, and `derivedAlleleCount ω t k` the number
 `A_θ(k, t)` of derived alleles (those other than the ancestral one) carried by exactly `k` of
 them. The counts are `Set.ncard`, which is `0` on infinite sets: for `k ≥ 1` the sets are finite
-whenever finitely many individuals are alive at time `t`, which holds almost surely.
+whenever finitely many individuals are alive at time `t`. Given survival up to time `t`, `N_t` is
+geometric (Champagnat and Lambert 2012, Section 2), so this holds almost surely.
 
 ## Scale functions
 
@@ -156,7 +158,8 @@ def birthAge (ω : Sample) (u : List ℕ) (j : ℕ) : ℝ :=
   PoissonProcess.arrivalTime (fun i ω => (ω u).2.1 i) (j + 1) ω
 
 /-- The **number of mutations of the individual `u` up to age `a`**: the number of arrival
-times of its mutations in `[0, a]` (`0` for `a < 0`). -/
+times of its mutations that are at most `max a 0`. When the interarrival times are positive, as
+they are almost surely, it is the number of mutations in `[0, a]`, and `0` for `a < 0`. -/
 def mutCount (ω : Sample) (u : List ℕ) (a : ℝ) : ℕ :=
   PoissonProcess.count (fun i ω => (ω u).2.2 i) a.toNNReal ω
 
@@ -178,7 +181,7 @@ def IsAlive (ω : Sample) (t : ℝ) (u : List ℕ) : Prop :=
   IsBorn ω u ∧ birthTime ω u ≤ t ∧ ENNReal.ofReal (t - birthTime ω u) ≤ life ω u
 
 /-- The **population size** `N_t`: the number of individuals alive at time `t` (`0` if there are
-infinitely many, a null event). -/
+infinitely many). -/
 def popSize (ω : Sample) (t : ℝ) : ℕ := {u | IsAlive ω t u}.ncard
 
 /-! ### Alleles -/
@@ -222,16 +225,16 @@ def laplaceExponent (Λ : Measure ℝ≥0∞) (x : ℝ) : ℝ :=
 
 /-- `W` is **the scale function** of the lifespan measure `Λ`: `W` is continuous on `[0, ∞)`, and
 for every `x > 0` such that the Laplace exponent `ψ` is positive on `[x, ∞)`, that is for every
-`x` larger than the largest root of `ψ`, the function `r ↦ e^{-x r} W(r)` is integrable on
-`(0, ∞)` with `∫_0^∞ e^{-x r} W(r) dr = 1 / ψ(x)` (Champagnat and Lambert 2012, Section 2). The
+`x` larger than the largest root of `ψ`, `W` has the Laplace transform `1 / ψ(x)` at `x`
+(`HasLaplace`: `r ↦ e^{-x r} W(r)` is integrable on `(0, ∞)` and
+`∫_0^∞ e^{-x r} W(r) dr = 1 / ψ(x)`; Champagnat and Lambert 2012, Section 2). The
 Laplace transform determines `W` on `[0, ∞)` up to a null set, and continuity singles out the
 scale function: by the same section, `W(x) = exp (b ∫_0^x P(J > s) ds)`, with `J` the
 extinction time of the population. The values of `W` on `(-∞, 0)` are not constrained. -/
 def IsScaleFunction (Λ : Measure ℝ≥0∞) (W : ℝ → ℝ) : Prop :=
   ContinuousOn W (Ici 0) ∧
     ∀ x, 0 < x → (∀ y, x ≤ y → 0 < laplaceExponent Λ y) →
-      IntegrableOn (fun r => Real.exp (-(x * r)) * W r) (Ioi 0) ∧
-        ∫ r in Ioi 0, Real.exp (-(x * r)) * W r = 1 / laplaceExponent Λ x
+      HasLaplace (fun r => (W r : ℂ)) x ((1 / laplaceExponent Λ x : ℝ) : ℂ)
 
 /-- The **clonal scale function** `W_ν(x) = e^{-ν x} W(x) + ν ∫_0^x W(y) e^{-ν y} dy` built from
 a function `W` and a mutation rate `ν`. When `W` is the scale function of a splitting tree and `ν`
