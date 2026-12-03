@@ -145,8 +145,9 @@ private lemma exists_rectangle_subset {V : Set ℂ} (hVo : IsOpen V)
 end ConditionsGiveHypotheses
 
 open ConditionsGiveHypotheses in
-/-- **The conditions of Oesterlé's Théorème 2 give the hypotheses of its proof.** Let `M > 0`,
-`γ(s) = M^s Γ(s)²` and `Ψ(s) = Σ ψ_n n^{-s}` satisfy Oesterlé's conditions (C1),
+/-- **The conditions of Oesterlé's Théorème 2 give the hypotheses of its proof.** Let `M` be a real
+number (the statement does not need `M > 0`) and `γ(s) = M^s Γ(s)²`, and let
+`Ψ(s) = Σ ψ_n n^{-s}` satisfy Oesterlé's conditions (C1),
 `Ψ(s) ≪ ζ(2s - 1)²`, that is `|ψ_n| ≤ √n z_n` with `z_n` the coefficients of `ζ(2s)²`
 (`zetaTwoSqCoeffs`), and (C4): `Ψ` extends to a holomorphic `Ψ'` on an open `V ⊇ {Re s ≥ 1}`,
 `γΨ'` is of rapid decay in the vertical strips of `{Re s ≥ 1}`, and `Ψ'` has a simple zero at
@@ -163,7 +164,7 @@ open ConditionsGiveHypotheses in
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1)–(C4) (p. 314), and their use
-in §§3.1–3.4 (pp. 314–318), with (1.3.2) (p. 311). -/
+in §§3.1–3.4 (pp. 314–318), with (1.3.2) (p. 312). -/
 theorem oesterle_conditions_give_hypotheses {M : ℝ} {ψ : ℕ → ℂ}
     (hC1ψ : ∀ n : ℕ, n ≠ 0 → ‖ψ n‖ ≤ √(n : ℝ) * zetaTwoSqCoeffs n)
     (hC4 : ∃ (V : Set ℂ) (Ψ' : ℂ → ℂ), IsOpen V ∧ {s : ℂ | 1 ≤ s.re} ⊆ V ∧
