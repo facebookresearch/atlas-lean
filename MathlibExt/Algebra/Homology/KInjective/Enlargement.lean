@@ -342,9 +342,13 @@ def envelopeShortComplex (M : CochainComplex C ℤ) : ShortComplex (CochainCompl
 /-- The sequence `0 ⟶ M ⟶ J(M) ⟶ Q(M) ⟶ 0` is short exact. -/
 lemma envelopeShortComplex_shortExact (M : CochainComplex C ℤ) :
     (envelopeShortComplex C M).ShortExact := by
-  letI : Mono ((injectiveEnvelopeι C).app M) :=
-    HomologicalComplex.mono_of_mono_f _ (fun n => inferInstance)
-  exact ShortComplex.cokernelSequence_shortExact (Arrow.mk ((injectiveEnvelopeι C).app M))
+  let f : Arrow (CochainComplex C ℤ) := Arrow.mk ((injectiveEnvelopeι C).app M)
+  letI : Mono f.hom := HomologicalComplex.mono_of_mono_f f.hom (fun n => by
+    change Mono (((injectiveEnvelopeι C).app M).f n)
+    infer_instance)
+  change (ShortComplex.cokernelSequence f.hom).ShortExact
+  simpa only [ShortComplex.cokernelSequenceFunctor_obj] using
+    (ShortComplex.cokernelSequence_shortExact f)
 
 /-- In every degree `n`, the sequence `0 ⟶ M ^ n ⟶ J(M) ^ n ⟶ Q(M) ^ n ⟶ 0` is short exact. -/
 lemma envelopeShortComplex_shortExact_eval (M : CochainComplex C ℤ) (n : ℤ) :
