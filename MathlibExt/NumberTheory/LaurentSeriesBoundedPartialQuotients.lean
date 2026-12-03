@@ -294,13 +294,6 @@ theorem laurentPartialQuotient_zero (α : LaurentSeries K) :
       laurentCompleteQuotient α 1 = (α - laurentPolyPart α)⁻¹ :=
   ⟨rfl, rfl⟩
 
-/-- **Partial quotient from a complete quotient.** For a Laurent series $α$ over
-a field $K$ and $n \ge 0$,
-`laurentPartialQuotient α n = laurentPolyPart (laurentCompleteQuotient α n)`:
-in the source indexing, $b_n = [\alpha_n]$. Neither quotient sequence is shifted. -/
-theorem laurentPartialQuotient_eq_polyPart (α : LaurentSeries K) (n : ℕ) :
-    laurentPartialQuotient α n = laurentPolyPart (laurentCompleteQuotient α n) := rfl
-
 /-- **Laurent series with bounded partial quotients.** Let $K$ be a field. A Laurent series
 $\alpha \in K((x^{-1}))$ with partial quotients $b_0, b_1, \dots$ has bounded partial quotients
 if there is an integer $B$ such that for every $n \ge 0$ and every integer $k > B$ the
@@ -340,8 +333,8 @@ def laurentConvDen (α : LaurentSeries K) : ℕ → LaurentSeries K
   | n + 2 => laurentPartialQuotient α (n + 1) * laurentConvDen α (n + 1) + laurentConvDen α n
 
 /-- **Convergent data at shifted index zero.** For a Laurent series $α$ over a
-field $K$, `laurentConvNum α 0 = 1` and `laurentConvDen α 0 = 0`. In the source indexing,
-$P_{-1} = 1$ and $Q_{-1} = 0$. -/
+field $K$, `laurentConvNum α 0 = 1` and `laurentConvDen α 0 = 0`.
+These are $P_{-1} = 1$ and $Q_{-1} = 0$ in the notation of Chaichana, Chitmung, and Laohakosol. -/
 theorem laurentConv_zero (α : LaurentSeries K) :
     laurentConvNum α 0 = 1 ∧ laurentConvDen α 0 = 0 := ⟨rfl, rfl⟩
 
