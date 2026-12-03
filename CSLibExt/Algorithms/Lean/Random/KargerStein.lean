@@ -48,7 +48,8 @@ universe u v
 
 variable {V : Type u} [DecidableEq V]
 
-/-- The number of vertices requested before a recursive FastCut call. -/
+/-- For an input of `n` vertices, the recursive target is the natural-number ceiling
+$\lceil 1 + n/\sqrt{2}\rceil$. -/
 noncomputable def fastCutTarget (n : ℕ) : ℕ := ⌈1 + (n : ℝ) / Real.sqrt 2⌉₊
 
 /-- At seven or more vertices, the recursive target is at least two and strictly smaller
@@ -69,8 +70,9 @@ theorem fastCutTarget_bounds {n : ℕ} (hn : 7 ≤ n) : 2 ≤ fastCutTarget n �
       linarith
     omega
 
-/-- Choose a uniform *position* in a nonempty edge list and return its edge. Equal entries
-need not have distinct endpoint pairs, so choosing uniformly from a set of pairs would be wrong. -/
+/-- Draw a uniformly random position from a nonempty edge list and return the endpoint pair
+stored there. Each occurrence counts separately, so repeated pairs are more likely to be drawn
+than pairs that occur only once. -/
 noncomputable def drawEdge (edges : List (V × V)) (h : 0 < edges.length) : PMF (V × V) :=
   letI : Nonempty (Fin edges.length) := ⟨⟨0, h⟩⟩
   (Cslib.Probability.PMF.uniformOfFintype (Fin edges.length)).map edges.get
@@ -176,9 +178,11 @@ private theorem contractSteps_spec (fuel : ℕ) (st : State V) (hv : st.Valid)
         have hz : st.edges = [] := List.eq_nil_of_length_eq_zero (by omega)
         exact ⟨hv, Nat.sub_le _ _, le_rfl, Or.inr hz, by simp [hz], fun X hx => ⟨hx, rfl⟩⟩
 
-/-- The supported outcomes of target contraction stay valid, reach the target or run out of
-edges, and lift cuts without changing their weight. At least one contraction occurs when the
-input has edges and the target is strictly smaller. -/
+/-- Let the input multigraph be valid and the target no larger than its vertex count. In every
+outcome in the support of `contractTo`, the output state is valid and has at least the target
+number of vertices. It either has exactly that many vertices or has no edges. If the input has an
+edge and the target is strictly smaller than its vertex count, the output has fewer vertices than
+the input. The accompanying vertex map lifts every output cut to an input cut of the same weight. -/
 theorem contractTo_spec {target : ℕ} {st : State V} (hv : st.Valid)
     (ht : target ≤ st.verts.length) {o : State V × (V → V)}
     (ho : o ∈ (contractTo target st).support) :
@@ -212,8 +216,8 @@ theorem isCut_terminalCut {st : State V} (hv : st.Valid) (hn : 2 ≤ st.verts.le
           exact ⟨⟨a, by simp [hvs], by simp [terminalCut, hvs]⟩,
             ⟨b, by simp [hvs], by simp [terminalCut, hvs, hab]⟩⟩
 
-/-- A terminal state with exactly two vertices has cut weight equal to the number of remaining
-edge occurrences. -/
+/-- In a valid state with exactly two vertices, the terminal singleton cut crosses every
+remaining edge occurrence, so its weight equals the number of those occurrences. -/
 theorem cutSize_terminalCut_of_two {st : State V} (hv : st.Valid) (hn : st.verts.length = 2) :
     cutSize st.edges (terminalCut st) = st.edges.length := by
   obtain ⟨a, b, hab⟩ := List.length_eq_two.mp hn
@@ -226,8 +230,10 @@ theorem cutSize_terminalCut_of_two {st : State V} (hv : st.Valid) (hn : st.verts
   rcases ha with ha | ha <;> rcases hb with hb | hb <;>
     simp_all [terminalCut, Ne.symm hnd]
 
-/-- Contracting to a target of at least two vertices reaches that target if every input cut has
-positive weight: otherwise an edge-empty stopping state would lift a zero cut. -/
+/-- Suppose the input multigraph is valid, every input cut has positive weight, and the target
+is between two and the input vertex count, inclusive. Then every outcome in the support of
+`contractTo` has exactly the target number of vertices: stopping with no edges before reaching
+the target would lift a zero-weight cut to the input. -/
 theorem contractTo_reaches_target {st : State V} (hv : st.Valid)
     (hpos : ∀ X, IsCut st X → 0 < cutSize st.edges X) {target : ℕ}
     (h₂ : 2 ≤ target) (ht : target ≤ st.verts.length) {o : State V × (V → V)}
@@ -265,7 +271,8 @@ private theorem lighterCut_mem (st : State V) {S : Set (V → Bool)} {X Y : V �
 this law is a Boolean cut of the input. Edge-empty states return a zero cut immediately; below
 seven vertices, contract to two (or until edges run out) and lift the terminal cut. Otherwise,
 independently draw two branches: each contracts to `fastCutTarget` (or until edges run out),
-recurses, and lifts its cut. Return whichever cut of the original graph is lighter. -/
+recurses, and lifts its cut. Return the lighter cut of the original graph, or the left branch's
+cut if the weights are equal. -/
 noncomputable def fastCut (st : State V) (hv : st.Valid) (_hn : 2 ≤ st.verts.length) :
     PMF (V → Bool) :=
   if _he : st.edges = [] then PMF.pure (terminalCut st)
