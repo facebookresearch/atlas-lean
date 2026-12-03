@@ -175,9 +175,9 @@ private lemma mellin_eq_LSeries_of_LSeriesSummable (f : CuspForm (Gamma0 N) 2) {
       simp [hf0, mellin]
     rw [hL, hM, mul_zero, mul_zero]
 
-/-- **Functional equation of the `L`-function of a newform.** Let `f` be a cusp form of weight
-`2` on `Γ₀(N)` that is an eigenform of the Fricke involution, `f ∣₂ W_N = ε f`, where
-`(f ∣₂ W_N)(z) = N⁻¹ z⁻² f(-1/(Nz))` (`CuspForm.fricke`; for example a newform, with
+/-- **Functional equation of the `L`-function of a newform.** Let `N ≥ 1` and let `f` be a cusp
+form of weight `2` on `Γ₀(N)` that is an eigenform of the Fricke involution, `f ∣₂ W_N = ε f`,
+where `(f ∣₂ W_N)(z) = N⁻¹ z⁻² f(-1/(Nz))` (`CuspForm.fricke`; for example a newform, with
 `ε ∈ {1, -1}`), and let `Λ(f, s) = N^{s/2} ∫₀^∞ f(it) t^{s-1} dt`. Then the integral converges
 for every `s ∈ ℂ` and defines an entire function, which agrees with
 `(2π)^{-s} Γ(s) N^{s/2} L(f, s)` where the Dirichlet series converges absolutely, and
