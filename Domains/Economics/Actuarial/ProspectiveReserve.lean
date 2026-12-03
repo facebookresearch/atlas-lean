@@ -30,8 +30,8 @@ reserve `twoStateReserve δ μ (π - g) b n E t` with premium rate `π - g`.
 
 ## Main definitions
 
-* `twoStateFutureLoss δ b g π n E t x`: the present value at `t` of the benefits less the premiums
-  paid after `t` when the life dies at `x`.
+* `twoStateFutureLoss δ b g π n E t x`: for `x > t`, the present value at `t` of the benefits less
+  the premiums paid after `t` when the life dies at `x`.
 
 ## Main results
 
@@ -61,12 +61,12 @@ open MeasureTheory ProbabilityTheory Set
 
 /-- **Future loss of a two-state life contract.** For a force of interest `δ`, a death benefit
 `b`, a survival payment rate `g`, a premium rate `π`, a term `n` and an endowment `E`, the future
-loss at time `t` when the life dies at time `x` is the present value at `t` of the benefits less the
-premiums paid after `t`: the sum `L_t(x)` of the discounted death benefit `e^{-∫ₜˣ δ} b(x)` if
-`x ≤ n` (else `0`), the discounted survival payments less premiums
+loss at time `t` of a life that dies at time `x` is the sum `L_t(x)` of the discounted death benefit
+`e^{-∫ₜˣ δ} b(x)` if `x ≤ n` (else `0`), the discounted survival payments less premiums
 `∫ₜ^{min(x, n)} e^{-∫ₜˢ δ} (g(s) - π(s)) ds`, and the discounted endowment `e^{-∫ₜⁿ δ} E` if
 `x > n` (else `0`). The integrals are oriented interval integrals, and the formula is read for all
-real `t` and `x`; the contract uses it for `x > t`, a life alive at `t`.
+real `t` and `x`; for `x > t` it is the present value at `t` of the benefits less the premiums paid
+after `t`.
 
 Source: the policies with continuous cash flows of D. C. M. Dickson, M. R. Hardy and H. R. Waters,
 *Actuarial Mathematics for Life Contingent Risks*, Cambridge University Press, Chapter 7. -/
@@ -372,13 +372,13 @@ private theorem twoStateFutureLoss_congr {δ b g π δ' b' g' π' : ℝ → ℝ}
 Let `τ`, the remaining lifetime of a life, be a measurable real random variable on a probability
 space `(Ω, P)`, let `n` be real and let `δ`, `μ`, `b`, `g` and `π` be real functions continuous on
 `[0, n]`. Suppose that `μ` is the hazard rate of `τ` on `[0, n]`:
-`P(τ > s | τ > t) = exp (-∫ₜˢ μ)` for `0 ≤ t ≤ s ≤ n`, where `P(A | B) = P(A ∩ B) / P(B)`
-(`ProbabilityTheory.cond`). Nothing is assumed about the law of `τ` beyond `n`. A contract pays the
-death benefit `b(τ)` at `τ` if `τ ≤ n`, survival payments at rate `g` and receives premiums at rate
-`π` while the life is alive, and pays the endowment `E` at `n` if `τ > n`; at time `t` its future
-loss `L_t(τ)` (`twoStateFutureLoss`) is the sum of `e^{-∫ₜ^τ δ} b(τ) 1{τ ≤ n}`,
-`∫ₜ^{min(τ, n)} e^{-∫ₜˢ δ} (g(s) - π(s)) ds` and `e^{-∫ₜⁿ δ} E 1{τ > n}`, the integrals being
-oriented interval integrals. Put
+`P(τ > s | τ > t) = exp (-∫ₜˢ μ)` for `0 ≤ t ≤ s ≤ n`, where `P(A | B) = P(A ∩ B) / P(B)`, which
+is `0` when `P(B) = 0` (`ProbabilityTheory.cond`). Nothing is assumed about the law of `τ` beyond
+`n`. A contract pays the death benefit `b(τ)` at `τ` if `τ ≤ n`, survival payments at rate `g` and
+receives premiums at rate `π` while the life is alive, and pays the endowment `E` at `n` if `τ > n`;
+at time `t` its future loss `L_t(τ)` (`twoStateFutureLoss`) is the sum of
+`e^{-∫ₜ^τ δ} b(τ) 1{τ ≤ n}`, `∫ₜ^{min(τ, n)} e^{-∫ₜˢ δ} (g(s) - π(s)) ds` and
+`e^{-∫ₜⁿ δ} E 1{τ > n}`, the integrals being oriented interval integrals. Put
 `V(t) = ∫ₜⁿ e^{-∫ₜˢ (δ + μ)} (μ(s) b(s) + g(s) - π(s)) ds + e^{-∫ₜⁿ (δ + μ)} E`, the two-state
 reserve with premium rate `π - g` (`twoStateReserve δ μ (π - g) b n E`). Then:
 
