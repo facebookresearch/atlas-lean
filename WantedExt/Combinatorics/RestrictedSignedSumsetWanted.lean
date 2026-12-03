@@ -17,6 +17,8 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPEquality
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPOneExtra
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFour
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPZero
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetGapConditions
+public import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
 
 /-!
 # Restricted signed sumsets (statements)
@@ -148,21 +150,6 @@ public theorem_wanted card_restrictedSignedSumset_general_lower_bounds
       2 * ((restrictedSignedSumset h A).card : ℤ) ≥
         4 * ((h : ℤ) * k - (h : ℤ) ^ 2) + (h : ℤ) * (h - 1) + 2)
 
-/-- **Nathanson's bound for restricted sumsets and its inverse.** Let $A$ be a nonempty finite
-set of $k$ integers and let $h$ be a natural number with $1 \le h \le k$. Then the restricted
-sumset $h^{\wedge} A$ has at least $hk - h^2 + 1$ elements. Moreover, if $k \ge 5$ and
-$2 \le h \le k - 2$, then $h^{\wedge} A$ has exactly $hk - h^2 + 1$ elements if and only if there
-are integers $a$ and $d > 0$ such that $A$ is the arithmetic progression of length $k$ with
-first term $a$ and difference $d$, that is, $A = \{a + nd : 0 \le n < k\}$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 2. -/
-public theorem_wanted card_restrictedSumset_ge_and_eq_iff_ap
-    (h : ℕ) (A : Finset ℤ) (hA : A.Nonempty) (hh : 1 ≤ h) (hhA : h ≤ A.card) :
-    ((restrictedSumset h A).card : ℤ) ≥ (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ∧
-    (5 ≤ A.card → 2 ≤ h → h ≤ A.card - 2 →
-      (((restrictedSumset h A).card : ℤ) = (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ↔
-        ∃ a d : ℤ, 0 < d ∧ (A : Set ℤ).IsAPOfLengthWith A.card a d))
 
 
 /-- **Inverse theorem for the extremal restricted signed sumset of positive integers.** Let $h$
@@ -256,23 +243,6 @@ public theorem_wanted card_restrictedSignedSumset_ge_of_fibonacci_growth
     ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) ≥
       ((h + 1 : ℕ) : ℤ) ^ 2 + 1
 
-/-- **Restricted signed sumsets under gap conditions.** Let $h \ge 3$ and let
-$a_1 < a_2 < \dots < a_{h+1}$ be positive integers such that $a_3 - a_2 < 2a_1$ and
-$a_2 - a_1 < 2(a_i - a_{i-1})$ for every $i$ with $4 \le i \le h + 1$. Write
-$h^{\wedge}_{\pm} A$ for the restricted signed $h$-fold sumset of $A = \{a_1, \dots, a_{h+1}\}$.
-Then $|h^{\wedge}_{\pm} A| \ge (h+1)^2 + 1$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 8. -/
-public theorem_wanted card_restrictedSignedSumset_ge_of_gap_conditions
-    (h : ℕ) (hh : 3 ≤ h) (a : Fin (h + 1) → ℤ) (ha : StrictMono a)
-    (hpos : ∀ i, 0 < a i)
-    (hfirst : a ⟨2, by omega⟩ - a ⟨1, by omega⟩ < 2 * a ⟨0, by omega⟩)
-    (hgaps : ∀ i : Fin (h - 2),
-      a ⟨1, by omega⟩ - a ⟨0, by omega⟩ <
-        2 * (a ⟨i + 3, by omega⟩ - a ⟨i + 2, by omega⟩)) :
-    ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) ≥
-      ((h + 1 : ℕ) : ℤ) ^ 2 + 1
 
 /-- **Lower bound for restricted signed 4-fold sumsets of positive integers.** Let $k \ge 5$,
 let $A$ be a set of $k$ positive integers, and write $4^{\wedge}_{\pm} A$ for the restricted

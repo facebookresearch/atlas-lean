@@ -24,24 +24,12 @@ public import MathlibExt.NumberTheory.PrimeDvdChoose
 public import MathlibExt.NumberTheory.BinomidIndexAdd
 public import MathlibExt.NumberTheory.BinomidIndexBinomidUpperAverageEqISup
 public import MathlibExt.NumberTheory.BinomidIndexApplyPeriodEqApplyZero
+public import MathlibExt.NumberTheory.BinomidIndexPeriodicOfMonotone
 public import MathlibExt.NumberTheory.BinomidIndexBinomidShiftImageInterEqZero
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Monotone finite binomid indices extend periodically.** Let $m \ge 1$ and let
-$e_1 \le e_2 \le \cdots \le e_m$ be nonnegative integers. Then the periodic sequence
-$(e_1, \dots, e_m, e_1, \dots, e_m, \dots)$ is the lex-minimal extension of $(e_1, \dots, e_m)$.
-
-A non-decreasing finite sequence is automatically a finite binomid index.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Proposition 3
-(`integers-2024-A53-prop-3`). -/
-public theorem_wanted isLexMinimalExtensionOf_periodic_of_monotoneOn {m : ℕ}
-    (hm : 0 < m) {e : ℕ → ℕ} (he : MonotoneOn e (Set.Iio m)) :
-    IsLexMinimalExtensionOf (fun i => e (i % m)) m
 
 /-- **Periodic binomid indices are lex-minimal extensions.** If an infinite binomid index
 $e = (e_1, e_2, \dots)$ is periodic, that is, there is $p \ge 1$ with $e_{i+p} = e_i$ for all

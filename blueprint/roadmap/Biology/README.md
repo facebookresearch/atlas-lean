@@ -1,6 +1,6 @@
 # Mathematical Biology
 
-Mathematical biology models populations, genomes, and biochemical networks, from coalescents and reaction dynamics to the algorithms that read biological sequences.
+Mathematical biology models populations, genomes, biochemical networks and physiological systems, from coalescents and reaction dynamics to metabolism, organ function and the algorithms that read biological sequences.
 
 [Population genetics](population-genetics/README.md) follows allele frequencies under drift, selection and mutation.
 Over half of it is the [diffusion theory](population-genetics/diffusion-theory/README.md) of the Wright–Fisher
@@ -40,6 +40,8 @@ compatibility class.
 - [Bioinformatics](bioinformatics/README.md)
 - [Systems biology](systems-biology/README.md)
 - [Biochemistry](biochemistry/README.md)
+- [Physiology](physiology/README.md)
+- [Microbiology](microbiology/README.md)
 - [Pharmacokinetics and pharmacodynamics](pharmacokinetics/README.md)
 - [Population and evolutionary dynamics](population-dynamics/README.md)
 - [Reaction–diffusion and pattern formation](pattern-formation/README.md)

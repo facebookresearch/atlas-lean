@@ -43,7 +43,9 @@ the coefficient of `u ^ j / (1 - u ^ β)` is `∑_{k < β} (ζ ^ (j - α)) ^ k`.
 ## Implementation notes
 
 For the first identity of Bowman's Lemma 9, split the circular cut sets according to whether
-they contain the last edge. Those with that edge cut correspond to linear compositions.
+they contain the last edge. Those with that edge cut correspond to linear compositions. For the
+second identity, delete the last cut, which shifts the residue. The singleton cut set becomes
+empty and accounts for the extra term in residue one.
 
 `pow_div_one_sub_pow_eq_sum` keeps the full name, the statement and the docstring it had as a
 wanted theorem in `WantedExt.Combinatorics.Enumerative.CompositionsOddPartsWanted`, which
@@ -51,9 +53,9 @@ imports this module.
 
 ## References
 
-The theorem's docstring cites its source, Joshua P. Bowman's *Compositions with an Odd Number of
-Parts, and Other Congruences* (Journal of Integer Sequences, 2024). The proof here is
-self-contained.
+The theorem docstrings cite Joshua P. Bowman's *Compositions with an Odd Number of Parts, and
+Other Congruences* (Journal of Integer Sequences, 2024). The partial-fraction proof here is
+self-contained. Both composition identities follow Bowman's bijective proof of Lemma 9, p. 15.
 -/
 
 namespace MetaMathlibExt
@@ -333,6 +335,112 @@ public theorem compositionCountMod_univ_eq_circular_sub {m q n : ℕ} (hq : q < 
   rw [Nat.mod_eq_of_lt hq] at hsplit
   apply eq_sub_iff_add_eq.mpr
   exact_mod_cast hsplit
+
+private theorem succ_mod_eq_iff {m q : ℕ} (hm : 1 < m) (hq : q < m) (k : ℕ) :
+    (k + 1) % m = q ↔ k % m = (if q = 0 then m - 1 else q - 1) := by
+  have hk : k % m < m := Nat.mod_lt _ (by omega)
+  rw [Nat.add_mod, Nat.mod_eq_of_lt hm]
+  by_cases hs : k % m + 1 < m
+  · rw [Nat.mod_eq_of_lt hs]
+    split <;> omega
+  · have he : k % m + 1 = m := by omega
+    rw [he, Nat.mod_self]
+    split <;> omega
+
+/-- Lemma 9 (second identity): for `m > 1`, `0 ≤ q < m` and `n ≥ 1`, `b(ℕ, m, q; n)` equals
+`c(ℕ, m, m - 1; n - 1)` if `q = 0`, `c(ℕ, m, 0; n - 1) + 1` if `q = 1`, and
+`c(ℕ, m, q - 1; n - 1)` otherwise.
+
+Source: Bowman, *Compositions with an Odd Number of Parts, and Other
+Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
+Lemma 9 (`jis-2024-24.3.6-lem-9`). -/
+public theorem compositionCountMod_univ_eq_circular_pred {m q n : ℕ} (hm : 1 < m)
+    (hq : q < m) (hn : 0 < n) :
+    compositionCountMod (setMultiplicity Set.univ) m q n
+      = if q = 0 then circularCompositionCountMod (setMultiplicity Set.univ) m (m - 1) (n - 1)
+        else if q = 1 then
+          circularCompositionCountMod (setMultiplicity Set.univ) m 0 (n - 1) + 1
+        else circularCompositionCountMod (setMultiplicity Set.univ) m (q - 1) (n - 1) := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  let withLast := (circularCutSets m q (n + 1)).filter (fun S => n ∈ S)
+  let shifted := (Finset.range n).powerset.filter (fun S => (S.card + 1) % m = q)
+  let residue := if q = 0 then m - 1 else q - 1
+  let rest := circularCutSets m residue n
+  have hres : residue < m := by
+    dsimp only [residue]
+    split <;> omega
+  have hlast {S : Finset ℕ} (hS : S ⊆ Finset.range n) : n ∉ S :=
+    fun h => Nat.lt_irrefl _ (Finset.mem_range.mp (hS h))
+  -- Deleting the last cut reduces the number of cuts by one. The inverse reinserts that cut.
+  have hbij : withLast.card = shifted.card := by
+    refine Finset.card_bij (fun S _ => S.erase n) ?_ ?_ ?_
+    · intro S hS
+      obtain ⟨hS, hnS⟩ := Finset.mem_filter.mp hS
+      obtain ⟨hsub, _, hmod⟩ := Finset.mem_filter.mp hS
+      refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_⟩
+      · intro j hj
+        obtain ⟨hne, hjS⟩ := Finset.mem_erase.mp hj
+        have hlt := Finset.mem_range.mp (Finset.mem_powerset.mp hsub hjS)
+        exact Finset.mem_range.mpr (by omega)
+      · have hne : n ∉ S.erase n := fun h => (Finset.mem_erase.mp h).1 rfl
+        rw [← Finset.card_insert_of_notMem hne, Finset.insert_erase hnS]
+        simpa only [Nat.mod_eq_of_lt hq] using hmod
+    · intro S hS U hU he
+      exact (Finset.insert_erase (Finset.mem_filter.mp hS).2).symm.trans
+        ((congrArg (insert n) he).trans (Finset.insert_erase (Finset.mem_filter.mp hU).2))
+    · intro S hS
+      obtain ⟨hS, hmod⟩ := Finset.mem_filter.mp hS
+      have hsub := Finset.mem_powerset.mp hS
+      have hnS := hlast hsub
+      refine ⟨insert n S, Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨?_, ?_⟩,
+        Finset.mem_insert_self _ _⟩, Finset.erase_insert hnS⟩
+      · refine Finset.mem_powerset.mpr ?_
+        intro j hj
+        rcases Finset.mem_insert.mp hj with rfl | hj
+        · exact Finset.mem_range.mpr (Nat.lt_succ_self _)
+        · exact Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp (hsub hj)))
+      · refine ⟨⟨n, Finset.mem_insert_self _ _⟩, ?_⟩
+        simpa only [Finset.card_insert_of_notMem hnS, Nat.mod_eq_of_lt hq] using hmod
+  have hlinear : compositionCountMod (setMultiplicity Set.univ) m q (n + 1) = shifted.card := by
+    rw [compositionCountMod_univ_eq_card hq]
+    simpa only [Nat.mod_eq_of_lt hq] using (card_circularCutSets_with_last m q n).symm.trans hbij
+  -- The empty image is possible precisely for the one-part composition, in residue one.
+  have hmem (S : Finset ℕ) : S ∈ shifted ↔ S ∈ rest ∨ (S = ∅ ∧ q = 1) := by
+    constructor
+    · intro hS
+      obtain ⟨hsub, hmod⟩ := Finset.mem_filter.mp hS
+      by_cases hs : S.Nonempty
+      · left
+        refine Finset.mem_filter.mpr ⟨hsub, hs, ?_⟩
+        rw [Nat.mod_eq_of_lt hres]
+        exact (succ_mod_eq_iff hm hq S.card).mp hmod
+      · right
+        have he := Finset.not_nonempty_iff_eq_empty.mp hs
+        exact ⟨he, by simpa [he, Nat.mod_eq_of_lt hm] using hmod.symm⟩
+    · rintro (hS | ⟨rfl, rfl⟩)
+      · obtain ⟨hsub, _, hmod⟩ := Finset.mem_filter.mp hS
+        refine Finset.mem_filter.mpr ⟨hsub, (succ_mod_eq_iff hm hq S.card).mpr ?_⟩
+        simpa only [Nat.mod_eq_of_lt hres] using hmod
+      · exact Finset.mem_filter.mpr
+          ⟨Finset.mem_powerset.mpr (Finset.empty_subset _), by simpa using Nat.mod_eq_of_lt hm⟩
+  have hcard : shifted.card = rest.card + (if q = 1 then 1 else 0) := by
+    by_cases hq1 : q = 1
+    · have he : shifted = insert ∅ rest := by
+        ext S
+        simp only [hmem, hq1, and_true, Finset.mem_insert, or_comm]
+      have hne : ∅ ∉ rest := fun h => (Finset.mem_filter.mp h).2.1.ne_empty rfl
+      simp [hq1, he, Finset.card_insert_of_notMem hne]
+    · have he : shifted = rest := by
+        ext S
+        simp [hmem, hq1]
+      simp [hq1, he]
+  rw [hlinear, hcard]
+  simp only [Nat.succ_sub_one, circularCompositionCountMod_univ_eq_card]
+  by_cases hq0 : q = 0
+  · simp [hq0, rest, residue]
+  · by_cases hq1 : q = 1
+    · simp [hq1, rest, residue]
+    · simp [hq0, hq1, rest, residue]
 
 end
 

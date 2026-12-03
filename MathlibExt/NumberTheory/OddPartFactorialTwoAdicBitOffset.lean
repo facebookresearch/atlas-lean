@@ -1,0 +1,169 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicExistsTwoAdicOddDoubleFactorialLimit
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.NumberTheory.Padics.RingHoms
+import Mathlib.Tactic.Ring
+
+/-!
+# The 2-adic offset between unstable and stable factorial bits
+
+For natural numbers `d < e`, one 2-adic constant translates the first `d` unstable bits of
+`od((2^e)!)` to the stable bits in the same positions, modulo `2^d`. We construct the
+constant as the negative product of the limit of the odd factorial parts and the limit of
+the normalized odd double factorials. As in Davis's proof, taking differences at consecutive
+indices before summing reduces the calculation to a geometric sum.
+
+## References
+
+* Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+  Sequences 29 (2026), Article 26.3.1, pp. 1–10, Theorem 1 (p. 3), proof (pp. 6–7).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Davis/davis9.pdf
+* Donald M. Davis, *Binomial Coefficients Involving Infinite Powers of Primes*, American
+  Mathematical Monthly 121 (2014), pp. 734–737, Corollary 1.2 (the factorial limit).
+* The factorial splitting and odd-part bijection in the proof of `oddPart_factorial_congr_previous`
+  in `MathlibExt.NumberTheory.OddPartFactorialTwoAdic` give the dyadic step used here.
+-/
+
+namespace MetaMathlibExt
+
+private abbrev oddFactorial (e : ℕ) : ℕ := oddPart (Nat.factorial (2 ^ e))
+
+private theorem oddFactorial_succ (e : ℕ) :
+    oddFactorial (e + 1) = oddFactorial e * oddDoubleFactorial (e + 1) := by
+  let odd : ℕ →* ℕ :=
+    { toFun := oddPart
+      map_one' := by simp [oddPart_eq]
+      map_mul' := fun a b ↦ Nat.ordCompl_mul a b 2 }
+  have hinterval : Finset.Ico (2 ^ e + 1) (2 ^ (e + 1) + 1) = dyadicUpperHalf (e + 1) := by
+    ext i
+    rw [Finset.mem_Ico, mem_dyadicUpperHalf, Nat.add_sub_cancel]
+    omega
+  have hle : (2 : ℕ) ^ e ≤ 2 ^ (e + 1) := Nat.pow_le_pow_right two_pos (Nat.le_succ e)
+  have hfac : Nat.factorial (2 ^ (e + 1)) =
+      Nat.factorial (2 ^ e) * ∏ i ∈ dyadicUpperHalf (e + 1), i := by
+    rw [← Finset.prod_Ico_id_eq_factorial (2 ^ (e + 1)),
+      ← Finset.prod_Ico_id_eq_factorial (2 ^ e), ← hinterval]
+    exact (Finset.prod_Ico_consecutive id (by omega) (Nat.succ_le_succ hle)).symm
+  have hbij := oddPart_bijOn_upperHalf_oddSet (e + 1) (by omega)
+  calc
+    oddFactorial (e + 1) = oddFactorial e * ∏ i ∈ dyadicUpperHalf (e + 1), oddPart i := by
+      change odd (Nat.factorial (2 ^ (e + 1))) = _
+      rw [hfac, map_mul, map_prod]
+      rfl
+    _ = oddFactorial e * oddDoubleFactorial (e + 1) := by
+      congr 1
+      have hpos : 0 < (2 : ℕ) ^ (e + 1) := by positivity
+      rw [oddDoubleFactorial_eq, oddRangeProduct_eq,
+        Finset.Icc_sub_one_right_eq_Ico_of_not_isMin hpos.not_isMin]
+      exact Finset.prod_nbij oddPart (fun _ hi ↦ hbij.mapsTo hi) hbij.injOn hbij.surjOn
+        (fun _ _ ↦ rfl)
+
+private theorem oddFactorial_dvd_sub {k a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) (hk : k ≤ a + 1) :
+    (2 : ℤ) ^ k ∣ (oddFactorial b : ℤ) - (oddFactorial a : ℤ) := by
+  induction b, hab using Nat.le_induction with
+  | base => simp
+  | succ n hn ih =>
+    have h := oddPart_factorial_congr_previous (n + 1) (by omega)
+    rw [Nat.add_sub_cancel] at h
+    have hstep : (2 : ℤ) ^ k ∣ (oddFactorial (n + 1) : ℤ) - (oddFactorial n : ℤ) := by
+      exact (pow_dvd_pow 2 (by omega : k ≤ n + 1)).trans (by simpa [dvd_neg] using dvd_neg.mpr h)
+    simpa only [sub_add_sub_cancel] using dvd_add hstep ih
+
+private abbrev normalizedOddDoubleFactorial (s : ℕ) : ℤ :=
+  ((oddDoubleFactorial s : ℤ) - 1) / (2 : ℤ) ^ s
+
+-- Dividing consecutive factorials by the same power of two preserves the exact increment.
+private theorem oddFactorial_div_succ (e j : ℕ) (he : 2 ≤ e) :
+    (oddFactorial (e + (j + 1)) : ℤ) / 2 ^ (e + 1) =
+      (oddFactorial (e + j) : ℤ) / 2 ^ (e + 1) +
+        2 ^ j * oddFactorial (e + j) * normalizedOddDoubleFactorial (e + j + 1) := by
+  have hd := (oddDoubleFactorial_normalized_congr (e + j + 1) (by omega)).1
+  have hdouble : (oddDoubleFactorial (e + j + 1) : ℤ) =
+      1 + (2 : ℤ) ^ (e + j + 1) * normalizedOddDoubleFactorial (e + j + 1) := by
+    rw [show (2 : ℤ) ^ (e + j + 1) * normalizedOddDoubleFactorial (e + j + 1) =
+      (oddDoubleFactorial (e + j + 1) : ℤ) - 1 from Int.mul_ediv_cancel' hd]
+    ring
+  rw [← Nat.add_assoc, oddFactorial_succ, Nat.cast_mul, hdouble]
+  rw [show e + j + 1 = (e + 1) + j by omega, pow_add]
+  rw [show (oddFactorial (e + j) : ℤ) *
+      (1 + (2 : ℤ) ^ (e + 1) * 2 ^ j * normalizedOddDoubleFactorial (e + 1 + j)) =
+      (oddFactorial (e + j) : ℤ) +
+        (2 : ℤ) ^ (e + 1) * (2 ^ j * oddFactorial (e + j) *
+          normalizedOddDoubleFactorial (e + 1 + j)) by ring,
+    Int.add_mul_ediv_left _ _ (by positivity)]
+
+/--
+**A 2-adic constant relating unstable and stable bits.** Write
+$\mathrm{od}(n)$ for the odd part of a natural number $n$, and for natural numbers $d$ and $e$ let
+$\mathrm{uns}(e, d) = \lfloor \mathrm{od}((2^e)!) / 2^{e+1} \rfloor \bmod 2^d$ and
+$\mathrm{stab}(e + 1, d) = \lfloor \mathrm{od}((2^{e+d})!) / 2^{e+1} \rfloor \bmod 2^d$. There is a
+2-adic integer $K$ such that for all natural numbers $d < e$, $2^d$ divides
+$\mathrm{uns}(e, d) + K - \mathrm{stab}(e + 1, d)$ in $\mathbb{Z}_2$.
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Theorem 1.
+-/
+public theorem exists_twoAdic_unstable_add_eq_stable :
+    ∃ K : ℤ_[2], ∀ d e : ℕ, d < e →
+      (2 : ℤ_[2]) ^ d ∣ (unstableBits e d : ℤ_[2]) + K - (stableBits (e + 1) d : ℤ_[2]) := by
+  let f (n : ℕ) : ℤ := oddFactorial (max 2 n)
+  have hf (n : ℕ) : (2 : ℤ) ^ n ∣ f (n + 1) - f n :=
+    oddFactorial_dvd_sub (le_max_left _ _) (max_le_max le_rfl (Nat.le_succ _))
+      ((le_max_right _ _).trans (Nat.le_succ _))
+  let z : ℤ_[2] := PadicInt.ofIntSeq f (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub f 2 hf)
+  have hz (d : ℕ) : PadicInt.toZModPow d z = (f d : ZMod (2 ^ d)) :=
+    PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub f 2 hf d
+  obtain ⟨w, hw⟩ := exists_twoAdic_oddDoubleFactorial_limit
+  refine ⟨-(z * w), fun d e hde ↦ ?_⟩
+  by_cases hd : d = 0
+  · subst d
+    simp
+  have he : 2 ≤ e := by omega
+  let c := PadicInt.toZModPow d z * PadicInt.toZModPow d w
+  let q (j : ℕ) : ℤ := (oddFactorial (e + j) : ℤ) / (2 : ℤ) ^ (e + 1)
+  have ha (j : ℕ) : (oddFactorial (e + j) : ZMod (2 ^ d)) = PadicInt.toZModPow d z := by
+    rw [hz]
+    symm
+    rw [← Int.cast_natCast, ZMod.intCast_eq_intCast_iff_dvd_sub, Nat.cast_pow, Nat.cast_ofNat]
+    exact oddFactorial_dvd_sub (a := max 2 d) (le_max_left _ _) (by omega) (by omega)
+  have reduction_eq_iff (x y : ℤ_[2]) :
+      PadicInt.toZModPow d x = PadicInt.toZModPow d y ↔ (2 : ℤ_[2]) ^ d ∣ x - y := by
+    rw [← sub_eq_zero, ← map_sub, ← RingHom.mem_ker, PadicInt.ker_toZModPow,
+      Ideal.mem_span_singleton, Nat.cast_ofNat]
+  have hb (j : ℕ) : (normalizedOddDoubleFactorial (e + j + 1) : ZMod (2 ^ d)) =
+      PadicInt.toZModPow d w := by
+    have h : (2 : ℤ_[2]) ^ d ∣ w - (normalizedOddDoubleFactorial (e + j + 1) : ℤ_[2]) :=
+      (pow_dvd_pow _ (by omega : d ≤ e + j + 1 - 1)).trans (hw _ (by omega))
+    simpa only [map_intCast] using ((reduction_eq_iff _ _).mpr h).symm
+  -- Telescope the normalized increments at precision `d`.
+  have hq (j : ℕ) : (q j : ZMod (2 ^ d)) = (q 0 : ZMod (2 ^ d)) + (2 ^ j - 1) * c := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      have hs : q (j + 1) =
+          q j + 2 ^ j * oddFactorial (e + j) * normalizedOddDoubleFactorial (e + j + 1) :=
+        oddFactorial_div_succ e j he
+      rw [hs]
+      simp only [Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast,
+        ha, hb, ih, pow_succ, c]
+      ring
+  have hpow : (2 : ZMod (2 ^ d)) ^ d = 0 := by
+    exact_mod_cast ZMod.natCast_self (2 ^ d)
+  have hcast (j : ℕ) : (q j : ZMod (2 ^ d)) =
+      ((oddFactorial (e + j) / 2 ^ (e + 1) : ℕ) : ZMod (2 ^ d)) := by
+    rw [← Int.cast_natCast, Int.natCast_ediv, Nat.cast_pow, Nat.cast_ofNat]
+  apply (reduction_eq_iff _ _).mp
+  rw [map_add, map_neg, map_mul, map_natCast, map_natCast, unstableBits_eq, stableBits_eq,
+    show e + 1 + d - 1 = e + d by omega, ZMod.natCast_mod, ZMod.natCast_mod]
+  simpa only [hpow, zero_sub, neg_mul, one_mul, hcast, Nat.add_zero, c] using (hq d).symm
+
+end MetaMathlibExt
