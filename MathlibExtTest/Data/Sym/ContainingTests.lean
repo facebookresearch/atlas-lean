@@ -53,8 +53,11 @@ example (s : Sym (Fin 3) 3) : repeated ≤ s.val ↔ ∃ i : Fin 3, s = extensio
     exact extension_contains i
 
 example (i : Fin 3) : ((Sym.containingFixedEquiv repeated 1) (containing i)).val = {i} := by
+  have h : (extension i).val = {i} + repeated := by
+    fin_cases i <;> decide
+  let : DecidableEq (Fin 3) := Classical.decEq _
   change (extension i).val - repeated = {i}
-  fin_cases i <;> decide
+  rw [h, Multiset.add_sub_cancel_right]
 
 example (i : Fin 3) : (Sym.containingFixedEquiv repeated 1).symm
     (⟨{i}, rfl⟩ : Sym (Fin 3) 1) = containing i := by

@@ -135,6 +135,9 @@ example : (shuffleSortFiberEquiv 2 1 2 reversal).symm (leftLabels, rightLabels) 
 
 private def splitInput : SplitShuffleSortFiber 2 1 2 reversal :=
   ⟨(canonicalShuffle, leftLabels.val, rightLabels.val), by
+    change canonicalShuffle.perm *
+      blockPermutation 2 1 (Tuple.sort (![1, 0] : Fin 2 → Fin 2))
+        (Tuple.sort (![1] : Fin 1 → Fin 2)) = reversal
     rw [leftLabels.property, rightLabels.property, left_rank, right_rank]
     decide⟩
 

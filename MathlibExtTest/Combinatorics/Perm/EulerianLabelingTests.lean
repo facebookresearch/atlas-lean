@@ -38,7 +38,16 @@ private theorem ascent_value (g : DescentLabeling reversal 3) : g.val = ![0, 1, 
   obtain ⟨h01, h12⟩ := strict_rises g
   have h2 := (g.val 2).isLt
   funext i
-  fin_cases i <;> apply Fin.ext <;> omega
+  fin_cases i
+  · apply Fin.ext
+    change (g.val 0).val = 0
+    omega
+  · apply Fin.ext
+    change (g.val 1).val = 1
+    omega
+  · apply Fin.ext
+    change (g.val 2).val = 2
+    omega
 
 private theorem no_binary_labeling (g : DescentLabeling reversal 2) : False := by
   obtain ⟨h01, h12⟩ := strict_rises g
@@ -50,9 +59,12 @@ private def ascent : DescentLabeling reversal 3 := ⟨![0, 1, 2], by
   · decide
   · intro j hj _
     fin_cases j
-    · decide
-    · decide
-    · omega⟩
+    · change (0 : Fin 3) < 1
+      decide
+    · change (1 : Fin 3) < 2
+      decide
+    · change (2 : ℕ) + 1 < 3 at hj
+      omega⟩
 
 private theorem sort_reversal : Tuple.sort (![2, 1, 0] : Fin 3 → Fin 3) = reversal := by
   apply Eq.symm
