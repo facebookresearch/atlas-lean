@@ -154,3 +154,30 @@ example : True := by
   let _ : PartialOrder ℂ := equalityOrder
   fail_if_success let _ := HasCompactTraceSpace ℂ
   trivial
+
+-- Use compactness in the weak dual of the original algebra, rather than in its norm dual.
+example (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (h : HasCompactTraceSpace A) :
+    IsCompact (Set.range fun t : NormalizedTrace A ↦
+      StrongDual.toWeakDual t.1.toContinuousLinearMap) := h
+
+-- Choose the projections before specifying any input or trace-index sequence, at arbitrary order.
+example {D I : Type*} [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D] [Nonempty I]
+    (τ : I → NormalizedTrace D) (ω : FreeUltrafilter) (S : Set D) (h : SplitsOn τ ω S) (k : ℕ) :
+    ∃ p : Fin (k + 1) → TracialQuotient τ ω.1, (∑ i, p i) = 1 ∧ (∀ i, IsStarProjection (p i)) ∧
+      ∀ a ∈ S, ∀ (s : ℕ → I) i, Commute (diagonal τ ω.1 a) (p i) ∧
+        sequenceTrace τ ω.1 s (diagonal τ ω.1 a * p i) =
+          sequenceTrace τ ω.1 s (diagonal τ ω.1 a) / ((k + 1 : ℕ) : ℂ) := by
+  obtain ⟨p, hp, hsum, htest⟩ := h k
+  refine ⟨p, hsum, hp, ?_⟩
+  intro a ha s i
+  exact ⟨(htest i a ha).1, (htest i a ha).2 s⟩
+
+-- The extension traces the forced unitization, but the splitting tests use exactly the image of A.
+example (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    [Nonempty (NormalizedTrace A)] (ω : FreeUltrafilter) :
+    let _ : PartialOrder (Unitization ℂ A) := CStarAlgebra.spectralOrder _
+    let _ : StarOrderedRing (Unitization ℂ A) := CStarAlgebra.spectralOrderedRing _
+    NonunitalSplitting A ω ↔
+      SplitsOn (unitizedTrace (A := A)) ω (Set.range (Unitization.inr : A → Unitization ℂ A)) :=
+  Iff.rfl

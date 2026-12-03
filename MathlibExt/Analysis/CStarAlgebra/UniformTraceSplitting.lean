@@ -333,7 +333,7 @@ images of the original algebra are tested, against all sequences of extended nor
   SplitsOn (unitizedTrace (A := A)) ω (Set.range (Unitization.inr : A → Unitization ℂ A))
 
 /-- Compactness of the C*-positive normalized traces in the original algebra's weak-star dual. -/
-def HasCompactTraceSpace (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
+@[expose] def HasCompactTraceSpace (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : Prop :=
   IsCompact (Set.range fun t : NormalizedTrace A ↦ StrongDual.toWeakDual t.1.toContinuousLinearMap)
 
