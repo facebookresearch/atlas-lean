@@ -17,12 +17,13 @@ public import MathlibExt.NumberTheory.LSeries.OesterleFundamentalIdentity
 
 Let `Ψ(s) = Σ ψ_n n^{-s}` agree with `L(s)` for `Re s > 2`, and let `S` be a function holomorphic
 near `Re w ≥ 2`, of exponential type less than `π/2` there, with `S(2) ≠ 0` and
-`S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for `Re w > 4`. This is the shape of the
-symmetric square `S(w) = L(Sym² f, w)` of a weight-two Hecke eigenform `f`, with
-`L(s) = L(f, s) L(f ⊗ λ, s)`. Then `Ψ` satisfies Oesterlé's condition (C4) for every `M > 0`:
-`Ψ` extends to `Ψ'(s) = S(2s) / (ζ(2s - 1) ∏_{p ∣ N} (1 - p^{1-2s}))`, holomorphic on an open set
-containing `Re s ≥ 1`, with a simple zero at `s = 1`, and `M^s Γ(s)² Ψ'(s)` is of rapid decay in the
-vertical strips of `Re s ≥ 1`.
+`S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for `Re w > 4`, the product running over the prime
+factors of `N` (empty for `N = 0`). This is the shape of the symmetric square `S(w) = L(Sym² f, w)`
+of a normalized newform `f` of weight 2 on `Γ₀(N)`, with `L(s) = L(f, s) L(f ⊗ λ, s)`; the
+hypotheses on `S` are not proved here. Then `Ψ` satisfies Oesterlé's condition (C4) for every
+`M > 0`: `Ψ` extends to `Ψ'(s) = S(2s) / (ζ(2s - 1) ∏_{p ∣ N} (1 - p^{1-2s}))`, holomorphic on an
+open set containing `Re s ≥ 1`, with a simple zero at `s = 1`, and `M^s Γ(s)² Ψ'(s)` is of rapid
+decay in the vertical strips of `Re s ≥ 1`.
 
 ## Proof
 
@@ -97,18 +98,19 @@ private theorem eventually_rpow_mul_exp_le_one (B : ℝ) {δ : ℝ} (hδ : 0 < �
   obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 h
   exact ⟨T₀, fun x hx => (hT₀ x hx).le⟩
 
-/-- **Oesterlé's condition (C4) from a symmetric-square continuation.** Let `N ≥ 1`, `M > 0`,
-`ψ : ℕ → ℂ` with `Ψ(s) = Σ ψ_n n^{-s}` absolutely convergent for `Re s > 1`, and `L : ℂ → ℂ` with
-`L(s) = Ψ(s)` for `Re s > 2`. Let `S` be holomorphic on an open set containing `Re w ≥ 2`, with
-`S(2) ≠ 0`, of exponential type less than `π/2` in the strips `2 ≤ Re w ≤ σ₁`, `|Im w| ≥ 2`, and
-with `S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for `Re w > 4`. Then `Ψ` satisfies
+/-- **Oesterlé's condition (C4) from a symmetric-square continuation.** Let `N` be a natural
+number, `M > 0`, `ψ : ℕ → ℂ` with `Ψ(s) = Σ ψ_n n^{-s}` absolutely convergent for `Re s > 1`,
+and `L : ℂ → ℂ` with `L(s) = Ψ(s)` for `Re s > 2`. Let `S` be holomorphic on an open set
+containing `Re w ≥ 2`, with `S(2) ≠ 0`, of exponential type less than `π/2` in the strips
+`2 ≤ Re w ≤ σ₁`, `|Im w| ≥ 2`, and with `S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for
+`Re w > 4`, the product over the prime factors of `N` (empty for `N = 0`). Then `Ψ` satisfies
 Oesterlé's condition (C4) with `γ(s) = M^s Γ(s)²`: it extends to a function `Ψ'` holomorphic on
 an open set containing `Re s ≥ 1`, with a simple zero at `s = 1` (`Ψ'(1) = 0` and
-`deriv Ψ' 1 ≠ 0`), and `γΨ'` is of rapid decay in
-the vertical strips of `Re s ≥ 1`.
+`deriv Ψ' 1 ≠ 0`), and `γΨ'` is of rapid decay in the vertical strips of `Re s ≥ 1`.
 
-For a weight-two Hecke eigenform `f` of level `N`, `S` is the symmetric square of `f` and
-`L(s) = L(f, s) L(f ⊗ λ, s)` with `λ(n) = (-1)^{Ω(n)}`, which is Oesterlé's `Ψ` in §4.1.
+For a normalized newform `f` of weight 2 on `Γ₀(N)`, `S` is the symmetric square of `f` and
+`L(s) = L(f, s) L(f ⊗ λ, s)` with `λ(n) = (-1)^{Ω(n)}`, which is Oesterlé's `Ψ` in §4.1; the
+hypotheses on `S` are not proved here.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C4) of §3 (p. 314) and §4.1, with
