@@ -42,15 +42,17 @@ is the extension at the boundary, not an input to its positive-volume balance eq
 
 namespace Domains.Biology.CancerGenomics.GompertzSurfaceLoss
 
-/-- The volume derivative for Gompertz growth with a loss proportional to surface area. -/
+/-- The Gompertz field with surface loss is `f(V) = r V log(K/V) − loss V^(2/3)` for
+positive volume `V`; its extension to the boundary is `f(0) = 0`. -/
 noncomputable def growth (r K loss V : ℝ) : ℝ :=
   r * V * Real.log (K / V) - loss * V ^ (2 / 3 : ℝ)
 
-/-- The instantaneous volume after a jump of efficiency `η` with residual term `ε`. -/
+/-- The affine resection map is `R(V) = (1 − η)V + ε`, with efficiency `η` and residual term
+`ε`. In particular `R(0) = ε`. -/
 def resection (η ε V : ℝ) : ℝ := (1 - η) * V + ε
 
-/-- At positive volume, stationarity is precisely the balance between the per-volume growth
-and surface-loss rates. This cancellation does not apply at zero. -/
+/-- For `V > 0`, the field vanishes at `V` if and only if
+`r log(K/V) = loss V^(−1/3)`. Dividing the field by the volume is valid only away from zero. -/
 theorem growth_eq_zero_iff {r K loss V : ℝ} (hV : 0 < V) :
     growth r K loss V = 0 ↔ r * Real.log (K / V) = loss * V ^ (-1 / 3 : ℝ) := by
   have hp : V ^ (2 / 3 : ℝ) = V ^ (-1 / 3 : ℝ) * V := by
@@ -84,8 +86,9 @@ private theorem growth_hasDerivAt {r K loss V : ℝ} (hK : 0 < K) (hV : 0 < V) :
     field_simp
     ring
 
-/-- At a positive equilibrium the negative derivative of the growth field has two equivalent
-expressions. It is a decay rate for the linearized equation only when it is positive. -/
+/-- Let `f` be the Gompertz growth field. If `K > 0`, `V > 0` and `f(V) = 0`, then `f`
+has derivative `−α` at `V`, where `α = r − loss V^(−1/3)/3 = r (1 − log(K/V)/3)`.
+This is a decay rate for the linearized equation when `α > 0`. -/
 theorem equilibrium_linearization {r K loss V : ℝ} (hK : 0 < K) (hV : 0 < V)
     (heq : growth r K loss V = 0) :
     HasDerivAt (growth r K loss) (-(r - loss * V ^ (-1 / 3 : ℝ) / 3)) V ∧
@@ -97,8 +100,8 @@ theorem equilibrium_linearization {r K loss V : ℝ} (hK : 0 < K) (hV : 0 < V)
     ring
   · linear_combination hbal / 3
 
-/-- The linearized rate is positive precisely on the upper side of `K exp(-3)`; equality
-at the threshold is not a negative derivative. -/
+/-- Let `r,K,V > 0` and let `V` be an equilibrium of the growth field `f`.
+Then `−f′(V) > 0` if and only if `K exp(−3) < V`. Equality at the cutoff is not decay. -/
 theorem equilibrium_decay_iff {r K loss V : ℝ} (hr : 0 < r) (hK : 0 < K) (hV : 0 < V)
     (heq : growth r K loss V = 0) :
     0 < -deriv (growth r K loss) V ↔ K * Real.exp (-3) < V := by
@@ -110,9 +113,9 @@ theorem equilibrium_decay_iff {r K loss V : ℝ} (hr : 0 < r) (hK : 0 < K) (hV :
     _ ↔ K * Real.exp (-3) < V := by
       rw [div_lt_iff₀ hV, Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (Real.exp_pos _), mul_comm]
 
-/-- On the interval starting just after a jump, a perturbation solving the *linearized*
-equation has the exact exponential profile through its initial perturbation. No such equality
-is asserted for the nonlinear growth field. -/
+/-- Suppose `K,V > 0`, `f(V) = 0` and `a ≤ b`. If `x` is continuous on `[a,b]` and solves
+`x′(t) = f′(V)x(t)` from the right for `a ≤ t < b`, then `x(b) = x(a) exp(−α(b−a))`,
+where `α = r(1 − log(K/V)/3)`. This equality is for the linearized equation. -/
 theorem linearized_perturbation {r K loss V a b : ℝ} (hK : 0 < K) (hV : 0 < V)
     (heq : growth r K loss V = 0) (hab : a ≤ b) {x : ℝ → ℝ}
     (hc : ContinuousOn x (Set.Icc a b))
@@ -132,10 +135,10 @@ theorem linearized_perturbation {r K loss V a b : ℝ} (hK : 0 < K) (hV : 0 < V)
   obtain ⟨hd, hrate⟩ := equilibrium_linearization hK hV heq
   simpa only [y, d, hd.deriv, hrate] using hxy (Set.right_mem_Icc.mpr hab)
 
-/-- Above the strict cutoff, nearby forward solutions of the nonlinear ODE decay exponentially
-toward the equilibrium. The nonlinear constants below are existential: the exact linearized
-rate need not bound the full trajectory. Time zero can be taken just after the jump: the ODE
-requires only a derivative within the forward half-line. -/
+/-- Let `r,K,V > 0`, `f(V) = 0` and `V > K exp(−3)`. There exist `δ,C,c > 0` such that
+any forward solution `x′ = f(x)` with `|x(0)−V| < δ` satisfies
+`|x(t)−V| ≤ C exp(−ct) |x(0)−V|` for all `t ≥ 0`. Only the right derivative is needed at
+zero. The nonlinear decay constant `c` is not asserted to be the exact linearized rate. -/
 theorem equilibrium_local_decay {r K loss V : ℝ} (hr : 0 < r) (hK : 0 < K) (hV : 0 < V)
     (heq : growth r K loss V = 0) (hupper : K * Real.exp (-3) < V) :
     ∃ δ C c : ℝ, 0 < δ ∧ 0 < C ∧ 0 < c ∧ ∀ x : ℝ → ℝ,
@@ -169,7 +172,8 @@ theorem equilibrium_local_decay {r K loss V : ℝ} (hr : 0 < r) (hK : 0 < K) (hV
   simpa only [hpos _ ht, hpos _ le_rfl] using
     hdec y hy (by simpa only [hpos _ le_rfl] using hinit) t ht
 
-/-- The affine jump scales distances by exactly `1 - η`, including for positive volumes. -/
+/-- For `η ≤ 1` and arbitrary real inputs `v,w`, the affine jump `R` satisfies
+`dist(R(v), R(w)) = (1 − η) dist(v,w)`. At `η = 1` both images equal `ε`. -/
 theorem resection_dist {η : ℝ} (hη : η ≤ 1) (ε v w : ℝ) :
     dist (resection η ε v) (resection η ε w) = (1 - η) * dist v w := by
   rw [Real.dist_eq, Real.dist_eq, resection, resection,
@@ -183,7 +187,8 @@ theorem resection_contracting {η : ℝ} (hη : 0 < η) (hη₁ : η < 1) (ε : 
   change 1 - η < 1
   linarith
 
-/-- The residual term is a lower bound at every nonnegative volume, including zero. -/
+/-- If `η ≤ 1` and `V ≥ 0`, then `ε ≤ R(V) = (1 − η)V + ε`, with no sign restriction
+on `ε`. The bound is attained at `V = 0` and, if `η = 1`, at every input. -/
 theorem residual_le_resection {η ε V : ℝ} (hη : η ≤ 1) (hV : 0 ≤ V) :
     ε ≤ resection η ε V :=
   le_add_of_nonneg_left (mul_nonneg (sub_nonneg.mpr hη) hV)
@@ -203,8 +208,8 @@ theorem resection_fixed_iff {η ε V : ℝ} (hη : η ≠ 0) :
   rw [eq_div_iff hη, resection]
   constructor <;> intro h <;> linarith only [h]
 
-/-- The jump reduces volume exactly above the fixed point, equivalently when the removed-to-
-residual ratio `η V / ε` exceeds one. Neither inequality includes the fixed point. -/
+/-- For `η > 0` and `ε > 0`, `R(V) < V` if and only if `ε/η < V`, equivalently
+`η V/ε > 1`. The strict inequalities exclude the fixed point. -/
 theorem resection_reduces_iff {η ε V : ℝ} (hη : 0 < η) (hε : 0 < ε) :
     (resection η ε V < V ↔ ε / η < V) ∧ (ε / η < V ↔ 1 < η * V / ε) := by
   rw [resection, div_lt_iff₀ hη, one_lt_div hε, mul_comm η V]

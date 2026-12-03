@@ -38,14 +38,18 @@ Source: Sumit Roy, *A Mathematical Model to Predict Growth and Treatment for UPS
 open Set Filter MeasureTheory
 open scoped Topology
 
-namespace Domains.Biology.CancerGenomics.GompertzSurfaceLoss
+open Domains.Biology.CancerGenomics.GompertzSurfaceLoss
 
-/-- A nonnegative solution of the autonomous volume equation on `[a,∞)`. Its derivative is
-one-sided at the initial time. Absorption is not built into this predicate. -/
+namespace Domains.Biology.CancerGenomics.GompertzSurfaceDynamics
+
+/-- `x` is a forward volume for `f` from time `a` if, for every `t ≥ a`, `x(t) ≥ 0` and
+`x′(t) = f(x(t))`, with derivative taken within `[a,∞)`. At `t = a` only the right derivative
+is required. No condition is imposed before `a`, or on staying at zero after a hit. -/
 def IsForwardVolume (f : ℝ → ℝ) (a : ℝ) (x : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ici a, 0 ≤ x t ∧ HasDerivWithinAt x (f (x t)) (Ici a) t
 
-/-- The growth field per unit surface factor at a positive volume. -/
+/-- The growth rate per unit surface factor is `g(v) = r v^(1/3) log(K/v) − loss` for
+`v > 0`. The same real expression has value `−loss` at `v = 0`. -/
 noncomputable def surfaceRate (r K loss v : ℝ) : ℝ := r * v ^ (1 / 3 : ℝ) * Real.log (K / v) - loss
 
 /-- On positive volumes the surface factor times the surface rate is the original field. -/
@@ -74,7 +78,9 @@ theorem surfaceRate_tendsto_zero_right (r loss : ℝ) {K : ℝ} (hK : 0 < K) :
   rw [surfaceRate, Real.log_div hK.ne' hv.ne', one_div]
   ring
 
-/-- A single small-volume interval works for both the surface-rate and drift inequalities. -/
+/-- If `K > 0` and `loss > 0`, then for any real rate `r` there is `d > 0` such that for
+all `0 < v < d`, the surface rate satisfies `g(v) ≤ −loss/2` and the growth field satisfies
+`f(v) ≤ −(loss/2) v^(2/3)`. Both bounds hold on the same interval. -/
 theorem small_volume_drift (r : ℝ) {K loss : ℝ} (hK : 0 < K) (hloss : 0 < loss) :
     ∃ d > 0, ∀ v ∈ Ioo 0 d, surfaceRate r K loss v ≤ -loss / 2 ∧
       growth r K loss v ≤ -(loss / 2) * v ^ (2 / 3 : ℝ) := by
@@ -85,8 +91,9 @@ theorem small_volume_drift (r : ℝ) {K loss : ℝ} (hK : 0 < K) (hloss : 0 < lo
   rw [growth_eq_surface_mul hv.1, mul_comm, ← neg_div]
   exact mul_le_mul_of_nonneg_right (hdv hv).le (Real.rpow_nonneg hv.1.le _)
 
-/-- At a positive boundary the upper-barrier condition is exactly the sign of the growth
-field with the extra linear loss. It is not a convergence criterion for starts above it. -/
+/-- At a positive boundary `b`, the adjusted drift `f(b) − δ b` is nonpositive if and only if
+`r log(K/b) − loss b^(−1/3) ≤ δ`, where `f` is the Gompertz growth field. This boundary test
+does not assert convergence of trajectories starting above `b`. -/
 theorem adjusted_growth_nonpos_iff {b : ℝ} (hb : 0 < b) (r K loss δ : ℝ) :
     growth r K loss b - δ * b ≤ 0 ↔ r * Real.log (K / b) - loss * b ^ (-1 / 3 : ℝ) ≤ δ := by
   have h : b ^ (2 / 3 : ℝ) = b ^ (-1 / 3 : ℝ) * b := by
@@ -97,7 +104,8 @@ theorem adjusted_growth_nonpos_iff {b : ℝ} (hb : 0 < b) (r K loss δ : ℝ) :
   conv_lhs => rhs; rw [← zero_mul b]
   exact mul_le_mul_iff_left₀ hb
 
-/-- The early postoperative field has a constant net linear rate, not a logarithmic one. -/
+/-- The early postoperative volume field is `v ↦ r v − κ v^(2/3)`, with value zero at `v = 0`.
+Here `r` is the net linear rate and `κ` is the surface-loss coefficient. -/
 noncomputable def earlyGrowth (r κ v : ℝ) : ℝ := r * v - κ * v ^ (2 / 3 : ℝ)
 
 /-- On a positive part of a forward solution, the cube root satisfies the affine equation
@@ -114,11 +122,10 @@ theorem earlyGrowth_cubeRoot_derivative {r κ a t : ℝ} {x : ℝ → ℝ}
     rw [← Real.rpow_add hp]; norm_num
   linear_combination -(r / 3) * hpow
 
-/-- For `r ≠ 0` and nonnegative initial volume, this is the signed solution in cube-root
-coordinates at elapsed time `t`. When its sign becomes negative its cube is no longer a
-volume. Table 1 of Roy allows `κ = 0`; at zero loss a positive volume never reaches zero in
-finite time. The finite-extinction formula uses `κ > 0`. At `r = 0` this total expression
-is not the solution of the affine cube-root equation in general. -/
+/-- At elapsed time `t`, the signed cube-root profile is
+`(v₀^(1/3) − κ/r) exp(rt/3) + κ/r`. For `r ≠ 0` and `v₀ ≥ 0` this is the affine root
+solution for the model with `κ ≥ 0`; the finite-extinction regime uses `κ > 0`.
+At `r = 0` the totalized formula is the constant `v₀^(1/3)`, not in general the solution. -/
 noncomputable def rootProfile (r κ v₀ t : ℝ) : ℝ :=
   (v₀ ^ (1 / 3 : ℝ) - κ / r) * Real.exp (r * t / 3) + κ / r
 
@@ -126,8 +133,9 @@ noncomputable def rootProfile (r κ v₀ t : ℝ) : ℝ :=
 theorem rootProfile_zero (r κ v₀ : ℝ) : rootProfile r κ v₀ 0 = v₀ ^ (1 / 3 : ℝ) := by
   simp [rootProfile]
 
-/-- At the model jump, the absorbed formula starts at the actual affine residual, not at
-`ε` or at `ε / η`. -/
+/-- Suppose `η ≤ 1`, `ε > 0` and `pre ≥ 0`. For `v₀ = (1 − η) pre + ε`, and any `r,κ`,
+`(max(0, rootProfile(r,κ,v₀,0)))³ = v₀`. Thus the clipped volume at time zero starts at
+the jump residual, not at `ε` or at the fixed point `ε / η` in general. -/
 theorem absorbedProfile_resection_zero {η ε pre : ℝ} (hη : η ≤ 1) (hε : 0 < ε)
     (hpre : 0 ≤ pre) (r κ : ℝ) :
     (max 0 (rootProfile r κ (resection η ε pre) 0)) ^ 3 = resection η ε pre := by
@@ -136,23 +144,27 @@ theorem absorbedProfile_resection_zero {η ε pre : ℝ} (hη : η ≤ 1) (hε :
     ← Real.rpow_mul_natCast hres.le]
   norm_num
 
-/-- A bounded measurable control on `[0,T]` with an upper bound (not an equality) on its
-Lebesgue integral. Controls that differ on a null set on the interval are equivalent. -/
+/-- `u` is admissible if it is Lebesgue integrable on `[0,T]`, if `0 ≤ u(t) ≤ cap` almost
+everywhere on that interval, and if `∫_[0,T] u(t) dt ≤ budget`. The budget need not be
+exhausted, and the values at individual endpoints do not affect admissibility. -/
 def AdmissibleControl (T cap budget : ℝ) (u : ℝ → ℝ) : Prop :=
   IntegrableOn u (Icc 0 T) ∧ (∀ᵐ t ∂volume.restrict (Icc 0 T), u t ∈ Icc 0 cap) ∧
     (∫ t in Icc 0 T, u t) ≤ budget
 
-/-- Periodic sensitivity in the model, with period `τ > 0`. -/
+/-- The periodic sensitivity is `ψ(t) = α + β sin(2πt/τ)` for the model period `τ > 0`.
+At `τ = 0`, total division gives the constant value `α`. -/
 noncomputable def sensitivity (α β τ t : ℝ) : ℝ := α + β * Real.sin (2 * Real.pi * t / τ)
 
-/-- An actual trajectory of the controlled equation on `[0,T]`, with the specified initial
-value. Its differential equation holds almost everywhere; no explicit profile or terminal
-objective is assumed in this predicate. -/
+/-- A controlled state satisfies `x(0) = v₀`, is absolutely continuous between `0` and `T`,
+and obeys `x′(t) = −ψ(t) u(t) x(t)` Lebesgue-almost everywhere on `[0,T]`. No profile or
+terminal value is assumed. At `T = 0` only the initial value constrains the path. -/
 def IsControlledState (T v₀ : ℝ) (ψ u x : ℝ → ℝ) : Prop :=
   x 0 = v₀ ∧ AbsolutelyContinuousOnInterval x 0 T ∧
     ∀ᵐ t ∂volume.restrict (Icc 0 T), HasDerivAt x (-(ψ t * u t) * x t) t
 
-/-- Terminal objective obtained by integrating the multiplicative state equation. -/
+/-- The terminal objective is `v₀ exp(−∫_[0,T] ψ(t)u(t) dt)`, using the Lebesgue integral
+on `[0,T]`. It equals `v₀` at `T = 0`. If `ψu` is not integrable on `[0,T]`, the total
+Bochner integral is zero and this expression is `v₀`, without an ODE interpretation. -/
 noncomputable def terminalVolume (T v₀ : ℝ) (ψ u : ℝ → ℝ) : ℝ :=
   v₀ * Real.exp (-(∫ t in Icc 0 T, ψ t * u t))
 
@@ -195,4 +207,4 @@ theorem constantWeight_minimizes {T v₀ cap budget α : ℝ} (hv : 0 < v₀) (h
   simp only [integral_const_mul, hspent]
   exact mul_le_mul_of_nonneg_left hw.2.2 hα
 
-end Domains.Biology.CancerGenomics.GompertzSurfaceLoss
+end Domains.Biology.CancerGenomics.GompertzSurfaceDynamics
