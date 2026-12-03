@@ -326,7 +326,8 @@ runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
 default) must be in the branch: merge it first. A run writes its own fragment;
 to add to one, name it with `--fragment NAME`, never one that a remote's main
 branch (`origin/main`, a fork's `upstream/main`) has. One fragment holds a PR's
-rows, so a second run in a PR refuses without `--fragment`, pushed or not. It refuses while a merge, cherry-pick, revert or
+rows, so a second run in a PR refuses without `--fragment`, pushed or not. A
+remote without a main branch makes appending refuse. It refuses while a merge, cherry-pick, revert or
 rebase is in progress (finish or abort it first), and one started during a run
 is not supported.
 `--dry-run` prints the moves and the ledger rows and writes nothing. An apply
