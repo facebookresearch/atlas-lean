@@ -2,7 +2,9 @@
 
 For $V(b) = \max\{c^{\mathsf T}x : Ax \le b,\ x \ge 0\}$, let $V(b)$ be finite and let $y$ be an optimal dual solution at $b$. Then $V(b') \le V(b) + y^{\mathsf T}(b' - b)$ for every $b'$, where $V(b') = -\infty$ when the perturbed problem is infeasible. So $y$ is a supergradient of the concave function $V$ at $b$. Differentiability of $V$ is treated separately.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Strong linear programming duality](strong-linear-programming-duality.md): an optimal dual solution exists and has value $V(b)$; weak duality at $b'$ gives the inequality.
 

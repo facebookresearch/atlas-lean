@@ -25,6 +25,7 @@
 - [Basic feasible solutions](basic-feasible-solutions/README.md)
 - [Optimal dual solutions are supergradients of the LP value function](lp-value-le-add-optimal-dual-dot.md)
 - [Boundary step for a violated halfspace](dot-product-eq-of-is-max-on-inter-halfsp.md)
+- [Linear programming](lp-value.md)
 
 ## Related topics
 
