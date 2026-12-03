@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.BlockCounting
 public import Domains.Biology.PopulationGenetics.Coalescent.VariableSFS
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
 import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
@@ -131,6 +132,16 @@ def treeWeight (n : ℕ) (m : Fin (n + 1)) : ℝ := ∑ b : Fin (n - 1), classWe
 def pairSum (n : ℕ) (c : ℕ → ℝ) (w : Fin (n + 1) → ℝ) : ℝ :=
   ∑ m : Fin (n + 1), if 2 ≤ m.val then c m * w m else 0
 
+/-- Directed one-segregating-site divergence in nats, from `η` to `ζ`, without mapping an
+infinite divergence to zero. -/
+def siteDivergence (η ζ : ℝ → ℝ) (n : ℕ) : EReal :=
+  (InformationTheory.klDiv (siteLaw η n) (siteLaw ζ n)).toEReal
+
+/-- Relative change in expected total tree length in the first-wait basis of equation (6).
+The reference length in the denominator belongs to the first argument. -/
+def relativeFirstWaitLength (η ζ : ℝ → ℝ) (n : ℕ) : ℝ :=
+  pairSum n (fun m => firstCoalMean ζ m - firstCoalMean η m) (treeWeight n) / totalLength η n
+
 /-- A nonempty finite piecewise-constant history satisfies the analytic assumptions of the
 one-site law: its size has a finite positive upper bound, so pair survival is bounded by an
 integrable exponential. -/
@@ -178,13 +189,16 @@ structure BottleneckFamily (I J : ℕ) where
   above : recentSize (I - 1) < height
   delta : ℝ
   delta_pos : 0 < delta
-  spacing : ℝ
-  spacing_pos : 0 < spacing
-  older_spacing : ∀ j, I ≤ j → j + 1 < I + J → start (j + 1) - start j = spacing
-
 namespace BottleneckFamily
 
 variable {I J : ℕ}
+
+/-- The auxiliary equal-spacing convention in §3.2 of Terhorst and Song: all *finite*
+older epochs have the same positive duration. The final epoch is infinite. The clock and
+first-wait estimates below do not require this convention. -/
+def EquallySpaced (F : BottleneckFamily I J) : Prop :=
+  ∃ spacing : ℝ, 0 < spacing ∧
+    ∀ j, I ≤ j → j + 1 < I + J → F.start (j + 1) - F.start j = spacing
 
 /-- Bottleneck size (the last of the common recent sizes). -/
 def epsilon (F : BottleneckFamily I J) : ℝ := F.recentSize (I - 1)
