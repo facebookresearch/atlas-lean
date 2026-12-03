@@ -91,8 +91,8 @@ theorem payoffs_of_isNice {σ τ : Strategy} (hσ : IsNice σ) (hτ : IsNice τ)
     discountedDist σ τ δ ⬝ᵥ payoffX R S T P = R ∧ discountedDist σ τ δ ⬝ᵥ payoffY R S T P = R := by
   simp [dotProduct_payoffX, dotProduct_payoffY, discountedDist_of_isNice hσ hτ hδ₀ hδ₁]
 
-/- With `T > R > P` and `2R > T + S`, the total payoff `π_I + π_II` is at most `2R`, and less
-than `2R` unless `v_CC = 1` (Hilbe, Traulsen and Sigmund 2015, Lemma 2). -/
+/- With `P < R` and `T + S < 2R`, the total payoff `π_I + π_II` is less than `2R` when
+`v_CC < 1` (Hilbe, Traulsen and Sigmund 2015, Lemma 2). -/
 theorem payoff_add_lt (hRP : P < R) (h2R : T + S < 2 * R) (σ τ : Strategy) (hδ₀ : 0 ≤ δ)
     (hδ₁ : δ < 1) (hv : discountedDist σ τ δ 0 < 1) :
     discountedDist σ τ δ ⬝ᵥ payoffX R S T P + discountedDist σ τ δ ⬝ᵥ payoffY R S T P < 2 * R := by
@@ -111,6 +111,7 @@ theorem payoff_add_lt (hRP : P < R) (h2R : T + S < 2 * R) (σ τ : Strategy) (h�
   · have := mul_pos (by linarith : (0 : ℝ) < 2 * R - (T + S)) h12
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 2 * (R - P)) h3]
 
+/- With `P < R` and `T + S < 2R`, the total payoff `π_I + π_II` is at most `2R`. -/
 theorem payoff_add_le (hRP : P < R) (h2R : T + S < 2 * R) (σ τ : Strategy) (hδ₀ : 0 ≤ δ)
     (hδ₁ : δ < 1) :
     discountedDist σ τ δ ⬝ᵥ payoffX R S T P + discountedDist σ τ δ ⬝ᵥ payoffY R S T P ≤ 2 * R := by
@@ -140,8 +141,7 @@ theorem payoffY_le_of_isPartner (hRP : P < R) (h2R : T + S < 2 * R) (hδ₀ : 0 
   have hI : discountedDist σ τ δ ⬝ᵥ payoffX R S T P < R := by linarith
   linarith [hσ.2 τ hI]
 
-/- Against a partner strategy, a co-player who does not always cooperate with it earns less
-than `R`. -/
+/- Against a partner strategy, a co-player earns less than `R` whenever `v_CC < 1`. -/
 theorem payoffY_lt_of_isPartner (hRP : P < R) (h2R : T + S < 2 * R) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1)
     {σ : Strategy} (hσ : IsPartner R S T P δ σ) (τ : Strategy) (hv : discountedDist σ τ δ 0 < 1) :
     discountedDist σ τ δ ⬝ᵥ payoffY R S T P < R := by
@@ -221,7 +221,7 @@ private theorem allD_dist (σ : Strategy) :
   have hzero : ∀ t, outcomeDist σ (memoryOne ![0, 0, 0, 0] 0) t 0 = 0 ∧
       outcomeDist σ (memoryOne ![0, 0, 0, 0] 0) t 2 = 0 :=
     fun t => ⟨by simp [outcomeDist, (hstep t _).1], by simp [outcomeDist, (hstep t _).2]⟩
-  exact ⟨by simp [discountedDist, (hzero _).1], by simp [discountedDist, (hzero _).2]⟩
+  exact ⟨by simp [discountedDist_apply, (hzero _).1], by simp [discountedDist_apply, (hzero _).2]⟩
 
 /- Against a nice memory-one strategy, the co-player `(0, 1, 1, 1; 0)` never meets mutual
 defection, and the first round is `CD`. -/
@@ -241,11 +241,11 @@ private theorem probe_dist (hnice : IsNice (memoryOne p p₀ hp hp₀)) (hδ₀ 
     fun t => by simp [outcomeDist, hstep]
   have hD1 : outcomeDist (memoryOne p p₀ hp hp₀) (memoryOne ![0, 1, 1, 1] 0) 0 1 = 1 := by
     simp [outcomeDist, histProb_zero, stepProb, memoryOne_coop_zero, h₀]
-  refine ⟨by simp [discountedDist, hD3], ?_⟩
+  refine ⟨by simp [discountedDist_apply, hD3], ?_⟩
   have hle := (summable_outcomeDist (memoryOne p p₀ hp hp₀) (memoryOne ![0, 1, 1, 1] 0) hδ₀ hδ₁
     1).le_tsum 0 fun t _ => mul_nonneg (pow_nonneg hδ₀ t) (outcomeDist_nonneg _ _ t 1)
   simp only [pow_zero, one_mul, hD1] at hle
-  unfold discountedDist
+  rw [discountedDist_apply]
   nlinarith [mul_le_mul_of_nonneg_left hle (by linarith : (0 : ℝ) ≤ 1 - δ)]
 
 /- **Proposition 1.** For a nice memory-one strategy `p`, the following are equivalent: `p` is a
