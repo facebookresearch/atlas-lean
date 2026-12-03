@@ -30,31 +30,10 @@ public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
+public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Rotation and reflection invariance of the continuous Turán number.** For every real
-number $n$ and every set $P \subseteq \mathbb{R}^2$, the value $\operatorname{opx}(n, P)$ does
-not change when $P$ is replaced by its image under the rotation by $90^\circ$,
-$(x, y) \mapsto (-y, x)$, under the reflection $(x, y) \mapsto (-x, y)$, or under the
-reflection $(x, y) \mapsto (x, -y)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.1
-(`integers-2024-A1-lem-2-1`). -/
-public theorem_wanted opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
-    opx n ((fun p : ℝ × ℝ => (-p.2, p.1)) '' P) = opx n P ∧
-      opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P ∧
-      opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P
-
-/-- **Superadditivity of the continuous Turán number.** For every set $P \subseteq \mathbb{R}^2$
-and all real numbers $m, n > 0$,
-$\operatorname{opx}(m, P) + \operatorname{opx}(n, P) \le \operatorname{opx}(m + n, P)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.5
-(`integers-2024-A1-lem-2-5`). -/
-public theorem_wanted opx_superadditive (P : Set (ℝ × ℝ)) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
-    opx m P + opx n P ≤ opx (m + n) P
 
 
 /-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the

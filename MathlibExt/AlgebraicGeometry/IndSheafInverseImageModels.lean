@@ -44,6 +44,8 @@ namespace MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open CompactSupportIndSheaves IndSheafCoefficientModels IndSheafPushforwardModels
 
+section
+
 variable (k : Type) [Field k] {X Y : TopCat.{0}} (f : X ⟶ Y)
   (S : OrdinaryIndSource k X)
 
@@ -99,20 +101,17 @@ def derivedInverseImageComparison (H : ExactIndInverseImageSource k f S D) :
       inverseImageBeforeDeriving k f S D :=
   Localization.fac (inverseImageBeforeDeriving k f S D) H.inverts DerivedCategory.Q
 
-end MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
+end
 
-namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+open IndSheafKanExtensions
 
-open _root_.CategoryTheory
-open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
-open MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
-open MathlibExt.AlgebraicGeometry.IndSheafKanExtensions
-
-/-- Actual ordinary inverse-image generators extend by compact-Yoneda Kan extension. -/
+/-- Given the Ind-object property `S : OrdinaryIndSource k X` of the ordinary realization, the
+actual ordinary inverse-image generators `inverseImageGenerators k f S` extend by compact-Yoneda
+Kan extension, for every continuous map `f : X ⟶ Y`. -/
 theorem actual_ind_inverse_image_source (k : Type) [Field k] (X Y : TopCat.{0})
     (f : X ⟶ Y) (S : OrdinaryIndSource k X) : IndInverseImageSource k f S := by
   refine ⟨?_⟩
   have := hasPointwiseLeftKanExtension_ind_yoneda (inverseImageGenerators k f S)
   infer_instance
 
-end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+end MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels

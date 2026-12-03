@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
@@ -19,6 +20,12 @@ The half-angle substitution evaluates the product of two complex powers. For a n
 integer cosine exponent `m` and a complex sine exponent `v` with `-1 < v.re`, reflection about
 `π / 2` gives the whole-angle integral: the two halves add for even `m` and cancel for odd `m`,
 including when the sine power is integrably singular at the endpoints.
+
+## References
+
+* Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
+  INTEGERS 26 (2026), Article A19, pp. 1–24: Section 2, equation (7), and
+  Lemma 1, equations (10) and (11), https://math.colgate.edu/~integers/aa19/aa19.pdf.
 -/
 
 namespace MetaMathlibExt
@@ -38,6 +45,34 @@ Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Re
 Sums*, INTEGERS 26 (2026), Article A19, Section 2, equation (7). -/
 @[expose] public noncomputable def gammaBinom (u v : ℂ) : ℂ :=
   Complex.Gamma (u + 1) / (Complex.Gamma (v + 1) * Complex.Gamma (u - v + 1))
+
+/-- **Reciprocal of a generalized binomial coefficient.** The reciprocal is the product of the
+   two lower Gamma factors divided by the upper one, including the zero cases under Lean's
+   conventions for inversion and division. -/
+public theorem inv_gammaBinom (u v : ℂ) :
+    (gammaBinom u v)⁻¹ = Gamma (v + 1) * Gamma (u - v + 1) / Gamma (u + 1) := by
+  rw [gammaBinom, inv_div]
+
+/-- **The generalized binomial coefficient at natural arguments.** For all natural numbers $n$
+and $k$, the generalized binomial coefficient of complex arguments at $(n, k)$, namely
+$\Gamma(n+1)/(\Gamma(k+1)\,\Gamma(n-k+1))$, equals the ordinary binomial coefficient
+$\binom{n}{k}$; in particular it is $0$ when $k > n$.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Section 2 (definitions of the binomial and the
+generalized binomial coefficients). -/
+public theorem gammaBinom_natCast (n k : ℕ) : gammaBinom n k = n.choose k := by
+  unfold gammaBinom
+  rcases le_or_gt k n with h | h
+  · have e : (n : ℂ) - k + 1 = ((n - k : ℕ) : ℂ) + 1 := by
+      rw [Nat.cast_sub h]
+    rw [e, Complex.Gamma_nat_eq_factorial, Complex.Gamma_nat_eq_factorial,
+      Complex.Gamma_nat_eq_factorial, Nat.cast_choose ℂ h]
+  · obtain ⟨d, rfl⟩ : ∃ d, k = n + d + 1 := ⟨k - n - 1, by omega⟩
+    have e : (n : ℂ) - ((n + d + 1 : ℕ) : ℂ) + 1 = -(d : ℂ) := by
+      push_cast; ring
+    rw [e, Complex.Gamma_neg_nat_eq_zero, mul_zero, div_zero,
+      Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
 
 -- Absorb one factor of the Jacobian. The positive-base assumption is used only
 -- in the open interval, so this cancellation imposes no endpoint convention.
@@ -144,8 +179,7 @@ public theorem integral_cos_half_cpow_mul_sin_half_cpow (u v : ℂ) (hu : -1 < u
     (beta_parameter_pos hv) (beta_parameter_pos hu), gamma_half_eq v hv, gamma_half_eq u hu,
     show (v + 1) / 2 + (u + 1) / 2 = (u + v) / 2 + 1 by ring,
     show -u - v = -u + -v by ring, Complex.cpow_add _ _ (by norm_num)]
-  conv_rhs => enter [2, 1]; unfold gammaBinom
-  rw [inv_div, show (u + v) / 2 - u / 2 = v / 2 by ring, ← hπ]
+  rw [inv_gammaBinom, show (u + v) / 2 - u / 2 = v / 2 by ring, ← hπ]
   ring
 
 /-- **Integral of $\cos^m x \, \sin^v x$ over $[0, \pi]$.** For every natural number $m$ and every

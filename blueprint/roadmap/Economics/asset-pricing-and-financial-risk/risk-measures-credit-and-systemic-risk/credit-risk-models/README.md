@@ -12,4 +12,6 @@ Models of default: the hazard process of a default time and the conditional expe
 - [Law of large numbers for self-exciting portfolio defaults](law-of-large-numbers-for-self-exciting-portfolio-defaults.md)
 - [Credit default swaps in a hazard process model](credit-default-swaps-in-a-hazard-process-model.md)
 - [Valuation of defaultable securities under a survival measure](valuation-of-defaultable-securities-under-a-survival-measure.md)
+- [Compensated default integrals are uniformly integrable martingales](compensated-default-integrals-are-uniformly-integrable-martingales.md)
+- [Survival density is a uniformly integrable martingale](survival-density-is-a-uniformly-integrable-martingale.md)
 - [Pricing credit default swaps in a hazard process model](pricing-credit-default-swaps-in-a-hazard-process-model.md)

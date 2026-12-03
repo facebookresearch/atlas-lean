@@ -8,7 +8,7 @@ $$
 \nu_i(p, q, w) = \min\Big( \frac{\max\big( \bar p_i - r_i - \sum_j \Pi_{ji} p_j - (1 - I_i) s_i q, \ 0 \big)}{\lambda_i \sum_j C_{ji} \max(w_j, 0)}, \ 1 \Big),
 $$
 
-and $\mu_i(p, q, w) = \nu_i(p, q, w) \lambda_i + 1 - \nu_i(p, q, w)$. When the denominator of $\nu_i$ vanishes, its value is immaterial, since $\mu_i$ is used only as a factor of the zero sum $\sum_j C_{ji} \max(w_j, 0)$. An *essential net worths vector* for $(p, q)$ is a fixed point $w^*$ of
+and $\mu_i(p, q, w) = \nu_i(p, q, w) \lambda_i + 1 - \nu_i(p, q, w)$. When $\lambda_i > 0$ and the denominator of $\nu_i$ vanishes, its value is immaterial, since $\mu_i$ is used only as a factor of the zero sum $\sum_j C_{ji} \max(w_j, 0)$. When $\lambda_i = 0$ the formula does not define $\nu_i$. An *essential net worths vector* for $(p, q)$ is a fixed point $w^*$ of
 
 $$
 \Psi(w) = r + s q + \Pi^\top p + \operatorname{diag}(\mu(p, q, w)) \, C^\top (w \vee 0) - \bar p .

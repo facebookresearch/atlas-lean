@@ -14,6 +14,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.DistinctOddPartsTriangularParity
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven
 public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
 
@@ -29,6 +30,7 @@ sums over the `k` whose shifted argument is nonnegative. The paper's `p̄(m)` (o
 `(Nat.Partition.distincts m).card` and `(Nat.Partition.oddDistincts m).card`. Statements of
 Theorems 1-2, 6, 8-14 and Corollaries 1, 3-5 were checked against the arXiv version
 (arXiv:2403.05866v1, numbered Theorems 1.1-1.2 and 3.1-3.9, Corollaries 3.1-3.5).
+Theorem 2 is proved in `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
 Theorem 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence`, and
 Corollary 4 is proved in
@@ -83,18 +85,6 @@ public theorem_wanted overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
           (-1 : ℤ) ^ ((k + 1) / 2).natAbs
             * (Fintype.card (Nat.Partition (n - (k * (3 * k + 1) / 2).toNat)) : ℤ)
 
-/-- **Partitions whose even parts are distinct.** For a natural number $n$, $\mathrm{ped}(n)$ is
-the number of partitions of $n$ in which every even part occurs exactly once; the odd parts are
-unrestricted.
-
-Its generating function is $\sum_{n \ge 0} \mathrm{ped}(n) q^n = (q^4; q^4)_\infty / (q; q)_\infty$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Section 1 (definition of `ped(n)` before Theorem 1). -/
-public def distinctEvenPartsCount (n : ℕ) : ℕ :=
-  ((Finset.univ : Finset n.Partition).filter
-    fun p => ∀ i ∈ p.parts, Even i → p.parts.count i = 1).card
-
 /-- **Bipartitions into distinct parts.** Let $\operatorname{pd}(m)$ be the number of partitions
 of $m$ into distinct parts. For a natural number $n$, $q(n)$ is the number of ordered pairs of
 partitions into distinct parts whose sizes add up to $n$, that is,
@@ -137,19 +127,6 @@ public theorem_wanted distinctEvenParts_triangular_recurrence (n : ℕ) :
     ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
         (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
       = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0
-
-/-- **Merca's square recurrence for partitions with distinct even parts.** Let
-$\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
-every $n \ge 0$, the sum $\sum_j (-1)^j \operatorname{ped}(n - 2j^2)$ over the integers $j$ with
-$2j^2 \le n$ equals $1$ if $n = k(k+1)/2$ for some integer $k \ge 0$, and $0$ otherwise.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 2, quoting M. Merca (via da Silva and Sakai)
-(`integers-2026-A60-thm-2`). -/
-public theorem_wanted distinctEvenParts_square_recurrence (n : ℕ) :
-    ∑ j ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun j : ℤ => 2 * j ^ 2 ≤ (n : ℤ)),
-        (-1 : ℤ) ^ j.natAbs * (distinctEvenPartsCount (n - (2 * j ^ 2).toNat) : ℤ)
-      = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1) / 2) then 1 else 0
 
 /-- **Overpartitions into odd parts from partitions with distinct odd parts.** Let
 $\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $\mathrm{pod}(m)$

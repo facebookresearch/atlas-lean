@@ -10,7 +10,12 @@ Let $(\Omega, \mathcal{G}, Q)$ be a probability space and $\tau$ a non-negative 
     E_Q(\mathbf{1}_{\{t < \tau\}} X \mid \mathcal{G}_t) = \mathbf{1}_{\{t < \tau\}} \frac{E_Q(\mathbf{1}_{\{t < \tau\}} X \mid \mathcal{F}_t)}{Q(t < \tau \mid \mathcal{F}_t)}.
     $$
 
-    In particular, for $t \le T$ and every $\mathcal{F}_T$-measurable integrable $X$, $E_Q(X \mathbf{1}_{\{T < \tau\}} \mid \mathcal{G}_t) = \mathbf{1}_{\{t < \tau\}} E_Q(X e^{\Gamma_t - \Gamma_T} \mid \mathcal{F}_t)$.
+    In particular, for $t \le T$ and every $\mathcal{F}_T$-measurable integrable $X$,
+
+    $$
+    E_Q(X \mathbf{1}_{\{T < \tau\}} \mid \mathcal{G}_t) = \mathbf{1}_{\{t < \tau\}} E_Q(X e^{\Gamma_t - \Gamma_T} \mid \mathcal{F}_t) .
+    $$
+
 2. The process $L_t = (1 - H_t) e^{\Gamma_t}$ is a $\mathbb{G}$-martingale, and $XL$ is a $\mathbb{G}$-martingale for every $\mathbb{F}$-martingale $X$.
 
 Part 1 reduces the valuation of a claim paying $X$ at $T$ if no default has occurred to an expectation under the reference information with the extra discount factor $e^{\Gamma_t - \Gamma_T}$; this is the basis of intensity-based credit pricing.

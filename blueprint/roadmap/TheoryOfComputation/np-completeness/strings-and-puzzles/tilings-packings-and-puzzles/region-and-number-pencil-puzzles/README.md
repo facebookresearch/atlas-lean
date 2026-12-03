@@ -11,6 +11,8 @@
 - [FILLOMINO as a decision problem](fillomino-dec.md)
 - [Feasible instances of FILLOMINO](fillomino-feasible.md)
 - [Instances of FILLOMINO](fillomino-instance.md)
+- [FILLOMINO belongs to NP](fillomino-mem-np.md)
+- [SAT reduces to FILLOMINO](sat-dec-poly-many-one-red-fillomino.md)
 - [FILLOMINO is NP-complete](fillomino-np-complete.md)
 - [Grid graph of a Kakuro board](grid.md)
 - [Length of a horizontal line](h-len.md)

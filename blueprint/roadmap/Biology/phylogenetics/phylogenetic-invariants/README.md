@@ -4,3 +4,4 @@
 - [Phylogenetic complexity of group-based models](phylogenetic-complexity-of-group-based-models.md)
 - [Flattening rank bounds for the general Markov model: further results](flattening-rank-bound-for-the-general-markov-model-further-results.md)
 - [Hadamard conjugation for group-based models](hadamard-conjugation-for-group-based-models.md)
+- [Distance to stochastic phylogenetic regions](distance-to-stochastic-phylogenetic-regions/README.md)

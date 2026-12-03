@@ -29,28 +29,6 @@ no-move cases of an empty `A` or zero stacks, in which both positions are P-posi
 
 namespace MetaMathlibExt
 
-private theorem unplayable_le_of_reachable {n : ℕ} {A : Finset ℕ} {p q : Fin n → ℕ}
-    (hpq : Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p q) (i : Fin n) :
-    p i - slowANimReduction A p i ≤ q i := by
-  have hwf : WellFounded (fun x y : Fin n → ℕ => x ∈ slowANimMoves A y) :=
-    SpragueGrundy.wfRel (slowANimGame n A)
-  obtain ⟨t, hqt, ht⟩ := hwf.has_min
-    {t | Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) q t} ⟨q, .refl⟩
-  have hterminal : slowANimMoves A t = ∅ := by
-    refine Finset.eq_empty_iff_forall_notMem.mpr fun r hr => ?_
-    exact ht r (hqt.tail hr) hr
-  have hle : t ≤ q := by
-    apply Relation.reflTransGen_le_of_le (r := (· ≥ ·)) _ _ _ hqt
-    intro x y hxy j
-    obtain ⟨S, -, rfl⟩ := Finset.mem_image.mp hxy
-    by_cases hj : j ∈ S <;> simp [slowANimAfter, hj]
-  let T : Set (Fin n → ℕ) := {r | Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p r ∧
-    slowANimMoves A r = ∅}
-  have hmem : t i ∈ (fun r => r i) '' T := ⟨t, ⟨hpq.trans hqt, hterminal⟩, rfl⟩
-  have hmin : sInf ((fun r => r i) '' T) ≤ q i := (Nat.sInf_le hmem).trans (hle i)
-  change p i - (p i - sInf ((fun r => r i) '' T)) ≤ q i
-  omega
-
 private theorem isP_iff_reduction {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ) :
     SpragueGrundy.IsP (slowANimGame n A) p ↔
       SpragueGrundy.IsP (slowANimGame n A) (slowANimReduction A p) := by
@@ -73,7 +51,8 @@ private theorem isP_iff_reduction {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ)
         refine ⟨hlegal.1, hlegal.2.1, fun i hi => ?_⟩
         have hmove : slowANimAfter q S ∈ slowANimMoves A q :=
           Finset.mem_image.mpr ⟨S, Finset.mem_filter.mpr ⟨hS, hlegal⟩, rfl⟩
-        have hle : u i ≤ slowANimAfter q S i := unplayable_le_of_reachable (hq.tail hmove) i
+        have hle : u i ≤ slowANimAfter q S i :=
+          sub_slowANimReduction_le_of_reflTransGen (hq.tail hmove) i
         simp only [slowANimAfter, hi, ite_true] at hle
         have hpos := hlegal.2.2 i hi
         change 1 ≤ q i - u i

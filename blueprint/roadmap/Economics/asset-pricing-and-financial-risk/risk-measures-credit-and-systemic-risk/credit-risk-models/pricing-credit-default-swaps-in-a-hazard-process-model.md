@@ -22,7 +22,19 @@ Consider [credit default swaps in a hazard process model](credit-default-swaps-i
     \kappa(s, T) = \frac{E_{Q^*}\big( \int_s^T B_u^{-1} G_u \delta_u \lambda_u \, du \mid \mathcal{F}_s \big)}{E_{Q^*}\big( \int_s^T B_u^{-1} G_u \, du \mid \mathcal{F}_s \big)},
     $$
 
-    and a swap entered at $s$ is worth $S_t(\kappa(s, T)) = \mathbf{1}_{\{t < \tau\}} (\kappa(t, T) - \kappa(s, T)) \tilde A(t, T)$ at $t \in [s, T]$, where $\tilde A(t, T) = \frac{B_t}{G_t} E_{Q^*}(\int_t^{T \wedge \tau} B_u^{-1} \, du \mid \mathcal{F}_t)$ is the value of one unit of premium paid until default or maturity.
+    and a swap entered at $s$ is worth
+
+    $$
+    S_t(\kappa(s, T)) = \mathbf{1}_{\{t < \tau\}} (\kappa(t, T) - \kappa(s, T)) \tilde A(t, T)
+    $$
+
+    at $t \in [s, T]$, where
+
+    $$
+    \tilde A(t, T) = \frac{B_t}{G_t} E_{Q^*}(\int_t^{T \wedge \tau} B_u^{-1} \, du \mid \mathcal{F}_t)
+    $$
+
+    is the value of one unit of premium paid until default or maturity.
 
 These formulas reduce pricing to expectations under the reference information, as in the [hazard process](hazard-process-of-a-default-time.md) calculus, and they underlie the replication of defaultable claims by trading in credit default swaps when the reference filtration is Brownian.
 
@@ -38,9 +50,16 @@ These formulas reduce pricing to expectations under the reference information, a
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
+A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
-- Valuation of a recovery payment at default: $E_{Q^*}(\int_{(t, T]} B_u^{-1} Z_u \, dH_u \mid \mathcal{G}_t) = \mathbf{1}_{\{t < \tau\}} G_t^{-1} E_{Q^*}(\int_t^T B_u^{-1} G_u Z_u \lambda_u \, du \mid \mathcal{F}_t)$ for $\mathbb{F}$-predictable $Z$ when $G$ has an absolutely continuous decreasing part (Bielecki–Rutkowski, used in Proposition 2.1).
+- Valuation of a recovery payment at default:
+
+    $$
+    E_{Q^*}(\int_{(t, T]} B_u^{-1} Z_u \, dH_u \mid \mathcal{G}_t) = \mathbf{1}_{\{t < \tau\}} G_t^{-1} E_{Q^*}(\int_t^T B_u^{-1} G_u Z_u \lambda_u \, du \mid \mathcal{F}_t)
+    $$
+
+    for $\mathbb{F}$-predictable $Z$ when $G$ has an absolutely continuous decreasing part (Bielecki–Rutkowski, used in Proposition 2.1).
+
 - The analogous formula for a dividend stream paid before default, $\int_{(t, T]} B_u^{-1} (1 - H_u) \, dA_u$.
 
 ## Sources

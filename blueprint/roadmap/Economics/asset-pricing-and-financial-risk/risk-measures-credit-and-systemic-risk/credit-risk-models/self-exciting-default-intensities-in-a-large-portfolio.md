@@ -2,7 +2,13 @@
 
 On a probability space carry independent standard Brownian motions $W^1, W^2, \dots$ and $V$, and i.i.d. standard exponential random variables $e_1, e_2, \dots$, independent of the Brownian motions. A *systematic factor* is the Ornstein–Uhlenbeck process $X$ with $dX_t = -\gamma X_t \, dt + dV_t$, $X_0 = 0$, for a constant $\gamma > 0$.
 
-*Pool.* For $N \ge 1$, a pool of $N$ firms has firm types $p^{N,n} = (\alpha^{N,n}, \bar\lambda^{N,n}, \sigma^{N,n}, \beta^C_{N,n}, \beta^S_{N,n}) \in \mathbb{R}^4_+ \times \mathbb{R}$ and initial intensities $\lambda^{N,n}_\circ \ge 0$, $n = 1, \dots, N$, and a systematic loading $\varepsilon_N > 0$. A *default intensity system* for the pool is a family of non-negative processes $\lambda^{N,1}, \dots, \lambda^{N,N}$ with
+*Pool.* For $N \ge 1$, a pool of $N$ firms has firm types
+
+$$
+p^{N,n} = (\alpha^{N,n}, \bar\lambda^{N,n}, \sigma^{N,n}, \beta^C_{N,n}, \beta^S_{N,n}) \in \mathbb{R}^4_+ \times \mathbb{R}
+$$
+
+and initial intensities $\lambda^{N,n}_\circ \ge 0$, $n = 1, \dots, N$, and a systematic loading $\varepsilon_N > 0$. A *default intensity system* for the pool is a family of non-negative processes $\lambda^{N,1}, \dots, \lambda^{N,N}$ with
 
 $$
 d\lambda^{N,n}_t = -\alpha^{N,n} (\lambda^{N,n}_t - \bar\lambda^{N,n}) \, dt + \sigma^{N,n} \sqrt{\lambda^{N,n}_t} \, dW^n_t + \beta^C_{N,n} \, dL^N_t + \varepsilon_N \beta^S_{N,n} \lambda^{N,n}_t \, dX_t , \qquad \lambda^{N,n}_0 = \lambda^{N,n}_\circ ,

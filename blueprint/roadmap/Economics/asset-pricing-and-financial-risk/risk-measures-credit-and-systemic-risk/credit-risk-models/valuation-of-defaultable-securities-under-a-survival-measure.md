@@ -25,15 +25,10 @@ For the relation to the classical risk-neutral valuation with discount rate $r +
 ## Proof depends on
 
 - Conditional expectation given a σ-field, linked under Depends on: conditional expectations under the two measures.
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the law of iterated expectations in the proof of Theorem 1 and of the Bayes formula.
-
-## Expansion
-
-A sound expansion specifies the following prerequisites and links their statements.
-
-- Itô formula for semimartingales with jumps, giving the local martingale property of the survival density (Lemma A.2).
-- Davis (Burkholder–Davis–Gundy) inequality, giving uniform integrability (Lemma A.1).
-- Bayes formula for conditional expectations under an absolutely continuous measure with density process (Lemma A.3, proved in the source from the tower property).
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the law of iterated expectations in the proof of Theorem 1.
+- [Compensated default integrals are uniformly integrable martingales](compensated-default-integrals-are-uniformly-integrable-martingales.md): the martingale property of the recovery integral, which turns the price into an expectation of discounted payoffs (Lemma A.1).
+- [Survival density is a uniformly integrable martingale](survival-density-is-a-uniformly-integrable-martingale.md): $P'$ is a probability measure with density process $Z$ (Lemma A.2).
+- [Bayes formula for an absolutely continuous change of measure](../../../../Probability/foundations/conditional-expectation/bayes-formula-for-an-absolutely-continuous-change-of-measure.md): conditional expectations under $P'$ (Lemma A.3).
 
 ## Sources
 

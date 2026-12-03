@@ -13,19 +13,19 @@ It is *quasi-convex* (respectively *convex*) if it is $\succeq$-monotone decreas
 **Theorem.** Consider the conditions
 
 - (P1) every $\mathcal{A}^{\mathbf{Y}}$ is $\succeq$-monotone;
-- (P3a) for all $\mathbf{Y}_1, \mathbf{Y}_2 \in \mathcal{C}$, $\mathbf{X}_1 \in \mathcal{A}^{\mathbf{Y}_1}$, $\mathbf{X}_2 \in \mathcal{A}^{\mathbf{Y}_2}$ and $\lambda \in [0, 1]$, one has $\lambda \mathbf{X}_1 + (1 - \lambda) \mathbf{X}_2 \in \mathcal{A}^{\lambda \mathbf{Y}_1 + (1 - \lambda) \mathbf{Y}_2}$;
-- (P2a) the same with $\lambda \mathbf{X}_1 + (1 - \lambda) \mathbf{X}_2 \in \mathcal{A}^{\alpha \mathbf{Y}_1 + (1 - \alpha) \mathbf{Y}_2}$ for some $\alpha \in [0, 1]$.
+- (P3a) for all $\mathbf{Y}_1, \mathbf{Y}_2 \in \mathcal{C}$, $\mathbf{X}_1 \in \mathcal{A}^{\mathbf{Y}_1}$, $\mathbf{X}_2 \in \mathcal{A}^{\mathbf{Y}_2}$ and $\lambda \in [0, 1]$, one has $\lambda \mathbf{X}_1 + (1 - \lambda) \mathbf{X}_2$ $\in \mathcal{A}^{\lambda \mathbf{Y}_1 + (1 - \lambda) \mathbf{Y}_2}$;
+- (P2a) the same with $\lambda \mathbf{X}_1 + (1 - \lambda) \mathbf{X}_2$ $\in \mathcal{A}^{\alpha \mathbf{Y}_1 + (1 - \alpha) \mathbf{Y}_2}$ for some $\alpha \in [0, 1]$.
 
 1. Under (P1), (P2a), convexity of $\mathcal{C}$ and quasi-convexity of $\pi$, $\rho$ is a quasi-convex systemic risk measure; under (P1), (P3a), convexity of $\mathcal{C}$ and convexity of $\pi$, it is a convex systemic risk measure.
-2. Let $\mathbb{A} \subseteq L^0(\mathbb{R})$ be monotone and convex, and let $\Lambda : L^0(\mathbb{R}^N) \times \mathcal{C} \to L^0(\mathbb{R})$ be concave with $\Lambda(\cdot, \mathbf{Y})$ $\succeq$-increasing for every $\mathbf{Y}$. Then $\mathcal{A}^{\mathbf{Y}} = \{ \mathbf{Z} : \Lambda(\mathbf{Z}, \mathbf{Y}) \in \mathbb{A} \}$ satisfies (P1) and (P3a), so
+2. Let $\mathbb{A} \subseteq L^0(\mathbb{R})$ be monotone and convex, and let $\Lambda : L^0(\mathbb{R}^N) \times \mathcal{C} \to L^0(\mathbb{R})$ be concave with $\Lambda(\cdot, \mathbf{Y})$ $\succeq$-increasing for every $\mathbf{Y}$. Then $\mathcal{A}^{\mathbf{Y}}$ $= \{ \mathbf{Z} : \Lambda(\mathbf{Z}, \mathbf{Y}) \in \mathbb{A} \}$ satisfies (P1) and (P3a), so
 
     $$
     \rho(\mathbf{X}) = \inf\{ \pi(\mathbf{Y}) : \mathbf{Y} \in \mathcal{C},\ \Lambda(\mathbf{X}, \mathbf{Y}) \in \mathbb{A} \}
     $$
 
-    is quasi-convex when $\mathcal{C}$ is convex and $\pi$ quasi-convex, and convex when $\mathcal{C}$ is convex and $\pi$ convex. This covers both orders of operation: first aggregate and then add capital, $\Lambda(\mathbf{Z}, \mathbf{Y}) = \Lambda_1(\mathbf{Z}) + \Lambda_2(\mathbf{Y})$, and first add capital and then aggregate, $\Lambda(\mathbf{Z}, \mathbf{Y}) = \Lambda_1(\mathbf{Z} + \mathbf{Y})$, for an increasing concave $\Lambda_1$ and a concave $\Lambda_2$.
+    is quasi-convex when $\mathcal{C}$ is convex and $\pi$ quasi-convex, and convex when $\mathcal{C}$ is convex and $\pi$ convex. This covers both orders of operation: first aggregate and then add capital, $\Lambda(\mathbf{Z}, \mathbf{Y})$ $= \Lambda_1(\mathbf{Z}) + \Lambda_2(\mathbf{Y})$, and first add capital and then aggregate, $\Lambda(\mathbf{Z}, \mathbf{Y}) = \Lambda_1(\mathbf{Z} + \mathbf{Y})$, for an increasing concave $\Lambda_1$ and a concave $\Lambda_2$.
 
-With $\mathcal{C} \subseteq \{ \mathbf{Y} : \sum_n Y_n \in \mathbb{R} \}$ and $\pi(\mathbf{Y}) = \sum_n Y_n$, the measure is the least total cash that secures the system when its split among the institutions may depend on the realized scenario; with $\mathcal{C} = \mathbb{R}^N$ the split is fixed in advance. Measures of the form $\eta(\Lambda(\mathbf{X}))$, a univariate monetary risk measure $\eta$ with acceptance set $\mathbb{A}$ applied to an aggregate $\Lambda(\mathbf{X})$, are the case of aggregation followed by adding cash, $\rho(\mathbf{X}) = \inf\{ m \in \mathbb{R} : \Lambda(\mathbf{X}) + m \in \mathbb{A} \}$.
+With $\mathcal{C} \subseteq \{ \mathbf{Y} : \sum_n Y_n \in \mathbb{R} \}$ and $\pi(\mathbf{Y}) = \sum_n Y_n$, the measure is the least total cash that secures the system when its split among the institutions may depend on the realized scenario; with $\mathcal{C} = \mathbb{R}^N$ the split is fixed in advance. Measures of the form $\eta(\Lambda(\mathbf{X}))$, a univariate monetary risk measure $\eta$ with acceptance set $\mathbb{A}$ applied to an aggregate $\Lambda(\mathbf{X})$, are the case of aggregation followed by adding cash, $\rho(\mathbf{X})$ $= \inf\{ m \in \mathbb{R} : \Lambda(\mathbf{X}) + m \in \mathbb{A} \}$.
 
 ## Depends on
 

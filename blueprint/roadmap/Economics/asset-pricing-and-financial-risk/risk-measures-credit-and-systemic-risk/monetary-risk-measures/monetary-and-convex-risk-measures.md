@@ -30,7 +30,7 @@ The number $\rho(X)$ is read as a capital requirement: the least amount of cash 
 ## Proof depends on
 
 - [Coherent risk measures of constants](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/map-const.md): cash invariance of a coherent risk measure, from its values on constants.
-- Subadditivity and positive homogeneity give convexity in one line: $\rho(\lambda X + (1-\lambda) Y) \le \rho(\lambda X) + \rho((1-\lambda) Y) = \lambda \rho(X) + (1-\lambda)\rho(Y)$.
+- Subadditivity and positive homogeneity give convexity in one line: $\rho(\lambda X + (1-\lambda) Y)$ $\le \rho(\lambda X) + \rho((1-\lambda) Y)$ $= \lambda \rho(X) + (1-\lambda)\rho(Y)$.
 
 ## Sources
 
