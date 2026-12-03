@@ -2,6 +2,22 @@
 
 The CLIQUE on 3-interval graphs decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [CLIQUE on 3-interval graphs belongs to NP](clique-three-interval-mem-np.md), and [SAT reduces to CLIQUE on 3-interval graphs](sat-dec-poly-many-one-red-clique-three-i.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [CLIQUE on 3-interval graphs as a decision problem](clique-three-interval-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [CLIQUE on 3-interval graphs belongs to NP](clique-three-interval-mem-np.md)
+- [SAT reduces to CLIQUE on 3-interval graphs](sat-dec-poly-many-one-red-clique-three-i.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - A. Butman, D. Hermelin, M. Lewenstein and D. Rawitz, "Optimization problems in multiple-interval graphs", ACM Transactions on Algorithms 6(2) (2010), Article 40, doi:10.1145/1721837.1721856 (SODA 2007, 268-277).

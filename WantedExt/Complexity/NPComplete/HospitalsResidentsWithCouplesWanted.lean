@@ -23,6 +23,7 @@ arXiv:1308.4534, Section 1.1.1 and Definition 1 (MM-stability), Section 1.2, The
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,11 +62,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hospitalsResidentsWithCouplesDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hospitalsResidentsWithCouplesDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
 /-- An instance: the hospitals `(cⱼ, preference list over residents)`, the single residents
@@ -221,12 +224,18 @@ noncomputable def hospitalsResidentsWithCouplesDec :
   | some i => decide (WellFormed i ∧ HospitalsResidentsWithCouplesFeasible i)
   | none => false
 
-/-- **HOSPITALS/RESIDENTS WITH COUPLES is NP-complete.** Source: Ronn (1990); McDermid and
-Manlove (2010); Biró, Manlove and McBride (2014), Definition 1 and Theorem 1. -/
-public theorem_wanted hospitalsResidentsWithCouples_npComplete :
-    hospitalsResidentsWithCouplesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hospitalsResidentsWithCouplesDec
+/-- **HOSPITALS/RESIDENTS WITH COUPLES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted hospitalsResidentsWithCouples_mem_NP :
+    hospitalsResidentsWithCouplesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HOSPITALS/RESIDENTS WITH COUPLES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ronn (1990); McDermid and Manlove (2010); Biró, Manlove and
+McBride (2014), Definition 1 and Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_hospitalsResidentsWithCouples :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hospitalsResidentsWithCouplesDec
 
 end MetaMathlibExt.Complexity.NPComplete.HospitalsResidentsWithCouples

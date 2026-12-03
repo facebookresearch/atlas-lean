@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.KBoxPaths
+import Mathlib.RingTheory.PowerSeries.Binomial
+import MathlibExt.RingTheory.PowerSeries.LagrangeBurmannCoefficient
 
 /-!
 # Returns of box paths
@@ -16,7 +18,17 @@ public import MathlibExt.Combinatorics.Enumerative.KBoxPaths
 The theorem `kBoxReturnGF_eq` gives the functional equation for the generating
 function of box paths counted by size and returns. Reversing the paths and
 compressing the box factors into single steps lets us use first descents to
-factor the counting series.
+factor the counting series. The theorem `card_tailed_kBoxPaths` counts paths
+with the prescribed final block by reducing them to height-zero walks. For `k ≥ 1`,
+`kBoxPaths_decomposition` iterates the same height cut to describe precisely the words that
+are `k`-box paths of positive size.
+
+## References
+
+* Yuxuan Zhang and Yan Zhuang, *A Subfamily of Skew Dyck Paths Related to k-ary Trees*,
+  Journal of Integer Sequences 27 (2024), Article 24.2.4, pp. 1–22. Lemma 2 (pp. 6–7)
+  gives the box-word structure; Lemma 4 (pp. 7–8) gives the decomposition. The returns
+  and tailed-path results use Section 2, Lemma 8 and Proposition 7 of the same paper.
 -/
 
 namespace MetaMathlibExt
@@ -790,6 +802,70 @@ private theorem box_surjective {k n : ℕ} (hk : 1 ≤ k) {w : List SkewDyckStep
     · have hl := congrArg List.getLast? he
       simp [augmentKDyckWord, List.getLast?_append] at hl
 
+private theorem boxWord_cons_cons (k x y : ℕ) (a : List ℕ) :
+    boxWord k (x :: y :: a) =
+      (List.replicate x U ++ List.replicate k D ++ [L, D]) ++ boxWord k (y :: a) := by
+  simp [boxWord, List.append_assoc]
+
+private theorem boxWord_succ_cons (k x : ℕ) (a : List ℕ) :
+    boxWord k ((x + 1) :: a) = U :: boxWord k (x :: a) := by
+  cases a with
+  | nil => simp [boxWord, List.replicate_succ]
+  | cons y a => simp [boxWord_cons_cons, List.replicate_succ]
+
+/-- A Boolean payload contributes one ascent for each full box and one for the final box.
+A `true` lengthens the first ascent, while a `false` prepends a full box with a single `U`. -/
+private theorem exists_boxWord (k : ℕ) (v : List Bool) :
+    ∃ a : List ℕ, a.length = v.count false + 1 ∧ (∀ x ∈ a, 0 < x) ∧
+      augmentKDyckWord (k + 1) v ++ boxFactor k = boxWord k a := by
+  induction v with
+  | nil => exact ⟨[1], by simp, by simp, by simp [boxWord, boxFactor, augmentKDyckWord]⟩
+  | cons b v ih =>
+    obtain ⟨a, hlen, hpos, hword⟩ := ih
+    cases a with
+    | nil => simp at hlen
+    | cons x a =>
+      simp only [List.length_cons, List.forall_mem_cons] at hlen hpos
+      cases b with
+      | false =>
+        refine ⟨1 :: x :: a, by simp; omega,
+          List.forall_mem_cons.mpr ⟨by decide, List.forall_mem_cons.mpr hpos⟩, ?_⟩
+        simp [augment_false, boxWord_cons_cons, boxFactor, List.append_assoc, ← hword]
+      | true =>
+        refine ⟨(x + 1) :: a, by simpa using hlen,
+          List.forall_mem_cons.mpr ⟨Nat.zero_lt_succ _, hpos.2⟩, ?_⟩
+        rw [boxWord_succ_cons, augment_true, List.cons_append, hword]
+
+/-- Conversely, peel either an extra `U` or a full box from a word with positive ascents. -/
+private theorem boxWord_payload (k x : ℕ) (a : List ℕ) (ha : ∀ y ∈ a, 0 < y) :
+    ∃ v : List Bool, v.count false = a.length ∧
+      augmentKDyckWord (k + 1) v ++ boxFactor k = boxWord k ((x + 1) :: a) ∧
+      (boxWord k ((x + 1) :: a)).count U = ((x + 1) :: a).sum := by
+  let Encoded (j : ℕ) (b : List ℕ) :=
+    ∃ v : List Bool, v.count false = b.length ∧
+      augmentKDyckWord (k + 1) v ++ boxFactor k = boxWord k ((j + 1) :: b) ∧
+      (boxWord k ((j + 1) :: b)).count U = ((j + 1) :: b).sum
+  change Encoded x a
+  have extend (j : ℕ) (b : List ℕ) (h : Encoded j b) : Encoded (j + 1) b := by
+    obtain ⟨v, hlen, hword, hups⟩ := h
+    refine ⟨true :: v, by simp [hlen], ?_, ?_⟩
+    · rw [boxWord_succ_cons, augment_true, List.cons_append, hword]
+    · simp only [boxWord_succ_cons k (j + 1), List.count_cons_self, hups, List.sum_cons]
+      omega
+  induction a generalizing x with
+  | nil =>
+    refine Nat.rec ?_ (fun j hj => extend j [] hj) x
+    exact ⟨[], by simp, by simp [boxWord, boxFactor, augmentKDyckWord],
+      by simp [boxWord, List.count_append, List.count_replicate]⟩
+  | cons y a ih =>
+    refine Nat.rec ?_ (fun j hj => extend j (y :: a) hj) x
+    simp only [List.forall_mem_cons] at ha
+    obtain ⟨z, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ha.1)
+    obtain ⟨v, hlen, hword, hups⟩ := ih z ha.2
+    refine ⟨false :: v, by simp [hlen], ?_, ?_⟩
+    · simp [augment_false, boxWord_cons_cons, boxFactor, List.append_assoc, ← hword]
+    · simp [boxWord_cons_cons, List.count_append, List.count_replicate, hups, Nat.add_comm]
+
 private theorem visits_eq_countP {α : Type} (step : α → ℤ) (h : ℤ) (w : List α) :
     visits step h w =
       (List.range w.length).countP (fun i => decide (h + rise step (w.take i) = 0)) := by
@@ -904,6 +980,140 @@ private theorem dyck_GF {k : ℕ} (hk : 1 ≤ k) :
     rw [← heq, Finset.card_image_of_injective _ List.reverse_injective]
   simp [PowerSeries.coeff_map, augmentedKDyckGF, walkGF, hc]
 
+-- A tailed box begins, in reverse, with the usual ramp followed by k up steps.
+private theorem encode_prefix_ups {k n : ℕ} {w : List Bool} :
+    List.replicate n U <+: encode k w ↔ List.replicate n true <+: w := by
+  induction n generalizing w with
+  | zero => simp
+  | succ n ih =>
+    cases w with
+    | nil => simp [List.replicate_succ, encode, augmentKDyckWord]
+    | cons b w =>
+      cases b <;> simp [List.replicate_succ, encode_cons, List.cons_prefix_cons, ih]
+
+private theorem tailed_box_iff (k : ℕ) (w : List Bool) :
+    List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ box k w ↔
+      List.replicate k true <+: w := by
+  have hr : (List.replicate (k + 1) U ++ List.replicate k D ++ [L]).reverse =
+      ramp k ++ List.replicate k U := by
+    simp [ramp, List.reverse_append, List.replicate_succ, List.append_assoc,
+      ← List.replicate_succ']
+  rw [← List.reverse_prefix, hr, reverse_box, List.prefix_append_right_inj, encode_prefix_ups]
+
+-- Removing the first k down steps takes the walk from height k to height zero.
+private theorem walk_prepend_true (k n : ℕ) (w : List Bool) :
+    Walk (boolStep k) n (List.replicate n true ++ w) ↔ Walk (boolStep k) 0 w := by
+  have cons (h : ℤ) (v : List Bool) : Walk (boolStep k) h (true :: v) ↔
+      0 ≤ h ∧ Walk (boolStep k) (h + boolStep k true) v := by
+    simp only [Walk, Stays, rise_cons, ← add_assoc, and_assoc]
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hc : ((n + 1 : ℕ) : ℤ) + boolStep k true = n := by simp [boolStep]
+    rw [List.replicate_succ, List.cons_append, cons, hc]
+    simpa only [Int.natCast_nonneg, true_and] using ih
+
+private theorem count_tailed_box {k n : ℕ} (hk : 1 ≤ k) :
+    ((kBoxPaths k (n + 1)).filter fun w =>
+      List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
+      (walks k 0 n).card := by
+  let f : List Bool → List SkewDyckStep := fun w => box k (List.replicate k true ++ w)
+  have hmem (w : List Bool) : f w ∈ kBoxPaths k (n + 1) ↔ w ∈ walks k 0 n := by
+    change box k (List.replicate k true ++ w) ∈ kBoxPaths k (n + 1) ↔ _
+    rw [box_mem hk, mem_walks, mem_walks, walk_prepend_true]
+    simp [List.count_append, List.count_replicate]
+  have hi : Function.Injective f := fun _ _ h =>
+    List.append_cancel_left (box_injective hk h)
+  have he : ((kBoxPaths k (n + 1)).filter fun w =>
+      List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w) = (walks k 0 n).image f := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ⟨hw, ht⟩
+      obtain ⟨v, hv, rfl⟩ := box_surjective hk hw
+      obtain ⟨u, rfl⟩ := (tailed_box_iff k v).mp ht
+      exact ⟨u, (hmem u).mp hw, rfl⟩
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨(hmem u).mpr hu, (tailed_box_iff k _).mpr (List.prefix_append _ _)⟩
+  rw [he, Finset.card_image_of_injective _ hi]
+
+private theorem coeff_augmentedKDyckGF_eq_walks {k n : ℕ} (hk : 1 ≤ k) :
+    PowerSeries.coeff n (augmentedKDyckGF (k + 1)) = ((walks k 0 n).card : ℤ) := by
+  have h := congrArg (PowerSeries.coeff n) (dyck_GF hk)
+  have h' := congrArg (fun p : Polynomial ℤ => p.coeff 0) h
+  simpa [PowerSeries.coeff_map, walkGF] using h'
+
+
+-- Leave the final block unterminated: the last `U` comes from `boxFactor`.
+private def separated {h : ℕ} (a : Fin (h + 1) → List Bool) : List Bool :=
+  (List.ofFn fun i : Fin h => a i.castSucc ++ [true]).flatten ++ a (Fin.last h)
+
+private theorem separated_succ {h : ℕ} (a : Fin (h + 2) → List Bool) :
+    separated a = separated (fun i => a i.castSucc) ++ true :: a (Fin.last (h + 1)) := by
+  unfold separated
+  rw [List.ofFn_succ', List.concat_eq_append, List.flatten_append]
+  simp [List.append_assoc]
+
+private theorem walk_reverse_iff_separated {k h : ℕ} {w : List Bool} :
+    Walk (boolStep k) h w.reverse ↔ ∃ a : Fin (h + 1) → List Bool,
+      (∀ i, Walk (boolStep k) 0 (a i).reverse) ∧ w = separated a := by
+  induction h generalizing w with
+  | zero =>
+    constructor
+    · intro hw
+      exact ⟨fun _ => w, fun _ => hw, by simp [separated]⟩
+    · rintro ⟨a, ha, rfl⟩
+      simpa [separated] using ha (Fin.last 0)
+  | succ h ih =>
+    constructor
+    · intro hw
+      obtain ⟨x, y, hxy, hx, hy⟩ := exists_cut hw
+      obtain ⟨a, ha, he⟩ := (ih (w := y.reverse)).mp (by simpa using hy)
+      refine ⟨Fin.snoc a x.reverse, ?_, ?_⟩
+      · intro i
+        refine Fin.lastCases ?_ (fun j => ?_) i
+        · simpa using hx
+        · simpa using ha j
+      · rw [separated_succ]
+        simp only [Fin.snoc_castSucc, Fin.snoc_last]
+        rw [← he]
+        simpa [List.append_assoc] using congrArg List.reverse hxy
+    · rintro ⟨a, ha, rfl⟩
+      rw [separated_succ]
+      have hp := ih.mpr ⟨fun i => a i.castSucc, fun i => ha i.castSucc, rfl⟩
+      simpa [List.reverse_append, List.reverse_cons, List.append_assoc] using
+        walk_append_true (ha (Fin.last (h + 1))) hp
+
+private theorem box_separated (k h : ℕ) (a : Fin (h + 1) → List Bool) :
+    box k (separated a).reverse =
+      (List.ofFn fun i => augmentKDyckWord (k + 1) (a i) ++ [U]).flatten ++
+        List.replicate k D ++ [L] := by
+  have augmentBlocks (b : List (List Bool)) :
+      augmentKDyckWord (k + 1) b.flatten =
+        (b.map (augmentKDyckWord (k + 1))).flatten := by
+    induction b with
+    | nil => rfl
+    | cons c b ih => simp only [List.flatten_cons, List.map_cons, augment_append, ih]
+  rw [box, List.reverse_reverse, separated, augment_append, augmentBlocks, List.map_ofFn,
+    List.ofFn_succ' (fun i : Fin (h + 1) => augmentKDyckWord (k + 1) (a i) ++ [U]),
+    List.concat_eq_append, List.flatten_append]
+  have hmap : (augmentKDyckWord (k + 1) ∘ fun i : Fin h => a i.castSucc ++ [true]) =
+      fun i : Fin h => augmentKDyckWord (k + 1) (a i.castSucc) ++ [U] := by
+    funext i
+    rw [Function.comp_apply, augment_append]
+    rfl
+  simp only [hmap, List.flatten_cons, List.flatten_nil, List.append_nil, boxFactor,
+    List.cons_append, List.nil_append, List.append_assoc]
+
+private theorem mem_augmented_iff_walk {k n : ℕ} {u : List SkewDyckStep} :
+    u ∈ augmentedKDyckPaths (k + 1) n ↔
+      ∃ v : List Bool, v.count false = n ∧ Walk (boolStep k) 0 v.reverse ∧
+        augmentKDyckWord (k + 1) v = u := by
+  have h (v : List Bool) : v ∈ kDyckWords (k + 1) n ↔
+      v.count false = n ∧ Walk (boolStep k) 0 v.reverse := by
+    simpa [mem_walks] using (mem_kDyckWords_reverse (w := v.reverse) (k := k) (n := n))
+  simp only [augmentedKDyckPaths, Finset.mem_image, h, and_assoc]
+
 end kBoxReturnGF_eq
 
 open kBoxReturnGF_eq
@@ -912,6 +1122,97 @@ open kBoxReturnGF_eq
 
 local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
 local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
+
+/-- **Structure of $k$-box paths.** Let $k \ge 1$ and $n \ge 1$. For a list
+$a = (a_1, \dots, a_n)$ of natural numbers write
+$w_k(a) = U^{a_1} D^k L D \cdots U^{a_{n-1}} D^k L D\, U^{a_n} D^k L$. Every $k$-box path of
+size $n$ equals $w_k(a)$ for some list $a$ of $n$ positive integers. Conversely, if $a$ is a
+list of $n$ positive integers with $a_1 + \cdots + a_n = (k+2)n - 1$ and no prefix of $w_k(a)$
+has more $D$s and $L$s together than $U$s, then $w_k(a)$ is a $k$-box path of size $n$.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 2
+(`jis-2024-24.2.4-lem-2`). -/
+public theorem kBoxPaths_structure {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    (∀ w ∈ kBoxPaths k n, ∃ a : List ℕ, a.length = n ∧ (∀ x ∈ a, 0 < x) ∧ w = boxWord k a) ∧
+    ∀ a : List ℕ, a.length = n → (∀ x ∈ a, 0 < x) → a.sum = (k + 2) * n - 1 →
+      (∀ i ≤ (boxWord k a).length, ((boxWord k a).take i).count D +
+        ((boxWord k a).take i).count L ≤ ((boxWord k a).take i).count U) →
+      boxWord k a ∈ kBoxPaths k n := by
+  constructor
+  · intro w hw
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    obtain ⟨v, hv, rfl⟩ := box_surjective hk hw
+    obtain ⟨a, hlen, hpos, hword⟩ := exists_boxWord k v.reverse
+    exact ⟨a, by simpa [(mem_walks.mp hv).1] using hlen, hpos, hword⟩
+  · intro a hlen hpos hsum hprefix
+    cases a with
+    | nil => simp at hlen; omega
+    | cons x a =>
+      simp only [List.forall_mem_cons] at hpos
+      obtain ⟨x, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hpos.1)
+      obtain ⟨v, hv, hword, hups⟩ := boxWord_payload k x a hpos.2
+      let w := boxWord k ((x + 1) :: a)
+      change w ∈ kBoxPaths k n
+      change w.count U = ((x + 1) :: a).sum at hups
+      change ∀ i ≤ w.length, downs (w.take i) ≤ (w.take i).count U at hprefix
+      have hbox : box k v.reverse = w := by simpa [box] using hword
+      have hn' : v.reverse.count false + 1 = n := by simpa [hv] using hlen
+      have hdowns : downs w = (k + 2) * n - 1 := by rw [← hbox, box_downs, hn']
+      have hbal : w.count D + w.count L = w.count U := hdowns.trans (hups.trans hsum).symm
+      have hbalance : rise skewStep w = 0 := by rw [skew_rise]; omega
+      apply mem_kBoxPaths.mpr
+      refine ⟨hbox ▸ avoids_box_word hk v.reverse, ⟨?_, ?_⟩, hdowns, ?_⟩
+      · apply (stays_reverse_iff skewStep w hbalance).mpr
+        intro i hi
+        have h := hprefix i hi
+        dsimp only [downs] at h
+        rw [skew_rise]
+        omega
+      · simpa using hbalance
+      · rw [← hbox, box_factors hk, hn']
+
+/-- **Decomposition of $k$-box paths.** Let $k \ge 1$. A word $w$ in the steps $U$, $D$, $L$ is a
+$k$-box path of some size $n \ge 1$ if and only if $w = \mu_1 U \mu_2 U \cdots \mu_{k+1} U D^k L$
+for some augmented $(k+1)$-Dyck paths $\mu_1, \ldots, \mu_{k+1}$, each of some size.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 4
+(`jis-2024-24.2.4-lem-4`). -/
+public theorem kBoxPaths_decomposition {k : ℕ} (hk : 1 ≤ k) (w : List SkewDyckStep) :
+    (∃ n, 1 ≤ n ∧ w ∈ kBoxPaths k n) ↔
+      ∃ μ : Fin (k + 1) → List SkewDyckStep, (∀ i, ∃ m, μ i ∈ augmentedKDyckPaths (k + 1) m) ∧
+        w = (List.ofFn fun i => μ i ++ [U]).flatten ++ List.replicate k D ++ [L] := by
+  classical
+  constructor
+  · rintro ⟨n, hn, hw⟩
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    obtain ⟨v, hv, rfl⟩ := box_surjective hk hw
+    have hv' : Walk (boolStep k) k v.reverse.reverse := by
+      simpa only [List.reverse_reverse] using (mem_walks.mp hv).2
+    obtain ⟨a, ha, he⟩ := walk_reverse_iff_separated.mp hv'
+    refine ⟨fun i => augmentKDyckWord (k + 1) (a i), ?_, ?_⟩
+    · intro i
+      by_cases hnil : a i = []
+      · refine ⟨0, ?_⟩
+        change augmentKDyckWord (k + 1) (a i) ∈ augmentedKDyckPaths (k + 1) 0
+        rw [hnil, augmentedKDyckPaths_zero]
+        exact Finset.mem_singleton_self _
+      · exact ⟨(a i).count false, mem_augmented_iff_walk.mpr ⟨a i, rfl, ha i, rfl⟩⟩
+    · rw [← List.reverse_reverse v, he, box_separated]
+  · rintro ⟨μ, hμ, rfl⟩
+    have hw i : ∃ v : List Bool, Walk (boolStep k) 0 v.reverse ∧
+        augmentKDyckWord (k + 1) v = μ i := by
+      obtain ⟨n, hn⟩ := hμ i
+      obtain ⟨v, _, hv, he⟩ := mem_augmented_iff_walk.mp hn
+      exact ⟨v, hv, he⟩
+    choose a ha haug using hw
+    have hs : Walk (boolStep k) k (separated a).reverse :=
+      walk_reverse_iff_separated.mpr ⟨a, ha, rfl⟩
+    have hb := (box_mem hk (separated a).reverse).mpr (mem_walks.mpr ⟨rfl, hs⟩)
+    rw [box_separated] at hb
+    refine ⟨(separated a).reverse.count false + 1, by omega, ?_⟩
+    simpa only [haug] using hb
 
 /-- **Functional equation for the returns generating function.** Let $k \ge 1$, let
 $F_k(t, x) \in \mathbb{Z}[t][[x]]$ be the generating function of $k$-box paths of size at least
@@ -939,6 +1240,516 @@ public theorem kBoxReturnGF_eq {k : ℕ} (hk : 1 ≤ k) :
   calc
     _ = (𝒕 * 𝒙 * G ^ k) * ((1 - 𝒕 * 𝒙 * G ^ (k + 1)) * W) := by ac_rfl
     _ = _ := by rw [he, mul_one]
+
+/-- **Functional equation for the augmented Dyck generating function.** Let $k \ge 1$ and let
+$G_{k+1}(x) \in \mathbb{Z}[[x]]$ be the generating function of augmented $(k+1)$-Dyck paths
+by size. Then
+$$G_{k+1} = 1 + x \, G_{k+1}^{k+2}.$$
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Section 2. -/
+public theorem augmentedKDyckGF_eq {k : ℕ} (hk : 1 ≤ k) :
+    augmentedKDyckGF (k + 1) =
+      1 + PowerSeries.X * augmentedKDyckGF (k + 1) ^ (k + 2) := by
+  have hG : PowerSeries.map Polynomial.C (augmentedKDyckGF (k + 1)) =
+      1 + PowerSeries.X *
+        PowerSeries.map Polynomial.C (augmentedKDyckGF (k + 1)) ^ (k + 2) := by
+    rw [dyck_GF hk]
+    calc walkGF k 0 1 = 1 + PowerSeries.C 1 * PowerSeries.X * walkGF k (k + 1) 1 :=
+          walkGF_zero_height k 1
+      _ = 1 + PowerSeries.X * walkGF k 0 1 ^ (k + 2) := by
+          have hpow : walkGF k 0 1 ^ (k + 2) =
+              walkGF k 0 1 ^ (k + 1) * walkGF k 0 1 := pow_succ _ _
+          rw [walkGF_eq_pow k (k + 1) 1, hpow]
+          simp
+  exact PowerSeries.map_injective Polynomial.C Polynomial.C_injective
+    (by simpa using hG)
+
+end
+
+-- The coefficient extraction adapts the Lagrange–Bürmann argument of
+-- `coeff_dyckGF_pow_mul` in `KBoxPathsReturnsMeanVariance.lean` to exponent one over ℤ.
+-- The binomial recurrence below follows that module's `coeff_dyckGF_pow`.
+open PowerSeries in
+private theorem coeff_augmentedKDyckGF_mul {k n : ℕ} (hk : 1 ≤ k) (hn : 0 < n) :
+    (n : ℤ) * coeff n (augmentedKDyckGF (k + 1)) = (((k + 2) * n).choose (n - 1) : ℤ) := by
+  let G := augmentedKDyckGF (k + 1)
+  have hG : G = 1 + X * G ^ (k + 2) := augmentedKDyckGF_eq hk
+  have hG₀ : constantCoeff G = 1 := by simpa using congrArg constantCoeff hG
+  let A := G - 1
+  have hA : HasSubst A := HasSubst.of_constantCoeff_zero' (by simp [A, hG₀])
+  have hsub : subst A (1 + X : PowerSeries ℤ) = G := by
+    rw [subst_add hA, subst_X hA, show (1 : PowerSeries ℤ) = C 1 by simp, subst_C]
+    simp [A]
+  have hfix : A = X * subst A ((1 + X : PowerSeries ℤ) ^ (k + 2)) := by
+    rw [subst_pow hA, hsub]
+    change G - 1 = _
+    rw [sub_eq_iff_eq_add, add_comm]
+    exact hG
+  have h := fps_lagrange_burmann_coeff' A ((1 + X) ^ (k + 2)) (1 + X) hfix n hn
+  rw [hsub, map_add, derivative_one, derivative_X, zero_add, one_mul, ← pow_mul] at h
+  calc
+    _ = coeff (n - 1) ((1 + X : PowerSeries ℤ) ^ ((k + 2) * n)) := h
+    _ = _ := by
+      rw [← binomialSeries_nat (R := ℤ), binomialSeries_coeff, Ring.choose_natCast]
+      simp
+
+/-- **Counting tailed $k$-box paths.** Let $k \ge 1$ and $n \ge 1$, and let $T$ be the number of
+$k$-box paths of size $n$ that end with $U^{k+1} D^k L$. Then
+$((k+2)(n-1)+1) \cdot T = \binom{(k+2)(n-1)+1}{n-1}$, and if $n \ge 2$ then also
+$(n-1) \cdot T = \binom{(k+2)(n-1)}{n-2}$.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Proposition 7
+(`jis-2024-24.2.4-prop-7`). -/
+public theorem card_tailed_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    ((k + 2) * (n - 1) + 1) *
+        ((kBoxPaths k n).filter fun w =>
+          List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
+      ((k + 2) * (n - 1) + 1).choose (n - 1) ∧
+    (2 ≤ n → (n - 1) * ((kBoxPaths k n).filter fun w =>
+          List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
+      ((k + 2) * (n - 1)).choose (n - 2)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
+  let a := (k + 2) * m
+  let c := ((kBoxPaths k (m + 1)).filter fun w =>
+    List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card
+  change (a + 1) * c = (a + 1).choose m ∧ (2 ≤ m + 1 → m * c = a.choose (m + 1 - 2))
+  have hc : PowerSeries.coeff m (augmentedKDyckGF (k + 1)) = (c : ℤ) := by
+    rw [coeff_augmentedKDyckGF_eq_walks hk, ← count_tailed_box (n := m) hk]
+  have hmul (hm : 0 < m) : m * c = a.choose (m - 1) := by
+    have h := coeff_augmentedKDyckGF_mul hk hm
+    rw [hc] at h
+    exact_mod_cast h
+  constructor
+  · rcases Nat.eq_zero_or_pos m with hm | hm
+    · subst m
+      have hG := congrArg PowerSeries.constantCoeff (augmentedKDyckGF_eq hk)
+      have h₀ : (c : ℤ) = 1 := by
+        rw [← hc, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+        simpa using hG
+      have h₁ : c = 1 := by exact_mod_cast h₀
+      simp [a, h₁]
+    · obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+      apply mul_right_cancel₀ hm.ne'
+      calc
+        (a + 1) * c * m = (a + 1) * (m * c) := by ring
+        _ = (a + 1) * a.choose r := by rw [hmul hm, hr]; simp
+        _ = (a + 1).choose m * m := by simpa only [hr] using Nat.add_one_mul_choose_eq a r
+  · intro h
+    rw [show m + 1 - 2 = m - 1 by omega]
+    exact hmul (by omega)
+
+
+/-! ### Generating functions by long ascents -/
+
+section
+
+local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
+local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
+
+-- Count the first index of each maximal ascent, remembering whether an ascent has already begun.
+private def startFlag (prev : Bool) (w : List SkewDyckStep) (i : ℕ) : Bool :=
+  decide (w[i]? = some U ∧ w[i + 1]? = some U) &&
+    (if i = 0 then !prev else decide (w[i - 1]? ≠ some U))
+
+private def longFrom (prev : Bool) : List SkewDyckStep → ℕ
+  | [] => 0
+  | a :: w => (if startFlag prev (a :: w) 0 then 1 else 0) + longFrom (decide (a = U)) w
+
+private theorem longFrom_cons (prev : Bool) (a : SkewDyckStep) (w : List SkewDyckStep) :
+    longFrom prev (a :: w) =
+      (if prev = false ∧ a = U ∧ w[0]? = some U then 1 else 0) +
+        longFrom (decide (a = U)) w := by
+  cases prev <;> cases a <;> simp [longFrom, startFlag]
+
+private theorem startFlag_cons_succ (prev : Bool) (a : SkewDyckStep)
+    (w : List SkewDyckStep) (i : ℕ) :
+    startFlag prev (a :: w) (i + 1) = startFlag (decide (a = U)) w i := by
+  cases i with
+  | zero => cases a <;> simp [startFlag]
+  | succ i => simp [startFlag, Nat.add_assoc]
+
+private theorem longFrom_count (prev : Bool) (w : List SkewDyckStep) :
+    longFrom prev w = (List.range w.length).countP (startFlag prev w) := by
+  induction w generalizing prev with
+  | nil => rfl
+  | cons a w ih =>
+      have h : startFlag prev (a :: w) ∘ Nat.succ = startFlag (decide (a = U)) w :=
+        funext (startFlag_cons_succ prev a w)
+      rw [List.length_cons, List.range_succ_eq_map, List.countP_cons, List.countP_map, longFrom,
+        ih, h, Nat.add_comm]
+
+private theorem skewLongAscents_eq (w : List SkewDyckStep) :
+    skewLongAscents w = longFrom false w := by
+  rw [skewLongAscents, ← List.countP_eq_length_filter, longFrom_count]
+  congr 1
+  funext i
+  by_cases h : i = 0 <;> simp [startFlag, h, Bool.decide_and, Bool.and_assoc]
+
+-- Runs of true letters in the unaugmented word. A final artificial U supplies the box marker.
+private def trueRuns (prev : Bool) : List Bool → ℕ
+  | [] => 0
+  | b :: w => (if b = true ∧ prev = false then 1 else 0) + trueRuns b w
+
+private theorem longFrom_downs (w : List SkewDyckStep) (n : ℕ) (prev : Bool) :
+    longFrom prev (List.replicate n D ++ L :: D :: w) = longFrom false w := by
+  induction n generalizing prev with
+  | zero => simp [longFrom_cons]
+  | succ n ih => simp [List.replicate_succ, longFrom_cons, ih]
+
+private theorem longFrom_boxTail (k : ℕ) (prev : Bool) :
+    longFrom prev (boxFactor k) = 0 := by
+  have hn (n : ℕ) (p : Bool) : longFrom p (List.replicate n D ++ [L]) = 0 := by
+    induction n generalizing p with
+    | zero => simp [longFrom_cons, longFrom]
+    | succ n ih => simp [List.replicate_succ, longFrom_cons, ih]
+  change longFrom prev (U :: (List.replicate k D ++ [L])) = 0
+  rw [longFrom_cons]
+  have h : (List.replicate k D ++ [L])[0]? ≠ some U := by
+    cases k <;> simp [List.replicate_succ]
+  rw [ite_eq_right (fun hstart => h hstart.2.2), Nat.zero_add]
+  exact hn k _
+
+private theorem head_augment_cons (k : ℕ) (a : Bool) (v : List Bool)
+    (tail : List SkewDyckStep) : (augmentKDyckWord k (a :: v) ++ tail)[0]? = some U := by
+  cases a <;> simp [augmentKDyckWord]
+
+private theorem longFrom_augment_append (k : ℕ) (prev : Bool) (v : List Bool)
+    (tail : List SkewDyckStep) (hzero : ∀ p, longFrom p tail = 0)
+    (hend : v.getLast? ≠ some true ∨ tail[0]? = some U) :
+    longFrom prev (augmentKDyckWord k v ++ tail) = trueRuns prev v := by
+  induction v generalizing prev with
+  | nil => simpa [augmentKDyckWord, trueRuns] using hzero prev
+  | cons a v ih =>
+      have hv : v.getLast? ≠ some true ∨ tail[0]? = some U := by
+        cases v with
+        | nil => simp
+        | cons b v => simpa using hend
+      have hfalse : augmentKDyckWord k (false :: v) ++ tail =
+          U :: (List.replicate (k - 1) D ++ L :: D :: (augmentKDyckWord k v ++ tail)) := by
+        simp [augmentKDyckWord, List.append_assoc]
+      cases a with
+      | false =>
+          rw [hfalse, longFrom_cons, longFrom_downs, ih false hv]
+          have hd : (List.replicate (k - 1) D ++ L :: D :: (augmentKDyckWord k v ++ tail))[0]? ≠
+              some U := by
+            cases k - 1 <;> simp [List.replicate_succ]
+          rw [ite_eq_right (fun hstart => hd hstart.2.2), Nat.zero_add]
+          simp [trueRuns]
+      | true =>
+          have ha : (augmentKDyckWord k v ++ tail)[0]? = some U := by
+            cases v with
+            | nil => simpa [augmentKDyckWord] using hend
+            | cons b v => exact head_augment_cons k b v tail
+          rw [show augmentKDyckWord k (true :: v) ++ tail =
+            U :: (augmentKDyckWord k v ++ tail) by simp [augmentKDyckWord]]
+          rw [longFrom_cons, show decide (U = U) = true by decide, ih true hv]
+          simp [trueRuns, ha]
+
+-- The same runs, counted by the transition that ends them instead of the one that starts them.
+private def falseTrue (w : List Bool) : ℕ :=
+  match w with
+  | [] => 0
+  | b :: v => (if b = false ∧ v.head? = some true then 1 else 0) + falseTrue v
+
+private theorem trueRuns_snoc (b : Bool) (v : List Bool) (p : Bool) :
+    trueRuns p (v ++ [b]) =
+      trueRuns p v + (if b = true ∧ v.getLast?.getD p = false then 1 else 0) := by
+  induction v generalizing p with
+  | nil => cases p <;> cases b <;> rfl
+  | cons x v ih =>
+      cases v with
+      | nil => cases p <;> cases x <;> cases b <;> rfl
+      | cons y v =>
+          change (if x = true ∧ p = false then 1 else 0) + trueRuns x ((y :: v) ++ [b]) =
+            ((if x = true ∧ p = false then 1 else 0) + trueRuns x (y :: v)) +
+              (if b = true ∧ (x :: y :: v).getLast?.getD p = false then 1 else 0)
+          rw [ih x, List.getLast?_cons_cons, List.getLast?_eq_some_getLast (by simp)]
+          exact (Nat.add_assoc _ _ _).symm
+
+private theorem runStarts_reverse (w : List Bool) :
+    trueRuns false w.reverse = falseTrue w + (if w.head? = some true then 1 else 0) := by
+  induction w with
+  | nil => rfl
+  | cons a w ih =>
+      rw [List.reverse_cons, trueRuns_snoc, ih, List.getLast?_reverse]
+      cases a <;> cases w with
+      | nil => decide
+      | cons a w => cases a <;> simp [falseTrue, Nat.add_comm]
+
+private theorem falseTrue_append_true (a b : List Bool) :
+    falseTrue (a ++ true :: b) = falseTrue a + falseTrue b +
+      (if a.getLast? = some false then 1 else 0) := by
+  induction a with
+  | nil => simp [falseTrue]
+  | cons x a ih =>
+      cases a with
+      | nil => cases x <;> simp [falseTrue, Nat.add_comm]
+      | cons y a =>
+          change (if x = false ∧ some y = some true then 1 else 0) +
+              falseTrue ((y :: a) ++ true :: b) =
+            ((if x = false ∧ some y = some true then 1 else 0) + falseTrue (y :: a)) +
+              falseTrue b + (if (x :: y :: a).getLast? = some false then 1 else 0)
+          rw [ih, List.getLast?_cons_cons]
+          omega
+
+private theorem no_true_head {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    w.head? ≠ some true := by
+  cases w with
+  | nil => simp
+  | cons a w =>
+      cases a with
+      | false => simp
+      | true =>
+          have hs := (stays_iff _ _ _).mp hw.1 1 (by simp)
+          simp [boolStep] at hs
+
+private theorem no_false_last {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    w.getLast? ≠ some false := by
+  intro hlast
+  have hf : w.reverse.head? = some false := by rwa [List.head?_reverse]
+  cases hr : w.reverse with
+  | nil => simp [hr] at hf
+  | cons x v =>
+      have hx : x = false := by simpa [hr] using hf
+      have h : w = v.reverse ++ [false] := by
+        simpa [hx] using congrArg List.reverse hr
+      rw [h] at hw
+      have hn := (stays_iff _ _ _).mp hw.1 v.reverse.length (by simp)
+      have he := hw.2
+      rw [List.take_left, Int.zero_add] at hn
+      change (0 : ℤ) + rise (boolStep k) (v.reverse ++ [false]) = 0 at he
+      rw [rise_append, rise_cons, rise_nil] at he
+      change (0 : ℤ) + (rise (boolStep k) v.reverse + ((k : ℤ) + 1 + 0)) = 0 at he
+      omega
+
+private def headMarked (w : List Bool) : ℕ :=
+  falseTrue w + if w.head? = some true then 1 else 0
+
+private def emptyMarked (w : List Bool) : ℕ :=
+  if w = [] then 1 else falseTrue w
+
+private theorem falseTrue_cut {k : ℕ} {a b : List Bool} (ha : Walk (boolStep k) 0 a) :
+    falseTrue (a ++ true :: b) = falseTrue a + falseTrue b := by
+  rw [falseTrue_append_true, ite_eq_right (no_false_last ha), add_zero]
+
+private theorem headMarked_cut {k : ℕ} {a b : List Bool} (ha : Walk (boolStep k) 0 a) :
+    headMarked (a ++ true :: b) = emptyMarked a + falseTrue b := by
+  rw [headMarked, falseTrue_cut ha, emptyMarked]
+  cases a with
+  | nil => simp [falseTrue, Nat.add_comm]
+  | cons x a =>
+      have hh : (x :: a).head? ≠ some true := no_true_head ha
+      have hx : x ≠ true := by simpa using hh
+      simp [hx]
+
+private noncomputable def ascentWalkGF (k h : ℕ) (stat : List Bool → ℕ) :
+    PowerSeries (Polynomial ℤ) :=
+  PowerSeries.mk fun n => ∑ w ∈ walks k h n, Polynomial.X ^ stat w
+
+private theorem ascentWalkGF_cut (k h : ℕ) (s l : List Bool → ℕ)
+    (score : ∀ {a b}, Walk (boolStep k) 0 a → s (a ++ true :: b) = l a + falseTrue b) :
+    ascentWalkGF k (h + 1) s = ascentWalkGF k 0 l * ascentWalkGF k h falseTrue := by
+  classical
+  apply PowerSeries.ext
+  intro n
+  simp only [PowerSeries.coeff_mul, ascentWalkGF, PowerSeries.coeff_mk]
+  symm
+  have hsum (ij : ℕ × ℕ) :
+      (∑ a ∈ walks k 0 ij.1, (Polynomial.X : Polynomial ℤ) ^ l a) *
+          (∑ b ∈ walks k h ij.2, (Polynomial.X : Polynomial ℤ) ^ falseTrue b) =
+        ∑ p ∈ walks k 0 ij.1 ×ˢ walks k h ij.2,
+          (Polynomial.X : Polynomial ℤ) ^ (l p.1 + falseTrue p.2) := by
+    rw [Finset.sum_product, Finset.sum_mul]
+    simp only [Finset.mul_sum, pow_add]
+  simp only [hsum]
+  rw [Finset.sum_sigma' (Finset.antidiagonal n)
+    (fun ij => walks k 0 ij.1 ×ˢ walks k h ij.2)
+    (fun _ p => (Polynomial.X : Polynomial ℤ) ^ (l p.1 + falseTrue p.2))]
+  refine Finset.sum_bij (fun p _ => p.2.1 ++ true :: p.2.2) ?_ ?_ ?_ ?_
+  · intro p hp
+    obtain ⟨hn, ha, hb⟩ := (Finset.mem_sigma.mp hp).imp Finset.mem_antidiagonal.mp
+      Finset.mem_product.mp
+    obtain ⟨ha₁, ha₂⟩ := mem_walks.mp ha
+    obtain ⟨hb₁, hb₂⟩ := mem_walks.mp hb
+    exact mem_walks.mpr ⟨by simp [List.count_append, ha₁, hb₁, hn], walk_append_true ha₂ hb₂⟩
+  · rintro ⟨ij, a, b⟩ hp ⟨ij', c, d⟩ hp' he
+    have hab := Finset.mem_product.mp (Finset.mem_sigma.mp hp).2
+    have hcd := Finset.mem_product.mp (Finset.mem_sigma.mp hp').2
+    obtain ⟨rfl, rfl⟩ := cut_injective (mem_walks.mp hab.1).2 (mem_walks.mp hcd.1).2 he
+    have hij : ij = ij' := Prod.ext
+      ((mem_walks.mp hab.1).1.symm.trans (mem_walks.mp hcd.1).1)
+      ((mem_walks.mp hab.2).1.symm.trans (mem_walks.mp hcd.2).1)
+    subst ij'
+    rfl
+  · intro w hw
+    obtain ⟨hn, hw⟩ := mem_walks.mp hw
+    obtain ⟨a, b, rfl, ha, hb⟩ := exists_cut hw
+    exact ⟨⟨(a.count false, b.count false), (a, b)⟩,
+      Finset.mem_sigma.mpr ⟨Finset.mem_antidiagonal.mpr (by simpa [List.count_append] using hn),
+        Finset.mem_product.mpr ⟨mem_walks.mpr ⟨rfl, ha⟩, mem_walks.mpr ⟨rfl, hb⟩⟩⟩, rfl⟩
+  · intro p hp
+    have ha := (Finset.mem_product.mp (Finset.mem_sigma.mp hp).2).1
+    rw [score (mem_walks.mp ha).2]
+
+private theorem ascentWalkGF_pow (k h : ℕ) :
+    ascentWalkGF k h falseTrue = ascentWalkGF k 0 falseTrue ^ (h + 1) := by
+  induction h with
+  | zero => simp
+  | succ h ih =>
+      rw [ascentWalkGF_cut k h falseTrue falseTrue falseTrue_cut, ih]
+      exact (pow_succ' _ (h + 1)).symm
+
+private theorem ascentWalks_zero (k : ℕ) : walks k 0 0 = {[]} := by
+  ext w
+  constructor
+  · intro hw
+    obtain ⟨hw, _, he⟩ := mem_walks.mp hw
+    rw [bool_rise, hw] at he
+    simpa using List.eq_nil_of_length_eq_zero (by rw [bool_length, hw]; omega)
+  · intro hw
+    have : w = [] := by simpa using hw
+    simp [this, mem_walks, Walk, Stays]
+
+private theorem emptyMarkedGF (k : ℕ) :
+    ascentWalkGF k 0 emptyMarked = ascentWalkGF k 0 falseTrue - 1 + 𝒕 := by
+  apply PowerSeries.ext
+  intro n
+  cases n with
+  | zero => simp [ascentWalkGF, ascentWalks_zero, emptyMarked, falseTrue]
+  | succ n =>
+      simp only [map_add, map_sub, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, sub_zero,
+        PowerSeries.coeff_succ_C, add_zero, ascentWalkGF, PowerSeries.coeff_mk]
+      apply Finset.sum_congr rfl
+      intro w hw
+      have hn : w ≠ [] := by
+        intro h
+        simpa [h] using (mem_walks.mp hw).1
+      rw [emptyMarked, ite_eq_right hn]
+
+private theorem ascentWalkGF_zero_height (k : ℕ) :
+    ascentWalkGF k 0 falseTrue = 1 + 𝒙 * ascentWalkGF k (k + 1) headMarked := by
+  apply PowerSeries.ext
+  intro n
+  cases n with
+  | zero => simp [ascentWalkGF, ascentWalks_zero, falseTrue]
+  | succ n =>
+      simp only [map_add, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, zero_add,
+        PowerSeries.coeff_succ_X_mul, ascentWalkGF, PowerSeries.coeff_mk]
+      symm
+      refine Finset.sum_bij (fun w _ => false :: w) ?_ ?_ ?_ ?_
+      · intro w hw
+        obtain ⟨hn, hw⟩ := mem_walks.mp hw
+        simpa [mem_walks, Walk, Stays, boolStep, hn, add_assoc] using hw
+      · intro a _ b _ hab
+        exact (List.cons.inj hab).2
+      · intro w hw
+        obtain ⟨hn, hp⟩ := mem_walks.mp hw
+        cases w with
+        | nil => simp at hn
+        | cons a w =>
+            cases a with
+            | false =>
+                exact ⟨w, mem_walks.mpr ⟨by simpa using hn,
+                  by simpa [Walk, Stays, boolStep, add_assoc] using hp⟩, rfl⟩
+            | true => exact (no_true_head hp rfl).elim
+      · intro w _
+        simp [headMarked, falseTrue, Nat.add_comm]
+
+private theorem headMarkedGF (k h : ℕ) :
+    ascentWalkGF k (h + 1) headMarked = ascentWalkGF k 0 falseTrue ^ (h + 1) *
+      (ascentWalkGF k 0 falseTrue - 1 + 𝒕) := by
+  rw [ascentWalkGF_cut k h headMarked emptyMarked headMarked_cut, emptyMarkedGF,
+    ascentWalkGF_pow k h]
+  exact mul_comm (ascentWalkGF k 0 falseTrue - 1 + 𝒕) (ascentWalkGF k 0 falseTrue ^ (h + 1))
+
+private theorem ascents_augment {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    skewLongAscents (augmentKDyckWord (k + 1) w.reverse) = falseTrue w := by
+  have h : w.reverse.getLast? ≠ some true := by
+    simpa using no_true_head hw
+  rw [skewLongAscents_eq, ← List.append_nil (augmentKDyckWord (k + 1) w.reverse),
+    longFrom_augment_append _ false _ [] (fun _ => rfl) (Or.inl h), runStarts_reverse,
+    ite_eq_right (no_true_head hw), Nat.add_zero]
+
+private theorem ascents_box (k : ℕ) (w : List Bool) :
+    skewLongAscents (box k w) = headMarked w := by
+  rw [box, skewLongAscents_eq,
+    longFrom_augment_append _ false _ _ (longFrom_boxTail k) (Or.inr rfl),
+    runStarts_reverse, headMarked]
+
+private theorem dyckLongGF {k : ℕ} (hk : 1 ≤ k) :
+    augmentedKDyckLongAscentGF (k + 1) = ascentWalkGF k 0 falseTrue := by
+  classical
+  apply PowerSeries.ext
+  intro n
+  simp only [augmentedKDyckLongAscentGF, ascentWalkGF, PowerSeries.coeff_mk]
+  symm
+  refine Finset.sum_bij (fun w _ => augmentKDyckWord (k + 1) w.reverse) ?_ ?_ ?_ ?_
+  · intro w hw
+    exact Finset.mem_image.mpr ⟨w.reverse, mem_kDyckWords_reverse.mpr hw, rfl⟩
+  · intro a _ b _ h
+    exact List.reverse_inj.mp (augment_injective hk h)
+  · intro w hw
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hw
+    exact ⟨u.reverse, mem_kDyckWords_reverse.mp (by simpa using hu), by simp⟩
+  · intro w hw
+    rw [ascents_augment (mem_walks.mp hw).2]
+
+private theorem boxLongGF (k : ℕ) (hk : 1 ≤ k) :
+    kBoxLongAscentGF k = 𝒙 * ascentWalkGF k k headMarked := by
+  apply PowerSeries.ext
+  intro n
+  cases n with
+  | zero => simp [kBoxLongAscentGF]
+  | succ n =>
+      simp only [PowerSeries.coeff_succ_X_mul, kBoxLongAscentGF, ascentWalkGF,
+        PowerSeries.coeff_mk, Nat.succ_ne_zero, ite_false]
+      symm
+      refine Finset.sum_bij (fun w _ => box k w) (fun w hw => (box_mem hk w).mpr hw)
+        (fun _ _ _ _ h => box_injective hk h) ?_ ?_
+      · intro w hw
+        obtain ⟨v, hv, he⟩ := box_surjective hk hw
+        exact ⟨v, hv, he⟩
+      · intro w _
+        rw [ascents_box]
+
+/-- **Long-ascent functional equations for $k$-box paths.** Let $\acute F_k(t, x)$ be the
+long-ascent generating function of $k$-box paths and $\acute G_k(t, x)$ that of augmented
+$k$-Dyck paths, including the empty path, both in $\mathbb{Z}[t][[x]]$. Then for every $k \ge 1$
+$$
+\acute F_k = x \, \acute G_{k+1}^{k} \, (\acute G_{k+1} - 1 + t),
+$$
+and for every $k \ge 2$
+$$
+\acute G_k = 1 + x \, \acute G_k^{k} \, (\acute G_k - 1 + t).
+$$
+
+The source's displayed sum for $\acute G_k$ omits the empty path; here $\acute G_k$ includes it
+(constant term $1$), as both equations require.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 12
+(`jis-2024-24.2.4-lem-12`). -/
+public theorem kBoxLongAscentGF_functional_equations :
+    (∀ k : ℕ, 1 ≤ k → kBoxLongAscentGF k =
+      𝒙 * augmentedKDyckLongAscentGF (k + 1) ^ k *
+        (augmentedKDyckLongAscentGF (k + 1) - 1 + 𝒕)) ∧
+    ∀ k : ℕ, 2 ≤ k → augmentedKDyckLongAscentGF k =
+      1 + 𝒙 * augmentedKDyckLongAscentGF k ^ k * (augmentedKDyckLongAscentGF k - 1 + 𝒕) := by
+  constructor
+  · intro k hk
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    rw [boxLongGF (j + 1) (by omega), headMarkedGF, ← dyckLongGF (by omega : 1 ≤ j + 1),
+      ← mul_assoc]
+  · intro k hk
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    have hj : 1 ≤ j := by omega
+    calc
+      augmentedKDyckLongAscentGF (j + 1) = 1 + 𝒙 * ascentWalkGF j (j + 1) headMarked := by
+        rw [dyckLongGF hj, ascentWalkGF_zero_height]
+      _ = _ := by rw [headMarkedGF, ← dyckLongGF hj, ← mul_assoc]
 
 end
 
