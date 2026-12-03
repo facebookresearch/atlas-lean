@@ -4,7 +4,7 @@ Let $H$ be a nonempty pattern of length $m \ge 1$ with stationary probability $P
 
 ## Remarks
 
-Related results, each stated on its own page: the [exact mean in a stationary Markov text](pattern-occurrence-moments/expected-occurrences-markov.md), $E\,O_n(H) = P(H)(n - m + 1)$ for $n \ge m$, which needs no primitivity, and the [exact variance in a Bernoulli text](pattern-occurrence-moments/variance-occurrences-bernoulli.md). The generating functions, the Markov variance, the central limit theorem and the large deviations stated here have no page of their own.
+Related results, each stated on its own page: the [exact mean in a stationary Markov text](pattern-occurrence-moments/expected-occurrences-markov.md), $E\,O_n(H) = P(H)(n - m + 1)$ for $n \ge m$, which needs no primitivity, and the [exact variance in a Bernoulli text](pattern-occurrence-moments/variance-occurrences-bernoulli.md). They do not cover the generating functions, the Markov variance or the local central limit theorem stated here.
 
 ## Depends on
 

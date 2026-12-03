@@ -4,7 +4,7 @@ For a finite nonempty set $S$ of nonempty strings over a finite alphabet, no one
 
 ## Remarks
 
-Related results, each stated on its own page for a nonempty, substring-free list of strings without repetition: [GREEDY is a 4-approximation](shortest-superstring-greedy/greedy-le-four-opt.md) (Theorem 12), [MGREEDY is a 4-approximation](shortest-superstring-greedy/mgreedy-le-four-opt.md) and [TGREEDY is a 3-approximation](shortest-superstring-greedy/tgreedy-le-three-opt.md) (Theorem 11). They use the overlap and merge defined beside them. The optimal cycle cover of MGREEDY (Theorem 10), the cycle-concatenation bound on its own (Theorem 8) and the MAX SNP-hardness (Theorem 18) have no page of their own.
+Related results, each stated on its own page for a nonempty, substring-free list of strings without repetition: [GREEDY is a 4-approximation](shortest-superstring-greedy/greedy-le-four-opt.md) (Theorem 12), [MGREEDY is a 4-approximation](shortest-superstring-greedy/mgreedy-le-four-opt.md) and [TGREEDY is a 3-approximation](shortest-superstring-greedy/tgreedy-le-three-opt.md) (Theorem 11). They use the overlap and merge defined beside them. They do not cover the optimal cycle cover of MGREEDY (Theorem 10), the cycle-concatenation bound on its own (Theorem 8) or the MAX SNP-hardness (Theorem 18).
 
 ## Depends on
 

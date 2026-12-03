@@ -8,7 +8,7 @@ and, for the zero event, the refined bound $|P(W = 0) - e^{-\lambda}| \le (b_1 +
 
 ## Remarks
 
-Related results, each stated on its own page in the topic of the Chen–Stein Poisson approximation, for a nonempty countable index set: [Poisson approximation for the number of occurrences](../chen-stein-poisson-approximation/tv-dist-law-wto-nat-poisson-le.md) (Theorem 1, the bound in total variation), the [probability of no occurrence](../chen-stein-poisson-approximation/abs-prob-w-eq-zero-sub-exp-le.md) (the zero event), [$b'_3 \le b_3$](../chen-stein-poisson-approximation/b-le-b.md) and [Poisson process approximation](../chen-stein-poisson-approximation/tv-dist-process-le.md) (Theorem 2). Their coarser forms carry $b_3$ where this page has $b'_3$.
+Related results, each stated on its own page in the topic of the Chen–Stein Poisson approximation, for a nonempty countable index set: [Poisson approximation for the number of occurrences](../chen-stein-poisson-approximation/tv-dist-law-wto-nat-poisson-le.md) (Theorem 1, the bound in total variation), the [probability of no occurrence](../chen-stein-poisson-approximation/abs-prob-w-eq-zero-sub-exp-le.md) (the zero event), [$b'_3 \le b_3$](../chen-stein-poisson-approximation/b-le-b.md) and [Poisson process approximation](../chen-stein-poisson-approximation/tv-dist-process-le.md) (Theorem 2). Their coarser forms carry $b_3$ where this page has $b'_3$ (the zero-event one when $b_1 + b_2 + b_3 < \infty$).
 
 ## Depends on
 

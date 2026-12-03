@@ -4,7 +4,7 @@ Let $A_1, A_2, \dots$ and $B_1, B_2, \dots$ be letters from a finite or countabl
 
 ## Remarks
 
-Related results, each stated on its own page for finite penalties $0 \le \mu, \delta < \infty$: the [existence of the growth constant](alignment-score-phase-transition/tendsto-global-score-div.md) $a(\mu, \delta)$, the [linear regime](alignment-score-phase-transition/tendsto-in-measure-local-score-div.md) (Lemma 3), the [logarithmic regime](alignment-score-phase-transition/tendsto-prob-local-score-log-window.md) (Lemma 2) and the [large-deviation rate](alignment-score-phase-transition/rate-pos.md) behind the constant $b$. The separating line $\{a = 0\}$ (Lemma 1) and the infinite penalties have no page of their own.
+Related results, each stated on its own page for finite penalties $0 \le \mu, \delta < \infty$: the [existence of the growth constant](alignment-score-phase-transition/tendsto-global-score-div.md) $a(\mu, \delta)$, the [linear regime](alignment-score-phase-transition/tendsto-in-measure-local-score-div.md) (Lemma 3), the [logarithmic regime](alignment-score-phase-transition/tendsto-prob-local-score-log-window.md) (Lemma 2) and the [large-deviation rate](alignment-score-phase-transition/rate-pos.md) behind the constant $b$. They do not cover the separating line $\{a = 0\}$ (Lemma 1) or infinite penalties.
 
 ## Depends on
 

@@ -8,7 +8,7 @@ in particular $P(\lim_n M_n/\log_{1/p} n = 2) = 1$, twice the Erdős–Rényi gr
 
 ## Remarks
 
-Related results, each stated on its own page for i.i.d. letters: the [second-order window of Theorem 2](longest-match-shifts/ae-eventually-longest-match-window.md), the [limit $M_n/\log_{1/p} n \to 2$](longest-match-shifts/ae-tendsto-longest-match-div-log.md), and a [tail bound for the longest match](longest-match-shifts/prob-longest-match-sub-ge-le.md). The Markov case (Theorem 3), the matches with errors (Corollary 1) and the sequences of unequal lengths (Section 4) have no page of their own.
+Related results, each stated on its own page for i.i.d. letters: the [second-order window of Theorem 2](longest-match-shifts/ae-eventually-longest-match-window.md), the [limit $M_n/\log_{1/p} n \to 2$](longest-match-shifts/ae-tendsto-longest-match-div-log.md), and a [tail bound for the longest match](longest-match-shifts/prob-longest-match-sub-ge-le.md). They do not cover the Markov case (Theorem 3), the matches with errors (Corollary 1) or the sequences of unequal lengths (Section 4).
 
 ## Depends on
 
