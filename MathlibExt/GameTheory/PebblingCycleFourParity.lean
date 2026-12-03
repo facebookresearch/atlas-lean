@@ -16,7 +16,8 @@ import Mathlib.Tactic.FinCases
 
 In the closed union of the two mod-three patterns from Theorem 16, the parity of the
 remaining number of pebbles determines the outcome. For Theorem 17, a reply that restores
-equal residues at opposite vertices yields a P-position by induction.
+equal residues at opposite vertices yields a P-position by induction. For Theorem 19, an
+AABC position admits a single move into that P-position class.
 -/
 
 namespace MetaMathlibExt
@@ -155,5 +156,44 @@ public theorem pebbling_cycleFour_isP_of_modFourABABHat (a : Fin 4 → ℕ)
     have hrtotal := cycleFour_move_total hr
     exact (isP_iff (pebblingGame (SimpleGraph.cycleGraph 4) 1) q).1 hqP r hr
       (ih (∑ i, r i) (by omega) r rfl hrpattern)
+
+/-- **Positions in $Y_{aabc}$ are N-positions of $(2:1)$-pebbling on $C_4$.** Consider the
+$(2:1)$-pebbling game on the cycle $C_4$ with vertices $v_0, v_1, v_2, v_3$, where $v_i$ is
+adjacent to $v_{i \pm 1}$ (indices mod $4$). Let $a = (a_0, a_1, a_2, a_3)$ be a position, with
+$a_i$ pebbles on $v_i$, that lies in $Y_{aabc}$: for some $i$, $a_{i+2} \equiv a_i + 2$ and
+$a_{i+1} \equiv a_{i-1} + 1 \pmod 4$. Then $a$ is an N-position, that is, not a P-position.
+
+Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
+Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
+Article 24.5.8, Theorem 19. -/
+public theorem pebbling_cycleFour_isN_of_modFourAABC (a : Fin 4 → ℕ)
+    (ha : C4ModFourAABC a) : ¬ IsP (pebblingGame (SimpleGraph.cycleGraph 4) 1) a := by
+  obtain ⟨i, htwo, hone⟩ := ha
+  -- Send to i - 1 from whichever of i and i + 2 can spare two pebbles.
+  have geometry : ∀ i : Fin 4, (SimpleGraph.cycleGraph 4).Adj i (i - 1) ∧
+      (SimpleGraph.cycleGraph 4).Adj (i + 2) (i - 1) ∧
+      i - 1 + 2 = i + 1 ∧ i + 2 + 2 = i := by decide
+  obtain ⟨hadj, hadj', hnext, hopp⟩ := geometry i
+  obtain ⟨s, hs, hlegal, hmatch⟩ : ∃ s : Fin 4, (SimpleGraph.cycleGraph 4).Adj s (i - 1) ∧
+      2 ≤ a s ∧ a s - 2 ≡ a (s + 2) [MOD 4] := by
+    unfold Nat.ModEq at htwo ⊢
+    by_cases h : 2 ≤ a i
+    · exact ⟨i, hadj, h, by omega⟩
+    · exact ⟨i + 2, hadj', by omega, by rw [hopp]; omega⟩
+  -- The move equalizes residues on both opposite pairs, reaching a P-position.
+  let t := i - 1
+  change (SimpleGraph.cycleGraph 4).Adj s t at hs
+  have disjoint : ∀ s t : Fin 4, (SimpleGraph.cycleGraph 4).Adj s t →
+      s + 2 ≠ s ∧ s + 2 ≠ t ∧ t + 2 ≠ s ∧ t + 2 ≠ t := by decide
+  obtain ⟨hss, hst, hts, htt⟩ := disjoint s t hs
+  intro hP
+  apply (isP_iff _ _).1 hP (pebblingStep 1 a s t)
+    ((mem_pebblingMoves _ _ _ _).2 ⟨s, t, hs, hlegal, rfl⟩)
+  apply pebbling_cycleFour_isP_of_modFourABABHat
+  apply (c4ModFour_iff_adjacent _ s t hs).2
+  constructor
+  · simpa [pebblingStep_apply, hs.ne, hss, hst] using hmatch
+  · have hrecv : a t + 1 ≡ a (t + 2) [MOD 4] := by simpa only [t, hnext] using hone.symm
+    simpa [pebblingStep_apply, hts, htt] using hrecv
 
 end MetaMathlibExt

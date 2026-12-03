@@ -134,4 +134,29 @@ example :
   intro F L
   exact gibonacci_product_four_index_identity F L fib_add_two lucas_add_two 2 (-1) (-3) 3
 
+-- At `n = 1`, the six terms for four copies of Fibonacci with zero shifts are
+-- `0, 5, -10, 160, -405, 625`; the other side is `25 * (16 - 1)`.
+example :
+    (∑ j ∈ Finset.range 6, -(-1 : ℝ) ^ j * ((5 : ℕ).choose j : ℝ) *
+      (Int.fib (j : ℤ) : ℝ) ^ 4) = 375 ∧
+      (25 : ℝ) * ((Int.fib 3 : ℝ) ^ 4 - (Int.fib 2 : ℝ) ^ 4) = 375 := by
+  have h3 : Nat.fib 3 = 2 := by decide
+  have h4 : Nat.fib 4 = 3 := by decide
+  have h5 : Nat.fib 5 = 5 := by decide
+  have hi3 : Int.fib 3 = 2 := by decide
+  norm_num [Finset.sum_range_succ, Int.fib_zero, Int.fib_one, Int.fib_two, h3, h4, h5, hi3,
+    Nat.choose]
+
+-- A client uses a nonzero binomial parameter, two sequences and a negative shift.
+example :
+    let F : ℤ → ℝ := fun j => (Int.fib j : ℝ)
+    let L : ℤ → ℝ := fun j => (Int.fib (j - 1) + Int.fib (j + 1) : ℝ)
+    (∑ j ∈ Finset.range 6, -(-1 : ℝ) ^ j * ((5 : ℕ).choose j : ℝ) *
+      F (j - 1) * L j * F (j + 1) * L (j + 2)) =
+      25 * (F 2 * L 3 * F 4 * L 5 - F 1 * L 2 * F 3 * L 4) := by
+  intro F L
+  simpa [Int.add_neg_eq_sub] using
+    alternating_binomial_sum_four_gibonacci_product F L F L fib_add_two lucas_add_two fib_add_two
+      lucas_add_two 1 (-1) 0 1 2
+
 end MetaMathlibExt.gibonacci_mul_add_neg_one_pow_eq_fib_mul.Tests

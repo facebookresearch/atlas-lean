@@ -25,6 +25,8 @@
 - [The Erdős constant $\alpha_k$](erdos-alpha.md)
 - [Erdős Problem 652](conjecture.md)
 - [Erdős Problem 652 is true](conjecture-holds.md)
+- [Distance set from increasing pairs](distance-set-map-eq-image-filter-lt.md)
+- [Distance multiplicity from increasing pairs](distance-multiplicity-map-eq-card-filter.md)
 - [Rich distances](rich-distances.md)
 - [Maximal number of rich distances](max-rich-distances.md)
 - [Statement of Erdős Problem 756 on rich distances](conjecture-2.md)

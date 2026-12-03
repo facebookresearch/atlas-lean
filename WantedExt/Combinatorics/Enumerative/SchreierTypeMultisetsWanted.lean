@@ -31,51 +31,18 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.FloorNonMultiples
+public import MathlibExt.Combinatorics.Enumerative.SchreierAvoidingMultiplesCount
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
 public import WantedExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 public import MathlibExt.Combinatorics.Enumerative.ColoredSchreierMultisetCount
+public import MathlibExt.Combinatorics.Enumerative.SchreierMultisetCount
 
 namespace MetaMathlibExt
 
 open MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
 @[expose] public section
-
-/-- **Ground multiset for Schreier-type multisets.** For natural numbers $s$ and $n$, this is the
-multiset $\{1^s, \dots, (n - 1)^s, n\}$, in which each of $1, \dots, n - 1$ has multiplicity $s$
-and $n$ appears once.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `A^{(s)}_{p,n}`). -/
-def schreierMultisetPool (s n : ℕ) : Multiset ℕ :=
-  (∑ k ∈ Finset.Icc 1 (n - 1), Multiset.replicate s k) + {n}
-
-/-- **Number of Schreier-type multisets.** For natural numbers $s$, $p$ and $n$, $|A^{(s)}_{p,n}|$
-is the number of distinct sub-multisets $F$ of $\{1^s, \dots, (n - 1)^s, n\}$ (each of
-$1, \dots, n - 1$ with multiplicity $s$, and $n$ once) such that $n \in F$ and every element of $F$
-is at least $p|F|$, where $|F|$ counts multiplicity.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `A^{(s)}_{p,n}`). -/
-def schreierMultisetCount (s p n : ℕ) : ℕ :=
-  ((schreierMultisetPool s n).powerset.toFinset.filter fun F =>
-    n ∈ F ∧ ∀ x ∈ F, p * Multiset.card F ≤ x).card
-
-/-- **Small values of the Schreier multiset count.** Let $|A^{(s)}_{p,n}|$ be the number of
-distinct sub-multisets $F$ of $\{1^s, \dots, (n - 1)^s, n\}$ with $n \in F$ and every element of
-$F$ at least $p|F|$, where $|F|$ counts multiplicity. Then $|A^{(2)}_{1,4}| = 4$ and
-$|A^{(2)}_{2,5}| = 2$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Table 1. -/
-theorem schreierMultisetCount_small :
-    schreierMultisetCount 2 1 4 = 4 ∧ schreierMultisetCount 2 2 5 = 2 := by
-  decide +kernel
-
 
 /-- **Small values of the colored Schreier multiset count.** The numbers of colored Schreier-type
 multisets satisfy $|B^{(2)}_{1,4}| = 6$ and $|B^{(2)}_{2,5}| = 3$ (Table 2 of the paper).
@@ -87,18 +54,6 @@ theorem coloredSchreierMultisetCount_small :
     coloredSchreierMultisetCount 2 1 4 = 6 ∧ coloredSchreierMultisetCount 2 2 5 = 3 := by
   decide
 
-/-- **First non-multiples of an integer.** For natural numbers $u$ and $n$, $G_{u,n}$ is the set of
-positive integers $k \le un$ with $u \nmid k$ such that at most $n$ of the integers in $[1, k]$
-are not divisible by $u$. For $u \ge 1$ the bound $k \le un$ is automatic, and $G_{u,n}$ is the
-set of the first $n$ positive integers not divisible by $u$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `G_{u,n}`). -/
-def firstNonMultiples (u n : ℕ) : Finset ℕ :=
-  (Finset.range (u * n + 1)).filter fun k =>
-    0 < k ∧ ¬ u ∣ k ∧ ((Finset.Icc 1 k).filter fun j => ¬ u ∣ j).card ≤ n
-
 /-- **The first four positive integers not divisible by 3.** The set $G_{3,4}$ of the first four
 positive integers not divisible by $3$ is $\{1, 2, 4, 5\}$.
 
@@ -107,23 +62,6 @@ Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26
 Article A53, Section 1. -/
 theorem firstNonMultiples_three_four : firstNonMultiples 3 4 = {1, 2, 4, 5} := by
   decide
-
-/-- **Schreier sets avoiding multiples.** For natural numbers $u$ and $n$, let $G_{u,n}$ be the
-set of the first $n$ positive integers not divisible by $u$ (taken to be empty when $u = 0$), and
-call a finite set $F$ of natural numbers Schreier when every element of $F$ is at least $|F|$.
-Then $|D_{u,n}|$ is the number of Schreier sets $F \subseteq G_{u,n}$ with
-$\lfloor (un - 1)/(u - 1) \rfloor \in F$.
-
-For $u \le 1$ or $n = 0$ the set $G_{u,n}$ is empty and the count is $0$; otherwise $un - 1$ and
-$u - 1$ are positive, so the natural-number subtraction and floor division agree with the real
-expression.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `D_{u,n}`). -/
-def schreierAvoidingMultiplesCount (u n : ℕ) : ℕ :=
-  ((firstNonMultiples u n).powerset.filter fun F =>
-    (u * n - 1) / (u - 1) ∈ F ∧ IsSchreier F).card
 
 /-- **Small values of the count of Schreier sets avoiding multiples.** The numbers of Schreier-type
 sets avoiding multiples satisfy $|D_{2,6}| = 12$ and $|D_{3,6}| = 9$ (Table 3 of the paper).
@@ -134,94 +72,6 @@ Article A53, Table 3. -/
 theorem schreierAvoidingMultiplesCount_small :
     schreierAvoidingMultiplesCount 2 6 = 12 ∧ schreierAvoidingMultiplesCount 3 6 = 9 := by
   decide
-
-/-- **Initial values of the parent sequence.** For all natural numbers $u$ and $n$ with $n < 2u$,
-the parent sequence $d_{u,n}$ satisfies $d_{u,n} = 1$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4. -/
-theorem schreierParentD_of_lt {u n : ℕ} (hn : n < 2 * u) : schreierParentD u n = 1 := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-/-- **Recurrence for the parent sequence.** For all natural numbers $u \ge 1$ and $n \ge 2u$, the
-parent sequence $d_{u,n}$ satisfies $d_{u,n} = d_{u,n-u} + d_{u,n-2u+1}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4. -/
-theorem schreierParentD_rec {u n : ℕ} (hu : 1 ≤ u) (hn : 2 * u ≤ n) :
-    schreierParentD u n = schreierParentD u (n - u) + schreierParentD u (n - 2 * u + 1) := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-/-- **Formula and recurrence for Schreier-type multisets.** Let $s, p \ge 1$, and for $n \ge 1$
-let $|A^{(s)}_{p,n}|$ be the number of distinct sub-multisets $F$ of
-$\{1^s, \dots, (n - 1)^s, n\}$ with $n \in F$ and $\min F \ge p|F|$, where $|F|$ counts
-multiplicity. For $1 \le n \le sp + 1$,
-
-$$|A^{(s)}_{p,n}| = \sum_{k=1}^{\lfloor (sn+1)/(sp+1) \rfloor} \binom{n - pk + k - 2}{k - 1},$$
-
-and for $n \ge sp + 2$,
-
-$$|A^{(s)}_{p,n}| = \sum_{i=0}^{s} |A^{(s)}_{p,n-1-ip}|.$$
-
-In the first sum $pk \le n$, so the top $n - pk + k - 2$ is negative only for $k = 1$ and $n = p$,
-where the coefficient is $\binom{-1}{0} = 1$; the natural-number subtraction gives
-$\binom{0}{0} = 1$ there as well.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Theorem 1 (`integers-2026-A53-thm-1`). -/
-public theorem_wanted schreierMultisetCount_formula_and_recurrence {s p : ℕ} (hs : 1 ≤ s)
-    (hp : 1 ≤ p) :
-    (∀ n, 1 ≤ n → n ≤ s * p + 1 →
-      schreierMultisetCount s p n =
-        ∑ k ∈ Finset.Icc 1 ((s * n + 1) / (s * p + 1)), (n - p * k + k - 2).choose (k - 1)) ∧
-    ∀ n, s * p + 2 ≤ n →
-      schreierMultisetCount s p n =
-        ∑ i ∈ Finset.range (s + 1), schreierMultisetCount s p (n - 1 - i * p)
-
-
-/-- **Colored Schreier multiset counts are a subsequence of the parent sequence.** For all
-positive integers $s$, $p$ and $n$, the number $|B^{(s)}_{p,n}|$ of colored Schreier-type
-multisets equals the term $b^{(s)}_{p,ns-s+1}$ of the parent sequence $b^{(s)}_{p,m}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Lemma 1 (`integers-2026-A53-lem-1`). -/
-public theorem_wanted coloredSchreierMultisetCount_eq_schreierParentB {s p n : ℕ} (hs : 1 ≤ s)
-    (hp : 1 ≤ p) (hn : 1 ≤ n) :
-    coloredSchreierMultisetCount s p n = schreierParentB s p (n * s - s + 1)
-
-/-- **Schreier sets avoiding multiples are counted by a subsequence of the parent sequence.**
-For every integer $u \ge 2$ and every integer $n \ge 1$, the number $|D_{u,n}|$ of Schreier-type
-sets avoiding multiples of $u$ equals the term $d_{u,un-(u-1)}$ of the parent sequence $d_{u,m}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Proposition 3 (`integers-2026-A53-prop-3`). -/
-public theorem_wanted schreierAvoidingMultiplesCount_eq_schreierParentD {u n : ℕ} (hu : 2 ≤ u)
-    (hn : 1 ≤ n) :
-    schreierAvoidingMultiplesCount u n = schreierParentD u (u * n - (u - 1))
-
-/-- **Fibonacci values and a recurrence for Schreier sets avoiding multiples.** Let $u \ge 2$,
-write $|D_{u,n}|$ for the number of Schreier-type sets avoiding multiples of $u$, and write $F_n$
-for the Fibonacci numbers, with $F_0 = 0$ and $F_1 = 1$. For $1 \le n \le 2u - 1$,
-$|D_{u,n}| = F_n$, and for $n \ge 2u$, as an identity of integers,
-$$|D_{u,n}| = \sum_{i=1}^{u} (-1)^{i-1} \binom{u}{i} |D_{u,n-i}| + |D_{u,n-2u+1}|.$$
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Theorem 3 (`integers-2026-A53-thm-3`). -/
-public theorem_wanted schreierAvoidingMultiplesCount_fib_and_recurrence {u : ℕ} (hu : 2 ≤ u) :
-    (∀ n, 1 ≤ n → n ≤ 2 * u - 1 → schreierAvoidingMultiplesCount u n = Nat.fib n) ∧
-    ∀ n, 2 * u ≤ n →
-      (schreierAvoidingMultiplesCount u n : ℤ) =
-        ∑ i ∈ Finset.Icc 1 u,
-            (-1 : ℤ) ^ (i - 1) * u.choose i * schreierAvoidingMultiplesCount u (n - i) +
-          schreierAvoidingMultiplesCount u (n - 2 * u + 1)
 
 end
 

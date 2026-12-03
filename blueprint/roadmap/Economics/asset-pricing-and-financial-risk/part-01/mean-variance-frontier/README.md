@@ -1,5 +1,6 @@
 # Mean–variance frontier
 
+- [Global minimum-variance weights](global-min-variance-portfolio.md)
 - [Constraint matrix of the Markowitz problem](constraint-matrix.md)
 - [Feasible portfolio for a target expected return](is-feasible.md)
 - [Minimum-variance portfolio for a target return](min-variance-portfolio.md)
