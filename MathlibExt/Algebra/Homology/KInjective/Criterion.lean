@@ -193,7 +193,8 @@ private lemma homComplexMap_id_apply {K L I : CochainComplex C ℤ}
     (CochainComplex.HomComplex.Cochain.ofHom f).comp z (zero_add d)
   ext p q hpq
   simp only [CochainComplex.HomComplex.mapLinear_v, HomologicalComplex.id_f,
-    Category.comp_id, CochainComplex.HomComplex.Cochain.zero_cochain_comp_v]
+    Category.comp_id, CochainComplex.HomComplex.Cochain.zero_cochain_comp_v,
+    CochainComplex.HomComplex.Cochain.ofHom_v]
 
 omit [IsGrothendieckAbelian.{w, v, u} C] in
 private lemma homComplexMap_precomp_surjective {K L I : CochainComplex C ℤ}
