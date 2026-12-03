@@ -1,5 +1,15 @@
 # Part 2 of 6
 
-- [Varieties](varieties/README.md)
 - [View Serializability](view-serializability/README.md)
 - [Threshold Counter](threshold-counter/README.md)
+- [Binary Csp](binary-csp/README.md)
+- [Binary Csp Correct](binary-csp-correct/README.md)
+- [Coding](coding/README.md)
+- [Cov Lower Bound](cov-lower-bound/README.md)
+- [Decision Tree Reindex](decision-tree-reindex/README.md)
+- [Per Label Measurement](per-label-measurement/README.md)
+- [Revealment](revealment/README.md)
+- [Revealment Construction](revealment-construction/README.md)
+- [Revealment Cross Box](revealment-cross-box/README.md)
+- [Sharpness FK](sharpness-fk/README.md)
+- [Tree Complete](tree-complete/README.md)
