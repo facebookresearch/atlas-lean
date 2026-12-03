@@ -33,6 +33,7 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 
 ## Lipid synthesis
 
+- [Fatty acid synthesis and chain notation](fatty-acid-synthesis/README.md)
 - [Net reaction of squalene synthesis from acetyl-CoA](net-reaction-of-squalene-synthesis-from-acetyl-coa.md)
 
 ## Lipid transport and ketone bodies
