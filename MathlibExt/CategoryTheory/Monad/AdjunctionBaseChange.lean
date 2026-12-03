@@ -50,6 +50,8 @@ def monadBaseChangeComparisonIso (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
           (asIso (mateEquiv adj₁ adj₂ alpha.hom)).symm ≪≫
             (Functor.associator L₁ R₁ G).symm
 
+/-- The component of the adjunction-square comparison is
+`R₂.map (alpha.hom.app X) ≫ β.inv.app (L₁.obj X)`, where `β` is its invertible right mate. -/
 @[simp]
 theorem monadBaseChangeComparisonIso_hom_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     [IsIso (mateEquiv adj₁ adj₂ alpha.hom)] (X : A) :

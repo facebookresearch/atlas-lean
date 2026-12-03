@@ -58,11 +58,14 @@ def kleisliToFreeAlgebra (T : Monad C) : Kleisli T ⥤ T.Algebra where
         (Kleisli.Adjunction.fromKleisli T).map g
     exact (Kleisli.Adjunction.fromKleisli T).map_comp f g
 
+/-- The carrier of the free algebra on a Kleisli object `X` is `T.obj X.of`. -/
 @[simp]
 theorem kleisliToFreeAlgebra_obj_A (T : Monad C) (X : Kleisli T) :
     ((kleisliToFreeAlgebra T).obj X).A = T.obj X.of :=
   rfl
 
+/-- The carrier map induced by a Kleisli arrow `f : X ⟶ Y` is
+`T.map f.of ≫ T.μ.app Y.of`. -/
 @[simp]
 theorem kleisliToFreeAlgebra_map_f (T : Monad C)
     {X Y : Kleisli T} (f : X ⟶ Y) :
@@ -123,6 +126,7 @@ def kleisliToFreeAlgebraIso (M : StrongEMBaseChange T S F) :
           F.map ((Kleisli.Adjunction.fromKleisli T).map f)
     exact M.fromKleisliIso.hom.naturality f)
 
+/-- The forward free-algebra comparison has carrier `M.comparisonIso.hom.app X.of`. -/
 @[simp]
 theorem kleisliToFreeAlgebraIso_hom_f (M : StrongEMBaseChange T S F)
     (X : Kleisli T) :
@@ -130,6 +134,7 @@ theorem kleisliToFreeAlgebraIso_hom_f (M : StrongEMBaseChange T S F)
       M.comparisonIso.hom.app X.of :=
   rfl
 
+/-- The inverse free-algebra comparison has carrier `M.comparisonIso.inv.app X.of`. -/
 @[simp]
 theorem kleisliToFreeAlgebraIso_inv_f (M : StrongEMBaseChange T S F)
     (X : Kleisli T) :
