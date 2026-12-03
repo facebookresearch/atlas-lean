@@ -39,16 +39,20 @@ private theorem singleZeroShiftHomologyIso_eq_refl :
         F.rightDerivedFunctorPlus 0 0 0 (zero_add 0) =
       Iso.refl (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D 0) := by
+  have hH0 : (DerivedCategory.Plus.homologyFunctor D 0).shift (0 : ℤ) =
+      DerivedCategory.Plus.homologyFunctor D 0 := rfl
   ext A
-  dsimp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq]
   simp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq,
-    neg_zero, Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-    Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
-    Functor.whiskerLeft_app, SingleFunctors.shiftIso_zero_inv_app,
+    show -(0 : ℤ) = 0 from rfl, Iso.trans_hom, Iso.symm_hom,
+    Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
+    NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
+  simp only [SingleFunctors.shiftIso_zero_inv_app,
     Functor.commShiftIso_zero, Functor.CommShift.isoZero_hom_app,
-    Functor.shiftIso_zero_hom_app, Functor.map_comp, Category.assoc]
+    Functor.shiftIso_zero_hom_app, hH0, Functor.comp_map,
+    Functor.map_comp, Category.assoc]
   simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
-    Functor.map_id, Category.comp_id, Category.id_comp, Iso.refl_hom, NatTrans.id_app]
+    Functor.map_id, Functor.comp_obj, Category.comp_id, Category.id_comp,
+    Iso.refl_hom, NatTrans.id_app]
 
 /-- In degree zero the shifted singleton calculation is the actual-unit zero
 comparison, under the original functor associator. -/
