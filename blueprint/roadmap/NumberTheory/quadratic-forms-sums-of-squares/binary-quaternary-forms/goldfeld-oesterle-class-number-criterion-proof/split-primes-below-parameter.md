@@ -17,7 +17,7 @@ Then:
 This is Oesterlé's Lemme 1 of §3.5 (a second lemma numbered 1, after the one of §3.3); he writes
 "le plus petit entier", the integers $m \ge 1$ being meant, and "supérieur à $U$" in 3.
 
-The argument, as printed, with the arithmetic recomputed. For 1, let $p \ne p'$ be two such primes and
+The argument. For 1, let $p \ne p'$ be two such primes and
 $m' = \lfloor m \rfloor$. The series $\frac{1 + p^{-s}}{1 - p^{-s}} \cdot \frac{1 + p'^{-s}}{1 - p'^{-s}}$ is dominated by
 $\zeta_K(s)/\zeta(2s)$, and its coefficient at $p^\ell p'^{\ell'}$ is $1$, $2$ or $4$ as none, one or both of
 $\ell, \ell'$ are positive. For $\ell + \ell' \le m'$, $p^\ell p'^{\ell'} \le U^{m'} \le U^m = \sqrt d / 2$, as $U > 1$. Summing
@@ -42,7 +42,8 @@ $(d/4)^{1/T} \ge (d/4)^{1/(2m)} = U$.
 
 - [Domination of the Euler factors at split primes by $|\mu| \star \chi_D$](../../../zeta-l-functions/dedekind-zeta-functions/split-prime-euler-factors-le-abs-moebius.md), for the domination in 1
 - [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](dedekind-zeta-over-zeta-double-euler-product.md), for $\sum \nu_D(n) n^{-s} = \zeta_K(s)/\zeta(2s)$ in 1
-- [Small coefficients of $\zeta_K(s)/\zeta(2s)$ and the class number](small-coefficient-sum-le-class-number.md), for $\sum_{n \le \sqrt d / 2} \nu_n \le h$ in 1
+- [$\zeta_K(s)$ and $\zeta_K(s)/\zeta(2s)$ as sums over reduced forms](zeta-over-zeta-double-reduced-forms.md), for $\nu_n = b_n$, the coefficients of the reduced-forms series, in 1
+- [Small coefficients of the reduced-forms series and the class number](reduced-forms-series-small-coefficient-sum.md), for $\sum_{n \le \sqrt d / 2} \nu_n \le h$ in 1
 - [A split prime to the power of the class number is at least $|D|/4$](../../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), for $p^h \ge d/4$ in 2
 - [Genus theory bound on the prime divisors of a fundamental discriminant](../genus-two-power-dvd-class-number.md), for $2^{T - 1} \mid h$ in 3
 - [Fundamental discriminant](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/is-fundamental-discriminant.md), for $d$ or $d/4$ squarefree in 3
