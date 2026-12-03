@@ -4,6 +4,7 @@ The function is evaluated without noise. DOO uses the diameters $\delta(h)$ of t
 the function is locally smooth around a maximizer; SOO uses no such knowledge, and its loss bound is that of DOO with
 the number of expansions divided by the maximal depth of its tree, and the depth limited by it.
 
+- [B-value of a node for DOO](b-value-of-a-node-for-doo.md)
 - [Deterministic optimistic optimization (DOO)](doo.md)
 - [Loss of DOO](loss-of-doo.md)
 - [Loss of DOO for exponentially decreasing diameters](loss-of-doo-for-exponentially-decreasing-diameters.md)

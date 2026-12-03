@@ -1,0 +1,18 @@
+# SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP to SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED TARDINESS
+
+- [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP](tardy-tasks-with-release-times-mem-np.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES](sat-dec-poly-many-one-red-tardy-tasks-wi.md)
+- [SEQUENCING TO MINIMIZE TOTAL COMPLETION TIME WITH RELEASE TIMES belongs to NP](total-completion-time-with-release-times-3-2.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE TOTAL COMPLETION TIME WITH RELEASE TIMES](sat-dec-poly-many-one-red-total-completi.md)
+- [SINGLE-MACHINE TOTAL LATE WORK belongs to NP](total-late-work-mem-np.md)
+- [SAT reduces to SINGLE-MACHINE TOTAL LATE WORK](sat-dec-poly-many-one-red-total-late-wor.md)
+- [SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES belongs to NP](total-tardiness-with-release-times-mem-n.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES](sat-dec-poly-many-one-red-total-tardines.md)
+- [SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP](weighted-completion-time-with-release-ti-4-2.md)
+- [SAT reduces to SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME](sat-dec-poly-many-one-red-weighted-compl.md)
+- [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to NP](preemptive-weighted-completion-time-with-3-2.md)
+- [PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES](partition-dec-poly-many-one-red-preempti.md)
+- [SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME belongs to NP](single-machine-chains-time-lags-total-co-4-2.md)
+- [SAT reduces to SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-single-machine-2.md)
+- [SEQUENCING TO MINIMIZE WEIGHTED TARDINESS belongs to NP](sequencing-to-minimize-weighted-tardines-5.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED TARDINESS](sat-dec-poly-many-one-red-sequencing-to.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/DigitRepresentationsConnectedDigraphs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c791994f7f0cfc3ef0fa3ea2b9e443d9dfb22bad233b8d6039f91126d17b8311", "rationale": "Move the statement and docstring of ecsd_digit_representation_iff from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean and supply its proof."}
+  ]
+}
