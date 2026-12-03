@@ -19,3 +19,7 @@ Representations of matroids over division rings, by subspace arrangements and by
 - [Space eq bot of is Loop](space-eq-bot-of-is-loop.md)
 - [Is CArrangement iff](is-carrangement-iff.md)
 - [Is Multilinear Over iff exists c Arrangement](is-multilinear-over-iff-exists-c-arrange.md)
+- [Multilinear matroid over a field](is-multilinear-over-2.md)
+- [Multilinear matroid](is-multilinear-2.md)
+- [`c`-arrangement](is-carrangement-2.md)
+- [Matroid representable as a `c`-arrangement](is-representable-as-carrangement.md)

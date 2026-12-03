@@ -2141,6 +2141,7 @@
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
   "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Universal theories of classes of groups"},
   "WantedExt/Combinatorics/EuclideanRamseyCosphericalWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Euclidean Ramsey configurations are cospherical"},
+  "WantedExt/Combinatorics/MultilinearMatroidWanted": {"to": "Combinatorics/matroid-theory", "title": "Representability of matroids"},
   "WantedExt/Combinatorics/SimpleGraph/RamseyThreeThreeWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Small Ramsey numbers"},
   "WantedExt/Combinatorics/SimpleGraph/SecondKahnKalaiWanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Thresholds and expectation thresholds"},
   "WantedExt/LinearAlgebra/TwoSidedPavingQuadraticOWR13674Problem020Wanted": {"to": "LinearAlgebra/matrix-algebra", "title": "Paving of zero-diagonal Hermitian matrices"},
