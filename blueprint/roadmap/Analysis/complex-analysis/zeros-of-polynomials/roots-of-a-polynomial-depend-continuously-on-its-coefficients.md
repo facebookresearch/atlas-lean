@@ -16,4 +16,4 @@ None.
 
 ## Sources
 
-- M. B. Nathanson and D. A. Ross, Continuity of the roots of a polynomial, arXiv:2206.13013v3 (2023), Section 1 and Theorems 3 and 6. <https://arxiv.org/abs/2206.13013>
+- M. B. Nathanson and D. A. Ross, Continuity of the roots of a polynomial, Comm. Algebra 52 (2024), no. 6, 2509–2518, Section 1 and Theorems 3 and 6; section and theorem numbers as in the arXiv version, arXiv:2206.13013v3. <https://doi.org/10.1080/00927872.2023.2301540>
