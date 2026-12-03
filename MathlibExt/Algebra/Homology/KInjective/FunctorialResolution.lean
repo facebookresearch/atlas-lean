@@ -270,8 +270,9 @@ theorem quasiIso_colimMap
         HomologicalComplex.Hom.isoOfComponents, HomologicalComplex.coconeOfHasColimitEval,
         complexDiagramMap, G, ψ, complexDiagram, HomologicalComplex.ofFunctor,
         Cocone.extend, CategoryTheory.Functor.mapHomologicalComplex,
-        Functor.const, NatTrans.comp, Iso.refl]
-      simpa only [Category.comp_id, Category.id_comp] using (colimit.ι_map αn j)
+        Iso.refl, Functor.const]
+      simpa only [NatTrans.comp_app, HomologicalComplex.comp_f,
+        Category.comp_id, Category.id_comp] using (colimit.ι_map αn j)
     calc
       (complexDiagramCocone C A).ι.app j ≫ eA.hom ≫ colim.map α =
           colimit.ι A j ≫ colim.map α := by
@@ -683,10 +684,10 @@ noncomputable def killMapsObjectInclusionArrowIso (I : Type w)
   have h := congrArg Arrow.Hom.left ((SmallObject.ε cell).naturality ez.hom)
   change ez.hom.left ≫ ((SmallObject.ε cell).app z0).left =
     ((SmallObject.ε cell).app z).left ≫ (G.map ez.hom).left at h
-  have hleft : ez.hom.left = 𝟙 X := by
-    simp only [ez, Arrow.isoMk_hom_left, Iso.refl_hom]
-  rw [hleft, Category.id_comp] at h
-  change ((SmallObject.ε cell).app z0).left =
+  have hleft : ez.hom.left = 𝟙 X := rfl
+  change (𝟙 X) ≫ ((SmallObject.ε cell).app z0).left =
+    ((SmallObject.ε cell).app z).left ≫ (G.map ez.hom).left at h
+  change (𝟙 X) ≫ ((SmallObject.ε cell).app z0).left =
     ((SmallObject.ε cell).app z).left ≫ (G.map ez.hom).left
   exact h
 
@@ -697,8 +698,7 @@ private lemma killMapsObjectInclusionArrowIso_hom_left (I : Type w)
         (fun i => CochainComplex.mappingCone.inr (𝟙 (K i))) πY))
         (CochainComplex C ℤ)] :
     (killMapsObjectInclusionArrowIso C I K X).hom.left = 𝟙 X := by
-  dsimp only [killMapsObjectInclusionArrowIso]
-  simp only [Arrow.isoMk_hom_left, Iso.refl_hom]
+  rfl
 
 /-- Coproducts indexed by a `w`-small type are exact in a Grothendieck abelian category. -/
 private theorem hasExactColimitsOfShape_discrete_of_small {D : Type*} [Category D] [Abelian D]
@@ -746,8 +746,12 @@ lemma killMapsObjectInclusion_mono (I : Type w)
     letI : Mono e.hom.left := inferInstance
     letI : Mono (SmallObject.ιFunctorObj cell
       (0 : X ⟶ (0 : CochainComplex C ℤ))) := hι
-    have hcomp : Mono (e.hom.left ≫ SmallObject.ιFunctorObj cell
-        (0 : X ⟶ (0 : CochainComplex C ℤ))) := inferInstance
+    have hcomp : Mono (e.hom.left ≫
+        (Arrow.mk (SmallObject.ιFunctorObj cell
+          (0 : X ⟶ (0 : CochainComplex C ℤ)))).hom) := by
+      change Mono (e.hom.left ≫ SmallObject.ιFunctorObj cell
+        (0 : X ⟶ (0 : CochainComplex C ℤ)))
+      infer_instance
     letI := hcomp
     exact mono_of_mono_fac hfac.symm
   have hEval : Mono ((HomologicalComplex.eval C (ComplexShape.up ℤ) n).map
@@ -930,16 +934,29 @@ lemma killMapsObjectInclusion_kills_map (I : Type w)
     have h := e.hom.w.symm
     change (killMapsObjectInclusion C I K).app X ≫ e.hom.right =
       e.hom.left ≫ SmallObject.ιFunctorObj cell (0 : X ⟶ (0 : CochainComplex C ℤ)) at h
-    rw [show e.hom.left = 𝟙 X from killMapsObjectInclusionArrowIso_hom_left C I K X,
-      Category.id_comp] at h
-    exact h
+    have hleft : e.hom.left = 𝟙 X := killMapsObjectInclusionArrowIso_hom_left C I K X
+    calc
+      (killMapsObjectInclusion C I K).app X ≫ e.hom.right =
+          e.hom.left ≫ SmallObject.ιFunctorObj cell
+            (0 : X ⟶ (0 : CochainComplex C ℤ)) := h
+      _ = SmallObject.ιFunctorObj cell (0 : X ⟶ (0 : CochainComplex C ℤ)) := by
+        exact (congrArg (fun q : X ⟶ X => q ≫ SmallObject.ιFunctorObj cell
+          (0 : X ⟶ (0 : CochainComplex C ℤ))) hleft).trans (Category.id_comp _)
   have hpost := hcone.compRight e.inv.right
   have hfactor : cell i ≫ l ≫ e.inv.right =
       f ≫ (killMapsObjectInclusion C I K).app X := by
-    rw [← Category.assoc, hl, ← hunit]
     have hid := congrArg Arrow.Hom.right e.hom_inv_id
     change e.hom.right ≫ e.inv.right = 𝟙 _ at hid
-    rw [Category.assoc, Category.assoc, hid, Category.comp_id]
+    calc
+      cell i ≫ l ≫ e.inv.right = (cell i ≫ l) ≫ e.inv.right :=
+        (Category.assoc _ _ _).symm
+      _ = (f ≫ SmallObject.ιFunctorObj cell 0) ≫ e.inv.right :=
+        congrArg (fun q => q ≫ e.inv.right) hl
+      _ = (f ≫ ((killMapsObjectInclusion C I K).app X ≫ e.hom.right)) ≫
+          e.inv.right :=
+        congrArg (fun q => (f ≫ q) ≫ e.inv.right) hunit.symm
+      _ = f ≫ (killMapsObjectInclusion C I K).app X := by
+        simp only [Category.assoc, hid, Category.comp_id]
   exact ⟨(Homotopy.ofEq hfactor.symm).trans (by simpa using hpost)⟩
 
 /-- When all the `K i` are acyclic, the inclusion into the cell attachment is a
@@ -1000,7 +1017,10 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     letI : Mono e.inv.right := inferInstance
     letI : Mono e.inv.left := inferInstance
     letI : Mono ((killMapsObjectInclusion C I K).app X) := hmono
-    have hcomp : Mono (e.inv.left ≫ (killMapsObjectInclusion C I K).app X) := inferInstance
+    have hcomp : Mono (e.inv.left ≫
+        (Arrow.mk ((killMapsObjectInclusion C I K).app X)).hom) := by
+      change Mono (e.inv.left ≫ (killMapsObjectInclusion C I K).app X)
+      infer_instance
     letI := hcomp
     exact mono_of_mono_fac hfac.symm
   have hpushCoker : (cokernel (SmallObject.ιFunctorObj cell πX)).Acyclic := by
