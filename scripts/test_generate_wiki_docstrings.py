@@ -141,7 +141,7 @@ class DocstringBefore(unittest.TestCase):
 class SafeMathMarkdown(unittest.TestCase):
     def test_plain_text_math_is_not_a_link(self) -> None:
         self.assertEqual(wiki.safe_math_markdown("⟨f,g⟩ = ∑ [x^{λ+δ}](a_δ f) [x^{λ+δ}](a_δ g)."),
-                         "⟨f,g⟩ = ∑ [x^{λ+δ}]&#40;a_δ f) [x^{λ+δ}]&#40;a_δ g).")
+                         "⟨f,g⟩ = ∑ [x^\\{λ+δ\\}] (a_δ f) [x^\\{λ+δ\\}] (a_δ g).")
 
     def test_links_stay_links(self) -> None:
         text = "See [the paper](https://arxiv.org/abs/1), [above](#proof) and [the group](../groups/group.md#def)."
@@ -150,6 +150,45 @@ class SafeMathMarkdown(unittest.TestCase):
     def test_math_spans_are_left_to_the_math_renderer(self) -> None:
         self.assertEqual(wiki.safe_math_markdown("$[a](b) <c$"), "$[a](b) \\lt c$")
 
+    def test_plain_text_math_reads_as_no_markup_the_site_refuses(self) -> None:
+        # A brace would open an attribute list, a `<` before a letter an HTML tag: the site would show the page as
+        # typed.
+        self.assertEqual(wiki.safe_math_markdown("satisfies z•_{rec}x=z•_X x."), "satisfies z•_\\{rec\\}x=z•_X x.")
+        self.assertEqual(wiki.safe_math_markdown("IsZero(K^j) for every j<a or j>b."),
+                         "IsZero(K^j) for every j< a or j>b.")
+        # Formulas, code spans and braces already escaped are left as they are.
+        for text in ("for $x_{n+1} < a$", "with `Finset.sum {x | p x}`", "the set \\{1, 2\\}", "a < b and b <= c",
+                     "\\begin{definition}[Erosion]\nLet $\\mathcal{B}$ hold.\n\\end{definition}"):
+            with self.subTest(text=text):
+                self.assertEqual(wiki.safe_math_markdown(text), text)
+
+    def test_the_site_shows_such_a_page(self) -> None:
+        from autoform_cli.ui.publishable import publishable_article
+        # Docstrings of three pages the fourth graph-sync batch wrote, which the site showed as typed.
+        refused = [
+            "Let R be a ring in universe r and E_R=R⊗_ℤRᵒᵖ. Let X be an E_R-module with carrier in an\nindependent "
+            "universe v. For every z∈E_R and x∈X, the action reconstructed from the endpoint\nrestrictions satisfies "
+            "z•_{rec}x=z•_X x. The identity holds for all tensor scalars, extending\nthe pure-tensor formula by "
+            "additivity.",
+            "The last face sends X⊗B_1⊗⋯⊗B_{n+1} to\n(B_{n+1}X)⊗B_1⊗⋯⊗B_n, using entries\n∑_p(B_{n+1})_{ip}•X_{pj}.",
+            "For a category C with zero morphisms and an integer cochain complex K, CochainComplex.bounded\nC K is "
+            "equivalent to existence of integers a,b such that IsZero(K^j) for every j<a or j>b.",
+        ]
+        for prose in refused:
+            with self.subTest(prose=prose[:40]):
+                self.assertTrue(publishable_article(f"# Result\n\n{prose}\n")[1])
+                self.assertEqual(publishable_article(f"# Result\n\n{wiki.safe_math_markdown(prose)}\n")[1], ())
+        # A title and a source, which the page writes as they are otherwise, are kept so too.
+        target = wiki.Target(
+            book="MathlibExt", idx=0, title="Restricted twofold sumset of {0, 1, 2}", slug="result",
+            location="Geometry", description="A result.", declaration="theorem", lean="Falconer.result", statement=True,
+            proof=True,
+            names=["Falconer.result"], citations=["Sutherland, p. 3: \"σₖ(n) = ∑_{d|n} dᵏ\" and \"q = e^{2πiτ}\""],
+            module=("MathlibExt", "Geometry", "Falconer"), path=wiki.ROADMAP / "Geometry/result.md")
+        self.assertEqual(publishable_article(wiki.render_target(target, None).split("---\n\n", 1)[-1])[1], ())
+        # Nor does the site refuse what keeps plain-text math from being a link.
+        page = f"# Result\n\n{wiki.safe_math_markdown('∑ [x^{λ+δ}](a_δ f).')}\n"
+        self.assertEqual(publishable_article(page)[1], ())
 
 class Citations(unittest.TestCase):
     def _page(self, citations: list[str]) -> str:
