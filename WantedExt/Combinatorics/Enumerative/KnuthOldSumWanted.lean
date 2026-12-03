@@ -24,7 +24,9 @@ public import MathlibExt.Combinatorics.Enumerative.CentralBinomialBernstein
 public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
 public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaBernstein
+public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialOrdinaryPowers
 public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformEven
+public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformOdd
 public import MathlibExt.Combinatorics.Enumerative.KnuthGammaSimonsTwoParameter
 public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
@@ -92,31 +94,6 @@ public theorem_wanted knuth_old_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v)
         (n.choose (n / 2) : ℂ) / 2 ^ n * (gammaBinom ((n + v) / 2) (v / 2))⁻¹
       else 0
 
-
-/-- **Odd-index binomial sum with inverse generalized binomial coefficients.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
-For every natural number $n$ and every real $v > -1$,
-$$
-\sum_{k=1}^{\lceil n/2 \rceil} \binom{n}{2k-1} \frac{2^n}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{k}^{-1}
-= \frac{1}{2} \binom{2n+v+2}{(2n+v+2)/2} \binom{n+v+1}{v/2}^{-1} -
-\binom{2n+v}{(2n+v)/2} \binom{n+v}{v/2}^{-1}.
-$$
-
-This is equation (17) of the source, the case $n = 1$ of its two-parameter identity (14), whose
-parameter $m$ is called $n$ here.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 2 (`integers-2026-A19-cor-2`). -/
-public theorem_wanted sum_choose_two_mul_sub_one_inv_gammaBinom (n : ℕ) (v : ℝ)
-    (hv : -1 < v) :
-    ∑ k ∈ Icc 1 ((n + 1) / 2),
-        (n.choose (2 * k - 1) : ℂ) * 2 ^ n / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) k)⁻¹ =
-      1 / 2 * gammaBinom (2 * n + v + 2) ((2 * n + v + 2) / 2) *
-          (gammaBinom (n + v + 1) (v / 2))⁻¹ -
-        gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
 
 /-- **Odd-index binomial sum with odd reciprocal weights.** For every natural number $n$,
 $$\sum_{k=1}^{\lceil n/2 \rceil} \frac{1}{2k+1} \binom{n}{2k-1} =
@@ -243,40 +220,6 @@ public theorem_wanted sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r :
             gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
             (gammaBinom (u + v) ((2 * p k + v) / 2))⁻¹
 
-/-- **Central binomial sums from a polynomial identity: right exponents odd at even indices.**
-Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
-coefficient of complex $u$, $w$. Let $s, n, m, r$ be natural numbers, let $f, g$ be
-complex-valued functions and $p, q$ natural-number-valued functions on the natural numbers, and
-suppose that for every complex $t$,
-$$
-\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}.
-$$
-Suppose also that $q(2j)$ is odd whenever $m \le 2j \le r$, and $q(2j+1)$ is even whenever
-$m \le 2j+1 \le r$. Then for every complex $v$ with $\operatorname{Re} v > -1$,
-$$
-\sum_{k=s}^{n} \frac{f(k)}{2^{p(k)}} \binom{2p(k)+v}{(2p(k)+v)/2} \binom{p(k)+v}{v/2}^{-1}
-= \sum_{k=\lfloor (m+2)/2 \rfloor}^{\lfloor (r+1)/2 \rfloor} \frac{g(2k-1)}{2^{q(2k-1)}}
-\binom{q(2k-1)}{q(2k-1)/2} \binom{(q(2k-1)+v)/2}{v/2}^{-1}.
-$$
-
-This is equation (37) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 11, part 1 (`integers-2026-A19-thm-11`). -/
-public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_q_odd (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (hq_odd : ∀ j, 2 * j ∈ Icc m r → Odd (q (2 * j)))
-    (hq_even : ∀ j, 2 * j + 1 ∈ Icc m r → Even (q (2 * j + 1)))
-    (v : ℂ) (hv : -1 < v.re) :
-    ∑ k ∈ Icc s n,
-        f k / 2 ^ p k * gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
-          (gammaBinom (p k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((m + 2) / 2) ((r + 1) / 2),
-        g (2 * k - 1) / 2 ^ q (2 * k - 1) *
-          gammaBinom (q (2 * k - 1)) ((q (2 * k - 1) : ℂ) / 2) *
-          (gammaBinom ((q (2 * k - 1) + v) / 2) (v / 2))⁻¹
-
 /-- **Central binomial sums from a polynomial identity: left exponents odd at even indices.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
 coefficient of complex $u$, $w$. Let $s, n, m, r$ be natural numbers, let $f, g$ be
@@ -312,33 +255,6 @@ public theorem_wanted sum_gammaBinom_of_binomial_poly_identity_p_odd (s n m r : 
         (-1) ^ p (2 * k - 1) * f (2 * k - 1) / 2 ^ p (2 * k - 1) *
           gammaBinom (p (2 * k - 1)) ((p (2 * k - 1) : ℂ) / 2) *
           (gammaBinom ((p (2 * k - 1) + v) / 2) (v / 2))⁻¹
-
-/-- **Central binomial transform of a polynomial identity with exponents $k$.** Let
-$s, n, m, r$ be natural numbers and $f, g : \mathbb{N} \to \mathbb{C}$ such that
-$\sum_{k=s}^{n} f(k) (1+t)^{k} = \sum_{k=m}^{r} g(k) t^{k}$ for every complex $t$. Then for
-every real $v > -1$,
-
-$$
-\sum_{k=s}^{n} \frac{f(k)}{2^{k}} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
-= \sum_{k=\lfloor (m+1)/2 \rfloor}^{\lfloor r/2 \rfloor} \frac{g(2k)}{2^{2k}} \binom{2k}{k}
-\binom{(2k+v)/2}{v/2}^{-1},
-$$
-
-where $\binom{2k}{k}$ is the central binomial coefficient and otherwise
-$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Corollary 3 (`integers-2026-A19-cor-3`). -/
-public theorem_wanted sum_gammaBinom_of_poly_identity (s n m r : ℕ) (f g : ℕ → ℂ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ k = ∑ k ∈ Icc m r, g k * t ^ k)
-    (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ Icc s n,
-        f k / 2 ^ k * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          (gammaBinom (k + v) (v / 2))⁻¹ =
-      ∑ k ∈ Icc ((m + 1) / 2) (r / 2),
-        g (2 * k) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
-          (gammaBinom ((2 * k + v) / 2) (v / 2))⁻¹
 
 /-! ## Polynomial identities -/
 
