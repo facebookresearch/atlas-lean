@@ -109,36 +109,46 @@ theorem finitelyGentlyExplosive_of_singleton (s : L.Term Unit)
     (h : ∀ Γ, GentlyExplosiveTheory η ent {s} Γ) : FinitelyGentlyExplosive η ent {s} :=
   ⟨fun _ => (Set.finite_singleton s).image _, h⟩
 
-/-- The propositional signature consisting of **all** connectives other than the distinguished
-unary negation. Its terms are precisely the negation-free formulas, variables included. -/
-def positiveLanguage (L : Language) (η : L.Functions 1) : Language where
-  Functions n := {f : L.Functions n // (⟨n, f⟩ : Σ k, L.Functions k) ≠ ⟨1, η⟩}
+/-- The positive propositional signature retains all connectives of `L` except the distinguished
+unary negation `η` and, if supplied, a primitive consistency symbol `circ`. Without a separate
+primitive this is the negation-free signature of Carnielli–Marcos §2.6. For bC over CPL, §3.3
+excludes both `¬` and `∘` from the positive classical basis. Variables remain in both cases. -/
+def positiveLanguage (L : Language) (η : L.Functions 1) (circ : Option (L.Functions 1) := none) :
+    Language where
+  Functions n := {f : L.Functions n // (⟨n, f⟩ : Σ k, L.Functions k) ≠ ⟨1, η⟩ ∧
+    ∀ c ∈ circ, (⟨n, f⟩ : Σ k, L.Functions k) ≠ ⟨1, c⟩}
   Relations _ := Empty
 
-/-- Include the full negation-free language in the original signature by forgetting the
-proof that a symbol is not the designated negation. -/
-def positiveInclusion : positiveLanguage L η →ᴸ L where
+/-- Include the entire positive basis in `L` by retaining the original symbol and arity.
+The omitted symbols are negation and the optional primitive consistency connective. -/
+def positiveInclusion (circ : Option (L.Functions 1) := none) : positiveLanguage L η circ →ᴸ L where
   onFunction := fun {_} f => f.val
   onRelation := fun {_} r => nomatch r
 
-/-- The two consequence relations agree on every positive sequent, under an arity-preserving
-identification of their entire negation-free signatures. Both languages use the same countable
-set of variables; neither the positive formulas nor a subset of them can be chosen ad hoc. -/
+/-- The consequence relations agree on every positive sequent under an arity-preserving
+identification `e` of their entire positive signatures. Both omit negation; the extension also
+omits its designated primitive consistency symbol when there is one. No other connective or
+variable is discarded, and the base need not have a counterpart to that extra symbol. -/
 def PositivelyPreserving (θ : B.Functions 1) (base : Set (B.Term ℕ) → B.Term ℕ → Prop)
-    (e : positiveLanguage L η ≃ᴸ positiveLanguage B θ) : Prop :=
-  ∀ (Γ : Set ((positiveLanguage L η).Term ℕ)) (a : (positiveLanguage L η).Term ℕ),
-    ent ((positiveInclusion η).onTerm '' Γ) ((positiveInclusion η).onTerm a) ↔
+    (circ : Option (L.Functions 1))
+    (e : positiveLanguage L η circ ≃ᴸ positiveLanguage B θ) : Prop :=
+  ∀ (Γ : Set ((positiveLanguage L η circ).Term ℕ)) (a : (positiveLanguage L η circ).Term ℕ),
+    ent ((positiveInclusion η circ).onTerm '' Γ) ((positiveInclusion η circ).onTerm a) ↔
       base (((positiveInclusion θ).onTerm ∘ e.onTerm) '' Γ)
         ((positiveInclusion θ).onTerm (e.onTerm a))
 
-/-- For the unary consistency-operator presentation of a C-system (D28), some one-variable
-object-language formula `s` presents an LFI with singleton consistency premises `{s[a/x]}`;
-the base logic is not paraconsistent for its own negation; and the logics agree on all
-positive sequents under the identification `e` of their negation-free signatures. -/
+/-- The unary consistency presentation of a C-system (Carnielli–Marcos, D28 and §§3.2–3.3).
+If consistency is a designated primitive `c`, then `c(x)` itself must present an LFI, and
+positive comparison omits `c` as well as negation. Without a separate primitive, some unary
+object-language formula must present an LFI, and only negation is excluded. In both cases
+the base is not paraconsistent for its own negation and every positive sequent agrees under `e`. -/
 def IsCSystemWithConsistencyOver (θ : B.Functions 1) (base : Set (B.Term ℕ) → B.Term ℕ → Prop)
-    (e : positiveLanguage L η ≃ᴸ positiveLanguage B θ) : Prop :=
-  (∃ s : L.Term Unit, IsLFI η ent {s}) ∧
-    ¬ Paraconsistent base θ.apply₁ ∧ PositivelyPreserving η ent θ base e
+    (circ : Option (L.Functions 1))
+    (e : positiveLanguage L η circ ≃ᴸ positiveLanguage B θ) : Prop :=
+  (match circ with
+    | some c => IsLFI η ent {c.apply₁ (.var ())}
+    | none => ∃ s : L.Term Unit, IsLFI η ent {s}) ∧
+    ¬ Paraconsistent base θ.apply₁ ∧ PositivelyPreserving η ent θ base circ e
 
 end Syntax
 
