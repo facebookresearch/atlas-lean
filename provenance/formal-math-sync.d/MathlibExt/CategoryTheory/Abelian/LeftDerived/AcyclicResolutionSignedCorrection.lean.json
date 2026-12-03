@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AcyclicResolutionSignedCorrection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3de6dd0ac7e1a7c13ed3ad1e48b66eadc1e9ead8f94736c2ae55eb6a69845e07", "rationale": "Retain the complete projective kernel-tail, left-derived acyclic-resolution and triangular normalization API with mathematical ATLAS documentation and 100-column layout. All original hypotheses, maps, signs, source authors, independent universes and resource options are preserved; the noncomment Lean token stream is unchanged. Also import the existing higher-derived SignedNormalization provider explicitly after the scalar normalization layer is separated; all public statements, worlds and proof bodies are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "f6af62bc74bbd9735dc955b12be35bbc5c53cd6c352096aaca96e32f99bb234f"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/CategoryHomology/BarFaces.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d45a983078e1bc9e68aece4e90d9f2158bcd50cdbcec2719f51657cd6b4548b5", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. Also resolve the canonical CategoryTheory.nerve endpoint arrows and unfold their generic mapLeftHom definition in the existing face-identity proof. Every public statement, hypothesis, universe and coefficient/bar map is unchanged; no second face implementation is introduced.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a65d4436215d854f9b8590d9a7400af29a84c8e919840f19e5f50ce4e988d636"}
+  ]
+}
