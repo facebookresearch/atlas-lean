@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
+public import MathlibExt.CategoryTheory.Sites.Point.SkyscraperGerms
 
 /-!
 # Units and counits of the geometric-stalk adjunction
@@ -40,23 +40,6 @@ theorem skyscraperSheafAdjunction_homEquiv_app_π {F : Sheaf J A} {M : A}
       Φ.toPresheafFiber X x F.obj ≫ f := by
   rw [Φ.skyscraperSheafAdjunction_homEquiv_apply_hom f]
   exact Φ.skyscraperPresheafHomEquiv_app_π f X x
-
-/-- Each coordinate of the actual stalk/skyscraper unit is the canonical
-map from sections on that neighborhood into the stalk. -/
-@[reassoc]
-theorem skyscraperSheafAdjunction_unit_app_π (F : Sheaf J A)
-    (X : C) (x : Φ.fiber.obj X) :
-    (Φ.skyscraperSheafAdjunction.unit.app F).hom.app (op X) ≫
-        Pi.π (fun (_ : Φ.fiber.obj X) ↦ Φ.sheafFiber.obj F) x =
-      Φ.toPresheafFiber X x F.obj := by
-  have h := Φ.skyscraperSheafAdjunction_homEquiv_app_π
-    (𝟙 (Φ.sheafFiber.obj F)) X x
-  have hu : Φ.skyscraperSheafAdjunction.homEquiv F
-      (Φ.sheafFiber.obj F) (𝟙 (Φ.sheafFiber.obj F)) =
-      Φ.skyscraperSheafAdjunction.unit.app F := by
-    rw [Adjunction.homEquiv_apply,
-      Φ.skyscraperSheafFunctor.map_id (Φ.sheafFiber.obj F), Category.comp_id]
-  simpa only [hu, Category.comp_id] using h
 
 /-- The actual skyscraper/stalk counit reads the specified coordinate
 of a section representing a stalk element. -/
