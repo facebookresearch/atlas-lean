@@ -168,6 +168,7 @@ private lemma mappedExtendedHomologyIso_naturality
 
 /-- Cohomology of the actual unbounded derived image of `X[0]` is the
 ordinary right-derived value, computed through any chosen injective resolution. -/
+@[no_expose]
 def rightDerivedSingleIsoOfResolution {X : C} (I : InjectiveResolution X) (n : ℕ) :
     (DerivedCategory.homologyFunctor D (n : ℤ)).obj
         (RF.obj ((DerivedCategory.singleFunctor C 0).obj X)) ≅
@@ -263,6 +264,7 @@ private lemma resolution_zero_cycles {X : C} (I : InjectiveResolution X) :
 
 /-- The actual map from `F(X)` to degree-zero cohomology of the unbounded
 derived image of `X[0]`, through its derived unit. -/
+@[no_expose]
 def rightDerivedSingleZeroUnit (X : C) :
     F.obj X ⟶ (DerivedCategory.homologyFunctor D 0).obj
       (RF.obj ((DerivedCategory.singleFunctor C 0).obj X)) :=
