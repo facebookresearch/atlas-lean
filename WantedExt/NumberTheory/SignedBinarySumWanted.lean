@@ -22,19 +22,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-/-- Construction of `{-1, m}`-perfect numbers `2^k p` for `m ≥ 1`: with `β = ν₂(m + 1)`
-and `α > β` such that `2^α ≡ 1 [(m + 1) / 2^β]`, every prime
-`p ≡ 2 (2^(α+1) - 1) - 1 [2 (m + 1)]` has `2^k p` `{-1, m}`-perfect for some
-`k ≥ α`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Theorem 10 (`jis-2024-24.7.5-thm-10`). -/
-public theorem_wanted exists_isSPerfect_neg_one_two_pow_mul_prime (m α p : ℕ) (hm : 1 ≤ m)
-    (hαβ : (m + 1).factorization 2 < α)
-    (hα : 2 ^ α ≡ 1 [ZMOD ((m + 1) / 2 ^ ((m + 1).factorization 2) : ℤ)])
-    (hp : p.Prime) (hpmod : (p : ℤ) ≡ 2 * (2 ^ (α + 1) - 1) - 1 [ZMOD 2 * ((m : ℤ) + 1)]) :
-    ∃ k, α ≤ k ∧ IsSPerfect {-1, (m : ℤ)} (2 ^ k * p)
-
 /-- There are infinitely many (positive) `{-1, m}`-perfect numbers for every
 `m ≥ 1`.
 
