@@ -465,11 +465,12 @@ def subscript_underscores(text: str, left: str | None = "", right: str | None = 
         return char == "" or (char is not None and (char.isspace() or char in "\"'"
                                                    or unicodedata.category(char) in ("Ps", "Pi")))
 
-    def closing(char: str | None) -> bool:
-        # After a mark that closes emphasis: a space, the end, or a mark that opens nothing ("(" opens a group).
+    def closing(char: str | None, alone: bool = False) -> bool:
+        # After a mark that closes emphasis: a space, the end, or punctuation; for a mark no opener pairs, punctuation
+        # that opens nothing, as a group's "(" after a product's star (a*(b+c)) does.
         if char is None or char == "" or char.isspace():
             return char is not None
-        return unicodedata.category(char)[0] == "P" and unicodedata.category(char) not in ("Ps", "Pi")
+        return unicodedata.category(char)[0] == "P" and not (alone and unicodedata.category(char) in ("Ps", "Pi"))
 
     # The runs of marks that open and close emphasis as prose writes it, paired within a paragraph.
     runs = [(found.start(), found.end()) for found in re.finditer(r"(?<!\\)(?:_+|\*+)", text)]
@@ -503,7 +504,7 @@ def subscript_underscores(text: str, left: str | None = "", right: str | None = 
             else:
                 out.append("\\_")
         elif not after or after.isspace() or after == "*" or before == "*" or boundary(before) \
-                or (not before.isspace() and closing(after) and after != "_"):
+                or (not before.isspace() and closing(after, alone=True) and after != "_"):
             # A star before a space (a bullet, a * b), or one that may open or close emphasis, as prose writes it.
             out.append(char)
         else:

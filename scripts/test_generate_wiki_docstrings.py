@@ -198,6 +198,9 @@ class SafeMathMarkdown(unittest.TestCase):
         # A product's star before a group is no emphasis.
         self.assertEqual(wiki.escaped_markdown("j<a.\n\nExpand a*(b+c) + d*(e+f)."),
                          "j< a.\n\nExpand a\\*(b+c) + d\\*(e+f).")
+        # Italics that close before a group stay.
+        text = "j<a.\n\nLet *f*(x) and *g*(x) be the two coordinate maps."
+        self.assertEqual(wiki.escaped_markdown(text), text.replace("j<a", "j< a"))
 
     def test_a_text_the_site_refuses_is_repaired_wherever_its_markup_is(self) -> None:
         # The check reads the text as written: what looks like a formula between two amounts hides nothing.
