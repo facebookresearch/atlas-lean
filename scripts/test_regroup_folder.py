@@ -1524,5 +1524,84 @@ class TenthReview(unittest.TestCase):
         self.assertEqual(list(root.iterdir()), [page])
 
 
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class EleventhReview(unittest.TestCase):
+    """The cases of the independent review of 2f115443 (findings 28 to 30), judged against concurrency-model.md."""
+
+    README = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+    LINKS = "blueprint/links/Algebra.jsonl"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_28_a_folder_page_edited_after_the_plan_is_never_edited_by_old_line_numbers(self) -> None:
+        # Once the plan is made, the editor swaps the folder page's first two items and describes the second, which
+        # the nest leaves in place. The page edit reads line numbers from the plan: the run must stop, not apply them.
+        setup = ("from pathlib import Path\nreal = r.move_map\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    maps = real(*args, **kwargs)\n"
+                 f"    page = Path({self.README!r})\n"
+                 "    page.write_text(page.read_text().replace('- [First 1](first-1.md)\\n- [First 2](first-2.md)\\n', "
+                 "'- [First 2](first-2.md): the statement first_2, described.\\n- [First 1](first-1.md)\\n', 1))\n"
+                 "    return maps\n"
+                 "r.move_map = plan_then_edit")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("big-topic/README.md: changed during the run", result.stderr)
+                after = self.snapshot(fixture)
+                page = after.pop(self.README).decode()
+                self.assertTrue(page.split("Many results.\n\n", 1)[1].startswith(
+                    "- [First 2](first-2.md): the statement first_2, described.\n- [First 1](first-1.md)\n"))
+                before.pop(self.README)
+                self.assertEqual(after, before)
+
+    def test_29_a_write_that_took_in_someone_else_s_change_is_never_put_back_whole(self) -> None:
+        # After the moves, the editor changes a row the regroup does not touch, just before the new rows are inserted
+        # (which reads the file with that change); the run is then stopped during the post-move scan.
+        setup = ("import json\nfrom pathlib import Path\nreal_rows = r.insert_new_rows\n"
+                 "def edit_then_insert(*args, **kwargs):\n"
+                 f"    path = Path({self.LINKS!r})\n"
+                 "    lines = path.read_text().splitlines(keepends=True)\n"
+                 "    for number, line in enumerate(lines):\n"
+                 "        if line.strip() and json.loads(line)['subject'][0]['uri'].endswith('/second-1.md'):\n"
+                 "            row = json.loads(line); row['note'] = 'Edited by someone else.'\n"
+                 "            lines[number] = json.dumps(row, ensure_ascii=False) + '\\n'\n"
+                 "    path.write_text(''.join(lines))\n"
+                 "    return real_rows(*args, **kwargs)\n"
+                 "r.insert_new_rows = edit_then_insert\n"
+                 "real_scan = r.affected\n"
+                 "def stop_during_scan(*args, **kwargs):\n"
+                 "    if kwargs.get('left'):\n        raise KeyboardInterrupt\n"
+                 "    return real_scan(*args, **kwargs)\n"
+                 "r.affected = stop_during_scan")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertIn("changed during the run by someone else and were not restored", result.stderr)
+                self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
+                self.assertIn("Edited by someone else.", fixture.read(self.LINKS))
+
+    def test_30_an_interrupt_during_the_final_checks_undoes_the_apply(self) -> None:
+        setup = ("def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.run_checks = stop")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+
+
 if __name__ == "__main__":
     unittest.main()
