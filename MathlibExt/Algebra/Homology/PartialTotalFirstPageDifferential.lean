@@ -119,8 +119,11 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
   let e₁ : ComposableArrows.mk₁ g ≅ ComposableArrows.mk₁ (a.inv ≫ S.f) :=
     ComposableArrows.isoMk₁ ((eC.app 0) ≪≫ a) (eC.app 1) (by
       have h := ComposableArrows.naturality' eC.hom 0 1
-      simpa only [Iso.trans_hom, Iso.app_hom, Category.assoc,
-        Iso.hom_inv_id_assoc] using h)
+      change g ≫ (eC.app 1).hom = (eC.app 0).hom ≫ S.f at h
+      change g ≫ (eC.app 1).hom =
+        ((eC.app 0).hom ≫ a.hom) ≫ (a.inv ≫ S.f)
+      rw [Category.assoc, Iso.hom_inv_id_assoc]
+      exact h)
   have hmid : e₀.hom.app 1 = e₁.hom.app 0 := by
     change (e₀.app 1).hom =
       ((idxC.app 0).hom ≫
@@ -150,43 +153,70 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     (homOfLE ((core).le₁₂' (m + 1, q) hi rfl)) n n' hnn'
   have hcomp : e₁ ≪≫ CochainComplex.mappingCone.middleIsoArrow S T a = eC := by
     apply Iso.ext
-    ext k
-    fin_cases k <;> simp only [e₁, CochainComplex.mappingCone.middleIsoArrow,
-      Iso.trans_hom, NatTrans.comp_app, ComposableArrows.isoMk₁,
-      Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    apply NatTrans.ext
+    intro k
+    fin_cases k
+    · change ((eC.app 0).hom ≫ a.hom) ≫ a.inv = eC.hom.app 0
+      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.app_hom]
+    · change (eC.app 1).hom ≫ 𝟙 _ = eC.hom.app 1
+      simp only [Category.comp_id, Iso.app_hom]
   have h₁C : (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
       h₁.hom := by
     let φ := (HomotopyCategory.composableArrowsFunctor C).map eC.hom
     have ht := (B.partialTotalSpectralObjectHNatIso n).hom.naturality idx.hom
+    simp only [← Iso.app_hom, B.partialTotalSpectralObjectHNatIso_app] at ht
+    have hidx :
+        (HomotopyCategory.composableArrowsFunctor C).map idxC.hom =
+          (HomotopyCategory.composableArrowsFunctor C).map
+            ((B.partialTotalCochainFiltration.mapComposableArrows 1).map idx.hom) := by
+      dsimp only [idxC, CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso]
+      simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Functor.map_comp,
+        CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_hom,
+        CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_inv,
+        Category.id_comp, Category.comp_id]
+    change (X.H n).map idx.hom ≫
+        ν.hom.app (CochainComplex.mappingCone
+          (B.partialTotalCochainFiltration.map (homOfLE ((core).le₁₂ (m + 1, q))))) =
+      ν.hom.app (CochainComplex.mappingCone g) ≫
+        (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map
+          ((HomotopyCategory.composableArrowsFunctor C).map
+            ((B.partialTotalCochainFiltration.mapComposableArrows 1).map idx.hom)) at ht
+    rw [← hidx] at ht
     dsimp only [h₁, partialTotalSpectralObjectHStepIso]
-    simp only [Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
-    rw [reassoc_of% ht]
-    have hn := ν.hom.naturality φ
-    simpa only [eC, idxC,
-      CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso,
-      partialTotalSpectralObjectHNatIso, Functor.comp_map, Functor.map_comp,
-      Iso.symm_hom, Functor.mapIso_hom,
-      CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_hom,
-      CochainComplex.mappingCone.mapComposableArrowsObjMk₁Iso_inv,
-      Functor.map_id, Category.id_comp, Category.comp_id,
-      HomologicalComplex.homologyMapIso_hom, HomologicalComplex.homologyMap_comp,
-      HomologicalComplex.homologyMap_id, Category.assoc] using hn
+    simp only [Iso.trans_hom, Functor.mapIso_hom,
+      HomologicalComplex.homologyMapIso_hom]
+    change (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) n).map
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map φ) ≫
+        ν.hom.app (CochainComplex.mappingCone S.f) =
+      (X.H n).map idx.hom ≫
+        ν.hom.app (CochainComplex.mappingCone
+          (B.partialTotalCochainFiltration.map (homOfLE ((core).le₁₂ (m + 1, q))))) ≫
+        (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map
+          ((HomotopyCategory.composableArrowsFunctor C).map
+            (B.partialTotalE₁CochainStepIso (m + 1) q).hom)
+    rw [ν.hom.naturality φ, ← Category.assoc, ht]
+    dsimp only [φ, eC]
+    simp only [Iso.trans_hom, Functor.map_comp, Category.assoc]
   have h₁nat : (A.H n).map e₁.hom ≫ v₁.hom =
       h₁.hom ≫ HomologicalComplex.homologyMap γ.inv n := by
-    apply (cancel_mono (HomologicalComplex.homologyMap γ.hom n)).1
-    simp only [Category.assoc, ← HomologicalComplex.homologyMap_comp,
-      Iso.inv_hom_id, HomologicalComplex.homologyMap_id, Category.comp_id]
-    have hν : v₁.hom ≫ HomologicalComplex.homologyMap γ.hom n =
-        (A.H n).map (CochainComplex.mappingCone.middleIsoArrow S T a).hom ≫
-          ν.hom.app (CochainComplex.mappingCone S.f) := by
-      simpa only [γ, v₁, A, E, CochainComplex.mappingCone.middleIsoCone,
-        Functor.mapIso_hom, Functor.comp_map] using (ν.hom.naturality γ.hom).symm
-    rw [hν]
-    rw [← Functor.map_comp_assoc]
+    let u := CochainComplex.mappingCone.middleIsoArrow S T a
     have hc := congrArg Iso.hom hcomp
     simp only [Iso.trans_hom] at hc
-    rw [hc]
-    exact h₁C
+    have he : e₁.hom = eC.hom ≫ u.inv := by
+      apply (cancel_mono u.hom).1
+      rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      exact hc
+    have hν : (A.H n).map u.inv ≫ v₁.hom =
+        ν.hom.app (CochainComplex.mappingCone S.f) ≫
+          HomologicalComplex.homologyMap γ.inv n := by
+      let ψ := (HomotopyCategory.composableArrowsFunctor C).map u.inv
+      change (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) n).map
+          ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map ψ) ≫
+          ν.hom.app (CochainComplex.mappingCone (a.inv ≫ S.f)) =
+        ν.hom.app (CochainComplex.mappingCone S.f) ≫
+          (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map ψ
+      exact ν.hom.naturality ψ
+    rw [he, Functor.map_comp, Category.assoc, hν, ← Category.assoc, h₁C]
   have h₀nat : (A.H n').map e₀.hom ≫ v₀.hom = h₀.hom := by
     let φ := (HomotopyCategory.composableArrowsFunctor C).map e₀.hom
     change (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) n').map
@@ -198,8 +228,9 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
       A.δ f g n n' hnn' ≫ (A.H n').map e₀.hom :=
     A.δ_naturality f g T.f (a.inv ≫ S.f) e₀.hom e₁.hom n n' hmid hnn'
   have hs : A.δ T.f (a.inv ≫ S.f) n n' hnn' = v₁.hom ≫ c' ≫ v₀.inv := by
-    change F.homologySequenceδ ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).
-      mapTriangle.obj (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)))
+    change F.homologySequenceδ
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)))
         n n' hnn' = _
     exact CochainComplex.homologySequenceδ_quotient_mapTriangle_obj _ n n' hnn'
   have hb : db = A.δ f g n n' hnn' := by
@@ -211,7 +242,7 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
       CategoryTheory.Functor.mapComposableArrowsObjMk₁Iso,
       HomotopyCategory.spectralObjectMappingCone,
       HomotopyCategory.composableArrowsFunctor, ComposableArrows.isoMk₁,
-      CochainComplex.mappingCone.map_id, Functor.map_id]
+      CochainComplex.mappingCone.map_id]
     rfl
   have hs' : v₁.hom ≫ c' = A.δ T.f (a.inv ≫ S.f) n n' hnn' ≫ v₀.hom := by
     rw [hs]
@@ -250,14 +281,44 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     dsimp only [n', CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat]
     omega
   have hcone : c ≫ r₀.hom = r₁.hom ≫ B.partialTotalE₁ConnectingDifferential m q := by
-    dsimp only [c]
-    rw [CochainComplex.mappingCone.middleIsoCone_compTriangle_homology S T
-      (B.partialTotalStepCochainShortExact (m + 1)) a n n' hnn']
-    dsimp only [r₀, r₁, partialTotalStepE₁HomologyIso, partialTotalE₁ConnectingDifferential]
-    simp only [Iso.trans_hom, asIso_hom, Category.assoc, hnNat, hnNat', Iso.hom_inv_id_assoc]
-    simp only [HomologicalComplex.homologyMapIso_hom, HomologicalComplex.homologyMapIso_inv]
-    rw [← HomologicalComplex.homologyMap_comp_assoc,
-      CochainComplex.mappingCone.inr_descShortComplex]
+    letI : QuasiIso (CochainComplex.mappingCone.descShortComplex S) :=
+      CochainComplex.mappingCone.quasiIso_descShortComplex
+        (B.partialTotalStepCochainShortExact (m + 1))
+    letI : QuasiIso (CochainComplex.mappingCone.descShortComplex T) :=
+      CochainComplex.mappingCone.quasiIso_descShortComplex
+        (B.partialTotalStepCochainShortExact m)
+    have hinr (i : ℤ) :
+        HomologicalComplex.homologyMap (CochainComplex.mappingCone.inr T.f) i ≫
+            HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex T) i =
+          HomologicalComplex.homologyMap T.g i := by
+      rw [← HomologicalComplex.homologyMap_comp,
+        CochainComplex.mappingCone.inr_descShortComplex]
+    have htransport (i i' : ℤ)
+        (hi : -((m + 1 + q : ℕ) : ℤ) = i) (hi' : -((m + q : ℕ) : ℤ) = i')
+        (hii' : i + 1 = i') :
+        HomologicalComplex.homologyMap γ.inv i ≫
+            H.shiftMap (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)).mor₃
+              i i' (by omega) ≫
+            (asIso (HomologicalComplex.homologyMap
+                (CochainComplex.mappingCone.descShortComplex T) i') ≪≫
+              HomologicalComplex.homologyMapIso (B.partialTotalStepCochainX₃Iso m) i' ≪≫
+              (B.totalRow m).extendHomologyIso ComplexShape.embeddingDownNat
+                (show ComplexShape.embeddingDownNat.f (m + q) = i' from hi')).hom =
+          (asIso (HomologicalComplex.homologyMap
+              (CochainComplex.mappingCone.descShortComplex S) i) ≪≫
+            HomologicalComplex.homologyMapIso (B.partialTotalStepCochainX₃Iso (m + 1)) i ≪≫
+            (B.totalRow (m + 1)).extendHomologyIso ComplexShape.embeddingDownNat
+              (show ComplexShape.embeddingDownNat.f (m + 1 + q) = i from hi)).hom ≫
+              B.partialTotalE₁ConnectingDifferential m q := by
+      subst i
+      subst i'
+      rw [CochainComplex.mappingCone.middleIsoCone_compTriangle_homology S T
+        (B.partialTotalStepCochainShortExact (m + 1)) a _ _ hii']
+      dsimp only [partialTotalE₁ConnectingDifferential]
+      simp only [Iso.trans_hom, asIso_hom, Category.assoc, Iso.hom_inv_id_assoc]
+      simp only [HomologicalComplex.homologyMapIso_hom]
+      rw [reassoc_of% (hinr (-((m + q : ℕ) : ℤ)))]
+    exact htransport n n' hnNat hnNat' hnn'
   rw [hraw, hcone]
   simp only [Iso.inv_hom_id_assoc]
 
