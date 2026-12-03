@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
-      "published_sha256": "f143cb36c6dab11c1564acf941292ea61dbeb6403b4729b49a856ef562ebe8f9",
+      "published_sha256": "0bae5b5664e416004e40793f0bd111c82a3874add856cca2f692337946545850",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },

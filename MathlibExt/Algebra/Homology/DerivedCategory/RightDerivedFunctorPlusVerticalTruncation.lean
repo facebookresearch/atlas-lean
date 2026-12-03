@@ -195,7 +195,8 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
         have hP : P n := by
           change IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)
           infer_instance
-        letI : P (i + 1) := Eq.mpr (congrArg P hi₁) hP
+        letI : IsIso ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁) :=
+          Eq.mpr (congrArg P hi₁) hP
         apply (cancel_mono ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁)).1
         simpa only [zero_comp] using
           DerivedCategory.HomologySequence.δ_comp TC hTC i (i + 1) rfl
