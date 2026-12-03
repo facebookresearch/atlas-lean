@@ -128,6 +128,25 @@ theorem isDigraphCycle_map_iff {α : Type*} (R : ℤ → ℤ → Prop) (f : α �
   simp only [IsDigraphCycle, ne_eq, List.map_eq_nil_iff, hn,
     ← List.map_take, ← List.map_append, List.isChain_map]
 
+/-- **Scaling cycles in two-rule affine digraphs.** Let $d_1,d_2,a,t$ be integers with
+$t\ne 0$. A list of integers is a cycle of $G(d_1 n,d_2 n+a)$ if and only if multiplying each of
+its vertices by $t$ gives a cycle of $G(d_1 n,d_2 n+ta)$. -/
+theorem ecsd_cycle_map_mul_iff (d₁ d₂ a t : ℤ) (ht : t ≠ 0) (c : List ℤ) :
+    IsDigraphCycle (ecsdAdj ![d₁, d₂] ![0, a]) c ↔
+      IsDigraphCycle (ecsdAdj ![d₁, d₂] ![0, t * a]) (c.map (t * ·)) := by
+  have hinj : Function.Injective (t * ·) := mul_right_injective₀ ht
+  have hadj : ∀ m n : ℤ, ecsdAdj ![d₁, d₂] ![0, t * a] (t * m) (t * n) ↔
+      ecsdAdj ![d₁, d₂] ![0, a] m n := by
+    intro m n
+    rw [ecsdAdj_two, ecsdAdj_two]
+    have h₀ : d₁ * (t * m) + 0 = t * (d₁ * m + 0) := by ring
+    have h₁ : d₂ * (t * m) + t * a = t * (d₂ * m + a) := by ring
+    rw [h₀, h₁, hinj.eq_iff, hinj.eq_iff]
+  have hbase := isDigraphCycle_map_iff (ecsdAdj ![d₁, d₂] ![0, a]) id c (fun _ _ _ _ h => h)
+  simp only [List.map_id, id_eq] at hbase
+  rw [hbase, isDigraphCycle_map_iff _ _ _ (fun _ _ _ _ h => hinj h)]
+  simp only [hadj]
+
 /-- **One-vertex cycles of a digraph on the integers.** Let $R$ be a digraph on $\mathbb{Z}$ and let
 $x \in \mathbb{Z}$. The one-element list $(x)$ is a cycle of $R$ if and only if $R$ has a loop
 $x \to x$.
