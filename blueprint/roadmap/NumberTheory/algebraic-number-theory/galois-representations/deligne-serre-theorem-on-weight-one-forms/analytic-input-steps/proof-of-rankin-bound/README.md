@@ -11,7 +11,17 @@ $\varphi_p \otimes \overline{\varphi}_p$ with the
 absolute values of the coefficients $a_p$ at the primes dividing $M$ keep the correcting factor $H(s)$ holomorphic and
 nonzero on $\operatorname{Re}(s) \ge k$.
 
+- [The cusp forms of type $(k, \varepsilon)$ on $\Gamma_0(N)$](type-submodule.md)
+- [Mem type Submodule](mem-type-submodule.md)
+- [Gamma1 le conj](gamma1-le-conj.md)
+- [Raising the level by $z \mapsto dz$](level-raise.md)
+- [Level Raise apply](level-raise-apply.md)
+- [The old forms of $S_k(N, \varepsilon)$](old-submodule.md)
+- [Level Raise mem old Submodule](level-raise-mem-old-submodule.md)
+- [The Petersson inner product on cusp forms on $\Gamma_1(N)$](petersson-gamma1.md)
+- [The new subspace of type $(k, \varepsilon)$](mem-new-subspace.md)
 - [Primitive forms of type (k, ε) on Γ₀(N)](primitive-forms-of-type-k-epsilon.md)
+- [Hecke recurrence](hecke-recurrence.md)
 - [A Hecke eigenform of type (k, ε) has the eigenvalues of a primitive form](eigenforms-have-the-eigenvalues-of-a-primitive-form.md)
 - [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md)
 - [Absolute values of the eigenvalues of a primitive form at the primes dividing the level](eigenvalues-of-a-primitive-form-at-primes-dividing-the-level.md)
