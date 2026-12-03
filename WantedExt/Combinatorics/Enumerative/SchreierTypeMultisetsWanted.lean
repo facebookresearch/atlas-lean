@@ -36,47 +36,13 @@ public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
 public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
 public import WantedExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 public import MathlibExt.Combinatorics.Enumerative.ColoredSchreierMultisetCount
+public import MathlibExt.Combinatorics.Enumerative.SchreierMultisetCount
 
 namespace MetaMathlibExt
 
 open MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
 @[expose] public section
-
-/-- **Ground multiset for Schreier-type multisets.** For natural numbers $s$ and $n$, this is the
-multiset $\{1^s, \dots, (n - 1)^s, n\}$, in which each of $1, \dots, n - 1$ has multiplicity $s$
-and $n$ appears once.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `A^{(s)}_{p,n}`). -/
-def schreierMultisetPool (s n : ℕ) : Multiset ℕ :=
-  (∑ k ∈ Finset.Icc 1 (n - 1), Multiset.replicate s k) + {n}
-
-/-- **Number of Schreier-type multisets.** For natural numbers $s$, $p$ and $n$, $|A^{(s)}_{p,n}|$
-is the number of distinct sub-multisets $F$ of $\{1^s, \dots, (n - 1)^s, n\}$ (each of
-$1, \dots, n - 1$ with multiplicity $s$, and $n$ once) such that $n \in F$ and every element of $F$
-is at least $p|F|$, where $|F|$ counts multiplicity.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 1 (definition of `A^{(s)}_{p,n}`). -/
-def schreierMultisetCount (s p n : ℕ) : ℕ :=
-  ((schreierMultisetPool s n).powerset.toFinset.filter fun F =>
-    n ∈ F ∧ ∀ x ∈ F, p * Multiset.card F ≤ x).card
-
-/-- **Small values of the Schreier multiset count.** Let $|A^{(s)}_{p,n}|$ be the number of
-distinct sub-multisets $F$ of $\{1^s, \dots, (n - 1)^s, n\}$ with $n \in F$ and every element of
-$F$ at least $p|F|$, where $|F|$ counts multiplicity. Then $|A^{(2)}_{1,4}| = 4$ and
-$|A^{(2)}_{2,5}| = 2$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Table 1. -/
-theorem schreierMultisetCount_small :
-    schreierMultisetCount 2 1 4 = 4 ∧ schreierMultisetCount 2 2 5 = 2 := by
-  decide +kernel
-
 
 /-- **Small values of the colored Schreier multiset count.** The numbers of colored Schreier-type
 multisets satisfy $|B^{(2)}_{1,4}| = 6$ and $|B^{(2)}_{2,5}| = 3$ (Table 2 of the paper).
@@ -106,65 +72,6 @@ Article A53, Table 3. -/
 theorem schreierAvoidingMultiplesCount_small :
     schreierAvoidingMultiplesCount 2 6 = 12 ∧ schreierAvoidingMultiplesCount 3 6 = 9 := by
   decide
-
-/-- **Initial values of the parent sequence.** For all natural numbers $u$ and $n$ with $n < 2u$,
-the parent sequence $d_{u,n}$ satisfies $d_{u,n} = 1$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4. -/
-theorem schreierParentD_of_lt {u n : ℕ} (hn : n < 2 * u) : schreierParentD u n = 1 := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-/-- **Recurrence for the parent sequence.** For all natural numbers $u \ge 1$ and $n \ge 2u$, the
-parent sequence $d_{u,n}$ satisfies $d_{u,n} = d_{u,n-u} + d_{u,n-2u+1}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4. -/
-theorem schreierParentD_rec {u n : ℕ} (hu : 1 ≤ u) (hn : 2 * u ≤ n) :
-    schreierParentD u n = schreierParentD u (n - u) + schreierParentD u (n - 2 * u + 1) := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-/-- **Formula and recurrence for Schreier-type multisets.** Let $s, p \ge 1$, and for $n \ge 1$
-let $|A^{(s)}_{p,n}|$ be the number of distinct sub-multisets $F$ of
-$\{1^s, \dots, (n - 1)^s, n\}$ with $n \in F$ and $\min F \ge p|F|$, where $|F|$ counts
-multiplicity. For $1 \le n \le sp + 1$,
-
-$$|A^{(s)}_{p,n}| = \sum_{k=1}^{\lfloor (sn+1)/(sp+1) \rfloor} \binom{n - pk + k - 2}{k - 1},$$
-
-and for $n \ge sp + 2$,
-
-$$|A^{(s)}_{p,n}| = \sum_{i=0}^{s} |A^{(s)}_{p,n-1-ip}|.$$
-
-In the first sum $pk \le n$, so the top $n - pk + k - 2$ is negative only for $k = 1$ and $n = p$,
-where the coefficient is $\binom{-1}{0} = 1$; the natural-number subtraction gives
-$\binom{0}{0} = 1$ there as well.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Theorem 1 (`integers-2026-A53-thm-1`). -/
-public theorem_wanted schreierMultisetCount_formula_and_recurrence {s p : ℕ} (hs : 1 ≤ s)
-    (hp : 1 ≤ p) :
-    (∀ n, 1 ≤ n → n ≤ s * p + 1 →
-      schreierMultisetCount s p n =
-        ∑ k ∈ Finset.Icc 1 ((s * n + 1) / (s * p + 1)), (n - p * k + k - 2).choose (k - 1)) ∧
-    ∀ n, s * p + 2 ≤ n →
-      schreierMultisetCount s p n =
-        ∑ i ∈ Finset.range (s + 1), schreierMultisetCount s p (n - 1 - i * p)
-
-/-- **Schreier sets avoiding multiples are counted by a subsequence of the parent sequence.**
-For every integer $u \ge 2$ and every integer $n \ge 1$, the number $|D_{u,n}|$ of Schreier-type
-sets avoiding multiples of $u$ equals the term $d_{u,un-(u-1)}$ of the parent sequence $d_{u,m}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Proposition 3 (`integers-2026-A53-prop-3`). -/
-public theorem_wanted schreierAvoidingMultiplesCount_eq_schreierParentD {u n : ℕ} (hu : 2 ≤ u)
-    (hn : 1 ≤ n) :
-    schreierAvoidingMultiplesCount u n = schreierParentD u (u * n - (u - 1))
 
 end
 
