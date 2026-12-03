@@ -111,7 +111,7 @@ theorem kemExp_pkKeyKEM_of_ignoresPK {B : KEMAdversary K Unit K R} (hB : B.Ignor
   · simp only [kemExp, pkKeyKEM, challengeKey, Bool.false_eq_true, ite_false, PMF.bind_map,
       Function.comp_def, PMF.pure_bind, PMF.pure_map]
     rw [PMF.bind_comm]
-    rfl
+    simp only [← PMF.bind_pure_comp, Function.comp_def]
   · have h : ∀ k k' r, B.guess k () k' r = B.guess k' () k' r := fun k k' r => by
       rw [hB k k']
     simp only [kemExp, pkKeyKEM, challengeKey, ite_true, h, PMF.bind_const]
@@ -219,8 +219,8 @@ end Hybrid
 section Asymptotic
 
 -- The asymptotic form of `pubCpaAdvantage_hybrid_le`: KEM security against a class containing
--- the KEM reductions, and DEM security against the families of a class containing the DEM
--- reductions that make no encryption queries, give CPA security of the hybrid schemes.
+-- the KEM reductions, and one-time DEM security against a class containing the DEM reductions,
+-- give CPA security of the hybrid schemes.
 theorem pubCPASecure_hybrid {K PK SK E M C Rho R : ℕ → Type*} [∀ n, Fintype (K n)]
     [∀ n, Nonempty (K n)] [∀ n, Nonempty (M n)] [∀ n, Nonempty (R n)]
     (S : (n : ℕ) → KEMScheme (K n) (PK n) (SK n) (E n))
