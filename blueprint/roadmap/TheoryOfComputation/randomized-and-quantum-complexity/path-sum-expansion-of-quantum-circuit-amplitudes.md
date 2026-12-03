@@ -14,7 +14,9 @@ is the argument behind
 [BQP is contained in PSPACE](bounded-error-quantum-polynomial-time-bqp/bqp-subset-pspace.md); the encoding and
 precision accounting belong to that page.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
 

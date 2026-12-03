@@ -19,6 +19,11 @@ Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA,
 
 - [Deterministic polynomial identity testing](deterministic-polynomial-identity-testing.md)
 
+- [Single-gate amplitude between computational basis states](gate-amp.md)
+- [Full-dimensional matrix of a repository 2-local gate](gate-op-matrix.md)
+- [Sequential application of square matrices to a state vector](apply-matrices.md)
+- [Earlier endpoint of the `k`-th factor along a path](path-prev.md)
+- [Later endpoint of the `k`-th factor along a path](path-next.md)
 - [Path-sum expansion of quantum circuit amplitudes](path-sum-expansion-of-quantum-circuit-amplitudes.md)
 
 - [Hardness of the planted clique problem](hardness-of-the-planted-clique-problem.md)
