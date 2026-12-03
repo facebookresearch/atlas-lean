@@ -19,8 +19,9 @@ Three experiments of two `k`-mers each, with overlaps, check `kmerUnion` and the
 driven by a fair coin and sharing their `k`-mer exactly when the coin shows `true`, satisfy every
 hypothesis of `union_filter_size_and_optimal_hash_count` with `p = 1 / 2`: its value
 `E|U| = 3 / 2` agrees with the direct average of `|U| = 1` and `|U| = 2`, and for a filter of `3`
-bits it gives `h* = 2 log 2 ≥ 1`, so the rate `(1 / 2) ^ h*` there is at most `1 / 2`. The final
-commands audit the axioms of the public theorems.
+bits it gives `h* = 2 log 2 ≥ 1`, so the rate `(1 / 2) ^ h*` there is at most `1 / 2`, and at most
+the rate `1 - exp (-1 / 2)` of one hash function. The final commands audit the axioms of the
+public theorems.
 -/
 
 set_option autoImplicit false
@@ -97,8 +98,10 @@ example : ∫ ω, (#(kmerUnion (coin ω)) : ℝ) ∂coinP = 3 / 2 := by
   rw [h1, h2]
   norm_num
 
--- Theorem 1 for a filter of `3` bits: `h* = 2 log 2 ≥ 1`, so the rate there is at most `1 / 2`.
-example : (1 / 2 : ℝ) ^ (2 * Real.log 2) ≤ 1 / 2 := by
+-- Theorem 1 for a filter of `3` bits: `h* = 2 log 2 ≥ 1`, so the rate `(1 / 2) ^ h*` there is at
+-- most `1 / 2`, and at most the rate `1 - exp (-1 / 2)` of one hash function.
+example : (1 / 2 : ℝ) ^ (2 * Real.log 2) ≤ 1 / 2 ∧
+    (1 / 2 : ℝ) ^ (2 * Real.log 2) ≤ 1 - Real.exp (-1 / 2) := by
   obtain ⟨-, -, h⟩ := union_filter_size_and_optimal_hash_count (P := coinP)
     (p := 1 / 2) (by norm_num) (by norm_num) coin (fun _ _ a b _ => Subsingleton.elim a b)
     (fun _ _ _ _ => MeasurableSet.of_discrete) coin_prob (fun _ _ => iIndep.of_subsingleton)
@@ -106,9 +109,13 @@ example : (1 / 2 : ℝ) ^ (2 * Real.log 2) ≤ 1 / 2 := by
       (((1 : ℕ) : ℝ) * (1 - (1 - 1 / 2 : ℝ) ^ 2) / (1 / 2)) := by
     norm_num
     ring
-  refine (h 3 (3 / 2) (2 * Real.log 2) (by norm_num) (by norm_num) (by norm_num)
-    coin_expected.symm hh).2.2.2.2.2 ?_
-  linarith [Real.one_sub_inv_le_log_of_pos (x := 2) two_pos]
+  obtain ⟨-, -, hmin, -, hval, hhalf⟩ := h 3 (3 / 2) (2 * Real.log 2) (by norm_num)
+    (by norm_num) (by norm_num) coin_expected.symm hh
+  refine ⟨hhalf (by linarith [Real.one_sub_inv_le_log_of_pos (x := 2) two_pos]), ?_⟩
+  have h1 := hmin 1 one_pos
+  rw [hval, Real.rpow_one] at h1
+  convert h1 using 3
+  norm_num
 
 #print axioms union_filter_size_and_optimal_hash_count
 #print axioms card_kmerUnion
