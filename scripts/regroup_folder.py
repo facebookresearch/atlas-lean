@@ -23,9 +23,9 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
 - it writes the move ledger's rows, one per moved page and per moved folder, every page and folder inside a moved
   folder included, as docs/cards.md "Move ledger" asks (a folder row moves the folder alone), in a new fragment made
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
-  BASE (origin/main by default, as `card_moves.py new-moves`) and the main branches must lack: origin/main, and
-  `<remote>/main` for the remote of the branch's upstream and of the ref BASE is taken from (a pull request's own
-  pushed topic branch is no publication). One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run
+  BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
+  for every remote the checkout knows, or, for a remote with no main, the branch its `<remote>/HEAD` names, whatever
+  BASE says (a pull request's own pushed topic branch is no publication). One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run
   without --fragment refuses while the branch already has a fragment BASE lacks (one that a main branch or an
   operation in progress brought in excepted); the choice is made again just before the fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
@@ -1862,49 +1862,42 @@ def operation_heads() -> list[tuple[str, str]]:
     return found
 
 
-def remote_of(full: str) -> str | None:
-    """The configured remote whose remote-tracking branches hold the ref *full* (`refs/remotes/<remote>/...`), the
-    longest such name, since one may hold a slash; None for any other ref."""
-    if not full.startswith("refs/remotes/"):
-        return None
-    remotes = [name for name in git("remote").splitlines() if name]
-    held = [name for name in remotes if full.startswith(f"refs/remotes/{name}/")]
-    return max(held, key=len) if held else None
+def remote_names() -> list[str]:
+    """Every remote the checkout knows: those configured (`git remote`), and, for remote-tracking refs no configured
+    remote holds (refs made by hand, say), the first component of their names below refs/remotes/."""
+    configured = [name for name in git("remote").splitlines() if name]
+    names = dict.fromkeys(configured)
+    for ref in git("for-each-ref", "--format=%(refname)", "refs/remotes/").splitlines():
+        rest = ref.removeprefix("refs/remotes/")
+        if rest and not any(rest.startswith(f"{name}/") for name in configured):
+            names.setdefault(rest.split("/", 1)[0])
+    return list(names)
 
 
-def base_remote(base: str) -> str | None:
-    """The remote of the remote-tracking branch *base* is taken from (`upstream/main~2` or `@{upstream}~1`, say): the
-    expression without its trailing `~N`, `^N` and `^{...}` steps, resolved by Git (`git rev-parse
-    --symbolic-full-name`)."""
-    stem = re.sub(r"(?:~\d*|\^\d*|\^\{[^}]*\})+$", "", base)
-    found = subprocess.run(["git", "rev-parse", "--symbolic-full-name", stem], cwd=wiki.ROOT, capture_output=True,
-                           text=True)
-    return remote_of(found.stdout.strip()) if found.returncode == 0 else None
-
-
-def upstream_remote() -> str | None:
-    """The remote of the current branch's configured upstream (`branch.<name>.remote`), as Git reads it; None for a
-    detached HEAD, a branch with no upstream, or one whose upstream is a local branch."""
-    head = subprocess.run(["git", "symbolic-ref", "-q", "HEAD"], cwd=wiki.ROOT, capture_output=True, text=True)
-    if head.returncode != 0:
-        return None
-    remote = git("for-each-ref", "--format=%(upstream:remotename)", head.stdout.strip()).strip()
-    return remote if remote and remote != "." else None
-
-
-def published_commits(base: str) -> Sources:
-    """The commits whose fragments are published, besides BASE's: the main branches alone, never a topic branch (a
-    pull request's own pushed branch is no publication). They are origin/main, and `<remote>/main` for the remote of
-    the branch's configured upstream and for the remote of the ref BASE is taken from (`upstream/main` for a fork,
-    say), each found on its own; and every commit of MERGE_HEAD (an octopus merge's included), CHERRY_PICK_HEAD,
-    REVERT_HEAD and REBASE_HEAD. A ref that does not exist is skipped; one that exists but that Git cannot read raises
-    Unreadable."""
+def published_commits() -> Sources:
+    """The commits whose fragments are published, besides BASE's: every remote's main branch, whatever --base says and
+    however it is spelt, whichever branch the checkout tracks. For each remote the checkout knows (remote_names),
+    `<remote>/main`, or, for a remote with no main (one whose default branch has another name), the branch its
+    `<remote>/HEAD` names, unless that is the current branch's own upstream. A topic branch, the pull request's own
+    pushed one included, is none of them, even where a remote's HEAD names it (a clone of a local checkout that was on
+    the topic). And every commit of MERGE_HEAD (an octopus merge's included), CHERRY_PICK_HEAD, REVERT_HEAD and
+    REBASE_HEAD. A ref that does not exist is skipped; one that exists but that Git cannot read raises Unreadable."""
     origin = ref_commit("refs/remotes/origin/main", "origin/main")
-    commits = [("origin/main", origin)] if origin else []
-    for remote in dict.fromkeys(name for name in (upstream_remote(), base_remote(base)) if name and name != "origin"):
-        label = f"{remote}/main"
-        if commit := ref_commit(f"refs/remotes/{remote}/main", label):
-            commits.append((label, commit))
+    commits: list[tuple[str, str]] = [("origin/main", origin)] if origin else []
+    upstream = subprocess.run(["git", "rev-parse", "--symbolic-full-name", "@{upstream}"], cwd=wiki.ROOT,
+                              capture_output=True, text=True).stdout.strip()
+    for remote in remote_names():
+        main = origin if remote == "origin" else ref_commit(f"refs/remotes/{remote}/main", f"{remote}/main")
+        if main:
+            if remote != "origin":
+                commits.append((f"{remote}/main", main))
+            continue
+        head = subprocess.run(["git", "symbolic-ref", "-q", f"refs/remotes/{remote}/HEAD"], cwd=wiki.ROOT,
+                              capture_output=True, text=True).stdout.strip()
+        if head and head != upstream:
+            label = head.removeprefix("refs/remotes/")
+            if commit := ref_commit(head, label):
+                commits.append((label, commit))
     return Sources(origin, tuple(commits) + tuple(operation_heads()))
 
 
@@ -2001,7 +1994,7 @@ def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal, nam
     if named is not None and (problem := operation_in_progress()):
         raise Refused(f"--fragment {named}: {problem}")
     try:
-        published = published_commits(shown or base)
+        published = published_commits()
     except Unreadable as unreadable:
         raise Refused(f"{unreadable}; whose fragments are whose cannot be told") from None
     name, problem = ledger_target(base, published, named, shown)
@@ -2195,9 +2188,9 @@ def main(argv: list[str]) -> int:
     common.add_argument("--base", default="origin/main",
                         help="the commit the ledger and its check compare with (default origin/main, as new-moves)")
     common.add_argument("--fragment", metavar="NAME",
-                        help="add the rows to this fragment of the branch (a name in scripts/card-moves.d that --base, "
-                             "origin/main and the main branch of the upstream's remote lack); without it, the run "
-                             "writes a new fragment, and refuses while the branch already has one")
+                        help="add the rows to this fragment of the branch (a name in scripts/card-moves.d that --base "
+                             "and every remote's main branch lack); without it, the run writes a new fragment, and "
+                             "refuses while the branch already has one")
     common.add_argument("--skip-checks", action="store_true")
     common.add_argument("--whole-vault", action="store_true", help="run autoform move on the checkout itself")
     common.add_argument("--claim-repo", help="passed to autoform move as --repo")
@@ -2251,7 +2244,7 @@ def main(argv: list[str]) -> int:
         print(f"error: --slug {slug}: lowercase letters, digits and hyphens", file=sys.stderr)
         return 2
     try:
-        plan_.published = published_commits(options.base)
+        plan_.published = published_commits()
     except Unreadable as unreadable:
         print(f"error: {unreadable}; whose fragments are whose cannot be told (nothing written)", file=sys.stderr)
         return 1
