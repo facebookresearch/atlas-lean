@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
+import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMulComm
 
 /-!
 # Irreducibility of the bipartite host–vector contact network
