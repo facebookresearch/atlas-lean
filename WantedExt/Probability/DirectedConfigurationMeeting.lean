@@ -36,12 +36,16 @@ converges to one in graph probability. No convergence of `ϑₙ` is assumed. -/
 public theorem_wanted meeting_coalescence_consensus (d : (k : ℕ) → Degrees (k + 1))
     (hdeg : ∃ C : ℕ, 2 ≤ C ∧ ∀ k x,
       2 ≤ (d k).outDeg x ∧ (d k).outDeg x ≤ C ∧ (d k).inDeg x ≤ C) :
-    QuenchedLimit d (fun k w => (d k).MeetingLaw w (d k).timeScale) (exponentialLaw 1 one_pos) ∧
+    let a (k : ℕ) : Set.Ioi (0 : ℝ) := ⟨(d k).timeScale, (d k).timeScale_pos (by
+      obtain ⟨_, _, hd⟩ := hdeg
+      exact fun x => (hd k x).1)⟩
+    QuenchedLimit d (fun k w => (d k).MeetingLaw w (a k)) (exponentialLaw 1 one_pos) ∧
     (∀ ε : ℝ, 0 < ε → Typical d fun k w => ∃ μ : ProbabilityMeasure ℝ,
-      (d k).MeetingLaw w (d k).timeScale μ ∧ Integrable id (μ : Measure ℝ) ∧
+      (d k).MeetingLaw w (a k) μ ∧ Integrable id (μ : Measure ℝ) ∧
         |(∫ t, t ∂(μ : Measure ℝ)) - 1| < ε) ∧
-    QuenchedLimit d (fun k w => (d k).CoalescenceLaw w (d k).timeScale) coalescenceLimit ∧
-    ∀ u : unitInterval, 0 < (u : ℝ) → (u : ℝ) < 1 →
-      QuenchedLimit d (fun k w => (d k).ConsensusLaw w u (d k).timeScale) (consensusLimit u)
+    QuenchedLimit d (fun k w => (d k).CoalescenceLaw w (a k)) coalescenceLimit ∧
+    ∀ u : Set.Ioo (0 : ℝ) 1,
+      QuenchedLimit d (fun k w => (d k).ConsensusLaw w ⟨u.1, u.2.1.le, u.2.2.le⟩ (a k))
+        (consensusLimit u)
 
 end DirectedConfiguration
