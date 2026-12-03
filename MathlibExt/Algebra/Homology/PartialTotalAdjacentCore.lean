@@ -187,11 +187,13 @@ theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
     change (𝟙 _ ≫ (ComplexShape.embeddingDownNat.extendFunctor C).map
       ((B.partialTotalE₁StepIso p q).hom.app 0) ≫ 𝟙 _) = _
     simp only [Category.id_comp, Category.comp_id, Functor.mapIso_hom, Iso.app_hom]
+    rfl
   · apply heq_of_eq
     apply Iso.ext
     change (𝟙 _ ≫ (ComplexShape.embeddingDownNat.extendFunctor C).map
       ((B.partialTotalE₁StepIso p q).hom.app 1) ≫ 𝟙 _) = _
     simp only [Category.id_comp, Category.comp_id, Functor.mapIso_hom, Iso.app_hom]
+    rfl
 
 /-- The lower cochain interval coordinate is the extension of the lower chain coordinate. -/
 theorem partialTotalE₁CochainStepIso_app_zero (p q : ℕ) :
@@ -241,7 +243,9 @@ theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
       E.map (eqToHom (congrArg B.partialTotalEIntFiltration.obj
         (partialTotalE₁MiddleIndex m q))) := by
     change eqToHom _ = E.map (eqToHom _)
-    exact (CategoryTheory.eqToHom_map E _).symm
+    exact (CategoryTheory.eqToHom_map E
+      (congrArg B.partialTotalEIntFiltration.obj
+        (partialTotalE₁MiddleIndex m q))).symm
   rw [htransport]
   exact h
 
