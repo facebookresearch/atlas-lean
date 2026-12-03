@@ -7,6 +7,7 @@ Mathematical models of molecular biochemistry from undergraduate to graduate lev
 - [Ligand-binding equilibria](ligand-binding-equilibria/README.md)
 - [Laboratory techniques](laboratory-techniques/README.md)
 - [Cooperativity and allostery](cooperativity-and-allostery/README.md)
+- [DNA helix forms and linking number](dna-helix-forms-and-linking/README.md)
 - [Folding and hybridization thermodynamics](folding-and-hybridization-thermodynamics/README.md)
 - [Membrane equilibria and permeation](membrane-equilibria-and-permeation/README.md)
 - [Biomolecular measurement](biomolecular-measurement/README.md)
