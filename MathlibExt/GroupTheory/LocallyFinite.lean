@@ -11,7 +11,7 @@ module
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.Subgroup.Centralizer
-import MathlibExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -47,11 +47,12 @@ theorem IsLocallyFinite.of_injective
     {G : Type u} {K : Type v} [Group G] [Group K]
     (hG : IsLocallyFinite G) (f : K →* G) (hf : Function.Injective f) :
     IsLocallyFinite K := by
+  classical
   show ∀ s : Finset K, Finite (Subgroup.closure (s : Set K))
   intro s
   let : Finite (Subgroup.map f (Subgroup.closure (s : Set K))) := by
     have h := hG (s.image f)
-    rwa [Finset.coe_image, ← Subgroup.map_closure] at h
+    rwa [Finset.coe_image, ← MonoidHom.map_closure] at h
   exact Finite.of_equiv (Subgroup.map f (Subgroup.closure (s : Set K)))
     ((Subgroup.closure (s : Set K)).equivMapOfInjective f hf).symm
 
