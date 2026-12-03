@@ -337,8 +337,9 @@ Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, display (3). -/
 public def commaCycleSum (b d u : ℕ) : ℕ :=
   ∑ m ∈ Finset.range (b / Nat.gcd b d), (((((m * d : ℕ) : ℤ) - u) % b).toNat * b + d)
 
-/-- **Computing a comma cycle sum from residues.** The cycle sum is `b` times the sum of its
-leading coefficients, plus `d` times its length `b / gcd(b, d)`. -/
+/-- **Computing a comma cycle sum from residues.** The cycle sum `commaCycleSum b d u` equals
+the sum of the integer residues `(m * d - u) mod b` over `0 ≤ m < b / gcd(b, d)`, multiplied by
+`b`, plus `d * (b / gcd(b, d))`. -/
 public theorem commaCycleSum_eq_sum_residues_mul_add (b d u : ℕ) :
     commaCycleSum b d u =
       (∑ m ∈ Finset.range (b / Nat.gcd b d), ((((m * d : ℕ) : ℤ) - u) % b).toNat) * b +
