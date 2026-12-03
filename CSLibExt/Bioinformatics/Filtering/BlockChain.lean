@@ -100,15 +100,15 @@ def blockStart {b : ℕ} (w : Fin b → ℕ) (k : Fin b) : ℕ := ((List.ofFn w)
 def blockOf {b : ℕ} (w : Fin b → ℕ) (s : List α) (k : Fin b) : List α :=
   (s.drop (blockStart w k)).take (w k)
 
-theorem blockStart_zero {b : ℕ} (w : Fin (b + 1) → ℕ) : blockStart w 0 = 0 := by
+private theorem blockStart_zero {b : ℕ} (w : Fin (b + 1) → ℕ) : blockStart w 0 = 0 := by
   simp [blockStart]
 
-theorem blockStart_succ {b : ℕ} (w : Fin (b + 1) → ℕ) (k : Fin b) :
+private theorem blockStart_succ {b : ℕ} (w : Fin (b + 1) → ℕ) (k : Fin b) :
     blockStart w k.succ = w 0 + blockStart (Fin.tail w) k := by
   simp [blockStart, List.ofFn_succ]
   rfl
 
-theorem blockStart_add_le {b : ℕ} (w : Fin b → ℕ) (k : Fin b) :
+private theorem blockStart_add_le {b : ℕ} (w : Fin b → ℕ) (k : Fin b) :
     blockStart w k + w k ≤ ∑ j, w j := by
   have h1 : ((List.ofFn w).take (k + 1)).sum = blockStart w k + w k := by
     rw [List.sum_take_succ _ _ (by simp)]
@@ -117,15 +117,15 @@ theorem blockStart_add_le {b : ℕ} (w : Fin b → ℕ) (k : Fin b) :
   rw [Fin.sum_ofFn] at h2
   omega
 
-theorem blockOf_zero {b : ℕ} (w : Fin (b + 1) → ℕ) (s : List α) :
+private theorem blockOf_zero {b : ℕ} (w : Fin (b + 1) → ℕ) (s : List α) :
     blockOf w s 0 = s.take (w 0) := by
   simp [blockOf, blockStart_zero]
 
-theorem blockOf_succ {b : ℕ} (w : Fin (b + 1) → ℕ) (s : List α) (k : Fin b) :
+private theorem blockOf_succ {b : ℕ} (w : Fin (b + 1) → ℕ) (s : List α) (k : Fin b) :
     blockOf w s k.succ = blockOf (Fin.tail w) (s.drop (w 0)) k := by
   simp [blockOf, blockStart_succ, List.drop_drop, Fin.tail]
 
-theorem length_blockOf {b : ℕ} (w : Fin b → ℕ) {s : List α} (hs : s.length = ∑ j, w j)
+private theorem length_blockOf {b : ℕ} (w : Fin b → ℕ) {s : List α} (hs : s.length = ∑ j, w j)
     (k : Fin b) : (blockOf w s k).length = w k := by
   have := blockStart_add_le w k
   simp only [blockOf, List.length_take, List.length_drop]
@@ -185,20 +185,20 @@ def isMismatch [BEq α] : Option α × Option α → Bool
 -- The columns of an alignment that pair two different letters.
 def mismatches [BEq α] (A : Alignment α) : ℕ := A.countP isMismatch
 
-theorem gapColumns_eq (A : Alignment α) : gapColumns A = gapsFirst A + gapsSecond A := by
+private theorem gapColumns_eq (A : Alignment α) : gapColumns A = gapsFirst A + gapsSecond A := by
   induction A with
   | nil => rfl
   | cons c A ih =>
     rcases c with ⟨_ | a, _ | b⟩ <;>
       simp only [gapColumns, gapsFirst, gapsSecond, List.countP_cons, ih] <;> simp <;> omega
 
-theorem gapColumns_append (A B : Alignment α) :
+private theorem gapColumns_append (A B : Alignment α) :
     gapColumns (A ++ B) = gapColumns A + gapColumns B := by
   simp only [gapColumns_eq, gapsFirst, gapsSecond, List.countP_append]
   omega
 
 -- The unit-cost score of an alignment is minus its number of mismatch and gap columns.
-theorem alignmentScore_unit [BEq α] (A : Alignment α) :
+private theorem alignmentScore_unit [BEq α] (A : Alignment α) :
     alignmentScore (fun a b => if a == b then 0 else -1) (-1) A =
       -((mismatches A + gapColumns A : ℕ) : ℤ) := by
   induction A with
@@ -217,7 +217,7 @@ theorem alignmentScore_unit [BEq α] (A : Alignment α) :
         omega
 
 -- The lengths of the two rows of an alignment.
-theorem length_fst_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlignment A s t) :
+private theorem length_fst_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlignment A s t) :
     s.length = (A.countP fun c => c.1.isSome && c.2.isSome) + gapsSecond A := by
   obtain ⟨hnn, rfl, -⟩ := h
   induction A with
@@ -233,7 +233,7 @@ theorem length_fst_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlig
     · simp [gapsSecond] at this ⊢
       omega
 
-theorem length_snd_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlignment A s t) :
+private theorem length_snd_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlignment A s t) :
     t.length = (A.countP fun c => c.1.isSome && c.2.isSome) + gapsFirst A := by
   obtain ⟨hnn, -, rfl⟩ := h
   induction A with
@@ -250,14 +250,14 @@ theorem length_snd_of_isAlignment {A : Alignment α} {s t : List α} (h : IsAlig
       omega
 
 -- An alignment of strings of equal length has as many gaps in each of them.
-theorem gapsFirst_eq_gapsSecond {A : Alignment α} {s t : List α}
+private theorem gapsFirst_eq_gapsSecond {A : Alignment α} {s t : List α}
     (h : IsAlignment A s t) (hst : s.length = t.length) : gapsFirst A = gapsSecond A := by
   have h1 := length_fst_of_isAlignment h
   have h2 := length_snd_of_isAlignment h
   omega
 
 -- An alignment without mismatch or gap columns aligns a string with itself.
-theorem eq_of_isAlignment_of_mismatches_add_gapColumns_eq_zero [BEq α] [LawfulBEq α]
+private theorem eq_of_isAlignment_of_mismatches_add_gapColumns_eq_zero [BEq α] [LawfulBEq α]
     {A : Alignment α} {s t : List α} (h : IsAlignment A s t)
     (h0 : mismatches A + gapColumns A = 0) : t = s := by
   obtain ⟨hnn, rfl, rfl⟩ := h
@@ -280,7 +280,7 @@ theorem eq_of_isAlignment_of_mismatches_add_gapColumns_eq_zero [BEq α] [LawfulB
 
 -- An alignment of `x ++ y` with `t` is an alignment of `x` with a prefix of `t`, followed by one
 -- of `y` with the rest of `t`.
-theorem exists_split_of_isAlignment {A : Alignment α} {x y t : List α}
+private theorem exists_split_of_isAlignment {A : Alignment α} {x y t : List α}
     (h : IsAlignment A (x ++ y) t) :
     ∃ A₁ A₂ u v, A = A₁ ++ A₂ ∧ t = u ++ v ∧ IsAlignment A₁ x u ∧ IsAlignment A₂ y v := by
   induction A generalizing x t with
@@ -334,7 +334,7 @@ theorem exists_split_of_isAlignment {A : Alignment α} {x y t : List α}
 
 -- Cut an alignment of `s` with `t` into one alignment for each block of `s`, of that block with
 -- a piece of `t`, the pieces making up `t` in order.
-theorem exists_blocks_of_isAlignment : ∀ {b : ℕ} (w : Fin (b + 1) → ℕ) {A : Alignment α}
+private theorem exists_blocks_of_isAlignment : ∀ {b : ℕ} (w : Fin (b + 1) → ℕ) {A : Alignment α}
     {s t : List α}, IsAlignment A s t → s.length = ∑ j, w j →
     ∃ (As : Fin (b + 1) → Alignment α) (pieces : Fin (b + 1) → List α),
       A = (List.ofFn As).flatten ∧ t = (List.ofFn pieces).flatten ∧
@@ -363,14 +363,15 @@ theorem exists_blocks_of_isAlignment : ∀ {b : ℕ} (w : Fin (b + 1) → ℕ) {
       exact hAs k
 
 -- The number of columns passing a test, over consecutive alignments.
-theorem countP_flatten_ofFn {b : ℕ} (P : Option α × Option α → Bool) (As : Fin b → Alignment α) :
+private theorem countP_flatten_ofFn {b : ℕ} (P : Option α × Option α → Bool)
+    (As : Fin b → Alignment α) :
     ((List.ofFn As).flatten).countP P = ∑ k, (As k).countP P := by
   rw [List.countP_flatten, List.map_ofFn, Fin.sum_ofFn]
   rfl
 
 -- In a concatenation of lists, the entries from the end of the first `i` lists start with list
 -- `i`.
-theorem take_drop_flatten (l : List (List α)) (i : ℕ) (hi : i < l.length) :
+private theorem take_drop_flatten (l : List (List α)) (i : ℕ) (hi : i < l.length) :
     ((l.flatten).drop ((l.take i).flatten.length)).take (l[i].length) = l[i] := by
   have h : l.flatten = (l.take i).flatten ++ (l[i] ++ (l.drop (i + 1)).flatten) := by
     conv_lhs => rw [← List.take_append_drop i l, List.drop_eq_getElem_cons hi]
@@ -378,12 +379,12 @@ theorem take_drop_flatten (l : List (List α)) (i : ℕ) (hi : i < l.length) :
   rw [h, List.drop_left, List.take_left]
 
 -- The total length of the first `k` of the lists `L 0, L 1, …`.
-theorem length_flatten_take_ofFn {b : ℕ} (L : Fin b → List α) (k : ℕ) :
+private theorem length_flatten_take_ofFn {b : ℕ} (L : Fin b → List α) (k : ℕ) :
     ((List.ofFn L).take k).flatten.length = ∑ j with j.val < k, (L j).length := by
   rw [List.length_flatten, List.map_take, List.map_ofFn, List.sum_take_ofFn]
   rfl
 
-theorem blockStart_eq_sum {b : ℕ} (w : Fin b → ℕ) (k : Fin b) :
+private theorem blockStart_eq_sum {b : ℕ} (w : Fin b → ℕ) (k : Fin b) :
     blockStart w k = ∑ j : Fin b with j.val < k.val, w j := by
   rw [blockStart, List.sum_take_ofFn]
 
@@ -473,7 +474,7 @@ theorem exists_pattern_of_isAlignment [BEq α] [LawfulBEq α] {b d : ℕ} (w : F
 
 -- An optimal alignment for the unit-cost edit distance has as many mismatch and gap columns as
 -- the distance.
-theorem exists_isAlignment_editDistance [BEq α] [LawfulBEq α] (s t : List α) :
+private theorem exists_isAlignment_editDistance [BEq α] [LawfulBEq α] (s t : List α) :
     ∃ A : Alignment α, IsAlignment A s t ∧
       mismatches A + gapColumns A = (editDistance s t).ret.distance := by
   obtain ⟨A, hA, hscore⟩ :=
@@ -512,8 +513,7 @@ def gapOpeningsFrom : Alignment α → GapState → ℕ
 
 /-- **Gap openings of an alignment.** The number of gap openings of an alignment is the number of
 its columns that pair a letter of one row with a gap in the other and whose preceding column, if
-any, does not pair a letter of the same row with a gap: one opening for each maximal run of
-consecutive gaps in one row. -/
+any, does not pair a letter of the same row with a gap. -/
 def gapOpenings (A : Alignment α) : ℕ := gapOpeningsFrom A .none
 
 /-- **Affine gap cost of an alignment.** Over a type with a Boolean equality test, the affine gap
@@ -525,7 +525,7 @@ noncomputable def affineCost [BEq α] (γo γe : ℝ) (A : Alignment α) : ℝ :
   mismatches A + gapOpenings A * γo + gapColumns A * γe
 
 -- Each row that has a gap contributes a gap opening.
-theorem min_one_add_min_one_le_gapOpeningsFrom (A : Alignment α) (prev : GapState) :
+private theorem min_one_add_min_one_le_gapOpeningsFrom (A : Alignment α) (prev : GapState) :
     min 1 (gapsSecond A) + min 1 (gapsFirst A) ≤ gapOpeningsFrom A prev +
       (if prev = .gapX then min 1 (gapsSecond A) else 0) +
       (if prev = .gapY then min 1 (gapsFirst A) else 0) := by
@@ -547,7 +547,8 @@ theorem min_one_add_min_one_le_gapOpeningsFrom (A : Alignment α) (prev : GapSta
       cases prev <;> simp at this ⊢ <;> omega
 
 -- An alignment with gaps in both rows has at least two gap openings.
-theorem two_le_gapOpenings {A : Alignment α} (h₁ : 0 < gapsFirst A) (h₂ : 0 < gapsSecond A) :
+private theorem two_le_gapOpenings {A : Alignment α} (h₁ : 0 < gapsFirst A)
+    (h₂ : 0 < gapsSecond A) :
     2 ≤ gapOpenings A := by
   have := min_one_add_min_one_le_gapOpeningsFrom A .none
   simp only [reduceCtorEq, ite_false, add_zero] at this
@@ -622,12 +623,12 @@ def IsMatch {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (y : Fin k
 /-- **Canonical match of two strings.** Let `w : Fin b → ℕ` be block widths, block `i` starting
 at position `q i = w 0 + ⋯ + w (i - 1)` (positions and blocks numbered from `0`), and let
 `d ∈ ℕ`. A match of lists `s` and `t` is a pair `(y, p)` of block indices
-`y 0 < ⋯ < y (k - 1)` and integer offsets `p : Fin k → ℤ` with `|p m| ≤ ⌊d / 2⌋` such that for
-each `m < k` the `w (y m)` entries of `s` from position `q (y m)` equal the `w (y m)` entries of
-`t` from position `q (y m) + p m` (a position `≥ 0`, with all these entries present): the pattern
-made of these blocks of `s` matches `s` with zero offsets and `t` with offsets `p`. The match is
-canonical when it is a match and is lexicographically smallest among the matches of `s` and `t`
-with the same `k`: compared first by `y`, as sequences of block indices, and then by `p`. -/
+`y 0 < ⋯ < y (k - 1)` and integer offsets `p : Fin k → ℤ` with `|p m| ≤ ⌊d / 2⌋` such that, for
+each `m < k`, `n = q (y m) + p m ≥ 0` and the entries of `t` at the positions
+`n, …, n + w (y m) - 1` that exist are, in order, the entries of `s` at the positions
+`q (y m), …, q (y m) + w (y m) - 1` that exist. The pair `(y, p)` is the canonical match when it
+is a match and is lexicographically smallest among the matches of `s` and `t` with the same `k`,
+compared first by `y`, as sequences of block indices, and then by `p`. -/
 def IsCanonicalMatch {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (y : Fin k → Fin b)
     (p : Fin k → ℤ) : Prop :=
   IsMatch w d s t y p ∧ ∀ y' p', IsMatch w d s t y' p' →
@@ -653,7 +654,7 @@ theorem isMatch_iff {b k d : ℕ} (w : Fin b → ℕ) (s t : List α) (y : Fin k
     exact ⟨n', hn', h'.trans h.symm⟩
 
 -- Matches are finitely many.
-theorem finite_isMatch {b k d : ℕ} (w : Fin b → ℕ) (s t : List α) :
+private theorem finite_isMatch {b k d : ℕ} (w : Fin b → ℕ) (s t : List α) :
     {yp : (Fin k → Fin b) × (Fin k → ℤ) | IsMatch w d s t yp.1 yp.2}.Finite := by
   refine ((Set.finite_univ (α := Fin k → Fin b)).prod
     (Set.Finite.pi' fun _ => Set.finite_Icc (-((d / 2 : ℕ) : ℤ)) ((d / 2 : ℕ) : ℤ))).subset ?_
@@ -683,7 +684,7 @@ theorem existsUnique_isCanonicalMatch [BEq α] [LawfulBEq α] {ℓ d b : ℕ} (w
 -- A match that skips a block `z` lying below one of its blocks, while block `z` occurs at an
 -- allowed offset, is not the smallest: inserting `z` and dropping the last block gives a
 -- lexicographically smaller match.
-theorem exists_lt_of_occursAt_skipped {b k d : ℕ} {w : Fin b → ℕ} {s t : List α}
+private theorem exists_lt_of_occursAt_skipped {b k d : ℕ} {w : Fin b → ℕ} {s t : List α}
     {y : Fin k → Fin b} {p : Fin k → ℤ} (hm : IsMatch w d s t y p) {z : Fin b}
     (hz : ∀ m, y m ≠ z) (hlt : ∃ m, z < y m) {r : ℤ}
     (hr : -((d / 2 : ℕ) : ℤ) ≤ r ∧ r ≤ ((d / 2 : ℕ) : ℤ)) (hocc : OccursAt w s t z r) :
@@ -815,7 +816,7 @@ theorem mem_offsets {d : ℕ} {r : ℤ} :
   · rintro ⟨h1, h2⟩
     exact ⟨(r + ((d / 2 : ℕ) : ℤ)).toNat, by omega, by omega⟩
 
-theorem length_offsets (d : ℕ) : (offsets d).length = 2 * (d / 2) + 1 := by
+private theorem length_offsets (d : ℕ) : (offsets d).length = 2 * (d / 2) + 1 := by
   simp [offsets]
 
 -- Whether block `i` of `s` occurs in `t` at offset `r`, by comparing the two words.
@@ -845,16 +846,16 @@ def canonicalCandidates {b k : ℕ} (d : ℕ) (y : Fin k → Fin b) (p : Fin k �
       ((offsets d).filter fun r => decide (r < p m)).map fun r => (y m, r)
 
 /-- **Canonicity check of a match.** Let `w : Fin b → ℕ` be block widths, block `i` starting at
-position `q i = w 0 + ⋯ + w (i - 1)` (positions and blocks numbered from `0`), let `d ∈ ℕ`, and
-let `s`, `t` be lists over a type with a Boolean equality test, `y : Fin k → Fin b` block indices
-and `p : Fin k → ℤ` offsets. Write `h = ⌊d / 2⌋`. The check runs in the cost monad `TimeM`. It
-visits, in this order, the pairs `(z, r)` of a block `z` with no `m` such that `y m = z` but some
-`m` with `z < y m`, in increasing order of `z`, and an offset `-h ≤ r ≤ h`, in increasing order;
-then the pairs `(y m, r)` for `m < k` in increasing order and `-h ≤ r < p m` in increasing order.
-For each pair it compares block `z` of `s` (its `w z` entries from position `q z`) with the
-`w z` entries of `t` from position `q z + r`, which match only when `q z + r ≥ 0` and the test
-reports the two words equal, and charges `w z` operations, one per entry compared. It returns
-`true` exactly when no comparison matches. -/
+position `q i = w 0 + ⋯ + w (i - 1)` (positions and blocks numbered from `0`), let `d ∈ ℕ` and
+`h = ⌊d / 2⌋`, and let `s`, `t` be lists over a type with a Boolean equality test,
+`y : Fin k → Fin b` block indices and `p : Fin k → ℤ` offsets. The check runs in the cost monad
+`TimeM`. It goes through the pairs `(z, r)` of a block `z` that is no `y m` but lies below some
+`y m` and an offset `-h ≤ r ≤ h`, and then through the pairs `(y m, r)` with `m < k` and
+`-h ≤ r < p m`. For each pair it compares the entries of `s` at the positions
+`q z, …, q z + w z - 1` that exist with those of `t` at the positions `n, …, n + w z - 1` that
+exist, where `n = q z + r`, and charges `w z` operations, one per position compared; the
+comparison succeeds when `n ≥ 0` and the test reports the two lists equal, entry by entry. The
+check returns `true` exactly when no comparison succeeds. -/
 def canonicalCheck [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (y : Fin k → Fin b)
     (p : Fin k → ℤ) : TimeM ℕ Bool :=
   (canonicalCandidates d y p).foldlM (fun acc zr => do
@@ -862,7 +863,8 @@ def canonicalCheck [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : Lis
     pure (acc && !occursAtB w s t zr.1 zr.2)) true
 
 -- Value and cost of a fold that charges `cost x` for each element and checks that `test x` fails.
-theorem foldlM_tick_and {β : Type*} (l : List β) (cost : β → ℕ) (test : β → Bool) (acc : Bool) :
+private theorem foldlM_tick_and {β : Type*} (l : List β) (cost : β → ℕ) (test : β → Bool)
+    (acc : Bool) :
     (l.foldlM (fun acc x => do
         TimeM.tick (cost x)
         pure (acc && !test x)) acc : TimeM ℕ Bool) =
@@ -878,7 +880,7 @@ theorem foldlM_tick_and {β : Type*} (l : List β) (cost : β → ℕ) (test : �
         List.sum_cons]
       omega
 
-theorem mem_canonicalCandidates {b k d : ℕ} {y : Fin k → Fin b} {p : Fin k → ℤ} {z : Fin b}
+private theorem mem_canonicalCandidates {b k d : ℕ} {y : Fin k → Fin b} {p : Fin k → ℤ} {z : Fin b}
     {r : ℤ} : (z, r) ∈ canonicalCandidates d y p ↔
       ((∀ m, y m ≠ z) ∧ (∃ m, z < y m) ∧ -((d / 2 : ℕ) : ℤ) ≤ r ∧ r ≤ ((d / 2 : ℕ) : ℤ)) ∨
         ∃ m, y m = z ∧ (-((d / 2 : ℕ) : ℤ) ≤ r ∧ r ≤ ((d / 2 : ℕ) : ℤ)) ∧ r < p m := by
@@ -894,7 +896,7 @@ theorem mem_canonicalCandidates {b k d : ℕ} {y : Fin k → Fin b} {p : Fin k �
     · exact Or.inr ⟨m, r, ⟨hr, hlt⟩, rfl, rfl⟩
 
 -- The sum over the entries of a filtered list of `Fin b`.
-theorem sum_map_filter {β : Type*} (l : List β) (P : β → Bool) (f : β → ℕ) :
+private theorem sum_map_filter {β : Type*} (l : List β) (P : β → Bool) (f : β → ℕ) :
     ((l.filter P).map f).sum = (l.map fun z => if P z = true then f z else 0).sum := by
   induction l with
   | nil => rfl
@@ -903,14 +905,14 @@ theorem sum_map_filter {β : Type*} (l : List β) (P : β → Bool) (f : β → 
     · simp [h, ih]
     · simp [h, ih]
 
-theorem sum_map_flatMap {β γ : Type*} (l : List β) (f : β → List γ) (g : γ → ℕ) :
+private theorem sum_map_flatMap {β γ : Type*} (l : List β) (f : β → List γ) (g : γ → ℕ) :
     ((l.flatMap f).map g).sum = (l.map fun x => ((f x).map g).sum).sum := by
   induction l with
   | nil => rfl
   | cons x l ih => simp [List.flatMap_cons, ih]
 
 -- The cost of a canonicity check is the number of entries it compares.
-theorem canonicalCheck_eq [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α)
+private theorem canonicalCheck_eq [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α)
     (y : Fin k → Fin b) (p : Fin k → ℤ) :
     canonicalCheck w d s t y p = ⟨(canonicalCandidates d y p).all fun zr =>
       !occursAtB w s t zr.1 zr.2, ((canonicalCandidates d y p).map fun zr => w zr.1).sum⟩ := by
