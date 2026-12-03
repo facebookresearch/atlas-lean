@@ -246,11 +246,6 @@ private theorem hasSum_tri {q : ℂ} (hq : ‖q‖ < 1) :
   rw [ramanujanThetaRaw, hz.tsum_eq]
   exact he.even_add_odd ho
 
-private theorem qPochhammerInfRaw_self {a : ℂ} (ha : ‖a‖ < 1) :
-    QPochhammer.qPochhammerInfRaw a a = eulerFunction a := by
-  rw [eulerFunction_eq_tprod ha, QPochhammer.qPochhammerInfRaw]
-  exact tprod_congr fun n => by rw [pow_succ']
-
 private theorem eulerFunction_ne_zero {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
   rw [eulerFunction_eq_tprod h]
   simp_rw [sub_eq_add_neg]
@@ -270,7 +265,8 @@ private theorem gauss_analytic {q : ℂ} (hq : ‖q‖ < 1) :
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) hq two_ne_zero
   have h := (ramanujan_psi_f_chi_eq_qPochhammer q hq).1
-  rw [qPochhammerInfRaw_self hq, qPochhammerInfRaw_self hq2] at h
+  rw [QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq,
+    QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq2] at h
   rw [ramanujanThetaRaw_symm, h, div_mul_cancel₀ _ (eulerFunction_ne_zero hq), sq]
 
 /-! ### From functions on the disk to integer power series -/
