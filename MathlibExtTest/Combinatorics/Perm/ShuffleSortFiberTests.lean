@@ -138,7 +138,11 @@ private def splitInput : SplitShuffleSortFiber 2 1 2 reversal :=
     change canonicalShuffle.perm *
       blockPermutation 2 1 (Tuple.sort (![1, 0] : Fin 2 → Fin 2))
         (Tuple.sort (![1] : Fin 1 → Fin 2)) = reversal
-    rw [leftLabels.property, rightLabels.property, left_rank, right_rank]
+    have hl : Tuple.sort (![1, 0] : Fin 2 → Fin 2) = blockRankLeft 2 1 reversal :=
+      leftLabels.property
+    have hr : Tuple.sort (![1] : Fin 1 → Fin 2) = blockRankRight 2 1 reversal :=
+      rightLabels.property
+    rw [hl, hr, left_rank, right_rank]
     decide⟩
 
 example : (splitShuffleSortFiberEquiv 2 1 2 reversal) splitInput =
