@@ -66,6 +66,18 @@ theorem rightDerivedFunctorPlusSpectralObject_H_obj (K : DerivedCategory.Plus C)
           ((DerivedCategory.Plus.TStructure.t.eTruncGE.obj i).obj
             ((DerivedCategory.Plus.TStructure.t.eTruncLT.obj j).obj K))) := rfl
 
+/-- A derived morphism gives the actual interval cohomology map, with the
+original extended truncation endpoints. -/
+theorem rightDerivedFunctorPlusSpectralObject_H_map
+    {K L : DerivedCategory.Plus C} (f : K ⟶ L) (n : ℤ)
+    (i j : EInt) (hij : i ≤ j) :
+    ((F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).hom n).app
+        (mk₁ (homOfLE hij)) =
+      (DerivedCategory.Plus.homologyFunctor D n).map
+        (F.rightDerivedFunctorPlus.map
+          ((DerivedCategory.Plus.TStructure.t.eTruncGE.obj i).map
+            ((DerivedCategory.Plus.TStructure.t.eTruncLT.obj j).map f))) := rfl
+
 /-- The full interval is the actual cohomology of `RF(K)`. -/
 noncomputable def rightDerivedFunctorPlusSpectralObjectTotalIso
     (K : DerivedCategory.Plus C) (n : ℤ) :

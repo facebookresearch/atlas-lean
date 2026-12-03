@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence/E2.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "305615223eb9b99a06c922bc3d128b9b7cd1b24fb7eb2a94b1955423123077d3",
-      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice, actual ordinary-derived second-page comparison and fixed/full sequence-map naturality. The finite successor endpoint equality is explicit, and the native naturality square is given its actual homology-map component type before composition."
+      "published_sha256": "9379ae5a01ac682300b67986a713d269dd014d72de3723b24ff28c03a92854a2",
+      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. Actual spectral-object interval object/map laws and finite truncation endpoint laws normalize the native page square; functor object composition and actual natural-isomorphism components normalize the typed ordinary-derived square."
     }
   ]
 }

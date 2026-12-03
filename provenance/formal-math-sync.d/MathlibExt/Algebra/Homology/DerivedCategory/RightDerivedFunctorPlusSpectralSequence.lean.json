@@ -1,5 +1,11 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b083740e6d28f280ba04bf2900c8d1bc881e466eb8b6b255a4f20706e0462b57", "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and corrects the literal cohomological pair annotation and finite extended-integer endpoint arithmetic of the same canonical truncation sequence."}
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "29bcc41832b8eaf6315d7d22dfd1d9f4f5dbb01f6db5b10ef7f2c39ec88e5f4b",
+      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all sequence/interval/bound contracts. The cohomological pair and finite successor are explicit; the actual spectral-object interval map has its computed native homology-map law for all extended endpoints and integer degrees."
+    }
   ]
 }

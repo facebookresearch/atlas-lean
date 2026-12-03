@@ -89,7 +89,11 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2IntervalIso_naturality
           ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).map f)) := by
   simpa only [rightDerivedFunctorPlusSpectralSequencePageMap,
     rightDerivedFunctorPlusSpectralSequenceE2IntervalIso,
-    Hom.spectralSequencePageMap, Hom.pageMap] using
+    Hom.spectralSequencePageMap, Hom.pageMap,
+    rightDerivedFunctorPlusSpectralObject_H_obj,
+    rightDerivedFunctorPlusSpectralObject_H_map,
+    Triangulated.TStructure.eTruncGE_obj_coe, Triangulated.TStructure.eTruncLT_obj_coe,
+    Functor.comp_obj, Functor.comp_map] using
     Hom.pageMapComponent_spectralSequenceFirstPageXIso_hom
       (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f) coreE₂Cohomological
       (p, q) q (q + 1) (by simp) (by rfl)
@@ -135,7 +139,7 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2Iso_naturality
         ((F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).app L).hom =
       ((F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).app K).hom ≫
         (F.rightDerived p).map ((DerivedCategory.Plus.homologyFunctor C q).map f) := by
-    simpa only [Functor.comp_map] using
+    simpa only [Functor.comp_obj, Functor.comp_map, Iso.app_hom] using
       (F.rightDerivedFunctorPlusSpectralSequenceIntervalDerivedIso p q).hom.naturality f
   dsimp only [rightDerivedFunctorPlusSpectralSequenceE2Iso, Iso.trans_hom]
   rw [← Category.assoc,

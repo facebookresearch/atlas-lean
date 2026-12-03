@@ -43,13 +43,12 @@ theorem inversePageInfinityIsoAt_inv_π
     (S.inversePageInfinityIsoAt a ha i hin N hout).inv ≫
         limit.π (S.inversePageTower a ha i hin) (op k) =
       (S.inversePageTower a ha i hin).map (homOfLE hk).op := by
-  letI := S.inversePageTower_hasLimit a ha i hin N hout
+  let _ := S.inversePageTower_hasLimit a ha i hin N hout
   let e := S.inversePageInfinityIsoAt a ha i hin N hout
-  apply (cancel_epi e.hom).1
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  change limit.π (S.inversePageTower a ha i hin) (op k) =
-    limit.π (S.inversePageTower a ha i hin) (op N) ≫
-      (S.inversePageTower a ha i hin).map (homOfLE hk).op
-  exact (limit.w (S.inversePageTower a ha i hin) (homOfLE hk).op).symm
+  have hN : e.hom = limit.π (S.inversePageTower a ha i hin) (op N) :=
+    S.inversePageInfinityIsoAt_hom a ha i hin N hout
+  change e.inv ≫ limit.π (S.inversePageTower a ha i hin) (op k) = _
+  rw [← limit.w (S.inversePageTower a ha i hin) (homOfLE hk).op,
+    ← hN, Iso.inv_hom_id_assoc]
 
 end CategoryTheory.SpectralSequence
