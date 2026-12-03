@@ -23,3 +23,4 @@ The classical deterministic SIR, SEIR and SIS compartmental models and their mul
 - [Periodic solutions of the seasonally forced SIR model](periodic-solutions-of-the-seasonally-forced-sir-model/README.md)
 - [SIR model with logistic susceptibles and constant vaccination](sir-model-with-logistic-susceptibles-and-constant-vaccination/README.md)
 - [SIRS with immune boosting and delays](sirs-with-immune-boosting-and-delays/README.md)
+- [Compartmental models, interventions and reproduction numbers](compartmental-models-and-reproduction-numbers/README.md)

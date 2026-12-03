@@ -7,6 +7,7 @@ For $\|x\|=1$ define $H(x,t)=\sup_F\inf_{y\in F,\|y\|\ge1}[(\|x+ty\|+\|x-ty\|)/2
 ## Depends on
 
 - The rank-one Daugavet equation, measure-distance covers and the cofinite moduli just defined.
+- [Unit-direction asymptotic moduli of a norm](../forest-segment-spaces/unit-direction-asymptotic-moduli.md)
 
 ## Proof depends on
 
