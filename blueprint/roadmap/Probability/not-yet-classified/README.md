@@ -92,6 +92,7 @@ Topics added since this subject's fields were last revised.
 - [Integration Subcritical](part-17/integration-subcritical/README.md)
 - [Integration Subcritical Assembly](part-17/integration-subcritical-assembly/README.md)
 - [Kesten Crossing Decay](part-17/kesten-crossing-decay/README.md)
+- [Lipschitz Integrands](part-17/lipschitz-integrands/README.md)
 - [Mediation Formula](part-17/mediation-formula/README.md)
 - [Monotonic](part-17/monotonic/README.md)
 - [Outermost Contour](part-17/outermost-contour/README.md)

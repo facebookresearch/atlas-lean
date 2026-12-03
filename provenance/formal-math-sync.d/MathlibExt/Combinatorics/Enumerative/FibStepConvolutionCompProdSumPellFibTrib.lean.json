@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumPellFibTrib.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a3107be8864de6994e878453cecb8645344dd818b56355c8ef0c589f5a32370", "rationale": "This module receives the Formal-Math-derived statement and docstring for two_mul_compProdSum_pell_fib_trib from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its name, statement and docstring."}
+  ]
+}

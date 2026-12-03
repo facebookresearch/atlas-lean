@@ -8,6 +8,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Exponential frames](exponential-frames/README.md)
 - [Fejér kernel and Fejér's theorem](fej-r-kernel-and-fej-r-s-theorem/README.md)
 - [Finite Fourier polynomials on the two-dimensional torus](finite-fourier-polynomials-on-the-two-dimensiona/README.md)
+- [Fourier coefficients of derivatives on the torus](fourier-coefficients-of-derivatives-on-the-torus/README.md)
 - [Fourier coefficients of measures on the circle](fourier-coefficients-of-measures-on-the-circle/README.md)
 - [Fourier coefficients of products on the circle](fourier-coefficients-of-products-on-the-circle/README.md)
 - [Riemann–Lebesgue lemma](riemann-lebesgue-lemma/README.md)
