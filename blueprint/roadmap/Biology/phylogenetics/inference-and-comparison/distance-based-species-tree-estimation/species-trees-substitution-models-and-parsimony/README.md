@@ -2,7 +2,6 @@
 
 Species-tree estimation from gene trees under the multispecies coalescent, phylodynamic and sequential Monte Carlo inference, algebraic structure of nucleotide and codon substitution models, and maximum parsimony on alignments, characters and root states.
 
-- [Internode distance species-tree estimation](average-internode-distance-species-trees/README.md)
 - [Sample complexity of ASTRAL under the multispecies coalescent](sample-complexity-of-astral-under-the-multispecies-coalescent/README.md)
 - [Species trees from gene-tree split frequencies](species-trees-from-gene-tree-split-frequencies/README.md)
 - [Likelihood ratio tests at species-tree model singularities](likelihood-ratio-tests-at-species-tree-model-singularities/README.md)
