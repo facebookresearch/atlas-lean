@@ -12,20 +12,13 @@ public import MathlibExt.NumberTheory.ModularForms.CongruentDataModLambda
 
 open MetaMathlibExt.DeligneSerre67
 
--- An inclusion of local subrings respecting maximal ideals is a local homomorphism.
-example (O O' : Subring ℂ) [IsLocalRing O] [IsLocalRing O'] (hO : O ≤ O')
-    (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
-      IsLocalRing.maximalIdeal O) :
-    IsLocalHom (Subring.inclusion hO) :=
-  isLocalHom_inclusion hO hm
-
 -- Under the residue-field embedding, for a character with values in `O`, the image of an
 -- eigenvalue at a good prime (`p = 5` for `N = 4`, `ℓ = 3`) lies in the field `k_f` over `O'`.
 example (O O' : Subring ℂ) [IsLocalRing O] [IsLocalRing O'] (hO : O ≤ O')
     (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) (ε : DirichletCharacter ℂ 4) (hε : ∀ d, ε d ∈ O)
     (a : ℕ → IsLocalRing.ResidueField O) :
-    have := isLocalHom_inclusion hO hm
+    have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
     IsLocalRing.ResidueField.map (Subring.inclusion hO) (a 5) ∈
       kf O' 4 3 ε (IsLocalRing.ResidueField.map (Subring.inclusion hO) ∘ a) := by
   intro _
@@ -40,7 +33,7 @@ example (O O' : Subring ℂ) [IsLocalRing O] [IsLocalRing O'] (hO : O ≤ O')
       IsLocalRing.maximalIdeal O) {N ℓ k : ℕ} (ε : DirichletCharacter ℂ N) (hε : ∀ d, ε d ∈ O)
     (a : ℕ → IsLocalRing.ResidueField O) {F : Type} [Field F] (ρ : GQ →* GL (Fin 2) F)
     (ι : F →+* IsLocalRing.ResidueField O) (h : IsAttached O N ℓ k ε a ρ ι) :
-    have := isLocalHom_inclusion hO hm
+    have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
     Set.range ((IsLocalRing.ResidueField.map (Subring.inclusion hO)).comp ι) =
       kf O' N ℓ ε (IsLocalRing.ResidueField.map (Subring.inclusion hO) ∘ a) := by
   intro _
