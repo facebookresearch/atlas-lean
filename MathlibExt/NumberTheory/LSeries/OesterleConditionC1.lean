@@ -20,7 +20,8 @@ public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
   `MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair` is the case
   `c(p) = α_p²`, `c'(p) = β_p²` for Satake parameters of absolute value `1`;
 * `MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq`: for a fundamental discriminant `D`
-  with Kronecker symbol `χ_D = (D/·)` and `|γ(p)|, |η(p)| ≤ 1`,
+  with Kronecker symbol `χ_D = (D/·)` and `γ`, `η` completely multiplicative with
+  `|γ(p)|, |η(p)| ≤ 1`,
   `∏_p (1 + γ(p) u)(1 + η(p) u)/((1 - χ_D(p)γ(p) u)(1 - χ_D(p)η(p) u)) ≪ (∑_n √n ν_D(n) n^{-s})²`,
   `u = p^{1/2-s}`, `ν_D = |μ| ⋆ χ_D`; for a fundamental discriminant `D ≠ 1` and `K = ℚ(√D)`,
   `ζ_K(s) = ζ(s) L(s, χ_D)` makes `∑_n √n ν_D(n) n^{-s}` the series `ζ_K(s - 1/2)/ζ(2s - 1)`
@@ -69,7 +70,8 @@ private theorem norm_le_one_of_norm_prime_le_one (c : ℕ →*₀ ℂ) (hc : ∀
     rw [map_mul, norm_mul]
     exact (mul_le_mul (iha ha) (ihb hb) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
 
--- The coefficients of `∑_m c(m) m (m²)^{-s}` are bounded by those of `ζ(2s - 1)`.
+-- When `|c(p)| ≤ 1` at every prime `p`, the coefficients of `∑_m c(m) m (m²)^{-s}` are bounded
+-- by those of `ζ(2s - 1)`.
 private theorem norm_sqCoeff_le (c : ℕ →*₀ ℂ) (hc : ∀ p, p.Prime → ‖c p‖ ≤ 1) (n : ℕ) :
     ‖sqCoeff c n‖ ≤ sqWeight n := by
   unfold sqCoeff sqWeight
@@ -150,7 +152,8 @@ private theorem twistedFactorCoeff_eq (D : ℤ) (γ : ℕ →*₀ ℂ) (n : ℕ)
   rw [← hx'.1, map_mul, Nat.cast_mul, Real.sqrt_mul (Nat.cast_nonneg _), Complex.ofReal_mul]
   ring
 
--- `|γ(n) √n ν_D(n)| ≤ √n ν_D(n)`, as `ν_D ≥ 0`.
+-- For a fundamental discriminant `D` and `|γ(p)| ≤ 1` at every prime `p`,
+-- `|γ(n) √n ν_D(n)| ≤ √n ν_D(n)`, as `|γ(n)| ≤ 1` and `ν_D ≥ 0`.
 private theorem norm_twistedFactorCoeff_le {D : ℤ} (hD : IsFundamentalDiscriminant D) (γ : ℕ →*₀ ℂ)
     (hγ : ∀ p, p.Prime → ‖γ p‖ ≤ 1) (n : ℕ) :
     ‖twistedFactorCoeff D γ n‖ ≤ dedekindZetaQuotientCoeff D n := by
