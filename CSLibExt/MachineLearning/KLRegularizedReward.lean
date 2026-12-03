@@ -35,7 +35,8 @@ distributions, a value in `[0, ∞]`. Maximizing `J_β` over all policies is the
   continuous with respect to `π_ref(· | x)` at every prompt `x` with `ρ(x) > 0`.
 * `objective_eq_coe_sum`: under that condition, and for every real `β`, `J_β(π)` is the real
   number `∑ x, ρ(x) (∑ y, π(y | x) r(x, y) - β ∑ y, π(y | x) log (π(y | x) / π_ref(y | x)))`,
-  by the finite form of the divergence, `InformationTheory.toReal_klDiv_eq_sum`.
+  by the divergence of two probability mass functions as a finite sum,
+  `InformationTheory.toReal_klDiv_toMeasure`.
 
 The per-prompt objective `promptObjective` and its lemmas are stated for an arbitrary response
 distribution `δ`, not only for the values of a policy.
@@ -55,29 +56,6 @@ open MeasureTheory InformationTheory
 open scoped ENNReal
 
 variable {X Y : Type*} [Fintype Y] [MeasurableSpace Y]
-
-/-! ### The divergence of two distributions on a finite type -/
-
--- The divergence of the laws of two probability mass functions on a finite type is infinite
--- exactly when the first law is not absolutely continuous with respect to the second.
-omit [Fintype Y] in
-private theorem klDiv_toMeasure_eq_top_iff_not_ac [Finite Y] [MeasurableSingletonClass Y]
-    {p q : PMF Y} :
-    klDiv p.toMeasure q.toMeasure = ∞ ↔ ¬ p.toMeasure ≪ q.toMeasure := by
-  rw [klDiv_eq_top_iff]
-  exact ⟨fun h hpq => h hpq Integrable.of_finite, fun h hpq _ => h hpq⟩
-
--- When it is finite, the divergence is the sum `∑ y, p(y) log (p(y) / q(y))`, by the finite
--- form `toReal_klDiv_eq_sum` of the divergence.
-private theorem coe_klDiv_toMeasure [MeasurableSingletonClass Y] {p q : PMF Y}
-    (hpq : p.toMeasure ≪ q.toMeasure) :
-    (klDiv p.toMeasure q.toMeasure : EReal) =
-      ((∑ y, (p y).toReal * Real.log ((p y).toReal / (q y).toReal) : ℝ) : EReal) := by
-  have hne : klDiv p.toMeasure q.toMeasure ≠ ∞ := by
-    rw [Ne, klDiv_toMeasure_eq_top_iff_not_ac, not_not]
-    exact hpq
-  rw [← EReal.coe_ennreal_toReal hne, toReal_klDiv_eq_sum hpq (by simp)]
-  simp only [toMeasure_real_singleton]
 
 /-! ### The objective at one prompt -/
 
@@ -105,15 +83,12 @@ theorem promptObjective_lt_top (r : X × Y → ℝ) (πref : X → PMF Y) {β : 
 theorem promptObjective_eq_bot_iff (r : X × Y → ℝ) (πref : X → PMF Y) {β : ℝ} (hβ : 0 < β)
     (x : X) (δ : PMF Y) :
     promptObjective r πref β x δ = ⊥ ↔ ¬ δ.toMeasure ≪ (πref x).toMeasure := by
-  rw [← klDiv_toMeasure_eq_top_iff_not_ac]
-  constructor
-  · intro h
-    by_contra hne
-    rw [promptObjective, ← EReal.coe_ennreal_toReal hne, ← EReal.coe_mul, ← EReal.coe_sub]
-      at h
+  refine ⟨fun h hδ => ?_, fun h => ?_⟩
+  · rw [promptObjective, ← EReal.coe_ennreal_toReal (klDiv_ne_top hδ Integrable.of_finite),
+      ← EReal.coe_mul, ← EReal.coe_sub] at h
     exact EReal.coe_ne_bot _ h
-  · intro h
-    rw [promptObjective, h, EReal.coe_ennreal_top, EReal.coe_mul_top_of_pos hβ, EReal.sub_top]
+  · rw [promptObjective, klDiv_of_not_ac h, EReal.coe_ennreal_top, EReal.coe_mul_top_of_pos hβ,
+      EReal.sub_top]
 
 -- When `δ` is absolutely continuous with respect to `π_ref(· | x)`, the objective at `x` is the
 -- real number `∑ y, δ(y) r(x, y) - β ∑ y, δ(y) log (δ(y) / π_ref(y | x))`.
@@ -122,17 +97,14 @@ theorem promptObjective_eq_coe (r : X × Y → ℝ) (πref : X → PMF Y) (β : 
     promptObjective r πref β x δ =
       ((∑ y, (δ y).toReal * r (x, y) -
         β * ∑ y, (δ y).toReal * Real.log ((δ y).toReal / (πref x y).toReal) : ℝ) : EReal) := by
-  rw [promptObjective, coe_klDiv_toMeasure hδ, ← EReal.coe_mul, ← EReal.coe_sub]
+  have hpt : ∀ y, πref x y = 0 → δ y = 0 := fun y hy => by
+    have h := hδ (show (πref x).toMeasure {y} = 0 by
+      rw [(πref x).toMeasure_apply_singleton y (measurableSet_singleton y), hy])
+    rwa [δ.toMeasure_apply_singleton y (measurableSet_singleton y)] at h
+  rw [promptObjective, ← EReal.coe_ennreal_toReal (klDiv_ne_top hδ Integrable.of_finite),
+    toReal_klDiv_toMeasure hpt, ← EReal.coe_mul, ← EReal.coe_sub]
 
 /-! ### The objective of a policy -/
-
--- A finite sum in `EReal` is `-∞` exactly when one of its terms is.
-private theorem sum_eq_bot_iff {ι : Type*} (s : Finset ι) (f : ι → EReal) :
-    ∑ i ∈ s, f i = ⊥ ↔ ∃ i ∈ s, f i = ⊥ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => simp [Finset.sum_insert hi, EReal.add_eq_bot_iff, ih]
 
 variable [Fintype X]
 
@@ -148,8 +120,7 @@ $$J_\beta(\pi) = \sum_{x \in X} \rho(x) \Bigl(\sum_{y \in Y} \pi(y \mid x)\, r(x
 
 where $\mathrm{KL}(p \,\|\, q) \in [0, \infty]$ is the Kullback–Leibler divergence
 (`InformationTheory.klDiv`) of the laws of $p$ and $q$ on $Y$, and the arithmetic is that of the
-extended real line $[-\infty, \infty]$ (`EReal`), in which $0 \cdot (\pm\infty) = 0$ and
-$-\infty + \infty = -\infty$.
+extended real line $[-\infty, \infty]$ (`EReal`), in which $0 \cdot (\pm\infty) = 0$.
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023, Section 3
@@ -208,10 +179,12 @@ fails. -/
 theorem bot_lt_objective_iff (ρ : PMF X) (r : X × Y → ℝ) (πref π : X → PMF Y) {β : ℝ}
     (hβ : 0 < β) :
     ⊥ < objective ρ r πref β π ↔ ∀ x, 0 < ρ x → (π x).toMeasure ≪ (πref x).toMeasure := by
-  rw [bot_lt_iff_ne_bot, Ne, objective, sum_eq_bot_iff]
-  simp only [Finset.mem_univ, true_and, not_exists]
+  have hsum (f : X → EReal) : ⊥ < ∑ x, f x ↔ ∀ x ∈ Finset.univ, ⊥ < f x :=
+    WithBot.bot_lt_sum_iff
+  rw [objective, hsum]
+  simp only [Finset.mem_univ, true_implies]
   refine forall_congr' fun x => ?_
-  rw [EReal.mul_eq_bot, promptObjective_eq_bot_iff r πref hβ x (π x)]
+  rw [bot_lt_iff_ne_bot, Ne, EReal.mul_eq_bot, promptObjective_eq_bot_iff r πref hβ x (π x)]
   have hpos : (0 : EReal) < ((ρ x).toReal : EReal) ↔ 0 < ρ x := by
     rw [EReal.coe_pos, ENNReal.toReal_pos_iff]
     exact ⟨fun h => h.1, fun h => ⟨h, ρ.apply_lt_top x⟩⟩
