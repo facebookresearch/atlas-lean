@@ -76,8 +76,9 @@ in which two lists are adjacent exactly when one of them is the other with one b
 Read as addresses of nodes (paths from the root, `false` for a step to the left child and `true`
 for a step to the right child), `p ++ [false]` and `p ++ [true]` are the children of `p`.
 
-Source: none; this encodes the edges between a node and its children for rooted binary trees whose
-nodes are given by their addresses, as `nodeAddrs` gives them. -/
+Source: original to this formalization, which addresses the nodes of rooted binary trees as
+`nodeAddrs` does; M. D. Hall and C. Colijn (2019), section "New Approaches", take the subtree at a
+node `u` to consist of `u`, all its descendants and the edges between them. -/
 def addrGraph : SimpleGraph (List Bool) :=
   SimpleGraph.fromRel fun p q => ∃ b, q = p ++ [b]
 
@@ -1693,9 +1694,9 @@ the set of lineages present in that host.
 
 Source: M. D. Hall and C. Colijn (2019), section "Enumeration of Possible Transmission Trees": the
 single-tip counts, Propositions 1 and 2, the computation of both counts by a postorder traversal
-(without an operation count), Proposition 3 and `|𝒫(ℓ₁₀)| = 4181`; the reading of admissible
-partitions as transmission trees follows M. Hall, M. Woolhouse and A. Rambaut (2015), as Hall and
-Colijn do. -/
+(without an operation count), Proposition 3 and the count `4181` for the caterpillar with 10 tips;
+the reading of admissible partitions as transmission trees follows M. Hall, M. Woolhouse and
+A. Rambaut (2015), as Hall and Colijn do. -/
 theorem card_admissiblePartitions_formulas :
     #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit))
         (leafAddrs (.nil : BinaryTree Unit))) = 1 ∧
