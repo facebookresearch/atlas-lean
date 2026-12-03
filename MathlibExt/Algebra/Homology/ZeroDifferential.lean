@@ -159,8 +159,7 @@ theorem homologyIso_inv (i : I) [K.HasHomology i] :
   rw [← projection_homologyIso hK i, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- Chain maps commute with the existing homology-to-degree comparison. -/
-@[reassoc]
-@[deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality
+@[reassoc, deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality
   (since := "2026-12-03")]
 theorem homologyIso_naturality (hL : ZeroDifferential L) (f : K ⟶ L) (i : I)
     [K.HasHomology i] [L.HasHomology i] :
