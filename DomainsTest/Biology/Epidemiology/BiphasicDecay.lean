@@ -93,6 +93,26 @@ example (p : Params) :
     show (apparent .labile p).a - (apparent .labile p).b =
       -((apparent .labile p).b - (apparent .labile p).a) by ring, neg_div_neg_eq]
 
+/-- Likewise the source's `(δ₂ / η + θ₂ - a) / (b - a)` is the `h` of `apparent` when `E₁` is
+observed, for every parameter set. -/
+example (p : Params) :
+    (apparent .labile p).h =
+      (p.δ₂ / p.η + p.θ₂ - (apparent .labile p).a) /
+        ((apparent .labile p).b - (apparent .labile p).a) := by
+  have hab : (apparent .labile p).a + (apparent .labile p).b = p.θ₁ + p.θ₂ + p.δ₁ + p.δ₂ := by
+    simp only [apparent, fastRate, slowRate, systemMatrix, Matrix.trace_fin_two_of]
+    ring
+  have hnum : inputRate .labile p - (apparent .labile p).b =
+      -(p.δ₂ / p.η + p.θ₂ - (apparent .labile p).a) := by
+    simp only [inputRate]
+    linear_combination -hab
+  change (inputRate .labile p - slowRate p) / (fastRate p - slowRate p) = _
+  change inputRate .labile p - (apparent .labile p).b = _ at hnum
+  rw [show slowRate p = (apparent .labile p).b from rfl,
+    show fastRate p = (apparent .labile p).a from rfl, hnum,
+    show (apparent .labile p).a - (apparent .labile p).b =
+      -((apparent .labile p).b - (apparent .labile p).a) by ring, neg_div_neg_eq]
+
 /-- `E₁(t) = e^{-2t}`, `E₂ = 0` solves the model with `θ₁ = 2`, `δ₁ = δ₂ = 0`, `ω = ρ = 1` and no
 input. -/
 example : IsSolution ⟨2, 1, 0, 0, 1, 1, 0⟩ 0 (fun t => exp (-2 * t)) fun _ => 0 := by
