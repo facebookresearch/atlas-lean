@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.CancerGenomics.TumorEstrogenFat
+import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
@@ -20,6 +21,8 @@ import Mathlib.Topology.Order.LiminfLimsup
 -/
 
 open Filter Set Topology Real Domains.Biology.CancerGenomics.TumorEstrogenFat
+open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_eq_of_ne_zero hasDerivAt_amount
+  tendsto_amount)
 
 namespace DomainsTest.Biology.CancerGenomics.TumorEstrogenFat
 
@@ -45,40 +48,35 @@ example (p : Params) (T₀ : ℝ) :
   deriv_estrogen t _ := by simpa using hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ)
   deriv_fat t _ := by simpa using hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ)
 
--- Without tumor, the fat volume stays at `F₀` and the estrogen concentration relaxes to
--- `r F₀ / μ`: `E(t) = r F₀ / μ + (E₀ - r F₀ / μ) e^{-μ t}`.
-noncomputable def relaxedEstrogen (p : Params) (E₀ F₀ t : ℝ) : ℝ :=
-  p.r * F₀ / p.μ + (E₀ - p.r * F₀ / p.μ) * exp (-p.μ * t)
-
--- The tumor-free solution.
+-- Without tumor, the fat volume stays at `F₀` and the estrogen concentration solves
+-- `E' = r F₀ - μ E`, whose solution from `E₀` is `CompartmentKinetics.amount μ (r F₀) E₀`.
 theorem isSolution_tumorFree (p : Params) (E₀ F₀ : ℝ) :
-    IsSolution p (fun _ => 0) (relaxedEstrogen p E₀ F₀) (fun _ => F₀) where
+    IsSolution p (fun _ => 0) (amount p.μ (p.r * F₀) E₀) (fun _ => F₀) where
   deriv_tumor t _ := by simpa using hasDerivWithinAt_const t (Ici (0 : ℝ)) (0 : ℝ)
-  deriv_estrogen t _ := by
-    have h := (((hasDerivAt_id t).const_mul (-p.μ)).exp.const_mul
-      (E₀ - p.r * F₀ / p.μ)).const_add (p.r * F₀ / p.μ)
-    refine (h.congr_deriv ?_).hasDerivWithinAt
-    simp only [relaxedEstrogen, id_eq, mul_one]
-    field_simp [p.μ_pos.ne']
-    ring
+  deriv_estrogen t _ := (hasDerivAt_amount p.μ (p.r * F₀) E₀ t).hasDerivWithinAt
   deriv_fat t _ := by simpa using hasDerivWithinAt_const t (Ici (0 : ℝ)) F₀
+
+/-- The tumor-free solution (`isSolution_tumorFree`) has the estrogen concentration
+`E(t) = r F₀ / μ + (E₀ - r F₀ / μ) e^{-μ t}`, with `E(0) = E₀`. -/
+example (p : Params) (E₀ F₀ t : ℝ) :
+    amount p.μ (p.r * F₀) E₀ t = p.r * F₀ / p.μ + (E₀ - p.r * F₀ / p.μ) * exp (-p.μ * t) ∧
+      amount p.μ (p.r * F₀) E₀ 0 = E₀ :=
+  ⟨amount_eq_of_ne_zero p.μ_pos.ne' _ _ _, by simp⟩
 
 /-- The bound `limsup E ≤ r F₀ / μ` is attained: for the tumor-free solution
 (`isSolution_tumorFree`), `E(t) → r F₀ / μ`, so the upper limit of `E` equals `r F₀ / μ`. -/
 example (p : Params) (E₀ F₀ : ℝ) :
-    limsup (relaxedEstrogen p E₀ F₀) atTop = p.r * F₀ / p.μ := by
-  have h : Tendsto (fun t => exp (-p.μ * t)) atTop (𝓝 0) :=
-    tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.2 p.μ_pos))
-  have h' := (h.const_mul (E₀ - p.r * F₀ / p.μ)).const_add (p.r * F₀ / p.μ)
-  rw [mul_zero, add_zero] at h'
-  exact h'.limsup_eq
+    limsup (amount p.μ (p.r * F₀) E₀) atTop = p.r * F₀ / p.μ :=
+  (tendsto_amount p.μ_pos (p.r * F₀) E₀).limsup_eq
 
 /-- With no fat, estrogen washes out and the tumor stalls below its carrying capacity: for
 `k₁ = a₁ = m₁ = r = μ = α = 1`, `T(t) = 2 / (3 + e^{-t})`, `E(t) = e^{-t}`, `F(t) = 0` is a
-solution, with initial values `(1/2, 1, 0)`, and `T(t) → 2/3`, below `1/m₁ = 1`. -/
+solution, with initial values `T(0) = 1/2` and `E(0) = 1`, and `T(t) → 2/3`, below
+`1/m₁ = 1`. -/
 example : IsSolution unitParams (fun t => 2 / (3 + exp (-t))) (fun t => exp (-t)) (fun _ => 0) ∧
+    2 / (3 + exp (-0)) = (1 / 2 : ℝ) ∧ exp (-0) = (1 : ℝ) ∧
     Tendsto (fun t => 2 / (3 + exp (-t))) atTop (𝓝 (2 / 3)) := by
-  refine ⟨⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩, ?_⟩
+  refine ⟨⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩, by norm_num, by simp, ?_⟩
   · have hd : 3 + exp (-t) ≠ 0 := by positivity
     have h := (hasDerivAt_const t (2 : ℝ)).div ((hasDerivAt_neg t).exp.const_add 3) hd
     refine (h.congr_deriv ?_).hasDerivWithinAt
