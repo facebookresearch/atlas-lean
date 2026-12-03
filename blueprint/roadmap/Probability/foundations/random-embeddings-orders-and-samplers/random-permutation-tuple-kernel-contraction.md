@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-Kaplan, Naor and Reingold (Definitions 3.1, 3.3 and 3.6 and Theorem 3.8) state the bound for a family $F$ of permutations of $[N]$, repetitions allowed, sampled uniformly: if for every $k$-tuple of distinct elements the image tuple is within variation distance $\delta$, $\frac12\sum_\omega|D_1(\omega)-D_2(\omega)|$, of the uniform distribution on such tuples, then the $\ell$-th power $F^\ell = \{f_1 \circ \dots \circ f_\ell\}$ is within $\frac12(2\delta)^\ell$. Arbitman, Naor and Segev quote it as Theorem 5.6. A $k$-tuple of distinct elements is an injection of a $k$-element set, and on a finite set the variation distance is the total variation distance above.
+Kaplan, Naor and Reingold (Definitions 3.1, 3.3 and 3.6 and Theorem 3.8) state the bound for a family $F$ of permutations of $\{0,1\}^n$, with $N = 2^n$ (Section 2), repetitions allowed, sampled uniformly: if for every $k$-tuple of distinct $n$-bit strings the image tuple is within variation distance $\delta$, $\frac12\sum_\omega|D_1(\omega)-D_2(\omega)|$, of the uniform distribution on such tuples, then the $\ell$-th power $F^\ell = \{f_1 \circ \dots \circ f_\ell\}$ is within $\frac12(2\delta)^\ell$. Arbitman, Naor and Segev quote it as Theorem 5.6, for permutations of any universe (their Section 2). A $k$-tuple of distinct elements is an injection of a $k$-element set, and on a finite set the variation distance is the total variation distance above.
 
 ## Proof sketch
 
