@@ -6,5 +6,4 @@ Statistical models for expression, abundance, network-motif and imaging data, an
 - [Local network motifs](local-network-motifs/README.md)
 - [Necklace counting of base-pair alternations](necklace-counting-of-base-pair-alternations/README.md)
 - [Nonparametric colocalization in dual-color fluorescence microscopy](nonparametric-colocalization-in-dual-color-fluorescence-microscopy/README.md)
-- [Normalization of gene expression covariances](normalization-of-gene-expression-covariances/README.md)
 - [Reference-based differential abundance](reference-based-differential-abundance/README.md)

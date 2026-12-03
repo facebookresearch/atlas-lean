@@ -20,7 +20,6 @@ Topics added since this subject's fields were last revised.
 - [Hecke Operator](hecke-operator/README.md)
 - [Hecke Torsion Cayley Hamilton](hecke-torsion-cayley-hamilton/README.md)
 - [Hecke UGamma H](hecke-ugamma-h/README.md)
-- [Hurwitz Automorphism Bound](hurwitz-automorphism-bound/README.md)
 - [Induced Section](induced-section/README.md)
 - [Laurent Coeff](laurent-coeff/README.md)
 - [Level NAlgebra](level-nalgebra/README.md)
