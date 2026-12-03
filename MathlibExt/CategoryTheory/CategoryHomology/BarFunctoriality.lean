@@ -105,14 +105,42 @@ theorem coefficientBarMap_naturality_simplex (α : M ⟶ N)
       coefficientBarSimplexMap M f ≫ coefficientBarMap α Δ'.unop.len := by
   apply coefficientBar_hom_ext M
   intro F
-  rw [coefficientBarι_map_assoc, coefficientBarι_simplexMap,
-    coefficientBarι_simplexMap_assoc, coefficientBarι_map]
+  have hN : coefficientBarι N F ≫ coefficientBarSimplexMap N f =
+      N.map (nerve.mapLeftHom f F) ≫ coefficientBarι N ((nerve C).map f F) :=
+    coefficientBarι_simplexMap (Δ := Δ) (Δ' := Δ') N f F
+  have hα : coefficientBarι M ((nerve C).map f F) ≫
+      coefficientBarMap α Δ'.unop.len =
+        α.app ((nerve C).map f F).left ≫ coefficientBarι N ((nerve C).map f F) :=
+    coefficientBarι_map α ((nerve C).map f F)
   have hNat : α.app F.left ≫ N.map (nerve.mapLeftHom f F) =
       M.map (nerve.mapLeftHom f F) ≫ α.app ((nerve C).map f F).left :=
     (α.naturality (nerve.mapLeftHom f F)).symm
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun k => k ≫ coefficientBarι N ((nerve C).map f F)) hNat).trans
-      (Category.assoc _ _ _))
+  calc
+    coefficientBarι M F ≫ coefficientBarMap α Δ.unop.len ≫
+        coefficientBarSimplexMap N f =
+          α.app F.left ≫ coefficientBarι N F ≫ coefficientBarSimplexMap N f :=
+      coefficientBarι_map_assoc α F (coefficientBarSimplexMap N f)
+    _ = α.app F.left ≫
+        (N.map (nerve.mapLeftHom f F) ≫ coefficientBarι N ((nerve C).map f F)) :=
+      congrArg (fun k : N.obj F.left ⟶ coefficientBarObj N Δ'.unop.len =>
+        α.app F.left ≫ k) hN
+    _ = (α.app F.left ≫ N.map (nerve.mapLeftHom f F)) ≫
+        coefficientBarι N ((nerve C).map f F) := (Category.assoc _ _ _).symm
+    _ = (M.map (nerve.mapLeftHom f F) ≫ α.app ((nerve C).map f F).left) ≫
+        coefficientBarι N ((nerve C).map f F) :=
+      congrArg (fun k : M.obj F.left ⟶ N.obj ((nerve C).map f F).left =>
+        k ≫ coefficientBarι N ((nerve C).map f F)) hNat
+    _ = M.map (nerve.mapLeftHom f F) ≫
+        (α.app ((nerve C).map f F).left ≫ coefficientBarι N ((nerve C).map f F)) :=
+      Category.assoc _ _ _
+    _ = M.map (nerve.mapLeftHom f F) ≫
+        (coefficientBarι M ((nerve C).map f F) ≫ coefficientBarMap α Δ'.unop.len) :=
+      congrArg (fun k : M.obj ((nerve C).map f F).left ⟶
+          coefficientBarObj N Δ'.unop.len => M.map (nerve.mapLeftHom f F) ≫ k) hα.symm
+    _ = coefficientBarι M F ≫ coefficientBarSimplexMap M f ≫
+        coefficientBarMap α Δ'.unop.len :=
+      (coefficientBarι_simplexMap_assoc (Δ := Δ) (Δ' := Δ') M f F
+        (coefficientBarMap α Δ'.unop.len)).symm
 
 /-- Coefficient bar maps commute with faces. -/
 theorem coefficientBarMap_naturality_face (α : M ⟶ N)
@@ -163,7 +191,9 @@ noncomputable def coefficientBarDataFunctor :
 noncomputable def coefficientBarSimplicialMap (α : M ⟶ N) :
     coefficientBarSimplicial M ⟶ coefficientBarSimplicial N where
   app Δ := coefficientBarMap α Δ.unop.len
-  naturality f := (coefficientBarMap_naturality_simplex α f).symm
+  naturality := by
+    intro Δ Δ' f
+    exact (coefficientBarMap_naturality_simplex α f).symm
 
 /-- Coefficient bar as a functor to the canonical simplicial objects. -/
 noncomputable def coefficientBarSimplicialFunctor :
@@ -173,10 +203,14 @@ noncomputable def coefficientBarSimplicialFunctor :
   map_id M := by
     apply NatTrans.ext
     funext Δ
-    exact coefficientBarMap_id Δ.unop.len
-  map_comp α β := by
+    change coefficientBarMap (𝟙 M) Δ.unop.len =
+      𝟙 (coefficientBarObj M Δ.unop.len)
+    exact coefficientBarMap_id (M := M) Δ.unop.len
+  map_comp {M N P} α β := by
     apply NatTrans.ext
     funext Δ
+    change coefficientBarMap (α ≫ β) Δ.unop.len =
+      coefficientBarMap α Δ.unop.len ≫ coefficientBarMap β Δ.unop.len
     exact coefficientBarMap_comp α β Δ.unop.len
 
 /-- The coefficient simplicial bar functor evaluates to the simplicial bar of its given
