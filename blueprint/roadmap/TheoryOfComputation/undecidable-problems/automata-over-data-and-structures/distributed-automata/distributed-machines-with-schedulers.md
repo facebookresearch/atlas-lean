@@ -8,13 +8,11 @@ Four parameters give classes $xysz$, where $s$ is the selection: *detection* $\m
 
 These automata model weak distributed computing such as population-like protocols on graphs, with agents that cannot count beyond a bound and are scheduled adversarially; the synchronous distributed automata of Kuusisto and Reiter on directed graphs are a different model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
