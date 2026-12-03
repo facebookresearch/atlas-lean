@@ -184,8 +184,11 @@ private lemma exists_norm_iteratedDeriv_stripFun_le (f : CuspForm (Gamma0 N) 2) 
       _ = B' * Real.exp (S / 2 + 1 / 2) * 2 * (1 + u ^ 2)⁻¹ := by ring
   · exact le_of_eq (by ring)
 
--- **Rapid decay of `Λ(f, ·)` in vertical strips**: for `f ∈ S₂(Γ₀(N))`, every `k` and every
--- strip `σ₁ ≤ Re s ≤ σ₂`, `|t|^k |Λ(f, σ + it)|` is bounded.
+/-- **Rapid decay of `Λ(f, ·)` in vertical strips.** For `N ≥ 1` and a weight-two cusp form `f`
+on `Γ₀(N)`, the completed `L`-function `Λ(f, s) = N^{s/2} ∫₀^∞ f(it) t^{s-1} dt`
+(`CuspForm.completedLFunction`) decays rapidly in every vertical strip: for every natural number
+`k` and all real `σ₁`, `σ₂` there are `C` and `T` with `|Λ(f, σ + it)| |t|^k ≤ C` for
+`σ₁ ≤ σ ≤ σ₂` and `|t| ≥ T`. -/
 theorem rapidDecayInStrips_completedLFunction (f : CuspForm (Gamma0 N) 2) :
     RapidDecayInStrips (completedLFunction N f) Set.univ := by
   have hΛ : completedLFunction N f = mellin (frickeFEPair N f).f :=
