@@ -36,18 +36,20 @@ namespace GroupGeneralizedPostCorrespondence
 
 variable {G : Type*} [Group G] {n : ℕ}
 
-/-- A word is a solution if evaluating it at the left entries and multiplying
-by the left constants agrees with evaluating it at the right entries and
-multiplying by the right constants, in the indicated order. The alphabet has
-`n + 1` letters so the input family is nonempty. -/
+/-- A word `w` solves the instance if
+`leftPrefix * leftValue * leftSuffix = rightPrefix * rightValue * rightSuffix`,
+where `leftValue = FreeGroup.lift left w` and `rightValue = FreeGroup.lift right w` are
+its images under the homomorphisms sending the `i`-th letter to `left i` and `right i`,
+respectively. The alphabet has `n + 1` letters, so the input family is nonempty. -/
 def IsSolution (left right : Fin (n + 1) → G)
     (leftPrefix leftSuffix rightPrefix rightSuffix : G) (w : FreeGroup (Fin (n + 1))) : Prop :=
   leftPrefix * FreeGroup.lift left w * leftSuffix =
     rightPrefix * FreeGroup.lift right w * rightSuffix
 
-/-- An instance of the generalized Post correspondence problem for a group
-is solvable if a single signed word solves the equation. The identity word
-is an allowed witness. -/
+/-- A generalized Post correspondence instance is solvable if some signed word `w`, possibly
+the identity, satisfies `IsSolution`. This means
+`leftPrefix * leftValue * leftSuffix = rightPrefix * rightValue * rightSuffix`, where
+`leftValue = FreeGroup.lift left w` and `rightValue = FreeGroup.lift right w`. -/
 def Solvable (left right : Fin (n + 1) → G)
     (leftPrefix leftSuffix rightPrefix rightSuffix : G) : Prop :=
   ∃ w : FreeGroup (Fin (n + 1)),
