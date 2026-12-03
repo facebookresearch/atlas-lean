@@ -23,7 +23,7 @@ forward equations `d/dt p t n = immigrationDeathFlow κ γ (p t) n` of its one-d
 the flow `immigrationDeathFlow` of `MathlibExt.Probability.Distributions.NegativeBinomial`. For
 `γ > 0`, every solution started at `m₀` that is bounded on `[0, ∞) × ℕ` is, at every time
 `t ≥ 0`, the convolution of the binomial weights with parameters `m₀` and `q = e^{-γ t}` and the
-Poisson weights with mean `ν = (κ / γ)(1 - q)`, which solves the equations.
+Poisson weights with parameter `ν = (κ / γ)(1 - q)`, which solves the equations.
 
 ## Main definitions
 
@@ -304,8 +304,7 @@ theorem hasDerivAt_immigrationDeathLaw {γ : ℝ} (hγ : γ ≠ 0) (κ : ℝ) (m
 /-- **The immigration–death weights solve the forward equations.** For every immigration rate
 `κ`, every per-capita death rate `γ ≠ 0` and every initial state `m₀`, the family
 `t ↦ immigrationDeathLaw κ γ m₀ t` solves the Kolmogorov forward equations of the
-immigration–death chain started at `m₀` (`IsImmigrationDeathForward κ γ m₀`); the time
-derivatives are two-sided at every real `t` (`hasDerivAt_immigrationDeathLaw`).
+immigration–death chain started at `m₀` (`IsImmigrationDeathForward κ γ m₀`).
 
 Source: original to this formalization. -/
 theorem isImmigrationDeathForward_immigrationDeathLaw {γ : ℝ} (hγ : γ ≠ 0) (κ : ℝ) (m₀ : ℕ) :
@@ -430,9 +429,9 @@ Poisson law with mean `κ / γ`, whatever the initial state.
 
 Source: P. E. Parham and E. Michael, *Modeling the effects of weather and climate change on
 malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626, Results, "Anopheles
-mosquito population dynamics", state the Poisson limit with mean `λ(R, T)/μ(T)`, independent of
-the initial condition, for the chain with birth rate `λ(R, T)` and per-capita death rate `μ(T)`.
-Its statement for these weights, and for every real `κ`, is original to this formalization. -/
+mosquito population dynamics": the Poisson limit with mean `λ(R, T)/μ(T)`, independent of the
+initial condition, for the chain with birth rate `λ(R, T)` and per-capita death rate `μ(T)`. The
+statement for these weights, and for every real `κ`, is original to this formalization. -/
 theorem tendsto_immigrationDeathLaw {γ : ℝ} (hγ : 0 < γ) (κ : ℝ) (m₀ n : ℕ) :
     Tendsto (fun t => immigrationDeathLaw κ γ m₀ t n) atTop
       (𝓝 (exp (-(κ / γ)) * (κ / γ) ^ n / n !)) := by
