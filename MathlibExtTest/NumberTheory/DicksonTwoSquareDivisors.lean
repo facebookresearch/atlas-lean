@@ -137,3 +137,16 @@ example :
   norm_num [Int.fract] at h ⊢
   norm_num [hN] at h
   exact h
+
+-- Dent and Shor, Example 50: at radius squared 29 the cutoff is 8 and the offset is 3/4.
+-- The two lists have, respectively, four and six odd entries.
+example : shiftedFloorResidueCount 8 (3 / 4) (3 / 4) 1 2 = 4 ∧
+    shiftedFloorResidueCount 8 (1 / 4) (3 / 4) 1 2 = 6 := by
+  have hquot (a : ℕ) :
+      shiftedFloorResidueCount 8 (a / (4 : ℝ)) (3 / 4) 1 2 =
+        ((Icc 1 8).filter (fun k => (((29 + a * k) / (4 * k) : ℕ) : ℤ) ≡ 1 [ZMOD 2])).card := by
+    simpa only [Nat.cast_ofNat] using
+      shiftedFloorResidueCount_eq_card_filter_nat_div 8 29 a 4 (by decide) (3 / 4) (by norm_num) 1 2
+  constructor
+  · simpa only [Nat.cast_ofNat] using (hquot 3).trans (by decide +kernel)
+  · simpa only [Nat.cast_one] using (hquot 1).trans (by decide +kernel)

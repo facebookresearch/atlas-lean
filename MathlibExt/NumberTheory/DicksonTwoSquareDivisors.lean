@@ -113,43 +113,6 @@ private lemma card_ellipse_eq_sum (n : ℕ) :
   refine sum_congr rfl fun j hj => ?_
   rw [card_sq_add_two_mul_sq_eq j (mem_Icc.mp hj).1, sum_chi_eight]
 
--- Count positive factor pairs first by their product and then by their first coordinate.
-private lemma sum_divisors_eq_sum_quotient (n : ℕ) (f : ℕ → ℤ) :
-    (∑ j ∈ Icc 1 n, ∑ d ∈ j.divisors, f d) = ∑ k ∈ Icc 1 n, ∑ d ∈ Icc 1 (n / k), f d := by
-  classical
-  calc
-    _ = ∑ j ∈ Icc 1 n, ∑ p ∈ j.divisorsAntidiagonal, f p.2 := by
-      refine sum_congr rfl fun j _ => ?_
-      rw [← Nat.map_div_left_divisors, sum_map]
-      rfl
-    _ = ∑ p ∈ (Icc 1 n).biUnion Nat.divisorsAntidiagonal, f p.2 := by
-      rw [sum_biUnion]
-      intro i _ j _ hij
-      exact disjoint_left.mpr fun p hi hj => hij ((Nat.mem_divisorsAntidiagonal.mp hi).1.symm.trans
-        (Nat.mem_divisorsAntidiagonal.mp hj).1)
-    _ = ∑ p ∈ ((Icc 1 n) ×ˢ (Icc 1 n)).filter (fun p => p.1 * p.2 ≤ n), f p.2 := by
-      congr 1
-      ext ⟨k, d⟩
-      simp only [mem_biUnion, mem_filter, mem_product, mem_Icc, Nat.mem_divisorsAntidiagonal]
-      constructor
-      · rintro ⟨_, ⟨hj, hjn⟩, rfl, _⟩
-        have hk : 1 ≤ k := by by_contra! h; interval_cases k; simp at hj
-        have hd : 1 ≤ d := by by_contra! h; interval_cases d; simp at hj
-        exact ⟨⟨⟨hk, (Nat.le_mul_of_pos_right k hd).trans hjn⟩,
-          ⟨hd, (Nat.le_mul_of_pos_left d hk).trans hjn⟩⟩, hjn⟩
-      · rintro ⟨⟨⟨hk, _⟩, hd, _⟩, hkn⟩
-        exact ⟨k * d, ⟨Nat.mul_pos hk hd, hkn⟩, rfl, (Nat.mul_pos hk hd).ne'⟩
-    _ = _ := by
-      rw [sum_filter, sum_product]
-      refine sum_congr rfl fun k hk => ?_
-      rw [← sum_filter]
-      congr 1
-      have hk' := (mem_Icc.mp hk).1
-      ext d
-      simp only [mem_filter, mem_Icc, Nat.le_div_iff_mul_le hk', Nat.mul_comm d k]
-      exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h =>
-        ⟨⟨h.1, (Nat.le_mul_of_pos_left d hk').trans h.2⟩, h.2⟩⟩
-
 private lemma sum_chi_Icc (q : ℕ) :
     ∑ d ∈ Icc 1 q, chi d = ((((q + 3) / 4 % 2 : ℕ) : ℤ) + ((q + 1) / 4 % 2 : ℕ)) := by
   induction q with
@@ -240,7 +203,19 @@ private lemma ceil_quarter_sub_fract (n : ℕ) :
 private lemma card_ellipse_eq_parityCount (n : ℕ) :
     (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (n : ℤ)} : ℤ) =
       1 + 2 * ((parityCount 3 n n : ℤ) + parityCount 1 n n) := by
-  rw [card_ellipse_eq_sum, sum_divisors_eq_sum_quotient, sum_chi_quotient]
+  let g : ArithmeticFunction ℤ := ⟨chi, by simp [chi]⟩
+  let ζ : ArithmeticFunction ℤ := ↑ArithmeticFunction.zeta
+  have h := ArithmeticFunction.sum_Ioc_mul_eq_sum_sum ζ g n
+  have hsum : (∑ j ∈ Ioc 0 n, ∑ d ∈ j.divisors, g d) =
+      ∑ k ∈ Ioc 0 n, ∑ d ∈ Ioc 0 (n / k), g d := by
+    simp only [ζ, ArithmeticFunction.coe_zeta_mul_apply] at h
+    refine h.trans (sum_congr rfl fun k hk => ?_)
+    rw [ArithmeticFunction.natCoe_apply,
+      ArithmeticFunction.zeta_apply_ne (mem_Ioc.mp hk).1.ne', Nat.cast_one, one_mul]
+  have hsum' : (∑ j ∈ Icc 1 n, ∑ d ∈ j.divisors, chi d) =
+      ∑ k ∈ Icc 1 n, ∑ d ∈ Icc 1 (n / k), chi d := by
+    simpa only [← Icc_add_one_left_eq_Ioc, Nat.zero_add, g, ArithmeticFunction.coe_mk] using hsum
+  rw [card_ellipse_eq_sum, hsum', sum_chi_quotient]
 
 /-- **Lattice points in the ellipse $x^2 + 2y^2 \le n$.** For a natural number $n$, let $F(n)$ be
 the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 \le n$, and let

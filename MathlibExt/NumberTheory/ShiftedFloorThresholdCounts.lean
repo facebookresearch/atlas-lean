@@ -141,9 +141,16 @@ public theorem shiftedFloorResidueCount_modulus_one (n : ℕ) (α ν : ℝ)
   rw [Finset.filter_true_of_mem (fun k _ => by simp [Int.ModEq])]
   simp
 
-/-- **Shifted residue counts by natural division.** If the shifted numerator is $u/b$ and the
-shift is $a/b$ for natural numbers $u,a$ and $b>0$, then the count can be computed using the
-natural quotients $(u+ak)/(bk)$ for $1\le k\le n$, with congruence modulo $m$ unchanged. -/
+/-- **Shifted residue counts by natural division.** Let $n,u,a,b$ be natural numbers with $b>0$,
+let $\nu$ be real with $n-\nu=u/b$, and let $r$ be an integer and $m$ a natural number.
+Write $\mathcal N_{n,\alpha,\nu,r,m}$ for the number of integers $k$ with $1\le k\le n$ and
+$\lfloor(n-\nu)/k+\alpha\rfloor\equiv r\pmod m$, where congruence modulo zero means equality.
+At shift $\alpha=a/b$, the count is
+
+$$\mathcal N_{n,a/b,\nu,r,m} = \#\{1\le k\le n :
+  \lfloor(u+ak)/(bk)\rfloor\equiv r\pmod m\}.$$
+
+The quotient inside the congruence is computed by natural-number division. -/
 public theorem shiftedFloorResidueCount_eq_card_filter_nat_div (n u a b : ℕ) (hb : 0 < b)
     (ν : ℝ) (hν : (n : ℝ) - ν = (u : ℝ) / b) (r : ℤ) (m : ℕ) :
     shiftedFloorResidueCount n (a / (b : ℝ)) ν r m =
