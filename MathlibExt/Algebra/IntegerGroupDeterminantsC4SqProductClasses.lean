@@ -30,9 +30,10 @@ factors of `D₄(b) D₄(c)` and whether their integer parameters have the same 
 If the norm of β is also congruent to 5 modulo 8, Lemma 13 gives a prime factor congruent
 to 5 modulo 8 from each Gaussian norm, with the parity of the cofactor parameter relative
 to the prime parameters determined by the cross-term sum when it is 0 or 2 modulo 4.
-Under the same hypotheses and cross-term conditions, Lemma 11 gives a positive
-prime congruent to 5 modulo 8 in the circulant determinant product and determines
-the cofactor parameter’s parity relative to the prime parameter.
+Lemma 11 assumes only that `b₀ + b₂` and `b₁ + b₃` have opposite parity and that the norm of β
+is congruent to 5 modulo 8. With `Q = b₀ b₂ + b₁ b₃ + c₀ c₂ + c₁ c₃`, it writes
+`D₄(b) D₄(c) = (8k - 3)(8l - 3)` with `8l - 3` a positive prime congruent to 5 modulo 8, where
+`k` and `l` have opposite parity if `Q ≡ 0 (mod 4)` and the same parity if `Q ≡ 2 (mod 4)`.
 
 ## References
 
