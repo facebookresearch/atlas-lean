@@ -76,8 +76,9 @@ variable {ι : Type u}
 /-- **Pure strategy in a perfect-information game tree with chance nodes.** A pure strategy of
 player `i` in `t` chooses an action at every decision node of `t` that `i` owns, reached or not.
 At a leaf it holds nothing; at a decision node of `j` with `n + 1` actions it holds a component of
-type `i = j → Fin (n + 1)`, an action when `i = j` and the empty function otherwise, and a pure
-strategy in every subtree; at a chance node it holds a pure strategy in every subtree.
+type `i = j → Fin (n + 1)`, which is an action when `i` is the owner `j` and holds no choice
+otherwise, and a pure strategy in every subtree; at a chance node it holds a pure strategy in every
+subtree.
 
 Source: B. von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and Extensive
 Form", in *Algorithmic Game Theory*, Cambridge University Press, 2007, §3.7. -/
@@ -110,6 +111,22 @@ noncomputable def outcome : (t : PerfectInfoChanceGame ι) → (∀ i, Strategy 
   | leaf payoff, _ => payoff
   | node j child, σ => outcome (child ((σ j).1 rfl)) fun i => (σ i).2 ((σ j).1 rfl)
   | chance law child, σ => fun p => ∑ k, (law k).toReal * outcome (child k) (fun i => σ i k) p
+
+@[simp]
+theorem outcome_leaf (payoff : ι → ℝ) (σ : ∀ i, Strategy (leaf payoff) i) :
+    (leaf payoff).outcome σ = payoff :=
+  rfl
+
+theorem outcome_node (j : ι) {n : ℕ} (child : Fin (n + 1) → PerfectInfoChanceGame ι)
+    (σ : ∀ i, Strategy (node j child) i) :
+    (node j child).outcome σ =
+      (child ((σ j).1 rfl)).outcome fun i => (σ i).2 ((σ j).1 rfl) :=
+  rfl
+
+theorem outcome_chance {n : ℕ} (law : PMF (Fin n)) (child : Fin n → PerfectInfoChanceGame ι)
+    (σ : ∀ i, Strategy (chance law child) i) (p : ι) :
+    (chance law child).outcome σ p = ∑ k, (law k).toReal * (child k).outcome (fun i => σ i k) p :=
+  rfl
 
 /-- **Strategic form of a perfect-information game tree with chance nodes.** The strategic game
 with players `ι`, strategy set `Strategy t i` for player `i`, and payoff `t.outcome σ i` to player
@@ -255,12 +272,14 @@ theorem isPureNash_strategicForm_iff (t : PerfectInfoChanceGame ι) (σ : ∀ i,
       ∀ (i : ι) (s : Strategy t i), t.outcome (Function.update σ i s) i ≤ t.outcome σ i := by
   simp only [_root_.IsPureNash, StrategicGame.cost, strategicForm, neg_le_neg_iff]
 
+-- Every pure profile of a leaf is subgame perfect.
 theorem isSubgamePerfect_leaf (payoff : ι → ℝ) (σ : ∀ i, Strategy (leaf payoff) i) :
     IsSubgamePerfect (leaf payoff) σ := by
   intro u
   cases u with
   | root => exact (isPureNash_strategicForm_iff _ σ).2 fun _ _ => le_rfl
 
+-- Subgame perfection at a decision node: a pure Nash equilibrium there, and subgame perfect below.
 theorem isSubgamePerfect_node_iff {j : ι} {n : ℕ} {child : Fin (n + 1) → PerfectInfoChanceGame ι}
     (σ : ∀ i, Strategy (node j child) i) :
     IsSubgamePerfect (node j child) σ ↔
@@ -274,6 +293,7 @@ theorem isSubgamePerfect_node_iff {j : ι} {n : ℕ} {child : Fin (n + 1) → Pe
     | root => exact hroot
     | underChoice k u => exact hsub k u
 
+-- Subgame perfection at a chance node: a pure Nash equilibrium there, and subgame perfect below.
 theorem isSubgamePerfect_chance_iff {n : ℕ} {law : PMF (Fin n)}
     {child : Fin n → PerfectInfoChanceGame ι} (σ : ∀ i, Strategy (chance law child) i) :
     IsSubgamePerfect (chance law child) σ ↔
@@ -292,6 +312,20 @@ theorem IsSubgamePerfect.isPureNash {t : PerfectInfoChanceGame ι} {σ : ∀ i, 
     (h : IsSubgamePerfect t σ) : _root_.IsPureNash (strategicForm t).cost σ :=
   h .root
 
+-- A subgame-perfect equilibrium is a Nash equilibrium of the whole tree's strategic form.
+theorem IsSubgamePerfect.isNash {t : PerfectInfoChanceGame ι} {σ : ∀ i, Strategy t i}
+    (h : IsSubgamePerfect t σ) : (strategicForm t).IsNash σ :=
+  ((strategicForm t).isNash_iff_isPureNash_cost σ).2 h.isPureNash
+
+-- Subgame perfection passes to the subtree rooted at every node.
+theorem IsSubgamePerfect.restrict {t : PerfectInfoChanceGame ι} {σ : ∀ i, Strategy t i}
+    (h : IsSubgamePerfect t σ) (u : Node t) : IsSubgamePerfect u.subtree (u.restrict σ) := by
+  induction u with
+  | root => exact h
+  | underChoice k u ih => exact ih ((isSubgamePerfect_node_iff σ).1 h |>.2 k)
+  | underChance k u ih => exact ih ((isSubgamePerfect_chance_iff σ).1 h |>.2 k)
+
+-- A backward-induction profile is subgame perfect.
 theorem IsBackwardInduction.isSubgamePerfect {t : PerfectInfoChanceGame ι}
     {σ : ∀ i, Strategy t i} (h : IsBackwardInduction t σ) : IsSubgamePerfect t σ := by
   induction t with
@@ -303,6 +337,7 @@ theorem IsBackwardInduction.isSubgamePerfect {t : PerfectInfoChanceGame ι}
     exact (isSubgamePerfect_chance_iff σ).2
       ⟨(isPureNash_strategicForm_iff _ σ).2 h.outcome_update_le, fun k => ih k (h k)⟩
 
+-- A subgame-perfect equilibrium is a backward-induction profile.
 theorem IsSubgamePerfect.isBackwardInduction {t : PerfectInfoChanceGame ι}
     {σ : ∀ i, Strategy t i} (h : IsSubgamePerfect t σ) : IsBackwardInduction t σ := by
   induction t with
@@ -319,14 +354,9 @@ theorem IsSubgamePerfect.isBackwardInduction {t : PerfectInfoChanceGame ι}
   | chance law child ih =>
     exact fun k => ih k ((isSubgamePerfect_chance_iff σ).1 h |>.2 k)
 
-/-- **One-shot deviation principle with chance nodes.** For finitely many players, a pure profile of
-a finite perfect-information game tree with chance nodes is a subgame-perfect equilibrium if and
-only if it is a backward-induction profile: at every decision node, reached or not, no action gives
-the node's owner a larger payoff than the chosen one, each action valued by the payoff of its
-subtree under the profile.
-
-Source: B. von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and Extensive
-Form", in *Algorithmic Game Theory*, Cambridge University Press, 2007, §3.8, Algorithm 3.9. -/
+-- The one-shot deviation principle with chance nodes: a pure profile is subgame perfect exactly
+-- when at every decision node, reached or not, the chosen action is optimal for the node's owner
+-- given the profile below it.
 theorem isSubgamePerfect_iff_isBackwardInduction (t : PerfectInfoChanceGame ι)
     (σ : ∀ i, Strategy t i) : IsSubgamePerfect t σ ↔ IsBackwardInduction t σ :=
   ⟨IsSubgamePerfect.isBackwardInduction, IsBackwardInduction.isSubgamePerfect⟩
@@ -377,6 +407,7 @@ def ofProfile : {t : PerfectInfoGame ι} → PerfectInfoGame.Profile t →
   | _, .leaf _ => fun _ => ()
   | _, .node _ _ a sub => fun i => (fun _ => a, fun k => ofProfile (sub k) i)
 
+-- `ofProfile` is a right inverse of `toProfile`.
 theorem toProfile_ofProfile {t : PerfectInfoGame ι} (τ : PerfectInfoGame.Profile t) :
     toProfile (ofProfile τ) = τ := by
   induction τ with
@@ -385,6 +416,7 @@ theorem toProfile_ofProfile {t : PerfectInfoGame ι} (τ : PerfectInfoGame.Profi
     change PerfectInfoGame.Profile.node j child a (fun k => toProfile (ofProfile (sub k))) = _
     simp only [ih]
 
+-- `ofProfile` is a left inverse of `toProfile`.
 theorem ofProfile_toProfile {t : PerfectInfoGame ι} (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) :
     ofProfile (toProfile σ) = σ := by
   induction t with
@@ -406,6 +438,7 @@ def profileEquiv (t : PerfectInfoGame ι) :
   left_inv := ofProfile_toProfile
   right_inv := toProfile_ofProfile
 
+-- Payoffs on a tree without chance nodes are the outcomes of the tree profile.
 theorem outcome_ofPerfectInfoGame {t : PerfectInfoGame ι}
     (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) :
     (ofPerfectInfoGame t).outcome σ = (toProfile σ).outcome := by
@@ -413,6 +446,7 @@ theorem outcome_ofPerfectInfoGame {t : PerfectInfoGame ι}
   | leaf payoff => rfl
   | node j child ih => exact ih _ _
 
+-- Backward induction on a tree without chance nodes is that of the tree profile.
 theorem isBackwardInduction_ofPerfectInfoGame_iff {t : PerfectInfoGame ι}
     (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) :
     IsBackwardInduction (ofPerfectInfoGame t) σ ↔ (toProfile σ).IsBackwardInduction := by
@@ -451,14 +485,9 @@ private theorem isBackwardInduction_of_isSubgamePerfect {t : PerfectInfoGame ι}
     refine .node (fun k => ?_) ih
     exact hnash i (.node i child k sub) (.self child a k sub sub fun k => deviation_refl i (sub k))
 
-/-- **Subgame perfection on trees without chance nodes.** For finitely many players and a finite
-perfect-information game tree `t` without chance nodes, viewed as a tree with chance nodes through
-`ofPerfectInfoGame`, a pure profile `σ` is a subgame-perfect equilibrium if and only if the tree
-profile `toProfile σ`, which corresponds to `σ` under the bijection `profileEquiv t`, satisfies
-`PerfectInfoGame.Profile.IsSubgamePerfect`.
-
-Source: B. von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and Extensive
-Form", in *Algorithmic Game Theory*, Cambridge University Press, 2007, §3.8. -/
+-- On a tree without chance nodes, a pure profile is subgame perfect exactly when its tree profile,
+-- which corresponds to it under the bijection `profileEquiv t`, satisfies
+-- `PerfectInfoGame.Profile.IsSubgamePerfect`.
 theorem isSubgamePerfect_ofPerfectInfoGame_iff [Fintype ι] [DecidableEq ι] {t : PerfectInfoGame ι}
     (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) :
     IsSubgamePerfect (ofPerfectInfoGame t) σ ↔ (toProfile σ).IsSubgamePerfect := by
