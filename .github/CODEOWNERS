@@ -43,8 +43,9 @@
 /scripts/card-moves.d/                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal
 #
 # CI: .github/, every script that main's required checks run, and the guidance
-# that steers agents and reviews. This section comes last, so that its owners
-# apply to any of its paths that a line above also matches.
+# that steers agents and reviews, the worker's in .autoform/ included. This
+# section comes last, so that its owners apply to any of its paths that a line
+# above also matches.
 /.github/                                         @akiezun @VivienCabannes @CharlesArnal
 /AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
@@ -53,6 +54,7 @@
 /.agents/                                         @akiezun @VivienCabannes @CharlesArnal
 /.claude/                                         @akiezun @VivienCabannes @CharlesArnal
 /.codex/                                          @akiezun @VivienCabannes @CharlesArnal
+/.autoform/                                       @akiezun @VivienCabannes @CharlesArnal
 /scripts/audit_compiled_modules.py                @akiezun @VivienCabannes @CharlesArnal
 /scripts/audit_rebuilt_modules.py                 @akiezun @VivienCabannes @CharlesArnal
 /scripts/bump/                                    @akiezun @VivienCabannes @CharlesArnal
