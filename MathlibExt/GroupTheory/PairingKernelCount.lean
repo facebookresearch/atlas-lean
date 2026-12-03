@@ -43,20 +43,6 @@ set_option autoImplicit false
 
 namespace AddMonoidHom
 
--- Homomorphisms from a finite abelian group to `ℚ/ℤ` form a finite group: they take values in
--- the `n`-torsion of `ℚ/ℤ`, `n` the order of the group, which is finite.
-private lemma finite_addMonoidHom_addCircle (X : Type*) [AddCommGroup X] [Finite X] :
-    Finite (X →+ AddCircle (1 : ℚ)) := by
-  have hn : 0 < Nat.card X := Nat.card_pos
-  have hT := (AddCircle.finite_torsion (1 : ℚ) hn).to_subtype
-  refine Finite.of_injective
-    (fun f : X →+ AddCircle (1 : ℚ) => fun y =>
-      (⟨f y, by simp [← map_nsmul, card_nsmul_eq_zero']⟩ :
-        {u : AddCircle (1 : ℚ) | Nat.card X • u = 0})) ?_
-  intro f g h
-  ext y
-  exact congrArg Subtype.val (congrFun h y)
-
 -- A subgroup of finite index contained in another one, with index at most the other's, equals it.
 private lemma eq_of_le_of_index_le {G : Type*} [AddGroup G] {H K : AddSubgroup G}
     [H.FiniteIndex] (hHK : H ≤ K) (hidx : H.index ≤ K.index) : H = K :=
@@ -73,7 +59,6 @@ private lemma ker_eq_and_ker_flip_eq {M N : Type*} [AddCommGroup M] [AddCommGrou
   set R : AddSubgroup N := P.flip.ker
   have : DN.FiniteIndex := ⟨AddSubgroup.index_ne_zero_of_finite⟩
   have : R.FiniteIndex := AddSubgroup.finiteIndex_of_le hDN
-  have := finite_addMonoidHom_addCircle (N ⧸ R)
   -- `P` induces `A : M →+ (N ⧸ R →+ ℚ/ℤ)`, with the same kernel as `P`.
   let A : M →+ (N ⧸ R →+ AddCircle (1 : ℚ)) :=
     { toFun := fun a => QuotientAddGroup.lift R (P a) fun x hx => by
