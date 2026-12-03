@@ -53,11 +53,8 @@ private theorem trInv_canReach_and_company_eq {coi : Object → ConflictClass}
   · obtain ⟨-, rfl⟩ := htr
     exact hinv
   · have ⟨_, _, hrest⟩ := htr
-    have hcell : ∀ w c, N' w c = true → N w c = true ∨ (w, c) = (v, r) := by
-      intro w c hc
-      by_cases hwc : (w, c) = (v, r)
-      · exact Or.inr hwc
-      · exact Or.inl ((hrest w c hwc).symm.trans hc)
+    have hcell : ∀ w c, N' w c = true → N w c = true ∨ (w, c) = (v, r) := fun w c hc =>
+      or_iff_not_imp_right.2 fun hwc => (hrest w c hwc).symm.trans hc
     have hT1 : ∀ c, N v c = true → coi c = coi r → company c = company r := fun c hc hcr =>
       (coi_ne_or_company_eq_of_canReach_of_granted hN hc htr).resolve_left fun hne => hne hcr
     intro u a b ha hb hab
@@ -84,10 +81,10 @@ Source: David F.C. Brewer and Michael J. Nash, “The Chinese Wall security poli
 Axiom 3 and confines the later accesses in a class by Theorem 1. -/
 theorem company_eq_of_canReach_of_coi_eq {coi : Object → ConflictClass}
     {company : Object → Dataset} {sameClass : coi.FactorsThrough company}
-    {N : Subject → Object → Bool}
+    {N : Subject → Object → Bool} {u : Subject} {a b : Object}
     (hN : (model Subject coi company sameClass).2.CanReach
       (model Subject coi company sameClass).1 N)
-    {u : Subject} {a b : Object} (ha : N u a = true) (hb : N u b = true) (hab : coi a = coi b) :
+    (ha : N u a = true) (hb : N u b = true) (hab : coi a = coi b) :
     company a = company b :=
   have ⟨μs, hrun⟩ := hN
   (LTS.mtrInv_of_trInv (trInv_canReach_and_company_eq sameClass) _ μs N hrun
