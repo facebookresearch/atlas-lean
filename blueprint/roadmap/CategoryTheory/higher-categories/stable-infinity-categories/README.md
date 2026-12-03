@@ -21,3 +21,7 @@ The statements below develop stable infinity categories.
 - [Stability of general spectrum objects](stability-of-spectrum-objects.md)
 - [Suspension and loops in a pointed infinity-category](pointed-suspension-loop-adjunction.md)
 - [The colimit universal property of pointed completion](pointed-completion-universal-property.md)
+
+## Definitions and theorems
+
+- [A filtered-continuous exact stable functor preserves all colimits](stable-filtered-continuous-exact-functor-preserves-colimits.md)

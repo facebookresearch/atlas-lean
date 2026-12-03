@@ -12,3 +12,7 @@ Categories generated under highly filtered colimits by a set of small objects: Î
 ## Chapters and statements
 
 - [Infinity categories](infinity-categories/README.md)
+
+## Definitions and theorems
+
+- [Ordinary presentability](ordinary-presentability/README.md)

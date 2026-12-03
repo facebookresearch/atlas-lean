@@ -1,18 +1,10 @@
 # Marked straightening and unstraightening are Quillen equivalent
 
-For a small simplicial set S, a small simplicial category C and phi:C[S]→C^op, marked
-straightening St_phi is left adjoint to Un_phi between the Cartesian model on marked
-simplicial sets over S and the projective model on C-indexed marked simplicial sets.
-This is a Quillen adjunction, and it is a Quillen equivalence when phi is a Dwyer–Kan
-equivalence; the derived unit and counit are then equivalences after the appropriate
-replacements.
+For a small simplicial set S, a small simplicial category C and phi:C[S]→C^op, marked straightening St_phi is left adjoint to Un_phi between the Cartesian model on marked simplicial sets over S and the projective model on C-indexed marked simplicial sets. This is a Quillen adjunction, and it is a Quillen equivalence when phi is a Dwyer–Kan equivalence; the derived unit and counit are then equivalences after the appropriate replacements.
 
 ## Proof sketch
 
-The source constructs St_phi from the coherent indexed simplex construction, proves its
-colimit and cofibration properties, and analyzes the derived unit/counit first over
-simplices. The base/index change formulas then reduce the general case to that simplex
-analysis.
+The source constructs St_phi from the coherent indexed simplex construction, proves its colimit and cofibration properties, and analyzes the derived unit/counit first over simplices. The base/index change formulas then reduce the general case to that simplex analysis.
 
 ## Depends on
 
@@ -26,10 +18,8 @@ analysis.
 
 - [Fibrant marked objects are precisely naturally marked Cartesian fibrations](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/marked-cartesian-fibrant-object-criterion.md)
 
-## Expansion
-
-- The precise Cartesian marked target, its sharp simplicial enrichment and its projective diagram-model target are now separate nodes. Their marked-model recognition/lifting/pushout-product proof frontier remains explicitly not_ready; do not infer full readiness from the existence of target paths.
-
 ## Sources
+
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem3.2.0.1 and §§3.2.1–3.2.4.
 
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem3.2.0.1 and §§3.2.1–3.2.4.

@@ -11,3 +11,7 @@ The statements below develop model structures and fibrations.
 - [Contravariant model structure over a simplicial set](right-fibration-model-structure.md)
 - [Marked anodyne morphism](marked-anodyne-morphism.md)
 - [Space-valued straightening is a Quillen equivalence](unmarked-straightening-quillen-equivalence.md)
+
+## Definitions and theorems
+
+- [Inner-anodyne pushout products in simplicial sets](inner-anodyne-pushout-product.md)

@@ -31,3 +31,9 @@ The statements below develop accessibility and ind categories.
 ## Chapters and statements
 
 - [Presheaves and ind completions](presheaves-and-ind-completions/README.md)
+
+## Definitions and theorems
+
+- [Compact objects form a finitely cocomplete idempotent category](compact-subcategory-finite-idempotent-completeness.md)
+- [Filtered colimits of finitely cocomplete idempotent categories](filtered-colimits-finite-idempotent-categories.md)
+- [Pushout between undercategories preserves compact objects](undercategory-base-change-preserves-compact-objects.md)

@@ -12,3 +12,7 @@ The statements below develop localizations and adjoints.
 - [Localization at a small class of maps is presentable](localization-at-small-class-of-maps.md)
 - [Small generators for an accessible localization](accessible-localization-small-generators.md)
 - [The category PrL](presentable-left-adjoint-category.md)
+
+## Definitions and theorems
+
+- [Compact preservation and continuity of the right adjoint](compact-preservation-adjoint-continuity.md)

@@ -12,3 +12,7 @@ Algebraic geometry over simplicial commutative rings: derived prestacks and stac
 - [Formal moduli problems](formal-moduli-problems/README.md)
 
 - [Even periodic spectral stacks](even-periodic-spectral-stacks/README.md)
+
+## Definitions and theorems
+
+- [Tannaka duality](tannaka-duality/README.md)
