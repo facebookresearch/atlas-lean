@@ -112,7 +112,9 @@ private lemma tensor_three_zero : F.map three = 0 := by
   rw [TensorProduct.tmul_smul]
   have h : (3 : ℤ) • a = 0 := by
     change (3 : ℤ) • (a : ZMod 3) = 0
-    norm_num [zsmul_eq_mul]
+    rw [zsmul_eq_mul]
+    have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+    simp [h3]
   exact (congrArg (fun n : N => n ⊗ₜ[ℤ] z)
     (int_smul_eq_zsmul (ModuleCat.isModule N) (3 : ℤ) a)).trans (by
       rw [h, TensorProduct.zero_tmul])
