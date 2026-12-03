@@ -16,43 +16,17 @@ import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 namespace MathlibExt.NumberTheory.PrimeCounting
 
 
 private theorem log_le_half_sub_inv {x : ℝ} (hx : 1 ≤ x) :
     Real.log x ≤ (x - x⁻¹) / 2 := by
-  let f : ℝ → ℝ := Real.log - fun y ↦ (y - y⁻¹) / 2
-  have hf : AntitoneOn f (Set.Ici 1) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Ici 1)
-    · intro y hy
-      have hypos : 0 < y := zero_lt_one.trans_le hy
-      have hderiv : HasDerivAt f
-          (y⁻¹ - (1 - -(y ^ 2)⁻¹) / 2) y := by
-        exact (Real.hasDerivAt_log hypos.ne').sub
-          (((hasDerivAt_id y).sub (hasDerivAt_inv hypos.ne')).div_const 2)
-      exact hderiv.continuousAt.continuousWithinAt
-    · intro y hy
-      have hy' := interior_subset hy
-      have hypos : 0 < y := zero_lt_one.trans_le hy'
-      have hderiv := (Real.hasDerivAt_log hypos.ne').sub
-        (((hasDerivAt_id y).sub (hasDerivAt_inv hypos.ne')).div_const 2)
-      exact hderiv.differentiableAt.differentiableWithinAt
-    · intro y hy
-      have hy' := interior_subset hy
-      have hypos : 0 < y := zero_lt_one.trans_le hy'
-      have hderiv : HasDerivAt f
-          (y⁻¹ - (1 - -(y ^ 2)⁻¹) / 2) y := by
-        exact (Real.hasDerivAt_log hypos.ne').sub
-          (((hasDerivAt_id y).sub (hasDerivAt_inv hypos.ne')).div_const 2)
-      rw [hderiv.deriv]
-      have hy1 : 1 ≤ y := hy'
-      field_simp
-      nlinarith [sq_nonneg (y - 1)]
-  have hfx := hf (by simp) (show x ∈ Set.Ici 1 from hx) hx
-  dsimp only [f] at hfx
-  norm_num at hfx
-  linarith
+  rcases hx.eq_or_lt with h | h
+  · rw [← h]
+    norm_num
+  · exact (Real.log_lt_half_sub_inv h).le
 
 private noncomputable def harmonicLowerApprox (n : ℕ) : ℝ :=
   (harmonic (n + 1) : ℝ) - Real.log (n + 1) - 1 / (2 * (n + 1 : ℝ))

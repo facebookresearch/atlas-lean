@@ -47181,6 +47181,7 @@
 "Domains.Biology.Neuroscience.CortexSTNGPe.stn_eliminant": "7d5a48a44f70e596",
 "Domains.Biology.Neuroscience.CortexSTNGPe.weights": "04fcf30296dcf93c",
 "Domains.Biology.Neuroscience.CortexSTNGPe.zero_delay_det": "da07b912bc59e165",
+"Domains.Biology.Neuroscience.CorticostriatalBandit.regret_le": "ad72a9366ede8ba6",
 "Domains.Biology.Neuroscience.DelayedDiffusiveKernel.Field": "601edaa57798c0c8",
 "Domains.Biology.Neuroscience.DelayedDiffusiveKernel.History": "baf19feadc3b075a",
 "Domains.Biology.Neuroscience.DelayedDiffusiveKernel.Site": "ee0b810472e4f8d5",
