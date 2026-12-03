@@ -9,7 +9,7 @@ $$
 \end{aligned}
 $$
 
-The preservation obligation may use the **whole** current conjunction, even when checking a single candidate on exit. This statement concerns normal loop-head states, not termination or absence of faults within the body.
+The preservation obligation may use the **whole** current conjunction, even when checking a single candidate after the body step. This statement concerns normal loop-head states, not termination or absence of faults within the body.
 
 ## Depends on
 

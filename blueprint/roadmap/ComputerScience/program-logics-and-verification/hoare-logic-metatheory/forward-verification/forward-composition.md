@@ -1,12 +1,12 @@
 # Forward rules for sequencing, choice and tests
 
-For programs interpreted by relations on stores, write $S_c(P)$ for the forward image of $P$ under the terminating executions of $c$. Interpret $c;d$ by relation composition, $c\cup d$ by nondeterministic union, and $?B$ by the identity relation restricted to stores satisfying $B$. Then
+Write $\operatorname{SP}_c(P)$ for the strongest postcondition of $P$ under the relation denoted by $c$. Interpret $c;d$ by relation composition, $c\cup d$ by nondeterministic union, and $?B$ by the identity relation restricted to stores satisfying $B$. Then
 
 $$
 \begin{aligned}
-S_{c;d}(P)&=S_d(S_c(P)),\\
-S_{c\cup d}(P)&=S_c(P)\cup S_d(P),\\
-S_{?B}(P)&=P\cap B.
+\operatorname{SP}_{c;d}(P)&=\operatorname{SP}_d(\operatorname{SP}_c(P)),\\
+\operatorname{SP}_{c\cup d}(P)&=\operatorname{SP}_c(P)\cup\operatorname{SP}_d(P),\\
+\operatorname{SP}_{?B}(P)&=P\cap B.
 \end{aligned}
 $$
 
