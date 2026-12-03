@@ -159,10 +159,11 @@ theorem associatedGraded_adjoin_degreeOne_eq_top
             exact mul_left_comm x a m)
         x.2
 
-/-- Let R be a commutative ring, I an ideal and g : Fin r → R satisfy Ideal.span (Set.range g) =
-I. The degree-one elements obtained by including [g_i] ∈ I/I² into gr_I R generate that total
-algebra over R/I. They define a StandardGradedPresentation of I.adicAssociatedGraded, with its
-internal coordinate grading, and with r specified generators. -/
+/-- Let `R` be a commutative ring, `I` an ideal and `g : Fin r → R` satisfy
+`Ideal.span (Set.range g) = I`. The degree-one elements obtained by including `[g_i] ∈ I/I²`
+into `gr_I R` generate that total algebra over `R/I`. They define a
+`StandardGradedPresentation` of `I.adicAssociatedGraded`, with its internal coordinate grading
+and with `r` specified generators. -/
 noncomputable def associatedGradedStandardPresentationOfSpan
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
@@ -181,10 +182,11 @@ noncomputable def associatedGradedStandardPresentationOfSpan
         (R ⧸ I) ℕ I.adicGradedPiece _ 1).2 ⟨_, rfl⟩⟩
   adjoin_eq_top := associatedGraded_adjoin_degreeOne_eq_top I g hg
 
-/-- Let R be a commutative ring, I an ideal and g : Fin r → R span I. For every i : Fin r, the
-underlying total element of the i-th generator in associatedGradedStandardPresentationOfSpan I
-g hg equals DirectSum.of I.adicGradedPiece 1 [g_i], where [g_i] is its initial form in
-I/I². The membership of g_i in I follows from the spanning hypothesis. -/
+/-- Let `R` be a commutative ring, `I` an ideal and `g : Fin r → R` span `I`. For every
+`i : Fin r`, the underlying total element of the `i`-th generator in
+`associatedGradedStandardPresentationOfSpan I g hg` equals
+`DirectSum.of I.adicGradedPiece 1 [g_i]`, where `[g_i]` is its initial form in `I/I²`.
+The membership of `g i` in `I` follows from the spanning hypothesis. -/
 @[simp]
 theorem coe_associatedGradedStandardPresentationOfSpan_generator
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
@@ -234,10 +236,10 @@ theorem associatedGradedSpanFinrankGenerators_span (I : Ideal R) (hI : I.FG) :
     Ideal.span (Set.range (associatedGradedSpanFinrankGenerators I hI).1) = I :=
   (associatedGradedSpanFinrankGenerators I hI).2
 
-/-- For a finitely generated ideal `I` in a commutative ring `R`, enumerate a chosen minimum-cardinality family of
-`R`-module generators with cardinality `I.spanFinrank`. Their degree-one symbols give a
-`StandardGradedPresentation` over `R/I` of the total associated-graded ring, with its internal
-coordinate grading and exactly `I.spanFinrank` specified generators. -/
+/-- For a finitely generated ideal `I` in a commutative ring `R`, enumerate a chosen
+minimum-cardinality family of `R`-module generators with cardinality `I.spanFinrank`. Their
+degree-one symbols give a `StandardGradedPresentation` over `R/I` of the total associated-graded
+ring, with its internal coordinate grading and exactly `I.spanFinrank` specified generators. -/
 @[no_expose]
 noncomputable def associatedGradedStandardPresentation
     (I : Ideal R) (hI : I.FG) :
