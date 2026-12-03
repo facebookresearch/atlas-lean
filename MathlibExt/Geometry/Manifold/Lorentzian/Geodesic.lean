@@ -14,30 +14,32 @@ public import MathlibExt.Geometry.Manifold.Lorentzian.Basic
 # Geodesics of a spacetime and null geodesic incompleteness
 
 For a spacetime `S` (a Lorentzian metric `g` with its Levi-Civita connection `∇` and a time
-orientation) we define geodesics through the velocity curves `t ↦ γ'(t)` in `TM`, on an arbitrary
-parameter set, and future null geodesic incompleteness. References: O'Neill, *Semi-Riemannian
+orientation) we define a within-set predicate on curves in `TM` and use it to define future null
+geodesic incompleteness on the nonnegative half-line. References: O'Neill, *Semi-Riemannian
 Geometry With Applications to Relativity* (geodesics); Witten, arXiv:1901.03928, §4.4 (geodesic
 completeness in Lorentz signature) and §5.6 (null geodesic incompleteness in Penrose's theorem).
 
 ## Main definitions
 
-* `Lorentzian.Spacetime.IsGeodesicVelocityCurveOn S u s`: on the parameter set `s`, the curve
-  `u : ℝ → TM` is the velocity curve of an affinely parametrized geodesic.
+* `Lorentzian.Spacetime.IsGeodesicVelocityCurveOn S u s`: the two weak derivative conditions on
+  `u : ℝ → TM` within `s`. At an isolated point of `s` they impose no restriction on `u`.
 * `Lorentzian.Spacetime.IsFutureNullGeodesicallyIncomplete S`: some future-directed null vector
   `v ∈ T_pM` is the initial velocity of no affinely parametrized geodesic defined for all
   parameters `t ≥ 0`.
 
 ## Implementation notes
 
-The geodesic equation `∇_{γ'} γ' = 0` is stated in the weak form used by
-`MathlibExt.Geometry.Manifold.Riemannian.GeodesicFlow`: for every vector field `W` differentiable at
+On a nondegenerate parameter interval the geodesic equation `∇_{γ'} γ' = 0` can be written in
+the weak form used by `MathlibExt.Geometry.Manifold.Riemannian.GeodesicFlow`: for every vector
+field `W` differentiable at
 `γ(t)`, `d/dt g(γ'(t), W(γ(t))) = g(γ'(t), ∇_{γ'(t)} W)`. By metric compatibility the left side is
 `g(∇_{γ'} γ', W) + g(γ', ∇_{γ'} W)`, and the values `W(γ(t))` exhaust `T_{γ(t)}M`, so by
 nondegeneracy of `g` the condition says `∇_{γ'} γ' = 0`. In a chart the condition forces the
-velocity to be differentiable (lowering an index with the invertible smooth matrix of `g`), so no
-regularity of the curve beyond differentiability is assumed. Derivatives are taken within the
-parameter set, so a geodesic on `[0, ∞)` has one-sided derivatives at `0`. The equivalence to the
-classical geodesic equation on intervals is not proved here.
+velocity to be differentiable (lowering an index with the invertible smooth matrix of `g`). This
+classical equivalence on intervals is not proved here. The Lean predicate takes derivatives
+within `s`. Such derivatives are unique on a nondegenerate interval (`UniqueDiffOn ℝ s`), including
+at its endpoints, where the derivatives are one-sided. At an isolated point of `s`, by contrast,
+every proposed derivative works. The half-line `[0, ∞)` used below has no isolated points.
 
 Incompleteness is stated through initial data rather than maximal domains: `M` is future null
 geodesically complete when every future-directed null vector is the initial velocity of a geodesic
@@ -67,7 +69,10 @@ $\nabla$ and let $s \subseteq \mathbb{R}$. A curve $u : \mathbb{R} \to TM$, with
 $\gamma$ ($\gamma(t)$ the base point of $u(t)$), is a geodesic velocity curve on $s$ when for
 every $t \in s$: $\gamma$ has derivative $u(t)$ at $t$ within $s$; and for every vector field
 $W$ on $M$ differentiable at $\gamma(t)$, the function $r \mapsto g(u(r), W(\gamma(r)))$ has
-derivative $g(u(t), \nabla_{u(t)} W)$ at $t$ within $s$.
+derivative $g(u(t), \nabla_{u(t)} W)$ at $t$ within $s$. These are derivative conditions within
+$s$: they constrain the velocity on nondegenerate intervals, including one-sided derivatives at
+endpoints, but impose no restriction at an isolated parameter. In particular, every $u$ satisfies
+the predicate on a singleton.
 Source: O'Neill, *Semi-Riemannian Geometry With Applications to Relativity* (geodesics). -/
 structure IsGeodesicVelocityCurveOn (u : ℝ → TangentBundle I M) (s : Set ℝ) : Prop where
   /-- Velocity link: the base curve has derivative `(u t).snd` at `t`, within `s`. -/
