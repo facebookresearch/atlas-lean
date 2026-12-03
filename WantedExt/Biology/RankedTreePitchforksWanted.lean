@@ -30,8 +30,15 @@ open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 namespace WantedExt.Biology.RankedTreePitchforksWanted
 
-/-- **Pitchfork recursion** (Proposition 3), in the unweighted numerator basis. The initial
-polynomial is `P_1 = x`; here `x` marks cherries and `v` marks pitchforks. -/
+/-- **Joint cherry–pitchfork recurrence** (Disanto and Wiehe, Proposition 3). For $m\ge 1$,
+let $P_m(x,v)$ count unordered ranked shapes on $m+1$ leaves, once per shape, with $x$ marking
+cherries and $v$ pitchforks. In the rational polynomial ring in $x$ and $v$, the recurrence is
+
+$$
+P_{m+1}=(v+x)(1-v)\,\partial_v P_m+(m+1)xP_m+x(v-2x)\,\partial_x P_m.
+$$
+
+The initial polynomial is $P_1=x$. The index $m$ counts internal ranks, not leaves. -/
 public theorem_wanted jointPolynomial_succ (m : ℕ) (hm : 0 < m) :
     let x : MvPolynomial Bool ℚ := MvPolynomial.X false
     let v : MvPolynomial Bool ℚ := MvPolynomial.X true
@@ -39,11 +46,18 @@ public theorem_wanted jointPolynomial_succ (m : ℕ) (hm : 0 < m) :
     jointPolynomial (m + 1) = (v + x) * (1 - v) * MvPolynomial.pderiv true P +
       (m + 1 : ℕ) • (x * P) + x * (v - 2 * x) * MvPolynomial.pderiv false P
 
-/-- **Joint law** (Proposition 4(ii)). Each shape in the coefficient has `k` cherries and
-therefore the same mass `2^(m-k)/m!`. Equivalently extract the coefficient of `x^k v^j` in
-`Y_m(x/2,v,2)`. The conditional law given `k` cherries divides this joint probability by the
-cherry mass, only when the latter is positive. This is a fixed-size recursion, not an
-all-sizes closed form. -/
+/-- **Joint cherry–pitchfork probability** (Disanto and Wiehe, Proposition 4(ii)). For $m\ge 1$
+and $k,j\ge 0$, let $a_{k,j}$ be the coefficient of $x^kv^j$ in the unweighted shape polynomial
+$P_m(x,v)$. Under random joining on $m+1$ leaves, for cherry count $C$ and pitchfork count $R$,
+
+$$
+\Pr(C=k,\ R=j)=a_{k,j}\,\frac{2^{m-k}}{m!}.
+$$
+
+The coefficient counts shapes and the factor is the mass of each shape with $k$ cherries.
+Unattainable pairs have coefficient zero (in particular, for $k>m$, where natural subtraction
+in the exponent is truncated). Equivalently this is the coefficient of $x^kv^j$ in
+$Y_m(x/2,v,2)$. -/
 public theorem_wanted randomJoining_joint_eq_coeff (m k j : ℕ) (hm : 0 < m) :
     ((randomJoining (m + 1)) {h : RankedHistory (m + 1) |
       h.cherries = k ∧ h.pitchforks = j}).toReal =
