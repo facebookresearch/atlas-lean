@@ -202,7 +202,7 @@ theorem partialTotalSpectralObject_δ
       (Q.mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃ ≫
       (Q.map (𝟙 (CochainComplex.mappingCone (G.map f))))⟦(1 : ℤ)⟧' = _
-    rw [hIdG, hIdF, hShift, Category.id_comp, Category.comp_id]
+    erw [hIdG, hIdF, hShift, Category.id_comp, Category.comp_id]
   have hδ' : K.partialTotalHomotopySpectralObject.δ f g =
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle
