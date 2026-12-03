@@ -577,13 +577,13 @@ theorem supp_eq_pair (hX : Function.Involutive X) (hZ : Function.Involutive Z) {
     · rfl
     · exact (reachable_left v).symm
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 theorem numBlackEdges_eq_one (hX : Function.Involutive X) (hZ : Function.Involutive Z) {v : V}
     (h : X v = Z v) : numBlackEdges X ((breakpointGraph X Z).connectedComponentMk v) = 1 := by
   rw [numBlackEdges, supp_eq_pair hX hZ h, Set.image_pair, hX v, Sym2.eq_swap,
     Set.pair_eq_singleton, Set.ncard_singleton]
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 -- In `X ∪ X` every cycle is trivial and odd.
 theorem numOddCycles_self (hX : Function.Involutive X) :
     numOddCycles X X = numCycles X X := by
@@ -688,5 +688,144 @@ theorem exists_three_le_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v,
   omega
 
 end Trivial
+
+theorem numOddCycles_mod_two {X Z : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+    numOddCycles X Z % 2 = (Fintype.card V / 2) % 2 := by
+  classical
+  have h1 := sum_numBlackEdges (Z := Z) hX hXf
+  have h2 := card_filter_odd_mod_two
+    (Finset.univ : Finset (breakpointGraph X Z).ConnectedComponent) fun K => numBlackEdges X K
+  rw [← numOddCycles_eq_card] at h2
+  omega
+
+/-! ### Two-breaks are DCJs -/
+
+section TwoBreak
+
+variable {X Y : V → V}
+
+omit [Fintype V] in
+theorem isKBreak_two_of_isDCJ (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (h : IsDCJ X Y) : IsKBreak 2 X Y := by
+  obtain ⟨p, r, hp, hr, hpr, hXpr, rfl⟩ := h
+  refine ⟨dcj_involutive hX hp hr hpr hXpr, dcj_ne_self hX hXf hpr hXpr, ?_,
+    [p, X p, r, X r].toFinset, (List.toFinset_card_le _).trans (by simp), ?_, ?_⟩
+  · intro h
+    have := congrFun h p
+    rw [dcj_apply_left] at this
+    exact hXpr this.symm
+  · intro v hv
+    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hv ⊢
+    rcases hv with rfl | rfl | rfl | rfl <;> simp [hX _]
+  · intro v hv
+    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, not_or] at hv
+    exact dcj_apply_of_ne hv.1 hv.2.2.1 hv.2.1 hv.2.2.2
+
+theorem isDCJ_of_isKBreak_two (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (h : IsKBreak 2 X Y) : IsDCJ X Y := by
+  have hcard := h.card_changed_le
+  obtain ⟨hY, hYf, hne, -⟩ := h
+  obtain ⟨p, hp⟩ := changed_nonempty hne
+  have hp' : Y p ≠ X p := mem_changed.1 hp
+  have h1 : X p ≠ p := hXf p
+  have h2 : X (Y p) ≠ Y p := hXf (Y p)
+  have h3 : p ≠ Y p := fun h => hYf p h.symm
+  have h4 : X p ≠ Y p := fun h => hp' h.symm
+  have h5 : X (Y p) ≠ p := fun h => h4 (by
+    calc X p = X (X (Y p)) := by rw [h]
+      _ = Y p := hX _)
+  have h6 : X (Y p) ≠ X p := fun h => h3 (hX.injective h).symm
+  have mr : Y p ∈ changed X Y := mem_changed_right hX hY hp
+  have mXp : X p ∈ changed X Y := mem_changed_left hX hY hp
+  have mXr : X (Y p) ∈ changed X Y := mem_changed_left hX hY mr
+  have hall : ∀ w ∈ changed X Y, w = p ∨ w = Y p ∨ w = X p ∨ w = X (Y p) := by
+    intro w hw
+    by_contra hw'
+    push Not at hw'
+    have hsub : [w, p, Y p, X p, X (Y p)].toFinset ⊆ changed X Y := by
+      intro x hx
+      simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
+    have hnd : [w, p, Y p, X p, X (Y p)].Nodup := by
+      simp [hw'.1, hw'.2.1, hw'.2.2.1, hw'.2.2.2, h3, h1.symm, h5.symm, h4.symm, h2.symm,
+        h6.symm]
+    have := Finset.card_le_card hsub
+    rw [List.toFinset_card_of_nodup hnd] at this
+    simp only [List.length_cons, List.length_nil] at this
+    omega
+  have hYXp : Y (X p) = X (Y p) := by
+    rcases hall _ (mem_changed_right hX hY mXp) with h | h | h | h
+    · exact absurd (by
+        calc X p = Y (Y (X p)) := (hY _).symm
+          _ = Y p := by rw [h]) h4
+    · exact absurd (hY.injective h) h1
+    · exact absurd h (hYf (X p))
+    · exact h
+  refine ⟨p, Y p, h1, h2, h3, h4, ?_⟩
+  funext v
+  by_cases hv1 : v = p
+  · subst hv1; rw [dcj_apply_left]
+  by_cases hv2 : v = Y p
+  · subst hv2; rw [dcj_apply_right h3]; exact hY p
+  by_cases hv3 : v = X p
+  · subst hv3; rw [dcj_apply_left_partner h1 h4]; exact hYXp
+  by_cases hv4 : v = X (Y p)
+  · subst hv4; rw [dcj_apply_right_partner hX h2 h3 h4, ← hYXp, hY]
+  · rw [dcj_apply_of_ne hv1 hv2 hv3 hv4]
+    by_contra hc
+    rcases hall v (mem_changed.2 hc) with h | h | h | h <;> contradiction
+
+-- On genomes covering all vertices, `2`-breaks are the DCJs.
+theorem isKBreak_two_iff (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+    IsKBreak 2 X Y ↔ IsDCJ X Y :=
+  ⟨isDCJ_of_isKBreak_two hX hXf, isKBreak_two_of_isDCJ hX hXf⟩
+
+theorem isChain_isKBreak_two_iff : ∀ (l : List (V → V)) (X : V → V), Function.Involutive X →
+    (∀ v, X v ≠ v) → ((X :: l).IsChain (IsKBreak 2) ↔ (X :: l).IsChain IsDCJ)
+  | [], _, _, _ => by simp
+  | Y :: l, X, hX, hXf => by
+    rw [List.isChain_cons_cons, List.isChain_cons_cons]
+    constructor
+    · rintro ⟨h, hc⟩
+      exact ⟨isDCJ_of_isKBreak_two hX hXf h, (isChain_isKBreak_two_iff l Y h.1 h.2.1).1 hc⟩
+    · rintro ⟨h, hc⟩
+      have h' := isKBreak_two_of_isDCJ hX hXf h
+      exact ⟨h', (isChain_isKBreak_two_iff l Y h'.1 h'.2.1).2 hc⟩
+
+theorem kBreakDist_two_eq_dcjDist (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+    kBreakDist 2 X Y = dcjDist X Y := by
+  unfold kBreakDist dcjDist
+  congr 1
+  ext m
+  simp only [Set.mem_ofPred_eq]
+  constructor <;> rintro ⟨l, hc, hl, hm⟩ <;> refine ⟨l, ?_, hl, hm⟩
+  · exact (isChain_isKBreak_two_iff l X hX hXf).1 hc
+  · exact (isChain_isKBreak_two_iff l X hX hXf).2 hc
+
+end TwoBreak
+
+/-! ### Steps that split cycles -/
+
+section Steps
+
+variable {W Z : V → V}
+
+-- A DCJ creating an adjacency of `Z` is a `2`-break with two breaks that adds one cycle.
+theorem exists_twoBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ v)
+    (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) (hne : W ≠ Z) :
+    ∃ W', IsKBreak 2 W W' ∧ numBreaks W W' = 2 ∧ numCycles W' Z = numCycles W Z + 1 := by
+  obtain ⟨p, hp⟩ : ∃ p, W p ≠ Z p := by
+    by_contra h
+    push Not at h
+    exact hne (funext h)
+  have hD : IsDCJ W (dcj W p (Z p)) := ⟨p, Z p, hWf p, hWf (Z p), (hZf p).symm, hp, rfl⟩
+  have hK := isKBreak_two_of_isDCJ hW hWf hD
+  have hc : numCycles (dcj W p (Z p)) Z = numCycles W Z + 1 := by
+    rw [numCycles_comm, numCycles_dcj_split hZ hW hZf hWf hp, numCycles_comm]
+  refine ⟨_, hK, le_antisymm hK.numBreaks_le ?_, hc⟩
+  have := numCycles_add_one_le hW hWf hK.1 hK.2.1 hZ hK.2.2.1
+  omega
+
+end Steps
 
 end Domains.Biology.ComputationalBiology.KBreakDistances
