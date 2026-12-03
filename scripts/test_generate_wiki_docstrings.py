@@ -195,6 +195,9 @@ class SafeMathMarkdown(unittest.TestCase):
         self.assertEqual(wiki.escaped_markdown(f"{link} and j<a"), f"{link} and j< a")
         self.assertEqual(wiki.publishable(link), link)
         self.assertEqual(wiki.escaped_markdown("*see `x` now* and j<a"), "*see `x` now* and j< a")
+        # A product's star before a group is no emphasis.
+        self.assertEqual(wiki.escaped_markdown("j<a.\n\nExpand a*(b+c) + d*(e+f)."),
+                         "j< a.\n\nExpand a\\*(b+c) + d\\*(e+f).")
 
     def test_a_text_the_site_refuses_is_repaired_wherever_its_markup_is(self) -> None:
         # The check reads the text as written: what looks like a formula between two amounts hides nothing.

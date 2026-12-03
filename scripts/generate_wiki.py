@@ -229,9 +229,12 @@ def safe_math_markdown(text: str, heading: bool = False) -> str:
     that is what the site then publishes; anything the site publishes stays as it was written. A
     *heading* is read as the site reads a page's heading."""
     kept = kept_markdown(text)
-    if not MAYBE_REFUSED.search(kept) or not site_refuses(kept, heading):
+    if not MAYBE_REFUSED.search(kept):
         return kept
     escaped = escaped_markdown(text)
+    # The site is asked only when the escapes would change something.
+    if escaped == kept or not site_refuses(kept, heading):
+        return kept
     return kept if site_refuses(escaped, heading) else escaped
 
 
@@ -245,9 +248,11 @@ CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
 def publishable(text: str, heading: bool = False) -> str:
     """*text*, as an author wrote it (a title, a source), unless the site would refuse it, showing the whole page as
     typed: then escaped (escaped_markdown), if that is what the site publishes."""
-    if not MAYBE_REFUSED.search(text) or not site_refuses(text, heading):
+    if not MAYBE_REFUSED.search(text):
         return text
     escaped = escaped_markdown(text)
+    if escaped == text or not site_refuses(text, heading):
+        return text
     return text if site_refuses(escaped, heading) else escaped
 
 
@@ -461,7 +466,10 @@ def subscript_underscores(text: str, left: str | None = "", right: str | None = 
                                                    or unicodedata.category(char) in ("Ps", "Pi")))
 
     def closing(char: str | None) -> bool:
-        return char == "" or (char is not None and (char.isspace() or unicodedata.category(char)[0] == "P"))
+        # After a mark that closes emphasis: a space, the end, or a mark that opens nothing ("(" opens a group).
+        if char is None or char == "" or char.isspace():
+            return char is not None
+        return unicodedata.category(char)[0] == "P" and unicodedata.category(char) not in ("Ps", "Pi")
 
     # The runs of marks that open and close emphasis as prose writes it, paired within a paragraph.
     runs = [(found.start(), found.end()) for found in re.finditer(r"(?<!\\)(?:_+|\*+)", text)]
