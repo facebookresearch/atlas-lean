@@ -34,6 +34,15 @@ Review priorities, in order:
 
 ## Workflow
 
+The Codex review that a maintainer requests with an `@codex` comment needs no
+claim. For any other independent review, even one you were asked for, follow
+step 1 of [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md). If you
+have no claim yet, read the pull request's comments and reviews, skip it if
+another reviewer has claimed or reviewed it unless that step makes an exception,
+and otherwise claim the review with a comment. Once you have a claim, including
+one posted for you, read the comments and reviews again, and withdraw yours if a
+claim made before it wins under the same test.
+
 1. Record the base and head commits, changed files, and claimed scope.
 2. State the intended mathematical claim in ordinary language, inspect its
    authoritative source when applicable, and compare the statement with the
