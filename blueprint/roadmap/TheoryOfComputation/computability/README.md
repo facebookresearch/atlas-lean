@@ -25,3 +25,4 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Nested recurrence relations](nested-recurrence-relations/README.md)
 - [Recursive upper bounds of partial recursive functions](recursive-upper-bounds-of-partial-functions/README.md)
 - [Verifying running-time bounds of Turing machines](verifying-running-time-bounds/README.md)
+- [Computation with atoms](computation-with-atoms/README.md)
