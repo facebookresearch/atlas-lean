@@ -14,8 +14,8 @@ public meta import CSLibExt.Bioinformatics.StringKernels.GenericString
 /-!
 # Generic string kernel tests
 
-Executed fixtures: the windows `x_{i+1..i+l}` of a string of length `4`, and the number of windows
-of a string shorter than `l`. Closed checks: the coordinates of the concatenated encoding `ψ_l`;
+Executed fixtures: the windows `x_{i+1..i+l}` of a string of length `4`, of lengths `2`, `4` and
+`5` (none). Closed checks: the coordinates of the concatenated encoding `ψ_l`;
 the generic string kernel of the empty string, of two one-letter strings (also with `L = 3`, where
 no window of length `2` or `3` exists), and of two two-letter strings with `L = 1`; the cost of the
 incremental computation for strings of lengths `3` and `2` with `L = 2`; and, from the theorem,
@@ -30,11 +30,11 @@ open MathlibExt.Analysis.InnerProductSpace.PositiveDefiniteKernel
 open scoped RealInnerProductSpace
 
 -- The windows of length `2` of `[10, 11, 12, 13]` start at positions `0, 1, 2`.
-#guard List.ofFn (substringWindow [10, 11, 12, 13] 2 ⟨0, by decide⟩) = [10, 11]
-#guard List.ofFn (substringWindow [10, 11, 12, 13] 2 ⟨2, by decide⟩) = [12, 13]
-#guard ([10, 11, 12, 13] : List ℕ).length + 1 - 2 = 3
--- A string shorter than `l` has no window of length `l`.
-#guard ([10] : List ℕ).length + 1 - 2 = 0
+#guard List.ofFn (fun i => List.ofFn (substringWindow [10, 11, 12, 13] 2 i)) =
+  [[10, 11], [11, 12], [12, 13]]
+-- Its one window of length `4` is the whole string, and it has none of length `5`.
+#guard List.ofFn (fun i => List.ofFn (substringWindow [10, 11, 12, 13] 4 i)) = [[10, 11, 12, 13]]
+#guard List.ofFn (fun i => List.ofFn (substringWindow [10, 11, 12, 13] 5 i)) = []
 
 -- Coordinate `d k + p` of `ψ_l(y)` is coordinate `p` of `ψ(y_{k+1})`: with `d = 2`, coordinate
 -- `3` of `ψ_2(y)` is coordinate `1` of `ψ(y_2)`.
@@ -90,28 +90,25 @@ example (L : ℕ) :
         L * 3 * 2 :=
   (isPosDefKernel_genericStringKernel ψ L hσp hσc).2.2.2.2.2.2 [0, 1, 2] [0, 1]
 
--- The kernel is symmetric on the strings of length at least `L`.
-example (L : ℕ) (x x' : {x : List ℕ // L ≤ x.length}) :
+-- The kernel is symmetric.
+example (L : ℕ) (x x' : List ℕ) :
     genericStringKernel ψ L σp σc x x' = genericStringKernel ψ L σp σc x' x := by
   obtain ⟨H, _, _, _, φ, hφ⟩ := (isPosDefKernel_genericStringKernel ψ L hσp hσc).2.2.1
   rw [hφ, hφ, real_inner_comm]
 
--- Its diagonal is nonnegative.
-example (L : ℕ) (x : {x : List ℕ // L ≤ x.length}) : 0 ≤ genericStringKernel ψ L σp σc x x := by
+-- Its diagonal is nonnegative, also on strings shorter than `L`.
+example (L : ℕ) (x : List ℕ) : 0 ≤ genericStringKernel ψ L σp σc x x := by
   obtain ⟨H, _, _, _, φ, hφ⟩ := (isPosDefKernel_genericStringKernel ψ L hσp hσc).2.2.1
   rw [hφ]
   exact real_inner_self_nonneg
 
 -- Kernel ridge regression with one training string `x` and target `e`: the system
 -- `(GS(x, x) + 1/C) α = e` has the unique solution `α = (GS(x, x) + 1/C)⁻¹ e`.
-example (L : ℕ) (x : {x : List ℕ // L ≤ x.length}) (e : Fin 1 → ℝ) {C : ℝ} (hC : 0 < C)
-    (a : Fin 1 → ℝ) :
+example (L : ℕ) (x : List ℕ) (e : Fin 1 → ℝ) {C : ℝ} (hC : 0 < C) (a : Fin 1 → ℝ) :
     (Cslib.MachineLearning.GaussianProcessRegression.kernelMatrix
-        (fun x x' : {x : List ℕ // L ≤ x.length} => genericStringKernel ψ L σp σc x x')
-        ![x] ![x] + C⁻¹ • 1) *ᵥ a = e ↔
+        (genericStringKernel ψ L σp σc) ![x] ![x] + C⁻¹ • 1) *ᵥ a = e ↔
       a = (Cslib.MachineLearning.GaussianProcessRegression.kernelMatrix
-        (fun x x' : {x : List ℕ // L ≤ x.length} => genericStringKernel ψ L σp σc x x')
-        ![x] ![x] + C⁻¹ • 1)⁻¹ *ᵥ e :=
+        (genericStringKernel ψ L σp σc) ![x] ![x] + C⁻¹ • 1)⁻¹ *ᵥ e :=
   ((isPosDefKernel_genericStringKernel ψ L hσp hσc).2.2.2.1 1 ![x] e C hC).2 a
 
 end Cslib.Bioinformatics.StringKernels.Tests
