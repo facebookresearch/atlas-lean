@@ -30,3 +30,7 @@
 - [Dirichlet approximation of Wright–Fisher stationary laws](dirichlet-approximation-of-wright-fisher-stationary-laws/README.md)
 - [Wright–Fisher kernels](wright-fisher-kernels/README.md)
 - [Effective size beyond the Wright–Fisher model](effective-size-beyond-the-wright-fisher-model/README.md)
+
+## Allele-frequency moments of independent neutral Wright–Fisher chains
+
+- [Neutral Wright–Fisher frequency moments](independent-drift-moments.md)

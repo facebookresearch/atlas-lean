@@ -84,6 +84,48 @@ google-deepmind/formal-conjectures; the statement is unchanged. -/
 
 end Set.IsAPOfLength
 
+/-- **Three increasing integers form a progression exactly when their gaps agree.** For a
+strictly increasing tuple of three integers, its range is an arithmetic progression of length
+three if and only if the second term is the midpoint of the first and third. -/
+theorem Set.IsAPOfLength.range_fin_three_iff {a : Fin 3 → ℤ} (ha : StrictMono a) :
+    (Set.range a).IsAPOfLength 3 ↔ a 1 - a 0 = a 2 - a 1 := by
+  have hlo : a 0 < a 1 := ha (by decide)
+  have hhi : a 1 < a 2 := ha (by decide)
+  constructor
+  · intro hap
+    obtain ⟨b, d, hb⟩ := hap.eq
+    have hterm (i : Fin 3) : a i = b ∨ a i = b + d ∨ a i = b + 2 * d := by
+      have hm : a i ∈ Set.range a := Set.mem_range_self i
+      rw [hb] at hm
+      obtain ⟨n, hn, he⟩ := hm
+      have hn' : n < 3 := by exact_mod_cast hn
+      interval_cases n <;> norm_num at he <;> omega
+    rcases hterm 0 with h0 | h0 | h0 <;> rcases hterm 1 with h1 | h1 | h1 <;>
+      rcases hterm 2 with h2 | h2 | h2 <;> omega
+  · intro hgap
+    refine ⟨a 0, a 1 - a 0, ?_, ?_⟩
+    · rw [ENat.card_congr (Equiv.ofInjective _ ha.injective).symm,
+        ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+      rfl
+    · ext x
+      change (∃ i, a i = x) ↔ ∃ n : ℕ, ∃ (_ : (n : ℕ∞) < 3),
+        a 0 + n • (a 1 - a 0) = x
+      constructor
+      · rintro ⟨i, rfl⟩
+        fin_cases i
+        · exact ⟨0, by norm_num, by simp⟩
+        · exact ⟨1, by norm_num, by simp⟩
+        · refine ⟨2, by norm_num, ?_⟩
+          change a 0 + 2 • (a 1 - a 0) = a 2
+          rw [two_nsmul]
+          omega
+      · rintro ⟨n, hn, rfl⟩
+        have hn' : n < 3 := by exact_mod_cast hn
+        interval_cases n
+        · exact ⟨0, by simp⟩
+        · exact ⟨1, by simp⟩
+        · exact ⟨2, by simp only [two_nsmul]; omega⟩
+
 /-- **List arithmetic progressions with given start and difference.** Let $M$ be an additive
 commutative monoid, $l \in \mathbb{N}$ and $a, d \in M$. A list $s$ of elements of $M$ is an
 arithmetic progression of length $l$ starting from $a$ with difference $d$, in either direction,

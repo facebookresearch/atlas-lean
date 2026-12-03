@@ -189,12 +189,32 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
     (hw'.symm.trans hw)⟩
 
 -- Expansion of the first k pairs, from the most significant to the least significant.
-private def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
+/-- **The word expanded by an admissible path.** Concatenate the iterated images of the
+path's prefix words in descending order of depth. -/
+@[expose] public def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
   ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten
 
-private theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+/-- **Admissible expansion with one additional step.** Prepend the iterated image of the
+new highest-depth prefix word to the expansion of the preceding steps. -/
+public theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     dtWord η s (k + 1) = morphIterate η k (s k).1 ++ dtWord η s k := by
   simp [dtWord, List.range_succ, List.reverse_append]
+
+/-- **The top block of an admissible expansion.** For a path of depth `q + p`, reindex
+its first `p` steps by their position from the top, counting from zero. The prefix words
+at depths `q + p - 1 - i` receive `p - 1 - i` substitution steps within this block. -/
+public theorem dtWord_shift_eq_map {A : Type*} (η : A → List A) (s : ℕ → List A × A)
+    (q p : ℕ) :
+    dtWord η (fun j => s (q + j)) p =
+      ((List.range p).map fun i => morphIterate η (p - 1 - i) (s (q + p - 1 - i)).1).flatten := by
+  simp only [dtWord, List.range_eq_range', List.reverse_range', List.map_map,
+    Function.comp_def, Nat.zero_add]
+  simp only [← List.range_eq_range']
+  congr 1
+  apply List.map_congr_left
+  intro i hi
+  have hi' := List.mem_range.mp hi
+  rw [show q + (p - 1 - i) = q + p - 1 - i by omega]
 
 private theorem dtIterate_nil {A : Type*} (η : A → List A) (k : ℕ) :
     morphIterate η k [] = [] := by
@@ -202,7 +222,10 @@ private theorem dtIterate_nil {A : Type*} (η : A → List A) (k : ℕ) :
   | zero => exact morphIterate_zero η _
   | succ k ih => rw [morphIterate_succ, ih, morphExtend_nil]
 
-private theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A × A) (q p : ℕ) :
+/-- **Splitting an admissible expansion.** Expand the first `p` steps as a shifted path,
+apply `q` further substitutions to that word, then append the expansion of the last `q` steps. -/
+public theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A × A)
+    (q p : ℕ) :
     dtWord η s (q + p) = morphIterate η q (dtWord η (fun i => s (q + i)) p) ++ dtWord η s q := by
   induction p with
   | zero => simp [dtWord, dtIterate_nil]
@@ -217,7 +240,9 @@ private theorem dtWord_last_prefix {A : Type*} (η : A → List A)
     dtWord η s k ++ [(s 0).2] <+: morphIterate η k [a] := by
   simpa only [dtWord, Nat.sub_add_cancel hk] using hs.expansion_prefix η s (k - 1) a
 
-private theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+/-- **Length of an admissible expansion.** The length is the sum of the lengths of the
+iterated prefix words making up the expansion. -/
+public theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     (dtWord η s k).length = ∑ j ∈ Finset.range k, (morphIterate η j (s j).1).length := by
   induction k with
   | zero => simp [dtWord]
