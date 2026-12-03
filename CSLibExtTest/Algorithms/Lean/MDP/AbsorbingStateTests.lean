@@ -68,7 +68,8 @@ private meta def supDistQ (Q R : St → Ac → ℚ) : ℚ :=
 /-- Solves `A x = b` exactly by Gauss–Jordan elimination without pivoting. The matrices
 `I - γ P^π` solved here are strictly diagonally dominant by rows, so no pivot vanishes. -/
 private meta def solve (A : St → St → ℚ) (b : St → ℚ) : St → ℚ := Id.run do
-  let mut m : Array (Array ℚ) := Array.ofFn fun i : St => (Array.ofFn fun j : St => A i j).push (b i)
+  let mut m : Array (Array ℚ) :=
+    Array.ofFn fun i : St => (Array.ofFn fun j : St => A i j).push (b i)
   for c in [0:3] do
     let row := (m[c]!).map (· / (m[c]!)[c]!)
     m := m.set! c row

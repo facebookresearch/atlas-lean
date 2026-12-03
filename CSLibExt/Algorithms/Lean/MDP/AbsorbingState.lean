@@ -33,14 +33,15 @@ For a stochastic `M` with real rewards and `0 ≤ γ < 1`:
   (`abs_qValue_optimalValue_absorbing_sub_le`) and the optimal values
   (`abs_optimalValue_absorbing_sub_le`).
 
-`absorbing_state_lemma` states the first three facts together, as the source's Section 4.2 and
-Lemmas 8 and 9 state them, for deterministic stationary policies. The bound for a policy comes from
-the contraction of action values (`abs_qValue_sub_le`): the rewards of `M_{s,u}` and `M_{s,u'}`
-differ only at `s`, by `(1 - γ) * |u - u'|`, and their transition probabilities agree. The optimal
-bound follows the source's proof of Lemma 9: a policy greedy for the optimal value of `M_{s,u}`
-attains it (`policyValue_greedy`) and does no better than the optimal value of `M_{s,u'}`
-(`policyValue_le_optimalValue`), so the optimal action values differ by at most as much as that
-policy's.
+`absorbing_state_lemma` states together the policy values at `s`, the two identities of the
+second item and the bounds for the optimal and the policy action values, as the source's
+Section 4.2 and Lemmas 8 and 9 state them, for deterministic stationary policies. The bound for a
+policy comes from the contraction of action values (`abs_qValue_sub_le`): the rewards of `M_{s,u}`
+and `M_{s,u'}` differ only at `s`, by `(1 - γ) * |u - u'|`, and their transition probabilities
+agree. The optimal bound follows the source's proof of Lemma 9: a policy greedy for the optimal
+value of `M_{s,u}` attains it (`policyValue_greedy`) and does no better than the optimal value of
+`M_{s,u'}` (`policyValue_le_optimalValue`), so the optimal action values differ by at most as much
+as that policy's.
 -/
 
 @[expose] public section
