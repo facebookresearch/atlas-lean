@@ -147,7 +147,8 @@ lemma mem_endpoints {edges : Finset (Edge P Q Γ)} {final : Finset (Sum P Q)}
     rw [endpoints, Finset.mem_biUnion, eval_cons]
     simp only [mem_next, ih, asNFA, Set.mem_ofPred_eq]
 
-/-- Acceptance can be tested on the finite set of endpoints of the given stack word. -/
+/-- Acceptance holds exactly when reading the stack word from the configuration's control
+reaches at least one final state in the finite endpoint table. -/
 lemma accepts_iff_endpoints (A : StackAutomaton P Q Γ) (x : Configuration P Γ) :
     A.accepts x ↔ ∃ q ∈ endpoints A.edges (Sum.inl x.1) x.2, q ∈ A.final := by
   rw [StackAutomaton.accepts_iff]
@@ -463,7 +464,9 @@ private def go {cap : Nat} : (rs : List (Rule P Γ)) → (i : Nat) →
       (emit r.source r.pop r.target i r.push.reverse
         (by simpa only [List.length_reverse, slots] using hr) acc)
 
-/-- Compile an arbitrary list without deduplicating, in reverse emission order. -/
+/-- Normalize a list to rules pushing at most two symbols without changing the stack alphabet.
+Longer pushes are split using fresh controls indexed by `Fin (freshCount rs)`. The result is in
+reverse emission order and preserves duplicate input occurrences. -/
 def normalize (rs : List (Rule P Γ)) : List (Rule (Control P (freshCount rs)) Γ) :=
   go rs 0 (by simp) []
 
@@ -498,13 +501,6 @@ theorem normalize_length (rs : List (Rule P Γ)) :
 private def Good {cap : Nat} (r : Rule (Control P cap) Γ) : Prop :=
   r.push.length ≤ 2 ∧ (r.push = [] → ∃ p, r.target = .inl p)
 
-private theorem good_cons {cap : Nat} {r : Rule (Control P cap) Γ} {acc : Rules P Γ cap}
-    (hr : Good r) (ha : ∀ t ∈ acc, Good t) : ∀ t ∈ r :: acc, Good t := by
-  intro t ht
-  rcases List.mem_cons.mp ht with he | he
-  · subst t; exact hr
-  · exact ha t he
-
 private theorem tailAcc_good {cap : Nat} (q : P) (w : List Γ) (a : Γ) (i : Nat)
     (h : i + w.length ≤ cap) (acc : Rules P Γ cap) (ha : ∀ t ∈ acc, Good t) :
     ∀ t ∈ tailAcc q w a i h acc, Good t := by
@@ -513,19 +509,19 @@ private theorem tailAcc_good {cap : Nat} (q : P) (w : List Γ) (a : Γ) (i : Nat
   | cons b bs ih =>
     rw [tailAcc]
     apply ih
-    exact good_cons (by simp [Good, continuation]) ha
+    exact List.forall_mem_cons.mpr ⟨by simp [Good, continuation], ha⟩
 
 private theorem emit_good {cap : Nat} (p : P) (pop : Γ) (q : P) (i : Nat) (w : List Γ)
     (h : i + (w.length - 2) ≤ cap) (acc : Rules P Γ cap) (ha : ∀ t ∈ acc, Good t) :
     ∀ t ∈ emit p pop q i w h acc, Good t := by
   rcases w with _ | ⟨b, _ | ⟨a, bs⟩⟩
   · rw [emit]
-    exact good_cons ⟨by simp, fun _ ↦ ⟨q, rfl⟩⟩ ha
+    exact List.forall_mem_cons.mpr ⟨⟨by simp, fun _ ↦ ⟨q, rfl⟩⟩, ha⟩
   · rw [emit]
-    exact good_cons ⟨by simp, by simp⟩ ha
+    exact List.forall_mem_cons.mpr ⟨⟨by simp, by simp⟩, ha⟩
   · rw [emit]
     apply tailAcc_good
-    exact good_cons ⟨by simp, by simp⟩ ha
+    exact List.forall_mem_cons.mpr ⟨⟨by simp, by simp⟩, ha⟩
 
 private theorem go_good {cap : Nat} (rs : List (Rule P Γ)) (i : Nat)
     (h : i + freshCount rs ≤ cap) (acc : Rules P Γ cap) (ha : ∀ t ∈ acc, Good t) :
@@ -737,19 +733,6 @@ private theorem drop_cons_next {α : Type*} (xs : List α) (i : Nat)
   have he := congrArg (List.drop 1) h
   simpa [List.drop_drop, Nat.add_comm] using he
 
-private theorem drop_prefix {α : Type*} (pre post : List α) :
-    (pre ++ post).drop pre.length = post := by
-  induction pre with
-  | nil => rfl
-  | cons a as ih => exact ih
-
-private theorem all_cons {α : Type*} {f : α → Prop} {x : α} {xs : List α}
-    (h : f x) (hs : ∀ y ∈ xs, f y) : ∀ y ∈ x :: xs, f y := by
-  intro y hy
-  rcases List.mem_cons.mp hy with he | hey
-  · subst y; exact h
-  · exact hs y hey
-
 section Reflection
 
 variable [DecidableEq P] [DecidableEq Γ]
@@ -786,7 +769,7 @@ private theorem tailAcc_projects (rs : List (Rule P Γ)) (q : P) (w : List Γ) (
     rw [tailAcc]
     apply ih
     · exact drop_cons_next _ _ (by simpa [metaMore] using hg)
-    · exact all_cons (continuation_projects rs q a b bs i h rest hg) ha
+    · exact List.forall_mem_cons.mpr ⟨continuation_projects rs q a b bs i h rest hg, ha⟩
 
 private theorem emit_projects (rs : List (Rule P Γ)) (r : Rule P Γ) (hr : r ∈ rs)
     (i : Nat) (w : List Γ) (hw : w.reverse = r.push)
@@ -797,19 +780,19 @@ private theorem emit_projects (rs : List (Rule P Γ)) (r : Rule P Γ) (hr : r �
   have hR : r ∈ rs.toFinset := List.mem_toFinset.mpr hr
   rcases w with _ | ⟨b, _ | ⟨a, bs⟩⟩
   · rw [emit]
-    refine all_cons ?_ ha
+    refine List.forall_mem_cons.mpr ⟨?_, ha⟩
     intro z
     change Relation.ReflTransGen (Step rs.toFinset) (r.source, r.pop :: z) (r.target, z)
     simpa [← hw] using Relation.ReflTransGen.single (Step.rewrite r hR z)
   · rw [emit]
-    refine all_cons ?_ ha
+    refine List.forall_mem_cons.mpr ⟨?_, ha⟩
     intro z
     change Relation.ReflTransGen (Step rs.toFinset) (r.source, r.pop :: z) (r.target, b :: z)
     simpa [← hw] using Relation.ReflTransGen.single (Step.rewrite r hR z)
   · have hb : i + bs.length ≤ freshCount rs := by simp only [List.length_cons] at h; omega
     have hbs : (layout rs).drop i = metaMore r.target bs ++ rest := hg
     rw [emit]
-    refine tailAcc_projects rs r.target bs a i hb _ rest hbs (all_cons ?_ ha)
+    refine tailAcc_projects rs r.target bs a i hb _ rest hbs (List.forall_mem_cons.mpr ⟨?_, ha⟩)
     intro z
     change Relation.ReflTransGen (Step rs.toFinset) (r.source, r.pop :: z)
       (project rs (stage r.target i bs hb, a :: b :: z))
@@ -833,7 +816,7 @@ private theorem go_projects (rs todo : List (Rule P Γ)) (i : Nat)
         rw [hg]
         change (pre ++ layout todo).drop (slots r) = layout todo
         rw [← hpre]
-        exact drop_prefix _ _
+        exact List.drop_left
     rw [go]
     apply ih
     · exact hg'
@@ -1252,7 +1235,9 @@ lemma targets_original_of_least [Finite P] [Finite Q] (rs : List (Rule P Γ))
   intro s a t he
   exact hT (hleast C Finset.subset_union_left hC he)
 
-/-- Dense normalization, round saturation, and restriction recognize the original predecessors. -/
+/-- Dense normalization, round saturation, and restriction recognize exactly the pushdown
+predecessors under zero or more steps, provided the original automaton has no incoming edge at a
+control state. -/
 lemma restrict_saturate_lift_accepts_iff [Fintype P] [Fintype Q] [Fintype Γ] [DecidableEq Q]
     (rs : List (Rule P Γ)) {A : StackAutomaton P Q Γ} (hA : A.NoControlEntry)
     (x : Configuration P Γ) :

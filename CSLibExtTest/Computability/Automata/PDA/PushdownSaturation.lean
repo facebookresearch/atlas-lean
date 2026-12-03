@@ -140,4 +140,29 @@ example : (⟨(Indexed.saturateArbitraryEdges longRules longEdges).toFinset, lon
   · intro s a p h
     simp [longTarget] at h
 
+-- Use the finite-set lift and restriction directly, not the indexed list algorithm.
+private abbrev LiftedControl := DenseNormalForm.Control Control 1
+private def oldControl : Sum LiftedControl Auxiliary := .inl (.inl 2)
+private def freshControl : Sum LiftedControl Auxiliary := .inl (.inr 0)
+
+private def liftSource : StackAutomaton Control Auxiliary Symbol :=
+  ⟨targetAutomaton.edges, {Sum.inl 2, Sum.inr 1}⟩
+
+private def lifted : StackAutomaton LiftedControl Auxiliary Symbol :=
+  DenseNormalForm.liftAutomaton liftSource
+
+#guard decide (lifted.edges =
+  ({(oldControl, 2, Sum.inr 0), (Sum.inr 0, 3, Sum.inr 1)} :
+    Finset (Edge LiftedControl Auxiliary Symbol)))
+#guard decide (lifted.final = {oldControl, Sum.inr 1})
+
+private def extraFresh : StackAutomaton LiftedControl Auxiliary Symbol :=
+  ⟨insert (oldControl, 0, freshControl) (insert (freshControl, 1, Sum.inr 1) lifted.edges),
+    insert freshControl lifted.final⟩
+
+#guard decide ((DenseNormalForm.restrictAutomaton extraFresh).edges = liftSource.edges)
+#guard decide ((DenseNormalForm.restrictAutomaton extraFresh).final = liftSource.final)
+
+#guard decide ((Indexed.saturateEdges (sameLegRule :: popRule :: rlist) (elist ++ elist)).Nodup)
+
 end Cslib.Automata.PushdownSaturation

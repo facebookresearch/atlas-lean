@@ -894,8 +894,8 @@ private lemma runEdges_toFinset [Fintype Γ] (rules : List (Rule P Γ)) (A : Sta
     simpa [hEmpty, conclude] using (hD.agenda.seen_iff (conclude r z)).mp hc'
 
 /-- For rules pushing at most two symbols, the indexed worklist and round saturation
-return identical edge sets. Initial and final states are not part of the indexed computation,
-and the two input lists need not be duplicate-free. -/
+return identical edge sets when `base` enumerates exactly `A.edges`. Final states are not part of
+the indexed computation. The rule and edge lists may contain duplicate records. -/
 lemma saturateEdges_toFinset [Fintype Γ] (rules : List (Rule P Γ)) (A : StackAutomaton P Q Γ)
     (base : List (Edge P Q Γ)) (hbase : base.toFinset = A.edges)
     (short : ∀ r ∈ rules, r.push.length ≤ 2) :
@@ -911,8 +911,10 @@ lemma saturateEdges_nodup (rules : List (Rule P Γ)) (base : List (Edge P Q Γ))
   exact HashSet.distinct_toList.imp fun h he ↦ by simp [he] at h
 
 omit [DecidableEq P] [DecidableEq Q] [DecidableEq Γ] in
-/-- The returned table has at most one new edge per rule and automaton destination in
-addition to the original input records. This also bounds the number of agenda removals. -/
+/-- For rules pushing at most two symbols, the returned list has length at most the input
+edge-list length plus the number of rules times the number of automaton states. Each rule can
+contribute at most one edge per destination. Operationally the agenda removes each discovered edge
+once; the inequality states the bound on the returned list, not a runtime or space theorem. -/
 lemma saturateEdges_length_le [Finite Γ] (rules : List (Rule P Γ))
     (base : List (Edge P Q Γ)) (short : ∀ r ∈ rules, r.push.length ≤ 2) :
     (saturateEdges rules base).length ≤
@@ -948,8 +950,9 @@ lemma derivedOfferCount_le (rules : List (Rule P Γ)) (base : List (Edge P Q Γ)
     countLoop_le (valid_initial hb hc) hr hu hc Finset.univ (fun _ _ ↦ Finset.mem_univ _) _
 
 /-- The indexed edge algorithm, with the input final states retained, recognizes exactly the
-reflexive-transitive predecessors of the target configurations. Every rule must push at most two
-symbols, and the original automaton must have no edge into a control location. -/
+reflexive-transitive predecessors of the target configurations. The list `base` enumerates exactly
+`A.edges`, with duplicates allowed. Every rule must push at most two symbols, and the original
+automaton must have no edge into a control location. -/
 lemma saturateEdges_accepts_iff_preStar [Finite Γ] (rules : List (Rule P Γ))
     (A : StackAutomaton P Q Γ) (base : List (Edge P Q Γ)) (hbase : base.toFinset = A.edges)
     (short : ∀ r ∈ rules, r.push.length ≤ 2) (hA : A.NoControlEntry) (x : Configuration P Γ) :
@@ -1020,8 +1023,9 @@ private lemma runNormalized_toFinset [Fintype Γ] (rules : List (Rule P Γ))
   exact runEdges_toFinset rs B es hB (DenseNormalForm.normalize_short rules) _ _ hsub hn
 
 /-- The indexed algorithm for arbitrary finite rules recognizes exactly the original `preStar`
-language when its edge result is paired with the original final states. The input automaton
-must not have an edge into a control location. -/
+language when its edge result is paired with the original final states. The list `base` enumerates
+exactly `A.edges`, with duplicates allowed. The input automaton must not have an edge into a
+control location. -/
 lemma saturateArbitraryEdges_accepts_iff_preStar [Finite Γ] (rules : List (Rule P Γ))
     (A : StackAutomaton P Q Γ) (base : List (Edge P Q Γ)) (hb : base.toFinset = A.edges)
     (hA : A.NoControlEntry) (x : Configuration P Γ) :
