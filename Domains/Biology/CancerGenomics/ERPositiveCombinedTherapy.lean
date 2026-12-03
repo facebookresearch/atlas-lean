@@ -64,12 +64,12 @@ are positive, which contains a neighbourhood of `ℝ⁵₊` when `o`, `g`, `j_M`
 so it is Lipschitz on boxes there.
 Existence comes from the maximal solution of
 `MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact` for the field
-evaluated at the positive part of the state: on its interval each coordinate has a non-negative
+evaluated at the positive part of the state. On its interval each coordinate has a non-negative
 derivative wherever it is negative, so it stays non-negative
-(`MathlibExt.Biology.Epidemiology.SISVaccination.nonneg_of_hasDerivAt`), the solution then solves
-the model itself, and the total population `S = N + T + I + E + M` satisfies
-`S' ≤ (a₁ + a₂ d + r + p_M + χ) S + s + p (1 - k) + v_M`, as the transformation flux cancels.
-That keeps the solution in a compact set over each bounded time interval, so it is global.
+(`MathlibExt.Biology.Epidemiology.SISVaccination.nonneg_of_hasDerivAt`), and the solution solves
+the model itself. The total `S = N + T + I + E + M` then satisfies
+`S' ≤ (a₁ + a₂ d + r + p_M + χ) S + s + p (1 - k) + v_M`, as the transformation flux cancels, which
+keeps the solution in a compact set over each bounded time interval, so it is global.
 Uniqueness is `MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap`, with the field Lipschitz on a
 tube around the non-negative solution. The estrogen equation is linear, and its solution is
 `MathlibExt.Biology.Biophysics.CompartmentKinetics.amount`.
