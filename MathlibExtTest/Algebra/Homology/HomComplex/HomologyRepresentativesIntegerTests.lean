@@ -127,15 +127,15 @@ example : (DerivedCoyoneda.homSingleShiftIso Z V 1).hom.f 0
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
     (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
-  simpa only [zero_add, shifted_unshift, c] using!
-    DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
+  have h := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
+  simpa only [U, zero_add, shifted_unshift, c] using h
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
     (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) ≠ 0 := by
   have hc : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
       (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
-    simpa only [zero_add, shifted_unshift, c] using!
-      DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
+    have h := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
+    simpa only [U, zero_add, shifted_unshift, c] using h
   exact fun h => class_nonzero (hc.symm.trans h)
 
 private abbrev twice : U ⟶ U := (2 : ℤ) • 𝟙 U
@@ -154,7 +154,8 @@ private abbrev A : Cocycle U U 0 := Cocycle.ofHom twice
 private abbrev β : Cochain U B (-1) := -CochainComplex.mappingCone.inl twice
 
 private lemma sparse_cycle :
-    δ (-1) 0 β + A.val.comp (Cochain.ofHom (S.f : U ⟶ B)) (add_zero 0) = 0 := by
+    δ (-1) 0 β +
+      A.val.comp (Cochain.ofHom (F := U) (G := B) S.f) (add_zero 0) = 0 := by
   change δ (-1) 0 (-CochainComplex.mappingCone.inl twice) +
     (Cochain.ofHom twice).comp (Cochain.ofHom (CochainComplex.mappingCone.inr twice))
       (add_zero 0) = 0
@@ -163,7 +164,8 @@ private lemma sparse_cycle :
 
 -- The input is formed from the actual differential and cone inclusions.
 private abbrev Γ : Cocycle U (CochainComplex.mappingCone S.f) (-1) :=
-  CochainComplex.mappingCone.liftCocycle S.f A β (by omega) sparse_cycle
+  CochainComplex.mappingCone.liftCocycle (F := U) (G := B) (K := U)
+    S.f A β (by omega) sparse_cycle
 private abbrev T := CochainComplex.mappingCone.triangle S.f
 private abbrev P := CochainComplex.mappingCone.descShortComplex S
 private abbrev W : CochainComplex C ℤ := CochainComplex.mappingCone S.f
@@ -172,16 +174,19 @@ private lemma boundary_cocycle :
     (Γ.postcomp T.mor₃).rightUnshift 0 rfl = -A := by
   apply Cocycle.ext
   change ((Γ.postcomp (Cocycle.equivHomShift.symm
-      (-CochainComplex.mappingCone.fst S.f))).rightUnshift 0 rfl).val = (-A).val
+      (-CochainComplex.mappingCone.fst (F := U) (G := B) S.f))).rightUnshift 0 rfl).val =
+    (-A).val
   calc
-    _ = Γ.val.comp (-(CochainComplex.mappingCone.fst S.f).val) rfl := by
-      simpa only [neg_add_cancel, Cocycle.coe_neg] using!
-        Cocycle.postcomp_equivHomShift_rightUnshift Γ
-          (-CochainComplex.mappingCone.fst S.f)
+    _ = Γ.val.comp (-(CochainComplex.mappingCone.fst (F := U) (G := B) S.f).val) rfl := by
+      have h := Cocycle.postcomp_equivHomShift_rightUnshift
+        (K := U) (L := W) (M := U) (q := -1) Γ
+        (-CochainComplex.mappingCone.fst (F := U) (G := B) S.f)
+      simpa only [neg_add_cancel, Cocycle.coe_neg] using h
     _ = (-A).val := by
       rw [Cochain.comp_neg]
       exact congrArg Neg.neg
-        (CochainComplex.mappingCone.liftCochain_fst S.f A.val β (by omega))
+        (CochainComplex.mappingCone.liftCochain_fst (F := U) (G := B) (K := U)
+          S.f A.val β (by omega))
 
 private abbrev Γclass := originalCycleClassMap U W (-1) Γ
 private abbrev negativeClass := originalCycleClassMap U U 0 (-A)
@@ -197,7 +202,7 @@ private lemma shifted_boundary_class :
   have hu : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
       (originalCycleClassMap U (U⟦(1 : ℤ)⟧) (-1) (Γ.postcomp T.mor₃)) =
         negativeClass := by
-    simpa only [neg_add_cancel, boundary_cocycle, negativeClass] using! hs
+    simpa only [U, neg_add_cancel, boundary_cocycle, negativeClass] using hs
   exact (congrArg (fun x =>
     (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom x) hp).trans hu
 
@@ -263,8 +268,7 @@ private abbrev fB : Z ⟶ B.X (-1) :=
 private abbrev fA : Z ⟶ U.X 0 := (-2 : ℤ) • e₀.inv
 
 private lemma fD_cycle : fD ≫ (U⟦(1 : ℤ)⟧).d (-1) 0 = 0 := by
-  change e₀.inv ≫ (-U.d 0 1) = 0
-  rw [dU, neg_zero, comp_zero]
+  rw [CochainComplex.shiftFunctor_obj_d', dU, smul_zero, comp_zero]
 
 private lemma fB_projection : fB ≫ S.g.f (-1) = fD := by
   change (e₀.inv ≫ (-((CochainComplex.mappingCone.inl twice).v 0 (-1) rfl))) ≫
@@ -285,22 +289,27 @@ private lemma fA_boundary : fA ≫ S.f.f 0 = fB ≫ B.d (-1) 0 := by
   simp
 
 private lemma cone_projection : fCone ≫ P.f (-1) = fD := by
-  have hp : P.f (-1) = (CochainComplex.mappingCone.snd S.f).v (-1) (-1)
-      (add_zero (-1)) ≫ S.g.f (-1) := by
-    simpa only [P, CochainComplex.mappingCone.descShortComplex, Cochain.zero_v,
-      comp_zero, zero_add] using
-      CochainComplex.mappingCone.desc_f S.f 0 S.g
+  let p : W.X (-1) ⟶ (U⟦(1 : ℤ)⟧).X (-1) := P.f (-1)
+  let r : B.X (-1) ⟶ (U⟦(1 : ℤ)⟧).X (-1) := S.g.f (-1)
+  let s : W.X (-1) ⟶ B.X (-1) :=
+    (CochainComplex.mappingCone.snd (F := U) (G := B) S.f).v (-1) (-1) (add_zero (-1))
+  have hp : p = s ≫ r := by
+    simpa only [p, s, r, P, CochainComplex.mappingCone.descShortComplex,
+      Cochain.zero_v, comp_zero, zero_add] using
+      CochainComplex.mappingCone.desc_f (F := U) (G := B) (K := U⟦(1 : ℤ)⟧) S.f 0 S.g
         (by rw [δ_zero, S.zero, Cochain.ofHom_zero]) (-1) 0 rfl
-  have hs := CochainComplex.mappingCone.liftCochain_v_snd_v
-    S.f A.val β (by omega) 0 (-1) rfl
+  have hs : Γ.val.v 0 (-1) rfl ≫ s = β.v 0 (-1) rfl :=
+    CochainComplex.mappingCone.liftCochain_v_snd_v
+      (F := U) (G := B) (K := U) S.f A.val β (by omega) 0 (-1) rfl
+  change fCone ≫ p = fD
   calc
-    fCone ≫ P.f (-1) = e₀.inv ≫
-        ((Γ.val.v 0 (-1) rfl ≫ (CochainComplex.mappingCone.snd S.f).v (-1) (-1)
-          (add_zero (-1))) ≫ S.g.f (-1)) := by rw [hp]; simp only [fCone, Category.assoc]
-    _ = e₀.inv ≫ β.v 0 (-1) rfl ≫ S.g.f (-1) := by
-      exact congrArg (fun f => e₀.inv ≫ f ≫ S.g.f (-1)) hs
+    _ = e₀.inv ≫ ((Γ.val.v 0 (-1) rfl ≫ s) ≫ r) := by
+      rw [hp]
+      simp only [fCone, Category.assoc]
+    _ = e₀.inv ≫ β.v 0 (-1) rfl ≫ r :=
+      congrArg (fun f : U.X 0 ⟶ B.X (-1) => e₀.inv ≫ f ≫ r) hs
     _ = fD := by
-      simpa only [fB, β, Cochain.neg_v, Category.assoc] using! fB_projection
+      simpa only [fB, β, r, Cochain.neg_v, Category.assoc] using fB_projection
 
 private abbrev coneClassMap : Z ⟶ W.homology (-1) :=
   (W.sc (-1)).liftCycles fCone (cycle_sc W (-1) fCone fCone_cycle) ≫ W.homologyπ (-1)
@@ -314,17 +323,22 @@ private abbrev decode : U.homology 0 ⟶ Z :=
 
 private lemma projected_unit :
     coneClassMap ≫ HomologicalComplex.homologyMap P (-1) = unitClassMap := by
+  let π : W.X (-1) ⟶ ((U⟦(1 : ℤ)⟧).sc (-1)).X₂ := P.f (-1)
+  let k : Z ⟶ ((U⟦(1 : ℤ)⟧).sc (-1)).X₂ := fCone ≫ π
+  have hk : k = fD := cone_projection
+  have hw : k ≫ ((U⟦(1 : ℤ)⟧).sc (-1)).g = 0 :=
+    (congrArg (fun a => a ≫ ((U⟦(1 : ℤ)⟧).sc (-1)).g) hk).trans
+      (cycle_sc _ (-1) fD fD_cycle)
   have h := ShortComplex.liftCycles_homologyMap
     ((HomologicalComplex.shortComplexFunctor C (.up ℤ) (-1)).map P) fCone
     (cycle_sc W (-1) fCone fCone_cycle)
   change coneClassMap ≫ HomologicalComplex.homologyMap P (-1) =
     ((U⟦(1 : ℤ)⟧).sc (-1)).liftCycles (fCone ≫ P.f (-1)) _ ≫
       (U⟦(1 : ℤ)⟧).homologyπ (-1) at h
-  have hl : ((U⟦(1 : ℤ)⟧).sc (-1)).liftCycles (fCone ≫ P.f (-1))
-      (by rw [cone_projection]; exact cycle_sc _ (-1) fD fD_cycle) =
+  have hl : ((U⟦(1 : ℤ)⟧).sc (-1)).liftCycles k hw =
         ((U⟦(1 : ℤ)⟧).sc (-1)).liftCycles fD (cycle_sc _ (-1) fD fD_cycle) := by
     apply (cancel_mono ((U⟦(1 : ℤ)⟧).sc (-1)).iCycles).mp
-    simpa only [ShortComplex.liftCycles_i] using! cone_projection
+    simpa only [ShortComplex.liftCycles_i] using hk
   exact h.trans (congrArg (fun a => a ≫ (U⟦(1 : ℤ)⟧).homologyπ (-1)) hl)
 
 private lemma rel_neg_one_zero : (ComplexShape.up ℤ).Rel (-1) 0 :=
@@ -378,27 +392,26 @@ private lemma decoded_native_boundary :
 
 example : (coneClassMap ≫ HomologicalComplex.homologyMap P (-1) ≫
     hS.δ (-1) 0 rel_neg_one_zero ≫ decode).hom (1 : ℤ) = -2 := by
-  have h := ConcreteCategory.congr_hom decoded_cone_boundary (1 : ℤ)
-  change _ = (-2 : ℤ) • (1 : ℤ) at h
-  norm_num at h
-  exact h
+  exact (ConcreteCategory.congr_hom decoded_cone_boundary (1 : ℤ)).trans
+    (by change (-2 : ℤ) • (1 : ℤ) = -2; norm_num)
 
 example : (coneClassMap ≫ HomologicalComplex.homologyMap T.mor₃ (-1) ≫
     (CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by omega)).hom.app U ≫ decode).hom
       (1 : ℤ) = -2 := by
-  have h := ConcreteCategory.congr_hom decoded_native_boundary (1 : ℤ)
-  change _ = (-2 : ℤ) • (1 : ℤ) at h
-  norm_num at h
-  exact h
+  exact (ConcreteCategory.congr_hom decoded_native_boundary (1 : ℤ)).trans
+    (by change (-2 : ℤ) • (1 : ℤ) = -2; norm_num)
 
 example : (coneClassMap ≫ HomologicalComplex.homologyMap T.mor₃ (-1) ≫
     (CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by omega)).hom.app U ≫ decode).hom
       (1 : ℤ) ≠ (2 : ℤ) := by
-  have h := ConcreteCategory.congr_hom decoded_native_boundary (1 : ℤ)
-  change _ = (-2 : ℤ) • (1 : ℤ) at h
-  norm_num at h
-  rw [h]
-  norm_num
+  intro h
+  have hz : (coneClassMap ≫ HomologicalComplex.homologyMap T.mor₃ (-1) ≫
+      (CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by omega)).hom.app U ≫ decode).hom
+        (1 : ℤ) = -2 :=
+    (ConcreteCategory.congr_hom decoded_native_boundary (1 : ℤ)).trans
+      (by change (-2 : ℤ) • (1 : ℤ) = -2; norm_num)
+  have hn : (-2 : ℤ) = 2 := hz.symm.trans h
+  norm_num at hn
 
 private abbrev F : C ⥤ AddCommGrpCat := forget₂ C AddCommGrpCat
 
@@ -453,8 +466,9 @@ private lemma forward_cochains : fMultiple ≫ θ.hom.f (-1) = gammaMultiple ≫
   change (Cochain.fromSingleEquiv (zero_add (-1))).symm (n • fCone) = n • Γ.val
   rw [map_zsmul]
   congr 1
-  simpa only [fCone, Cochain.fromSingleEquiv_apply] using
-    Cochain.fromSingleMk_fromSingleEquiv (zero_add (-1)) Γ.val
+  have hs := (Cochain.fromSingleEquiv (X := Z) (K := W)
+    (p := 0) (q := -1) (n := -1) (zero_add (-1))).symm_apply_apply Γ.val
+  simpa only [U, W, fCone, e₀, Cochain.fromSingleEquiv_apply] using hs
 
 private lemma forward_class : HomologicalComplex.homologyMap θ.hom (-1) mappedInput = Γclass := by
   let R := HCone.sc (-1)
@@ -477,7 +491,16 @@ private lemma forward_class : HomologicalComplex.homologyMap θ.hom (-1) mappedI
     simpa only [R, cochainForget, Category.assoc] using!
       h.trans (congrArg (fun f => f ≫ HCone.homologyπ (-1)) hl)
   have hx := ConcreteCategory.congr_hom hclass (1 : ℤ)
-  simpa only [AddCommGrpCat.comp_apply, gammaMultiple, one_zsmul] using hx
+  calc
+    _ = (mappedClassMap ≫ HomologicalComplex.homologyMap θ.hom (-1)) (1 : ℤ) :=
+      (ConcreteCategory.comp_apply mappedClassMap
+        (HomologicalComplex.homologyMap θ.hom (-1)) (1 : ℤ)).symm
+    _ = (gammaMultiple ≫ originalCycleClassMap U W (-1)) (1 : ℤ) := hx
+    _ = originalCycleClassMap U W (-1) (gammaMultiple (1 : ℤ)) :=
+      ConcreteCategory.comp_apply gammaMultiple (originalCycleClassMap U W (-1)) (1 : ℤ)
+    _ = Γclass := by
+      change originalCycleClassMap U W (-1) ((1 : ℤ) • Γ) = _
+      rw [one_zsmul]
 
 example : homologyShiftedHomEquiv U U 0
     (HomologicalComplex.homologyMap (DerivedCoyoneda.mappedComplexIsoHomSingle Z U).hom 0
