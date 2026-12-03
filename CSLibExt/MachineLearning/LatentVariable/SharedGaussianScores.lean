@@ -53,19 +53,24 @@ def columnLaw : Measure (EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d
 
 instance : IsProbabilityMeasure m.columnLaw := by unfold columnLaw; infer_instance
 
-/-- The same first component supplies the score for every feature of this column (equation 6). -/
+/-- Given a score `z` and noise `ε`, the stacked observation is `x = Wz + ε`. Every
+feature uses the same vector `z`; the assignment of rows to views does not change this map. -/
 def observe (u : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) := toEuclideanLin m.W u.1 + u.2
 
-/-- All views use the very same latent vector. Only the rows of the loadings and noise change. -/
+/-- For a feature row `i` in view `t`, the observed coordinate is
+`xᵢ = ∑ₖ Wᵢₖ zₖ + εᵢ`. The sum uses the latent vector of this observation, not a separate
+vector for each view. -/
 theorem observe_view (t : Fin T) (i : {i // m.view i = t})
     (u : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) :
     m.observe u i = (∑ k, m.W i k * u.1 k) + u.2 i := rfl
 
-/-- The stacked covariance, including its between-view blocks. -/
+/-- The stacked feature covariance is `Σ = WWᵀ + diag(ψ)`: the loadings contribute
+`WWᵀ` across all feature rows, and the independent noise adds `ψᵢ > 0` to diagonal entry `i`. -/
 def covariance : Matrix (Fin d) (Fin d) ℝ := m.W * m.Wᵀ + diagonal m.ψ
 
-/-- For distinct views there is no noise term in the cross-covariance. -/
+/-- For features `i` and `j` in distinct views, `Σᵢⱼ = ∑ₖ Wᵢₖ Wⱼₖ`, the dot
+product of their loading rows. There is no diagonal noise contribution; the sum may vanish. -/
 theorem covariance_cross {i j : Fin d} (h : m.view i ≠ m.view j) :
     m.covariance i j = ∑ k, m.W i k * m.W j k := by
   have hij : i ≠ j := fun e => h (congrArg m.view e)
@@ -94,14 +99,17 @@ private theorem noise_hasLaw :
     HasLaw Prod.snd (multivariateGaussian 0 (diagonal m.ψ)) m.columnLaw :=
   measurePreserving_snd.hasLaw
 
-/-- The stacked observation has the marginal Gaussian law of factor analysis. -/
+/-- With independent `z ∼ N(0,I)` and `ε ∼ N(0,diag(ψ))`, the observed column
+`Wz + ε` has law `N(0,Σ)`, where `Σ = WWᵀ + diag(ψ)`. All `ψᵢ` are positive, but no
+full-rank hypothesis on `W` is needed. -/
 theorem map_observe : m.columnLaw.map m.observe = multivariateGaussian 0 m.covariance := by
   unfold observe covariance
   simpa only [add_zero] using
     ProbabilisticPCA.factorAnalysis_map_eq (fun i => (m.positive i).le) m.score_hasLaw
       m.noise_hasLaw m.scoreNoise_indep m.W 0
 
-/-- An array of `n` matched columns is sampled independently, not view by view. -/
+/-- The product law of `n` independent latent/noise pairs before forming the
+observations. In each pair, `zⱼ ∼ N(0,I)` is independent of `εⱼ ∼ N(0,diag(ψ))`. -/
 def sampleLaw (n : ℕ) := Measure.pi (fun _ : Fin n => m.columnLaw)
 
 instance (n : ℕ) : IsProbabilityMeasure (m.sampleLaw n) := by unfold sampleLaw; infer_instance
@@ -111,19 +119,26 @@ theorem independent_columns (n : ℕ) :
     iIndepFun (fun j u => m.observe (u j)) (m.sampleLaw n) :=
   iIndepFun_pi (fun _ => m.measurable_observe.aemeasurable)
 
-/-- The observed data law is a product of stacked Gaussian laws, not a product over views. -/
+/-- Mapping each of `n` independent pairs to `xⱼ = Wzⱼ + εⱼ` gives the product
+over **columns** of `N(0,Σ)`, where `Σ = WWᵀ + diag(ψ)`. This does not assert independence
+or dependence between views of one column. For two one-feature views, `W = I₂` and unit noise
+variances give `Σ = 2I₂`, so the two observed coordinates are independent in that case. -/
 theorem map_samples (n : ℕ) :
     (m.sampleLaw n).map (fun u j => m.observe (u j)) =
       Measure.pi (fun _ : Fin n => multivariateGaussian 0 m.covariance) := by
   rw [sampleLaw, Measure.pi_map_pi (fun _ => m.measurable_observe.aemeasurable)]
   simp only [m.map_observe]
 
-/-- The posterior mean at fixed parameters, or a plug-in score when these are fitted values.
-No likelihood maximization or clustering is part of this map. -/
+/-- For a stacked observation `x` at fixed parameters, the score is `Ax`, where
+`Σ = WWᵀ + diag(ψ)` and `A = WᵀΣ⁻¹`. Positive noise variances make `Σ` invertible. Using
+estimates for `W` and `ψ` gives a plug-in score; this map does not fit parameters or labels. -/
 def score (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin q) :=
   toEuclideanLin (m.Wᵀ * m.covariance⁻¹) x
 
-/-- Conditional law of the shared latent score given all views of one observation. -/
+/-- Let `Σ = WWᵀ + diag(ψ)` and `A = WᵀΣ⁻¹`. In the model `x = Wz + ε` with
+independent standard Gaussian `z` and Gaussian noise `ε ∼ N(0,diag(ψ))`, all `ψᵢ > 0`, the
+conditional law of `z` given the entire column `x` is `N(Ax, I − AW)` for almost every `x`
+under its observed law. -/
 theorem conditional_law : ∀ᵐ x ∂m.columnLaw.map m.observe,
     condDistrib Prod.fst m.observe m.columnLaw x = multivariateGaussian (m.score x)
       (1 - m.Wᵀ * m.covariance⁻¹ * m.W) := by
@@ -136,7 +151,9 @@ theorem conditional_law : ∀ᵐ x ∂m.columnLaw.map m.observe,
   unfold observe score covariance
   simpa only [Matrix.one_mul, Matrix.mul_one, map_zero, sub_zero, zero_add] using h
 
-/-- Equation 12 for one column as an actual conditional expectation (up to almost sure equality). -/
+/-- For one column `x = Wz + ε` drawn from the shared Gaussian model,
+`E[z | x] = WᵀΣ⁻¹x` almost surely under the latent/noise law, with
+`Σ = WWᵀ + diag(ψ)` and `ψᵢ > 0`. Conditioning is on all observed features of that column. -/
 theorem condExp_score :
     m.columnLaw[Prod.fst | MeasurableSpace.comap m.observe inferInstance] =ᵐ[m.columnLaw]
       fun u => m.score (m.observe u) := by
@@ -162,11 +179,15 @@ theorem independent_view_noise : iIndepFun
   rw [covariance_map_fun (by fun_prop) (by fun_prop) measurable_snd.aemeasurable] at he
   exact he.trans (diagonal_apply_ne _ hij)
 
-/-- Plug-in E-step on a data matrix: the parameter record may now contain estimates. -/
+/-- For a stacked data matrix `X` with `n` columns, the fitted score matrix is
+`M = AX`, where `A = WᵀΣ⁻¹` and `Σ = WWᵀ + diag(ψ)`. Fitted parameter values may be
+substituted here; the multiplication does not estimate them. -/
 def fittedScores {n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ) : Matrix (Fin q) (Fin n) ℝ :=
   (m.Wᵀ * m.covariance⁻¹) * X
 
-/-- Each fitted column uses all rows of the corresponding matched observation. -/
+/-- Column `j` of the fitted matrix `M = AX` is `A X[:,j]`, the score of
+column `j` using all its features. Here `A = Wᵀ(WWᵀ + diag(ψ))⁻¹` uses the same model
+parameters for each observation. -/
 theorem fittedScores_col {n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ) (j : Fin n) :
     WithLp.toLp 2 ((m.fittedScores X).col j) = m.score (WithLp.toLp 2 (X.col j)) := rfl
 
@@ -182,9 +203,16 @@ theorem exists_clustering {n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ)
   obtain ⟨a, c, ha, hc, h⟩ := KMeans.exists_run z (Nat.zero_lt_succ q) a₀ c₀
   exact ⟨a, c, ha, hc, h, h.antitone⟩
 
-/-- Penalized complete-data log likelihood, up to constants independent of the parameters
-(equations 9–11). `λ = 0` gives the unpenalized criterion. This scores a proposed parameter
-and latent array; it does not assert that an EM iterate is an optimizer. -/
+/-- Penalized complete-data log likelihood, up to constants independent of
+the parameters. For `n` columns, residuals `E = X − WZ`, positive variances `ψᵢ`, and `λ ≥ 0`,
+its value is
+
+`−½ [n ∑ᵢ log ψᵢ + ∑ⱼ (∑ᵢ Eᵢⱼ²/ψᵢ + ∑ₖ Zₖⱼ²)] − λ ∑ᵢₖ |Wᵢₖ|`.
+
+The penalty is subtracted once for the whole array. Setting `λ = 0` removes it.
+
+Source: R. Shen, A. B. Olshen and M. Ladanyi, Bioinformatics 25 (2009), §§2.3–2.4,
+equations (9)–(11), <https://doi.org/10.1093/bioinformatics/btp543>. -/
 def completeCriterion {n : ℕ} (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ)
     (Z : Matrix (Fin q) (Fin n) ℝ) : ℝ :=
   let E := X - m.W * Z
@@ -192,7 +220,9 @@ def completeCriterion {n : ℕ} (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ)
     (∑ j, ((∑ i, (E i j) ^ 2 / m.ψ i) + ∑ k, (Z k j) ^ 2))) -
     (lam : ℝ) * (∑ i, ∑ k, abs (m.W i k))
 
-/-- Evaluating the score on `Σv` cancels the inverse even for rank-deficient loadings. -/
+/-- For every feature vector `v`, `score(Σv) = Wᵀv`: in the score map
+`x ↦ WᵀΣ⁻¹x`, the inverse cancels `Σ = WWᵀ + diag(ψ)` since `ψᵢ > 0`. The loading matrix
+need not have full rank. -/
 theorem score_covariance_mulVec (v : Fin d → ℝ) :
     m.score (WithLp.toLp 2 (m.covariance *ᵥ v)) = WithLp.toLp 2 (m.Wᵀ *ᵥ v) := by
   change WithLp.toLp 2 ((m.Wᵀ * m.covariance⁻¹) *ᵥ (m.covariance *ᵥ v)) = _
@@ -335,8 +365,9 @@ def IsMStep {n : ℕ} (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ) (next : Mo
     {p | p.view = m.view ∧ ∀ k, ‖WithLp.toLp 2 (p.W.col k)‖ = 1} next ∧
     next.view = m.view ∧ ∀ k, ‖WithLp.toLp 2 (next.W.col k)‖ = 1
 
-/-- The expected sum of score outer products used in the M-step: add one conditional covariance
-per independent column, not just one for the entire array. -/
+/-- The expected latent scatter for `n` matched columns is `S = nV + MMᵀ`,
+where `Σ = WWᵀ + diag(ψ)`, `A = WᵀΣ⁻¹`, `V = I − AW`, and `M = AX`. A single column
+with posterior mean `mⱼ` contributes `V + mⱼ mⱼᵀ`. The sum is not divided by `n`. -/
 def scoreScatter {n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ) : Matrix (Fin q) (Fin q) ℝ :=
   (n : ℝ) • (1 - m.Wᵀ * m.covariance⁻¹ * m.W) + m.fittedScores X * (m.fittedScores X)ᵀ
 
@@ -348,9 +379,11 @@ theorem scoreScatter_apply {n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ) (k l : Fin
   simp [scoreScatter, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, transpose_apply,
     Finset.sum_add_distrib, mul_sub]
 
-/-- Conditional expectation of a full latent scatter entry given the entire observed array.
-One column contributes one posterior covariance. In `ZZᵀ` these contributions are summed,
-so the covariance term occurs `n` times, including zero times for an empty array. -/
+/-- Under independent Gaussian column draws, conditioning on the
+**entire** observed array `X` gives `E[ZZᵀ | X] = nV + MMᵀ` entrywise almost surely. Here
+`Σ = WWᵀ + diag(ψ)`, `A = WᵀΣ⁻¹`, `V = I − AW`, and `M = AX`, with fixed parameters and
+positive noise variances. The posterior covariance occurs once per column, including zero
+times for an empty array. -/
 theorem condExp_scatter_given_array {n : ℕ} (k l : Fin q) :
     let A := fun (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) i =>
       m.observe (u i)
@@ -385,10 +418,17 @@ theorem condExp_scatter_given_array {n : ℕ} (k l : Fin q) :
   simp only [Finset.sum_apply]
   exact Finset.sum_congr rfl fun j _ => hu j
 
-/-- One sparse update as presented in §2.4, equations 13–14. Use the *current* loadings for
-the noise update and the regression proposal for entrywise soft thresholding. Return no fit
-for empty data, a singular score scatter, a nonpositive updated variance, or a thresholded
-loading column that cannot be normalized. No equivalence to an exact M-step is asserted. -/
+/-- One sparse update for stacked data `X`, current loadings `W`, positive variances
+`ψᵢ`, and threshold `λ ≥ 0`. Form `A = Wᵀ(WWᵀ + diag(ψ))⁻¹`, `M = AX`, and
+`S = n(I − AW) + MMᵀ`. The new variances are the diagonal entries of `(XXᵀ − WMXᵀ)/n`,
+using the **current** `W`. Soft-threshold each entry `b` of `B = XMᵀS⁻¹` to
+`sign(b) max(|b| − λ, 0)`, then normalize each resulting column to unit Euclidean norm.
+
+Return `none` for empty data, singular `S`, a nonpositive updated variance, or a zero
+thresholded column. The proposed update is not asserted to maximize the EM objective.
+
+Source: R. Shen, A. B. Olshen and M. Ladanyi, Bioinformatics 25 (2009), §2.4,
+equations (13)–(14), <https://doi.org/10.1093/bioinformatics/btp543>. -/
 def sparseStep {n : ℕ} (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ) : Option (Model T d q) := by
   classical
   let Z := m.fittedScores X

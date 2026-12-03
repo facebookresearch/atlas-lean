@@ -23,14 +23,14 @@ namespace Cslib.MachineLearning.LatentVariable
 
 open MeasureTheory SharedGaussianScores
 
-/-- **iCluster joint latent-variable model.** For `q + 1` groups and `n` matched observations,
-return the joint law of the `q × n` latent matrix and the view-specific observed matrices.
-Feature rows in each view may differ in number, but column `j` uses one common standard Gaussian
-vector in every view. Its loading matrix and positive diagonal noise variances are the rows
-assigned to that view; noise is independent across views and independent of the latent score.
-Columns are independent. There is no intercept, and the labels are not part of this law.
+/-- **iCluster joint latent-variable model.** For `q + 1` proposed groups and `n` matched
+observations, draw independent column pairs `(zⱼ, εⱼ)`. In each pair the standard Gaussian
+score `zⱼ` and centered Gaussian noise `εⱼ` with covariance `diag(ψ)` are independent,
+with each `ψᵢ > 0`. Set `xⱼ = W zⱼ + εⱼ`. The law returns the latent matrix with columns
+`zⱼ` together with each view's rows of the observed matrix with columns `xⱼ`. A column uses
+one score across all views; views can have different row counts. Labels are not part of the law.
 
-Source: R. Shen, A. B. Olshen and M. Ladanyi, Bioinformatics 25 (2009), 2906–2912, §§2.2–2.4,
+Source: R. Shen, A. B. Olshen and M. Ladanyi, Bioinformatics 25 (2009), §§2.2–2.4,
 equation (6), <https://doi.org/10.1093/bioinformatics/btp543>. -/
 def iClusterModel {T d q : ℕ} (m : Model T d q) (n : ℕ) :
     Measure (Matrix (Fin q) (Fin n) ℝ × ((t : Fin T) → Matrix {i // m.view i = t} (Fin n) ℝ)) :=
