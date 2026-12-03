@@ -24,8 +24,9 @@ import Mathlib.Tactic.Ring
 Shih and Parthasarathy (2012, §4.2) store the top-$k$ shortest simple paths from a source $s$ to
 every other vertex of a directed graph with nonnegative edge lengths in a *pseudo tree*: the
 shortest-path tree, into which the 2nd to $k$-th shortest paths are merged along their longest
-common prefixes. A tree node whose root-to-node path (its *tree-path*) is a top-$k$ path to its
-graph vertex is a *path node*; the other tree nodes, except the root, are *dummy nodes*.
+common prefixes. The tree nodes other than the root are classified by their root-to-node path (their
+*tree-path*): such a node is a *path node* if its tree-path is a top-$k$ path to its graph vertex,
+and a *dummy node* otherwise. The root is neither a path node nor a dummy node.
 
 Paths are lists of vertices, and the pseudo tree is a trie: a finite set of vertex lists that
 contains the root path `[s]` and the nonempty prefixes of every top-$k$ path, so that its tree
