@@ -83,7 +83,7 @@ theorem pseudoTree_dummy_structure_and_size {V : Type*} [Fintype V] [DecidableEq
       (∀ u v, G'.Adj u v → 0 ≤ d' u v) ∧ (∀ a, Set.InjOn (pathLength d') (simplePaths G' s' a)) ∧
       c * (Fintype.card W : ℝ) ^ 2 * k ≤ (pseudoTree G' d' s' k).card) ∧
     ((∀ p ∈ pseudoTree G d s 1, ∀ b, p.getLast? = some b →
-        ∀ q ∈ simplePaths G s b, pathLength d p ≤ pathLength d q) ∧
+        IsSimplePath G s b p ∧ ∀ q ∈ simplePaths G s b, pathLength d p ≤ pathLength d q) ∧
       (∀ p ∈ pseudoTree G d s 1, ∀ p' ∈ pseudoTree G d s 1, p.getLast? = p'.getLast? → p = p') ∧
       (∀ b, (simplePaths G s b).Nonempty → ∃ p ∈ pseudoTree G d s 1, p.getLast? = some b) ∧
       ((∀ b, (simplePaths G s b).Nonempty) → (pseudoTree G d s 1).card = Fintype.card V)) := by

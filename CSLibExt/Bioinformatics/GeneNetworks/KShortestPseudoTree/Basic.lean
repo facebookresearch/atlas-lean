@@ -37,15 +37,20 @@ distinct lengths, these are the `k` shortest ones, or all of them if there are f
 
 ## Main results
 
-* `mem_mergePath_sdiff`: merging a path into a prefix-closed set of paths adds exactly its
-  prefixes that are longer than every prefix of it already present (its longest common prefix
-  with the tree is shared), and `pseudoTree_eq_foldl_mergePath` builds the pseudo tree from the
-  case `k = 1` by merging the other top-$k$ paths in any order.
-* `exists_prefix_mem_topPaths_of_isDummyNode`: the dummy-node structure (Theorem 1 of the source).
-* `ncard_isPathNode`, `card_pseudoTree_le`: exactly $(n-1)k$ path nodes and at most $n^2 k$ nodes
-  (Theorem 2 of the source).
-* `pseudoTree_one`: for `k = 1` the tree-paths are the shortest simple paths, one for each
-  reachable vertex.
+* `mem_mergePath_sdiff`: merging a path into a set of paths that is closed under nonempty
+  prefixes adds exactly its prefixes that are longer than every prefix of it already present (its
+  longest common prefix with the set is shared), and `pseudoTree_eq_foldl_mergePath` builds the
+  pseudo tree for `k ≥ 1` from the one for `k = 1` by merging the other top-$k$ paths in any order.
+* `exists_prefix_mem_topPaths_of_isDummyNode`: the dummy-node structure (Theorem 1 of the source),
+  with no assumption on the lengths.
+* `ncard_isPathNode`: when distinct simple paths to the same vertex have distinct lengths and every
+  vertex other than `s` has at least `k` simple paths from `s`, there are exactly $(n-1)k$ path
+  nodes (from the proof of Theorem 2 of the source).
+* `card_pseudoTree_le`: when distinct simple paths to the same vertex have distinct lengths and
+  `k ≥ 1`, there are at most $n^2 k$ nodes (Theorem 2 of the source).
+* `pseudoTree_one`: with nonnegative edge lengths and distinct lengths for distinct simple paths to
+  the same vertex, the tree-paths of the pseudo tree for `k = 1` are shortest simple paths, one for
+  each vertex reachable from `s`.
 
 ## References
 
@@ -206,7 +211,9 @@ are the simple paths from $s$ to $a$ that have fewer than $k$ simple paths from 
 strictly smaller length.
 
 Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
-regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2. -/
+regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, where the top-$k$
+paths are the $k$ shortest ones. The form by strictly shorter paths, which keeps ties, is ours; it
+agrees with the source's when distinct simple paths to $a$ have distinct lengths. -/
 noncomputable def topPaths (G : Digraph V) (d : V → V → ℝ) (s : V) (k : ℕ) (a : V) :
     Finset (List V) :=
   (simplePaths G s a).filter fun p => (shorterPaths G d s a p).card < k
@@ -268,13 +275,13 @@ theorem mem_topPaths_of_pathLength_le {p r : List V} (hr : r ∈ simplePaths G s
   rw [mem_topPaths] at hp ⊢
   exact ⟨hr, (Finset.card_le_card (shorterPaths_subset h)).trans_lt hp.2⟩
 
-theorem self_not_mem_shorterPaths (p : List V) : p ∉ shorterPaths G d s a p := by
+theorem self_notMem_shorterPaths (p : List V) : p ∉ shorterPaths G d s a p := by
   simp [mem_shorterPaths]
 
 theorem card_shorterPaths_lt {p : List V} (hp : p ∈ simplePaths G s a) :
     (shorterPaths G d s a p).card < (simplePaths G s a).card := by
   refine Finset.card_lt_card ⟨fun q hq => (mem_shorterPaths.mp hq).1, fun h => ?_⟩
-  exact self_not_mem_shorterPaths p (h hp)
+  exact self_notMem_shorterPaths p (h hp)
 
 -- When distinct simple paths to `a` have distinct lengths, the number of top-`k` paths to `a` is
 -- `k`, or the number of simple paths to `a` if there are fewer.
@@ -286,7 +293,7 @@ theorem card_topPaths (hinj : Set.InjOn (pathLength d) (simplePaths G s a)) :
   have hlt : ∀ p ∈ S, ∀ q ∈ S, pathLength d p < pathLength d q → rank p < rank q := by
     intro p hp q hq h
     refine Finset.card_lt_card ⟨shorterPaths_subset h.le, fun hsub => ?_⟩
-    exact self_not_mem_shorterPaths p (hsub (mem_shorterPaths.mpr ⟨hp, h⟩))
+    exact self_notMem_shorterPaths p (hsub (mem_shorterPaths.mpr ⟨hp, h⟩))
   have hinjr : Set.InjOn rank S := by
     intro p hp q hq h
     by_contra hne
@@ -334,12 +341,12 @@ end TopPaths
 
 variable [DecidableEq V]
 
-/-- **Pseudo tree of single-source k-shortest simple paths.** Let $G$ be a digraph on a finite
-vertex type, $d$ a length on ordered pairs of vertices, $s$ a source vertex and $k$ a natural
-number. The pseudo tree is the trie of all top-$k$ shortest simple paths from $s$ to the vertices
-other than $s$: the set of lists of vertices consisting of the root path $[s]$ and every nonempty
-prefix of a top-$k$ shortest path from $s$ to a vertex $a \ne s$. Its elements are its tree
-nodes, each its own tree-path, and the graph vertex of a tree node is the last vertex of its
+/-- **Pseudo tree as a trie of the top-k shortest simple paths.** Let $G$ be a digraph on a
+finite vertex type, $d$ a length on ordered pairs of vertices, $s$ a source vertex and $k$ a
+natural number. The pseudo tree is the trie of all top-$k$ shortest simple paths from $s$ to the
+vertices other than $s$: the set of lists of vertices consisting of the root path $[s]$ and every
+nonempty prefix of a top-$k$ shortest path from $s$ to a vertex $a \ne s$. Its elements are its
+tree nodes, each its own tree-path, and the graph vertex of a tree node is the last vertex of its
 tree-path.
 
 Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
@@ -787,17 +794,17 @@ theorem exists_mem_topPaths_one_of_mem_pseudoTree (hd : ∀ u v, G.Adj u v → 0
 theorem pseudoTree_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v)
     (hinj : ∀ a, Set.InjOn (pathLength d) (simplePaths G s a)) :
     (∀ p ∈ pseudoTree G d s 1, ∀ b, p.getLast? = some b →
-      ∀ q ∈ simplePaths G s b, pathLength d p ≤ pathLength d q) ∧
+      IsSimplePath G s b p ∧ ∀ q ∈ simplePaths G s b, pathLength d p ≤ pathLength d q) ∧
     (∀ p ∈ pseudoTree G d s 1, ∀ p' ∈ pseudoTree G d s 1, p.getLast? = p'.getLast? → p = p') ∧
     (∀ b, (simplePaths G s b).Nonempty → ∃ p ∈ pseudoTree G d s 1, p.getLast? = some b) ∧
     ((∀ b, (simplePaths G s b).Nonempty) → (pseudoTree G d s 1).card = Fintype.card V) := by
   have hshort : ∀ p ∈ pseudoTree G d s 1, ∀ b, p.getLast? = some b →
-      ∀ q ∈ simplePaths G s b, pathLength d p ≤ pathLength d q := by
-    intro p hp b hb q hq
+      IsSimplePath G s b p ∧ ∀ q ∈ simplePaths G s b, pathLength d p ≤ pathLength d q := by
+    intro p hp b hb
     obtain ⟨b', hb', hpb'⟩ := exists_mem_topPaths_one_of_mem_pseudoTree hd hp
     rw [hb] at hb'
     cases Option.some_injective _ hb'
-    exact (mem_topPaths_one.mp hpb').2 q hq
+    exact ⟨mem_simplePaths.mp (topPaths_subset_simplePaths hpb'), (mem_topPaths_one.mp hpb').2⟩
   have huniq : ∀ p ∈ pseudoTree G d s 1, ∀ p' ∈ pseudoTree G d s 1,
       p.getLast? = p'.getLast? → p = p' := by
     intro p hp p' hp' hlast
