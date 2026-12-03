@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/CochainComplex/ShortExactConnectingMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24852a5527a90fc70041b5c72553650d5f341ba8a1dcdc052abcf2fcaf80405e", "rationale": "ATLAS extracts the split-sequence connecting proof into a generic cochain API and compares cone-composition boundaries through native identity squares, triangle maps and homology shift identifications."}
+    {"path": "MathlibExt/Algebra/Homology/CochainComplex/ShortExactConnectingMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4dd12619b109b02e563d765e3d6603cf3621066c24b2c54ad061b086aea7d3cd", "rationale": "ATLAS extracts the split-sequence connecting proof into a generic cochain API and compares cone-composition boundaries through native identity squares, explicit triangle-constructor endpoints and homology shift identifications."}
   ]
 }
