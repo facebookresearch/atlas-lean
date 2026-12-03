@@ -12,6 +12,7 @@ module
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
 public import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
 public import Mathlib.CategoryTheory.Linear.Basic
