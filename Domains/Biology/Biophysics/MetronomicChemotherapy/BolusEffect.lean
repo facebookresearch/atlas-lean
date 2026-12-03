@@ -60,7 +60,7 @@ open scoped Interval
 namespace Domains.Biology.Biophysics.MetronomicChemotherapy
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_bolus)
-open MathlibExt.Biology.Biophysics.Pharmacodynamics (response response_eq response_bounds)
+open MathlibExt.Biology.Biophysics.Pharmacodynamics (response response_eq)
 
 /-- **Bolus concentration in the one-compartment model.** For doses `d i` given at times `t i`,
 a clearance rate `lam` and a dose-to-concentration factor `σ`, the value at time `s` of
