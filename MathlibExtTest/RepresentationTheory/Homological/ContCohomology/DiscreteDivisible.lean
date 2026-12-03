@@ -15,9 +15,9 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSeque
 # Discrete divisible representations and their Kummer sequences
 
 The inclusion of the `m`-torsion is injective and equivariant, its elements are killed by `m`, its
-composite with multiplication by `m` vanishes, and for a discrete divisible representation the
-Kummer sequence satisfies `TopRep.ContShortExact`, which gives its connecting map
-`H⁰(G, M) → H¹(G, M[m])` over a locally compact group.
+composite with multiplication by `m` vanishes, and, for `m` in the allowed set, the Kummer sequence
+of a discrete divisible representation satisfies `TopRep.ContShortExact`, which gives its
+connecting map `H⁰(G, M) → H¹(G, M[m])` over a locally compact group.
 -/
 
 open CategoryTheory
@@ -26,10 +26,14 @@ universe v
 
 namespace MathlibExtTest.DiscreteDivisible
 
+-- Use the module structures that `M.ρ` and its restriction are linear for, as the module does.
+attribute [local instance high] TopRep.hV2 Submodule.module
+
 variable {G : Type v} [Group G] [TopologicalSpace G] (M : TopRep.{v} ℤ G) (m : ℕ)
 
 example (y : M) (hy : m • y = 0) :
-    (M.torsionByι m).hom ⟨y, M.mem_torsionBy_of_nsmul_eq_zero m hy⟩ = y :=
+    (M.torsionByι m).hom
+      ⟨y, (Submodule.mem_torsionBy_iff _ _).2 ((Nat.cast_smul_eq_nsmul ℤ m y).trans hy)⟩ = y :=
   rfl
 
 example : M.torsionByι m ≫ (m • 𝟙 M) = 0 :=
