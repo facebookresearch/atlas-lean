@@ -19,4 +19,4 @@ displayed ring.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), §7.4, p.82; Proposition 9.1.3; DHS pp.213–214.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), §7.4, p. 82; Proposition 9.1.3; DHS pp. 213–214.

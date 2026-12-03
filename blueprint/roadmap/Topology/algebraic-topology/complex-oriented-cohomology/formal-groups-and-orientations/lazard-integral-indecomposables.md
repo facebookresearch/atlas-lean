@@ -23,4 +23,4 @@ logarithm coordinate.
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), LemmaA 2.1.13 and the final proof of A2.1.10, p.345.
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Lemma A2.1.13 and the final proof of A2.1.10, p. 345.

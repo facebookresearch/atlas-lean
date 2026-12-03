@@ -16,4 +16,4 @@ distinction between odd primes and two.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem B.7.1(ii), pp.182–183; HS §1.2, pp.10–11.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem B.7.1(ii), pp. 182–183; HS §1.2, pp. 10–11.

@@ -22,4 +22,4 @@ maps are chosen with the original telescope computation convention.
 
 ## Sources
 
-- A. K. Bousfield, The localization of spectra with respect to homology, Topology 18 (1979), 257–281 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Bousfield_LocalnSpectraHomol.pdf), §4, pp.267–268, including the degree choices before Theorem 4.1; Miller §4, p.294; LOC Theorem 10.12 proof, pp.409–410.
+- A. K. Bousfield, The localization of spectra with respect to homology, Topology 18 (1979), 257–281 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Bousfield_LocalnSpectraHomol.pdf), §4, pp. 267–268, including the degree choices before Theorem 4.1; Miller §4, p. 294; LOC Theorem 10.12 proof, pp. 409–410.

@@ -18,4 +18,4 @@ assertion.
 
 ## Sources
 
-- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Lemma 2.1, paper p.15; the full displayed formula was checked in rendered PDF page 16.
+- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Lemma 2.1, paper p. 15; the full displayed formula was checked in rendered PDF page 16.

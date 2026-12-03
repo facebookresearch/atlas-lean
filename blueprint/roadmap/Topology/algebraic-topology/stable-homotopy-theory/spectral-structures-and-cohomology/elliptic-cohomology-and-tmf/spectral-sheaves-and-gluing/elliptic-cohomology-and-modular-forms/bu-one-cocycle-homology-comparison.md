@@ -17,4 +17,4 @@ inverse convention.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition 4.1 and Corollary 4.2 with proofs, pp651–652.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition 4.1 and Corollary 4.2 with proofs, pp. 651–652.

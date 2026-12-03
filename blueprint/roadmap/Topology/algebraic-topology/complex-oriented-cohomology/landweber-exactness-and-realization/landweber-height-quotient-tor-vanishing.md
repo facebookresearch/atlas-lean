@@ -20,5 +20,5 @@ exact sequences.
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.2, pp.115–116; Ravenel Nilpotence, Appendix B.6, pp.180–181; Stacks Tag 062F was read directly for the weak-regular formulation.
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.2, pp. 115–116; Ravenel Nilpotence, Appendix B.6, pp. 180–181; Stacks Tag 062F was read directly for the weak-regular formulation.
 - The Stacks Project Authors, Koszul regular sequences, commit a 04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/062F), Lemma 15.31.2, label lemma-regular-koszul-regular in more-algebra.tex at a 04446e57ec1fbc252a871afcec7752fb2807b14; pinned TeX lines 7264–7296 checked.

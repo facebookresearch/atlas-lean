@@ -21,4 +21,4 @@ preserves an increasing connectivity bound.
 
 ## Sources
 
-- E. S. Devinatz, M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory I, Annals of Mathematics 128 (1988), 207–241 — [checked edition](https://doi.org/10.2307/1971440), DHS Proposition 2.2 and its proof, p.214; Ravenel §9.1, first paragraph.
+- E. S. Devinatz, M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory I, Annals of Mathematics 128 (1988), 207–241 — [checked edition](https://doi.org/10.2307/1971440), DHS Proposition 2.2 and its proof, p. 214; Ravenel §9.1, first paragraph.

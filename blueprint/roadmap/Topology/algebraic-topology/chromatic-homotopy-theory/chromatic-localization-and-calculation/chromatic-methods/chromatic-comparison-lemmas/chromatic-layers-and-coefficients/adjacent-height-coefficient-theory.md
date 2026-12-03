@@ -11,4 +11,4 @@ positive-height BP Landweber exactness. Its homology is H_n(X)=A_n⊗_(P(n)_*)P(
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.11 proof, pp.366–367, with the Johnson–Yosimura P(n) exact-functor input.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.11 proof, pp. 366–367, with the Johnson–Yosimura P(n) exact-functor input.

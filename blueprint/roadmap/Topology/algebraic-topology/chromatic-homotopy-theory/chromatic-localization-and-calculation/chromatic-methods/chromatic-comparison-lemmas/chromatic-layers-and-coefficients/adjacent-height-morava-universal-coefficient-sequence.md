@@ -22,4 +22,4 @@ the rank after v_n inversion.
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.11 proof and its displayed Tor sequence, pp.366–367.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.11 proof and its displayed Tor sequence, pp. 366–367.

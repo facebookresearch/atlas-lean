@@ -21,4 +21,4 @@ sequences preserve finite presentation.
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.2, p.115, Conner–Smith finite-presentation result; Nilpotence Theorem 3.3.7 and(B.5.19).
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.2, p. 115, Conner–Smith finite-presentation result; Nilpotence Theorem 3.3.7 and(B.5.19).

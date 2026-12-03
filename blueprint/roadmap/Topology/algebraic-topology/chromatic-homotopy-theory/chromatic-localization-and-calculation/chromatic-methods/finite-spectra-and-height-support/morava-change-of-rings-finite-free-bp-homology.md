@@ -17,4 +17,4 @@ continuous functions on S_m, so its cobar complex is the continuous cochain comp
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem B.8.8 and its coefficient/continuous-cohomology identifications, pp.188–189.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem B.8.8 and its coefficient/continuous-cohomology identifications, pp. 188–189.

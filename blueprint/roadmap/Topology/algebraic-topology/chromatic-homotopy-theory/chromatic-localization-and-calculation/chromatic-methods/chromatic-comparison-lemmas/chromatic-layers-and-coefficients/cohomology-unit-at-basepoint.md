@@ -20,4 +20,4 @@ same assertion on K.
 
 ## Sources
 
-- D. Clausen and A. Mathew, A short proof of telescopic Tate vanishing, Proceedings of the AMS 145 (2017), 5413–5417 — [checked edition](https://arxiv.org/abs/1608.02063v2), Lemma 2.1 and its skeleton/Milnor proof, p2.
+- D. Clausen and A. Mathew, A short proof of telescopic Tate vanishing, Proceedings of the AMS 145 (2017), 5413–5417 — [checked edition](https://arxiv.org/abs/1608.02063v2), Lemma 2.1 and its skeleton/Milnor proof, p. 2.

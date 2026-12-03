@@ -18,4 +18,4 @@ action. The self-dual construction and its low-dimensional Adams calculation giv
 
 ## Sources
 
-- M. Mahowald, The image of J in the EHP sequence, Annals of Mathematics 116 (1982), 65–112 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Mahowald-ImJ.pdf), Definition 2.1, Propositions 2.2–2.4 and Theorems 2.5–2.6, pp.70–72.
+- M. Mahowald, The image of J in the EHP sequence, Annals of Mathematics 116 (1982), 65–112 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Mahowald-ImJ.pdf), Definition 2.1, Propositions 2.2–2.4 and Theorems 2.5–2.6, pp. 70–72.

@@ -20,5 +20,5 @@ resulting orders are those recorded in Bousfield Theorem 4.1 from Mahowald’s c
 
 ## Sources
 
-- A. K. Bousfield, The localization of spectra with respect to homology, Topology 18 (1979), 257–281 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Bousfield_LocalnSpectraHomol.pdf), Theorem 4.1, p.267; paired with Mahowald 1982§2 and Mahowald, bo-resolutions, Pacific Journal of Mathematics 92 (1981), 365–383.
-- M. Mahowald, The image of J in the EHP sequence, Annals of Mathematics 116 (1982), 65–112 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Mahowald-ImJ.pdf), Theorem 2.5, Theorem 2.6 and Corollary 2.7, pp.71–72, together with the Moore coefficient cofiber.
+- A. K. Bousfield, The localization of spectra with respect to homology, Topology 18 (1979), 257–281 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Bousfield_LocalnSpectraHomol.pdf), Theorem 4.1, p. 267; paired with Mahowald 1982§2 and Mahowald, bo-resolutions, Pacific Journal of Mathematics 92 (1981), 365–383.
+- M. Mahowald, The image of J in the EHP sequence, Annals of Mathematics 116 (1982), 65–112 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Mahowald-ImJ.pdf), Theorem 2.5, Theorem 2.6 and Corollary 2.7, pp. 71–72, together with the Moore coefficient cofiber.

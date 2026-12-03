@@ -31,3 +31,5 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Unbounded injective complexes](unbounded-injective-complexes/README.md)
 
 - [Hochschild and cyclic homology](hochschild-and-cyclic-homology/README.md)
+
+- [Module spectral sequences](module-spectral-sequences/README.md)
