@@ -184,13 +184,16 @@ private lemma acyclicSubobjectExtension_strict (M : CochainComplex C ℤ) (hM : 
     IsZero.of_epi_eq_zero _ hpzero
   exact d.nonzero (IsZero.of_iso hTzero (Subobject.underlyingIso d.f).symm)
 
+omit [IsGrothendieckAbelian.{w, v, u} C] in
 private lemma homComplexMap_id_apply {K L I : CochainComplex C ℤ}
     (f : K ⟶ L) (d : ℤ) (z : CochainComplex.HomComplex.Cochain L I d) :
     ConcreteCategory.hom ((CochainComplex.HomComplex.map f (𝟙 I)).f d) z =
       (CochainComplex.HomComplex.Cochain.ofHom f).comp z (zero_add d) := by
+  change CochainComplex.HomComplex.mapLinear f (𝟙 I) d z =
+    (CochainComplex.HomComplex.Cochain.ofHom f).comp z (zero_add d)
   ext p q hpq
-  simp [CochainComplex.HomComplex.map_f, CochainComplex.HomComplex.mapLinear_v,
-    CochainComplex.HomComplex.Cochain.zero_cochain_comp_v]
+  simp only [CochainComplex.HomComplex.mapLinear_v, HomologicalComplex.id_f,
+    Category.comp_id, CochainComplex.HomComplex.Cochain.zero_cochain_comp_v]
 
 omit [IsGrothendieckAbelian.{w, v, u} C] in
 private lemma homComplexMap_precomp_surjective {K L I : CochainComplex C ℤ}
@@ -203,11 +206,11 @@ private lemma homComplexMap_precomp_surjective {K L I : CochainComplex C ℤ}
       let := hI q
       exact Injective.factorThru (z.v p q hpq) (f.f p)
   refine ⟨z', ?_⟩
-  rw [homComplexMap_id_apply]
+  change CochainComplex.HomComplex.mapLinear f (𝟙 I) d z' = z
   ext p q hpq
   let := hI q
   let := hf p
-  simp [z']
+  simp [CochainComplex.HomComplex.mapLinear_v, HomologicalComplex.id_f, z']
 
 /-- Whiskering the cochain of a homotopy on the left by a morphism is the cochain of the
 whiskered homotopy. -/
@@ -238,7 +241,8 @@ private lemma homotopyZero_of_shortExact
   let zB : Cochain S.X₂ I (-1) := z
   have hz' : (Cochain.ofHom S.f).comp zB (zero_add (-1)) =
       Cochain.ofHomotopy H₁ := by
-    simpa only [homComplexMap_id_apply] using hz
+    have hzNative := homComplexMap_id_apply S.f (-1) z
+    exact hzNative.symm.trans hz
   have hdefC : δ 0 1 (Cochain.ofHom f - δ (-1) 0 zB) = 0 := by
     simp only [Int.reduceNeg, δ_sub, δ_ofHom, zero_sub, neg_eq_zero]
     exact δ_δ (-1) 0 1 zB
