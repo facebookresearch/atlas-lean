@@ -37,14 +37,10 @@ open scoped Lax.LaxTrans Lax.LaxTrans.LaxFunctor
 
 -- Explicit carrier universes are independent; only the bundled functor type uses their maximum.
 set_option linter.checkUnivs false in
-/-- The native bicategory of lax functors from the trivial bicategory to `Cat.{v,u}`,
-with lax transformations as arrows and modifications as 2-cells. -/
+/-- Lax functors from the trivial bicategory to `Cat.{v,u}`. Under Mathlib's scoped
+`Lax.LaxTrans` structures, their arrows are lax transformations and their 2-cells are
+modifications. -/
 abbrev Object := LaxFunctor (LocallyDiscrete (Discrete PUnit.{1})) Cat.{v, u}
-
-/-- The monadic doctrine uses Mathlib's functor-bicategory structure, including its
-associators, unitors, exchange, pentagon, and triangle laws. -/
-instance : Bicategory Object.{v, u} :=
-  inferInstanceAs (Bicategory (LaxFunctor (LocallyDiscrete (Discrete PUnit.{1})) Cat.{v, u}))
 
 namespace Object
 

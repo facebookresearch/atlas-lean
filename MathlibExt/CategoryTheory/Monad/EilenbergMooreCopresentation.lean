@@ -108,7 +108,7 @@ theorem isCosplitPairOfIso {F G : D ⥤ C} (α : F ≅ G)
     rw [reassoc_of% q.top_rightRetraction]
 
 /-- For independently sized categories and a copresentation `P` of `U`, `U` creates
-an equalizer of any `f,g` whose images under `U` admit a split equalizer. -/
+an equalizer of any `f,g` whose images under `U` have a split equalizer. -/
 @[implicit_reducible]
 def createsCosplitEqualizer (P : EilenbergMooreCopresentation U)
     {X Y : D} (f g : X ⟶ Y) [U.IsCosplitPair f g] :
