@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurren
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceModTwo
 
 namespace MetaMathlibExt
 
@@ -260,18 +261,6 @@ public theorem_wanted not_isRegularMod_iff_of_dvd_discr
       (¬ IsRegularMod w p ↔ (w 1 : ZMod p) = (a : ZMod p) * (2 : ZMod p)⁻¹ * w 0) ∧
       (¬ IsRegularMod w p →
         ∀ n : ℕ, (w n : ZMod p) = ((a : ZMod p) * (2 : ZMod p)⁻¹) ^ n * w 0)
-
-/-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
-iff `a` is even, `b` is odd and `w₀, w₁` are odd; in that case `2 ∣ D` and every `w_n` is odd.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (v) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted not_isRegularMod_two_iff
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) (hb : ¬ (2 : ℤ) ∣ b)
-        (hw01 : ¬ ((2 : ℤ) ∣ w 0 ∧ (2 : ℤ) ∣ w 1)) :
-    (¬ IsRegularMod w 2 ↔ (2 : ℤ) ∣ a ∧ ¬ (2 : ℤ) ∣ b ∧ ¬ (2 : ℤ) ∣ w 0 ∧ ¬ (2 : ℤ) ∣ w 1) ∧
-      (¬ IsRegularMod w 2 → (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ ∀ n : ℕ, ¬ (2 : ℤ) ∣ w n)
 
 /-- **Lemma 2.2 (vii)**, without the multiplier. If `p` is prime, `p ∤ b` and two recurrences
 `w, w'` with the same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the
