@@ -31,9 +31,11 @@ where `R₀ > 1`, and the mutant selection window is where `R₀ < R₀'` and `R
 concentration, or nowhere. The wild-type growth window is `Set.Ico 0 Dwt`. If the mutant selection
 window is nonempty, it is `Set.Ioo Dx Dmut` with `Dx < Dwt < Dmut`, so that the nonnegative
 concentrations fall into four ranges: both strains suppressed, the mutant selection window only,
-both windows, and the wild-type growth window only. Under first-order elimination the time spent
-in the mutant selection window and the time before the wild type grows are proportional to the
-half-life.
+both windows, and the wild-type growth window only. Under first-order elimination after a dose
+above the wild type's threshold, a shorter half-life strictly shortens the time spent in a nonempty
+mutant selection window and strictly hastens entry into the wild-type growth window.
+`window_boundaries_and_times` gives the closed forms of the thresholds, of the crossing and of
+these times for an unchanged slope (`σ = 0`).
 
 The key step is a single-crossing property, `wildTypeR0_lt_mutantR0_of_le`: once the mutant is at
 least as fit as the wild type, it is strictly fitter at every higher concentration. Clearing
@@ -173,7 +175,7 @@ section Model
 
 variable {R00 IC50 m s ρ σ D : ℝ}
 
-theorem mutantR0_eq_wildTypeR0 (R00 IC50 m s ρ σ D : ℝ) :
+theorem mutantR0_eq (R00 IC50 m s ρ σ D : ℝ) :
     mutantR0 R00 IC50 m s ρ σ D = wildTypeR0 (R00 * (1 - s)) (ρ * IC50) (m * (1 + σ)) D := rfl
 
 -- The fitness comparison of the two strains with the denominators cleared.
@@ -188,7 +190,7 @@ private theorem cross_iff (hIC50 : 0 < IC50) (hρ : 0 < ρ) (hD : 0 ≤ D) :
   have h1 := add_pos_of_pos_of_nonneg (rpow_pos_of_pos hIC50 m) (rpow_nonneg hD m)
   have h2 := add_pos_of_pos_of_nonneg (rpow_pos_of_pos hK' (m * (1 + σ)))
     (rpow_nonneg hD (m * (1 + σ)))
-  rw [mutantR0_eq_wildTypeR0, wildTypeR0_eq_mul_div hIC50 hD, wildTypeR0_eq_mul_div hK' hD]
+  rw [mutantR0_eq, wildTypeR0_eq_mul_div hIC50 hD, wildTypeR0_eq_mul_div hK' hD]
   exact ⟨div_lt_div_iff₀ h1 h2, div_le_div_iff₀ h1 h2⟩
 
 -- The single-crossing step, with `a = IC50 ^ m`, `b = (ρ * IC50) ^ n`, `B = R00 * (1 - s)`.
@@ -238,7 +240,7 @@ theorem wildTypeR0_lt_mutantR0_of_le (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0
 
 theorem mutantR0_zero_lt_wildTypeR0_zero (hR00 : 0 < R00) (hm : 0 < m) (hs : 0 < s)
     (hσ : -1 < σ) : mutantR0 R00 IC50 m s ρ σ 0 < wildTypeR0 R00 IC50 m 0 := by
-  rw [mutantR0_eq_wildTypeR0, wildTypeR0_zero (mul_pos hm (by linarith)), wildTypeR0_zero hm]
+  rw [mutantR0_eq, wildTypeR0_zero (mul_pos hm (by linarith)), wildTypeR0_zero hm]
   nlinarith
 
 -- A crossing below a concentration at which the mutant is fitter (intermediate value theorem).
@@ -411,7 +413,7 @@ theorem one_lt_mutantR0_iff (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs
     1 < mutantR0 R00 IC50 m s ρ σ D ↔
       1 < R00 * (1 - s) ∧ D < ρ * IC50 * (R00 * (1 - s) - 1) ^ (1 / (m * (1 + σ))) := by
   have hn : 0 < m * (1 + σ) := mul_pos hm (by linarith)
-  rw [mutantR0_eq_wildTypeR0]
+  rw [mutantR0_eq]
   by_cases hB : 1 < R00 * (1 - s)
   · rw [one_lt_wildTypeR0_iff hB (mul_pos hρ hIC50) hn hD]
     exact ⟨fun h => ⟨hB, h⟩, fun h => h.2⟩
@@ -437,7 +439,7 @@ theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (
   · rintro ⟨D₁, hD₁, hlt, h1⟩
     obtain ⟨hB, hD₁m⟩ := (hM D₁ hD₁).mp h1
     have hmut1 : mutantR0 R00 IC50 m s ρ σ Dmut = 1 := by
-      rw [hDmut, mutantR0_eq_wildTypeR0]; exact wildTypeR0_threshold hB hK' hn
+      rw [hDmut, mutantR0_eq]; exact wildTypeR0_threshold hB hK' hn
     have hD₁0 : 0 < D₁ := by
       rcases hD₁.lt_or_eq with h | rfl
       · exact h
@@ -449,7 +451,7 @@ theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (
   · rintro ⟨hB, hlt⟩
     have hDmut0 : 0 < Dmut := hDwt0.trans_lt hlt
     have hmut1 : mutantR0 R00 IC50 m s ρ σ Dmut = 1 := by
-      rw [hDmut, mutantR0_eq_wildTypeR0]; exact wildTypeR0_threshold hB hK' hn
+      rw [hDmut, mutantR0_eq]; exact wildTypeR0_threshold hB hK' hn
     have hwt : wildTypeR0 R00 IC50 m Dmut < 1 := hwt1 ▸ hanti hDwt0 hDmut0.le hlt
     rcases fitness_dichotomy hR0 hIC50 hm hs hs1 hρ hσ hσ0 with hall | ⟨Dx, hx0, hbelow, hx, habove⟩
     · linarith [hall Dmut hDmut0.le]
@@ -625,6 +627,40 @@ private theorem times_in_Ico {b : ℝ} (hk : 0 < k) (hb : 0 < b) (hbD : b ≤ D�
     rw [amount_bolus]
     positivity
 
+-- The time a concentration decaying from `D₀ > a` spends in `Set.Ioo a b`.
+private theorem volume_times_in_Ioo {a b : ℝ} (hk : 0 < k) (ha : 0 < a) (hab : a < b)
+    (haD : a < D₀) :
+    volume {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ Ioo a b} =
+      ENNReal.ofReal (halfLife k * (logb 2 (D₀ / a) - max (logb 2 (D₀ / b)) 0)) := by
+  have hb : 0 < b := ha.trans hab
+  have hD₀ : 0 < D₀ := ha.trans haD
+  have hh : 0 < halfLife k := div_pos (log_pos one_lt_two) hk
+  have hsub : Ioo (max (halfLife k * logb 2 (D₀ / b)) 0) (halfLife k * logb 2 (D₀ / a)) ⊆
+      {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ Ioo a b} := by
+    rintro t ⟨h1, h2⟩
+    exact ⟨(le_max_right _ _).trans h1.le, (lt_amount_iff hk hD₀ ha).mpr h2,
+      (amount_lt_iff hk hD₀ hb).mpr ((le_max_left _ _).trans_lt h1)⟩
+  have hsup : {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ Ioo a b} ⊆
+      Icc (max (halfLife k * logb 2 (D₀ / b)) 0) (halfLife k * logb 2 (D₀ / a)) := by
+    rintro t ⟨h0, h1, h2⟩
+    exact ⟨max_le ((amount_lt_iff hk hD₀ hb).mp h2).le h0, ((lt_amount_iff hk hD₀ ha).mp h1).le⟩
+  rw [mul_sub, mul_max_of_nonneg _ _ hh.le, mul_zero]
+  refine le_antisymm ((measure_mono hsup).trans_eq Real.volume_Icc) ?_
+  rw [← Real.volume_Ioo]
+  exact measure_mono hsub
+
+private theorem sInf_times_in_Ico {b : ℝ} (hk : 0 < k) (hb : 0 < b) (hbD : b ≤ D₀) :
+    sInf {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ Ico 0 b} = halfLife k * logb 2 (D₀ / b) := by
+  rw [times_in_Ico hk hb hbD, csInf_Ioi]
+
+private theorem two_rpow_eq_amount {T : ℝ} (D₀ t : ℝ) :
+    D₀ * (2 : ℝ) ^ (-t / T) = amount (log 2 / T) 0 D₀ t := by
+  rw [amount_bolus, rpow_def_of_pos two_pos, show log 2 * (-t / T) = -(log 2 / T) * t by ring]
+
+private theorem halfLife_log_two_div {T : ℝ} (hT : 0 < T) : halfLife (log 2 / T) = T := by
+  rw [halfLife]
+  field_simp [(log_pos one_lt_two).ne']
+
 end Time
 
 /-! ### The selection ranges -/
@@ -651,25 +687,28 @@ let `Dwt = IC50 * (R00 - 1) ^ (1 / m)` and
    four ranges, in decreasing order: neither strain grows on `Set.Ici Dmut`; the mutant selection
    window outside the wild-type growth window is `Set.Ico Dwt Dmut`; the two windows overlap on
    `Set.Ioo Dx Dwt`; and the wild-type growth window outside the mutant selection window is
-   `Set.Icc 0 Dx`, where `R₀' D < R₀ D` for `D < Dx`. Under first-order elimination at rate
-   `k > 0` after a last dose `D₀ ≥ Dmut`, the concentration `amount k 0 D₀ t`, which is
-   `D₀ * exp (-k * t)`, lies in the mutant selection window for exactly the times `t ≥ 0` in
-   `Set.Ioo (halfLife k * logb 2 (D₀ / Dmut)) (halfLife k * logb 2 (D₀ / Dx))`, a set of measure
-   `halfLife k * logb 2 (Dmut / Dx)`, where `halfLife k = log 2 / k`;
+   `Set.Icc 0 Dx`, where `R₀' D < R₀ D` for `D < Dx`;
 7. if the mutant selection window is empty, neither strain grows exactly on `Set.Ici Dwt`, and
    `R₀' D < R₀ D` on the wild-type growth window;
-8. under first-order elimination at rate `k > 0` after a last dose `D₀ ≥ Dwt`, the concentration
-   `amount k 0 D₀ t` lies in the wild-type growth window for exactly the times
-   `t > halfLife k * logb 2 (D₀ / Dwt)`.
-
-So at a fixed dose the time spent in the mutant selection window and the time before the wild
-type grows are both proportional to the half-life `halfLife k`: a shorter half-life shortens the
-first and hastens the second.
+8. under first-order elimination after a last dose `D₀ > Dwt`, with concentration
+   `amount k 0 D₀ t`, which is `D₀ * exp (-k * t)`, at time `t ≥ 0` and rate `k > 0`, a shorter
+   half-life (`halfLife k₁ < halfLife k₂` for rates `k₁, k₂ > 0`, where `halfLife k = log 2 / k`)
+   strictly shortens the time spent in a nonempty mutant selection window (the Lebesgue measure of
+   the times `t ≥ 0` at which the concentration lies in it) and strictly hastens entry into the
+   wild-type growth window (the infimum of the times `t ≥ 0` at which the concentration lies in
+   it).
 
 Source: D. I. S. Rosenbloom, A. L. Hill, S. A. Rabi, R. F. Siliciano and M. A. Nowak, Nat. Med.
 18 (2012), 1378–1385, Results ("Defining the mutant selection window", Equations 1–2 and
 Figure 1; "The MSW explains therapy outcome patterns") and Methods ("Pharmacokinetics,
-pharmacodynamics, and the mutant selection window"). -/
+pharmacodynamics, and the mutant selection window"), for the model, the two windows, the
+suppression of both strains above the mutant selection window, the up to four ranges that the
+concentration passes through after a dose, the trade-off of the half-life and first-order
+elimination. The crossing dichotomy and its criterion, the criterion for a nonempty window, the
+closed-form thresholds, the ranges as intervals, the empty case and the strict comparisons of
+times are elementary consequences of Equations 1–2 that the paper does not state; the caption of
+its Figure 1a calls a resistant strain fitter at higher concentrations, which by clause 2 needs
+`σ < 0` or `1 < ρ ^ m * (1 - s)`. -/
 theorem selection_ranges {R00 IC50 m s ρ σ Dwt Dmut : ℝ} (hR00 : 1 < R00) (hIC50 : 0 < IC50)
     (hm : 0 < m) (hs : 0 < s) (hs1 : s < 1) (hρ : 1 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0)
     (hDwt : Dwt = IC50 * (R00 - 1) ^ (1 / m))
@@ -695,19 +734,17 @@ theorem selection_ranges {R00 IC50 m s ρ σ Dwt Dmut : ℝ} (hR00 : 1 < R00) (h
       mutantSelectionWindow R00 IC50 m s ρ σ ∩ wildTypeGrowthWindow R00 IC50 m = Ioo Dx Dwt ∧
       wildTypeGrowthWindow R00 IC50 m \ mutantSelectionWindow R00 IC50 m s ρ σ = Icc 0 Dx ∧
       (∀ D, 0 ≤ D → (mutantR0 R00 IC50 m s ρ σ D = wildTypeR0 R00 IC50 m D ↔ D = Dx)) ∧
-      (∀ D, 0 ≤ D → D < Dx → mutantR0 R00 IC50 m s ρ σ D < wildTypeR0 R00 IC50 m D) ∧
-      ∀ k D₀, 0 < k → Dmut ≤ D₀ →
-        {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ mutantSelectionWindow R00 IC50 m s ρ σ} =
-          Ioo (halfLife k * logb 2 (D₀ / Dmut)) (halfLife k * logb 2 (D₀ / Dx)) ∧
-        volume {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ mutantSelectionWindow R00 IC50 m s ρ σ} =
-          ENNReal.ofReal (halfLife k * logb 2 (Dmut / Dx))) ∧
+      ∀ D, 0 ≤ D → D < Dx → mutantR0 R00 IC50 m s ρ σ D < wildTypeR0 R00 IC50 m D) ∧
     (mutantSelectionWindow R00 IC50 m s ρ σ = ∅ →
       {D | 0 ≤ D ∧ wildTypeR0 R00 IC50 m D ≤ 1 ∧ mutantR0 R00 IC50 m s ρ σ D ≤ 1} = Ici Dwt ∧
       ∀ D ∈ wildTypeGrowthWindow R00 IC50 m,
         mutantR0 R00 IC50 m s ρ σ D < wildTypeR0 R00 IC50 m D) ∧
-    ∀ k D₀, 0 < k → Dwt ≤ D₀ →
-      {t | 0 ≤ t ∧ amount k 0 D₀ t ∈ wildTypeGrowthWindow R00 IC50 m} =
-        Ioi (halfLife k * logb 2 (D₀ / Dwt)) := by
+    ∀ k₁ k₂ D₀, 0 < k₁ → 0 < k₂ → halfLife k₁ < halfLife k₂ → Dwt < D₀ →
+      ((mutantSelectionWindow R00 IC50 m s ρ σ).Nonempty →
+        volume {t | 0 ≤ t ∧ amount k₁ 0 D₀ t ∈ mutantSelectionWindow R00 IC50 m s ρ σ} <
+          volume {t | 0 ≤ t ∧ amount k₂ 0 D₀ t ∈ mutantSelectionWindow R00 IC50 m s ρ σ}) ∧
+      sInf {t | 0 ≤ t ∧ amount k₁ 0 D₀ t ∈ wildTypeGrowthWindow R00 IC50 m} <
+        sInf {t | 0 ≤ t ∧ amount k₂ 0 D₀ t ∈ wildTypeGrowthWindow R00 IC50 m} := by
   have hR0 : 0 < R00 := by linarith
   have hρ0 : 0 < ρ := by linarith
   have hWGW : wildTypeGrowthWindow R00 IC50 m = Ico 0 Dwt :=
@@ -719,13 +756,13 @@ theorem selection_ranges {R00 IC50 m s ρ σ Dwt Dmut : ℝ} (hR00 : 1 < R00) (h
     mutantSelectionWindow_nonempty_iff hR00 hIC50 hm hs hs1 hρ0 hσ hσ0 hDwt hDmut,
     fun hne => ?_, fun hne => ?_,
     ranges_of_empty hR00 hIC50 hm hs hs1 hρ0 hσ hσ0 hDwt,
-    fun k D₀ hk hD₀ => hWGW ▸ times_in_Ico hk hDwt0 hD₀⟩
+    fun k₁ k₂ D₀ hk₁ hk₂ hT hD₀ => ⟨fun hne => ?_, ?_⟩⟩
   · obtain ⟨Dx, -, hxw, hwm, hMSW, hS, -⟩ :=
       ranges_of_nonempty hR00 hIC50 hm hs hs1 hρ0 hσ hσ0 hDwt hDmut hne
     rw [hMSW, hS, upperBounds_Ioo (hxw.trans hwm)]
   · obtain ⟨Dx, hx0, hxw, hwm, hMSW, hS, heq, hlt⟩ :=
       ranges_of_nonempty hR00 hIC50 hm hs hs1 hρ0 hσ hσ0 hDwt hDmut hne
-    refine ⟨Dx, hx0, hxw, hwm, hMSW, hS, ?_, ?_, ?_, heq, hlt, fun k D₀ hk hD₀ => ?_⟩
+    refine ⟨Dx, hx0, hxw, hwm, hMSW, hS, ?_, ?_, ?_, heq, hlt⟩
     · rw [hMSW, hWGW]
       ext D
       simp only [mem_sdiff, mem_Ioo, mem_Ico, not_and, not_lt]
@@ -750,14 +787,153 @@ theorem selection_ranges {R00 IC50 m s ρ σ Dwt Dmut : ℝ} (hR00 : 1 < R00) (h
         exact ⟨h1, not_lt.mp fun h => (h3 h).not_gt (h2.trans hwm)⟩
       · rintro ⟨h1, h2⟩
         exact ⟨⟨h1, h2.trans_lt hxw⟩, fun h => absurd h (not_lt.mpr h2)⟩
-    · have hset := times_in_Ioo hk hx0 (hxw.trans hwm) hD₀
-      rw [hMSW]
-      refine ⟨hset, ?_⟩
-      rw [hset, Real.volume_Ioo]
-      congr 1
-      have hD₀0 : 0 < D₀ := hDwt0.trans (hwm.trans_le hD₀)
-      rw [logb_div hD₀0.ne' hx0.ne', logb_div hD₀0.ne' (hDwt0.trans hwm).ne',
-        logb_div (hDwt0.trans hwm).ne' hx0.ne']
-      ring
+  · obtain ⟨Dx, hx0, hxw, hwm, hMSW, -⟩ :=
+      ranges_of_nonempty hR00 hIC50 hm hs hs1 hρ0 hσ hσ0 hDwt hDmut hne
+    have hxD : Dx < D₀ := hxw.trans hD₀
+    have hD₀0 : 0 < D₀ := hx0.trans hxD
+    have hL : 0 < logb 2 (D₀ / Dx) - max (logb 2 (D₀ / Dmut)) 0 := by
+      have h1 : 0 < logb 2 (D₀ / Dx) := logb_pos one_lt_two ((one_lt_div hx0).mpr hxD)
+      have h2 : logb 2 (D₀ / Dmut) < logb 2 (D₀ / Dx) :=
+        logb_lt_logb one_lt_two (div_pos hD₀0 (hx0.trans (hxw.trans hwm)))
+          (div_lt_div_of_pos_left hD₀0 hx0 (hxw.trans hwm))
+      exact sub_pos.mpr (max_lt h2 h1)
+    have hpos : 0 < halfLife k₂ * (logb 2 (D₀ / Dx) - max (logb 2 (D₀ / Dmut)) 0) :=
+      mul_pos (div_pos (log_pos one_lt_two) hk₂) hL
+    rw [hMSW, volume_times_in_Ioo hk₁ hx0 (hxw.trans hwm) hxD,
+      volume_times_in_Ioo hk₂ hx0 (hxw.trans hwm) hxD, ENNReal.ofReal_lt_ofReal_iff hpos]
+    exact mul_lt_mul_of_pos_right hT hL
+  · rw [hWGW, sInf_times_in_Ico hk₁ hDwt0 hD₀.le, sInf_times_in_Ico hk₂ hDwt0 hD₀.le]
+    exact mul_lt_mul_of_pos_right hT (logb_pos one_lt_two ((one_lt_div hDwt0).mpr hD₀))
+
+/-- **Window boundaries and times in the mutant selection window model.** Let `R00 > 1`,
+`IC50 > 0`, `m > 0`, `0 < s < 1` and `ρ > 1`, with an unchanged slope (`σ = 0`) and
+`1 < R00 * (1 - s)`. Write `R₀ D = wildTypeR0 R00 IC50 m D`, which is
+`response R00 (-R00) IC50 m D`, and `R₀' D = mutantR0 R00 IC50 m s ρ 0 D`, which is
+`response (R00 * (1 - s)) (-(R00 * (1 - s))) (ρ * IC50) (m * (1 + 0)) D`, for the basic
+reproductive ratios of the wild type and of the resistant mutant at drug concentration `D`; and
+let `Dwt = IC50 * (R00 - 1) ^ (1 / m)`, `Dmut = ρ * IC50 * (R00 * (1 - s) - 1) ^ (1 / m)` and
+`Dx = IC50 * (s / (1 - s - ρ ^ (-m))) ^ (1 / m)`. Then:
+
+1. the wild-type growth window is `Set.Ico 0 Dwt`;
+2. the `D ≥ 0` with `1 < R₀' D` form `Set.Ico 0 Dmut`;
+3. if `ρ ^ (-m) < 1 - s`, then for `D ≥ 0`, `R₀ D < R₀' D` if and only if `Dx < D`; if
+   `1 - s ≤ ρ ^ (-m)`, then `R₀' D ≤ R₀ D` for every `D ≥ 0` and the mutant selection window is
+   empty;
+4. if `ρ ^ (-m) < 1 - s`, the mutant selection window is `Set.Ioo Dx Dmut`, which is nonempty if
+   and only if `Dx < Dmut`;
+5. under first-order elimination at half-life `T > 0`, with concentration `D₀ * 2 ^ (-t / T)` at
+   time `t ≥ 0` after a dose `D₀`: if `ρ ^ (-m) < 1 - s`, `Dx < Dmut` and `D₀ ≥ Dmut`, the
+   concentration lies in the mutant selection window for exactly the times `t ≥ 0` in
+   `Set.Ioo (T * logb 2 (D₀ / Dmut)) (T * logb 2 (D₀ / Dx))`, a set of measure
+   `T * logb 2 (Dmut / Dx)`, which does not depend on the dose; and if `D₀ ≥ Dwt`, it lies in the
+   wild-type growth window for exactly the times `t > T * logb 2 (D₀ / Dwt)`.
+
+Source: D. I. S. Rosenbloom, A. L. Hill, S. A. Rabi, R. F. Siliciano and M. A. Nowak, Nat. Med.
+18 (2012), 1378–1385, Results ("Defining the mutant selection window", Equations 1–2 and
+Figure 1; "The MSW explains therapy outcome patterns", Figure 2) and Methods ("Pharmacokinetics,
+pharmacodynamics, and the mutant selection window"), for the model, the windows and first-order
+elimination, under which the paper computes the times spent in the windows numerically. The
+closed forms are elementary consequences of Equations 1–2 that the paper does not state. -/
+theorem window_boundaries_and_times {R00 IC50 m s ρ Dwt Dmut Dx : ℝ} (hR00 : 1 < R00)
+    (hIC50 : 0 < IC50) (hm : 0 < m) (hs : 0 < s) (hs1 : s < 1) (hρ : 1 < ρ)
+    (hB : 1 < R00 * (1 - s)) (hDwt : Dwt = IC50 * (R00 - 1) ^ (1 / m))
+    (hDmut : Dmut = ρ * IC50 * (R00 * (1 - s) - 1) ^ (1 / m))
+    (hDx : Dx = IC50 * (s / (1 - s - ρ ^ (-m))) ^ (1 / m)) :
+    wildTypeGrowthWindow R00 IC50 m = Ico 0 Dwt ∧
+    {D | 0 ≤ D ∧ 1 < mutantR0 R00 IC50 m s ρ 0 D} = Ico 0 Dmut ∧
+    (ρ ^ (-m) < 1 - s → ∀ D, 0 ≤ D →
+      (wildTypeR0 R00 IC50 m D < mutantR0 R00 IC50 m s ρ 0 D ↔ Dx < D)) ∧
+    (1 - s ≤ ρ ^ (-m) → (∀ D, 0 ≤ D → mutantR0 R00 IC50 m s ρ 0 D ≤ wildTypeR0 R00 IC50 m D) ∧
+      mutantSelectionWindow R00 IC50 m s ρ 0 = ∅) ∧
+    (ρ ^ (-m) < 1 - s → mutantSelectionWindow R00 IC50 m s ρ 0 = Ioo Dx Dmut ∧
+      ((mutantSelectionWindow R00 IC50 m s ρ 0).Nonempty ↔ Dx < Dmut)) ∧
+    (ρ ^ (-m) < 1 - s → Dx < Dmut → ∀ T D₀, 0 < T → Dmut ≤ D₀ →
+      {t | 0 ≤ t ∧ D₀ * 2 ^ (-t / T) ∈ mutantSelectionWindow R00 IC50 m s ρ 0} =
+          Ioo (T * logb 2 (D₀ / Dmut)) (T * logb 2 (D₀ / Dx)) ∧
+        volume {t | 0 ≤ t ∧ D₀ * 2 ^ (-t / T) ∈ mutantSelectionWindow R00 IC50 m s ρ 0} =
+          ENNReal.ofReal (T * logb 2 (Dmut / Dx))) ∧
+    ∀ T D₀, 0 < T → Dwt ≤ D₀ →
+      {t | 0 ≤ t ∧ D₀ * 2 ^ (-t / T) ∈ wildTypeGrowthWindow R00 IC50 m} =
+        Ioi (T * logb 2 (D₀ / Dwt)) := by
+  have hR0 : 0 < R00 := by linarith
+  have hρ0 : 0 < ρ := by linarith
+  have hσ : (-1 : ℝ) < 0 := by norm_num
+  have hn : m * (1 + 0) = m := by ring
+  have hWGW : wildTypeGrowthWindow R00 IC50 m = Ico 0 Dwt :=
+    hDwt ▸ wildTypeGrowthWindow_eq hR00 hIC50 hm
+  have hDwt0 : 0 < Dwt := hDwt ▸ mul_pos hIC50 (rpow_pos_of_pos (by linarith) _)
+  have hM : ∀ D, 0 ≤ D → (1 < mutantR0 R00 IC50 m s ρ 0 D ↔ D < Dmut) := fun D hD => by
+    rw [one_lt_mutantR0_iff hR0 hIC50 hm hs1 hρ0 hσ hD, hn, hDmut]
+    exact ⟨fun h => h.2, fun h => ⟨hB, h⟩⟩
+  have hρm : 0 < ρ ^ m := rpow_pos_of_pos hρ0 m
+  have hr : ρ ^ (-m) = (ρ ^ m)⁻¹ := rpow_neg hρ0.le m
+  -- The crossing `Dx` when `ρ ^ (-m) < 1 - s`.
+  have hcross : ρ ^ (-m) < 1 - s → 0 < Dx ∧
+      mutantR0 R00 IC50 m s ρ 0 Dx = wildTypeR0 R00 IC50 m Dx := by
+    intro hc
+    have hc0 : 0 < 1 - s - ρ ^ (-m) := by linarith
+    have hq : 0 < s / (1 - s - ρ ^ (-m)) := div_pos hs hc0
+    have hx0 : 0 < Dx := hDx ▸ mul_pos hIC50 (rpow_pos_of_pos hq _)
+    refine ⟨hx0, ?_⟩
+    have hu : (Dx / IC50) ^ m = s / (1 - s - ρ ^ (-m)) := by
+      rw [hDx, mul_div_cancel_left₀ _ hIC50.ne', ← rpow_mul hq.le, one_div_mul_cancel hm.ne',
+        rpow_one]
+    have hv : (Dx / (ρ * IC50)) ^ m = s / (1 - s - ρ ^ (-m)) * ρ ^ (-m) := by
+      rw [mul_comm ρ IC50, ← div_div, div_rpow (div_pos hx0 hIC50).le hρ0.le, hu, hr,
+        div_eq_mul_inv]
+    rw [mutantR0_eq, wildTypeR0_eq (mul_pos hρ0 hIC50) hx0.le, hn, hv,
+      wildTypeR0_eq hIC50 hx0.le, hu]
+    have hr0 : 0 < ρ ^ (-m) := rpow_pos_of_pos hρ0 _
+    field_simp
+    ring
+  have hMSWc : ρ ^ (-m) < 1 - s → mutantSelectionWindow R00 IC50 m s ρ 0 = Ioo Dx Dmut := by
+    intro hc
+    obtain ⟨hx0, hx⟩ := hcross hc
+    have hC := fun D (hD : 0 ≤ D) =>
+      wildTypeR0_lt_mutantR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ0 hσ le_rfl hx0 hx hD
+    ext D
+    simp only [mutantSelectionWindow, mem_ofPred_eq, mem_Ioo]
+    constructor
+    · rintro ⟨hD, hlt, h1⟩
+      exact ⟨(hC D hD).mp hlt, (hM D hD).mp h1⟩
+    · rintro ⟨hxD, hDm⟩
+      have hD : 0 ≤ D := hx0.le.trans hxD.le
+      exact ⟨hD, (hC D hD).mpr hxD, (hM D hD).mpr hDm⟩
+  refine ⟨hWGW, ?_, fun hc D hD => ?_, fun hc => ?_, fun hc => ?_, fun hc hxm T D₀ hT hD₀ => ?_,
+    fun T D₀ hT hD₀ => ?_⟩
+  · ext D
+    simp only [mem_ofPred_eq, mem_Ico]
+    exact ⟨fun ⟨hD, h⟩ => ⟨hD, (hM D hD).mp h⟩, fun ⟨hD, h⟩ => ⟨hD, (hM D hD).mpr h⟩⟩
+  · obtain ⟨hx0, hx⟩ := hcross hc
+    exact wildTypeR0_lt_mutantR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ0 hσ le_rfl hx0 hx hD
+  · have hnone : ¬∃ D, 0 ≤ D ∧ wildTypeR0 R00 IC50 m D < mutantR0 R00 IC50 m s ρ 0 D := by
+      rw [exists_fitter_iff hR0 hIC50 hm hs hs1 hρ0 hσ le_rfl]
+      rintro (h | h)
+      · exact lt_irrefl 0 h
+      · have : ρ ^ m * (1 - s) ≤ 1 := by
+          rw [hr] at hc
+          calc ρ ^ m * (1 - s) ≤ ρ ^ m * (ρ ^ m)⁻¹ := mul_le_mul_of_nonneg_left hc hρm.le
+            _ = 1 := mul_inv_cancel₀ hρm.ne'
+        linarith
+    refine ⟨fun D hD => not_lt.mp fun h => hnone ⟨D, hD, h⟩, ?_⟩
+    exact eq_empty_of_forall_notMem fun D hD => hnone ⟨D, hD.1, hD.2.1⟩
+  · exact ⟨hMSWc hc, by rw [hMSWc hc, nonempty_Ioo]⟩
+  · obtain ⟨hx0, -⟩ := hcross hc
+    have hMSW := hMSWc hc
+    have hk : 0 < log 2 / T := div_pos (log_pos one_lt_two) hT
+    have hset : {t | 0 ≤ t ∧ D₀ * 2 ^ (-t / T) ∈ mutantSelectionWindow R00 IC50 m s ρ 0} =
+        Ioo (T * logb 2 (D₀ / Dmut)) (T * logb 2 (D₀ / Dx)) := by
+      simp_rw [two_rpow_eq_amount, hMSW]
+      rw [times_in_Ioo hk hx0 hxm hD₀, halfLife_log_two_div hT]
+    refine ⟨hset, ?_⟩
+    rw [hset, Real.volume_Ioo]
+    congr 1
+    have hD₀0 : 0 < D₀ := hx0.trans (hxm.trans_le hD₀)
+    rw [logb_div hD₀0.ne' hx0.ne', logb_div hD₀0.ne' (hx0.trans hxm).ne',
+      logb_div (hx0.trans hxm).ne' hx0.ne']
+    ring
+  · have hk : 0 < log 2 / T := div_pos (log_pos one_lt_two) hT
+    simp_rw [two_rpow_eq_amount, hWGW]
+    rw [times_in_Ico hk hDwt0 hD₀, halfLife_log_two_div hT]
 
 end Domains.Biology.Biophysics.MutantSelectionWindow
