@@ -1,25 +1,34 @@
 # Field, division-ring and tensor source custody
 
-`files.jsonl` binds six installed MathlibExt modules to their original sources
+`files.jsonl` binds five active MathlibExt contributions to their original sources
 and current exports. `source/manifest.txt` still indexes all nine original records
 in `source/source-originals.txt`. Each original record retains its literal UTF-8
 source text, SHA-256, authors and JSON escaping.
 
-`retired-reuse-files.jsonl` retains the three prior export records and maps all
-sixteen residue-specific declarations to existing canonical tensor APIs. The
-integer and lifted-residue comparisons use Mathlib's compatible-scalar maps and
-equivalence; naturality uses the existing general Atlas theorem. One-factor
-torsion uses the general tensor annihilation theorem. These routes include
-modulus zero, independent scalar and carrier universes, and the original integer
-module actions. Main's retired sync records and fingerprints remain unchanged.
+`retired-reuse-files.jsonl` preserves the prior export records and records canonical
+reuse for the three retired residue modules and the existing Čech module.
+The residue comparisons use Mathlib's compatible-scalar maps and equivalence;
+naturality and tensor annihilation use the existing general APIs. These routes
+include modulus zero, independent scalar and carrier universes, and the original
+integer module actions. Čech unit, signed overlap and contraction reuse the Main
+provider unchanged; injectivity uses Mathlib's native tensor-unit theorem.
+Main's immutable sync records remain unchanged.
 
-The six installed source modules retain their original non-comment Lean tokens,
-public types and proof bodies; header, mathematical documentation and whitespace
-adaptations are recorded in their rows. Historical export ledgers are identified
-by public commit links.
+The finite-Galois tensor coordinates belong to `Algebra.TensorProduct`.
+Their field-extension hypotheses, maps and proof bodies are unchanged apart from
+the namespace. Current rows record implementation adaptations truthfully;
+original records and historical copied-export fields remain preserved.
 
-`consumer-files.jsonl` records the concrete importing consumers, including the
-real-to-complex finite-Galois coordinates and the integer/residue/lifted tensor
-values and naturality squares. The tensor consumer uses canonical APIs while
-retaining all nine existing concrete cases. Validation results belong to the
-pull request and its CI checks; source preparation supplies no new compile result.
+`consumer-files.jsonl` records the concrete importing consumers. The Čech
+consumer retains all seven assertions, including the signed overlap coordinates
+and nonsymmetric contraction values. The Galois consumer retains its nonreal
+coordinate, factor-order and self-extension values under the generic names.
+The Complex consumer uses the standard real scalar structures. The regular-action
+consumers cover the original degree-one cases and a degree-two quaternion example,
+including the right-action sign, the constructed basis, and matrix rank.
+
+`graph-identity-custody.jsonl` records historical source-branch identities and
+literal annotation rows. It is archive custody, not an active placement or a
+request for the graph-sync batch to recreate the retired or reused declarations.
+Current page generation and placement belong to that batch. Validation results
+belong to the pull request and its CI checks; preparation is not a new compile.

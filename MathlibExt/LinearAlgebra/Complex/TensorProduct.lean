@@ -66,15 +66,11 @@ With the usual real scalar structure on ℂ, tensorProductRealAlgEquiv:ℂ⊗_�
 value z⊗w↦(zw,z*conj(w)).
 -/
 def tensorProductRealAlgEquiv :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     (ℂ ⊗[ℝ] ℂ) ≃ₐ[ℂ] ℂ × ℂ := by
-  letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-  letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   letI : IsAlgClosure ℝ ℂ :=
     { isAlgClosed := Complex.isAlgClosed
       isAlgebraic := inferInstance }
-  exact (MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ).trans
+  exact (Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ).trans
     ((AlgEquiv.piCongrLeft' ℂ (fun _ : ℂ ≃ₐ[ℝ] ℂ => ℂ)
       realTensorAutomorphismIndex.symm).trans
       (AlgEquiv.ofRingEquiv (f := RingEquiv.piFinTwo (fun _ : Fin 2 => ℂ)) (by
@@ -88,22 +84,18 @@ factor.
 -/
 @[simp]
 theorem tensorProductRealAlgEquiv_tmul (z w : ℂ) :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     tensorProductRealAlgEquiv (z ⊗ₜ[ℝ] w) = (z * w, z * conj w) := by
-  let : Module ℝ ℂ := Complex.ofRealHom.toModule
-  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   let : IsAlgClosure ℝ ℂ :=
     { isAlgClosed := Complex.isAlgClosed
       isAlgebraic := inferInstance }
   apply Prod.ext
-  · change MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ (z ⊗ₜ[ℝ] w)
+  · change Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ (z ⊗ₜ[ℝ] w)
       (realTensorAutomorphismIndex 0) = z * w
-    rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
+    rw [Algebra.TensorProduct.finiteGaloisTensorProductEquiv_tmul]
     rfl
-  · change MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ (z ⊗ₜ[ℝ] w)
+  · change Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ (z ⊗ₜ[ℝ] w)
       (realTensorAutomorphismIndex 1) = z * conj w
-    rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
+    rw [Algebra.TensorProduct.finiteGaloisTensorProductEquiv_tmul]
     rfl
 
 /-- **Additive equivalence of the real complex self-tensor.**
@@ -112,8 +104,6 @@ The additive equivalence tensorProductRealAddEquiv:ℂ⊗_ℝℂ≃+ℂ×ℂ is 
 Θ(z⊗w)=(zw,z*conj(w)).
 -/
 def tensorProductRealAddEquiv :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     (ℂ ⊗[ℝ] ℂ) ≃+ ℂ × ℂ :=
   tensorProductRealAlgEquiv.toAddEquiv
 
@@ -123,8 +113,6 @@ For z,w∈ℂ, tensorProductRealAddEquiv(z⊗_ℝw)=(zw,z*conj(w)).
 -/
 @[simp]
 theorem tensorProductRealAddEquiv_tmul (z w : ℂ) :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     tensorProductRealAddEquiv (z ⊗ₜ[ℝ] w) = (z * w, z * conj w) :=
   tensorProductRealAlgEquiv_tmul z w
 
@@ -134,8 +122,6 @@ The ℂ-linear equivalence tensorProductRealEquiv:ℂ⊗_ℝℂ≃ₗ[ℂ]ℂ×�
 the left-factor complex action.
 -/
 def tensorProductRealEquiv :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     (ℂ ⊗[ℝ] ℂ) ≃ₗ[ℂ] ℂ × ℂ :=
   tensorProductRealAlgEquiv.toLinearEquiv
 
@@ -145,8 +131,6 @@ For z,w∈ℂ, tensorProductRealEquiv(z⊗_ℝw)=(zw,z*conj(w)).
 -/
 @[simp]
 theorem tensorProductRealEquiv_tmul (z w : ℂ) :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     tensorProductRealEquiv (z ⊗ₜ[ℝ] w) = (z * w, z * conj w) :=
   tensorProductRealAlgEquiv_tmul z w
 
@@ -155,13 +139,9 @@ theorem tensorProductRealEquiv_tmul (z w : ℂ) :
 For (p,q)∈ℂ×ℂ, tensorProductRealEquiv⁻¹(p,q)=((p+q)/2)⊗_ℝ1+((p-q)/(2i))⊗_ℝi.
 -/
 theorem tensorProductRealEquiv_symm_apply (p : ℂ × ℂ) :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     tensorProductRealEquiv.symm p =
       ((p.1 + p.2) * (1 / 2 : ℂ)) ⊗ₜ[ℝ] (1 : ℂ) +
         ((p.1 - p.2) * (-Complex.I * (1 / 2 : ℂ))) ⊗ₜ[ℝ] Complex.I := by
-  let : Module ℝ ℂ := Complex.ofRealHom.toModule
-  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   apply tensorProductRealEquiv.injective
   rw [tensorProductRealEquiv.apply_symm_apply, map_add,
     tensorProductRealEquiv_tmul, tensorProductRealEquiv_tmul]
@@ -176,13 +156,9 @@ theorem tensorProductRealEquiv_symm_apply (p : ℂ × ℂ) :
 For t∈ℂ⊗_ℝℂ and s∈ℂ, Θ(t*(1⊗s))=(Θ(t)_1*s,Θ(t)_2*conj(s)), where Θ=tensorProductRealEquiv.
 -/
 theorem tensorProductRealEquiv_right_action :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     ∀ (t : ℂ ⊗[ℝ] ℂ) (s : ℂ),
       tensorProductRealEquiv (t * (1 ⊗ₜ[ℝ] s)) =
         ((tensorProductRealEquiv t).1 * s, (tensorProductRealEquiv t).2 * conj s) := by
-  let : Module ℝ ℂ := Complex.ofRealHom.toModule
-  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   intro t s
   change tensorProductRealAlgEquiv (t * (1 ⊗ₜ[ℝ] s)) =
     ((tensorProductRealAlgEquiv t).1 * s, (tensorProductRealAlgEquiv t).2 * conj s)

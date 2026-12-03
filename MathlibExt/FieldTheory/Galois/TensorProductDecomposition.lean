@@ -35,7 +35,7 @@ open scoped TensorProduct
 
 universe u
 
-namespace MilnorK
+namespace Algebra.TensorProduct
 
 variable (F L : Type u) [Field F] [Field L] [Algebra F L]
 
@@ -79,7 +79,7 @@ with value y↦φ(1⊗y).
 private noncomputable def tensorDualRestrictRight :
     Module.Dual L (L ⊗[F] L) →ₗ[L] (L →ₗ[F] L) :=
   (LinearMap.applyₗ (1 : L)).comp
-    (TensorProduct.AlgebraTensorModule.lcurry F L L L L L)
+    (_root_.TensorProduct.AlgebraTensorModule.lcurry F L L L L L)
 
 private theorem tensorDualRestrictRight_coordinate
     (σ : L ≃ₐ[F] L) :
@@ -189,4 +189,4 @@ theorem finiteGaloisTensorProductEquiv_tmul
       x * σ y :=
   congrFun (finiteGaloisTensorToFunctions_tmul F L x y) σ
 
-end MilnorK
+end Algebra.TensorProduct
