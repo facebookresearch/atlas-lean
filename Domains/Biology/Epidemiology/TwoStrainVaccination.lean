@@ -224,7 +224,7 @@ theorem field_infected (β₁ β₂ ν γ α N : ℝ) (x : Fin 4 → ℝ) :
         newInfections β₁ β₂ N x ![x 1, x 2] 1 - transfers γ ![x 1, x 2] 1 := by
   simp [field, newInfections, transfers]
 
-/-- The disease-free equilibrium is the only equilibrium with `I₁ = I₂ = 0` and total `N`. -/
+-- The disease-free equilibrium is the only equilibrium with `I₁ = I₂ = 0` and total `N`.
 theorem eq_dfe_iff (hν : 0 ≤ ν) (hα : 0 < α) (x : Fin 4 → ℝ) :
     (field β₁ β₂ ν γ α N x = 0 ∧ x 1 = 0 ∧ x 2 = 0 ∧ ∑ i, x i = N) ↔ x = dfe ν α N := by
   have hd : α + ν ≠ 0 := by positivity
@@ -265,8 +265,8 @@ theorem strainTwoEq_infected_pos (hβ₂ : 0 < β₂) (hγβ : γ < β₂) (hN :
   change 0 < N * (β₂ - γ) / β₂
   positivity
 
-/-- The strain-2-only equilibrium is the only equilibrium with `I₁ = 0`, `I₂ ≠ 0` and total `N`
-(`β₂ > γ`). -/
+-- The strain-2-only equilibrium is the only equilibrium with `I₁ = 0`, `I₂ ≠ 0` and total `N`
+-- (`β₂ > γ`).
 theorem eq_strainTwoEq_iff (hβ₂ : 0 < β₂) (hγβ : γ < β₂) (hν : 0 ≤ ν) (hα : 0 < α)
     (hN : 0 < N) (x : Fin 4 → ℝ) :
     (field β₁ β₂ ν γ α N x = 0 ∧ x 1 = 0 ∧ x 2 ≠ 0 ∧ ∑ i, x i = N) ↔
@@ -340,8 +340,8 @@ theorem strainOneEq_infected_pos (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 �
   change 0 < N * (α * β₁ - (α + ν) * γ) / (β₁ * (α + γ))
   positivity
 
-/-- The strain-1-only equilibrium is the only equilibrium with `I₂ = 0`, `I₁ ≠ 0` and total `N`
-(`R₁ > 1`). -/
+-- The strain-1-only equilibrium is the only equilibrium with `I₂ = 0`, `I₁ ≠ 0` and total `N`
+-- (`R₁ > 1`).
 theorem eq_strainOneEq_iff (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 ≤ ν) (hα : 0 < α)
     (hN : 0 < N) (hR : 1 < R1 β₁ ν γ α) (x : Fin 4 → ℝ) :
     (field β₁ β₂ ν γ α N x = 0 ∧ x 2 = 0 ∧ x 1 ≠ 0 ∧ ∑ i, x i = N) ↔
@@ -559,11 +559,70 @@ theorem strainNumber_strainOneEq (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hν 
   field_simp
   ring
 
+/-! #### Behaviour classes along the vaccination rate -/
+
+-- Increasing the vaccination rate never brings strain-1-only behaviour about: if the model
+-- exhibits it at the rate `ν'`, it exhibits it at every rate `ν` with `0 ≤ ν ≤ ν'`.
+theorem exhibits_strainOneOnly_of_le (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hγ : 0 < γ) (hα : 0 < α)
+    {ν' : ℝ} (hν : 0 ≤ ν) (hνν' : ν ≤ ν')
+    (h : Exhibits (R0 β₁ β₂ ν' γ α) (R1 β₁ ν' γ α) (R2 β₂ γ) (R12 β₁ β₂ ν' γ α)
+      (R21 β₁ β₂ ν' γ α) .strainOneOnly) :
+    Exhibits (R0 β₁ β₂ ν γ α) (R1 β₁ ν γ α) (R2 β₂ γ) (R12 β₁ β₂ ν γ α) (R21 β₁ β₂ ν γ α)
+      .strainOneOnly := by
+  have hν' : 0 ≤ ν' := hν.trans hνν'
+  have h1 : R1 β₁ ν' γ α ≤ R1 β₁ ν γ α :=
+    (R1_strictAntiOn hβ₁ hγ hα).antitoneOn hν hν' hνν'
+  have h21 : R21 β₁ β₂ ν γ α ≤ R21 β₁ β₂ ν' γ α :=
+    (R21_strictMonoOn hβ₁ hβ₂ hγ hα).monotoneOn hν hν' hνν'
+  rcases h with ⟨ha, hb⟩ | ⟨ha, hb, hc, hd⟩
+  · exact Or.inl ⟨ha.trans_le h1, hb⟩
+  · have hγβ : γ < β₂ := (one_lt_div hγ).1 hb
+    have h12 : R12 β₁ β₂ ν' γ α ≤ R12 β₁ β₂ ν γ α :=
+      (R12_strictAntiOn hβ₁ hβ₂ hγβ hα).antitoneOn hν hν' hνν'
+    exact Or.inr ⟨ha.trans_le h1, hb, hc.trans_le h12, h21.trans_lt hd⟩
+
 end Proofs
 
 /-! ### The statement -/
 
-/-- **Reproduction numbers of the two-strain SIR model with vaccination.** -/
+/-- **Reproduction numbers of the two-strain SIR model with vaccination.** Let `β₁, β₂ > 0` be
+the transmission rates, `ν ≥ 0` the vaccination rate, `γ > 0` the recovery rate, `α > 0` the
+immunity-loss rate and `N > 0` the population size, and let `field` be the vector field of the
+model on states `x = (S, I₁, I₂, R)`. The reproduction numbers are `R₁ = (β₁/γ) · α/(α + ν)`,
+`R₂ = β₂/γ`, `R₀ = max {R₁, R₂}`, `R₁₂ = (β₁/β₂) · α/(α + β₂ + ν - γ)` and
+`R₂₁ = (β₂/β₁) · (β₁ + α + ν)/(γ + α)` (`R1`, `R2`, `R0`, `R12`, `R21`). Write the new infections
+as `ℱ = ((β₁/N) S I₁, (β₂/N) (S + R) I₂)` (`newInfections`) and the recoveries as
+`𝒱 = (γ I₁, γ I₂)` (`transfers`), and call the strain-`i` number at a state (`strainNumber`) the
+spectral radius `ρ(F V⁻¹)` of the `1 × 1` matrices `F = ∂ℱᵢ/∂Iᵢ` and `V = ∂𝒱ᵢ/∂Iᵢ` there, which
+treat the other strain's infectives as uninfected. Then:
+
+1. the infected components of `field` are `I₁' = ℱ₁ - 𝒱₁` and `I₂' = ℱ₂ - 𝒱₂`;
+2. the disease-free equilibrium `(N α/(α + ν), 0, 0, N ν/(α + ν))` is the only state with
+   `field x = 0`, `I₁ = I₂ = 0` and `S + I₁ + I₂ + R = N`, and its coordinates are nonnegative;
+3. the spectral radius `ρ(F V⁻¹)` (`NextGenerationMatrix.R0`) of the next-generation matrix, with
+   `F` and `V` the Jacobians of `ℱ` and `𝒱` in `(I₁, I₂)` at the disease-free equilibrium, is
+   `R₀`;
+4. `R₁` and `R₂` are the strain-1 and strain-2 numbers at the disease-free equilibrium;
+5. `R₂ > 1` iff `β₂ > γ`, and `β₂ > γ` makes `α + β₂ + ν - γ` positive;
+6. if `β₂ > γ`, the strain-2-only equilibrium
+   `(α γ N/(β₂ D), 0, N (β₂ - γ)/β₂, γ N (β₂ + ν - γ)/(β₂ D))`, `D = α + β₂ + ν - γ`, is the only
+   state with `field x = 0`, `I₁ = 0`, `I₂ ≠ 0` and total `N`; its coordinates are nonnegative,
+   its `I₂` is positive, and `R₁₂` is the strain-1 number there;
+7. if `R₁ > 1`, the strain-1-only equilibrium
+   `(γ N/β₁, N (α β₁ - (α + ν) γ)/(β₁ (α + γ)), 0, γ N (β₁ - γ + ν)/(β₁ (α + γ)))` is the only
+   state with `field x = 0`, `I₂ = 0`, `I₁ ≠ 0` and total `N`; its coordinates are nonnegative,
+   its `I₁` is positive, and `R₂₁` is the strain-2 number there;
+8. vaccination lowers `R₁` and `R₁₂` and raises `R₂₁`: with the other parameters fixed, `R₁` is
+   strictly decreasing in the vaccination rate over the rates `≥ 0`, so is `R₁₂` when `β₂ > γ`,
+   and `R₂₁` is strictly increasing.
+
+The source names parameter regimes by these numbers (`Exhibits`).
+
+Source: Johnston, Pell, Pemberton and Rubel, Bull. Math. Biol. 87 (2025) 19, numbering as in
+arXiv:2312.14997: the model and the formulas for `R₀`, `R₁`, `R₂`, `R₁₂` and `R₂₁` (Section 2.1),
+the split into `ℱ` and `𝒱` and the next-generation definitions of the five numbers (Appendix A).
+The explicit equilibria of this model with their uniqueness and signs, item 5 and the
+monotonicity in item 8: original to this formalization. -/
 theorem reproduction_numbers {β₁ β₂ ν γ α N : ℝ} (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hν : 0 ≤ ν)
     (hγ : 0 < γ) (hα : 0 < α) (hN : 0 < N) :
     (∀ x : Fin 4 → ℝ,
