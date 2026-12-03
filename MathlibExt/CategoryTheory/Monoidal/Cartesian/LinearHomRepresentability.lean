@@ -1,9 +1,18 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua
+/-
+Portions of this file are adapted from
+`SyntheticGeometry/FormalGeometry/InternalLinearHomRepresentability.lean`:
+Copyright (c) 2026. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Author: @toskua
+-/
 module
 
 public import Mathlib.CategoryTheory.Yoneda
@@ -363,7 +372,9 @@ theorem evaluationPoints_add (M N : ModuleObjCat R)
     lift_whiskerRight_assoc, comp_lift_assoc, lift_fst_assoc, lift_snd_assoc,
     lift_fst, lift_snd] using h
 
-/-- Scalar multiplication of complete vector families retains the full scalar family. -/
+/-- For `r : A ⟶ R`, `v : A ⟶ M.X` and `d : A ⟶ linearHom M N`, evaluation commutes with scalar
+multiplication of the vector family:
+`evaluationPoints M N (r • v) d = r • evaluationPoints M N v d`. -/
 theorem evaluationPoints_smul (M N : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
     [HasEqualizer (lawLhs M N) (lawRhs M N)] {A : C}
