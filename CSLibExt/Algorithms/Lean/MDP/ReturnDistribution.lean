@@ -22,8 +22,9 @@ For the state–action family and its name, see Rowland, Bellemare, Dabney, Muno
 
 The moment restriction is separate from the family of laws. Rowland et al., §2.3, Definition 2,
 use componentwise finite moments for their Wasserstein domain; here we explicitly restrict to
-finite exponents at least one and use absolute moments. The mean requires a finite first absolute
-moment, while the cumulative distribution function requires no moment assumption.
+finite exponents at least one and use absolute moments. The mean agrees with the expectation
+when the component law has a finite first absolute moment, while the cumulative distribution
+function requires no moment assumption.
 -/
 
 @[expose] public section
@@ -73,10 +74,10 @@ theorem HasFiniteMoment.mono {η : ReturnDistribution S A} {p q : ℝ≥0∞}
     (hη : η.HasFiniteMoment q) (hp : 1 ≤ p) (hpq : p ≤ q) : η.HasFiniteMoment p :=
   ⟨hp, hpq.trans_lt hη.2.1, fun s a ↦ (hη.2.2 s a).mono_exponent hpq⟩
 
-/-- For a family `η` with finite first absolute moment, the mean at state `s` and action `a` is
-$\int x\,\eta(s,a)(dx)$. The proof argument certifies integrability of the identity under each
-component law and does not affect the value. -/
-noncomputable def mean (η : ReturnDistribution S A) (_hη : η.HasFiniteMoment 1) : S → A → ℝ :=
+/-- The mean at state `s` and action `a` is the Bochner integral $\int x\,\eta(s,a)(dx)$.
+It is the expectation when the identity is integrable under that component law. Otherwise
+Mathlib's Bochner integral returns `0` at that component, not a finite expectation. -/
+noncomputable def mean (η : ReturnDistribution S A) : S → A → ℝ :=
   fun s a ↦ ∫ x, x ∂(η s a : Measure ℝ)
 
 /-- The cumulative distribution function of the law at `(s, a)` is Mathlib's
@@ -100,8 +101,8 @@ theorem hasFiniteMoment_deterministic (r : S → A → ℝ) {q : ℝ≥0∞}
   ⟨hq, hqfin, fun _ _ ↦ memLp_dirac (by simp)⟩
 
 @[simp]
-theorem mean_deterministic (r : S → A → ℝ) (h : (deterministic r).HasFiniteMoment 1)
-    (s : S) (a : A) : (deterministic r).mean h s a = r s a :=
+theorem mean_deterministic (r : S → A → ℝ) (s : S) (a : A) :
+    (deterministic r).mean s a = r s a :=
   integral_dirac id (r s a)
 
 @[simp]
