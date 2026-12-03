@@ -49,8 +49,8 @@ integer-extension charts; the bottom/negative maps are zero and the top map is T
 noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
     (f : K ⟶ L) (i : EInt) :
     { g : K.partialTotalEIntFiltration.obj i ⟶ L.partialTotalEIntFiltration.obj i //
-      g ≫ horizontalCompleteFilteredTotalToTotal L i =
-        horizontalCompleteFilteredTotalToTotal K i ≫ total.map f (ComplexShape.down ℕ) } := by
+      g ≫ partialTotalEIntFiltrationι L i =
+        partialTotalEIntFiltrationι K i ≫ total.map f (ComplexShape.down ℕ) } := by
   induction i using WithBotTop.rec with
   | bot =>
       refine ⟨0, ?_⟩
@@ -97,8 +97,8 @@ K, ι_i^L:G_i(L)→Tot L the inclusions, G_i(f)≫ι_i^L=ι_i^K≫Tot f. -/
 theorem horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal
     (f : K ⟶ L) (i : EInt) :
     horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
-        horizontalCompleteFilteredTotalToTotal L i =
-      horizontalCompleteFilteredTotalToTotal K i ≫
+        partialTotalEIntFiltrationι L i =
+      partialTotalEIntFiltrationι K i ≫
         total.map f (ComplexShape.down ℕ) :=
   (horizontalCompleteFilteredTotalComplexMapOfBicomplexData f i).2
 
@@ -113,36 +113,36 @@ theorem horizontalCompleteFilteredTotalComplexMapOfBicomplex_naturality
       K.partialTotalEIntFiltration.map (homOfLE h) ≫
         horizontalCompleteFilteredTotalComplexMapOfBicomplex f j := by
   apply (cancel_mono
-    (horizontalCompleteFilteredTotalToTotal L j)).1
+    (partialTotalEIntFiltrationι L j)).1
   calc
     (horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
           L.partialTotalEIntFiltration.map (homOfLE h)) ≫
-        horizontalCompleteFilteredTotalToTotal L j =
+        partialTotalEIntFiltrationι L j =
       horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
         (L.partialTotalEIntFiltration.map (homOfLE h) ≫
-          horizontalCompleteFilteredTotalToTotal L j) :=
+          partialTotalEIntFiltrationι L j) :=
       Category.assoc _ _ _
     _ = horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
-        horizontalCompleteFilteredTotalToTotal L i := by
-      rw [horizontalCompleteFilteredTotalMap_toTotal]
-    _ = horizontalCompleteFilteredTotalToTotal K i ≫
+        partialTotalEIntFiltrationι L i := by
+      rw [partialTotalEIntFiltration_map_comp_ι]
+    _ = partialTotalEIntFiltrationι K i ≫
         total.map f (ComplexShape.down ℕ) :=
       horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal f i
     _ = (K.partialTotalEIntFiltration.map (homOfLE h) ≫
-          horizontalCompleteFilteredTotalToTotal K j) ≫
+          partialTotalEIntFiltrationι K j) ≫
         total.map f (ComplexShape.down ℕ) := by
-      rw [horizontalCompleteFilteredTotalMap_toTotal]
+      rw [partialTotalEIntFiltration_map_comp_ι]
     _ = K.partialTotalEIntFiltration.map (homOfLE h) ≫
-        (horizontalCompleteFilteredTotalToTotal K j ≫
+        (partialTotalEIntFiltrationι K j ≫
           total.map f (ComplexShape.down ℕ)) :=
       Category.assoc _ _ _
     _ = K.partialTotalEIntFiltration.map (homOfLE h) ≫
         (horizontalCompleteFilteredTotalComplexMapOfBicomplex f j ≫
-          horizontalCompleteFilteredTotalToTotal L j) := by
+          partialTotalEIntFiltrationι L j) := by
       rw [horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal]
     _ = (K.partialTotalEIntFiltration.map (homOfLE h) ≫
           horizontalCompleteFilteredTotalComplexMapOfBicomplex f j) ≫
-        horizontalCompleteFilteredTotalToTotal L j :=
+        partialTotalEIntFiltrationι L j :=
       (Category.assoc _ _ _).symm
 
 /-- Let C be preadditive with a zero object and finite coproducts and K a bicomplex of shape (down

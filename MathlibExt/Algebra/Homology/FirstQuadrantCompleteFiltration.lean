@@ -46,15 +46,15 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
 
 /-- The actual completed partial-total map to the full total at the top index. -/
-noncomputable def horizontalCompleteFilteredTotalToTotal (i : EInt) :
+noncomputable def partialTotalEIntFiltrationι (i : EInt) :
     K.partialTotalEIntFiltration.obj i ⟶ K.total (ComplexShape.down ℕ) :=
   K.partialTotalEIntFiltration.map (homOfLE (show i ≤ ⊤ from le_top)) ≫
     (eqToIso K.partialTotalEIntFiltration_obj_top).hom
 
 /-- Every completed stage inclusion is monic in the canonical diagram. -/
-instance horizontalCompleteFilteredTotalToTotal_mono (i : EInt) :
-    Mono (horizontalCompleteFilteredTotalToTotal K i) := by
-  dsimp only [horizontalCompleteFilteredTotalToTotal]
+instance partialTotalEIntFiltrationι_mono (i : EInt) :
+    Mono (partialTotalEIntFiltrationι K i) := by
+  dsimp only [partialTotalEIntFiltrationι]
   induction i using WithBotTop.rec with
   | bot =>
       have hz : IsZero (K.partialTotalEIntFiltration.obj (⊥ : EInt)) := by
@@ -88,13 +88,14 @@ instance horizontalCompleteFilteredTotalToTotal_mono (i : EInt) :
           K.partialTotalFunctor a (by omega)
         exact hz.mono _
 
+omit [HasZeroObject C] in
 /-- Completed stage maps commute with the canonical map to the full total. -/
 @[reassoc]
-theorem horizontalCompleteFilteredTotalMap_toTotal {i j : EInt} (h : i ≤ j) :
+theorem partialTotalEIntFiltration_map_comp_ι {i j : EInt} (h : i ≤ j) :
     K.partialTotalEIntFiltration.map (homOfLE h) ≫
-        horizontalCompleteFilteredTotalToTotal K j =
-      horizontalCompleteFilteredTotalToTotal K i := by
-  dsimp only [horizontalCompleteFilteredTotalToTotal]
+        partialTotalEIntFiltrationι K j =
+      partialTotalEIntFiltrationι K i := by
+  dsimp only [partialTotalEIntFiltrationι]
   rw [← Category.assoc, ← Functor.map_comp]
   rfl
 
@@ -102,10 +103,10 @@ theorem horizontalCompleteFilteredTotalMap_toTotal {i j : EInt} (h : i ≤ j) :
 noncomputable def horizontalCompleteTotalFiltration :
     CategoryTheory.Filtration (K.total (ComplexShape.down ℕ)) EInt where
   toMonoOver :=
-    { obj := fun i => MonoOver.mk (horizontalCompleteFilteredTotalToTotal K i)
-        (hf := horizontalCompleteFilteredTotalToTotal_mono K i)
-      map := fun {i j} f => MonoOver.homMk (K.partialTotalEIntFiltration.map f)
-        (horizontalCompleteFilteredTotalMap_toTotal K (leOfHom f))
+    { obj := fun i => MonoOver.mk (partialTotalEIntFiltrationι K i)
+        (hf := partialTotalEIntFiltrationι_mono K i)
+      map := fun {_ _} f => MonoOver.homMk (K.partialTotalEIntFiltration.map f)
+        (partialTotalEIntFiltration_map_comp_ι K (leOfHom f))
       map_id := fun _ => Subsingleton.elim _ _
       map_comp := fun _ _ => Subsingleton.elim _ _ }
 
@@ -134,18 +135,18 @@ theorem horizontalCompleteTotalFiltration_diagram_map {i j : EInt} (h : i ≤ j)
 @[simp]
 theorem horizontalCompleteTotalFiltration_ι_app (i : EInt) :
     (horizontalCompleteTotalFiltration K).ι.app i =
-      horizontalCompleteFilteredTotalToTotal K i := rfl
+      partialTotalEIntFiltrationι K i := rfl
 
 /-- At a nonnegative finite cut a, degree n is the full total whenever n≤a.toNat.
 The comparison uses the canonical finite-stage chart and the explicit degreewise retraction. -/
-noncomputable def horizontalCompleteFilteredTotalEvalIsoOfLE
+noncomputable def partialTotalEIntFiltrationXIsoOfLE
     (a : ℤ) (ha : 0 ≤ a) (n : ℕ) (h : n ≤ a.toNat) :
     (K.partialTotalEIntFiltration.obj (a : EInt)).X n ≅
       (K.total (ComplexShape.down ℕ)).X n := by
   let e : K.partialTotalEIntFiltration.obj (a : EInt) ≅ K.partialTotal a.toNat :=
     CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha
   exact (HomologicalComplex.eval C (ComplexShape.down ℕ) n).mapIso e ≪≫
-    horizontalFilteredTotalIsoOfLE K a.toNat n h
+    partialTotalXIsoOfLE K a.toNat n h
 
 /-- Regrading the canonical completed diagram by n↦−n gives its cochain diagram. -/
 noncomputable def horizontalCompleteFiltrationCochainDiagram : EInt ⥤ CochainComplex C ℤ :=
@@ -167,7 +168,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 /-- The canonical completed spectral object's connecting map is induced by the actual cone
 composition triangle, in degrees n,n' with n+1=n' and its native cone sign convention. -/
-theorem horizontalCompleteFiltrationSpectralObject_δ
+theorem partialTotalSpectralObject_δ
     {i j k : EInt} (f : i ⟶ j) (g : j ⟶ k) (n n' : ℤ) (h : n + 1 = n') :
     K.partialTotalSpectralObject.δ f g n n' h =
       (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).homologySequenceδ
@@ -180,12 +181,16 @@ theorem horizontalCompleteFiltrationSpectralObject_δ
   have hδ : (S.precomp G).δ f g =
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃ := by
-    simp [S, Triangulated.SpectralObject.δ, Triangulated.SpectralObject.precomp,
-      HomotopyCategory.spectralObjectMappingCone, Functor.mapComposableArrows,
-      Functor.mapComposableArrowsObjMk₁Iso, ComposableArrows.isoMk₁,
-      ComposableArrows.Precomp.obj, ComposableArrows.Precomp.map,
-      HomotopyCategory.composableArrowsFunctor, CochainComplex.mappingCone.map_id] <;>
-      exact CategoryTheory.Category.comp_id _
+    change (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+        (CochainComplex.mappingCone.map (G.map g) (G.map g) (𝟙 _) (𝟙 _)
+          (by simp only [Category.id_comp, Category.comp_id])) ≫
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+          (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃ ≫
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+          (CochainComplex.mappingCone.map (G.map f) (G.map f) (𝟙 _) (𝟙 _)
+            (by simp only [Category.id_comp, Category.comp_id])))⟦(1 : ℤ)⟧' = _
+    simp only [CochainComplex.mappingCone.map_id, Functor.map_id, Category.id_comp]
+    exact Category.comp_id _
   have hδ' : K.partialTotalHomotopySpectralObject.δ f g =
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle
@@ -200,6 +205,8 @@ theorem horizontalCompleteFiltrationSpectralObject_δ
   dsimp only [CategoryTheory.Functor.homologySequenceδ,
     CategoryTheory.Triangulated.SpectralObject.triangle]
   rw [hδ']
+  simp only [CategoryTheory.Pretriangulated.Triangle.mk]
+  rfl
 
 end HomologicalComplex₂
 

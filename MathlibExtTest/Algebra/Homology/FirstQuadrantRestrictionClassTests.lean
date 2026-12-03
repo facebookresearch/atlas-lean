@@ -86,7 +86,7 @@ private lemma cell_isZero (p q : ℕ) (h : p + q ≠ 0) : IsZero ((K.X p).X q) :
 
 private abbrev T := K.total (ComplexShape.down ℕ)
 private abbrev F := canonicalCompletedStage K ((0 : ℤ) : EInt)
-private abbrev inclusion := horizontalCompleteFilteredTotalToTotal K ((0 : ℤ) : EInt)
+private abbrev inclusion := partialTotalEIntFiltrationι K ((0 : ℤ) : EInt)
 
 private lemma total_d10 : T.d 1 0 = 0 := by
   apply Sigma.hom_ext
@@ -140,7 +140,7 @@ private lemma totalInput_double : totalInput ≫ totalDouble.f 0 = doubleQ ≫ t
 private lemma filteredInput_double :
     filteredInput ≫ filteredDouble.f 0 = doubleQ ≫ filteredInput := by
   have : IsIso (inclusion.f 0) :=
-    horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg K 0 (by decide) 0 (by decide)
+    partialTotalEIntFiltrationι_f_isIso_of_nonneg K 0 (by decide) 0 (by decide)
   apply (cancel_mono (inclusion.f 0)).1
   have h := congrArg (fun f : F ⟶ T => f.f 0)
     (horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal

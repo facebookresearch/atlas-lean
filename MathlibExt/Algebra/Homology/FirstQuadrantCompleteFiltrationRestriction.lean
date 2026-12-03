@@ -131,7 +131,7 @@ theorem horizontalCompleteTotalFiltrationNatRestrictionIso_hom_comp_ι
     (horizontalCompleteFilteredTotalComplexFiniteIso K
           (n : ℤ) (Int.natCast_nonneg n)).hom ≫
         partialTotalι K n =
-      horizontalCompleteFilteredTotalToTotal K ((n : ℤ) : EInt)
+      partialTotalEIntFiltrationι K ((n : ℤ) : EInt)
   exact horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal K
     (n : ℤ) (Int.natCast_nonneg n)
 

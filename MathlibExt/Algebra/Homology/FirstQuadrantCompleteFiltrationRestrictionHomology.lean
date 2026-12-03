@@ -237,7 +237,7 @@ theorem
     ((horizontalCompleteTotalFiltrationNatRestrictionHomologyDiagramToTotal
       (C := C) n).app K).app i =
       HomologicalComplex.homologyMap
-        (horizontalCompleteFilteredTotalToTotal K ((i : ℤ) : EInt)) n :=
+        (partialTotalEIntFiltrationι K ((i : ℤ) : EInt)) n :=
   rfl
 
 /-- Let C be preadditive with a zero object, finite coproducts and homology for chain complexes. For

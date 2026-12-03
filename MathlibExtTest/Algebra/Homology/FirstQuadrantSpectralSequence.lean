@@ -119,8 +119,8 @@ example : IsZero ((horizontalCompleteFiltrationCochainDiagram square).obj
   exact horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
     square (-1) (by decide)
 
-example : IsIso ((horizontalCompleteFilteredTotalToTotal square ((1 : ℤ) : EInt)).f 1) :=
-  horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg square 1 (by decide) 1 (by decide)
+example : IsIso ((partialTotalEIntFiltrationι square ((1 : ℤ) : EInt)).f 1) :=
+  partialTotalEIntFiltrationι_f_isIso_of_nonneg square 1 (by decide) 1 (by decide)
 
 example : IsZero (((partialTotalSpectralObject square).H 1).obj
     (ComposableArrows.mk₁ (homOfLE
@@ -170,7 +170,7 @@ private lemma totalZeroRecover_ι :
 
 example : ¬ IsZero (canonicalCompletedStage square ((0 : ℤ) : EInt)) := by
   intro hz
-  let e := horizontalCompleteFilteredTotalEvalIsoOfLE square 0 (by decide) 0 (by decide)
+  let e := partialTotalEIntFiltrationXIsoOfLE square 0 (by decide) 0 (by decide)
   have hzX := (HomologicalComplex.eval (ModuleCat ℚ) (ComplexShape.down ℕ) 0).map_isZero hz
   have hzT : IsZero ((square.total (ComplexShape.down ℕ)).X 0) :=
     IsZero.of_iso hzX e.symm

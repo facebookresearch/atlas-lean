@@ -45,7 +45,7 @@ theorem horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal
     (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
     (a : ℤ) (ha : 0 ≤ a) :
     (horizontalCompleteFilteredTotalComplexFiniteIso K a ha).hom ≫ K.partialTotalι a.toNat =
-      horizontalCompleteFilteredTotalToTotal K (a : EInt) := by
+      partialTotalEIntFiltrationι K (a : EInt) := by
   change (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).hom ≫
       K.partialTotalToTotal.app a.toNat =
     CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor

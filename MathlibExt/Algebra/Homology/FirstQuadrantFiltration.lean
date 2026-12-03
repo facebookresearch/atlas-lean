@@ -40,7 +40,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 
 /-- The degreewise retraction to the canonical partial total, retaining exactly the cells
 with horizontal index at most the cut. -/
-noncomputable def totalToHorizontalFilteredTotal (p n : ℕ) :
+noncomputable def totalToPartialTotal (p n : ℕ) :
     (K.total (ComplexShape.down ℕ)).X n ⟶ (K.partialTotal p).X n :=
   K.totalDesc (fun i j hij =>
     if hi : i ≤ p then K.partialTotalComponent p ⟨i, Nat.lt_succ_of_le hi⟩ j n hij
@@ -48,8 +48,8 @@ noncomputable def totalToHorizontalFilteredTotal (p n : ℕ) :
 
 /-- Each full-total cell has its retained partial-total coordinate, or zero outside the cut. -/
 @[reassoc]
-theorem ιTotal_totalToHorizontalFilteredTotal (p n i j : ℕ) (hij : i + j = n) :
-    K.ιTotal (ComplexShape.down ℕ) i j n hij ≫ totalToHorizontalFilteredTotal K p n =
+theorem ιTotal_totalToPartialTotal (p n i j : ℕ) (hij : i + j = n) :
+    K.ιTotal (ComplexShape.down ℕ) i j n hij ≫ totalToPartialTotal K p n =
       if hi : i ≤ p then K.partialTotalComponent p ⟨i, Nat.lt_succ_of_le hi⟩ j n hij
       else 0 :=
   K.ι_totalDesc _ i j hij
@@ -64,7 +64,7 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
   let toPartial : ((K.firstStupidTrunc p).total (ComplexShape.down ℕ)).X n ⟶
       (K.partialTotal p).X n :=
     eqToHom (congrArg (fun L => L.X n) hPT)
-  letI toPartial_epi : Epi toPartial :=
+  let _ : Epi toPartial :=
     inferInstanceAs (Epi (eqToHom (congrArg (fun L => L.X n) hPT)))
   apply (cancel_epi toPartial).1
   apply HomologicalComplex₂.total.hom_ext
@@ -76,7 +76,7 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
     let hST : K.stupidTrunc e = K.firstStupidTrunc p := rfl
     let toStage : ((K.stupidTrunc e).X i).X j ⟶ ((K.firstStupidTrunc p).X i).X j :=
       eqToHom (congrArg (fun L => (L.X i).X j) hST)
-    letI toStage_epi : Epi toStage :=
+    let _ : Epi toStage :=
       inferInstanceAs (Epi (eqToHom (congrArg (fun L => (L.X i).X j) hST)))
     have hcoord : K.partialTotalComponent p i' j n hij =
         (K.stupidTruncXIso e he).inv.f j ≫ toStage ≫
@@ -95,41 +95,41 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
     exact hz.eq_of_src _ _
 
 /-- The canonical partial-total inclusion followed by its degreewise retraction is identity. -/
-theorem horizontalFilteredTotalToTotal_comp_retraction (p n : ℕ) :
-    (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n =
+theorem partialTotalι_f_comp_totalToPartialTotal (p n : ℕ) :
+    (K.partialTotalι p).f n ≫ totalToPartialTotal K p n =
       𝟙 ((K.partialTotal p).X n) := by
   apply partialTotal_degree_hom_ext K p n
   intro i j hij
   rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalι,
-    ιTotal_totalToHorizontalFilteredTotal, dif_pos (Nat.le_of_lt_succ i.2)]
+    ιTotal_totalToPartialTotal, dite_eq_left (Nat.le_of_lt_succ i.2)]
   exact (Category.comp_id _).symm
 
 /-- Split-monomorphism data for each degree of the canonical partial-total inclusion. -/
-noncomputable def horizontalFilteredTotalToTotalSplitMono (p n : ℕ) :
+noncomputable def partialTotalι_f_splitMono (p n : ℕ) :
     SplitMono ((K.partialTotalι p).f n) where
-  retraction := totalToHorizontalFilteredTotal K p n
-  id := horizontalFilteredTotalToTotal_comp_retraction K p n
+  retraction := totalToPartialTotal K p n
+  id := partialTotalι_f_comp_totalToPartialTotal K p n
 
 /-- When n≤p, every full-total degree-n cell is retained by the degreewise retraction. -/
-theorem totalToHorizontalFilteredTotal_comp_toTotal_of_le (p n : ℕ) (h : n ≤ p) :
-    totalToHorizontalFilteredTotal K p n ≫ (K.partialTotalι p).f n =
+theorem totalToPartialTotal_comp_partialTotalι_f_of_le (p n : ℕ) (h : n ≤ p) :
+    totalToPartialTotal K p n ≫ (K.partialTotalι p).f n =
       𝟙 ((K.total (ComplexShape.down ℕ)).X n) := by
   apply HomologicalComplex₂.total.hom_ext
   intro i j hij
   change i + j = n at hij
   have hi : i ≤ p := by omega
-  rw [← Category.assoc, ιTotal_totalToHorizontalFilteredTotal, dif_pos hi,
+  rw [← Category.assoc, ιTotal_totalToPartialTotal, dite_eq_left hi,
     K.partialTotalComponent_comp_partialTotalι]
   exact (Category.comp_id _).symm
 
 /-- The canonical partial-total inclusion is a degree-n isomorphism once n≤p, under
 preadditivity and finite coproducts alone. Its inverse is the explicit retained-cell retraction. -/
-noncomputable def horizontalFilteredTotalIsoOfLE (p n : ℕ) (h : n ≤ p) :
+noncomputable def partialTotalXIsoOfLE (p n : ℕ) (h : n ≤ p) :
     (K.partialTotal p).X n ≅ (K.total (ComplexShape.down ℕ)).X n where
   hom := (K.partialTotalι p).f n
-  inv := totalToHorizontalFilteredTotal K p n
-  hom_inv_id := horizontalFilteredTotalToTotal_comp_retraction K p n
-  inv_hom_id := totalToHorizontalFilteredTotal_comp_toTotal_of_le K p n h
+  inv := totalToPartialTotal K p n
+  hom_inv_id := partialTotalι_f_comp_totalToPartialTotal K p n
+  inv_hom_id := totalToPartialTotal_comp_partialTotalι_f_of_le K p n h
 
 end HomologicalComplex₂
 
