@@ -19,7 +19,9 @@ At a fixed depth, lexicographic comparison of the digit tails agrees with compar
 weighted lengths. For different depths, the first or last seed letter bounds the interval of
 integers represented at each depth. Together these give the complement radix order. For a
 length-two substitution and a period-one point, the image and the binary values identify the
-representations with canonical two's complement words.
+representations with canonical two's complement words. The characterization allows arbitrary
+alphabets: the proof checks only individual letter images, while the paper assumes a finite
+alphabet.
 
 ## References
 
