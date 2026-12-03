@@ -20,6 +20,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [ND26] STACKER-CRANE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: a STACKER-CRANE instance (vertex count `n`, directed edges `A` as
@@ -86,7 +85,7 @@ def IsCycleAt (i : StackerCraneInstance) (s : ℕ) (c : List (Fin (moves i).leng
       ((moves i)[c[j]]).2.1 = ((moves i)[c[(j + 1) % c.length]'(Nat.mod_lt _ (by omega))]).1) ∧
     ∀ h : 0 < c.length, ((moves i)[c[0]]).1 = s
 
-/-- Some `k` cycles, each containing `s` and of length at most `K`, together traverse every
+/-- Some `k` cycles at `s` (possibly empty), each of length at most `K`, together traverse every
 directed edge (index `< |A|` in `moves`). -/
 def KStackerCraneFeasible (i : KStackerCraneInstance) : Prop :=
   ∃ cs : List (List (Fin (moves i.1).length)), cs.length = i.2.2 ∧
@@ -103,12 +102,18 @@ noncomputable def kStackerCraneDec :
   | some i => decide (WellFormed i ∧ KStackerCraneFeasible i)
   | none => false
 
-/-- **K-STACKER CRANE PROBLEM is NP-complete.** Source: Crescenzi and Kann, MINIMUM K-STACKER CRANE
-PROBLEM; Frederickson, Hecht, and Kim (1978); Garey and Johnson (1979), [ND26]. -/
-public theorem_wanted kStackerCrane_npComplete :
-    kStackerCraneDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kStackerCraneDec
+/-- **K-STACKER CRANE PROBLEM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted kStackerCrane_mem_NP :
+    kStackerCraneDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-STACKER CRANE PROBLEM.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-STACKER CRANE PROBLEM;
+Frederickson, Hecht, and Kim (1978); Garey and Johnson (1979), [ND26]. -/
+public theorem_wanted satDec_polyManyOneRed_kStackerCrane :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kStackerCraneDec
 
 end MetaMathlibExt.Complexity.NPComplete.KStackerCrane

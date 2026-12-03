@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ReciprocalRootDistanceSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef1f9880f58779649e329b9f9fd9deb0bc4ebdda3099c6788abad43b311e630e", "rationale": "Preserve the Formal-Math-derived statement and cited docstring from WantedExt/NumberTheory/ModularInverseProductMeanWanted.lean when proving the Bordellès–Tóth reciprocal root-distance bound in ATLAS. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

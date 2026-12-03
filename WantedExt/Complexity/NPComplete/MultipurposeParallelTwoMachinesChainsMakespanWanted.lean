@@ -20,11 +20,12 @@ strong sense, Du et al.).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessWanted
-public import WantedExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsWanted
+public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 public import WantedExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanWanted
 
 @[expose] public section
@@ -56,7 +57,7 @@ machine of `μᵢ`, each machine processing at most one job at a time. With sing
 and identical machines this is `PMPM`, and `P` is the special case of `PMPM` in which every
 `μᵢ` contains all `m` machines. An instance is therefore an MPM job-shop instance
 (`MPMJobShopInstance` and `MPMWellFormed` of
-`WantedExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsWanted`: the number `m` of
+`CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs`: the number `m` of
 machines, numbered `1, …, m`, the jobs as lists of operations `(pᵢ, μᵢ)` with nonempty machine
 sets, and a bound) in which every job has exactly one operation, together with the list of
 precedence arcs, which must name jobs and form an acyclic digraph (`Prec` and `PrecWellFormed`
@@ -78,11 +79,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: an MPM job-shop instance (`m`, the jobs as lists of operations `(pᵢ, μᵢ)`, the
@@ -120,13 +119,18 @@ noncomputable def multipurposeParallelTwoMachinesChainsMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelTwoMachinesChainsMakespanFeasible i)
   | none => false
 
-/-- **`PMPM2|chains|C_max` is NP-complete.**
-Source: Du, Leung and Young (1991), via the case
-`μᵢ = {M₁, M₂}`; Brucker (2007), Table 5.3. -/
-public theorem_wanted multipurposeParallelTwoMachinesChainsMakespan_npComplete :
-    multipurposeParallelTwoMachinesChainsMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelTwoMachinesChainsMakespanDec
+/-- **`PMPM2|chains|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelTwoMachinesChainsMakespan_mem_NP :
+    multipurposeParallelTwoMachinesChainsMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM2|chains|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Du, Leung and Young (1991), via the case `μᵢ = {M₁, M₂}`;
+Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelTwoMachinesChainsMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelTwoMachinesChainsMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesChainsMakespan
