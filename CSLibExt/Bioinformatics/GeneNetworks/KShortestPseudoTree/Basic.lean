@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Cslib.Foundations.Data.List.IsChainFromTo
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Fintype.List
 public import Mathlib.Basic.Real.Basic
@@ -70,10 +71,10 @@ def pathLength (d : V → V → ℝ) : List V → ℝ
   | u :: v :: rest => d u v + pathLength d (v :: rest)
   | _ => 0
 
--- A list of vertices is a simple path from `s` to `a` in `G` when it starts at `s`, ends at `a`,
--- joins consecutive vertices by edges of `G` and repeats no vertex.
+-- A list of vertices is a simple path from `s` to `a` in `G` when it is a chain of edges of `G`
+-- from `s` to `a` (CSLib's `List.IsChainFromTo`) that repeats no vertex.
 def IsSimplePath (G : Digraph V) (s a : V) (p : List V) : Prop :=
-  p.head? = some s ∧ p.getLast? = some a ∧ p.IsChain G.Adj ∧ p.Nodup
+  p.IsChainFromTo G.Adj s a ∧ p.Nodup
 
 -- The nonempty prefixes of a list.
 def prefixes [DecidableEq V] (p : List V) : Finset (List V) :=
@@ -147,21 +148,43 @@ section SimplePath
 
 variable {G : Digraph V} {s a : V}
 
-theorem IsSimplePath.ne_nil {p : List V} (h : IsSimplePath G s a p) : p ≠ [] := by
-  rintro rfl
-  simp [IsSimplePath] at h
+theorem isSimplePath_iff {p : List V} : IsSimplePath G s a p ↔
+    p.head? = some s ∧ p.getLast? = some a ∧ p.IsChain G.Adj ∧ p.Nodup := by
+  constructor
+  · rintro ⟨hc, hnd⟩
+    refine ⟨?_, ?_, hc.isChain, hnd⟩
+    · rw [List.head?_eq_some_head hc.ne_nil, hc.head_eq]
+    · rw [List.getLast?_eq_some_getLast hc.ne_nil, hc.getLast_eq]
+  · rintro ⟨h1, h2, h3, h4⟩
+    have hne : p ≠ [] := by
+      rintro rfl
+      simp at h1
+    refine ⟨⟨h3, hne, ?_, ?_⟩, h4⟩
+    · exact Option.some_injective _ ((List.head?_eq_some_head hne).symm.trans h1)
+    · exact Option.some_injective _ ((List.getLast?_eq_some_getLast hne).symm.trans h2)
+
+theorem IsSimplePath.head?_eq {p : List V} (h : IsSimplePath G s a p) : p.head? = some s :=
+  (isSimplePath_iff.mp h).1
+
+theorem IsSimplePath.getLast?_eq_some {p : List V} (h : IsSimplePath G s a p) :
+    p.getLast? = some a :=
+  (isSimplePath_iff.mp h).2.1
+
+theorem IsSimplePath.isChain {p : List V} (h : IsSimplePath G s a p) : p.IsChain G.Adj :=
+  h.1.isChain
+
+theorem IsSimplePath.nodup {p : List V} (h : IsSimplePath G s a p) : p.Nodup :=
+  h.2
+
+theorem IsSimplePath.ne_nil {p : List V} (h : IsSimplePath G s a p) : p ≠ [] :=
+  h.1.ne_nil
 
 theorem IsSimplePath.take {P : List V} (h : IsSimplePath G s a P) {i : ℕ} (hi : i < P.length) :
-    IsSimplePath G s P[i] (P.take (i + 1)) := by
-  obtain ⟨h1, h2, h3, h4⟩ := h
-  refine ⟨?_, ?_, h3.take _, h4.sublist (List.take_sublist _ _)⟩
-  · rw [List.head?_take]
-    simp [h1]
-  · rw [List.getLast?_take]
-    simp [List.getElem?_eq_getElem hi]
+    IsSimplePath G s P[i] (P.take (i + 1)) :=
+  ⟨h.1.take hi, h.2.sublist (List.take_sublist _ _)⟩
 
 theorem IsSimplePath.eq_singleton {p : List V} (h : IsSimplePath G s s p) : p = [s] := by
-  obtain ⟨h1, h2, -, h4⟩ := h
+  obtain ⟨h1, h2, -, h4⟩ := isSimplePath_iff.mp h
   obtain ⟨t, rfl⟩ : ∃ t, p = s :: t := by
     cases p with
     | nil => simp at h1
@@ -177,12 +200,12 @@ theorem IsSimplePath.eq_singleton {p : List V} (h : IsSimplePath G s s p) : p = 
       exact List.mem_of_getLast? h2
     exact (List.nodup_cons.mp h4).1 hmem
 
-theorem isSimplePath_singleton : IsSimplePath G s s [s] := by
-  simp [IsSimplePath]
+theorem isSimplePath_singleton : IsSimplePath G s s [s] :=
+  ⟨List.isChainFromTo_singleton, List.nodup_singleton s⟩
 
 theorem IsSimplePath.getLast?_eq {p : List V} {b : V} (h : IsSimplePath G s a p)
     (hb : p.getLast? = some b) : b = a := by
-  rw [h.2.1] at hb
+  rw [h.getLast?_eq_some] at hb
   exact (Option.some_injective _ hb).symm
 
 end SimplePath
@@ -212,8 +235,8 @@ strictly smaller length.
 
 Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
 regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, where the top-$k$
-paths are the $k$ shortest ones. The form by strictly shorter paths, which keeps ties, is ours; it
-agrees with the source's when distinct simple paths to $a$ have distinct lengths. -/
+paths are the $k$ shortest ones; the form by strictly shorter paths, which keeps ties, is not the
+source's. -/
 noncomputable def topPaths (G : Digraph V) (d : V → V → ℝ) (s : V) (k : ℕ) (a : V) :
     Finset (List V) :=
   (simplePaths G s a).filter fun p => (shorterPaths G d s a p).card < k
@@ -232,7 +255,7 @@ theorem mem_simplePaths {p : List V} : p ∈ simplePaths G s a ↔ IsSimplePath 
   · intro h
     refine ⟨?_, h⟩
     simp only [Finset.mem_map, Finset.mem_univ, Function.Embedding.subtype_apply, true_and]
-    exact ⟨⟨p, h.2.2.2⟩, rfl⟩
+    exact ⟨⟨p, h.nodup⟩, rfl⟩
 
 theorem mem_shorterPaths {p q : List V} :
     q ∈ shorterPaths G d s a p ↔ q ∈ simplePaths G s a ∧ pathLength d q < pathLength d p := by
@@ -335,7 +358,7 @@ theorem topPaths_disjoint {b : V} (hab : a ≠ b) :
   intro p hpa hpb
   have ha := mem_simplePaths.mp (topPaths_subset_simplePaths hpa)
   have hb := mem_simplePaths.mp (topPaths_subset_simplePaths hpb)
-  exact hab (hb.getLast?_eq ha.2.1)
+  exact hab (hb.getLast?_eq ha.getLast?_eq_some)
 
 end TopPaths
 
@@ -495,7 +518,7 @@ theorem exists_isSimplePath_of_mem_pseudoTree {q : List V} (hq : q ∈ pseudoTre
       rw [Nat.sub_add_cancel (List.length_pos_iff.mpr hq0)]
       exact List.prefix_iff_eq_take.mp hqp
     rw [heq]
-    exact ⟨_, (hps.take hlen).2.1, hps.take hlen⟩
+    exact ⟨_, (hps.take hlen).getLast?_eq_some, hps.take hlen⟩
 
 end PseudoTree
 
@@ -534,14 +557,14 @@ theorem exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P : List V}
     have hlen : i + 1 = P.length := by omega
     have htake : P.take (i + 1) = P := by rw [hlen, List.take_length]
     have hlast : P[i] = a := by
-      have := hP1s.2.1
-      rw [htake, hPs.2.1] at this
+      have := hP1s.getLast?_eq_some
+      rw [htake, hPs.getLast?_eq_some] at this
       exact (Option.some_injective _ this).symm
     rw [htake, hlast] at hP1
     exact hP1 hP
   -- The vertex `B` does not occur again on `P` after position `i`.
   have hBnot : P[i] ∉ P.drop (i + 1) := by
-    have hnd := hPs.2.2.2
+    have hnd := hPs.nodup
     rw [← List.take_append_drop (i + 1) P, List.nodup_append] at hnd
     have hmem : P[i] ∈ P.take (i + 1) := by
       rw [List.mem_iff_getElem]
@@ -550,30 +573,30 @@ theorem exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P : List V}
   -- Write `Q` as its last vertex `B` appended to its other vertices.
   obtain ⟨Q', hQ'⟩ : ∃ Q', Q = Q' ++ [P[i]] := by
     refine ⟨Q.dropLast, ?_⟩
-    have := List.dropLast_append_getLast? (l := Q) (a := P[i]) hQs.2.1
+    have := List.dropLast_append_getLast? (l := Q) (a := P[i]) hQs.getLast?_eq_some
     exact this.symm
   have hdrop : P.drop i = P[i] :: P.drop (i + 1) := List.drop_eq_getElem_cons hi
   refine ⟨Q ++ P.drop (i + 1), ?_, List.prefix_append _ _⟩
   have hRs : IsSimplePath G s a (Q ++ P.drop (i + 1)) := by
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine isSimplePath_iff.mpr ⟨?_, ?_, ?_, ?_⟩
     · rw [List.head?_append_of_ne_nil _ hQs.ne_nil]
-      exact hQs.1
+      exact hQs.head?_eq
     · have hne : P.drop (i + 1) ≠ [] := by
         rw [Ne, List.drop_eq_nil_iff]
         omega
       rw [List.getLast?_append_of_ne_nil _ hne, List.getLast?_drop]
       split_ifs with h
       · omega
-      · exact hPs.2.1
-    · have hc1 : (Q' ++ [P[i]]).IsChain G.Adj := hQ' ▸ hQs.2.2.1
+      · exact hPs.getLast?_eq_some
+    · have hc1 : (Q' ++ [P[i]]).IsChain G.Adj := hQ' ▸ hQs.isChain
       have hc2 : ([P[i]] ++ P.drop (i + 1)).IsChain G.Adj := by
         rw [List.singleton_append, ← hdrop]
-        exact hPs.2.2.1.drop i
+        exact hPs.isChain.drop i
       rw [hQ', List.append_assoc]
       have := hc1.append_overlap hc2 (List.cons_ne_nil _ _)
       rwa [List.append_assoc] at this
     · rw [List.nodup_append]
-      refine ⟨hQs.2.2.2, hPs.2.2.2.sublist (List.drop_sublist _ _), ?_⟩
+      refine ⟨hQs.nodup, hPs.nodup.sublist (List.drop_sublist _ _), ?_⟩
       intro x hxQ y hy hxy
       subst hxy
       have hxB : x ≠ P[i] := fun h => hBnot (h ▸ hy)
@@ -602,8 +625,8 @@ theorem isPathNode_iff {p : List V} :
     exact (mem_simplePaths.mp (topPaths_subset_simplePaths hpb)).eq_singleton
   · rintro ⟨a, ha, hpa⟩
     have hs := mem_simplePaths.mp (topPaths_subset_simplePaths hpa)
-    refine ⟨mem_pseudoTree_of_mem_topPaths ha hpa, fun h => ha ?_, a, hs.2.1, hpa⟩
-    have := hs.2.1
+    refine ⟨mem_pseudoTree_of_mem_topPaths ha hpa, fun h => ha ?_, a, hs.getLast?_eq_some, hpa⟩
+    have := hs.getLast?_eq_some
     rw [h] at this
     exact (Option.some_injective _ this).symm
 
@@ -645,7 +668,7 @@ theorem card_pseudoTree_le (hinj : ∀ a, Set.InjOn (pathLength d) (simplePaths 
     calc ∑ p ∈ topPaths G d s k a, (prefixes p).card
         ≤ ∑ _p ∈ topPaths G d s k a, n := by
           refine Finset.sum_le_sum fun p hp => (card_prefixes_le p).trans ?_
-          exact (mem_simplePaths.mp (topPaths_subset_simplePaths hp)).2.2.2.length_le_card
+          exact (mem_simplePaths.mp (topPaths_subset_simplePaths hp)).nodup.length_le_card
       _ = (topPaths G d s k a).card * n := by rw [Finset.sum_const, smul_eq_mul]
       _ ≤ k * n := Nat.mul_le_mul_right _ (card_topPaths_le (hinj a))
   calc (pseudoTree G d s k).card
@@ -699,7 +722,7 @@ theorem take_mem_topPaths_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v) {a : V} 
   have hQs := mem_simplePaths.mp hQ
   have hdrop : P.drop i = P[i] :: P.drop (i + 1) := List.drop_eq_getElem_cons hi
   -- The first vertex of `Q` that lies on the suffix `P.drop i` of `P`.
-  have hlastQ : P[i] ∈ Q := List.mem_of_getLast? hQs.2.1
+  have hlastQ : P[i] ∈ Q := List.mem_of_getLast? hQs.getLast?_eq_some
   have hex : ∃ x ∈ Q, decide (x ∈ P.drop i) = true :=
     ⟨P[i], hlastQ, by rw [decide_eq_true_eq, hdrop]; exact List.mem_cons_self ..⟩
   have hj : Q.findIdx (fun x => decide (x ∈ P.drop i)) < Q.length :=
@@ -725,12 +748,12 @@ theorem take_mem_topPaths_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v) {a : V} 
     rw [List.take_add_one, List.getElem?_eq_getElem hj]
     rfl
   have hP2s : P2.IsChain G.Adj ∧ P2.Nodup :=
-    ⟨hPs.2.2.1.drop i, hPs.2.2.2.sublist (List.drop_sublist _ _)⟩
+    ⟨hPs.isChain.drop i, hPs.nodup.sublist (List.drop_sublist _ _)⟩
   have hRs : IsSimplePath G s a (Q.take j ++ P2.drop t) := by
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine isSimplePath_iff.mpr ⟨?_, ?_, ?_, ?_⟩
     · rw [hP2t, ← List.singleton_append, ← List.append_assoc, ← hQtake,
         List.head?_append_of_ne_nil]
-      · simp [List.head?_take, hQs.1]
+      · simp [List.head?_take, hQs.head?_eq]
       · simp only [ne_eq, List.take_eq_nil_iff, Nat.add_one_ne_zero, false_or]
         exact hQs.ne_nil
     · rw [List.getLast?_append_of_ne_nil _ (by rw [hP2t]; exact List.cons_ne_nil _ _),
@@ -740,22 +763,22 @@ theorem take_mem_topPaths_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v) {a : V} 
       · rw [hP2, List.getLast?_drop]
         split_ifs with h'
         · omega
-        · exact hPs.2.1
-    · have hc1 : (Q.take j ++ [Q[j]]).IsChain G.Adj := hQtake ▸ hQs.2.2.1.take (j + 1)
+        · exact hPs.getLast?_eq_some
+    · have hc1 : (Q.take j ++ [Q[j]]).IsChain G.Adj := hQtake ▸ hQs.isChain.take (j + 1)
       have hc2 : ([Q[j]] ++ P2.drop (t + 1)).IsChain G.Adj := by
         rw [List.singleton_append, ← hP2t]
         exact hP2s.1.drop t
       rw [hP2t, ← List.singleton_append, ← List.append_assoc]
       exact hc1.append_overlap hc2 (List.cons_ne_nil _ _)
     · rw [List.nodup_append]
-      refine ⟨hQs.2.2.2.sublist (List.take_sublist _ _),
+      refine ⟨hQs.nodup.sublist (List.take_sublist _ _),
         hP2s.2.sublist (List.drop_sublist _ _), ?_⟩
       intro x hx y hy hxy
       subst hxy
       exact hbefore x hx (List.mem_of_mem_drop hy)
   have hRlen : pathLength d (Q.take j ++ P2.drop t) ≤ pathLength d Q + pathLength d P2 := by
     rw [hP2t, pathLength_append_cons, ← hQtake, ← hP2t]
-    exact add_le_add (pathLength_take_le hd hQs.2.2.1 hj) (pathLength_drop_le hd hP2s.1 ht)
+    exact add_le_add (pathLength_take_le hd hQs.isChain hj) (pathLength_drop_le hd hP2s.1 ht)
   have hsplit := pathLength_eq_take_add_drop d P hi
   have hmin := (mem_topPaths_one.mp hP).2 _ (mem_simplePaths.mpr hRs)
   rw [← hP2] at hsplit
@@ -784,7 +807,7 @@ theorem exists_mem_topPaths_one_of_mem_pseudoTree (hd : ∀ u v, G.Adj u v → 0
       exact List.prefix_iff_eq_take.mp hpP
     subst heq
     have hPs := mem_simplePaths.mp (topPaths_subset_simplePaths hP)
-    exact ⟨P[i], (hPs.take hlen).2.1, take_mem_topPaths_one hd hP hlen⟩
+    exact ⟨P[i], (hPs.take hlen).getLast?_eq_some, take_mem_topPaths_one hd hP hlen⟩
 
 -- **The pseudo tree for `k = 1` is the shortest-path tree** (Shih and Parthasarathy 2012,
 -- Definition 1). With nonnegative edge lengths and distinct lengths for distinct simple paths to
@@ -827,7 +850,7 @@ theorem pseudoTree_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v)
         exact min_eq_left (Finset.card_pos.mpr hb)
       obtain ⟨p, hp⟩ := Finset.card_pos.mp (hcard ▸ Nat.one_pos)
       exact ⟨p, mem_pseudoTree_of_mem_topPaths hbs hp,
-        (mem_simplePaths.mp (topPaths_subset_simplePaths hp)).2.1⟩
+        (mem_simplePaths.mp (topPaths_subset_simplePaths hp)).getLast?_eq_some⟩
   refine ⟨hshort, huniq, hspan, fun hall => ?_⟩
   have himage : (pseudoTree G d s 1).image List.getLast? =
       (Finset.univ : Finset V).map ⟨some, Option.some_injective _⟩ := by
