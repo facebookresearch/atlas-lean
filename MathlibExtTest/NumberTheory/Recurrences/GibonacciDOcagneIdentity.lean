@@ -11,8 +11,11 @@ module
 import MathlibExt.NumberTheory.Recurrences.GibonacciDOcagneIdentity
 import Mathlib.Data.Int.Fib.Basic
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 
-/-! # Tests for the d'Ocagne-type identity for two gibonacci sequences -/
+/-!
+# Tests for d'Ocagne-type and Lucas-weighted identities for two gibonacci sequences
+-/
 
 namespace MetaMathlibExt.gibonacci_dOcagne_type_identity.Tests
 
@@ -35,3 +38,32 @@ example (r : ℤ) :
   linear_combination h
 
 end MetaMathlibExt.gibonacci_dOcagne_type_identity.Tests
+
+namespace MetaMathlibExt.Tests
+
+local notation "F" => fun n : ℤ => (Int.fib n : ℝ)
+local notation "G" => fun n : ℤ => (Int.fib (n + 1) : ℝ)
+local notation "L" => fun n : ℤ => (Int.fib (n - 1) : ℝ) + Int.fib (n + 1)
+
+-- At (r, s, t) = (-1, 3, 2) the left side is -8 + 15, and the right is 1 * (5 + 2).
+example :
+    L (-1) * (G 0 * F (3 + 2 - 1) + G 1 * F (3 + 2)) -
+        (-1 : ℝ) ^ (-1 : ℤ) * G (3 - (-1)) * (F (2 + 1) + F (2 - 1)) =
+      F (-1 + 2) * (G (3 + 1) + G (3 - 1)) := by
+  have hneg : Int.fib (-2) = -1 := by decide
+  have hthree : Int.fib 3 = 2 := by decide
+  have hfour : Int.fib 4 = 3 := by decide
+  have hfive : Int.fib 5 = 5 := by decide
+  norm_num [hneg, hthree, hfour, hfive]
+
+example :
+    L (-1) * (G 0 * F (3 + 2 - 1) + G 1 * F (3 + 2)) -
+        (-1 : ℝ) ^ (-1 : ℤ) * G (3 - (-1)) * (F (2 + 1) + F (2 - 1)) =
+      F (-1 + 2) * (G (3 + 1) + G (3 - 1)) := by
+  have hF (j : ℤ) : F (j + 2) = F (j + 1) + F j := by
+    simp only [Int.fib_add_two, Int.cast_add]
+    exact add_comm _ _
+  exact lucas_mul_gibonacci_seed_sub_eq L (fun _ => rfl) G F
+    (fun j => by simpa only [add_right_comm j 1 2] using hF (j + 1)) hF (-1) 3 2
+
+end MetaMathlibExt.Tests

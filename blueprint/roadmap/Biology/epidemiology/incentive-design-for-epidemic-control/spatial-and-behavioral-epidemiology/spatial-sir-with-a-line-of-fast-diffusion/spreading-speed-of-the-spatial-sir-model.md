@@ -27,7 +27,7 @@ So the epidemic invades the plane at asymptotic speed $c_{\mathrm{SIR}} = 2\sqrt
 ## Depends on
 
 - [Kolmogorov–Petrovsky–Piskunov: fronts exist at every speed $c \ge 2\sqrt{rD}$](../../../../pattern-formation/fisher-kpp-travelling-waves/exists-is-front-of-le.md)
-- [Final-size relation (Kermack–McKendrick 1927)](../../../kermack-mckendrick-sir-model/final-size.md)
+- [Final-size relation (Kermack–McKendrick 1927)](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size.md)
 
 ## Expansion
 

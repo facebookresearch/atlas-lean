@@ -1,0 +1,6 @@
+# Integrals over the fundamental set of a finite-index subgroup scale by the index
+
+For
+finite-index subgroups `Γ' ≤ Γ` of `SL(2, ℤ)` containing `-1` and a `Γ`-invariant function `φ`
+integrable on the fundamental set of `Γ`, the integral over the fundamental set of `Γ'` is
+`[Γ : Γ']` times the integral over that of `Γ`.

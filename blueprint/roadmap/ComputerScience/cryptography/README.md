@@ -3,6 +3,7 @@
 Cryptographic schemes and their correctness and security reductions: the game-based framework of security proofs, the one-time pad and pseudorandom functions with the message authentication and encryption schemes built from them, hash functions (the birthday bound and the Merkle–Damgård construction), public-key encryption and key agreement, one-time signatures, identification protocols and zero-knowledge proofs; and differential privacy, the definition of privacy for statistical data analysis, with its composition theorems and the Laplace and exponential mechanisms.
 
 - [Security games and proof techniques](security-games/README.md)
+- [Post-quantum cryptography](post-quantum-cryptography/README.md)
 - [Symmetric-key cryptography](symmetric-key/README.md)
 - [Hash functions](hash-functions/README.md)
 - [Public-key cryptography](public-key/README.md)
@@ -22,6 +23,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 - [Laplace and exponential mechanisms](laplace-and-exponential-mechanisms/README.md)
 - [Matrix mechanisms](matrix-mechanisms/README.md)
 - [Unclonable Quantum Cryptography](unclonable-quantum-cryptography/README.md)
+- [Cryptographic private machine learning](privacy-preserving-machine-learning/README.md)
 
 ## Related topics
 
