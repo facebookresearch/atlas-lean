@@ -290,13 +290,23 @@ private lemma extra_degeneracy_zero_coordinate :
     have h := congrFun ((EBarDegreeHomeomorph G 0).apply_symm_apply ![a]) (0 : Fin 1)
     change y.1 = a at h
     exact h
+  let z : (EBar G).obj (op (SimplexCategory.mk 1)) := ((1 : G), y)
+  have ht : topMonadPowTupleHomeomorph (G := G) topPoint 1 y =
+      (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.1, y.2) := by
+    simpa only [topMonadPowTupleHomeomorph_zero_apply] using!
+      (topMonadPowTupleHomeomorph_succ_apply (G := G) topPoint 0 y)
+  have hz : EBarDegreeHomeomorph G 1 z =
+      Fin.cons (1 : G) (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.1) := by
+    have hc : EBarDegreeHomeomorph G 1 z =
+        Fin.cons z.1 (topMonadPowTupleHomeomorph (G := G) topPoint 1 z.2).1 :=
+      EBarDegreeHomeomorph_apply G 1 z
+    calc
+      _ = Fin.cons (1 : G) (topMonadPowTupleHomeomorph (G := G) topPoint 1 y).1 := hc
+      _ = _ := congrArg (fun t : Fin 1 → G => Fin.cons (1 : G) t) (congrArg Prod.fst ht)
   letI instGTopMonObjForExtraClient : MonObj (GTop G) := GTopMonObj G
   rw [EBarExtraDegeneracy_s, BarRegularContraction.s_app]
-  change EBarDegreeHomeomorph G 1 ((1 : G), y) = ![1, a]
-  change Fin.cons (1 : G) (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.1) = ![1, a]
-  rw [hy]
-  funext i
-  fin_cases i <;> rfl
+  change EBarDegreeHomeomorph G 1 z = ![1, a]
+  exact hz.trans (by rw [hy]; funext i; fin_cases i <;> rfl)
 
 example : EBarDegreeHomeomorph G 1 ((EBarExtraDegeneracy G).s 0
     ((EBarDegreeHomeomorph G 0).symm ![a])) = ![1, a] :=
