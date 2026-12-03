@@ -46,7 +46,8 @@ for `q ≥ 1` (`expected_counts`).
   almost surely, the coordinates of `π(t)` are integrable and their expectations are as above.
 * `lintegral_pow_succ`, `integral_succ`: the linear recursion behind it,
   `E π₀(t + 1) = (1 + α_(0,0)) E π₀(t)` and `E π_q(t + 1) = 2 E π_q(t) + α_(0,q) E π₀(t)` for
-  `q ≥ 1`, first for the `t`-step laws `(transitionKernel α hα₀ hα₁ ^ t) e₀`, then for the chain.
+  `q ≥ 1`, first for the `t`-step laws `(transitionKernel α hα₀ hα₁ ^ t) x` from any start `x`,
+  then for the chain.
 * `integral_resistant_eq`, `tendsto_integral_resistant_div_two_pow`: for such a chain with
   `α_(0,0) < 1`, `E π_q(t) = α_(0,q) (2^t - (1 + α_(0,0))^t) / (1 - α_(0,0))` for `q ≥ 1` and
   every `t ∈ ℕ`, so `E π_q(t) / 2^t → α_(0,q) / (1 - α_(0,0))` as `t → ∞`.
