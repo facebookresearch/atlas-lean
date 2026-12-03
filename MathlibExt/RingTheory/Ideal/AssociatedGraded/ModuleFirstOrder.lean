@@ -34,6 +34,8 @@ Applying multiplication to this tensor-valued linearization recovers the class `
 `IN/I²N`.
 
 References: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapters 2 and 10.
+
+Place: RingTheory/modules
 -/
 
 @[expose] public section

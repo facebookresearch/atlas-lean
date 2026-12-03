@@ -28,6 +28,8 @@ forming the presentation. This cardinality is minimal for generators of I as an 
 resulting degree-one family is the image of that chosen ideal-generating family.
 
 See Atiyah–Macdonald, *Introduction to Commutative Algebra*, Chapter 11.
+
+Place: Algebra/graded-structures
 -/
 
 @[expose] public section

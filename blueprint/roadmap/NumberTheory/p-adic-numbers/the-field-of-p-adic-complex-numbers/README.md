@@ -12,3 +12,7 @@
 - [Norm le one](norm-le-one.md)
 - [Mem span pow iff](mem-span-pow-iff.md)
 - [Not is Unit p](not-is-unit-p.md)
+
+## Integers of algebraically closed p-adic fields
+
+- [p-adic completeness of the integers of an algebraically closed p-adic field](integers-adic-complete.md)

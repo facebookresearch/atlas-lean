@@ -36,6 +36,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposability
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarHoeffdingExtremalSetNcardLe
+public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelBound
 
 namespace MetaMathlibExt
 
@@ -250,23 +251,6 @@ public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
           v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
           (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
 
-/-- **Level counts of a product that is not Hoeffding extremal.** Let $b$ and $n$ be natural
-numbers, $d$ a real number and $f, g, h$ lunar numbers of base $b$ and degree at most $n$ with
-$h = f \otimes g$ under the max-min product. For a natural number $i$ write $|f_i|$, $|g_i|$ and
-$|h_i|$ for the numbers of digits of $f$, $g$ and $h$ that are at least $i$. If $h$ is not in the
-set $\mathcal{H}_b^n(d)$ of $d$-Hoeffding extremal lunar numbers of base $b$ and degree at most
-$n$, then $|h_i| \le |f_i| + |g_i| + d$ for every $i$ with $1 \le i \le b - 1$.
-
-The source also assumes that $h$ lies in the set $\Sigma_b^n$ of decomposable lunar numbers of
-base $b$ and degree at most $n$, which is not needed, and prints $|b_i|$ for $|g_i|$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Lemma 25 (`jis-2025-25.2.7-lem-25`). -/
-public theorem_wanted lunarLevelCount_le_of_not_mem_lunarHoeffdingExtremalSet {b n : ℕ} {d : ℝ}
-    {f g h : Fin (n + 1) → Fin b} (hfg : maxMinMul (digitSeq f) (digitSeq g) = digitSeq h)
-    (hH : h ∉ lunarHoeffdingExtremalSet b n d) {i : ℕ} (hi : 1 ≤ i) (hib : i ≤ b - 1) :
-    (lunarLevelCount i h : ℝ) ≤ lunarLevelCount i f + lunarLevelCount i g + d
 
 /-- **Bound on level-decomposable lunar numbers that are not Hoeffding extremal.** Let $b \ge 2$
 and $n$ be natural numbers and $d > 0$ a real number. The number of elements of

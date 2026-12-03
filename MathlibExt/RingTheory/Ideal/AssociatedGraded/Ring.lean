@@ -25,6 +25,8 @@ action on degree `n` is `(r mod I) • [x]_n = [rx]_n`. These maps give the grad
 structure over `R/I`.
 
 Reference: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapter 10.
+
+Place: Algebra/graded-structures
 -/
 
 @[expose] public section

@@ -24,6 +24,8 @@ variable to its chosen degree-one element.
 Such a presentation makes S a finite-type A-algebra. If the coefficient ring A is Artinian, S
 is Noetherian. The number r records the supplied generating family; the structure does not
 impose minimality.
+
+Place: Algebra/graded-structures
 -/
 
 @[expose] public section

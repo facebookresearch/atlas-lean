@@ -26,7 +26,9 @@ x]_n`. In degree one the layer is `IM/I(IM) = IM/I²M`.
 If the range of `f : M → N` lies in `IN`, its first-order linearization is the `R/I`-linear
 map `M/IM → IN/I²N` sending `[m]` to `[f m]`.
 
-References: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapters 2 and 10.
+Reference: Atiyah and Macdonald, *Introduction to Commutative Algebra*.
+
+Place: Algebra/graded-structures
 -/
 
 @[expose] public section
