@@ -222,8 +222,9 @@ theorem conditional_second_moment (k l : Fin q) : ∀ᵐ x ∂m.columnLaw.map m.
   rw [hμ, hμ] at hc
   exact sub_eq_iff_eq_add.mp hc
 
-private theorem setIntegral_column {n : ℕ} (j : Fin (n + 1))
-    (g : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin q))
+private theorem setIntegral_column {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] {n : ℕ} (j : Fin (n + 1))
+    (g : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d) → F)
     (hg : Integrable g m.columnLaw) {B : Set (Fin (n + 1) → EuclideanSpace ℝ (Fin d))}
     (hB : MeasurableSet B) :
     ∫ u in (fun u i => m.observe (u i)) ⁻¹' B, g (u j) ∂m.sampleLaw (n + 1) =
@@ -264,32 +265,30 @@ private theorem setIntegral_column {n : ℕ} (j : Fin (n + 1))
   exact integral_congr_ae (Filter.Eventually.of_forall fun r =>
     integral_indicator (m.measurable_observe (hS r)))
 
-/-- Conditioning on the **whole matched array**, not just column `j`, gives the shared score
-of that column. The other observations disappear by the product law, even though views of
-a single observation need not be independent. Together with `fittedScores_col` this is the
-matrix formula `Wᵀ (WWᵀ + Ψ)⁻¹ X` at fixed parameters. -/
-theorem condExp_given_array {n : ℕ} (j : Fin n) :
+private theorem condExp_column_given_array {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] [MeasurableSpace F] [BorelSpace F] [SecondCountableTopology F]
+    (f : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d) → F)
+    (g : EuclideanSpace ℝ (Fin d) → F) (hf : Integrable f m.columnLaw) (hgm : Measurable g)
+    (hfg : m.columnLaw[f | MeasurableSpace.comap m.observe inferInstance] =ᵐ[m.columnLaw]
+      fun u => g (m.observe u)) {n : ℕ} (j : Fin n) :
     let A := fun (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) i =>
       m.observe (u i)
-    (m.sampleLaw n)[fun u => (u j).1 | MeasurableSpace.comap A inferInstance] =ᵐ[m.sampleLaw n]
-      fun u => m.score (A u j) := by
+    (m.sampleLaw n)[fun u => f (u j) | MeasurableSpace.comap A inferInstance] =ᵐ[m.sampleLaw n]
+      fun u => g (A u j) := by
   cases n with
   | zero => exact j.elim0
   | succ n =>
     intro A
     have hA : Measurable A := Measurable.of_eval fun i =>
       m.measurable_observe.comp (measurable_pi_apply i)
-    have hZ := m.score_hasLaw.hasGaussianLaw.integrable
-    have hg : Integrable (fun u => m.score (m.observe u)) m.columnLaw :=
-      integrable_condExp.congr m.condExp_score
+    have hg : Integrable (fun u => g (m.observe u)) m.columnLaw := integrable_condExp.congr hfg
     have he := measurePreserving_eval (fun _ : Fin (n + 1) => m.columnLaw) j
-    have hscore : Measurable m.score := MetaMathlibExt.continuous_toEuclideanLin _ |>.measurable
-    refine (ae_eq_condExp_of_forall_setIntegral_eq hA.comap_le (he.integrable_comp_of_integrable hZ)
+    refine (ae_eq_condExp_of_forall_setIntegral_eq hA.comap_le (he.integrable_comp_of_integrable hf)
       (fun _ _ _ => (he.integrable_comp_of_integrable hg).integrableOn) ?_ ?_).symm
     · intro s hs _
       obtain ⟨B, hB, rfl⟩ := hs
       apply (m.setIntegral_column j _ hg hB).trans
-      apply Eq.trans _ (m.setIntegral_column j _ hZ hB).symm
+      apply Eq.trans _ (m.setIntegral_column j _ hf hB).symm
       apply integral_congr_ae
       apply Filter.Eventually.of_forall
       intro r
@@ -300,11 +299,23 @@ theorem condExp_given_array {n : ℕ} (j : Fin n) :
       have hs' : MeasurableSet[MeasurableSpace.comap m.observe inferInstance] (m.observe ⁻¹' S) :=
         ⟨S, hS, rfl⟩
       exact (setIntegral_congr_ae (m.measurable_observe hS)
-        (m.condExp_score.symm.mono fun _ h _ => h)).trans
-        (setIntegral_condExp m.measurable_observe.comap_le hZ hs')
+        (hfg.symm.mono fun _ h _ => h)).trans
+        (setIntegral_condExp m.measurable_observe.comap_le hf hs')
     · have hA' : Measurable[MeasurableSpace.comap A inferInstance] A :=
         Measurable.of_comap_le le_rfl
-      exact (hscore.comp ((measurable_pi_apply j).comp hA')).stronglyMeasurable.aestronglyMeasurable
+      exact (hgm.comp ((measurable_pi_apply j).comp hA')).stronglyMeasurable.aestronglyMeasurable
+
+/-- Conditioning on the **whole matched array**, not just column `j`, gives the shared score
+of that column. The other observations disappear by the product law, even though views of
+a single observation need not be independent. Together with `fittedScores_col` this is the
+matrix formula `Wᵀ (WWᵀ + Ψ)⁻¹ X` at fixed parameters. -/
+theorem condExp_given_array {n : ℕ} (j : Fin n) :
+    let A := fun (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) i =>
+      m.observe (u i)
+    (m.sampleLaw n)[fun u => (u j).1 | MeasurableSpace.comap A inferInstance] =ᵐ[m.sampleLaw n]
+      fun u => m.score (A u j) :=
+  m.condExp_column_given_array Prod.fst m.score m.score_hasLaw.hasGaussianLaw.integrable
+    (MetaMathlibExt.continuous_toEuclideanLin _).measurable m.condExp_score j
 
 /-- The EM auxiliary criterion for a proposed parameter, averaged over the *current* posterior
 of the missing scores. The likelihood sums over columns; the entrywise loading penalty is
@@ -336,6 +347,43 @@ theorem scoreScatter_apply {n : ℕ} (X : Matrix (Fin d) (Fin n) ℝ) (k l : Fin
         m.fittedScores X k j * m.fittedScores X l j) := by
   simp [scoreScatter, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, transpose_apply,
     Finset.sum_add_distrib, mul_sub]
+
+/-- Conditional expectation of a full latent scatter entry given the entire observed array.
+One column contributes one posterior covariance. In `ZZᵀ` these contributions are summed,
+so the covariance term occurs `n` times, including zero times for an empty array. -/
+theorem condExp_scatter_given_array {n : ℕ} (k l : Fin q) :
+    let A := fun (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) i =>
+      m.observe (u i)
+    (m.sampleLaw n)[fun u => ∑ j, (u j).1 k * (u j).1 l | MeasurableSpace.comap A inferInstance]
+      =ᵐ[m.sampleLaw n] fun u => m.scoreScatter (Matrix.of fun i j => A u j i) k l := by
+  intro A
+  let f := fun (u : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) => u.1 k * u.1 l
+  let g := fun x => ((1 : Matrix (Fin q) (Fin q) ℝ) - m.Wᵀ * m.covariance⁻¹ * m.W) k l +
+    m.score x k * m.score x l
+  have hcoord (a : Fin q) := m.score_hasLaw.hasGaussianLaw.map_fun (EuclideanSpace.proj a)
+  have hf : Integrable f m.columnLaw := (hcoord k).memLp_two.integrable_mul (hcoord l).memLp_two
+  have hscore : Measurable m.score := (MetaMathlibExt.continuous_toEuclideanLin _).measurable
+  have hgm : Measurable g := by dsimp [g]; fun_prop
+  have hs : m.columnLaw[f | MeasurableSpace.comap m.observe inferInstance] =ᵐ[m.columnLaw]
+      fun u => g (m.observe u) :=
+    (condExp_ae_eq_integral_condDistrib m.measurable_observe measurable_fst.aemeasurable
+      (f := fun z : EuclideanSpace ℝ (Fin q) => z k * z l) (by fun_prop) hf).trans
+      (ae_of_ae_map m.measurable_observe.aemeasurable (m.conditional_second_moment k l))
+  let F := fun (j : Fin n) (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) =>
+    f (u j)
+  have hF (j : Fin n) : Integrable (F j) (m.sampleLaw n) :=
+    (measurePreserving_eval (fun _ : Fin n => m.columnLaw) j).integrable_comp_of_integrable hf
+  have hadd := condExp_finsetSum (s := Finset.univ) (fun j _ => hF j)
+    (MeasurableSpace.comap A inferInstance)
+  have hje := ae_all_iff.mpr fun j : Fin n => m.condExp_column_given_array f g hf hgm hs j
+  have hsum : (fun u => ∑ j, (u j).1 k * (u j).1 l) = ∑ j, F j := by
+    funext u; simp [F, f]
+  rw [hsum]
+  refine hadd.trans ?_
+  filter_upwards [hje] with u hu
+  rw [m.scoreScatter_apply]
+  simp only [Finset.sum_apply]
+  exact Finset.sum_congr rfl fun j _ => hu j
 
 /-- One sparse update as presented in §2.4, equations 13–14. Use the *current* loadings for
 the noise update and the regression proposal for entrywise soft thresholding. Return no fit
