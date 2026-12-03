@@ -88,7 +88,8 @@ private lemma one_sub_learningRate_nonneg (hH : 1 ≤ H) {j : ℕ} (hj : 1 ≤ j
   rw [one_sub_learningRate hH]
   apply div_nonneg <;> linarith
 
-/- The weights of `t + 1` updates are those of `t` updates times `1 - α_{t+1}`. -/
+/- The update at `t + 1` multiplies each old weight (`i ≤ t`) by `1 - α_{t+1}`; the new target has
+weight `α_{t+1}`. -/
 private lemma learningRateWeight_succ (H : ℝ) {t i : ℕ} (h : i ≤ t) :
     learningRateWeight H (t + 1) i = (1 - learningRate H (t + 1)) * learningRateWeight H t i := by
   unfold learningRateWeight
