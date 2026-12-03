@@ -78,6 +78,16 @@
 - [Davies' integral gives the SKAT-O p-value when some weight is nonzero](tendsto-davies-skat-opvalue.md)
 - [Bonferroni bound for the SKAT-O minimum p-value under the null](measure-skat-omin-p-le.md)
 
+## Pooled statistics for paired differences and trimmed scores
+
+- [Pooled Cov](pooled-cov.md)
+- [Pooled Variance sub](pooled-variance-sub.md)
+- [Two Sample TStatistic sub](two-sample-tstatistic-sub.md)
+- [Retained Scores](retained-scores.md)
+- [Trimmed Median](trimmed-median.md)
+- [Trimmed Mean](trimmed-mean.md)
+- [Mean div sqrt ge](mean-div-sqrt-ge.md)
+
 ## Related topics
 
 - [SKAT variance-component test](../../../Biology/statistical-genetics/association-tests/skat-variance-component-test/README.md): the SKAT statistic with the null covariance of a mixed model with relatedness, its weighted chi-square law, and kinship and pedigree relationship matrices.
