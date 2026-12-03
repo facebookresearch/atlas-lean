@@ -147,11 +147,6 @@ end LSeries
 namespace MetaMathlibExt
 namespace OesterleFundamentalIdentity
 
--- For `0 ≤ p`, `√(p ^ k) = √p ^ k`.
-private lemma sqrt_pow_eq (p : ℝ) (hp : 0 ≤ p) (k : ℕ) : √(p ^ k) = √p ^ k := by
-  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), ← mul_pow,
-    Real.mul_self_sqrt hp]
-
 -- The coefficients of `1 + aX`.
 private lemma coeff_one_add_C_mul_X (a : ℂ) (k : ℕ) :
     coeff k (1 + C a * X : PowerSeries ℂ) = if k = 0 then 1 else if k = 1 then a else 0 := by
@@ -203,7 +198,8 @@ private lemma norm_linLocal_le {a : ℕ → ℂ} (ha : ∀ q, q.Prime → ‖a q
 
 private lemma norm_geomLocal_le {a : ℕ → ℂ} (ha : ∀ q, q.Prime → ‖a q‖ ≤ √q) (q k : ℕ)
     (hq : q.Prime) : ‖geomLocal a q k‖ ≤ √((q : ℝ) ^ k) := by
-  rw [geomLocal, sqrt_pow_eq _ (Nat.cast_nonneg q), norm_pow, norm_neg]
+  rw [geomLocal, Real.sqrt_eq_rpow, (Real.rpow_pow_comm (Nat.cast_nonneg q) (1 / 2) k).symm,
+    ← Real.sqrt_eq_rpow, norm_pow, norm_neg]
   exact pow_le_pow_left₀ (norm_nonneg _) (ha q hq) k
 
 -- Under (C2), the Dirichlet series of `eulerConvolution α β α' β'` converges absolutely for
