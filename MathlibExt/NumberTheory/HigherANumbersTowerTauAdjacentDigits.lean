@@ -72,6 +72,12 @@ Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`
 Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Notation 1 (i). -/
 def towerTau (p d : ℕ) : ℚ := ((p : ℚ) + 1) / d
 
+/-- **Integer multiples of the tower ratio.** For natural numbers $p$, $d$ and $i$, the
+multiple $\tau i$ is the quotient of the integer $(p+1)i$ by $d$. -/
+public lemma towerTau_mul_natCast (p d i : ℕ) :
+    towerTau p d * (i : ℚ) = (((p + 1) * i : ℕ) : ℚ) / d := by
+  simp only [towerTau, Nat.cast_mul, Nat.cast_add, Nat.cast_one, div_mul_eq_mul_div]
+
 /-- **Digits of $\tau i$ next to the radix point.** Let $p$ be a prime, $d$ a divisor of $p - 1$
 and $\tau = (p + 1)/d$, and write $[p^j](x)$ for the $j$-th base-$p$ digit of a rational number
 $x$. For every natural number $i$, $[p^{-1}](\tau i) = [p^0](\tau i)$ if and only if $p$ divides
