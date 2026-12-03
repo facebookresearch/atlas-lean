@@ -17,8 +17,9 @@ public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 The monadic doctrine uses the native bicategory of lax functors from the trivial
 bicategory to `Cat`, with lax transformations and modifications. Evaluation gives
 ordinary monads and carrier-changing comparisons, and their action on native
-Eilenberg–Moore algebras. This module does not construct a semantic pseudofunctor,
-an indexed doctrine, or infinity-categorical coherence.
+Eilenberg–Moore algebras. Algebra semantics is a pseudofunctor to `Cat` whose identity
+and composition constraints have identity carrier components. No infinity-categorical
+coherence is asserted.
 -/
 
 @[expose] public section
@@ -167,6 +168,176 @@ def ofBaseChange {C D : Type u} [Category.{v} C] [Category.{v} D]
     simpa only [Category.id_comp] using M.multiplication_app A
 
 end OneCell
+
+/-- A native modification between doctrine arrows, with component natural transformations
+satisfying the comparison square at the unique context. -/
+abbrev TwoCell {X Y : Object.{v, u}} (M N : OneCell X Y) := M ⟶ N
+
+namespace TwoCell
+
+/-- The carrier natural transformation is the modification's component at the unique context. -/
+abbrev carrier {X Y : Object.{v, u}} {M N : OneCell X Y} (α : TwoCell M N) :
+    OneCell.carrier M ⟶ OneCell.carrier N := (α.as.app ⟨⟨PUnit.unit⟩⟩).toNatTrans
+
+/-- Evaluating the modification square gives
+`S(α_A) ≫ N.λ_A = M.λ_A ≫ α_(T A)` for the two ordinary comparisons. -/
+def baseChange {X Y : Object.{v, u}} {M N : OneCell X Y} (α : TwoCell M N) :
+    EMBaseChange.TwoCell (OneCell.baseChange M) (OneCell.baseChange N) where
+  carrier := carrier α
+  compatibility_app A := by
+    have h := to_app_of% (congrArg Cat.Hom₂.toNatTrans
+      (α.as.naturality (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})))))
+    exact h A
+
+/-- A modification acts on algebras with carrier component `α.carrier.app A.A`. -/
+def lift {X Y : Object.{v, u}} {M N : OneCell X Y} (α : TwoCell M N) :
+    OneCell.lift M ⟶ OneCell.lift N :=
+  (baseChange α).lift
+
+/-- The algebra action of the identity modification is the identity transformation. -/
+@[simp]
+theorem lift_id {X Y : Object.{v, u}} (M : OneCell X Y) :
+    lift (𝟙 M) = 𝟙 (OneCell.lift M) := by
+  ext A
+  rfl
+
+/-- The algebra action preserves composition of modifications in its given order. -/
+@[simp]
+theorem lift_comp {X Y : Object.{v, u}} {M N P : OneCell X Y}
+    (α : TwoCell M N) (β : TwoCell N P) : lift (α ≫ β) = lift α ≫ lift β := by
+  ext A
+  rfl
+
+/-- An ordinary compatible transformation defines a modification between the corresponding
+unit-indexed doctrine arrows, with that transformation as its component. -/
+def ofBaseChange {C D : Type u} [Category.{v} C] [Category.{v} D]
+    {T : Monad C} {S : Monad D} {F Q : C ⥤ D}
+    {M : EMBaseChange T S F} {N : EMBaseChange T S Q} (α : EMBaseChange.TwoCell M N) :
+    TwoCell (OneCell.ofBaseChange M) (OneCell.ofBaseChange N) where
+  as :=
+    { app _ := α.carrier.toCatHom₂
+      naturality _ := by
+        apply Cat.Hom₂.ext
+        ext A
+        exact α.compatibility_app A }
+
+end TwoCell
+
+namespace OneCell
+
+private theorem identity_comparison (X : Object.{v, u}) (A : X.carrier) :
+    (baseChange (𝟙 X)).comparison.app A = 𝟙 (X.monad.obj A) := by
+  change 𝟙 _ ≫ 𝟙 _ = 𝟙 _
+  exact Category.id_comp _
+
+private theorem composite_comparison {X Y Z : Object.{v, u}}
+    (M : OneCell X Y) (N : OneCell Y Z) (A : X.carrier) :
+    (baseChange (M ≫ N)).comparison.app A =
+      (baseChange N).comparison.app ((carrier M).obj A) ≫
+        (carrier N).map ((baseChange M).comparison.app A) := by
+  change 𝟙 _ ≫ (baseChange N).comparison.app ((carrier M).obj A) ≫ 𝟙 _ ≫
+      (carrier N).map ((baseChange M).comparison.app A) ≫ 𝟙 _ = _
+  simp only [Category.id_comp, Category.comp_id]
+
+/-- The identity doctrine arrow acts as the identity on algebras up to a natural isomorphism;
+both its forward and inverse carrier components are identities. -/
+def liftIdIso (X : Object.{v, u}) : lift (𝟙 X : OneCell X X) ≅ 𝟭 X.monad.Algebra :=
+  NatIso.ofComponents
+    (fun A => Monad.Algebra.isoMk (Iso.refl _) (by
+      change X.monad.map (𝟙 A.A) ≫ A.a =
+        ((baseChange (𝟙 X)).comparison.app A.A ≫ A.a) ≫ 𝟙 A.A
+      rw [identity_comparison, Functor.map_id, Category.comp_id]
+      rfl))
+    (by
+      intro A B f
+      apply Monad.Algebra.Hom.ext
+      change f.f ≫ 𝟙 _ = 𝟙 _ ≫ f.f
+      rw [Category.comp_id, Category.id_comp])
+
+/-- The composite doctrine arrow acts as the composite algebra transports up to a natural
+isomorphism with identity forward and inverse carrier components. -/
+def liftCompIso {X Y Z : Object.{v, u}} (M : OneCell X Y) (N : OneCell Y Z) :
+    lift (M ≫ N) ≅ lift M ⋙ lift N :=
+  NatIso.ofComponents
+    (fun A => Monad.Algebra.isoMk (Iso.refl _) (by
+      change Z.monad.map (𝟙 _) ≫
+          ((baseChange N).comparison.app ((carrier M).obj A.A) ≫
+            (carrier N).map ((baseChange M).comparison.app A.A ≫ (carrier M).map A.a)) =
+        ((𝟙 _ ≫ (baseChange N).comparison.app ((carrier M).obj A.A) ≫ 𝟙 _ ≫
+            (carrier N).map ((baseChange M).comparison.app A.A) ≫ 𝟙 _) ≫
+          (carrier N).map ((carrier M).map A.a)) ≫ 𝟙 _
+      simp only [Functor.map_id, Functor.map_comp, Category.id_comp, Category.comp_id,
+        Category.assoc]))
+    (by
+      intro A B f
+      apply Monad.Algebra.Hom.ext
+      change (carrier N).map ((carrier M).map f.f) ≫ 𝟙 _ =
+        𝟙 _ ≫ (carrier N).map ((carrier M).map f.f)
+      rw [Category.comp_id, Category.id_comp])
+
+/-- When the comparison of a doctrine arrow is invertible, it defines a strong ordinary
+monad comparison with the same unit and multiplication equations. -/
+def strongBaseChange {X Y : Object.{v, u}} (M : OneCell X Y)
+    [IsIso (baseChange M).comparison] : StrongEMBaseChange X.monad Y.monad (carrier M) where
+  toEMBaseChange := baseChange M
+  comparison_isIso := inferInstance
+
+/-- An invertible doctrine comparison identifies free-algebra transports. The hom carrier
+is the comparison component and the inverse carrier is its categorical inverse. -/
+def freeIso {X Y : Object.{v, u}} (M : OneCell X Y) [IsIso (baseChange M).comparison] :
+    carrier M ⋙ Y.monad.free ≅ X.monad.free ⋙ lift M := (strongBaseChange M).freeIso
+
+end OneCell
+
+/-- The algebra semantic pseudofunctor sends a unit-indexed monad to its algebra category,
+an arrow to `(A,a) ↦ (F A,λ_A ≫ F(a))`, and a modification to its carrier components.
+Its identity and composition isomorphisms have identity carrier maps in both directions;
+it satisfies both whiskering laws and the associator and unitor preservation laws. -/
+def semantics : Pseudofunctor Object.{v, u} Cat.{v, max v u} where
+  obj X := Cat.of X.monad.Algebra
+  map M := (OneCell.lift M).toCatHom
+  map₂ α := (TwoCell.lift α).toCatHom₂
+  map₂_id M := congrArg NatTrans.toCatHom₂ (TwoCell.lift_id M)
+  map₂_comp α β := congrArg NatTrans.toCatHom₂ (TwoCell.lift_comp α β)
+  mapId X := Cat.Hom.isoMk (OneCell.liftIdIso X)
+  mapComp M N := Cat.Hom.isoMk (OneCell.liftCompIso M N)
+  map₂_whisker_left := by
+    intro X Y Z M N P α
+    apply Cat.Hom₂.ext
+    ext A
+    apply Monad.Algebra.Hom.ext
+    change (TwoCell.carrier α).app ((OneCell.carrier M).obj A.A) =
+      𝟙 _ ≫ (TwoCell.carrier α).app ((OneCell.carrier M).obj A.A) ≫ 𝟙 _
+    rw [Category.id_comp, Category.comp_id]
+  map₂_whisker_right := by
+    intro X Y Z M N α P
+    apply Cat.Hom₂.ext
+    ext A
+    apply Monad.Algebra.Hom.ext
+    change (OneCell.carrier P).map ((TwoCell.carrier α).app A.A) =
+      𝟙 _ ≫ (OneCell.carrier P).map ((TwoCell.carrier α).app A.A) ≫ 𝟙 _
+    rw [Category.id_comp, Category.comp_id]
+  map₂_associator := by
+    intro W X Y Z L M N
+    apply Cat.Hom₂.ext
+    ext A
+    apply Monad.Algebra.Hom.ext
+    change 𝟙 _ = 𝟙 _ ≫ (OneCell.carrier N).map (𝟙 _) ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
+    simp
+  map₂_left_unitor := by
+    intro X Y M
+    apply Cat.Hom₂.ext
+    ext A
+    apply Monad.Algebra.Hom.ext
+    change 𝟙 _ = 𝟙 _ ≫ (OneCell.carrier M).map (𝟙 _) ≫ 𝟙 _
+    simp
+  map₂_right_unitor := by
+    intro X Y M
+    apply Cat.Hom₂.ext
+    ext A
+    apply Monad.Algebra.Hom.ext
+    change 𝟙 _ = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
+    simp
 
 end Monad.EMDoctrine
 
