@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.MeasureTheory.Measure.InfinitePiMeasurable
 public import MathlibExt.Probability.PoissonDirichlet
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import Mathlib.MeasureTheory.Constructions.Cylinders
 import Mathlib.Probability.Independence.InfinitePi
+import MathlibExt.Probability.Distributions.BetaMeasurable
 import MathlibExt.Probability.Distributions.BetaMoments
 
 /-!
@@ -43,13 +43,13 @@ sums below `1` (`ae_gemMeasure_pos`), so that almost surely every factor is the 
 
 ## Main results
 
-* `Real.measurable_Gamma`, `ProbabilityTheory.measurable_betaMeasure`: the Gamma function is
-  measurable, and so is the Beta law as a function of its two parameters;
-* `MeasureTheory.Measure.measurable_infinitePi`: the infinite product of a family of probability
-  measures depends measurably on a parameter when each factor does;
 * `ProbabilityTheory.hdpBreakKernel`, `ProbabilityTheory.hdpWeightMeasure`: the conditional law of
-  the proportions and the law of the weights, a Markov kernel and a probability measure;
-* `ProbabilityTheory.ae_gemMeasure_pos`, `ProbabilityTheory.ae_hdpBreakLaw_eq_betaMeasure`;
+  the proportions and the law of the weights, a Markov kernel and a probability measure; the
+  kernel is measurable because the Beta law is measurable in its parameters
+  (`ProbabilityTheory.measurable_betaMeasure`) and so are infinite products
+  (`MeasureTheory.Measure.measurable_infinitePi`);
+* `ProbabilityTheory.ae_hdpBreakLaw_eq_betaMeasure`: for `β > 0` the Dirac fallback is almost
+  never used, and `ProbabilityTheory.hdpWeightMeasure_of_nonpos`: for `β ≤ 0` the weights are `0`;
 * `ProbabilityTheory.ae_hdpWeightMeasure_mem_Icc`, `ProbabilityTheory.ae_hasSum_hdpWeightMeasure`:
   the weights lie in `[0, 1]` and, for `β > 0`, sum to `1` almost surely.
 
@@ -66,62 +66,7 @@ sums below `1` (`ae_gemMeasure_pos`), so that almost surely every factor is the 
 open MeasureTheory Filter Finset Topology
 open scoped ENNReal
 
-/-! ### Measurability of the Gamma function and of infinite products -/
-
-/-- The real Gamma function is measurable: it is continuous off the nonpositive integers. -/
-@[fun_prop]
-theorem Real.measurable_Gamma : Measurable Real.Gamma := by
-  refine measurable_of_countable_not_continuousAt
-    ((Set.countable_range fun n : ℕ ↦ -(n : ℝ)).mono fun s hs ↦ ?_)
-  by_contra h
-  exact hs (Real.differentiableAt_Gamma fun m hm ↦ h ⟨m, hm.symm⟩).continuousAt
-
-/-- The infinite product of a family of probability measures depends measurably on a parameter
-`a` (for the Giry σ-algebras) when each factor `μ a i` does. -/
-theorem MeasureTheory.Measure.measurable_infinitePi {α ι : Type*} [MeasurableSpace α]
-    {X : ι → Type*} [∀ i, MeasurableSpace (X i)] {μ : α → (i : ι) → Measure (X i)}
-    [∀ a i, IsProbabilityMeasure (μ a i)] (hμ : ∀ i, Measurable fun a ↦ μ a i) :
-    Measurable fun a ↦ Measure.infinitePi (μ a) := by
-  refine Measurable.measure_of_isPiSystem_of_isProbabilityMeasure
-    generateFrom_squareCylinders.symm
-    (isPiSystem_squareCylinders (fun _ ↦ MeasurableSpace.isPiSystem_measurableSet)
-      fun _ ↦ MeasurableSet.univ) ?_
-  rintro _ ⟨s, t, ht, rfl⟩
-  simp only [Set.mem_univ_pi, Set.mem_ofPred_eq] at ht
-  simp_rw [Measure.infinitePi_pi _ fun i _ ↦ ht i]
-  exact Finset.measurable_prod _ fun i _ ↦ (Measure.measurable_coe (ht i)).comp (hμ i)
-
 namespace ProbabilityTheory
-
-/-! ### The Beta law as a function of its parameters -/
-
-/-- The Beta density `betaPDF a b x` is jointly measurable in the parameters `(a, b)` and the
-point `x`. -/
-theorem measurable_betaPDF_uncurry :
-    Measurable fun p : (ℝ × ℝ) × ℝ ↦ betaPDF p.1.1 p.1.2 p.2 := by
-  unfold betaPDF betaPDFReal beta
-  refine ENNReal.measurable_ofReal.comp (Measurable.ite ?_ (by fun_prop) measurable_const)
-  exact (measurableSet_lt measurable_const measurable_snd).inter
-    (measurableSet_lt measurable_snd measurable_const)
-
-/-- The Beta law `betaMeasure a b` depends measurably on its parameters `(a, b)`, for the Giry
-σ-algebra on `Measure ℝ`. This holds for all real `a, b`, including those for which
-`betaMeasure a b` is not a probability measure. -/
-theorem measurable_betaMeasure : Measurable fun p : ℝ × ℝ ↦ betaMeasure p.1 p.2 := by
-  refine Measure.measurable_of_measurable_coe _ fun s hs ↦ ?_
-  simp_rw [betaMeasure, withDensity_apply _ hs, ← lintegral_indicator hs]
-  exact (measurable_betaPDF_uncurry.indicator (measurable_snd hs)).lintegral_prod_right'
-
-/-- Almost every point of `Beta(a, b)` lies in the open interval `(0, 1)`, for all real `a, b`
-(the density vanishes outside it). -/
-theorem ae_mem_Ioo_betaMeasure (a b : ℝ) : ∀ᵐ x ∂betaMeasure a b, x ∈ Set.Ioo (0 : ℝ) 1 := by
-  have hs : MeasurableSet {x : ℝ | ¬x ∈ Set.Ioo (0 : ℝ) 1} := measurableSet_Ioo.compl
-  rw [ae_iff, betaMeasure, withDensity_apply _ hs]
-  refine (setLIntegral_congr_fun hs fun x hx ↦ ?_).trans lintegral_zero
-  simp only [Set.mem_ofPred_eq, Set.mem_Ioo, not_and_or, not_lt] at hx
-  rcases hx with hx | hx
-  · exact betaPDF_eq_zero_of_nonpos hx
-  · exact betaPDF_eq_zero_of_one_le hx
 
 /-! ### The conditional law of the proportions -/
 
@@ -196,38 +141,14 @@ process** with level one concentration `α > 0` and level two concentration `β`
 §1): `Z_n = W_n ∏_{k<n} (1 - W_k)` (`stickWeight W n`), where `V` has the GEM(α) law and, given
 `V`, the proportions `W_n` are independent with laws `hdpBreakLaw β V n` (`hdpBreakKernel β`).
 For `β > 0` these laws are almost surely `Beta(β V_n, β (1 - ∑_{k ≤ n} V_k))`
-(`ae_hdpBreakLaw_eq_betaMeasure`); for `β ≤ 0` they are all `δ₀`, and every weight is `0`.
-Indices start at `0`. -/
+(`ae_hdpBreakLaw_eq_betaMeasure`); for `β ≤ 0` the law of the weights is the Dirac mass at the
+zero sequence (`hdpWeightMeasure_of_nonpos`). Indices start at `0`. -/
 noncomputable def hdpWeightMeasure (α : ℝ) (hα : 0 < α) (β : ℝ) : Measure (ℕ → ℝ) :=
   (hdpBreakKernel β ∘ₘ gemMeasure α hα).map fun w k ↦ stickWeight w k
 
 instance isProbabilityMeasure_hdpWeightMeasure (α : ℝ) (hα : 0 < α) (β : ℝ) :
     IsProbabilityMeasure (hdpWeightMeasure α hα β) :=
   (Measure.isProbabilityMeasure_map_iff measurable_stickWeight_seq.aemeasurable).2 inferInstance
-
-/-- **GEM weights are positive, with partial sums below `1`.** For `α > 0`, almost every GEM(α)
-sequence `v` has `0 < v n` and `∑_{k ≤ n} v k < 1` for every `n`. -/
-theorem ae_gemMeasure_pos (α : ℝ) (hα : 0 < α) :
-    ∀ᵐ v ∂gemMeasure α hα, ∀ n, 0 < v n ∧ 0 < 1 - ∑ k ∈ range (n + 1), v k := by
-  have := isProbabilityMeasureBeta zero_lt_one hα
-  have hS : MeasurableSet {v : ℕ → ℝ | ∀ n, 0 < v n ∧ 0 < 1 - ∑ k ∈ range (n + 1), v k} := by
-    simp only [Set.ofPred_forall, Set.ofPred_and]
-    refine MeasurableSet.iInter fun n ↦ ?_
-    have h1 : Measurable fun v : ℕ → ℝ ↦ v n := measurable_pi_apply n
-    have h2 : Measurable fun v : ℕ → ℝ ↦ 1 - ∑ k ∈ range (n + 1), v k := by fun_prop
-    exact (measurableSet_lt measurable_const h1).inter (measurableSet_lt measurable_const h2)
-  rw [gemMeasure, ae_map_iff measurable_stickWeight_seq.aemeasurable hS]
-  have hb : ∀ᵐ b ∂Measure.infinitePi fun _ : ℕ ↦ betaMeasure 1 α,
-      ∀ k, b k ∈ Set.Ioo (0 : ℝ) 1 :=
-    ae_all_iff.2 fun k ↦
-      (measurePreserving_eval_infinitePi _ k).quasiMeasurePreserving.ae
-        (ae_mem_Ioo_betaMeasure 1 α)
-  filter_upwards [hb] with b hb n
-  have hR : ∀ n, 0 < stickRemainder b n := fun n ↦
-    prod_pos fun j _ ↦ sub_pos.2 (hb j).2
-  refine ⟨mul_pos (hb n).1 (hR n), ?_⟩
-  have h := sum_range_stickWeight_add_stickRemainder b (n + 1)
-  linarith [hR (n + 1)]
 
 /-- For `α > 0` and `β > 0` the Dirac fallback of `hdpBreakLaw` is almost never used: for
 GEM(α)-almost every `v`, every `hdpBreakLaw β v n` is `Beta(β v_n, β (1 - ∑_{k ≤ n} v_k))`. -/
@@ -236,6 +157,26 @@ theorem ae_hdpBreakLaw_eq_betaMeasure (α : ℝ) (hα : 0 < α) {β : ℝ} (hβ 
       hdpBreakLaw β v n = betaMeasure (β * v n) (β * (1 - ∑ k ∈ range (n + 1), v k)) := by
   filter_upwards [ae_gemMeasure_pos α hα] with v hv n
   rw [hdpBreakLaw, ite_eq_left ⟨mul_pos hβ (hv n).1, mul_pos hβ (hv n).2⟩]
+
+/-- For `α > 0` and `β ≤ 0` the law of the weights is the Dirac mass at the zero sequence: for
+GEM(α)-almost every `v` the first parameter `β v_n` of every factor of `hdpBreakKernel β v` is not
+positive, so every factor is `δ₀`, every proportion is `0` and so is every weight. -/
+theorem hdpWeightMeasure_of_nonpos (α : ℝ) (hα : 0 < α) {β : ℝ} (hβ : β ≤ 0) :
+    hdpWeightMeasure α hα β = Measure.dirac 0 := by
+  have h : ∀ᵐ v ∂gemMeasure α hα,
+      hdpBreakKernel β v = Kernel.const (ℕ → ℝ) (Measure.dirac (0 : ℕ → ℝ)) v := by
+    filter_upwards [ae_gemMeasure_pos α hα] with v hv
+    have hfac : hdpBreakLaw β v = fun _ ↦ Measure.dirac 0 := by
+      funext n
+      exact ite_eq_right fun h ↦
+        (mul_nonpos_of_nonpos_of_nonneg hβ (hv n).1.le).not_gt h.1
+    rw [hdpBreakKernel_apply, Kernel.const_apply, hfac]
+    exact Measure.infinitePi_dirac fun _ ↦ (0 : ℝ)
+  rw [hdpWeightMeasure, Measure.comp_congr h, Measure.const_comp, measure_univ, one_smul,
+    Measure.map_dirac' measurable_stickWeight_seq]
+  congr 1
+  funext k
+  simp [stickWeight]
 
 /-- For `α > 0` and every `β`, the weights of the hierarchical Dirichlet process lie in `[0, 1]`
 almost surely. -/

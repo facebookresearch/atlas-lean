@@ -11,8 +11,8 @@ module
 import MathlibExt.Probability.HierarchicalDirichletProcess
 
 /-! Tests for the weights of the hierarchical Dirichlet process: the conditional laws of the
-proportions at concrete base weights, the Dirac fallback, the coordinate laws of the kernel, and
-the almost-sure statements as importing restatements. -/
+proportions at concrete base weights, the Dirac fallback, the coordinate laws of the kernel, the
+law for a nonpositive level two concentration, and the almost-sure statements. -/
 
 open MeasureTheory Finset
 open scoped ENNReal
@@ -45,12 +45,6 @@ example (β : ℝ) (v : ℕ → ℝ) (n : ℕ) :
   rw [hdpBreakKernel_apply]
   exact (measurePreserving_eval_infinitePi (hdpBreakLaw β v) n).map_eq
 
-/-- The Beta law depends measurably on one parameter with the other fixed. -/
-example (b : ℝ) : Measurable fun a : ℝ ↦ betaMeasure a b := by
-  have h : Measurable fun a : ℝ ↦ (a, b) := by fun_prop
-  have h' := measurable_betaMeasure.comp h
-  exact h'
-
 example : IsProbabilityMeasure (hdpWeightMeasure 1 one_pos 1) := inferInstance
 
 /-- Almost surely the first proportion is `Beta(2 V₀, 2 (1 - V₀))` for `α = 1`, `β = 2`. -/
@@ -59,12 +53,18 @@ example : ∀ᵐ v ∂gemMeasure 1 one_pos,
   filter_upwards [ae_hdpBreakLaw_eq_betaMeasure 1 one_pos two_pos] with v hv
   simpa using hv 0
 
-/-- Almost surely the first GEM weight lies in `(0, 1)`. -/
-example (α : ℝ) (hα : 0 < α) : ∀ᵐ v ∂gemMeasure α hα, 0 < v 0 ∧ v 0 < 1 := by
-  filter_upwards [ae_gemMeasure_pos α hα] with v hv
-  exact ⟨(hv 0).1, by simpa using (hv 0).2⟩
-
 example (α β : ℝ) (hα : 0 < α) : ∀ᵐ z ∂hdpWeightMeasure α hα β, 0 ≤ z 0 ∧ z 0 ≤ 1 :=
   (ae_hdpWeightMeasure_mem_Icc α hα β).mono fun _ h ↦ h 0
+
+/-- With a negative level two concentration every weight is `0`. -/
+example : hdpWeightMeasure 1 one_pos (-1) = Measure.dirac 0 :=
+  hdpWeightMeasure_of_nonpos 1 one_pos (by norm_num)
+
+/-- For `β > 0` the first two weights sum to at most `1`, almost surely. -/
+example (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) : ∀ᵐ z ∂hdpWeightMeasure α hα β, z 0 + z 1 ≤ 1 := by
+  filter_upwards [ae_hasSum_hdpWeightMeasure α hα hβ, ae_hdpWeightMeasure_mem_Icc α hα β]
+    with z hz hI
+  have h := sum_le_hasSum (range 2) (fun i _ ↦ (hI i).1) hz
+  simpa [Finset.sum_range_succ] using h
 
 end MathlibExtTest.Probability.HierarchicalDirichletProcess

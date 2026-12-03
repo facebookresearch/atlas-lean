@@ -36,7 +36,8 @@ example (β r : ℝ) : hdpHomozygosityScale 2 β r = (1 + 1 / r) / β := by
   rw [hdpHomozygosityScale, show (Icc 1 2 : Finset ℕ) = {1, 2} by decide]
   simp [h21, h22]
 
-/-- Feng–Paguyo's closed form of `σ_c²` for `m = 2` (Remark (d) after Theorem 1.1). -/
+/-- Feng–Paguyo's closed form of `σ_c²` for `m = 2` and `c > 0` (Remark (d) after
+Theorem 1.1). -/
 theorem hdpHomozygosityVariance_two {c : ℝ} (hc : 0 < c) :
     hdpHomozygosityVariance 2 c = 2 - 2 * (c ^ 2 - c - 1) / (c * (c + 1) ^ 2) := by
   have h21 : Nat.stirlingFirst 2 1 = 1 := by decide
@@ -59,7 +60,7 @@ theorem hdpHomozygosityVariance_two {c : ℝ} (hc : 0 < c) :
   field_simp
   ring
 
-/-- For `m = 2` the limiting variance is positive. -/
+/-- For `m = 2` and `c > 0` the limiting variance is positive. -/
 example {c : ℝ} (hc : 0 < c) : 0 < hdpHomozygosityVariance 2 c := by
   rw [hdpHomozygosityVariance_two hc]
   have h : 2 * (c ^ 2 - c - 1) / (c * (c + 1) ^ 2) < 2 := by
