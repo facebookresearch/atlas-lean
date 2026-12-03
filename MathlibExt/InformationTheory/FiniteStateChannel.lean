@@ -155,9 +155,10 @@ It is zero at `n = 0` by totalized division. -/
 @[expose] public noncomputable def rate (n k : ℕ) : ℝ :=
   Real.logb 2 ((k + 1 : ℕ) : ℝ) / (n : ℝ)
 
-/-- A positive rate `R` is achievable from state `s` if, for every tolerance `τ > 0`, there is a
-sequence of codes whose block lengths are eventually positive and whose rates are eventually
-strictly above `R - τ`. Their uniform-message average errors from `s` must tend to zero. -/
+/-- A rate `R > 0` is achievable from state `s` if, for every tolerance `τ > 0`, there is a
+family with a code of block length `n` for each `n`. At every sufficiently large `n` the rate
+is strictly above `R - τ`, and the uniform-message average error from `s` tends to zero as
+`n → ∞`. -/
 @[expose] public def AchievableFrom (s : σ) (R : ℝ) : Prop :=
   0 < R ∧ ∀ τ : ℝ, 0 < τ →
     ∃ (m : ℕ → ℕ) (code : ∀ n, Code α β σ n (m n)),
