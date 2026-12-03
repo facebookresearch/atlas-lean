@@ -19,10 +19,13 @@ import Std.Data.HashSet.Lemmas
 /-!
 # Indexed pushdown predecessor saturation
 
-For rules that push at most two symbols, process each discovered edge once. Nonempty rules
-are indexed by their first transition's source and label. A binary rule registers a waiter
-at the intermediate state, meeting any second edge already processed there. Later second
-edges meet the registered waiter as they are processed. Empty rules need no input edge.
+The closure, duplicate-suppression, and operation-count guarantees below assume that Boolean
+equality agrees with Lean equality on controls, auxiliary states, and stack symbols
+(`LawfulBEq`). Under this assumption, for rules that push at most two symbols, the worklist
+processes each discovered edge once. Nonempty rules are indexed by their first transition's
+source and label. A binary rule registers a waiter at the intermediate state, meeting any
+second edge already processed there. Later second edges meet the registered waiter as they
+are processed. Empty rules need no input edge.
 
 The algorithm follows Schwoon, *Model-checking pushdown systems*, 2002, §3.1.3,
 Algorithm 1 (Figure 3.3), Lemmas 3.5–3.8 and Theorem 3.4.
@@ -186,9 +189,12 @@ private def runEdges (rules : List (Rule P Γ)) (base : List (Edge P Q Γ)) (fue
   (finish I fuel (initial I base)).agenda.seen.toList
 
 /-- Compute the edge closure of an automaton for rules with at most two pushed symbols.
-The input uses lists: the discovered-edge table suppresses duplicate offers, and output order
-is unspecified. Rules with longer words are ignored; prefer `saturateArbitraryEdges` for a
-list with arbitrary push lengths. -/
+Closure and duplicate suppression require `LawfulBEq` on controls, auxiliary states, and stack
+symbols: each Boolean equality test must agree with Lean equality. The executable accepts raw
+`BEq` instances but does not guarantee either property without these laws.
+
+Input and output are lists, and output order is unspecified. Rules with longer words are ignored;
+use `saturateArbitraryEdges` for a list with arbitrary push lengths. -/
 def saturateEdges [Fintype P] [Fintype Q] (rules : List (Rule P Γ))
     (base : List (Edge P Q Γ)) : List (Edge P Q Γ) :=
   runEdges rules base (base.length + (Fintype.card P + Fintype.card Q) * rules.length)
@@ -979,10 +985,14 @@ private def runNormalized (rules : List (Rule P Γ)) (base : List (Edge P Q Γ))
   letI : Hashable (Sum (Control P (freshCount rules)) Q) := DenseNormalForm.indexedStateHash
   runEdges rs (base.map embedEdge) (base.length + (Fintype.card P + Fintype.card Q) * rs.length)
 
-/-- Compute the saturated predecessor edges for arbitrary push words. Long pushes are split
-through dense auxiliary controls, the short-rule worklist runs, then edges incident to
-auxiliary controls are discarded. The fuel uses the original state count, not the number of
-states after splitting: an enlarged edge can start at a fresh control but cannot end there. -/
+/-- Compute the saturated predecessor edges for arbitrary push words. Closure and duplicate
+suppression require `LawfulBEq` on controls, auxiliary states, and stack symbols, so Boolean
+equality agrees with Lean equality. The executable accepts raw `BEq` instances but does not
+guarantee either property without these laws.
+
+Long pushes are split through dense auxiliary controls. The short-rule worklist runs, then
+edges incident to auxiliary controls are discarded. With lawful equality, an enlarged saturated
+edge can start at a fresh control but cannot end there, so fuel uses the original state count. -/
 def saturateArbitraryEdges (rules : List (Rule P Γ)) (base : List (Edge P Q Γ)) :
     List (Edge P Q Γ) :=
   (runNormalized rules base).filterMap oldEdge?
