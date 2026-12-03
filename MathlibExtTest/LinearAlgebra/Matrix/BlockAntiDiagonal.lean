@@ -59,7 +59,7 @@ theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
       (∀ i j, 0 < A i j) → A.IsIrreducible := fun hA =>
     (isIrreducible_iff_exists_pow_pos fun i j => (hA i j).le).2 fun i j =>
       ⟨1, one_pos, by simpa using hA i j⟩
-  refine (isIrreducible_fromBlocks_zero_iff L_nonneg M_nonneg).2 ⟨?_, ?_, ?_, ?_⟩
+  refine (isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff L_nonneg M_nonneg).2 ⟨?_, ?_, ?_, ?_⟩
   · rw [L_mul_M]
     exact hpos fun i j => by fin_cases i; fin_cases j; norm_num
   · rw [M_mul_L]
@@ -80,13 +80,13 @@ example : spectralRadius ℂ ((M * L).map (algebraMap ℝ ℂ)) = 2 := by
 /-- `ρ([[0, L], [M, 0]])² = ρ(L M) = 2`. -/
 example : spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ)) ^ 2 = 2 := by
   rw [fromBlocks_map, Matrix.map_zero _ (map_zero _), Matrix.map_zero _ (map_zero _),
-    spectralRadius_fromBlocks_zero_sq, ← Matrix.map_mul, spectralRadius_L_mul_M]
+    spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq, ← Matrix.map_mul, spectralRadius_L_mul_M]
 
 /-- The spectral identity needs neither irreducibility nor nonnegativity: for `A = (1)` and
 `B = (0)`, the nilpotent matrix `[[0, 1], [0, 0]]` has `ρ² = ρ(A B) = ρ(0) = 0`. -/
 example : spectralRadius ℂ (fromBlocks 0 1 0 0 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ) ^ 2 =
     0 := by
-  rw [spectralRadius_fromBlocks_zero_sq, mul_zero, spectrum.spectralRadius_zero]
+  rw [spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq, mul_zero, spectrum.spectralRadius_zero]
 
 /-- The eigenvector theorem applies to the star: `L M` has a positive right eigenvector, and `M L` a
 positive left one, for `ρ([[0, L], [M, 0]])²`. -/
@@ -95,7 +95,7 @@ example :
       (spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ))).toReal ^ 2 • x) ∧
     ∃ y : Fin 2 → ℝ, (∀ j, 0 < y j) ∧ y ᵥ* (M * L) =
       (spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ))).toReal ^ 2 • y :=
-  have h := exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks isIrreducible_star
+  have h := exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂ isIrreducible_star
   ⟨h.1, h.2.2.2⟩
 
 /-! ### Boundary cases -/
@@ -112,7 +112,7 @@ example : ¬ (0 : Matrix (Fin 1) (Fin 1) ℝ).IsIrreducible := by
 entry. -/
 example : ¬ (fromBlocks 0 (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0).IsIrreducible := by
   intro h
-  obtain ⟨j, hj⟩ := ((isIrreducible_fromBlocks_zero_iff (fun _ _ => le_rfl)
+  obtain ⟨j, hj⟩ := ((isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff (fun _ _ => le_rfl)
     (fun _ _ => le_rfl)).1 h).2.2.1 0
   exact lt_irrefl 0 hj
 

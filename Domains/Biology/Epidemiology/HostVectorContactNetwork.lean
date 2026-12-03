@@ -30,8 +30,9 @@ nodes `p, q`, `p = q` included, there is a path of positive length from `p` to `
   positive `v`; that condition holds for some such `v` iff for every such `v`, iff no row of `L`
   or of `M` vanishes; when `𝓜` is irreducible, `ρ(𝓜)² = ρ(L M) = ρ(M L)` and `L M` and `M L`
   have entrywise positive right and left eigenvectors for the eigenvalue `ρ(𝓜)²`
-  (Proposition 2.1); and irreducibility of the blocks neither implies nor follows from that of
-  `𝓜` (Remark 2.3).
+  (Proposition 2.1); and, by the examples of Remark 2.3, irreducibility of `L` or `M` alone
+  neither implies nor follows from that of `𝓜`: `[[0, C], [C, 0]]` for `C = [[0, 1], [1, 0]]`
+  splits into two disjoint host–vector cycles.
 
 The proofs apply the general results of `MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal` to
 `m = n = ι`. Irreducibility is Mathlib's `Matrix.IsIrreducible`, and `ρ` is the spectral radius
@@ -84,10 +85,19 @@ private theorem not_isIrreducible_fromBlocks_C :
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   intro h
-  have h1 := ((isIrreducible_fromBlocks_zero_iff hC hC).1 h).1
+  have h1 := ((isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff hC hC).1 h).1
   rw [hCC] at h1
   obtain ⟨k, -, hk⟩ := (isIrreducible_iff_exists_pow_pos h1.nonneg).1 h1 0 1
   simp at hk
+
+-- The positive entries of `[[0, C], [C, 0]]` are exactly those of the two disjoint host–vector
+-- cycles `h₀ → v₁ → h₀` and `h₁ → v₀ → h₁`, where `hᵢ = Sum.inl i` and `vⱼ = Sum.inr j`.
+private theorem pos_fromBlocks_C_iff (p q : Fin 2 ⊕ Fin 2) :
+    0 < (fromBlocks 0 !![0, 1; 1, 0] !![0, 1; 1, 0] 0 :
+        Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ) p q ↔
+      (p = Sum.inl 0 ∧ q = Sum.inr 1) ∨ (p = Sum.inr 1 ∧ q = Sum.inl 0) ∨
+        (p = Sum.inl 1 ∧ q = Sum.inr 0) ∨ (p = Sum.inr 0 ∧ q = Sum.inl 1) := by
+  rcases p with p | p <;> rcases q with q | q <;> fin_cases p <;> fin_cases q <;> simp
 
 -- `D = [[1, 0], [1, 1]]` is reducible: every power of `D` is lower triangular.
 private theorem not_isIrreducible_D :
@@ -102,6 +112,12 @@ private theorem not_isIrreducible_D :
   rw [hD k] at hk
   exact lt_irrefl 0 hk
 
+-- `Dᵀ` is reducible too, as irreducibility is invariant under transposition.
+private theorem not_isIrreducible_D_transpose :
+    ¬ (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ.IsIrreducible := by
+  rw [isIrreducible_transpose_iff]
+  exact not_isIrreducible_D
+
 -- `[[0, Dᵀ], [D, 0]]` is irreducible: `Dᵀ D = [[2, 1], [1, 1]]` and `D Dᵀ = [[1, 1], [1, 2]]` are
 -- positive, and no row of `D` or `Dᵀ` vanishes.
 private theorem isIrreducible_fromBlocks_D :
@@ -111,7 +127,7 @@ private theorem isIrreducible_fromBlocks_D :
     intro i j
     fin_cases i <;> fin_cases j <;> simp
   have hDT : ∀ i j, 0 ≤ (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ i j := fun i j => hD j i
-  refine (isIrreducible_fromBlocks_zero_iff hDT hD).2 ⟨isIrreducible_of_pos fun i j => ?_,
+  refine (isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff hDT hD).2 ⟨isIrreducible_of_pos fun i j => ?_,
     isIrreducible_of_pos fun i j => ?_, fun i => ?_, fun i => ?_⟩
   · fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
   · fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
@@ -132,12 +148,12 @@ private theorem exists_pos_iff_ne_zero {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 �
 /-- **Irreducibility of the bipartite host–vector contact network.** Let `ι` index `n ≥ 1` host
 groups and as many vector groups, let `L` and `M` be real `ι × ι` matrices with nonnegative
 entries (`L` records the infection of hosts by vectors, `M` that of vectors by hosts), and let
-`𝓜 = [[0, L], [M, 0]]` on the host and vector nodes `ι ⊕ ι`, whose directed graph is the
-host–vector contact network. A matrix is irreducible in the sense of Mathlib's
-`Matrix.IsIrreducible`: its entries are nonnegative and for all indices `p, q` (`p = q` included)
-there is a path of positive length from `p` to `q` along positive entries. The spectral radius `ρ`
-of a real matrix is the largest modulus of its complex eigenvalues, a finite nonnegative real
-number. Then:
+`𝓜 = [[0, L], [M, 0]]` on the host nodes `hᵢ = Sum.inl i` and vector nodes `vᵢ = Sum.inr i`
+(`i : ι`), whose directed graph, with an edge from `p` to `q` when `𝓜 p q > 0`, is the host–vector
+contact network. A matrix is irreducible in the sense of Mathlib's `Matrix.IsIrreducible`: its
+entries are nonnegative and for all indices `p, q` (`p = q` included) there is a path of positive
+length from `p` to `q` along positive entries. The spectral radius `ρ` of a real matrix is the
+largest modulus of its complex eigenvalues, a finite nonnegative real number. Then:
 
 1. `𝓜` is irreducible iff both `L M` and `M L` are irreducible and there is a vector `v` with all
    entries positive such that `L v` and `M v` have all entries positive;
@@ -145,14 +161,18 @@ number. Then:
    entries positive, iff no row of `L` or of `M` vanishes;
 3. if `𝓜` is irreducible, then `ρ(𝓜)² = ρ(L M) = ρ(M L)`, and each of `L M` and `M L` has a right
    and a left eigenvector with all entries positive for the eigenvalue `ρ(𝓜)²`;
-4. for `C = [[0, 1], [1, 0]]` and `D = [[1, 0], [1, 1]]`, `C` is irreducible but
-   `[[0, C], [C, 0]]` is not, while `D` is not irreducible but `[[0, Dᵀ], [D, 0]]` is; so
-   irreducibility of the blocks neither implies nor follows from that of `𝓜`.
+4. for `C = [[0, 1], [1, 0]]` and `D = [[1, 0], [1, 1]]` (indexed by `Fin 2`), `C` is irreducible
+   but `[[0, C], [C, 0]]` is not: its positive entries are exactly those from `h₀` to `v₁`, `v₁` to
+   `h₀`, `h₁` to `v₀` and `v₀` to `h₁`, so its network splits into the two disjoint host–vector
+   cycles `h₀ → v₁ → h₀` and `h₁ → v₀ → h₁`; while neither `D` nor `Dᵀ` is irreducible but
+   `[[0, Dᵀ], [D, 0]]` is. So irreducibility of `L` or `M` alone neither implies nor follows from
+   that of `𝓜`.
 
 Source: A. Iggidr, G. Sallet and M. O. Souza, *On the dynamics of a class of multi-group models for
 vector-borne diseases*, arXiv:1409.1470 (2014), Section 2.3: the contact network is Definition 2.1,
-items 1 and 3 and the equivalence of some and every `v` in item 2 are Proposition 2.1, and item 4
-is Remark 2.3; published in J. Math. Anal. Appl. 441 (2016) 723–743. -/
+items 1 and 3 and the equivalence of some and every `v` in item 2 are Proposition 2.1, and the
+claims of item 4 that `C` and `[[0, Dᵀ], [D, 0]]` are irreducible and `D` and `[[0, C], [C, 0]]`
+are not are Remark 2.3; published in J. Math. Anal. Appl. 441 (2016) 723–743. -/
 theorem contactNetwork_irreducibility [Nonempty ι] {L M : Matrix ι ι ℝ}
     (hL : ∀ i j, 0 ≤ L i j) (hM : ∀ i j, 0 ≤ M i j) :
     ((fromBlocks 0 L M 0).IsIrreducible ↔
@@ -177,8 +197,13 @@ theorem contactNetwork_irreducibility [Nonempty ι] {L M : Matrix ι ι ℝ}
           (spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ))).toReal ^ 2 • y) ∧
     ((!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).IsIrreducible ∧
       ¬ (fromBlocks 0 !![0, 1; 1, 0] !![0, 1; 1, 0] 0 :
-        Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ).IsIrreducible) ∧
+        Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ).IsIrreducible ∧
+      ∀ p q, 0 < (fromBlocks 0 !![0, 1; 1, 0] !![0, 1; 1, 0] 0 :
+          Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ) p q ↔
+        (p = Sum.inl 0 ∧ q = Sum.inr 1) ∨ (p = Sum.inr 1 ∧ q = Sum.inl 0) ∨
+          (p = Sum.inl 1 ∧ q = Sum.inr 0) ∨ (p = Sum.inr 0 ∧ q = Sum.inl 1)) ∧
     (¬ (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).IsIrreducible ∧
+      ¬ (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ.IsIrreducible ∧
       (fromBlocks 0 !![1, 0; 1, 1]ᵀ !![1, 0; 1, 1] 0 :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ).IsIrreducible) := by
   have hrows : (∃ v : ι → ℝ, (∀ i, 0 < v i) ∧ (∀ i, 0 < (L *ᵥ v) i) ∧ ∀ i, 0 < (M *ᵥ v) i) ↔
@@ -196,12 +221,13 @@ theorem contactNetwork_irreducibility [Nonempty ι] {L M : Matrix ι ι ℝ}
     exact ⟨fun h => ⟨fun v hv => (h v hv).1, fun v hv => (h v hv).2⟩,
       fun h v hv => ⟨h.1 v hv, h.2 v hv⟩⟩
   refine ⟨?_, by rw [hrows, hevery], ?_, fun h => ?_, ⟨isIrreducible_C,
-    not_isIrreducible_fromBlocks_C⟩, ⟨not_isIrreducible_D, isIrreducible_fromBlocks_D⟩⟩
-  · rw [isIrreducible_fromBlocks_zero_iff hL hM, hrows, and_assoc]
+    not_isIrreducible_fromBlocks_C, pos_fromBlocks_C_iff⟩, ⟨not_isIrreducible_D,
+    not_isIrreducible_D_transpose, isIrreducible_fromBlocks_D⟩⟩
+  · rw [isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff hL hM, hrows, and_assoc]
   · rw [hrows, forall_congr' (exists_pos_iff_ne_zero hL), forall_congr' (exists_pos_iff_ne_zero hM)]
-  · refine ⟨?_, ?_, exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks h⟩
+  · refine ⟨?_, ?_, exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂ h⟩
     · rw [fromBlocks_map, Matrix.map_zero _ (map_zero _), Matrix.map_mul]
-      exact spectralRadius_fromBlocks_zero_sq _ _
+      exact spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq _ _
     · rw [Matrix.map_mul, Matrix.map_mul, spectralRadius_mul_comm]
 
 end Domains.Biology.Epidemiology.HostVectorContactNetwork
