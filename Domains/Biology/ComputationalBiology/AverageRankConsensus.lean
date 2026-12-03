@@ -31,9 +31,11 @@ transformation of each method's confidences leaves it unchanged.
 
 * `communityScore`: the average over the methods of the ranks of an edge, ranks past the list
   length `K` truncated to `K + 1`.
-* `communityScore_spec`: the community score is unchanged when each method's confidences are
-  transformed by a strictly increasing map of its own, and ordering edges by increasing community
-  score is ordering them by decreasing Borda points `∑ j, (K + 1 - P j e)`.
+* `communityScore_comp_of_strictMonoOn`: the community score is unchanged when each method's
+  confidences are transformed by a map of its own into any linear order, strictly increasing on
+  the confidences that method takes.
+* `communityScore_spec`: ordering edges by increasing community score is ordering them by
+  decreasing Borda points `∑ j, (K + 1 - P j e)`.
 
 ## References
 
@@ -47,9 +49,7 @@ namespace Domains.Biology.ComputationalBiology.AverageRankConsensus
 
 open Finset
 
-universe u
-
-variable {ι E : Type*} {α : Type u} [Fintype ι] [Fintype E] [LinearOrder α]
+variable {ι E α : Type*} [Fintype ι] [Fintype E] [LinearOrder α]
 
 /-- **Average-rank consensus of ranked network predictions** (Marbach et al. 2012, Supplementary
 Notes 6.1 and 6.2). Let `E` be the finite set of candidate regulatory edges (transcription factor,
@@ -76,56 +76,58 @@ The community score of edge `e` is its average rank
 `communityScore K s e = (1 / M) * ∑ j, P j e`,
 
 and the community network lists the edges in increasing order of it (a Borda count). With no
-methods, `M = 0`, Lean's convention `0⁻¹ = 0` makes every score `0`. `communityScore_spec` proves
-that the score uses only the ranks, so that a strictly increasing transformation of each method's
-confidences, chosen for each method separately, leaves it unchanged, and that ordering by it is a
-Borda count. -/
+methods, `M = 0`, Lean's convention `0⁻¹ = 0` makes every score `0`.
+`communityScore_comp_of_strictMonoOn` proves that the score uses only the ranks, so that a strictly
+increasing transformation of each method's confidences, chosen for each method separately, leaves
+it unchanged, and `communityScore_spec` that ordering by it is a Borda count. -/
 @[expose] public noncomputable def communityScore (K : ℕ) (s : ι → E → α) (e : E) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ j, ((min (#{e' | s j e < s j e'} + 1) (K + 1) : ℕ) : ℝ)
 
-/-- **Rank invariance and Borda order of the average-rank consensus** (the rule of Marbach et al.
-2012, Supplementary Notes 6.1 and 6.2). Let the methods `j : ι` rank the finitely many candidate
-edges `E` by confidences `s j : E → α`, valued in a linear order, let `K` be the length of the
-submitted lists, and let `P j e = min (#{e' | s j e < s j e'} + 1) (K + 1)` be the rank that
-method `j` assigns to edge `e`, so that `communityScore K s e` is the average of the `P j e` over
-the methods. Then:
+/-- **Rank invariance of the average-rank consensus** (the rule of Marbach et al. 2012,
+Supplementary Notes 6.1 and 6.2). Let the methods `j : ι` rank the finitely many candidate edges
+`E` by confidences `s j : E → α`, valued in a linear order, and let `K` be the length of the
+submitted lists. The rule uses only ranks: for maps `φ j : α → β` into any linear order `β`, each
+strictly increasing on the confidences `s j` takes, transforming the confidences of each method `j`
+by its own `φ j` leaves the community score of every edge unchanged,
+`communityScore K (fun j ↦ φ j ∘ s j) = communityScore K s`, so the community network does not
+change and the methods need no common calibration. -/
+public theorem communityScore_comp_of_strictMonoOn {β : Type*} [LinearOrder β] (K : ℕ)
+    (s : ι → E → α) (φ : ι → α → β) (hφ : ∀ j, StrictMonoOn (φ j) (Set.range (s j))) :
+    communityScore K (fun j ↦ φ j ∘ s j) = communityScore K s := by
+  -- A transformation strictly increasing on the confidences keeps the edges each method holds
+  -- more confident than `e`, hence every rank.
+  funext e
+  simp only [communityScore, Function.comp_apply]
+  congr 1
+  refine sum_congr rfl fun j _ ↦ ?_
+  congr 4
+  exact filter_congr fun e' _ ↦ (hφ j).lt_iff_lt ⟨e, rfl⟩ ⟨e', rfl⟩
 
-1. the rule uses only ranks: for maps `φ j : α → β` into any linear order `β` of the universe of
-   `α`, each strictly increasing on the confidences `s j` takes, transforming the confidences of
-   each method `j` by its own `φ j` leaves the community score of every edge unchanged,
-   `communityScore K (fun j ↦ φ j ∘ s j) = communityScore K s`, so the community network does not
-   change and the methods need no common calibration;
-2. the community network is a Borda count: let method `j` award edge `e` the `K + 1 - P j e`
-   points (`K` to the first edge of its list, `1` to the `K`-th and `0` to the edges it leaves
-   out); then `communityScore K s e ≤ communityScore K s e'` exactly when
-   `∑ j, (K + 1 - P j e') ≤ ∑ j, (K + 1 - P j e)`, that is, listing the edges in increasing order
-   of community score lists them in decreasing order of their total points. -/
+/-- **Borda order of the average-rank consensus** (the rule of Marbach et al. 2012, Supplementary
+Notes 6.1 and 6.2). Let the methods `j : ι` rank the finitely many candidate edges `E` by
+confidences `s j : E → α`, valued in a linear order, let `K` be the length of the submitted lists,
+and let `P j e = min (#{e' | s j e < s j e'} + 1) (K + 1)` be the rank that method `j` assigns to
+edge `e`, so that `communityScore K s e` is the average of the `P j e` over the methods. The
+community network is a Borda count: let method `j` award edge `e` the `K + 1 - P j e` points (`K`
+to the first edge of its list, `1` to the `K`-th and `0` to the edges it leaves out); then
+`communityScore K s e ≤ communityScore K s e'` exactly when
+`∑ j, (K + 1 - P j e') ≤ ∑ j, (K + 1 - P j e)`, that is, listing the edges in increasing order of
+community score lists them in decreasing order of their total points. -/
 public theorem communityScore_spec (K : ℕ) (s : ι → E → α) (P : ι → E → ℕ)
-    (hP : ∀ j e, P j e = min (#{e' | s j e < s j e'} + 1) (K + 1)) :
-    (∀ {β : Type u} [LinearOrder β] (φ : ι → α → β),
-      (∀ j, StrictMonoOn (φ j) (Set.range (s j))) →
-        communityScore K (fun j ↦ φ j ∘ s j) = communityScore K s) ∧
-    ∀ e e', communityScore K s e ≤ communityScore K s e' ↔
+    (hP : ∀ j e, P j e = min (#{e' | s j e < s j e'} + 1) (K + 1)) (e e' : E) :
+    communityScore K s e ≤ communityScore K s e' ↔
       ∑ j, (K + 1 - P j e') ≤ ∑ j, (K + 1 - P j e) := by
-  refine ⟨fun φ hφ ↦ funext fun e ↦ ?_, fun e e' ↦ ?_⟩
-  · -- A transformation strictly increasing on the confidences keeps the edges each method holds
-    -- more confident than `e`, hence every rank.
-    simp only [communityScore, Function.comp_apply]
-    congr 1
-    refine sum_congr rfl fun j _ ↦ ?_
-    congr 4
-    exact filter_congr fun e' _ ↦ (hφ j).lt_iff_lt ⟨e, rfl⟩ ⟨e', rfl⟩
-  · have hS : ∀ x, communityScore K s x = (Fintype.card ι : ℝ)⁻¹ * ((∑ j, P j x : ℕ) : ℝ) := by
-      intro x
-      simp only [communityScore, hP, Nat.cast_sum]
-    have hle : ∀ x, ∑ j, P j x ≤ ∑ _j : ι, (K + 1) := fun x ↦
-      sum_le_sum fun j _ ↦ (hP j x).trans_le (min_le_right _ _)
-    -- The points of an edge are `M * (K + 1)` less its rank sum.
-    have hpts : ∀ x, ∑ j, (K + 1 - P j x) = ∑ _j : ι, (K + 1) - ∑ j, P j x := fun x ↦
-      sum_tsub_distrib _ fun j _ ↦ (hP j x).trans_le (min_le_right _ _)
-    rw [hS, hS, hpts, hpts, tsub_le_tsub_iff_left (hle e)]
-    rcases isEmpty_or_nonempty ι with hι | hι
-    · simp
-    · rw [mul_le_mul_iff_right₀ (inv_pos.2 (by exact_mod_cast Fintype.card_pos)), Nat.cast_le]
+  have hS : ∀ x, communityScore K s x = (Fintype.card ι : ℝ)⁻¹ * ((∑ j, P j x : ℕ) : ℝ) := by
+    intro x
+    simp only [communityScore, hP, Nat.cast_sum]
+  have hle : ∀ x, ∑ j, P j x ≤ ∑ _j : ι, (K + 1) := fun x ↦
+    sum_le_sum fun j _ ↦ (hP j x).trans_le (min_le_right _ _)
+  -- The points of an edge are `M * (K + 1)` less its rank sum.
+  have hpts : ∀ x, ∑ j, (K + 1 - P j x) = ∑ _j : ι, (K + 1) - ∑ j, P j x := fun x ↦
+    sum_tsub_distrib _ fun j _ ↦ (hP j x).trans_le (min_le_right _ _)
+  rw [hS, hS, hpts, hpts, tsub_le_tsub_iff_left (hle e)]
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · simp
+  · rw [mul_le_mul_iff_right₀ (inv_pos.2 (by exact_mod_cast Fintype.card_pos)), Nat.cast_le]
 
 end Domains.Biology.ComputationalBiology.AverageRankConsensus
