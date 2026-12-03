@@ -13471,7 +13471,7 @@
 {"id": "af_fcf4a56a772760ad676788a4", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/number-ring-characteristic-regulator-comparison.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_66cb7ab8046618ad939663fe", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/number-ring-field-rational-k-comparison.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_d7f648f41f6d5b724dbc7ed5", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/number-ring-k-finite-generation.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"id": "af_1be57c81b5ddd2c22d1fc9f2", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/number-ring-k-one-units.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"id": "af_1be57c81b5ddd2c22d1fc9f2", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/number-ring-k-one-units.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"id": "af_b2f4a59786b686c84c19b192", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/number-ring-k-zero-class-group.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_8e568fcda9d9e18df58bd92e", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/rational-k-hurewicz-primitives.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_be4d8967f83c3ec56f177867", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/rational-syntomic-cohomology.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}

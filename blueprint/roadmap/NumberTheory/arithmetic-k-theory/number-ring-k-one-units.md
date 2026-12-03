@@ -6,8 +6,7 @@ image is a full Dirichlet lattice.
 
 ## Proof sketch
 
-Bass–Milnor–Serre gives SK1(R)=0; Whitehead identifies the quotient. Apply the existing
-native Dirichlet unit theorem to the logarithmic map.
+The determinant splits $K_1(R)\cong R^\times\oplus SK_1(R)$, where $SK_1(R)=\ker(\det)$. Bass–Milnor–Serre proves $SK_1(R)=0$ for these rings. Whitehead's lemma identifies the elementary-subgroup quotient, and Dirichlet's unit theorem gives the logarithmic lattice statement.
 
 ## Depends on
 
@@ -17,6 +16,10 @@ native Dirichlet unit theorem to the logarithmic map.
 ## Proof depends on
 
 - [Whitehead’s lemma for the stable elementary group](../../RingTheory/algebraic-k-theory/constructions/whitehead-lemma.md)
+
+## Expansion
+
+- Expand the Bass–Milnor–Serre proof of $SK_1(R)=0$ for integrally closed subrings of number fields, including the arithmetic Mennicke-symbol/congruence calculation and the passage to the stated ring generality. Weibel III Example 1.3.6 records this vanishing theorem; the discussion preceding III Theorem 2.5 identifies the arithmetic calculation and cites Bass–Milnor–Serre [19, 4.3].
 
 ## Sources
 
