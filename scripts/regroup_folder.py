@@ -1195,12 +1195,14 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
             if data is not None:
                 journal.parents(path)
             journal.mark(path, data)
-        clean = False
+        # Marked before apply_move runs, as its contents are, and taken back on a clean refusal.
+        absorbing -= journal.absorbed
+        journal.absorbed |= absorbing
         try:
             done = apply_move(planned)
         except MoveError as error:
             if not error.left:
-                clean = True
+                journal.absorbed -= absorbing
                 # Autoform refused the move and put back all it had written ("nothing moved"): its contents are no
                 # writes of this run, so the journal forgets them, and the folders it would have made. When it could
                 # not put back a file (error.left), it may keep a new copy of it: all the move's contents stay, as for
@@ -1213,9 +1215,6 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
                 del journal.made[made:]
             left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
             raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
-        finally:
-            if not clean:
-                journal.absorbed |= absorbing
         for path, data in planned.changes.items():
             if path.resolve() == readme:
                 expected = data
@@ -1445,7 +1444,12 @@ class Journal:
 
     def _act(self, path: Path, data: bytes | None, base: bytes | None, act) -> None:
         known, last = self.last(path)
+        # Decided before acting, like what the write may leave in the file: whether it is made from a version holding
+        # someone else's change, so that a stop right after the write still finds the file marked.
+        absorbing = known and base != last and path not in self.absorbed
         self.mark(path, data)
+        if absorbing:
+            self.absorbed.add(path)
         # Read, compare, act, with nothing in between: the file is written or removed only if it still holds the version
         # the plan read. A save landing after this read and before the os.replace or unlink, a window of two statements,
         # is not seen: POSIX has no compare-and-replace on a path, so the window cannot be closed, only kept this small.
@@ -1454,10 +1458,10 @@ class Journal:
             self.wrote[path].pop()
             if not self.wrote[path]:
                 del self.wrote[path]
+            if absorbing:
+                self.absorbed.discard(path)
             raise Changed(path)
         act()
-        if known and base != last:
-            self.absorbed.add(path)
 
     def undo(self) -> tuple[list[str], list[str], list[str]]:
         """Put back, whole, each file this run wrote that holds what this run may have left in it, and remove the
