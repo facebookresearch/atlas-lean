@@ -13,6 +13,8 @@ Author: @toskua
 module
 
 public import MathlibExt.Algebra.Homology.PartialTotalCoreInterval
+public import MathlibExt.Algebra.Homology.PartialTotalConnectingDifferential
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Adjacent first-page intervals of a partial-total filtration
@@ -110,6 +112,128 @@ noncomputable def partialTotalE₁AdjacentDiagramIso (m q : ℕ) :
         (e₀.app 1).hom ≫ (e₀.app 1).inv ≫
           B.partialTotalE₁CoreSuccessorMap m q ≫ (e₁.app 1).hom
     rw [Iso.hom_inv_id_assoc]
+
+/-- The lower stage of step `m+1` is isomorphic to the upper stage of step `m`. -/
+def partialTotalAdjacentStepChainIso (m : ℕ) :
+    (B.partialTotalStepShortComplex (m + 1)).X₁ ≅
+      (B.partialTotalStepShortComplex m).X₂ :=
+  eqToIso (B.partialTotalStepShortComplex_X₁_succ m) ≪≫
+    (eqToIso (B.partialTotalStepShortComplex_X₂ m)).symm
+
+/-- The canonical chain middle index is the lower index of the next core interval. -/
+theorem partialTotalE₁MiddleIndex (m q : ℕ) :
+    (core).i₂ (m, q) = (core).i₁ (m + 1, q) := by
+  simp only [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat,
+    Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+
+/-- Compatibility of the upper interval coordinate with the uniform-step coordinate. -/
+theorem partialTotalE₁StepIso_upper_stage (p q : ℕ) :
+    (B.partialTotalE₁StepIso p q).app 1 ≪≫
+        eqToIso (B.partialTotalStepShortComplex_X₂ p) =
+      B.partialTotalE₁UpperIso p q := by
+  cases p with
+  | zero =>
+      change B.partialTotalE₁UpperIso 0 q ≪≫ Iso.refl _ = _
+      simp only [Iso.trans_refl]
+  | succ p =>
+      change B.partialTotalE₁UpperIso (p + 1) q ≪≫ Iso.refl _ = _
+      simp only [Iso.trans_refl]
+
+/-- Compatibility of the successor lower interval coordinate with the uniform-step coordinate. -/
+theorem partialTotalE₁StepIso_lower_stage (m q : ℕ) :
+    (B.partialTotalE₁StepIso (m + 1) q).app 0 ≪≫
+        eqToIso (B.partialTotalStepShortComplex_X₁_succ m) =
+      B.partialTotalE₁LowerSuccIso m q := by
+  change B.partialTotalE₁LowerSuccIso m q ≪≫ Iso.refl _ = _
+  simp only [Iso.trans_refl]
+
+/-- The successor lower chart and preceding upper chart agree after
+transport of their common endpoint. -/
+@[reassoc]
+theorem partialTotalE₁LowerSuccIso_index_upper (m q : ℕ) :
+    (eqToIso (congrArg B.partialTotalEIntFiltration.obj
+        (B.partialTotalE₁MiddleIndex m q))).hom ≫
+        (B.partialTotalE₁LowerSuccIso m q).hom =
+      (B.partialTotalE₁UpperIso m q).hom := by
+  dsimp only [partialTotalE₁LowerSuccIso, partialTotalE₁UpperIso]
+  simp only [Iso.trans_hom, eqToIso_hom]
+  rw [← Category.assoc, CategoryTheory.eqToHom_trans]
+
+/-- Compatibility of the chain interval charts with adjacent filtration stages. -/
+@[reassoc]
+theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
+    (eqToIso (congrArg B.partialTotalEIntFiltration.obj
+        (B.partialTotalE₁MiddleIndex m q))).hom ≫
+        ((B.partialTotalE₁StepIso (m + 1) q).app 0).hom ≫
+        (B.partialTotalAdjacentStepChainIso m).hom =
+      ((B.partialTotalE₁StepIso m q).app 1).hom := by
+  apply (cancel_mono (eqToIso (B.partialTotalStepShortComplex_X₂ m)).hom).1
+  have h₁ := congrArg Iso.hom (B.partialTotalE₁StepIso_lower_stage m q)
+  have h₀ := congrArg Iso.hom (B.partialTotalE₁StepIso_upper_stage m q)
+  simp only [Iso.trans_hom] at h₁ h₀
+  simp only [partialTotalAdjacentStepChainIso, Iso.trans_hom, Iso.symm_hom,
+    Category.assoc, Iso.inv_hom_id_assoc]
+  rw [h₁, h₀]
+  exact B.partialTotalE₁LowerSuccIso_index_upper m q
+
+/-- Each cochain interval coordinate is the extension of its chain interval coordinate. -/
+theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
+    (B.partialTotalE₁CochainStepIso p q).app i =
+      (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
+        ((B.partialTotalE₁StepIso p q).app i) := by
+  apply Iso.ext
+  fin_cases i <;>
+    simp only [partialTotalE₁CochainStepIso, Iso.app_hom, Iso.trans_hom,
+      Iso.symm_hom, Functor.mapIso_hom, NatTrans.comp_app,
+      Functor.mapComposableArrowsObjMk₁Iso, ComposableArrows.isoMk₁,
+      Category.id_comp, Category.comp_id]
+
+/-- The adjacent cochain-stage isomorphism is the extension of the chain-stage isomorphism. -/
+theorem partialTotalAdjacentStepCochainIso_eq_mapChain (m : ℕ) :
+    B.partialTotalAdjacentStepCochainIso m =
+      (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
+        (B.partialTotalAdjacentStepChainIso m) := by
+  dsimp only [partialTotalAdjacentStepCochainIso, partialTotalAdjacentStepChainIso]
+  rw [← Functor.mapIso_trans]
+  congr 1
+  apply Iso.ext
+  simp only [Iso.trans_hom, Iso.symm_hom, eqToIso_hom, eqToIso_inv,
+    CategoryTheory.eqToHom_trans]
+
+/-- Cochain extension preserves the common-endpoint coordinate equation. -/
+@[reassoc]
+theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
+    (eqToIso (congrArg B.partialTotalCochainFiltration.obj
+        (B.partialTotalE₁MiddleIndex m q))).hom ≫
+        ((B.partialTotalE₁CochainStepIso (m + 1) q).app 0).hom ≫
+        (B.partialTotalAdjacentStepCochainIso m).hom =
+      ((B.partialTotalE₁CochainStepIso m q).app 1).hom := by
+  let E := ComplexShape.embeddingDownNat.extendFunctor C
+  have h := congrArg E.map (B.partialTotalE₁ChainMiddleChart m q)
+  simp only [Functor.map_comp] at h
+  rw [B.partialTotalE₁CochainStepIso_app, B.partialTotalE₁CochainStepIso_app,
+    B.partialTotalAdjacentStepCochainIso_eq_mapChain]
+  simpa only [E, Functor.mapIso_hom, eqToIso_hom, CategoryTheory.eqToHom_map,
+    Functor.comp_obj] using h
+
+/-- Interval-to-cone homology coordinates as a natural isomorphism. -/
+def partialTotalSpectralObjectHNatIso (n : ℤ) :
+    B.partialTotalSpectralObject.H n ≅
+      B.partialTotalCochainFiltration.mapComposableArrows 1 ⋙
+        HomotopyCategory.composableArrowsFunctor C ⋙
+          HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n := by
+  change (B.partialTotalCochainFiltration.mapComposableArrows 1 ⋙
+      HomotopyCategory.composableArrowsFunctor C) ⋙
+        (HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙
+          HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) n) ≅ _
+  exact Functor.isoWhiskerLeft _
+    (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n)
+
+/-- The interval component of the interval-to-cone homology isomorphism. -/
+@[simp]
+theorem partialTotalSpectralObjectHNatIso_app (n : ℤ) {i j : EInt} (h : i ≤ j) :
+    (B.partialTotalSpectralObjectHNatIso n).app (ComposableArrows.mk₁ (homOfLE h)) =
+      B.partialTotalSpectralObjectHObjIso n h := rfl
 
 end HomologicalComplex₂
 
