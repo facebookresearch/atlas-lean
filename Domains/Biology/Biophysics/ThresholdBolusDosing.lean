@@ -34,7 +34,7 @@ compartments at rate `k₁`:
 
 The effect `γ = thresholdEffect q θlo θhi` is the piecewise-linear threshold (hybrid)
 approximation of a sigmoidal `E_max` curve, and a bolus every `τ` without accumulation gives the
-concentration `u = bolusConcentration ζ lam τ`, the one-compartment washout
+concentration `u = periodicBolusConcentration ζ lam τ`, the one-compartment washout
 `MathlibExt.Biology.Biophysics.CompartmentKinetics.amount lam 0 ζ` restarted at every multiple of
 `τ`. For a frozen concentration the system is `x' = A x` with `A = tumorMatrix n β₁ k₁ γ(u)`.
 
@@ -88,7 +88,7 @@ elapsed since the last multiple of $\tau$. With the convention $x / 0 = 0$, at $
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
 tumor growth using hybrid systems*, Cancer Informatics 11 (2012), 41–60, Eq. (15) and Fig. 1. -/
-noncomputable def bolusConcentration (ζ lam τ t : ℝ) : ℝ :=
+noncomputable def periodicBolusConcentration (ζ lam τ t : ℝ) : ℝ :=
   amount lam 0 ζ (t - τ * ⌊t / τ⌋)
 
 /-- **Tumor compartment matrix under a frozen drug effect.** The matrix `A` of the linear system
@@ -160,14 +160,14 @@ private theorem thresholdEffect_of_hi_le (hθ : θlo ≤ θhi) {u : ℝ} (hu : �
 /-! ### The dosing profile -/
 
 -- On the `k`-th cycle the concentration is the washout from `ζ` started at `k τ`.
-private theorem bolusConcentration_of_mem {ζ lam τ : ℝ} (hτ : 0 < τ) (k : ℕ) {t : ℝ}
+private theorem periodicBolusConcentration_of_mem {ζ lam τ : ℝ} (hτ : 0 < τ) (k : ℕ) {t : ℝ}
     (ht : t ∈ Ico (k * τ) ((k + 1) * τ)) :
-    bolusConcentration ζ lam τ t = ζ * exp (-lam * (t - k * τ)) := by
+    periodicBolusConcentration ζ lam τ t = ζ * exp (-lam * (t - k * τ)) := by
   have hfl : ⌊t / τ⌋ = (k : ℤ) := by
     rw [Int.floor_eq_iff, le_div_iff₀ hτ, div_lt_iff₀ hτ]
     push_cast
     exact ht
-  rw [bolusConcentration, hfl, amount_bolus, Int.cast_natCast, mul_comm τ]
+  rw [periodicBolusConcentration, hfl, amount_bolus, Int.cast_natCast, mul_comm τ]
 
 /-! ### The tumor matrix -/
 
@@ -407,7 +407,7 @@ variable {ζ lam τ : ℝ}
 private theorem cycle_solution (hθ : θlo ≤ θhi) (hτ : 0 < τ) (k : ℕ) {x₁ : ℝ → ℝ}
     (hc : ContinuousOn x₁ (Icc (k * τ) ((k + 1) * τ)))
     (hd : ∀ t ∈ Ioo (k * τ) ((k + 1) * τ), HasDerivAt x₁
-      (β₁ * x₁ t - thresholdEffect q θlo θhi (bolusConcentration ζ lam τ t) * x₁ t) t) :
+      (β₁ * x₁ t - thresholdEffect q θlo θhi (periodicBolusConcentration ζ lam τ t) * x₁ t) t) :
     x₁ ((k + 1) * τ) = x₁ (k * τ) * exp (cycleExponent β₁ q θlo θhi ζ lam τ) := by
   set r : ℝ → ℝ := fun t => β₁ - thresholdEffect q θlo θhi (ζ * exp (-lam * (t - k * τ)))
     with hr_def
@@ -417,7 +417,7 @@ private theorem cycle_solution (hθ : θlo ≤ θhi) (hτ : 0 < τ) (k : ℕ) {x
   have hd' : ∀ t ∈ Ioo (k * τ) ((k + 1) * τ), HasDerivAt x₁ (r t * x₁ t) t := by
     intro t ht
     have := hd t ht
-    rw [bolusConcentration_of_mem hτ k ⟨ht.1.le, ht.2⟩] at this
+    rw [periodicBolusConcentration_of_mem hτ k ⟨ht.1.le, ht.2⟩] at this
     convert this using 1
     simp only [hr_def]
     ring
@@ -565,7 +565,7 @@ threshold effect. Then:
 
 1. a bolus every $\tau$ gives, for every $k \in \mathbb N$ and
    $k\tau \le t < (k + 1)\tau$, the concentration
-   `bolusConcentration ζ lam τ t` $= \zeta e^{-\lambda_d (t - k\tau)}$;
+   `periodicBolusConcentration ζ lam τ t` $= \zeta e^{-\lambda_d (t - k\tau)}$;
 2. (Theorem 1) for every $n \ge 1$ and every frozen concentration $u$, the matrix
    $A$ = `tumorMatrix n β₁ k₁ (γ u)` of $x' = A x$, whose state lists $x_1, \dots, x_n$ as
    `x 0, …, x (n - 1)`, is lower triangular, with characteristic
@@ -573,13 +573,13 @@ threshold effect. Then:
    $\beta_1 - \gamma(u)$ and $-k_1$ repeated $n - 1$ times. If $\gamma(u) > \beta_1$, every
    $x : \mathbb R \to \mathbb R^n$ with $x'(t) = A x(t)$ at every $t > 0$ tends to $0$: all
    compartments decay. If $\gamma(u) < \beta_1$, every such $x$ that is continuous on
-   $[0, \infty)$ with $x(0) \ge 0$ satisfies, for $t \ge 0$, with $r = \beta_1 - \gamma(u)$:
-   $x_1(t) = x_1(0) e^{r t}$, $x(t) \ge 0$, and
+   $[0, \infty)$ with $x(0) \ge 0$ (componentwise) satisfies, for $t \ge 0$, with
+   $r = \beta_1 - \gamma(u)$: $x_1(t) = x_1(0) e^{r t}$, $x(t) \ge 0$, and
    $x_1(0) e^{r t} \le \sum_j x_j(t) \le \sum_j x_j(0) + \frac{\beta_1}{r} x_1(0) (e^{r t} - 1)$,
    so for $x_1(0) > 0$ the whole tumor grows exponentially at rate $r$;
 3. for every $k \in \mathbb N$ and every $x_1$ continuous on $[k\tau, (k + 1)\tau]$ with
-   $x_1'(t) = \beta_1 x_1(t) - \gamma(u(t)) x_1(t)$, $u$ = `bolusConcentration ζ lam τ`, at every
-   $t \in (k\tau, (k + 1)\tau)$: $x_1((k + 1)\tau) = x_1(k\tau) e^{\Psi}$ with
+   $x_1'(t) = \beta_1 x_1(t) - \gamma(u(t)) x_1(t)$, $u$ = `periodicBolusConcentration ζ lam τ`,
+   at every $t \in (k\tau, (k + 1)\tau)$: $x_1((k + 1)\tau) = x_1(k\tau) e^{\Psi}$ with
    $\Psi$ = `cycleExponent β₁ q θlo θhi ζ lam τ`, and if $x_1(k\tau) > 0$ then
    $x_1((k + 1)\tau) < x_1(k\tau)$ if and only if $\Psi < 0$;
 4. $\ln(\zeta / \underline\theta) / \lambda_d \le \tau$ if and only if
@@ -604,7 +604,7 @@ theorem per_cycle_tumor_growth_exponent {β₁ k₁ q θlo θhi ζ lam τ : ℝ}
     (hq : 0 < q) (hθlo : 0 < θlo) (hθ : θlo < θhi) (hζ : 0 < ζ) (hlam : 0 < lam)
     (hτ : 0 < τ) :
     (∀ (k : ℕ), ∀ t ∈ Ico (k * τ) ((k + 1) * τ),
-      bolusConcentration ζ lam τ t = ζ * exp (-lam * (t - k * τ))) ∧
+      periodicBolusConcentration ζ lam τ t = ζ * exp (-lam * (t - k * τ))) ∧
     (∀ (n : ℕ) [NeZero n] (u : ℝ),
       (tumorMatrix n β₁ k₁ (thresholdEffect q θlo θhi u)).IsLowerTriangular ∧
       (tumorMatrix n β₁ k₁ (thresholdEffect q θlo θhi u)).charpoly =
@@ -623,7 +623,7 @@ theorem per_cycle_tumor_growth_exponent {β₁ k₁ q θlo θhi ζ lam τ : ℝ}
             (exp ((β₁ - thresholdEffect q θlo θhi u) * t) - 1))) ∧
     (∀ (k : ℕ) (x₁ : ℝ → ℝ), ContinuousOn x₁ (Icc (k * τ) ((k + 1) * τ)) →
       (∀ t ∈ Ioo (k * τ) ((k + 1) * τ), HasDerivAt x₁
-        (β₁ * x₁ t - thresholdEffect q θlo θhi (bolusConcentration ζ lam τ t) * x₁ t) t) →
+        (β₁ * x₁ t - thresholdEffect q θlo θhi (periodicBolusConcentration ζ lam τ t) * x₁ t) t) →
       x₁ ((k + 1) * τ) = x₁ (k * τ) * exp (cycleExponent β₁ q θlo θhi ζ lam τ) ∧
       (0 < x₁ (k * τ) →
         (x₁ ((k + 1) * τ) < x₁ (k * τ) ↔ cycleExponent β₁ q θlo θhi ζ lam τ < 0))) ∧
@@ -636,7 +636,7 @@ theorem per_cycle_tumor_growth_exponent {β₁ k₁ q θlo θhi ζ lam τ : ℝ}
     (θhi < ζ → log (ζ / θlo) / lam ≤ τ →
       cycleExponent β₁ q θlo θhi ζ lam τ =
         β₁ * τ + q / lam * (θhi * log θhi - θlo * log θlo - (1 + log ζ) * (θhi - θlo))) := by
-  refine ⟨fun k t ht => bolusConcentration_of_mem hτ k ht, fun n _ u =>
+  refine ⟨fun k t ht => periodicBolusConcentration_of_mem hτ k ht, fun n _ u =>
     ⟨tumorMatrix_isLowerTriangular, charpoly_tumorMatrix,
       fun hlt x hx => tendsto_zero_of_lt hlt hk₁ hx,
       fun hlt x hc hx h0 t ht =>

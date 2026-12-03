@@ -52,7 +52,7 @@ example : (tumorMatrix 3 1 1 (thresholdEffect 2 1 3 2)).charpoly = (X + C 1) ^ 3
 /-- Doses every `2`: at `t = 3`, one unit of time into the second cycle, the concentration is
 `ζ e^{-lam}`. -/
 example (ζ lam : ℝ) (hζ : 0 < ζ) (hlam : 0 < lam) :
-    bolusConcentration ζ lam 2 3 = ζ * exp (-lam) := by
+    periodicBolusConcentration ζ lam 2 3 = ζ * exp (-lam) := by
   have h := (per_cycle_tumor_growth_exponent (β₁ := 0) (q := 1) (θlo := 1) (θhi := 2) one_pos
     one_pos one_pos one_lt_two hζ hlam two_pos).1 1 3 (by norm_num)
   rw [h]
@@ -115,7 +115,7 @@ example {β₁ ζ lam τ : ℝ} (hζ : 0 < ζ) (hζlo : ζ ≤ 1) (hlam : 0 < la
   have h := per_cycle_tumor_growth_exponent (β₁ := β₁) (k₁ := 1) one_pos one_pos one_pos
     one_lt_two hζ hlam hτ
   have hcycle := (h.2.2.1 0 (fun t => exp (β₁ * t)) (by fun_prop) fun t ht => by
-    have hu : bolusConcentration ζ lam τ t ≤ 1 := by
+    have hu : periodicBolusConcentration ζ lam τ t ≤ 1 := by
       rw [h.1 0 t ⟨ht.1.le, ht.2⟩]
       have hexp : exp (-lam * (t - (0 : ℕ) * τ)) ≤ 1 := by
         rw [exp_le_one_iff]
@@ -123,11 +123,11 @@ example {β₁ ζ lam τ : ℝ} (hζ : 0 < ζ) (hζlo : ζ ≤ 1) (hlam : 0 < la
         simp only [Nat.cast_zero, zero_mul, sub_zero]
         nlinarith
       nlinarith [exp_pos (-lam * (t - (0 : ℕ) * τ))]
-    have hγ : thresholdEffect 1 1 2 (bolusConcentration ζ lam τ t) = 0 := by
+    have hγ : thresholdEffect 1 1 2 (periodicBolusConcentration ζ lam τ t) = 0 := by
       unfold thresholdEffect
       split_ifs with h1 h2
       · rfl
-      · rw [show bolusConcentration ζ lam τ t = 1 by linarith]
+      · rw [show periodicBolusConcentration ζ lam τ t = 1 by linarith]
         ring
       · linarith
     rw [hγ]
