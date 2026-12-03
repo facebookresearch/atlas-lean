@@ -16,11 +16,11 @@ public import MathlibExt.NumberTheory.GeneralizedTribonacciBasis
 public import MathlibExt.NumberTheory.DivisibilityRunsGibonacciNumberEqFib
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Order.Interval.Finset.Nat
+import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 
 /-!
 # Exact formula and asymptotics for the length-two run count
