@@ -80,23 +80,22 @@ fraction of the region's population per unit time) for `t ∈ Icc 0 T`, and not 
 `uniformRate v T k t` is `v` if `0 ≤ t ≤ T` and `0` otherwise.
 
 Source: X. Zhang et al. (2022), Section 3 ("SIR model with regions and mutations"): under
-uniform vaccination `v_k(t) = v`, a proportion `v` of every region's population per unit time;
-Section 2 (opening): the population is vaccinated up to the target coverage within the campaign
-(one year there). -/
+uniform vaccination `v_k(t) = v`, a proportion `v` of every region's population per unit of
+time (an infection cycle there); Section 2 (opening): the population is vaccinated up to the
+target coverage within the campaign (one year there). -/
 noncomputable def uniformRate (v T : ℝ) : ℕ → ℝ → ℝ :=
   fun _ t => (Set.Icc 0 T).indicator (fun _ => v) t
 
 /-- **Sequential regional vaccination schedule.** With `K` regions, region `k` is vaccinated at
 rate `K v` (a fraction of the region's population per unit time) for
 `t ∈ Icc ((k - 1) T / K) (k T / K)`, and not at all otherwise: `sequentialRate K v T k t` is
-`K v` if `(k - 1) T / K ≤ t ≤ k T / K` and `0` otherwise. The regions are `k = 1, …, K`;
-consecutive regions share the switching instants `k T / K`. A division by `K = 0` follows Lean's
-convention `x / 0 = 0`.
+`K v` if `(k - 1) T / K ≤ t ≤ k T / K` and `0` otherwise. The regions are `k = 1, …, K`, and
+the intervals are closed. A division by `K = 0` follows Lean's convention `x / 0 = 0`.
 
 Source: X. Zhang et al. (2022), Section 3 ("SIR model with regions and mutations"): under spatial
 vaccination `v_k(t) = v K` for `t_{k-1} ≤ t ≤ t_k`, where `t_k` is the time at which region `k`
-reaches the target coverage, and `v_k(t) = 0` otherwise. The explicit times `t_k = k T / K` are
-original to this formalization. -/
+reaches the target coverage, and `v_k(t) = 0` otherwise; Section 2A ("Reducing the total number
+of infections"): `t_k = k / K` for a campaign of one year. -/
 noncomputable def sequentialRate (K : ℕ) (v T : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   (Set.Icc (((k : ℝ) - 1) * T / K) (k * T / K)).indicator (fun _ => (K : ℝ) * v) t
 
@@ -325,9 +324,10 @@ Source: X. Zhang et al. (2022), Section 2A ("Reducing the total number of infect
 for the average region infections end at time `(1 + K) T / (2 K)` (printed as `(1 + K) / K`),
 which approaches `T / 2` for large `K`, against the whole campaign under uniform vaccination;
 Fig. 4: both regimes are subject to the same one-year constraint; Section 3 ("SIR model with
-regions and mutations"): the two schedules and the aggregate capacity `v` (written there as
-`∑ v_k(t) ≤ v`; here each region is weighted by its population share `1 / K`). The capacity
-bound and the strict decrease of `(K + 1) / (2 K)` are original to this formalization. -/
+regions and mutations"): the two schedules, with `t_k` the time at which region `k` reaches the
+target coverage, and the aggregate capacity `v` (written there as `∑ v_k(t) ≤ v`; here each
+region is weighted by its population share `1 / K`). The capacity bound and the strict decrease
+of `(K + 1) / (2 K)` are original to this formalization. -/
 theorem campaignInfections_sequential_uniform {K : ℕ} {v T h p : ℝ} (hK : 0 < K) (hv : 0 < v)
     (hT : 0 < T) (hp : p = v * T) :
     (∀ a b, a ≤ b →
