@@ -75,8 +75,8 @@ and the finite set `S` of a gene's targets that a read is compatible with, the r
 `nascent` when every target in `S` is nascent, and `ambiguous` when neither holds.
 
 Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
-and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Introduction and Figure
-2. -/
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Introduction and
+Figure 2. -/
 def readClass (kind : τ → TargetKind) (S : Finset τ) : Option ReadClass :=
   if S.Nonempty then
     if ∀ t ∈ S, kind t = .mature then some .mature
@@ -91,8 +91,8 @@ when `S` is nonempty and holds only nascent targets, and ambiguous exactly when 
 mature and a nascent target.
 
 Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
-and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Introduction and Figure
-2. -/
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Introduction and
+Figure 2. -/
 theorem readClass_spec (kind : τ → TargetKind) (S : Finset τ) :
     (readClass kind S = none ↔ S = ∅) ∧
     (readClass kind S = some .mature ↔ S.Nonempty ∧ ∀ t ∈ S, kind t = .mature) ∧
