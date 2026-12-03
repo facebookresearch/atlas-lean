@@ -59,3 +59,13 @@
 - [Single-crossover recombination](single-crossover-recombination/README.md)
 - [Similarity-dependent homologous recombination in bacteria](similarity-dependent-homologous-recombination-in-bacteria/README.md)
 - [Multilocus index of association](multilocus-index-of-association/README.md)
+- [Linked selection with recombination: background effects on fixation](linked-selection-and-hill-robertson-interference.md)
+
+## Standardized index of association
+
+- [Standardized index of association](standardized-index-of-association.md)
+- [Mismatch frequency and variance at a locus in the index of association](locus-mismatch-mean-variance.md)
+- [Covariance decomposition of the mismatch variance in the index of association](mismatch-variance-eq-add-sum-mismatch-co.md)
+- [Positive expected mismatch variance in the index of association](expected-mismatch-variance-pos-iff.md)
+- [Standardized index of association as a ratio of mean covariance to mean variance](standardized-index-of-association-eq-cov.md)
+- [Permutation mean of the mismatch variance in the index of association](mismatch-variance-permutation-mean.md)

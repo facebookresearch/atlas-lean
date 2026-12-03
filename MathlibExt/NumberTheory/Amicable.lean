@@ -88,7 +88,7 @@ theorem sum_sigma_div_lt (x : ℝ) (hx : 1 ≤ x) :
 
 Source: Stoyan Dimitrov, "Generalizations of Amicable
 Numbers", Journal of Integer Sequences 28 (2025), Article
-25.4.2, Section 3 (definition of multiamicable tuples) and
+25.4.2, Section 4 (definition of multiamicable tuples) and
 Theorem 5. -/
 noncomputable def multiamicablePairCount (α β x : ℕ) : ℕ :=
   Nat.card {p : ℕ × ℕ // 0 < p.1 ∧ p.1 ≤ x ∧ p.1 < p.2 ∧

@@ -21,12 +21,12 @@ Fix $x, y, z, w$. If $\rho_{xy}(Q_{xyzw}) = 0$, no displayed tree separates $x, 
 ## Depends on
 
 - [Gene tree displaying a quartet split](../multispecies-coalescent/displays-split.md)
-- [Buneman split index and split weights of a tree metric](../../phylogenetics/neighbor-joining/buneman-split-index-and-split-weights-of-a-tree.md)
+- [Buneman split index and split weights of a tree metric](../../phylogenetics/distance-methods/neighbor-joining/buneman-split-index-and-split-weights-of-a-tree.md)
 
 ## Proof depends on
 
 - [Gene tree displaying a quartet split](../multispecies-coalescent/displays-split.md)
-- [Split decomposition of a tree metric](../../phylogenetics/neighbor-joining/dist-eq-sum-darts.md)
+- [Split decomposition of a tree metric](../../phylogenetics/distance-methods/neighbor-joining/dist-eq-sum-darts.md)
 
 ## Sources
 
