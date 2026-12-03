@@ -9,10 +9,14 @@ module
 
 public import MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange
 
-/-! # Change of coefficients in cosimplicial cochain algebras -/
+/-!
+# Change of coefficients in cosimplicial cochain algebras
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
+A coefficient-compatible map of cosimplicial ring diagrams acts on their alternating cochain
+complexes after restriction of scalars. In nonnegative degrees its components are the given ring
+maps transported along the degree isomorphisms; the components in negative degrees are zero.
+Naturality on the two vertex inclusions preserves the Alexander–Whitney cup product.
+-/
 
 public noncomputable section
 namespace MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange
@@ -34,11 +38,6 @@ namespace CoefficientRingMap
 
 variable {f F G} (c : CoefficientRingMap f F G)
 
-private theorem naturality_apply {n m : SimplexCategory} (g : n ⟶ m) (x : F.obj n) :
-    (c.map.app m).hom ((F.map g).hom x) = (G.map g).hom ((c.map.app n).hom x) :=
-  congrArg (fun t : CommRingCat.of (F.obj n) ⟶ CommRingCat.of (G.obj m) => t.hom x)
-    (c.map.naturality g)
-
 /-- The degreewise coefficient maps, linear over the source scalars. -/
 private def moduleMap : moduleDiagram F ⟶ moduleDiagram G ⋙ ModuleCat.restrictScalars f where
   app n := by
@@ -55,14 +54,16 @@ private def moduleMap : moduleDiagram F ⟶ moduleDiagram G ⋙ ModuleCat.restri
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    exact c.naturality_apply g x
+    exact c.map.naturality_apply g x
 
 /-- Alexander–Whitney products are natural even when the coefficient ring changes. -/
 private theorem map_cupRing (i j : ℕ) (x : F.obj ⦋i⦌) (y : F.obj ⦋j⦌) :
     (c.map.app ⦋i + j⦌).hom (cupRing F i j x y) =
       cupRing G i j ((c.map.app ⦋i⦌).hom x) ((c.map.app ⦋j⦌).hom y) := by
   unfold cupRing
-  rw [map_mul, c.naturality_apply (front i j), c.naturality_apply (back i j)]
+  rw [map_mul]
+  exact congrArg₂ (· * ·) (c.map.naturality_apply (front i j) x)
+    (c.map.naturality_apply (back i j) y)
 
 private abbrev natComplex {S : Type} [CommRing S] (D : AlgebraDiagram S) :=
   (alternatingCofaceMapComplex (ModuleCat.{1} S)).obj (moduleDiagram D)
@@ -78,6 +79,7 @@ private theorem restrict_d (i j : ℕ) :
       CochainComplex.of_d, AlternatingCofaceMapComplex.objD, Functor.map_sum, Functor.map_zsmul]
     rfl
   · rw [HomologicalComplex.shape _ _ _ h, HomologicalComplex.shape _ _ _ h, Functor.map_zero]
+    rfl
 
 private theorem module_comm (i j : ℕ) :
     c.moduleMap.app ⦋i⦌ ≫ (ModuleCat.restrictScalars f).map ((natComplex G).d i j) =
@@ -95,7 +97,7 @@ private theorem complex_d {S : Type} [CommRing S] (D : AlgebraDiagram S) (i j : 
       (degreeIso D i).hom ≫ (natComplex D).d i j ≫ (degreeIso D j).inv :=
   (natComplex D).extend_d_eq ComplexShape.embeddingUpNat (by simp) (by simp)
 
-private theorem neg_zero {S : Type} [CommRing S] (D : AlgebraDiagram S) (i : ℕ) :
+private theorem isZero_negSucc {S : Type} [CommRing S] (D : AlgebraDiagram S) (i : ℕ) :
     IsZero ((complex D).X (.negSucc i)) :=
   (natComplex D).isZero_extend_X ComplexShape.embeddingUpNat _ (by
     intro n
@@ -126,7 +128,7 @@ private def cochainMap : complex F ⟶ restrictedComplex f G where
   f := c.component
   comm' i j hij := by
     cases i with
-    | negSucc i => exact (neg_zero F i).eq_of_src _ _
+    | negSucc i => exact (isZero_negSucc F i).eq_of_src _ _
     | ofNat i =>
       cases j with
       | negSucc j =>
@@ -150,10 +152,8 @@ private theorem inv_hom_apply {S : Type} [CommRing S] (D : AlgebraDiagram S) (n 
     (degreeIso D n).hom_inv_id
 
 private theorem degree_injective {S : Type} [CommRing S] (D : AlgebraDiagram S) (n : ℕ) :
-    Function.Injective (degreeIso D n).hom := by
-  intro x y h
-  exact (inv_hom_apply D n x).symm.trans ((congrArg (fun z => (degreeIso D n).inv z) h).trans
-    (inv_hom_apply D n y))
+    Function.Injective (degreeIso D n).hom :=
+  (ModuleCat.mono_iff_injective _).mp inferInstance
 
 private theorem normalizedProduct {S : Type} [CommRing S] (D : AlgebraDiagram S)
     (M : AlgebraAssembly D) (i j : ℕ) (x : (complex D).X (i : ℤ))
@@ -177,8 +177,10 @@ private theorem product_nat (M : AlgebraAssembly F) (N : AlgebraAssembly G) (i j
 
 private theorem negative_eq_zero {S : Type} [CommRing S] (D : AlgebraDiagram S) (i : ℕ)
     (x : (complex D).X (.negSucc i)) : x = 0 :=
-  (ModuleCat.isZero_iff_subsingleton.mp (neg_zero D i)).elim _ _
+  (ModuleCat.isZero_iff_subsingleton.mp (isZero_negSucc D i)).elim _ _
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The degreewise coefficient homomorphisms preserve the fixed cochain cup and scalar unit. -/
 private def realization (M : AlgebraAssembly F) (N : AlgebraAssembly G) :
     AlgebraMap f F G c M N where
@@ -208,18 +210,13 @@ private def realization (M : AlgebraAssembly F) (N : AlgebraAssembly G) :
 
 end CoefficientRingMap
 
-end MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange
-
-namespace WantedExt.AlgebraicGeometry.PrismaticAlgebraModels
-
-open MathlibExt.AlgebraicGeometry.PrismaticCosimplicialAlgebras
-open MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange
-
-/-- Realize the actual coefficient ring maps as a cup/unit-preserving cochain map. -/
+/-- A coefficient-compatible map of cosimplicial ring diagrams induces a cochain map into the
+scalar-restricted target. It realizes the ring map in each nonnegative degree and preserves the
+specified cup products and scalar units of the two algebra assemblies. -/
 public def coefficientAlgebraMap
     (A B : Type) [CommRing A] [CommRing B] (f : A →+* B)
     (F : AlgebraDiagram A) (G : AlgebraDiagram B)
     (c : CoefficientRingMap f F G) (M : AlgebraAssembly F) (N : AlgebraAssembly G) :
     AlgebraMap f F G c M N := c.realization M N
 
-end WantedExt.AlgebraicGeometry.PrismaticAlgebraModels
+end MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange
