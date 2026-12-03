@@ -80,7 +80,7 @@ private theorem input_reader : inputChart.hom.hom inputClass = (1 : ℚ) := by
   have h : toRawIso.inv ≫ inputChart.hom =
       (HomologicalComplex.singleObjHomologySelfIso c (0 : ℤ) M).hom := by
     dsimp only [inputChart]
-    rw [← Category.assoc, toRawIso.inv_hom_id, Category.id_comp]
+    rw [Iso.trans_hom, ← Category.assoc, toRawIso.inv_hom_id, Category.id_comp]
   change (toRawIso.inv ≫ inputChart.hom).hom rawClass = (1 : ℚ)
   rw [h]
   exact raw_class_reader
@@ -99,7 +99,7 @@ private def rawMap (τ : I ⟶ I ⋙ I) :
     (mapHomologicalComplexCompIso (Iso.refl (I ⋙ I)) c).inv.app K
 
 private def rawIdentityIso : IK ≅ (I.mapHomologicalComplex c).obj IK :=
-  (I.rightUnitor.symm.mapHomologicalComplex c).app K ≪≫
+  (NatIso.mapHomologicalComplex I.rightUnitor.symm c).app K ≪≫
     (mapHomologicalComplexCompIso (Iso.refl (I ⋙ I)) c).symm.app K
 
 private theorem raw_three : rawMap rawCoefficient = (3 : ℤ) • rawMap rawIdentity := by
@@ -167,7 +167,8 @@ private theorem through_value : outputChart.hom.hom throughClass = (3 : ℚ) := 
       outputChart.hom = (3 : ℤ) • inputChart.hom := by
     rw [actual_unit_path, Functor.map_zsmul]
     dsimp only [outputChart]
-    rw [Preadditive.zsmul_comp, ← Category.assoc, ← H₀.map_comp,
+    rw [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
+      Preadditive.zsmul_comp, ← Category.assoc, ← H₀.map_comp,
       baselineIso.hom_inv_id, H₀.map_id, Category.id_comp]
   change (H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh)) ≫
     outputChart.hom).hom inputClass = (3 : ℚ)
@@ -182,7 +183,9 @@ private def inputMapTwo : inputObject ⟶ inputObject :=
 private def derivedMapTwo := DerivedCategory.Qh.map (Q.map coefficientTwo)
 
 private theorem input_map_two : inputMapTwo = (2 : ℤ) • 𝟙 inputObject := by
-  dsimp only [inputMapTwo, coefficientTwo]
+  change DerivedCategory.Qh.map
+      ((I.mapHomotopyCategory (ComplexShape.up ℤ)).map (Q.map ((2 : ℤ) • 𝟙 K))) =
+    (2 : ℤ) • 𝟙 inputObject
   simp only [Functor.map_zsmul, Functor.map_id]
 
 private theorem actual_naturality :
@@ -190,12 +193,17 @@ private theorem actual_naturality :
       η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh) ≫
         (RF ⋙ RF).map derivedMapTwo := by
   have hη := η.naturality (Q.map coefficientTwo)
+  have hη' : inputMapTwo ≫ η.app Kh = η.app Kh ≫ RF.map derivedMapTwo := by
+    change (I.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map
+        (Q.map coefficientTwo) ≫ η.app (Q.obj K) =
+      η.app (Q.obj K) ≫ (DerivedCategory.Qh ⋙ RF).map (Q.map coefficientTwo)
+    exact hη
   have hδ := comparison.naturality derivedMapTwo
   calc
     _ = η.app Kh ≫ RF.map derivedMapTwo ≫
         comparison.app (DerivedCategory.Qh.obj Kh) := by
-      simpa only [inputMapTwo, derivedMapTwo, Functor.comp_map, Category.assoc] using
-        congrArg (fun f => f ≫ comparison.app (DerivedCategory.Qh.obj Kh)) hη
+      simpa only [Category.assoc] using
+        congrArg (fun f => f ≫ comparison.app (DerivedCategory.Qh.obj Kh)) hη'
     _ = _ := by
       simpa only [Category.assoc] using congrArg (fun f => η.app Kh ≫ f) hδ
 
