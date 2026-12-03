@@ -16,9 +16,9 @@ import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import MathlibExt.Analysis.ODE.LinearSystemFundamentalMatrix
 import MathlibExt.Analysis.ODE.LyapunovStability
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
-import Mathlib.RingTheory.Polynomial.Bernstein
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
@@ -62,16 +62,19 @@ rate `(σ + μ) k`.
 * The balance equations follow the fractions `x k`, summed over ages: the rates do not depend
   on age, so the age structure does not enter them. The free-site fraction obeys a closed
   equation because the rates are linear in `k`; the fractions keep summing to `1` because births
-  balance deaths.
+  balance deaths (`IsIntegralCurveOn.abs_le_exp_neg_mul`).
 * The limit of `F` follows by comparison (`F` stays nonnegative) and Lyapunov's direct method
   (`IsIntegralCurveOn.tendsto_of_lyapunov`) with `V = (F - F̄)²`, whose derivative is at most
   `-2 (σ + 2μ + ρ F̄) V` where `F ≥ 0`.
 * `ε` is the constant-input relaxation `amount` of
-  `MathlibExt.Analysis.ODE.ConstantInputRelaxation`.
-  The binomial weights at `ε(a)` solve the forward equation of `partnerRate`, so they are the
-  first row of `ProbabilityTheory.ctmcTransition`, by the uniqueness in
-  `ODE.existsUnique_hasDerivAt_eq_continuousLinearMap`; their mean comes from
-  `bernsteinPolynomial.sum_smul`.
+  `MathlibExt.Analysis.ODE.ConstantInputRelaxation`, which also gives its uniqueness and
+  `0 ≤ ε ≤ 1`.
+* The binomial weights at `ε(a)` are Mathlib's Bernstein polynomials `bernsteinPolynomial ℝ n k`
+  evaluated at `ε(a)`. They solve the forward equation of `partnerRate`, so they are the first
+  row of `ProbabilityTheory.ctmcTransition`, by the uniqueness in
+  `ODE.existsUnique_hasDerivAt_eq_continuousLinearMap`. Their sum and mean come from
+  `bernsteinPolynomial.sum` and `bernsteinPolynomial.sum_smul`, and their bounds from
+  `bernstein_nonneg` and `bernstein.probability`.
 * `P` is an equilibrium of the balance equations by the fundamental theorem of calculus on
   `(0, ∞)`, and the only one with free-site fraction `F̄` because `partnerRate - μ • 1` is
   strictly diagonally dominant (`det_ne_zero_of_sum_row_lt_diag`).
@@ -126,10 +129,13 @@ born with no partner at per-capita rate `μ`, die at per-capita rate `μ`, and c
 of partners at the rates `partnerRate n ρ σ μ F`.
 
 Source: K. Y. Leung, M. Kretzschmar and O. Diekmann, *SI infection on a dynamic partnership
-network: characterization of R₀*, J. Math. Biol. 71(1) (2015) 1–56, Section 2: newborns with no
+network: characterization of R₀*, J. Math. Biol. 71(1) (2015) 1–56. Section 2: newborns with no
 partner, death at per-capita rate `μ`, the transition rates, and Eq. (3) for the free-site
-fraction. Section 3.4 writes the network with infection as such balance equations (Eq. (18));
-writing the network without infection this way is original to this formalization. -/
+fraction. Section 3.3: the balance equations (18) of the network with an SI infection
+superimposed, obtained by differentiating the age averages (12) and written with the free-site
+fraction held at `F̄`, in which the disease-free network is embedded, the fraction of individuals
+with `k` partners being given by Eq. (20). Writing the disease-free network on its own as such a
+system, with the free-site fraction of `x` in place of `F̄`, is original to this formalization. -/
 noncomputable def populationField (n : ℕ) (ρ σ μ : ℝ) (x : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   μ • (Pi.single 0 1 - x) + x ᵥ* partnerRate n ρ σ μ (freeSiteFraction n x)
 
@@ -342,10 +348,6 @@ private lemma sum_free_vecMul_partnerRate (F : ℝ) (x : Fin (n + 1) → ℝ) :
   refine sum_congr rfl fun j _ => ?_
   ring
 
-private lemma sum_single_zero (f : Fin (n + 1) → ℝ) :
-    ∑ k : Fin (n + 1), f k * (Pi.single 0 1 : Fin (n + 1) → ℝ) k = f 0 := by
-  simp [Pi.single_apply]
-
 -- The total mass of the population changes as `μ (1 - ∑ x)`.
 private lemma sum_populationField (x : Fin (n + 1) → ℝ) :
     ∑ k, populationField n ρ σ μ x k = μ * (1 - ∑ k, x k) := by
@@ -379,7 +381,8 @@ private lemma free_populationField (hn : n ≠ 0) (x : Fin (n + 1) → ℝ) :
       rw [mul_sum, mul_sum, ← sum_sub_distrib]
       refine sum_congr rfl fun k _ => ?_
       ring
-    rw [h1, sum_single_zero, ← hF]
+    rw [h1, show ∑ k : Fin (n + 1), ((n : ℝ) - (k : ℕ)) * (Pi.single 0 1 : Fin (n + 1) → ℝ) k =
+      (n : ℝ) - ((0 : Fin (n + 1)) : ℕ) from dotProduct_single_one _ 0, ← hF]
     simp only [Fin.val_zero, Nat.cast_zero, sub_zero]
     ring
   rw [hsum, div_eq_iff hn']
@@ -408,28 +411,15 @@ private lemma hasDerivWithinAt_freeSiteFraction (hn : n ≠ 0) {x : ℝ → Fin 
   exact (HasDerivWithinAt.fun_sum fun k _ =>
     (hasDerivWithinAt_pi.1 hx k).const_mul ((n : ℝ) - (k : ℕ))).div_const (n : ℝ)
 
--- The total mass stays equal to `1` on `[0, ∞)`.
+-- The total mass stays equal to `1` on `[0, ∞)`: `∑ x - 1` solves `y' = -μ y`.
 private lemma sum_eq_one_of_solution {x : ℝ → Fin (n + 1) → ℝ}
     (hx : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt x (populationField n ρ σ μ (x t)) (Ici 0) t)
     (h0 : ∑ k, x 0 k = 1) : ∀ t ∈ Ici (0 : ℝ), ∑ k, x t k = 1 := by
-  set D : ℝ → ℝ := fun u => (∑ k, x u k - 1) * exp (μ * u) with hD
-  have hDd : ∀ u ∈ Ici (0 : ℝ), HasDerivWithinAt D 0 (Ici 0) u := by
-    intro u hu
-    have h := ((hasDerivWithinAt_sum (hx u hu)).sub_const 1).fun_mul
-      (((hasDerivAt_id u).const_mul μ).exp.hasDerivWithinAt (s := Ici 0))
-    have e : μ * (1 - ∑ k, x u k) * rexp (μ * id u) +
-        (∑ k, x u k - 1) * (rexp (μ * id u) * (μ * 1)) = 0 := by
-      simp only [id]
-      ring
-    rw [e] at h
-    exact h
   intro t ht
-  have hcont : ContinuousOn D (Icc 0 t) := fun u hu =>
-    ((hDd u hu.1).continuousWithinAt).mono Icc_subset_Ici_self
-  have hc := constant_of_has_deriv_right_zero hcont
-    (fun u hu => (hDd u hu.1).mono (Ici_subset_Ici.2 hu.1)) t ⟨ht, le_rfl⟩
-  simp only [hD, h0, sub_self, zero_mul, mul_eq_zero, exp_ne_zero, or_false] at hc
-  linarith
+  have h := IsIntegralCurveOn.abs_le_exp_neg_mul (k := μ) (x := fun u => ∑ k, x u k - 1)
+    (fun u hu => ((hasDerivWithinAt_sum (hx u hu)).sub_const 1).congr_deriv (by ring)) ht
+  simp only [h0, sub_self, abs_zero, mul_zero] at h
+  linarith [abs_nonneg (∑ k, x t k - 1), abs_nonpos_iff.1 h]
 
 -- Every solution of `F' = s (1 - F) - ρ F²` on `[0, ∞)` with `F 0 ≥ 0` tends to the positive
 -- root `F̄` of `ρ F² + s F = s`: `F` stays nonnegative by comparison, and then
@@ -538,77 +528,57 @@ private lemma eq_siteOccupancy (hc : ρ * F + σ + μ ≠ 0) {y : ℝ → ℝ} (
 
 private lemma siteOccupancy_mem_Icc (hρF : 0 ≤ ρ * F) (hσμ : 0 ≤ σ + μ) (hc : 0 < ρ * F + σ + μ)
     {a : ℝ} (ha : 0 ≤ a) : siteOccupancy ρ σ μ F a ∈ Icc (0 : ℝ) 1 := by
-  have he : exp (-(ρ * F + σ + μ) * a) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
-  have he' := exp_pos (-(ρ * F + σ + μ) * a)
-  have hr : ρ * F / (ρ * F + σ + μ) ≤ 1 := (div_le_one hc).2 (by linarith)
-  have hr' : 0 ≤ ρ * F / (ρ * F + σ + μ) := div_nonneg hρF hc.le
-  simp only [siteOccupancy, Set.mem_Icc]
-  constructor
-  · exact mul_nonneg hr' (by linarith)
-  · calc ρ * F / (ρ * F + σ + μ) * (1 - exp (-(ρ * F + σ + μ) * a)) ≤ 1 * 1 :=
-          mul_le_mul hr (by linarith) (by linarith) zero_le_one
-      _ = 1 := one_mul 1
+  rw [siteOccupancy_eq_amount hc.ne']
+  exact ⟨amount_nonneg hc.le hρF le_rfl ha,
+    (amount_le_steadyAmount hc (div_nonneg hρF hc.le) a).trans ((div_le_one hc).2 (by linarith))⟩
 
--- The binomial weight `C(n, k) e^k (1 - e)^(n - k)`.
-private noncomputable def binomWeight (n : ℕ) (e : ℝ) (k : ℕ) : ℝ :=
-  (n.choose k : ℝ) * e ^ k * (1 - e) ^ (n - k)
+-- The Bernstein polynomial `C(n, k) X^k (1 - X)^(n - k)` at a real point.
+private lemma eval_bernsteinPolynomial (k : ℕ) (e : ℝ) :
+    (bernsteinPolynomial ℝ n k).eval e = (n.choose k : ℝ) * e ^ k * (1 - e) ^ (n - k) := by
+  simp [bernsteinPolynomial]
 
-private lemma binomWeight_of_lt {k : ℕ} (h : n < k) (e : ℝ) : binomWeight n e k = 0 := by
-  simp [binomWeight, Nat.choose_eq_zero_of_lt h]
-
-private lemma sum_binomWeight (e : ℝ) : ∑ m ∈ range (n + 1), binomWeight n e m = 1 := by
-  have := (add_pow e (1 - e) n).symm
-  rw [add_sub_cancel, one_pow] at this
-  rw [← this]
-  refine sum_congr rfl fun m _ => ?_
-  simp only [binomWeight]
-  ring
-
-private lemma binomWeight_mem_Icc {e : ℝ} (he : e ∈ Icc (0 : ℝ) 1) (k : ℕ) :
-    binomWeight n e k ∈ Icc (0 : ℝ) 1 := by
-  have h1 : 0 ≤ 1 - e := by linarith [he.2]
-  have hnn : 0 ≤ binomWeight n e k := by
-    have := he.1
-    unfold binomWeight
-    positivity
-  refine ⟨hnn, ?_⟩
+-- On `[0, 1]` the Bernstein polynomials take values in `[0, 1]`, by Mathlib's `bernstein_nonneg`
+-- and `bernstein.probability`.
+private lemma eval_bernsteinPolynomial_mem_Icc {e : ℝ} (he : e ∈ Icc (0 : ℝ) 1) (k : ℕ) :
+    (bernsteinPolynomial ℝ n k).eval e ∈ Icc (0 : ℝ) 1 := by
   rcases le_or_gt k n with hk | hk
-  · rw [← sum_binomWeight (n := n) e]
-    exact single_le_sum (f := fun m => binomWeight n e m)
-      (fun m _ => by have := he.1; unfold binomWeight; positivity)
-      (mem_range.2 (by omega))
-  · rw [binomWeight_of_lt hk]
-    exact zero_le_one
+  · set x : unitInterval := ⟨e, he⟩
+    have hle := single_le_sum (s := Finset.univ) (f := fun j : Fin (n + 1) => bernstein n j x)
+      (fun j _ => bernstein_nonneg) (Finset.mem_univ (⟨k, by omega⟩ : Fin (n + 1)))
+    rw [show (bernsteinPolynomial ℝ n k).eval e = bernstein n k x from rfl]
+    exact ⟨bernstein_nonneg, hle.trans (bernstein.probability n x).le⟩
+  · rw [bernsteinPolynomial.eq_zero_of_lt ℝ hk, Polynomial.eval_zero]
+    exact ⟨le_rfl, zero_le_one⟩
 
--- The binomial mean `∑ k C(n, k) e^k (1 - e)^(n - k) = n e`, from the Bernstein polynomials.
-private lemma sum_mul_binomWeight (e : ℝ) :
-    ∑ m ∈ range (n + 1), (m : ℝ) * binomWeight n e m = n * e := by
+-- The binomial mean `∑ k C(n, k) e^k (1 - e)^(n - k) = n e`, by `bernsteinPolynomial.sum_smul`.
+private lemma sum_mul_eval_bernsteinPolynomial (e : ℝ) :
+    ∑ m ∈ range (n + 1), (m : ℝ) * (bernsteinPolynomial ℝ n m).eval e = n * e := by
   have h := congrArg (Polynomial.eval e) (bernsteinPolynomial.sum_smul ℝ n)
-  simp only [nsmul_eq_mul, Polynomial.eval_finsetSum, Polynomial.eval_mul,
-    Polynomial.eval_natCast, Polynomial.eval_X] at h
-  rw [← h]
-  refine sum_congr rfl fun m _ => ?_
-  simp [binomWeight, bernsteinPolynomial]
+  simpa only [nsmul_eq_mul, Polynomial.eval_finsetSum, Polynomial.eval_mul,
+    Polynomial.eval_natCast, Polynomial.eval_X] using h
 
--- The derivative of a binomial weight along the occupancy, written as the column action of the
--- partner-count rates.
-private lemma binomWeight_deriv_eq {k : ℕ} (hk : k ≤ n) (e r d : ℝ) :
+-- The derivative of a Bernstein polynomial along the occupancy, written as the column action of
+-- the partner-count rates.
+private lemma bernstein_deriv_eq {k : ℕ} (hk : k ≤ n) (e r d : ℝ) :
     (n.choose k : ℝ) * ((k : ℝ) * e ^ (k - 1) * (r * (1 - e) - d * e) * (1 - e) ^ (n - k) +
       e ^ k * (((n - k : ℕ) : ℝ) * (1 - e) ^ (n - k - 1) * -(r * (1 - e) - d * e))) =
-    (if 1 ≤ k then r * ((n : ℝ) - ((k - 1 : ℕ) : ℝ)) * binomWeight n e (k - 1) else 0) +
-    (if k + 1 ≤ n then d * ((k + 1 : ℕ) : ℝ) * binomWeight n e (k + 1) else 0) -
-    (r * ((n : ℝ) - k) + d * k) * binomWeight n e k := by
+    (if 1 ≤ k then r * ((n : ℝ) - ((k - 1 : ℕ) : ℝ)) * (bernsteinPolynomial ℝ n (k - 1)).eval e
+      else 0) +
+    (if k + 1 ≤ n then d * ((k + 1 : ℕ) : ℝ) * (bernsteinPolynomial ℝ n (k + 1)).eval e
+      else 0) -
+    (r * ((n : ℝ) - k) + d * k) * (bernsteinPolynomial ℝ n k).eval e := by
+  simp only [eval_bernsteinPolynomial]
   obtain ⟨m, rfl⟩ : ∃ m, n = k + m := ⟨n - k, by omega⟩
   rcases k with _ | j <;> rcases m with _ | l
-  · simp [binomWeight]
-  · simp only [binomWeight, Nat.choose_zero_right, Nat.cast_one, CharP.cast_eq_zero, zero_mul,
+  · simp
+  · simp only [Nat.choose_zero_right, Nat.cast_one, CharP.cast_eq_zero, zero_mul,
       pow_zero, zero_add, Nat.sub_zero, one_mul, Nat.le_zero, one_ne_zero, ite_false,
       Nat.choose_one_right, mul_one]
     rw [ite_eq_left (by omega)]
     simp only [Nat.cast_add, Nat.cast_one, pow_one]
     rw [show l + 1 - 1 = l by omega]
     ring
-  · simp only [binomWeight, add_zero, Nat.choose_self, Nat.cast_one, one_mul, Nat.sub_self,
+  · simp only [add_zero, Nat.choose_self, Nat.cast_one, one_mul, Nat.sub_self,
       pow_zero, mul_one, CharP.cast_eq_zero, zero_mul, mul_zero, add_zero, le_add_iff_nonneg_left,
       zero_le, ite_true]
     rw [ite_eq_right (by omega), Nat.add_sub_cancel, show j + 1 - j = 1 by omega,
@@ -625,7 +595,6 @@ private lemma binomWeight_deriv_eq {k : ℕ} (hk : k ≤ n) (e r d : ℝ) :
       have := Nat.choose_succ_right_eq (j + 1 + (l + 1)) (j + 1)
       rw [show j + 1 + (l + 1) - (j + 1) = l + 1 by omega] at this
       exact_mod_cast this
-    simp only [binomWeight]
     rw [ite_eq_left (by omega), ite_eq_left (by omega), Nat.add_sub_cancel,
       show j + 1 + (l + 1) - j = l + 2 by omega,
       show j + 1 + (l + 1) - (j + 1) = l + 1 by omega,
@@ -634,10 +603,12 @@ private lemma binomWeight_deriv_eq {k : ℕ} (hk : k ≤ n) (e r d : ℝ) :
     linear_combination (r * e ^ j * (1 - e) ^ (l + 2)) * h1 -
       (d * e ^ (j + 2) * (1 - e) ^ l) * h2
 
--- The binomial weights at the occupancy solve the forward equation of the partner-count chain.
-private lemma hasDerivAt_binomVec (hc : ρ * F + σ + μ ≠ 0) (a : ℝ) :
-    HasDerivAt (fun a => fun k : Fin (n + 1) => binomWeight n (siteOccupancy ρ σ μ F a) k)
-      ((fun k : Fin (n + 1) => binomWeight n (siteOccupancy ρ σ μ F a) k) ᵥ*
+-- The Bernstein polynomials at the occupancy solve the forward equation of the partner-count
+-- chain.
+private lemma hasDerivAt_bernsteinVec (hc : ρ * F + σ + μ ≠ 0) (a : ℝ) :
+    HasDerivAt
+      (fun a => fun k : Fin (n + 1) => (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ F a))
+      ((fun k : Fin (n + 1) => (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ F a)) ᵥ*
         partnerRate n ρ σ μ F) a := by
   rw [hasDerivAt_pi]
   intro k
@@ -645,25 +616,15 @@ private lemma hasDerivAt_binomVec (hc : ρ * F + σ + μ ≠ 0) (a : ℝ) :
   have hpow := (he.fun_pow (k : ℕ)).fun_mul ((he.const_sub 1).fun_pow (n - k))
   have h := hpow.const_mul ((n.choose k : ℕ) : ℝ)
   refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun b => ?_)
-  · change _ = ∑ i : Fin (n + 1), binomWeight n (siteOccupancy ρ σ μ F a) i *
-      partnerRate n ρ σ μ F i k
-    rw [sum_mul_partnerRate, ← binomWeight_deriv_eq (Nat.lt_succ_iff.1 k.isLt)]
-  · simp only [binomWeight, mul_assoc]
-
--- At age `0` the binomial weights are those of the state with no partner.
-private lemma binomVec_zero :
-    (fun k : Fin (n + 1) => binomWeight n (siteOccupancy ρ σ μ F 0) k) = Pi.single 0 1 := by
-  funext j
-  simp only [siteOccupancy_zero, binomWeight, sub_zero, one_pow, mul_one, Pi.single_apply]
-  rcases Nat.eq_zero_or_pos (j : ℕ) with hj | hj
-  · have : j = 0 := Fin.ext hj
-    simp [this]
-  · have : j ≠ 0 := fun h => by simp [h] at hj
-    simp [this, zero_pow (Nat.pos_iff_ne_zero.1 hj)]
+  · refine Eq.trans ?_ (sum_mul_partnerRate
+      (fun m => (bernsteinPolynomial ℝ n m).eval (siteOccupancy ρ σ μ F a)) k).symm
+    rw [bernstein_deriv_eq (Nat.lt_succ_iff.1 k.isLt)]
+  · simp only [eval_bernsteinPolynomial, mul_assoc]
 
 -- The partner-count chain started with no partner has the binomial law at the occupancy.
 private lemma ctmcTransition_partnerRate (hc : ρ * F + σ + μ ≠ 0) (a : ℝ) (k : Fin (n + 1)) :
-    ctmcTransition (partnerRate n ρ σ μ F) a 0 k = binomWeight n (siteOccupancy ρ σ μ F a) k := by
+    ctmcTransition (partnerRate n ρ σ μ F) a 0 k =
+      (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ F a) := by
   set Q := partnerRate n ρ σ μ F
   let := Matrix.linftyOpNormedRing (n := Fin (n + 1)) (α := ℝ)
   let := Matrix.linftyOpNormedAlgebra (n := Fin (n + 1)) (R := ℝ) (α := ℝ)
@@ -671,12 +632,11 @@ private lemma ctmcTransition_partnerRate (hc : ρ * F + σ + μ ≠ 0) (a : ℝ)
     (Matrix.vecMulBilin ℝ ℝ (Pi.single 0 1)).toContinuousLinearMap
   have hd (t : ℝ) : HasDerivAt (fun s => Pi.single 0 1 ᵥ* ctmcTransition Q s)
       ((Pi.single 0 1 ᵥ* ctmcTransition Q t) ᵥ* Q) t := by
-    have h := L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_exp_smul_const Q t)
-    refine h.congr_deriv ?_
-    change Pi.single 0 1 ᵥ* (NormedSpace.exp (t • Q) * Q) =
-      (Pi.single 0 1 ᵥ* ctmcTransition Q t) ᵥ* Q
+    have hP : HasDerivAt (ctmcTransition Q) (ctmcTransition Q t * Q) t :=
+      hasDerivAt_ctmcTransition_forward Q t
+    refine (L.hasFDerivAt.comp_hasDerivAt t hP).congr_deriv ?_
+    change Pi.single 0 1 ᵥ* (ctmcTransition Q t * Q) = _
     rw [Matrix.vecMul_vecMul]
-    rfl
   let B : ℝ → (Fin (n + 1) → ℝ) →L[ℝ] (Fin (n + 1) → ℝ) :=
     fun _ => LinearMap.toContinuousLinearMap (Matrix.vecMulLinear Q)
   have huniq := ODE.existsUnique_hasDerivAt_eq_continuousLinearMap B 0
@@ -684,8 +644,12 @@ private lemma ctmcTransition_partnerRate (hc : ρ * F + σ + μ ≠ 0) (a : ℝ)
   obtain ⟨x, -, hx⟩ := huniq
   have e1 : (fun s => Pi.single 0 1 ᵥ* ctmcTransition Q s) = x :=
     hx _ ⟨by simp, fun t => by simpa [B] using hd t⟩
-  have e2 : (fun a => fun k : Fin (n + 1) => binomWeight n (siteOccupancy ρ σ μ F a) k) = x := by
-    exact hx _ ⟨binomVec_zero, fun t => by simpa [B] using hasDerivAt_binomVec hc t⟩
+  have e2 : (fun a => fun k : Fin (n + 1) =>
+      (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ F a)) = x := by
+    refine hx _ ⟨?_, fun t => by simpa [B] using hasDerivAt_bernsteinVec hc t⟩
+    funext j
+    simp only [siteOccupancy_zero, bernsteinPolynomial.eval_at_0, Pi.single_apply,
+      Fin.val_eq_zero_iff]
   have := congrFun (congrFun (e2.trans e1.symm) a) k
   simpa [Matrix.single_one_vecMul] using this.symm
 
@@ -748,11 +712,12 @@ variable {n : ℕ} {ρ σ μ : ℝ}
 
 private lemma stationaryDegreeDist_eq (k : ℕ) :
     stationaryDegreeDist n ρ σ μ k = ∫ a in Ioi (0 : ℝ), μ * exp (-μ * a) *
-      binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k := by
+      (bernsteinPolynomial ℝ n k).eval
+        (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) := by
   rw [stationaryDegreeDist, ← integral_const_mul]
   congr 1
   funext a
-  simp only [binomWeight]
+  simp only [eval_bernsteinPolynomial]
   ring
 
 -- The stationary vector as a vector indexed by the number of partners.
@@ -768,41 +733,41 @@ private lemma rate_pos : 0 < ρ * stationaryFreeSiteFraction ρ σ μ + σ + μ 
   have := (stationaryFreeSiteFraction_spec hρ (by linarith : 0 < σ + 2 * μ)).1
   positivity
 
-private lemma binomWeight_stationary_mem_Icc {a : ℝ} (ha : 0 ≤ a) (k : ℕ) :
-    binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k ∈
+private lemma bernstein_stationary_mem_Icc {a : ℝ} (ha : 0 ≤ a) (k : ℕ) :
+    (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) ∈
       Icc (0 : ℝ) 1 := by
   have hF := (stationaryFreeSiteFraction_spec hρ (by linarith : 0 < σ + 2 * μ)).1
-  exact binomWeight_mem_Icc (siteOccupancy_mem_Icc (by positivity) (by linarith)
+  exact eval_bernsteinPolynomial_mem_Icc (siteOccupancy_mem_Icc (by positivity) (by linarith)
     (rate_pos hρ hσ hμ) ha) k
 
-private lemma continuous_binomWeight_stationary (k : ℕ) :
+private lemma continuous_bernstein_stationary (k : ℕ) :
     Continuous fun a =>
-      binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k := by
-  have hε := continuous_siteOccupancy (ρ := ρ) (σ := σ) (μ := μ)
-    (F := stationaryFreeSiteFraction ρ σ μ) (rate_pos hρ hσ hμ).ne'
-  unfold binomWeight
-  fun_prop
+      (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) :=
+  (bernsteinPolynomial ℝ n k).continuous.comp (continuous_siteOccupancy (rate_pos hρ hσ hμ).ne')
 
-private lemma integrableOn_binomWeight_stationary (k : ℕ) :
-    IntegrableOn (fun a => μ * exp (-μ * a) *
-      binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k) (Ioi 0) :=
-  integrableOn_expDensity_mul hμ (continuous_binomWeight_stationary hρ hσ hμ k) (C := 1)
+private lemma integrableOn_bernstein_stationary (k : ℕ) :
+    IntegrableOn (fun a => μ * exp (-μ * a) * (bernsteinPolynomial ℝ n k).eval
+      (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a)) (Ioi 0) :=
+  integrableOn_expDensity_mul hμ (continuous_bernstein_stationary hρ hσ hμ k) (C := 1)
     fun a ha => by
-      have := binomWeight_stationary_mem_Icc hρ hσ hμ (le_of_lt ha) (n := n) k
+      have := bernstein_stationary_mem_Icc hρ hσ hμ (le_of_lt ha) (n := n) k
       rw [abs_le]
       constructor <;> linarith [this.1, this.2]
 
 private lemma stationaryDegreeDist_nonneg (k : ℕ) : 0 ≤ stationaryDegreeDist n ρ σ μ k := by
   rw [stationaryDegreeDist_eq]
   refine setIntegral_nonneg measurableSet_Ioi fun a ha => ?_
-  have := (binomWeight_stationary_mem_Icc hρ hσ hμ (le_of_lt ha) (n := n) k).1
+  have := (bernstein_stationary_mem_Icc hρ hσ hμ (le_of_lt ha) (n := n) k).1
   positivity
 
 private lemma sum_stationaryDegreeDist :
     ∑ k ∈ range (n + 1), stationaryDegreeDist n ρ σ μ k = 1 := by
   simp_rw [stationaryDegreeDist_eq]
-  rw [← integral_finsetSum _ fun k _ => integrableOn_binomWeight_stationary hρ hσ hμ k]
-  simp_rw [← mul_sum, sum_binomWeight, mul_one]
+  rw [← integral_finsetSum _ fun k _ => integrableOn_bernstein_stationary hρ hσ hμ k]
+  have hsum (e : ℝ) : ∑ k ∈ range (n + 1), (bernsteinPolynomial ℝ n k).eval e = 1 := by
+    simpa [Polynomial.eval_finsetSum] using
+      congrArg (Polynomial.eval e) (bernsteinPolynomial.sum ℝ n)
+  simp_rw [← mul_sum, hsum, mul_one]
   exact integral_expDensity hμ
 
 private lemma one_sub_stationaryFreeSiteFraction :
@@ -818,17 +783,17 @@ private lemma sum_mul_stationaryDegreeDist :
       n * (1 - stationaryFreeSiteFraction ρ σ μ) := by
   simp_rw [stationaryDegreeDist_eq, ← integral_const_mul]
   rw [← integral_finsetSum _ fun k _ =>
-    (integrableOn_binomWeight_stationary hρ hσ hμ k).const_mul _]
+    (integrableOn_bernstein_stationary hρ hσ hμ k).const_mul _]
   have h (a : ℝ) : ∑ k ∈ range (n + 1), (k : ℝ) * (μ * exp (-μ * a) *
-      binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k) =
+      (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a)) =
       n * (μ * exp (-μ * a) * siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) := by
-    rw [show (∑ k ∈ range (n + 1), (k : ℝ) * (μ * exp (-μ * a) *
-        binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k)) =
-        μ * exp (-μ * a) * ∑ k ∈ range (n + 1), (k : ℝ) *
-          binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k by
+    rw [show (∑ k ∈ range (n + 1), (k : ℝ) * (μ * exp (-μ * a) * (bernsteinPolynomial ℝ n k).eval
+        (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a))) =
+        μ * exp (-μ * a) * ∑ k ∈ range (n + 1), (k : ℝ) * (bernsteinPolynomial ℝ n k).eval
+          (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) by
       rw [mul_sum]
       refine sum_congr rfl fun k _ => ?_
-      ring, sum_mul_binomWeight]
+      ring, sum_mul_eval_bernsteinPolynomial]
     ring
   simp_rw [h]
   rw [integral_const_mul, integral_expDensity_mul_siteOccupancy hμ (rate_pos hρ hσ hμ),
@@ -862,14 +827,14 @@ private lemma populationField_stationary (hn : n ≠ 0) :
     populationField n ρ σ μ (fun k : Fin (n + 1) => stationaryDegreeDist n ρ σ μ k) = 0 := by
   set Fb := stationaryFreeSiteFraction ρ σ μ with hFb_def
   set Q := partnerRate n ρ σ μ Fb with hQ_def
-  set b : ℝ → Fin (n + 1) → ℝ := fun a k => binomWeight n (siteOccupancy ρ σ μ Fb a) k
-    with hb_def
+  set b : ℝ → Fin (n + 1) → ℝ := fun a k => (bernsteinPolynomial ℝ n k).eval
+    (siteOccupancy ρ σ μ Fb a) with hb_def
   have hc := rate_pos hρ hσ hμ
-  have hb : ∀ a, HasDerivAt b (b a ᵥ* Q) a := hasDerivAt_binomVec hc.ne'
+  have hb : ∀ a, HasDerivAt b (b a ᵥ* Q) a := hasDerivAt_bernsteinVec hc.ne'
   have hbI : ∀ a, 0 ≤ a → ∀ i : Fin (n + 1), b a i ∈ Icc (0 : ℝ) 1 :=
-    fun a ha i => binomWeight_stationary_mem_Icc hρ hσ hμ ha i
+    fun a ha i => bernstein_stationary_mem_Icc hρ hσ hμ ha i
   have hbc : ∀ i : Fin (n + 1), Continuous fun a => b a i :=
-    fun i => continuous_binomWeight_stationary hρ hσ hμ i
+    fun i => continuous_bernstein_stationary hρ hσ hμ i
   funext k
   rw [populationField, freeSiteFraction_stationary hρ hσ hμ hn]
   simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, Pi.zero_apply]
@@ -878,7 +843,7 @@ private lemma populationField_stationary (hn : n ≠ 0) :
       ∫ a in Ioi (0 : ℝ), μ * exp (-μ * a) * (b a ᵥ* Q) k := by
     simp only [Matrix.vecMul, dotProduct, stationaryDegreeDist_eq, ← integral_mul_const]
     rw [← integral_finsetSum _ fun (i : Fin (n + 1)) _ =>
-      (integrableOn_binomWeight_stationary hρ hσ hμ (n := n) (i : ℕ)).mul_const (Q i k)]
+      (integrableOn_bernstein_stationary hρ hσ hμ (n := n) (i : ℕ)).mul_const (Q i k)]
     refine setIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
     simp only [hb_def, mul_sum]
     refine sum_congr rfl fun i _ => ?_
@@ -901,7 +866,7 @@ private lemma populationField_stationary (hn : n ≠ 0) :
   have hint2 : IntegrableOn (fun a => μ * exp (-μ * a) * (b a ᵥ* Q) k) (Ioi 0) :=
     integrableOn_expDensity_mul hμ hQc hQb
   have hint1 : IntegrableOn (fun a => μ * exp (-μ * a) * b a k) (Ioi 0) :=
-    integrableOn_binomWeight_stationary hρ hσ hμ k
+    integrableOn_bernstein_stationary hρ hσ hμ k
   -- the fundamental theorem of calculus
   have hderiv : ∀ a ∈ Ici (0 : ℝ), HasDerivAt (fun a => μ * exp (-μ * a) * b a k)
       (-μ * (μ * exp (-μ * a) * b a k) + μ * exp (-μ * a) * (b a ᵥ* Q) k) a := by
@@ -928,7 +893,9 @@ private lemma populationField_stationary (hn : n ≠ 0) :
   have hP : ∫ a in Ioi (0 : ℝ), μ * exp (-μ * a) * b a k = stationaryDegreeDist n ρ σ μ k :=
     (stationaryDegreeDist_eq k).symm
   rw [hP] at hftc
-  have hb0 : b 0 k = (Pi.single 0 1 : Fin (n + 1) → ℝ) k := congrFun binomVec_zero k
+  have hb0 : b 0 k = (Pi.single 0 1 : Fin (n + 1) → ℝ) k := by
+    simp only [hb_def, siteOccupancy_zero, bernsteinPolynomial.eval_at_0, Pi.single_apply,
+      Fin.val_eq_zero_iff]
   rw [hcol]
   simp only [mul_zero, Real.exp_zero, mul_one, zero_sub] at hftc
   rw [hb0] at hftc
@@ -1059,8 +1026,9 @@ binding sites that individuals with `k` partners hold: a partnership has two end
 occupied site, so one end of a uniformly chosen partnership is a uniformly chosen occupied site.
 Then:
 
-1. for `F ≥ 0`, `partnerRate n ρ σ μ F` is a rate matrix (`ProbabilityTheory.IsRateMatrix`), so
-   its `ProbabilityTheory.ctmcTransition` is a transition function;
+1. for `F ≥ 0`, `partnerRate n ρ σ μ F` is a rate matrix (`ProbabilityTheory.IsRateMatrix`); for
+   `t ≥ 0` its `ProbabilityTheory.ctmcTransition` is then row-stochastic, by
+   `IsRateMatrix.ctmcTransition_mem_rowStochastic`;
 2. (closed equation) if `x : ℝ → Fin (n + 1) → ℝ` solves the balance equations
    `x' = populationField n ρ σ μ x` on `[0, ∞)` (with a right derivative at `0`) and
    `∑ k, x 0 k = 1`, then the free-site fraction `F(t) = freeSiteFraction n (x t)` satisfies
@@ -1084,13 +1052,20 @@ Then:
 10. `Q_k = k P_k / (n (1 - F̄))`, `Q_k ≥ 0`, and `∑_{k ≤ n} Q_k = 1`.
 
 Source: K. Y. Leung, M. Kretzschmar and O. Diekmann, *SI infection on a dynamic partnership
-network: characterization of R₀*, J. Math. Biol. 71(1) (2015) 1–56, Section 2: Lemma 1, that is
-Eq. (4), the limit `F(t) → F̄` with Eq. (5), and the remark that `F̄` does not depend on `n`, for
-the age-structured description (items 2 and 3); `ε(a)` as the probability that a binding site
-is occupied at age `a`, and the formula for `P_k` as an average over the age density (1)
-(items 6 and 8); Eq. (7) for `q_k` and Lemma 2, Eq. (8), for `Q_k`, each in both forms and as a
-probability distribution (items 9 and 10). The balance equations, items 1, 4, 5 and 7, and the
-equilibrium and uniqueness statements of item 8 are original to this formalization. -/
+network: characterization of R₀*, J. Math. Biol. 71(1) (2015) 1–56. Section 2: Lemma 1, that is
+Eq. (4), the limit `F(t) → F̄` with Eq. (5), and the remark that `F̄` does not depend on `n`,
+which the source states for its age-structured description, Eqs. (2) and (3) (items 2 and 3);
+`ε(a)` as the probability that a binding site is occupied at age `a`, given that its owner is
+alive (item 6); `P_k` as the average, over the age density (1), of the probability of `k`
+partners at age `a` (Eq. (2), with `F` held at `F̄`), the formula for `P_k`, `P_k(t) = P_k`
+independent of time, and `P` as the distribution of the number of partners of an individual
+(item 8); Eq. (7) for `q_k` and Lemma 2, Eq. (8), for `Q_k`, each in both forms and as a
+probability distribution, the second form of Eq. (7) giving `∑_l (n - l) P_l = n F̄` (items 8
+to 10). Appendix C: the occupancy `ε₀(t)` at time `t` of a binding site that is free at time `0`,
+given that its owner survives, with `ε₀(0) = 0` and its differential equation in the display
+before Eq. (67), which is printed with its two terms swapped, and Eq. (67), whose `ε₀` is `ε` and
+solves the equation of item 5 (items 5 and 6). Items 1, 4 and 7, the uniqueness in item 5 and the
+uniqueness in item 8 are original to this formalization. -/
 public theorem stationary_degree_distribution {n : ℕ} (hn : 1 ≤ n) {ρ σ μ : ℝ} (hρ : 0 < ρ)
     (hσ : 0 ≤ σ) (hμ : 0 < μ) :
     (∀ F, 0 ≤ F → IsRateMatrix (partnerRate n ρ σ μ F)) ∧
@@ -1173,12 +1148,11 @@ public theorem stationary_degree_distribution {n : ℕ} (hn : 1 ≤ n) {ρ σ μ
   · exact tendsto_of_closedEquation hs hρ hFb0 hq
       (fun t ht => (hclosed x hx hx1 t ht).congr_deriv (by ring)) (freeSiteFraction_nonneg hx0)
   · rw [ctmcTransition_partnerRate hc.ne' a 1]
-    simp [binomWeight]
-  · rw [ctmcTransition_partnerRate hc.ne' a k]
-    rfl
+    simp [eval_bernsteinPolynomial]
+  · rw [ctmcTransition_partnerRate hc.ne' a k, eval_bernsteinPolynomial]
   · simp_rw [ctmcTransition_partnerRate hc.ne' a]
-    rw [Fin.sum_univ_eq_sum_range (fun k => (k : ℝ) *
-      binomWeight n (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) k) (n + 1),
-      sum_mul_binomWeight]
+    rw [Fin.sum_univ_eq_sum_range (fun k => (k : ℝ) * (bernsteinPolynomial ℝ n k).eval
+      (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a)) (n + 1),
+      sum_mul_eval_bernsteinPolynomial]
 
 end Domains.Biology.Epidemiology.BindingSitePartnershipNetwork
