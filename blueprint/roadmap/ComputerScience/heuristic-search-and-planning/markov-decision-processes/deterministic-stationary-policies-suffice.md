@@ -7,7 +7,7 @@ states by any deterministic stationary policy that is greedy with respect to $V^
 
 ## Depends on
 
-- [History-dependent randomized policies and trajectory laws](history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Bellman's operator is a contraction](../value-iteration/bellman-contracting.md)
 
 ## Proof depends on
