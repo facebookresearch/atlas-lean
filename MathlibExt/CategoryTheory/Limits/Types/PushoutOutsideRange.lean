@@ -15,7 +15,7 @@ public import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 For maps f : S → X₁ and g : S → X₂, a point of X₂ outside the image of g
 is identified neither with another point of X₂ nor with a point of X₁ in
-any pushout cocone of the span. The actual pushout maps and all point
+any pushout of the span. The actual pushout maps and all point
 coordinates are retained, with no injectivity assumption on either leg.
 -/
 
@@ -64,7 +64,7 @@ private theorem pushout_inl_ne_inr_of_notMem_range_aux
   have hbad : Sum.inl z = Sum.inr x := (pushout_rel_notMem_range_invariant hx hEqv).mpr rfl
   cases hbad
 
-/-- For maps `f : S → X₁` and `g : S → X₂`, let `c` be a pushout cocone
+/-- For maps `f : S → X₁` and `g : S → X₂`, let `c` be a colimiting pushout cocone
 of their span. If `x ∈ X₂` does not lie in the image of `g`, then
 `c.inr(x) = c.inr(y)` implies `x = y` for every `y ∈ X₂`. The condition
 on the second point `y` is unrestricted. -/
@@ -79,7 +79,7 @@ theorem pushoutCocone_inr_eq_inr_of_notMem_range_of_isColimit
     · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.right).symm y
   exact pushout_inr_injectiveOn_compl_range_aux hx hcanonical
 
-/-- For a pushout cocone of `f : S → X₁` and `g : S → X₂`, a point
+/-- For a colimiting pushout cocone of `f : S → X₁` and `g : S → X₂`, a point
 `x ∈ X₂` outside the image of `g` has image distinct from the image of
 every `z ∈ X₁`: `c.inl(z) ≠ c.inr(x)`. -/
 theorem pushoutCocone_inl_ne_inr_of_notMem_range_of_isColimit
@@ -94,7 +94,7 @@ theorem pushoutCocone_inl_ne_inr_of_notMem_range_of_isColimit
     · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.right).symm x
   exact pushout_inl_ne_inr_of_notMem_range_aux (f := f) (g := g) hx hcanonical
 
-/-- For a pushout cocone of `f : S → X₁` and `g : S → X₂`, the right
+/-- For a colimiting pushout cocone of `f : S → X₁` and `g : S → X₂`, the right
 inclusion is injective on the complement of the image of `g` in `X₂`.
 No injectivity assumption is imposed on either map of the original span. -/
 theorem pushoutCocone_inr_injectiveOn_compl_range_of_isColimit

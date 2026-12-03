@@ -171,23 +171,19 @@ theorem trivialBundleWithFiberOverPushoutComplement_fiber
       Limits.pullback.fst h_new.p' (pushoutComplementBaseIso sqBase hr).inv ≫ h_new.trivial.r := rfl
 
 /-- Let `p : E ⟶ X₄`, `p₃ : E₃ ⟶ X₃`, `b : X₃ ⟶ X₄`, and `e : E₃ ⟶ E` form a pullback square in
-`TopCat.{u}`. Let `l : X₁ ⟶ X₃`, `r : X₂ ⟶ X₄`, and `F : TopCat.{u}`. If `p` has a trivial
-pullback presentation with fiber `F` over `(Set.range r.hom)ᶜ`, and `b` maps `(Set.range
-l.hom)ᶜ` into that complement, then restriction yields a trivial pullback presentation of `p₃`
-with fiber `F` over `(Set.range l.hom)ᶜ`. -/
-noncomputable def trivialBundleWithFiberOverComplementOfAmbient
+`TopCat.{u}`, and let `S ⊆ X₃`, `T ⊆ X₄` satisfy `Set.MapsTo b S T`. If `p` has a trivial
+pullback presentation with fiber `F` over `T`, restricting along the induced map `S → T` gives
+a trivial pullback presentation of `p₃` with the same fiber over `S`. -/
+noncomputable def trivialBundleWithFiberOverOfMapsTo
     (sqQ : IsPullback e p₃ p b)
-    {F : TopCat.{u}}
+    {F : TopCat.{u}} {S : Set X₃} {T : Set X₄}
     (hAmb : CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p
-      (TopCat.subspaceIncl ((Set.range r.hom)ᶜ)))
-    (hMaps : Set.MapsTo b ((Set.range l.hom)ᶜ) ((Set.range r.hom)ᶜ)) :
+      (TopCat.subspaceIncl T))
+    (hMaps : Set.MapsTo b S T) :
     CategoryTheory.MorphismProperty.TrivialBundleWithFiberOver F p₃
-      (TopCat.subspaceIncl ((Set.range l.hom)ᶜ)) := by
-  let g : TopCat.of ↥((Set.range l.hom)ᶜ) ⟶
-      TopCat.of ↥((Set.range r.hom)ᶜ) :=
-    TopCat.subspaceMap b hMaps
-  have hBase : TopCat.subspaceIncl ((Set.range l.hom)ᶜ) ≫ b =
-      g ≫ TopCat.subspaceIncl ((Set.range r.hom)ᶜ) :=
+      (TopCat.subspaceIncl S) := by
+  let g : TopCat.of ↥S ⟶ TopCat.of ↥T := TopCat.subspaceMap b hMaps
+  have hBase : TopCat.subspaceIncl S ≫ b = g ≫ TopCat.subspaceIncl T :=
     (TopCat.subspaceMap_comp_subspaceIncl b hMaps).symm
   exact hAmb.forwardOfAmbientPullback sqQ hBase
     (IsPullback.of_hasPullback hAmb.p' g)
