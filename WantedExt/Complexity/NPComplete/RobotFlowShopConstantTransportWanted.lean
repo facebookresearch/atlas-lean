@@ -21,6 +21,7 @@ doi:10.15807/jorsj.34.354 (NP-hard in the ordinary sense).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -57,11 +58,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the jobs `(p₁ⱼ, p₂ⱼ)`, the transport time `T`, and the bound `K`. -/
@@ -92,12 +91,17 @@ noncomputable def robotFlowShopConstantTransportDec :
   | some i => decide (WellFormed i ∧ RobotFlowShopConstantTransportFeasible i)
   | none => false
 
-/-- **F2;R1|t_j=T|C_max is NP-complete.**
-Source: Hurink and Knust (2001), Theorem 1; Kise (1991). -/
-public theorem_wanted robotFlowShopConstantTransport_npComplete :
-    robotFlowShopConstantTransportDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopConstantTransportDec
+/-- **F2;R1|t_j=T|C_max belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted robotFlowShopConstantTransport_mem_NP :
+    robotFlowShopConstantTransportDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to F2;R1|t_j=T|C_max.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Hurink and Knust (2001), Theorem 1; Kise (1991). -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopConstantTransport :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopConstantTransportDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopConstantTransport

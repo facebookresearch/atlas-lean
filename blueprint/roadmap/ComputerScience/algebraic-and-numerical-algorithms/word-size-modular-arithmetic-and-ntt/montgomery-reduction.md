@@ -10,14 +10,6 @@ Let $m\ge 1$ and $R\ge 1$ be integers with $\gcd(m,R)=1$, let $m'=-m^{-1}\bmod R
 
 If $R=b^{n}$ with $n\ge 1$ is a power of the radix $b$, the hypothesis $\gcd(m,R)=1$ is equivalent to $\gcd(m,b)=1$ (for $b$ a power of two: $m$ odd), and reduction modulo $R$ and division by $R$ become digit truncation and shifts.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 HAC's justification: write $U=Tm'+\kappa R$ and $m'm=-1+\ell R$ with integers $\kappa,\ell$; then $(T+Um)/R=\ell T+\kappa m$ is an integer, and since $T+Um\equiv T\pmod m$ it is congruent to $TR^{-1}$. Note 14.30(i) gives the bound from $T<mR$ and $U<R$.

@@ -12,7 +12,7 @@ with $I = \sum_{j=1}^n I_j$. Write $\mu = n\gamma$ and $Y_k = \sum_{j=1}^k I_j$,
 
 $$\dot S = -\beta S Y_n, \quad \dot Y_1 = \beta S Y_n - (\mu + u) Y_1, \quad \dot Y_k = \beta S Y_n - u Y_k - \mu (Y_k - Y_{k-1}) \ \ (k = 2, \dots, n),$$
 
-which has the control-affine form $\dot x = f(x) + u(t) g(x)$ with $x = (S, Y_1, \dots, Y_n)^T$ and $g(x) = (0, -Y_1, \dots, -Y_n)^T$. Because the $Y_k$ are cumulative sums of the nonnegative stage variables $I_j = Y_j - Y_{j-1}$ ($Y_0 = 0$), the physical states satisfy $0 \le Y_1 \le \cdots \le Y_n$. For $n = 1$ and $u \equiv 0$ the system is the [Kermack–McKendrick SIR system](../../../kermack-mckendrick-sir-model/is-solution.md) with $N = 1$.
+which has the control-affine form $\dot x = f(x) + u(t) g(x)$ with $x = (S, Y_1, \dots, Y_n)^T$ and $g(x) = (0, -Y_1, \dots, -Y_n)^T$. Because the $Y_k$ are cumulative sums of the nonnegative stage variables $I_j = Y_j - Y_{j-1}$ ($Y_0 = 0$), the physical states satisfy $0 \le Y_1 \le \cdots \le Y_n$. For $n = 1$ and $u \equiv 0$ the system is the [Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md) with $N = 1$.
 
 Fix $0 < \varepsilon < 1$ and initial data $S(0) = S_0 > 0$ and $0 \le Y_1(0) \le \cdots \le Y_{n-1}(0) \le Y_n(0)$ with $Y_n(0) > \varepsilon$, that is, $I_j(0) \ge 0$ for every stage. The terminal time is the free extinction time
 

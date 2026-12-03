@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TotalComplexSingle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1273e0352198e96545a53c414c4b7b758cd27d0b4a5d9b30e9cb928e3487602c", "rationale": "ATLAS mathematical documentation describes the actual up/down single-row total isomorphisms and their naturality. One canonical summand rewrite and reassociated law is used per direction; original base and reassociated client spellings remain thin compatibility aliases without another proof family. All total isomorphisms, maps, coefficient objects and general category hypotheses are unchanged. The fixed outer degree p is documented as a column, with the whole bicomplex supported on inner row zero; this changes only the two orientation docstrings.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "db18cc2576761847b701a41aef0283f6b69d8f844c5556cdf4b5a2b34b761f35"}
+  ]
+}
