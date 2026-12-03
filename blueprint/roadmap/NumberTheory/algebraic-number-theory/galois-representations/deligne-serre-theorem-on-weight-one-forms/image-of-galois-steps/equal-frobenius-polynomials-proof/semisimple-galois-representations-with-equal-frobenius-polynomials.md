@@ -41,5 +41,3 @@ with the same characteristic polynomials, or in characteristic $0$ with the same
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §3.1 and (3.1.1), pp. 512–513, with footnote (1),
   p. 513, for Artin's convention; Lemme 3.2 and its proof, p. 513 ("Soit X un ensemble de nombres premiers de densité
   1 et soient ρ et ρ′ deux représentations linéaires semi-simples de G"); Remarques 3.3 and 3.4, p. 513.
-- C. Curtis and I. Reiner, *Representation theory of finite groups and associative algebras*, Interscience, New York
-  (1962), §30.16, as cited in Deligne–Serre (1974), pp. 513 and 523; not read.

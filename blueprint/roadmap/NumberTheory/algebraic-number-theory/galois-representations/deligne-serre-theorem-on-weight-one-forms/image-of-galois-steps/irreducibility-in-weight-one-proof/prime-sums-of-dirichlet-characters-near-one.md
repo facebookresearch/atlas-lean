@@ -41,5 +41,3 @@ This node has no prerequisites.
   chap. V, §2, Theorem 2.1, p. 154 (the pole of $\zeta$ and $L(1, \chi) \neq 0$ for $\chi \neq \chi_0$), and the text after it,
   pp. 154–155 ($\sum 1/p^s \sim \log \frac{1}{1-s}$; for $\chi \neq \chi_0$, $f_\chi(s) = \sum_{p \nmid m} \chi(p)/p^s$ "is bounded near
   s = 1").
-- J.-P. Serre, *Cours d'arithmétique*, Presses Universitaires de France, Paris (1970), VI.4.2, as cited in Deligne–Serre
-  (1974), p. 526, and chap. VI, Propositions 10 and 12 and Théorème 1, as cited in Milne, p. 154; not read.

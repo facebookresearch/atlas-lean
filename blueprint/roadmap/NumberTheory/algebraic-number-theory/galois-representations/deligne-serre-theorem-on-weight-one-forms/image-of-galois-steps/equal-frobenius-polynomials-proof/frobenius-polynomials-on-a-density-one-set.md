@@ -12,8 +12,7 @@ If instead $\operatorname{Tr}(F_{\rho,p}) = \operatorname{Tr}(F_{\rho',p})$ for 
 $\sigma \in G$.
 
 This is the first half of the proof of Lemme 3.2, the part Deligne and Serre attribute to the Chebotarev density
-theorem. Serre argues in the same way for $\ell$-adic representations: the Frobenius elements are dense, and the traces
-are continuous.
+theorem.
 
 Proof. The map $\sigma \mapsto \det(1 - \rho(\sigma)T) - \det(1 - \rho'(\sigma)T)$ is continuous from $G$ to $k^n$, the space of
 coefficients, so its zero set $Z$ is closed, and it suffices to show that $Z$ meets every coset $\sigma U$ of every open
@@ -38,8 +37,3 @@ $F_{\rho',p}$ for the place $w$; so $\tau \in Z$. The same argument applies to t
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §3.1, pp. 512–513, for linear representations and
   the elements $F_{\rho,p}$; Lemme 3.2 and its proof, p. 513 ("Cela résulte du théorème de densité de Cebotarev").
-- J.-P. Serre, *Abelian ℓ-adic representations and elliptic curves*, W. A. Benjamin, New York (1968); reprinted,
-  Addison-Wesley, Redwood City (1989): chap. I, §2.2, Corollary 2 (a) to Čebotarev's density theorem, p. I-8 ("The
-  Frobenius elements of the unramified places of L are dense in Gal(L/K)"), and the proof of the Theorem of §2.3,
-  p. I-11, for traces of ℓ-adic representations; his density there is the natural density of p. I-7, not the Dirichlet
-  density used here; not read for this page.
