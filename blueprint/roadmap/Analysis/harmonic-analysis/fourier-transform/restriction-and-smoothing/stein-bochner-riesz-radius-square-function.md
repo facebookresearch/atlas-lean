@@ -6,6 +6,8 @@ Let $B_r^\alpha$ be the Euclidean angular-frequency multiplier $(\max(1-(|\xi|/r
 
 The Bochner–Riesz operator, the pointwise radius derivative and the $dr/r$ square function.
 
+- [Angular-frequency wave multipliers](endpoint-wave-estimates/angular-frequency-wave-multipliers.md)
+
 ## Proof depends on
 
 Differentiation of the multiplier integral at positive radius and a square-function estimate for the resulting localized singular symbols.
