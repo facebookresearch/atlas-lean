@@ -240,16 +240,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-/-- **Distinct paths give distinct middle matrices in the wide generalized Cohn tree.** For
-every natural number $k$ and every integer $\ell$, if the vertices $(P, Q, R)$ and $(P', Q', R')$
-of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at paths $w$ and $w'$ (finite
-sequences of left and right steps) satisfy $Q = Q'$, then $w = w'$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 3.13. -/
-public theorem_wanted wideGenCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
-    Function.Injective fun w => (wideGenCohnTree k ℓ w).2.1
-
 /-- **Vertices of the generalized Cohn tree are Cohn triples over the Markov tree.** For every
 natural number $k$, every integer $\ell$ and every path $w$ (a finite sequence of left and
 right steps), the vertex $(P, Q, R)$ of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$
