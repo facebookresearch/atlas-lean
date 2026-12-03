@@ -14,7 +14,7 @@ out by p and u1, leaving the residue field and proving zero-dimensionality.
 
 ## Depends on
 
-- [Ordinary and supersingular elliptic formal-group heights](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/ordinary-and-supersingular-formal-group-heights.md)
+- [Ordinary and supersingular elliptic formal-group heights](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/ordinary-and-supersingular-formal-group-heights.md)
 - [Marked deformation of a finite-height formal group](../../../../../../../RingTheory/formal-power-series/lubin-tate-deformation.md)
 
 ## Proof depends on

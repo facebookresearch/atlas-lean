@@ -11,7 +11,7 @@ the base ring. The same hypotheses hold for the fiber powers.
 
 ## Depends on
 
-- [Elliptic curve over a scheme](../../elliptic-curves/moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
+- [Elliptic curve over a scheme](../moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
 
 ## Sources
 

@@ -51,6 +51,6 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 
 ## Further constructions and comparisons
 
-- [Moduli of elliptic curves](moduli-of-elliptic-curves/README.md)
+- [Moduli of elliptic curves](../algebraic-curves/moduli-of-elliptic-curves/README.md)
 
 - [Relative picard and cubicality](../algebraic-curves/relative-picard-and-cubicality/README.md)
