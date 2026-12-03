@@ -107,8 +107,13 @@ Mathlib's product equivalence. Both use the two entrywise coefficient projection
 theorem prodSemiringEquiv_eq_prodEquiv (n : Type*) [Fintype n] [DecidableEq n] :
     prodSemiringEquiv (R := R₀) (S := S₀) n =
       Matrix.GeneralLinearGroup.prodEquiv n R₀ S₀ := by
-  ext g
-  rfl
+  apply MulEquiv.ext
+  intro g
+  apply Prod.ext
+  · apply Units.ext
+    rfl
+  · apply Units.ext
+    rfl
 
 end Commutative
 
