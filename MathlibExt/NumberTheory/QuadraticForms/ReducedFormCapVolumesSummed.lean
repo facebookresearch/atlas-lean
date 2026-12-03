@@ -9,19 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SumIntegralComparisons
 import MathlibExt.Analysis.Calculus.TrapezoidIncreasingPart
 import MathlibExt.Analysis.Fourier.ParabolaCapPoisson
-
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import MathlibExt.Analysis.Calculus.TrapezoidIncreasingPart
 
 /-!
 # Summing the cap volumes of a reduced form
@@ -169,7 +163,7 @@ private theorem hasDerivAt_hfun (v : ℝ) : HasDerivAt (hfun D y) (-(D * rfun D 
   rw [show rfun D y v = max v 0 * √(max (y - D * max v 0 ^ 2 / 4) 0) from rfl]
   ring
 
--- `p √X ≤ q √Y` from `p² X ≤ q² Y`.
+-- For `0 ≤ p` and `0 ≤ q`, `p √X ≤ q √Y` from `p² X ≤ q² Y`.
 private theorem mul_sqrt_le_mul_sqrt {p q X Y : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     (h : p ^ 2 * X ≤ q ^ 2 * Y) : p * √X ≤ q * √Y := by
   rw [← Real.sqrt_sq hp, ← Real.sqrt_sq hq, ← Real.sqrt_mul (sq_nonneg _),
