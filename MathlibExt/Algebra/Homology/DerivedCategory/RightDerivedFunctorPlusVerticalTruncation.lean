@@ -58,7 +58,7 @@ theorem homologyToTruncGE_app (n : ℤ) (K : Plus C) :
         (TStructure.t.truncGE n).map ((TStructure.t.truncLTι (n + 1)).app K) := by
   simp only [homologyToTruncGE, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.leftUnitor_hom_app]
-  simpa only [Category.assoc] using
+  simpa only [Functor.id_obj, Functor.comp_obj, Category.assoc] using
     (Category.comp_id
       ((truncGELTIsoHomologyFunctorCompSingleFunctor n).inv.app K ≫
         (TStructure.t.truncGE n).map ((TStructure.t.truncLTι (n + 1)).app K)))
@@ -173,7 +173,7 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
   obtain ⟨Z, g, h, hT⟩ := Pretriangulated.distinguished_cocone_triangle f
   let T := Pretriangulated.Triangle.mk f g h
   let TC := (DerivedCategory.Plus.ι (C := C)).mapTriangle.obj T
-  have hTC : TC ∈ Pretriangulated.distTriang (DerivedCategory C) :=
+  have hTC : TC ∈ distTriang (DerivedCategory C) :=
     (DerivedCategory.Plus.ι (C := C)).map_distinguished T hT
   have hZ : (DerivedCategory.Plus.ι.obj Z).IsGE (n + 1) := by
     rw [DerivedCategory.isGE_iff]
@@ -209,7 +209,7 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
   letI := hRZ
   let R := F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι
   let TD := R.mapTriangle.obj T
-  have hTD : TD ∈ Pretriangulated.distTriang (DerivedCategory D) := R.map_distinguished T hT
+  have hTD : TD ∈ distTriang (DerivedCategory D) := R.map_distinguished T hT
   have hZero : IsZero ((DerivedCategory.homologyFunctor D n).obj TD.obj₃) :=
     (DerivedCategory.Plus.ι.obj (F.rightDerivedFunctorPlus.obj Z)).isZero_of_isGE
       (n + 1) n (by omega)
