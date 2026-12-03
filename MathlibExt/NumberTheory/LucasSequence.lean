@@ -142,6 +142,16 @@ theorem lucasU_zero (params : LucasSequenceParams) : lucasU params 0 = 0 := rfl
 /-- **Initial one of the Lucas sequence.** For any parameters, $U_1=1$. -/
 theorem lucasU_one (params : LucasSequenceParams) : lucasU params 1 = 1 := rfl
 
+/-- **Recurrence for the companion Lucas sequence $V(P, Q)$.** For Lucas sequence parameters
+$(P, Q)$ and every natural number $n$, the sequence $V = V(P, Q)$ satisfies
+$V_{n+2} = P V_{n+1} - Q V_n$. -/
+theorem lucasV_add_two (params : LucasSequenceParams) (n : ℕ) :
+    lucasV params (n + 2) =
+      params.p * lucasV params (n + 1) - params.q * lucasV params n := rfl
+
+/-- **Initial value of the companion Lucas sequence.** For any parameters, $V_0 = 2$. -/
+theorem lucasV_zero (params : LucasSequenceParams) : lucasV params 0 = 2 := rfl
+
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
 $U_{n+1}^2 - U_n U_{n+2} = Q^n$. -/
