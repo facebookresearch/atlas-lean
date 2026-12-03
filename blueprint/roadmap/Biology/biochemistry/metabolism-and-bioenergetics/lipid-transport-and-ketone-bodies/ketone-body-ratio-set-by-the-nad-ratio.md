@@ -6,7 +6,7 @@ When the 3-hydroxybutyrate dehydrogenase reaction is at equilibrium, the ratio o
 
 $$\text{3-hydroxybutyrate}+\mathrm{NAD^+}\rightleftharpoons\text{acetoacetate}+\mathrm{NADH},$$
 
-written as a biochemical reaction at specified pH, without hydrogen ions or charge. Let $K'>0$ be its [apparent equilibrium constant](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md) at the stated pH and temperature, with concentrations in place of activities, and assume the reaction is at equilibrium. Write $B$ and $A$ for the concentrations of 3-hydroxybutyrate and acetoacetate, and $\rho=[\mathrm{NAD^+}]/[\mathrm{NADH}]$ for the ratio of the free, unbound dinucleotides.
+written as a biochemical reaction at specified pH, without hydrogen ions or charge. Let $K'>0$ be its [apparent equilibrium constant](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md) at the stated pH and temperature, with concentrations in place of activities, and assume the reaction is at equilibrium. Write $B$ and $A$ for the concentrations of 3-hydroxybutyrate and acetoacetate, and $\rho=[\mathrm{NAD^+}]/[\mathrm{NADH}]$ for the ratio of the free, unbound dinucleotides.
 
 **Statement.**
 
@@ -20,11 +20,11 @@ Undergraduate biochemistry. The source states that acetoacetate is reduced to 3-
 
 ## Depends on
 
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
 
 ## Proof depends on
 
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
 
 ## Expansion
 

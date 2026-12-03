@@ -27,12 +27,6 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 - [ATP yield of complete glucose oxidation under stated P/O values](atp-yield-of-complete-glucose-oxidation.md)
 - [β-oxidation of an even-chain saturated fatty acid](beta-oxidation-of-an-even-chain-saturated-fatty-acid.md)
 
-## Lipid transport and ketone bodies
-
-- [Friedewald estimate of LDL cholesterol](friedewald-estimate-of-ldl-cholesterol.md)
-- [Ketone body ratio set by the NAD+/NADH ratio](ketone-body-ratio-set-by-the-nad-ratio.md)
-- [Daily balance of the bile salt pool](daily-balance-of-the-bile-salt-pool.md)
-
 ## Nitrogen disposal
 
 - [Net reaction of the urea cycle](net-reaction-of-the-urea-cycle.md)
@@ -40,6 +34,10 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 ## Lipid synthesis
 
 - [Net reaction of squalene synthesis from acetyl-CoA](net-reaction-of-squalene-synthesis-from-acetyl-coa.md)
+
+## Lipid transport and ketone bodies
+
+- [Lipid transport and ketone bodies](lipid-transport-and-ketone-bodies/README.md)
 
 ## Whole-body energy accounting
 
