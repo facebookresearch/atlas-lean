@@ -55,8 +55,8 @@ private abbrev I : CochainComplex C ℤ :=
     intro i
     by_cases hi : 0 < i ∧ i % 2 = 1
     · have hn : ¬ (0 < i + 1 ∧ (i + 1) % 2 = 1) := by omega
-      simp [step, hi, hn]
-    · simp [step, hi])
+      simp only [step, if_pos hi, if_neg hn, Category.comp_zero]
+    · simp only [step, if_neg hi, Category.zero_comp])
 
 private instance (i : ℤ) : Injective (I.X i) := by
   change Injective Q
@@ -68,19 +68,26 @@ private lemma upper : I.IsLE 0 := by
   rw [HomologicalComplex.exactAt_iff' I (i - 1) i (i + 1) (by simp) (by simp)]
   let S := I.sc' (i - 1) i (i + 1)
   have hf : S.f = step (i - 1) := by
+    change I.d (i - 1) i = step (i - 1)
     have hp : (i - 1) + 1 = i := by omega
-    simpa only [hp] using (CochainComplex.of_d (fun _ => Q) step (i - 1))
+    have hd : I.d (i - 1) ((i - 1) + 1) = step (i - 1) :=
+      CochainComplex.of_d (fun _ => Q) step (i - 1)
+    simpa only [hp] using hd
   have hg : S.g = step i := CochainComplex.of_d (fun _ => Q) step i
   by_cases hodd : 0 < i ∧ i % 2 = 1
   · have hp : ¬ (0 < i - 1 ∧ (i - 1) % 2 = 1) := by omega
     have hfg : S.f = 0 := hf.trans (if_neg hp)
     have hgi : S.g = 𝟙 Q := hg.trans (if_pos hodd)
-    letI : Mono S.g := by rw [hgi]; infer_instance
+    letI : Mono S.g := by
+      rw [hgi]
+      exact inferInstanceAs (Mono (𝟙 (AddCommGrpCat.of ℚ)))
     exact (ShortComplex.exact_iff_mono S hfg).2 inferInstance
   · have hp : 0 < i - 1 ∧ (i - 1) % 2 = 1 := by omega
     have hfi : S.f = 𝟙 Q := hf.trans (if_pos hp)
     have hgz : S.g = 0 := hg.trans (if_neg hodd)
-    letI : Epi S.f := by rw [hfi]; infer_instance
+    letI : Epi S.f := by
+      rw [hfi]
+      exact inferInstanceAs (Epi (𝟙 (AddCommGrpCat.of ℚ)))
     exact (ShortComplex.exact_iff_epi S hgz).2 inferInstance
 
 private lemma identity_vanishesAbove : FunctorFamily.VanishesAbove F.rightDerived 0 := by
@@ -114,8 +121,12 @@ private def zeroData (i : ℤ) (hi : i ≤ 0) : (I.sc i).LeftHomologyData :=
       change I.d ((ComplexShape.up ℤ).prev i) i = 0
       have hp : (ComplexShape.up ℤ).prev i = i - 1 := by simp
       rw [hp]
-      have hn : ¬ 0 < i - 1 := by omega
-      simp [I, CochainComplex.of.d, step, hn])
+      have hd : I.d (i - 1) ((i - 1) + 1) = step (i - 1) :=
+        CochainComplex.of_d (fun _ => Q) step (i - 1)
+      have hnext : (i - 1) + 1 = i := by omega
+      rw [hnext] at hd
+      rw [hd]
+      exact if_neg (by rintro ⟨h, _⟩; omega))
     (by
       change I.d i ((ComplexShape.up ℤ).next i) = 0
       simp [I, CochainComplex.of.d, step, not_lt.mpr hi])
@@ -126,26 +137,18 @@ private def chart (i : ℤ) (hi : i ≤ 0) : I.homology i ≅ I.X i :=
 private lemma rawCycle_eq (i : ℤ) (hi : i ≤ 0) :
     rawCycle i hi = (zeroData i hi).cyclesIso.inv := by
   apply (cancel_mono (I.iCycles i)).1
-  calc
-    rawCycle i hi ≫ I.iCycles i = 𝟙 (I.X i) := rawCycle_i i hi
-    _ = (zeroData i hi).i := rfl
-    _ = (zeroData i hi).cyclesIso.inv ≫ I.iCycles i :=
-      (zeroData i hi).cyclesIso_inv_comp_iCycles.symm
+  have h := (zeroData i hi).cyclesIso_inv_comp_iCycles
+  change (zeroData i hi).cyclesIso.inv ≫ I.iCycles i = 𝟙 (I.X i) at h
+  exact (rawCycle_i i hi).trans h.symm
 
 private lemma rawClass_chart (i : ℤ) (hi : i ≤ 0) :
     rawClass i hi ≫ (chart i hi).hom = 𝟙 (I.X i) := by
   have h := (zeroData i hi).π_comp_homologyIso_inv
   change (zeroData i hi).π ≫ (chart i hi).inv =
     (zeroData i hi).cyclesIso.inv ≫ I.homologyπ i at h
-  calc
-    rawClass i hi ≫ (chart i hi).hom =
-        ((zeroData i hi).cyclesIso.inv ≫ I.homologyπ i) ≫ (chart i hi).hom := by
-          rw [rawClass, rawCycle_eq]
-    _ = ((zeroData i hi).π ≫ (chart i hi).inv) ≫ (chart i hi).hom :=
-      congrArg (fun f => f ≫ (chart i hi).hom) h.symm
-    _ = 𝟙 (I.X i) := by
-      change (𝟙 (I.X i) ≫ (chart i hi).inv) ≫ (chart i hi).hom = 𝟙 (I.X i)
-      simp only [Category.id_comp, Iso.inv_hom_id]
+  rw [rawClass, rawCycle_eq, ← h]
+  change (𝟙 (I.X i) ≫ (chart i hi).inv) ≫ (chart i hi).hom = 𝟙 (I.X i)
+  simp only [Category.id_comp, Iso.inv_hom_id]
 
 private lemma rational_nonzero : ¬ IsZero Q := by
   intro hQ
@@ -269,7 +272,7 @@ private lemma truncation_not_bounded_below (a : ℤ) : ¬ T.IsGE a := by
   let i : ℤ := min (a - 1) 0
   have hi : i < a := by dsimp only [i]; omega
   have hz := T.isZero_of_isGE a i hi
-  have hIzero := (HomologicalComplex.isoOfQuasiIsoAt (I.ιTruncLE 0) i).isZero_iff.mp hz
+  have hIzero := (_root_.isoOfQuasiIsoAt (I.ιTruncLE 0) i).isZero_iff.mp hz
   exact homology_nonzero i (by dsimp only [i]; omega) hIzero
 
 /-- The actual truncation inclusion is a quasi-isomorphism, rather than a

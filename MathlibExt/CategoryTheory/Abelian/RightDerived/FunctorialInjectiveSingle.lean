@@ -47,7 +47,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type uD} [Category.{vD} D] [Abelian D]
 variable [HasDerivedCategory C] [HasDerivedCategory D]
 
-local notation "B" => (InjectiveObject.ι C).mapHomologicalComplex (ComplexShape.up ℤ)
+local notation "B" => Functor.mapHomologicalComplex (InjectiveObject.ι C) (ComplexShape.up ℤ)
 local notation "W" => HomologicalComplex.quasiIso C (ComplexShape.up ℤ)
 
 variable (F : C ⥤ D) [F.Additive] (d : ℕ)
@@ -56,7 +56,7 @@ variable (F : C ⥤ D) [F.Additive] (d : ℕ)
   (ι : 𝟭 (CochainComplex C ℤ) ⟶ ρ ⋙ B)
   (hι : ∀ K : CochainComplex C ℤ, QuasiIso (ι.app K))
 
-local notation "G" => F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
+local notation "G" => Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
 
 variable (RF : DerivedCategory C ⥤ DerivedCategory D)
   (ε : G ⟶ DerivedCategory.Q ⋙ RF) [RF.IsRightDerivedFunctor ε W]
@@ -64,7 +64,7 @@ variable (RF : DerivedCategory C ⥤ DerivedCategory D)
 /-- The image of a single coefficient is computed from its actual extended
 injective resolution and the earned model-unit component. -/
 def rightDerivedSingleResolutionIso {X : C} (I : InjectiveResolution X) :
-    RF.obj ((DerivedCategory.singleFunctor C 0).obj X) ≅ G.obj I.cochainComplex := by
+    RF.obj ((DerivedCategory.singleFunctor C 0).obj X) ≅ (G).obj I.cochainComplex := by
   letI := isIso_unit_of_injective F d hF ρ ι hι RF ε I.cochainComplex
   haveI : IsIso (DerivedCategory.Q.map I.ι') :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _).2 inferInstance
@@ -77,7 +77,7 @@ lemma rightDerivedSingleResolutionIso_unit {X : C} (I : InjectiveResolution X) :
     ε.app ((CochainComplex.singleFunctor C 0).obj X) ≫
         RF.map ((DerivedCategory.singleFunctorIsoCompQ C 0).inv.app X) ≫
         (rightDerivedSingleResolutionIso F d hF ρ ι hι RF ε I).hom =
-      G.map I.ι' := by
+      (G).map I.ι' := by
   letI := isIso_unit_of_injective F d hF ρ ι hι RF ε I.cochainComplex
   let e := (DerivedCategory.singleFunctorIsoCompQ C 0).app X
   have hc : RF.map e.inv ≫ RF.map (e.hom ≫ DerivedCategory.Q.map I.ι') =
@@ -88,9 +88,9 @@ lemma rightDerivedSingleResolutionIso_unit {X : C} (I : InjectiveResolution X) :
   calc
     _ = ε.app _ ≫ RF.map (DerivedCategory.Q.map I.ι') ≫ inv (ε.app I.cochainComplex) := by
       rw [← Category.assoc (RF.map e.inv), hc]
-    _ = (G.map I.ι' ≫ ε.app I.cochainComplex) ≫ inv (ε.app I.cochainComplex) := by
+    _ = ((G).map I.ι' ≫ ε.app I.cochainComplex) ≫ inv (ε.app I.cochainComplex) := by
       rw [← Category.assoc, ← ε.naturality I.ι']
-    _ = G.map I.ι' := by rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+    _ = (G).map I.ι' := by rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 /-- The resolution-model comparison retains every actual coefficient map
 and every compatible morphism of the chosen injective resolutions. -/
@@ -99,7 +99,7 @@ lemma rightDerivedSingleResolutionIso_naturality
     (f : X ⟶ Y) (φ : I.Hom J f) :
     RF.map ((DerivedCategory.singleFunctor C 0).map f) ≫
         (rightDerivedSingleResolutionIso F d hF ρ ι hι RF ε J).hom =
-      (rightDerivedSingleResolutionIso F d hF ρ ι hι RF ε I).hom ≫ G.map φ.hom' := by
+      (rightDerivedSingleResolutionIso F d hF ρ ι hι RF ε I).hom ≫ (G).map φ.hom' := by
   letI := isIso_unit_of_injective F d hF ρ ι hι RF ε I.cochainComplex
   letI := isIso_unit_of_injective F d hF ρ ι hι RF ε J.cochainComplex
   let s := DerivedCategory.singleFunctorIsoCompQ C 0
@@ -125,13 +125,13 @@ lemma rightDerivedSingleResolutionIso_naturality
       (RF.map (s.hom.app Y ≫ DerivedCategory.Q.map J.ι') ≫
         inv (ε.app J.cochainComplex)) =
     (RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
-      inv (ε.app I.cochainComplex)) ≫ G.map φ.hom'
+      inv (ε.app I.cochainComplex)) ≫ (G).map φ.hom'
   calc
     _ = (RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
         RF.map (DerivedCategory.Q.map φ.hom')) ≫ inv (ε.app J.cochainComplex) := by
           rw [← Category.assoc, hr]
     _ = RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
-        (inv (ε.app I.cochainComplex) ≫ G.map φ.hom') := by rw [Category.assoc, hu]
+        (inv (ε.app I.cochainComplex) ≫ (G).map φ.hom') := by rw [Category.assoc, hu]
     _ = _ := (Category.assoc _ _ _).symm
 
 private def mappedExtendedHomologyIso (K : CochainComplex C ℕ) (n : ℕ) :
