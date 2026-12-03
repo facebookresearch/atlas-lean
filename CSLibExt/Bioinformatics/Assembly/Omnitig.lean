@@ -36,6 +36,7 @@ characterisation.
   a circular walk with wrap-around (several turns and overlap of tail and head allowed, as in
   the source).
 * `IsSafe`, `IsOmnitig`: safe walks and omnitigs (Definition 5).
+* `WalkFrom`: an edge list that is a walk from a given node to a given node, possibly empty.
 
 ## Main results
 
