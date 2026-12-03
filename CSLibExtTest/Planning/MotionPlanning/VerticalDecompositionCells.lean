@@ -21,7 +21,8 @@ maximal face strips and the enumerated face list (membership,
 uniqueness, disjointness, no duplicates), extremal frontier heights and
 nearby samples, coverage on and off critical lines (on critical lines
 in general position), and the assembled decomposition (cell counts,
-trap and wall cells, unique cell), on the slant-triangle and holed fixtures
+trap and wall cells, unique cell) and its uniform count bound, on the
+slant-triangle and holed fixtures
 from
 `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
@@ -2329,6 +2330,28 @@ theorem test_verticalTrapDecomp_existsUnique_slant :
   apply TrapDecomp.existsUnique_cell
   exact mem_slice.mp test_slice_slant_mem
 
+/-- The eight-per-vertex count bound applies on the slant triangle. -/
+theorem test_verticalTrapDecomp_card_le_slant :
+    (verticalTrapDecomp slantTriWorkspace slant_gp).m +
+      (verticalTrapDecomp slantTriWorkspace slant_gp).k ≤
+      8 * slantTriWorkspace.vertexCount :=
+  verticalTrapDecomp_card_le slant_gp
+
+/-- The eight-per-vertex count bound applies on the holed workspace. -/
+theorem test_verticalTrapDecomp_card_le_gpHole :
+    (verticalTrapDecomp gpHoleWorkspace gpHole_gp).m +
+      (verticalTrapDecomp gpHoleWorkspace gpHole_gp).k ≤
+      8 * gpHoleWorkspace.vertexCount :=
+  verticalTrapDecomp_card_le gpHole_gp
+
+/-- The uniform constants specialize to the slant triangle. -/
+theorem test_exists_uniform_card_le_slant :
+    ∃ K C : ℕ, (verticalTrapDecomp slantTriWorkspace slant_gp).m +
+      (verticalTrapDecomp slantTriWorkspace slant_gp).k ≤
+      K * slantTriWorkspace.vertexCount + C := by
+  obtain ⟨K, C, hKC⟩ := exists_uniform_card_le
+  exact ⟨K, C, hKC slantTriWorkspace slant_gp⟩
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -2389,5 +2412,21 @@ theorem test_verticalTrapDecomp_existsUnique_slant :
 #print axioms mem_faceTrapList_carrier_or_wallSet
 #print axioms faceTrapOf_carrier_subset
 #print axioms verticalTrapDecomp
+#print axioms length_filter_incident_edges_le
+#print axioms mem_startPairsAt
+#print axioms card_filter_faceQuadruples_le_startPairsAt
+#print axioms card_startPairsAt_le_vertexCount
+#print axioms card_filter_faceQuadruples_le_vertexCount
+#print axioms card_startPairsAt_le_five
+#print axioms card_filter_faceQuadruples_le_five
+#print axioms verticalTrapDecomp_card_le
+#print axioms exists_uniform_card_le
+#print axioms length_critX_le
+#print axioms existsUnique_vertex_of_mem_critX
+#print axioms length_faceTrapList
+#print axioms startPair_straddle_or_incident
+#print axioms consecFreeAt_upper_unique
+#print axioms consecFreeAt_lower_unique
+#print axioms eq_of_isFaceTrap_straddle
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
