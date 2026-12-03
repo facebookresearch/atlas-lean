@@ -35,6 +35,8 @@ Proved in `MathlibExt.NumberTheory.SizeChooseTwoPow`, which this module imports:
 (`size_choose_two_pow`, the bit length of `Nat.choose (2 ^ n) (2 ^ (n - 1))`).
 Theorem 7 (`floor_sum_cbrt`) is proved in `MathlibExt.NumberTheory.FloorSumCubeRoots`,
 which this module also imports.
+Theorem 4 (`restrictedRepeatCount_genFun`) is proved in
+`MathlibExt.NumberTheory.RestrictedRepeatCount` and publicly re-exported here.
 -/
 module
 
@@ -53,6 +55,7 @@ public import MathlibExt.NumberTheory.SizeChooseTwoPow
 public import MathlibExt.NumberTheory.GreedyPowerOfTwoAverage
 public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountEqGenFun
 public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountLeThree
+public import MathlibExt.NumberTheory.RestrictedRepeatCount
 
 set_option autoImplicit false
 
@@ -77,53 +80,6 @@ the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountLe_three_one_one : latticeCountLe 3 1 1 = 7 := by
   decide +kernel
-
-/-- The number `f_k(n)` of words `w` of length `n` over
-a `k`-letter alphabet in which no repeating letter
-equals the previous repeating letter: whenever
-`w_i = w_{i+1} = w_j = w_{j+1}` with `i < j`, some
-`i < m < j` has `w_m = w_{m+1} ≠ w_i` (positions
-`0`-based).
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 3.2. -/
-def restrictedRepeatCount (k n : ℕ) : ℕ :=
-  ((Finset.univ : Finset (Fin n → Fin k)).filter (fun w =>
-    ∀ i j : Fin n, ∀ hi : (i : ℕ) + 1 < n, ∀ hj : (j : ℕ) + 1 < n,
-      i < j → w i = w ⟨(i : ℕ) + 1, hi⟩ → w j = w i →
-        w ⟨(j : ℕ) + 1, hj⟩ = w i →
-        ∃ m : Fin n, ∃ hm : (m : ℕ) + 1 < n, i < m ∧ m < j ∧
-          w m = w ⟨(m : ℕ) + 1, hm⟩ ∧ w m ≠ w i)).card
-
-/-- Over two letters, `f_2(3) = 6`: of the `8` words,
-`111` and `222` are illegal.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 3.2. -/
-theorem restrictedRepeatCount_two_three : restrictedRepeatCount 2 3 = 6 := by
-  decide +kernel
-
-/-- **Theorem 4**: the generating function of `f_k(n)`
-is
-`F_k(x) = -((k-2)x^3 + 2(k-2)x^2 + (k-3)x - 1) /
-  (2(k-1)^2 x^3 + (k-1)(k-4)x^2 + (3-2k)x + 1)`.
-The paper indexes the sequence from `n ≥ 1`; the
-constant term `1` of `F_k` is `f_k(0)` (the empty word),
-so the identity holds from `n = 0`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 4. -/
-theorem_wanted restrictedRepeatCount_genFun (k : ℕ) :
-    PowerSeries.mk (fun n => (restrictedRepeatCount k n : ℚ)) =
-      -(PowerSeries.C ((k : ℚ) - 2) * PowerSeries.X ^ 3 +
-          PowerSeries.C (2 * ((k : ℚ) - 2)) * PowerSeries.X ^ 2 +
-          PowerSeries.C ((k : ℚ) - 3) * PowerSeries.X - 1) *
-        (PowerSeries.C (2 * ((k : ℚ) - 1) ^ 2) * PowerSeries.X ^ 3 +
-          PowerSeries.C (((k : ℚ) - 1) * ((k : ℚ) - 4)) * PowerSeries.X ^ 2 +
-          PowerSeries.C (3 - 2 * (k : ℚ)) * PowerSeries.X + 1)⁻¹
 
 /-- Source-local helper for Theorem 8, not a general
 median API (it lives in this paper's namespace; the
