@@ -114,25 +114,6 @@ public theorem_wanted reflection_image_and_relativePosition :
       ∀ w w' : ℕ → Bool, BothLettersInfinite w → BothLettersInfinite w' →
         ((fun i => !w i) = w' ↔ ∀ n, 1 ≤ n → relativePosition w n = -relativePosition w' n)
 
-/-- **Periodicity of the gaps between the $b$'s.** Let $w$ be an infinite binary word over the
-letters $a$ and $b$ in which both letters occur infinitely often, let $p_b(n)$ be the position
-(counting from $0$) of the $n$-th $b$ in $w$, and let $\Delta p_b(n) = p_b(n+1) - p_b(n)$. Let
-$D_a$ delete the first $a$ of a word, and let $v = D_a^{p_b(1)}(w)$, the word $w$ with its initial
-run of $a$'s deleted. Then there is $q > 0$ with $\Delta p_b(n + q) = \Delta p_b(n)$ for all
-$n \ge 1$ if and only if there is $q > 0$ such that, for every $i \ge 0$, the letters of $v$ at
-positions $i + q$ and $i$ are equal.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 19
-(`jis-2025-25.1.5-lem-19`). -/
-public theorem_wanted letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) :
-    (∃ q, 0 < q ∧ ∀ n, 1 ≤ n → letterPosition w false (n + q + 1) - letterPosition w false (n + q) =
-        letterPosition w false (n + 1) - letterPosition w false n) ↔
-      ∃ q, 0 < q ∧ ∀ i,
-        (fun v => deleteFirst v true)^[letterPosition w false 1] w (i + q) =
-          (fun v => deleteFirst v true)^[letterPosition w false 1] w i
-
 /-- **Prepending an equilibrious word is undone by deletion.** Let $u$ be a finite word in the
 letters $a$ and $b$ of length $2k$. Then $u$ is equilibrious, that is, $a$ and $b$ occur equally
 often in $u$, if and only if $D^k(uw) = w$ for every infinite binary word $w$ in which both
@@ -148,27 +129,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     (hu : u.length = 2 * k) :
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
-
-open Filter in
-/-- **Upper and lower densities of a letter from its position function.** Let $w$ be an infinite
-binary word in which both letters occur infinitely often and let $\alpha$ be a letter. Write
-$\#_\alpha(m)$ for the number of occurrences of $\alpha$ among the first $m$ letters of $w$, and
-$p_\alpha(n)$ for the position (counted from $0$) of the $n$-th occurrence of $\alpha$. Then
-$\limsup_{m \to \infty} \#_\alpha(m)/m = \limsup_{n \to \infty} n/p_\alpha(n)$ and
-$\liminf_{m \to \infty} \#_\alpha(m)/m = \liminf_{n \to \infty} n/p_\alpha(n)$.
-
-Both sequences are bounded, so these are the classical upper and lower limits in $\mathbb{R}$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 29
-(`jis-2025-25.1.5-cor-29`). -/
-public theorem_wanted limsup_liminf_letterCount_div {w : ℕ → Bool} (hw : BothLettersInfinite w)
-    (α : Bool) :
-    limsup (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
-        limsup (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop ∧
-      liminf (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
-        liminf (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop
-
 
 open Filter Topology in
 /-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
