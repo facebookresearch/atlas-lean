@@ -157,8 +157,8 @@ theorem Splitting.preservesRightHomologyOf
     g' := preservesKernelOfGeneralizedInverse (KernelFork.ofι h.ι h.wι) h.hι
       (s.hom (c.next i) i ≫ h.p) hg' F }
 
-/-- The actual represented source homology data maps to genuine target
-homology data. No target homology existence is assumed. -/
+/-- An additive functor maps the represented homology data of a split source
+complex with homology in the chosen degree to genuine target homology data. -/
 def Splitting.mappedHomologyData
     (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι) [K.HasHomology i] :
     ((K.sc i).map F).HomologyData := by
@@ -174,8 +174,9 @@ theorem Splitting.hasHomology_map
   change ((K.sc i).map F).HasHomology
   exact CategoryTheory.ShortComplex.HasHomology.mk' (s.mappedHomologyData F i)
 
-/-- The actual mapped homology is the image of the represented source
-homology. The target homology in this type is the locally earned native one. -/
+/-- For a split source complex with homology in the chosen degree and an additive
+functor, the homology of the mapped complex identifies with the image of the
+represented source homology. -/
 def Splitting.mapHomologyIso
     (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι) [K.HasHomology i] :
     letI := s.hasHomology_map F i
