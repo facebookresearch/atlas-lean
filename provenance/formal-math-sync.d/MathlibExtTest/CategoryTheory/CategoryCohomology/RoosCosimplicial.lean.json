@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/CategoryTheory/CategoryCohomology/RoosCosimplicial.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "aebaf8d41f4e87b88dc6205860883f4a2daf09f450fee7b5aad88a7c555ccd33", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. Correct the existing native nerve.faceLeftHom and nerve.degeneracyLeftHom qualifications in the original Roos client proof bodies. The original four assertions, nonconstant input diagrams, independent category/coefficient universes and sized-product hypotheses remain unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2b96d111662490e526e859e41159727f4284787a4818004273c9bd18bdb362dc"}
+  ]
+}
