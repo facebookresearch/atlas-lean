@@ -64,7 +64,7 @@ isogénies*, pp. 2095–2097).
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
 - [Polarization](../polarization.md), for principal and product polarizations
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
-- [Poincaré's complete reducibility theorem](poincare-reducibility.md), for the decomposition of
+- [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decomposition of
   $B$, up to isogeny over $\bar k$, into powers of simple abelian varieties
 
 ## Proof depends on
@@ -75,7 +75,7 @@ isogénies*, pp. 2095–2097).
 - [Faltings height of an abelian subvariety](../stable-faltings-height/faltings-height-of-abelian-subvariety.md),
   for $h_F(H) \le h_F(Z) + \log h^0(H, N) + \frac{3}{2} \dim H^\perp$
 - [Raynaud's estimate for the Faltings height under
-  isogeny](../stable-faltings-height/raynaud-isogeny-height-estimate.md), items 2 and 3, for
+  isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), items 2 and 3, for
   $h_F(Z(A)) = 8 h_F(A)$ and $h_F(Z) = 8 h_F(A) + 2^{10} b\, h_F(B)$
 
 ## Sources

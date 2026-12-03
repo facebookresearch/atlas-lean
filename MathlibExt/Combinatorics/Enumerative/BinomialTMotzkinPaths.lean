@@ -362,6 +362,15 @@ private theorem binomialTMotzkinCount_succ_zero (t n : ℕ) :
   have hkk : ((((0 : ℕ)) : ℤ) + (((k + 1 : ℕ)) : ℤ) - 1) = (((k : ℕ)) : ℤ) := by push_cast; ring
   rw [hkk]
 
+/-- A sum over `Finset.range b` equals the sum over `Finset.range a` for `a ≤ b`, provided the
+terms with `a ≤ k < b` vanish. -/
+private theorem sum_range_eq_of_vanishing {M : Type*} [AddCommMonoid M] (f : ℕ → M) {a b : ℕ}
+    (hab : a ≤ b) (h : ∀ k, a ≤ k → k < b → f k = 0) :
+    ∑ k ∈ Finset.range b, f k = ∑ k ∈ Finset.range a, f k := by
+  refine (Finset.sum_subset (Finset.range_subset_range.mpr hab) fun k hk hka => ?_).symm
+  simp only [Finset.mem_range, not_lt] at hk hka
+  exact h k hka hk
+
 private theorem binomialTMotzkinCount_succ_deficit (t n r : ℕ) (hr : r ≤ n + 1) :
     binomialTMotzkinCount t (n + 1) ((((n + 1 : ℕ)) : ℤ) - (((r : ℕ)) : ℤ))
       = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r,
@@ -370,7 +379,7 @@ private theorem binomialTMotzkinCount_succ_deficit (t n r : ℕ) (hr : r ≤ n +
     rw [← Int.natCast_sub hr]
   rw [hnat, binomialTMotzkinCount_succ_height t n (n + 1 - r),
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  set m := Nat.min (t + 1) (r + 1) with hm
+  set m := min (t + 1) (r + 1) with hm
   have hm1 : m ≤ t + 1 := by rw [hm]; exact Nat.min_le_left _ _
   have hm2 : m ≤ r + 1 := by rw [hm]; exact Nat.min_le_right _ _
   have hF : ∀ k : ℕ, r < k →
@@ -393,44 +402,13 @@ private theorem binomialTMotzkinCount_succ_deficit (t n r : ℕ) (hr : r ≤ n +
             (((((n + 1 - r : ℕ))) : ℤ) + (((k : ℕ)) : ℤ) - 1))
       = ∑ k ∈ Finset.range m,
         Nat.choose t k * binomialTMotzkinCount t n
-            (((((n + 1 - r : ℕ))) : ℤ) + (((k : ℕ)) : ℤ) - 1) := by
-    symm
-    apply Finset.sum_subset
-      (Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega)))
-    intro k hk hkn
-    have hkm : k < t + 1 := Finset.mem_range.mp hk
-    have hnm : m ≤ k := by
-      by_contra hc
-      push Not at hc
-      exact hkn (Finset.mem_range.mpr hc)
-    have hrk : r < k := by
-      by_contra hc
-      push Not at hc
-      have hlt : k < m := by
-        rw [hm]
-        exact lt_min_iff.mpr ⟨hkm, by omega⟩
-      omega
-    exact hF k hrk
+            (((((n + 1 - r : ℕ))) : ℤ) + (((k : ℕ)) : ℤ) - 1) :=
+    sum_range_eq_of_vanishing _ hm1 fun k hmk hkt => hF k (by omega)
   have hR : (∑ k ∈ Finset.range m,
         Nat.choose t k * binomialTMotzkinCount t n ((((n : ℕ)) : ℤ) - ((((r - k : ℕ))) : ℤ)))
       = ∑ k ∈ Finset.range (r + 1),
-        Nat.choose t k * binomialTMotzkinCount t n ((((n : ℕ)) : ℤ) - ((((r - k : ℕ))) : ℤ)) := by
-    apply Finset.sum_subset
-      (Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega)))
-    intro k hk hkn
-    have hkm : k < r + 1 := Finset.mem_range.mp hk
-    have hnm : m ≤ k := by
-      by_contra hc
-      push Not at hc
-      exact hkn (Finset.mem_range.mpr hc)
-    have htk : t < k := by
-      by_contra hc
-      push Not at hc
-      have hlt : k < m := by
-        rw [hm]
-        exact lt_min_iff.mpr ⟨by omega, hkm⟩
-      omega
-    exact hCG k htk
+        Nat.choose t k * binomialTMotzkinCount t n ((((n : ℕ)) : ℤ) - ((((r - k : ℕ))) : ℤ)) :=
+    (sum_range_eq_of_vanishing _ hm2 fun k hmk hkr => hCG k (by omega)).symm
   rw [hL]
   calc ∑ k ∈ Finset.range m,
         Nat.choose t k * binomialTMotzkinCount t n (((((n + 1 - r : ℕ))) : ℤ) + (((k : ℕ)) : ℤ) - 1)
@@ -447,20 +425,19 @@ private theorem binomialTMotzkinCount_succ_deficit (t n r : ℕ) (hr : r ≤ n +
     _ = ∑ k ∈ Finset.range (r + 1),
         Nat.choose t k * binomialTMotzkinCount t n ((((n : ℕ)) : ℤ) - ((((r - k : ℕ))) : ℤ)) := hR
 
+/-- The absorption identity `a * C(a - 1, k) = C(a, k + 1) * (k + 1)` for `0 < a`, cast to `ℚ`. -/
+private theorem cast_mul_choose_pred (a k : ℕ) (ha : 0 < a) :
+    (a : ℚ) * (Nat.choose (a - 1) k : ℚ) = (Nat.choose a (k + 1) : ℚ) * ((k + 1 : ℕ) : ℚ) := by
+  have key := Nat.add_one_mul_choose_eq (a - 1) k
+  rw [Nat.sub_add_cancel ha] at key
+  exact_mod_cast key
+
 private theorem binomialTMotzkinDeficitPoly_coeff_top (t N : ℕ) (ht : 1 ≤ t) (hN : 1 ≤ N) :
     (binomialTMotzkinDeficitPoly t N).coeff N = 0 := by
   obtain ⟨N', rfl⟩ : ∃ N', N = N' + 1 := ⟨N - 1, by omega⟩
   rw [binomialTMotzkinDeficitPoly_coeff_succ]
-  have hT : 1 ≤ t * (N' + 1) := by
-    calc 1 = 1 * 1 := by ring
-    _ ≤ t * (N' + 1) := Nat.mul_le_mul ht (Nat.succ_le_succ (Nat.zero_le _))
-  have key := Nat.add_one_mul_choose_eq (t * (N' + 1) - 1) N'
-  rw [Nat.sub_add_cancel hT] at key
   have hN' : ((((N' + 1 : ℕ))) : ℚ) ≠ 0 := by exact_mod_cast (show N' + 1 ≠ 0 by omega)
-  have keyQ : ((((t * (N' + 1) : ℕ))) : ℚ) * ((((Nat.choose (t * (N' + 1) - 1) N' : ℕ))) : ℚ)
-      = ((((Nat.choose (t * (N' + 1)) (N' + 1) : ℕ))) : ℚ) * ((((N' + 1 : ℕ))) : ℚ) := by
-    have hcon := congrArg (Nat.cast : ℕ → ℚ) key
-    simpa [Nat.cast_mul] using hcon
+  have keyQ := cast_mul_choose_pred (t * (N' + 1)) N' (Nat.mul_pos ht (by omega))
   have hTeq : ((((t * (N' + 1) : ℕ))) : ℚ) = (t : ℚ) * ((((N' + 1 : ℕ))) : ℚ) := by push_cast; ring
   rw [hTeq] at keyQ
   have hC : ((((Nat.choose (t * (N' + 1)) (N' + 1) : ℕ))) : ℚ)
@@ -488,11 +465,6 @@ private theorem binomialTMotzkinDeficitPoly_coeff_pred (t n : ℕ) (ht : 1 ≤ t
     rw [div_self htoc]
   | succ m =>
     rw [binomialTMotzkinDeficitPoly_coeff_succ]
-    have hT : 1 ≤ t * ((m + 1) + 1) := by
-      calc 1 = 1 * 1 := by ring
-      _ ≤ t * ((m + 1) + 1) := Nat.mul_le_mul ht (by omega)
-    have abs1 := Nat.add_one_mul_choose_eq (t * ((m + 1) + 1) - 1) m
-    rw [Nat.sub_add_cancel hT] at abs1
     have abs2 := Nat.choose_succ_right_eq (t * ((m + 1) + 1)) (m + 1)
     have hTD : t * ((m + 1) + 1) - (m + 1) = (t - 1) * ((m + 1) + 1) + 1 := by
       obtain ⟨t', rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by omega⟩
@@ -501,11 +473,7 @@ private theorem binomialTMotzkinDeficitPoly_coeff_pred (t n : ℕ) (ht : 1 ≤ t
       rw [hexpand, Nat.add_sub_assoc (by omega : m + 1 ≤ (m + 1) + 1)]
       have hM : ((m + 1) + 1) - (m + 1) = 1 := by omega
       rw [hM]
-    have abs1c : ((((t * ((m + 1) + 1) : ℕ))) : ℚ) *
-        ((((Nat.choose (t * ((m + 1) + 1) - 1) m : ℕ))) : ℚ)
-        = ((((Nat.choose (t * ((m + 1) + 1)) (m + 1) : ℕ))) : ℚ) * ((((m + 1 : ℕ))) : ℚ) := by
-      have hcon := congrArg (Nat.cast : ℕ → ℚ) abs1
-      simpa [Nat.cast_mul] using hcon
+    have abs1c := cast_mul_choose_pred (t * ((m + 1) + 1)) m (Nat.mul_pos ht (by omega))
     have abs2c : ((((Nat.choose (t * ((m + 1) + 1)) ((m + 1) + 1) : ℕ))) : ℚ)
           * (((((m + 1) + 1 : ℕ))) : ℚ)
         = ((((Nat.choose (t * ((m + 1) + 1)) (m + 1) : ℕ))) : ℚ)

@@ -7,4 +7,4 @@ This resolves [Loxton–van der Poorten conjecture on lacunary decimal numbers](
 ## Sources
 
 - M. Waldschmidt, Open Diophantine Problems, Moscow Math. J. 4 (2004), arXiv:math/0312440, Conjecture 5.4 (Loxton and van der Poorten).
-- B. Adamczewski and Y. Bugeaud, On the complexity of algebraic numbers I. Expansions in integer bases, Ann. of Math. (2) 165 (2007), 547–565, arXiv:math/0511674.
+- B. Adamczewski and Y. Bugeaud, On the complexity of algebraic numbers I. Expansions in integer bases, Ann. of Math. (2) 165 (2007), 547–565, arXiv:math/0511674, Theorem 7.

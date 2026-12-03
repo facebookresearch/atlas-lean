@@ -1,8 +1,8 @@
 # Deficiency-zero theorem, weakly reversible case, linear form
 
-Let $N$ be a [chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $N$ be a [chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and finite reaction set $\rho$. Suppose that $N$ is
-[weakly reversible](../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md): for every reaction
+[weakly reversible](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md): for every reaction
 $r$ there is a directed path of reactions, possibly of length zero, from $\mathrm{prod}(r)$ back to
 $\mathrm{src}(r)$. Suppose also that $N$ has deficiency zero in the
 [linear form](deficiency-eq-zero-iff.md): whenever $\alpha \in \mathbb{R}^\rho$ satisfies
@@ -13,9 +13,9 @@ $$\sum_{r \in \rho} \alpha_r \bigl(\eta(\mathrm{prod}(r)) - \eta(\mathrm{src}(r)
 
 Then for every choice of rate constants $k_r > 0$ and every $x_0 \in \mathbb{R}_{>0}^S$ there is
 exactly one $x \in \mathbb{R}_{>0}^S$ with $x - x_0$ in the
-[stoichiometric subspace](../../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
+[stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 $\mathcal{S}$ and $f(x) = 0$, where $f$ is the
-[mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md): each positive
+[mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md): each positive
 stoichiometric compatibility class $(x_0 + \mathcal{S}) \cap \mathbb{R}_{>0}^S$ contains exactly one
 equilibrium.
 
@@ -24,7 +24,7 @@ The proof combines
 with
 [Horn–Jackson: one equilibrium per compatibility class](exists-unique-equilibrium-of-is-complex.md).
 By [Deficiency zero in linear form](deficiency-eq-zero-iff.md), the linear condition is equivalent
-to [deficiency](../../../../Dynamics/smooth-dynamics/deficiency.md) $\delta = 0$; the form of the
+to [deficiency](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md) $\delta = 0$; the form of the
 theorem with $\delta = 0$ is the
 [deficiency-zero theorem, weakly reversible case](exists-unique-equilibrium.md).
 

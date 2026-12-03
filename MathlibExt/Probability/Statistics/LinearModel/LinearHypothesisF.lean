@@ -149,8 +149,9 @@ private theorem tsq_inv_one_one (q : ℝ) :
   ext i j
   fin_cases i; fin_cases j; simp [Matrix.of_apply]
 
-/-- **Single-contrast `F` law**: the squared contrast `t` statistic has Snedecor's `F`
-law with `(1, n - p)` degrees of freedom. -/
+/-- **Single-contrast `F` law**: in `y = X β + ε` with `Xᵀ X` invertible, `p < n`, `σ > 0`,
+`σ⁻¹ ε` standard Gaussian and a contrast `a ≠ 0`, the squared contrast `t` statistic has
+Snedecor's `F` law with `(1, n - p)` degrees of freedom. -/
 theorem hasLaw_tStatistic_sq {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Matrix m k ℝ}
     (hX : IsUnit (Xᵀ * X)) (hkm : Fintype.card k < Fintype.card m)

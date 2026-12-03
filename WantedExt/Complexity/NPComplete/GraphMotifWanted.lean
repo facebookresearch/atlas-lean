@@ -20,6 +20,7 @@ networks", IEEE/ACM Transactions on Computational Biology and Bioinformatics 3(4
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -49,11 +50,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `graphMotifDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `graphMotifDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
 /-- An instance: vertex count `n` (vertices `0, …, n - 1`), edge list, the colors of the
@@ -93,12 +95,18 @@ noncomputable def graphMotifDec :
   | some i => decide (WellFormed i ∧ GraphMotifFeasible i)
   | none => false
 
-/-- **GRAPH MOTIF is NP-complete.** Source: Fellows, Fertin, Hermelin and Vialette (2011);
-Lacroix, Fernandes and Sagot (2006). -/
-public theorem_wanted graphMotif_npComplete :
-    graphMotifDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphMotifDec
+/-- **GRAPH MOTIF belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted graphMotif_mem_NP :
+    graphMotifDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH MOTIF.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Fellows, Fertin, Hermelin and Vialette (2011); Lacroix,
+Fernandes and Sagot (2006). -/
+public theorem_wanted satDec_polyManyOneRed_graphMotif :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphMotifDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMotif
