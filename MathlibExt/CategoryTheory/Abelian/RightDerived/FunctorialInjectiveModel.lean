@@ -51,10 +51,10 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type uD} [Category.{vD} D] [Abelian D]
 variable [HasDerivedCategory C] [HasDerivedCategory D]
 
-local notation "B" => (InjectiveObject.ι C).mapHomologicalComplex (ComplexShape.up ℤ)
+local notation "B" => Functor.mapHomologicalComplex (InjectiveObject.ι C) (ComplexShape.up ℤ)
 local notation "W" => HomologicalComplex.quasiIso C (ComplexShape.up ℤ)
 
-private def injectiveLocalizer : LocalizerMorphism (W.inverseImage B) W :=
+private def injectiveLocalizer : LocalizerMorphism (MorphismProperty.inverseImage W B) W :=
   LocalizerMorphism.ofEq rfl
 
 variable (F : C ⥤ D) [F.Additive] (d : ℕ)
@@ -63,7 +63,7 @@ variable (F : C ⥤ D) [F.Additive] (d : ℕ)
   (ι : 𝟭 (CochainComplex C ℤ) ⟶ ρ ⋙ B)
   (hι : ∀ K : CochainComplex C ℤ, QuasiIso (ι.app K))
 
-local notation "G" => F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
+local notation "G" => Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
 
 private lemma injectiveLocalizer_rightDerivability :
     (injectiveLocalizer (C := C)).IsRightDerivabilityStructure := by
@@ -76,21 +76,21 @@ private lemma injectiveLocalizer_rightDerivability :
 private lemma injectiveLocalizer_derives :
     (injectiveLocalizer (C := C)).Derives G := by
   intro I J f hf
-  change QuasiIso (B.map f) at hf
-  letI (n : ℤ) : Injective ((B.obj I).X n) :=
+  change QuasiIso ((B).map f) at hf
+  letI (n : ℤ) : Injective (((B).obj I).X n) :=
     inferInstanceAs (Injective ((InjectiveObject.ι C).obj (I.X n)))
-  letI (n : ℤ) : Injective ((B.obj J).X n) :=
+  letI (n : ℤ) : Injective (((B).obj J).X n) :=
     inferInstanceAs (Injective ((InjectiveObject.ι C).obj (J.X n)))
-  have hq := F.quasiIso_mapHomologicalComplex_of_injective d hF (B.map f) hf
+  have hq := F.quasiIso_mapHomologicalComplex_of_injective d hF ((B).map f) hf
   change IsIso (DerivedCategory.Q.map
-    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map (B.map f)))
+    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map ((B).map f)))
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _).2 hq
 
 /-- Actual functorial injective resolutions and finite ordinary cohomological
 dimension construct the existence of a right-derived functor on the entire
 unbounded derived category. -/
 theorem hasRightDerivedFunctor_of_functorialInjectiveResolutions :
-    G.HasRightDerivedFunctor W := by
+    (G).HasRightDerivedFunctor W := by
   letI := injectiveLocalizer_rightDerivability ρ ι hι
   haveI := (injectiveLocalizer_derives F d hF).hasPointwiseRightDerivedFunctor
   infer_instance
@@ -103,7 +103,7 @@ variable (RF : DerivedCategory C ⥤ DerivedCategory D)
 /-- The genuine derived unit is invertible on every injective model. Its
 invertibility is derived from the replacement and finite-dimension data. -/
 theorem isIso_unit_of_functorialInjectiveResolutions
-    (J : CochainComplex (InjectiveObject C) ℤ) : IsIso (ε.app (B.obj J)) := by
+    (J : CochainComplex (InjectiveObject C) ℤ) : IsIso (ε.app ((B).obj J)) := by
   letI := injectiveLocalizer_rightDerivability ρ ι hι
   exact (injectiveLocalizer_derives F d hF).isIso_of_isRightDerivedFunctor ε J
 
@@ -138,7 +138,7 @@ def rightDerivedFunctorialInjectiveModelIso :
 the inverse of the earned model-unit component. -/
 lemma rightDerivedFunctorialInjectiveModelIso_hom_app (K : CochainComplex C ℤ) :
     (rightDerivedFunctorialInjectiveModelIso F d hF ρ ι hι RF ε).hom.app K =
-      RF.map (DerivedCategory.Q.map (ι.app K)) ≫ inv (ε.app (B.obj (ρ.obj K))) := by
+      RF.map (DerivedCategory.Q.map (ι.app K)) ≫ inv (ε.app ((B).obj (ρ.obj K))) := by
   dsimp only [rightDerivedFunctorialInjectiveModelIso, Iso.trans_hom, Iso.symm_hom,
     NatTrans.comp_app, Functor.leftUnitor, Functor.associator,
     whiskerRight_app, whiskerLeft_app, asIso_hom, asIso_inv]
@@ -148,16 +148,16 @@ lemma rightDerivedFunctorialInjectiveModelIso_hom_app (K : CochainComplex C ℤ)
 computed comparison, is the actual image of the resolution map. -/
 lemma rightDerivedFunctorialInjectiveModelIso_unit_app (K : CochainComplex C ℤ) :
     ε.app K ≫ (rightDerivedFunctorialInjectiveModelIso F d hF ρ ι hι RF ε).hom.app K =
-      G.map (ι.app K) := by
+      (G).map (ι.app K) := by
   letI := isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε (ρ.obj K)
   rw [rightDerivedFunctorialInjectiveModelIso_hom_app]
   calc
     ε.app K ≫ RF.map (DerivedCategory.Q.map (ι.app K)) ≫
-        inv (ε.app (B.obj (ρ.obj K))) =
-      (G.map (ι.app K) ≫ ε.app (B.obj (ρ.obj K))) ≫
-        inv (ε.app (B.obj (ρ.obj K))) := by
+        inv (ε.app ((B).obj (ρ.obj K))) =
+      ((G).map (ι.app K) ≫ ε.app ((B).obj (ρ.obj K))) ≫
+        inv (ε.app ((B).obj (ρ.obj K))) := by
           rw [← Category.assoc, ← ε.naturality (ι.app K)]
-    _ = G.map (ι.app K) := by
+    _ = (G).map (ι.app K) := by
       rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 /-- A right-derived functor with its genuine universal unit has finite upper
@@ -168,7 +168,7 @@ theorem isLE_rightDerived_of_functorialInjectiveResolutions
   letI := hX
   let K := DerivedCategory.Q.objPreimage X
   let eX : DerivedCategory.Q.obj K ≅ X := DerivedCategory.Q.objObjPreimageIso X
-  let I : CochainComplex C ℤ := B.obj (ρ.obj K)
+  let I : CochainComplex C ℤ := (B).obj (ρ.obj K)
   letI (n : ℤ) : Injective (I.X n) :=
     inferInstanceAs (Injective ((InjectiveObject.ι C).obj ((ρ.obj K).X n)))
   haveI : (DerivedCategory.Q.obj K).IsLE b :=
@@ -195,10 +195,10 @@ from the model data, satisfies the same unbounded upper-amplitude bound. -/
 theorem isLE_totalRightDerived_of_functorialInjectiveResolutions
     (X : DerivedCategory C) (b : ℤ) (hX : X.IsLE b) :
     letI := hasRightDerivedFunctor_of_functorialInjectiveResolutions F d hF ρ ι hι
-    ((G.totalRightDerived DerivedCategory.Q W).obj X).IsLE (b + (d : ℤ)) := by
+    (((G).totalRightDerived DerivedCategory.Q W).obj X).IsLE (b + (d : ℤ)) := by
   letI := hasRightDerivedFunctor_of_functorialInjectiveResolutions F d hF ρ ι hι
   exact isLE_rightDerived_of_functorialInjectiveResolutions F d hF ρ ι hι
-    (G.totalRightDerived DerivedCategory.Q W) (G.totalRightDerivedUnit DerivedCategory.Q W)
+    ((G).totalRightDerived DerivedCategory.Q W) ((G).totalRightDerivedUnit DerivedCategory.Q W)
     X b hX
 
 end CategoryTheory.Functor
