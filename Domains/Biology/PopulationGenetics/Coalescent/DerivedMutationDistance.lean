@@ -30,7 +30,7 @@ The tree builder of Relate starts from the haplotypes as clades of their own and
 two *mutual nearest* current clades (`IsMutualNearest`, `BuilderStep`). Speidel et al. state
 their criterion (`IsMutualNearestAvg`) on the average distances between clades (`avgDist`), the
 matrix maintained by replacing the rows and columns of two merged clades by their
-clade-size-weighted averages (`avgDist_union_left`, `avgDist_union_right`).
+clade-size-weighted averages (`Splits.avgDist_union_left`, `Splits.avgDist_union_right`).
 
 With recombination the matrix is replaced, at each site, by a rescaled logarithm of the copying
 weights of a Li–Stephens hidden Markov model whose emissions distinguish ancestral from derived
@@ -134,8 +134,8 @@ end MutatedGenealogy
 
 /-! ### The agglomerative tree builder -/
 
-/-- The current clades `A` and `B`, distinct members of the partition `P`, are **mutual
-nearest** for the matrix `d` when `d a b < d a c` for all `a ∈ A`, `b ∈ B` and `c` in any other
+/-- The current clades `A` and `B`, distinct members of `P`, are **mutual nearest** for the
+matrix `d` when `d a b < d a c` for all `a ∈ A`, `b ∈ B` and `c` in any other
 current clade, and `d b a < d b c` for all `b ∈ B`, `a ∈ A` and `c` in any other current
 clade. -/
 def IsMutualNearest {n : ℕ} (d : Fin n → Fin n → ℝ) (P : Finset (Finset (Fin n)))
@@ -169,10 +169,10 @@ inductive BuilderStep {n : ℕ} (d : Fin n → Fin n → ℝ) :
 /-- The **Li–Stephens copying model with ancestral and derived emissions** (Speidel et al.,
 Supplementary Note, Section 3.2), with weights in a field `R`: the model `LiStephens.hmm K ρ p` of
 a target haplotype copying one of `K` reference haplotypes, with a uniform initial copied
-haplotype and switch probability `ρ` between consecutive sites, whose emission weights are those
-of equation (12): copying the haplotype `k`, the observation `o`, made of the panel's alleles
-`o.1` and the target allele `o.2`, has weight `p` when the target allele is derived (`true`) and
-that of `k` ancestral (`false`), and `1 - p` otherwise. -/
+haplotype and switch probability `ρ` between consecutive sites, with its emission weights
+replaced by those of equation (12): copying the haplotype `k`, the observation `o`, made of the
+panel's alleles `o.1` and the target allele `o.2`, has weight `p` when the target allele is
+derived (`true`) and that of `k` ancestral (`false`), and `1 - p` otherwise. -/
 def derivedHmm {R : Type*} [Field R] (K : ℕ) (ρ p : R) :
     HMM (Fin K) (LiStephens.Obs K Bool) R :=
   { LiStephens.hmm (A := Bool) K ρ p with
@@ -187,7 +187,7 @@ and of copying `k` at `ℓ`: the sum of the joint weights of `x` and of the copy
 forward–backward algorithm. Speidel et al. take the prior probability of copying `k` at `ℓ` to be
 `1 / K` (after equation (18)); with it, `K * W` is the likelihood of `x` given that `k` is copied
 at `ℓ` (equation (20)), and `log (K * W)` is the logarithm of the posterior probability of copying
-`k` at `ℓ` plus a term that depends on `x` and `K` only. -/
+`k` at `ℓ` plus a term that does not depend on `k`. -/
 noncomputable def lsDistance {K : ℕ} (T : ℕ) (ρ p : ℝ) (x : ℕ → Bool) (H : Fin K → ℕ → Bool)
     (ℓ : Fin (T + 1)) (k : Fin K) : ℝ :=
   (Real.log (K * ∑ z : Fin (T + 1) → Fin K with z ℓ = k,
@@ -846,37 +846,6 @@ private theorem inv_of_reflTransGen {σ : Finset (Finset (Fin n)) × Finset (Fin
 
 end MutatedGenealogy
 
-/-! ### Clade-size-weighted averages -/
-
--- Replacing the rows of two disjoint clades by their clade-size-weighted average gives the
--- average distances from their union.
-theorem avgDist_union_left {X : Type} [DecidableEq X] (d : X → X → ℝ)
-    {A B : Finset X} (C : Finset X) (hAB : Disjoint A B) (hA : A.Nonempty) (hB : B.Nonempty)
-    (hC : C.Nonempty) :
-    avgDist d (A ∪ B) C = (#A * avgDist d A C + #B * avgDist d B C) / (#A + #B) := by
-  have hA' : (#A : ℝ) ≠ 0 := by have := hA.card_pos; positivity
-  have hB' : (#B : ℝ) ≠ 0 := by have := hB.card_pos; positivity
-  have hC' : (#C : ℝ) ≠ 0 := by have := hC.card_pos; positivity
-  unfold avgDist
-  rw [sum_union hAB, card_union_of_disjoint hAB]
-  push_cast
-  field_simp
-
--- Replacing the columns of two disjoint clades by their clade-size-weighted average gives the
--- average distances to their union.
-theorem avgDist_union_right {X : Type} [DecidableEq X] (d : X → X → ℝ)
-    {A B : Finset X} (C : Finset X) (hAB : Disjoint A B) (hA : A.Nonempty) (hB : B.Nonempty)
-    (hC : C.Nonempty) :
-    avgDist d C (A ∪ B) = (#A * avgDist d C A + #B * avgDist d C B) / (#A + #B) := by
-  have hA' : (#A : ℝ) ≠ 0 := by have := hA.card_pos; positivity
-  have hB' : (#B : ℝ) ≠ 0 := by have := hB.card_pos; positivity
-  have hC' : (#C : ℝ) ≠ 0 := by have := hC.card_pos; positivity
-  unfold avgDist
-  simp_rw [sum_union hAB]
-  rw [sum_add_distrib, card_union_of_disjoint hAB]
-  push_cast
-  field_simp
-
 /-! ### The Li–Stephens distance without recombination -/
 
 -- A path whose consecutive values agree is constant.
@@ -991,10 +960,10 @@ theorem tendsto_lsDistance {K : ℕ} (T : ℕ) (x : ℕ → Bool) (H : Fin K →
 /-! ### The main theorem -/
 
 /-- **Derived-mutation distance and tree reconstruction** (Speidel, Forest, Shi and Myers, 2019,
-Supplementary Note, Sections 1, 2.3 and 3.2). Let `G` be a rooted binary tree on the haplotypes
-`Fin n` with one mutation on one branch at each of `L` sites, as under the infinite-sites model
-without recombination, and let `d(i, j) = G.distance i j` be the number of sites derived in `i`
-and ancestral in `j`.
+Supplementary Note, Sections 1, 2.1, 2.3, 3.2 and 3.4). Let `G` be a rooted binary tree on the
+haplotypes `Fin n` with one mutation on one branch at each of `L` sites, as under the
+infinite-sites model without recombination, and let `d(i, j) = G.distance i j` be the number of
+sites derived in `i` and ancestral in `j`.
 
 1. `d(i, j)` is the number of mutations on the path from `i` up to the most recent common
    ancestor of `i` and `j`.

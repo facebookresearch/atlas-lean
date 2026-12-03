@@ -64,7 +64,8 @@ theorem G3_everyBranchMutated : G3.EveryBranchMutated := by
 `1`, ancestral in `2`. -/
 example : G3.allele 0 3 = true ∧ G3.allele 1 3 = true ∧ G3.allele 2 3 = false := by decide
 
-/-- The rows of `0` and `2`: `d(0, 1) = 1`, `d(0, 2) = 2`, `d(2, 0) = d(2, 1) = 1`. -/
+/-- The distances of `G3`: `d(0, 1) = d(1, 0) = 1`, `d(0, 2) = d(1, 2) = 2` and
+`d(2, 0) = d(2, 1) = 1`. -/
 theorem G3_distances :
     G3.distance 0 1 = 1 ∧ G3.distance 0 2 = 2 ∧ G3.distance 2 0 = 1 ∧ G3.distance 2 1 = 1 ∧
       G3.distance 1 2 = 2 ∧ G3.distance 1 0 = 1 := by
@@ -174,22 +175,6 @@ example : ∀ σ', ¬ BuilderStep d3 ({univ}, G3.clusters) σ' := by
     obtain ⟨hA, hB, hAB, -⟩ := h
     rw [mem_singleton] at hA hB
     exact hAB (hA.trans hB.symm)
-
-/-- The average distance from the cherry `{0, 1}` to `2` is `(d(0, 2) + d(1, 2)) / 2 = 2`, the
-clade-size-weighted average of the rows of `0` and `1`. -/
-example : avgDist d3 ({0} ∪ {1}) {2} = 2 := by
-  rw [avgDist_union_left d3 {2} (by decide) (by simp) (by simp) (by simp)]
-  simp only [avgDist, d3, sum_singleton, card_singleton, Nat.cast_one]
-  rw [G3_distances.2.1, G3_distances.2.2.2.2.1]
-  norm_num
-
-/-- The average distance from `2` to the cherry `{0, 1}` is the clade-size-weighted average of
-the columns of `0` and `1`: `(d(2, 0) + d(2, 1)) / 2 = 1`. -/
-example : avgDist d3 {2} ({0} ∪ {1}) = 1 := by
-  rw [avgDist_union_right d3 {2} (by decide) (by simp) (by simp) (by simp)]
-  simp only [avgDist, d3, sum_singleton, card_singleton, Nat.cast_one]
-  rw [G3_distances.2.2.1, G3_distances.2.2.2.1]
-  norm_num
 
 /-! ### Without a mutation on the internal branch -/
 
