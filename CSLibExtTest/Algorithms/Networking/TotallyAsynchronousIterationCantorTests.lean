@@ -17,13 +17,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Topology.MetricSpace.UniformConvergence
 
 /-!
-# A continuous no-op-write regression for totally asynchronous iteration
+# Buffer drift through accumulating writes
 
 The Cantor staircase takes different values at 0 and 1. It is constant across every removed
 middle third, so computations on those intervals are all no-ops for the identity update. Unit
-intervals after 1 supply unbounded computations, also with no change. The trace is continuous
-and holds its value on every interval with no scheduled completion, but it is not a run: no
-write changes the buffer at all.
+intervals after 1 supply unbounded computations, also with no change. Continuity and a hold
+rule keyed to scheduled completions accept the staircase despite this drift. Adding genuine
+jumps at the gap ends makes a hold rule keyed to value-changing completions insufficient too:
+the sum of those jumps still misses the staircase's contribution.
 -/
 
 namespace Cslib.Algorithms.Networking.AsynchronousIteration.Tests
@@ -31,8 +32,7 @@ namespace Cslib.Algorithms.Networking.AsynchronousIteration.Tests
 open Filter Set
 open scoped NNReal Topology
 
--- A continuous no-op-write counterexample for the old hold rule. The approximants
--- split the unit interval into two scaled copies separated by a flat middle third.
+-- The approximants split the unit interval into two scaled copies separated by a flat middle third.
 private noncomputable def approx : ℕ → ℝ → ℝ
   | 0, x => min 1 (max 0 x)
   | n + 1, x => (approx n (3 * x) + approx n (3 * x - 2)) / 2
@@ -245,8 +245,7 @@ private theorem cantorWrites_noop (p : ℝ≥0 × ℝ≥0) (hp : p ∈ cantorWri
     have hb : (1 : ℝ) ≤ ↑(k + 2 : ℕ) := by exact_mod_cast (show 1 ≤ k + 2 by omega)
     simp only [cantorTrace, NNReal.coe_natCast, staircase_one ha, staircase_one hb]
 
--- Independent checks of both parts of the old hold rule: continuity and equality
--- across every interval with no scheduled finish, even though the trace is not constant.
+-- Continuity and holding on intervals without scheduled completions both accept this trace.
 example : Continuous (fun t ↦ cantorTrace t 0 0) :=
   continuous_coe_real_ereal.comp (staircase_continuous.comp NNReal.continuous_coe)
 
@@ -302,13 +301,12 @@ example :
 
 example : ¬ IsAbsolutelySummableAsynchronousRun id univ id cantorTrace cantorWrites := by
   intro h
-  obtain ⟨_, _, _, _, _, hhold, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
   have hgap : Disjoint (Ioc (0 : ℝ≥0) 1)
       (Prod.snd '' {p ∈ cantorWrites 0 0 | cantorTrace p.1 0 0 ≠ cantorTrace p.2 0 0}) := by
     rw [Set.disjoint_left]
     rintro _ _ ⟨p, ⟨hp, hne⟩, _⟩
     exact hne (cantorWrites_noop p hp)
-  have heq := (hhold 0 0).1 0 1 (by norm_num) hgap
+  have heq := h.holds_between_changes 0 0 (by norm_num) hgap
   norm_num [cantorTrace, staircase_zero le_rfl, staircase_one le_rfl] at heq
 
 open MeasureTheory
@@ -436,8 +434,8 @@ private theorem gapInterval_surjective : Function.Surjective gapInterval := by
   · have hlt : (1 : ℝ≥0) < ↑(k + 2 : ℕ) := by exact_mod_cast (show 1 < k + 2 by omega)
     exact (hlt.not_ge hm.2).elim
 
--- Genuine jumps do not make the previous interval guard sufficient: every gap
--- finish is a changing write, and the mixed trace is constant if none is crossed.
+-- A hold rule keyed to value-changing completions accepts the mixed trace: every
+-- gap finish is a changing write, and the mixed trace is constant if none is crossed.
 example (s t : ℝ≥0) (hst : s ≤ t)
     (hgap : Disjoint (Ioc s t)
       (Prod.snd '' {p ∈ cantorWrites 0 0 | mixedTrace p.1 0 0 ≠ mixedTrace p.2 0 0})) :
@@ -468,8 +466,7 @@ example (s t : ℝ≥0) (hst : s ≤ t)
 example (f : ↑(univ : Set (Fin 1 → EReal)) → ↑(univ : Set (Fin 1 → EReal))) :
     ¬ IsAbsolutelySummableAsynchronousRun id univ f mixedTrace cantorWrites := by
   intro h
-  obtain ⟨_, _, _, _, _, hh, _⟩ := isAbsolutelySummableAsynchronousRun_iff.mp h
-  have hs := (hh 0 0).2.2.2 0 2 (by norm_num) 0 1 (by norm_num)
+  have hs := h.clipped_jump_sum 0 0 0 2 (by norm_num) 0 1 (by norm_num)
   have hsum : HasSum (fun p : FirstWindow ↦ mixed p.val.2 - mixed p.val.1)
       (mixed (1 : ℝ) - mixed (0 : ℝ)) := by
     simpa only [clip_mixed, NNReal.coe_zero, NNReal.coe_one] using hs

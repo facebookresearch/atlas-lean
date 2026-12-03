@@ -61,22 +61,7 @@ private theorem amount_zero : amount 0 = 1 := by norm_num [amount, gain]
 private theorem gain_tendsto : Tendsto gain atTop (𝓝 0) :=
   NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
 
-private theorem finish_tendsto : Tendsto finish atTop (𝓝 1) := by
-  change Tendsto (fun n ↦ 1 + gain n) atTop (𝓝 1)
-  simpa only [add_zero] using gain_tendsto.const_add 1
-
-private theorem amount_tendsto : Tendsto amount atTop (𝓝 0) := by
-  change Tendsto (fun n ↦ ((gain n : ℝ) : EReal)) atTop (𝓝 0)
-  simpa [Function.comp_def] using
-    (continuous_coe_real_ereal.comp NNReal.continuous_coe).continuousAt.tendsto.comp gain_tendsto
-
 private noncomputable def level (t : ℝ≥0) : EReal := ⨆ k, if finish k ≤ t then amount k else 0
-
-private theorem level_nonneg (t : ℝ≥0) : 0 ≤ level t := by
-  apply le_trans _ (le_iSup (fun k ↦ if finish k ≤ t then amount k else 0) 0)
-  split_ifs
-  · exact amount_nonneg _
-  · exact le_rfl
 
 private theorem level_eq_zero {t : ℝ≥0} (ht : t ≤ 1) : level t = 0 := by
   simp [level, fun k ↦ ((ht.trans_lt (finish_gt_one k))).not_ge]
@@ -97,53 +82,6 @@ private theorem level_at_finish (n : ℕ) : level (finish n) = amount n :=
 
 private theorem level_eq_one {t : ℝ≥0} (ht : 2 ≤ t) : level t = 1 :=
   (level_eq_of_first (finish_zero.le.trans ht) (by simp)).trans amount_zero
-
-private theorem level_le_amount {t : ℝ≥0} {n : ℕ} (ht : t < finish n) : level t ≤ amount n := by
-  apply iSup_le
-  intro k
-  split_ifs with hk
-  · exact amount_anti.antitone (le_of_not_gt fun h ↦ (ht.trans (finish_anti h)).not_ge hk)
-  · exact amount_nonneg n
-
-private theorem level_continuousAt_one : ContinuousAt level 1 := by
-  rw [ContinuousAt, level_eq_zero le_rfl, tendsto_order]
-  constructor
-  · intro a ha
-    exact .of_forall fun t ↦ ha.trans_le (level_nonneg t)
-  · intro b hb
-    obtain ⟨n, hn⟩ := (amount_tendsto.eventually (eventually_lt_nhds hb)).exists
-    filter_upwards [eventually_lt_nhds (finish_gt_one n)] with t ht
-    exact (level_le_amount ht).trans_lt hn
-
-private theorem level_continuousWithinAt {S : Set ℝ≥0} {t : ℝ≥0}
-    (hside : ∀ n, t = finish n → S ⊆ Ici t) : ContinuousWithinAt level S t := by
-  rcases lt_trichotomy t 1 with ht | rfl | ht
-  · refine (continuousWithinAt_const (b := 0)).congr_of_eventuallyEq ?_ (level_eq_zero ht.le)
-    filter_upwards [(eventually_lt_nhds ht).filter_mono (nhdsWithin_le_nhds (s := S))] with u hu
-    exact level_eq_zero hu.le
-  · exact level_continuousAt_one.continuousWithinAt
-  · have hex : ∃ k, finish k ≤ t := by
-      obtain ⟨k, hk⟩ := (finish_tendsto.eventually (eventually_lt_nhds ht)).exists
-      exact ⟨k, hk.le⟩
-    obtain ⟨n, hn, hlt⟩ : ∃ n, finish n ≤ t ∧ ∀ k < n, t < finish k :=
-      ⟨Nat.find hex, Nat.find_spec hex, fun k hk ↦ lt_of_not_ge (Nat.find_min hex hk)⟩
-    have hlow : ∀ᶠ u in 𝓝[S] t, finish n ≤ u := by
-      rcases hn.lt_or_eq with hlt' | heq
-      · exact ((eventually_gt_nhds hlt').filter_mono nhdsWithin_le_nhds).mono fun _ hu ↦ hu.le
-      · filter_upwards [self_mem_nhdsWithin (s := S)] with u hu
-        rw [heq]
-        exact hside n heq.symm hu
-    have hhigh : ∀ᶠ u in 𝓝[S] t, ∀ k < n, u < finish k := by
-      cases n with
-      | zero => exact .of_forall (by simp)
-      | succ n =>
-        filter_upwards [(eventually_lt_nhds (hlt n (Nat.lt_succ_self n))).filter_mono
-          (nhdsWithin_le_nhds (s := S))] with u hu k hk
-        exact hu.trans_le (finish_anti.antitone (Nat.le_of_lt_succ hk))
-    refine (continuousWithinAt_const (b := amount n)).congr_of_eventuallyEq ?_
-      (level_eq_of_first hn hlt)
-    filter_upwards [hlow, hhigh] with u hu₁ hu₂
-    exact level_eq_of_first hu₁ hu₂
 
 private def writes (_ _ : Fin 1) : Set (ℝ≥0 × ℝ≥0) :=
   {p | (∃ k, p = (finish (k + 1), finish k)) ∨
@@ -288,9 +226,15 @@ example : (update ⟨0, mem_univ _⟩).val = 0 ∧
   funext i
   norm_num [update]
 
-example : IsAbsolutelySummableAsynchronousRun id univ update trace writes := by
-  apply isAbsolutelySummableAsynchronousRun_iff.mpr
-  refine ⟨writes_positive, writes_pairwise, ?_, ?_, ?_, ?_, ?_⟩
+private theorem validTrace : IsAbsolutelySummableAsynchronousRun id univ update trace writes := by
+  refine
+    { write_pos := writes_positive
+      buffer_separated := writes_pairwise
+      compute_send_separated := ?_
+      compute := ?_
+      deliver := ?_
+      clipped_jump_sum := fun j i lo hi _ _ _ hst ↦ trace_hasSum lo hi hst j i
+      active := ?_ }
   · intro j m hne
     exact (hne (Subsingleton.elim _ _)).elim
   · intro j s t hp
@@ -314,24 +258,14 @@ example : IsAbsolutelySummableAsynchronousRun id univ update trace writes := by
       norm_num
   · intro j m s t hne
     exact (hne (Subsingleton.elim _ _)).elim
-  · intro j i
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro s t hst hgap
-      have hcut (n : ℕ) : finish n ≤ t ↔ finish n ≤ s := by
-        refine ⟨fun ht ↦ le_of_not_gt fun hs ↦ ?_, fun hs ↦ hs.trans hst⟩
-        exact Set.disjoint_left.mp hgap ⟨hs, ht⟩ (finish_mem_changes j i n)
-      change level t = level s
-      simp only [level, hcut]
-    · intro t
-      exact level_continuousWithinAt (fun _ _ ↦ subset_rfl)
-    · intro t ht
-      exact level_continuousWithinAt fun n heq ↦ (ht (heq ▸ finish_mem_changes j i n)).elim
-    · intro lo hi _ s t hst
-      exact trace_hasSum lo hi hst j i
   · intro m a
     obtain ⟨k, hk⟩ := exists_nat_gt a
     have hs : (k : ℝ≥0) ≤ ↑(k + 2 : ℕ) := by exact_mod_cast (show k ≤ k + 2 by omega)
     have ht : (k : ℝ≥0) ≤ ↑(k + 3 : ℕ) := by exact_mod_cast (show k ≤ k + 3 by omega)
     exact ⟨_, hk.trans_le ht, fun _ ↦ ⟨_, Or.inr ⟨k, rfl⟩, hk.le.trans hs, le_rfl⟩⟩
+
+-- The accumulation point is not a completion, yet the trace is right-continuous there.
+example : ContinuousWithinAt (fun t ↦ trace t 0 0) (Ici 1) 1 :=
+  validTrace.right_continuous 0 0 1
 
 end Cslib.Algorithms.Networking.AsynchronousIteration.RightAccumulationTests
