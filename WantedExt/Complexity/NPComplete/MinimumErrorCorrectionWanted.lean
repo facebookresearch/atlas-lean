@@ -17,6 +17,7 @@ arXiv:q-bio/0508012, Section II.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -53,19 +54,19 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `m` of columns (SNP sites), the rows (fragments) of the SNP matrix
 with entries `0`, `1`, or `2` for a hole, and the bound `K`. -/
 abbrev MinimumErrorCorrectionInstance := ℕ × List (List ℕ) × ℕ
 
-/-- `d(X, Y)`: the number of positions `j` where the row `X` has a `0` or `1` entry different
-from the haplotype value `Y j`; holes (`2`) do not count. -/
+/-- `d(X, Y)`: the number of positions `j < m` where the entry `x` of the row `X` (read as `2`
+beyond its length) is not `2` and `x = 1` differs from the haplotype value `Y j`. Holes (`2`)
+do not count; every other entry, `0` or a value above `2`, is read as `false` unless it is `1`.
+-/
 def mismatches {m : ℕ} (X : List ℕ) (Y : Fin m → Bool) : ℕ :=
   (Finset.univ.filter fun j : Fin m => X.getD j 2 ≠ 2 ∧ decide (X.getD j 2 = 1) ≠ Y j).card
 
@@ -88,12 +89,18 @@ noncomputable def minimumErrorCorrectionDec :
   | some i => decide (WellFormed i ∧ MinimumErrorCorrectionFeasible i)
   | none => false
 
-/-- **MINIMUM ERROR CORRECTION is NP-complete.** Source: Cilibrasi, van Iersel, Kelk and Tromp
-(2007), Section II. -/
-public theorem_wanted minimumErrorCorrection_npComplete :
-    minimumErrorCorrectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumErrorCorrectionDec
+/-- **MINIMUM ERROR CORRECTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumErrorCorrection_mem_NP :
+    minimumErrorCorrectionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM ERROR CORRECTION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Cilibrasi, van Iersel, Kelk and Tromp (2007), Section II.
+-/
+public theorem_wanted satDec_polyManyOneRed_minimumErrorCorrection :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumErrorCorrectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection

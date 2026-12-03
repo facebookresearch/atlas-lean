@@ -60,19 +60,22 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the alternatives `C`, the partial orders (each the list of its pairs `(a, b)`
-with `a ≻ b`), and the alternative `c`. -/
+/-- An instance: the alternatives `C`, one list of pairs `(a, b)` per voter, each pair read as
+`a ≻ b`, and the alternative `c`. The raw lists are arbitrary; `WellFormed` requires each
+voter's pairs to name alternatives and to form a strict partial order. -/
 abbrev PossibleWinnerBordaInstance := List ℕ × List (List (ℕ × ℕ)) × ℕ
 
-/-- The voters of the instance, `Fin n` for `n` listed partial orders. -/
+/-- The voters of the instance, `Fin n` for the `n` listed pair lists, one per voter. -/
 abbrev Voter (i : PossibleWinnerBordaInstance) : Type := Fin i.2.1.length
 
-/-- Voter `v`'s partial order: `a ≻ b` when `(a, b)` is listed. -/
+/-- Voter `v`'s relation read from its pairs: `a ≻ b` when `(a, b)` is listed. `WellFormed`
+requires it to be a strict partial order. -/
 def Pref (i : PossibleWinnerBordaInstance) (v : Voter i) (a b : ℕ) : Prop :=
   (a, b) ∈ i.2.1.get v
 
 /-- The Borda score of `a` when voter `v` casts the linear order `P v`: the sum over the votes of
-`m - 1 - (position of a)`, for `m = |C|` alternatives. -/
+`m - 1 - (position of a)`, for `m = |C|` alternatives, with truncated subtraction. An alternative
+missing from a vote has that vote's length as its position. -/
 def bordaScore (i : PossibleWinnerBordaInstance) (P : Voter i → List ℕ) (a : ℕ) : ℕ :=
   ∑ v, (i.1.length - 1 - (P v).idxOf a)
 
@@ -82,8 +85,12 @@ def WellFormed (i : PossibleWinnerBordaInstance) : Prop :=
   i.1.Nodup ∧ i.2.2 ∈ i.1 ∧ (∀ O ∈ i.2.1, ∀ q ∈ O, q.1 ∈ i.1 ∧ q.2 ∈ i.1) ∧
     ∀ v, IsStrictOrder ℕ (Pref i v)
 
-/-- Some profile of linear orders extending the partial orders makes `c` the unique Borda
-winner. -/
+/-- Some profile `P` of rankings makes `c` the unique Borda winner: each `P v` is a permutation of
+the list `C`, ranks `a` before `b` whenever voter `v` lists the pair `(a, b)` (positions are
+`List.idxOf`, which gives an element missing from `P v` the length of `P v`), and gives `c` a
+higher Borda score than every other alternative of `C`. In a well-formed instance the
+alternatives are distinct, so each `P v` is a linear order of them, the listed pairs form a strict
+partial order that `P v` extends, and `c` is an alternative. -/
 def PossibleWinnerBordaFeasible (i : PossibleWinnerBordaInstance) : Prop :=
   ∃ P : Voter i → List ℕ, (∀ v, (P v).Perm i.1) ∧
     (∀ v a b, Pref i v a b → (P v).idxOf a < (P v).idxOf b) ∧

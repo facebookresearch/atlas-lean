@@ -13,7 +13,10 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AbsoluteMaximalSetsOfLanes
 public import MathlibExt.Combinatorics.Enumerative.LonelyMarriageableSinglesLimits
+public import MathlibExt.Combinatorics.Enumerative.LonelyMarriageableStrictGrowth
 public import MathlibExt.Combinatorics.Enumerative.LonelySinglesLowerBound
+public import MathlibExt.Combinatorics.Enumerative.NoncrossingBlockSingletonCounts
+public import MathlibExt.Combinatorics.Enumerative.RestrictedMaximalSetsOfLanes
 
 /-!
 # Lonely singles and marriageable singles partitions (statements)
@@ -35,93 +38,6 @@ pair `(i, j) : Fin n × Fin n`, and its endpoints sit at the circle positions `2
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Maximal sets of lanes and noncrossing partitions.** For every $n \ge 0$, the maximal sets of
-lanes of the standard road intersection of size $n$, in which every lane is allowed, are in
-bijection with the noncrossing partitions of $\{0, \dots, n-1\}$, and their number is the Catalan
-number $C_n$.
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Lemma 16
-(`jis-2025-25.1.1-lem-16`). -/
-public theorem_wanted maximalSetsOfLanes_equiv_noncrossingPartition (n : ℕ) :
-    Nonempty ({S : Finset (Fin n × Fin n) // IsMaximalSetOfLanes Finset.univ S} ≃
-      _root_.NoncrossingPartition n) ∧
-    (Finset.univ.filter fun S : Finset (Fin n × Fin n) =>
-      IsMaximalSetOfLanes Finset.univ S).card = catalan n
-
-/-- **Nonabsolute maximal sets of lanes are counted by marriageable singles partitions.** For
-every $n \ge 0$, the number of maximal sets of lanes of the standard road intersection of size $n$
-that are not absolute equals $M_n$, the number of noncrossing partitions of $\{0, \dots, n-1\}$
-that are marriageable singles partitions.
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Corollary 17
-(`jis-2025-25.1.1-cor-17`). -/
-public theorem_wanted card_nonabsolute_maximalSetsOfLanes (n : ℕ) :
-    (Finset.univ.filter fun S : Finset (Fin n × Fin n) =>
-      IsMaximalSetOfLanes Finset.univ S ∧ ¬ IsAbsoluteMaximalSetOfLanes S).card =
-      marriageableSinglesCount n
-
-/-- **Maximal sets of lanes without U-turns are counted by lonely singles partitions.** For every
-$n \ge 0$, consider the restricted standard road intersection of size $n$, in which the lane
-$E_iX_j$ from the entry $E_i$ to the exit $X_j$, for $i, j \in \{0, \dots, n-1\}$, is allowed
-exactly when $i \ne j$ (the U-turns $E_iX_i$ are forbidden). The number of maximal sets of lanes
-among these allowed lanes equals $L_n$, the number of noncrossing partitions of
-$\{0, \dots, n-1\}$ that are not marriageable singles partitions.
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Corollary 19
-(`jis-2025-25.1.1-cor-19`). -/
-public theorem_wanted card_restricted_maximalSetsOfLanes (n : ℕ) :
-    (Finset.univ.filter fun S : Finset (Fin n × Fin n) =>
-      IsMaximalSetOfLanes (Finset.univ.filter fun ℓ : Fin n × Fin n => ℓ.1 ≠ ℓ.2) S).card =
-      lonelySinglesCount n
-
-/-- **Strict growth of the lonely and marriageable singles counts.** $L_n < L_{n+1}$ for every
-$n \ge 2$, and $M_n < M_{n+1}$ for every $n \ge 3$, where $M_n$ is the number of noncrossing
-partitions of $\{0, \dots, n-1\}$ that are marriageable singles partitions and $L_n$ is the
-number of those that are not.
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Proposition 20
-(`jis-2025-25.1.1-prop-20`). -/
-public theorem_wanted lonely_marriageable_strictMono :
-    (∀ n, 2 ≤ n → lonelySinglesCount n < lonelySinglesCount (n + 1)) ∧
-    ∀ n, 3 ≤ n → marriageableSinglesCount n < marriageableSinglesCount (n + 1)
-
-/-- **Recursive lower bound for marriageable singles partitions.** For every $n \ge 0$,
-$C_n + 3M_n \le M_{n+2}$, where $C_n$ is the number of noncrossing partitions of
-$\{0, \dots, n-1\}$ and $M_n$ is the number of those that are marriageable singles partitions.
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Proposition 22
-(`jis-2025-25.1.1-prop-22`). -/
-public theorem_wanted card_add_three_mul_marriageable_le (n : ℕ) :
-    Fintype.card (_root_.NoncrossingPartition n) + 3 * marriageableSinglesCount n ≤
-      marriageableSinglesCount (n + 2)
-
-/-- **Counting noncrossing partitions with no or one singleton block.** Write $NC_{n,m,k}$ for the
-number of noncrossing partitions of $\{0, \dots, n-1\}$ with $m$ blocks of which $k$ are
-singletons, and extend the binomial coefficient $\binom{a}{b}$ to all integers $a$, $b$ by setting
-it to $0$ when $a < 0$ or $b < 0$. For all natural numbers $n$ and $m$: if $(n, m) \ne (0, 0)$,
-then the following holds in $\mathbb{Q}$, where $1/0$ is taken to be $0$ (the denominator
-vanishes only for $m = n + 1$, where $\binom{n}{m} = 0$):
-$$NC_{n,m,0} = \frac{1}{n-m+1} \binom{n}{m} \binom{n-m-1}{m-1};$$
-and if $(n, m) \ne (1, 1)$, then
-$$NC_{n,m,1} = \binom{n}{m-1} \binom{n-m-1}{m-2}.$$
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Proposition 24
-(`jis-2025-25.1.1-prop-24`). -/
-public theorem_wanted noncrossingBlockSingletonCount_formulas (n m : ℕ) :
-    ((n, m) ≠ (0, 0) →
-      (noncrossingBlockSingletonCount n m 0 : ℚ) =
-        1 / ((n : ℚ) - m + 1) * zeroExtendedChoose n m *
-          zeroExtendedChoose ((n : ℤ) - m - 1) ((m : ℤ) - 1)) ∧
-    ((n, m) ≠ (1, 1) →
-      noncrossingBlockSingletonCount n m 1 =
-        zeroExtendedChoose n ((m : ℤ) - 1) * zeroExtendedChoose ((n : ℤ) - m - 1) ((m : ℤ) - 2))
 
 /-- **Lower bound for the number of marriageable singles partitions.** Extend the binomial
 coefficient $\binom{a}{b}$ to all integers $a$, $b$ by setting it to $0$ when $a < 0$ or $b < 0$,

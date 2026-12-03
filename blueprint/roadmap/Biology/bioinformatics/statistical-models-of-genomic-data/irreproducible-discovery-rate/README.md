@@ -1,0 +1,17 @@
+# Irreproducible discovery rate
+
+- [Copula mixture model and the irreproducible discovery rate](copula-mixture-model-and-the-irreproducible-discovery-rate.md)
+- [Irreproducible Discovery Rate eq sum div](irreproducible-discovery-rate-eq-sum-div.md)
+- [Irreproducible Discovery Rate singleton eq id](irreproducible-discovery-rate-singleton.md)
+- [The local irreproducible discovery rate](irreproducible-discovery-rate-singleton-2.md)
+- [Irreproducible Discovery Rate singleton of eq one](irreproducible-discovery-rate-singleton-3.md)
+- [Irreproducible Discovery Rate nonneg](irreproducible-discovery-rate-nonneg.md)
+- [Irreproducible Discovery Rate le one](irreproducible-discovery-rate-le-one.md)
+- [Bayes' rule for the copula mixture model](with-density-irreproducible-discovery-ra.md)
+- [The local rate is the posterior probability of irreproducibility](irreproducible-discovery-rate-posterior.md)
+- [The latent marginal distribution](cdf-latent-coordinate.md)
+- [Selecting by the local rate](irreproducible-discovery-rate-le-of-subs.md)
+- [Measurable irreproducible Discovery Rate](measurable-irreproducible-discovery-rate.md)
+- [The irreproducible discovery rate is the expected fraction of irreproducible findings](lintegral-fraction-irreproducible.md)
+- [Selecting findings controls the expected fraction of irreproducible ones](lintegral-fraction-irreproducible-le.md)
+- [Target–decoy inference for peptide–spectrum matches](target-decoy-inference-for-peptide-spectrum-matches/README.md)

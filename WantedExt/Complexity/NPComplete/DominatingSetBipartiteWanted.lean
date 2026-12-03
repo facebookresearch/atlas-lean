@@ -18,11 +18,12 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -38,7 +39,7 @@ QUESTION: is there a dominating set `V' ⊆ V` with `|V'| ≤ K`, that is, every
 has a neighbor in `V'`?
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.DominatingSetWanted` ([GT2]: a simple graph on `Fin n` given by
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]: a simple graph on `Fin n` given by
 an edge list, and the bound `K`). The restriction adds that the graph is bipartite, as Mathlib's
 `SimpleGraph.IsBipartite` (`Colorable 2`: the vertices split into two sets with every edge
 between them). As in the source, `K` is positive.
@@ -47,11 +48,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed DOMINATING SET instance whose graph is
@@ -68,11 +67,17 @@ noncomputable def dominatingSetBipartiteDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET on bipartite graphs is NP-complete.** Source: Bertossi (1984). -/
-public theorem_wanted dominatingSetBipartite_npComplete :
-    dominatingSetBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetBipartiteDec
+/-- **DOMINATING SET on bipartite graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetBipartite_mem_NP :
+    dominatingSetBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET on bipartite graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bertossi (1984). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetBipartite
