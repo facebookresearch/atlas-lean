@@ -32,7 +32,8 @@ variable {X : Type*} [DecidableEq X]
 /-- Candidate keys retained after the first pass. -/
 def candidates (k : ℕ) (s : List X) : Finset X := ((run k s).1.map Prod.fst).toFinset
 
-/-- Items occurring more than `s.length / k` times cannot be absent from the summary. -/
+/-- For `k ≥ 1`, every item occurring more than `s.length / k` times survives. The
+cross-multiplied hypothesis below is also unambiguous at zero, where it is never satisfied. -/
 theorem mem_candidates_of_heavy {k : ℕ} {s : List X} {x : X} (hh : s.length < s.count x * k) :
     x ∈ candidates k s := by
   classical
