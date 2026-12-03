@@ -757,9 +757,8 @@ private theorem independence_reduction {μ : Measure (ℝ × ℝ)} [IsProbabilit
 /-- **Observed-data density under copula-dependent censoring.** Let `μ` be a probability measure
 on `ℝ × ℝ`, the joint law of a survival time `T` and a censoring time `C`, whose margins have
 measurable densities `f_T, f_C ≥ 0`: `μ.fst` and `μ.snd` are Lebesgue measure with densities `f_T`
-and `f_C`.
-Write `F_T = cdf μ.fst` and `F_C = cdf μ.snd` for the marginal distribution functions, and
-observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCensoredObsLaw μ`. Then:
+and `f_C`. Write `F_T = cdf μ.fst` and `F_C = cdf μ.snd` for the marginal distribution functions,
+and observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCensoredObsLaw μ`. Then:
 
 1. *Sklar.* `F_T` and `F_C` are continuous, and there is a copula `𝒞` (`IsCopula`) with
    `P(T ≤ t, C ≤ c) = 𝒞(F_T(t), F_C(c))` for all real `t, c`; every copula with this property
@@ -784,8 +783,9 @@ observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCensored
 4. *Archimedean copulas.* Let `ψ : ℝ → ℝ` be continuous and strictly decreasing on `(0, 1]` with
    `ψ(1) = 0`, and let `𝒞_ψ(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` (`archimedeanCopula`). At `u, v ∈ (0, 1)`
    with `ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`, one has
-   `ψ(𝒞_ψ(u, v)) = ψ(u) + ψ(v)`, so `𝒞_ψ(u, v) = ψ^{-1}(ψ(u) + ψ(v))`; if `ψ` is differentiable at
-   `u` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `u' ↦ 𝒞_ψ(u', v)` has derivative
+   `𝒞_ψ(u, v) ∈ (0, 1]` and `ψ(𝒞_ψ(u, v)) = ψ(u) + ψ(v)`, so `𝒞_ψ(u, v) = ψ^{-1}(ψ(u) + ψ(v))`
+   for the inverse of `ψ` on `(0, 1]`; if `ψ` is differentiable at `u` and at `𝒞_ψ(u, v)` with
+   `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `u' ↦ 𝒞_ψ(u', v)` has derivative
    `h_{C|T}(v | u) = ψ'(u) / ψ'(𝒞_ψ(u, v))` at `u`, and symmetrically, if `ψ` is differentiable at
    `v` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `v' ↦ 𝒞_ψ(u, v')` has derivative
    `h_{T|C}(u | v) = ψ'(v) / ψ'(𝒞_ψ(u, v))` at `v`.
@@ -842,7 +842,7 @@ theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) 
           ENNReal.ofReal ((1 - deriv (fun v => 𝒞 (cdf μ.fst y) v) (cdf μ.snd y)) * fC y))) ∧
     (∀ ψ : ℝ → ℝ, ContinuousOn ψ (Ioc 0 1) → StrictAntiOn ψ (Ioc 0 1) → ψ 1 = 0 →
       ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, (∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) →
-      ψ (archimedeanCopula ψ u v) = ψ u + ψ v ∧
+      archimedeanCopula ψ u v ∈ Ioc (0 : ℝ) 1 ∧ ψ (archimedeanCopula ψ u v) = ψ u + ψ v ∧
       (DifferentiableAt ℝ ψ u → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
         deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
         HasDerivAt (fun u' => archimedeanCopula ψ u' v)
@@ -863,6 +863,7 @@ theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) 
     fun hμ 𝒞 h𝒞 hμ𝒞 hd₁ hd₂ hc₁ hc₂ =>
       observed_law hμ hfT0 hfC0 hfTm hfCm hfT hfC h𝒞 hμ𝒞 hd₁ hd₂ hc₁ hc₂,
     fun ψ hcont hanti h1 u hu v hv hlt => ⟨(generator_archimedeanCopula hcont hanti h1
+      ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ hlt).1, (generator_archimedeanCopula hcont hanti h1
       ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ hlt).2,
       hasDerivAt_archimedeanCopula hcont hanti h1 hu hv hlt⟩,
     independence_reduction hfT0 hfC0 hfTm hfCm hfT hfC⟩
