@@ -449,9 +449,9 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     where = TAXONOMY.relative_to(ROOT) if TAXONOMY.is_relative_to(ROOT) else TAXONOMY
     found: dict[tuple[str, str], str] = {}
     for key, spot in sorted(placements.items()):
-        folder = spot.get("folder") if isinstance(spot, dict) else None
-        if folder is None:
+        if not isinstance(spot, dict) or "folder" not in spot:
             continue
+        folder = spot["folder"]
         topic = (spot["to"], spot["title"])
         if (not isinstance(folder, str) or not FOLDER_NAME.fullmatch(folder) or re.fullmatch(r"part-\d+", folder)
                 or folder in RESERVED_SLUGS or len(folder.encode()) > 255):
@@ -486,13 +486,20 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     return found
 
 
-def missing_folders(folders: dict[tuple[str, str], str], has_folder_page) -> list[str]:
+def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, is_card=lambda folder: False) -> list[str]:
     """The folders the placements name (*folders*, topic_folders) that are no existing folder right in their field: a
     placement names only a folder an editor made, `<to>/<folder>/` with its folder page, never one within a part
-    (*has_folder_page* telling whether a folder, by path from the roadmap, has its README.md, tracked)."""
-    return [f"topic {title!r} in {to} names the folder {folder!r}, which is no folder right in {to} with its folder "
-            "page: a placement names only a folder that exists there"
-            for (to, title), folder in sorted(folders.items()) if not has_folder_page(f"{to}/{folder}")]
+    (*has_folder_page* telling whether a folder, by path from the roadmap, has its README.md, tracked), nor a card
+    (*is_card*), which holds only the statements its editors place in it (docs/cards.md)."""
+    problems = []
+    for (to, title), folder in sorted(folders.items()):
+        if not has_folder_page(f"{to}/{folder}"):
+            problems.append(f"topic {title!r} in {to} names the folder {folder!r}, which is no folder right in {to} "
+                            "with its folder page: a placement names only a folder that exists there")
+        elif is_card(f"{to}/{folder}"):
+            problems.append(f"topic {title!r} in {to} names the folder {folder!r}, which is a card: a card holds only "
+                            "the statements its editors place in it, so a placement names no card")
+    return problems
 
 
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:

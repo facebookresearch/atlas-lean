@@ -308,7 +308,10 @@ Move it with `autoform move`, which rewrites the links. In the same PR, change
 module or folder, list the page on its new folder page, and, across subjects,
 move its annotation to the new subject's links file, which `autoform move` does
 not do. A move into a card inside the page's topic leaves the taxonomy as it is;
-record it in the PR's fragment of the move ledger instead ([Cards](#cards)).
+record it in the PR's fragment of the move ledger instead ([Cards](#cards)). A
+folder that a placement names with `"folder"` keeps its name: a PR that moves,
+renames or deletes it changes that key in the same PR, as the sync and the
+batch stop on a named folder that is not there, and a test checks it.
 
 #### Expanding a node
 

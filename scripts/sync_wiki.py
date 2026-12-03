@@ -2362,10 +2362,11 @@ def retired_addresses() -> set[str]:
     return found
 
 
-def missing_named_folders(taxonomy: dict) -> list[str]:
+def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> list[str]:
     """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk, a regular
     file, that the checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); in a revision's
-    tree written out for a check, or outside a checkout, the disk alone."""
+    tree written out for a check, or outside a checkout, the disk alone; and none is a card (*cards*, the card folders
+    the annotation rows have, read from them when not given)."""
     def has_folder_page(folder: str) -> bool:
         page = wiki.ROADMAP / folder / "README.md"
         if not page.is_file() or page.is_symlink():
@@ -2378,8 +2379,12 @@ def missing_named_folders(taxonomy: dict) -> list[str]:
             return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
         except GitError:
             return True
-    return wiki.missing_folders(
-        wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects")), has_folder_page)
+    folders = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+    if cards is None and folders:
+        cards = {subject_path(a).parent for rows in read_annotations().values() for a in rows
+                 if subject_path(a) is not None and subject_path(a).name == "README.md"
+                 and "card" in a.get("extensions", {}).get(OWN, {})}
+    return wiki.missing_folders(folders, has_folder_page, lambda folder: wiki.ROADMAP / folder in (cards or set()))
 
 
 def new_article_id(taken: set[str]) -> str:
@@ -2826,7 +2831,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     retired = retired_addresses()
     # A placement names only a folder that exists: the run stops on any other before it writes.
     taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
-    if missing_named := missing_named_folders(taxonomy):
+    if missing_named := missing_named_folders(taxonomy, cards):
         raise SystemExit("; ".join(missing_named))
     named = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
 

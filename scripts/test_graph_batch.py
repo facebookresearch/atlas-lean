@@ -1674,6 +1674,19 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_a_card_is_no_folder_a_placement_names(self) -> None:
+        # The batch reads from Git at its head whether a named folder is a card, as the sync reads it on the disk.
+        self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+        rows = (self.root / "blueprint/links/Algebra.jsonl").read_text()
+        card = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/editor-home/README.md"}],
+                "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}}
+        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        head = self.commit("a card")
+        named = {("Algebra/groups", "Group basics"): "editor-home"}
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertIn("which is a card", batch.missing_folders(head, named)[0])
+            self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+
     def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
         taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "editor-home"
