@@ -24,8 +24,6 @@ For a fixed `γ ∈ S_N`, the fiber of `(f,s) ↦ s_f * s.perm` and the fiber of
 sorting permutations `blockRankLeft γ` and `blockRankRight γ`. Consequently they have the same
 cardinality.
 
-References: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1; Loday, *Cyclic
-Homology*, Section 4.2.
 -/
 
 @[expose] public section
@@ -143,20 +141,6 @@ h) = γ`. -/
 abbrev SplitShuffleSortFiber (p q m : ℕ) (γ : Perm (Fin (p + q))) :=
   {z : Shuffle p q × (Fin p → Fin m) × (Fin q → Fin m) //
     z.1.perm * blockPermutation p q (Tuple.sort z.2.1) (Tuple.sort z.2.2) = γ}
-
-/-- Let `p,q,m : ℕ`, `N = p+q`, `γ ∈ S_N`, and `s_f = Tuple.sort f` for a labeling `f : Fin N →
-Fin m`. A `(p,q)`-shuffle is a permutation increasing on each of the two input blocks. The set
-of pairs `(f,s)` satisfying `s_f * s.perm = γ` is finite and has the indicated `Fintype`
-structure, since its labeling and shuffle factors are finite types. -/
-instance shuffleSortFiberFintype (p q m : ℕ) (γ : Perm (Fin (p + q))) :
-    Fintype (ShuffleSortFiber p q m γ) := Fintype.ofFinite _
-
-/-- Let `p,q,m : ℕ`, `N = p+q`, `γ ∈ S_N`, and `s_f = Tuple.sort f` for a labeling `f : Fin N →
-Fin m`. A `(p,q)`-shuffle is a permutation increasing on each of the two input blocks. The set
-of triples `(s,g,h)` satisfying `s.perm * blockPermutation(sort g,sort h) = γ` is finite, with
-the `Fintype` structure on `SplitShuffleSortFiber p q m γ`. -/
-instance splitShuffleSortFiberFintype (p q m : ℕ) (γ : Perm (Fin (p + q))) :
-    Fintype (SplitShuffleSortFiber p q m γ) := Fintype.ofFinite _
 
 /-- Let `p,q,m : ℕ`, `N = p+q`, `γ ∈ S_N`, and `s_f = Tuple.sort f` for a labeling `f : Fin N →
 Fin m`. A `(p,q)`-shuffle is a permutation increasing on each of the two input blocks. For

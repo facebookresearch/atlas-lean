@@ -72,7 +72,8 @@ open MeasureTheory ProbabilityTheory
 open scoped MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- The error `X - μ[X | m]` has conditional mean zero given `m`. -/
+/-- For a probability measure `μ`, a sub-σ-algebra `m` (`hm`) and an integrable `X` (`hX`), the
+error `X - μ[X | m]` has conditional mean zero given `m`. -/
 theorem condExp_sub_condExp_ae_eq_zero {Ω : Type*}
     (m : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω] (hm : m ≤ mΩ)
     {μ : Measure Ω} [IsProbabilityMeasure μ] {X : Ω → ℝ}
@@ -89,7 +90,8 @@ theorem condExp_sub_condExp_ae_eq_zero {Ω : Type*}
     rw [h0]
   exact h1.trans (h3.trans h4)
 
-/-- Mean-zero error: the error integrates to zero. -/
+/-- Mean-zero error: for a probability measure `μ`, a sub-σ-algebra `m` (`hm`) and an integrable
+`X` (`hX`), the error `X - μ[X | m]` integrates to zero. -/
 theorem integral_sub_condExp_eq_zero {Ω : Type*}
     (m : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω] (hm : m ≤ mΩ)
     {μ : Measure Ω} [IsProbabilityMeasure μ] {X : Ω → ℝ}
@@ -101,7 +103,8 @@ theorem integral_sub_condExp_eq_zero {Ω : Type*}
   rw [h2, h3]
   simp
 
-/-- Zero covariance between true score and error. -/
+/-- Zero covariance between true score and error: for a probability measure `μ`, a sub-σ-algebra
+`m` (`hm`) and a square-integrable `X` (`hX`), `μ[X | m]` and `X - μ[X | m]` are uncorrelated. -/
 theorem covariance_condExp_sub_condExp_eq_zero {Ω : Type*}
     (m : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω] (hm : m ≤ mΩ)
     {μ : Measure Ω} [IsProbabilityMeasure μ] {X : Ω → ℝ}
@@ -257,8 +260,10 @@ noncomputable def coefficientAlpha {Ω : Type*} [MeasurableSpace Ω]
     (k : ℝ) / ((k : ℝ) - 1) * (1 - (∑ i, Var[X i; μ]) / Var[fun ω => ∑ i, X i ω; μ])
   else 0
 
-/-- Spread of the composite under tau-equivalence: the composite spread
-splits into `k ^ 2 * Var[T]` plus the summed error spreads. -/
+/-- Spread of the composite under tau-equivalence: for a probability measure `μ` and items
+`X i = T + c i + E i` (`hX`) with a square-integrable true score `T` (`hT`) and errors `E i`
+(`hE`), the errors uncorrelated with `T` (`hTE`) and with each other (`hEE`), the composite
+spread splits into `k ^ 2 * Var[T]` plus the summed error spreads. -/
 theorem variance_sum_of_tauEquivalent {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {k : ℕ} {X : Fin k → Ω → ℝ}
     {T : Ω → ℝ} {c : Fin k → ℝ} {E : Fin k → Ω → ℝ}
@@ -327,7 +332,10 @@ theorem coefficientAlpha_eq_variance_div_of_tauEquivalent {Ω : Type*} [Measurab
   field_simp
   ring
 
-/-- Under tau-equivalence with equal error spreads `σ2`, coefficient alpha
+/-- Under tau-equivalence `X i = T + c i + E i` (`hX`) for a probability measure `μ`, with a
+square-integrable true score `T` (`hT`) and errors `E i` (`hE`), the errors uncorrelated with
+`T` (`hTE`) and with each other (`hEE`), at least two items (`hk : 2 ≤ k`), positive total
+spread (`hpos`) and equal error spreads `σ2` (`hσ`), coefficient alpha
 takes the Eq. 4.8 form `k ^ 2 * Var[T] / (k ^ 2 * Var[T] + k * σ2)`
 (Eq. 4.8 of Martinková and Hladká). -/
 theorem coefficientAlpha_eq_of_tauEquivalent_of_variance_eq {Ω : Type*} [MeasurableSpace Ω]
@@ -377,9 +385,10 @@ theorem omega_invariant_under_rescaling {k : ℕ} (lam : Fin k → ℝ) (φ : �
   unfold coefficientOmega
   simp only [← Finset.mul_sum, hnum]
 
-/-- Spread of the composite under a one-factor congeneric model: the
-composite spread splits into `(∑ lam) ^ 2 * Var[F]` plus the summed error
-(co)spreads. -/
+/-- Spread of the composite under a one-factor congeneric model: for a probability measure `μ`
+and items `X i = ν i + lam i * F + E i` (`hX`) with a square-integrable factor `F` (`hF`) and
+errors `E i` (`hE`), each error uncorrelated with `F` (`hFE`), the composite spread splits into
+`(∑ lam) ^ 2 * Var[F]` plus the summed error (co)spreads. -/
 theorem variance_sum_of_oneFactor {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {k : ℕ} {X : Fin k → Ω → ℝ}
     {ν : Fin k → ℝ} {lam : Fin k → ℝ} {F : Ω → ℝ} {E : Fin k → Ω → ℝ}
@@ -464,9 +473,10 @@ theorem coefficientOmega_eq_of_diagonal {k : ℕ} (lam : Fin k → ℝ) (φ : �
   unfold coefficientOmega
   rw [hS]
 
-/-- Under a one-factor congeneric model with specified factor spread `φ`
-and error (co)spreads `Θ`, and positive total spread, coefficient omega
-lies in `[0, 1]`. -/
+/-- Under a one-factor congeneric model `X i = ν i + lam i * F + E i` (`hX`) for a probability
+measure `μ`, with a square-integrable factor `F` (`hF`) and errors `E i` (`hE`), each error
+uncorrelated with `F` (`hFE`), with specified factor spread `φ` (`hφ`) and error (co)spreads `Θ`
+(`hΘ`), and positive total spread (`hpos`), coefficient omega lies in `[0, 1]`. -/
 theorem coefficientOmega_mem_Icc {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {k : ℕ} {X : Fin k → Ω → ℝ}
     {ν : Fin k → ℝ} {lam : Fin k → ℝ} {F : Ω → ℝ} {E : Fin k → Ω → ℝ}

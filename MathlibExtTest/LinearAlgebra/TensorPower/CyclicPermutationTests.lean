@@ -146,4 +146,23 @@ example : (Equiv.Perm.signedCyclicNormElement ℤ 1).coeff 1 = 1 ∧
     rw [Equiv.Perm.signedCyclicNormElement, Fin.sum_univ_two] <;>
     norm_num [sign_finRotate, Finsupp.single_apply, hr, Ne.symm hr]
 
+private def cycleWeight (σ : Equiv.Perm (Fin 3)) : ℤ :=
+  if σ = finRotate 3 then 2 else 0
+
+example : read 3 ![2, 0, 1] (TensorProduct.lid ℤ (TensorPower ℤ 3 V)
+    (TensorPower.coefficientPermutationOperator (k := ℤ) (M := ℤ) (V := V) 3 cycleWeight
+      (5 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ ![e 0, e 1, e 2]))) = 10 ∧
+    read 3 ![1, 2, 0] (TensorProduct.lid ℤ (TensorPower ℤ 3 V)
+      (TensorPower.coefficientPermutationOperator (k := ℤ) (M := ℤ) (V := V) 3 cycleWeight
+        (5 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ ![e 0, e 1, e 2]))) = 0 := by
+  classical
+  constructor <;>
+    rw [TensorPower.coefficientPermutationOperator, TensorProduct.map_tmul,
+      LinearMap.id_apply, TensorProduct.lid_tmul, map_smul,
+      TensorPower.permutationOperator_tprod] <;>
+    simp only [cycleWeight, ite_smul, zero_smul, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true] <;>
+    rw [map_smul, read_tprod] <;>
+    norm_num [e, Pi.single_apply, Fin.prod_univ_succ, finRotate_symm_apply]
+
 end CyclicPermutationTests

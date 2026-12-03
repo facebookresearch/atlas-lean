@@ -8,11 +8,15 @@ $$
 
 All logarithms here are natural.
 
+## Remarks
+
+The source is an unrefereed preprint; a Lean formalization states these definitions (cited at 11b6c7e3).
+
 ## Expansion
 
 Separate the decay, entropy and parameter-choice estimates from proving the algorithm; retain strict inequalities in selecting parameters.
 
 ## Sources
 
-- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1).
-- Anthropic, [the parameter definitions](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L1973-L2032).
+- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), Section 2.3 ($D$, $K$, $N_0$), Section 2.4.3 ($\alpha_d$), Section 4.1 ($\varepsilon_*$), Section 4.3 ($\rho$) and Section 4.4 ($R_c$, Eq. (11); $\rho_c$, $\gamma$ and $q$ in Corollary 31).
+- Lean formalization, anthropics/formal-math at commit `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, statement `rho`, `entropy`, `Rc`, `epsStar`, `rhoC`, `gammaOf` and `qOf`: [the parameter definitions](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L1973-L2032) (`3sum-apsp/PaperStatements.lean`, L1973–L2032).
