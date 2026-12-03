@@ -6,7 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Domains.Biology.PopulationGenetics.Coalescent.PairedSample
+module
+
+public import Domains.Biology.PopulationGenetics.Coalescent.PairedSample
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-! # Exact checks for paired-population sample counts -/
@@ -23,6 +25,19 @@ private def times : ℕ → ℝ
 
 private def ancestorExample : ℕ → ℝ
   | 1 => 10 | 2 => 4 | 3 => 2 | _ => 0
+
+-- Check the ancestor against the pinned uniform pair-joining process rather than exporting
+-- a specialization of its existing block-count theorem as a second public result.
+open MathlibExt.Biology.PopulationGenetics.Coalescent.VariableSFS in
+example (h : ℕ → ℝ) {i : ℕ} (hi : 1 ≤ i) (hi' : i < 4) :
+    variableSFS 2 4 h i = ∑ k ∈ Finset.Icc 2 4,
+      (MathlibExt.Biology.PopulationGenetics.Coalescent.SiteFrequencySpectrum.joinStep^[4 - k]
+        (fun blocks => (blocks.count i : ℝ))) (List.replicate 4 1) * h k := by
+  simp only [variableSFS, div_self (by norm_num : (2 : ℝ) ≠ 0), one_mul]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [MathlibExt.Biology.PopulationGenetics.Coalescent.SiteFrequencySpectrum.joinStep_iterate_count
+    (Finset.mem_Icc.mp hk).1 (Finset.mem_Icc.mp hk).2 hi hi']
+  rfl
 
 -- Seven observations in each of the four Table 2 columns. Enumerating the subsets of four
 -- slots gives the entries independently of the polynomial presentation.
@@ -70,15 +85,20 @@ example (μ : ℝ) : point.single (Measure.dirac ()) .p10 μ = 4*μ*Real.exp (-(
   norm_num
   ring
 
-example : point.law (Measure.dirac ()) 0 none = 1 := by
-  simp [Experiment.law, Experiment.single, mix, oneMark]
-
 example : holdingForm 1 1 2 0 0 0 (fun _ => 0) .p10 > 1 := by norm_num [holdingForm]
 
 -- Give every multiple hit to p01. The only segregating single hit in the point tree is p10.
 private noncomputable def toSecond : Scoring Unit where
   allocate := fun _ _ _ => PMF.pure (some .p01)
   measurable := by intros; exact measurable_const
+
+/-- At zero rate the scored experiment is the point mass on its residual output, independently
+of the daughter durations, genealogy and multiple-hit rule. -/
+public theorem DomainsTest.PairedSample.observed_zero {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (e : Experiment Ω) (K : Scoring Ω)
+    (q : Option Pattern) : e.observed P K 0 q = if q = none then 1 else 0 := by
+  cases q <;> simp [Experiment.observed, Experiment.scoreMass, mix, multiple]
+  ring
 
 private lemma regularPoint : point.Regular (Measure.dirac ()) := by
   constructor <;> intros <;> dsimp [point] <;> fun_prop
@@ -119,9 +139,7 @@ example (K : Scoring Unit) : ¬ (∀ p, point.observed (Measure.dirac ()) K 1 (s
     norm_num [Experiment.multipleMass, point, mix, Experiment.total, exposure]
   rw [hm] at hpq
   have hpos (p : Pattern) : 0 ≤ point.single (Measure.dirac ()) p 1 :=
-    Experiment.law_nonneg (Measure.dirac ()) point regularPoint.left_int regularPoint.right_int
-      regularPoint.times_int regularPoint.times_meas regularPoint.left_meas regularPoint.right_meas
-      (by norm_num) (some p)
+    point.single_nonneg (Measure.dirac ()) (by norm_num) p
   have he := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 4) 3
   norm_num [Finset.sum_range_succ, Nat.factorial] at he
   have hm' : 1/2 < multiple 4 := by
@@ -143,7 +161,6 @@ example (K : Scoring Unit) : ¬ (∀ p, point.observed (Measure.dirac ()) K 1 (s
 #print axioms spectrumForm
 #print axioms mix_conditional
 #print axioms holdingForm
-#print axioms ancestral_randomJoining
 #print axioms four_spectrum
 #print axioms mix_holding
 #print axioms holding_swap
@@ -161,11 +178,9 @@ example (K : Scoring Unit) : ¬ (∀ p, point.observed (Measure.dirac ()) K 1 (s
 #print axioms Experiment.integrable_cell
 #print axioms Experiment.mean_cell
 #print axioms Experiment.single_slope
-#print axioms Experiment.law
-#print axioms Experiment.sum_law
 #print axioms Experiment.cell_nonneg
 #print axioms Experiment.sum_cell_le
-#print axioms Experiment.law_nonneg
+#print axioms Experiment.single_nonneg
 #print axioms multiple
 #print axioms multiple_quadratic
 #print axioms multiple_slope
@@ -187,3 +202,5 @@ example (K : Scoring Unit) : ¬ (∀ p, point.observed (Measure.dirac ()) K 1 (s
 #print axioms Experiment.observed_firstOrder
 #print axioms Experiment.observed_contrast_limit
 #print axioms Experiment.observed_pair_le_one
+
+#print axioms DomainsTest.PairedSample.observed_zero
