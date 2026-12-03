@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Founder's choice between family and professional management
 
-The founder chooses management, the retained share and (if hiring) the wage at date 0.
+The founder chooses management, the retained share and (if hiring) a nonnegative wage at date 0.
 The professional owns no shares and accepts at date 1 if paid at least his net outside utility,
 including private benefits after monitoring. The founder chooses monitoring at date 2 based on
 his retained block alone, not the proceeds of the earlier sale. At date 3 the controlling party
@@ -30,7 +30,8 @@ tie-breaking rule is imposed.
 Mike Burkart, Fausto Panunzi and Andrei Shleifer, *Family Firms*, Journal of Finance 58(5)
 (2003), 2167–2201, [doi:10.1111/1540-6261.00601](https://doi.org/10.1111/1540-6261.00601).
 See §I (Figure 1 and Assumption 1) and §II.A–B (Lemma 1, the date-1 participation constraint,
-the date-2 monitoring rule and Assumption 2), in the authors' accepted manuscript.
+the date-2 monitoring rule and Assumption 2) in the authors' accepted manuscript. The wage
+restriction is explicit in the Appendix (proof of Lemma 2, p. 49); see also §II.B, p. 17.
 -/
 
 @[expose] public section
@@ -42,8 +43,8 @@ namespace Domains.Economics.Finance
 /-- **Founder's choice between family and professional management.** On a date-0 offer the
 founder retains `α ∈ [0, 1]` and sells `1 - α` at fair value to dispersed risk-neutral investors.
 `none` keeps management in the family; `some w` hires a professional with wage `w * vM` and
-no shares. The real wage rate `w` has no sign restriction. Revenues `vF` and `vM` and the
-monitoring cost coefficient `k` are positive; `B` is the family's amenity and `c` is the manager's
+no shares, with `w ≥ 0`. Professional revenue `vM` and the monitoring cost coefficient `k`
+are positive. `vF` is family revenue, `B` is the family's amenity, and `c` is the manager's
 outside utility net of his amenity. The family's outside option is normalized to zero. Assume
 `vM - c > vF`, `vM / k + c / vM < 1`,
 and a legal diversion cap `cap ∈ [0, 1]` (a smaller cap gives stronger protection).
@@ -62,24 +63,24 @@ See Burkart, Panunzi and Shleifer, *Family Firms* (2003), §I (Figure 1 and Assu
 §II.A–B (Lemma 1, participation, monitoring and Assumption 2), accepted manuscript. -/
 def FounderSuccessionOutcome (vF vM B c k cap : ℝ) (wageRate : Option ℝ)
     (α φ m V : ℝ) : Prop :=
-  0 < vF ∧ 0 < vM ∧ 0 < k ∧ vF < vM - c ∧ vM / k + c / vM < 1 ∧
+  0 < vM ∧ 0 < k ∧ vF < vM - c ∧ vM / k + c / vM < 1 ∧
     cap ∈ Icc 0 1 ∧ α ∈ Icc 0 1 ∧ φ ∈ Icc 0 cap ∧
     match wageRate with
     | none =>
       (α < 1 → φ = cap) ∧ m = 0 ∧
         V = α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B
     | some w =>
-      φ = cap ∧ m = min cap (α * vM / k) ∧ c ≤ (w + φ - m) * vM ∧
+      0 ≤ w ∧ φ = cap ∧ m = min cap (α * vM / k) ∧ c ≤ (w + φ - m) * vM ∧
         V = α * (1 - w - φ + m) * vM + (1 - α) * (1 - w - φ + m) * vM - k * m ^ 2 / 2
 
 variable {vF vM B c k cap α φ m V w : ℝ}
 
-/-- **Feasible family outcomes.** Assume `vF, vM, k > 0`, `vF < vM - c`,
+/-- **Feasible family outcomes.** Assume `vM, k > 0`, `vF < vM - c`,
 `vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. The family can choose any legal
 diversion `φ ∈ [0, cap]` at full ownership (`α = 1`) and otherwise must choose the cap. There is
 no monitoring and the founder's welfare is `vF + B`, because the price of the sold shares
 offsets the change in dividends. -/
-theorem founderSuccessionOutcome_none_iff (hvF : 0 < vF) (hvM : 0 < vM) (hk : 0 < k)
+theorem founderSuccessionOutcome_none_iff (hvM : 0 < vM) (hk : 0 < k)
     (hrev : vF < vM - c) (hcost : vM / k + c / vM < 1)
     (hcap : cap ∈ Icc 0 1) (hα : α ∈ Icc 0 1) :
     FounderSuccessionOutcome vF vM B c k cap none α φ m V ↔
@@ -95,27 +96,27 @@ theorem founderSuccessionOutcome_none_iff (hvF : 0 < vF) (hvM : 0 < vM) (hk : 0 
     · rintro (rfl | h) hlt
       · exact (lt_irrefl _ hlt).elim
       · exact h
-  simp [FounderSuccessionOutcome, hvF, hvM, hk, hrev, hcost, hcap, hα, hpay, hchoice]
+  simp [FounderSuccessionOutcome, hvM, hk, hrev, hcost, hcap, hα, hpay, hchoice]
 
-/-- **Feasible professional outcomes.** Assume `vF, vM, k > 0`, `vF < vM - c`,
-`vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. At any real wage rate `w`,
-a professional outcome is feasible exactly when `φ = cap`, `m = min cap (α * vM / k)`,
+/-- **Feasible professional outcomes.** Assume `vM, k > 0`, `vF < vM - c`,
+`vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. A professional outcome is
+feasible exactly when `0 ≤ w`, `φ = cap`, `m = min cap (α * vM / k)`,
 `c ≤ (w + cap - m) * vM`, and `V = (1 - w - cap + m) * vM - k * m ^ 2 / 2`. -/
-theorem founderSuccessionOutcome_some_iff (hvF : 0 < vF) (hvM : 0 < vM) (hk : 0 < k)
+theorem founderSuccessionOutcome_some_iff (hvM : 0 < vM) (hk : 0 < k)
     (hrev : vF < vM - c) (hcost : vM / k + c / vM < 1)
     (hcap : cap ∈ Icc 0 1) (hα : α ∈ Icc 0 1) :
     FounderSuccessionOutcome vF vM B c k cap (some w) α φ m V ↔
-      φ = cap ∧ m = min cap (α * vM / k) ∧ c ≤ (w + cap - m) * vM ∧
+      0 ≤ w ∧ φ = cap ∧ m = min cap (α * vM / k) ∧ c ≤ (w + cap - m) * vM ∧
         V = (1 - w - cap + m) * vM - k * m ^ 2 / 2 := by
   have hpay (x : ℝ) :
       α * (1 - w - x + m) * vM + (1 - α) * (1 - w - x + m) * vM =
         (1 - w - x + m) * vM := by ring
-  simp only [FounderSuccessionOutcome, hvF, hvM, hk, hrev, hcost, hcap, hα, true_and, hpay]
+  simp only [FounderSuccessionOutcome, hvM, hk, hrev, hcost, hcap, hα, true_and, hpay]
   constructor
-  · rintro ⟨_, rfl, hm, hc, hV⟩
-    exact ⟨rfl, hm, hc, hV⟩
-  · rintro ⟨rfl, hm, hc, hV⟩
-    exact ⟨⟨hcap.1, le_rfl⟩, rfl, hm, hc, hV⟩
+  · rintro ⟨_, hw, rfl, hm, hc, hV⟩
+    exact ⟨hw, rfl, hm, hc, hV⟩
+  · rintro ⟨hw, rfl, hm, hc, hV⟩
+    exact ⟨⟨hcap.1, le_rfl⟩, hw, rfl, hm, hc, hV⟩
 
 /-- **Optimal date-2 monitoring.** In a feasible professional outcome, `m` maximizes
 `α * (1 - w - cap + min t cap) * vM - k * t ^ 2 / 2` over `t ∈ [0, 1]`, and `m ∈ [0, cap]`.
@@ -126,9 +127,9 @@ theorem FounderSuccessionOutcome.isMaxOn_monitoring
     IsMaxOn (fun t : ℝ ↦ α * (1 - w - cap + min t cap) * vM - k * t ^ 2 / 2)
       (Icc 0 1) m ∧ m ∈ Icc 0 cap := by
   have hparams := h
-  obtain ⟨hvF, hvM, hk, hrev, hcost, hcap, hα, _, _⟩ := hparams
-  obtain ⟨_, hm, _, _⟩ :=
-    (founderSuccessionOutcome_some_iff hvF hvM hk hrev hcost hcap hα).mp h
+  obtain ⟨hvM, hk, hrev, hcost, hcap, hα, _, _⟩ := hparams
+  obtain ⟨_, _, hm, _, _⟩ :=
+    (founderSuccessionOutcome_some_iff hvM hk hrev hcost hcap hα).mp h
   let center := α * vM / k
   have hm' : m = min cap center := hm
   have hm_cap : m ≤ cap := hm'.trans_le (min_le_left _ _)
