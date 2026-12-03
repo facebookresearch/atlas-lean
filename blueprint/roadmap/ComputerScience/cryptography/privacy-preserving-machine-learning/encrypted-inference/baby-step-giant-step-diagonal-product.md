@@ -1,4 +1,4 @@
-# Baby-step giant-step evaluation of a one-dimensional linear map in HElib
+# Baby-step giant-step evaluation of a one-dimensional linear map
 
 Let $R$ be a ring, $\rho$ a ring automorphism of $R$, $D \in \mathbb N$, $g = \lceil \sqrt D\,\rceil$ and $h = \lceil D/g \rceil$ (with $g = h = 0$ when $D = 0$), let $\kappa(0), \dots, \kappa(D-1) \in R$, and put $\kappa(i) = 0$ for $D \le i < gh$. Then for every $v \in R$
 
@@ -22,7 +22,7 @@ In a good dimension, where $\rho=\theta=\theta_{g_s}$, the source's Algorithm 1 
 
 ## Expansion
 
-Split the index as $i=j+gk$ with $j<g$ and $k<h$, which covers $[0,gh)\supseteq[0,D)$, and factor $\rho^{gk}$ out of each group: $\kappa(j+gk)\rho^{j+gk}(v)=\rho^{gk}\big(\kappa'(j+gk)\rho^j(v)\big)$ because $\rho$ is a ring automorphism in every dimension; the padded terms with $D\le j+gk<gh$ are zero. The [diagonal method](diagonal-matrix-vector-product.md) is the corresponding decomposition for a full cyclic rotation of all slots.
+Split the index as $i=j+gk$ with $j<g$ and $k<h$, which covers $[0,gh)\supseteq[0,D)$, and factor $\rho^{gk}$ out of each group: $\kappa(j+gk)\rho^{j+gk}(v)=\rho^{gk}\big(\kappa'(j+gk)\rho^j(v)\big)$ because $\rho$ is a ring automorphism; the padded terms with $D\le j+gk<gh$ are zero. The [diagonal method](diagonal-matrix-vector-product.md) is the corresponding decomposition for a full cyclic rotation of all slots.
 
 ## Sources
 
