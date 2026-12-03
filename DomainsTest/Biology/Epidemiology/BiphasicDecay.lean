@@ -54,6 +54,25 @@ example : apparent .labile ⟨3, 1, 0, 1, 3, 2 / 3, 1⟩ = ⟨3, 2, 1 / 2, 2, 1�
     ApparentParams.mk.injEq]
   norm_num
 
+/-- The apparent rates are `a = (S + √D) / 2` and `b = (S - √D) / 2` with
+`S = θ₁ + θ₂ + δ₁ + δ₂` and `D = (θ₁ + δ₁ - θ₂ - δ₂) ^ 2 + 4 δ₁ δ₂`, for every parameter set. -/
+example (Y : Observation) (p : Params) :
+    (apparent Y p).a = (p.θ₁ + p.θ₂ + p.δ₁ + p.δ₂ +
+      √((p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂) ^ 2 + 4 * p.δ₁ * p.δ₂)) / 2 ∧
+    (apparent Y p).b = (p.θ₁ + p.θ₂ + p.δ₁ + p.δ₂ -
+      √((p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂) ^ 2 + 4 * p.δ₁ * p.δ₂)) / 2 := by
+  have hD : (systemMatrix p).trace ^ 2 - 4 * (systemMatrix p).det =
+      (p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂) ^ 2 + 4 * p.δ₁ * p.δ₂ := by
+    simp only [systemMatrix, Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
+    ring
+  have htr : (systemMatrix p).trace = -(p.θ₁ + p.θ₂ + p.δ₁ + p.δ₂) := by
+    simp only [systemMatrix, Matrix.trace_fin_two_of]
+    ring
+  simp only [apparent, fastRate, slowRate,
+    MathlibExt.Biology.Dynamics.TuringBranches.leadingEigenvalue]
+  rw [hD, htr]
+  constructor <;> ring
+
 /-- The source's expression `(δ₂ / ρ + θ₂ - a) / (b - a)` for `c` when `E₁` is observed
 (Eq. (9) of Brouwer et al.) is the `c` of `apparent`, for every parameter set. -/
 example (p : Params) :

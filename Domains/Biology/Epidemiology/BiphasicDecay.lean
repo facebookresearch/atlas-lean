@@ -44,17 +44,16 @@ measured input `υ = η u`. Population heterogeneity (`δ₁ = δ₂ = 0`, `E` o
 
 For inputs continuous on `t ≥ 0` the model has a unique solution there. Assume the standing
 conditions `θ₁, θ₂ > 0`, `δ₁, δ₂ ≥ 0`, `ω > 0` and `0 < ρ ≤ 1`, that the system matrix has
-distinct eigenvalues `-a < -b`, and that `θ₁ ≠ θ₂` if `E` is observed, `δ₂ ≠ 0` if `E₁` is, with
-`0 < η ≤ 1` if `E₁` is observed with an input that is not zero on `t ≥ 0`. Then every observed
-curve has the biphasic form
+distinct eigenvalues `-a < -b`, and that `θ₁ ≠ θ₂` if `E` is observed, `δ₂ ≠ 0` and `0 < η ≤ 1`
+if `E₁` is. Then every observed curve has the biphasic form
 `d (c e^{-a t} + (1 - c) e^{-b t}) + ∫₀ᵗ (h e^{-a (t - s)} + (1 - h) e^{-b (t - s)}) υ(s) ds`
-on `t ≥ 0`, and these apparent parameters `(a, b, c, d, h)` carry exactly the information in the
-curves: equal apparent parameters give equal curves (under the same measured input); two
-parameter sets with `c, c' ∉ {0, 1}` and equal unforced curves have equal `(a, b, c, d)`, and with
-these equal, equal forced curves under a measured input that is not zero on `t ≥ 0` give equal
-`h`; every parameter set shares its apparent parameters with infinitely many others; and every
-measurement of `E` with `0 ≤ η ≤ 1` is also a measurement of `E₁`, with other parameters and the
-same measured input.
+on `t ≥ 0` (without input, for any `η`), and these apparent parameters `(a, b, c, d, h)` carry
+exactly the information in the curves: equal apparent parameters give equal curves under the
+same measured input; two parameter sets with `c, c' ∉ {0, 1}` and equal unforced curves have
+equal `(a, b, c, d)`, and with these equal, equal forced curves under a measured input that is
+not zero on `t ≥ 0` give equal `h`; every parameter set shares its apparent parameters with
+infinitely many others; and every measurement of `E` with `0 ≤ η ≤ 1` is also a measurement of
+`E₁`, with other parameters and the same measured input.
 
 ## Main definitions and results
 
@@ -209,8 +208,8 @@ def initialAmount : Observation → Params → ℝ
 observation `Y` (`total`: the total population `E = E₁ + E₂`; `labile`: the labile population
 `E₁`) and parameters `p`, the apparent parameters `(a, b, c, d, h)` with
 `a = λ - tr M` and `b = -λ`, where `M` is the system matrix with rows `(-(θ₁ + δ₁), δ₂)` and
-`(δ₁, -(θ₂ + δ₂))` and `λ = (tr M + √(tr M ^ 2 - 4 det M)) / 2` is its `leadingEigenvalue`, so
-that `a = (S + √D) / 2` and `b = (S - √D) / 2` with `S = θ₁ + θ₂ + δ₁ + δ₂` and
+`(δ₁, -(θ₂ + δ₂))` and `λ = (tr M + √(tr M ^ 2 - 4 det M)) / 2` is its `leadingEigenvalue`, that
+is, `a = (S + √D) / 2` and `b = (S - √D) / 2` with `S = θ₁ + θ₂ + δ₁ + δ₂` and
 `D = (θ₁ + δ₁ - θ₂ - δ₂) ^ 2 + 4 δ₁ δ₂`; `c = (k - b) / (a - b)` and `h = (k' - b) / (a - b)`, where
 `k = ρ θ₁ + (1 - ρ) θ₂` and `k' = η θ₁ + (1 - η) θ₂` for `E`, and `k = θ₁ + δ₁ + δ₂ (1 - 1 / ρ)`
 and `k' = θ₁ + δ₁ + δ₂ (1 - 1 / η)` for `E₁`; and `d = ω` for `E`, `d = ρ ω` for `E₁`. Lean's
