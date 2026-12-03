@@ -377,7 +377,7 @@ private abbrev R9 := ZMod 9
 private def reduction : R9 →+* ZMod 3 :=
   ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3)
 
-private def ternaryModule : Module R9 (ZMod 3) :=
+@[instance_reducible] private def ternaryModule : Module R9 (ZMod 3) :=
   Module.compHom (ZMod 3) reduction
 
 attribute [local instance] ternaryModule
@@ -726,7 +726,7 @@ private theorem boundary_ne_zero : ((3 : R9) ⊗ₜ[R9] (1 : R9)) ≠ 0 := by
   intro hz
   have h := congrArg (TensorProduct.rid R9 R9) hz
   have h3 : (3 : R9) = 0 := by
-    simpa only [TensorProduct.rid_tmul, smul_eq_mul, mul_one, map_zero] using h
+    simpa only [TensorProduct.rid_tmul, smul_eq_mul, one_mul, map_zero] using h
   exact (by decide : (3 : R9) ≠ 0) h3
 
 private theorem connecting_detection : targetDetector.hom (δ.hom quotientClass) = 1 :=
@@ -734,8 +734,12 @@ private theorem connecting_detection : targetDetector.hom (δ.hom quotientClass)
 
 private theorem negative_connecting_detection :
     targetDetector.hom (-(δ.hom quotientClass)) = 2 := by
-  rw [map_neg, connecting_detection]
-  exact (by decide : -(1 : ZMod 3) = 2)
+  let d₀ : ternaryComplex.homology 1 ⟶ ternaryComplex.homology 0 := δ
+  let x₀ : ternaryComplex.homology 0 := d₀.hom quotientClass
+  change targetDetector.hom (-x₀) = 2
+  have hx : targetDetector.hom x₀ = 1 := connecting_detection
+  exact (targetDetector.hom.map_neg x₀).trans
+    ((congrArg Neg.neg hx).trans (by decide : -(1 : ZMod 3) = 2))
 
 private theorem quotientClass_ne_zero : quotientClass ≠ 0 := by
   intro hz
