@@ -39,7 +39,7 @@ variable [HasMulticoequalizer D.diagram]
 `D : GlueData (Cᵒᵖ ⥤ Type (max u w))` and the selected
 `[HasMulticoequalizer D.diagram]`, every chart map `D.ι i : D.U i ⟶ D.glued`
 is monic. The site-object, site-arrow and extra value universes are independent. -/
-instance presheaf_ι_mono (i : D.J) : Mono (D.ι i) := by
+theorem presheaf_ι_mono (i : D.J) : Mono (D.ι i) := by
   let : ∀ X, Mono ((D.ι i).app X) := fun X ↦ by
     let F := (evaluation Cᵒᵖ (Type (max u w))).obj X
     let e := D.gluedIso F

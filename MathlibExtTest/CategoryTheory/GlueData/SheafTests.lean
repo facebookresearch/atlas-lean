@@ -11,7 +11,9 @@ import Mathlib.CategoryTheory.Category.ULift
 import Mathlib.CategoryTheory.Discrete.Basic
 import Mathlib.CategoryTheory.Sites.Limits
 import MathlibExt.CategoryTheory.GlueData.Basic
+import MathlibExt.CategoryTheory.GlueData.Sheaf
 import MathlibExt.CategoryTheory.GlueData.SheafCover
+import MathlibExt.CategoryTheory.Sites.EffectiveEpiFamily
 import MathlibExtTest.CategoryTheory.GlueData.Examples
 
 /-!
@@ -60,7 +62,7 @@ example : D.ι right ≫ (D.sheafGluedIso J).inv =
         ((D.mapGlueData (sheafToPresheaf J (Type 1))).ι right) :=
   D.ι_sheafGluedIso_inv J right
 
-example : EffectiveEpiFamily D.U D.ι := D.sheaf_ι_effectiveEpiFamily.{0} J
+example : EffectiveEpiFamily D.U D.ι := D.sheaf_ι_effectiveEpiFamily J
 
 example : Sieve.ofArrows D.U D.ι ∈ Sheaf.canonicalTopology (Sheaf J (Type 1)) D.glued :=
   D.sheaf_ι_canonicalCover.{0} J
@@ -72,7 +74,7 @@ private def raisedP : ∀ i, raisedU i ⟶ D.glued := fun i ↦ D.ι i.down
 
 private theorem raised_effective : EffectiveEpiFamily raisedU raisedP :=
   EffectiveEpiFamily.reindex raisedU raisedP Equiv.ulift.symm
-    (D.sheaf_ι_effectiveEpiFamily.{0} J)
+    (D.sheaf_ι_effectiveEpiFamily J)
 
 -- These are the original overlap objects and transition maps, not newly chosen pullbacks.
 example : EffectiveEpiFamily
@@ -136,10 +138,10 @@ example : (D.sheafGluedIso J).inv ≫ (D.sheafGluedIso J).hom = 𝟙 _ :=
 
 example (W : Sheaf J (Type 1)) (f g : D.glued ⟶ W)
     (h : ∀ i, D.ι i ≫ f = D.ι i ≫ g) : f = g := by
-  let _ : EffectiveEpiFamily D.U D.ι := D.sheaf_ι_effectiveEpiFamily.{0} J
+  let _ : EffectiveEpiFamily D.U D.ι := D.sheaf_ι_effectiveEpiFamily J
   exact EffectiveEpiFamily.hom_ext D.U D.ι f g h
 
-example : EffectiveEpiFamily E.U E.ι := E.sheaf_ι_effectiveEpiFamily.{0} J
+example : EffectiveEpiFamily E.U E.ι := E.sheaf_ι_effectiveEpiFamily J
 
 example : Sieve.ofArrows E.U E.ι ∈ Sheaf.canonicalTopology (Sheaf J (Type 1)) E.glued :=
   E.sheaf_ι_canonicalCover.{0} J

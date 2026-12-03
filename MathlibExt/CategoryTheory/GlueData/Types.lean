@@ -156,7 +156,7 @@ theorem ι_typesGluedQuotientIso_hom (i : D.J) :
 /-- For `D : GlueData (Type w)`, the selected `[HasMulticoequalizer D.diagram]` and
 `i : D.J`, `D.typesQuotientChart i ≫ D.typesGluedQuotientIso.inv = D.ι i`. -/
 @[reassoc (attr := simp)]
-theorem typesQuotientChart_gluedIso_inv (i : D.J) :
+theorem typesQuotientChart_typesGluedQuotientIso_inv (i : D.J) :
     D.typesQuotientChart i ≫ D.typesGluedQuotientIso.inv = D.ι i := by
   rw [Iso.comp_inv_eq]
   exact (D.ι_typesGluedQuotientIso_hom i).symm

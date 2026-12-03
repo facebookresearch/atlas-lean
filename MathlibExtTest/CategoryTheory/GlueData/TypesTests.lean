@@ -89,7 +89,7 @@ example : D.typesGluedQuotientIso.inv
     (Quotient.mk D.typesSetoid ⟨right, ULift.up (1 : Fin 2)⟩) =
       D.ι right (ULift.up (1 : Fin 2)) := by
   exact congrArg (fun f : D.U right ⟶ D.glued ↦ f (ULift.up (1 : Fin 2)))
-    (D.typesQuotientChart_gluedIso_inv right)
+    (D.typesQuotientChart_typesGluedQuotientIso_inv right)
 
 example (x : D.glued) :
     D.typesGluedQuotientIso.inv (D.typesGluedQuotientIso.hom x) = x :=

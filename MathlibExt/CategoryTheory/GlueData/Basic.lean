@@ -19,13 +19,16 @@ module
 
 public import Mathlib.CategoryTheory.GlueData
 
+import MathlibExt.CategoryTheory.Limits.Shapes.Multicoequalizer
+
 /-!
 # Transition and colimit maps of ordinary gluing data
 
-For a category `C` and `D : GlueData C`, the triple-transition equations retain the monic
-maps, diagonal isomorphisms, overlap pullbacks and cocycle laws of `D`. The coproduct chart
-map is epic when the particular chart coproduct and gluing multicoequalizer exist; no
-coproduct of overlaps or category-wide colimit hypothesis is imposed.
+For `D : GlueData C`, writing `fst` and `snd` for the appropriate supplied pullback legs,
+the triple-transition equations are `t' j i k ≫ fst ≫ f i k = fst ≫ t j i ≫ f i j` and
+`t' j i k ≫ fst ≫ t i k ≫ f k i = snd ≫ t j k ≫ f k j`. The coproduct chart map is epic
+when its particular coproduct and gluing multicoequalizer exist; this is a specialization of
+the result for arbitrary multispan indices, with no coproduct of overlaps required.
 -/
 
 @[expose] public section
@@ -70,16 +73,9 @@ variable [HasMulticoequalizer D.diagram] [HasCoproduct D.U]
 `Sigma.desc D.ι : ∐ D.U ⟶ D.glued` is epic. No coproduct of overlaps,
 category-wide colimits or nonempty index type is required. -/
 instance epi_sigmaDesc_ι : Epi (Sigma.desc D.ι) := by
-  constructor
-  intro X f g h
-  apply Multicoequalizer.hom_ext D.diagram f g
-  intro i
-  have hi := congrArg (fun k ↦ Sigma.ι D.U i ≫ k) h
-  have hs : Sigma.ι D.U i ≫ Sigma.desc D.ι = D.ι i := Sigma.ι_comp_desc D.ι i
-  have hf : Sigma.ι D.U i ≫ (Sigma.desc D.ι ≫ f) = D.ι i ≫ f :=
-    (Category.assoc _ _ _).symm.trans (congrArg (fun k ↦ k ≫ f) hs)
-  have hg : Sigma.ι D.U i ≫ (Sigma.desc D.ι ≫ g) = D.ι i ≫ g :=
-    (Category.assoc _ _ _).symm.trans (congrArg (fun k ↦ k ≫ g) hs)
-  exact hf.symm.trans (hi.trans hg)
+  let : HasCoproduct D.diagram.right := by
+    change HasCoproduct D.U
+    infer_instance
+  exact inferInstanceAs (Epi (Sigma.desc (Multicoequalizer.π D.diagram)))
 
 end CategoryTheory.GlueData
