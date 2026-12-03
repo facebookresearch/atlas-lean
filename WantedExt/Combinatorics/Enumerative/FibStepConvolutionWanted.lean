@@ -62,6 +62,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumTribTetraPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
 
 set_option autoImplicit false
 
@@ -211,25 +212,6 @@ theorem_wanted compProdSum_pell_fib_trib (n : ℕ) :
         fibStep 3 (n + 3) -
         ∑ j ∈ Finset.range (n + 1),
           (MetaMathlibExt.pellNumber j : ℤ) * fibStep 3 (n - j)
-
-/-- **Closed form for the Pell–Fibonacci–tribonacci triple convolution.** Write $\mathcal{P}_n$
-for the Pell numbers, $F_n$ for the Fibonacci numbers and $T_n$ for the tribonacci numbers (the
-Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and $m = 3$). For every integer $n \ge 0$,
-$2 \sum \mathcal{P}_{k_1} F_{k_2} T_{k_3} = \mathcal{P}_{n+1} - T_{n+3} - T_{n+2} + 2F_{n+2}$,
-where the sum runs over all triples $(k_1, k_2, k_3)$ of nonnegative integers with
-$k_1 + k_2 + k_3 = n$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 23. -/
-theorem_wanted two_mul_compProdSum_pell_fib_trib (n : ℕ) :
-    2 * compProdSum
-        (fun i k => ![fun t => (MetaMathlibExt.pellNumber t : ℤ),
-          fibStep 2, fibStep 3] i k) n =
-      (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
-        fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2)
 
 /-- **Triple convolution of two consecutive Fibonacci step sequences with a third.** Write
 $F^{(s)}_k$ for the Fibonacci $s$-step numbers, and write $\sum_{K(3,N)}$ for a sum over all
