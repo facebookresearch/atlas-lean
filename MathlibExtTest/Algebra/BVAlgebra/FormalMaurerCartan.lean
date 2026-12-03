@@ -46,6 +46,12 @@ example [Invertible (2 : R)] [Invertible (3 : R)]
   have h2 := hMC 2
   simpa [DGBVAlgebra.obstruction, Nat.antidiagonal_succ, h0, h1] using h2
 
+/-! With `φ₀ = 0`, the obstruction of order `3` is `[φ₁, φ₂] + [φ₂, φ₁]`, for any sequence. -/
+
+example {φ : ℕ → A} (h0 : φ 0 = 0) :
+    G.obstruction φ 3 = G.bracket (φ 1) (φ 2) + G.bracket (φ 2) (φ 1) := by
+  simp [DGBVAlgebra.obstruction, Nat.antidiagonal_succ, h0]
+
 /-! The obstruction of a `Δ`-closed sequence of degree `2` is `Δ`-exact. -/
 
 example {φ : ℕ → A} (hφ : ∀ i, φ i ∈ 𝒜 2) (hΔ : ∀ i, G.delta (φ i) = 0) (k : ℕ) :
