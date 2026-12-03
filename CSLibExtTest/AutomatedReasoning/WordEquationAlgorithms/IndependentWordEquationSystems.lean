@@ -160,6 +160,33 @@ private theorem single_solves (e : Equation Unit) (σ : Unit → List Bool) :
     · simp [h]
     · rw [h]
 
+-- One unknown admits two possible restrictions: no equations, or one that forces erasure.
+example : HasCompactness Bool Unit := by
+  classical
+  intro S
+  by_cases h : ∃ e ∈ S, e.lhs.length ≠ e.rhs.length
+  · obtain ⟨e, he, hlen⟩ := h
+    refine ⟨{e}, ?_, ?_⟩
+    · intro d hd
+      have hd' : d = e := by simpa using hd
+      exact hd' ▸ he
+    · intro σ
+      constructor
+      · intro hs d hd
+        have hd' : d = e := by simpa using hd
+        exact hd' ▸ hs e he
+      · intro hs d _
+        have herase := ((single_solves e σ).1 (hs e (by simp))).resolve_right hlen
+        exact (single_solves d σ).2 (Or.inl herase)
+  · refine ⟨∅, by simp, ?_⟩
+    intro σ
+    constructor
+    · intro _ d hd
+      simp at hd
+    · intro _ d hd
+      apply (single_solves d σ).2
+      exact Or.inr (by by_contra hlen; exact h ⟨d, hd, hlen⟩)
+
 private theorem no_two_drops (e d : Equation Unit) (σ τ : Unit → List Bool)
     (hσ : ¬ e.SatisfiedBy σ) (hτ : ¬ d.SatisfiedBy τ) (hd : d.SatisfiedBy σ) : False := by
   rw [single_solves, not_or] at hσ hτ
