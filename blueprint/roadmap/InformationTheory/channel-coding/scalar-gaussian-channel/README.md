@@ -1,6 +1,7 @@
 # Scalar Gaussian channel
 
 - [Capacity of the scalar additive Gaussian noise channel](capacity-of-the-scalar-additive-gaussian-noise-channel.md)
+- [Mutual information of the Gaussian channel as a difference of entropies](awgn-mutual-information-as-entropy-difference.md)
 - [Awgn Kernel](awgn-kernel.md)
 - [Input Feasible](input-feasible.md)
 - [Channel Joint](channel-joint.md)

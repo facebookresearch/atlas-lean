@@ -12,3 +12,4 @@ Arithmetic of polynomials in one indeterminate: coefficients and monomials, degr
 - [Irreducibility from a cycle on all but one root](irreducible-of-cycle-on-other-roots.md)
 - [Laurent polynomials over a unique factorization domain](unique-factorization-monoid.md)
 - [Resultants, linear factors and polynomial ideals](resultants-linear-factors-and-polynomial-ideals/README.md)
+- [Reflection-invariant polynomials](expand-contract-of-comp-neg-x-eq.md)
