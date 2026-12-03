@@ -1,14 +1,14 @@
 # Strong normalization of System T
 
-Every well-typed term of Gödel's System T is strongly normalizing, by Tait's reducibility method. Consequently, since closed normal terms of type $\mathrm{nat}$ are numerals, every closed term of type $\mathrm{nat} \to \mathrm{nat}$ defines a total computable function on the natural numbers.
+Every [term](system-t-syntax-and-substitution/tm.md) of [Gödel's System T](godel-s-system-t.md), of any type and in any context, is strongly normalizing under [full reduction](system-t-full-reduction/step.md): there is no infinite sequence of reduction steps starting from it.
 
-## Depends on
+## Remarks
 
-- [Gödel's System T](godel-s-system-t.md)
+Girard, Lafont and Taylor (Chapters 6 and 7, Section 7.2) prove it for well-typed terms by Tait's reducibility method. Consequently, since closed normal terms of type $\mathrm{nat}$ are numerals, every closed term of type $\mathrm{nat} \to \mathrm{nat}$ defines a total computable function on the natural numbers.
 
-## Proof depends on
+## Informally uses
 
-- [Reducibility for System T](reducibility-for-system-t.md)
+- [Reducibility for System T](reducibility-for-system-t.md): the method of the source's proof.
 
 ## Sources
 
