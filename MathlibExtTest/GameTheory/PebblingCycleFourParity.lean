@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.PebblingCycleFourParity
+import Mathlib.Tactic.FinCases
 
 /-! Boundary cases and response moves for parity on the four-cycle. -/
 
@@ -80,3 +81,44 @@ example : ¬ IsP (pebblingGame cycle 1) ![0, 0, 1, 2] ∧
   ⟨pebbling_cycleFour_isN_of_modFourAABC _ (by unfold C4ModFourAABC; decide),
     (mem_pebblingMoves _ _ _ _).2 ⟨3, 0, by decide, by decide, by decide⟩,
     pebbling_cycleFour_isP_of_modFourABABHat _ (by unfold C4ModFourABABHat; decide)⟩
+
+-- A family of winning moves: leave a single pile of size 12k+1, an AAAB P-position.
+example (k : ℕ) : ¬ IsP (pebblingGame cycle 1) ![2, 12 * k, 0, 0] := by
+  intro hp
+  let q : Fin 4 → ℕ := ![0, 12 * k + 1, 0, 0]
+  apply (isP_iff _ _).1 hp q
+  · apply (mem_pebblingMoves _ _ _ _).2
+    refine ⟨0, 1, by decide, by change 2 ≤ 2; decide, ?_⟩
+    funext i
+    fin_cases i <;> rfl
+  · apply pebbling_cycleFour_isP_of_modFourABACHat
+    · refine Or.inr (Or.inr ⟨2, ?_, ?_, ?_⟩) <;> simp [q, Nat.ModEq]; omega
+    · exact ⟨0, by rfl, by change (12 * k + 1) % 4 = (0 + 1) % 4; omega⟩
+
+-- An AABC position with the exceptional (2,1) source pair: the receiver can echo the move.
+example : IsP (pebblingGame cycle 1) ![2, 4, 1, 0] ∧
+    ![0, 5, 1, 0] ∈ pebblingMoves cycle 1 ![2, 4, 1, 0] ∧
+    ![1, 3, 1, 0] ∈ pebblingMoves cycle 1 ![0, 5, 1, 0] ∧
+    IsP (pebblingGame cycle 1) ![1, 3, 1, 0] :=
+  ⟨pebbling_cycleFour_isP_of_modFourABACHat _ (Or.inr (Or.inl (by unfold C4PatternAABC; decide)))
+      (by unfold C4ModFourABACHat; decide),
+    (mem_pebblingMoves _ _ _ _).2 ⟨0, 1, by decide, by decide, by decide⟩,
+    (mem_pebblingMoves _ _ _ _).2 ⟨1, 0, by decide, by decide, by decide⟩,
+    pebbling_cycleFour_isP_of_modFourABACHat _ (Or.inl (by unfold C4PatternABAB; decide))
+      (by unfold C4ModFourABACHat; decide)⟩
+
+-- With the (3,0) pair and an empty receiver, the other neighbor supplies the reply instead.
+example : ![1, 1, 0, 4] ∈ pebblingMoves cycle 1 ![3, 0, 0, 4] ∧
+    ![1, 1, 1, 2] ∈ pebblingMoves cycle 1 ![1, 1, 0, 4] ∧
+    IsP (pebblingGame cycle 1) ![1, 1, 1, 2] :=
+  ⟨(mem_pebblingMoves _ _ _ _).2 ⟨0, 1, by decide, by decide, by decide⟩,
+    (mem_pebblingMoves _ _ _ _).2 ⟨3, 2, by decide, by decide, by decide⟩,
+    pebbling_cycleFour_isP_of_modFourABACHat _ (Or.inr (Or.inr (by unfold C4PatternAAAB; decide)))
+      (by unfold C4ModFourABACHat; decide)⟩
+
+-- ABAC modulo four alone is not enough: a legal move from (2,0,1,0) ends play.
+example : C4ModFourABACHat ![2, 0, 1, 0] ∧ ¬ IsP (pebblingGame cycle 1) ![2, 0, 1, 0] := by
+  refine ⟨by unfold C4ModFourABACHat; decide, fun hp => ?_⟩
+  apply (isP_iff _ _).1 hp ![0, 1, 1, 0]
+  · exact (mem_pebblingMoves _ _ _ _).2 ⟨0, 1, by decide, by decide, by decide⟩
+  · exact pebblingGame_isP_of_forall_le _ _ _ (by decide)
