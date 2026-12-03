@@ -113,7 +113,8 @@ theorem isTorsor_toAction (T : SheafTorsor M) : IsTorsor J (groupSheaf M) T.toAc
     exact NatIso.isIso_of_isIso_app _
 
 /-- An `M`-torsor from a torsor under `groupSheaf M` in the sense of
-`MathlibExt.CategoryTheory.SheafTorsorGroupoids`, with `m` acting as `Multiplicative.ofAdd m`. -/
+`MathlibExt.CategoryTheory.SheafTorsorGroupoids`, with `m` acting as `Multiplicative.ofAdd m`,
+when sheaves of sets on the site admit sheafification. -/
 def ofAction [HasSheafify J (Type w)]
     (X : MathlibExt.CategoryTheory.SheafTorsorGroupoids.Action J (groupSheaf M))
     (hX : IsTorsor J (groupSheaf M) X) : SheafTorsor M where
@@ -140,19 +141,22 @@ def ofAction [HasSheafify J (Type w)]
     rintro V g ⟨t, -⟩
     exact ⟨t⟩
 
-/-- Going from an `M`-torsor to an action and back gives the torsor back. -/
+/-- Going from an `M`-torsor to an action and back gives the torsor back, when sheaves of sets on
+the site admit sheafification. -/
 @[simp]
 lemma ofAction_toAction [HasSheafify J (Type w)] (T : SheafTorsor M) :
     ofAction T.toAction T.isTorsor_toAction = T := rfl
 
-/-- Going from a torsor under `groupSheaf M` to an `M`-torsor and back gives the action back. -/
+/-- Going from a torsor under `groupSheaf M` to an `M`-torsor and back gives the action back, when
+sheaves of sets on the site admit sheafification. -/
 @[simp]
 lemma toAction_ofAction [HasSheafify J (Type w)]
     (X : MathlibExt.CategoryTheory.SheafTorsorGroupoids.Action J (groupSheaf M))
     (hX : IsTorsor J (groupSheaf M) X) : (ofAction X hX).toAction = X := rfl
 
 /-- `M`-torsors are the objects of the torsor groupoid
-`MathlibExt.CategoryTheory.SheafTorsorGroupoids.TorsorGroupoid J (groupSheaf M)`. -/
+`MathlibExt.CategoryTheory.SheafTorsorGroupoids.TorsorGroupoid J (groupSheaf M)`, when sheaves of
+sets on the site admit sheafification. -/
 def equivTorsorGroupoid [HasSheafify J (Type w)] :
     SheafTorsor M ≃ TorsorGroupoid J (groupSheaf M) where
   toFun T := ⟨⟨T.toAction, T.isTorsor_toAction⟩⟩
@@ -160,7 +164,9 @@ def equivTorsorGroupoid [HasSheafify J (Type w)] :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The functor from `M`-torsors to actions of `groupSheaf M`. -/
+/-- The functor from `M`-torsors to actions of `groupSheaf M`: it sends an `M`-torsor `T` to
+`T.toAction`, and a morphism `f` of `M`-torsors to the action morphism with the same underlying
+morphism of sheaves `f.hom`. -/
 def toActionFunctor :
     SheafTorsor M ⥤ MathlibExt.CategoryTheory.SheafTorsorGroupoids.Action J (groupSheaf M) where
   obj T := T.toAction
