@@ -25,9 +25,10 @@ the same vertex have distinct lengths.
 
 ## Main result
 
-* `pseudoTree_dummy_structure_and_size`: the dummy-node structure, the number of path nodes, the
-  bound of $n^2 k$ nodes and graphs attaining that order for each fixed $k \ge 2$, and the case
-  $k = 1$.
+* `pseudoTree_dummy_structure_and_size`: under these assumptions, the dummy-node structure; exactly
+  $(n-1)k$ path nodes when every vertex other than the source has at least $k$ simple paths from
+  it; at most $n^2 k$ nodes for $k \ge 1$, and graphs attaining that order for each fixed
+  $k \ge 2$; and the case $k = 1$.
 
 ## References
 
