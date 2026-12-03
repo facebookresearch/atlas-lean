@@ -69,9 +69,9 @@ The correctness proof keeps an invariant of the scan: after the first `j` text c
 `{-1, 0, 1}` (Lemma 1). They give bit `i` of `Xh` as `Eq(i)` or the horizontal delta `-1` above
 the cell; by induction on `i`, the carry into bit `i` of `(Eq ∧ Pv) + Pv` (core's `BitVec.carry`)
 is exactly that delta `-1` (Myers 1999, Lemmas 2 and 3; Kärkkäinen, Lemmas 3.19 and 3.20), which
-yields Myers' formula for `Xh`. Only the bits below `m` matter: every operation of `step` computes them from the bits
-below `m` of its inputs, so the reductions modulo `2^m` leave them unchanged. The score is read
-at bit `m - 1`, the last row, which needs `m ≥ 1`.
+yields Myers' formula for `Xh`. Only the bits below `m` matter: every operation of `step` computes
+them from the bits below `m` of its inputs, so the reductions modulo `2^m` leave them unchanged.
+The score is read at bit `m - 1`, the last row, which needs `m ≥ 1`.
 
 ## References
 
