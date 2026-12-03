@@ -36,22 +36,22 @@ variable {n : ℕ}
 
 /-- **Scalar reachability.** Some nonempty product `N` of the generators satisfies
 `v N uᵀ = a`, treating `v` as the row and `u` as the column. -/
-def reachable (generators : List (Matrix (Fin n) (Fin n) ℤ))
+def Reachable (generators : List (Matrix (Fin n) (Fin n) ℤ))
     (v u : Fin n → ℤ) (a : ℤ) : Prop :=
   ∃ N ∈ Matrix.generatedSemigroup generators.get, dotProduct (Matrix.vecMul v N) u = a
 
 /-- The contraction can also be computed by applying the matrix to the column first. -/
 theorem reachable_iff_mulVec (generators : List (Matrix (Fin n) (Fin n) ℤ))
     (v u : Fin n → ℤ) (a : ℤ) :
-    reachable generators v u a ↔
+    Reachable generators v u a ↔
       ∃ N ∈ Matrix.generatedSemigroup generators.get, dotProduct v (Matrix.mulVec N u) = a := by
-  simp only [reachable, Matrix.dotProduct_mulVec]
+  simp only [Reachable, Matrix.dotProduct_mulVec]
 
 /-- A witness consists of a first factor and a possibly empty tail of generator indices.
 The fold multiplies the factors in their listed order. -/
 theorem reachable_iff_exists_fold (generators : List (Matrix (Fin n) (Fin n) ℤ))
     (v u : Fin n → ℤ) (a : ℤ) :
-    reachable generators v u a ↔ ∃ (i : Fin generators.length)
+    Reachable generators v u a ↔ ∃ (i : Fin generators.length)
       (is : List (Fin generators.length)),
       dotProduct (Matrix.vecMul v (is.foldl (fun P j ↦ P * generators.get j)
         (generators.get i))) u = a := by
@@ -65,19 +65,20 @@ theorem reachable_iff_exists_fold (generators : List (Matrix (Fin n) (Fin n) ℤ
 /-- A single listed matrix is an admissible product. -/
 theorem reachable_of_mem {generators : List (Matrix (Fin n) (Fin n) ℤ)}
     {N : Matrix (Fin n) (Fin n) ℤ} (hN : N ∈ generators) (v u : Fin n → ℤ) :
-    reachable generators v u (dotProduct (Matrix.vecMul v N) u) := by
+    Reachable generators v u (dotProduct (Matrix.vecMul v N) u) := by
   obtain ⟨i, rfl⟩ := List.get_of_mem hN
   exact (reachable_iff_exists_fold generators v u _).2 ⟨i, [], rfl⟩
 
 /-- The empty family cannot reach any scalar, even zero. -/
-@[simp] theorem not_reachable_nil (v u : Fin n → ℤ) (a : ℤ) : ¬reachable [] v u a := by
+@[simp] theorem not_reachable_nil (v u : Fin n → ℤ) (a : ℤ) : ¬Reachable [] v u a := by
   intro h
   obtain ⟨i, _, _⟩ := (reachable_iff_exists_fold [] v u a).1 h
   exact Fin.elim0 i
 
-/-- If the row vector vanishes, zero is reached exactly when at least one generator exists. -/
+/-- If the row vector vanishes, the scalar `a` is reached exactly when there is at least one
+listed generator and `a = 0`. -/
 theorem reachable_zero_left_iff (generators : List (Matrix (Fin n) (Fin n) ℤ))
-    (u : Fin n → ℤ) (a : ℤ) : reachable generators 0 u a ↔ generators ≠ [] ∧ a = 0 := by
+    (u : Fin n → ℤ) (a : ℤ) : Reachable generators 0 u a ↔ generators ≠ [] ∧ a = 0 := by
   constructor
   · rintro ⟨N, hN, h⟩
     exact ⟨fun he ↦ (not_reachable_nil 0 u a) (he ▸ ⟨N, hN, h⟩), by simpa using h.symm⟩
