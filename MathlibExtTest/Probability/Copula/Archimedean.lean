@@ -40,8 +40,6 @@ example {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
     archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v = u * v / (u + v - u * v) := by
   obtain ⟨hC, hψ⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num)
     ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ (clayton_lt hu.1 hv.1)
-  have hC0 := hC.1
-  have hd : 0 < u + v - u * v := by nlinarith [hu.1, hu.2, hv.1, hv.2]
   set C := archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v
   have h : C⁻¹ = u⁻¹ + v⁻¹ - 1 := by linarith
   have hu0 : u ≠ 0 := hu.1.ne'

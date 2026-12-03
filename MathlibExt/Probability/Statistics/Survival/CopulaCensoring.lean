@@ -756,7 +756,8 @@ private theorem independence_reduction {μ : Measure (ℝ × ℝ)} [IsProbabilit
 
 /-- **Observed-data density under copula-dependent censoring.** Let `μ` be a probability measure
 on `ℝ × ℝ`, the joint law of a survival time `T` and a censoring time `C`, whose margins have
-densities `f_T, f_C ≥ 0`: `μ.fst` and `μ.snd` are Lebesgue measure with densities `f_T` and `f_C`.
+measurable densities `f_T, f_C ≥ 0`: `μ.fst` and `μ.snd` are Lebesgue measure with densities `f_T`
+and `f_C`.
 Write `F_T = cdf μ.fst` and `F_C = cdf μ.snd` for the marginal distribution functions, and
 observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCensoredObsLaw μ`. Then:
 
