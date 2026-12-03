@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`thys/Priority_Queue_Braun/Priority_Queue_Braun2.thy` (Archive of Formal Proofs, entry
+`Priority_Queue_Braun`, https://www.isa-afp.org/entries/Priority_Queue_Braun.html):
+Copyright (c) Tobias Nipkow. All rights reserved.
+Licensed under the BSD License of the Archive of Formal Proofs (https://isa-afp.org/LICENSE).
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
@@ -22,15 +32,22 @@ the root by a new element and restores the heap invariant with
 `siftDown`, and `delMin2` deletes the minimum by dropping the root of
 a node and merging its two children (`delMin2 (Node l _ r) = merge l
 r`). `replaceMin` (on a Braun tree) is exactly `siftDown`
-(`replaceMin_siftDown`).
+(`replaceMin_siftDown`). `delMin2` follows the variant verified by
+Jean-Christophe Filliâtre with the Why3 system, as described in the
+source theory.
 
-`merge` merges two heaps into a heap containing both multisets
-(`mset_merge`): it compares the roots, keeps the smaller root as the
-new root, and merges the remainder. It drops no element: merging the
-singleton heaps `1` and `2` retains both values. It does not preserve
-`braun` in general, but it preserves it when the arguments are the
-children of a single Braun node (`braun_size_merge`), which is all
-`delMin2` needs.
+`merge` merges the two children of a `braun` node: it compares the
+roots, keeps the smaller root as the new root, and merges the
+remainder. The merge theorems (`mset_merge`, `heap_merge`,
+`braun_size_merge`) all require the `braun` parent hypothesis
+`braun (Node l a r)` (and the heap hypotheses where they state them);
+without it `merge` need not yield a heap — merging the heaps `S 3`
+and `Node Leaf 1 (S 2)` puts `3` above `2`. `merge` drops no element
+in the cases the theorems cover: merging the singleton heaps `1` and
+`2` retains both values. It does not preserve `braun` for arbitrary
+heaps, but it preserves it when the arguments are the children of a
+single `braun` node (`braun_size_merge`), which is all `delMin2`
+needs.
 
 `delMin2` is correct (`braun_delMin2`, `heap_delMin2`,
 `mset_delMin2`), and `pq_spec2` discharges the priority-queue ADT a second time.
@@ -47,7 +64,8 @@ Sorting's `merge` (in `BraunTree.Sorting`) is a *different* function
 (classic heap merge); the two are distinguished by namespace
 (`BraunTree.ReplaceMin.merge` vs `BraunTree.Sorting.merge`).
 
-Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*.
+Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*
+(ACM Books, 2025; text version of July 27, 2026), Chapter 16.
 -/
 
 @[expose] public section
@@ -126,8 +144,9 @@ theorem replaceMin_root_irrel {x : α} {l r : Tree α} {a b : α} :
           | Node l₂ x₂ r₂ => rfl
 
 omit [DecidableLT α] [DecidableEq α] in
-/-- `replaceMin` is just
-    `siftDown` in disguise. -/
+/-- On a `braun` node, `replaceMin` equals `siftDown`: if
+    `braun (Node l a r)` then `replaceMin x (Node l a r) = siftDown l x r`.
+    The `braun` hypothesis discharges the gap cases of the induction. -/
 theorem replaceMin_siftDown {l : Tree α} {a : α} {r : Tree α} {x : α}
     (h : braun (Tree.Node l a r)) :
     replaceMin x (Tree.Node l a r) = siftDown l x r := by
@@ -210,7 +229,8 @@ theorem replaceMin_siftDown {l : Tree α} {a : α} {r : Tree α} {x : α}
           siftDown l₂ a_elem r₂ := by rw [replaceMin_root_irrel]; exact hih
       simp [replaceMin, siftDown, hle, h12, hroot]
 
-/-- `merge`, the heap merge used by `delMin2`. -/
+/-- `merge`, the heap merge used by `delMin2`. It is correct only for the children of a `braun`
+    node; see `mset_merge`, `heap_merge`, and `braun_size_merge` for the hypotheses. -/
 def merge : Tree α → Tree α → Tree α
   | .Leaf, r => r
   | .Node l₁ a₁ r₁, .Leaf => Tree.Node l₁ a₁ r₁
@@ -220,14 +240,17 @@ def merge : Tree α → Tree α → Tree α
            | some (x, l') => Tree.Node (replaceMin x (Tree.Node l₂ a₂ r₂)) a₂ l'
            | none => Tree.Node l₁ a₁ r₁
 
-/-- Delete the minimum by merging the children of the root. -/
+/-- Delete the minimum by dropping the root of a node and merging its two children: `delMin2
+    (Node l _ r) = merge l r` (and `delMin2 Leaf = Leaf`). -/
 def delMin2 : Tree α → Tree α
   | .Leaf => Tree.Leaf
   | .Node l _ r => merge l r
 
 
 omit [DecidableLT α] [DecidableEq α] in
-/-- The multiset of a merge is the sum of the multisets of the arguments. -/
+/-- The multiset of a merge is the sum of the multisets of the arguments, when the arguments are
+    the children of a `braun` node: if `braun (Node l a r)` then `msetTree (merge l r) =
+    msetTree l + msetTree r`. -/
 theorem mset_merge {l : Tree α} {a : α} {r : Tree α}
     (h : braun (Tree.Node l a r)) :
     msetTree (merge l r) = msetTree l + msetTree r := by
@@ -292,7 +315,9 @@ theorem mset_merge {l : Tree α} {a : α} {r : Tree α}
       contradiction
 
 omit [DecidableLT α] [DecidableEq α] in
-/-- Merging two heaps yields a heap. -/
+/-- Merging the children of a `braun` node yields a heap: if `braun (Node l a r)`, `Heap l` and
+    `Heap r`, then `Heap (merge l r)`. The `braun` parent hypothesis is essential (see the
+    module summary). -/
 theorem heap_merge {l : Tree α} {a : α} {r : Tree α}
     (hbraun : braun (Tree.Node l a r)) (hl : Heap l) (hr : Heap r) :
     Heap (merge l r) := by
@@ -394,16 +419,18 @@ theorem heap_merge {l : Tree α} {a : α} {r : Tree α}
 
 omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
-/-- `delLeft` preserves `braun` and removes exactly one element. The
-    `t ≠ Leaf` hypothesis is redundant here, since `delLeft t = some …`
-    already implies it. -/
+/-- `delLeft` preserves `braun` and removes exactly one element: the
+    conjunction of `delLeft_braun` and `delLeft_size`, packaged for
+    `delMin2`'s merge arguments. The `t ≠ Leaf` hypothesis is not
+    needed, since `delLeft t = some …` already implies it. -/
 theorem delLeft_braun_size {t : Tree α} {x : α} {t' : Tree α}
     (h : delLeft t = some (x, t')) (ht : braun t) :
     braun t' ∧ size t = size t' + 1 :=
   ⟨delLeft_braun h ht, delLeft_size h⟩
 
 omit [DecidableLT α] [DecidableEq α] in
-/-- The merge of a braun node's children is Braun, with size the sum of the sizes. -/
+/-- The merge of a `braun` node's children is `braun`, with size the sum of the sizes: if `braun
+    (Node l a r)` then `braun (merge l r)` and `size (merge l r) = size l + size r`. -/
 theorem braun_size_merge {l : Tree α} {a : α} {r : Tree α}
     (h : braun (Tree.Node l a r)) :
     braun (merge l r) ∧ size (merge l r) = size l + size r := by
@@ -485,14 +512,14 @@ theorem braun_size_merge {l : Tree α} {a : α} {r : Tree α}
       contradiction
 
 omit [DecidableLT α] [DecidableEq α] in
-/-- Second deletion: `delMin2` preserves `braun`. -/
+/-- Second deletion: `delMin2` preserves `braun` when `t` is `braun`. -/
 theorem braun_delMin2 {t : Tree α} (ht : braun t) : braun (delMin2 t) := by
   cases t with
   | Leaf => exact trivial
   | Node l c r => exact (braun_size_merge ht).1
 
 omit [DecidableLT α] [DecidableEq α] in
-/-- Second deletion: `delMin2` preserves `Heap`. -/
+/-- Second deletion: `delMin2` preserves the heap invariant when `Heap t` and `braun t`. -/
 theorem heap_delMin2 {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
     Heap (delMin2 t) := by
   cases t with
@@ -503,7 +530,8 @@ theorem heap_delMin2 {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
       exact heap_merge hbraun hhl hhr
 
 omit [DecidableLT α] in
-/-- Second deletion: `delMin2` removes the minimum, in `Node` form. -/
+/-- Second deletion: `delMin2` removes the root, in `Node` form: if `Node l a r` is `braun` then
+    `msetTree (delMin2 (Node l a r)) = msetTree (Node l a r) - {a}`. -/
 theorem mset_delMin2 {l : Tree α} {a : α} {r : Tree α}
     (hbraun : braun (Tree.Node l a r)) :
     msetTree (delMin2 (Tree.Node l a r)) =
