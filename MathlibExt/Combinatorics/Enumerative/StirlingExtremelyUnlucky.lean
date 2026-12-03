@@ -24,8 +24,8 @@ when `2 ≤ n`.
 
 ## References
 
-* Laura Colmenarejo, Aleyah Dawkins, Jennifer Elder, Pamela E. Harris, Kimberly J. Harry,
-  Selvi Kara, Dorian Smith, and Bridget Eileen Tenner,
+* Laura Colmenarejo, Jennifer Elder, Kimberly J. Harry, Dorian Smith, Aleyah Dawkins,
+  Pamela E. Harris, Selvi Kara, and Bridget Eileen Tenner,
   *On the Lucky and Displacement Statistics of Stirling Permutations*,
   Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24,
   Theorem 13 (pp. 7–8), using Corollary 11 (p. 7).
