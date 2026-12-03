@@ -10,7 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Probability.Distributions.TwoValued
+import MathlibExt.Probability.Distributions.Gamma
 
 /-!
 # Right-sided threshold events on a marked genealogy
@@ -18,6 +18,10 @@ import Mathlib.Probability.Distributions.TwoValued
 A right-sided hit means that no short clock separates the two labels. This criterion is not a
 criterion for the sum of the left and right extents. We work with actual exponential clock
 probabilities and with the conditional expectation given the other centered count.
+
+The source uses `N` haploid gene copies (`2D` for `D` diploid individuals), `N` generations per
+coalescent unit, and `w` Morgans. Section 3 attributes a three-leaf failure of its one-sided
+sign condition to Lemma A.6. The cut argument below covers every `n ≥ 3`.
 
 Source of the model and the conditional sign convention: S. D. Temple and E. A. Thompson,
 *Identity-by-descent segments in large samples* (2025), Sections 2–3,
@@ -27,6 +31,7 @@ Source of the model and the conditional sign convention: S. D. Temple and E. A. 
 @[expose] public noncomputable section
 
 open MeasureTheory ProbabilityTheory Finset Filter
+open ProbabilityTheory.FiniteFamily
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
@@ -103,8 +108,11 @@ private theorem section_mass {n : ℕ} {N w : ℝ} (hN : 0 < N) (hw : 0 < w)
   congr 1
   simp [Finset.sum_ite_mem]
 
-/-- The exact right-sided marginal on the marked tree (Eq. 5). Integrate the branch clock
-rectangle first, then use the exponential coalescence time of the chosen pair. -/
+/-- Exact one-sided detection probability for two sampled haploid copies (Temple–Thompson
+§§2.1–2.3 and Eq. (5)). `N` counts gene copies (`2D` for `D` diploid individuals); one coalescent
+time unit spans `N` generations. Given pair time `t`, two paths of `Nt` meioses each must survive
+`w` Morgans at rate one per Morgan per meiosis. The survival `exp(-2Nwt)` averaged over
+`t ~ Exp(1)` gives `1/(1+2Nw)`, or `1/(1+4Dw)` in diploid individual counts. -/
 theorem integral_hit_right {n : ℕ} (s : LineagePair n) {N w : ℝ} (hN : 0 < N) (hw : 0 < w) :
     (∫ ω, hit .right N w s ω ∂law n) = (1 + 2 * N * w)⁻¹ := by
   have hs : s.val ∈ samplePairs n := Finset.mem_powersetCard.mpr ⟨subset_univ _, s.property⟩
@@ -135,46 +143,10 @@ theorem integral_hit_right {n : ℕ} (s : LineagePair n) {N w : ℝ} (hN : 0 < N
       ring
     _ = ∫ t, Real.exp (-(2 * (N * w) * t)) ∂expMeasure 1 :=
       ht.integral_comp (f := fun t => Real.exp (-(2 * (N * w) * t))) (by fun_prop)
-    _ = _ := by simpa [mul_assoc] using integral_pair_survival (mul_nonneg hN.le hw.le)
-
-private theorem sign_excludes_atom {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (i : ι) (p v : ℝ)
-    (hm : ∀ j, Measurable (X j)) (hbin : ∀ j u, X j u = 0 ∨ X j u = 1)
-    (hp : ∀ j, (∫ u, X j u ∂μ) = p) (hp0 : 0 < p) (hv : 0 < v)
-    (hA : 0 < μ.real {u | (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v})
-    (hzero : ∀ u, (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p = v → X i u = 0) :
-    ¬ ConditionalSign μ X := by
-  let z := centered μ X i
-  let rest := fun u => (∑ j, centered μ X j u) - z u
-  let A := rest ⁻¹' {v}
-  have hr u : rest u = (∑ j, X j u) - X i u - (Fintype.card ι - 1 : ℝ) * p := by
-    simp only [rest, z, centered, hp, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul]; ring
-  have hR : Measurable rest := by dsimp [rest, z, centered]; fun_prop
-  have hAm : MeasurableSet[MeasurableSpace.comap rest (borel ℝ)] A :=
-    ⟨{v}, measurableSet_singleton v, rfl⟩
-  have hAm' := hR.comap_le _ hAm
-  have hpos : 0 < μ.real A := by simpa [A, Set.preimage, hr] using hA
-  have h2 (j) : MemLp (centered μ X j) 2 μ := by
-    apply MemLp.sub _ (memLp_const _)
-    exact .of_bound (hm j).aestronglyMeasurable 1 (ae_of_all _ fun u => by
-      rcases hbin j u with h | h <;> simp [h])
-  have hr2 : MemLp rest 2 μ := ((memLp_finsetSum _ fun j _ => h2 j)).sub (h2 i)
-  intro h
-  have hnon : 0 ≤
-      ∫ u in A, (μ[fun x => z x * rest x | MeasurableSpace.comap rest (borel ℝ)]) u ∂μ :=
-    setIntegral_nonneg_of_ae (h i)
-  have hle : MeasurableSpace.comap rest (borel ℝ) ≤ ‹MeasurableSpace Ω› := hR.comap_le
-  have hInt : Integrable (fun x => z x * rest x) μ := (h2 i).integrable_mul hr2
-  rw [setIntegral_condExp hle hInt hAm,
-    setIntegral_congr_fun hAm' (g := fun _ => -p * v) (fun u hu => by
-      have hu' : rest u = v := hu
-      rw [hu', show z u = -p by simp [z, centered, hp, hzero u ((hr u).symm.trans hu')]]),
-    setIntegral_const, smul_eq_mul] at hnon
-  exact (mul_neg_of_pos_of_neg hpos (mul_neg_of_neg_of_pos (neg_neg_of_pos hp0) hv)).not_ge hnon
-
-/-- A labeled pair carried into a larger genealogy by an injective relabeling. -/
-def liftPair {n m : ℕ} (f : Fin n ↪ Fin m) (s : LineagePair n) : LineagePair m :=
-  ⟨s.val.map f, (card_map _).trans s.property⟩
+    _ = _ := by
+      have H := integral_pow_mul_exp_neg_mul_gammaMeasure (a := 1) (b := 1) (c := 2 * (N * w))
+        one_pos one_pos (by positivity) 0
+      simpa [expMeasure, mul_assoc, one_div] using H
 
 private theorem card_cross {n m : ℕ} (f : Fin n ↪ Fin m) (s : LineagePair n)
     (B : Finset (Fin m)) : ((liftPair f s).val ∩ B).card =
@@ -344,7 +316,8 @@ private theorem sign_obstruction {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ}
   have hc : (n.choose 2 : ℝ) = ((n - 1).choose 2 : ℝ) + ((n : ℝ) - 1) := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
     simp [Nat.choose_succ_succ]; ring
-  apply sign_excludes_atom (law m) (fun j => hit .right N w (liftPair f j)) i (1 + 2 * N * w)⁻¹
+  apply not_conditionalSign_of_zero_on_positive_atom (law m)
+    (fun j => hit .right N w (liftPair f j)) i (1 + 2 * N * w)⁻¹
     (((n - 1).choose 2 : ℝ) - ((n.choose 2 : ℝ) - 1) * (1 + 2 * N * w)⁻¹)
     (fun _ => measurable_hit ..)
     (fun j u => by unfold hit; split <;> simp) (fun j => integral_hit_right (liftPair f j) hN hw)
@@ -370,7 +343,10 @@ private theorem sign_obstruction {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ}
 
 /-- Above `Nw = 1/(n - 1)`, the right-sided conditional sign fails on any fixed `n` labels of
 one (possibly larger) sampled tree. The positive-probability event is that a terminal branch
-of a chosen endpoint alone is short. This asserts nothing about spanning segments. -/
+of a chosen endpoint alone is short. `N` counts haploid gene copies (twice the diploid
+individual count); `w` is in Morgans. Temple–Thompson §3 attributes the three-leaf sign failure
+to Lemma A.6. The bound here treats all `n ≥ 3`; it concerns neither Gaussian convergence itself
+nor the sign for spanning segments. -/
 theorem not_conditionalSign_right {n m : ℕ} (f : Fin n ↪ Fin m) {N w : ℝ} (hn : 3 ≤ n)
     (hN : 0 < N) (hw : 0 < w) (hx : 1 / ((n : ℝ) - 1) < N * w) :
     ¬ ConditionalSign (law m) (fun s => hit .right N w (liftPair f s)) := by
@@ -410,17 +386,8 @@ theorem Regime.not_eventually_block_sign_right {n : ℕ → ℕ} {N w : ℕ → 
     {ℓ : ℕ} (i : Fin ℓ) : ¬ (∀ᶠ k in atTop, ConditionalSign (law (ℓ * n k))
       (fun s : LineagePair (n k) => hit .right (N k) (w k) (blockPair i s))) := by
   intro hall
-  let e (k) : Fin (n k) ↪ Fin (ℓ * n k) :=
-    (⟨fun a => (i, a), fun _ _ he => congrArg Prod.snd he⟩ : Fin (n k) ↪ Fin ℓ × Fin (n k)).trans
-      finProdFinEquiv.toEmbedding
-  obtain ⟨k, hk, hnot⟩ := (hall.and (h.eventually_not_conditionalSign_right e)).exists
+  have nh := h.eventually_not_conditionalSign_right fun _ => blockEmbedding i
+  obtain ⟨k, hk, hnot⟩ := (hall.and nh).exists
   exact hnot hk
-
-/-- At four leaves and scaled population one, the one-sided conditional sign premise fails
-on the actual probability space. No marginal probability or CLT is assumed. -/
-theorem not_conditionalSign_four : ¬ ConditionalSign (law 4) (hit .right 1 1) := by
-  have h := sign_obstruction (Function.Embedding.refl (Fin 4)) (N := 1) (w := 1)
-    (by decide) one_pos one_pos (by norm_num [Nat.choose])
-  simpa [liftPair] using h
 
 end Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
