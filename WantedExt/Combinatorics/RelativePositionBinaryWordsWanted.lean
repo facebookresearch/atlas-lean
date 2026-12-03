@@ -70,30 +70,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Periodicity of a word and of the gaps between occurrences of its letters.** Let
-$w = w_0 w_1 w_2 \cdots$ be an infinite binary word over $\{a, b\}$ that starts with $a$ and in
-which both letters occur infinitely often. Let $p_\alpha(n)$ be the position (counted from $0$)
-of the $n$-th occurrence of the letter $\alpha$ in $w$, and $\Delta p_\alpha(n) =
-p_\alpha(n+1) - p_\alpha(n)$. Call a sequence $s$ periodic if there is $q > 0$ with
-$s(n + q) = s(n)$ for all $n \ge 1$. The following are equivalent: $w$ is periodic, that is,
-$w_{i+q} = w_i$ for some $q > 0$ and all $i \ge 0$; $\Delta p_a$ is periodic; $\Delta p_a$ and
-$\Delta p_b$ are both periodic. Moreover, if $w = u^\omega$ for a nonempty finite word $u$ with
-$k$ letters $a$ and $j$ letters $b$, then $\Delta p_a(n + k) = \Delta p_a(n)$ and
-$\Delta p_b(n + j) = \Delta p_b(n)$ for all $n \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 16
-(`jis-2025-25.1.5-lem-16`). -/
-public theorem_wanted periodic_iff_letterPosition_diff_periodic {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    let dpa := fun n => letterPosition w true (n + 1) - letterPosition w true n
-    let dpb := fun n => letterPosition w false (n + 1) - letterPosition w false n
-    let Per := fun f : ℕ → ℕ => ∃ q, 0 < q ∧ ∀ n, 1 ≤ n → f (n + q) = f n
-    ((∃ q, 0 < q ∧ ∀ i, w (i + q) = w i) ↔ Per dpa) ∧ (Per dpa ↔ Per dpa ∧ Per dpb) ∧
-      ∀ u : List Bool, 0 < u.length → (∀ i, w i = u.getD (i % u.length) false) →
-        (∀ n, 1 ≤ n → dpa (n + u.count true) = dpa n) ∧
-          ∀ n, 1 ≤ n → dpb (n + u.count false) = dpb n
-
 /-- **Reflection of binary words and relative position.** Let $\mathcal{W}$ be the set of
 infinite words over $\{a, b\}$ in which both letters occur infinitely often, and let
 $a\mathcal{W}$ and $b\mathcal{W}$ be its words that begin with $a$ and with $b$. For a word $w$
@@ -178,23 +154,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
           Tendsto Q atTop (𝓝 (((2 - x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal))) ∧
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
-
-
-
-
-/-- **Relative position of iterated deletions of the Fibonacci word.** Let
-$f = abaababaabaab\cdots$ be the Fibonacci word, the fixed point of $a \mapsto ab$,
-$b \mapsto a$. Let $D$ be the operator on infinite words over $\{a, b\}$ that deletes the first
-$b$ and then the first $a$ of the result, and for such a word $v$ let
-$r_v(n) = p_b(n) - p_a(n)$, where $p_a(n)$ and $p_b(n)$ are the positions of the $n$-th $a$ and
-the $n$-th $b$ in $v$. Then for every natural number $k$ there is an $N$ such that
-$r_{D^k(f)}(n) = n + k$ for all $n > N$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 44
-(`jis-2025-25.1.5-thm-44`). -/
-public theorem_wanted relativePosition_deletion_iterate_fibonacciWord (k : ℕ) :
-    ∃ N, ∀ n, N < n → relativePosition (deletion^[k] (fun i => !fibInf i)) n = n + k
 
 /-- **Gap codings single out the Fibonacci word among words starting with $a$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in which
