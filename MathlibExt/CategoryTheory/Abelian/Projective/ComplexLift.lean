@@ -24,8 +24,6 @@ No exactness of the source augmentation is required.
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 noncomputable section
 
@@ -46,7 +44,9 @@ private def liftFromComplexFZero
     (hK : ∀ n, Projective (K.X n)) :
     K.X 0 ⟶ Q.complex.X 0 := by
   let _ : Projective (K.X 0) := hK 0
-  exact Projective.factorThru (ε.f 0 ≫ f) (Q.π.f 0)
+  let g : K.X 0 ⟶ ((ChainComplex.single₀ C).obj Z).X 0 :=
+    ε.f 0 ≫ ((ChainComplex.single₀ C).map f).f 0
+  exact Projective.factorThru g (Q.π.f 0)
 
 private theorem liftFromComplexFZero_comp
     (f : Y ⟶ Z) (K : ChainComplex C ℕ)
@@ -55,7 +55,9 @@ private theorem liftFromComplexFZero_comp
     (hK : ∀ n, Projective (K.X n)) :
     liftFromComplexFZero f K ε Q hK ≫ Q.π.f 0 = ε.f 0 ≫ f := by
   let _ : Projective (K.X 0) := hK 0
-  apply Projective.factorThru_comp
+  change Projective.factorThru
+      (ε.f 0 ≫ ((ChainComplex.single₀ C).map f).f 0) (Q.π.f 0) ≫ Q.π.f 0 = _
+  rw [Projective.factorThru_comp, ChainComplex.single₀_map_f_zero]
 
 private def liftFromComplexFOne
     (f : Y ⟶ Z) (K : ChainComplex C ℕ)
@@ -64,13 +66,14 @@ private def liftFromComplexFOne
     (hK : ∀ n, Projective (K.X n)) :
     K.X 1 ⟶ Q.complex.X 1 := by
   let _ : Projective (K.X 1) := hK 1
-  exact Q.exact₀.liftFromProjective
-    (K.d 1 0 ≫ liftFromComplexFZero f K ε Q hK) (by
-      rw [Category.assoc, liftFromComplexFZero_comp]
-      have hε : K.d 1 0 ≫ ε.f 0 = 0 := by
-        rw [← ε.comm 1 0]
-        simp
-      rw [← Category.assoc, hε, zero_comp])
+  let g : K.X 1 ⟶ Q.complex.X 0 := K.d 1 0 ≫ liftFromComplexFZero f K ε Q hK
+  have hg : g ≫ Q.π.f 0 = 0 := by
+    dsimp only [g]
+    rw [Category.assoc, liftFromComplexFZero_comp]
+    have hε : K.d 1 0 ≫ ε.f 0 = 0 := by
+      rw [← ε.comm 1 0, HomologicalComplex.single_obj_d, comp_zero]
+    rw [← Category.assoc, hε, zero_comp]
+  exact Q.exact₀.liftFromProjective g hg
 
 private theorem liftFromComplexFOne_zero_comm
     (f : Y ⟶ Z) (K : ChainComplex C ℕ)
@@ -92,9 +95,13 @@ private def liftFromComplexFSucc
       g'' ≫ Q.complex.d (n + 2) (n + 1) =
         K.d (n + 2) (n + 1) ≫ g' := by
   let _ : Projective (K.X (n + 2)) := hK (n + 2)
-  exact ⟨(Q.exact_succ n).liftFromProjective
-    (K.d (n + 2) (n + 1) ≫ g') (by simp [w]),
-      (Q.exact_succ n).liftFromProjective_comp _ _⟩
+  let t : K.X (n + 2) ⟶ Q.complex.X (n + 1) := K.d (n + 2) (n + 1) ≫ g'
+  have ht : t ≫ Q.complex.d (n + 1) n = 0 := by
+    dsimp only [t]
+    rw [Category.assoc, w, ← Category.assoc, K.d_comp_d, zero_comp]
+  let g'' : K.X (n + 2) ⟶ Q.complex.X (n + 2) :=
+    (Q.exact_succ n).liftFromProjective t ht
+  exact ⟨g'', (Q.exact_succ n).liftFromProjective_comp t ht⟩
 
 /-- In an abelian category `C`, let `K` be a chain complex on `ℕ`
 with projective terms, augmented to `Y` by `ε`, and let `Q`

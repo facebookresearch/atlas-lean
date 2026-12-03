@@ -35,8 +35,6 @@ universe u v
 namespace CochainComplex.mappingCone
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S=(A→B→D) a short exact sequence of integer cochain
 complexes, with first map f. Let p:Cone(f)→D be the canonical map and b:Cone(f)→A⟦1⟧ the third
@@ -98,8 +96,6 @@ theorem degreewiseSplit_map_shortExact (F : C ⥤ D) [F.Additive]
   simp only [← ShortComplex.map_comp] at h ⊢
   exact h
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C,D be abelian categories and F:C⥤D an additive functor. Let S=(A→B→E) be a short complex
 of integer cochain complexes, with a splitting of its evaluation at every integer degree. For
@@ -143,7 +139,6 @@ namespace HomologicalComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category, S a short complex of c-complexes, and e:c→c' a shape embedding.
 At i'=e(i), extending all three complexes by zero and evaluating at i' gives a short complex
@@ -166,7 +161,6 @@ def extendDiagramEvalIso (S : ShortComplex (HomologicalComplex C c))
     rw [extendMap_f _ e h]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S a short complex of c-complexes with a splitting at every
 evaluated degree i. For a shape embedding e:c→c', its extension by zero has a splitting at

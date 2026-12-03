@@ -20,7 +20,14 @@ degree addition and change sign when the cochain degree increases by one.
 -/
 
 /-
-Authorship of the adapted portions: @junekim623, Muse, Joël Riou.
+Portions of this file are adapted from:
+
+`Mathlib/Algebra/Homology/ComplexShapeSigns.lean` (Mathlib):
+Copyright (c) 2023 Joël Riou. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Joël Riou
+
+Additional adaptation authors: @junekim623, Muse.
 -/
 
 @[expose] public section

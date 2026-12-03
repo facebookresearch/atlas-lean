@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/Projective/AugmentedExactComparison.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1490517245302328582f8478f51131f7c600604c76cf79dbf71f9aa82674166a", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c635e14a357dcd6630f6a940c67cbbae7400db8c5bec024fbd8f2b42172c933f"}
+  ]
+}

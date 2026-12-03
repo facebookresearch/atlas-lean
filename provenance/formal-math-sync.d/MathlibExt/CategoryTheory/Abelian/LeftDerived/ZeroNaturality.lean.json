@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroNaturality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b86f5e94f507b1e637156403ecdb78ed65118b50654994e7c81f117ba9835480", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Correct the module summary to distinguish derivation only in the first variable from naturality in both variables. The second variable remains a parameter category. All declaration statements, proof bodies, universes, hypotheses, settings and noncomment Lean tokens are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "44e9868d4a76d3a757ff1a265d7fe3f90c959dfab9fe7a8b03654ed7b2941e42"}
+  ]
+}

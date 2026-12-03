@@ -11,7 +11,7 @@ module
 public import MathlibExt.Combinatorics.EndpointMapMultigraph.EffectiveResistance
 public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
 
-import MathlibExt.Combinatorics.EndpointMapMultigraph.DartLaplacian
+import MathlibExt.Combinatorics.EndpointMapMultigraph.WeightedDartLaplacian
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-!
@@ -78,120 +78,6 @@ private theorem det_grounded_lapMatrix {V : Type*} [Fintype V] [DecidableEq V]
 section WeightedMatrixTree
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-
-private theorem dart_eq_of_fst_snd {W : Type*} (H : SimpleGraph W) {d : H.Dart} {u v : W}
-    (h1 : d.fst = u) (h2 : d.snd = v) (h : H.Adj u v) : d = ⟨(u, v), h⟩ := by
-  obtain ⟨⟨a, b⟩, hab⟩ := d
-  have ha : a = u := h1
-  have hb : b = v := h2
-  subst ha; subst hb
-  rfl
-
-private theorem sum_fst_snd (c : Sym2 V → ℝ) (u v : V) :
-    (∑ d : G.Dart, (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
-      (if d.snd = v then 1 else 0)) = if G.Adj u v then c s(u, v) / 2 else 0 := by
-  by_cases h : G.Adj u v
-  · simp only [h, ↓reduceIte]
-    rw [Fintype.sum_eq_single (⟨(u, v), h⟩ : G.Dart)]
-    · simp
-    · intro d hd
-      by_cases h1 : d.fst = u
-      · have h2 : d.snd ≠ v := by
-          intro h2
-          exact hd (dart_eq_of_fst_snd G h1 h2 h)
-        simp [h1, h2]
-      · simp [h1]
-  · simp only [h, ↓reduceIte]
-    apply Finset.sum_eq_zero
-    intro d _
-    by_cases h1 : d.fst = u
-    · have h2 : d.snd ≠ v := fun h2 => h (by rw [← h1, ← h2]; exact d.adj)
-      simp [h1, h2]
-    · simp [h1]
-
-private theorem sum_fst_fst (c : Sym2 V → ℝ) (u v : V) :
-    (∑ d : G.Dart, (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
-      (if d.fst = v then 1 else 0)) =
-      if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y) / 2 else 0 := by
-  by_cases huv : u = v
-  · subst huv
-    have hstep : (∑ d : G.Dart, (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
-        (if d.fst = u then 1 else 0)) =
-        ∑ d ∈ Finset.univ.filter (fun d : G.Dart => d.fst = u), c d.edge / 2 := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun d _ => ?_
-      by_cases h1 : d.fst = u <;> simp [h1]
-    rw [ite_eq_left rfl, hstep]
-    refine Finset.sum_bij (fun d : G.Dart => fun _ => d.snd) ?_ ?_ ?_ ?_
-    · intro d hd
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd
-      exact (SimpleGraph.mem_neighborFinset G u d.snd).mpr (hd ▸ d.adj)
-    · intro d₁ hd₁ d₂ hd₂ h
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd₁ hd₂
-      ext <;> simp [hd₁, hd₂, h]
-    · intro y hy
-      rw [SimpleGraph.mem_neighborFinset] at hy
-      exact ⟨⟨(u, y), hy⟩, by simp, rfl⟩
-    · intro d hd
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd
-      have he : d.edge = s(u, d.snd) := by
-        change s(d.fst, d.snd) = s(u, d.snd)
-        rw [hd]
-      rw [he]
-  · simp only [huv, ↓reduceIte]
-    apply Finset.sum_eq_zero
-    intro d _
-    by_cases h1 : d.fst = u
-    · have h2 : d.fst ≠ v := fun h2 => huv (h1.symm.trans h2)
-      rw [ite_eq_left h1, ite_eq_right h2, mul_one, mul_zero]
-    · rw [ite_eq_right h1]; simp
-
-private theorem sum_snd_snd (c : Sym2 V → ℝ) (u v : V) :
-    (∑ d : G.Dart, (c d.edge / 2) * (if d.snd = u then (1:ℝ) else 0) *
-      (if d.snd = v then 1 else 0)) =
-      if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y) / 2 else 0 := by
-  rw [← sum_fst_fst G c u v]
-  exact Fintype.sum_equiv (SimpleGraph.Dart.symm_involutive (G := G)).toPerm _ _
-    (fun d => by simp [SimpleGraph.Dart.edge_symm])
-
-private theorem laplacian_dart_apply (c : Sym2 V → ℝ) (u v : V) :
-    EndpointMapMultigraph.laplacian (fun d : G.Dart => d.fst) (fun d : G.Dart => d.snd)
-        (fun d => c d.edge / 2) u v =
-      if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y)
-        else if G.Adj u v then -c s(u, v) else 0 := by
-  rw [EndpointMapMultigraph.laplacian_apply]
-  simp only [EndpointMapMultigraph.orientedIncidence_apply]
-  have hexpand : ∀ d : G.Dart, (c d.edge / 2) *
-      ((if d.fst = u then (1:ℝ) else 0) - (if d.snd = u then 1 else 0)) *
-      ((if d.fst = v then (1:ℝ) else 0) - (if d.snd = v then 1 else 0)) =
-      (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) * (if d.fst = v then 1 else 0) -
-        (c d.edge / 2) * (if d.fst = u then (1:ℝ) else 0) *
-          (if d.snd = v then 1 else 0) -
-        (c d.edge / 2) * (if d.fst = v then (1:ℝ) else 0) *
-          (if d.snd = u then 1 else 0) +
-        (c d.edge / 2) * (if d.snd = u then (1:ℝ) else 0) *
-          (if d.snd = v then 1 else 0) := fun d => by ring
-  simp_rw [hexpand]
-  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
-    sum_fst_fst G c u v, sum_fst_snd G c u v, sum_fst_snd G c v u, sum_snd_snd G c u v]
-  by_cases huv : u = v
-  · subst huv
-    have hirr : ¬ G.Adj u u := fun h => G.irrefl h
-    simp only [↓reduceIte, hirr, ↓reduceIte, sub_zero]
-    have h2 : (∑ y ∈ G.neighborFinset u, c s(u, y) / 2) +
-        (∑ y ∈ G.neighborFinset u, c s(u, y) / 2) = ∑ y ∈ G.neighborFinset u, c s(u, y) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun y _ => by ring
-    linarith
-  · simp only [huv, ↓reduceIte]
-    by_cases hadj : G.Adj u v
-    · have hadj' : G.Adj v u := G.adj_comm u v |>.mp hadj
-      simp only [hadj, hadj', ↓reduceIte]
-      rw [show s(v, u) = s(u, v) from Sym2.eq_swap]
-      ring
-    · have hadj' : ¬ G.Adj v u := fun h => hadj (G.adj_comm v u |>.mp h)
-      simp only [hadj, hadj', ↓reduceIte]
-      ring
 
 /-- Determinant after replacing one row by the row plus a multiple of `u`. -/
 private theorem det_updateRow_add_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -441,7 +327,7 @@ private theorem reducedLaplacian_entry (c : Sym2 V → ℝ) (x : V)
   change ((EndpointMapMultigraph.laplacian (fun d : G.Dart => d.fst) (fun d : G.Dart => d.snd)
     (fun d => c d.edge / 2)).submatrix (Subtype.val : {y : V // y ≠ x} → V)
     (Subtype.val : {y : V // y ≠ x} → V)) i j = _
-  rw [Matrix.submatrix_apply, laplacian_dart_apply]
+  rw [Matrix.submatrix_apply, EndpointMapMultigraph.laplacian_dart_apply]
 
 /-- Laplacian entries in a row whose vertex is not an endpoint of `s(a, b)` do not see
 the conductance of `s(a, b)`. -/
