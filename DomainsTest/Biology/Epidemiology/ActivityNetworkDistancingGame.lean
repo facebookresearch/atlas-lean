@@ -25,8 +25,9 @@ Witnesses for `nash_equilibria`, on networks given by Boolean adjacency tables:
   is no equilibrium;
 * on four activities, the connected pair `{0, 1}` with contact value `2` and the single
   activity `{2}` with contact value `1`, both connected to activity `3`, give
-  `1 / λ* = 2 / (2 · 2) + 1 / 1` and the equilibria `(1/6, 1/6, 2/3, 0)` (the uniform choice)
-  and `(1/4, 1/12, 2/3, 0)`, both with `2/3` contacts (item 3).
+  `1 / λ* = 2 / (2 · 2) + 1 / 1`; the uniform choice of item 3 is `(1/6, 1/6, 2/3, 0)`, with
+  the group totals `1/3` and `2/3`, and both it and `(1/4, 1/12, 2/3, 0)` are equilibria with
+  `2/3` contacts (item 3).
 -/
 
 open Finset Matrix Convexity
@@ -295,22 +296,6 @@ private lemma pair_hyps {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1 /
     · simp [mulVec_apply_eq_sum, Fin.sum_univ_four, weightedConnectivity, ofAdj, pairAdj, pairα]
       nlinarith
 
-/-- The uniform choice `(1/6, 1/6, 2/3, 0)`: `λ* / (2 · (1 + 1)) = 1/6` on the pair and
-`λ* / 1 = 2/3` on the single activity, with group totals `1/3` and `2/3`, is a Nash equilibrium
-with `2/3` contacts. -/
-example : (∃ σ : StdSimplex ℝ (Fin 4), ⇑σ.weights = ![1 / 6, 1 / 6, 2 / 3, 0] ∧
-    IsNashEquilibrium pairα (ofAdj pairAdj) σ) ∧
-    ![1 / 6, 1 / 6, 2 / 3, 0] ⬝ᵥ (weightedConnectivity pairα (ofAdj pairAdj) *ᵥ
-      ![1 / 6, 1 / 6, 2 / 3, 0]) = 2 / 3 := by
-  obtain ⟨h0, hpos, heq, hout⟩ := pair_hyps (a := 1 / 6) (b := 1 / 6) (by norm_num) (by norm_num)
-    (by norm_num)
-  obtain ⟨-, -, -, hnash⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos
-    (ofAdj_isSymm pairAdj_symm) (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups
-    ![2, 1] ![1, 0] pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3)
-    ⟨0, by simp [pairGroups]⟩ pair_lam).2 _ h0 hpos heq
-  obtain ⟨hσ, hcontacts, -⟩ := hnash hout
-  exact ⟨hσ, hcontacts⟩
-
 /-- The uniform choice of item 3 is `(1/6, 1/6, 2/3, 0)`: `λ* / (2 · (1 + 1)) = 1/6` on the
 pair, `λ* / (1 · (0 + 1)) = 2/3` on the single activity and `0` off the groups; it is positive
 on the groups and solves the equations `x j + ∑_{k ∼ j} x k = λ* / αᵢ`. -/
@@ -332,6 +317,28 @@ example : ∃ x : Fin 4 → ℝ, x = ![1 / 6, 1 / 6, 2 / 3, 0] ∧ ∀ i, ∀ j 
   have h3 : x 3 = 0 := hx0 3 fun i => by fin_cases i <;> simp [pairGroups]
   refine ⟨x, funext fun j => ?_, fun i j hj => (hx i j hj).2⟩
   fin_cases j <;> simp [h0, h1, h2, h3]
+
+/-- The uniform choice `(1/6, 1/6, 2/3, 0)` has the group totals `λ* mᵢ / (αᵢ (rᵢ + 1))`, `1/3` on
+the pair and `2/3` on the single activity, and is a Nash equilibrium with `2/3` contacts:
+activity `3` has the payoff `11/12 ≥ 2/3`. -/
+example : ∑ j ∈ pairGroups 0, (![1 / 6, 1 / 6, 2 / 3, 0] : Fin 4 → ℝ) j = 1 / 3 ∧
+    ∑ j ∈ pairGroups 1, (![1 / 6, 1 / 6, 2 / 3, 0] : Fin 4 → ℝ) j = 2 / 3 ∧
+    (∃ σ : StdSimplex ℝ (Fin 4), ⇑σ.weights = ![1 / 6, 1 / 6, 2 / 3, 0] ∧
+      IsNashEquilibrium pairα (ofAdj pairAdj) σ) ∧
+    ![1 / 6, 1 / 6, 2 / 3, 0] ⬝ᵥ (weightedConnectivity pairα (ofAdj pairAdj) *ᵥ
+      ![1 / 6, 1 / 6, 2 / 3, 0]) = 2 / 3 := by
+  obtain ⟨h0, hpos, heq, hout⟩ := pair_hyps (a := 1 / 6) (b := 1 / 6) (by norm_num) (by norm_num)
+    (by norm_num)
+  obtain ⟨hsum, -, -, hnash⟩ := (((nash_equilibria pairα (ofAdj pairAdj) pairα_pos
+    (ofAdj_isSymm pairAdj_symm) (ofAdj_mem pairAdj) (ofAdj_self pairAdj_self)).2.2.1 2 pairGroups
+    ![2, 1] ![1, 0] pairGroups_indep pairGroups_regular pairGroups_contact).2 (2 / 3)
+    ⟨0, by simp [pairGroups]⟩ pair_lam).2 _ h0 hpos heq
+  obtain ⟨hσ, hcontacts, -⟩ := hnash hout
+  refine ⟨?_, ?_, hσ, hcontacts⟩
+  · rw [hsum 0]
+    norm_num [pairGroups]
+  · rw [hsum 1]
+    norm_num [pairGroups]
 
 /-- The non-uniform choice `(1/4, 1/12, 2/3, 0)`, with the same group totals, is a Nash
 equilibrium with `2/3` contacts too. -/
