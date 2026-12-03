@@ -17,6 +17,21 @@ public import Mathlib.Topology.Algebra.Module.Basic
 public import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Topology.ContinuousMap.Algebra
 
+/-!
+# Padded commutators in coefficient kernels
+
+Let I be a finite index type, R a topological ring with a continuous real-module
+scalar action, S a semiring and σ:R→+*S a ring homomorphism. For g,h in the
+coefficient kernel K_I⊆GL(I,R), the padded commutator diag(ghg⁻¹h⁻¹,I)
+belongs to the identity component of the doubled kernel K_(I⊕I).
+
+For q∈K_I, a three-factor upper/lower block word W_q(t) uses the scalar
+matrix ((t•1_R)I) to scale q and q⁻¹. The normalized word W_q(t)W_1(t)⁻¹
+stays in the doubled kernel and connects 1 to diag(q,q⁻¹). Multiplying
+these curves for g,h,g⁻¹h⁻¹ gives the stated commutator endpoint.
+The coefficient ring may be noncommutative; empty index types are included.
+-/
+
 @[expose] public section
 
 open Matrix Topology
@@ -27,18 +42,6 @@ namespace KernelPaddedCommutator
 universe uI uR uS uX
 
 variable {I : Type uI} [Fintype I] [DecidableEq I]
-
-private theorem upperUnit_inv
-    {R : Type uR} [Ring R] (A : Matrix I I R) :
-    (BlockElementary.upperUnit A)⁻¹ = BlockElementary.upperUnit (-A) := by
-  apply Units.ext
-  rfl
-
-private theorem lowerUnit_inv
-    {R : Type uR} [Ring R] (A : Matrix I I R) :
-    (BlockElementary.lowerUnit A)⁻¹ = BlockElementary.lowerUnit (-A) := by
-  apply Units.ext
-  rfl
 
 private theorem map_upperUnit_eq_of_map_eq
     {R : Type uR} {S : Type uS} [Ring R] [Semiring S]
@@ -85,7 +88,7 @@ private theorem continuous_upperUnit
       fun_prop
   apply Units.continuous_iff.mpr
   refine ⟨hval, ?_⟩
-  simpa only [upperUnit_inv] using hneg
+  simpa only [BlockElementary.upperUnit_inv] using hneg
 
 private theorem continuous_lowerUnit
     {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
@@ -110,7 +113,7 @@ private theorem continuous_lowerUnit
       fun_prop
   apply Units.continuous_iff.mpr
   refine ⟨hval, ?_⟩
-  simpa only [lowerUnit_inv] using hneg
+  simpa only [BlockElementary.lowerUnit_inv] using hneg
 
 private def scalarMatrixPath
     {R : Type uR} [Ring R] [Module ℝ R]
@@ -187,7 +190,7 @@ private theorem whiteheadTriple_one
       BlockElementary.upperUnit (q : Matrix I I R) *
         BlockElementary.lowerUnit (-(↑(q⁻¹) : Matrix I I R)) *
         BlockElementary.upperUnit (q : Matrix I I R) := by
-  simp only [whiteheadTriple, scaledMatrixPath_one, lowerUnit_inv]
+  simp only [whiteheadTriple, scaledMatrixPath_one, BlockElementary.lowerUnit_inv]
 
 private theorem whiteheadTriple_one_inv
     {R : Type uR} [Ring R] [Module ℝ R] :
@@ -205,7 +208,8 @@ private theorem whiteheadTriple_one_inv
   change (U * L * U)⁻¹ = _
   rw [hfirst, hsecond]
   dsimp only [U, L]
-  simp only [upperUnit_inv, lowerUnit_inv, neg_neg, mul_assoc]
+  simp only [BlockElementary.upperUnit_inv, BlockElementary.lowerUnit_inv,
+    neg_neg, mul_assoc]
 
 private def whiteheadKernelPath
     {R : Type uR} [Ring R] [Module ℝ R]

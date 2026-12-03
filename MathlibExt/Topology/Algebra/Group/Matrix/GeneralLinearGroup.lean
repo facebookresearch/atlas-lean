@@ -63,29 +63,53 @@ prodContinuousMulEquiv:GL(I,R×S)≃ₜ*GL(I,R)×GL(I,S) sends a matrix to its t
 matrices, with continuous inverse given by entrywise pairing.
 -/
 def prodContinuousMulEquiv :
-    GL ι (R × S) ≃ₜ* GL ι R × GL ι S := by
-  let matrixEquiv :
-      Matrix ι ι (R × S) ≃ₜ* Matrix ι ι R × Matrix ι ι S :=
-    { __ := (Matrix.prodRingEquiv ι R S).toMulEquiv
-      continuous_toFun := by
-        change Continuous fun M : Matrix ι ι (R × S) =>
-          (M.map (RingHom.fst R S), M.map (RingHom.snd R S))
-        exact (continuous_id.matrix_map continuous_fst).prodMk
-          (continuous_id.matrix_map continuous_snd)
-      continuous_invFun := by
-        change Continuous fun p : Matrix ι ι R × Matrix ι ι S =>
-          (fun i j => (p.1 i j, p.2 i j))
-        refine continuous_matrix fun i j => ?_
-        exact ((continuous_apply_apply i j).comp continuous_fst).prodMk
-          ((continuous_apply_apply i j).comp continuous_snd) }
-  let productUnitsEquiv :
-      (Matrix ι ι R × Matrix ι ι S)ˣ ≃ₜ* GL ι R × GL ι S :=
-    { __ := MulEquiv.prodUnits
-      continuous_toFun :=
-        (Homeomorph.prodUnits
-          (α := Matrix ι ι R) (β := Matrix ι ι S)).continuous
-      continuous_invFun :=
-        (Homeomorph.prodUnits
-          (α := Matrix ι ι R) (β := Matrix ι ι S)).symm.continuous }
-  exact (Units.mapContinuousMulEquiv matrixEquiv).trans productUnitsEquiv
+    GL ι (R × S) ≃ₜ* GL ι R × GL ι S :=
+  (Units.mapContinuousMulEquiv
+    ({ __ := (Matrix.prodRingEquiv ι R S).toMulEquiv
+       continuous_toFun := by
+         change Continuous fun M : Matrix ι ι (R × S) =>
+           (M.map (RingHom.fst R S), M.map (RingHom.snd R S))
+         exact (continuous_id.matrix_map continuous_fst).prodMk
+           (continuous_id.matrix_map continuous_snd)
+       continuous_invFun := by
+         change Continuous fun p : Matrix ι ι R × Matrix ι ι S =>
+           (fun i j => (p.1 i j, p.2 i j))
+         refine continuous_matrix fun i j => ?_
+         exact ((continuous_apply_apply i j).comp continuous_fst).prodMk
+           ((continuous_apply_apply i j).comp continuous_snd) } :
+      Matrix ι ι (R × S) ≃ₜ* Matrix ι ι R × Matrix ι ι S)).trans
+    (ContinuousMulEquiv.prodUnits (Matrix ι ι R) (Matrix ι ι S))
+
+/-- Forgetting continuity gives the product-semiring equivalence on general linear groups. -/
+@[simp]
+theorem toMulEquiv_prodContinuousMulEquiv :
+    (prodContinuousMulEquiv (ι := ι) (R := R) (S := S) :
+      GL ι (R × S) ≃* GL ι R × GL ι S) =
+      prodSemiringEquiv (R := R) (S := S) ι := by
+  ext g
+  rfl
+
+/-- The first coordinate of the continuous product equivalence is the entrywise first projection. -/
+@[simp]
+theorem prodContinuousMulEquiv_apply_fst (g : GL ι (R × S)) :
+    (prodContinuousMulEquiv (ι := ι) (R := R) (S := S) g).1 =
+      mapRingHom (RingHom.fst R S) g := by
+  rfl
+
+/-- The second coordinate of the continuous product equivalence is the entrywise second projection. -/
+@[simp]
+theorem prodContinuousMulEquiv_apply_snd (g : GL ι (R × S)) :
+    (prodContinuousMulEquiv (ι := ι) (R := R) (S := S) g).2 =
+      mapRingHom (RingHom.snd R S) g := by
+  rfl
+
+/-- The inverse continuous product equivalence pairs the two matrix entries. -/
+@[simp]
+theorem coe_prodContinuousMulEquiv_symm_apply
+    (g : GL ι R × GL ι S) (i j : ι) :
+    ((↑((prodContinuousMulEquiv (ι := ι) (R := R) (S := S)).symm g) :
+      Matrix ι ι (R × S)) i j) =
+      ((g.1 : Matrix ι ι R) i j, (g.2 : Matrix ι ι S) i j) := by
+  rfl
+
 end Matrix.GeneralLinearGroup

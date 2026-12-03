@@ -102,7 +102,7 @@ example :
     (g : Matrix (Fin 2) (Fin 2) (ℚ × ℚ)) 0 1 = (2, 0) ∧
       (g : Matrix (Fin 2) (Fin 2) (ℚ × ℚ)) 1 0 = (0, 3) := by
   dsimp only
-  simp [Matrix.GeneralLinearGroup.coe_prodEquiv_symm_apply,
+  simp [Matrix.GeneralLinearGroup.coe_prodSemiringEquiv_symm_apply,
     upper, lower, Matrix.GeneralLinearGroup.coe_elementary, Matrix.single]
 
 /-- Stabilization of the empty matrix produces the one-by-one identity. -/
