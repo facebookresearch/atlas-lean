@@ -1,10 +1,11 @@
-# Étale homomorphisms of smooth group schemes
+# Étaleness of multiplication by n on an abelian variety
 
 This node is still to be broken down: the statement is precise, but its proof is not.
 
-Let $k$ be a field, $A$ an abelian variety over $k$ and $n > 0$ an integer. Then multiplication
-$n_A \colon A \to A$ by $n$ is étale if and only if its differential $(d n_A)_0 = n$ on
-$T_0 A$ is an isomorphism, that is, if and only if the characteristic of $k$ does not divide $n$.
+Let $k$ be a field, $A$ an abelian variety over $k$ of positive dimension and $n > 0$ an integer.
+Then multiplication $n_A \colon A \to A$ by $n$ is étale if and only if its differential
+$(d n_A)_0 = n$ on $T_0 A$ is an isomorphism, that is, if and only if the characteristic of $k$
+does not divide $n$.
 
 ## Depends on
 
@@ -19,7 +20,7 @@ $T_0 A$ is an isomorphism, that is, if and only if the characteristic of $k$ doe
 
 - [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md),
   for étaleness at the identity
-- [Differential of a product of morphisms](differential-of-a-product-of-morphisms.md), for
+- [Differential of a sum of homomorphisms of abelian varieties](differential-of-a-product-of-morphisms.md), for
   $(d n_A)_0 = n$
 
 Its other inputs are listed under Expansion.
