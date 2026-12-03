@@ -165,9 +165,10 @@ theorem hasDerivAt_expansion
   field_simp
   ring
 
-/-- **Raychaudhuri inequality.** At a time `t` where `J` solves the Jacobi equation
-`J'' = -R J`, is invertible, has vanishing Wronskian `J'ᵀ J - Jᵀ J'`, and `trace R ≥ 0`, the
-expansion `θ = trace (J' J⁻¹)` has a derivative `θ'` with `θ' ≤ -θ² / 2`. -/
+/-- **Raychaudhuri inequality.** Let `J` and `R` be real `2 × 2` matrix-valued functions.
+Suppose that `J'' = -R J` holds entrywise at `t`, that `J t` is invertible, that the Wronskian
+`J'ᵀ J - Jᵀ J'` vanishes at `t`, and that `trace (R t) ≥ 0`. Then the expansion
+`θ = trace (J' J⁻¹)` has a derivative at `t` satisfying `θ' ≤ -θ² / 2`. -/
 theorem raychaudhuri_le
     (hJ : ∀ i j, HasDerivAt (fun r ↦ J r i j) (J' t i j) t)
     (hJ' : ∀ i j, HasDerivAt (fun r ↦ J' r i j) (-(R t * J t) i j) t) (hdet : (J t).det ≠ 0)
@@ -181,11 +182,11 @@ theorem raychaudhuri_le
   have := trace_sq_div_two_le_trace_mul_self hsym
   linarith
 
-/-- **Raychaudhuri inequality along a solution.** Let `J` solve the Jacobi equation
-`J'' = -R J`, with `R` symmetric and `trace R ≥ 0`, on an order-connected set `s` of times, and
-let the Wronskian `J'ᵀ J - Jᵀ J'` vanish at one time of `s`. Then at every time of `s` where `J`
-is invertible, the expansion `θ = trace (J' J⁻¹)` has a derivative `θ'` with
-`θ' ≤ -θ² / 2`. -/
+/-- **Raychaudhuri inequality along a solution.** Let `J` and `R` be real `2 × 2` matrix-valued
+functions. Suppose `J'' = -R J` holds entrywise on an order-connected set `s` of times, with
+`R` symmetric and `trace R ≥ 0` throughout `s`. If the Wronskian `J'ᵀ J - Jᵀ J'` vanishes at
+one time in `s`, then at every time in `s` where `J` is invertible, the expansion
+`θ = trace (J' J⁻¹)` has a derivative satisfying `θ' ≤ -θ² / 2`. -/
 theorem raychaudhuri_le_of_mem {s : Set ℝ} (hs : s.OrdConnected)
     (hJ : ∀ t ∈ s, ∀ i j, HasDerivAt (fun r ↦ J r i j) (J' t i j) t)
     (hJ' : ∀ t ∈ s, ∀ i j, HasDerivAt (fun r ↦ J' r i j) (-(R t * J t) i j) t)

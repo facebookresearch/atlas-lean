@@ -40,11 +40,11 @@ open Set Matrix
 
 namespace ScreenJacobi
 
-/-- **Focal point of a matrix Jacobi equation.** Let `J` solve the Jacobi equation
-`J'' = -R J` (entrywise, with velocity `J'`) on `[a, a + 2 / |θ₀|]`, where `R` is symmetric with
-`trace R ≥ 0`, let the Wronskian `J'ᵀ J - Jᵀ J'` vanish at `a`, and let the expansion
-`trace (J' J⁻¹)` at `a` be `θ₀ < 0`. Then `det J` vanishes at some time of
-`(a, a + 2 / |θ₀|]`. -/
+/-- **Focal point of a matrix Jacobi equation.** Let `J` and `R` be real `2 × 2` matrix-valued
+functions. Suppose `J'' = -R J` holds entrywise, with velocity `J'`, on `[a, a + 2 / |θ₀|]`,
+where `R` is symmetric with `trace R ≥ 0`. If the Wronskian `J'ᵀ J - Jᵀ J'` vanishes at `a`
+and the initial expansion `trace (J' J⁻¹)` at `a` is `θ₀ < 0`, then `det J` vanishes at some
+time in `(a, a + 2 / |θ₀|]`. -/
 theorem exists_det_eq_zero {J J' R : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {a θ₀ : ℝ}
     (hθ : (J' a * (J a)⁻¹).trace = θ₀) (hθ₀ : θ₀ < 0)
     (hJ : ∀ t ∈ Icc a (a + 2 / |θ₀|), ∀ i j, HasDerivAt (fun r ↦ J r i j) (J' t i j) t)
