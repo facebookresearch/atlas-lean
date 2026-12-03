@@ -74,7 +74,7 @@ theorem exists_isAttached_of_lift {O O' : Subring ℂ} [IsLocalRing O] [IsLocalR
     {F : Type*} [Field F] (ρ : GQ →* GL (Fin 2) F) (ι' : F →+* IsLocalRing.ResidueField O')
     (h : IsAttached O' N ℓ k ε a' ρ ι') :
     ∃ ι : F →+* IsLocalRing.ResidueField O, IsAttached O N ℓ k ε a ρ ι := by
-  have := isLocalHom_inclusion hO hm
+  have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
   set R := IsLocalRing.ResidueField.map (Subring.inclusion hO)
   have hε' : ∀ d, ε d ∈ O' := fun d ↦ hO (hε d)
   have ha' : ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ → a' p = (R ∘ a) p := fun p hp hpN ↦ by
