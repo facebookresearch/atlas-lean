@@ -57,13 +57,15 @@ The computation of `isPosDefKernel_genericStringKernel`, item 7, charges one ope
 step of the inner sums: reading `E` at one pair of letters, one exponential, one product and one
 addition. Reading the strings, the positional weights `e^{-(i-j)²/(2σp²)}` and the outer
 additions are free, and so is the precomputation of `E`, which the source leaves out of its count
-as well.
+as well. So the count is that of the inner sums only, the part of the source's
+`O(|x| |x'| L)` time that their incremental accumulation concerns; it is `0` for `L = 0`,
+although the computation visits `(|x| + 1)(|x'| + 1)` cells.
 
 ## References
 
 * S. Giguère, M. Marchand, F. Laviolette, A. Drouin and J. Corbeil, *Learning a peptide-protein
   binding affinity predictor with kernel ridge regression*, BMC Bioinformatics 14 (2013), 82,
-  Eqs. (1)–(11) and Theorem 1.
+  Eqs. (1)–(11), Theorem 1 and its proof in Additional file 1.
 -/
 
 @[expose] public section
@@ -351,11 +353,6 @@ theorem norm_concatEncoding_sub_sq {d : ℕ} (ψ : α → EuclideanSpace ℝ (Fi
   rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   simp [EuclideanSpace.real_norm_sq_eq]
 
-private theorem sum_Icc_one_eq_sum_range {M : Type*} [AddCommMonoid M] (m : ℕ) (f : ℕ → M) :
-    ∑ l ∈ Finset.Icc 1 m, f l = ∑ l ∈ Finset.range m, f (l + 1) := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-  simp [add_comm]
-
 private theorem take_zipWith_eq_ofFn (E : α → α → ℝ) (x x' : List α) (l i j : ℕ)
     (hi : i + l ≤ x.length) (hj : j + l ≤ x'.length) :
     (List.zipWith E (x.drop i) (x'.drop j)).take l =
@@ -447,10 +444,6 @@ private theorem foldlM_sum {β : Type*} (F : ℝ → β → TimeM ℕ ℝ) (v : 
     · simp [ih, add_assoc]
     · simp [ih]
 
-private theorem map_zip_eq_zipWith (E : α → α → ℝ) (u v : List α) :
-    (List.zip u v).map (fun p => E p.1 p.2) = List.zipWith E u v :=
-  List.map_uncurry_zip_eq_zipWith
-
 private theorem sum_map_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
     ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
   rw [← List.toFinset_range, List.sum_toFinset _ List.nodup_range]
@@ -473,10 +466,12 @@ theorem genericStringKernelTimed_eq (E : α → α → ℝ) (L : ℕ) (σp σc :
       ∑ l ∈ Finset.Icc 1 (min L (min (x.length - i) (x'.length - j))),
         exp (-((List.zipWith E (x.drop i) (x'.drop j)).take l).sum / (2 * σc ^ 2)) := by
     intro i j
-    rw [sum_Icc_one_eq_sum_range, hlen]
+    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel, hlen]
     refine Finset.sum_congr rfl fun l hl => ?_
     rw [Finset.mem_range] at hl
-    rw [List.map_take, map_zip_eq_zipWith, List.take_take, min_eq_left (by omega)]
+    rw [add_comm 1 l, List.map_take, List.map_zip_eq_zipWith, List.take_take,
+      min_eq_left (by omega)]
+    rfl
   unfold genericStringKernelTimed
   rw [foldlM_sum _ (fun i : ℕ => ∑ j ∈ Finset.range (x'.length + 1),
       exp (-((i : ℝ) - j) ^ 2 / (2 * σp ^ 2)) *
@@ -534,13 +529,13 @@ concatenation of `ψ(y_1), …, ψ(y_l)`. A kernel is symmetric positive semi-de
    `u_i = x_{i+1..i+l}` and `u'_j = x'_{j+1..j+l}`, is symmetric positive semi-definite on the
    strings of length at least `L` (the integrability hypothesis, which makes the integrals exist,
    is not in the source);
-2. `GS` is symmetric positive semi-definite on the strings of length at least `L`;
-3. there are a real Hilbert space `H` and a map `φ` from the strings of length at least `L` to
-   `H` with `GS(x, x') = ⟪φ(x), φ(x')⟫` for all such `x, x'`;
-4. kernel ridge regression: for strings `x_1, …, x_m` of length at least `L`, targets
-   `e ∈ ℝ^m` and `C > 0`, with `K = (GS(x_a, x_b))_{a,b}` the kernel matrix, the matrix
-   `K + I/C` has a nonzero determinant, and `α ∈ ℝ^m` solves `(K + I/C) α = e` if and only if
-   `α = (K + I/C)⁻¹ e`: the solution `α = (K + I/C)⁻¹ e` exists and is unique;
+2. `GS` is symmetric positive semi-definite on all strings;
+3. there are a real Hilbert space `H` and a map `φ` from the strings to `H` with
+   `GS(x, x') = ⟪φ(x), φ(x')⟫` for all strings `x, x'`;
+4. kernel ridge regression: for strings `x_1, …, x_m`, targets `e ∈ ℝ^m` and `C > 0`, with
+   `K = (GS(x_a, x_b))_{a,b}` the kernel matrix, the matrix `K + I/C` has a nonzero
+   determinant, and `α ∈ ℝ^m` solves `(K + I/C) α = e` if and only if `α = (K + I/C)⁻¹ e`:
+   the solution `α = (K + I/C)⁻¹ e` exists and is unique;
 5. `‖ψ_l(y) - ψ_l(y')‖² = ∑_{k=1}^{l} E(y_k, y'_k)` for all words `y, y'` of length `l`;
 6. `GS(x, x') = ∑_{i=0}^{|x|} ∑_{j=0}^{|x'|} e^{-(i-j)²/(2σp²)} B_{i,j}` for all strings `x, x'`,
    where `B_{i,j} = ∑_{l=1}^{min(L, |x|-i, |x'|-j)} e^{-S_l/(2σc²)}` and
@@ -552,16 +547,20 @@ concatenation of `ψ(y_1), …, ψ(y_l)`. A kernel is symmetric positive semi-de
    `t`, started at `1`, by `e^{-E(x_{i+k}, x'_{j+k})/(2σc²)}` and adds `t` to `B_{i,j}`, charging
    one operation per pair and nothing else; then it adds `e^{-(i-j)²/(2σp²)} B_{i,j}` to the
    total. It returns `GS(x, x')` with exactly
-   `∑_{i=0}^{|x|} ∑_{j=0}^{|x'|} min(L, |x| - i, |x'| - j)` operations, at most `L |x| |x'|`.
+   `∑_{i=0}^{|x|} ∑_{j=0}^{|x'|} min(L, |x| - i, |x'| - j)` operations, at most `L |x| |x'|`:
+   at most `L` for each `B_{i,j}`. The count covers the inner sums only; the
+   `(|x| + 1)(|x'| + 1)` cells themselves are not charged.
 
 Source: S. Giguère, M. Marchand, F. Laviolette, A. Drouin and J. Corbeil, *Learning a
 peptide-protein binding affinity predictor with kernel ridge regression*, BMC Bioinformatics 14
-(2013), 82: Theorem 1 (item 1, stated there without the integrability hypothesis); the paragraph
-after Theorem 1, which derives item 2 from it; the paragraph before the subsection of Theorem 1,
-which states item 3; Eq. (1) and the remark after it that `K + I/C` is invertible when `K` is
-symmetric positive semi-definite and `C > 0` (item 4); Eq. (5) (item 5); Eqs. (6)–(9) (item 6);
-and Eqs. (10)–(11), with `O(L)` operations for each `B_{i,j}` and `O(|x| |x'| L)` time for an
-evaluation (item 7). The cost model of item 7 is not in the source. -/
+(2013), 82: Theorem 1 and its proof in Additional file 1 (item 1; neither states the
+integrability hypothesis); the paragraph after Theorem 1, which derives item 2 from it on the
+strings of length at least `L`, on which Eq. (4) defines the kernel; the paragraph before the
+subsection of Theorem 1, which states item 3 for each finite sequence;
+Eq. (1) and the remark after it that `K + I/C` is invertible when `K` is symmetric positive
+semi-definite and `C > 0` (item 4); Eq. (5) (item 5); Eqs. (6)–(9) (item 6); and Eqs. (10)–(11)
+with `O(L)` operations for each `B_{i,j}` (item 7). The cost model of item 7 is not in the
+source. -/
 theorem isPosDefKernel_genericStringKernel {d : ℕ} (ψ : α → EuclideanSpace ℝ (Fin d)) (L : ℕ)
     {σp σc : ℝ} (hσp : 0 < σp) (hσc : 0 < σc) :
     (∀ (A B : ℝ → ℝ) (K : (l : ℕ) → (Fin l → α) → (Fin l → α) → ℝ),
@@ -569,18 +568,13 @@ theorem isPosDefKernel_genericStringKernel {d : ℕ} (ψ : α → EuclideanSpace
       (∀ z z' : ℝ, Integrable fun t => B (z - t) * B (z' - t)) →
       (∀ z z' : ℝ, A (z - z') = ∫ t, B (z - t) * B (z' - t)) →
       IsPosDefKernel fun x x' : {x : List α // L ≤ x.length} => substringPairKernel L A K x x') ∧
-    IsPosDefKernel (fun x x' : {x : List α // L ≤ x.length} => genericStringKernel ψ L σp σc x x') ∧
+    IsPosDefKernel (genericStringKernel ψ L σp σc) ∧
     (∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℝ H) (_ : CompleteSpace H)
-      (φ : {x : List α // L ≤ x.length} → H),
-        ∀ x x' : {x : List α // L ≤ x.length}, genericStringKernel ψ L σp σc x x' = ⟪φ x, φ x'⟫) ∧
-    (∀ (m : ℕ) (xs : Fin m → {x : List α // L ≤ x.length}) (e : Fin m → ℝ) (C : ℝ), 0 < C →
-      IsUnit (kernelMatrix (fun x x' : {x : List α // L ≤ x.length} =>
-        genericStringKernel ψ L σp σc x x') xs xs + C⁻¹ • 1).det ∧
-      ∀ a : Fin m → ℝ,
-        (kernelMatrix (fun x x' : {x : List α // L ≤ x.length} =>
-          genericStringKernel ψ L σp σc x x') xs xs + C⁻¹ • 1) *ᵥ a = e ↔
-        a = (kernelMatrix (fun x x' : {x : List α // L ≤ x.length} =>
-          genericStringKernel ψ L σp σc x x') xs xs + C⁻¹ • 1)⁻¹ *ᵥ e) ∧
+      (φ : List α → H), ∀ x x' : List α, genericStringKernel ψ L σp σc x x' = ⟪φ x, φ x'⟫) ∧
+    (∀ (m : ℕ) (xs : Fin m → List α) (e : Fin m → ℝ) (C : ℝ), 0 < C →
+      IsUnit (kernelMatrix (genericStringKernel ψ L σp σc) xs xs + C⁻¹ • 1).det ∧
+      ∀ a : Fin m → ℝ, (kernelMatrix (genericStringKernel ψ L σp σc) xs xs + C⁻¹ • 1) *ᵥ a = e ↔
+        a = (kernelMatrix (genericStringKernel ψ L σp σc) xs xs + C⁻¹ • 1)⁻¹ *ᵥ e) ∧
     (∀ (l : ℕ) (y y' : Fin l → α),
       ‖concatEncoding ψ l y - concatEncoding ψ l y'‖ ^ 2 = ∑ k, ‖ψ (y k) - ψ (y' k)‖ ^ 2) ∧
     (∀ x x' : List α, genericStringKernel ψ L σp σc x x' =
@@ -596,8 +590,7 @@ theorem isPosDefKernel_genericStringKernel {d : ℕ} (ψ : α → EuclideanSpace
             min L (min (x.length - i) (x'.length - j))⟩ ∧
       ∑ i ∈ Finset.range (x.length + 1), ∑ j ∈ Finset.range (x'.length + 1),
         min L (min (x.length - i) (x'.length - j)) ≤ L * x.length * x'.length := by
-  have hGS := isPosDefKernel_comp (isPosDefKernel_genericStringKernel_all ψ L hσp hσc)
-    (Subtype.val : {x : List α // L ≤ x.length} → List α)
+  have hGS := isPosDefKernel_genericStringKernel_all ψ L hσp hσc
   refine ⟨fun A B K hK hB hA => isPosDefKernel_comp (isPosDefKernel_substringPairKernel L hK hB hA)
       Subtype.val, hGS, exists_featureMap_of_isPosDefKernel hGS,
     fun m xs e C hC => kernelRidge hGS xs e hC, norm_concatEncoding_sub_sq ψ,
