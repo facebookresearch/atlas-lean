@@ -23,7 +23,8 @@ it solves the lag equation `Ce' = ke0 * (Cp - Ce)`, starts at
 `Ce0`, and stays nonnegative for nonnegative input. From
 `Ce0 = 0` it agrees, for `t ≥ 0`, with every function that is
 continuous there, starts at `0` and solves the lag equation at
-every `t > 0` outside a countable set (`eq_effectConc_of_ode`).
+every `t > 0` outside a countable set, when `Cp` is integrable on
+each `[0, T]` (`eq_effectConc_of_ode`).
 
 ## References
 
