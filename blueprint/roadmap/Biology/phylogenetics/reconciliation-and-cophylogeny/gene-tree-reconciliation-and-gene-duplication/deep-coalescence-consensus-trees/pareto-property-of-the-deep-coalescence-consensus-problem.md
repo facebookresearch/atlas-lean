@@ -10,8 +10,8 @@ equivalent to the number of extra lineages. The **deep coalescence consensus tre
 
 ## Depends on
 
-- [Dc](../../../../not-yet-classified/lcareconciliation/dc.md)
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Dc](../lcareconciliation/dc.md)
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 

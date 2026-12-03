@@ -1,6 +1,6 @@
 # Completed product for Goldfeld's condition (C3) from a weight-two newform
 
-Let $f$ be a normalized newform of weight $2$ and level $N$ with sign $\varepsilon(f)$, let $K$ be an imaginary
+Let $f$ be a normalized newform of weight $2$ and level $N$, let $K$ be an imaginary
 quadratic field of discriminant $-d$, $d > 4$, with $d$ prime to $N$ and $\chi = \left(\frac{-d}{\cdot}\right)$ such that
 $\chi(-N) = 1$, let $\lambda$ be the completely multiplicative function with $\lambda(p) = -1$, and put
 $M = N/(4\pi^2)$, $\gamma(s) = M^s \Gamma(s)^2$,
@@ -14,9 +14,13 @@ vertical strips, invariant under $s \mapsto 2 - s$, with a zero of order at leas
 of Oesterlé's form of Goldfeld's criterion.
 
 The identity: $\Psi G = L(f, s) L(f \otimes \chi, s)$, the level of $f \otimes \chi$ is $N d^2$ by the
-[twist](../quadratic-twist-of-newform.md), and $N^{s/2} (N d^2)^{s/2} (2\pi)^{-2s} = d^s (N / 4\pi^2)^s = d^s M^s$. By the
-[functional equation](weight-two-newform-euler-product-and-sign.md) of $\Lambda(f, s)$ and of $\Lambda(f \otimes \chi, s)$, both
-entire and of rapid decay in vertical strips, the product is entire, of rapid decay, and satisfies
+[twist](../quadratic-twist-of-newform.md), and $N^{s/2} (N d^2)^{s/2} (2\pi)^{-2s} = d^s (N / 4\pi^2)^s = d^s M^s$. Write
+$\varepsilon(g)$ for the [Fricke eigenvalue](../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md) of a newform $g$ of level $Q$,
+$g \mid_2 W_Q = \varepsilon(g) g$; this page writes the sign with that convention, in which the twist relation
+$\varepsilon(f \otimes \chi) = \chi(-N) \varepsilon(f)$ of the [twist](../quadratic-twist-of-newform.md) page also holds, as changing the convention changes both
+signs. By the [functional equation](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md)
+$\Lambda(g, 2 - s) = -\varepsilon(g) \Lambda(g, s)$, for $g = f$ and $g = f \otimes \chi$, and the
+[rapid decay](weight-two-newform-euler-product-and-sign.md) of both in vertical strips, the product is entire, of rapid decay, and satisfies
 $\Lambda(f, 2 - s) \Lambda(f \otimes \chi, 2 - s) = \varepsilon(f) \varepsilon(f \otimes \chi) \Lambda(f, s) \Lambda(f \otimes \chi, s)$, with
 $\varepsilon(f \otimes \chi) = \chi(-N) \varepsilon(f) = \varepsilon(f)$, so that the sign is $\varepsilon(f)^2 = 1$. The zero of order at least $3$
 of $L(f, s)$ at $s = 1$ is one of $\Lambda(f, s)$, as $N^{s/2} (2\pi)^{-s} \Gamma(s)$ does not vanish at $1$, and
@@ -24,12 +28,14 @@ $\Lambda(f \otimes \chi, s)$ is entire.
 
 ## Depends on
 
-- [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for $f \otimes \chi$ and $\varepsilon(f \otimes \chi)$
+- [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for $f \otimes \chi$
 - [Kronecker symbol](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi$
 
 ## Proof depends on
 
-- [Euler product and functional equation of a weight-two newform](weight-two-newform-euler-product-and-sign.md), for the continuation, rapid decay and functional equation of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$
+- [Functional equation of the $L$-function of a newform](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md), for the continuation and functional equation of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$
+- [Fricke eigenvalue of a newform](../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md), for $\varepsilon(f)$ and $\varepsilon(f \otimes \chi)$
+- [Euler product and functional equation of a weight-two newform](weight-two-newform-euler-product-and-sign.md), for the rapid decay of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$ in vertical strips
 - [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for the level $N d^2$ and the sign $\chi(-N) \varepsilon(f)$ of $f \otimes \chi$
 
 ## Sources

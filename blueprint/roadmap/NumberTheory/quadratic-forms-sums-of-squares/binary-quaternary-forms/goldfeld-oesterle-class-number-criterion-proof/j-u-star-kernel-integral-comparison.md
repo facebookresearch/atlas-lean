@@ -9,7 +9,7 @@ $$\int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \,
 
 both sides being real; moreover the integrand on the left is integrable on the line and the left side is nonnegative.
 
-The argument (recomputed). As $d^{s - 1/2} \gamma(s + \frac12) = d^{-1/2} M^{1/2} (dM)^s \, \Gamma(s + \frac12)^2$ and $\Gamma(s + \frac12)$ is the transform of the image $\mu_\Gamma$
+The argument. As $d^{s - 1/2} \gamma(s + \frac12) = d^{-1/2} M^{1/2} (dM)^s \, \Gamma(s + \frac12)^2$ and $\Gamma(s + \frac12)$ is the transform of the image $\mu_\Gamma$
 of $e^{-u} u^{-1/2} \, du$ under $u \mapsto u^{-1}$ (for $\operatorname{Re} s > -\frac12$), each side is $d^{-1/2} M^{1/2}$ times the function $J$ attached to the
 measures $\mu_\Gamma, \mu_\Gamma, \mu_1, \ldots, \mu_r$ (resp. $\mu_\Gamma, \mu_\Gamma, \mu'_1, \ldots, \mu'_r$) and $a = \frac12$, at $x = (dM)^{-1}$. So
 [Lemme 3](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-le-of-integrat.md) compares them, the two copies of $\mu_\Gamma$ being the same on both sides, and Lemme 2 gives the integrability and the nonnegativity.
@@ -21,4 +21,4 @@ measures $\mu_\Gamma, \mu_\Gamma, \mu_1, \ldots, \mu_r$ (resp. $\mu_\Gamma, \mu_
 
 ## Sources
 
-- Recomputed; it is the comparison step of Oesterlé's (3.4.3), Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.4 (p. 317), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.4 (p. 317), the comparison step of (3.4.3), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).

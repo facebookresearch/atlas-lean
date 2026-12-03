@@ -13,9 +13,7 @@ This is the first equality of Oesterlé's (1.3.2), stated there for an imaginary
 The argument: by the [factorization](../../../zeta-l-functions/dirichlet-l-functions/dedekind-zeta-quadratic-field-factorization.md)
 $\zeta_K(s) = \zeta(s) L(s, \chi)$ and the Euler products of $\zeta(s)$, $\zeta(2s)$ and $L(s, \chi)$, absolutely
 convergent for $\operatorname{Re} s > 1$ ($\chi$ being completely multiplicative), the quotient is
-$\prod_p (1 - p^{-2s})(1 - p^{-s})^{-1}(1 - \chi(p) p^{-s})^{-1}$, and $1 - p^{-2s} = (1 - p^{-s})(1 + p^{-s})$. The Euler
-products are in Mathlib, which has no ATLAS pages for them: `riemannZeta_eulerProduct_tprod` for $\zeta$ and
-`DirichletCharacter.LSeries_eulerProduct_tprod` for $L(s, \chi)$.
+$\prod_p (1 - p^{-2s})(1 - p^{-s})^{-1}(1 - \chi(p) p^{-s})^{-1}$, and $1 - p^{-2s} = (1 - p^{-s})(1 + p^{-s})$.
 
 ## Depends on
 

@@ -8,7 +8,7 @@ that $\Psi$ extends holomorphically to a neighbourhood of $\Delta$, still writte
 $J_1(U) = \int_\Delta d^{s - 1} \gamma(s) \Psi(s) G(U, s) (s - 1)^{-3} \, \frac{ds}{2\pi i}$ and
 $c_3 = \int_\Delta |\gamma(s) \Psi(s) (s - 1)^{-3}| \, \frac{|ds|}{2\pi}$.
 
-**Lemma.** The integral defining $c_3$ is finite, and for every real $U$ (Oesterlé's (3.2.2))
+**Lemma.** The integral defining $c_3$ is finite, and for every real $U \ge 1$ (Oesterlé's (3.2.2))
 
 $$|J_1(U)| \le c_3 \sup_{s \in \Delta} |G(U, s)|.$$
 
