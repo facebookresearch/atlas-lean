@@ -152,7 +152,7 @@ example : ¬ Projective quotientObject := by
     have hm := a.hom.map_smul (2 : ℤ) (1 : ZMod 2)
     have hz : (2 : ℤ) • (1 : ZMod 2) = 0 := by
       rw [zsmul_eq_mul]
-      rw [show (2 : ZMod 2) = 0 from ZMod.natCast_self 2, zero_mul]
+      rw [Int.cast_two, show (2 : ZMod 2) = 0 from ZMod.natCast_self 2, zero_mul]
     rw [hz, map_zero] at hm
     simpa only [smul_eq_mul] using hm.symm
   have hz : a (1 : ZMod 2) = 0 := by
@@ -168,8 +168,9 @@ example : (chosenComparison.f 0) (1 : ℤ) = (1 : ZMod 2) := by
   have hq : quotient.hom (1 : ℤ) = (1 : ZMod 2) := by
     change (1 : ZMod 2) = 1
     rfl
-  change (ConcreteCategory.hom (((ChainComplex.single₀ C).map quotient).f 0)) (1 : ℤ) = _
-  simpa only [target, ChainComplex.single₀_map_f_zero] using hq
+  dsimp only [ChainComplex.single₀, HomologicalComplex.single]
+  simpa only [dif_pos rfl, ite_eq_left rfl, eqToHom_refl,
+    Category.id_comp, Category.comp_id] using hq
 
 /-- The canonical derived comparison has the independently computed quotient coordinate `1`. -/
 example : augmentedValue 1 = 1 := by
