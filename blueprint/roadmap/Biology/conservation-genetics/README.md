@@ -15,6 +15,7 @@
 
 - [Haplotype-count estimator of the squared linkage disequilibrium](haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
 - [Unbiasedness of the haplotype-count estimator of the squared linkage disequilibrium](unbiasedness-of-the-haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
+- [Unbiased estimation of squared linkage disequilibrium from unphased genotypes](unbiased-squared-linkage-disequilibrium-from-unphased-genotypes.md)
 
 ## Further mathematical reading
 

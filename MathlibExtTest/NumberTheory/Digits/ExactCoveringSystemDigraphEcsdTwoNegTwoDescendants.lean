@@ -56,4 +56,41 @@ example : IsKDescendant (ecsdAdj ![2, -2] ![0, 2]) 3 3 (-20) := by
   apply (ecsd_two_neg_two_descendants 2 3 (-20) 3 (by decide)).mpr
   exact Or.inr (Or.inl ⟨2, by decide, by decide, Or.inr (by norm_num)⟩)
 
+-- Offset 9 has both loops; at offset 5 the only loop among 0 and 1 is at 0.
+example :
+    ecsdAdj ![2, -2] ![0, 9] 0 0 ∧ ecsdAdj ![2, -2] ![0, 9] 3 3 ∧
+      ecsdAdj ![2, -2] ![0, 5] 0 0 ∧ ¬ ecsdAdj ![2, -2] ![0, 5] 1 1 := by
+  norm_num [ecsdAdj_two]
+
+-- At offset 5 the positive-length walk 1 → 2 → 1 witnesses cyclicity.
+example : Relation.TransGen (ecsdAdj ![2, -2] ![0, 5]) 1 1 ∧ 0 ≤ (1 : ℤ) ∧ 2 * (1 : ℤ) < 5 := by
+  refine ⟨(Relation.TransGen.single (b := 2) ?_).tail ?_, by decide, by decide⟩ <;>
+    norm_num [ecsdAdj_two]
+
+-- The only predecessor of 3 at offset 5 is 1, but the region x < 0 or 3 ≤ x is forward closed.
+example : ¬ Relation.TransGen (ecsdAdj ![2, -2] ![0, 5]) 3 3 := by
+  have hout {x : ℤ} (h : Relation.ReflTransGen (ecsdAdj ![2, -2] ![0, 5]) 3 x) :
+      x < 0 ∨ 3 ≤ x := by
+    induction h with
+    | refl => exact Or.inr le_rfl
+    | tail _ hedge ih =>
+      rw [ecsdAdj_two] at hedge
+      omega
+  intro h
+  obtain ⟨x, hwalk, hlast⟩ := Relation.TransGen.tail'_iff.mp h
+  have hx := hout hwalk
+  rw [ecsdAdj_two] at hlast
+  omega
+
+-- Test transport by computing the edges before and after scaling, for both a cycle and a noncycle.
+example :
+    IsDigraphCycle (ecsdAdj ![2, -2] ![0, 5]) [1, 2] ∧
+      IsDigraphCycle (ecsdAdj ![2, -2] ![0, 15]) ([1, 2].map ((3 : ℤ) * ·)) ∧
+      ¬ IsDigraphCycle (ecsdAdj ![2, -2] ![0, 5]) [1, 3] ∧
+      ¬ IsDigraphCycle (ecsdAdj ![2, -2] ![0, 15]) ([1, 3].map ((3 : ℤ) * ·)) := by
+  norm_num [isDigraphCycle_pair, ecsdAdj_two]
+
+example : Relation.TransGen (ecsdAdj ![2, -2] ![0, 5]) 2 2 := by
+  exact ((ecsd_two_neg_two_cycles 5 (by decide)).2.1 2).2 (by decide)
+
 end MathlibExtTest.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants

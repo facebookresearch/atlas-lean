@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.RookNumberFactorization
 public import MathlibExt.Combinatorics.Enumerative.WeightedFilePlacements
+public import MathlibExt.Combinatorics.Enumerative.TwoRookBlockCancellation
 
 /-!
 # Weighted file placements on singleton boards
@@ -109,38 +110,6 @@ Article A58, Corollary 6 and the sentence before it (`integers-2024-A58-cor-6`).
 public theorem_wanted weightedFileNumber_eq_levelRookNumber_of_singleton (m : ℕ) (hm : 1 ≤ m)
     (b : List ℕ) (hb : IsSingletonBoard m b) (k : ℕ) :
     weightedFileNumber m b k = (levelRookNumber m b k : ℤ)
-
-/-- **Weights cancel on a block with two rooks in the chosen level.** Let $m \ge 2$, let $B$ be a
-singleton board for $m$, with rows numbered from $0$ and row $r$ in level $\lfloor r/m \rfloor$,
-and let $F_0$ be a file placement on $B$. Let $l$ be the chosen level of $F_0$ (among the levels
-holding at least two cells of $F_0$, one holding the fewest, the lowest on ties) and $c_0$ the
-leftmost cell of $F_0$ in level $l$, and suppose that level $l$ holds exactly two cells of $F_0$.
-Then the $m$-weights $\operatorname{wt}_m(F)$ of the file placements $F$ in the block $P(F_0)$
-sum to $0$, where $P(F_0)$ consists of the file placements on $B$ that agree with $F_0$ outside
-level $l$, use the same columns as $F_0$ inside level $l$, and contain $c_0$.
-
-Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
-Article A58, Lemma 8 (`integers-2024-A58-lem-8`). -/
-public theorem_wanted sum_filePlacementWeight_block_of_two (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
-    (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (l : ℕ) (c₀ : ℕ × ℕ) (hl : IsChosenLevelAndLeftmost m F₀ l c₀)
-    (h2 : (F₀.filter fun c => c.2 / m = l).card = 2) :
-    ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0
-
-/-- **Cancellation of the weights over a block.** Let $m \ge 2$ and let $B$ be a singleton board
-for $m$. Let $F_0$ be a file placement on $B$ that is not an $m$-level rook placement. Let $l$ be a
-level and $c_0$ a cell such that $l$ holds at least two cells of $F_0$ and holds the fewest cells
-of $F_0$ among all such levels (the lowest such level on ties), and $c_0$ is the leftmost cell of
-$F_0$ in level $l$. Then the $m$-weights of the file placements in the block $P(F_0)$ determined
-by $l$ and $c_0$ sum to $0$: $\sum_{F \in P(F_0)} \mathrm{wt}_m(F) = 0$.
-
-Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
-Article A58, Theorem 9 (`integers-2024-A58-thm-9`). -/
-public theorem_wanted sum_filePlacementWeight_block (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
-    (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
-    (hl : IsChosenLevelAndLeftmost m F₀ l c₀) :
-    ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0
 
 end
 

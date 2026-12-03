@@ -27,6 +27,7 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Actin–myosin bistability of lamellipodia](actin-myosin-bistability-of-lamellipodia/README.md)
 - [Nucleated polymerization models of prion strains](nucleated-polymerization-models-of-prion-strains/README.md)
 - [Structured cell-cycle models](structured-cell-cycle-models/README.md)
+- [Cell and tissue dynamics](cell-and-tissue-dynamics/README.md)
 
 ## Further mathematical reading
 

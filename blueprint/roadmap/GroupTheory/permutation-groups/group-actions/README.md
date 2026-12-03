@@ -23,3 +23,5 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [Multiply transitive action](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/MultipleTransitivity.lean#L119 "MulAction.IsMultiplyPretransitive")
 - [A transitive action on a set with at least two points is primitive if and only if point stabilizers are maximal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Primitive.lean#L263 "MulAction.isCoatom_stabilizer_iff_preprimitive")
 - [A doubly transitive action is primitive](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/MultipleTransitivity.lean#L240 "MulAction.isPreprimitive_of_is_two_pretransitive")
+
+- [Torsors under group actions](torsors-under-group-actions/README.md)

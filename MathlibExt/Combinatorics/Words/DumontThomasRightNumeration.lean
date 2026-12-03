@@ -19,6 +19,8 @@ For a non-erasing substitution and a right-infinite fixed point with growing see
 prefix of length $n \ge 1$ has a unique $a$-admissible expansion with nonempty top word. The
 fixed-point hypothesis says that the image of each finite prefix is again a prefix. This
 formulation works for arbitrary alphabets, beyond the finite alphabets in the source.
+For a substitution $\eta$, a letter $x$ and $p \ge 1$, a proper prefix of $\eta^p(x)$ has a
+unique $x$-admissible expansion through depth $p-1$, determined by the prefix's length.
 
 The periodic version (Theorem 4.1) groups the expansion into blocks of one substitution period.
 It uses the same finite-prefix decomposition and weighted-length uniqueness, and the admissible
@@ -27,9 +29,9 @@ expansion prefix lemma gives the strict upper bound on the length of an expansio
 ## References
 
 * Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*,
-  INTEGERS 24 (2024), Article A112, pp. 1–27, Theorem 3.2 (p. 6). The proof uses Lemmas
-  3.3–3.5 (p. 7), the existence argument of Lemma 3.9 (pp. 8–9), and the length crossing
-  from the proof of Theorem 4.1 (pp. 11–12) with period one.
+  INTEGERS 24 (2024), Article A112, pp. 1–27, Theorem 3.2 (p. 6) and Lemma 3.9 (pp. 8–9).
+  The proofs use Lemmas 3.4–3.5 (p. 7), and the right-infinite case also uses the length
+  crossing from the proof of Theorem 4.1 (pp. 11–12) with period one.
 * Jean-Marie Dumont and Alain Thomas, *Systèmes de numération et fonctions fractales relatifs
   aux substitutions*, Theoretical Computer Science 65 (2) (1989), pp. 153–169, Theorem 1.5
   and Lemmas 1.1, 1.3 and 1.4.
@@ -50,6 +52,7 @@ private theorem dtExpand {A : Type*} (η : A → List A) (hη : IsSubstitution �
       m = ((List.range p).reverse.map fun j => morphIterate η j (s j).1).flatten := by
   induction p generalizing b m with
   | zero =>
+    rw [morphIterate_zero, List.length_singleton] at hmlt
     have hmnil : m = [] := List.length_eq_zero_iff.mp (Nat.lt_one_iff.mp hmlt)
     exact ⟨fun _ => ([], b), by simp [hmnil]⟩
   | succ p ih =>
@@ -186,12 +189,32 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
     (hw'.symm.trans hw)⟩
 
 -- Expansion of the first k pairs, from the most significant to the least significant.
-private def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
+/-- **The word expanded by an admissible path.** Concatenate the iterated images of the
+path's prefix words in descending order of depth. -/
+@[expose] public def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
   ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten
 
-private theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+/-- **Admissible expansion with one additional step.** Prepend the iterated image of the
+new highest-depth prefix word to the expansion of the preceding steps. -/
+public theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     dtWord η s (k + 1) = morphIterate η k (s k).1 ++ dtWord η s k := by
   simp [dtWord, List.range_succ, List.reverse_append]
+
+/-- **The top block of an admissible expansion.** For a path of depth `q + p`, reindex
+its first `p` steps by their position from the top, counting from zero. The prefix words
+at depths `q + p - 1 - i` receive `p - 1 - i` substitution steps within this block. -/
+public theorem dtWord_shift_eq_map {A : Type*} (η : A → List A) (s : ℕ → List A × A)
+    (q p : ℕ) :
+    dtWord η (fun j => s (q + j)) p =
+      ((List.range p).map fun i => morphIterate η (p - 1 - i) (s (q + p - 1 - i)).1).flatten := by
+  simp only [dtWord, List.range_eq_range', List.reverse_range', List.map_map,
+    Function.comp_def, Nat.zero_add]
+  simp only [← List.range_eq_range']
+  congr 1
+  apply List.map_congr_left
+  intro i hi
+  have hi' := List.mem_range.mp hi
+  rw [show q + (p - 1 - i) = q + p - 1 - i by omega]
 
 private theorem dtIterate_nil {A : Type*} (η : A → List A) (k : ℕ) :
     morphIterate η k [] = [] := by
@@ -199,7 +222,10 @@ private theorem dtIterate_nil {A : Type*} (η : A → List A) (k : ℕ) :
   | zero => exact morphIterate_zero η _
   | succ k ih => rw [morphIterate_succ, ih, morphExtend_nil]
 
-private theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A × A) (q p : ℕ) :
+/-- **Splitting an admissible expansion.** Expand the first `p` steps as a shifted path,
+apply `q` further substitutions to that word, then append the expansion of the last `q` steps. -/
+public theorem dtWord_split {A : Type*} (η : A → List A) (s : ℕ → List A × A)
+    (q p : ℕ) :
     dtWord η s (q + p) = morphIterate η q (dtWord η (fun i => s (q + i)) p) ++ dtWord η s q := by
   induction p with
   | zero => simp [dtWord, dtIterate_nil]
@@ -214,11 +240,41 @@ private theorem dtWord_last_prefix {A : Type*} (η : A → List A)
     dtWord η s k ++ [(s 0).2] <+: morphIterate η k [a] := by
   simpa only [dtWord, Nat.sub_add_cancel hk] using hs.expansion_prefix η s (k - 1) a
 
-private theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+/-- **Length of an admissible expansion.** The length is the sum of the lengths of the
+iterated prefix words making up the expansion. -/
+public theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     (dtWord η s k).length = ∑ j ∈ Finset.range k, (morphIterate η j (s j).1).length := by
   induction k with
   | zero => simp [dtWord]
   | succ k ih => rw [dtWord_succ, List.length_append, ih, Finset.sum_range_succ, add_comm]
+
+/-- **Proper prefixes of iterated images have unique admissible expansions.** Let $\eta$ be a
+substitution on an alphabet $A$, let $x \in A$, let $p \ge 1$, and let $m$ be a proper prefix
+of $\eta^p(x)$. Then there is an $x$-admissible sequence $(m_i, a_i)_{0 \le i \le p-1}$ with
+$|m| = \sum_{j=0}^{p-1} |\eta^j(m_j)|$; every $x$-admissible sequence
+$(m'_i, a'_i)_{0 \le i \le p-1}$ with $|m| = \sum_{j=0}^{p-1} |\eta^j(m'_j)|$ agrees with it
+at every index $i < p$; and $m = \eta^{p-1}(m_{p-1}) \cdots \eta^1(m_1) \eta^0(m_0)$.
+
+Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
+ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.9. -/
+public theorem existsUnique_letterAdmissibleSequence_of_properPrefix {A : Type*}
+    (η : A → List A) (hη : IsSubstitution η) (p : ℕ) (hp : 1 ≤ p) (m : List A) (x : A)
+    (hm : m <+: morphIterate η p [x]) (hlt : m.length < (morphIterate η p [x]).length) :
+    ∃ s, (IsLetterAdmissibleSequence η x s (p - 1) ∧
+        m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length) ∧
+      (∀ s', IsLetterAdmissibleSequence η x s' (p - 1) →
+        m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length →
+        ∀ i < p, s' i = s i) ∧
+      m = ((List.range p).reverse.map fun j => morphIterate η j (s j).1).flatten := by
+  obtain ⟨s, hs, hword⟩ := dtExpand η hη p x m hm hlt
+  have hadm := hs (Nat.zero_lt_of_lt hp)
+  have hlen : m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length :=
+    (congrArg List.length hword).trans (dtWord_length η s p)
+  refine ⟨s, ⟨hadm, hlen⟩, ?_, hword⟩
+  intro s' hs' hlen' i hi
+  apply letterAdmissibleSequence_eq_of_weightedLength_eq η hη (p - 1) x s' s hs' hadm
+  · simpa only [Nat.sub_add_cancel hp] using hlen'.symm.trans hlen
+  · omega
 
 private theorem dtWord_nil_iff {A : Type*} (η : A → List A) (hη : IsSubstitution η)
     (s : ℕ → List A × A) (k : ℕ) : dtWord η s k = [] ↔ ∀ j < k, (s j).1 = [] := by
