@@ -181,11 +181,17 @@ theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
     HEq ((B.partialTotalE₁CochainStepIso p q).app i)
       ((ComplexShape.embeddingDownNat.extendFunctor C).mapIso
         ((B.partialTotalE₁StepIso p q).app i)) := by
-  fin_cases i <;> apply heq_of_eq <;> apply Iso.ext <;>
-    simp only [partialTotalE₁CochainStepIso, Iso.app_hom, Iso.trans_hom,
-      Iso.symm_hom, Functor.mapIso_hom, NatTrans.comp_app,
-      Functor.mapComposableArrowsObjMk₁Iso, ComposableArrows.isoMk₁,
-      Category.id_comp, Category.comp_id]
+  fin_cases i
+  · apply heq_of_eq
+    apply Iso.ext
+    change (𝟙 _ ≫ (ComplexShape.embeddingDownNat.extendFunctor C).map
+      ((B.partialTotalE₁StepIso p q).hom.app 0) ≫ 𝟙 _) = _
+    simp only [Category.id_comp, Category.comp_id]
+  · apply heq_of_eq
+    apply Iso.ext
+    change (𝟙 _ ≫ (ComplexShape.embeddingDownNat.extendFunctor C).map
+      ((B.partialTotalE₁StepIso p q).hom.app 1) ≫ 𝟙 _) = _
+    simp only [Category.id_comp, Category.comp_id]
 
 /-- The lower cochain interval coordinate is the extension of the lower chain coordinate. -/
 theorem partialTotalE₁CochainStepIso_app_zero (p q : ℕ) :
@@ -226,6 +232,8 @@ theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
   simp only [Functor.map_comp] at h
   rw [B.partialTotalE₁CochainStepIso_app_zero, B.partialTotalE₁CochainStepIso_app_one,
     B.partialTotalAdjacentStepCochainIso_eq_mapChain]
+  dsimp only [partialTotalCochainFiltration, partialTotalStepCochainShortComplex,
+    ShortComplex.map, Functor.comp_obj]
   simpa only [E, Functor.mapIso_hom, CategoryTheory.eqToIso.hom, CategoryTheory.eqToHom_map,
     Functor.comp_obj] using h
 
