@@ -8,3 +8,8 @@ The statements below develop unbounded injective complexes.
 - [Functorial unbounded injective replacement](functorial-injective-fibrant-replacement.md)
 - [Quasi-isomorphisms of K-injective complexes](k-injective-quasi-isomorphism-homotopy-equivalence.md)
 - [The unbounded injective model structure](grothendieck-injective-model.md)
+
+## Definitions
+
+- [Grothendieck abelian categories](grothendieck-abelian-category.md)
+- [Quasi-isomorphisms of homological complexes](quasi-isomorphism-of-complexes.md)
