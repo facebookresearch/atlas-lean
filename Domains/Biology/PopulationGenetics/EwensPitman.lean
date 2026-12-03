@@ -19,22 +19,22 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 # The Ewens–Pitman urn on allelic partitions
 
 The two-parameter (Ewens–Pitman) Chinese restaurant process with parameters `0 ≤ α < 1` and
-`θ > -α` grows a random partition of `{1, …, n}` one element at a time (Pitman 1995,
-Proposition 9; Bercu and Favaro 2024, Appendix A). The first element starts a block. When
+`θ > -α` grows a random partition of `{1, …, n}` one element at a time (Bercu and Favaro 2024,
+Appendix A, citing Pitman 1995, Proposition 9). The first element starts a block. When
 `n ≥ 1` elements form `K` blocks of sizes `n₁, …, n_K`, element `n + 1` starts a new block with
 probability `(θ + α K) / (θ + n)` and joins block `j` with probability `(n_j - α) / (θ + n)`.
 For `α = 0` and `θ > 0` this is the rule of Hoppe's urn, as stated in
 `Domains.Biology.PopulationGenetics.Ewens` (`hoppeStep`), with `θ = 4Nu` the scaled mutation
 rate of the Ewens sampling formula.
 
-The transition probabilities depend on the blocks only through their sizes, so the block sizes
-form a Markov chain on allelic partitions: from `π ⊢ k` it moves to `π + {1}` with probability
+These probabilities depend on the blocks only through their sizes. We formalize the
+corresponding chain on allelic partitions: from `π ⊢ k` it moves to `π + {1}` with probability
 `(θ + α K) / (θ + k)`, and replaces one part `j` by `j + 1` with probability
-`a_j (j - α) / (θ + k)`, where `a_j = π.parts.count j` and `K = π.parts.card`. We formalize this
-chain (`step`, `stepKernel`) and the law of its whole path (`law`), started from the empty
-partition of `0` and built with the Ionescu-Tulcea theorem (`ProbabilityTheory.Kernel.trajMeasure`).
-Along a path `x`, the Ewens–Pitman partition of `{1, …, n}` has `K_n = (x n).parts.card` blocks,
-of which `K_{r,n} = (x n).parts.count r` have size `r`.
+`a_j (j - α) / (θ + k)`, where `a_j = π.parts.count j` and `K = π.parts.card` (`step`,
+`stepKernel`). The law of its whole path (`law`) starts from the empty partition of `0` and is
+built with the Ionescu-Tulcea theorem (`ProbabilityTheory.Kernel.trajMeasure`). Along a path `x`
+we write `K_n = (x n).parts.card` for the number of parts of `x n` and
+`K_{r,n} = (x n).parts.count r` for the number of its parts equal to `r`.
 
 ## Main definitions
 
@@ -42,13 +42,13 @@ of which `K_{r,n} = (x n).parts.count r` have size `r`.
 * `stepKernel`: the same transition as a Markov kernel.
 * `law`: the law of the path of allelic partitions.
 * `diversity`: Pitman's `α`-diversity `lim K_n / n^α` of a path.
-* `blockFreq`: the limit frequency `p_α(r) = α (1 - α)^{(r-1)} / r!` of blocks of size `r`.
+* `blockFreq`: the constant `p_α(r) = α (1 - α)^{(r-1)} / r!` for blocks of size `r`.
 * `centering`: the martingale-based centering `A_{r,n} / b_{r,n}` of `K_{r,n}`.
 
 ## References
 
 * J. Pitman, *Exchangeable and partially exchangeable random partitions*, Probab. Theory Related
-  Fields 102 (1995), 145–158, Proposition 9.
+  Fields 102 (1995), 145–158, Proposition 9, as cited by Bercu and Favaro 2024, Appendix A.
 * J. Pitman, *Combinatorial Stochastic Processes*, Lecture Notes in Math. 1875 (2006), §3.3.
 * B. Bercu and S. Favaro, *A martingale approach to Gaussian fluctuations and laws of iterated
   logarithm for Ewens–Pitman model*, Stochastic Process. Appl. 178 (2024), 104493; theorems and
@@ -70,13 +70,14 @@ scoped instance instMeasurableSpacePartition (n : ℕ) : MeasurableSpace n.Parti
 scoped instance (n : ℕ) : DiscreteMeasurableSpace n.Partition := ⟨fun _ ↦ trivial⟩
 
 /-- One step of the **Ewens–Pitman urn** on allelic partitions, with parameters `α` and `θ`
-(Pitman 1995, Proposition 9; Bercu and Favaro 2024, Appendix A): the probability of moving from
-the partition `π` of `k`, with `K = π.parts.card` blocks of which `π.parts.count j` have size
-`j`, to the partition `π'` of `k + 1`. The next element starts a new block (target parts
-`1 ::ₘ π.parts`) with probability `(θ + α K) / (θ + k)` if `k ≥ 1`, and with probability `1` if
-`k = 0`; it joins one of the `π.parts.count j` blocks of size `j` (target parts
-`(j + 1) ::ₘ π.parts.erase j`) with probability `π.parts.count j * (j - α) / (θ + k)`. For
-`0 ≤ α < 1` and `θ > -α` these are transition probabilities (`step_nonneg`, `sum_step`). -/
+(the sequential rule of Bercu and Favaro 2024, Appendix A, on block sizes): the probability of
+moving from the partition `π` of `k`, with `K = π.parts.card` blocks of which
+`π.parts.count j` have size `j`, to the partition `π'` of `k + 1`. The next element starts a
+new block (target parts `1 ::ₘ π.parts`) with probability `(θ + α K) / (θ + k)` if `k ≥ 1`, and
+with probability `1` if `k = 0`; it joins one of the `π.parts.count j` blocks of size `j`
+(target parts `(j + 1) ::ₘ π.parts.erase j`) with probability
+`π.parts.count j * (j - α) / (θ + k)`. For `0 ≤ α < 1` and `θ > -α` these numbers are
+nonnegative and sum to one over the partitions `π'` of `k + 1` (`step_nonneg`, `sum_step`). -/
 def step (α θ : ℝ) {k : ℕ} (π : k.Partition) (π' : (k + 1).Partition) : ℝ :=
   (if π'.parts = 1 ::ₘ π.parts then
       (if k = 0 then 1 else (θ + α * π.parts.card) / (θ + k)) else 0) +
@@ -197,10 +198,8 @@ theorem stepKernel_apply_singleton {α θ : ℝ} (hα₀ : 0 ≤ α) (hα₁ : �
 
 /-- The **Ewens–Pitman urn** with parameters `0 ≤ α < 1` and `θ > -α`: the law of its path
 `x = (x n)_{n ∈ ℕ}` of allelic partitions, `x n` a partition of `n`, started from the empty
-partition of `0` and moved by `stepKernel` at every step (`Kernel.trajMeasure`). Along the path,
-`K_n = (x n).parts.card` is the number of blocks and `K_{r,n} = (x n).parts.count r` the number
-of blocks of size `r` of the Ewens–Pitman partition of `{1, …, n}` grown one element at a time
-(Pitman 1995, Proposition 9; Bercu and Favaro 2024, Appendix A). -/
+partition of `0` and moved by `stepKernel` at every step (`Kernel.trajMeasure`). Along a path
+`x` we write `K_n = (x n).parts.card` and `K_{r,n} = (x n).parts.count r`. -/
 def law {α θ : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hθ : -α < θ) :
     Measure ((n : ℕ) → n.Partition) :=
   Kernel.trajMeasure (X := fun n ↦ n.Partition) (Measure.dirac default) fun k ↦
@@ -212,28 +211,36 @@ instance {α θ : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hθ : -α < θ) :
   unfold law
   infer_instance
 
+-- `K_n` and `K_{r,n}` are the numbers of blocks, and of blocks of size `r`, of the partition of
+-- `{1, …, n}` grown one element at a time by the rule in the module docstring, whose law is the
+-- Ewens–Pitman law (1) of Bercu and Favaro 2024 (Pitman 1995, Proposition 9, as cited in their
+-- Appendix A): only the block sizes enter that rule, and they move by `step`. This
+-- identification is not proved here.
+
 /-- **Pitman's `α`-diversity** of a path `x` of allelic partitions: the limit of
 `K_n / n^α = (x n).parts.card / n^α` as `n → ∞` (Pitman 2006, §3.3; the random variable
-`S_{α,θ}` of Bercu and Favaro 2024, (6)). As a `limUnder`, it is meaningful only where that
-limit exists. -/
+`S_{α,θ}` of Bercu and Favaro 2024, (6)). Where the sequence has no limit, `limUnder` returns
+an unspecified real number (`Classical.epsilon`), so the value is meaningful only where the limit
+exists. -/
 def diversity (α : ℝ) (x : (n : ℕ) → n.Partition) : ℝ :=
   limUnder atTop fun n : ℕ ↦ ((x n).parts.card : ℝ) / (n : ℝ) ^ α
 
-/-- The limit frequency `p_α(r) = α (1 - α)^{(r-1)} / r!` of blocks of size `r ≥ 1`
-(Pitman 2006, §3.3; Bercu and Favaro 2024, (8)), where `x^{(m)} = x (x + 1) ⋯ (x + m - 1)` is
-the rising factorial (`ascPochhammer`). The subtraction `r - 1` is truncated, so `r = 0` gives
-`α`, which is no block frequency. -/
+/-- The constant `p_α(r) = α (1 - α)^{(r-1)} / r!` for blocks of size `r ≥ 1` (Pitman 2006,
+§3.3; Bercu and Favaro 2024, (8)), where `x^{(m)} = x (x + 1) ⋯ (x + m - 1)` is the rising
+factorial (`ascPochhammer`). The subtraction `r - 1` is truncated, so `r = 0` gives `α`, a
+value with no meaning here. -/
 def blockFreq (α : ℝ) (r : ℕ) : ℝ :=
   α * (ascPochhammer ℝ (r - 1)).eval (1 - α) / r.factorial
+
+-- By Pitman 2006, Lemma 3.11, and Bercu and Favaro 2024, Theorem 3.1, `K_{r,n} / n^α` tends to
+-- `p_α(r)` times the `α`-diversity almost surely under the Ewens–Pitman law; this is part of the
+-- deferred theorem in `WantedExt.Biology.PopulationGenetics.EwensPitmanWanted`.
 
 /-- The **martingale-based centering** `A_{r,n} / b_{r,n}` of `K_{r,n}`, the number of blocks of
 size `r ≥ 1` after `n` draws along the path `x` (Bercu and Favaro 2024, (71)–(73) and
 (80)–(82)), where `b_{r,m} = ∏_{k=r}^{m-1} (k + θ) / (k - r + θ + α)` and
-`A_{r,n} = ∑_{k=1}^{n-1} b_{r,k+1} p_{r,k}`, with `p_{r,k}` the conditional probability that
-draw `k + 1` creates a block of size `r`: `p_{1,k} = (θ + α K_k) / (k + θ)`, and
-`p_{r,k} = (r - 1 - α) K_{r-1,k} / (k + θ)` for `r ≥ 2`. By Bercu and Favaro 2024, §3,
-`b_{r,n} K_{r,n} - A_{r,n}` is a martingale under the Ewens–Pitman law for `0 < α < 1` and
-`θ > -α`. -/
+`A_{r,n} = ∑_{k=1}^{n-1} b_{r,k+1} p_{r,k}`, with `p_{1,k} = (θ + α K_k) / (k + θ)` and
+`p_{r,k} = (r - 1 - α) K_{r-1,k} / (k + θ)` for `r ≥ 2`. -/
 def centering (α θ : ℝ) (r : ℕ) (x : (n : ℕ) → n.Partition) (n : ℕ) : ℝ :=
   let b : ℕ → ℝ := fun m ↦ ∏ k ∈ Finset.Ico r m, ((k : ℝ) + θ) / ((k : ℝ) - r + θ + α)
   let p : ℕ → ℝ := fun k ↦
@@ -241,6 +248,11 @@ def centering (α θ : ℝ) (r : ℕ) (x : (n : ℕ) → n.Partition) (n : ℕ) 
     else (r - 1 - α) * (x k).parts.count (r - 1) / (k + θ)
   (∑ k ∈ Finset.Ico 1 n, b (k + 1) * p k) / b n
 
+-- Under the Ewens–Pitman law, `p_{r,k}` is the conditional probability, given the first `k`
+-- draws, that draw `k + 1` creates a block of size `r` (Bercu and Favaro 2024, Appendix A), and
+-- by Bercu and Favaro 2024, §3, `b_{r,n} K_{r,n} - A_{r,n}` is a martingale for `0 < α < 1` and
+-- `θ > -α`; neither is proved here. `DomainsTest.Biology.PopulationGenetics.EwensPitman` checks
+-- the one-step conditional mean of `K_{r,n}` under `step` and the recursion of `centering`.
 -- Bercu and Favaro also write `b_{r,n}` in closed form as `(θ + 1)^{(n-1)} / (α + θ)^{(n-r)}`,
 -- which is `(θ + 1)^{(r-1)}` times the product above when `r ≥ 2`. The centering
 -- `A_{r,n} / b_{r,n}`, and with it every statement about `K_{r,n}` that uses it, is the same
