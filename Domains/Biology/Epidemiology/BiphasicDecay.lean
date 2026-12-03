@@ -158,7 +158,8 @@ labile fraction `c`, the initial observed population `d` and the apparent labile
 the input.
 
 Source: A. F. Brouwer et al., Environmental Science & Technology 51(4) (2017), 2186–2196,
-Proposition 1 and the paragraph after it, which name `a`, `b`, `c`, `d` and `h` so. -/
+Proposition 1 and the paragraph after it, which introduce `a`, `b`, `c`, `d` and `h` and give
+`a`, `b`, `c` and `h` these names. -/
 structure ApparentParams where
   /-- the apparent labile decay rate `a` -/
   a : ℝ
