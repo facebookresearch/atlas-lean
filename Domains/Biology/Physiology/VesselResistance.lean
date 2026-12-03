@@ -9,7 +9,6 @@ module
 
 public import PhyslibExt.FluidDynamics.Hydraulics.PoiseuilleSeries
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
