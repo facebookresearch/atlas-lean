@@ -4,7 +4,9 @@ All rights reserved.
 
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
+-/
 
+/-
 Portions adapted from AxiomMath/Stacks, licensed under Apache 2.0.
 -/
 module
@@ -193,7 +195,7 @@ theorem rightDerivedFunctorPullback_postcomp
       rightDerivedFunctorPullback F G H RH'
         (ηH ≫ whiskerLeft DerivedCategory.Qh θ) RF ηF τ := by
   apply RF.rightDerived_ext ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
-  rw [Functor.whiskerLeft_comp, Category.assoc, rightDerivedFunctorPullback_fac,
+  rw [Functor.whiskerLeft_comp, ← Category.assoc, rightDerivedFunctorPullback_fac,
     rightDerivedFunctorPullback_fac]
   exact (rightDerivedFunctorPullbackUnit_postcomp F G H RH ηH RH' θ τ).symm
 
@@ -202,7 +204,7 @@ theorem rightDerivedFunctorPullback_postcomp_id (τ : F ⟶ G ⋙ H) :
     rightDerivedFunctorPullback F G H RH
         (ηH ≫ whiskerLeft DerivedCategory.Qh (𝟙 RH)) RF ηF τ =
       rightDerivedFunctorPullback F G H RH ηH RF ηF τ := by
-  simp only [Functor.whiskerLeft_id, Category.comp_id]
+  simp only [Functor.whiskerLeft_id', Category.comp_id]
 
 /-- Composing target transformations before descent equals the two actual
 postcompositions after descent. -/

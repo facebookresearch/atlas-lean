@@ -23,7 +23,7 @@
   "files": [
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPullback.lean",
-      "published_sha256": "09bd97bc78235e7c2504a0f6b468f6e2ca6853abd3101c9ef1b8b0eb2d545ba2",
+      "published_sha256": "50ceae4e5c73dcc455a5d5d9172d4671270f34ad489b113b9f36e090facee33e",
       "classification": "authored general native API with an adapted descent formula",
       "has_imported_legacy_origin_row": false
     },
