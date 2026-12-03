@@ -25,6 +25,12 @@ compared:
 * sequential: region `k` is vaccinated at rate `K v` for `t ∈ Icc t_{k-1} t_k`, where
   `t_k = k T / K`, and not at all otherwise.
 
+For `K ≥ 1` and `v, T > 0`, the population-weighted rate `(1 / K) ∑_{k=1}^K v_k(t)` at which the
+whole population is vaccinated is at most `v` at every time `t`, except, under the sequential
+schedule, at the `K - 1` switching instants `t_k` with `0 < k < K`: the intervals are closed, so
+regions `k` and `k + 1` are both vaccinated there, at the weighted rate `2 v` together. The
+capacity is therefore stated over time windows.
+
 Adaptive social distancing keeps each region's wild-type infections at the constant rate `h` (a
 fraction of the region's population per unit time) until its coverage reaches the target `v T`,
 where it reaches herd immunity, and they stop from then on. Infection between regions is
@@ -81,21 +87,24 @@ fraction of the region's population per unit time) for `t ∈ Icc 0 T`, and not 
 
 Source: X. Zhang et al. (2022), Section 3 ("SIR model with regions and mutations"): under
 uniform vaccination `v_k(t) = v`, a proportion `v` of every region's population per unit of
-time (an infection cycle there); Section 2 (opening): the population is vaccinated up to the
-target coverage within the campaign (one year there). -/
+time (an infection cycle there); Section 2 (opening): the campaign lasts one year, the vaccine's
+rollout and production rates making "it possible to vaccinate the population within one
+additional year". -/
 noncomputable def uniformRate (v T : ℝ) : ℕ → ℝ → ℝ :=
   fun _ t => (Set.Icc 0 T).indicator (fun _ => v) t
 
 /-- **Sequential regional vaccination schedule.** With `K` regions, region `k` is vaccinated at
 rate `K v` (a fraction of the region's population per unit time) for
 `t ∈ Icc ((k - 1) T / K) (k T / K)`, and not at all otherwise: `sequentialRate K v T k t` is
-`K v` if `(k - 1) T / K ≤ t ≤ k T / K` and `0` otherwise. The regions are `k = 1, …, K`, and
-the intervals are closed. A division by `K = 0` follows Lean's convention `x / 0 = 0`.
+`K v` if `(k - 1) T / K ≤ t ≤ k T / K` and `0` otherwise. So the switching times are
+`t_k = k T / K`, and for `T ≥ 0` the regions are vaccinated one after another in rounds of equal
+length `T / K`. The regions are `k = 1, …, K`, and the intervals are closed. A division by
+`K = 0` follows Lean's convention `x / 0 = 0`.
 
 Source: X. Zhang et al. (2022), Section 3 ("SIR model with regions and mutations"): under spatial
-vaccination `v_k(t) = v K` for `t_{k-1} ≤ t ≤ t_k`, where `t_k` is the time at which region `k`
-reaches the target coverage, and `v_k(t) = 0` otherwise; Section 2A ("Reducing the total number
-of infections"): `t_k = k / K` for a campaign of one year. -/
+vaccination `v_k(t) = v K` for `t_{k-1} ≤ t ≤ t_k`, and `v_k(t) = 0` otherwise; Section 1
+("Illustrative example"): three regions vaccinated in three rounds of four months each instead
+of one year. -/
 noncomputable def sequentialRate (K : ℕ) (v T : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   (Set.Icc (((k : ℝ) - 1) * T / K) (k * T / K)).indicator (fun _ => (K : ℝ) * v) t
 
@@ -119,11 +128,11 @@ which it reaches herd immunity, and stop once its coverage reaches `p`:
 of region `k` depends on its own coverage only: there is no infection between regions.
 
 Source: X. Zhang et al. (2022), Section 2 (opening): adaptive social distancing keeps the rate
-of new infections of each region constant until the region reaches herd immunity, after which
-infections decrease; Section 2A ("Reducing the total number of infections"): in the rough
-approximation used there, region `k` is infected from the start of the campaign until its own
-vaccination ends; Section 3: the rate `h` is a proportion of each region's population per unit
-time. -/
+of new infections of each region constant until the region reaches herd immunity; Section 2A
+("Reducing the total number of infections"): the stream of infections of a region that reaches
+herd immunity ceases; Section 3: the rate `h` is a proportion of each region's population per
+unit time. Taking the target coverage `p` as the level of herd immunity and leaving out
+infection between regions are original to this formalization. -/
 noncomputable def infectionStream (h p : ℝ) (rate : ℕ → ℝ → ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   if coverage rate k t < p then h else 0
 
@@ -303,8 +312,9 @@ capacity `v > 0` (a fraction of the whole population per unit time) during a cam
 population in time `T`. Compare the uniform schedule `uniformRate v T` (every region at rate `v`
 for `t ∈ Icc 0 T`) with the sequential schedule `sequentialRate K v T` (region `k` at rate `K v`
 for `t ∈ Icc t_{k-1} t_k`, where `t_k = k T / K`), with the wild-type infections of each region
-arriving at rate `h` until its coverage reaches `p` and stopping then (`infectionStream h p`),
-and no infection between regions. Then:
+arriving at rate `h` (a fraction of the region's population per unit time) until its coverage
+reaches `p` and stopping then (`infectionStream h p`), and no infection between regions, so that
+the fraction of each person's contacts outside their region plays no role. Then:
 
 * (capacity) under either schedule, the fraction of the whole population vaccinated during any
   time window `a ≤ b`, `(1 / K) ∑_{k=1}^K ∫_a^b v_k(t) dt`, is at most `v (b - a)`;
@@ -313,21 +323,24 @@ and no infection between regions. Then:
   sequential schedule;
 * (the campaign ends at `T` in both regimes) under either schedule, the first time at which
   every region has reached the coverage `p` is `T`;
-* (infections) the infections during the campaign, `campaignInfections K T h p`, are `h T`
-  under the uniform schedule and `h T (1 / K) ∑_{k=1}^K k / K = h T (K + 1) / (2 K)` under the
-  sequential schedule, the fraction `(K + 1) / (2 K)` of the uniform total;
+* (infections) the infections during the campaign as a fraction of the whole population,
+  `campaignInfections K T h p`, are `h T` under the uniform schedule and
+  `h T (1 / K) ∑_{k=1}^K k / K = h T (K + 1) / (2 K)` under the sequential schedule, the
+  fraction `(K + 1) / (2 K)` of the uniform total;
 * (the fraction) `(K + 1) / (2 K)` is strictly decreasing in `K ≥ 1` and tends to `1 / 2` as
   `K → ∞`.
 
 Source: X. Zhang et al. (2022), Section 2A ("Reducing the total number of infections"): region
 `k = 1, …, K` is infected from time `0` until time `k T / K` (`T` is one year there), so that
-for the average region infections end at time `(1 + K) T / (2 K)` (printed as `(1 + K) / K`),
-which approaches `T / 2` for large `K`, against the whole campaign under uniform vaccination;
-Fig. 4: both regimes are subject to the same one-year constraint; Section 3 ("SIR model with
-regions and mutations"): the two schedules, with `t_k` the time at which region `k` reaches the
-target coverage, and the aggregate capacity `v` (written there as `∑ v_k(t) ≤ v`; here each
-region is weighted by its population share `1 / K`). The capacity bound and the strict decrease
-of `(K + 1) / (2 K)` are original to this formalization. -/
+for the average region infections end at time `(1 + K) T / (2 K)`, which approaches `T / 2` for
+large `K`, against the whole campaign under uniform vaccination, and for large `K` "the total
+number of infections is reduced by close to 50%"; the average end time is printed there as
+`(1 + K) / K`, which tends to `1` rather than `1 / 2`. Section 2A, Fig. 4: both regimes are
+subject to the same one-year constraint. Section 3 ("SIR model with regions and mutations"): the
+two schedules, with `t_k` the time at which region `k` reaches the target coverage, and the
+aggregate capacity `v` (written there as `∑ v_k(t) ≤ v`; here each region is weighted by its
+population share `1 / K`). The window form of the capacity bound and the strict decrease of
+`(K + 1) / (2 K)` are original to this formalization. -/
 theorem campaignInfections_sequential_uniform {K : ℕ} {v T h p : ℝ} (hK : 0 < K) (hv : 0 < v)
     (hT : 0 < T) (hp : p = v * T) :
     (∀ a b, a ≤ b →
