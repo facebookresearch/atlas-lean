@@ -82,7 +82,7 @@ so the digit-sum variation is $1$ (Lemma 40, pp. 39–40).
 * Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
   An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
   (2024), Article 24.3.2, pp. 1–48, Sections 3.1, 4 and 5.1, Lemmas 10 and 32–33, and
-  Proposition 29 (p. 30) and Propositions 41–42.
+  Proposition 29 (p. 30), Lemma 40 (pp. 39–40), and Propositions 41–42.
 * The stopped-carry step uses `zeckOdometer_iterate_eq_of_two_zeros` from
   `MathlibExt.NumberTheory.ZeckendorfOdometer`.
 -/
@@ -575,8 +575,8 @@ private theorem sum_toNat_ofNat {n k : ℕ} (hk : n < fib (k + 1)) :
     Finset.sum_const, List.toFinset_card_of_nodup hnd, nsmul_eq_mul, mul_one]
 
 /-- **Digit-sum variation at a natural number.** For natural numbers $r$ and $v$, the
-variation after adding $r$ to the Zeckendorf-adic image of $v$ is the length of the
-Zeckendorf representation of $v+r$ minus that of $v$, as an integer. -/
+variation after adding $r$ to the Zeckendorf-adic image of $v$ is the number of Fibonacci
+summands in the Zeckendorf representation of $v+r$ minus that in the representation of $v$. -/
 public theorem _root_.MetaMathlibExt.zeckAdicVariation_ofNat (r v : ℕ) :
     zeckAdicVariation r (zeckAdicOfNat v) =
       ((zeckendorf (v + r)).length : ℤ) - (zeckendorf v).length := by
