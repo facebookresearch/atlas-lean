@@ -998,8 +998,8 @@ instance K.instFintypeEnumFix : Fintype K where
     .S4, .U, .V, .Pf, .Fr, .Qr, .Junk], by decide⟩
   complete := fun x => by cases x <;> decide
 
-/-- **Value register for an index.** The first index of a constraint loads into $U$, the
-second into $V$. -/
+/-- **Value register for an index.** The value at the first index is loaded into $U$, and the
+value at the second into $V$. -/
 def reg : Bool → K
   | false => .U
   | true => .V

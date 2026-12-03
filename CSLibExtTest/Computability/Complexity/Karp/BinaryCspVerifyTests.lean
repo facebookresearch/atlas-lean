@@ -38,9 +38,6 @@ private def init (x w : List Bool) : ∀ _ : K, List Bool
 private def go (x w : List Bool) : TM2.Cfg (fun _ : K => Bool) Lab Bool × ℕ :=
   runF prog 400000 0 ⟨some start, false, init x w⟩
 
-/-- The verdict label of the run on `(x, w)`, if it halted within the fuel. -/
-private def verdict (x w : List Bool) : Option Lab := (go x w).1.l
-
 /-- The number of steps of the run on `(x, w)`. -/
 private def steps (x w : List Bool) : ℕ := (go x w).2
 
@@ -133,6 +130,41 @@ private def n1 : List Bool :=
     delimit (delimit [false] ++ delimit [] ++ bitEncode ([(7, 5)] : List (ℕ × ℕ)))
 
 #guard agrees n1 (cert [5, 6, 7]) true
+
+/-- The accepting pair `(2, 5)` with the first value written leniently as
+the payload `0`. -/
+private def q1 : List Bool :=
+  delimit (bitEncode ([[2], [5]] : List (List ℕ))) ++
+    delimit (delimit [] ++ delimit [true] ++
+      delimit (delimit [false] ++ Computability.encodeNat 5))
+
+/-- The same accepting pair `(2, 5)` with the second value written leniently
+as the payload `10`. -/
+private def q2 : List Bool :=
+  delimit (bitEncode ([[2], [5]] : List (List ℕ))) ++
+    delimit (delimit [] ++ delimit [true] ++
+      delimit (delimit (Computability.encodeNat 2) ++ [true, false]))
+
+#guard agrees q1 (cert [2, 5]) true
+#guard agrees q2 (cert [2, 5]) true
+
+/-! ### The exported frame-checking functions -/
+
+#guard memRaw 0 [] == some false
+#guard memRaw 0 [true] == none
+#guard memRaw 2 (bitEncode ([1, 2] : List ℕ)) == some true
+#guard pairsRaw 0 0 [] == some false
+#guard pairsRaw 0 0 [true] == none
+#guard pairsRaw 2 5 (bitEncode ([(2, 5)] : List (ℕ × ℕ))) == some true
+#guard domCheck (bitEncode ([[0, 2], [3]] : List (List ℕ))) (cert [2, 3]) == some [2, 3]
+#guard domCheck (bitEncode ([[0, 2], [3]] : List (List ℕ))) (cert [1, 3]) == none
+#guard oneCon [5, 6] (bitEncode ((0, 1, [(5, 6)]) : ℕ × ℕ × List (ℕ × ℕ))) == true
+#guard oneCon [5, 6] (bitEncode ((0, 2, [(5, 6)]) : ℕ × ℕ × List (ℕ × ℕ))) == false
+#guard conCheck [5, 6]
+    (bitEncode ([(0, 1, [(5, 6)]), (1, 0, [(6, 5)])] : List (ℕ × ℕ × List (ℕ × ℕ)))) == true
+#guard conCheck [5, 6]
+    (bitEncode ([(0, 1, [(5, 6)]), (1, 0, [(5, 6)])] : List (ℕ × ℕ × List (ℕ × ℕ)))) == false
+#guard decBits (Computability.encodeNat 8) == Computability.encodeNat 7
 
 /-! ### Huge index, big values, malformed input -/
 
