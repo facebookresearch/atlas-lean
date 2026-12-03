@@ -28,7 +28,9 @@ unobserved output $y_{t+1}$. The recursion therefore assigns an input to
 every history using only the observations through that time. The choice
 $u_0=0$ initializes the recursion before any past transition is available.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nearest-neighbor estimate from past transitions](nearest-neighbor-estimate.md)
 
