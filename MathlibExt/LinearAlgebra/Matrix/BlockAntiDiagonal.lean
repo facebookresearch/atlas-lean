@@ -31,18 +31,20 @@ graph: an edge goes from `i : m` to `j : n` when `L i j > 0`, and from `j : n` t
 
 ## Main results
 
-* `Matrix.isIrreducible_fromBlocks_zero_iff`: for nonnegative `L` and `M`, `[[0, L], [M, 0]]` is
-  irreducible iff `L M` and `M L` are irreducible and every row of `L` and of `M` has a positive
-  entry.
-* `Matrix.exists_pos_mulVec_pos_iff`, `Matrix.forall_pos_mulVec_pos_iff`: for nonnegative `L`,
-  `L v` is entrywise positive for some entrywise positive `v` iff it is for every such `v`, iff
-  every row of `L` has a positive entry.
+* `Matrix.isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff`: for nonnegative `L` and `M`,
+  `[[0, L], [M, 0]]` is irreducible iff `L M` and `M L` are irreducible and every row of `L` and
+  of `M` has a positive entry.
 * `Matrix.spectralRadius_mul_comm`: for complex matrices `A` (`m × n`) and `B` (`n × m`),
   `ρ(A B) = ρ(B A)`.
-* `Matrix.spectralRadius_fromBlocks_zero_sq`: `ρ([[0, A], [B, 0]])² = ρ(A B)` for complex `A`, `B`.
-* `Matrix.exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks`: if `[[0, L], [M, 0]]` is
-  irreducible, then `L M` and `M L` have entrywise positive right and left eigenvectors for the
-  eigenvalue `ρ([[0, L], [M, 0]])²`.
+* `Matrix.spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq`: `ρ([[0, A], [B, 0]])² = ρ(A B)` for complex
+  `A` and `B`.
+* `Matrix.exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂`: if
+  `[[0, L], [M, 0]]` is irreducible, then `L M` and `M L` have entrywise positive right and left
+  eigenvectors for the eigenvalue `ρ([[0, L], [M, 0]])²`.
+
+The auxiliary lemmas `Matrix.exists_pos_mulVec_pos_iff` and `Matrix.forall_pos_mulVec_pos_iff` say
+that for nonnegative `L`, `L v` is entrywise positive for some entrywise positive `v` iff it is for
+every such `v`, iff every row of `L` has a positive entry.
 
 Here `ρ` is the spectral radius `spectralRadius ℂ`, the largest modulus of a complex eigenvalue, and
 a real matrix is read as a complex one through `Matrix.map (algebraMap ℝ ℂ)`, as in
@@ -73,17 +75,17 @@ section Powers
 variable [DecidableEq m] [DecidableEq n] {α : Type*} [Semiring α]
 
 -- The even powers of `[[0, L], [M, 0]]` are block diagonal.
-private theorem fromBlocks_zero_pow_two_mul (L : Matrix m n α) (M : Matrix n m α) (k : ℕ) :
+private theorem fromBlocks_zero₁₁_zero₂₂_pow_two_mul (L : Matrix m n α) (M : Matrix n m α) (k : ℕ) :
     fromBlocks 0 L M 0 ^ (2 * k) = fromBlocks ((L * M) ^ k) 0 0 ((M * L) ^ k) := by
   rw [pow_mul, sq, fromBlocks_multiply]
   simp [fromBlocks_diagonal_pow]
 
 -- The odd powers of `[[0, L], [M, 0]]` are block anti-diagonal.
-private theorem fromBlocks_zero_pow_two_mul_add_one (L : Matrix m n α) (M : Matrix n m α)
+private theorem fromBlocks_zero₁₁_zero₂₂_pow_two_mul_add_one (L : Matrix m n α) (M : Matrix n m α)
     (k : ℕ) :
     fromBlocks 0 L M 0 ^ (2 * k + 1) =
       fromBlocks 0 (L * (M * L) ^ k) (M * (L * M) ^ k) 0 := by
-  rw [pow_succ', fromBlocks_zero_pow_two_mul, fromBlocks_multiply]
+  rw [pow_succ', fromBlocks_zero₁₁_zero₂₂_pow_two_mul, fromBlocks_multiply]
   simp
 
 end Powers
@@ -160,7 +162,7 @@ indices `i, j` (`i = j` included), a path of positive length from `i` to `j` alo
 entries. For square `L` and `M` this is the irreducibility criterion of Iggidr, Sallet and Souza
 (arXiv:1409.1470, Proposition 2.1), stated there with `L v` and `M v` entrywise positive for some
 entrywise positive vector `v`. -/
-theorem isIrreducible_fromBlocks_zero_iff {L : Matrix m n R} {M : Matrix n m R}
+theorem isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff {L : Matrix m n R} {M : Matrix n m R}
     (hL : ∀ i j, 0 ≤ L i j) (hM : ∀ i j, 0 ≤ M i j) :
     (fromBlocks 0 L M 0).IsIrreducible ↔
       (L * M).IsIrreducible ∧ (M * L).IsIrreducible ∧ (∀ i, ∃ j, 0 < L i j) ∧
@@ -177,15 +179,15 @@ theorem isIrreducible_fromBlocks_zero_iff {L : Matrix m n R} {M : Matrix n m R}
       (isIrreducible_iff_exists_pow_pos hML).2 fun j j' => ?_, fun i => ?_, fun j => ?_⟩
     · obtain ⟨k, hk, hpos⟩ := hpow (Sum.inl i) (Sum.inl i')
       obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
-      · rw [fromBlocks_zero_pow_two_mul, fromBlocks_apply₁₁] at hpos
+      · rw [fromBlocks_zero₁₁_zero₂₂_pow_two_mul, fromBlocks_apply₁₁] at hpos
         exact ⟨a, by omega, hpos⟩
-      · rw [fromBlocks_zero_pow_two_mul_add_one, fromBlocks_apply₁₁] at hpos
+      · rw [fromBlocks_zero₁₁_zero₂₂_pow_two_mul_add_one, fromBlocks_apply₁₁] at hpos
         exact absurd hpos (lt_irrefl 0)
     · obtain ⟨k, hk, hpos⟩ := hpow (Sum.inr j) (Sum.inr j')
       obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
-      · rw [fromBlocks_zero_pow_two_mul, fromBlocks_apply₂₂] at hpos
+      · rw [fromBlocks_zero₁₁_zero₂₂_pow_two_mul, fromBlocks_apply₂₂] at hpos
         exact ⟨a, by omega, hpos⟩
-      · rw [fromBlocks_zero_pow_two_mul_add_one, fromBlocks_apply₂₂] at hpos
+      · rw [fromBlocks_zero₁₁_zero₂₂_pow_two_mul_add_one, fromBlocks_apply₂₂] at hpos
         exact absurd hpos (lt_irrefl 0)
     · obtain ⟨q, hq⟩ := exists_pos_of_isIrreducible' h (Sum.inl i)
       rcases q with i' | j
@@ -202,20 +204,20 @@ theorem isIrreducible_fromBlocks_zero_iff {L : Matrix m n R} {M : Matrix n m R}
     rintro (i | j) (i' | j')
     · obtain ⟨a, ha, hpos⟩ := hLMp i i'
       refine ⟨2 * a, by omega, ?_⟩
-      rwa [fromBlocks_zero_pow_two_mul, fromBlocks_apply₁₁]
+      rwa [fromBlocks_zero₁₁_zero₂₂_pow_two_mul, fromBlocks_apply₁₁]
     · obtain ⟨j₀, hj₀⟩ := hLrow i
       obtain ⟨a, -, hpos⟩ := hMLp j₀ j'
       refine ⟨2 * a + 1, by omega, ?_⟩
-      rw [fromBlocks_zero_pow_two_mul_add_one, fromBlocks_apply₁₂]
+      rw [fromBlocks_zero₁₁_zero₂₂_pow_two_mul_add_one, fromBlocks_apply₁₂]
       exact mul_apply_pos hL (pow_apply_nonneg hML a) hj₀ hpos
     · obtain ⟨i₀, hi₀⟩ := hMrow j
       obtain ⟨a, -, hpos⟩ := hLMp i₀ i'
       refine ⟨2 * a + 1, by omega, ?_⟩
-      rw [fromBlocks_zero_pow_two_mul_add_one, fromBlocks_apply₂₁]
+      rw [fromBlocks_zero₁₁_zero₂₂_pow_two_mul_add_one, fromBlocks_apply₂₁]
       exact mul_apply_pos hM (pow_apply_nonneg hLM a) hi₀ hpos
     · obtain ⟨a, ha, hpos⟩ := hMLp j j'
       refine ⟨2 * a, by omega, ?_⟩
-      rwa [fromBlocks_zero_pow_two_mul, fromBlocks_apply₂₂]
+      rwa [fromBlocks_zero₁₁_zero₂₂_pow_two_mul, fromBlocks_apply₂₂]
 
 end Irreducible
 
@@ -241,8 +243,10 @@ private theorem quasispectrum_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ)
   · simp [hμ]
   · rw [key μ hμ]
 
--- For an `m × n` complex matrix `A` and an `n × m` complex matrix `B`, the square matrices `A B`
--- and `B A` have the same spectral radius: they have the same nonzero eigenvalues.
+/-- **Equal spectral radii of the products AB and BA.** Let `m` and `n` be finite index sets, `A`
+an `m × n` and `B` an `n × m` complex matrix. The square matrices `A B` and `B A` have the same
+spectral radius, the largest modulus of a complex eigenvalue (`0` for an empty matrix): they have
+the same nonzero eigenvalues. -/
 theorem spectralRadius_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
     spectralRadius ℂ (A * B) = spectralRadius ℂ (B * A) := by
   unfold spectralRadius
@@ -251,12 +255,13 @@ theorem spectralRadius_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
 /-- **Spectral radius of a block anti-diagonal matrix.** Let `m` and `n` be finite index sets, `A`
 an `m × n` and `B` an `n × m` complex matrix. The spectral radius `ρ` (the largest modulus of a
 complex eigenvalue, `0` for an empty matrix) of `[[0, A], [B, 0]]` on `m ⊕ n` satisfies
-`ρ([[0, A], [B, 0]])² = ρ(A B)`. -/
-theorem spectralRadius_fromBlocks_zero_sq (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
+`ρ([[0, A], [B, 0]])² = ρ(A B)`. Iggidr, Sallet and Souza (arXiv:1409.1470, Proposition 2.1) state
+it for square nonnegative `A` and `B` with `[[0, A], [B, 0]]` irreducible. -/
+theorem spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
     spectralRadius ℂ (fromBlocks 0 A B 0) ^ 2 = spectralRadius ℂ (A * B) := by
   classical
   have hsq : fromBlocks 0 A B 0 ^ 2 = fromBlocks (A * B) 0 0 (B * A) := by
-    simpa using fromBlocks_zero_pow_two_mul A B 1
+    simpa using fromBlocks_zero₁₁_zero₂₂_pow_two_mul A B 1
   have hσ : spectrum ℂ (fromBlocks 0 A B 0 ^ 2) = spectrum ℂ (A * B) ∪ spectrum ℂ (B * A) := by
     ext μ
     rw [hsq, Set.mem_union, mem_spectrum_iff_isRoot_charpoly, charpoly_fromBlocks_zero₁₂,
@@ -329,8 +334,9 @@ entries and, for all indices `i, j`, `i = j` included, a path of positive length
 along positive entries). Let `ρ` be the spectral radius of `[[0, L], [M, 0]]`, the largest modulus
 of a complex eigenvalue (`0` for an empty matrix), a finite nonnegative real number. Then there are
 vectors `x, y : m → ℝ` with all entries positive such that `(L M) x = ρ² x` and
-`yᵀ (L M) = ρ² yᵀ`, and likewise vectors indexed by `n` for `M L`. -/
-theorem exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks {L : Matrix m n ℝ}
+`yᵀ (L M) = ρ² yᵀ`, and likewise vectors indexed by `n` for `M L`. For square `L` and `M` this is
+the last claim of Proposition 2.1 of Iggidr, Sallet and Souza (arXiv:1409.1470). -/
+theorem exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂ {L : Matrix m n ℝ}
     {M : Matrix n m ℝ} (h : (fromBlocks 0 L M 0).IsIrreducible) :
     (∃ x : m → ℝ, (∀ i, 0 < x i) ∧ (L * M) *ᵥ x =
       (spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ))).toReal ^ 2 • x) ∧

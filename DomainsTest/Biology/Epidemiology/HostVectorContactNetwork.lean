@@ -42,14 +42,27 @@ example :
       y ᵥ* ((!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ) * !![1, 0; 1, 1]ᵀ) =
         (spectralRadius ℂ ((fromBlocks 0 (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ
           !![1, 0; 1, 1] 0).map (algebraMap ℝ ℂ))).toReal ^ 2 • y := by
-  have h := contactNetwork_irreducibility (fun i j => D_nonneg j i) D_nonneg
-  have hs := h.2.2.2.1 h.2.2.2.2.2.2
-  exact ⟨hs.2.2.1, hs.2.2.2.2.2⟩
+  obtain ⟨-, -, -, hspec, -, -, -, hirr⟩ :=
+    contactNetwork_irreducibility (fun i j => D_nonneg j i) D_nonneg
+  obtain ⟨-, -, hx, -, -, hy⟩ := hspec hirr
+  exact ⟨hx, hy⟩
 
 /-- For `L = Dᵀ` and `M = D`, the condition on positive vectors holds for `v = (1, 1)`. -/
 example : ∀ i, 0 < ((!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ *ᵥ fun _ => 1) i := by
-  have h := contactNetwork_irreducibility (fun i j => D_nonneg j i) D_nonneg
-  exact (h.2.1.1 (h.1.1 h.2.2.2.2.2.2).2 _ fun _ => one_pos).1
+  obtain ⟨hiff, hevery, -, -, -, -, -, hirr⟩ :=
+    contactNetwork_irreducibility (fun i j => D_nonneg j i) D_nonneg
+  exact (hevery.1 (hiff.1 hirr).2 _ fun _ => one_pos).1
+
+/-- In `[[0, C], [C, 0]]` for `C = [[0, 1], [1, 0]]`, host `h₀` has an edge to vector `v₁` only:
+the network is the two disjoint cycles `h₀ → v₁ → h₀` and `h₁ → v₀ → h₁`. -/
+example : ∀ q, 0 < (fromBlocks 0 !![0, 1; 1, 0] !![0, 1; 1, 0] 0 :
+    Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ) (Sum.inl 0) q ↔ q = Sum.inr 1 := by
+  obtain ⟨-, -, -, -, ⟨-, -, hC⟩, -⟩ :=
+    contactNetwork_irreducibility (ι := Fin 1) (L := 0) (M := 0) (fun _ _ => le_rfl)
+      (fun _ _ => le_rfl)
+  intro q
+  rw [hC]
+  simp
 
 /-! ### One group -/
 
