@@ -6,7 +6,7 @@ House allocation without money, where each agent receives one house and mechanis
 
 ## Related topics
 
-- [Justified envy in priority-based matching](../../justified-envy-in-priority-based-matching/README.md): top trading cycles with object priorities.
+- [Justified envy in priority-based matching](../../school-choice-and-priority-design/justified-envy-in-priority-based-matching/README.md): top trading cycles with object priorities.
 - [Housing markets](../../housing-markets/README.md): top trading cycles with endowments.
 
 ## Sources

@@ -25,6 +25,11 @@ For two stable matchings of a marriage market, giving every man the partner he p
 
 - [Existence of a man-optimal stable matching, through the men's join](exists-stable-forall-not-lt.md)
 
+## Schedule matchings
+
+- [Lattice of many-to-many stable matchings](lattice-of-many-to-many-stable-matchings/README.md)
+- [Lattice of stable schedule matchings](lattice-of-stable-schedule-matchings/README.md)
+
 ## Related topics
 
 - [Stable marriage problem](../../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): the model and the existence of stable matchings.

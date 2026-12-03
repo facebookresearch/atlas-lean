@@ -9,7 +9,7 @@ Allocation of indivisible goods without money in which agents are matched by cle
 ## Related topics
 
 - [Housing markets](../housing-markets/README.md): top trading cycles with endowments.
-- [Justified envy in priority-based matching](../justified-envy-in-priority-based-matching/README.md): top trading cycles with object priorities.
+- [Justified envy in priority-based matching](../school-choice-and-priority-design/justified-envy-in-priority-based-matching/README.md): top trading cycles with object priorities.
 
 ## Sources
 

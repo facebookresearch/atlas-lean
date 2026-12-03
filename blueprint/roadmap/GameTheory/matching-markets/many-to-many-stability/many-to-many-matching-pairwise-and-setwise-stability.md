@@ -18,4 +18,4 @@ None: a definition has no proof.
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1 (2006), 233–273, Definitions 3.1–3.4, 4.1 and 4.2 (Sections 3–4). <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Definitions 3.1–3.4, 4.1 and 4.2 (Sections 3–4). <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
