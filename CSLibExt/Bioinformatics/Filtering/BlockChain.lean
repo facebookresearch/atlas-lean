@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.AffineAlignment
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.AlignmentBridges
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.BandLemma
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.BandedEditDistance
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
@@ -99,6 +100,19 @@ def Pattern.Matches {b k : ℕ} {w : Fin b → ℕ} (X : Pattern α w k) (s : Li
     (p : Fin k → ℤ) : Prop :=
   ∀ t, ∃ n : ℕ, (n : ℤ) = blockStart w (X.block t) + p t ∧
     (s.drop n).take (w (X.block t)) = X.word t
+
+-- The first `j` blocks of a pattern, with their words.
+def Pattern.take {b k : ℕ} {w : Fin b → ℕ} (X : Pattern α w k) (j : ℕ) (hj : j ≤ k) :
+    Pattern α w j where
+  block m := X.block (Fin.castLE hj m)
+  strictMono_block := X.strictMono_block.comp (Fin.strictMono_castLE hj)
+  word m := X.word (Fin.castLE hj m)
+  length_word _ := X.length_word _
+
+-- A pattern that matches a string matches it on its first `j` blocks.
+theorem Pattern.Matches.take {b k : ℕ} {w : Fin b → ℕ} {X : Pattern α w k} {s : List α}
+    {p : Fin k → ℤ} (h : X.Matches s p) (j : ℕ) (hj : j ≤ k) :
+    (X.take j hj).Matches s fun m => p (Fin.castLE hj m) := fun _ => h _
 
 /-! ### Counting the columns of an alignment -/
 
@@ -331,7 +345,8 @@ theorem exists_pattern_of_isAlignment [BEq α] [LawfulBEq α] {b d : ℕ} (w : F
   obtain ⟨b, rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
   obtain ⟨As, pieces, rfl, rfl, hAs⟩ := exists_blocks_of_isAlignment w hA hs
   set E : Fin (b + 1) → ℕ := fun k => mismatches (As k) + gapColumns (As k) with hEdef
-  have hEsum : ∑ k, E k = mismatches (List.ofFn As).flatten + gapColumns (List.ofFn As).flatten := by
+  have hEsum :
+      ∑ k, E k = mismatches (List.ofFn As).flatten + gapColumns (List.ofFn As).flatten := by
     simp only [hEdef, Finset.sum_add_distrib, gapColumns_eq, mismatches, gapsFirst, gapsSecond,
       countP_flatten_ofFn]
   set G := Finset.univ.filter (fun k => E k = 0) with hGdef
@@ -389,7 +404,7 @@ theorem exists_pattern_of_isAlignment [BEq α] [LawfulBEq α] {b d : ℕ} (w : F
       Finset.sum_nonneg fun _ _ => by positivity
     have hS0 : 0 ≤ ∑ j with j.val < (y m).val, (gapsSecond (As j) : ℤ) :=
       Finset.sum_nonneg fun _ _ => by positivity
-    show _ ≤ (P (y m) : ℤ) - blockStart w (y m) ∧ (P (y m) : ℤ) - blockStart w (y m) ≤ _
+    change _ ≤ (P (y m) : ℤ) - blockStart w (y m) ∧ (P (y m) : ℤ) - blockStart w (y m) ≤ _
     rw [hoff, Finset.sum_sub_distrib]
     constructor <;> linarith
   · -- the block sits in `t` at the end of the pieces before it
@@ -952,5 +967,99 @@ theorem canonicalCheck_spec [BEq α] [LawfulBEq α] {ℓ d b k : ℕ} (w : Fin b
               (hpart2.trans (Nat.mul_le_mul_right _ h2))
         _ = 2 * d * (∑ z ∈ E, w z + ∑ m, w (y m)) := by ring
         _ ≤ 2 * d * ℓ := Nat.mul_le_mul_left _ htot
+
+/-! ### The block-chain lemma and SlideSort -/
+
+/-- **Block-chain lemma for edit-distance neighbours** (Shimizu and Tsuda 2011, Theorem 1 and
+Sections 2.1–2.3). Let `ℓ, d, b ∈ ℕ` and let `w : Fin b → ℕ` be the widths of `b` consecutive
+blocks of positions `0, …, ℓ - 1`, so `w 0 + ⋯ + w (b - 1) = ℓ`, block `i` starting at
+`q i = w 0 + ⋯ + w (i - 1)` (blocks and positions numbered from `0`; widths `0` allowed). Strings
+are lists over a type with a Boolean equality test that agrees with equality, `D(s, t)` is their
+unit-cost edit distance (`editDistance`), and `s`, `t` are neighbours when `D(s, t) ≤ d`. Patterns
+and matching with offsets are `Pattern` and `Pattern.Matches`, and a bounded offset is an integer
+`r` with `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
+
+1. (The block-chain lemma) If `b > d` and `s`, `t` are neighbours of length `ℓ`, some pattern
+   `X` of length `b - d` matches `s` with all offsets `0` and `t` with bounded offsets.
+2. So, for strings `S 0, …, S (n - 1)` of length `ℓ` and `b > d`, every pair `(i, j)` with
+   `D(S i, S j) ≤ d` is a pair sharing such a pattern, matching `S i` with all offsets `0` and
+   `S j` with bounded offsets.
+3. (Pruning) If a pattern `X` of length `b - d` matches `S i` with all offsets `0` and `S j` with
+   bounded offsets, for `i ≠ j`, then for every `k ≤ b - d` the pattern of the first `k` blocks
+   of `X` matches two strings `S i₁`, `S i₂` with `i₁ ≠ i₂`, each with bounded offsets, and some
+   `S i₀` with all offsets `0`: pruning a pattern matched by fewer than two strings, or by none
+   with all offsets `0`, loses no such pair.
+4. (Banded verification) For lists `s`, `t` with `|s| = ℓ`, `bandedEditDistance s t d`, which
+   fills the diagonal band of width `2 d + 1` of the edit-distance table, returns
+   `min(D(s, t), d + 1)` with exactly `(ℓ + 1)(2 d + 1)` operations, so its value is at most `d`
+   exactly when `D(s, t) ≤ d`; and `(ℓ + 1)(2 d + 1) ≤ 6 d ℓ` when `d, ℓ ≥ 1`.
+5. (Canonical matches) If `b > d` and `s`, `t` are neighbours of length `ℓ`, exactly one pair
+   `(y, p)` with `y : Fin (b - d) → Fin b` and `p : Fin (b - d) → ℤ` is their canonical match
+   (`IsCanonicalMatch`); and for `b > d`, every match `(y, p)` of `s` and `t` (as in
+   `IsCanonicalMatch`, with `y : Fin (b - d) → Fin b`) and lists `s`, `t`, the check
+   `canonicalCheck` returns `true` exactly when `(y, p)` is canonical, with at most `2 d ℓ`
+   operations.
+6. (Affine gap costs) Let `A` be an alignment of lists `s`, `t` of length `ℓ`, and let
+   `γo, γe ∈ ℝ`. Let `g` and `g'` be the numbers of columns of `A` pairing a gap with a letter
+   and a letter with a gap, `gₑ` the number of its gap columns (`gapColumns`) and `gₒ` its number
+   of gap openings (`gapOpenings`). Then `g = g'`, `gₑ = 2 g`, and `gₒ ≥ 2` when `g > 0`. If
+   `γo ≥ 0` and the affine gap cost `affineCost γo γe A` is at most `d`, then
+   `2 g γe ≤ d - 2 γo` when `g > 0`. If moreover `γe ≥ 1` and `b > d`, some pattern of length
+   `b - d` matches `s` with all offsets `0` and `t` with offsets `p` such that
+   `|p m| ≤ max(0, ⌊(d - 2 γo) / (2 γe)⌋)` for all `m`, and `p = 0` when `g = 0`. -/
+theorem block_chain_lemma [BEq α] [LawfulBEq α] {ℓ d b : ℕ} (w : Fin b → ℕ)
+    (hw : ∑ j, w j = ℓ) :
+    (d < b → ∀ s t : List α, s.length = ℓ → t.length = ℓ →
+      (editDistance s t).ret.distance ≤ d →
+      ∃ X : Pattern α w (b - d), X.Matches s 0 ∧ ∃ p : Fin (b - d) → ℤ,
+        (∀ m, -((d / 2 : ℕ) : ℤ) ≤ p m ∧ p m ≤ ((d / 2 : ℕ) : ℤ)) ∧ X.Matches t p) ∧
+    (d < b → ∀ {n : ℕ} (S : Fin n → List α), (∀ i, (S i).length = ℓ) →
+      {ij : Fin n × Fin n | (editDistance (S ij.1) (S ij.2)).ret.distance ≤ d} ⊆
+        {ij | ∃ X : Pattern α w (b - d), X.Matches (S ij.1) 0 ∧ ∃ p : Fin (b - d) → ℤ,
+          (∀ m, -((d / 2 : ℕ) : ℤ) ≤ p m ∧ p m ≤ ((d / 2 : ℕ) : ℤ)) ∧ X.Matches (S ij.2) p}) ∧
+    (∀ {n : ℕ} (S : Fin n → List α) (X : Pattern α w (b - d)) (i j : Fin n)
+      (p : Fin (b - d) → ℤ), i ≠ j → X.Matches (S i) 0 →
+      (∀ m, -((d / 2 : ℕ) : ℤ) ≤ p m ∧ p m ≤ ((d / 2 : ℕ) : ℤ)) → X.Matches (S j) p →
+      ∀ k (hk : k ≤ b - d),
+        (∃ i₁ i₂ : Fin n, i₁ ≠ i₂ ∧ ∃ p₁ p₂ : Fin k → ℤ,
+          (∀ m, -((d / 2 : ℕ) : ℤ) ≤ p₁ m ∧ p₁ m ≤ ((d / 2 : ℕ) : ℤ)) ∧
+          (∀ m, -((d / 2 : ℕ) : ℤ) ≤ p₂ m ∧ p₂ m ≤ ((d / 2 : ℕ) : ℤ)) ∧
+          (X.take k hk).Matches (S i₁) p₁ ∧ (X.take k hk).Matches (S i₂) p₂) ∧
+        ∃ i₀ : Fin n, (X.take k hk).Matches (S i₀) 0) ∧
+    (∀ s t : List α, s.length = ℓ →
+      bandedEditDistance s t d =
+          ⟨min (editDistance s t).ret.distance (d + 1), (ℓ + 1) * (2 * d + 1)⟩ ∧
+        ((bandedEditDistance s t d).ret ≤ d ↔ (editDistance s t).ret.distance ≤ d)) ∧
+    (1 ≤ d → 1 ≤ ℓ → (ℓ + 1) * (2 * d + 1) ≤ 6 * d * ℓ) ∧
+    (d < b → ∀ s t : List α, s.length = ℓ → t.length = ℓ →
+      (editDistance s t).ret.distance ≤ d →
+      ∃! yp : (Fin (b - d) → Fin b) × (Fin (b - d) → ℤ), IsCanonicalMatch w d s t yp.1 yp.2) ∧
+    (d < b → ∀ (s t : List α) (y : Fin (b - d) → Fin b) (p : Fin (b - d) → ℤ),
+      IsMatch w d s t y p →
+      ((canonicalCheck w d s t y p).ret = true ↔ IsCanonicalMatch w d s t y p) ∧
+        (canonicalCheck w d s t y p).time ≤ 2 * d * ℓ) ∧
+    (∀ (s t : List α) (A : Alignment α) (γo γe : ℝ), s.length = ℓ → t.length = ℓ →
+      IsAlignment A s t →
+      gapsFirst A = gapsSecond A ∧ gapColumns A = 2 * gapsFirst A ∧
+        (0 < gapsFirst A → 2 ≤ gapOpenings A) ∧
+        (0 ≤ γo → affineCost γo γe A ≤ d → 0 < gapsFirst A →
+          2 * (gapsFirst A : ℝ) * γe ≤ d - 2 * γo) ∧
+        (0 ≤ γo → 1 ≤ γe → affineCost γo γe A ≤ d → d < b →
+          ∃ X : Pattern α w (b - d), X.Matches s 0 ∧ ∃ p : Fin (b - d) → ℤ,
+            (∀ m, |p m| ≤ max 0 ⌊(d - 2 * γo) / (2 * γe)⌋) ∧ X.Matches t p ∧
+            (gapsFirst A = 0 → ∀ m, p m = 0))) := by
+  refine ⟨fun hdb s t hs ht hst => exists_pattern_of_editDistance_le w hw hs ht hst hdb,
+    fun hdb n S hS ij hij => exists_pattern_of_editDistance_le w hw (hS _) (hS _) hij hdb,
+    fun S X i j p hij hXi hp hXj k hk => ⟨⟨i, j, hij, 0, _,
+      fun _ => ⟨by simp only [Pi.zero_apply]; omega, by simp only [Pi.zero_apply]; omega⟩,
+      fun _ => hp _, hXi.take k hk, hXj.take k hk⟩, i, hXi.take k hk⟩,
+    fun s t hs => ?_, fun hd hℓ => by nlinarith,
+    fun hdb s t hs ht hst => existsUnique_isCanonicalMatch w hw hs ht hst hdb,
+    fun hdb s t y p hm => canonicalCheck_spec w hw (by omega) hm,
+    fun s t A γo γe hs ht hA => blockChain_affine w hw hs ht hA γo γe⟩
+  rw [bandedEditDistance_eq, hs]
+  refine ⟨rfl, ?_⟩
+  simp only
+  omega
 
 end Cslib.Bioinformatics.Filtering.BlockChain
