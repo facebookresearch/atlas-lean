@@ -11,11 +11,11 @@ module
 import MathlibExt.GraphTheory.TriangleFreeDiameterTwoDegreeErdosProblem133
 
 /-!
-# Tests for the square-order family for Erdős Problem 133
+# Tests for the Boolean flip construction for Erdős Problem 133
 
 At `k = 2`, we enumerate the five neighbours of one vertex, check that they are independent,
 and exhibit two different kinds of length-two paths. At `k = 1`, two vertices have neither an
-edge nor a common neighbour.
+edge nor a common neighbour. We also check the construction at nonsquare order 17.
 -/
 
 namespace MathlibExtTest.GraphTheory.TriangleFreeDiameterTwoDegreeErdosProblem133
@@ -69,5 +69,14 @@ example : ¬ ((flipGrid 1).Adj ((false, 0), (false, 0)) ((true, 0), (false, 0)) 
 
 example : ¬ triangleFreeDiameterTwoDegreeSuperSqrt :=
   triangleFreeDiameterTwoDegreeSuperSqrt_refuted
+
+-- One added twin raises the order from 16 to 17 while preserving both graph properties.
+example : ∃ G : SimpleGraph (Fin 17), G.CliqueFree 3 ∧
+    (∀ x y, x ≠ y → G.Adj x y ∨ ∃ z, G.Adj x z ∧ G.Adj z y) ∧
+    ∀ v, (G.neighborSet v).ncard ≤ 10 := by
+  simpa using exists_flipGrid_with_twins (k := 2) (n := 17) (by decide) (by decide) (by decide)
+
+example : triangleFreeDiameterTwoDegreeOrderSqrt :=
+  triangleFreeDiameterTwoDegreeOrderSqrt_holds
 
 end MathlibExtTest.GraphTheory.TriangleFreeDiameterTwoDegreeErdosProblem133
