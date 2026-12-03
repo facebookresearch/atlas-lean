@@ -17,7 +17,7 @@
 - [Equality in extensional type theory and in the free locally cartesian closed category is undecidable](equality-in-the-free-lccc-is-undecidable.md)
 - [Higher-order subtyping with type intervals](higher-order-subtyping-with-type-intervals/README.md)
 - [Type checking for DFuzz is undecidable](type-checking-for-dfuzz-is-undecidable.md)
-- [Algorithmic kernel subtyping](asub.md)
+- [Syntax-directed subtyping rules of kernel F-sub](asub.md)
 - [Declarative kernel subtyping](dsub.md)
 - [Bounds in a well-formed context are well formed](wf-of-bind-sub.md)
 - [Kernel subtypes are well formed](wf.md)
