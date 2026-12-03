@@ -1095,11 +1095,11 @@ public theorem zeckOdometer_iterate_zeckAdicOfNat (v r : ℕ) :
   ofNat_iterate v r
 
 open zeckOdometer_stopping_block in
-/-- **Carry-free Fibonacci addition.** Let $x$ be Zeckendorf-adic and let $\ell \ge 3$.
+/-- **Carry-free Fibonacci addition.** Let $x$ be Zeckendorf-adic and let $\ell \ge 2$.
 If the three digits at $\ell-1$, $\ell$ and $\ell+1$ vanish, adding $F_\ell$ changes just the
 $\ell$-th digit to $1$. -/
 public theorem zeckOdometer_iterate_fib_eq_update {x : ℕ → Bool} (hx : x ∈ zeckAdic)
-    {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (hprev : x (ℓ - 1) = false) (hmid : x ℓ = false)
+    {ℓ : ℕ} (hℓ : 2 ≤ ℓ) (hprev : x (ℓ - 1) = false) (hmid : x ℓ = false)
     (hnext : x (ℓ + 1) = false) :
     zeckOdometer^[Nat.fib ℓ] x = Function.update x ℓ true := by
   funext k
@@ -1126,7 +1126,7 @@ public theorem zeckOdometer_iterate_fib_eq_update {x : ℕ → Bool} (hx : x ∈
       have h₃ : i ≠ ℓ + 1 := fun e => by simp [e, hnext] at hx'
       exact (show ℓ + 2 ≤ i ∨ i + 2 ≤ ℓ by omega).imp (And.intro h) (And.intro h)
   have hrep : (hi ++ ℓ :: lo).IsZeckendorfRep :=
-    rep_append hhi (rep_cons (by omega) hlo hlo') (fun i hi j hj => by
+    rep_append hhi (rep_cons hℓ hlo hlo') (fun i hi j hj => by
       have hi' := hhi' i hi
       rcases List.mem_cons.mp hj with rfl | hj
       · exact hi'

@@ -168,7 +168,7 @@ example : zeckAdicVariation 1 (fun _ => false) = 1 := by
   have h0 : (fun _ : ℕ => false) = zeckAdicOfNat 0 := by
     funext i
     simpa using (zeckAdicOfNat_sum_fib List.IsZeckendorfRep_nil i).symm
-  rw [h0, zeckAdicVariation_ofNat]
+  rw [h0, zeckAdicVariation_zeckAdicOfNat]
   decide +kernel
 
 -- For `ℓ = 3`, the shift is `F₃ = 2`: among the `v < F₆ = 8` whose digit sequence lies in `NIZ₄`
@@ -202,7 +202,7 @@ example {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
 
 -- At ℓ = 3, compare the terms in the finite representations 0 = 0 and 2 = F₃.
 example : zeckAdicVariation 2 (zeckAdicOfNat 0) = 1 := by
-  rw [zeckAdicVariation_ofNat]
+  rw [zeckAdicVariation_zeckAdicOfNat]
   decide +kernel
 
 -- At ℓ = 3, the admissible prefix is all zero but the higher digit F₅ is present.
@@ -238,7 +238,7 @@ example (i : ℕ) : (zeckOdometer^[2] (zeckAdicOfNat 5)) i = (i == 5 || i == 3) 
 
 -- The two-term output and one-term input give variation one by direct computation.
 example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 := by
-  rw [zeckAdicVariation_ofNat]
+  rw [zeckAdicVariation_zeckAdicOfNat]
   decide +kernel
 
 example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 :=
