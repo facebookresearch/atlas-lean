@@ -18,6 +18,15 @@ to stopping times of this form loses nothing.
 - [Stage-wise improvement of stopping times built from decisions](stagewise-improvement-of-decision-stopping-times.md)
 - [Stopping times built from stopping decisions](decision-stopping-times.md)
 - [An optimal stopping time made of stopping decisions](optimal-stopping-time-from-decisions.md)
+- [Neural-network stopping decisions approximate optimal decisions](network-stopping-decisions.md)
+- [Neural-network stopping times are nearly optimal](network-stopping-times-are-nearly-optimal.md)
+- [Backward training of network stopping decisions](backward-training-of-network-stopping-decisions.md)
+- [Lower and upper bounds for the optimal stopping value](dual-bounds-for-the-optimal-stopping-value.md)
+- [Monte Carlo estimate of the value of a stopping rule](monte-carlo-lower-bound-for-the-stopping-value.md)
+- [Martingale part of the value process of a stopping rule](martingale-part-of-the-value-of-a-stopping-rule.md)
+- [Nested Monte Carlo upper bound for the optimal stopping value](nested-monte-carlo-upper-bound-for-the-stopping-value.md)
+- [Asymptotic confidence interval for the optimal stopping value](confidence-interval-for-the-optimal-stopping-value.md)
+- [Optimally stopping a fractional Brownian motion on a grid](fractional-brownian-motion-stopped-on-a-grid.md)
 - [Conditioning a function of the future on the present](conditioning-a-function-of-the-future-on-the-present.md)
 
 ## Background
