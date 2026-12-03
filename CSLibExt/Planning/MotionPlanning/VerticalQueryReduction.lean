@@ -859,4 +859,216 @@ theorem mem_interior_outerTriPoly_of_quarterBox (S δ : ℝ) (hS : 0 < S)
   refine ⟨by linarith, ?_, ?_⟩ <;>
     nlinarith [mul_pos hS hS, mul_pos hS hδ]
 
+/-- Convex combinations of quarter-box points stay in the quarter box. -/
+private theorem mem_quarterBox_of_convex_comb {S : ℝ} {x y : plane}
+    (hx : |x 0| < S / 4 ∧ |x 1| < S / 4)
+    (hy : |y 0| < S / 4 ∧ |y 1| < S / 4) {a b : ℝ} (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (hab : a + b = 1) :
+    |(a • x + b • y) 0| < S / 4 ∧ |(a • x + b • y) 1| < S / 4 := by
+  have h0 : (a • x + b • y) 0 = a * x 0 + b * y 0 := by
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  have h1 : (a • x + b • y) 1 = a * x 1 + b * y 1 := by
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  rw [h0, h1]
+  refine ⟨?_, ?_⟩
+  · calc |a * x 0 + b * y 0| ≤ |a * x 0| + |b * y 0| := abs_add_le _ _
+      _ = a * |x 0| + b * |y 0| := by
+        rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
+      _ < S / 4 := convex_Iio (S / 4) hx.1 hy.1 ha hb hab
+  · calc |a * x 1 + b * y 1| ≤ |a * x 1| + |b * y 1| := abs_add_le _ _
+      _ = a * |x 1| + b * |y 1| := by
+        rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
+      _ < S / 4 := convex_Iio (S / 4) hx.2 hy.2 ha hb hab
+
+/-- A ray from a point of a closed bounded set reaches its frontier. -/
+private theorem exists_add_smul_mem_frontier_of_mem {s : Set plane}
+    (hsclosed : IsClosed s) (hsb : Bornology.IsBounded s)
+    {p : plane} (hp : p ∈ s) {u : plane} (hu : u ≠ 0) :
+    ∃ t : ℝ, 0 ≤ t ∧ p + t • u ∈ frontier s := by
+  set T : Set ℝ := {t | 0 ≤ t ∧ p + t • u ∈ s}
+  have h0mem : (0 : ℝ) ∈ T := ⟨le_refl 0, by simpa using hp⟩
+  have hne : T.Nonempty := ⟨0, h0mem⟩
+  have hcont : Continuous fun t : ℝ => p + t • u := by fun_prop
+  have hTclosed : IsClosed T := by
+    have hTeq : T = Set.Ici 0 ∩ (fun t : ℝ => p + t • u) ⁻¹' s := rfl
+    rw [hTeq]
+    exact IsClosed.inter isClosed_Ici (IsClosed.preimage hcont hsclosed)
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hsb
+  have hnpos : (0 : ℝ) < ‖u‖ := norm_pos_iff.mpr hu
+  have hbdd : BddAbove T := by
+    refine ⟨(C + ‖p‖) / ‖u‖, fun t ht => ?_⟩
+    obtain ⟨ht0, hmem⟩ := ht
+    have hdist : dist (p + t • u) p ≤ C + ‖p‖ := by
+      rw [dist_eq_norm]
+      calc ‖(p + t • u) - p‖ ≤ ‖p + t • u‖ + ‖p‖ := norm_sub_le _ _
+        _ ≤ C + ‖p‖ := by linarith [hC _ hmem]
+    have htu : t * ‖u‖ = dist (p + t • u) p := by
+      rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+        abs_of_nonneg ht0]
+    rw [le_div_iff₀ hnpos]
+    linarith [htu, hdist]
+  set tstar : ℝ := sSup T
+  have htstar_mem : tstar ∈ T := by
+    have h1 : tstar ∈ closure T := csSup_mem_closure hne hbdd
+    rw [hTclosed.closure_eq] at h1
+    exact h1
+  obtain ⟨ht0, hqmem⟩ := htstar_mem
+  refine ⟨tstar, ht0, ?_⟩
+  rw [frontier_eq_closure_inter_closure]
+  refine ⟨subset_closure hqmem, ?_⟩
+  rw [mem_closure_iff_seq_limit]
+  refine ⟨fun n : ℕ => p + (tstar + 1 / ((n : ℝ) + 1)) • u, ?_, ?_⟩
+  · intro n hcon
+    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    have hnn : (0 : ℝ) ≤ tstar + 1 / ((n : ℝ) + 1) := by
+      linarith [ht0, hpos.le]
+    have hmemT : tstar + 1 / ((n : ℝ) + 1) ∈ T := ⟨hnn, hcon⟩
+    have hle : tstar + 1 / ((n : ℝ) + 1) ≤ tstar := le_csSup hbdd hmemT
+    linarith
+  · have hseq : Filter.Tendsto (fun n : ℕ => tstar + 1 / ((n : ℝ) + 1)) Filter.atTop
+        (nhds tstar) := by
+      have h1 : Filter.Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) Filter.atTop (nhds 0) :=
+        tendsto_one_div_add_atTop_nhds_zero_nat
+      have h2 : Filter.Tendsto (fun n : ℕ => tstar + 1 / ((n : ℝ) + 1)) Filter.atTop
+          (nhds (tstar + 0)) :=
+        tendsto_const_nhds.add h1
+      simpa using h2
+    exact (hcont.tendsto tstar).comp hseq
+
+/-- A closed bounded region whose frontier lies inside a convex set
+lies inside it. -/
+private theorem subset_convex_of_frontier_subset {s U : Set plane}
+    (hUconv : Convex ℝ U) (hsclosed : IsClosed s)
+    (hsb : Bornology.IsBounded s) (hfront : frontier s ⊆ U) :
+    s ⊆ U := by
+  intro p hp
+  set u0 : plane := !₂[1, 0] with hu0def
+  have hu0ne : u0 ≠ 0 := by
+    intro h
+    have h0 := congrArg (fun q : plane => q 0) h
+    simp [hu0def] at h0
+  obtain ⟨t1, ht1, hq1⟩ :=
+    exists_add_smul_mem_frontier_of_mem hsclosed hsb hp hu0ne
+  obtain ⟨t2, ht2, hq2⟩ :=
+    exists_add_smul_mem_frontier_of_mem hsclosed hsb hp
+      (neg_ne_zero.mpr hu0ne)
+  have hU1 : p + t1 • u0 ∈ U := hfront hq1
+  have hU2 : p + t2 • (-u0) ∈ U := hfront hq2
+  by_cases ht10 : t1 = 0
+  · subst ht10
+    simpa using hU1
+  · by_cases ht20 : t2 = 0
+    · subst ht20
+      simpa using hU2
+    · have ht1pos : (0 : ℝ) < t1 := lt_of_le_of_ne' ht1 ht10
+      have ht2pos : (0 : ℝ) < t2 := lt_of_le_of_ne' ht2 ht20
+      have hpos : (0 : ℝ) < t1 + t2 := add_pos ht1pos ht2pos
+      set lam : ℝ := t2 / (t1 + t2) with hlamdef
+      have hlam1 : 1 - lam = t1 / (t1 + t2) := by
+        rw [hlamdef]
+        field_simp
+        ring
+      have hlam0 : 0 ≤ lam := div_nonneg ht2 (le_of_lt hpos)
+      have hlam1nn : 0 ≤ 1 - lam := by
+        rw [hlam1]
+        exact div_nonneg ht1 (le_of_lt hpos)
+      have hsum : lam + (1 - lam) = 1 := by ring
+      have key : lam * t1 = (1 - lam) * t2 := by
+        rw [hlamdef, hlam1]
+        ring
+      have hvec : lam • (p + t1 • u0) + (1 - lam) • (p + t2 • (-u0)) = p := by
+        simp only [smul_add, smul_smul]
+        rw [key]
+        have e3 : ((1 - lam) * t2) • u0 + ((1 - lam) * t2) • (-u0) = 0 := by
+          rw [smul_neg, add_neg_cancel]
+        have e4 : lam • p + (1 - lam) • p = p := by
+          rw [← add_smul, hsum, one_smul]
+        calc lam • p + ((1 - lam) * t2) • u0 +
+              ((1 - lam) • p + ((1 - lam) * t2) • (-u0))
+            = (lam • p + (1 - lam) • p) +
+              (((1 - lam) * t2) • u0 + ((1 - lam) * t2) • (-u0)) := by abel
+          _ = p + 0 := by rw [e4, e3]
+          _ = p := add_zero p
+      have hmem : p ∈ segment ℝ (p + t1 • u0) (p + t2 • (-u0)) :=
+        ⟨lam, 1 - lam, hlam0, hlam1nn, hsum, hvec⟩
+      exact hUconv.segment_subset hU1 hU2 hmem
+
+/-- Every obstacle region lies in the open quarter box when all its
+vertices do. -/
+theorem region_subset_quarterBoxInterior {S : ℝ} {P : Poly}
+    (hverts : ∀ v ∈ P.vertices, |v 0| < S / 4 ∧ |v 1| < S / 4) :
+    P.region ⊆ {p : plane | |p 0| < S / 4 ∧ |p 1| < S / 4} := by
+  have hUconv : Convex ℝ {p : plane | |p 0| < S / 4 ∧ |p 1| < S / 4} := by
+    intro x hx y hy a b ha hb hab
+    exact mem_quarterBox_of_convex_comb hx hy ha hb hab
+  refine subset_convex_of_frontier_subset hUconv P.closed_region P.bounded ?_
+  rw [P.boundary_eq]
+  intro p hp
+  obtain ⟨e, he, hseg⟩ := hp
+  obtain ⟨he1, he2⟩ := VerticalDecomposition.mem_cyclicEdges_endpoints P.vertices e he
+  obtain ⟨a, b, ha, hb, hab, h⟩ := hseg
+  rw [← h]
+  exact mem_quarterBox_of_convex_comb (hverts e.1 he1) (hverts e.2 he2) ha hb
+    hab
+
+/-- The open outer triangle is convex. -/
+private theorem convex_outerTriInterior (S δ : ℝ) :
+    Convex ℝ (outerTriInterior S δ) := by
+  intro x hx y hy a b ha hb hab
+  obtain ⟨hx1, hx2, hx3⟩ := hx
+  obtain ⟨hy1, hy2, hy3⟩ := hy
+  have h0 : (a • x + b • y) 0 = a * x 0 + b * y 0 := by
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  have h1 : (a • x + b • y) 1 = a * x 1 + b * y 1 := by
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  have g1 : -2 * S < (a • x + b • y) 1 := by
+    rw [h1]
+    exact convex_Ioi (-2 * S) hx1 hy1 ha hb hab
+  have g2 : 6 * S * ((a • x + b • y) 0) + (6 * S + δ) * ((a • x + b • y) 1) <
+      6 * S ^ 2 - 2 * S * δ := by
+    have hf : 6 * S * ((a • x + b • y) 0) + (6 * S + δ) * ((a • x + b • y) 1)
+        = a * (6 * S * (x 0) + (6 * S + δ) * (x 1)) +
+          b * (6 * S * (y 0) + (6 * S + δ) * (y 1)) := by
+      rw [h0, h1]
+      ring
+    rw [hf]
+    exact convex_Iio (6 * S ^ 2 - 2 * S * δ) hx2 hy2 ha hb hab
+  have g3 : -6 * S * ((a • x + b • y) 0) + δ * ((a • x + b • y) 1) <
+      18 * S ^ 2 + 10 * S * δ := by
+    have hf : -6 * S * ((a • x + b • y) 0) + δ * ((a • x + b • y) 1)
+        = a * (-6 * S * (x 0) + δ * (x 1)) +
+          b * (-6 * S * (y 0) + δ * (y 1)) := by
+      rw [h0, h1]
+      ring
+    rw [hf]
+    exact convex_Iio (18 * S ^ 2 + 10 * S * δ) hx3 hy3 ha hb hab
+  exact ⟨g1, g2, g3⟩
+
+/-- Every obstacle closure lies strictly inside the outer triangle when
+all its vertices lie in the quarter box. -/
+theorem closure_subset_interior_outerTriPoly {S δ : ℝ} (hS : 0 < S)
+    (hδ : 0 < δ) (hδS : δ < S) {P : Poly}
+    (hverts : ∀ v ∈ P.vertices, |v 0| ≤ S / 4 ∧ |v 1| ≤ S / 4) :
+    closure P.region ⊆ interior (outerTriPoly S δ hS hδ).region := by
+  rw [P.closed_region.closure_eq, outerTriPoly_region,
+    interior_outerTriRegion_eq S δ hS]
+  have hconv : Convex ℝ (outerTriInterior S δ) := convex_outerTriInterior S δ
+  refine subset_convex_of_frontier_subset hconv P.closed_region P.bounded ?_
+  rw [P.boundary_eq]
+  intro p hp
+  obtain ⟨e, he, hseg⟩ := hp
+  obtain ⟨he1, he2⟩ := VerticalDecomposition.mem_cyclicEdges_endpoints P.vertices e he
+  have hm1 : e.1 ∈ outerTriInterior S δ := by
+    have hv := hverts e.1 he1
+    have hmem : e.1 ∈ interior (outerTriPoly S δ hS hδ).region :=
+      mem_interior_outerTriPoly_of_quarterBox S δ hS hδ hδS hv.1 hv.2
+    rwa [outerTriPoly_region, interior_outerTriRegion_eq S δ hS] at hmem
+  have hm2 : e.2 ∈ outerTriInterior S δ := by
+    have hv := hverts e.2 he2
+    have hmem : e.2 ∈ interior (outerTriPoly S δ hS hδ).region :=
+      mem_interior_outerTriPoly_of_quarterBox S δ hS hδ hδS hv.1 hv.2
+    rwa [outerTriPoly_region, interior_outerTriRegion_eq S δ hS] at hmem
+  obtain ⟨a, b, ha, hb, hab, h⟩ := hseg
+  rw [← h]
+  exact hconv hm1 hm2 ha hb hab
 end Cslib.Planning.MotionPlanning.PolygonalWorkspace
