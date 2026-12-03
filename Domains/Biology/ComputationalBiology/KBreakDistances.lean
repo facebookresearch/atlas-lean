@@ -456,7 +456,8 @@ theorem numOddCycles_eq_card (X Y : V → V) :
   rw [numOddCycles, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 open Classical in
--- The cycles of `X ∪ Z` and of `Y ∪ Z` that contain no changed vertex are the same.
+-- The cycles of `X ∪ Z` and of `Y ∪ Z` that contain no changed vertex are the same, so the numbers
+-- of cycles differ as the numbers of cycles through changed vertices do.
 theorem numCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) :
     numCycles Y Z + ((changed X Y).image (breakpointGraph X Z).connectedComponentMk).card =
@@ -587,7 +588,8 @@ theorem sum_numBlackEdges_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
   omega
 
 open Classical in
--- Each cycle of `Y ∪ Z` through a changed vertex holds two changed vertices.
+-- Each cycle of `Y ∪ Z` through a changed vertex holds two changed vertices, so there are at most
+-- half as many such cycles as changed vertices.
 theorem two_mul_card_image_le (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hYf : ∀ v, Y v ≠ v) :
     2 * ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk).card ≤
