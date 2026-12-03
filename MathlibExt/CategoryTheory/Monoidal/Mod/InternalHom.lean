@@ -350,11 +350,15 @@ noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
     ModObj A.X ((Mod.ihom M).obj N) where
   smul := internalHomToTargetSMul A M N
   one_smul := by
+    let V := (CategoryTheory.ihom M.X).obj N.X
+    letI instAmbientTargetMod : ModObj A.X V := (internalHomAuxiliary A M.X N).mod
+    have hu : (η[A.X] ▷ V) ≫ (internalHomAuxiliary A M.X N).mod.smul =
+        (λ_ V).hom := ModObj.one_smul_self A.X V
     apply Mod.ihom_hom_ext
     simp only [selfLeftAction_actionObj, selfLeftAction_actionHomLeft,
       selfLeftAction_actionUnitIso, Category.assoc]
-    rw [internalHomTargetAction_comp_ihomι, ← whisker_exchange_assoc,
-      (internalHomAuxiliary A M.X N).mod.one_smul, leftUnitor_naturality]
+    rw [internalHomTargetAction_comp_ihomι, ← whisker_exchange_assoc, hu,
+      leftUnitor_naturality]
   mul_smul := by
     apply Mod.ihom_hom_ext
     simp only [selfLeftAction_actionObj, selfLeftAction_actionHomLeft,
@@ -371,8 +375,11 @@ noncomputable def internalHomToTargetModObj (M N : Mod C A.X) :
       _ = (α_ A.X A.X H).hom ≫ (A.X ◁ (A.X ◁ Mod.ihomι M N)) ≫
           (A.X ◁ (internalHomAuxiliary A M.X N).mod.smul) ≫
           (internalHomAuxiliary A M.X N).mod.smul := by
-        rw [(internalHomAuxiliary A M.X N).mod.mul_smul,
-          associator_naturality_right_assoc]
+        letI instAmbientTargetMod : ModObj A.X V := (internalHomAuxiliary A M.X N).mod
+        have hm : (μ[A.X] ▷ V) ≫ (internalHomAuxiliary A M.X N).mod.smul =
+            (α_ A.X A.X V).hom ≫ (A.X ◁ (internalHomAuxiliary A M.X N).mod.smul) ≫
+              (internalHomAuxiliary A M.X N).mod.smul := ModObj.mul_smul_self A.X V
+        rw [hm, associator_naturality_right_assoc]
       _ = _ := by
         have hr : (A.X ◁ internalHomToTargetSMul A M N) ≫
             internalHomToTargetSMul A M N ≫ Mod.ihomι M N =

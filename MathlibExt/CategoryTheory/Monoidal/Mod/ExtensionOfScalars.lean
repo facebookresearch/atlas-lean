@@ -168,10 +168,11 @@ theorem homEquiv_rightMap_comp {M : Mod C A} (N : Mod C B)
     (h : (freeMod B).obj M.X ⟶ N) :
     freeModHomEquiv B (A ⊗ M.X) N (rightMap p M ≫ h) =
       (p ▷ M.X) ≫ h.hom := by
-  change freeModι B (A ⊗ M.X) ≫ (rightMap p M).hom ≫ h.hom = _
-  simpa only [Category.assoc] using
-    congrArg (fun f : A ⊗ M.X ⟶ ((freeMod B).obj M.X).X => f ≫ h.hom)
-      (freeModι_desc B ((freeMod B).obj M.X) (p ▷ M.X))
+  rw [freeModHomEquiv_apply, Mod.comp_hom']
+  have hu : freeModι B (A ⊗ M.X) ≫ (rightMap p M).hom = p ▷ M.X :=
+    freeModι_desc B ((freeMod B).obj M.X) (p ▷ M.X)
+  exact (Category.assoc (freeModι B (A ⊗ M.X)) (rightMap p M).hom h.hom).symm.trans
+    (congrArg (fun f : A ⊗ M.X ⟶ B ⊗ M.X => f ≫ h.hom) hu)
 
 omit [HasCoequalizers (Mod C B)] in
 /-- Restriction of a composite with the first balancing map precomposes by the action on `M`. -/
@@ -179,11 +180,12 @@ theorem homEquiv_leftMap_comp {M : Mod C A} (N : Mod C B)
     (h : (freeMod B).obj M.X ⟶ N) :
     freeModHomEquiv B (A ⊗ M.X) N (leftMap M ≫ h) =
       M.mod.smul ≫ freeModHomEquiv B M.X N h := by
-  change freeModι B (A ⊗ M.X) ≫ (B ◁ M.mod.smul) ≫ h.hom =
-    M.mod.smul ≫ freeModι B M.X ≫ h.hom
-  simpa only [Category.assoc] using
-    congrArg (fun f : A ⊗ M.X ⟶ B ⊗ M.X => f ≫ h.hom)
-      (freeModι_naturality B M.mod.smul).symm
+  rw [freeModHomEquiv_apply, freeModHomEquiv_apply, Mod.comp_hom']
+  have hu : freeModι B (A ⊗ M.X) ≫ (leftMap (B := B) M).hom =
+      M.mod.smul ≫ freeModι B M.X := (freeModι_naturality B M.mod.smul).symm
+  exact (Category.assoc (freeModι B (A ⊗ M.X)) (leftMap (B := B) M).hom h.hom).symm.trans
+    ((congrArg (fun f : A ⊗ M.X ⟶ B ⊗ M.X => f ≫ h.hom) hu).trans
+      (Category.assoc M.mod.smul (freeModι B M.X) h.hom))
 
 /-- A `B`-module map out of the balanced quotient determines an `A`-module map into
 the restriction of its target, by restriction to the free generators. -/
@@ -326,7 +328,12 @@ theorem π_counit (N : Mod C B) :
       (freeModAdjunction B).counit.app N := by
   have h := congrArg (fun f => π p ((Mod.comap p).obj N) ≫ f) (counit_eq_fromRestriction_id p N)
   exact h.trans ((π_fromRestriction p (𝟙 ((Mod.comap p).obj N))).trans
-    (by rw [freeModHomEquiv_symm_apply, freeModAdjunction_counit_app]))
+    (by
+      have hc : (freeModHomEquiv B N.X N).symm (𝟙 N.X) =
+          (freeModAdjunction B).counit.app N :=
+        (freeModHomEquiv_symm_apply B N.X N (𝟙 N.X)).trans
+          (freeModAdjunction_counit_app B N).symm
+      exact hc))
 
 /-- Extension of a module map commutes with the unit generators of the balanced quotients. -/
 @[reassoc]
@@ -350,7 +357,10 @@ theorem π_extendScalars_map {M M' : Mod C A} (f : M ⟶ M') :
     (freeModι_naturality B f.hom)
   have hg : freeModι B M.X ≫ (π p M).hom ≫ ((Mod.extendScalars p).map f).hom =
       f.hom ≫ freeModι B M'.X ≫ (π p M').hom := by
-    simpa only [generator, Category.assoc] using generator_naturality p f
+    have hg : (freeModι B M.X ≫ (π p M).hom) ≫ ((Mod.extendScalars p).map f).hom =
+        f.hom ≫ freeModι B M'.X ≫ (π p M').hom := generator_naturality p f
+    exact (Category.assoc (freeModι B M.X) (π p M).hom
+      ((Mod.extendScalars p).map f).hom).symm.trans hg
   exact hg.trans ((Category.assoc _ _ _).symm.trans
     (h.trans (Category.assoc _ _ _)))
 
