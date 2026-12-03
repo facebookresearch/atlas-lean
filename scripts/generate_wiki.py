@@ -221,20 +221,49 @@ def chunk(title: str, slug: str, children: list, ranges: bool = True) -> Contain
 
 
 def safe_math_markdown(text: str) -> str:
-    """Keep TeX comparisons from opening raw-HTML tags inside site cards, and plain-text
-    math that reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link."""
+    """Keep TeX comparisons from opening raw-HTML tags inside site cards, plain-text math that
+    reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link, and plain-text
+    math outside formulas and LaTeX environments from reading as markup the site refuses (plain_prose)."""
 
     out, at = [], 0
-    for span in MATH_SPAN.finditer(text):
-        out += [not_a_link(text[at : span.start()]), re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", span.group())]
+    for span in MATH_OR_ENVIRONMENT.finditer(text):
+        prose = plain_prose(not_a_link(text[at : span.start()]))
+        out += [prose, re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", span.group())]
         at = span.end()
-    return "".join(out) + not_a_link(text[at:])
+    return "".join(out) + plain_prose(not_a_link(text[at:]))
 
 
 def not_a_link(text: str) -> str:
     """Keep [text](target) a link only when the target is a URL, a fragment or a page. A backslash
-    can't escape it: \\[ and \\( open math here, so the parenthesis becomes an entity."""
-    return LINK_SYNTAX.sub(lambda m: m.group() if LINK_TARGET.fullmatch(m.group(2)) else f"[{m.group(1)}]&#40;{m.group(2)})", text)
+    can't escape it, as \\[ and \\( open math here, nor can an entity, which the site refuses: a
+    space parts the brackets from the parenthesis."""
+    def kept(link: re.Match[str]) -> str:
+        return link.group() if LINK_TARGET.fullmatch(link.group(2)) else f"[{link.group(1)}] ({link.group(2)})"
+    return LINK_SYNTAX.sub(kept, text)
+
+
+# A code span, which the site shows as typed: its text is left as it is.
+CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
+# A formula, or a LaTeX environment, which the math renderer reads as display math (\begin{env} ... \end{env}).
+MATH_OR_ENVIRONMENT = re.compile(
+    r"(?s)\\begin\{(?P<env>[A-Za-z]+\*?)\}.*?\\end\{(?P=env)\}|" + MATH_SPAN.pattern.removeprefix("(?s)"))
+
+
+def plain_prose(text: str) -> str:
+    """Docstring prose outside formulas and code spans, kept from reading as markup the site
+    refuses, which would show the whole page as typed: a brace, as in plain-text math such as
+    z•_{rec}x or B_{n+1}, which reads as an attribute list, is escaped, and a `<` before a
+    letter, as in j<a or j>b, which reads as an HTML tag, takes a space after it. Both read the
+    same on the page."""
+
+    def escaped(prose: str) -> str:
+        return re.sub(r"<(?=[A-Za-z/!?])", "< ", re.sub(r"(?<!\\)([{}])", r"\\\1", prose))
+
+    out, at = [], 0
+    for span in CODE_SPAN.finditer(text):
+        out += [escaped(text[at : span.start()]), span.group()]
+        at = span.end()
+    return "".join(out) + escaped(text[at:])
 
 
 # Where something other than code may start: a block comment, a line comment, a string, a character, a raw string.
@@ -1136,7 +1165,7 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {target.title}", "", target.description, "", "## Depends on", ""]
+    lines = [f"# {safe_math_markdown(target.title)}", "", target.description, "", "## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.depends]
     else:
@@ -1147,7 +1176,7 @@ def render_target(target: Target, previous: str | None) -> str:
             f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.proof_depends
         ]
     if target.citations:
-        lines += ["", "## Sources", ""] + [f"- {citation}" for citation in target.citations]
+        lines += ["", "## Sources", ""] + [f"- {safe_math_markdown(citation)}" for citation in target.citations]
     return frontmatter(fields, previous) + "\n".join(lines) + "\n"
 
 
