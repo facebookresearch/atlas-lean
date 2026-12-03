@@ -30,8 +30,8 @@ reserve `twoStateReserve δ μ (π - g) b n E t` with premium rate `π - g`.
 
 ## Main definitions
 
-* `twoStateFutureLoss δ b g π n E t x`: for `t ≤ n` and `x > t`, the present value at `t` of the
-  benefits less the premiums paid from `t` on when the life dies at `x`.
+* `twoStateFutureLoss δ b g π n E t x`: for `0 ≤ t ≤ n` and `x > t`, the present value at `t` of
+  the benefits less the premiums paid from `t` on when the life dies at `x`.
 
 ## Main results
 
@@ -39,7 +39,8 @@ reserve `twoStateReserve δ μ (π - g) b n E t` with premium rate `π - g`.
   the future loss is integrable given `τ > t`, and its conditional expectation given `τ > t` is
   `V(t)`; `V` is continuous on `[0, n]`, `V(n) = E` and `V` satisfies Thiele's equation
   `V' = δV + π - g - μ(b - V)` on `(0, n)`; and every function continuous on `[0, n]` that
-  satisfies it there, with terminal value `E`, is that conditional expectation.
+  satisfies it there, with terminal value `E`, is that conditional expectation at every
+  `t ∈ [0, n]`.
 
 The proof shows that for `t ∈ [0, n]` the law of `τ` given `τ > t` has the density
 `μ(s) exp (-∫ₜˢ μ)` on `(t, n]` (the continuous hazard is nonnegative there, as the survival
@@ -64,9 +65,10 @@ open MeasureTheory ProbabilityTheory Set
 loss at time `t` of a life that dies at time `x` is the sum `L_t(x)` of the discounted death benefit
 `e^{-∫ₜˣ δ} b(x)` if `x ≤ n` (else `0`), the discounted survival payments less premiums
 `∫ₜ^{min(x, n)} e^{-∫ₜˢ δ} (g(s) - π(s)) ds`, and the discounted endowment `e^{-∫ₜⁿ δ} E` if
-`x > n` (else `0`). The integrals are oriented interval integrals, and the formula is read for all
-real `t` and `x`; for `t ≤ n` and `x > t` it is the present value at `t` of the benefits less the
-premiums paid from `t` on.
+`x > n` (else `0`): a death at the term, `x = n`, earns the death benefit and not the endowment.
+The integrals are oriented interval integrals, and the formula is read for all real `t` and `x`;
+for `0 ≤ t ≤ n` and `x > t` it is the present value at `t` of the benefits less the premiums paid
+from `t` on.
 
 Source: the policies with continuous cash flows of D. C. M. Dickson, M. R. Hardy and H. R. Waters,
 *Actuarial Mathematics for Life Contingent Risks*, Cambridge University Press, Chapter 7. -/
@@ -380,7 +382,9 @@ is `0` when `P(B) = 0` (`ProbabilityTheory.cond`). Nothing is assumed about the 
 receives premiums at rate `π` while the life is alive, and pays the endowment `E` at `n` if `τ > n`;
 at time `t` its future loss `L_t(τ)` (`twoStateFutureLoss`) is the sum of
 `e^{-∫ₜ^τ δ} b(τ) 1{τ ≤ n}`, `∫ₜ^{min(τ, n)} e^{-∫ₜˢ δ} (g(s) - π(s)) ds` and
-`e^{-∫ₜⁿ δ} E 1{τ > n}`, the integrals being oriented interval integrals. Put
+`e^{-∫ₜⁿ δ} E 1{τ > n}`, the integrals being oriented interval integrals. For `0 ≤ t ≤ n` and
+`τ > t`, the case the conditioning below uses, this is the present value at `t` of the cash flows
+from `t` on; for `τ < t` the survival-payment integral runs backwards. Put
 `V(t) = ∫ₜⁿ e^{-∫ₜˢ (δ + μ)} (μ(s) b(s) + g(s) - π(s)) ds + e^{-∫ₜⁿ (δ + μ)} E`, the two-state
 reserve with premium rate `π - g` (`twoStateReserve δ μ (π - g) b n E`). Then:
 
@@ -393,8 +397,9 @@ reserve with premium rate `π - g` (`twoStateReserve δ μ (π - g) b n E`). The
 * every function `W` continuous on `[0, n]` that satisfies Thiele's equation at every
   `t ∈ (0, n)`, with `W(n) = E`, is `𝔼[L_t(τ) | τ > t]` at every `t ∈ [0, n]`.
 
-So the solution of Thiele's equation with terminal value `E` exists, is unique, and is the
-conditional expected present value of the future loss.
+So on the contract interval `[0, n]`, the solution of Thiele's equation with terminal value `E`
+exists, is unique among functions continuous on `[0, n]`, and is the conditional expected present
+value of the future loss.
 
 Source: D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life Contingent
 Risks*, Cambridge University Press, Chapter 7 (policy values for policies with continuous cash
