@@ -44,9 +44,10 @@ alphabet:
 * for a four-letter alphabet, every vertex that is no junction has one incoming and one outgoing
   edge and three letters on each side whose `(k + 1)`-mer does not occur; under the source's model
   of independent queries, each query for a `(k + 1)`-mer that does not occur answered positively
-  with the probability `q = expApprox b E h` of a Bloom filter with `b` bits, `h` hash functions
-  and the `E` edges stored, the expected number of false-positive junctions after the first pass
-  is `L (1 - (1 - q) ^ 6)`, where `L` is the number of vertices that are not junctions.
+  with probability `q = expApprox b E h`, the exponential approximation of the false-positive rate
+  of a Bloom filter with `b` bits, `h` hash functions and the `E` edges stored, the expected number
+  of false-positive junctions after the first pass is `L (1 - (1 - q) ^ 6)`, where `L` is the
+  number of vertices that are not junctions.
 
 ## Notes
 
