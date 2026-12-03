@@ -127,6 +127,22 @@ theorem isZero_relativeSingularHomologyZero_of_pathConnectedSpace
   change IsZero (S.X₃.homology 0) at *
   exact hZeroX₃
 
+/-- Let `C` be an abelian category with `w`-small coproducts, `R : C` the coefficient
+object, `(X,A)` a topological pair with `X` contractible, and `n` any natural number.
+Then the connecting map `δ : H_{n+1}(X,A;R) ⟶ H_n(A;R)` of the short exact sequence
+`C(A) → C(X) → C(X,A)` is a kernel of `H_n(A;R) → H_n(X;R)`: `H_{n+1}(X;R) = 0` makes
+`δ` mono, and the homology sequence is exact at `H_n(A;R)` by `homology_exact₁`. -/
+noncomputable def relativeSingularBoundaryIsKernelOfContractibleAmbient
+    (R : C) (P : TopPair.{w}) [ContractibleSpace P.fst] (n : ℕ) :
+    IsLimit (KernelFork.ofι (f := ((singularHomologyFunctor C n).obj R).map P.map)
+      ((singularPairShortComplex_shortExact C R P).δ (n + 1) n (by simp))
+      ((singularPairShortComplex_shortExact C R P).δ_comp (n + 1) n (by simp))) := by
+  let hSE := singularPairShortComplex_shortExact C R P
+  have hZero : IsZero (((singularPairShortComplexFunctor C R).obj P).X₂.homology (n + 1)) :=
+    isZero_singularHomology_of_contractible C R (n + 1) (Nat.succ_ne_zero n) (↥P.fst)
+  have : Mono (hSE.δ (n + 1) n (by simp)) := hSE.mono_δ (n + 1) n (by simp) hZero
+  exact (hSE.homology_exact₁ (n + 1) n _).fIsKernel
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Canonical iso `H_{n+1}(X,A) ≅ ker(H_n(A) → H_n(X))` when `X` contractible.
 
@@ -137,26 +153,10 @@ Exactness at `H_n(A)` is `homology_exact₁`, so `δ` is a kernel of
 noncomputable def relativeSingularHomologyKernelIsoOfContractibleAmbient
     (R : C) (P : TopPair.{w}) [ContractibleSpace P.fst] (n : ℕ) :
     (relativeSingularHomologyFunctor C R (n + 1)).obj P ≅
-      kernel (((singularHomologyFunctor C n).obj R).map P.map) := by
-  classical
-  let S := (singularPairShortComplexFunctor C R).obj P
-  have hSE : S.ShortExact := singularPairShortComplex_shortExact C R P
-  have hZero : IsZero (S.X₂.homology (n + 1)) :=
-    isZero_singularHomology_of_contractible C R (n + 1) (Nat.succ_ne_zero n) (↥P.fst)
-  have hMono : Mono (hSE.δ (n + 1) n (by simp)) :=
-    hSE.mono_δ (n + 1) n (by simp) hZero
-  have hExact : (ShortComplex.mk (hSE.δ (n + 1) n (by simp))
-      (HomologicalComplex.homologyMap S.f n) (hSE.δ_comp (n + 1) n (by simp))).Exact :=
-    hSE.homology_exact₁ (n + 1) n (by simp)
-  have : Mono (hSE.δ (n + 1) n (by simp)) := hMono
-  let c₁ : KernelFork (((singularHomologyFunctor C n).obj R).map P.map) :=
-    KernelFork.ofι (hSE.δ (n + 1) n (by simp)) (hSE.δ_comp (n + 1) n (by simp))
-  let c₂ : KernelFork (((singularHomologyFunctor C n).obj R).map P.map) :=
-    KernelFork.ofι (kernel.ι (((singularHomologyFunctor C n).obj R).map P.map))
-      (kernel.condition (((singularHomologyFunctor C n).obj R).map P.map))
-  let h₁ : IsLimit c₁ := hExact.fIsKernel
-  let h₂ : IsLimit c₂ := kernelIsKernel (((singularHomologyFunctor C n).obj R).map P.map)
-  exact IsLimit.conePointUniqueUpToIso (s := c₁) (t := c₂) h₁ h₂
+      kernel (((singularHomologyFunctor C n).obj R).map P.map) :=
+  IsLimit.conePointUniqueUpToIso
+    (relativeSingularBoundaryIsKernelOfContractibleAmbient C R P n)
+    (limit.isLimit _)
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
@@ -165,26 +165,12 @@ theorem relativeSingularHomologyKernelIsoOfContractibleAmbient_hom_ι
     (relativeSingularHomologyKernelIsoOfContractibleAmbient C R P n).hom ≫
       kernel.ι (((singularHomologyFunctor C n).obj R).map P.map) =
       (relativeSingularBoundary C R n).app P := by
-  classical
-  let S := (singularPairShortComplexFunctor C R).obj P
-  have hSE : S.ShortExact := singularPairShortComplex_shortExact C R P
-  have hZero : IsZero (S.X₂.homology (n + 1)) :=
-    isZero_singularHomology_of_contractible C R (n + 1) (Nat.succ_ne_zero n) (↥P.fst)
-  have hMono : Mono (hSE.δ (n + 1) n (by simp)) :=
-    hSE.mono_δ (n + 1) n (by simp) hZero
-  have hExact : (ShortComplex.mk (hSE.δ (n + 1) n (by simp))
-      (HomologicalComplex.homologyMap S.f n) (hSE.δ_comp (n + 1) n (by simp))).Exact :=
-    hSE.homology_exact₁ (n + 1) n (by simp)
-  have : Mono (hSE.δ (n + 1) n (by simp)) := hMono
   dsimp [relativeSingularHomologyKernelIsoOfContractibleAmbient,
     relativeSingularBoundary]
-  have hComp := IsLimit.conePointUniqueUpToIso_hom_comp
-    (t := KernelFork.ofι (kernel.ι (((singularHomologyFunctor C n).obj R).map P.map))
-      (kernel.condition (((singularHomologyFunctor C n).obj R).map P.map)))
-    hExact.fIsKernel
-    (kernelIsKernel (((singularHomologyFunctor C n).obj R).map P.map))
+  exact IsLimit.conePointUniqueUpToIso_hom_comp
+    (relativeSingularBoundaryIsKernelOfContractibleAmbient C R P n)
+    (limit.isLimit _)
     WalkingParallelPair.zero
-  simpa using hComp
 
 /-- Relative `H_{n+1}(X,A)` is reduced `H̃_n(A)` when `X` contractible, via the
 kernel iso composed with the accepted reduced-kernel iso. -/
