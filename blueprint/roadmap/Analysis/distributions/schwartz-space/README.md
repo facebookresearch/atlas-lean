@@ -48,3 +48,5 @@ Source: Frédéric Paulin, [*Topologie, analyse et calcul différentiel*, §1.3,
 ## Further constructions and comparisons
 
 - [The native Schwartz function space and its defining topology](schwartz-function-space.md)
+
+- [Theory](theory/README.md)

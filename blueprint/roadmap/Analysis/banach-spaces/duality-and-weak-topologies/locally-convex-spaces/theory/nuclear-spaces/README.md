@@ -14,3 +14,5 @@ The statements below develop nuclear spaces.
 - [Permanence](permanence/README.md)
 - [Strong duals](strong-duals/README.md)
 - [Tensor comparisons](tensor-comparisons/README.md)
+
+- [Sequence spaces](sequence-spaces/README.md)

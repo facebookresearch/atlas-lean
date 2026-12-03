@@ -10,3 +10,8 @@ The statements below develop epsilon products.
 - [Hypocontinuity with respect to equicontinuous dual sets](epsilon-hypocontinuity.md)
 - [Schwartz’s epsilon product](schwartz-epsilon-product.md)
 - [The approximation property makes algebraic tensors dense in epsilon products](approximation-property-epsilon-tensor-density.md)
+
+- [Compact families in epsilon products are uniformly hypocontinuous](epsilon-compact-family-hypocontinuity.md)
+- [Epsilon dual equicontinuous sets are product disk hulls](epsilon-dual-product-polar-description.md)
+- [Epsilon products are associative for complete factors](epsilon-product-associativity.md)
+- [The canonical epsilon dual-tensor map is hypocontinuous](epsilon-canonical-dual-tensor-hypocontinuity.md)

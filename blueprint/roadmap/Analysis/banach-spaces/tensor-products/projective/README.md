@@ -16,3 +16,7 @@ The statements below develop projective.
 - [The completed projective tensor mapping theorem](completed-projective-tensor-linear-continuity.md)
 - [The finite-sum formula for the projective tensor seminorm](projective-tensor-seminorm-formula.md)
 - [The projective tensor topology represents jointly continuous bilinear maps](projective-tensor-linear-continuity.md)
+
+- [Completed projective tensors of Fréchet spaces are Fréchet](frechet-projective-tensor-completion.md)
+- [Completed projective tensors preserve dense topological homomorphisms](projective-tensor-dense-homomorphism.md)
+- [The strong dual of a nuclear Fréchet tensor product](nuclear-frechet-tensor-strong-dual.md)

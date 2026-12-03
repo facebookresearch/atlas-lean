@@ -25,3 +25,5 @@ The statements below develop inductive limits.
 - [Strict LF spaces](strict-lf-space.md)
 - [Strict LF spaces are complete](strict-lf-completeness.md)
 - [The locally convex inductive topology](locally-convex-inductive-limit.md)
+
+- [Countable Fréchet direct sums are strict LF spaces](countable-frechet-direct-sum.md)

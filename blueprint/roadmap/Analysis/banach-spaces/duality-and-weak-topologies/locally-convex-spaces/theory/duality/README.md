@@ -21,3 +21,9 @@ The statements below develop duality.
 - [The compact-convergence dual of a Fréchet weak dual](frechet-compact-convergence-dual-recovery.md)
 - [The compact-convergence topology is the bounded-weak topology on a Fréchet dual](frechet-dual-bounded-weak-topology.md)
 - [The strong dual of a strict LF space is its compatible stage duals](strict-lf-strong-dual-restriction-model.md)
+
+- [Bounded sets are equicontinuous evaluation families on the strong dual](bounded-sets-equicontinuous-evaluations.md)
+- [Dual criterion for a quotient embedding](quotient-embedding-equicontinuous-dual-criterion.md)
+- [Function evaluations are total in the compact dual](function-evaluations-total-in-compact-dual.md)
+- [Weak continuity and compact images characterize compact-dual continuity](compact-dual-operator-continuity.md)
+- [Weakly bounded locally convex subsets are bounded](weak-boundedness-is-boundedness.md)

@@ -13,3 +13,9 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 ## Further constructions and comparisons
 
 - [Tempered distributions](tempered-distributions/README.md)
+
+- [Compactly supported distributions](compactly-supported-distributions/README.md)
+- [General distributions](general-distributions/README.md)
+- [Kernels](kernels/README.md)
+- [Test function spaces](test-function-spaces/README.md)
+- [Vector distributions](vector-distributions/README.md)
