@@ -1,10 +1,8 @@
-# Extension property of omnitigs
+# At most one extension of an omnitig
 
 **Setting.** Let $G$ be a strongly connected directed graph that is not a single closed path. For an arc $e$ write $t(e)$ and $h(e)$ for its tail and head. An arc $f$ is a *join* arc if $h(f)$ has in-degree at least two, and $G\setminus f$ is $G$ with the arc $f$ removed. Omnitigs are as in [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md).
 
 **Theorem (at most one extension).** Let $fW$ be an omnitig of $G$, where $f$ is a join arc. Then $fW$ has at most one extension to the right by an arc: at most one arc $g$ makes $fWg$ an omnitig.
-
-**Reachability under one arc removal.** After $O(m+n)$-time preprocessing of $G$ ($n$ nodes, $m$ arcs), the reachability data structure of Georgiadis et al. answers each query "does $w$ reach $h(f)$ in $G\setminus f$?", for a node $w$ and an arc $f$, in $O(1)$ worst-case time.
 
 ## Remarks
 
@@ -14,7 +12,7 @@ The source states more, as its Theorem 6 (Extension Property): for an omnitig $f
 
 **Three nodes, no loops.** Let $G$ have nodes $p, q, r$ and arcs $f\colon p\to q$, $y\colon q\to r$, $f'\colon r\to q$ and $z\colon r\to p$, and take $W = yf'y$. Then $fW$ is an omnitig, and $f'$ is the only arc leaving $h(W) = r$ from whose head $h(f) = q$ is reached in $G\setminus f$, since $z$ leads to $p$, whose only out-arc is $f$. Yet $fWf'$ is not an omnitig: $zf$ is a forbidden path from the tail $r$ of its last arc to the head $q$ of its third, with first arc $z \ne f'$ and last arc $f \ne f'$.
 
-The source then decides the extension of $fW$ with one reachability query per arc leaving $h(W)$, that is $O(d^+(h(W)))$ time per extension step, and constant time per step after its transformation of $G$ into a graph of constant degree with $O(m)$ nodes and arcs. That procedure rests on the equivalence: in the second example it finds $f'$ as the only candidate, although $fWf'$ is not an omnitig.
+The source pairs the equivalence with its Theorem 7, from Georgiadis, Italiano and Parotsidis: after $O(m+n)$-time preprocessing of $G$ ($n$ nodes, $m$ arcs), a data structure answers each query "does $w$ reach $h(f)$ in $G\setminus f$?", for a node $w$ and an arc $f$, in $O(1)$ worst-case time. It then decides the extension of $fW$ with one such query per arc leaving $h(W)$, that is $O(d^+(h(W)))$ time per extension step, and constant time per step after its transformation of $G$ into a graph of constant degree with $O(m)$ nodes and arcs. That procedure rests on the equivalence: in the second example it finds $f'$ as the only candidate, although $fWf'$ is not an omnitig.
 
 ## Depends on
 
@@ -26,4 +24,4 @@ As $f$ is a join arc, some arc $f'\ne f$ also enters $h(f)$, and strong connecti
 
 ## Sources
 
-- Massimo Cairo, Romeo Rizzi, Alexandru I. Tomescu and Elia C. Zirondelli, "Genome assembly, from practice to theory: safe, complete and linear-time", arXiv:2002.10498v3 (2020); published in ICALP 2021, LIPIcs 198, paper 43, <https://doi.org/10.4230/LIPIcs.ICALP.2021.43>, and in ACM Transactions on Algorithms 20(1), <https://doi.org/10.1145/3632176>; numbering as in arXiv v3: Section 2, the paragraph before Theorem 6 (at most one arc extends an omnitig, by the X- and Y-intersection properties), Theorem 6 (Extension Property) with its proof in Section 5, Theorem 7 (constant-time reachability under one arc removal, from Georgiadis et al.), Section 3 (graphs, which may have parallel arcs and self-loops), and Section 6.1 (constant-degree transformation); the ICALP paper numbers Theorems 6 and 7 the same, and the journal version numbers them 2.2 and 2.3.
+- Massimo Cairo, Romeo Rizzi, Alexandru I. Tomescu and Elia C. Zirondelli, "Genome assembly, from practice to theory: safe, complete and linear-time", arXiv:2002.10498v3 (2020); published in ICALP 2021, LIPIcs 198, paper 43, <https://doi.org/10.4230/LIPIcs.ICALP.2021.43>, and in ACM Transactions on Algorithms 20(1), <https://doi.org/10.1145/3632176>; numbering as in arXiv v3: Section 2, the paragraph before Theorem 6 (at most one arc extends an omnitig, by the X- and Y-intersection properties), Theorem 6 (Extension Property) with its proof in Section 5, Theorem 7 (constant-time reachability under one arc removal, from Georgiadis, Italiano and Parotsidis), Section 3 (graphs, which may have parallel arcs and self-loops), and Section 6.1 (constant-degree transformation); the ICALP paper numbers Theorems 6 and 7 the same, and the journal version numbers them 2.2 and 2.3.
