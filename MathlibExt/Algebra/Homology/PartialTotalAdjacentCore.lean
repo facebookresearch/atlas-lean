@@ -186,12 +186,12 @@ theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
     apply Iso.ext
     change (𝟙 _ ≫ (ComplexShape.embeddingDownNat.extendFunctor C).map
       ((B.partialTotalE₁StepIso p q).hom.app 0) ≫ 𝟙 _) = _
-    simp only [Category.id_comp, Category.comp_id]
+    simp only [Category.id_comp, Category.comp_id, Functor.mapIso_hom, Iso.app_hom]
   · apply heq_of_eq
     apply Iso.ext
     change (𝟙 _ ≫ (ComplexShape.embeddingDownNat.extendFunctor C).map
       ((B.partialTotalE₁StepIso p q).hom.app 1) ≫ 𝟙 _) = _
-    simp only [Category.id_comp, Category.comp_id]
+    simp only [Category.id_comp, Category.comp_id, Functor.mapIso_hom, Iso.app_hom]
 
 /-- The lower cochain interval coordinate is the extension of the lower chain coordinate. -/
 theorem partialTotalE₁CochainStepIso_app_zero (p q : ℕ) :
@@ -229,13 +229,21 @@ theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
       ((B.partialTotalE₁CochainStepIso m q).app 1).hom := by
   let E := ComplexShape.embeddingDownNat.extendFunctor C
   have h := congrArg E.map (B.partialTotalE₁ChainMiddleChart m q)
-  simp only [Functor.map_comp] at h
+  simp only [Functor.map_comp, CategoryTheory.eqToIso.hom] at h
   rw [B.partialTotalE₁CochainStepIso_app_zero, B.partialTotalE₁CochainStepIso_app_one,
     B.partialTotalAdjacentStepCochainIso_eq_mapChain]
   dsimp only [partialTotalCochainFiltration, partialTotalStepCochainShortComplex,
     ShortComplex.map, Functor.comp_obj]
-  simpa only [E, Functor.mapIso_hom, CategoryTheory.eqToIso.hom, CategoryTheory.eqToHom_map,
-    Functor.comp_obj] using h
+  simp only [Functor.mapIso_hom]
+  have htransport :
+      (eqToIso (congrArg (fun i => E.obj (B.partialTotalEIntFiltration.obj i))
+        (partialTotalE₁MiddleIndex m q))).hom =
+      E.map (eqToHom (congrArg B.partialTotalEIntFiltration.obj
+        (partialTotalE₁MiddleIndex m q))) := by
+    change eqToHom _ = E.map (eqToHom _)
+    exact (CategoryTheory.eqToHom_map E _).symm
+  rw [htransport]
+  exact h
 
 /-- Interval-to-cone homology coordinates as a natural isomorphism. -/
 def partialTotalSpectralObjectHNatIso (n : ℤ) :
