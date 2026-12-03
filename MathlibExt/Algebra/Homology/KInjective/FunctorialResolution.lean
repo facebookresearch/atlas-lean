@@ -266,11 +266,10 @@ theorem quasiIso_colimMap
             intro i j f
             exact congrArg (fun φ => φ.f n) (α.naturality f) }
       simp only [HomologicalComplex.comp_f]
-      dsimp [complexDiagramCocone, complexDiagramTermwiseIso,
+      dsimp only [complexDiagramCocone, complexDiagramTermwiseIso,
         HomologicalComplex.Hom.isoOfComponents, HomologicalComplex.coconeOfHasColimitEval,
-        complexDiagramMap, G, ψ]
-      simp only [Category.comp_id, Category.id_comp]
-      exact colimit.ι_map αn j
+        complexDiagramMap, G, ψ, complexDiagram, HomologicalComplex.ofFunctor]
+      simpa only [Category.comp_id, Category.id_comp] using (colimit.ι_map αn j)
     calc
       (complexDiagramCocone C A).ι.app j ≫ eA.hom ≫ colim.map α =
           colimit.ι A j ≫ colim.map α := by
@@ -656,22 +655,41 @@ noncomputable def killMapsObjectInclusion (I : Type w)
   congr 1
   exact (isZero_zero (CochainComplex C ℤ)).eq_of_tgt _ _
 
-/-- The component of the native cell-attachment unit is the native small-object
-inclusion for the actual zero arrow of `X`. -/
-lemma killMapsObjectInclusion_app (I : Type w)
+/-- The native cell-unit arrow agrees, through the functorially induced target
+isomorphism, with the native small-object inclusion at the literal zero arrow. -/
+noncomputable def killMapsObjectInclusionArrowIso (I : Type w)
     (K : I → CochainComplex C ℤ) (X : CochainComplex C ℤ)
     [∀ {Y S : CochainComplex C ℤ} (πY : Y ⟶ S),
       HasColimitsOfShape (Discrete (SmallObject.FunctorObjIndex
         (fun i => CochainComplex.mappingCone.inr (𝟙 (K i))) πY))
         (CochainComplex C ℤ)] :
-    (killMapsObjectInclusion C I K).app X =
-      SmallObject.ιFunctorObj (fun i => CochainComplex.mappingCone.inr (𝟙 (K i)))
-        (0 : X ⟶ (0 : CochainComplex C ℤ)) := by
-  change ((SmallObject.ε (fun i => CochainComplex.mappingCone.inr (𝟙 (K i)))).app
-    ((CategoryTheory.originalTerminalArrowFunctor
-      (isZero_zero (CochainComplex C ℤ))).obj X)).left = _
-  rw [nativeTerminalArrow_obj]
-  rfl
+    Arrow.mk ((killMapsObjectInclusion C I K).app X) ≅
+      Arrow.mk (SmallObject.ιFunctorObj
+        (fun i => CochainComplex.mappingCone.inr (𝟙 (K i)))
+        (0 : X ⟶ (0 : CochainComplex C ℤ))) := by
+  let cell := fun i => CochainComplex.mappingCone.inr (𝟙 (K i))
+  let G := SmallObject.functor cell
+  let z : Arrow (CochainComplex C ℤ) :=
+    (CategoryTheory.originalTerminalArrowFunctor (isZero_zero (CochainComplex C ℤ))).obj X
+  let z0 : Arrow (CochainComplex C ℤ) := Arrow.mk (0 : X ⟶ (0 : CochainComplex C ℤ))
+  let ez : z ≅ z0 := Arrow.isoMk (Iso.refl X) (Iso.refl _) (by
+    dsimp [z, z0, CategoryTheory.originalTerminalArrowFunctor]
+    simp only [Category.id_comp, Category.comp_id]
+    exact (isZero_zero (CochainComplex C ℤ)).eq_of_tgt _ _)
+  let et := (Arrow.leftFunc : Arrow (CochainComplex C ℤ) ⥤ _).mapIso (G.mapIso ez)
+  refine Arrow.isoMk (Iso.refl X) et ?_
+  have h := congrArg Arrow.Hom.left ((SmallObject.ε cell).naturality ez.hom)
+  simpa [killMapsObjectInclusion, ez, et, z, z0, G, cell]
+    using h.symm
+
+private lemma killMapsObjectInclusionArrowIso_hom_left (I : Type w)
+    (K : I → CochainComplex C ℤ) (X : CochainComplex C ℤ)
+    [∀ {Y S : CochainComplex C ℤ} (πY : Y ⟶ S),
+      HasColimitsOfShape (Discrete (SmallObject.FunctorObjIndex
+        (fun i => CochainComplex.mappingCone.inr (𝟙 (K i))) πY))
+        (CochainComplex C ℤ)] :
+    (killMapsObjectInclusionArrowIso C I K X).hom.left = 𝟙 X := by
+  simp [killMapsObjectInclusionArrowIso]
 
 /-- Coproducts indexed by a `w`-small type are exact in a Grothendieck abelian category. -/
 private theorem hasExactColimitsOfShape_discrete_of_small {D : Type*} [Category D] [Abelian D]
@@ -713,8 +731,14 @@ lemma killMapsObjectInclusion_mono (I : Type w)
     dsimp [SmallObject.ιFunctorObj]
     exact Abelian.mono_pushout_of_mono_g _ _
   have hη : Mono ((killMapsObjectInclusion C I K).app X) := by
-    rw [killMapsObjectInclusion_app]
-    exact hι
+    let e := killMapsObjectInclusionArrowIso C I K X
+    have hfac := e.hom.w
+    letI : Mono e.hom.right := inferInstance
+    letI : Mono e.hom.left := inferInstance
+    have hcomp : Mono (e.hom.left ≫ SmallObject.ιFunctorObj cell
+        (0 : X ⟶ (0 : CochainComplex C ℤ))) := inferInstance
+    letI := hcomp
+    exact mono_of_mono_fac hfac.symm
   have hEval : Mono ((HomologicalComplex.eval C (ComplexShape.up ℤ) n).map
       ((killMapsObjectInclusion C I K).app X)) :=
     (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map_mono _
@@ -889,10 +913,19 @@ lemma killMapsObjectInclusion_kills_map (I : Type w)
   have hcone : Homotopy (cell i ≫ l) 0 := by
     simpa [cell] using
       (((CochainComplex.mappingCone.homotopyToZeroOfId (K i)).compLeft (cell i)).compRight l)
-  have hfac := hl
-  have hunit := killMapsObjectInclusion_app C I K X
-  rw [hunit]
-  exact ⟨(Homotopy.ofEq hfac.symm).trans hcone⟩
+  let e := killMapsObjectInclusionArrowIso C I K X
+  have hunit : (killMapsObjectInclusion C I K).app X ≫ e.hom.right =
+      SmallObject.ιFunctorObj cell (0 : X ⟶ (0 : CochainComplex C ℤ)) := by
+    simpa only [e, killMapsObjectInclusionArrowIso_hom_left, Category.id_comp]
+      using e.hom.w.symm
+  have hpost := hcone.compRight e.inv.right
+  have hfactor : cell i ≫ l ≫ e.inv.right =
+      f ≫ (killMapsObjectInclusion C I K).app X := by
+    rw [hl, ← hunit]
+    have hid := congrArg Arrow.Hom.right e.hom_inv_id
+    change e.hom.right ≫ e.inv.right = 𝟙 _ at hid
+    rw [Category.assoc, Category.assoc, hid, Category.comp_id]
+  exact ⟨(Homotopy.ofEq hfactor.symm).trans (by simpa using hpost)⟩
 
 /-- When all the `K i` are acyclic, the inclusion into the cell attachment is a
 quasi-isomorphism: the cells are attached along quasi-isomorphisms, and a coproduct of
@@ -946,7 +979,14 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).1 hcop
   let : Mono (SmallObject.ιFunctorObj cell πX) := by
     have hmono := killMapsObjectInclusion_mono_complex C I K X
-    simpa only [killMapsObjectInclusion_app] using hmono
+    letI := hmono
+    let e := killMapsObjectInclusionArrowIso C I K X
+    have hfac := e.inv.w
+    letI : Mono e.inv.right := inferInstance
+    letI : Mono e.inv.left := inferInstance
+    have hcomp : Mono (e.inv.left ≫ (killMapsObjectInclusion C I K).app X) := inferInstance
+    letI := hcomp
+    exact mono_of_mono_fac hfac.symm
   have hpushCoker : (cokernel (SmallObject.ιFunctorObj cell πX)).Acyclic := by
     intro n
     let sq := (IsPushout.of_hasPushout
@@ -955,7 +995,9 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     exact (hcopcoker n).of_iso (asIso (cokernel.map _ _ _ _ sq.w))
   have hqi : QuasiIso (SmallObject.ιFunctorObj cell πX) :=
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).2 hpushCoker
-  simpa only [killMapsObjectInclusion_app] using hqi
+  let e := killMapsObjectInclusionArrowIso C I K X
+  letI : QuasiIso (SmallObject.ιFunctorObj cell πX) := hqi
+  exact quasiIso_of_arrow_mk_iso _ _ e.symm
 
 /-- Every integer-indexed cochain complex in a Grothendieck abelian category has a
 functorial natural resolution unit which is a quasi-isomorphism and monic in every degree,
