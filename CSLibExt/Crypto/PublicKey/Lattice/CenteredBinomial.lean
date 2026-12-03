@@ -195,13 +195,14 @@ theorem centeredBinomial_coefficients_apply {ι : Type*} [Fintype ι] [Decidable
     obtain ⟨i, hi⟩ := hb
     exact (Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)).symm
 
-/-- **Centered lifting without wraparound.** If `η` is positive, `q` is nonzero, `2η < q`,
-and `z` is in the support of `centeredBinomial η`, the centered representative of `z` reduced
-modulo `q` is `z` itself. The representative is taken in `(-q/2, q/2]`, the convention of
-CRYSTALS-Kyber v3.02, §1.1, “Modular reductions,” p. 4. -/
-theorem valMinAbs_intCast_of_mem_centeredBinomial_support {η : ℕ+} {q : ℕ} [NeZero q]
+/-- **Centered lifting without wraparound.** If `η` is positive, `2η < q`, and `z` is in the
+support of `centeredBinomial η`, the centered representative of `z` reduced modulo `q` is `z`
+itself. The representative is taken in `(-q/2, q/2]`, the convention of CRYSTALS-Kyber v3.02,
+§1.1, “Modular reductions,” p. 4. -/
+theorem valMinAbs_intCast_of_mem_centeredBinomial_support {η : ℕ+} {q : ℕ}
     (hq : 2 * (η : ℕ) < q) {z : ℤ} (hz : z ∈ (centeredBinomial η).support) :
     (z : ZMod q).valMinAbs = z := by
+  have : NeZero q := ⟨by omega⟩
   rw [support_centeredBinomial] at hz
   have hz' : -(η : ℤ) ≤ z ∧ z ≤ (η : ℤ) := hz
   exact (ZMod.valMinAbs_spec _ _).2 ⟨rfl, by constructor <;> omega⟩
