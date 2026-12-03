@@ -52,8 +52,9 @@ infections `ℱ = ((β₁/N) S I₁, (β₂/N) (S + R) I₂)` and recoveries `�
 * for `R₁ > 1` the strain-1-only equilibrium is
   `(γ N/β₁, N (α β₁ - (α + ν) γ)/(β₁ (α + γ)), 0, γ N (β₁ - γ + ν)/(β₁ (α + γ)))`, the only
   equilibrium with `I₂ = 0`, `I₁ ≠ 0` and total `N`, and `R₂₁` is the strain-2 number there;
-* vaccination lowers `R₁` and `R₁₂` (the latter for `β₂ > γ`) and raises `R₂₁`: they are strictly
-  decreasing, decreasing and increasing in `ν ≥ 0`.
+* vaccination lowers `R₁` and `R₁₂` (the latter for `β₂ > γ`) and raises `R₂₁`: as functions of
+  the vaccination rate `ν ≥ 0`, the others fixed, `R₁` and `R₁₂` are strictly decreasing and `R₂₁`
+  is strictly increasing.
 
 ## Main definitions and results
 
@@ -157,8 +158,8 @@ inductive Behavior
   | coexistence
   deriving DecidableEq
 
-/-- **Behaviour classes of a two-strain model (two-strain SIR model with vaccination).** A
-two-strain model with basic reproduction number `R₀`, strain reproduction numbers `R₁`, `R₂` and
+/-- **Behaviour classes of the two-strain SIR model with vaccination and other two-strain models.**
+A two-strain model with basic reproduction number `R₀`, strain reproduction numbers `R₁`, `R₂` and
 competitive reproduction numbers `R₁₂`, `R₂₁` is said to exhibit
 
 * disease-free behaviour if `R₀ < 1`;
