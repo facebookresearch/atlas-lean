@@ -40,7 +40,7 @@ have exact powers of two 8 and 7 respectively, their full product has the form
   https://math.colgate.edu/~integers/y30/y30.pdf#page=4
 * The same article, Lemma 19 (pp. 15–16), using Corollaries 1 and 3,
   Remark 2, and Lemmas 3, 5, 15 and 16 (pp. 2–13). We apply Corollary 3 through
-  `GaussianInt.exists_norm_eq_mul_of_modEq_neg_three` in
+  `sq_add_sq_eq_mul_of_mod_eight` in
   `MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses`.
   https://math.colgate.edu/~integers/y30/y30.pdf
 * Naoya Yamaguchi and Yuka Yamaguchi,
@@ -214,23 +214,24 @@ private theorem exists_prime_dvd_sq_sum_of_odd_mul {x y : ℤ}
       rw [mul_pow, hi, hj]
       exact Int.modEq_iff_dvd.mpr ⟨4 * i * j, by ring⟩
     _ ≡ 10 [ZMOD 16] := hs.add_right 1
-  let z : GaussianInt := ⟨(x + y) / 2, (x - y) / 2⟩
-  have hr : 2 * z.re = x + y := by
-    simp only [z, Int.ModEq] at hx hy ⊢
+  let r := (x + y) / 2
+  let i := (x - y) / 2
+  have hr : 2 * r = x + y := by
+    simp only [r, Int.ModEq] at hx hy ⊢
     omega
-  have hm : 2 * z.im = x - y := by
-    simp only [z, Int.ModEq] at hx hy ⊢
+  have hi : 2 * i = x - y := by
+    simp only [i, Int.ModEq] at hx hy ⊢
     omega
-  have hnorm : 2 * z.norm = x ^ 2 + y ^ 2 := by
-    have hh : 4 * z.norm = 2 * (x ^ 2 + y ^ 2) := calc
-      _ = (2 * z.re) ^ 2 + (2 * z.im) ^ 2 := by simp only [Zsqrtd.norm_def]; ring
-      _ = _ := by rw [hr, hm]; ring
+  have hnorm : 2 * (r ^ 2 + i ^ 2) = x ^ 2 + y ^ 2 := by
+    have hh : 4 * (r ^ 2 + i ^ 2) = 2 * (x ^ 2 + y ^ 2) := calc
+      _ = (2 * r) ^ 2 + (2 * i) ^ 2 := by ring
+      _ = _ := by rw [hr, hi]; ring
     omega
-  have hz : z.norm ≡ -3 [ZMOD 8] := by
+  have hz : r ^ 2 + i ^ 2 ≡ -3 [ZMOD 8] := by
     apply Int.ModEq.mul_left_cancel' (c := 2) (by decide)
     rw [hnorm]
     exact hsum.trans (by decide)
-  obtain ⟨k, l, hl, hk⟩ := z.exists_norm_eq_mul_of_modEq_neg_three hz
+  obtain ⟨k, l, hl, hk⟩ := sq_add_sq_eq_mul_of_mod_eight r i hz
   exact ⟨l, hl, ⟨2 * (8 * k + 1), by rw [← hnorm, hk]; ring⟩⟩
 
 private theorem exists_prime_dvd_det_of_cross (v : Fin 4 → ℤ)
@@ -305,13 +306,12 @@ private theorem exists_prime_dvd_norm_of_mod_thirtyTwo (z : GaussianInt)
   obtain ⟨i, hi⟩ : 2 ∣ z.im := Int.dvd_iff_emod_eq_zero.mpr (by
     simp only [Int.ModEq] at hzero
     omega)
-  let w : GaussianInt := ⟨r, i⟩
-  have hw : z.norm = 4 * w.norm := by rw [hnorm, hr, hi]; simp only [w, Zsqrtd.norm_def]; ring
-  have hres : w.norm ≡ -3 [ZMOD 8] := by
+  have hw : z.norm = 4 * (r ^ 2 + i ^ 2) := by rw [hnorm, hr, hi]; ring
+  have hres : r ^ 2 + i ^ 2 ≡ -3 [ZMOD 8] := by
     apply Int.ModEq.mul_left_cancel' (c := 4) (by decide)
     rw [← hw]
     exact hz
-  obtain ⟨k, l, hl, hk⟩ := w.exists_norm_eq_mul_of_modEq_neg_three hres
+  obtain ⟨k, l, hl, hk⟩ := sq_add_sq_eq_mul_of_mod_eight r i hres
   exact ⟨l, hl, ⟨4 * (8 * k + 1), by rw [hw, hk]; ring⟩⟩
 
 -- An even factor of a product congruent to 2 modulo 4 is itself 2 modulo 4.

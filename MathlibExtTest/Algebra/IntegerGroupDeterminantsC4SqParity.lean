@@ -108,10 +108,13 @@ example :
     let a := primeInDet
     let b := c4SqB a
     let c := c4SqC a
-    b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
+    (13 : ℤ) ∈ primesFiveModEight ∧
+      b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
       b 0 * b 1 + b 2 * b 3 ≡ 0 [ZMOD 4] ∧
       circulantDetFour b = 16 * 13 ∧ circulantDetFour c = 16 ∧
-      (c4SqBeta a).norm = 100 ∧ (c4SqGamma a).norm = 160 := by
+      (c4SqBeta a).norm = 100 ∧ (c4SqGamma a).norm = 160 ∧
+      circulantDetFour b * circulantDetFour c * ((c4SqBeta a).norm * (c4SqGamma a).norm) =
+        2 ^ 15 * 13 * (2 * 62 + 1) := by
   have hb : c4SqB primeInDet = ![4, 1, -1, 0] := by
     funext i
     fin_cases i <;> rw [c4SqB_apply] <;> decide
@@ -120,6 +123,7 @@ example :
     fin_cases i <;> rw [c4SqC_apply] <;> decide
   obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq primeInDet
   dsimp only
+  refine ⟨five_thirteen_mem_primesFiveModEight.2, ?_⟩
   rw [hb, hc, hβ, hγ, c4SqD_eq]
   simp only [circulantDetFour_eq]
   decide
@@ -130,10 +134,13 @@ example :
     let a := primeInBeta
     let b := c4SqB a
     let c := c4SqC a
-    b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
+    (5 : ℤ) ∈ primesFiveModEight ∧
+      b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
       b 0 * b 1 + b 2 * b 3 ≡ 2 [ZMOD 4] ∧ c 0 * c 1 + c 2 * c 3 ≡ 2 [ZMOD 4] ∧
       circulantDetFour b = 16 ∧ circulantDetFour c = 16 ∧
-      (c4SqBeta a).norm = 4 * 5 ∧ (c4SqGamma a).norm = 32 := by
+      (c4SqBeta a).norm = 4 * 5 ∧ (c4SqGamma a).norm = 32 ∧
+      circulantDetFour b * circulantDetFour c * ((c4SqBeta a).norm * (c4SqGamma a).norm) =
+        2 ^ 15 * 5 * (2 * 0 + 1) := by
   have hb : c4SqB primeInBeta = ![2, 1, 1, 0] := by
     funext i
     fin_cases i <;> rw [c4SqB_apply] <;> decide
@@ -142,6 +149,7 @@ example :
     fin_cases i <;> rw [c4SqC_apply] <;> decide
   obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq primeInBeta
   dsimp only
+  refine ⟨five_thirteen_mem_primesFiveModEight.1, ?_⟩
   rw [hb, hc, hβ, hγ, c4SqD_eq]
   simp only [circulantDetFour_eq]
   decide
@@ -151,10 +159,13 @@ private theorem prime_in_gamma_computation :
     let a := primeInGamma
     let b := c4SqB a
     let c := c4SqC a
-    b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
+    (5 : ℤ) ∈ primesFiveModEight ∧
+      b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
       b 0 * b 3 + b 2 * b 1 ≡ 2 [ZMOD 4] ∧ c 0 * c 3 + c 2 * c 1 ≡ 2 [ZMOD 4] ∧
       circulantDetFour b * circulantDetFour c = 256 ∧
-      (c4SqBeta a).norm = 32 ∧ (c4SqGamma a).norm = 4 * 5 := by
+      (c4SqBeta a).norm = 32 ∧ (c4SqGamma a).norm = 4 * 5 ∧
+      circulantDetFour b * circulantDetFour c * ((c4SqBeta a).norm * (c4SqGamma a).norm) =
+        2 ^ 15 * 5 * (2 * 0 + 1) := by
   have hb : c4SqB primeInGamma = ![2, 0, 1, 1] := by
     funext i
     fin_cases i <;> rw [c4SqB_apply] <;> decide
@@ -163,6 +174,7 @@ private theorem prime_in_gamma_computation :
     fin_cases i <;> rw [c4SqC_apply] <;> decide
   obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq primeInGamma
   dsimp only
+  refine ⟨five_thirteen_mem_primesFiveModEight.1, ?_⟩
   rw [hb, hc, hβ, hγ, c4SqD_eq]
   simp only [circulantDetFour_eq]
   decide
@@ -172,7 +184,7 @@ example :
     ∃ p ∈ primesFiveModEight, ∃ m : ℤ,
       circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) *
         ((c4SqBeta a).norm * (c4SqGamma a).norm) = 2 ^ 15 * p * (2 * m + 1) := by
-  obtain ⟨h₀, h₁, _, _, hD, hβ, hγ⟩ := prime_in_gamma_computation
+  obtain ⟨_, h₀, h₁, _, _, hD, hβ, hγ, _⟩ := prime_in_gamma_computation
   exact c4Sq_groupDet_factors_prime_factor primeInGamma h₀ h₁
     ⟨0, by rw [hD]; decide⟩ ⟨2, by rw [hβ, hγ]; decide⟩
 
