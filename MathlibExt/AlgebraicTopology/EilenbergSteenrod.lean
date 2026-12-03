@@ -283,7 +283,8 @@ instance (E : OrdinaryHomologyTheory C) : E.obj.IsExcisive := E.property.1.2.2.1
 instance (E : OrdinaryHomologyTheory C) : E.obj.IsAdditive := E.property.1.2.2.2
 instance (E : OrdinaryHomologyTheory C) : E.obj.SatisfiesDimensionAxiom := E.property.2
 
-/-- Forget the dimension axiom. -/
+/-- The functor forgetting the dimension axiom: it sends an ordinary homology
+theory to the underlying generalized homology theory on the same category. -/
 def forgetDimension : OrdinaryHomologyTheory C ⥤ GeneralizedHomologyTheory C :=
   ObjectProperty.ιOfLE (fun _ h => h.1)
 
@@ -358,7 +359,9 @@ abbrev GeneralizedCohomologyTheory
     (C : Type u) [Category.{v} C] [HasZeroMorphisms C] :=
   (GeneralizedHomologyTheory Cᵒᵖ)ᵒᵖ
 
-/-- An ordinary cohomology theory. -/
+/-- An ordinary cohomology theory on `C`: the opposite of an ordinary homology
+theory on `Cᵒᵖ`, so a homology theory on the opposite category, presented with
+the conventional contravariant variance. -/
 abbrev OrdinaryCohomologyTheory
     (C : Type u) [Category.{v} C] [HasZeroMorphisms C] :=
   (OrdinaryHomologyTheory Cᵒᵖ)ᵒᵖ
@@ -525,7 +528,9 @@ lemma unop_obj_of (E : HomologyTheoryData.{w} Cᵒᵖ) [E.IsHomotopyInvariant] [
     (of E).unop.obj = E :=
   rfl
 
-/-- Forget the dimension axiom from an ordinary cohomology theory. -/
+/-- The functor forgetting the dimension axiom from an ordinary cohomology
+theory: the opposite of forgetting the dimension axiom on `Cᵒᵖ`, sending an
+ordinary cohomology theory to the underlying generalized cohomology theory. -/
 def forgetDimension : OrdinaryCohomologyTheory C ⥤ GeneralizedCohomologyTheory C :=
   (OrdinaryHomologyTheory.forgetDimension (C := Cᵒᵖ)).op
 

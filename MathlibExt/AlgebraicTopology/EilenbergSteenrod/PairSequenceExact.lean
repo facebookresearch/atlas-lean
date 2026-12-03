@@ -134,7 +134,8 @@ theorem toRelative_comp_boundary
   have hDegree : (n + 1) - 1 = n := by omega
   exact hDegree ▸ h
 
-/-- Exactness at the subspace term. -/
+/-- Exactness of the pair sequence at the subspace term: the short complex
+`E.boundary n P ≫ E.subspaceMap (n - 1) P` is exact. -/
 theorem exact_boundary_subspaceMap
     (E : HomologyTheoryData.{w} C) [E.IsExact]
     (n : ℤ) (P : TopPair.{w}) :
@@ -144,7 +145,8 @@ theorem exact_boundary_subspaceMap
   change (ShortComplex.mk (E.boundary n P) (E.subspaceMap (n - 1) P) _).Exact at h
   exact h
 
-/-- Exactness at the absolute term. -/
+/-- Exactness of the pair sequence at the absolute term: the short complex
+`E.subspaceMap n P ≫ E.toRelative n P` is exact. -/
 theorem exact_subspaceMap_toRelative
     (E : HomologyTheoryData.{w} C) [E.IsExact]
     (n : ℤ) (P : TopPair.{w}) :
@@ -156,7 +158,8 @@ theorem exact_subspaceMap_toRelative
   have hDegree : (n + 1) - 1 = n := by omega
   exact hDegree ▸ h
 
-/-- Exactness at the relative term. -/
+/-- Exactness of the pair sequence at the relative term: the short complex
+`E.toRelative n P ≫ E.boundary n P` is exact. -/
 theorem exact_toRelative_boundary
     (E : HomologyTheoryData.{w} C) [E.IsExact]
     (n : ℤ) (P : TopPair.{w}) :

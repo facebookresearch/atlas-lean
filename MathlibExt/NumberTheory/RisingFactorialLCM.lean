@@ -588,8 +588,9 @@ theorem factorization_risingLCM (p r N : ℕ)
       exact endpoint_factorization_le_ascFactorial p r N m hr hN hm
   · simp [Nat.factorization_eq_zero_of_not_prime, hp]
 
-/-- Exact closed form for the lcm of the first `N` rising factorial blocks
-of length `r`: `risingLCM r N = (r - 1).factorial * tailLCM r N`. -/
+/-- For `0 < r` and `0 < N`, exact closed form for the lcm of the first `N`
+rising factorial blocks of length `r`:
+`risingLCM r N = (r - 1).factorial * tailLCM r N`. -/
 theorem risingLCM_eq_factorial_mul_tailLCM (r N : ℕ)
     (hr : 0 < r) (hN : 0 < N) :
     risingLCM r N = (r - 1).factorial * tailLCM r N := by
@@ -718,7 +719,7 @@ theorem r_mul_columnChooseLCM_eq_intervalLCM (r M : ℕ)
         (r.factorization p))
   · simp [Nat.factorization_eq_zero_of_not_prime, hp]
 
-/-- The fixed-column lcm, written with natural-number division:
+/-- For `0 < r ≤ M`, the fixed-column lcm equals the interval lcm divided by `r`:
 `columnChooseLCM r M = intervalLCM r M / r`. -/
 theorem columnChooseLCM_eq_intervalLCM_div (r M : ℕ)
     (hr : 0 < r) (hrM : r ≤ M) :

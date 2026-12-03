@@ -109,7 +109,9 @@ noncomputable def singularHomologyAugmentation (R : C) (n : ℕ) :
 noncomputable def reducedSingularHomologyFunctor (R : C) (n : ℕ) : TopCat.{w} ⥤ C :=
   kernel (singularHomologyAugmentation C R n)
 
-/-- Reduced singular homology of a space. -/
+/-- Reduced singular homology of a space `X` in degree `n` with coefficients in
+`R`: the value at `X` of the reduced singular homology functor, the kernel of
+the augmentation to the homology of a point. -/
 noncomputable abbrev reducedSingularHomology (R : C) (n : ℕ) (X : TopCat.{w}) : C :=
   (reducedSingularHomologyFunctor C R n).obj X
 
