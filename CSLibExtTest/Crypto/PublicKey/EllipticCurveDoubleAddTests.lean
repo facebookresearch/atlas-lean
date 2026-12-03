@@ -1,0 +1,120 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Crypto.PublicKey.EllipticCurveDoubleAdd
+import Mathlib.Tactic.NormNum
+
+/-!
+# Tests for computing `2P + Q` without the `y`-coordinate of `P + Q`
+
+On `y² = x³ + 17` over `ℚ`, with `P = (-1, 4)` and `Q = (2, 5)`: `P + Q = (-8/9, -109/27)`, and
+both computations of `2P + Q` give the integral point `(5234, 378661)`, Eisenträger, Lauter and
+Montgomery's with one multiplication, two squarings and two divisions and the doubling followed by
+an addition with two multiplications, three squarings and two divisions. The main statement applies
+to these points. The other branches of the affine doubling and addition are tested on
+`y² = x³ - x`, whose points `(0, 0)`, `(1, 0)` and `(-1, 0)` have order `2`.
+-/
+
+set_option autoImplicit false
+
+namespace Cslib.Crypto.PublicKey.EllipticCurveDoubleAdd
+
+open Cslib.Algorithms.Lean WeierstrassCurve WeierstrassCurve.Affine
+
+/-! ### The two computations on `y² = x³ + 17` -/
+
+example : (doubleAdd (-1 : ℚ) 4 2 5).ret = (5234, 378661) := by
+  simp only [doubleAdd, divT, sqT, mulT, TimeM.ret_bind, TimeM.ret_pure]
+  norm_num
+
+example : (doubleAdd (-1 : ℚ) 4 2 5).time = { mul := 1, sq := 2, div := 2 } :=
+  rfl
+
+example : (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (2, 5))).ret = some (5234, 378661) := by
+  simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.ret_bind]
+  norm_num
+
+example :
+    (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (2, 5))).time = { mul := 2, sq := 3, div := 2 } := by
+  simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.time_bind]
+  norm_num
+  rfl
+
+/-! ### The other branches, on `y² = x³ - x` -/
+
+-- The point at infinity, and a point of order `2`, double to the point at infinity, at no cost.
+example : affineDouble (-1 : ℚ) none = ⟨none, 0⟩ :=
+  rfl
+
+example : affineDouble (-1 : ℚ) (some (0, 0)) = ⟨none, 0⟩ := by
+  simp only [affineDouble, mul_zero, ↓reduceIte]
+  rfl
+
+-- Adding the point at infinity returns the other point, and `P + (-P)` is the point at infinity.
+example : affineAdd (-1 : ℚ) none (some (1, 0)) = ⟨some (1, 0), 0⟩ :=
+  rfl
+
+example : affineAdd (-1 : ℚ) (some (1, 0)) none = ⟨some (1, 0), 0⟩ :=
+  rfl
+
+example : affineAdd (-1 : ℚ) (some (1, 0)) (some (1, 0)) = ⟨none, 0⟩ := by
+  simp only [affineAdd, neg_zero, ↓reduceIte]
+  rfl
+
+-- Adding a point to itself doubles it: on `y² = x³ - x + 1`, `(1, 1) + (1, 1) = (-1, 1)`, with the
+-- cost of the tangent branch.
+example : affineAdd (-1 : ℚ) (some (1, 1)) (some (1, 1)) = ⟨some (-1, 1), ⟨1, 2, 1⟩⟩ := by
+  rw [show affineAdd (-1 : ℚ) (some (1, 1)) (some (1, 1)) = affineDouble (-1) (some (1, 1)) by
+    simp only [affineAdd]
+    norm_num]
+  exact affineDouble_some (by norm_num) rfl (by norm_num) (by norm_num)
+
+-- When `2P = 0`, the doubling followed by an addition returns `Q`, at no cost.
+example : doubleThenAdd (-1 : ℚ) (some (0, 0)) (some (1, 0)) = ⟨some (1, 0), 0⟩ := by
+  simp only [doubleThenAdd, affineDouble, mul_zero, ↓reduceIte]
+  rfl
+
+/-! ### The main statement on `y² = x³ + 17` -/
+
+-- The curve `y² = x³ + 17` over `ℚ`.
+def W17 : WeierstrassCurve ℚ :=
+  ⟨0, 0, 0, 0, 17⟩
+
+instance : W17.IsShortNF :=
+  ⟨rfl, rfl, rfl⟩
+
+instance : W17.IsElliptic :=
+  ⟨by
+    rw [isUnit_iff_ne_zero]
+    norm_num [W17, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈]⟩
+
+theorem equation_P : W17.toAffine.Equation (-1) 4 := by
+  rw [equation_iff]
+  norm_num [W17]
+
+theorem equation_Q : W17.toAffine.Equation 2 5 := by
+  rw [equation_iff]
+  norm_num [W17]
+
+theorem equation_2PQ : W17.toAffine.Equation 5234 378661 := by
+  rw [equation_iff]
+  norm_num [W17]
+
+-- The hypotheses of the main statement hold for these points, and it gives `2P + Q`.
+example : 2 • Point.mk equation_P + Point.mk equation_Q = Point.mk equation_2PQ := by
+  obtain ⟨-, h, -⟩ :=
+    two_nsmul_add_of_X_ne (by simp [ringChar.eq_zero]) W17 equation_P equation_Q (by norm_num)
+  obtain ⟨-, -, ⟨h₄, h2PQ⟩, -⟩ := h (by norm_num)
+  rw [h2PQ]
+  simp only [Point.mk, Point.some.injEq]
+  norm_num
+
+end Cslib.Crypto.PublicKey.EllipticCurveDoubleAdd
