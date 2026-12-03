@@ -72,10 +72,7 @@ $\zeta_q^{\mathrm{TBZ}}(\varnothing) = 1$.
 
 Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public theorem tbzQMZV_nil : tbzQMZV [] = 1 := by
-  ext N
-  rw [tbzQMZV, List.map_nil, coeff_qMZV_eq_coeff_partial [] (by simp) (Nat.lt_succ_self N),
-    qMZVPartial_nil]
+public theorem tbzQMZV_nil : tbzQMZV [] = 1 := rfl
 
 /-- **The TBZ model extends the BZ model.** For every index $(k_1, \dots, k_r)$ of natural
 numbers, read as a TBZ index without the symbol $\bar 1$, the TBZ-qMZV equals the Bradley–Zhao
