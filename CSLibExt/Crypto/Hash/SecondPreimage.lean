@@ -14,9 +14,11 @@ public import CSLibExt.Crypto.Framework.HashFunction
 # Second-preimage resistance
 
 An unkeyed hash is evaluated at each security parameter on fixed-width bitstrings. The challenger
-samples the target, independently of the finder's random tape. In the framework's collision game,
-the key is trivial and the finder must return the sampled target as its first output. Restricting
-collision resistance to such finders proves the implication with no loss or compression assumption.
+samples the target independently of the finder's random tape. The framework's collision game has
+a trivial key, and the finder must return the target as its first output. If the hash family has a
+single polynomial-time evaluator on the unary parameter and message, collision resistance against
+a class admitting these finders implies second-preimage resistance with no probability loss or
+compression assumption.
 
 ## References
 
