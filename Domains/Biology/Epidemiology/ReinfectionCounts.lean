@@ -18,7 +18,6 @@ import MathlibExt.Probability.Percolation.TreePercolation
 import MathlibExt.Probability.PoissonConvergenceCore
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Reinfection counts under a fixed immunity interval
@@ -144,20 +143,6 @@ private lemma offspringPMF_pos {β : ℝ} (h0 : 0 < β) (h1 : β < 1) {n j : ℕ
   have := Nat.choose_pos h
   positivity
 
-private lemma offspringPMF_succ_succ (β : ℝ) (n j : ℕ) :
-    binomialOffspringPMF (n + 1) β (j + 1) =
-      (1 - β) * binomialOffspringPMF n β (j + 1) + β * binomialOffspringPMF n β j := by
-  unfold binomialOffspringPMF
-  rw [Nat.choose_succ_succ, Nat.add_sub_add_right]
-  rcases lt_or_ge n (j + 1) with h | h
-  · rw [Nat.choose_eq_zero_of_lt h]
-    push_cast
-    ring
-  · obtain ⟨d, rfl⟩ : ∃ d, n = j + 1 + d := ⟨n - (j + 1), by omega⟩
-    rw [show j + 1 + d - (j + 1) = d by omega, show j + 1 + d - j = d + 1 by omega]
-    push_cast
-    ring
-
 private lemma binCDF_eq_one (β : ℝ) {n s : ℕ} (h : n ≤ s) : binCDF β n s = 1 := by
   rw [binCDF, binomTail_of_lt (by omega), sub_zero]
 
@@ -170,22 +155,19 @@ private lemma binCDF_succ_left (β : ℝ) (n s : ℕ) :
   ring
 
 private lemma binCDF_zero_right (β : ℝ) (n : ℕ) : binCDF β n 0 = (1 - β) ^ n := by
-  induction n with
-  | zero => exact binCDF_zero_left β 0
-  | succ n ih =>
-    rw [binCDF_succ_left, ih]
-    simp only [binomialOffspringPMF, Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul,
-      Nat.sub_zero, pow_succ]
-    ring
+  have h := poissonBinomialTail_eq_add (fun _ : Fin n => β) 0
+  rw [poissonBinomialTail_const, poissonBinomialTail_const, poissonBinomialPMF_const,
+    binomTail_zero] at h
+  simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.sub_zero] at h
+  rw [binCDF, zero_add]
+  linarith
 
 private lemma binCDF_succ_right (β : ℝ) (n s : ℕ) :
     binCDF β n (s + 1) = binCDF β n s + binomialOffspringPMF n β (s + 1) := by
-  induction n with
-  | zero =>
-    rw [binCDF_zero_left, binCDF_zero_left, offspringPMF_eq_zero β (Nat.succ_pos s), add_zero]
-  | succ n ih =>
-    rw [binCDF_succ_left, binCDF_succ_left, ih, offspringPMF_succ_succ]
-    ring
+  have h := poissonBinomialTail_eq_add (fun _ : Fin n => β) (s + 1)
+  rw [poissonBinomialTail_const, poissonBinomialTail_const, poissonBinomialPMF_const] at h
+  rw [binCDF, binCDF, h, binomialOffspringPMF]
+  ring
 
 private lemma binCDF_succ_succ (β : ℝ) (n s : ℕ) :
     binCDF β (n + 1) (s + 1) = (1 - β) * binCDF β n (s + 1) + β * binCDF β n s := by
