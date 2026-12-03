@@ -19,17 +19,18 @@ encapsulation draws a uniform key `k` and outputs it with `Enc_pk(ι k)`, and de
 decrypts, rejecting a message outside the image of `ι` (Boneh and Shoup, Exercise 11.9(e), where
 `ι` is the identity). `KEMScheme.ofPKE_correct`: it is correct when `S` is.
 
-`kemCcaAdvantage_ofPKE` (Boneh and Shoup, Exercise 12.5(f), concrete form): for every KEM CCA
-adversary `A`, the KEM CCA advantage of `A` equals the public-key CCA advantage (`pubCcaGame`) of
-the reduction `A.toPubCCA ι`, and `A`'s distinguishing advantage between the real-key and the
-random-key worlds is twice it. The reduction submits two independent uniform keys `(ι k₀, ι k₁)`
-as its challenge messages and gives `k₀` to `A` as the candidate key: when the challenge
-encrypts `ι k₀` this is the real-key world, and when it encrypts `ι k₁` the candidate key is
-uniform and independent of the encapsulated key. It forwards each decapsulation query of `A`
-unchanged to its decryption oracle (`queries_decodeAnswers`) and decodes the answer, makes no
-other queries (`KEMCCAAdversary.toPubCCA_queryBounded`), and so queries its challenge ciphertext
-exactly when `A` queries the challenge encapsulation, which both oracles answer with `⊥`. The
-experiments then agree for each challenge bit (`kemCcaExp_ofPKE`).
+`kemCcaAdvantage_ofPKE`: for every KEM CCA adversary `A`, the KEM CCA advantage of `A` equals the
+public-key CCA advantage (`pubCcaGame`) of the reduction `A.toPubCCA ι`, and `A`'s distinguishing
+advantage between the real-key and the random-key worlds is twice it. This is an exact, concrete
+form of Boneh and Shoup's Exercise 12.5(f), which states, for `ι` the identity, that the KEM is 1CCA
+secure when the scheme is, with no reduction and no bound. The reduction submits two independent
+uniform keys `(ι k₀, ι k₁)` as its challenge messages and gives `k₀` to `A` as the candidate key:
+when the challenge encrypts `ι k₀` this is the real-key world, and when it encrypts `ι k₁` the
+candidate key is uniform and independent of the encapsulated key. It forwards each decapsulation
+query of `A` unchanged to its decryption oracle (`queries_decodeAnswers`) and decodes the answer,
+makes no other queries (`KEMCCAAdversary.toPubCCA_queryBounded`), and so queries its challenge
+ciphertext exactly when `A` queries the challenge encapsulation, which both oracles answer with `⊥`.
+The experiments then agree for each challenge bit (`kemCcaExp_ofPKE`).
 
 ## References
 
@@ -52,11 +53,13 @@ section Construction
 
 variable [Fintype K] [Nonempty K]
 
-/-- The **KEM of a public-key encryption scheme** `S` whose message space contains the key space
-`K`, embedded by `ι` (for `ι` the identity, the KEM of Boneh and Shoup, Exercise 11.9(e)):
-encapsulation draws a uniform key `k` and outputs it with an encryption of `ι k`; decapsulation
-decrypts and returns the key `k` with `ι k` the decrypted message, and `⊥` when decryption fails
-or the message is not of that form. -/
+/-- **KEM of a public-key encryption scheme.** For a scheme `S` whose message space contains the
+key space `K`, embedded by `ι`: encapsulation draws a uniform key `k` and outputs it with an
+encryption of `ι k`; decapsulation decrypts and returns the key `k` with `ι k` the decrypted
+message, and `⊥` when decryption fails or the message is not of that form.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 11.9(e), for `ι` the identity: a scheme whose message space is the key space. -/
 noncomputable def KEMScheme.ofPKE (S : PKEScheme M PK SK C) (ι : K ↪ M) : KEMScheme K PK SK C where
   gen := S.gen
   encaps pk := (uniformOfFintype K).bind fun k => (S.enc pk (ι k)).map fun c => (k, c)
@@ -109,12 +112,15 @@ theorem isQueryBounded_decodeAnswers (ι : K ↪ M) {α : Type*} :
 
 variable [Fintype K] [Nonempty K]
 
-/-- The **public-key CCA adversary built from a KEM CCA adversary** `A`: its coins are the coins
-`r` of `A` and two independent uniform keys `k₀` and `k₁`; it submits `(ι k₀, ι k₁)` as its
-challenge messages without querying its oracle, then runs `A` on the public key, the challenge
-ciphertext, the candidate key `k₀` and the coins `r`, forwarding each decapsulation query to its
-decryption oracle and decoding each answer `m` to the key `k` with `ι k = m`, or to `⊥` if there
-is none. -/
+/-- **Public-key CCA adversary built from a KEM CCA adversary.** Its coins are the coins `r` of
+`A` and two independent uniform keys `k₀` and `k₁`; it submits `(ι k₀, ι k₁)` as its challenge
+messages without querying its oracle, then runs `A` on the public key, the challenge ciphertext,
+the candidate key `k₀` and the coins `r`, forwarding each decapsulation query to its decryption
+oracle and decoding each answer `m` to the key `k` with `ι k = m`, or to `⊥` if there is none.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 12.5(f), which states, for `ι` the identity, that the KEM of Exercise 11.9(e) is 1CCA
+secure when the scheme is, and gives no reduction. -/
 noncomputable def KEMCCAAdversary.toPubCCA (ι : K ↪ M) (A : KEMCCAAdversary PK C K R) :
     PubCCAAdversary M PK C (R × K × K) where
   coins := A.coins.bind fun r => (uniformOfFintype K).bind fun k₀ =>
@@ -161,14 +167,17 @@ theorem kemCcaExp_ofPKE (S : PKEScheme M PK SK C) (ι : K ↪ M) (A : KEMCCAAdve
     funext k₁
     exact (PMF.bind_comm _ _ _).symm
 
-/-- **CCA-secure key encapsulation from CCA-secure public-key encryption** (Boneh and Shoup,
-Exercise 12.5(f)): let `S` be a public-key scheme whose message space contains the finite,
-nonempty key space `K`, embedded by `ι`, and `A` a CCA adversary against the KEM
-`KEMScheme.ofPKE S ι`, which encapsulates a uniform key `k` as an encryption of `ι k` and
-decapsulates by decrypting, rejecting a message outside the image of `ι`. The KEM CCA advantage
-of `A` equals the public-key CCA advantage of the reduction `A.toPubCCA ι` against `S`, and the
-distinguishing advantage of `A` between the real-key and the random-key experiments is twice
-it. -/
+/-- **CCA-secure key encapsulation from CCA-secure public-key encryption.** Let `S` be a
+public-key scheme whose message space contains the finite, nonempty key space `K`, embedded by
+`ι`, and `A` a CCA adversary against the KEM `KEMScheme.ofPKE S ι`, which encapsulates a uniform
+key `k` as an encryption of `ι k` and decapsulates by decrypting, rejecting a message outside the
+image of `ι`. The KEM CCA advantage of `A` equals the public-key CCA advantage of the reduction
+`A.toPubCCA ι` against `S`, and the distinguishing advantage of `A` between the real-key and the
+random-key experiments is twice it.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 12.5(f), which states, for `ι` the identity, that the KEM of Exercise 11.9(e) is 1CCA
+secure when the scheme is; it gives no reduction and no bound. -/
 theorem kemCcaAdvantage_ofPKE (S : PKEScheme M PK SK C) (ι : K ↪ M)
     (A : KEMCCAAdversary PK C K R) :
     kemCcaAdvantage (KEMScheme.ofPKE S ι) A = pubCcaAdvantage S (A.toPubCCA ι) ∧
