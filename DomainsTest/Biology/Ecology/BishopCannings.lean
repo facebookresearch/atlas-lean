@@ -73,6 +73,17 @@ example : ¬ IsESS hawkDove ![1, 0] := by
   · intro i _
     fin_cases i <;> norm_num [hdMix]
 
+example : ¬ IsESS hawkDove ![0, 1] := by
+  refine not_isESS_of_support_subset hawkDove hdMix ![0, 1] hdMix_isESS ?_ ?_ ?_
+  · refine ⟨fun i => ?_, ?_⟩
+    · fin_cases i <;> norm_num
+    · simp [Fin.sum_univ_two]
+  · intro heq
+    have h0 := congr_fun heq 0
+    norm_num [hdMix] at h0
+  · intro i _
+    fin_cases i <;> norm_num [hdMix]
+
 -- Haigh's condition on the tangent vector `(1, -1)` of the interior Hawk–Dove ESS.
 example : (![1, -1] : Fin 2 → ℝ) ⬝ᵥ (hawkDove *ᵥ ![1, -1]) < 0 := by
   refine haigh_condition hawkDove hdMix hdMix_isESS ![1, -1] ?_ ?_ ?_
@@ -83,7 +94,9 @@ example : (![1, -1] : Fin 2 → ℝ) ⬝ᵥ (hawkDove *ᵥ ![1, -1]) < 0 := by
   · intro i _
     fin_cases i <;> norm_num [hdMix]
 
--- 3-strategy boundary regular ESS: Hawk–Dove plus a strictly dominated third strategy.
+-- 3-strategy boundary regular ESS: Hawk–Dove plus a third strategy (weakly dominated by Dove)
+-- that earns strictly less than `hdBoundary ⬝ᵥ (hdDominated *ᵥ hdBoundary) = 1/2` against
+-- `hdBoundary`.
 private def hdDominated : Matrix (Fin 3) (Fin 3) ℝ :=
   !![-1, 2, 0; 0, 1, 0; 0, 0, 0]
 
