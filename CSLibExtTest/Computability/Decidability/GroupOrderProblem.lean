@@ -57,10 +57,19 @@ private theorem trivialOrder : OrderProblemSolvable (trivialEval 1) := by
   refine (Computable.const (1 : ℕ)).of_eq fun w ↦ ?_
   exact (Subsingleton.orderOf_eq ((trivialEval 1) (FreeGroup.mk w))).symm
 
+private theorem trivialEval_surjective (n : ℕ) : Function.Surjective (trivialEval n) :=
+  fun y ↦ ⟨1, Subsingleton.elim _ y⟩
+
 -- A group can have generating families of different lengths, including an empty one.
 example : OrderProblemSolvable (trivialEval 0) :=
-  (orderProblemSolvable_iff _ _ (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)
-    (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)).mpr trivialOrder
+  (orderProblemSolvable_iff (hφ := trivialEval_surjective 0)
+    (hψ := trivialEval_surjective 1)).mpr trivialOrder
+
+-- The one-sided APIs do not require the source evaluation to be surjective.
+example {G : Type} [Group G] (φ : FreeGroup (Fin 0) →* G) {ψ : FreeGroup (Fin 1) →* G}
+    (hψ : Function.Surjective ψ) (h : OrderProblemSolvable ψ) :
+    OrderProblemSolvable φ ∧ TorsionProblemSolvable φ :=
+  ⟨h.of_surjective hψ, h.torsionProblemSolvable.of_surjective hψ⟩
 
 -- Start with the two decision procedures, then compute orders via the converse.
 example : OrderProblemSolvable (trivialEval 0) := by
@@ -69,6 +78,6 @@ example : OrderProblemSolvable (trivialEval 0) := by
     funext w
     exact propext ⟨fun _ ↦ rfl, fun _ ↦ Subsingleton.elim _ _⟩
   have ht : TorsionProblemSolvable (trivialEval 0) :=
-    (torsionProblemSolvable_iff _ _ (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)
-      (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)).mpr trivialOrder.torsionProblemSolvable
+    (torsionProblemSolvable_iff (hφ := trivialEval_surjective 0)
+      (hψ := trivialEval_surjective 1)).mpr trivialOrder.torsionProblemSolvable
   exact ht.orderProblemSolvable hw
