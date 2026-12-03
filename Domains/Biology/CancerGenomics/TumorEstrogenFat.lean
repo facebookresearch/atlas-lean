@@ -84,7 +84,7 @@ open Filter Set Topology Real
 
 namespace Domains.Biology.CancerGenomics.TumorEstrogenFat
 
-/-- **Parameters of the tumor–estrogen–fat model.** The six rate constants of the model of an
+/-- **Parameters of the tumor–estrogen–fat model.** The six parameters of the model of an
 estrogen-receptor-positive breast tumor (`IsSolution`), all positive: the maximal tumor growth
 rate `k₁`, the estrogen concentration `a₁` at which the growth rate is half-maximal, the inverse
 carrying capacity `m₁` of the tumor, the rate `r` of estrogen production per unit fat volume, the
@@ -223,7 +223,7 @@ private lemma eqOn_of_box {T₀ E₀ F₀ : ℝ} {x y : ℝ → Fin 3 → ℝ}
     EqOn y x (Ici 0) := by
   set δ := p.a₁ / 2 with hδ
   have hδpos : 0 < δ := half_pos p.a₁_pos
-  set B : Set (Fin 3 → ℝ) := Icc (fun _ => -δ) (fun i => corner p T₀ E₀ F₀ i + δ) with hB
+  set B : Set (Fin 3 → ℝ) := Icc (fun _ => -δ) (fun i => corner p T₀ E₀ F₀ i + δ)
   have hBU : B ⊆ {z : Fin 3 → ℝ | -p.a₁ < z 1} := fun z hz => by
     have := hz.1 1
     change -p.a₁ < z 1
@@ -444,7 +444,7 @@ private lemma tendsto_tumor {T₀ E₀ F₀ : ℝ} (hT₀ : 1 / p.m₁ < T₀) {
     have := p.k₁_pos
     have := p.a₁_pos
     positivity
-  set CE := (E₀ + p.r * p.m₁ * F₀ / p.α) / p.μ with hCE
+  set CE := (E₀ + p.r * p.m₁ * F₀ / p.α) / p.μ
   have hcl : ∀ t, 0 ≤ t → -(κ * CE) ≤ ∫ s in (0 : ℝ)..t, c s := by
     intro t ht
     have hsub : uIcc (0 : ℝ) t ⊆ Ici 0 := by
@@ -480,7 +480,7 @@ private lemma tendsto_tumor {T₀ E₀ F₀ : ℝ} (hT₀ : 1 / p.m₁ < T₀) {
     have := hIE t ht
     nlinarith
   -- A uniform lower bound `T ≥ (1 + δ₀) / m₁`, then monotone convergence.
-  set δ₀ := (p.m₁ * T₀ - 1) * exp (-(κ * CE)) with hδ₀
+  set δ₀ := (p.m₁ * T₀ - 1) * exp (-(κ * CE))
   have hδ₀pos : 0 < δ₀ := mul_pos hw0 (exp_pos _)
   have hTlow : ∀ t, 0 ≤ t → (1 + δ₀) / p.m₁ ≤ x t 0 := by
     intro t ht
@@ -505,8 +505,9 @@ private lemma tendsto_tumor {T₀ E₀ F₀ : ℝ} (hT₀ : 1 / p.m₁ < T₀) {
     filter_upwards [eventually_ge_atTop 0] with s hs
     simp only [hT', max_eq_left hs]
 
-/-- **Tumor–estrogen–fat model: well-posedness and bounds.** Let the parameters
-`k₁, a₁, m₁, r, μ, α` of `p` be positive and the initial values `T₀, E₀, F₀` non-negative. Then:
+/-- **Tumor–estrogen–fat model: well-posedness and bounds.** Let `p` be parameters of the model
+(`k₁, a₁, m₁, r, μ, α`, all positive) and let the initial values `T₀, E₀, F₀` be non-negative.
+Then:
 
 * the model has a solution `(T, E, F)` (`IsSolution p T E F`) with `T(0) = T₀`, `E(0) = E₀` and
   `F(0) = F₀`, and any two such solutions agree on `[0, ∞)`;
