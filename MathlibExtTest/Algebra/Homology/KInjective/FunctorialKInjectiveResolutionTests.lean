@@ -32,9 +32,8 @@ example : resolvedComplex.IsKInjective := by
   dsimp only [resolvedComplex]
   infer_instance
 
-example : QuasiIso resolutionInclusion := by
-  dsimp only [resolutionInclusion]
-  infer_instance
+example : QuasiIso resolutionInclusion :=
+  (functorialKInjectiveResolution (ModuleCat.{0} ℤ)).quasiIso originalComplex
 
 example (n : ℤ) : Injective (resolvedComplex.X n) := by
   dsimp only [resolvedComplex]
@@ -47,8 +46,13 @@ example :
     ((kInjectiveResolutionInclusion (ModuleCat.{0} ℤ)).naturality diagonalMap)
   change diagonalMap.f 4 ≫ resolutionInclusion.f 4 = resolutionInclusion.f 4 ≫
     ((kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).map diagonalMap).f 4 at h
-  have hp := ConcreteCategory.congr_hom h rawPoint
-  simpa only [ConcreteCategory.comp_apply, diagonalMap_rawPoint] using hp.symm
+  have hlinear := congrArg
+    (fun k : originalComplex.X 4 ⟶ resolvedComplex.X 4 => k.hom) h
+  simp only [ModuleCat.hom_comp] at hlinear
+  have hp := LinearMap.congr_fun hlinear rawPoint
+  change (((kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).map diagonalMap).f 4).hom
+    ((resolutionInclusion.f 4).hom rawPoint) = (resolutionInclusion.f 4).hom (2, 6)
+  simpa only [LinearMap.comp_apply, diagonalMap_rawPoint] using hp.symm
 
 example : resolutionInclusion.f 2 rawPoint ≠ resolutionInclusion.f 2 (2, 6) := by
   intro h
