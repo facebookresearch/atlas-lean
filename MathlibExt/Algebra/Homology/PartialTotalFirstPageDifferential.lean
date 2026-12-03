@@ -134,7 +134,10 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     let r₁ := B.partialTotalStepE₁HomologyIso (m + 1) q
     let r₀ := B.partialTotalStepE₁HomologyIso m q
     let db := X.δ (homOfLE ((core).le₁₂ (m, q)))
-      (homOfLE ((core).le₁₂ (m + 1, q))) n n' hnn'
+      (homOfLE (show (core).i₂ (m, q) ≤ (core).i₂ (m + 1, q) by
+        simpa only [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat,
+          Nat.cast_add, Nat.cast_one, add_sub_cancel_right] using
+            (core).le₁₂ (m + 1, q))) n n' hnn'
     have hmid : e₀.hom.app 1 = e₁.hom.app 0 := by
       change (e₀.app 1).hom = (e₁.app 0).hom
       apply congrArg Iso.hom
@@ -178,13 +181,10 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
         CategoryTheory.Functor.mapComposableArrowsObjMk₁Iso,
         HomotopyCategory.spectralObjectMappingCone, HomotopyCategory.composableArrowsFunctor,
         CategoryTheory.ComposableArrows.isoMk₁, CochainComplex.mappingCone.map_id,
-        CategoryTheory.Functor.map_id]
-      let t := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
-        (CochainComplex.mappingConeCompTriangle f g)
-      change F.shiftMap (t.mor₃ ≫ 𝟙 _) n n' (by omega) =
-        F.shiftMap t.mor₃ n n' (by omega)
-      exact congrArg (fun u : t.obj₃ ⟶ t.obj₁⟦(1 : ℤ)⟧ => F.shiftMap u n n' (by omega))
-        (Category.comp_id t.mor₃)
+        CategoryTheory.Functor.map_id,
+        CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat,
+        Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+      rfl
     have hs' : v₁.hom ≫ c = A.δ T.f S.f n n' hnn' ≫ v₀.hom := by
       rw [hs]
       simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -196,10 +196,13 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
       ((core).i₁ (m, q)) ((core).i₂ (m, q)) rfl rfl n' rfl
     have hd : ((X.spectralSequence core).page 1).d (m + 1, q) (m, q) =
         x₁.hom ≫ db ≫ x₀.inv := by
-      exact X.spectralSequence_first_page_d_eq core (m + 1, q) (m, q)
+      have h := X.spectralSequence_first_page_d_eq core (m + 1, q) (m, q)
         (coreE₁IncreasingHomologicalNat_rel_succ m q)
         ((core).i₁ (m, q)) ((core).i₁ (m + 1, q)) ((core).i₂ (m + 1, q))
         rfl rfl rfl n n' rfl hnn'
+      simpa only [x₁, x₀, db,
+        CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat,
+        Nat.cast_add, Nat.cast_one, add_sub_cancel_right] using h
     have hdb : db = h₁.hom ≫ c ≫ h₀.inv := by
       apply (cancel_mono h₀.hom).1
       simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using hinterval.symm
@@ -211,6 +214,7 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     have hAdj : (B.partialTotalAdjacentStepCochainIso m).hom = 𝟙 T.X₂ := by
       dsimp only [partialTotalAdjacentStepCochainIso]
       simp only [eqToIso_refl, Functor.mapIso_refl, Iso.refl_hom]
+      rfl
     have hnNat : -((m + 1 + q : ℕ) : ℤ) = n := by
       dsimp only [n, CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat]
       omega
@@ -222,7 +226,7 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
       rw [CochainComplex.mappingConeCompTriangle_mor₃, CategoryTheory.Functor.shiftMap_comp]
       dsimp only [r₀, r₁, partialTotalStepE₁HomologyIso, partialTotalE₁ConnectingDifferential]
       simp only [Iso.trans_hom, asIso_hom, Category.assoc]
-      rw [hnNat, hnNat']
+      simp only [hnNat, hnNat']
       simp only [Iso.hom_inv_id_assoc]
       rw [CochainComplex.mappingCone.shiftMap_eq_shortExact_delta S hS n n' hnn']
       simp only [HomologicalComplex.homologyMapIso_hom, HomologicalComplex.homologyMapIso_inv,
