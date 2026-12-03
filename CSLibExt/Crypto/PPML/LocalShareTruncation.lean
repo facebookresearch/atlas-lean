@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Protocols.SecretSharing.Additive
 public import Mathlib.Data.ZMod.ValMinAbs
+import CSLibExt.Crypto.Framework.DifferenceLemma
 
 /-!
 # Local truncation of two-party additive shares
@@ -26,14 +27,16 @@ such a carry in the second. At most $2^{\ell_x + 1}$ values of $r$ lie outside t
 reconstruction is the truncation of $x$ up to $\pm 1$ with probability at least
 $1 - 2^{\ell_x + 1 - \ell}$ over the uniform seed of the additive sharing.
 
-The lemmas below need neither $\ell > \ell_x + 1$ nor $\ell_D \le \ell_x$;
-`local_share_truncation` keeps both hypotheses to state the source's theorem as written.
+The lemmas that `local_share_truncation` uses need neither $\ell > \ell_x + 1$ nor
+$\ell_D \le \ell_x$; `local_share_truncation` keeps both hypotheses to state the source's
+theorem as written, and `truncTarget_eq_tdiv_valMinAbs` assumes $\ell \ge \ell_x + 1$.
 
 ## Main definitions
 
 * `truncShare₀`, `truncShare₁`: the two parties' local truncations.
-* `truncTarget`: the truncation of $x$, read as a signed number; in the range of $x$ it truncates
-  the signed representative `ZMod.valMinAbs x` toward zero (`truncTarget_eq_tdiv_valMinAbs`).
+* `truncTarget`: the truncation of $x$, read as a signed number: for $\ell \ge \ell_x + 1$, in the
+  range of $x$, it truncates the signed representative `ZMod.valMinAbs x` toward zero
+  (`truncTarget_eq_tdiv_valMinAbs`).
 
 ## Main statement
 
@@ -54,7 +57,7 @@ open Finset
 
 namespace Cslib.Crypto.PPML.LocalShareTruncation
 
-open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply uniformOfFintype_map_equiv)
+open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv)
 open Cslib.Crypto.Protocols.SecretSharing (additive_sharing_spec)
 
 /-- **Local share truncation: party zero's truncated share.** For widths $\ell$, $\ell_D$ and a
@@ -96,14 +99,14 @@ private theorem natCast_two_pow_sub {n : ℕ} (hn : n ≤ 2 ^ ℓ) :
     ((2 ^ ℓ - n : ℕ) : ZMod (2 ^ ℓ)) = -(n : ZMod (2 ^ ℓ)) := by
   rw [Nat.cast_sub hn, ZMod.natCast_self, zero_sub]
 
--- In the range of `x`, the target truncates the signed representative `ZMod.valMinAbs x`, which
--- lies in `(-2 ^ ℓ / 2, 2 ^ ℓ / 2]`, toward zero by `ℓD` bits.
-theorem truncTarget_eq_tdiv_valMinAbs (hℓ : ℓx + 1 < ℓ) {x : ZMod (2 ^ ℓ)}
+-- For `ℓ ≥ ℓx + 1`, in the range of `x`, the target truncates the signed representative
+-- `ZMod.valMinAbs x`, which lies in `(-2 ^ ℓ / 2, 2 ^ ℓ / 2]`, toward zero by `ℓD` bits.
+theorem truncTarget_eq_tdiv_valMinAbs (hℓ : ℓx + 1 ≤ ℓ) {x : ZMod (2 ^ ℓ)}
     (hx : x.val ≤ 2 ^ ℓx ∨ 2 ^ ℓ - 2 ^ ℓx ≤ x.val) :
     truncTarget ℓ ℓx ℓD x = ((x.valMinAbs.tdiv (2 ^ ℓD) : ℤ) : ZMod (2 ^ ℓ)) := by
-  have h4 : 2 ^ ℓx * 4 ≤ 2 ^ ℓ :=
-    calc 2 ^ ℓx * 4 = 2 ^ (ℓx + 2) := by ring
-      _ ≤ 2 ^ ℓ := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have h2 : 2 ^ ℓx * 2 ≤ 2 ^ ℓ :=
+    calc 2 ^ ℓx * 2 = 2 ^ (ℓx + 1) := by ring
+      _ ≤ 2 ^ ℓ := Nat.pow_le_pow_right (by norm_num) hℓ
   have hxlt : x.val < 2 ^ ℓ := ZMod.val_lt x
   rw [ZMod.valMinAbs_def_pos, truncTarget]
   by_cases h : x.val ≤ 2 ^ ℓx
@@ -206,16 +209,6 @@ private theorem two_pow_le_card_filter_add_two_pow (ℓ ℓx : ℕ) :
           omega
   omega
 
--- The probability of an event under the uniform distribution on a finite type, as a fraction.
-private theorem toReal_toOuterMeasure_uniform {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    (p : Ω → Prop) [DecidablePred p] :
-    ((uniformOfFintype Ω).toOuterMeasure {ω | p ω}).toReal = #{ω | p ω} / Fintype.card Ω := by
-  rw [PMF.toOuterMeasure_apply_fintype]
-  simp only [Set.indicator, Set.mem_ofPred_eq, uniformOfFintype_apply]
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul,
-    ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, ENNReal.toReal_natCast,
-    div_eq_mul_inv]
-
 -- The probabilistic claim for a uniform residue `r`: the reconstruction is the target up to
 -- `e ∈ {-1, 0, 1}` with probability at least `1 - 2 ^ (ℓx + 1) / 2 ^ ℓ`.
 theorem one_sub_le_toReal_toOuterMeasure {x : ZMod (2 ^ ℓ)}
@@ -228,8 +221,14 @@ theorem one_sub_le_toReal_toOuterMeasure {x : ZMod (2 ^ ℓ)}
         truncShare₀ ℓ ℓD (x + r) + truncShare₁ ℓ ℓD (-r) = truncTarget ℓ ℓx ℓD x + e} :=
     fun r hr => exists_error_of_mem hx hr.1 hr.2
   refine le_trans ?_ (ENNReal.toReal_mono ?_ (MeasureTheory.measure_mono hsub))
-  · rw [toReal_toOuterMeasure_uniform
-      fun r : ZMod (2 ^ ℓ) => 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx, ZMod.card]
+  · -- The probability of the interval under the uniform distribution, as a fraction.
+    have hfrac : ((uniformOfFintype (ZMod (2 ^ ℓ))).toOuterMeasure
+        {r | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx}).toReal =
+        #{r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} /
+          Fintype.card (ZMod (2 ^ ℓ)) := by
+      rw [← Framework.winProb_map_decide_mem, Framework.winProb_map_uniform]
+      simp
+    rw [hfrac, ZMod.card]
     have hcard : (2 ^ ℓ : ℝ) ≤
         #{r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} + 2 ^ (ℓx + 1) := by
       exact_mod_cast two_pow_le_card_filter_add_two_pow ℓ ℓx
