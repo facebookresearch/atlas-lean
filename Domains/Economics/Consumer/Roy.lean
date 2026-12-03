@@ -22,7 +22,19 @@ in its cost. Along this curve indirect utility is at least the utility of that b
 equality at the original prices. Differentiating there gives Roy's identity without
 differentiating a demand function or requiring utility itself to be differentiable.
 
-Source: J. G. Riley, *Essential Microeconomics*, Chapter 4.3, Proposition 4.3-3.
+## Main results
+
+* `Economics.Consumer.roys_identity`: demand for a good is minus the corresponding price
+  derivative of indirect utility divided by its nonzero wealth derivative.
+* `Economics.Consumer.isMarshallianDemand_unique_of_hasFDerivAt`: under these hypotheses,
+  any two maximizing bundles coincide.
+
+## References
+
+* R. Roy, *La distribution du revenu entre les divers biens*, Econometrica 15 (1947), 205–225.
+* J. G. Riley, *Essential Microeconomics*, [online chapter on consumer choice, §4.3](http://www.econ.ucla.edu/riley/ESSMICRO/R4/R4-3.pdf),
+  Proposition 4.3-3, gives the identity via the Lagrangian envelope theorem. The argument above
+  instead uses a price and wealth curve along which the chosen bundle remains affordable.
 -/
 
 @[expose] public section
@@ -74,7 +86,7 @@ theorem roys_identity {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Any two Marshallian demands coincide under the hypotheses of Roy's identity: their
 coordinates are determined by the same price and wealth derivatives. -/
-theorem isMarshallianDemand_unique_of_roys_identity {ι : Type*} [Fintype ι]
+theorem isMarshallianDemand_unique_of_hasFDerivAt {ι : Type*} [Fintype ι]
     {u : (ι → ℝ) → ℝ} {X : Set (ι → ℝ)} {p x y : ι → ℝ} {w : ℝ}
     {D : ((ι → ℝ) × ℝ) →L[ℝ] ℝ}
     (hbdd : ∀ᶠ z : (ι → ℝ) × ℝ in 𝓝 (p, w), BddAbove (u '' budgetSet X z.1 z.2))
