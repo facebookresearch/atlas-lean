@@ -14,12 +14,20 @@ open MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
 open MathlibExt.AlgebraicGeometry.OrdinarySchemeModuleFamilies
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 
+-- The exposed degree-zero identification computes to the coefficient map in an importer.
+example (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ)
+    (x : (N.functor.obj (constantCoefficients.obj A)).X.X 0) :
+    coefficient (constantCoefficients.obj A) 0
+        (((N.model (constantCoefficients.obj A)).complexIso.hom.f 0).hom x) =
+      (ordinary_constant_ring_source A N).degree_zero.hom x := by
+  rfl
+
 -- The actual Moore coefficient map, not merely some isomorphism, gives unique lifts.
 example (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ) (a : A) :
     ∃! x : (N.functor.obj (constantCoefficients.obj A)).X.X 0,
       coefficient (constantCoefficients.obj A) 0
         (((N.model (constantCoefficients.obj A)).complexIso.hom.f 0).hom x) = a := by
-  let c := ordinary_constant_ring_source A N
+  have c := ordinary_constant_ring_source A N
   let e := c.degree_zero
   refine ⟨e.inv a, ?_, ?_⟩
   · exact (c.coefficient_zero (e.inv a)).trans (Iso.inv_hom_id_apply e a)

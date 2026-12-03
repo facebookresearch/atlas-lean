@@ -13,9 +13,10 @@ import Mathlib.AlgebraicTopology.DoldKan.Normalized
 /-!
 # Moore normalization of constant coefficient rings
 
-All face maps of a constant simplicial algebra are identities. Thus a positive Moore chain
-degree, which is killed by its last face, vanishes. In degree zero the normalized inclusion is
-the top subobject; extension to cochains puts zeroes in positive cochain degrees.
+All face maps of a constant simplicial algebra are identities. A positive Moore chain term
+therefore vanishes: its inclusion is killed by an identity face. In degree zero the Moore
+inclusion is the top subobject, and the resulting isomorphism with the coefficient ring computes
+to the coefficient map. Extending the chain complex to cochains adds zeroes in positive degrees.
 -/
 
 public noncomputable section
@@ -29,23 +30,10 @@ open scoped Simplicial
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-private theorem constantChain_succ (A : OrdinaryAlgebras) (n : ℕ) :
-    IsZero ((normalizedChain (constantCoefficients.obj A)).X (n + 1)) := by
-  let X := constantCoefficients.obj A ⋙ toModules ℤ
-  let ι := (NormalizedMooreComplex.objX X (n + 1)).arrow
-  have hh := DoldKan.HigherFacesVanish.inclusionOfMooreComplexMap (X := X) n
-    (0 : Fin (n + 1)) (by simp)
-  have hface : SimplicialObject.δ X (0 : Fin (n + 1)).succ = 𝟙 _ := by
-    change (toModules ℤ).map (𝟙 A) = 𝟙 _
-    exact (toModules ℤ).map_id _
-  rw [hface] at hh
-  have hι : ι = 0 := ((Category.comp_id ι).symm).trans hh
-  have hm : Mono ι := inferInstanceAs (Mono (NormalizedMooreComplex.objX X (n + 1)).arrow)
-  have hz := IsZero.of_mono_eq_zero ι hι
-  exact hz
-
-/-- Identify the native normalization of every constant ordinary ring, including zero rings. -/
-noncomputable def ordinary_constant_ring_source (A : OrdinaryAlgebras)
+/-- In every shuffle algebra model, the normalization of the constant simplicial commutative ring
+on `A` is `A` in degree zero via the coefficient map, and zero in all other degrees.
+This includes the zero ring. -/
+@[expose] noncomputable def ordinary_constant_ring_source (A : OrdinaryAlgebras)
     (N : ShuffleAlgebraFunctor ℤ) : ConstantRingSource A N := by
   let M := constantCoefficients.obj A
   let X := M ⋙ toModules ℤ
@@ -71,6 +59,16 @@ noncomputable def ordinary_constant_ring_source (A : OrdinaryAlgebras)
       change 0 - (k : ℤ) ≠ (n : ℤ)
       omega
     | negSucc n =>
-      exact (constantChain_succ A n).of_iso (normalizedDegreeIso M (n + 1))
+      apply IsZero.of_iso _ (normalizedDegreeIso M (n + 1))
+      let ι := (NormalizedMooreComplex.objX X (n + 1)).arrow
+      have hh := DoldKan.HigherFacesVanish.inclusionOfMooreComplexMap (X := X) n
+        (0 : Fin (n + 1)) (by simp)
+      have hface : SimplicialObject.δ X (0 : Fin (n + 1)).succ = 𝟙 _ := by
+        change (toModules ℤ).map (𝟙 A) = 𝟙 _
+        exact (toModules ℤ).map_id _
+      rw [hface] at hh
+      have hι : ι = 0 := ((Category.comp_id ι).symm).trans hh
+      have : Mono ι := inferInstanceAs (Mono (NormalizedMooreComplex.objX X (n + 1)).arrow)
+      exact IsZero.of_mono_eq_zero ι hι
 
 end MathlibExt.AlgebraicGeometry.OrdinaryConstantCoefficientModels
