@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/RectangularTorusReflectionOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c5bc3d1526e6901d83ff51ed42b03f005ecb9e38255a5352af38e8a2e44e7c0", "rationale": "Move the statement and docstring of Theorem 36, Equation (36b), and prove the odd-width rectangular-torus reflection count by partitioning each shifted reflection into translation orbits. Also: Use the shared additive-order divisor sum for the vertical shifts."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/RectangularTorusReflectionOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95dd54979dfea62ffee477a6d3d33f7ad3a8f4eb2baefbe4e05c7f0965a3b0c5", "rationale": "Move the statement and docstring of Theorem 36, Equation (36b), and prove the odd-width rectangular-torus reflection count by partitioning each shifted reflection into translation orbits. Also: Use the shared additive-order divisor sum for the vertical shifts. Also: Share the fixed-column count and prove the even-width second-reflection formula."}
   ]
 }
