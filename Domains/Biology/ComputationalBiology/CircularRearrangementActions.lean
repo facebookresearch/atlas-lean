@@ -276,6 +276,11 @@ lemma natCast_sub_eq_of_add_eq_add {a b c : ℕ} (h : c + b = a + n) :
     (a : ZMod n) - (b : ZMod n) = (c : ZMod n) := by
   rw [sub_eq_iff_eq_add, ← Nat.cast_add, h, Nat.cast_add, ZMod.natCast_self, add_zero]
 
+omit [NeZero n] in
+lemma natCast_sub_eq_of_add_add_eq {a b c : ℕ} (h : c + b + n = a) :
+    (a : ZMod n) - (b : ZMod n) = (c : ZMod n) := by
+  rw [← h, Nat.cast_add, Nat.cast_add, ZMod.natCast_self, add_zero, add_sub_cancel_right]
+
 lemma natCast_ne_natCast {a b : ℕ} (ha : a < n) (hb : b < n) (h : a ≠ b) :
     (a : ZMod n) ≠ (b : ZMod n) := fun e => h (by
   have := congrArg ZMod.val e
@@ -398,5 +403,214 @@ lemma actionData_inversion {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓn : ℓ < n) :
   simp only [bSign, add_zero, hℓ, show ℓ - 1 < ℓ by omega, lt_irrefl, show ¬ (n - 1 < ℓ) by omega,
     ite_true, ite_false]
   rfl
+
+
+/-! ### The four cosets over three cuts are told apart by orientations -/
+
+lemma cuts_segPerm_shift {x y : ℕ} {fx fy : Bool} (h : x + y < n) (hx : 0 < x) (hy : 0 < y)
+    (hf : ¬(fx = true ∧ fy = true)) (h' : y + 0 + (n - x - y) ≤ n) :
+    cuts (segPerm (x : ZMod n) y 0 (n - x - y) fx fy h').1 = cut3 n x y := by
+  rw [cuts_transposition _ h' hy (by omega) (by omega) hf, cut3]
+  have e1 : (x : ZMod n) - 1 = ((x - 1 : ℕ) : ZMod n) := by rw [Nat.cast_sub hx, Nat.cast_one]
+  have e2 : (x : ZMod n) + ((y - 1 : ℕ) : ZMod n) = ((x + y - 1 : ℕ) : ZMod n) := by
+    rw [← Nat.cast_add, show x + (y - 1) = x + y - 1 by omega]
+  have e3 : (x : ZMod n) + ((y + (n - x - y) - 1 : ℕ) : ZMod n) = ((n - 1 : ℕ) : ZMod n) := by
+    rw [← Nat.cast_add, show x + (y + (n - x - y) - 1) = n - 1 by omega]
+  rw [e1, e2, e3]
+  ext z
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  tauto
+
+lemma card_cut3 {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) : (cut3 n x y).card = 3 := by
+  rw [← cuts_exch (fx := false) (fy := false) h hx hy (by simp)]
+  exact card_cuts_transposition 0 _ hx hy h (by simp)
+
+lemma signAt_segPerm (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) (q : ZMod n) :
+    signAt (segPerm s x p y fx fy h).1 q = bSign x p y fx fy (q - s).val :=
+  sign_segPerm s h q
+
+-- Over the cut set `cut3 n x y`, a coset is determined by which of the positions `0`, `x`
+-- and `x + y`, one in each segment, keep the same orientation.
+lemma genome_eq_of_cut3 {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y)
+    {β γ : hyperoctahedral n} (hβ : cuts β.1 = cut3 n x y) (hγ : cuts γ.1 = cut3 n x y)
+    (h1 : signAt β.1 0 = signAt β.1 ((x + y : ℕ) : ZMod n) ↔
+      signAt γ.1 0 = signAt γ.1 ((x + y : ℕ) : ZMod n))
+    (h2 : signAt β.1 (x : ZMod n) = signAt β.1 ((x + y : ℕ) : ZMod n) ↔
+      signAt γ.1 (x : ZMod n) = signAt γ.1 ((x + y : ℕ) : ZMod n)) :
+    (Quotient.mk _ β : Genome n) = Quotient.mk _ γ := by
+  classical
+  have hn := NeZero.pos n
+  let fp : Genome n → Bool × Bool := Quotient.lift
+    (fun β : hyperoctahedral n =>
+      (decide (signAt β.1 0 = signAt β.1 ((x + y : ℕ) : ZMod n)),
+        decide (signAt β.1 (x : ZMod n) = signAt β.1 ((x + y : ℕ) : ZMod n))))
+    (fun β γ hβγ => by
+      have hq : (Quotient.mk _ β : Genome n) = Quotient.mk _ γ := Quotient.sound hβγ
+      exact Prod.ext (decide_eq_decide.2 (sign_eq_iff_of_genome_eq hq _ _))
+        (decide_eq_decide.2 (sign_eq_iff_of_genome_eq hq _ _)))
+  have fp_mk : ∀ β : hyperoctahedral n, fp (Quotient.mk _ β) =
+      (decide (signAt β.1 0 = signAt β.1 ((x + y : ℕ) : ZMod n)),
+        decide (signAt β.1 (x : ZMod n) = signAt β.1 ((x + y : ℕ) : ZMod n))) := fun _ => rfl
+  set XS := univ.filter fun q : Genome n => genomeCuts q = cut3 n x y with hXS
+  have hXScard : XS.card = 4 := by
+    have := genomeCount_eq_allCut n (cut3 n x y)
+    rw [card_cut3 h hx hy, allCut_three, genomeCount, Nat.card_eq_fintype_card,
+      Fintype.card_subtype] at this
+    exact this
+  have mem : ∀ β : hyperoctahedral n, cuts β.1 = cut3 n x y →
+      (Quotient.mk _ β : Genome n) ∈ XS := fun β hβ => Finset.mem_filter.2 ⟨mem_univ _, hβ⟩
+  have s0 : (0 : ZMod n) = ((0 : ℕ) : ZMod n) := Nat.cast_zero.symm
+  have hE : ∀ fx fy : Bool, ¬(fx = true ∧ fy = true) →
+      fp (Quotient.mk _ (exch x y fx fy h)) = (decide (fx = false), decide (fy = false)) := by
+    intro fx fy _
+    rw [fp_mk, s0, signAt_exch h hn, signAt_exch h (by omega : x < n), signAt_exch h h]
+    simp only [bSign, add_zero, hx, lt_irrefl, show x < x + y by omega,
+      show ¬ (x + y < x) by omega, ite_true, ite_false]
+  have himg : XS.image fp = univ := by
+    refine Finset.eq_univ_iff_forall.2 ?_
+    rintro ⟨_ | _, _ | _⟩
+    · have h' : y + 0 + (n - x - y) ≤ n := by omega
+      refine Finset.mem_image.2 ⟨_, mem _ (cuts_segPerm_shift h hx hy (fx := false) (fy := true)
+        (by simp) h'), ?_⟩
+      rw [fp_mk, signAt_segPerm, signAt_segPerm, signAt_segPerm, sub_self, ZMod.val_zero, s0,
+        val_natCast_sub_natCast (c := n - x) (by omega) (by omega),
+        val_natCast_sub_natCast (c := y) (by omega) (by omega)]
+      simp only [bSign, add_zero, hy, lt_irrefl, show ¬ (n - x < y) by omega,
+        show ¬ (n - x < y + (n - x - y)) by omega, show y < y + (n - x - y) by omega,
+        ite_true, ite_false]
+      rfl
+    · exact Finset.mem_image.2 ⟨_, mem _ (cuts_exch h hx hy (by simp)), hE true false (by simp)⟩
+    · exact Finset.mem_image.2 ⟨_, mem _ (cuts_exch h hx hy (by simp)), hE false true (by simp)⟩
+    · exact Finset.mem_image.2 ⟨_, mem _ (cuts_exch h hx hy (by simp)), hE false false (by simp)⟩
+  have hinj : Set.InjOn fp XS := Finset.card_image_iff.1 (by rw [himg, hXScard]; rfl)
+  refine hinj (mem β hβ) (mem γ hγ) ?_
+  rw [fp_mk, fp_mk]
+  simp only [h1, h2]
+
+/-! ### Moving between segment exchanges in one action -/
+
+-- The action of the base-`0` segment exchange, and a default when `x + y ≥ n`.
+def exchAct (x y : ℕ) (fx fy : Bool) : Action n :=
+  if h : x + y < n then actionOf (exch x y fx fy h) else actionOf 1
+
+lemma exchAct_eq {x y : ℕ} {fx fy : Bool} (h : x + y < n) :
+    (exchAct x y fx fy : Action n) = actionOf (exch x y fx fy h) := by
+  simp [exchAct, h]
+
+lemma signAt_exch_ff {x y : ℕ} (h : x + y < n) (q : ZMod n) :
+    signAt (exch x y false false h).1 q = false := by
+  rw [exch, signAt_segPerm, bSign_ff]
+
+lemma actionOf_eq_mul_reflD (α : hyperoctahedral n) (k : ℕ) :
+    actionOf α = actionOf (α * reflD (-(k : ZMod n))) := by
+  rw [← actionOf_mul_mul (one_mem _) (reflD_mem (-(k : ZMod n))), one_mul]
+
+-- The flip `p ↦ x + y - 1 - p` exchanges the junction sets `cut3 n x y` and `cut3 n y x`.
+lemma map_cut3_swap {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
+    (cut3 n x y).map (junctionRefl ((x + y - 1 + n - 1 : ℕ) : ZMod n)).toEmbedding =
+      cut3 n y x := by
+  rw [cut3, cut3, Finset.map_insert, Finset.map_insert, Finset.map_singleton]
+  simp only [Equiv.coe_toEmbedding, junctionRefl_apply]
+  rw [natCast_sub_eq_of_add_eq (b := n - 1) (c := x + y - 1) (by omega),
+    natCast_sub_eq_of_add_add_eq (b := x - 1) (c := y - 1) (by omega),
+    natCast_sub_eq_of_add_eq (b := x + y - 1) (c := n - 1) (by omega),
+    show y + x - 1 = x + y - 1 by omega]
+  ext z
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  tauto
+
+-- The flip `p ↦ v - 1 - p` keeps the first segment and exchanges the other two.
+lemma map_cut3_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u) :
+    (cut3 n v u).map (junctionRefl ((v - 1 + n - 1 : ℕ) : ZMod n)).toEmbedding =
+      cut3 n v (n - v - u) := by
+  rw [cut3, cut3, Finset.map_insert, Finset.map_insert, Finset.map_singleton]
+  simp only [Equiv.coe_toEmbedding, junctionRefl_apply]
+  rw [natCast_sub_eq_of_add_eq (b := n - 1) (c := v - 1) (by omega),
+    natCast_sub_eq_of_add_eq (b := v - 1) (c := n - 1) (by omega),
+    natCast_sub_eq_of_add_eq (b := v + u - 1) (c := v + (n - v - u) - 1) (by omega)]
+  ext z
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  tauto
+
+-- Rotating the three segments of a pure exchange.
+lemma exchAct_rotate {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
+    (exchAct x y false false : Action n) = exchAct y (n - x - y) false false := by
+  have h' : y + 0 + (n - x - y) ≤ n := by omega
+  rw [exchAct_eq h, exchAct_eq (by omega)]
+  rw [show actionOf (exch y (n - x - y) false false (by omega)) =
+      actionOf (segPerm (x : ZMod n) y 0 (n - x - y) false false h') from
+    (actionOf_segPerm _ h').symm]
+  refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h hx hy (cuts_exch h hx hy (by simp))
+    (cuts_segPerm_shift h hx hy (by simp) h') ?_ ?_) <;>
+    simp only [signAt_exch_ff, signAt_segPerm, bSign_ff]
+
+-- Exchanging the first two segments of a pure exchange.
+lemma exchAct_swap {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
+    (exchAct x y false false : Action n) = exchAct y x false false := by
+  have h' : y + x < n := by omega
+  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_reflD _ (x + y - 1)]
+  refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h' hy hx ?_ (cuts_exch h' hy hx (by simp))
+    ?_ ?_)
+  · rw [cuts_mul_reflD, cuts_exch h hx hy (by simp), map_cut3_swap h hx hy]
+  all_goals simp only [signAt_mul_reflD, signAt_exch_ff]
+
+-- An exchange inverting its second segment is one inverting its first.
+lemma exchAct_flip {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
+    (exchAct x y false true : Action n) = exchAct y x true false := by
+  have hn := NeZero.pos n
+  have h' : y + x < n := by omega
+  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_reflD _ (x + y - 1)]
+  refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h' hy hx ?_ (cuts_exch h' hy hx (by simp))
+    ?_ ?_)
+  · rw [cuts_mul_reflD, cuts_exch h hx hy (by simp), map_cut3_swap h hx hy]
+  · rw [signAt_mul_reflD, signAt_mul_reflD, sub_zero,
+      natCast_sub_eq_of_add_eq_add (a := x + y - 1) (b := y + x) (c := n - 1) (by omega),
+      signAt_exch h (k := x + y - 1) (by omega), signAt_exch h (k := n - 1) (by omega),
+      show (0 : ZMod n) = ((0 : ℕ) : ZMod n) from Nat.cast_zero.symm, signAt_exch h' hn,
+      signAt_exch h' h']
+    simp only [bSign, add_zero, hy, lt_irrefl, show ¬ (x + y - 1 < x) by omega,
+      show x + y - 1 < x + y by omega, show ¬ (n - 1 < x) by omega,
+      show ¬ (n - 1 < x + y) by omega, show ¬ (y + x < y) by omega, ite_true, ite_false]
+    decide
+  · rw [signAt_mul_reflD, signAt_mul_reflD,
+      natCast_sub_eq_of_add_eq (a := x + y - 1) (b := y) (c := x - 1) (by omega),
+      natCast_sub_eq_of_add_eq_add (a := x + y - 1) (b := y + x) (c := n - 1) (by omega),
+      signAt_exch h (k := x - 1) (by omega), signAt_exch h (k := n - 1) (by omega),
+      signAt_exch h' (k := y) (by omega), signAt_exch h' h']
+    simp only [bSign, add_zero, lt_irrefl, show x - 1 < x by omega,
+      show ¬ (n - 1 < x) by omega, show ¬ (n - 1 < x + y) by omega, show y < y + x by omega,
+      show ¬ (y + x < y) by omega, ite_true, ite_false]
+
+-- In an exchange inverting its first segment, the other two segments can be exchanged.
+lemma exchAct_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u) :
+    (exchAct v u true false : Action n) = exchAct v (n - v - u) true false := by
+  have hn := NeZero.pos n
+  have h' : v + (n - v - u) < n := by omega
+  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_reflD _ (v - 1)]
+  refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h' hv (by omega) ?_
+    (cuts_exch h' hv (by omega) (by simp)) ?_ ?_)
+  · rw [cuts_mul_reflD, cuts_exch h hv hu (by simp), map_cut3_keep h hv hu]
+  · rw [signAt_mul_reflD, signAt_mul_reflD, sub_zero,
+      natCast_sub_eq_of_add_eq_add (a := v - 1) (b := v + (n - v - u)) (c := v + u - 1)
+        (by omega),
+      signAt_exch h (k := v - 1) (by omega), signAt_exch h (k := v + u - 1) (by omega),
+      show (0 : ZMod n) = ((0 : ℕ) : ZMod n) from Nat.cast_zero.symm, signAt_exch h' hn,
+      signAt_exch h' h']
+    simp only [bSign, add_zero, hv, lt_irrefl, show v - 1 < v by omega,
+      show ¬ (v + u - 1 < v) by omega, show v + u - 1 < v + u by omega,
+      show ¬ (v + (n - v - u) < v) by omega, show ¬ (v + (n - v - u) < v + (n - v - u)) by omega,
+      ite_true, ite_false]
+    decide
+  · rw [signAt_mul_reflD, signAt_mul_reflD,
+      natCast_sub_eq_of_add_eq_add (a := v - 1) (b := v) (c := n - 1) (by omega),
+      natCast_sub_eq_of_add_eq_add (a := v - 1) (b := v + (n - v - u)) (c := v + u - 1)
+        (by omega),
+      signAt_exch h (k := n - 1) (by omega), signAt_exch h (k := v + u - 1) (by omega),
+      signAt_exch h' (k := v) (by omega), signAt_exch h' h']
+    simp only [bSign, add_zero, lt_irrefl, show ¬ (n - 1 < v) by omega,
+      show ¬ (n - 1 < v + u) by omega, show ¬ (v + u - 1 < v) by omega,
+      show v + u - 1 < v + u by omega, show v < v + (n - v - u) by omega,
+      show ¬ (v + (n - v - u) < v) by omega, show ¬ (v + (n - v - u) < v + (n - v - u)) by omega,
+      ite_true, ite_false]
 
 end Domains.Biology.ComputationalBiology.CircularRearrangementActions
