@@ -1,0 +1,119 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+import Domains.Biology.PopulationGenetics.Coalescent.PairedSample
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
+
+/-! # Exact checks for paired-population sample counts -/
+
+open Domains.Biology.PopulationGenetics.PairedSample MeasureTheory
+
+noncomputable section
+
+private def row (a b c d e f g : ℝ) : Pattern → ℝ
+  | .p10 => a | .p01 => b | .p20 => c | .p02 => d | .p11 => e | .p21 => f | .p12 => g
+
+private def times : ℕ → ℝ
+  | 2 => 3 | 3 => 2 | 4 => 1 | _ => 0
+
+private def ancestorExample : ℕ → ℝ
+  | 1 => 10 | 2 => 4 | 3 => 2 | _ => 0
+
+-- Seven observations in each of the four Table 2 columns. Enumerating the subsets of four
+-- slots gives the entries independently of the polynomial presentation.
+example (u v : Bool) (p : Pattern) : conditional u v 3 5 1 2 ancestorExample p =
+    (match u, v with
+      | false, false => row 2 4 (19/3) (22/3) 0 0 0
+      | false, true => row 2 (49/3) (31/6) (7/6) 0 (7/3) 0
+      | true, false => row (37/3) 4 (7/6) (37/6) 0 0 (7/3)
+      | true, true => row 11 15 (2/3) (2/3) (8/3) 1 1) p := by
+  cases p <;> cases u <;> cases v <;> norm_num [row, conditional, daughter, ancestorExample,
+    Pattern.counts, restriction, slotWays, Finset.sum_range_succ, Nat.choose]
+
+-- All probabilities of the daughter choices are strictly between zero and one; labels differ.
+example (p : Pattern) : holdingForm (1/3) (2/3) 3 5 1 2 times p =
+    row (139/27) (322/27) (215/54) (161/54) (16/27) (34/27) (13/27) p := by
+  cases p <;> norm_num [holdingForm, row, times]
+
+-- Even fixing the fourth holding time does not make the unrestricted summary map injective.
+-- Both summary vectors have positive times, strict interior survival probabilities and
+-- conditional coalescence times strictly below the corresponding split times. This witness
+-- concerns these summaries, not a realization theorem for demographic histories.
+example : (1/2 : ℝ) ≠ 2/3 ∧ holdingForm (1/2) (1/2) 8 8 5 5 times =
+    holdingForm (2/3) (2/3) (227/24) (227/24) (4/3) (4/3) (Function.update times 3 (1/4)) := by
+  refine ⟨by norm_num, ?_⟩
+  funext p
+  cases p <;> norm_num [holdingForm, times, Function.update]
+
+-- No survival: a daughter with zero conditional coalescence time has no external marks.
+example : holdingForm 0 0 3 5 0 2 times .p10 = 0 := by norm_num [holdingForm]
+
+-- Unit survival and no shared ancestral time. At finite rate the exact one-hit cell includes
+-- its Poisson attenuation; the first-order line at rate one is not a probability.
+private def point : Experiment Unit where
+  left := ⟨⟨1, by constructor <;> norm_num⟩, 2, fun _ => 0, fun _ => by constructor <;> norm_num⟩
+  right := ⟨⟨1, by constructor <;> norm_num⟩, 0, fun _ => 0, fun _ => by constructor <;> norm_num⟩
+  T := fun _ _ => 0
+  T_nonneg := by intros; rfl
+
+example (μ : ℝ) : point.single (Measure.dirac ()) .p10 μ = 4*μ*Real.exp (-(4*μ)) := by
+  suffices h : 2 * (2 * Real.exp (-(μ * (2 * 2)))) = 4 * Real.exp (-(μ * 4)) ∨ μ = 0 by
+    simpa [Experiment.single, mix, point, oneMark, Experiment.total, exposure, Experiment.cell,
+      conditional, Pattern.counts, daughter, (four_spectrum _).1, (four_spectrum _).2.1,
+      (four_spectrum _).2.2, mul_comm, mul_left_comm, mul_assoc] using h
+  left
+  norm_num
+  ring
+
+example : point.law (Measure.dirac ()) 0 none = 1 := by
+  simp [Experiment.law, Experiment.single, mix, oneMark]
+
+example : holdingForm 1 1 2 0 0 0 (fun _ => 0) .p10 > 1 := by norm_num [holdingForm]
+
+-- Audit the public model and its results, including transitive proof dependencies.
+#print axioms Pattern
+#print axioms Pattern.counts
+#print axioms Pattern.swap
+#print axioms slotWays
+#print axioms restriction
+#print axioms daughter
+#print axioms conditional
+#print axioms mix
+#print axioms spectrumForm
+#print axioms mix_conditional
+#print axioms holdingForm
+#print axioms ancestral_randomJoining
+#print axioms four_spectrum
+#print axioms mix_holding
+#print axioms holding_swap
+#print axioms time_difference
+#print axioms holding_shift
+#print axioms Daughter
+#print axioms Experiment
+#print axioms exposure
+#print axioms Experiment.total
+#print axioms Experiment.cell
+#print axioms Experiment.total_nonneg
+#print axioms oneMark
+#print axioms oneMark_slope
+#print axioms Experiment.single
+#print axioms Experiment.integrable_cell
+#print axioms Experiment.mean_cell
+#print axioms Experiment.single_slope
+#print axioms Experiment.law
+#print axioms Experiment.sum_law
+#print axioms Experiment.cell_nonneg
+#print axioms Experiment.sum_cell_le
+#print axioms Experiment.law_nonneg
+#print axioms multiple
+#print axioms multiple_quadratic
+#print axioms multiple_slope
+#print axioms Experiment.multipleMass
+#print axioms Experiment.pattern_probability_firstOrder
+#print axioms Experiment.split_contrast_limit
+#print axioms instFintypePattern
