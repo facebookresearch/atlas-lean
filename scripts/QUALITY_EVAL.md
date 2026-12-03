@@ -85,6 +85,10 @@ The adapter's bytes are frozen into the run and checked before re-aggregation; d
 For a relocated bundle, use the same frozen adapter and `--upstream /new/path/to/pinned-suite` on `judge` or `report`.
 Recorded trace and evidence paths are rebased without changing stored verdicts.
 
+`scripts/llm_metrics.py tau-ceti prepare|judge|report` runs the same evaluation from the self-contained successor
+script, with the same options and outputs. Its adapter hash differs, so finish a run with the script that prepared it;
+run a frozen copy with `python3 -I <run>/runner/<label>.py tau-ceti report ...` (`-I` keeps `runner/` off the import path).
+
 Defaults: ten minutes and two API-equivalent dollars per attempt, with one retry.
 A failed or invalid judgment stops new admissions and exits nonzero. There is no model fallback.
 Rejected source-access attempts never count as successful judgments; bounded fresh retries use the same permitted roots, not wider access.
