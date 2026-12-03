@@ -1,6 +1,6 @@
 # Metabolism and bioenergetics
 
-Stoichiometric bookkeeping of the central energy pathways, of protein and sterol synthesis, and of whole-body fuel use, and the thermodynamics of ATP use. Each net reaction is the sum, over named biochemical reactants, of reaction steps printed by its sources, inside a stated boundary; each step is a biochemical reaction at specified pH, balanced in its elements other than hydrogen and in the charge condition of the apparent equilibrium constant. ATP counts are conditional on that boundary and on stated P/O values; none is a yield claimed for a cell. The whole-body pages define the respiratory quotient of a fuel and the static energy-balance estimate of weight change; neither is a measurement.
+Stoichiometric bookkeeping of the central energy pathways, of protein and sterol synthesis, and of whole-body fuel use, and the thermodynamics of ATP use. Each net reaction is the sum, over named biochemical reactants, of reaction steps printed by its sources, inside a stated boundary; each step is a biochemical reaction at specified pH, balanced in its elements other than hydrogen and in the charge condition of the apparent equilibrium constant. ATP counts are conditional on that boundary and on stated P/O values; none is a yield claimed for a cell. The whole-body pages define the respiratory quotient of a fuel and the static energy-balance estimate of weight change; neither is a measurement. The micronutrient folder defines the unit conversions used for vitamin intakes.
 
 ## Energy state and coupling
 
@@ -43,6 +43,10 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 
 - [Respiratory quotient of complete fuel oxidation](respiratory-quotient-of-complete-fuel-oxidation.md)
 - [Static 3,500 kcal per pound rule](static-3500-kcal-per-pound-rule.md)
+
+## Micronutrient units
+
+- [Micronutrient unit equivalences](micronutrient-unit-equivalences/README.md)
 
 ## Existing foundations to reuse
 
