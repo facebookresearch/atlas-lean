@@ -56,22 +56,24 @@ namespace Subgroup
 variable {G : Type*} [Group G] [HasDistribNeg G]
 
 -- `𝒢.adjoinNegOne` is normal when `𝒢` is, as `-1` is central.
-instance (𝒢 : Subgroup G) [h𝒢 : 𝒢.Normal] : 𝒢.adjoinNegOne.Normal where
+instance instNormalAdjoinNegOne (𝒢 : Subgroup G) [h𝒢 : 𝒢.Normal] : 𝒢.adjoinNegOne.Normal where
   conj_mem n hn g := by
     rcases hn with hn | hn
     · exact Or.inl (h𝒢.conj_mem n hn g)
     · exact Or.inr (by simpa [mul_neg, neg_mul] using h𝒢.conj_mem _ hn g)
 
 -- `𝒢.adjoinNegOne` has finite index when `𝒢` has, as it contains `𝒢`.
-instance (𝒢 : Subgroup G) [𝒢.FiniteIndex] : 𝒢.adjoinNegOne.FiniteIndex :=
+instance instFiniteIndexAdjoinNegOne (𝒢 : Subgroup G) [𝒢.FiniteIndex] :
+    𝒢.adjoinNegOne.FiniteIndex :=
   Subgroup.finiteIndex_of_le 𝒢.le_adjoinNegOne
 
 end Subgroup
 
 namespace CongruenceSubgroup
 
--- `Γ(M)` is normal in `SL(2, ℤ)` (Mathlib's `CongruenceSubgroup.Gamma_normal`), so `±Γ(M)` is.
-instance (M : ℕ) : (Gamma M).Normal := Gamma_normal M
+-- `Γ(M)` is normal in `SL(2, ℤ)` (Mathlib's theorem `CongruenceSubgroup.Gamma_normal`, made an
+-- instance here), so `±Γ(M)` is.
+attribute [instance] CongruenceSubgroup.Gamma_normal
 
 -- For `g ∈ GL(2, ℚ)` whose matrix is the integral matrix `A`, `δ ∈ SL(2, ℤ)` lies in
 -- `conjGL G α⁻¹`, `α` the image of `g` in `GL(2, ℝ)`, exactly when `A γ = δ A` for some `γ ∈ G`.
@@ -273,9 +275,7 @@ theorem adjoinNegOne_Gamma_mul_le {a M : ℕ} :
   have key : ∀ γ : SL(2, ℤ), γ ∈ Gamma (a * M) → γ ∈ Gamma M := fun γ hγ => by
     obtain ⟨X, hX⟩ := exists_eq_one_add_smul hγ
     exact mem_Gamma_of_eq (X := (a : ℤ) • X) (by rw [hX, smul_smul, Nat.cast_mul, mul_comm])
-  rintro γ (hγ | hγ)
-  · exact Or.inl (key γ hγ)
-  · exact Or.inr (key _ hγ)
+  exact Subgroup.adjoinNegOne_mono key
 
 -- `±Γ(M) ≤ Γ₀(N)` for `N ∣ M`.
 theorem adjoinNegOne_Gamma_le_Gamma0 {M : ℕ} (hNM : N ∣ M) :

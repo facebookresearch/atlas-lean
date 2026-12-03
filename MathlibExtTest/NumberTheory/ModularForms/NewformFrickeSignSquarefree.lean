@@ -22,7 +22,7 @@ example (hf : f.IsGamma0Newform) (hN : Squarefree N) (ε : ℂ) (hε1 : ε = 1 �
     ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p :=
   hf.fricke_sign_of_squarefree hN ε hε1 hε
 
--- At prime level `N = p`, `ε = a_p`.
+-- For a normalized newform `g` of prime level `p`, `ε = a_p`.
 example {p : ℕ} [NeZero p] (hp : p.Prime) {g : CuspForm (Gamma0 p) 2} (hg : g.IsGamma0Newform)
     (ε : ℂ) (hε1 : ε = 1 ∨ ε = -1) (hε : CuspForm.fricke p 2 g = -ε • g) :
     ε = qCoeff ⇑g p := by
