@@ -8,7 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecificLimits.Basic
 import MathlibExt.NumberTheory.GeneralizedHofstadterIterateCounts
+import MathlibExt.NumberTheory.GeneralizedHofstadterOrder
 import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
 
 /-!
@@ -166,3 +171,134 @@ example : hofCount 3 (· = 2) 2 = 0 ∧ (hofstadterF 3)^[4] 0 = 0 := by
 
 example : (hofstadterF 3)^[3] 5 = hofCount 3 (· = 1) 6 :=
   (hofstadterF_iterate_eq_hofCount (k := 3) (by decide) 5).2.2 1 le_rfl (by decide)
+
+/-! ### Positive roots of the Hofstadter polynomials -/
+
+-- At `k = 1` the equations are linear; both finite bounds are attained.
+example :
+    (1 / 2 : ℝ) ^ 1 + 1 / 2 - 1 = 0 ∧
+      (2 : ℝ) ^ 1 - 2 ^ ((1 : ℕ) - 1) - 1 = 0 ∧
+      1 + 1 / (1 : ℝ) = 2 ∧ (2 : ℝ) = 1 + 1 / Real.sqrt 1 ∧
+      Real.sqrt 1 = (2 : ℝ) ^ ((1 : ℕ) - 1) ∧ (2 : ℝ) ^ ((1 : ℕ) - 1) = 1 := by
+  norm_num
+
+-- At `k = 2` the two positive quadratic roots verify both comparisons and all four bounds.
+example :
+    let a := (Real.sqrt 5 - 1) / 2
+    let b := (1 + Real.sqrt 5) / 2
+    a ^ 2 + a - 1 = 0 ∧ b ^ 2 - b ^ ((2 : ℕ) - 1) - 1 = 0 ∧
+      (1 / 2 : ℝ) < a ∧ b < 2 ∧
+      1 + 1 / (2 : ℝ) ≤ b ∧ b ≤ 1 + 1 / Real.sqrt 2 ∧
+      Real.sqrt 2 ≤ b ^ ((2 : ℕ) - 1) ∧ b ^ ((2 : ℕ) - 1) ≤ 2 := by
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
+  have h₁ := (Real.le_sqrt' (show (0 : ℝ) < 2 by norm_num)).2 (by norm_num : (2 : ℝ) ^ 2 ≤ 5)
+  have h₂ := (Real.sqrt_lt' (show (0 : ℝ) < 7 / 3 by norm_num)).2
+    (by norm_num : (5 : ℝ) < (7 / 3) ^ 2)
+  have h₃ := (Real.sqrt_lt' (show (0 : ℝ) < 3 / 2 by norm_num)).2
+    (by norm_num : (2 : ℝ) < (3 / 2) ^ 2)
+  have h₄ := one_div_le_one_div_of_le (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)) h₃.le
+  norm_num only [Nat.reduceSub, pow_one] at *
+  exact ⟨by nlinarith, by nlinarith, by nlinarith, by linarith, by linarith,
+    by linarith, by linarith, by linarith⟩
+
+open Filter Topology Asymptotics in
+-- Check the limits independently: use decay of a fixed geometric sequence for `α → 1`,
+-- then use the derivative of `log` at 1 and take logs of `k * (1 - α k)`.
+example (α β : ℕ → ℝ)
+    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
+    (hβ : ∀ k, 1 ≤ k → 0 < β k ∧ β k ^ k - β k ^ (k - 1) - 1 = 0) :
+    Tendsto α atTop (𝓝 1) ∧ Tendsto β atTop (𝓝 1) ∧
+      Tendsto (fun k : ℕ => (1 - α k) / (Real.log k / k)) atTop (𝓝 1) ∧
+      Tendsto (fun k : ℕ => (β k - 1) / (Real.log k / k)) atTop (𝓝 1) := by
+  have hk : ∀ᶠ k : ℕ in atTop, 1 ≤ k := eventually_ge_atTop 1
+  let d (k : ℕ) := 1 - α k
+  have hd k (hk : 1 ≤ k) : d k = α k ^ k := by dsimp [d]; linarith [(hα k hk).2]
+  have hdpos k (hk : 1 ≤ k) : 0 < d k := by rw [hd k hk]; exact pow_pos (hα k hk).1 _
+  have halt k (hk : 1 ≤ k) : α k < 1 := sub_pos.mp (hdpos k hk)
+  have ha : Tendsto α atTop (𝓝 1) := by
+    refine tendsto_order.mpr ⟨?_, ?_⟩
+    · intro c hc
+      by_cases hc0 : 0 < c
+      · have hp := tendsto_pow_atTop_nhds_zero_of_lt_one hc0.le hc
+        have hsmall := (tendsto_order.mp hp).2 (1 - c) (sub_pos.mpr hc)
+        filter_upwards [hk, hsmall] with k hk hs
+        by_contra! h
+        have hpow := pow_le_pow_left₀ (hα k hk).1.le h k
+        linarith [(hα k hk).2]
+      · exact hk.mono fun k hk => (le_of_not_gt hc0).trans_lt (hα k hk).1
+    · intro c hc
+      exact hk.mono fun k hk => (halt k hk).trans hc
+  have ha' : Tendsto α atTop (𝓝[≠] (1 : ℝ)) :=
+    tendsto_nhdsWithin_iff.mpr ⟨ha, hk.mono fun k hk => by simpa using (halt k hk).ne⟩
+  have hd' : Tendsto d atTop (𝓝[>] (0 : ℝ)) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    exact ⟨by simpa [d] using (tendsto_const_nhds (x := (1 : ℝ))).sub ha,
+      hk.mono fun k hk => hdpos k hk⟩
+  have hslope : Tendsto (fun k => -Real.log (α k) / d k) atTop (𝓝 1) := by
+    have hs := (Real.hasDerivAt_log (x := 1) one_ne_zero).tendsto_slope.comp ha'
+    rw [inv_one] at hs
+    refine hs.congr' (Eventually.of_forall fun k => ?_)
+    change slope Real.log 1 (α k) = -Real.log (α k) / d k
+    rw [slope_def_field, Real.log_one, sub_zero, show α k - 1 = -d k by dsimp [d]; ring,
+      div_neg, neg_div]
+  have hlogd k (hk : 1 ≤ k) : Real.log (d k) = (k : ℝ) * Real.log (α k) := by
+    rw [hd k hk, Real.log_pow]
+  have hy : Tendsto (fun k : ℕ => (k : ℝ) * d k) atTop atTop := by
+    have ht := tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsGT_zero.comp hd')
+    have hi := hslope.inv₀ one_ne_zero
+    rw [inv_one] at hi
+    refine (ht.atTop_mul_pos one_pos hi).congr' (hk.mono fun k hk => ?_)
+    change -Real.log (d k) * (-Real.log (α k) / d k)⁻¹ = (k : ℝ) * d k
+    have hn := (Real.log_neg (hα k hk).1 (halt k hk)).ne
+    rw [hlogd k hk, inv_div]
+    field_simp
+  have hlogy := (Real.isLittleO_log_id_atTop.comp_tendsto hy).tendsto_div_nhds_zero
+  have hinv : Tendsto (fun k : ℕ => Real.log (k : ℝ) / ((k : ℝ) * d k)) atTop (𝓝 1) := by
+    have h := hlogy.add hslope
+    rw [zero_add] at h
+    refine h.congr' (hk.mono fun k hk => ?_)
+    change Real.log ((k : ℝ) * d k) / ((k : ℝ) * d k) + -Real.log (α k) / d k = _
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    rw [Real.log_mul hk0 (hdpos k hk).ne', hlogd k hk]
+    field_simp [(hdpos k hk).ne']
+    ring
+  have hgap : Tendsto (fun k : ℕ => (1 - α k) / (Real.log k / k)) atTop (𝓝 1) := by
+    have h := hinv.inv₀ one_ne_zero
+    rw [inv_one] at h
+    refine h.congr' (Eventually.of_forall fun k => ?_)
+    change (Real.log (k : ℝ) / ((k : ℝ) * d k))⁻¹ = d k / (Real.log k / k)
+    rw [inv_div, div_div_eq_mul_div, mul_comm]
+  have hrecip : ∀ᶠ k in atTop, β k = (α k)⁻¹ := hk.mono fun k hk => by
+    have hb0 := (hβ k hk).1.ne'
+    have hpow : β k ^ k = β k ^ (k - 1) * β k := by rw [← pow_succ, Nat.sub_add_cancel hk]
+    have hbpow : (β k)⁻¹ ^ k = 1 - (β k)⁻¹ := by
+      rw [inv_pow, inv_eq_one_div (β k ^ k), div_eq_iff (pow_ne_zero _ hb0), hpow]
+      field_simp
+      have h := (hβ k hk).2
+      rw [hpow] at h
+      linarith
+    have hmono : StrictMonoOn (fun x : ℝ => x ^ k + x) (Set.Ici 0) := by
+      intro x hx y _ hxy
+      exact add_lt_add_of_le_of_lt (pow_le_pow_left₀ hx hxy.le _) hxy
+    have he : (β k)⁻¹ = α k :=
+      hmono.injOn (inv_pos.mpr (hβ k hk).1).le (hα k hk).1.le (by linarith [(hα k hk).2])
+    rw [← he, inv_inv]
+  have hinva : Tendsto (fun k => (α k)⁻¹) atTop (𝓝 1) := by
+    simpa only [inv_one] using ha.inv₀ one_ne_zero
+  refine ⟨ha, hinva.congr' (hrecip.mono fun _ h => h.symm), hgap, ?_⟩
+  have hg := hgap.div ha one_ne_zero
+  rw [div_one] at hg
+  refine hg.congr' ((hk.and hrecip).mono fun k ⟨hk, he⟩ => ?_)
+  change d k / (Real.log k / k) / α k = (β k - 1) / (Real.log k / k)
+  rw [div_right_comm, he]
+  congr 1
+  dsimp [d]
+  field_simp [(hα k hk).1.ne']
+
+open Filter Topology Asymptotics in
+example (α β : ℕ → ℝ)
+    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
+    (hβ : ∀ k, 1 ≤ k → 0 < β k ∧ β k ^ k - β k ^ (k - 1) - 1 = 0) :
+    (fun k : ℕ => α k - (1 - Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) ∧
+      (fun k : ℕ => β k - (1 + Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) :=
+  (hofstadter_roots_monotone_asymptotics α β hα hβ).2.2.2.2.2
