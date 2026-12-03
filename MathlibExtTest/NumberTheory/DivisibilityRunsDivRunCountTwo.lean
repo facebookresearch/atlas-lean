@@ -8,14 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.DivisibilityRunsDivRunCountTwo
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
+import MathlibExt.NumberTheory.DivisibilityRunsDivRunCountTwo
 
 /-!
 # Tests for the exact formula for the length-two run count
 
-At bounds `0` and `1` the closed formula gives counts `0` and `104`.
+At bound `0` there are no configurations, and at bound `1` the divisor sum is `S(1) = 3`
+while the run count is `A_1(2) = 104`, both directly and from the closed formula.
 At bound `2` the count is `1264`, and a numerical logarithm enclosure checks the
 size of the error from the leading term without using the asymptotic theorem.
 -/
@@ -23,6 +24,12 @@ size of the error from the leading term without using the asymptotic theorem.
 namespace MathlibExtTest.NumberTheory.DivisibilityRunsDivRunCountTwo
 
 open MetaMathlibExt
+
+-- No tuple in `[-0, 0]^5` has a nonzero first component, so there is no run.
+example : divRunCount 0 2 = 0 := by decide +kernel
+
+-- The length-two run count at bound `1`, computed directly.
+example : divRunCount 1 2 = 104 := by decide +kernel
 
 example : (divRunCount 0 2 : ℤ) = 0 := by
   rw [(divRunCount_two 0).2]
