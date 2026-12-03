@@ -115,7 +115,7 @@ theorem mem_suffixTrie_keys [DecidableEq α] (A : Fin R → Fin C → α) (p : L
   unfold suffixTrie
   simp only [RadixTrie.mem_keys_buildFrom, mem_inputs]
 
-private def sites {σ β : Type*} (p : List σ) : RadixTrie σ β → List (List σ × RadixTrie σ β)
+def sites {σ β : Type*} (p : List σ) : RadixTrie σ β → List (List σ × RadixTrie σ β)
   | t@(.node _ es) => (p, t) :: below p es
 where
   below (q : List σ) : List (List σ × RadixTrie σ β) → List (List σ × RadixTrie σ β)
@@ -155,7 +155,7 @@ private theorem unique_child {σ β : Type*} {es : List (List σ × RadixTrie σ
     (he : e ∈ es) (hf : f ∈ es) (hs : e.1.head? = f.1.head?) : e = f := by
   exact (List.nodup_map_iff_inj_on (List.Nodup.of_map _ h)).mp h _ he _ hf hs
 
-private theorem edge_iff {σ β : Type*} {v : Option β} {es : List (List σ × RadixTrie σ β)}
+theorem edge_iff {σ β : Type*} {v : Option β} {es : List (List σ × RadixTrie σ β)}
     (ht : (RadixTrie.node v es).Valid) {e : List σ × RadixTrie σ β} (he : e ∈ es)
     (k : List σ) (b : β) :
     (e.1 ++ k, b) ∈ (RadixTrie.node v es).entries ↔ (k, b) ∈ e.2.entries := by
@@ -172,7 +172,7 @@ private theorem edge_iff {σ β : Type*} {v : Option β} {es : List (List σ × 
   · intro h
     exact Or.inr ⟨e, he, k, h, rfl⟩
 
-private theorem inhabited_entries {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
+theorem inhabited_entries {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
     (hc : t.RootCompact) : ∃ k b, (k, b) ∈ t.entries := by
   induction ht with
   | @node v es _ _ _ compact ih =>
@@ -183,10 +183,10 @@ private theorem inhabited_entries {σ β : Type*} {t : RadixTrie σ β} (ht : t.
       exact ⟨e.1 ++ s, b, (at_entries ..).mpr (Or.inr ⟨e, he, s, hb, rfl⟩)⟩
     · exact ⟨[], b, (at_entries ..).mpr (Or.inl ⟨rfl, rfl⟩)⟩
 
-private def arity {σ β : Type*} : RadixTrie σ β → Nat
+@[expose] def arity {σ β : Type*} : RadixTrie σ β → Nat
   | .node _ es => es.length
 
-private def fork {σ β : Type*} (t : RadixTrie σ β) (p : List σ) : Prop :=
+@[expose] def fork {σ β : Type*} (t : RadixTrie σ β) (p : List σ) : Prop :=
   ∃ a b : σ, a ≠ b ∧ (∃ s v, (p ++ a :: s, v) ∈ t.entries) ∧
     ∃ z w, (p ++ b :: z, w) ∈ t.entries
 
@@ -261,7 +261,7 @@ private theorem fork_descend {σ β : Type*} {v : Option β}
   rw [← eq]
   exact ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩
 
-private theorem site_sound {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
+theorem site_sound {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
     {k : List σ} {u : RadixTrie σ β} (p : List σ) (h : (k, u) ∈ sites p t) :
     ∃ q, k = p ++ q ∧ u.Valid ∧ (q ≠ [] → u.RootCompact) ∧
       (∀ s b, (q ++ s, b) ∈ t.entries ↔ (s, b) ∈ u.entries) ∧ (2 ≤ arity u → fork t q) := by
@@ -298,7 +298,7 @@ private theorem site_sound {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
         rw [List.append_assoc, edge_iff ht he, ent]
       · exact fun ha => (fork_edge ht he q).mpr (br ha)
 
-private theorem site_complete {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
+theorem site_complete {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
     (p q : List σ) (h : fork t q) : ∃ u, (p ++ q, u) ∈ sites p t ∧ 2 ≤ arity u := by
   induction ht generalizing p q with
   | @node v es ne hd hv hc ih =>
