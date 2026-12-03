@@ -83,19 +83,15 @@ theorem bkt2f_targetWeight_levelGe2 [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 :
         * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2
       ≤ (ptn_qnorm p (1 + (1 - u') / (4 * p * (1 - p)))
           (fun ω => if φ ω then (1 : ℝ) else 0)) ^ 2 := by
-  set s := 4 * p * (1 - p) with hs
-  have hs0 : 0 < s := by rw [hs]; nlinarith
-  set q := 1 + (1 - u') / s with hq
+  obtain ⟨q, hq1, hq2, hrel⟩ := frh_capped_param hp0 hp1 (by linarith [hcap]) hu'1.le
+  have hq : 1 + (1 - u') / (4 * p * (1 - p)) = q := by
+    rw [hrel]; field_simp; ring
+  rw [hq]
   have hu1' : (0 : ℝ) ≤ 1 - u' := by linarith
   set ρ := Real.sqrt (1 - u') with hρ
   have hρ0 : 0 ≤ ρ := Real.sqrt_nonneg _
   have hρ1 : ρ ≤ 1 := Real.sqrt_le_one.mpr (by linarith)
-  have hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p) := by
-    rw [hρ, Real.sq_sqrt hu1', hq]; field_simp; rw [hs]; ring
-  have hq1 : 1 ≤ q := by rw [hq]; have : 0 ≤ (1 - u') / s := div_nonneg hu1' hs0.le; linarith
-  have hq2 : q ≤ 2 := by
-    rw [hq]; have : (1 - u') / s ≤ 1 := by rw [div_le_one hs0]; rw [hs]; linarith [hcap]
-    linarith
+  have hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p) := by rw [hρ, Real.sq_sqrt hu1', hrel]
   have hldw := ptn_lowDegreeWeight hp0 hp1 hρ0 hρ1 hq1 hq2 hρsq
     (fun ω => if φ ω then (1 : ℝ) else 0)
   have hpow : ∀ S : Finset ι, (ρ ^ S.card) ^ 2 = (1 - u') ^ S.card := by
