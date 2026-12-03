@@ -141,21 +141,15 @@ private def doubleFunctor : C ⥤ C where
     (f.hom.prodMap f.hom)
   map_id M := by
     apply ModuleCat.hom_injective
-    ext x
-    simp only [ModuleCat.hom_ofHom, ModuleCat.hom_id, LinearMap.restrictScalars_apply,
-      LinearMap.prodMap_apply, LinearMap.id_apply]
+    exact LinearMap.ext (fun x => rfl)
   map_comp f g := by
     apply ModuleCat.hom_injective
-    ext x
-    simp only [ModuleCat.hom_ofHom, ModuleCat.hom_comp, LinearMap.restrictScalars_apply,
-      LinearMap.prodMap_apply, LinearMap.comp_apply]
+    exact LinearMap.ext (fun x => rfl)
 
 private instance instDoubleFunctorPreservesZero : doubleFunctor.PreservesZeroMorphisms where
   map_zero M N := by
     apply ModuleCat.hom_injective
-    ext x
-    simp only [doubleFunctor, ModuleCat.hom_ofHom, ModuleCat.hom_zero,
-      LinearMap.restrictScalars_apply, LinearMap.prodMap_apply, LinearMap.zero_apply]
+    exact LinearMap.ext (fun x => rfl)
 
 private abbrev F : C ⥤ D := doubleFunctor ⋙ ModuleCat.uliftFunctor.{1, 0} ℤ
 private abbrev V : D := F.obj Z
