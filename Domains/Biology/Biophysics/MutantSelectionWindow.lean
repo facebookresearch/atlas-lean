@@ -36,9 +36,9 @@ in the mutant selection window and the time before the wild type grows are propo
 half-life.
 
 The key step is a single-crossing property, `wildTypeR0_lt_mutantR0_of_le`: once the mutant is at
-least as fit as the wild type, it is strictly fitter at every higher concentration. Cleared of
-denominators, the difference of the two ratios divided by `D ^ (m * (1 + σ))` is strictly
-increasing in `D` because `σ ≤ 0` and `s > 0`.
+least as fit as the wild type, it is strictly fitter at every higher concentration. Clearing
+denominators turns `R₀ D < R₀' D` into `0 < φ D` for a function `φ` such that
+`φ D / D ^ (m * (1 + σ))` is strictly increasing in `D > 0`, because `σ ≤ 0` and `s > 0`.
 
 ## References
 
@@ -296,8 +296,8 @@ theorem mutantR0_lt_wildTypeR0_of_lt_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50
     exact absurd (hgt.mp h) (lt_asymm hlt)
 
 -- Either the wild type is strictly fitter at every concentration, or there is a crossing
--- concentration `Dx > 0` below which the wild type is strictly fitter and above which the mutant
--- is.
+-- concentration `Dx > 0` below which the wild type is strictly fitter and above which the
+-- mutant is.
 theorem fitness_dichotomy (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs : 0 < s)
     (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) :
     (∀ D, 0 ≤ D → mutantR0 R00 IC50 m s ρ σ D < wildTypeR0 R00 IC50 m D) ∨
@@ -322,8 +322,8 @@ theorem fitness_dichotomy (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs :
         (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 (lt_add_one D) heq.symm.le)
     · exact (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ).ne heq
 
--- The mutant is fitter than the wild type at some concentration exactly when its slope is lower (`σ
--- < 0`) or `1 < ρ ^ m * (1 - s)`.
+-- The mutant is fitter than the wild type at some concentration exactly when its slope is lower
+-- (`σ < 0`) or `1 < ρ ^ m * (1 - s)`.
 theorem exists_fitter_iff (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs : 0 < s)
     (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) :
     (∃ D, 0 ≤ D ∧ wildTypeR0 R00 IC50 m D < mutantR0 R00 IC50 m s ρ σ D) ↔
@@ -418,8 +418,8 @@ theorem one_lt_mutantR0_iff (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs
   · have := wildTypeR0_le (A := R00 * (1 - s)) (by nlinarith) (mul_pos hρ hIC50) hn hD
     exact ⟨fun h => absurd (h.trans_le this) hB, fun h => absurd h.1 hB⟩
 
--- The mutant selection window is nonempty exactly when the mutant grows without drug, `1 < R00 * (1
--- - s)`, and its growth threshold `Dmut` exceeds the wild type's, `Dwt`.
+-- The mutant selection window is nonempty exactly when the mutant grows without drug,
+-- `1 < R00 * (1 - s)`, and its growth threshold `Dmut` exceeds the wild type's, `Dwt`.
 theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     (hs : 0 < s) (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) {Dwt Dmut : ℝ}
     (hDwt : Dwt = IC50 * (R00 - 1) ^ (1 / m))
