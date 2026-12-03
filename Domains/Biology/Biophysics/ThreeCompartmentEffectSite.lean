@@ -58,8 +58,8 @@ compartments between the negatives of the eigenvalues.
 
 ## Main results
 
-* `three_compartment_effect_site`: linearity with nonnegative off-diagonal coupling,
-  well-posedness, nonnegativity and the mass balance; the effect site; the tri-exponential bolus
+* `three_compartment_effect_site`: linearity with nonnegative off-diagonal coupling, existence
+  and uniqueness, nonnegativity and the mass balance; the effect site; the tri-exponential bolus
   response with interlacing exponents; the equilibration half-time; and target-controlled
   infusion for plasma and effect-site targets.
 
@@ -82,6 +82,8 @@ open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment
   (effectConc effectConc_zero eq_effectConc_of_ode effectConc_nonneg)
 open MathlibExt.Analysis.ODE.Caratheodory (matrixOperator matrixOperator_apply
   exp_matrixOperator_apply)
+open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_eq_of_ne_zero amount_bolus
+  amount_bolus_add_halfLife)
 
 /-- **Parameters of the three-compartment mammillary model.** The volume `V₁` of the central
 compartment, the volumes `V₂` and `V₃` of the fast and slow peripheral compartments, the
@@ -462,10 +464,7 @@ section Spectral
 
 variable (p : Params)
 
--- The orthogonal matrix of eigenvectors of `S`, its eigenvalues and its eigenvectors.
-private noncomputable abbrev eigvecMat : Matrix (Fin 3) (Fin 3) ℝ :=
-  ((symMat_isHermitian p).eigenvectorUnitary : _)
-
+-- The eigenvalues and the orthonormal eigenvectors of `S`.
 private noncomputable abbrev eigval : Fin 3 → ℝ := (symMat_isHermitian p).eigenvalues
 
 private noncomputable abbrev eigvec (j : Fin 3) : Fin 3 → ℝ :=
@@ -731,23 +730,41 @@ private theorem rateMatrix_colSum :
   simp [rateMatrix, Fin.sum_univ_three]
   ring
 
--- Every solution is given by the matrix variation-of-constants formula.
-private theorem IsSolution.duhamel {u A₁ A₂ A₃ : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
-    (h : IsSolution p u A₁ A₂ A₃) {t : ℝ} (ht : 0 ≤ t) :
+-- A solution whose input is integrable on `[0, t]` is a Carathéodory solution there, so it is
+-- given at `t` by the matrix variation-of-constants formula.
+private theorem IsSolution.duhamel {u A₁ A₂ A₃ : ℝ → ℝ} (h : IsSolution p u A₁ A₂ A₃) {t : ℝ}
+    (ht : 0 ≤ t) (hu : IntegrableOn u (Icc 0 t)) :
     ![A₁ t, A₂ t, A₃ t] = NormedSpace.exp (t • rateMatrix p) *ᵥ ![A₁ 0, A₂ 0, A₃ 0] +
       ∫ s in (0 : ℝ)..t, NormedSpace.exp ((t - s) • rateMatrix p) *ᵥ (u s • Pi.single 0 1) := by
   have hv := (isSolution_iff_vec u A₁ A₂ A₃).1 h
-  have hb : ContinuousOn (fun s ↦ u s • (Pi.single 0 1 : Fin 3 → ℝ)) (Ici 0) :=
-    hu.smul continuousOn_const
-  have hcont : ContinuousOn (fun s ↦ ![A₁ s, A₂ s, A₃ s]) (Ici 0) :=
-    fun s hs ↦ (hv s hs).continuousWithinAt
-  have hd : ∀ s, 0 ≤ s → HasDerivWithinAt (fun s ↦ ![A₁ s, A₂ s, A₃ s])
-      (matrixOperator (rateMatrix p) (![A₁ s, A₂ s, A₃ s]) + u s • Pi.single 0 1) (Ici s) s :=
-    fun s hs ↦ (hv s hs).mono (Ici_subset_Ici.2 hs)
-  have := MathlibExt.Analysis.ODE.ForwardLinear.forward_duhamel_eqOn
-    (matrixOperator (rateMatrix p)) hb _ rfl hcont hd ht
-  simp only [exp_matrixOperator_apply] at this
-  exact this
+  set x : ℝ → Fin 3 → ℝ := fun s ↦ ![A₁ s, A₂ s, A₃ s]
+  set B : ℝ →L[ℝ] Fin 3 → ℝ := (ContinuousLinearMap.id ℝ ℝ).smulRight (Pi.single 0 1)
+  have hBr : ∀ r, B r = r • (Pi.single 0 1 : Fin 3 → ℝ) := fun r ↦ rfl
+  have hxc : ContinuousOn x (Icc 0 t) := fun s hs ↦
+    (hv s hs.1).continuousWithinAt.mono Icc_subset_Ici_self
+  have hint : IntervalIntegrable (fun s ↦ matrixOperator (rateMatrix p) (x s) + B (u s))
+      volume 0 t :=
+    (((matrixOperator (rateMatrix p)).continuous.comp_continuousOn hxc).intervalIntegrable_of_Icc
+      ht).add ((intervalIntegrable_iff_integrableOn_Icc_of_le ht).2 (B.integrable_comp hu))
+  have hsol : MathlibExt.Analysis.ODE.Caratheodory.IsSolution (matrixOperator (rateMatrix p)) B 0
+      t u (x 0) x := by
+    rw [MathlibExt.Analysis.ODE.Caratheodory.isSolution_iff_integral ht hu]
+    refine ⟨hint, fun s hs ↦ ?_⟩
+    have hsub : uIcc 0 s ⊆ uIcc 0 t := by
+      rw [uIcc_of_le hs.1, uIcc_of_le ht]
+      exact Icc_subset_Icc_right hs.2
+    rw [intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hs.1
+      (hxc.mono (Icc_subset_Icc_right hs.2)) (fun r hr ↦ ?_) (hint.mono_set hsub)]
+    · abel
+    · have := (hv r hr.1.le).mono (Ioi_subset_Ici hr.1.le)
+      rwa [matrixOperator_apply, hBr]
+  have hvoc := MathlibExt.Analysis.ODE.Caratheodory.isSolution_variationOfConstants
+    (A := matrixOperator (rateMatrix p)) (B := B) (x₀ := x 0) ht hu
+  rw [show ![A₁ t, A₂ t, A₃ t] = x t from rfl,
+    MathlibExt.Analysis.ODE.Caratheodory.IsSolution.eqOn ht hu hsol hvoc ⟨ht, le_rfl⟩,
+    MathlibExt.Analysis.ODE.Caratheodory.variationOfConstants]
+  simp only [exp_matrixOperator_apply, sub_zero, hBr]
+  rfl
 
 -- Existence of a solution with continuous input and any initial amounts.
 private theorem exists_isSolution {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0)) (a₁ a₂ a₃ : ℝ) :
@@ -771,22 +788,62 @@ private theorem exists_isSolution {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0)
   have := (hxd t).hasDerivWithinAt (s := Ici 0)
   rwa [matrixOperator_apply, max_eq_left ht] at this
 
--- Uniqueness of solutions with continuous input.
-private theorem IsSolution.eqOn {u A₁ A₂ A₃ B₁ B₂ B₃ : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
+-- Uniqueness: two solutions with the same input and initial amounts differ by a solution of
+-- `D' = M D` from `0`, which is `0`.
+private theorem IsSolution.eqOn {u A₁ A₂ A₃ B₁ B₂ B₃ : ℝ → ℝ}
     (hA : IsSolution p u A₁ A₂ A₃) (hB : IsSolution p u B₁ B₂ B₃) (h₁ : A₁ 0 = B₁ 0)
     (h₂ : A₂ 0 = B₂ 0) (h₃ : A₃ 0 = B₃ 0) {t : ℝ} (ht : 0 ≤ t) :
     A₁ t = B₁ t ∧ A₂ t = B₂ t ∧ A₃ t = B₃ t := by
-  have eA := hA.duhamel hu ht
-  have eB := hB.duhamel hu ht
-  rw [h₁, h₂, h₃] at eA
-  have e : ![A₁ t, A₂ t, A₃ t] = ![B₁ t, B₂ t, B₃ t] := eA.trans eB.symm
-  exact ⟨congrFun e 0, congrFun e 1, congrFun e 2⟩
+  have hvA := (isSolution_iff_vec u A₁ A₂ A₃).1 hA
+  have hvB := (isSolution_iff_vec u B₁ B₂ B₃).1 hB
+  set D : ℝ → Fin 3 → ℝ := fun s ↦ ![A₁ s, A₂ s, A₃ s] - ![B₁ s, B₂ s, B₃ s] with hD
+  have hd : ∀ s, 0 ≤ s →
+      HasDerivWithinAt D (matrixOperator (rateMatrix p) (D s) + 0) (Ici s) s := by
+    intro s hs
+    convert ((hvA s hs).sub (hvB s hs)).mono (Ici_subset_Ici.2 hs) using 1
+    rw [matrixOperator_apply, hD, Matrix.mulVec_sub]
+    abel
+  have hDc : ContinuousOn D (Ici 0) := fun s hs ↦ ((hvA s hs).sub (hvB s hs)).continuousWithinAt
+  have hD0 : D 0 = 0 := by simp [hD, h₁, h₂, h₃]
+  have e := MathlibExt.Analysis.ODE.ForwardLinear.forward_duhamel_eqOn
+    (matrixOperator (rateMatrix p)) (b := fun _ ↦ 0) continuousOn_const 0 hD0 hDc hd ht
+  simp only [map_zero, intervalIntegral.integral_zero, add_zero] at e
+  have e' : ![A₁ t, A₂ t, A₃ t] = ![B₁ t, B₂ t, B₃ t] := sub_eq_zero.1 e
+  exact ⟨congrFun e' 0, congrFun e' 1, congrFun e' 2⟩
 
--- A matrix and a vector with nonnegative entries have a nonnegative product.
-private theorem mulVec_nonneg_of {M : Matrix (Fin 3) (Fin 3) ℝ} {x : Fin 3 → ℝ}
-    (hM : ∀ i j, 0 ≤ M i j) (hx : ∀ k, 0 ≤ x k) (i : Fin 3) : 0 ≤ (M *ᵥ x) i := by
-  simp only [Matrix.mulVec, dotProduct]
-  exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (hM i k) (hx k)
+-- A nonnegative input of a solution is integrable on every `[0, t]`: with `L` the continuous
+-- rest of `A₁'` and `|L| ≤ K` on `[0, t]`, `A₁ + K s` has the nonnegative derivative
+-- `u - L + K`.
+private theorem IsSolution.integrableOn_input {u A₁ A₂ A₃ : ℝ → ℝ}
+    (h : IsSolution p u A₁ A₂ A₃) (hu0 : ∀ t, 0 ≤ t → 0 ≤ u t) {t : ℝ} :
+    IntegrableOn u (Icc 0 t) := by
+  set L : ℝ → ℝ := fun s ↦ p.CL * (A₁ s / p.V₁) + p.Q₂ * (A₁ s / p.V₁ - A₂ s / p.V₂) +
+    p.Q₃ * (A₁ s / p.V₁ - A₃ s / p.V₃) with hL
+  have hc : ∀ {f : ℝ → ℝ}, (∀ s, 0 ≤ s → ContinuousWithinAt f (Ici 0) s) →
+      ContinuousOn f (Icc 0 t) := fun hf s hs ↦ (hf s hs.1).mono Icc_subset_Ici_self
+  have hA₁ := hc fun s hs ↦ (h s hs).1.continuousWithinAt
+  have hA₂ := hc fun s hs ↦ (h s hs).2.1.continuousWithinAt
+  have hA₃ := hc fun s hs ↦ (h s hs).2.2.continuousWithinAt
+  have hLc : ContinuousOn L (Icc 0 t) :=
+    ((hA₁.div_const _).const_smul p.CL |>.add
+      (((hA₁.div_const _).sub (hA₂.div_const _)).const_smul p.Q₂)).add
+      (((hA₁.div_const _).sub (hA₃.div_const _)).const_smul p.Q₃)
+  obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn hLc
+  have hg : IntegrableOn (fun s ↦ u s - L s + K) (Ioc 0 t) := by
+    refine intervalIntegral.integrableOn_deriv_of_nonneg (g := fun s ↦ A₁ s + K * s)
+      (hA₁.add (continuousOn_const.mul continuousOn_id)) (fun s hs ↦ ?_) (fun s hs ↦ ?_)
+    · have h1 := (h s hs.1.le).1.hasDerivAt (Ici_mem_nhds hs.1)
+      convert h1.fun_add ((hasDerivAt_id' s).const_mul K) using 1
+      simp only [hL]
+      ring
+    · have hKs := hK s (Ioo_subset_Icc_self hs)
+      rw [Real.norm_eq_abs] at hKs
+      linarith [hu0 s hs.1.le, le_abs_self (L s)]
+  have hLi : IntegrableOn L (Ioc 0 t) := (hLc.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  have hu : IntegrableOn u (Ioc 0 t) :=
+    ((hg.add hLi).sub (integrableOn_const (C := K) measure_Ioc_lt_top.ne)).congr_fun
+      (fun s _ ↦ by simp only [Pi.add_apply, Pi.sub_apply]; ring) measurableSet_Ioc
+  exact (integrableOn_Icc_iff_integrableOn_Ioc eNorm_ne_top).2 hu
 
 -- The coordinates of an interval integral of coordinatewise nonnegative vectors are nonnegative.
 private theorem intervalIntegral_apply_nonneg {f : ℝ → Fin 3 → ℝ} {t : ℝ} (ht : 0 ≤ t)
@@ -799,9 +856,10 @@ private theorem intervalIntegral_apply_nonneg {f : ℝ → Fin 3 → ℝ} {t : �
   · rw [intervalIntegral.integral_undef hi]
     simp
 
--- Nonnegativity.
+-- Nonnegativity, from the variation-of-constants formula: `exp (t M)` is nonnegative for the
+-- Metzler matrix `M`.
 private theorem IsSolution.nonneg (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂) (hV₃ : 0 < p.V₃)
-    (hQ₂ : 0 ≤ p.Q₂) (hQ₃ : 0 ≤ p.Q₃) {u A₁ A₂ A₃ : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
+    (hQ₂ : 0 ≤ p.Q₂) (hQ₃ : 0 ≤ p.Q₃) {u A₁ A₂ A₃ : ℝ → ℝ}
     (hu0 : ∀ t, 0 ≤ t → 0 ≤ u t) (h : IsSolution p u A₁ A₂ A₃) (h₁ : 0 ≤ A₁ 0)
     (h₂ : 0 ≤ A₂ 0) (h₃ : 0 ≤ A₃ 0) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ A₁ t ∧ 0 ≤ A₂ t ∧ 0 ≤ A₃ t := by
@@ -822,10 +880,10 @@ private theorem IsSolution.nonneg (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂) (hV�
     exact mul_nonneg (hu0 s hs) (by by_cases hk : k = 0 <;> simp [hk])
   have key : ∀ i, 0 ≤ ![A₁ t, A₂ t, A₃ t] i := by
     intro i
-    rw [h.duhamel hu ht, Pi.add_apply]
-    exact add_nonneg (mulVec_nonneg_of (hexp t ht) hx₀ i)
-      (intervalIntegral_apply_nonneg ht (fun s hs k ↦
-        mulVec_nonneg_of (hexp (t - s) (by linarith [hs.2])) (he₀ s hs.1) k) i)
+    rw [h.duhamel ht (h.integrableOn_input hu0), Pi.add_apply]
+    exact add_nonneg (dotProduct_nonneg_of_nonneg (fun j ↦ hexp t ht i j) hx₀)
+      (intervalIntegral_apply_nonneg ht (fun s hs k ↦ dotProduct_nonneg_of_nonneg
+        (fun j ↦ hexp (t - s) (by linarith [hs.2]) k j) (he₀ s hs.1)) i)
   exact ⟨key 0, key 1, key 2⟩
 
 -- Mass balance.
@@ -840,7 +898,7 @@ private theorem IsSolution.massBalance {u A₁ A₂ A₃ : ℝ → ℝ} (h : IsS
 private theorem IsSolution.bolus {A₁ A₂ A₃ : ℝ → ℝ} (h : IsSolution p (fun _ ↦ 0) A₁ A₂ A₃)
     {D : ℝ} (h₁ : A₁ 0 = D) (h₂ : A₂ 0 = 0) (h₃ : A₃ 0 = 0) {t : ℝ} (ht : 0 ≤ t) :
     A₁ t = NormedSpace.exp (t • rateMatrix p) 0 0 * D := by
-  have e := congrFun (h.duhamel continuousOn_const ht) 0
+  have e := congrFun (h.duhamel ht integrableOn_zero) 0
   simp only [zero_smul, Matrix.mulVec_zero, intervalIntegral.integral_zero, add_zero, h₁, h₂, h₃]
     at e
   simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using e
@@ -921,26 +979,6 @@ private theorem effectConc_zero_eq_integral (ke0 : ℝ) (Cp : ℝ → ℝ) (t : 
   refine intervalIntegral.integral_congr fun s _ ↦ ?_
   ring
 
--- A solution of `D' = -k D` within `t ≥ 0` with `D(0) = 0` vanishes for `t ≥ 0`.
-private theorem eq_zero_of_hasDerivWithinAt {k : ℝ} {D : ℝ → ℝ}
-    (hD : ∀ t, 0 ≤ t → HasDerivWithinAt D (-k * D t) (Ici 0) t) (h0 : D 0 = 0) {t : ℝ}
-    (ht : 0 ≤ t) : D t = 0 := by
-  set g : ℝ → ℝ := fun s ↦ exp (k * s) * D s with hgdef
-  have hg : ∀ s ∈ Ico (0 : ℝ) t, HasDerivWithinAt g 0 (Ici s) s := by
-    intro s hs
-    have h1 := (hD s hs.1).mono (Ici_subset_Ici.2 hs.1)
-    have h2 : HasDerivWithinAt (fun s ↦ exp (k * s)) (exp (k * s) * (k * 1)) (Ici s) s :=
-      (((hasDerivAt_id s).const_mul k).exp).hasDerivWithinAt
-    convert h2.mul h1 using 1
-    ring
-  have hDc : ContinuousOn D (Ici 0) := fun s hs ↦ (hD s hs).continuousWithinAt
-  have hgc : ContinuousOn g (Icc 0 t) :=
-    ((Continuous.continuousOn (by fun_prop)).mul hDc).mono Icc_subset_Ici_self
-  have h := constant_of_has_deriv_right_zero hgc hg t ⟨ht, le_rfl⟩
-  simp only [g, h0, mul_zero] at h
-  exact (mul_eq_zero.1 h).resolve_left (exp_pos _).ne'
-
-
 end Solutions
 
 /-! ### Target-controlled infusion and the equilibration half-time -/
@@ -985,12 +1023,12 @@ private theorem continuousOn_tciRate {c c' : ℝ → ℝ}
 
 -- Every solution with input `tciRate` from `(V₁ c(0), a₂, a₃)` has plasma concentration `c`.
 private theorem tci_follows (hV₁ : p.V₁ ≠ 0) {c c' : ℝ → ℝ}
-    (hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t) (hc' : ContinuousOn c' (Ici 0))
-    {a₂ a₃ : ℝ} {A₁ A₂ A₃ : ℝ → ℝ} (h : IsSolution p (tciRate p c c' a₂ a₃) A₁ A₂ A₃)
+    (hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t) {a₂ a₃ : ℝ} {A₁ A₂ A₃ : ℝ → ℝ}
+    (h : IsSolution p (tciRate p c c' a₂ a₃) A₁ A₂ A₃)
     (h₁ : A₁ 0 = p.V₁ * c 0) (h₂ : A₂ 0 = a₂) (h₃ : A₃ 0 = a₃) {t : ℝ} (ht : 0 ≤ t) :
     A₁ t / p.V₁ = c t := by
-  have e := (h.eqOn (continuousOn_tciRate hc hc' a₂ a₃) (tci_isSolution hV₁ hc a₂ a₃) h₁
-    (by simp [h₂, relaxation]) (by simp [h₃, relaxation]) ht).1
+  have e := (h.eqOn (tci_isSolution hV₁ hc a₂ a₃) h₁ (by simp [h₂, relaxation])
+    (by simp [h₃, relaxation]) ht).1
   rw [e]
   field_simp
 
@@ -1018,7 +1056,13 @@ private theorem tci_unique (hV₁ : p.V₁ ≠ 0) (hV₂ : p.V₂ ≠ 0) (hV₃ 
       rw [hB r hr]
       field_simp
       ring
-    have := eq_zero_of_hasDerivWithinAt hD (by simp [hB0, relaxation]) hs
+    have hDc : ContinuousOn (fun r ↦ B r - relaxation (Q / V) (fun r ↦ Q * c r) a r) (Ici 0) :=
+      fun r hr ↦ (hD r hr).continuousWithinAt
+    have := MathlibExt.Analysis.ODE.ForwardLinear.forward_duhamel_eqOn
+      ((-(Q / V)) • ContinuousLinearMap.id ℝ ℝ) (b := fun _ ↦ (0 : ℝ)) continuousOn_const 0
+      (by simp [hB0, relaxation]) hDc
+      (fun r hr ↦ by simpa using (hD r hr).mono (Ici_subset_Ici.2 hr)) hs
+    simp only [map_zero, intervalIntegral.integral_zero, add_zero] at this
     linarith
   have e₂ := hper p.Q₂ p.V₂ a₂ B₂ hV₂ h₂ (fun s hs ↦ (h s hs).2.1) t ht
   have e₃ := hper p.Q₃ p.V₃ a₃ B₃ hV₃ h₃ (fun s hs ↦ (h s hs).2.2) t ht
@@ -1033,19 +1077,19 @@ private theorem tci_unique (hV₁ : p.V₁ ≠ 0) (hV₂ : p.V₂ ≠ 0) (hV₃ 
 -- The effect-site concentration for a constant plasma concentration.
 private theorem effectConc_const {ke0 : ℝ} (hk : ke0 ≠ 0) (c Ce0 t : ℝ) :
     effectConc ke0 Ce0 (fun _ ↦ c) t = c + (Ce0 - c) * exp (-ke0 * t) := by
-  have e : effectConc ke0 Ce0 (fun _ ↦ c) t =
-      MathlibExt.Biology.Biophysics.CompartmentKinetics.amount ke0 (ke0 * c) Ce0 t := rfl
-  rw [e, MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_eq_of_ne_zero hk,
-    mul_div_cancel_left₀ c hk]
+  have e : effectConc ke0 Ce0 (fun _ ↦ c) t = amount ke0 (ke0 * c) Ce0 t := rfl
+  rw [e, amount_eq_of_ne_zero hk, mul_div_cancel_left₀ c hk]
 
--- Its gap to the plasma concentration halves over `log 2 / k_e0`.
+-- Its gap to the plasma concentration is the bolus amount `amount k_e0 0 (c - C_e0)`, so it
+-- halves over `log 2 / k_e0` by `amount_bolus_add_halfLife`.
 private theorem effectConc_const_halving {ke0 : ℝ} (hk : ke0 ≠ 0) (c Ce0 t : ℝ) :
     c - effectConc ke0 Ce0 (fun _ ↦ c) (t + Real.log 2 / ke0) =
       (c - effectConc ke0 Ce0 (fun _ ↦ c) t) / 2 := by
-  rw [effectConc_const hk, effectConc_const hk,
-    show -ke0 * (t + Real.log 2 / ke0) = -ke0 * t - Real.log 2 by field_simp; ring,
-    exp_sub, exp_log two_pos]
-  ring
+  have e : ∀ s, c - effectConc ke0 Ce0 (fun _ ↦ c) s = amount ke0 0 (c - Ce0) s := fun s ↦ by
+    rw [effectConc_const hk, amount_bolus]
+    ring
+  rw [e, e, ← amount_bolus_add_halfLife hk]
+  rfl
 
 -- A longer half-time gives a lower effect-site concentration after a step from `0`.
 private theorem effectConc_lt_of_halfTime_lt {τ τ' c t : ℝ} (hτ : 0 < τ) (hττ' : τ < τ')
@@ -1074,12 +1118,12 @@ derivatives are taken within `t ≥ 0`. Then:
 1. `(A₁, A₂, A₃)` solves the amount equations exactly when `A = ![A₁, A₂, A₃]` solves
     `A' = M A + u e₁` at every `t ≥ 0`; the off-diagonal entries of `M` are nonnegative and its
     columns sum to `-CL / V₁`, `0` and `0`. For every input `u` continuous on `t ≥ 0` and all
-    initial amounts there is a solution, and two solutions with the same input `u` continuous on
-    `t ≥ 0` and the same initial amounts agree for `t ≥ 0`. Every solution has
-    `(A₁ + A₂ + A₃)' = u - CL C₁` at every `t ≥ 0`. If `u` is continuous and nonnegative on
-    `t ≥ 0` and the initial amounts are nonnegative, then `A₁, A₂, A₃ ≥ 0` for `t ≥ 0`, and for
-    `C_e0 ≥ 0` also `C_e ≥ 0` there and, for `EC50 > 0`, `γ > 0` and `Emax ≥ 0`, the drug effect
-    `response E0 Emax EC50 γ (C_e t)` lies between `E0` and `E0 + Emax`.
+    initial amounts there is a solution, and two solutions with the same input and the same
+    initial amounts agree for `t ≥ 0`. Every solution has `(A₁ + A₂ + A₃)' = u - CL C₁` at every
+    `t ≥ 0`. If `u` is nonnegative on `t ≥ 0` and the initial amounts are nonnegative, then
+    `A₁, A₂, A₃ ≥ 0` for `t ≥ 0`, and for `C_e0 ≥ 0` also `C_e ≥ 0` there and, for `EC50 > 0`,
+    `γ > 0` and `Emax ≥ 0`, the drug effect `response E0 Emax EC50 γ (C_e t)` lies between `E0`
+    and `E0 + Emax`.
 2. For every solution and every `C_e0`, `C_e` starts at `C_e0` and solves
     `C_e' = k_e0 (C_p - C_e)` at every `t ≥ 0`, and every function that starts at `C_e0` and
     solves this equation at every `t ≥ 0` equals `C_e` for `t ≥ 0`. For every function `C_p`
@@ -1124,12 +1168,12 @@ the infusion rates achieving a target concentration in plasma or at the effect s
 (subsection "PD Modelling") and for the plasma–effect-site equilibration half-times of propofol
 (subsection "Cardiovascular System"): `2.5` minutes for the hypnotic effect, and `5` minutes in
 young and up to `10` minutes in elderly patients for the haemodynamic effect. The source gives
-the model, these half-times and target-controlled infusion in words; the mathematics of the five
-items is not in it and follows from the model. -/
+the model as a diagram (Fig. 2), and these half-times and target-controlled infusion in words;
+the mathematics of the five items is not in it and follows from the model. -/
 theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂)
     (hV₃ : 0 < p.V₃) (hQ₂ : 0 < p.Q₂) (hQ₃ : 0 < p.Q₃) (hCL : 0 < p.CL) {ke0 : ℝ}
     (hke0 : 0 < ke0) :
-    -- 1. linearity, coupling, well-posedness, mass balance and nonnegativity
+    -- 1. linearity, coupling, existence and uniqueness, mass balance and nonnegativity
     (∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ ↔ ∀ t, 0 ≤ t →
       HasDerivWithinAt (fun s ↦ ![A₁ s, A₂ s, A₃ s])
         (rateMatrix p *ᵥ ![A₁ t, A₂ t, A₃ t] + u t • Pi.single 0 1) (Ici 0) t) ∧
@@ -1138,12 +1182,12 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
       ∑ i, rateMatrix p i 2 = 0) ∧
     (∀ u : ℝ → ℝ, ContinuousOn u (Ici 0) → ∀ a₁ a₂ a₃ : ℝ, ∃ A₁ A₂ A₃ : ℝ → ℝ,
       IsSolution p u A₁ A₂ A₃ ∧ A₁ 0 = a₁ ∧ A₂ 0 = a₂ ∧ A₃ 0 = a₃) ∧
-    (∀ u A₁ A₂ A₃ B₁ B₂ B₃ : ℝ → ℝ, ContinuousOn u (Ici 0) → IsSolution p u A₁ A₂ A₃ →
+    (∀ u A₁ A₂ A₃ B₁ B₂ B₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ →
       IsSolution p u B₁ B₂ B₃ → A₁ 0 = B₁ 0 → A₂ 0 = B₂ 0 → A₃ 0 = B₃ 0 →
       ∀ t, 0 ≤ t → A₁ t = B₁ t ∧ A₂ t = B₂ t ∧ A₃ t = B₃ t) ∧
     (∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → ∀ t, 0 ≤ t →
       HasDerivWithinAt (fun s ↦ A₁ s + A₂ s + A₃ s) (u t - p.CL * (A₁ t / p.V₁)) (Ici 0) t) ∧
-    (∀ u A₁ A₂ A₃ : ℝ → ℝ, ContinuousOn u (Ici 0) → (∀ t, 0 ≤ t → 0 ≤ u t) →
+    (∀ u A₁ A₂ A₃ : ℝ → ℝ, (∀ t, 0 ≤ t → 0 ≤ u t) →
       IsSolution p u A₁ A₂ A₃ → 0 ≤ A₁ 0 → 0 ≤ A₂ 0 → 0 ≤ A₃ 0 → ∀ t, 0 ≤ t →
       (0 ≤ A₁ t ∧ 0 ≤ A₂ t ∧ 0 ≤ A₃ t) ∧
       ∀ Ce0 : ℝ, 0 ≤ Ce0 → 0 ≤ effectConc ke0 Ce0 (fun s ↦ A₁ s / p.V₁) t ∧
@@ -1226,7 +1270,7 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
     hw3, hwsum, hne, heq, hexp⟩ := spectral_bolus hV₁ hV₂ hV₃ hQ₂ hQ₃ hCL
   refine ⟨isSolution_iff_vec, rateMatrix_offDiag_nonneg hV₁ hV₂ hV₃ hQ₂.le hQ₃.le,
     rateMatrix_colSum, fun u hu a₁ a₂ a₃ ↦ exists_isSolution hu a₁ a₂ a₃,
-    fun u A₁ A₂ A₃ B₁ B₂ B₃ hu hA hB h₁ h₂ h₃ t ht ↦ hA.eqOn hu hB h₁ h₂ h₃ ht,
+    fun u A₁ A₂ A₃ B₁ B₂ B₃ hA hB h₁ h₂ h₃ t ht ↦ hA.eqOn hB h₁ h₂ h₃ ht,
     fun u A₁ A₂ A₃ h t ht ↦ h.massBalance ht, ?_, ?_, effectConc_zero_eq_integral ke0,
     ⟨lam₁, lam₂, lam₃, w₁, w₂, w₃, h3, h32, h21, hchar, hspec, hi1, hi2, hi3, hi4, hw1, hw2, hw3,
       hwsum, hne, heq, fun D A₁ A₂ A₃ h h₁ h₂ h₃ t ht ↦ ?_⟩,
@@ -1235,8 +1279,8 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
     fun c t hc ht ↦ ⟨effectConc_lt_of_halfTime_lt (by norm_num) (by norm_num) hc ht,
       effectConc_lt_of_halfTime_lt (by norm_num) (by norm_num) hc ht⟩, ?_, ?_⟩
   · -- nonnegativity of the amounts, the effect site and the effect
-    intro u A₁ A₂ A₃ hu hu0 h h₁ h₂ h₃ t ht
-    have hA := fun s (hs : 0 ≤ s) ↦ h.nonneg hV₁ hV₂ hV₃ hQ₂.le hQ₃.le hu hu0 h₁ h₂ h₃ hs
+    intro u A₁ A₂ A₃ hu0 h h₁ h₂ h₃ t ht
+    have hA := fun s (hs : 0 ≤ s) ↦ h.nonneg hV₁ hV₂ hV₃ hQ₂.le hQ₃.le hu0 h₁ h₂ h₃ hs
     refine ⟨hA t ht, fun Ce0 hCe0 ↦ ?_⟩
     have hnn := effectConc_nonneg hke0 hCe0 ht fun s hs ↦ div_nonneg (hA s hs.1).1 hV₁.le
     exact ⟨hnn, fun E0 Emax EC50 γ hK hγ hE ↦ response_bounds hK hγ hE _ hnn⟩
@@ -1258,10 +1302,10 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
         (∀ t, 0 ≤ t → A₁ t / p.V₁ = c t) → ∀ t, 0 ≤ t → u t = tciRate p c c' a₂ a₃ t :=
       fun u A₁ A₂ A₃ h h₂ h₃ hB t ht ↦ tci_unique hV₁.ne' hV₂.ne' hV₃.ne' hc h h₂ h₃ hB ht
     refine ⟨continuousOn_tciRate hc hc' a₂ a₃, ⟨_, _, _, hsol, rfl, h0₂, h0₃⟩,
-      fun A₁ A₂ A₃ h h₁ h₂ h₃ t ht ↦ tci_follows hV₁.ne' hc hc' h h₁ h₂ h₃ ht, huniq,
+      fun A₁ A₂ A₃ h h₁ h₂ h₃ t ht ↦ tci_follows hV₁.ne' hc h h₁ h₂ h₃ ht, huniq,
       ⟨fun ⟨u, A₁, A₂, A₃, _, hu0, h, h₂, h₃, hB⟩ t ht ↦ ?_, fun hnn ↦ ⟨_, _, _, _,
         continuousOn_tciRate hc hc' a₂ a₃, hnn, hsol, h0₂, h0₃,
-        fun t ht ↦ tci_follows hV₁.ne' hc hc' hsol rfl h0₂ h0₃ ht⟩⟩⟩
+        fun t ht ↦ tci_follows hV₁.ne' hc hsol rfl h0₂ h0₃ ht⟩⟩⟩
     rw [← huniq u A₁ A₂ A₃ h h₂ h₃ hB t ht]
     exact hu0 t ht
   · -- target-controlled infusion for an effect-site target
@@ -1283,7 +1327,7 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
       have hlag : ∀ s, 0 ≤ s → HasDerivWithinAt e (ke0 * (A₁ s / p.V₁ - e s)) (Ici 0) s := by
         intro s hs
         convert he s hs using 1
-        rw [tci_follows hV₁.ne' hc hc' h h₁ h₂ h₃ hs, hcdef]
+        rw [tci_follows hV₁.ne' hc h h₁ h₂ h₃ hs, hcdef]
         field_simp
         ring
       exact (eq_effectConc_of_hasDerivWithinAt (hcont h) hlag ht).symm
