@@ -25,7 +25,8 @@ A population of `d` allele types, with `X_i(t) ≥ 0` the scaled size of type `i
 
 `𝓛 = ½ ∑ᵢ xᵢ ∂²/∂xᵢ² + α ∑ᵢ xᵢ ∂/∂xᵢ + ∑ᵢ ∑ⱼ γⱼᵢ xⱼ ∂/∂xᵢ`
 
-(Burden and Griffiths 2023, Section 2, Eq. (3)): each type branches as a Feller diffusion with
+(Burden and Griffiths 2023, Section 2, Eq. (3); equations, sections and results are numbered as in
+arXiv:2107.13197v3 throughout): each type branches as a Feller diffusion with
 Malthusian growth parameter `α ∈ ℝ`, and mass of type `j` mutates to type `i ≠ j` at rate `γⱼᵢ`,
 for a mutation rate matrix `γ` (nonnegative off-diagonal entries, rows summing to `0`). The source
 obtains it as the diffusion limit of a Bienaymé–Galton–Watson process started from `Y(0)`
@@ -34,7 +35,10 @@ type `i` has type `j` with probability `r_{ij}`: with `t = σ² τ / Y(0)` and
 `X(t) = Y(⌊τ⌋) / Y(0)`, it lets `Y(0) → ∞`, `λ → 1` and `r_{ij} → δᵢⱼ` with
 `α = Y(0) log λ / σ²` and `γᵢⱼ = Y(0) (r_{ij} - δᵢⱼ) / σ²` fixed (its Eqs. (1) and (2)). For small
 mutation rates it writes `γᵢⱼ = ½ θ (Pᵢⱼ - δᵢⱼ)` for a stochastic matrix `P` and an overall
-mutation rate `θ` (its Eq. (27), `mutationRateMatrix`).
+mutation rate `θ` (its Eq. (27), `mutationRateMatrix`). With `r_{ij} = u Pᵢⱼ` for `i ≠ j`, Eqs. (2)
+and (27) give `θ = 2 Y(0) u / σ²`: for `Y(0) = 2N` gene copies and `σ² = 1` this is `θ = 4Nu`, time
+is measured in units of `2N` generations, and a lineage of type `i` mutates at rate
+`½ θ (1 - Pᵢᵢ)`, which is `θ / 2` when `Pᵢᵢ = 0`, as in the conventions of the Biology library.
 
 The source characterises the laws of `X(t)` through the backward equation
 `d/dt E[f(X(t))] = E[(𝓛 f)(X(t))]` (its Eq. (4)), which it applies to the exponentials
@@ -78,15 +82,17 @@ namespace Domains.Biology.PopulationGenetics.Diffusion.MultitypeBranching
 variable {d : ℕ}
 
 /-- The mutation rate matrix `γ = ½ θ (P - 1)` of an overall mutation rate `θ` and a matrix `P`,
-`γᵢⱼ = ½ θ (Pᵢⱼ - δᵢⱼ)` (Burden and Griffiths 2023, Eq. (27)). For `θ ≥ 0` and a stochastic
-matrix `P` it is a rate matrix: its off-diagonal entries are nonnegative and its rows sum to `0`.
-The definition accepts any real `θ` and any square matrix `P`. -/
+`γᵢⱼ = ½ θ (Pᵢⱼ - δᵢⱼ)` (Burden and Griffiths 2023, Eq. (27), numbered as in arXiv:2107.13197v3).
+For `θ ≥ 0` and a stochastic matrix `P` it is a rate matrix: its off-diagonal entries are
+nonnegative and its rows sum to `0`, so that a lineage of type `i` mutates at total rate
+`½ θ (1 - Pᵢᵢ)`. The definition accepts any real `θ` and any square matrix `P`. -/
 noncomputable def mutationRateMatrix (θ : ℝ) (P : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (θ / 2) • (P - 1)
 
 /-- The generator of the neutral multitype branching diffusion with Malthusian growth parameter
-`α` and mutation rate matrix `γ` (Burden and Griffiths 2023, Eq. (3)):
+`α` and mutation rate matrix `γ` (Burden and Griffiths 2023, Eq. (3), numbered as in
+arXiv:2107.13197v3):
 
 `(𝓛 f)(x) = ½ ∑ᵢ xᵢ ∂²f/∂xᵢ²(x) + α ∑ᵢ xᵢ ∂f/∂xᵢ(x) + ∑ᵢ ∑ⱼ γⱼᵢ xⱼ ∂f/∂xᵢ(x)`.
 
@@ -102,8 +108,8 @@ noncomputable def generator (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (f : (F
     ∑ i, ∑ j, γ j i * x j * deriv (fun s => f (Function.update x i s)) (x i)
 
 /-- The exponential test function `x ↦ e^{-φ·x}`, where `φ·x = ∑ᵢ φᵢ xᵢ`: its integral against
-the law of `X(t)` is the Laplace transform of `X(t)` at `φ` (Burden and Griffiths 2023,
-Eq. (5)). -/
+the law of `X(t)` is the Laplace transform of `X(t)` at `φ` (Burden and Griffiths 2023, Eq. (5),
+numbered as in arXiv:2107.13197v3). -/
 noncomputable def laplaceTest (φ x : Fin d → ℝ) : ℝ :=
   Real.exp (-(φ ⬝ᵥ x))
 
@@ -169,8 +175,9 @@ theorem generator_laplaceTest (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (φ x
   ring_nf
 
 /-- The laws of the neutral multitype branching diffusion with Malthusian growth parameter `α`
-and mutation rate matrix `γ`, started at `x₀` (Burden and Griffiths 2023, Section 2): `μ t` is the
-law of `X(t)` for `t ≥ 0`. The structure asks that
+and mutation rate matrix `γ`, started at `x₀` (Burden and Griffiths 2023, Section 2; sections and
+equations numbered as in arXiv:2107.13197v3): `μ t` is the law of `X(t)` for `t ≥ 0`. The structure
+asks that
 
 * `μ t` be a probability measure on `ℝ^d` carried by `ℝ_+^d`, for every `t ≥ 0`;
 * `μ 0` be the point mass at `x₀`;
