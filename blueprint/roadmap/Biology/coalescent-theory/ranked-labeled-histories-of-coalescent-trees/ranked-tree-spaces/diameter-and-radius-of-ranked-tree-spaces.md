@@ -19,6 +19,7 @@ $$\frac{(n-1)(n-2)}{2} + (m - n + 1)(n - 1).$$
 ## Depends on
 
 - [Cluster property of ranked tree spaces](cluster-property-of-ranked-tree-spaces.md)
+- [RNNI graph of ranked phylogenetic trees](../../../phylogenetics/ranked-nearest-neighbour-interchange/rnni-graph-of-ranked-phylogenetic-trees.md)
 
 ## Expansion
 
