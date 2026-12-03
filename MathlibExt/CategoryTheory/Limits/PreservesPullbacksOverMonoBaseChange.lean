@@ -1,20 +1,19 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
--- Author: @toskua
--- Ported to ATLAS; imports and explicit mapped-cone proofs adapted for Lean/Mathlib 4.36.
+
 /-
-Adapted from
-`SyntheticGeometry/CategoryTheory/Limits/PreservesPullbacksOverMonoBaseChange.lean`
-(Apache License 2.0).
--/
-/-
-The mapped-cone universal-property argument is adapted from
+Portions of this file are adapted from:
+
 `Mathlib/CategoryTheory/Limits/Shapes/Pullback/Mono.lean` (Mathlib):
 Copyright (c) 2018 Kim Morrison. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Bhavik Mehta, Andrew Yang
+The mapped-cone universal-property argument.
 -/
 
 module
