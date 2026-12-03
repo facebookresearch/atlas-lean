@@ -113,6 +113,15 @@ def intervalMappingConeHomologyIso (F : ι ⥤ CochainComplex C ℤ)
     (F.mapComposableArrows 1 ⋙ HomotopyCategory.composableArrowsFunctor C)
     (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n) ≪≫ e
 
+private theorem intervalMappingConeHomologyIso_hom_app
+    (F : ι ⥤ CochainComplex C ℤ)
+    (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f))
+    (n : ℤ) (T : ComposableArrows ι 1) :
+    (intervalMappingConeHomologyIso F hF n).hom.app T =
+      (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.app
+          ((diagramConeFunctor F).obj T) ≫
+        HomologicalComplex.homologyMap ((intervalMappingConeDesc F).app T) n := rfl
+
 private def mappedIntervalConeIso (F : ι ⥤ CochainComplex C ℤ)
     {i j : ι} (f : i ⟶ j) :
     (diagramConeFunctor F).obj (mk₁ f) ≅ CochainComplex.mappingCone (F.map f) :=
@@ -131,28 +140,48 @@ private theorem canonicalDiagram_delta_transport (F : ι ⥤ CochainComplex C �
         (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g))) n n' hn := by
   let S := HomotopyCategory.spectralObjectMappingCone C
   let H0 := HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0
-  have hδ : (S.precomp F).δ f g = S.ω₁.map (F.mapComposableArrowsObjMk₁Iso g).hom ≫
-      S.δ'.app ((F.mapComposableArrows 2).obj (mk₂ f g)) ≫
-        (S.ω₁.map (F.mapComposableArrowsObjMk₁Iso f).inv)⟦(1 : ℤ)⟧' := rfl
-  have hmid : S.δ'.app ((F.mapComposableArrows 2).obj (mk₂ f g)) =
+  let eg := S.ω₁.mapIso (F.mapComposableArrowsObjMk₁Iso g)
+  let ef := S.ω₁.mapIso (F.mapComposableArrowsObjMk₁Iso f)
+  let b : S.ω₁.obj (mk₁ (F.map g)) ⟶ (S.ω₁.obj (mk₁ (F.map f)))⟦(1 : ℤ)⟧ :=
+    S.δ'.app ((F.mapComposableArrows 2).obj (mk₂ f g))
+  have hDegree : (1 : ℤ) + n = n' := by simpa only [add_comm] using hn
+  have hδ : (S.precomp F).δ f g = eg.hom ≫ b ≫ ef.inv⟦(1 : ℤ)⟧' := rfl
+  have hmid : b =
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g))).mor₃ := by
-    dsimp only [S, HomotopyCategory.spectralObjectMappingCone, Functor.mapComposableArrows,
+    dsimp only [b, S, HomotopyCategory.spectralObjectMappingCone, Functor.mapComposableArrows,
       ComposableArrows.mk₂, ComposableArrows.map', ComposableArrows.Precomp.map]
     rfl
-  change (H0.shift n).map
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (mappedIntervalConeIso F g).inv) ≫
-    ((S.precomp F).mapHomologicalFunctor H0).δ f g n n' hn ≫
-      (H0.shift n').map
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (mappedIntervalConeIso F f).hom) = _
+  change (H0.shift n).map eg.inv ≫
+      ((S.precomp F).mapHomologicalFunctor H0).δ f g n n' hn ≫
+        (H0.shift n').map ef.hom = _
   rw [Triangulated.SpectralObject.mapHomologicalFunctor_δ
     (X := S.precomp F) (F := H0) f g n n' hn]
-  dsimp only [Functor.homologySequenceδ, Triangulated.SpectralObject.triangle]
-  rw [hδ, hmid, H0.shiftMap_comp', H0.shiftMap_comp]
-  simp only [mappedIntervalConeIso, S, HomotopyCategory.spectralObjectMappingCone,
-    Functor.comp_map, Functor.mapIso_hom, Functor.mapIso_inv, Category.assoc,
-    ← Functor.map_comp_assoc,
-    Iso.inv_hom_id, Functor.map_id, Category.id_comp, Category.comp_id]
+  change (H0.shift n).map eg.inv ≫ H0.shiftMap ((S.precomp F).δ f g) n n' hDegree ≫
+    (H0.shift n').map ef.hom = H0.homologySequenceδ
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g))) n n' hn
+  have hs : H0.shiftMap ((S.precomp F).δ f g) n n' hDegree =
+      (H0.shift n).map eg.hom ≫
+        (H0.shiftMap b n n' hDegree ≫ (H0.shift n').map ef.inv) := by
+    calc
+      _ = H0.shiftMap (eg.hom ≫ b ≫ ef.inv⟦(1 : ℤ)⟧') n n' hDegree :=
+        congrArg (fun t => H0.shiftMap t n n' hDegree) hδ
+      _ = (H0.shift n).map eg.hom ≫
+          H0.shiftMap (b ≫ ef.inv⟦(1 : ℤ)⟧') n n' hDegree :=
+        H0.shiftMap_comp' eg.hom (b ≫ ef.inv⟦(1 : ℤ)⟧') n n' hDegree
+      _ = _ := congrArg (fun t => (H0.shift n).map eg.hom ≫ t)
+        (H0.shiftMap_comp b ef.inv n n' hDegree)
+  have hb : H0.shiftMap b n n' hDegree = H0.homologySequenceδ
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g))) n n' hn := by
+    change H0.shiftMap b n n' hDegree = H0.shiftMap
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g))).mor₃ n n' hDegree
+    exact congrArg (fun t => H0.shiftMap t n n' hDegree) hmid
+  rw [hs]
+  simpa only [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id,
+    Functor.map_id, Category.id_comp, ← Functor.map_comp, Category.comp_id] using hb
 
 private theorem intervalMappingConeDesc_transport (F : ι ⥤ CochainComplex C ℤ)
     {i j : ι} (f : i ⟶ j) :
@@ -194,11 +223,34 @@ private theorem intervalMappingConeHomologyIso_transport (F : ι ⥤ CochainComp
           (CochainComplex.mappingCone (F.map f)) ≫
         HomologicalComplex.homologyMap (coneCokernelDesc (F.map f)) n := by
   let e := mappedIntervalConeIso F f
-  have h := (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.naturality e.inv
-  dsimp only [intervalMappingConeHomologyIso, Functor.isoWhiskerLeft]
-  simp only [NatTrans.comp_app, Iso.app_hom, asIso_hom,
-    Category.assoc, ← h, ← HomologicalComplex.homologyMap_comp_assoc,
-    intervalMappingConeDesc_transport]
+  let Hn := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n
+  let a := (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).hom
+  have hNat : ((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).shift n).map
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map e.inv) ≫
+        a.app ((diagramConeFunctor F).obj (mk₁ f)) =
+      a.app (CochainComplex.mappingCone (F.map f)) ≫ Hn.map e.inv :=
+    a.naturality e.inv
+  rw [intervalMappingConeHomologyIso_hom_app]
+  have hComp : Hn.map e.inv ≫ HomologicalComplex.homologyMap
+      ((intervalMappingConeDesc F).app (mk₁ f)) n =
+    HomologicalComplex.homologyMap (e.inv ≫ (intervalMappingConeDesc F).app (mk₁ f)) n :=
+    (HomologicalComplex.homologyMap_comp e.inv ((intervalMappingConeDesc F).app (mk₁ f)) n).symm
+  calc
+    _ = (((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).shift n).map
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map e.inv) ≫
+        a.app ((diagramConeFunctor F).obj (mk₁ f))) ≫
+          HomologicalComplex.homologyMap ((intervalMappingConeDesc F).app (mk₁ f)) n :=
+      (Category.assoc _ _ _).symm
+    _ = (a.app (CochainComplex.mappingCone (F.map f)) ≫ Hn.map e.inv) ≫
+        HomologicalComplex.homologyMap ((intervalMappingConeDesc F).app (mk₁ f)) n :=
+      congrArg (fun t => t ≫ HomologicalComplex.homologyMap
+        ((intervalMappingConeDesc F).app (mk₁ f)) n) hNat
+    _ = a.app (CochainComplex.mappingCone (F.map f)) ≫
+        HomologicalComplex.homologyMap (e.inv ≫ (intervalMappingConeDesc F).app (mk₁ f)) n :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun t => a.app (CochainComplex.mappingCone (F.map f)) ≫ t) hComp)
+    _ = _ := congrArg (fun t => a.app (CochainComplex.mappingCone (F.map f)) ≫
+      HomologicalComplex.homologyMap t n) (intervalMappingConeDesc_transport F f)
 
 private theorem rawHomotopyBoundary_quotientComparison {K L M : CochainComplex C ℤ}
     (f : K ⟶ L) (g : L ⟶ M) (h : K ⟶ M) (w : f ≫ g = h) [Mono g]
@@ -268,9 +320,15 @@ private theorem intervalMappingConeHomologyIso_delta (F : ι ⥤ CochainComplex 
         (H0.shift n').map ef.hom) ≫
       ((H0.shift n').map ef.inv ≫
         (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)) := by
-    simpa only [Category.assoc] using
-      congrArg (fun q => (H0.shift n).map eg.inv ≫
-        (canonicalDiagramSpectralObject F).δ f g n n' hn ≫ q) hCancel.symm
+    let a := (H0.shift n).map eg.inv
+    let b := (canonicalDiagramSpectralObject F).δ f g n n' hn
+    let c := (H0.shift n').map ef.hom
+    let d := (H0.shift n').map ef.inv
+    let e := (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)
+    have hAssoc : (a ≫ b ≫ c) ≫ (d ≫ e) = a ≫ b ≫ c ≫ d ≫ e :=
+      (Category.assoc a (b ≫ c) (d ≫ e)).trans
+        (congrArg (fun t => a ≫ t) (Category.assoc b c (d ≫ e)))
+    exact (congrArg (fun t => a ≫ b ≫ t) hCancel.symm).trans hAssoc.symm
   have hMiddle : ((H0.shift n).map eg.inv ≫
       (canonicalDiagramSpectralObject F).δ f g n n' hn ≫ (H0.shift n').map ef.hom) ≫
         ((H0.shift n').map ef.inv ≫
