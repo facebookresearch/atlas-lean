@@ -518,4 +518,30 @@ example : (((ProdIdempotent.fComponentEmbeddingSndNatIso (R := ℤ) (S := ℤ)).
   change (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4)
   decide
 
+
+/-! The component functors' additive instances act on the sum of the nonidentity
+coefficient map and the identity. The resulting coordinates are zero and one. -/
+
+example : ProdIdempotent.eComponentFunctor.map (coefficientHom + 𝟙 M) =
+    ProdIdempotent.eComponentFunctor.map coefficientHom +
+      ProdIdempotent.eComponentFunctor.map (𝟙 M) :=
+  (ProdIdempotent.eComponentFunctor (R := ℤ) (S := ℤ)).map_add
+
+example : ProdIdempotent.fComponentFunctor.map (coefficientHom + 𝟙 M) =
+    ProdIdempotent.fComponentFunctor.map coefficientHom +
+      ProdIdempotent.fComponentFunctor.map (𝟙 M) :=
+  (ProdIdempotent.fComponentFunctor (R := ℤ) (S := ℤ)).map_add
+
+example : ((ProdIdempotent.eComponentFunctor.map (coefficientHom + 𝟙 M)).hom
+    firstClass : M).1 = (0 : ZMod 4) := by
+  rw [(ProdIdempotent.eComponentFunctor (R := ℤ) (S := ℤ)).map_add]
+  change (3 : ℤ) • (1 : ZMod 4) + (1 : ZMod 4) = (0 : ZMod 4)
+  decide
+
+example : ((ProdIdempotent.fComponentFunctor.map (coefficientHom + 𝟙 M)).hom
+    secondClass : M).2 = (1 : ZMod 4) := by
+  rw [(ProdIdempotent.fComponentFunctor (R := ℤ) (S := ℤ)).map_add]
+  change (2 : ℤ) • (3 : ZMod 4) + (3 : ZMod 4) = (1 : ZMod 4)
+  decide
+
 end MathlibExtTest.ModuleCat.ProductDecomposition
