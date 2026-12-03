@@ -158,11 +158,15 @@ example :
     prodContinuousMulEquiv (ι := Fin 2) (R := ℝ) (S := ℝ)
       ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).symm (realUpper, realLower)) =
       (realUpper, realLower) := by
-  have h := congrArg
-    (fun e : GL (Fin 2) (ℝ × ℝ) ≃* GL (Fin 2) ℝ × GL (Fin 2) ℝ =>
-      e ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).symm (realUpper, realLower)))
-    (toMulEquiv_prodContinuousMulEquiv (ι := Fin 2) (R := ℝ) (S := ℝ))
-  simpa only [MulEquiv.apply_symm_apply] using h
+  apply Prod.ext
+  · rw [prodContinuousMulEquiv_apply_fst, ← prodSemiringEquiv_apply_fst]
+    exact congrArg Prod.fst
+      ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).apply_symm_apply
+        (realUpper, realLower))
+  · rw [prodContinuousMulEquiv_apply_snd, ← prodSemiringEquiv_apply_snd]
+    exact congrArg Prod.snd
+      ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).apply_symm_apply
+        (realUpper, realLower))
 
 /-- The continuous coefficient map uses the actual first projection on real products. -/
 example : Continuous (mapRingHom (n := Fin 2) (RingHom.fst ℝ ℝ)) :=
