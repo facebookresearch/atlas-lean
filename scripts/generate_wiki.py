@@ -221,12 +221,56 @@ def chunk(title: str, slug: str, children: list, ranges: bool = True) -> Contain
     return Container(title, slug, nested)
 
 
-def safe_math_markdown(text: str) -> str:
-    """Keep TeX comparisons from opening raw-HTML tags inside site cards, plain-text math that
-    reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link, and plain-text
-    math in prose from reading as markup the site refuses or as emphasis (plain_prose). Code,
-    HTML comments, links' destinations and autolinks are left as they are, and formulas and LaTeX
-    environments to the math renderer (markdown_spans)."""
+def safe_math_markdown(text: str, heading: bool = False) -> str:
+    """Keep TeX comparisons from opening raw-HTML tags inside site cards, and plain-text math that
+    reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link (kept_markdown).
+    Where the site would still refuse the text, which shows the whole page as typed, as plain-text
+    math in prose can make it (z•_{rec}x, j<a), the prose is escaped too (escaped_markdown), if
+    that is what the site then publishes; anything the site publishes stays as it was written. A
+    *heading* is read as the site reads a page's heading."""
+    kept = kept_markdown(text)
+    if not MAYBE_REFUSED.search(MATH_SPAN.sub("", CODE_SPAN.sub("", kept))) or not site_refuses(kept, heading):
+        return kept
+    escaped = escaped_markdown(text)
+    return kept if site_refuses(escaped, heading) else escaped
+
+
+# What can make the site refuse prose, outside formulas and code: a brace (an attribute list), a `<` before a letter
+# (an HTML tag), and a character reference.
+MAYBE_REFUSED = re.compile(r"[{}]|<[A-Za-z/!?]|&#?[A-Za-z0-9]+;")
+# A code span, which the site shows as typed.
+CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
+
+
+def site_refuses(text: str, heading: bool = False) -> bool:
+    """Whether the site would refuse a page holding *text*, as its heading or in its body, showing the page as typed
+    (Autoform's publishable_article)."""
+    from autoform_cli.ui.publishable import publishable_article
+
+    return bool(publishable_article(f"# {text}\n" if heading else f"# Page\n\n{text}\n")[1])
+
+
+def kept_markdown(text: str) -> str:
+    """*text* with each formula's TeX comparisons kept from opening HTML tags, and plain-text math that reads as
+    link syntax outside formulas and code kept from being a link (not_a_link)."""
+    out, at = [], 0
+    for span in MATH_SPAN.finditer(text):
+        out += [not_a_link_outside_code(text[at : span.start()]), re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", span.group())]
+        at = span.end()
+    return "".join(out) + not_a_link_outside_code(text[at:])
+
+
+def not_a_link_outside_code(text: str) -> str:
+    out, at = [], 0
+    for span in CODE_SPAN.finditer(text):
+        out += [not_a_link(text[at : span.start()]), span.group()]
+        at = span.end()
+    return "".join(out) + not_a_link(text[at:])
+
+
+def escaped_markdown(text: str) -> str:
+    """kept_markdown, with the prose outside code, links and formulas (markdown_spans) also kept from reading as
+    markup the site refuses or as emphasis (plain_prose)."""
     parts = markdown_spans(text)
     out = []
     for at, (kind, part) in enumerate(parts):
@@ -251,107 +295,131 @@ def not_a_link(text: str) -> str:
     return LINK_SYNTAX.sub(kept, text)
 
 
-# The lines markdown_spans leaves as they are: a fence's opening line, after any indentation, quote or list marker
-# (pymdownx.superfences opens fences there too), the line that closes it, a line of indented code, and a link
-# reference definition, whose destination is a URL. More is left as written than the renderer would leave, never less.
+# The lines markdown_spans leaves as they are: a fence's lines, wherever it opens (after any indentation, quote or list
+# marker, as pymdownx.superfences opens fences), a line of indented code after a blank line, and a link reference
+# definition, whose destination is a URL. More is left as written than the renderer would leave, never less.
 _FENCE_LINE = re.compile(r"^(?:[ \t]*(?:>|[-+*]|\d{1,9}[.)])?)*[ \t]*(`{3,}|~{3,})")
 _INDENTED_LINE = re.compile(r"^(?: {4}|\t)")
 _REFERENCE_LINE = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*\S")
+# Display math, whole, before any line of it is read as code: $$...$$, \[...\] and a LaTeX environment.
+_DISPLAY = re.compile(r"(?<!\\)\$\$|\\\[|\\begin\{([A-Za-z]+\*?)\}")
 # Within a line: a code span, an HTML comment, an autolink (to a URL or an address), a bare URL, and a link's
 # destination when it is one (LINK_TARGET), which the site shows or follows as written.
 _LITERAL = re.compile(
     r"(`+)(?:(?!\1).)+?\1|<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>"
     r"|(?<![\w/])(?:https?|ftp)://[^\s<>\"'`]+"
     r"|(?<=\])\((?P<destination>[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)", re.S)
-# The formulas as pymdownx.arithmatex reads them, its dollars smart: $$...$$, $...$ with no space inside either
-# dollar, \(...\) and \[...\]; and the start of a LaTeX environment, which it reads as display math.
-_FORMULA = re.compile(r"(?<!\\)\$\$(?:\\.|[^\\])+?\$\$|(?<!\\)\$(?!\s)(?:\\.|[^\\$])+?(?<!\s)\$"
-                      r"|\\\((?:\\[^)]|[^\\])+?\\\)|\\\[(?:\\[^\]]|[^\\])+?\\\]", re.S)
-_BEGIN = re.compile(r"\\begin\{([A-Za-z]+\*?)\}")
+# The inline formulas as pymdownx.arithmatex reads them, its dollars smart: $...$ with no space inside either dollar,
+# and \(...\).
+_FORMULA = re.compile(r"(?<!\\)\$(?!\s)(?:\\.|[^\\$])+?(?<!\s)\$|\\\((?:\\[^)]|[^\\])+?\\\)", re.S)
+_BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
 
 
 def markdown_spans(text: str) -> list[tuple[str, str]]:
     """*text* cut into its parts, each with its kind, in order: "literal" for what the site shows or follows as
     written (fenced and indented code, code spans, HTML comments, autolinks, bare URLs, links' destinations and
-    link reference definitions), "math" for a formula or a LaTeX environment (\\begin{env} ... \\end{env},
-    environments of its name nested in it included), which the math renderer reads, and "prose" for the rest. Code
-    is found first, as Markdown reads it before the math renderer does, so a dollar in code opens no formula, and no
-    formula runs across code or a blank line."""
-    literal: list[tuple[int, int]] = []
+    link reference definitions), "math" for a formula, display math or a LaTeX environment (environments of its
+    name nested in it included), which the math renderer reads, and "prose" for the rest. Fences come first, then
+    display math, whole, then the other code, then the inline formulas, as the renderer reads them: no part runs
+    across a blank line but display math, nor across a fence."""
+    taken: list[tuple[int, int, str]] = []
     lines = text.splitlines(keepends=True)
-    at, fence = 0, None
+    starts = [0]
     for line in lines:
-        end = at + len(line)
+        starts.append(starts[-1] + len(line))
+    fence = None
+    for line, start, end in zip(lines, starts, starts[1:]):
         if fence is not None:
-            literal.append((at, end))
-            if (shut := _FENCE_LINE.match(line)) and shut.group(1)[0] == fence[0] and len(shut.group(1)) >= len(fence) \
+            taken.append((start, end, "literal"))
+            shut = _FENCE_LINE.match(line)
+            if shut and shut.group(1)[0] == fence[0] and len(shut.group(1)) >= len(fence) \
                     and not line[shut.end():].strip():
                 fence = None
         elif opened := _FENCE_LINE.match(line):
             fence = opened.group(1)
-            literal.append((at, end))
-        elif _INDENTED_LINE.match(line) and line.strip() or _REFERENCE_LINE.match(line):
-            literal.append((at, end))
-        at = end
-    spans: list[tuple[str, int, int]] = []
+            taken.append((start, end, "literal"))
 
-    def gaps(start: int, stop: int, kind: str) -> None:
-        # Within text[start:stop], free of the lines above: the literals within a line, then the formulas.
-        if kind == "literal":
-            at = start
-            for found in _LITERAL.finditer(text, start, stop):
-                if found.group("destination") is not None and not LINK_TARGET.fullmatch(found.group("destination")):
-                    continue
-                gaps(at, found.start(), "math")
-                spans.append(("literal", found.start(), found.end()))
-                at = found.end()
-            gaps(at, stop, "math")
-            return
+    def free(spans: list[tuple[int, int, str]]):
+        at = 0
+        for start, end, _ in sorted(spans):
+            if at < start:
+                yield at, start
+            at = max(at, end)
+        if at < len(text):
+            yield at, len(text)
+
+    display = []
+    for start, stop in list(free(taken)):
         at = start
-        while at < stop:
-            formula = _FORMULA.search(text, at, stop)
-            begin = _BEGIN.search(text, at, stop)
-            if begin is not None and (formula is None or begin.start() < formula.start()):
-                depth, end = 0, None
-                tags = re.compile(r"\\(begin|end)\{" + re.escape(begin.group(1)) + r"\}")
-                for tag in tags.finditer(text[begin.start():stop]):
+        while (opened := _DISPLAY.search(text, at, stop)) is not None:
+            end = None
+            if opened.group(1):
+                tags = re.compile(r"\\(begin|end)\{" + re.escape(opened.group(1)) + r"\}")
+                depth = 0
+                for tag in tags.finditer(text, opened.start(), stop):
                     depth += 1 if tag.group(1) == "begin" else -1
                     if depth == 0:
-                        end = begin.start() + tag.end()
+                        end = tag.end()
                         break
-                if end is None:
-                    spans.append(("prose", at, begin.end()))
-                    at = begin.end()
-                    continue
-                found_start, found_end = begin.start(), end
-            elif formula is not None and not re.search(r"\n[ \t\r]*\n", formula.group()):
-                found_start, found_end = formula.start(), formula.end()
-            elif formula is not None:
-                spans.append(("prose", at, formula.start() + 1))
+            else:
+                close = re.compile(r"(?<!\\)\$\$" if opened.group() == "$$" else r"\\\]")
+                if (shut := close.search(text, opened.end(), stop)) is not None \
+                        and not _BLANK_LINE.search(text, opened.end(), shut.start()):
+                    end = shut.end()
+            if end is None:
+                at = opened.end()
+                continue
+            display.append((opened.start(), end, "math"))
+            at = end
+    taken += display
+    blank, code = True, False
+    spans = sorted(taken)
+    for line, start, end in zip(lines, starts, starts[1:]):
+        inside = any(s < end and start < e for s, e, _ in spans)
+        if not inside and line.strip() and _INDENTED_LINE.match(line) and (blank or code):
+            taken.append((start, end, "literal"))
+            code = True
+        elif not inside and _REFERENCE_LINE.match(line):
+            taken.append((start, end, "literal"))
+            code = False
+        else:
+            code = False
+        blank = not line.strip()
+    for start, stop in list(free(taken)):
+        at = start
+        for found in _LITERAL.finditer(text, start, stop):
+            if found.group("destination") is not None and not LINK_TARGET.fullmatch(found.group("destination")) \
+                    or _BLANK_LINE.search(found.group()):
+                continue
+            if found.start() < at:
+                continue
+            taken.append((found.start(), found.end(), "literal"))
+            at = found.end()
+    for start, stop in list(free(taken)):
+        at = start
+        while (formula := _FORMULA.search(text, at, stop)) is not None:
+            if _BLANK_LINE.search(formula.group()):
                 at = formula.start() + 1
                 continue
-            else:
-                break
-            spans.append(("prose", at, found_start))
-            spans.append(("math", found_start, found_end))
-            at = found_end
-        spans.append(("prose", at, stop))
-
+            taken.append((formula.start(), formula.end(), "math"))
+            at = formula.end()
+    parts: list[tuple[str, str]] = []
     at = 0
-    for start, end in literal:
-        gaps(at, start, "literal")
-        spans.append(("literal", start, end))
+    for start, end, kind in sorted(taken):
+        for piece_kind, piece in (("prose", text[at:start]), (kind, text[start:end])):
+            if not piece:
+                continue
+            if parts and parts[-1][0] == piece_kind:
+                parts[-1] = (piece_kind, parts[-1][1] + piece)
+            else:
+                parts.append((piece_kind, piece))
         at = end
-    gaps(at, len(text), "literal")
-    merged: list[tuple[str, str]] = []
-    for kind, start, end in spans:
-        if start >= end:
-            continue
-        if merged and merged[-1][0] == kind:
-            merged[-1] = (kind, merged[-1][1] + text[start:end])
+    if at < len(text):
+        if parts and parts[-1][0] == "prose":
+            parts[-1] = ("prose", parts[-1][1] + text[at:])
         else:
-            merged.append((kind, text[start:end]))
-    return merged
+            parts.append(("prose", text[at:]))
+    return parts
 
 
 def plain_prose(text: str, left: str | None = "", right: str | None = "") -> str:
@@ -366,26 +434,58 @@ def plain_prose(text: str, left: str | None = "", right: str | None = "") -> str
 
 
 def subscript_underscores(text: str, left: str | None = "", right: str | None = "") -> str:
-    """*text* with the underscore of each subscript escaped, which Markdown would take for emphasis and drop: one
-    before a brace (X_{i}, X_\\{i\\}), and one after a sign or a closing mark that prose puts before no emphasis (∑_q,
-    z•_X, (XB)_q). Any other underscore stays: within a word (snake_case, E_R, B_1), after a space or an opening mark,
-    as emphasis is written (_word_, “_word_”, (_word_)), before a space, an escaped one, and one next to code or a
-    formula (*left*, *right*: see plain_prose)."""
+    """*text* with each underscore or asterisk escaped that Markdown would take for emphasis where the text means
+    none, and drop: the underscore of a subscript, before a brace (X_{i}, X_\\{i\\}) or after a sign or a closing
+    mark that prose puts before no emphasis (∑_q, z•_X, (XB)_q), and an asterisk within a formula written as text
+    (G*H, χ̄*_A). What stays: the marks that open and close emphasis as prose writes it, paired within a paragraph
+    (_word_, “_word_”, _What Is Mathematics?_., **Title.**), an underscore within a word (snake_case, E_R, B_1), a
+    mark before a space (a list's bullet, a * b), an escaped one, and one next to code or a formula (*left*,
+    *right*: see plain_prose)."""
+    def at(index: int) -> str | None:
+        return text[index] if 0 <= index < len(text) else (left if index < 0 else right)
+
+    def boundary(char: str | None) -> bool:
+        return char == "" or (char is not None and (char.isspace() or char in "\"'"
+                                                   or unicodedata.category(char) in ("Ps", "Pi")))
+
+    def closing(char: str | None) -> bool:
+        return char == "" or (char is not None and (char.isspace() or unicodedata.category(char)[0] == "P"))
+
+    # The runs of marks that open and close emphasis as prose writes it, paired within a paragraph.
+    runs = [(found.start(), found.end()) for found in re.finditer(r"(?<!\\)(?:_+|\*+)", text)]
+    paired: set[int] = set()
+    opened: dict[str, tuple[int, int] | None] = {"_": None, "*": None}
+    paragraph = 0
+    for start, end in runs:
+        if (blank := _BLANK_LINE.search(text, paragraph, start)) is not None:
+            opened = {"_": None, "*": None}
+            paragraph = blank.end()
+        mark, before, after = text[start], at(start - 1), at(end)
+        if (run := opened[mark]) is not None and end - start == run[1] - run[0] and before not in (None, "") \
+                and not before.isspace() and closing(after) and after != "{":
+            paired |= {*range(*run), *range(start, end)}
+            opened[mark] = None
+        elif boundary(before) and after not in (None, "") and not after.isspace() and after not in "_*{\\":
+            opened[mark] = (start, end)
     out = []
-    for at, char in enumerate(text):
-        before = text[at - 1] if at else left
-        after = text[at + 1] if at + 1 < len(text) else right
-        if char != "_" or before == "\\":
+    for index, char in enumerate(text):
+        before, after = at(index - 1), at(index + 1)
+        if char not in "_*" or before == "\\" or index in paired:
             out.append(char)
-            continue
-        if after is not None and after[:1] in ("{", "\\"):
-            out.append("\\_")
-            continue
-        if before is None or after is None or not before or not after or before.isspace() or after.isspace() \
-                or before.isalnum() or before == "_" or unicodedata.category(before) in ("Ps", "Pi") or before in "\"'":
+        elif before is None or after is None:
             out.append(char)
-            continue
-        out.append("\\_")
+        elif char == "_":
+            if after[:1] in ("{", "\\"):
+                out.append("\\_")
+            elif not before or not after or before.isspace() or after.isspace() or before.isalnum() \
+                    or before == "_" or boundary(before):
+                out.append(char)
+            else:
+                out.append("\\_")
+        elif not after or after.isspace() or after == "*" or before == "*":
+            out.append(char)
+        else:
+            out.append("\\*")
     return "".join(out)
 
 
@@ -1288,7 +1388,7 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {safe_math_markdown(target.title)}", "", target.description, "", "## Depends on", ""]
+    lines = [f"# {safe_math_markdown(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.depends]
     else:

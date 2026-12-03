@@ -247,7 +247,7 @@ def without_title_lead(title: str, body: str) -> str:
     it; else *body* as written. What follows a label starts its sentence, so it gets a capital."""
     match = BOLD_LEAD.match(body)
     # The body is the docstring as the generator writes it, whose prose it escapes (generate_wiki.plain_prose).
-    titles = {plain_title(title), plain_title(wiki.safe_math_markdown(title))}
+    titles = {plain_title(title), plain_title(wiki.kept_markdown(title)), plain_title(wiki.escaped_markdown(title))}
     if not match or plain_title(match.group("lead")) not in titles:
         return body
     lead = match.group("lead").rstrip()
