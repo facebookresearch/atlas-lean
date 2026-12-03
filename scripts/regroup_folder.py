@@ -283,6 +283,8 @@ class Folder:
     entries: dict[str, bool]
     items: list[tuple[int, str, re.Match]]
     rows: dict[str, tuple[int, dict]]
+    #: The page's bytes as read: the version its edit (edited_body, by line numbers) is made from.
+    page: bytes = b""
 
     def entry(self, name: str) -> Entry:
         folder = self.entries[name]
@@ -311,7 +313,8 @@ def read_folder(folder: str, taxonomy: dict) -> Folder:
         raise Refused(f"{folder}: a subject holds only its fields; the taxonomy, not this script, regroups them")
     if any(sync.PART.fullmatch(name) for name in folder.split("/")):
         raise Refused(f"{folder}: a part of a folder; regroup the folder it splits")
-    text = readme.read_text(encoding="utf-8")
+    page = readme.read_bytes()
+    text = page.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     fields, body = sync.split_frontmatter(text)
     head = text[: len(text) - len(body)]
     entries: dict[str, bool] = {}
@@ -338,7 +341,7 @@ def read_folder(folder: str, taxonomy: dict) -> Folder:
     own = rows.get(f"{folder}/README.md")
     if own and isinstance(own[1].get("extensions", {}).get(sync.OWN), dict) and "card" in own[1]["extensions"][sync.OWN]:
         raise Refused(f"{folder}: a card, whose statements its editors list; regroup it by hand")
-    return Folder(folder, head, body, entries, items, rows)
+    return Folder(folder, head, body, entries, items, rows, page)
 
 
 def navigation_of(folder: Folder) -> str | None:
@@ -1159,20 +1162,32 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
 
     results = []
     blueprint = wiki.VAULT
+    # The folder's page is edited after the moves by line numbers read when the plan was made (edited_body): each move
+    # must read it as the plan did, as the run's own moves left it, or the run stops.
+    readme = (blueprint / "roadmap" / plan_.folder / "README.md").resolve()
+    expected = plan_.source.page
     for number, (old, new) in enumerate(plan_.moves, 1):
         try:
             planned = plan_move(blueprint, str(blueprint / "roadmap" / old), str(blueprint / "roadmap" / new),
                                 repo=options.claim_repo, worker_id=options.worker_id, dry_run=False)
         except (MoveError, GraphValidationError) as error:
             raise Refused(f"autoform move {old} {new} refused: {'; '.join(error.issues)}") from None
+        for path in planned.changes:
+            if path.resolve() == readme and planned.expected.get(path) != hashlib.sha256(expected).hexdigest():
+                raise Changed(readme)
+        absorbing = set()
         for path, data in planned.changes.items():
             # Kept as it was before the run (an earlier move of the run may have written it already), then checked as
             # it is now against what the plan read; and, before apply_move writes anything, what it will leave in it,
             # so that a stop right after apply_move, before this loop's next line, still finds it.
+            known, last = journal.last(path)
             journal.keep(path)
             now = path.read_bytes() if path.is_file() else None
             if (hashlib.sha256(now).hexdigest() if now is not None else None) != planned.expected.get(path):
                 raise Refused(f"autoform move {old} {new}: {path} changed after the move read it; run again")
+            if known and now != last:
+                # The move builds on a change someone else made since this run last knew the file.
+                absorbing.add(path)
         # What the journal records for this move, so that a refusal can take it back.
         earlier = {path: list(journal.wrote.get(path, ())) for path in planned.changes}
         made = len(journal.made)
@@ -1180,10 +1195,12 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
             if data is not None:
                 journal.parents(path)
             journal.mark(path, data)
+        clean = False
         try:
             done = apply_move(planned)
         except MoveError as error:
             if not error.left:
+                clean = True
                 # Autoform refused the move and put back all it had written ("nothing moved"): its contents are no
                 # writes of this run, so the journal forgets them, and the folders it would have made. When it could
                 # not put back a file (error.left), it may keep a new copy of it: all the move's contents stay, as for
@@ -1196,6 +1213,12 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
                 del journal.made[made:]
             left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
             raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
+        finally:
+            if not clean:
+                journal.absorbed |= absorbing
+        for path, data in planned.changes.items():
+            if path.resolve() == readme:
+                expected = data
         if done.interrupted:
             raise KeyboardInterrupt
         results.append(json.loads(planned.to_json(dry_run=False)))
@@ -1254,6 +1277,12 @@ def write_pages(vault: Path, plan_: Plan, folder: Folder, journal: Journal | Non
     """The new folders' pages, and the folder's page edited from what `autoform move` left of it."""
     readme = vault / "roadmap" / plan_.folder / "README.md"
     read = readme.read_bytes()
+    if journal is not None:
+        # The edit applies line numbers read when the plan was made: the page must be the one the plan read, as this
+        # run's moves left it (in the scratch copy, the copy was checked to hold the page the plan read).
+        known, last = journal.last(journal.find(readme))
+        if read != (last if known else folder.page):
+            raise Changed(readme)
     text = read.decode("utf-8")
     _, body = sync.split_frontmatter(text)
     plan_.pages[f"{plan_.folder}/README.md"] = text[: len(text) - len(body)] + edited_body(
@@ -1350,6 +1379,23 @@ class Journal:
         self.made: list[Path] = []
         #: Each file a move of the run copies a file to, resolved, to the file it copies (move_map).
         self.copies: dict[Path, Path] = {}
+        #: Each file a write of this run was made from a version holding someone else's change (not its bytes from
+        #: before the run, nor what this run last left in it): never put back whole, which would undo that change.
+        self.absorbed: set[Path] = set()
+
+    def last(self, path: Path) -> tuple[bool, bytes | None]:
+        """Whether the journal knows *path*, and what it holds as this run last knew it: what this run last left in it,
+        or its bytes from before the run."""
+        if self.wrote.get(path):
+            return True, self.wrote[path][-1]
+        if path in self.saved:
+            return True, self.saved[path][0]
+        return False, None
+
+    def find(self, path: Path) -> Path:
+        """The journal's own name for *path* (apply_move names files resolved), or *path*."""
+        resolved = path.resolve()
+        return next((known for known in self.saved if known.resolve() == resolved), path)
 
     def keep(self, path: Path) -> None:
         if path not in self.saved:
@@ -1398,6 +1444,7 @@ class Journal:
         self._act(path, None, base, lambda: path.unlink() if base is not None else None)
 
     def _act(self, path: Path, data: bytes | None, base: bytes | None, act) -> None:
+        known, last = self.last(path)
         self.mark(path, data)
         # Read, compare, act, with nothing in between: the file is written or removed only if it still holds the version
         # the plan read. A save landing after this read and before the os.replace or unlink, a window of two statements,
@@ -1409,6 +1456,8 @@ class Journal:
                 del self.wrote[path]
             raise Changed(path)
         act()
+        if known and base != last:
+            self.absorbed.add(path)
 
     def undo(self) -> tuple[list[str], list[str], list[str]]:
         """Put back, whole, each file this run wrote that holds what this run may have left in it, and remove the
@@ -1444,6 +1493,10 @@ class Journal:
                     if now == data:
                         return "same"
                     if now not in self.wrote[path]:
+                        return "changed"
+                    if path in self.absorbed:
+                        # What this run wrote here holds someone else's change made during the run: putting back the
+                        # bytes from before would undo it, so the file is left as it is, and named.
                         return "changed"
                     if any(not back(other) for other in originals(path, now)):
                         return "waiting"
@@ -1792,6 +1845,9 @@ def main(argv: list[str]) -> int:
             repo = claim_board() if not options.claim_repo else None
             log("building the narrowed copy of the vault")
             scratch = build_scratch(plan_, scratch_root)
+            if scratch.snapshot.get(f"roadmap/{plan_.folder}/README.md") != plan_.source.page:
+                # The folder's page is edited by line numbers read when the plan was made.
+                raise Changed(wiki.VAULT / "roadmap" / plan_.folder / "README.md")
             log(f"  {len(scratch.snapshot)} files, {len(scratch.stubs)} stand-in pages, "
                 f"{sum(len(rows) for rows in scratch.rows.values())} rows")
             placeholders(scratch.vault, plan_)
@@ -1838,13 +1894,16 @@ def main(argv: list[str]) -> int:
                           base=plan_.taxonomy_base.encode("utf-8"))
             log("wrote scripts/taxonomy.json")
         fragment = write_fragment(slug, plan_.base, plan_.ledger, journal)
-        writing = False
         log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
         if options.skip_checks:
+            writing = False
             return 0
         if any((wiki.ROOT / name).exists() for name in ("v1", "Atlas")):
             log("note: v1/ or Atlas/ is checked out; CI runs autoform check without them")
+        # The rollback stays armed through the checks: an interrupt or error while they run undoes the apply. A check
+        # that runs and fails leaves the regroup in place for its report to be read, and exits 1.
         failed = [name for name, code, _ in run_checks(plan_.base, log) if code != 0]
+        writing = False
         return 1 if failed else 0
     except BaseException as error:
         if not writing:
