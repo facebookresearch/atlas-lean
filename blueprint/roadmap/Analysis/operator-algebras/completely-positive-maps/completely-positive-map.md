@@ -1,10 +1,18 @@
 # Completely positive maps between matrix-ordered spaces
 
-For complex matrix-ordered star vector spaces S,T, a complex linear map phi:S→T is completely positive if every entrywise amplification phi_n:M_n(S)→M_n(T) maps the positive cone of S into the positive cone of T. For concrete operator systems these are precisely their inherited operator cones; n-positivity is the single-level condition.
+Let $S,T$ be complex matrix-ordered $*$-vector spaces, with positive cones
+$C_n(S)\subseteq M_n(S)_{\mathrm{sa}}$ and $C_n(T)\subseteq M_n(T)_{\mathrm{sa}}$
+for $n\ge 1$. For a complex-linear map $\phi:S\to T$, its entrywise amplification is
+$$\phi_n:M_n(S)\to M_n(T),\qquad
+\phi_n((s_{ij}))=(\phi(s_{ij})).$$
+The map is $n$-positive if $\phi_n(C_n(S))\subseteq C_n(T)$.
+It is completely positive if this condition holds for every positive integer $n$.
 
 ## Construction
 
-Definition using the source matrix cones. The concrete specialization retains the original amplification formula [a_ij]↦[phi(a_ij)] and every original concrete domain/codomain case.
+For concrete operator systems, $C_n(S)$ and $C_n(T)$ are the inherited positive
+operator cones on the corresponding Hilbert direct sums. The same amplification
+formula defines positivity at each matrix size.
 
 ## Depends on
 

@@ -20,4 +20,4 @@ The compact-unit Morita criterion gives the equivalence.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Corollary3.25 and its proof, pp24–25; Propositions3.21–3.24 make the localization/ample argument explicit.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Corollary 3.25 and its proof, pp24–25; Propositions 3.21–3.24 make the localization/ample argument explicit.

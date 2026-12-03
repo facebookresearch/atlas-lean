@@ -13,7 +13,7 @@ The element c=||a||²1−a*a is positive. For z=sum b_i tensor x_i, the matrix[b
 ## Proof depends on
 
 - [A CP finite Gram matrix has nonnegative module quadratic value](cp-gram-vector-positivity.md)
-- [Continuous functional calculus for a normal element](../../operator-k-theory/cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../../cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 
 ## Sources
 

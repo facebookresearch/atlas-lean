@@ -20,4 +20,4 @@ comparison license passage from normal to smooth motivic presentations.
 ## Sources
 
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition 14.8, preceding invariant-correspondence formula and Proposition 14.21.
-- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), §2, geometric symmetric-power construction and localization comparisons.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), §2, geometric symmetric-power construction and localization comparisons.

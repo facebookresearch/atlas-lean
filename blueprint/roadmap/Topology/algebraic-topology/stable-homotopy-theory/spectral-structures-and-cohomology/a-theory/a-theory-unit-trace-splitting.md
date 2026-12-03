@@ -20,5 +20,5 @@ unit/trace splitting without invoking an A^S≃Q equivalence.
 
 ## Sources
 
-- Friedhelm Waldhausen, Algebraic K-theory of topological spaces II, Lecture Notes in Math. 763 (1979), 356–394 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/waldhausen3-ocr.pdf), Theorem5.1, Lemma5.2 and Remark5.3.
+- Friedhelm Waldhausen, Algebraic K-theory of topological spaces II, Lecture Notes in Math. 763 (1979), 356–394 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/waldhausen3-ocr.pdf), Theorem 5.1, Lemma 5.2 and Remark 5.3.
 - Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), §1.3.

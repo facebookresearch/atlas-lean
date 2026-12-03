@@ -18,5 +18,5 @@ its unit and counit.
 
 ## Sources
 
-- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge,2022 — [checked edition](https://emilyriehl.github.io/files/elements.pdf), §4.4, pointed fibers, loops and suspensions; Theorem 4.4.12.
+- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge, 2022 — [checked edition](https://emilyriehl.github.io/files/elements.pdf), §4.4, pointed fibers, loops and suspensions; Theorem 4.4.12.
 - Gaitsgory–Rozenblyum, A Study in Derived Algebraic Geometry, Vol. I, AMS, 2017, Chapter I.1: Some higher algebra — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §5.1, suspension and loop constructions.

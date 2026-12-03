@@ -11,4 +11,4 @@ Fun_E^L(C⊗_E^L D,H) ≃ Fun_E^L(C,Fun_E^L(D,H)) for every presentable stable E
 
 ## Sources
 
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), §4.1, Pr^L_St tensor property, and Definition4.3.
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), §4.1, Pr^L_St tensor property, and Definition 4.3.

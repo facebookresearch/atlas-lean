@@ -16,4 +16,4 @@ Composition is defined through suitable reparametrization of asymptotic morphism
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition25.4.4 and §25.5, pp.269–270,274.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 25.4.4 and §25.5, pp.269–270, 274.

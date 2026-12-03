@@ -21,4 +21,4 @@ negative/periodic/cyclic exact sequence gives the negative case.
 
 ## Sources
 
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Lemma2.5 with mapping-cone proof, p.6.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Lemma 2.5 with mapping-cone proof, p.6.

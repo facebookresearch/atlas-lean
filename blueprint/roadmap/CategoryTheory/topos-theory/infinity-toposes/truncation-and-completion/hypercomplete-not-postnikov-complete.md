@@ -21,4 +21,4 @@ tower of F fails to converge although the ambient topos is hypercomplete.
 
 ## Sources
 
-- Shubhodip Mondal and Emanuel Reinecke, On Postnikov completeness for replete topoi, Homology, Homotopy and Applications 27(1) (2025), DOI 10.4310/HHA.2025.v27.n1.a10 — [checked edition](https://arxiv.org/pdf/2210.14146v2), Example 3.17, including its cohomology-class argument.
+- Shubhodip Mondal and Emanuel Reinecke, On Postnikov completeness for replete topoi, Homology, Homotopy and Applications 27(1) (2025), DOI 10.4310/HHA.2025.v27.n1.a 10 — [checked edition](https://arxiv.org/pdf/2210.14146v2), Example 3.17, including its cohomology-class argument.

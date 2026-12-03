@@ -22,4 +22,4 @@ arbitrary nonnuclear A is added.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem25.6.3 and proof, pp.278–279.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 25.6.3 and proof, pp.278–279.

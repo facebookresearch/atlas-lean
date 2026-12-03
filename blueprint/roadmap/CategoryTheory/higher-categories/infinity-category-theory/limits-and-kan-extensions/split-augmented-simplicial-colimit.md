@@ -25,4 +25,4 @@ Composing the splitting with any functor repeats the same argument.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma6.1.3.16, exact Delta_infinity definition and complete proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 6.1.3.16, exact Delta_infinity definition and complete proof.

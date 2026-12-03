@@ -17,4 +17,4 @@ Hopf-algebroid cobar resolution; the unit, coproduct and coaction give its diffe
 
 ## Sources
 
-- Douglas Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, second edition, AMS Chelsea, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem 2.2.3(a), Lemma 2.2.7; Appendix1 §2.
+- Douglas Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, second edition, AMS Chelsea, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem 2.2.3(a), Lemma 2.2.7; Appendix 1 §2.

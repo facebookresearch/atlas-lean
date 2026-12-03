@@ -14,7 +14,7 @@ product, the inherited matrix order and the C*-norm.
 ## Depends on
 
 - [Unital completely positive maps](../matrix-order-and-positive-maps/unital-completely-positive-map.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

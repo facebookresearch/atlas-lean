@@ -25,4 +25,4 @@ For a perfect k-complex its Euler class is its ordinary Euler characteristic.
 
 ## Sources
 
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem3.5 andformula3.9; introductionTheorem3.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem 3.5 andformula 3.9; introductionTheorem 3.

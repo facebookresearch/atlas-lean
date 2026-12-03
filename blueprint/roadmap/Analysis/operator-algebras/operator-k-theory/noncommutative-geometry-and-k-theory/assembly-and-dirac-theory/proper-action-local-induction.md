@@ -15,4 +15,4 @@ coefficient neighborhoods to induced compact-group coefficients.
 
 ## Sources
 
-- Siegfried Echterhoff, Bivariant KK-theory and the Baum–Connes conjecture, in K-Theory for Group C*-Algebras and Semigroup C*-Algebras, Oberwolfach Seminars 47, Birkhäuser, 2017 — [checked edition](https://arxiv.org/abs/1703.10912v2), Example 4.2(c), p.25; Abels [Abe78, Theorem 3.3].
+- Siegfried Echterhoff, Bivariant KK-theory and the Baum–Connes conjecture, in K-Theory for Group C*-Algebras and Semigroup C*-Algebras, Oberwolfach Seminars 47, Birkhäuser, 2017 — [checked edition](https://arxiv.org/abs/1703.10912v2), Example 4.2(c), p.25; Abels [Abe 78, Theorem 3.3].

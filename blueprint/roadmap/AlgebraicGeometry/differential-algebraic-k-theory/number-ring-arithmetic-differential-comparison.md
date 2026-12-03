@@ -22,4 +22,4 @@ cohomology gives injectivity on differential K0.
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §5.6.2,formulas(142)–(146),Lemmas5.19–5.20.
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §5.6.2, formulas(142)–(146), Lemmas 5.19–5.20.

@@ -6,7 +6,7 @@ an equivalence.
 ## Proof sketch
 
 Rigid Day convolution gives (y(P)⊗y(X))(Q)≃Map(DP∧Q,X)≃Map(Q,P∧X). Internal
-stabilization preserves this equivalence. This is the second part of Lemma4.24, whose
+stabilization preserves this equivalence. This is the second part of Lemma 4.24, whose
 proof does not use the E-short-exact criterion.
 
 ## Depends on

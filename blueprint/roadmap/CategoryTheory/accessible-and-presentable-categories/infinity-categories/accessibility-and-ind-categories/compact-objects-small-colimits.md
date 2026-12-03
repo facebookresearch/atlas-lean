@@ -1,7 +1,7 @@
 # Small colimits of compact objects
 
 Let κ be an infinite regular cardinal and let C admit U-small κ-filtered colimits. Any
-existing κ-small colimit of κ-compact objects is κ-compact.
+κ-small colimit that exists of κ-compact objects is κ-compact.
 
 ## Proof sketch
 

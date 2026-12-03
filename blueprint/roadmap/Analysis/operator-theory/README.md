@@ -18,4 +18,3 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 ## Further constructions and comparisons
 
 - [Linear monotone evolution](linear-monotone-evolution/README.md)
-- [Strongly continuous semigroups](strongly-continuous-semigroups/README.md)

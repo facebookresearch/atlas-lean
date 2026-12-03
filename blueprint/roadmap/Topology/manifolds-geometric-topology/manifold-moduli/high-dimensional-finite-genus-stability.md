@@ -19,5 +19,5 @@ connectivity and the associated spectral sequence yield the stated stabilization
 
 ## Sources
 
-- Galatius–Randal-Williams, Homological stability for moduli spaces of high dimensional manifolds. I, JAMS 31 (2018), 215–264 — [checked edition](https://arxiv.org/abs/1203.6830), Theorem1.2 and §5 proof, conservative range.
+- Galatius–Randal-Williams, Homological stability for moduli spaces of high dimensional manifolds. I, JAMS 31 (2018), 215–264 — [checked edition](https://arxiv.org/abs/1203.6830), Theorem 1.2 and §5 proof, conservative range.
 - Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), §1.1, finite-genus consequence.

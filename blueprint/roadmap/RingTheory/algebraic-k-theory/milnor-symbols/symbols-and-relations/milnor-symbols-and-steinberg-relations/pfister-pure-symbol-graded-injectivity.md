@@ -20,4 +20,4 @@ metabolic,and the classical pure-symbol criterion kills the symbol.
 ## Sources
 
 - D. Orlov, A. Vishik and V. Voevodsky, An exact sequence for K^M_*/2 with applications to quadratic forms, Annals of Mathematics 165 (2007), 1–13 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v165-n1-p01.pdf), §4.1 Elman–Lam pure-symbol injectivity.
-- A. Merkurjev,Developments in algebraic K-theory and quadratic forms after the work of Milnor,in Collected Papers of John Milnor,V:Algebra,AMS,2010,399–418 — [checked edition](https://www.math.ucla.edu/~merkurev/papers/milnor3.pdf), Proposition2.3 and§4 proof of MC2(n).
+- A. Merkurjev, Developments in algebraic K-theory and quadratic forms after the work of Milnor, in Collected Papers of John Milnor, V:Algebra, AMS, 2010, 399–418 — [checked edition](https://www.math.ucla.edu/~merkurev/papers/milnor3.pdf), Proposition 2.3 and §4 proof of MC2(n).

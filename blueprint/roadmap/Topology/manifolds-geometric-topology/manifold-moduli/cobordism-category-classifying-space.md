@@ -1,7 +1,7 @@
 # The cobordism-category classifying-space theorem
 
 For the specified tangential structure, BCob_d^θ≃Ω^{∞−1}MT θ. This applies to the
-framed, oriented andSpin choices of θ. It is the GMTW classifying-space theorem, with
+framed, oriented and Spin choices of θ. It is the GMTW classifying-space theorem, with
 the source dimension shift.
 
 ## Proof sketch

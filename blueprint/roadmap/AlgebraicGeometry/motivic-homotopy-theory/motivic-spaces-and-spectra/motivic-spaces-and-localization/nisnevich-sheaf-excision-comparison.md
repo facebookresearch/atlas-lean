@@ -12,4 +12,4 @@ First identify quasi-topology sheaves with sheaves for the generated topology. T
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), PropositionC.1/CorollaryC.2, LemmasC.3–C.4 and PropositionC.5(3)–(4), complete proofs.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula, ” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Proposition C.1/Corollary C.2, Lemmas C.3–C.4 and Proposition C.5(3)–(4), complete proofs.

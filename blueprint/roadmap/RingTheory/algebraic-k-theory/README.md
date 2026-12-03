@@ -12,3 +12,5 @@ Exact sequences, projective modules and stable categories give complementary con
 - [Trace methods](trace-methods/README.md)
 
 - [Computations](computations/README.md)
+
+- [Milnor symbols and quadratic forms](milnor-symbols/README.md)

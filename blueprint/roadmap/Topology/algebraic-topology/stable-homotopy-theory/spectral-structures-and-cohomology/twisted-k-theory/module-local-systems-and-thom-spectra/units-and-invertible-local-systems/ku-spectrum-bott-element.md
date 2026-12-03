@@ -11,5 +11,5 @@ conventions are fixed by this choice.
 
 ## Sources
 
-- Allen Hatcher, Vector Bundles and K-Theory, version2.2,2017 — [checked edition](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), §2.1, Theorem2.2 and §2.2, Theorem2.11.
-- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), VIII§4, Bott classes preceding Theorem4.3.
+- Allen Hatcher, Vector Bundles and K-Theory, version 2.2, 2017 — [checked edition](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), §2.1, Theorem 2.2 and §2.2, Theorem 2.11.
+- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), VIII §4, Bott classes preceding Theorem 4.3.

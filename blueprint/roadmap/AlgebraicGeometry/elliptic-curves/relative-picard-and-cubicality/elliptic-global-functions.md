@@ -15,5 +15,5 @@ the base ring. The same hypotheses hold for the fiber powers.
 
 ## Sources
 
-- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0E0L), Lemma36.32.6 and its proof from36.32.5; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
-- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu6 (2007),209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, first paragraph, the universal O_S≅f_*O_C statement.
+- The Stacks Project Authors, commit a 04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0E0L), Lemma 36.32.6 and its proof from 36.32.5; compared with the pinned TeX at a 04446e57ec1fbc252a871afcec7752fb2807b14.
+- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu 6 (2007), 209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, first paragraph, the universal O_S≅f_*O_C statement.

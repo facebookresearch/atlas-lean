@@ -9,14 +9,14 @@ For a unital norm-attaining form, translate the attaining unitaries to the unit 
 ## Depends on
 
 - [States on complex C*-algebras](../../../../../operator-algebras/gns-construction/cstar-state.md)
-- [C*-algebra, not necessarily with an identity element](../../../../../operator-algebras/cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../../operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Proof depends on
 
 - [A finite domination bound for a normalized complex form](../normalized-forms/normalized-complex-state-domination.md)
 - [A bilinear form attains its norm on ultrapower unitaries](norm-attaining-ultrapower-form.md)
 - [Norm-preserving iterated bidual extension of a bilinear form](iterated-bidual-bilinear-extension.md)
-- [A positive contraction is dominated by a state](../../../../../operator-algebras/operator-k-theory/cstar-algebra-structure/states-and-positivity/positive-functional-state-domination.md)
+- [A positive contraction is dominated by a state](../../../../../operator-algebras/cstar-algebra-structure/states-and-positivity/positive-functional-state-domination.md)
 
 ## Sources
 

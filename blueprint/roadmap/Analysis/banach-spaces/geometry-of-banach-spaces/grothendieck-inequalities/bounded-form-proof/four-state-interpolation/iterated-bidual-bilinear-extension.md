@@ -8,7 +8,7 @@ Set v(a**,b**)=b**(b↦a**(a↦u(a,b))). Each inner expression is a bounded line
 
 ## Depends on
 
-- [The enveloping C*-structure on the Banach bidual](../../../../../operator-algebras/operator-k-theory/cstar-algebra-structure/representations-and-biduals/cstar-bidual.md)
+- [The enveloping C*-structure on the Banach bidual](../../../../../operator-algebras/cstar-algebra-structure/representations-and-biduals/cstar-bidual.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ Complexify the concrete real representation to obtain A_C and its conjugation si
 
 ## Proof depends on
 
-- [Continuous functional calculus for a normal element](../../../cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../../../../cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 
 ## Sources
 

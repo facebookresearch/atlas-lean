@@ -17,4 +17,4 @@ the internal graded module indexing.
 
 ## Sources
 
-- Goerss–Hopkins, Moduli spaces of commutative ring spectra, in Structured Ring Spectra, LMS Lecture Note Series 315, Cambridge, 2004, 151–200 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/sum.pdf), Theorem2.1, Definitions3.1–3.2, Theorem4.5 and §5.
+- Goerss–Hopkins, Moduli spaces of commutative ring spectra, in Structured Ring Spectra, LMS Lecture Note Series 315, Cambridge, 2004, 151–200 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/sum.pdf), Theorem 2.1, Definitions 3.1–3.2, Theorem 4.5 and §5.

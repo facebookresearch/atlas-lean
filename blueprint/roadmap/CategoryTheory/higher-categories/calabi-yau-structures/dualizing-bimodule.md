@@ -11,4 +11,4 @@ Properness means that every mapping complex is perfect over k.
 
 ## Sources
 
-- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica155(2019), 372–412, DOI10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Example2.8 and equivalence(2.9).
+- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica 155 (2019), 372–412, DOI 10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Example 2.8 and equivalence(2.9).

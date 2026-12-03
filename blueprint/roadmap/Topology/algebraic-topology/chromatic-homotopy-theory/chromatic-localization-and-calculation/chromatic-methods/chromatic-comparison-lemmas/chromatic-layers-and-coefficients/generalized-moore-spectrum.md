@@ -12,4 +12,4 @@ unit. A tower is cofinal when the exponent tuples are cofinal in N^n.
 
 ## Sources
 
-- T. Barthel, D. Heard and G. Valenzuela, Local duality in algebra and topology, Advances in Mathematics 335 (2018), 563–663 — [checked edition](https://doi.org/10.1016/j.aim.2018.07.017), Definition6.2, p.50; Hovey–Strickland Definition4.12 distinguishes the chosen finite unit model.
+- T. Barthel, D. Heard and G. Valenzuela, Local duality in algebra and topology, Advances in Mathematics 335 (2018), 563–663 — [checked edition](https://doi.org/10.1016/j.aim.2018.07.017), Definition 6.2, p. 50; Hovey–Strickland Definition 4.12 distinguishes the chosen finite unit model.

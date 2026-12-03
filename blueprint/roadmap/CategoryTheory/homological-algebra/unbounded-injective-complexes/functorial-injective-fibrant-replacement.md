@@ -20,4 +20,4 @@ No boundedness hypothesis is imposed.
 
 ## Sources
 
-- Beke, “Sheafifiable homotopy model categories,” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Theorem1.7, Proposition3.13 and Remark3.15: the unbounded fibrant replacement functor.
+- Beke, “Sheafifiable homotopy model categories, ” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Theorem 1.7, Proposition 3.13 and Remark 3.15: the unbounded fibrant replacement functor.

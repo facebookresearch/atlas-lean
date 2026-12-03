@@ -17,6 +17,8 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Uniqueness of the rank and the invariant factors over a principal ideal domain](uniqueness-of-invariant-factors.md)
 - [Simple and semisimple modules](simple-and-semisimple-modules/README.md)
 
+- [Graded modules](graded-modules/README.md)
+
 ## Further constructions and comparisons
 
 - [Tensor products](tensor-products/README.md)

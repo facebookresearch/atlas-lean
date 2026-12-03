@@ -6,7 +6,7 @@ predual, the Araki–Woods factorR_∞.
 ## Proof sketch
 
 Use the continuous decomposition together with Haagerup’s theorem, as presented in the
-source. This is a separate result from the0<λ<1 Powers classification.
+source. This is a separate result from the 0<λ<1 Powers classification.
 
 ## Depends on
 
@@ -16,4 +16,4 @@ source. This is a separate result from the0<λ<1 Powers classification.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§9ε, Theorem15 and its stated Haagerup input, pp.516–517.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§9ε, Theorem 15 and its stated Haagerup input, pp.516–517.

@@ -28,4 +28,4 @@ associativity, not the later categorical characterization.
 
 ## Sources
 
-- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), Definitions3.3–3.4, Theorem3.5, Lemma3.6, Theorem3.7 and proof, pp.266–268.
+- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), Definitions 3.3–3.4, Theorem 3.5, Lemma 3.6, Theorem 3.7 and proof, pp.266–268.

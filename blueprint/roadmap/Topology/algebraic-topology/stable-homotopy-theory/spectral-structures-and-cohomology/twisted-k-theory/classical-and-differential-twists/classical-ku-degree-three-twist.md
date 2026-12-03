@@ -12,5 +12,5 @@ degree-three KU twist; it lands in the unit component of Pic(KU).
 
 ## Sources
 
-- Bunke–Nikolaus, Twisted differential cohomology, AGT 19 (2019), 1631–1710 — [checked edition](https://doi.org/10.2140/agt.2019.19.1631), Example11.7 and Remark3.10.
-- Ando–Blumberg–Gepner, Twists of K-theory and TMF, Proc. Sympos. Pure Math. 81 (2010), 27–63 — [checked edition](https://doi.org/10.1090/pspum/081/2681757), §7, construction ofT:K(Z,3)→BGL₁K.
+- Bunke–Nikolaus, Twisted differential cohomology, AGT 19 (2019), 1631–1710 — [checked edition](https://doi.org/10.2140/agt.2019.19.1631), Example 11.7 and Remark 3.10.
+- Ando–Blumberg–Gepner, Twists of K-theory and TMF, Proc. Sympos. Pure Math. 81 (2010), 27–63 — [checked edition](https://doi.org/10.1090/pspum/081/2681757), §7, construction of T:K(Z, 3)→BGL₁K.

@@ -18,7 +18,7 @@ form. This is the von Neumann version of WYD–Lieb concavity, with its own modu
 ## Proof depends on
 
 - [Balanced weights on two-by-two matrices](../../weights-and-gns-constructions/balanced-weight.md)
-- [Self-adjointness of real measurable spectral integrals](../../../../../../operator-theory/spectral-theory/unbounded-real-borel-calculus.md)
+- [Self-adjointness of real measurable spectral integrals](../../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-real-borel-calculus.md)
 
 ## Sources
 

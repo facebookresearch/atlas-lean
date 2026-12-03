@@ -16,4 +16,4 @@ class is zero.
 
 ## Sources
 
-- A. Merkurjev,Developments in algebraic K-theory and quadratic forms after the work of Milnor,in Collected Papers of John Milnor,V:Algebra,AMS,2010,399–418 — [checked edition](https://www.math.ucla.edu/~merkurev/papers/milnor3.pdf), §4 proof of MC2(n),explicit application of Theorem2.1 to the Pfister form.
+- A. Merkurjev, Developments in algebraic K-theory and quadratic forms after the work of Milnor, in Collected Papers of John Milnor, V:Algebra, AMS, 2010, 399–418 — [checked edition](https://www.math.ucla.edu/~merkurev/papers/milnor3.pdf), §4 proof of MC2(n), explicit application of Theorem 2.1 to the Pfister form.

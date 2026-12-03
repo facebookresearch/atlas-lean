@@ -15,4 +15,4 @@ Thus μ_λ is a p-local unit. The Young-symmetrizer identity ẽ²=μ_λẽ prov
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), TheoremC.1.3 and LemmaC.1.4, pp.193–194.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Theorem C.1.3 and Lemma C.1.4, pp. 193–194.

@@ -21,4 +21,4 @@ canonical identification.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), Definition 3.2.5, Theorem 3.2.21 and Theorem 3.3.2 with its factorization-independence proof.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), Definition 3.2.5, Theorem 3.2.21 and Theorem 3.3.2 with its factorization-independence proof.

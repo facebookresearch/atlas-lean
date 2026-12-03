@@ -22,4 +22,4 @@ identification is made for nontrivially graded B.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definitions 20.2.5–20.2.6 and Theorem 20.6.2, pp.207,210.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definitions 20.2.5–20.2.6 and Theorem 20.6.2, pp.207, 210.

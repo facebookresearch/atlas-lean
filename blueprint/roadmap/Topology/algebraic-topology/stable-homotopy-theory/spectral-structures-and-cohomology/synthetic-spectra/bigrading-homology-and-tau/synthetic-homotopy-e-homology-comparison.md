@@ -6,7 +6,7 @@ exactly when its synthetic E-homology vanishes in negative Chow degrees.
 ## Proof sketch
 
 Express E as the Adams-type filtered colimit of finite E-projectives and evaluate
-synthetic Yoneda on their duals. Compactness of synthetic generators lets homotopy
+synthetic Yoneda on their duals. Compactness of synthetic generators let s homotopy
 commute with this colimit; the source formula for t-structure homotopy gives the
 comparison.
 

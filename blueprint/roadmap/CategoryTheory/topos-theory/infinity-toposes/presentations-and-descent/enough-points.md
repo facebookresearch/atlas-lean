@@ -13,4 +13,4 @@ hypercompletion.
 
 ## Sources
 
-- Christian Kremer and Marco Volpe, Approximate fibrations in higher topos theory, Journal of Topology (2026), DOI 10.1112/topo.70108; arXiv2510.24629v2 — [checked edition](https://arxiv.org/pdf/2510.24629v2), §2.2, points and enough-points definition.
+- Christian Kremer and Marco Volpe, Approximate fibrations in higher topos theory, Journal of Topology (2026), DOI 10.1112/topo.70108; arXiv 2510.24629v2 — [checked edition](https://arxiv.org/pdf/2510.24629v2), §2.2, points and enough-points definition.

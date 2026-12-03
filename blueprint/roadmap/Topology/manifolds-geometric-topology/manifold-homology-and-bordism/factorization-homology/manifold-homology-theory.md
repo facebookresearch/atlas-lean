@@ -13,4 +13,4 @@ manifolds, sequential-union continuity is an additional axiom.
 
 ## Sources
 
-- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Definition 3.15 and footnote3 after Definition 2.1.
+- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv 028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Definition 3.15 and footnote 3 after Definition 2.1.

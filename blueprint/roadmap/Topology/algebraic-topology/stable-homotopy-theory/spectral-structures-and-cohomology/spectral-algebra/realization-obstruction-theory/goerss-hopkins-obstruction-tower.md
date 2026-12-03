@@ -18,4 +18,4 @@ spaces, with the automorphism quotient retained.
 
 ## Sources
 
-- Goerss–Hopkins, Moduli spaces of commutative ring spectra, in Structured Ring Spectra, LMS Lecture Note Series 315, Cambridge, 2004, 151–200 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/sum.pdf), Proposition5.2, Proposition5.5 and Theorem5.8.
+- Goerss–Hopkins, Moduli spaces of commutative ring spectra, in Structured Ring Spectra, LMS Lecture Note Series 315, Cambridge, 2004, 151–200 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/sum.pdf), Proposition 5.2, Proposition 5.5 and Theorem 5.8.

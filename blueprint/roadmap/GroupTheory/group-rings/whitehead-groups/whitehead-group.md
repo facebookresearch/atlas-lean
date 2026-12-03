@@ -10,4 +10,4 @@ algebraic K₁. This is a group-ring K-theory object.
 ## Sources
 
 - Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), introduction, pp1–2.
-- Charles Weibel, The K-book, GSM145, AMS2013, ChapterIII — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.III.pdf), §1, Example1.8.
+- Charles Weibel, The K-book, GSM 145, AMS 2013, ChapterIII — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.III.pdf), §1, Example 1.8.

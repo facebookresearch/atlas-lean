@@ -24,4 +24,4 @@ completely positive section alone does not make these two short sequences split 
 
 ## Sources
 
-- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), Proposition2.12, Lemma2.13 and their proofs, p.264.
+- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), Proposition 2.12, Lemma 2.13 and their proofs, p.264.

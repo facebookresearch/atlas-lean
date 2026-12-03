@@ -12,5 +12,5 @@ separate from any linear-dual algebra.
 
 ## Sources
 
-- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, VolumeII, AMS Mathematical Surveys and Monographs221 (2017), ChapterIV.2 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/Lie.pdf), §3.1.8 and §§3.2.5–3.2.6, reversed coassociative definitions.
-- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica149(2013), 430–480, DOI10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Paragraph preceding Corollary2.44, iterated En-coalgebra construction.
+- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, VolumeII, AMS Mathematical Surveys and Monographs 221 (2017), Chapter IV.2 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/Lie.pdf), §3.1.8 and §§3.2.5–3.2.6, reversed coassociative definitions.
+- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica 149 (2013), 430–480, DOI 10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Paragraph preceding Corollary 2.44, iterated En-coalgebra construction.

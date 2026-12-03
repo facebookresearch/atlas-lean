@@ -13,7 +13,7 @@ Definition4.3 of the read reference. Its Remark4.4 identifies this as an equival
 
 ## Proof depends on
 
-- [Extension of a nondegenerate map to multipliers](../../../Analysis/operator-algebras/operator-k-theory/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
+- [Extension of a nondegenerate map to multipliers](../../../Analysis/operator-algebras/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
 
 ## Sources
 

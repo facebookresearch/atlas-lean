@@ -19,4 +19,14 @@ source cotangent-sheaf twist into the geometric tangent-bundle convention fixed 
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.7; §2.1.4 sheaf convention.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.7; §2.1.4 sheaf convention.
+
+## Expansion
+
+Construct the purity transformation for a smooth separated finite-type morphism
+using the smooth diagonal and its normal bundle, and prove that it is invertible.
+Identify that normal bundle with the relative tangent bundle and compare the resulting
+Thom twist with the exceptional inverse image. The construction must include the
+adjunction, base-change, and projection-formula compatibilities in the stated general
+base setting. The cited §2.1.7 recalls Ayoub's purity theorem; these construction and
+proof packages are needed before it can establish the equivalence above.

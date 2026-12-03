@@ -1,14 +1,14 @@
 # The graded commutator of connections
 
 Let(E₁,φ₁,F₁),(E₂,φ₂,F₂),(E₃,φ₃,F₃) be composable graded Kasparov cycles.
-SetE₁₂=E₁⊗̂E₂,E₂₃=E₂⊗̂E₃,E=E₁⊗̂E₂₃≅E₁₂⊗̂E₃. IfG₁₂ is anF₂-connection,G₂₃
-anF₃-connection, andG aG₂₃-connection onE, then[G₁₂⊗̂1,G]_gr is
-an[F₂⊗̂1,G₂₃]_gr-connection forE₁.
+SetE₁₂=E₁⊗̂E₂,E₂₃=E₂⊗̂E₃,E=E₁⊗̂E₂₃≅E₁₂⊗̂E₃. If G₁₂ is an F₂-connection,G₂₃
+an F₃-connection, and G a G₂₃-connection on E, then[G₁₂⊗̂1,G]_gr is
+an[F₂⊗̂1,G₂₃]_gr-connection for E₁.
 
 ## Proof sketch
 
 Apply the graded Jacobi identity to the commutator with the creation block operator. One
-term is compact by theG₂₃-connection condition; the other is compact by first-factor
+term is compact by the G₂₃-connection condition; the other is compact by first-factor
 compact commutation and connection composition.
 
 ## Depends on
@@ -23,4 +23,4 @@ compact commutation and connection composition.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition18.3.5 and proof, p.171.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 18.3.5 and proof, p.171.

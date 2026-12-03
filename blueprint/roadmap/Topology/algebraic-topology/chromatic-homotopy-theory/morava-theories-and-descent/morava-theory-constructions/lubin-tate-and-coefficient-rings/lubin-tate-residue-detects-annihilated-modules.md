@@ -19,4 +19,4 @@ Reverse the finite sequence to force M=0, a contradiction.
 ## Sources
 
 - M. Hovey and N. P. Strickland, Morava K-theories and localisation, Memoirs of the AMS 139, no. 666, 1999 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf), §§1–2, finite regular-parameter module cofibers; this is their finite nilpotent-cofiber detection consequence.
-- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology12 (2008),987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Finite regular quotient as a relative smash, before Proposition3.6.
+- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology 12 (2008), 987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Finite regular quotient as a relative smash, before Proposition 3.6.

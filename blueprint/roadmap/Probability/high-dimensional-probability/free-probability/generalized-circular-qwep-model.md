@@ -9,7 +9,7 @@ For a finite family with nontrivial weight, the faithful almost periodic state h
 ## Depends on
 
 - [Generalized circular Fock operators](fock-spaces-and-free-variables/generalized-circular-fock-system.md)
-- [The quotient weak expectation property](../../../Analysis/operator-algebras/operator-k-theory/cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
+- [The quotient weak expectation property](../../../Analysis/operator-algebras/cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
 
 ## Proof depends on
 
@@ -17,7 +17,7 @@ For a finite family with nontrivial weight, the faithful almost periodic state h
 - [The tracial circular model is a free-group algebra](generalized-circular-tracial-group-model.md)
 - [Free-group von Neumann algebras are QWEP](../../../Analysis/operator-algebras/group-von-neumann-algebras/free-group-von-neumann-qwep.md)
 - [QWEP of an extremal almost periodic factor from its centralizer](../../../Analysis/operator-algebras/similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/modular-theory/qwep-almost-periodic-factor-from-centralizer.md)
-- [QWEP under increasing norm or von Neumann closure](../../../Analysis/operator-algebras/operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-increasing-closure.md)
+- [QWEP under increasing norm or von Neumann closure](../../../Analysis/operator-algebras/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-increasing-closure.md)
 
 ## Sources
 

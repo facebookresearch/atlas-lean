@@ -1,8 +1,6 @@
 # Quillen ring K-theory has the classical K0 and K1
 
-For an associative unital R,the degree-zero group of Quillen K(P(R)) is the
-finite-projective Grothendieck group and its degree-one group is GL_infinity(R)_ab. For
-commutative R,the degree-zero identification reuses the existing native RingK0 quotient.
+Let $R$ be an associative unital ring and let $P(R)$ be the split-exact category of finitely generated projective right $R$-modules. The group $\pi_0K(P(R))$ is canonically the abelian group with generators $[P]$ indexed by their isomorphism classes and relations $[P\oplus Q]=[P]+[Q]$. The group $\pi_1K(P(R))$ is canonically $GL_\infty(R)^{\mathrm{ab}}$.
 
 ## Proof sketch
 

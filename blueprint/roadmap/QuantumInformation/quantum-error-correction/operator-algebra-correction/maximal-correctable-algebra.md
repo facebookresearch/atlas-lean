@@ -1,7 +1,7 @@
 # The maximal correctable algebra
 
 For the precedingΦ,P, the algebra{X∈B(PH):[X,PE_a*E_bP]=0 for all a,b} is correctable
-and contains every correctable*-subalgebra ofB(PH).
+and contains every correctable*-subalgebra of B(PH).
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ the Kraus-product family is closed under adjoint.
 
 ## Sources
 
-- Cédric Bény, Achim Kempf and David W. Kribs, Quantum error correction of observables, Physical Review A76 (2007), 042303 — [checked edition](https://arxiv.org/abs/0705.1574), Corollary10, followingTheorem9.
+- Cédric Bény, Achim Kempf and David W. Kribs, Quantum error correction of observables, Physical Review A76 (2007), 042303 — [checked edition](https://arxiv.org/abs/0705.1574), Corollary 10, followingTheorem 9.

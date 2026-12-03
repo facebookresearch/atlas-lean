@@ -4,7 +4,9 @@ For separable graded real C*-algebras A,B, KKO_0(A,B) is the group of homotopy c
 
 ## Construction
 
-The published definition uses coefficient evaluation of cycles over C([0,1],B), unitary equivalence of the endpoints and homotopy classes. Proposition2.2 states the resulting abelian group; degenerate cycles are trivial by Definition2.1(v).
+The published definition uses coefficient evaluation of cycles over C([0,1],B), unitary
+equivalence of the endpoints and homotopy classes. Proposition 2.2 states the resulting
+abelian group; degenerate cycles are trivial by Definition 2.1(v).
 
 ## Depends on
 
@@ -13,6 +15,4 @@ The published definition uses coefficient evaluation of cycles over C([0,1],B), 
 
 ## Sources
 
-- Jeffrey L. Boersema, Terry A. Loring and Efren Ruiz, Pictures of KK-theory for real C*-algebras and almost commuting matrices, Banach Journal of Mathematical Analysis 10 (2016), 27–47, DOI 10.1215/17358787-3163312; arXiv:1210.3133v2 — [source edition](https://arxiv.org/pdf/1210.3133v2), Definition 2.1(iii)–(vi) and Proposition2.2, author p. 3.
-
-- Jeffrey L. Boersema, Terry A. Loring and Efren Ruiz, Pictures of KK-theory for real C*-algebras and almost commuting matrices, Banach Journal of Mathematical Analysis 10 (2016), 27–47, DOI 10.1215/17358787-3163312; arXiv:1210.3133v2 — [checked edition](https://arxiv.org/pdf/1210.3133v2), Definition 2.1(iii)–(vi) and Proposition2.2, author p. 3.
+- Jeffrey L. Boersema, Terry A. Loring and Efren Ruiz, Pictures of KK-theory for real C*-algebras and almost commuting matrices, Banach Journal of Mathematical Analysis 10 (2016), 27–47, DOI 10.1215/17358787-3163312; arXiv:1210.3133v2 — [checked edition](https://arxiv.org/pdf/1210.3133v2), Definition 2.1(iii)–(vi) and Proposition 2.2, author p. 3.

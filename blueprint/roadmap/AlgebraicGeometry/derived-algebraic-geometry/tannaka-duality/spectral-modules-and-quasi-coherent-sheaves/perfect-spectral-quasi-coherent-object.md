@@ -13,5 +13,5 @@ objects. It retains its derived mapping spaces and tensor structure.
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), §1.7 and the compact/perfect/dualizable description at the start of §4.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv 1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), §1.7 and the compact/perfect/dualizable description at the start of §4.
 - Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), §4.4, Perf(B) as compact objects in the presentable bimodule setting.

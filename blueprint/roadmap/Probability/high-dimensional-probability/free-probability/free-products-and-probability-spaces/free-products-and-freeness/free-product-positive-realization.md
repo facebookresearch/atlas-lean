@@ -23,5 +23,5 @@ compact spectral laws choose A_i=C(suppμ_i) and the integration states.
 
 ## Sources
 
-- Roland Speicher, Free Probability Theory, lecture notes2018–2019, presenting established free-product theory — [checked edition](https://arxiv.org/abs/1908.08125), Theorem4.5, its free-product proof andAssignment6 Exercise4.
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), §5.2 GNS/state construction and§5.3 free-product moment characterization.
+- Roland Speicher, Free Probability Theory, lecture notes 2018–2019, presenting established free-product theory — [checked edition](https://arxiv.org/abs/1908.08125), Theorem 4.5, its free-product proof and Assignment 6 Exercise 4.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), §5.2 GNS/state construction and §5.3 free-product moment characterization.

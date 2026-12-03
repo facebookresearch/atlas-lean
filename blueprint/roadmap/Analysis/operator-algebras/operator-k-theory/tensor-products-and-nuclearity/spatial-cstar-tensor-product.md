@@ -13,13 +13,13 @@ finite. The minimality theorem identifies the norm computed by any faithful real
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Real and complex Hilbert spaces](../../../hilbert-spaces/hilbert-space.md)
 - [Completed Tensor Product](../../../hilbert-spaces/hilbert-tensor-products/completed-tensor-product.md)
 
 ## Proof depends on
 
-- [Faithful representations of nonunital C*-algebras](../cstar-algebra-structure/representations-and-biduals/nonunital-gelfand-naimark.md)
+- [Faithful representations of nonunital C*-algebras](../../cstar-algebra-structure/representations-and-biduals/nonunital-gelfand-naimark.md)
 
 ## Sources
 

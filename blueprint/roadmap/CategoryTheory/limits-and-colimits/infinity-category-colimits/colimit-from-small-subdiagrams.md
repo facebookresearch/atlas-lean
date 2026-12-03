@@ -19,4 +19,4 @@ The union of fewer than κ small subcomplexes is κ-small, so I is κ-filtered. 
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition4.2.3.4, Proposition4.2.3.8, Remark4.2.3.9 and Corollary4.2.3.10; the small-subdiagram argument in Corollary4.2.3.11.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 4.2.3.4, Proposition 4.2.3.8, Remark 4.2.3.9 and Corollary 4.2.3.10; the small-subdiagram argument in Corollary 4.2.3.11.

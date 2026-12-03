@@ -17,4 +17,4 @@ and pi0.
 
 ## Sources
 
-- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Definition3.36,diagram(106),Definition3.44,Proposition3.45.
+- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Definition 3.36, diagram(106), Definition 3.44, Proposition 3.45.

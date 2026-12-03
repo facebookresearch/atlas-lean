@@ -18,4 +18,4 @@ loop-group/retractive-space comparison transfers this to X.
 
 ## Sources
 
-- Friedhelm Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Math. 1126, Springer, 1985, 318–419 — [checked edition](https://doi.org/10.1007/BFb0074449), Theorem2.2.1 and dominated remark on p389; module remark p394.
+- Friedhelm Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Math. 1126, Springer, 1985, 318–419 — [checked edition](https://doi.org/10.1007/BFb0074449), Theorem 2.2.1 and dominated remark on p389; module remark p394.

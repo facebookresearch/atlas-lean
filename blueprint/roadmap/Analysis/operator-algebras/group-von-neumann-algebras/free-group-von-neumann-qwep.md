@@ -9,7 +9,7 @@ Free groups are residually finite, so their tracial von Neumann algebras embed i
 ## Depends on
 
 - [The tracial von Neumann algebra of a countable group](countable-discrete-group-von-neumann-algebra.md)
-- [The quotient weak expectation property](../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
+- [The quotient weak expectation property](../cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
 
 ## Proof depends on
 
@@ -17,7 +17,7 @@ Free groups are residually finite, so their tracial von Neumann algebras embed i
 - [A tracial ultrapower embedding for residually finite groups](residually-finite-group-von-neumann-embedding.md)
 - [The tracial ultrapower R^ω is QWEP](../similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/modular-theory/hyperfinite-tracial-ultrapower-qwep.md)
 - [Trace-preserving conditional expectations](../similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/modular-theory/tomita-modular-operators/crossed-products-and-connes-invariants/tracial-conditional-expectation.md)
-- [QWEP passes to weakly cp complemented subalgebras](../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-weak-cp-complementation.md)
+- [QWEP passes to weakly cp complemented subalgebras](../cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-weak-cp-complementation.md)
 
 ## Sources
 

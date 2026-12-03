@@ -23,4 +23,4 @@ mapping-cone triangle using the invertibility of J→C_p. This gives a triangle,
 
 ## Sources
 
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §2.3, Definition2.3 and the preceding discussion of c.p.c. sections, author-copy p.10.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §2.3, Definition 2.3 and the preceding discussion of c.p.c. sections, author-copy p.10.

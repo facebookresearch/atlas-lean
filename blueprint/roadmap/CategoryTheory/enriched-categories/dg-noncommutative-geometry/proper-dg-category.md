@@ -18,4 +18,4 @@ convention require a separate comparison.
 
 ## Sources
 
-- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica155 (2019), 372–412 — [checked edition](https://doi.org/10.1112/S0010437X19007024), Examples2.8 and2.10, proper andsmoothdgcategory conventions.
+- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica 155 (2019), 372–412 — [checked edition](https://doi.org/10.1112/S0010437X19007024), Examples 2.8 and 2.10, proper andsmoothdgcategory conventions.

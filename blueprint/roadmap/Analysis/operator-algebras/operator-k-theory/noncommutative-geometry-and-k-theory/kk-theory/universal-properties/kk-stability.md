@@ -25,4 +25,4 @@ product-associativity or parity-reduction theorem is a prerequisite.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Examples17.8.2(c); Proposition17.8.7; Corollary17.8.8, pp.159–160.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Examples 17.8.2(c); Proposition 17.8.7; Corollary 17.8.8, pp.159–160.

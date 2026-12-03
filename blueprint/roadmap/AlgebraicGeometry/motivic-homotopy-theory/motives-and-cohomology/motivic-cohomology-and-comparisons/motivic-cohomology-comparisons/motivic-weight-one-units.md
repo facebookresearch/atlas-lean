@@ -16,4 +16,4 @@ The remaining normalized rational-function Suslin complex contracts by the homot
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Theorem4.1,Lemmas4.3–4.6 and their proof.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Theorem 4.1, Lemmas 4.3–4.6 and their proof.

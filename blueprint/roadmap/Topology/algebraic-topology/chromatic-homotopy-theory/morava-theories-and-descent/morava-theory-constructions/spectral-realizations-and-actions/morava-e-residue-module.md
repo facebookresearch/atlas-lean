@@ -13,5 +13,5 @@ commutative-algebra quotient.
 
 ## Sources
 
-- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology12 (2008),987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Regular quotient convention preceding Proposition3.6.
+- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology 12 (2008), 987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Regular quotient convention preceding Proposition 3.6.
 - J. Rognes, Galois extensions of structured ring spectra, Memoirs of the AMS 192, no. 898 (2008), 1–97 — [checked edition](https://arxiv.org/abs/math/0502183v2), §5.4.1, exact Honda coefficient parameters.

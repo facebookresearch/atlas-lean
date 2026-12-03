@@ -7,7 +7,7 @@ function of n−1 coordinates. Boundedness is a separate hypothesis.
 ## Construction
 
 The boundary-chart definition is the C2 version of the source’s Ck-domain convention; it
-supplies the stronger regularity needed by Theorem9.25.
+supplies the stronger regularity needed by Theorem 9.25.
 
 ## Depends on
 
@@ -15,4 +15,4 @@ supplies the stronger regularity needed by Theorem9.25.
 
 ## Sources
 
-- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), §9.2, Ck boundary charts; Theorem9.25 C2-domain hypothesis.
+- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), §9.2, Ck boundary charts; Theorem 9.25 C2-domain hypothesis.

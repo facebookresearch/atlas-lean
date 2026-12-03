@@ -18,4 +18,4 @@ commuting actions give the mapping-space adjunction and identify its displayed u
 
 ## Sources
 
-- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Corollaries4.48 and4.49(i), free adjunction and unit.
+- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Corollaries 4.48 and 4.49(i), free adjunction and unit.

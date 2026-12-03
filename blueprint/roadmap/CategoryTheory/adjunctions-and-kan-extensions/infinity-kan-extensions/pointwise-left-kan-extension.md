@@ -20,4 +20,4 @@ Realize u by its coherent mapping-cylinder correspondence, with C as its first f
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma4.3.2.13; Corollary4.3.2.16 and Proposition4.3.2.17; Definitions4.3.3.1–4.3.3.2 and Proposition4.3.3.7, mapping-cylinder extension and adjunction.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 4.3.2.13; Corollary 4.3.2.16 and Proposition 4.3.2.17; Definitions 4.3.3.1–4.3.3.2 and Proposition 4.3.3.7, mapping-cylinder extension and adjunction.

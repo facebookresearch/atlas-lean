@@ -18,4 +18,4 @@ categories.
 
 ## Sources
 
-- Clark Barwick, From operator categories to higher operads, Geometry & Topology 22 (2018), DOI 10.2140/gt.2018.22.1893; author arXiv1302.5756v3 — [checked edition](https://arxiv.org/pdf/1302.5756v3), Theorem10.16, Proposition11.4 and Corollary11.4.1.
+- Clark Barwick, From operator categories to higher operads, Geometry & Topology 22 (2018), DOI 10.2140/gt.2018.22.1893; author arXiv 1302.5756v3 — [checked edition](https://arxiv.org/pdf/1302.5756v3), Theorem 10.16, Proposition 11.4 and Corollary 11.4.1.

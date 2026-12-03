@@ -23,4 +23,4 @@ graded rings proves the p-local isomorphism, and all primes give integral freene
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition3.28, Proposition3.29 and Corollary3.30; Lemmas3.21–3.24/Proposition3.25 supply the integral lifts.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition 3.28, Proposition 3.29 and Corollary 3.30; Lemmas 3.21–3.24/Proposition 3.25 supply the integral lifts.

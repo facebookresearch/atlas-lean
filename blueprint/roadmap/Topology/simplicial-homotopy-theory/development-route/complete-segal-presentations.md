@@ -4,7 +4,10 @@ Let sS = Fun(Δᵒᵖ,SSet), where SSet has the Kan–Quillen model structure. A
 
 ## Depends on
 
-- [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
+- [Simplicial categories](../quasi-category-foundations/coherent-nerve-and-enrichment/simplicial-category.md)
+- [Dwyer–Kan equivalences](../quasi-category-foundations/coherent-nerve-and-enrichment/dwyer-kan-equivalence.md)
+- [Bergner cofibrations and relative computads](../quasi-category-foundations/coherent-nerve-and-enrichment/bergner-cofibrations-computads.md)
+- [Bergner and Joyal model structures and their Quillen comparison](../quasi-category-foundations/model-structures-and-fibrations/bergner-joyal-quillen-equivalence.md)
 - [The maximal core of a quasi-category is Kan](../quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
 - [Categorical equivalences preserve maximal Kan cores](../quasi-category-foundations/mapping-spaces-and-cores/categorical-equivalence-core-invariance.md)
 - [Natural equivalences are detected pointwise](../quasi-category-foundations/quasi-categories-and-functors/pointwise-functor-equivalence.md)

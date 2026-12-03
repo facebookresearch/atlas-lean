@@ -12,4 +12,4 @@ the rigidified isomorphism unique when it exists.
 
 ## Sources
 
-- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu6 (2007),209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, the rigidified relative Picard functor and its identity component.
+- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu 6 (2007), 209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, the rigidified relative Picard functor and its identity component.

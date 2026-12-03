@@ -17,4 +17,4 @@ semisplitting condition replaces exactness.
 
 ## Sources
 
-- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Definition1.2; Theorem8.5, taking!=ex.
+- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Definition 1.2; Theorem 8.5, taking!=ex.

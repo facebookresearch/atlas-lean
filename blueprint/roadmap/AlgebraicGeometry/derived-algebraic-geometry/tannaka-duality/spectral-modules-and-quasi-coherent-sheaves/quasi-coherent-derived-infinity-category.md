@@ -13,4 +13,4 @@ functors. Its tensor product is the derived tensor over O_X.
 
 ## Sources
 
-- Bhargav Bhatt, Algebraization and Tannaka duality, Cambridge Journal of Mathematics 4(4) (2016), DOI 10.4310/cjm.2016.v4.n4.a1 — [checked edition](https://arxiv.org/pdf/1404.7483v1), Notation and conventions, pp.4–5, etale descent description of D(X).
+- Bhargav Bhatt, Algebraization and Tannaka duality, Cambridge Journal of Mathematics 4(4) (2016), DOI 10.4310/cjm.2016.v4.n4.a 1 — [checked edition](https://arxiv.org/pdf/1404.7483v1), Notation and conventions, pp.4–5, etale descent description of D(X).

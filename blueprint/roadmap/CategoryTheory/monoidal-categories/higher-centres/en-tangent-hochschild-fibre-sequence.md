@@ -20,4 +20,4 @@ automorphism-moduli comparison equips the shifted sequence with its Lie structur
 
 ## Sources
 
-- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica149(2013), 430–480, DOI10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Theorem1.1 and Corollary3.4.
+- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica 149 (2013), 430–480, DOI 10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Theorem 1.1 and Corollary 3.4.

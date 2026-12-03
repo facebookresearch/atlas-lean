@@ -8,7 +8,7 @@ Russo–Dye permits a sequence of unitary pairs whose absolute form values tend 
 
 ## Depends on
 
-- [The norm ultrapower of a C*-algebra](../../../../../operator-algebras/operator-k-theory/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/norm-cstar-ultrapower.md)
+- [The norm ultrapower of a C*-algebra](../../../../../operator-algebras/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/norm-cstar-ultrapower.md)
 
 ## Proof depends on
 

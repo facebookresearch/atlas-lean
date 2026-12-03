@@ -13,7 +13,7 @@ A nondegenerate representation of J extends to D by its multiplier action; its c
 
 ## Proof depends on
 
-- [Extension of a nondegenerate map to multipliers](cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
+- [Extension of a nondegenerate map to multipliers](../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
 
 ## Sources
 

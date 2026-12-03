@@ -1,11 +1,11 @@
-# PPT sufficiency in dimensions2 by2 and2 by3
+# PPT sufficiency in dimensions 2 by 2 and 2 by 3
 
-A state onC²⊗C² orC²⊗C³ is separable iff its partial transpose is positive semidefinite.
+A state on C²⊗C² or C²⊗C³ is separable iff its partial transpose is positive semidefinite.
 The statement does not extend this sufficiency to higher dimensions.
 
 ## Proof sketch
 
-Use the positive-map criterion for separability and theStørmer/Woronowicz decomposition
+Use the positive-map criterion for separability and the Størmer/Woronowicz decomposition
 of positive maps in these two dimension pairs into acompletely positive map plus a
 completely positive map composed with transpose. Positivity of the partial transpose
 then makes every test positive.
@@ -21,8 +21,8 @@ then makes every test positive.
 
 ## Expansion
 
-- Horodecki positive-map characterization andStørmer/Woronowicz low-dimensional positive-map decomposition require their own canonical leaves
+- Horodecki positive-map characterization and Størmer/Woronowicz low-dimensional positive-map decomposition require their own canonical leaves
 
 ## Sources
 
-- Michał Horodecki, Paweł Horodecki and Ryszard Horodecki, Separability of mixed states: necessary and sufficient conditions, Physics Letters A223 (1996), 1–8 — [checked edition](https://arxiv.org/abs/quant-ph/9605038), Theorem3 and proof, with the positive-map criterionTheorems1–2, author-copy pp.7–8.
+- Michał Horodecki, Paweł Horodecki and Ryszard Horodecki, Separability of mixed states: necessary and sufficient conditions, Physics Letters A223 (1996), 1–8 — [checked edition](https://arxiv.org/abs/quant-ph/9605038), Theorem 3 and proof, with the positive-map criterionTheorems 1–2, author-copy pp.7–8.

@@ -22,4 +22,4 @@ is noncompact.
 
 ## Sources
 
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions AMS362(2010),2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §1.1, dual-weight correspondence following (1.6), pp.3–4.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions AMS 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §1.1, dual-weight correspondence following (1.6), pp.3–4.

@@ -17,4 +17,4 @@ W1,2 sum norm, so it is complete as an inner-product space.
 
 ## Sources
 
-- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Proposition9.1 and the H1 inner product in §9.1.
+- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Proposition 9.1 and the H1 inner product in §9.1.
