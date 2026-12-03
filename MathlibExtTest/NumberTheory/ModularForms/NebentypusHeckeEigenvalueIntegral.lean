@@ -24,3 +24,10 @@ example (h : ModularForm.HasIntegralStructureGamma1 23 1) (ε : DirichletCharact
     f ∈ Submodule.span ℂ (nebentypusIntLattice 23 1 ε :
       Set (ModularForm (CongruenceSubgroup.Gamma1 23) 1)) :=
   mem_span_nebentypusIntLattice h hf
+
+/-- The identity stabiliser element restricts to the identity on the lattice. -/
+example (ε : DirichletCharacter ℂ 7) (v : latticeInt 1 ε) : restrictLattice 1 ε 1 v = v := rfl
+
+/-- Evaluating the identity stabiliser element at a form returns that form. -/
+example (ε : DirichletCharacter ℂ 7) (f : ModularForm (CongruenceSubgroup.Gamma1 7) 1) :
+    evalLattice (ε := ε) f 1 = f := rfl
