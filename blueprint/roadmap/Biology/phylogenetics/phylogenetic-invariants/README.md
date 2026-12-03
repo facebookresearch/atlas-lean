@@ -6,3 +6,4 @@
 - [Hadamard conjugation for group-based models](hadamard-conjugation-for-group-based-models.md)
 - [Distance to stochastic phylogenetic regions](distance-to-stochastic-phylogenetic-regions/README.md)
 - [Flattenings of the general Markov model](general-markov-flattening/README.md)
+- [General Markov Identifiability](general-markov-identifiability/README.md)

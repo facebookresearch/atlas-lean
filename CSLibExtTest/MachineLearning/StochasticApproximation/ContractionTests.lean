@@ -102,7 +102,7 @@ theorem stronglyMeasurable_unit {m : MeasurableSpace Unit} {β : Type*} [Topolog
   rw [hf]
   exact stronglyMeasurable_const
 
-private theorem sa_t_centered_zero {Ω : Type*} {m0 : MeasurableSpace Ω}
+theorem sa_t_centered_zero {Ω : Type*} {m0 : MeasurableSpace Ω}
     {μ : Measure[m0] Ω} {m : MeasurableSpace Ω} {B : Ω → ℝ}
     (hB : ∀ ω, B ω = 0) : IsCenteredNoise m μ (fun _ => 0) B := by
   refine ⟨?_, ?_⟩
