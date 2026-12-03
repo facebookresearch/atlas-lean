@@ -40,7 +40,7 @@ The proof applies `f₁⁻¹` to the consistency condition: it makes `g = f₁�
 
 @[expose] public section
 
-open Filter Set Topology
+open Filter Set Topology MathlibExt.Biology.Biophysics.Pharmacodynamics
 
 namespace Domains.Biology.Biophysics.LoeweAdditivityConsistency
 
@@ -422,8 +422,6 @@ end General
 
 section Hill
 
-open MathlibExt.Biology.Biophysics.Pharmacodynamics
-
 -- The source's four-parameter Hill curve is the library's baseline-plus-increment response.
 theorem hill_eq_response {y₀ yInf e s x : ℝ} (he : 0 < e) (hx : 0 ≤ x) :
     yInf + (y₀ - yInf) / (1 + (x / e) ^ s) = response y₀ (yInf - y₀) e s x := by
@@ -592,7 +590,6 @@ end Hill
 
 /-! ### The theorem -/
 
-open MathlibExt.Biology.Biophysics.Pharmacodynamics in
 /-- **Loewe additivity consistency condition.** Let `f₁ f₂ : ℝ → ℝ` be dose–response curves that
 are continuous and strictly monotone (increasing or decreasing) on doses `x ≥ 0`, with the same
 response at zero dose, `f₁ 0 = f₂ 0`, and the same limit `L` as the dose tends to infinity. Write
@@ -615,10 +612,11 @@ inverses of the curves on doses `x ≥ 0`. Then:
   only if `x₁ + c * x₂ = X₁ y`, so the isoboles are parallel straight lines; and, when `x₁` and
   `x₂` are not both `0`, such a `y` solves the general isobole equation
   `x₁ / X₁ y + x₂ / X₂ y = 1` if and only if `y = surfaceTwoToOne f₁ f₂ x₁ x₂`, so the general
-  isobole surface coincides with both surfaces.
+  isobole surface coincides with both surfaces. (With Lean's `x / 0 = 0`, the response `f₁ 0`,
+  where `X₁` and `X₂` vanish, never solves it.)
 
-For Hill curves, functions with `f x = y∞ + (y₀ - y∞) / (1 + (x / e) ^ s)` for doses `x ≥ 0`,
-with real powers, `e > 0`, `s > 0` and `y₀ ≠ y∞`:
+For Hill curves, functions with `f x = y∞ + (y₀ - y∞) / (1 + (x / e) ^ s)` for doses `x ≥ 0`
+(`y∞` is `yInf` in Lean), with real powers, `e > 0`, `s > 0` and `y₀ ≠ y∞`:
 
 * each is continuous and strictly monotone on doses `x ≥ 0`, with `f 0 = y₀` and limit `y∞`, and
   agrees there with `MathlibExt.Biology.Biophysics.Pharmacodynamics.response y₀ (y∞ - y₀) e s`;
@@ -629,7 +627,8 @@ with real powers, `e > 0`, `s > 0` and `y₀ ≠ y∞`:
   condition if and only if their slopes are equal, and then `equivDose f₁ f₂ x₂ = e₁ / e₂ * x₂`
   for all `x₂ ≥ 0`.
 
-The source assumes the curves twice continuously differentiable; only their continuity is used.
+The source assumes the curves twice continuously differentiable; the theorem assumes only that
+they are continuous.
 
 Source: S. Lederer, T. M. H. Dijkstra and T. Heskes, "Additive dose response models: explicit
 formulation and the Loewe additivity consistency condition", Front. Pharmacol. 9 (2018), 31,
