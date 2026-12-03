@@ -8,3 +8,7 @@ Matrix order and a distinguished order unit organize self-adjoint spaces of oper
 - [Matrix order and positive maps](matrix-order-and-positive-maps/README.md)
 - [Representations and extensions](representations-and-extensions/README.md)
 - [Tensor products and exactness](tensor-products-and-exactness/README.md)
+
+## Further constructions and comparisons
+
+- [Unitary images reduce a Stinespring dilation](unitary-images-multiplicative-domain.md)

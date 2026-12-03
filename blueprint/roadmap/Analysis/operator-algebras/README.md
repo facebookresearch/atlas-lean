@@ -28,3 +28,7 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 
 - [C-star algebra](cstar-foundations/README.md)
 - [Operator K-theory and Hilbert-module constructions](operator-k-theory/README.md)
+
+## Further constructions and comparisons
+
+- [Group von neumann algebras](group-von-neumann-algebras/README.md)

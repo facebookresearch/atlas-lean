@@ -25,3 +25,8 @@ The statements below develop grothendieck inequalities.
 - [Exact-space coefficient transfer through a QWEP model](exact-qwep-coefficient-transfer.md)
 - [Haagerup–Musat Effros–Ruan inequality](haagerup-musat-cstar-inequality.md)
 - [Row-column factorization of C*-algebra jcb forms](haagerup-musat-row-column-factorization.md)
+
+- [Bounded form proof](bounded-form-proof/README.md)
+- [Pisier–Shlyakhtenko inequality for exact operator spaces](pisier-shlyakhtenko-exact-spaces.md)
+- [Row-column factorization for exact operator spaces](pisier-shlyakhtenko-row-column-factorization.md)
+- [The weighted exact-space Grothendieck estimate](pisier-shlyakhtenko-weighted-family-estimate.md)

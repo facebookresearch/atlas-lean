@@ -27,3 +27,5 @@ The statements below develop real.
 - [Realification in operator K-theory](realification-map.md)
 - [Suspension of a real C*-algebra](real-suspension.md)
 - [Zero-degree real Kasparov groups](real-kasparov-group.md)
+
+- [Proof foundations](proof-foundations/README.md)

@@ -99,3 +99,10 @@ results concern special cases.
 ## C-star algebra structure
 
 - [C-star algebra structure](cstar-algebra-structure/README.md)
+
+- [Comparison with ordinary K-theory for a trivial grading](graded-operator-k-ungraded-comparison.md)
+- [Exactness of maximal C*-tensoring](maximal-tensor-ideal-exactness.md)
+- [Fell absorption of a covariant representation](covariant-fell-absorption.md)
+- [Isometry of bidual inclusion in a maximal tensor](maximal-tensor-bidual-inclusion.md)
+- [Maximal and spatial compact stabilization agree](compact-stabilization-tensor-comparison.md)
+- [Operator K-groups of a genuinely graded C*-algebra](graded-operator-k-groups.md)

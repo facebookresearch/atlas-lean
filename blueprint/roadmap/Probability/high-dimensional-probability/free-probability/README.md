@@ -68,3 +68,9 @@ and free semicircular families on the full Fock space.
 - [Fock spaces and free variables](fock-spaces-and-free-variables/README.md)
 - [Free limits and transforms](free-limits-and-transforms/README.md)
 - [Free products and probability spaces](free-products-and-probability-spaces/README.md)
+
+- [The almost periodic modular model of circular weights](generalized-circular-modular-model.md)
+- [The faithful vacuum state on a generalized-circular algebra](generalized-circular-von-neumann-state.md)
+- [The generalized-circular von Neumann algebra is QWEP](generalized-circular-qwep-model.md)
+- [The nontrivial circular modular centralizer](generalized-circular-nontrivial-centralizer.md)
+- [The tracial circular model is a free-group algebra](generalized-circular-tracial-group-model.md)
