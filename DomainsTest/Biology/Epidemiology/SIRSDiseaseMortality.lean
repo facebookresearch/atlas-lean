@@ -56,7 +56,7 @@ example : 0 ≤ sirsParams.θ ∧ 0 < sirsParams.δ ∧ sirsParams.δ < sirsPara
 -- `Δ = 169²` at `𝓑 = 35`.
 private theorem sirsParams_discriminant : discriminant sirsParams 35 = 169 ^ 2 := by
   rw [discriminant, bCoeff, sirsParams_σ, sirsParams_ω]
-  norm_num [sirsParams]
+  norm_num [discrim, sirsParams]
 
 -- `Î = 1/2` at `𝓑 = 35`.
 private theorem sirsParams_endemicI : endemicI sirsParams 35 = 1 / 2 := by
@@ -85,8 +85,8 @@ example : (35 : ℝ) - sirsParams.σ = 35 * (endemicI sirsParams 35 + endemicR s
   norm_num [sirsParams]
 
 -- The weight `a = 175/12` at `𝓑 = 35`.
-private theorem sirsParams_weight : weight sirsParams 35 = 175 / 12 := by
-  rw [weight, sirsParams_endemicR]
+private theorem sirsParams_lyapunovWeight : lyapunovWeight sirsParams 35 = 175 / 12 := by
+  rw [lyapunovWeight, sirsParams_endemicR]
   norm_num [sirsParams]
 
 /-- The Lyapunov function vanishes at the endemic equilibrium. -/
@@ -105,19 +105,20 @@ example : IsSolution sirsParams 35 (fun _ => 1 / 2) (fun _ => 2 / 5) := by
     norm_num [sirsParams]
 
 /-- The orbital identity at `(I, R) = (1/4, 1/5)`, `𝓑 = 35`: with `Î = 1/2`, `R̂ = 2/5` and
-`a = 175/12`, `(1 - Î / I) I' + a (R - R̂) R' = -179/48 = -(𝓑 - δ) (I - Î)² - a (ω - δ I) (R - R̂)²`.
--/
+`a = 175/12`, both `(1 - Î / I) I' + a (R - R̂) R'` and `-(𝓑 - δ) (I - Î)² - a (ω - δ I) (R - R̂)²`
+equal `-179/48`. -/
 example :
     (1 - endemicI sirsParams 35 / (1 / 4)) *
         ((35 * (1 - 1 / 4 - 1 / 5) + sirsParams.δ * (1 / 4) - sirsParams.σ) * (1 / 4)) +
-      weight sirsParams 35 * (1 / 5 - endemicR sirsParams 35) *
+      lyapunovWeight sirsParams 35 * (1 / 5 - endemicR sirsParams 35) *
         (sirsParams.γ * (1 / 4) - sirsParams.ω * (1 / 5) + sirsParams.δ * (1 / 5) * (1 / 4)) =
       -179 / 48 ∧
     -(35 - sirsParams.δ) * (1 / 4 - endemicI sirsParams 35) ^ 2 -
-        weight sirsParams 35 * (sirsParams.ω - sirsParams.δ * (1 / 4)) *
+        lyapunovWeight sirsParams 35 * (sirsParams.ω - sirsParams.δ * (1 / 4)) *
           (1 / 5 - endemicR sirsParams 35) ^ 2 =
       -179 / 48 := by
-  rw [sirsParams_endemicI, sirsParams_endemicR, sirsParams_weight, sirsParams_σ, sirsParams_ω]
+  rw [sirsParams_endemicI, sirsParams_endemicR, sirsParams_lyapunovWeight, sirsParams_σ,
+    sirsParams_ω]
   norm_num [sirsParams]
 
 /-- `orbital_identity` at the same point gives the same equality. -/
