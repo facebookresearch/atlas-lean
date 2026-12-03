@@ -30,17 +30,17 @@ one extra tip attached to its root by a new edge, and `𝒫(T*)` is defined in t
 * `admissiblePartitions V τ`: the admissible partitions of a set `V` of addresses with tips `τ`.
 * `plantedNodes T`, `plantedTips T`: the nodes and the tips of `T*`.
 * `IsCaterpillar T`: every internal node of `T` has a tip as one of its children.
-* `countPair T`: the postorder computation of `|𝒫(T)|` and `|𝒫(T*)|`, with its number of
+* `postorderCounts T`: the postorder computation of `|𝒫(T)|` and `|𝒫(T*)|`, with its number of
   arithmetic operations.
 
 ## Main result
 
 * `card_admissiblePartitions_formulas`: a single tip has `|𝒫(T)| = |𝒫(T*)| = 1`; a tree with left
   and right subtrees `l` and `r` has `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and
-  `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|` (Propositions 1 and 2); `countPair` returns both counts
-  with exactly `5 (n - 1)` arithmetic operations on a tree with `n` tips; a caterpillar with
-  `n ≥ 1` tips has `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}` (Proposition 3), so `4181` admissible
-  partitions for `n = 10`.
+  `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|` (Propositions 1 and 2); `postorderCounts` returns both
+  counts with exactly `5 (n - 1)` arithmetic operations on a tree with `n` tips; a caterpillar with
+  `n ≥ 1` tips has `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}` (Proposition 3), so `4181`
+  admissible partitions for `n = 10`.
 
 ## Proof sketch
 
@@ -512,7 +512,7 @@ private theorem isLocalLabeling_pull (hφ : Movable φ ρ V τ) {g : List Bool �
     exact hφ.inj this
   · intro v hv; simp [pull, hv]
 
-/-- **Moving labelings.** -/
+-- Moving labelings along an address map.
 private theorem natCard_isLocalLabeling_image (hφ : Movable φ ρ V τ) :
     Nat.card {g // IsLocalLabeling (φ ρ) (V.image φ) (τ.image φ) g} =
       Nat.card {f // IsLocalLabeling ρ V τ f} := by
@@ -618,7 +618,7 @@ private theorem starPart_root {σ c : List Bool} {B : Finset (List Bool)}
     {f : List Bool → List Bool} (hσ : σ ∉ B) : starPart σ B c f σ = σ := by
   simp [starPart, hσ]
 
-/-- **The star part is a labeling.** -/
+-- The star part is a labeling.
 private theorem isLocalLabeling_starPart {σ c : List Bool} {b : Bool}
     {B τB : Finset (List Bool)} (hB : Branch σ b B τB) {f : List Bool → List Bool}
     (hfσ : f σ = c) (hc : c ∉ τB) (hcases : ∀ v ∈ B, f v ∈ τB ∨ f v = c)
@@ -670,7 +670,7 @@ private theorem isLocalLabeling_starPart {σ c : List Bool} {b : Bool}
     have h2 : v ∉ B := fun e => hv (Finset.mem_insert_of_mem e)
     simp [starPart, h1, h2]
 
-/-- **Labels glued in from a star part.** -/
+-- Labels glued in from a star part.
 private theorem unstar_props {σ c : List Bool} {b : Bool} {B τB : Finset (List Bool)}
     (hB : Branch σ b B τB) {h : List Bool → List Bool}
     (hh : IsLocalLabeling σ (insert σ B) (insert σ τB) h) {F : List Bool → List Bool}
@@ -741,7 +741,7 @@ private theorem mem_fork_left {v : List Bool} (hv : v ∈ A) : v ∈ insert ρ (
 private theorem mem_fork_right {v : List Bool} (hv : v ∈ B) : v ∈ insert ρ (A ∪ B) :=
   Finset.mem_insert_of_mem (Finset.mem_union_right _ hv)
 
-/-- **Splitting at a binary node whose label comes from one side.** -/
+-- Splitting at a binary node whose label comes from one side.
 private noncomputable def forkEquiv (hA : Branch ρ a A τA) (hB : Branch ρ b B τB) (hab : a ≠ b) :
     {f // IsLocalLabeling ρ (insert ρ (A ∪ B)) (τA ∪ τB) f ∧ f ρ ∈ τA} ≃
       {g // IsLocalLabeling (ρ ++ [a]) A τA g} ×
@@ -949,7 +949,7 @@ private theorem planted_cases (hA : Branch (ρ ++ [c]) a A τA) (hB : Branch (ρ
     · exact absurd h (hB.incomp hA (Ne.symm hab) hw (hA.sub h'))
     · exact h'
 
-/-- **A planted tree whose root keeps its own label.** -/
+-- A planted tree whose root keeps its own label.
 private theorem planted_iff (hA : Branch (ρ ++ [c]) a A τA) (hB : Branch (ρ ++ [c]) b B τB)
     (hab : a ≠ b) {f : List Bool → List Bool} :
     (IsLocalLabeling ρ (insert ρ (insert (ρ ++ [c]) (A ∪ B))) (insert ρ (τA ∪ τB)) f ∧
@@ -1024,7 +1024,7 @@ private noncomputable def gluePlanted (ρ ρ' : List Bool) (A B : Finset (List B
   fun v => if v ∈ A then (if g v = ρ' then ρ else g v)
     else if v ∈ B then (if h v = ρ' then ρ else h v) else if v = ρ' then ρ else v
 
-/-- **A planted tree whose root joins the extra tip's part.** -/
+-- A planted tree whose root joins the extra tip's part.
 private noncomputable def plantedEquiv (hA : Branch (ρ ++ [c]) a A τA)
     (hB : Branch (ρ ++ [c]) b B τB) (hab : a ≠ b) :
     {f // IsLocalLabeling ρ (insert ρ (insert (ρ ++ [c]) (A ∪ B))) (insert ρ (τA ∪ τB)) f ∧
@@ -1548,27 +1548,28 @@ def IsCaterpillar : BinaryTree Unit → Prop
   | .nil => True
   | .node _ l r => (l = .nil ∧ IsCaterpillar r) ∨ (r = .nil ∧ IsCaterpillar l)
 
-/-- **The postorder count of transmission trees.** For a rooted binary tree `T` (`BinaryTree Unit`,
-whose tips are its `nil` leaves), `countPair T` is computed in one postorder traversal: a tip gives
-`(1, 1, 0)`, and a node whose left and right subtrees give `(a, a', k)` and `(b, b', m)` gives
-`(p, p + a' * b', k + m + 5)` with `p = a * b' + b * a'`. The last component counts the arithmetic
-operations performed, three products and two sums at each internal node. -/
-def countPair : BinaryTree Unit → ℕ × ℕ × ℕ
+/-- **The postorder count of transmission trees.** For a rooted binary tree `T`
+(`BinaryTree Unit`, whose tips are its `nil` leaves), `postorderCounts T` is computed in one
+postorder traversal: a tip gives `(1, 1, 0)`, and a node whose left and right subtrees give
+`(a, a', k)` and `(b, b', m)` gives `(p, p + a' * b', k + m + 5)` with `p = a * b' + b * a'`. The
+last component counts the arithmetic operations performed, three products and two sums at each
+internal node. -/
+def postorderCounts : BinaryTree Unit → ℕ × ℕ × ℕ
   | .nil => (1, 1, 0)
   | .node _ l r =>
-    let x := countPair l
-    let y := countPair r
+    let x := postorderCounts l
+    let y := postorderCounts r
     let p := x.1 * y.2.1 + y.1 * x.2.1
     (p, p + x.2.1 * y.2.1, x.2.2 + y.2.2 + 5)
 
-private theorem countPair_eq : ∀ T : BinaryTree Unit,
-    countPair T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
+private theorem postorderCounts_eq : ∀ T : BinaryTree Unit,
+    postorderCounts T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
       #(admissiblePartitions (plantedNodes T) (plantedTips T)), 5 * (T.numLeaves - 1))
   | .nil => by rw [card_nil, card_planted_nil]; rfl
   | .node _ l r => by
     have hl := l.numLeaves_pos
     have hr := r.numLeaves_pos
-    rw [countPair, countPair_eq l, countPair_eq r, card_planted_node, card_node]
+    rw [postorderCounts, postorderCounts_eq l, postorderCounts_eq r, card_planted_node, card_node]
     simp only [BinaryTree.numLeaves, Prod.mk.injEq, true_and]
     omega
 
@@ -1618,8 +1619,8 @@ in the same way. Then (Hall and Colijn 2019, Propositions 1–3):
 * a single tip has `|𝒫(T)| = |𝒫(T*)| = 1`;
 * if `T` has at least two tips, so that `T` is a root with left subtree `l` and right subtree `r`,
   then `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|`;
-* the postorder traversal `countPair` returns `|𝒫(T)|` and `|𝒫(T*)|`, using exactly `5 (n - 1)`
-  arithmetic operations on a tree with `n` tips;
+* the postorder traversal `postorderCounts` returns `|𝒫(T)|` and `|𝒫(T*)|`, using exactly
+  `5 (n - 1)` arithmetic operations on a tree with `n` tips;
 * if `T` is a caterpillar (`IsCaterpillar`: every internal node has a tip as a child) with `n ≥ 1`
   tips, then `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}`, where `F` is `Nat.fib` (`F₁ = F₂ = 1`); in
   particular a caterpillar with `10` tips has `4181` admissible partitions.
@@ -1642,7 +1643,7 @@ theorem card_admissiblePartitions_formulas :
               #(admissiblePartitions (plantedNodes l) (plantedTips l)) *
                 #(admissiblePartitions (plantedNodes r) (plantedTips r))) ∧
       (∀ T : BinaryTree Unit,
-        countPair T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
+        postorderCounts T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
           #(admissiblePartitions (plantedNodes T) (plantedTips T)), 5 * (T.numLeaves - 1))) ∧
       (∀ (T : BinaryTree Unit) (n : ℕ), IsCaterpillar T → T.numLeaves = n → 1 ≤ n →
         #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n - 1) ∧
@@ -1657,7 +1658,7 @@ theorem card_admissiblePartitions_formulas :
     rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, show 2 * (m + 1) = 2 * m + 2 by ring]
     exact card_caterpillar T hT m hn
   refine ⟨card_nil, card_planted_nil, fun l r => ⟨card_node l r, card_planted_node l r⟩,
-    countPair_eq, hcat, fun T hT hn => ?_⟩
+    postorderCounts_eq, hcat, fun T hT hn => ?_⟩
   rw [(hcat T 10 hT hn (by norm_num)).1]
   rfl
 

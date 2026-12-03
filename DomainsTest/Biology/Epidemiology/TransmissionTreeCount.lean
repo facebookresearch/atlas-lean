@@ -13,13 +13,13 @@ import Domains.Biology.Epidemiology.TransmissionTreeCount
 /-!
 # Tests for counting transmission trees compatible with a phylogeny
 
-The node and tip sets of small trees and of their planted versions; an explicit admissible
-partition of the two-tip tree and two partitions that are not admissible, one failing the tip
-condition and one failing connectivity; `countPair` evaluated on the two-tip tree, the three-tip
-tree, the balanced four-tip tree and the caterpillar with ten tips, with the counts it gives through
-`card_admissiblePartitions_formulas` (`2` and `3`, `5` and `8`, `12` and `21`, `4181`, matching
-Hall and Colijn's five transmission trees on a three-tip phylogeny and eight partitions of its
-unrooted version); and `IsCaterpillar` on these trees.
+Adjacency in `addrGraph`; the node and tip sets of small trees and of their planted versions; an
+explicit admissible partition of the two-tip tree and two partitions that are not admissible, one
+failing the tip condition and one failing connectivity; `postorderCounts` evaluated on the two-tip
+tree, the three-tip tree, the balanced four-tip tree and the caterpillar with ten tips, with the
+counts it gives through `card_admissiblePartitions_formulas` (`2` and `3`, `5` and `8`, `12` and
+`21`, `4181`, matching Hall and Colijn's five transmission trees on a three-tip phylogeny and eight
+partitions of its unrooted version); and `IsCaterpillar` on these trees.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.TransmissionTrees
@@ -50,6 +50,14 @@ theorem numLeaves_comb : ∀ n, (comb n).numLeaves = n + 1
   | n + 1 => by simp [comb, numLeaves_comb n]
 
 /-! ### Nodes and tips -/
+
+example : addrGraph.Adj [false] [false, true] := addrGraph_adj.2 (Or.inl ⟨true, rfl⟩)
+
+example : addrGraph.Adj [true, false] [true] := addrGraph_adj.2 (Or.inr ⟨false, rfl⟩)
+
+example : ¬ addrGraph.Adj [] [false, true] := by simp [addrGraph_adj]
+
+example : ¬ addrGraph.Adj [false] [true] := by simp [addrGraph_adj]
 
 example : nodeAddrs cherry = {[], [false], [true]} := by decide
 
@@ -141,19 +149,19 @@ example :
 
 /-! ### Counts -/
 
-example : countPair cherry = (2, 3, 5) := rfl
+example : postorderCounts cherry = (2, 3, 5) := rfl
 
-example : countPair threeTips = (5, 8, 10) := rfl
+example : postorderCounts threeTips = (5, 8, 10) := rfl
 
-example : countPair balancedFour = (12, 21, 15) := rfl
+example : postorderCounts balancedFour = (12, 21, 15) := rfl
 
-example : countPair (comb 9) = (4181, 6765, 45) := rfl
+example : postorderCounts (comb 9) = (4181, 6765, 45) := rfl
 
 /-- The three-tip tree has five admissible partitions and its planted version eight. -/
 example : #(admissiblePartitions (nodeAddrs threeTips) (leafAddrs threeTips)) = 5 ∧
     #(admissiblePartitions (plantedNodes threeTips) (plantedTips threeTips)) = 8 := by
   have h := card_admissiblePartitions_formulas.2.2.2.1 threeTips
-  rw [show countPair threeTips = (5, 8, 10) from rfl] at h
+  rw [show postorderCounts threeTips = (5, 8, 10) from rfl] at h
   simp only [Prod.mk.injEq] at h
   exact ⟨h.1.symm, h.2.1.symm⟩
 
@@ -161,7 +169,7 @@ example : #(admissiblePartitions (nodeAddrs threeTips) (leafAddrs threeTips)) = 
 the root to the right tip are all of them. -/
 example : #(admissiblePartitions (nodeAddrs cherry) (leafAddrs cherry)) = 2 := by
   have h := card_admissiblePartitions_formulas.2.2.2.1 cherry
-  rw [show countPair cherry = (2, 3, 5) from rfl] at h
+  rw [show postorderCounts cherry = (2, 3, 5) from rfl] at h
   simp only [Prod.mk.injEq] at h
   exact h.1.symm
 
@@ -171,7 +179,7 @@ example : #(admissiblePartitions (nodeAddrs balancedFour) (leafAddrs balancedFou
     #(admissiblePartitions (nodeAddrs (comb 3)) (leafAddrs (comb 3))) = 13 := by
   refine ⟨?_, ?_⟩
   · have h := card_admissiblePartitions_formulas.2.2.2.1 balancedFour
-    rw [show countPair balancedFour = (12, 21, 15) from rfl] at h
+    rw [show postorderCounts balancedFour = (12, 21, 15) from rfl] at h
     simp only [Prod.mk.injEq] at h
     exact h.1.symm
   · rw [(card_admissiblePartitions_formulas.2.2.2.2.1 (comb 3) 4 (isCaterpillar_comb 3)
