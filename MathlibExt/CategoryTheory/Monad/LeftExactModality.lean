@@ -76,10 +76,6 @@ noncomputable def ofIdempotentMonad
 /-- An object is modal when the unit into its reflection is invertible. -/
 abbrev IsModal (X : C) : Prop := IsIso (M.unit.app X)
 
-/-- The canonical isomorphism from a modal object to its reflection. -/
-def unitIso (X : C) [hX : IsIso (M.unit.app X)] : X ≅ M.functor.obj X :=
-  @asIso C _ X (M.functor.obj X) (M.unit.app X) hX
-
 /-- Extend a map into a modal object uniquely across the modality unit. -/
 def factor {X Y : C} [hY : IsIso (M.unit.app Y)] (f : X ⟶ Y) : M.functor.obj X ⟶ Y :=
   M.functor.map f ≫
