@@ -18,8 +18,8 @@ public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 
 For a prime `p` not dividing `N`, the double coset operator of `(1 0; 0 p)` on modular forms of
 weight `k` on `Γ₁(N)` (`ModularForm.heckeTGamma1`) sends a modular form of type `(k, ε)` on `Γ₀(N)`
-to one of type `(k, ε)` (`ModularForm.HasNebentypus.heckeTGamma1`). Its agreement with
-Deligne–Serre's `T_p`, defined by `q`-expansions (1.6.1), is not proved here.
+to one of type `(k, ε)` (`ModularForm.HasNebentypus.heckeTGamma1`). On such a form it acts on
+`q`-expansions by Deligne–Serre's formula (1.6.1) (`ModularForm.qCoeff_heckeTGamma1`).
 -/
 
 @[expose] public section
@@ -172,8 +172,9 @@ theorem mem_mul_conj_iff {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (a x : GL (Fi
 Normalisation: the slash action is Mathlib's, which for `det g > 0` is
 `(f ∣[k] g)(τ) = det(g)^(k-1) (cτ + d)^(-k) f(gτ)`; the factor `det(g)^(k-1)` is included. The
 definition allows every prime `p`. Deligne–Serre define `T_p` for `p ∤ N` by its `q`-expansion,
-formula (1.6.1), and for `p ∣ N` the corresponding operator is `U_p` (1.6.2), not `T_p`. That
-`heckeTGamma1` acts on the `q`-expansion of a form of type `(k, ε)` by (1.6.1) is not proved here.
+formula (1.6.1), and for `p ∣ N` the corresponding operator is `U_p` (1.6.2), not `T_p`. For
+`p ∤ N`, `heckeTGamma1` acts on the `q`-expansion of a form of type `(k, ε)` by (1.6.1)
+(`ModularForm.qCoeff_heckeTGamma1`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §1.6, p. 509 ((1.6.1) and (1.6.2)); J. S. Milne, *Modular Functions and Modular
@@ -202,8 +203,8 @@ Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. É
 7 (1974), 507–530, §1.6, p. 509. Deligne and Serre define `T_p` on forms of type `(k, ε)` by its
 `q`-expansion, formula (1.6.1), and state without proof that the result is again of type `(k, ε)`.
 This theorem is the corresponding statement for the double coset operator
-`[Γ₁(N) (1 0; 0 p) Γ₁(N)]_k`; its agreement with (1.6.1) is a separate result, not proved here.
-The proof here is worked out. -/
+`[Γ₁(N) (1 0; 0 p) Γ₁(N)]_k`; with `ModularForm.qCoeff_heckeTGamma1` it gives Deligne–Serre's
+statement (`ModularForm.exists_heckeT_of_hasNebentypus`). The proof here is worked out. -/
 theorem HasNebentypus.heckeTGamma1 [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     {ε : DirichletCharacter ℂ N} {f : ModularForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k}
     (hf : HasNebentypus ε f) :
