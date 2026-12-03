@@ -121,25 +121,6 @@ coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q 
 takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
 
 
-/-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
-number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
-that $\tilde P^p \equiv \tilde P(x^p) \pmod{p^a}$ coefficientwise, where $\tilde P(x^p)$ is
-obtained from $\tilde P$ by replacing each monomial $x^e$ with $x^{pe}$. Write
-$\operatorname{ct}[F]$ for the constant term of a Laurent polynomial $F$, and suppose that $p$
-divides $\operatorname{ct}[\tilde P^{n_0}]$ for some natural number $n_0$. Then for every
-Laurent polynomial $Q$ in $r$ variables with integer coefficients, the set of natural numbers $n$
-such that $p^a$ divides $\operatorname{ct}[\tilde P^n Q]$ has natural density $1$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 31 (`jis-2026-26.4.2-lem-31`). -/
-public theorem_wanted constantTerm_tilde_zero_density {r p a : ℕ} (hp : p.Prime)
-    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hPt : ∀ j, (Pt ^ p).coeff j ≡
-      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
-    (h : ∃ n₀, (p : ℤ) ∣ (Pt ^ n₀).coeff 0) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
-    ({n : ℕ | (p : ℤ) ^ a ∣ (Pt ^ n * Q).coeff 0} : Set ℕ).HasDensity 1
-
 /-- **Linear recurrence of constant terms modulo $p^a$.** Let $p$ be a prime, let $a \ge 1$, and
 let $P, Q$ be Laurent polynomials with integer coefficients in $r$ variables; write
 $\operatorname{ct}[f]$ for the constant term of $f$. Suppose $p^a \nmid \operatorname{ct}[P^n Q]$
