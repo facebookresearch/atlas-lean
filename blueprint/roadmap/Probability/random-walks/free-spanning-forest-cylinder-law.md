@@ -8,9 +8,9 @@ A *rule* $\Phi(G, U, e) \in \{0, 1\}$ takes such a graph, real labels $U = (U_v)
 
 In the source (OpenAI), the graphs, the rules and their properties are those of Section 1.1. The definition asks for the limits along every exhaustion; that they exist, do not depend on the exhaustion, are supported on spanning forests and are transported by graph isomorphisms is Proposition 2.2, which lets the source write $\mathrm{FUSF}_G$ for the limit. Theorem 1.1 gives one Borel, root-independent, equivariant rule that does so on every such graph ([A universal factor of IID for the free uniform spanning forest](free-spanning-forest-factor.md)).
 
-Such a graph has countably many vertices and edges (Section 5). Coded with vertex set $\mathbb N$ by its symmetric Boolean adjacency matrix with false diagonal, its possible edges by strictly increasing pairs of endpoints and its isomorphisms by permutations of $\mathbb N$, a rule becomes a function of a graph code, real labels on $\mathbb N$ and an edge code, Borel in the three jointly and equivariant under simultaneous relabelling of the three.
+Such a graph has countably many vertices and edges (Section 5).
 
-The source is an unrefereed preprint; a Lean formalization states these definitions for graphs coded on the natural numbers (cited at 3344da59991ed94f9ba711217b29c1d760badfa6, in the openai/math repository).
+The source is an unrefereed preprint.
 
 ## Sources
 
