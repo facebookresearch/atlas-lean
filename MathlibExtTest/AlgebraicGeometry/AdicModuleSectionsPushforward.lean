@@ -12,7 +12,14 @@ import MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry AdicRingedSiteOperations AdicDerivedCompactSupports
-open WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted
+open MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward
+
+-- The public comparison itself computes to restriction along the inverse terminal isomorphism.
+example (E : Type) [CommRing E] [TopologicalSpace E] [IsTopologicalRing E]
+    {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E] (M : ModuleSheaf E X)
+    (s : (sections E Y).obj ((pushforward E p).obj M)) :
+    ((sectionsPushforwardNormalization E p).ordinary.hom.app M) s =
+      M.val.map (baseChangeTerminalIso p).inv.op s := rfl
 
 -- Sections on X have unique preimages on the terminal object after direct image.
 example (E : Type) [CommRing E] [TopologicalSpace E] [IsTopologicalRing E]
