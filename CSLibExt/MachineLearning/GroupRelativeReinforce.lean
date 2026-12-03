@@ -37,7 +37,8 @@ it holds for any responses, however they were sampled.
 * `hasFDerivAt_consistencyLoss`: the derivative of `L̂` at `θₜ` in any real normed space, given
   derivatives of the log-likelihoods at `θₜ`.
 
-The parameter space is any real Hilbert space, such as `ℝ^d` (`EuclideanSpace ℝ (Fin d)`).
+The gradient results take the parameter in any real Hilbert space, such as `ℝ^d`
+(`EuclideanSpace ℝ (Fin d)`), and the derivative form in any real normed space.
 
 Source: C. Yao, Y. Chen, Y. Sun, Y. Chen, W. Zhang, X. Pan, Y. Li and B. Ding, *Group-Relative
 REINFORCE Is Secretly an Off-Policy Algorithm: Demystifying Some Myths About GRPO and Its
@@ -65,7 +66,7 @@ pairwise consistency loss is the function
 $$\hat L(\theta) = \frac{1}{K^2} \sum_{i < j} \frac{(a_i(\theta) - a_j(\theta))^2}{(1+\tau)^2},$$
 
 the sum running over the pairs of indices $i < j$. Here $\log$ is `Real.log`, with $\log 0 = 0$
-and $\log(-a) = \log a$, and a quotient by $0$ is $0$, so the loss is $0$ when $\tau = -1$.
+and $\log(-a) = \log a$, and a quotient by $0$ is $0$.
 
 Source: C. Yao, Y. Chen, Y. Sun, Y. Chen, W. Zhang, X. Pan, Y. Li and B. Ding, *Group-Relative
 REINFORCE Is Secretly an Off-Policy Algorithm: Demystifying Some Myths About GRPO and Its
