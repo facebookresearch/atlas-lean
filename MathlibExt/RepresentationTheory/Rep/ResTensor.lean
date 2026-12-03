@@ -216,6 +216,9 @@ theorem resTensorPowIsoSucc_inv_comp_resTensorPowHeadTailIso_hom
         (𝟙 (Rep.res f A) ⊗ₘ
           (resTensorPowIsoSucc f
             (Iso.refl (Rep.res f A)) n).inv) := by
+  dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+    Functor.mapIso, Iso.trans, Iso.refl]
+  simp only [TensorPower.tensorPowMap_id, Category.id_comp]
   have hdelta :
       (Functor.Monoidal.μIso (resFunctor f) A (TensorPower.tensorPowObj A (n + 1))).inv =
         (resTensorIso f A (TensorPower.tensorPowObj A (n + 1))).inv := rfl
@@ -226,8 +229,7 @@ theorem resTensorPowIsoSucc_inv_comp_resTensorPowHeadTailIso_hom
         (TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)).inv)) h
   simp only [Category.assoc, Iso.inv_hom_id_assoc, id_tensorHom,
     whiskerLeft_hom_inv, Category.comp_id] at hs
-  simpa only [resTensorPowIsoSucc, Functor.mapIso_refl, Iso.trans_refl,
-    resTensorPowHeadTailIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
+  simpa only [resTensorPowHeadTailIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     hdelta, Category.assoc, id_tensorHom] using hs.symm
 
 @[simp]
@@ -293,15 +295,13 @@ theorem resTensorPowMapSucc_succ
     resTensorPowMapSucc f phi (n + 1) =
       (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
         (resTensorPowMapSucc f phi n ⊗ₘ phi) := by
-  have hdelta :
-      (Functor.Monoidal.μIso (resFunctor f) (TensorPower.tensorPowObj A (n + 1)) A).inv =
-        (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv := rfl
-  unfold resTensorPowMapSucc
-  conv =>
-    lhs
-    rw [TensorPower.mapTensorPowObjIso_succ, TensorPower.tensorPowMap_succ]
-  simp only [Iso.trans_hom, Iso.symm_hom, tensorIso_hom, Iso.refl_hom,
-    hdelta, Category.assoc, tensorHom_comp_tensorHom, Category.id_comp]
+  let s := TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)
+  let q := TensorPower.tensorPowMap phi (n + 1)
+  change ((resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
+      (s.hom ⊗ₘ 𝟙 (Rep.res f A))) ≫ (q ⊗ₘ phi) =
+    (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
+      ((s.hom ≫ q) ⊗ₘ phi)
+  rw [Category.assoc, tensorHom_comp_tensorHom, Category.id_comp]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
@@ -440,7 +440,9 @@ theorem resTensorPow_prepend_coherence
     have hdelta :
         (Functor.Monoidal.μIso (resFunctor f) A (TensorPower.tensorPowObj A (n + 1))).inv =
           (resTensorIso f A (TensorPower.tensorPowObj A (n + 1))).inv := rfl
-    simp only [resTensorPowIsoSucc, Functor.mapIso_refl, Iso.trans_refl]
+    dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+      Functor.mapIso, Iso.trans, Iso.refl]
+    simp only [TensorPower.tensorPowMap_id, Category.comp_id]
     apply (cancel_mono (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).hom).1
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     rw [TensorPower.mapTensorPowObjIso_hom_headTail]
@@ -948,8 +950,10 @@ theorem resTensorPowMapSucc_prepend_naturality
       rw [show (resFunctor f).map
             (TensorPower.tensorPowPrependMap u n) ≫ cₙ₁ = cₙ ≫ p by
         dsimp only [cₙ, cₙ₁, p, u']
-        simpa only [resTensorPowIsoSucc, Functor.mapIso_refl, Iso.trans_refl] using
-          resTensorPow_prepend_coherence f A u n]
+        have hc := resTensorPow_prepend_coherence f A u n
+        dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+          Functor.mapIso, Iso.trans, Iso.refl] at hc
+        simpa only [TensorPower.tensorPowMap_id, Category.comp_id] using hc]
     _ = cₙ ≫
         (p ≫ TensorPower.tensorPowMap phi (n + 2)) := by
           simp only [Category.assoc]
@@ -982,8 +986,9 @@ theorem resTensorPowIsoSucc_inv
         (resTensorPowIsoSucc f
           (Iso.refl (Rep.res f A)) n).inv := by
   rw [resTensorPowMapSucc_id_eq_tensorPowMap]
-  simp only [resTensorPowIsoSucc, Functor.mapIso_refl, Iso.trans_refl,
-    Iso.trans_inv, Functor.mapIso_inv, TensorPower.tensorPowFunctor_map]
+  dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+    Functor.mapIso, Iso.trans, Iso.refl]
+  simp only [TensorPower.tensorPowMap_id, Category.id_comp]
 
 /-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
