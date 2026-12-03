@@ -67,7 +67,9 @@ theorem mem_leftContexts_iff [DecidableEq α] {y s : List α} {a : α} :
     rw [List.drop_eq_getElem_cons h, List.cons_prefix_cons] at hk
     exact ⟨⟨k, h⟩, hk.2, hk.1.symm⟩
 
-private theorem ends_iff {y u : List α} {a b : α} :
+-- `a :: (u ++ [b])` is minimal absent from `y` exactly when it does not occur while `a :: u` and
+-- `u ++ [b]` do.
+theorem isMinimalAbsent_cons_append_iff {y u : List α} {a b : α} :
     IsMinimalAbsent y (a :: (u ++ [b])) ↔
       ¬ (a :: (u ++ [b]) <:+: y) ∧ (a :: u) <:+: y ∧ (u ++ [b]) <:+: y := by
   constructor
@@ -84,6 +86,21 @@ private theorem ends_iff {y u : List α} {a b : α} :
       · exact he.isInfix.trans hp
     · exact h.trans hs
 
+-- For a word of length at least two, `IsMinimalAbsent` says that the word does not occur while the
+-- word without its first letter and the word without its last letter do.
+theorem isMinimalAbsent_iff {y x : List α} (h : 2 ≤ x.length) :
+    IsMinimalAbsent y x ↔ ¬ (x <:+: y) ∧ x.tail <:+: y ∧ x.dropLast <:+: y := by
+  obtain _ | ⟨a, s⟩ := x
+  · simp at h
+  have hs : s ≠ [] := by
+    rintro rfl
+    simp at h
+  obtain ⟨u, b, rfl⟩ : ∃ u b, s = u ++ [b] :=
+    ⟨_, _, (List.dropLast_concat_getLast hs).symm⟩
+  rw [isMinimalAbsent_cons_append_iff, List.tail_cons, List.dropLast_cons_of_ne_nil (by simp),
+    List.dropLast_concat]
+  tauto
+
 /-- For a nonempty suffix `s` over an alphabet with decidable equality, `a :: s` is minimal
 absent from `y` exactly when `s` occurs in `y` and `a` precedes its longest proper prefix but
 never `s` itself. The occurrence of `s` is required even when its proper prefix is empty. -/
@@ -92,7 +109,8 @@ theorem isMinimalAbsent_cons_iff [DecidableEq α] {y s : List α} {a : α} (hs :
       s <:+: y ∧ a ∈ leftContexts y s.dropLast \ leftContexts y s := by
   obtain ⟨u, b, rfl⟩ : ∃ u b, s = u ++ [b] :=
     ⟨_, _, (List.dropLast_concat_getLast hs).symm⟩
-  rw [ends_iff, Finset.mem_sdiff, List.dropLast_concat, mem_leftContexts_iff, mem_leftContexts_iff]
+  rw [isMinimalAbsent_cons_append_iff, Finset.mem_sdiff, List.dropLast_concat, mem_leftContexts_iff,
+    mem_leftContexts_iff]
   exact ⟨fun h => ⟨h.2.2, h.2.1, h.1⟩, fun h => ⟨h.2.2, h.2.1, h.1⟩⟩
 
 variable [LinearOrder α]
@@ -138,7 +156,9 @@ private theorem interiorCut {y : List α} {i : ℕ} (hi : i + 1 < y.length) :
     (0 :: lcpArray y).getD (i + 1) 0 = lcp (row y i) (row y (i + 1)) :=
   adj_entry y (suffixArray y) i (by simpa only [suffixArray_length] using hi)
 
-private theorem lcp_boundary {u x z : List α} {b : α} (hx : u ++ [b] <+: x)
+-- Two lists that start with `u`, one continuing with `b` and the other not, have longest common
+-- prefix `u`.
+theorem lcp_boundary {u x z : List α} {b : α} (hx : u ++ [b] <+: x)
     (hz : u <+: z) (hn : ¬ (u ++ [b] <+: z)) : lcp x z = u.length := by
   have hu := (List.prefix_append u [b]).trans hx
   apply le_antisymm
@@ -151,7 +171,8 @@ private theorem lcp_boundary {u x z : List α} {b : α} (hx : u ++ [b] <+: x)
   · exact le_lcp_iff.mpr ⟨le_min hu.length_le hz.length_le,
       (List.prefix_iff_eq_take.mp hu).symm.trans (List.prefix_iff_eq_take.mp hz)⟩
 
-private theorem rank_of_pos {y : List α} {p : ℕ} (hp : p < y.length) :
+-- Every position of a text is the entry of some row of its suffix array.
+theorem rank_of_pos {y : List α} {p : ℕ} (hp : p < y.length) :
     ∃ r < y.length, (suffixArray y).getD r 0 = p := by
   obtain ⟨r, hr, he⟩ := List.mem_iff_getElem.mp (mem_suffixArray_iff.mpr hp)
   exact ⟨r, by simpa only [suffixArray_length] using hr, by
@@ -248,7 +269,7 @@ theorem exists_neighborWindow {y s : List α} {a : α} (h : IsMinimalAbsent y (a
     rintro rfl
     exact absurd h.1 (by simp)
   obtain ⟨u, b, rfl⟩ : ∃ u b, s = u ++ [b] := ⟨_, _, (List.dropLast_concat_getLast hs).symm⟩
-  obtain ⟨hn, hp, hs⟩ := ends_iff.mp h
+  obtain ⟨hn, hp, hs⟩ := isMinimalAbsent_cons_append_iff.mp h
   obtain ⟨r, d, hpre, he⟩ := hasWindow_of_ends hn hp hs
   refine ⟨r, d, ?_, he, ?_⟩
   · change (suffixArray y).getD r 0 + (neighborWindow y (r, d)).2 ≤ y.length

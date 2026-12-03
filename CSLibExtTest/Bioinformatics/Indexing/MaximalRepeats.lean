@@ -53,6 +53,16 @@ private theorem not_maximalRepeat : ¬ IsMaximalRepeat ex [1] ∧ ¬ IsMaximalRe
 -- The sets of Theorem 2 for `α = ACT`; `G` ends the string, so `†` (`none`) never follows `ACT`.
 #guard enclosingPairs ex [0, 1, 3] = {(none, some 0), (some 0, some 2)}
 
+-- The suffix array, the LCP array and the Burrows–Wheeler transform of `ACTAACTG` with the sentinel
+-- appended: Table 1 of Pinho et al. with a first row for the sentinel suffix. The adjacent rows of
+-- `ACTAACTG` and `ACTG` have LCP entry `3`, the length of the maximal repeat `ACT`, and their
+-- Burrows–Wheeler symbols `⊥` and `A` differ, as their left characters `#` and `A` do.
+#guard Cslib.Algorithms.Lean.SuffixArray.suffixArray (BWT.withSentinel ex) =
+  [8, 3, 0, 4, 1, 5, 7, 2, 6]
+#guard Cslib.Algorithms.Lean.SuffixArray.lcpArray (BWT.withSentinel ex) = [0, 1, 3, 0, 2, 0, 0, 1]
+#guard BWT.bwt ex = [((2 : ℕ) : WithBot ℕ), (3 : ℕ), ⊥, (0 : ℕ), (0 : ℕ), (0 : ℕ), (3 : ℕ),
+  (1 : ℕ), (1 : ℕ)]
+
 -- The minimal absent words of length at least three are `AAA`, `TAC` and `AACTA`, as in Example 1.
 #guard (enumerate ex).filter (3 ≤ ·.length) = {[0, 0, 0], [3, 0, 1], [0, 0, 1, 3, 0]}
 
