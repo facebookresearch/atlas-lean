@@ -28,6 +28,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import MathlibExt.NumberTheory.BalLogarithmicIntegralSum
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.Iterative
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel
@@ -138,17 +139,6 @@ public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHei
       Asymptotics.IsEquivalent atTop
         (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
         (fun x : ℝ => A / r * x ^ r)
-
-/-- **A logarithmic-integral sum.** For every real $\beta > 0$,
-$$\sum_{i=2}^{m} \frac{i^{\beta - 1}}{\log i} \sim \frac{m^\beta}{\beta \log m}$$
-as $m \to \infty$ through the natural numbers.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 5 (`integers-2026-A116-lem-5`). -/
-public theorem_wanted sum_rpow_div_log_isEquivalent {β : ℝ} (hβ : 0 < β) :
-    Asymptotics.IsEquivalent atTop
-      (fun m : ℕ => ∑ i ∈ Finset.Icc 2 m, (i : ℝ) ^ (β - 1) / Real.log i)
-      (fun m : ℕ => (m : ℝ) ^ β / (β * Real.log m))
 
 /-- **Prime-harmonic growth of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be
 a sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let
