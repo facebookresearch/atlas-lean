@@ -18,8 +18,8 @@ open MvPolynomial
 
 #check @MvPolynomial.pderiv_notMem_or_of_isSmoothAt
 
-/-- At a smooth point of a plane curve that is nonzero in every fibre, a partial derivative is
-nonzero. -/
+/-- At a smooth point of a plane curve that is nonzero in every fibre, one of the partial
+derivatives does not lie in `q`. -/
 example {A : Type} [CommRing A] (f : MvPolynomial (Fin 2) A)
     (hf : ∀ (P : Ideal A) [P.IsPrime], map (algebraMap A P.ResidueField) f ≠ 0)
     (q : Ideal (MvPolynomial (Fin 2) A ⧸ Ideal.span {f})) [q.IsPrime] [Algebra.IsSmoothAt A q] :

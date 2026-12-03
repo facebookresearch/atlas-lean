@@ -84,8 +84,15 @@ private theorem eval_pderiv_ne_zero_or_of_formallySmooth_away {A L : Type*} [Com
 `f ∈ A[x, y]` with nonzero image in `κ(P)[x, y]` for every prime `P` of `A`, and
 `B = A[x, y]/(f)`. If `A → B` is smooth at a prime `q` of `B`, then `∂f/∂x ∉ q` or `∂f/∂y ∉ q`.
 
-The Stacks project states this for `f` with nonconstant image in every fibre; only the nonvanishing
-of the images is used. Sources: the Stacks project, Lemma 10.137.15 (Tag 00TE) and Tag 00TA. -/
+This is the "only if" direction of the Jacobian criterion, The Stacks Project, Lemma 10.137.15
+(Tag 00TE), for one equation in two variables. There `B` is a relative global complete
+intersection (Definition 10.136.5, Tag 00SP): every nonempty fibre of `Spec B → Spec A` has
+dimension `1`, which here says exactly that `f` has nonzero image in every `κ(P)[x, y]`, a nonzero
+constant image giving an empty fibre. Smoothness at `q` is Definition 10.137.10 (Tag 00TB), which
+`Algebra.IsSmoothAt A q` matches here because `B` is finitely presented over `A`.
+
+Source: The Stacks Project, Lemma 10.137.15 (Tag 00TE), Definition 10.136.5 (Tag 00SP) and
+Definition 10.137.10 (Tag 00TB). -/
 theorem pderiv_notMem_or_of_isSmoothAt {A : Type*} [CommRing A] (f : MvPolynomial (Fin 2) A)
     (hf : ∀ (P : Ideal A) [P.IsPrime], map (algebraMap A P.ResidueField) f ≠ 0)
     (q : Ideal (MvPolynomial (Fin 2) A ⧸ Ideal.span {f})) [q.IsPrime] [Algebra.IsSmoothAt A q] :
