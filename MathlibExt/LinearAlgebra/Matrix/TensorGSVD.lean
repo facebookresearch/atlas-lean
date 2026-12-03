@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Logic.Equiv.Prod
 import Mathlib.Tactic.Linarith
 
@@ -452,6 +453,87 @@ theorem MultiPair.core_angles (g : MultiPair A B) (a p : (j : I) → Fin (d j)) 
   g.row.contract_angles _ a p
 
 end Modes
+
+section OneMatchedMode
+
+/-- Reindex the two left frames separately and their shared column basis together. -/
+def pullPair {K H J K' H' J' : Type*} [Fintype K] [Fintype H] [Fintype J] [DecidableEq J]
+    [Fintype K'] [Fintype H'] [Fintype J'] [DecidableEq J'] {A : Matrix K J ℝ} {B : Matrix H J ℝ}
+    (g : MatrixPair A B) (k : K' ≃ K) (h : H' ≃ H) (e : J' ≃ J) :
+    MatrixPair (A.submatrix k e) (B.submatrix h e) where
+  left₁ := g.left₁.submatrix k e
+  left₂ := g.left₂.submatrix h e
+  right := Units.map (Matrix.reindexRingEquiv ℝ e.symm).toMonoidHom g.right
+  σ₁ := g.σ₁ ∘ e
+  σ₂ := g.σ₂ ∘ e
+  gram₁ := by
+    change g.left₁ᵀ.submatrix e k * g.left₁.submatrix k e = 1
+    rw [Matrix.submatrix_mul_equiv, g.gram₁, Matrix.submatrix_one_equiv]
+  gram₂ := by
+    change g.left₂ᵀ.submatrix e h * g.left₂.submatrix h e = 1
+    rw [Matrix.submatrix_mul_equiv, g.gram₂, Matrix.submatrix_one_equiv]
+  normalized j := (e.sum_comp fun i => g.right.val i (e j) ^ 2).trans (g.normalized (e j))
+  pos₁ j := g.pos₁ (e j)
+  pos₂ j := g.pos₂ (e j)
+  decomp₁ := by
+    change A.submatrix k e = _ * _ * g.right.valᵀ.submatrix e e
+    rw [← Matrix.submatrix_diagonal_equiv, Matrix.submatrix_mul_equiv,
+      Matrix.submatrix_mul_equiv, ← g.decomp₁]
+  decomp₂ := by
+    change B.submatrix h e = _ * _ * g.right.valᵀ.submatrix e e
+    rw [← Matrix.submatrix_diagonal_equiv, Matrix.submatrix_mul_equiv,
+      Matrix.submatrix_mul_equiv, ← g.decomp₂]
+
+variable {n : ℕ} {K H : Type*} [Fintype K] [Fintype H]
+
+/-- Regard a matrix as an order-two array in the finite-family representation. -/
+def singleMode {L : Type*} (D : Matrix L (Fin n) ℝ) : Matrix L (Unit → Fin n) ℝ :=
+  of fun k a => D k (a ())
+
+/-- The rows of the unique column-mode unfolding carry no other matched coordinates. -/
+def singleRow (L : Type*) (n : ℕ) :
+    (L × ({i : Unit // i ≠ ()} → Fin n)) ≃ L where
+  toFun p := p.1
+  invFun k := (k, fun j => False.elim (j.2 (Subsingleton.elim _ _)))
+  left_inv p := by
+    refine Prod.ext ?_ ?_
+    · rfl
+    funext j
+    exact False.elim (j.2 (Subsingleton.elim _ _))
+  right_inv _ := rfl
+
+variable {A : Matrix K (Fin n) ℝ} {B : Matrix H (Fin n) ℝ}
+
+/-- Choose compatible factors for a pair of second-order tensors. The sole matched-mode GSVD
+and the row GSVD are both transported from the *same* matrix GSVD. An arbitrary `MultiPair`
+need not make this choice, in particular in a repeated-ratio block. -/
+def MatrixPair.toMultiPair (g : MatrixPair A B) :
+    MultiPair (d := fun _ : Unit => n) (singleMode A) (singleMode B) where
+  row := pullPair g (Equiv.refl K) (Equiv.refl H) (Equiv.funUnique Unit (Fin n))
+  col i := by
+    cases i
+    exact pullPair g (singleRow K n) (singleRow H n) (Equiv.refl (Fin n))
+
+/-- For compatible one-mode factors the analysis map is the inverse transpose of the
+row GSVD's own right factor, after reindexing its one-component tuples. -/
+theorem MatrixPair.toMultiPair_analysis (g : MatrixPair A B) :
+    g.toMultiPair.analysis = g.toMultiPair.row.right.invᵀ := by
+  ext i j
+  change (∏ _k : Unit, _) = _
+  rw [Fintype.prod_unique]
+  rfl
+
+/-- The two computed cores of the compatible order-two tensor decomposition are precisely
+the two ordinary diagonal matrices, with the one-component tuples as labels. -/
+theorem MatrixPair.toMultiPair_cores (g : MatrixPair A B) :
+    let m := g.toMultiPair
+    contract m.row.left₁ (singleMode A) m.analysis = diagonal (fun a => g.σ₁ (a ())) ∧
+    contract m.row.left₂ (singleMode B) m.analysis = diagonal (fun a => g.σ₂ (a ())) := by
+  dsimp only
+  rw [g.toMultiPair_analysis]
+  exact g.toMultiPair.row.orderTwo
+
+end OneMatchedMode
 
 end
 
