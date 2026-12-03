@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummands
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 
 /-!
