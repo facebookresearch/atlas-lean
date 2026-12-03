@@ -11,6 +11,7 @@ module
 import Mathlib.Tactic.Ring
 public import MathlibExt.Combinatorics.Enumerative.JosephusFunction
 import MathlibExt.NumberTheory.JosephusJosephusAddEqOfLe
+import MathlibExt.NumberTheory.JosephusLinearStepBound
 import MathlibExt.NumberTheory.JosephusWrapAround
 
 /-!
@@ -110,6 +111,28 @@ theorem josephus_add_eq_of_high (k ne m : ℕ)
       Nat.mul_succ, Nat.mod_eq_of_lt (by omega)]
     omega
 
+-- Subtracting at most one divisor reduces the quotient precisely when the remainder is too small.
+private lemma sub_div_eq_div_sub_ite_mod_lt {n d a : ℕ} (hd : 0 < d) (hq : 1 ≤ n / d)
+    (ha : a ≤ d) : (n - a) / d = n / d - (if n % d < a then 1 else 0) := by
+  have hqr : n % d + (n / d) * d = n := by
+    rw [Nat.mul_comm (n / d) d]
+    exact Nat.mod_add_div n d
+  have han : a ≤ n := ha.trans (by
+    simpa only [Nat.one_mul] using (Nat.le_div_iff_mul_le hd).1 hq)
+  have hr : n % d < d := Nat.mod_lt n hd
+  by_cases hb : n % d < a
+  · rw [ite_eq_left hb]
+    apply Nat.div_eq_of_lt_le
+    · rw [Nat.sub_mul, Nat.one_mul]
+      omega
+    · rw [Nat.sub_add_cancel hq]
+      omega
+  · rw [ite_eq_right hb, Nat.sub_zero]
+    apply Nat.div_eq_of_lt_le
+    · omega
+    · rw [Nat.add_mul, Nat.one_mul]
+      omega
+
 open MetaMathlibExt in
 /-- **Corollary 10**: for a high extremal point `n_e ≥ 2k - 3`, with
 `r = n_e mod (k - 1)` and `c = 1` if `r < k - 2 - n_e + J_k(n_e)`, else `0`,
@@ -187,7 +210,6 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
   -- precisely when that remainder is smaller than j - 1.
   let q := ne / d
   have hqr : r + d * q = ne := Nat.mod_add_div ne d
-  have hr : r < d := Nat.mod_lt ne hd
   have hq : 1 ≤ q := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using
     (show d ≤ ne by omega))
   have hc : c = if r < j - 1 then 1 else 0 := by
@@ -195,24 +217,7 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
     simp only [c, htest]
   have hm : m = q - c := by
     rw [hc]
-    change a / d = _
-    by_cases hb : r < j - 1
-    · rw [ite_eq_left hb]
-      apply Nat.div_eq_of_lt_le
-      · rw [Nat.sub_mul, Nat.one_mul, Nat.mul_comm q d]
-        dsimp [a]
-        omega
-      · rw [Nat.sub_add_cancel hq, Nat.mul_comm q d]
-        dsimp [a]
-        omega
-    · rw [ite_eq_right hb, Nat.sub_zero]
-      apply Nat.div_eq_of_lt_le
-      · rw [Nat.mul_comm q d]
-        dsimp [a]
-        omega
-      · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm q d]
-        dsimp [a]
-        omega
+    exact sub_div_eq_div_sub_ite_mod_lt hd hq (show j - 1 ≤ d by omega)
   have hcq : c ≤ q := by
     rw [hc]
     split
@@ -275,16 +280,22 @@ theorem josephus_next_low_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3 
   have hd : 0 < d := by dsimp only [d]; omega
   have hdne : d ≤ ne := by dsimp only [d]; omega
   have hn : 1 ≤ ne := by omega
-  have hjne : j ≤ ne := (josephus_range k ne hk hn).2
+  obtain ⟨hjpos, hjne⟩ : 1 ≤ j ∧ j ≤ ne := josephus_range k ne hk hn
+  have hjd : j ≤ d := (isLowExtremal_iff_le hk hn).1 hl
   have hs : s < d := Nat.mod_lt _ hd
   have hqs : s + d * q = ne - j := Nat.mod_add_div _ _
   have hmul (t : ℕ) : k * t = d * t + t := by
     rw [show k = d + 1 by dsimp only [d]; omega, Nat.add_mul, Nat.one_mul]
   -- The linear steps stay within the circle up to q, then overshoot by d - s.
   have hbefore (t : ℕ) (ht : t ≤ q) : j + k * t ≤ ne + t := by
-    have h := Nat.mul_le_mul_left d ht
-    rw [hmul]
-    omega
+    have hsucc : ne - 1 + 1 = ne := Nat.sub_add_cancel hn
+    have hsub : ne - 1 - (j - 1) = ne - j := by omega
+    have hjd' : josephus k (ne - 1 + 1) ≤ d := hsucc.symm ▸ hjd
+    have h := (shift_le_iff_le_div k (ne - 1) hk hjd').1 t
+    rw [hsucc] at h
+    change _ ↔ t ≤ (ne - 1 - (j - 1)) / d at h
+    rw [hsub] at h
+    exact h.2 ht
   have hcross : j + k * (q + 1) = N + (d - s) := by
     dsimp only [N]
     rw [hmul, Nat.mul_succ]
@@ -314,25 +325,8 @@ theorem josephus_next_low_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3 
   -- In the paper's quotient, subtracting the starting survivor borrows iff r < j.
   let p := ne / d
   have hrp : r + d * p = ne := Nat.mod_add_div ne d
-  have hr : r < d := Nat.mod_lt ne hd
   have hp : 1 ≤ p := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using hdne)
-  have hjd := (isLowExtremal_iff_le hk hn).1 hl
-  change j ≤ d at hjd
-  have hq : q = p - c := by
-    change (ne - j) / d = p - (if r < j then 1 else 0)
-    by_cases hb : r < j
-    · rw [ite_eq_left hb]
-      apply Nat.div_eq_of_lt_le
-      · rw [Nat.sub_mul, Nat.one_mul, Nat.mul_comm p d]
-        omega
-      · rw [Nat.sub_add_cancel hp, Nat.mul_comm p d]
-        omega
-    · rw [ite_eq_right hb, Nat.sub_zero]
-      apply Nat.div_eq_of_lt_le
-      · rw [Nat.mul_comm p d]
-        omega
-      · rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm p d]
-        omega
+  have hq : q = p - c := sub_div_eq_div_sub_ite_mod_lt hd hp hjd
   have hc : c ≤ p := by dsimp only [c]; split <;> omega
   have hquot : (k * ne - r) / d = ne + p := by
     apply Nat.div_eq_of_eq_mul_right hd
