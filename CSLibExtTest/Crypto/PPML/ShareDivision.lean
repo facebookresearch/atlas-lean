@@ -9,13 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.PPML.ShareDivision
+import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Examples of the exact division of two additive shares
 
-The midpoint of an even modulus reads as negative, unlike in Mathlib's `ZMod.valMinAbs`; `rdiv`
-rounds negative quotients toward `-∞`; `corr` takes each of its three values; and the remainder sum
-`A` reaches both ends of its range. A worked instance checks every term of the identity.
+The balanced residue `Int.bmod` reads the midpoint of an even modulus as negative, unlike Mathlib's
+`ZMod.valMinAbs`; `rdiv` rounds negative quotients toward `-∞`; `corr` takes each of its three
+values; neither `corr` nor `C` is determined by the shares' signs and remainders alone; and the
+remainder sum `A` reaches both ends of its range. A worked instance checks every term of the
+identity.
 -/
 
 @[expose] public section
@@ -25,11 +28,11 @@ namespace Cslib.Crypto.PPML.ShareDivision
 -- `n' = ⌈n / 2⌉` for an odd and an even modulus.
 private theorem ceilHalf_seven_eight : ceilHalf 7 = 4 ∧ ceilHalf 8 = 4 := by decide
 
--- Modulo 8 the midpoint 4 reads as -4, while `ZMod.valMinAbs` reads it as 4. Modulo 7 the two
--- readings agree: 3 reads as 3 and 4 as -3.
-private theorem signedLift_midpoint :
-    signedLift (4 : ZMod 8) = -4 ∧ ZMod.valMinAbs (4 : ZMod 8) = 4 ∧
-      signedLift (3 : ZMod 7) = 3 ∧ signedLift (4 : ZMod 7) = -3 := by
+-- Modulo 8 the signed lift reads the midpoint 4 as -4, while `ZMod.valMinAbs` reads it as 4.
+-- Modulo 7 the two readings agree: 3 reads as 3 and 4 as -3.
+private theorem bmod_midpoint :
+    Int.bmod ((4 : ZMod 8).val : ℤ) 8 = -4 ∧ ZMod.valMinAbs (4 : ZMod 8) = 4 ∧
+      Int.bmod ((3 : ZMod 7).val : ℤ) 7 = 3 ∧ Int.bmod ((4 : ZMod 7).val : ℤ) 7 = -3 := by
   decide
 
 -- Modulo 7, 6 reads as -1 and `rdiv 6 2 = idiv(-1, 2) = -1`, which is 6 (truncation toward zero
@@ -43,8 +46,21 @@ private theorem corr_values : corr (5 : ZMod 8) 3 2 = -1 ∧ corr (0 : ZMod 8) 4
     corr (1 : ZMod 8) 3 6 = 0 := by decide
 
 -- The first case: the signed lift of 5 is -3 = 3 + 2 + corr · 8.
-private theorem signedLift_corr :
-    signedLift (5 : ZMod 8) = signedLift (3 : ZMod 8) + signedLift (2 : ZMod 8) + (-1) * 8 := by
+private theorem bmod_corr :
+    Int.bmod ((5 : ZMod 8).val : ℤ) 8 =
+      Int.bmod ((3 : ZMod 8).val : ℤ) 8 + Int.bmod ((2 : ZMod 8).val : ℤ) 8 + (-1) * 8 := by
+  decide
+
+-- Modulo 16 with `d = 3`, the share pairs (1, 2) and (4, 5) have the same signs and the same
+-- remainders modulo 3, and the same `B`, but 1 + 2 = 3 reads as nonnegative and 4 + 5 = 9 as
+-- negative, so `corr` is 0 and -1 and `C` is 0 and 1.
+private theorem corr_needs_sign_of_sum :
+    negBit (1 : ZMod 16) = negBit (4 : ZMod 16) ∧ negBit (2 : ZMod 16) = negBit (5 : ZMod 16) ∧
+      (1 : ZMod 16).val % 3 = (4 : ZMod 16).val % 3 ∧
+      (2 : ZMod 16).val % 3 = (5 : ZMod 16).val % 3 ∧
+      shareQuotients 3 (1 : ZMod 16) 2 = shareQuotients 3 (4 : ZMod 16) 5 ∧
+      corr (3 : ZMod 16) 1 2 = 0 ∧ corr (9 : ZMod 16) 4 5 = -1 ∧
+      comparisonCount 3 (3 : ZMod 16) 1 2 = 0 ∧ comparisonCount 3 (9 : ZMod 16) 4 5 = 1 := by
   decide
 
 -- `A = -2d + 2`: modulo 8 with `d = 3` (`n⁰ = 2`), the shares 6 and 6 have remainders 0 and read as

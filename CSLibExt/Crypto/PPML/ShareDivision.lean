@@ -8,28 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Crypto.PPML.DReLUFromMSB
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.Tactic.LinearCombination
 
 /-!
 # Exact division of two additive shares by a public integer
 
 Read `x : ZMod n` through its unsigned lift `x.val`, in `{0, …, n - 1}` for `n ≠ 0`, and its
-signed lift `x.val - 1{x.val ≥ n'} · n`, where `n' = ⌈n / 2⌉`. For odd `n` the signed lift is
-Mathlib's `ZMod.valMinAbs` (`signedLift_eq_valMinAbs`), and for `n = 2 ^ ℓ` it is the
-two's-complement reading `DReLUFromMSB.toSigned` (`signedLift_eq_toSigned`). Dividing `x` by an
-integer `d` takes the floor quotient of the signed lift and reduces it modulo `n` (`rdiv`). For
-additive shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the quotient of `a` is the sum of the
-shares' quotients plus `corr · n¹ + 1 - C - B`, where `n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr`
-compares the signs of `a` and of the shares, and `B` and `C` depend on the shares' remainders
-modulo `d` (`rdiv_add_rdiv_add_correction`).
+signed lift `x.val - 1{x.val ≥ n'} · n`, where `n' = ⌈n / 2⌉`. The signed lift is core's balanced
+residue `Int.bmod x.val n` (`bmod_val_eq`), which reads the midpoint of an even modulus as
+`-(n / 2)`. Dividing `x` by an integer `d` takes the floor quotient of the signed lift and reduces
+it modulo `n` (`rdiv`). For additive shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the
+quotient of `a` is the sum of the shares' quotients plus `corr · n¹ + 1 - C - B`, where
+`n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr` compares the signs of `a` and of the shares, `B`
+depends on the shares' signs and remainders modulo `d`, and `C` also on `corr`
+(`rdiv_add_rdiv_add_correction`).
 
 The proof follows the source's appendix. The signed lift of `a` is the sum of the shares' signed
-lifts plus `corr · n` (`signedLift_of_add_eq`). Splitting each lift into its quotient and
-remainder by `d` leaves the remainder sum `A`, which lies between `-2d + 2` and `2d - 2`
+lifts plus `corr · n` (`bmod_val_of_add_eq`). Splitting each lift into its quotient and remainder
+by `d` leaves the remainder sum `A`, which lies between `-2d + 2` and `2d - 2`
 (`remainderSum_mem_Icc`), so that its floor quotient by `d` is `1 - C` (`fdiv_remainderSum`). The
 identity then holds in `ℤ` before the reduction modulo `n` (`fdiv_add_fdiv_add_correction`). This
 is arithmetic correctness, not a protocol: computing shares of `corr`, `B` and `C` is a separate
@@ -52,20 +50,17 @@ def ceilHalf (n : ℕ) : ℕ := (n + 1) / 2
 -- The indicator `1{x_u ≥ n'}` of the unsigned lift `x_u = x.val`.
 def negBit (x : ZMod n) : ℤ := if ceilHalf n ≤ x.val then 1 else 0
 
--- The signed lift `x_u - 1{x_u ≥ n'} · n`.
-def signedLift (x : ZMod n) : ℤ := x.val - negBit x * n
-
 /-- **Signed division of a residue modulo `n` by an integer.**
-For `x : ZMod n` and `d : ℤ`, `rdiv x d` is the floor quotient
-`Int.fdiv (x.val - 1{x.val ≥ n'} · n) d`, cast to `ZMod n`. Here `x.val` is the unsigned lift of
-`x`, in `{0, …, n - 1}` when `n ≠ 0` (for `n = 0`, `ZMod 0 = ℤ` and `x.val` is the absolute value
-of `x`); the threshold `n' = ⌈n / 2⌉` is computed as `(n + 1) / 2` in `ℕ`; `1{·}` is `1` when its
-condition holds and `0` otherwise; and `Int.fdiv` rounds the quotient toward `-∞` (it is `0` when
-`d = 0`).
+For `x : ZMod n` and `d : ℤ`, `rdiv x d` is the floor quotient `Int.fdiv (Int.bmod x.val n) d`,
+cast to `ZMod n`. Here `x.val` is the unsigned lift of `x`, in `{0, …, n - 1}` when `n ≠ 0` (for
+`n = 0`, `ZMod 0 = ℤ` and `x.val` is the absolute value of `x`); the balanced residue
+`Int.bmod x.val n` is `x.val - n` if `x.val ≥ n'` and `x.val` otherwise, for the threshold
+`n' = ⌈n / 2⌉`, computed as `(n + 1) / 2` in `ℕ`; and `Int.fdiv` rounds the quotient toward `-∞`
+(it is `0` when `d = 0`).
 
 Source: Rathee et al., *CrypTFlow2: Practical 2-Party Secure Inference*,
 [Equation (2)](https://arxiv.org/abs/2010.06457v1). -/
-def rdiv (x : ZMod n) (d : ℤ) : ZMod n := ((signedLift x).fdiv d : ℤ)
+def rdiv (x : ZMod n) (d : ℤ) : ZMod n := ((((x.val : ℤ).bmod n).fdiv d : ℤ) : ZMod n)
 
 -- The correction `corr`: `-1` when `a` reads as negative and both shares as nonnegative, `1` when
 -- `a` reads as nonnegative and both shares as negative, and `0` otherwise.
@@ -91,35 +86,28 @@ def comparisonCount (d : ℤ) (a a₀ a₁ : ZMod n) : ℤ :=
 
 -- `n' = ⌈n / 2⌉`.
 theorem ceilHalf_eq_ceil (n : ℕ) : (ceilHalf n : ℤ) = ⌈(n : ℚ) / 2⌉ := by
-  obtain ⟨k, rfl | rfl⟩ : ∃ k, n = 2 * k ∨ n = 2 * k + 1 := ⟨n / 2, by omega⟩
-  · rw [show ceilHalf (2 * k) = k by unfold ceilHalf; omega, eq_comm, Int.ceil_eq_iff]
-    push_cast
-    constructor <;> linarith
-  · rw [show ceilHalf (2 * k + 1) = k + 1 by unfold ceilHalf; omega, eq_comm, Int.ceil_eq_iff]
-    push_cast
-    constructor <;> linarith
+  have h := Rat.ceil_natCast_div_natCast n 2
+  push_cast at h
+  rw [h]
+  unfold ceilHalf
+  omega
 
--- For odd `n`, the signed lift is Mathlib's `ZMod.valMinAbs`. For even `n ≥ 2` the two differ at
--- `x.val = n / 2`, which `ZMod.valMinAbs` reads as `n / 2` and the signed lift as `-(n / 2)`.
-theorem signedLift_eq_valMinAbs (hn : Odd n) (x : ZMod n) : signedLift x = x.valMinAbs := by
-  obtain ⟨k, rfl⟩ := hn
-  have := ZMod.val_lt x
-  rw [ZMod.valMinAbs_def_pos]
-  unfold signedLift negBit ceilHalf
-  split_ifs <;> omega
-
--- For `n = 2 ^ ℓ`, the signed lift is the two's-complement reading `DReLUFromMSB.toSigned`.
-theorem signedLift_eq_toSigned (ℓ : ℕ) (x : ZMod (2 ^ ℓ)) :
-    signedLift x = DReLUFromMSB.toSigned ℓ x.val := by
-  have : NeZero (2 ^ ℓ) := ⟨by positivity⟩
-  have hx := ZMod.val_lt x
-  unfold signedLift negBit ceilHalf DReLUFromMSB.toSigned
-  rw [BitVec.toInt_eq_toNat_cond, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx]
-  split_ifs <;> omega
+-- For every `n`, the balanced residue of the unsigned lift is the signed lift
+-- `x_u - 1{x_u ≥ n'} · n`, in the page's indicator.
+theorem bmod_val_eq (x : ZMod n) : Int.bmod (x.val : ℤ) n = x.val - negBit x * n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [negBit, ceilHalf, Int.bmod]
+  · have : NeZero n := ⟨hn.ne'⟩
+    have hx := ZMod.val_lt x
+    have hmod : (x.val : ℤ) % (n : ℤ) = x.val := Int.emod_eq_of_lt (by omega) (by omega)
+    unfold negBit ceilHalf
+    rw [Int.bmod_def, hmod]
+    split_ifs <;> omega
 
 -- The signed lift of `a = a₀ + a₁` is the sum of the shares' signed lifts plus `corr · n`.
-theorem signedLift_of_add_eq [NeZero n] {a a₀ a₁ : ZMod n} (ha : a₀ + a₁ = a) :
-    signedLift a = signedLift a₀ + signedLift a₁ + corr a a₀ a₁ * n := by
+theorem bmod_val_of_add_eq [NeZero n] {a a₀ a₁ : ZMod n} (ha : a₀ + a₁ = a) :
+    Int.bmod (a.val : ℤ) n =
+      Int.bmod (a₀.val : ℤ) n + Int.bmod (a₁.val : ℤ) n + corr a a₀ a₁ * n := by
   subst ha
   have h₀ := ZMod.val_lt a₀
   have h₁ := ZMod.val_lt a₁
@@ -127,36 +115,38 @@ theorem signedLift_of_add_eq [NeZero n] {a a₀ a₁ : ZMod n} (ha : a₀ + a₁
     split_ifs with h
     · exact (ZMod.val_add_val_of_le h).symm
     · rw [ZMod.val_add_of_lt (not_le.mp h), Nat.add_zero]
-  unfold signedLift negBit corr ceilHalf
+  simp only [bmod_val_eq]
+  unfold negBit corr ceilHalf
   split_ifs at hsum ⊢ <;> omega
 
 -- The floor quotient of a signed lift, split along `x_u = x_u¹ · d + x_u⁰` and `n = n¹ · d + n⁰`.
-theorem fdiv_signedLift (x : ZMod n) {d : ℤ} (hd : 0 < d) :
-    (signedLift x).fdiv d = (x.val : ℤ) / d - negBit x * ((n : ℤ) / d) +
+theorem fdiv_bmod_val (x : ZMod n) {d : ℤ} (hd : 0 < d) :
+    (Int.bmod (x.val : ℤ) n).fdiv d = (x.val : ℤ) / d - negBit x * ((n : ℤ) / d) +
       ((x.val : ℤ) % d - negBit x * ((n : ℤ) % d)).fdiv d := by
   rw [Int.fdiv_eq_ediv_of_nonneg _ hd.le, Int.fdiv_eq_ediv_of_nonneg _ hd.le]
   have hx := Int.mul_ediv_add_emod (x.val : ℤ) d
   have hn := Int.mul_ediv_add_emod (n : ℤ) d
-  have key : signedLift x = ((x.val : ℤ) % d - negBit x * ((n : ℤ) % d)) +
+  have key : Int.bmod (x.val : ℤ) n = ((x.val : ℤ) % d - negBit x * ((n : ℤ) % d)) +
       ((x.val : ℤ) / d - negBit x * ((n : ℤ) / d)) * d := by
-    unfold signedLift
+    rw [bmod_val_eq]
     linear_combination -hx + negBit x * hn
   rw [key, Int.add_mul_ediv_right _ _ hd.ne']
   ring
 
 -- The same split for the signed lift of `a = a₀ + a₁`, whose remainder part is `A`.
-theorem fdiv_signedLift_of_add_eq [NeZero n] {d : ℤ} (hd : 0 < d)
-    {a a₀ a₁ : ZMod n} (ha : a₀ + a₁ = a) :
-    (signedLift a).fdiv d = (a₀.val : ℤ) / d + (a₁.val : ℤ) / d -
+theorem fdiv_bmod_val_of_add_eq [NeZero n] {d : ℤ} (hd : 0 < d) {a a₀ a₁ : ZMod n}
+    (ha : a₀ + a₁ = a) :
+    (Int.bmod (a.val : ℤ) n).fdiv d = (a₀.val : ℤ) / d + (a₁.val : ℤ) / d -
       (negBit a₀ + negBit a₁ - corr a a₀ a₁) * ((n : ℤ) / d) + (remainderSum d a a₀ a₁).fdiv d := by
   rw [Int.fdiv_eq_ediv_of_nonneg _ hd.le, Int.fdiv_eq_ediv_of_nonneg _ hd.le]
   have h₀ := Int.mul_ediv_add_emod (a₀.val : ℤ) d
   have h₁ := Int.mul_ediv_add_emod (a₁.val : ℤ) d
   have hn := Int.mul_ediv_add_emod (n : ℤ) d
-  have key : signedLift a = remainderSum d a a₀ a₁ + ((a₀.val : ℤ) / d + (a₁.val : ℤ) / d -
-      (negBit a₀ + negBit a₁ - corr a a₀ a₁) * ((n : ℤ) / d)) * d := by
-    rw [signedLift_of_add_eq ha]
-    unfold signedLift remainderSum
+  have key : Int.bmod (a.val : ℤ) n = remainderSum d a a₀ a₁ + ((a₀.val : ℤ) / d +
+      (a₁.val : ℤ) / d - (negBit a₀ + negBit a₁ - corr a a₀ a₁) * ((n : ℤ) / d)) * d := by
+    rw [bmod_val_of_add_eq ha]
+    simp only [bmod_val_eq]
+    unfold remainderSum
     linear_combination -h₀ - h₁ + (negBit a₀ + negBit a₁ - corr a a₀ a₁) * hn
   rw [key, Int.add_mul_ediv_right _ _ hd.ne']
   ring
@@ -174,12 +164,6 @@ theorem remainderSum_mem_Icc {d : ℤ} (hd : 0 < d) (a a₀ a₁ : ZMod n) :
   unfold remainderSum corr negBit
   split_ifs <;> omega
 
-private theorem ediv_eq_of_mul_le_of_lt {A d q : ℤ} (hd : 0 < d) (h₁ : q * d ≤ A)
-    (h₂ : A < (q + 1) * d) : A / d = q := by
-  have := (Int.le_ediv_iff_mul_le hd).2 h₁
-  have := (Int.ediv_lt_iff_lt_mul hd).2 h₂
-  omega
-
 -- On that range, the floor quotient of `A` by `d` is `1 - C`.
 theorem fdiv_remainderSum {d : ℤ} (hd : 0 < d) (a a₀ a₁ : ZMod n) :
     (remainderSum d a a₀ a₁).fdiv d = 1 - comparisonCount d a a₀ a₁ := by
@@ -188,36 +172,37 @@ theorem fdiv_remainderSum {d : ℤ} (hd : 0 < d) (a a₀ a₁ : ZMod n) :
   unfold comparisonCount
   generalize remainderSum d a a₀ a₁ = A at hlo hhi ⊢
   rcases lt_or_ge A (-d) with h | h
-  · rw [ediv_eq_of_mul_le_of_lt hd (q := -2) (by omega) (by omega)]
+  · rw [(Int.ediv_eq_iff_of_pos hd (y := -2)).2 ⟨by omega, by omega⟩]
     split_ifs <;> omega
   rcases lt_or_ge A 0 with h' | h'
-  · rw [ediv_eq_of_mul_le_of_lt hd (q := -1) (by omega) (by omega)]
+  · rw [(Int.ediv_eq_iff_of_pos hd (y := -1)).2 ⟨by omega, by omega⟩]
     split_ifs <;> omega
   rcases lt_or_ge A d with h'' | h''
-  · rw [ediv_eq_of_mul_le_of_lt hd (q := 0) (by omega) (by omega)]
+  · rw [(Int.ediv_eq_iff_of_pos hd (y := 0)).2 ⟨by omega, by omega⟩]
     split_ifs <;> omega
-  · rw [ediv_eq_of_mul_le_of_lt hd (q := 1) (by omega) (by omega)]
+  · rw [(Int.ediv_eq_iff_of_pos hd (y := 1)).2 ⟨by omega, by omega⟩]
     split_ifs <;> omega
 
 -- The identity before the reduction modulo `n`: it holds in `ℤ`, for every `d > 0`.
 theorem fdiv_add_fdiv_add_correction [NeZero n] {d : ℤ} (hd : 0 < d) {a a₀ a₁ : ZMod n}
     (ha : a₀ + a₁ = a) :
-    (signedLift a₀).fdiv d + (signedLift a₁).fdiv d +
+    (Int.bmod (a₀.val : ℤ) n).fdiv d + (Int.bmod (a₁.val : ℤ) n).fdiv d +
         (corr a a₀ a₁ * ((n : ℤ) / d) + 1 - comparisonCount d a a₀ a₁ - shareQuotients d a₀ a₁) =
-      (signedLift a).fdiv d := by
-  rw [fdiv_signedLift_of_add_eq hd ha, fdiv_remainderSum hd, fdiv_signedLift a₀ hd,
-    fdiv_signedLift a₁ hd]
+      (Int.bmod (a.val : ℤ) n).fdiv d := by
+  rw [fdiv_bmod_val_of_add_eq hd ha, fdiv_remainderSum hd, fdiv_bmod_val a₀ hd,
+    fdiv_bmod_val a₁ hd]
   unfold shareQuotients
   ring
 
 /-- **Exact division of two additive shares by a public integer.**
-Let `0 < d < n` and let `a₀ + a₁ = a` in `ZMod n`; write `a_u`, `a₀`, `a₁` also for the lifts
-`a.val`, `a₀.val`, `a₁.val ∈ {0, …, n - 1}`. Let `n' = ⌈n / 2⌉`, computed as `(n + 1) / 2`; let
-`1{·}` be `1` when its condition holds and `0` otherwise; let `idiv` be `Int.fdiv`, which rounds
-the quotient toward `-∞`, so that `rdiv x d = idiv(x.val - 1{x.val ≥ n'} · n, d)` cast to
-`ZMod n`. Let `n¹ = n / d` and `n⁰ = n % d`, so that `n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, and let
-`a_b⁰ = a_b % d`. Let `corr` be `-1` if `a_u ≥ n'`, `a₀ < n'` and `a₁ < n'`; `1` if `a_u < n'`,
-`a₀ ≥ n'` and `a₁ ≥ n'`; and `0` otherwise. With
+Let `d` be an integer with `0 < d < n`, and let `a₀ + a₁ = a` in `ZMod n`; write `a_u`, `a₀`,
+`a₁` also for the lifts `a.val`, `a₀.val`, `a₁.val ∈ {0, …, n - 1}`. Let `n' = ⌈n / 2⌉`, computed
+as `(n + 1) / 2`; let `1{·}` be `1` when its condition holds and `0` otherwise; let `idiv` be
+`Int.fdiv`, which rounds the quotient toward `-∞`, so that
+`rdiv x d = idiv(x.val - 1{x.val ≥ n'} · n, d)` cast to `ZMod n` (the integer
+`x.val - 1{x.val ≥ n'} · n` is `Int.bmod x.val n`). Let `n¹ = n / d` and `n⁰ = n % d`, so that
+`n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, and let `a_b⁰ = a_b % d`. Let `corr` be `-1` if `a_u ≥ n'`,
+`a₀ < n'` and `a₁ < n'`; `1` if `a_u < n'`, `a₀ ≥ n'` and `a₁ ≥ n'`; and `0` otherwise. With
 `A = a₀⁰ + a₁⁰ - (1{a₀ ≥ n'} + 1{a₁ ≥ n'} - corr) · n⁰`,
 `B = idiv(a₀⁰ - 1{a₀ ≥ n'} · n⁰, d) + idiv(a₁⁰ - 1{a₁ ≥ n'} · n⁰, d)` and
 `C = 1{A < d} + 1{A < 0} + 1{A < -d}`, the identity
