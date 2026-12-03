@@ -235,14 +235,25 @@ theorem Splitting.homologyInclusion_comp_map_comp_projection
       t.iCycles_homologyProjection_f]
     exact (homologyπ_naturality f i).symm
   apply (cancel_epi (K.homologyπ i)).1
-  calc
-    _ = (K.iCycles i ≫ (𝟙 (K.X i) - prevD i s.normalize.hom)) ≫
-        f.f i ≫ t.homologyProjection.f i := by
-      rw [← Category.assoc, ← Category.assoc,
-        s.homologyπ_homologyInclusionComponent]
-    _ = K.iCycles i ≫ f.f i ≫ t.homologyProjection.f i := by
-      rw [Category.assoc, Preadditive.sub_comp, Category.id_comp, hb, sub_zero]
-    _ = K.homologyπ i ≫ homologyMap f i := hcycle
+  have hp : (𝟙 (K.X i) - prevD i s.normalize.hom) ≫
+      (f.f i ≫ t.homologyProjection.f i) = f.f i ≫ t.homologyProjection.f i := by
+    rw [Preadditive.sub_comp, Category.id_comp, hb, sub_zero]
+  have hstart : K.homologyπ i ≫
+      (s.homologyInclusionComponent i ≫ f.f i ≫ t.homologyProjection.f i) =
+      (K.iCycles i ≫ (𝟙 (K.X i) - prevD i s.normalize.hom)) ≫
+        (f.f i ≫ t.homologyProjection.f i) :=
+    (Category.assoc (K.homologyπ i) (s.homologyInclusionComponent i)
+      (f.f i ≫ t.homologyProjection.f i)).symm.trans
+        (congrArg (fun g : K.cycles i ⟶ K.X i => g ≫
+          (f.f i ≫ t.homologyProjection.f i))
+            (s.homologyπ_homologyInclusionComponent i))
+  have hmiddle : (K.iCycles i ≫ (𝟙 (K.X i) - prevD i s.normalize.hom)) ≫
+      (f.f i ≫ t.homologyProjection.f i) = K.iCycles i ≫
+        (f.f i ≫ t.homologyProjection.f i) :=
+    (Category.assoc (K.iCycles i) (𝟙 (K.X i) - prevD i s.normalize.hom)
+      (f.f i ≫ t.homologyProjection.f i)).trans
+        (congrArg (fun g : K.X i ⟶ L.homology i => K.iCycles i ≫ g) hp)
+  exact hstart.trans (hmiddle.trans hcycle)
 
 end GlobalSourceHomology
 

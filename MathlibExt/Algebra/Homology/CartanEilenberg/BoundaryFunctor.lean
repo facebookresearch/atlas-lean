@@ -91,8 +91,10 @@ instance boundariesFunctor_additive (C : Type u) [Category.{v} C] [Abelian C]
     change boundariesMap (f + g) i = boundariesMap f i + boundariesMap g i
     apply (cancel_mono (kernel.ι (L.homologyπ i))).1
     simp only [boundariesMap_ι, Preadditive.add_comp]
-    have h := (cyclesFunctor C c i).map_add (f := f) (g := g)
-    change cyclesMap (f + g) i = cyclesMap f i + cyclesMap g i at h
+    have h : cyclesMap (f + g) i = cyclesMap f i + cyclesMap g i := by
+      change ShortComplex.cyclesMap
+        (((shortComplexFunctor C c i).map f) + ((shortComplexFunctor C c i).map g)) = _
+      exact ShortComplex.cyclesMap_add
     rw [h, Preadditive.comp_add]
 
 /-- The existing incoming-image/kernel comparison is natural for these maps. -/
@@ -104,16 +106,16 @@ theorem incomingImageKernelIso_naturality {K L : HomologicalComplex C c}
         (incomingImageKernelIso L i).hom =
       (incomingImageKernelIso K i).hom ≫ boundariesMap f i := by
   apply (cancel_mono (kernel.ι (L.homologyπ i))).1
-  simp only [Category.assoc]
-  calc
-    _ = (Abelian.im (C := C)).map
-        ((cyclesImageArrowFunctor (C := C) (c := c) (c.prev i) i).map f) ≫
-          boundaryCyclesMap L (c.prev i) i := by
-      rw [incomingImageKernelIso_hom_ι]
-    _ = boundaryCyclesMap K (c.prev i) i ≫ cyclesMap f i :=
-      boundaryCyclesMap_naturality f (c.prev i) i
-    _ = (incomingImageKernelIso K i).hom ≫
-        (boundariesMap f i ≫ kernel.ι (L.homologyπ i)) := by
-      rw [boundariesMap_ι, ← Category.assoc, incomingImageKernelIso_hom_ι]
+  let m := (Abelian.im (C := C)).map
+    ((cyclesImageArrowFunctor (C := C) (c := c) (c.prev i) i).map f)
+  have h := (congrArg (fun g => m ≫ g) (incomingImageKernelIso_hom_ι L i)).trans
+    ((boundaryCyclesMap_naturality f (c.prev i) i).trans
+      ((congrArg (fun g => g ≫ cyclesMap f i)
+          (incomingImageKernelIso_hom_ι K i)).symm.trans
+        ((Category.assoc (incomingImageKernelIso K i).hom
+          (kernel.ι (K.homologyπ i)) (cyclesMap f i)).trans
+            (congrArg (fun g => (incomingImageKernelIso K i).hom ≫ g)
+              (boundariesMap_ι f i).symm))))
+  simpa only [Category.assoc] using h
 
 end HomologicalComplex
