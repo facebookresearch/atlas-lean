@@ -4,3 +4,4 @@ Kinetics-independent stability certificates for biochemical reaction networks: L
 
 - [Sum-of-currents robust Lyapunov function for biochemical interaction networks](sum-of-currents-robust-lyapunov-function-for-biochemical-networks.md)
 - [Robust Lyapunov functions of reaction networks](robust-lyapunov-functions-of-reaction-networks/README.md)
+- [Complex Balanced Stability](complex-balanced-stability/README.md)
