@@ -1,7 +1,7 @@
 # Isogeny estimate with auxiliary heights
 
 In the setting of the [bounds for the last minima](last-minimum-bounds.md): $k$ is a number field,
-$A$ and $A'$ are [abelian varieties](../abelian-scheme.md) over $k$, with $g = \dim A$, isogenous over
+$A$ and $A'$ are [abelian varieties](../abelian-schemes/abelian-scheme.md) over $k$, with $g = \dim A$, isogenous over
 an extension $K$ of $k$ with $k \subset K \subset k_1$, where $k_1$ is the smallest extension of $k$
 over which all endomorphisms of $A \times A'$ are defined, and $A''$, $A'''$, $M$ and $P$ are as
 there. Then there is a pair of [isogenies](../isogenies-of-abelian-schemes.md) $\varphi_1 \colon A
@@ -37,7 +37,7 @@ $A_i$ is simple over $K$, into each $\operatorname{End}_{k_1}(C_{i,j}^{m_{i,j}})
 - [Bounds for the last minima of the lattices of homomorphisms](last-minimum-bounds.md), for the
   setting and the constant $P$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $k$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 
 ## Proof depends on
 
