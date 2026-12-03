@@ -15,6 +15,7 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Delta Chain](delta-chain/README.md)
 - [Generators-and-relations equivalence](generators-and-relations-equivalence/README.md)
 - [Marked simplicial sets](marked-simplicial-sets/README.md)
+- [Nerve homotopies](nerve-homotopies/README.md)
 - [Right extra degeneracies for augmented simplicial objects](right-extra-degeneracies-for-augmented-simplicia/README.md)
 - [Simplex reversal for simplicial data](simplex-reversal-for-simplicial-data/README.md)
 - [Simplicial data to simplicial objects](simplicial-data-to-simplicial-objects/README.md)

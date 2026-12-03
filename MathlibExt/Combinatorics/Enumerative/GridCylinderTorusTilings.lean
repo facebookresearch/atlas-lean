@@ -116,6 +116,16 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
     [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) : ℕ :=
   Fintype.card {F : α → T // ∀ c, F (φ c) = σ (F c)}
 
+/-- **Equal counts for equivalent fixed tilings.** For finite cell types and a finite
+set of designs, all with decidable equality, a bijection between tilings fixed by `φ` and
+by `ψ` for the same design permutation `σ` gives equal fixed-tiling counts. -/
+public theorem fixedTilingCount_congr {α β T : Type*}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] [Fintype T] [DecidableEq T]
+    {φ : α → α} {ψ : β → β} {σ : Equiv.Perm T}
+    (e : {F : α → T // ∀ c, F (φ c) = σ (F c)} ≃ {F : β → T // ∀ c, F (ψ c) = σ (F c)}) :
+    fixedTilingCount φ σ = fixedTilingCount ψ σ :=
+  Fintype.card_congr e
+
 /-- **Tilings fixed by an involution via orbit representatives.** Let $\alpha$ be a type of
 cells with decidable equality and let $T$ be a type of tile designs. Let
 $\varphi : \alpha \to \alpha$ and a permutation $\sigma$ of $T$ both be involutions. Let

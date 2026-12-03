@@ -1,0 +1,15 @@
+# Opposite
+
+- [Is Universal Op Of Is Left Kan Extension](is-universal-op-of-is-left-kan-extension.md)
+- [Is Right Kan Extension op](is-right-kan-extension-op.md)
+- [Is Left Derived Functor op of is Right Derived](is-left-derived-functor-op-of-is-right-d.md)
+- [Op](op.md)
+- [Op ε app](op-app.md)
+- [Op δ app](op-app-2.md)
+- [Op](op-2.md)
+- [Op η app](op-app-3.md)
+- [Op μ app](op-app-4.md)
+- [Op](op-3.md)
+- [Op](op-4.md)
+- [Op Functor](op-functor.md)
+- [Op Functor](op-functor-2.md)
