@@ -26,7 +26,7 @@ example : (∑ w ∈ kBoxPaths 1 1, (skewLongAscents w : ℚ) ^ 2) /
 example : skewLongAscents [U, U, U, U, D, L, D, U, D, L] = 1 ∧
     skewLongAscents [U, U, U, D, L, D, U, U, D, L] = 2 := by decide
 
--- At size two the two box paths have one and two long ascents (Table 3).
+-- For k = 1 and n = 2, the two box paths have one and two long ascents (Table 3).
 example : (∑ w ∈ kBoxPaths 1 2, (skewLongAscents w : ℚ)) / (kBoxPaths 1 2).card = 3 / 2 ∧
     (∑ w ∈ kBoxPaths 1 2, (skewLongAscents w : ℚ) ^ 2) / (kBoxPaths 1 2).card -
       ((∑ w ∈ kBoxPaths 1 2, (skewLongAscents w : ℚ)) / (kBoxPaths 1 2).card) ^ 2 = 1 / 4 := by
