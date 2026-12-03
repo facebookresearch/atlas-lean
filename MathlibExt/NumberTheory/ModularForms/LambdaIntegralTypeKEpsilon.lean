@@ -99,12 +99,6 @@ theorem coeffMap_injective [NeZero N] : Function.Injective (coeffMap O N k ε) :
     simpa [coeffMap, qCoeff] using congrArg Subtype.val this
   exact Subtype.ext h0
 
--- A modular form on `Γ₁(N)` whose coefficients vanish up to the Sturm bound is zero: the finite set
--- of indices `S = {0, …, B}` of `coeffMap` determines every form.
-theorem eq_zero_of_qCoeff_eq_zero_of_le [NeZero N] (f : ModularForm (Gamma1 N) k)
-    (h : ∀ n ≤ (k * (Gamma1 N).index).toNat / 12, qCoeff f n = 0) : f = 0 :=
-  ModularForm.sturm_bound_Gamma1 N f h
-
 -- `lambdaIntegral` is torsion-free over `O`.
 instance noZeroSMulDivisors_lambdaIntegral : NoZeroSMulDivisors O (lambdaIntegral O N k ε) :=
   ⟨fun {c f} h ↦ by
