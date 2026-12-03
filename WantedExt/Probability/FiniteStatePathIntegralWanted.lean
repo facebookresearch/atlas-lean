@@ -22,7 +22,7 @@ survival up to `r` times `Qᵢₗ(r) dr` is the law of a first jump to `l ≠ i`
 works for absorbing states, and at a state of zero initial mass it requires no division by
 that mass. Neither a forward equation nor a derivative of the joint CDF is process data.
 
-Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880, Appendix A, (A1)–(A2),
+Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880v5, Appendix A, (A1)–(A2),
 Proposition A.5 and the holding-time law (A.12). The independent right initial trace is
 `tendsto_jointCDF_zero` (Proposition A.8).
 -/
@@ -34,12 +34,25 @@ open scoped NNReal ENNReal
 
 namespace ProbabilityTheory.FiniteStatePath
 
-/-- **Transport–forward system (Miroshnikov–Steinrücken, Proposition A.5).** On an open
-positive-time region where the vector of joint CDFs is Lipschitz, at Lebesgue-almost every
-point each component has a total derivative. Its time partial plus its spatial partials
-weighted by the velocity of the *destination* state equals the incoming row-vector flow.
-Openness is relative to the nonnegative time half-space. The time-zero slice is Lebesgue-null;
-its right trace is a separate result. -/
+/-- **Transport–forward system.** Let $X$ on a probability space with law $\mu$ satisfy
+`IsJumpChain μ X Q` on a nonempty finite state space. Thus its paths are almost surely càdlàg
+and its transitions obey the Markov and first-jump laws for the bounded continuous conservative
+rate matrix $Q$. For arbitrary signed velocity vectors $v(i)$, let $F_k(t,x)$ be the joint
+probability of state $k$ and a path integral at most $x$ componentwise. Suppose the vector $F$
+is Lipschitz on a relatively open subset $U$ of the nonnegative time half-space.
+
+At Lebesgue-almost every $(t,x)$ in $U$, every $F_k$ has a total derivative and satisfies
+
+$$
+\partial_t F_k(t,x)+\sum_j v_j(k)\,\partial_{x_j}F_k(t,x)
+=\sum_i F_i(t,x)Q_{ik}(t).
+$$
+
+The right side is the net flow: arrivals from $i\ne k$ plus the diagonal outflow term
+$F_k Q_{kk}$. The time-zero slice is Lebesgue-null; the right initial trace is the separate
+theorem `tendsto_jointCDF_zero`.
+
+Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, Proposition A.5, (A.2). -/
 theorem_wanted jointCDF_transport {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} [NeZero n]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {X : ℝ≥0 → Ω → Fin n}
     {Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ} (hX : IsJumpChain μ X Q)
