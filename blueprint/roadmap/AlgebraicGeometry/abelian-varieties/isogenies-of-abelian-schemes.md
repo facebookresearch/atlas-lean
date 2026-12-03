@@ -69,6 +69,8 @@ alone counts the rank, not geometric points.
   the étaleness of $n_A$ on a fibre of positive dimension over a field, in 2
 - [Points of order dividing n over a separably closed field](isogenies-over-a-field/points-of-order-dividing-n-over-a-separably-closed-field.md),
   for 3
+- [A finite étale scheme over a separably closed field is constant](../group-schemes/constant-group-schemes/finite-etale-iso-constant.md),
+  for $A[n]$ as the constant scheme on its $k$-points, in 3
 
 ## Sources
 
