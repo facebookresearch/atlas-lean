@@ -244,6 +244,23 @@ example : crossoverCount sampleDist sampleChoice (1, 1) 1 () = 1 := by
   simp only [crossoverCount, PoissonProcess.thinning, count_sample_one]
   decide
 
+/-- Sister chromatid `1` of homolog `0` has one crossover in `[0, 1]`, at the chiasma numbered
+`1`. -/
+example : crossoverCount sampleDist sampleChoice (0, 1) 1 () = 1 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_one]
+  decide
+
+/-- Sister chromatid `0` of homolog `1` has one crossover in `[0, 1]`, at the chiasma numbered
+`0`. -/
+example : crossoverCount sampleDist sampleChoice (1, 0) 1 () = 1 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_one]
+  decide
+
+/-- In `[0, 0.5]`, sister chromatid `0` of homolog `0` has one crossover. -/
+example : crossoverCount sampleDist sampleChoice (0, 0) (1 / 2) () = 1 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_half]
+  decide
+
 /-- In `[0, 0.5]`, sister chromatid `0` of homolog `1` has one crossover. -/
 example : crossoverCount sampleDist sampleChoice (1, 0) (1 / 2) () = 1 := by
   simp only [crossoverCount, PoissonProcess.thinning, count_sample_half]
@@ -251,6 +268,11 @@ example : crossoverCount sampleDist sampleChoice (1, 0) (1 / 2) () = 1 := by
 
 /-- In `[0, 0.5]`, sister chromatid `1` of homolog `0` has no crossover. -/
 example : crossoverCount sampleDist sampleChoice (0, 1) (1 / 2) () = 0 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_half]
+  decide
+
+/-- In `[0, 0.5]`, sister chromatid `1` of homolog `1` has no crossover. -/
+example : crossoverCount sampleDist sampleChoice (1, 1) (1 / 2) () = 0 := by
   simp only [crossoverCount, PoissonProcess.thinning, count_sample_half]
   decide
 

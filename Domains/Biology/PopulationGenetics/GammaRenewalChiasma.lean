@@ -52,7 +52,7 @@ fraction is Haldane's map function `(1 - e^{-2d}) / 2` (`IsGammaChiasmaModel.hal
 
 * `IsGammaChiasmaModel.morgan_calibration`: `2` chiasmata per Morgan on average; each chromatid is
   involved in each chiasma with probability `1 / 2`, independently of the other chiasmata and of
-  the chiasma positions; `1` crossover per Morgan on average on each chromatid.
+  the counting process of the chiasmata; `1` crossover per Morgan on average on each chromatid.
 * `IsGammaChiasmaModel.interference_parameter`: the distance between successive chiasmata has mean
   `1 / 2`, variance `1 / (4 v)` and coefficient of variation `v ^ (-1 / 2)`; it is exponential at
   `v = 1`, and its coefficient of variation is below `1` for `v > 1`.
@@ -255,8 +255,8 @@ renewal process is in equilibrium, on a bivalent of map length `ℓ` Morgans, an
 chromatid `c`:
 * the expected number of chiasmata in `[0, ℓ]` is `2 ℓ`: there are `2` chiasmata per Morgan;
 * `c` is involved in each chiasma with probability `1 / 2`, independently of the other chiasmata
-  and of the positions of the chiasmata, so that the crossovers on `c`, the chiasmata that involve
-  it, form the `1 / 2`-thinning of the chiasma process;
+  and of the counting process of the chiasmata as a random path, so that the crossovers on `c`,
+  the chiasmata that involve it, form the `1 / 2`-thinning of the chiasma process;
 * the expected number of crossovers on `c` in `[0, ℓ]` is `ℓ`: there is `1` crossover per Morgan on
   each chromatid, the defining property of the Morgan. -/
 theorem morgan_calibration (h : IsGammaChiasmaModel v T C G P) (ℓ : ℝ≥0) (c : Fin 2 × Fin 2) :
