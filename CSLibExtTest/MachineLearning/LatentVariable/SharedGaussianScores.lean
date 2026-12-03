@@ -14,7 +14,7 @@ import Mathlib.Tactic.Ring
 /-! Tests on centered real arrays; no data or fitted parameters are imported. -/
 
 open Cslib.MachineLearning.LatentVariable.SharedGaussianScores
-open Cslib.MachineLearning Matrix
+open Cslib.MachineLearning Matrix MeasureTheory ProbabilityTheory
 
 namespace SharedGaussianScoresTest
 
@@ -185,6 +185,25 @@ private theorem example_scatter : alone.scoreScatter centeredPair = !![3] := by
   norm_num [centeredPair, Matrix.mul_apply, Fin.sum_univ_two, alone, transpose_apply,
     Function.swap, vecHead, vecTail]
 
+/-- At the centered array the two fitted squares sum to two. Adding the covariance twice
+returns three. Adding it just once instead would give five halves. -/
+example : let Z := alone.fittedScores centeredPair
+    let V := (1 : Matrix (Fin 1) (Fin 1) ℝ) - alone.Wᵀ * alone.covariance⁻¹ * alone.W
+    alone.scoreScatter centeredPair 0 0 = 3 ∧ (V + Z * Zᵀ) 0 0 = 5 / 2 ∧
+      alone.scoreScatter centeredPair 0 0 ≠ (V + Z * Zᵀ) 0 0 := by
+  dsimp only
+  rw [example_scatter]
+  simp only [Model.fittedScores, example_gain]
+  norm_num [alone, centeredPair, Matrix.mul_apply, Fin.sum_univ_two, transpose_apply,
+    Function.swap, vecHead, vecTail]
+
+/-- Even for nonempty score space, an empty sample has zero conditional scatter. -/
+example : (both.sampleLaw 0)[fun u => ∑ j, (u j).1 0 * (u j).1 0 |
+    MeasurableSpace.comap (fun u (j : Fin 0) => both.observe (u j)) inferInstance]
+      =ᵐ[both.sampleLaw 0] fun _ => (0 : ℝ) := by
+  refine (both.condExp_scatter_given_array (n := 0) 0 0).trans ?_
+  simp [Model.scoreScatter, Model.fittedScores]
+
 private theorem inv_three : (!![3] : Matrix (Fin 1) (Fin 1) ℝ)⁻¹ = !![1 / 3] := by
   apply Matrix.inv_eq_right_inv
   ext i j
@@ -240,5 +259,20 @@ example : ∃ p, alone.sparseStep 1 centeredPair = some p ∧ p.ψ 0 = 2 ∧
   · cases hp
     exact hv 0
   · contradiction
+
+/-- Under the *joint output law*, the returned latent coordinate has covariance one with the
+other view in its own column but zero with that view in another column. A zero latent output
+or reuse of column zero's factor in column one breaks these checks. -/
+example :
+    let P := LatentVariable.iClusterModel both 2
+    let row : {i // both.view i = (1 : Fin 2)} := ⟨1, rfl⟩
+    cov[fun p => p.1 0 0, fun p => p.2 1 row 0; P] = 1 ∧
+      cov[fun p => p.1 0 0, fun p => p.2 1 row 1; P] = 0 := by
+  intro P row
+  constructor
+  · simpa [P, both] using
+      LatentVariable.iClusterModel_latent_observed_covariance (n := 2) both 0 1 row 0 0
+  · simpa [P] using
+      LatentVariable.iClusterModel_latent_observed_covariance (n := 2) both 0 1 row 0 1
 
 end SharedGaussianScoresTest

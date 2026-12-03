@@ -37,6 +37,22 @@ def iClusterModel {T d q : ℕ} (m : Model T d q) (n : ℕ) :
   (m.sampleLaw n).map fun u => (Matrix.of fun k j => (u j).1 k,
     fun _ => Matrix.of fun i j => m.observe (u j) i.val)
 
+private theorem measurable_jointArray {T d q n : ℕ} (m : Model T d q) :
+    Measurable (fun (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) =>
+      (Matrix.of (fun k j => (u j).1 k), fun (t : Fin T) =>
+        Matrix.of fun (i : {i // m.view i = t}) j => m.observe (u j) i.val)) := by
+  have ho := m.measurable_observe
+  apply Measurable.prodMk
+  · apply Measurable.of_eval; intro k
+    apply Measurable.of_eval; intro j
+    simp only [Matrix.of_apply]
+    fun_prop
+  · apply Measurable.of_eval; intro t
+    apply Measurable.of_eval; intro i
+    apply Measurable.of_eval; intro j
+    simp only [Matrix.of_apply]
+    fun_prop
+
 /-- Projecting the joint array law to a single observed entry gives the centered Gaussian with
 variance equal to its loading row's squared length plus the feature's noise variance. -/
 theorem iClusterModel_entry {T d q n : ℕ} (m : Model T d q) (t : Fin T) (i : {i // m.view i = t})
@@ -52,18 +68,70 @@ theorem iClusterModel_entry {T d q n : ℕ} (m : Model T d q) (t : Fin T) (i : {
       (ProbabilityTheory.multivariateGaussian 0 m.covariance) := ⟨ho, m.map_observe⟩
   have hj := measurePreserving_eval (fun _ : Fin n => m.columnLaw) j
   unfold iClusterModel
-  rw [Measure.map_map (by fun_prop) (by
-    apply Measurable.prodMk
-    · apply Measurable.of_eval; intro k
-      apply Measurable.of_eval; intro j
-      simp only [Matrix.of_apply]
-      fun_prop
-    · apply Measurable.of_eval; intro t
-      apply Measurable.of_eval; intro i
-      apply Measurable.of_eval; intro j
-      simp only [Matrix.of_apply]
-      fun_prop)]
+  rw [Measure.map_map (by fun_prop) (measurable_jointArray m)]
   rw [← hentry]
   exact (he.comp (hobs.comp hj)).map_eq
+
+open ProbabilityTheory Matrix
+/-- Under the joint output law, the covariance between a latent coordinate and an observed
+feature is its loading in the same column and zero across distinct columns. -/
+theorem iClusterModel_latent_observed_covariance {T d q n : ℕ} (m : Model T d q)
+    (k : Fin q) (t : Fin T) (i : {i // m.view i = t}) (j j' : Fin n) :
+    cov[fun p => p.1 k j, fun p => p.2 t i j'; iClusterModel m n] =
+      if j = j' then m.W i k else 0 := by
+  let U := EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)
+  let z := fun (a : Fin q) (u : U) => u.1 a
+  let x := fun (u : U) => m.observe u i
+  let e := fun (u : U) => u.2 i
+  have ho := m.measurable_observe
+  have hmz : ∀ a, Measurable (z a) := fun _ => by dsimp [z, U]; fun_prop
+  have hmx : Measurable x := by dsimp [x]; fun_prop
+  have hZ : MeasurePreserving Prod.fst m.columnLaw
+      (multivariateGaussian 0 (1 : Matrix (Fin q) (Fin q) ℝ)) := by
+    rw [multivariateGaussian_zero_one]; exact measurePreserving_fst
+  have hE : MeasurePreserving Prod.snd m.columnLaw (multivariateGaussian 0 (diagonal m.ψ)) :=
+    measurePreserving_snd
+  have hz (a : Fin q) : MemLp (z a) 2 m.columnLaw :=
+    (hZ.hasLaw.hasGaussianLaw.map_fun (EuclideanSpace.proj a)).memLp_two
+  have hObs : HasLaw m.observe (multivariateGaussian 0 m.covariance) m.columnLaw :=
+    ⟨ho.aemeasurable, m.map_observe⟩
+  have hx : MemLp x 2 m.columnLaw :=
+    (hObs.hasGaussianLaw.map_fun (EuclideanSpace.proj i.val)).memLp_two
+  have he : MemLp e 2 m.columnLaw :=
+    (hE.hasLaw.hasGaussianLaw.map_fun (EuclideanSpace.proj i.val)).memLp_two
+  have hj (b : Fin n) : MeasurePreserving (Function.eval b) (m.sampleLaw n) m.columnLaw :=
+    measurePreserving_eval (fun _ : Fin n => m.columnLaw) b
+  unfold iClusterModel
+  rw [covariance_map_fun (by fun_prop) (by fun_prop) (measurable_jointArray m).aemeasurable]
+  change cov[fun u => z k (u j), fun u => x (u j'); m.sampleLaw n] = _
+  split_ifs with h
+  · subst j'
+    have hc := covariance_map_fun (hmz k).aestronglyMeasurable hmx.aestronglyMeasurable
+      (hj j).measurable.aemeasurable (μ := m.sampleLaw n)
+    rw [(hj j).map_eq] at hc
+    rw [← hc]
+    let w := fun (u : U) => ∑ b, m.W i b * z b u
+    have hx' : x = w + e := funext fun u => m.observe_view t i u
+    have hw (b : Fin q) : MemLp (fun u => m.W i b * z b u) 2 m.columnLaw := (hz b).const_mul _
+    have hind : IndepFun Prod.fst Prod.snd m.columnLaw :=
+      indepFun_prod (X := id) (Y := id) measurable_id measurable_id
+    have hze : IndepFun (z k) e m.columnLaw := hind.comp
+      (φ := fun v : EuclideanSpace ℝ (Fin q) => v k)
+      (ψ := fun v : EuclideanSpace ℝ (Fin d) => v i) (by fun_prop) (by fun_prop)
+    have hzz (b : Fin q) : cov[z k, z b; m.columnLaw] = (1 : Matrix (Fin q) (Fin q) ℝ) k b := by
+      have hcov := covariance_eval_multivariateGaussian (μ := 0) (S := 1) PosSemidef.one k b
+      rw [← hZ.map_eq, covariance_map_fun (by fun_prop) (by fun_prop) hZ.measurable.aemeasurable]
+        at hcov
+      exact hcov
+    have hw' : MemLp w 2 m.columnLaw := memLp_finsetSum Finset.univ fun b _ => hw b
+    rw [hx', covariance_add_right (hz k) hw' he, hze.covariance_eq_zero (hz k) he, add_zero]
+    simp only [w, covariance_fun_sum_right hw (hz k), covariance_const_mul_right, hzz]
+    simp [Matrix.one_apply]
+  · have hi := iIndepFun_pi (μ := fun _ : Fin n => m.columnLaw) (X := fun _ => id)
+      (fun _ => aemeasurable_id)
+    have hind : IndepFun (fun u => z k (u j)) (fun u => x (u j')) (m.sampleLaw n) :=
+      (hi.indepFun h).comp (hmz k) hmx
+    exact hind.covariance_eq_zero ((hz k).comp_measurePreserving (hj j))
+      (hx.comp_measurePreserving (hj j'))
 
 end Cslib.MachineLearning.LatentVariable
