@@ -31,7 +31,7 @@ The state of the population is a function `x : Fin M → Fin M × Fin k`: gene `
 of that allele. After each generation each allele is labelled by the smallest gene that carries it
 (`offspring`), so that the state space is the finite type `Fin M → Fin M × Fin k`.
 `wrightFisherKernel M μ` is the one-generation transition kernel; it is a Markov kernel
-(`isMarkovKernel_wrightFisherKernel`) and has an invariant probability measure, the law of the
+(`isMarkovKernel_wrightFisherKernel`) and has an invariant probability measure, a law of the
 population "at statistical equilibrium" (`exists_invariant_wrightFisherKernel`), for `M ≥ 1`,
 `k ≥ 1`, `μ_l ≥ 0` and `μ_1 + ⋯ + μ_k ≤ 1`.
 
