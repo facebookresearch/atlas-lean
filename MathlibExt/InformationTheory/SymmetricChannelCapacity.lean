@@ -18,8 +18,9 @@ For a finite channel whose rows are permutations of one another and whose column
 constant, the uniform input attains the maximum mutual information. This is a statement
 about maximization over input laws, not a proof of the operational channel coding theorem.
 
-The binary symmetric and erasure examples use the formulas of Polyanskiy and Wu,
-*Information Theory: From Coding to Learning*, §19.3. Entropies here are in bits.
+The weakly symmetric result is Cover and Thomas, *Elements of Information Theory*,
+2nd ed., Wiley, 2006, §7.2, Theorem 7.2.1. The binary symmetric and erasure examples follow
+Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §19.3. Entropies are in bits.
 -/
 
 namespace InformationTheory
@@ -101,17 +102,23 @@ private theorem uniform_of_constant_mass {α : Type*} [Fintype α] [Nonempty α]
       rw [ENNReal.inv_mul_cancel hn (ENNReal.natCast_ne_top _), one_mul]
     _ = _ := by rw [mul_assoc, ha, mul_one]
 
-/-- **Weakly symmetric channels.** If each row of a finite channel `W` is a permutation of
-its row at `a₀` and all column sums are equal, the maximum input-output mutual information
-is `log₂ (card β) - H(W a₀)`. The uniform input attains that bound. -/
+/-- **Mutual-information capacity of weakly symmetric channels.** If each row of a finite
+channel `W` is a permutation of its row at `a₀` and all column sums are equal, the maximum
+input-output mutual information is `log₂ (card β) - H(W a₀)`. The uniform input attains it.
+
+Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006,
+§7.2, Theorem 7.2.1. -/
 public theorem weaklySymmetric_finiteMutualInformation_max {α β : Type*}
-    [Fintype α] [Nonempty α] [Fintype β] [Nonempty β] (W : α → PMF β) (a₀ : α)
+    [Fintype α] [Nonempty α] [Fintype β] (W : α → PMF β) (a₀ : α)
     (hRow : ∀ a, ∃ e : β ≃ β, W a = (W a₀).map e)
     (hCol : ∀ y z, (∑ a, W a y) = ∑ a, W a z) :
     (∀ p : PMF α, finiteMutualInformation (p.bind fun a => (W a).map (Prod.mk a)) ≤
       Real.logb 2 (Fintype.card β) - shannonEntropy (W a₀)) ∧
     finiteMutualInformation ((PMF.uniformFintype α).bind fun a => (W a).map (Prod.mk a)) =
       Real.logb 2 (Fintype.card β) - shannonEntropy (W a₀) := by
+  have : Nonempty β := by
+    obtain ⟨y, _⟩ := (W a₀).support_nonempty
+    exact ⟨y⟩
   have hH (a : α) : shannonEntropy (W a) = shannonEntropy (W a₀) := by
     obtain ⟨e, he⟩ := hRow a
     rw [he, shannonEntropy_map_equiv]
@@ -137,9 +144,12 @@ private noncomputable def bscRow (δ : ℝ≥0∞) (hδ : δ ≤ 1) (x : Fin 2) 
     · simpa [Fin.sum_univ_two] using tsub_add_cancel_of_le hδ
     · simpa [Fin.sum_univ_two] using (add_comm δ (1 - δ)).trans (tsub_add_cancel_of_le hδ))
 
-/-- **Binary symmetric channel.** For crossover probability `δ ≤ 1`, every input law has
-mutual information at most `1 - Real.binEntropy δ.toReal / Real.log 2` bits, with equality
-for the uniform input. `Real.binEntropy` uses natural logarithms. -/
+/-- **Mutual-information capacity of the binary symmetric channel.** For crossover probability
+`δ ≤ 1`, every input law has mutual information at most
+`1 - Real.binEntropy δ.toReal / Real.log 2` bits, with equality for the uniform input.
+`Real.binEntropy` uses natural logarithms.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, §19.3. -/
 public theorem bsc_finiteMutualInformation_max {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     (∀ p : PMF (Fin 2), finiteMutualInformation (bscJoint δ hδ p) ≤
       1 - Real.binEntropy δ.toReal / Real.log 2) ∧
@@ -230,8 +240,11 @@ public theorem erasureChannel_finiteMutualInformation {α : Type*} [Fintype α] 
   rw [ENNReal.toReal_sub_of_le hε ENNReal.one_ne_top, ENNReal.toReal_one]
   ring
 
-/-- **Binary erasure channel.** The largest mutual information over binary input laws is
-`1 - ε.toReal` bits, attained by the uniform input. -/
+/-- **Mutual-information capacity of the binary erasure channel.** For erasure probability
+`ε ≤ 1`, the largest mutual information over binary input laws is `1 - ε.toReal` bits,
+attained by the uniform input.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, §19.3. -/
 public theorem bec_finiteMutualInformation_max (ε : ℝ≥0∞) (hε : ε ≤ 1) :
     (∀ p : PMF (Fin 2), finiteMutualInformation
       (p.bind fun a => (erasureChannel ε hε a).map (Prod.mk a)) ≤ 1 - ε.toReal) ∧
