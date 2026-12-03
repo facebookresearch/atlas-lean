@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Learning-rate weights of optimistic Q-learning
@@ -150,8 +151,8 @@ private lemma sum_div_sqrt_succ (H : ℝ) (t : ℕ) :
 `t / (H + t + 1) * (2 / x) + (H + 1) / (H + t + 1) / y ≤ 2 / y`. -/
 private lemma upper_step (hH : 1 ≤ H) {t : ℝ} (ht : 1 ≤ t) :
     t / (H + t + 1) * (2 / √t) + (H + 1) / (H + t + 1) / √(t + 1) ≤ 2 / √(t + 1) := by
-  set x := √t with hx_def
-  set y := √(t + 1) with hy_def
+  set x := √t
+  set y := √(t + 1)
   have hx : 0 < x := Real.sqrt_pos.2 (by linarith)
   have hy : 0 < y := Real.sqrt_pos.2 (by linarith)
   have hxy : x ≤ y := Real.sqrt_le_sqrt (by linarith)
@@ -215,7 +216,7 @@ private lemma sum_div_sqrt_bounds (hH : 1 ≤ H) {t : ℕ} (ht : 1 ≤ t) :
 private lemma learningRateWeight_le (hH : 1 ≤ H) {i t : ℕ} (hi : 1 ≤ i) (hit : i ≤ t) :
     learningRateWeight H t i ≤ (H + 1) / (H + t) := by
   induction t, hit using Nat.le_induction with
-  | base => rw [learningRateWeight_self H (by omega)]; rfl
+  | base => rw [learningRateWeight_self H (by omega)]; exact le_rfl
   | succ t hit ih =>
     have ht : (0 : ℝ) ≤ t := t.cast_nonneg
     have hcast : ((t + 1 : ℕ) : ℝ) = t + 1 := by push_cast; ring
