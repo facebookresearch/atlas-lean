@@ -139,9 +139,10 @@ def fractionalCopyNumberB (s : S) (p : P) : ℝ :=
 sample `p` is `fractionalCopyNumberB s p / fractionalCopyNumber s p`, which is `0` when
 `fractionalCopyNumber s p = 0`, as Lean's `x / 0 = 0`.
 
-Source: S. Zaccaria and B. J. Raphael (2020), Supplementary Method 1, Supplementary Equation 13,
-where the B-allele frequency of the read counts equals this ratio under the source's read-count
-model; the value `0` at a zero fractional copy number is original to this formalization. -/
+Source: S. Zaccaria and B. J. Raphael (2020), Methods, section "Inference of allele-specific
+fractional copy numbers", and Supplementary Method 1, Supplementary Equation 13
+(`β = f^B / f`); the value `0` where the fractional copy number is `0` follows Lean's convention
+`x / 0 = 0`. -/
 def bAlleleFrequency (s : S) (p : P) : ℝ :=
   X.fractionalCopyNumberB s p / X.fractionalCopyNumber s p
 
@@ -161,14 +162,10 @@ theorem fractionalCopyNumberB_nonneg (s : S) (p : P) : 0 ≤ X.fractionalCopyNum
 
 -- `f^B = β * f`; when `f = 0`, the nonnegative `f^A` and `f^B` are both `0`.
 theorem fractionalCopyNumberB_eq_mul (s : S) (p : P) :
-    X.fractionalCopyNumberB s p = X.bAlleleFrequency s p * X.fractionalCopyNumber s p := by
-  rcases eq_or_ne (X.fractionalCopyNumber s p) 0 with h | h
-  · have hA := X.fractionalCopyNumberA_nonneg s p
-    have hB := X.fractionalCopyNumberB_nonneg s p
-    have hf := X.fractionalCopyNumber_eq_add s p
-    rw [h, mul_zero]
-    linarith
-  · rw [bAlleleFrequency, div_mul_cancel₀ _ h]
+    X.fractionalCopyNumberB s p = X.bAlleleFrequency s p * X.fractionalCopyNumber s p :=
+  (div_mul_cancel_of_imp fun _ => by
+    linarith [X.fractionalCopyNumberA_nonneg s p, X.fractionalCopyNumberB_nonneg s p,
+      X.fractionalCopyNumber_eq_add s p]).symm
 
 -- `f^A = (1 - β) * f`.
 theorem fractionalCopyNumberA_eq_mul (s : S) (p : P) :
@@ -250,12 +247,13 @@ data `s'`, or `s'`, `z'`, `ωs` and `ωz`: the same expression holds for every m
 the hypotheses, whatever its other copy numbers and its clone proportions.
 
 Source: S. Zaccaria and B. J. Raphael, Nature Communications 11 (2020) 4301: Methods, Theorem 1
-(the fractional copy numbers are determined in cases 1 and 2, the second under its condition in
-all samples at once); Supplementary Method 3, Theorem 1 and its proof (the formulas for `γ p`,
-the second case also assuming `ωs ≠ ωz`), and the paragraph after Corollary 2 (`f^B` from `β`
-and `f`, and `f^A = f - f^B`); Supplementary Method 1, Supplementary Equation 8
-(`f s p = γ p * r s p`). Case 2 for a single sample, the split where `f s p = 0`, and all of it
-without a sign condition on `γ p`, are original to this formalization. -/
+(the fractional copy numbers are determined in cases 1 and 2) and the remark after it that the
+scaling is independent of the other copy numbers and of the clone proportions; Supplementary
+Method 3, Theorem 1 and its proof, which give `γ p` in each sample `p` (the second case also
+assuming `ωs ≠ ωz`), and the paragraph after Corollary 2 (`f^B` from `β` and `f`, and
+`f^A = f - f^B`); Supplementary Method 1, Supplementary Equation 8 (`f s p = γ p * r s p` with
+`γ p ∈ ℝ`). Where `f s p = 0` the source leaves `β s p` undefined; here `β s p = 0`, following
+Lean's convention `x / 0 = 0`. -/
 theorem fractionalCopyNumber_eq_of_readDepthRatio {r : S → P → ℝ} {γ : P → ℝ}
     (hr : ∀ s p, X.fractionalCopyNumber s p = γ p * r s p) :
     (∀ s p, X.fractionalCopyNumberA s p =

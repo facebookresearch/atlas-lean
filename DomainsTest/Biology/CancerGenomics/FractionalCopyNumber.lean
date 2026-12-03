@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.CancerGenomics.FractionalCopyNumber
-import MathlibExt.Analysis.Convex.StdSimplexWeights
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -32,20 +31,15 @@ namespace DomainsTest.Biology.CancerGenomics.FractionalCopyNumber
 open Convexity Domains.Biology.CancerGenomics.FractionalCopyNumber
 open Domains.Biology.CancerGenomics.FractionalCopyNumber.CopyNumberMixture
 
--- Two clones with proportions `x` (clone `0`) and `1 - x` (clone `1`).
-private def twoCloneProportions (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : StdSimplex ℝ (Fin 2) :=
-  StdSimplex.ofWeights ![x, 1 - x] (fun i => by fin_cases i <;> simp [hx0, hx1])
-    (by simp [Fin.sum_univ_two])
-
 -- The normal clone has proportion `1/4` in sample `0` and `1/2` in sample `1`.
 private def sampleProportions : Fin 2 → StdSimplex ℝ (Fin 2) :=
-  ![twoCloneProportions (1 / 4) (by norm_num) (by norm_num),
-    twoCloneProportions (1 / 2) (by norm_num) (by norm_num)]
+  ![StdSimplex.duple 0 1 (s := 1 / 4) (t := 3 / 4) (by norm_num) (by norm_num) (by norm_num),
+    StdSimplex.duple 0 1 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)]
 
 -- The clone proportions of `sampleProportions`, indexed by sample then clone.
 private theorem sampleProportions_weights (p i : Fin 2) :
     (sampleProportions p).weights i = ![![1 / 4, 3 / 4], ![1 / 2, 1 / 2]] p i := by
-  fin_cases p <;> fin_cases i <;> norm_num [sampleProportions, twoCloneProportions]
+  fin_cases p <;> fin_cases i <;> norm_num [sampleProportions, Finsupp.single_apply]
 
 -- No whole-genome duplication: the tumour clone has states `(1, 1)` and `(2, 1)`.
 private def noWgdMixture : CopyNumberMixture (Fin 2) (Fin 2) (Fin 2) where
@@ -107,14 +101,14 @@ example :
     let X : CopyNumberMixture (Fin 1) (Fin 2) Unit :=
       { a := !![1, 0], b := !![1, 0], normal := 0, a_normal := fun s => by fin_cases s; rfl,
         b_normal := fun s => by fin_cases s; rfl,
-        u := fun _ => twoCloneProportions 0 le_rfl zero_le_one }
+        u := fun _ => StdSimplex.duple 0 1 le_rfl zero_le_one (zero_add 1) }
     X.fractionalCopyNumber 0 () = 0 ∧ X.bAlleleFrequency 0 () = 0 ∧
       X.fractionalCopyNumberB 0 () = X.bAlleleFrequency 0 () * X.fractionalCopyNumber 0 () ∧
       X.fractionalCopyNumberA 0 () =
         (1 - X.bAlleleFrequency 0 ()) * X.fractionalCopyNumber 0 () := by
   intro X
   have hf : X.fractionalCopyNumber 0 () = 0 := by
-    norm_num [X, fractionalCopyNumber, Fin.sum_univ_two, twoCloneProportions]
+    norm_num [X, fractionalCopyNumber, Fin.sum_univ_two, Finsupp.single_apply]
   refine ⟨hf, by rw [bAlleleFrequency, hf, div_zero], ?_⟩
   exact ((X.fractionalCopyNumber_eq_of_readDepthRatio (r := fun _ _ => 0) (γ := fun _ => 0)
     (fun s p => by rw [Subsingleton.elim s 0, hf, zero_mul])).1 0 ()).symm
@@ -167,16 +161,17 @@ example :
     let X : CopyNumberMixture (Fin 2) (Fin 2) Unit :=
       { a := !![1, 1; 1, 1], b := !![1, 1; 1, 1], normal := 0,
         a_normal := fun s => by fin_cases s <;> rfl, b_normal := fun s => by fin_cases s <;> rfl,
-        u := fun _ => twoCloneProportions (1 / 4) (by norm_num) (by norm_num) }
+        u := fun _ => StdSimplex.duple 0 1 (s := 1 / 4) (t := 3 / 4) (by norm_num) (by norm_num)
+          (by norm_num) }
     let Y : CopyNumberMixture (Fin 2) (Fin 2) Unit :=
       { a := !![1, 2; 1, 2], b := !![1, 2; 1, 2], normal := 0,
         a_normal := fun s => by fin_cases s <;> rfl, b_normal := fun s => by fin_cases s <;> rfl,
-        u := fun _ => twoCloneProportions 0 le_rfl zero_le_one }
+        u := fun _ => StdSimplex.duple 0 1 le_rfl zero_le_one (zero_add 1) }
     (∀ s p, X.fractionalCopyNumber s p = 2 * 1) ∧ (∀ s p, Y.fractionalCopyNumber s p = 4 * 1) ∧
       (∀ i, X.a 0 i + X.b 0 i = 2) ∧ ¬ ∀ i, Y.a 0 i + Y.b 0 i = 2 := by
   intro X Y
   refine ⟨fun s p => ?_, fun s p => ?_, by decide, by decide⟩ <;> fin_cases s <;>
-    norm_num [X, Y, fractionalCopyNumber, Fin.sum_univ_two, twoCloneProportions]
+    norm_num [X, Y, fractionalCopyNumber, Fin.sum_univ_two, Finsupp.single_apply]
 
 /-! ### Uniqueness -/
 
