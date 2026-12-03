@@ -24,6 +24,7 @@ public import MathlibExt.FieldTheory.FiniteFieldNormalBasis
 public import MathlibExt.FieldTheory.NormalBasisFrobeniusRotation
 public import MathlibExt.FieldTheory.Finite.TraceZeroNecklaces
 public import MathlibExt.Combinatorics.Enumerative.AperiodicProductNecklace
+public import MathlibExt.Combinatorics.Enumerative.HomogeneousNecklace
 
 /-!
 # Necklaces over a group with identity product
@@ -65,26 +66,6 @@ public theorem_wanted card_identityProduct_period_eq_sum_smallestPeriod (G : Typ
       ∑ d ∈ k.divisors, Set.ncard {x : Fin n → G | (List.ofFn x).prod = 1 ∧
         x ∘ ⇑((finRotate n) ^ d) = x ∧ ∀ l, 0 < l → l < d → x ∘ ⇑((finRotate n) ^ l) ≠ x}
 
-/-- **Counting aperiodic necklaces with identity product.** Let $G$ be a finite group and
-$n \ge 1$. For an $n$-tuple $x = (x_0, \dots, x_{n-1}) \in G^n$ let its rotation orbit be the set
-of its cyclic rotations $(x_m, x_{m+1}, \dots, x_{m+n-1})$, $m \ge 0$, with indices taken mod
-$n$. Then the number of rotation orbits with exactly $n$ elements of tuples $x$ with
-$x_0 x_1 \cdots x_{n-1} = 1$ is
-
-$$\frac{1}{n} \sum_{d \mid n} \mu(n/d) \, r_{n/d}(G) \, |G|^{d-1},$$
-
-where $\mu$ is the Möbius function and $r_k(G)$ is the number of $g \in G$ with $g^k = 1$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 16
-(`jis-2026-26.4.6-thm-16`). -/
-public theorem_wanted aperiodic_identityProductNecklace_count (G : Type*) [Group G] [Fintype G]
-    [DecidableEq G] (n : ℕ) (hn : 0 < n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
-        O = tupleRotationOrbit x ∧ O.ncard = n} : ℚ) =
-      (1 / n : ℚ) * ∑ d ∈ n.divisors, (μ (n / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
-
 /-- **Identity-product necklaces with a given smallest period.** Let $G$ be a finite group, let
 $n \ge 1$ and let $k$ be a divisor of $n$. The number of rotation orbits of size $k$ of $n$-tuples
 $(x_1, \dots, x_n) \in G^n$ with $x_1 x_2 \cdots x_n = 1$ (identity-product $n$-necklaces of
@@ -100,27 +81,6 @@ public theorem_wanted identityProductNecklace_count_smallestPeriod (G : Type*) [
     (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
         O = tupleRotationOrbit x ∧ O.ncard = k} : ℚ) =
       (1 / k : ℚ) * ∑ d ∈ k.divisors, (μ (k / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
-
-/-- **Counting tuples up to rotation and left multiplication.** Let $G$ be a finite group and let
-$n \ge 1$. Let $C_n \times G$ act on $G^n$, the cyclic group $C_n$ rotating tuples and $h \in G$
-multiplying every entry on the left, so that the orbit of $x = (x_0, \dots, x_{n-1})$ is the set
-of tuples $(h x_m, h x_{m+1}, \dots, h x_{m+n-1})$, indices taken modulo $n$, for $m \in \mathbb{N}$
-and $h \in G$. The number of these orbits is
-$$\frac{1}{n} \sum_{d \mid n} \varphi(n/d)\, N(n/d)\, |G|^{d-1},$$
-where $\varphi$ is Euler's totient function and $N(e)$ is the number of $g \in G$ with $g^e = 1$.
-
-The same formula counts the identity-product $n$-necklaces over $G$ (Theorem 5 of the paper), so
-the two counts agree.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 19, with the action of
-Section 7 of the arXiv text (`jis-2026-26.4.6-thm-19`). -/
-public theorem_wanted homogeneousNecklace_count (G : Type*) [Group G] [Fintype G]
-    [DecidableEq G] (n : ℕ) (hn : 0 < n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x : Fin n → G,
-        O = {y | ∃ (m : ℕ) (h : G), y = fun i => h * x (((finRotate n) ^ m) i)}} : ℚ) =
-      (1 / n : ℚ) * ∑ d ∈ n.divisors, (Nat.totient (n / d) : ℚ) *
         (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
 
 /-- **Counting necklaces with product in a conjugation-closed set.** Let $G$ be a finite group,
@@ -149,24 +109,6 @@ public theorem_wanted productInNecklace_count (G : Type*) [Group G] [Fintype G] 
 section FiniteField
 
 variable (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
-
-/-- **Rotation orbits correspond to conjugate elements.** Let $K$ be a finite field that is an
-algebra over a finite field $F$, let $q = |F|$ and $n = [K : F]$, and let $\beta \in K$ be such
-that $\beta, \beta^q, \dots, \beta^{q^{n-1}}$ are linearly independent over $F$. Define
-$\Phi : F^n \to K$ by $\Phi(a_0, \dots, a_{n-1}) = \sum_{i=0}^{n-1} a_i \beta^{q^i}$. Then for all
-$a, b \in F^n$, the tuple $b$ lies in the rotation orbit of $a$ if and only if $\Phi(a)$ and
-$\Phi(b)$ have the same minimal polynomial over $F$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 29
-(`jis-2026-26.4.6-cor-29`). -/
-public theorem_wanted normalBasisMap_rotation_iff_conj (n : ℕ)
-    (hn : Module.finrank F K = n) (β : K)
-    (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ))))
-    (a b : Fin n → F) :
-    b ∈ tupleRotationOrbit a ↔
-      minpoly F (∑ i, a i • β ^ (Fintype.card F ^ (i : ℕ))) =
-        minpoly F (∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ)))
 
 
 /-- **Trace-zero Galois orbits of full size and aperiodic zero-sum necklaces.** Let $K$ be a

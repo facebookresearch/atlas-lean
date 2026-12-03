@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Fintype.Perm
 import MathlibExt.Combinatorics.Enumerative.StableMatchingOutsiders
 
 namespace MetaMathlibExt.StableMatchingSequences
@@ -37,5 +38,33 @@ example : (Nat.card (OutsideRankings 2 5) : ℤ) = 1 :=
 
 example : (Nat.card (OutsideRankings 0 0) : ℤ) = 1 :=
   (outside_no_soulmates_card 0 0).trans (by decide)
+
+-- Each of the four rows has two possible orders. Enumerating mutual first choices among the
+-- sixteen profiles gives two with no pairs, twelve with one pair, and two with two pairs.
+private theorem two_card (k : ℕ) : Nat.card {P : PreferenceProfile 2 // soulmatePairCount P = k} =
+    Nat.card {P : PreferenceProfile 2 //
+      (Finset.univ.filter fun i => P.2 (P.1 i 0) 0 = i).card = k} := by
+  apply Nat.card_congr (Equiv.subtypeEquivRight fun P => ?_)
+  rw [soulmatePairCount_eq_card_mutual_first P, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+example : Nat.card {P : PreferenceProfile 2 // soulmatePairCount P = 0} = 2 := by
+  rw [two_card, Nat.card_eq_fintype_card]
+  decide
+
+example : Nat.card {P : PreferenceProfile 2 // soulmatePairCount P = 1} = 12 := by
+  rw [two_card, Nat.card_eq_fintype_card]
+  decide
+
+example : Nat.card {P : PreferenceProfile 2 // soulmatePairCount P = 2} = 2 := by
+  rw [two_card, Nat.card_eq_fintype_card]
+  decide
+
+example : (Nat.card {P : PreferenceProfile 1 // soulmatePairCount P = 1} : ℤ) = 1 := by
+  rw [soulmate_profiles_card (n := 1) (k := 1)]
+  decide
+
+example : (Nat.card {P : PreferenceProfile 0 // soulmatePairCount P = 0} : ℤ) = 1 := by
+  rw [soulmate_profiles_card (n := 0) (k := 0)]
+  decide
 
 end MetaMathlibExt.StableMatchingSequences

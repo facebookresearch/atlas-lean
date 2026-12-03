@@ -35,6 +35,7 @@ public import MathlibExt.NumberTheory.Recurrences.GibonacciTripleProductSeed
 public import MathlibExt.NumberTheory.Recurrences.HoradamProductExchange
 public import MathlibExt.NumberTheory.Recurrences.LucasFibonacciTelescoping
 public import MathlibExt.NumberTheory.MelhamGibonacci
+public import MathlibExt.NumberTheory.Recurrences.LucasDoublingReciprocalSeries
 
 /-!
 # Fibonacci identities via Fibonacci functions
@@ -92,31 +93,6 @@ public theorem_wanted lucas_fib_weighted_binomial_sum_even_step
         n * L k ^ (n - 1) * L (r + n * k) * (Int.fib k : ℝ) +
           n * L k ^ n * (Int.fib (r + n * k) : ℝ)
 
-/-- **Telescoping sums of Lucas numbers over Fibonacci squares plus one.** Let $F_m$ denote the
-Fibonacci numbers and $L_m$ the Lucas numbers ($L_0 = 2$, $L_1 = 1$, $L_{m+2} = L_{m+1} + L_m$).
-For every natural number $n$,
-$$\sum_{k=1}^{n} \frac{L_{2k+1}}{F_{2k+1}^2 + 1} = \frac{3}{2} - \frac{L_{2n+2}}{F_{2n+2}^2 + 1}$$
-and
-$$\sum_{k=1}^{n} \frac{L_{2k+1}}{L_{2k} L_{2k+2}} \cdot
-\frac{(F_{2k}^2 + 1)(F_{2k+2}^2 + 1)}{F_{2k+1}^2 + 1} =
-\frac{F_{2n+2}^2 + 1}{L_{2n+2}} - \frac{2}{3},$$
-and the real series $\sum_{k \ge 1} L_{2k+1} / (F_{2k+1}^2 + 1)$ has sum $3/2$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 4
-(`jis-2024-24.6.2-prop-4`). -/
-public theorem_wanted sum_lucas_div_fib_sq_add_one (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n,
-          (lucasNumber (2 * k + 1) : ℝ) / ((Nat.fib (2 * k + 1) : ℝ) ^ 2 + 1) =
-        3 / 2 - (lucasNumber (2 * (n + 1)) : ℝ) / ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1) ∧
-      ∑ k ∈ Finset.Icc 1 n,
-          (lucasNumber (2 * k + 1) : ℝ) /
-              ((lucasNumber (2 * k) : ℝ) * (lucasNumber (2 * k + 2) : ℝ)) *
-            (((Nat.fib (2 * k) : ℝ) ^ 2 + 1) * ((Nat.fib (2 * k + 2) : ℝ) ^ 2 + 1) /
-              ((Nat.fib (2 * k + 1) : ℝ) ^ 2 + 1)) =
-        ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1) / (lucasNumber (2 * n + 2) : ℝ) - 2 / 3 ∧
-      HasSum (fun k : ℕ => (lucasNumber (2 * (k + 1) + 1) : ℝ) /
-        ((Nat.fib (2 * (k + 1) + 1) : ℝ) ^ 2 + 1)) (3 / 2)
 
 /-- **Binomial sum with even powers of a Lucas number.** Let $F_m$ and $L_m$ denote the Fibonacci
 and Lucas numbers. For all natural numbers $k$ and $n$,
@@ -172,40 +148,6 @@ public theorem_wanted alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n : ℕ) 
               ((lucasNumber (n + 2) : ℝ) * (lucasNumber (n + 3) : ℝ)) +
             (Nat.fib (2 * n + 7) : ℝ) /
               ((lucasNumber (n + 3) : ℝ) * (lucasNumber (n + 4) : ℝ)))
-
-/-- **Reciprocal series of Lucas sequences with doubling subscripts.** Let $P \ne 0$ be an
-integer and let $U_m = U_m(P, -1)$ and $V_m = V_m(P, -1)$ be the Lucas sequences with parameters
-$(P, -1)$, so $U_0 = 0$, $U_1 = 1$, $V_0 = 2$, $V_1 = P$, and both satisfy
-$X_{m+2} = P X_{m+1} + X_m$. For every integer $k \ge 1$ and every integer $n \ge 1$,
-$$\sum_{j=0}^{n} \frac{2^j V_{k 2^j}}{U_{k 2^j}^2} = \frac{2(-1)^k + V_k}{U_k^2} +
-\frac{2(1 - (-1)^k) V_{2k}}{U_{2k}^2} - \frac{2^{n+1}}{U_{k 2^n}^2},$$
-and the real series $\sum_{j \ge 0} 2^j V_{k 2^j} / U_{k 2^j}^2$ has sum
-$$\frac{2(-1)^k + V_k}{U_k^2} + \frac{2(1 - (-1)^k) V_{2k}}{U_{2k}^2}.$$
-
-The paper's real parameter $p$ is restricted here to integers $P$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 12
-(`jis-2024-24.6.2-prop-12`). -/
-public theorem_wanted sum_two_pow_lucasV_div_lucasU_sq_doubling
-    (P : ℤ) (hP : P ≠ 0) (k : ℕ) (hk : 0 < k) :
-    (∀ n : ℕ, 0 < n →
-      ∑ j ∈ Finset.range (n + 1), (2 : ℝ) ^ j *
-          (lucasV ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) ^ 2 =
-        ((-1 : ℝ) ^ k * 2 + (lucasV ⟨P, -1, by norm_num⟩ k : ℝ)) /
-            (lucasU ⟨P, -1, by norm_num⟩ k : ℝ) ^ 2 +
-          2 * (1 - (-1 : ℝ) ^ k) * (lucasV ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) ^ 2 -
-          (2 : ℝ) ^ (n + 1) / (lucasU ⟨P, -1, by norm_num⟩ (k * 2 ^ n) : ℝ) ^ 2) ∧
-      HasSum (fun j : ℕ => (2 : ℝ) ^ j *
-          (lucasV ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (k * 2 ^ j) : ℝ) ^ 2)
-        (((-1 : ℝ) ^ k * 2 + (lucasV ⟨P, -1, by norm_num⟩ k : ℝ)) /
-            (lucasU ⟨P, -1, by norm_num⟩ k : ℝ) ^ 2 +
-          2 * (1 - (-1 : ℝ) ^ k) * (lucasV ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) /
-            (lucasU ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) ^ 2)
-
 
 /-- **Seed form of a Lucas-type product identity for two gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
@@ -268,50 +210,6 @@ public theorem_wanted alternating_binomial_sum_four_gibonacci_product
         (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
           E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
 
-/-- **Mixed Melham-type sum for two gibonacci sequences.** Let $F_m$ be the Fibonacci numbers
-($F_0 = 0$, $F_1 = 1$, $F_{m+2} = F_{m+1} + F_m$), and let $G, H \colon \mathbb{Z} \to \mathbb{R}$
-satisfy $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$. Then for
-every natural number $n$ and all integers $k$, $r$,
-$$6 \Bigl(\sum_{j=0}^{2n-1} G_{k+j}^2\Bigr) \Bigl(\sum_{j=0}^{2n-1} H_{r+j} G_{k+j}\Bigr)
-= F_{2n}^2 \bigl(H_{r+n-2} G_{k+n-2}^3 + 4 H_{r+n-1} G_{k+n-1}^3 +
-4 H_{r+n} G_{k+n}^3 + H_{r+n+1} G_{k+n+1}^3\bigr).$$
-
-The paper leaves $n$ unquantified; it is taken as a natural number, as in
-Proposition 8.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 33
-(`jis-2024-24.6.2-prop-33`). -/
-public theorem_wanted six_mul_sum_gibonacci_sq_mul_sum_mixed
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (n : ℕ) (k r : ℤ) :
-    6 * (∑ j ∈ Finset.range (2 * n), G (k + j) ^ 2) *
-        (∑ j ∈ Finset.range (2 * n), H (r + j) * G (k + j)) =
-      (Nat.fib (2 * n) : ℝ) ^ 2 *
-        (H (r + n - 2) * G (k + n - 2) ^ 3 + 4 * H (r + n - 1) * G (k + n - 1) ^ 3 +
-          4 * H (r + n) * G (k + n) ^ 3 + H (r + n + 1) * G (k + n + 1) ^ 3)
-
-
-/-- **Four-index product identity for two gibonacci sequences.** Let
-$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
-$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and let $F_m$ be
-the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
-integers $k$, $r$, $s$ and $t$,
-$$
-F_s (G_0 H_{k+r+t-1} + G_1 H_{k+r+t}) - (-1)^r F_{s-r} G_k (H_{t+1} + H_{t-1}) +
-(-1)^r G_k H_{s-r+t} = G_{k+s} H_{r+t}.
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 36
-(`jis-2024-24.6.2-prop-36`). -/
-public theorem_wanted gibonacci_product_four_index_identity
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s t : ℤ) :
-    (Int.fib s : ℝ) * (G 0 * H (k + r + t - 1) + G 1 * H (k + r + t)) -
-        (-1 : ℝ) ^ r * (Int.fib (s - r) : ℝ) * G k * (H (t + 1) + H (t - 1)) +
-        (-1 : ℝ) ^ r * G k * H (s - r + t) =
-      G (k + s) * H (r + t)
 
 /-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
@@ -337,45 +235,6 @@ public theorem_wanted gibonacci_gelin_cesaro_two_sequence
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
 
-
-/-- **Gibonacci identity with Fibonacci-square denominators.** Let $G : \mathbb{Z} \to \mathbb{R}$,
-written $j \mapsto G_j$, satisfy $G_{j+2} = G_{j+1} + G_j$ for every integer $j$, and let $F_m$ be
-the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
-integers $r$ and $k$,
-$$
-\frac{G_{r+2}}{F_{2k}^2 + 1} - \frac{G_r}{F_{2k+2}^2 + 1} =
-\frac{G_{2k+r+3} + G_{2k+r+1}}{F_{2k+1} (F_{2k+1}^2 + 1)} - \frac{G_{r+1}}{F_{2k+1}^2 + 1}.
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 46
-(`jis-2024-24.6.2-prop-46`). -/
-public theorem_wanted gibonacci_div_fib_sq_add_one_identity
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (r k : ℤ) :
-    G (r + 2) / ((Int.fib (2 * k) : ℝ) ^ 2 + 1) - G r / ((Int.fib (2 * k + 2) : ℝ) ^ 2 + 1) =
-      (G (2 * k + r + 3) + G (2 * k + r + 1)) /
-          ((Int.fib (2 * k + 1) : ℝ) * ((Int.fib (2 * k + 1) : ℝ) ^ 2 + 1)) -
-        G (r + 1) / ((Int.fib (2 * k + 1) : ℝ) ^ 2 + 1)
-
-/-- **Ratio form of the Binet formula for Horadam sequences.** Let $P$, $Q$, $\sigma$, $\tau$ be
-real numbers with $Q \neq 0$, $\sigma + \tau = P$ and $\sigma \tau = Q$, and let
-$W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$ for every integer $j$.
-Then for every integer $k$: if $W_1 \neq \sigma W_0$, then
-$$\frac{W_{k+1} - \sigma W_k}{W_1 - \sigma W_0} = \tau^k,$$
-and if $W_1 \neq \tau W_0$, then
-$$\frac{W_{k+1} - \tau W_k}{W_1 - \tau W_0} = \sigma^k.$$
-
-This covers the paper's sequence $W_j(W_0, W_1; p)$, the case $P = p$, $Q = -1$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Lemma 47
-(`jis-2024-24.6.2-lem-47`). -/
-public theorem_wanted horadam_sub_root_mul_div_eq_zpow
-    (W : ℤ → ℝ) (P Q σ τ : ℝ) (hQ : Q ≠ 0)
-    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j)
-    (hsum : σ + τ = P) (hprod : σ * τ = Q) (k : ℤ) :
-    (W 1 - σ * W 0 ≠ 0 → (W (k + 1) - σ * W k) / (W 1 - σ * W 0) = τ ^ k) ∧
-      (W 1 - τ * W 0 ≠ 0 → (W (k + 1) - τ * W k) / (W 1 - τ * W 0) = σ ^ k)
 
 /-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
 with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$

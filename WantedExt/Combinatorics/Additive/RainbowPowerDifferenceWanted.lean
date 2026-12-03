@@ -30,35 +30,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Rainbow-free 3-colorings modulo a prime have a singleton color class.** Let $p$ be a prime
-and $k$ a natural number, and let $c$ be a coloring of $\mathbb{Z}/p\mathbb{Z}$ with three colors
-that uses every color and is rainbow-free for $x - y = z^k$: no $x, y, z \in \mathbb{Z}/p\mathbb{Z}$
-with $x - y = z^k$ have $c(x), c(y), c(z)$ pairwise distinct. Then some color is taken by exactly
-one element of $\mathbb{Z}/p\mathbb{Z}$.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Corollary 1
-(`integers-2024-A105-cor-1`). -/
-public theorem_wanted exists_card_colorClass_eq_one_of_rainbowFree_powDiff
-    (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3) (hc : Function.Surjective c)
-    (hrf : ∀ x y z : ZMod p, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z)) :
-    ∃ i : Fin 3, Nat.card {a : ZMod p // c a = i} = 1
-
-/-- **Zero has a color class of its own.** Let $p$ be a prime and $k$ a natural number, and let $c$
-be a coloring of $\mathbb{Z}/p\mathbb{Z}$ with three colors that uses every color and is
-rainbow-free for $x - y = z^k$: no $x, y, z \in \mathbb{Z}/p\mathbb{Z}$ with $x - y = z^k$ have
-$c(x), c(y), c(z)$ pairwise distinct. If $a \in \mathbb{Z}/p\mathbb{Z}$ satisfies $c(a) = c(0)$,
-then $a = 0$.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Corollary 2
-(`integers-2024-A105-cor-2`). -/
-public theorem_wanted eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff
-    (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3) (hc : Function.Surjective c)
-    (hrf : ∀ x y z : ZMod p, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
-    (a : ZMod p) (ha : c a = c 0) : a = 0
-
-
 /-- **Upper density threshold for rainbow solutions of $x - y = z^k$.** Let $k \ge 2$ be an
 integer, let $s = \lfloor k / 2 \rfloor$ and $\delta = (4^s - 1) / (3 \cdot 4^s)$, and let $c$ be
 a coloring of the positive integers by three colors. Suppose that for each color $e$ there is

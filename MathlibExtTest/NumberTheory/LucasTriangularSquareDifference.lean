@@ -8,96 +8,116 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.LucasTriangularSquareDifference
+import MathlibExt.NumberTheory.PellNumberRecurrence
 
-/-! # Tests for the difference of squared Lucas triangular numbers -/
+/-! # Tests for weighted identities of squared Lucas triangular numbers -/
 
 open MetaMathlibExt
 
-private noncomputable def fibonacciParameters : LucasParameters where
-  s := 1
-  t := 1
-  s_ne_zero := one_ne_zero
-  t_ne_zero := one_ne_zero
-  bracket_ne_zero n hn := by
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-    obtain ⟨h₀, h₁, hrec⟩ := lucasBracketAux_recurrence 1 1
-    have hpos (j : ℕ) : 0 < lucasBracketAux 1 1 (j + 1) ∧ 0 ≤ lucasBracketAux 1 1 j := by
-      induction j with
-      | zero => norm_num [h₀, h₁]
-      | succ j ih =>
-        refine ⟨?_, ih.1.le⟩
-        rw [show j.succ + 1 = j + 2 by omega, hrec j, one_mul, one_mul]
-        exact add_pos_of_pos_of_nonneg ih.1 ih.2
-    exact (hpos m).1.ne'
-
 -- At n = 1 both triangular terms are nonzero. The left side is 4 - 1 and the right is 3.
-example :
-    lucasnomial fibonacciParameters (1 + 2) 2 ^ 2 -
-        fibonacciParameters.t ^ 2 * lucasnomial fibonacciParameters (1 + 1) 2 ^ 2 =
-      (lucasBracket fibonacciParameters (1 + 2) + fibonacciParameters.t *
-        lucasBracket fibonacciParameters 1) / fibonacciParameters.s *
-          lucasBracket fibonacciParameters (1 + 1) ^ 3 := by
-  have hs : fibonacciParameters.s = 1 := rfl
-  have ht : fibonacciParameters.t = 1 := rfl
-  obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one fibonacciParameters
-  have h₂ : lucasBracket fibonacciParameters (1 + 1) = 1 := by
-    simpa only [zero_add, hs, ht, h₀, h₁, one_mul, add_zero] using
-      lucasBracket_add_two fibonacciParameters 0
-  have h₃ : lucasBracket fibonacciParameters (1 + 2) = 2 := by
-    rw [lucasBracket_add_two fibonacciParameters 1, h₂, h₁, hs, ht]
+example (P : LucasParameters) (hs : P.s = 1) (ht : P.t = 1) :
+    lucasnomial P (1 + 2) 2 ^ 2 - P.t ^ 2 * lucasnomial P (1 + 1) 2 ^ 2 =
+      (lucasBracket P (1 + 2) + P.t * lucasBracket P 1) / P.s * lucasBracket P (1 + 1) ^ 3 := by
+  obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one P
+  have h₂ : lucasBracket P (1 + 1) = 1 := by
+    simpa only [zero_add, hs, ht, h₀, h₁, one_mul, add_zero] using lucasBracket_add_two P 0
+  have h₃ : lucasBracket P (1 + 2) = 2 := by
+    rw [lucasBracket_add_two P 1, h₂, h₁, hs, ht]
     norm_num
-  rw [lucasnomial_succ_two fibonacciParameters 2, lucasnomial_succ_two fibonacciParameters 1,
-    h₃, h₂, h₁, hs, ht]
+  rw [lucasnomial_succ_two P 2, lucasnomial_succ_two P 1, h₃, h₂, h₁, hs, ht]
   norm_num
 
-example :
-    lucasnomial fibonacciParameters (0 + 2) 2 ^ 2 -
-        fibonacciParameters.t ^ 2 * lucasnomial fibonacciParameters (0 + 1) 2 ^ 2 =
-      (lucasBracket fibonacciParameters (0 + 2) + fibonacciParameters.t *
-        lucasBracket fibonacciParameters 0) / fibonacciParameters.s *
-          lucasBracket fibonacciParameters (0 + 1) ^ 3 :=
-  lucasTriangular_sq_sub_sq fibonacciParameters 0
+example (P : LucasParameters) :
+    lucasnomial P (0 + 2) 2 ^ 2 - P.t ^ 2 * lucasnomial P (0 + 1) 2 ^ 2 =
+      (lucasBracket P (0 + 2) + P.t * lucasBracket P 0) / P.s * lucasBracket P (0 + 1) ^ 3 :=
+  lucasTriangular_sq_sub_sq P 0
 
-private noncomputable def twoParameters : LucasParameters where
-  s := 2
-  t := 2
-  s_ne_zero := by norm_num
-  t_ne_zero := by norm_num
-  bracket_ne_zero n hn := by
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-    obtain ⟨h₀, h₁, hrec⟩ := lucasBracketAux_recurrence 2 2
-    have hpos (j : ℕ) : 0 < lucasBracketAux 2 2 (j + 1) ∧ 0 ≤ lucasBracketAux 2 2 j := by
-      induction j with
-      | zero => norm_num [h₀, h₁]
-      | succ j ih =>
-        refine ⟨?_, ih.1.le⟩
-        rw [show j.succ + 1 = j + 2 by omega, hrec j]
-        exact add_pos_of_pos_of_nonneg (mul_pos (by norm_num) ih.1)
-          (mul_nonneg (by norm_num) ih.2)
-    exact (hpos m).1.ne'
-
--- Nonunit parameters detect both a missing square on t and a missing division by s.
-example :
-    lucasnomial twoParameters 3 2 ^ 2 -
-        twoParameters.t ^ 2 * lucasnomial twoParameters 2 2 ^ 2 = 32 ∧
-      (lucasBracket twoParameters 3 + twoParameters.t * lucasBracket twoParameters 1) /
-        twoParameters.s * lucasBracket twoParameters 2 ^ 3 = 32 := by
-  have hs : twoParameters.s = 2 := rfl
-  have ht : twoParameters.t = 2 := rfl
-  obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one twoParameters
-  have h₂ : lucasBracket twoParameters 2 = 2 := by
-    have h := lucasBracket_add_two twoParameters 0
+private lemma brackets_at_two (P : LucasParameters) (hs : P.s = 2) (ht : P.t = 2) :
+    lucasBracket P 0 = 0 ∧ lucasBracket P 1 = 1 ∧ lucasBracket P 2 = 2 ∧ lucasBracket P 3 = 6 := by
+  obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one P
+  have h₂ : lucasBracket P 2 = 2 := by
+    have h := lucasBracket_add_two P 0
     norm_num [hs, ht, h₀, h₁] at h
     exact h
-  have h₃ : lucasBracket twoParameters 3 = 6 := by
-    have h := lucasBracket_add_two twoParameters 1
+  have h₃ : lucasBracket P 3 = 6 := by
+    have h := lucasBracket_add_two P 1
     norm_num [hs, ht, h₁, h₂] at h
     exact h
+  exact ⟨h₀, h₁, h₂, h₃⟩
+
+-- Nonunit parameters detect both a missing square on t and a missing division by s.
+example (P : LucasParameters) (hs : P.s = 2) (ht : P.t = 2) :
+    lucasnomial P 3 2 ^ 2 - P.t ^ 2 * lucasnomial P 2 2 ^ 2 = 32 ∧
+      (lucasBracket P 3 + P.t * lucasBracket P 1) / P.s * lucasBracket P 2 ^ 3 = 32 := by
+  obtain ⟨_, h₁, h₂, h₃⟩ := brackets_at_two P hs ht
   constructor
-  · have h₃₂ := lucasnomial_succ_two twoParameters 2
-    have h₂₂ := lucasnomial_succ_two twoParameters 1
+  · have h₃₂ := lucasnomial_succ_two P 2
+    have h₂₂ := lucasnomial_succ_two P 1
     norm_num [h₁, h₂, h₃] at h₃₂ h₂₂
     norm_num [h₃₂, h₂₂, ht]
   · norm_num [hs, ht, h₁, h₂, h₃]
+
+-- At n = 2 the nonunit weight is 4, so the left side is 4 + 32 and the right side is 6².
+example (P : LucasParameters) (hs : P.s = 2) (ht : P.t = 2) :
+    (∑ k ∈ Finset.Icc 1 2, P.t ^ (2 * (2 - k)) *
+      ((lucasBracket P (k + 1) + P.t * lucasBracket P (k - 1)) / P.s) * lucasBracket P k ^ 3) =
+        36 ∧ lucasnomial P 3 2 ^ 2 = 36 := by
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := brackets_at_two P hs ht
+  constructor
+  · norm_num [Finset.sum_Icc_succ_top, hs, ht, h₀, h₁, h₂, h₃]
+  · norm_num [lucasnomial_succ_two P 2, h₂, h₃]
+
+example (P : LucasParameters) :
+    (∑ k ∈ Finset.Icc 1 2, P.t ^ (2 * (2 - k)) *
+      ((lucasBracket P (k + 1) + P.t * lucasBracket P (k - 1)) / P.s) * lucasBracket P k ^ 3) =
+      lucasnomial P 3 2 ^ 2 :=
+  sum_cubes_eq_lucasTriangular_sq P 2
+
+-- At n = 2 the Fibonacci summands are 1 and 3, and the product of squares is 4.
+example : (∑ k ∈ Finset.Icc 1 2, (Nat.fib (k + 1) + Nat.fib (k - 1)) * Nat.fib k ^ 3) = 4 ∧
+    Nat.fib 2 ^ 2 * Nat.fib 3 ^ 2 = 4 := by
+  norm_num [Finset.sum_Icc_succ_top, Nat.fib_add_two]
+
+-- Pell terms 0, 1, 2, 5 give 2 + 48 = 50; the factor of 1/2 is essential.
+example : (∑ k ∈ Finset.Icc 1 2,
+        ((pellNumber (k + 1) + pellNumber (k - 1)) * pellNumber k ^ 3 : ℚ)) = 50 ∧
+    (1 / 2 * pellNumber 2 ^ 2 * pellNumber 3 ^ 2 : ℚ) = 50 := by
+  have h₂ := pellNumber_succ_succ 0
+  have h₃ := pellNumber_succ_succ 1
+  norm_num [pellNumber_initial.1, pellNumber_initial.2] at h₂
+  norm_num [pellNumber_initial.1, pellNumber_initial.2, h₂] at h₃
+  norm_num [Finset.sum_Icc_succ_top, pellNumber_initial.1, pellNumber_initial.2, h₂, h₃]
+
+-- Jacobsthal terms 0, 1, 1, 3 give the weighted sum 4 + 5 = 9.
+example (J : LucasSequenceParams) (hp : J.p = 1) (hq : J.q = -2) :
+    (∑ k ∈ Finset.Icc 1 2, 4 ^ (2 - k) * (lucasU J (k + 1) + 2 * lucasU J (k - 1)) *
+      lucasU J k ^ 3) = 9 ∧ lucasU J 2 ^ 2 * lucasU J 3 ^ 2 = 9 := by
+  have h₂ := lucasU_add_two J 0
+  have h₃ := lucasU_add_two J 1
+  norm_num [hp, hq, lucasU_zero, lucasU_one] at h₂
+  norm_num [hp, hq, lucasU_one, h₂] at h₃
+  norm_num [Finset.sum_Icc_succ_top, lucasU_zero, lucasU_one, h₂, h₃]
+
+-- The first Mersenne summand is weighted by 4, giving 12 + 135 = 147.
+example : (∑ k ∈ Finset.Icc 1 2, (4 ^ (2 - k) * (2 ^ k + 1) * (2 ^ k - 1) ^ 3 : ℚ)) = 147 ∧
+    (1 / 3 * (2 ^ 2 - 1) ^ 2 * (2 ^ 3 - 1) ^ 2 : ℚ) = 147 := by
+  norm_num [Finset.sum_Icc_succ_top]
+
+-- Negative q is allowed: for q = -2 the summands are 4 and 5.
+example : (∑ k ∈ Finset.Icc 1 2, (-2 : ℝ) ^ (2 * (2 - k)) *
+        ((1 - (-2) ^ (2 * k)) / (1 - (-2) ^ 2)) * ((1 - (-2) ^ k) / (1 - (-2))) ^ 2) = 9 ∧
+    (((1 - (-2) ^ 3) * (1 - (-2) ^ 2) / ((1 - (-2)) * (1 - (-2) ^ 2))) : ℝ) ^ 2 = 9 := by
+  norm_num [Finset.sum_Icc_succ_top]
+
+-- At q = 0 all but the last summand vanish; the last has weight 0^0 = 1.
+example : (∑ k ∈ Finset.Icc 1 2, (0 : ℝ) ^ (2 * (2 - k)) *
+        ((1 - 0 ^ (2 * k)) / (1 - 0 ^ 2)) * ((1 - 0 ^ k) / (1 - 0)) ^ 2) = 1 ∧
+    (((1 - 0 ^ 3) * (1 - 0 ^ 2) / ((1 - 0) * (1 - 0 ^ 2))) : ℝ) ^ 2 = 1 := by
+  norm_num [Finset.sum_Icc_succ_top]
+
+example : (∑ k ∈ Finset.Icc 1 4, (Nat.fib (k + 1) + Nat.fib (k - 1)) * Nat.fib k ^ 3) =
+    Nat.fib 4 ^ 2 * Nat.fib 5 ^ 2 :=
+  (sum_cubes_specializations 4).1
