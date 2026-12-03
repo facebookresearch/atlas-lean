@@ -76,5 +76,8 @@ Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
 (ACM Books, 2025; text version of July 27, 2026). The same
 development is formalised in Isabelle in the Isabelle
 distribution's `HOL-Data_Structures` theories (`Braun_Tree.thy`,
-`Array_Braun.thy`, `Array_Specs.thy`, `Balance.thy`).
+`Array_Braun.thy`, `Array_Specs.thy`, `Balance.thy`). The
+priority-queue and sorting developments are the Archive of Formal
+Proofs entry `Priority_Queue_Braun` (`Priority_Queue_Braun.thy`,
+`Priority_Queue_Braun2.thy`, `Sorting_Braun.thy`).
 -/

@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`thys/Priority_Queue_Braun/Sorting_Braun.thy` (Archive of Formal Proofs, entry
+`Priority_Queue_Braun`, https://www.isa-afp.org/entries/Priority_Queue_Braun.html):
+Copyright (c) Tobias Nipkow and Thomas Sewell. All rights reserved.
+Licensed under the BSD License of the Archive of Formal Proofs (https://isa-afp.org/LICENSE).
+Authors: Tobias Nipkow, Thomas Sewell
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Sorting
@@ -18,6 +28,9 @@ Concrete computations for the two sorting algorithms
 `heapify` / `heapOfB` / `listOfB'` via `delMin`, and the `shuffle100`
 test input (sortedness and multiset via the general theorems, since
 the well-founded-recursive functions do not reduce in the kernel).
+The `shuffle100` sequence is reproduced verbatim from
+`Sorting_Braun.thy` (see the attribution above); the `shuffle100`
+examples mirror that theory's `value` outputs.
 -/
 
 @[expose] public section
