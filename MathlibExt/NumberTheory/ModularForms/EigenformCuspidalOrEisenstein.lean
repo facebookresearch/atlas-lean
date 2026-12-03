@@ -145,7 +145,7 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
         rw [heckeOp_trunc p.2.1 _ hn]
         simp only [trunc, hn, ↓reduceIte]
         exact (hg' n).symm
-    -- `g' - a_p g` has the coefficients of a combination of Eisenstein series
+    -- `g' - a_p g` has the positive coefficients of a combination of the sequences `EisData.coeff`
     have hcomb : trunc (qCoeff g') - a p • trunc (qCoeff g) =
         ∑ i, (y i * (a p - (D i).eigenvalue k p)) • d i := by
       have h := congrArg (T p) hw
