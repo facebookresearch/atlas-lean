@@ -82,11 +82,9 @@ private theorem msd_of_between {b d k m : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hd
       omega
     have hple : p ≤ (b - 1) * p := by
       simpa only [Nat.one_mul] using Nat.mul_le_mul_right p (show 1 ≤ b - 1 by omega)
-    have hlog : Nat.log b m = k - 1 :=
-      Nat.log_eq_of_pow_le_of_lt_pow (hple.trans hlast) (by
-        rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)])
-    rw [commaMsd_eq_div_log, hlog]
-    apply Nat.div_eq_of_lt_le hlast
+    have hnext : m < b ^ (k - 1 + 1) := by
+      rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)]
+    apply comma_msd_eq_of_pow_bounds (hple.trans hlast) hnext hlast
     rwa [Nat.sub_add_cancel (by omega : 1 ≤ b), ← hpow]
   · rw [ite_eq_right h]
     have hsq : b ^ 2 ≤ b ^ k := Nat.pow_le_pow_right (by omega) (by omega)
@@ -100,8 +98,7 @@ private theorem msd_of_between {b d k m : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hd
     have hnext : m < b ^ (k + 1) := by
       rw [Nat.pow_succ']
       exact hhi.trans_le (Nat.mul_le_mul_right _ hdb.le)
-    rw [commaMsd_eq_div_log, Nat.log_eq_of_pow_le_of_lt_pow hpow hnext]
-    apply Nat.div_eq_of_lt_le hlast
+    apply comma_msd_eq_of_pow_bounds hpow hnext hlast
     rwa [Nat.sub_add_cancel hd]
 
 -- A candidate strictly below the cutoff is already the least candidate.
@@ -131,14 +128,16 @@ private theorem nonescaping_iff {b d k u : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (h
     by_contra! neq
     have ht : a + e < M := by dsimp only [a]; omega
     let y : Fin b := ⟨e, he⟩
-    have hc : IsCommaCandidate b n y := isCommaCandidate_iff.mpr
-      ⟨by change 0 < a + e; dsimp only [a]; omega, hbelow e ht⟩
+    have hc : IsCommaCandidate b n y :=
+      (is_comma_candidate_iff_of_pos hnpos).mpr (hbelow e ht)
     have next : IsCommaSucc b n (a + e) := by
-      refine isCommaSucc_iff.mpr ⟨y, hc, rfl, ?_⟩
-      intro z hz hzC
+      refine is_comma_succ_iff_isLeast.mpr ⟨y, ⟨hc, ?_⟩, rfl⟩
+      intro z hzC
+      apply le_of_not_gt
+      intro hz
       change z.val < e at hz
-      have hzC := isCommaCandidate_iff.mp hzC
-      change 0 < a + z.val ∧ commaMsd b (a + z.val) = z.val at hzC
+      have hzC := (is_comma_candidate_iff_of_pos hnpos).mp hzC
+      change commaMsd b (a + z.val) = z.val at hzC
       rw [hbelow z.val (by omega)] at hzC
       omega
     rcases out with hterm | hall
@@ -148,10 +147,10 @@ private theorem nonescaping_iff {b d k u : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (h
     right
     intro m hm
     by_contra! hm'
-    obtain ⟨y, hy, rfl, _⟩ := isCommaSucc_iff.mp hm
+    obtain ⟨y, hy, rfl⟩ := is_comma_succ_iff_isLeast.mp hm
     change a + y.val < M at hm'
-    have hy := isCommaCandidate_iff.mp hy
-    change 0 < a + y.val ∧ commaMsd b (a + y.val) = y.val at hy
+    have hy := (is_comma_candidate_iff_of_pos hnpos).mp hy.1
+    change commaMsd b (a + y.val) = y.val at hy
     rw [hbelow y.val hm'] at hy
     dsimp only [a] at hm'
     omega
@@ -406,23 +405,87 @@ public theorem comma_interval_step_iff {b d u k v : ℕ} :
   · rintro ⟨hv, hb, hpath, hcross⟩
     exact ⟨hv, hb, hpath, Or.inr hcross⟩
 
+-- In base two the two differences in every cycle are 1 and 3, including at offset zero.
+private theorem binary_cycle_sum {u : ℕ} (hu : u = 0 ∨ u = 1 ∨ u = 3) :
+    commaCycleSum 2 1 u = 4 := by
+  rcases hu with rfl | rfl | rfl <;> decide
+
+-- Each relevant power sequence is eventually zero modulo 4, hence has period one.
+private theorem binary_period (u : ℕ) (hu : u = 0 ∨ u = 1 ∨ u = 3) :
+    sInf {p : ℕ | 0 < p ∧ ∃ k₀, ∀ k ≥ k₀,
+      2 ^ k % commaCycleSum 2 1 u = 2 ^ (k + p) % commaCycleSum 2 1 u} = 1 := by
+  rw [binary_cycle_sum hu]
+  let S := {p : ℕ | 0 < p ∧ ∃ k₀, ∀ k ≥ k₀, 2 ^ k % 4 = 2 ^ (k + p) % 4}
+  change sInf S = 1
+  have hzero (k : ℕ) (hk : 2 ≤ k) : (2 : ℕ) ^ k % 4 = 0 :=
+    Nat.mod_eq_zero_of_dvd (pow_dvd_pow 2 hk)
+  have hOne : 1 ∈ S :=
+    ⟨by decide, 2, fun k hk => (hzero k hk).trans (hzero (k + 1) (by omega)).symm⟩
+  exact le_antisymm (Nat.sInf_le hOne) (Nat.sInf_mem ⟨1, hOne⟩).1
+
+/-- **Edges in the reduced binary comma graph.** The only possible vertices have leading digit
+`1`, final offset `1` or `3`, and phase `0`. An edge between such vertices is exactly an interval
+step for all sufficiently large exponents, with no residue restriction. -/
+public theorem comma_reduced_graph_edge_two_iff {v w : ℕ × ℕ × ℕ} :
+    commaReducedGraphEdge 2 v w ↔
+      v.1 = 1 ∧ w.1 = 1 ∧ (v.2.1 = 1 ∨ v.2.1 = 3) ∧ (w.2.1 = 1 ∨ w.2.1 = 3) ∧
+      v.2.2 = 0 ∧ w.2.2 = 0 ∧ ∃ K, ∀ k ≥ K, commaIntervalStep 2 1 v.2.1 k w.2.1 := by
+  have hU : commaDangerFinalSet 2 1 = {1, 3} := by decide
+  let l : ℕ → ℕ → ℕ := fun d u => sInf {p | 0 < p ∧ ∃ k₀, ∀ k ≥ k₀,
+    2 ^ k % commaCycleSum 2 d u = 2 ^ (k + p) % commaCycleSum 2 d u}
+  let S := ((Finset.Ico 1 2).sigma fun d => insert 0 (commaDangerFinalSet 2 d))
+  have eq_period : S.lcm (fun p => l p.1 p.2) = 1 := by
+    calc
+      _ = S.lcm (fun _ => 1) := by
+        apply Finset.lcm_congr rfl
+        intro p hp
+        obtain ⟨hd, hu⟩ := Finset.mem_sigma.mp hp
+        have hd1 : p.1 = 1 := by
+          have := Finset.mem_Ico.mp hd
+          omega
+        rw [hd1, hU] at hu
+        rw [hd1]
+        exact binary_period _ (by simpa using hu)
+      _ = _ := by
+        induction S using Finset.induction_on with
+        | empty => simp
+        | insert a s ha ih => simp [ih]
+  let L := S.lcm fun p => l p.1 p.2
+  change ((1 ≤ v.1 ∧ v.1 < 2 ∧ v.2.1 ∈ commaDangerFinalSet 2 v.1 ∧ v.2.2 < L) ∧
+      (1 ≤ w.1 ∧ w.1 < 2 ∧ w.2.1 ∈ commaDangerFinalSet 2 w.1 ∧ w.2.2 < L) ∧
+      w.1 = (if v.1 < 1 then v.1 + 1 else 1) ∧
+      w.2.2 = (if v.1 < 1 then v.2.2 else (v.2.2 + 1) % L) ∧
+      ∃ K, ∀ k ≥ K, k % L = v.2.2 → commaIntervalStep 2 v.1 v.2.1 k w.2.1) ↔ _
+  have hL : L = 1 := eq_period
+  simp only [hL, Nat.lt_one_iff, Nat.mod_one]
+  constructor
+  · rintro ⟨⟨hd, hd', hu, hκ⟩, ⟨he, he', hv, hρ⟩, -, -, K, hK⟩
+    have hd1 : v.1 = 1 := by omega
+    have he1 : w.1 = 1 := by omega
+    refine ⟨hd1, he1, ?_, ?_, hκ, hρ, K, ?_⟩
+    · simpa [hd1, hU] using hu
+    · simpa [he1, hU] using hv
+    · simpa only [hd1, hκ, true_implies] using hK
+  · rintro ⟨hd, he, hu, hv, hκ, hρ, K, hK⟩
+    refine ⟨⟨by omega, by omega, ?_, hκ⟩, ⟨by omega, by omega, ?_, hρ⟩, ?_, ?_, K, ?_⟩
+    · simpa [hd, hU] using hu
+    · simpa [he, hU] using hv
+    · simp [hd, he]
+    · simp [hd, hρ]
+    · simpa only [hd, hκ, true_implies] using hK
+
 section
 
 open Function Relation
 
 private theorem commaSucc_rightUnique (b : ℕ) : Relator.RightUnique (IsCommaSucc b) := by
   intro n m m' h h'
-  obtain ⟨y, hy, rfl, hmin⟩ := isCommaSucc_iff.mp h
-  obtain ⟨z, hz, rfl, hmin'⟩ := isCommaSucc_iff.mp h'
-  have hval : y.val = z.val := by
-    rcases lt_trichotomy y.val z.val with hlt | heq | hgt
-    · exact False.elim (hmin' y hlt hy)
-    · exact heq
-    · exact False.elim (hmin z hgt hz)
-  rw [hval]
+  obtain ⟨y, hy, rfl⟩ := is_comma_succ_iff_isLeast.mp h
+  obtain ⟨z, hz, rfl⟩ := is_comma_succ_iff_isLeast.mp h'
+  rw [hy.unique hz]
 
 private theorem commaSucc_le {b x y : ℕ} (h : IsCommaSucc b x y) : x ≤ y := by
-  obtain ⟨z, -, rfl, -⟩ := isCommaSucc_iff.mp h
+  obtain ⟨z, -, rfl⟩ := is_comma_succ_iff_isLeast.mp h
   omega
 
 /-- **Comma paths do not decrease.** Along any finite path of comma successors, the starting
@@ -447,10 +510,10 @@ private theorem comparable_of_commaPath_to {b x y z : ℕ} (hb : 2 ≤ b) (hx : 
   let r (a c : ℕ) := 0 < a ∧ IsCommaSucc b a c
   have huniq : Relator.RightUnique (swap r) := by
     intro w a c ha hc
-    obtain ⟨i, hi, heq, -⟩ := isCommaSucc_iff.mp ha.2
-    obtain ⟨j, hj, heq', -⟩ := isCommaSucc_iff.mp hc.2
-    have hp := (commaChild_parent_eq b w hb).1 a ha.1 ⟨i, hi, heq⟩
-    have hp' := (commaChild_parent_eq b w hb).1 c hc.1 ⟨j, hj, heq'⟩
+    obtain ⟨i, hi, heq⟩ := is_comma_succ_iff_isLeast.mp ha.2
+    obtain ⟨j, hj, heq'⟩ := is_comma_succ_iff_isLeast.mp hc.2
+    have hp := (commaChild_parent_eq b w hb).1 a ha.1 ⟨i, hi.1, heq⟩
+    have hp' := (commaChild_parent_eq b w hb).1 c hc.1 ⟨j, hj.1, heq'⟩
     exact_mod_cast hp.trans hp'.symm
   have hab : ReflTransGen (swap r) z x := reflTransGen_swap.mpr (commaPath_pos hx h)
   have hac : ReflTransGen (swap r) z y := reflTransGen_swap.mpr (commaPath_pos hy h')
