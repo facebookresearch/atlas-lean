@@ -30,19 +30,32 @@ numbers Theorems 1–4 as 3.1, 3.2, 4.1 and 4.2.
 Points where the statement below makes the source precise:
 
 * Theorem 1 states a classical solution of an abstract Cauchy problem on
-  `ℝ × ℝ × L¹(z_m, z_M)` for every initial state of that space other than `0`. A classical
-  solution needs initial data in the domain of the generator, and the source notes that the
-  Lipschitz continuity of the nonlinear part gives a unique mild solution; the statement takes
-  weak solutions, which are the mild ones (Ball 1977), with the boundary condition of (M1)
+  `ℝ × ℝ × L¹(z_m, z_M)` for every nonnegative initial state in that space, which excludes `0`.
+  A classical solution needs initial data in the domain of the generator, and the source notes
+  that the Lipschitz continuity of the nonlinear part gives a unique mild solution; the statement
+  takes weak solutions, which are the mild ones (Ball 1977), with the boundary condition of (M1)
   including the boosts to `z_M`. The initial state lies in the nonnegative cone and is not `0`
   (its total population is positive).
-* The source's normalization `∫_v^{z_M} p(z, v) dz = 1` counts the atom of `p(·, v)` at `z_M`;
-  for the real function `p` of the displayed equations it reads
+* The source's normalization `∫_v^{z_M} p(z, v) dz = 1` counts the atoms of `p(·, v)` at `z_M`
+  and at `z = v` (no boost). The real function `p` of the displayed equations has no atom at
+  `z = v`: every boosting contact moves the host (the loss term `-r(t, z)`), so the source's case
+  without boosting is outside the model. For such a function the normalization reads
   `p(z_M, v) + ∫_v^{z_M} p(z, v) dz = 1` (`BoostingKernel`), the condition under which the source
   derives `R' = γ I - g(z_m) r(t, z_m) - d R`.
 * Stability is Lyapunov stability for the solutions with initial state in the nonnegative cone,
   in the norm `|S| + |I| + ∫ |r|` of the source's state space, and global asymptotic stability
   adds that every such solution tends to `(N*, 0, 0)` in that norm.
+
+The statement leaves out what `Domains.Biology.Epidemiology.ImmuneStatusSIRS` proves: that
+`(N*, 0, 0)` is an equilibrium (`isEquilibrium_diseaseFree`, with `BirthRate.map_Nstar`) and that
+`R₀ ≤ R̃₀`, with equality when `d_I = 0` (`R0_le_tildeR0`, `R0_eq_tildeR0_of_dI_eq_zero`).
+
+Remarks for a proof. The abstract problem in the proof of Theorem 1 has no boosting flux at `z_M`
+in its boundary condition, so a proof treats that flux as a Lipschitz perturbation of the
+boundary condition. The proof of Theorem 4 picks `ξ < 1` with `b'(0) ξ > d`, which Assumption 2
+does not give (it gives `b'(0) ≥ d`); a lower bound on `N` follows instead from
+`N' ≥ -d_I I(0) e^{-q t}` while `N ≤ N*`, where `q = γ + d + d_I - β > d_I` exactly when
+`R̃₀ < 1`.
 
 Sources: M. V. Barbarossa and G. Röst, "Immuno-epidemiology of a population structured by immune
 status: a mathematical study of waning immunity and immune system boosting", J. Math. Biol. 71
@@ -78,8 +91,9 @@ parameters `P` and population size `Nstar` satisfying `P.Assumptions Nstar`: `zm
    `t ≥ 0` (`r(t)` almost everywhere on `[zmin, zmax]`).
 2. (Positive invariance.) Every weak solution whose initial state lies in the nonnegative cone
    (`IsNonneg`) stays in it at all times `t ≥ 0`.
-3. (Disease-free equilibrium.) `(Nstar, 0, 0)` is an equilibrium (`IsEquilibrium`), and every
-   equilibrium `(S*, 0, r̄)` has `S* = Nstar` and `r̄ = 0` almost everywhere on `[zmin, zmax]`.
+3. (Disease-free equilibrium.) Every equilibrium (`IsEquilibrium`) `(S*, 0, r̄)` has
+   `S* = Nstar` and `r̄ = 0` almost everywhere on `[zmin, zmax]`. (That `(Nstar, 0, 0)` is an
+   equilibrium is `isEquilibrium_diseaseFree`, with `BirthRate.map_Nstar`.)
 4. If `R0 P = β / (γ + d + dI) < 1`, the disease-free state is stable
    (`IsStableDiseaseFree`); if `R0 P > 1`, it is not.
 5. If `tildeR0 P = β / (γ + d) < 1`, the disease-free state is globally asymptotically stable
@@ -99,7 +113,6 @@ theorem_wanted wellPosed_and_diseaseFree_threshold (P : Parameters) (Nstar : ℝ
             r' t =ᵐ[volume.restrict (Icc P.zmin P.zmax)] r t) ∧
     (∀ (S I : ℝ → ℝ) (r : ℝ → ℝ → ℝ), IsWeakSolution P S I r → IsNonneg P (S 0) (I 0) (r 0) →
       ∀ t, 0 ≤ t → IsNonneg P (S t) (I t) (r t)) ∧
-    IsEquilibrium P Nstar 0 0 ∧
     (∀ (Sstar : ℝ) (rbar : ℝ → ℝ), IsEquilibrium P Sstar 0 rbar →
       Sstar = Nstar ∧ rbar =ᵐ[volume.restrict (Icc P.zmin P.zmax)] 0) ∧
     (R0 P < 1 → IsStableDiseaseFree P Nstar) ∧

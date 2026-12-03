@@ -27,7 +27,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 * the disease-free equilibrium `(N*, 0, 0)` of that instance, from `BirthRate.map_Nstar` and
   `isEquilibrium_diseaseFree`, and the values of `R₀` and `R̃₀`;
 * the solution predicate constrains the state: `(2, 0, 0)` is not an equilibrium of that instance,
-  as births and deaths do not balance at `N = 2`.
+  as births and deaths do not balance at `N = 2`;
+* `distDiseaseFree` at a concrete state, `IsNonneg` holding at one state and failing at another,
+  and `IsStableDiseaseFree` and `IsGloballyAsymptoticallyStableDiseaseFree` used on the constant
+  solution at the disease-free equilibrium.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -183,5 +186,54 @@ theorem not_isEquilibrium_two : ¬ IsEquilibrium P₀ 2 0 0 := by
   rw [intervalIntegral.integral_add intervalIntegrable_const
     (h.intervalIntegrable_outflow 1 zero_le_one), hΛ] at hS
   norm_num at hS
+
+/-! ### The distance, the cone and the stability predicates -/
+
+/-- `distDiseaseFree` from its definition: `|2 - 1| + |1 / 2| + ∫_0^1 3 dz = 9 / 2`. -/
+example : distDiseaseFree P₀ 1 2 (1 / 2) (fun _ => 3) = 9 / 2 := by
+  simp only [distDiseaseFree, P₀]
+  rw [intervalIntegral.integral_const]
+  norm_num
+
+/-- The disease-free state is at distance `0` from itself. -/
+example : distDiseaseFree P₀ 1 1 0 0 = 0 := distDiseaseFree_self P₀ 1
+
+/-- `(1, 0, 0)` lies in the nonnegative cone. -/
+theorem isNonneg_diseaseFree₀ : IsNonneg P₀ 1 0 0 :=
+  ⟨zero_le_one, le_rfl, Filter.Eventually.of_forall fun _ => le_rfl⟩
+
+/-- A negative immune density is outside the nonnegative cone: `[0, 1]` has positive length. -/
+example : ¬ IsNonneg P₀ 1 0 (fun _ => -1) := by
+  rintro ⟨-, -, h⟩
+  have hfalse : ∀ᵐ _z ∂volume.restrict (Icc (0 : ℝ) 1), False := by
+    filter_upwards [h] with z hz
+    norm_num at hz
+  rw [Filter.eventually_false_iff_eq_bot, ae_eq_bot, Measure.restrict_eq_zero,
+    Real.volume_Icc] at hfalse
+  norm_num at hfalse
+
+/-- Stability, through the quantifiers of `IsStableDiseaseFree`, applied to the constant solution at
+the disease-free equilibrium of `P₀`: it stays within every `ε` of `(1, 0, 0)`. -/
+theorem IsStableDiseaseFree.bound_diseaseFree₀ (h : IsStableDiseaseFree P₀ 1) {ε : ℝ}
+    (hε : 0 < ε) : ∀ t : ℝ, 0 ≤ t → distDiseaseFree P₀ 1 1 0 0 < ε := by
+  obtain ⟨δ, hδ, hstab⟩ := h ε hε
+  exact hstab _ _ _ isEquilibrium_diseaseFree₀ isNonneg_diseaseFree₀
+    (by rw [distDiseaseFree_self]; exact hδ)
+
+/-- The convergence clause of `IsGloballyAsymptoticallyStableDiseaseFree`, applied to the same
+constant solution. -/
+theorem IsGloballyAsymptoticallyStableDiseaseFree.tendsto_diseaseFree₀
+    (h : IsGloballyAsymptoticallyStableDiseaseFree P₀ 1) :
+    Tendsto (fun _ : ℝ => distDiseaseFree P₀ 1 1 0 0) atTop (𝓝 0) :=
+  h.2 _ _ _ isEquilibrium_diseaseFree₀ isNonneg_diseaseFree₀
+
+/-- The constant solution at the disease-free equilibrium meets the bound of
+`IsStableDiseaseFree` for every `ε, δ > 0`, and the convergence clause of
+`IsGloballyAsymptoticallyStableDiseaseFree`: its distance to `(1, 0, 0)` is `0` at all times. -/
+example {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
+    distDiseaseFree P₀ 1 1 0 0 < δ ∧ (∀ t : ℝ, 0 ≤ t → distDiseaseFree P₀ 1 1 0 0 < ε) ∧
+      Tendsto (fun _ : ℝ => distDiseaseFree P₀ 1 1 0 0) atTop (𝓝 0) := by
+  simp only [distDiseaseFree_self]
+  exact ⟨hδ, fun _ _ => hε, tendsto_const_nhds⟩
 
 end DomainsTest.Biology.Epidemiology.ImmuneStatusSIRS

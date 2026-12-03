@@ -146,17 +146,18 @@ structure WaningSpeed (g : ℝ → ℝ) (zmin zmax : ℝ) : Prop where
 
 /-- **Boosting kernel** on `[zmin, zmax]`, read as in the module docstring: `0 ≤ p z v ≤ 1` for
 `zmin ≤ v ≤ z ≤ zmax`; `(z, v) ↦ p z v` is continuous on `{zmin ≤ v ≤ z < zmax}` (the density of
-the boosts below `zmax`); `v ↦ p zmax v`, the probability of a boost to `zmax`, is `C¹` on
-`[zmin, zmax]`; and every boost from `v ∈ [zmin, zmax]` lands in `[v, zmax]`:
-`p zmax v + ∫_v^{zmax} p z v dz = 1`. In the source's decomposition of the boosting law
-(Barbarossa and Röst 2015, Section 2.2), `p zmax` is the probability `c_max` of a boost to `zmax`,
-which the source takes `C¹`, and the normalization makes the probability `c₀ = 1 - p zmax` of a
-boost below `zmax`, which the source also takes `C¹`, a `C¹` function too. -/
+the boosts below `zmax`); `v ↦ p zmax v` (the probability of a boost to `zmax`, the source's
+`c_max`) is `C¹` on `[zmin, zmax]`; and `p zmax v + ∫_v^{zmax} p z v dz = 1` for
+`v ∈ [zmin, zmax]`. -/
 structure BoostingKernel (p : ℝ → ℝ → ℝ) (zmin zmax : ℝ) : Prop where
   nonneg : ∀ z v, zmin ≤ v → v ≤ z → z ≤ zmax → 0 ≤ p z v
+  -- The source's `p ∈ [0, 1]` (Section 2.2). For the density below `zmax` the bound depends on
+  -- the unit of the immune status `z`.
   le_one : ∀ z v, zmin ≤ v → v ≤ z → z ≤ zmax → p z v ≤ 1
   continuousOn_density :
     ContinuousOn (Function.uncurry p) {x : ℝ × ℝ | zmin ≤ x.2 ∧ x.2 ≤ x.1 ∧ x.1 < zmax}
+  -- The source takes `c_max` and the probability `c₀` of a boost below `zmax` continuously
+  -- differentiable (Section 2.2). With `total`, `c₀ = 1 - p zmax`, so `c₀` is `C¹` as well.
   contDiffOn_toMax : ContDiffOn ℝ 1 (p zmax) (Icc zmin zmax)
   total : ∀ v ∈ Icc zmin zmax, p zmax v + ∫ z in v..zmax, p z v = 1
 
@@ -269,9 +270,7 @@ def IsNonneg (S I : ℝ) (r : ℝ → ℝ) : Prop :=
 noncomputable def R0 : ℝ :=
   P.β / (P.γ + P.d + P.dI)
 
-/-- The threshold `R̃₀ = β / (γ + d)` of model (M1); it is `R0 P` when `dI = 0`. In Barbarossa and
-Röst (2015), Theorem 4, `R̃₀ < 1` is the condition for the global asymptotic stability of the
-disease-free equilibrium. -/
+/-- The threshold `R̃₀ = β / (γ + d)` of model (M1) (Barbarossa and Röst 2015, Section 4). -/
 noncomputable def tildeR0 : ℝ :=
   P.β / (P.γ + P.d)
 
