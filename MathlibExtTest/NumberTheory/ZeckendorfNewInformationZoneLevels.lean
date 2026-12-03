@@ -41,3 +41,47 @@ example : (fun _ : ℕ => false) ∈ zeckNIZ 1 2 := by
   apply h.2.1.mpr
   rw [zeckAdicPrefixValue_succ 1, zeckAdicPrefixValue_succ 0, zeckAdicPrefixValue_zero]
   decide
+
+-- At ℓ = 3, compare the terms in the finite representations 0 = 0 and 2 = F₃.
+example : zeckAdicVariation 2 (zeckAdicOfNat 0) = 1 := by
+  rw [zeckAdicVariation_ofNat]
+  decide +kernel
+
+-- At ℓ = 3, the admissible prefix is all zero but the higher digit F₅ is present.
+private lemma zeckAdicOfNat_five (i : ℕ) : zeckAdicOfNat 5 i = (i == 5) := by
+  have h : ([5] : List ℕ).IsZeckendorfRep := by simp [List.IsZeckendorfRep]
+  have e := zeckAdicOfNat_sum_fib h i
+  change zeckAdicOfNat 5 i = decide (i ∈ [5]) at e
+  rw [e]
+  exact Bool.eq_iff_iff.mpr (by simp)
+
+private lemma five_mem_zeckAdic : zeckAdicOfNat 5 ∈ zeckAdic := by
+  refine mem_zeckAdic_iff.mpr ⟨by rw [zeckAdicOfNat_five]; decide,
+    by rw [zeckAdicOfNat_five]; decide, fun i _ hi => ?_⟩
+  simp only [zeckAdicOfNat_five, beq_iff_eq] at hi
+  subst i
+  rw [zeckAdicOfNat_five]
+  decide
+
+private lemma five_mem_niz : zeckAdicOfNat 5 ∈ zeckNIZ 2 3 := by
+  rw [mem_zeckNIZ_iff_prefix_values]
+  simp only [show 3 - 1 = 2 by decide, zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1,
+    zeckAdicPrefixValue_succ 0, zeckAdicPrefixValue_zero, zeckAdicOfNat_five]
+  decide
+
+-- 5 + 2 = F₅ + F₃. Check the output digits without the carry-free theorem.
+example (i : ℕ) : (zeckOdometer^[2] (zeckAdicOfNat 5)) i = (i == 5 || i == 3) := by
+  rw [zeckOdometer_iterate_zeckAdicOfNat]
+  have h : ([5, 3] : List ℕ).IsZeckendorfRep := by simp [List.IsZeckendorfRep]
+  have e := zeckAdicOfNat_sum_fib h i
+  change zeckAdicOfNat 7 i = decide (i ∈ [5, 3]) at e
+  rw [e]
+  by_cases h₅ : i = 5 <;> by_cases h₃ : i = 3 <;> simp [h₅, h₃]
+
+-- The two-term output and one-term input give variation one by direct computation.
+example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 := by
+  rw [zeckAdicVariation_ofNat]
+  decide +kernel
+
+example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 :=
+  zeckNIZ_fib_variation_order (ℓ := 3) (by decide) _ ⟨five_mem_zeckAdic, five_mem_niz⟩

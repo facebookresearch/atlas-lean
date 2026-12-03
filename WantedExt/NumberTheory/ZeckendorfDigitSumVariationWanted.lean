@@ -551,18 +551,6 @@ public theorem_wanted zeckNIZ_count_small_values {r : ℕ} (hr : 1 ≤ r) :
       {p : ℕ × ℕ | p.2 < Nat.fib (p.1 + 2) ∧ zeckAdicOfNat p.2 ∈ zeckNIZ r p.1 ∧
         zeckAdicVariation r (zeckAdicOfNat p.2) = d}.encard = 2 * r
 
-/-- **The variation by $F_\ell$ on $\mathrm{NIZ}_\ell$ is $1$.** Let $\ell \ge 3$, let
-$F_1 = F_2 = 1, F_3 = 2, \dots$ be the Fibonacci numbers, and let $\Delta^{(F_\ell)}$ be the
-variation of the Zeckendorf sum of digits under adding $F_\ell$ on the Zeckendorf-adic integers
-$\mathbb{X}$. Then $\Delta^{(F_\ell)}(x) = 1$ for every $x \in \mathbb{X}$ in the
-new-information zone $\mathrm{NIZ}_\ell$ of order $\ell$ for $r = F_\ell$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 40 (`jis-2024-24.3.2-lem-40`). -/
-public theorem_wanted zeckNIZ_fib_variation_order {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
-    ∀ x ∈ zeckAdic ∩ zeckNIZ (Nat.fib ℓ) ℓ, zeckAdicVariation (Nat.fib ℓ) x = 1
-
 /-! ### Mixing of the block actions -/
 
 /-- **Blocks of a Zeckendorf representation.** Let $r \in \mathbb{N}$ have Zeckendorf
