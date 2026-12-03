@@ -44,13 +44,13 @@ public key cannot be taken away from the KEM adversary.
   against every adversary that makes no encryption queries.
   `not_pubCPASecure_hybrid_pkKeyKEM_otpDEM`: with it, the hybrid schemes of `pkKeyKEM` are not
   CPA secure against any class containing a family of decrypting adversaries.
-* `hybrid_cpa_needs_publicKey` collects these statements.
+* `hybrid_cpa_needs_public_key` collects these statements.
 
 Advantages are guessing advantages `|Pr[b' = b] - 1/2|` (`guessAdvantage`), half the
 distinguishing advantages `|Pr[W₀] - Pr[W₁]|` of Boneh and Shoup, so the linear bounds read the
-same in both conventions, and `1/2` is the largest guessing advantage. As elsewhere in the
-framework there is no cost model: efficiency is a class of admissible adversary families, and
-the reductions and the decrypting adversary are explicit.
+same in both conventions, and `1/2` is the largest guessing advantage. Efficiency is modelled by
+classes of admissible adversary families, and the reductions and the decrypting adversary are
+explicit.
 
 ## References
 
@@ -70,7 +70,7 @@ universe u
 
 /-! ### Distinguishers that ignore the public key -/
 
-/-- A KEM adversary **ignores the public key** when its guess is the same function of the
+/-- **A KEM adversary that ignores the public key.** Its guess is the same function of the
 encapsulation, the candidate key and its coins for every public key.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6,
@@ -83,7 +83,10 @@ def KEMAdversary.IgnoresPK {PK E K R : Type*} (B : KEMAdversary PK E K R) : Prop
 
 /-- **The KEM whose key is its public key.** Key generation draws a uniform public key `pk` in
 the finite nonempty type `K` and takes `pk` as the secret key; encapsulation under `pk` returns
-the key `pk` with the empty encapsulation `()`; decapsulation returns the secret key. -/
+the key `pk` with the empty encapsulation `()`; decapsulation returns the secret key.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6,
+Exercise 11.9 (p. 460), for the notion of a KEM; the book does not give this KEM. -/
 noncomputable def pkKeyKEM (K : Type*) [Fintype K] [Nonempty K] : KEMScheme K K K Unit where
   gen := (uniformOfFintype K).map fun k => (k, k)
   encaps pk := PMF.pure (pk, ())
@@ -129,7 +132,12 @@ end PkKey
 /-- **The adversary that decrypts under the public key.** For a DEM `D` with keys in `K`, the
 public-key adversary with public keys in `K` and ciphertexts in `Unit × C` that draws its coins
 from `μ`, challenges with the messages `(m₀, m₁)` and, on the public key `pk` and a ciphertext
-`(e, c)`, guesses `1` exactly when `D` decrypts `c` under the key `pk` to `m₁`. -/
+`(e, c)`, guesses `1` exactly when `D` decrypts `c` under the key `pk` to `m₁`.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6,
+Attack Game 11.1 (p. 436), the semantic-security game of public-key encryption, whose adversary
+receives the public key, and Exercise 11.9 (p. 461), the hybrid scheme it attacks; the book does
+not give this adversary. -/
 def pkDecryptAdversary {M K C R : Type*} [DecidableEq M] (D : SymmEncScheme M K C) (m₀ m₁ : M)
     (μ : PMF R) : PubCPAAdversary M K (Unit × C) R where
   coins := μ
@@ -322,16 +330,18 @@ adversary that makes no encryption queries (`CPAAdversary.QueryBounded 0`); and
    class that contains a family of decrypting adversaries
    `pkDecryptAdversary (otpDEM (G n)) (m₀ n) (m₁ n) (μ n)` with `m₀ n ≠ m₁ n` for every `n`.
 
-The statement gives no running time: there is no cost model, and the efficiency of the
-reductions and of the decrypting adversaries is reflected only in their explicit constructions.
+The statement has no running-time clause: efficiency is modelled by the admissible classes, and
+the reductions and decrypting adversaries are explicit.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, Version 0.6,
 Exercise 11.9 (pp. 460–461), which defines KEMs, their semantic security, and the hybrid scheme,
 and asks in part (b) for the bound `SSadv[A, E] ≤ 2 · SSadv[B_kem, E_kem] + SSadv[B_s, E_s]` with
 adversaries `B_kem` and `B_s` that are elementary wrappers around `A`. Its semantic-security game
-for KEMs sends the adversary only `(k_b, c_kem)`, the game of items 2 and 4. The semantic security
-of a cipher is that of Attack Game 2.1 (Section 2.2.2), in which the key is uniform. -/
-theorem hybrid_cpa_needs_publicKey :
+for KEMs sends the adversary only `(k_b, c_kem)`, without the public key: for that game, items 2–4
+show that part (b) fails as printed, so the exercise supports item 1 only for the definitions and
+the form of the bound. The semantic security of a cipher is that of Attack Game 2.1
+(Section 2.2.2), in which the key is uniform. -/
+theorem hybrid_cpa_needs_public_key :
     (∀ {K PK SK E M C Rho R : ℕ → Type u} [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)]
         [∀ n, Nonempty (M n)] [∀ n, Nonempty (R n)]
         (S : (n : ℕ) → KEMScheme (K n) (PK n) (SK n) (E n))

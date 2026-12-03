@@ -21,11 +21,11 @@ All tests use `G2 = Multiplicative (ZMod 2)`.
 * The adversary that compares the candidate key with the public key does not ignore the public
   key. The real key always equals the public key, and a uniform key does with probability `1/2`,
   so its KEM advantage is `1/4`: `pkKeyKEM G2` is not secure against adversaries that see the
-  public key, as the first item of `hybrid_cpa_needs_publicKey` requires.
+  public key, as the first item of `hybrid_cpa_needs_public_key` requires.
 * The hybrid of `pkKeyKEM G2` and the one-time pad encrypts `m` under the public key `pk` as
   `((), pk * m)`, and the adversary that decrypts under the public key has CPA advantage `1/2`.
 * The constant family `G2` with the class consisting of one family of decrypting adversaries
-  satisfies the hypotheses of the last item of `hybrid_cpa_needs_publicKey`, so the hybrid
+  satisfies the hypotheses of the last item of `hybrid_cpa_needs_public_key`, so the hybrid
   schemes are not `PubCPASecure` against that class.
 -/
 
@@ -109,11 +109,11 @@ example : pubCpaAdvantage (hybrid (pkKeyKEM G2) (otpDEM G2))
     (pkDecryptAdversary (otpDEM G2) 1 (Multiplicative.ofAdd 1) (PMF.pure ())) = 1 / 2 :=
   pubCpaAdvantage_hybrid_pkKeyKEM_pkDecryptAdversary rfl (otpDEM_correct G2) (by decide) _
 
-/-- The last item of `hybrid_cpa_needs_publicKey` for the constant family `G2`: the class that
+/-- The last item of `hybrid_cpa_needs_public_key` for the constant family `G2`: the class that
 consists of one family of decrypting adversaries satisfies its hypotheses. -/
 example : ¬ PubCPASecure (fun _ => hybrid (pkKeyKEM G2) (otpDEM G2)) (fun _ => Unit)
     (· = fun _ => pkDecryptAdversary (otpDEM G2) 1 (Multiplicative.ofAdd 1) (PMF.pure ())) :=
-  (hybrid_cpa_needs_publicKey.2.2.2 fun _ => G2).2.2.2.2 (fun _ => Unit) _ (fun _ => 1)
+  (hybrid_cpa_needs_public_key.2.2.2 fun _ => G2).2.2.2.2 (fun _ => Unit) _ (fun _ => 1)
     (fun _ => Multiplicative.ofAdd 1) (fun _ => PMF.pure ()) (fun _ => by decide) rfl
 
 end Cslib.Crypto.KEMDEMPublicKeyTests
