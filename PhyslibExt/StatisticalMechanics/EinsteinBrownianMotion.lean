@@ -48,10 +48,10 @@ or treat the finite-inertia Langevin or Ornstein–Uhlenbeck velocity law.
 
 - `einstein_relation`, `einstein_relation_of_density`: `D = kBT/ζ` from the two balances
 - `stokes_einstein_relation`: `D = kBT/(6πηa)` conditional on Stokes drag
-- `gauss_eq_gaussian_pdf_real`, `gaussian_law_eq_with_density`: the probability-law bridges
+- `gauss_eq_gaussianPDFReal`, `gaussianReal_eq_withDensity_gauss`: the probability-law bridges
 - `mean_sq_displacement`, `integral_sq_mul_gauss`: actual second moment `2Dt`
 - `rms_displacement`, `rms_displacement_stokes`: the actual root-mean-square displacement
-- `gauss_eq_heat_kernel`: agreement with the existing heat kernel at time `Dt`
+- `gauss_eq_heatKernel`: agreement with the existing heat kernel at time `Dt`
 
 Normalization, classical derivatives, the PDE and weak initial convergence are reused directly
 from `PhyslibExt.CondensedMatter.Transport.FickDiffusion` as described above.
@@ -120,7 +120,7 @@ theorem stokes_einstein_relation (kB : BoltzmannConstant) (T ρ F g D ζ η a : 
 /-- For nonnegative `D` and `t`, `gauss 1 D x t = gaussianPDFReal 0 (2 * D * t) x`.
 This identifies the canonical unit-mass Fick kernel with the zero-mean Gaussian density of
 variance parameter `2Dt`. Both functions are zero at either zero boundary. -/
-lemma gauss_eq_gaussian_pdf_real (D t : ℝ≥0) (x : ℝ) :
+lemma gauss_eq_gaussianPDFReal (D t : ℝ≥0) (x : ℝ) :
     gauss 1 (D : ℝ) x t = gaussianPDFReal 0 (2 * D * t) x := by
   unfold gauss gaussianPDFReal
   simp only [NNReal.coe_mul, NNReal.coe_ofNat, sub_zero, one_div]
@@ -132,14 +132,14 @@ lemma gauss_eq_gaussian_pdf_real (D t : ℝ≥0) (x : ℝ) :
 `gaussianReal 0 (2 * D * t) = volume.withDensity (fun x => ofReal (gauss 1 D x t))`.
 Here `ofReal` takes values in the extended nonnegative reals. This is the probability law
 with canonical Fick density `exp(-x²/(4Dt))/sqrt(4πDt)`. -/
-lemma gaussian_law_eq_with_density (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
+lemma gaussianReal_eq_withDensity_gauss (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     gaussianReal 0 (2 * D * t) =
       volume.withDensity (fun x => ENNReal.ofReal (gauss 1 (D : ℝ) x t)) := by
   rw [gaussianReal_of_var_ne_zero 0
     (mul_ne_zero (mul_ne_zero two_ne_zero hD.ne') ht.ne')]
   congr 1
   funext x
-  exact congrArg ENNReal.ofReal (gauss_eq_gaussian_pdf_real D t x).symm
+  exact congrArg ENNReal.ofReal (gauss_eq_gaussianPDFReal D t x).symm
 
 
 /-- For nonnegative `D` and `t`, `x ↦ x²` is integrable under `gaussianReal 0 (2 * D * t)`.
@@ -162,7 +162,7 @@ so the canonical density-weighted squared displacement has a finite absolute int
 lemma integrable_sq_mul_gauss (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
     Integrable (fun x : ℝ => x ^ 2 * gauss 1 (D : ℝ) x t) := by
   have h := integrable_sq_displacement D t
-  rw [gaussian_law_eq_with_density D t hD ht] at h
+  rw [gaussianReal_eq_withDensity_gauss D t hD ht] at h
   have hw := (integrable_withDensity_iff_integrable_smul'
     (show Measurable (fun x => ENNReal.ofReal (gauss 1 (D : ℝ) x t)) by
       unfold gauss
@@ -188,7 +188,7 @@ theorem integral_sq_mul_gauss (D t : ℝ≥0) (hD : 0 < D) (ht : 0 < t) :
       apply integral_congr_ae
       exact ae_of_all volume (fun x => by
         change x ^ 2 * gauss 1 (D : ℝ) x t = gaussianPDFReal 0 (2 * D * t) x * x ^ 2
-        rw [gauss_eq_gaussian_pdf_real, mul_comm])
+        rw [gauss_eq_gaussianPDFReal, mul_comm])
     _ = 2 * (D : ℝ) * t := h.symm
 
 
@@ -253,7 +253,7 @@ lemma gauss_zero_diffusivity (t : ℝ≥0) (x : ℝ) : gauss 1 0 x t = 0 := by
 `gauss 1 D x t = heatKernel ℝ (D * t) x = exp(-x²/(4Dt))/sqrt(4πDt)`.
 This identifies the canonical unit-mass Fick kernel with the one-dimensional heat kernel
 at rescaled time `Dt`; it makes no assertion about negative-time heat kernels. -/
-lemma gauss_eq_heat_kernel (D : ℝ≥0) (t x : ℝ) (hD : 0 < D) (ht : 0 < t) :
+lemma gauss_eq_heatKernel (D : ℝ≥0) (t x : ℝ) (hD : 0 < D) (ht : 0 < t) :
     gauss 1 (D : ℝ) x t = heatKernel ℝ ((D : ℝ) * t) x := by
   unfold gauss heatKernel
   simp only [Module.finrank_self, Nat.cast_one, Real.norm_eq_abs, sq_abs, one_div]
