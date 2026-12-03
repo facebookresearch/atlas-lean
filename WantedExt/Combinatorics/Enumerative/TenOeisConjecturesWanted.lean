@@ -13,7 +13,7 @@ Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal 
 Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
-Stated: Theorem 2 (a diagonal coefficient), Theorem 5 (arithmetic progressions of `[n]`),
+Stated: Theorem 5 (arithmetic progressions of `[n]`),
 Theorem 6 (digit insertion and the digit sum), Theorem 8
 (the Bala-Somos parity conjectures from A067567 and A305123), Lemmas 9-11 and Theorem 12 (the
 ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15 (cevians), and Theorem 16 and
@@ -21,7 +21,8 @@ Corollaries 17 and 21 (intersections and regions in the two-fan construction). T
 and Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
-module imports: Lemma 1 (`fried_alternating_binomial_identity`).
+module imports: Lemma 1 (`fried_alternating_binomial_identity`) and Theorem 2
+(`coeff_diag_trinomial_product_eq_franel`).
 Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) is proved in
 `MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour`, which this
 module imports.
@@ -34,7 +35,6 @@ module imports.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -55,10 +55,9 @@ public import MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio
 public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
 public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
+public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
 
 namespace MetaMathlibExt
-
-open MvPolynomial
 
 @[expose] public section
 
@@ -87,48 +86,6 @@ public theorem_wanted bala_somos_partition_parity (m n : ℕ) (hm : 1 ≤ m) (hn
       (n ∣ b m (2 * n) ∧ (Odd (b m (2 * n) / n) ↔ Odd n ∧ Odd (p n))) ∧
       (Odd (a n) ↔ Odd n ∧ Odd (p n)) ∧
       (2 * Int.fract ((b 1 n : ℚ) / n) = 1 ↔ Even n ∧ Odd (n / 2) ∧ Odd (p (n / 2)))
-
-/-- **A diagonal coefficient equal to a signed Franel number.** For every $n \ge 0$, the
-coefficient of $x^n y^n z^n$ in the integer polynomial
-$(1 + x + y - z)^n (1 + x - y + z)^n (1 - x + y + z)^n$ equals
-$(-1)^n \sum_{k=0}^{n} \binom{n}{k}^3$ (A000172).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 2 (`jis-2026-26.1.8-thm-2`). -/
-public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
-    (((1 + X 0 + X 1 - X 2 : MvPolynomial (Fin 3) ℤ) ^ n * (1 + X 0 - X 1 + X 2) ^ n *
-        (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
-      (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
-
-
-/-- **Counting $m$ with $\lceil \cot(\pi/(2m)) \rceil \le r$.** Let
-$g(m) = \lceil \cot(\pi / (2m)) \rceil$ for integers $m \ge 1$, and call an integer $j$ a
-singleton if exactly one integer $m \ge 1$ satisfies $g(m) = j$. For an integer $r \ge 1$, let
-$s(r)$ be the number of singletons in $\{1, \dots, r\}$. Then the number of integers $m \ge 2$
-with $g(m) \le r$ equals $2r - s(r)$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Lemma 10 (`jis-2026-26.1.8-lem-10`). -/
-public theorem_wanted ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr : 1 ≤ r) :
-    let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
-    let mult : ℕ → ℕ := fun j => {m : ℕ | 1 ≤ m ∧ g m = j}.ncard
-    {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - ((Finset.Icc 1 r).filter fun j => mult j = 1).card
-
-/-- **Jeffery's conjecture on singletons of $\lfloor \cot(\pi/(2m)) \rfloor$.** Let
-$f(m) = \lfloor \cot(\pi / (2m)) \rfloor$ for nonzero integers $m$. Let $a_1 < a_2 < \cdots$ list
-the integers $k \ge 1$ for which exactly one integer $m \ge 2$ satisfies $f(-m) = -k$, and let
-$b_1 < b_2 < \cdots$ list the integers $k \ge 2$ with $f(-k-1) < f(-k) < f(-k+1)$. Then for every
-integer $n \ge 1$, $2a_n = b_n + n - 1$ (A223577, A223578).
-
-If either list has fewer than $n$ terms, its $n$-th term is taken to be $0$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 12 (`jis-2026-26.1.8-thm-12`). -/
-public theorem_wanted jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
-    let f : ℤ → ℤ := fun m => ⌊Real.cot (Real.pi / (2 * m))⌋
-    let A : ℕ → Prop := fun k => 1 ≤ k ∧ ∃! m : ℕ, 2 ≤ m ∧ -(k : ℤ) = f (-(m : ℤ))
-    let B : ℕ → Prop := fun k => 2 ≤ k ∧ f (-(k : ℤ) - 1) < f (-(k : ℤ)) ∧ f (-(k : ℤ)) < f (-(k : ℤ) + 1)
-    2 * Nat.nth A (n - 1) = Nat.nth B (n - 1) + n - 1
 
 /-- **Zakharov's conjecture on regions cut by cevians.** Let $A$, $B$, $C$ be affinely independent
 points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment joining a vertex
@@ -168,30 +125,6 @@ public theorem_wanted cevian_max_regions_intersection_count (A B C : ℝ × ℝ)
     ∀ c : Fin n → Set (ℝ × ℝ), (∀ i, IsCevian (c i)) →
       Nat.card (ConnectedComponents ↥(interior T \ ⋃ i, c i)) = ⌈((n + 1) * (n + 2) : ℚ) / 3⌉₊ →
         {X | X ∈ interior T ∧ ∃ i j, i ≠ j ∧ X ∈ c i ∧ X ∈ c j}.ncard = n ^ 2 / 3
-
-/-- **Intersection points of two fans of rays.** Let $m, n \ge 1$, $P = (-1, 0)$ and
-$Q = (1, 0)$. From $P$ draw the $m$ closed rays at angles $\pi - 2\pi s/m$ for $0 \le s < m$, and
-from $Q$ the $n$ closed rays at angles $2\pi t/n$ for $0 \le t < n$. Let
-$h = \lfloor (m - 1)/2 \rfloor$. Then the number of points that are $P$, $Q$, or a point off the
-$x$-axis lying on a ray from $P$ and on a ray from $Q$ is
-$2 \sum_{s=1}^{h} \lceil ns/m - 1/2 \rceil + 2$ for odd $n$ and
-$2 \sum_{s=1}^{h} \lceil ns/m \rceil - 2h + 2$ for even $n$.
-
-Off the $x$-axis these are exactly the points where two rays meet; on the axis, rays meet only at
-$P$, $Q$ or along overlapping segments, which the paper does not count.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 16 (`jis-2026-26.1.8-thm-16`). -/
-public theorem_wanted two_fan_ray_intersection_count (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
-    let rayP : ℕ → Set (ℝ × ℝ) := fun s => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (-1 + r * Real.cos (Real.pi - 2 * Real.pi * s / m), r * Real.sin (Real.pi - 2 * Real.pi * s / m))}
-    let rayQ : ℕ → Set (ℝ × ℝ) := fun t => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (1 + r * Real.cos (2 * Real.pi * t / n), r * Real.sin (2 * Real.pi * t / n))}
-    let pts : Set (ℝ × ℝ) := {(-1, 0), (1, 0)} ∪
-      {X | X.2 ≠ 0 ∧ ∃ s < m, ∃ t < n, X ∈ rayP s ∧ X ∈ rayQ t}
-    (pts.ncard : ℤ) =
-      if Odd n then 2 * ∑ s ∈ Finset.Icc 1 ((m - 1) / 2), ⌈(n * s : ℚ) / m - 1 / 2⌉ + 2
-      else 2 * ∑ s ∈ Finset.Icc 1 ((m - 1) / 2), ⌈(n * s : ℚ) / m⌉ - 2 * ((m - 1) / 2 : ℕ) + 2
 
 /-- **Blomberg's conjecture on intersection points of two equal fans.** Let $n \ge 1$,
 $P = (-1, 0)$ and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for
