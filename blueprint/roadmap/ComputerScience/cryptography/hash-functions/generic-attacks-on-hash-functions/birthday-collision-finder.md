@@ -12,7 +12,7 @@ The probability of a digest collision is minimized when $f$ is regular, where it
 
 ## Depends on
 
-- [Collision resistance and target collision resistance](../collision-resistance-and-target-collision-resistance.md)
+- [Is Collision](../../security-games/collision-resistant-and-target-collision-resista/is-collision.md)
 - [The collision experiment](../birthday-bound/collision-game.md)
 
 ## Proof depends on

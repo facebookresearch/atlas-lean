@@ -22,7 +22,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 - [Finite POMDPs](finite-pomdps.md)
 - [Belief update](belief-update.md)
-- [History-dependent randomized policies and trajectory laws](../markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](../markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 
 ## Sources
 

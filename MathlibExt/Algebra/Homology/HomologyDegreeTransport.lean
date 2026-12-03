@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.CategoryTheory.ConcreteCategory.Basic
 public import MathlibExt.Algebra.Homology.HomologyMapSquare
 
 /-!
@@ -23,7 +24,7 @@ structural maps and with maps induced by morphisms of complexes.
 
 noncomputable section
 
-universe v u w
+universe v u w wF wC
 
 open CategoryTheory Limits
 
@@ -161,6 +162,20 @@ lemma homologyIsoOfEq_inv_naturality
       (homologyIsoOfEq K h).inv ≫ K.homologyMap f p := by
   subst h
   simp [homologyIsoOfEq]
+
+/-- Applying equal-degree homology transport gives an element heterogeneously equal to
+the original element. -/
+lemma homologyIsoOfEq_hom_apply_heq
+    {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+    {FC : C → C → Type wF} {CC : C → Type wC}
+    [∀ X Y : C, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory C FC]
+    {ι : Type w} {c : ComplexShape ι} (K : HomologicalComplex C c)
+    {p q : ι} (h : p = q) [K.HasHomology p] [K.HasHomology q]
+    (x : ToType (K.homology p)) :
+    HEq ((K.homologyIsoOfEq h).hom x) x := by
+  cases h
+  change HEq (ConcreteCategory.hom (𝟙 (K.homology p)) x) x
+  rw [ConcreteCategory.id_apply]
 
 section EqualityTransportCoherence
 

@@ -17,3 +17,12 @@ The basic language of category theory: categories, functors, natural transformat
 - [Pushforward of graded objects along finite-fiber maps](pushforward-of-graded-objects-along-finite-fiber/README.md)
 - [Edges in functorial strings of composable arrows](edge-nat-trans.md)
 - [Opposite functors and natural isomorphisms](right-op.md)
+
+- [Categories, functors and natural transformations: a curriculum guide](curriculum/README.md)
+- [Abstract nonsense: reasoning with structure](abstract-nonsense/README.md)
+
+- [Equivalence of categories](equivalence-of-categories.md)
+
+- [A full, faithful and essentially surjective functor is an equivalence](functor-as-equivalence.md)
+
+- [Endomorphism monoid of an object](endomorphism-monoid.md)

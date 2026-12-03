@@ -2,6 +2,7 @@
 
 Finitely presented semigroups, monoids and inverse monoids in which the word, submonoid membership or conjugacy problem is undecidable, even under strong finiteness or rewriting hypotheses.
 
+- [Semigroup presentations and the word problem](semigroup-presentations-and-the-word-problem.md)
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
 - [Some one-relator inverse monoid has undecidable word problem](one-relator-inverse-monoid-undecidable-word.md)
 - [Some positive two-relator inverse monoid has undecidable word problem](positive-two-relator-inverse-monoid-undecidable.md)
