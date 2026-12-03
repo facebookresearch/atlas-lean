@@ -9,8 +9,9 @@ where $h$ is the differential entropy and $I$ the mutual information, in the sam
 
 ## Remarks
 
-In the source (Polyanskiy and Wu), Theorem 3.4(d) gives $I(X; Y) = h(Y) - h(Y \mid X)$, with the roles of the two variables as here,
-when $Y$ has a density and a conditional density given $X$, provided $h(Y \mid X) < \infty$. For $Y = X + Z$, the conditional law of $Y$
+In the source (Polyanskiy and Wu), Theorem 3.4(d) gives $I(X; Y) = h(X) - h(X \mid Y)$ when $X$ has a density and a conditional
+density given $Y$, provided $h(X \mid Y) < \infty$; with the two variables exchanged, as the source does in Examples 3.2 and 3.3,
+$I(X; Y) = h(Y) - h(Y \mid X)$ when $Y$ has a density and a conditional density given $X$, provided $h(Y \mid X) < \infty$. For $Y = X + Z$, the conditional law of $Y$
 given $X = x$ is $\mathcal N(x, N)$, and $h(Y \mid X) = h(Y - X \mid X) = h(Z \mid X) = h(Z)$ by the shift invariance of the differential
 entropy and the independence of $X$ and $Z$ (Example 3.2); $h(Z) = \tfrac12 \log(2\pi e N)$ is the entropy formula (2.17) for normal laws.
 Example 3.3 writes $I(X; X + Z) = h(X + Z) - h(Z)$ for the AWGN channel and, for $X$ with law $\mathcal N(0, P)$, evaluates it to
