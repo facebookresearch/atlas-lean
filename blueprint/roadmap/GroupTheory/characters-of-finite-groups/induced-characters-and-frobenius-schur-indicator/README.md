@@ -3,6 +3,8 @@
 Characters of induced representations: induced class functions, the character of an induced representation and Frobenius reciprocity for characters, with the coinduced representation, Frobenius reciprocity for representations and the character formulas they use; and the Frobenius–Schur indicator of an irreducible complex representation, with its formula through squares and the count of elements of order at most $2$. Characters, class functions and their orthogonality are on the pages linked from these statements.
 
 - [Coinduced (induced) representation](induced-representation.md)
+- [Coset sum for a choice of representatives](section-sum.md)
+- [Full-group sum](full-group-sum.md)
 - [Induced class function](induced-class-function.md)
 - [Character of an induced representation](character-of-an-induced-representation.md)
 - [Frobenius reciprocity: a linear isomorphism between restriction and coinduction hom spaces](frobenius-reciprocity.md)

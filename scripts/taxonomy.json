@@ -2139,6 +2139,7 @@
   "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Dimension of graphs"},
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
+  "WantedExt/GroupTheory/InducedClassFunctionWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
   "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Universal theories of classes of groups"},
   "WantedExt/Combinatorics/EuclideanRamseyCosphericalWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Euclidean Ramsey configurations are cospherical"},
   "WantedExt/Combinatorics/SimpleGraph/RamseyThreeThreeWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Small Ramsey numbers"},
