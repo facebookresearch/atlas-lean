@@ -17,7 +17,7 @@ The ionizable group is at equilibrium in a solution of the given pH, with ideal 
 
 ## Context
 
-Undergraduate biochemistry and pharmacology. The source says that drugs are best absorbed at the pH where dissociation gives the most neutral molecule, and that the effective concentration of the permeable form at the absorption site is set by the relative amounts of the charged and uncharged forms. This page gives only that split. It does not state which form crosses a membrane or how fast, and it is not a model of absorption.
+Undergraduate biochemistry and pharmacology. The source says that drugs are best absorbed at the pH where dissociation of their side chains results in the most neutral molecule, and that the effective concentration of the permeable form of each drug at its absorption site is determined by the relative concentrations of the charged and uncharged forms. This page gives only that split. It does not state which form is the permeable one or how fast a drug crosses a membrane, and it is not a model of absorption.
 
 ## Depends on
 
@@ -33,5 +33,5 @@ By the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/hend
 
 ## Sources
 
-- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 1, "Amino Acids and the Role of pH", Section III.D, "pH and drug absorption": acid drugs HA release a proton to form a charged anion $\mathrm A^-$; the protonated form of a weak base $\mathrm{BH^+}$ is usually charged and loss of a proton gives the uncharged base B; drugs are best absorbed at the pH where dissociation gives the most neutral molecule.
+- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 1, "Amino Acids and the Role of pH", Section III.D, "pH and drug absorption": "Acid drugs (HA) release a H+, causing a charged anion (A–) to form. Weak bases (BH+) can also release a H+; however, the protonated form of basic drugs is usually charged, and the loss of a proton produces the uncharged base (B)."; "Drugs are best absorbed at the pH where dissociation of their side chains results in the most neutral molecule. The effective concentration of the permeable form of each drug at its absorption site is determined by the relative concentrations of the charged and uncharged forms."
 - J. McMurry, *Organic Chemistry*, OpenStax (2023), Section 26.2, "Amino Acids and the Henderson–Hasselbalch Equation: Isoelectric Points", <https://openstax.org/books/organic-chemistry/pages/26-2-amino-acids-and-the-henderson-hasselbalch-equation-isoelectric-points>: the Henderson–Hasselbalch equation and equal amounts of the two forms at $\mathrm{pH}=pK_a$.
