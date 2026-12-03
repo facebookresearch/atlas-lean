@@ -31,7 +31,8 @@ universe u
 /-- **Identity component is normal in a topological group.** For every topological group `G`,
 `connectedComponentOfOne G` is a normal subgroup: conjugation preserves the connected
 component of the identity. -/
-theorem connectedComponentOfOne_normal
+@[to_additive connectedComponentOfZero_normal]
+instance connectedComponentOfOne_normal
     (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     (connectedComponentOfOne G).Normal := by
   constructor

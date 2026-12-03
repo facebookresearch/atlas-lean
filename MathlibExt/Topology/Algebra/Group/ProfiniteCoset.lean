@@ -22,6 +22,9 @@ left-coset quotient `G/H` is totally disconnected.
 The subgroup need not be normal. Nested subgroup inclusions induce continuous maps of their
 coset quotients; these are maps of topological spaces, not quotient-group homomorphisms in
 general.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -38,25 +41,32 @@ namespace QuotientGroup
 
 universe u
 
+/-- **Continuous projection between nested left-coset quotients.** Let `G` be a group with a
+ topology and `K≤H` subgroups. The map `G/K → G/H` sends the coset of `g` to its coset
+ modulo `H` and is continuous. Closedness or normality of the subgroups is not required. -/
+def cosetProjection
+    {G : Type u} [Group G] [TopologicalSpace G]
+    {K H : Subgroup G} (h : K ≤ H) : C(G ⧸ K, G ⧸ H) :=
+  ⟨Subgroup.quotientMapOfLE h, by
+    unfold Subgroup.quotientMapOfLE
+    exact continuous_id.quotient_map' _⟩
+
+/-- **Representative value of a nested coset projection.** For a group `G` with topology,
+ subgroups `K≤H` and `g∈G`, `cosetProjection([g]_K)=[g]_H`. -/
+@[simp]
+theorem cosetProjection_mk
+    {G : Type u} [Group G] [TopologicalSpace G]
+    {K H : Subgroup G} (h : K ≤ H) (g : G) :
+    cosetProjection h (QuotientGroup.mk g) = QuotientGroup.mk g :=
+  Subgroup.quotientMapOfLE_apply_mk h g
+
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable [CompactSpace G] [TotallyDisconnectedSpace G]
 
-/-- **Continuous projection between nested left-coset quotients.** Let `G` be a group with a
-topology and `H≤P` subgroups. The map `G/H → G/P` sends the coset of `g` to its coset
-modulo `P` and is continuous. Closedness or normality of the subgroups is not required. -/
-private def cosetProjection {H P : Subgroup G} (h : H ≤ P) :
-    C(G ⧸ H, G ⧸ P) :=
-  ⟨Quotient.map' id fun _ _ hab =>
-      QuotientGroup.leftRel_apply.mpr
-        (h (QuotientGroup.leftRel_apply.mp hab)),
-    continuous_id.quotient_map' fun _ _ hab =>
-      QuotientGroup.leftRel_apply.mpr
-        (h (QuotientGroup.leftRel_apply.mp hab))⟩
-
 /-- **Closed-subgroup left-coset quotient is totally disconnected.** Let `G` be a compact
-totally disconnected topological group. for every closed subgroup `H≤G`, `G/H` with its
+totally disconnected topological group. For every closed subgroup `H≤G`, `G/H` with its
 quotient topology is totally disconnected, without normality of `H`. -/
-theorem totallyDisconnectedSpace_of_isClosed
+instance totallyDisconnectedSpace_of_isClosed
     (H : Subgroup G) [IsClosed (H : Set G)] :
     TotallyDisconnectedSpace (G ⧸ H) := by
   have hsep : TotallySeparatedSpace (G ⧸ H) :=

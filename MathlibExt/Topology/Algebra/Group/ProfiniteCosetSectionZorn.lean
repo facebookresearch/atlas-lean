@@ -24,6 +24,9 @@ projection `G/K → G/H` admits a continuous right inverse.
 Compatible partial sections over intermediate closed subgroups are refined by reverse inclusion;
 chain intersections use the coset inverse-limit theorem. Neither subgroup normality nor finite
 relative index is required for this general section.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -210,7 +213,7 @@ private def initialApproximation
     rfl
 
 /-- **Continuous section between nested closed profinite coset spaces.** Let `G` be a compact
-Hausdorff totally disconnected topological group. for closed subgroups `K≤H`, there is
+Hausdorff totally disconnected topological group. For closed subgroups `K≤H`, there is
 continuous `s : G/H → G/K` satisfying `cosetProjection∘s=id_(G/H)`. No normality or
 finite-index assumption is required. -/
 theorem exists_continuous_section_of_closedSubgroup_le

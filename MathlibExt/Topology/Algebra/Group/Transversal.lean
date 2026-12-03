@@ -21,6 +21,9 @@ has a unique decomposition `g=ht` with `h∈H`, `t∈T`.
 
 The representative function `g ↦ t` is locally constant. Both coordinates of the complement
 equivalence `G ≃ H×T` are continuous. Normality of `H` is not required.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section

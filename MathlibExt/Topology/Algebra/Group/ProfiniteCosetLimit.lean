@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua, Avocado
 module
 
-public import MathlibExt.Topology.Algebra.Group.ProfiniteCosetSection
+public import MathlibExt.Topology.Algebra.Group.ProfiniteCoset
 import Mathlib.CategoryTheory.Filtered.Basic
 public import Mathlib.Topology.Algebra.ProperAction.Basic
 public import Mathlib.Topology.Category.TopCat.Limits.Basic
@@ -26,6 +26,9 @@ cone to this system.
 If `G` is a compact topological group, the indices are nonempty and directed, and each `S_i` is
 closed, this cone is a limit in topological spaces. No subgroup normality, total
 disconnectedness or Hausdorffness of `G` is required.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -76,7 +79,7 @@ def iInfCosetCone (S : ι → Subgroup G) (hS : Antitone S) :
         rfl }
 
 /-- **Component of the subgroup-intersection coset cone.** Let `G` be a group with a topology,
-`I` a preorder and `S_i≤G` an antitone subgroup family. the component at `op i` is the
+`I` a preorder and `S_i≤G` an antitone subgroup family. The component at `op i` is the
 nested coset projection `G/(∩_j S_j) → G/S_i` induced by `∩_j S_j≤S_i`. -/
 @[simp]
 theorem iInfCosetCone_π_app
@@ -86,7 +89,7 @@ theorem iInfCosetCone_π_app
   rfl
 
 /-- **Limit property of a compact closed-subgroup intersection cone.** Let `G` be a group with
-a topology, `I` a preorder and `S_i≤G` an antitone subgroup family. assume additionally
+a topology, `I` a preorder and `S_i≤G` an antitone subgroup family. Assume additionally
 that `G` is a compact topological group, `I` is nonempty and directed, and each `S_i` is
 closed. Then `iInfCosetCone S` is a limit of the coset system in `TopCat`. -/
 noncomputable def iInfCosetConeIsLimit
@@ -106,19 +109,10 @@ noncomputable def iInfCosetConeIsLimit
     rfl
   have hinjective : Function.Injective comparison := by
     intro q r hqr
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective r
-    apply QuotientGroup.eq.mpr
-    rw [Subgroup.mem_iInf]
-    intro i
-    apply QuotientGroup.eq.mp
+    apply (Subgroup.quotientiInfEmbedding S).injective
+    funext i
     have hi := congrArg (fun z => z.1 (Opposite.op i)) hqr
-    have hg := comparison_apply
-      (QuotientGroup.mk g : G ⧸ (⨅ i, S i)) (Opposite.op i)
-    have hh := comparison_apply
-      (QuotientGroup.mk h : G ⧸ (⨅ i, S i)) (Opposite.op i)
-    rw [hg, hh] at hi
-    change (QuotientGroup.mk g : G ⧸ S i) = QuotientGroup.mk h at hi
+    change cosetProjection (iInf_le S i) q = cosetProjection (iInf_le S i) r at hi
     exact hi
   have hsurjective : Function.Surjective comparison := by
     let _ (i : ι) : IsClosed (S i : Set G) := hclosed i

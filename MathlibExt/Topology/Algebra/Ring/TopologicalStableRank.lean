@@ -22,10 +22,15 @@ import Mathlib.Topology.Homeomorph.Lemmas
 /-!
 # Numeric topological stable rank by dense generators
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists. Finite
 stable-rank bounds are monotone in positive tuple length; the numeric rank is never zero.
+
+Reference for the left-generating convention and topological stable rank: M. A. Rieffel,
+*Dimension and stable rank in the K-theory of C\*-algebras*, Proc. London Math. Soc. (3)
+46 (1983), 301–333.
 -/
 
 public section
@@ -36,8 +41,9 @@ universe u
 
 /-- **Dense left-generating tuples as a stable-rank bound.**
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists.
 HasTopologicalStableRankAtMost R n means Dense(Lg_n(R)) in R^n.
 -/
@@ -48,8 +54,9 @@ HasTopologicalStableRankAtMost R n means Dense(Lg_n(R)) in R^n.
 
 /-- **Monotonicity of positive generating-tuple density.**
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists. If
 Lg_m(R) is dense and 0<m≤n, then Lg_n(R) is dense.
 -/
@@ -92,8 +99,9 @@ theorem HasTopologicalStableRankAtMost.mono
 
 /-- **Extended-natural numeric topological stable rank.**
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists. This
 extended natural number is topologicalStableRank R.
 -/
@@ -104,8 +112,9 @@ extended natural number is topologicalStableRank R.
 
 /-- **A dense generating length bounds the numeric rank.**
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists. If
 Lg_n(R) is dense, then topologicalStableRank R≤n.
 -/
@@ -116,10 +125,37 @@ theorem topologicalStableRank_le_natCast
   unfold topologicalStableRank
   exact iInf_le_of_le ⟨n, hn⟩ le_rfl
 
+
+/-- For a positive length, the numeric stable-rank bound is equivalent to density of the
+left-generating tuples at that length. A finite infimum is attained, and density is monotone. -/
+theorem topologicalStableRank_le_natCast_iff
+    (R : Type u) [Semiring R] [TopologicalSpace R] (n : ℕ+) :
+    topologicalStableRank R ≤ ((n : ℕ) : ℕ∞) ↔
+      HasTopologicalStableRankAtMost R n := by
+  constructor
+  · intro h
+    have hfinite : topologicalStableRank R < ⊤ :=
+      lt_of_le_of_lt h (ENat.natCast_lt_top (n : ℕ))
+    letI : Nonempty {m : ℕ+ // HasTopologicalStableRankAtMost R m} :=
+      ENat.iInf_natCast_ne_top.mp (by
+        change
+          (⨅ m : {m : ℕ+ // HasTopologicalStableRankAtMost R m},
+            ((m.1 : ℕ) : ℕ∞)) ≠ ⊤
+        exact ne_of_lt hfinite)
+    obtain ⟨m, hm⟩ := ENat.exists_eq_iInf
+      (fun m : {m : ℕ+ // HasTopologicalStableRankAtMost R m} =>
+        ((m.1 : ℕ) : ℕ∞))
+    have hmRank : ((m.1 : ℕ) : ℕ∞) = topologicalStableRank R := hm
+    have hmnNat : (m.1 : ℕ) ≤ (n : ℕ) :=
+      ENat.natCast_le_natCast.mp (hmRank.trans_le h)
+    exact m.2.mono hmnNat
+  · exact topologicalStableRank_le_natCast R n
+
 /-- **Infinite stable rank exactly when no finite generator locus is dense.**
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists. The rank
 is ∞ exactly when Lg_n(R) fails to be dense for every positive n.
 -/
@@ -142,10 +178,11 @@ theorem topologicalStableRank_eq_top_iff
 
 /-- **Numeric topological stable rank is nonzero.**
 
-Let R be a semiring with any topology. For positive n, let Lg_n(R)={a∈R^n:∃c∈R^n,∑i
-c_i*a_i=1}, with the finite product topology. Rieffel’s numeric topological stable rank tsr(R)
+Let R be a semiring with any topology. For positive n, let
+Lg_n(R)={a∈R^n:∃c∈R^n,$\sum_i c_i a_i = 1$}, with the
+finite product topology. Rieffel’s numeric topological stable rank tsr(R)
 is the infimum of those positive n for which Lg_n(R) is dense, and ∞ if none exists. The value
-topologicalStableRank R is not0, even when it is∞.
+topologicalStableRank R is not 0, even when it is ∞.
 -/
 theorem topologicalStableRank_ne_zero
     (R : Type u) [Semiring R] [TopologicalSpace R] :

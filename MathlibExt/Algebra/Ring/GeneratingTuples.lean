@@ -19,9 +19,14 @@ public import Mathlib.Algebra.Star.Basic
 # Finite left- and right-generating tuples
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. These orientations
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$. These
+orientations
 differ over a noncommutative semiring; the left equation is Rieffel's Lg_n convention.
 Coefficient homomorphisms preserve both, and star reverses their orientation.
+
+Reference for the left-generating convention and topological stable rank: M. A. Rieffel,
+*Dimension and stable rank in the K-theory of C\*-algebras*, Proc. London Math. Soc. (3)
+46 (1983), 301–333.
 -/
 
 public section
@@ -33,8 +38,9 @@ universe uR uS uI
 /-- **Tuple generating the unit with left coefficients.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. IsLeftGeneratingTuple a
-is the left equation ∑i c_i*a_i=1 for some c.
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$.
+IsLeftGeneratingTuple a
+is the left equation $\sum_i c_i a_i = 1$ for some c.
 -/
 @[expose] def IsLeftGeneratingTuple
     {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι]
@@ -44,8 +50,9 @@ is the left equation ∑i c_i*a_i=1 for some c.
 /-- **Tuple generating the unit with right coefficients.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. IsRightGeneratingTuple a
-is the right equation ∑i a_i*c_i=1 for some c.
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$.
+IsRightGeneratingTuple a
+is the right equation $\sum_i a_i c_i = 1$ for some c.
 -/
 @[expose] def IsRightGeneratingTuple
     {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι]
@@ -57,7 +64,8 @@ namespace IsLeftGeneratingTuple
 /-- **Coefficient homomorphisms preserve left-generating tuples.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. For a semiring S and
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$. For a semiring
+S and
 homomorphism f:R→S, left generation of a implies left generation of (f(a_i))_i, with
 coefficients f(c_i).
 -/
@@ -73,7 +81,8 @@ theorem map
 /-- **Star sends left generation to right generation.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. If R is a star ring and
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$. If R is a star
+ring and
 a is left-generating, then (star(a_i))_i is right-generating, using coefficients star(c_i).
 -/
 theorem star
@@ -103,7 +112,8 @@ namespace IsRightGeneratingTuple
 /-- **Coefficient homomorphisms preserve right-generating tuples.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. For a semiring S and
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$. For a semiring
+S and
 homomorphism f:R→S, right generation of a implies right generation of (f(a_i))_i.
 -/
 theorem map
@@ -118,7 +128,8 @@ theorem map
 /-- **Star sends right generation to left generation.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. If R is a star ring and
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$. If R is a star
+ring and
 a is right-generating, then (star(a_i))_i is left-generating.
 -/
 theorem star
@@ -146,7 +157,8 @@ end IsRightGeneratingTuple
 /-- **Left and right generating equations agree in a commutative semiring.**
 
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
-∃c:I→R, ∑i c_i*a_i=1, and right-generating when ∃c:I→R, ∑i a_i*c_i=1. If R is commutative,
+∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$. If R is
+commutative,
 IsLeftGeneratingTuple a↔IsRightGeneratingTuple a.
 -/
 theorem isLeftGeneratingTuple_iff_isRightGeneratingTuple

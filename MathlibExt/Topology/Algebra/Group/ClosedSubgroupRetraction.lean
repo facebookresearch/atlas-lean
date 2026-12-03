@@ -21,6 +21,9 @@ there exists a continuous retraction `r : G → H` with `r(hg)=h r(g)` for all `
 
 A choice of such retraction retains these equivariance and normalization equations. No
 normality, finite index or homomorphic splitting of `H` is assumed.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -38,7 +41,7 @@ variable [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 
 /-- **Continuous left-equivariant retraction onto a closed subgroup.** Let `G` be a compact
 Hausdorff totally disconnected topological group. Let `H≤G` be a closed subgroup, without
-a normality or finite-index condition. there exists `r∈C(G,H)` with `r(hg)=h r(g)` for
+a normality or finite-index condition. There exists `r∈C(G,H)` with `r(hg)=h r(g)` for
 every `h∈H`, `g∈G`, and `r(h)=h` on `H`. -/
 theorem exists_continuous_equivariant_retraction
     (H : Subgroup G) [IsClosed (H : Set G)] :
@@ -94,7 +97,7 @@ def continuousEquivariantRetraction (H : Subgroup G) [IsClosed (H : Set G)] : C(
 
 /-- **Left subgroup equivariance of the retraction.** Let `G` be a compact Hausdorff totally
 disconnected topological group. Let `H≤G` be a closed subgroup, without a normality or
-finite-index condition. for `r=continuousEquivariantRetraction H`, `h∈H`, `g∈G`, `r(hg)=h
+finite-index condition. For `r=continuousEquivariantRetraction H`, `h∈H`, `g∈G`, `r(hg)=h
 r(g)`. -/
 theorem continuousEquivariantRetraction_equivariant
     (H : Subgroup G) [IsClosed (H : Set G)] (h : H) (g : G) :
@@ -104,7 +107,7 @@ theorem continuousEquivariantRetraction_equivariant
 
 /-- **Closed-subgroup retraction fixes subgroup elements.** Let `G` be a compact Hausdorff
 totally disconnected topological group. Let `H≤G` be a closed subgroup, without a
-normality or finite-index condition. for `r=continuousEquivariantRetraction H` and `h∈H`,
+normality or finite-index condition. For `r=continuousEquivariantRetraction H` and `h∈H`,
 `r(h)=h`. -/
 theorem continuousEquivariantRetraction_subtype
     (H : Subgroup G) [IsClosed (H : Set G)] (h : H) :

@@ -22,6 +22,9 @@ For a compact Hausdorff totally disconnected topological group `G` and closed no
 
 This is the bottom-subgroup case of the nested closed-coset section theorem, using `G/{1} ≃ G`.
 A homomorphic, canonical or natural splitting is not asserted.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -59,7 +62,7 @@ private theorem quotientMk_comp_quotientBotHomeomorph
   rfl
 
 /-- **Continuous right inverse of a closed normal quotient map.** Let `G` be a compact
-Hausdorff totally disconnected topological group. if `N≤G` is closed and normal, there
+Hausdorff totally disconnected topological group. If `N≤G` is closed and normal, there
 exists `s∈C(G/N,G)` with `q_N∘s=id_(G/N)`, where `q_N` is the quotient homomorphism. -/
 theorem exists_continuous_section_of_profinite
     {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

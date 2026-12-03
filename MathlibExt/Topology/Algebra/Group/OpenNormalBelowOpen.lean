@@ -26,6 +26,9 @@ If `G` is a compact totally disconnected topological group, these objects are no
 opposite poset is filtered. Restricting all ambient open normals to those contained in `H` is
 cofinal under reverse inclusion. The preimage index into open normal subgroups of `H` is cofinal
 as well.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -61,10 +64,10 @@ and the condition `U≤H`; no compactness or continuity of group operations is n
 this carrier. -/
 structure BelowOpen (H : OpenSubgroup G) where
   /-- **Ambient subgroup of a bounded open-normal object.** Let `G` be a group with a topology
-  and `H` an open subgroup. the field `obj` is an open normal subgroup `U≤G`. -/
+  and `H` an open subgroup. The field `obj` is an open normal subgroup `U≤G`. -/
   obj : OpenNormalSubgroup G
   /-- **Containment field of a bounded ambient open normal subgroup.** Let `G` be a group with
-  a topology and `H` an open subgroup. the condition is `U≤H` for the ambient open normal
+  a topology and `H` an open subgroup. The condition is `U≤H` for the ambient open normal
   subgroup `U` stored in the object. -/
   le_open : obj.toSubgroup ≤ H.toSubgroup
 
@@ -118,7 +121,7 @@ instance : Nonempty (BelowOpen H) := by
 
 /-- **Filtered reverse-inclusion index inside an open subgroup.** Let `G` be a group with a
 topology and `H` an open subgroup. Assume `G` is a compact totally disconnected
-topological group. the opposite inclusion poset `(BelowOpen H)ᵒᵖ` is filtered, with
+topological group. The opposite inclusion poset `(BelowOpen H)ᵒᵖ` is filtered, with
 intersections giving simultaneous refinements. -/
 instance : IsFiltered (BelowOpen H)ᵒᵖ := inferInstance
 
@@ -138,17 +141,10 @@ with a topology and `H` an open subgroup. `comapFunctor H : (BelowOpen H)ᵒᵖ 
 OpenNormal(H)ᵒᵖ` sends an ambient `U≤H` to its preimage under the subgroup inclusion `H →
 G`. -/
 def comapFunctor (H : OpenSubgroup G) :
-    (BelowOpen H)ᵒᵖ ⥤ (OpenNormalSubgroup H)ᵒᵖ where
-  obj U := Opposite.op
-    (OpenNormalSubgroup.comap
+    (BelowOpen H)ᵒᵖ ⥤ (OpenNormalSubgroup H)ᵒᵖ :=
+  (inclusion (H := H)).op ⋙
+    OpenNormalSubgroup.comapFunctor
       (ContinuousMonoidHom.mk H.toSubgroup.subtype continuous_subtype_val)
-      U.unop.obj)
-  map {_U _V} f :=
-    (homOfLE (OpenNormalSubgroup.comap_mono
-      (ContinuousMonoidHom.mk H.toSubgroup.subtype continuous_subtype_val)
-      (leOfHom f.unop))).op
-  map_id _ := Subsingleton.elim _ _
-  map_comp _ _ := Subsingleton.elim _ _
 
 section Final
 
@@ -157,7 +153,7 @@ variable [TotallyDisconnectedSpace G]
 
 /-- **Cofinality of ambient open normals lying inside a fixed open subgroup.** Let `G` be a
 group with a topology and `H` an open subgroup. Assume `G` is a compact totally
-disconnected topological group. the opposite inclusion functor `(BelowOpen H)ᵒᵖ →
+disconnected topological group. The opposite inclusion functor `(BelowOpen H)ᵒᵖ →
 OpenNormal(G)ᵒᵖ` is final: every ambient open normal subgroup admits a refining ambient
 open normal contained in `H`. -/
 instance (H : OpenSubgroup G) :

@@ -20,6 +20,9 @@ Hausdorff and totally disconnected.
 
 Local inverses glue along a finite disjoint clopen refinement. The source `E` is an arbitrary
 topological space; no compactness or separation of `E` is required.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section

@@ -23,6 +23,9 @@ relative index gives a continuous section of `G/K → G/H`.
 The projection sends a representative to its class modulo the larger subgroup. Ambient open
 normal subgroups give the refining finite-index neighborhoods used by the section construction.
 No normality of `K,H` or homomorphic section is assumed.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -37,28 +40,6 @@ open scoped Pointwise
 namespace QuotientGroup
 
 universe u
-
-/-- **Continuous nested coset projection.** Let `G` be a group with a topology and `K≤H`
-subgroups. `cosetProjection : G/K → G/H` sends each left coset of `g` modulo `K` to the
-left coset of `g` modulo `H`. No normality is required. -/
-def cosetProjection
-    {G : Type u} [Group G] [TopologicalSpace G]
-    {K H : Subgroup G} (h : K ≤ H) : C(G ⧸ K, G ⧸ H) :=
-  ⟨Quotient.map' id fun _ _ hab =>
-      QuotientGroup.leftRel_apply.mpr
-        (h (QuotientGroup.leftRel_apply.mp hab)),
-    continuous_id.quotient_map' fun _ _ hab =>
-      QuotientGroup.leftRel_apply.mpr
-        (h (QuotientGroup.leftRel_apply.mp hab))⟩
-
-/-- **Representative value of a nested coset projection.** For a group `G` with topology,
-subgroups `K≤H` and `g∈G`, `cosetProjection([g]_K)=[g]_H`. -/
-@[simp]
-theorem cosetProjection_mk
-    {G : Type u} [Group G] [TopologicalSpace G]
-    {K H : Subgroup G} (h : K ≤ H) (g : G) :
-    cosetProjection h (QuotientGroup.mk g) = QuotientGroup.mk g :=
-  rfl
 
 private theorem cosetProjection_surjective
     {G : Type u} [Group G] [TopologicalSpace G]
@@ -127,7 +108,7 @@ private theorem cosetProjection_isLocalHomeomorph_of_inf_le
   · exact (cosetProjection_isOpenMap hKH).domRestrict hVopen
 
 /-- **Ambient open-normal refinement of a finite-relative-index subgroup.** Let `G` be a
-compact totally disconnected topological group. if `K≤G` is closed and has finite relative
+compact totally disconnected topological group. If `K≤G` is closed and has finite relative
 index in a subgroup `H` (the index of `H∩K` in `H` is finite), there is open normal `U≤G`
 with `U∩H≤K`. No inclusion `K≤H` or closedness of `H` is assumed in this refinement lemma. -/
 theorem exists_openNormal_inf_le_of_isFiniteRelIndex
@@ -161,7 +142,7 @@ theorem exists_openNormal_inf_le_of_isFiniteRelIndex
   exact hgKsub
 
 /-- **Ambient open normal below an open subgroup's normal stage.** Let `G` be a compact
-totally disconnected topological group. for an open subgroup `H≤G` and open normal `V≤H`,
+totally disconnected topological group. For an open subgroup `H≤G` and open normal `V≤H`,
 there is ambient open normal `U≤G` contained in the image of `V` under `H → G`, and thus
 in `H`. -/
 theorem exists_openNormal_le_map_openNormal
@@ -180,7 +161,7 @@ theorem exists_openNormal_le_map_openNormal
   exact ⟨U, hU⟩
 
 /-- **Continuous section of a finite-relative-index coset projection.** Let `G` be a compact
-totally disconnected topological group. if `K≤H` are closed subgroups with finite relative
+totally disconnected topological group. If `K≤H` are closed subgroups with finite relative
 index of `K` in `H`, there exists continuous `s : G/H → G/K` with
 `cosetProjection∘s=id_(G/H)`. The section need not be homomorphic. -/
 theorem exists_continuous_section_of_isFiniteRelIndex
@@ -192,8 +173,6 @@ theorem exists_continuous_section_of_isFiniteRelIndex
     ∃ s : C(G ⧸ H, G ⧸ K),
       Function.RightInverse s (cosetProjection hKH) := by
   obtain ⟨U, hU⟩ := exists_openNormal_inf_le_of_isFiniteRelIndex K H
-  let _ : TotallyDisconnectedSpace (G ⧸ H) :=
-    QuotientGroup.totallyDisconnectedSpace_of_isClosed H
   exact
     (cosetProjection_isLocalHomeomorph_of_inf_le hKH U hU)
       |>.exists_continuous_rightInverse_of_profinite

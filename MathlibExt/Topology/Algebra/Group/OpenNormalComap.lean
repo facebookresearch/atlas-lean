@@ -22,6 +22,9 @@ satisfy `(φ∘ψ)⁻¹(U)=ψ⁻¹(φ⁻¹(U))`.
 They define the corresponding functor on opposite inclusion posets of open normal subgroups.
 Groups need only their topologies and bundled homomorphism continuity; compactness, surjectivity
 or continuity of group operations is not required.
+
+Standard background for profinite groups and their coset spaces: L. Ribes and
+P. Zalesskii, *Profinite Groups*, Springer.
 -/
 
 @[expose] public section
@@ -35,7 +38,7 @@ universe u v w
 namespace OpenNormalSubgroup
 
 /-- **Open normal subgroup preimage under a continuous homomorphism.** Let `G,H` be groups
-with topologies and `φ : H →ₜ* G` a continuous homomorphism. for an open normal subgroup
+with topologies and `φ : H →ₜ* G` a continuous homomorphism. For an open normal subgroup
 `U≤G`, `comap φ U=φ⁻¹(U)` is an open normal subgroup of `H`. -/
 def comap
     {G : Type u} {H : Type v}
@@ -47,7 +50,7 @@ def comap
   isNormal' := U.isNormal'.comap phi.toMonoidHom
 
 /-- **Membership in a continuous open-normal preimage.** Let `G,H` be groups with topologies
-and `φ : H →ₜ* G` a continuous homomorphism. for `U≤G` open normal and `h∈H`, `h∈comap φ
+and `φ : H →ₜ* G` a continuous homomorphism. For `U≤G` open normal and `h∈H`, `h∈comap φ
 U` exactly when `φ(h)∈U`. -/
 @[simp]
 theorem mem_comap
@@ -59,7 +62,7 @@ theorem mem_comap
   Iff.rfl
 
 /-- **Monotonicity of open-normal preimages.** Let `G,H` be groups with topologies and `φ : H
-→ₜ* G` a continuous homomorphism. if open normal `U≤V` in `G`, then `comap φ U≤comap φ V`. -/
+→ₜ* G` a continuous homomorphism. If open normal `U≤V` in `G`, then `comap φ U≤comap φ V`. -/
 theorem comap_mono
     {G : Type u} {H : Type v}
     [Group G] [TopologicalSpace G]
@@ -78,7 +81,7 @@ theorem comap_id
   rfl
 
 /-- **Composition law of continuous open-normal preimages.** Let `G,H` be groups with
-topologies and `φ : H →ₜ* G` a continuous homomorphism. for a group `K` with topology and
+topologies and `φ : H →ₜ* G` a continuous homomorphism. For a group `K` with topology and
 continuous homomorphism `ψ : K → H`, `comap (φ∘ψ) U=comap ψ (comap φ U)`. -/
 theorem comap_comp
     {G : Type u} {H : Type v} {K : Type w}
@@ -90,15 +93,11 @@ theorem comap_comp
   ext g
   rfl
 
-end OpenNormalSubgroup
-
-namespace ContinuousCohomology
-
 /-- **Reverse-inclusion index functor of open-normal preimages.** Let `G,H` be groups with
-topologies and `φ : H →ₜ* G` a continuous homomorphism. `openNormalComapFunctor φ :
+topologies and `φ : H →ₜ* G` a continuous homomorphism. `comapFunctor φ :
 OpenNormal(G)ᵒᵖ ⥤ OpenNormal(H)ᵒᵖ` sends `U` to `φ⁻¹(U)` and refinement maps to the
 corresponding preimage inclusions. -/
-def openNormalComapFunctor
+def comapFunctor
     {G : Type u} {H : Type v}
     [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H]
@@ -113,9 +112,9 @@ def openNormalComapFunctor
 /-- **Identity law of the open-normal preimage functor.** For a group `G` with topology, the
 preimage functor of `id_G` on the opposite open-normal inclusion poset is the identity
 functor. -/
-theorem openNormalComapFunctor_id
+theorem comapFunctor_id
     {G : Type u} [Group G] [TopologicalSpace G] :
-    openNormalComapFunctor (ContinuousMonoidHom.id G) = 𝟭 _ := by
+    comapFunctor (ContinuousMonoidHom.id G) = 𝟭 _ := by
   refine CategoryTheory.Functor.ext (fun U => ?_) ?_
   · change Opposite.op (OpenNormalSubgroup.comap
       (ContinuousMonoidHom.id G) U.unop) = U
@@ -124,16 +123,16 @@ theorem openNormalComapFunctor_id
     exact Subsingleton.elim _ _
 
 /-- **Functorial composition of open-normal preimages.** Let `G,H` be groups with topologies
-and `φ : H →ₜ* G` a continuous homomorphism. for continuous `ψ : K → H`,
-`openNormalComapFunctor (φ∘ψ)=openNormalComapFunctor φ ⋙ openNormalComapFunctor ψ`. -/
-theorem openNormalComapFunctor_comp
+and `φ : H →ₜ* G` a continuous homomorphism. For continuous `ψ : K → H`,
+`comapFunctor (φ∘ψ)=comapFunctor φ ⋙ comapFunctor ψ`. -/
+theorem comapFunctor_comp
     {G : Type u} {H : Type v} {K : Type w}
     [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H]
     [Group K] [TopologicalSpace K]
     (phi : H →ₜ* G) (psi : K →ₜ* H) :
-    openNormalComapFunctor (phi.comp psi) =
-      openNormalComapFunctor phi ⋙ openNormalComapFunctor psi := by
+    comapFunctor (phi.comp psi) =
+      comapFunctor phi ⋙ comapFunctor psi := by
   refine CategoryTheory.Functor.ext (fun U => ?_) ?_
   · change Opposite.op (OpenNormalSubgroup.comap (phi.comp psi) U.unop) =
       Opposite.op (OpenNormalSubgroup.comap psi
@@ -143,6 +142,6 @@ theorem openNormalComapFunctor_comp
   · intro U V f
     exact Subsingleton.elim _ _
 
-end ContinuousCohomology
+end OpenNormalSubgroup
 
 end

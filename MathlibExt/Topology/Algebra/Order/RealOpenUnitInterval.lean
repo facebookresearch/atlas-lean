@@ -15,6 +15,8 @@ module
 public import Mathlib.Order.Interval.Set.IsoIoo
 public import Mathlib.Topology.Algebra.Field
 public import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-!
 # Explicit homeomorphism from the real line to the open unit interval
@@ -33,7 +35,7 @@ set_option warningAsError true
 
 noncomputable section
 
-namespace AlgebraicTopology
+namespace Real
 
 /-- **Real-line homeomorphism with the open unit interval.** `realHomeomorphUnitOpenInterval :
 ℝ ≃ₜ (0,1)` is `x ↦ (1+x/(1+|x|))/2`, with inverse `t ↦ (2t-1)/(1-|2t-1|)`. The target has
@@ -54,4 +56,34 @@ noncomputable def realHomeomorphUnitOpenInterval :
         norm_num))
   exact e₀.trans e₁
 
-end AlgebraicTopology
+
+/-- The interval homeomorphism sends a real number x to (1 + x/(1 + |x|))/2. -/
+@[simp]
+theorem realHomeomorphUnitOpenInterval_apply (x : ℝ) :
+    (realHomeomorphUnitOpenInterval x).val = (1 + x / (1 + |x|)) / 2 := by
+  unfold realHomeomorphUnitOpenInterval orderIsoIooNegOneOne
+  change (1 / 2 : ℝ) * (x / (1 + |x|)) + 1 / 2 =
+    (1 + x / (1 + |x|)) / 2
+  ring
+
+/-- The inverse interval homeomorphism sends t to (2t - 1)/(1 - |2t - 1|). -/
+@[simp]
+theorem realHomeomorphUnitOpenInterval_symm_apply (t : Set.Ioo (0 : ℝ) 1) :
+    realHomeomorphUnitOpenInterval.symm t =
+      (2 * (t : ℝ) - 1) / (1 - |2 * (t : ℝ) - 1|) := by
+  let x : ℝ := realHomeomorphUnitOpenInterval.symm t
+  have hx : (1 + x / (1 + |x|)) / 2 = (t : ℝ) := by
+    rw [← realHomeomorphUnitOpenInterval_apply]
+    exact congrArg Subtype.val (realHomeomorphUnitOpenInterval.apply_symm_apply t)
+  have hden : 0 < 1 + |x| := by positivity
+  have hy : 2 * (t : ℝ) - 1 = x / (1 + |x|) := by linarith [hx]
+  have habs : |x / (1 + |x|)| = |x| / (1 + |x|) := by
+    rw [abs_div, abs_of_pos hden]
+  change x = (2 * (t : ℝ) - 1) / (1 - |2 * (t : ℝ) - 1|)
+  rw [hy, habs]
+  have hden2 : 1 - |x| / (1 + |x|) ≠ 0 := by
+    apply ne_of_gt
+    exact sub_pos.mpr ((div_lt_one hden).mpr (by linarith))
+  field_simp [hden.ne', hden2] <;> ring
+
+end Real
