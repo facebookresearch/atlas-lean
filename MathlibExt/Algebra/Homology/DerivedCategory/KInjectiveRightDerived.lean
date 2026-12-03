@@ -66,8 +66,8 @@ private def terminalKInjectiveIndex
   have : L.IsLocalization (HomotopyCategory.subcategoryAcyclic C).trW := by
     rwa [← HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic]
   exact terminalCostructuredArrowOfBijective L _
-    (fun X => (CochainComplex.IsKInjective.rightOrthogonal I)
-      .map_bijective_of_isTriangulated L X)
+    (fun X => CategoryTheory.ObjectProperty.rightOrthogonal.map_bijective_of_isTriangulated
+      (CochainComplex.IsKInjective.rightOrthogonal I) L X)
 
 private theorem pointwiseAtKInjective
     {C : Type uC} [Category.{vC} C] [Abelian C]
@@ -115,8 +115,17 @@ theorem isIso_rightDerivedUnit_app_of_isKInjective
   have hpt := Functor.isPointwiseLeftKanExtensionOfHasPointwiseRightDerivedFunctor
     (W := HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) (L := L) (F' := RF) (α := α)
   have hI := hpt (L.obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I))
-  simpa only [Functor.map_id, Category.comp_id] using
-    hI.isIso_ι_app_of_isTerminal _ (terminalKInjectiveIndex L I)
+  let X := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I
+  let t : CostructuredArrow L (L.obj X) := CostructuredArrow.mk (𝟙 (L.obj X))
+  have hIso : IsIso (((LeftExtension.mk RF α).coconeAt (L.obj X)).ι.app t) :=
+    hI.isIso_ι_app_of_isTerminal t (terminalKInjectiveIndex L I)
+  have hcomponent : ((LeftExtension.mk RF α).coconeAt (L.obj X)).ι.app t =
+      α.app X ≫ RF.map (𝟙 (L.obj X)) := by
+    exact LeftExtension.coconeAt_ι_app (LeftExtension.mk RF α) (L.obj X) t
+  have hunit : ((LeftExtension.mk RF α).coconeAt (L.obj X)).ι.app t = α.app X :=
+    hcomponent.trans ((congrArg (fun f => α.app X ≫ f) (RF.map_id (L.obj X))).trans
+      (Category.comp_id _))
+  exact hunit ▸ hIso
 
 /-- The existing functorial K-injective resolution supplies pointwise right
 derivation on the entire homotopy category of a Grothendieck abelian category. -/
