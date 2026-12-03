@@ -1,0 +1,54 @@
+/-
+Authors: Toskua
+Released under the Apache License, Version 2.0.
+-/
+module
+
+import MathlibExt.Algebra.Homology.KInjective.Enlargement
+import MathlibExtTest.Algebra.Homology.KInjective.UnboundedIntegerComplex
+meta import Mathlib.Tactic.NormNum
+
+noncomputable section
+
+open CategoryTheory
+
+namespace CochainComplex.KInjectiveTests
+
+def preliminaryEnlargement : FunctorialInjectiveEnlargement (ModuleCat.{0} ℤ) :=
+  (exists_functorialInjectiveEnlargement (ModuleCat.{0} ℤ)).some
+
+example : QuasiIso (preliminaryEnlargement.inclusion.app originalComplex) :=
+  preliminaryEnlargement.quasiIso originalComplex
+
+example (n : ℤ) :
+    ∃ (I : ModuleCat.{0} ℤ), Injective I ∧
+      ∃ (toI : originalComplex.X n ⟶ I)
+        (into : I ⟶ (preliminaryEnlargement.functor.obj originalComplex).X n),
+        Mono into ∧ toI ≫ into = (preliminaryEnlargement.inclusion.app originalComplex).f n :=
+  preliminaryEnlargement.factors_through_injective_subobject originalComplex n
+
+example :
+    (preliminaryEnlargement.functor.map diagonalMap).f (-3)
+        ((preliminaryEnlargement.inclusion.app originalComplex).f (-3) rawPoint) =
+      (preliminaryEnlargement.inclusion.app originalComplex).f (-3) (2, 6) := by
+  have h := congrArg
+    (fun f : originalComplex ⟶ preliminaryEnlargement.functor.obj originalComplex => f.f (-3))
+    (preliminaryEnlargement.inclusion.naturality diagonalMap)
+  change diagonalMap.f (-3) ≫ (preliminaryEnlargement.inclusion.app originalComplex).f (-3) =
+    (preliminaryEnlargement.inclusion.app originalComplex).f (-3) ≫
+      (preliminaryEnlargement.functor.map diagonalMap).f (-3) at h
+  have hp := ConcreteCategory.congr_hom h rawPoint
+  simpa only [ConcreteCategory.comp_apply, diagonalMap_rawPoint] using hp.symm
+
+example :
+    (preliminaryEnlargement.inclusion.app originalComplex).f (-1) rawPoint ≠
+      (preliminaryEnlargement.inclusion.app originalComplex).f (-1) (2, 6) := by
+  intro h
+  have hinj := (ModuleCat.mono_iff_injective
+    ((preliminaryEnlargement.inclusion.app originalComplex).f (-1))).1
+    (preliminaryEnlargement.mono_f originalComplex (-1))
+  have hp : rawPoint = (2, 6) := hinj h
+  have hfirst : (1 : ℤ) = 2 := congrArg Prod.fst hp
+  norm_num at hfirst
+
+end CochainComplex.KInjectiveTests
