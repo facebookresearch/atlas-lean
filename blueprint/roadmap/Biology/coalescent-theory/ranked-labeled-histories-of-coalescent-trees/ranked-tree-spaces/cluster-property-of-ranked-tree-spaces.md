@@ -30,6 +30,7 @@ Then $d_{\mathrm{RNNI}}(T, R) = |P(T,R)| - |M(T,R)|$.
 ## Depends on
 
 - [Ranked labeled history](../ranked-history.md)
+- [RNNI graph of ranked phylogenetic trees](../../../phylogenetics/ranked-nearest-neighbour-interchange/rnni-graph-of-ranked-phylogenetic-trees.md)
 
 ## Expansion
 

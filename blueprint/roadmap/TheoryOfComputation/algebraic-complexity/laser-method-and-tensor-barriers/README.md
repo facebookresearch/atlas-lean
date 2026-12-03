@@ -13,6 +13,8 @@
 - [Ambainis–Filmus–Le Gall: limitations of the Coppersmith–Winograd analysis](aflg-barrier.md)
 - [Alman–Vassilevska Williams: refined laser method and omega < 2.37286](avw-refined-laser.md)
 - [Duan–Wu–Zhou asymmetric hashing and the combination loss](dwz-asymmetric-hashing.md)
+- [Coefficients of the Coppersmith–Winograd tensor](coppersmith-winograd-tensor-coefficients.md)
+- [The six matrix multiplication constituents of the Coppersmith–Winograd tensor](coppersmith-winograd-tensor-constituents.md)
 - [Finite Tensor](finite-tensor.md)
 - [Diagonal Tensor](diagonal-tensor.md)
 - [Is Restriction](is-restriction.md)
