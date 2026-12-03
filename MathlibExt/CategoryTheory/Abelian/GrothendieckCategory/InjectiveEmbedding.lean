@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Adapted from AxiomMath/Stacks, retaining the original mathematical proof and source credits.
 Reference: StacksFrontier/CategoryTheory/Preadditive/Injective/GrothendieckFunctorial.lean
 Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
