@@ -48,7 +48,36 @@ example : (([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] :
 
 namespace DomainsTest.KingmanHorton
 
-open Filter Topology
+open Filter Topology MeasureTheory
+
+-- Two peaks, not three sample values, supply the denominator of the order-two fraction.
+example : noiseFraction 2 ![3, 1, 2] = 1 / 2 := by
+  have ht : noiseShape ([3, 1, 2] : List ℝ) = some (fork leaf leaf) := by
+    norm_num [noiseShape, Cslib.Algorithms.Lean.CartesianTree.build,
+      Cslib.Algorithms.Lean.CartesianTree.buildFuel, Cslib.Algorithms.Lean.CartesianTree.listMin,
+      Cslib.Algorithms.Lean.CartesianTree.splitAtFirst, reduceSample, suppress, min_def]
+  rw [noiseFraction, show List.ofFn (![3, 1, 2] : Fin 3 → ℝ) = [3, 1, 2] from rfl, ht]
+  change ((1 : ℕ) : ℝ) / ((2 : ℕ) : ℝ) = 1 / 2
+  norm_num
+
+-- With no samples the denominator is zero, so the fraction is zero at every order.
+example (j : ℕ) (w : Fin 0 → ℝ) : noiseFraction j w = 0 := by
+  unfold noiseFraction
+  change (branchCount none j : ℝ) / ((0 : ℕ) : ℝ) = 0
+  simp
+
+-- A constant sequence of observables concentrates at that value: at any positive
+-- tolerance its deviation event is empty, also when the sample spaces vary with n.
+example {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] (P : (n : ℕ) → Measure (Ω n)) (a : ℝ) :
+    Concentrates P (fun _ _ => a) a := by
+  intro ε hε
+  simp [not_le.mpr hε]
+
+-- With no noise coordinates the extended tree is one leaf, as is the one-lineage tree.
+example (μ : Measure ℝ) [IsProbabilityMeasure μ] : SameShapeLaw μ 0 := by
+  intro A
+  change randomJoining 1 {_h | leaf ∈ A} = (Measure.pi fun _ : Fin 0 => μ) {_w | leaf ∈ A}
+  by_cases h : leaf ∈ A <;> simp [h]
 
 -- The comb with n + 1 leaves grows by attaching one leaf to the existing tree.
 private def comb : ℕ → Shape
