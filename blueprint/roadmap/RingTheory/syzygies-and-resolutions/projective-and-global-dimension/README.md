@@ -12,6 +12,8 @@ resolution of the quotient, is in
 - [Projective dimension of an object](projective-dimension.md)
 - [Injective dimension of an object](injective-dimension.md)
 - [Projective dimension of the quotient by a regular sequence](projective-dimension-regular-quotient.md)
+- [Has Global Dimension LE](has-global-dimension-le.md)
+- [Global Dimension](global-dimension-2.md)
 - [Global dimension of a ring](global-dimension.md)
 - [Auslander–Buchsbaum formula](auslander-buchsbaum-formula.md)
 - [Serre's homological characterization of regular local rings](serre-regularity-criterion.md)

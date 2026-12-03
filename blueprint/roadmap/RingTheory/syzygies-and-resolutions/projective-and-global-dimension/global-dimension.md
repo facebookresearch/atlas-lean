@@ -4,7 +4,9 @@ A commutative ring $R$ has *finite global dimension* if there is an integer $n$ 
 has a projective resolution of length at most $n$; the least such $n$ is the *global dimension*
 of $R$. Otherwise the global dimension is $\infty$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Projective dimension of an object](projective-dimension.md)
 
