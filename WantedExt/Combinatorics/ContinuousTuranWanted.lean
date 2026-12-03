@@ -128,23 +128,6 @@ P.Nonempty) :
     (fun n : ℝ => opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))}) =Θ[Filter.atTop]
       (fun n : ℝ => n ^ 2)
 
-/-- **Continuous Turán number of the graph of an increasing function.** Let $a > 0$ and $b$ be real
-numbers and let $f : \mathbb{R} \to \mathbb{R}$ be strictly increasing on $[0, a]$ with
-$(f(t) - f(s)) / (t - s) \le b$ for all $s < t$ in $[0, a]$. Then the graph
-$P = \{(t, f(t)) : t \in [0, a]\}$ satisfies $\operatorname{opx}(n, P) = \Theta(n)$ as the real
-number $n$ tends to infinity.
-
-The hypothesis $a > 0$ is needed: for $a = 0$ the set $P$ is a single point and
-$\operatorname{opx}(n, P) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.3
-(`integers-2024-A1-thm-4-3`). -/
-public theorem_wanted opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f : ℝ → ℝ}
-    (hf : StrictMonoOn f (Set.Icc 0 a))
-    (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
-    (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
-
-
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
 length $s$ at heights $c$ and $2c$. Then, as the real number $n$ tends to infinity with $s$ and
