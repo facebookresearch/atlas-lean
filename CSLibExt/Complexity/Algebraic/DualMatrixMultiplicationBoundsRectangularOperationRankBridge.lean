@@ -1237,9 +1237,10 @@ and $K$ have the same characteristic, then for every real $k \ge 0$ the rectangu
 multiplication exponents of $F$ and $K$ in the arithmetic-circuit model at aspect $k$ are
 equal.
 
-Source: François Le Gall, [*Faster algorithms for rectangular matrix multiplication*]
-(https://arxiv.org/abs/1204.1111), §1, citing Arnold Schönhage, *Partial and total matrix
-multiplication*, SIAM J. Comput. 10(3), 434–455 (1981). -/
+Source: François Le Gall,
+[*Faster algorithms for rectangular matrix multiplication*](https://arxiv.org/abs/1204.1111),
+§1, citing Arnold Schönhage, *Partial and total matrix multiplication*,
+SIAM J. Comput. 10(3), 434–455 (1981). -/
 public theorem characteristicInvariance :
     ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
       ringChar F = ringChar K →
