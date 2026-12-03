@@ -23,10 +23,10 @@ essentially bounded and `S a` integrable. If the bounded real operator `K` on `L
 everywhere by `K φ = S a ∫ b φ` for every `φ`, its Gelfand radius is `∫ b S a`.
 
 If a bounded real operator on `L¹` has Gelfand radius strictly less than one, then the orbit norm
-`‖K^m φ‖` decays to zero for every `φ` in `L¹`. Conversely, if `K` is positive and its Gelfand
-radius exceeds one, there is a single nonnegative input whose orbit under its powers is unbounded
-in norm. This strengthens the assertion on p. 367, which allows both the input and the generation
-to vary with the desired size.
+`‖K^m φ‖` decays to zero for every `φ` in `L¹`. In the other direction, if `K` is positive and its
+Gelfand radius exceeds one, there is a single nonnegative input whose orbit under its powers is
+unbounded in norm. This strengthens the assertion on p. 367, which allows both the input and the
+generation to vary with the desired size.
 
 ## References
 
@@ -59,13 +59,6 @@ noncomputable abbrev generationGrowth (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : 
 /-- `K` maps nonnegative functions to nonnegative functions. -/
 def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
   ∀ φ : Lp ℝ 1 μ, 0 ≤ φ → 0 ≤ K φ
-
-/-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
-map the functions vanishing off `E` to functions vanishing off `E`. -/
-def IsIdealIrreducible (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
-  ∀ E : Set Ω, MeasurableSet E → 0 < μ E → 0 < μ Eᶜ →
-    ∃ φ : Lp ℝ 1 μ, (φ : Ω → ℝ) =ᵐ[μ.restrict Eᶜ] 0 ∧
-      ¬ ((K φ : Lp ℝ 1 μ) : Ω → ℝ) =ᵐ[μ.restrict Eᶜ] 0
 
 /-- **`R₀` for a separable kernel** (Diekmann, Heesterbeek and Metz 1990, Section 3.1,
 Eqs. (3.1)–(3.3)). Let `a, b, S ≥ 0` be measurable with `b` essentially bounded and `S a`
@@ -154,6 +147,13 @@ if and only if it is monotone. -/
 theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
     IsPositive K ↔ Monotone K :=
   (monotone_iff_map_nonneg K).symm
+
+/-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
+map the functions vanishing off `E` to functions vanishing off `E`. -/
+def IsIdealIrreducible (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
+  ∀ E : Set Ω, MeasurableSet E → 0 < μ E → 0 < μ Eᶜ →
+    ∃ φ : Lp ℝ 1 μ, (φ : Ω → ℝ) =ᵐ[μ.restrict Eᶜ] 0 ∧
+      ¬ ((K φ : Lp ℝ 1 μ) : Ω → ℝ) =ᵐ[μ.restrict Eᶜ] 0
 
 /-- **Supercritical growth from a fixed input.** For a positive next-generation operator with
 `R₀ > 1`, a single nonnegative infective distribution `φ` has unbounded generation sizes

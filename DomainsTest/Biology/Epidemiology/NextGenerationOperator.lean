@@ -18,7 +18,9 @@ Compute the integral and the radius separately on a one-point space, including a
 and the zero-measure case. Also check that the positive example satisfies the separable-kernel
 hypotheses. For supercritical growth, compute the growth factor and the orbit norms independently.
 For subcritical decay, apply `tendsto_norm_pow_apply_zero` to a nonzero contraction `(1 / 2) • 1`
-on the one-point space, to `0`, and on the zero-measure space.
+on the one-point space, to `0`, and on the zero-measure space. For ideal irreducibility, verify
+that every operator on the one-point Dirac space is ideal-irreducible and that the identity on a
+two-point charged space is not.
 -/
 
 open Filter MeasureTheory Topology
@@ -145,3 +147,26 @@ example (φ : E₀) : Tendsto (fun m : ℕ => ‖((0 : E₀ →L[ℝ] E₀) ^ m)
   apply tendsto_norm_pow_apply_zero 0 _ φ
   change gelfandRadius (0 : E₀ →L[ℝ] E₀) < 1
   simp
+
+-- Ideal irreducibility: every operator on the one-point Dirac space is vacuously ideal-irreducible.
+example (K : E →L[ℝ] E) : IsIdealIrreducible K := by
+  intro S _ hS hSc
+  exfalso
+  by_cases hu : PUnit.unit ∈ S
+  · have hzero : μ₁ Sᶜ = 0 := by simp [Measure.dirac_apply' _ MeasurableSet.of_discrete, hu]
+    exact lt_irrefl 0 (hzero ▸ hSc)
+  · have hzero : μ₁ S = 0 := by simp [Measure.dirac_apply' _ MeasurableSet.of_discrete, hu]
+    exact lt_irrefl 0 (hzero ▸ hS)
+
+-- Ideal irreducibility counterexample: the identity on a two-point space with both points charged
+-- is not ideal-irreducible (the ideal of functions vanishing off `{false}` is invariant).
+local notation "μ₂" => Measure.dirac false + Measure.dirac true
+
+example : ¬ IsIdealIrreducible (1 : Lp ℝ 1 μ₂ →L[ℝ] Lp ℝ 1 μ₂) := by
+  intro hirr
+  have hS : 0 < μ₂ ({false} : Set Bool) := by
+    simp [add_apply, Measure.dirac_apply' _ MeasurableSet.of_discrete]
+  have hSc : 0 < μ₂ ({false} : Set Bool)ᶜ := by
+    simp [add_apply, Measure.dirac_apply' _ MeasurableSet.of_discrete]
+  obtain ⟨φ, hφ0, hφ1⟩ := hirr {false} MeasurableSet.of_discrete hS hSc
+  exact hφ1 hφ0
