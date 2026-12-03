@@ -2,6 +2,22 @@
 
 The decision problem UET-UCT SCHEDULING belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) belongs to NP](uet-uct-scheduling-mem-np.md), and [SAT reduces to UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS)](sat-dec-poly-many-one-red-uet-uct-schedu.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [UET-UCT SCHEDULING as a decision problem](uet-uct-scheduling-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) belongs to NP](uet-uct-scheduling-mem-np.md)
+- [SAT reduces to UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS)](sat-dec-poly-many-one-red-uet-uct-schedu.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - V. J. Rayward-Smith, "UET scheduling with unit interprocessor communication delays", Discrete Applied Mathematics 18 (1987), 55-71, doi:10.1016/0166-218X(87)90042-4.

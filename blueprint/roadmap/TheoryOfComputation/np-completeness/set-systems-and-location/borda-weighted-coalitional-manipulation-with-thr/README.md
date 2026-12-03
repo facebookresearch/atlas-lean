@@ -9,4 +9,6 @@
 - [Constructive coalitional weighted manipulation under a scoring vector](manipulation-feasible.md)
 - [Feasible CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda instances](coalitional-manipulation-borda-feasible.md)
 - [CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates as a decision problem](coalitional-manipulation-borda-dec.md)
+- [CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates belongs to NP](coalitional-manipulation-borda-mem-np.md)
+- [PARTITION reduces to CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates](partition-dec-poly-many-one-red-coalitio.md)
 - [CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for Borda with three candidates is NP-complete](coalitional-manipulation-borda-np-comple.md)

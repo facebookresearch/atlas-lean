@@ -40,7 +40,7 @@ Count cells as a check, not an existence argument. Each base cell has two lifts,
 
 ## Proof depends on
 
-- [First homology and abelianisation](../../algebraic-topology/hurewicz-theorem/hurewicz-h1-abelianization.md)
+- [First homology and abelianisation](../../algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md)
 
 ## Sources
 

@@ -19,6 +19,7 @@ doi:10.1016/S0167-5060(08)70743-X, Theorem 4(a) (`1|rⱼ|∑ Cⱼ` is NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -65,11 +66,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the tasks, task `t` being the `t`-th triple `(l(t), r(t), w(t))` of length,
@@ -114,13 +113,18 @@ noncomputable def weightedCompletionTimeWithReleaseTimesDec :
   | some i => decide (WellFormed i ∧ WeightedCompletionTimeWithReleaseTimesFeasible i)
   | none => false
 
-/-- **SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete.**
-Source: Crescenzi and Kann (2000), MINIMUM SEQUENCING WITH RELEASE TIMES; Lenstra, Rinnooy Kan, and
-Brucker (1977), Theorem 4(a). -/
-public theorem_wanted weightedCompletionTimeWithReleaseTimes_npComplete :
-    weightedCompletionTimeWithReleaseTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L weightedCompletionTimeWithReleaseTimesDec
+/-- **SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted weightedCompletionTimeWithReleaseTimes_mem_NP :
+    weightedCompletionTimeWithReleaseTimesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann (2000), MINIMUM SEQUENCING WITH RELEASE
+TIMES; Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(a). -/
+public theorem_wanted satDec_polyManyOneRed_weightedCompletionTimeWithReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec weightedCompletionTimeWithReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimes
