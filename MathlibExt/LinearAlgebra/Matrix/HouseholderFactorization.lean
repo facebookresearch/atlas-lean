@@ -14,8 +14,10 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 /-!
 # Rectangular QR by Householder reflections
 
-A normal is stored in full row coordinates, with zeros before its pivot. Thus its matrix is
-block diagonal with an identity leading block. The zero normal encodes an identity step.
+For any real vector `u`, write `H(u) = I - 2uuᵀ`. The QR algorithm for an `m × n` matrix with
+`n ≤ m` uses unit normals or the zero vector: a unit normal gives the reflection in its
+orthogonal hyperplane, and zero gives the identity. Each normal is stored in full row
+coordinates with zeros before its pivot, so its matrix has an identity leading block.
 All matrix relations below are in exact real arithmetic; they are not rounding-error bounds.
 
 ## References
@@ -33,7 +35,9 @@ namespace MathlibExt.LinearAlgebra.Matrix.QR
 
 variable {m n : ℕ}
 
-/-- The Householder matrix for a unit normal, extended to the identity for the zero normal. -/
+/-- For any real vector `u`, this is the matrix `H(u) = I - 2uuᵀ`. When `u` has Euclidean norm
+one, `H(u)` reflects in the hyperplane perpendicular to `u`. The same formula gives the identity
+when `u = 0`. For a nonzero vector of norm different from one, `H(u)` is not orthogonal. -/
 noncomputable def householderMatrix (u : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   1 - (2 : ℝ) • vecMulVec u u
 
@@ -56,7 +60,9 @@ private theorem first_normal {d : ℕ} (x : Fin (d + 1) → ℝ) :
   intro i hi hxi
   simp [y, Pi.single_eq_of_ne hi, hxi]
 
-/-- The rank-one update on a column, written without forming the reflection matrix. -/
+/-- For all real vectors `u` and `x` and every coordinate `i`, the `i`-th entry of
+`(I - 2uuᵀ)x` is `xᵢ - 2 (uᵀx) uᵢ`. This uses one dot product and does not require a unit
+normal or an explicitly formed matrix. -/
 theorem householderMatrix_mulVec_apply (u x : Fin m → ℝ) (i : Fin m) :
     (householderMatrix u *ᵥ x) i = x i - 2 * ((u ⬝ᵥ x) * u i) := by
   simp [householderMatrix, sub_mulVec, smul_mulVec, vecMulVec_mulVec, op_smul_eq_smul]
@@ -203,19 +209,25 @@ theorem householderMatrix_apply_of_lt {k : ℕ} {u : Fin m → ℝ}
 
 /-- Restricting a zero-padded vector to the trailing rows preserves its Euclidean norm.
 In particular the local normal of a nonidentity step is a unit vector in the trailing space. -/
-theorem norm_trailingNormal {k d : ℕ} (u : Fin (k + d) → ℝ)
+theorem norm_toLp_comp_natAdd {k d : ℕ} (u : Fin (k + d) → ℝ)
     (hs : ∀ i : Fin (k + d), i.val < k → u i = 0) :
     ‖toLp 2 (u ∘ Fin.natAdd k : Fin d → ℝ)‖ = ‖toLp 2 u‖ := by
   rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fin.sum_univ_add]
   have hz (i : Fin k) : u (Fin.castAdd d i) = 0 := hs _ i.isLt
   simp [hz]
 
-/-- On its trailing block the embedded reflector is exactly the local Householder matrix. -/
-theorem householderMatrix_trailingBlock {k d : ℕ} (u : Fin (k + d) → ℝ) :
+@[deprecated (since := "2026-12-03")] alias norm_trailingNormal := norm_toLp_comp_natAdd
+
+/-- For any real vector `u`, restricting `I - 2uuᵀ` to its last `d` rows and columns gives the
+same formula with `u` restricted to its last `d` coordinates. -/
+theorem householderMatrix_submatrix_natAdd {k d : ℕ} (u : Fin (k + d) → ℝ) :
     (householderMatrix u).submatrix (Fin.natAdd k) (Fin.natAdd k) =
       householderMatrix (u ∘ Fin.natAdd k : Fin d → ℝ) := by
   ext i j
   simp [householderMatrix, Matrix.one_apply, vecMulVec_apply, Function.comp_def]
+
+@[deprecated (since := "2026-12-03")] alias householderMatrix_trailingBlock :=
+  householderMatrix_submatrix_natAdd
 
 private theorem run_products {k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {us : List (Fin m → ℝ)}
     (hr : IsHouseholderRun k A us) :
