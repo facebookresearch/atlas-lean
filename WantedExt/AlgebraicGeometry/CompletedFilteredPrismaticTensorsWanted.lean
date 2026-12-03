@@ -19,13 +19,15 @@ public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsComp
 The coefficient rings, signed finite words, relative tensor, dual
 evaluation, coefficient transitions and all finite completion maps are
 fixed native operations. The derived limit resolves the actual finite
-tower before taking products. These endpoints, together with
-`finiteTensorTransition` (now proved in
-`MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition`)
-and `completedFilteredInverse` (now proved in
-`MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse`),
-certify that finite tensor/evaluation recipe and its native projection
-comparisons.
+tower before taking products. The remaining request is `prismaticKInjectiveResolution`.
+The finite tensor/evaluation recipe and its native projection comparisons use these results:
+
+* `finiteTensorTransition` in
+  `MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition`;
+* `finiteCompletionMaps` in `MathlibExt.AlgebraicGeometry.PrismaticFiniteCompletionMaps`,
+  which supplies the commuting squares from raw to resolved twists;
+* `completedFilteredInverse` in
+  `MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse`.
 
 No unfiltered tensor inversion or raw-product derived-limit equivalence
 is requested. The source inverse is realized in the completion of the
@@ -46,6 +48,10 @@ open SyntomicNearbyComparisons CompletedFilteredPrismaticTensors
 open MathlibExt (FunctorialKInjective)
 
 attribute [local instance] HasDerivedCategory.standard
+
+@[deprecated (since := "2026-12-03")]
+alias finiteCompletionMaps :=
+  MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors.finiteCompletionMaps
 
 public def_wanted prismaticKInjectiveResolution
     (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p) :

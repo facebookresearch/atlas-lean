@@ -9,7 +9,9 @@ module
 
 import MathlibExt.AlgebraicGeometry.PrismaticFiniteCompletionMaps
 
-namespace WantedExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
+/-! # Two successive reductions of the finite prismatic completion maps at weight minus one -/
+
+namespace MathlibExtTest.AlgebraicGeometry.PrismaticFiniteCompletionMaps
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry AbsolutePrismaticBasis PrismaticFilteredTwists
@@ -39,4 +41,4 @@ example (n : ℕ) :
   twoSteps (rawTower p A D Z T (-1)).step (Tower.resolved R (wordTower p A D Z T (-1))).step
     (finiteCompletionMap p A D Z T R (-1)) ((finiteCompletionMaps p A D Z T R).commutes (-1)) n
 
-end WantedExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
+end MathlibExtTest.AlgebraicGeometry.PrismaticFiniteCompletionMaps
