@@ -82,7 +82,7 @@ example : ¬ IsRestPoint (fun z => payoffMatrix 2 1 *ᵥ z) ![1 / 2, 1 / 2] := f
 example : ∃ y : ℝ → Fin 2 → ℝ, y 0 = ![1 / 2, 1 / 2] ∧
     IsSolution (fun z => payoffMatrix 2 1 *ᵥ z) y ∧ MonotoneOn (fun t => y t 0) (Set.Ici 0) ∧
     Tendsto y atTop (𝓝 ![2 / 3, 1 / 3]) := by
-  obtain ⟨-, -, -, -, -, -, -, -, hex, hdyn, -⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, hex, hdyn, -⟩ :=
     stable_coexistence (b := 2) (c := 1) one_pos one_lt_two
   obtain ⟨y, hy0, hy⟩ := hex _ snowdrift_two_one_half_mem
   have h := hdyn y hy (hy0 ▸ snowdrift_two_one_half_mem) (by rw [hy0]; norm_num)
@@ -95,7 +95,7 @@ example : ∃ y : ℝ → Fin 2 → ℝ, y 0 = ![1 / 2, 1 / 2] ∧
 example : IsLyapunovStable (payoffMatrix 2 1) ![2 / 3, 1 / 3] ∧
     ¬ IsLyapunovStable (payoffMatrix 2 1) ![0, 1] ∧
     ¬ IsLyapunovStable (payoffMatrix 2 1) ![1, 0] := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hstab, -, h01, -, h10, -⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hstab, -, h01, -, h10, -⟩ :=
     stable_coexistence (b := 2) (c := 1) one_pos one_lt_two
   rw [snowdrift_two_one_state]
   exact ⟨hstab, h01, h10⟩
@@ -122,7 +122,7 @@ example : IsSolution (fun z => prisonersDilemmaMatrix 2 1 *ᵥ z) (fun _ => ![1,
 -- In the Prisoner's Dilemma every solution with defectors present loses its cooperators.
 example (y : ℝ → Fin 2 → ℝ) (hy : IsSolution (fun z => prisonersDilemmaMatrix 2 1 *ᵥ z) y)
     (hy0 : y 0 = ![1 / 2, 1 / 2]) : Tendsto (fun t => y t 0) atTop (𝓝 0) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hext⟩ :=
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hext⟩ :=
     stable_coexistence (b := 2) (c := 1) one_pos one_lt_two
   exact hext y hy (hy0 ▸ snowdrift_two_one_half_mem) (by rw [hy0]; norm_num)
 

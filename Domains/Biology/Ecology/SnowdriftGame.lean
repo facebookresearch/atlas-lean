@@ -65,7 +65,7 @@ state is a Nash equilibrium, since the rare strategy earns more, so neither is L
   (2013), e1001549, https://doi.org/10.1371/journal.pbio.1001549 (coexistence in snowdrift
   games, extinction of cooperation in the Prisoner's Dilemma).
 * F. Fu, M. A. Nowak and C. Hauert, "Invasion and expansion of cooperators in lattice
-  populations: Prisoner's dilemma vs. snowdrift games", J. Theor. Biol. 266 (2010), 358–366,
+  populations: prisoner's dilemma vs. snowdrift games", J. Theor. Biol. 266 (2010), 358–366,
   https://doi.org/10.1016/j.jtbi.2010.06.042, Introduction: the payoff matrices (1) and (2), and
   under the replicator dynamics the extinction of cooperators in the Prisoner's Dilemma and their
   stable coexistence with defectors at the frequency `1 - c / (2 b - c)` in the snowdrift game.
@@ -227,6 +227,24 @@ private theorem reduction_converse {u : ℝ → ℝ}
     have h1 : (![u t, 1 - u t] : Fin 2 → ℝ) 1 = 1 - (![u t, 1 - u t] : Fin 2 → ℝ) 0 := by simp
     rw [gap_eq b c h1]
     simpa using hu t ht
+
+/-- The zeros of the reduced right-hand side `x (1 - x) ((b - c) - x (b - c / 2))` are `0`, `1`
+and `x*`. -/
+private theorem reduced_eq_zero_iff (hc : 0 < c) (hcb : c < b) (x : ℝ) :
+    x * (1 - x) * ((b - c) - x * (b - c / 2)) = 0 ↔
+      x = 0 ∨ x = 1 ∨ x = 2 * (b - c) / (2 * b - c) := by
+  have hb : b - c / 2 ≠ 0 := (show (0 : ℝ) < b - c / 2 by linarith).ne'
+  rw [bracket_eq hc hcb]
+  constructor
+  · intro h
+    rcases mul_eq_zero.1 h with h | h
+    · rcases mul_eq_zero.1 h with h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl (by linarith))
+    · rcases mul_eq_zero.1 h with h | h
+      · exact absurd h hb
+      · exact Or.inr (Or.inr (by linarith))
+  · rintro (h | h | h) <;> rw [h] <;> ring
 
 /-- The rest points in the simplex are the two pure states and the interior equalizer. -/
 private theorem isRestPoint_iff_of_mem (hc : 0 < c) (hcb : c < b) {y : Fin 2 → ℝ}
@@ -536,7 +554,8 @@ states `z = (z₀, z₁)`, where `z₀` is the cooperator frequency, with rest p
    `u'(t) = u(t) (1 - u(t)) ((b - c) - u(t) (b - c / 2))` for `t ≥ 0` gives the solution
    `t ↦ (u(t), 1 - u(t))`.
 3. `x* = (b - c) / (b - c / 2)`, and `0 < x* < 1`.
-4. A state `z` of the simplex is a rest point if and only if `z₀` is `0`, `1` or `x*`.
+4. A state `z` of the simplex is a rest point if and only if `z₀` is `0`, `1` or `x*`; and for
+   every `x`, `x (1 - x) ((b - c) - x (b - c / 2)) = 0` if and only if `x` is `0`, `1` or `x*`.
 5. For every `x`: `f_C(x) > f_D(x)` if `x < x*`, `f_C(x) < f_D(x)` if `x > x*`, and
    `f_C(x) = f_D(x)` if and only if `x = x*`.
 6. From every state of the simplex starts a solution.
@@ -577,6 +596,7 @@ theorem stable_coexistence (hc : 0 < c) (hcb : c < b) :
       IsSolution (fun z => A *ᵥ z) fun t => ![u t, 1 - u t]) ∧
     (b - c) / (b - c / 2) = xs ∧ 0 < xs ∧ xs < 1 ∧
     (∀ z ∈ simplex (Fin 2), IsRestPoint (fun z => A *ᵥ z) z ↔ z 0 = 0 ∨ z 0 = 1 ∨ z 0 = xs) ∧
+    (∀ x : ℝ, x * (1 - x) * ((b - c) - x * (b - c / 2)) = 0 ↔ x = 0 ∨ x = 1 ∨ x = xs) ∧
     (∀ x : ℝ, (x < xs → (A *ᵥ ![x, 1 - x]) 1 < (A *ᵥ ![x, 1 - x]) 0) ∧
       (xs < x → (A *ᵥ ![x, 1 - x]) 0 < (A *ᵥ ![x, 1 - x]) 1) ∧
       ((A *ᵥ ![x, 1 - x]) 0 = (A *ᵥ ![x, 1 - x]) 1 ↔ x = xs)) ∧
@@ -605,7 +625,7 @@ theorem stable_coexistence (hc : 0 < c) (hcb : c < b) :
     ring
   exact ⟨fitness_facts b c, fun y hy h0 t ht => reduction hy h0 ht,
     fun u hu => reduction_converse hu, hxs, hx0, hx1,
-    fun z hz => isRestPoint_iff_of_mem hc hcb hz, sign_facts hc hcb,
+    fun z hz => isRestPoint_iff_of_mem hc hcb hz, reduced_eq_zero_iff hc hcb, sign_facts hc hcb,
     fun z hz => Replicator.exists_isSolution_mulVec _ hz,
     fun y hy hy0 hpos hlt => interior_dynamics hc hcb hy hy0 hpos hlt,
     isLyapunovStable_coexistence hc hcb, (defect_unstable hcb).1, (defect_unstable hcb).2,
