@@ -641,23 +641,9 @@ private lemma cokernelReaderComparison :
     exact hcomm
   change eC.hom ≫ (EG₀.f ≫ eM₀.hom ≫ G.map lowerDecoder) =
     G.map (E₀.f ≫ lowerDecoder)
-  calc
-    _ = (eC.hom ≫ EG₀.f) ≫ eM₀.hom ≫ G.map lowerDecoder :=
-      (Category.assoc eC.hom EG₀.f (eM₀.hom ≫ G.map lowerDecoder)).symm
-    _ = (G.map E₀.f ≫ eM₀.inv) ≫ eM₀.hom ≫ G.map lowerDecoder :=
-      congrArg (fun z : G.obj (cokernel δ₀) ⟶ EG₀.X₂ =>
-        z ≫ eM₀.hom ≫ G.map lowerDecoder) hs
-    _ = G.map E₀.f ≫ (eM₀.inv ≫ eM₀.hom) ≫ G.map lowerDecoder :=
-      (Category.assoc (G.map E₀.f) eM₀.inv (eM₀.hom ≫ G.map lowerDecoder)).trans
-        (congrArg (fun z : G.obj (M.homology 0) ⟶ G.obj N3 => G.map E₀.f ≫ z)
-          (Category.assoc eM₀.inv eM₀.hom (G.map lowerDecoder)).symm)
-    _ = G.map E₀.f ≫ 𝟙 (G.obj (M.homology 0)) ≫ G.map lowerDecoder :=
-      congrArg (fun z : G.obj (M.homology 0) ⟶ G.obj (M.homology 0) =>
-        G.map E₀.f ≫ z ≫ G.map lowerDecoder) eM₀.inv_hom_id
-    _ = G.map E₀.f ≫ G.map lowerDecoder :=
-      congrArg (fun z : G.obj (M.homology 0) ⟶ G.obj N3 => G.map E₀.f ≫ z)
-        (Category.id_comp (G.map lowerDecoder))
-    _ = _ := (G.map_comp E₀.f lowerDecoder).symm
+  rw [← Category.assoc eC.hom EG₀.f (eM₀.hom ≫ G.map lowerDecoder), hs,
+    Category.assoc, Iso.inv_hom_id_assoc]
+  exact (G.map_comp E₀.f lowerDecoder).symm
 
 private lemma cokernelComparisonValue :
     targetCokernelReader.hom (eC.hom.hom liftedCokernelClass) = ULift.up (1 : ZMod 3) := by
