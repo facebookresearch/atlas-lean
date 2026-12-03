@@ -27,14 +27,6 @@ or both fail it. An observation-based strategy $\sigma$ of player $1$ is *almost
 $s$ if $\Pr_s^{\sigma, \pi}(\varphi) = 1$ for every observation-based randomized strategy $\pi$ of player $2$, and *positive
 winning* if $\Pr_s^{\sigma, \pi}(\varphi) > 0$ for every such $\pi$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. Chatterjee, L. Doyen, H. Gimbert and T. A. Henzinger, "Randomness for free", *Information and Computation* 245:3–16, 2015, doi:10.1016/j.ic.2015.06.003; conference version in *Mathematical Foundations of Computer Science 2010*, Lecture Notes in Computer Science 6281, pp. 246–257, Springer, 2010, doi:10.1007/978-3-642-15155-2_23. Section 2 of the version arXiv:1006.0673v3 (games of partial observation and their special cases, plays, observation-based strategies, parity, Büchi and coBüchi objectives, visibility, almost-sure and positive winning).
