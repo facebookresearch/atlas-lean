@@ -20,7 +20,7 @@ Write each position and circle the ones labeled *do*. A is two copies of *do | c
 | Surface | 2/8 | 1/19 | 3/27 = 1/9 | 23/152 |
 | Split | 2/8 | 3/22 | 5/30 = 1/6 | 17/88 |
 
-To derive the two right-hand columns, let $c_i$ be the hit count, $N_i>0$ the number of positions in corpus $i$, and $f_i=c_i/N_i$. Retain every position from each corpus with its original multiplicity. Adding the counts and substituting $c_i=N_i f_i$ gives
+To reproduce the two right-hand columns, start with the [relative frequency of a word form](word-form-frequency.md). Let $c_i$ be the hit count, $N_i>0$ the number of positions in corpus $i$, and $f_i=c_i/N_i$. The pooled column is a [weighted mean](../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md) with token counts as weights. Retain every position from each corpus with its original multiplicity. Adding the counts and substituting $c_i=N_i f_i$ gives
 
 $$
 f_{\mathrm{pool}}=\frac{c_A+c_B}{N_A+N_B}=\frac{N_A f_A+N_B f_B}{N_A+N_B}.
@@ -31,16 +31,6 @@ This is the probability that a uniform draw from **all positions** is a hit. Ins
 ## Check your interpretation
 
 Compare the rows **within one column** to see what segmentation changes at that weighting. Compare the two right-hand columns **within one row** to see what weighting changes at that segmentation. Is the increase from splitting equally large in both columns? If B were empty, the equal-corpus experiment would have no B position to draw, even though pooling positions would still give A's frequency. For a claim about conversation rather than these excerpts, identify a [sampling frame](corpus-sampling-frame.md) for spoken material and say how you would select from it. More repetitions of Alice's question cannot supply that evidence.
-
-## Depends on
-
-- [Relative frequency of a word form](word-form-frequency.md)
-- [Weighted mean](../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
-
-## Proof depends on
-
-- [Relative frequency of a word form](word-form-frequency.md)
-- [Weighted mean](../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
 
 ## Sources
 
