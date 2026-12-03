@@ -26,6 +26,8 @@ The path `0 — 1 — 2` with unit weights on its two edges, as a network on `Fi
 * `insert 0 {1, 2}` is a child of `{1, 2}`, but `insert 1 {0, 2}`, the same set, is no child of
   `{0, 2}`, as `1` has the largest weighted degree; three applications of the parent map take
   `{0, 1, 2}` to the root `∅`;
+* density does not decrease from `{0, 1, 2}` to its parent `{1, 2}` (`2 / 3 ≤ 1`), nor from
+  `{0, 2}` to its parent, a single node (`0 ≤ 1`);
 * the candidate test of `{0}` from `∅` takes `2` operations and that of `{0, 1, 2}` from `{1, 2}`
   takes `23`; the latter passes with threshold `2 / 3` and fails with threshold `1`;
 * the traversal from `∅` with threshold `1` outputs the edges and the nodes but not `{0, 2}` or
@@ -67,6 +69,9 @@ theorem weightedDegree_path_two : weightedDegree densePathWeights {0, 1, 2} 2 = 
   simp [weightedDegree, densePathWeights]
 
 theorem density_path_edge : density densePathWeights {0, 1} = 1 := by
+  simp [density, densePathWeights, Finset.sum_filter]
+
+theorem density_path_edge' : density densePathWeights {1, 2} = 1 := by
   simp [density, densePathWeights, Finset.sum_filter]
 
 theorem density_path_nonedge : density densePathWeights {0, 2} = 0 := by
@@ -115,6 +120,27 @@ example : parent densePathWeights (insert 1 {0, 2}) ≠ {0, 2} := by
 example : (parent densePathWeights)^[3] {0, 1, 2} = ∅ :=
   (pathSpec).2.2.2.1 {0, 1, 2}
 
+/-- Density does not decrease from `{0, 1, 2}` to its parent `{1, 2}`: `2 / 3 ≤ 1`. -/
+example : density densePathWeights {0, 1, 2} ≤
+    density densePathWeights (parent densePathWeights {0, 1, 2}) :=
+  (pathSpec).2.2.2.2.1 {0, 1, 2} (by decide)
+
+example : density densePathWeights {0, 1, 2} = 2 / 3 ∧
+    density densePathWeights (parent densePathWeights {0, 1, 2}) = 1 := by
+  rw [parent_path_all, density_path_all, density_path_edge']
+  exact ⟨rfl, rfl⟩
+
+/-- Density does not decrease from `{0, 2}`, of density `0`, to its parent, a single node of
+density `1`: the step from two nodes to one. -/
+example :
+    density densePathWeights {0, 2} ≤ density densePathWeights (parent densePathWeights {0, 2}) :=
+  (pathSpec).2.2.2.2.1 {0, 2} (by decide)
+
+example : (parent densePathWeights {0, 2}).card = 1 := by
+  obtain ⟨u, hu, h, -⟩ := (pathSpec).2.1 {0, 2} (by decide)
+  rw [h, Finset.card_erase_of_mem hu]
+  rfl
+
 /-! ### The candidate test -/
 
 /-- Testing `{0}` from `∅` takes `2` operations: `1` to compare `0` with the one node of `{0}` in
@@ -160,6 +186,12 @@ example :
     ({0, 1} : Finset (Fin 3)) ∈
       ((denseModuleSearch densePathWeights 1 ∅).map TimeM.ret).reduceOption := by
   rw [((pathSpec).2.2.2.2.2 1 one_pos).2.2.1, density_path_edge]
+
+/-- With threshold `1`, the traversal from `∅` outputs the edge `{1, 2}`. -/
+example :
+    ({1, 2} : Finset (Fin 3)) ∈
+      ((denseModuleSearch densePathWeights 1 ∅).map TimeM.ret).reduceOption := by
+  rw [((pathSpec).2.2.2.2.2 1 one_pos).2.2.1, density_path_edge']
 
 /-- With threshold `1`, the traversal from `∅` outputs each node. -/
 example (v : Fin 3) :
