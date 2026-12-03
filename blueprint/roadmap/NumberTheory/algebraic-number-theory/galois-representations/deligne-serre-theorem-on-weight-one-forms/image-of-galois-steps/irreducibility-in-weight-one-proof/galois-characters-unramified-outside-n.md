@@ -4,7 +4,7 @@ Let $N \ge 1$, let $G = \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$, a
 degree $1$, continuous for the discrete topology of $\mathbb{C}$, unramified at every prime $p \nmid N$. Then there are an
 integer $M \ge 1$ whose prime factors divide $N$ and a Dirichlet character $\psi$ mod $M$ such that $\chi = \psi \circ \kappa_M$,
 with $\kappa_M \colon G \to (\mathbb{Z}/M\mathbb{Z})^*$ as on
-[Dirichlet characters as characters of Gal(Q̄/Q)](../weight-one-eisenstein-representation-proof/dirichlet-characters-as-galois-characters.md);
+[Dirichlet characters as characters of Gal(Q̄/Q)](../../../cyclotomic-character/dirichlet-character-comp-kappa.md);
 in particular
 
 $$F_{\chi,p} = \chi(\mathrm{Frob}_p) = \psi(p) \qquad \text{for every prime } p \nmid N,$$
@@ -17,7 +17,7 @@ class field theory.
 
 ## Depends on
 
-- [Dirichlet characters as characters of Gal(Q̄/Q)](../weight-one-eisenstein-representation-proof/dirichlet-characters-as-galois-characters.md), for $\kappa_M$ and the values at the Frobenius substitutions
+- [Dirichlet characters as characters of Gal(Q̄/Q)](../../../cyclotomic-character/dirichlet-character-comp-kappa.md), for $\kappa_M$ and the values at the Frobenius substitutions
 
 ## Expansion
 
