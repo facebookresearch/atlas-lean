@@ -8,14 +8,6 @@ Let $\mathcal{V}$ be a set of first-order variables $x, y, \dots$ of arity $0$ a
 
 Context unification is the decision problem: given $\Sigma$ and a context equation $u = v$, decide whether it has a solution.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 When all non-constant symbols of $\Sigma$ are unary, a ground context is a chain $a_1 a_2 \cdots a_k \Omega$ of unary symbols, that is, a word $a_1 \cdots a_k$. For a fixed constant $c$, a word equation $U = V$ over the unary symbols, read with its variables as context variables and no first-order variables, becomes the context equation $U(c) = V(c)$, and its solutions correspond exactly to the solutions of $U = V$; in this sense context unification generalises word equations. It is also the special case of second-order unification in which a second-order variable uses its argument exactly once; second-order unification is undecidable. Context unification was introduced by H. Comon and, independently, by M. Schmidt-Schauß, and its decidability was a long-standing open problem of the rewriting community (RTA open problem 90). Restricting to nonempty solutions loses nothing: guess which context variables are empty and remove them.
