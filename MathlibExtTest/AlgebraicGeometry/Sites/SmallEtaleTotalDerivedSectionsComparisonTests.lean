@@ -56,7 +56,8 @@ example : IsGrothendieckAbelian.{max u w}
 example (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) ℤ) :
     ∃ (I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) ℤ)
       (q : K ⟶ I), I.IsKInjective ∧ QuasiIso q :=
-  CochainComplex.exists_quasiIso_isKInjective_of_isGrothendieckAbelian K
+  CochainComplex.exists_quasiIso_isKInjective_of_isGrothendieckAbelian
+    (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) K
 
 /-- The actual total unit is invertible on a genuinely K-injective sheaf complex. -/
 example (I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) ℤ)
@@ -91,8 +92,8 @@ example :
 example (K : HomotopyCategory.Plus
     (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})) :
     (DerivedCategory.Plus.ι (C := AddCommGrpCat.{max u w})).map
-        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w})
-          .rightDerivedFunctorPlusUnith.app K) ≫
+        ((Functor.rightDerivedFunctorPlusUnith
+          (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w})).app K) ≫
       (smallEtaleDerivedSectionsPlusTotalIso.{u, w, vSh, vAb} X).hom.app
         (DerivedCategory.Plus.Qh.obj K) =
       (smallEtaleTotalDerivedSectionsUnit.{u, w, vSh, vAb} X).app
