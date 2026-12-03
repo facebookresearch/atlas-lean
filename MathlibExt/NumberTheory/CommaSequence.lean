@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Order.Fin.Basic
 
 namespace MetaMathlibExt
 
@@ -75,26 +77,66 @@ Source: source lines 183-193, concept `jis_term_0c062437479f9d4e43de4e3f`. -/
 public def IsCommaTerminating (b v : Nat) : Prop :=
   2 ≤ b ∧ 0 < v ∧ ¬ ∃ a : Nat → Nat, IsInfiniteCommaSeq b v a
 
-/- The formula for the leading digit in terms of the base logarithm. -/
-public theorem commaMsd_eq_div_log (b n : ℕ) : commaMsd b n = n / b ^ Nat.log b n := rfl
+/-- **Leading digit from power and digit bounds.** If `b ^ k ≤ n < b ^ (k + 1)` and
+`d * b ^ k ≤ n < (d + 1) * b ^ k`, then `d` is the leading digit of `n` in base `b`. -/
+public theorem comma_msd_eq_of_pow_bounds {b n k d : ℕ} (hlo : b ^ k ≤ n)
+    (hhi : n < b ^ (k + 1)) (hdlo : d * b ^ k ≤ n) (hdhi : n < (d + 1) * b ^ k) :
+    commaMsd b n = d := by
+  rw [commaMsd, Nat.log_eq_of_pow_le_of_lt_pow hlo hhi]
+  exact Nat.div_eq_of_lt_le hdlo hdhi
 
-/- Candidate recognition by the increment formula and the leading digit. -/
-public theorem isCommaCandidate_iff {b n : ℕ} {y : Fin b} :
-    IsCommaCandidate b n y ↔
-      0 < n + b * (n % b) + y.val ∧ commaMsd b (n + b * (n % b) + y.val) = y.val := Iff.rfl
+/-- **Recognizing candidates from a positive starting value.** When `0 < n`, a digit `y` is a
+candidate exactly when it is the leading digit after adding `b * (n % b) + y` to `n`. -/
+public theorem is_comma_candidate_iff_of_pos {b n : ℕ} {y : Fin b} (hn : 0 < n) :
+    IsCommaCandidate b n y ↔ commaMsd b (n + b * (n % b) + y.val) = y.val := by
+  change (0 < n + b * (n % b) + y.val ∧ _) ↔ _
+  exact and_iff_right (by omega)
 
-/- Successor recognition by the least candidate digit. -/
-public theorem isCommaSucc_iff {b n m : ℕ} :
-    IsCommaSucc b n m ↔ ∃ y : Fin b, IsCommaCandidate b n y ∧
-      m = n + b * (n % b) + y.val ∧
-      ∀ y' : Fin b, y'.val < y.val → ¬ IsCommaCandidate b n y' := Iff.rfl
+/-- **The least candidate gives the comma successor.** The successor is obtained by adding
+`b * (n % b) + y` for the least element `y` of the set of candidate digits. -/
+public theorem is_comma_succ_iff_isLeast {b n m : ℕ} :
+    IsCommaSucc b n m ↔ ∃ y : Fin b, IsLeast {z | IsCommaCandidate b n z} y ∧
+      m = n + b * (n % b) + y.val := by
+  constructor
+  · rintro ⟨y, hy, hm, hmin⟩
+    exact ⟨y, ⟨hy, fun z hz => le_of_not_gt fun hlt => hmin z hlt hz⟩, hm⟩
+  · rintro ⟨y, ⟨hy, hmin⟩, hm⟩
+    exact ⟨y, hy, hm, fun z hlt hz => (hmin hz).not_gt hlt⟩
+
+private theorem comma_msd_two_of_pos {n : ℕ} (hn : 0 < n) : commaMsd 2 n = 1 := by
+  have hlo := Nat.pow_log_le_self 2 hn.ne'
+  have hhi := Nat.lt_pow_succ_log_self (b := 2) (by decide) n
+  exact comma_msd_eq_of_pow_bounds hlo hhi (by simpa only [Nat.one_mul] using hlo)
+    (by simpa only [Nat.pow_succ'] using hhi)
+
+/-- **The binary comma successor.** In base two the candidate digit is always `1`, so `m` is the
+comma successor of `n` exactly when `m = n + 2 * (n % 2) + 1`. -/
+public theorem is_comma_succ_two_iff {n m : ℕ} :
+    IsCommaSucc 2 n m ↔ m = n + 2 * (n % 2) + 1 := by
+  let y : Fin 2 := 1
+  have hc : IsCommaCandidate 2 n y := ⟨by change 0 < n + 2 * (n % 2) + 1; omega,
+    comma_msd_two_of_pos (by change 0 < n + 2 * (n % 2) + 1; omega)⟩
+  have isLeast : IsLeast {z | IsCommaCandidate 2 n z} y := by
+    refine ⟨hc, ?_⟩
+    intro z hz
+    change IsCommaCandidate 2 n z at hz
+    have hzval := hz.2
+    rw [comma_msd_two_of_pos hz.1] at hzval
+    change 1 ≤ z.val
+    omega
+  rw [is_comma_succ_iff_isLeast]
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    rw [hz.unique isLeast]
+    rfl
+  · exact fun h => ⟨y, isLeast, h⟩
 
 /-- **A successor rules out terminality.** A comma successor supplies a candidate digit,
 which a terminal value does not have. -/
 public theorem IsCommaSucc.not_terminal {b n m : ℕ} (h : IsCommaSucc b n m) :
     ¬ IsCommaTerminal b n := by
-  obtain ⟨y, hy, -, -⟩ := isCommaSucc_iff.mp h
-  exact fun hterm => hterm y hy
+  obtain ⟨y, hy, -⟩ := is_comma_succ_iff_isLeast.mp h
+  exact fun hterm => hterm y hy.1
 
 end
 
