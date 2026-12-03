@@ -9,6 +9,7 @@ The first condition of Definition 2.3 quantifies over all $(W, \mathit{St}) \in 
 ## Depends on
 
 - [Fiat–Shamir with aborts signatures](fiat-shamir-with-aborts-signatures.md)
+- [Correctness of a signature scheme](../../../security-games/generic-security-games/correct-4.md)
 
 ## Sources
 

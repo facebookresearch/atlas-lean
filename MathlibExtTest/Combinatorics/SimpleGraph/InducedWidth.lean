@@ -110,4 +110,158 @@ example : 3 ≤ inducedWidth (Equiv.refl (Fin 5)) forkGraph := by
 example : inducedWidth (Equiv.refl (Fin 0)) (⊥ : SimpleGraph (Fin 0)) = 0 := by
   simp [inducedWidth]
 
+/-! ### Chains: `pathGraph n` in its natural order -/
+
+-- The acceptance instances: a chain has induced width one.
+theorem inducedWidth_pathGraph_two : inducedWidth (Equiv.refl (Fin 2)) (pathGraph 2) = 1 :=
+ by
+  exact inducedWidth_pathGraph (by norm_num)
+
+theorem inducedWidth_pathGraph_seven : inducedWidth (Equiv.refl (Fin 7)) (pathGraph 7) = 1 :=
+ by
+  exact inducedWidth_pathGraph (by norm_num)
+
+-- Boundaries: no vertex and one vertex.
+theorem inducedWidth_pathGraph_zero : inducedWidth (Equiv.refl (Fin 0)) (pathGraph 0) = 0 :=
+ by
+  exact inducedWidth_pathGraph_of_le_one (by norm_num)
+
+theorem inducedWidth_pathGraph_one : inducedWidth (Equiv.refl (Fin 1)) (pathGraph 1) = 0 :=
+ by
+  exact inducedWidth_pathGraph_of_le_one (by norm_num)
+
+-- No fill edge joins two vertices of the chain that are not consecutive.
+theorem not_adj_inducedGraph_pathGraph_four :
+    ¬ (inducedGraph (Equiv.refl (Fin 4)) (pathGraph 4)).Adj 0 2 :=
+ by
+  rw [inducedGraph_pathGraph, pathGraph_adj]
+  decide
+
+-- An evaluation check that does not use `inducedWidth_pathGraph`: remove the fill pass with
+-- `inducedGraph_pathGraph`, then compute the maximum.
+theorem inducedWidth_pathGraph_four_eval :
+    inducedWidth (Equiv.refl (Fin 4)) (pathGraph 4) = 1 :=
+ by
+  unfold inducedWidth
+  rw [inducedGraph_pathGraph]
+  simp only [Equiv.refl_apply]
+  apply le_antisymm
+  · rw [Finset.sup_le_iff]
+    intro v _
+    fin_cases v <;> dsimp only <;> rw [Finset.card_le_one] <;>
+      intro a ha b hb <;> revert ha hb <;>
+      fin_cases a <;> fin_cases b <;> intro ha hb <;>
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+        pathGraph_adj] at ha hb <;>
+      revert ha hb <;> decide
+  · refine le_trans ?_ (Finset.le_sup (Finset.mem_univ (1 : Fin 4)))
+    rw [Finset.one_le_card]
+    refine ⟨0, ?_⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, pathGraph_adj]
+    decide
+
+private theorem iw_t_swap_adj (x y : Fin 3) :
+    (inducedGraph (Equiv.swap (1 : Fin 3) 2) (pathGraph 3)).Adj x y ↔ x ≠ y := by
+  have hfold : (List.finRange 3).reverse = [2, 1, 0] := by decide
+  fin_cases x <;> fin_cases y <;> unfold inducedGraph <;>
+    simp [hfold, List.foldl_cons, List.foldl_nil,
+      fillEarlierNeighbours_adj, pathGraph_adj] <;>
+    decide
+
+-- The ordering matters: with the middle vertex of the three-vertex chain last, its two
+-- neighbours become adjacent and the induced width is two.
+theorem inducedWidth_pathGraph_three_swap :
+    inducedWidth (Equiv.swap (1 : Fin 3) 2) (pathGraph 3) = 2 :=
+ by
+  unfold inducedWidth
+  simp only [iw_t_swap_adj]
+  apply le_antisymm
+  · rw [Finset.sup_le_iff]
+    intro v _
+    fin_cases v
+    · refine le_trans ?_ (by decide : (1 : ℕ) ≤ 2)
+      rw [Finset.card_le_one]
+      intro a ha b hb
+      revert ha hb
+      fin_cases a <;> fin_cases b <;> intro ha hb <;>
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha hb <;>
+        revert ha hb <;> decide
+    · refine le_trans (Finset.card_le_card ?_)
+        (show ({0, 2} : Finset (Fin 3)).card ≤ 2 from by decide)
+      intro u hu
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      revert hu
+      fin_cases u <;> intro hu <;>
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu <;>
+        revert hu <;> decide
+    · refine le_trans ?_ (by decide : (1 : ℕ) ≤ 2)
+      rw [Finset.card_le_one]
+      intro a ha b hb
+      revert ha hb
+      fin_cases a <;> fin_cases b <;> intro ha hb <;>
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha hb <;>
+        revert ha hb <;> decide
+  · refine le_trans ?_ (Finset.le_sup (Finset.mem_univ (1 : Fin 3)))
+    conv_lhs =>
+      rw [show (2 : ℕ) = ({0, 2} : Finset (Fin 3)).card from by decide]
+    apply Finset.card_le_card
+    intro u hu
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rcases hu with rfl | rfl <;> decide
+
+/-! ### The tree of Dechter's Fig. 6 -/
+
+-- Vertices A, ..., G are `0, ..., 6`: A has children B and C, B has children D and E, and C has
+-- children F and G. In the order A, ..., G every vertex follows its parent.
+private def figSixTree : SimpleGraph (Fin 7) where
+  Adj x y := (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ (y = 0 ∧ (x = 1 ∨ x = 2)) ∨
+    (x = 1 ∧ (y = 3 ∨ y = 4)) ∨ (y = 1 ∧ (x = 3 ∨ x = 4)) ∨
+    (x = 2 ∧ (y = 5 ∨ y = 6)) ∨ (y = 2 ∧ (x = 5 ∨ x = 6))
+  symm := ⟨by intro x y h; aesop⟩
+  loopless := ⟨by intro x h; fin_cases x <;> simp_all⟩
+
+private theorem iw_t_figSix_adj (x y : Fin 7) :
+    figSixTree.Adj x y ↔
+      (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ (y = 0 ∧ (x = 1 ∨ x = 2)) ∨
+      (x = 1 ∧ (y = 3 ∨ y = 4)) ∨ (y = 1 ∧ (x = 3 ∨ x = 4)) ∨
+      (x = 2 ∧ (y = 5 ∨ y = 6)) ∨ (y = 2 ∧ (x = 5 ∨ x = 6)) :=
+  Iff.rfl
+
+-- Every vertex has at most one earlier neighbour, its parent, so no edge is filled.
+theorem inducedGraph_figSixTree : inducedGraph (Equiv.refl (Fin 7)) figSixTree = figSixTree :=
+ by
+  apply inducedGraph_eq_self_of_isClique_earlierNeighbours
+  intro v
+  fin_cases v <;> apply IsClique.of_subsingleton <;> intro x hx y hy <;>
+    revert hx hy <;> fin_cases x <;> fin_cases y <;> intro hx hy <;>
+    simp only [Set.mem_ofPred_eq, Equiv.refl_apply, iw_t_figSix_adj] at hx hy <;>
+    revert hx hy <;> decide
+
+theorem inducedWidth_figSixTree : inducedWidth (Equiv.refl (Fin 7)) figSixTree = 1 :=
+ by
+  unfold inducedWidth
+  rw [inducedGraph_figSixTree]
+  simp only [Equiv.refl_apply]
+  apply le_antisymm
+  · rw [Finset.sup_le_iff]
+    intro v _
+    fin_cases v <;> dsimp only <;> rw [Finset.card_le_one] <;>
+      intro a ha b hb <;> revert ha hb <;>
+      fin_cases a <;> fin_cases b <;> intro ha hb <;>
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+        iw_t_figSix_adj] at ha hb <;>
+      revert ha hb <;> decide
+  · refine le_trans ?_ (Finset.le_sup (Finset.mem_univ (1 : Fin 7)))
+    rw [Finset.one_le_card]
+    refine ⟨0, ?_⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, iw_t_figSix_adj]
+    decide
+
+#print axioms fillEarlierNeighbours_eq_self_iff
+#print axioms inducedGraph_eq_self_of_isClique_earlierNeighbours
+#print axioms inducedGraph_pathGraph
+#print axioms inducedWidth_pathGraph
+#print axioms inducedWidth_pathGraph_of_le_one
+
 end MathlibExtTest.Combinatorics.SimpleGraph.InducedWidth

@@ -1,8 +1,8 @@
 # Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety
 
-This node is still to be broken down. It covers the first results on the Selmer and Shafarevich–Tate groups of an
+This node covers the first results on the Selmer and Shafarevich–Tate groups of an
 abelian variety over a number field, which the proof of the
-[nondegeneracy of the Cassels–Tate pairing](nondegeneracy-of-the-cassels-tate-pairing.md) uses, following Milne's
+[nondegeneracy of the Cassels–Tate pairing](proof-of-the-nondegeneracy-of-the-cassels-tate-pairing/nondegeneracy-of-the-cassels-tate-pairing.md) uses, following Milne's
 *Arithmetic Duality Theorems*, Chapter I, §6.
 
 Let $K$ be a number field, $\bar K$ an algebraic closure and $A$ an
@@ -45,7 +45,7 @@ $H^1(K', A) \to H^1(\hat K', A)$ to the completion is an isomorphism.
 
 ## Expansion
 
-A good expansion has pages for:
+This node is still to be broken down. A good expansion states and links:
 
 - the reduction lemma: if $A$ has good reduction outside $S$ and $m$ is a unit outside $S$, then $A[m]$ is unramified
   outside $S$ and $m \colon A(K_S) \to A(K_S)$ is onto, because $A$ extends to an abelian scheme over the ring of
@@ -69,7 +69,9 @@ A good expansion has pages for:
 - [Finiteness and cohomological dimension of Galois groups with restricted ramification](../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/finiteness-and-cohomological-dimension-of-g-s.md), for the finiteness of $H^1(G_S, A[m])$ when $S$ is finite (its item 2)
 - [Néron model of an abelian variety](../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the abelian scheme over the ring of $S$-integers extending $A$ and for the reduction of $A$ at the places outside $S$
 - [Isogenies of abelian schemes](../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ as a finite étale surjection over the ring of $S$-integers (its item 2)
-- [Cohomology of profinite groups](../../../RepresentationTheory/group-cohomology/cohomology-of-profinite-groups.md), for inflation, restriction and the inflation–restriction sequence, and for the cohomology of $\hat{\mathbb{Z}}$
+- [Inflation, restriction and conjugation](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for inflation and restriction
+- [The five term exact sequence](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for the inflation–restriction sequence
+- [Cohomology of torsion-free procyclic groups](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $\hat{\mathbb{Z}}$
 
 ## Sources
 

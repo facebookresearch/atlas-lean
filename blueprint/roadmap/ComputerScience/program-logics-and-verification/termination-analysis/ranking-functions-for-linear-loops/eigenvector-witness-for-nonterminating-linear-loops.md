@@ -8,7 +8,7 @@ over $x \in \mathbb{R}^N$, where $Bx > 0$ means that every component is positive
 
 ## Informally uses
 
-- [Brouwer's fixed-point theorem for the standard simplex](../../../../Topology/algebraic-topology/brouwer-fixed-point-theorem/exists-fixed-point.md)
+- [Brouwer's fixed-point theorem for the standard simplex](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point.md)
 
 ## Sources
 
