@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HarmonicExtensionNatCast.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3703736698e8d06b27ea264eb3bbd71a5414c2e28391085d86e4796c867cdc52", "rationale": "Move the definition `harmonicExtension` unchanged and prove `harmonicExtension_natCast` from WantedExt/NumberTheory/RobinKanekoLagariasWanted.lean, preserving both docstrings and the theorem statement. Also: Expose the defining integral as a public equality for the real harmonic extension bounds."}
+  ]
+}
