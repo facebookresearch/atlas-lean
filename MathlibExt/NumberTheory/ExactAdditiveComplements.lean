@@ -1022,17 +1022,14 @@ def exactComplementsExcessDiverges : Prop :=
     Filter.Tendsto (fun x : ℕ => (countingFunction A x * countingFunction B x : ℝ) - x)
       Filter.atTop Filter.atTop
 
-/--
-Resolved true: Sárközy and Szemerédi proved that additive complements with `lim sup A(x) B(x) / x ≤
-1`, in particular exact ones, have `A(x) B(x) - x → ∞` (as quoted by Fang and Chen);
-erdosproblems.com/785 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#785, https://www.erdosproblems.com/785 (status PROVED (LEAN)); resolution: A. Sárközy and E.
-Szemerédi, On a problem in additive number theory, Acta Math. Hungar. (1994), 237-245; J.-H. Fang
-and Y.-G. Chen, On additive complements, Proc. Amer. Math. Soc. 138 (2010), 1923-1927, Fang-Chen
-abstract: for additive complements A, B (infinite sequences of non-negative integers whose sumset
-contains all large integers), Sárközy and Szemerédi proved that lim sup A(x)B(x)/x ≤ 1 implies
-A(x)B(x) - x → +∞; erdosproblems.com/785: the answer is yes, proved by Sárközy and Szemerédi,
-https://doi.org/10.1090/S0002-9939-10-10205-6.
+/-- **Divergence of the excess for exact additive complements.** Let `A` and `B` be infinite
+sets of positive integers such that every sufficiently large natural number is `a + b` for
+some `a ∈ A` and `b ∈ B`. Write `A(x) = |A ∩ [1, x]|` and `B(x) = |B ∩ [1, x]|`. If
+`A(x) B(x) / x → 1`, then `A(x) B(x) - x → +∞` as `x → ∞` through the natural numbers.
+
+See A. Sárközy and E. Szemerédi, *On a problem in additive number theory*,
+Acta Math. Hungar. 64 (1994), 237–245, and J.-H. Fang and Y.-G. Chen,
+[*On additive complements*](https://doi.org/10.1090/S0002-9939-10-10205-6).
 -/
 public theorem exactComplementsExcessDiverges_holds : exactComplementsExcessDiverges := by
   intro A B hA hB hA0 hB0 hcover hprod
