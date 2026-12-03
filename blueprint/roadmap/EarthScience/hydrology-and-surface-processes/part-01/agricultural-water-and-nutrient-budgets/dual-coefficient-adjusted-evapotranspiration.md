@@ -13,7 +13,7 @@ Its units are mm/day. The coefficients and reference rate describe the same time
 
 ## Reference, standard and actual quantities
 
-[Reference ET](reference-evapotranspiration.md) describes the standardized hypothetical grass surface. [Standard-crop ET](standard-crop-evapotranspiration.md) describes a non-stressed crop under its specified reference conditions. Neither may simply replace an observed actual-ET loss in a water budget.
+[Reference ET](reference-evapotranspiration.md) describes the standardized hypothetical grass surface. [Standard-crop ET](standard-crop-evapotranspiration.md) describes a non-stressed crop under standard conditions. Neither may simply replace an observed actual-ET loss in a water budget.
 
 The dual model's output estimates actual crop ET under the model assumptions. Actual ET can instead be supplied by observation or another justified estimator. Equating an observation with this prediction is an additional modeling claim. Soil-water stress is only one cause of non-standard crop conditions.
 

@@ -11,7 +11,7 @@
 - [Genetic relationship matrix](../../../greml-and-haseman-elston-estimation-of-snp-herit/grm.md): the GRM built from the selected background SNPs
 - [Variance components of the linear mixed model](../../bolt-lmm-mixed-model-association/model.md): the mixed model with a random effect of covariance proportional to the GRM
 - [REML projection matrix](../../../greml-and-haseman-elston-estimation-of-snp-herit/reml-proj.md): restricted maximum likelihood on error contrasts orthogonal to the fixed effects
-- [Population genomic-control factor of the LD-score model](../../../association-tests/genomic-control/lambda-gc.md): the genomic-control inflation factor reported
+- [Genomic control inflation factor](../../../association-tests/two-stage-genome-wide-association-designs/genome-wide-scans-meta-analysis-and-multiple-testing/genome-wide-association-meta-analysis/genomic-control-inflation-factor.md): the genomic-control inflation factor reported
 
 ## Expansion
 

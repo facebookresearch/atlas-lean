@@ -30,8 +30,9 @@ under the curve is finite the ISF area equals it (`isf_auc_eq_plasma_auc`).
 The equation is asked for only outside a countable set of times, at which the plasma profile may
 jump, as at the times of intravenous bolus doses; the ISF concentration is asked to be continuous.
 A two-sided derivative at every time would rule such jumps out: $C_P$ would then be a derivative on
-$(0, \infty)$, and a derivative has no jumps. The convolution formula comes from the fundamental
-theorem of calculus for a function differentiable outside a countable set
+$(0, \infty)$, and a derivative has no jumps. The convolution formula
+(`MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment.eq_effectConc_of_ode`) comes
+from the fundamental theorem of calculus for a function differentiable outside a countable set
 (`MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le`), applied to $e^{k_D t} C_{ISF}(t)$;
 it needs only the integrability of $C_P$. The equality of the areas is Mathlib's
 `MeasureTheory.integral_posConvolution` (Fubini's theorem for a forward convolution) with the kernel
@@ -48,45 +49,12 @@ $k_D e^{-k_D t}$, whose integral over $(0, \infty)$ is $1$.
 public section
 
 open Real Set MeasureTheory
-open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment (effectConc effectConc_nonneg)
+open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment
+  (effectConc effectConc_nonneg eq_effectConc_of_ode)
 
 namespace Domains.Biology.Biophysics.InterstitialFluid
 
 variable {kD : ℝ} {CP CISF : ℝ → ℝ} {S : Set ℝ}
-
-/- Variation of constants: from a drug-free start, the solution is the effect-compartment
-concentration, by the fundamental theorem of calculus for `exp (kD * t) * CISF t`, which is
-differentiable outside the countable set `S`. -/
-private theorem eq_effectConc_of_ode (hCP : ∀ T, 0 ≤ T → IntervalIntegrable CP volume 0 T)
-    (hcont : ContinuousOn CISF (Ici 0)) (h0 : CISF 0 = 0) (hS : S.Countable)
-    (hode : ∀ t, 0 < t → t ∉ S → HasDerivAt CISF (kD * (CP t - CISF t)) t) {T : ℝ}
-    (hT : 0 ≤ T) :
-    CISF T = effectConc kD 0 CP T := by
-  have hC : ContinuousOn CISF (Icc 0 T) := hcont.mono Icc_subset_Ici_self
-  have hu : ∀ s ∈ Ioo 0 T \ S, HasDerivAt (fun y => exp (kD * y) * CISF y)
-      (exp (kD * s) * (kD * CP s)) s := by
-    intro s hs
-    have he : HasDerivAt (fun y => exp (kD * y)) (exp (kD * s) * kD) s := by
-      simpa using ((hasDerivAt_id s).const_mul kD).exp
-    exact (he.mul (hode s hs.1.1 hs.2)).congr_deriv (by ring)
-  have hcu : ContinuousOn (fun y => exp (kD * y) * CISF y) (Icc 0 T) :=
-    (Continuous.continuousOn (by fun_prop)).mul hC
-  have hiu : IntervalIntegrable (fun s => exp (kD * s) * (kD * CP s)) volume 0 T :=
-    ((hCP T hT).const_mul kD).continuousOn_mul (Continuous.continuousOn (by fun_prop))
-  have hftc := integral_eq_of_hasDerivAt_off_countable_of_le _ _ hT hS hcu hu hiu
-  rw [h0, mul_zero, sub_zero] at hftc
-  have hfactor : ∫ s in 0..T, exp (-kD * (T - s)) * (kD * CP s) =
-      exp (-kD * T) * ∫ s in 0..T, exp (kD * s) * (kD * CP s) := by
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun s _ => ?_
-    have hexp : exp (-kD * (T - s)) = exp (-kD * T) * exp (kD * s) := by
-      rw [← exp_add]
-      ring_nf
-    rw [hexp]
-    ring
-  unfold effectConc MathlibExt.Biology.Dynamics.FeedForwardLoop.relaxation
-  rw [zero_mul, zero_add, hfactor, hftc, ← mul_assoc, ← exp_add]
-  simp
 
 /- Integrating the equation from `0` to `T`: the exposure up to `T` in the interstitial fluid is
 the plasma exposure minus `CISF T / kD`. -/
