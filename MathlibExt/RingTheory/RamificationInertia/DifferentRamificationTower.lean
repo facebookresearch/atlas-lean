@@ -95,37 +95,6 @@ private theorem isSeparable_fractionRing {A K L B : Type*} [CommRing A] [Field K
     ← IsScalarTower.algebraMap_apply A (FractionRing A) (FractionRing B),
     ← IsScalarTower.algebraMap_apply A B (FractionRing B)]
 
--- `1 - |G^v|⁻¹` is integrable on `(-1, ∞)`.
-private theorem integrableOn_one_sub_inv_card_upperRamificationGroup {B : Type*} [CommRing B]
-    [IsDomain B] [IsDiscreteValuationRing B] (G : Type*) [Group G] [Finite G]
-    [MulSemiringAction G B] [FaithfulSMul G B] :
-    IntegrableOn (fun v : ℝ =>
-      1 - (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) : ℝ)⁻¹)
-      (Set.Ioi (-1)) := by
-  set f : ℝ → ℝ := fun v =>
-    1 - (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) : ℝ)⁻¹ with hf
-  have hanti : Antitone f := fun v w hvw => by
-    have hle := Subgroup.card_le_of_le
-      (Ideal.upperRamificationGroup_antitone G (maximalIdeal B) hvw)
-    have hpos : (0 : ℝ) < Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) w) :=
-      Nat.cast_pos.mpr Nat.card_pos
-    have := inv_anti₀ hpos (by exact_mod_cast hle :
-      (Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) w) : ℝ) ≤
-        Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v))
-    simp only [hf]
-    linarith
-  obtain ⟨v₀, hv₀⟩ := Ideal.exists_upperRamificationGroup_eq_bot (B := B) G
-  have hint : IntegrableOn f (Set.Ioc (-1) (max v₀ (-1))) :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le (le_max_right _ _)).mp hanti.intervalIntegrable
-  refine hint.of_forall_sdiff_eq_zero measurableSet_Ioi
-    fun v hv => ?_
-  have hv' : max v₀ (-1) < v := by
-    rcases hv with ⟨h1, h2⟩
-    simp only [Set.mem_Ioc, not_and, not_le] at h2
-    exact h2 h1
-  simp only [hf, hv₀ v (le_of_lt (lt_of_le_of_lt (le_max_left _ _) hv')), Subgroup.card_bot,
-    Nat.cast_one, inv_one, sub_self]
-
 -- The ramification index of an extension of discrete valuation rings is nonzero.
 private theorem ramificationIdx_ne_zero_of_isLocalHom {C B : Type*} [CommRing C] [IsDomain C]
     [IsDiscreteValuationRing C] [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
@@ -152,16 +121,15 @@ variable {A C B : Type*} (K M L : Type*) [CommRing A] [CommRing C] [CommRing B] 
   [Algebra A L] [Algebra C M] [Algebra B L] [Algebra K M] [Algebra K L]
   [IsScalarTower A C B] [IsScalarTower A K M] [IsScalarTower A C M] [IsScalarTower A K L]
   [IsScalarTower A B L] [IsDomain A] [IsDiscreteValuationRing A] [IsFractionRing A K]
-  [IsIntegrallyClosed A]
   [FiniteDimensional K M] [Algebra.IsSeparable K M] [IsIntegralClosure C A M]
   [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsIntegralClosure B A L]
   [IsDomain C] [IsDiscreteValuationRing C] [Module.IsTorsionFree A C]
-  [IsLocalHom (algebraMap A C)] [Module.Finite A C] [Module.Flat A C]
+  [IsLocalHom (algebraMap A C)] [Module.Finite A C]
   [Algebra.HasSeparableResidueFieldsAt A C (maximalIdeal A)]
   [IsDomain B] [IsDiscreteValuationRing B] [Module.IsTorsionFree A B]
-  [IsLocalHom (algebraMap A B)] [Module.Finite A B] [Module.Flat A B]
+  [IsLocalHom (algebraMap A B)] [Module.Finite A B]
   [Algebra.HasSeparableResidueFieldsAt A B (maximalIdeal A)]
-  [Module.IsTorsionFree C B] [IsLocalHom (algebraMap C B)] [Module.Finite C B] [Module.Flat C B]
+  [Module.IsTorsionFree C B] [IsLocalHom (algebraMap C B)] [Module.Finite C B]
   (G Q : Type*) [Group G] [Finite G] [MulSemiringAction G B] [IsGaloisGroup G A B]
   [Group Q] [Finite Q] [MulSemiringAction Q C] [IsGaloisGroup Q A C]
 
