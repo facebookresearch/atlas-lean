@@ -19,12 +19,29 @@ Let `κ` be a Markov kernel on a nonempty standard Borel space `S` and `μ` a pr
 on `S`. Under the canonical Markov chain measure `markovChainMeasure κ μ` on the path space
 `ℕ → S`, the coordinate process `Xₙ(ω) = ωₙ` is a Markov chain with transition kernel `κ` with
 respect to its natural filtration `Filtration.piLE`, in the sense of `IsMarkovChain`; its initial
-law is `μ` (`markovChainMeasure_initial_distribution`). So every result stated for a process
-satisfying `IsMarkovChain` applies to this canonical construction.
+law is `μ` (`markovChainMeasure_initial_distribution`), and when `μ` is the point mass at `x`,
+`X₀ = x` almost surely. So every result stated for a process satisfying `IsMarkovChain` applies
+to this canonical construction.
+
+For a finite initial measure, `MathlibExt.Probability.MarkovPropertyChain.markov_property_full`
+gives a stronger Markov property of the same measure (`MarkovChainPathMeasure S μ κ` is
+`markovChainMeasure κ μ`): it conditions bounded measurable functionals of the shifted path on
+the filtration `pathFiltration`. `IsMarkovChain` is the one-step form that the Chapman–Kolmogorov
+results (`IsMarkovChain.map_eq_bind_pow`) take as their hypothesis.
 
 ## Main results
 
-* `isMarkovChain_markovChainMeasure`: the statement above.
+* `isMarkovChain_markovChainMeasure`: the coordinate process is a Markov chain with transition
+  kernel `κ` for `Filtration.piLE`.
+* `ae_eval_zero_markovChainMeasure_dirac`: started from the point mass at `x`, it is at `x` at
+  time `0` almost surely.
+
+## References
+
+* R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press (2019),
+  §5.2, Theorem 5.2.1.
+* S. Sheffield, 18.175 Theory of Probability, MIT OpenCourseWare (Spring 2014), Lecture 30,
+  slide 19, and Lecture 31, slide 12.
 -/
 
 @[expose] public section
@@ -44,8 +61,14 @@ adapted to `(ℱₙ)` and, for every `n ∈ ℕ` and every measurable `B ⊆ S`,
 `P_μ(X_{n+1} ∈ B | ℱₙ) = κ(Xₙ, B)` `P_μ`-almost surely: `(Xₙ)` satisfies `IsMarkovChain` with
 transition kernel `κ`.
 
-Source: original to this formalization; it combines the conditional distributions of the
-canonical measure (`markovChainMeasure_condDistrib`, from Mathlib's
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed., Cambridge University Press
+(2019), §5.2, Theorem 5.2.1, and S. Sheffield, 18.175 Theory of Probability, MIT OpenCourseWare
+(Spring 2014), Lecture 30, slide 19, and Lecture 31, slide 12: the coordinate process under the
+canonical measure `P_μ` is a Markov chain with transition probability `κ` for
+`ℱₙ = σ(X₀, …, Xₙ)`. Both build `P_μ` with Kolmogorov's extension theorem (Durrett on a nice
+space); `markovChainMeasure` is Mathlib's Ionescu–Tulcea trajectory measure. The proof, which
+follows `FiniteMarkovChain.isFiniteMarkovChain_markovChainMeasure`, combines the conditional
+distributions of the canonical measure (`markovChainMeasure_condDistrib`, from Mathlib's
 `Kernel.condDistrib_trajMeasure`) with Mathlib's `condExp_ae_eq_integral_condDistrib`. -/
 theorem isMarkovChain_markovChainMeasure (κ : Kernel S S) [IsMarkovKernel κ] (μ : Measure S)
     [IsProbabilityMeasure μ] [StandardBorelSpace S] [Nonempty S] :
@@ -77,5 +100,21 @@ theorem isMarkovChain_markovChainMeasure (κ : Kernel S S) [IsMarkovKernel κ] (
     refine heω.trans ?_
     simp only [markovLiftKernel, Kernel.comap_apply, Preorder.frestrictLe_apply, f]
     rw [integral_indicator_const _ hB, smul_eq_mul, mul_one, measureReal_def]
+
+/-- **The canonical Markov chain started at a point is there at time zero.** Let `S` be a
+measurable space with measurable singletons, `κ` a Markov kernel from `S` to `S` and `x ∈ S`.
+Under the canonical Markov chain measure `markovChainMeasure κ (Measure.dirac x)` on the path
+space `S^ℕ`, the initial coordinate `ω₀` equals `x` almost surely.
+
+Source: original to this formalization, read off the initial distribution
+(`markovChainMeasure_initial_distribution`); it extends the finite-state
+`FiniteMarkovChain.ae_eval_zero_markovChainMeasure` to every Markov kernel. -/
+theorem ae_eval_zero_markovChainMeasure_dirac [MeasurableSingletonClass S] (κ : Kernel S S)
+    [IsMarkovKernel κ] (x : S) :
+    ∀ᵐ ω ∂markovChainMeasure κ (Measure.dirac x), ω 0 = x := by
+  have h : ∀ᵐ y ∂(markovChainMeasure κ (Measure.dirac x)).map (fun ω ↦ ω 0), y = x := by
+    rw [markovChainMeasure_initial_distribution]
+    exact (ae_dirac_iff (measurableSet_singleton x)).mpr rfl
+  exact ae_of_ae_map (measurable_pi_apply 0).aemeasurable h
 
 end MathlibExt.Probability.MarkovChainConstruction

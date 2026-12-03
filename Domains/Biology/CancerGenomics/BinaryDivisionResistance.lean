@@ -20,9 +20,9 @@ A tumour starts from one drug-sensitive cell (type `0`) at generation `0`, and i
 every cell divides into two daughters. A type-`0` cell produces, with probability `α_(0,q)`,
 exactly one daughter of resistant type `q ∈ {1, …, m}` and one type-`0` daughter, and with
 probability `α_(0,0) = 1 - ∑_{q ≥ 1} α_(0,q)` two type-`0` daughters. Resistant cells never
-revert and divide into two daughters of their own type. As in the source, the model describes
-the vector `π(t) ∈ ℕ^{m+1}` of type counts at generation `t` as a Markov chain on `ℕ^{m+1}`,
-started from `π(0) = e₀`, with one-generation transition law
+revert and divide into two daughters of their own type. Here the vector `π(t) ∈ ℕ^{m+1}` of type
+counts at generation `t` is modelled as a Markov chain on `ℕ^{m+1}`, started from `π(0) = e₀`,
+whose one-generation transition law is, as in the source,
 
 `π(t + 1) ∼ Mult(π₀(t), α_(0)) + 2 π(t) - e₀ ∘ π(t)`,
 
@@ -44,7 +44,14 @@ for `q ≥ 1` (`expected_counts`).
   from the multinomial law `ProbabilityTheory.multinomial`.
 * `expected_counts`: for every Markov chain with this kernel that starts from one type-`0` cell
   almost surely, the coordinates of `π(t)` are integrable and their expectations are as above.
-* `lintegral_pow_succ`, `integral_succ`: the linear recursion behind it,
+
+## Supporting results
+
+* `transitionKernel_apply_update`, `lintegral_transitionKernel`: the one-generation masses and
+  means of the kernel.
+* `lintegral_pow_apply_zero`, `lintegral_pow_succ_apply_of_ne`: the two expectation formulas for
+  the `t`-step laws from `e₀`.
+* `lintegral_pow_succ`, `integral_succ`: the linear recursion behind `expected_counts`,
   `E π₀(t + 1) = (1 + α_(0,0)) E π₀(t)` and `E π_q(t + 1) = 2 E π_q(t) + α_(0,q) E π₀(t)` for
   `q ≥ 1`, first for the `t`-step laws `(transitionKernel α hα₀ hα₁ ^ t) x` from any start `x`,
   then for the chain.
@@ -56,8 +63,10 @@ for `q ≥ 1` (`expected_counts`).
 
 The chain is any process `π` that satisfies `IsMarkovChain` with `transitionKernel α hα₀ hα₁`,
 for some filtration, under a probability measure, with `π 0 = e₀` almost surely. The canonical
-chain on path space (`MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure`) is one,
-by `MathlibExt.Probability.MarkovChainConstruction.isMarkovChain_markovChainMeasure`. By the
+chain on path space started at `e₀`
+(`MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure`) is one, by
+`MathlibExt.Probability.MarkovChainConstruction.isMarkovChain_markovChainMeasure` and
+`MathlibExt.Probability.MarkovChainConstruction.ae_eval_zero_markovChainMeasure_dirac`. By the
 Chapman–Kolmogorov equation `IsMarkovChain.map_eq_bind_pow`, the law of `π t` is the `t`-step
 law `(transitionKernel α hα₀ hα₁ ^ t) e₀`, and the expectations follow from the multinomial mean
 `ProbabilityTheory.sum_mul_multinomialReal`. The multinomial law `Mult(n, α)` is the law of the
@@ -323,9 +332,15 @@ cell: `π(0) = e₀` almost surely. Then for every `t ∈ ℕ`, every coordinate
 `E π_q(t + 1) = ∑_{k=0}^{t} 2^k α_(0,q) (1 + α_(0,0))^{t-k}` for every `q ≥ 1`.
 
 Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, "Combination Chemotherapy
-Optimization with Discrete Dosing", arXiv:2111.02000 (2021), e-companion, Appendix C,
-Proposition 1 (the two expectation formulas, for `t ∈ ℤ₊`). The integrability of the coordinates
-is original to this formalization. -/
+Optimization with Discrete Dosing", arXiv:2111.02000 (2021), e-companion, Appendix C: the model
+(one non-resistant cell at generation zero; every cell has two daughters; with probability
+`α_(0,q)` exactly one daughter of a non-resistant cell has resistant type `q`, and resistant cells
+have two daughters of their own type; stated there for its resistant types `q ∈ {1, 2, 3}`), the
+one-generation law `π(t + 1) ∼ MD(π₀(t), α_(0)) + 2 π(t) - e₀ ∘ π(t)` stated before
+Proposition 1, and Proposition 1 (the two expectation formulas, for `t ∈ ℤ₊`); the law and the
+proposition are stated there for its set `Q` of cell types. Reading the model as a Markov chain in
+the sense of `IsMarkovChain`, for some filtration, and the integrability of the coordinates are
+original to this formalization. -/
 theorem expected_counts (hα₀ : ∀ q, 0 ≤ α q) (hα₁ : ∑ q, α q = 1)
     (hπ : IsMarkovChain π ℱ (transitionKernel α hα₀ hα₁) P)
     (hπ₀ : ∀ᵐ ω ∂P, π 0 ω = Pi.single 0 1) (t : ℕ) :
