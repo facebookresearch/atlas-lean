@@ -408,9 +408,14 @@ theorem initial_le_infected (h : IsSolution N I₀ β r d S I R D) (hβ : Contin
     div_nonneg (mul_nonneg (mul_nonneg (hβ0 s hs.1) (hS s hs.1))
       (h.infected_pos hβ hβ0 hS hs.1).le) h.population_pos.le
 
--- **Positivity of solutions** (Ghosh, Volpert and Banerjee 2022, Section 2.2). For a
--- transmission rate `β ≥ 0` continuous on `[0, ∞)`, `I₀ ≤ N` and every `t ≥ 0`:
--- `S(t) ≥ 0`, `I(t) > 0`, `R(t) ≥ 0` and `D(t) ≥ 0`.
+/-- **Positivity in the SIRD model with time-distributed recovery and death rates** (Ghosh,
+Volpert and Banerjee 2022). Let `(S, I, R, D)` solve the model in a population of size `N` with
+`I₀` initial cases (`IsSolution N I₀ β r d S I R D`), for a transmission rate `β` that is
+nonnegative and continuous on `[0, ∞)`, and let `I₀ ≤ N`. Then, at every time `t ≥ 0`,
+`S(t) ≥ 0`, `I(t) > 0`, `R(t) ≥ 0` and `D(t) ≥ 0`.
+
+Source: S. Ghosh, V. Volpert, M. Banerjee, *An epidemic model with time-distributed recovery and
+death rates*, Bull. Math. Biol. 84 (2022), 78, Section 2.2. -/
 theorem positivity (h : IsSolution N I₀ β r d S I R D) (hβ : ContinuousOn β (Ici 0))
     (hβ0 : ∀ t, 0 ≤ t → 0 ≤ β t) (hI₀N : I₀ ≤ N) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ S t ∧ 0 < I t ∧ 0 ≤ R t ∧ 0 ≤ D t := by
@@ -439,10 +444,17 @@ theorem positivity (h : IsSolution N I₀ β r d S I R D) (hβ : ContinuousOn β
     hmono r R h.recovery_nonneg h.recovered_zero h.continuousOn_recovered h.hasDerivAt_recovered,
     hmono d D h.death_nonneg h.dead_zero h.continuousOn_dead h.hasDerivAt_dead⟩
 
--- **Reduction for a fixed disease duration** (Ghosh, Volpert and Banerjee 2022, Section 2.3,
--- (5)–(6)). If `r = r₀` and `d = d₀` on `[0, τ)` and `r = d = 0` on `[τ, ∞)`, with `τ > 0`, then
--- for every `t ≥ τ`: `I'(t) = J(t) - (r₀ + d₀) ∫_{t-τ}^t J`, `R'(t) = r₀ ∫_{t-τ}^t J` and
--- `D'(t) = d₀ ∫_{t-τ}^t J`. The normalization `(r₀ + d₀) τ = 1` is not needed.
+-- The normalization `(r₀ + d₀) τ = 1`, under which every cohort has left by `τ`, is not needed.
+/-- **SIRD model with time-distributed recovery and death rates for a fixed disease duration**
+(Ghosh, Volpert and Banerjee 2022). Let `(S, I, R, D)` solve the model in a population of size `N`
+with `I₀` initial cases (`IsSolution N I₀ β r d S I R D`), for recovery and death rates that are
+constant up to a disease duration `τ > 0` and vanish from then on: `r(s) = r₀` and `d(s) = d₀` for
+`0 ≤ s < τ`, and `r(s) = d(s) = 0` for `s ≥ τ`. Then, at every time `t ≥ τ`, with the incidence
+`J = β S I / N`, `I'(t) = J(t) - (r₀ + d₀) ∫_{t-τ}^t J`, `R'(t) = r₀ ∫_{t-τ}^t J` and
+`D'(t) = d₀ ∫_{t-τ}^t J`: recoveries and deaths come from the incidence of the last `τ` time units.
+
+Source: S. Ghosh, V. Volpert, M. Banerjee, *An epidemic model with time-distributed recovery and
+death rates*, Bull. Math. Biol. 84 (2022), 78, Section 2.3, (5)–(6). -/
 theorem hasDerivAt_of_stepKernel (h : IsSolution N I₀ β r d S I R D) {r₀ d₀ τ : ℝ}
     (hτ : 0 < τ) (hr : ∀ s, 0 ≤ s → s < τ → r s = r₀) (hr' : ∀ s, τ ≤ s → r s = 0)
     (hd : ∀ s, 0 ≤ s → s < τ → d s = d₀) (hd' : ∀ s, τ ≤ s → d s = 0) {t : ℝ} (ht : τ ≤ t) :
@@ -467,10 +479,17 @@ theorem hasDerivAt_of_stepKernel (h : IsSolution N I₀ β r d S I R D) {r₀ d�
   · simpa only [hR] using h.hasDerivAt_recovered t ht0
   · simpa only [hD] using h.hasDerivAt_dead t ht0
 
--- **Transmission rate from incidence and prevalence** (Ghosh, Volpert and Banerjee 2022,
--- Section 6, Theorem 1, (12), with `S(0)` in place of `N` in the denominator). For `β` continuous
--- on `[0, ∞)`, `t ≥ 0`, `I(t) ≠ 0` and `S(t) ≠ 0`:
--- `β(t) = N J(t) / (I(t) (S(0) - ∫₀ᵗ J))`.
+/-- **Transmission rate in the SIRD model with time-distributed recovery and death rates** (Ghosh,
+Volpert and Banerjee 2022). Let `(S, I, R, D)` solve the model in a population of size `N` with
+`I₀` initial cases (`IsSolution N I₀ β r d S I R D`), for a transmission rate `β` continuous on
+`[0, ∞)`, and let `t ≥ 0` with `I(t) ≠ 0` and `S(t) ≠ 0`. Then, with the incidence
+`J = β S I / N`, `β(t) = N J(t) / (I(t) (S(0) - ∫₀ᵗ J))`: the transmission rate is determined by
+the incidence, the prevalence, the cumulative incidence and `S(0)`, whatever the kernels `r` and
+`d`.
+
+Source: S. Ghosh, V. Volpert, M. Banerjee, *An epidemic model with time-distributed recovery and
+death rates*, Bull. Math. Biol. 84 (2022), 78, Section 6, Theorem 1, (12), which takes `S(0) = N`
+and so has `N - ∫₀ᵗ J` in the denominator. -/
 theorem transmissionRate_eq (h : IsSolution N I₀ β r d S I R D) (hβ : ContinuousOn β (Ici 0))
     {t : ℝ} (ht : 0 ≤ t) (hI : I t ≠ 0) (hS : S t ≠ 0) :
     β t = N * (β t * S t * I t / N) / (I t * (S 0 - ∫ η in 0..t, β η * S η * I η / N)) := by
