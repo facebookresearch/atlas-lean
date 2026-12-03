@@ -14,7 +14,7 @@ The sweep below, written $Q$, is the source's $B_n=\Pi_d\cdots\Pi_1$, the produc
 
 For $n=2^d$, relabel the underlying points by the $d$-cube via a bijection. At coordinate $i$, average the action uniformly over permutations preserving the fibers of all other coordinates. Compose these averages in chronological order, earliest operator acting first, to obtain $Q$. The weighted moment at natural $r$ is $\dim(V_\lambda)\operatorname{Re}\operatorname{tr}((Q^*Q)^r)$, with extended real log $-\infty$ at zero. The weighted moment uses the inner product of $\ell^2(S_n;\mathbb C)$ restricted to $V_\lambda$.
 
-The source is an unrefereed preprint; a Lean formalization states these definitions (cited at 3344da59991ed94f9ba711217b29c1d760badfa6, in the openai/math repository).
+The source is an unrefereed preprint.
 
 ## Sources
 
