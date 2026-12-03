@@ -188,10 +188,10 @@ noncomputable def seqCost (f : CostFunction) : Profile n → List (Event n) → 
 
 /-- **Transformation distance.** The $f$-distance from a copy-number profile $u$ to a profile $v$
 of the same dimension is the least cost of a sequence of events transforming $u$ into $v$,
-$d_f(u, v) = \inf \{\mathrm{cost}_f(u, E) : u\langle E\rangle = v\}$. When no sequence
-transforms $u$ into $v$ (the source leaves $d_f(u, v)$ undefined then) the infimum is
-$\infty$; otherwise it is attained by an optimal sequence (`exists_seqCost_eq_distance`). The
-distance need not be symmetric.
+$d_f(u, v) = \inf \{\mathrm{cost}_f(u, E) : u\langle E\rangle = v\}$, the infimum taken in
+$\mathbb{N} \cup \{\infty\}$. When no sequence transforms $u$ into $v$, the infimum is over the
+empty set and $d_f(u, v) = \infty$ by convention; the source leaves $d_f(u, v)$ undefined in that
+case.
 
 Source: G. Cordonnier and M. Lafond, "Comparing copy-number profiles under multi-copy
 amplifications and deletions", BMC Genomics 21 (Suppl 2) (2020), 198, section "Minimum cost
@@ -229,9 +229,9 @@ transformations", https://doi.org/10.1186/s12864-020-6611-3 (open access: PMC716
 def mdc : CostFunction :=
   fun x => if x.2 = 1 ∨ x.2 = -1 then 1 else ⊤
 
-/-- **The doubling cost function.** The cost function $\mathrm{dbl}$ allows a copy number at most to
-double in one event: $\mathrm{dbl}(c, \delta) = 1$ when $c + \delta \le 2c$, and
-$\mathrm{dbl}(c, \delta) = \infty$ otherwise. Every deletion is allowed.
+/-- **The doubling cost function.** The cost function $\mathrm{dbl}$ is given by
+$\mathrm{dbl}(c, \delta) = 1$ when $c + \delta \le 2c$, the inequality read in $\mathbb{Z}$, and
+$\mathrm{dbl}(c, \delta) = \infty$ otherwise.
 
 Source: G. Cordonnier and M. Lafond, "Comparing copy-number profiles under multi-copy
 amplifications and deletions", BMC Genomics 21 (Suppl 2) (2020), 198, section "Minimum cost
@@ -248,9 +248,9 @@ transformations", https://doi.org/10.1186/s12864-020-6611-3 (open access: PMC716
 def any : CostFunction :=
   fun _ => 1
 
-/-- **The deletions-only cost function.** The cost function that allows only deletions, each at
-cost $1$: its value at $(c, \delta)$ is $1$ when $\delta < 0$ and $\infty$ otherwise. It is
-unit-cost and deletion-permissive.
+/-- **The deletions-only cost function.** The deletions-only cost function takes the value $1$ at
+$(c, \delta)$ when $\delta < 0$ and the value $\infty$ when $\delta \ge 0$, for every copy
+number $c$.
 
 Source: G. Cordonnier and M. Lafond, "Comparing copy-number profiles under multi-copy
 amplifications and deletions", BMC Genomics 21 (Suppl 2) (2020), 198, section "Strong
