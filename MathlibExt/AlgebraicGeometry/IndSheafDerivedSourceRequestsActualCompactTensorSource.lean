@@ -67,12 +67,12 @@ public theorem actual_compact_tensor_source (k : Type) [Field k] (X : TopCat.{0}
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)] : CompactTensorSource k X := by
   refine ⟨fun F G ↦ (isCompactSupported_iff k X _).2 ?_⟩
   have hF := (isCompactSupported_iff k X F.obj).1 F.property
-  refine hF.of_isClosed_subset (isClosed_ordinarySupport k X _) ?_
-  apply (ordinarySupport_subset_iff k X _ (isClosed_ordinarySupport k X F.obj)).2
+  have hClosed : IsClosed (ordinarySupport k X F.obj) := isClosed_closure
+  refine hF.of_isClosed_subset isClosed_closure ?_
+  apply (ordinarySupport_subset_iff k X _ hClosed).2
   intro x hx
   apply (ordinaryTensor_stalk_isZero_iff k X F.obj G.obj x).2
   apply isZero_stalk_tensor_of_left
-  exact (ordinarySupport_subset_iff k X F.obj (isClosed_ordinarySupport k X F.obj)).1
-    Set.Subset.rfl x hx
+  exact (ordinarySupport_subset_iff k X F.obj hClosed).1 Set.Subset.rfl x hx
 
 end MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
