@@ -1,6 +1,6 @@
 # Under bilateral free disposal a single contract dominates a menu whose working types have a least element
 
-In [screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), take two efforts, $E = \{0, 1\}$, and a weak order $\succeq$ (complete and transitive) on $\Theta$. Write $\Delta p^\theta = p^\theta_1 - p^\theta_0$ and $\Delta c^\theta = c^\theta_1 - c^\theta_0$, and call a vector $g \in \mathbb{R}^N$ *nondecreasing* if $g_1 \le \dots \le g_N$. Assume:
+In [screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), take two efforts, $E = \{0, 1\}$, let $\Theta$ be a compact topological space, and let $\succeq$ be a continuous weak order on $\Theta$ (complete and transitive, with closed upper and lower contour sets), as in the source's Proposition 3. Write $\Delta p^\theta = p^\theta_1 - p^\theta_0$ and $\Delta c^\theta = c^\theta_1 - c^\theta_0$, and call a vector $g \in \mathbb{R}^N$ *nondecreasing* if $g_1 \le \dots \le g_N$. Assume:
 
 1. *incremental distributions are ordered*: if $\theta_H \succeq \theta_L$ then $\sum_i \Delta p^{\theta_H}_i g_i \ge \sum_i \Delta p^{\theta_L}_i g_i$ for every nondecreasing $g$;
 2. *incremental costs are nonincreasing in type*: if $\theta_H \succeq \theta_L$ then $\Delta c^{\theta_H} \le \Delta c^{\theta_L}$;
