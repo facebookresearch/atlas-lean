@@ -141,6 +141,97 @@ theorem tH2_truncated_two :
       linarith
   exact LE.le.trans h hvi
 
+/-- The two-state nonzero-terminal control for the truncated-horizon bound: zero rewards, a
+deterministic move from state `0` to state `1`, terminal values `W 0 = 0` and `W 1 = 4`, discount
+`1 / 2` and horizon `1`. The discounted terminal contribution and the one-step Bellman iterate from
+state `0` both equal `2`; omitting the terminal payoff, discounting it differently or evaluating it
+at the initial state instead of the last state of the history would change that value. Intended
+proof: the bound `HistoryPolicy.sum_range_discountedReward_add_le_valueIteration` at `N = 1` with
+this `W`, plus the one-step law and Bellman computations. -/
+theorem tH2_terminal_two_state :
+    ∃ (M : MDP (Fin 2) Unit ℝ) (hM : M.Stochastic)
+      (π : HistoryPolicy (fun _ : Fin 2 => (Set.univ : Set Unit))) (W : Fin 2 → ℝ),
+      (∀ s a, M.reward s a = 0) ∧ (∀ a s', M.prob 0 a s' = if s' = 1 then 1 else 0) ∧
+      W 0 = 0 ∧ W 1 = 4 ∧
+      ∑ t ∈ Finset.range 1, (1 / 2 : ℝ) ^ t * HistoryPolicy.expectedReward M hM π 0 t +
+          (1 / 2 : ℝ) ^ 1 * ∑ x : History (Fin 2) Unit 1,
+            (HistoryPolicy.law M hM π 0 1 x).toReal * W (History.last 1 x) = 2 ∧
+      valueIteration M (1 / 2) 1 W 0 = 2 ∧
+      ∑ t ∈ Finset.range 1, (1 / 2 : ℝ) ^ t * HistoryPolicy.expectedReward M hM π 0 t +
+          (1 / 2 : ℝ) ^ 1 * ∑ x : History (Fin 2) Unit 1,
+            (HistoryPolicy.law M hM π 0 1 x).toReal * W (History.last 1 x) ≤
+        valueIteration M (1 / 2) 1 W 0 := by
+  let MW : MDP (Fin 2) Unit ℝ :=
+    { reward := fun _ _ => 0, prob := fun _ _ s' => if s' = 1 then 1 else 0 }
+  have hprob : ∀ (s : Fin 2) (a : Unit) (s' : Fin 2),
+      MW.prob s a s' = (if s' = 1 then (1 : ℝ) else 0) := fun _ _ _ => rfl
+  have hrew : ∀ (s : Fin 2) (a : Unit), MW.reward s a = 0 := fun _ _ => rfl
+  have hMW : MW.Stochastic := by
+    constructor
+    · intro s a s'
+      simp only [hprob]
+      split_ifs <;> norm_num
+    · intro s a
+      simp only [hprob]
+      rw [Fintype.sum_ite_eq']
+  let πW : HistoryPolicy (fun _ : Fin 2 => (Set.univ : Set Unit)) :=
+    HistoryPolicy.ofStationary fun _ : Fin 2 => ()
+  let WW : Fin 2 → ℝ := fun s => if s = 1 then 4 else 0
+  have hW0 : WW 0 = 0 := rfl
+  have hW1 : WW 1 = 4 := rfl
+  have hγ : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have hexp0 : HistoryPolicy.expectedReward MW hMW πW 0 0 = 0 := by
+    simp only [HistoryPolicy.expectedReward, hrew, mul_zero, Finset.sum_const_zero]
+  have hstate : ∀ (x : History (Fin 2) Unit 0) (a : Unit),
+      (∑ s, MW.prob (History.last 0 x) a s * WW s) = 4 := by
+    intro x a
+    simp only [hprob, ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq', hW1]
+  have hact : ∀ x : History (Fin 2) Unit 0,
+      (∑ a, (πW.actionLaw 0 x a).toReal *
+        ∑ s, MW.prob (History.last 0 x) a s * WW s) = 4 := by
+    intro x
+    have hmass : (∑ a, (πW.actionLaw 0 x a).toReal) = 1 :=
+      (isRowStochastic_ofPMF fun _ : Unit => πW.actionLaw 0 x).2 ()
+    simp only [hstate, ← Finset.sum_mul, hmass, one_mul]
+  have hterm0 : ∀ x : History (Fin 2) Unit 0,
+      (HistoryPolicy.law MW hMW πW 0 0 x).toReal * 4 =
+        (if x = 0 then (4 : ℝ) else 0) := by
+    intro x
+    rw [HistoryPolicy.law_toReal_apply, HistoryPolicy.weight, HistoryPolicy.factors,
+      History.origin, List.prod_nil, mul_one, ite_mul, one_mul, zero_mul]
+  have htermval : (∑ x : History (Fin 2) Unit 1,
+      (HistoryPolicy.law MW hMW πW 0 1 x).toReal * WW (History.last 1 x)) = 4 := by
+    have hval : (∑ p : History (Fin 2) Unit 0 × (Unit × Fin 2),
+        (HistoryPolicy.law MW hMW πW 0 (0 + 1) p).toReal * WW p.2.2) = 4 := by
+      have h_law :=
+        HistoryPolicy.sum_law_succ_mul MW hMW πW 0 0 (fun _ _ s => WW s)
+      rw [h_law]
+      simp only [hact, hterm0, Fintype.sum_ite_eq']
+    exact hval
+  have htrunc : (∑ t ∈ Finset.range 1, (1 / 2 : ℝ) ^ t *
+        HistoryPolicy.expectedReward MW hMW πW 0 t +
+        (1 / 2 : ℝ) ^ 1 * ∑ x : History (Fin 2) Unit 1,
+          (HistoryPolicy.law MW hMW πW 0 1 x).toReal * WW (History.last 1 x)) = 2 := by
+    rw [Finset.sum_range_one, pow_zero, hexp0, htermval]
+    norm_num
+  have hvi : valueIteration MW (1 / 2) 1 WW 0 = 2 := by
+    simp only [valueIteration, Function.iterate_one, bellman]
+    apply le_antisymm
+    · apply Finset.sup'_le
+      intro a _
+      simp only [qValue, hrew, hprob, ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq', hW1]
+      norm_num
+    · have hq : qValue MW (1 / 2) WW 0 () = 2 := by
+        simp only [qValue, hrew, hprob, ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq', hW1]
+        norm_num
+      have hle : qValue MW (1 / 2) WW 0 () ≤
+          Finset.univ.sup' Finset.univ_nonempty (qValue MW (1 / 2) WW 0) :=
+        Finset.le_sup' _ (Finset.mem_univ ())
+      rw [hq] at hle
+      exact hle
+  refine ⟨MW, hMW, πW, WW, hrew, hprob 0, hW0, hW1, htrunc, hvi, ?_⟩
+  exact HistoryPolicy.sum_range_discountedReward_add_le_valueIteration MW hMW πW 0 hγ 1 WW
+
 /-- Attainment by every greedy policy, not only by `greedy`: in `tie` both actions maximize the
 action value, and each of the two deterministic stationary policies attains the optimal value.
 Intended proof: `HistoryPolicy.discountedValue_ofStationary_eq_optimalValue`. -/
