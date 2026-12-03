@@ -89,24 +89,4 @@ theorem_wanted ducciMaxLength_le_prime_pow (m n p k l n₁ m₁ : ℕ) [NeZero m
     (hcop : Nat.Coprime n₁ m₁) (hpn : ¬ p ∣ n₁) (hpm : ¬ p ∣ m₁) :
     ducciMaxLength m n ≤ p ^ (k - 1) * (l * (p - 1) + 1)
 
-/-- **Theorem 1 (4)**: for even `n = ∏ p_i^{k_i} n₁` and
-`m = ∏ p_i^{l_i} m₁` with primes `p_1 < ⋯ < p_t`
-(`t ≥ 1`), `k_i, l_i ≥ 1`, `gcd(n₁, m₁) = 1` and
-`p_i ∤ n₁, m₁`, `L_m(n) = max_i L_{p_i^{l_i}}(n)`.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-INTEGERS 26 (2026), Article A17, Theorem 1, part 4 (`integers-2026-A17-thm-1`). The
-exponents are taken positive as in parts 2 and 3; `t ≥ 1`
-is needed for the maximum (for `t = 0` and `m ≥ 2`, part 1
-gives `L_m(n) = 1`; for `m = 1` the length is `0`). -/
-theorem_wanted ducciMaxLength_eq_sup (m n t n₁ m₁ : ℕ) [NeZero m] [NeZero n] (hn : Even n)
-    (ht : 1 ≤ t) (p k l : Fin t → ℕ) (hp : ∀ i, (p i).Prime) (hmono : StrictMono p)
-    (hk : ∀ i, 1 ≤ k i) (hl : ∀ i, 1 ≤ l i)
-    (hn₁ : n = (∏ i, p i ^ k i) * n₁) (hm₁ : m = (∏ i, p i ^ l i) * m₁)
-    (hcop : Nat.Coprime n₁ m₁) (hpn : ∀ i, ¬ p i ∣ n₁) (hpm : ∀ i, ¬ p i ∣ m₁) :
-    ducciMaxLength m n = Finset.univ.sup fun i =>
-      haveI : NeZero (p i ^ l i) := ⟨pow_ne_zero _ (hp i).ne_zero⟩
-      ducciMaxLength (p i ^ l i) n
-
 end MathlibExt.NumberTheory.DucciWanted
