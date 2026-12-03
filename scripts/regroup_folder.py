@@ -20,7 +20,7 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   rewritten and its `article_id` kept; a folder entry moves whole;
 - it checks that each moved page's and folder page's row names its new path, keeping its id, and rewrites a subject
   `autoform move` left (it rewrites them itself at the pinned Autoform);
-- it writes the move-ledger fragment (`card_moves.py new-moves SLUG` starts it), with one row per moved page and per
+- it writes the move-ledger fragment, made as `card_moves.py new-moves SLUG` makes one, with one row per moved page and per
   moved folder, every page and folder inside a moved folder included, as docs/cards.md "Move ledger" asks: a folder
   row moves the folder alone;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
@@ -54,7 +54,8 @@ The modes choose the entries and G:
   source index.
 
 --dry-run writes nothing in the checkout: it prints the new folders, each move and the ledger rows, and runs every
-`autoform move` in a scratch copy, so that a move Autoform refuses shows; --plan-only prints the plan alone.
+`autoform move` in a scratch copy, so that a move Autoform refuses shows; --plan-only prints the plan alone. Both run
+the planning checks an apply runs first, what `autoform move` would refuse for what the moves carry included.
 
 `autoform move` reads and rewrites the whole vault on every move, which takes minutes on the full wiki. So each move
 runs in a scratch copy of the vault narrowed to what the moves can touch, chosen with Autoform's own readers for all
@@ -67,15 +68,20 @@ destination percent-decoded, with its escapes and in any relative spelling); eve
 sources, `blueprint/atlas.json`, and a one-line page for each page those pages link to.
 The files Autoform writes there are copied back, and each links row it rewrote over the checkout's row with its id,
 which must still read as it was copied. Each move checks the claim board `autoform move` reads in the checkout, its
-origin, unless --claim-repo names another. --whole-vault runs `autoform move` on the checkout itself instead, for a
-small checkout or to compare.
+origin, unless --claim-repo names another. --whole-vault moves in the checkout itself instead, for a small checkout or
+to compare: each move as `autoform move` makes it (autoform_cli.move.plan_move, then apply_move), in this process, so
+that the files it writes are known before it writes them. A dry run with --whole-vault simulates the moves in the
+narrowed copy, after the same planning checks, as a dry run without it does.
 
 Nothing is written in the checkout until every move has passed in the copy and card_moves.py new-moves would start
 the fragment against BASE, and a file the copy made is never written over one the checkout has. Every file the apply
 writes in the checkout is first kept, with the bytes it had, in a journal, and an apply that stops part way, by an
-error, a refusal or an interrupt, puts back exactly those files and nothing else. With --whole-vault, whose moves
-write in the checkout, each move's plan is read first (`autoform move --dry-run --json`) and the files it renames or
-edits are kept before the move writes them.
+error, a refusal or an interrupt, puts back exactly those files and nothing else, and says so only when every one of
+them is back. With --whole-vault, each file a move's plan changes is kept before apply_move writes it, which writes
+only the plan's changes and each only while it has the bytes the plan read; a file changed between the plan and the
+journal is refused before the move writes anything. The ledger fragment's path is in the journal before the fragment
+is made. After the moves, the pages and rows are read again with Autoform's readers: one that still names what moved
+by its old path, written after the moves read it, undoes the apply.
 
 Refusals write nothing: a FOLDER split into parts already, or that is a card, a subject or the roadmap's root, or
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
@@ -890,6 +896,8 @@ def move_map(plan_: Plan, vault: Path) -> tuple[dict[str, str], list[tuple[str, 
 
 
 _SCAN: tuple = ()
+#: Whether _scan_page looks only for links still naming what moved (after the moves) rather than all it would report.
+_LEFT = False
 
 
 def _scan_page(path: str) -> str | None:
@@ -905,6 +913,8 @@ def _scan_page(path: str) -> str | None:
     variants: dict[str, str] = {}
     page = Path(path)
     found = retarget_links(text, move._retargeter(page, page, moves, folders, variants))
+    if _LEFT:
+        return path if (found.text != text or found.stale) else None
     return path if (found.text != text or found.stale or found.uncounted or found.unshown or variants) else None
 
 
@@ -918,17 +928,21 @@ def _scan_rows(path: str) -> list[int]:
     return [number for number, row in enumerate(records) if row.strip() and move._rebased(row, rebase) != row]
 
 
-def affected(plan_: Plan, workers: int | None = None) -> tuple[list[str], dict[str, list[int]]]:
+def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
+             left: bool = False) -> tuple[list[str], dict[str, list[int]]]:
     """What `autoform move` rewrites or warns about for the plan's moves, read with Autoform's own readers over the
     files it reads, below the vault: each page or read-back card (autoform_cli.move._pages, _cards) one of whose links
     it would retarget, keep stale or warn about, link destinations read as it reads them (percent-decoded, `./` and
-    any other relative spelling, escapes); and each annotation file's rows it would rebase, by line."""
+    any other relative spelling, escapes); and each annotation file's rows it would rebase, by line. With *maps*, the
+    move map (move_map) computed before the moves, and *left*, after them: each page with a link that still names what
+    moved, and each row that still does."""
     import multiprocessing
     from autoform_cli import move
 
-    global _SCAN
+    global _SCAN, _LEFT
     vault = wiki.VAULT
-    _SCAN = move_map(plan_, vault)
+    _SCAN = maps if maps is not None else move_map(plan_, vault)
+    _LEFT = left
     pages = [str(path) for path in move._pages(vault) + move._cards(vault)]
     issues: list[str] = []
     files = [str(path) for path in move._annotation_files(vault, issues) if path.name.lower().endswith(".jsonl")]
@@ -1098,12 +1112,9 @@ def claim_board() -> str | None:
     return repo
 
 
-def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: str | None = None,
-              journal: Journal | None = None) -> list[dict]:
-    """Each of the plan's moves with `autoform move`, in *cwd*, whose blueprint/ it moves in: the plans it prints.
-    *repo*, or --claim-repo, is the claim board it checks each move against. With a *journal*, in the checkout itself,
-    each move's plan is read first (`--dry-run --json`), and every file it renames or edits is kept in the journal
-    before the move writes it, so that the journal can put back exactly what the moves wrote."""
+def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: str | None = None) -> list[dict]:
+    """Each of the plan's moves with `autoform move`, in *cwd* (the scratch copy), whose blueprint/ it moves in: the
+    plans it prints. *repo*, or --claim-repo, is the claim board it checks each move against."""
     results = []
     extra = []
     if options.claim_repo or repo:
@@ -1113,32 +1124,51 @@ def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: st
     for number, (old, new) in enumerate(plan_.moves, 1):
         command = autoform_command() + ["move", "--json", *extra, "blueprint", f"blueprint/roadmap/{old}",
                                         f"blueprint/roadmap/{new}"]
-        if journal is not None:
-            planned = subprocess.run(command[:-3] + ["--dry-run"] + command[-3:], cwd=cwd, capture_output=True,
-                                     text=True)
-            if planned.returncode != 0:
-                raise Refused(f"autoform move {old} {new} refused (exit {planned.returncode}): "
-                              f"{(planned.stderr or planned.stdout).strip()}")
-            shown = json.loads(planned.stdout)
-            blueprint = cwd / "blueprint"
-            for pair in shown.get("renamed", []):
-                journal.keep(blueprint / pair["from"])
-                journal.keep(blueprint / pair["to"])
-                journal.parents(blueprint / pair["to"])
-            for edited in shown.get("edited", []):
-                journal.keep(blueprint / edited)
         result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
         if result.returncode != 0:
             raise Refused(f"autoform move {old} {new} refused (exit {result.returncode}): "
                           f"{(result.stderr or result.stdout).strip()}")
         results.append(json.loads(result.stdout))
-        if journal is not None:
-            done = results[-1]
-            wrote = {pair[key] for pair in done.get("renamed", []) for key in ("from", "to")} | set(done.get("edited", []))
-            kept = {pair[key] for pair in shown.get("renamed", []) for key in ("from", "to")} | set(shown.get("edited", []))
-            if wrote - kept:
-                raise RuntimeError(f"autoform move {old} {new} wrote files its plan did not name: "
-                                   f"{', '.join(sorted(wrote - kept)[:5])}")
+        log(f"  [{number}/{len(plan_.moves)}] {old} -> {new}")
+    return results
+
+
+def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: Journal) -> list[dict]:
+    """Each of the plan's moves in the checkout itself (--whole-vault), as `autoform move` makes it
+    (autoform_cli.__main__._move: move.plan_move, then move.apply_move), in this process, so that every file the move
+    writes is known before it is written: apply_move writes exactly the plan's changes, each only if it still has the
+    bytes the plan read (annotation_writer.write refuses otherwise). Each of them is kept in the journal first, with
+    those bytes; one that changed since the plan read it is refused before anything of the move is written."""
+    import hashlib
+
+    from autoform_cli.graph import GraphValidationError
+    from autoform_cli.move import MoveError, apply_move, plan_move
+
+    results = []
+    blueprint = wiki.VAULT
+    for number, (old, new) in enumerate(plan_.moves, 1):
+        try:
+            planned = plan_move(blueprint, str(blueprint / "roadmap" / old), str(blueprint / "roadmap" / new),
+                                repo=options.claim_repo, worker_id=options.worker_id, dry_run=False)
+        except (MoveError, GraphValidationError) as error:
+            raise Refused(f"autoform move {old} {new} refused: {'; '.join(error.issues)}") from None
+        for path, data in planned.changes.items():
+            # Kept as it was before the run (an earlier move of the run may have written it already), then checked as
+            # it is now against what the plan read.
+            journal.keep(path)
+            if data is not None:
+                journal.parents(path)
+            now = path.read_bytes() if path.is_file() else None
+            if (hashlib.sha256(now).hexdigest() if now is not None else None) != planned.expected.get(path):
+                raise Refused(f"autoform move {old} {new}: {path} changed after the move read it; run again")
+        try:
+            done = apply_move(planned)
+        except MoveError as error:
+            left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
+            raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
+        if done.interrupted:
+            raise KeyboardInterrupt
+        results.append(json.loads(planned.to_json(dry_run=False)))
         log(f"  [{number}/{len(plan_.moves)}] {old} -> {new}")
     return results
 
@@ -1353,12 +1383,38 @@ def git(*arguments: str) -> str:
     return subprocess.run(["git", *arguments], cwd=wiki.ROOT, capture_output=True, text=True, check=True).stdout
 
 
-def start_fragment(slug: str, base: str) -> Path:
-    result = subprocess.run([sys.executable, str(wiki.ROOT / "scripts" / "card_moves.py"), "new-moves", slug,
-                             "--base", base], cwd=wiki.ROOT, capture_output=True, text=True)
-    if result.returncode != 0:
-        raise Refused(f"card_moves.py new-moves refused: {result.stderr.strip()}")
-    return wiki.ROOT / result.stdout.split(":", 1)[0].strip()
+def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> Path:
+    """The ledger fragment with *rows*, made as `card_moves.py new-moves SLUG --base BASE` makes one
+    (card_moves.made_fragment): named by card_moves.fresh_name, made exclusively in scripts/card-moves.d opened without
+    following a link (card_moves.ledger_folders), in the checkout card_moves binds to (card_moves.checkout_problem).
+    Its path, and the folder if this makes it, are in the journal before the file is made, so that a stop at any point
+    takes it away."""
+    if problem := card_moves.checkout_problem():
+        raise Refused(f"the ledger fragment cannot be made: {problem}")
+    folder = wiki.ROOT / card_moves.FRAGMENTS
+    if not os.path.lexists(folder):
+        journal.parents(folder / "x")
+    try:
+        scripts, fragments = card_moves.ledger_folders(make=True)
+    except card_moves.FolderRefused as refused:
+        raise Refused(f"the ledger fragment cannot be made: {refused}") from None
+    try:
+        name, problem = card_moves.fresh_name(slug, fragments, base)
+        if problem:
+            raise Refused(f"card_moves.py new-moves would refuse: {problem}")
+        path = folder / name
+        journal.saved.setdefault(path, (None, None))
+        try:
+            descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=fragments)
+        except FileExistsError:
+            del journal.saved[path]
+            raise Refused(f"{card_moves.FRAGMENTS}/{name} is there already; run again in a second") from None
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        return path
+    finally:
+        os.close(scripts)
+        os.close(fragments)
 
 
 def moved_rows_problems(plan_: Plan) -> list[str]:
@@ -1485,6 +1541,13 @@ def main(argv: list[str]) -> int:
         print(f"error: {refused} (nothing written)", file=sys.stderr)
         return 1
     describe(plan_, log)
+    # The planning checks every mode runs, --plan-only and dry runs included: what `autoform move` would refuse for what
+    # the moves carry, a note at a destination node id say, decided without moving anything.
+    try:
+        planned_map = move_map(plan_, wiki.VAULT)
+    except Refused as refused:
+        print(f"error: {refused} (nothing written)", file=sys.stderr)
+        return 1
     if options.plan_only:
         return 0
     slug = options.slug or f"regroup-{options.mode}-{wiki.slugify(PurePosixPath(folder).name)}"
@@ -1498,15 +1561,14 @@ def main(argv: list[str]) -> int:
     journal = Journal()
     writing = False
     try:
-        if options.whole_vault:
-            if options.dry_run:
-                log("dry run with --whole-vault: the moves are not simulated")
-                return 0
-            move_map(plan_, wiki.VAULT)
+        if options.whole_vault and options.dry_run:
+            log("dry run with --whole-vault: the moves are simulated in the narrowed copy, as without it, after the "
+                "same planning checks; only an apply moves in the checkout itself")
+        if options.whole_vault and not options.dry_run:
             writing = True
             placeholders(wiki.VAULT, plan_, journal)
-            log("autoform move, on the checkout:")
-            results = run_moves(plan_, wiki.ROOT, options, log, journal=journal)
+            log("autoform move, on the checkout, in this process (autoform_cli.move.plan_move and apply_move):")
+            results = run_moves_journaled(plan_, options, log, journal)
             write_pages(wiki.VAULT, plan_, plan_.source, journal)
             fixed = fix_subjects(wiki.VAULT, plan_, journal)
         else:
@@ -1545,12 +1607,18 @@ def main(argv: list[str]) -> int:
         if problems := moved_rows_problems(plan_):
             raise RuntimeError("rows left behind: " + "; ".join(problems[:10]))
         log(f"rows: the {len(plan_.moved)} moved pages' rows name their new paths, ids kept")
+        # A link or row naming what moved by its old path, written after the moves read the pages (an editor's, say),
+        # is one no move rewrote: the apply is undone rather than left with it.
+        pages_left, rows_left = affected(plan_, maps=planned_map, left=True)
+        if pages_left or rows_left:
+            named = pages_left[:5] + [f"{path} (rows)" for path in sorted(rows_left)[:5]]
+            raise Refused("after the moves, these still name what moved by its old path, written after the moves "
+                          f"read them: {', '.join(named)}; run again")
+        log("links: no page or row names what moved by its old path")
         if plan_.taxonomy is not None:
             journal.write(wiki.ROOT / "scripts" / "taxonomy.json", plan_.taxonomy.encode("utf-8"))
             log("wrote scripts/taxonomy.json")
-        fragment = start_fragment(slug, plan_.base)
-        journal.saved[fragment] = (None, None)
-        journal.write(fragment, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in plan_.ledger).encode("utf-8"))
+        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal)
         writing = False
         log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
         if options.skip_checks:
@@ -1568,8 +1636,8 @@ def main(argv: list[str]) -> int:
         # Stopped part way, by an error, a refusal or an interrupt: put back exactly the files this run wrote, as the
         # journal kept them, and nothing else.
         left = journal.undo()
-        state = ("the checkout is as it was" if not left else
-                 "the checkout could not all be put back: " + "; ".join(left[:5]))
+        state = ("every file this run wrote is as it was before the run" if not left else
+                 "these files this run wrote could not be put back: " + "; ".join(left[:5]))
         print(f"error: stopped part way ({type(error).__name__}: {error}); {state}", file=sys.stderr)
         if isinstance(error, Refused):
             return 1

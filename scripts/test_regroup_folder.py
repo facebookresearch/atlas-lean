@@ -768,13 +768,13 @@ class ReviewFindings(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_10_a_stop_part_way_puts_the_checkout_back(self) -> None:
-        for extra, at in (((), "insert_new_rows"), ((), "start_fragment"), (("--whole-vault",), "fix_subjects")):
+        for extra, at in (((), "insert_new_rows"), ((), "write_fragment"), (("--whole-vault",), "fix_subjects")):
             with self.subTest(extra=extra, at=at):
                 fixture = Fixture(self)
                 result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
                                         *NEST, *extra)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("the checkout is as it was", result.stderr)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
                 self.assertEqual(fixture.status(), "")
                 retry = fixture.tool(*NEST, *extra)
                 self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
@@ -789,7 +789,7 @@ class SecondReview(unittest.TestCase):
     """The cases of the independent review of d93a7379 (findings 11 to 14), each on the fixture."""
 
     def test_11_a_note_at_the_destination_is_refused_before_anything_is_written(self) -> None:
-        for extra in ((), ("--dry-run",), ("--whole-vault",)):
+        for extra in ((), ("--dry-run",), ("--whole-vault",), ("--whole-vault", "--dry-run"), ("--plan-only",)):
             with self.subTest(extra):
                 fixture = Fixture(self)
                 fixture.write(f"{NOTES}/{FIRST_1}.md", "# Old note\n")
@@ -804,7 +804,7 @@ class SecondReview(unittest.TestCase):
 
     def test_12_a_rollback_puts_back_only_what_the_run_wrote(self) -> None:
         cases = [(extra, at, dirty) for extra, at in ((("--whole-vault",), None), ((), None),
-                                                      (("--whole-vault",), "fix_subjects"), ((), "start_fragment"))
+                                                      (("--whole-vault",), "fix_subjects"), ((), "write_fragment"))
                  for dirty in (False, True)]
         for extra, at, dirty in cases:
             with self.subTest(extra=extra, at=at, dirty=dirty):
@@ -877,6 +877,123 @@ class SecondReview(unittest.TestCase):
         taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
         self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Shifted"]["to"],
                          "Algebra/polynomials/spectral-bounds")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class ThirdReview(unittest.TestCase):
+    """The cases of the independent review of f7f88210 (findings 15 to 17), each on the fixture."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_15_whole_vault_moves_write_only_what_the_journal_kept(self) -> None:
+        link = "\nSee also [First 1](../big-topic/first-1.md).\n"
+        # An editor adds a link to the moved page on an outside page after the move's plan was read: the move writes
+        # only its plan's files, so the page keeps the editor's text, and the rollback puts back every file the run
+        # wrote, all of which the journal kept.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    planned = real(*args, **kwargs)\n"
+                 f"    far = Path({FAR!r}); far.write_text(far.read_text() + {link!r})\n"
+                 "    return planned\n"
+                 "m.plan_move = plan_then_edit\n"
+                 "def stop(*args, **kwargs):\n    raise KeyboardInterrupt\n"
+                 "r.fix_subjects = stop")
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        after = self.snapshot(fixture)
+        self.assertEqual(after.pop(FAR), before.pop(FAR) + link.encode())
+        self.assertEqual(after, before)
+        # An editor changes a file the plan changes, after the plan read it: refused before the move writes anything,
+        # and the editor's change stays.
+        fixture = Fixture(self)
+        planned = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    planned = real(*args, **kwargs)\n"
+                 f"    page = Path({planned!r}); page.write_text(page.read_text() + 'An edit.\\n')\n"
+                 "    return planned\n"
+                 "m.plan_move = plan_then_edit")
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("changed after the move read it", result.stderr)
+        after = self.snapshot(fixture)
+        self.assertEqual(after.pop(planned), before.pop(planned) + b"An edit.\n")
+        self.assertEqual(after, before)
+
+    def test_15_a_link_written_after_the_moves_read_the_pages_undoes_the_apply(self) -> None:
+        # r33's prose link, before the dependency section.
+        link = "See also [First 1](../big-topic/first-1.md).\n\n"
+        edit = f"far = Path({FAR!r}); far.write_text(far.read_text().replace('## Depends on', {link!r} + '## Depends on'))"
+        hooks = {
+            # --whole-vault: right after the move's plan is read, before apply_move.
+            ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
+                                 "def plan_then_edit(*args, **kwargs):\n"
+                                 "    planned = real(*args, **kwargs)\n"
+                                 f"    {edit}\n"
+                                 "    return planned\n"
+                                 "m.plan_move = plan_then_edit"),
+            # The default mode: after the copy read the pages and moved them, before the copy is written back.
+            (): ("from pathlib import Path\nreal = r.copy_back\n"
+                 "def edit_then_copy(*args):\n"
+                 f"    {edit}\n"
+                 "    real(*args)\n"
+                 "r.copy_back = edit_then_copy"),
+        }
+        for extra, setup in hooks.items():
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("still name what moved by its old path", result.stderr)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                after = self.snapshot(fixture)
+                self.assertEqual(after.pop(FAR), before.pop(FAR).replace(b"## Depends on", link.encode() + b"## Depends on"))
+                self.assertEqual(after, before)
+                # The editor's link resolves again, as the moved page is back.
+                self.assertTrue((fixture.root / FAR).parent.joinpath("../big-topic/first-1.md").resolve().is_file())
+
+    def test_16_an_interrupt_while_the_fragment_is_made_leaves_no_fragment(self) -> None:
+        during = ("import os\nreal = r.write_fragment\n"
+                  "def interrupted(*args, **kwargs):\n"
+                  "    def stop(*a, **k):\n        raise KeyboardInterrupt\n"
+                  "    os.fdopen = stop\n"
+                  "    return real(*args, **kwargs)\n"
+                  "r.write_fragment = interrupted")
+        after = ("real = r.write_fragment\n"
+                 "def interrupted(*args, **kwargs):\n"
+                 "    real(*args, **kwargs)\n"
+                 "    raise KeyboardInterrupt\n"
+                 "r.write_fragment = interrupted")
+        for extra, setup in (((), during), (("--whole-vault",), during), ((), after)):
+            with self.subTest(extra=extra, after_return=setup is after):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertFalse((fixture.root / "scripts/card-moves.d").exists())
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", fixture.base],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stderr)
+
+    def test_17_a_whole_vault_dry_run_previews_what_the_default_dry_run_does(self) -> None:
+        fixture = Fixture(self)
+        default = fixture.tool(*NEST, "--dry-run")
+        whole = fixture.tool(*NEST, "--dry-run", "--whole-vault")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(whole.returncode, 0, whole.stderr)
+        self.assertEqual([line for line in default.stdout.splitlines() if not line.startswith("dry run with")],
+                         [line for line in whole.stdout.splitlines() if not line.startswith("dry run with")])
+        self.assertEqual(fixture.status(), "")
 
 
 if __name__ == "__main__":
