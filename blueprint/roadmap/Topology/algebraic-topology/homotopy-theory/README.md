@@ -24,3 +24,11 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Equivariant homotopy theory](equivariant-homotopy-theory/README.md)
 - [Infinite loop spaces](infinite-loop-spaces/README.md)
 - [Plus construction](plus-construction/README.md)
+
+## Further constructions and comparisons
+
+- [Completion and arithmetic fracture](completion-and-arithmetic-fracture/README.md)
+- [Goodwillie calculus](goodwillie-calculus/README.md)
+- [Iterated loop spaces](iterated-loop-spaces/README.md)
+- [Periodic homotopy theory](periodic-homotopy-theory/README.md)
+- [Rational homotopy theory](rational-homotopy-theory/README.md)

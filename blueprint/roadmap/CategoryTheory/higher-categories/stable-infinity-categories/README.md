@@ -21,3 +21,8 @@ The statements below develop stable infinity categories.
 - [Stability of general spectrum objects](stability-of-spectrum-objects.md)
 - [Suspension and loops in a pointed infinity-category](pointed-suspension-loop-adjunction.md)
 - [The colimit universal property of pointed completion](pointed-completion-universal-property.md)
+
+- [Monoidal universal stabilization](monoidal-universal-stabilization.md)
+- [Presentability and stability of spectrum objects](spectrum-objects-presentable-stable.md)
+- [Stability of the FunL category](stable-colimit-preserving-functor-category.md)
+- [The universal stabilization of a presentable category](universal-stabilization.md)

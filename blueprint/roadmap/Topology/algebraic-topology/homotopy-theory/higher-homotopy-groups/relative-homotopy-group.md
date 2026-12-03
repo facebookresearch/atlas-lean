@@ -11,21 +11,18 @@ For $n \ge 2$ the group operation is defined as follows. Write $I^n = [0,1]^n$ a
 - $h(q(s)) = f(q(2s_1, s_2, \dots, s_n))$ for $s_1 \le 1/2$, and
 - $h(q(s)) = g(q(2s_1 - 1, s_2, \dots, s_n))$ for $s_1 \ge 1/2$.
 
-Both formulas give $x_0$ where $s_1 = 1/2$ and on all of $J^{n-1}$, so $h$ is well defined.
+Both formulas give $x_0$ where $s_1 = 1/2$ and on all of $J^{n-1}$, so $h$ is well defined. The product traverses the second representative followed by the first, matching the pinned absolute group convention. This is the opposite of Hatcher's displayed concatenation order; inversion gives the natural convention transport.
 
-## Expansion
+## Construction
 
-A good expansion of this node links each notion it is built from: homotopies of continuous maps.
+The quotient identifies exactly maps connected by a homotopy of triples. Coordinate concatenation avoids the distinguished boundary face; the usual interval reparametrizations give group laws for n≥2, and the two-coordinate interchange gives commutativity for n≥3. Reversing both absolute and relative products preserves the boundary homomorphisms. The associated left basepoint action uses the inverse-loop transport described in the action definition.
 
 ## Depends on
 
-- [Closed unit ball of $\mathbb{R}^n$](../../../../Analysis/function-spaces/radial-sobolev-embedding/closed-unit-ball.md)
-- [Group](../../../../GroupTheory/group-basics/group.md)
-- [Continuous map between topological spaces](../../../topological-spaces/continuous-map.md)
+- [Homotopies of continuous maps](../based-spaces-and-maps/homotopy-products-and-retracts/homotopy-of-continuous-maps.md)
 - [Topological space](../../../topological-spaces/topological-space.md)
-- [Quotient map](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-map-topological.md)
-- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Homotopy groups of a based space](homotopy-group.md)
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 4.1.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.1, relative groups, p. 343.
