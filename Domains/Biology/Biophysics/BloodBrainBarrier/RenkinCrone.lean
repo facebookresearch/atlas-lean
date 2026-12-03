@@ -20,15 +20,15 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 
 A solute passes once through a capillary of length `L` with plasma flow `F` and
 permeability–surface area product `PS`, bound in plasma to a protein at concentration `A` with
-`n` binding sites of dissociation constant `K_D` per molecule (`CapillaryTransit`). Binding is in
+`n` binding sites of dissociation constant `KD` per molecule (`CapillaryTransit`). Binding is in
 rapid equilibrium, and the protein is in excess over the solute, so the unoccupied sites are taken
-to be all `n A` sites; the free fraction is then `f = (K_D / n) / (A + K_D / n)`
+to be all `n A` sites; the free fraction is then `f = (KD / n) / (A + KD / n)`
 (`freeFraction`). In plug flow only free solute crosses the wall, so the total concentration
-solves `F C' = -(PS / L) f C` along the capillary. Its unique solution decays exponentially
+solves `F C' = -(PS / L) f C` along the capillary. Its unique solution is an exponential path
 (`ExponentialGrowth.expGrowthPath`), and the single-pass extraction fraction
 `E = 1 - C_out / C_in` (`CapillaryTransit.extraction`) is `1 - exp (-(f PS / F))`, the
 Renkin–Crone equation when `A = 0`. Measured at two protein concentrations, `E` determines
-`PS / F` and `K_D / n`. In the brain uptake index method, `brainUptakeIndex` gives the extraction
+`PS / F` and `KD / n`. In the brain uptake index method, `brainUptakeIndex` gives the extraction
 of a test solute relative to that of a reference injected with it.
 
 `renkin_crone_extraction` collects the results. With the exact equilibrium, in which `b` of the
@@ -53,8 +53,8 @@ open MathlibExt.Analysis.ODE.ExponentialGrowth (expGrowthPath expGrowthPath_hasD
 universe u
 
 /-- **Free fraction under plasma protein binding.** For a protein at concentration `A` with `n`
-binding sites of dissociation constant `K_D` per molecule,
-`freeFraction n K_D A = (K_D / n) / (A + K_D / n)`, with Lean's division (`x / 0 = 0`).
+binding sites of dissociation constant `KD` per molecule,
+`freeFraction n KD A = (KD / n) / (A + KD / n)`, with Lean's division (`x / 0 = 0`).
 
 Source: W. M. Pardridge, Pharmaceutics 14 (2022) 1283, Equation (4). -/
 noncomputable def freeFraction (n : ℕ) (KD A : ℝ) : ℝ :=
@@ -62,12 +62,12 @@ noncomputable def freeFraction (n : ℕ) (KD A : ℝ) : ℝ :=
 
 /-- **Single-pass capillary transit with plasma protein binding.** A solute passes once through a
 capillary of length `L` with plasma flow `F` and permeability–surface area product `PS`, bound in
-plasma to a protein at concentration `A` with `n` binding sites of dissociation constant `K_D` per
+plasma to a protein at concentration `A` with `n` binding sites of dissociation constant `KD` per
 molecule. A transit is a pair of concentration profiles along the capillary, the free solute
 `free x` and the protein-bound solute `bound x` at position `x`, such that:
 
 * binding is in rapid equilibrium with the protein in excess over the solute, so that the
-  unoccupied sites are taken to be all `n A` sites: `K_D · bound x = n A · free x` for
+  unoccupied sites are taken to be all `n A` sites: `KD · bound x = n A · free x` for
   `x ∈ [0, L]`;
 * in plug flow only free solute crosses the capillary wall, with no back-flux during the single
   pass: the total concentration `free + bound` is continuous on `[0, L]` and has derivative
@@ -112,7 +112,7 @@ noncomputable def brainUptakeIndex (brainTest brainRef injTest injRef : ℝ) : �
 
 /-! ### The free fraction -/
 
--- `f = K_D / (n A + K_D)` when `n ≠ 0`, for every `A`.
+-- `f = KD / (n A + KD)` when `n ≠ 0`, for every `A`.
 theorem freeFraction_eq {n : ℕ} (hn : n ≠ 0) (KD A : ℝ) :
     freeFraction n KD A = KD / (n * A + KD) := by
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
@@ -138,7 +138,7 @@ theorem freeFraction_zero_right {n : ℕ} (hn : 0 < n) {KD : ℝ} (hKD : 0 < KD)
   rw [freeFraction_eq hn.ne', mul_zero, zero_add, div_self hKD.ne']
 
 -- With the exact mass-action equilibrium of the `n A` sites, `b` of them occupied by the solute
--- (`K_D b = (n A - b) u`), the free fraction `u / (u + b)` is `freeFraction` of the unoccupied
+-- (`KD b = (n A - b) u`), the free fraction `u / (u + b)` is `freeFraction` of the unoccupied
 -- protein concentration `A - b / n`. `CapillaryTransit` takes all `n A` sites as unoccupied,
 -- which `b ≪ n A` (protein in excess over the solute) justifies.
 theorem free_div_total_eq_freeFraction {n : ℕ} (hn : 0 < n) {KD A u b : ℝ} (hKD : 0 < KD)
@@ -301,8 +301,8 @@ theorem tendsto_extraction_one {n : ℕ} {KD A : ℝ} (hn : 0 < n) (hKD : 0 < KD
   rw [(T i).extraction_eq hF hL hn hKD hA hin, mul_div_assoc]
 
 -- Item 5: the extraction fractions at two protein concentrations determine `PS / F` and
--- `K_D / n`. Only the first parameter set needs `PS > 0`.
-theorem extraction_injective {F PS L KD F' PS' L' KD' A₁ A₂ : ℝ} {n n' : ℕ}
+-- `KD / n`. Only the first parameter set needs `PS > 0`.
+theorem ratios_eq_of_extraction_eq {F PS L KD F' PS' L' KD' A₁ A₂ : ℝ} {n n' : ℕ}
     (hF : 0 < F) (hPS : 0 < PS) (hL : 0 < L) (hn : 0 < n) (hKD : 0 < KD)
     (hF' : 0 < F') (hL' : 0 < L') (hn' : 0 < n') (hKD' : 0 < KD')
     (hA₁ : 0 ≤ A₁) (hA₂ : 0 ≤ A₂) (hA : A₁ ≠ A₂)
@@ -345,7 +345,7 @@ theorem extraction_injective {F PS L KD F' PS' L' KD' A₁ A₂ : ℝ} {n n' : �
   rw [← hkk] at hkr
   exact mul_left_cancel₀ hk0.ne' hkr
 
--- Item 6: the brain uptake index relation `E_test = BUI · E_ref`.
+-- Item 6: the brain uptake index relation `Etest = BUI · Eref`.
 theorem eq_brainUptakeIndex_mul {Etest Eref q injTest injRef brainTest brainRef : ℝ}
     (hEref : Eref ≠ 0) (hq : q ≠ 0) (hit : injTest ≠ 0) (hir : injRef ≠ 0)
     (hbt : brainTest = Etest * (q * injTest)) (hbr : brainRef = Eref * (q * injRef)) :
@@ -385,42 +385,45 @@ theorem exists_extraction_eq_transitTime {V PS L KD A : ℝ} {n : ℕ} (hV : 0 <
     field_simp
 
 /-- **Renkin–Crone extraction with plasma protein binding.** For a single-pass capillary transit
-`T : CapillaryTransit F PS L n K_D A` (plasma flow `F`, permeability–surface area product `PS`,
+`T : CapillaryTransit F PS L n KD A` (plasma flow `F`, permeability–surface area product `PS`,
 capillary length `L`, and a protein at concentration `A` with `n` binding sites of dissociation
-constant `K_D`, in rapid equilibrium with the protein in excess; plug flow without back-flux),
-write `f = freeFraction n K_D A = (K_D / n) / (A + K_D / n)`, `C = T.free + T.bound` for the
-total concentration and `E = T.extraction = 1 - C L / C 0`. Then:
+constant `KD`, in rapid equilibrium with the protein in excess; plug flow without back-flux),
+write `f = freeFraction n KD A = (KD / n) / (A + KD / n)`, `C = T.free + T.bound` for the total
+concentration and `E = T.extraction = 1 - C L / C 0`. Then:
 
-1. If `F, L, K_D > 0`, `n ≥ 1` and `A ≥ 0`: the free fraction is `f` all along the capillary,
+1. If `F, L, KD > 0`, `n ≥ 1` and `A ≥ 0`: the free fraction is `f` all along the capillary,
    `T.free x = f C x`, and `C x = C 0 exp (-(f PS / F) (x / L))` for `x ∈ [0, L]`; if
    `C 0 ≠ 0`, then `E = 1 - exp (-(f PS / F))`. A transit with any inflow concentration `C 0`
    exists.
-2. Without binding, `A = 0` (with `F, L, K_D > 0` and `n ≥ 1`): `f = 1`, and
+2. Without binding, `A = 0` (with `F, L, KD > 0` and `n ≥ 1`): `f = 1`, and
    `E = 1 - exp (-(PS / F))` when `C 0 ≠ 0`, the Renkin–Crone equation.
 3. Along any filter on which, eventually, the transits satisfy the hypotheses of item 1 with
    `C 0 ≠ 0`, all parameters varying, and on which `PS / F → 0` through positive values:
    `E / (f PS / F) → 1`. Without binding (`f = 1`) this says `E / (PS / F) → 1`.
-4. For fixed `n ≥ 1`, `K_D > 0` and `A ≥ 0`, along any filter on which, eventually, `F, L > 0`
+4. For fixed `n ≥ 1`, `KD > 0` and `A ≥ 0`, along any filter on which, eventually, `F, L > 0`
    and `C 0 ≠ 0`, and on which `PS / F → ∞`: `E → 1`.
-5. Two protein concentrations determine `PS / F` and `K_D / n`. Let `A₁ ≠ A₂` be nonnegative,
-   `F, PS, L, K_D, F', L', K_D' > 0` and `n, n' ≥ 1`. If transits with `C 0 ≠ 0` with the
-   parameters `(F, PS, L, n, K_D)` and `(F', PS', L', n', K_D')` have equal extraction fractions
+5. Two protein concentrations determine `PS / F` and `KD / n`. Let `A₁ ≠ A₂` be nonnegative,
+   `F, PS, L, KD, F', L', KD' > 0` and `n, n' ≥ 1`. If transits with `C 0 ≠ 0` with the
+   parameters `(F, PS, L, n, KD)` and `(F', PS', L', n', KD')` have equal extraction fractions
    at `A₁` and equal extraction fractions at `A₂`, then `PS / F = PS' / F'` and
-   `K_D / n = K_D' / n'`.
-6. Brain uptake index: if `brain_test = E_test (q inj_test)` and `brain_ref = E_ref (q inj_ref)`
-   with `E_ref, q, inj_test, inj_ref ≠ 0` (each tracer of the bolus reaches the brain as the same
-   fraction `q` of its injectate radioactivity, and the brain takes up the fraction `E` of what
-   reaches it), then `E_test = brainUptakeIndex brain_test brain_ref inj_test inj_ref · E_ref`.
-7. At fixed `PS > 0` and capillary volume `V > 0` (with `L, K_D > 0`, `n ≥ 1` and `A ≥ 0`), `E`
+   `KD / n = KD' / n'`.
+6. Brain uptake index: if `brainTest = Etest (q injTest)` and `brainRef = Eref (q injRef)` with
+   `Eref, q, injTest, injRef ≠ 0` (each tracer of the bolus reaches the brain as the same
+   fraction `q` of its injectate radioactivity, and the brain takes up the fraction `Etest` or
+   `Eref` of what reaches it), then `Etest = BUI · Eref` with
+   `BUI = brainUptakeIndex brainTest brainRef injTest injRef`.
+7. At fixed `PS > 0` and capillary volume `V > 0` (with `L, KD > 0`, `n ≥ 1` and `A ≥ 0`), `E`
    is a strictly increasing, concave function of the transit time `τ = V / F`: some `g`, strictly
    increasing and concave on `τ > 0`, has `E = g τ` for every transit with plasma flow `V / τ`,
    `τ > 0`, and `C 0 ≠ 0`.
 
 Source: W. M. Pardridge, "A historical review of brain drug delivery", Pharmaceutics 14 (2022)
-1283: Section 11.2 and Equation (4) for items 1, 2 and 5 (the nonlinear-regression estimate of
-`PS / F` and `K_D / n`, stated here as identifiability); Section 11.4.1 for item 6 and for item 3
-with `f = 1` (`E ≈ PS / F` when `F` exceeds `PS`). Items 4 and 7 are elementary consequences of
-item 1 that the source does not state. -/
+1283: Section 11.2 and Equation (4) for items 1, 2 and 5. The source states Equation (4), with
+the unoccupied protein concentration approximated by the total one, without the plug-flow
+derivation of item 1; its nonlinear-regression estimate of `PS / F` and `KD / n` is stated here
+as identifiability (item 5). Section 11.4.1 for item 6, and for item 3 with `f = 1`
+(`E ≈ PS / F` when `F` exceeds `PS`). Items 4 and 7 are elementary consequences of item 1 that
+the source does not state. -/
 theorem renkin_crone_extraction :
     -- 1. the plug-flow model: free fraction, profile, extraction fraction and existence
     (∀ (F PS L KD A : ℝ) (n : ℕ), 0 < F → 0 < L → 0 < n → 0 < KD → 0 ≤ A →
@@ -449,7 +452,7 @@ theorem renkin_crone_extraction :
         (T : ∀ i, CapillaryTransit (F i) (PS i) (L i) n KD A),
       (∀ᶠ i in l, 0 < F i ∧ 0 < L i ∧ (T i).free 0 + (T i).bound 0 ≠ 0) →
       Tendsto (fun i ↦ PS i / F i) l atTop → Tendsto (fun i ↦ (T i).extraction) l (𝓝 1)) ∧
-    -- 5. two protein concentrations determine `PS / F` and `K_D / n`
+    -- 5. two protein concentrations determine `PS / F` and `KD / n`
     (∀ (F PS L KD F' PS' L' KD' A₁ A₂ : ℝ) (n n' : ℕ),
       0 < F → 0 < PS → 0 < L → 0 < n → 0 < KD →
       0 < F' → 0 < L' → 0 < n' → 0 < KD' → 0 ≤ A₁ → 0 ≤ A₂ → A₁ ≠ A₂ →
@@ -478,8 +481,8 @@ theorem renkin_crone_extraction :
     fun KD A n hn hKD hA {_} l F PS L T hT hr ↦ tendsto_extraction_one hn hKD hA T hT hr,
     fun F PS L KD F' PS' L' KD' A₁ A₂ n n' hF hPS hL hn hKD hF' hL' hn' hKD' hA₁ hA₂ hA
       T₁ T₂ T₁' T₂' h₁ h₂ h₁' h₂' hE₁ hE₂ ↦
-      extraction_injective hF hPS hL hn hKD hF' hL' hn' hKD' hA₁ hA₂ hA T₁ T₂ T₁' T₂' h₁ h₂ h₁'
-        h₂' hE₁ hE₂,
+      ratios_eq_of_extraction_eq hF hPS hL hn hKD hF' hL' hn' hKD' hA₁ hA₂ hA T₁ T₂ T₁' T₂' h₁ h₂
+        h₁' h₂' hE₁ hE₂,
     fun _ _ _ _ _ _ _ hEref hq hit hir hbt hbr ↦ eq_brainUptakeIndex_mul hEref hq hit hir hbt hbr,
     fun V PS L KD A n hV hPS hL hn hKD hA ↦
       exists_extraction_eq_transitTime hV hPS hL hn hKD hA⟩
