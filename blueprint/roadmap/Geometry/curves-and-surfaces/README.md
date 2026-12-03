@@ -5,6 +5,7 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Convex boundaries and inscribed balls](convex-boundaries-and-inscribed-balls/README.md)
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
 - [Curvature and geodesics of surfaces of revolution](surfaces-of-revolution/README.md)
+- [Developable surfaces and straight rulings](developable-surfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Geodesics and small distance circles on embedded surfaces](embedded-surface-geodesics/README.md)
