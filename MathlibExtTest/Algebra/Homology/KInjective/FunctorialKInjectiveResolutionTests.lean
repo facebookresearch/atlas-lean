@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Authors: Toskua
-Released under the Apache License, Version 2.0.
 -/
 module
 
@@ -18,7 +17,7 @@ meta import Mathlib.Tactic.NormNum
 
 noncomputable section
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 namespace CochainComplex.KInjectiveTests
 
@@ -66,5 +65,80 @@ example : resolutionInclusion.f 2 rawPoint ≠ resolutionInclusion.f 2 (2, 6) :=
   have hp : rawPoint = (2, 6) := hinj h
   have hfirst : (1 : ℤ) = 2 := congrArg Prod.fst hp
   norm_num at hfirst
+
+/-- The integral singleton supplies actual nonzero values before taking a resolution. -/
+def cellSource : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+  (CochainComplex.singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ)
+
+/-- The identity cone is a nonzero acyclic disk, not a zero-complex test. -/
+def cellDisk : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+  CochainComplex.mappingCone (𝟙 cellSource)
+
+private theorem cellDisk_acyclic : cellDisk.Acyclic :=
+  HomologicalComplex.acyclic_of_homotopy_id_zero
+    (CochainComplex.mappingCone.homotopyToZeroOfId cellSource)
+
+private theorem cellSource_zero_not_isZero : ¬ IsZero (cellSource.X 0) := by
+  intro hz
+  have hZ : IsZero (ModuleCat.of ℤ ℤ) :=
+    hz.of_iso (HomologicalComplex.singleObjXSelf
+      (ComplexShape.up ℤ) 0 (ModuleCat.of ℤ ℤ)).symm
+  have hid : (𝟙 (ModuleCat.of ℤ ℤ)) = 0 := hZ.eq_of_src _ _
+  have hvalue := ConcreteCategory.congr_hom hid (1 : ℤ)
+  norm_num at hvalue
+
+private theorem cellDisk_not_isZero : ¬ IsZero cellDisk := by
+  intro hz
+  have hzero : IsZero (cellDisk.X 0) :=
+    (HomologicalComplex.eval (ModuleCat.{0} ℤ) (ComplexShape.up ℤ) 0).map_isZero hz
+  have hin : (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 = 0 :=
+    hzero.eq_of_tgt _ _
+  have hid : 𝟙 (cellSource.X 0) = 0 := by
+    rw [← CochainComplex.mappingCone.inr_f_snd_v (𝟙 cellSource) 0, hin, zero_comp]
+  exact cellSource_zero_not_isZero ((IsZero.iff_id_eq_zero _).2 hid)
+
+/-- The coefficient map doubles the actual integral disk. On the singleton summand it
+sends the raw integer `1` to `2` before the cell attachment or resolution comparison. -/
+def diskDouble : cellDisk ⟶ cellDisk := (𝟙 cellDisk) + (𝟙 cellDisk)
+
+private theorem diskDouble_not_zero : diskDouble ≠ 0 := by
+  intro h
+  have hdegree := congrArg (fun f : cellDisk ⟶ cellDisk => f.f 0) h
+  let e := HomologicalComplex.singleObjXSelf
+    (ComplexShape.up ℤ) 0 (ModuleCat.of ℤ ℤ)
+  have hraw := congrArg (fun f => e.inv ≫
+    (CochainComplex.mappingCone.inr (𝟙 cellSource)).f 0 ≫ f ≫
+    (CochainComplex.mappingCone.snd (𝟙 cellSource)).v 0 0 (add_zero 0) ≫ e.hom) hdegree
+  have htwo : (𝟙 (ModuleCat.of ℤ ℤ)) + (𝟙 (ModuleCat.of ℤ ℤ)) = 0 := by
+    simpa [diskDouble, HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
+      HomologicalComplex.zero_f, Preadditive.comp_add, Preadditive.add_comp,
+      Category.assoc] using hraw
+  have hvalue := ConcreteCategory.congr_hom htwo (1 : ℤ)
+  norm_num at hvalue
+
+/-- The singleton family of actual disks gives the native cone-attachment step. -/
+def diskCellAttachment : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+  (CochainComplex.killMapsObjectFunctor (ModuleCat.{0} ℤ) Unit
+    (fun _ => cellDisk)).obj cellDisk
+
+def diskCellInclusion : cellDisk ⟶ diskCellAttachment :=
+  (CochainComplex.killMapsObjectInclusion (ModuleCat.{0} ℤ) Unit
+    (fun _ => cellDisk)).app cellDisk
+
+example : ¬ IsZero cellDisk ∧ diskDouble ≠ 0 :=
+  ⟨cellDisk_not_isZero, diskDouble_not_zero⟩
+
+example : QuasiIso diskCellInclusion :=
+  CochainComplex.killMapsObjectInclusion_quasiIso (ModuleCat.{0} ℤ) Unit
+    (fun _ => cellDisk) (fun _ => cellDisk_acyclic) cellDisk
+
+example : homotopic (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)
+    (diskDouble ≫ diskCellInclusion) 0 :=
+  CochainComplex.killMapsObjectInclusion_kills_map (ModuleCat.{0} ℤ) Unit
+    (fun _ => cellDisk) cellDisk () diskDouble
+
+example : MorphismProperty.IsStableUnderFilteredColimits.{0, 0}
+    (HomologicalComplex.quasiIso (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)) := by
+  infer_instance
 
 end CochainComplex.KInjectiveTests
