@@ -47,8 +47,9 @@ private theorem wordMetrics_quasiIsometric [Finite ι] [Finite κ]
   exact_mod_cast hCompare (g⁻¹ * h)
 
 /-- **Any finite generating family tests quasi-isometry to a space.** For a finite generating
-family `P` of `G`, quasi-isometry to `X` for some word metric is equivalent to quasi-isometry
-for the word metric of `P`, including families not indexed by `Fin n` (Löh, Proposition 4.2.5). -/
+family `P` of `G` and a pseudometric space `X`, quasi-isometry to `X` for the word metric of some
+finite generating family of `G` is equivalent to quasi-isometry for the word metric of `P`,
+including families not indexed by `Fin n` (Löh, Proposition 4.2.5). -/
 theorem wordMetricQuasiIsometricTo_iff_of_generators [Finite ι] (P : Generators G ι) :
     WordMetricQuasiIsometricTo G X ↔
       @Metric.QuasiIsometric G X P.normedGroup.toPseudoMetricSpace _ := by
@@ -63,41 +64,52 @@ theorem wordMetricQuasiIsometricTo_iff_of_generators [Finite ι] (P : Generators
       Q.normedGroup.toPseudoMetricSpace P.normedGroup.toPseudoMetricSpace _
       (wordMetrics_quasiIsometric Q P) h⟩
 
-/-- **Quasi-isometric groups: some or every pair of word metrics.** Let `G` be finitely generated
-and let `Q` be a finite generating family of `H`. Quasi-isometry of `G` to `H` with `Q`'s metric
-is equivalent both to its holding for some pair of finite generating families of `G` and `H`
-and to its holding for every pair, where the pairs are enumerated by finite index types
-`Fin n`, `Fin m` (Löh, Definition 4.2.7 and Proposition 4.2.5). -/
-theorem wordMetricQuasiIsometricTo_group_iff [Group.FG G] [Finite κ] (Q : Generators H κ) :
-    let A := @WordMetricQuasiIsometricTo G H _ Q.normedGroup.toPseudoMetricSpace
-    (A ↔ ∃ (n m : ℕ) (P : Generators G (Fin n)) (R : Generators H (Fin m)),
-      @Metric.QuasiIsometric G H P.normedGroup.toPseudoMetricSpace
-        R.normedGroup.toPseudoMetricSpace) ∧
-    (A ↔ ∀ (n m : ℕ) (P : Generators G (Fin n)) (R : Generators H (Fin m)),
-      @Metric.QuasiIsometric G H P.normedGroup.toPseudoMetricSpace
-        R.normedGroup.toPseudoMetricSpace) := by
-  obtain ⟨m, ⟨R⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp Q.fg
+/-- **Quasi-isometric groups: some pair of finite generating families.** Let `Q` be a finite
+generating family of `H`. Then `G` is quasi-isometric to `H` with `Q`'s word metric exactly
+when the word metrics of some finite generating families of `G` and `H` are quasi-isometric,
+with the families indexed by `Fin n` and `Fin m` (Löh, Definition 4.2.7). -/
+theorem wordMetricQuasiIsometricTo_iff_exists_generators [Finite κ] (Q : Generators H κ) :
+    @WordMetricQuasiIsometricTo G H _ Q.normedGroup.toPseudoMetricSpace ↔
+      ∃ (n m : ℕ) (P : Generators G (Fin n)) (R : Generators H (Fin m)),
+        @Metric.QuasiIsometric G H P.normedGroup.toPseudoMetricSpace
+          R.normedGroup.toPseudoMetricSpace := by
   constructor
-  · constructor
-    · rintro ⟨n, P, h⟩
-      refine ⟨n, m, P, R, @Metric.QuasiIsometric.trans G H H
-        P.normedGroup.toPseudoMetricSpace Q.normedGroup.toPseudoMetricSpace
-        R.normedGroup.toPseudoMetricSpace h (wordMetrics_quasiIsometric Q R)⟩
-    · rintro ⟨n, _, P, R', h⟩
-      refine ⟨n, P, @Metric.QuasiIsometric.trans G H H
-        P.normedGroup.toPseudoMetricSpace R'.normedGroup.toPseudoMetricSpace
-        Q.normedGroup.toPseudoMetricSpace h (wordMetrics_quasiIsometric R' Q)⟩
-  · constructor
-    · intro h n _ P R'
-      let _ := Q.normedGroup.toPseudoMetricSpace
-      exact @Metric.QuasiIsometric.trans G H H
-        P.normedGroup.toPseudoMetricSpace Q.normedGroup.toPseudoMetricSpace
-        R'.normedGroup.toPseudoMetricSpace
-        ((wordMetricQuasiIsometricTo_iff_of_generators P).mp h) (wordMetrics_quasiIsometric Q R')
-    · intro h
-      obtain ⟨n, ⟨P⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp ‹Group.FG G›
-      refine ⟨n, P, @Metric.QuasiIsometric.trans G H H
+  · intro h
+    have hfg := @WordMetricQuasiIsometricTo.fg G H _ Q.normedGroup.toPseudoMetricSpace h
+    obtain ⟨n, ⟨P⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp hfg
+    obtain ⟨m, ⟨R⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp Q.fg
+    exact ⟨n, m, P, R, @Metric.QuasiIsometric.trans G H H
+      P.normedGroup.toPseudoMetricSpace Q.normedGroup.toPseudoMetricSpace
+      R.normedGroup.toPseudoMetricSpace
+      ((@wordMetricQuasiIsometricTo_iff_of_generators _ _ _ _
+        Q.normedGroup.toPseudoMetricSpace _ P).mp h) (wordMetrics_quasiIsometric Q R)⟩
+  · rintro ⟨_, _, P, R, h⟩
+    exact (@wordMetricQuasiIsometricTo_iff_of_generators _ _ _ _
+      Q.normedGroup.toPseudoMetricSpace _ P).mpr
+      (@Metric.QuasiIsometric.trans G H H
         P.normedGroup.toPseudoMetricSpace R.normedGroup.toPseudoMetricSpace
-        Q.normedGroup.toPseudoMetricSpace (h n m P R) (wordMetrics_quasiIsometric R Q)⟩
+        Q.normedGroup.toPseudoMetricSpace h (wordMetrics_quasiIsometric R Q))
+
+/-- **Quasi-isometric groups: every pair of finite generating families.** Let `G` be finitely
+generated and `Q` a finite generating family of `H`. Then `G` is quasi-isometric to `H` with
+`Q`'s word metric exactly when the word metrics of every pair of generating families indexed
+by `Fin n` and `Fin m` are quasi-isometric (Löh, Proposition 4.2.5 and Definition 4.2.7). -/
+theorem wordMetricQuasiIsometricTo_iff_forall_generators [Group.FG G] [Finite κ]
+    (Q : Generators H κ) :
+    @WordMetricQuasiIsometricTo G H _ Q.normedGroup.toPseudoMetricSpace ↔
+      ∀ (n m : ℕ) (P : Generators G (Fin n)) (R : Generators H (Fin m)),
+        @Metric.QuasiIsometric G H P.normedGroup.toPseudoMetricSpace
+          R.normedGroup.toPseudoMetricSpace := by
+  constructor
+  · intro h _ _ P R
+    exact @Metric.QuasiIsometric.trans G H H
+      P.normedGroup.toPseudoMetricSpace Q.normedGroup.toPseudoMetricSpace
+      R.normedGroup.toPseudoMetricSpace
+      ((@wordMetricQuasiIsometricTo_iff_of_generators _ _ _ _
+        Q.normedGroup.toPseudoMetricSpace _ P).mp h) (wordMetrics_quasiIsometric Q R)
+  · intro h
+    obtain ⟨n, ⟨P⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp ‹Group.FG G›
+    obtain ⟨m, ⟨R⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp Q.fg
+    exact (wordMetricQuasiIsometricTo_iff_exists_generators Q).mpr ⟨n, m, P, R, h n m P R⟩
 
 end MathlibExt.GroupTheory

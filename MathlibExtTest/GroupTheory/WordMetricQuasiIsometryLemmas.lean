@@ -114,6 +114,14 @@ example (n m : ℕ) (P : Generators (Multiplicative ℤ) (Fin n))
       oneTwo.normedGroup.toPseudoMetricSpace :=
     (wordMetricQuasiIsometricTo_iff_of_generators oneTwo).mpr
       (@Metric.QuasiIsometric.refl (Multiplicative ℤ) oneTwo.normedGroup.toPseudoMetricSpace)
-  exact (wordMetricQuasiIsometricTo_group_iff oneTwo).2.mp h n m P Q
+  exact (wordMetricQuasiIsometricTo_iff_forall_generators oneTwo).mp h n m P Q
+
+-- The existential characterization does not need a finite-generation instance for G.
+example {G H : Type*} [Group G] [Group H] (Q : Generators H (Fin 1))
+    (h : @WordMetricQuasiIsometricTo G H _ Q.normedGroup.toPseudoMetricSpace) :
+    ∃ (n m : ℕ) (P : Generators G (Fin n)) (R : Generators H (Fin m)),
+      @Metric.QuasiIsometric G H P.normedGroup.toPseudoMetricSpace
+        R.normedGroup.toPseudoMetricSpace :=
+  (wordMetricQuasiIsometricTo_iff_exists_generators Q).mp h
 
 end MathlibExt.GroupTheory
