@@ -24,14 +24,14 @@ public section
 
 open CategoryTheory Category Limits
 
-universe uC vC uD vD i j
+universe v u v' u'
 
 namespace CategoryTheory.Functor
 
 private noncomputable def mapExtendAuxIso
-    {ι : Type i} {c : ComplexShape ι}
-    {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasZeroObject C]
-    {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasZeroObject D]
+    {ι : Type u} {c : ComplexShape ι}
+    {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (K : HomologicalComplex C c) (x : Option ι) :
     HomologicalComplex.extend.X ((F.mapHomologicalComplex c).obj K) x ≅
@@ -41,9 +41,9 @@ private noncomputable def mapExtendAuxIso
   | none => F.mapZeroObject.symm
 
 private theorem mapExtendAuxDEq
-    {ι : Type i} {c : ComplexShape ι}
-    {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasZeroObject C]
-    {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasZeroObject D]
+    {ι : Type u} {c : ComplexShape ι}
+    {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (K : HomologicalComplex C c) (x y : Option ι) :
     (mapExtendAuxIso F K x).hom ≫ F.map (HomologicalComplex.extend.d K x y) =
@@ -62,9 +62,9 @@ private theorem mapExtendAuxDEq
         Iso.refl_hom, Category.id_comp, Category.comp_id]
 
 private theorem mapExtendAuxMapEq
-    {ι : Type i} {c : ComplexShape ι}
-    {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasZeroObject C]
-    {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasZeroObject D]
+    {ι : Type u} {c : ComplexShape ι}
+    {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     {K L : HomologicalComplex C c} (φ : K ⟶ L) (x : Option ι) :
     HomologicalComplex.extend.mapX ((F.mapHomologicalComplex c).map φ) x ≫
@@ -79,9 +79,9 @@ private theorem mapExtendAuxMapEq
       Iso.refl_hom, Category.id_comp, Category.comp_id]
 
 private noncomputable def mapExtendObjIso
-    {ι : Type i} {ι' : Type j} {c : ComplexShape ι} {c' : ComplexShape ι'}
-    {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasZeroObject C]
-    {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasZeroObject D]
+    {ι : Type u} {ι' : Type u'} {c : ComplexShape ι} {c' : ComplexShape ι'}
+    {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (e : c.Embedding c') (K : HomologicalComplex C c) :
     (F.mapHomologicalComplex c ⋙ e.extendFunctor D).obj K ≅
@@ -102,12 +102,11 @@ private noncomputable def mapExtendObjIso
 and zero morphisms gives a natural isomorphism from applying `F` degreewise
 and then extending by zero along `e` to extending by zero along `e` and then
 applying `F` degreewise. Its components use the identity in degrees in the
-image of `e` and the zero-object comparison outside that image. Category object universes, morphism universes and the two
-complex-index universes are independent. -/
+image of `e` and the zero-object comparison outside that image. -/
 noncomputable def mapHomologicalComplexExtendIso
-    {ι : Type i} {ι' : Type j} {c : ComplexShape ι}
-    {c' : ComplexShape ι'} {C : Type uC} [Category.{vC} C]
-    [HasZeroMorphisms C] [HasZeroObject C] {D : Type uD} [Category.{vD} D]
+    {ι : Type u} {ι' : Type u'} {c : ComplexShape ι}
+    {c' : ComplexShape ι'} {C : Type v} [Category C]
+    [HasZeroMorphisms C] [HasZeroObject C] {D : Type v'} [Category D]
     [HasZeroMorphisms D] [HasZeroObject D] (F : C ⥤ D)
     [F.PreservesZeroMorphisms] (e : c.Embedding c') :
     F.mapHomologicalComplex c ⋙ e.extendFunctor D ≅
@@ -123,9 +122,9 @@ noncomputable def mapHomologicalComplexExtendIso
       exact mapExtendAuxMapEq F φ (e.r i'))
 
 private theorem mapExtendAuxIso_hom_comp
-    {ι : Type i} {c : ComplexShape ι}
-    {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasZeroObject C]
-    {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasZeroObject D]
+    {ι : Type u} {c : ComplexShape ι}
+    {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (K : HomologicalComplex C c) (x : Option ι) (j : ι)
     (h : x = some j) :
@@ -143,9 +142,9 @@ comparison on `K` with the image under `F` of the zero-extension component
 identification for `K` gives the component identification for the complex
 obtained by applying `F` to `K` degreewise. -/
 theorem mapHomologicalComplexExtendIso_hom_app_f
-    {ι : Type i} {ι' : Type j} {c : ComplexShape ι} {c' : ComplexShape ι'}
-    {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C] [HasZeroObject C]
-    {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] [HasZeroObject D]
+    {ι : Type u} {ι' : Type u'} {c : ComplexShape ι} {c' : ComplexShape ι'}
+    {C : Type v} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    {D : Type v'} [Category D] [HasZeroMorphisms D] [HasZeroObject D]
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (e : c.Embedding c') (K : HomologicalComplex C c)
     (j : ι) (j' : ι') (hj : e.f j = j') :
