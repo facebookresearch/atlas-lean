@@ -766,10 +766,10 @@ theorem quasiIso_of_acyclics {K L : CochainComplex C ℤ}
 omit [IsGrothendieckAbelian.{w} C] in
 /-- A monomorphism with acyclic cokernel is a quasi-isomorphism. -/
 theorem quasiIso_of_mono_of_acyclic_cokernel {K L : CochainComplex C ℤ}
-    (f : K ⟶ L) [Mono f] (h : (cokernel f).Acyclic) : QuasiIso f :=
-  quasiIso_of_shortExact_of_acyclic_X₃
-    (S := ShortComplex.mk f (cokernel.π f) (cokernel.condition f))
-    { exact := ShortComplex.exact_cokernel f } h
+    (f : K ⟶ L) [Mono f] (h : (cokernel f).Acyclic) : QuasiIso f := by
+  let a : Arrow (CochainComplex C ℤ) := Arrow.mk f
+  letI : Mono a.hom := inferInstanceAs (Mono f)
+  exact (ShortComplex.cokernelSequence_shortExact a).quasiIso_f_iff.2 h
 
 omit [IsGrothendieckAbelian.{w} C] in
 /-- The cokernel of a monomorphism which is a quasi-isomorphism is acyclic. -/

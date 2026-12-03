@@ -21,6 +21,7 @@ module
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.CategoryTheory.Abelian.Exact
 public import Mathlib.Algebra.Homology.GrothendieckAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Subobject
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
@@ -140,7 +141,7 @@ private lemma acyclicSubobjectExtension_acyclic (M : CochainComplex C ℤ) (hM :
   obtain ⟨s, hsArrow, hs, hseq⟩ := Subobject.pullbackPreimage_shortExact S.arrow T
   have hT : (T : CochainComplex C ℤ).Acyclic := fun n =>
     (d.acyclic n).of_iso (Subobject.underlyingIso d.f).symm
-  exact acyclic_middle_of_shortExact _ hseq hS hT
+  exact hseq.acyclic_X₂ hS hT
 
 private lemma acyclicSubobjectExtension_strict (M : CochainComplex C ℤ) (hM : M.Acyclic)
     (S : Subobject M) (hS : (S : CochainComplex C ℤ).Acyclic) (htop : S ≠ ⊤) :

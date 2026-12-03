@@ -20,6 +20,7 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import MathlibExt.CategoryTheory.Limits.Shapes.ZeroObjectArrowFunctors
 
 /-!
 # Grothendieck abelian categories have functorial injective embeddings
@@ -60,15 +61,14 @@ along the way (`IsGrothendieckAbelian.generatingMonomorphisms.largerSubobject` u
 the data itself is choice-free apart from the single global `Nonempty.some` picking one
 functorial factorization once and for all.
 
-So the only thing missing is the functor `C ⥤ Arrow C` sending `X` to the arrow
-`X ⟶ 0`, which Mathlib does not have (it has the opposite one,
-`CategoryTheory.RightFreyd.rightFunctor`).  Precomposing the factorization functor with
-it gives `J`, injectivity of the values is Mathlib's instance for
+The existing `CategoryTheory.originalTerminalArrowFunctor (isZero_zero C)` sends `X`
+to the unique arrow `X ⟶ 0`. Precomposing the native factorization functor with
+it gives `J`; injectivity of the values is Mathlib's instance for
 `monoMapFactorizationDataRlp (0 : X ⟶ 0)`, and the natural monomorphism is `i`
 whiskered along it.
 
-The injectivity instance is invoked by name rather than by `infer_instance`: nested
-instance search for it exhausts the default heartbeat budget.
+The injectivity proof uses a type-directed `inferInstanceAs` after identifying the
+unique arrow into zero with the zero morphism.
 
 ## References
 
@@ -86,40 +86,44 @@ namespace CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding
 
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-/-- The functor sending an object `X` to the arrow `X ⟶ 0`.  Feeding it to a functorial
-factorization of monomorphisms turns the factorization into an endofunctor of `C`. -/
-noncomputable def zeroArrowFunctor : C ⥤ Arrow C where
-  obj X := Arrow.mk (0 : X ⟶ (0 : C))
-  map f := Arrow.homMk f (𝟙 (0 : C)) (by simp)
-  map_id _ := by ext <;> simp
-  map_comp _ _ := by ext <;> simp
-
-/-- Mathlib's chosen functorial factorization of a morphism in a Grothendieck abelian
-category as a monomorphism followed by a morphism with the right lifting property
-against all monomorphisms. -/
-noncomputable abbrev factorizationData :
-    FunctorialFactorizationData (monomorphisms C) (monomorphisms C).rlp :=
-  functorialFactorizationData _ _
-
 /-- The functorial injective embedding of [Stacks, Tag 0139]: an endofunctor of `C` whose
-values are injective objects. -/
-noncomputable def embedding : C ⥤ C := zeroArrowFunctor C ⋙ (factorizationData C).Z
+values are injective objects, obtained by factoring the original terminal arrows as
+monomorphisms followed by maps with the right lifting property. -/
+noncomputable def embedding : C ⥤ C :=
+  originalTerminalArrowFunctor (isZero_zero C) ⋙
+    (functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).Z
 
 /-- The values of `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.embedding` are injective
 objects. -/
-theorem injective_embedding_obj (X : C) : Injective ((embedding C).obj X) :=
-  inferInstanceAs (Injective
+theorem injective_embedding_obj (X : C) : Injective ((embedding C).obj X) := by
+  have hzero : (isZero_zero C).from_ X = (0 : X ⟶ (0 : C)) :=
+    (isZero_zero C).eq_of_tgt _ _
+  change Injective
+    ((functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).Z.obj
+      (Arrow.mk ((isZero_zero C).from_ X)))
+  rw [hzero]
+  exact inferInstanceAs (Injective
     (IsGrothendieckAbelian.monoMapFactorizationDataRlp (0 : X ⟶ 0)).Z)
+
+/-- Each value of the single canonical embedding functor is an injective object. -/
+instance (X : C) : Injective ((embedding C).obj X) := injective_embedding_obj C X
 
 /-- The natural embedding of the identity functor into
   `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.embedding`. -/
 noncomputable def unit : 𝟭 C ⟶ embedding C where
-  app X := (factorizationData C).i.app (Arrow.mk (0 : X ⟶ (0 : C)))
-  naturality _ _ f := (factorizationData C).i.naturality ((zeroArrowFunctor C).map f)
+  app X := (functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).i.app
+    ((originalTerminalArrowFunctor (isZero_zero C)).obj X)
+  naturality _ _ f :=
+    (functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).i.naturality
+      ((originalTerminalArrowFunctor (isZero_zero C)).map f)
 
 /-- `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.unit` is a monomorphism at every
 object. -/
-theorem mono_unit_app (X : C) : Mono ((unit C).app X) := (factorizationData C).hi _
+theorem mono_unit_app (X : C) : Mono ((unit C).app X) :=
+  (functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).hi _
+
+/-- Every component of the single canonical embedding unit is monic. -/
+instance (X : C) : Mono ((unit C).app X) := mono_unit_app C X
 
 /-- A Grothendieck abelian category has an actual functorial injective embedding:
 an endofunctor with injective values and a natural componentwise monomorphism into it. -/

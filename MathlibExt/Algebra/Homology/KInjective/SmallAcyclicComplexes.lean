@@ -72,9 +72,10 @@ namespace CochainComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
   [IsGrothendieckAbelian.{w} C]
 
-/-- A cardinal which uniformly bounds the sizes of the terms of the small bounded-above acyclic
-complexes: the supremum over `n` of the `(n + 1)`-st iterate of `κ ↦ #(Subobject (∐_κ U))` at
-`#(Subobject U)`, where `U` is the separator of `C`. -/
+/-- A cardinal in the Grothendieck colimit universe `w` uniformly bounds the numbers of
+subobjects of the terms of the small bounded-above acyclic complexes. It is the supremum over
+`n` of the `(n + 1)`-st iterate of `κ ↦ #(Subobject (∐_κ U))` at `#(Subobject U)`, where `U` is
+the separator of `C`; essential smallness and the coproduct indices use that same universe. -/
 noncomputable def acyclicComplexSizeBound (C : Type u) [Category.{v} C] [Abelian C]
     [IsGrothendieckAbelian.{w} C] : Cardinal.{w} :=
   let U := separator C
@@ -129,13 +130,6 @@ private lemma size_le_cardFn : size (separator C) ≤ cardFn (C := C) (size (sep
     ((equivShrink.{w} _) (⊥ : Subobject (separator C)))
   exact size_mono (Sigma.ι (fun (_ : (size (separator C)).out) ↦ separator C) i)
 
-private theorem hasCoproduct_hom (U X : C) :
-    HasCoproduct (fun (_ : U ⟶ X) ↦ U) := by
-  have : HasCoproduct (fun (_ : Shrink.{w} (U ⟶ X)) ↦ U) := inferInstance
-  exact hasCoproduct_of_equiv_of_iso
-    (fun (_ : Shrink.{w} (U ⟶ X)) ↦ U) (fun (_ : U ⟶ X) ↦ U)
-    (equivShrink _) (fun _ ↦ Iso.refl U)
-
 -- An epimorphism onto `N` restricts to an epimorphism on a subobject of size at most
 -- `cardFn (size N)` (Tag 079J).
 private theorem exists_small_epi {M N : C} (π : M ⟶ N) [Epi π] :
@@ -143,7 +137,10 @@ private theorem exists_small_epi {M N : C} (π : M ⟶ N) [Epi π] :
   classical
   let U := separator C
   let I := Shrink.{w} (Subobject N)
-  have (X : C) : HasCoproduct (fun (_ : U ⟶ X) ↦ U) := hasCoproduct_hom U X
+  have (X : C) : HasCoproduct (fun (_ : U ⟶ X) ↦ U) := by
+    letI : HasCoproductsOfShape (U ⟶ X) C :=
+      Limits.hasCoproductsOfShape_of_small C (U ⟶ X)
+    infer_instance
   let e : (∐ fun (_ : U ⟶ M) ↦ U) ⟶ M := Sigma.desc (fun f ↦ f)
   have : Epi e := (isSeparator_iff_epi U).1 (isSeparator_separator C) M
   have hchoose : ∀ S : Subobject N, S ≠ ⊤ →
@@ -457,8 +454,9 @@ private lemma exists_not_isZero_X (M : CochainComplex C ℤ) (hM₀ : ¬ IsZero 
   ext n
   exact (h n).eq_of_src _ _
 
-/-- Every nonzero acyclic complex contains a nonzero bounded-above acyclic subcomplex
-whose terms have uniformly bounded size. -/
+/-- Every nonzero acyclic complex contains a nonzero bounded-above acyclic subcomplex whose
+terms have at most `acyclicComplexSizeBound C` subobjects, counted in the Grothendieck universe
+`w`. The same `w` supplies the essential smallness and small coproducts in the construction. -/
 theorem exists_small_boundedAbove_acyclic_subcomplex
     (M : CochainComplex C ℤ) (hM : M.Acyclic) (hM₀ : ¬ IsZero M) :
     ∃ (N : CochainComplex C ℤ) (f : N ⟶ M),
@@ -484,8 +482,9 @@ theorem exists_small_boundedAbove_acyclic_subcomplex
     (Functor.map_isZero (HomologicalComplex.eval C (.up ℤ) n) hz).eq_of_tgt _ _
   simpa [hg₀] using hg.symm
 
-/-- Every acyclic complex is an epimorphic image of a coproduct of bounded-above
-acyclic complexes whose terms have uniformly bounded size. -/
+/-- Every acyclic complex is an epimorphic image of a `w`-small coproduct of bounded-above
+acyclic complexes whose numbers of subobjects are bounded by `acyclicComplexSizeBound C` in
+the same Grothendieck colimit universe `w`. -/
 theorem exists_epi_coproduct_small_boundedAbove_acyclic
     (M : CochainComplex C ℤ) (hM : M.Acyclic) :
     ∃ (I : Type w) (N : I → CochainComplex C ℤ)
