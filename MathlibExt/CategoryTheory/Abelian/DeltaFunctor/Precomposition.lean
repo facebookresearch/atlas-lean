@@ -81,7 +81,10 @@ theorem precompose_connecting_comm
       (Hom.app f (n + 1)).app S.obj.X₁ =
     (Hom.app f n).app S.obj.X₃ ≫
       ((precompose F hF U).connecting n).app S at h
-  simpa only [precompose_connecting_app] using h
+  dsimp only [precompose, ShortComplex.mapFunctor, ObjectProperty.lift,
+    ObjectProperty.ι, ShortComplex.π₃, Functor.comp_obj,
+    Functor.mapShortComplex, ShortComplex.map] at h ⊢
+  exact h
 
 /-- Naturality on canonical mapped short exact inputs follows from the
 original connecting natural transformation, without choosing a second
@@ -252,7 +255,10 @@ theorem precompose_connecting_comm
       (Hom.app f n).app S.obj.X₁ =
     (Hom.app f (n + 1)).app S.obj.X₃ ≫
       ((precompose F hF U).connecting n).app S at h
-  simpa only [precompose_connecting_app] using h
+  dsimp only [precompose, ShortComplex.mapFunctor, ObjectProperty.lift,
+    ObjectProperty.ι, ShortComplex.π₃, Functor.comp_obj,
+    Functor.mapShortComplex, ShortComplex.map] at h ⊢
+  exact h
 
 /-- Naturality of the lowering connecting map on canonical mapped exact inputs. -/
 theorem precompose_connecting_naturality (R : A ⥤ B) [R.Additive]
