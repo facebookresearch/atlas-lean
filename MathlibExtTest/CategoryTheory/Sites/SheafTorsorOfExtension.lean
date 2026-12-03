@@ -80,4 +80,23 @@ example {S : ShortComplex (Sheaf J (ModuleCat.{max u v} R))} (hS : S.ShortExact)
       T.torsorClass.{t} = (Abelian.Ext.mk₀ e.inv).comp hS.extClass (zero_add 1) :=
   ⟨_, SheafTorsor.torsorClass_ofShortExact hS e⟩
 
+/-- The map `toX₂` sends the class of `(m, [p])` to `S.f m + p`. -/
+example {S : ShortComplex (Sheaf J (ModuleCat.{max u v} R))} (hS : S.ShortExact)
+    (q : (S.X₃.obj ⋙ forget (ModuleCat.{max u v} R)).sections) (U : Cᵒᵖ) (m : S.X₁.obj.obj U)
+    (p : (SheafTorsor.ofShortExact hS q).P.obj.obj U) :
+    ((SheafTorsor.toX₂ hS q).app U).hom (Submodule.Quotient.mk (m, Finsupp.single p 1) :
+        (SheafTorsor.ofShortExact hS q).Sections U) =
+      (S.f.hom.app U).hom m + @Subtype.val (S.X₂.obj.obj U) _ p := by
+  change SheafTorsor.toX₂Aux hS q U (m, Finsupp.single p 1) = _
+  simp [SheafTorsor.toX₂Aux]
+
+/-- The isomorphism of a torsor with the torsor of its extension sends `p` to the image of the
+class of `(0, [p])` in the sheafification. -/
+example (T : SheafTorsor M) (U : Cᵒᵖ) (p : T.P.obj.obj U) :
+    @Subtype.val (T.extensionSequence.X₂.obj.obj U) _
+        ((SheafTorsor.isoOfShortExactExtension T).hom.hom.hom.app U p) =
+      ((toSheafify J T.extensionPresheaf).app U).hom
+        (Submodule.Quotient.mk ((0 : M.obj.obj U), Finsupp.single p (1 : R))) :=
+  rfl
+
 end MathlibExtTest.CategoryTheory.Sites.SheafTorsorOfExtension
