@@ -277,8 +277,7 @@ private theorem one_sub_X_pow_mul_geomSeries {d : ℕ} (hd : d ≠ 0) :
   rw [sub_mul, one_mul, map_sub, ← mul_comm (geomSeries d) (X ^ d),
     PowerSeries.coeff_mul_X_pow', coeff_geomSeries, PowerSeries.coeff_one]
   by_cases hdn : d ≤ n
-  ·
-    have hn0 : ¬ (n = 0) := by omega
+  · have hn0 : ¬ (n = 0) := by omega
     rw [ite_eq_left hdn, coeff_geomSeries, ite_eq_right hn0]
     have hiff : d ∣ n ↔ d ∣ n - d := by
       constructor
@@ -289,8 +288,7 @@ private theorem one_sub_X_pow_mul_geomSeries {d : ℕ} (hd : d ≠ 0) :
     by_cases h : d ∣ n
     · rw [ite_eq_left h, ite_eq_left (hiff.mp h), sub_self]
     · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mpr hc)), sub_self]
-  ·
-    rw [ite_eq_right hdn, sub_zero]
+  · rw [ite_eq_right hdn, sub_zero]
     by_cases hn : n = 0
     · subst hn; rw [ite_eq_left (dvd_zero d), ite_eq_left rfl]
     · rw [ite_eq_right hn, ite_eq_right (fun hc => hdn (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hc))]

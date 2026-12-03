@@ -71,32 +71,6 @@ universe u
 
 variable {α : Type u}
 
-/-- **Deciding a match at an offset.** Over a type with decidable equality, whether a pattern $p$
-matches a text $t$ at a zero-based offset $k$ is decidable: it holds when $k \le |t|$ and $p$ is
-a prefix of the list obtained from $t$ by dropping its first $k$ entries, and both conditions
-are decidable. -/
-instance decidableMatchAt [DecidableEq α] (pattern text : List α) (offset : Nat) :
-    Decidable (MatchAt pattern text offset) :=
-  inferInstanceAs (Decidable (offset ≤ text.length ∧ pattern <+: text.drop offset))
-
-/-- **Occurrences of a pattern in a text.** For lists $p$ (the pattern) and $t$ (the text) over a
-type with decidable equality, the occurrences of $p$ in $t$ are the offsets $k = 0, 1, \dots, |t|$
-at which $p$ matches $t$, that is, at which $p$ is a prefix of the list obtained from $t$ by
-dropping its first $k$ entries, listed in increasing order. Overlapping occurrences are all
-listed, and the empty pattern occurs at every offset $0, 1, \dots, |t|$. -/
-def occurrences [DecidableEq α] (pattern text : List α) : List Nat :=
-  (List.range (text.length + 1)).filter fun offset => decide (MatchAt pattern text offset)
-
-/-- **Membership in the occurrences.** For lists $p$ and $t$ over a type with decidable equality
-and every natural number $k$, the offset $k$ is an occurrence of $p$ in $t$ if and only if $p$
-matches $t$ at $k$, that is, $k \le |t|$ and $p$ is a prefix of the list obtained from $t$ by
-dropping its first $k$ entries. -/
-theorem mem_occurrences_iff [DecidableEq α] (pattern text : List α) (offset : Nat) :
-    offset ∈ occurrences pattern text ↔ MatchAt pattern text offset := by
-  simp only [occurrences, List.mem_filter, List.mem_range, Nat.lt_succ_iff,
-    decide_eq_true_eq, matchAt_iff]
-  tauto
-
 /-- **Occurrences are equal windows.** For lists $p$ and $t$ over a type with decidable equality
 and every natural number $s$, the offset $s$ is an occurrence of $p$ in $t$ if and only if
 $s + |p| \le |t|$ and the window $t[s, s + |p|)$, made of the $|p|$ entries of $t$ that follow
@@ -158,6 +132,39 @@ theorem occurrences_eq_nil_of_length_lt [DecidableEq α] (pattern text : List α
   intro offset hmem
   rw [mem_occurrences_iff_take_drop] at hmem
   omega
+
+-- The occurrences of a nonempty pattern are counted by their end positions: the number of
+-- occurrences equals the number of `1 ≤ i ≤ |text|` such that the first `i` entries of `text` end
+-- with `pattern`.
+theorem length_occurrences_eq_card_suffix_take [DecidableEq α] {pattern : List α}
+    (hne : pattern ≠ []) (text : List α) :
+    (occurrences pattern text).length =
+      ((Finset.Icc 1 text.length).filter fun i => pattern <:+ text.take i).card := by
+  have hlen := List.length_pos_iff.mpr hne
+  have hnd : (occurrences pattern text).Nodup := List.nodup_range.filter _
+  rw [← List.toFinset_card_of_nodup hnd]
+  apply Finset.card_nbij' (· + pattern.length) (· - pattern.length)
+  · intro k hk
+    obtain ⟨hfit, hsuf⟩ := (matchAt_iff_suffix_take pattern text k).mp
+      ((mem_occurrences_iff pattern text k).mp (List.mem_toFinset.mp hk))
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨by omega, hfit⟩, hsuf⟩
+  · intro i hi
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, List.mem_toFinset] at hi ⊢
+    obtain ⟨⟨-, hix⟩, hsuf⟩ := hi
+    have hwi : pattern.length ≤ i := by
+      simpa [List.length_take, Nat.min_eq_left hix] using hsuf.length_le
+    refine (mem_occurrences_iff pattern text _).mpr
+      ((matchAt_iff_suffix_take pattern text _).mpr ⟨by omega, ?_⟩)
+    rwa [Nat.sub_add_cancel hwi]
+  · intro k _
+    simp
+  · intro i hi
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hi
+    have hwi : pattern.length ≤ i := by
+      simpa [List.length_take, Nat.min_eq_left hi.1.2] using hi.2.length_le
+    simp only
+    omega
 
 /-- **The first occurrence.** For lists $p$ and $t$ over a type with decidable equality and every
 natural number $k$, the first entry of the list of occurrences of $p$ in $t$ is $k$ if and only

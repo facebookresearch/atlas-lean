@@ -1,0 +1,15 @@
+# Control of breathing
+
+Feedback from the lungs, the blood gases and the circulation shapes both the breathing pattern and the heart rate.
+Breathing modulates the heart rate (respiratory sinus arrhythmia) through the cardiac vagal signal. For the heart-period
+model below, the source reports from simulations that the oscillation amplitude peaks at a breathing rate of about 6–7
+breaths per minute; that is a numerical result of the model.
+
+Closed-loop models join a rhythm generator to lung mechanics, gas exchange and chemosensory feedback. For the closed-loop
+model below, the source reports from simulations and bifurcation analysis that normal (eupneic) and pathological
+(tachypneic) breathing coexist, that the rhythm is robust to changes in metabolic demand, and that the loop recovers
+spontaneously from hypoxia (autoresuscitation); these are numerical results of the model.
+
+- [Minimal model of heart period and vagal tone](minimal-model-of-heart-period-and-vagal-tone.md)
+- [Linear sinusoidally modulated reduction of the heart-period model](linear-sinusoidally-modulated-reduction-of-the-heart-period-model.md)
+- [Closed-loop model of respiratory rhythm, lung oxygen and chemosensory feedback](closed-loop-model-of-respiratory-rhythm-lung-oxygen-and-chemosensory-feedback.md)

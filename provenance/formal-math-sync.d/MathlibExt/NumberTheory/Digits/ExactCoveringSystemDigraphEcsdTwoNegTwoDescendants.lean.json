@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "68c22fec221324f7d9202d337748627c5c5b83670596651d2737f9b32edfce10", "rationale": "Move the Formal-Math-derived statement and docstring for ecsd_two_neg_two_cycles from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean into the existing Type 2 descendants module and prove it, preserving its name and statement. Also: Use the public first-edge decomposition in the existing descendants proof. Also: Use the shared scaling equivalence from ExactCoveringSystemDigraph and import OrderOfElement directly."}
+  ]
+}

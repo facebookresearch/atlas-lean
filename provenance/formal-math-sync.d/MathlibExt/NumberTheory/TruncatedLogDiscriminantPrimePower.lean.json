@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TruncatedLogDiscriminantPrimePower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "795b7ca387dfe0b01f25d966de9bfecb4f771615f771fda3b1811146220112d5", "rationale": "Move and prove Cullinan and Gajek-Leonard Corollary 1 from WantedExt/NumberTheory/TruncatedLogDiscriminantWanted.lean, preserving its declaration name, statement, and docstring. The moved docstring retains ATLAS-side text whose backport is pending. Also: Use the public signed-resultant formula in place of importing private declarations. Also: Prove not_isSquare_discr_truncatedLog using the existing modulo-four and odd prime-power criteria."}
+  ]
+}
