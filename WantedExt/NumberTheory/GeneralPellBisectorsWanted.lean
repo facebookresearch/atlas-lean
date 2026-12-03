@@ -13,52 +13,25 @@ public import Mathlib.Algebra.Squarefree.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.NumberTheory.Pell
+public import MathlibExt.NumberTheory.Diophantine.BisectorEquationIntZero
+public import MathlibExt.NumberTheory.Diophantine.BisectorEquationPythagorean
+public import MathlibExt.NumberTheory.Diophantine.NegativePellGcd
 public import MathlibExt.NumberTheory.Diophantine.NegativePellRational
+public import MathlibExt.NumberTheory.Diophantine.GeneralPellClasses
 public import MathlibExt.NumberTheory.GeneralPellBisectors
+public import MathlibExt.NumberTheory.GeneralPellBisectorsRatSolution
 public import MathlibExt.NumberTheory.NegativePellDivisibility
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormTen
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNine
+public import MathlibExt.NumberTheory.GeneralPellBisectorsNegPellFDvdIff
+public import MathlibExt.NumberTheory.NegativePellSequences
+public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
+public import MathlibExt.NumberTheory.RationalBisectorParametrization
+public import MathlibExt.NumberTheory.NegativePellAdditionFormulas
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Rational solutions of the bisector equation.** Let $a, b, c$ be rational numbers with
-$|a| \ne |b|$ and $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$. Then there are a square-free
-natural number $d > 0$ and rational numbers $a_2, b_2$ with $a^2 - d a_2^2 = -1$ and
-$b^2 - d b_2^2 = -1$ such that either $a_2 + b_2 \ne 0$ and
-$c = (a b_2 + a_2 b) / (a_2 + b_2)$, or $b_2 - a_2 \ne 0$ and $c = (a b_2 - a_2 b) / (b_2 - a_2)$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 1(b)
-(`integers-2024-A111-prop-1`). -/
-public theorem_wanted bisector_equation_rat_solution (a b c : ℚ) (hab : |a| ≠ |b|)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) :
-    ∃ d : ℕ, 0 < d ∧ Squarefree d ∧ ∃ a₂ b₂ : ℚ, a ^ 2 - d * a₂ ^ 2 = -1 ∧
-      b ^ 2 - d * b₂ ^ 2 = -1 ∧
-      ((b₂ + a₂ ≠ 0 ∧ c = (a * b₂ + a₂ * b) / (b₂ + a₂)) ∨
-        (b₂ - a₂ ≠ 0 ∧ c = (a * b₂ - a₂ * b) / (b₂ - a₂)))
-
-/-- **Symmetries of the bisector equation.** Let $a, b, c$ be real numbers with
-$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$. Then the triples $(-a, -b, -c)$ and $(b, a, c)$
-satisfy the same equation, and so does $(a, b, -c^{-1})$ when $c \ne 0$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 2(a)
-(`integers-2024-A111-prop-2`). -/
-public theorem_wanted bisector_equation_symm (a b c : ℝ)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) :
-    (c ≠ 0 → (a - -c⁻¹) ^ 2 * (b ^ 2 + 1) = (b - -c⁻¹) ^ 2 * (a ^ 2 + 1)) ∧
-      (-a - -c) ^ 2 * ((-b) ^ 2 + 1) = (-b - -c) ^ 2 * ((-a) ^ 2 + 1) ∧
-      (b - c) ^ 2 * (a ^ 2 + 1) = (a - c) ^ 2 * (b ^ 2 + 1)
-
-/-- **No nontrivial integer solutions of the bisector equation with $a = 0$ or $b = 0$.** Let
-$a, b, c$ be integers with $a = 0$ or $b = 0$ and
-$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$. Then $|a| = |b|$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 2(b)
-(`integers-2024-A111-prop-2`). -/
-public theorem_wanted bisector_equation_int_zero (a b c : ℤ) (h0 : a = 0 ∨ b = 0)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) : |a| = |b|
 
 /-- **Integer solutions of the bisector equation.** For a natural number $d > 1$ such that
 $x^2 - d y^2 = -1$ has an integer solution, let $(X, Y)$ be its solution in positive integers
@@ -92,195 +65,6 @@ public theorem_wanted bisector_equation_int_solution (a b c : ℤ) (hab : |a| �
             s * negPellF 2 (2 * n))
           (a, b, c) = t ∨ (b, a, c) = t)
 
-/-- **Bisector-equation solutions from the negative Pell sequences.** Let $d > 1$ be a natural
-number such that $x^2 - d y^2 = -1$ has an integer solution, let $(X, Y)$ be its solution in
-positive integers with $Y$ least, and define integers $f_k$ and $g_k$ by
-$f_k + g_k \sqrt{d} = (X + Y \sqrt{d})^k$ for natural numbers $k$. Let $m, n > 0$ be natural
-numbers and put $a = f_{(2m-1)(2n-1)}$, $b = f_{(2m-1)(2n+1)}$ and
-$c = g_{(2m-1) 2n} / g_{2m-1}$. Then $g_{2m-1}$ divides $g_{(2m-1) 2n}$, so $c$ is an integer, and
-$$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1).$$
-
-Source: converse of Theorem 3 for Form (9); the square-freeness of $d$ is not needed here.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 3, converse for (9)
-(`integers-2024-A111-thm-3`). -/
-public theorem_wanted bisector_equation_form_nine (d m n : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (hm : 0 < m) (hn : 0 < n) :
-    let a := negPellF d ((2 * m - 1) * (2 * n - 1))
-    let b := negPellF d ((2 * m - 1) * (2 * n + 1))
-    let c := negPellG d ((2 * m - 1) * (2 * n)) / negPellG d (2 * m - 1)
-    negPellG d (2 * m - 1) ∣ negPellG d ((2 * m - 1) * (2 * n)) ∧
-      (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)
-
-/-- **Bisector-equation solutions from the powers of $1 + \sqrt{2}$.** The least solution of
-$x^2 - 2 y^2 = -1$ in positive integers is $(1, 1)$; define integers $f_k$ and $g_k$ by
-$f_k + g_k \sqrt{2} = (1 + \sqrt{2})^k$ for natural numbers $k$. For every natural number $n > 0$,
-the integers $a = f_{2n-1}$, $b = -f_{2n+1}$ and $c = f_{2n}$ satisfy
-$$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1).$$
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 3, converse for (10)
-(`integers-2024-A111-thm-3`). -/
-public theorem_wanted bisector_equation_form_ten (n : ℕ) (hn : 0 < n) :
-    let a := negPellF 2 (2 * n - 1)
-    let b := -negPellF 2 (2 * n + 1)
-    let c := negPellF 2 (2 * n)
-    (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)
-
-/-- **Finitely many classes of solutions of a general Pell equation.** Let $d > 0$ be an integer
-that is not a perfect square, let $\varepsilon$ be the fundamental solution of $x^2 - dy^2 = 1$,
-viewed as a unit of $\mathbb{Z}[\sqrt d]$, and let $z \ne 0$ be an integer such that
-$x^2 - dy^2 = z$ has an integral solution. Then there is a finite set $S$ of integral solutions
-$(a, b)$ of $x^2 - dy^2 = z$ such that every integral solution $(x, y)$ satisfies
-$x + y\sqrt d = \pm \varepsilon^n (a + b\sqrt d)$ in $\mathbb{Z}[\sqrt d]$ for some $(a, b) \in S$,
-some sign and some $n \in \mathbb{Z}$.
-
-The paper uses the fundamental unit of norm $\pm 1$; the powers of $\varepsilon$ are among its
-powers, so this form implies the paper's.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 6 (quoting its reference [4,
-Corollary 3.5]) (`integers-2024-A111-thm-6`). -/
-public theorem_wanted generalPell_finitely_many_classes (d : ℤ) (hd₀ : 0 < d)
-    (hd : ¬IsSquare d) (ε : Pell.Solution₁ d) (hε : Pell.IsFundamental ε) (z : ℤ) (hz : z ≠ 0)
-    (hsol : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = z) :
-    ∃ s : Finset (ℤ × ℤ), (∀ p ∈ s, p.1 ^ 2 - d * p.2 ^ 2 = z) ∧
-      ∀ x y : ℤ, x ^ 2 - d * y ^ 2 = z → ∃ p ∈ s, ∃ n : ℤ, ∃ σ : ℤ√d, (σ = 1 ∨ σ = -1) ∧
-        (⟨x, y⟩ : ℤ√d) = σ * ((ε ^ n : Pell.Solution₁ d) : ℤ√d) * ⟨p.1, p.2⟩
-
-/-- **Basic properties of the negative Pell sequences.** Let $d > 1$ be a natural number such that
-$x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural numbers with
-least positive $Y$, and define integers $f_n, g_n$ by $(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$.
-Then $f_n^2 - d g_n^2 = (-1)^n$ for every $n \ge 0$, the sequence $(g_n)_{n \ge 0}$ is strictly
-increasing, the sequence $(f_n)_{n \ge 1}$ is strictly increasing, and, with the real numbers
-$\varepsilon = X + Y\sqrt{d}$ and $\varepsilon' = X - Y\sqrt{d}$, for every $n \ge 0$
-$$f_n = \frac{\varepsilon^n + \varepsilon'^n}{2},$$
-$$g_n = \frac{\varepsilon^n - \varepsilon'^n}{2\sqrt{d}}.$$
-
-The sequence $(f_n)_{n \ge 0}$ is not strictly increasing when $d = 2$, since $f_0 = f_1 = 1$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 5 (`integers-2024-A111-prop-5`). -/
-public theorem_wanted negPell_sequences_basic (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
-    (∀ n : ℕ, negPellF d n ^ 2 - d * negPellG d n ^ 2 = (-1) ^ n) ∧
-      StrictMono (negPellG d) ∧ StrictMonoOn (negPellF d) (Set.Ici 1) ∧
-      ∀ n : ℕ,
-        (negPellF d n : ℝ) = ((negPellFundX d + negPellFundY d * √d) ^ n +
-          (negPellFundX d - negPellFundY d * √d) ^ n) / 2 ∧
-        (negPellG d n : ℝ) = ((negPellFundX d + negPellFundY d * √d) ^ n -
-          (negPellFundX d - negPellFundY d * √d) ^ n) / (2 * √d)
-
-/-- **Addition and doubling formulas for the negative Pell sequences.** Let $d$ be a natural
-number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution of
-$x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and let $f_n$ and $g_n$ be the
-integers defined by $f_0 = 1$, $g_0 = 0$, $f_{n+1} = X f_n + dY g_n$ and
-$g_{n+1} = Y f_n + X g_n$, so that $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. Then for all natural
-numbers $n \le m$,
-$$
-\begin{aligned}
-f_{m+n} &= f_m f_n + d g_m g_n, & g_{m+n} &= f_m g_n + g_m f_n, \\
-f_{m-n} &= (-1)^n (f_m f_n - d g_m g_n), & g_{m-n} &= (-1)^{n+1} (f_m g_n - g_m f_n), \\
-f_{2n} &= f_n^2 + d g_n^2, & g_{2n} &= 2 f_n g_n.
-\end{aligned}
-$$
-
-The paper also assumes $d > 1$; this is not needed.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 6 (`integers-2024-A111-prop-6`). -/
-public theorem_wanted negPell_addition_formulas (d : ℕ) (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1)
-    (m n : ℕ) (hnm : n ≤ m) :
-    negPellF d (m + n) = negPellF d m * negPellF d n + d * negPellG d m * negPellG d n ∧
-      negPellG d (m + n) = negPellF d m * negPellG d n + negPellG d m * negPellF d n ∧
-      negPellF d (m - n) =
-        (-1) ^ n * (negPellF d m * negPellF d n - d * negPellG d m * negPellG d n) ∧
-      negPellG d (m - n) =
-        (-1) ^ (n + 1) * (negPellF d m * negPellG d n - negPellG d m * negPellF d n) ∧
-      negPellF d (2 * n) = negPellF d n ^ 2 + d * negPellG d n ^ 2 ∧
-      negPellG d (2 * n) = 2 * negPellF d n * negPellG d n
-
-/-- **Sum and difference formulas for the negative Pell sequences.** Let $d$ be a natural number
-such that $x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural
-numbers with least positive $Y$, and define integers $f_n, g_n$ by
-$(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$, computed formally with $(\sqrt{d})^2 = d$. Let $m > n$
-be natural numbers. If $n$ is even, then
-$$f_{m+n} + f_{m-n} = 2 f_m f_n, \qquad f_{m+n} - f_{m-n} = 2 d g_m g_n,$$
-$$g_{m+n} + g_{m-n} = 2 g_m f_n, \qquad g_{m+n} - g_{m-n} = 2 f_m g_n;$$
-if $n$ is odd, then
-$$f_{m+n} + f_{m-n} = 2 d g_m g_n, \qquad f_{m+n} - f_{m-n} = 2 f_m f_n,$$
-$$g_{m+n} + g_{m-n} = 2 f_m g_n, \qquad g_{m+n} - g_{m-n} = 2 g_m f_n.$$
-
-The source also assumes $d > 1$, which is not needed.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 7 (`integers-2024-A111-prop-7`). -/
-public theorem_wanted negPell_sum_difference_formulas (d : ℕ)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hnm : n < m) :
-    negPellF d (m + n) + negPellF d (m - n) =
-        (if n % 2 = 0 then 2 * negPellF d m * negPellF d n
-          else 2 * d * negPellG d m * negPellG d n) ∧
-      negPellF d (m + n) - negPellF d (m - n) =
-        (if n % 2 = 0 then 2 * d * negPellG d m * negPellG d n
-          else 2 * negPellF d m * negPellF d n) ∧
-      negPellG d (m + n) + negPellG d (m - n) =
-        (if n % 2 = 0 then 2 * negPellG d m * negPellF d n
-          else 2 * negPellF d m * negPellG d n) ∧
-      negPellG d (m + n) - negPellG d (m - n) =
-        (if n % 2 = 0 then 2 * negPellF d m * negPellG d n
-          else 2 * negPellG d m * negPellF d n)
-
-
-/-- **Coprimality of the negative Pell sequences.** Let $d > 1$ be a natural number such that
-$x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural numbers with
-least positive $Y$, and define integers $f_n, g_n$ by $(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$.
-Then for every $n > 0$, $\gcd(d, f_n) = 1$ and $\gcd(f_n, g_n) = 1$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(a) (`integers-2024-A111-thm-11`). -/
-public theorem_wanted negPell_gcd_eq_one (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) (hn : 0 < n) :
-    Int.gcd d (negPellF d n) = 1 ∧ Int.gcd (negPellF d n) (negPellG d n) = 1
-
-/-- **Coprimality of negative Pell terms whose indices have an even ratio.** Let $d > 1$ be a
-natural number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution
-of $x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$
-and $g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. If $0 < n \le m$ are
-natural numbers such that $n$ divides $m$ and $m / n$ is even, then $\gcd(f_m, f_n) = 1$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(b) (`integers-2024-A111-thm-11`). -/
-public theorem_wanted negPellF_gcd_of_even_quotient (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n) (hnm : n ≤ m)
-    (hdvd : n ∣ m) (heven : Even (m / n)) :
-    Int.gcd (negPellF d m) (negPellF d n) = 1
-
-/-- **Divisibility between terms of the negative Pell sequence.** Let $d > 1$ be a natural
-number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution of
-$x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$ and
-$g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. For natural numbers
-$0 < n \le m$, $f_n$ divides $f_m$ if and only if either $d = 2$ and $n = 1$, or $n$ divides $m$
-and $m / n$ is odd.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(c) (`integers-2024-A111-thm-11`). -/
-public theorem_wanted negPellF_dvd_iff (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n) (hnm : n ≤ m) :
-    negPellF d n ∣ negPellF d m ↔ (d = 2 ∧ n = 1) ∨ (n ∣ m ∧ Odd (m / n))
-
-/-- **Solutions of |x² − dy²| = z are even when d ≡ 1 and z ≡ 4 (mod 8).** Let $d$ and $z$ be
-integers with $d \equiv 1 \pmod 8$ and $z \equiv 4 \pmod 8$. If integers $x$ and $y$ satisfy
-$|x^2 - dy^2| = z$, then $x$ and $y$ are both even.
-
-The paper also assumes $z > 1$; this is not needed. The second sentence of part (c) of the
-paper's lemma, on the fundamental unit, is not formalized.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Lemma 1(c), first sentence
-(`integers-2024-A111-lem-1`). -/
-public theorem_wanted even_of_abs_sq_sub_mul_sq_four_mod_eight (d z : ℤ) (hd : d % 8 = 1)
-    (hz : z % 8 = 4) (x y : ℤ) (h : |x ^ 2 - d * y ^ 2| = z) : Even x ∧ Even y
 
 open Classical in
 /-- **Primes with strictly primitive representations.** For an integer $d$, $S(d)$ is the set of
@@ -291,7 +75,8 @@ Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between P
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
 (`integers-2024-A111-thm-8`). -/
 def strictPrimitivePrimes (d : ℤ) : Set ℕ :=
-  {p | p.Prime ∧ ∃ l : ℕ, 0 < l ∧ ∃ x y : ℤ, IsCoprime x (d * y) ∧ |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ l}
+  {p | p.Prime ∧ ∃ l : ℕ, 0 < l ∧ ∃ x y : ℤ,
+    IsCoprime x (d * y) ∧ |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ l}
 
 open Classical in
 /-- **Strictly primitive exponent.** Let $d$ be an integer and $p$ a natural number, and let
@@ -382,41 +167,6 @@ theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := b
     Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
   omega
 
-/-- **Pythagorean parametrization of rational solutions of the bisector equation.** Let $a, b, c$
-be rational numbers with $|a| \ne |b|$ and $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$, and suppose
-that $a^2 + 1$ and $b^2 + 1$ are squares of rational numbers. Then there are integers $l, m, n$ with
-$|l| \ne |m|$, $l m \ne n^2$ and $l m n \ne 0$ such that
-$$a = \frac{l^2 - n^2}{2 l n}, \qquad b = \frac{m^2 - n^2}{2 m n},$$
-and
-$$c = \frac{l m - n^2}{(l + m) n} \qquad \text{or} \qquad c = -\frac{(l + m) n}{l m - n^2}.$$
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1(i)
-(`integers-2024-A111-thm-1`). -/
-public theorem_wanted bisector_equation_rat_solution_pythagorean (a b c : ℚ) (hab : |a| ≠ |b|)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1))
-    (ha : ∃ a₂ : ℚ, a ^ 2 - a₂ ^ 2 = -1) (hb : ∃ b₂ : ℚ, b ^ 2 - b₂ ^ 2 = -1) :
-    ∃ l m n : ℤ, |l| ≠ |m| ∧ l * m ≠ n ^ 2 ∧ l * m * n ≠ 0 ∧
-      a = ((l : ℚ) ^ 2 - n ^ 2) / (2 * l * n) ∧ b = ((m : ℚ) ^ 2 - n ^ 2) / (2 * m * n) ∧
-      (c = ((l : ℚ) * m - n ^ 2) / ((l + m) * n) ∨ c = -(((l : ℚ) + m) * n) / (l * m - n ^ 2))
-
-/-- **Parametric rational solutions of the bisector equation.** Let $l, m, n$ be integers with
-$|l| \ne |m|$, $l m \ne n^2$ and $l m n \ne 0$, and put
-$$a = \frac{l^2 - n^2}{2 l n}, \qquad b = \frac{m^2 - n^2}{2 m n}.$$
-Then each of the rational numbers
-$$c = \frac{l m - n^2}{(l + m) n} \qquad \text{and} \qquad c = -\frac{(l + m) n}{l m - n^2}$$
-satisfies $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 1, converse
-for (2) (`integers-2024-A111-thm-1`). -/
-public theorem_wanted bisector_equation_form_two (l m n : ℤ) (hlm : |l| ≠ |m|)
-    (hn2 : l * m ≠ n ^ 2) (h0 : l * m * n ≠ 0) :
-    let a : ℚ := ((l : ℚ) ^ 2 - n ^ 2) / (2 * l * n)
-    let b : ℚ := ((m : ℚ) ^ 2 - n ^ 2) / (2 * m * n)
-    ∀ c ∈ ({((l : ℚ) * m - n ^ 2) / ((l + m) * n), -(((l : ℚ) + m) * n) / (l * m - n ^ 2)} :
-        Set ℚ), (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)
-
 /-- **Powers of strictly primitive solutions.** Let $d > 1$ be a square-free integer, $p$ an odd
 prime, and $m, n > 0$ natural numbers. Write elements of $\mathbb{Z}[\sqrt{d}]$ as $u + v\sqrt{d}$
 with integers $u, v$, and let $N(u + v\sqrt{d}) = u^2 - d v^2$ be the norm. If
@@ -480,7 +230,8 @@ public theorem_wanted strictPrimitivePrimes_eq_split (d : ℤ) (hd : 1 < d) (hsq
     (hcase : d % 8 = 1 ∨ (d % 8 = 5 ∧ ∀ u : (NumberField.RingOfIntegers K)ˣ,
       ((u : NumberField.RingOfIntegers K) : K) ∈ Algebra.adjoin ℤ {s}) ∨ d % 4 = 2) :
     strictPrimitivePrimes d =
-      {p : ℕ | p.Prime ∧ ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
+      {p : ℕ | p.Prime ∧
+        ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
 
 /-- **Strictly primitive primes are 2 and the split primes.** Let $d > 1$ be a square-free
 integer, let $K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$
@@ -500,7 +251,8 @@ public theorem_wanted strictPrimitivePrimes_eq_split_insert_two (d : ℤ) (hd : 
     (hη : ∃ u : (NumberField.RingOfIntegers K)ˣ,
       ((u : NumberField.RingOfIntegers K) : K) ∉ Algebra.adjoin ℤ {s}) :
     strictPrimitivePrimes d = insert 2
-      {p : ℕ | p.Prime ∧ ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
+      {p : ℕ | p.Prime ∧
+        ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
 
 /-- **The strictly primitive exponent is at most the class number.** Let $d > 1$ be a squarefree
 integer with $d \equiv 2$ or $d \equiv 3 \pmod 4$, and let $K$ be a number field of degree $2$

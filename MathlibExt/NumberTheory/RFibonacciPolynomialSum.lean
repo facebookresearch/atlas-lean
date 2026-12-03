@@ -18,8 +18,22 @@ import Mathlib.Tactic.LinearCombination
 # The r-Fibonacci polynomials and their partial sums
 
 This file defines the r-Fibonacci polynomials by their initial values and recurrence, identifies
-the case `r = 1`, `x = y = 1` with the Fibonacci numbers, and proves the closed form
-`sum_rFibonacciPolynomial` for the sum of the first `n` of them.
+the case `r = 1`, `x = y = 1` with the Fibonacci numbers, and gives closed forms for the sum of
+the first `n` terms and for their alternating sum over a field for `r ≥ 1`, provided the respective
+denominators `1 - x - y` and `1 + x + (-1)^r * y` are nonzero.
+
+## References
+
+* Sadjia Abbad and Hacène Belbachir, *The r-Fibonacci Polynomial and Its Companion Sequences
+  Linked with Some Classical Sequences*, INTEGERS 25 (2025), Article A38, pp. 1–20,
+  Section 4 and Corollaries 2 and 3 (p. 11).
+  https://zenodo.org/records/15283706/files/z38.pdf?download=1
+* Sadjia Abbad, Hacène Belbachir, and Benali Benzaghou, *Companion sequences associated to the
+  r-Fibonacci sequence: algebraic and combinatorial properties*, Turkish Journal of Mathematics
+  43 (2019), pp. 1095–1114, Theorem 4 (the unweighted sum cited in Corollary 2).
+  https://journals.tubitak.gov.tr/math/vol43/iss3/4/
+* The recurrence-scaling argument parallels `sum_neg_one_pow_mul_rLucasPolynomial` and its
+  scaling step in `MathlibExt.NumberTheory.RLucasPolynomialAlternatingSum`.
 -/
 
 namespace MetaMathlibExt
@@ -151,6 +165,57 @@ public theorem sum_rFibonacciPolynomial {K : Type*} [Field K] {r : ℕ} (hr : 1 
       exact Finset.sum_congr rfl fun j _ => by rw [show n + 1 + j - r = n + (j + 1) - r by omega]
     rw [Finset.sum_Icc_succ_top (by omega), hwin]
     linear_combination ih + hrec n
+
+/-- **Alternating sum of $r$-Fibonacci polynomials.** Let $K$ be a field, let $r \ge 1$ be a
+natural number, let $x, y \in K$ with $1 + x + (-1)^r y \ne 0$, and write $U_j$ for the
+$r$-Fibonacci polynomial $U^{(r)}_j(x, y)$. Then for every natural number $n$,
+$$
+\sum_{j=1}^{n} (-1)^{j-1} U_j =
+\frac{1 - (-1)^n U_{n+1} + (-1)^r y \sum_{j=1}^{r} (-1)^{n-r+j-1} U_{n-r+j}}{1 + x + (-1)^r y},
+$$
+where the terms of the inner sum with $n - r + j \le 0$ are zero.
+
+Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
+Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
+Article A38, Corollary 3 (`integers-2025-A38-cor-3`). -/
+public theorem sum_neg_one_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r : ℕ}
+    (hr : 1 ≤ r) (x y : K) (hP : 1 + x + (-1) ^ r * y ≠ 0) (n : ℕ) :
+    ∑ j ∈ Finset.Icc 1 n, (-1) ^ (j - 1) * rFibonacciPolynomial r x y j
+      = (1 - (-1) ^ n * rFibonacciPolynomial r x y (n + 1)
+          + (-1) ^ r * y * ∑ j ∈ Finset.Icc 1 r,
+              (-1) ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
+        / (1 + x + (-1) ^ r * y) := by
+  have hscale (m : K) (j : ℕ) :
+      rFibonacciPolynomial r (m * x) (m ^ (r + 1) * y) j =
+        m ^ (j - 1) * rFibonacciPolynomial r x y j := by
+    induction j using Nat.strong_induction_on with
+    | ind j ih =>
+      cases j with
+      | zero => simp only [rFibonacciPolynomial_zero, mul_zero]
+      | succ j =>
+        rw [Nat.add_sub_cancel]
+        rcases lt_or_ge j r with hj | hj
+        · rw [rFibonacciPolynomial_succ_of_lt _ _ hj, rFibonacciPolynomial_succ_of_lt _ _ hj,
+            mul_pow]
+        · rw [rFibonacciPolynomial_succ_of_le _ _ hj, rFibonacciPolynomial_succ_of_le _ _ hj,
+            ih j (Nat.lt_succ_self j), ih (j - r) (by omega)]
+          have hx : m ^ j = m ^ (j - 1) * m := by
+            rw [← pow_succ, show j - 1 + 1 = j by omega]
+          by_cases h : j = r
+          · rw [show j - r = 0 by omega, rFibonacciPolynomial_zero, hx]
+            ring
+          · have hy : m ^ (r + 1) * m ^ (j - r - 1) = m ^ j := by
+              rw [← pow_add, show r + 1 + (j - r - 1) = j by omega]
+            linear_combination
+              (x * rFibonacciPolynomial r x y j) * (-hx) +
+              (y * rFibonacciPolynomial r x y (j - r)) * hy
+  have hden : 1 - (-1 : K) * x - (-1) ^ (r + 1) * y = 1 + x + (-1) ^ r * y := by
+    ring
+  have h := sum_rFibonacciPolynomial hr ((-1) * x) ((-1) ^ (r + 1) * y) (hden ▸ hP) n
+  simp only [hscale, Nat.add_sub_cancel, hden] at h
+  rw [h]
+  congr 1
+  ring
 
 end
 
