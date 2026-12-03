@@ -64,6 +64,7 @@
 - [Order of iterates of $L_k$ against order of iterates of $F_k$](hof-l-iterate-le-iff-hofstadter-f-iterat.md)
 - [Comparing $L_k$ with $L_{k+1}$](hof-l-succ-comparison.md)
 - [Iterates of $L_{k+1}$ lie below iterates of $L_k$](hof-l-iterate-succ-le.md)
+- [Comparing consecutive Hofstadter image-length functions](hofstadter-image-length-succ-comparison.md)
 - [Iterates of consecutive Hofstadter functions are ordered](hofstadter-f-iterate-le-succ.md)
 - [Shifted order of iterates of consecutive Hofstadter functions](hofstadter-f-iterate-succ-le-iterate.md)
 - [Comparing $L_{k+1}^{j+1}(1)$ with $L_k^j(1)$](hof-l-iterate-one-succ-sub.md)

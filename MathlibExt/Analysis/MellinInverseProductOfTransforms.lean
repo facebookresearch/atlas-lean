@@ -45,10 +45,8 @@ namespace MetaMathlibExt
 open Complex MeasureTheory Set
 open scoped ComplexOrder
 
-namespace MellinInverseProductOfTransforms
-
 -- A measure on `ℝ` whose restriction to `(0, ∞)` integrates `t^{-σ}` is σ-finite there.
-private theorem sigmaFinite_restrict_Ioi {μ : Measure ℝ} {σ : ℝ}
+theorem sigmaFinite_restrict_Ioi_of_integrableOn_rpow {μ : Measure ℝ} {σ : ℝ}
     (hμ : IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) μ) : SigmaFinite (μ.restrict (Ioi 0)) := by
   set ν := μ.restrict (Ioi 0)
   set g : ℝ → ENNReal := fun t => ENNReal.ofReal (t ^ (-σ))
@@ -65,6 +63,8 @@ private theorem sigmaFinite_restrict_Ioi {μ : Measure ℝ} {σ : ℝ}
       (hne.mono fun t ht => by simpa using ht.1)
   rw [← heq]
   exact SigmaFinite.withDensity_of_ne_top htop
+
+namespace MellinInverseProductOfTransforms
 
 -- `(∏ t_j)^z = ∏ t_j^z` for nonnegative reals `t_j`.
 private theorem ofReal_prod_cpow {ι : Type*} (s : Finset ι) (t : ι → ℝ) (ht : ∀ j, 0 ≤ t j)
@@ -123,7 +123,7 @@ theorem mellinInv_prod_transform_inv_sub_pow {r m : ℕ} (hm : 2 ≤ m) {a σ : 
           (fun s => (∏ j, ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂μ j) * ((s - a) ^ m)⁻¹) x).re)) := by
   -- Notation.
   set ν : Fin r → Measure ℝ := fun j => (μ j).restrict (Ioi 0) with hν
-  have : ∀ j, SigmaFinite (ν j) := fun j => sigmaFinite_restrict_Ioi (hμ j)
+  have : ∀ j, SigmaFinite (ν j) := fun j => sigmaFinite_restrict_Ioi_of_integrableOn_rpow (hμ j)
   set P : Measure (Fin r → ℝ) := Measure.pi ν with hP
   set Iv : ℝ → ℂ := fun z => mellinInv σ (fun s => ((s - a) ^ m)⁻¹) z with hIv
   set J : ℝ → ℂ := fun x =>
