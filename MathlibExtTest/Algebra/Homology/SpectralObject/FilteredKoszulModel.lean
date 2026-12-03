@@ -292,13 +292,13 @@ private theorem native_boundary_on_raw :
   rw [((CochainComplex.mappingCone.triangle inclusion).obj₁).liftCycles_shift_homologyπ_assoc
     _ _ _ _ 0 (by decide) 1 next_zero]
   dsimp only [e]
-  rw [Iso.inv_hom_id_app, Category.comp_id]
+  erw [Iso.inv_hom_id_app, Category.comp_id]
   have hr : rawConeRepresentative ≫
       (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1) ≫
         (((CochainComplex.mappingCone.triangle inclusion).obj₁).shiftFunctorObjXIso
           1 (-1) 0 (by rfl)).hom = lowerRepresentative :=
     native_minus_first_of_raw
-  simpa only [hr]
+  simpa only [Category.assoc, hr]
 
 -- Only the existing native triangle comparison is used here. The connecting-map
 -- diagram chase remains in Mathlib; this client supplies no delta equation engine.
