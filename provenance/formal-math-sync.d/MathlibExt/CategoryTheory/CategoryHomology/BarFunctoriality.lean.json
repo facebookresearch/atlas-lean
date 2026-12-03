@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/CategoryHomology/BarFunctoriality.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "9e1b336e7dbd790ed498fc3ccb8d28607535a71898876acf82851195e80c3125", "rationale": "Retain the degreewise coefficient maps and their source-endpoint components. Derive their naturality for every canonical simplex-arrow bar map, then construct the simplicial coefficient map and functor on the single canonical bar model. Preserve all Data, face/degeneracy, normalized-complex and homology functor interfaces without a duplicated simplicial construction. Repair the actual coefficient-bar functoriality proof roots using typed canonical all-simplex summand equations, explicit naturality object binders and degreewise identity/composition equations. All original statement headers, coefficient universes and hypotheses, Data/face/degeneracy/normalized APIs, and all client input models and values are preserved.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "f206cce88b44d2a64b5017404b354d764d1ce98a7fdec6571a4a78b99c3219bb"}
+  ]
+}
