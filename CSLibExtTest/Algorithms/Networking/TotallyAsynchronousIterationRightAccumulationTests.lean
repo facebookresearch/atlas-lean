@@ -100,7 +100,8 @@ private theorem finish_mem_changes (j i : Fin 1) (n : ℕ) :
   simp only [level_at_finish]
   exact (amount_anti (Nat.lt_succ_self n)).ne
 
-private theorem writes_positive (j m : Fin 1) (p : ℝ≥0 × ℝ≥0) (hp : p ∈ writes j m) : p.1 < p.2 := by
+private theorem writes_positive (j m : Fin 1) (p : ℝ≥0 × ℝ≥0) (hp : p ∈ writes j m) :
+    p.1 < p.2 := by
   rcases hp with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · exact finish_anti (Nat.lt_succ_self k)
   · change (↑(k + 2 : ℕ) : ℝ≥0) < ↑(k + 3 : ℕ)
@@ -168,9 +169,11 @@ private theorem hasSum_until (lo hi : ℝ) (t : ℝ≥0) :
       have hlim : Tendsto c atTop (𝓝 (clip lo hi 0)) := by
         have hcont : Continuous (fun x : ℝ ↦ max lo (min hi x)) :=
           continuous_const.max (continuous_const.min continuous_id)
-        have hh := hcont.continuousAt.tendsto.comp (NNReal.continuous_coe.continuousAt.tendsto.comp gain_tendsto)
+        have hh := hcont.continuousAt.tendsto.comp
+          (NNReal.continuous_coe.continuousAt.tendsto.comp gain_tendsto)
         have hh' : Tendsto (fun k ↦ clip lo hi (amount k)) atTop (𝓝 (clip lo hi 0)) := by
-          simpa only [amount, clip_coe, ← EReal.coe_zero, NNReal.coe_zero, Function.comp_def] using hh
+          simpa only [amount, clip_coe, ← EReal.coe_zero, NNReal.coe_zero, Function.comp_def]
+            using hh
         apply hh'.congr'
         filter_upwards [eventually_ge_atTop N] with k hk
         simp [c, max_eq_right hk]
@@ -209,7 +212,8 @@ private theorem trace_hasSum (lo hi : ℝ) {s t : ℝ≥0} (hst : s ≤ t) (j i 
     simpa only [D, sub_sub_sub_cancel_right] using h
   have he : Function.Injective e := fun a b h ↦ Subtype.ext
     (finish_anti.injective (congrArg (fun p : P ↦ p.val.2) h))
-  have hout (p : P) (hp : p ∉ range e) : clip lo hi (level p.val.2) - clip lo hi (level p.val.1) = 0 := by
+  have hout (p : P) (hp : p ∉ range e) :
+      clip lo hi (level p.val.2) - clip lo hi (level p.val.1) = 0 := by
     rcases p with ⟨p, hwrite, hmem⟩
     rcases hwrite with ⟨k, rfl⟩ | ⟨k, rfl⟩
     · exact (hp ⟨⟨k, hmem⟩, rfl⟩).elim
