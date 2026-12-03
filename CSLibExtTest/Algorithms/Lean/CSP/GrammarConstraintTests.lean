@@ -20,7 +20,7 @@ A DFA for the two-letter word `false true` tests the corresponding REGULAR relat
 empty scope is tested separately from a nonempty scope with an empty domain.
 -/
 
-namespace Cslib.Algorithms.Lean.SequenceConstraint
+namespace Cslib.Algorithms.Lean.GrammarConstraint
 
 open Cslib.Language (Yields mem_language_iff_yields)
 
@@ -133,7 +133,17 @@ private def epsilonRule : ContextFreeRule Bool Unit := ⟨(), []⟩
 
 private def epsilonGrammar : ContextFreeGrammar Bool := ⟨Unit, (), {epsilonRule}⟩
 
+-- This specializes the language theorem without using the finite-alphabet grammar conversion.
+example (M : DFA ℕ (Fin 2)) (domains : Fin 1 → Finset ℕ) :
+    Set.Nonempty (M.accepts ⊓ domainProduct domains) ↔ ∃ i a, RegularSupports M domains i a :=
+  inter_nonempty_iff_exists_support M.accepts domains (by decide)
+
 private def noDomains : Fin 0 → Finset Bool := Fin.elim0
+
+-- Plain `simp` must work after Mathlib eliminates the empty-scope existential.
+example {α : Type*} (L : Language α) (domains : Fin 0 → Finset α) :
+    (∃ x, Satisfies L domains x) ↔ [] ∈ L := by
+  simp
 
 example : ∃ x, GrammarSatisfies epsilonGrammar noDomains x := by
   apply (exists_satisfies_zero_iff _ _).mpr
@@ -156,4 +166,4 @@ example : ∃ x, RegularSatisfies { pairDFA with accept := {pairDFA.start} } noD
   refine ⟨Fin.elim0, ?_, fun i => i.elim0⟩
   rfl
 
-end Cslib.Algorithms.Lean.SequenceConstraint
+end Cslib.Algorithms.Lean.GrammarConstraint
