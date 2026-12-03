@@ -7,3 +7,4 @@
 - [Symmetric Moser-Tardos bound: e q (d+1) <= 1](symmetric-moser-tardos.md)
 - [Parallel Moser-Tardos algorithm: logarithmically many rounds](parallel-moser-tardos.md)
 - [Coupled Moser-Tardos runs and stability of the output law in total variation](moser-tardos-output-stability.md)
+- [Occurrence from an agreeing local assignment](holds-iff-mem-bad-of-agrees.md)

@@ -308,8 +308,8 @@ private theorem integrable_doSolve {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (k
     exact (hε j).const_mul _
 
 /-- **Mean responses to `do(X_k = a)` are affine in `a`**, with slope the total effect
-`((1 - B)⁻¹) i k` of `X_k` on `X_i` (the sum of the path coefficients over the directed paths
-from `k` to `i`): for a recursive `B` and integrable noise on a probability space,
+`((1 - B)⁻¹) i k` of `X_k` on `X_i`: for a recursive (strictly lower triangular) `B` and
+integrable noise on a probability space,
 `E[X_i | do(X_k = a)] = E[X_i | do(X_k = 0)] + a ((1 - B)⁻¹)_{ik}`. -/
 theorem integral_doSolve {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
     (hB : ∀ i j, i ≤ j → B i j = 0) {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}

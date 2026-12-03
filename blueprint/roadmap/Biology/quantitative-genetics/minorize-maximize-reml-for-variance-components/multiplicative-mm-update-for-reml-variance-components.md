@@ -24,7 +24,7 @@ with $c^{(t)}$ independent of $\gamma$, majorizes $-L_R$ and touches it at $\gam
 
 $$\sigma_k^{2\,(t+1)} = \sigma_k^{2\,(t)} \sqrt{\frac{y^\top P_{\gamma^{(t)}} V_k P_{\gamma^{(t)}} y}{\mathrm{tr}\bigl(P_{\gamma^{(t)}} V_k\bigr)}}, \qquad k = 1, \dots, K .$$
 
-Positive starting values stay positive, $L_R$ is non-decreasing along the iterates, and a fixed point with all $\sigma_k^2 > 0$ satisfies the REML score equations $y^\top P V_k P y = \mathrm{tr}(P V_k)$.
+Positive starting values stay positive provided $y^\top P_{\gamma^{(t)}} V_k P_{\gamma^{(t)}} y > 0$ (and $\mathrm{tr}(P_{\gamma^{(t)}} V_k) > 0$) for every $k$ at every iterate, $L_R$ is non-decreasing along the iterates, and a fixed point with all $\sigma_k^2 > 0$ satisfies the REML score equations $y^\top P V_k P y = \mathrm{tr}(P V_k)$.
 
 ## Depends on
 

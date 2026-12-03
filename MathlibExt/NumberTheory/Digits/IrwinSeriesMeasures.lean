@@ -18,6 +18,11 @@ public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
 
 This module defines Irwin sums, digit-string measures, and their ordinary and complementary
 moments. It gives the digit count of zero and the value and Dirac mass of the empty string.
+
+## References
+
+* Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
+  Article A11, Section 4, Definition 1 and the definition of ordinary moments before Corollary 1.
 -/
 
 namespace MetaMathlibExt
@@ -38,6 +43,14 @@ Source: Jean-François Burnol, *Measures for the Summation of
 Irwin Series*, INTEGERS 26 (2026), Article A11, Notation and Terminology. -/
 public def digitCount (b d n : ℕ) : ℕ :=
   (Nat.digits b n).count d
+
+/-- **Digit counts add across a suffix split.** If the base-$b$ digits of $m$ consist of the
+low-order list $L$ followed by the digits of $n$ (least significant first), the count in $m$
+is the count in $L$ plus the count in $n$. -/
+public theorem digitCount_eq_count_add_of_digits_eq_append {b d m n : ℕ} {L : List ℕ}
+    (h : Nat.digits b m = L ++ Nat.digits b n) :
+    digitCount b d m = L.count d + digitCount b d n := by
+  simp only [digitCount, h, List.count_append]
 
 /-- **Integer length.** For natural numbers $b$ and $n$, the integer length of $n$ in base $b$ is
 the number of digits in the minimal base-$b$ representation of $n$ (its base-$b$ digits without
@@ -162,6 +175,45 @@ Series*, INTEGERS 26 (2026), Article A11, Theorem 3. -/
 public noncomputable def leadingIrwinSum (b d k n : ℕ) : ℝ :=
   ∑' m : ℕ, leadingReciprocalTerm b d k n m
 
+/-- **Nonzero prefix-restricted reciprocal terms.** Write $L(x)$ for the length of the
+base-$b$ digit list of $x$. The term at $m$ is nonzero exactly when $m > 0$, $L(n) \le L(m)$,
+the natural-number quotient of $m$ by $b^{L(m)-L(n)}$ is $n$, and the digit count of $d$ in
+$m$ is $k$. Natural-number division by zero returns zero. For $b > 1$, the quotient condition
+with this length bound says that the digit list of $m$, read from the most significant end,
+begins with that of $n$. -/
+public theorem leadingReciprocalTerm_ne_zero_iff {b d k n m : ℕ} :
+    leadingReciprocalTerm b d k n m ≠ 0 ↔
+      0 < m ∧ integerLength b n ≤ integerLength b m ∧
+        leadingDigits b (integerLength b n) m = n ∧ digitCount b d m = k := by
+  unfold leadingReciprocalTerm
+  split_ifs with h
+  · simp [h, Nat.ne_of_gt h.1]
+  · simp [h]
+
+/-- **Value of a nonzero prefix-restricted reciprocal term.** If the term at $m$ is nonzero,
+then its value is $1/m$. -/
+public theorem leadingReciprocalTerm_eq_one_div_of_ne_zero {b d k n m : ℕ}
+    (h : leadingReciprocalTerm b d k n m ≠ 0) :
+    leadingReciprocalTerm b d k n m = (1 : ℝ) / m := by
+  have hm := leadingReciprocalTerm_ne_zero_iff.mp h
+  simp only [leadingReciprocalTerm, ite_eq_left hm]
+
+/-- **Reindexing a prefix-restricted Irwin sum.** The sum equals the unconditional sum of
+$1/m$ over the support of the reciprocal term family, omitting ineligible denominators entirely.
+The support consists of positive $m$ with $L(n) \le L(m)$, natural-number quotient
+$m / b^{L(m)-L(n)} = n$ (zero when the divisor is zero), and exactly $k$ occurrences of $d$ in
+its base-$b$ digit list; here $L(x)$ is the length of the base-$b$ digit list of $x$. -/
+public theorem leadingIrwinSum_eq_tsum_support (b d k n : ℕ) :
+    leadingIrwinSum b d k n =
+      ∑' m : Function.support (leadingReciprocalTerm b d k n), (1 : ℝ) / (m.val : ℝ) := by
+  calc
+    leadingIrwinSum b d k n =
+        ∑' m : Function.support (leadingReciprocalTerm b d k n),
+          leadingReciprocalTerm b d k n m :=
+      (tsum_subtype_support _).symm
+    _ = _ := tsum_congr fun m =>
+      leadingReciprocalTerm_eq_one_div_of_ne_zero (Function.mem_support.mp m.property)
+
 /-- **Ordinary moments of the Irwin measures.** For natural numbers $b$, $d$, $k$, $m$ with
 $d < b$, the ordinary moment $u_{k;m}$ is the integral of $x^m$ over $[0,1)$ with respect to the
 Irwin measure $\mu_k$ of base $b$ and digit $d$:
@@ -250,6 +302,24 @@ Source: Jean-François Burnol,
 Lemma 2. -/
 public def affineScaleSet (b l : ℕ) (x : ℝ) (U : Set ℝ) : Set ℝ :=
   (fun y : ℝ => (b : ℝ) ^ l * y - (b : ℝ) ^ l * x) '' U
+
+/-- **Finiteness from summable digit-string weights.** For a base $b$ and a digit $d < b$,
+the Irwin measure $\mu_k$ is finite if the real weights of the strings with exactly $k$
+occurrences of $d$ are summable. -/
+public theorem isFiniteMeasure_irwinMeasure_of_summable (b d k : ℕ) (hd : d < b)
+    (h : Summable (fun X : {X : List (Fin b) // X.count ⟨d, hd⟩ = k} =>
+      (stringWeight b X.1).toReal)) : IsFiniteMeasure (irwinMeasure b d k hd) := by
+  refine ⟨?_⟩
+  rw [irwinMeasure, Measure.sum_apply _ MeasurableSet.univ]
+  simp only [stringAtom, smul_apply, Measure.dirac_apply_of_mem (mem_univ _), smul_eq_mul, mul_one]
+  simpa only [stringWeight, ENNReal.ofReal_toReal ENNReal.ofReal_ne_top] using h.tsum_ofReal_lt_top
+
+/-- **Integral formula for the ordinary moments.** For a base $b$, a digit $d < b$ and natural
+numbers $k$ and $m$, the ordinary moment $u_{k;m}$ is the integral of $x^m$ on $[0,1)$ with
+respect to the Irwin measure $\mu_k$ of base $b$ and digit $d$. -/
+public theorem ordinaryMoment_eq_integral (b d k m : ℕ) (hd : d < b) :
+    ordinaryMoment b d k m hd = ∫ x in Ico (0 : ℝ) 1, x ^ m ∂irwinMeasure b d k hd :=
+  rfl
 
 /-- **Zero has no digits.** For all natural numbers $b$ and $d$, the digit $d$ occurs $0$ times in
 the minimal base-$b$ representation of $0$, which is empty.
