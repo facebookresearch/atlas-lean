@@ -15,7 +15,7 @@ public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Unfoldi
 /-!
 # Rankin's unfolding identity on `Γ₁(N)`
 
-For cusp forms `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` of weight `k` on `Γ₀(N)` and `Re s > 1`,
+For cusp forms `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` of weight `k` on `Γ₁(N)` and `Re s > 1`,
 `∫_D f ḡ y^k E_N(z, s) dμ = (4π)^{-(s+k-1)} Γ(s+k-1) ∑ a_n b̄_n n^{-(s+k-1)}`
 (`MetaMathlibExt.rankin_unfolding_identity`).
 -/
@@ -146,7 +146,7 @@ lemma lintegral_strip_norm_sq_im_ne_top {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 �
     rw [← Real.rpow_add hy0]; ring_nf
   rw [← this]; ring
 
-/-- **Rankin's unfolding identity on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let
+/-- **Rankin's unfolding identity on `Γ₁(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let
 `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` (`a_n = (qExpansion 1 f).coeff n`) be cusp forms of weight `k` on
 `Γ₁(N)` such that `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`: for example cusp forms on
 `Γ₀(N)` (`rankinProduct_smul`), or cusp forms of type `(k, ε)` for one Dirichlet character `ε`. For
