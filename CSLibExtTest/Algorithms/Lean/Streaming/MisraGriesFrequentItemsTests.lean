@@ -31,5 +31,8 @@ example : counter (run 3 ([0, 1, 2, 0, 0] : List ℕ)).1 0 = 2 ∧
 example : frequentItems 1 ([2, 2, 2] : List ℕ) = ∅ := by decide
 example : frequentItems 5 ([] : List ℕ) = ∅ := by decide
 
+-- At k = 0 the cross-product threshold never holds; quotient language requires k ≥ 1.
+example : frequentItems 0 ([4] : List ℕ) = ∅ ∧ (1 : ℕ) / 0 < 1 := by decide
+
 -- More than one frequent item can be returned.
 example : frequentItems 3 ([0, 1, 0, 1, 2] : List ℕ) = {0, 1} := by decide
