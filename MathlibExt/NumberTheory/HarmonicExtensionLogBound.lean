@@ -80,7 +80,8 @@ private theorem harmonicIntegrand_intervalIntegrable {x : ℝ} (hx : 0 ≤ x) :
 
 private theorem harmonicExtension_nonneg_le_natCast {x : ℝ} {n : ℕ} (hx : 0 ≤ x)
     (hxn : x ≤ n) : 0 ≤ harmonicExtension x ∧ harmonicExtension x ≤ harmonic n := by
-  rw [← harmonicExtension_natCast, harmonicExtension_eq_integral, harmonicExtension_eq_integral]
+  rw [← harmonicExtension_natCast]
+  unfold harmonicExtension
   constructor
   · rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
     apply MeasureTheory.integral_nonneg_of_ae
@@ -93,7 +94,7 @@ private theorem harmonicExtension_nonneg_le_natCast {x : ℝ} {n : ℕ} (hx : 0 
 
 private theorem harmonicExtension_add_one {x : ℝ} (hx : 0 ≤ x) :
     harmonicExtension (x + 1) - harmonicExtension x = 1 / (x + 1) := by
-  rw [harmonicExtension_eq_integral, harmonicExtension_eq_integral]
+  unfold harmonicExtension
   change (∫ t in (0 : ℝ)..1, harmonicIntegrand (x + 1) t) -
     (∫ t in (0 : ℝ)..1, harmonicIntegrand x t) = _
   rw [← intervalIntegral.integral_sub (harmonicIntegrand_intervalIntegrable (by positivity))

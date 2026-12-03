@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HarmonicExtensionNatCast.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25352bdab8e5a396806e31b0d1ebd0c537211dec76a40cbdf9c4b9ce785fdc50", "rationale": "Move the definition `harmonicExtension` unchanged and prove `harmonicExtension_natCast` from WantedExt/NumberTheory/RobinKanekoLagariasWanted.lean, preserving both docstrings and the theorem statement. Also: Expose the defining interval integral as a public equality and document its value for a nonintegrable integrand."}
-  ]
-}
