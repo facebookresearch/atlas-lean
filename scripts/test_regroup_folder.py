@@ -780,5 +780,104 @@ class ReviewFindings(unittest.TestCase):
                 self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
 
 
+NOTES = "blueprint/.implementation-notes"
+NESTED_1 = "Algebra/groups/big-topic/nested/first-1"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class SecondReview(unittest.TestCase):
+    """The cases of the independent review of d93a7379 (findings 11 to 14), each on the fixture."""
+
+    def test_11_a_note_at_the_destination_is_refused_before_anything_is_written(self) -> None:
+        for extra in ((), ("--dry-run",), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                fixture.write(f"{NOTES}/{FIRST_1}.md", "# Old note\n")
+                fixture.write(f"{NOTES}/{NESTED_1}.md", "# A different note, already at the destination\n")
+                fixture.base = fixture.commit("two notes")
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("exists, so", result.stderr)
+                self.assertEqual(fixture.status(), "")
+                self.assertEqual(fixture.read(f"{NOTES}/{NESTED_1}.md"),
+                                 "# A different note, already at the destination\n")
+
+    def test_12_a_rollback_puts_back_only_what_the_run_wrote(self) -> None:
+        cases = [(extra, at, dirty) for extra, at in ((("--whole-vault",), None), ((), None),
+                                                      (("--whole-vault",), "fix_subjects"), ((), "start_fragment"))
+                 for dirty in (False, True)]
+        for extra, at, dirty in cases:
+            with self.subTest(extra=extra, at=at, dirty=dirty):
+                fixture = Fixture(self)
+                fixture.git("config", "status.showUntrackedFiles", "no")
+                draft = fixture.root / "blueprint/roadmap/Algebra/unrelated-editor-draft.txt"
+                draft.write_text("An editor's draft, never committed.\n")
+                # An uncommitted edit of a page the move rewrites, which the rollback must keep as the editor left it.
+                if dirty:
+                    planned = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+                    fixture.write(planned, fixture.read(planned) + "\nAn uncommitted line.\n")
+                before = {path: path.read_bytes() for path in (fixture.root / "blueprint").rglob("*") if path.is_file()}
+                if at is None:
+                    fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
+                    result = fixture.tool(*NEST, *extra)
+                    self.assertIn("claim board could not be read", result.stderr)
+                else:
+                    result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
+                                            *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0)
+                after = {path: path.read_bytes() for path in (fixture.root / "blueprint").rglob("*") if path.is_file()}
+                self.assertEqual(after, before)
+                self.assertEqual(sorted(path.name for path in (fixture.root / "scripts").glob("card-moves.d/*")), [])
+                self.assertFalse((fixture.root / "blueprint/roadmap/Algebra/groups/big-topic/nested").exists())
+
+    def test_13_links_to_the_notes_and_cards_a_move_carries_are_rewritten(self) -> None:
+        narrowed, whole = Fixture(self), Fixture(self)
+        for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
+            fixture.write(f"{NOTES}/{FIRST_1}.md", "# Working note\n")
+            fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n")
+            fixture.write(FAR, fixture.read(FAR).replace(
+                "## Depends on", "See [the note](../../../../.implementation-notes/Algebra/groups/big-topic/first-1.md) "
+                "and [the reading](../../../../readbacks/Algebra/groups/big-topic/first-1/Ext.first_1.md).\n\n"
+                "## Depends on"))
+            fixture.base = fixture.commit("links to a note and a card")
+            result = fixture.tool(*NEST, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        far = narrowed.read(FAR)
+        self.assertIn("(../../../../.implementation-notes/Algebra/groups/big-topic/nested/first-1.md)", far)
+        self.assertIn("(../../../../readbacks/Algebra/groups/big-topic/nested/first-1/Ext.first_1.md)", far)
+        self.assertEqual(far, whole.read(FAR))
+
+    def test_14_the_placements_a_nest_moves_come_from_what_its_pages_credit(self) -> None:
+        def fixture_with_a_titled_module() -> Fixture:
+            fixture = Fixture(self)
+            taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+            taxonomy["placements"]["MathlibExt/Algebra/Shifted"] = {
+                "to": "Algebra/polynomials", "title": "Shifted resolvents and row-sum bounds"}
+            fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+            fixture.write("MathlibExt/Algebra/Shifted.lean", module(["shifted_one", "shifted_two"]))
+            for folder, name in (("row-sum-bounds", "shifted_one"), ("other-card", "shifted_two")):
+                slug = name.replace("_", "-")
+                fixture.add_page(f"Algebra/polynomials/{folder}/README.md", f"# {folder}\n\n- [{title(name)}]({slug}.md)\n")
+                fixture.add_page(f"Algebra/polynomials/{folder}/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
+            readme = "blueprint/roadmap/Algebra/polynomials/README.md"
+            fixture.write(readme, fixture.read(readme) + "- [Row-sum bounds](row-sum-bounds/README.md)\n"
+                          "- [Other card](other-card/README.md)\n")
+            fixture.base = fixture.commit("a module placed under a title no folder has")
+            return fixture
+
+        fixture = fixture_with_a_titled_module()
+        result = fixture.tool("nest", "Algebra/polynomials", "row-sum-bounds", "--title", "Spectral bounds",
+                              "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("MathlibExt/Algebra/Shifted", result.stderr)
+        self.assertIn("Algebra/polynomials/other-card/shifted-two.md", result.stderr)
+        result = fixture.tool("nest", "Algebra/polynomials", "row-sum-bounds", "other-card", "--title",
+                              "Spectral bounds")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Shifted"]["to"],
+                         "Algebra/polynomials/spectral-bounds")
+
+
 if __name__ == "__main__":
     unittest.main()
