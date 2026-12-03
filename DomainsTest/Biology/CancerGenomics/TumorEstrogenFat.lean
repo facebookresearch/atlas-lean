@@ -21,8 +21,8 @@ import Mathlib.Topology.Order.LiminfLimsup
 -/
 
 open Filter Set Topology Real Domains.Biology.CancerGenomics.TumorEstrogenFat
-open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount amount_eq_of_ne_zero hasDerivAt_amount
-  tendsto_amount)
+open MathlibExt.Biology.Biophysics.CompartmentKinetics
+  (amount amount_eq_of_ne_zero hasDerivAt_amount tendsto_amount)
 
 namespace DomainsTest.Biology.CancerGenomics.TumorEstrogenFat
 
