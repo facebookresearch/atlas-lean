@@ -97,7 +97,7 @@ example : blockCount (⊤ : Finpartition (Finset.univ : Finset (Fin 3))) Finset.
     exact this ▸ hb
   simp [blockCount, this]
 
-/-- For the single time `0` and the partition with one block, Johnston's expression is
+/-- For `m ≥ 1`, the single time `0` and the partition with one block, Johnston's expression is
 `(-1)^m / (1 - ψ(∞)) ∫_0^∞ v^{m-1} / (m-1)! ψ^{(m)}(v) dv`. -/
 example (rate : ℕ → ℝ≥0) {m : ℕ} (hm : 0 < m) :
     limitTreeProb rate (r := 0) (fun _ ↦ 0)

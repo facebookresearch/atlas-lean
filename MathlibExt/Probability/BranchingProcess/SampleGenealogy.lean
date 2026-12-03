@@ -195,8 +195,10 @@ theorem sampleTreeProb_of_lt {m r : ℕ} (𝒩 : ℝ≥0 → Finset (List ℕ)) 
 
 /-- The limit `W = lim_{t → ∞} e^{-λ t} N(t)` of the size `N(t)` of the density-independent
 population process with rates `rate` (`size (fun _ ↦ rate)`), where `λ = growthRate rate`; it
-takes a junk value (`limUnder`) where the limit does not exist. Cheek (2022, §3.1) recalls,
-after Athreya and Ney (1972), that the limit exists almost surely. -/
+takes a junk value (`limUnder`) where the limit does not exist. For rates of finite mean,
+`∑ i, i * rate i < ∞`, the limit exists almost surely, a classical result (Athreya and Ney 1972)
+that Cheek (2022, §3.1) recalls for his intrinsic rates, which have finite mean
+(`IsGeneralizedLogistic.tsum_mul_ne_top`). -/
 noncomputable def martingaleLimit (rate : ℕ → ℝ≥0) (ω : Steps) : ℝ :=
   limUnder atTop fun t : ℝ≥0 ↦ Real.exp (-(growthRate rate * t)) * size (fun _ ↦ rate) ω t
 
@@ -217,7 +219,8 @@ noncomputable def sizePGF (rate : ℕ → ℝ≥0) (t : ℝ≥0) (s : ℝ) : ℝ
   MathlibExt.Probability.pgf (fun ω ↦ size (fun _ ↦ rate) ω t) (stepLaw fun _ ↦ rate) s
 
 /-- The number of blocks of the partition `γ` contained in `Γ`. For a block `Γ` of the partition
-`γ_i` and `γ = γ_{i+1}`, it is the number `b_i(Γ)` of Johnston (2019) and Cheek (2022, §3.1). -/
+`γ_i` and `γ = γ_{i+1}` refining `γ_i`, it is the number `b_i(Γ)` of blocks of `γ_{i+1}` whose
+union is `Γ`, of Johnston (2019) and Cheek (2022, §3.1). -/
 def blockCount {m : ℕ} (γ : Finpartition (Finset.univ : Finset (Fin m))) (Γ : Finset (Fin m)) :
     ℕ :=
   (γ.parts.filter (· ⊆ Γ)).card

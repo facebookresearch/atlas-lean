@@ -15,15 +15,16 @@ public import Mathlib.Probability.ConditionalProbability
 /-!
 # Universal coalescent tree of generalized logistic branching
 
-For each carrying capacity `κ`, a population starts from one individual and, while it has
-`n ≥ 1` individuals, each of them is replaced by `i` offspring at rate `Λ κ n i`
-(`ProbabilityTheory.SizeDependentBranching.population (Λ κ)`, built from steps with law
+For each index `κ` (Cheek's carrying-capacity index), a population starts from one individual
+and, while it has `n ≥ 1` individuals, each of them is replaced by `i` offspring at rate
+`Λ κ n i` (`ProbabilityTheory.SizeDependentBranching.population (Λ κ)`, built from steps with law
 `stepLaw (Λ κ)`); `T κ` is the sampling time. Under Cheek's assumptions
 (`IsGeneralizedLogistic Λ Λinf T`: uniformly bounded second moments, rates close to intrinsic
 rates `Λinf` of positive growth rate while the population is small, a stopping time that tends to
-infinity, and superlinear growth before it), Cheek (2022, Theorem 3.3) shows that the coalescent
-tree of `m` individuals sampled uniformly without replacement at time `T κ`, on the event that at
-least `m` individuals are alive then, converges in finite-dimensional distributions as `κ → ∞`.
+infinity, and superlinear growth, with the population alive, before it), Cheek (2022,
+Theorem 3.3) shows that the coalescent tree of `m` individuals sampled uniformly without
+replacement at time `T κ`, on the event that at least `m` individuals are alive then, converges in
+finite-dimensional distributions as `κ → ∞`.
 The limit is the coalescent tree of the density-independent supercritical branching process with
 rates `Λinf`, whose finite-dimensional distributions are given by Johnston's expression
 (`limitTreeProb Λinf`; Johnston 2019, Theorem 3.5; Cheek 2022, (1)). So the limit depends on the

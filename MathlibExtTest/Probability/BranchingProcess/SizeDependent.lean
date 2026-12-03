@@ -139,7 +139,8 @@ theorem stateAt_nonempty {q : Finset (List ℕ) → ℝ} :
     · exact hx
     · exact ih _ (fun k A hA ↦ hω (1 + k) A hA) _ _ (hω 0 x hx)
 
-/-- Along such steps the Yule population is never empty. -/
+/-- Along steps that never empty a nonempty population, the Yule population is nonempty at every
+time. -/
 theorem size_yule_ne_zero {ω : Steps}
     (hω : ∀ k (A : Finset (List ℕ)), A.Nonempty → ((ω k).1 A).Nonempty) (t : ℝ≥0) :
     size (fun _ ↦ yule) ω t ≠ 0 := by
@@ -198,5 +199,10 @@ theorem isGeneralizedLogistic_yule :
       Real.one_le_rpow hN1 (by norm_num)
     rw [div_le_one (by linarith)]
     exact this
+
+/-- The intrinsic rates of the witness have finite mean, as `IsGeneralizedLogistic.tsum_mul_ne_top`
+gives for the intrinsic rates of any family that satisfies Cheek's assumptions. -/
+example : ∑' i : ℕ, (i : ℝ≥0∞) * yule i ≠ ⊤ :=
+  isGeneralizedLogistic_yule.tsum_mul_ne_top
 
 end MathlibExtTest.Probability.BranchingProcess.SizeDependent
