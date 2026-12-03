@@ -9,17 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
+public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDRight
 
 /-!
-# Normal limits for detectable IBD rates on a marked Kingman genealogy
+# Conditional normal limits for spanning IBD segments
 
-Samples are haploid; time is measured in units of the constant population size and lengths in
-Morgans. A single genealogy and its left and right crossover clocks supply all pairs. The sign
-condition concerns the conditional expectation of a product given the *sum* of the remaining
-centered indicators; pairwise nonnegative covariance is not substituted for it. It is required
-for every pair of each sufficiently late row: discarding a finite prefix does not change a
-weak limit. This is the continuous-time coalescent model, not a discrete-population limit.
+Samples are haploid; time is measured in units of constant population size and length in Morgans.
+The spanning event uses the sum of the left and right extents on the same marked Kingman tree.
+The sign condition is given the sum of the other centered indicators, for every pair in every
+sufficiently late row. A finite prefix is immaterial to weak convergence.
+
+The one-sided event is different: `Regime.not_eventually_sign_right` and
+`Regime.not_eventually_block_sign_right` prove that its sign premise is incompatible with this
+regime, in the scalar model and in every nonempty block. The corresponding conditional
+implications therefore yield no distributional conclusion for an admissible right-sided array.
+This does not decide whether the right-sided standardized counts themselves converge normally.
+Nor does the argument about cuts apply to the sum of the two extents.
 
 Source: S. D. Temple and E. A. Thompson, *Identity-by-descent segments in large samples*,
 Theoretical Population Biology (2025), Eq. (5), §3 (Theorems 3.1 and 3.3) and Theorem 4.3,
@@ -35,28 +40,24 @@ open Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
 
 namespace WantedExt.Biology.PopulationGenetics.Coalescent.DetectableIBD
 
-/-- Theorem 3.1 (right) and Theorem 3.3 (spanning). The centered pair count, divided by the
-square root of the sum of the marginal variances, tends weakly to the standard normal. -/
-theorem_wanted tendsto_standardized (e : Extent) (n : ℕ → ℕ) (N w : ℕ → ℝ)
+/-- Theorem 3.3, for the **spanning** event. The centered pair count divided by the square root
+of the sum of its marginal variances tends weakly to the standard normal, conditional on the
+stated sign assumption for these spanning indicators. -/
+theorem_wanted tendsto_standardized_spanning (n : ℕ → ℕ) (N w : ℕ → ℝ)
     (hscale : Regime n N w)
-    (hsign : ∀ᶠ k in atTop, ConditionalSign (law (n k)) (hit e (N k) (w k))) :
-    TendstoInDistribution (fun k => standardized (law (n k)) (hit e (N k) (w k))) atTop id
-      (fun k => law (n k)) (gaussianReal 0 1)
+    (hsign : ∀ᶠ k in atTop, ConditionalSign (law (n k)) (hit .spanning (N k) (w k))) :
+    TendstoInDistribution (fun k => standardized (law (n k)) (hit .spanning (N k) (w k)))
+      atTop id (fun k => law (n k)) (gaussianReal 0 1)
 
-/-- Theorem 4.3. Fixed, disjoint, equally sized samples are blocks of one pooled tree, not
-independent finite samples. Only the *limit* is the product of standard normals. -/
-theorem_wanted tendsto_standardized_blocks (ℓ : ℕ) (e : Extent) (n : ℕ → ℕ) (N w : ℕ → ℝ)
+/-- Spanning-segment version of Theorem 4.3. Fixed, disjoint, equally sized samples are blocks
+of one pooled tree. Only the limit is a product of independent standard normals. -/
+theorem_wanted tendsto_standardized_spanning_blocks (ℓ : ℕ) (n : ℕ → ℕ) (N w : ℕ → ℝ)
     (hscale : Regime n N w)
     (hsign : ∀ᶠ k in atTop, ∀ i : Fin ℓ, ConditionalSign (law (ℓ * n k))
-      (fun s : LineagePair (n k) => hit e (N k) (w k) (blockPair i s))) :
+      (fun s : LineagePair (n k) => hit .spanning (N k) (w k) (blockPair i s))) :
     TendstoInDistribution (fun k ω (i : Fin ℓ) => standardized (law (ℓ * n k))
-      (fun s : LineagePair (n k) => hit e (N k) (w k) (blockPair i s)) ω) atTop id
+      (fun s : LineagePair (n k) => hit .spanning (N k) (w k) (blockPair i s)) ω) atTop id
       (fun k => law (ℓ * n k)) (Measure.pi fun _ : Fin ℓ => gaussianReal 0 1)
-
-/-- The two-leaf transform of Eq. (5), for any labeled pair on the common tree. -/
-theorem_wanted integral_hit_right {n : ℕ} (s : LineagePair n) {N w : ℝ}
-    (hN : 0 < N) (hw : 0 ≤ w) :
-    (∫ ω, hit .right N w s ω ∂law n) = (1 + 2 * N * w)⁻¹
 
 /-- Marginal orders from §3, Eq. (5) and the bounds following Eq. (9) and before Theorem 3.3.
 Two pairs covering `m` labels have variance order `1/(Nw)` when equal (`m=2`), covariance

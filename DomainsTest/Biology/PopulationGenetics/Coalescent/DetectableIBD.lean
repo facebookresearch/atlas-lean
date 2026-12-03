@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
+public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDRight
 import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Distributions.TwoValued
 
@@ -113,5 +113,20 @@ example : standardized fair (fun _ : Fin 3 => coin) true = (3 / 2) / √(3 / 4) 
 
 example : min (2 - (1 : ℝ)) (1 - 1) = 0 ∧ min (2 - (2 : ℝ)) (2 - 1) = 0 ∧
     min (2 - (3/2 : ℝ)) (3/2 - 1) = 1/2 := by norm_num
+
+-- No assumed marginal: integrate under the actual four-leaf marked-tree probability law.
+example (s : LineagePair 4) : (∫ u, hit .right 1 1 s u ∂law 4) = 1 / 3 := by
+  rw [integral_hit_right s one_pos one_pos]; norm_num
+
+-- The sign used in the weak-limit statement itself, not merely a deterministic cut fixture.
+example : ¬ ConditionalSign (law 4) (hit .right 1 1) := not_conditionalSign_four
+
+-- The same four-leaf block evaluated on a common eight-leaf outcome, not an independent copy.
+example : ¬ ConditionalSign (law 8)
+    (fun s : LineagePair 4 => hit .right 1 1 (blockPair (ℓ := 2) 1 s)) := by
+  let e : Fin 4 ↪ Fin 8 :=
+    (⟨fun a => ((1 : Fin 2), a), fun _ _ he => congrArg Prod.snd he⟩ : Fin 4 ↪ Fin 2 × Fin 4).trans
+      finProdFinEquiv.toEmbedding
+  exact not_conditionalSign_right e (by decide) one_pos one_pos (by norm_num)
 
 end DomainsTest.Biology.PopulationGenetics.Coalescent.DetectableIBD
