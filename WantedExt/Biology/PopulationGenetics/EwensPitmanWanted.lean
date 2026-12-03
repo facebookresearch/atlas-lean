@@ -52,8 +52,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 size `r`. Then:
 
 1. almost surely `K_n / n^α` converges to the `α`-diversity `S = diversity α x`, and `S > 0`;
-   for every `p ∈ ℕ` the `p`-th moment of `S` is that of the generalized Mittag-Leffler law,
-   `E[S^p] = Γ(θ + 1) Γ(θ / α + p + 1) / (Γ(θ / α + 1) Γ(θ + p α + 1))`;
+   for every `p ∈ ℕ`, `E[S^p] = Γ(θ + 1) Γ(θ / α + p + 1) / (Γ(θ / α + 1) Γ(θ + p α + 1))`, the
+   moments of the generalized Mittag-Leffler law (7) of Bercu and Favaro, computed in their
+   proof of Theorem 2.1;
 2. `(K_n - n^α S) / √K_n` converges in distribution to the standard Gaussian law;
 3. almost surely `(K_n - n^α S) / √(2 K_n log log n)` has limit superior `1` and limit
    inferior `-1`;
