@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for K-injective homotopy resolutions and triangulated right derivation. New files are authored glue using native locality/derivability/derived-unit APIs and the published K-injective factory.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "factory_provider": {
+    "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/17111",
+    "commit": "35ea5f2b47f1e275c0578354f80551a9536c8fce",
+    "source": "MathlibExt/Algebra/Homology/KInjective/FunctorialResolution.lean",
+    "retained_provider_notices": "Unchanged provider Apache/AxiomMath source notices and authentic provenance remain in the parent tree."
+  },
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyResolution.lean",
+      "published_sha256": "cb1412c06c53923a436baf8bd85781190801e34462656a931a0e0757abc9ae6e",
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyDerivability.lean",
+      "published_sha256": "f1ba20421fbf24de799fbdc324c2206175ce4efea49ec47a1ad015cd10b6ea70",
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyRightDerivedTriangulated.lean",
+      "published_sha256": "6f828074b9a2457928857a6faca634eae8c5ea08683b0bb7bb73043d7a48d393",
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/KInjective/HomotopyDerivedDiagonalTests.lean",
+      "published_sha256": "dca5e8f921f38154b6c6124b67f2fadf68133847c78db83e83541e2b2671bdbb",
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false
+    }
+  ]
+}
