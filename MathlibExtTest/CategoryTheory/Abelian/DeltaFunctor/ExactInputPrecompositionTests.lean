@@ -104,7 +104,9 @@ private def diskπ : diskComplex ⟶ pt₁Complex :=
 /-- The short complex `X[0] → (X = X) → X[1]`. -/
 private def diskSequence : ShortComplex (ChainComplex C ℕ) :=
   ShortComplex.mk (diskι) (diskπ) (by
-    ext n
+    apply HomologicalComplex.Hom.ext
+    funext n
+    change diskι.f n ≫ diskπ.f n = (0 : pt₀Complex.X n ⟶ pt₁Complex.X n)
     match n with
     | 0 => exact (isZero_zero C).eq_of_tgt _ _
     | _ + 1 => exact (isZero_zero C).eq_of_src _ _)
@@ -208,7 +210,7 @@ example : (ULift.up (1 : ZMod 3) : X) ≠ 0 ∧
     exact (by decide : (1 : ZMod 3) ≠ 0) hx
   · apply ULift.ext
     change (3 : ℕ) • (1 : ZMod 3) = 0
-    norm_num
+    rw [nsmul_eq_mul, ZMod.natCast_self 3, zero_mul]
 
 /-- Canonical exact input evaluation retains the actual non-split disk boundary. -/
 example : (transported.connecting 0).app S = (T.connecting 0).app S := rfl
