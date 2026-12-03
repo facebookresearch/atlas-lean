@@ -27,7 +27,7 @@ symmetric group on nine letters for walks of every length.
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
 Theoretical Biology 423 (2017), 31–40, doi:10.1016/j.jtbi.2017.04.015; arXiv:1602.03962v3,
-Section 4 and Figure 2.
+Section 4 and Figure 2, in the circular model that Sections 2.1, 5 and 9 use.
 -/
 
 @[expose] public section
@@ -47,7 +47,7 @@ estimate of `g₁` is smaller than every one of `g₂`: `λ̂_{g₁} < λ̂_{g�
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
 Theoretical Biology 423 (2017), 31–40, doi:10.1016/j.jtbi.2017.04.015; arXiv:1602.03962v3,
-Section 4 and Figure 2. -/
+Section 4 and Figure 2, in the circular model that Sections 2.1, 5 and 9 use. -/
 theorem_wanted mle_order_reversed :
     minDistance (circularSwaps 9) (swap 2 3 * swap 4 6 * swap 7 9) = 7 ∧
       minDistance (circularSwaps 9) c[2, 7, 6, 5, 3] = 6 ∧

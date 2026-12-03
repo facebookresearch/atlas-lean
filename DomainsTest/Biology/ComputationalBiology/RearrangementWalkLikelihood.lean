@@ -17,7 +17,7 @@ import Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood
 namespace DomainsTest.Biology.ComputationalBiology.RearrangementWalkLikelihoodTest
 
 open Equiv Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood
-open scoped NNReal
+open scoped NNReal Pointwise
 
 /-! The adjacent-pair inversions of a circular genome: nine for nine regions, `(12)`, `(23)` and
 `(31)` for three, and the single transposition for two regions. -/
@@ -34,8 +34,19 @@ regions. -/
 
 example : Equiv.addRight (1 : ZMod 9) ∈ dihedralSubgroup 9 := ⟨.r 1, rfl⟩
 example : dihedralPerm 9 (.sr 0) 2 = -2 := rfl
+example : dihedralPerm 9 (.sr 2) 0 = -2 := rfl
 example : dihedralPerm 9 (.sr 0) * swap 1 2 * (dihedralPerm 9 (.sr 0))⁻¹ ∈ circularSwaps 9 :=
   (dihedralSubgroup_le_normalizer 9 ⟨.sr 0, rfl⟩ (swap 1 2)).1 (by decide)
+
+/-! `D_9` has the 18 rotations and reflections of nine positions; for three regions they are all
+six permutations. -/
+
+example : Nat.card (dihedralSubgroup 9) = 18 := card_dihedralSubgroup 9 (by norm_num)
+
+private theorem rwl_dihedralSubgroup_three_eq_top : dihedralSubgroup 3 = ⊤ := by
+  refine Subgroup.eq_top_of_card_eq _ ?_
+  rw [card_dihedralSubgroup 3 le_rfl, Nat.card_perm, Nat.card_zmod]
+  rfl
 
 /-! Walk counts: one empty walk to the identity and none elsewhere; each generator is reached by
 one walk of length one; with three regions, `α_2(e) = 3` (a generator and back) and the
@@ -66,6 +77,51 @@ example : walkCount (circularSwaps 3) 2 (swap 1 2) = 0 := by
 
 example (μ : ℝ≥0) : ∑ g : Perm (ZMod 3), likelihood (circularSwaps 3) g μ = 1 :=
   sum_likelihood _ (by decide) μ
+
+/-! With no generators only the empty walk remains, so with `x / 0 = 0` the likelihood is
+`e^{-μ}` at the identity and `0` elsewhere. -/
+
+private theorem rwl_likelihood_no_generators (g : Perm (ZMod 3)) (μ : ℝ≥0) :
+    likelihood (∅ : Finset (Perm (ZMod 3))) g μ = if g = 1 then Real.exp (-(μ : ℝ)) else 0 := by
+  rw [← (hasSum_likelihood _ g μ).tsum_eq, tsum_eq_single 0]
+  · rw [walkCount_zero]
+    split_ifs <;> simp
+  · intro i hi
+    have h0 : walkCount (∅ : Finset (Perm (ZMod 3))) i g = 0 := by
+      simpa [zero_pow hi] using walkCount_le (∅ : Finset (Perm (ZMod 3))) i g
+    simp [h0]
+
+/-! The likelihood of reaching a set of arrangements: from the identity, the whole group is
+reached with weight `1` and a single arrangement with its likelihood; for three regions every
+coset of `D_3`, which is all of `S_3`, is reached with weight `1`. -/
+
+private theorem rwl_setLikelihood_univ (μ : ℝ≥0) :
+    setLikelihood (circularSwaps 3) 1 Set.univ μ = 1 := by
+  have h : ∀ i : ℕ, (Nat.card {w : Fin i → circularSwaps 3 // 1 * wordProd w ∈ Set.univ} : ℝ) /
+      ((circularSwaps 3).card : ℝ) ^ i = 1 := by
+    intro i
+    have hS : ((circularSwaps 3).card : ℝ) ≠ 0 := by
+      exact_mod_cast (show (circularSwaps 3).card ≠ 0 by decide)
+    rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun w => Set.mem_univ _), Nat.card_eq_fintype_card,
+      Fintype.card_fun, Fintype.card_coe, Fintype.card_fin, Nat.cast_pow,
+      div_self (pow_ne_zero _ hS)]
+  simp only [setLikelihood, h, mul_one]
+  exact (ProbabilityTheory.hasSum_one_poissonMeasure μ).tsum_eq
+
+private theorem rwl_setLikelihood_singleton (g : Perm (ZMod 3)) (μ : ℝ≥0) :
+    setLikelihood (circularSwaps 3) 1 {g} μ = likelihood (circularSwaps 3) g μ := by
+  simp only [setLikelihood, likelihood, walkCount, one_mul, Set.mem_singleton_iff]
+
+example (μ : ℝ≥0) :
+    setLikelihood (circularSwaps 3) 1 {swap 1 2} μ = Real.exp (-(μ : ℝ)) / 3 * Real.sinh μ := by
+  rw [rwl_setLikelihood_singleton]
+  exact ((maximum_likelihood_rearrangement_distance (circularSwaps (3 : ℕ))).2.2.2.2.2.2.2.1.2
+    μ).2.1
+
+example (g : Perm (ZMod 3)) (μ : ℝ≥0) :
+    setLikelihood (circularSwaps 3) 1 (g • (dihedralSubgroup 3 : Set (Perm (ZMod 3)))) μ = 1 := by
+  rw [rwl_dihedralSubgroup_three_eq_top, Subgroup.coe_top, Set.smul_set_univ,
+    rwl_setLikelihood_univ]
 
 /-! At `μ = 0` no event occurs: the likelihood is `1` at the identity and `0` elsewhere. -/
 
