@@ -364,9 +364,9 @@ posterior predictive `posteriorPredictive j`: the Ionescu–Tulcea trajectory la
 The counts of `I` after day `s` and the count of day `0` are not read.
 
 Source: Parag, Donnelly, Jha and Thompson (2020), Results, Eq. (5) (the probability that
-`I_{s+1} = I_{s+2} = ⋯ = 0` given `I_1, …, I_s`) and Eq. (7) (its decomposition into one-step
-predictive factors, each conditioning on the observed curve followed by hypothesized zeros); the
-trajectory law is original to this formalization. -/
+`I_{s+1} = I_{s+2} = ⋯ = 0` given `I_1, …, I_s`) and Eq. (7) (the one-step predictive factors,
+each conditioning on the observed curve followed by hypothesized zeros); the trajectory law is
+original to this formalization. -/
 noncomputable def eliminationProbability (I : ℕ → ℕ) (s : ℕ) : ℝ :=
   (Kernel.traj (X := fun _ => ℕ) M.posteriorPredictive s (fun i => I i)).real
     {ω | ∀ j, s < j → ω j = 0}
@@ -674,8 +674,9 @@ Write `τ(s) = {s - k + 1, …, s}` for the window cut at day `1`, `α = a + ∑
    days of `τ(s)` are those of `I`. If every day `u ∈ τ(s)` with `Λ_u = 0` has `I_u = 0`, then
    at every real `R` the posterior density `L(R) π(R) / ∫ L π` of `R`, for the density `π` of the
    prior `Gam(a, 1/c)`, is the density of `Gam(α, β)` (shape `α` and scale `β`, which is rate
-   `1/β` in Mathlib's `gammaPDFReal`). Without the condition `L` vanishes at every `R`
-   (`windowLikelihood_eq_zero`).
+   `1/β` in Mathlib's `gammaPDFReal`). A window day with `Λ_u = 0` and `I_u > 0`, which the
+   condition excludes, makes `L` vanish at every `R` (a separate lemma,
+   `windowLikelihood_eq_zero`).
 2. **Posterior mean.** The law `Gam(α, β)` has mean `R̂ = α β`.
 3. **Negative binomial predictive.** The posterior predictive of `I_{s+1}` given the counts of `I`
    up to day `s` (`posteriorPredictive`) is `NB(α, p)`: it puts mass
@@ -686,10 +687,11 @@ Write `τ(s) = {s - k + 1, …, s}` for the window cut at day `1`, `α = a + ∑
 4. **Predictive mean.** That predictive has mean `Î_{s+1} = Λ_{s+1} R̂`.
 5. **Elimination probability.** The probability `z_s` (`eliminationProbability`) that
    `I_{s+1} = I_{s+2} = ⋯ = 0`, when each count after day `s` is drawn from the posterior
-   predictive of the counts before it, is the convergent infinite product over the days `j ≥ s`
-   of `(1 + Î_{j+1} / α_{τ(j)}) ^ (-α_{τ(j)})` (`eliminationFactor`), where `α_{τ(j)}`,
+   predictive of the counts before it, is the infinite product over the days `j ≥ s` of
+   `(1 + Î_{j+1} / α_{τ(j)}) ^ (-α_{τ(j)})` (`eliminationFactor`), where `α_{τ(j)}`,
    `β_{τ(j)}`, `Λ_{j+1}` and `Î_{j+1} = Λ_{j+1} α_{τ(j)} β_{τ(j)}` are those of the curve
-   `zeroExtend I s`, which is `I` up to day `s` and `0` after. The factor of day `s` is that of
+   `zeroExtend I s`, which is `I` up to day `s` and `0` after. The product is a `HasProd`: its
+   partial products converge to `z_s`, a limit that may be `0`. The factor of day `s` is that of
    `I` itself (`eliminationFactor_zeroExtend_self`).
 6. **Declaration time.** For every `μ`, the first day `t_μ ≥ 1` with `z_{t_μ} ≥ μ / 100`
    (`declarationTime`, `⊤` when there is none) is a stopping time for the filtration of the
