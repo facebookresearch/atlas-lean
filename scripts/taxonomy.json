@@ -2179,6 +2179,7 @@
   "WantedExt/TheoryOfComputation/GodelFirstIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GodelSecondIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GreibachNormalFormWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Greibach normal form"},
+  "WantedExt/TheoryOfComputation/GridRegularityWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication"},
   "WantedExt/TheoryOfComputation/HierarchyStrictness": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Strictness of the arithmetical hierarchy"},
   "WantedExt/TheoryOfComputation/HopcroftCostWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Hopcroft's algorithm"},
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
