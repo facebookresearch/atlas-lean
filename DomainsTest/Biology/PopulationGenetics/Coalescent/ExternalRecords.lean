@@ -31,6 +31,25 @@ example : attachment (race 5) 1 = (1, 7) := by norm_num [race, attachment, older
 example : attachment (race 4) 1 = (1, 7) := by norm_num [race, attachment, olderEdges, chooseEdge]
 example : exposure [(2, 4)] 6 = 10 := by norm_num [exposure]
 
+-- Rows for labels 2, 3, 4, in order of target label. Only these six coordinates are used.
+private def threeRows : Clocks
+  | (2, 1) => 4
+  | (3, 1) => 7
+  | (3, 2) => 3
+  | (4, 1) => 8
+  | (4, 2) => 6
+  | (4, 3) => 5
+  | _ => 0
+
+-- Label 3 meets edge 2 at height 3. Its own edge must therefore end at 3, not 7:
+-- at the next insertion both finite-edge clocks (6 and 5) ring after their edges end.
+private theorem three_rows_retain_winning_height :
+    attachment threeRows 0 = (1, 4) ∧
+    attachment threeRows 1 = (2, 3) ∧
+    olderEdges threeRows 2 = [(3, 3), (2, 4)] ∧
+    attachment threeRows 2 = (1, 8) := by
+  norm_num [threeRows, attachment, olderEdges, chooseEdge]
+
 -- Only the permanent edge contributes beyond height 4, not both edges for all six units.
 example : treeMeasure.real {ω | 6 ≤ (chooseEdge (fun j => ω (3, j)) [(2, 4)]).2} =
     Real.exp (-10) := by
