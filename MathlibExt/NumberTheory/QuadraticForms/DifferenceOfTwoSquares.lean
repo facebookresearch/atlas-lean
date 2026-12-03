@@ -15,11 +15,6 @@ import Mathlib.Tactic.Ring.RingNF
 
 namespace MetaMathlibExt
 
-/-- The square of a natural number is congruent to `0` or `1` modulo `4`. -/
-private lemma sq_mod_four_eq_zero_or_one (x : ℕ) : x ^ 2 % 4 = 0 ∨ x ^ 2 % 4 = 1 := by
-  have h : x ^ 2 % 4 = x % 2 := by exact_mod_cast Int.sq_emod_four (x : ℤ)
-  omega
-
 /--
 **Positive integers that are differences of two squares.** A positive natural number $n$ can be
 written as $n = a^2 - b^2$ with natural numbers $a$ and $b$ if and only if there is no natural
@@ -43,8 +38,8 @@ theorem nat_eq_sq_sub_sq_iff_not_eq_four_mul_add_two
   · rintro ⟨a, b, hab⟩ ⟨k, hk⟩
     by_cases hle : b ≤ a
     · have h2 : n + b ^ 2 = a ^ 2 := by omega
-      have ha4 := sq_mod_four_eq_zero_or_one a
-      have hb4 := sq_mod_four_eq_zero_or_one b
+      have ha4 : a ^ 2 % 4 = a % 2 := by exact_mod_cast Int.sq_emod_four (a : ℤ)
+      have hb4 : b ^ 2 % 4 = b % 2 := by exact_mod_cast Int.sq_emod_four (b : ℤ)
       omega
     · have hlt : a < b := lt_of_not_ge hle
       have hzero : a ^ 2 - b ^ 2 = 0 :=
