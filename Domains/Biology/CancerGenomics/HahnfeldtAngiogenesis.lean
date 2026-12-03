@@ -442,8 +442,8 @@ theorem hasFDerivAt_G {z : ℝ × ℝ} (hx : 0 < z.1) (hθ : 0 < z.2) :
     ring
   · ring
 
-/-- **Divergence of the Hahnfeldt field.** On the open positive quadrant, the trace of the
-derivative of `G` is `div G(x, θ) = a (log (θ / x) - 1) - d x ^ (2 / 3)`.
+/-- **The divergence of the Hahnfeldt field is the trace of its Jacobian.** On the open positive
+quadrant, the trace of the derivative of `G` is `div G(x, θ) = a (log (θ / x) - 1) - d x ^ (2 / 3)`.
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), proof of Proposition 2.1 (`∂_τ J_Φ = trace (DG) J_Φ =
 div (G) J_Φ`). -/
@@ -462,8 +462,8 @@ theorem cornerLinearization_apply (v : ℝ × ℝ) :
     p.cornerLinearization v = (-p.a * v.1 + p.a * v.2, p.c / 3 * v.1 + -p.c * v.2) := by
   simp [cornerLinearization, smul_eq_mul]
 
-/-- **Linearization of the Hahnfeldt field at `(b, b)`.** The derivative of `G` at the
-stationary corner has matrix `[[-a, a], [c / 3, -c]]`. -/
+/-- **Derivative of G at the stationary corner.** The derivative of the Hahnfeldt field `G` at
+`(b, b)` is its linearization there, the linear map with matrix `[[-a, a], [c / 3, -c]]`. -/
 theorem hasFDerivAt_G_corner : HasFDerivAt p.G p.cornerLinearization (p.b, p.b) := by
   refine (p.hasFDerivAt_G p.b_pos p.b_pos).congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
   rw [jacobian_apply, cornerLinearization_apply]
@@ -923,8 +923,8 @@ theorem continuous_flow : Continuous fun q : ℝ × (ℝ × ℝ) => p.flow q.1 q
   simp only [flow, this]
 
 /-- **Jacobian factor of the flow.** `|J_Φ(τ, σ)| = -G(σ) · ν(σ) exp (∫₀^τ div G(Φ_s(σ)) ds)`, the
-Jacobian of `(τ, σ) ↦ Φ_τ(σ)` for the arc-length parametrization of `Γ`
-(Benzekry, Proposition 2.1 (i)).
+expression (5) of the source for the absolute value of the Jacobian of `(τ, σ) ↦ Φ_τ(σ)` when `Γ`
+is parametrized by arc length.
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), Proposition 2.1 (i), equation (5), and the proof of
 Proposition 3.3. -/
