@@ -471,15 +471,6 @@ namespace schreierAvoidingMultiplesCount_eq_schreierParentD
 
 open Finset
 
-private theorem parent_small {u x : ℕ} (hx : x < 2 * u) : schreierParentD u x = 1 := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-private theorem parent_step {u x : ℕ} (hu : 2 ≤ u) (hx : 2 * u ≤ x) :
-    schreierParentD u x = schreierParentD u (x - u) + schreierParentD u (x - 2 * u + 1) := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
 -- Before the residue reaches `u`, the two steps lower the quotient by one and two.
 private theorem parent_fib {u : ℕ} (hu : 2 ≤ u) (a r : ℕ)
     (hr : 1 ≤ r) (hru : r ≤ u) (ha : a ≤ 2 * (u - r)) :
@@ -487,12 +478,12 @@ private theorem parent_fib {u : ℕ} (hu : 2 ≤ u) (a r : ℕ)
   induction a using Nat.strong_induction_on generalizing r with
   | ind a ih =>
     obtain _ | _ | a := a
-    · simpa using parent_small (u := u) (x := r) (by omega)
-    · rw [Nat.mul_one, parent_small (by omega)]
+    · simpa using schreierParentD_of_lt (u := u) (n := r) (by omega)
+    · rw [Nat.mul_one, schreierParentD_of_lt (by omega)]
       decide
     · have hr' : r + 1 ≤ u := by omega
       rw [show u * (a + 1 + 1) + r = u * a + u + u + r by simp only [Nat.mul_succ],
-        parent_step hu (by omega),
+        schreierParentD_rec (by omega : 1 ≤ u) (by omega),
         show u * a + u + u + r - u = u * (a + 1) + r by rw [Nat.mul_succ]; omega,
         show u * a + u + u + r - 2 * u + 1 = u * a + (r + 1) by omega,
         ih (a + 1) (by omega) r hr hru (by omega),
@@ -507,7 +498,7 @@ private def subseq (u n : ℕ) : ℕ := schreierParentD u (u * (n - 1) + 1)
 private theorem parent_diff {u x : ℕ} (hu : 2 ≤ u) (hx : u ≤ x) :
     (schreierParentD u (x + u) : ℤ) - (schreierParentD u x : ℤ) =
       (schreierParentD u (x - (u - 1)) : ℤ) := by
-  rw [parent_step hu (by omega), Nat.add_sub_cancel,
+  rw [schreierParentD_rec (by omega : 1 ≤ u) (by omega), Nat.add_sub_cancel,
     show x + u - 2 * u + 1 = x - (u - 1) by omega, Nat.cast_add]
   omega
 
