@@ -372,4 +372,103 @@ private theorem pathLength_E {q m j i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hij
     ring
   · exact absurd ⟨by omega, by omega, by omega⟩ h2
 
+/-! ### The last vertex and the length determine the form -/
+
+-- The form with last vertex `v` and length `L`.
+private def decode (q v L : ℕ) : List ℕ :=
+  if L = 0 then C q (if v = 0 then q + 1 else v)
+  else if q < v then D q (L / (q + 1)) (v - q) else E q (L / (q + 1)) (L % (q + 1)) v
+
+private theorem IsForm.exists_length {q : ℕ} (hq : 1 ≤ q) {f : List ℕ} (hf : IsForm q f) :
+    ∃ L : ℕ, pathLength (dR q) f = L := by
+  rcases hf with ⟨m, -, -, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
+    ⟨m, j, i, hi1, hij, hjm, hm2, rfl⟩
+  · exact ⟨0, by rw [pathLength_C hq, Nat.cast_zero]⟩
+  · exact ⟨_, pathLength_D hq hm1 hm2 hl1 hl2⟩
+  · exact ⟨_, pathLength_E hq hi1 hij hjm hm2⟩
+
+private theorem IsForm.eq_decode {q : ℕ} (hq : 1 ≤ q) {f : List ℕ} (hf : IsForm q f) {v L : ℕ}
+    (hv : f.getLast? = some v) (hL : pathLength (dR q) f = L) : f = decode q v L := by
+  rcases hf with ⟨m, hm1, hm2, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
+    ⟨m, j, i, hi1, hij, hjm, hm2, rfl⟩
+  · rw [pathLength_C hq] at hL
+    have hL0 : L = 0 := by exact_mod_cast hL.symm
+    subst L
+    rcases Nat.lt_or_ge q m with hmq | hmq
+    · have hm : m = q + 1 := by omega
+      subst m
+      rw [C_succ] at hv
+      have hv0 : v = 0 := by simpa using hv.symm
+      subst v
+      simp [decode, C_succ]
+    · rw [getLast?_C hmq] at hv
+      have := Option.some.inj hv
+      subst v
+      simp [decode, show m ≠ 0 by omega]
+  · rw [pathLength_D hq hm1 hm2 hl1 hl2] at hL
+    have hL' : L = (q + 1) * m := by exact_mod_cast hL.symm
+    rw [getLast?_D hl1] at hv
+    have := Option.some.inj hv
+    subst v L
+    have hpos : (q + 1) * m ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
+    simp only [decode, hpos, ↓reduceIte, show q < q + l by omega,
+      Nat.mul_div_cancel_left m (Nat.succ_pos q), Nat.add_sub_cancel_left]
+  · rw [pathLength_E hq hi1 hij hjm hm2] at hL
+    have hL' : L = (q + 1) * m + j := by exact_mod_cast hL.symm
+    rw [getLast?_E hij] at hv
+    have := Option.some.inj hv
+    subst v L
+    have hpos : (q + 1) * m + j ≠ 0 := by
+      have : 1 ≤ (q + 1) * m := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
+      omega
+    have hdiv : ((q + 1) * m + j) / (q + 1) = m := by
+      rw [Nat.mul_add_div (Nat.succ_pos q), Nat.div_eq_of_lt (by omega), Nat.add_zero]
+    have hmod : ((q + 1) * m + j) % (q + 1) = j := by
+      rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+    simp only [decode, hpos, ↓reduceIte, show ¬ q < i by omega, hdiv, hmod]
+
+/-- Two forms with the same last vertex and the same length are equal. -/
+private theorem IsForm.eq_of_getLast?_eq {q : ℕ} (hq : 1 ≤ q) {f f' : List ℕ} (hf : IsForm q f)
+    (hf' : IsForm q f') (hlast : f.getLast? = f'.getLast?)
+    (hlen : pathLength (dR q) f = pathLength (dR q) f') : f = f' := by
+  obtain ⟨L, hL⟩ := hf.exists_length hq
+  obtain ⟨v, hv⟩ : ∃ v, f.getLast? = some v := by
+    rcases hf with ⟨m, -, -, rfl⟩ | ⟨m, l, -, -, -, -, rfl⟩ | ⟨m, j, i, -, -, -, -, rfl⟩ <;>
+      exact Option.ne_none_iff_exists'.mp (by simp [C, D, E])
+  rw [hf.eq_decode hq hv hL, hf'.eq_decode hq (hlast ▸ hv) (hlen ▸ hL)]
+
+/-- A form ending at `A_i` with `1 ≤ i < q` that is strictly shorter than the path `E q (i + 1) i i`
+is the path along the first chain. -/
+private theorem IsForm.eq_C_of_lt {q i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hiq : i < q)
+    {f : List ℕ} (hf : IsForm q f) (hv : f.getLast? = some i)
+    (hlt : pathLength (dR q) f < pathLength (dR q) (E q (i + 1) i i)) : f = C q i := by
+  rw [pathLength_E hq hi1 le_rfl (by omega) (by omega)] at hlt
+  rcases hf with ⟨m, hm1, hm2, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
+    ⟨m, j, i', hi1', hij, hjm, hm2, rfl⟩
+  · rcases Nat.lt_or_ge q m with hmq | hmq
+    · have hm : m = q + 1 := by omega
+      subst m
+      rw [C_succ] at hv
+      have hv0 : (0 : ℕ) = i := by simpa using hv
+      omega
+    · rw [getLast?_C hmq] at hv
+      have := Option.some.inj hv
+      subst m
+      rfl
+  · rw [getLast?_D hl1] at hv
+    have := Option.some.inj hv
+    omega
+  · rw [getLast?_E hij] at hv
+    have := Option.some.inj hv
+    subst i
+    rw [pathLength_E hq hi1' hij hjm hm2] at hlt
+    have hlt' : (q + 1) * m + j < (q + 1) * (i' + 1) + i' := by exact_mod_cast hlt
+    rcases Nat.lt_or_ge m (i' + 2) with hm | hm
+    · have hm' : m = i' + 1 := by omega
+      subst m
+      omega
+    · have h1 : (q + 1) * (i' + 2) ≤ (q + 1) * m := Nat.mul_le_mul_left _ hm
+      have h2 : (q + 1) * (i' + 2) = (q + 1) * (i' + 1) + (q + 1) := by ring
+      omega
+
 end Cslib.Bioinformatics.GeneNetworks.KShortestPseudoTree.ChainExample
