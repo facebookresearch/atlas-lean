@@ -599,7 +599,9 @@ private theorem subst_polylogRev (D : LandenData)
       D.tilde.polylogRev β γ l :=
   subst_polylogRev_tildeData D hD β γ l
 
-private theorem constantCoeff_landenExpVariable (D : LandenData) :
+/-- **Constant coefficient of the Landen exponential variable.** For any Landen data $D$,
+including when $c_0+d_0=0$, the exponential substitution series has constant coefficient zero. -/
+public theorem _root_.MetaMathlibExt.constantCoeff_landenExpVariable (D : LandenData) :
     constantCoeff (landenExpVariable D) = 0 := by
   simp [landenExpVariable]
 
@@ -723,7 +725,7 @@ public theorem generalizedPolyBernoulliC_landen (D : LandenData)
       (-1 : ℝ) ^ (n + 1) * (n.factorial * coeff n (derivative (subst (landenExpVariable D)
         (generalizedMultiplePolylog D.tilde β γ (k.blocks.modifyLast (· + 1)))))) := by
   have hz : HasSubst (landenExpVariable D) := HasSubst.of_constantCoeff_zero'
-    (generalizedPolyBernoulliC_landen.constantCoeff_landenExpVariable D)
+    (constantCoeff_landenExpVariable D)
   have hφ := generalizedPolyBernoulliC_landen.hasSubst_neg_X_mul
     (mk fun j => (D.c₀ - D.d₀) ^ j)
   -- The generalized Landen connection formula: `Li(g̃; z) = Li(g; φ(z))`.

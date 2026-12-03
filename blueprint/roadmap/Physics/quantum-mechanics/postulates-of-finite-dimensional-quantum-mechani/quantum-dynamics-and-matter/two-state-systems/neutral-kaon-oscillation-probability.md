@@ -20,14 +20,6 @@ $$
 
 In Feynman's account of the neutral K-meson, following Gell-Mann and Pais, the base states are $K^0$ and $\overline{K}{}^0$, which carry opposite strangeness, the eigenvectors $(e_1\pm e_2)/\sqrt2$ are the two particles of definite lifetime, and $\Gamma_\pm\ge0$ are their decay rates; the theorem needs no sign condition. The equal diagonal entries and the symmetric off-diagonal entries are assumptions of this model, which ignores the small violation of the combined charge-conjugation and parity symmetry found experimentally after the model was proposed.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The vectors $v_\pm=(e_1\pm e_2)/\sqrt2$ are eigenvectors of $H$ for $\lambda_\pm$, whatever $M$ and $\Delta$, so $e_1=(v_++v_-)/\sqrt2$ and
