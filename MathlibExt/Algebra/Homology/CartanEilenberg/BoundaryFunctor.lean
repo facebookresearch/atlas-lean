@@ -94,7 +94,9 @@ instance boundariesFunctor_additive (C : Type u) [Category.{v} C] [Abelian C]
     have h : cyclesMap (f + g) i = cyclesMap f i + cyclesMap g i := by
       change ShortComplex.cyclesMap
         (((shortComplexFunctor C c i).map f) + ((shortComplexFunctor C c i).map g)) = _
-      exact ShortComplex.cyclesMap_add
+      exact ShortComplex.cyclesMap_add (C := C)
+        (φ := (shortComplexFunctor C c i).map f)
+        (φ' := (shortComplexFunctor C c i).map g)
     rw [h, Preadditive.comp_add]
 
 /-- The existing incoming-image/kernel comparison is natural for these maps. -/
@@ -116,6 +118,9 @@ theorem incomingImageKernelIso_naturality {K L : HomologicalComplex C c}
           (kernel.ι (K.homologyπ i)) (cyclesMap f i)).trans
             (congrArg (fun g => (incomingImageKernelIso K i).hom ≫ g)
               (boundariesMap_ι f i).symm))))
-  simpa only [Category.assoc] using h
+  exact (Category.assoc m (incomingImageKernelIso L i).hom
+    (kernel.ι (L.homologyπ i))).trans
+      (h.trans (Category.assoc (incomingImageKernelIso K i).hom (boundariesMap f i)
+        (kernel.ι (L.homologyπ i))).symm)
 
 end HomologicalComplex

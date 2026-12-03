@@ -85,7 +85,16 @@ def Splitting.ofProjectiveImagesAndHomology (K : HomologicalComplex C c)
       (congrArg (fun f : K.X i ⟶ Abelian.image (K.d i j) => f ≫ (σ ≫ K.d i j)) hdr).trans
         ((congrArg (fun f : Abelian.image (K.d i j) ⟶ K.X j => e ≫ f) hσd).trans
           (Abelian.image.fac (K.d i j)))
-    simpa only [Category.assoc] using hfinal)
+    have hmove : (sC.r ≫ sB.r ≫ σ) ≫ K.d i j =
+        (sC.r ≫ sB.r) ≫ (σ ≫ K.d i j) :=
+      (Category.assoc sC.r (sB.r ≫ σ) (K.d i j)).trans
+        ((congrArg (fun f => sC.r ≫ f) (Category.assoc sB.r σ (K.d i j))).trans
+          (Category.assoc sC.r sB.r (σ ≫ K.d i j)).symm)
+    have hgroup : K.d i j ≫ ((sC.r ≫ sB.r ≫ σ) ≫ K.d i j) =
+        (K.d i j ≫ sC.r ≫ sB.r) ≫ (σ ≫ K.d i j) :=
+      (congrArg (fun f => K.d i j ≫ f) hmove).trans
+        (Category.assoc (K.d i j) (sC.r ≫ sB.r) (σ ≫ K.d i j)).symm
+    exact hgroup.trans hfinal)
 
 /-- A complex with projective actual outgoing images and homology is split. -/
 theorem isSplit_of_projectiveImagesAndHomology (K : HomologicalComplex C c)

@@ -17,6 +17,7 @@ public import MathlibExt.Algebra.Homology.Embedding.DownNatToInt
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
 public import Mathlib.Algebra.Ring.NegOnePow
 public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.Algebra.Homology.Embedding.Restriction
 
 /-!
 # The signed row-homology computation for Cartan--Eilenberg spectral sequences
@@ -56,10 +57,10 @@ def verticalHomologyComplexMapFunctorIso
     (B : HomologicalComplex₂ C c₁ c₂) (q : I₂)
     (s : ∀ p : I₁, Splitting (B.X p))
     (F : C ⥤ D) [F.Additive] :
-    ((((F.mapHomologicalComplex c₂).mapHomologicalComplex c₁).obj B).
-        verticalHomologyComplexOfShapes q) ≅
+    (((F.mapHomologicalComplex c₂).mapHomologicalComplex c₁).obj B)
+        .verticalHomologyComplexOfShapes q ≅
       (F.mapHomologicalComplex c₁).obj (B.verticalHomologyComplexOfShapes q) :=
-  HomologicalComplex.isoOfComponents (fun p => (s p).mapHomologyIso F q)
+  HomologicalComplex.Hom.isoOfComponents (fun p => (s p).mapHomologyIso F q)
     (fun p p' _ => ((s p).mapHomologyIso_naturality (s p') (B.d p p') F q).symm)
 
 /-- The complex comparison retains the earned native homology maps. -/
@@ -116,14 +117,18 @@ private def signIso (X : C) (n : ℤ) : X ≅ X where
 from the original total, whose other coordinate is `q`. -/
 def signedVerticalHomologyComplex
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
-    (q : ℤ) : ChainComplex C ℤ where
-  X p := (B.X p).homology q
-  d p p' := q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p'
-  shape p p' h := by
-    rw [(B.verticalHomologyComplexOfShapes q).shape p p' h, smul_zero]
-  d_comp_d' p p' p'' _ _ := by
-    simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-      Int.units_mul_self, one_smul, HomologicalComplex.d_comp_d]
+    (q : ℤ) : ChainComplex C ℤ :=
+  { B.verticalHomologyComplexOfShapes q with
+    d := fun p p' => q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p'
+    shape := fun p p' h => by
+      change q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p' = 0
+      rw [(B.verticalHomologyComplexOfShapes q).shape p p' h]
+      exact smul_zero _
+    d_comp_d' := fun p p' p'' _ _ => by
+      change (q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p') ≫
+        (q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p' p'') = 0
+      rw [Linear.units_smul_comp, Linear.comp_units_smul,
+        HomologicalComplex.d_comp_d, smul_zero, smul_zero] }
 
 /-- A bicomplex morphism induces its actual homology components on the
 signed row-homology complexes. -/
@@ -131,22 +136,22 @@ def signedVerticalHomologyComplexMap
     {B B' : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)}
     (f : B ⟶ B') (q : ℤ) :
     signedVerticalHomologyComplex B q ⟶ signedVerticalHomologyComplex B' q where
-  f p := homologyMap (f.f p) q
+  f := (verticalHomologyComplexMapOfShapes f q).f
   comm' p p' _ := by
-    change homologyMap (f.f p) q ≫
+    change (verticalHomologyComplexMapOfShapes f q).f p ≫
         (q.negOnePow • (B'.verticalHomologyComplexOfShapes q).d p p') =
       (q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p') ≫
-        homologyMap (f.f p') q
-    simpa only [Linear.comp_units_smul, Linear.units_smul_comp] using
-      congrArg (fun g => q.negOnePow • g)
-        ((verticalHomologyComplexMapOfShapes f q).comm p p')
+         (verticalHomologyComplexMapOfShapes f q).f p'
+    rw [Linear.comp_units_smul, Linear.units_smul_comp]
+    exact congrArg (fun g => q.negOnePow • g)
+      ((verticalHomologyComplexMapOfShapes f q).comm p p')
 
 @[simp]
 theorem signedVerticalHomologyComplexMap_id
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)) (q : ℤ) :
     signedVerticalHomologyComplexMap (𝟙 B) q = 𝟙 _ := by
   ext p
-  exact homologyMap_id (B.X p) q
+  exact HomologicalComplex.congr_hom (verticalHomologyComplexMapOfShapes_id B q) p
 
 @[simp]
 theorem signedVerticalHomologyComplexMap_comp
@@ -155,7 +160,7 @@ theorem signedVerticalHomologyComplexMap_comp
     signedVerticalHomologyComplexMap (f ≫ g) q =
       signedVerticalHomologyComplexMap f q ≫ signedVerticalHomologyComplexMap g q := by
   ext p
-  exact homologyMap_comp (f.f p) (g.f p) q
+  exact HomologicalComplex.congr_hom (verticalHomologyComplexMapOfShapes_comp f g q) p
 
 /-- The inherited signed resolution differential normalizes to the actual
 row-homology resolution differential in every integer degree. -/
@@ -163,7 +168,7 @@ def signedVerticalHomologyComplexIso
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (q : ℤ) :
     signedVerticalHomologyComplex B q ≅ B.verticalHomologyComplexOfShapes q :=
-  HomologicalComplex.isoOfComponents (fun p => signIso _ (p * q)) (fun p p' hp => by
+  HomologicalComplex.Hom.isoOfComponents (fun p => signIso _ (p * q)) (fun p p' hp => by
     obtain rfl : p' + 1 = p := hp
     change (((p' + 1) * q).negOnePow • 𝟙 _) ≫
         (B.verticalHomologyComplexOfShapes q).d (p' + 1) p' =
