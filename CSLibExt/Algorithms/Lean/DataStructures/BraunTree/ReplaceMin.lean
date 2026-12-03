@@ -82,10 +82,9 @@ open BraunTree
 
 
 
-variable {α : Type u} [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α]
+variable {α : Type u} [LinearOrder α]
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
-omit [LinearOrder α] [DecidableLT α] [DecidableLE α] [DecidableEq α] in
+omit [LinearOrder α] in
 /-- Root-irrelevance of `braun`: `braun (Node l a r)` does not mention
     the root `a`, so it is the same for any root. Used to feed
     induction hypotheses whose root differs from the goal's. -/
@@ -99,10 +98,8 @@ def leRoot (a : α) : Tree α → Bool
   | .Leaf => true
   | .Node _ b _ => decide (a ≤ b)
 
-omit [DecidableLT α] [DecidableEq α] in
 theorem leRoot_leaf (a : α) : leRoot a (Tree.Leaf : Tree α) = true := rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 theorem leRoot_node (a b : α) (l r : Tree α) :
     leRoot a (Tree.Node l b r) = decide (a ≤ b) := rfl
 
@@ -123,8 +120,6 @@ def replaceMin (x : α) : Tree α → Tree α
       else
         Tree.Node (Tree.Node l₁ x₁ r₁) x₂ (replaceMin x (Tree.Node l₂ x₂ r₂))
 
-omit [DecidableLT α] [DecidableEq α] in
-omit [DecidableLT α] [DecidableEq α] in
 /-- `replaceMin` ignores the original root: the patterns only
     match on the shapes of `l` and `r`. Proved by casing on those
     shapes; in each shape both sides have the same equation. -/
@@ -143,7 +138,6 @@ theorem replaceMin_root_irrel {x : α} {l r : Tree α} {a b : α} :
           | Leaf => rfl
           | Node l₂ x₂ r₂ => rfl
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- On a `braun` node, `replaceMin` equals `siftDown`: if
     `braun (Node l a r)` then `replaceMin x (Node l a r) = siftDown l x r`.
     The `braun` hypothesis discharges the gap cases of the induction. -/
@@ -247,7 +241,6 @@ def delMin2 : Tree α → Tree α
   | .Node l _ r => merge l r
 
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The multiset of a merge is the sum of the multisets of the arguments, when the arguments are
     the children of a `braun` node: if `braun (Node l a r)` then `msetTree (merge l r) =
     msetTree l + msetTree r`. -/
@@ -314,7 +307,6 @@ theorem mset_merge {l : Tree α} {a : α} {r : Tree α}
       rw [hdl'] at hdl
       contradiction
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Merging the children of a `braun` node yields a heap: if `braun (Node l a r)`, `Heap l` and
     `Heap r`, then `Heap (merge l r)`. The `braun` parent hypothesis is essential (see the
     module summary). -/
@@ -417,8 +409,6 @@ theorem heap_merge {l : Tree α} {a : α} {r : Tree α}
       rw [hdl'] at hdl
       contradiction
 
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
-omit [DecidableLT α] [DecidableLE α] [DecidableEq α] in
 /-- `delLeft` preserves `braun` and removes exactly one element: the
     conjunction of `delLeft_braun` and `delLeft_size`, packaged for
     `delMin2`'s merge arguments. The `t ≠ Leaf` hypothesis is not
@@ -428,7 +418,6 @@ theorem delLeft_braun_size {t : Tree α} {x : α} {t' : Tree α}
     braun t' ∧ size t = size t' + 1 :=
   ⟨delLeft_braun h ht, delLeft_size h⟩
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- The merge of a `braun` node's children is `braun`, with size the sum of the sizes: if `braun
     (Node l a r)` then `braun (merge l r)` and `size (merge l r) = size l + size r`. -/
 theorem braun_size_merge {l : Tree α} {a : α} {r : Tree α}
@@ -511,14 +500,12 @@ theorem braun_size_merge {l : Tree α} {a : α} {r : Tree α}
       rw [hdl'] at hdl
       contradiction
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Second deletion: `delMin2` preserves `braun` when `t` is `braun`. -/
 theorem braun_delMin2 {t : Tree α} (ht : braun t) : braun (delMin2 t) := by
   cases t with
   | Leaf => exact trivial
   | Node l c r => exact (braun_size_merge ht).1
 
-omit [DecidableLT α] [DecidableEq α] in
 /-- Second deletion: `delMin2` preserves the heap invariant when `Heap t` and `braun t`. -/
 theorem heap_delMin2 {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
     Heap (delMin2 t) := by
@@ -529,7 +516,6 @@ theorem heap_delMin2 {t : Tree α} (hheap : Heap t) (hbraun : braun t) :
       obtain ⟨_, _, hhl, hhr⟩ := hheap
       exact heap_merge hbraun hhl hhr
 
-omit [DecidableLT α] in
 /-- Second deletion: `delMin2` removes the root, in `Node` form: if `Node l a r` is `braun` then
     `msetTree (delMin2 (Node l a r)) = msetTree (Node l a r) - {a}`. -/
 theorem mset_delMin2 {l : Tree α} {a : α} {r : Tree α}
