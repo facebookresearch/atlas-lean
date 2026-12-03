@@ -1603,5 +1603,47 @@ class EleventhReview(unittest.TestCase):
                 self.assertEqual(fixture.status(), "")
 
 
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class TwelfthReview(unittest.TestCase):
+    """The case of the independent review of 8f7bf163 (finding 31): a real SIGINT right after a write that took in
+    someone else's change, before anything else of the run."""
+
+    LINKS = "blueprint/links/Algebra.jsonl"
+
+    def test_31_a_sigint_right_after_a_write_that_took_in_a_change_never_undoes_that_change(self) -> None:
+        # The editor sets navigation on the row of finite-groups, which the regroup does not touch, just before the new
+        # rows are inserted; a real SIGINT lands as soon as the os.replace that installs the inserted file returns.
+        setup = ("import json, os, signal\nfrom pathlib import Path\nreal_rows = r.insert_new_rows\ninserting = []\n"
+                 "def edit_then_insert(*args, **kwargs):\n"
+                 f"    path = Path({self.LINKS!r})\n"
+                 "    lines = path.read_text().splitlines(keepends=True)\n"
+                 "    for number, line in enumerate(lines):\n"
+                 "        if line.strip() and json.loads(line)['subject'][0]['uri'].endswith('/finite-groups/README.md'):\n"
+                 "            row = json.loads(line)\n"
+                 "            row.setdefault('extensions', {}).setdefault('org.autoform', {})['navigation'] = 'topic'\n"
+                 "            lines[number] = json.dumps(row, ensure_ascii=False) + '\\n'\n"
+                 "    path.write_text(''.join(lines))\n"
+                 "    inserting.append(True)\n"
+                 "    return real_rows(*args, **kwargs)\n"
+                 "r.insert_new_rows = edit_then_insert\n"
+                 "real_replace = os.replace\n"
+                 "def replace_then_sigint(source, target, *args, **kwargs):\n"
+                 "    real_replace(source, target, *args, **kwargs)\n"
+                 "    if inserting and str(target).endswith('links/Algebra.jsonl'):\n"
+                 "        inserting.clear()\n"
+                 "        signal.raise_signal(signal.SIGINT)\n"
+                 "os.replace = replace_then_sigint")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("KeyboardInterrupt", result.stderr)
+                self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
+                self.assertIn('"navigation": "topic"', fixture.read(self.LINKS))
+                self.assertEqual(fixture.status(), "M blueprint/links/Algebra.jsonl")
+
+
 if __name__ == "__main__":
     unittest.main()
