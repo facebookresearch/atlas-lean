@@ -19,15 +19,21 @@ and, for $n \ge 2$ and at least one nonempty row ($\sum_{k \ge 1} c_k > 0$), the
 
 $$\hat\gamma = \frac{1}{N}\sum_{k \ge 1} c_k, \qquad \hat\delta = \frac{\sum_{k \ge 1} (k-1)\, c_k}{(n-1)\sum_{k \ge 1} c_k}.$$
 
-If every nonempty row has all $n$ entries equal to $1$, the formula gives $\hat\delta = 1$, a supremum that is not attained on $\delta \in [0,1)$. With errors, the parameters are identifiable for patterns of $n \ge 3$ genes (Proposition 1) and are estimated by an EM algorithm initialized at the error-free estimates.
+If every nonempty row has all $n$ entries equal to $1$, the formula gives $\hat\delta = 1$, a supremum that is not attained on $\delta \in [0,1)$. With errors, for patterns of $n \ge 4$ genes the parameters are locally identifiable at generic values: at almost every point $(\gamma, \delta, \alpha, \beta)$ of $(0,1)^4$, the Jacobian of the map from the parameters to the row probabilities $(p_0, \dots, p_n)$ has full rank $4$ (Proposition 1, in the form its proof establishes). The parameters are estimated by an EM algorithm initialized at the error-free estimates.
 
 **Independence model.** Gene $j$ is altered independently with probability $q_j$, estimated by its alteration frequency $\hat q_j = N_j/N$.
 
-**Test.** The two models are not nested. With pointwise log-likelihood ratios $\ell_i = \log p^{\mathrm{ME}}(y_i) - \log p^{\mathrm{IND}}(y_i)$ at the maximum likelihood estimates, sample standard deviation $\hat\omega$, and a correction for the difference in numbers of free parameters, Vuong's statistic
+**Test.** The two models are not nested. With pointwise log-likelihood ratios $\ell_i = \log p^{\mathrm{ME}}(y_i) - \log p^{\mathrm{IND}}(y_i)$ at the maximum likelihood estimates and their standard deviation $\hat\omega$ across the $N$ rows, Vuong's statistic, standardized and then corrected for the difference between the $4$ free parameters of the mutual exclusivity model and the $n$ of the independence model,
 
-$$T = \frac{\sum_i \ell_i - \text{(parameter-count correction)}}{\sqrt{N}\, \hat\omega}$$
+$$T = \frac{1}{\sqrt{N}\, \hat\omega} \sum_i \ell_i - \frac{\log N}{2}\,(4 - n),$$
 
 is asymptotically standard normal when both models are equally close in Kullback–Leibler divergence to the truth; a large $T$ (small one-sided $p$-value) supports mutual exclusivity.
+
+## Remarks
+
+The source's Proposition 1 (Results, "Modeling and testing for mutual exclusivity", and Text S1, "Identifiability of the mutual exclusivity model") states that the parameters are identifiable for $n \ge 3$; its proof argues that the Jacobian's rows for $k = 0, 1, n-1, n$ are independent at generic parameters, and concludes that "for $n \ge 3$ and generic parameters, the whole Jacobian is of full rank". For $n = 3$ this fails (derived): the row probabilities satisfy $\sum_{k=0}^{3} \binom{3}{k} p_k = 1$, so the Jacobian's four rows, weighted by $\binom{3}{k}$, add up to zero and its rank is at most $3$; the four parameters then map into a three-dimensional set, and no continuous map from an open subset of $\mathbb R^4$ into $\mathbb R^3$ is injective, so they are not identifiable. The statement takes $n \ge 4$, and the form of identifiability that the source's proof establishes, full rank at generic parameters, which gives local identifiability.
+
+The source's test statistic, its equation (5), subtracts the correction for the numbers of free parameters after the standardization by $\sqrt N\,\hat\omega$, as the statement writes it.
 
 ## Expansion
 
@@ -35,5 +41,5 @@ In a covered row the exclusive gene can be any of the $k$ observed ones, each ch
 
 ## Sources
 
-- E. Szczurek, N. Beerenwinkel, "Modeling mutual exclusivity of cancer mutations", PLoS Computational Biology 10 (2014) e1003503, Results ("Modeling and testing for mutual exclusivity", Proposition 1) and Materials and Methods (mutual exclusivity model, parameter estimation without and with errors, Box 1, independence model, testing via Vuong's statistic), <https://doi.org/10.1371/journal.pcbi.1003503>.
+- E. Szczurek, N. Beerenwinkel, "Modeling mutual exclusivity of cancer mutations", PLoS Computational Biology 10 (2014) e1003503, Results ("Modeling and testing for mutual exclusivity", Proposition 1), Text S1 ("Identifiability of the mutual exclusivity model") and Materials and Methods (mutual exclusivity model, parameter estimation without and with errors, Box 1, independence model, testing via Vuong's statistic, equation (5)), <https://doi.org/10.1371/journal.pcbi.1003503>.
 - Q. H. Vuong, "Likelihood ratio tests for model selection and non-nested hypotheses", Econometrica 57 (1989) 307–333, <https://doi.org/10.2307/1912557>.
