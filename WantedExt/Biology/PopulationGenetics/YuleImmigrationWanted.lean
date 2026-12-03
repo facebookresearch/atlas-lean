@@ -20,14 +20,15 @@ In the Yule process with immigration of rate `θ > 0` and unit per-capita birth 
 (`Domains.Biology.PopulationGenetics.YuleImmigration.IsYuleImmigration`), a family is observable in
 a time window `(a, b)` if it has a birth there, the arrival of its founding immigrant counting as a
 birth. Da Silva, Jamshidpey and Tavaré (2024) show, with the marking theorem for Poisson
-processes, that the number `S(a, b)` of families observable in `(a, b)` is Poisson with mean
-`θ log (e^b - e^a + 1)` (Corollary 1); that for disjoint windows `(a, b)` and `(c, d)`,
-`b ≤ c`, the numbers of families observable in both windows and in only one of them are
-independent Poisson variables, so that the covariance of `S(a, b)` and `S(c, d)` is the mean of the
-first (Theorem 1, Corollary 2); and, for the sampling times at which the expected population equals
-the cumulative sample sizes, the corresponding statements in Fisher's sequential sampling problem
-(Theorem 2, Corollary 3, Section 4.3). The two properties of the model that the statement recalls,
-geometric family sizes and independent Poisson family-size counts, are stated with them.
+processes, that for `0 ≤ a < b` the number `S(a, b)` of families observable in `(a, b)` is Poisson
+with mean `θ log (e^b - e^a + 1)` (Corollary 1); that for disjoint windows `(a, b)` and `(c, d)`
+with `0 ≤ a < b ≤ c < d`, the numbers of families observable in both windows and in only one of
+them are independent Poisson variables, so that the covariance of `S(a, b)` and `S(c, d)` is the
+mean of the first (Theorem 1, Corollary 2); and, for the sampling times at which the expected
+population equals the cumulative sample sizes, the corresponding statements in Fisher's sequential
+sampling problem (Theorem 2, Corollary 3, Section 4.3). The two properties of the model that the
+statement recalls, geometric family sizes and independent Poisson family-size counts, are stated
+with them.
 
 Sources: P. H. da Silva, A. Jamshidpey, S. Tavaré, "Another view of sequential sampling in the
 birth process with immigration", J. Math. Biol. 88 (2024), article 27,

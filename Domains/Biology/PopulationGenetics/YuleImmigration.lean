@@ -37,7 +37,11 @@ exponential of rate `j + 1`, all independent. The `k`-th immigrant, counted from
 `PoissonProcess.count T` of rate `θ` (`IsYuleImmigration.isPoissonProcess_count`).
 
 A family is *observable* in a time window `(a, b)` if it has a birth in `(a, b)`, the arrival of
-its founding immigrant counting as a birth.
+its founding immigrant counting as a birth. Fisher's sampling problem, as da Silva, Jamshidpey and
+Tavaré (2024, Section 4.2) set it in this process, takes successive samples of sizes
+`n 0, n 1, …` in the windows between the times `t_i` (`fisherTime`) at which the expected
+population size, `θ (e^t - 1)` by the same paper (Section 4.2), equals the total size
+`n 0 + ⋯ + n (i - 1)` of the first `i` samples.
 
 ## Main definitions
 
@@ -102,20 +106,20 @@ structure IsYuleImmigration (θ : ℝ≥0) (T : ℕ → Ω → ℝ) (E : ℕ →
 
 /-- The time of the `j`-th birth in family `k`: the arrival `T 0 + ⋯ + T k` of the
 `(k + 1)`-th immigrant, who founds the family (`j = 0`), plus the holding times
-`E k 0 + ⋯ + E k (j - 1)` of its first `j` sizes. From this time until the next birth the family
-has `j + 1` members. -/
+`E k 0 + ⋯ + E k (j - 1)` of its first `j` sizes. For nonnegative holding times, the family has
+`j + 1` members from this time until its next birth. -/
 noncomputable def birthTime (T : ℕ → Ω → ℝ) (E : ℕ → ℕ → Ω → ℝ) (k j : ℕ) (ω : Ω) : ℝ :=
   PoissonProcess.arrivalTime T (k + 1) ω + ∑ i ∈ Finset.range j, E k i ω
 
 /-- The number of members of family `k` at time `t`: the number of its births, the founding
-included, at times `≤ t`; it is `0` before the family is founded. If infinitely many of them
-precede `t`, `Set.ncard` returns `0`. -/
+included, at times `≤ t`. For nonnegative holding times it is `0` before the family is founded.
+If infinitely many of the births precede `t`, `Set.ncard` returns `0`. -/
 noncomputable def familySize (T : ℕ → Ω → ℝ) (E : ℕ → ℕ → Ω → ℝ) (k : ℕ) (t : ℝ) (ω : Ω) : ℕ :=
   {j | birthTime T E k j ω ≤ t}.ncard
 
 /-- The number `C_i(t)` of families with exactly `i` members at time `t`, meant for `i ≥ 1`
-(`i = 0` would count the families not founded by time `t`). If the set is infinite, `Set.ncard`
-returns `0`. -/
+(`i = 0` would count, among others, the families not founded by time `t`). If the set is
+infinite, `Set.ncard` returns `0`. -/
 noncomputable def sizeCount (T : ℕ → Ω → ℝ) (E : ℕ → ℕ → Ω → ℝ) (i : ℕ) (t : ℝ) (ω : Ω) : ℕ :=
   {k | familySize T E k t ω = i}.ncard
 
@@ -132,9 +136,7 @@ noncomputable def observableCount (T : ℕ → Ω → ℝ) (E : ℕ → ℕ → 
 /-- **Fisher's sampling times** (da Silva, Jamshidpey and Tavaré 2024, Section 4.2): for sample
 sizes `n 0, n 1, …` with cumulative totals `l_i = n 0 + ⋯ + n (i - 1)` (`l_0 = 0`), the time
 `t_i = log (θ + l_i) - log θ`, at which `θ (e^{t_i} - 1) = l_i` (`mul_exp_fisherTime_sub_one`).
-By the same paper (Section 4.2), `θ (e^t - 1)` is the expected population size of the Yule process
-with immigration at time `t`, so `t_i` is the time at which the expected population is `l_i`; the
-`i`-th sample, counted from `0`, is then taken in the window `(t_i, t_{i + 1})`. Meant for
+The `i`-th sample, counted from `0`, is taken in the window `(t_i, t_{i + 1})`. Meant for
 `0 < θ`. -/
 noncomputable def fisherTime (θ : ℝ) (n : ℕ → ℕ) (i : ℕ) : ℝ :=
   Real.log (θ + ∑ m ∈ Finset.range i, (n m : ℝ)) - Real.log θ
