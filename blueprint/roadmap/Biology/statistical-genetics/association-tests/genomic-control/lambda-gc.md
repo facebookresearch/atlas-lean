@@ -1,10 +1,10 @@
 # Population genomic-control factor of the LD-score model
 
-Consider an [LD-score model](../../ld-score-regression/model.md) on a measure `μ`, with `N`
+Consider an [LD-score model](../../ld-score-regression-and-summary-statistics/ld-score-regression/model.md) on a measure `μ`, with `N`
 individuals and `M` markers, a real `N × M` genotype matrix `X`, a real number `s` and a
 stratification axis `c ∈ ℝ^N`. The population genomic-control factor is the average over the
 markers of the integrals of the
-[association statistics under stratification](../../ld-score-regression/chi-sq-strat.md) `χ²_j`:
+[association statistics under stratification](../../ld-score-regression-and-summary-statistics/ld-score-regression/chi-sq-strat.md) `χ²_j`:
 
 `λ_GC = (1 / M) ∑_j ∫ χ²_j dμ`.
 
