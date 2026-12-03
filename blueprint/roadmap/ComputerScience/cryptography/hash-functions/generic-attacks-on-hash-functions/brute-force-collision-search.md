@@ -8,7 +8,7 @@ Pigeonhole principle on the $s$ digests in a set of size less than $s$.
 
 ## Depends on
 
-- [Collision resistance and target collision resistance](../collision-resistance-and-target-collision-resistance.md)
+- [Is Collision](../../security-games/collision-resistant-and-target-collision-resista/is-collision.md)
 
 ## Sources
 

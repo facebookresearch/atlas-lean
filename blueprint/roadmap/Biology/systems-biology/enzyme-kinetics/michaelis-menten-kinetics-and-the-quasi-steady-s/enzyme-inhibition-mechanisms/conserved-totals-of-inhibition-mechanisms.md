@@ -27,7 +27,7 @@ approximation whose error is the bound inhibitor, at most the bound enzyme.
 - [Mixed-inhibition mechanism](mixed-inhibition-mechanism.md)
 - [Competitive-inhibition mechanism](competitive-inhibition-mechanism.md)
 - [Left-null weighted totals have zero derivative under the rate law](../../../../../Chemistry/chemical-kinetics/conservation-laws-of-reaction-networks/stoichiometric-left-null-conserved.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

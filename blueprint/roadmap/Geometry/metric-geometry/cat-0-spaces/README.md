@@ -10,3 +10,5 @@
 
 - [Geodesic metric space](../geodesics-in-metric-spaces/is-geodesic-space.md)
 - [CAT(0) spaces](is-catzero.md)
+- [When a geodesic triangle is flat](when-a-comparison-triangle-is-flat.md)
+- [Displacement and axes of an isometry](displacement-and-axes-of-an-isometry.md)
