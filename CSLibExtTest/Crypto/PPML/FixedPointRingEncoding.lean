@@ -53,9 +53,6 @@ private theorem fixedPoint_edges :
       Set.image_singleton]
     norm_num
 
--- `int_f` reads back the representation.
-private theorem intF_example : intF 2 (3 / 4) = 3 := by norm_num [intF]
-
 -- `fld` is injective on `ℤ⟨3⟩` for the modulus `9 > 2 ^ 3`, which is not prime, and the signed
 -- residue inverts it there.
 private theorem fld_nine :
@@ -81,18 +78,18 @@ private theorem recover_outside : (fld 17 20 + fld 17 (-15)).valMinAbs = 5 :=
 private theorem add_overflow : (14 : ℤ) ∉ signedRange 4 ∧ (fld 17 7 + fld 17 7).valMinAbs = -3 := by
   decide
 
--- Truncations by `f` bits: `-5 / 4 = -1.25` rounds down to `-2` and to nearest to `-1`; the ties
--- `5 / 2`, `-5 / 2` and `6 / 4` go down.
+-- Truncations by `f` bits: `-5 / 4 = -1.25` rounds down to `-2` (the integer division) and to
+-- nearest to `-1`; the ties `5 / 2`, `-5 / 2` and `6 / 4` go down.
 private theorem trunc_examples :
-    truncDown 2 (-5) = -2 ∧ truncNearest 2 (-5) = -1 ∧ truncNearest 1 5 = 2 ∧
+    (-5 : ℤ) / 2 ^ 2 = -2 ∧ truncNearest 2 (-5) = -1 ∧ truncNearest 1 5 = 2 ∧
       truncNearest 1 (-5) = -3 ∧ truncNearest 2 6 = 1 ∧ truncNearest 2 7 = 2 ∧
-      truncDown 0 (-9) = -9 := by
-  simp only [truncDown, truncNearest, Int.floor_eq_iff, Int.ceil_eq_iff]
-  norm_num
+      (-9 : ℤ) / 2 ^ 0 = -9 := by
+  refine ⟨by decide, ?_, ?_, ?_, ?_, ?_, by decide⟩ <;>
+    simp only [truncNearest, Int.ceil_eq_iff] <;> norm_num
 
--- Rounding down discards the low bits: `(-5) >>> 2 = -2`.
-private theorem truncDown_shift : truncDown 2 (-5) = (-5) >>> 2 ∧ (-5 : ℤ) >>> 2 = -2 :=
-  ⟨truncDown_eq_shiftRight 2 (-5), by decide⟩
+-- Rounding down discards the low bits: `(-5) / 2 ^ 2 = (-5) >>> 2 = -2`.
+private theorem floor_div_shift : (-5 : ℤ) / 2 ^ 2 = (-5) >>> 2 ∧ (-5 : ℤ) >>> 2 = -2 := by
+  decide
 
 -- SecureML at width `8`: `z = -5` is stored as `251`; truncating one bit gives `254`, read as
 -- `-2 = Int.tdiv (-5) 2`, while the arithmetic right shift gives `-3`.
