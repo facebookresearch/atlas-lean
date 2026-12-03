@@ -34,8 +34,9 @@ co-dimension*, Class. Quantum Grav. 27 (2010), §2 (arXiv:1005.1249).
 * `Lorentzian.Spacetime.IsInducedOrthonormalPair S ι y e₁ e₂`: `e₁, e₂ ∈ T_yN` are orthonormal for
   the induced metric.
 * `Lorentzian.Spacetime.expansionOnPair S ι y K e₁ e₂`: the sum
-  `g(∇_{dι e₁} K, dι e₁) + g(∇_{dι e₂} K, dι e₂)`; for a surface and an orthonormal pair this is
-  the trace defining the expansion of `K`.
+  `g(∇_{dι e₁} K, dι e₁) + g(∇_{dι e₂} K, dι e₂)`. On a spacelike surface, if `K` is
+  differentiable at `ι y` and normal along the surface near `y`, the sum over an induced
+  orthonormal pair is the expansion at `y`.
 * `Lorentzian.Spacetime.IsFutureTrappedAt S ι y`: the domain is two-dimensional and every
   future-directed null normal at `y` has negative expansion.
 * `Lorentzian.Spacetime.IsClosedTrappedSurface S ι`: `N` is a nonempty compact surface without
@@ -43,9 +44,10 @@ co-dimension*, Class. Quantum Grav. 27 (2010), §2 (arXiv:1005.1249).
 
 ## Implementation notes
 
-For a spacelike surface `Σ` and a vector field `K` normal to `Σ`, the null expansion is the trace
-over `T Σ` of the bilinear form `(X, Y) ↦ g(∇_X K, Y)`: `θ_K = Σ_a g(∇_{e_a} K, e_a)` for an
-orthonormal basis `e_a` of `T Σ`: Galloway-Senovilla, §2, define the second fundamental form
+Let `K` be a vector field differentiable at a point `p` of a spacelike surface `Σ` and normal
+along `Σ` near `p`. Its expansion at `p` is the trace of `(X, Y) ↦ g(∇_X K, Y)` over `T_p Σ`:
+`θ_K = Σ_a g(∇_{e_a} K, e_a)` for an orthonormal basis `e_a` of `T_p Σ`. Galloway-Senovilla, §2,
+define the second fundamental form
 along a normal `n` as `K_{AB}(n) = e_B^μ e_A^ν ∇_ν n_μ` and the expansion `θ(n) = γ^{AB} K_{AB}(n)`
 as its trace; Witten, §5.4, eq. (5.9), defines the null expansion as the rate of change
 `θ = Ȧ / A` of area along the null geodesics, and uses it for surfaces in §5.5 and §5.6.
@@ -119,9 +121,9 @@ def IsInducedOrthonormalPair (ι : N → M) (y : N) (e₁ e₂ : TangentSpace I'
 /-- **Expansion on a pair of tangent vectors.** For a map $\iota : N \to M$, a vector field $K$
 on $M$ and $e_1, e_2 \in T_yN$, this is
 $$g(\nabla_{d\iota e_1} K, d\iota e_1) + g(\nabla_{d\iota e_2} K, d\iota e_2).$$
-When $N$ is a surface, $K$ is normal to it near $y$ and $e_1, e_2$ is an orthonormal pair for the
-induced metric, it is the expansion $\theta$ of $K$ at $y$: the trace over the tangent plane of
-$(X, Y) \mapsto g(\nabla_X K, Y)$.
+Suppose $\iota$ immerses a spacelike surface, $K$ is differentiable at $\iota y$ and normal along
+$\iota$ near $y$, and $e_1, e_2$ form an orthonormal basis for the induced metric. Then the sum is
+the expansion of $K$ at $y$: the trace of $(X, Y) \mapsto g(\nabla_X K, Y)$ over the tangent plane.
 Source: Galloway-Senovilla, arXiv:1005.1249, §2. -/
 def expansionOnPair (ι : N → M) (y : N) (K : Π x : M, TangentSpace I x)
     (e₁ e₂ : TangentSpace I' y) : ℝ :=

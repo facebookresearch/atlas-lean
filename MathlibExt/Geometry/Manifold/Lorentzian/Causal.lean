@@ -42,10 +42,11 @@ and inextendible, and keeps the parameter values at which it meets a set in bije
 past-directed timelike curve becomes future-directed when reversed.
 
 A Cauchy hypersurface (Bernal-Sánchez, §2) is a subset met exactly once by every inextendible
-timelike curve; it is then a closed achronal connected topological hypersurface met by every
-inextendible causal curve, possibly along a null segment (Bernal-Sánchez, §2, citing O'Neill,
-Lemma 14.29; not formalized here). Inextendible causal curves are not required to meet it exactly
-once. Other sources (Witten, arXiv:1901.03928, §3.1; J. Senovilla and D. Garfinkle, *The 1965
+timelike curve. In a connected spacetime, as assumed by Bernal-Sánchez, it is then a closed,
+achronal, connected topological hypersurface met by every inextendible causal curve, possibly
+along a null segment (Bernal-Sánchez, §2, citing O'Neill, Lemma 14.29; not formalized here).
+Inextendible causal curves are not required to meet it exactly once. Other sources (Witten,
+arXiv:1901.03928, §3.1; J. Senovilla and D. Garfinkle, *The 1965
 Penrose singularity theorem*, Class. Quantum Grav. 32 (2015), §4, arXiv:1410.5226) define a
 Cauchy hypersurface as an achronal (spacelike) hypersurface met by every inextendible causal
 curve; for the noncompact Cauchy hypersurface in Penrose's theorem the choice does not matter,
