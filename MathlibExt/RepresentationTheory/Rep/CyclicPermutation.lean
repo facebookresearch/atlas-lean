@@ -189,14 +189,14 @@ theorem cyclicPermutationDiagonal_comp_augmentation
   rw [Finset.sum_const, Finset.card_univ, ZMod.card]
 
 /-- Every i∈ZMod 2 is either 0 or 1. -/
-theorem zmodTwo_eq_zero_or_one (i : ZMod 2) : i = 0 ∨ i = 1 := by
+private theorem zmodTwo_eq_zero_or_one (i : ZMod 2) : i = 0 ∨ i = 1 := by
   fin_cases i
   · exact Or.inl rfl
   · exact Or.inr rfl
 
 /-- For any additive commutative monoid M and f:ZMod 2→M,
 ∑_i f(i)=f(0)+f(1). -/
-theorem sum_zmodTwo {M : Type*} [AddCommMonoid M] (f : ZMod 2 → M) :
+private theorem sum_zmodTwo {M : Type*} [AddCommMonoid M] (f : ZMod 2 → M) :
     (∑ i : ZMod 2, f i) = f 0 + f 1 := by
   calc
     (∑ i : ZMod 2, f i) =

@@ -159,8 +159,13 @@ example : P.ρ generator p 0 = 1 := by
   rfl
 
 example : (Rep.cyclicPermutationAugmentation 2 χ A).hom p = 1 := by
-  rw [Rep.cyclicPermutationAugmentation_apply, Rep.sum_zmodTwo]
-  rfl
+  rw [Rep.cyclicPermutationAugmentation_apply]
+  calc
+    (∑ i : ZMod 2, p i) = ∑ i : Fin 2, p (ZMod.finEquiv 2 i) :=
+      (Equiv.sum_comp (ZMod.finEquiv 2).toEquiv p).symm
+    _ = 1 := by
+      rw [Fin.sum_univ_two]
+      rfl
 
 example :
     (((Rep.cyclicPermutationCoinducedIso 2 χ χ_surjective A).hom.hom p :
