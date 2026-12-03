@@ -315,16 +315,22 @@ for a whole group of entries: `nest FOLDER ENTRY... --title TITLE` moves the
 entries named into a new folder below FOLDER, `parts FOLDER` splits all its
 entries into `part-NN/` folders as `generate_wiki.py` lays out parts, and
 `by-module FOLDER` gives each Lean module with two or more of a topic folder's
-pages a folder of its own. It moves each entry with `autoform move`, writes the
+pages a folder of its own, counting only pages that credit a declaration
+Autoform's index resolves. It moves each entry with `autoform move`, writes the
 new folder pages and their rows, lists the moved entries on the new page in
-the order FOLDER listed them, writes the PR's fragment of the move ledger with
-a row for every page and folder that moves, makes a folder nested in a field a
-subfield in `scripts/taxonomy.json` and moves the placements of the topics it
-takes there (it refuses a nest that would leave a page of a moved placement
-behind), then runs `card_moves.py check` and `autoform check`. `--dry-run`
-prints the moves and the ledger rows and writes nothing, and an apply that
-stops part way puts back what it wrote. What to group and the new folder's
-title stay the editor's choice.
+the order FOLDER listed them, adds a row to the move ledger for every page and
+folder that moves, makes a folder nested in a field a subfield in
+`scripts/taxonomy.json` and moves the placements of the topics it takes there
+(it refuses a nest that would leave a page of a moved placement behind), then
+runs `card_moves.py check` and `autoform check`. The ledger rows go to the
+branch's fragment if it already has one beside `--base` (`origin/main` by
+default), so a PR that regroups twice keeps one fragment; a branch with several
+new fragments is refused. `--dry-run` prints the moves and the ledger rows and
+writes nothing. An apply stopped part way, by an error, Ctrl-C, SIGTERM or
+SIGHUP, puts back what it wrote, except files someone else changed meanwhile,
+which it leaves and names; `kill -9` or a crash is not rolled back. A final
+check that fails leaves the regroup in place for inspection. What to group and
+the new folder's title stay the editor's choice.
 
 #### Expanding a node
 

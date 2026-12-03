@@ -203,9 +203,12 @@ class Fixture:
                               check=True, capture_output=True, text=True).stdout.strip()
 
     def commit(self, message: str) -> str:
+        """Commit everything, and make the commit origin/main too, the tool's default base, as if it had merged."""
         self.git("add", "-A")
         self.git("commit", "-q", "-m", message)
-        return self.git("rev-parse", "HEAD")
+        head = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", head)
+        return head
 
     def tool(self, *args: str) -> subprocess.CompletedProcess:
         env = {**os.environ, "TMPDIR": str(self.root.parent)}
@@ -765,7 +768,8 @@ class ReviewFindings(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("new-moves would refuse", result.stderr)
             self.assertEqual(fixture.status(), "")
-        result = fixture.tool(*NEST)
+        # (The commit made origin/main the bad one too: the good base is named.)
+        result = fixture.tool(*NEST, "--base", fixture.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_10_a_stop_part_way_puts_the_checkout_back(self) -> None:
@@ -1643,6 +1647,184 @@ class TwelfthReview(unittest.TestCase):
                 self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
                 self.assertIn('"navigation": "topic"', fixture.read(self.LINKS))
                 self.assertEqual(fixture.status(), "M blueprint/links/Algebra.jsonl")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class CodeOwnerReview(unittest.TestCase):
+    """The points of the code owner's review of a469253c (#17169, review 6168264478)."""
+
+    TOPIC = "blueprint/roadmap/Algebra/groups/big-topic"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and not path.is_symlink()
+                and ".git" not in path.parts and "__pycache__" not in path.parts}
+
+    def test_1_a_symbolic_link_in_a_moved_folder_refuses_the_plan(self) -> None:
+        fixture = Fixture(self)
+        secret = fixture.root.parent / f"{fixture.root.name}-secret.txt"
+        secret.write_text("A secret outside the repository.\n")
+        self.addCleanup(secret.unlink)
+        (fixture.root / self.TOPIC / "sub" / "leak.md").symlink_to(secret)
+        fixture.base = fixture.commit("a symbolic link in sub/")
+        before = self.snapshot(fixture)
+        arguments = ("nest", "Algebra/groups/big-topic", "sub", "--title", "Nested")
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*arguments, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("sub/leak.md: not a regular file or folder, which a move cannot carry", result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+                self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
+
+    def test_2_sigterm_and_sighup_roll_the_apply_back(self) -> None:
+        for name in ("SIGTERM", "SIGHUP"):
+            for extra in ((), ("--whole-vault",)):
+                with self.subTest(signal=name, extra=extra):
+                    fixture = Fixture(self)
+                    before = self.snapshot(fixture)
+                    setup = ("import os, signal\nreal = r.insert_new_rows\n"
+                             "def insert_then_signal(*args, **kwargs):\n"
+                             "    rows = real(*args, **kwargs)\n"
+                             f"    os.kill(os.getpid(), signal.{name})\n"
+                             "    return rows\n"
+                             "r.insert_new_rows = insert_then_signal")
+                    result = fixture.hooked(setup, *NEST, *extra)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn(f"KeyboardInterrupt: {name}", result.stderr)
+                    self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertEqual(fixture.status(), "")
+
+    def test_2_the_handlers_are_put_back_and_no_partial_file_sits_among_the_fragments(self) -> None:
+        setup = ("import os, signal\nfrom pathlib import Path\n"
+                 "real_link = os.link\n"
+                 "def link(source, target, *args, **kwargs):\n"
+                 "    print('ledger folder when the fragment is linked:', sorted(os.listdir('scripts/card-moves.d')))\n"
+                 "    return real_link(source, target, *args, **kwargs)\n"
+                 "os.link = link\n"
+                 "real_main = r.main\n"
+                 "def main(argv):\n"
+                 "    before = signal.getsignal(signal.SIGTERM), signal.getsignal(signal.SIGHUP)\n"
+                 "    code = real_main(argv)\n"
+                 "    print('handlers put back:', (signal.getsignal(signal.SIGTERM), signal.getsignal(signal.SIGHUP)) == before)\n"
+                 "    return code\n"
+                 "r.main = main")
+        fixture = Fixture(self)
+        result = fixture.hooked(setup, *NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger folder when the fragment is linked: []", result.stdout)
+        self.assertIn("handlers put back: True", result.stdout)
+        # A SIGTERM once the fragment's temporary file is written, just before it is linked in: nothing is left.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("import os, signal\nreal_link = os.link\n"
+                 "def link(*args, **kwargs):\n"
+                 "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                 "    return real_link(*args, **kwargs)\n"
+                 "os.link = link")
+        result = fixture.hooked(setup, *NEST)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+        self.assertEqual(fixture.status(), "")
+
+    def test_3_two_runs_in_one_branch_keep_one_fragment(self) -> None:
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
+        for first_extra, second_extra in (((), ("--whole-vault",)), (("--whole-vault",), ())):
+            with self.subTest(first=first_extra, second=second_extra):
+                fixture = Fixture(self)
+                one = fixture.tool(*NEST, *first_extra)
+                self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+                self.assertIn("ledger: the rows go to a new fragment (new beside origin/main)", one.stdout)
+                # The first run committed on the branch, origin/main left where it was.
+                fixture.git("add", "-A")
+                fixture.git("commit", "-q", "-m", "first regroup")
+                fragments = sorted((fixture.root / "scripts/card-moves.d").iterdir())
+                self.assertEqual(len(fragments), 1)
+                two = fixture.tool(*second, *second_extra)
+                self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
+                self.assertIn(f"ledger: the rows go to the branch's new fragment scripts/card-moves.d/{fragments[0].name}",
+                              two.stdout)
+                self.assertIn("card_moves.py check: exit 0", two.stdout)
+                self.assertEqual(sorted((fixture.root / "scripts/card-moves.d").iterdir()), fragments)
+                rows = [json.loads(line) for line in fragments[0].read_text().splitlines()]
+                self.assertEqual([row["to"].rsplit("/", 2)[-2:] for row in rows],
+                                 [["nested", "first-1"], ["other", "first-2"], ["other", "first-3"]])
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", "origin/main"],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_3_a_branch_with_several_new_fragments_is_refused(self) -> None:
+        fixture = Fixture(self)
+        one = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+        made = next((fixture.root / "scripts/card-moves.d").iterdir())
+        other = made.with_name(made.name.replace("regroup-nest-big-topic", "another-change"))
+        other.write_text('{"page": "Algebra/groups/big-topic/first-4", "to": "Algebra/groups/big-topic/fourth", '
+                         '"article_id": "af_000000000000000000000004"}\n')
+        before = self.snapshot(fixture)
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other")
+        for extra in (("--plan-only",), ("--dry-run",), ()):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*second, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("the branch has 2 new fragments beside", result.stderr)
+                self.assertIn(made.name, result.stderr)
+                self.assertIn(other.name, result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_notes_plan_only_checks_the_slug_and_the_base(self) -> None:
+        fixture = Fixture(self)
+        result = fixture.tool(*NEST, "--plan-only", "--slug", "Not_A_Slug")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        fixture.git("rm", "-q", "scripts/card-moves.jsonl")
+        fixture.git("commit", "-q", "-m", "no frozen ledger")
+        bad = fixture.git("rev-parse", "HEAD")
+        fixture.git("checkout", "-q", "--detach", fixture.base)
+        result = fixture.tool(*NEST, "--plan-only", "--base", bad)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("new-moves would refuse", result.stderr)
+
+    def test_notes_an_unreadable_page_is_never_called_clean(self) -> None:
+        regroup._SCAN = ({}, [])
+        self.addCleanup(setattr, regroup, "_SCAN", ())
+        self.assertTrue(regroup._scan_page("/no/such/page.md").startswith(regroup.UNREADABLE))
+        # And the scan refuses it, in a dry run and in the post-move check of an apply.
+        setup = ("import autoform_cli.move as m\nfrom pathlib import Path\nreal = m._pages\n"
+                 "def pages(vault, *args, **kwargs):\n"
+                 "    return real(vault, *args, **kwargs) + [Path(vault) / 'roadmap/Algebra/gone.md']\n"
+                 "m._pages = pages")
+        for extra in (("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("these pages cannot be read, so whether they link to what moves is not known: "
+                              "roadmap/Algebra/gone.md", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_notes_the_title_is_one_line_not_empty(self) -> None:
+        fixture = Fixture(self)
+        for title in ("", "  ", "Two\nlines"):
+            with self.subTest(title=title):
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "--title", title, "--plan-only")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("--title: the new folder's title, on one line, not empty", result.stderr)
+
+    def test_notes_a_folder_still_above_24_entries_is_warned_about(self) -> None:
+        fixture = Fixture(self)
+        for number in (13, 14):
+            fixture.add_page(f"Algebra/groups/big-topic/first-{number}.md", f"# First {number}\n\nPlanned.\n")
+        fixture.base = fixture.commit("two more pages")
+        result = fixture.tool(*NEST, "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("note: warning: Algebra/groups/big-topic holds 26 entries once regrouped, more than 24", result.stdout)
+        result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "first-3.md", "--title",
+                              "Nested", "--plan-only")
+        self.assertNotIn("more than 24", result.stdout)
 
 
 if __name__ == "__main__":

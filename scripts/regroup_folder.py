@@ -20,9 +20,11 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   rewritten and its `article_id` kept; a folder entry moves whole;
 - it checks that each moved page's and folder page's row names its new path, keeping its id, and rewrites a subject
   `autoform move` left (it rewrites them itself at the pinned Autoform);
-- it writes the move-ledger fragment, made as `card_moves.py new-moves SLUG` makes one, with one row per moved page and per
-  moved folder, every page and folder inside a moved folder included, as docs/cards.md "Move ledger" asks: a folder
-  row moves the folder alone;
+- it writes the move ledger's rows, one per moved page and per moved folder, every page and folder inside a moved
+  folder included, as docs/cards.md "Move ledger" asks (a folder row moves the folder alone): appended to the branch's
+  fragment if it has one beside BASE (origin/main by default, as `card_moves.py new-moves`), so that a pull request
+  regrouping twice keeps one fragment, or else in a new fragment, made as `card_moves.py new-moves SLUG` makes one; a
+  branch with several new fragments is refused;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading;
@@ -55,7 +57,8 @@ The modes choose the entries and G:
 
 --dry-run writes nothing in the checkout: it prints the new folders, each move and the ledger rows, and runs every
 `autoform move` in a scratch copy, so that a move Autoform refuses shows; --plan-only prints the plan alone. Both run
-the planning checks an apply runs first, what `autoform move` would refuse for what the moves carry included.
+the planning checks an apply runs first: what `autoform move` would refuse for what the moves carry (a symbolic link
+in a moved folder, say), the fragment's slug, and where the ledger rows can go against BASE.
 
 `autoform move` reads and rewrites the whole vault on every move, which takes minutes on the full wiki. So each move
 runs in a scratch copy of the vault narrowed to what the moves can touch, chosen with Autoform's own readers for all
@@ -75,12 +78,17 @@ narrowed copy, after the same planning checks, as a dry run without it does.
 
 Nothing is written in the checkout until every move has passed in the copy and card_moves.py new-moves would start
 the fragment against BASE, and a file the copy made is never written over one the checkout has. Every file the apply
-writes in the checkout is written whole or not at all (a temporary file in its folder, synced, then os.replace), and
+writes in the checkout is written whole or not at all (a temporary file on its file system, synced, then
+os.replace; for scripts/card-moves.d, staged in scripts/, so that no partial file ever sits among the fragments), and
 before each write the journal keeps the bytes the file had and records what the write may leave in it (for a move,
 the plan's bytes, recorded before apply_move runs). An apply that stops part way, by an error, a short write, a
-refusal or an interrupt at any point, puts back each of those files that holds what this run may have left in it,
+refusal or an interrupt at any point (Ctrl-C, SIGTERM or SIGHUP; not kill -9 or a crash, which nothing catches),
+puts back each of those files that holds what this run may have left in it,
 and nothing else: a file someone else changed during the run is left as it is and named, and a file this run never
-wrote is never touched; it says every file is back only once it has checked each one has its bytes from before. With --whole-vault, each file a move's plan changes is kept before apply_move writes it, which writes
+wrote is never touched; it says every file is back only once it has checked each one has its bytes from before.
+A final check
+that runs and fails leaves the regroup in place for its report, with exit status 1. With --whole-vault, each file a
+move's plan changes is kept before apply_move writes it, which writes
 only the plan's changes and each only while it has the bytes the plan read; a file changed between the plan and the
 journal is refused before the move writes anything. The ledger fragment's path is in the journal before the fragment
 is made. After the moves, the pages and rows are read again with Autoform's readers: one that still names what moved
@@ -94,18 +102,21 @@ for nest, a FOLDER that is a subfield or the not-yet-classified field, where the
 field, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
 placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
 whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
-by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; and a BASE against which
-card_moves.py new-moves would refuse to start the fragment.
+by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
+--title; and a BASE against which card_moves.py new-moves would refuse to start the fragment, or a branch with
+several new fragments beside it. A folder that still holds more than 24 entries once regrouped is warned about.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import secrets
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -533,6 +544,8 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
             names.append(name)
         if not names:
             raise Refused("nest needs at least one entry")
+        if not options.title.strip() or "\n" in options.title or "\r" in options.title:
+            raise Refused("--title: the new folder's title, on one line, not empty")
         slug = options.name or wiki.slugify(options.title)
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or slug in wiki.RESERVED_SLUGS or sync.PART.fullmatch(slug):
             raise Refused(f"{slug}: not a folder name for a new folder (words of lowercase letters and digits joined "
@@ -612,6 +625,16 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
         if group.navigation:
             row["extensions"] = {sync.NAMESPACE: {"navigation": group.navigation}}
         new_rows.append(row)
+    # A folder still above what `autoform audit` reports (24 entries) once regrouped is warned about.
+    top = {old.removesuffix("/README.md").split("/")[folder_path.count("/") + 1] for old, _ in moves
+           if old.startswith(f"{folder_path}/")}
+    sizes = {folder_path: len(folder.entries) - len(top) + sum(1 for group in groups
+                                                               if PurePosixPath(group.path).parent.as_posix() == folder_path)}
+    sizes.update({group.path: len(group.children) for group in groups})
+    for path, size in sizes.items():
+        if size > LARGE:
+            notes.append(f"warning: {path} holds {size} entries once regrouped, more than {LARGE} (autoform audit "
+                         "reports such a folder); regroup it further")
     unlisted = [child.name for child, _ in moved_entries if child.item is None]
     if unlisted:
         notes.append(f"not listed on {folder_path}/README.md, now listed after the listed ones: {', '.join(unlisted)}")
@@ -886,9 +909,10 @@ def move_map(plan_: Plan, vault: Path) -> tuple[dict[str, str], list[tuple[str, 
         mine: dict[str, str] = {}
         if source.name == "README.md":
             folder = (str(source.parent), str(target.parent))
-            for path in sorted(source.parent.rglob("*")):
-                if path.is_file() or path.is_symlink():
-                    mine[str(path)] = str(target.parent / path.relative_to(source.parent))
+            # Its regular files, as `autoform move` collects them (move._files): a symbolic link or anything else that
+            # is no regular file or folder is an issue, which refuses the whole plan, as autoform move refuses it.
+            for path in move._files(source.parent, vault, issues):
+                mine[str(path)] = str(target.parent / path.relative_to(source.parent))
         else:
             mine[str(source)] = str(target)
         carried, mirrors = move._carried(vault, source, target, folder, issues)
@@ -914,6 +938,13 @@ _SCAN: tuple = ()
 _LEFT = False
 
 
+#: The most entries a folder holds before `autoform audit` reports it (generate_wiki.MAX_CHILDREN's comment).
+LARGE = 24
+
+#: What _scan_page answers, before the path, for a page it cannot read.
+UNREADABLE = "\0unreadable\0"
+
+
 def _scan_page(path: str) -> str | None:
     """*path* when `autoform move` would rewrite, keep stale or warn about a link of it for the moves _SCAN holds."""
     from autoform_cli import move
@@ -923,7 +954,8 @@ def _scan_page(path: str) -> str | None:
     try:
         text = Path(path).read_bytes().decode("utf-8", "surrogateescape")
     except OSError:
-        return None
+        # Unread, so not known to be clean: affected refuses.
+        return UNREADABLE + path
     variants: dict[str, str] = {}
     page = Path(path)
     found = retarget_links(text, move._retargeter(page, page, moves, folders, variants))
@@ -970,6 +1002,11 @@ def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
     else:
         hits = [hit for hit in map(_scan_page, pages) if hit]
         lines = dict(zip(files, map(_scan_rows, files)))
+    unread = sorted(Path(hit.removeprefix(UNREADABLE)).relative_to(vault).as_posix() for hit in hits
+                    if hit.startswith(UNREADABLE))
+    if unread:
+        raise Refused(f"these pages cannot be read, so whether they link to what moves is not known: "
+                      f"{', '.join(unread[:10])}" + (" ..." if len(unread) > 10 else ""))
     return (sorted(Path(hit).relative_to(vault).as_posix() for hit in hits),
             {Path(path).relative_to(vault).as_posix(): numbers for path, numbers in lines.items() if numbers})
 
@@ -1001,9 +1038,15 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     pages: set[str] = set()
 
     def take(relative: str) -> None:
-        """Copy a file of the vault, and the folder pages above it."""
-        if relative in pages or not (real / relative).is_file():
+        """Copy a file of the vault, and the folder pages above it. A symbolic link, or anything else that is not a
+        regular file, is refused, never followed: the copy would write its target's bytes into the checkout."""
+        if relative in pages or not os.path.lexists(real / relative):
             return
+        if not stat.S_ISREG(os.lstat(real / relative).st_mode):
+            if stat.S_ISDIR(os.lstat(real / relative).st_mode):
+                return
+            raise Refused(f"{relative}: not a regular file (a symbolic link, say), which the copy will not follow and "
+                          "`autoform move` cannot carry")
         pages.add(relative)
         copy_file(real / relative, vault / relative)
         parent = PurePosixPath(relative).parent
@@ -1308,18 +1351,6 @@ def changes_of(scratch: Scratch) -> tuple[dict[str, bytes], list[str]]:
     return written, removed
 
 
-def install(path: Path, data: bytes, mode: int | None = None) -> None:
-    """Write *path* whole or not at all: *data* goes to a temporary file in the same folder, is flushed and synced, and
-    replaces *path* (os.replace) only once complete, so that *path* always holds its old bytes or all the new ones, never
-    part of them. The file keeps its mode, or takes *mode*, or the umask's default for a new file."""
-    temporary = stage(path, data, mode)
-    try:
-        os.replace(temporary, path)
-    except BaseException:
-        unstage(temporary)
-        raise
-
-
 def unstage(temporary: str) -> None:
     try:
         os.unlink(temporary)
@@ -1327,9 +1358,17 @@ def unstage(temporary: str) -> None:
         pass
 
 
+def staging_folder(path: Path) -> Path:
+    """Where a write of *path* is staged: its own folder, on the same file system, but for a file of the move ledger's
+    scripts/card-moves.d, whose every entry the ledger's readers take for a fragment, staged in scripts/ instead."""
+    ledger = wiki.ROOT / card_moves.FRAGMENTS
+    return path.parent.parent if os.path.realpath(path.parent) == os.path.realpath(ledger) else path.parent
+
+
 def stage(path: Path, data: bytes, mode: int | None = None) -> str:
-    """*data*, complete and synced, in a temporary file in *path*'s folder with the mode install gives it, for
-    os.replace to put at *path*."""
+    """*data*, complete and synced, in a temporary file on *path*'s file system (staging_folder), with *path*'s mode,
+    or *mode*, or the umask's default for a new file, for os.replace to put at *path* whole: *path* then holds its old
+    bytes or all the new ones, never part of them."""
     if mode is None:
         try:
             mode = stat.S_IMODE(os.stat(path).st_mode)
@@ -1337,7 +1376,7 @@ def stage(path: Path, data: bytes, mode: int | None = None) -> str:
             umask = os.umask(0)
             os.umask(umask)
             mode = 0o666 & ~umask
-    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".partial")
+    descriptor, temporary = tempfile.mkstemp(dir=staging_folder(path), prefix=f".{path.name}.", suffix=".partial")
     try:
         with os.fdopen(descriptor, "wb") as handle:
             handle.write(data)
@@ -1369,7 +1408,8 @@ class Journal:
     content this run may leave in it (None for no file), recorded before the write that leaves it, so that a stop at any
     point, an error, a short write or an interrupt included, finds each. A rollback (undo) puts back each file holding
     one of those, or its before bytes already, and leaves any other as it is, named: someone else changed it. A file
-    this run never wrote is never touched. Every write of the run goes through install, whole or not at all."""
+    this run never wrote is never touched. Every write of the run is staged whole (stage), then installed with
+    os.replace."""
 
     def __init__(self) -> None:
         self.saved: dict[Path, tuple[bytes | None, int | None]] = {}
@@ -1641,15 +1681,70 @@ def git(*arguments: str) -> str:
     return subprocess.run(["git", *arguments], cwd=wiki.ROOT, capture_output=True, text=True, check=True).stdout
 
 
-def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> Path:
-    """The ledger fragment with *rows*, made as `card_moves.py new-moves SLUG --base BASE` makes one
-    (card_moves.made_fragment): named by card_moves.fresh_name, made exclusively in scripts/card-moves.d opened without
-    following a link (card_moves.ledger_folders), in the checkout card_moves binds to (card_moves.checkout_problem).
-    Its path, and the folder if this makes it, are in the journal before the file is made, so that a stop at any point
-    takes it away."""
+def new_fragments(base: str, fragments: int | None) -> list[str]:
+    """The fragments of the checkout's scripts/card-moves.d (``fragments``, a descriptor; None for a missing folder)
+    that the commit *base* does not have: those of this branch, as card_moves.py check --base BASE counts them."""
+    if fragments is None:
+        return []
+    try:
+        files, _ = card_moves.read_revision(base, wiki.ROOT)
+    except FileNotFoundError:
+        files = []
+    at_base = {path.rsplit("/", 1)[1] for path, _ in files if path != card_moves.FROZEN}
+    return sorted(name for name in os.listdir(fragments) if name not in at_base)
+
+
+def ledger_target(base: str) -> tuple[str | None, str | None]:
+    """Where this run's ledger rows go: the branch's one new fragment, which they are appended to so that a pull
+    request keeps one fragment (docs/cards.md), or None for a new one; and why neither can be, or None. Read without
+    writing anything."""
     if problem := card_moves.checkout_problem():
-        raise Refused(f"the ledger fragment cannot be made: {problem}")
+        return None, f"the ledger fragment cannot be made: {problem}"
+    try:
+        scripts, fragments = card_moves.ledger_folders(make=False)
+    except card_moves.FolderRefused as refused:
+        return None, f"the ledger fragment cannot be made: {refused}"
+    try:
+        found = new_fragments(base, fragments)
+        if len(found) > 1:
+            return None, (f"the branch has {len(found)} new fragments beside {base}: "
+                          f"{', '.join(f'{card_moves.FRAGMENTS}/{name}' for name in found)}; this run appends its rows "
+                          "to a branch's one new fragment, so merge them into one first")
+        if found:
+            name = found[0]
+            if problem := card_moves.name_problem(name):
+                return None, f"{card_moves.FRAGMENTS}/{name}: {problem}"
+            if not stat.S_ISREG(os.stat(name, dir_fd=fragments, follow_symlinks=False).st_mode):
+                return None, f"{card_moves.FRAGMENTS}/{name}: not a regular file"
+            return name, None
+        return None, None
+    finally:
+        os.close(scripts)
+        if fragments is not None:
+            os.close(fragments)
+
+
+def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> Path:
+    """The ledger rows *rows*, in the checkout card_moves binds to (card_moves.checkout_problem), its scripts/ and
+    scripts/card-moves.d opened without following a link (card_moves.ledger_folders):
+    - appended, through the journal, to the branch's one new fragment if it has one (ledger_target), so that a pull
+      request regrouping twice keeps one fragment; a branch with several new ones is refused;
+    - otherwise in a new fragment, made as `card_moves.py new-moves SLUG --base BASE` makes one
+      (card_moves.made_fragment): named by card_moves.fresh_name, written whole to a temporary file in scripts/, synced,
+      then given its name in scripts/card-moves.d with os.link, which never takes a name already there. No partial
+      file ever sits in scripts/card-moves.d, whose every entry the ledger's readers take for a fragment.
+    Either way the fragment is in the journal before it is written, so that a stop at any point puts it back."""
+    text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
+    name, problem = ledger_target(base)
+    if problem:
+        raise Refused(problem)
     folder = wiki.ROOT / card_moves.FRAGMENTS
+    if name is not None:
+        path = folder / name
+        current = path.read_bytes()
+        joined = current + (b"\n" if current and not current.endswith(b"\n") else b"") + text
+        journal.write(path, joined, base=current)
+        return path
     if not os.path.lexists(folder):
         journal.parents(folder / "x")
     try:
@@ -1661,25 +1756,22 @@ def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> 
         if problem:
             raise Refused(f"card_moves.py new-moves would refuse: {problem}")
         path = folder / name
-        text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
-        # Written whole to a temporary file in the folder, synced, then given its name with os.link, which, like the
-        # exclusive create new-moves makes, never takes a name already there: the fragment is all its rows or absent.
         journal.mark(path, text)
         temporary = f".{name}.{secrets.token_hex(6)}.partial"
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=fragments)
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=scripts)
         try:
             with os.fdopen(descriptor, "wb") as handle:
                 handle.write(text)
                 handle.flush()
                 os.fsync(handle.fileno())
             try:
-                os.link(temporary, name, src_dir_fd=fragments, dst_dir_fd=fragments, follow_symlinks=False)
+                os.link(temporary, name, src_dir_fd=scripts, dst_dir_fd=fragments, follow_symlinks=False)
             except FileExistsError:
                 del journal.saved[path], journal.wrote[path]
                 raise Refused(f"{card_moves.FRAGMENTS}/{name} is there already; run again in a second") from None
         finally:
             try:
-                os.unlink(temporary, dir_fd=fragments)
+                os.unlink(temporary, dir_fd=scripts)
             except FileNotFoundError:
                 pass
         return path
@@ -1719,10 +1811,14 @@ def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
 
 
 def base_problem(slug: str, base: str) -> str | None:
-    """Why card_moves.py new-moves would refuse to start the fragment against *base*, read before anything is written
-    (card_moves.fresh_name, which writes nothing): a base whose move ledger cannot be read in full, say."""
+    """Why this run's ledger rows could not be written against *base*, read before anything is written: why
+    card_moves.py new-moves would refuse to start a fragment (card_moves.fresh_name, which writes nothing: a base whose
+    move ledger cannot be read in full, say), or why they could go neither to the branch's one new fragment nor to a
+    new one (ledger_target: several new fragments, say)."""
     _, problem = card_moves.fresh_name(slug, None, base)
-    return problem
+    if problem:
+        return f"card_moves.py new-moves would refuse: {problem}"
+    return ledger_target(base)[1]
 
 
 def run_checks(base: str, log) -> list[tuple[str, int, str]]:
@@ -1773,6 +1869,24 @@ def describe(plan_: Plan, log) -> None:
         log(f"note: {note}")
 
 
+def _stop(signum: int, frame) -> None:
+    raise KeyboardInterrupt(signal.Signals(signum).name)
+
+
+@contextlib.contextmanager
+def _held():
+    """While the rollback runs, SIGINT, SIGTERM and SIGHUP are held off (noted, not acted on), so that a second stop
+    never cuts it short; the handlers are put back after."""
+    held: list[int] = []
+    signums = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+    before = {signum: signal.signal(signum, lambda number, frame: held.append(number)) for signum in signums}
+    try:
+        yield held
+    finally:
+        for signum, handler in before.items():
+            signal.signal(signum, handler)
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Move entries of a wiki folder into a new folder below it.",
                                      formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
@@ -1782,7 +1896,8 @@ def main(argv: list[str]) -> int:
     common.add_argument("--dry-run", action="store_true", help="write nothing in the checkout")
     common.add_argument("--plan-only", action="store_true", help="print the plan; run no autoform move")
     common.add_argument("--slug", help="the ledger fragment's slug (default regroup-MODE-FOLDER)")
-    common.add_argument("--base", default="HEAD", help="the commit the checks compare with (default HEAD)")
+    common.add_argument("--base", default="origin/main",
+                        help="the commit the ledger and its check compare with (default origin/main, as new-moves)")
     common.add_argument("--skip-checks", action="store_true")
     common.add_argument("--whole-vault", action="store_true", help="run autoform move on the checkout itself")
     common.add_argument("--claim-repo", help="passed to autoform move as --repo")
@@ -1821,19 +1936,25 @@ def main(argv: list[str]) -> int:
     except Refused as refused:
         print(f"error: {refused} (nothing written)", file=sys.stderr)
         return 1
-    if options.plan_only:
-        return 0
     slug = options.slug or f"regroup-{options.mode}-{wiki.slugify(PurePosixPath(folder).name)}"
     if not card_moves.SLUG.fullmatch(slug):
         print(f"error: --slug {slug}: lowercase letters, digits and hyphens", file=sys.stderr)
         return 2
     if problem := base_problem(slug, plan_.base):
-        print(f"error: card_moves.py new-moves would refuse: {problem} (nothing written)", file=sys.stderr)
+        print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
+    target, _ = ledger_target(plan_.base)
+    where = f"the branch's new fragment {card_moves.FRAGMENTS}/{target}" if target else "a new fragment"
+    log(f"ledger: the rows go to {where} (new beside {options.base})")
+    if options.plan_only:
+        return 0
     scratch_root = Path(tempfile.mkdtemp(prefix="regroup-"))
     journal = Journal()
     journal.copies = {Path(new).resolve(): Path(old).resolve() for old, new in planned_map[0].items()}
     writing = False
+    # SIGTERM and SIGHUP (a closed terminal, `timeout`) stop the run as Ctrl-C does, so that an apply stopped part way
+    # is rolled back; the handlers there before are put back when the run ends. kill -9 and a crash are not caught.
+    handlers = {signum: signal.signal(signum, _stop) for signum in (signal.SIGTERM, signal.SIGHUP)}
     try:
         if options.whole_vault and options.dry_run:
             log("dry run with --whole-vault: the moves are simulated in the narrowed copy, as without it, after the "
@@ -1917,7 +2038,8 @@ def main(argv: list[str]) -> int:
             raise
         # Stopped part way, by an error, a refusal or an interrupt: put back exactly the files this run wrote, as the
         # journal kept them, and nothing else.
-        left, changed, kept = journal.undo()
+        with _held():
+            left, changed, kept = journal.undo()
         if not left and not changed and not kept:
             state = "every file this run wrote is as it was before the run"
         else:
@@ -1935,6 +2057,8 @@ def main(argv: list[str]) -> int:
             return 1
         raise
     finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
         if options.keep_scratch:
             log(f"scratch kept: {scratch_root}")
         else:
