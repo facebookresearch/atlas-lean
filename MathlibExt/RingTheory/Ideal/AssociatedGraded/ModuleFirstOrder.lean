@@ -441,6 +441,7 @@ theorem firstOrderMulEquiv_mk_tmul_toCotangent
         (Submodule.Quotient.mk m ⊗ₜ[R ⧸ I] I.toCotangent i)) = _
   rw [firstOrderSourceEquiv_mk_tmul_toCotangent,
     firstOrderQuotientEquiv_tmul]
+  rfl
 
 /-- For an ideal `I` in a commutative ring `R` and a flat `R`-module `M`, the underlying linear
 map of `firstOrderMulEquiv I M` is `firstOrderMul I M`. Both maps have source `(M/IM) ⊗[R/I]

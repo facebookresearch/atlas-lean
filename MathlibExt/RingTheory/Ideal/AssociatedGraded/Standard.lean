@@ -43,7 +43,8 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
-private theorem associatedGraded_adjoin_degreeOne_eq_top
+/-- Degree-one symbols of a spanning family generate the ideal-adic graded algebra. -/
+theorem associatedGraded_adjoin_degreeOne_eq_top
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
     Algebra.adjoin (R ⧸ I)
@@ -255,6 +256,8 @@ theorem associatedGradedStandardPresentation_eq (I : Ideal R) (hI : I.FG) :
     I.associatedGradedStandardPresentation hI =
       I.associatedGradedStandardPresentationOfSpan
         (associatedGradedSpanFinrankGenerators I hI).1
-        (associatedGradedSpanFinrankGenerators I hI).2 := rfl
+        (associatedGradedSpanFinrankGenerators I hI).2 := by
+  unfold associatedGradedStandardPresentation
+  rfl
 
 end Ideal
