@@ -45,7 +45,8 @@ a minimal absent word is a word of length at least three satisfying it.
 * `encard_isMaximalRepeat_le` and `encard_isMinimalAbsent_le`: `S` has at most `|S|` maximal
   repeats, and over a finite alphabet at most `|S| |σ|²` minimal absent words.
 * `isLeftDiverseInternalLabel_iff`: the maximal repeats are the path labels of the left-diverse
-  internal nodes of the suffix tree of `S`.
+  internal nodes of the suffix tree of `S`; `isMaximalRepeat_nil`: the empty word, the label of the
+  root, is a maximal repeat of every nonempty `S`.
 * `isMaximalRepeat_iff_suffixArray` and `enclosing_iff_suffixArray`, over a linearly ordered
   alphabet: the maximal repeats, and the characters around the occurrences of a word, read off the
   suffix array of `S` with a sentinel appended, its LCP array and the Burrows–Wheeler transform.
@@ -477,6 +478,15 @@ end Count
 
 /-! ### Left and right diversity -/
 
+-- The empty word is a maximal repeat of every nonempty string: its occurrences at `0` and at `|S|`
+-- have the left characters `#` and `S[|S| - 1]` and the right characters `S[0]` and `†`.
+theorem isMaximalRepeat_nil {S : List σ} (h : S ≠ []) : IsMaximalRepeat S [] := by
+  obtain ⟨x, xs, rfl⟩ := List.exists_cons_of_ne_nil h
+  refine ⟨0, xs.length + 1, by omega, ⟨Nat.zero_le _, List.nil_prefix⟩,
+    ⟨by simp, List.nil_prefix⟩, ?_, ?_⟩
+  · simp
+  · simp [rightChar]
+
 -- Two occurrences with different left characters and two with different right characters give a
 -- maximal repeated pair.
 theorem isMaximalRepeat_of_leftChar_ne_of_rightChar_ne {S α : List σ} {i j p q : ℕ}
@@ -903,9 +913,9 @@ character is `S[p + |α|]`, or a virtual end character `†` when `p + |α| = |S
    `(b, a) ∉ E_ε`, yet `ba` is not a minimal absent word of `ab`;
 5. `S` has at most `|S|` maximal repeats and at most `|S| |σ|²` minimal absent words;
 6. the path labels of the left-diverse internal nodes of the suffix tree of `S`, in the sense of
-   `IsLeftDiverseInternalLabel`, are exactly the maximal repeats of `S` with each letter `c`
-   written `some c` (the root counts as an internal node; its label, the empty word, is a maximal
-   repeat of every nonempty `S`, through its occurrences at `0` and at `|S|`);
+   `IsLeftDiverseInternalLabel` (an internal node is a node with a child, the root included), are
+   exactly the maximal repeats of `S` with each letter `c` written `some c`; and the empty word,
+   the label of the root, is a maximal repeat of `S` whenever `S` is nonempty;
 7. `α` is a maximal repeat of `S` exactly when, in the suffix array of `S` with the sentinel `⊥`
    appended (the rows are the suffixes of that text in suffix-array order), some rows `k` and
    `k + 1` with `k < |S|` have LCP-array entry `|α|` and row `k + 1` starts with `α`, and two rows
@@ -934,6 +944,7 @@ theorem minimalAbsentWords_maximalRepeats [LinearOrder σ] [Fintype σ] (S : Lis
     {γ | 3 ≤ γ.length ∧ IsMinimalAbsent S γ}.encard ≤ S.length * Fintype.card σ ^ 2 ∧
     (∀ w : List (Option σ),
       IsLeftDiverseInternalLabel S w ↔ ∃ α, IsMaximalRepeat S α ∧ w = α.map some) ∧
+    (S ≠ [] → IsMaximalRepeat S []) ∧
     (∀ α : List σ, IsMaximalRepeat S α ↔
       (∃ k < S.length, (lcpArray (withSentinel S)).getD k 0 = α.length ∧
         α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD (k + 1) 0)) ∧
@@ -956,7 +967,8 @@ theorem minimalAbsentWords_maximalRepeats [LinearOrder σ] [Fintype σ] (S : Lis
   refine ⟨fun γ h => isMinimalAbsent_iff (by omega), fun α l r _ h =>
     isMaximalRepeat_of_isMinimalAbsent h, ?_, fun a b hab => nil_middle_counterexample hab,
     encard_isMaximalRepeat_le S, encard_isMinimalAbsent_le S,
-    fun w => isLeftDiverseInternalLabel_iff, fun α => isMaximalRepeat_iff_suffixArray,
+    fun w => isLeftDiverseInternalLabel_iff, isMaximalRepeat_nil,
+    fun α => isMaximalRepeat_iff_suffixArray,
     fun α l r => enclosing_iff_suffixArray, fun γ => isMinimalAbsent_iff_exists_isMaximalRepeat⟩
   intro α l r hα hl hr
   rw [← isMinimalAbsent_iff_not_mem_enclosingPairs hl hr]
