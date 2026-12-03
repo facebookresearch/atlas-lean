@@ -2162,6 +2162,7 @@
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/context-sensitive-languages", "title": "From context-sensitive grammars to linear bounded automata"},
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
   "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},
+  "WantedExt/TheoryOfComputation/ContextUnificationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
