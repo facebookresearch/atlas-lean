@@ -77,6 +77,7 @@
 - [Vectors of `D_S(V)` linearly independent over `S^H` are linearly independent over `S`](linear-independent.md)
 - [`α_V` is injective for a regular ring](comparison-injective.md)
 - [Finite periods](finite-periods.md)
+- [One le finrank periods](one-le-finrank-periods.md)
 - [`dim_{S^H} D_S(V) ≤ dim_F V` for a regular ring and a finite-dimensional `V`](finrank-periods-le.md)
 - [The equality case for a regular ring](has-fixed-basis-of-is-admissible.md)
 - [Admissibility for a regular ring, dimension and basis forms](is-admissible-iff-has-fixed-basis.md)
@@ -93,3 +94,4 @@
 - [Periods Tensor Equiv apply](periods-tensor-equiv-apply.md)
 - [Tensor products of admissible representations](is-admissible-tprod.md)
 - [`D_S(V) ⊗_{S^H} D_S(W) ≃ D_S(V ⊗_F W)` for admissible representations](periods-tensor-bijective-2.md)
+- [Filtered rings of periods](filtered-rings-of-periods/README.md)
