@@ -7,16 +7,14 @@ module
 public import Mathlib.CategoryTheory.Monad.Basic
 
 /-!
-# An actual monad from a coherently idempotent pointed functor
+# Idempotent monads from coherent natural units
 
-An actual pointed endofunctor has an actual idempotent monad structure when
-its two units after reflection agree and that common image unit is
-invertible. The multiplication is the actual inverse image unit. The given
-coherence proves the right-unit and associativity laws; it is not inferred
-from intended modal semantics.
+Adapted from `SyntheticGeometry/CategoryTheory/Cohesive/CoherentUnitMonad.lean`.
 
-No product, left-exact, topos or cohesive hypothesis is needed for this
-ordinary categorical construction.
+For `η : 𝟭 C ⟶ F`, suppose `F.map (η.app X) = η.app (F.obj X)` and each
+`η.app (F.obj X)` is invertible. The multiplication
+`μ.app X = inv (η.app (F.obj X))` satisfies the monad unit and associativity
+laws. Its components are invertible, so the monad is idempotent.
 -/
 
 @[expose] public section
@@ -31,16 +29,17 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 
-/-- The actual unit after the pointed functor is naturally invertible when
-its given image-unit components are invertible. -/
+/-- The natural isomorphism `F ≅ F ⋙ F` with component `η.app (F.obj X)`
+and inverse component `inv (η.app (F.obj X))`. -/
 def pointedImageUnitIso (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (imageIso : ∀ X, IsIso (η.app (F.obj X))) : F ≅ F ⋙ F :=
   NatIso.ofComponents (fun X => @asIso C _ _ _ (η.app (F.obj X)) (imageIso X)) (by
     intro X Y f
     exact η.naturality (F.map f))
 
-/-- The actual coherent pointed data construct a monad whose multiplication
-is the inverse original image unit. -/
+/-- A monad with underlying functor `F`, unit `η`, and multiplication
+`μ.app X = inv (η.app (F.obj X))`, when `F.map (η.app X) = η.app (F.obj X)`
+and every image unit is invertible. -/
 def ofCoherentUnit (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (mapUnit : ∀ X, F.map (η.app X) = η.app (F.obj X))
     (imageIso : ∀ X, IsIso (η.app (F.obj X))) : Monad C where
@@ -64,7 +63,7 @@ def ofCoherentUnit (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     rw [mapUnit X]
     exact (pointedImageUnitIso F η imageIso).hom_inv_id_app X
 
-/-- The actual constructed monad retains the exact original functor. -/
+/-- The monad `ofCoherentUnit F η mapUnit imageIso` has underlying functor `F`. -/
 @[simp]
 theorem ofCoherentUnit_toFunctor (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (mapUnit : ∀ X, F.map (η.app X) = η.app (F.obj X))
@@ -72,7 +71,7 @@ theorem ofCoherentUnit_toFunctor (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (ofCoherentUnit F η mapUnit imageIso).toFunctor = F :=
   rfl
 
-/-- The actual constructed monad retains the exact original unit. -/
+/-- The unit of `ofCoherentUnit F η mapUnit imageIso` is `η`. -/
 @[simp]
 theorem ofCoherentUnit_unit (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (mapUnit : ∀ X, F.map (η.app X) = η.app (F.obj X))
@@ -80,7 +79,8 @@ theorem ofCoherentUnit_unit (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (ofCoherentUnit F η mapUnit imageIso).η = η :=
   rfl
 
-/-- The multiplication is exactly the inverse of the given unit on the image. -/
+/-- The multiplication of `ofCoherentUnit F η mapUnit imageIso` at `X` is
+`inv (η.app (F.obj X))`. -/
 @[simp]
 theorem ofCoherentUnit_mul_app (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (mapUnit : ∀ X, F.map (η.app X) = η.app (F.obj X))
@@ -89,8 +89,8 @@ theorem ofCoherentUnit_mul_app (F : C ⥤ C) (η : 𝟭 C ⟶ F)
       @inv C _ _ _ (η.app (F.obj X)) (imageIso X) :=
   rfl
 
-/-- The actual multiplication is naturally invertible, so the monad is
-idempotent. -/
+/-- The multiplication of `ofCoherentUnit F η mapUnit imageIso` is an isomorphism,
+since each component is the inverse of an image unit. -/
 instance ofCoherentUnit_multiplicationIsIso (F : C ⥤ C) (η : 𝟭 C ⟶ F)
     (mapUnit : ∀ X, F.map (η.app X) = η.app (F.obj X))
     (imageIso : ∀ X, IsIso (η.app (F.obj X))) :

@@ -31,7 +31,8 @@ universe u v u' v'
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {F : C ⥤ D} {G : D ⥤ C} {H : C ⥤ D}
 
-/-- Evaluation after adjacent transposition is precomposition with the first unit. -/
+/-- For `q : F ⊣ G` and `p : G ⊣ H`, the composite transpose satisfies
+`(q.comp p).homEquiv X Y f ≫ p.counit.app Y = q.unit.app X ≫ f`. -/
 @[reassoc]
 theorem adjacent_homEquiv_comp_counit (q : F ⊣ G) (p : G ⊣ H)
     {X Y : C} (f : G.obj (F.obj X) ⟶ Y) :
