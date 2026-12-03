@@ -80,8 +80,9 @@ def profile (m : ℕ) (E : List (List ℕ)) :
     MathlibExt.GameTheory.SocialChoice.ArrowWanted.Profile (Fin m) (Fin E.length) :=
   fun j => voteOrder E[j]
 
-/-- Candidate `c` is the Condorcet winner of the election `E`: for each candidate `d ≠ c`, a
-strict majority of the voters of `E` prefers `c` to `d`. -/
+/-- Candidate `c` is the Condorcet winner of the election `E` over the candidates `0, ..., m - 1`:
+for each candidate `d ≠ c`, a strict majority of the voters of `E` prefers `c` to `d`. For
+`c ≥ m` no candidate is `c`, and the condition holds vacuously. -/
 def IsCondorcetWinner (m : ℕ) (E : List (List ℕ)) (c : ℕ) : Prop :=
   ∀ a d : Fin m, (a : ℕ) = c → d ≠ a →
     MathlibExt.GameTheory.SocialChoice.CondorcetCycle.MajorityPrefers (profile m E) a d
