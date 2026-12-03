@@ -16,3 +16,7 @@ The statements below develop chern characters and riemann roch.
 - [Rational Chow identities are detected after algebraic closure](rational-chow-algebraic-closure-detection.md)
 - [Rational higher K is motivic and higher-Chow cohomology](higher-k-rational-chern-character.md)
 - [The rational Todd class](todd-class.md)
+
+## Further constructions and results
+
+- [Chern classes and zero cycles](chern-classes-and-zero-cycles/README.md)

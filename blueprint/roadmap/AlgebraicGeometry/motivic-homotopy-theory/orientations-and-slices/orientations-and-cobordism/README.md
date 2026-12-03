@@ -25,3 +25,11 @@ The statements below develop orientations and cobordism.
 - [The Milnor–Witt diagonal of the motivic sphere](motivic-sphere-milnor-witt-diagonal.md)
 - [The algebraic cobordism spectrum MGL](mgl-spectrum.md)
 - [The motivic homotopy t-structure](motivic-homotopy-t-structure.md)
+
+## Further constructions and results
+
+- [Chern operators and sections](chern-operators-and-sections/README.md)
+- [Chow and degree formulas](chow-and-degree-formulas/README.md)
+- [Global chern and translation](global-chern-and-translation/README.md)
+- [Towers and formal group laws](towers-and-formal-group-laws/README.md)
+- [Universal cobordism](universal-cobordism/README.md)

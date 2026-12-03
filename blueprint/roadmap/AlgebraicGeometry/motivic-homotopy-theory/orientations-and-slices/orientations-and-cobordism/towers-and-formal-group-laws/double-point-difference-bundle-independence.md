@@ -1,0 +1,19 @@
+# The difference-bundle independence range
+
+Let $Y_{N,M}$ be the total space of O(1,−1) on P^N×P^M. A relation on its pulled-back linear-subspace total spaces forces the coefficient $a_{ij}$ to vanish when0≤i+j≤N and0≤j≤M.
+
+## Proof sketch
+
+For a minimal coefficient choose the source map P^i×P^j→P^N×P^M whose pulled-back O(1,−1) is O(1,0), and lift it by a transverse section. The translated pullback turns its total-space classes into the preceding hypersurface classes. Dimension and the point pushforward detect the chosen coefficient.
+
+## Depends on
+
+- [Descent of translated transverse pullback](../global-chern-and-translation/double-point-transverse-pullback-well-defined.md)
+
+## Proof depends on
+
+- [The hypersurface independence range](double-point-hypersurface-independence.md)
+
+## Sources
+
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition23, explicit map/section construction and range.

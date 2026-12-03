@@ -1,27 +1,21 @@
 # Levine–Morel algebraic cobordism
 
-For characteristic-zero k, let Ω_* be the universal oriented Borel–Moore functor of
-geometric type on separated finite-type k-schemes. The source notion includes projective
-pushforward, smooth quasi-projective pullback, commuting first-Chern-class operators and
-external products, with their eight functorial/base-change/product compatibilities, and
-the dimension, transverse-section and formal-group-law axioms. On a smooth
-pure-dimensional X set $\Omega^n(X)=\Omega_{\dim X-n}(X)$.
+For a characteristic-zero field $k$, define $\Omega_*$ as the decorated-cycle quotient of geometric type on separated finite-type $k$-schemes. It is the universal oriented Borel–Moore functor of geometric type. It has projective pushforward, smooth quasi-projective pullback, line-bundle Chern operators, external products and the Lazard coefficient map with the precise geometric-type axioms. For smooth quasi-projective pure-dimensional X, $Ω^n(X)=Ω_{dim X−n}(X)$.
 
 ## Construction
 
-Use the source universal geometric-type functor. The explicit double point quotient is
-constructed independently and its comparison theorem supplies a geometric presentation;
-it is not defined by the desired MGL comparison.
+The free decorated-cycle construction and its closed Dim/Sect/FGL relation system give the theory. The explicit evaluation theorem proves its source universal geometric-type property. Its presentation is constructed before comparison with double-point theory or MGL.
 
 ## Depends on
 
-- [Double point algebraic cobordism](double-point-algebraic-cobordism.md)
+- [The geometric cobordism cycle quotient](universal-cobordism/algebraic-cobordism-cycle-quotient.md)
 
-## Expansion
+## Proof depends on
 
-- Expand the universal oriented Borel–Moore construction/existence proof or use the verified exact double point model and complete its comparison support.
+- [Universal evaluation of decorated cobordism cycles](universal-cobordism/universal-geometric-cobordism-evaluation.md)
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited, ” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §§4.2–4.3, all D1–D4/A1–A8 and Dim/Sect/FGL axioms; Theorem 6.
-- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), §8.1, citing published Levine–Morel Definition 2.4.10.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§2.2–2.3 and §§4.2–4.3/Theorem6; all quasi-projective conventions retained.
+
+- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007), <https://doi.org/10.1007/3-540-36824-8>: Definition2.4.10, Remark2.4.11 and Theorem2.4.13; the full author copy’s quotient and universal-property argument, printed pp.29–30.

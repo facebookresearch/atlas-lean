@@ -1,0 +1,20 @@
+# Identification of the surface boundary using a smooth cut
+
+Over an infinite perfect field of characteristic different from2, for a smooth local cut y0 of X through z, a choice of y0 uniformizer identifies H_z^2(X;K_n^MW) with K_(n−1)^MW(kappa(y0))/M_(n−1)(O_(y0,z)); a second uniformizer on y0 identifies this with K_(n−2)^MW(kappa(z)). These identifications are preserved by étale residue-field-isomorphism neighborhoods.
+
+## Proof sketch
+
+The omitted-residue exact sequence supplies the first cokernel identification. Surjectivity of the normalized residue on the curve supplies the second. Étale neighborhoods preserve the residue quotient on the curve and commute with the omitted-residue maps, hence preserve the surface cokernel too.
+
+## Depends on
+
+- [The low-dimensional Milnor–Witt cokernel complex](milnor-witt-two-dimensional-cokernel-complex.md)
+
+## Proof depends on
+
+- [The omitted-residue kernel on a local surface](milnor-witt-omitted-residue-kernel.md)
+- [Milnor–Witt residues under field extension](../residue-maps/milnor-witt-residue-field-extension.md)
+
+## Sources
+
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author Lemma1.45(1–2), printed pp.55–56; the quotient identification used before arbitrary pullbacks.

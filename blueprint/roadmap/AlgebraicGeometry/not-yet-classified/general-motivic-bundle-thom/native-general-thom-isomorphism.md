@@ -14,4 +14,4 @@ Represent Th(E) by P(E⊕O)/P(E) and apply the projective-bundle theorem. The co
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Theorem4.3 and its projective-bundle proof.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Proposition4.3 and its projective-bundle proof.

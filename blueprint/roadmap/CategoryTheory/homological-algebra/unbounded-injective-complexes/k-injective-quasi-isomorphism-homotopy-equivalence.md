@@ -1,23 +1,11 @@
 # Quasi-isomorphisms of K-injective complexes
 
-A quasi-isomorphism between K-injective complexes is a chain homotopy equivalence. In
-particular any K-injective replacement is homotopy equivalent to a termwise-injective
-K-injective replacement.
+Let C be an abelian category and let I,J be cochain complexes indexed by Z which are K-injective: every map from an acyclic complex is chain-homotopic to zero. A chain map f:I→J is a quasi-isomorphism if and only if f is a chain homotopy equivalence.
 
 ## Proof sketch
 
-The cone is K-injective because Hom from an acyclic complex preserves its cone triangle,
-and is acyclic by quasi-isomorphism. Its identity is a boundary, so it is contractible.
-A contractible cone makes the original map a homotopy equivalence. For any given
-K-injective I, apply functorial fibrant replacement to I itself: I→J(I) is a
-quasi-isomorphism between K-injectives, and J(I) is termwise injective. Composing the
-original augmentation with this natural map gives the required stronger replacement.
-
-## Depends on
-
-- [Functorial unbounded injective replacement](functorial-injective-fibrant-replacement.md)
+The functor from the homotopy category to the derived category is fully faithful on maps into a K-injective target. A quasi-isomorphism has an inverse in the derived category; lift it through this bijection and use injectivity to verify the two inverse identities in the homotopy category. The converse follows because a chain homotopy equivalence induces isomorphisms on homology.
 
 ## Sources
 
-- Beke, “Sheafifiable homotopy model categories, ” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Proposition 3.13 injective model, with the explicit acyclic-cone characterization.
-- Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Lecture 10, computation of derived morphisms by K-injective replacements.
+- Mathlib, cochain K-injective morphisms, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/KInjective.lean), CochainComplex.IsKInjective.quasiIso_iff, lines48–59; Qh_map_bijective, lines39–46; the standard derived-category instance is local to the proof, not an extra outer hypothesis.

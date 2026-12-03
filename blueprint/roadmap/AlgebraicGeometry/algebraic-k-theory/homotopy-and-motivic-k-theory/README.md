@@ -22,3 +22,7 @@ The statements below develop homotopy and motivic k theory.
 - [The coniveau spectral sequence converges to G](coniveau-g-spectral-sequence.md)
 - [The motivic K spectral sequence for smooth complex varieties](smooth-motivic-k-spectral-sequence.md)
 - [The smooth-complex slice filtration on K](smooth-complex-motivic-k-filtration.md)
+
+## Further constructions and results
+
+- [Severi brauer zero cycles](severi-brauer-zero-cycles/README.md)
