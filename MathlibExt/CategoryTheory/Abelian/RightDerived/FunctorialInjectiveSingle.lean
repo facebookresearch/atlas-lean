@@ -389,8 +389,17 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom ≫
         (I.isoRightDerivedObj F 0).inv = F.toRightDerivedZero.app X
   erw [reassoc_of% hπ]
-  erw [reassoc_of% (resolution_zero_cycles F I)]
-  exact (I.toRightDerivedZero_eq F).symm
+  let a := singleCyclesHom F X
+  let b := cyclesMap (g ≫ t) 0
+  let c :=
+    (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendCyclesIso
+      ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom
+  let k := ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homologyπ 0 ≫
+    (I.isoRightDerivedObj F 0).inv
+  have hcycles : a ≫ b ≫ c = I.toRightDerivedZero' F := resolution_zero_cycles F I
+  exact (((Category.assoc a (b ≫ c) k).trans
+    (congrArg (fun γ => a ≫ γ) (Category.assoc b c k))).symm.trans
+      (congrArg (fun γ => γ ≫ k) hcycles)).trans (I.toRightDerivedZero_eq F).symm
 
 section LeftExact
 
