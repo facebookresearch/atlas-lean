@@ -109,9 +109,10 @@ theorem isAttached_map_iff {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
       exact Subtype.ext hy
 
 /-- **Eigenforms modulo `λ` with congruent eigenvalues have the same representations modulo `λ`**
-(Deligne–Serre, §6.8). Let `N ≥ 1` and let `ℓ` be a prime. A datum `(O, k, ε, f, (a_p))` of
-Théorème 6.7 (`IsDatum`) consists of a local subring `O ⊂ ℂ` whose maximal ideal `𝔪` contains `ℓ`
-(for instance the valuation ring of a finite place `λ` above `ℓ` of a number field), an integer
+(Deligne–Serre, §6.8). Let `N` be a natural number (`N ≥ 1` in the source; the theorem does not
+assume it) and let `ℓ` be a prime. A datum `(O, k, ε, f, (a_p))` of Théorème 6.7 (`IsDatum`)
+consists of a local subring `O ⊂ ℂ` with maximal ideal `𝔪` (for instance the valuation ring of a
+finite place `λ` above `ℓ` of a number field), an integer
 `k ≥ 1`, a Dirichlet character `ε` mod `N` with values in `O`, a modular form `f` of type
 `(k, ε)` on `Γ₀(N)` with coefficients in `O` and `f ≢ 0 (mod 𝔪)`, and `a_p` in the residue field
 `k_λ` with
@@ -123,8 +124,9 @@ open), unramified outside `Nℓ`, and for every prime `p ∤ Nℓ` its arithmeti
 trace `a_p` and determinant the reduction of `ε(p) p^(k-1)`, with unramified and Frobenius as in
 `ModularForm.exists_galoisRep_trace_det_frob_of_weight_one`.
 
-Let `(O, k, ε, f, (a_p))` and `(O', k', ε', f', (a'_p))` be two data with `O ⊆ O'` and
-`𝔪' ∩ O = 𝔪` (so `k_λ ⊆ k_λ'` through `R`).
+Assume `ℓ ∈ 𝔪`, a hypothesis of the theorem separate from the datum. Let `(O, k, ε, f, (a_p))` and
+`(O', k', ε', f', (a'_p))` be two data with `O ⊆ O'` and `𝔪' ∩ O = 𝔪` (so `k_λ ⊆ k_λ'` through
+`R`).
 1. If `R(a_p) = a'_p` and `ε(p) p^(k-1) ≡ ε'(p) p^(k'-1) (mod 𝔪')` for every prime `p ∤ Nℓ`, then
    `k_f = k_f'` inside `k_λ'`, and `ρ` is attached to the first datum (through `ι`) if and only if
    it is attached to the second (through `R ∘ ι`).
