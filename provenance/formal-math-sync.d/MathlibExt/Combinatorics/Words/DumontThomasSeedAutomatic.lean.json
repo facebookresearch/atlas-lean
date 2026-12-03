@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/DumontThomasSeedAutomatic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95459ba7e3ac3c47727f271bbf3c8bab543b4adcc1de34c52a5af4105f18fc9f", "rationale": "Move and prove the seed automaton evaluation theorem from DumontThomasNumerationWanted. Also: Reuse the shared top-block reindexing and distinguish arbitrary-alphabet evaluation from finite-state automaticity. Also: Retain the original declaration name in the shared Dumont–Thomas namespace. Also: Retitle the result as seed-automaton evaluation, without changing its statement."}
+  ]
+}

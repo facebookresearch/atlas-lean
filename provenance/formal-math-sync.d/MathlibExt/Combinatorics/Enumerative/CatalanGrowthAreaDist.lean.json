@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CatalanGrowthAreaDist.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "564abe15260e674594a8797ec0700fec050eb87e206d66443757c146e641edd1", "rationale": "Move the first-letter area recurrence and its five supporting definitions into MathlibExt when proving the recurrence, preserving their names and statements. The declarations come from WantedExt/Combinatorics/Enumerative/CatalanWordsCapacityWanted.lean. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/CatalanWordsCapacityWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Partition the total area distribution by first letter and place the length-zero and out-of-range facts beside the definition. Also: Characterize membership of the last-letter class using the final index of a word of positive length."}
+  ]
+}
