@@ -12,7 +12,8 @@ public import Mathlib.Probability.Independence.Integration
 /-!
 # Class-mean differences imply marginal dependence
 
-Equation (1) of Nilsson, Peña, Björkegren and Tegnér (2007) defines a univariate effect by
+Eq. (1) of Nilsson, Peña, Björkegren and Tegnér, BMC Bioinformatics 8 (2007), 150,
+defines a univariate effect by
 *different conditional means* in two classes. It is sufficient, not necessary, for marginal
 dependence. In particular this definition need not equal the target of an omnibus first-round
 independence test.

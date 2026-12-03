@@ -16,7 +16,6 @@ import MathlibExt.Probability.Statistics.RecursiveIndependenceScores
 
 open MathlibExt.Probability.RecursiveIndependence
 
-#print axioms measurable_block
 #print axioms MarginalEdge.relevant
 #print axioms marginalEdge_comm
 #print axioms not_reachable_route_null
@@ -31,4 +30,3 @@ open MathlibExt.Probability.RecursiveIndependence
 #print axioms routeScore_le_iff
 #print axioms routeScore_valid
 #print axioms adaptive_routeScore_valid
-#print axioms finalBH_fdr_le
