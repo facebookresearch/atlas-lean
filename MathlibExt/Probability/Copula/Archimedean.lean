@@ -11,35 +11,37 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Order.MonotoneContinuity
 
 /-!
-# Archimedean copulas and their conditional distribution functions
+# The Archimedean construction and its partial derivatives
 
-An Archimedean copula has the form `C(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` for a generator `ψ`, a
-continuous, strictly decreasing function on `(0, 1]` with `ψ(1) = 0`, whose limit `ψ(0)` at `0`
-may be finite or `+∞`, and its pseudo-inverse `ψ^{[-1]}`, which is the inverse of `ψ` below `ψ(0)`
-and `0` from `ψ(0)` on. Here the generator is a real function read on `(0, 1]` only, and
-`ψ(u) + ψ(v) < ψ(0)` is written as `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`.
+For any `ψ : ℝ → ℝ`, read on `(0, 1]`, `archimedeanCopula ψ u v = ψ^{[-1]}(ψ(u) + ψ(v))`, where
+`ψ^{[-1]} = generatorPseudoInv ψ` is the pseudo-inverse of `ψ`. When `ψ` is a generator in the
+sense of Czado and Van Keilegom (2023, Section 3), a continuous, strictly decreasing and convex
+function on `[0, 1]` with `ψ(1) = 0`, this is the Archimedean copula of `ψ` there, equation (3.1).
 
-Differentiating `ψ(C(u, v)) = ψ(u) + ψ(v)` gives the conditional distribution functions
-`∂C/∂u (u, v) = ψ'(u) / ψ'(C(u, v))` and `∂C/∂v (u, v) = ψ'(v) / ψ'(C(u, v))`, at points with
-`ψ(u) + ψ(v) < ψ(0)` where the derivatives exist and `ψ'(C(u, v)) ≠ 0`. Convexity of `ψ`, which
-makes `C` a copula, plays no role in this formula and is not assumed.
+The results below assume only that `ψ` is continuous and strictly decreasing on `(0, 1]` with
+`ψ(1) = 0`. Its limit `ψ(0) = lim_{t → 0⁺} ψ(t)` then exists in `(0, ∞]`, and `ψ(u) + ψ(v) < ψ(0)`
+is written as `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`. Under these assumptions alone
+`archimedeanCopula ψ` need not be a copula: `MathlibExtTest.Probability.Copula.Archimedean` checks
+that it is not one for `ψ(t) = 1 - t²`. On the region `ψ(u) + ψ(v) < ψ(0)` of `(0, 1]²`, with
+`C = archimedeanCopula ψ`, one has `ψ(C(u, v)) = ψ(u) + ψ(v)`, and differentiating gives
+`∂C/∂u (u, v) = ψ'(u) / ψ'(C(u, v))` and `∂C/∂v (u, v) = ψ'(v) / ψ'(C(u, v))` where these
+derivatives exist and `ψ'(C(u, v)) ≠ 0`. Derivatives are taken within `[0, 1]`, so they are
+one-sided at `1` and ordinary at points of `(0, 1)`.
 
 ## Main definitions
 
-* `generatorPseudoInv ψ s = sup {t ∈ (0, 1] | s ≤ ψ t}`: the pseudo-inverse of a generator.
+* `generatorPseudoInv ψ s = sup {t ∈ (0, 1] | s ≤ ψ t}`.
 * `archimedeanCopula ψ u v = ψ^{[-1]}(ψ u + ψ v)` for `u, v > 0`, and `0` otherwise.
 
 ## Main results
 
-* `generator_archimedeanCopula`: `ψ(C(u, v)) = ψ(u) + ψ(v)` when `ψ(u) + ψ(v) < ψ(0)`.
 * `archimedeanCopula_comm`: `C(u, v) = C(v, u)`.
-* `hasDerivAt_archimedeanCopula`: the two conditional distribution functions above.
+* `generator_archimedeanCopula`: `ψ(C(u, v)) = ψ(u) + ψ(v)` when `ψ(u) + ψ(v) < ψ(0)`.
+* `hasDerivWithinAt_archimedeanCopula`: the two partial derivatives above.
 
 ## References
 
@@ -54,31 +56,34 @@ namespace MathlibExt.Probability
 
 open Set Filter Topology
 
-/-- **Pseudo-inverse of an Archimedean generator.** For `ψ : ℝ → ℝ`, read on `(0, 1]`,
+/-- **Archimedean pseudo-inverse.** For any `ψ : ℝ → ℝ`, read on `(0, 1]`,
 `generatorPseudoInv ψ s` is the supremum of `{t ∈ (0, 1] | s ≤ ψ t}`, with the convention that the
 supremum of the empty set is `0` (`Real.sSup_empty`).
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 3, after equation (3.1), for the pseudo-inverse of a generator;
-the supremum formula is original to this formalization. -/
+Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 3,
+after equation (3.1), defines the pseudo-inverse `ψ^{[-1]}` of a generator `ψ`; the supremum
+formula, for any `ψ`, is original to this formalization. -/
 noncomputable def generatorPseudoInv (ψ : ℝ → ℝ) (s : ℝ) : ℝ :=
   sSup {t ∈ Ioc (0 : ℝ) 1 | s ≤ ψ t}
 
-/-- **Archimedean copula.** For a generator `ψ : ℝ → ℝ`, read on `(0, 1]`,
-`archimedeanCopula ψ u v = ψ^{[-1]}(ψ u + ψ v)` (`generatorPseudoInv`) when `u > 0` and `v > 0`,
-and `archimedeanCopula ψ u v = 0` when `u ≤ 0` or `v ≤ 0`.
+/-- **Archimedean construction from a function ψ.** For any `ψ : ℝ → ℝ`, read on `(0, 1]`,
+`archimedeanCopula ψ u v = ψ^{[-1]}(ψ u + ψ v)`, with `ψ^{[-1]} = generatorPseudoInv ψ`, when
+`u > 0` and `v > 0`, and `archimedeanCopula ψ u v = 0` when `u ≤ 0` or `v ≤ 0`.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 3, equation (3.1); the value `0` when `u ≤ 0` or `v ≤ 0` is
-original to this formalization. -/
+Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 3,
+equation (3.1), calls `ψ^{[-1]}(ψ(u) + ψ(v))` the Archimedean copula of `ψ` when `ψ` is a generator
+there, a continuous, strictly decreasing and convex function on `[0, 1]` with `ψ(1) = 0`; the
+formula for any `ψ` and the value `0` when `u ≤ 0` or `v ≤ 0` are original to this formalization. -/
 noncomputable def archimedeanCopula (ψ : ℝ → ℝ) (u v : ℝ) : ℝ :=
   if 0 < u ∧ 0 < v then generatorPseudoInv ψ (ψ u + ψ v) else 0
 
 variable {ψ : ℝ → ℝ}
 
--- Below `ψ(w)` and above `ψ(1)`, the pseudo-inverse of a continuous strictly decreasing generator
+-- Below `ψ(w)` and above `ψ(1)`, the pseudo-inverse of a continuous, strictly decreasing `ψ`
 -- inverts it, with values in `[w, 1]`.
-theorem generatorPseudoInv_spec (hcont : ContinuousOn ψ (Ioc 0 1))
+private theorem generatorPseudoInv_spec (hcont : ContinuousOn ψ (Ioc 0 1))
     (hanti : StrictAntiOn ψ (Ioc 0 1)) {w s : ℝ} (hw : w ∈ Ioc (0 : ℝ) 1) (hs1 : ψ 1 ≤ s)
     (hsw : s ≤ ψ w) :
     generatorPseudoInv ψ s ∈ Icc w 1 ∧ ψ (generatorPseudoInv ψ s) = s := by
@@ -100,19 +105,25 @@ theorem generatorPseudoInv_spec (hcont : ContinuousOn ψ (Ioc 0 1))
   rw [hg]
   exact ⟨hx, hψx⟩
 
--- The Archimedean copula is symmetric.
+/-- **Symmetry of the Archimedean construction.** For every `ψ : ℝ → ℝ` and all real `u` and
+`v`, `archimedeanCopula ψ u v = archimedeanCopula ψ v u`.
+
+Source: original to this formalization. -/
 theorem archimedeanCopula_comm (ψ : ℝ → ℝ) (u v : ℝ) :
     archimedeanCopula ψ u v = archimedeanCopula ψ v u := by
   simp only [archimedeanCopula, and_comm, add_comm]
 
-/-- **The generator inverts the Archimedean copula below `ψ(0)`.** Let `ψ : ℝ → ℝ` be continuous
-and strictly decreasing on `(0, 1]` with `ψ(1) = 0`, and let `u, v ∈ (0, 1]` satisfy
-`ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`. Then
-`C(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` lies in `(0, 1]` and `ψ(C(u, v)) = ψ(u) + ψ(v)`: on this region
-`C(u, v) = ψ^{-1}(ψ(u) + ψ(v))`.
+/-- **`ψ` inverts `archimedeanCopula ψ` below `ψ(0)`.** Let `ψ : ℝ → ℝ` be continuous and strictly
+decreasing on `(0, 1]` with `ψ(1) = 0`, and let `ψ(0) = lim_{t → 0⁺} ψ(t)`, finite or `+∞`. Let
+`u, v ∈ (0, 1]` satisfy `ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`.
+Then `archimedeanCopula ψ u v = ψ^{[-1]}(ψ(u) + ψ(v))` lies in `(0, 1]` and
+`ψ(archimedeanCopula ψ u v) = ψ(u) + ψ(v)`: on this region, `archimedeanCopula ψ u v` is
+`ψ^{-1}(ψ(u) + ψ(v))` for the inverse of `ψ` on `(0, 1]`.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 3, the definition of the pseudo-inverse after equation (3.1). -/
+Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 3, the
+definition of the pseudo-inverse of a generator after equation (3.1); the statement for any `ψ`
+that is continuous and strictly decreasing on `(0, 1]` is original to this formalization. -/
 theorem generator_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
     (hanti : StrictAntiOn ψ (Ioc 0 1)) (h1 : ψ 1 = 0) {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1)
     (hv : v ∈ Ioc (0 : ℝ) 1) (hlt : ∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) :
@@ -124,102 +135,101 @@ theorem generator_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
   simp only [archimedeanCopula, hu.1, hv.1, and_self, ↓reduceIte]
   exact ⟨⟨hw.1.trans_le h.1.1, h.1.2⟩, h.2⟩
 
--- The first partial derivative of an Archimedean copula.
-private theorem hasDerivAt_archimedeanCopula_left (hcont : ContinuousOn ψ (Ioc 0 1))
-    (hanti : StrictAntiOn ψ (Ioc 0 1)) (h1 : ψ 1 = 0) {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
-    (hv : v ∈ Ioc (0 : ℝ) 1) (hlt : ∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) {ψu ψc : ℝ}
-    (hψu : HasDerivAt ψ ψu u) (hψc : HasDerivAt ψ ψc (archimedeanCopula ψ u v)) (hψc0 : ψc ≠ 0) :
-    HasDerivAt (fun u' => archimedeanCopula ψ u' v) (ψu / ψc) u := by
-  obtain ⟨w, hw, hltw⟩ := hlt
-  set g := generatorPseudoInv ψ
-  set s₀ := ψ u + ψ v
-  have hu' : u ∈ Ioc (0 : ℝ) 1 := ⟨hu.1, hu.2.le⟩
-  have hψu_pos : 0 < ψ u := h1 ▸ hanti hu' ⟨zero_lt_one, le_rfl⟩ hu.2
-  have hψv0 : 0 ≤ ψ v := h1 ▸ hanti.antitoneOn hv ⟨zero_lt_one, le_rfl⟩ hv.2
-  have hs₀ : s₀ ∈ Ioo 0 (ψ w) := ⟨by positivity, hltw⟩
-  -- On `(0, ψ w)` the pseudo-inverse is a right inverse of `ψ`, with values in `[w, 1]`.
-  have hspec : ∀ s ∈ Ioo 0 (ψ w), g s ∈ Icc w 1 ∧ ψ (g s) = s := fun s hs =>
-    generatorPseudoInv_spec hcont hanti hw (h1 ▸ hs.1.le) hs.2.le
-  have hnhds : Ioo 0 (ψ w) ∈ 𝓝 s₀ := Ioo_mem_nhds hs₀.1 hs₀.2
-  -- `g` is antitone on `(0, ψ w)`.
-  have hanti_g : AntitoneOn g (Ioo 0 (ψ w)) := by
-    intro s hs t ht hst
-    by_contra hlt
-    have hgs := hspec s hs
-    have hgt := hspec t ht
-    have := hanti ⟨hw.1.trans_le hgs.1.1, hgs.1.2⟩ ⟨hw.1.trans_le hgt.1.1, hgt.1.2⟩
-      (lt_of_not_ge hlt)
-    rw [hgs.2, hgt.2] at this
-    exact absurd hst (not_le.2 this)
-  -- The image of `(0, ψ w)` under `g` contains the open interval `(w, 1)`.
-  have himage : Ioo w 1 ⊆ g '' Ioo 0 (ψ w) := by
-    intro x hx
-    have hx' : x ∈ Ioc (0 : ℝ) 1 := ⟨hw.1.trans hx.1, hx.2.le⟩
-    have hψx : ψ x ∈ Ioo 0 (ψ w) :=
-      ⟨h1 ▸ hanti hx' ⟨zero_lt_one, le_rfl⟩ hx.2, hanti hw hx' hx.1⟩
-    refine ⟨ψ x, hψx, ?_⟩
-    have hgx := hspec (ψ x) hψx
-    exact hanti.injOn ⟨hw.1.trans_le hgx.1.1, hgx.1.2⟩ hx' hgx.2
-  -- `g s₀ ∈ (w, 1)`.
-  have hg₀ : g s₀ ∈ Ioo w 1 := by
-    have h₀ := hspec s₀ hs₀
-    have hc : g s₀ ∈ Ioc (0 : ℝ) 1 := ⟨hw.1.trans_le h₀.1.1, h₀.1.2⟩
-    refine ⟨lt_of_le_of_ne h₀.1.1 fun h => ?_, lt_of_le_of_ne h₀.1.2 fun h => ?_⟩
-    · rw [← h] at h₀
-      exact absurd h₀.2 hltw.ne'
-    · rw [h, h1] at h₀
-      exact absurd h₀.2 hs₀.1.ne
-  have hcontg : ContinuousAt g s₀ := by
-    have hneg : MonotoneOn (fun s => -g s) (Ioo 0 (ψ w)) := fun s hs t ht hst =>
-      neg_le_neg (hanti_g hs ht hst)
-    have himg : (fun s => -g s) '' Ioo 0 (ψ w) ∈ 𝓝 (-g s₀) := by
-      refine mem_of_superset (Ioo_mem_nhds (a := -1) (b := -w) (by linarith [hg₀.2])
-        (by linarith [hg₀.1])) ?_
-      intro y hy
-      obtain ⟨s, hs, hsy⟩ :=
-        himage (show -y ∈ Ioo w 1 from ⟨by linarith [hy.2], by linarith [hy.1]⟩)
-      exact ⟨s, hs, by simp [hsy]⟩
-    have := (continuousAt_of_monotoneOn_of_image_mem_nhds hneg hnhds himg).neg
-    simpa using this
-  have hC : archimedeanCopula ψ u v = g s₀ := by
-    simp only [archimedeanCopula, hu.1, hv.1, and_self, ↓reduceIte, g, s₀]
-  have hg : HasDerivAt g ψc⁻¹ s₀ := by
-    refine HasDerivAt.of_local_left_inverse hcontg (hC ▸ hψc) hψc0 ?_
-    filter_upwards [hnhds] with s hs using (hspec s hs).2
-  have hcomp : HasDerivAt (g ∘ fun u' => ψ u' + ψ v) (ψc⁻¹ * ψu) u :=
-    hg.comp u (hψu.add_const (ψ v))
-  rw [div_eq_inv_mul]
-  refine hcomp.congr_of_eventuallyEq ?_
-  filter_upwards [Ioi_mem_nhds hu.1] with u' (hu' : 0 < u')
-  simp only [archimedeanCopula, hu', hv.1, and_self, ↓reduceIte, Function.comp_apply, g]
+-- The derivative of `g` from that of `f ∘ g = h`, within sets: a one-dimensional form of
+-- `HasFDerivWithinAt.of_comp_of_leftInverse`.
+private theorem hasDerivWithinAt_of_comp_eq {f g h : ℝ → ℝ} {f' h' a : ℝ} {s t : Set ℝ}
+    (hst : Tendsto g (𝓝[s] a) (𝓝[t] (g a))) (hf : HasDerivWithinAt f f' t (g a))
+    (hh : HasDerivWithinAt h h' s a) (hf' : f' ≠ 0) (hcomp : f ∘ g =ᶠ[𝓝[s] a] h) (ha : a ∈ s) :
+    HasDerivWithinAt g (h' / f') s a := by
+  convert (hf.hasFDerivWithinAt.of_comp_of_leftInverse hst hh.hasFDerivWithinAt hcomp
+    (f'symm := ContinuousLinearMap.toSpanSingleton ℝ f'⁻¹) (fun _ => by simp [hf'])
+    ha).hasDerivWithinAt using 1
+  simp [div_eq_mul_inv]
 
-/-- **Conditional distribution functions of an Archimedean copula.** Let `ψ : ℝ → ℝ` be continuous
-and strictly decreasing on `(0, 1]` with `ψ(1) = 0`, and let `C(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` be
-the Archimedean copula of `ψ` (`archimedeanCopula`). Let `u, v ∈ (0, 1)` satisfy
-`ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`; then
-`ψ(C(u, v)) = ψ(u) + ψ(v)` (`generator_archimedeanCopula`). If `ψ` is differentiable at `u` and at
-`C(u, v)` with `ψ'(C(u, v)) ≠ 0`, then `u' ↦ C(u', v)` is differentiable at `u` with derivative
-`h_{C|T}(v | u) = ψ'(u) / ψ'(C(u, v))`; symmetrically, if `ψ` is differentiable at `v` and at
-`C(u, v)` with `ψ'(C(u, v)) ≠ 0`, then `v' ↦ C(u, v')` is differentiable at `v` with derivative
-`h_{T|C}(u | v) = ψ'(v) / ψ'(C(u, v))`. No convexity of `ψ` is assumed.
+-- Near a point `u > 0`, the intervals `[0, 1]` and `(0, 1]` agree.
+private theorem Ioc_mem_nhdsWithin_Icc {u : ℝ} (hu : 0 < u) : Ioc (0 : ℝ) 1 ∈ 𝓝[Icc 0 1] u :=
+  mem_nhdsWithin.2 ⟨Ioi 0, isOpen_Ioi, hu, fun _ hx => ⟨hx.1, hx.2.2⟩⟩
+
+-- The first partial derivative of `archimedeanCopula ψ`, within `[0, 1]`.
+private theorem hasDerivWithinAt_archimedeanCopula_left (hcont : ContinuousOn ψ (Ioc 0 1))
+    (hanti : StrictAntiOn ψ (Ioc 0 1)) (h1 : ψ 1 = 0) {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1)
+    (hv : v ∈ Ioc (0 : ℝ) 1) (hlt : ∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) {ψu ψc : ℝ}
+    (hψu : HasDerivWithinAt ψ ψu (Icc 0 1) u)
+    (hψc : HasDerivWithinAt ψ ψc (Icc 0 1) (archimedeanCopula ψ u v)) (hψc0 : ψc ≠ 0) :
+    HasDerivWithinAt (fun u' => archimedeanCopula ψ u' v) (ψu / ψc) (Icc 0 1) u := by
+  obtain ⟨w, hw, hltw⟩ := hlt
+  have hIoc : Ioc (0 : ℝ) 1 ∈ 𝓝[Icc 0 1] u := Ioc_mem_nhdsWithin_Icc hu.1
+  -- `u' ↦ ψ u' + ψ v` is continuous within `[0, 1]` at `u`.
+  have hψcont : ContinuousWithinAt (fun u' => ψ u' + ψ v) (Icc 0 1) u :=
+    ((hcont u hu).mono_of_mem_nhdsWithin hIoc).add continuousWithinAt_const
+  have hev : ∀ᶠ u' in 𝓝[Icc 0 1] u, u' ∈ Ioc (0 : ℝ) 1 ∧ ψ u' + ψ v < ψ w := by
+    filter_upwards [hIoc, hψcont.tendsto.eventually (Iio_mem_nhds hltw)] with u' h₁ h₂
+    exact ⟨h₁, h₂⟩
+  have hgen : ∀ᶠ u' in 𝓝[Icc 0 1] u, archimedeanCopula ψ u' v ∈ Ioc (0 : ℝ) 1 ∧
+      ψ (archimedeanCopula ψ u' v) = ψ u' + ψ v := by
+    filter_upwards [hev] with u' hu'
+    exact generator_archimedeanCopula hcont hanti h1 hu'.1 hv ⟨w, hw, hu'.2⟩
+  obtain ⟨hc, hψc'⟩ := generator_archimedeanCopula hcont hanti h1 hu hv ⟨w, hw, hltw⟩
+  -- `u' ↦ archimedeanCopula ψ u' v` is continuous within `[0, 1]` at `u`, into `[0, 1]`.
+  have hst : Tendsto (fun u' => archimedeanCopula ψ u' v) (𝓝[Icc 0 1] u)
+      (𝓝[Icc 0 1] (archimedeanCopula ψ u v)) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩, ?_⟩
+    · rcases le_or_gt a 0 with ha0 | ha0
+      · filter_upwards [hgen] with u' hu' using ha0.trans_lt hu'.1.1
+      · have ha' : a ∈ Ioc (0 : ℝ) 1 := ⟨ha0, ha.le.trans hc.2⟩
+        have hψa : ψ u + ψ v < ψ a := lt_of_eq_of_lt hψc'.symm (hanti ha' hc ha)
+        filter_upwards [hgen, hψcont.tendsto.eventually (Iio_mem_nhds hψa)] with u' hu' hu''
+        by_contra hle
+        exact absurd (hanti.antitoneOn hu'.1 ha' (not_lt.1 hle))
+          (not_le.2 (lt_of_eq_of_lt hu'.2 hu''))
+    · rcases lt_or_ge 1 b with hb1 | hb1
+      · filter_upwards [hgen] with u' hu' using hu'.1.2.trans_lt hb1
+      · have hb' : b ∈ Ioc (0 : ℝ) 1 := ⟨hc.1.trans hb, hb1⟩
+        have hψb : ψ b < ψ u + ψ v := lt_of_lt_of_eq (hanti hc hb' hb) hψc'
+        filter_upwards [hgen, hψcont.tendsto.eventually (Ioi_mem_nhds hψb)] with u' hu' hu''
+        by_contra hle
+        exact absurd (hanti.antitoneOn hb' hu'.1 (not_lt.1 hle))
+          (not_le.2 (lt_of_lt_of_eq hu'' hu'.2.symm))
+    · filter_upwards [hgen] with u' hu' using ⟨hu'.1.1.le, hu'.1.2⟩
+  have hcomp : ψ ∘ (fun u' => archimedeanCopula ψ u' v) =ᶠ[𝓝[Icc 0 1] u]
+      fun u' => ψ u' + ψ v := by
+    filter_upwards [hgen] with u' hu' using hu'.2
+  exact hasDerivWithinAt_of_comp_eq hst hψc (hψu.add_const (ψ v)) hψc0 hcomp ⟨hu.1.le, hu.2⟩
+
+/-- **Partial derivatives of `archimedeanCopula ψ`.** Let `ψ : ℝ → ℝ` be continuous and strictly
+decreasing on `(0, 1]` with `ψ(1) = 0`, let `ψ(0) = lim_{t → 0⁺} ψ(t)`, finite or `+∞`, and write
+`C = archimedeanCopula ψ`. Let `u, v ∈ (0, 1]` satisfy `ψ(u) + ψ(v) < ψ(0)`, that is
+`ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`. Derivatives are taken within `[0, 1]`: one-sided at the
+point `1`, ordinary at points of `(0, 1)`. If `ψ` is differentiable within `[0, 1]` at `u` and at
+`C(u, v)`, with derivative `ψ'(C(u, v)) ≠ 0` there, then `u' ↦ C(u', v)` has derivative
+`ψ'(u) / ψ'(C(u, v))` at `u`, within `[0, 1]`; symmetrically, if `ψ` is differentiable within
+`[0, 1]` at `v` and at `C(u, v)`, with `ψ'(C(u, v)) ≠ 0`, then `v' ↦ C(u, v')` has derivative
+`ψ'(v) / ψ'(C(u, v))` at `v`, within `[0, 1]`. When `C` is a copula these are its conditional
+distribution functions `h_{C|T}(v | u) = ∂C/∂u (u, v)` and `h_{T|C}(u | v) = ∂C/∂v (u, v)`. No
+convexity of `ψ` is assumed.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 3, the formulas for `h_{T|C}` and `h_{C|T}` after equation (3.1),
-stated there for `0 < u, v < 1` where the derivatives and inverses exist; the differentiability
-of `C` and the explicit conditions are original to this formalization. -/
-theorem hasDerivAt_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
-    (hanti : StrictAntiOn ψ (Ioc 0 1)) (h1 : ψ 1 = 0) {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
-    (hv : v ∈ Ioo (0 : ℝ) 1) (hlt : ∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) :
-    (DifferentiableAt ℝ ψ u → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
-        deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
-        HasDerivAt (fun u' => archimedeanCopula ψ u' v)
-          (deriv ψ u / deriv ψ (archimedeanCopula ψ u v)) u) ∧
-      (DifferentiableAt ℝ ψ v → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
-        deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
-        HasDerivAt (fun v' => archimedeanCopula ψ u v')
-          (deriv ψ v / deriv ψ (archimedeanCopula ψ u v)) v) := by
-  refine ⟨fun hdu hdc hc0 => hasDerivAt_archimedeanCopula_left hcont hanti h1 hu
-    ⟨hv.1, hv.2.le⟩ hlt hdu.hasDerivAt hdc.hasDerivAt hc0, fun hdv hdc hc0 => ?_⟩
+Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 3, the
+formulas for `h_{T|C}` and `h_{C|T}` after equation (3.1), for a generator `ψ` and `0 < u, v < 1`
+where the derivatives and inverses exist; the edges `u = 1` and `v = 1`, the explicit conditions
+and the differentiability of `C` are original to this formalization. -/
+theorem hasDerivWithinAt_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
+    (hanti : StrictAntiOn ψ (Ioc 0 1)) (h1 : ψ 1 = 0) {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1)
+    (hv : v ∈ Ioc (0 : ℝ) 1) (hlt : ∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) :
+    (DifferentiableWithinAt ℝ ψ (Icc 0 1) u →
+        DifferentiableWithinAt ℝ ψ (Icc 0 1) (archimedeanCopula ψ u v) →
+        derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v) ≠ 0 →
+        HasDerivWithinAt (fun u' => archimedeanCopula ψ u' v)
+          (derivWithin ψ (Icc 0 1) u / derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v))
+          (Icc 0 1) u) ∧
+      (DifferentiableWithinAt ℝ ψ (Icc 0 1) v →
+        DifferentiableWithinAt ℝ ψ (Icc 0 1) (archimedeanCopula ψ u v) →
+        derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v) ≠ 0 →
+        HasDerivWithinAt (fun v' => archimedeanCopula ψ u v')
+          (derivWithin ψ (Icc 0 1) v / derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v))
+          (Icc 0 1) v) := by
+  refine ⟨fun hdu hdc hc0 => hasDerivWithinAt_archimedeanCopula_left hcont hanti h1 hu hv hlt
+    hdu.hasDerivWithinAt hdc.hasDerivWithinAt hc0, fun hdv hdc hc0 => ?_⟩
   have hlt' : ∃ w ∈ Ioc (0 : ℝ) 1, ψ v + ψ u < ψ w := by
     obtain ⟨w, hw, h⟩ := hlt
     exact ⟨w, hw, by linarith⟩
@@ -229,7 +239,7 @@ theorem hasDerivAt_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
   have hc : archimedeanCopula ψ u v = archimedeanCopula ψ v u := archimedeanCopula_comm ψ u v
   rw [hfun, hc]
   rw [hc] at hdc hc0
-  exact hasDerivAt_archimedeanCopula_left hcont hanti h1 hv ⟨hu.1, hu.2.le⟩ hlt'
-    hdv.hasDerivAt hdc.hasDerivAt hc0
+  exact hasDerivWithinAt_archimedeanCopula_left hcont hanti h1 hv hu hlt'
+    hdv.hasDerivWithinAt hdc.hasDerivWithinAt hc0
 
 end MathlibExt.Probability

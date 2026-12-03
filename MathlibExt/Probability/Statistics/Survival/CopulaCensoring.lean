@@ -44,8 +44,8 @@ distribution functions.
   and whose copula `min(u, v)` is not differentiable on the diagonal; under a joint density and a
   copula with continuous first partial derivatives on `(0, 1)²`, `P(T = C) = 0`, the conditional
   distribution function `condCDF μ t c = h_{C|T}(F_C(c) | F_T(t))` for `μ.fst`-almost every `t`,
-  `F_Y(y) = F_T(y) + F_C(y) - 𝒞(F_T(y), F_C(y))` and the two densities above; the conditional
-  distribution functions of an Archimedean copula; and the classical densities
+  `F_Y(y) = F_T(y) + F_C(y) - 𝒞(F_T(y), F_C(y))` and the two densities above; the partial
+  derivatives of `archimedeanCopula ψ` on `(0, 1]²`; and the classical densities
   `f_T(y) {1 - F_C(y)}` and `f_C(y) {1 - F_T(y)}` under independence.
 
 ## Implementation notes
@@ -65,8 +65,6 @@ is what the diagonal `c = t` needs. The case `Δ = 0` follows by exchanging `T` 
 -/
 
 @[expose] public section
-
-set_option autoImplicit false
 
 namespace MathlibExt.Probability.Statistics.CountingProcess.ContinuousTime
 
@@ -679,7 +677,7 @@ private theorem tie_example (μ₀ : Measure (ℝ × ℝ))
       μ₀ {p | p.1 = p.2} = 1 ∧ jointCensoredObsLaw μ₀ (univ ×ˢ {false}) = 0 ∧
       (∀ t c, μ₀.real (Iic t ×ˢ Iic c) = min (cdf μ₀.fst t) (cdf μ₀.snd c)) ∧
       IsCopula (fun u v : ℝ => min u v) ∧
-      ∀ u ∈ Ioo (0 : ℝ) 1, ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u ∧
+      ∀ u : ℝ, ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u ∧
         ¬ DifferentiableAt ℝ (fun p : ℝ × ℝ => min p.1 p.2) (u, u) := by
   have hm : Measurable fun x : ℝ => (x, x) := measurable_id.prodMk measurable_id
   set U := volume.restrict (Icc (0 : ℝ) 1)
@@ -687,7 +685,7 @@ private theorem tie_example (μ₀ : Measure (ℝ × ℝ))
   obtain ⟨hfst, hsnd⟩ := tie_margins
   rw [← hμ₀] at hfst hsnd
   refine ⟨hfst.trans uniform_eq_withDensity, hsnd.trans uniform_eq_withDensity, ?_, ?_, ?_,
-    isCopula_min, fun u _ => ⟨not_differentiableAt_min_left u, fun h => ?_⟩⟩
+    isCopula_min, fun u => ⟨not_differentiableAt_min_left u, fun h => ?_⟩⟩
   · rw [hμ₀, Measure.map_apply hm (measurableSet_eq_fun measurable_fst measurable_snd)]
     have : (fun x : ℝ => (x, x)) ⁻¹' {p : ℝ × ℝ | p.1 = p.2} = univ := by
       ext x
@@ -765,8 +763,8 @@ and observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCens
    agrees with `𝒞` on `[0, 1]²`.
 2. *Ties.* Let `μ₀` be the law of `(U, U)` for `U` uniform on `[0, 1]`. Both margins of `μ₀` have
    the density `1_{[0, 1]}`, yet `μ₀(T = C) = 1` and `P(Δ = 0) = 0` under `μ₀`; the copula of `μ₀`
-   is `min(u, v)`, a copula, and for every `u ∈ (0, 1)` neither `u' ↦ min(u', u)` is differentiable
-   at `u` nor `(u', v') ↦ min(u', v')` at `(u, u)`.
+   is `min(u, v)`, a copula, and for every real `u` neither `u' ↦ min(u', u)` is differentiable at
+   `u` nor `(u', v') ↦ min(u', v')` at `(u, u)`.
 3. *Joint density.* Suppose that `μ` is absolutely continuous with respect to Lebesgue measure on
    `ℝ²`, and let `𝒞` be a copula of `μ` as in 1 whose sections `u ↦ 𝒞(u, v)` and `v ↦ 𝒞(u, v)` are
    differentiable at every point of `(0, 1)²`, with partial derivatives
@@ -780,15 +778,17 @@ and observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCens
    `P(Y ∈ B, Δ = 0) = ∫_B {1 - h_{T|C}(F_T(y) | F_C(y))} f_C(y) dy` (integrals of `ofReal` of the
    integrands), with both integrands nonnegative almost everywhere: these are the densities
    `f_{Y,Δ}(y, 1)` and `f_{Y,Δ}(y, 0)` of the two sub-distributions of `Y`.
-4. *Archimedean copulas.* Let `ψ : ℝ → ℝ` be continuous and strictly decreasing on `(0, 1]` with
-   `ψ(1) = 0`, and let `𝒞_ψ(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` (`archimedeanCopula`). At `u, v ∈ (0, 1)`
-   with `ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`, one has
-   `𝒞_ψ(u, v) ∈ (0, 1]` and `ψ(𝒞_ψ(u, v)) = ψ(u) + ψ(v)`, so `𝒞_ψ(u, v) = ψ^{-1}(ψ(u) + ψ(v))`
-   for the inverse of `ψ` on `(0, 1]`; if `ψ` is differentiable at `u` and at `𝒞_ψ(u, v)` with
-   `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `u' ↦ 𝒞_ψ(u', v)` has derivative
-   `h_{C|T}(v | u) = ψ'(u) / ψ'(𝒞_ψ(u, v))` at `u`, and symmetrically, if `ψ` is differentiable at
-   `v` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `v' ↦ 𝒞_ψ(u, v')` has derivative
-   `h_{T|C}(u | v) = ψ'(v) / ψ'(𝒞_ψ(u, v))` at `v`.
+4. *The Archimedean construction.* Let `ψ : ℝ → ℝ` be continuous and strictly decreasing on
+   `(0, 1]` with `ψ(1) = 0`, let `ψ(0) = lim_{t → 0⁺} ψ(t)`, finite or `+∞`, and let
+   `𝒞_ψ(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` (`archimedeanCopula`; no convexity of `ψ` is assumed). At
+   `u, v ∈ (0, 1]` with `ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`,
+   one has `𝒞_ψ(u, v) ∈ (0, 1]` and `ψ(𝒞_ψ(u, v)) = ψ(u) + ψ(v)`, so
+   `𝒞_ψ(u, v) = ψ^{-1}(ψ(u) + ψ(v))` for the inverse of `ψ` on `(0, 1]`. Take derivatives within
+   `[0, 1]`, one-sided at the point `1` and ordinary at points of `(0, 1)`. If `ψ` is
+   differentiable at `u` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `u' ↦ 𝒞_ψ(u', v)` has
+   derivative `h_{C|T}(v | u) = ψ'(u) / ψ'(𝒞_ψ(u, v))` at `u`; symmetrically, if `ψ` is
+   differentiable at `v` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `v' ↦ 𝒞_ψ(u, v')` has
+   derivative `h_{T|C}(u | v) = ψ'(v) / ψ'(𝒞_ψ(u, v))` at `v`.
 5. *Independence.* If `μ = μ.fst ⊗ μ.snd`, then `P(T ≤ t, C ≤ c) = F_T(t) F_C(c)`, the copula
    `u v`, and for every Borel set `B`, `P(Y ∈ B, Δ = 1) = ∫_B f_T(y) {1 - F_C(y)} dy` and
    `P(Y ∈ B, Δ = 0) = ∫_B f_C(y) {1 - F_T(y)} dy`.
@@ -800,9 +800,10 @@ Biometrika 110 (2023), 721–738, <https://doi.org/10.1093/biomet/asac067>, chec
 open-access preprint arXiv:2104.06872: Section 2 (the existence and uniqueness of the copula
 for continuous margins, (2.2), the definitions of `h_{C|T}` and `h_{T|C}`, and (2.4) for
 `F_{C|T}`, `F_Y`, `f_{Y,Δ}(·, 1)` and `f_{Y,Δ}(·, 0)`), its Appendix (the derivation of (2.4)),
-and Section 3 (equation (3.1) and the formulas for `h_{T|C}` and `h_{C|T}` after it). The tie
-example of item 2, `P(T = C) = 0`, the exact hypotheses of items 3 and 4, and the independence
-reduction of item 5 are original to this formalization. -/
+and Section 3 (equation (3.1) and the formulas for `h_{T|C}` and `h_{C|T}` after it, for a
+generator `ψ` and `0 < u, v < 1`). The tie example of item 2, `P(T = C) = 0`, the exact hypotheses
+of items 3 and 4, the edges `u = 1` and `v = 1` of item 4 and the independence reduction of item 5
+are original to this formalization. -/
 theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) [IsProbabilityMeasure μ]
     {fT fC : ℝ → ℝ} (hfT0 : ∀ t, 0 ≤ fT t) (hfC0 : ∀ c, 0 ≤ fC c) (hfTm : Measurable fT)
     (hfCm : Measurable fC) (hfT : μ.fst = volume.withDensity fun t => ENNReal.ofReal (fT t))
@@ -819,7 +820,7 @@ theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) 
       μ₀ {p | p.1 = p.2} = 1 ∧ jointCensoredObsLaw μ₀ (univ ×ˢ {false}) = 0 ∧
       (∀ t c, μ₀.real (Iic t ×ˢ Iic c) = min (cdf μ₀.fst t) (cdf μ₀.snd c)) ∧
       IsCopula (fun u v : ℝ => min u v) ∧
-      ∀ u ∈ Ioo (0 : ℝ) 1, ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u ∧
+      ∀ u : ℝ, ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u ∧
         ¬ DifferentiableAt ℝ (fun p : ℝ × ℝ => min p.1 p.2) (u, u)) ∧
     (μ ≪ volume → ∀ 𝒞 : ℝ → ℝ → ℝ, IsCopula 𝒞 →
       (∀ t c, μ.real (Iic t ×ˢ Iic c) = 𝒞 (cdf μ.fst t) (cdf μ.snd c)) →
@@ -841,16 +842,20 @@ theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) 
         ∫⁻ y in B,
           ENNReal.ofReal ((1 - deriv (fun v => 𝒞 (cdf μ.fst y) v) (cdf μ.snd y)) * fC y))) ∧
     (∀ ψ : ℝ → ℝ, ContinuousOn ψ (Ioc 0 1) → StrictAntiOn ψ (Ioc 0 1) → ψ 1 = 0 →
-      ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, (∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) →
+      ∀ u ∈ Ioc (0 : ℝ) 1, ∀ v ∈ Ioc (0 : ℝ) 1, (∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) →
       archimedeanCopula ψ u v ∈ Ioc (0 : ℝ) 1 ∧ ψ (archimedeanCopula ψ u v) = ψ u + ψ v ∧
-      (DifferentiableAt ℝ ψ u → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
-        deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
-        HasDerivAt (fun u' => archimedeanCopula ψ u' v)
-          (deriv ψ u / deriv ψ (archimedeanCopula ψ u v)) u) ∧
-      (DifferentiableAt ℝ ψ v → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
-        deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
-        HasDerivAt (fun v' => archimedeanCopula ψ u v')
-          (deriv ψ v / deriv ψ (archimedeanCopula ψ u v)) v)) ∧
+      (DifferentiableWithinAt ℝ ψ (Icc 0 1) u →
+        DifferentiableWithinAt ℝ ψ (Icc 0 1) (archimedeanCopula ψ u v) →
+        derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v) ≠ 0 →
+        HasDerivWithinAt (fun u' => archimedeanCopula ψ u' v)
+          (derivWithin ψ (Icc 0 1) u / derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v))
+          (Icc 0 1) u) ∧
+      (DifferentiableWithinAt ℝ ψ (Icc 0 1) v →
+        DifferentiableWithinAt ℝ ψ (Icc 0 1) (archimedeanCopula ψ u v) →
+        derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v) ≠ 0 →
+        HasDerivWithinAt (fun v' => archimedeanCopula ψ u v')
+          (derivWithin ψ (Icc 0 1) v / derivWithin ψ (Icc 0 1) (archimedeanCopula ψ u v))
+          (Icc 0 1) v)) ∧
     (μ = μ.fst.prod μ.snd →
       (∀ t c, μ.real (Iic t ×ˢ Iic c) = cdf μ.fst t * cdf μ.snd c) ∧
       (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {true}) =
@@ -862,10 +867,9 @@ theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) 
   refine ⟨⟨hT, hC, exists_unique_isCopula_measureReal_Iic_prod μ hT hC⟩, tie_example,
     fun hμ 𝒞 h𝒞 hμ𝒞 hd₁ hd₂ hc₁ hc₂ =>
       observed_law hμ hfT0 hfC0 hfTm hfCm hfT hfC h𝒞 hμ𝒞 hd₁ hd₂ hc₁ hc₂,
-    fun ψ hcont hanti h1 u hu v hv hlt => ⟨(generator_archimedeanCopula hcont hanti h1
-      ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ hlt).1, (generator_archimedeanCopula hcont hanti h1
-      ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ hlt).2,
-      hasDerivAt_archimedeanCopula hcont hanti h1 hu hv hlt⟩,
+    fun ψ hcont hanti h1 u hu v hv hlt => ⟨(generator_archimedeanCopula hcont hanti h1 hu hv hlt).1,
+      (generator_archimedeanCopula hcont hanti h1 hu hv hlt).2,
+      hasDerivWithinAt_archimedeanCopula hcont hanti h1 hu hv hlt⟩,
     independence_reduction hfT0 hfC0 hfTm hfCm hfT hfC⟩
 
 end MathlibExt.Probability.Statistics.CountingProcess.ContinuousTime

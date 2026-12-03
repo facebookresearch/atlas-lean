@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Copula.Archimedean
+public import MathlibExt.Probability.Copula.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -19,12 +20,14 @@ open Set MathlibExt.Probability
 
 namespace MathlibExtTest.Probability.Copula.Archimedean
 
--- The Clayton generator with parameter `1` is continuous and strictly decreasing on `(0, 1]`.
+-- The Clayton generator with parameter `1` is continuous on `(0, 1]`.
 private theorem clayton_cont : ContinuousOn (fun t : ℝ => t⁻¹ - 1) (Ioc 0 1) :=
-  (continuousOn_inv₀.mono fun x (hx : x ∈ Ioc (0 : ℝ) 1) => ne_of_gt hx.1).sub continuousOn_const
+  (continuousOn_inv₀.mono fun x (hx : x ∈ Ioc (0 : ℝ) 1) => ne_of_gt hx.1).sub
+    continuousOn_const
 
-private theorem clayton_anti : StrictAntiOn (fun t : ℝ => t⁻¹ - 1) (Ioc 0 1) := fun _ ha _ hb hab =>
-  sub_lt_sub_right (inv_strictAntiOn ha.1 hb.1 hab) 1
+-- The Clayton generator with parameter `1` is strictly decreasing on `(0, 1]`.
+private theorem clayton_anti : StrictAntiOn (fun t : ℝ => t⁻¹ - 1) (Ioc 0 1) :=
+  fun _ ha _ hb hab => sub_lt_sub_right (inv_strictAntiOn ha.1 hb.1 hab) 1
 
 -- `ψ(u) + ψ(v) < ψ(0) = ∞` for the Clayton generator: a witness `w`.
 private theorem clayton_lt {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
@@ -35,11 +38,11 @@ private theorem clayton_lt {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
   linarith
 
 /-- **Clayton copula with parameter `1`.** For the generator `ψ(t) = t⁻¹ - 1` and
-`u, v ∈ (0, 1)`, the Archimedean copula is `C(u, v) = u v / (u + v - u v)`. -/
-example {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
+`u, v ∈ (0, 1]`, the Archimedean construction is `C(u, v) = u v / (u + v - u v)`. -/
+example {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) (hv : v ∈ Ioc (0 : ℝ) 1) :
     archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v = u * v / (u + v - u * v) := by
-  obtain ⟨hC, hψ⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num)
-    ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ (clayton_lt hu.1 hv.1)
+  obtain ⟨hC, hψ⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu hv
+    (clayton_lt hu.1 hv.1)
   set C := archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v
   have h : C⁻¹ = u⁻¹ + v⁻¹ - 1 := by linarith
   have hu0 : u ≠ 0 := hu.1.ne'
@@ -50,25 +53,70 @@ example {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
     ring
   rw [← inv_inv C, h2, inv_div]
 
-/-- **The Clayton conditional distribution function.** For `ψ(t) = t⁻¹ - 1` and `u, v ∈ (0, 1)`,
-`h_{C|T}(v | u) = ψ'(u) / ψ'(C(u, v)) = C(u, v)² / u²`, which is `v² / (u + v - u v)²`. -/
-example {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
-    HasDerivAt (fun u' => archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u' v)
-      (archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v ^ 2 / u ^ 2) u := by
-  obtain ⟨hC, -⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num)
-    ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ (clayton_lt hu.1 hv.1)
+-- The derivative of the Clayton generator, within `[0, 1]`.
+private theorem clayton_derivWithin {x : ℝ} (hx : x ∈ Ioc (0 : ℝ) 1) :
+    HasDerivWithinAt (fun t : ℝ => t⁻¹ - 1) (-(x ^ 2)⁻¹) (Icc 0 1) x ∧
+      derivWithin (fun t : ℝ => t⁻¹ - 1) (Icc 0 1) x = -(x ^ 2)⁻¹ := by
+  have h := ((hasDerivAt_inv hx.1.ne').sub_const 1).hasDerivWithinAt (s := Icc 0 1)
+  exact ⟨h, h.derivWithin (uniqueDiffOn_Icc zero_lt_one x ⟨hx.1.le, hx.2⟩)⟩
+
+/-- **The Clayton conditional distribution function.** For `ψ(t) = t⁻¹ - 1` and `u, v ∈ (0, 1]`,
+`h_{C|T}(v | u) = ψ'(u) / ψ'(C(u, v)) = C(u, v)² / u²`, as a derivative within `[0, 1]`, one-sided
+at `u = 1`. -/
+example {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) (hv : v ∈ Ioc (0 : ℝ) 1) :
+    HasDerivWithinAt (fun u' => archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u' v)
+      (archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v ^ 2 / u ^ 2) (Icc 0 1) u := by
+  obtain ⟨hC, -⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu hv
+    (clayton_lt hu.1 hv.1)
   set C := archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v
-  have hderiv : ∀ x : ℝ, x ≠ 0 → HasDerivAt (fun t : ℝ => t⁻¹ - 1) (-(x ^ 2)⁻¹) x := fun x hx =>
-    (hasDerivAt_inv hx).sub_const 1
-  have h := (hasDerivAt_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu hv
-    (clayton_lt hu.1 hv.1)).1 (hderiv u hu.1.ne').differentiableAt
-    (hderiv C hC.1.ne').differentiableAt (by rw [(hderiv C hC.1.ne').deriv]; simp [hC.1.ne'])
-  rw [(hderiv u hu.1.ne').deriv, (hderiv C hC.1.ne').deriv] at h
+  obtain ⟨hdu, hdu'⟩ := clayton_derivWithin hu
+  obtain ⟨hdC, hdC'⟩ := clayton_derivWithin hC
+  have h := (hasDerivWithinAt_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu hv
+    (clayton_lt hu.1 hv.1)).1 hdu.differentiableWithinAt hdC.differentiableWithinAt
+    (by rw [hdC']; simp [hC.1.ne'])
+  rw [hdu', hdC'] at h
   convert h using 1
   field_simp
 
+/-- **At an interior point the derivative is an ordinary one.** For `ψ(t) = t⁻¹ - 1` and
+`u, v ∈ (0, 1)`, `u' ↦ C(u', v)` has the ordinary derivative `C(u, v)² / u²` at `u`. -/
+example {u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
+    HasDerivAt (fun u' => archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u' v)
+      (archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u v ^ 2 / u ^ 2) u := by
+  have hu' : u ∈ Ioc (0 : ℝ) 1 := ⟨hu.1, hu.2.le⟩
+  have hv' : v ∈ Ioc (0 : ℝ) 1 := ⟨hv.1, hv.2.le⟩
+  obtain ⟨hC, -⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu' hv'
+    (clayton_lt hu.1 hv.1)
+  obtain ⟨hdu, hdu'⟩ := clayton_derivWithin hu'
+  obtain ⟨hdC, hdC'⟩ := clayton_derivWithin hC
+  have h := (hasDerivWithinAt_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu' hv'
+    (clayton_lt hu.1 hv.1)).1 hdu.differentiableWithinAt hdC.differentiableWithinAt
+    (by rw [hdC']; simp [hC.1.ne'])
+  rw [hdu', hdC'] at h
+  refine (h.hasDerivAt (Icc_mem_nhds hu.1 hu.2)).congr_deriv ?_
+  field_simp
+
+/-- **The edge `v = 1`.** For `ψ(t) = t⁻¹ - 1` and `u ∈ (0, 1]`, `C(u, 1) = u` and
+`h_{C|T}(1 | u) = 1`, as a derivative within `[0, 1]`. -/
+example {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) :
+    HasDerivWithinAt (fun u' => archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u' 1) 1 (Icc 0 1) u := by
+  have h1 : (1 : ℝ) ∈ Ioc (0 : ℝ) 1 := ⟨zero_lt_one, le_rfl⟩
+  obtain ⟨hC, hψ⟩ := generator_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu h1
+    (clayton_lt hu.1 zero_lt_one)
+  have hCu : archimedeanCopula (fun t : ℝ => t⁻¹ - 1) u 1 = u := by
+    refine clayton_anti.injOn hC hu ?_
+    rw [hψ]
+    norm_num
+  obtain ⟨hdu, hdu'⟩ := clayton_derivWithin hu
+  obtain ⟨hdC, hdC'⟩ := clayton_derivWithin hC
+  have h := (hasDerivWithinAt_archimedeanCopula clayton_cont clayton_anti (by norm_num) hu h1
+    (clayton_lt hu.1 zero_lt_one)).1 hdu.differentiableWithinAt hdC.differentiableWithinAt
+    (by rw [hdC']; simp [hC.1.ne'])
+  rw [hdu', hdC', hCu, div_self (by simp [hu.1.ne'])] at h
+  exact h
+
 /-- **The independence copula is Archimedean.** For the generator `ψ(t) = -log t` and
-`u, v ∈ (0, 1]`, the Archimedean copula is `u v`. -/
+`u, v ∈ (0, 1]`, the Archimedean construction is `u v`. -/
 example {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) (hv : v ∈ Ioc (0 : ℝ) 1) :
     archimedeanCopula (fun t : ℝ => -Real.log t) u v = u * v := by
   have hcont : ContinuousOn (fun t : ℝ => -Real.log t) (Ioc 0 1) :=
@@ -88,5 +136,24 @@ example {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) (hv : v ∈ Ioc (0 : ℝ) 1) :
   show -Real.log _ = -Real.log (u * v)
   rw [hψ, Real.log_mul hu.1.ne' hv.1.ne']
   ring
+
+/-- **Without convexity the construction need not be a copula.** For `ψ(t) = 1 - t²`, which is
+continuous and strictly decreasing on `(0, 1]` with `ψ(1) = 0` but not convex,
+`archimedeanCopula ψ` is not a copula: the rectangle `[4/5, 1]²` would get negative mass. -/
+example : ¬ IsCopula (archimedeanCopula fun t : ℝ => 1 - t ^ 2) := by
+  intro h
+  have hcont : ContinuousOn (fun t : ℝ => 1 - t ^ 2) (Ioc 0 1) :=
+    (continuous_const.sub (continuous_pow 2)).continuousOn
+  have hanti : StrictAntiOn (fun t : ℝ => 1 - t ^ 2) (Ioc 0 1) := fun a ha b hb hab => by
+    simp only
+    nlinarith [ha.1, hb.1]
+  obtain ⟨hC, hψ⟩ := generator_archimedeanCopula hcont hanti (by norm_num) (u := 4 / 5)
+    (v := 4 / 5) ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩
+    ⟨1 / 5, ⟨by norm_num, by norm_num⟩, by norm_num⟩
+  have h2 := h.two_increasing (u₁ := 4 / 5) (u₂ := 1) (v₁ := 4 / 5) (v₂ := 1) (by norm_num)
+    (by norm_num) le_rfl (by norm_num) (by norm_num) le_rfl
+  rw [h.one_left 1 ⟨zero_le_one, le_rfl⟩, h.one_left (4 / 5) ⟨by norm_num, by norm_num⟩,
+    h.one_right (4 / 5) ⟨by norm_num, by norm_num⟩] at h2
+  nlinarith [hC.1]
 
 end MathlibExtTest.Probability.Copula.Archimedean

@@ -11,9 +11,9 @@ module
 public import Mathlib.Probability.CDF
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Probability.CdfContinuityPoints
 import MathlibExt.Probability.DistributionalTransform
+import MathlibExt.Probability.Quantile
 
 /-!
 # Bivariate copulas and Sklar's theorem for continuous margins
@@ -34,10 +34,7 @@ has exactly one copula on `[0, 1]²`, the joint distribution function of `(F_T(T
 
 ## Main results
 
-* `IsCopula.mono_left`, `IsCopula.sub_le_left` (and the `right` versions): a copula is
-  nondecreasing and `1`-Lipschitz in each argument on the square.
-* `isCopula_mul`, `isCopula_min`: the independence copula `u v` and the comonotone copula
-  `min u v`.
+* `isCopula_mul`, `isCopula_min`: `u v` and `min u v` are copulas.
 * `map_cdf_eq_uniform`: for a probability measure on `ℝ` with a continuous distribution function
   `F`, `F` pushes it forward to the uniform law on `[0, 1]`.
 * `exists_unique_isCopula_measureReal_Iic_prod`: **Sklar's theorem for continuous margins**.
@@ -48,6 +45,9 @@ has exactly one copula on `[0, 1]²`, the joint distribution function of `(F_T(T
   (2023), <https://doi.org/10.1093/biomet/asac067>, Section 2 (definition of a copula and the
   existence and uniqueness of the copula of `(T, C)` for continuous margins, equation (2.2));
   checked against the open-access preprint arXiv:2104.06872.
+* L. Rüschendorf, *On the distributional transform, Sklar's theorem, and the empirical copula
+  process*, J. Statist. Plann. Inference 139 (2009), 3921–3927, Proposition 2.1, as cited in
+  `MathlibExt.Probability.DistributionalTransform`.
 -/
 
 @[expose] public section
@@ -63,8 +63,9 @@ grounded, `C 0 v = 0` and `C u 0 = 0`, has uniform margins, `C 1 v = v` and `C u
 `0 ≤ v₁ ≤ v₂ ≤ 1`. Only the values of `C` on `[0, 1]²` are constrained.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 2, for the notion of a copula; the grounded, 2-increasing
-formulation is original to this formalization. -/
+Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 2
+defines a copula as a bivariate distribution function on `[0, 1]²` with uniform margins; the
+conditions above are original to this formalization. -/
 structure IsCopula (C : ℝ → ℝ → ℝ) : Prop where
   zero_left : ∀ v ∈ Icc (0 : ℝ) 1, C 0 v = 0
   zero_right : ∀ u ∈ Icc (0 : ℝ) 1, C u 0 = 0
@@ -130,7 +131,10 @@ theorem le_right (h : IsCopula C) {u v : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (hv :
 
 end IsCopula
 
--- The independence copula `Π(u, v) = u v`.
+/-- **The product `u v` is a copula.** The function `(u, v) ↦ u v` satisfies `IsCopula`: it is
+grounded, has uniform margins and is 2-increasing on `[0, 1]²`.
+
+Source: original to this formalization. -/
 theorem isCopula_mul : IsCopula fun u v : ℝ => u * v where
   zero_left _ _ := zero_mul _
   zero_right _ _ := mul_zero _
@@ -139,7 +143,10 @@ theorem isCopula_mul : IsCopula fun u v : ℝ => u * v where
   two_increasing u₁ u₂ v₁ v₂ _ hu₁₂ _ _ hv₁₂ _ := by
     nlinarith [mul_nonneg (sub_nonneg.2 hu₁₂) (sub_nonneg.2 hv₁₂)]
 
--- The comonotone copula `M(u, v) = min u v`.
+/-- **The minimum `min u v` is a copula.** The function `(u, v) ↦ min u v` satisfies `IsCopula`:
+it is grounded, has uniform margins and is 2-increasing on `[0, 1]²`.
+
+Source: original to this formalization. -/
 theorem isCopula_min : IsCopula fun u v : ℝ => min u v where
   zero_left _ hv := min_eq_left hv.1
   zero_right _ hu := min_eq_right hu.1
@@ -173,7 +180,12 @@ private theorem distribTransform_eq_cdf (m : Measure ℝ) [IsProbabilityMeasure 
 function `F = cdf m` is continuous. Then `F` pushes `m` forward to the uniform law on `[0, 1]`
 (Lebesgue measure restricted to `[0, 1]`): if `X` has law `m`, then `F(X)` is uniform on `[0, 1]`.
 
-Source: original to this formalization, as the continuous case of `map_distribTransform_prod`. -/
+It extends `QuantileLink.cdf_pushforward_eq_volume_restrict_Icc`, which also assumes `F` strictly
+increasing, and is the case of a continuous `F` of `map_distribTransform_prod`.
+
+Source: the case of a continuous distribution function of L. Rüschendorf, *On the distributional
+transform, Sklar's theorem, and the empirical copula process*, J. Statist. Plann. Inference 139
+(2009), 3921–3927, Proposition 2.1, as cited in `hasLaw_distribTransform`. -/
 theorem map_cdf_eq_uniform (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m)) :
     m.map (fun x => cdf m x) = volume.restrict (Icc (0 : ℝ) 1) := by
   have h := map_distribTransform_prod m
@@ -208,13 +220,6 @@ private theorem measure_cdf_le_cdf_diff_Iic (m : Measure ℝ) [IsProbabilityMeas
   have hsub : Iic t ⊆ {x | cdf m x ≤ cdf m t} := fun x hx => monotone_cdf m hx
   rw [measure_sdiff hsub measurableSet_Iic.nullMeasurableSet (measure_ne_top m _),
     measure_cdf_le_eq m hm ⟨cdf_nonneg m t, cdf_le_one m t⟩, ofReal_cdf, tsub_self]
-
--- A continuous distribution function takes every value in `(0, 1)`.
-private theorem exists_cdf_eq (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m))
-    {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) : ∃ t, cdf m t = u := by
-  obtain ⟨a, ha⟩ := ((tendsto_cdf_atBot m).eventually (gt_mem_nhds hu.1)).exists
-  obtain ⟨b, hb⟩ := ((tendsto_cdf_atTop m).eventually (lt_mem_nhds hu.2)).exists
-  exact intermediate_value_univ a b hm ⟨ha.le, hb.le⟩
 
 /-! ### Sklar's theorem for continuous margins -/
 
@@ -303,8 +308,8 @@ joint law of a pair `(T, C)`, whose marginal distribution functions `F_T = cdf �
 copula `𝒞'` with the same property agrees with `𝒞` at every point of `[0, 1]²`.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 2, equation (2.2) and the sentence before it, where it is
-attributed to Sklar (1959). -/
+Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 2,
+equation (2.2) and the sentence before it, where it is attributed to Sklar (1959). -/
 theorem exists_unique_isCopula_measureReal_Iic_prod (μ : Measure (ℝ × ℝ)) [IsProbabilityMeasure μ]
     (hT : Continuous (cdf μ.fst)) (hC : Continuous (cdf μ.snd)) :
     ∃ 𝒞 : ℝ → ℝ → ℝ, IsCopula 𝒞 ∧ (∀ t c, μ.real (Iic t ×ˢ Iic c) = 𝒞 (cdf μ.fst t) (cdf μ.snd c)) ∧
@@ -322,8 +327,10 @@ theorem exists_unique_isCopula_measureReal_Iic_prod (μ : Measure (ℝ × ℝ)) 
   · rw [h'.zero_right u hu, h.zero_right u hu]
   rcases eq_or_lt_of_le hv.2 with rfl | hv1
   · rw [h'.one_right u hu, h.one_right u hu]
-  obtain ⟨t, rfl⟩ := exists_cdf_eq _ hT ⟨hu0, hu1⟩
-  obtain ⟨c, rfl⟩ := exists_cdf_eq _ hC ⟨hv0, hv1⟩
+  obtain ⟨t, rfl⟩ : ∃ t, cdf μ.fst t = u :=
+    ⟨cdfQuantile μ.fst u, cdf_cdfQuantile_eq_of_continuous μ.fst hT ⟨hu0, hu1⟩⟩
+  obtain ⟨c, rfl⟩ : ∃ c, cdf μ.snd c = v :=
+    ⟨cdfQuantile μ.snd v, cdf_cdfQuantile_eq_of_continuous μ.snd hC ⟨hv0, hv1⟩⟩
   rw [← hμ' t c, measureReal_Iic_prod_eq_copulaOf μ hT hC]
 
 end MathlibExt.Probability
