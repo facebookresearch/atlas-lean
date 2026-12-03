@@ -67,7 +67,7 @@ def prodSemiringEquiv (n : Type*) [Fintype n] [DecidableEq n] :
     MulEquiv.prodUnits
 
 @[simp]
-theorem prodEquiv_apply_fst (n : Type*) [Fintype n] [DecidableEq n]
+theorem prodSemiringEquiv_apply_fst (n : Type*) [Fintype n] [DecidableEq n]
     (A : GL n (R × S)) :
     (prodSemiringEquiv (R := R) (S := S) n A).1 =
       mapRingHom (RingHom.fst R S) A := by
@@ -75,7 +75,7 @@ theorem prodEquiv_apply_fst (n : Type*) [Fintype n] [DecidableEq n]
   rfl
 
 @[simp]
-theorem prodEquiv_apply_snd (n : Type*) [Fintype n] [DecidableEq n]
+theorem prodSemiringEquiv_apply_snd (n : Type*) [Fintype n] [DecidableEq n]
     (A : GL n (R × S)) :
     (prodSemiringEquiv (R := R) (S := S) n A).2 =
       mapRingHom (RingHom.snd R S) A := by
@@ -83,18 +83,33 @@ theorem prodEquiv_apply_snd (n : Type*) [Fintype n] [DecidableEq n]
   rfl
 
 @[simp]
-theorem coe_prodEquiv_symm_apply (n : Type*) [Fintype n] [DecidableEq n]
+theorem coe_prodSemiringEquiv_symm_apply (n : Type*) [Fintype n] [DecidableEq n]
     (A : GL n R × GL n S) (i j : n) :
     ((↑((prodSemiringEquiv (R := R) (S := S) n).symm A) : Matrix n n (R × S)) i j) =
       ((A.1 : Matrix n n R) i j, (A.2 : Matrix n n S) i j) :=
   rfl
 
 @[simp]
-theorem prodEquiv_mapRingHom (n : Type*) [Fintype n] [DecidableEq n]
+theorem prodSemiringEquiv_mapRingHom (n : Type*) [Fintype n] [DecidableEq n]
     (f : R →+* R') (g : S →+* S') (A : GL n (R × S)) :
     prodSemiringEquiv (R := R') (S := S') n (mapRingHom (f.prodMap g) A) =
       (mapRingHom f (prodSemiringEquiv (R := R) (S := S) n A).1,
         mapRingHom g (prodSemiringEquiv (R := R) (S := S) n A).2) := by
   apply Prod.ext <;> apply Units.ext <;> rfl
+
+
+section Commutative
+
+variable {R₀ : Type u} {S₀ : Type v} [CommRing R₀] [CommRing S₀]
+
+/-- For commutative rings, the product-semiring general linear group equivalence is
+Mathlib's product equivalence. Both use the two entrywise coefficient projections. -/
+theorem prodSemiringEquiv_eq_prodEquiv (n : Type*) [Fintype n] [DecidableEq n] :
+    prodSemiringEquiv (R := R₀) (S := S₀) n =
+      Matrix.GeneralLinearGroup.prodEquiv n R₀ S₀ := by
+  ext g
+  rfl
+
+end Commutative
 
 end Matrix.GeneralLinearGroup

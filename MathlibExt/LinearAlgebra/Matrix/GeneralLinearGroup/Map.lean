@@ -88,6 +88,14 @@ lemma coe_reindexMulEquiv (e : n ≃ m) (g : GL n A) :
     (↑(reindexMulEquiv e g) : Matrix m m A) = Matrix.reindex e e (↑g : Matrix n n A) :=
   rfl
 
+
+/-- Over a commutative ring, the semiring reindexing equivalence agrees with Mathlib's
+reindexing equivalence, including empty index types. -/
+theorem reindexMulEquiv_eq_reindex {A₀ : Type wI} [CommRing A₀] (e : n ≃ m) :
+    reindexMulEquiv (A := A₀) e = Matrix.GeneralLinearGroup.reindex A₀ e := by
+  ext g
+  rfl
+
 /-- **Coefficient maps commute with index reindexing.**
 
 Let R,S be semirings and n,m finite index types, with coefficient and index types allowed to

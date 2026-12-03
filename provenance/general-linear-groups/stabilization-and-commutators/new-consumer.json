@@ -5,14 +5,13 @@
     "kind": "newly authored importing consumer",
     "upstream_snapshot": null
   },
-  "source_sha256": "fba910769bd4e9a45080f3412d5812e9b63603c0f6b94192e402e0098559ffe7",
-  "source_bytes": 4498,
+  "source_sha256": "8d57c8c5346bf388ec95a87fb32f05f0d9e3d5d818bcafb422ca8024416b98f8",
+  "source_bytes": 4506,
   "source_lines": 114,
   "author_notice": "Author: @toskua",
   "project_imports": [
     "MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.Whitehead",
     "MathlibExt.Topology.Algebra.Group.Matrix.GeneralLinearGroup",
     "MathlibExt.Topology.Algebra.Group.Matrix.KernelPaddedCommutator"
-  ],
-  "validation": "uncompiled; target4.36/Mathlibfc4 CI pending"
+  ]
 }

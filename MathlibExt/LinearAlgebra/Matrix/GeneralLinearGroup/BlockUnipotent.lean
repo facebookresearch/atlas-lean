@@ -81,6 +81,17 @@ lemma coe_upperUnit (A : Matrix α β R) :
       fromBlocks (1 : Matrix α α R) A (0 : Matrix β α R) (1 : Matrix β β R) :=
   rfl
 
+/-- **Inverse of an upper rectangular block unipotent.**
+
+Let R be any ring and α,β finite index types. The inverse of
+[[I_α,A],[0,I_β]] is [[I_α,-A],[0,I_β]], including empty block indices.
+-/
+@[simp]
+theorem upperUnit_inv (A : Matrix α β R) :
+    (upperUnit A)⁻¹ = upperUnit (-A) := by
+  apply Units.ext
+  rfl
+
 @[simp]
 theorem upperUnit_zero : upperUnit (0 : Matrix α β R) = 1 := by
   apply Units.ext
@@ -181,6 +192,17 @@ def lowerUnit (A : Matrix β α R) : GL (α ⊕ β) R where
 lemma coe_lowerUnit (A : Matrix β α R) :
     (↑(lowerUnit A) : Matrix (α ⊕ β) (α ⊕ β) R) =
       fromBlocks (1 : Matrix α α R) (0 : Matrix α β R) A (1 : Matrix β β R) :=
+  rfl
+
+/-- **Inverse of a lower rectangular block unipotent.**
+
+Let R be any ring and α,β finite index types. The inverse of
+[[I_α,0],[A,I_β]] is [[I_α,0],[-A,I_β]], including empty block indices.
+-/
+@[simp]
+theorem lowerUnit_inv (A : Matrix β α R) :
+    (lowerUnit A)⁻¹ = lowerUnit (-A) := by
+  apply Units.ext
   rfl
 
 @[simp]
@@ -296,6 +318,36 @@ the same tag.
 noncomputable def blockAltProd
     (L : List (Matrix α β R ⊕ Matrix β α R)) : GL (α ⊕ β) R :=
   (L.map (Sum.elim upperUnit lowerUnit)).prod
+
+/-- **Ordered block products belong to the elementary subgroup.**
+
+Let R be any ring and α,β finite index types. Every finite list of upper
+α×β and lower β×α block unipotents, multiplied in list order, belongs to
+the elementary subgroup of GL(α⊕β,R). Empty lists and empty indices are included.
+-/
+theorem blockAltProd_mem_elementarySubgroup
+    (L : List (Matrix α β R ⊕ Matrix β α R)) :
+    blockAltProd L ∈
+      _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R := by
+  induction L with
+  | nil =>
+      change (1 : GL (α ⊕ β) R) ∈
+        _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R
+      exact Subgroup.one_mem _
+  | cons x L ih =>
+      cases x with
+      | inl A =>
+          have hprod : blockAltProd (Sum.inl A :: L) =
+              upperUnit A * blockAltProd L := by
+            simp [blockAltProd]
+          rw [hprod]
+          exact Subgroup.mul_mem _ (upperUnit_mem_elementarySubgroup A) ih
+      | inr C =>
+          have hprod : blockAltProd (Sum.inr C :: L) =
+              lowerUnit C * blockAltProd L := by
+            simp [blockAltProd]
+          rw [hprod]
+          exact Subgroup.mul_mem _ (lowerUnit_mem_elementarySubgroup C) ih
 
 @[simp]
 theorem blockAltProd_nil :
