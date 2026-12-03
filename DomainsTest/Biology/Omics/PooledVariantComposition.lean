@@ -173,7 +173,8 @@ example (w : Fin 2 → ℝ) (hw : w ∈ simplex 2)
       fin_cases i <;> norm_num [centre]
   obtain ⟨w₀, _, huniq⟩ := h.2.2.2.2.2.2.2.2.2.2.1 ⟨centre, hcentre⟩
     (h.2.2.2.2.2.2.2.2.2.2.2 hrank)
-  -- The swap of the variants maps maximizers to maximizers.
+  -- Here the likelihood is symmetric, so the swap of the two variants maps maximizers to
+  -- maximizers.
   have hswap : w ∘ Equiv.swap 0 1 ∈ simplex 2 ∧
       IsMaxOn (likelihood 1 oneEach oneEach) (simplex 2) (w ∘ Equiv.swap 0 1) := by
     have hw' : w ∘ Equiv.swap 0 1 ∈ simplex 2 := by
@@ -197,7 +198,7 @@ example (w : Fin 2 → ℝ) (hw : w ∈ simplex 2)
   funext j
   fin_cases j <;> simp [centre] <;> linarith
 
-/-! ### Concavity needs the effective domain -/
+/-! ### Concavity can fail outside the effective domain -/
 
 /-- A signature matrix with entries `0` and `1`. -/
 noncomputable def swapP : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
@@ -230,7 +231,7 @@ example : ¬ ConcaveOn ℝ (simplex 2) (logLikelihood swapP firstSite firstSite)
   have h2 : 0 < log (2 : ℝ) := Real.log_pos (by norm_num)
   linarith
 
-/-! ### Uniqueness needs a nonempty effective domain -/
+/-! ### Uniqueness can fail when the effective domain is empty -/
 
 /-- A signature matrix of full column rank whose first row is `(1, 1)`. -/
 noncomputable def degenerateP : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, 0]
@@ -248,8 +249,9 @@ example : ∀ u : Fin 2 → ℝ, degenerateP *ᵥ u = 0 → u = 0 := by
   funext j
   fin_cases j <;> simp <;> linarith
 
-/-- Every variant carries the alternate allele at the first site, so a reference read there has
-probability `0` whatever the composition: the effective domain is empty. -/
+/-- Under `degenerateP` every variant carries the alternate allele at the first site, so a
+reference read there has probability `0` whatever the composition; as `oneEach` has a reference
+read there, the effective domain is empty. -/
 lemma degenerate_effectiveDomain : effectiveDomain degenerateP oneEach oneEach = ∅ := by
   ext w
   simp only [mem_empty_iff_false, iff_false]
