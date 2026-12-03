@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.Recurrences.HoradamProductExchange
 public import MathlibExt.NumberTheory.Recurrences.LucasFibonacciTelescoping
 public import MathlibExt.NumberTheory.MelhamGibonacci
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingReciprocalSeries
+public import MathlibExt.NumberTheory.Recurrences.WeightedBinomialEvenStep
 
 /-!
 # Fibonacci identities via Fibonacci functions
@@ -68,30 +69,6 @@ Conventions.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Weighted binomial sums of Lucas and Fibonacci numbers with even step.** Let $F_m$ be the
-Fibonacci numbers extended to all integers $m$ ($F_0 = 0$, $F_1 = 1$, $F_{m+2} = F_{m+1} + F_m$)
-and $L_m = F_{m-1} + F_{m+1}$ the Lucas numbers. For every natural number $n$ and all integers
-$k$, $r$ with $k$ even,
-$$2 \sum_{j=0}^{n} j \binom{n}{j} L_{r+2kj} = 5 n L_k^{n-1} F_{r+nk} F_k + n L_k^n L_{r+nk}$$
-and
-$$2 \sum_{j=0}^{n} j \binom{n}{j} F_{r+2kj} = n L_k^{n-1} L_{r+nk} F_k + n L_k^n F_{r+nk}.$$
-
-For $n = 0$ the exponent $n - 1$ is read as $0$; the term carrying it has the factor $n = 0$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 2
-(`jis-2024-24.6.2-prop-2`). -/
-public theorem_wanted lucas_fib_weighted_binomial_sum_even_step
-    (L : ℤ → ℝ) (hL : ∀ m : ℤ, L m = Int.fib (m - 1) + Int.fib (m + 1))
-    (n : ℕ) (k r : ℤ) (hk : Even k) :
-    2 * ∑ j ∈ Finset.range (n + 1), (j : ℝ) * (n.choose j : ℝ) * L (r + 2 * k * j) =
-        5 * n * L k ^ (n - 1) * (Int.fib (r + n * k) : ℝ) * (Int.fib k : ℝ) +
-          n * L k ^ n * L (r + n * k) ∧
-      2 * ∑ j ∈ Finset.range (n + 1),
-          (j : ℝ) * (n.choose j : ℝ) * (Int.fib (r + 2 * k * j) : ℝ) =
-        n * L k ^ (n - 1) * L (r + n * k) * (Int.fib k : ℝ) +
-          n * L k ^ n * (Int.fib (r + n * k) : ℝ)
 
 
 /-- **Binomial sum with even powers of a Lucas number.** Let $F_m$ and $L_m$ denote the Fibonacci
@@ -234,22 +211,6 @@ public theorem_wanted gibonacci_gelin_cesaro_two_sequence
       4 * H (k + r) * G k ^ 3 -
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
-
-
-/-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
-with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$
-for every integer $j$, and let $V \colon \mathbb{Z} \to \mathbb{R}$ (the companion Lucas sequence)
-satisfy the same recurrence with $V_0 = 2$ and $V_1 = P$. Then for all integers $k$, $r$,
-$$V_r W_{k+1} - Q V_{r-1} W_k = W_{k+r+1} - Q W_{k+r-1}.$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 49
-(`jis-2024-24.6.2-prop-49`). -/
-public theorem_wanted horadam_companion_lucas_mul_identity
-    (V W : ℤ → ℝ) (P Q : ℝ) (hQ : Q ≠ 0)
-    (hV : ∀ j : ℤ, V (j + 2) = P * V (j + 1) - Q * V j) (hV0 : V 0 = 2) (hV1 : V 1 = P)
-    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j) (k r : ℤ) :
-    V r * W (k + 1) - Q * V (r - 1) * W k = W (k + r + 1) - Q * W (k + r - 1)
 
 /-- **Companion Binet formula for generalized Fibonacci sequences.** Let $p$ be a real number and
 let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for every integer $j$. Put

@@ -282,17 +282,6 @@ public theorem_wanted lucasAllAveragesIntegral_of_dvd_q (params : LucasSequenceP
     (hp : params.p ≡ 1 [ZMOD n] ∨ (Even n ∧ params.p ≡ -1 [ZMOD n])) :
     lucasAllAveragesIntegral params n ∧ lucasAllAveragesIntegral params (m * n)
 
-/-- Theorem 2.13: for nondegenerate `U(a, b)` with `d = gcd(a, b) > 1` and
-`gcd(n, d) > 1`, `A_U(n)` is not an integer for positive `n`.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.13
-(`integers-2024-A36-thm-2-13`). -/
-public theorem_wanted not_dvd_lucasU_sum_of_gcd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hd : 1 < Int.gcd params.p params.q) (n : ℕ)
-    (hn0 : 0 < n) (hn : 1 < Nat.gcd n (Int.gcd params.p params.q)) :
-    ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i
-
 /-- **Lucas sums and powers of two for even $P$ and odd $Q$.** Let $U$ be the Lucas sequence
 $U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $(P, Q)$ nondegenerate, $P$ even and
 $Q$ odd, and let $S$ be the set of positive integers $m$ coprime to $Q$ such that the period of
