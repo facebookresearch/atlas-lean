@@ -15,7 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 /-!
 # Oesterlé's bound for the remainder `J₁(U)`
 
-With the indented path `Δ` with apex `1` (`RectilinearRectangle.indentedPathIntegral`),
+With `η, η' > 0` and the indented path `Δ` with apex `1`
+(`RectilinearRectangle.indentedPathIntegral`),
 `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi` and
 `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`, Oesterlé's (3.2.2) is `|J₁(U)| ≤ c₃ sup_Δ |G(U, s)|`
 (`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le`).
@@ -32,21 +33,32 @@ open scoped Interval
 variable {α β α' β' : ℕ → ℂ}
 
 /-- The integrand `d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3}` of Oesterlé's §3, with `γ(s) = M^s Γ(s)²`,
-as a function on the plane. -/
+as a function on the plane. At `s = 1` the factor `((s - 1)^3)⁻¹` is `0`, so the integrand is `0`
+there. -/
 noncomputable def residueIntegrand (d M : ℝ) (Ψ' H : ℂ → ℂ) (s : ℂ) : ℂ :=
   (d : ℂ) ^ (s - 1) * ((M : ℂ) ^ s * Gamma s ^ 2) * Ψ' s * H s * ((s - 1) ^ 3)⁻¹
 
 /-- The points of the indented path `Δ` with apex `1`: the half-lines `{1 + it : |t| ≥ η'}` and
-the segments `[1 - η, 1] ± iη'` and `1 - η + i[-η', η']`. -/
+the segments `[1 - η, 1] ± iη'` and `1 - η + i[-η', η']`. This is the path of Oesterlé's §3.2 for
+`η, η' > 0`; for other values the sets are still defined, and a segment with reversed endpoints is
+empty. -/
 def indentedPath (η η' : ℝ) : Set ℂ :=
   {s | s.re = 1 ∧ η' ≤ |s.im|} ∪ (Icc (1 - η) 1 ×ℂ {-η', η'}) ∪ ({1 - η} ×ℂ Icc (-η') η')
 
-/-- Oesterlé's `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3} ds / 2πi`, for `H = G(U, ·)`. -/
+/-- `(2πi)⁻¹` times the integral of `d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3}` over the indented path
+(`RectilinearRectangle.indentedPathIntegral`). For `η, η' > 0` and `H = G(U, ·)` this is Oesterlé's
+`J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`. A half-line piece whose integrand is
+not integrable contributes `0`, by the convention of the Bochner integral. -/
 noncomputable def residueRemainder (d M : ℝ) (Ψ' H : ℂ → ℂ) (η η' : ℝ) : ℂ :=
   (2 * Real.pi * I)⁻¹ *
     RectilinearRectangle.indentedPathIntegral (residueIntegrand d M Ψ' H) 1 η η'
 
-/-- Oesterlé's `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`. -/
+/-- `(2π)⁻¹` times the sum of five integrals of `|γ(s) Ψ(s) (s - 1)^{-3}|`, with `γ(s) = M^s Γ(s)²`:
+over `t ≤ -η'` and `t ≥ η'` at `s = 1 + it`, over `x` from `1 - η` to `1` at `s = x ∓ iη'`, and
+over `y` from `-η'` to `η'` at `s = 1 - η + iy`. The three segment terms are interval integrals,
+signed by the order of their endpoints. For `η, η' > 0` every term is nonnegative and the sum is
+Oesterlé's `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`; otherwise it need not be. A half-line
+integral of a non-integrable function is `0`, by the convention of the Bochner integral. -/
 noncomputable def residueRemainderConst (M : ℝ) (Ψ' : ℂ → ℂ) (η η' : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ *
     ((∫ t in Iic (-η'), ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹)
@@ -79,14 +91,15 @@ private lemma norm_setIntegral_le_mul {u v : ℝ → ℂ} {S : Set ℝ} {B : ℝ
   exact MeasureTheory.norm_integral_le_of_norm_le (hv.mul_const B)
     ((ae_restrict_iff' hS).2 (ae_of_all _ hb))
 
-/-- **Oesterlé's bound for `J₁(U)`.** Let `d ≥ 1` and `M > 0`, let `α_p, β_p, α'_p, β'_p` satisfy
-Oesterlé's condition (C2) and `G(U, s) = ∏_{p<U} G_p(s)`, let `0 < η ≤ 1/4` and `η' > 0`, and let
-`Ψ` be holomorphic on a set `V` containing the half-plane `Re s ≥ 1` and the indented path `Δ`
-with apex `1`, with `γΨ` of rapid decay in the vertical strips of `Re s ≥ 1`
-(`γ(s) = M^s Γ(s)²`). Then `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π` is finite (the integrand
-is integrable on the two half-lines of `Δ` and continuous on its segments), and (3.2.2)
-`|J₁(U)| ≤ c₃ B` for every bound `B` of `|G(U, s)|` on `Δ`, where
-`J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`.
+/-- **Oesterlé's bound for `J₁(U)`.** Let `d ≥ 1` and `M > 0`, let `α_p, β_p, α'_p, β'_p` be complex
+numbers with `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` for every prime `p` (Oesterlé's condition (C2)),
+let `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` and, for a
+real number `U`, `G(U, s) = ∏_{p<U} G_p(s)`. Let `0 < η ≤ 1/4` and `η' > 0`, and let `Ψ` be complex
+differentiable on a set `V` containing the half-plane `Re s ≥ 1` and the indented path `Δ` with
+apex `1`, with `γΨ` of rapid decay in the vertical strips of `Re s ≥ 1` (`γ(s) = M^s Γ(s)²`). Then
+the integrand `|γ(s) Ψ(s) (s - 1)^{-3}|` of `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π` is
+integrable on the two half-lines of `Δ`, and (3.2.2) `|J₁(U)| ≤ c₃ B` holds for every bound `B` of
+`|G(U, s)|` on `Δ`, where `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (`c₃` and (3.2.2)). -/
