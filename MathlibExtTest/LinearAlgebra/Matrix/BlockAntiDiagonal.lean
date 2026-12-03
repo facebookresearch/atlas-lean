@@ -10,6 +10,7 @@ module
 
 import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMulComm
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -27,10 +28,10 @@ namespace MathlibExtTest.LinearAlgebra.Matrix.BlockAntiDiagonal
 
 /-! ### A star: one node joined to two -/
 
-/-- The `1 × 2` block `L = (1 1)`. -/
+-- The `1 × 2` block `L = (1 1)`.
 private def L : Matrix (Fin 1) (Fin 2) ℝ := !![1, 1]
 
-/-- The `2 × 1` block `M = (1 1)ᵀ`. -/
+-- The `2 × 1` block `M = (1 1)ᵀ`.
 private def M : Matrix (Fin 2) (Fin 1) ℝ := !![1; 1]
 
 private theorem L_nonneg : ∀ i j, 0 ≤ L i j := by
@@ -52,8 +53,8 @@ private theorem M_mul_L : M * L = !![1, 1; 1, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [L, M, Matrix.mul_apply]
 
-/-- **Non-vacuity witness.** The star `[[0, L], [M, 0]]` is irreducible: `L M = (2)` and
-`M L = [[1, 1], [1, 1]]` are positive, and no row of `L` or `M` vanishes. -/
+-- Non-vacuity witness: the star `[[0, L], [M, 0]]` is irreducible, since `L M = (2)` and
+-- `M L = [[1, 1], [1, 1]]` are positive and no row of `L` or `M` vanishes.
 private theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
   have hpos : ∀ {k : Type} [Fintype k] [DecidableEq k] {A : Matrix k k ℝ},
       (∀ i j, 0 < A i j) → A.IsIrreducible := fun hA =>
@@ -66,7 +67,7 @@ private theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
   · exact fun i => ⟨0, by fin_cases i; simp [L]⟩
   · exact fun j => ⟨0, by fin_cases j <;> simp [M]⟩
 
-/-- The spectral radius of `L M = (2)` is `2`. -/
+-- The spectral radius of `L M = (2)` is `2`.
 private theorem spectralRadius_L_mul_M : spectralRadius ℂ ((L * M).map (algebraMap ℝ ℂ)) = 2 := by
   rw [L_mul_M, spectralRadius, quasispectrum_eq_spectrum_union_zero, Matrix.spectrum_smul_one,
     Set.union_singleton, iSup_insert, iSup_singleton]
