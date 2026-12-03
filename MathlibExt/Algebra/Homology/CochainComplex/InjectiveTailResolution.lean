@@ -59,7 +59,7 @@ private lemma nonnegativePart_exact_succ (K : CochainComplex C ℤ)
   let e : (nonnegativePart K).homology (n + 1) ≅ K.homology (n + 1 : ℕ) :=
     K.restrictionHomologyIso ComplexShape.embeddingUpNat n (n + 1) (n + 2)
       (by simp) (by simp) (i' := (n : ℤ)) (j' := (n + 1 : ℕ)) (k' := (n + 2 : ℕ))
-      rfl rfl rfl (by simp) (by omega)
+      rfl rfl rfl (by simp) (by simp [add_assoc])
   exact (hK (n + 1 : ℕ) (by omega)).isZero_homology.of_iso e
 
 private lemma cycleAugmentation_quasiIso (K : CochainComplex C ℤ)
@@ -73,8 +73,16 @@ private lemma cycleAugmentation_quasiIso (K : CochainComplex C ℤ)
           ⟨ShortComplex.exact_of_f_is_kernel _ (K.cyclesIsKernel 0 1 (by simp)),
             inferInstance⟩
         exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-          (by simp only [cycleAugmentation_f_zero, Category.id_comp, Category.comp_id])
-          (by rfl)
+          (by
+            change 𝟙 (K.cycles 0) ≫ K.iCycles 0 =
+              (cycleAugmentation K).f 0 ≫ 𝟙 (K.X 0)
+            simpa only [Category.id_comp, Category.comp_id] using
+              (cycleAugmentation_f_zero K).symm)
+          (by
+            change 𝟙 (K.X 0) ≫ K.d 0 1 =
+              (nonnegativePart K).d 0 1 ≫ 𝟙 (K.X 1)
+            simpa only [Category.id_comp, Category.comp_id] using
+              (rfl : K.d 0 1 = (nonnegativePart K).d 0 1))
       all_goals first | rfl | exact (nonnegativePart K).shape 0 0 (by simp)
   | succ n =>
       rw [quasiIsoAt_iff_exactAt]
@@ -84,14 +92,15 @@ private lemma cycleAugmentation_quasiIso (K : CochainComplex C ℤ)
 /-- The nonnegative tail of an integer cochain complex of injectives, exact
 in every positive degree, resolves its actual degree-zero cycle object.
 Negative degrees are unrestricted. -/
-@[no_expose]
 def injectiveResolutionOfExactPositiveDegrees (K : CochainComplex C ℤ)
     [∀ i : ℤ, Injective (K.X i)]
     (hK : ∀ i : ℤ, 0 < i → K.ExactAt i) : InjectiveResolution (K.cycles 0) where
-  cocomplex := nonnegativePart K
+  cocomplex := K.restriction ComplexShape.embeddingUpNat
   injective n := inferInstanceAs (Injective (K.X (n : ℤ)))
-  ι := cycleAugmentation K
-  quasiIso := cycleAugmentation_quasiIso K hK
+  ι := (CochainComplex.fromSingle₀Equiv
+    (K.restriction ComplexShape.embeddingUpNat) (K.cycles 0)).symm
+      ⟨K.iCycles 0, K.iCycles_d 0 1⟩
+  quasiIso := by exact cycleAugmentation_quasiIso K hK
 
 /-- The resolution uses the original nonnegative restriction, rather than
 a newly chosen resolution. -/
@@ -108,6 +117,6 @@ lemma injectiveResolutionOfExactPositiveDegrees_ι_f_zero (K : CochainComplex C 
     [∀ i : ℤ, Injective (K.X i)]
     (hK : ∀ i : ℤ, 0 < i → K.ExactAt i) :
     (injectiveResolutionOfExactPositiveDegrees K hK).ι.f 0 = K.iCycles 0 :=
-  cycleAugmentation_f_zero K
+  CochainComplex.fromSingle₀Equiv_symm_apply_f_zero _ _
 
 end CochainComplex
