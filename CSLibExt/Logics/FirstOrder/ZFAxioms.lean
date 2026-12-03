@@ -44,25 +44,24 @@ namespace ZFAxiom
 
 -- Bound variables are levels: the innermost binder consumes the highest index.
 
-/-- **Extensionality.** Any two sets with the same members are equal. -/
+-- Extensionality. Any two sets with the same members are equal.
 def extensionality : Language.graph.Sentence :=
   ((((2 ∈ₒ 0).iff (2 ∈ₒ 1) : Language.graph.BoundedFormula Empty 3).all).imp
     (0 =ₒ 1)).all.all
 
-/-- **Pairing.** For every `x` and `y` there is a set whose members are exactly `x` and `y`. -/
+-- Pairing. For every `x` and `y` there is a set whose members are exactly `x` and `y`.
 def pairing : Language.graph.Sentence :=
   (((3 ∈ₒ 2).iff ((3 =ₒ 0) ⊔ (3 =ₒ 1)) : Language.graph.BoundedFormula Empty 4).all).ex.all.all
 
-/-- **Union.** For every `x` there is a set containing exactly the members of the members of
-`x`. -/
+/- Union. For every `x` there is a set containing exactly the members of the members of `x`. -/
 def union : Language.graph.Sentence :=
   (((2 ∈ₒ 1).iff (((2 ∈ₒ 3) ⊓ (3 ∈ₒ 0) : Language.graph.BoundedFormula Empty 4).ex)).all).ex.all
 
-/-- **Power Set.** For every `x` there is a set whose members are exactly the subsets of `x`. -/
+-- Power Set. For every `x` there is a set whose members are exactly the subsets of `x`.
 def powerSet : Language.graph.Sentence :=
   (((2 ∈ₒ 1).iff (((3 ∈ₒ 2).imp (3 ∈ₒ 0) : Language.graph.BoundedFormula Empty 4).all)).all).ex.all
 
-/-- **Infinity.** There is a set containing an empty set and, for each member `u`, a member
+/- Infinity. There is a set containing an empty set and, for each member `u`, a member
 whose members are exactly `u` and the members of `u`. -/
 def infinity : Language.graph.Sentence :=
   let hasEmpty : Language.graph.BoundedFormula Empty 1 :=
@@ -72,7 +71,7 @@ def infinity : Language.graph.Sentence :=
       Language.graph.BoundedFormula Empty 4).all).ex).all
   (hasEmpty ⊓ hasSuccessors).ex
 
-/-- **Foundation.** Every nonempty set `x` has a member with no members in common with `x`. -/
+-- Foundation. Every nonempty set `x` has a member with no members in common with `x`.
 def foundation : Language.graph.Sentence :=
   (((1 ∈ₒ 0) : Language.graph.BoundedFormula Empty 2).ex.imp
     ((1 ∈ₒ 0) ⊓ ((2 ∈ₒ 1).imp (2 ∈ₒ 0).not : Language.graph.BoundedFormula Empty 3).all).ex).all
@@ -85,15 +84,15 @@ private def placeVariables {k l n : ℕ} (φ : Language.graph.Formula (Fin k ⊕
     (slots : Fin l → Fin n) : Language.graph.BoundedFormula (Fin k) n :=
   BoundedFormula.relabel (Sum.elim Sum.inl (Sum.inr ∘ slots)) φ
 
-/-- **Separation.** For a formula `φ` with one distinguished variable `u` and `k` parameter
+/- Separation. For a formula `φ` with one distinguished variable `u` and `k` parameter
 slots, universally close the parameters over the sentence saying that for every `x` there is
- a set with exactly the members `u` of `x` satisfying `φ`. -/
+a set with exactly the members `u` of `x` satisfying `φ`. -/
 @[no_expose] def separation {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 1)) :
     Language.graph.Sentence :=
   let body := placeVariables φ ![(2 : Fin 3)]
   closeParameters (((2 ∈ₒ 1).iff ((2 ∈ₒ 0) ⊓ body)).all.ex.all)
 
-/-- **Replacement.** For a formula `φ` with distinguished variables `u, v` and `k` parameter
+/- Replacement. For a formula `φ` with distinguished variables `u, v` and `k` parameter
 slots, universally close the parameters over the implication: if each `u` has at most one
 `v` satisfying `φ`, then every `x` has a set containing exactly the `v` for which `φ` holds
 for some `u` in `x`. -/
