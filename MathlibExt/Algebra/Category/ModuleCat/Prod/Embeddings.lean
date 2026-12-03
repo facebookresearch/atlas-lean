@@ -21,8 +21,8 @@ Embedding functors `ModuleCat R ⥤ ModuleCat (R × S)` and
 `ModuleCat S ⥤ ModuleCat (R × S)` via restriction of scalars along
 `RingHom.fst` and `RingHom.snd`. An `R`-module is viewed as an
 `(R × S)`-module via the first (resp. second) projection.
-Includes additive instances and simp lemmas for objects, maps,
-scalar action, and pointwise evaluation.
+Includes additive instances, object and map formulas, scalar-action formulas,
+and pointwise evaluation.
 -/
 
 @[expose] public section
@@ -57,26 +57,26 @@ instance prodEmbeddingSnd_additive (R S : Type*) [Ring R] [Ring S] :
     (prodEmbeddingSnd.{v} R S).Additive :=
   inferInstance
 
-/-- Object formula for `prodEmbeddingFst`. -/
+/-- The first embedding restricts the module along `RingHom.fst R S`. -/
 @[simp]
 theorem prodEmbeddingFst_obj (R S : Type*) [Ring R] [Ring S] (M : ModuleCat.{v} R) :
     (prodEmbeddingFst R S).obj M = (restrictScalars (RingHom.fst R S)).obj M :=
   rfl
 
-/-- Object formula for `prodEmbeddingSnd`. -/
+/-- The second embedding restricts the module along `RingHom.snd R S`. -/
 @[simp]
 theorem prodEmbeddingSnd_obj (R S : Type*) [Ring R] [Ring S] (M : ModuleCat.{v} S) :
     (prodEmbeddingSnd R S).obj M = (restrictScalars (RingHom.snd R S)).obj M :=
   rfl
 
-/-- Morphism formula for `prodEmbeddingFst`. -/
+/-- The first embedding sends a morphism to its restriction along `RingHom.fst R S`. -/
 @[simp]
 theorem prodEmbeddingFst_map {R S : Type*} [Ring R] [Ring S] {M N : ModuleCat.{v} R}
     (f : M ⟶ N) :
     (prodEmbeddingFst R S).map f = (restrictScalars (RingHom.fst R S)).map f :=
   rfl
 
-/-- Morphism formula for `prodEmbeddingSnd`. -/
+/-- The second embedding sends a morphism to its restriction along `RingHom.snd R S`. -/
 @[simp]
 theorem prodEmbeddingSnd_map {R S : Type*} [Ring R] [Ring S] {M N : ModuleCat.{v} S}
     (f : M ⟶ N) :
@@ -95,14 +95,14 @@ theorem prodEmbeddingSnd_smul_def {R S : Type*} [Ring R] [Ring S]
     p • m = p.2 • (show M from m) :=
   rfl
 
-/-- Pointwise morphism formula for `prodEmbeddingFst`. -/
+/-- The first embedding leaves the underlying pointwise morphism unchanged. -/
 @[simp]
 theorem prodEmbeddingFst_map_apply {R S : Type*} [Ring R] [Ring S]
     {M N : ModuleCat.{v} R} (f : M ⟶ N) (x : M) :
     (prodEmbeddingFst R S).map f x = f x :=
   rfl
 
-/-- Pointwise morphism formula for `prodEmbeddingSnd`. -/
+/-- The second embedding leaves the underlying pointwise morphism unchanged. -/
 @[simp]
 theorem prodEmbeddingSnd_map_apply {R S : Type*} [Ring R] [Ring S]
     {M N : ModuleCat.{v} S} (f : M ⟶ N) (x : M) :
