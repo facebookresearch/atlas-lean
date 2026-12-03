@@ -8,7 +8,7 @@ over $\alpha$ has the *head* $a \in \alpha$, the finite *positive body* $\{b_1, 
 
 ## Remarks
 
-Hitzler (Definition 2.1) takes rules over an arbitrary set of atoms, as here; a finite program mentions only finitely many of them. A rule is *definite* if its negative body is empty, and a program is *definite* if all its rules are. Since a body is read as a conjunction, the order and repetition of its atoms carry no meaning, and the bodies are finite sets.
+Hitzler (Definition 2.1) defines a normal logic program as a finite set of universally quantified clauses $A \leftarrow A_1, \dots, A_n, \neg B_1, \dots, \neg B_m$; its ground instances are rules over the Herbrand base. A rule is *definite* if its negative body is empty, and a program is *definite* if all its rules are. Since a body is read as a conjunction, the order and repetition of its atoms carry no meaning, and the bodies are finite sets.
 
 A program with variables stands for the set of its ground instances over its Herbrand universe; the pages of this folder treat finite ground programs only.
 

@@ -4,8 +4,8 @@ A *Kripke structure* over a set $S$ of states and a set $AP$ of atomic propositi
 
 ## Remarks
 
-Biere, Cimatti, Clarke and Zhu (Section 2, Definition 1) take the tuple $M = (S, I, T, L)$ with $S$ finite. The structure is *finite* if $S$ is finite and *total* if every state has a successor: for each $s$ there is $t$ with $(s, t) \in T$. A *path* is a sequence $s_0, s_1, \dots$ with $(s_i, s_{i+1}) \in T$ for all $i$, and an *initialized* path is one with $s_0 \in I$. For symbolic algorithms one takes $S = \{0, 1\}^n$, so that $I$, $T$ and each proposition $p$ are given by propositional formulas $f_I(s)$, $f_T(s, t)$ and $f_p(s)$ over the state variables.
+Biere, Cimatti, Clarke and Zhu (Section 3, Definition 1) take the tuple $M = (S, I, T, L)$ with $S$ finite. The structure is *finite* if $S$ is finite and *total* if every state has a successor: for each $s$ there is $t$ with $(s, t) \in T$. A *path* is a sequence $s_0, s_1, \dots$ with $(s_i, s_{i+1}) \in T$ for all $i$, and an *initialized* path is one with $s_0 \in I$. For symbolic algorithms one takes $S = \{0, 1\}^n$, so that $I$, $T$ and each proposition $p$ are given by propositional formulas $f_I(s)$, $f_T(s, t)$ and $f_p(s)$ over the state variables.
 
 ## Sources
 
-- A. Biere, A. Cimatti, E. Clarke and Y. Zhu, "Symbolic model checking without BDDs", *TACAS 1999*, LNCS 1579, Springer, 1999, <https://fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf>, Section 2, Definition 1 and the Boolean encoding after it.
+- A. Biere, A. Cimatti, E. Clarke and Y. Zhu, "Symbolic model checking without BDDs", *TACAS 1999*, LNCS 1579, Springer, 1999, <https://fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf>, Section 3, Definition 1 and the Boolean encoding after it.

@@ -4,8 +4,8 @@ For $\omega$-complete partial orders $D$ and $E$, an *embedding–projection pai
 
 ## Remarks
 
-Abramsky and Jung take pointed $\omega$-complete partial orders and continuous maps, with $p \circ e = \mathrm{id}_D$ and $e \circ p \sqsubseteq \mathrm{id}_E$; no least element is needed for the definition. Embedding–projection pairs [compose](trans.md), and an embedding–projection pair $(e, p)$ from $D$ to $E$ lifts to one from $[D \to D]$ to $[E \to E]$, given by $f \mapsto e \circ f \circ p$ and $g \mapsto p \circ g \circ e$.
+Abramsky and Jung (Definition 3.1.15) take dcpos and continuous maps, which preserve suprema of all directed sets, with $p \circ e = \mathrm{id}_D$ and $e \circ p \sqsubseteq \mathrm{id}_E$; $\omega$-Scott-continuity asks only for suprema of $\omega$-chains. Embedding–projection pairs [compose](trans.md), and an embedding–projection pair $(e, p)$ from $D$ to $E$ lifts to one from $[D \to D]$ to $[E \to E]$, given by $f \mapsto e \circ f \circ p$ and $g \mapsto p \circ g \circ e$.
 
 ## Sources
 
-- S. Abramsky and A. Jung, "Domain theory", in *Handbook of Logic in Computer Science*, vol. 3, Oxford University Press, 1994
+- S. Abramsky and A. Jung, "Domain theory", in *Handbook of Logic in Computer Science*, vol. 3, Oxford University Press, 1994, Definition 3.1.15
