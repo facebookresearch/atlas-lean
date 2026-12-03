@@ -23,7 +23,8 @@ The arbitrary-functor and weak-sheafification checks prevent extra hypotheses. T
 compute both components of each comparison and the adjunction unit and counit, and retain
 independent parameter and hom universes. A two-object discrete site verifies that source
 reflection collapses one object's sections while retaining the other object's values, and
-computes a reflected nonidentity map and an adjunction transpose on those values.
+computes a reflected nonidentity map and an adjunction transpose on those values. The
+identity restriction there is cocontinuous but not continuous.
 -/
 
 open CategoryTheory
@@ -294,7 +295,7 @@ private def collapse : input.obj ⟶ output.obj :=
       · exact TypeCat.ofHom (fun _ ↦ PUnit.unit)
       · exact 𝟙 Bool))
 
-private def flip : input ⟶ input :=
+private def negation : input ⟶ input :=
   ⟨Functor.whiskerLeft (Discrete.opposite Bool).functor
     (Discrete.natTrans (fun _ ↦ TypeCat.ofHom Bool.not))⟩
 
@@ -311,13 +312,16 @@ private theorem coordinate_image (value : Bool) :
   congrArg (fun η ↦ η.app (op retainedPoint) value)
     (toSheafify_sheafifyLift sourceTopology collapse output.property)
 
+private theorem empty_covers_collapsedPoint :
+    (⊥ : Sieve collapsedPoint) ∈ sourceTopology collapsedPoint := by
+  have hgen := Coverage.Saturate.of collapsedPoint (⊥ : Presieve collapsedPoint)
+    (show (⊥ : Presieve collapsedPoint) ∈ emptyAtFalse collapsedPoint from ⟨rfl, rfl⟩)
+  simpa using Coverage.mem_toGrothendieck.mpr hgen
+
 -- Source sheafification genuinely collapses distinct sections at the empty covering family.
 example : image collapsedPoint false = image collapsedPoint true := by
-  have hcover : (⊥ : Sieve collapsedPoint) ∈ sourceTopology collapsedPoint := by
-    have hgen := Coverage.Saturate.of collapsedPoint (⊥ : Presieve collapsedPoint)
-      (show (⊥ : Presieve collapsedPoint) ∈ emptyAtFalse collapsedPoint from ⟨rfl, rfl⟩)
-    simpa using Coverage.mem_toGrothendieck.mpr hgen
-  apply (reflected.property.isSheafFor (⊥ : Sieve collapsedPoint) hcover).isSeparatedFor.ext
+  apply (reflected.property.isSheafFor (⊥ : Sieve collapsedPoint)
+    empty_covers_collapsedPoint).isSeparatedFor.ext
   intro Y f hf
   exact hf.elim
 
@@ -328,20 +332,30 @@ example : image retainedPoint false ≠ image retainedPoint true := by
   rw [coordinate_image, coordinate_image] at h
   cases h
 
--- The reflected nonidentity map flips the actual retained section.
+-- The reflected nonidentity map negates the actual retained section.
 example (value : Bool) :
     coordinate.hom.app (op retainedPoint)
-        ((left.map flip).hom.app (op retainedPoint) (image retainedPoint value)) = !value := by
+        ((left.map negation).hom.app (op retainedPoint) (image retainedPoint value)) = !value := by
   have h := congrArg (fun η ↦ η.app (op retainedPoint) value)
-    (toSheafify_naturality sourceTopology flip.hom)
+    (toSheafify_naturality sourceTopology negation.hom)
   change image retainedPoint (!value) =
-    (left.map flip).hom.app (op retainedPoint) (image retainedPoint value) at h
+    (left.map negation).hom.app (op retainedPoint) (image retainedPoint value) at h
   rw [← h]
   exact coordinate_image (!value)
 
 private instance : restriction.IsCocontinuous sourceTopology targetTopology where
   cover_lift {U} {S} hS := by
     simpa using (bot_le : targetTopology ≤ sourceTopology) U hS
+
+-- The restriction is cocontinuous but not continuous: restricting `input` leaves two
+-- amalgamations of the empty family at `false`, so `Functor.sheafAdjunctionCocontinuous`,
+-- which also needs continuity, does not apply on this site.
+example : ¬ restriction.IsContinuous sourceTopology targetTopology := by
+  intro hcontinuous
+  have hsheaf := restriction.op_comp_isSheaf_of_types sourceTopology targetTopology input
+  have h := (hsheaf (⊥ : Sieve collapsedPoint) empty_covers_collapsedPoint).isSeparatedFor.ext
+    (t₁ := (false : Bool)) (t₂ := true) (fun _ _ hf ↦ hf.elim)
+  exact Bool.false_ne_true h
 
 private instance (P : Siteᵒᵖ ⥤ Type 0) : restriction.op.HasPointwiseRightKanExtension P :=
   fun _ ↦ inferInstance
