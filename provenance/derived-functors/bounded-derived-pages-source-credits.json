@@ -29,7 +29,7 @@
     {
       "module": "MathlibExt.Algebra.Homology.SpectralSequence.InversePageProjection",
       "source_sha256": "b7cc943cccdcd9af95647b971e188e1188947b42ba580bc83717edcf4b291c81",
-      "published_sha256": "ff6739f7df0916560d7691386ad761911583df24b58a0f8f4d3faabdfca30f88",
+      "published_sha256": "d62235a3562571b9bb233b40716f0d6612476207bfeb7203e996c5881d512ab3",
       "original_notice": "Original authorship notice retained",
       "source_commit": null
     },
@@ -64,7 +64,7 @@
     {
       "module": "MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusSpectralSequence.E2",
       "source_sha256": "e48dd06019558d9aa58835b3871aa8a1e0d0332fd6ea9bd0bafeb0607c0606d6",
-      "published_sha256": "9379ae5a01ac682300b67986a713d269dd014d72de3723b24ff28c03a92854a2",
+      "published_sha256": "c848eaff9904fd7cfad82dc3b5012513251f63d0668ee4dadaf8bae14ea185d9",
       "original_notice": "Apache 2.0 release notice retained verbatim",
       "source_commit": null
     },

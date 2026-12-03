@@ -87,12 +87,13 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2IntervalIso_naturality
       (DerivedCategory.Plus.homologyFunctor D (p + q)).map
         (F.rightDerivedFunctorPlus.map
           ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).map f)) := by
+  have hq : (q : EInt) + 1 = ((q + 1 : ℤ) : EInt) := rfl
   simpa only [rightDerivedFunctorPlusSpectralSequencePageMap,
     rightDerivedFunctorPlusSpectralSequenceE2IntervalIso,
     Hom.spectralSequencePageMap, Hom.pageMap,
     rightDerivedFunctorPlusSpectralObject_H_obj,
     rightDerivedFunctorPlusSpectralObject_H_map,
-    Triangulated.TStructure.eTruncGE_obj_coe, Triangulated.TStructure.eTruncLT_obj_coe,
+    hq, Triangulated.TStructure.eTruncGE_obj_coe, Triangulated.TStructure.eTruncLT_obj_coe,
     Functor.comp_obj, Functor.comp_map] using
     Hom.pageMapComponent_spectralSequenceFirstPageXIso_hom
       (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f) coreE₂Cohomological

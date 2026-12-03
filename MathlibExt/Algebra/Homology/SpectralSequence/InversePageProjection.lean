@@ -49,6 +49,7 @@ theorem inversePageInfinityIsoAt_inv_π
     S.inversePageInfinityIsoAt_hom a ha i hin N hout
   change e.inv ≫ limit.π (S.inversePageTower a ha i hin) (op k) = _
   rw [← limit.w (S.inversePageTower a ha i hin) (homOfLE hk).op,
-    ← hN, Iso.inv_hom_id_assoc]
+    ← hN]
+  exact e.inv_hom_id_assoc ((S.inversePageTower a ha i hin).map (homOfLE hk).op)
 
 end CategoryTheory.SpectralSequence

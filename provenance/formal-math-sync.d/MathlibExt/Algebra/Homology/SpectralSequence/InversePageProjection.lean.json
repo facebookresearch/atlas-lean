@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/SpectralSequence/InversePageProjection.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "ff6739f7df0916560d7691386ad761911583df24b58a0f8f4d3faabdfca30f88",
-      "rationale": "ATLAS adds its copyright notice and computes the earlier projection directly from the actual stable-stage projection law and native limit.w, followed by inverse-hom cancellation; the original tower, all indices and the earned stabilization bounds are retained."
+      "published_sha256": "d62235a3562571b9bb233b40716f0d6612476207bfeb7203e996c5881d512ab3",
+      "rationale": "ATLAS adds its copyright notice and computes the actual earlier inverse-page projection from the earned stable-stage projection law, native limit.w and the typed inverse-hom isomorphism identity. All original tower, index and stabilization hypotheses are retained."
     }
   ]
 }

@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence/E2.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "9379ae5a01ac682300b67986a713d269dd014d72de3723b24ff28c03a92854a2",
-      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. Actual spectral-object interval object/map laws and finite truncation endpoint laws normalize the native page square; functor object composition and actual natural-isomorphism components normalize the typed ordinary-derived square."
+      "published_sha256": "c848eaff9904fd7cfad82dc3b5012513251f63d0668ee4dadaf8bae14ea185d9",
+      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. The literal finite successor cast equality exposes the actual truncation endpoint; native interval object/map laws and typed functor object/map and isomorphism-component laws identify both naturality squares."
     }
   ]
 }
