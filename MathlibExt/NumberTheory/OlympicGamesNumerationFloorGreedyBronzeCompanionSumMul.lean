@@ -10,21 +10,31 @@ module
 
 public import MathlibExt.NumberTheory.BronzeMetallicIdentities
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Order.Filter.AtTopBot.Tendsto
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Nat.GreedyDigits
 
 /-!
 # Floor of greedy bronze sums
 
 This module proves the floor identity for greedy sums of bronze numbers and their companion
-sequences multiplied by `(3 + Real.sqrt 13) / 2`.
+sequences multiplied by `(3 + Real.sqrt 13) / 2`. For every positive integer it also
+constructs the greedy expansion in those weights, satisfying the bounds and neighboring
+digit restrictions of Theorem 9 (1)–(5).
 
-Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
-Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 10 (1).
+## References
+
+* Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
+  Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, pp. 1–38,
+  Theorem 9 (1)–(5) (p. 21) and Theorem 10 (1).
+  <https://math.colgate.edu/~integers/yg3/yg3.pdf>
+* The greedy construction reuses `exists_nat_greedy_digits` from
+  `MathlibExt.Data.Nat.GreedyDigits`.
 -/
 
 namespace MetaMathlibExt
@@ -46,7 +56,7 @@ private theorem bronze_bounds (m : ℕ) :
     0 ≤ lucasU bronzeLucasParams (2 * m) ∧
       lucasU bronzeLucasParams (2 * m) < lucasU bronzeLucasParams (2 * m + 1) := by
   induction m with
-  | zero => norm_num [lucasU]
+  | zero => norm_num [lucasU_zero, lucasU_one]
   | succ m ih =>
     have h1 := lucasU_bronzeLucasParams_add_two (2 * m)
     have h2 := lucasU_bronzeLucasParams_add_two (2 * m + 1)
@@ -77,7 +87,14 @@ private theorem digit_bounds (b p s x y z : ℤ) (hb : 0 < b) (hp : 0 ≤ p)
   interval_cases y <;> interval_cases z <;> interval_cases x <;>
     norm_num at * <;> omega
 
-private theorem weights (R : ℕ → ℤ)
+/-- **Four successive bronze and companion weights.** Let $B$ be the bronze sequence
+($B_0 = 0$, $B_1 = 1$, $B_{j+2} = 3B_{j+1} + B_j$), and let $C_j = B_{j+1} - 2B_j$ and
+$D_j = B_{j+1} - B_j$ be the companion bronze numbers of the first and second type. Let `R` be
+the integer weight sequence given by $R_{3m+1} = B_{2m+1}$, $R_{3m+2} = C_{2m+2}$ and
+$R_{3m} = D_{2m}$ for all natural numbers $m$. For each such $m$, write $b = B_{2m+1}$ and
+$p = B_{2m}$. Then $R_{3m+1} = b$, $R_{3m+2} = 4b + p$, $R_{3m+3} = 7b + 2p$ and
+$R_{3m+4} = 10b + 3p$. -/
+theorem bronze_companion_weights (R : ℕ → ℤ)
     (hR : ∀ k, R k =
       if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
       else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
@@ -97,8 +114,9 @@ private theorem weights (R : ℕ → ℤ)
   have hm4 : (3 * m + 4) % 3 = 1 := by omega
   simp only [hR, hm1, hm2, hm3, hm4, h1, h2, h3, h4]
   norm_num
-  simp only [bronzeCompanionFirst, bronzeCompanionSecond]
   rw [show 2 * (m + 1) = 2 * m + 2 by omega,
+    show 2 * m + 2 = (2 * m + 1) + 1 by omega, bronzeCompanionFirst_succ,
+    bronzeCompanionSecond_succ,
     show 2 * m + 2 + 1 = (2 * m + 1) + 2 by omega]
   simp only [lucasU_bronzeLucasParams_add_two]
   refine ⟨?_, ?_, ?_⟩ <;> ring
@@ -232,16 +250,16 @@ private theorem positive_weights (R : ℕ → ℤ)
       else bronzeCompanionSecond (2 * (k / 3))) (k : ℕ) (hk : 1 ≤ k) : 0 < R k := by
   by_cases h1 : k % 3 = 1
   · have he : k = 3 * (k / 3) + 1 := by omega
-    rw [he, (weights R hR (k / 3)).1]
+    rw [he, (bronze_companion_weights R hR (k / 3)).1]
     have h := bronze_bounds (k / 3)
     omega
   by_cases h2 : k % 3 = 2
   · have he : k = 3 * (k / 3) + 2 := by omega
-    rw [he, (weights R hR (k / 3)).2.1]
+    rw [he, (bronze_companion_weights R hR (k / 3)).2.1]
     have h := bronze_bounds (k / 3)
     omega
   · have he : k = 3 * (k / 3 - 1) + 3 := by omega
-    rw [he, (weights R hR (k / 3 - 1)).2.2.1]
+    rw [he, (bronze_companion_weights R hR (k / 3 - 1)).2.2.1]
     have h := bronze_bounds (k / 3 - 1)
     omega
 private theorem nonnegative_errors (R R' : ℕ → ℤ)
@@ -291,10 +309,10 @@ private theorem grouped_bound (R R' : ℕ → ℤ)
   induction m with
   | zero =>
     simp only [Nat.mul_zero, greedySum, errorSum, zero_add, Ico_self, sum_empty, pow_zero]
-    norm_num [lucasU]
+    norm_num [lucasU_zero, lucasU_one]
   | succ m ih =>
     have hprev := ih (fun j hj hjm => ha j hj (by omega))
-    have hw := weights R hR m
+    have hw := bronze_companion_weights R hR m
     have ht := term_errors R R' hR hR' m
     dsimp only at hw
     let b := lucasU bronzeLucasParams (2 * m + 1)
@@ -350,6 +368,33 @@ private theorem grouped_bound (R R' : ℕ → ℤ)
     rw [show 2 * (m + 1) = 2 * m + 2 by omega, hrec, hS3] at hsmall
     exact hsmall
 
+private theorem weights_lt_succ (R : ℕ → ℤ)
+    (hR : ∀ k, R k =
+      if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
+      else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
+      else bronzeCompanionSecond (2 * (k / 3))) (k : ℕ) (hk : 1 ≤ k) :
+    R k < R (k + 1) := by
+  by_cases h1 : k % 3 = 1
+  · have he : k = 3 * (k / 3) + 1 := by omega
+    rw [he]
+    simp only [Nat.add_assoc, Nat.reduceAdd, (bronze_companion_weights R hR (k / 3)).1,
+      (bronze_companion_weights R hR (k / 3)).2.1]
+    have h := bronze_bounds (k / 3)
+    omega
+  by_cases h2 : k % 3 = 2
+  · have he : k = 3 * (k / 3) + 2 := by omega
+    rw [he]
+    simp only [Nat.add_assoc, Nat.reduceAdd, (bronze_companion_weights R hR (k / 3)).2.1,
+      (bronze_companion_weights R hR (k / 3)).2.2.1]
+    have h := bronze_bounds (k / 3)
+    omega
+  · have he : k = 3 * (k / 3 - 1) + 3 := by omega
+    rw [he]
+    simp only [Nat.add_assoc, Nat.reduceAdd, (bronze_companion_weights R hR (k / 3 - 1)).2.2.1,
+      (bronze_companion_weights R hR (k / 3 - 1)).2.2.2]
+    have h := bronze_bounds (k / 3 - 1)
+    omega
+
 private theorem monotone_weights (R : ℕ → ℤ)
     (hR : ∀ k, R k =
       if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
@@ -357,29 +402,13 @@ private theorem monotone_weights (R : ℕ → ℤ)
       else bronzeCompanionSecond (2 * (k / 3))) : Monotone R := by
   apply monotone_nat_of_le_succ
   intro k
-  by_cases hk : k = 0
-  · subst k
-    norm_num [hR, bronzeCompanionSecond, lucasU, bronzeLucasParams]
-  by_cases h1 : k % 3 = 1
-  · have he : k = 3 * (k / 3) + 1 := by omega
-    rw [he]
-    simp only [Nat.add_assoc, Nat.reduceAdd, (weights R hR (k / 3)).1,
-      (weights R hR (k / 3)).2.1]
-    have h := bronze_bounds (k / 3)
-    omega
-  by_cases h2 : k % 3 = 2
-  · have he : k = 3 * (k / 3) + 2 := by omega
-    rw [he]
-    simp only [Nat.add_assoc, Nat.reduceAdd, (weights R hR (k / 3)).2.1,
-      (weights R hR (k / 3)).2.2.1]
-    have h := bronze_bounds (k / 3)
-    omega
-  · have he : k = 3 * (k / 3 - 1) + 3 := by omega
-    rw [he]
-    simp only [Nat.add_assoc, Nat.reduceAdd, (weights R hR (k / 3 - 1)).2.2.1,
-      (weights R hR (k / 3 - 1)).2.2.2]
-    have h := bronze_bounds (k / 3 - 1)
-    omega
+  cases k with
+  | zero =>
+    have hd₀ : bronzeCompanionSecond 0 = 1 := by
+      simpa [show List.range 5 = [0, 1, 2, 3, 4] by decide] using
+        congrArg (fun l : List ℤ => l.head?) bronzeCompanion_values.2
+    norm_num [hR, hd₀, lucasU_one]
+  | succ k => exact (weights_lt_succ R hR (k + 1) (by omega)).le
 private theorem truncated_sum {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n j : ℕ) :
     (∑ k ∈ Ico 1 j, if k ≤ n then f k else 0) = ∑ k ∈ Ico 1 (min j (n + 1)), f k := by
   rw [← sum_filter]
@@ -465,6 +494,186 @@ public theorem floor_greedy_bronze_companion_sum_mul (R R' : ℕ → ℤ)
   rw [he] at hb
   dsimp only [alpha] at hb
   exact ⟨by linarith [hb.1], by linarith [hb.2]⟩
+
+private theorem companion_initial_weights (R : ℕ → ℤ)
+    (hR : ∀ k, R k =
+      if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
+      else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
+      else bronzeCompanionSecond (2 * (k / 3))) :
+    R 1 = 1 ∧ R 2 = 4 ∧ R 3 = 7 ∧ R 4 = 10 := by
+  simpa [lucasU_zero, lucasU_one] using bronze_companion_weights R hR 0
+
+private theorem exists_companion_greedy_digits (R : ℕ → ℤ)
+    (hR : ∀ k, R k =
+      if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
+      else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
+      else bronzeCompanionSecond (2 * (k / 3))) {t : ℕ} (ht : 0 < t) :
+    ∃ (n : ℕ) (a : ℕ → ℕ), 1 ≤ n ∧ R n ≤ t ∧ (t : ℤ) < R (n + 1) ∧
+      greedySum R a n = t ∧ a 0 = 0 ∧ (∀ k, n < k → a k = 0) ∧
+      ∀ m, greedySum R a m < R (m + 1) := by
+  let S (k : ℕ) := (R (k + 1)).toNat
+  have hS (k : ℕ) : (S k : ℤ) = R (k + 1) :=
+    Int.toNat_of_nonneg (positive_weights R hR (k + 1) (by omega)).le
+  have h₀ : S 0 = 1 := by simp [S, (companion_initial_weights R hR).1]
+  have hmono : StrictMono S := by
+    apply strictMono_nat_of_lt_succ
+    intro k
+    exact_mod_cast (by simpa only [hS] using weights_lt_succ R hR (k + 1) (by omega) :
+      (S k : ℤ) < (S (k + 1) : ℤ))
+  obtain ⟨j, -, hlo, hhi⟩ := hmono.tendsto_atTop.exists_le_lt_succ (show S 0 ≤ t by omega)
+  obtain ⟨digits, hdigits⟩ := exists_nat_greedy_digits S h₀ hmono (j + 1) t hhi
+  let a : ℕ → ℕ | 0 => 0 | k + 1 => digits k
+  have hsum (m : ℕ) : greedySum R a m = ↑(∑ k ∈ range m, digits k * S k) := by
+    induction m with
+    | zero => simp [greedySum]
+    | succ m ih =>
+      rw [prefix_succ, ih, sum_range_succ, Nat.cast_add, Nat.cast_mul, hS]
+  refine ⟨j + 1, a, by omega, ?_, ?_, ?_, rfl, ?_, ?_⟩
+  · rw [← hS]
+    exact_mod_cast hlo
+  · rw [← hS]
+    exact_mod_cast hhi
+  · rw [hsum, (hdigits (j + 1)).2 le_rfl]
+  · intro k hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    have hadd := (hdigits (m + 1)).2 hk.le
+    rw [sum_range_succ, (hdigits m).2 (by omega)] at hadd
+    have hm := hmono.monotone (Nat.zero_le m)
+    rw [h₀] at hm
+    simpa [a, show S m ≠ 0 by omega] using (show digits m * S m = 0 by omega)
+  · intro m
+    rw [hsum, ← hS]
+    exact_mod_cast (hdigits m).1
+
+/-- **Numeration by bronze and companion bronze numbers.** Let $B_n$ be the bronze numbers
+($B_0 = 0$, $B_1 = 1$, $B_{n+2} = 3B_{n+1} + B_n$, the Lucas sequence $U(3, -1)$), and let
+$C_n = B_{n+1} - 2B_n$ and $D_n = B_{n+1} - B_n$ be the companion bronze numbers of the first and
+second type. Let $R$ be the integer sequence with $R_{3m+1} = B_{2m+1}$, $R_{3m+2} = C_{2m+2}$
+and $R_{3m} = D_{2m}$ for all $m \ge 0$. Then for every positive integer $t$ there are a natural
+number $n \ge 1$ and natural numbers $a_0, a_1, a_2, \dots$ such that $R_n \le t < R_{n+1}$,
+$t = \sum_{k=1}^{n} a_k R_k$, $a_k = 0$ for every $k > n$, and: (3) $a_1 \le 3$, and
+$a_2 = a_3 = 0$ if $a_1 = 3$; (4) for every $k > 1$, $a_k \le 4$ if $k \equiv 1 \pmod 3$ and
+$a_k \le 1$ otherwise; (5) for every $k$ with $a_k = 4$, $a_{k-1} = a_{k+1} = 0$, $a_{k-3} < 4$
+and $a_{k+3} < 4$, where an index below $0$ is read as $0$.
+
+The paper's conditions (6) and (7) are omitted: no representation of $50$ satisfies (6)
+together with (2)–(5), and the greedy representation $410 = 3B_5 + D_4 + D_2$
+($327 + 76 + 7$; digits $a_7 = 3$, $a_6 = 1$, $a_3 = 1$) violates (7).
+
+Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
+Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 9 (1)–(5). -/
+theorem exists_bronze_companion_representation (R : ℕ → ℤ)
+    (hR : ∀ k, R k =
+      if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
+      else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
+      else bronzeCompanionSecond (2 * (k / 3)))
+    {t : ℕ} (ht : 0 < t) :
+    ∃ (n : ℕ) (a : ℕ → ℕ), 1 ≤ n ∧ R n ≤ t ∧ (t : ℤ) < R (n + 1) ∧
+      (t : ℤ) = ∑ k ∈ Icc 1 n, (a k : ℤ) * R k ∧ (∀ k, n < k → a k = 0) ∧
+      a 1 ≤ 3 ∧ (a 1 = 3 → a 2 = 0 ∧ a 3 = 0) ∧
+      (∀ k, 1 < k → (k % 3 = 1 → a k ≤ 4) ∧ (k % 3 ≠ 1 → a k ≤ 1)) ∧
+      ∀ k, a k = 4 → a (k - 1) = 0 ∧ a (k + 1) = 0 ∧ a (k - 3) < 4 ∧ a (k + 3) < 4 := by
+  obtain ⟨n, a, hn, hlo, hhi, hsum, ha₀, hz, hpref⟩ := exists_companion_greedy_digits R hR ht
+  have single (k m : ℕ) (hk : 1 ≤ k) (hkm : k ≤ m) :
+      (a k : ℤ) * R k ≤ greedySum R a m :=
+    single_le_sum (fun j hj => mul_nonneg (Int.natCast_nonneg _)
+      (positive_weights R hR j (mem_Ico.mp hj).1).le) (mem_Ico.mpr ⟨hk, by omega⟩)
+  have pair (k j : ℕ) (hk : 1 ≤ k) (hkj : k < j) :
+      (a k : ℤ) * R k + (a j : ℤ) * R j < R (j + 1) := by
+    obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
+    exact (add_le_add (single k i hk (by omega)) le_rfl).trans_lt
+      (by simpa only [prefix_succ] using hpref (i + 1))
+  have cap (k c : ℕ) (hk : 1 ≤ k) (hc : R (k + 1) ≤ (c : ℤ) * R k) : a k < c := by
+    have hlt := (single k k hk le_rfl).trans_lt ((hpref k).trans_le hc)
+    exact_mod_cast (lt_of_mul_lt_mul_right hlt (positive_weights R hR k hk).le)
+  have limits (m : ℕ) : a (3 * m + 1) ≤ 4 ∧ a (3 * m + 2) ≤ 1 ∧ a (3 * m + 3) ≤ 1 := by
+    obtain ⟨w₁, w₂, w₃, w₄⟩ := bronze_companion_weights R hR m
+    obtain ⟨hp, hpb⟩ := bronze_bounds m
+    have h₁ := cap (3 * m + 1) 5 (by omega) (by rw [Nat.add_assoc, w₁, w₂]; omega)
+    have h₂ := cap (3 * m + 2) 2 (by omega) (by rw [Nat.add_assoc, w₂, w₃]; omega)
+    have h₃ := cap (3 * m + 3) 2 (by omega) (by rw [Nat.add_assoc, w₃, w₄]; omega)
+    omega
+  have digit_limits (k : ℕ) (hk : 1 < k) :
+      (k % 3 = 1 → a k ≤ 4) ∧ (k % 3 ≠ 1 → a k ≤ 1) := by
+    constructor
+    · intro h
+      rw [show k = 3 * (k / 3) + 1 by omega]
+      exact (limits (k / 3)).1
+    · intro h
+      by_cases h₂ : k % 3 = 2
+      · rw [show k = 3 * (k / 3) + 2 by omega]
+        exact (limits (k / 3)).2.1
+      · rw [show k = 3 * (k / 3 - 1) + 3 by omega]
+        exact (limits (k / 3 - 1)).2.2
+  obtain ⟨w₁, w₂, w₃, w₄⟩ := companion_initial_weights R hR
+  have hbase : a 1 ≤ 3 := by
+    have hh := cap 1 4 (by omega) (by norm_num [w₁, w₂])
+    omega
+  have hbase_neighbors (h : a 1 = 3) : a 2 = 0 ∧ a 3 = 0 := by
+    have h₂ := pair 1 2 (by omega) (by omega)
+    have h₃ := pair 1 3 (by omega) (by omega)
+    norm_num [h, w₁, w₂, w₃, w₄] at h₂ h₃
+    omega
+  -- Four copies of the next block's bronze weight leave less than its preceding even B term.
+  have four_lower (m : ℕ) (h : a (3 * m + 4) = 4) :
+      a (3 * m + 3) = 0 ∧ a (3 * m + 1) < 4 := by
+    obtain ⟨u₁, _, u₃, _⟩ := bronze_companion_weights R hR m
+    have next := (bronze_companion_weights R hR (m + 1)).2.1
+    rw [show 3 * (m + 1) + 2 = 3 * m + 5 by omega,
+      ← (bronze_companion_weights R hR (m + 1)).1,
+      show 3 * (m + 1) + 1 = 3 * m + 4 by omega,
+      show 2 * (m + 1) = 2 * m + 2 by omega, lucasU_bronzeLucasParams_add_two] at next
+    have hs := hpref (3 * m + 4)
+    rw [show 3 * m + 4 = (3 * m + 3) + 1 by omega, prefix_succ] at hs
+    change greedySum R a (3 * m + 3) + (a (3 * m + 4) : ℤ) * R (3 * m + 4) <
+      R (3 * m + 5) at hs
+    rw [h, next] at hs
+    have low₁ := single (3 * m + 1) (3 * m + 3) (by omega) (by omega)
+    have low₃ := single (3 * m + 3) (3 * m + 3) (by omega) le_rfl
+    obtain ⟨hp, hpb⟩ := bronze_bounds m
+    have strict₁ : (a (3 * m + 1) : ℤ) * R (3 * m + 1) < 4 * R (3 * m + 1) := by
+      rw [u₁] at low₁ ⊢
+      omega
+    have strict₃ : (a (3 * m + 3) : ℤ) * R (3 * m + 3) < 1 * R (3 * m + 3) := by
+      rw [u₃] at low₃ ⊢
+      omega
+    have h₁ := lt_of_mul_lt_mul_right strict₁ (positive_weights R hR _ (by omega)).le
+    have h₃ := lt_of_mul_lt_mul_right strict₃ (positive_weights R hR _ (by omega)).le
+    omega
+  refine ⟨n, a, hn, hlo, hhi, ?_, hz, hbase, hbase_neighbors, digit_limits, ?_⟩
+  · simpa only [greedySum, Ico_add_one_right_eq_Icc] using hsum.symm
+  intro k h
+  have hk : 1 < k := by
+    by_contra! hk
+    interval_cases k <;> omega
+  have hmod : k % 3 = 1 := by
+    by_contra hh
+    have := (digit_limits k hk).2 hh
+    omega
+  obtain ⟨m, hm⟩ : ∃ m, k = 3 * m + 4 := ⟨k / 3 - 1, by omega⟩
+  obtain ⟨hprev, hprev3⟩ := four_lower m (by simpa only [hm] using h)
+  have hnext3 : a (k + 3) < 4 := by
+    by_contra! hge
+    have hfour : a (k + 3) = 4 := by
+      have := (digit_limits (k + 3) (by omega)).1 (by omega)
+      omega
+    have := (four_lower (k / 3) (by simpa only [show 3 * (k / 3) + 4 = k + 3 by omega]
+      using hfour)).2
+    rw [show 3 * (k / 3) + 1 = k by omega, h] at this
+    omega
+  have hnext : a (k + 1) = 0 := by
+    have hcap := (digit_limits (k + 1) (by omega)).2 (by omega)
+    by_contra hnz
+    have hone : a (k + 1) = 1 := by omega
+    have hp := pair k (k + 1) (by omega) (by omega)
+    have he : k = 3 * (k / 3) + 1 := by omega
+    rw [h, hone, he] at hp
+    obtain ⟨u₁, u₂, u₃, _⟩ := bronze_companion_weights R hR (k / 3)
+    rw [Nat.add_assoc, Nat.add_assoc, u₁, u₂, u₃] at hp
+    have hbp := (bronze_bounds (k / 3)).2
+    omega
+  exact ⟨by simpa only [hm, show 3 * m + 4 - 1 = 3 * m + 3 by omega] using hprev,
+    hnext, by simpa only [hm, show 3 * m + 4 - 3 = 3 * m + 1 by omega] using hprev3, hnext3⟩
 
 end
 
