@@ -52,7 +52,8 @@ private lemma alphaSix_identity {c a₂ S a₃ r c₃ k Pr L : ℝ} (hc : c ≠ 
 /-- **Oesterlé's (3.5.6).** Assume the hypotheses of the evaluation of `J(U)` by the residue
 theorem (`oesterleIntegral_partialEuler_eq`: `d ≥ 1`, `M > 0`, (C2), `Ψ'` the holomorphic
 extension of `Ψ = L(ψ, ·)` to an open set `W ⊇ {Re s ≥ 1}` with `γΨ'` of rapid decay, a simple
-zero `Ψ' = (s - 1) Ψ₁` at `1`, `σ > 3/2`, `0 < η ≤ 1/4`, `η' > 0`), with `c₁ = M Ψ₁(1)`,
+zero `Ψ' = (s - 1) Ψ₁` at `1`, `σ > 3/2`, `0 < η ≤ 1/4`, `η' > 0`, and the rectangle
+`[1 - η, σ] × [-η', η']` contained in `W`), with `c₁ = M Ψ₁(1)`,
 `c₂ = φ'(1)/φ(1)` for `φ(s) = M^s Γ(s)² Ψ₁(s)`, and `c₃` the constant of (3.2.2). Let `V ≥ e²`
 and let `P` be a finite set of primes such that the Euler factors at the primes `p < U` have
 Oesterlé's shape (`LocalShapeBelow`). If `α₆ ≥ 0` (`closingAlphaSix`), then
