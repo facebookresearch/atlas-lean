@@ -41,32 +41,37 @@ noncomputable def horizontalTotalFiltration :
     CategoryTheory.Filtration (K.total (ComplexShape.down ℕ)) ℕ where
   toMonoOver :=
     { obj := fun p => MonoOver.mk (K.partialTotalι p)
-      map := fun {p q} f => MonoOver.homMk (K.partialTotalMap (leOfHom f))
+      map := fun {_ _} f => MonoOver.homMk (K.partialTotalMap (leOfHom f))
         (K.partialTotalMap_comp_partialTotalι (leOfHom f))
       map_id := fun _ => Subsingleton.elim _ _
       map_comp := fun _ _ => Subsingleton.elim _ _ }
 
+omit [HasZeroObject C] in
 /-- The underlying stage diagram is exactly the canonical partial-total functor. -/
 @[simp]
 theorem horizontalTotalFiltration_diagram_eq :
     (horizontalTotalFiltration K).diagram = K.partialTotalFunctor := by
   rfl
 
+omit [HasZeroObject C] in
 /-- The degree-p subobject inclusion is the canonical partial-total inclusion. -/
 @[simp]
 theorem horizontalTotalFiltration_ι_app (p : ℕ) :
     (horizontalTotalFiltration K).ι.app p = K.partialTotalι p := rfl
 
+omit [HasZeroObject C] in
 /-- The packaged natural stage is the canonical partial total. -/
 @[simp]
 theorem horizontalTotalFiltration_diagram_obj (p : ℕ) :
     (horizontalTotalFiltration K).diagram.obj p = K.partialTotal p := rfl
 
+omit [HasZeroObject C] in
 /-- The subobject carrier of each packaged stage is the canonical partial total. -/
 @[simp]
 theorem horizontalTotalFiltration_toMonoOver_obj_left (p : ℕ) :
     ((horizontalTotalFiltration K).toMonoOver.obj p).obj.left = K.partialTotal p := rfl
 
+omit [HasZeroObject C] in
 /-- The packaged transition is the canonical inclusion between partial totals. -/
 theorem horizontalTotalFiltration_diagram_map {p q : ℕ} (h : p ≤ q) :
     (horizontalTotalFiltration K).diagram.map (homOfLE h) = K.partialTotalMap h := rfl
@@ -74,7 +79,7 @@ theorem horizontalTotalFiltration_diagram_map {p q : ℕ} (h : p ≤ q) :
 /-- Once n≤p, evaluation of the packaged stage inclusion is an isomorphism in degree n. -/
 noncomputable def horizontalTotalFiltrationEvalIsoOfLE (p n : ℕ) (h : n ≤ p) :
     ((horizontalTotalFiltration K).obj p).X n ≅ (K.total (ComplexShape.down ℕ)).X n :=
-  horizontalFilteredTotalIsoOfLE K p n h
+  partialTotalXIsoOfLE K p n h
 
 @[simp]
 theorem horizontalTotalFiltrationEvalIsoOfLE_hom (p n : ℕ) (h : n ≤ p) :

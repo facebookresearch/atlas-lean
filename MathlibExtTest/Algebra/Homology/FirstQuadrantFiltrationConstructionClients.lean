@@ -38,18 +38,18 @@ example : (horizontalCompleteTotalFiltration K).diagram.obj (⊥ : EInt) =
 example : (horizontalCompleteTotalFiltration K).diagram.obj ((-1 : ℤ) : EInt) =
     (0 : ChainComplex C ℕ) := by
   change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor (-1) = 0
-  rw [CategoryTheory.Functor.nonnegativeIntObj, if_neg (by decide)]
+  rw [CategoryTheory.Functor.nonnegativeIntObj, ite_eq_right (by decide)]
 
 example (a : ℤ) (ha : 0 ≤ a) :
     (horizontalCompleteTotalFiltration K).diagram.obj (a : EInt) = K.partialTotal a.toNat := by
   change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor a = _
-  rw [CategoryTheory.Functor.nonnegativeIntObj, if_pos ha]
+  rw [CategoryTheory.Functor.nonnegativeIntObj, ite_eq_left ha]
   exact K.partialTotalFunctor_obj a.toNat
 
 example : (horizontalCompleteTotalFiltration K).ι.app (⊤ : EInt) =
     𝟙 (K.total (ComplexShape.down ℕ)) := by
   rw [horizontalCompleteTotalFiltration_ι_app]
-  unfold horizontalCompleteFilteredTotalToTotal
+  unfold partialTotalEIntFiltrationι
   have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
     Subsingleton.elim _ _
   rw [hid, CategoryTheory.Functor.map_id, Category.id_comp]
@@ -59,6 +59,6 @@ example {i j : EInt} (h : i ≤ j) :
     (horizontalCompleteTotalFiltration K).diagram.map (homOfLE h) ≫
         (horizontalCompleteTotalFiltration K).ι.app j =
       (horizontalCompleteTotalFiltration K).ι.app i :=
-  horizontalCompleteFilteredTotalMap_toTotal K h
+  partialTotalEIntFiltration_map_comp_ι K h
 
 end
