@@ -133,12 +133,12 @@ private theorem augmentedValue_eq (n : ℤ) : augmentedValue n = (n : ZMod 2) :=
     simpa only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using
       ConcreteCategory.congr_hom
         (integerResolution.isoLeftDerivedObj (𝟭 C) 0).inv_hom_id (integerClass n)
-  exact (congrArg (fun x => quotientDecoder
+  refine (congrArg (fun x => quotientDecoder
     (HomologicalComplex.homologyMap ((ChainComplex.single₀ C).map quotient) 0 x)) hi).trans ?_
-  have hn := ConcreteCategory.congr_hom
-    (HomologicalComplex.singleObjHomologySelfIso_hom_naturality
-      (ComplexShape.down ℕ) 0 quotient) (integerClass n)
-  exact hn.trans ((congrArg quotient (integerClass_decode n)).trans (by simp [quotient]))
+  · have hn := ConcreteCategory.congr_hom
+      (HomologicalComplex.singleObjHomologySelfIso_hom_naturality
+        (ComplexShape.down ℕ) 0 quotient) (integerClass n)
+    exact hn.trans ((congrArg quotient (integerClass_decode n)).trans (by simp [quotient]))
 
 /-- The chosen augmented target has a genuinely nonprojective degree-zero term. -/
 example : ¬ Projective quotientObject := by
@@ -152,11 +152,12 @@ example : ¬ Projective quotientObject := by
     have hm := a.hom.map_smul (2 : ℤ) (1 : ZMod 2)
     have hz : (2 : ℤ) • (1 : ZMod 2) = 0 := by
       rw [zsmul_eq_mul]
-      exact mul_eq_zero.mpr (Or.inl (show (2 : ZMod 2) = 0 from ZMod.natCast_self 2))
+      rw [Int.cast_two, show (2 : ZMod 2) = 0 from ZMod.natCast_self 2, zero_mul]
     rw [hz, map_zero] at hm
     simpa only [smul_eq_mul] using hm.symm
-  have hz : a (1 : ZMod 2) = 0 :=
-    (mul_eq_zero.mp htwo).resolve_left (by norm_num : (2 : ℤ) ≠ 0)
+  have hz : a (1 : ZMod 2) = 0 := by
+    have htwoInt : (2 : ℤ) * (a.hom (1 : ZMod 2) : ℤ) = 0 := htwo
+    exact (mul_eq_zero.mp htwoInt).resolve_left (by norm_num : (2 : ℤ) ≠ 0)
   have hbad : (1 : ZMod 2) = 0 := by
     exact ha.symm.trans ((congrArg quotient hz).trans quotient.hom.map_zero)
   exact one_ne_zero hbad
@@ -167,7 +168,9 @@ example : (chosenComparison.f 0) (1 : ℤ) = (1 : ZMod 2) := by
   have hq : quotient.hom (1 : ℤ) = (1 : ZMod 2) := by
     change (1 : ZMod 2) = 1
     rfl
-  simpa only [ChainComplex.single₀_map_f_zero] using hq
+  dsimp only [ChainComplex.single₀, HomologicalComplex.single]
+  simpa only [dif_pos rfl, ite_eq_left rfl, eqToHom_refl,
+    Category.id_comp, Category.comp_id] using hq
 
 /-- The canonical derived comparison has the independently computed quotient coordinate `1`. -/
 example : augmentedValue 1 = 1 := by
@@ -241,7 +244,10 @@ private def initialCycle (n : ℤ) : (initialComplex.sc 0).g.hom.ker :=
     change (initialComplex.sc 0).g.hom n = 0
     have hi : initialData.i = 𝟙 _ := rfl
     rw [hi, Category.id_comp] at hg
-    simpa only [AddCommGrpCat.hom_zero, AddMonoidHom.zero_apply] using hg⟩
+    have hz : (0 : (initialComplex.sc 0).X₂ ⟶ (initialComplex.sc 0).X₃) n = 0 := by
+      change (0 : (initialComplex.sc 0).X₂ →+ (initialComplex.sc 0).X₃) n = 0
+      exact AddMonoidHom.zero_apply n
+    exact hg.trans hz⟩
 
 private def initialClass (n : ℤ) : initialComplex.homology 0 :=
   (initialComplex.sc 0).homologyπ ((initialComplex.sc 0).abCyclesIso.inv (initialCycle n))
@@ -252,7 +258,7 @@ private theorem initialClass_decode (n : ℤ) :
   have hi := ConcreteCategory.congr_hom initialData.cyclesIso_hom_comp_i c
   have hval : initialData.cyclesIso.hom c = n := by
     have hv := (initialComplex.sc 0).abCyclesIso_inv_apply_iCycles (initialCycle n)
-    simpa [initialData, c] using hi.trans hv
+    exact (hi.trans hv).trans (show (initialCycle n).val = n from rfl)
   have hπ := ConcreteCategory.congr_hom initialData.homologyπ_comp_homologyIso_hom c
   exact hπ.trans ((congrArg initialData.π hval).trans (by rfl))
 

@@ -52,7 +52,8 @@ private lemma quotient_apply (z : ℤ) : quotient.hom z = (z : ZMod 3) := by
   simp
 
 private lemma three_quotient : three ≫ quotient = 0 := by
-  ext z
+  apply ModuleCat.hom_ext
+  refine LinearMap.ext (fun z : ℤ => ?_)
   change quotient.hom (three.hom z) = 0
   rw [three_apply, quotient_apply]
   simp
@@ -104,7 +105,7 @@ private instance : Projective Z := inferInstance
 
 private lemma tensor_three_zero : F.map three = 0 := by
   apply ModuleCat.hom_ext
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro a z
   change a ⊗ₜ[ℤ] ((3 : ℤ) • z) = 0
   rw [TensorProduct.tmul_smul]
@@ -116,23 +117,35 @@ private lemma tensor_three_zero : F.map three = 0 := by
 private abbrev P₁ : ProjectiveResolution Z := ProjectiveResolution.self Z
 private abbrev P₃ : ProjectiveResolution N := projectiveResolution N
 
+private abbrev augmentation₁ : P₁.complex.X 0 ⟶ Z := P₁.π.f 0
+private abbrev augmentation₃ : P₃.complex.X 0 ⟶ N := P₃.π.f 0
+
+private instance : Epi augmentation₃ :=
+  epi_of_isColimit_cofork P₃.isColimitCokernelCofork
+
+private lemma resolution_exact₃ :
+    (ShortComplex.mk (P₃.complex.d 1 0) augmentation₃
+      (show P₃.complex.d 1 0 ≫ augmentation₃ = 0 from
+        P₃.complex_d_comp_π_f_zero)).Exact := P₃.exact₀
+
 -- The lift and its triple are chosen from the actual projective/exact data.
 -- No inverse of a derived comparison or of the tested boundary supplies them.
-private abbrev a₀ : Z ⟶ P₃.complex.X 0 := Projective.factorThru quotient (P₃.π.f 0)
-private lemma a₀_augmentation : a₀ ≫ P₃.π.f 0 = quotient :=
-  Projective.factorThru_comp quotient (P₃.π.f 0)
+private abbrev a₀ : Z ⟶ P₃.complex.X 0 := Projective.factorThru quotient augmentation₃
+private lemma a₀_augmentation : a₀ ≫ augmentation₃ = quotient :=
+  Projective.factorThru_comp quotient augmentation₃
 
-private lemma triple_lift_cycle : (three ≫ a₀) ≫ P₃.π.f 0 = 0 := by
+private lemma triple_lift_cycle : (three ≫ a₀) ≫ augmentation₃ = 0 := by
   rw [Category.assoc, a₀_augmentation, three_quotient]
 
 private abbrev a₁ : Z ⟶ P₃.complex.X 1 :=
-  P₃.exact₀.liftFromProjective (three ≫ a₀) triple_lift_cycle
+  resolution_exact₃.liftFromProjective (three ≫ a₀) triple_lift_cycle
 
 private lemma a₁_d : a₁ ≫ P₃.complex.d 1 0 = three ≫ a₀ :=
-  P₃.exact₀.liftFromProjective_comp _ _
+  resolution_exact₃.liftFromProjective_comp _ _
 
 private abbrev H := ProjectiveResolution.horseshoe sequence_shortExact P₁ P₃
 private abbrev hH : H.Spec := ProjectiveResolution.horseshoe_spec sequence_shortExact P₁ P₃
+private abbrev augmentation₂ : H.middle.complex.X 0 ⟶ Z := H.middle.π.f 0
 private abbrev K₁ := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P₁.complex
 private abbrev K₃ := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P₃.complex
 private abbrev hMF := H.mapped_shortExact hH F
@@ -167,21 +180,23 @@ private lemma middle_decomposition (n : ℕ) :
 private abbrev middleBoundary : Z ⟶ H.middle.complex.X 0 :=
   (a₁ ≫ sectionAt 1) ≫ H.middle.complex.d 1 0
 private abbrev leftBoundary : Z ⟶ P₁.complex.X 0 := middleBoundary ≫ retractAt 0
-private abbrev boundaryInteger : Z ⟶ Z := leftBoundary ≫ P₁.π.f 0
-private abbrev augmentationLift : Z ⟶ Z := a₀ ≫ sectionAt 0 ≫ H.middle.π.f 0
+private abbrev boundaryInteger : Z ⟶ Z := leftBoundary ≫ augmentation₁
+private abbrev augmentationLift : Z ⟶ Z := a₀ ≫ sectionAt 0 ≫ augmentation₂
 
 private lemma middleBoundary_projection : middleBoundary ≫ H.p.f 0 = three ≫ a₀ := by
   calc
     _ = a₁ ≫ sectionAt 1 ≫ (H.middle.complex.d 1 0 ≫ H.p.f 0) := by
       simp only [middleBoundary, Category.assoc]
     _ = a₁ ≫ sectionAt 1 ≫ (H.p.f 1 ≫ P₃.complex.d 1 0) :=
-      congrArg (fun f => a₁ ≫ sectionAt 1 ≫ f) (H.p.comm 1 0)
+      congrArg (fun f => a₁ ≫ sectionAt 1 ≫ f) (H.p.comm 1 0).symm
     _ = a₁ ≫ P₃.complex.d 1 0 := by
       rw [← Category.assoc (sectionAt 1), section_projection, Category.id_comp]
     _ = _ := a₁_d
 
-private lemma middleBoundary_augmentation : middleBoundary ≫ H.middle.π.f 0 = 0 := by
-  rw [middleBoundary, Category.assoc, H.middle.complex_d_comp_π_f_zero, comp_zero]
+private lemma middleBoundary_augmentation : middleBoundary ≫ augmentation₂ = 0 := by
+  have hπ : H.middle.complex.d 1 0 ≫ augmentation₂ = 0 :=
+    H.middle.complex_d_comp_π_f_zero
+  rw [middleBoundary, Category.assoc, hπ, comp_zero]
 
 private lemma middleBoundary_decomposition :
     middleBoundary = leftBoundary ≫ H.i.f 0 + three ≫ a₀ ≫ sectionAt 0 := by
@@ -193,36 +208,48 @@ private lemma middleBoundary_decomposition :
         middleBoundary_projection, leftBoundary]
 
 private lemma augmentationLift_quotient : augmentationLift ≫ quotient = quotient := by
+  have hπ : H.p.f 0 ≫ augmentation₃ = augmentation₂ ≫ quotient :=
+    H.p_f_zero_comp_π
   calc
-    _ = a₀ ≫ sectionAt 0 ≫ (H.middle.π.f 0 ≫ quotient) := by
+    _ = a₀ ≫ sectionAt 0 ≫ (augmentation₂ ≫ quotient) := by
       simp only [augmentationLift, Category.assoc]
-    _ = a₀ ≫ sectionAt 0 ≫ (H.p.f 0 ≫ P₃.π.f 0) :=
-      congrArg (fun f => a₀ ≫ sectionAt 0 ≫ f) H.p_f_zero_comp_π.symm
-    _ = a₀ ≫ P₃.π.f 0 := by
+    _ = a₀ ≫ sectionAt 0 ≫ (H.p.f 0 ≫ augmentation₃) :=
+      congrArg (fun f => a₀ ≫ sectionAt 0 ≫ f) hπ.symm
+    _ = a₀ ≫ augmentation₃ := by
       rw [← Category.assoc (sectionAt 0), section_projection, Category.id_comp]
     _ = _ := a₀_augmentation
 
 private lemma boundary_integer_relation :
     boundaryInteger ≫ three + three ≫ augmentationLift = 0 := by
-  have h := congrArg (fun f : Z ⟶ H.middle.complex.X 0 => f ≫ H.middle.π.f 0)
-    middleBoundary_decomposition
-  rw [middleBoundary_augmentation, Preadditive.add_comp, Category.assoc,
-    H.i_f_zero_comp_π] at h
-  simpa only [boundaryInteger, augmentationLift, Category.assoc] using h.symm
+  have hπ : H.i.f 0 ≫ augmentation₂ = augmentation₁ ≫ three :=
+    H.i_f_zero_comp_π
+  calc
+    _ = (leftBoundary ≫ H.i.f 0 + three ≫ a₀ ≫ sectionAt 0) ≫ augmentation₂ := by
+      simp only [boundaryInteger, augmentationLift, Preadditive.add_comp,
+        Category.assoc, hπ]
+    _ = middleBoundary ≫ augmentation₂ :=
+      congrArg (fun f : Z ⟶ H.middle.complex.X 0 => f ≫ augmentation₂)
+        middleBoundary_decomposition.symm
+    _ = 0 := middleBoundary_augmentation
 
 private lemma boundary_integer_value : boundaryInteger.hom 1 = -augmentationLift.hom 1 := by
   have h := ConcreteCategory.congr_hom boundary_integer_relation (1 : ℤ)
   change three.hom (boundaryInteger.hom 1) + augmentationLift.hom (three.hom 1) = 0 at h
   rw [three_apply, three_apply] at h
-  have hv : augmentationLift.hom (3 : ℤ) = 3 * augmentationLift.hom 1 := by
-    simpa only [zsmul_eq_mul, mul_one] using augmentationLift.hom.map_smul (3 : ℤ) (1 : ℤ)
+  have hv : augmentationLift.hom (3 * 1) = 3 * augmentationLift.hom 1 := by
+    let f : ℤ →ₗ[ℤ] ℤ := augmentationLift.hom
+    simpa [f, zsmul_eq_mul] using f.map_smul (3 : ℤ) (1 : ℤ)
   rw [hv] at h
   linarith
 
 private lemma augmentation_lift_mod_three : (augmentationLift.hom 1 : ZMod 3) = 1 := by
   have h := ConcreteCategory.congr_hom augmentationLift_quotient (1 : ℤ)
   change quotient.hom (augmentationLift.hom 1) = quotient.hom 1 at h
-  simpa only [quotient_apply, Int.cast_one] using h
+  calc
+    (augmentationLift.hom 1 : ZMod 3) = quotient.hom (augmentationLift.hom 1) :=
+      (quotient_apply _).symm
+    _ = quotient.hom 1 := h
+    _ = 1 := by simpa using quotient_apply 1
 
 private lemma boundary_integer_mod_three : (boundaryInteger.hom 1 : ZMod 3) = -1 := by
   rw [boundary_integer_value, Int.cast_neg, augmentation_lift_mod_three]
@@ -254,9 +281,10 @@ private lemma targetRepresentative_cycle : targetRepresentative ≫ K₁.d 0 0 =
   rw [HomologicalComplex.shape _ _ _ (by simp), comp_zero]
 
 private abbrev sourceCycleMap : F.obj Z ⟶ K₃.cycles 1 :=
-  K₃.liftCycles sourceRepresentative 0 rfl sourceRepresentative_cycle
+  K₃.liftCycles sourceRepresentative 0 (ChainComplex.next_nat_succ 0)
+    sourceRepresentative_cycle
 private abbrev targetCycleMap : F.obj Z ⟶ K₁.cycles 0 :=
-  K₁.liftCycles targetRepresentative 0 rfl targetRepresentative_cycle
+  K₁.liftCycles targetRepresentative 0 ChainComplex.next_nat_zero targetRepresentative_cycle
 private abbrev sourceClassMap : F.obj Z ⟶ (F.leftDerived 1).obj N :=
   sourceCycleMap ≫ K₃.homologyπ 1 ≫ (P₃.isoLeftDerivedObj F 1).inv
 private abbrev targetClassMap : F.obj Z ⟶ (F.leftDerived 0).obj Z :=
@@ -267,7 +295,7 @@ private lemma raw_boundary_equation :
       targetCycleMap ≫ K₁.homologyπ 0 := by
   exact hMF.δ_eq 1 0 rfl sourceRepresentative sourceRepresentative_cycle
     middleRepresentative middleRepresentative_projection
-    targetRepresentative targetRepresentative_inclusion 0 rfl
+    targetRepresentative targetRepresentative_inclusion 0 ChainComplex.next_nat_zero
 
 private lemma actual_boundary_equation :
     sourceClassMap ≫ LeftDerivedDelta.LDdelta F 0 S sequence_shortExact = targetClassMap := by
@@ -287,9 +315,11 @@ private lemma targetClassMap_zero_comparison :
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   change targetCycleMap ≫ K₁.homologyπ 0 ≫ K₁.homologyι 0 ≫
     P₁.fromLeftDerivedZero' F = F.map boundaryInteger
+  have hπ : K₁.pOpcycles 0 ≫ P₁.fromLeftDerivedZero' F = F.map augmentation₁ :=
+    P₁.pOpcycles_comp_fromLeftDerivedZero' F
   rw [← Category.assoc (K₁.homologyπ 0), HomologicalComplex.homology_π_ι,
-    Category.assoc, P₁.pOpcycles_comp_fromLeftDerivedZero',
-    ← Category.assoc, HomologicalComplex.liftCycles_i, ← F.map_comp]
+    Category.assoc, hπ]
+  rw [← Category.assoc, HomologicalComplex.liftCycles_i, ← F.map_comp]
   rfl
 
 private abbrev generator : F.obj Z := (1 : ZMod 3) ⊗ₜ[ℤ] (1 : ℤ)
@@ -311,7 +341,7 @@ private lemma boundary_value : decode.hom (boundary.hom sourceClass) = -1 := by
     (ρ_ N).hom.hom (F.map boundaryInteger generator) at h
   rw [h]
   change (ρ_ N).hom.hom ((1 : ZMod 3) ⊗ₜ[ℤ] boundaryInteger.hom 1) = -1
-  rw [ModuleCat.rightUnitor_hom_apply]
+  rw [ModuleCat.MonoidalCategory.rightUnitor_hom_apply]
   change (boundaryInteger.hom 1 : ZMod 3) * 1 = -1
   rw [mul_one, boundary_integer_mod_three]
 
@@ -346,28 +376,30 @@ private instance : Epi boundary := by
   obtain ⟨w, h⟩ := LeftDerivedDelta.LDexact_A F 0 S sequence_shortExact
   exact h.epi_f leftDerived_zero_three
 
-private instance : IsIso boundary := inferInstance
+private instance : IsIso boundary := isIso_of_mono_of_epi boundary
 
 private def doubling : S ⟶ S :=
   ShortComplex.Hom.mk ((2 : ℤ) • 𝟙 Z) ((2 : ℤ) • 𝟙 Z) ((2 : ℤ) • 𝟙 N)
     (by
-      ext z
+      apply ModuleCat.hom_ext
+      refine LinearMap.ext (fun z : ℤ => ?_)
       change three.hom ((2 : ℤ) • z) = (2 : ℤ) • three.hom z
       exact three.hom.map_smul (2 : ℤ) z)
     (by
-      ext z
+      apply ModuleCat.hom_ext
+      refine LinearMap.ext (fun z : ℤ => ?_)
       change quotient.hom ((2 : ℤ) • z) = (2 : ℤ) • quotient.hom z
       exact quotient.hom.map_smul (2 : ℤ) z)
 
 private lemma doubling_source_map :
     (F.leftDerived 1).map doubling.τ₃ = (2 : ℤ) • 𝟙 ((F.leftDerived 1).obj N) := by
   change (F.leftDerived 1).map ((2 : ℤ) • 𝟙 N) = _
-  rw [Functor.map_zsmul, Functor.map_id]
+  rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
 
 private lemma doubling_target_map :
     (F.leftDerived 0).map doubling.τ₁ = (2 : ℤ) • 𝟙 ((F.leftDerived 0).obj Z) := by
   change (F.leftDerived 0).map ((2 : ℤ) • 𝟙 Z) = _
-  rw [Functor.map_zsmul, Functor.map_id]
+  rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
 
 private lemma boundary_doubling_naturality :
     (F.leftDerived 1).map doubling.τ₃ ≫ boundary =
@@ -383,8 +415,13 @@ private lemma doubledClass_value : decode.hom (boundary.hom doubledClass) = 1 :=
     ((F.leftDerived 0).map doubling.τ₁).hom (boundary.hom sourceClass) at h
   rw [doubling_target_map] at h
   change boundary.hom doubledClass = (2 : ℤ) • boundary.hom sourceClass at h
-  rw [h, decode.hom.map_smul, boundary_value]
-  decide
+  have hsmul : decode.hom ((2 : ℤ) • boundary.hom sourceClass) =
+      (2 : ℤ) • decode.hom (boundary.hom sourceClass) :=
+    decode.hom.map_smul (2 : ℤ) (boundary.hom sourceClass)
+  calc
+    _ = decode.hom ((2 : ℤ) • boundary.hom sourceClass) := congrArg decode.hom h
+    _ = (2 : ℤ) • decode.hom (boundary.hom sourceClass) := hsmul
+    _ = 1 := by rw [boundary_value]; decide
 
 private lemma doubledClass_nonzero : doubledClass ≠ 0 := by
   intro h
@@ -398,7 +435,8 @@ private lemma raw_cycle_nonzero : sourceRepresentative.hom generator ≠ 0 := by
   have hc : sourceCycleMap.hom generator = 0 := by
     apply (ModuleCat.mono_iff_injective (K₃.iCycles 1)).mp inferInstance
     have hi := ConcreteCategory.congr_hom
-      (K₃.liftCycles_i sourceRepresentative 0 rfl sourceRepresentative_cycle) generator
+      (K₃.liftCycles_i sourceRepresentative 0 (ChainComplex.next_nat_succ 0)
+        sourceRepresentative_cycle) generator
     change (K₃.iCycles 1).hom (sourceCycleMap.hom generator) =
       sourceRepresentative.hom generator at hi
     rw [hi, h, map_zero]
