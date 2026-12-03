@@ -34,27 +34,6 @@ coefficients of `ζ_K(s)/ζ(2s)` (`MetaMathlibExt.reducedFormsCoeffs_eq_nu`).
 namespace MetaMathlibExt
 namespace OesterleFundamentalIdentity
 
--- The coefficient `b_0` of the series of reduced forms is `0 = ν_D(0)`: a positive definite form
--- does not vanish off the origin.
-private lemma reducedFormsCoeffs_zero {D : ℤ} (hD0 : D < 0) :
-    reducedFormsCoeffs (reducedFormsOfDiscriminant D) 0 = (AbsMoebiusKronecker.nu D 0 : ℝ) := by
-  rw [ArithmeticFunction.map_zero, Int.cast_zero, reducedFormsCoeffs, reducedFormsFirstCoeffs,
-    ← Finset.sum_add_distrib]
-  refine Finset.sum_eq_zero fun q hq => ?_
-  obtain ⟨hr, hdisc⟩ := GaussClassNumberTotient.mem_reducedForms.1 hq
-  have ha : 0 < q.1 := hr.1
-  rw [discrim] at hdisc
-  have : IsEmpty {p : ℤ × ℤ //
-      0 < p.2 ∧ IsCoprime p.1 p.2 ∧ binaryFormValue q p.1 p.2 = ((0 : ℕ) : ℤ)} :=
-    ⟨fun ⟨⟨m, k⟩, hk, _, hv⟩ => by
-      simp only [binaryFormValue, Nat.cast_zero] at hv
-      have h4 : 4 * q.1 * (q.1 * m ^ 2 + q.2.1 * m * k + q.2.2 * k ^ 2) =
-          (2 * q.1 * m + q.2.1 * k) ^ 2 + (4 * q.1 * q.2.2 - q.2.1 ^ 2) * k ^ 2 := by ring
-      rw [hv, mul_zero] at h4
-      nlinarith [sq_nonneg (2 * q.1 * m + q.2.1 * k), mul_pos hk hk]⟩
-  rw [Nat.card_of_isEmpty]
-  simp [ha.ne']
-
 /-- **Split primes below Oesterlé's parameter (Oesterlé's Lemme 1).** Let `D = -d` be a
 fundamental imaginary quadratic discriminant with `d > 4`, let `χ(n) = (D/n)` be the Kronecker
 symbol, `h = h(D)` the Gauss class number and `U = (√d/2)^{1/m}` Oesterlé's parameter
@@ -79,7 +58,7 @@ theorem oesterle_lemme_one {D : ℤ}
       reducedFormsCoeffs (reducedFormsOfDiscriminant D) n = (AbsMoebiusKronecker.nu D n : ℝ) :=
     fun n _ => by
       rcases Nat.eq_zero_or_pos n with rfl | hn
-      · exact reducedFormsCoeffs_zero hD.1
+      · rw [reducedFormsCoeffs_zero, ArithmeticFunction.map_zero, Int.cast_zero]
       · exact reducedFormsCoeffs_eq_nu hD.2 (by have := hD.1; omega) hn
   exact ⟨fun _ _ hp hq hpU hqU hχp hχq =>
       eq_of_kroneckerSym_eq_one_of_le_oesterleU hD hd hB hp hq hpU hqU hχp hχq,
