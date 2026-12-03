@@ -133,8 +133,54 @@ example : (posterior separated singleRead (by rw [singleEvidence]; norm_num)).we
   norm_num [component_eq, singleRead, separated, initial, symmetricPrior,
     StdSimplex.normalizeWeights, Fin.sum_univ_three]
 
--- Two independent observations need not share a latent class.
-example : likelihood separated ![oneOfTwo, singleRead] = 1 / 12 := by
-  norm_num [likelihood, Fin.prod_univ_two, oneOfTwoEvidence, singleEvidence]
+private def noRefRead : Site := ⟨1, 0⟩
+
+-- One reference and one non-reference count, each at depth one. Independent labels give
+-- (1/2)(1/2); a shared label forces both observations into class 1 and gives (1/3)(1/2)².
+example : likelihood separated ![singleRead, noRefRead] = 1 / 4 ∧
+    (∑ k, separated.mix.weights k * component separated singleRead k *
+      component separated noRefRead k) = 1 / 12 := by
+  constructor
+  · rw [likelihood, Fin.prod_univ_two]
+    change evidence separated singleRead * evidence separated noRefRead = _
+    rw [singleEvidence]
+    norm_num [evidence, finiteEvidence, component_eq, noRefRead, separated, initial,
+      symmetricPrior, StdSimplex.normalizeWeights, Fin.sum_univ_three]
+  · norm_num [component_eq, singleRead, noRefRead, separated, initial, symmetricPrior,
+      StdSimplex.normalizeWeights, Fin.sum_univ_three]
+
+-- The site has positive evidence, but its only supported class is 1. An unrestricted
+-- assignment to 0 would still produce valid M-step numbers, so rejection must happen earlier.
+private theorem possibleMixed : 0 < evidence separated oneOfTwo := by
+  rw [oneOfTwoEvidence]
+  norm_num
+
+private theorem mixedPosteriorZero (h : 0 < evidence separated oneOfTwo) :
+    (posterior separated oneOfTwo h).weights 0 = 0 := by
+  rw [posterior_weights]
+  norm_num [component_eq, oneOfTwo, separated]
+
+private theorem mixedPosteriorOne (h : 0 < evidence separated oneOfTwo) :
+    (posterior separated oneOfTwo h).weights 1 = 1 := by
+  rw [posterior_weights, oneOfTwoEvidence]
+  norm_num [component_eq, oneOfTwo, separated, initial, symmetricPrior,
+    StdSimplex.normalizeWeights, Fin.sum_univ_three, Nat.choose]
+
+example : (printedUpdate symmetricPrior (fun _ : Fin 1 => oneOfTwo) (fun _ => 0)).isSome = true ∧
+    paperStep symmetricPrior (fun _ : Fin 1 => oneOfTwo) separated (fun _ _ => 0) = none := by
+  constructor
+  · have hr : (oneOfTwo.refCount : ℕ) = 1 := rfl
+    have hd : oneOfTwo.depth = 2 := rfl
+    norm_num [printedUpdate, printedMuTerms, symmetricPrior, hr, hd, Fin.forall_fin_succ,
+      Fin.sum_univ_one]
+  · simp [paperStep, possibleMixed, mixedPosteriorZero, -posterior_weights]
+
+-- The supported assignment on the same site does give a next state.
+example : (paperStep symmetricPrior (fun _ : Fin 1 => oneOfTwo) separated
+    (fun _ _ => 1)).isSome = true := by
+  have hr : (oneOfTwo.refCount : ℕ) = 1 := rfl
+  have hd : oneOfTwo.depth = 2 := rfl
+  norm_num [paperStep, possibleMixed, -posterior_weights, mixedPosteriorOne, printedUpdate,
+    printedMuTerms, symmetricPrior, hr, hd, Fin.forall_fin_succ, Fin.sum_univ_one]
 
 end Domains.Biology.CancerGenomics.SNVMix.Tests

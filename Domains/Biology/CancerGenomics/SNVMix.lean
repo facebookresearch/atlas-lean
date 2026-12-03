@@ -286,8 +286,10 @@ def priorLogKernel (p : Prior) (θ : Parameters) : ℝ :=
   ∑ k, ((p.delta k - 1) * Real.log (θ.mix.weights k) +
     (p.alpha k - 1) * Real.log (θ.mu k) + (p.beta k - 1) * Real.log (1 - (θ.mu k : ℝ)))
 
-/-- The E-step auxiliary objective: average each site's complete log likelihood with its
-own responsibilities, and include the parameter prior exactly once. -/
+/-- On interior candidate parameters, the expected complete-data log posterior up to a constant:
+weight each site's complete log likelihood by its responsibilities and add the log prior once.
+At the boundary `Real.log 0 = 0`, not negative infinity, so this real expression need not be
+the statistical objective. Use `Powers.kernel_le_mode` for regular boundary modes. -/
 def auxiliary {T : ℕ} (p : Prior) (x : Fin T → Site) (r : Fin T → StdSimplex ℝ (Fin 3))
     (θ : Parameters) : ℝ :=
   (∑ i, ∑ k, (r i).weights k * Real.log (θ.mix.weights k * component θ (x i) k)) +
@@ -427,15 +429,19 @@ theorem variantProbability_eq (θ : Parameters) (x : Site) (h : 0 < evidence θ 
   unfold variantProbability
   linarith
 
-/-- A single hard-assignment pass of the printed algorithm. The caller resolves assignments
-from the posterior vectors (and any ties). The result retains the labels needed to compare
-complete-data scores. An impossible site or an undefined update gives no next state. -/
+/-- One hard-assignment pass using the printed updates. Each chosen class must have positive
+posterior mass at its site. Within that support the choice is supplied by the caller: this
+does not assume argmax selection or a tie rule. Retain the labels for comparing complete-data
+scores. An impossible site, unsupported assignment, or undefined update gives no next state. -/
 def paperStep {T : ℕ} (p : Prior) (x : Fin T → Site) (θ : Parameters)
     (assign : (Fin T → StdSimplex ℝ (Fin 3)) → Fin T → Fin 3) :
     Option ((Fin T → Fin 3) × Parameters) :=
   if h : ∀ i, 0 < evidence θ (x i) then
-    let g := assign fun i => posterior θ (x i) (h i)
-    (printedUpdate p x g).map fun θ' => (g, θ')
+    let r := fun i => posterior θ (x i) (h i)
+    let g := assign r
+    if ∀ i, 0 < (r i).weights (g i) then
+      (printedUpdate p x g).map fun θ' => (g, θ')
+    else none
   else none
 
 /-- Shapes at least one suffice for a regular M-step, even for empty components or zero depth. -/
