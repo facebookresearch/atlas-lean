@@ -1165,16 +1165,29 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
             # it is now against what the plan read; and, before apply_move writes anything, what it will leave in it,
             # so that a stop right after apply_move, before this loop's next line, still finds it.
             journal.keep(path)
-            if data is not None:
-                journal.parents(path)
             now = path.read_bytes() if path.is_file() else None
             if (hashlib.sha256(now).hexdigest() if now is not None else None) != planned.expected.get(path):
                 raise Refused(f"autoform move {old} {new}: {path} changed after the move read it; run again")
+        # What the journal records for this move, so that a refusal can take it back.
+        earlier = {path: list(journal.wrote.get(path, ())) for path in planned.changes}
+        made = len(journal.made)
         for path, data in planned.changes.items():
+            if data is not None:
+                journal.parents(path)
             journal.mark(path, data)
         try:
             done = apply_move(planned)
         except MoveError as error:
+            # Autoform refused the move and put back what it had written: its contents are no writes of this run, so
+            # the journal forgets them (and the folders it would have made), but for a file it could not put back.
+            unrestored = {planned.blueprint / name for name in error.left}
+            for path, states in earlier.items():
+                if path not in unrestored:
+                    if states:
+                        journal.wrote[path] = states
+                    else:
+                        journal.wrote.pop(path, None)
+            del journal.made[made:]
             left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
             raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
         if done.interrupted:

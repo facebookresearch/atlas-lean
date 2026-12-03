@@ -1172,5 +1172,53 @@ class FifthReview(unittest.TestCase):
         self.assertFalse((root / "new").exists())
 
 
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class SixthReview(unittest.TestCase):
+    """The case of the independent review of 5743fd8d (finding 22): Autoform refuses a move because an editor deleted
+    its source or made its destination; the rollback leaves the editor's change."""
+
+    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
+    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_22_an_editor_s_change_that_makes_the_move_refused_stays(self) -> None:
+        edits = {
+            "delete-source": f"Path({self.SOURCE!r}).unlink()",
+            # A copy of the source at the destination: the very bytes the move would have written there.
+            "create-destination": (f"Path({self.DESTINATION!r}).parent.mkdir(parents=True, exist_ok=True); "
+                                   f"Path({self.DESTINATION!r}).write_bytes(Path({self.SOURCE!r}).read_bytes())"),
+        }
+        hooks = {
+            # --whole-vault: after the journal recorded the move, just before apply_move, which refuses it.
+            ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.apply_move\n"
+                                 "def edit_then_apply(plan):\n    EDIT\n    return real(plan)\n"
+                                 "m.apply_move = edit_then_apply"),
+            # The default mode: after the copy moved, before it is copied back, which refuses it.
+            (): ("from pathlib import Path\nreal = r.copy_back\n"
+                 "def edit_then_copy(*args):\n    EDIT\n    real(*args)\n"
+                 "r.copy_back = edit_then_copy"),
+        }
+        for name, edit in edits.items():
+            for extra, setup in hooks.items():
+                with self.subTest(edit=name, extra=extra):
+                    fixture = Fixture(self)
+                    before = self.snapshot(fixture)
+                    result = fixture.hooked(setup.replace("EDIT", edit), *NEST, *extra)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    after = self.snapshot(fixture)
+                    expected = dict(before)
+                    if name == "delete-source":
+                        del expected[self.SOURCE]
+                    else:
+                        expected[self.DESTINATION] = before[self.SOURCE]
+                    self.assertEqual(after, expected)
+                    self.assertFalse((fixture.root / "scripts/card-moves.d").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
