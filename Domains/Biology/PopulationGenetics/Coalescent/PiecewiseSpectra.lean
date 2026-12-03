@@ -37,8 +37,9 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent (tavareProb_nonneg)
 open SFSClassLength Finset VariableSFS KingmanBlockCounting MeasureTheory
 
-/-- The first-coalescence vector has entry `firstCoalMean η (i.val + 2)` at `i : Fin (n − 1)`,
-ordered by increasing lineage count. Each mean is the integrated first-event survival function. -/
+/-- Entry `i : Fin (n − 1)` is `firstCoalMean η (i.val + 2)`, in increasing lineage-count
+order. This integrates `exp(−choose(i+2,2) * cumRate η t)` over positive times. With a valid
+coalescent clock and integrable survival it is a finite mean; the formula itself is total. -/
 def coalVector (n : ℕ) (η : ℝ → ℝ) : Fin (n - 1) → ℝ :=
   fun i => firstCoalMean η (i.val + 2)
 
@@ -334,8 +335,9 @@ theorem coalSet_three {k : ℕ} (hk : 2 ≤ k) : coalSet 3 k = {c | 0 < c 1 ∧ 
       rw [hb']; apply (mul_left_cancel₀ (a := (3 : ℝ)) (by norm_num))
       rw [e]; dsimp [u, v]; field_simp [h2.ne']; ring
 
-/-- Normalizing the coalescence image is the same as intersecting it with the unit simplex.
-Every attainable vector has positive mass and each positive rescaling is still attainable. -/
+/-- For `n ≥ 2` and `k > 0`, normalizing the coalescence image equals intersecting it with
+the unit simplex. Under these hypotheses its coordinate sums are positive and the image is
+closed under positive rescaling. -/
 theorem normalize_coalSet {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) :
     normalize '' coalSet n k = coalSet n k ∩ {v | (∀ i, 0 ≤ v i) ∧ ∑ i, v i = 1} := by
   ext v
@@ -419,10 +421,11 @@ theorem sfsMatrix_bijective (n : ℕ) : Function.Bijective (sfsMatrix n).mulVec 
 and unit mutation rate per unit branch length. Its classes are `1,…,n−1`. -/
 def spectrumSet (n k : ℕ) : Set (Fin (n - 1) → ℝ) := (sfsMatrix n).mulVec '' coalSet n k
 
-/-- At coordinate `i`, the unnormalized spectrum is `classLength η n (i+1)`, i.e.
-`∑_{k=2}^n K(n,i+1,k) ∫_{t>0} Pₙₖ(Rη(t)) dt`, with `θ = 2`. A nonintegrable occupation
-integral contributes zero by totalization; this is a finite expected spectrum when the
-respective occupations are integrable. It is not normalized to a probability vector. -/
+/-- Coordinate `i` is `classLength η n (i+1)`, the raw sum
+`∑_{k=2}^n K(n,i+1,k) ∫_{t>0} Pₙₖ(Rη(t)) dt` with `θ = 2`. Each nonintegrable occupation
+contributes zero. For `n ≥ 2`, a time-changed Kingman genealogy with positive size, locally
+integrable reciprocal size and integrable occupations gives an unnormalized expected spectrum.
+An arbitrary function `η` need not define that model, even if the integrals are finite. -/
 def occupationSpectrum (n : ℕ) (η : ℝ → ℝ) : Fin (n - 1) → ℝ := fun i =>
   classLength η n (i.val + 1)
 
@@ -611,9 +614,9 @@ private lemma pairOccupation_pos {n k : ℕ} (hn : 2 ≤ n) (h : PiecewiseHistor
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     exact tavareProb_nonneg (mem_Icc.mpr ⟨by decide, hn⟩) (rate_nonneg h hk ht.le)
 
-/-- All entries of an attainable spectrum are strictly positive. Every frequency class
-receives a positive contribution during the two-lineage epoch; the other contributions
-are nonnegative. The matrix itself does not preserve the entire positive orthant. -/
+/-- If `n ≥ 2`, `k > 0` and `v ∈ spectrumSet n k`, then `v i > 0` for every class `i`.
+Each class receives a positive two-lineage contribution, and all other contributions are
+nonnegative. This is positivity on the attainable set, not the entire positive orthant. -/
 theorem spectrum_pos {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) {v : Fin (n - 1) → ℝ}
     (hv : v ∈ spectrumSet n k) (i : Fin (n - 1)) : 0 < v i := by
   obtain ⟨_, ⟨h, rfl⟩, rfl⟩ := hv
@@ -631,8 +634,10 @@ theorem spectrum_pos {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) {v : Fin (n - 1) �
   exact tavareProb_nonneg (mem_Icc.mpr ⟨by have := (mem_Icc.mp hj).1; omega, (mem_Icc.mp hj).2⟩)
     (rate_nonneg h hk ht.le)
 
-/-- Normalizing a feasible spectrum preserves strict positivity and gives mass one. In
-particular no coordinate face of the simplex is part of the normalized image. -/
+/-- For `n ≥ 2` and `k > 0`, every spectrum in `spectrumSet n k` has strictly positive
+entries and a positive total. Thus every vector in its normalized image has strictly positive
+entries and coordinate sum one. Totalized division by a zero total still gives the zero vector,
+not unit mass. -/
 theorem normalized_spectrum_pos_sum {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
     {v : Fin (n - 1) → ℝ} (hv : v ∈ normalize '' spectrumSet n k) :
     (∀ i, 0 < v i) ∧ ∑ i, v i = 1 := by
