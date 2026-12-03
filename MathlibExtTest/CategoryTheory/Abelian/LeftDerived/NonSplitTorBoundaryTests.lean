@@ -56,7 +56,8 @@ private lemma three_quotient : three ≫ quotient = 0 := by
   refine LinearMap.ext (fun z : ℤ => ?_)
   change quotient.hom (three.hom z) = 0
   rw [three_apply, quotient_apply]
-  simp
+  have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+  simp [h3]
 
 private abbrev S : ShortComplex C := ShortComplex.mk three quotient three_quotient
 
@@ -110,9 +111,11 @@ private lemma tensor_three_zero : F.map three = 0 := by
   change a ⊗ₜ[ℤ] ((3 : ℤ) • z) = 0
   rw [TensorProduct.tmul_smul]
   have h : (3 : ℤ) • a = 0 := by
-    change (3 : ZMod 3) * a = 0
-    simp
-  rw [h, TensorProduct.zero_tmul]
+    change (3 : ℤ) • (a : ZMod 3) = 0
+    norm_num [zsmul_eq_mul]
+  exact (congrArg (fun n : N => n ⊗ₜ[ℤ] z)
+    (int_smul_eq_zsmul (ModuleCat.isModule N) (3 : ℤ) a)).trans (by
+      rw [h, TensorProduct.zero_tmul])
 
 private abbrev P₁ : ProjectiveResolution Z := ProjectiveResolution.self Z
 private abbrev P₃ : ProjectiveResolution N := projectiveResolution N
@@ -320,7 +323,6 @@ private lemma targetClassMap_zero_comparison :
   rw [← Category.assoc (K₁.homologyπ 0), HomologicalComplex.homology_π_ι,
     Category.assoc, hπ]
   rw [← Category.assoc, HomologicalComplex.liftCycles_i, ← F.map_comp]
-  rfl
 
 private abbrev generator : F.obj Z := (1 : ZMod 3) ⊗ₜ[ℤ] (1 : ℤ)
 private abbrev sourceClass : (F.leftDerived 1).obj N := sourceClassMap.hom generator
@@ -342,8 +344,9 @@ private lemma boundary_value : decode.hom (boundary.hom sourceClass) = -1 := by
   rw [h]
   change (ρ_ N).hom.hom ((1 : ZMod 3) ⊗ₜ[ℤ] boundaryInteger.hom 1) = -1
   rw [ModuleCat.MonoidalCategory.rightUnitor_hom_apply]
-  change (boundaryInteger.hom 1 : ZMod 3) * 1 = -1
-  rw [mul_one, boundary_integer_mod_three]
+  exact (int_smul_eq_zsmul (ModuleCat.isModule N) (boundaryInteger.hom 1)
+    (1 : ZMod 3)).trans
+    ((Int.smul_one_eq_cast (boundaryInteger.hom 1)).trans boundary_integer_mod_three)
 
 private lemma sourceClass_nonzero : sourceClass ≠ 0 := by
   intro h
@@ -417,7 +420,7 @@ private lemma doubledClass_value : decode.hom (boundary.hom doubledClass) = 1 :=
   change boundary.hom doubledClass = (2 : ℤ) • boundary.hom sourceClass at h
   have hsmul : decode.hom ((2 : ℤ) • boundary.hom sourceClass) =
       (2 : ℤ) • decode.hom (boundary.hom sourceClass) :=
-    decode.hom.map_smul (2 : ℤ) (boundary.hom sourceClass)
+    _root_.map_zsmul decode.hom (2 : ℤ) (boundary.hom sourceClass)
   calc
     _ = decode.hom ((2 : ℤ) • boundary.hom sourceClass) := congrArg decode.hom h
     _ = (2 : ℤ) • decode.hom (boundary.hom sourceClass) := hsmul
