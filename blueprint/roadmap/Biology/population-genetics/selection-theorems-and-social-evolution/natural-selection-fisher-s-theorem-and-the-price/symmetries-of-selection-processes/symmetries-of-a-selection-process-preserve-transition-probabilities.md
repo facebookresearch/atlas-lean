@@ -20,7 +20,7 @@ $$P_{\mathbf x \to \mathbf y} = P_{\mathbf x_\sigma \to \mathbf y_\sigma}.$$
 
 ## Depends on
 
-- [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
+- [Symmetric group: the group of permutations of a set](../../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Expansion
 

@@ -20,8 +20,8 @@ for $\theta = 0$ the prefactor $P_n c_n/\alpha$ reduces to $1/\alpha$. The prefa
 
 ## Depends on
 
-- [Large deviation principle for a sequence of measures](../../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md)
-- [Good rate function](../../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md)
+- [Large deviation principle for a sequence of measures](../../../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md)
+- [Good rate function](../../../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md)
 
 ## Proof depends on
 
