@@ -15,10 +15,13 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 /-!
 # Oesterlé's bound for the remainder `J₁(U)`
 
-With the indented path `Δ` with apex `1` (`RectilinearRectangle.indentedPathIntegral`),
+With `η, η' > 0` and the indented path `Δ` with apex `1`
+(`RectilinearRectangle.indentedPathIntegral`),
 `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi` and
 `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`, Oesterlé's (3.2.2) is `|J₁(U)| ≤ c₃ sup_Δ |G(U, s)|`
-(`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le`).
+(`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le`, and with the supremum and
+the convergence of all five pieces of `c₃` in
+`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le_sSup`).
 -/
 
 @[expose] public section
@@ -32,21 +35,32 @@ open scoped Interval
 variable {α β α' β' : ℕ → ℂ}
 
 /-- The integrand `d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3}` of Oesterlé's §3, with `γ(s) = M^s Γ(s)²`,
-as a function on the plane. -/
+as a function on the plane. At `s = 1` the factor `((s - 1)^3)⁻¹` is `0`, so the integrand is `0`
+there. -/
 noncomputable def residueIntegrand (d M : ℝ) (Ψ' H : ℂ → ℂ) (s : ℂ) : ℂ :=
   (d : ℂ) ^ (s - 1) * ((M : ℂ) ^ s * Gamma s ^ 2) * Ψ' s * H s * ((s - 1) ^ 3)⁻¹
 
 /-- The points of the indented path `Δ` with apex `1`: the half-lines `{1 + it : |t| ≥ η'}` and
-the segments `[1 - η, 1] ± iη'` and `1 - η + i[-η', η']`. -/
+the segments `[1 - η, 1] ± iη'` and `1 - η + i[-η', η']`. This is the path of Oesterlé's §3.2 for
+`η, η' > 0`; for other values the sets are still defined, and a segment with reversed endpoints is
+empty. -/
 def indentedPath (η η' : ℝ) : Set ℂ :=
   {s | s.re = 1 ∧ η' ≤ |s.im|} ∪ (Icc (1 - η) 1 ×ℂ {-η', η'}) ∪ ({1 - η} ×ℂ Icc (-η') η')
 
-/-- Oesterlé's `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3} ds / 2πi`, for `H = G(U, ·)`. -/
+/-- `(2πi)⁻¹` times the integral of `d^{s-1} γ(s) Ψ(s) H(s) (s - 1)^{-3}` over the indented path
+(`RectilinearRectangle.indentedPathIntegral`). For `η, η' > 0` and `H = G(U, ·)` this is Oesterlé's
+`J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`. A half-line piece whose integrand is
+not integrable contributes `0`, by the convention of the Bochner integral. -/
 noncomputable def residueRemainder (d M : ℝ) (Ψ' H : ℂ → ℂ) (η η' : ℝ) : ℂ :=
   (2 * Real.pi * I)⁻¹ *
     RectilinearRectangle.indentedPathIntegral (residueIntegrand d M Ψ' H) 1 η η'
 
-/-- Oesterlé's `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`. -/
+/-- `(2π)⁻¹` times the sum of five integrals of `|γ(s) Ψ(s) (s - 1)^{-3}|`, with `γ(s) = M^s Γ(s)²`:
+over `t ≤ -η'` and `t ≥ η'` at `s = 1 + it`, over `x` from `1 - η` to `1` at `s = x ∓ iη'`, and
+over `y` from `-η'` to `η'` at `s = 1 - η + iy`. The three segment terms are interval integrals,
+signed by the order of their endpoints. For `η, η' > 0` every term is nonnegative and the sum is
+Oesterlé's `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`; otherwise it need not be. A half-line
+integral of a non-integrable function is `0`, by the convention of the Bochner integral. -/
 noncomputable def residueRemainderConst (M : ℝ) (Ψ' : ℂ → ℂ) (η η' : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ *
     ((∫ t in Iic (-η'), ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹)
@@ -79,14 +93,53 @@ private lemma norm_setIntegral_le_mul {u v : ℝ → ℂ} {S : Set ℝ} {B : ℝ
   exact MeasureTheory.norm_integral_le_of_norm_le (hv.mul_const B)
     ((ae_restrict_iff' hS).2 (ae_of_all _ hb))
 
-/-- **Oesterlé's bound for `J₁(U)`.** Let `d ≥ 1` and `M > 0`, let `α_p, β_p, α'_p, β'_p` satisfy
-Oesterlé's condition (C2) and `G(U, s) = ∏_{p<U} G_p(s)`, let `0 < η ≤ 1/4` and `η' > 0`, and let
-`Ψ` be holomorphic on a set `V` containing the half-plane `Re s ≥ 1` and the indented path `Δ`
-with apex `1`, with `γΨ` of rapid decay in the vertical strips of `Re s ≥ 1`
-(`γ(s) = M^s Γ(s)²`). Then `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π` is finite (the integrand
-is integrable on the two half-lines of `Δ` and continuous on its segments), and (3.2.2)
-`|J₁(U)| ≤ c₃ B` for every bound `B` of `|G(U, s)|` on `Δ`, where
-`J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`.
+-- The points of `Δ` are not `1` and have real part in `[1 - η, 1]`.
+private lemma indentedPath_facts {η η' : ℝ} (hη : 0 < η) (hη' : 0 < η') :
+    ∀ s ∈ indentedPath η η', s ≠ 1 ∧ 1 - η ≤ s.re ∧ s.re ≤ 1 := by
+  rintro s ((⟨hre, him⟩ | hs) | hs)
+  · refine ⟨fun h => ?_, by linarith, hre.le⟩
+    rw [h] at him; simp at him; linarith
+  · rw [Complex.mem_reProdIm] at hs
+    obtain ⟨⟨h1, h2⟩, h3⟩ := hs
+    refine ⟨fun h => ?_, h1, h2⟩
+    rw [h, one_im, mem_insert_iff, mem_singleton_iff] at h3
+    rcases h3 with h3 | h3 <;> linarith
+  · rw [Complex.mem_reProdIm] at hs
+    obtain ⟨h1, -⟩ := hs
+    rw [mem_singleton_iff] at h1
+    refine ⟨fun h => ?_, h1.ge, by linarith⟩
+    rw [h] at h1; simp at h1; linarith
+
+-- `Γ` is continuous on the right half-plane.
+private lemma continuousAt_Gamma_of_re_pos {s : ℂ} (hs : 0 < s.re) : ContinuousAt Gamma s :=
+  (differentiableAt_Gamma s fun m h => by
+    have := congrArg re h; simp at this; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+    ).continuousAt
+
+-- The kernel `γ(s) Ψ(s) (s - 1)^{-3}` of `c₃` is continuous on `Δ`.
+private lemma continuousOn_residueKernel {M : ℝ} (hM : 0 < M) {η η' : ℝ} (hη : 0 < η)
+    (hη4 : η ≤ 1 / 4) (hη' : 0 < η') {V : Set ℂ} {Ψ' : ℂ → ℂ} (hΔ : indentedPath η η' ⊆ V)
+    (hΨ' : DifferentiableOn ℂ Ψ' V) :
+    ContinuousOn (fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹)
+      (indentedPath η η') := by
+  have hM0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
+  have hΔpt := indentedPath_facts hη hη'
+  refine (((continuous_id.const_cpow (Or.inl hM0)).continuousOn.mul
+    (fun s hs => ((continuousAt_Gamma_of_re_pos
+      (by linarith [(hΔpt s hs).2.1])).pow 2).continuousWithinAt)).mul
+    (hΨ'.continuousOn.mono hΔ)).mul ?_
+  exact ((continuous_id.sub continuous_const).pow 3).continuousOn.inv₀ fun s hs =>
+    pow_ne_zero 3 (sub_ne_zero.2 (hΔpt s hs).1)
+
+/-- **Oesterlé's bound for `J₁(U)`.** Let `d ≥ 1` and `M > 0`, let `α_p, β_p, α'_p, β'_p` be complex
+numbers with `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` for every prime `p` (Oesterlé's condition (C2)),
+let `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` and, for a
+real number `U`, `G(U, s) = ∏_{p<U} G_p(s)`. Let `0 < η ≤ 1/4` and `η' > 0`, and let `Ψ` be complex
+differentiable on a set `V` containing the half-plane `Re s ≥ 1` and the indented path `Δ` with
+apex `1`, with `γΨ` of rapid decay in the vertical strips of `Re s ≥ 1` (`γ(s) = M^s Γ(s)²`). Then
+the integrand `|γ(s) Ψ(s) (s - 1)^{-3}|` of `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π` is
+integrable on the two half-lines of `Δ`, and (3.2.2) `|J₁(U)| ≤ c₃ B` holds for every bound `B` of
+`|G(U, s)|` on `Δ`, where `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (`c₃` and (3.2.2)). -/
@@ -107,30 +160,13 @@ theorem norm_residueRemainder_le
   set G := partialEuler α β α' β' U
   have hM0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   -- points of `Δ`
-  have hΔpt : ∀ s ∈ indentedPath η η', s ≠ 1 ∧ 1 / 2 < s.re ∧ s.re ≤ 1 := by
-    rintro s ((⟨hre, him⟩ | hs) | hs)
-    · refine ⟨fun h => ?_, by linarith, hre.le⟩
-      rw [h] at him; simp at him; linarith
-    · rw [Complex.mem_reProdIm] at hs
-      obtain ⟨⟨h1, h2⟩, h3⟩ := hs
-      refine ⟨fun h => ?_, by linarith, h2⟩
-      rw [h, one_im, mem_insert_iff, mem_singleton_iff] at h3
-      rcases h3 with h3 | h3 <;> linarith
-    · rw [Complex.mem_reProdIm] at hs
-      obtain ⟨h1, -⟩ := hs
-      rw [mem_singleton_iff] at h1
-      refine ⟨fun h => ?_, by linarith, by linarith⟩
-      rw [h] at h1; simp at h1; linarith
-  have hGamma : ∀ s : ℂ, 0 < s.re → ContinuousAt Gamma s := fun s hs =>
-    (differentiableAt_Gamma s fun m h => by
-      have := congrArg re h; simp at this; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-      ).continuousAt
-  have hgc : ContinuousOn g (indentedPath η η') := by
-    refine (((continuous_id.const_cpow (Or.inl hM0)).continuousOn.mul
-      (fun s hs => ((hGamma s (by linarith [(hΔpt s hs).2.1])).pow 2).continuousWithinAt)).mul
-      (hΨ'.continuousOn.mono hΔ)).mul ?_
-    exact ((continuous_id.sub continuous_const).pow 3).continuousOn.inv₀ fun s hs =>
-      pow_ne_zero 3 (sub_ne_zero.2 (hΔpt s hs).1)
+  have hΔpt : ∀ s ∈ indentedPath η η', s ≠ 1 ∧ 1 / 2 < s.re ∧ s.re ≤ 1 := fun s hs =>
+    have h := indentedPath_facts hη hη' s hs
+    ⟨h.1, by linarith [h.2.1], h.2.2⟩
+  have hGamma : ∀ s : ℂ, 0 < s.re → ContinuousAt Gamma s := fun _ hs =>
+    continuousAt_Gamma_of_re_pos hs
+  have hgc : ContinuousOn g (indentedPath η η') :=
+    continuousOn_residueKernel hM hη hη4 hη' hΔ hΨ'
   have hGc : ContinuousOn G (indentedPath η η') :=
     (partialEuler_holomorphic hC2 U).1.continuousOn.mono fun s hs => (hΔpt s hs).2.1
   have hfc : ContinuousOn (residueIntegrand d M Ψ' G) (indentedPath η η') := by
@@ -245,6 +281,70 @@ theorem norm_residueRemainder_le
   simp only [hg] at e1 e2 e3 e4 e5 ⊢
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB _ (m2 η' (mem_Ici.2 le_rfl)))
   nlinarith [e1, e2, e3, e4, e5, hsum, h1, h2]
+
+/-- **Oesterlé's bound for `J₁(U)`, supremum form.** Let `d ≥ 1` and `M > 0`, let
+`α_p, β_p, α'_p, β'_p` be complex numbers with `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` for every prime
+`p` (Oesterlé's condition (C2)), let
+`G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` and, for a
+real number `U`, `G(U, s) = ∏_{p<U} G_p(s)`. Let `0 < η ≤ 1/4` and `η' > 0`, and let `Ψ` be complex
+differentiable on a set `V` containing the half-plane `Re s ≥ 1` and the indented path `Δ` with
+apex `1`, with `γΨ` of rapid decay in the vertical strips of `Re s ≥ 1` (`γ(s) = M^s Γ(s)²`). Then
+each of the five integrals defining `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π` converges (on the
+two half-lines and the three segments of `Δ`), `|G(U, ·)|` is bounded on `Δ`, and (3.2.2)
+$$|J_1(U)| \le c_3 \sup_{s \in \Delta} |G(U, s)|,$$
+where `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (`c₃` and (3.2.2)). -/
+theorem norm_residueRemainder_le_sSup
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    (U : ℝ) {d M : ℝ} (hd : 1 ≤ d) (hM : 0 < M) {η η' : ℝ} (hη : 0 < η) (hη4 : η ≤ 1 / 4)
+    (hη' : 0 < η') {V : Set ℂ} {Ψ' : ℂ → ℂ} (hsub : {s : ℂ | 1 ≤ s.re} ⊆ V)
+    (hΔ : indentedPath η η' ⊆ V) (hΨ' : DifferentiableOn ℂ Ψ' V)
+    (hdec : RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Ici 1)) :
+    IntegrableOn (fun t : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹)
+        (((1 : ℝ) : ℂ) + t * I)‖) (Iic (-η')) ∧
+      IntegrableOn (fun t : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (((1 : ℝ) : ℂ) + t * I)‖) (Ici η') ∧
+      IntervalIntegrable (fun x : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (x + ((-η' : ℝ) : ℂ) * I)‖) volume (1 - η) 1 ∧
+      IntervalIntegrable (fun y : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (((1 - η : ℝ) : ℂ) + y * I)‖) volume (-η') η' ∧
+      IntervalIntegrable (fun x : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (x + η' * I)‖) volume (1 - η) 1 ∧
+      BddAbove ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') ∧
+      ‖residueRemainder d M Ψ' (partialEuler α β α' β' U) η η'‖ ≤
+        residueRemainderConst M Ψ' η η' *
+          sSup ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') := by
+  obtain ⟨hIic, hIci, hle⟩ := norm_residueRemainder_le hC2 U hd hM hη hη4 hη' hsub hΔ hΨ' hdec
+  have hΔpt := indentedPath_facts hη hη'
+  have hgc := continuousOn_residueKernel hM hη hη4 hη' hΔ hΨ'
+  have hseg : ∀ (p : ℝ → ℂ) (a b : ℝ), a ≤ b → Continuous p →
+      (∀ x ∈ Icc a b, p x ∈ indentedPath η η') →
+      IntervalIntegrable (fun x => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (p x)‖) volume a b :=
+    fun p a b hab hpc hpm => (hgc.comp hpc.continuousOn hpm).norm.intervalIntegrable_of_Icc hab
+  have m3 : ∀ y ∈ ({-η', η'} : Set ℝ), ∀ x ∈ Icc (1 - η) 1, (x : ℂ) + y * I ∈ indentedPath η η' :=
+    fun y hy x hx => by
+      left; right
+      rw [Complex.mem_reProdIm]
+      exact ⟨by simpa using hx, by simpa using hy⟩
+  have m4 : ∀ y ∈ Icc (-η') η', ((1 - η : ℝ) : ℂ) + y * I ∈ indentedPath η η' := fun y hy => by
+    right
+    rw [Complex.mem_reProdIm]
+    simpa using hy
+  obtain ⟨B, hB⟩ := (partialEuler_holomorphic hC2 U).2.2 (3 / 4) (by norm_num)
+  have hbdd : BddAbove ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') := by
+    refine ⟨B, ?_⟩
+    rintro _ ⟨s, hs, rfl⟩
+    exact hB s (by linarith [(hΔpt s hs).2.1])
+  refine ⟨hIic, hIci,
+    hseg (fun x : ℝ => (x : ℂ) + ((-η' : ℝ) : ℂ) * I) (1 - η) 1 (by linarith) (by fun_prop)
+      fun x hx => m3 (-η') (by simp) x hx,
+    hseg (fun y : ℝ => ((1 - η : ℝ) : ℂ) + y * I) (-η') η' (by linarith) (by fun_prop) m4,
+    hseg (fun x : ℝ => (x : ℂ) + η' * I) (1 - η) 1 (by linarith) (by fun_prop)
+      fun x hx => m3 η' (by simp) x hx,
+    hbdd, hle _ fun s hs => le_csSup hbdd ⟨s, hs, rfl⟩⟩
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt
