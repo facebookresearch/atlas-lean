@@ -40,9 +40,8 @@ def G : Digraph (Fin 5) := ⟨fun u v => (u, v) ∈ edges⟩
 
 instance : DecidableRel G.Adj := fun u v => inferInstanceAs (Decidable ((u, v) ∈ edges))
 
-instance (s a : Fin 5) : DecidablePred (IsSimplePath G s a) := fun p => by
-  unfold IsSimplePath
-  infer_instance
+instance (s a : Fin 5) : DecidablePred (IsSimplePath G s a) := fun _ =>
+  decidable_of_iff _ isSimplePath_iff.symm
 
 noncomputable def d (u v : Fin 5) : ℝ := if (u, v) = (0, 4) ∨ (u, v) = (4, 2) then 5 else 1
 
@@ -67,7 +66,7 @@ theorem simplePaths_two : simplePaths G 0 2 = {[0, 1, 2], [0, 1, 3, 2], [0, 4, 2
   rw [mem_simplePaths]
   constructor
   · intro hp
-    have hlen : p.length ≤ 5 := by simpa using hp.2.2.2.length_le_card
+    have hlen : p.length ≤ 5 := by simpa using hp.nodup.length_le_card
     simpa using key p (mem_allLists 5 p hlen) hp
   · intro hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
@@ -80,7 +79,7 @@ theorem simplePaths_one : simplePaths G 0 1 = {[0, 1], [0, 4, 2, 1]} := by
   rw [mem_simplePaths]
   constructor
   · intro hp
-    have hlen : p.length ≤ 5 := by simpa using hp.2.2.2.length_le_card
+    have hlen : p.length ≤ 5 := by simpa using hp.nodup.length_le_card
     simpa using key p (mem_allLists 5 p hlen) hp
   · intro hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp

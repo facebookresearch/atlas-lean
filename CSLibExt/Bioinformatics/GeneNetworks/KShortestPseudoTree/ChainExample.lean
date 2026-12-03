@@ -99,10 +99,6 @@ private theorem getLast?_range'_of_pos {s l : ℕ} (h : 1 ≤ l) :
   · omega
   · rfl
 
-private theorem range'_append_one (s l : ℕ) :
-    List.range' s l ++ [s + l] = List.range' s (l + 1) := by
-  rw [List.range'_concat, Nat.one_mul]
-
 private theorem mem_C {q m x : ℕ} : x ∈ C q m ↔ x = 0 ∨ (m ≤ x ∧ x ≤ q) := by
   simp [C, mem_desc]
 
@@ -189,7 +185,7 @@ private theorem isForm_of_chain {q : ℕ} (hq : 1 ≤ q) (p : List ℕ) :
       · omega
       · refine Or.inr (Or.inl ⟨m, l + 1, hm1, hm2, by omega, by omega, ?_⟩)
         have hv : v = q + 1 + l := by omega
-        rw [hv, D, D, List.append_assoc, range'_append_one]
+        rw [hv, D, D, List.append_assoc, ← List.range'_1_concat]
       · have hlq : l = q := by omega
         subst l
         have hvm : v < m := by
@@ -502,12 +498,13 @@ private theorem pathLength_len {q : ℕ} (p : List (Fin (2 * q + 1))) :
     pathLength (len q) p = pathLength (dR q) (p.map Fin.val) :=
   pathLength_map (dR q) Fin.val p
 
-private theorem isSimplePath_iff {q : ℕ} {s t : Fin (2 * q + 1)} {p : List (Fin (2 * q + 1))} :
+private theorem isSimplePath_graph_iff {q : ℕ} {s t : Fin (2 * q + 1)}
+    {p : List (Fin (2 * q + 1))} :
     IsSimplePath (graph q) s t p ↔ (p.map Fin.val).head? = some s.val ∧
       (p.map Fin.val).getLast? = some t.val ∧ (p.map Fin.val).IsChain (adjN q) ∧
       (p.map Fin.val).Nodup := by
-  unfold IsSimplePath
-  rw [List.head?_map, List.getLast?_map, List.isChain_map, List.nodup_map_iff Fin.val_injective]
+  rw [KShortestPseudoTree.isSimplePath_iff, List.head?_map, List.getLast?_map, List.isChain_map,
+    List.nodup_map_iff Fin.val_injective]
   have hinj := Option.map_injective (Fin.val_injective (n := 2 * q + 1))
   constructor
   · rintro ⟨h1, h2, h3, h4⟩
@@ -518,7 +515,7 @@ private theorem isSimplePath_iff {q : ℕ} {s t : Fin (2 * q + 1)} {p : List (Fi
 private theorem isForm_of_mem_simplePaths {q : ℕ} (hq : 1 ≤ q) {t : Fin (2 * q + 1)}
     {p : List (Fin (2 * q + 1))} (hp : p ∈ simplePaths (graph q) 0 t) :
     IsForm q (p.map Fin.val) ∧ (p.map Fin.val).getLast? = some t.val := by
-  obtain ⟨h1, h2, h3, h4⟩ := isSimplePath_iff.mp (mem_simplePaths.mp hp)
+  obtain ⟨h1, h2, h3, h4⟩ := isSimplePath_graph_iff.mp (mem_simplePaths.mp hp)
   exact ⟨isForm_of_chain hq _ h1 h3 h4, h2⟩
 
 private theorem lt_of_mem_E {q m j i x : ℕ} (hjm : j < m) (hm2 : m ≤ q) (hx : x ∈ E q m j i) :
@@ -539,7 +536,7 @@ private theorem mem_topPaths_two {q i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hiq
   have hval : (toFin q (E q (i + 1) i i)).map Fin.val = E q (i + 1) i i :=
     map_val_toFin fun x hx => lt_of_mem_E (by omega) (by omega) hx
   have hsimple : toFin q (E q (i + 1) i i) ∈ simplePaths (graph q) 0 (vtx q i hiq.le) := by
-    refine mem_simplePaths.mpr (isSimplePath_iff.mpr ?_)
+    refine mem_simplePaths.mpr (isSimplePath_graph_iff.mpr ?_)
     rw [hval]
     exact ⟨rfl, getLast?_E le_rfl, isChain_E hq hi1 le_rfl (by omega) (by omega),
       nodup_E hi1 (by omega) (by omega)⟩
