@@ -37,8 +37,10 @@ is a record `FieldOpCount` of the numbers of field multiplications, squarings an
 * `doubleThenAdd a P Q` doubles `P` with `affineDouble a` and adds `Q` to the result with
   `affineAdd a`, the affine doubling and addition algorithms on `y² = x³ + a x + b`, with `none` for
   the point at infinity. Each has a generic branch, the tangent for `affineDouble` and the chord for
-  `affineAdd`, and branches for the point at infinity and for vertical lines; they compute the
-  coordinates of `2P` and `P + Q` for all points (`affineDouble_coords` and `affineAdd_coords`).
+  `affineAdd`; their other branches handle the point at infinity, vertical lines and, in
+  `affineAdd`, equal points, which it doubles. On a curve in short normal form, with `a = a₄`, they
+  compute the coordinates of `2P` and of `P + Q` for all points (`affineDouble_coords` and
+  `affineAdd_coords`).
 
 ## Cost model
 
