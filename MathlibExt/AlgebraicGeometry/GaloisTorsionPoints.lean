@@ -14,9 +14,9 @@ public import MathlibExt.AlgebraicGeometry.GaloisSchemeOperatorTranslation
 # Torsion points of an abelian variety and the Galois action on them
 
 Let `A` be an abelian scheme over a field `k`, `K/k` an extension and `σ ∈ Aut(K/k)`. The
-`K`-points `b : 𝟙 ⟶ A_K` of `A_K` form a commutative group, and `A_n(K)` (`torsionPoints`) is its
-subgroup of points killed by `n`, Mathlib's `AddSubgroup.torsionBy` of the group written
-additively; a point lies in it exactly when multiplication by `n` on `A_K` kills it.
+`K`-points `b : 𝟙 ⟶ A_K` of `A_K` form a commutative group, and `A_n(K)` is its subgroup of points
+killed by `n`: Mathlib's `AddSubgroup.torsionBy` of the group written additively, denoted `A_[n]`
+in this file. A point lies in it exactly when multiplication by `n` on `A_K` kills it.
 
 Galois conjugation of points `b ↦ σb` (`galoisConjugatePoint`, which applies `σ` to coordinates)
 is a left action by group automorphisms (`galoisPointEquiv`), and so restricts to the action
@@ -49,22 +49,14 @@ local notation "specσ" σ => Spec.map (CommRingCat.ofHom (AlgHom.toRingHom (Alg
 local notation "AK" => AbelianScheme.model (AbelianScheme.baseChange A (fieldMap k K))
 local notation "nK" => AbelianScheme.multiplication (AbelianScheme.baseChange A (fieldMap k K))
 local notation "pt" => 𝟙_ (Over (Spec (CommRingCat.of K))) ⟶ AK
+local notation "A_[" n "]" => AddSubgroup.torsionBy (Additive (pt)) n
 local notation "eT" => Equiv.symm (Adjunction.homEquiv (Over.mapPullbackAdj (fieldMap k K))
   (𝟙_ (Over (Spec (CommRingCat.of K)))) (AbelianScheme.model A))
 
-/-- The group `A_n(K)` of `K`-points of `A_K` killed by `n`: Mathlib's `AddSubgroup.torsionBy` of
-the commutative group of `K`-points `𝟙 ⟶ A_K`, written additively. -/
-abbrev torsionPoints (n : ℤ) : AddSubgroup (Additive (pt)) :=
-  AddSubgroup.torsionBy _ n
-
--- Multiplication by `n` on a `K`-point is its `n`-th power.
-theorem comp_multiplication (b : pt) (n : ℤ) : b ≫ nK n = b ^ n :=
-  (GrpObj.comp_zpow b (𝟙 _) n).trans (congrArg (· ^ n) (Category.comp_id b))
-
 -- A `K`-point lies in `A_n(K)` exactly when multiplication by `n` kills it.
-theorem mem_torsionPoints_iff (n : ℤ) (b : pt) :
-    Additive.ofMul b ∈ torsionPoints K A n ↔ b ≫ nK n = 1 := by
-  rw [comp_multiplication]
+theorem mem_torsionPoints_iff (n : ℤ) (b : pt) : Additive.ofMul b ∈ A_[n] ↔ b ≫ nK n = 1 := by
+  change _ ↔ b ≫ 𝟙 AK ^ n = 1
+  rw [GrpObj.comp_zpow, Category.comp_id]
   exact Submodule.mem_torsionBy_iff _ _
 
 -- `Spec σ` as an endomorphism of `Spec K` over `Spec k`.
@@ -78,9 +70,10 @@ private def specσOver (σ : K ≃ₐ[k] K) :
 -- The transpose of `σb` along `Over.map ⊣ Over.pullback` is `Spec σ` followed by that of `b`.
 private theorem transpose_galoisConjugatePoint (σ : K ≃ₐ[k] K) (b : pt) :
     eT (galoisConjugatePoint K A σ b) = specσOver K σ ≫ eT b :=
-  Over.OverMorphism.ext <| (transpose_left K A _).trans
-    ((galoisConjugatePoint_left_fst K A σ b).trans
-      (congrArg ((specσ σ) ≫ ·) (transpose_left K A b).symm))
+  Over.OverMorphism.ext <| (Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) _).trans
+    ((pullback.lift_fst _ _ _).trans
+      (congrArg ((specσ σ) ≫ ·)
+        (Over.mapPullbackAdj_homEquiv_symm_apply_left (fieldMap k K) b).symm))
 
 -- Galois conjugation of `K`-points is multiplicative.
 theorem galoisConjugatePoint_mul (σ : K ≃ₐ[k] K) (b c : pt) :
@@ -103,17 +96,17 @@ theorem galoisConjugatePoint_galoisConjugatePoint (σ τ : K ≃ₐ[k] K) (b : p
   apply pullback.hom_ext
   · have h : (specσ σ) ≫ (specσ τ) = specσ (σ * τ) :=
       (Spec.map_comp _ _).symm.trans (congrArg Spec.map rfl)
-    exact (galoisConjugatePoint_left_fst K A σ _).trans
-      ((congrArg ((specσ σ) ≫ ·) (galoisConjugatePoint_left_fst K A τ b)).trans
+    exact (pullback.lift_fst _ _ _).trans
+      ((congrArg ((specσ σ) ≫ ·) (pullback.lift_fst _ _ _)).trans
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ b.left ≫ pullback.fst _ _) h).trans
-      (galoisConjugatePoint_left_fst K A (σ * τ) b).symm)))
+      (pullback.lift_fst _ _ _).symm)))
   · exact (pullback.lift_snd _ _ _).trans (pullback.lift_snd _ _ _).symm
 
 -- The identity of `K` fixes every `K`-point.
 theorem galoisConjugatePoint_one_left (b : pt) : galoisConjugatePoint K A 1 b = b := by
   apply Over.OverMorphism.ext
   apply pullback.hom_ext
-  · exact (galoisConjugatePoint_left_fst K A 1 b).trans
+  · exact (pullback.lift_fst _ _ _).trans
       ((congrArg (· ≫ b.left ≫ pullback.fst _ _) (Spec.map_id _)).trans (Category.id_comp _))
   · exact (pullback.lift_snd _ _ _).trans (Over.w b).symm
 
@@ -128,11 +121,12 @@ def galoisPointEquiv (σ : K ≃ₐ[k] K) : (pt) ≃* (pt) where
     (by rw [mul_inv_cancel, galoisConjugatePoint_one_left])
   map_mul' := galoisConjugatePoint_mul K A σ
 
-/-- The action `s` of `σ ∈ Aut(K/k)` on the group `A_n(K)` of `n`-torsion `K`-points of `A_K`:
-the restriction of Galois conjugation of points (`galoisPointEquiv`), which preserves `A_n(K)`. -/
-def galoisTorsionEquiv (σ : K ≃ₐ[k] K) (n : ℤ) : torsionPoints K A n ≃+ torsionPoints K A n :=
+/-- The action `s` of `σ ∈ Aut(K/k)` on the group `A_n(K)` of `n`-torsion `K`-points of `A_K`
+(`AddSubgroup.torsionBy`): the restriction of Galois conjugation of points (`galoisPointEquiv`),
+which preserves `A_n(K)`. -/
+def galoisTorsionEquiv (σ : K ≃ₐ[k] K) (n : ℤ) : A_[n] ≃+ A_[n] :=
   let e := MulEquiv.toAdditive (galoisPointEquiv K A σ)
-  (e.addSubgroupMap (torsionPoints K A n)).trans (AddEquiv.addSubgroupCongr (by
+  (e.addSubgroupMap (A_[n])).trans (AddEquiv.addSubgroupCongr (by
     apply le_antisymm
     · rintro _ ⟨y, hy, rfl⟩
       exact (Submodule.mem_torsionBy_iff _ _).2 (by
@@ -143,14 +137,14 @@ def galoisTorsionEquiv (σ : K ≃ₐ[k] K) (n : ℤ) : torsionPoints K A n ≃+
 
 -- The action `s` is Galois conjugation of points.
 @[simp]
-theorem galoisTorsionEquiv_apply (σ : K ≃ₐ[k] K) (n : ℤ) (b : torsionPoints K A n) :
+theorem galoisTorsionEquiv_apply (σ : K ≃ₐ[k] K) (n : ℤ) (b : A_[n]) :
     (galoisTorsionEquiv K A σ n b : Additive (pt)).toMul =
       galoisConjugatePoint K A σ (b : Additive (pt)).toMul :=
   rfl
 
 -- The inverse of the action `s` of `σ` is Galois conjugation by `σ⁻¹`.
 @[simp]
-theorem galoisTorsionEquiv_symm_apply (σ : K ≃ₐ[k] K) (n : ℤ) (b : torsionPoints K A n) :
+theorem galoisTorsionEquiv_symm_apply (σ : K ≃ₐ[k] K) (n : ℤ) (b : A_[n]) :
     ((galoisTorsionEquiv K A σ n).symm b : Additive (pt)).toMul =
       galoisConjugatePoint K A σ⁻¹ (b : Additive (pt)).toMul :=
   rfl
@@ -161,7 +155,7 @@ theorem galoisTorsionEquiv_symm_apply (σ : K ≃ₐ[k] K) (n : ℤ) (b : torsio
 theorem mulRight_comp_multiplication (n : ℤ) (a : pt) (ha : a ^ n = 1) :
     (GrpObj.mulRight a).hom ≫ nK n = nK n := by
   change _ ≫ 𝟙 AK ^ n = 𝟙 AK ^ n
-  rw [GrpObj.comp_zpow, Category.comp_id, mulRight_hom_eq, mul_zpow, ← GrpObj.comp_zpow, ha,
-    comp_one, _root_.mul_one]
+  rw [GrpObj.comp_zpow, Category.comp_id, GrpObj.mulRight_hom, ← Hom.mul_def, mul_zpow,
+    ← GrpObj.comp_zpow, ha, comp_one, _root_.mul_one]
 
 end MathlibExt.AlgebraicGeometry.GeometricAdicGaloisOperators
