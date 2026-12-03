@@ -483,7 +483,6 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
     have hRaugmented : R ≤ augmentedRadius := by
       exact (min_le_right (1 : ℝ) _).trans (min_le_right _ _)
     have hr : 0 < r := by dsimp only [r]; linarith
-    have hq : 0 < q := by dsimp only [q]; linarith
     have hrOne : 2 * r ≤ 1 := by
       dsimp only [r]
       linarith
@@ -523,7 +522,7 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
       have hbound := norm_ons_scaleDecEdgeWeight_le
         base edge t r hr.le ht hbase
       apply ons_MvSeriesEvalSummable_decFormalRoot L
-        (ons_scaleDecEdgeWeight base edge t) a b q hq.le
+        (ons_scaleDecEdgeWeight base edge t) a b q
       · intro e
         exact (hbound e).trans hrOne
       · intro d
@@ -555,7 +554,7 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
         have hbound := norm_ons_scaleDecEdgeWeight_le
           scaled edge t r hr.le ht hscaled
         apply ons_MvSeriesEvalSummable_decFormalRoot L
-          (ons_scaleDecEdgeWeight scaled edge t) a b q hq.le
+          (ons_scaleDecEdgeWeight scaled edge t) a b q
         · intro e
           exact (hbound e).trans hrOne
         · intro d
@@ -571,7 +570,7 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
         have hbound := norm_ons_scaleDecEdgeWeight_le
           scaled edge t r hr.le ht hscaled
         exact ons_mvSeriesEval_decFormalRoot L
-          (ons_scaleDecEdgeWeight scaled edge t) a b q hq.le
+          (ons_scaleDecEdgeWeight scaled edge t) a b q
           (fun e ↦ (hbound e).trans hrOne)
           (fun d ↦ hbound s(d, ons_dartRev L d)) hcard
       have hscaleOneScaled :

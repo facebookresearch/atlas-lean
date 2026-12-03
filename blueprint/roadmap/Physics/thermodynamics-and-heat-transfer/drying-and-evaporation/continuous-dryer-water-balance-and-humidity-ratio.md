@@ -11,10 +11,6 @@ ratio is $Y = \varepsilon\,p_v/(P - p_v)$ with $\varepsilon = M_{\mathrm{water}}
 model constant. The latent and sensible duties of the dryer enter the open energy balance on the same time basis. Drying kinetics
 are outside this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *Gas Vapor Mixtures and Air-Conditioning*, ME 322 lecture slides, Portland State University, 2007, p. 5 (humidity ratio $\omega = 0.622\,p_v/(p - p_v)$), <http://web.cecs.pdx.edu/~gerry/class/ME322/notes/pdf/ME322_GasVaporAC_slides.pdf>.

@@ -5,3 +5,5 @@
 - [Moment equations for size-independent growth](moment-equations-for-size-independent-growth.md)
 - [Two-pivot remapping](two-pivot-remapping.md)
 - [Continuum population balances](continuum-population-balances.md)
+- [Aggregation and breakage gain](aggregation-breakage-gain.md)
+- [Aggregation and breakage loss rate](aggregation-breakage-loss.md)
