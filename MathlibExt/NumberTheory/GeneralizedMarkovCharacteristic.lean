@@ -174,12 +174,12 @@ public def fareyTreeStep (T : (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)) (d :
   | false, (x, y, _) => (x, (x.1 + y.1, x.2 + y.2), y)
   | true, (_, y, z) => (y, (y.1 + z.1, y.2 + z.2), z)
 
-/-- **Left Farey step.** A false direction keeps the left and middle pairs as endpoints
+/- **Left Farey step.** A false direction keeps the left and middle pairs as endpoints
 and puts their componentwise sum in the middle. -/
 public theorem fareyTreeStep_false (x y z : ℕ × ℕ) :
     fareyTreeStep (x, y, z) false = (x, (x.1 + y.1, x.2 + y.2), y) := rfl
 
-/-- **Right Farey step.** A true direction keeps the middle and right pairs as endpoints
+/- **Right Farey step.** A true direction keeps the middle and right pairs as endpoints
 and puts their componentwise sum in the middle. -/
 public theorem fareyTreeStep_true (x y z : ℕ × ℕ) :
     fareyTreeStep (x, y, z) true = (y, (y.1 + z.1, y.2 + z.2), z) := rfl
