@@ -170,8 +170,8 @@ def id (T : Monad C) : EMBaseChange T T (𝟭 C) where
   unit_app := by simp
   multiplication_app := by simp
 
-/-- The lift of the identity comparison is canonically the identity on the
-Eilenberg--Moore category.  This is the unitor for the base-change pseudofunctor. -/
+/-- The canonical comparison between the lift of identity base change and the identity functor
+on the Eilenberg--Moore category. -/
 def liftIdIso (T : Monad C) : (id T).lift ≅ 𝟭 T.Algebra :=
   NatIso.ofComponents
     (fun A => Algebra.isoMk (Iso.refl _) (by
@@ -276,8 +276,8 @@ def comp (M : EMBaseChange T S F) (N : EMBaseChange S U G) :
     slice_lhs 1 2 => rw [← U.map_comp]
     simp only [Category.assoc]
 
-/-- The lift of a composite base-change comparison is canonically the composite of the lifts.
-This is the compositor for the pseudofunctor of Eilenberg--Moore categories. -/
+/-- The canonical composition comparison between the lift of composite base change
+and the composite of its two algebra transport functors. -/
 def liftCompIso (M : EMBaseChange T S F) (N : EMBaseChange S U G) :
     (M.comp N).lift ≅ M.lift ⋙ N.lift :=
   NatIso.ofComponents
@@ -295,9 +295,9 @@ def liftCompIso (M : EMBaseChange T S F) (N : EMBaseChange S U G) :
 
 variable {F₁ F₂ F₃ : C ⥤ D}
 
-/-- A 2-cell between Eilenberg--Moore base changes is a natural transformation of their
-carrier functors commuting with the two monad comparisons.  This is the precise condition under
-which a transformation of reindexing functors acts on structured objects. -/
+/-- A compatible transformation between Eilenberg--Moore base changes is a natural
+transformation of the carrier functors commuting with the monad comparisons.
+This equation lets the transformation act on algebras through the transport functors. -/
 structure TwoCell (M : EMBaseChange T S F₁) (N : EMBaseChange T S F₂) where
   /-- The transformation between the underlying carrier functors. -/
   carrier : F₁ ⟶ F₂
@@ -366,7 +366,7 @@ def hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
     simp only [Functor.comp_obj, Category.assoc]
 
 /-- A compatible 2-cell of carrier base changes lifts to a natural transformation of
-Eilenberg--Moore reindexing functors. -/
+Eilenberg--Moore algebra transport functors. -/
 def lift (α : TwoCell M N) : M.lift ⟶ N.lift where
   app A :=
     { f := α.carrier.app A.A
@@ -405,8 +405,8 @@ theorem lift_comp (α : TwoCell M N) (β : TwoCell N P) :
   ext A
   rfl
 
-/-- Eilenberg--Moore lifting preserves horizontal composition through its canonical
-compositors.  This is the pseudofunctorial 2-cell law of the algebra doctrine. -/
+/-- Eilenberg--Moore lifting respects binary horizontal composition through the canonical
+composition comparisons between algebra transport functors. -/
 theorem lift_hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
     (α.hcomp β).lift =
       (M₁.liftCompIso N₁).hom ≫ (α.lift ◫ β.lift) ≫
@@ -416,7 +416,7 @@ theorem lift_hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
     EMBaseChange.liftObj, EMBaseChange.liftMap, NatIso.ofComponents, Algebra.isoMk]
 
 /-- An invertible compatible carrier transformation lifts to an isomorphism of
-Eilenberg--Moore reindexing functors.  Compatibility of the inverse follows automatically. -/
+algebra transport functors. Compatibility of the inverse follows automatically. -/
 def liftIso (e : F₁ ≅ F₂)
     (compatibility_app : ∀ X,
       S.map (e.hom.app X) ≫ N.comparison.app X =
