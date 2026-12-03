@@ -5,7 +5,7 @@ This node is still to be broken down: the statement is precise, but its proof is
 A **CM field** is a totally imaginary quadratic extension $E$ of a totally real number field; it has
 an involution $\iota \ne 1$ such that complex conjugation acts on $\sigma(E)$ as $\sigma \iota
 \sigma^{-1}$ for every embedding $\sigma \colon E \to \mathbb{C}$. An
-[abelian variety](../abelian-scheme.md) $A$ over $\mathbb{C}$ has **complex multiplication** by $E$ if
+[abelian variety](../abelian-schemes/abelian-scheme.md) $A$ over $\mathbb{C}$ has **complex multiplication** by $E$ if
 $E \subset \operatorname{End}(A) \otimes \mathbb{Q}$, $2 \dim A = [E : \mathbb{Q}]$, and for some
 [polarization](../polarization.md) $\lambda$ of $A$ the Rosati involution $\alpha \mapsto \lambda^{-1}
 \circ \alpha^\vee \circ \lambda$ of $\operatorname{End}(A) \otimes \mathbb{Q}$, with $\alpha^\vee$
@@ -43,7 +43,7 @@ trivial on the $\ell^m$-torsion is trivial when $\ell^m \ge 3$).
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties and abelian schemes
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties and abelian schemes
 - [Polarization](../polarization.md), for the Rosati involution
 - [Dual abelian variety](../dual-abelian-variety.md), for the dual homomorphism $\alpha^\vee$
 
