@@ -20,7 +20,9 @@ A concrete parameter set and the main theorem under a constant dosing schedule; 
 tumor-free solution whose immune, estrogen and agent compartments relax exponentially; the
 one-sided convention at `t = 0`; and, for each of the half-saturation constants `o`, `g`, `j_M`
 and `ξ`, parameters with that constant `0` and the other three positive, a continuous
-non-negative dosing schedule and an initial state in `ℝ⁵₊` from which no solution starts. -/
+non-negative dosing schedule and an initial state in `ℝ⁵₊` from which no solution starts. It also
+checks positive invariance with `ξ = 0`, with an explicit solution showing that this case is not
+vacuous, and uniqueness and invariance for the discontinuous step schedule `1_{[1, ∞)}`. -/
 
 open Set Filter Topology Domains.Biology.CancerGenomics.ERPositiveCombinedTherapy
 open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount hasDerivAt_amount)
@@ -366,7 +368,7 @@ example {N T I E M : ℝ → ℝ} (h : IsSolution jMZeroParams (fun _ => 1) N T 
     simp [jMZeroParams, xiZeroParams]
     field_simp
 
-/-! ### Invariance and uniqueness without positivity or continuity -/
+/-! ### Invariance without positivity, and uniqueness and invariance without continuity -/
 
 /-- Positive invariance needs no positive half-saturation constants: with `ξ = 0` and the dosing
 schedule `0`, `(N, T, I, E, M)(t) = (0, 0, 1 + t, 0, e^t)` is a solution, and every solution whose

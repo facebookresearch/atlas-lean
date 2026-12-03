@@ -370,9 +370,10 @@ private lemma exists_div_add_mem_Icc {c : ℝ} (hc : 0 ≤ c) :
 
 -- `ℝ⁵₊` is positively invariant for all parameters and every dosing schedule that is non-negative
 -- on `[0, ∞)`. The times of `[t₀, t]` where the state lies in `ℝ⁵₊` form a closed set that extends
--- to the right from each of its points: there every coordinate stays above some `-δ`, so the
--- ratios of the field lie in `[-1, 1]` and each coordinate `u` has `u' ≥ C u` where `u < 0`
--- (`nonneg_of_deriv_right_ge`), with `N` and `E` before `T`, whose source they keep non-negative.
+-- to the right from each of its points before `t`: there every coordinate stays above some `-δ`,
+-- so the ratios of the field lie in `[-1, 1]` and each coordinate `u` has `u' ≥ C u` where
+-- `u < 0` (`nonneg_of_deriv_right_ge`), with `N` and `E` before `T`, whose source they keep
+-- non-negative.
 private lemma IsSolution.pack_nonneg {vM N T I E M : ℝ → ℝ} (h : IsSolution P vM N T I E M)
     (hv₀ : ∀ t, 0 ≤ t → 0 ≤ vM t) {t₀ : ℝ} (ht₀ : 0 ≤ t₀) (h0 : 0 ≤ pack N T I E M t₀) :
     ∀ t, t₀ ≤ t → 0 ≤ pack N T I E M t := by
@@ -515,7 +516,8 @@ private lemma IsSolution.pack_nonneg {vM N T I E M : ℝ → ℝ} (h : IsSolutio
 
 -- The field at the positive part `y⁺` of the state, with the dosing schedule read at `max t 0`:
 -- a field on `ℝ × (Fin 5 → ℝ)`. When `o`, `g`, `j_M` and `ξ` are positive, it is locally Lipschitz
--- everywhere, and it is continuous when `vM` is also continuous on `[0, ∞)`.
+-- in the state, uniformly in time near each point (`posField_lipschitz`), and it is continuous
+-- when `vM` is also continuous on `[0, ∞)`.
 private noncomputable def posField (vM : ℝ → ℝ) (q : ℝ × (Fin 5 → ℝ)) : Fin 5 → ℝ :=
   field P (vM (max q.1 0)) q.2⁺
 
@@ -625,7 +627,9 @@ private lemma sum_field_le (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ :
     Matrix.cons_val]
   linarith
 
--- A non-negative solution of the packed system for all `t ≥ 0`, with two-sided derivatives.
+-- When `o`, `g`, `j_M` and `ξ` are positive and `vM` is continuous and non-negative on `[0, ∞)`,
+-- every initial state in `ℝ⁵₊` starts a non-negative solution of the packed system for all
+-- `t ≥ 0`, with two-sided derivatives.
 private lemma exists_nonneg_solution (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM)
     (hξ : 0 < P.ξ) {vM : ℝ → ℝ} (hv : ContinuousOn vM (Ici 0)) (hv₀ : ∀ t, 0 ≤ t → 0 ≤ vM t)
     {x₀ : Fin 5 → ℝ} (hx₀ : 0 ≤ x₀) :
