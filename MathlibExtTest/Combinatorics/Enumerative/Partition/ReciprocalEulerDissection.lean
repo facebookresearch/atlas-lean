@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum.IsSquare
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 open MetaMathlibExt PowerSeries
@@ -54,24 +53,6 @@ private lemma pentagonal_constant : constantCoeff (pentagonalSeries ℤ) = 1 := 
   rw [← qEulerProduct_one]
   exact constantCoeff_qEulerProduct (le_refl 1)
 
-private lemma pentagonal_coeff_one : coeff 1 (pentagonalSeries ℤ) = -1 := by
-  rw [show 1 = pentagonal 1 by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal,
-    Int.negOnePow_one]
-  rfl
-
-private lemma pentagonal_coeff_two : coeff 2 (pentagonalSeries ℤ) = -1 := by
-  rw [show 2 = pentagonal (-1) by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal,
-    Int.negOnePow_neg, Int.negOnePow_one]
-  rfl
-
-private lemma pentagonal_coeff_three : coeff 3 (pentagonalSeries ℤ) = 0 := by
-  apply coeff_pentagonalSeries_eq_zero
-  rintro ⟨j, hj⟩
-  have h := two_mul_natCast_pentagonal j
-  rw [hj] at h
-  norm_num at h
-  exact (show ¬ IsSquare (73 : ℤ) by norm_num) ⟨6 * j - 1, by nlinarith only [h]⟩
-
 private lemma coeff_two_mul (F G : ℤ⟦X⟧) :
     coeff 2 (F * G) = constantCoeff F * coeff 2 G + coeff 1 F * coeff 1 G +
       coeff 2 F * constantCoeff G := by
@@ -93,7 +74,7 @@ example :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     norm_num [pow_succ, coeff_three_mul, coeff_two_mul, coeff_one_mul, coeff_X,
       qEulerProduct_eq_expand, coeff_expand, pentagonal_constant,
-      pentagonal_coeff_one, pentagonal_coeff_two, pentagonal_coeff_three]
+      coeff_pentagonalSeries_one, coeff_pentagonalSeries_two, coeff_pentagonalSeries_three]
 
 -- The first Euler product is also an independent check of the general substitution formula.
 example : 𝔣 1 = expand 1 one_ne_zero (pentagonalSeries ℤ) := by
@@ -111,7 +92,7 @@ example : coeff 1 (𝔣 2 ^ 5 * 𝔣 8 * 𝔣 16 ^ 2) = 0 ∧
     coeff 1 (2 * X * 𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4) = 2 := by
   refine ⟨?_, ?_, ?_⟩ <;>
     norm_num [pow_succ, coeff_one_mul, coeff_X, qEulerProduct_eq_expand, coeff_expand,
-      pentagonal_constant, pentagonal_coeff_one]
+      pentagonal_constant, coeff_pentagonalSeries_one]
 
 open QPochhammer in
 -- Compute the two values at q = 0 directly from the infinite product of ones.

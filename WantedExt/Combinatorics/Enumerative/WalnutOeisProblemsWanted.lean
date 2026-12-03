@@ -129,30 +129,6 @@ public theorem_wanted upperWythoffUnsumWord_prefix_next {j : ℕ} {V : List ℕ}
       ((upperWythoffUnsumWord (j + 1)).sum = (upperWythoffUnsumWord j).sum →
         upperWythoffUnsumWord (j + 1) = upperWythoffUnsumWord j)
 
-
-/-- **Recursion for the words $W_i$ of the unsum gap sequence.** For each $i$ let $V_i$ be the
-word $W_i$ with its first and last digit removed, write $|W|$ for the length of a word $W$, and
-denote concatenation of words by juxtaposition. For every $i \ge 2$: if $i$ is odd, then
-$W_{i+1} = W_i \, 5 \, V_{i-1} \, 3$; if $i$ is even, then $W_{i+1} = 3 \, V_i \, 5 \, W_{i-1}$;
-and in both cases $|W_{i+1}| = |W_i| + |W_{i-1}|$. Moreover $|W_1| = 1$, $|W_2| = 2$, and
-$|W_i| = F_{i+1}$ for every $i \ge 1$, where $F_m$ is the $m$-th Fibonacci number ($F_0 = 0$,
-$F_1 = 1$).
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 8 (`jis-2025-25.3.8-lem-8`). -/
-public theorem_wanted upperWythoffUnsumPalindrome_succ :
-    (∀ i, 2 ≤ i →
-      (Odd i → upperWythoffUnsumPalindrome (i + 1) = upperWythoffUnsumPalindrome i ++
-        5 :: (upperWythoffUnsumPalindrome (i - 1)).tail.dropLast ++ [3]) ∧
-      (Even i → upperWythoffUnsumPalindrome (i + 1) =
-        3 :: (upperWythoffUnsumPalindrome i).tail.dropLast ++
-          5 :: upperWythoffUnsumPalindrome (i - 1)) ∧
-      (upperWythoffUnsumPalindrome (i + 1)).length =
-        (upperWythoffUnsumPalindrome i).length + (upperWythoffUnsumPalindrome (i - 1)).length) ∧
-    (upperWythoffUnsumPalindrome 1).length = 1 ∧ (upperWythoffUnsumPalindrome 2).length = 2 ∧
-    ∀ i, 1 ≤ i → (upperWythoffUnsumPalindrome i).length = Nat.fib (i + 1)
-
 /-- **Iterates of the period-doubling substitution.** Write the period-doubling substitution
 $a \mapsto ab$, $b \mapsto aa$ over the letters $a = 1$ and $b = 0$, so that it sends $1$ to $10$
 and $0$ to $11$. The $n$-th period-doubling iterate is the word obtained by applying this
