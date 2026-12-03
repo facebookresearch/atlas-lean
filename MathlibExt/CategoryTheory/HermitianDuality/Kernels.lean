@@ -47,8 +47,9 @@ variable (k : K ⟶ X) (f : X ⟶ Y) (w : k ≫ f = 0)
 /-- In a category `C` with zero morphisms, let `D : Cᵒᵖ ⥤ C` preserve them and let
 `δ : 𝟭 C ⟶ D.rightOp ⋙ D` be natural. For Hermitian objects `K`, `X`, `Y`, `Z`,
 given `k : K ⟶ X`, `f : X ⟶ Y`, `w : k ≫ f = 0`, a limiting ambient kernel fork
-`hi` for `k.hom` and a colimiting ambient cokernel cofork `hr` for `k.adjoint`, each
-`g : Z ⟶ X` with `wg : g ≫ f = 0` determines a pair `Z ⟶ K`.
+`hi` of `f.hom` with leg `k.hom` and a colimiting ambient cokernel cofork `hr` of
+`f.adjoint` with leg `k.adjoint`, each `g : Z ⟶ X` with `wg : g ≫ f = 0` determines a pair
+`Z ⟶ K`.
 Its forward map is `hi.lift (KernelFork.ofι g.hom _)`; its adjoint is
 `hr.desc (CokernelCofork.ofπ g.adjoint _)`, and the pair satisfies the Hermitian relation. -/
 def kernelLift (g : Z ⟶ X) (wg : g ≫ f = 0) : Z ⟶ K := by
@@ -69,19 +70,28 @@ def kernelLift (g : Z ⟶ X) (wg : g ≫ f = 0) : Z ⟶ K := by
     _ = (k.adjoint ≫ K.form) ≫ D.map a.1.op := by rw [k.relation]
     _ = k.adjoint ≫ (K.form ≫ D.map a.1.op) := Category.assoc _ _ _
 
-/-- Under the given kernel/cokernel witnesses, the forward component of `kernelLift ... g`
-is exactly `hi.lift (KernelFork.ofι g.hom _)`. -/
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`k : K ⟶ X`, `f : X ⟶ Y` satisfy `w : k ≫ f = 0`. If `hi` is a limiting kernel fork
+of `f.hom` with leg `k.hom`, and `hr` a colimiting cokernel cofork of `f.adjoint` with
+leg `k.adjoint`, then for `g : Z ⟶ X` with `wg : g ≫ f = 0`,
+`(kernelLift k f w hi hr g wg).hom = hi.lift (KernelFork.ofι g.hom _)`. -/
 theorem kernelLift_hom (g : Z ⟶ X) (wg : g ≫ f = 0) :
     (kernelLift k f w hi hr g wg).hom =
       hi.lift (KernelFork.ofι g.hom ((comp_eq_zero_iff g f).mp wg).1) := rfl
 
-/-- Under the given kernel/cokernel witnesses, the adjoint component of `kernelLift ... g`
-is exactly `hr.desc (CokernelCofork.ofπ g.adjoint _)`. -/
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`k : K ⟶ X`, `f : X ⟶ Y` satisfy `w : k ≫ f = 0`. If `hi` is a limiting kernel fork
+of `f.hom` with leg `k.hom`, and `hr` a colimiting cokernel cofork of `f.adjoint` with
+leg `k.adjoint`, then for `g : Z ⟶ X` with `wg : g ≫ f = 0`,
+`(kernelLift k f w hi hr g wg).adjoint = hr.desc (CokernelCofork.ofπ g.adjoint _)`. -/
 theorem kernelLift_adjoint (g : Z ⟶ X) (wg : g ≫ f = 0) :
     (kernelLift k f w hi hr g wg).adjoint =
       hr.desc (CokernelCofork.ofπ g.adjoint ((comp_eq_zero_iff g f).mp wg).2) := rfl
 
-/-- Under the given ambient witnesses and `g ≫ f = 0`, the pair factorization is
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`k : K ⟶ X`, `f : X ⟶ Y` satisfy `w : k ≫ f = 0`. If `hi` is a limiting kernel fork
+of `f.hom` with leg `k.hom`, and `hr` a colimiting cokernel cofork of `f.adjoint` with
+leg `k.adjoint`, then every `g : Z ⟶ X` with `wg : g ≫ f = 0` satisfies
 `kernelLift k f w hi hr g wg ≫ k = g`. -/
 @[reassoc]
 theorem kernelLift_comp (g : Z ⟶ X) (wg : g ≫ f = 0) :
@@ -89,8 +99,11 @@ theorem kernelLift_comp (g : Z ⟶ X) (wg : g ≫ f = 0) :
   ext (KernelFork.IsLimit.lift' hi g.hom ((comp_eq_zero_iff g f).mp wg).1).2
     (CokernelCofork.IsColimit.desc' hr g.adjoint ((comp_eq_zero_iff g f).mp wg).2).2
 
-/-- Under the given ambient kernel/cokernel witnesses, any pair `m : Z ⟶ K` satisfying
-`m ≫ k = g` equals `kernelLift k f w hi hr g wg`, for `g ≫ f = 0`. -/
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`k : K ⟶ X`, `f : X ⟶ Y` satisfy `w : k ≫ f = 0`. If `hi` is a limiting kernel fork
+of `f.hom` with leg `k.hom`, and `hr` a colimiting cokernel cofork of `f.adjoint` with
+leg `k.adjoint`, then for `g : Z ⟶ X` with `wg : g ≫ f = 0`, every `m : Z ⟶ K`
+satisfying `m ≫ k = g` equals `kernelLift k f w hi hr g wg`. -/
 theorem eq_kernelLift (g : Z ⟶ X) (wg : g ≫ f = 0) (m : Z ⟶ K)
     (hm : m ≫ k = g) : m = kernelLift k f w hi hr g wg := by
   let : Mono k.hom := mono_of_isLimit_fork hi
@@ -121,8 +134,9 @@ variable {Q : HermitianObject D δ} (p : Y ⟶ Q) (wp : f ≫ p = 0)
 /-- In a category `C` with zero morphisms, let `D : Cᵒᵖ ⥤ C` preserve them and let
 `δ : 𝟭 C ⟶ D.rightOp ⋙ D` be natural. For Hermitian objects `X`, `Y`, `Q`, `Z`,
 given `f : X ⟶ Y`, `p : Y ⟶ Q`, `wp : f ≫ p = 0`, a colimiting ambient cokernel
-cofork `hp` for `p.hom` and a limiting ambient kernel fork `hj` for `p.adjoint`, each
-`g : Y ⟶ Z` with `wg : f ≫ g = 0` determines a pair `Q ⟶ Z`.
+cofork `hp` of `f.hom` with leg `p.hom` and a limiting ambient kernel fork `hj` of
+`f.adjoint` with leg `p.adjoint`, each `g : Y ⟶ Z` with `wg : f ≫ g = 0` determines a pair
+`Q ⟶ Z`.
 Its forward map is `hp.desc (CokernelCofork.ofπ g.hom _)`; its adjoint is
 `hj.lift (KernelFork.ofι g.adjoint _)`, and the pair satisfies the Hermitian relation. -/
 def cokernelDesc (g : Y ⟶ Z) (wg : f ≫ g = 0) : Q ⟶ Z :=
@@ -131,19 +145,28 @@ def cokernelDesc (g : Y ⟶ Z) (wg : f ≫ g = 0) : Q ⟶ Z :=
     hj hp g.dagger (by
       simpa only [dagger_comp, dagger_zero] using congrArg Hom.dagger wg)).dagger
 
-/-- Under the given cokernel/kernel witnesses, the forward component of `cokernelDesc ... g`
-is exactly `hp.desc (CokernelCofork.ofπ g.hom _)`. -/
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`f : X ⟶ Y`, `p : Y ⟶ Q` satisfy `wp : f ≫ p = 0`. If `hp` is a colimiting cokernel
+cofork of `f.hom` with leg `p.hom`, and `hj` a limiting kernel fork of `f.adjoint` with
+leg `p.adjoint`, then for `g : Y ⟶ Z` with `wg : f ≫ g = 0`,
+`(cokernelDesc f p wp hp hj g wg).hom = hp.desc (CokernelCofork.ofπ g.hom _)`. -/
 theorem cokernelDesc_hom (g : Y ⟶ Z) (wg : f ≫ g = 0) :
     (cokernelDesc f p wp hp hj g wg).hom =
       hp.desc (CokernelCofork.ofπ g.hom ((comp_eq_zero_iff f g).mp wg).1) := rfl
 
-/-- Under the given cokernel/kernel witnesses, the adjoint component of `cokernelDesc ... g`
-is exactly `hj.lift (KernelFork.ofι g.adjoint _)`. -/
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`f : X ⟶ Y`, `p : Y ⟶ Q` satisfy `wp : f ≫ p = 0`. If `hp` is a colimiting cokernel
+cofork of `f.hom` with leg `p.hom`, and `hj` a limiting kernel fork of `f.adjoint` with
+leg `p.adjoint`, then for `g : Y ⟶ Z` with `wg : f ≫ g = 0`,
+`(cokernelDesc f p wp hp hj g wg).adjoint = hj.lift (KernelFork.ofι g.adjoint _)`. -/
 theorem cokernelDesc_adjoint (g : Y ⟶ Z) (wg : f ≫ g = 0) :
     (cokernelDesc f p wp hp hj g wg).adjoint =
       hj.lift (KernelFork.ofι g.adjoint ((comp_eq_zero_iff f g).mp wg).2) := rfl
 
-/-- Under the given ambient witnesses and `f ≫ g = 0`, the pair factorization is
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`f : X ⟶ Y`, `p : Y ⟶ Q` satisfy `wp : f ≫ p = 0`. If `hp` is a colimiting cokernel
+cofork of `f.hom` with leg `p.hom`, and `hj` a limiting kernel fork of `f.adjoint` with
+leg `p.adjoint`, then every `g : Y ⟶ Z` with `wg : f ≫ g = 0` satisfies
 `p ≫ cokernelDesc f p wp hp hj g wg = g`. -/
 @[reassoc]
 theorem comp_cokernelDesc (g : Y ⟶ Z) (wg : f ≫ g = 0) :
@@ -151,8 +174,11 @@ theorem comp_cokernelDesc (g : Y ⟶ Z) (wg : f ≫ g = 0) :
   ext (CokernelCofork.IsColimit.desc' hp g.hom ((comp_eq_zero_iff f g).mp wg).1).2
     (KernelFork.IsLimit.lift' hj g.adjoint ((comp_eq_zero_iff f g).mp wg).2).2
 
-/-- Under the given ambient cokernel/kernel witnesses, any pair `m : Q ⟶ Z` satisfying
-`p ≫ m = g` equals `cokernelDesc f p wp hp hj g wg`, for `f ≫ g = 0`. -/
+/-- In `C` with zero morphisms, for zero-preserving `D : Cᵒᵖ ⥤ C` and natural `δ`, let
+`f : X ⟶ Y`, `p : Y ⟶ Q` satisfy `wp : f ≫ p = 0`. If `hp` is a colimiting cokernel
+cofork of `f.hom` with leg `p.hom`, and `hj` a limiting kernel fork of `f.adjoint` with
+leg `p.adjoint`, then for `g : Y ⟶ Z` with `wg : f ≫ g = 0`, every `m : Q ⟶ Z`
+satisfying `p ≫ m = g` equals `cokernelDesc f p wp hp hj g wg`. -/
 theorem eq_cokernelDesc (g : Y ⟶ Z) (wg : f ≫ g = 0) (m : Q ⟶ Z)
     (hm : p ≫ m = g) : m = cokernelDesc f p wp hp hj g wg := by
   let : Epi p.hom := epi_of_isColimit_cofork hp
