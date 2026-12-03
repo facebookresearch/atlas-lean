@@ -18,14 +18,6 @@ $$
 
 The bound uses no equation of state and no monotonicity of $\rho$. For the Sun, Pols gives $P_c > 4.4 \times 10^{14}\ \mathrm{dyn\,cm^{-2}}$ immediately after Eq. (2.16). Strictness needs $M > 0$; continuity of $\rho$ at the centre makes $m(r)^2/r^4 \to 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Let $\Psi(r) = P(r) + G\,m(r)^2/(8\pi r^4)$ for $0 < r \le R$. Using $dm/dr = 4\pi r^2\rho$ and hydrostatic equilibrium,

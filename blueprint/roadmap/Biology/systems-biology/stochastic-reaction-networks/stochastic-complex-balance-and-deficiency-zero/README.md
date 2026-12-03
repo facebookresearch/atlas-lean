@@ -10,3 +10,4 @@ Stochastic (continuous-time Markov chain) counterparts of the classical complex-
 - [Ergodicity of stochastic reaction networks](ergodicity-of-stochastic-reaction-networks/README.md)
 - [Extinction of stochastic absolute-concentration-robust networks](extinction-of-stochastic-absolute-concentration-robust-networks.md)
 - [Poisson limit of absolute-concentration-robust species](poisson-limit-of-absolute-concentration-robust-species.md)
+- [Stationary distributions of stochastic reaction networks](stationary-distributions-of-stochastic-reaction-networks/README.md)
