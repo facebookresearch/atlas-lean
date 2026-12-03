@@ -15,7 +15,7 @@ trivializations.
 
 ## Depends on
 
-- [Invariant differential line of an elliptic curve](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-invariant-differential-line.md)
+- [Invariant differential line of an elliptic curve](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-invariant-differential-line.md)
 - [Spectral realization sheaf for elliptic curves](elliptic-spectral-sheaf.md)
 
 ## Sources

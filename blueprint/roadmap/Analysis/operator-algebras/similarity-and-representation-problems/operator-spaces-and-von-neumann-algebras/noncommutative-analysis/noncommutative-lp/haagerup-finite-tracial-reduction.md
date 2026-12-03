@@ -1,15 +1,15 @@
 # Reduction to finite tracial Lp spaces
 
-For a sigma-finite von Neumann algebraM and 0<p<∞, there is a(quasi-)Banach spaceX_p with
-increasing isometric copies offinite-tracialL_p(R_n,τ_n) whose union is
-dense,containingL_p(M) isometrically. For 1≤p<∞ the copy of L_p(M) and each finite-tracial
+For a sigma-finite von Neumann algebra M and 0<p<∞, there is a (quasi-)Banach space X_p with
+increasing isometric copies of finite-tracial L_p(R_n,τ_n) whose union is
+dense, containing L_p(M) isometrically. For 1≤p<∞ the copy of L_p(M) and each finite-tracial
 copy are 1-complemented in X_p.
 
 ## Proof sketch
 
 Use the dyadic crossed-product reduction and its finite centralizer algebras/normal
-conditional expectations. TheL_p embeddings are the Haagerup/tracial identifications; the
-restricted original state is not asserted to equalτ_n.
+conditional expectations. The L_p embeddings are the Haagerup/tracial identifications; the
+restricted original state is not asserted to equal τ_n.
 
 ## Depends on
 

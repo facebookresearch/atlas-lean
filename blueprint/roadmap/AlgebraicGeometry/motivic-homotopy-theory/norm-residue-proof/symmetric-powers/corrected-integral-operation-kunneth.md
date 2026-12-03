@@ -16,5 +16,5 @@ then supplies the tensor comparison. This replaces the unproved 2003 Kunneth ass
 
 ## Sources
 
-- Weibel, “The norm residue isomorphism theorem, ” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), Theorem 4.10 and Proposition 4.13, explicitly replacing MC/l Lemma 2.3.
+- Weibel, “The norm residue isomorphism theorem,” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), Theorem 4.10 and Proposition 4.13, explicitly replacing MC/l Lemma 2.3.
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Theorem 15.28 and Proposition 15.30.

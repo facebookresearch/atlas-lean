@@ -9,7 +9,7 @@ existence is the separate construction theorem.
 ## Depends on
 
 - [Elliptic spectrum](../elliptic-cohomology-and-modular-forms/elliptic-spectrum.md)
-- [Compactified moduli stack of elliptic curves](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/compactified-moduli-stack-of-elliptic-curves.md)
+- [Compactified moduli stack of elliptic curves](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/compactified-moduli-stack-of-elliptic-curves.md)
 - [Ring spectra](../../../../ring-spectra.md)
 
 ## Sources

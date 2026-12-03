@@ -1,13 +1,13 @@
 # The Petz recovery map
 
 Let Φ be a finite-dimensional complex CPTP map and σ an input density matrix.
-PutP=suppΦ(σ). OnB(PH_B), defineR_{σ,Φ}(Y)=σ^{1/2}Φ*((Φσ)^{-1/2}Y(Φσ)^{-1/2})σ^{1/2},
+Put P=supp Φ(σ). On B(PH_B), define R_{σ,Φ}(Y)=σ^{1/2}Φ*((Φσ)^{-1/2}Y(Φσ)^{-1/2})σ^{1/2},
 where inverses are taken only on P. A chosen full-channel extension sends the orthogonal
 output support to a fixed input density state.
 
 ## Construction
 
-The adjointΦ* uses the trace pairing. The support restriction is part of the
+The adjoint Φ* uses the trace pairing. The support restriction is part of the
 construction; no inverse of a singular density matrix on its whole carrier is used.
 
 ## Depends on

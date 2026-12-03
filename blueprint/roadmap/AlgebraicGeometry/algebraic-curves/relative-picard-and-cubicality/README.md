@@ -1,6 +1,6 @@
-# Relative picard and cubicality
+# Relative Picard functors and elliptic Abel maps
 
-The statements below develop relative picard and cubicality.
+Relative Picard functors of elliptic families, their Abel maps, and line-bundle cubicality.
 
 ## Further constructions and comparisons
 
