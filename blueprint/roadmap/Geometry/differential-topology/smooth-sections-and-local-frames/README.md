@@ -37,3 +37,4 @@
 - [Is Cont MDiff Subbundle iff exists span](is-cont-mdiff-subbundle-iff-exists-span.md)
 - [Is Cont MDiff Subbundle span range](is-cont-mdiff-subbundle-span-range.md)
 - [Is Cont MDiff Subbundle span singleton](is-cont-mdiff-subbundle-span-singleton.md)
+- [Global pure tensor sections on a compact base](global-pure-tensor-sections.md)
