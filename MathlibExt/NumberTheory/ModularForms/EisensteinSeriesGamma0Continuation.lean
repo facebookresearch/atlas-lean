@@ -15,9 +15,10 @@ public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Epstein
 # Continuation of the Eisenstein series of `Γ₀(N)` at the cusp `∞`
 
 For `N ≥ 1` and `z` in the upper half-plane, `ζ_N(2s) E_N(z, s)` extends to a meromorphic
-function of `s` whose only pole is a simple pole at `s = 1` of residue `π φ(N) / (2N²)`, and
-`2 π^{-s} Γ(s) ζ_N(2s) E_N(z, s) = N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Λ(Nz/d, s)` with
-`Λ(w, s) = Λ(w, 1 - s)` (`MetaMathlibExt.exists_eisensteinSeriesGamma0_continuation`).
+function `F` of `s` whose only pole is a simple pole at `s = 1` of residue `π φ(N) / (2N²)`; for
+`s` not a nonpositive integer, `2 π^{-s} Γ(s) F(s) = N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Λ(Nz/d, s)`; and
+for every `s`, `Λ(w, s) = Λ(w, 1 - s)`
+(`MetaMathlibExt.exists_eisensteinSeriesGamma0_continuation`).
 -/
 
 @[expose] public section
@@ -93,27 +94,22 @@ lemma eisensteinSeriesGamma0Cont_eq {N : ℕ} (hN : 0 < N) {z : ℂ} (hz : 0 < z
   rw [hsum, mul_assoc, ← h]
   ring
 
-lemma differentiableAt_epsteinZeta' {w : ℂ} (hw : 0 < w.im) {s : ℂ} (hs : s ≠ 1) :
-    DifferentiableAt ℂ (epsteinZeta' w) s := by
-  have : epsteinZeta' w = epsteinZeta w hw := funext fun s => epsteinZeta'_of_pos hw s
-  rw [this]
-  exact differentiableAt_epsteinZeta hw hs
-
-lemma differentiableAt_nat_cpow_neg (n : ℕ) (hn : 0 < n) (s : ℂ) :
-    DifferentiableAt ℂ (fun s : ℂ => (n : ℂ) ^ (-s)) s :=
-  (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hn.ne'))
-
 lemma analyticAt_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z : ℂ} (hz : 0 < z.im)
     {s : ℂ} (hs : s ≠ 1) : AnalyticAt ℂ (eisensteinSeriesGamma0Cont N z) s := by
+  have hcpow : ∀ n : ℕ, 0 < n → ∀ s : ℂ, DifferentiableAt ℂ (fun s : ℂ => (n : ℂ) ^ (-s)) s :=
+    fun n hn _ => (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hn.ne'))
   refine DifferentiableOn.analyticAt (s := {1}ᶜ) (fun w hw => ?_)
     (isOpen_compl_singleton.mem_nhds hs)
   refine DifferentiableAt.differentiableWithinAt ?_
   unfold eisensteinSeriesGamma0Cont
-  refine ((differentiableAt_nat_cpow_neg N hN w).const_mul _).mul ?_
+  refine ((hcpow N hN w).const_mul _).mul ?_
   refine DifferentiableAt.fun_sum fun δ hδ => ?_
   have hδ0 := Nat.pos_of_mem_divisors hδ
-  exact ((differentiableAt_nat_cpow_neg δ hδ0 w).const_mul _).mul
-    (differentiableAt_epsteinZeta' (im_mul_div_pos hN hδ0 hz) hw)
+  have hw' := im_mul_div_pos hN hδ0 hz
+  have hZ : epsteinZeta' ((N : ℂ) * z / δ) = epsteinZeta _ hw' :=
+    funext fun s => epsteinZeta'_of_pos hw' s
+  rw [hZ]
+  exact ((hcpow δ hδ0 w).const_mul _).mul (differentiableAt_epsteinZeta hw' hw)
 
 lemma tendsto_sub_one_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z : ℂ}
     (hz : 0 < z.im) :
@@ -121,7 +117,9 @@ lemma tendsto_sub_one_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z :
       (𝓝 (π * Nat.totient N / (2 * N ^ 2))) := by
   have hc : ∀ n : ℕ, 0 < n → Tendsto (fun s : ℂ => (n : ℂ) ^ (-s)) (𝓝[≠] 1)
       (𝓝 ((n : ℂ)⁻¹)) := fun n hn => by
-    have := ((differentiableAt_nat_cpow_neg n hn 1).continuousAt).tendsto.mono_left
+    have hd : DifferentiableAt ℂ (fun s : ℂ => (n : ℂ) ^ (-s)) 1 :=
+      (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hn.ne'))
+    have := (hd.continuousAt).tendsto.mono_left
       (nhdsWithin_le_nhds (s := {1}ᶜ))
     simpa [Complex.cpow_neg_one] using this
   have hterm : ∀ δ ∈ N.divisors, Tendsto (fun s => (ArithmeticFunction.moebius δ : ℂ) *
@@ -152,7 +150,7 @@ lemma completedEpsteinZeta'_of_pos {w : ℂ} (hw : 0 < w.im) (s : ℂ) :
   split_ifs
   rfl
 
--- Ogg's identity for the continuation:
+-- Ogg's identity for the continuation, for `s` not a nonpositive integer:
 -- `2 π^{-s} Γ(s) F(s) = N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Λ(Nz/d, s)`.
 lemma two_mul_cpow_mul_Gamma_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < N) {z : ℂ}
     (hz : 0 < z.im) {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(n : ℂ)) :
@@ -168,13 +166,14 @@ lemma two_mul_cpow_mul_Gamma_mul_eisensteinSeriesGamma0Cont {N : ℕ} (hN : 0 < 
 /-- **Continuation of the Eisenstein series of `Γ₀(N)` at the cusp `∞`.** Let `N ≥ 1`, let `z` be
 in the upper half-plane, let `E_N(z, s)` be the Eisenstein series of `Γ₀(N)` at `∞`
 (`eisensteinSeriesGamma0 N z s`) and `ζ_N(s) = ∑_{(n, N) = 1} n^{-s}`, the `L`-series of the
-principal character modulo `N`, and let `Λ(w, s) = π^{-s} Γ(s) Z(w, s)` be the completed Epstein
-zeta function of `Q_w` (`completedEpsteinZeta`, extended by `0` off the upper half-plane as
-`completedEpsteinZeta'`). Then `ζ_N(2s) E_N(z, s)` extends to a function `F` of `s ∈ ℂ` that is
-analytic except at `s = 1`, where it has a simple pole of residue `π φ(N) / (2N²)`, with `φ`
-Euler's function; and away from the poles `0, -1, -2, …` of `Γ`,
-$$2\, \pi^{-s}\, \Gamma(s)\, F(s) = N^{-s} \sum_{d \mid N} \mu(d)\, d^{-s}\,
-  \Lambda(Nz/d, s), \qquad \Lambda(w, s) = \Lambda(w, 1 - s).$$
+principal character modulo `N`, and let `Λ(w, s)` be the completed Epstein zeta function of `Q_w`
+(`completedEpsteinZeta`, extended by `0` off the upper half-plane as `completedEpsteinZeta'`),
+equal to `π^{-s} Γ(s) Z(w, s)` for `s` away from the poles `0, -1, -2, …` of `Γ`. Then
+`ζ_N(2s) E_N(z, s)` extends to a function `F` of `s ∈ ℂ` that is analytic except at `s = 1`,
+where it has a simple pole of residue `π φ(N) / (2N²)`, with `φ` Euler's function; away from the
+poles `0, -1, -2, …` of `Γ`,
+$$2\, \pi^{-s}\, \Gamma(s)\, F(s) = N^{-s} \sum_{d \mid N} \mu(d)\, d^{-s}\, \Lambda(Nz/d, s);$$
+and for every `s`, `Λ(w, s) = Λ(w, 1 - s)`.
 
 `F(s) = ½ N^{-s} ∑_{d ∣ N} μ(d) d^{-s} Z(Nz/d, s)`, which on `Re s > 1` is `ζ_N(2s) E_N(z, s)` by
 Ogg's identity (`two_mul_LSeries_one_mul_eisensteinSeriesGamma0`). Each `Z(w, ·)` is analytic

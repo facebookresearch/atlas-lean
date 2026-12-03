@@ -141,12 +141,6 @@ lemma im_smul_le_of_mem_fd {τ : ℍ} (hτ : τ ∈ ModularGroup.fd) (q γ : SL(
     nlinarith
   exact (mul_div_assoc _ _ _).symm.le.trans key
 
--- `Λ₀(·, s)` is `SL₂(ℤ)`-invariant on the upper half-plane.
-lemma binaryThetaΛ₀_smul (γ : SL(2, ℤ)) (w : ℍ) (s : ℂ) :
-    binaryThetaΛ₀ ((γ • w : ℍ) : ℂ) s = binaryThetaΛ₀ (w : ℂ) s := by
-  rw [← binaryThetaFEPair_Λ₀_eq (γ • w).im_pos, ← binaryThetaFEPair_Λ₀_eq w.im_pos]
-  exact congrFun (binaryThetaFEPair_Λ₀_smul γ w _ _) s
-
 -- The polynomial bound for `Λ₀(m z, s)` in terms of `Im τ`, where `τ = σ z` lies in `𝒟`.
 lemma exists_norm_binaryThetaΛ₀_mul_le (σ₀ σ₁ : ℝ) :
     ∃ C A : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ ∀ {m : ℕ}, 0 < m → ∀ (z : ℍ) (σ : SL(2, ℤ)),
@@ -171,7 +165,10 @@ lemma exists_norm_binaryThetaΛ₀_mul_le (σ₀ σ₁ : ℝ) :
     refine im_smul_le_of_mem_fd hτ σ⁻¹ γ hm w ?_
     rw [inv_smul_smul]
   have hz : ((m : ℂ) * z) = (w : ℂ) := rfl
-  rw [hz, ← binaryThetaΛ₀_smul γ w, ← binaryThetaFEPair_Λ₀_eq (γ • w).im_pos]
+  have hΛγ : binaryThetaΛ₀ (w : ℂ) s = binaryThetaΛ₀ ((γ • w : ℍ) : ℂ) s := by
+    rw [← binaryThetaFEPair_Λ₀_eq (γ • w).im_pos, ← binaryThetaFEPair_Λ₀_eq w.im_pos]
+    exact (congrFun (binaryThetaFEPair_Λ₀_smul γ w _ _) s).symm
+  rw [hz, hΛγ, ← binaryThetaFEPair_Λ₀_eq (γ • w).im_pos]
   refine (h _ (γ • w).im_pos hy s hs₀ hs₁).trans ?_
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (γ • w).im_pos.le hle hA) hC
 
@@ -208,10 +205,13 @@ lemma exists_norm_petersson_le_exp {N : ℕ} (hN : 0 < N) {k : ℤ}
     (Real.exp_pos _).le)
 
 /-- **The Rankin–Epstein integrand is bounded.** Let `N ≥ 1`, let `f, g` be cusp forms of weight `k`
-on `Γ₁(N)` such that `|f ḡ yᵏ|` is invariant under `Γ₀(N)` (for example cusp forms on `Γ₀(N)`, or
-cusp forms of type `(k, ε)` for one Dirichlet character `ε`), let `d ∣ N`, and let `Λ₀(w, s)`
-(`binaryThetaΛ₀`) be the entire part `Λ(w, s) + 1/s - 1/(s - 1)` of the completed Epstein zeta
-function of `Q_w`. For real `σ₀, σ₁` there is a constant `K` with
+on `Γ₁(N)` such that `|f ḡ yᵏ|` is invariant under `Γ₀(N)` (for example cusp forms on `Γ₀(N)`,
+`exists_norm_mul_binaryThetaΛ₀_le`; cusp forms of type `(k, ε)` for a common Dirichlet
+character `ε` of `f` and `g` are another example, not treated here), and let `d ∣ N`. For `w` in
+the upper half-plane let `Q_w(m, n) = |m + nw|² / Im w`, and let `Λ₀(w, s)` (`binaryThetaΛ₀`) be
+the entire part `Λ(w, s) + 1/s + 1/(1 - s)` of the completed Epstein zeta function `Λ(w, s)` of
+`Q_w`: the Mellin transform of `Θ_w(t) - 1` on `t > 1` and of `Θ_w(t) - t^{-1}` on `0 < t < 1`,
+where `Θ_w(t) = ∑_{(m, n) ∈ ℤ²} e^{-π t Q_w(m, n)}`. For real `σ₀, σ₁` there is a constant `K` with
 $$\left| f(z)\, \overline{g(z)}\, (\operatorname{Im} z)^k\, \Lambda_0(Nz/d, s) \right| \le K$$
 for every `z` in the upper half-plane and every `s` with `σ₀ ≤ Re s ≤ σ₁`.
 
@@ -282,7 +282,13 @@ theorem exists_norm_mul_binaryThetaΛ₀_le_of_gamma1 {N : ℕ} (hN : 0 < N) {k 
       _ = |B| * C' * ((m : ℝ) * A₂) ^ A := by ring
       _ ≤ _ := by linarith
 
--- The bound for cusp forms on `Γ₀(N)`, through `CuspForm.restrict` to `Γ₁(N)`.
+/-- **The Rankin–Epstein integrand is bounded, on `Γ₀(N)`.** Let `N ≥ 1`, let `f, g` be cusp forms
+of weight `k` on `Γ₀(N)` and let `d ∣ N`. For real `σ₀, σ₁` there is a constant `K` with
+`|f(z) conj(g(z)) (Im z)^k Λ₀(Nz/d, s)| ≤ K` for every `z` in the upper half-plane and every `s`
+with `σ₀ ≤ Re s ≤ σ₁`, where `Λ₀` is `binaryThetaΛ₀`. This is
+`exists_norm_mul_binaryThetaΛ₀_le_of_gamma1` for the restrictions of `f` and `g` to `Γ₁(N)`
+(`CuspForm.restrict`), for which `|f ḡ yᵏ|` is `Γ₀(N)`-invariant
+(`SlashInvariantFormClass.norm_petersson_smul`). -/
 theorem exists_norm_mul_binaryThetaΛ₀_le {N : ℕ} (hN : 0 < N) {k : ℤ}
     (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) {d : ℕ} (hd : d ∣ N) (σ₀ σ₁ : ℝ) :
     ∃ K : ℝ, ∀ s : ℂ, σ₀ ≤ s.re → s.re ≤ σ₁ → ∀ z : ℍ,
