@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.GeneNetworks.KShortestPseudoTree.Basic
 
+import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -80,7 +81,8 @@ private theorem desc_append {hi lo : ℕ} (h1 : 1 ≤ lo) (h2 : lo ≤ hi + 1) :
 
 private theorem getLast?_desc {hi lo : ℕ} (h : lo ≤ hi) : (desc hi lo).getLast? = some lo := by
   have : hi + 1 - lo = (hi - lo) + 1 := by omega
-  rw [desc, this, List.range'_succ, List.reverse_cons, List.getLast?_append, List.getLast?_singleton]
+  rw [desc, this, List.range'_succ, List.reverse_cons, List.getLast?_append,
+    List.getLast?_singleton]
   rfl
 
 private theorem head?_desc {hi lo : ℕ} (h : lo ≤ hi) : (desc hi lo).head? = some hi := by
@@ -100,7 +102,8 @@ private theorem getLast?_range'_of_pos {s l : ℕ} (h : 1 ≤ l) :
   · omega
   · rfl
 
-private theorem range'_append_one (s l : ℕ) : List.range' s l ++ [s + l] = List.range' s (l + 1) := by
+private theorem range'_append_one (s l : ℕ) :
+    List.range' s l ++ [s + l] = List.range' s (l + 1) := by
   rw [List.range'_concat, Nat.one_mul]
 
 private theorem mem_C {q m x : ℕ} : x ∈ C q m ↔ x = 0 ∨ (m ≤ x ∧ x ≤ q) := by
@@ -137,7 +140,7 @@ private theorem mem_E {q m j i x : ℕ} :
     x ∈ E q m j i ↔ x ∈ C q m ∨ (q + 1 ≤ x ∧ x < q + 1 + q) ∨ (i ≤ x ∧ x ≤ j) := by
   rw [E, List.mem_append, List.mem_append, mem_range'_iff, mem_desc, or_assoc]
 
-/-- Every simple path from `0` in the graph on the natural numbers has one of the three shapes. -/
+-- Every simple path from `0` in the graph on the natural numbers has one of the three shapes.
 private theorem isForm_of_chain {q : ℕ} (hq : 1 ≤ q) (p : List ℕ) :
     p.head? = some 0 → p.IsChain (adjN q) → p.Nodup → IsForm q p := by
   induction p using List.reverseRecOn with
@@ -427,7 +430,7 @@ private theorem IsForm.eq_decode {q : ℕ} (hq : 1 ≤ q) {f : List ℕ} (hf : I
       rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
     simp only [decode, hpos, ↓reduceIte, show ¬ q < i by omega, hdiv, hmod]
 
-/-- Two forms with the same last vertex and the same length are equal. -/
+-- Two forms with the same last vertex and the same length are equal.
 private theorem IsForm.eq_of_getLast?_eq {q : ℕ} (hq : 1 ≤ q) {f f' : List ℕ} (hf : IsForm q f)
     (hf' : IsForm q f') (hlast : f.getLast? = f'.getLast?)
     (hlen : pathLength (dR q) f = pathLength (dR q) f') : f = f' := by
@@ -437,8 +440,8 @@ private theorem IsForm.eq_of_getLast?_eq {q : ℕ} (hq : 1 ≤ q) {f f' : List �
       exact Option.ne_none_iff_exists'.mp (by simp [C, D, E])
   rw [hf.eq_decode hq hv hL, hf'.eq_decode hq (hlast ▸ hv) (hlen ▸ hL)]
 
-/-- A form ending at `A_i` with `1 ≤ i < q` that is strictly shorter than the path `E q (i + 1) i i`
-is the path along the first chain. -/
+-- A form ending at `A_i` with `1 ≤ i < q` that is strictly shorter than the path `E q (i + 1) i i`
+-- is the path along the first chain.
 private theorem IsForm.eq_C_of_lt {q i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hiq : i < q)
     {f : List ℕ} (hf : IsForm q f) (hv : f.getLast? = some i)
     (hlt : pathLength (dR q) f < pathLength (dR q) (E q (i + 1) i i)) : f = C q i := by
@@ -470,5 +473,191 @@ private theorem IsForm.eq_C_of_lt {q i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hi
     · have h1 : (q + 1) * (i' + 2) ≤ (q + 1) * m := Nat.mul_le_mul_left _ hm
       have h2 : (q + 1) * (i' + 2) = (q + 1) * (i' + 1) + (q + 1) := by ring
       omega
+
+/-! ### The graph on `Fin (2 * q + 1)` -/
+
+-- The example digraph on `Fin (2 * q + 1)`.
+private def graph (q : ℕ) : Digraph (Fin (2 * q + 1)) where
+  Adj u v := adjN q u v
+
+-- Its edge lengths.
+private def len (q : ℕ) (u v : Fin (2 * q + 1)) : ℝ := dR q u v
+
+-- A list of natural numbers below `2 * q + 1` as a list of vertices.
+private def toFin (q : ℕ) (l : List ℕ) : List (Fin (2 * q + 1)) :=
+  l.map fun x => ⟨x % (2 * q + 1), Nat.mod_lt _ (by omega)⟩
+
+private theorem map_val_toFin {q : ℕ} {l : List ℕ} (h : ∀ x ∈ l, x < 2 * q + 1) :
+    (toFin q l).map Fin.val = l := by
+  rw [toFin, List.map_map]
+  conv_rhs => rw [← List.map_id l]
+  exact List.map_congr_left fun x hx => Nat.mod_eq_of_lt (h x hx)
+
+private theorem pathLength_map {W : Type*} (d : ℕ → ℕ → ℝ) (f : W → ℕ) :
+    ∀ l : List W, pathLength (fun a b => d (f a) (f b)) l = pathLength d (l.map f)
+  | [] => rfl
+  | [_] => rfl
+  | a :: b :: l => by
+    rw [pathLength_cons_cons, pathLength_map d f (b :: l)]
+    rfl
+
+private theorem pathLength_len {q : ℕ} (p : List (Fin (2 * q + 1))) :
+    pathLength (len q) p = pathLength (dR q) (p.map Fin.val) :=
+  pathLength_map (dR q) Fin.val p
+
+private theorem isSimplePath_iff {q : ℕ} {s t : Fin (2 * q + 1)} {p : List (Fin (2 * q + 1))} :
+    IsSimplePath (graph q) s t p ↔ (p.map Fin.val).head? = some s.val ∧
+      (p.map Fin.val).getLast? = some t.val ∧ (p.map Fin.val).IsChain (adjN q) ∧
+      (p.map Fin.val).Nodup := by
+  unfold IsSimplePath
+  rw [List.head?_map, List.getLast?_map, List.isChain_map, List.nodup_map_iff Fin.val_injective]
+  have hinj := Option.map_injective (Fin.val_injective (n := 2 * q + 1))
+  constructor
+  · rintro ⟨h1, h2, h3, h4⟩
+    exact ⟨by rw [h1]; rfl, by rw [h2]; rfl, h3, h4⟩
+  · rintro ⟨h1, h2, h3, h4⟩
+    exact ⟨hinj (h1.trans rfl), hinj (h2.trans rfl), h3, h4⟩
+
+private theorem isForm_of_mem_simplePaths {q : ℕ} (hq : 1 ≤ q) {t : Fin (2 * q + 1)}
+    {p : List (Fin (2 * q + 1))} (hp : p ∈ simplePaths (graph q) 0 t) :
+    IsForm q (p.map Fin.val) ∧ (p.map Fin.val).getLast? = some t.val := by
+  obtain ⟨h1, h2, h3, h4⟩ := isSimplePath_iff.mp (mem_simplePaths.mp hp)
+  exact ⟨isForm_of_chain hq _ h1 h3 h4, h2⟩
+
+private theorem lt_of_mem_E {q m j i x : ℕ} (hjm : j < m) (hm2 : m ≤ q) (hx : x ∈ E q m j i) :
+    x < 2 * q + 1 := by
+  rcases mem_E.mp hx with hx | hx | hx
+  · have := mem_C.mp hx
+    omega
+  · omega
+  · omega
+
+-- The vertex `A_i`.
+private def vtx (q i : ℕ) (hi : i ≤ q) : Fin (2 * q + 1) := ⟨i, by omega⟩
+
+-- For `1 ≤ i < q`, the path that leaves the first chain at `A_{i+1}`, runs through the second
+-- chain and returns to `A_i` is among the two shortest simple paths to `A_i`.
+private theorem mem_topPaths_two {q i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hiq : i < q) :
+    toFin q (E q (i + 1) i i) ∈ topPaths (graph q) (len q) 0 2 (vtx q i hiq.le) := by
+  have hval : (toFin q (E q (i + 1) i i)).map Fin.val = E q (i + 1) i i :=
+    map_val_toFin fun x hx => lt_of_mem_E (by omega) (by omega) hx
+  have hsimple : toFin q (E q (i + 1) i i) ∈ simplePaths (graph q) 0 (vtx q i hiq.le) := by
+    refine mem_simplePaths.mpr (isSimplePath_iff.mpr ?_)
+    rw [hval]
+    exact ⟨rfl, getLast?_E le_rfl, isChain_E hq hi1 le_rfl (by omega) (by omega),
+      nodup_E hi1 (by omega) (by omega)⟩
+  rw [mem_topPaths]
+  refine ⟨hsimple, ?_⟩
+  have hsub : shorterPaths (graph q) (len q) 0 (vtx q i hiq.le) (toFin q (E q (i + 1) i i)) ⊆
+      {toFin q (C q i)} := by
+    intro p hp
+    rw [mem_shorterPaths] at hp
+    obtain ⟨hform, hlast⟩ := isForm_of_mem_simplePaths hq hp.1
+    have hlt := hp.2
+    rw [pathLength_len, pathLength_len, hval] at hlt
+    have hC := hform.eq_C_of_lt hq hi1 hiq hlast hlt
+    have hCval : (toFin q (C q i)).map Fin.val = C q i := by
+      refine map_val_toFin fun x hx => ?_
+      have := mem_C.mp hx
+      omega
+    rw [Finset.mem_singleton]
+    exact List.map_injective_iff.mpr Fin.val_injective (hC.trans hCval.symm)
+  exact (Finset.card_le_card hsub).trans_lt (by simp)
+
+private theorem D_prefix_E {q m l j i : ℕ} (hl : l ≤ q) : D q m l <+: E q m j i := by
+  have : List.range' (q + 1) q = List.range' (q + 1) l ++ List.range' (q + 1 + l) (q - l) := by
+    rw [List.range'_append_1, Nat.add_sub_cancel' hl]
+  rw [D, E, this, List.append_assoc, List.append_assoc, ← List.append_assoc]
+  exact List.prefix_append _ _
+
+-- **Graphs with quadratically many pseudo-tree nodes.** For every `k ≥ 2` and every `N` there is
+-- a digraph with at least `N` vertices, nonnegative edge lengths and distinct lengths for distinct
+-- simple paths from the source to the same vertex, whose pseudo tree has at least `n ^ 2 / 16`
+-- nodes, where `n` is its number of vertices.
+public theorem exists_card_pseudoTree_ge {k : ℕ} (hk : 2 ≤ k) (N : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (G : Digraph W) (d : W → W → ℝ) (s : W),
+      N ≤ Fintype.card W ∧ (∀ u v, G.Adj u v → 0 ≤ d u v) ∧
+      (∀ a, Set.InjOn (pathLength d) (simplePaths G s a)) ∧
+      (Fintype.card W : ℝ) ^ 2 / 16 ≤ (pseudoTree G d s k).card := by
+  set q := N + 2 with hqdef
+  have hq : 1 ≤ q := by omega
+  refine ⟨Fin (2 * q + 1), inferInstance, inferInstance, graph q, len q, 0, ?_, ?_, ?_, ?_⟩
+  · rw [Fintype.card_fin]
+    omega
+  · intro u v _
+    exact Nat.cast_nonneg _
+  · intro t p hp p' hp' hlen
+    obtain ⟨hf, hlast⟩ := isForm_of_mem_simplePaths hq hp
+    obtain ⟨hf', hlast'⟩ := isForm_of_mem_simplePaths hq hp'
+    rw [pathLength_len, pathLength_len] at hlen
+    exact List.map_injective_iff.mpr Fin.val_injective
+      (hf.eq_of_getLast?_eq hq hf' (hlast.trans hlast'.symm) hlen)
+  · -- The prefixes `D q (i + 1) l` of the second shortest paths are distinct tree nodes.
+    set S := Finset.Icc 1 (q - 1) ×ˢ Finset.Icc 1 q with hS
+    set F : ℕ × ℕ → List (Fin (2 * q + 1)) := fun x => toFin q (D q (x.1 + 1) x.2) with hF
+    have hFval : ∀ x ∈ S, (F x).map Fin.val = D q (x.1 + 1) x.2 := by
+      intro x hx
+      rw [hS, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hx
+      refine map_val_toFin fun y hy => ?_
+      rcases mem_D.mp hy with hy | hy
+      · have := mem_C.mp hy
+        omega
+      · omega
+    have hinj : Set.InjOn F S := by
+      intro x hx y hy hxy
+      have hx' := hx
+      have hy' := hy
+      rw [Finset.mem_coe, hS, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hx' hy'
+      have hD : D q (x.1 + 1) x.2 = D q (y.1 + 1) y.2 := by
+        rw [← hFval x hx, ← hFval y hy, hxy]
+      have hl : x.2 = y.2 := by
+        have h := congrArg List.getLast? hD
+        rw [getLast?_D hx'.2.1, getLast?_D hy'.2.1] at h
+        have := Option.some.inj h
+        omega
+      have hm : x.1 = y.1 := by
+        have h := congrArg (pathLength (dR q)) hD
+        rw [pathLength_D hq (by omega) (by omega) hx'.2.1 hx'.2.2,
+          pathLength_D hq (by omega) (by omega) hy'.2.1 hy'.2.2] at h
+        have h' : (q + 1) * (x.1 + 1) = (q + 1) * (y.1 + 1) := by exact_mod_cast h
+        have := Nat.eq_of_mul_eq_mul_left (Nat.succ_pos q) h'
+        omega
+      exact Prod.ext hm hl
+    have hsub : S.image F ⊆ pseudoTree (graph q) (len q) 0 k := by
+      intro p hp
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hp
+      have hx' := hx
+      rw [hS, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hx'
+      have hiq : x.1 < q := by omega
+      refine mem_pseudoTree.mpr (Or.inr ⟨vtx q x.1 hiq.le, ?_, toFin q (E q (x.1 + 1) x.1 x.1),
+        topPaths_mono hk (mem_topPaths_two hq hx'.1.1 hiq), ?_, ?_⟩)
+      · intro h
+        have := congrArg Fin.val h
+        simp only [vtx, Fin.val_zero] at this
+        omega
+      · intro h
+        have := congrArg List.length h
+        simp [hF, toFin, D, C] at this
+      · exact (D_prefix_E hx'.2.2).map _
+    have hcardS : S.card = (q - 1) * q := by
+      rw [hS, Finset.card_product, Nat.card_Icc, Nat.card_Icc]
+      congr 1
+    have hcard : (q - 1) * q ≤ (pseudoTree (graph q) (len q) 0 k).card := by
+      rw [← hcardS, ← Finset.card_image_of_injOn hinj]
+      exact Finset.card_le_card hsub
+    rw [Fintype.card_fin]
+    have hq2 : (2 : ℝ) ≤ q := by
+      rw [hqdef]
+      push_cast
+      linarith [(N.cast_nonneg : (0 : ℝ) ≤ N)]
+    have hcard' : ((q : ℝ) - 1) * q ≤ (pseudoTree (graph q) (len q) 0 k).card := by
+      have : (((q - 1) * q : ℕ) : ℝ) = ((q : ℝ) - 1) * q := by
+        rw [Nat.cast_mul, Nat.cast_sub hq, Nat.cast_one]
+      rw [← this]
+      exact_mod_cast hcard
+    have : ((2 * q + 1 : ℕ) : ℝ) ^ 2 / 16 ≤ ((q : ℝ) - 1) * q := by
+      push_cast
+      nlinarith
+    linarith
 
 end Cslib.Bioinformatics.GeneNetworks.KShortestPseudoTree.ChainExample
