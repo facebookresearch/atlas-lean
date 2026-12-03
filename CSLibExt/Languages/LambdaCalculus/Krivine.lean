@@ -203,13 +203,16 @@ termination_by structural cs => cs
 
 end
 
-/-- Decode a term in an environment, replacing its free variables by the values of the stored
-closures or the dummy constant. -/
-def Env.decode (e : Env) (t : Term) : Term := (Closure.mk t e).decode
+/-- Decode a term in an environment. Preserve a variable of depth `d` if `d < cutoff`;
+otherwise take the value of the closure at depth `d - cutoff` and the variable's slot, or the
+dummy constant if lookup fails. Each abstraction increases the cutoff by one; the default
+cutoff `0` starts with no enclosing blocks in scope. -/
+def Env.decode (e : Env) (t : Term) (cutoff : ℕ := 0) : Term :=
+  closeWith (resolve e) cutoff t
 
 /-- Decode a machine state by applying the value of its current closure to the decoded stack
 in order, with the top of the stack as the first argument. -/
-def State.decode (s : State) : Term :=
+@[expose] def State.decode (s : State) : Term :=
   (s.env.decode s.term).applyArgs (s.stack.map Closure.decode)
 
 private theorem resolveSlot_eq (args : List Closure) (i : ℕ) :
@@ -223,6 +226,33 @@ private theorem resolve_eq_lookup (e : Env) (depth slot : ℕ) :
   induction depth generalizing e with
   | zero => cases e <;> simp [resolve, Env.lookup, resolveSlot_eq]
   | succ depth ih => cases e <;> simp [resolve, Env.lookup, ih]
+
+-- Public computation rules for the decoder. Plain imports can use `simp` with these
+-- equations without unfolding the private structural traversal or frame resolver.
+@[simp] theorem Closure.decode_mk (t : Term) (e : Env) :
+    (Closure.mk t e).decode = e.decode t := by
+  rfl
+
+@[simp] theorem Env.decode_var (e : Env) (d i k : ℕ) :
+    e.decode (.var d i) k =
+      if d < k then .var d i else ((e.lookup (d - k) i).map Closure.decode).getD .dummy := by
+  simp only [Env.decode, closeWith, resolve_eq_lookup]
+
+@[simp] theorem Env.decode_const (e : Env) (a : String) (k : ℕ) :
+    e.decode (.const a) k = .const a := by
+  rfl
+
+@[simp] theorem Env.decode_dummy (e : Env) (k : ℕ) :
+    e.decode .dummy k = .dummy := by
+  rfl
+
+@[simp] theorem Env.decode_lam (e : Env) (n : ℕ+) (t : Term) (k : ℕ) :
+    e.decode (.lam n t) k = .lam n (e.decode t (k + 1)) := by
+  rfl
+
+@[simp] theorem Env.decode_app (e : Env) (t u : Term) (k : ℕ) :
+    e.decode (.app t u) k = .app (e.decode t k) (e.decode u k) := by
+  rfl
 
 private theorem closeWith_scoped (resolve : ℕ → ℕ → Term)
     (hresolve : ∀ d i, (resolve d i).Closed) (t : Term) (cutoff : ℕ) :
@@ -319,7 +349,7 @@ theorem decode_var {e captured : Env} {d i : ℕ} {t : Term} (s : List Closure)
     (h : e.lookup d i = some (.mk t captured)) :
     State.decode ⟨.var d i, e, s⟩ = State.decode ⟨t, captured, s⟩ := by
   have hdecode : e.decode (.var d i) = (Closure.mk t captured).decode := by
-    simp [Env.decode, Closure.decode, closeWith, resolve_eq_lookup, h]
+    simp [h]
   exact congrArg (fun t => t.applyArgs (s.map Closure.decode)) hdecode
 
 /-- Consuming a block's full arity simulates one grouped weak-head contraction, with every
