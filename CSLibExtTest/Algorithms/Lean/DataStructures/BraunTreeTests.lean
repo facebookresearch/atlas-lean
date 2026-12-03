@@ -78,6 +78,13 @@ example : delMin (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) =
     Tree.Node Tree.Leaf 2 Tree.Leaf := by
   simp [delMin, delLeft, BraunTree.insert, siftDown]
 
+/-- `delMin` sifts down through two levels. -/
+example : delMin (Tree.Node (Tree.Node (Tree.Node Tree.Leaf 4 Tree.Leaf) 2
+    Tree.Leaf) 1 (Tree.Node Tree.Leaf 3 Tree.Leaf)) =
+    Tree.Node (Tree.Node Tree.Leaf 3 Tree.Leaf) 2
+      (Tree.Node Tree.Leaf 4 Tree.Leaf) := by
+  simp [delMin, delLeft, siftDown]
+
 /-- `delMin` on the empty tree is empty. -/
 example : delMin (Tree.Leaf : Tree ℕ) = Tree.Leaf := by decide
 

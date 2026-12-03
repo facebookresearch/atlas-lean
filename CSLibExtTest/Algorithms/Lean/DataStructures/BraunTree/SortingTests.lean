@@ -55,6 +55,18 @@ example : ((listOfB' (heapOfA [3, 1, 2]) : List Nat) : Multiset Nat) =
     ([3, 1, 2] : Multiset Nat) := by
   rw [mset_listOfB _ (braun_heapOfA _), mset_heapOfA]
 
+/-- Algorithm A sorts `[2, 1, 2]` (duplicate keys). -/
+example : listOfA (heapOfA [2, 1, 2]) = [1, 2, 2] := by
+  simp [listOfA, heapOfA, insert, merge]
+
+/-- Algorithm B sorts `[2, 1, 2]` end to end (duplicate keys). -/
+example : listOfB' (heapOfB [2, 1, 2]) = [1, 2, 2] := by
+  simp [listOfB', listOfB, heapOfB, heapify, delMin, delLeft, siftDown]
+
+/-- Algorithm B sorts `[2, 1, 2]` (via `sorted_listOfB`). -/
+example : (listOfB' (heapOfB [2, 1, 2])).Pairwise (· ≤ ·) :=
+  sorted_listOfB _ (braun_heapify (le_refl _)) (heap_heapify (le_refl _))
+
 /-- `heapify` on `[5, 1, 4, 2]` with `n = 3` leaves `[2]`. -/
 example : (heapify 3 [5, 1, 4, 2]).2 = [2] :=
   heapify_snd 3 _ (by decide)
