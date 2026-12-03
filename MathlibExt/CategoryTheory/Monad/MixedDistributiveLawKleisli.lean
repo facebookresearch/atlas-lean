@@ -63,9 +63,10 @@ theorem isCoalgebraCompatible_unit (A : G.Coalgebra) :
     Λ.IsCoalgebraCompatible A A (T.η.app A.A) :=
   (Λ.liftUnit.app A).h
 
+variable {Λ} in
 /-- If `p : A ⟶ T B` and `q : B ⟶ T D` are compatible with the coalgebra structures, so is their
 Kleisli composite `p ≫ T q ≫ μ_D : A ⟶ T D`. -/
-theorem IsCoalgebraCompatible.kleisliComp
+theorem IsCoalgebraCompatible.kleisli_comp
     {A B D : G.Coalgebra} {p : A.A ⟶ T.obj B.A} {q : B.A ⟶ T.obj D.A}
     (hp : Λ.IsCoalgebraCompatible A B p) (hq : Λ.IsCoalgebraCompatible B D q) :
     Λ.IsCoalgebraCompatible A D (p ≫ T.map q ≫ T.μ.app D.A) := by
@@ -123,8 +124,9 @@ def underlyingToKleisliIso :
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
     intro A B f
     apply Kleisli.hom_ext
-    simp [underlyingKleisliFunctor, liftMonadToCoalgebra]
-    rfl)
+    change (f.f ≫ T.η.app B.A) ≫ T.map (T.η.app B.A) ≫ T.μ.app B.A =
+      T.η.app A.A ≫ T.map (f.f ≫ T.η.app B.A) ≫ T.μ.app B.A
+    simpa using T.η.naturality f.f)
 
 /-- The natural isomorphism `Λ.underlyingKleisliFunctor ⋙ Kleisli.Adjunction.fromKleisli T ≅
 Kleisli.Adjunction.fromKleisli Λ.liftMonadToCoalgebra ⋙ G.forget` of functors
