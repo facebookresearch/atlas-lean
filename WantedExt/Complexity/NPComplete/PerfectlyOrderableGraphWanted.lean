@@ -66,8 +66,9 @@ duplicate edges in either orientation, no self-loops, endpoints in range). -/
 def WellFormed (i : PerfectlyOrderableGraphInstance) : Prop :=
   i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
 
-/-- The vertex order given by the ranks `rank` has no obstruction: no induced path
-`a - b - c - d` of `G` has `a` before `b` and `d` before `c`. -/
+/-- The ranks `rank` have no obstruction: no induced path `a - b - c - d` of `G` has
+`rank a < rank b` and `rank d < rank c`. The ranks may tie; `PerfectlyOrderableGraphFeasible`
+requires them to be distinct, so that they give a linear order of the vertices. -/
 def IsPerfectOrder {n : ℕ} (G : SimpleGraph (Fin n)) (rank : Fin n → ℕ) : Prop :=
   ∀ a b c d, G.Adj a b → G.Adj b c → G.Adj c d → ¬ G.Adj a c → ¬ G.Adj b d → ¬ G.Adj a d →
     ¬ (rank a < rank b ∧ rank d < rank c)

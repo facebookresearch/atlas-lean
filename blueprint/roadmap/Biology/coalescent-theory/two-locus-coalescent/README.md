@@ -41,6 +41,7 @@
 - [Mean coalescence time at locus B, path form](lintegral-coalescence-time-b.md)
 - [Product moment of the two coalescence times, path form](lintegral-coalescence-time-a-mul-coalesc.md)
 - [Covariance of the coalescence times, path form](covariance-coalescence-times.md)
+- [Two-locus Wright–Fisher diffusion and coalescent limits, and the coalescence-time side of their duality](two-locus-diffusion-coalescent-duality.md)
 - [The ancestral line count with recombination is positive recurrent](lineage-count-birth-death-chain-rho-0-positive-r.md)
 - [Coalescence records encode a sequence of local trees exactly](tree-sequence-encoding-represents-local-trees-ex.md)
 
@@ -84,3 +85,18 @@
 - [Multiple sequentially markovian coalescent](multiple-sequentially-markovian-coalescent/README.md)
 - [Tree-sequence inference by ancestral haplotype copying](tree-sequence-inference-by-ancestral-haplotype-copying/README.md)
 - [Wright–Fisher versus coalescent genealogies of long genomes](wright-fisher-versus-coalescent-genealogies-of-long-genomes/README.md)
+- [IBD segments on coalescent trees](ibd-segments-on-coalescent-trees/README.md)
+- [Ascertained sequentially Markovian coalescent](ascertained-sequentially-markovian-coalescent/README.md)
+- [Recent coalescence from IBD segments](recent-coalescence-from-ibd-segments/README.md)
+- [Genealogy-based complex trait analysis](genealogy-based-complex-trait-analysis/README.md)
+- [Ancestral recombination graph on a continuous chromosome](ancestral-recombination-graph-on-a-continuous-chromosome/README.md)
+- [Conditioned ancestral recombination graph dual](conditioned-ancestral-recombination-graph-dual/README.md)
+- [Two-locus sampling probabilities under variable population size](two-locus-sampling-probabilities-under-variable-population-size/README.md)
+- [Ancestral recombination graph](ancestral-recombination-graph/README.md)
+
+## Recent effective size from the IBD-shared genome fraction
+
+- [Ibd Shared Fraction](ibd-shared-fraction.md)
+- [Mean IBDShared Fraction](mean-ibdshared-fraction.md)
+- [Recent Effective Size Estimate](recent-effective-size-estimate.md)
+- [Ibd Segment Age Likelihood](ibd-segment-age-likelihood.md)

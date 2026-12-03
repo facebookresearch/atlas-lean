@@ -66,7 +66,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the sequence `S₁` and its arc list `P₁`, the sequence `S₂` and its arc list
-`P₂`, and the bound `k`. An arc `(i₁, i₂)` joins the positions `i₁` and `i₂` (`0`-based). -/
+`P₂`, and the bound `k`. An arc `(i₁, i₂)` joins the positions `i₁` and `i₂` (`0`-based). The
+arc lists are raw lists of natural pairs: an arc may repeat, have `i₂ ≤ i₁` or a position
+outside its sequence, and the arcs need not be nested; nested arc sets (`IsNestedArcSet`) and
+`0 < k` belong to `WellFormed`. -/
 abbrev LongestArcPreservingCommonSubsequenceNestedInstance :=
   List ℕ × List (ℕ × ℕ) × List ℕ × List (ℕ × ℕ) × ℕ
 
@@ -84,7 +87,8 @@ def WellFormed (i : LongestArcPreservingCommonSubsequenceNestedInstance) : Prop 
 
 /-- There is an arc-preserving common subsequence of length at least `k`: order embeddings
 `f`, `g` of `Fin ℓ`, `k ≤ ℓ`, into the positions of `S₁` and `S₂` that match equal letters
-and map arcs of `P₁` exactly onto arcs of `P₂`. -/
+such that, for all selected indices `s` and `t`, `(f s, f t) ∈ P₁` exactly when
+`(g s, g t) ∈ P₂`. -/
 def LongestArcPreservingCommonSubsequenceNestedFeasible
     (i : LongestArcPreservingCommonSubsequenceNestedInstance) : Prop :=
   ∃ ℓ, i.2.2.2.2 ≤ ℓ ∧
