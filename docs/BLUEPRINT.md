@@ -320,9 +320,11 @@ new folder pages and their rows, lists the moved entries on the new page in
 the order FOLDER listed them, writes the PR's fragment of the move ledger with
 a row for every page and folder that moves, makes a folder nested in a field a
 subfield in `scripts/taxonomy.json` and moves the placements of the topics it
-takes there, then runs `card_moves.py check` and `autoform check`; `--dry-run`
-prints the moves and the ledger rows and writes nothing. What to group and the
-new folder's title stay the editor's choice.
+takes there (it refuses a nest that would leave a page of a moved placement
+behind), then runs `card_moves.py check` and `autoform check`. `--dry-run`
+prints the moves and the ledger rows and writes nothing, and an apply that
+stops part way puts back what it wrote. What to group and the new folder's
+title stay the editor's choice.
 
 #### Expanding a node
 

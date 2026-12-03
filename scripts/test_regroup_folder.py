@@ -211,6 +211,27 @@ class Fixture:
         return subprocess.run([sys.executable, str(self.root / "scripts" / "regroup_folder.py"), *args],
                               cwd=self.root, capture_output=True, text=True, env=env)
 
+    def hooked(self, setup: str, *args: str) -> subprocess.CompletedProcess:
+        """The tool run in-process after *setup*, Python run on its module `r` (patches, say)."""
+        env = {**os.environ, "TMPDIR": str(self.root.parent)}
+        code = f"import sys; sys.path.insert(0, 'scripts'); import regroup_folder as r\n{setup}\nsys.exit(r.main(sys.argv[1:]))"
+        return subprocess.run([sys.executable, "-c", code, *args], cwd=self.root, capture_output=True, text=True, env=env)
+
+    def add_page(self, page: str, text: str, declaration: str | None = None, subject: str = "Algebra") -> str:
+        """A page below the roadmap and its row, with a fresh id; the id."""
+        self.write(f"blueprint/roadmap/{page}", text)
+        rows = self.rows(subject)
+        article = f"af_{0xa00 + len(rows):024x}"
+        row: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": article}
+        if declaration:
+            row["object"] = [{"location": {"declaration": declaration}}]
+        rows.append(row)
+        self.write(f"blueprint/links/{subject}.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        return article
+
+    def status(self) -> str:
+        return self.git("status", "--porcelain", "--untracked-files=all")
+
     def rows(self, subject: str = "Algebra") -> list[dict]:
         return [json.loads(line) for line in self.read(f"blueprint/links/{subject}.jsonl").splitlines() if line]
 
@@ -486,7 +507,7 @@ class EndToEnd(unittest.TestCase):
         self.assertFalse((fixture.root / folder / "first-1.md").exists())
         self.assert_moved_rows(fixture)
         rows = {row["subject"][0]["uri"]: row for row in fixture.rows()}
-        part = rows[f"../roadmap/Algebra/groups/big-topic/part-01/README.md"]
+        part = rows["../roadmap/Algebra/groups/big-topic/part-01/README.md"]
         self.assertEqual(part["extensions"], {"org.autoform": {"navigation": "transparent"}})
         # Links into the moved pages were rewritten, inside and outside the folder.
         self.assertIn("- [Second 3](../big-topic/part-01/second-3.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
@@ -567,6 +588,196 @@ class EndToEnd(unittest.TestCase):
 
         self.assertEqual(tree(narrowed), tree(whole))
         self.assertEqual(narrowed.fragment(), whole.fragment())
+
+
+FIRST_1 = "Algebra/groups/big-topic/first-1"
+FAR = "blueprint/roadmap/Algebra/groups/finite-groups/far.md"
+NEST = ("nest", "Algebra/groups/big-topic", "first-1.md", "--title", "Nested")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class ReviewFindings(unittest.TestCase):
+    """The cases of the independent review of 01356eb2 (findings 1 to 10), each on the fixture."""
+
+    def referrers(self, fixture: Fixture) -> None:
+        """Links to first-1.md spelt otherwise than by its name, an implementation note and a read-back card named by
+        its node id, committed."""
+        fixture.write(FAR, fixture.read(FAR).replace(
+            "## Depends on", "Compare [the first result](../big-topic/%66irst-1.md) and [again](./../big-topic/"
+            "first\\-1.md).\n\n## Depends on") + "- [First 1](../big-topic/%66irst%2D1.md)\n")
+        fixture.write(f"blueprint/.implementation-notes/{FIRST_1}.md", "# Working note\n\nHandoff text.\n")
+        fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n\nRecorded text.\n")
+        fixture.base = fixture.commit("referrers")
+
+    def test_1_5_links_in_any_spelling_and_files_named_by_id_move_as_autoform_moves_them(self) -> None:
+        narrowed, whole = Fixture(self), Fixture(self)
+        for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
+            self.referrers(fixture)
+            result = fixture.tool(*NEST, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("autoform check: exit 0", result.stdout)
+        far = narrowed.read(FAR)
+        self.assertNotIn("../big-topic/%66irst", far)
+        self.assertEqual(far.count("../big-topic/nested/first-1.md"), 3, far)
+        for prefix, suffix in ((".implementation-notes", ".md"), ("readbacks", "/Ext.first_1.md")):
+            self.assertFalse((narrowed.root / f"blueprint/{prefix}/{FIRST_1}{suffix}").exists())
+            self.assertTrue((narrowed.root / f"blueprint/{prefix}/Algebra/groups/big-topic/nested/first-1{suffix}").is_file())
+
+        def tree(fixture: Fixture) -> dict[str, str]:
+            new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
+            return {path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
+                    for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()}
+
+        self.assertEqual(tree(narrowed), tree(whole))
+        self.assertEqual(narrowed.fragment(), whole.fragment())
+
+    def test_2_a_field_nest_that_would_split_a_placement_is_refused(self) -> None:
+        fixture = Fixture(self)
+        fixture.write("MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
+        fixture.add_page("Algebra/polynomials/single-two.md", "# Single two\n\nThe statement single_two.\n",
+                         "Ext.single_two")
+        fixture.write("blueprint/roadmap/Algebra/polynomials/README.md",
+                      fixture.read("blueprint/roadmap/Algebra/polynomials/README.md") + "- [Single two](single-two.md)\n")
+        fixture.base = fixture.commit("a second page of the module Single")
+        result = fixture.tool("nest", "Algebra/polynomials", "single.md", "--title", "Alone", "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("MathlibExt/Algebra/Single", result.stderr)
+        self.assertIn("Algebra/polynomials/single-two.md", result.stderr)
+        both = fixture.tool("nest", "Algebra/polynomials", "single.md", "single-two.md", "--title", "Together")
+        self.assertEqual(both.returncode, 0, both.stdout + both.stderr)
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Single"]["to"], "Algebra/polynomials/together")
+
+    def test_3_rows_are_copied_back_by_id_never_by_stale_line(self) -> None:
+        fixture = Fixture(self)
+        # An editor adds a blank line to the links file while the copy is busy.
+        setup = ("from pathlib import Path\ncopy = r.copy_back\n"
+                 "def editor_then_copy(*args):\n"
+                 "    p = Path('blueprint/links/Algebra.jsonl'); p.write_text('\\n' + p.read_text()); copy(*args)\n"
+                 "r.copy_back = editor_then_copy")
+        result = fixture.hooked(setup, *NEST)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        ids = [row["id"] for row in fixture.rows()]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn(f"../roadmap/{FIRST_1.replace('first-1', 'nested/first-1')}.md",
+                      [row["subject"][0]["uri"] for row in fixture.rows()])
+        # An editor changes the very row that moves: an error, and the checkout keeps only the editor's change.
+        fixture = Fixture(self)
+        setup = ("from pathlib import Path\ncopy = r.copy_back\n"
+                 "def editor_then_copy(*args):\n"
+                 "    p = Path('blueprint/links/Algebra.jsonl')\n"
+                 "    p.write_text(p.read_text().replace('big-topic/first-1.md\"}]', 'big-topic/first-1.md\", \"location\": {}}]'))\n"
+                 "    copy(*args)\n"
+                 "r.copy_back = editor_then_copy")
+        result = fixture.hooked(setup, *NEST)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changed in the checkout", result.stderr)
+        self.assertEqual(fixture.status().split(), ["M", "blueprint/links/Algebra.jsonl"])
+
+    def test_4_a_folder_page_below_a_folder_without_one_gets_a_folder_row(self) -> None:
+        fixture = Fixture(self)
+        article = fixture.add_page("Algebra/groups/big-topic/sub/wrapper/inner/README.md", "# Inner\n")
+        fixture.base = fixture.commit("a folder page below a folder without one")
+        result = fixture.tool("nest", "Algebra/groups/big-topic", "sub", "--title", "Nested")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn({"folder": "Algebra/groups/big-topic/sub/wrapper/inner",
+                       "to": "Algebra/groups/big-topic/nested/sub/wrapper/inner", "article_id": article},
+                      fixture.fragment())
+        self.assertFalse([row for row in fixture.fragment() if row.get("page", "").endswith("/README")])
+        cards = fixture.cards_check()
+        self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
+
+    def test_6_the_claim_board_is_read_as_autoform_move_reads_it_in_the_checkout(self) -> None:
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("the claim board could not be read", result.stderr)
+                self.assertEqual(fixture.status(), "")
+        # A board that can be read and holds no claim: checked.
+        fixture = Fixture(self)
+        board = fixture.root.parent / f"{fixture.root.name}-board.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(board)], check=True)
+        self.addCleanup(shutil.rmtree, board, True)
+        fixture.git("remote", "add", "origin", str(board))
+        result = fixture.tool(*NEST)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("claims checked", result.stdout)
+
+    def test_7_parts_refuses_a_list_that_holds_other_lines(self) -> None:
+        fixture = Fixture(self)
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        fixture.write(readme, fixture.read(readme).replace(
+            "- [First 1](first-1.md)\n", "- [First 1](first-1.md)\n- [Companion](../finite-groups/far.md)\n"))
+        fixture.base = fixture.commit("a companion link in the list")
+        result = fixture.tool("parts", "Algebra/groups/big-topic")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Companion", result.stderr)
+        self.assertEqual(fixture.status(), "")
+
+    def test_8_list_text_keeps_its_code(self) -> None:
+        fixture = Fixture(self)
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        fixture.write(readme, fixture.read(readme).replace("- [First 1](first-1.md)",
+                                                           "- [The `foo` lemma](first-1.md) about `bar`."))
+        fixture.base = fixture.commit("code in the list")
+        result = fixture.tool("parts", "Algebra/groups/big-topic", "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        part = fixture.read("blueprint/roadmap/Algebra/groups/big-topic/part-01/README.md")
+        self.assertIn("- [The `foo` lemma](first-1.md) about `bar`.", part)
+        self.assertIn("- [The `foo` lemma](part-01/first-1.md) about `bar`.",
+                      fixture.read(readme))
+
+    def test_9_a_module_past_120_pages_is_split_as_generate_wiki_splits_it(self) -> None:
+        fixture = Fixture(self)
+        names = FIRST + [f"first_{number}" for number in range(13, 122)]
+        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        body = fixture.read(readme)
+        for name in names[len(FIRST):]:
+            slug = name.replace("_", "-")
+            fixture.add_page(f"Algebra/groups/big-topic/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
+            body += f"- [{title(name)}]({slug}.md)\n"
+        fixture.write(readme, body)
+        fixture.base = fixture.commit("a module of 121 pages")
+        result = fixture.tool("by-module", "Algebra/groups/big-topic", "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        made = [line.split()[1] for line in result.stdout.splitlines() if line.startswith("  + ")]
+        generated = wiki.module_page("Results of the first module",
+                                     [wiki.Container(title(name), name, []) for name in names], None)
+        parts = [part.slug for part in generated.children]
+        self.assertEqual(len(parts), 7)
+        self.assertEqual(made[:8], ["Algebra/groups/big-topic/results-of-the-first-module/"] +
+                         [f"Algebra/groups/big-topic/results-of-the-first-module/{slug}/" for slug in parts])
+        self.assertIn("'First 1 to First 20'  navigation: transparent  (20 entries)", result.stdout)
+        self.assertIn("'Part 7 of 7'  navigation: transparent  (1 entries)", result.stdout)
+
+    def test_10_a_base_new_moves_refuses_is_refused_before_anything_is_written(self) -> None:
+        fixture = Fixture(self)
+        fixture.git("rm", "-q", "scripts/card-moves.jsonl")
+        bad = fixture.commit("a commit without the frozen ledger")
+        fixture.git("checkout", "-q", "--detach", fixture.base)
+        for extra in (("--dry-run",), ()):
+            result = fixture.tool(*NEST, "--base", bad, *extra)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("new-moves would refuse", result.stderr)
+            self.assertEqual(fixture.status(), "")
+        result = fixture.tool(*NEST)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_10_a_stop_part_way_puts_the_checkout_back(self) -> None:
+        for extra, at in (((), "insert_new_rows"), ((), "start_fragment"), (("--whole-vault",), "fix_subjects")):
+            with self.subTest(extra=extra, at=at):
+                fixture = Fixture(self)
+                result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
+                                        *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("the checkout is as it was", result.stderr)
+                self.assertEqual(fixture.status(), "")
+                retry = fixture.tool(*NEST, *extra)
+                self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
 
 
 if __name__ == "__main__":
