@@ -16,8 +16,8 @@ public import Mathlib.NumberTheory.LSeries.Dirichlet
 # Hecke eigenvalues of Eisenstein series
 
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_eisCoeff`: the twisted divisor sums
-  `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}`,
-  satisfy the Hecke recurrence with eigenvalue `ψ(p) + φ(p) p^{k-1}` at primes `p ∤ uv`.
+  `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy the Hecke recurrence with eigenvalue
+  `ψ(p) + φ(p) p^{k-1}` at the primes `p ∤ uv`.
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_raise`: the recurrence passes to `f(q^t)`, `t ∣ N`.
 -/
 
@@ -28,8 +28,8 @@ namespace MetaMathlibExt.EisensteinHecke
 
 variable (k : ℕ) {u v : ℕ} (ψ : DirichletCharacter ℂ u) (φ : DirichletCharacter ℂ v)
 
--- The twisted divisor sum `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, the `n`-th
--- `q`-coefficient (`n ≥ 1`) of the Eisenstein series `E_k^{ψ,φ}`.
+-- The twisted divisor sum `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, as a sequence of
+-- complex numbers.
 noncomputable def eisCoeff (n : ℕ) : ℂ :=
   ∑ d ∈ n.divisors, ψ ((n / d : ℕ) : ZMod u) * φ (d : ZMod v) * (d : ℂ) ^ (k - 1)
 
@@ -81,13 +81,14 @@ theorem eisCoeff_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
   push_cast
   ring
 
-/-- **The `q`-coefficients of Eisenstein series satisfy the Hecke recurrence.** For Dirichlet
+/-- **The twisted divisor sums satisfy the Hecke recurrence.** For Dirichlet
 characters `ψ` mod `u` and `φ` mod `v` and a prime `p ∤ uv`, the twisted divisor sums
 `σ(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy
 $$\sigma(pn) + \psi(p)\varphi(p)p^{k-1}\,\sigma(n/p)
   = \bigl(\psi(p) + \varphi(p)p^{k-1}\bigr)\,\sigma(n),$$
-with `σ(n/p) = 0` when `p ∤ n`. So the Eisenstein series `E_k^{ψ,φ}` is an eigenvector of `T_p`,
-`p ∤ uv`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
+with `σ(n/p) = 0` when `p ∤ n`. This is a recurrence on the sequence `σ` at the primes away from
+the level `uv`; when `σ(n)`, `n ≥ 1`, are the coefficients of an Eisenstein series `E_k^{ψ,φ}`, it
+is the eigenvalue equation of `T_p` with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
 
 The proof uses the multiplicativity of `σ` (a Dirichlet convolution of multiplicative functions)
 and, at a prime power, the recurrence of the complete homogeneous sums in `ψ(p)` and
