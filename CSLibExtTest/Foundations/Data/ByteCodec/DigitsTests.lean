@@ -15,7 +15,7 @@ import all Mathlib.Data.Nat.Digits.Lemmas -- expose `Nat.digitsAppend` for `deci
 
 namespace Cslib.ByteCodecTests
 
-/-- Padding the original integer can produce more digits than the fixed-width codec emits. -/
+/-- Padding the original integer can produce a different list of digits than the fixed-width codec emits: three digits versus two for 70000. -/
 public theorem digitsAppend_overflow :
     Nat.digitsAppend 256 2 70000 ≠ (toBytesLE 2 70000).map UInt8.toNat := by decide
 

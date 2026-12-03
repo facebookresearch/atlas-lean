@@ -18,7 +18,7 @@ namespace Cslib.Crypto.MerkleTree
 
 private def hashPair (a b : Nat) : Nat := 10 * a + b
 
--- At a power of two, the split is strictly below the leaf count.
+-- At a power of two greater than one, the split is strictly below the leaf count.
 example : splitPoint 4 = 2 := by decide
 example : splitPoint 5 = 4 := by decide
 example : splitPoint 0 = 1 := by decide
