@@ -356,8 +356,9 @@ private theorem value_threeMulSubDigits (a : ℕ) : value (threeMulSubDigits a) 
   rw [hs] at key
   linarith
 
-/- Two adjacent digits of `((3x) - (x)) / 2` are never both nonzero: the case analysis on `x / N`
-modulo `4` and the carry `3 * (x % N) / N ∈ {0, 1, 2}` into position `N`. -/
+/- The digits of `3 * x` and `x` of weights `N` and `2 * N` differ in at most one of the two
+places: they depend only on `x / N` modulo `4` and on the carry `3 * (x % N) / N ∈ {0, 1, 2}` into
+the digit of weight `N`. -/
 private theorem bits_mul_bits (x N : ℕ) (hN : 0 < N) :
     (((3 * x / N % 2 : ℕ) : ℤ) - ((x / N % 2 : ℕ) : ℤ)) *
       (((3 * x / (N * 2) % 2 : ℕ) : ℤ) - ((x / (N * 2) % 2 : ℕ) : ℤ)) = 0 := by
