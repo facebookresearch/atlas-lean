@@ -76,3 +76,30 @@ example :
     rw [show (0 : ℝ) ^ 2 + 4 = (2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   exact generalizedFibonacci_binet_add_eq_add alternatingSeed 0 hrec 1 (-1)
     (by rw [hs]; norm_num) (by rw [hs]; norm_num) (-1)
+
+section
+
+variable (W : ℤ → ℝ) (hW : ∀ k : ℤ, W (k + 2) = (3 / 2 : ℝ) * W (k + 1) + W k)
+
+-- At j = -1 the two sides are 11/4; using |j| instead would give 7/2 on the Binet side.
+example (h₀ : W 0 = 1) (h₁ : W 1 = 1) :
+    (W 1 - W 0 * (-(1 / 2))) * (2 : ℝ) ^ (-1 : ℤ) +
+      (W 1 - W 0 * 2) * (-(1 / 2) : ℝ) ^ (-1 : ℤ) = 11 / 4 ∧
+    W 0 + W (-2) = 11 / 4 := by
+  constructor
+  · norm_num [h₀, h₁]
+  · have hm₁ := hW (-1)
+    have hm₂ := hW (-2)
+    norm_num at hm₁ hm₂
+    linarith only [h₀, h₁, hm₁, hm₂]
+
+example :
+    (W 1 - W 0 * (-(1 / 2))) * (2 : ℝ) ^ (-1 : ℤ) +
+      (W 1 - W 0 * 2) * (-(1 / 2) : ℝ) ^ (-1 : ℤ) = W 0 + W (-2) := by
+  have hs : Real.sqrt ((3 / 2 : ℝ) ^ 2 + 4) = 5 / 2 := by
+    rw [show (3 / 2 : ℝ) ^ 2 + 4 = (5 / 2 : ℝ) ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  exact generalizedFibonacci_binet_add_eq_add W (3 / 2) hW 2 (-(1 / 2))
+    (by rw [hs]; norm_num) (by rw [hs]; norm_num) (-1)
+
+end
