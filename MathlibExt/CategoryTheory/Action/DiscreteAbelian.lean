@@ -33,11 +33,12 @@ precisely G-equivariant additive maps: such maps are integer-linear for the give
 actions and continuous from the discrete source. Hom addition is pointwise, and forgetting the
 action retains the group and its additive maps.
 
-Additive equivariant bijections are isomorphisms. For a group G, every element of an object has
-an open stabilizer. When G is a topological group, open stabilizers are equivalent to joint
-continuity for an additive action on a discrete group. Restriction along a continuous monoid
-homomorphism pulls back the action and preserves the coefficient groups and maps, with identity,
-composition and equal-map comparison isomorphisms.
+Additive equivariant bijections are isomorphisms. For a group G, Mathlib's
+`stabilizer_isOpen`, applied to `underlying X`, gives open stabilizers. When G is a
+topological group, `continuousSMul_iff_stabilizer_isOpen` gives the joint-continuity
+characterization for discrete coefficients.
+Restriction along a continuous monoid homomorphism pulls back the action and preserves
+the coefficient groups and maps, with identity, composition and equal-map comparisons.
 
 For groups, the related `DiscreteGModules.ContinuousGModule` category in
 `MathlibExt/RepresentationTheory/Continuous/DiscreteGModules.lean` uses integer modules
@@ -98,12 +99,6 @@ additive action. -/
 @[simp] lemma smul_def (X : DiscreteAbelianAction.{u, v} G)
     (g : G) (x : underlying X) :
     g • x = (X.obj.obj.ρ g).asHom.hom x := rfl
-
-/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
-abelian groups in coefficient universe v, independent of u. For an object X, the map G×X→X
-sending (g,x) to g•x is continuous. Joint continuity is part of its continuous-action structure. -/
-private lemma continuous_action (X : DiscreteAbelianAction.{u, v} G) :
-    Continuous (fun p : G × underlying X => p.1 • p.2) := continuous_smul
 
 /-- For a monoid G with a topology in u, this functor sends discrete continuous abelian actions in v
 to their underlying abelian groups. An action morphism is sent to its same additive function,

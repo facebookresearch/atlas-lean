@@ -83,3 +83,7 @@ example : opx 1 P ≤ (1 / 2 : ℝ) * (patternEx 1 P : ℝ) := by
 
 example : (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ)) :=
   opx_isBigO_patternEx ((Set.finite_singleton _).insert _)
+
+-- Both bounds hold for this nontrivial pattern along the same natural-number filter.
+example : (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ)) :=
+  opx_isTheta_patternEx ((Set.finite_singleton _).insert _)

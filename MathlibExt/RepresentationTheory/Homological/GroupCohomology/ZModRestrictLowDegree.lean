@@ -12,7 +12,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrict
-public import Mathlib.Algebra.Module.TransferInstance
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 
 /-!
@@ -25,8 +24,10 @@ agree under the pointwise coefficient comparison.
 
 The resulting H¹ and H² comparisons are additive and preserve
 cocycle representatives. Their inverses return the same cochains.
-Transporting each ZMod n-action to its integral cohomology group
-gives linear versions of the comparisons. The case n=0 is included.
+Applying Mathlib's `AddEquiv.module` and `AddEquiv.linearEquiv` to the
+inverses of `H1ZModRestrictIntAddEquiv` and `H2ZModRestrictIntAddEquiv`
+supplies the transported scalar structures and linear comparisons.
+The case n=0 is included.
 -/
 
 @[expose] public section
