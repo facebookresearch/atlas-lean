@@ -16,4 +16,4 @@ preserves filtered colimits.
 
 ## Sources
 
-- B. Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), DOI 10.4310/acta.2025.n235.n2.a1; arXiv:2009.07224v5 — [checked edition](https://arxiv.org/abs/2009.07224v5), Corollaries 3.3.4, 4.2.2 and 4.2.4.
+- B. Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), DOI 10.4310/acta.2025.n235.n2.a 1; arXiv:2009.07224v5 — [checked edition](https://arxiv.org/abs/2009.07224v5), Corollaries 3.3.4, 4.2.2 and 4.2.4.

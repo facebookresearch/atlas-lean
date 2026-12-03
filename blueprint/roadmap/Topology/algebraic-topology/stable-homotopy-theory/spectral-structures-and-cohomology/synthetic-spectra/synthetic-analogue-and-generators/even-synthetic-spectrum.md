@@ -10,4 +10,4 @@ odd-weight τ itself does not belong to the even generating family.
 
 ## Sources
 
-- Piotr Pstrągowski, Synthetic spectra and the cellular motivic category, Invent. Math. 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), Definition5.10 and Theorem5.13.
+- Piotr Pstrągowski, Synthetic spectra and the cellular motivic category, Invent. Math. 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), Definition 5.10 and Theorem 5.13.

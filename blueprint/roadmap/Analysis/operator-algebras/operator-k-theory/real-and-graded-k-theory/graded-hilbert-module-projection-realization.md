@@ -19,4 +19,4 @@ preserve the original graded coefficient inner products and norms.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem14.6.1 and its homogeneous-generator proof, printed p.120.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 14.6.1 and its homogeneous-generator proof, printed p.120.

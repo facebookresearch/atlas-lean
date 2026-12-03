@@ -16,4 +16,4 @@ specialization’s hypotheses rather than reproducing the primary metric constru
 
 ## Sources
 
-- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle-2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), Proof of Theorem 2.2, application of Dineen The Schwarz Lemma Theorem 11.1, pp.12–13; primary result Earle–Hamilton, Proc. Sympos. Pure Math. 16 (1970), 61–65, DOI 10.1090/pspum/016/0266009.
+- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle- 2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), Proof of Theorem 2.2, application of Dineen The Schwarz Lemma Theorem 11.1, pp.12–13; primary result Earle–Hamilton, Proc. Sympos. Pure Math. 16 (1970), 61–65, DOI 10.1090/pspum/016/0266009.

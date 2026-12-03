@@ -20,4 +20,4 @@ computation yields bounded-operator equalities.
 
 ## Sources
 
-- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics99, American Mathematical Society,2009; author online edition dated12 February2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Lemma6.5 and equation(6.4), printed p.135.
+- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics 99, American Mathematical Society, 2009; author online edition dated 12 February 2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Lemma 6.5 and equation (6.4), printed p.135.

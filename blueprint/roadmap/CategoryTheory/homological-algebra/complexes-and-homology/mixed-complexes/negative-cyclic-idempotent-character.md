@@ -19,4 +19,4 @@ Chern map is separately owned/source pinned.
 ## Sources
 
 - Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 idempotent universal-differential computation, pp.229–230.
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2 negative totalization, p.5; displayed chain-cycle identity is the explicit algebraic deduction.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2 negative totalization, p.5; displayed chain-cycle identity is the explicit algebraic deduction.

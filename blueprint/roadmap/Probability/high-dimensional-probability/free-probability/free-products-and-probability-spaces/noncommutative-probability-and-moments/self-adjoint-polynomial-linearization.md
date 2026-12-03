@@ -13,4 +13,4 @@ evaluation. The zero 11-entry is the source’s chosen model.
 
 ## Sources
 
-- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle-2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), Definition 3.1, pp.16–17.
+- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle- 2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), Definition 3.1, pp.16–17.

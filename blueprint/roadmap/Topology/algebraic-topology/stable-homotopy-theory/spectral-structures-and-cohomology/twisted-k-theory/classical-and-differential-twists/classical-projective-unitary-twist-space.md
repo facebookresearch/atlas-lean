@@ -14,4 +14,4 @@ class.
 
 ## Sources
 
-- Atiyah–Segal, Twisted K-theory, Ukrainian Math. Bull. 1 (2004), 291–334 — [checked edition](https://arxiv.org/abs/math/0407054), §2, Proposition2.1(ii)–(iii), its proof and Appendix2.
+- Atiyah–Segal, Twisted K-theory, Ukrainian Math. Bull. 1 (2004), 291–334 — [checked edition](https://arxiv.org/abs/math/0407054), §2, Proposition 2.1(ii)–(iii), its proof and Appendix 2.

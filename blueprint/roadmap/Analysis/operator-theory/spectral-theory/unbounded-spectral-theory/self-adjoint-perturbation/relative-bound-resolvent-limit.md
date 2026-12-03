@@ -21,4 +21,4 @@ coefficient by substituting y=(A±i lambda)x. Take the infima and the limit.
 
 ## Sources
 
-- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics99, American Mathematical Society,2009; author online edition dated12 February2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Lemma6.3 and full proof, printed p.134.
+- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics 99, American Mathematical Society, 2009; author online edition dated 12 February 2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Lemma 6.3 and full proof, printed p.134.

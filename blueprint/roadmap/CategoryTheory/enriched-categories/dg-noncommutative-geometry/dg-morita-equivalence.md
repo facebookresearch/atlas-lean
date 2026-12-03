@@ -20,4 +20,4 @@ Morita equivalence.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), Lemma3.10 andTheorem3.11, §3.8.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), Lemma 3.10 and Theorem 3.11, §3.8.

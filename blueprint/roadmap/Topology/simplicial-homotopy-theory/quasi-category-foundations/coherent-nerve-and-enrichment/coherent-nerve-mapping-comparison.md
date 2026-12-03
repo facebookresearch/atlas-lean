@@ -1,7 +1,7 @@
 # Coherent nerve preserves derived mapping spaces
 
 For a locally Kan simplicial category C and objects x,y, the counit
-C[N_hc(C)](x,y)→C(x,y) is a weak homotopy equivalence. Consequently the derived mapping
+$C[N_{\mathrm{hc}}(C)](x,y)$→C(x,y) is a weak homotopy equivalence. Consequently the derived mapping
 space in N_hc(C) is C(x,y) and its homotopy category agrees with hC.
 
 ## Proof sketch
@@ -23,4 +23,4 @@ comparisons identify the counit mapping space with the original Kan mapping obje
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem2.2.0.1, proof route stated there and §2.2.4.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 2.2.0.1, proof route stated there and §2.2.4.

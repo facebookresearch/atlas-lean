@@ -21,4 +21,4 @@ norms; pass to the limit using closedness of the real spectral integrals.
 
 ## Sources
 
-- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics99, American Mathematical Society,2009; author online edition dated12 February2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Lemma3.5 and exact product-domain equation(3.39), printed p.94; equations(3.22)–(3.28).
+- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics 99, American Mathematical Society, 2009; author online edition dated 12 February 2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Lemma 3.5 and exact product-domain equation (3.39), printed p.94; equations(3.22)–(3.28).

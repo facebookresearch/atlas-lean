@@ -15,4 +15,4 @@ quotient group. Its existence and homotopy uniqueness are separate source conclu
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Definitions1.3–1.4.1,Theorem1.5,proof described in Exercise1.4.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Definitions 1.3–1.4.1, Theorem 1.5, proof described in Exercise 1.4.

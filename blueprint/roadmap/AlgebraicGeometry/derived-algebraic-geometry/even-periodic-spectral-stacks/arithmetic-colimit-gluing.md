@@ -14,4 +14,4 @@ tests for p dividing N to put the sphere in that ideal.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Lemma4.16 and its arithmetic-square proof, pp29–30.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Lemma 4.16 and its arithmetic-square proof, pp29–30.

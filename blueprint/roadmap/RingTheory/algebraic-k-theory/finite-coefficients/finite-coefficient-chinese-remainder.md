@@ -19,4 +19,4 @@ spectrum map an equivalence.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV§2.3 coefficient cofibers and§2.5 Bockstein sequence; CRT deduction.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV §2.3 coefficient cofibers and §2.5 Bockstein sequence; CRT deduction.

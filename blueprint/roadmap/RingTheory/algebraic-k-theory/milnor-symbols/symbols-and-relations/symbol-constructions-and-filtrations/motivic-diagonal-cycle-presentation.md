@@ -16,4 +16,4 @@ homology is exactly the stated face cokernel.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lemma5.2 and following zero-cycle presentation.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lemma 5.2 and following zero-cycle presentation.

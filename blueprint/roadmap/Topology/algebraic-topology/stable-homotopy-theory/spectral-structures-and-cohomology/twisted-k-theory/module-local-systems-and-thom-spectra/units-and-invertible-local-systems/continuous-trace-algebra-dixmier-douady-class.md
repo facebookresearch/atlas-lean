@@ -20,6 +20,6 @@ norm-continuous on compact operators.
 
 ## Sources
 
-- Michael Atiyah and Graeme Segal, Twisted K-theory, Ukr. Mat. Visn.1(3) (2004), 287–330 (English translation: Ukrainian Mathematical Bulletin1 (2004), 435–462) — [checked edition](https://arxiv.org/abs/math/0407054), §2, Proposition2.1(i)–(iii), and §3, Definition3.4, author-copy pp.7–8,17.
-- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), §7.1–7.2, compact-operator associated bundle γ and Proposition7.2.
-- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), TheoremIV.1.7.19; preceding locally trivial bundle discussionIV.1.7.18; caveatIV.1.7.20.
+- Michael Atiyah and Graeme Segal, Twisted K-theory, Ukr. Mat. Visn.1(3) (2004), 287–330 (English translation: Ukrainian Mathematical Bulletin 1 (2004), 435–462) — [checked edition](https://arxiv.org/abs/math/0407054), §2, Proposition 2.1(i)–(iii), and §3, Definition 3.4, author-copy pp.7–8, 17.
+- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), §7.1–7.2, compact-operator associated bundle γ and Proposition 7.2.
+- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Theorem IV.1.7.19; preceding locally trivial bundle discussionIV.1.7.18; caveatIV.1.7.20.

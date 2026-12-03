@@ -14,4 +14,4 @@ algebra is A⊗_k Aᵒᵖ acting on the outer two slots.
 ## Sources
 
 - Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 standard bimodule resolution discussion, p.192.
-- Charles Weibel and Susan Geller, Étale descent for Hochschild and cyclic homology, Commentarii Mathematici Helvetici66(1991),368–388 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/WG-EtaleDescent.pdf), §1 relative-bar resolution discussion, pp.371–372.
+- Charles Weibel and Susan Geller, Étale descent for Hochschild and cyclic homology, Commentarii Mathematici Helvetici 66 (1991), 368–388 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/WG-EtaleDescent.pdf), §1 relative-bar resolution discussion, pp.371–372.

@@ -24,4 +24,4 @@ locality lemma before cancelling suspension.
 
 ## Sources
 
-- A. Blumberg, D. Gepner and G. Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [checked edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), Propositions 7.16–7.17; Theorem 9.9 repeats this argument for Fun_exact(B,A).
+- A. Blumberg, D. Gepner and G. Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [checked edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), Propositions 7.16–7.17; Theorem 9.9 repeats this argument for Fun_exact(B, A).

@@ -17,4 +17,4 @@ after every scalar extension.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition3.20, Definition3.19; AppendixA.12 proof using LemmasA.16–A.17, pp666–668.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition 3.20, Definition 3.19; Appendix A.12 proof using Lemmas A.16–A.17, pp666–668.

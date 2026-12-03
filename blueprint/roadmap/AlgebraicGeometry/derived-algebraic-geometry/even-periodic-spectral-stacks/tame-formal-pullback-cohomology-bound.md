@@ -16,4 +16,4 @@ quasi-coherent cohomology. The Leray sequence gives the bound.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Propositions2.27/2.29 and their proofs, pp13–14; target need not be Artin.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Propositions 2.27/2.29 and their proofs, pp13–14; target need not be Artin.

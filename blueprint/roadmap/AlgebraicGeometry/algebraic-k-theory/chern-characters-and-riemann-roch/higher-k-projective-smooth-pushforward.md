@@ -16,4 +16,4 @@ oriented motivic trace map of relative dimension d.
 
 ## Sources
 
-- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), §6.3 opening,projective and smooth input and motivic trace construction.
+- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), §6.3 opening, projective and smooth input and motivic trace construction.

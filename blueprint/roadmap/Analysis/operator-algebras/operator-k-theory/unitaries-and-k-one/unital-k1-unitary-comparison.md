@@ -21,4 +21,4 @@ The forced unitization is star isomorphic to complex-scalars⊕C by
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §3.4.2, relative groups are isomorphic to ordinary unital groups; Definition8.1.1.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §3.4.2, relative groups are isomorphic to ordinary unital groups; Definition 8.1.1.

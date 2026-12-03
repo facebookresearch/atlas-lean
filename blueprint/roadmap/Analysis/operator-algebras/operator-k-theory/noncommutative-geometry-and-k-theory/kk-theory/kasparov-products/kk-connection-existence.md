@@ -1,8 +1,8 @@
 # Existence of product connections
 
-LetD,B be separable graded complex C*-algebras, letE₁,E₂ be complete countably generated
-graded Hilbert modules overD,B, and letψ:D→L_B(E₂) be graded. ForE=E₁⊗̂_ψE₂ and a
-homogeneousF₂ graded-commuting withψ(D) modulo compacts, anF₂-connection exists. A
+Let D,B be separable graded complex C*-algebras, let E₁,E₂ be complete countably generated
+graded Hilbert modules over D,B, and let ψ:D→L_B(E₂) be graded. For E=E₁⊗̂_ψE₂ and a
+homogeneousF₂ graded-commuting with ψ(D) modulo compacts, an F₂-connection exists. A
 norm-continuous homogeneous familyF₂,t admits a norm-continuous family of connections;
 self-adjointness and its specified degree can be retained.
 
@@ -27,4 +27,4 @@ completed tensor norm and countable-generation hypotheses are retained.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition18.3.3 and proof, pp.169–170.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 18.3.3 and proof, pp.169–170.

@@ -17,4 +17,4 @@ positivity and bounded self-adjoint functional calculus.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition5.2.3 andExamples5.2.4; Lemma5.2.19.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition 5.2.3 and Examples 5.2.4; Lemma 5.2.19.

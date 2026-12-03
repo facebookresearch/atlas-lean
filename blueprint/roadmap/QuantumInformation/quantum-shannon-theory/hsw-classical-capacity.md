@@ -1,7 +1,7 @@
 # The HSW classical capacity theorem
 
 For a memoryless finite-dimensional complex channelΦ, its unassisted operational
-classical capacity isC(Φ)=lim_{n→∞}χ(Φ^⊗n)/n. Codes and the error criterion are those of
+classical capacity is C(Φ)=lim_{n→∞}χ(Φ^⊗n)/n. Codes and the error criterion are those of
 the canonical operational definition; block entangled inputs are permitted.
 
 ## Proof sketch
@@ -27,4 +27,4 @@ Superadditivity gives the regularized limit.
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem8.27 and proof viaTheorem8.26, pp.490–495.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem 8.27 and proof viaTheorem 8.26, pp.490–495.

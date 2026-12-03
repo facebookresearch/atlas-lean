@@ -11,4 +11,4 @@ extended stabilizer.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Proposition4.2.5 and the paragraph preceding Theorem4.3.3, pp.41–44.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Proposition 4.2.5 and the paragraph preceding Theorem 4.3.3, pp.41–44.

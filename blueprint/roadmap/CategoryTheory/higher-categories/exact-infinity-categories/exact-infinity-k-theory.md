@@ -20,4 +20,4 @@ comparison is considered.
 
 ## Sources
 
-- C. Barwick, On the algebraic K-theory of higher categories, Journal of Topology (2016), DOI 10.1112/jtopol/jtv042; arXiv:1204.3607v6 — [checked edition](https://arxiv.org/abs/1204.3607v6), Theorem 7.8, Corollary 7.6.1, Proposition 7.10 and Definition 10.1.
+- C. Barwick, On the algebraic K-theory of higher categories, Journal of Topology (2016), DOI 10.1112/jtopol/jtv 042; arXiv:1204.3607v6 — [checked edition](https://arxiv.org/abs/1204.3607v6), Theorem 7.8, Corollary 7.6.1, Proposition 7.10 and Definition 10.1.

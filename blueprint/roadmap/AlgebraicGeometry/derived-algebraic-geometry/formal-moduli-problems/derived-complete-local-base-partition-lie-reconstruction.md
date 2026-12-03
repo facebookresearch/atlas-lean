@@ -18,4 +18,4 @@ the Artinian deformation theory, yielding the equivalence.
 
 ## Sources
 
-- D. Lukas B. Brantner and Akhil Mathew, Deformation theory and partition Lie algebras, Acta Mathematica 235(1) (2025), DOI 10.4310/acta.2025.v235.n1.a1; arXiv1904.07352v5 — [checked edition](https://arxiv.org/pdf/1904.07352v5), Theorem6.27(2) and Theorem6.21.
+- D. Lukas B. Brantner and Akhil Mathew, Deformation theory and partition Lie algebras, Acta Mathematica 235(1) (2025), DOI 10.4310/acta.2025.v235.n1.a 1; arXiv 1904.07352v5 — [checked edition](https://arxiv.org/pdf/1904.07352v5), Theorem 6.27(2) and Theorem 6.21.

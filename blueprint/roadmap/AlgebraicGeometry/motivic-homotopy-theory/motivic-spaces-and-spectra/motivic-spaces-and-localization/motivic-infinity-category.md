@@ -16,5 +16,5 @@ Localize jointly at the finite-presentation Nisnevich-square maps and affine-lin
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Definition of H(B) after PropositionC.5 and PropositionC.6, with its transfinite construction.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula, ” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Definition of H(B) after Proposition C.5 and Proposition C.6, with its transfinite construction.
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §2.2, H(S) and L_mot.

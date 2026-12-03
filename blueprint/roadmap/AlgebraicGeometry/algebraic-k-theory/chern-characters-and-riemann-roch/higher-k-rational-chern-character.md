@@ -24,5 +24,5 @@ finite-dimensional X only finitely many cycle weights contribute.
 
 ## Sources
 
-- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), Definition6.2.3.9 and Remark6.2.3.10.
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Theorem19.1.
+- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), Definition 6.2.3.9 and Remark 6.2.3.10.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Theorem 19.1.

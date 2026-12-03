@@ -22,4 +22,4 @@ substitution v=1-exp(-H) in the residue calculation.
 
 ## Sources
 
-- A. Borel and J.-P. Serre,Le théorème de Riemann–Roch,Bulletin de la Société Mathématique de France86(1958),97–136 — [checked edition](https://www.numdam.org/item/BSMF_1958__86__97_0/), §9 residue calculation and its projection corollary.
+- A. Borel and J.-P. Serre, Le théorème de Riemann–Roch, Bulletin de la Société Mathématique de France 86 (1958), 97–136 — [checked edition](https://www.numdam.org/item/BSMF_1958__86__97_0/), §9 residue calculation and its projection corollary.

@@ -8,7 +8,7 @@ of the complex scalars by the trivial action of F_I.
 ## Proof sketch
 
 The source records Kirchberg’s characterization and uses the arbitrarily large
-free-group version in Lemma2.1. The latter also follows from the countable test by
+free-group version in Lemma 2.1. The latter also follows from the countable test by
 restricting each finite algebraic tensor to a finitely generated free subgroup, using
 the inclusion and retraction of free generators to preserve both norms.
 
@@ -25,4 +25,4 @@ the inclusion and retraction of free generators to preserve both norms.
 
 ## Sources
 
-- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217, DOI 10.1007/s00222-002-0235-x; arXiv:math/0108205v2 — [checked edition](https://arxiv.org/pdf/math/0108205v2), §1.8 and proof of Lemma2.1, equations(2.2)–(2.2)′, author pp.16–17.
+- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217, DOI 10.1007/s00222-002-0235-x; arXiv:math/0108205v2 — [checked edition](https://arxiv.org/pdf/math/0108205v2), §1.8 and proof of Lemma 2.1, equations(2.2)–(2.2)′, author pp.16–17.

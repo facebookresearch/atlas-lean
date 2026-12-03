@@ -1,7 +1,7 @@
 # Bass–Tate residue exactness for a rational function field
 
 For every field $F$ and $n\ge1$, $0\to K_n^M(F)\to
-K_n^M(F(t))\xrightarrow{\oplus_p\partial_p}\bigoplus_{p}K_{n-1}^M(F[t]/p)\to0$ is split
+K_n^M(F(t))\xrightarrow{\oplus_p\partial_p}\bigoplus_{p}K_{n-1}^M(F[t]/p)\to 0$ is split
 exact, where $p$ ranges over monic irreducible polynomials. The split retraction is
 specialization at infinity using the parameter $t^{-1}$.
 

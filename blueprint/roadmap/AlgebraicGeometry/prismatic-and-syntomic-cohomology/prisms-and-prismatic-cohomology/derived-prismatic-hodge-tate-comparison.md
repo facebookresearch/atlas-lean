@@ -18,4 +18,4 @@ The smooth Hodge–Tate theorem identifies the i-th graded piece with differenti
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Construction7.6, derived Hodge–Tate filtration and associated graded formula.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Construction 7.6, derived Hodge–Tate filtration and associated graded formula.

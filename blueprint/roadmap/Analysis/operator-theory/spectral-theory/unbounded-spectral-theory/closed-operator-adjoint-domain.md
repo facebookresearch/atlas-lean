@@ -18,4 +18,4 @@ closed and identifies the double adjoint.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), PropositionI.7.2.3 and full graph-orthogonal proof, printed p.31.
+- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Proposition I.7.2.3 and full graph-orthogonal proof, printed p.31.

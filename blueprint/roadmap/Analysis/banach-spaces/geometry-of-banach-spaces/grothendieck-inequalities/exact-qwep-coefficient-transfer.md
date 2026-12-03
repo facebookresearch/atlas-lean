@@ -34,4 +34,4 @@ bound, then let the lifting errors tend to zero.
 
 ## Sources
 
-- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217, DOI 10.1007/s00222-002-0235-x; arXiv:math/0108205v2 — [checked edition](https://arxiv.org/pdf/math/0108205v2), unital coefficient case of Lemma2.1 and its full proof, equations(2.1)–(2.2)′, author pp.17–18.
+- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217, DOI 10.1007/s00222-002-0235-x; arXiv:math/0108205v2 — [checked edition](https://arxiv.org/pdf/math/0108205v2), unital coefficient case of Lemma 2.1 and its full proof, equations(2.1)–(2.2)′, author pp.17–18.

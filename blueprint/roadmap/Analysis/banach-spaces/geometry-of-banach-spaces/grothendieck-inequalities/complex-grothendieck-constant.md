@@ -10,7 +10,7 @@ phases, rather than real signs, appear on the right.
 Apply the bounded C*-bilinear theorem to the commutative finite coordinate algebras.
 Expanding the finite Hilbert families in a finite orthonormal basis, its four-state
 estimate and finite Cauchy–Schwarz give a universal bound2. The admissible constants
-form a closed nonempty set bounded below by1, so its infimum is the least finite
+form a closed nonempty set bounded below by 1, so its infimum is the least finite
 constant.
 
 ## Depends on

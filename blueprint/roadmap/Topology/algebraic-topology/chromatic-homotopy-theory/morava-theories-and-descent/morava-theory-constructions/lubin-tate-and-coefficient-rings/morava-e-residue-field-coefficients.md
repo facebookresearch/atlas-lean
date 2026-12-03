@@ -20,4 +20,4 @@ A_infinity multiplication.
 
 ## Sources
 
-- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology12 (2008),987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Corollary3.2, Remark3.8; no claim of a commutative residue quotient.
+- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology 12 (2008), 987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Corollary 3.2, Remark 3.8; no claim of a commutative residue quotient.

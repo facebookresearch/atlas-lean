@@ -13,4 +13,4 @@ partitions into k positive parts, obtaining the displayed ceiling formula.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition3.16 and its AppendixA.10 proof; Definition3.15 fixesσ_p.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Proposition 3.16 and its Appendix A.10 proof; Definition 3.15 fixesσ_p.

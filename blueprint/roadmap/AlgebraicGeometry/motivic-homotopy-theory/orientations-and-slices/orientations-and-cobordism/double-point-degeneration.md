@@ -17,4 +17,4 @@ identifies the two projective-bundle corrections.
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §0.3, equation (0.3), printed p.2.
+- Levine–Pandharipande, “Algebraic cobordism revisited, ” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §0.3, equation (0.3), printed p.2.

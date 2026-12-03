@@ -21,4 +21,4 @@ Use exact rather than semisplit exact localization. Bunke excludes the
 
 ## Sources
 
-- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Definitions1.2,8.6; §§5,7,8; explicit excluded(ex,min) combination following §5.7.
+- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Definitions 1.2, 8.6; §§5, 7, 8; explicit excluded(ex, min) combination following §5.7.

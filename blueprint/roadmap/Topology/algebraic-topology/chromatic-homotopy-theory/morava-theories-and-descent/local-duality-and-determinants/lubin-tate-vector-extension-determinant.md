@@ -18,4 +18,4 @@ space.
 
 ## Sources
 
-- B. H. Gross and M. J. Hopkins, Equivariant vector bundles on the Lubin–Tate moduli space, Contemporary Mathematics158 (1994),23–88 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/GrossHopkinsEquivariantVectorBundles.pdf), Proposition22.4 and its proof, pp.70–71; integral basis discussion22.7; Corollary21.17 verifies the determinant unit.
+- B. H. Gross and M. J. Hopkins, Equivariant vector bundles on the Lubin–Tate moduli space, Contemporary Mathematics 158 (1994), 23–88 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/GrossHopkinsEquivariantVectorBundles.pdf), Proposition 22.4 and its proof, pp.70–71; integral basis discussion 22.7; Corollary 21.17 verifies the determinant unit.

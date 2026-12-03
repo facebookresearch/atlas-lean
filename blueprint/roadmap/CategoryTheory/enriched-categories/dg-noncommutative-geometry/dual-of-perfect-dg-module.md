@@ -17,4 +17,4 @@ and is distinct from the inverse dualizing diagonal A!.
 
 ## Sources
 
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), §3.1, dualityD:PerfAᵒᵖ→(PerfA)ᵒᵖ andformula3.6.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), §3.1, dualityD:PerfAᵒᵖ→(PerfA)ᵒᵖ andformula 3.6.

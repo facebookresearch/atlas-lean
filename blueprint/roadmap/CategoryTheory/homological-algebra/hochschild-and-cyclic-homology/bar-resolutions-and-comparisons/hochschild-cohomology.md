@@ -13,4 +13,4 @@ not the definition for arbitrary nonflat coefficients.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Definition5, p.192.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Definition 5, p.192.

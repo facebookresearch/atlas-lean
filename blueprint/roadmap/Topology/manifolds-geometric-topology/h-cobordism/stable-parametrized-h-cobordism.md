@@ -31,4 +31,4 @@ with ΩWh^Diff(M), giving the stated classification.
 
 ## Sources
 
-- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Theorems0.1/0.3 and §1.3, proof of the DIFF case.
+- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Theorems 0.1/0.3 and §1.3, proof of the DIFF case.

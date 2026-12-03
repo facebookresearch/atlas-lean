@@ -4,7 +4,7 @@ For bounded prism (A,I) and X=Spf(R) smooth over A/I,the relative delta-algebra 
 
 ## Construction
 
-Use the relative initial delta-A algebras of Theorem15.2(1) on the actual large A/I basis. Form the derived (p,I)-completed scalar Frobenius twist and its ideal-preimage filtration,then descend. No absolute QRSP lift is inserted.
+Use the relative initial delta-A algebras of Theorem 15.2(1) on the actual large A/I basis. Form the derived (p,I)-completed scalar Frobenius twist and its ideal-preimage filtration,then descend. No absolute QRSP lift is inserted.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Use the relative initial delta-A algebras of Theorem15.2(1) on the actual large 
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Theorem1.16(1),Theorem15.3(1).
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Theorem 1.16(1), Theorem 15.3(1).

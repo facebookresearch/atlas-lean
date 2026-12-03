@@ -21,4 +21,4 @@ follows. This is algebraic de Rham cohomology, not the continuous-current compar
 
 ## Sources
 
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Example2.7, equation2.7.1 and Theorem3.3, pp.6–8.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Example 2.7, equation 2.7.1 and Theorem 3.3, pp.6–8.

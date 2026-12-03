@@ -1,7 +1,7 @@
 # Freeness and vanishing mixed cumulants
 
 For finitely many unital subalgebrasA₁,…,A_m of(A,φ), they are freely independent
-iffκ_n(a₁,…,a_n)=0 whenever n≥2,each a_j belongs toA_{i_j},and the indices are not all
+iffκ_n(a₁,…,a_n)=0 whenever n≥2,each a_j belongs to A_{i_j},and the indices are not all
 equal.
 
 ## Proof sketch
@@ -22,4 +22,4 @@ unit-argument vanishing and the product-block cumulant recurrence from the sourc
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Theorem5.3.15 and proof, pp.356–358.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Theorem 5.3.15 and proof, pp.356–358.

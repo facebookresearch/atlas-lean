@@ -23,5 +23,5 @@ the de Rham differential.
 
 ## Sources
 
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Corollary1.4, mixed map preceding(3.2) and Theorem3.3, pp.4,8.
-- Charles Weibel and Susan Geller, Étale descent for Hochschild and cyclic homology, Commentarii Mathematici Helvetici66(1991),368–388 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/WG-EtaleDescent.pdf), Étale descent theorem0.1 and §2 proof, pp.368,373–375.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Corollary 1.4, mixed map preceding(3.2) and Theorem 3.3, pp.4, 8.
+- Charles Weibel and Susan Geller, Étale descent for Hochschild and cyclic homology, Commentarii Mathematici Helvetici 66 (1991), 368–388 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/WG-EtaleDescent.pdf), Étale descent theorem 0.1 and §2 proof, pp.368, 373–375.

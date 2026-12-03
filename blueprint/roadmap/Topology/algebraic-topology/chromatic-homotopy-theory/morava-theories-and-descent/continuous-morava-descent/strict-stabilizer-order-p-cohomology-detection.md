@@ -25,4 +25,4 @@ unbounded cohomology.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma8.3.5; Proposition8.4.5 and Lemmas8.4.7–8.4.8 with proofs, pp.96–98.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma 8.3.5; Proposition 8.4.5 and Lemmas 8.4.7–8.4.8 with proofs, pp.96–98.

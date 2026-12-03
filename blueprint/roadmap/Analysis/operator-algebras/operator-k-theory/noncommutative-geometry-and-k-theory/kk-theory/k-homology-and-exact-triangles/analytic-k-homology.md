@@ -22,4 +22,4 @@ and odd Fredholm pictures.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §§17.5.1–17.5.3; Examples17.1.2(e)–(f).
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §§17.5.1–17.5.3; Examples 17.1.2(e)–(f).

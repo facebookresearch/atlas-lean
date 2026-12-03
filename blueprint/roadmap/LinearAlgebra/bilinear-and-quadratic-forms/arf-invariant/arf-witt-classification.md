@@ -15,4 +15,4 @@ hyperbolic planes. Their value counts distinguish the two classes.
 
 ## Sources
 
-- Haynes Miller, Kervaire invariant one [after Hill–Hopkins–Ravenel], Astérisque348(2012), exp.1029,65–98 — [checked edition](https://www.numdam.org/item/AST_2012__348__65_0.pdf), §1.1, quadratic Witt-group description.
+- Haynes Miller, Kervaire invariant one [after Hill–Hopkins–Ravenel], Astérisque 348 (2012), exp.1029, 65–98 — [checked edition](https://www.numdam.org/item/AST_2012__348__65_0.pdf), §1.1, quadratic Witt-group description.

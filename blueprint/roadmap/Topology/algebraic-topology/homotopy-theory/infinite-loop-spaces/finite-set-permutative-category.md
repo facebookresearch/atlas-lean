@@ -8,4 +8,4 @@ K-theory uses this groupoid, rather than compact modules over the sphere ring.
 
 ## Sources
 
-- Charles Weibel, The K-book, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.IV.pdf), IV§4, Example4.1.1(a) and Example4.9.2.
+- Charles Weibel, The K-book, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.IV.pdf), IV §4, Example 4.1.1(a) and Example 4.9.2.

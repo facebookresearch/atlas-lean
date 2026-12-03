@@ -10,4 +10,4 @@ finite cofibers and retracts. A spectrum Y is E-prenilpotent if L_EY is E-nilpot
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Definition7.1.6, p.75, recalled before Proposition8.2.4, p.91.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Definition 7.1.6, p.75, recalled before Proposition 8.2.4, p.91.

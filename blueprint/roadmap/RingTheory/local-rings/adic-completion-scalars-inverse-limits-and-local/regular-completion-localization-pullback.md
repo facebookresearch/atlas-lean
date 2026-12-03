@@ -17,4 +17,4 @@ difference map is surjective and its kernel is A, proving the pullback.
 
 ## Sources
 
-- M. Behrens, The construction of tmf, in Topological Modular Forms, AMS Mathematical Surveys and Monographs 201 (2014), 131–188 — [checked edition](https://academicweb.nd.edu/~mbehren1/papers/buildTMF.pdf), Lemma8.10 and Remark8.11, with its cokernel comparison proof.
+- M. Behrens, The construction of tmf, in Topological Modular Forms, AMS Mathematical Surveys and Monographs 201 (2014), 131–188 — [checked edition](https://academicweb.nd.edu/~mbehren1/papers/buildTMF.pdf), Lemma 8.10 and Remark 8.11, with its cokernel comparison proof.

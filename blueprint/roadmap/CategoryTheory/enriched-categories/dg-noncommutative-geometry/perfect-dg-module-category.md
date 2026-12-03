@@ -22,5 +22,5 @@ h-projective models is not being asserted small.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, Proceedings of the International Congress of Mathematicians, Madrid2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §3.4, Corollary3.7 and§4.6, perfectobjects anddgMorita-fibrant enhancement.
+- Bernhard Keller, On differential graded categories, Proceedings of the International Congress of Mathematicians, Madrid 2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §3.4, Corollary 3.7 and §4.6, perfectobjects anddgMorita-fibrant enhancement.
 - Bernhard Keller, On differential graded categories, Proceedings of the International Congress of Mathematicians, Madrid 2006, Vol.II, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §3.4 Corollary 3.7, §4.6 small perdg(A) enhancement, §5.3 Morita invariance.

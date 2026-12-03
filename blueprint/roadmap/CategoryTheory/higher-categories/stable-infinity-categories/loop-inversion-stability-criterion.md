@@ -16,7 +16,7 @@ colimits and satisfies the published stable square criterion.
 
 ## Sources
 
-- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge,2022 — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Theorem4.4.12(v), pp125–126 and following proof.
-- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), Definition2.15 and Proposition4.8, spectral Yoneda construction.
+- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge, 2022 — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Theorem 4.4.12(v), pp125–126 and following proof.
+- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), Definition 2.15 and Proposition 4.8, spectral Yoneda construction.
 - Gaitsgory–Rozenblyum, A Study in Derived Algebraic Geometry, Vol. I, AMS, 2017, Chapter I.1: Some higher algebra — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §5.1.1–2, stable criterion and fiber/cofiber shifts.
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton, 2009 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), §5.1.3, Yoneda and pointwise functor limits.

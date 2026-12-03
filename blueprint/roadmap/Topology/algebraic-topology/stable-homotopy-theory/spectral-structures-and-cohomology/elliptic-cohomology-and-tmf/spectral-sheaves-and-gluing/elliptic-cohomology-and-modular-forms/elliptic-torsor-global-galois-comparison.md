@@ -22,4 +22,4 @@ extension with pullback along the faithfully flat torsor, proving faithfulness.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Theorem5.8 and its chart/global proof, pp32–33.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Theorem 5.8 and its chart/global proof, pp32–33.

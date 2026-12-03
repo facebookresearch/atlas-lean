@@ -26,5 +26,5 @@ tensor construction.
 
 ## Sources
 
-- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Quotients, exactness, and nuclearity in the operator system category, Advances in Mathematics 235 (2013), 321–360, DOI 10.1016/j.aim.2012.05.025; arXiv:1008.2811 1008.2811v2 fixed author version — [checked edition](https://arxiv.org/pdf/1008.2811v2), Lemma2.5(1),(3), author p.5.
-- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Tensor products of operator systems, Journal of Functional Analysis 261 (2011), 267–299, DOI 10.1016/j.jfa.2011.03.014; arXiv:0910.2210 0910.2210v3 fixed author version — [checked edition](https://arxiv.org/pdf/0910.2210v3), Theorems5.8,6.6–6.7.
+- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Quotients, exactness, and nuclearity in the operator system category, Advances in Mathematics 235 (2013), 321–360, DOI 10.1016/j.aim.2012.05.025; arXiv:1008.2811 1008.2811v2 fixed author version — [checked edition](https://arxiv.org/pdf/1008.2811v2), Lemma 2.5(1), (3), author p.5.
+- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Tensor products of operator systems, Journal of Functional Analysis 261 (2011), 267–299, DOI 10.1016/j.jfa.2011.03.014; arXiv:0910.2210 0910.2210v3 fixed author version — [checked edition](https://arxiv.org/pdf/0910.2210v3), Theorems 5.8, 6.6–6.7.

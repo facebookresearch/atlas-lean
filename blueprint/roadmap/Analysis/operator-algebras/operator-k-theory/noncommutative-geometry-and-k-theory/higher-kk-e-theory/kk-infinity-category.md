@@ -23,4 +23,4 @@ categories are distinguished.
 
 ## Sources
 
-- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Introduction construction steps1–5; §§3–8, especially Proposition7.3 and Definition8.6.
+- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Introduction construction steps 1–5; §§3–8, especially Proposition 7.3 and Definition 8.6.

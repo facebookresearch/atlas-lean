@@ -18,4 +18,4 @@ resulting colimit lies in the fixed-(A,B) fibre and is detected there.
 
 ## Sources
 
-- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Proposition4.44, Corollary4.45 and Corollary4.49(ii), complete proofs.
+- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Proposition 4.44, Corollary 4.45 and Corollary 4.49(ii), complete proofs.

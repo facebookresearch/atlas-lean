@@ -1,7 +1,7 @@
 # Graded exterior tensoring of KK classes
 
-For separable graded complexA,B,D, exterior tensoringτ_D sends[(E,φ,F)]
-to[(E⊗̂D,φ⊗̂id_D,F⊗̂1)] inKK(A⊗̂D,B⊗̂D). The tensor coefficients, module norms andKoszul
+For separable graded complex A,B,D, exterior tensoringτ_D sends[(E,φ,F)]
+to[(E⊗̂D,φ⊗̂id_D,F⊗̂1)] in KK(A⊗̂D,B⊗̂D). The tensor coefficients, module norms and Koszul
 signs are those of the graded spatial construction.
 
 ## Construction
@@ -28,4 +28,4 @@ verifies exterior countable generation.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §§17.8,18.9 and Proposition18.9.1, pp.159–160,180–181.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §§17.8, 18.9 and Proposition 18.9.1, pp.159–160, 180–181.

@@ -21,4 +21,4 @@ Thom spectrum is recorded as a separate theorem.
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §16.2, formula MGL_S = M_S(j∘e∘γ) and Theorem 16.13.
-- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.1, Grassmannian Thom-colimit construction.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.1, Grassmannian Thom-colimit construction.

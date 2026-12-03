@@ -18,4 +18,4 @@ determinant is one.
 
 ## Sources
 
-- N. P. Strickland, Gross–Hopkins duality, Topology 39 (2000), 1021–1033 — [checked edition](https://arxiv.org/abs/math/0011108v1), Proposition5 and its proof, pp.3–4; no finite-cd assertion for arbitrary trivial full-stabilizer coefficients is made.
+- N. P. Strickland, Gross–Hopkins duality, Topology 39 (2000), 1021–1033 — [checked edition](https://arxiv.org/abs/math/0011108v1), Proposition 5 and its proof, pp.3–4; no finite-cd assertion for arbitrary trivial full-stabilizer coefficients is made.

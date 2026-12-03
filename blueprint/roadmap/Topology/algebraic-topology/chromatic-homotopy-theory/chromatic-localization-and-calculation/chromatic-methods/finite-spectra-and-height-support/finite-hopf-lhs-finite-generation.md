@@ -25,4 +25,4 @@ and the derivation rule.
 
 ## Sources
 
-- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), TheoremA.4, LemmasA.5/A.9/A.12/A.14 and CorollariesA.10/A.11 with proofs, pp.42–47.
+- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Theorem A.4, Lemmas A.5/A.9/A.12/A.14 and Corollaries A.10/A.11 with proofs, pp.42–47.

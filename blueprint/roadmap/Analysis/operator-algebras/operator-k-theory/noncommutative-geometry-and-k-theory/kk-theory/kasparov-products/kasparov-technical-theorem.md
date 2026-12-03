@@ -19,4 +19,4 @@ sigma-unitality and separability conditions remain explicit.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 14.6.2 and its proof reduction to Theorem12.4.2, p.120.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 14.6.2 and its proof reduction to Theorem 12.4.2, p.120.

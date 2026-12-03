@@ -17,4 +17,4 @@ sequence, with the source’s S normalization.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Theorem26 and Corollary27, pp.208–209.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Theorem 26 and Corollary 27, pp.208–209.

@@ -11,4 +11,4 @@ construction.
 
 ## Sources
 
-- J. Rognes, Galois extensions of structured ring spectra, Memoirs of the AMS 192, no. 898 (2008), 1–97 — [checked edition](https://arxiv.org/abs/math/0502183v2), §5.3 and Proposition5.3.1, the global conjugation Galois comparison KO→KU.
+- J. Rognes, Galois extensions of structured ring spectra, Memoirs of the AMS 192, no. 898 (2008), 1–97 — [checked edition](https://arxiv.org/abs/math/0502183v2), §5.3 and Proposition 5.3.1, the global conjugation Galois comparison KO→KU.

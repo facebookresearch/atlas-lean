@@ -13,4 +13,4 @@ stated separately. It is distinct from the cohomological Steenrod algebra.
 
 ## Sources
 
-- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer,1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, paragraph after Theorem 1.1 identifying the algebra for connective H∞ ring spectra.
+- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, paragraph after Theorem 1.1 identifying the algebra for connective H∞ ring spectra.

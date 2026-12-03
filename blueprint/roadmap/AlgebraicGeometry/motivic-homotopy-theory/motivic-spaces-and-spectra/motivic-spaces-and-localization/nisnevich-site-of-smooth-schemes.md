@@ -21,5 +21,5 @@ topology.
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), AppendixC opening discussion; quasi-topology definitions and PropositionC.5.
-- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [source edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1 Definition1.2 and Proposition1.4, classical noetherian setting.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula, ” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Appendix C opening discussion; quasi-topology definitions and Proposition C.5.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [source edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1 Definition 1.2 and Proposition 1.4, classical noetherian setting.

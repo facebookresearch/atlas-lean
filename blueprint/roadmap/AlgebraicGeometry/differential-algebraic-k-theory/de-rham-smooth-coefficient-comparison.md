@@ -13,4 +13,4 @@ is C. The smooth homotopy-invariant sheaf recognition yields the comparison.
 
 ## Sources
 
-- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Proposition2.15,Lemma2.18,equations(32)–(33),Corollary2.19.
+- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Proposition 2.15, Lemma 2.18, equations(32)–(33), Corollary 2.19.

@@ -23,4 +23,4 @@ environment unitary/common dilation.
 
 ## Sources
 
-- Dennis Kretschmann, Dirk Schlingemann and Reinhard F. Werner, The Information-Disturbance Tradeoff and the Continuity of Stinespring’s Representation, IEEE Transactions on Information Theory54(4) (2008), 1708–1717 — [checked edition](https://doi.org/10.1109/TIT.2008.917696), Theorem1(Continuity), equation18 and proof, author-copy pp.6–8.
+- Dennis Kretschmann, Dirk Schlingemann and Reinhard F. Werner, The Information-Disturbance Tradeoff and the Continuity of Stinespring’s Representation, IEEE Transactions on Information Theory 54(4) (2008), 1708–1717 — [checked edition](https://doi.org/10.1109/TIT.2008.917696), Theorem 1(Continuity), equation 18 and proof, author-copy pp.6–8.

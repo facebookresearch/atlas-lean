@@ -23,5 +23,5 @@ argument does not use an HA-only theorem as the sole settlement.
 
 ## Sources
 
-- A. Mathew, N. Naumann and J. Noel, Nilpotence and descent in equivariant stable homotopy theory, Advances in Mathematics305 (2017),994–1084 — [checked edition](https://arxiv.org/pdf/1507.06869v2), Construction5.23, Definition5.27 and Proposition5.29, checked in the original source text.
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Theorems3.3/3.5 and Corollary3.7 are the application; settlement for the exact symmetric-monoidal claim is the independent MNN proof above.
+- A. Mathew, N. Naumann and J. Noel, Nilpotence and descent in equivariant stable homotopy theory, Advances in Mathematics 305 (2017), 994–1084 — [checked edition](https://arxiv.org/pdf/1507.06869v2), Construction 5.23, Definition 5.27 and Proposition 5.29, checked in the original source text.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Theorems 3.3/3.5 and Corollary 3.7 are the application; settlement for the exact symmetric-monoidal claim is the independent MNN proof above.

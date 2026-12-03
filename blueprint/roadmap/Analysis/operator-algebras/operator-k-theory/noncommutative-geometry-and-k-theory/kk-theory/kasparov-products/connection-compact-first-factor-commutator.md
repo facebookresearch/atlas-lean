@@ -1,6 +1,6 @@
 # Connections commute modulo compact first-factor operators
 
-IfG is anF₂-connection onE₁⊗̂_ψE₂ andT∈K_D(E₁)⊗̂1, then[T,G]_gr∈K_B(E₁⊗̂_ψE₂).
+If G is an F₂-connection on E₁⊗̂_ψE₂ and T∈K_D(E₁)⊗̂1, then[T,G]_gr∈K_B(E₁⊗̂_ψE₂).
 
 ## Proof sketch
 
@@ -19,4 +19,4 @@ connection conditions, then take the operator-norm closure.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition18.3.4(e), p.171.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 18.3.4(e), p.171.

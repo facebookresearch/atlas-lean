@@ -20,4 +20,4 @@ identities, then apply the Newton formula.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), II §4.4 Newton formulas; IV formula(5.3.2),Corollary5.5.1.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), II §4.4 Newton formulas; IV formula (5.3.2), Corollary 5.5.1.

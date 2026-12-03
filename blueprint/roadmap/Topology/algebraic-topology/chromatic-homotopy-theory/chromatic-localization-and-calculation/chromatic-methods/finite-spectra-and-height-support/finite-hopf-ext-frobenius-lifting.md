@@ -23,4 +23,4 @@ of lifts. No assertion that the restriction kernel is nilpotent is used.
 
 ## Sources
 
-- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Theorem4.13, p.28, with the proof in AppendixA, pp.43–49.
+- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Theorem 4.13, p.28, with the proof in Appendix A, pp.43–49.

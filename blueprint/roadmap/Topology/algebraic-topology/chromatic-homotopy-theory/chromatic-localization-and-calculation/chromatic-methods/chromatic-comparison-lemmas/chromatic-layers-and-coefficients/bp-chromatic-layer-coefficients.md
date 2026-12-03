@@ -17,4 +17,4 @@ the BP-module structure.
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), LOC Theorem6.1 and its proof, pp.381–384; NilpotenceB.8.4–B.8.5.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), LOC Theorem 6.1 and its proof, pp.381–384; NilpotenceB.8.4–B.8.5.

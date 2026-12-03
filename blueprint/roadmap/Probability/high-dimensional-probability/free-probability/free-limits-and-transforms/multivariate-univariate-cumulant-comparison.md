@@ -1,6 +1,6 @@
 # Univariate and multivariate cumulants agree
 
-For a∈A,n≥1,κ_n(a,…,a)=freeCumulant(k↦φ(a^k),n), where the right side is the existing
+For a∈A,n≥1,κ_n(a,…,a)=free Cumulant(k↦φ(a^k),n), where the right side is the existing
 canonical recursive moment-sequence cumulant. The zero-degree convention of the existing
 function is not used.
 
@@ -20,4 +20,4 @@ gives equality.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition5.3.13/Lemma5.3.14, specialized to equal arguments.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition 5.3.13/Lemma 5.3.14, specialized to equal arguments.

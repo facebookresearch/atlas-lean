@@ -19,4 +19,4 @@ extended-power structure, so naturality yields the internal formula.
 
 ## Sources
 
-- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer,1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, Theorem 1.1(6) and the proof following it.
+- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, Theorem 1.1(6) and the proof following it.

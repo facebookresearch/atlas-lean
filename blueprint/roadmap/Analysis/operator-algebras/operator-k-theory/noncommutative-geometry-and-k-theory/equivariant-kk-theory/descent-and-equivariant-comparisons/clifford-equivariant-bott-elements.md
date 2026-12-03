@@ -1,10 +1,10 @@
 # Equivariant Bott elements with Clifford coefficients
 
-LetG be compact and second countable, andV a finite-dimensional real
-continuousG-representation equipped with aG-invariant inner product (chosen by
-averaging). There are inverse classesx∈KK^G(Cl(V),C₀(V)) andy∈KK^G(C₀(V),Cl(V)), using
+Let G be compact and second countable, and V a finite-dimensional real
+continuousG-representation equipped with a G-invariant inner product (chosen by
+averaging). There are inverse classesx∈KK^G(Cl(V),C₀(V)) and y∈KK^G(C₀(V),Cl(V)), using
 the induced Clifford action and grading. A chosen equivariant spinor Morita
-trivialization ofCl(V) permits the corresponding untwisted representation Bott
+trivialization of Cl(V) permits the corresponding untwisted representation Bott
 comparison.
 
 ## Proof sketch
@@ -23,4 +23,4 @@ precedes any spin-c untwisting; a vector-bundle Thom theorem is a distinct resul
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem20.3.2, p.208, under§20 standing countability/separability assumptions.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 20.3.2, p.208, under §20 standing countability/separability assumptions.

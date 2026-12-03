@@ -17,4 +17,4 @@ convention is fixed explicitly.
 
 ## Sources
 
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §2.1, equations(3)–(4) and the definition before Proposition2.1, author-copy pp.8–9.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §2.1, equations(3)–(4) and the definition before Proposition 2.1, author-copy pp.8–9.

@@ -17,4 +17,4 @@ unit and product across the cofiber. Atomicity identifies the unit-preserving ch
 
 ## Sources
 
-- M. Hovey and N. P. Strickland, Morava K-theories and localisation, Memoirs of the AMS 139, no. 666, 1999 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf), Definitions4.8–4.9, Proposition4.10 and Proposition4.11 with proof, pp.23–25.
+- M. Hovey and N. P. Strickland, Morava K-theories and localisation, Memoirs of the AMS 139, no. 666, 1999 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf), Definitions 4.8–4.9, Proposition 4.10 and Proposition 4.11 with proof, pp.23–25.

@@ -13,4 +13,4 @@ right A-module is an exact E-linear functor A^op→Ind(E).
 
 ## Sources
 
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Corollary4.11 and its following right/left-module definitions; §4.5 coefficient convention.
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Corollary 4.11 and its following right/left-module definitions; §4.5 coefficient convention.

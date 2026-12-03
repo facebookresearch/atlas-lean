@@ -19,3 +19,13 @@ fixed-point functor.
 
 - J. P. May, The Wirthmüller isomorphism revisited, Theory and Applications of Categories 11 (2003), 132–142 — [checked edition](https://www.math.uchicago.edu/~may/PAPERS/WirthFinalMarch.pdf), §§1–3.
 - L. G. Lewis Jr., J. P. May and M. Steinberger, with J. E. McClure, Equivariant Stable Homotopy Theory, Lecture Notes in Mathematics 1213, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/equi.pdf), Chapter II, change of universe and §7.
+
+## Expansion
+
+1. Define complete real orthogonal universes for compact Lie groups and prove the restriction and normal-quotient completeness assertions with closed-subgroup hypotheses.
+2. Construct the compact-Lie orthogonal spectrum model indexed on finite-dimensional subrepresentations, with its genuine stable equivalences and derived category.
+3. Construct change-of-universe restriction and prolongation, their adjunction and the derived functors for $i:U^N\to U$.
+4. Specify the N-trivial universe and the cell-generated N-free subcategory used in the source.
+5. Construct the genuine derived fixed-point comparison separately from raw categorical fixed points and universe restriction.
+
+The finite-group universe and orthogonal-spectrum definitions do not supply this compact-Lie construction.

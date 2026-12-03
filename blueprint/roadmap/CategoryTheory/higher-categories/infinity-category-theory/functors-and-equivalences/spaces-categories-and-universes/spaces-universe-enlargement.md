@@ -24,4 +24,4 @@ from the construction.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition1.2.16.1 and Remarks1.2.16.2–1.2.16.4; derived mapping comparison Theorem2.2.0.1.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 1.2.16.1 and Remarks 1.2.16.2–1.2.16.4; derived mapping comparison Theorem 2.2.0.1.

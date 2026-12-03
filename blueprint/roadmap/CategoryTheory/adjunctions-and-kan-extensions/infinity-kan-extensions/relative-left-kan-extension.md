@@ -10,4 +10,4 @@ For a full inclusion i:A0⊆A, an inner fibration p:E→B, a fixed b:A→B and F
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Notation4.3.2.1 and Definition4.3.2.2.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Notation 4.3.2.1 and Definition 4.3.2.2.

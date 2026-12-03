@@ -1,7 +1,7 @@
 # Multiplicativity of the S-transform
 
-For freely independent bounded variablesa,b withφ(a)≠0 andφ(b)≠0, S_{ab}=S_aS_b as
-formal series. In the positive tracial model this computes theS-transform ofμ_a⊠μ_b.
+For freely independent bounded variablesa,b with φ(a)≠0 and φ(b)≠0, S_{ab}=S_aS_b as
+formal series. In the positive tracial model this computes the S-transform of μ_a⊠μ_b.
 
 ## Proof sketch
 
@@ -20,4 +20,4 @@ spectral-law interpretation.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma5.3.30 and proof, pp.366–367.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma 5.3.30 and proof, pp.366–367.

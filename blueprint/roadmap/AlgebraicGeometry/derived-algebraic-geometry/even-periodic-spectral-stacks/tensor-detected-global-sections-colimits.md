@@ -18,4 +18,4 @@ A-modules for which this is true form a thick tensor ideal, containing M and hen
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Proposition3.9 and Lemma3.10 with proofs, pp18–19.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Proposition 3.9 and Lemma 3.10 with proofs, pp18–19.

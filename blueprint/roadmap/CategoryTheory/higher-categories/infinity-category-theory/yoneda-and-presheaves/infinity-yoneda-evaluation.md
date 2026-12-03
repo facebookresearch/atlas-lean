@@ -23,5 +23,5 @@ Use the chosen locally Kan enriched replacement and its projective presheaf mode
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma5.1.5.2, corepresentability of evaluation; §5.1.3/Proposition5.1.3.1 enriched model route.
-- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge University Press (2022) — [source edition](https://emilyriehl.github.io/files/elements.pdf), TheoremA.3.11, enriched Yoneda evaluation.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 5.1.5.2, corepresentability of evaluation; §5.1.3/Proposition 5.1.3.1 enriched model route.
+- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge University Press (2022) — [source edition](https://emilyriehl.github.io/files/elements.pdf), Theorem A.3.11, enriched Yoneda evaluation.

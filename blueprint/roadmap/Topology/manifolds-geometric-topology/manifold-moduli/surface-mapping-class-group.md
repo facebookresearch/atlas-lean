@@ -1,6 +1,6 @@
 # Surface mapping class groups
 
-Γ_{g,b}=π₀Diff^+(Σ_{g,b} rel∂) for a compact connected oriented genus-g surface withb
+Γ_{g,b}=π₀Diff^+(Σ_{g,b} rel∂) for a compact connected oriented genus-g surface with b
 boundary circles, fixing a collar pointwise. Stabilization attaches a fixed genus-one
 cobordism;Γ_∞ is the stable one-boundary group.
 

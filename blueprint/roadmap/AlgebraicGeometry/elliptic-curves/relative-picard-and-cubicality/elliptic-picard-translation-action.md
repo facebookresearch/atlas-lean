@@ -20,4 +20,4 @@ locus is all C. The universal equality-locus statement includes nonreduced base 
 
 ## Sources
 
-- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu6 (2007),209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, equation2.2.1 and Lemma2.2.1.
+- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu 6 (2007), 209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, equation 2.2.1 and Lemma 2.2.1.

@@ -7,7 +7,7 @@ s>s_0.
 
 Use the m successive Bockstein short exact comodule sequences from the exponent-one
 height quotient to the divisible M^m. The vanishing bounds persist through their exact
-sequences and filtered divisibility colimits. Freeness of BP_*Y lets the tensor preserve
+sequences and filtered divisibility colimits. Freeness of BP_*Y let s the tensor preserve
 the sequences.
 
 ## Depends on
@@ -20,4 +20,4 @@ the sequences.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), EquationsB.8.6 and CorollaryB.8.7, pp.187–188.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Equations B.8.6 and Corollary B.8.7, pp.187–188.

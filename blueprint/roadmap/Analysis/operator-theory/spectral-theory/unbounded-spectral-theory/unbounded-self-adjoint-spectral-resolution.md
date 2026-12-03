@@ -7,7 +7,7 @@ hypothesis is imposed.
 
 ## Proof sketch
 
-Take the bounded-normal PVM of U=(A−i)(A+i)^(-1). Its mass at1 is zero because
+Take the bounded-normal PVM of U=(A−i)(A+i)^(-1). Its mass at 1 is zero because
 ker(I−U)=0. Pull the PVM back by the homeomorphism lambda↦(lambda−i)/(lambda+i). The
 inverse Cayley function is real, so its maximal spectral integral is self-adjoint and
 has the same Cayley transform, proving equality with A including the domain. Conversely
@@ -30,4 +30,4 @@ gives uniqueness of P.
 ## Sources
 
 - Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), I.7.4.1–I.7.4.5, full Cayley spectral-projection/core route, printed pp.34–35.
-- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics99, American Mathematical Society,2009; author online edition dated12 February2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Theorem3.7, maximal domain(3.25), printed pp.91–97.
+- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, Graduate Studies in Mathematics 99, American Mathematical Society, 2009; author online edition dated 12 February 2009 — [checked edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), Theorem 3.7, maximal domain(3.25), printed pp.91–97.

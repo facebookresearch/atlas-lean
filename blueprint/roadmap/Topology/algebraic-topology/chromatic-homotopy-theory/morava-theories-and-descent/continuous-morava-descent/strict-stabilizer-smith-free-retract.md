@@ -23,4 +23,4 @@ nonzero rank pass to the finite retract.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma8.3.6 and TheoremC.3.3 with its explicit cyclic-p tensor calculation, pp.95–96 and200–201.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma 8.3.6 and Theorem C.3.3 with its explicit cyclic-p tensor calculation, pp.95–96 and 200–201.

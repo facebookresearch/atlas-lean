@@ -22,4 +22,4 @@ Yoneda evaluation and pointwise colimits make every representable completely com
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition5.3.4.17, complete proof; Corollary5.3.4.15 and Remark5.3.4.16.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 5.3.4.17, complete proof; Corollary 5.3.4.15 and Remark 5.3.4.16.

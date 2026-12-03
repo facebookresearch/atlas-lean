@@ -26,4 +26,4 @@ argument is identical for two Hilbert spaces.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), TheoremI.7.3.5 and its graph-projection proof, printed p.33.
+- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Theorem I.7.3.5 and its graph-projection proof, printed p.33.

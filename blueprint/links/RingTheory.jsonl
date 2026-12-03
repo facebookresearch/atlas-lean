@@ -2811,4 +2811,4 @@
 {"id": "af_24226df35407c10d6af0f75b", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/formal-power-series/formal-group-cocycles/three-cocycle-weil-exact-sequence.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_faf2c04e8e96f7df79f550ff", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/formal-power-series/formal-group-cocycles/two-cocycle-coboundary-faithful-flatness.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_28ca932c3bd718103ee6d19c", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/local-rings/adic-completion-scalars-inverse-limits-and-local/regular-completion-localization-pullback.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/milnor-symbols/README.md"}], "id": "af_fc784fe5e9c17eee970b8b64"}
+{"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/milnor-symbols/README.md"}], "id": "af_59d02c93514108d9b6a69c39"}

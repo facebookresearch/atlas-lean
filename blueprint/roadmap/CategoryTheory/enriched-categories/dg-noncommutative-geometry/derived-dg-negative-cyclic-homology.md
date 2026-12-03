@@ -16,5 +16,5 @@ equivalences even when the DG bar has unbounded internal degree.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, Vol.II,151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 derived mixed-module invariance of cyclic variants.
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 negative cyclic kernel definition and sequence2.1.3, p.5.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, Vol.II, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 derived mixed-module invariance of cyclic variants.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 negative cyclic kernel definition and sequence 2.1.3, p.5.

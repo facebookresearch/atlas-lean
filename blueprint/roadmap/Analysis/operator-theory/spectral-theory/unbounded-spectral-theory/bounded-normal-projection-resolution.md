@@ -33,5 +33,5 @@ Hilbert basis; the zero space is the zero construction.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), I.6.2.1–I.6.2.4, especially TheoremI.6.2.2, printed pp.26–27.
-- Frédéric Paulin, Compléments de théorie spectrale et d’analyse harmonique, Université Paris-Sud/Paris-Saclay Magistère and Master course,2018–2019 — [checked edition](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), Theorem1.54 coefficient-Riesz proof, printed pp.64–66; normal-CFC generalization explicitly supplied.
+- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), I.6.2.1–I.6.2.4, especially Theorem I.6.2.2, printed pp.26–27.
+- Frédéric Paulin, Compléments de théorie spectrale et d’analyse harmonique, Université Paris-Sud/Paris-Saclay Magistère and Master course, 2018–2019 — [checked edition](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), Theorem 1.54 coefficient-Riesz proof, printed pp.64–66; normal-CFC generalization explicitly supplied.

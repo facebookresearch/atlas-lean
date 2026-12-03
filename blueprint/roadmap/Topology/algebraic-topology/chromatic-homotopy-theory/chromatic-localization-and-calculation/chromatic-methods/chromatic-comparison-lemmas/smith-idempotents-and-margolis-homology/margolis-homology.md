@@ -9,4 +9,4 @@ the Margolis homology groups.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Definition6.2.1, pp.61–62; HS §4.2, Definition4.3 preceding Theorem4.4.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Definition 6.2.1, pp.61–62; HS §4.2, Definition 4.3 preceding Theorem 4.4.

@@ -21,5 +21,5 @@ replacement to construct a mapping-cone triangle for an arbitrary KK morphism.
 
 ## Sources
 
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), AppendixA, proof of(TR1), author-copy p.42.
-- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Theorem11.13 and the Cuntz-picture discussion in Remark11.12.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), Appendix A, proof of(TR1), author-copy p.42.
+- Ulrich Bunke, KK- and E-theory via homotopy theory, Orbita Mathematica 1 (2024), 103–210 — [checked edition](https://doi.org/10.2140/om.2024.1.103), Theorem 11.13 and the Cuntz-picture discussion in Remark 11.12.

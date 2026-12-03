@@ -9,4 +9,4 @@ Closeness means the two images of each point lie in one member of the cover.
 
 ## Sources
 
-- Christian Kremer and Marco Volpe, Approximate fibrations in higher topos theory, Journal of Topology (2026), DOI 10.1112/topo.70108; arXiv2510.24629v2 — [checked edition](https://arxiv.org/pdf/2510.24629v2), Definition4.32, reproducing Coram–Duvall.
+- Christian Kremer and Marco Volpe, Approximate fibrations in higher topos theory, Journal of Topology (2026), DOI 10.1112/topo.70108; arXiv 2510.24629v2 — [checked edition](https://arxiv.org/pdf/2510.24629v2), Definition 4.32, reproducing Coram–Duvall.

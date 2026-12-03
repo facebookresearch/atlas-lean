@@ -6,7 +6,7 @@ specified; general representations can be degenerate.
 
 ## Construction
 
-DefinitionII.6.1.1. The representation carries the canonical C*-matrix norms and is
+Definition II.6.1.1. The representation carries the canonical C*-matrix norms and is
 automatically contractive by the C*-homomorphism norm theorem.
 
 ## Depends on
@@ -17,4 +17,4 @@ automatically contractive by the C*-homomorphism norm theorem.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), DefinitionII.6.1.1 and contractivity paragraphII.6.1.2, printed p.107.
+- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Definition II.6.1.1 and contractivity paragraph II.6.1.2, printed p.107.

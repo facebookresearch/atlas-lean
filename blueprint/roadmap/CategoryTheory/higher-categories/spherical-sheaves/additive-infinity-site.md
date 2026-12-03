@@ -8,4 +8,4 @@ pretopology. A spherical presheaf is one carrying finite coproducts to products.
 
 ## Sources
 
-- Piotr Pstrągowski, Synthetic spectra and the cellular motivic category, Invent. Math. 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), §2.1, Definition2.3.
+- Piotr Pstrągowski, Synthetic spectra and the cellular motivic category, Invent. Math. 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), §2.1, Definition 2.3.

@@ -11,3 +11,4 @@
 {"folder": "Analysis/operator-algebras/cstar-foundations", "to": "Analysis/operator-algebras/cstar-algebra-structure/cstar-foundations", "article_id": "af_32d4d73a56ba4bde8d5b752b"}
 {"page": "Analysis/operator-algebras/cstar-foundations/c-star-algebra-gelfand-naimark", "to": "Analysis/operator-algebras/cstar-algebra-structure/cstar-foundations/c-star-algebra-gelfand-naimark", "article_id": "af_5c360326e7ace738fe3c021f"}
 {"page": "Analysis/operator-algebras/cstar-foundations/cstar-algebra", "to": "Analysis/operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra", "article_id": "af_726f1ef4b3e4d058fc3a62c4"}
+{"statement": "af_6ab8917ccd4946b4b3b415e7", "page": "Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations", "replaced_by": "af_ade644b007b759897218761d"}

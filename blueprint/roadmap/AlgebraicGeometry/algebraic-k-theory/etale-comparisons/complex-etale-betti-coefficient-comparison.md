@@ -15,5 +15,5 @@ tower.
 
 ## Sources
 
-- R. W. Thomason,Algebraic K-theory and étale cohomology,Annales scientifiques de l’École Normale Supérieure18(1985),437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), Remark4.13,periodic analytic comparison.
-- N. Addington and E. Elmanto, The Lichtenbaum–Quillen dimension of complex varieties, Journal of the European Mathematical Society, DOI 10.4171/JEMS/1837; arXiv:2312.06930v5 — [checked edition](https://arxiv.org/abs/2312.06930v5), Theorem1-prime proof paragraph identifying etale with singular cohomology.
+- R. W. Thomason, Algebraic K-theory and étale cohomology, Annales scientifiques de l’École Normale Supérieure 18 (1985), 437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), Remark 4.13, periodic analytic comparison.
+- N. Addington and E. Elmanto, The Lichtenbaum–Quillen dimension of complex varieties, Journal of the European Mathematical Society, DOI 10.4171/JEMS/1837; arXiv:2312.06930v5 — [checked edition](https://arxiv.org/abs/2312.06930v5), Theorem 1-prime proof paragraph identifying etale with singular cohomology.

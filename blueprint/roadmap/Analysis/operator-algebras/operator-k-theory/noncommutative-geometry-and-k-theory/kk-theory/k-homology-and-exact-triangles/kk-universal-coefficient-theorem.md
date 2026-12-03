@@ -26,5 +26,5 @@ all separable nuclear algebras.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem23.1.1, pp.233–234, including degree and splitting conventions.
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §6.2, paragraphs following Theorem6.6, identifying the bootstrap category and UCT applicability.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 23.1.1, pp.233–234, including degree and splitting conventions.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §6.2, paragraphs following Theorem 6.6, identifying the bootstrap category and UCT applicability.

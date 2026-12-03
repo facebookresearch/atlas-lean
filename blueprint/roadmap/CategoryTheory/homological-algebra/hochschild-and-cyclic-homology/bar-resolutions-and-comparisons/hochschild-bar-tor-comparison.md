@@ -22,5 +22,5 @@ homology, not an unqualified derived tensor over an ordinary envelope.
 
 ## Sources
 
-- Charles Weibel and Susan Geller, Étale descent for Hochschild and cyclic homology, Commentarii Mathematici Helvetici66(1991),368–388 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/WG-EtaleDescent.pdf), Introduction and §1, pp.368,371–372.
+- Charles Weibel and Susan Geller, Étale descent for Hochschild and cyclic homology, Commentarii Mathematici Helvetici 66 (1991), 368–388 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/WG-EtaleDescent.pdf), Introduction and §1, pp.368, 371–372.
 - Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 envelope/bimodule conventions, p.192.

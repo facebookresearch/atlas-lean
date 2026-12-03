@@ -10,4 +10,4 @@ Functoriality on e proves e²=e. Split e to X1. The section F is faithful; maps 
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Lemma7.8 and proof, printed58–59.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Lemma 7.8 and proof, printed 58–59.

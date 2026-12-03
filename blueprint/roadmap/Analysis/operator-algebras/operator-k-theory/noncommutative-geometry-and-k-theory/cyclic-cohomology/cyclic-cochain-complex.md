@@ -14,4 +14,4 @@ The signed cyclic condition is preserved by b. Its degree-zero cocycles are trac
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Lemma6, Corollary7 and cyclic cohomology definition, pp.193–194.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Lemma 6, Corollary 7 and cyclic cohomology definition, pp.193–194.

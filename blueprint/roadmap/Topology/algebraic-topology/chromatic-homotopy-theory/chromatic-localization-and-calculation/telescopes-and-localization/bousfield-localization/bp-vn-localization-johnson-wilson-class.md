@@ -15,4 +15,4 @@ finite-stage classes, and filtered colimits extend the comparison to arbitrary s
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem2.1(b), p.361, attributed to Johnson–Yosimura; the source uses this identification in6.1–6.2.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.1(b), p.361, attributed to Johnson–Yosimura; the source uses this identification in 6.1–6.2.

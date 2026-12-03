@@ -7,4 +7,4 @@ a primitive integral symmetric homogeneous polynomial.
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), PropositionA2.1.11 and the definitions precedingA2.1.12, pp.344–345.
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), PropositionA 2.1.11 and the definitions precedingA 2.1.12, pp.344–345.

@@ -1,13 +1,13 @@
 # Noncommutative Rosenthal inequalities
 
-For2≤p<∞ and a finite independent sequencea_i∈L_p(M) withE_N(a_i)=0,||Σa_i||_p is
+For 2≤p<∞ and a finite independent sequencea_i∈L_p(M) with E_N(a_i)=0,||Σa_i||_p is
 equivalentwith constants depending only onp to
 max((Σ||a_i||_p^p)^{1/p},||(ΣE_N(a_i*a_i))^{1/2}||_p,||(ΣE_N(a_ia_i*))^{1/2}||_p).
 
 ## Proof sketch
 
 UseJunge–Xu’s independent-variable proof through conditioned martingale square functions
-andsymmetrization; the source extends it from tracial models byHaagerup reduction. Do
+andsymmetrization; the source extends it from tracial models by Haagerup reduction. Do
 not replace thisexpectation-independence hypothesis by freeness.
 
 ## Depends on
@@ -22,5 +22,5 @@ not replace thisexpectation-independence hypothesis by freeness.
 
 ## Sources
 
-- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §2, Rosenthal theorem and proof.
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem6.7, normR_p andTheorem6.8.
+- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §2, Rosenthal theorem and proof.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem 6.7, normR_p and Theorem 6.8.

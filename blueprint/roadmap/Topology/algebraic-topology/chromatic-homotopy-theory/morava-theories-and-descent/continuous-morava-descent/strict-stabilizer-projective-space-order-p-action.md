@@ -16,4 +16,4 @@ j≥p^a for each of the finitely many relevant m.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma8.3.7; equation8.5.1 and Lemma8.5.2 with proof, pp.99–101.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Lemma 8.3.7; equation 8.5.1 and Lemma 8.5.2 with proof, pp.99–101.

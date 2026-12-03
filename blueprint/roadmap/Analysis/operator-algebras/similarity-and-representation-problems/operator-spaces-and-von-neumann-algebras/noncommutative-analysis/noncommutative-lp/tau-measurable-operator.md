@@ -5,7 +5,7 @@ Let τ be a faithful normal semifinite trace on M. An affiliated operator T is
 
 ## Construction
 
-The spectral-cutoff characterization says τ(1−1_[0,λ](|T|)) tends to zero as λ→∞,
+The spectral-cutoff characterization says $\tau(1-1_{[0,\lambda]}(|T|))$ tends to zero as λ→∞,
 equivalently it is finite for some sufficiently large cutoff.
 
 ## Depends on

@@ -19,4 +19,4 @@ Apply the admitted-shape left Kan extension theorem to u^op and E^op. Its incomi
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), §§4.3.2–4.3.3, duality applied to Lemma4.3.2.13 and the left-adjoint theorem Proposition4.3.3.7.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), §§4.3.2–4.3.3, duality applied to Lemma 4.3.2.13 and the left-adjoint theorem Proposition 4.3.3.7.

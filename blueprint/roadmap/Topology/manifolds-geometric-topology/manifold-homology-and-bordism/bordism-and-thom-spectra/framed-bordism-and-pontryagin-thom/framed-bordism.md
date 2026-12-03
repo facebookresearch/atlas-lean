@@ -9,4 +9,4 @@ compact manifolds with compatible normal framing and product collars on their bo
 
 ## Sources
 
-- Haynes Miller, Kervaire invariant one [after Hill–Hopkins–Ravenel], Astérisque348(2012), exp.1029,65–98 — [checked edition](https://www.numdam.org/item/AST_2012__348__65_0.pdf), §1.1, normal framing and bordism convention.
+- Haynes Miller, Kervaire invariant one [after Hill–Hopkins–Ravenel], Astérisque 348 (2012), exp.1029, 65–98 — [checked edition](https://www.numdam.org/item/AST_2012__348__65_0.pdf), §1.1, normal framing and bordism convention.

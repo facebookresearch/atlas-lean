@@ -21,8 +21,8 @@ The combinatorial recognition criterion then gives the stated model.
 
 ## Expansion
 
-- The source uses its combinatorial model-recognition criterion, marked-anodyne lifting/product lemmas, Kan restriction-map Lemma3.1.3.6 and fibrewise equivalence Proposition3.1.3.5. Those individual model-development supports are a retained dependency frontier, rather than an inferred consequence of naming a model structure.
+- The source uses its combinatorial model-recognition criterion, marked-anodyne lifting/product lemmas, Kan restriction-map Lemma 3.1.3.6 and fibrewise equivalence Proposition 3.1.3.5. Those individual model-development supports are a retained dependency frontier, rather than an inferred consequence of naming a model structure.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition3.1.3.7, complete recognition/replacement proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 3.1.3.7, complete recognition/replacement proof.

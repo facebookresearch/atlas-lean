@@ -10,4 +10,4 @@ structures. The chromatic resolution is obtained by splicing 0→N^n→M^n→N^(
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), AppendixB.8, equationsB.8.2–B.8.5, pp.186–187; §8.1, pp.87–88.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Appendix B.8, equations B.8.2–B.8.5, pp.186–187; §8.1, pp.87–88.

@@ -20,4 +20,4 @@ equivalence,and filtered union gives the theorem.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V ResolutionTheorem3.1,Proposition3.1.1,and proof.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V ResolutionTheorem 3.1, Proposition 3.1.1, and proof.

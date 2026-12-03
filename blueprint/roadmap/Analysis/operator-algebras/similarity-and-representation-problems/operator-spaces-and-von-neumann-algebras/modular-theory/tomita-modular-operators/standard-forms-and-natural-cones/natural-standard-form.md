@@ -15,4 +15,4 @@ data than merely naming a weight GNS standard representation.
 
 ## Sources
 
-- Uffe Haagerup, The standard form of von Neumann algebras, Mathematica Scandinavica 37 (1975), 271–283 — [checked edition](https://doi.org/10.7146/math.scand.a-11606), Introduction and Definition 2.1, pp.271,276.
+- Uffe Haagerup, The standard form of von Neumann algebras, Mathematica Scandinavica 37 (1975), 271–283 — [checked edition](https://doi.org/10.7146/math.scand.a-11606), Introduction and Definition 2.1, pp.271, 276.

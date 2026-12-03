@@ -21,4 +21,4 @@ representation tests are the ordinary ones. Zero factors give the zero compariso
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition14.4.1 and the spatial quotient discussion, printed p.117.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 14.4.1 and the spatial quotient discussion, printed p.117.
