@@ -214,8 +214,9 @@ morphism α → (0 : I → Y) with right component cokernel.π α ≫ m. -/
 theorem underCokernelAdjunction_homEquiv_right (X : Under I) (Y : C)
     (f : (underCokernel I).obj X ⟶ Y) :
     ((underCokernelAdjunction I).homEquiv X Y f).right = cokernel.π X.hom ≫ f := by
-  change ((underCokernelUnit I).app X).right ≫ f = cokernel.π X.hom ≫ f
-  rw [underCokernelUnit_app_right]
+  let f₀ : cokernel X.hom ⟶ Y := f
+  exact congrArg (fun g : X.right ⟶ cokernel X.hom => g ≫ f₀)
+    (underCokernelUnit_app_right I X)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Inverse hom equivalence as a cokernel descendant.
