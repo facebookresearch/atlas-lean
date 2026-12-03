@@ -192,17 +192,19 @@ public theorem_wanted integral_burdenNewCount_one_of_ne (m : ℝ≥0) {b d t : �
 
 /-- **The burden of new mutations under balanced rates (Eq. (21)).** For a tumour with `N₀ ≥ 1`
 cells at time `0` whose cells divide and die at the same rate `b = d > 0` (a treated tumour of
-constant expected size `N_f = N₀`), `Poisson(m)` new mutations on each daughter cell, and
-`t ≥ 0`: conditioned on survival to time `t`,
-`E[B^{(new)}] = 2 m N₀ ln(1 + b t) / (1 - (b t / (1 + b t))^{N₀})`, which is
-`2 m N₀ ln(1 + b t)` up to the conditioning factor, negligible for large `N₀`
-(`tendsto_burdenNew_balanced_div`).
+constant unconditioned expected size `N₀`), `Poisson(m)` new mutations on each daughter cell, and
+`t ≥ 0`: conditioned on survival to time `t`, `E[B^{(new)}] = 2 m N_f ln(1 + b t)`, where
+`N_f = Ñ(t) = N₀ / (1 - (b t / (1 + b t))^{N₀})` is the expected size at time `t` given survival
+(`conditionedSize`), as the source defines `N_f`. The reading of `N_f` as the unconditioned size
+`N₀` for large `N_f`, given in the roadmap entry for this result, is the limit
+`tendsto_burdenNew_balanced_div`.
 
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21). -/
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21), with
+`N_f = Ñ(t_f)` as defined after Eq. (12). -/
 public theorem_wanted integral_burdenNewCount_balanced (m : ℝ≥0) {b t : ℝ} {N₀ : ℕ} (hb : 0 < b)
     (ht : 0 ≤ t) (hN₀ : 1 ≤ N₀) :
     ∫ ω, (burdenNewCount N₀ b b t ω : ℝ) ∂(survivalLaw m N₀ b b t) =
-      2 * m * N₀ * Real.log (1 + b * t) / (1 - (b * t / (1 + b * t)) ^ N₀)
+      2 * m * conditionedSize N₀ b b t * Real.log (1 + b * t)
 
 /-- **The burden of a pure-birth tumour observed at a fixed size.** For a tumour grown from one
 cell by divisions at rate `b > 0` without death (`d = 0`), with `Poisson(m)` new mutations on each

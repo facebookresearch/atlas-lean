@@ -13,7 +13,8 @@ public import Domains.Biology.CancerGenomics.BirthDeathTumourSFS
 /-! Tests for the expected site frequency spectrum and mutational burden of a birth–death tumour:
 the expected size `N(t)` as the mean of the transition law at `b = 2`, `d = 1`, `t = ln 2`; the
 balanced burden integral at `b t = 1` (`2 m N₀ ln 2`), its conditioned value for one cell at
-`b = d = 1`, `t = 1` (`4 m ln 2`, survival probability `1/2`) and the sum of Theorem 1 over
+`b = d = 1`, `t = 1` (`4 m ln 2`, survival probability `1/2`), the same value as Eq. (21) with
+`N_f = Ñ(1) = 2`, and the sum of Theorem 1 over
 `k ≥ 1`; the burden of five preexisting mutations, each in one of two founders (`10/3`); the
 unequal-rate burden integral at `b = 2`, `d = 1`, `t = ln 2` (`8 m ln(3/2)`); and the convention
 `N₀ = 0`. -/
@@ -52,6 +53,15 @@ theorem burdenNew_balanced_one (m : ℝ) : burdenNew m 1 1 1 1 = 4 * m * log 2 :
   rw [burdenNew_balanced m (by norm_num) (by norm_num)]
   norm_num
   ring
+
+-- Eq. (21) with `N_f = Ñ(t)`: here `Ñ(1) = 1 / (1 - 1/2) = 2`, so the burden is `2 m · 2 · ln 2`.
+example (m : ℝ) : conditionedSize 1 1 1 1 = 2 ∧ burdenNew m 1 1 1 1 = 2 * m * 2 * log 2 := by
+  have hc : conditionedSize 1 1 1 1 = 2 := by
+    rw [conditionedSize, expectedSize, transitionProb_zero_right]
+    norm_num [extinctionProb]
+  refine ⟨hc, ?_⟩
+  rw [burdenNew_balanced_eq_conditionedSize m (by norm_num) (by norm_num), hc]
+  norm_num
 
 -- Summing Theorem 1 over `k ≥ 1` gives Theorem 2: here `∑_{k ≥ 1} sfsNew = 4 m ln 2`.
 example (m : ℝ) : HasSum (fun k : ℕ ↦ sfsNew m 1 1 1 1 (k + 1)) (4 * m * log 2) :=

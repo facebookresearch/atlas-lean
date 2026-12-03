@@ -111,13 +111,18 @@ private lemma denom_neg {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b < d) 
     exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
   nlinarith
 
-private lemma denom_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
+/-- **The denominator of Kendall's formulas is nonzero.** For `0 ≤ b`, `0 ≤ t` and `b ≠ d`, with
+`E = exp ((b - d) t)`, the denominator `b E - d` of `α t` and `β t` is nonzero: it has the sign of
+`b - d`. -/
+lemma denom_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
     b * exp ((b - d) * t) - d ≠ 0 := by
   rcases lt_or_gt_of_ne h with h | h
   · exact (denom_neg hb ht h).ne
   · exact (denom_pos hb ht h).ne'
 
-private lemma one_sub_extinctionProb_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
+/-- **The survival probability from one individual, `b ≠ d`.** For `0 ≤ b`, `0 ≤ t` and `b ≠ d`,
+with `E = exp ((b - d) t)`, `1 - α t = (b - d) E / (b E - d)` (Kendall 1948). -/
+lemma one_sub_extinctionProb_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
     (h : b ≠ d) : 1 - extinctionProb b d t
       = (b - d) * exp ((b - d) * t) / (b * exp ((b - d) * t) - d) := by
   have := denom_ne hb ht h
@@ -125,15 +130,17 @@ private lemma one_sub_extinctionProb_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 
   field_simp
   ring
 
-private lemma one_sub_geomRatio_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
+/-- **One minus the geometric ratio, `b ≠ d`.** For `0 ≤ b`, `0 ≤ t` and `b ≠ d`, with
+`E = exp ((b - d) t)`, `1 - β t = (b - d) / (b E - d)` (Kendall 1948). -/
+lemma one_sub_geomRatio_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
     (h : b ≠ d) : 1 - geomRatio b d t = (b - d) / (b * exp ((b - d) * t) - d) := by
   have := denom_ne hb ht h
   simp only [geomRatio, h, ↓reduceIte]
   field_simp
   ring
 
-/-- `0 ≤ α t`. -/
-private lemma extinctionProb_nonneg {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
+/-- **The extinction probability is nonnegative.** `0 ≤ α t` for `0 ≤ b`, `0 ≤ d` and `0 ≤ t`. -/
+lemma extinctionProb_nonneg {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
     0 ≤ extinctionProb b d t := by
   unfold extinctionProb
   split_ifs with h
@@ -160,8 +167,9 @@ private lemma geomRatio_nonneg {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
     · have : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
       exact div_nonneg (mul_nonneg hb (by linarith)) (denom_pos hb ht h).le
 
-/-- `0 < 1 - α t`. -/
-private lemma one_sub_extinctionProb_pos {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
+/-- **Survival from one individual has positive probability.** `0 < 1 - α t` for `0 ≤ b`,
+`0 ≤ d` and `0 ≤ t`. -/
+lemma one_sub_extinctionProb_pos {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
     0 < 1 - extinctionProb b d t := by
   by_cases h : b = d
   · subst h

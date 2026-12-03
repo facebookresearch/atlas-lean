@@ -231,12 +231,14 @@ noncomputable def burdenPreCount {N₀ : ℕ} (b d : ℝ) (t : ℝ) {ι : Type*}
     (carriers : ι → Finset (Fin N₀)) (ω : Noise) : ℕ :=
   (Finset.univ.filter fun j ↦ 1 ≤ cloneSize N₀ b d t (carriers j) ω).card
 
-/-- For `b + d > 0`, lifetimes are nonnegative: `ln U ≤ 0` for `U ∈ [0, 1]`. -/
+/-- **Lifetimes are nonnegative.** For `b + d > 0`, every potential cell's lifetime
+`-ln U / (b + d)` is nonnegative, as `ln U ≤ 0` for `U ∈ [0, 1]`. -/
 theorem lifetime_nonneg {b d : ℝ} (hbd : 0 < b + d) (ω : Noise) (c : Cell) :
     0 ≤ lifetime b d ω c :=
   div_nonneg (neg_nonneg.2 (Real.log_nonpos (ω c).1.2.1 (ω c).1.2.2)) hbd.le
 
-/-- For `b + d > 0`, birth times are nonnegative. -/
+/-- **Birth times are nonnegative.** For `b + d > 0`, every potential cell's birth time, the sum
+of its ancestors' lifetimes, is nonnegative. -/
 theorem birthTime_nonneg {b d : ℝ} (hbd : 0 < b + d) (ω : Noise) (i : ℕ) (p : List Bool) :
     0 ≤ birthTime b d ω i p := by
   induction p with
