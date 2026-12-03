@@ -25,6 +25,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Mountain pass theorem](mountain-pass-theorem/README.md)
 - [Nesterov smoothing](nesterov-smoothing/README.md)
 - [Newton's method for minimization](newton-s-method-for-minimization/README.md)
+- [Convex hulls of finite sets](convex-hulls-of-finite-sets/README.md)
 - [Polar sets](polar-sets/README.md)
 - [Rational LP gap checker](rational-lp-gap-checker/README.md)
 - [Real distributions on a finite type from weight functions](real-distributions-on-a-finite-type-from-weight/README.md)

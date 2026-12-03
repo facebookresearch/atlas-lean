@@ -1,6 +1,6 @@
 # Luce rule and stochastic preference
 
-A random choice rule on the finite menus of a set of options is a Luce rule when each option has a positive value and is chosen with probability equal to its share of the total value of the menu. When the options are rich enough that the probability of choosing from any menu can be tuned to any level in $(0, 1)$ by adding options chosen disjoint from any given set, the Luce rules are exactly the rules satisfying independence, the condition that comparing how often two sets of options are chosen against a common disjoint background does not depend on that background.
+A random choice rule on the finite menus of a set of options is a Luce rule when each option has a positive value and is chosen with probability equal to its share of the total value of the menu. When the options are rich enough that, for every nonempty finite set $A$ of options, every finite set $C$ and every level in $(0, 1)$, adding a suitable finite set $B$ of options disjoint from $C$ makes the probability of choosing from $A$ in the menu $A \cup B$ equal that level, the Luce rules are exactly the rules satisfying independence, the condition that comparing how often two sets of options are chosen against a common disjoint background does not depend on that background.
 
 ## Idea
 

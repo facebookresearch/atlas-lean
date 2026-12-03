@@ -14,4 +14,4 @@ None beyond the statement prerequisites: the source proof uses the definition of
 
 ## Sources
 
-- G. Kalai, A. Rubinstein and R. Spiegler, "Rationalizing choice functions by multiple rationales", *Econometrica* 70(6) (2002), 2481–2488, <https://doi.org/10.1111/j.1468-0262.2002.00446.x>, Section 3.1, definition of the second-best procedure, Proposition 3 ("$r(c) = \log_2 N$, rounded off to the higher integer") and its proof. The source's procedure is stated for every $A \subseteq X$; second-best elements exist only for menus with at least two elements, and Section 1 defines a choice function as assigning to each nonempty set one of its elements.
+- G. Kalai, A. Rubinstein and R. Spiegler, "Rationalizing choice functions by multiple rationales", *Econometrica* 70(6) (2002), 2481–2488, <https://doi.org/10.1111/j.1468-0262.2002.00446.x>, Section 3.1, definition of the second-best procedure, Proposition 3 ("$r(c) = \log_2 N$, rounded off to the higher integer") and its proof. The page imposes the procedure on menus with at least two elements, the menus that have a second-best element.

@@ -14,4 +14,4 @@ None beyond the statement prerequisites: the proof above uses only the definitio
 
 ## Sources
 
-- G. Kalai, A. Rubinstein and R. Spiegler, "Rationalizing choice functions by multiple rationales", *Econometrica* 70(6) (2002), 2481–2488, <https://doi.org/10.1111/j.1468-0262.2002.00446.x>, Section 2, Proposition 1 and its proof. The source states the bound for every choice function; it fails for $N = 1$, where $r(c) = 1$, so the page assumes $N \ge 2$ (the source's proof begins by choosing $b \ne c(X)$).
+- G. Kalai, A. Rubinstein and R. Spiegler, "Rationalizing choice functions by multiple rationales", *Econometrica* 70(6) (2002), 2481–2488, <https://doi.org/10.1111/j.1468-0262.2002.00446.x>, Section 2, Proposition 1 and its proof. The page states the bound for $N \ge 2$.
