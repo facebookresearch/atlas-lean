@@ -42,9 +42,10 @@ public theorem_wanted exists_multiPair {K H : Type*} [Fintype K] [Fintype H] {n 
     (hxA : ∀ i, (columnMode A i).rank = d i) (hxB : ∀ i, (columnMode B i).rank = d i) :
     Nonempty (MultiPair A B)
 
-/-- The freedom in each matricization is simultaneous relabeling and an orthogonal change
-within equal-ratio blocks. The common right columns transform *after weighting*: unweighted
-columns have unit lengths but need not be orthogonal. In a simple block the change is a sign. -/
+/-- Necessary relations between two normalized GSVDs of the same matrix pair: their ratios
+agree after relabeling and the left frames differ by a common orthogonal change within
+equal-ratio blocks. The **weighted** common right columns transform by that change. In a
+simple block it is a sign. No converse about realizing prescribed transformations is asserted. -/
 public theorem_wanted matrixPair_unique_blocks {K H J : Type*} [Fintype K] [Fintype H]
     [Fintype J] [DecidableEq J] {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g f : MatrixPair A B) :
     ∃ (e : Equiv.Perm J) (Q : Matrix J J ℝ),
