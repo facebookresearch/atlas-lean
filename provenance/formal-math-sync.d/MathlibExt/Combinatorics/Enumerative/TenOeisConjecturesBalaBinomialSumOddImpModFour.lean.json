@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TenOeisConjecturesBalaBinomialSumOddImpModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3c7248cdc01f8db57c2029eadeae8bb1e00e5eb5776e51ad0c5b23c66b56f71", "rationale": "Moves and proves the Formal-Math-derived Bala–Somos partition-parity statement from WantedExt/Combinatorics/Enumerative/TenOeisConjecturesWanted.lean."}
+  ]
+}
