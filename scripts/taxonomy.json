@@ -2004,6 +2004,7 @@
   "WantedExt/Complexity/NPComplete/WitnessEdgeHexagonsWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Combinatorial puzzles"},
   "WantedExt/Computation/EllipticCurvePointWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Finding points on elliptic curves modulo a prime"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
+  "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
   "WantedExt/Geometry/BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted": {"to": "Geometry/discrete-geometry", "title": "Bourgain's incidence problem for lines"},
   "WantedExt/Geometry/CATZeroSpaceShared": {"to": "Geometry/metric-geometry", "title": "CAT(0) spaces"},
