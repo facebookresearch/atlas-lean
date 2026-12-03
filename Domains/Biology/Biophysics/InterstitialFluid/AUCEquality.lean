@@ -43,7 +43,7 @@ $(0, \infty)$ is $1$.
 
 public section
 
-open Real Set Filter MeasureTheory
+open Real Set MeasureTheory
 open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment (effectConc effectConc_nonneg)
 
 namespace Domains.Biology.Biophysics.InterstitialFluid
