@@ -12,7 +12,7 @@ $$\pi_w(\mathcal M') \ge \frac{\pi_w(\mathcal M)}{\prod_{m=1}^{i-1} W_m}.$$
 
 ## Remarks
 
-In the source (Zhang and Zaki, Introduction), the components are strings over the DNA alphabet, matched exactly or, as a variation, with a bounded number of substitutions, and the bound is Theorem 1 of the section "Solving repeated structured motif identification problem". Its proof extends each occurrence of $\mathcal M'$ by at most $\prod_{m<i} W_m$ choices of the earlier components, which uses only that each component has a fixed length.
+In the source (Zhang and Zaki, Introduction, with the DNA alphabet of the section "The basic approach"), the components are strings over the DNA alphabet, matched exactly or, as a variation, with a bounded number of substitutions, and the bound is Theorem 1 of the section "Solving repeated structured motif identification problem". Its proof extends each occurrence of $\mathcal M'$ by at most $\prod_{m<i} W_m$ choices of the earlier components, which uses only that each component has a fixed length.
 
 Consequently, if $\mathcal M$ must reach a quorum of $q$ occurrences, every suffix $\mathcal M'$ that can be extended to such an $\mathcal M$ must have $\pi_w(\mathcal M') \ge q / \prod_{m=1}^{i-1}W_m$, and suffixes below this bound can be pruned.
 
@@ -20,7 +20,7 @@ In the repeated-motif problem the downward closure property fails: in GCTTT the 
 
 ## Expansion
 
-Every occurrence of $\mathcal M$ restricts to an occurrence of the suffix $\mathcal M'$, and conversely one occurrence of $\mathcal M'$ extends to at most $\prod_{m<i} W_m$ occurrences of $\mathcal M$, since once $M_i$ is fixed each preceding component $M_m$ has at most $W_m$ admissible end positions determined by the gap range (for exact components). Hence $|\mathcal O(\mathcal M')|\prod_{m<i}W_m \ge |\mathcal O(\mathcal M)|$. For the template NN[3,5]NNN[0,4]NNN with quorum $q = 100$, $W_1 = 3$ and $W_2 = 5$, so the last component must occur at least $\lceil 100/15 \rceil = 7$ times. EXMOTIF combines this bound with bit-vector occurrence lists on a suffix tree to extract structured motifs from right to left, and then scores each frequent motif with an information-content-weighted position weight matrix, $W^c_{ij} = \mathcal I_j \ln(r_{ij}/p_i)$.
+Every occurrence of $\mathcal M$ restricts to an occurrence of the suffix $\mathcal M'$, and conversely one occurrence of $\mathcal M'$ extends to at most $\prod_{m<i} W_m$ occurrences of $\mathcal M$, since once $M_i$ is fixed each preceding component $M_m$ has at most $W_m$ admissible end positions determined by the gap range (each component having a fixed length). Hence $|\mathcal O(\mathcal M')|\prod_{m<i}W_m \ge |\mathcal O(\mathcal M)|$. For the template NN[3,5]NNN[0,4]NNN with quorum $q = 100$, $W_1 = 3$ and $W_2 = 5$, so the last component must occur at least $\lceil 100/15 \rceil = 7$ times. EXMOTIF combines this bound with bit-vector occurrence lists on a suffix tree to extract structured motifs from right to left, and then scores each frequent motif with an information-content-weighted position weight matrix, $W^c_{ij} = \mathcal I_j \ln(r_{ij}/p_i)$.
 
 ## Sources
 
