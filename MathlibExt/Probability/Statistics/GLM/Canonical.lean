@@ -409,8 +409,9 @@ theorem logisticLogLik_separation_lt (β : Fin 1 → ℝ) :
   have := log_lt_log (by positivity) (by linarith : 1 + exp (-(β + 1) 0) < 1 + exp (-β 0))
   linarith
 
-/-- **Separation: no logistic maximum likelihood estimate**, although the design has full column
-rank (`separationDesign_mulVec_injective`), so a maximizer would be unique. -/
+/-- **Separation: no logistic maximum likelihood estimate.** For the design `x = (-1, 1)` without
+intercept (`separationDesign`), the responses `y = (0, 1)` and no offset, no coefficient maximizes
+the logistic log likelihood. -/
 theorem logisticLogLik_separation_not_isMaxOn (β : Fin 1 → ℝ) :
     ¬ IsMaxOn (logisticLogLik separationDesign 0 ![0, 1]) Set.univ β := fun h =>
   (logisticLogLik_separation_lt β).not_ge (h (Set.mem_univ (β + 1)))

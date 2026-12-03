@@ -6,3 +6,19 @@ decision problem in NP has a polynomial-time many-one reduction to it.
 Source: Garey and Johnson (1979), [GT55], which states the problem for a partition of the edges
 into classes; Itai, Rodeh and Tanimoto (1978), Section 2, whose related formulation lets one edge
 occur in several conflict pairs rather than in one class; Itai and Rodeh (1977).
+
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [MULTIPLE CHOICE MATCHING belongs to NP](multiple-choice-matching-mem-np.md), and [SAT reduces to MULTIPLE CHOICE MATCHING](sat-dec-poly-many-one-red-multiple-choic-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [The decision problem MULTIPLE CHOICE MATCHING](multiple-choice-matching-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [MULTIPLE CHOICE MATCHING belongs to NP](multiple-choice-matching-mem-np.md)
+- [SAT reduces to MULTIPLE CHOICE MATCHING](sat-dec-poly-many-one-red-multiple-choic-2.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

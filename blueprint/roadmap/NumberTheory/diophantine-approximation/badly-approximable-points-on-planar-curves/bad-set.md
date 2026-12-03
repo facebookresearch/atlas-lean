@@ -11,3 +11,4 @@ For positive weights $i, j$ with $i + j = 1$, the case the planar-curve problem 
 ## Sources
 
 - H. Husakova, Davenport's problem: an overview, Oberwolfach Report 48/2016, pp. 2779–2780, Problem 1.
+- D. Badziahin and S. Velani, Badly approximable points on planar curves and a problem of Davenport, Math. Ann. 359 (2014), 969–1023, §1.
