@@ -1,13 +1,13 @@
 # Oesterlé's Proposition 1 a): the bound for $J_1$
 
 With $d$, $h$, $Q_d^{\mathrm{réd}}$, $a(q)$, $M$, $\gamma$, $U$ and the integrals $J_1$, $J_2$, $J_3$ of
-[Oesterlé's (3.4.3)](j-u-star-three-integrals.md), and $\sigma > 1$:
+[Oesterlé's (3.4.3)](j-u-star-three-integrals.md), and $\sigma > 1$, there is a constant $c_4$ depending only on $M$ such that
 
-$$J_1 \le c_4 \frac{h^2}{\sqrt U} \Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4, \qquad c_4 = \frac{M}{72}.$$
+$$J_1 \le c_4 \frac{h^2}{\sqrt U} \Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4.$$
 
-Oesterlé prints $c_4 = M/96$; see [Proposition 1](j-u-star-proposition-one.md).
+Oesterlé's Proposition 1 a) (p. 317) gives the value $c_4 = M/96$.
 
-The argument (recomputed). Writing $\Gamma(s + \frac12)^2$ as the double integral $\iint e^{-u_1 - u_2} (u_1 u_2)^{s - 1/2} du_1 du_2$ and using Fubini,
+The argument. Writing $\Gamma(s + \frac12)^2$ as the double integral $\iint e^{-u_1 - u_2} (u_1 u_2)^{s - 1/2} du_1 du_2$ and using Fubini,
 $J_1 = h^2 d^{-1/2} M^{1/2} \iint e^{-u_1 - u_2} (u_1 u_2)^{-1/2} \bigl[\int x^s s^2 (s - \frac12)^{-5} \frac{ds}{2\pi i}\bigr]_{x = dM u_1 u_2/U} du$,
 and [(3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md), integrated back, gives $J_1 \le \frac{h^2 M}{\sqrt U} V$, $V$ the value at $s = \frac12$ of
 $\frac{1}{4!} \frac{d^4}{ds^4}(\Gamma(s + \frac12)^2 (\frac{dM}{U})^{s - 1/2} s^2) + \frac{1}{3!} \frac{d^2}{ds^2}(\Gamma(s + \frac12)^2 (\frac{dM}{U})^{s - 1/2})$. With $u = s - \frac12$,
@@ -19,9 +19,12 @@ $a_1 = -2\gamma_E$, $a_2 = \zeta(2)$, $a_3 = -\frac23 \zeta(3)$, $a_4 = \frac12 
 $f_2 = a_2 + \frac{a_1^2}{2}$, $f_3 = a_3 + a_1 a_2 + \frac{a_1^3}{6}$, $f_4 = a_4 + a_1 a_3 + \frac{a_2^2}{2} + \frac{a_1^2 a_2}{2} + \frac{a_1^4}{24}$. Numerically
 $f_1 \approx -1.15443$, $f_2 \approx 2.31129$, $f_3 \approx -2.95676$, $f_4 \approx 3.98931$, and the coefficients of $P$ of degrees
 $0, 1, 2, 3$ are $\approx 107.74$, $3.15$, $36.32$, $11.38$: all nonnegative,
-and at most $\frac43 C_4^\ell 3^{4 - \ell}$ ($= 108, 144, 72, 16$), but the constant coefficient exceeds the printed bound
-$3^4 = 81$, so that the printed $c_4 = M/96$ fails at $dM = U$. Hence $P(y) \le P(|y|) \le \frac43 (|y| + 3)^4$ and
-$J_1 \le \frac{M}{72} \frac{h^2}{\sqrt U} (|y| + 3)^4$.
+and at most $\frac43 C_4^\ell 3^{4 - \ell}$ ($= 108, 144, 72, 16$). Hence $P(y) \le P(|y|) \le \frac43 (|y| + 3)^4$ and
+$J_1 \le \frac{M}{72} \frac{h^2}{\sqrt U} (|y| + 3)^4$, so that $c_4 = M/72$ works.
+
+## Depends on
+
+- [Oesterlé's (3.4.3): $|J(U^*)| \le J_1 + J_2 + J_3$](j-u-star-three-integrals.md), for $J_1$
 
 ## Proof depends on
 

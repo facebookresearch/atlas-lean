@@ -42,6 +42,20 @@ example (k : ℤ) (ε : DirichletCharacter ℂ 4)
   rw [(CuspForm.hasNebentypus_heckeT_and_qCoeff hg Nat.prime_five (by norm_num)).2 5]
   norm_num
 
+-- Level `4`, `p = 5`, `n = 2` with `5 ∤ 2`: the second term vanishes, `a₂(T_5 g) = a₁₀(g)`.
+example (k : ℤ) (ε : DirichletCharacter ℂ 4)
+    (g : CuspForm ((Gamma1 4).map (SpecialLinearGroup.mapGL ℝ)) k) (hg : g.HasNebentypus ε) :
+    ModularFormClass.qCoeff ⇑(CuspForm.heckeT 4 le_rfl 5 Nat.prime_five.ne_zero g) 2 =
+      ModularFormClass.qCoeff ⇑g 10 := by
+  rw [CuspForm.qCoeff_heckeT_of_hasNebentypus Nat.prime_five (by norm_num) hg 2]
+  norm_num
+
+-- The character part on its own, by dot notation on the hypothesis.
+example (k : ℤ) (ε : DirichletCharacter ℂ 4)
+    (g : CuspForm ((Gamma1 4).map (SpecialLinearGroup.mapGL ℝ)) k) (hg : g.HasNebentypus ε) :
+    (CuspForm.heckeT 4 le_rfl 5 Nat.prime_five.ne_zero g).HasNebentypus ε :=
+  hg.heckeT Nat.prime_five (by norm_num)
+
 -- Level `4`, `p = 3`: as a modular form, `T_3 g` is `ModularForm.heckeTGamma1` of `g`.
 example (k : ℤ) (g : CuspForm ((Gamma1 4).map (SpecialLinearGroup.mapGL ℝ)) k) :
     CuspForm.toModularFormₗ (CuspForm.heckeT 4 le_rfl 3 Nat.prime_three.ne_zero g) =

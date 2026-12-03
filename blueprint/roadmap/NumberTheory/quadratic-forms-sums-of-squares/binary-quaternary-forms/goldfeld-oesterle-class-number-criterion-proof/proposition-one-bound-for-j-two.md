@@ -5,9 +5,13 @@ With $d$, $h$, $Q_d^{\mathrm{réd}}$, $a(q)$, $M$, $\gamma$, $U$ and the integra
 
 $$J_2 \le c_5 h \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1}, \qquad c_5 = 16\pi \Gamma(\tfrac32)^2 \zeta(2) M^{3/2} = \frac{2\pi^4}{3} M^{3/2}.$$
 
-The argument (recomputed). In the same way, expanding $\sum_q a(q)^{-s} \zeta(2s) = \sum_{q, k} (a(q) k^2)^{-s}$,
+The argument. In the same way, expanding $\sum_q a(q)^{-s} \zeta(2s) = \sum_{q, k} (a(q) k^2)^{-s}$,
 $J_2 = \pi h d^{-1/2} M^{1/2} \sum_{q, k} \iint e^{-u_1 - u_2} (u_1 u_2)^{-1/2} \bigl[\int x^s \frac{s}{s - 1} (s - \frac12)^{-3} \frac{ds}{2\pi i}\bigr]_{x = 2 d^{1/2} M u_1 u_2/(a(q) k^2)} du$,
 and [(3.4.8)](residue-bound-three-four-eight.md) gives $J_2 \le 16\pi h M^{3/2} \Gamma(\frac32)^2 \zeta(2) \sum_q a(q)^{-1}$, which is b), as $\Gamma(\frac32)^2 = \pi/4$.
+
+## Depends on
+
+- [Oesterlé's (3.4.3): $|J(U^*)| \le J_1 + J_2 + J_3$](j-u-star-three-integrals.md), for $J_2$
 
 ## Proof depends on
 

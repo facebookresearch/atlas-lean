@@ -15,7 +15,7 @@ $$J(x) = \int K_j\Bigl(x \prod_{i \ne j} t_i\Bigr) \prod_{i \ne j} d\mu_i(t_i).$
 Oesterlé's proof of his Lemme 3 of §3.3 uses this reduction in one sentence: "Grâce au théorème de Fubini on se
 ramène alors au cas où $r$ est égal à $1$" (p. 316).
 
-The details, recomputed. By the product lemma, $J(x) = \int I(x t_1 \cdots t_r) \, d\mu_1(t_1) \cdots d\mu_r(t_r)$, with
+The details. By the product lemma, $J(x) = \int I(x t_1 \cdots t_r) \, d\mu_1(t_1) \cdots d\mu_r(t_r)$, with
 $I \ge 0$ by [Lemme 1](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-inv-sub-pow-nonneg-antitone-o.md). The product measure on $(0, \infty)^r$ is the
 product of $\mu_j$ and of the product of the $\mu_i$ with $i \ne j$, all of them $\sigma$-finite (as in the product lemma).
 By Tonelli's theorem for the nonnegative function $(t_i) \mapsto I(x t_1 \cdots t_r)$, integrating first in $t_j$ gives the

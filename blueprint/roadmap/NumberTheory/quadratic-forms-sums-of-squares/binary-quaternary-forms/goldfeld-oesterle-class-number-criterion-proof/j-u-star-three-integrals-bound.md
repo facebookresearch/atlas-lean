@@ -14,7 +14,7 @@ $$J_3 = \frac{\pi^2}{4} \frac{h^2}{\sqrt d} \int 2^{2s} \gamma(s + \tfrac12) \Bi
 
 all integrals being on $\operatorname{Re} s = \sigma$.
 
-The argument (recomputed). Each term of the expansion, multiplied by the kernel, is the kernel integral of a product of transforms of positive measures:
+The argument. Each term of the expansion, multiplied by the kernel, is the kernel integral of a product of transforms of positive measures:
 $\delta_{a a'}$ for $(a a')^{-s}$, the squares for $\zeta(2s)$ ([the second example](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/squares-measure-comparison.md)) and the values of $q$ for $L_q(s)$
 ([the transforms of the first example](../binary-quadratic-forms/reduced-form-measures-transforms.md)). By [comparing the integrals of J(U*)](j-u-star-kernel-integral-comparison.md),
 replacing $\delta_{a a'}$ by $\delta_U$ (for $a a' \ge U$), the squares by their continuous measure and the values of $q$ by the measure of
@@ -32,4 +32,4 @@ times the third, which are $J_1$, $J_2$ and $J_3$ since $d^{s - 1/2} (\sqrt d/2)
 
 ## Sources
 
-- Recomputed; it is the argument of Oesterlé's (3.4.3), Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.3)–(3.4.6) (p. 317), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.3)–(3.4.6) and their argument (p. 317), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
