@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/KnuthReciprocalGammaBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bc1538009dce9f71b09bdd01eceea8d0bd3c5a02db1f75a792e1a491f1d3cca", "rationale": "Move and prove Adegoke, Theorem 16, with the statement and docstring from WantedExt/Combinatorics/Enumerative/KnuthOldSumWanted.lean; that module publicly re-exports the proof."}
+  ]
+}

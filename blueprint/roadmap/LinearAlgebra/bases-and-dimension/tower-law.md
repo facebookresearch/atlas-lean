@@ -1,7 +1,7 @@
 # Tower law for degrees of field extensions
 
-For fields $F \subseteq K \subseteq L$, the degree of $L$ over $F$ is the product of the degrees in the tower:
-$[L : F] = [L : K]\,[K : F]$, where $[L : F]$ denotes the dimension of $L$ as an $F$-vector space. Milne's
+For fields $F \subseteq K \subseteq L$ with $L/F$ finite, the degree of $L$ over $F$ is the product of the degrees in
+the tower: $[L : F] = [L : K]\,[K : F]$, where $[L : F]$ denotes the dimension of $L$ as an $F$-vector space. Milne's
 Proposition 1.20 also states that $L/F$ is finite exactly when both $L/K$ and $K/F$ are finite; that equivalence
 is not part of the Mathlib statement below.
 
@@ -19,6 +19,6 @@ $K/F$ is infinite.
 ## Sources
 
 - J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapter 1, section "Extensions", Proposition 1.20 (multiplicativity of degrees), for the product formula and the finiteness equivalence.
-- The Stacks Project Authors, *The Stacks Project*, Lemma 9.7.7 (Multiplicativity), Tag 09G9, <https://stacks.math.columbia.edu/tag/09G9>.
+- The Stacks Project Authors, *The Stacks Project*, version a04446e (28 July 2026), Lemma 9.7.7 (Multiplicativity), Tag 09G9, <https://stacks.math.columbia.edu/tag/09G9>.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the product formula for the natural-number ranks of free modules: [`Module.finrank_mul_finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Free.lean#L75 "Module.finrank_mul_finrank").
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the dimension of a module, zero for infinite rank: [`Module.finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Finrank.lean#L61 "Module.finrank").

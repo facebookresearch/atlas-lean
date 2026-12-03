@@ -46,3 +46,25 @@ example : (fibonacciP 2 5 : ℤ) = seqAZ 2 5 - seqAZ 2 (5 - 2) := by
 
 example : (fibonacciP 2 5 : ℤ) = seqAZ 2 5 - seqAZ 2 (5 - 2) :=
   fibonacciP_eq_seqAZ_sub 2 5 (by decide) (by decide)
+
+private def seqAZRhs (n : ℕ) : ℤ :=
+  seqAZ 3 ((n : ℤ) - 1) + seqAZ 3 ((n : ℤ) - 3 - 1) +
+    (if n % 3 = 1 % 3 then 1 else 0)
+
+-- The original recurrence computes A₃(4) = 2 and A₃(5) = 3. The correction is 1 at
+-- n = 4 and 0 at n = 5; evaluate the two proposed right-hand sides independently.
+example : (seqAZ 3 4 = 2 ∧ seqAZRhs 4 = 2) ∧ (seqAZ 3 5 = 3 ∧ seqAZRhs 5 = 3) := by
+  have h0 := seqAZ_of_mem_zero 3 0 (by decide) (by decide)
+  have h1 := seqAZ_of_mem_one 3 1 (by decide) (by decide)
+  have h2 := seqAZ_of_mem_one 3 2 (by decide) (by decide)
+  have h3 := seqAZ_of_mem_one 3 3 (by decide) (by decide)
+  have hneg3 := seqAZ_of_mem_zero 3 (-3) (by decide) (by decide)
+  have hneg2 := seqAZ_of_mem_zero 3 (-2) (by decide) (by decide)
+  have h4 := seqAZ_rec 3 (by decide) 4
+  norm_num [h1, h3, hneg3] at h4
+  have h5 := seqAZ_rec 3 (by decide) 5
+  norm_num [h2, h4, hneg2] at h5
+  norm_num [seqAZRhs, h0, h1, h3, h4, h5]
+
+example : seqAZ 3 4 = seqAZRhs 4 :=
+  seqAZ_recurrence 3 4 (by decide) (by decide)
