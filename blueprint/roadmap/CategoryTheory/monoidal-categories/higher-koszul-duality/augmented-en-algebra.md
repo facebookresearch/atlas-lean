@@ -11,4 +11,4 @@ augmentation ideal is the fibre in the stable setting.
 
 ## Sources
 
-- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica149(2013), 430–480, DOI10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), §2.3, augmented En-algebras and iterated bar constructions.
+- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica 149 (2013), 430–480, DOI 10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), §2.3, augmented En-algebras and iterated bar constructions.

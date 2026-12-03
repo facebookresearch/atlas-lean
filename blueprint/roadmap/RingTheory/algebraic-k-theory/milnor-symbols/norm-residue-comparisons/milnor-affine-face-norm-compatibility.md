@@ -1,7 +1,7 @@
 # Milnor norm classes agree on affine-line faces
 
 For a finite integral Z→A1_F and units f1,...,fn on Z,the weighted Milnor norm sum over
-its fiber at0 equals that at1,including fiber multiplicities.
+its fiber at 0 equals that at 1,including fiber multiplicities.
 
 ## Proof sketch
 
@@ -19,4 +19,4 @@ the two fibers vanish;their signed residues are the two norm sums.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Corollary5.5 and proof.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Corollary 5.5 and proof.

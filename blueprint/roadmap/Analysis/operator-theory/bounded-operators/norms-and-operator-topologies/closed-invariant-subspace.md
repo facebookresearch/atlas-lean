@@ -17,4 +17,4 @@ invariance for a self-adjoint family is a theorem, not part of the definition.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), DefinitionII.6.1.1 and paragraphII.6.1.4, printed p.107.
+- Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Definition II.6.1.1 and paragraph II.6.1.4, printed p.107.

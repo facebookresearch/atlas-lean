@@ -21,4 +21,4 @@ localization, preserving every original literal-map value.
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §2, equation(2.9) and opening representability discussion.
+- Voevodsky, “Reduced power operations in motivic cohomology, ” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §2, equation (2.9) and opening representability discussion.

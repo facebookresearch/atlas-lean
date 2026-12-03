@@ -19,4 +19,4 @@ specialization and the fundamental-class product gives the formula.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), Proposition 3.2.8 and Proposition 4.2.2; Euler class Definition 3.1.2.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), Proposition 3.2.8 and Proposition 4.2.2; Euler class Definition 3.1.2.

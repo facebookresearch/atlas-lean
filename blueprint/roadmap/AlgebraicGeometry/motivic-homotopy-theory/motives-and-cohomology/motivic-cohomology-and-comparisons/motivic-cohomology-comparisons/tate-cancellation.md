@@ -19,5 +19,5 @@ derived effective category.
 
 ## Sources
 
-- Voevodsky, “Cancellation theorem,” Documenta Mathematica, Extra Volume Suslin (2010), 671–685 — [checked edition](https://doi.org/10.4171/dms/5/20), Theorem 4.6 and Corollary 4.10; integral coefficient scope.
+- Voevodsky, “Cancellation theorem, ” Documenta Mathematica, Extra Volume Suslin (2010), 671–685 — [checked edition](https://doi.org/10.4171/dms/5/20), Theorem 4.6 and Corollary 4.10; integral coefficient scope.
 - Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Theorem 16.25 and Remark 16.26.

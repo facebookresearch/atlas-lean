@@ -20,4 +20,4 @@ unit-product cycle theorem identifies pure symbols.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), After Proposition5.9.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), After Proposition 5.9.

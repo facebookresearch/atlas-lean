@@ -21,5 +21,5 @@ inverse with ordinary stable suspension to define every integer bidegree.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.4.
-- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Lemma 2.15.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.4.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Lemma 2.15.

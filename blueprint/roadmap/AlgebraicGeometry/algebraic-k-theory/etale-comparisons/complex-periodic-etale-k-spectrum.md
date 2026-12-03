@@ -17,4 +17,4 @@ Dwyer–Friedlander identification and algebraic comparison are separate results
 
 ## Sources
 
-- R. W. Thomason,Algebraic K-theory and étale cohomology,Annales scientifiques de l’École Normale Supérieure18(1985),437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), §1 etale spectral hypercohomology; Theorem4.11 and Remarks4.12–4.13.
+- R. W. Thomason, Algebraic K-theory and étale cohomology, Annales scientifiques de l’École Normale Supérieure 18 (1985), 437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), §1 etale spectral hypercohomology; Theorem 4.11 and Remarks 4.12–4.13.

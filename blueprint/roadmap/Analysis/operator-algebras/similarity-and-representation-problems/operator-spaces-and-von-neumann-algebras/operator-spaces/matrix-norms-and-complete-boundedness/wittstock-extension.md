@@ -19,7 +19,7 @@ restriction gives the reverse norm inequality.
 
 - [Closed operator subspaces](closed-operator-subspace.md)
 - [Completely bounded linear maps](completely-bounded-map.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Proof depends on
 

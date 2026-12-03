@@ -22,5 +22,5 @@ remove compact stabilization by operator-K Morita invariance.
 
 ## Sources
 
-- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Proposition7.2 with trivial twist, and Remark7.7.
+- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Proposition 7.2 with trivial twist, and Remark 7.7.
 - Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §1.7.1 and the commutative operator-K convention.

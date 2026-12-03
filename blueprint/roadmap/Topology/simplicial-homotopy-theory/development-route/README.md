@@ -2,7 +2,7 @@
 
 This chapter develops simplicial categories, quasicategories, Segal spaces and complete multi-fold Segal spaces, together with the comparison theorems between these presentations.
 
-- [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
+- [Coherent nerve and enrichment](../quasi-category-foundations/coherent-nerve-and-enrichment/README.md)
 - [Is Equivalence](../../not-yet-classified/edge-equivalence/is-equivalence.md)
 - [Equivalence edges are exactly edges with inverse simplices](../quasi-category-foundations/mapping-spaces-and-cores/equivalence-edge-inverse-witness-comparison.md)
 - [Core](../../not-yet-classified/quasicategorical-models/core.md)

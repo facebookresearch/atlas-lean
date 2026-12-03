@@ -1,7 +1,8 @@
-# Motives and cohomology
+# Motives and motivic cohomology
 
-The statements below develop motives and cohomology.
+Transfer motives, motivic cohomology, higher Chow groups, and their realization and comparison maps.
 
-## Further constructions and results
+## Chapters and statements
 
 - [Motivic cohomology and comparisons](motivic-cohomology-and-comparisons/README.md)
+- [Transfer motives](transfer-motives/README.md)

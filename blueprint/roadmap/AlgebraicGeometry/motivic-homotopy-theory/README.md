@@ -13,6 +13,6 @@ The homotopy theory of smooth schemes in which the affine line is contractible, 
 
 - [Normed and hermitian spectra](normed-and-hermitian-spectra/README.md)
 
-## Further constructions and results
-
-- [Motives and cohomology](motives-and-cohomology/README.md)
+- [Motives and motivic cohomology](motives-and-cohomology/README.md)
+- [Motivic spaces and spectra](motivic-spaces-and-spectra/README.md)
+- [Orientations and slices](orientations-and-slices/README.md)

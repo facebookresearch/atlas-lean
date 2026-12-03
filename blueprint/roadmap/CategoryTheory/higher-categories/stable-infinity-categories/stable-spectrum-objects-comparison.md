@@ -15,5 +15,5 @@ tower is equivalent to any one stage, and the shift formula supplies the inverse
 
 ## Sources
 
-- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), §2.3, Proposition2.17 and its proof.
+- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), §2.3, Proposition 2.17 and its proof.
 - Gaitsgory–Rozenblyum, A Study in Derived Algebraic Geometry, Vol. I, AMS, 2017, Chapter I.1: Some higher algebra — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §5.1.2.

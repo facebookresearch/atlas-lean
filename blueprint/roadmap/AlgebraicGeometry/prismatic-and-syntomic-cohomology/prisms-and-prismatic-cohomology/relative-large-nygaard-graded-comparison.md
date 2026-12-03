@@ -4,7 +4,7 @@ For a large quasisyntomic A/I-algebra S over bounded (A,I), use the derived (p,I
 
 ## Proof sketch
 
-Reduce through relative p-completely regular presentations to the universal oriented prism and then to a perfect-prism base. Flat descent gives the original A-relative comparison;the result is relative Theorem15.2(2),not absolute TP completion.
+Reduce through relative p-completely regular presentations to the universal oriented prism and then to a perfect-prism base. Flat descent gives the original A-relative comparison;the result is relative Theorem 15.2(2),not absolute TP completion.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ Reduce through relative p-completely regular presentations to the universal orie
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Theorem15.2(2) and relative reduction proof.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Theorem 15.2(2) and relative reduction proof.

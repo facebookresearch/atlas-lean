@@ -11,4 +11,4 @@ Gamma1(N) datum selects a point of exact order N.
 
 ## Sources
 
-- M. A. Hill and T. Lawson, Topological modular forms with level structure, Inventiones Mathematicae 203 (2016), 359–416 — [checked edition](https://doi.org/10.1007/s00222-015-0589-5), §3.6, Definition3.17 and Proposition3.18; the smooth-locus moduli problems.
+- M. A. Hill and T. Lawson, Topological modular forms with level structure, Inventiones Mathematicae 203 (2016), 359–416 — [checked edition](https://doi.org/10.1007/s00222-015-0589-5), §3.6, Definition 3.17 and Proposition 3.18; the smooth-locus moduli problems.

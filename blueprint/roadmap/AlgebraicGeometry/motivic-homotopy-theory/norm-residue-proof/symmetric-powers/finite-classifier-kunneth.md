@@ -17,4 +17,4 @@ domain.
 
 ## Sources
 
-- Voevodsky, “On motivic cohomology with Z/l-coefficients,” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Lemma2.3 and its proof, citing VE2010 Corollary3.33.
+- Voevodsky, “On motivic cohomology with Z/l-coefficients, ” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Lemma 2.3 and its proof, citing VE2010 Corollary 3.33.

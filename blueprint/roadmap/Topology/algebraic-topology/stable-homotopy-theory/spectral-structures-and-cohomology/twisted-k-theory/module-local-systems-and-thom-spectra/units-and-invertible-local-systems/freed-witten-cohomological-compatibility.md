@@ -11,7 +11,7 @@ is not a theorem about cancellation of every possible brane anomaly.
 
 The Whitney formula and w₁(TQ)=w₁(ν)=w₂(TY)=0 give w₂(TQ)=w₂(ν). Gerbe classes add, so
 DD classification gives the obstruction to this chosen trivialization. Freed–Witten’s
-footnote3 qualifies equation1.12 as a sufficient cohomological condition for the
+footnote 3 qualifies equation 1.12 as a sufficient cohomological condition for the
 transgressed anomaly line; that qualification remains in the application note.
 
 ## Depends on
@@ -21,4 +21,4 @@ transgressed anomaly line; that qualification remains in the application note.
 
 ## Sources
 
-- Daniel S. Freed and Edward Witten, Anomalies in String Theory with D-Branes, Asian Journal of Mathematics 3 (1999), 819–852 — [checked edition](https://arxiv.org/abs/hep-th/9907189), Equations1.12 and6.9; §1 footnote3; §6 equations6.8–6.9 (specified Cech isomorphism problem), author-copy pp.7–8,34–35.
+- Daniel S. Freed and Edward Witten, Anomalies in String Theory with D-Branes, Asian Journal of Mathematics 3 (1999), 819–852 — [checked edition](https://arxiv.org/abs/hep-th/9907189), Equations 1.12 and 6.9; §1 footnote 3; §6 equations 6.8–6.9 (specified Cech isomorphism problem), author-copy pp.7–8, 34–35.

@@ -17,4 +17,4 @@ permutation matrices show commutativity after padding.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition4.2.1, Propositions4.2.2–4.2.4 and Definition5.1.2.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 4.2.1, Propositions 4.2.2–4.2.4 and Definition 5.1.2.

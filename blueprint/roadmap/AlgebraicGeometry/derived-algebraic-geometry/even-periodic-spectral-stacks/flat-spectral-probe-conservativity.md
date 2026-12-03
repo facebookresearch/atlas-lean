@@ -16,4 +16,4 @@ q^*π_*F, and faithful flatness then kills π_*F and F.
 
 ## Sources
 
-- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology8 (2015),476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Lemmas3.11/3.14/3.15 and Proposition3.16 with proof, pp19–21.
+- A. Mathew and L. Meier, Affineness and chromatic homotopy theory, Journal of Topology 8 (2015), 476–528 — [checked edition](https://arxiv.org/abs/1311.0514), Lemmas 3.11/3.14/3.15 and Proposition 3.16 with proof, pp19–21.

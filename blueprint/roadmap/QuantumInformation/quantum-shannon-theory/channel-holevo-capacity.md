@@ -16,4 +16,4 @@ density matrices.
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Definition8.8 andtheattainment discussion following it;8.13 is thedifferententanglement-assistedHolevoquantity.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Definition 8.8 andtheattainment discussion following it; 8.13 is thedifferententanglement-assistedHolevoquantity.

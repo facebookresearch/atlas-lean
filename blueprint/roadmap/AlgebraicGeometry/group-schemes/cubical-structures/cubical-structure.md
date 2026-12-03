@@ -11,4 +11,4 @@ G^4. These are equalities after arbitrary base change.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Definition2.42 and equation(2.41); the explicit introductory cubical identity, p.598.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Definition 2.42 and equation (2.41); the explicit introductory cubical identity, p.598.

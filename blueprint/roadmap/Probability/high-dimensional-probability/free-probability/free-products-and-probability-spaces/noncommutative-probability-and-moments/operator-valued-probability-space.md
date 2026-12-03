@@ -11,8 +11,8 @@ additionally require normality.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../../Analysis/operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 
-- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle-2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), §2, operator-valued probability-space definition and the C*-specialization, pp.4–5.
+- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle- 2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), §2, operator-valued probability-space definition and the C*-specialization, pp.4–5.

@@ -1,8 +1,8 @@
 # Free additive convolution of spectral laws
 
-For compactly supported probability measuresμ,ν onR, μ⊞ν is the law ofx+y for freely
+For compactly supported probability measuresμ,ν on R, μ⊞ν is the law ofx+y for freely
 independent self-adjoint variables with lawsμ,ν in a positive*-probability realization.
-The law depends only onμ,ν; its free cumulants are the sums of the two cumulant
+The law depends only on μ,ν; its free cumulants are the sums of the two cumulant
 sequences.
 
 ## Construction
@@ -25,5 +25,5 @@ and freeness show independence of the realization.
 
 ## Sources
 
-- Roland Speicher, Free Probability Theory, lecture notes from2018–2019 (established scalar theory) — [checked edition](https://arxiv.org/abs/1908.08125), Theorem4.5, Definition4.6 and their proof.
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma5.3.21 andCorollary5.3.23.
+- Roland Speicher, Free Probability Theory, lecture notes from 2018–2019 (established scalar theory) — [checked edition](https://arxiv.org/abs/1908.08125), Theorem 4.5, Definition 4.6 and their proof.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma 5.3.21 and Corollary 5.3.23.

@@ -22,4 +22,4 @@ polynomial-ring surjection has zero kernel.
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, 2nd ed., 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), TheoremA2.1.10 and Comparison LemmaA2.1.12; A2.1.8 is the universal-ring construction.
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, 2nd ed., 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem A2.1.10 and Comparison Lemma A2.1.12; A2.1.8 is the universal-ring construction.

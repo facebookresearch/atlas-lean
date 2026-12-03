@@ -1,7 +1,7 @@
 # Generalized circular Fock operators
 
-For twoorthonormal families(e_i),(e_i′) forming aFock basis
-andweightsλ_i>0,definec_i=√λ_iℓ(e_i)+λ_i^{-1/2}ℓ(e_i′)* andd_i=√λ_i
+For twoorthonormal families(e_i),(e_i′) forming a Fock basis
+andweightsλ_i>0,definec_i=√λ_iℓ(e_i)+λ_i^{-1/2}ℓ(e_i′)* and d_i=√λ_i
 r(e_i′)+λ_i^{-1/2}r(e_i)*. Left andright operators act on the same completedFock space.
 
 ## Construction
@@ -15,4 +15,4 @@ andvacuum-pairing conventions.
 
 ## Sources
 
-- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), §2, definitions immediately beforeLemma2.4.
+- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), §2, definitions immediately beforeLemma 2.4.

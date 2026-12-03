@@ -1,14 +1,14 @@
 # The quantum capacity theorem
 
 For a memoryless finite-dimensional complex channelΦ, the unassisted operational quantum
-capacity isQ(Φ)=lim_{n→∞}I_c(Φ^⊗n)/n. The coherent information is maximized over block
+capacity is Q(Φ)=lim_{n→∞}I_c(Φ^⊗n)/n. The coherent information is maximized over block
 input states; no additivity or universal one-use formula is asserted.
 
 ## Proof sketch
 
 Use the entanglement-generation/quantum-code equivalence, the coherent-information
 converse and the random quantum coding direct theorem. Apply the one-block theorem
-toΦ^⊗n and regularize.
+to Φ^⊗n and regularize.
 
 ## Depends on
 
@@ -22,8 +22,8 @@ toΦ^⊗n and regularize.
 
 ## Expansion
 
-- Entanglement-generation capacity andWatrous8.53 coherent-information direct-coding theorem require individual support leaves
+- Entanglement-generation capacity and Watrous8.53 coherent-information direct-coding theorem require individual support leaves
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Definition8.42,Theorems8.45–8.46,8.53–8.55, especially8.55 equation8.416.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Definition 8.42, Theorems 8.45–8.46, 8.53–8.55, especially 8.55 equation 8.416.

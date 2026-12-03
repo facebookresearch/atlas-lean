@@ -25,4 +25,4 @@ so this page must not be used to prove that same ordinary Bott input.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem19.2.1; Corollaries19.2.2–19.2.3; §19.2.5, pp.189–190.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 19.2.1; Corollaries 19.2.2–19.2.3; §19.2.5, pp.189–190.

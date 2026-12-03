@@ -20,4 +20,4 @@ sphere comparisons. This fixes eta before forming its telescope.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 3.4 and its proof, geometric Hopf map A²−0→P¹.
+- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 3.4 and its proof, geometric Hopf map A²−0→P¹.

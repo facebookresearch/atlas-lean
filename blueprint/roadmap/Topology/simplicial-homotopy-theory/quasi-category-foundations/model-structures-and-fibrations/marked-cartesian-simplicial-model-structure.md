@@ -30,4 +30,4 @@ enrichment has different Joyal compatibility.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary3.1.4.4 and its complete pushout-product proof; Remark3.1.4.5.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary 3.1.4.4 and its complete pushout-product proof; Remark 3.1.4.5.

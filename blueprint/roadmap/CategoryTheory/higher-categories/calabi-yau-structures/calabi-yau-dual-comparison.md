@@ -19,4 +19,4 @@ map then induces the right nondegenerate dual map.
 
 ## Sources
 
-- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica155(2019), 372–412, DOI10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Theorem3.1 and diagram(3.7), complete proof.
+- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica 155 (2019), 372–412, DOI 10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Theorem 3.1 and diagram(3.7), complete proof.

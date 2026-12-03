@@ -27,5 +27,5 @@ Bott periodicity shifts this equivalence to all q.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 4.1 and proof.
-- Frankland–Spitzweck, “Towards the dual motivic Steenrod algebra in positive characteristic,” Mathematische Zeitschrift 312, article 83 (2026) — [checked edition](https://doi.org/10.1007/s00209-026-03967-z), v4 Theorem 6.12(3) gives the essentially-smooth-over-field extension.
+- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 4.1 and proof.
+- Frankland–Spitzweck, “Towards the dual motivic Steenrod algebra in positive characteristic, ” Mathematische Zeitschrift 312, article 83 (2026) — [checked edition](https://doi.org/10.1007/s00209-026-03967-z), v4 Theorem 6.12(3) gives the essentially-smooth-over-field extension.

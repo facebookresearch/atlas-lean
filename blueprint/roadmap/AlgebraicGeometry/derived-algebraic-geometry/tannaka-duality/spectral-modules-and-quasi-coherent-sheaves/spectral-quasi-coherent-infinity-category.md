@@ -16,5 +16,5 @@ V-small indexing category is formed in W.
 
 ## Sources
 
-- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, AMS Mathematical Surveys and Monographs221.1 (2017), ChapterI.3 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/QCoh.pdf), §§1.1.3–1.1.4, right Kan extension and formula(1.4).
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), §1.7, D(X) denotes the full quasi-coherent infinity-category.
+- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, AMS Mathematical Surveys and Monographs 221.1 (2017), Chapter I.3 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/QCoh.pdf), §§1.1.3–1.1.4, right Kan extension and formula (1.4).
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv 1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), §1.7, D(X) denotes the full quasi-coherent infinity-category.

@@ -16,4 +16,4 @@ norm bound.
 
 ## Sources
 
-- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics2(1952),343–369, DOI10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), §4 Laplace operational calculus, equations(35)–(36) and the resolvent formula, printed pp.359–360,367.
+- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics 2 (1952), 343–369, DOI 10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), §4 Laplace operational calculus, equations(35)–(36) and the resolvent formula, printed pp.359–360, 367.

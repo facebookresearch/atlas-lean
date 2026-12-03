@@ -1,7 +1,10 @@
-# Algebraic k theory
+# K-theory of schemes
 
-The statements below develop algebraic k theory.
+Algebraic K-theory of perfect complexes on schemes, localization and descent, motivic comparisons, and arithmetic coefficient calculations.
 
-## Further constructions and results
+## Chapters and statements
 
+- [Chern characters and riemann roch](chern-characters-and-riemann-roch/README.md)
+- [Etale comparisons](etale-comparisons/README.md)
 - [Homotopy and motivic k theory](homotopy-and-motivic-k-theory/README.md)
+- [Perfect complexes and descent](perfect-complexes-and-descent/README.md)

@@ -14,4 +14,4 @@ inclusion and S the column drop. Its connecting map is induced by B.
 
 ## Sources
 
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Equation2.1.3, p.5; short-exact total-complex derivation.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), Equation 2.1.3, p.5; short-exact total-complex derivation.

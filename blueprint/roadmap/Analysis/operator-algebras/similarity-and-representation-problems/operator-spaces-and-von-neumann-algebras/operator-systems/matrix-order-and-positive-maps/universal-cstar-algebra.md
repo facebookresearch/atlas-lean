@@ -14,7 +14,7 @@ supremum-norm construction, and identifies the distinguished copy of S.
 
 - [Unital completely positive maps](unital-completely-positive-map.md)
 - [Complete order embeddings](complete-order-embedding.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

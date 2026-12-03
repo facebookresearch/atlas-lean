@@ -26,5 +26,5 @@ modules with objects of the raw target.
 
 ## Sources
 
-- A. Blumberg, D. Gepner and G. Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [checked edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), Proposition 5.26; proof of Theorem 9.9 using the raw target Fun_exact(B,A).
+- A. Blumberg, D. Gepner and G. Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [checked edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), Proposition 5.26; proof of Theorem 9.9 using the raw target Fun_exact(B, A).
 - C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V Theorem 1.2.

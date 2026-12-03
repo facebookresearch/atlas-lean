@@ -1,15 +1,24 @@
-# The native arrow-core fibre computes the derived mapping space
+# The arrow-core fiber computes the derived mapping space
 
-For a quasi-category C and vertices x,y, the native simplicial pullback core(C^Δ[1])
-×_{core(C^Δ[0])×core(C^Δ[0])} core(Δ[0]), formed from the fixed endpoints, is naturally
-equivalent to the Kan mapping fibre of C^Δ[1] → C×C at (x,y), and hence to Map_C(x,y).
+For a simplicial set $X$, let $K_{\mathrm{inv}}(X)$ consist of simplices whose every
+edge admits an inverse edge and two 2-simplices exhibiting the two inverse composites
+as degenerate identities. For a quasi-category $C$ and vertices $x,y$, the simplicial
+pullback
+\[
+K_{\mathrm{inv}}(C^{\Delta^1})
+\times_{K_{\mathrm{inv}}(C^{\Delta^0})\times K_{\mathrm{inv}}(C^{\Delta^0})}
+K_{\mathrm{inv}}(\Delta^0)
+\]
+uses the two endpoint evaluations and the chosen point $(x,y)$.
+It is naturally equivalent to the Kan fiber of $C^{\Delta^1}\to C\times C$ at
+$(x,y)$, hence to $\operatorname{Map}_C(x,y)$.
 
 ## Proof sketch
 
-Identify C^Δ[0] with C and core(Δ[0]) with the terminal simplicial set. The
-inverse-witness comparison identifies the native core with the maximal core. Since core
-is a right adjoint, it preserves the relevant pullback; the fixed-endpoint fibre is
-already Kan and equals its own core, giving the comparison.
+Identify $C^{\Delta^0}$ with $C$ and the core of $\Delta^0$ with the terminal
+simplicial set. The inverse-witness comparison identifies $K_{\mathrm{inv}}$ with
+the maximal core on quasi-categories. The latter right adjoint preserves this
+pullback. Its fixed-endpoint fiber is already Kan and equals its own core.
 
 ## Depends on
 
@@ -26,3 +35,4 @@ already Kan and equals its own core, giving the comparison.
 
 - Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge University Press (2022) — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Definition 3.2.1, Proposition 3.4.10 and Lemma 12.1.12.
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 1.2.2.1 and §1.2.2 mapping-space models.
+- Atlas, `MathlibExt/AlgebraicTopology/QuasicategoricalModels.lean`, revision `d5d261f0972b94044ee6a1ecba3874691bdb7f46`: `IsEquivalenceEdge`, `IsCoreSimplex`, `coreSubcomplex` and `core`, the specified inverse-witness subcomplex construction.

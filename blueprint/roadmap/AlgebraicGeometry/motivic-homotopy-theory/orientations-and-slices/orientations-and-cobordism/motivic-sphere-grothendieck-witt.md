@@ -16,4 +16,4 @@ with the Grothendieck–Witt ring.
 
 ## Sources
 
-- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §1, printed pp.1036–1037; §4, Remark 4.2 and Theorem 4.9.
+- Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §1, printed pp.1036–1037; §4, Remark 4.2 and Theorem 4.9.

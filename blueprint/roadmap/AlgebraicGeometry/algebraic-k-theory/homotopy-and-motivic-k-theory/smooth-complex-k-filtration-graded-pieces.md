@@ -21,4 +21,4 @@ motivic spectrum on X and apply the exact coefficient cofiber.
 
 ## Sources
 
-- N. Addington and E. Elmanto, The Lichtenbaum–Quillen dimension of complex varieties, Journal of the European Mathematical Society, DOI 10.4171/JEMS/1837; arXiv:2312.06930v5 — [checked edition](https://arxiv.org/abs/2312.06930v5), §1.4,formula(10)and graded-slice paragraphs.
+- N. Addington and E. Elmanto, The Lichtenbaum–Quillen dimension of complex varieties, Journal of the European Mathematical Society, DOI 10.4171/JEMS/1837; arXiv:2312.06930v5 — [checked edition](https://arxiv.org/abs/2312.06930v5), §1.4, formula (10)and graded-slice paragraphs.

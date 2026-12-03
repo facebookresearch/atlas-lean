@@ -22,4 +22,4 @@ splitting induces the later splittings through the stage maps.
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem6.2 and its proof, pp.382–384; Ravenel Theorem8.1.1.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 6.2 and its proof, pp. 382–384; Ravenel Theorem 8.1.1.

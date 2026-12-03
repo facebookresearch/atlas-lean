@@ -35,4 +35,4 @@ compactification at the elliptic cusp is a separate log extension.
 
 ## Sources
 
-- J. M. Davies, On Lurie's theorem and applications, Mathematische Zeitschrift 309, article24 (2025) — [checked edition](https://doi.org/10.1007/s00209-024-03626-1), Notation1.1; Definition1.10; Theorem1.11; §§2–5; §6.3 dimension-one orientation qualification; Remark6.11.
+- J. M. Davies, On Lurie's theorem and applications, Mathematische Zeitschrift 309, article 24 (2025) — [checked edition](https://doi.org/10.1007/s00209-024-03626-1), Notation 1.1; Definition 1.10; Theorem 1.11; §§2–5; §6.3 dimension-one orientation qualification; Remark 6.11.

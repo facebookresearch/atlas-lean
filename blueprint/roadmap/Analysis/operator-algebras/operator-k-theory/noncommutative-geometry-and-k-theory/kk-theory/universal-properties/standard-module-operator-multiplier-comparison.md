@@ -25,4 +25,4 @@ Apply the adjointable/compact multiplier theorem.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §13.2 compact-module operators; Corollary13.4.2, p.111; §14.7.1 graded form.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §13.2 compact-module operators; Corollary 13.4.2, p.111; §14.7.1 graded form.

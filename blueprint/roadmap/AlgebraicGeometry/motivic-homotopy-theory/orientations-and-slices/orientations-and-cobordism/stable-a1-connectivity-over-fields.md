@@ -21,4 +21,4 @@ specific to fields.
 
 ## Sources
 
-- Morel, “The stable A¹-connectivity theorems,” K-Theory 35 (2005), 1–68 — [checked edition](https://doi.org/10.1007/s10977-005-1562-7), Theorem 3 and Theorem 6.1.8; §1 description of perfect/imperfect-field proofs.
+- Morel, “The stable A¹-connectivity theorems, ” K-Theory 35 (2005), 1–68 — [checked edition](https://doi.org/10.1007/s10977-005-1562-7), Theorem 3 and Theorem 6.1.8; §1 description of perfect/imperfect-field proofs.

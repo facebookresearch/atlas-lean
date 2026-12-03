@@ -22,4 +22,4 @@ product. The zero vector is treated by its zero functional.
 
 ## Sources
 
-- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics11(1961),679–698, DOI10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), Definition1.1, compatible norming-functional construction, Definition1.2 and Lemma3.1, printed pp.679–680,686.
+- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics 11 (1961), 679–698, DOI 10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), Definition 1.1, compatible norming-functional construction, Definition 1.2 and Lemma 3.1, printed pp.679–680, 686.

@@ -24,5 +24,5 @@ cohomological-dimension hypercohomology argument proves A1 locality.
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §2 opening paragraph, K(p,q,A) A1-local; equation(2.9).
-- Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Theorem13.8 with proof completed by Theorem24.1; Propositions13.9–13.10.
+- Voevodsky, “Reduced power operations in motivic cohomology, ” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §2 opening paragraph, K(p, q, A) A1-local; equation (2.9).
+- Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Theorem 13.8 with proof completed by Theorem 24.1; Propositions 13.9–13.10.

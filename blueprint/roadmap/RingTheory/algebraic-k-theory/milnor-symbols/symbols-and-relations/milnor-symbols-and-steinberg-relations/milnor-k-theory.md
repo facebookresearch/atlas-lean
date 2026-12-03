@@ -12,6 +12,9 @@ the homogeneous Steinberg ideal. This is a distinct construction from Quillen K-
 
 ## Depends on
 
+- [Field](../../../../../Algebra/rings-and-fields/field.md)
+- [Abelian group](../../../../../GroupTheory/group-basics/abelian-group.md)
+
 ## Sources
 
 - C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lecture 5 opening definition, immediately before Theorem 5.1.

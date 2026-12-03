@@ -35,3 +35,5 @@ example in which a class on the two-sphere makes the theory periodic.
 ## Chapters and statements
 
 - [Spectral structures and cohomology](spectral-structures-and-cohomology/README.md)
+
+- [Stable homotopy structure](stable-structure/README.md)

@@ -11,7 +11,7 @@ symmetric.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [C-star modules with a specified norm](../../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
 - [Compact End](../../../not-yet-classified/compact/compact-end.md)
 

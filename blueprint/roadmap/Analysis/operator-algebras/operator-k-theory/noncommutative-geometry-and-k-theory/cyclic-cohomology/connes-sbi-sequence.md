@@ -13,8 +13,8 @@ sequence, with the source’s S normalization.
 ## Depends on
 
 - [Cyclic cochains](cyclic-cochain-complex.md)
-- [Coefficient Hochschild cohomology](../../../../../CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cohomology.md)
+- [Coefficient Hochschild cohomology](../../../../../CategoryTheory/homological-algebra/hochschild-and-cyclic-homology/bar-resolutions-and-comparisons/hochschild-cohomology.md)
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Theorem26 and Corollary27, pp.208–209.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Theorem 26 and Corollary 27, pp.208–209.

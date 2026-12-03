@@ -16,4 +16,4 @@ Cech cocycle is a coboundary. H³(S³;Z) is torsion-free.
 
 ## Sources
 
-- Michael Atiyah and Graeme Segal, Twisted K-theory, Ukr. Mat. Visn.1(3) (2004), 287–330 (English translation: Ukrainian Mathematical Bulletin1 (2004), 435–462) — [checked edition](https://arxiv.org/abs/math/0407054), Proposition2.1(iv), pp.7–8 and its determinant proof.
+- Michael Atiyah and Graeme Segal, Twisted K-theory, Ukr. Mat. Visn.1(3) (2004), 287–330 (English translation: Ukrainian Mathematical Bulletin 1 (2004), 435–462) — [checked edition](https://arxiv.org/abs/math/0407054), Proposition 2.1(iv), pp.7–8 and its determinant proof.

@@ -16,5 +16,5 @@ with the inverse tail shift; apply the published loop-inversion stability criter
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton, 2009 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary3.3.3.2 and pointwise limits.
-- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge,2022 — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Theorem4.4.12(v).
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton, 2009 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary 3.3.3.2 and pointwise limits.
+- Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge, 2022 — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Theorem 4.4.12(v).

@@ -15,7 +15,7 @@ strengthening called 1-exactness.
 
 - [Operator-system quotients](../kernels-and-envelopes/operator-system-quotient.md)
 - [Minimal operator-system tensor product](minimal-tensor-product.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

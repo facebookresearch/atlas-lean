@@ -22,4 +22,4 @@ additivity equivalence.
 
 ## Sources
 
-- Clark Barwick, From operator categories to higher operads, Geometry & Topology 22 (2018), DOI 10.2140/gt.2018.22.1893; author arXiv1302.5756v3 — [checked edition](https://arxiv.org/pdf/1302.5756v3), Theorem 8.12, Corollary 8.12.1, §9.3 and Proposition 11.4.
+- Clark Barwick, From operator categories to higher operads, Geometry & Topology 22 (2018), DOI 10.2140/gt.2018.22.1893; author arXiv 1302.5756v3 — [checked edition](https://arxiv.org/pdf/1302.5756v3), Theorem 8.12, Corollary 8.12.1, §9.3 and Proposition 11.4.

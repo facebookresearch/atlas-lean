@@ -20,5 +20,5 @@ coefficients and the permitted Moore action.
 
 ## Sources
 
-- N. Addington and E. Elmanto, The Lichtenbaum–Quillen dimension of complex varieties, Journal of the European Mathematical Society, DOI 10.4171/JEMS/1837; arXiv:2312.06930v5 — [checked edition](https://arxiv.org/abs/2312.06930v5), §1.4,Step1 filtered multiplication and the S/2m action.
-- D.-C. Cisinski and F. Déglise, Triangulated Categories of Mixed Motives, Springer Monographs in Mathematics,2019; arXiv:0912.2110 — [checked edition](https://arxiv.org/abs/0912.2110), §13.4 multiplicativity of the slice filtration.
+- N. Addington and E. Elmanto, The Lichtenbaum–Quillen dimension of complex varieties, Journal of the European Mathematical Society, DOI 10.4171/JEMS/1837; arXiv:2312.06930v5 — [checked edition](https://arxiv.org/abs/2312.06930v5), §1.4, Step 1 filtered multiplication and the S/2m action.
+- D.-C. Cisinski and F. Déglise, Triangulated Categories of Mixed Motives, Springer Monographs in Mathematics, 2019; arXiv:0912.2110 — [checked edition](https://arxiv.org/abs/0912.2110), §13.4 multiplicativity of the slice filtration.

@@ -2,7 +2,7 @@
 
 The proper field transfer is linear over base-field motivic
 classes:$N^{mot}(res(y)x)=yN^{mot}(x)$. It composes along field towers,is multiplication
-by[E:F] in weight0,and is the usual field norm under H^(1,1)=units.
+by[E:F] in weight 0,and is the usual field norm under H^(1,1)=units.
 
 ## Proof sketch
 
@@ -17,4 +17,4 @@ with inseparable degree.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lemma5.3(1)–(5) and proof.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lemma 5.3(1)–(5) and proof.

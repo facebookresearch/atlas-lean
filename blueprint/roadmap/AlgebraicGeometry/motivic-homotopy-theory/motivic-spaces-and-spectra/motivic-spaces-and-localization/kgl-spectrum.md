@@ -26,4 +26,4 @@ object.
 
 ## Sources
 
-- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie,” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), §2.16, Remark 2.17 and Proposition 2.18.
+- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie, ” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), §2.16, Remark 2.17 and Proposition 2.18.

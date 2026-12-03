@@ -17,4 +17,4 @@ the definition.
 ## Sources
 
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition 1.13.
-- Haesemeyer–Weibel, “Norm Varieties and the Chain Lemma (After Markus Rost),” Algebraic Topology, Abel Symposia 4 (2009), 95–130 — [checked edition](https://doi.org/10.1007/978-3-642-01200-6_6), Introduction, norm-variety definition.
+- Haesemeyer–Weibel, “Norm Varieties and the Chain Lemma (After Markus Rost), ” Algebraic Topology, Abel Symposia 4 (2009), 95–130 — [checked edition](https://doi.org/10.1007/978-3-642-01200-6_6), Introduction, norm-variety definition.

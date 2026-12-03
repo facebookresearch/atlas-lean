@@ -12,4 +12,4 @@ Hom. A simplicial category is a computad when its initial functor has this form.
 
 ## Sources
 
-- Emily Riehl and Dominic Verity, Homotopy coherent adjunctions and the formal theory of monads, Advances in Mathematics 286 (2016), 802–888, DOI 10.1016/j.aim.2015.09.011 — [checked edition](https://emilyriehl.github.io/files/adjunctions.pdf), Examples2.1.3 and Definition2.1.4.
+- Emily Riehl and Dominic Verity, Homotopy coherent adjunctions and the formal theory of monads, Advances in Mathematics 286 (2016), 802–888, DOI 10.1016/j.aim.2015.09.011 — [checked edition](https://emilyriehl.github.io/files/adjunctions.pdf), Examples 2.1.3 and Definition 2.1.4.

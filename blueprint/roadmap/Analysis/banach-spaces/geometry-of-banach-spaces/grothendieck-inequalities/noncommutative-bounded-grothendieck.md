@@ -13,7 +13,7 @@ bounded forms.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../operator-algebras/cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [States on complex C*-algebras](../../../operator-algebras/gns-construction/cstar-state.md)
 
 ## Expansion

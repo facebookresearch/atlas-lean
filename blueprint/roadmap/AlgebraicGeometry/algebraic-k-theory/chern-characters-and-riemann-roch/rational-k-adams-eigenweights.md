@@ -20,4 +20,4 @@ eigenvalues; commuting operations identify the same weight spaces.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Theorem5.11,preceding finite-gamma bound5.10.1 and product§5.9.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Theorem 5.11, preceding finite-gamma bound 5.10.1 and product §5.9.

@@ -18,4 +18,4 @@ identity Sφ(e,…,e)=(m+1)φ(e,…,e) gives periodic compatibility.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 Lemma1 and Proposition2(a)–(b), pp.229–230.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 Lemma 1 and Proposition 2(a)–(b), pp.229–230.

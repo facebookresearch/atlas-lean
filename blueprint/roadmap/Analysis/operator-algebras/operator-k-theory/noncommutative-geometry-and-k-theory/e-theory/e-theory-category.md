@@ -22,4 +22,4 @@ and block rotations give commutativity.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem25.3.1 and proof; Proposition25.4.3; Definition25.4.4 and following category construction.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 25.3.1 and proof; Proposition 25.4.3; Definition 25.4.4 and following category construction.

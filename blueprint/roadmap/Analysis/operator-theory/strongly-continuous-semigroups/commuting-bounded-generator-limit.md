@@ -19,4 +19,4 @@ extension on D.
 
 ## Sources
 
-- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics2(1952),343–369, DOI10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), Theorem4.2 and its full commuting-generator proof, printed pp.361–362.
+- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics 2 (1952), 343–369, DOI 10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), Theorem 4.2 and its full commuting-generator proof, printed pp.361–362.

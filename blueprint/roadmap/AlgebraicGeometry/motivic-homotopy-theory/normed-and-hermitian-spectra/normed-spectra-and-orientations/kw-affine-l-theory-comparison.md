@@ -26,5 +26,5 @@ the homotopy groups of the source stabilization formula for L.
 
 ## Sources
 
-- Calmès et al., “Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity,” Acta Mathematica 235 (2025) — [checked edition](https://doi.org/10.4310/acta.2025.n235.n2.a1), Theorem 4.4.11 and Remark 4.4.12, displayed colimit formula.
-- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 3.4 and equation (18).
+- Calmès et al., “Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, ” Acta Mathematica 235 (2025) — [checked edition](https://doi.org/10.4310/acta.2025.n235.n2.a1), Theorem 4.4.11 and Remark 4.4.12, displayed colimit formula.
+- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 3.4 and equation (18).

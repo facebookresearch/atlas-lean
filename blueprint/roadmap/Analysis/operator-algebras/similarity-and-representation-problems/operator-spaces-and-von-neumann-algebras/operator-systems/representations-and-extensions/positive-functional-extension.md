@@ -20,4 +20,4 @@ values and unit value.
 
 ## Sources
 
-- Vern I. Paulsen and Mark Tomforde, Vector spaces with an order unit, Indiana University Mathematics Journal58(2009),1319–1360, DOI10.1512/iumj.2009.58.3518; arXiv:0712.2613v4 — [checked edition](https://arxiv.org/pdf/0712.2613v4), Corollary2.15 and full Theorem2.14 proof, author pp.7–8; Proposition3.10 complexification, p.19.
+- Vern I. Paulsen and Mark Tomforde, Vector spaces with an order unit, Indiana University Mathematics Journal 58 (2009), 1319–1360, DOI 10.1512/iumj.2009.58.3518; arXiv:0712.2613v4 — [checked edition](https://arxiv.org/pdf/0712.2613v4), Corollary 2.15 and full Theorem 2.14 proof, author pp.7–8; Proposition 3.10 complexification, p.19.

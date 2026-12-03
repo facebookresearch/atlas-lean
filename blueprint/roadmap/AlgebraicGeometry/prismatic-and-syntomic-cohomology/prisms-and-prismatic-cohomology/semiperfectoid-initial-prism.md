@@ -8,8 +8,8 @@ bounded assertion is not made for arbitrary semiperfectoid quotients.
 
 ## Proof sketch
 
-The general initial-prism construction is Proposition7.2 and may be unbounded. For the
-quasiregular input, Theorem1.14(1) makes Delta_S/I p-completely flat over S; bounded
+The general initial-prism construction is Proposition 7.2 and may be unbounded. For the
+quasiregular input, Theorem 1.14(1) makes Delta_S/I p-completely flat over S; bounded
 p-torsion and p-completeness then supply the bounded-prism condition.
 
 ## Depends on
@@ -20,4 +20,4 @@ p-torsion and p-completeness then supply the bounded-prism condition.
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [checked edition](https://arxiv.org/abs/1905.08229), Proposition7.2 (initial object in all prisms; not bounded in general); Theorem1.14(1), quasiregular bounded case.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [checked edition](https://arxiv.org/abs/1905.08229), Proposition 7.2 (initial object in all prisms; not bounded in general); Theorem 1.14(1), quasiregular bounded case.
