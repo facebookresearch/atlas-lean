@@ -20,10 +20,11 @@ or quaternionic (with a nondegenerate invariant skew-symmetric bilinear form). T
 Frobenius–Schur indicator is respectively `0`, `1`, or `-1`. This classification does not
 require the group to be finite.
 
-We encode a nondegenerate invariant form by its bijective adjoint `e : ρ.Equiv ρ.dual`,
-with form value `e x y` at `(x, y)`. The adjoint intertwines exactly when the form is
-invariant under the action on both arguments. Conversely, the bijective adjoint of
-such a form gives an equivalence via `Representation.IntertwiningMap.ofBijective`.
+We encode a perfect invariant pairing by its bijective adjoint `e : ρ.Equiv ρ.dual`,
+with form value `e x y` at `(x, y)`. In finite dimension, perfectness is equivalent to
+nondegeneracy. The adjoint intertwines exactly when the form is invariant under the action on
+both arguments. Conversely, the bijective adjoint of such a form gives an equivalence via
+`Representation.IntertwiningMap.ofBijective`.
 
 ## References
 
@@ -35,40 +36,43 @@ public section
 
 namespace Representation
 
-variable {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
-variable (ρ : Representation ℂ G V)
+section InvariantForms
+
+variable {k G V : Type*} [CommSemiring k] [Group G] [AddCommMonoid V] [Module k V]
+variable (ρ : Representation k G V)
 
 /-- A bilinear form intertwines the action and its contragredient precisely when it is invariant
 under the action on both arguments. -/
-theorem isIntertwiningMap_dual_iff_invariant (B : LinearMap.BilinForm ℂ V) :
+theorem isIntertwiningMap_dual_iff_invariant (B : LinearMap.BilinForm k V) :
     IsIntertwiningMap ρ ρ.dual B ↔ ∀ g x y, B (ρ g x) (ρ g y) = B x y := by
-  have undo (g : G) (y : V) : ρ g⁻¹ (ρ g y) = y := by
-    calc
-      ρ g⁻¹ (ρ g y) = ρ (g⁻¹ * g) y := by
-        rw [map_mul, Module.End.mul_eq_comp, LinearMap.comp_apply]
-      _ = y := by simp only [inv_mul_cancel, map_one, Module.End.one_eq_id, LinearMap.id_apply]
   constructor
   · intro h g x y
-    have hxy := congrArg (fun l : Module.Dual ℂ V => l (ρ g y)) (h.isIntertwining g x)
+    have hxy := congrArg (fun l : Module.Dual k V => l (ρ g y)) (h.isIntertwining g x)
     change B (ρ g x) (ρ g y) = B x (ρ g⁻¹ (ρ g y)) at hxy
-    simpa only [undo] using hxy
+    simpa only [ρ.inv_self_apply] using hxy
   · intro h
     refine ⟨fun g x => LinearMap.ext fun y => ?_⟩
     change B (ρ g x) y = B x (ρ g⁻¹ y)
-    have hy : ρ g (ρ g⁻¹ y) = y := by simpa only [inv_inv] using undo g⁻¹ y
-    simpa only [hy] using h g x (ρ g⁻¹ y)
+    simpa only [ρ.self_inv_apply] using h g x (ρ g⁻¹ y)
+
+end InvariantForms
+
+variable {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
+variable (ρ : Representation ℂ G V)
 
 /-- A representation is of complex type if it is not isomorphic to its dual representation. -/
 @[expose]
 def IsComplexType : Prop := ¬ Nonempty (Equiv ρ ρ.dual)
 
-/-- A representation is of real type if it admits a nondegenerate invariant symmetric bilinear
-form. The equivalence `e` is the adjoint of the form `(x, y) ↦ e x y`. -/
+/-- A representation is of real type if it admits an invariant symmetric bilinear form whose
+adjoint is bijective. In finite dimension this is equivalent to nondegeneracy. The equivalence
+`e` is the adjoint of the form `(x, y) ↦ e x y`. -/
 @[expose]
 def IsRealType : Prop := ∃ e : Equiv ρ ρ.dual, ∀ x y : V, e x y = e y x
 
-/-- A representation is of quaternionic type if it admits a nondegenerate invariant skew-symmetric
-bilinear form. The equivalence `e` is the adjoint of the form `(x, y) ↦ e x y`. -/
+/-- A representation is of quaternionic type if it admits an invariant skew-symmetric bilinear
+form whose adjoint is bijective. In finite dimension this is equivalent to nondegeneracy. The
+adjoint `e` evaluates to the form `(x, y) ↦ e x y`. -/
 @[expose]
 def IsQuaternionicType : Prop := ∃ e : Equiv ρ ρ.dual, ∀ x y : V, e x y = -(e y x)
 
