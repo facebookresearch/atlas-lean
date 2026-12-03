@@ -12,9 +12,8 @@ import CSLibExt.Algorithms.Lean.Geometry.MinkowskiConvexPolygons
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 
-/-! # Oriented polygon boundaries, angular merges and Minkowski maximizers -/
+/-! # Oriented polygon boundaries and angular merges -/
 
 open scoped Pointwise
 open Cslib.Algorithms.Lean.Geometry Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons
@@ -84,17 +83,6 @@ example : coordinates inputA inputB 2 = 3 ∧ coordinates inputA inputB 3 = 4 �
     coordinates inputA inputB 4 = 5 ∧ coordinates inputA inputB 5 = 6 := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-private def lineAtOne : Set (ℝ × ℝ) := {p | p.1 = 1}
-private noncomputable def horizontal : (ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ ℝ
-
-private theorem tied (y : ℝ) : (1, y) ∈ horizontal.toExposed lineAtOne := by
-  refine ⟨rfl, ?_⟩
-  intro p hp
-  change p.1 = 1 at hp
-  change p.1 ≤ 1
-  exact hp.le
-
--- A whole line ties in this direction, not just one selected maximizing point.
-example (y z : ℝ) : (1, y) + (1, z) ∈ horizontal.toExposed (lineAtOne + lineAtOne) := by
-  rw [toExposed_add]
-  exact Set.mem_add.mpr ⟨(1, y), tied y, (1, z), tied z, rfl⟩
+-- The relation is defined at zero as well, even though polygon edges are nonzero.
+example : ¬ upper (0 : ℚ × ℚ) ∧ Earlier east 0 ∧ ¬ Earlier (0 : ℚ × ℚ) west := by
+  norm_num [Earlier, upper, cross, east, west]

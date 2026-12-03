@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Geometry.ConvexTangents
-public import Mathlib.Analysis.Convex.Exposed
+public import MathlibExt.Analysis.Convex.ExposedAdd
 public import Mathlib.Data.List.Rotate
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.Topology.Instances.Real.Lemmas
@@ -17,8 +17,8 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 /-!
 # Minkowski sums of convex polygons
 
-An extreme point in a *fixed direction* here means a maximizer of that linear functional,
-not necessarily a vertex. In particular, a supporting edge can consist entirely of maximizers.
+A supporting edge can consist entirely of maximizers of a fixed linear functional, not just
+its two vertices. The identity for these maximizing sets is `ContinuousLinearMap.toExposed_add`.
 The boundary of the sum is specified by merging the directed edge vectors of the two polygons
 in angular order, adding the two vectors when they point along the same ray.
 
@@ -33,34 +33,7 @@ in angular order, adding the two vectors when they point along the same ray.
 
 set_option autoImplicit false
 
-open scoped Pointwise
-
 namespace Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons
-
-/-- The maximizers of a fixed linear functional on the Minkowski sum are exactly the pairwise
-sums of its maximizers on the two sets. No existence of a maximizer is assumed. -/
-theorem toExposed_add {E : Type*} [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
-    (f : E →L[ℝ] ℝ) (s t : Set E) : f.toExposed (s + t) = f.toExposed s + f.toExposed t := by
-  ext z
-  constructor
-  · intro hz
-    change z ∈ s + t ∧ ∀ w ∈ s + t, f w ≤ f z at hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_add.mp hz.1
-    refine Set.mem_add.mpr ⟨a, ⟨ha, ?_⟩, b, ⟨hb, ?_⟩, rfl⟩
-    · intro c hc
-      have h := hz.2 (c + b) (Set.mem_add.mpr ⟨c, hc, b, hb, rfl⟩)
-      exact le_of_add_le_add_right (by simpa only [map_add] using h)
-    · intro d hd
-      have h := hz.2 (a + d) (Set.mem_add.mpr ⟨a, ha, d, hd, rfl⟩)
-      exact le_of_add_le_add_left (by simpa only [map_add] using h)
-  · rintro hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_add.mp hz
-    change a ∈ s ∧ ∀ c ∈ s, f c ≤ f a at ha
-    change b ∈ t ∧ ∀ d ∈ t, f d ≤ f b at hb
-    refine ⟨Set.mem_add.mpr ⟨a, ha.1, b, hb.1, rfl⟩, ?_⟩
-    intro w hw
-    obtain ⟨c, hc, d, hd, rfl⟩ := Set.mem_add.mp hw
-    simpa only [map_add] using add_le_add (ha.2 c hc) (hb.2 d hd)
 
 variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] {n : ℕ}
 
@@ -69,7 +42,7 @@ One negative `direction` suffices to choose the counterclockwise alternative in 
 def Counterclockwise (p : TangentPolygon 𝕜 n) : Prop :=
   p.IsCyclicConvex ∧ ∃ i j : Fin n, direction p[i] p[finRotate n i] p[j] < 0
 
-/-- The closed polygon as a point set, including its boundary and its interior. -/
+/-- The convex hull of the vertices. For a convex polygon, this is the closed region it bounds. -/
 def carrier (p : TangentPolygon ℝ n) : Set (ℝ × ℝ) :=
   convexHull ℝ (Set.range fun i : Fin n ↦ p[i])
 
@@ -78,11 +51,12 @@ def edgeVectors (p : TangentPolygon 𝕜 n) : List (𝕜 × 𝕜) :=
   List.ofFn fun i : Fin n ↦ p[finRotate n i] - p[i]
 
 /-- The half of the circle that starts at the positive horizontal ray and excludes the negative
-horizontal ray. This predicate is only used to order nonzero edge vectors. -/
+horizontal ray. This predicate is false at the zero vector. -/
 def upper (v : 𝕜 × 𝕜) : Prop := 0 < v.2 ∨ v.2 = 0 ∧ 0 < v.1
 
 /-- Strict polar angle order on nonzero vectors, starting at the positive horizontal ray.
-Within each half of the circle the sign of the determinant compares the two angles. -/
+Within each half of the circle the sign of the determinant compares the two angles.
+At zero, `Earlier a 0` holds exactly when `upper a`, and `Earlier 0 b` is false. -/
 def Earlier (a b : 𝕜 × 𝕜) : Prop :=
   (upper a ∧ ¬ upper b) ∨ ((upper a ↔ upper b) ∧ 0 < cross a b)
 
@@ -90,8 +64,9 @@ def Earlier (a b : 𝕜 × 𝕜) : Prop :=
 def CoDirected (a b : 𝕜 × 𝕜) : Prop :=
   a ≠ 0 ∧ ∃ r : 𝕜, 0 < r ∧ b = r • a
 
-/-- A merge of angularly sorted, nonzero edges: take the earlier head, or add and consume both
-heads when their directed angles agree. When one input ends, copy the other input. -/
+/-- Merge two edge lists by comparing just their heads: take the earlier one, or add and consume
+both when they are co-directed. When one input ends, copy the other. The relation does not itself
+check that the whole inputs are sorted or nonzero. -/
 inductive Merges : List (𝕜 × 𝕜) → List (𝕜 × 𝕜) → List (𝕜 × 𝕜) → Prop
   | leftDone (bs : List (𝕜 × 𝕜)) : Merges [] bs bs
   | rightDone (as : List (𝕜 × 𝕜)) : Merges as [] as
