@@ -15,7 +15,7 @@ Take a faithful nondegenerate integrated representation pi×U of the full crosse
 ## Proof depends on
 
 - [Fell absorption of a covariant representation](../covariant-fell-absorption.md)
-- [Extension of a nondegenerate map to multipliers](../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
+- [Extension of a nondegenerate map to multipliers](../../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
 
 ## Sources
 

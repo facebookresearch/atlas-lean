@@ -1,8 +1,8 @@
 # Equality in quantum relative-entropy data processing
 
-Letρ,σ be finite-dimensional complex density matrices withsuppρ⊆suppσ, and letΦ beCPTP.
-ThenD(ρ||σ)=D(Φρ||Φσ) iffR_{σ,Φ}(Φρ)=ρ. Equivalently, aCPTP map simultaneously recoversρ
-andσ from theirΦ-images. The support inclusion makes the relative entropies finite.
+Let ρ,σ be finite-dimensional complex density matrices withsuppρ⊆suppσ, and let Φ be CPTP.
+ThenD(ρ||σ)=D(Φρ||Φσ) iffR_{σ,Φ}(Φρ)=ρ. Equivalently, a CPTP map simultaneously recoversρ
+and σ from theirΦ-images. The support inclusion makes the relative entropies finite.
 
 ## Proof sketch
 
@@ -22,4 +22,4 @@ itsCPTP extension only outside the relevant support.
 
 ## Sources
 
-- Patrick Hayden, Richard Jozsa, Dénes Petz and Andreas Winter, Structure of states which satisfy strong subadditivity of quantum entropy with equality, Communications in Mathematical Physics246 (2004), 359–374 — [checked edition](https://arxiv.org/abs/quant-ph/0304007), Theorem3 and equation8, pp.3–4.
+- Patrick Hayden, Richard Jozsa, Dénes Petz and Andreas Winter, Structure of states which satisfy strong subadditivity of quantum entropy with equality, Communications in Mathematical Physics 246 (2004), 359–374 — [checked edition](https://arxiv.org/abs/quant-ph/0304007), Theorem 3 and equation 8, pp.3–4.

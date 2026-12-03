@@ -4,7 +4,7 @@ For an infinity-category D, choose an auxiliary ambient universe V in which D an
 
 ## Proof sketch
 
-Write i(d)=Map_D(d,−) as an object of the opposite functor category. Yoneda gives full faithfulness. Pointwise U-small limits of Spc_V-valued functors give U-small colimits in the opposite category. A cone is a colimit there iff Map_D(d,−) is the pointwise limit of the represented diagram, which is exactly the mapping-space definition of that cone being a colimit in D. Hence i preserves and reflects every existing U-small colimit, without requiring D to admit V-colimits.
+Write i(d)=Map_D(d,−) as an object of the opposite functor category. Yoneda gives full faithfulness. Pointwise U-small limits of Spc_V-valued functors give U-small colimits in the opposite category. A cone is a colimit there iff Map_D(d,−) is the pointwise limit of the represented diagram, which is exactly the mapping-space definition of that cone being a colimit in D. Hence i preserves and reflects every U-small colimit that exists in D, without requiring D to admit V-colimits.
 
 ## Depends on
 

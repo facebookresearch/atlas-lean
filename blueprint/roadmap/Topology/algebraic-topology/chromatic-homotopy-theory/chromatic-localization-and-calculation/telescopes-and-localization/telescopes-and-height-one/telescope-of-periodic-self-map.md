@@ -15,4 +15,4 @@ nilpotent self-maps; only the specified exact-type data defines a T(n) represent
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Appendix A, DefinitionA.2.12; equation(7.2.8) and the height-zero convention following Conjecture7.5.5.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Appendix A, Definition A.2.12; equation (7.2.8) and the height-zero convention following Conjecture 7.5.5.

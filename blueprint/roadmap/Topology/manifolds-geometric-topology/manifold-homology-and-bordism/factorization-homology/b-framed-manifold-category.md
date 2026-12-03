@@ -13,4 +13,4 @@ to arbitrary noncompact manifolds requires continuity for sequential unions.
 
 ## Sources
 
-- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Definitions 2.1 and 2.7, including footnote3 on the finite-good-cover convention.
+- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv 028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Definitions 2.1 and 2.7, including footnote 3 on the finite-good-cover convention.

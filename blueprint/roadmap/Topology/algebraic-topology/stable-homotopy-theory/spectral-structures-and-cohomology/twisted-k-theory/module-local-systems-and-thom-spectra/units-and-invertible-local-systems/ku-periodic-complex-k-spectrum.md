@@ -18,5 +18,5 @@ K-theory spectrum. EKMM constructs this localization as a commutativeku-algebra.
 
 ## Sources
 
-- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), VIII§4, Theorem4.3 and preceding periodicity identification.
-- Allen Hatcher, Vector Bundles and K-Theory, version2.2,2017 — [checked edition](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), §§2.1–2.2, Bott periodicity.
+- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), VIII §4, Theorem 4.3 and preceding periodicity identification.
+- Allen Hatcher, Vector Bundles and K-Theory, version 2.2, 2017 — [checked edition](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), §§2.1–2.2, Bott periodicity.

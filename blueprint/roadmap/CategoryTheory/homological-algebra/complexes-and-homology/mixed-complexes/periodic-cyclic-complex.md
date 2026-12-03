@@ -17,4 +17,4 @@ retained.
 
 ## Sources
 
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 periodic homotopy-limit construction, equation2.1.1, p.5.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 periodic homotopy-limit construction, equation 2.1.1, p.5.

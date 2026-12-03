@@ -19,5 +19,5 @@ Dedekind-zeta functional equation with the explicitly displayed gamma/pi normali
 
 ## Sources
 
-- A. Borel, Cohomologie de SL_n et valeurs de fonctions zeta aux points entiers, Annali della Scuola Normale Superiore di Pisa, Classe di Scienze (4)4 (1977),613–636 — [checked edition](https://www.numdam.org/item/ASNSP_1977_4_4_4_613_0/), Theorem6.2 and§6.4 printed633,equations(2),(4),(5),visually checked.
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV RegulatorMaps1.18.1.
+- A. Borel, Cohomologie de SL_n et valeurs de fonctions zeta aux points entiers, Annali della Scuola Normale Superiore di Pisa, Classe di Scienze (4)4 (1977), 613–636 — [checked edition](https://www.numdam.org/item/ASNSP_1977_4_4_4_613_0/), Theorem 6.2 and §6.4 printed 633, equations(2), (4), (5), visually checked.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV RegulatorMaps 1.18.1.

@@ -22,4 +22,4 @@ primary cyclic summands.
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem2.11 proof, pp.366–367; the P(n)-comodule filtration is stated in Nilpotence AppendixB.7, pp.183–184.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), Theorem 2.11 proof, pp. 366–367; the P(n)-comodule filtration is stated in Nilpotence Appendix B.7, pp. 183–184.

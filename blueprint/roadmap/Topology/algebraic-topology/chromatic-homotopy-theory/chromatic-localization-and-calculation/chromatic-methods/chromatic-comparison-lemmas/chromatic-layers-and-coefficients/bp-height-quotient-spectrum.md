@@ -12,4 +12,4 @@ Define B(n)=v_n^−1P(n), where v_0=p, by its multiplication telescope.
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), §7.3, pp.79–80; TheoremB.7.1; HS §1.2, pp.10–11.
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), §7.3, pp. 79–80; Theorem B.7.1; HS §1.2, pp. 10–11.

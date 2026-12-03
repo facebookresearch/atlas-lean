@@ -1,14 +1,30 @@
 # Real vector bundles over a space with involution
 
-For a compact Hausdorff space X with involution tau, a Real vector bundle is a complex
-vector bundle E→X with a fiberwise conjugate-linear involution covering tau and squaring
-to the identity. Morphisms are complex bundle maps commuting with these involutions.
+Let $X$ be a compact Hausdorff space with a continuous involution
+$\tau:X\to X$. A Real vector bundle is a finite complex vector bundle $p:E\to X$,
+whose rank may vary locally, with a continuous involution $J:E\to E$ satisfying
+$p\circ J=\tau\circ p$ and whose map $E_x\to E_{\tau(x)}$ is conjugate-linear.
+Morphisms over $X$ are continuous complex-linear bundle maps commuting with the
+involutions.
 
 ## Construction
 
-Definition in the real category, distinct from a complex-linear Z2-equivariant bundle.
+The total-space and base involutions are part of the bundle data; their squares are identities.
 
 ## Depends on
+
+- [Topological spaces](../../../../Topology/topological-spaces/topological-space.md)
+- [Compact spaces](../../../../Topology/topological-spaces/compact-space.md)
+- [Continuous maps](../../../../Topology/topological-spaces/continuous-map.md)
+- [Modules and vector spaces](../../../../Algebra/modules/module.md)
+
+## Expansion
+
+Supply the finite complex vector-bundle constructor with locally
+varying ranks, its local trivializations, and the compatible continuous base and
+total-space involutions. Fixed-model vector bundles give the construction on
+individual rank strata; a general Real bundle requires the locally varying
+construction and its conjugate-linear transition compatibility.
 
 ## Sources
 

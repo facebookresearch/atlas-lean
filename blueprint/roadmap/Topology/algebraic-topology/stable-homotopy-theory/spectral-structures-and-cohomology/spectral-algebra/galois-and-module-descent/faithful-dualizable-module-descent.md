@@ -18,4 +18,4 @@ to the finite tensor-ideal descent criterion.
 
 ## Sources
 
-- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Theorem3.38, Lemma3.39; §2, compact unit ofMod_A.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Theorem 3.38, Lemma 3.39; §2, compact unit of Mod_A.

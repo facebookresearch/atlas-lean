@@ -20,4 +20,4 @@ forms.
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Assumption4.15,Definitions4.17–4.18,Definition4.32.
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Assumption 4.15, Definitions 4.17–4.18, Definition 4.32.

@@ -23,4 +23,4 @@ formulation.
 
 ## Sources
 
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem3.4 anditsproof, withProposition2.4.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem 3.4 anditsproof, with Proposition 2.4.

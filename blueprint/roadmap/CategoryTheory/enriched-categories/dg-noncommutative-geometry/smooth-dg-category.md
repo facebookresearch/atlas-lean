@@ -18,5 +18,5 @@ property of the specified diagonal module, not a chosen Calabi–Yau nondegenera
 
 ## Sources
 
-- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica155 (2019), 372–412 — [checked edition](https://doi.org/10.1112/S0010437X19007024), Examples2.8 and2.10, proper andsmoothdgcategory conventions.
-- Bernhard Keller, On differential graded categories, Proceedings of the International Congress of Mathematicians, Madrid2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §4.7, perfect diagonal andderivedMorita invariance ofsmoothness.
+- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica 155 (2019), 372–412 — [checked edition](https://doi.org/10.1112/S0010437X19007024), Examples 2.8 and 2.10, proper andsmoothdgcategory conventions.
+- Bernhard Keller, On differential graded categories, Proceedings of the International Congress of Mathematicians, Madrid 2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §4.7, perfect diagonal andderivedMorita invariance ofsmoothness.

@@ -14,7 +14,7 @@ Use the iterated bidual extension and spectral cuts e_t,f_s for a,b. The two ava
 
 - [The imaginary part of a normalized form on projections](normalized-projection-imaginary-bound.md)
 - [Norm-preserving iterated bidual extension of a bilinear form](../four-state-interpolation/iterated-bidual-bilinear-extension.md)
-- [The bounded measurable spectral star representation](../../../../../operator-theory/spectral-theory/bounded-borel-functional-calculus.md)
+- [The bounded measurable spectral star representation](../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/bounded-borel-functional-calculus.md)
 
 ## Sources
 

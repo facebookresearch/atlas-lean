@@ -2,12 +2,12 @@
 
 For a finite-index inclusionN⊂M of complex typeII₁ factors, let e_N be the orthogonal
 projectionL²(M)→L²(N) and setM₁=(M∪{e_N})″⊂B(L²(M)). The canonical conjugation
-isJ(x)=x*. Iteration defines the Jones towerN⊂M⊂M₁⊂M₂⊂⋯.
+is J(x)=x*. Iteration defines the Jones towerN⊂M⊂M₁⊂M₂⊂⋯.
 
 ## Construction
 
-The source identifiesM₁ withJN′J. The projection is the trace-preserving conditional
-expectation on the dense copy ofM.
+The source identifiesM₁ with JN′J. The projection is the trace-preserving conditional
+expectation on the dense copy of M.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ expectation on the dense copy ofM.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§10, equations5.17–5.23, pp.519–520.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§10, equations 5.17–5.23, pp.519–520.

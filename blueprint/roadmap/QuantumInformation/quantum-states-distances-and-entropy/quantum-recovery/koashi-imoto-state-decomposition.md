@@ -1,8 +1,8 @@
 # Invariant-state tensor-block decomposition
 
-Letρ₁,…,ρ_K be states on a finite-dimensional complexH whose joint support isH. There is
+Let ρ₁,…,ρ_K be states on a finite-dimensional complex H whose joint support is H. There is
 a decomposition H=⊕_jJ_j⊗K_j with $ρ_k=⊕_j q_{j|k}ρ_{j|k}⊗ω_j$, where ω_j is independent ofk,
-such that everyCPTP mapT fixing allρ_k restricts on B(J_j⊗K_j) as $id_{J_j}⊗T_j$
+such that every CPTP mapT fixing allρ_k restricts on B(J_j⊗K_j) as $id_{J_j}⊗T_j$
 with T_j(ω_j)=ω_j. An arbitrary unitary extension off an initialized environment support
 need not have global block form.
 
@@ -19,4 +19,4 @@ form using ergodic projections.
 
 ## Sources
 
-- Patrick Hayden, Richard Jozsa, Dénes Petz and Andreas Winter, Structure of states which satisfy strong subadditivity of quantum entropy with equality, Communications in Mathematical Physics246 (2004), 359–374 — [checked edition](https://arxiv.org/abs/quant-ph/0304007), Appendix, joint-support reduction beforeTheorem10; state decompositionTheorem10(1); channel formulationProposition11(2′), pp.7–8.
+- Patrick Hayden, Richard Jozsa, Dénes Petz and Andreas Winter, Structure of states which satisfy strong subadditivity of quantum entropy with equality, Communications in Mathematical Physics 246 (2004), 359–374 — [checked edition](https://arxiv.org/abs/quant-ph/0304007), Appendix, joint-support reduction beforeTheorem 10; state decompositionTheorem 10(1); channel formulationProposition 11(2′), pp.7–8.

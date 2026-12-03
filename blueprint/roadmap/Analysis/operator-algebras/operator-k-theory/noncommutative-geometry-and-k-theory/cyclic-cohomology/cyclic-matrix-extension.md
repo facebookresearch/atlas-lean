@@ -13,4 +13,4 @@ This is the source’s φ#Tr construction and preserves the cyclic-cocycle condi
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Proposition8 proof, p.195; III §3, p.229.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §1 Proposition 8 proof, p.195; III §3, p.229.

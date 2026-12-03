@@ -12,4 +12,4 @@ source hemisphere θ-structure extends over S^{2n}.
 
 ## Sources
 
-- Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), Definitions1.6–1.7 and Addendum1.9.
+- Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), Definitions 1.6–1.7 and Addendum 1.9.

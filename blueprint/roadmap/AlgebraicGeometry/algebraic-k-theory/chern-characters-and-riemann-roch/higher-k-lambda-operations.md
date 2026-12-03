@@ -22,4 +22,4 @@ representation classes, and factor through plus.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Example5.1,Definitions5.2,5.4,Example5.3.1 and formula(5.3.2).
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Example 5.1, Definitions 5.2, 5.4, Example 5.3.1 and formula (5.3.2).

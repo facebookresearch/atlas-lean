@@ -22,3 +22,9 @@ those triangles impose the two inverse equations in hC.
 
 - Emily Riehl and Dominic Verity, Elements of Infinity-Category Theory, Cambridge University Press (2022) — [checked edition](https://emilyriehl.github.io/files/elements.pdf), Lemma 1.1.12 and Definition 1.1.13.
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 1.2.3.9 and §1.2.4.
+
+## Expansion
+
+Supply the quasi-category edge-homotopy relation, its composition/category construction and its identification with the path/triangle homotopy category: HTT Propositions 1.2.3.5, 1.2.3.7, 1.2.3.8 and 1.2.3.9. These results justify choosing a single-edge representative for an inverse and converting its two inverse equations to the displayed triangles.
+
+The general simplicial-set homotopy-category constructor supplies path/triangle relations; it does not itself establish the quasi-category edge-class comparison. Retain the equivalence-edge predicate and both inverse-triangle witnesses.

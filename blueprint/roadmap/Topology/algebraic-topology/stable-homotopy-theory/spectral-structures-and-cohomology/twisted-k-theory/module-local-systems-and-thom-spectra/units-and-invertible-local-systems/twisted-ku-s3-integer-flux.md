@@ -16,4 +16,4 @@ the AHSS d₃ coefficient.
 
 ## Sources
 
-- Michael Atiyah and Graeme Segal, Twisted K-theory and cohomology, in Inspired by S. S. Chern, Nankai Tracts in Mathematics 11, World Scientific, 2006, 5–43 — [checked edition](https://arxiv.org/abs/math/0510674), §4 independent S³ boundary-map calculation; Proposition2.1; integer-n matrix calculation is the indicated K-theoretic gluing deduction.
+- Michael Atiyah and Graeme Segal, Twisted K-theory and cohomology, in Inspired by S. S. Chern, Nankai Tracts in Mathematics 11, World Scientific, 2006, 5–43 — [checked edition](https://arxiv.org/abs/math/0510674), §4 independent S³ boundary-map calculation; Proposition 2.1; integer-n matrix calculation is the indicated K-theoretic gluing deduction.

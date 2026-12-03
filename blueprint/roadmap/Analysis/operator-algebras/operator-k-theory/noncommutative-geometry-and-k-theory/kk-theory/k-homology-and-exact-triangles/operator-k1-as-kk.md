@@ -24,4 +24,4 @@ is required in degree one.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition17.5.6 and following qualification, p.154; Corollary18.10.3, p.184.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 17.5.6 and following qualification, p.154; Corollary 18.10.3, p.184.

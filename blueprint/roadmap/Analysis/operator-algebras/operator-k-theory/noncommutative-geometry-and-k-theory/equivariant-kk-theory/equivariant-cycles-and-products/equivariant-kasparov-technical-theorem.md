@@ -1,16 +1,16 @@
 # The equivariant Kasparov technical theorem
 
-LetG be second-countable locally compact andJ a sigma-unital gradedG-C*-algebra.
-LetA₁,A₂⊂M(J) be sigma-unital gradedC*-subalgebras andΔ a separable graded subspace, all
-consisting ofG-continuous elements. AssumeA₁A₂⊂J andΔ graded-derivesA₁. There
-areG-continuous even positive contractionsM,N withM+N=1,MA₁⊂J,NA₂⊂J,[M,Δ]⊂J, andg·M−M∈J
-for everyg. IfG is compact,M,N may be chosenG-invariant.
+Let G be second-countable locally compact and J a sigma-unital graded G-C*-algebra.
+Let A₁,A₂⊂M(J) be sigma-unital graded C*-subalgebras and Δ a separable graded subspace, all
+consisting of G-continuous elements. AssumeA₁A₂⊂J and Δ graded-derivesA₁. There
+are G-continuous even positive contractionsM,N with M+N=1,MA₁⊂J,NA₂⊂J,[M,Δ]⊂J, and g·M−M∈J
+for everyg. If G is compact,M,N may be chosenG-invariant.
 
 ## Proof sketch
 
-Use the equivariant technical construction withG-continuous approximate units and
+Use the equivariant technical construction with G-continuous approximate units and
 control on compact group subsets. The covariance defect is included in the compact
-ideal. In the compact case average the cutoffs overG. This is the source’s equivariant
+ideal. In the compact case average the cutoffs over G. This is the source’s equivariant
 modification, rather than an application of the ordinary theorem without group-defect
 control.
 
@@ -26,4 +26,4 @@ control.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem20.1.5 under the stated20.1 setup.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 20.1.5 under the stated 20.1 setup.

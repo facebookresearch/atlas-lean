@@ -7,7 +7,7 @@ p. For p < 2, h_p uses an adapted diagonal, column and row decomposition.
 
 ## Proof sketch
 
-Use theJunge–Xu conditionedHardy inequality andHaagerup reduction. The conditioning is
+Use the Junge–Xu conditionedHardy inequality and Haagerup reduction. The conditioning is
 part of the result; it is distinct from the unconditionedBurkholder–Gundy norm.
 
 ## Depends on
@@ -20,9 +20,9 @@ part of the result; it is distinct from the unconditionedBurkholder–Gundy norm
 
 ## Sources
 
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem6.6 andTheorem6.8.
-- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1 and§4, cited conditionedBurkholder route.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem 6.6 and Theorem 6.8.
+- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1 and §4, cited conditionedBurkholder route.
 
 ## Expansion
 
-- Expand the conditioned-column module and contractive reduction/transfer inputs of Haagerup–Junge–Xu Theorem6.8 and6.10–14, including the p<2 range.
+- Expand the conditioned-column module and contractive reduction/transfer inputs of Haagerup–Junge–Xu Theorem 6.8 and 6.10–14, including the p<2 range.

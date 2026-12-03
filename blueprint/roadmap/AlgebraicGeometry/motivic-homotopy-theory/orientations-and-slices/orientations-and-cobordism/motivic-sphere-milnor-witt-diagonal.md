@@ -20,5 +20,5 @@ consecutive torus weights, so the comparison persists under Tate stabilization.
 
 ## Sources
 
-- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4, unramified Milnor–Witt sheaves; Theorems 4.8–4.9.
-- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §7, proof of Theorem 7.4 and cited Morel diagonal computation.
+- Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4, unramified Milnor–Witt sheaves; Theorems 4.8–4.9.
+- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §7, proof of Theorem 7.4 and cited Morel diagonal computation.

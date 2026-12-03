@@ -16,4 +16,4 @@ mixed identities. The construction retains the chosen small object universe.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, Vol.II,151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 DG mixed-complex construction.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, Vol.II, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 DG mixed-complex construction.

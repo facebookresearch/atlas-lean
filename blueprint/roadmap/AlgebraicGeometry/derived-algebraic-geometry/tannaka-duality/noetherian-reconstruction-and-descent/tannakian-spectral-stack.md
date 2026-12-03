@@ -13,4 +13,4 @@ exactly of functors preserving connective and almost perfect objects.
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Definition3.1 and Remark3.3, reduction to affine tests.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv 1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Definition 3.1 and Remark 3.3, reduction to affine tests.

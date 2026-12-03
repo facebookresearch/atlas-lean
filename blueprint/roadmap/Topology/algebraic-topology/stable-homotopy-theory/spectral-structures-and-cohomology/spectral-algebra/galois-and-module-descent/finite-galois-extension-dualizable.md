@@ -15,4 +15,4 @@ comparison as an equivalence.
 
 ## Sources
 
-- John Rognes, Galois extensions of structured ring spectra. Stably dualizable groups, Mem. AMS 192 (2008), no. 898 — [checked edition](https://doi.org/10.1090/memo/0898), Proposition6.2.1 and proof.
+- John Rognes, Galois extensions of structured ring spectra. Stably dualizable groups, Mem. AMS 192 (2008), no. 898 — [checked edition](https://doi.org/10.1090/memo/0898), Proposition 6.2.1 and proof.

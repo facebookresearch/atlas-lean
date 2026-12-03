@@ -20,4 +20,4 @@ hyperfinite II₁ factor.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§9 standing separable-predual convention and Theorem1, pp.512–513.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§9 standing separable-predual convention and Theorem 1, pp.512–513.

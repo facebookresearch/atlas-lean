@@ -12,8 +12,8 @@ group.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §3.4.2, unital/relative group convention; Definition8.1.1 and the unitary picture following it.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §3.4.2, unital/relative group convention; Definition 8.1.1 and the unitary picture following it.

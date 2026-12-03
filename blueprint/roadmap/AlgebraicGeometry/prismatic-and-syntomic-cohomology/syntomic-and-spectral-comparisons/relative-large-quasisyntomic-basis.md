@@ -19,4 +19,4 @@ remains over the original A/I.
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [checked edition](https://arxiv.org/abs/1905.08229), Definition15.1 and basis assertion immediately following it.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [checked edition](https://arxiv.org/abs/1905.08229), Definition 15.1 and basis assertion immediately following it.

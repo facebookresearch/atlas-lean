@@ -17,4 +17,4 @@ antisymmetrized cyclic operator yields the factor k in the source convention.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §2 Proposition1, pp.212–213.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §2 Proposition 1, pp.212–213.

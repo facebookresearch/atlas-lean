@@ -1,7 +1,7 @@
 # The index of a II1 subfactor
 
 For a unital inclusionN⊂M of complex typeII₁ factors with separable predual, [M:N]=dim_N
-L²(M), using the faithful normalized trace ofM and the leftN-action. The index may be
+L²(M), using the faithful normalized trace of M and the leftN-action. The index may be
 infinite; finite index is a separate hypothesis for the basic tower results.
 
 ## Construction
@@ -17,4 +17,4 @@ integer vector-space dimension.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§10, Definitions1–2, pp.517–518.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§10, Definitions 1–2, pp.517–518.

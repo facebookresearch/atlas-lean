@@ -17,5 +17,5 @@ the motive statement.
 
 ## Sources
 
-- Voevodsky, “Motivic cohomology with Z/2-coefficients,” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Appendix B, Lemma 9.2.
-- Weibel, “The norm residue isomorphism theorem,” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), §1, Cech motive identities before Definition 1.3.
+- Voevodsky, “Motivic cohomology with Z/2-coefficients, ” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Appendix B, Lemma 9.2.
+- Weibel, “The norm residue isomorphism theorem, ” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), §1, Cech motive identities before Definition 1.3.

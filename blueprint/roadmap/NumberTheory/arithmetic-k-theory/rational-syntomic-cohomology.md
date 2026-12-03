@@ -15,6 +15,13 @@ on p-complete rings.
 
 ## Depends on
 
+- [Field](../../Algebra/rings-and-fields/field.md)
+- [Cochain complexes](../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
+
 ## Sources
 
-- J. Nekovar and W. Niziol, Syntomic cohomology and p-adic regulators for varieties over p-adic fields, Algebra & Number Theory10 (2016),1695–1790,DOI10.2140/ant.2016.10.1695;arXiv:1309.7620v5 — [checked edition](https://arxiv.org/abs/1309.7620v5), §1.1 equation(1),§1.2 construction,TheoremA.
+- J. Nekovar and W. Niziol, Syntomic cohomology and p-adic regulators for varieties over p-adic fields, Algebra & Number Theory 10 (2016), 1695–1790, DOI 10.2140/ant.2016.10.1695; arXiv:1309.7620v5 — [checked edition](https://arxiv.org/abs/1309.7620v5), §1.1 equation (1), §1.2 construction, Theorem A.
+
+## Expansion
+
+- Construct the actual Fontaine-Messing-Kato log-crystalline complexes, divided-Frobenius map and semistable-model input, then the semistable h-cover/descent extension and period map. Specify the crystalline divided-power filtration used in the mapping fiber; it cannot be supplied by naming an ordinary Hodge filtration or substituting the BMS integral ring syntomic construction.

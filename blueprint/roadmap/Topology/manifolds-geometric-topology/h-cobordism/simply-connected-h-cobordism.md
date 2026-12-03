@@ -1,6 +1,6 @@
 # Simply connected high-dimensional h-cobordisms
 
-For a simply connected compact CAT d-manifold M withd≥5, every CAT h-cobordism on M is a
+For a simply connected compact CAT d-manifold M with d≥5, every CAT h-cobordism on M is a
 product relative to M.
 
 ## Proof sketch

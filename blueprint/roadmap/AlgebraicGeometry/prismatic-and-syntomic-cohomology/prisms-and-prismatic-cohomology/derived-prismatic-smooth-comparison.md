@@ -4,7 +4,7 @@ For a bounded prism (A,I) and p-completely smooth A/I-algebra U, the left-Kan co
 
 ## Proof sketch
 
-The smooth input functor is defined on a full subcategory. Its left Kan extension restricts to that functor; the canonical simplicial smooth resolution gives the same comparison. This is property(1) of Construction7.6.
+The smooth input functor is defined on a full subcategory. Its left Kan extension restricts to that functor; the canonical simplicial smooth resolution gives the same comparison. This is property(1) of Construction 7.6.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ The smooth input functor is defined on a full subcategory. Its left Kan extensio
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Construction7.6(1).
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Construction 7.6(1).

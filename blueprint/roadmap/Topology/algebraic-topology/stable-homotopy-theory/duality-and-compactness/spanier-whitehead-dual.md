@@ -11,4 +11,4 @@ function spectrum. Evaluation DX∧X→S is induced by the closed adjunction.
 ## Sources
 
 - Douglas Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Princeton, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), discussion after Theorem A.4.1, equation (A.4.2), pp.136–137.
-- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), III§7, function dual and evaluation.
+- Elmendorf–Kriz–Mandell–May, Rings, Modules, and Algebras in Stable Homotopy Theory, Math. Surveys and Monographs 47, AMS, 1997 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), III §7, function dual and evaluation.

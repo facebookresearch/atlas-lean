@@ -29,4 +29,4 @@ broadcasts the pair.
 
 ## Sources
 
-- Howard Barnum, Carlton Caves, Christopher Fuchs, Richard Jozsa and Benjamin Schumacher, Noncommuting mixed states cannot be broadcast, Physical Review Letters76 (1996), 2818–2821 — [checked edition](https://arxiv.org/abs/quant-ph/9511010), Equations (5)–(11) optimal-POVM characterization and (17)–(31) broadcasting proof, author-copy pp.4–10; singular-state reduction derived using channel linearity.
+- Howard Barnum, Carlton Caves, Christopher Fuchs, Richard Jozsa and Benjamin Schumacher, Noncommuting mixed states cannot be broadcast, Physical Review Letters 76 (1996), 2818–2821 — [checked edition](https://arxiv.org/abs/quant-ph/9511010), Equations (5)–(11) optimal-POVM characterization and (17)–(31) broadcasting proof, author-copy pp.4–10; singular-state reduction derived using channel linearity.

@@ -12,4 +12,4 @@ Use exactly the source square and its complement condition. On the finite-presen
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), AppendixC, definition of Nisnevich squares before LemmaC.4, printed p.3647.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula, ” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Appendix C, definition of Nisnevich squares before Lemma C.4, printed p.3647.

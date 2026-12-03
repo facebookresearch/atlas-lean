@@ -9,11 +9,11 @@ For a commuting representation pair of C and A restrict to the essential A-subsp
 ## Depends on
 
 - [Maximal C*-tensor products](tensor-products-and-nuclearity/maximal-cstar-tensor-product.md)
-- [The enveloping C*-structure on the Banach bidual](cstar-algebra-structure/representations-and-biduals/cstar-bidual.md)
+- [The enveloping C*-structure on the Banach bidual](../cstar-algebra-structure/representations-and-biduals/cstar-bidual.md)
 
 ## Proof depends on
 
-- [Normal extension of a C*-representation to its bidual](cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/bidual-normal-representation-extension.md)
+- [Normal extension of a C*-representation to its bidual](../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/bidual-normal-representation-extension.md)
 
 ## Sources
 

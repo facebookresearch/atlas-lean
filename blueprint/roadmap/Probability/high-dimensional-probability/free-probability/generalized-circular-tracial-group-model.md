@@ -15,7 +15,7 @@ A unitary change of the two basis vectors expresses each circular generator and 
 
 - [The Fock semicircular family](fock-spaces-and-free-variables/fock-semicircular-family.md)
 - [The almost periodic modular model of circular weights](generalized-circular-modular-model.md)
-- [The bounded measurable spectral star representation](../../../Analysis/operator-theory/spectral-theory/bounded-borel-functional-calculus.md)
+- [The bounded measurable spectral star representation](../../../Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/bounded-borel-functional-calculus.md)
 
 ## Sources
 

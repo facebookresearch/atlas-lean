@@ -1,6 +1,6 @@
 # Haagerup and tracial Lp agree
 
-If thechosen weight is a faithful normal semifinite traceτ,theHaagerup modelL_p(M,τ)
+If thechosen weight is a faithful normal semifinite traceτ,the Haagerup modelL_p(M,τ)
 agrees isometrically with thetracial completion modelL_p(M,τ).
 
 ## Proof sketch
@@ -15,4 +15,4 @@ itstracial measurable-operator model andcompare thetransportedL₁ norm.
 
 ## Sources
 
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Remark1.2 and its cited originalHaagerup/Terp construction.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Remark 1.2 and its cited originalHaagerup/Terp construction.

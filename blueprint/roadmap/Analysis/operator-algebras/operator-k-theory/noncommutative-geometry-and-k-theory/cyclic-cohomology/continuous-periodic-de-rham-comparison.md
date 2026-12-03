@@ -21,4 +21,4 @@ groups. This has homological variance, unlike algebraic HH forms.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §2 Theorem2 and its exact-couple argument, pp.213–214.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §2 Theorem 2 and its exact-couple argument, pp.213–214.

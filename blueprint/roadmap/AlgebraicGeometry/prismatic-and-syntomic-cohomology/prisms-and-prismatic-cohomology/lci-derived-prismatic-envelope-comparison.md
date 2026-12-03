@@ -20,4 +20,4 @@ Derived Hodge–Tate makes Delta discrete. Map the free completed envelope to De
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Example7.9 and proof, printed59; Proposition3.13.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Example 7.9 and proof, printed 59; Proposition 3.13.

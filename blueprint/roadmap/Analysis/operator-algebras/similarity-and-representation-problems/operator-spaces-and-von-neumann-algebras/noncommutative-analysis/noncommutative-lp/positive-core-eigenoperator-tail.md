@@ -1,6 +1,6 @@
 # Normalization of positive core eigenoperators
 
-Let h≥0 be τ-measurable in the core and satisfy θ_t(h)=e^{−t}h. Put e_h=1_[1,exp(1)](h)
+Let h≥0 be τ-measurable in the core and satisfy θ_t(h)=e^{−t}h. Put $e_h=1_{[1,\exp(1)]}(h)$
 and c_h=τ(h^{1/2}e_h h^{1/2}). Then c_h is finite and τ(1_(λ,∞)(h))=c_h/λ for λ>0, and
 μ_t(h)=c_h/t for t>0.
 
@@ -18,4 +18,4 @@ logarithmic window of length one gives c_h=C; the quantile formula then gives μ
 
 ## Sources
 
-- Thierry Fack and Hideki Kosaki, Generalized s-numbers of τ-measurable operators, Pacific Journal of Mathematics123(1986),269–300 — [checked edition](https://msp.org/pjm/1986/123-2/pjm-v123-n2-p03-s.pdf), Lemma1.7 and its spectral-tail proof, pp.273–274; Definition2.1 printedp.273.
+- Thierry Fack and Hideki Kosaki, Generalized s-numbers of τ-measurable operators, Pacific Journal of Mathematics 123 (1986), 269–300 — [checked edition](https://msp.org/pjm/1986/123-2/pjm-v123-n2-p03-s.pdf), Lemma 1.7 and its spectral-tail proof, pp.273–274; Definition 2.1 printedp.273.

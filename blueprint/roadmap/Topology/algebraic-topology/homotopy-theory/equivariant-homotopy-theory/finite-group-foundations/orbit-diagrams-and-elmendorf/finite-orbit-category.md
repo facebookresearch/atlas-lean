@@ -7,7 +7,7 @@ exists exactly when g^{-1}Hg≤K. This is a discrete category in the finite-grou
 ## Construction
 
 A G-map is determined by eH, and H must fix its image; conversely an H-fixed coset
-defines f(aH)=agK.
+defines f(a H)=agK.
 
 ## Depends on
 

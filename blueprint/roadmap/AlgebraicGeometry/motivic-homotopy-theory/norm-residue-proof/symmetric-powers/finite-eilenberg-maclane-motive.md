@@ -25,4 +25,4 @@ of coefficients on the integral classifier.
 
 ## Sources
 
-- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem3.25, Corollaries3.26–3.28, Theorem3.32 and Corollary3.33.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 3.25, Corollaries 3.26–3.28, Theorem 3.32 and Corollary 3.33.

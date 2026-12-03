@@ -9,16 +9,16 @@ The compact modular crossed product has the centralizer as a countable full corn
 ## Depends on
 
 - [Almost periodic faithful normal states](almost-periodic-normal-state.md)
-- [The quotient weak expectation property](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
+- [The quotient weak expectation property](../../../cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
 
 ## Proof depends on
 
 - [The centralizer corner of a compact modular crossed product](compact-modular-centralizer-full-corner.md)
 - [A countable full-corner matrix model](countable-full-corner-von-neumann-comparison.md)
-- [QWEP and spatial von Neumann matrix amplification](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-von-neumann-matrix-amplification.md)
-- [QWEP for amenable discrete von Neumann crossed products](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-amenable-von-neumann-crossed-product.md)
+- [QWEP and spatial von Neumann matrix amplification](../../../cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-von-neumann-matrix-amplification.md)
+- [QWEP for amenable discrete von Neumann crossed products](../../../cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-amenable-von-neumann-crossed-product.md)
 - [Takesaki crossed-product duality](tomita-modular-operators/von-neumann-types-and-injectivity/factor-types-and-injectivity/von-neumann-takesaki-duality.md)
-- [QWEP passes to weakly cp complemented subalgebras](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-weak-cp-complementation.md)
+- [QWEP passes to weakly cp complemented subalgebras](../../../cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-weak-cp-complementation.md)
 
 ## Sources
 

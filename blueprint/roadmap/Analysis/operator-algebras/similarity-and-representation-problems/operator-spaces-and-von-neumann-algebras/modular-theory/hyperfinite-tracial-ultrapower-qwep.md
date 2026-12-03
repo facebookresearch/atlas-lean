@@ -9,12 +9,12 @@ Its bounded direct-product algebra is QWEP because R is QWEP. The tracial ultrap
 ## Depends on
 
 - [The tracial ultrapower of R](hyperfinite-tracial-ultrapower.md)
-- [The quotient weak expectation property](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
+- [The quotient weak expectation property](../../../cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
 
 ## Proof depends on
 
 - [The hyperfinite tracial factor is QWEP](hyperfinite-tracial-factor-qwep.md)
-- [QWEP is preserved by direct products](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-direct-products.md)
+- [QWEP is preserved by direct products](../../../cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-direct-products.md)
 
 ## Sources
 

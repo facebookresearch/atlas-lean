@@ -10,12 +10,12 @@ The source constructs a canonical regular map Lambda_A into M(A⊗minK(L2(G))). 
 
 - [Full crossed products of C*-algebras](full-crossed-product.md)
 - [Real and complex Hilbert spaces](../../../hilbert-spaces/hilbert-space.md)
-- [Faithful representations of nonunital C*-algebras](../cstar-algebra-structure/representations-and-biduals/nonunital-gelfand-naimark.md)
+- [Faithful representations of nonunital C*-algebras](../../cstar-algebra-structure/representations-and-biduals/nonunital-gelfand-naimark.md)
 
 ## Proof depends on
 
 - [Spatial C*-tensor products](../tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
-- [Extension of a nondegenerate map to multipliers](../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
+- [Extension of a nondegenerate map to multipliers](../../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
 
 ## Sources
 

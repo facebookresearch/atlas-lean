@@ -12,8 +12,8 @@ Use asymptotic rather than exact algebra laws; the individual maps φ_t need not
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition25.1.1 and homotopy discussion.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 25.1.1 and homotopy discussion.

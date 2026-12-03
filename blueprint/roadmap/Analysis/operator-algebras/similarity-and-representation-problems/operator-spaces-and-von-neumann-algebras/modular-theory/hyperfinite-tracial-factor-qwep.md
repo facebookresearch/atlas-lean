@@ -9,11 +9,11 @@ Each finite tensor stage is a matrix algebra and has WEP. Its weak closure is QW
 ## Depends on
 
 - [The hyperfinite tracial matrix factor](hyperfinite-tracial-matrix-factor.md)
-- [The quotient weak expectation property](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
+- [The quotient weak expectation property](../../../cstar-algebra-structure/weak-expectation-properties/quotient-weak-expectation-property.md)
 
 ## Proof depends on
 
-- [QWEP under increasing norm or von Neumann closure](../../../operator-k-theory/cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-increasing-closure.md)
+- [QWEP under increasing norm or von Neumann closure](../../../cstar-algebra-structure/weak-expectation-properties/proof-foundations/qwep-permanence/qwep-increasing-closure.md)
 
 ## Sources
 

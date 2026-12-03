@@ -8,7 +8,7 @@ Let S=sum_i a_i², $T=sum_{ij}a_i a_j² a_i$ and $C=sum_{ij}a_i a_j a_i a_j$. Si
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../../../operator-algebras/cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../../operator-algebras/cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Proof depends on
 

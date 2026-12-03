@@ -10,7 +10,7 @@ It is injective and has dense range, and T*T has dense range.
 The rank-one series sum_j 2^(−j)theta_(eta_j+2^(−j)xi_j,xi_j) converges in operator norm
 and defines T. The second diagonal component proves injectivity. Rescaling the
 infinitely repeated generator columns makes eta⊕0 a limit of range vectors, then
-recovers each0⊕xi_j, proving density. With S=diag(4^(−j)), T*T≥S*S and the positive
+recovers each 0⊕xi_j, proving density. With S=diag(4^(−j)), T*T≥S*S and the positive
 dense diagonal S*S has dense range; apply positive range domination.
 
 ## Depends on
@@ -26,4 +26,4 @@ dense diagonal S*S has dense range; apply positive range domination.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem13.6.2 and its full weighted-generator proof, printed p.112.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 13.6.2 and its full weighted-generator proof, printed p.112.

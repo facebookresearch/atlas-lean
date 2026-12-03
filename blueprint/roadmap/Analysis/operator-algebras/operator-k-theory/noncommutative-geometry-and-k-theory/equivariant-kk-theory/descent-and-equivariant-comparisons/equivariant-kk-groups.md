@@ -19,4 +19,4 @@ functoriality and Clifford parity comparisons are separate theorems.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definitions20.2.2,20.2.6; Propositions20.2.3,20.2.5, pp.207–208.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definitions 20.2.2, 20.2.6; Propositions 20.2.3, 20.2.5, pp.207–208.

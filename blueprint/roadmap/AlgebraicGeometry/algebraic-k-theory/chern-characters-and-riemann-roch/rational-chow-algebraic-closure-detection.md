@@ -16,4 +16,4 @@ by[E:k],so rational coefficients detect the original class.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Cycle definitions inLecture17 and proper finite-correspondence transfer conventions ofLecture1;finite-extension detection deduction.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Cycle definitions in Lecture 17 and proper finite-correspondence transfer conventions of Lecture 1; finite-extension detection deduction.

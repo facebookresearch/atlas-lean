@@ -9,7 +9,7 @@ Each functional has norm and unit value1, hence is positive. Expand Re u(exp(ita
 ## Depends on
 
 - [States on complex C*-algebras](../../../../../operator-algebras/gns-construction/cstar-state.md)
-- [Continuous functional calculus for a normal element](../../../../../operator-algebras/operator-k-theory/cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../../../../../operator-algebras/cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 
 ## Sources
 

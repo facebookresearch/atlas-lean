@@ -15,7 +15,7 @@ On L2(G,H), Wxi(s)=U_s xi(s) is unitary and intertwines Ind(pi) with the tensor 
 
 ## Proof depends on
 
-- [Extension of a nondegenerate map to multipliers](cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
+- [Extension of a nondegenerate map to multipliers](../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
 
 ## Sources
 

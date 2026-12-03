@@ -1,6 +1,6 @@
 # The S-transform
 
-For a variablea withφ(a)≠0, letm_a(z)=Σ_{n≥1}φ(a^n)z^n and letm_a^{⟨−1⟩} be its
+For a variablea with φ(a)≠0, let m_a(z)=Σ_{n≥1}φ(a^n)z^n and let m_a^{⟨−1⟩} be its
 compositional inverse. DefineS_a(z)=((1+z)/z)m_a^{⟨−1⟩}(z). This is a formal power
 series since the inverse has zero constant term.
 
@@ -15,4 +15,4 @@ made at zero mean.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition5.3.29, p.366.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition 5.3.29, p.366.

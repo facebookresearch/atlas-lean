@@ -8,7 +8,7 @@ operator-K comparison.
 
 Use the untwisted finite-cell homology comparison stated by Hebestreit–Sagave, together
 with compact Morita invariance on C(X). No general-coefficient twisted homology
-comparison is inferred from Proposition7.2.
+comparison is inferred from Proposition 7.2.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ comparison is inferred from Proposition7.2.
 
 ## Sources
 
-- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Remark7.7, untwisted comparison(KA)_i(X)≅KK_i(C(X),A), author-copy pp.28–29.
+- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Remark 7.7, untwisted comparison(KA)_i(X)≅KK_i(C(X), A), author-copy pp.28–29.

@@ -7,9 +7,9 @@ dimension-freep=∞ assertion.
 
 ## Proof sketch
 
-Use the source’s row/columnKhintchine theorem. For1<p<∞ it follows from martingale
-transforms andBurkholder–Gundy; thep=1 endpoint usesLust-Piquard–Pisier’s separate
-argument. The outer mean isL₂ as in the selected source.
+Use the source’s row/columnKhintchine theorem. For 1<p<∞ it follows from martingale
+transforms and Burkholder–Gundy; thep=1 endpoint usesLust-Piquard–Pisier’s separate
+argument. The outer mean is L₂ as in the selected source.
 
 ## Depends on
 
@@ -21,5 +21,5 @@ argument. The outer mean isL₂ as in the selected source.
 
 ## Sources
 
-- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), Theorem2.8 and its endpoint/source qualifiers.
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem6.2 and reduction to tracialcase.
+- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics 189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), Theorem 2.8 and its endpoint/source qualifiers.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem 6.2 and reduction to tracialcase.

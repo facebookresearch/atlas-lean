@@ -27,4 +27,4 @@ gives its extension and coherent uniqueness.
 
 ## Sources
 
-- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Theorem2.4.18 and Remark2.4.19.
+- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a 3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Theorem 2.4.18 and Remark 2.4.19.

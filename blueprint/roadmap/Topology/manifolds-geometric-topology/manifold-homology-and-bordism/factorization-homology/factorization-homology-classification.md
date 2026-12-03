@@ -26,8 +26,8 @@ collar-gluing with a disk to recover the original manifold.
 
 ## Expansion
 
-- Topological handle decomposition (including dimensions3/5 distinctions) and punctured smoothability in dimension4 retain canonical geometric support pages; do not claim all topological4-manifolds have handles.
+- Topological handle decomposition (including dimensions 3/5 distinctions) and punctured smoothability in dimension 4 retain canonical geometric support pages; do not claim all topological4-manifolds have handles.
 
 ## Sources
 
-- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Theorem 3.24, complete proof.
+- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv 028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Theorem 3.24, complete proof.

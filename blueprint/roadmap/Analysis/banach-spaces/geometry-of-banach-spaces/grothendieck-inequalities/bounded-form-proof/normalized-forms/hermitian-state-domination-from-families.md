@@ -12,8 +12,8 @@ On the compact convex product of state spaces, consider the affine constraints C
 
 ## Proof depends on
 
-- [Weak-star compactness of a unital state space](../../../../../operator-algebras/operator-k-theory/cstar-algebra-structure/states-and-positivity/unital-state-space-compactness.md)
-- [A state norms a positive element](../../../../../operator-algebras/operator-k-theory/cstar-algebra-structure/states-and-positivity/positive-element-norming-state.md)
+- [Weak-star compactness of a unital state space](../../../../../operator-algebras/cstar-algebra-structure/states-and-positivity/unital-state-space-compactness.md)
+- [A state norms a positive element](../../../../../operator-algebras/cstar-algebra-structure/states-and-positivity/positive-element-norming-state.md)
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
 
 ## Sources

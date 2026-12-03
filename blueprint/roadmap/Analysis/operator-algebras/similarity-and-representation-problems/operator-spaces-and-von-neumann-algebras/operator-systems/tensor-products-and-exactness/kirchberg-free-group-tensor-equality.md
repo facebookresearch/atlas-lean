@@ -15,10 +15,10 @@ First use separable infinite H. The free-unitary coefficient factorization bound
 ## Proof depends on
 
 - [Factorization of free-unitary tensor coefficients](../../operator-spaces/free-unitary-coefficient-factorization.md)
-- [Unitary generator spans determine a C*-tensor norm](../../../../operator-k-theory/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/unitary-spans-determine-tensor-norms.md)
-- [A separable C*-algebra has a faithful separable representation](../../../../operator-k-theory/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/separable-faithful-hilbert-representation.md)
+- [Unitary generator spans determine a C*-tensor norm](../../../../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/unitary-spans-determine-tensor-norms.md)
+- [A separable C*-algebra has a faithful separable representation](../../../../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/separable-faithful-hilbert-representation.md)
 - [Arveson extension theorem](../representations-and-extensions/arveson-extension.md)
-- [UCP maps tensor through both C*-completions](../../../../operator-k-theory/cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/ucp-tensor-functoriality.md)
+- [UCP maps tensor through both C*-completions](../../../../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/ucp-tensor-functoriality.md)
 
 ## Sources
 

@@ -13,4 +13,4 @@ retains the ambient height n.
 
 ## Sources
 
-- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Definitions 2.3.11 and 2.3.13; Warning 2.3.15.
+- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a 3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Definitions 2.3.11 and 2.3.13; Warning 2.3.15.

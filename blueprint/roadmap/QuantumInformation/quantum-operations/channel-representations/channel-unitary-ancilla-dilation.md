@@ -13,6 +13,4 @@ Choose the finite Stinespring isometry V:A→A⊗B⊗E. Its environment has posi
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018, author copy — [source edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Corollary2.27, isometric channel representation, printed pp.89–90.
-
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018, author copy — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Corollary2.27, isometric channel representation, printed pp.89–90.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018, author copy — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Corollary 2.27, isometric channel representation, printed pp.89–90.
