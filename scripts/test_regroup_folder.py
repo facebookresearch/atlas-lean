@@ -1679,6 +1679,27 @@ class CodeOwnerReview(unittest.TestCase):
                 self.assertEqual(fixture.status(), "")
                 self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
 
+    def test_1_a_moved_folder_s_own_page_as_a_symbolic_link_is_refused_in_every_mode(self) -> None:
+        # r33's case on ea76b953: sub/README.md, a link to sub/inner-one.md, inside the tree. Resolved first, it read as
+        # a page move, and --plan-only printed a plan the dry runs and applies then refused.
+        fixture = Fixture(self)
+        page = fixture.root / self.TOPIC / "sub" / "README.md"
+        page.unlink()
+        page.symlink_to("inner-one.md")
+        fixture.base = fixture.commit("sub's page a symbolic link to inner-one.md")
+        before = self.snapshot(fixture)
+        arguments = ("nest", "Algebra/groups/big-topic", "sub", "--title", "Nested")
+        for extra in (("--plan-only",), ("--dry-run",), ("--whole-vault", "--dry-run"), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*arguments, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("big-topic/sub/README.md: not a regular file or folder, which a move cannot carry",
+                              result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertNotIn("autoform move, on the checkout", result.stdout)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+
     def test_2_sigterm_and_sighup_roll_the_apply_back(self) -> None:
         for name in ("SIGTERM", "SIGHUP"):
             for extra in ((), ("--whole-vault",)):

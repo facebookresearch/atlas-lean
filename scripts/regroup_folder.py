@@ -904,6 +904,17 @@ def move_map(plan_: Plan, vault: Path) -> tuple[dict[str, str], list[tuple[str, 
     issues: list[str] = []
     roadmap = vault / "roadmap"
     for old, new in plan_.moves:
+        # The entry as named, before anything is resolved: a moved folder and its own page, or a moved page, each judged
+        # on the entry itself (os.lstat, through Autoform's own move._entry_kind), as each file inside a moved folder is
+        # by move._files. A symbolic link at either is refused here, in every mode, never resolved to what it names.
+        lexical = roadmap / old
+        expected = ([(lexical.parent, "folder")] if lexical.name == "README.md" else []) + [(lexical, "file")]
+        found = len(issues)
+        for path, kind in expected:
+            if (seen := move._entry_kind(path, vault, issues)) not in (None, kind):
+                issues.append(f"{move._name(vault, path)}: a {seen} where a {kind} is moved, which a move cannot carry")
+        if len(issues) > found:
+            continue
         source, target = move._resolved(str(roadmap / old)), move._resolved(str(roadmap / new))
         folder = None
         mine: dict[str, str] = {}
