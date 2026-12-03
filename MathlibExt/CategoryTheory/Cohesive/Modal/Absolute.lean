@@ -69,21 +69,6 @@ instance sharpMultiplicationIsIso : IsIso (sharp C D).μ := by
     (CohesiveStructure.codisc (C := C) (D := D)))
   infer_instance
 
-/-- The natural idempotence comparison for shape is its actual multiplication. -/
-def shapeIdempotenceIso :
-    (shape C D).toFunctor ⋙ (shape C D).toFunctor ≅ (shape C D).toFunctor :=
-  asIso (shape C D).μ
-
-/-- The natural idempotence comparison for flat is inverse comultiplication. -/
-def flatIdempotenceIso :
-    (flat C D).toFunctor ⋙ (flat C D).toFunctor ≅ (flat C D).toFunctor :=
-  (asIso (flat C D).δ).symm
-
-/-- The natural idempotence comparison for sharp is its actual multiplication. -/
-def sharpIdempotenceIso :
-    (sharp C D).toFunctor ⋙ (sharp C D).toFunctor ≅ (sharp C D).toFunctor :=
-  asIso (sharp C D).μ
-
 /-- Shape absorbs a flat source to that same flat object. -/
 def shapeFlatAbsorptionIso :
     (flat C D).toFunctor ⋙ (shape C D).toFunctor ≅ (flat C D).toFunctor :=
