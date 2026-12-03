@@ -660,48 +660,36 @@ private noncomputable def clearPoly (n : ℕ) : Polynomial ℤ :=
       * (Polynomial.X ^ ((minpoly ℤ (zeta n + (zeta n)⁻¹)).natDegree - k)
         * (Polynomial.X ^ 2 + 1) ^ k)
 
+/-- If `x * y = 1` in a commutative ring `S` with a `ℤ`-algebra structure, then
+`R(x) = x^e · ψ(x + y)`, where `ψ` is the real cyclotomic polynomial of degree `e`. -/
+private lemma aeval_clearPoly {S : Type*} [CommRing S] [Algebra ℤ S] (n : ℕ) (x y : S)
+    (hxy : x * y = 1) :
+    Polynomial.aeval x (clearPoly n)
+      = x ^ (minpoly ℤ (zeta n + (zeta n)⁻¹)).natDegree
+        * Polynomial.aeval (x + y) (minpoly ℤ (zeta n + (zeta n)⁻¹)) := by
+  unfold clearPoly
+  set e := (minpoly ℤ (zeta n + (zeta n)⁻¹)).natDegree with he
+  rw [map_sum, Polynomial.aeval_eq_sum_range, ← he, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hke : k ≤ e := by
+    have hmem := Finset.mem_range.mp hk
+    omega
+  have hZ : x ^ 2 + 1 = x * (x + y) := by
+    linear_combination -hxy
+  have hpow : x ^ (e - k) * x ^ k = x ^ e := by
+    rw [← pow_add, Nat.sub_add_cancel hke]
+  simp only [map_mul, map_pow, map_add, map_one, Polynomial.aeval_C, Polynomial.aeval_X,
+    Algebra.smul_def]
+  rw [hZ, mul_pow]
+  linear_combination (algebraMap ℤ S ((minpoly ℤ (zeta n + (zeta n)⁻¹)).coeff k)
+    * (x + y) ^ k) * hpow
+
 /-- `R(ζ) = 0`. -/
 private lemma clearPoly_aeval (n : ℕ) :
     Polynomial.aeval (zeta n) (clearPoly n) = 0 := by
-  have hψ0 : Polynomial.aeval (zeta n + (zeta n)⁻¹)
-      (minpoly ℤ (zeta n + (zeta n)⁻¹)) = 0 :=
-    minpoly.aeval ℤ _
-  unfold clearPoly
-  set e := (minpoly ℤ (zeta n + (zeta n)⁻¹)).natDegree with he
-  rw [map_sum]
-  have hterm : ∀ k ∈ Finset.range (e + 1),
-      Polynomial.aeval (zeta n)
-        (Polynomial.C ((minpoly ℤ (zeta n + (zeta n)⁻¹)).coeff k)
-          * (Polynomial.X ^ (e - k) * (Polynomial.X ^ 2 + 1) ^ k))
-      = (zeta n) ^ e * (algebraMap ℤ ℂ ((minpoly ℤ (zeta n + (zeta n)⁻¹)).coeff k)
-        * (zeta n + (zeta n)⁻¹) ^ k) := by
-    intro k hk
-    have hke : k ≤ e := by
-      have hmem := Finset.mem_range.mp hk
-      omega
-    simp only [map_mul, map_pow, map_add, map_one, Polynomial.aeval_C,
-      Polynomial.aeval_X]
-    have hZ : (zeta n) ^ 2 + 1 = zeta n * (zeta n + (zeta n)⁻¹) := by
-      rw [mul_add, mul_inv_cancel₀ (zeta_ne_zero n)]
-      ring
-    have hpow : (zeta n) ^ (e - k) * (zeta n) ^ k = (zeta n) ^ e := by
-      rw [← pow_add, Nat.sub_add_cancel hke]
-    rw [hZ, mul_pow]
-    linear_combination (algebraMap ℤ ℂ ((minpoly ℤ (zeta n + (zeta n)⁻¹)).coeff k)
-      * (zeta n + (zeta n)⁻¹) ^ k) * hpow
-  rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
-  have hsum2 : (∑ k ∈ Finset.range (e + 1),
-        (algebraMap ℤ ℂ ((minpoly ℤ (zeta n + (zeta n)⁻¹)).coeff k)
-          * (zeta n + (zeta n)⁻¹) ^ k))
-      = Polynomial.aeval (zeta n + (zeta n)⁻¹)
-        (minpoly ℤ (zeta n + (zeta n)⁻¹)) := by
-    have h := Polynomial.as_sum_range_C_mul_X_pow (minpoly ℤ (zeta n + (zeta n)⁻¹))
-    have h2 := congrArg (Polynomial.aeval (zeta n + (zeta n)⁻¹)) h
-    simp only [map_sum, Polynomial.aeval_C, map_mul, map_pow,
-      Polynomial.aeval_X] at h2
-    rw [← he] at h2
-    rw [← h2]
-  rw [hsum2, hψ0, mul_zero]
+  rw [aeval_clearPoly n (zeta n) (zeta n)⁻¹ (mul_inv_cancel₀ (zeta_ne_zero n)),
+    minpoly.aeval, mul_zero]
 
 /-- Per-term degree bound: each summand has degree `≤ e + k`. -/
 private lemma clearPoly_term_natDegree (n : ℕ) (k : ℕ)
@@ -856,112 +844,16 @@ private lemma transfer (n : ℕ) (hn : 2 < n) :
       = LaurentPolynomial.T (((n.totient / 2 : ℕ)) : ℤ)
         * Polynomial.aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1))
           (minpoly ℤ (zeta n + (zeta n)⁻¹)) := by
-  have hTS : (LaurentPolynomial.T (2 : ℤ) + 1 : LaurentPolynomial ℤ)
-      = (LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-        * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-          + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) := by
-    have h2 : (LaurentPolynomial.T (2 : ℤ) : LaurentPolynomial ℤ)
-        = (LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-          * (LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ) := by
-      have h22 : (2 : ℤ) = 1 + 1 := by norm_num
-      rw [h22, LaurentPolynomial.T_add]
-    have h10 : (LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-          * (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)
-        = (1 : LaurentPolynomial ℤ) := by
-      have h00 : (1 : ℤ) + (-1) = 0 := by norm_num
-      have hT : (LaurentPolynomial.T ((1 : ℤ) + (-1)) : LaurentPolynomial ℤ)
-          = (LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-            * (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ) :=
-        LaurentPolynomial.T_add (1 : ℤ) (-1)
-      rw [h00, LaurentPolynomial.T_zero] at hT
-      exact hT.symm
-    rw [h2, ← h10, mul_add]
-  have hT1k : ∀ k : ℕ, ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ) ^ k
-      = (LaurentPolynomial.T ((((k : ℕ))) : ℤ) : LaurentPolynomial ℤ)) := by
-    intro k
-    rw [LaurentPolynomial.T_pow, mul_one]
-  unfold clearPoly
-  set e := (minpoly ℤ (zeta n + (zeta n)⁻¹)).natDegree with he
-  have hed : e = n.totient / 2 := by
-    rw [he]
-    exact natDegree_psi_eq n hn
-  have hcast : ∀ k : ℕ, k ≤ e →
-      ((((e - k : ℕ))) : ℤ) + ((((k : ℕ))) : ℤ) = ((((e : ℕ))) : ℤ) := by
-    intro k hke
-    rw [← Nat.cast_add]
-    congr 1
-    omega
-  have hterm : ∀ k : ℕ, k ≤ e →
-      (LaurentPolynomial.T ((((e - k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-        * ((LaurentPolynomial.T (2 : ℤ) : LaurentPolynomial ℤ) + 1) ^ k
-      = (LaurentPolynomial.T ((((n.totient / 2 : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-        * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-          + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k := by
-    intro k hke
-    calc (LaurentPolynomial.T ((((e - k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-            * ((LaurentPolynomial.T (2 : ℤ) : LaurentPolynomial ℤ) + 1) ^ k
-        = (LaurentPolynomial.T ((((e - k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-          * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-            * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-              + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ))) ^ k := by
-          rw [hTS]
-      _ = (LaurentPolynomial.T ((((e - k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-          * (((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)) ^ k
-            * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-              + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k) := by
-          rw [mul_pow]
-      _ = (LaurentPolynomial.T ((((e - k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-          * ((LaurentPolynomial.T ((((k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-            * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-              + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k) := by
-          rw [hT1k k]
-      _ = ((LaurentPolynomial.T ((((e - k : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-            * (LaurentPolynomial.T ((((k : ℕ))) : ℤ) : LaurentPolynomial ℤ))
-          * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-            + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k := by
-          ring
-      _ = (LaurentPolynomial.T (((((e - k : ℕ))) : ℤ) + ((((k : ℕ))) : ℤ)) :
-              LaurentPolynomial ℤ)
-          * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-            + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k := by
-          rw [← LaurentPolynomial.T_add]
-      _ = (LaurentPolynomial.T ((((e : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-          * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-            + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k := by
-          rw [hcast k hke]
-      _ = (LaurentPolynomial.T ((((n.totient / 2 : ℕ))) : ℤ) : LaurentPolynomial ℤ)
-          * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-            + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k := by
-          rw [hed]
-  have haeval : Polynomial.aeval
-      ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-        + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ))
-      (minpoly ℤ (zeta n + (zeta n)⁻¹))
-      = ∑ k ∈ Finset.range (e + 1),
-        LaurentPolynomial.C ((minpoly ℤ (zeta n + (zeta n)⁻¹)).coeff k)
-        * ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-          + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ)) ^ k := by
-    have h := Polynomial.as_sum_range_C_mul_X_pow (minpoly ℤ (zeta n + (zeta n)⁻¹))
-    have h2 := congrArg
-      (Polynomial.aeval ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ)
-        + (LaurentPolynomial.T (-1 : ℤ) : LaurentPolynomial ℤ))) h
-    simp only [map_sum, Polynomial.aeval_C, map_mul, map_pow, Polynomial.aeval_X,
-      ← LaurentPolynomial.C_eq_algebraMap] at h2
-    rw [← he] at h2
-    rw [← h2]
-  rw [map_sum, haeval, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hke : k ≤ e := by
-    have hmem := Finset.mem_range.mp hk
-    omega
-  simp only [map_mul, map_pow, map_add, map_one, Polynomial.toLaurent_C,
-    Polynomial.toLaurent_X]
-  have h2' : ((LaurentPolynomial.T (1 : ℤ) : LaurentPolynomial ℤ) ^ 2
-      = (LaurentPolynomial.T (2 : ℤ) : LaurentPolynomial ℤ)) := by
-    simpa only [Nat.cast_ofNat] using hT1k 2
-  rw [hT1k (e - k), h2', hterm k hke]
-  ring
+  have hT : (LaurentPolynomial.T 1 : LaurentPolynomial ℤ) * LaurentPolynomial.T (-1) = 1 := by
+    rw [← LaurentPolynomial.T_add, add_neg_cancel, LaurentPolynomial.T_zero]
+  have hL : Polynomial.toLaurent (clearPoly n)
+      = Polynomial.aeval (LaurentPolynomial.T 1 : LaurentPolynomial ℤ) (clearPoly n) := by
+    have h := Polynomial.aeval_algHom_apply Polynomial.toLaurentAlg Polynomial.X (clearPoly n)
+    rw [Polynomial.aeval_X_left_apply, Polynomial.toLaurentAlg_apply,
+      Polynomial.toLaurentAlg_apply, Polynomial.toLaurent_X] at h
+    exact h.symm
+  rw [hL, aeval_clearPoly n (LaurentPolynomial.T 1) (LaurentPolynomial.T (-1)) hT,
+    LaurentPolynomial.T_pow, mul_one, natDegree_psi_eq n hn]
 
 /-- **Lehmer's identity for the real cyclotomic polynomial.** Let $n > 2$ be a natural number, let
 $\psi_n$ be the real cyclotomic polynomial, let $\Phi_n \in \mathbb{Z}[X]$ be the $n$-th
