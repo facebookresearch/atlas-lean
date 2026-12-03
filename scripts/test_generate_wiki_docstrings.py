@@ -171,7 +171,7 @@ class SafeMathMarkdown(unittest.TestCase):
                          "∑\\_\\{i_0,…,i_n\\}X\\_\\{i_0,i_1\\} and (XB_1)\\_\\{ij\\} and z•\\_X x")
         # Not inside a word, nor where prose means emphasis, nor one escaped already, nor in a formula or code.
         for text in ("E_R and snake_case and __init__", "see _Annals of Math_. and (_this_)", "a \\_ b",
-                     "$x_{i}$ and `f_{x}`"):
+                     "$x_{i}$ and `f_{x}`", "“_important_” and _see `x`_ now"):
             self.assertEqual(wiki.safe_math_markdown(text), text)
         # As the site renders them.
         from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
@@ -179,6 +179,18 @@ class SafeMathMarkdown(unittest.TestCase):
         self.assertNotIn("<em>", parser.convert(wiki.safe_math_markdown("∑_{i_0,…,i_n}X_{i_0,i_1}")))
         parser.reset()
         self.assertIn("<em>Annals</em>", parser.convert(wiki.safe_math_markdown("see _Annals_. here")))
+
+    def test_what_the_site_shows_or_follows_as_written_stays(self) -> None:
+        # Links' destinations, reference definitions and URLs, which the site follows, and code in any block, which it
+        # shows as typed.
+        for text in ("[Tatum]: https://phys.libretexts.org/Bookshelves/Astronomy_(Tatum)\n",
+                     "see [the page](https://en.wikipedia.org/wiki/Foo_(bar))", "at https://x.org/a_{b}",
+                     "- item\n\n  ```\n  f {x} <y\n  ```\n", "> ~~~\n> a {b}\n> ~~~\n", "para\n\n    code {x} <y\n"):
+            self.assertEqual(wiki.safe_math_markdown(text), text)
+        # A dollar that opens no formula, as the math renderer reads its dollars, takes none of the code after it.
+        self.assertEqual(wiki.safe_math_markdown("costs $5 and `x<a` and $y_{n}<b$"),
+                         "costs $5 and `x<a` and $y_{n}\\lt b$")
+        self.assertEqual(wiki.safe_math_markdown("cost $5\n\nand later $ x$ {y}"), "cost $5\n\nand later $ x$ \\{y\\}")
 
     def test_code_comes_before_formulas(self) -> None:
         # A dollar in a code span opens no formula: the formula after it is still one.
