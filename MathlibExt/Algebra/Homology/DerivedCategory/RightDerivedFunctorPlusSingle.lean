@@ -54,8 +54,16 @@ private noncomputable def descHom {X Y : C} (f : X ⟶ Y) :
     InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f where
   hom := InjectiveResolution.desc f _ _
   ι_f_zero_comp_hom_f_zero := by
-    simpa only [CochainComplex.single₀_map_f_zero] using
-      InjectiveResolution.desc_commutes_zero f (injectiveResolution Y) (injectiveResolution X)
+    have h := congrArg
+      (fun a : (CochainComplex.single₀ C).obj X ⟶ (injectiveResolution Y).cocomplex => a.f 0)
+      (InjectiveResolution.desc_commutes f (injectiveResolution Y) (injectiveResolution X))
+    have hl : ((injectiveResolution X).ι ≫
+        InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)).f 0 =
+      (injectiveResolution X).ι.f 0 ≫
+        (InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)).f 0 := rfl
+    have hr : ((CochainComplex.single₀ C).map f ≫ (injectiveResolution Y).ι).f 0 =
+        ((CochainComplex.single₀ C).map f).f 0 ≫ (injectiveResolution Y).ι.f 0 := rfl
+    exact hl.symm.trans (h.trans hr)
 
 /-- The chosen injective resolution, extended by zero to a complex indexed by `ℤ` and read in
 the homotopy category. -/
@@ -282,8 +290,16 @@ def rightDerivedFunctorPlusSingleIso (n : ℕ) :
       InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f :=
     { hom := InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)
       ι_f_zero_comp_hom_f_zero := by
-        simpa only [CochainComplex.single₀_map_f_zero] using
-          InjectiveResolution.desc_commutes_zero f (injectiveResolution Y) (injectiveResolution X) }
+        have h := congrArg
+          (fun a : (CochainComplex.single₀ C).obj X ⟶ (injectiveResolution Y).cocomplex => a.f 0)
+          (InjectiveResolution.desc_commutes f (injectiveResolution Y) (injectiveResolution X))
+        have hl : ((injectiveResolution X).ι ≫
+            InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)).f 0 =
+          (injectiveResolution X).ι.f 0 ≫
+            (InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)).f 0 := rfl
+        have hr : ((CochainComplex.single₀ C).map f ≫ (injectiveResolution Y).ι).f 0 =
+            ((CochainComplex.single₀ C).map f).f 0 ≫ (injectiveResolution Y).ι.f 0 := rfl
+        exact hl.symm.trans (h.trans hr) }
   let resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
     injectiveResolutions C ⋙ embeddingUpNat.extendHomotopyFunctor C
   let resH_obj (X : C) : resH.obj X =
