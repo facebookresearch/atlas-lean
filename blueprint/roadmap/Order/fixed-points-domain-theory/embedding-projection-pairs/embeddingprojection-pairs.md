@@ -1,16 +1,10 @@
 # Embedding–projection pairs
 
-For pointed $\omega$-complete partial orders $D$ and $E$, an *embedding–projection pair* is a pair of continuous maps $e : D \to E$ and $p : E \to D$ with $p \circ e = \mathrm{id}_D$ and $e \circ p \sqsubseteq \mathrm{id}_E$. Embedding–projection pairs compose, and an embedding–projection pair $(e, p)$ from $D$ to $E$ lifts to one from $[D \to D]$ to $[E \to E]$, given by $f \mapsto e \circ f \circ p$ and $g \mapsto p \circ g \circ e$.
+For $\omega$-complete partial orders $D$ and $E$, an *embedding–projection pair* from $D$ to $E$ is a pair of $\omega$-Scott-continuous maps, monotone maps preserving suprema of $\omega$-chains, $e : D \to E$ and $p : E \to D$ with $p(e(x)) = x$ for every $x \in D$ and $e(p(y)) \sqsubseteq y$ for every $y \in E$.
 
-## Depends on
+## Remarks
 
-- [The pointwise directed supremum of Scott-continuous maps is Scott-continuous](../scott-continuous-maps-and-least-fixed-points/scott-continuous-s-sup-image-of-directed.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- Pointed ω-complete partial orders and the pointwise-ordered space of continuous maps between them (statement prerequisite; not yet stated)
+Abramsky and Jung take pointed $\omega$-complete partial orders and continuous maps, with $p \circ e = \mathrm{id}_D$ and $e \circ p \sqsubseteq \mathrm{id}_E$; no least element is needed for the definition. Embedding–projection pairs [compose](trans.md), and an embedding–projection pair $(e, p)$ from $D$ to $E$ lifts to one from $[D \to D]$ to $[E \to E]$, given by $f \mapsto e \circ f \circ p$ and $g \mapsto p \circ g \circ e$.
 
 ## Sources
 

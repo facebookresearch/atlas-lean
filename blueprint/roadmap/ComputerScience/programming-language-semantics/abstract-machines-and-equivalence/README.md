@@ -20,4 +20,3 @@
 - [Call-by-value terminates on simply typed terms](cbv-terminates.md)
 - [Call-by-name terminates on simply typed terms](cbn-terminates.md)
 - [β-normal forms are unique](normal-form-unique.md)
-- [Call-by-value and call-by-name agree up to β](agreement.md)
