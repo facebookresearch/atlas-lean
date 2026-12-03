@@ -117,11 +117,14 @@ private def l1 : List Bool := delimit (delimit (delimit [false]))
 #guard agrees (enc ([[0, 1]], [(0, 0, [(1, 1)])])) (cert [0]) false
 #guard agrees (enc ([[0]], [(0, 0, [])])) (cert [0]) false
 
-/-- A relation whose matching pair is followed by a broken frame. -/
+/-- A relation whose matching pair is followed by a broken frame. The domain
+field holds the single domain `[0]`, so the certificate passes the domain
+phase and the rejection happens in the relation scan. -/
 private def m1 : List Bool :=
-  delimit (cert [0]) ++
+  delimit (bitEncode ([[0]] : List (List ℕ))) ++
     delimit (delimit [] ++ delimit [] ++ (bitEncode ([(0, 0)] : List (ℕ × ℕ)) ++ delimit [true]))
 
+#guard agrees (enc ([[0]], [(0, 0, [(0, 0)])])) (cert [0]) true
 #guard agrees m1 (cert [0]) false
 
 /-- A first index written leniently as the payload `0`, which reads as `2`. -/
