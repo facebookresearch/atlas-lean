@@ -9,7 +9,7 @@ A collision gives $(a/a')^e = y^{b' - b}$ with $0 < |b' - b| < e$ coprime to $e$
 ## Depends on
 
 - [RSA-inversion experiment](../../public-key/hardness-assumptions/rsa-game.md)
-- [Collision resistance and target collision resistance](../collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
 ## Proof depends on
 

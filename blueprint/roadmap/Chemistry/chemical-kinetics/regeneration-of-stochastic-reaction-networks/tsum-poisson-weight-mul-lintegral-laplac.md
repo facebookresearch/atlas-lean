@@ -1,6 +1,6 @@
 # Complex balance and a drift bound give stationarity in Laplace form
 
-Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with finite sets $S$ of species and
+Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with finite sets $S$ of species and
 $\rho$ of reactions, $\kappa \in \mathbb{R}^\rho$ with $\kappa_r \ge 0$ for every $r$, and
 $c \in \mathbb{R}^S$ with $c_s \ge 0$ for every $s$ that is
 [complex balanced](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for $\kappa$. Let $\lambda_r$ be the

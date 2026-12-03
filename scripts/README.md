@@ -25,7 +25,7 @@ collision check, then the compiled audit of trust and dependency policies, which
 longer than the collision check. Every check runs and every failure is reported, unless
 `ATLAS_CHECK_FAIL_FAST=1`, which CI sets for merge groups: `scripts/check.sh` then stops
 at the first failing check.
-With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the nine tool test suites at
+With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the tool test suites at
 its end, whose tests read only scripts, workflows and the pins. CI sets it only on a pull request
 whose every changed path is graph data, documentation, a Lean file of the nine libraries or under
 `provenance/` (`scripts/ci_scope.py`); every other run, merge groups and pushes included, runs
@@ -48,11 +48,20 @@ see [`blueprint/migrations/README.md`](../blueprint/migrations/README.md).
 For the regular quality review, which scores a sample of public statements on faithfulness,
 tactics, Mathlib conventions and code quality with an LLM judge, see
 [`quality_review/RUBRICS.md`](quality_review/RUBRICS.md) and `scripts/quality_review.py --help`.
+The judge is fixed to GPT-6.2 Sol, with no fallback. Run it on Linux with Codex CLI
+and access to `gpt-6.2-sol`. It checks the source-only shell sandbox before judging.
+`cost_usd` is `null` because the CLI does not report a dollar amount. Keep the first
+Sol run separate from earlier Sonnet runs when comparing scores over time.
 Its tests run in preflight; repository CI never calls the judge.
 
 For the reproducible, opt-in Tau Ceti quality evaluation of maintained Atlas
 libraries, see [`QUALITY_EVAL.md`](QUALITY_EVAL.md). Its deterministic tests run
 in preflight; model inference is never launched by repository CI.
+
+For the pull-request pipeline health report (where pull requests wait, why throughput
+moved, the merge queue, review and queueing capacity, the ready tasks' runway and CI), see
+[`pipeline_health.md`](pipeline_health.md). It reads GitHub and the published task lists,
+or replays a saved snapshot offline; its tests need no network.
 
 For the Formal-Math sync manifest, its offline checker (run by preflight on
 files synced from Formal-Math), the divergence helper and the refresh script, see

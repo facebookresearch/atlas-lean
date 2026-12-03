@@ -13,3 +13,6 @@
 - [Lemniscates with many large components](bounded-large-lemniscate-components-refu.md)
 - [Erdős Problem 1215 on short paths in lemniscates](bounded-length-lemniscate-path.md)
 - [MacLane's counterexample on paths in lemniscates](bounded-length-lemniscate-path-refuted.md)
+- [Projections of polynomial lemniscates (Erdős problem 1043)](projections-of-polynomial-lemniscates-erdos-prob/README.md)
+- [Convexity of lemniscate components (Erdős problem 1047)](convexity-of-lemniscate-components-erdos-problem/README.md)
+- [Diameters of lemniscate components (Erdős problem 1048)](diameters-of-lemniscate-components-erdos-problem/README.md)

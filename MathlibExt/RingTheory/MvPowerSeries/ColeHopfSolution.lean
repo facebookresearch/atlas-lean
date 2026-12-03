@@ -149,8 +149,9 @@ theorem existsUnique_burgers_of_heat_boundary [CharZero K] {t x : σ} (hxt : x �
   exact (hu.2 n (Nat.eq_zero_of_le_zero hn)).trans
     (coleHopf_heatSolution_slice hxt hb n (Nat.eq_zero_of_le_zero hn)).symm
 
-/-- The formal Burgers initial-value problem has a unique solution for every
-viscosity, including zero. Only the entire time-zero slice of `v` is used. -/
+/-- Over a field `K` of characteristic zero, with distinct time and space axes (`x ≠ t`), the
+formal Burgers initial-value problem has a unique solution for every viscosity, including zero.
+Only the entire time-zero slice of `v` is used. -/
 theorem existsUnique_burgers [CharZero K] {t x : σ} (hxt : x ≠ t)
     (ν : K) (v : MvPowerSeries σ K) :
     ∃! u : MvPowerSeries σ K, pderiv t u = burgersRhs ν x u ∧
