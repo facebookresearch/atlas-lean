@@ -110,6 +110,33 @@ example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N) (h27 : 27 ∣ N)
   rw [h216] at h24
   exact h24
 
+-- For `f = 4`, the forced chain starts at `7 ∣ 112`, then `25 ∣ 50` and `13 ∣ 26`.
+example : sigmaBiunitary (3 ^ 4) = 112 ∧ sigmaBiunitary (7 ^ 2) = 50 ∧
+    sigmaBiunitary (5 ^ 2) = 26 ∧ sigmaBiunitary (13 ^ 2) = 170 := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 3) (by decide) 4 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 7) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 5) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+-- If a forced prime does not occur squared, the respective product exceeds `3`.
+example : (3 : ℚ) < (495 / 256) * (112 / 81) * (8 / 7) ∧
+    (3 : ℚ) < (495 / 256) * (112 / 81) * (50 / 49) * (6 / 5) ∧
+    (3 : ℚ) < (495 / 256) * (112 / 81) * (50 / 49) * (26 / 25) * (14 / 13) := by
+  norm_num
+
+-- If all three forced primes occur squared, their sums force a third factor of five.
+example : 125 ∣ sigmaBiunitary (7 ^ 2) * sigmaBiunitary (13 ^ 2) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 7) (by decide) 2 (by decide),
+    sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
+    (hf : N.factorization 3 = 4) : N.factorization 2 < 7 := by
+  have hf' : 3 ≤ N.factorization 3 := by omega
+  exact lt_of_not_ge fun he =>
+    not_seven_le_and_factorization_three_eq_four N hN hσ hf' ⟨he, hf⟩
+
 -- Case (A): σ**(3^5) = 28 · 13, and 13 meets the upper bound exactly.
 example : 13 ∣ sigmaBiunitary (3 ^ 5) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ≤ (3 ^ 3 - 1) / 2 := by
   rw [sigmaBiunitary_three_pow_eq_mul 5 3 0 (by decide) (by decide) (by decide)]
