@@ -78,8 +78,9 @@ private lemma ι_readBar (a b : ℤ) {n : ℕ} (F : ComposableArrows C n) :
   dsimp only [coefficientBarι, readBar]
   exact Sigma.ι_comp_desc _ F
 
-private def edgePoint : coefficientBarObj M 1 := (coefficientBarι M edge).hom (1 : ℤ)
-private def targetRightPoint : coefficientBarObj M 0 :=
+private def edgePoint : (coefficientBarObj (A := V) M 1 : V) :=
+  (coefficientBarι M edge).hom (1 : ℤ)
+private def targetRightPoint : (coefficientBarObj (A := V) M 0 : V) :=
   (coefficientBarι M rightVertex).hom (1 : ℤ)
 
 private lemma raw_edge_value : (readBar 2 4 1).hom edgePoint = (1 : ℤ) := by
@@ -170,10 +171,10 @@ private lemma degeneracy_transport_value :
     (coefficientBarι N degenerateEdge).hom (2 : ℤ) at hmap
   exact (congrArg (readBar 3 6 2).hom hmap).trans hread
 
-example : (M.map WalkingParallelPairHom.left).hom (1 : ℤ) = 2 ∧
-    (N.map WalkingParallelPairHom.left).hom (1 : ℤ) = 3 := ⟨rfl, rfl⟩
+example : (M.map WalkingParallelPairHom.left).hom (1 : ℤ) = (2 : ℤ) ∧
+    (N.map WalkingParallelPairHom.left).hom (1 : ℤ) = (3 : ℤ) := ⟨rfl, rfl⟩
 
-example : (α.app .zero).hom (1 : ℤ) = 2 ∧ (α.app .one).hom (1 : ℤ) = 3 ∧
+example : (α.app .zero).hom (1 : ℤ) = (2 : ℤ) ∧ (α.app .one).hom (1 : ℤ) = (3 : ℤ) ∧
     (α.app .zero).hom (1 : ℤ) ≠ (α.app .one).hom (1 : ℤ) := by
   refine ⟨rfl, rfl, ?_⟩
   change (2 : ℤ) ≠ 3
