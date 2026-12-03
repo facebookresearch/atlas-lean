@@ -18,7 +18,11 @@ example (a : Fin 3 → ℤ) (ha : StrictMono a) :
     5 ≤ (generalizedHFoldSumset a ![2, 3, 2] 3).card := by
   have lower := (yangChen_card_generalizedHFoldSumset_ge ![2, 3, 2] (by decide) 3
     (by decide) (by decide)).1 a ha
-  rw [show yangChenBound ![2, 3, 2] 3 = 5 by decide] at lower
+  have hbound : yangChenBound ![2, 3, 2] 3 = 5 := by
+    rw [← (yangChen_card_generalizedHFoldSumset_ge_and_eq_indices ![2, 3, 2] (by decide) 3
+      (by decide) (by decide)).2, generalizedHFoldSumset_eq_image_coefficients]
+    decide
+  rw [hbound] at lower
   exact_mod_cast lower
 
 -- A translated interval attains the five-element bound.
@@ -29,12 +33,12 @@ example : generalizedHFoldSumset ![(-1 : ℤ), 0, 1] ![2, 3, 2] 3 = Finset.Icc (
 -- At full capacity both greedy choices use every copy, including repeated terms.
 example : yangChenBound ![2, 1] 3 = 1 ∧
     generalizedHFoldSumset ![(-3 : ℤ), 4] ![2, 1] 3 = {-2} := by
-  rw [generalizedHFoldSumset_eq_image_coefficients]
-  decide
+  rw [← (yangChen_card_generalizedHFoldSumset_ge_and_eq_indices ![2, 1] (by decide) 3
+    (by decide) (by decide)).2]
+  constructor <;> rw [generalizedHFoldSumset_eq_image_coefficients] <;> decide
 
 -- With one copy of the middle term the pair sums and the doubled last term are distinct.
-private theorem single_middle_sums :
-    generalizedHFoldSumset ![(-1 : ℤ), 1, 4] ![1, 1, 2] 2 = {0, 3, 5, 8} := by
+example : generalizedHFoldSumset ![(-1 : ℤ), 1, 4] ![1, 1, 2] 2 = {0, 3, 5, 8} := by
   rw [generalizedHFoldSumset_eq_image_coefficients]
   decide
 
@@ -50,9 +54,14 @@ private theorem equal_double_sums :
   rw [generalizedHFoldSumset_eq_image_coefficients]
   decide
 
+private theorem double_middle_bound : yangChenBound ![1, 2, 1] 2 = 3 := by
+  rw [← (yangChen_card_generalizedHFoldSumset_ge_and_eq_indices ![1, 2, 1] (by decide) 2
+    (by decide) (by decide)).2, generalizedHFoldSumset_eq_image_coefficients]
+  decide
+
 example : yangChenBound ![1, 2, 1] 2 <
     (generalizedHFoldSumset ![(-1 : ℤ), 1, 4] ![1, 2, 1] 2).card := by
-  rw [unequal_double_sums]
+  rw [double_middle_bound, unequal_double_sums]
   decide
 
 private theorem strictMono_unequal : StrictMono (![(-1 : ℤ), 1, 4] : Fin 3 → ℤ) := by
@@ -70,16 +79,14 @@ example : ¬ (Set.range (![(-1 : ℤ), 1, 4] : Fin 3 → ℤ)).IsAPOfLength 3 :=
   rw [Set.IsAPOfLength.range_fin_three_iff strictMono_unequal]
   decide
 
--- The one-copy clause identifies the bound with the independently enumerated four sums.
-example : yangChenBound ![1, 1, 2] 2 = 4 := by
-  have he := (yangChen_card_generalizedHFoldSumset_eq_three _ strictMono_unequal ![1, 1, 2]
-    (by decide) 2 (by decide) (by decide)).1 rfl
-  rw [single_middle_sums] at he
-  exact he.symm.trans (by decide)
+-- The one-copy clause gives the same cardinality as the independent enumeration.
+example : ((generalizedHFoldSumset ![(-1 : ℤ), 1, 4] ![1, 1, 2] 2).card : ℤ) = 4 := by
+  exact ((yangChen_card_generalizedHFoldSumset_eq_three _ strictMono_unequal ![1, 1, 2]
+    (by decide) 2 (by decide) (by decide)).1 rfl).trans yangChenBound_one_one_two_two
 
 -- The two-copy clause recognizes the progression from the independently enumerated sumset.
 example : (Set.range (![(-1 : ℤ), 1, 3] : Fin 3 → ℤ)).IsAPOfLength 3 := by
   apply ((yangChen_card_generalizedHFoldSumset_eq_three _ strictMono_equal ![1, 2, 1]
     (by decide) 2 (by decide) (by decide)).2 (by decide)).mp
-  rw [equal_double_sums]
+  rw [double_middle_bound, equal_double_sums]
   decide
