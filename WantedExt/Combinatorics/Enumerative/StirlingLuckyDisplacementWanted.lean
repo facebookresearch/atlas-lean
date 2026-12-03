@@ -18,6 +18,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
 
@@ -105,29 +106,6 @@ Proposition 3.8 (`jis-2024-24.6.7-prop-28`). -/
 public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → ℕ)
     (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
     (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
-
-/-- **Admissible lucky sets with two elements.** Let $n$, $h$ and $i$ be natural numbers with
-$h < i \le 2n$. The set $\{h, i\}$ is an $n$-admissible lucky set if and only if $h = 1$ and
-either $i > n$ and $i$ is odd, or $i \le n$.
-
-The bound $i \le 2n$ is the paper's standing assumption that lucky sets lie in
-$\{1, \dots, 2n\}$; without it $\{1, 2n + 1\}$ would satisfy the right-hand side.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 4.1 (`jis-2024-24.6.7-thm-32`). -/
-public theorem_wanted isAdmissibleLuckySet_pair_iff (n h i : ℕ) (hhi : h < i) (hi : i ≤ 2 * n) :
-    IsAdmissibleLuckySet n {h, i} ↔ h = 1 ∧ (n < i ∧ Odd i ∨ i ≤ n)
-
-/-- **Counting admissible lucky sets with two elements.** For every integer $n \ge 1$, the number
-of $n$-admissible lucky sets with exactly two elements is $n - 1 + \lceil (n - 1)/2 \rceil$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Corollary 4.2 (`jis-2024-24.6.7-cor-33`). -/
-public theorem_wanted ncard_admissibleLuckySet_card_two (n : ℕ) (hn : 1 ≤ n) :
-    {S : Finset ℕ | IsAdmissibleLuckySet n S ∧ S.card = 2}.ncard =
-      n - 1 + ⌈((n - 1 : ℕ) : ℚ) / 2⌉₊
 
 /-- **Stirling permutations whose second lucky car is $n$.** Let $w = w_1 \cdots w_{2n}$ be a
 Stirling permutation of order $n$, read as a parking function of length $2n$, such that car $n$

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.LaurentCartierCongruence
+import MathlibExt.NumberTheory.ConstantTermLinearRepresentationStep
 import Mathlib.Data.Nat.Count
 import Mathlib.Data.Nat.Log
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -19,11 +20,25 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Density-one zeros of constant terms modulo a prime
+# Density-one zeros and recurrence of constant terms modulo a prime
 
-If a prime divides the constant term of some power of a Laurent polynomial `P`, the zeros of
-the constant terms of `P ^ n * Q` modulo that prime have density one for every `Q`. The
-residue sequence has arbitrarily long zero runs and is uniformly recurrent only if it is zero.
+If a prime divides the constant term of some power of a Laurent polynomial `P` with integer
+coefficients, the zeros of the constant terms of `P ^ n * Q` modulo that prime have density one
+for every Laurent polynomial `Q` with integer coefficients. The residue sequence has arbitrarily
+long zero runs and is uniformly recurrent only if it is zero. If the constant term of some
+positive power of `P` is nonzero modulo the prime, then the residues of the constant terms of
+`P ^ n * Q` are recurrent: each finite block occurs again at some positive shift.
+
+## References
+
+* Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with Applications
+  to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2, Lemma 3 (p. 4),
+  Theorem 14 (p. 9), Proposition 15 (p. 10), and Definition 18 and Proposition 19 (p. 11).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
+* Eric S. Rowland and Doron Zeilberger, *A case study in meta-automation: automatic generation
+  of congruence automata for combinatorial sequences*, Journal of Difference Equations and
+  Applications 20 (2014), 973–988. The prime-modulus Cartier congruence used here is Kohen's
+  formulation of the Rowland–Zeilberger step.
 -/
 
 namespace MetaMathlibExt
@@ -53,12 +68,60 @@ public def IsUniformlyRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
   ∀ i ℓ : ℕ, ∃ C, ∀ i', SeqFactorOccursAt s i ℓ i' →
     ∃ j, 0 < j ∧ j ≤ C ∧ SeqFactorOccursAt s i ℓ (i' + j)
 
-namespace constantTerm_zero_density_mod_prime
+/-- **Occurrence as equality of finite blocks.** For a sequence with values in `α`, a factor
+of length `ℓ` at `i` occurs at `i'` exactly when the two blocks indexed by `Fin ℓ` agree. -/
+public theorem seqFactorOccursAt_iff {α : Type*} {s : ℕ → α} {i ℓ i' : ℕ} :
+    SeqFactorOccursAt s i ℓ i' ↔
+      (fun t : Fin ℓ => s (i' + (t : ℕ))) = fun t : Fin ℓ => s (i + (t : ℕ)) := by
+  exact ⟨fun h => funext fun t => h t t.isLt, fun h t ht => congrFun h ⟨t, ht⟩⟩
+
+/-- **Constant sequences are uniformly recurrent.** For any value `a`, every occurrence of
+any factor of the constant sequence with value `a` occurs again one position later. -/
+public theorem isUniformlyRecurrentSeq_const {α : Type*} (a : α) :
+    IsUniformlyRecurrentSeq (fun _ => a) := by
+  intro i ℓ
+  exact ⟨1, fun _ _ => ⟨1, Nat.one_pos, le_rfl, seqFactorOccursAt_iff.mpr rfl⟩⟩
+
+/-- **Recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is recurrent if every
+occurrence of a factor is followed by a later occurrence: for all $i, \ell \in \mathbb{N}$ there
+is $j > 0$ such that $s(i + j + t) = s(i + t)$ for every $t < \ell$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Definition 18 (p. 11). -/
+public def IsRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
+  ∀ i ℓ : ℕ, ∃ j, 0 < j ∧ SeqFactorOccursAt s i ℓ (i + j)
+
+/-- **A recurrent sequence repeats each value at a later index.** Given a recurrent sequence
+`s` with values in any type and an index `i`, there is a positive shift `j` with `s (i + j) = s i`.
+-/
+public theorem IsRecurrentSeq.exists_pos_shift_eq {α : Type*} {s : ℕ → α}
+    (h : IsRecurrentSeq s) (i : ℕ) : ∃ j > 0, s (i + j) = s i := by
+  obtain ⟨j, hj, hocc⟩ := h i 1
+  exact ⟨j, hj, by simpa only [Nat.add_zero] using hocc 0 Nat.zero_lt_one⟩
+
+/-- **Uniformly recurrent sequences are recurrent.** Every uniformly recurrent sequence
+$s : \mathbb{N} \to \alpha$, with values in any type $\alpha$, is recurrent.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Definitions 1 and 18. -/
+public theorem IsUniformlyRecurrentSeq.isRecurrentSeq {α : Type*} {s : ℕ → α}
+    (h : IsUniformlyRecurrentSeq s) : IsRecurrentSeq s := by
+  intro i ℓ
+  obtain ⟨C, hC⟩ := h i ℓ
+  obtain ⟨j, hj, -, hocc⟩ := hC i fun _ _ => rfl
+  exact ⟨j, hj, hocc⟩
 
 open AddMonoidAlgebra
 
--- A gap of zero digits separates the constant terms of the two factors.
-private theorem split_constantTerm {r p : ℕ} (hp : p.Prime)
+/-- **Constant-term congruence for separated factors.** Let $p$ be a prime and $P,R$ Laurent
+polynomials in $r$ variables over $\mathbb{Z}$. For natural numbers $s,n$, suppose that the
+largest absolute exponent of a variable in any monomial of $R$ is less than $p^s$, taking
+this maximum to be zero when there are no exponents (in particular when $R = 0$ or $r = 0$).
+Then the constant term of $P^{p^s n}R$ is the product of the constant terms of $P^n$ and $R$
+modulo $p$. -/
+public theorem constantTerm_pow_mul_modEq_of_laurentDeg_lt {r p : ℕ} (hp : p.Prime)
     (P R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (s n : ℕ) (hR : laurentDeg R < p ^ s) :
     (P ^ (p ^ s * n) * R).coeff 0 ≡ (P ^ n).coeff 0 * R.coeff 0 [ZMOD p] := by
   classical
@@ -96,6 +159,8 @@ private theorem split_constantTerm {r p : ℕ} (hp : p.Prime)
     simp only [Nat.add_zero, pow_zero, one_mul] at hstep
     rw [pow_succ', Nat.mul_assoc]
     exact hstep.trans (by simpa [coeff_laurentCartier hp.ne_zero] using ih _ hdeg)
+
+namespace constantTerm_zero_density_mod_prime
 
 -- Read the low digits first. The bound on the Laurent degree is independent of their number.
 private theorem read_suffix {r p : ℕ} (hp : p.Prime) (P : AddMonoidAlgebra ℤ (Fin r → ℤ))
@@ -145,10 +210,10 @@ private theorem exists_zero_digit {r p : ℕ} (hp : p.Prime)
   rw [Nat.mul_comm (a * a * h + a * w)]
   apply (hread _).dvd_iff.mpr
   rw [show a * a * h + a * w = a * (a * h + w) by ring]
-  apply (split_constantTerm hp P R s _ (hR.trans_lt hm)).dvd_iff.mpr
+  apply (constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P R s _ (hR.trans_lt hm)).dvd_iff.mpr
   apply dvd_mul_of_dvd_left
   rw [pow_add]
-  apply (split_constantTerm hp P (P ^ w) s h hdeg).dvd_iff.mpr
+  apply (constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P (P ^ w) s h hdeg).dvd_iff.mpr
   exact dvd_mul_of_dvd_right hw _
 
 open Finset Filter
@@ -216,9 +281,9 @@ private theorem density_of_zero_digit {B d : ℕ} (hB : 1 < B) (hd : d < B) (S :
     simpa [c, Nat.count_eq_card_filter_range] using
       ((range N).card_filter_add_card_filter_not (· ∈ S))
   have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hc
+  rw [Set.hasDensity_nat_iff]
   apply (show Tendsto _ _ (𝓝 (1 : ℝ)) by simpa using h).congr'
   filter_upwards [eventually_ge_atTop 1] with N hN
-  simp only [Set.partialDensity, Set.inter_univ, Set.univ_inter, Set.ncard_Iio_nat]
   have hsum : ((S ∩ Set.Iio N).ncard : ℝ) + c N = N := by exact_mod_cast hpart N
   change 1 - (c N : ℝ) / N = _
   field_simp
@@ -282,6 +347,46 @@ public theorem constantTerm_zero_density_mod_prime {r p : ℕ} (hp : p.Prime)
   intro L
   obtain ⟨i, hi⟩ := hruns L
   exact ⟨i, fun t ht => (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (hi t ht)⟩
+
+/-- **Recurrence of constant-term sequences modulo a prime.** Let $p$ be a prime and let $P$ and
+$Q$ be Laurent polynomials in $r$ variables with integer coefficients; write $\mathrm{ct}[F]$ for
+the constant term of a Laurent polynomial $F$. If $p \nmid \mathrm{ct}[P^{n_0}]$ for some
+$n_0 > 0$, then the sequence of residues $(\mathrm{ct}[P^n Q] \bmod p)_{n \ge 0}$ in
+$\mathbb{Z}/p\mathbb{Z}$ is recurrent.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Proposition 19 (`jis-2026-26.4.2-prop-19`). -/
+public theorem isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
+    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
+    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p) := by
+  obtain ⟨n₀, hn₀, hct⟩ := hP
+  -- The return of the coefficient vector supplies a positive exponent with constant term one.
+  obtain ⟨d, hd⟩ := exists_sigma_pow_V_contains_V_zero hp P (laurentDeg P) (Nat.le_succ _)
+  obtain ⟨j, -, hj⟩ := hd n₀ hct
+  let N := p ^ d * n₀ + j
+  have hN : 0 < N := (Nat.mul_pos (pow_pos hp.pos d) hn₀).trans_le (Nat.le_add_right _ _)
+  have hc : (P ^ N).coeff 0 ≡ 1 [ZMOD p] := by
+    have hmem : (0 : Fin r → ℤ) ∈ Fintype.piFinset
+        (fun _ : Fin r => Finset.Icc (-(laurentDeg P : ℤ)) (laurentDeg P : ℤ)) := by
+      simp [Fintype.mem_piFinset]
+    simpa [N] using hj 0 hmem
+  intro i ℓ
+  let deg (t : ℕ) := laurentDeg (P ^ (i + t) * Q)
+  let s := (Finset.range ℓ).sup deg
+  refine ⟨p ^ s * N, Nat.mul_pos (pow_pos hp.pos s) hN, seqFactorOccursAt_iff.mpr ?_⟩
+  funext j
+  let t : ℕ := j
+  have ht : t < ℓ := j.isLt
+  change ((P ^ (i + p ^ s * N + t) * Q).coeff 0 : ZMod p) =
+    ((P ^ (i + t) * Q).coeff 0 : ZMod p)
+  have hdeg : deg t < p ^ s :=
+    (Finset.le_sup (f := deg) (Finset.mem_range.mpr ht)).trans_lt (Nat.lt_pow_self hp.one_lt)
+  have hsplit := constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P (P ^ (i + t) * Q) s N hdeg
+  rw [show i + p ^ s * N + t = p ^ s * N + (i + t) by ac_rfl, pow_add, mul_assoc]
+  rw [ZMod.intCast_eq_intCast_iff]
+  exact hsplit.trans (by simpa only [one_mul] using hc.mul (Int.ModEq.refl _))
 
 end
 

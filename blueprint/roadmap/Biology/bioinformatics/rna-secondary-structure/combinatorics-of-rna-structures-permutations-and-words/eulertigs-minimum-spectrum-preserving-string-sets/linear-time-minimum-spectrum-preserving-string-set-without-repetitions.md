@@ -8,6 +8,11 @@
 
 - [Minimum walk cover of a bidirected graph by imbalance](minimum-walk-cover-of-a-bidirected-graph-by-imbalance.md)
 
+## Proof depends on
+
+- [Euler circuit criterion for directed multigraphs](../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/exists-is-euler-circuit-iff.md)
+- [Hierholzer's algorithm finds Euler circuits in directed multigraphs](../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/hierholzer-is-euler-circuit.md)
+
 ## Expansion
 
 The compacted arc-centric bidirected de Bruijn graph is built in $O(\|I\| \log |\Sigma|)$ time from a suffix-tree-type index of the input, and has $O(\|I\|)$ nodes and arcs. Since every walk of $w$ walks pays $k-1$ overlap characters, minimizing total length means minimizing $w$, which the imbalance bound settles exactly; spelling the walks takes time linear in the output, which is no larger than the input.

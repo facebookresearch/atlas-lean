@@ -134,91 +134,52 @@ lemma fwr_faceCutFlip_aux_h {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
   rw [bdEdge_mk, jec_mem_leftRegion, jec_mem_leftRegion] at h
   exact h
 
-/-- Adjacent faces lie on different sides of `Vc` iff `Vc` traverses their shared primal edge an odd
-number of times. -/
-lemma fwr_faceCutFlip {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {c d : Site 2} (hcd : (hypercubicLattice 2).Adj c d) :
+/-- The parity flip `fwr_faceCutFlip` for adjacent faces `c, d` where `d` is the right or upper
+neighbour of `c`, i.e. `d 0 = c 0 + 1` or `d 1 = c 1 + 1`. -/
+private lemma fwr_faceCutFlip_fwd {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
+    {c d : Site 2} (hcd : (hypercubicLattice 2).Adj c d) (hfwd : d 0 = c 0 + 1 ∨ d 1 = c 1 + 1) :
     (fwr_faceInside Vc c ↔ ¬ fwr_faceInside Vc d)
       ↔ Odd (Vc.edges.count (sharedPrimalEdge c d)) := by
-  classical
-  set x := c 0 with hx
-  set y := c 1 with hy
+  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hcd
+  set x := c 0
+  set y := c 1
   have hc : c = ![x, y] := by funext i; fin_cases i <;> rfl
-  have hcd' := hcd
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hcd'
-  by_cases h0 : d 0 = c 0 + 1
-  · have hd0 : d 0 = x + 1 := by rw [hx]; omega
-    have hd1 : d 1 = y := by rw [hy]; omega
+  rcases hfwd with h0 | h1
+  · have hd1 : d 1 = y := by omega
     have hd : d = ![x + 1, y] := by
       funext i; fin_cases i
-      · simpa using hd0
+      · simpa using h0
       · simpa using hd1
     have hc1 : (hypercubicLattice 2).Adj (![x + 1, y + 1] : Site 2) (![x + 2, y + 1] : Site 2) := by
       simp [hypercubicLattice_adj, Fin.sum_univ_two]
     rw [hc, hd, fwr_faceInside_mk, fwr_faceInside_mk, fwr_sharedEdge_eq_crossEdge_horiz]
     rw [show (x + 1 + 1 : ℤ) = x + 2 by ring]
     rw [← fwr_faceCutFlip_aux_h Vc hc1]
-  · by_cases h0' : c 0 = d 0 + 1
-    · have hd0 : d 0 = x - 1 := by rw [hx]; omega
-      have hd1 : d 1 = y := by rw [hy]; omega
-      have hd : d = ![x - 1, y] := by
-        funext i; fin_cases i
-        · simpa using hd0
-        · simpa using hd1
-      have hc1 : (hypercubicLattice 2).Adj (![(x - 1) + 1, y + 1] : Site 2)
-          (![(x - 1) + 2, y + 1] : Site 2) := by
-        rw [hypercubicLattice_adj, Fin.sum_univ_two]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; omega
-      have hshare : sharedPrimalEdge c d = sharedPrimalEdge (![x - 1, y] : Site 2)
-          (![(x - 1) + 1, y] : Site 2) := by
-        rw [hc, hd, sharedPrimalEdge_comm_of_adj (by
-          rw [hypercubicLattice_adj, Fin.sum_univ_two]
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; omega)]
-        congr 2; omega
-      rw [hshare, fwr_sharedEdge_eq_crossEdge_horiz, hc, hd,
-        fwr_faceInside_mk, fwr_faceInside_mk]
-      have := fwr_faceCutFlip_aux_h Vc hc1
-      rw [show ((x - 1) + 1 : ℤ) = x by ring, show ((x - 1) + 2 : ℤ) = x + 1 by ring] at this ⊢
-      rw [← this]
-      exact fwr_paritySwap _ _
-    · have hveq0 : d 0 = c 0 := by omega
-      by_cases h1 : d 1 = c 1 + 1
-      · have hd0 : d 0 = x := by rw [hx]; exact hveq0
-        have hd1 : d 1 = y + 1 := by rw [hy]; omega
-        have hd : d = ![x, y + 1] := by
-          funext i; fin_cases i
-          · simpa using hd0
-          · simpa using hd1
-        have hc1 : (hypercubicLattice 2).Adj (![x + 1, y + 1] : Site 2)
-            (![x + 1, y + 2] : Site 2) := by
-          simp [hypercubicLattice_adj, Fin.sum_univ_two]
-        rw [hc, hd, fwr_faceInside_mk, fwr_faceInside_mk, fwr_sharedEdge_eq_crossEdge_vert]
-        rw [show (y + 1 + 1 : ℤ) = y + 2 by ring]
-        rw [← fwr_faceCutFlip_aux_h Vc hc1]
-      · have hd0 : d 0 = x := by rw [hx]; exact hveq0
-        have hd1 : d 1 = y - 1 := by rw [hy]; omega
-        have hd : d = ![x, y - 1] := by
-          funext i; fin_cases i
-          · simpa using hd0
-          · simpa using hd1
-        have hc1 : (hypercubicLattice 2).Adj (![x + 1, (y - 1) + 1] : Site 2)
-            (![x + 1, (y - 1) + 2] : Site 2) := by
-          rw [hypercubicLattice_adj, Fin.sum_univ_two]
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; omega
-        have hshare : sharedPrimalEdge c d = sharedPrimalEdge (![x, y - 1] : Site 2)
-            (![x, (y - 1) + 1] : Site 2) := by
-          rw [hc, hd, sharedPrimalEdge_comm_of_adj (by
-            rw [hypercubicLattice_adj, Fin.sum_univ_two]
-            simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; omega)]
-          congr 2
-          funext i; fin_cases i
-          simp only [Matrix.cons_val_fin_one]; omega
-        rw [hshare, fwr_sharedEdge_eq_crossEdge_vert, hc, hd,
-          fwr_faceInside_mk, fwr_faceInside_mk]
-        have := fwr_faceCutFlip_aux_h Vc hc1
-        rw [show ((y - 1) + 1 : ℤ) = y by ring, show ((y - 1) + 2 : ℤ) = y + 1 by ring] at this ⊢
-        rw [← this]
-        exact fwr_paritySwap _ _
+  · have hd0 : d 0 = x := by omega
+    have hd : d = ![x, y + 1] := by
+      funext i; fin_cases i
+      · simpa using hd0
+      · simpa using h1
+    have hc1 : (hypercubicLattice 2).Adj (![x + 1, y + 1] : Site 2) (![x + 1, y + 2] : Site 2) := by
+      simp [hypercubicLattice_adj, Fin.sum_univ_two]
+    rw [hc, hd, fwr_faceInside_mk, fwr_faceInside_mk, fwr_sharedEdge_eq_crossEdge_vert]
+    rw [show (y + 1 + 1 : ℤ) = y + 2 by ring]
+    rw [← fwr_faceCutFlip_aux_h Vc hc1]
+
+/-- Adjacent faces lie on different sides of `Vc` iff `Vc` traverses their shared primal edge an odd
+number of times. -/
+lemma fwr_faceCutFlip {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
+    {c d : Site 2} (hcd : (hypercubicLattice 2).Adj c d) :
+    (fwr_faceInside Vc c ↔ ¬ fwr_faceInside Vc d)
+      ↔ Odd (Vc.edges.count (sharedPrimalEdge c d)) := by
+  by_cases hfwd : d 0 = c 0 + 1 ∨ d 1 = c 1 + 1
+  · exact fwr_faceCutFlip_fwd Vc hcd hfwd
+  · -- otherwise `c` is the right or upper neighbour of `d`; swap the roles of `c` and `d`
+    have hbwd : c 0 = d 0 + 1 ∨ c 1 = d 1 + 1 := by
+      rw [hypercubicLattice_adj, Fin.sum_univ_two] at hcd
+      omega
+    rw [iff_not_comm, sharedPrimalEdge_comm_of_adj hcd]
+    exact fwr_faceCutFlip_fwd Vc hcd.symm hbwd
 
 /-! ## C. Walks without repeated edges -/
 
