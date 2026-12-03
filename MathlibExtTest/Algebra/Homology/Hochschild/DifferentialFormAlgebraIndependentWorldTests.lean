@@ -135,6 +135,7 @@ private def image : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
     (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f 1 word)
 
 private lemma square : forwardImage = image := by
+  dsimp only [forwardImage, image]
   simpa only [LinearMap.comp_apply] using
     LinearMap.congr_fun (coefficientFormProjection_algebra g f compatible 1) word
 
@@ -158,6 +159,7 @@ example :
   have bad := congrArg read hz
   simp only [hv, map_zero] at bad
   have hc := congrArg (fun a : A => a.coeff 0) bad
-  norm_num at hc
+  have hbad : (2 : ZMod 6) = 0 := by simpa using hc
+  exact (by decide : (2 : ZMod 6) ≠ 0) hbad
 
 end DifferentialFormAlgebraIndependentWorldTests
