@@ -43,9 +43,11 @@ computes the input that makes the model follow a plasma or effect-site target (`
 
 The eigenvalues of `M` are found by symmetrizing it with the square roots of the volumes: the
 symmetric matrix has an orthonormal eigenbasis (the spectral theorem), each of its eigenspaces is
-a line, its quadratic form is negative definite, and away from the peripheral exit rates
-`Q₂ / V₂`, `Q₃ / V₃` its eigenvalues solve a secular equation that is increasing between them,
-which places one eigenvalue on each side of and between the exit rates.
+a line, so its three eigenvalues are distinct, and its quadratic form is negative definite. An
+eigenvalue `μ` other than `-Q₂ / V₂` and `-Q₃ / V₃` solves a secular equation whose two sides
+differ by a strictly monotone function between these points, so at most one eigenvalue lies in
+each interval they cut out; this places the exit rates `Q₂ / V₂` and `Q₃ / V₃` of the peripheral
+compartments between the negatives of the eigenvalues.
 
 ## Main definitions
 
@@ -136,7 +138,8 @@ def IsSolution (p : Params) (u : ℝ → ℝ) (A₁ A₂ A₃ : ℝ → ℝ) : P
       HasDerivWithinAt A₃ (p.Q₃ * (A₁ t / p.V₁ - A₃ t / p.V₃)) (Ici 0) t
 
 /-- **Target-controlled infusion rate of the three-compartment mammillary model.** For a plasma
-target `c` with derivative `c'` and initial peripheral amounts `a₂` and `a₃`, the infusion rate
+target `c`, a function `c'` (the target's derivative) and initial peripheral amounts `a₂` and
+`a₃`, the infusion rate
 `V₁ c'(t) + CL c(t) + Q₂ (c(t) - A₂(t) / V₂) + Q₃ (c(t) - A₃(t) / V₃)`, where `Aⱼ` is the
 peripheral amount `relaxation (Qⱼ / Vⱼ) (fun s ↦ Qⱼ * c s) aⱼ` driven by the central
 concentration `c`:
@@ -693,6 +696,7 @@ section Solutions
 
 variable {p : Params}
 
+-- The right-hand side `M A + u e₁` in the clearance form of the amount equations.
 private theorem rateMatrix_mulVec_add (u A₁ A₂ A₃ : ℝ) :
     rateMatrix p *ᵥ ![A₁, A₂, A₃] + u • Pi.single 0 1 =
       ![u - p.CL * (A₁ / p.V₁) - p.Q₂ * (A₁ / p.V₁ - A₂ / p.V₂) - p.Q₃ * (A₁ / p.V₁ - A₃ / p.V₃),
@@ -700,6 +704,7 @@ private theorem rateMatrix_mulVec_add (u A₁ A₂ A₃ : ℝ) :
   funext i
   fin_cases i <;> simp [rateMatrix] <;> ring
 
+-- The amount equations are the linear system `A' = M A + u e₁` for the vector of amounts.
 private theorem isSolution_iff_vec (u A₁ A₂ A₃ : ℝ → ℝ) :
     IsSolution p u A₁ A₂ A₃ ↔ ∀ t, 0 ≤ t →
       HasDerivWithinAt (fun s ↦ ![A₁ s, A₂ s, A₃ s])
@@ -709,6 +714,7 @@ private theorem isSolution_iff_vec (u A₁ A₂ A₃ : ℝ → ℝ) :
     Fin.forall_fin_succ]
   simp
 
+-- `M` is a Metzler matrix: its off-diagonal entries are nonnegative.
 private theorem rateMatrix_offDiag_nonneg (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂) (hV₃ : 0 < p.V₃)
     (hQ₂ : 0 ≤ p.Q₂) (hQ₃ : 0 ≤ p.Q₃) : ∀ i j, i ≠ j → 0 ≤ rateMatrix p i j := by
   intro i j hij
@@ -717,6 +723,7 @@ private theorem rateMatrix_offDiag_nonneg (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V�
       cons_val_fin_one, Fin.mk_one, Fin.zero_eta, Fin.reduceFinMk, Fin.isValue] <;>
     positivity
 
+-- The columns of `M` sum to `-k₁₀`, `0` and `0`.
 private theorem rateMatrix_colSum :
     ∑ i, rateMatrix p i 0 = -(p.CL / p.V₁) ∧ ∑ i, rateMatrix p i 1 = 0 ∧
       ∑ i, rateMatrix p i 2 = 0 := by
@@ -775,11 +782,13 @@ private theorem IsSolution.eqOn {u A₁ A₂ A₃ B₁ B₂ B₃ : ℝ → ℝ} 
   have e : ![A₁ t, A₂ t, A₃ t] = ![B₁ t, B₂ t, B₃ t] := eA.trans eB.symm
   exact ⟨congrFun e 0, congrFun e 1, congrFun e 2⟩
 
+-- A matrix and a vector with nonnegative entries have a nonnegative product.
 private theorem mulVec_nonneg_of {M : Matrix (Fin 3) (Fin 3) ℝ} {x : Fin 3 → ℝ}
     (hM : ∀ i j, 0 ≤ M i j) (hx : ∀ k, 0 ≤ x k) (i : Fin 3) : 0 ≤ (M *ᵥ x) i := by
   simp only [Matrix.mulVec, dotProduct]
   exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (hM i k) (hx k)
 
+-- The coordinates of an interval integral of coordinatewise nonnegative vectors are nonnegative.
 private theorem intervalIntegral_apply_nonneg {f : ℝ → Fin 3 → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hf : ∀ s ∈ Icc 0 t, ∀ i, 0 ≤ f s i) (i : Fin 3) : 0 ≤ (∫ s in (0 : ℝ)..t, f s) i := by
   by_cases hi : IntervalIntegrable f volume 0 t
@@ -859,11 +868,13 @@ private theorem hasDerivWithinAt_relaxation_Ici {α β z₀ : ℝ} {f : ℝ → 
   rw [heq ht]
   simp [g, max_eq_left ht]
 
+-- Such a relaxation is continuous on `t ≥ 0`.
 private theorem continuousOn_relaxation_Ici {α β z₀ : ℝ} {f : ℝ → ℝ}
     (hf : ContinuousOn f (Ici 0)) :
     ContinuousOn (relaxation α (fun s ↦ β * f s) z₀) (Ici 0) := fun _ ht ↦
   (hasDerivWithinAt_relaxation_Ici hf ht).continuousWithinAt
 
+-- The effect-site concentration solves the lag equation within `t ≥ 0`.
 private theorem effectConc_hasDerivWithinAt {ke0 Ce0 : ℝ} {Cp : ℝ → ℝ}
     (hCp : ContinuousOn Cp (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (effectConc ke0 Ce0 Cp) (ke0 * (Cp t - effectConc ke0 Ce0 Cp t))
@@ -874,6 +885,8 @@ private theorem effectConc_hasDerivWithinAt {ke0 Ce0 : ℝ} {Cp : ℝ → ℝ}
   convert h using 1
   ring
 
+-- Every solution of the lag equation within `t ≥ 0` is the effect-site concentration from its
+-- initial value, by `eq_effectConc_of_ode` applied to `C_e - C_e(0) e^{-k_e0 t}`.
 private theorem eq_effectConc_of_hasDerivWithinAt {ke0 : ℝ} {Cp Ce : ℝ → ℝ}
     (hCp : ContinuousOn Cp (Ici 0))
     (hCe : ∀ t, 0 ≤ t → HasDerivWithinAt Ce (ke0 * (Cp t - Ce t)) (Ici 0) t) {t : ℝ}
@@ -900,12 +913,15 @@ private theorem eq_effectConc_of_hasDerivWithinAt {ke0 : ℝ} {Cp Ce : ℝ → �
   rw [e]
   linarith
 
+-- From an empty effect site, the effect-site concentration is the convolution of `C_p` with
+-- `k_e0 e^{-k_e0 t}`.
 private theorem effectConc_zero_eq_integral (ke0 : ℝ) (Cp : ℝ → ℝ) (t : ℝ) :
     effectConc ke0 0 Cp t = ∫ s in (0 : ℝ)..t, ke0 * exp (-ke0 * (t - s)) * Cp s := by
   simp only [effectConc, relaxation, zero_mul, zero_add]
   refine intervalIntegral.integral_congr fun s _ ↦ ?_
   ring
 
+-- A solution of `D' = -k D` within `t ≥ 0` with `D(0) = 0` vanishes for `t ≥ 0`.
 private theorem eq_zero_of_hasDerivWithinAt {k : ℝ} {D : ℝ → ℝ}
     (hD : ∀ t, 0 ≤ t → HasDerivWithinAt D (-k * D t) (Ici 0) t) (h0 : D 0 = 0) {t : ℝ}
     (ht : 0 ≤ t) : D t = 0 := by
@@ -933,6 +949,8 @@ section Targets
 
 variable {p : Params}
 
+-- The amounts `(V₁ c, A₂, A₃)`, with the peripheral amounts of `tciRate`, solve the amount
+-- equations with input `tciRate`.
 private theorem tci_isSolution (hV₁ : p.V₁ ≠ 0) {c c' : ℝ → ℝ}
     (hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t) (a₂ a₃ : ℝ) :
     IsSolution p (tciRate p c c' a₂ a₃) (fun t ↦ p.V₁ * c t)
@@ -954,6 +972,7 @@ private theorem tci_isSolution (hV₁ : p.V₁ ≠ 0) {c c' : ℝ → ℝ}
     rw [hV]
     ring
 
+-- `tciRate` is continuous on `t ≥ 0` for a target with a continuous derivative.
 private theorem continuousOn_tciRate {c c' : ℝ → ℝ}
     (hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t) (hc' : ContinuousOn c' (Ici 0))
     (a₂ a₃ : ℝ) : ContinuousOn (tciRate p c c' a₂ a₃) (Ici 0) := by
@@ -964,6 +983,7 @@ private theorem continuousOn_tciRate {c c' : ℝ → ℝ}
   exact (((hc'.const_smul p.V₁).add (hcc.const_smul p.CL)).add
     ((hcc.sub (h₂.div_const _)).const_smul p.Q₂)).add ((hcc.sub (h₃.div_const _)).const_smul p.Q₃)
 
+-- Every solution with input `tciRate` from `(V₁ c(0), a₂, a₃)` has plasma concentration `c`.
 private theorem tci_follows (hV₁ : p.V₁ ≠ 0) {c c' : ℝ → ℝ}
     (hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t) (hc' : ContinuousOn c' (Ici 0))
     {a₂ a₃ : ℝ} {A₁ A₂ A₃ : ℝ → ℝ} (h : IsSolution p (tciRate p c c' a₂ a₃) A₁ A₂ A₃)
@@ -974,6 +994,8 @@ private theorem tci_follows (hV₁ : p.V₁ ≠ 0) {c c' : ℝ → ℝ}
   rw [e]
   field_simp
 
+-- An input whose solution has plasma concentration `c` is `tciRate`: the peripheral amounts are
+-- then those of `tciRate`, and the central equation gives the input.
 private theorem tci_unique (hV₁ : p.V₁ ≠ 0) (hV₂ : p.V₂ ≠ 0) (hV₃ : p.V₃ ≠ 0) {c c' : ℝ → ℝ}
     (hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t) {a₂ a₃ : ℝ} {u B₁ B₂ B₃ : ℝ → ℝ}
     (h : IsSolution p u B₁ B₂ B₃) (h₂ : B₂ 0 = a₂) (h₃ : B₃ 0 = a₃)
@@ -1008,6 +1030,7 @@ private theorem tci_unique (hV₁ : p.V₁ ≠ 0) (hV₂ : p.V₂ ≠ 0) (hV₃ 
   rw [tciRate]
   linarith
 
+-- The effect-site concentration for a constant plasma concentration.
 private theorem effectConc_const {ke0 : ℝ} (hk : ke0 ≠ 0) (c Ce0 t : ℝ) :
     effectConc ke0 Ce0 (fun _ ↦ c) t = c + (Ce0 - c) * exp (-ke0 * t) := by
   have e : effectConc ke0 Ce0 (fun _ ↦ c) t =
@@ -1015,6 +1038,7 @@ private theorem effectConc_const {ke0 : ℝ} (hk : ke0 ≠ 0) (c Ce0 t : ℝ) :
   rw [e, MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_eq_of_ne_zero hk,
     mul_div_cancel_left₀ c hk]
 
+-- Its gap to the plasma concentration halves over `log 2 / k_e0`.
 private theorem effectConc_const_halving {ke0 : ℝ} (hk : ke0 ≠ 0) (c Ce0 t : ℝ) :
     c - effectConc ke0 Ce0 (fun _ ↦ c) (t + Real.log 2 / ke0) =
       (c - effectConc ke0 Ce0 (fun _ ↦ c) t) / 2 := by
@@ -1023,6 +1047,7 @@ private theorem effectConc_const_halving {ke0 : ℝ} (hk : ke0 ≠ 0) (c Ce0 t :
     exp_sub, exp_log two_pos]
   ring
 
+-- A longer half-time gives a lower effect-site concentration after a step from `0`.
 private theorem effectConc_lt_of_halfTime_lt {τ τ' c t : ℝ} (hτ : 0 < τ) (hττ' : τ < τ')
     (hc : 0 < c) (ht : 0 < t) :
     effectConc (Real.log 2 / τ') 0 (fun _ ↦ c) t <
@@ -1047,53 +1072,60 @@ that starts at `C_e0`; `M` is the rate matrix (`rateMatrix`), `e₁ = Pi.single 
 derivatives are taken within `t ≥ 0`. Then:
 
 1. `(A₁, A₂, A₃)` solves the amount equations exactly when `A = ![A₁, A₂, A₃]` solves
-   `A' = M A + u e₁` at every `t ≥ 0`; the off-diagonal entries of `M` are nonnegative and its
-   columns sum to `-CL / V₁`, `0` and `0`. For every input `u` continuous on `t ≥ 0` and all
-   initial amounts there is a solution, and two solutions with the same input, continuous on
-   `t ≥ 0`, and the same initial amounts agree for `t ≥ 0`. Every solution has
-   `(A₁ + A₂ + A₃)' = u - CL C₁` at every `t ≥ 0`. If `u` is continuous and nonnegative on
-   `t ≥ 0` and the initial amounts are nonnegative, then `A₁, A₂, A₃ ≥ 0` for `t ≥ 0`, and for
-   `C_e0 ≥ 0` also `C_e ≥ 0` there and, for `EC50 > 0`, `γ > 0` and `Emax ≥ 0`, the drug effect
-   `response E0 Emax EC50 γ (C_e t)` lies between `E0` and `E0 + Emax`.
+    `A' = M A + u e₁` at every `t ≥ 0`; the off-diagonal entries of `M` are nonnegative and its
+    columns sum to `-CL / V₁`, `0` and `0`. For every input `u` continuous on `t ≥ 0` and all
+    initial amounts there is a solution, and two solutions with the same input `u` continuous on
+    `t ≥ 0` and the same initial amounts agree for `t ≥ 0`. Every solution has
+    `(A₁ + A₂ + A₃)' = u - CL C₁` at every `t ≥ 0`. If `u` is continuous and nonnegative on
+    `t ≥ 0` and the initial amounts are nonnegative, then `A₁, A₂, A₃ ≥ 0` for `t ≥ 0`, and for
+    `C_e0 ≥ 0` also `C_e ≥ 0` there and, for `EC50 > 0`, `γ > 0` and `Emax ≥ 0`, the drug effect
+    `response E0 Emax EC50 γ (C_e t)` lies between `E0` and `E0 + Emax`.
 2. For every solution and every `C_e0`, `C_e` starts at `C_e0` and solves
-   `C_e' = k_e0 (C_p - C_e)` at every `t ≥ 0`, and every function that starts at `C_e0` and
-   solves this equation at every `t ≥ 0` equals `C_e` for `t ≥ 0`. For every `C_p` and `t`,
-   `effectConc k_e0 0 C_p t = ∫ s in 0..t, k_e0 * exp (-k_e0 * (t - s)) * C_p s`.
+    `C_e' = k_e0 (C_p - C_e)` at every `t ≥ 0`, and every function that starts at `C_e0` and
+    solves this equation at every `t ≥ 0` equals `C_e` for `t ≥ 0`. For every function `C_p`
+    and every `t`, `effectConc k_e0 0 C_p t = ∫ s in 0..t, k_e0 * exp (-k_e0 * (t - s)) * C_p s`.
 3. There are `λ₁ > λ₂ > λ₃ > 0` and `w₁, w₂, w₃ ≥ 0` with `w₁ + w₂ + w₃ = 1` such that the
-   characteristic polynomial of `M` is `(X + λ₁) (X + λ₂) (X + λ₃)`, the real spectrum of `M` is
-   `{-λ₁, -λ₂, -λ₃}`, and every solution with `u = 0` and initial amounts `(D, 0, 0)` (a bolus
-   `D`) has `C_p(t) = c₁ e^{-λ₁ t} + c₂ e^{-λ₂ t} + c₃ e^{-λ₃ t}` with `cⱼ = (D / V₁) wⱼ` for
-   `t ≥ 0`. With the peripheral exit rates `k₂₁ = Q₂ / V₂` and `k₃₁ = Q₃ / V₃`,
-   `λ₃ < min k₂₁ k₃₁ ≤ λ₂ ≤ max k₂₁ k₃₁ < λ₁`; if `k₂₁ ≠ k₃₁`, the middle inequalities are strict
-   and `w₁, w₂, w₃ > 0`, and if `k₂₁ = k₃₁`, then `λ₂ = k₂₁` and `w₂ = 0`.
-4. For a constant plasma concentration `c` and every `C_e0` and `t`,
-   `C_e(t) = c + (C_e0 - c) e^{-k_e0 t}` and `c - C_e(t + log 2 / k_e0) = (c - C_e(t)) / 2`: the
-   gap to equilibrium halves over each equilibration half-time `log 2 / k_e0`. For half-times
-   `0 < τ < τ'`, `c > 0` and `t > 0`, the effect-site concentration with rate `log 2 / τ'` from
-   `0` is below the one with rate `log 2 / τ` from `0`; in particular, for the half-times `10`,
-   `5` and `5 / 2`, those with rates `log 2 / 10`, `log 2 / 5` and `log 2 / (5 / 2)` increase in
-   this order.
+    characteristic polynomial of `M` is `(X + λ₁) (X + λ₂) (X + λ₃)`, the real spectrum of `M`
+    is `{-λ₁, -λ₂, -λ₃}`, and every solution with `u = 0` and initial amounts `(D, 0, 0)` (a
+    bolus `D`) has `C_p(t) = c₁ e^{-λ₁ t} + c₂ e^{-λ₂ t} + c₃ e^{-λ₃ t}` with
+    `cⱼ = (D / V₁) wⱼ` for `t ≥ 0`. With the peripheral exit rates `k₂₁ = Q₂ / V₂` and
+    `k₃₁ = Q₃ / V₃`, `λ₃ < min k₂₁ k₃₁ ≤ λ₂ ≤ max k₂₁ k₃₁ < λ₁`; if `k₂₁ ≠ k₃₁`, the middle
+    inequalities are strict and `w₁, w₂, w₃ > 0`, and if `k₂₁ = k₃₁`, then `λ₂ = k₂₁` and
+    `w₂ = 0`.
+4. For a constant plasma concentration `c` (the function `fun _ ↦ c`) and every `C_e0` and `t`,
+    `C_e(t) = c + (C_e0 - c) e^{-k_e0 t}` and `c - C_e(t + log 2 / k_e0) = (c - C_e(t)) / 2`:
+    the gap to equilibrium halves over each equilibration half-time `log 2 / k_e0`. For
+    half-times `0 < τ < τ'`, a constant plasma concentration `c > 0` and `t > 0`, the
+    effect-site concentration with rate `log 2 / τ'` from `0` is below the one with rate
+    `log 2 / τ` from `0`; in particular, for the half-times `10`, `5` and `5 / 2`, the
+    effect-site concentrations with rates `log 2 / 10`, `log 2 / 5` and `log 2 / (5 / 2)`
+    increase in this order.
 5. Let a plasma target `c` have derivative `c'` at every `t ≥ 0`, with `c'` continuous on
-   `t ≥ 0`, and let `a₂`, `a₃` be peripheral amounts. Then `tciRate p c c' a₂ a₃` is continuous
-   on `t ≥ 0`; with it as input, a solution from the initial amounts `(V₁ c(0), a₂, a₃)` exists
-   and every such solution has `C_p = c` for `t ≥ 0`; and every input `u` with a solution from
-   initial peripheral amounts `a₂`, `a₃` that has `C_p = c` for `t ≥ 0` equals
-   `tciRate p c c' a₂ a₃` for `t ≥ 0`. Likewise, let an effect-site target `e` have derivative
-   `e'`, and `e'` derivative `e''`, at every `t ≥ 0`, with `e''` continuous on `t ≥ 0`, and let
-   `u_e = tciRate p (e + e' / k_e0) (e' + e'' / k_e0) a₂ a₃`. With input `u_e`, a solution from
-   the initial amounts `(V₁ (e(0) + e'(0) / k_e0), a₂, a₃)` exists and every such solution has
-   `effectConc k_e0 (e 0) C_p = e` for `t ≥ 0`; and every input `u` with a solution from initial
-   peripheral amounts `a₂`, `a₃` that has `effectConc k_e0 (e 0) C_p = e` for `t ≥ 0` equals
-   `u_e` for `t ≥ 0`.
+    `t ≥ 0`, and let `a₂`, `a₃` be peripheral amounts. Then `tciRate p c c' a₂ a₃` is
+    continuous on `t ≥ 0`; with it as input, a solution from the initial amounts
+    `(V₁ c(0), a₂, a₃)` exists and every such solution has `C_p = c` for `t ≥ 0`; every input
+    `u` with a solution from initial peripheral amounts `a₂`, `a₃` that has `C_p = c` for
+    `t ≥ 0` equals `tciRate p c c' a₂ a₃` for `t ≥ 0`; and an input that is continuous and
+    nonnegative on `t ≥ 0`, with such a solution, exists exactly when `tciRate p c c' a₂ a₃` is
+    nonnegative on `t ≥ 0`. Likewise, let an effect-site target `e` have derivative `e'`, and
+    `e'` derivative `e''`, at every `t ≥ 0`, with `e''` continuous on `t ≥ 0`, and let
+    `u_e = tciRate p (e + e' / k_e0) (e' + e'' / k_e0) a₂ a₃`. With input `u_e`, a solution
+    from the initial amounts `(V₁ (e(0) + e'(0) / k_e0), a₂, a₃)` exists and every such
+    solution has `effectConc k_e0 (e 0) C_p = e` for `t ≥ 0`; every input `u` with a solution
+    from initial peripheral amounts `a₂`, `a₃` that has `effectConc k_e0 (e 0) C_p = e` for
+    `t ≥ 0` equals `u_e` for `t ≥ 0`; and an input that is continuous and nonnegative on
+    `t ≥ 0`, with such a solution, exists exactly when `u_e` is nonnegative on `t ≥ 0`.
 
 Source: M. M. Sahinovic, M. M. R. F. Struys and A. R. Absalom, *Clinical pharmacokinetics and
 pharmacodynamics of propofol*, Clin. Pharmacokinet. 57 (2018), 1539–1558: section
-"Compartmental Modelling" and Fig. 2 for the model and for computing the infusion rates that
-achieve a target concentration in plasma or at the effect site, section "PD Modelling" for the
-sigmoid `E_max` model of the effect-site concentration, and section "Cardiovascular System" for
-the plasma–effect-site equilibration half-times of propofol, `2.5` minutes for the hypnotic effect
-and `5` minutes in young and up to `10` minutes in elderly patients for the haemodynamic effect.
-The source states the model and these values; the properties are proved here from the model. -/
+"Compartmental Modelling" and Fig. 2 for the model and for pharmacokinetic models that compute
+the infusion rates achieving a target concentration in plasma or at the effect site, and section
+"Pharmacodynamics (PD)" for the sigmoid `E_max` model of the effect-site concentration
+(subsection "PD Modelling") and for the plasma–effect-site equilibration half-times of propofol
+(subsection "Cardiovascular System"): `2.5` minutes for the hypnotic effect, and `5` minutes in
+young and up to `10` minutes in elderly patients for the haemodynamic effect. The source gives
+the model, these half-times and target-controlled infusion in words; the mathematics of the five
+items is not in it and follows from the model. -/
 theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ : 0 < p.V₂)
     (hV₃ : 0 < p.V₃) (hQ₂ : 0 < p.Q₂) (hQ₃ : 0 < p.Q₃) (hCL : 0 < p.CL) {ke0 : ℝ}
     (hke0 : 0 < ke0) :
@@ -1161,8 +1193,11 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
         A₁ 0 = p.V₁ * c 0 ∧ A₂ 0 = a₂ ∧ A₃ 0 = a₃) ∧
       (∀ A₁ A₂ A₃ : ℝ → ℝ, IsSolution p (tciRate p c c' a₂ a₃) A₁ A₂ A₃ →
         A₁ 0 = p.V₁ * c 0 → A₂ 0 = a₂ → A₃ 0 = a₃ → ∀ t, 0 ≤ t → A₁ t / p.V₁ = c t) ∧
-      ∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → A₂ 0 = a₂ → A₃ 0 = a₃ →
+      (∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → A₂ 0 = a₂ → A₃ 0 = a₃ →
         (∀ t, 0 ≤ t → A₁ t / p.V₁ = c t) → ∀ t, 0 ≤ t → u t = tciRate p c c' a₂ a₃ t) ∧
+      ((∃ u A₁ A₂ A₃ : ℝ → ℝ, ContinuousOn u (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ u t) ∧
+          IsSolution p u A₁ A₂ A₃ ∧ A₂ 0 = a₂ ∧ A₃ 0 = a₃ ∧ ∀ t, 0 ≤ t → A₁ t / p.V₁ = c t) ↔
+        ∀ t, 0 ≤ t → 0 ≤ tciRate p c c' a₂ a₃ t)) ∧
     (∀ e e' e'' : ℝ → ℝ, (∀ t, 0 ≤ t → HasDerivWithinAt e (e' t) (Ici 0) t) →
       (∀ t, 0 ≤ t → HasDerivWithinAt e' (e'' t) (Ici 0) t) → ContinuousOn e'' (Ici 0) →
       ∀ a₂ a₃ : ℝ,
@@ -1173,9 +1208,14 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
           (tciRate p (fun s ↦ e s + e' s / ke0) (fun s ↦ e' s + e'' s / ke0) a₂ a₃) A₁ A₂ A₃ →
         A₁ 0 = p.V₁ * (e 0 + e' 0 / ke0) → A₂ 0 = a₂ → A₃ 0 = a₃ →
         ∀ t, 0 ≤ t → effectConc ke0 (e 0) (fun s ↦ A₁ s / p.V₁) t = e t) ∧
-      ∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → A₂ 0 = a₂ → A₃ 0 = a₃ →
+      (∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → A₂ 0 = a₂ → A₃ 0 = a₃ →
         (∀ t, 0 ≤ t → effectConc ke0 (e 0) (fun s ↦ A₁ s / p.V₁) t = e t) → ∀ t, 0 ≤ t →
-        u t = tciRate p (fun s ↦ e s + e' s / ke0) (fun s ↦ e' s + e'' s / ke0) a₂ a₃ t) := by
+        u t = tciRate p (fun s ↦ e s + e' s / ke0) (fun s ↦ e' s + e'' s / ke0) a₂ a₃ t) ∧
+      ((∃ u A₁ A₂ A₃ : ℝ → ℝ, ContinuousOn u (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ u t) ∧
+          IsSolution p u A₁ A₂ A₃ ∧ A₂ 0 = a₂ ∧ A₃ 0 = a₃ ∧
+          ∀ t, 0 ≤ t → effectConc ke0 (e 0) (fun s ↦ A₁ s / p.V₁) t = e t) ↔
+        ∀ t, 0 ≤ t →
+          0 ≤ tciRate p (fun s ↦ e s + e' s / ke0) (fun s ↦ e' s + e'' s / ke0) a₂ a₃ t)) := by
   have hke0' : ke0 ≠ 0 := hke0.ne'
   have hcont : ∀ {u A₁ A₂ A₃ : ℝ → ℝ}, IsSolution p u A₁ A₂ A₃ →
       ContinuousOn (fun s ↦ A₁ s / p.V₁) (Ici 0) := by
@@ -1211,27 +1251,48 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
     ring
   · -- target-controlled infusion for a plasma target
     intro c c' hc hc' a₂ a₃
-    refine ⟨continuousOn_tciRate hc hc' a₂ a₃,
-      ⟨_, _, _, tci_isSolution hV₁.ne' hc a₂ a₃, rfl, by simp [relaxation], by simp [relaxation]⟩,
-      fun A₁ A₂ A₃ h h₁ h₂ h₃ t ht ↦ tci_follows hV₁.ne' hc hc' h h₁ h₂ h₃ ht,
-      fun u A₁ A₂ A₃ h h₂ h₃ hB t ht ↦ tci_unique hV₁.ne' hV₂.ne' hV₃.ne' hc h h₂ h₃ hB ht⟩
+    have hsol := tci_isSolution hV₁.ne' hc a₂ a₃
+    have h0₂ : relaxation (p.Q₂ / p.V₂) (fun s ↦ p.Q₂ * c s) a₂ 0 = a₂ := by simp [relaxation]
+    have h0₃ : relaxation (p.Q₃ / p.V₃) (fun s ↦ p.Q₃ * c s) a₃ 0 = a₃ := by simp [relaxation]
+    have huniq : ∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → A₂ 0 = a₂ → A₃ 0 = a₃ →
+        (∀ t, 0 ≤ t → A₁ t / p.V₁ = c t) → ∀ t, 0 ≤ t → u t = tciRate p c c' a₂ a₃ t :=
+      fun u A₁ A₂ A₃ h h₂ h₃ hB t ht ↦ tci_unique hV₁.ne' hV₂.ne' hV₃.ne' hc h h₂ h₃ hB ht
+    refine ⟨continuousOn_tciRate hc hc' a₂ a₃, ⟨_, _, _, hsol, rfl, h0₂, h0₃⟩,
+      fun A₁ A₂ A₃ h h₁ h₂ h₃ t ht ↦ tci_follows hV₁.ne' hc hc' h h₁ h₂ h₃ ht, huniq,
+      ⟨fun ⟨u, A₁, A₂, A₃, _, hu0, h, h₂, h₃, hB⟩ t ht ↦ ?_, fun hnn ↦ ⟨_, _, _, _,
+        continuousOn_tciRate hc hc' a₂ a₃, hnn, hsol, h0₂, h0₃,
+        fun t ht ↦ tci_follows hV₁.ne' hc hc' hsol rfl h0₂ h0₃ ht⟩⟩⟩
+    rw [← huniq u A₁ A₂ A₃ h h₂ h₃ hB t ht]
+    exact hu0 t ht
   · -- target-controlled infusion for an effect-site target
     intro e e' e'' he he' he'' a₂ a₃
-    have hc : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s ↦ e s + e' s / ke0) (e' t + e'' t / ke0)
-        (Ici 0) t := fun t ht ↦ (he t ht).add ((he' t ht).div_const ke0)
+    set c : ℝ → ℝ := fun s ↦ e s + e' s / ke0 with hcdef
+    set c' : ℝ → ℝ := fun s ↦ e' s + e'' s / ke0 with hc'def
+    have hc : ∀ t, 0 ≤ t → HasDerivWithinAt c (c' t) (Ici 0) t := fun t ht ↦
+      (he t ht).add ((he' t ht).div_const ke0)
     have he'c : ContinuousOn e' (Ici 0) := fun t ht ↦ (he' t (mem_Ici.1 ht)).continuousWithinAt
-    have hc' : ContinuousOn (fun s ↦ e' s + e'' s / ke0) (Ici 0) := he'c.add (he''.div_const ke0)
-    refine ⟨⟨_, _, _, tci_isSolution hV₁.ne' hc a₂ a₃, rfl, by simp [relaxation],
-      by simp [relaxation]⟩, fun A₁ A₂ A₃ h h₁ h₂ h₃ t ht ↦ ?_,
-      fun u A₁ A₂ A₃ h h₂ h₃ hB t ht ↦ ?_⟩
-    · have hlag : ∀ s, 0 ≤ s → HasDerivWithinAt e (ke0 * (A₁ s / p.V₁ - e s)) (Ici 0) s := by
+    have hc' : ContinuousOn c' (Ici 0) := he'c.add (he''.div_const ke0)
+    have hsol := tci_isSolution hV₁.ne' hc a₂ a₃
+    have h0₂ : relaxation (p.Q₂ / p.V₂) (fun s ↦ p.Q₂ * c s) a₂ 0 = a₂ := by simp [relaxation]
+    have h0₃ : relaxation (p.Q₃ / p.V₃) (fun s ↦ p.Q₃ * c s) a₃ 0 = a₃ := by simp [relaxation]
+    -- a solution whose plasma concentration follows `c` has the effect site `e`
+    have hfollow : ∀ A₁ A₂ A₃ : ℝ → ℝ, IsSolution p (tciRate p c c' a₂ a₃) A₁ A₂ A₃ →
+        A₁ 0 = p.V₁ * c 0 → A₂ 0 = a₂ → A₃ 0 = a₃ →
+        ∀ t, 0 ≤ t → effectConc ke0 (e 0) (fun s ↦ A₁ s / p.V₁) t = e t := by
+      intro A₁ A₂ A₃ h h₁ h₂ h₃ t ht
+      have hlag : ∀ s, 0 ≤ s → HasDerivWithinAt e (ke0 * (A₁ s / p.V₁ - e s)) (Ici 0) s := by
         intro s hs
         convert he s hs using 1
-        rw [tci_follows hV₁.ne' hc hc' h h₁ h₂ h₃ hs]
+        rw [tci_follows hV₁.ne' hc hc' h h₁ h₂ h₃ hs, hcdef]
         field_simp
         ring
       exact (eq_effectConc_of_hasDerivWithinAt (hcont h) hlag ht).symm
-    · refine tci_unique hV₁.ne' hV₂.ne' hV₃.ne' hc h h₂ h₃ (fun s hs ↦ ?_) ht
+    -- an effect site following `e` forces the plasma concentration `c`
+    have huniq : ∀ u A₁ A₂ A₃ : ℝ → ℝ, IsSolution p u A₁ A₂ A₃ → A₂ 0 = a₂ → A₃ 0 = a₃ →
+        (∀ t, 0 ≤ t → effectConc ke0 (e 0) (fun s ↦ A₁ s / p.V₁) t = e t) →
+        ∀ t, 0 ≤ t → u t = tciRate p c c' a₂ a₃ t := by
+      intro u A₁ A₂ A₃ h h₂ h₃ hB t ht
+      refine tci_unique hV₁.ne' hV₂.ne' hV₃.ne' hc h h₂ h₃ (fun s hs ↦ ?_) ht
       have h1 := effectConc_hasDerivWithinAt (ke0 := ke0) (Ce0 := e 0) (hcont h) hs
       have h2 : HasDerivWithinAt e (ke0 * (A₁ s / p.V₁ - e s)) (Ici 0) s := by
         have := h1.congr (fun r hr ↦ (hB r hr).symm) (hB s hs).symm
@@ -1240,6 +1301,12 @@ theorem three_compartment_effect_site {p : Params} (hV₁ : 0 < p.V₁) (hV₂ :
       have h4 : A₁ s / p.V₁ - e s = e' s / ke0 := by
         rw [eq_div_iff hke0']
         linear_combination h3
+      rw [hcdef]
       linarith
+    refine ⟨⟨_, _, _, hsol, rfl, h0₂, h0₃⟩, hfollow, huniq,
+      ⟨fun ⟨u, A₁, A₂, A₃, _, hu0, h, h₂, h₃, hB⟩ t ht ↦ ?_, fun hnn ↦ ⟨_, _, _, _,
+        continuousOn_tciRate hc hc' a₂ a₃, hnn, hsol, h0₂, h0₃, hfollow _ _ _ hsol rfl h0₂ h0₃⟩⟩⟩
+    rw [← huniq u A₁ A₂ A₃ h h₂ h₃ hB t ht]
+    exact hu0 t ht
 
 end Domains.Biology.Biophysics.ThreeCompartmentEffectSite
