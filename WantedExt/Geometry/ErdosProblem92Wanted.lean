@@ -31,7 +31,7 @@ namespace MathlibExt.Geometry.ErdosProblem92Wanted
 
 /-! Source record `FC-ErdosProblem92`, ported from FormalConjectures
 `ErdosProblems/92.lean` (the equidistance toolkit with its boundedness
-proof, and the two disproved weak/strong variants) and checked against
+proof, and the two weak/strong variants, claimed disproved (unrefereed)) and checked against
 erdosproblems.com/92. `ℝ²` is written `EuclideanSpace ℝ (Fin 2)` (the
 notation is absent from this Mathlib pin); `dist`, `=o`, and `Real.log`
 are Mathlib's. Status: claimed not to hold (unrefereed) (both variants; via the disproof
@@ -60,16 +60,16 @@ noncomputable def possible_f_values (n : ℕ) : Set ℕ :=
 /-- Maximal equidistance number for `n` planar points. -/
 noncomputable def f (n : ℕ) : ℕ := sSup <| possible_f_values n
 
-/-- `f` is `n^{o(1)}` (weak variant, disproved). -/
+/-- `f` is `n^{o(1)}` (weak variant, claimed disproved (unrefereed)). -/
 def conjectureWeak : Prop :=
   ∃ o : ℕ → ℝ,
     o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ n, (f n : ℝ) ≤ n ^ (o n)
 
-/-- `f` is `n^{c/log log n}` (strong variant, disproved). -/
+/-- `f` is `n^{c/log log n}` (strong variant, claimed disproved (unrefereed)). -/
 def conjectureStrong : Prop :=
   ∃ c > 0, ∀ᶠ n in atTop, (f n : ℝ) ≤ n ^ (c / (n : ℝ).log.log)
 
-/-- Neither variant is claimed to hold (companion recording the claimed disproofs). -/
+/-- Neither variant holds: the conjunction of the negations of `conjectureWeak` and `conjectureStrong`. -/
 def disprovedForm : Prop := ¬ conjectureWeak ∧ ¬ conjectureStrong
 
 /--
@@ -81,14 +81,7 @@ n'^c for infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a for
 f(n) <= n^{c/log log n} (strong). erdosproblems.com/92 states the disproof of #90 disproves #92.
 Lean f counts, per point, the most others at one distance, so unit-distance degree is a lower
 bound. No Lean proof of #92 itself. This records external mathematics; no external Lean proof
-was replayed or imported by this migration. This target is claimed refuted (unrefereed): Target conjectureWeak
-refuted. Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily large,
-with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n points
-(n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >= n'^c for
-infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a fortiori, eventual f(n) <=
-n^{c/log log n} (strong). erdosproblems.com/92 states the disproof of #90 disproves #92. Lean f
-counts, per point, the most others at one distance, so unit-distance degree is a lower bound. No
-Lean proof of #92 itself. Source: Erdos Problems #92 (status disproved),
+was replayed or imported by this migration. Source: Erdos Problems #92 (status disproved),
 https://www.erdosproblems.com/92; W. Sawin, An explicit lower bound for the unit distance
 problem, arXiv:2605.20579, https://arxiv.org/abs/2605.20579; Alon, Bloom, Gowers, Litt, Sawin,
 Shankar, Tsimerman, Wang, Wood, Remarks on the disproof of the unit distance conjecture,
@@ -105,14 +98,7 @@ n'^c for infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a for
 f(n) <= n^{c/log log n} (strong). erdosproblems.com/92 states the disproof of #90 disproves #92.
 Lean f counts, per point, the most others at one distance, so unit-distance degree is a lower
 bound. No Lean proof of #92 itself. This records external mathematics; no external Lean proof
-was replayed or imported by this migration. This target is claimed refuted (unrefereed): Target conjectureStrong
-refuted. Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily large,
-with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n points
-(n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >= n'^c for
-infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a fortiori, eventual f(n) <=
-n^{c/log log n} (strong). erdosproblems.com/92 states the disproof of #90 disproves #92. Lean f
-counts, per point, the most others at one distance, so unit-distance degree is a lower bound. No
-Lean proof of #92 itself. Source: Erdos Problems #92 (status disproved),
+was replayed or imported by this migration. Source: Erdos Problems #92 (status disproved),
 https://www.erdosproblems.com/92; W. Sawin, An explicit lower bound for the unit distance
 problem, arXiv:2605.20579, https://arxiv.org/abs/2605.20579; Alon, Bloom, Gowers, Litt, Sawin,
 Shankar, Tsimerman, Wang, Wood, Remarks on the disproof of the unit distance conjecture,

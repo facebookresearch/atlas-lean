@@ -39,7 +39,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem1141Wanted
 inputs) and checked against erdosproblems.com/1141. `DirichletCharacter`,
 `MulChar.IsQuadratic`, and `Nat.Prime` decidability are Mathlib's. The
 historical positive infinitude claim is preserved as `infinitelyManyGood`
-(disproved); the assumed inputs (Pollack [Po17] Theorem 1.3 and a weakened
+(claimed disproved (unrefereed)); the assumed inputs (Pollack [Po17] Theorem 1.3 and a weakened
 Mertens third theorem) and the conditional deduction are unregistered
 companions. Status: claimed not to hold (unrefereed) ([APSSV26b], deduction formalised
 [Or26]). -/
@@ -79,7 +79,7 @@ instance (n : ℕ) : Decidable (Erdos1141Prop n) :=
     | succ n' =>
       simp [Erdos1141Prop, Nat.le_sqrt, pow_two]
 
-/-- Infinitely many such `n` exist (disproved). -/
+/-- Infinitely many such `n` exist (claimed disproved (unrefereed)). -/
 def infinitelyManyGood : Prop :=
   Infinite { n | Erdos1141Prop n }
 
