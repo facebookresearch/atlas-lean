@@ -98,17 +98,18 @@ theorem isRateMatrix_arrowGenerator {S : Type*} [Fintype S] [DecidableEq S]
 end Degrees
 
 /-- CDF specification for a first entrance into a closed set with indicator `hit`. At
-nonnegative time `t` this is the probability of being in that set at `t * scale`. Requiring
-an actual probability law on `ℝ` deliberately fails if there is positive mass at infinity. -/
+nonnegative time `t` this is the probability of being in that set at `t * scale`, where the
+scale is positive. A probability law on `ℝ` does not exist if there is positive mass at infinity. -/
 def IsScaledAbsorptionLaw {S : Type*} [Fintype S] [DecidableEq S] (Q : Matrix S S ℝ)
-    (start : S → ℝ) (hit : S → Bool) (scale : ℝ) (law : ProbabilityMeasure ℝ) : Prop :=
+    (start : S → ℝ) (hit : S → Bool) (scale : Set.Ioi (0 : ℝ))
+    (law : ProbabilityMeasure ℝ) : Prop :=
   ∀ t : ℝ, cdf (law : Measure ℝ) t = if t < 0 then 0 else
     ∑ s, start s * ∑ z, if hit z then ctmcTransition Q (t * scale) s z else 0
 
 /-- The atom at time zero is exactly the initial mass of the absorbing set. In particular,
 two independent stationary starts need not be distinct. -/
 theorem IsScaledAbsorptionLaw.at_zero {S : Type*} [Fintype S] [DecidableEq S]
-    {Q : Matrix S S ℝ} {start : S → ℝ} {hit : S → Bool} {scale : ℝ}
+    {Q : Matrix S S ℝ} {start : S → ℝ} {hit : S → Bool} {scale : Set.Ioi (0 : ℝ)}
     {μ : ProbabilityMeasure ℝ} (h : IsScaledAbsorptionLaw Q start hit scale μ) :
     cdf (μ : Measure ℝ) 0 = ∑ s, if hit s then start s else 0 := by
   rw [h 0]; simp only [lt_irrefl, ↓reduceIte, zero_mul, ctmcTransition_zero]
@@ -120,7 +121,7 @@ theorem IsScaledAbsorptionLaw.at_zero {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- At most one real law has the specified finite-time absorption probabilities. -/
 theorem IsScaledAbsorptionLaw.unique {S : Type*} [Fintype S] [DecidableEq S]
-    {Q : Matrix S S ℝ} {start : S → ℝ} {hit : S → Bool} {scale : ℝ}
+    {Q : Matrix S S ℝ} {start : S → ℝ} {hit : S → Bool} {scale : Set.Ioi (0 : ℝ)}
     {μ ν : ProbabilityMeasure ℝ} (hμ : IsScaledAbsorptionLaw Q start hit scale μ)
     (hν : IsScaledAbsorptionLaw Q start hit scale ν) : μ = ν := by
   apply Subtype.ext
@@ -135,7 +136,7 @@ variable (d : Degrees n) (w : d.Matching)
 
 /-- The meeting time divided by `a`: stop a pair on the diagonal. Before the first
 collision, the shared-arrow construction moves the two distinct sites independently. -/
-noncomputable def MeetingLaw [NeZero n] (a : ℝ) : ProbabilityMeasure ℝ → Prop :=
+noncomputable def MeetingLaw [NeZero n] (a : Set.Ioi (0 : ℝ)) : ProbabilityMeasure ℝ → Prop :=
   IsScaledAbsorptionLaw
     (d.arrowGenerator w fun (s : Fin n × Fin n) x y => (move x y s.1, move x y s.2))
     (fun s => (d.initialWalk w s.1).toReal * (d.initialWalk w s.2).toReal)
@@ -143,14 +144,15 @@ noncomputable def MeetingLaw [NeZero n] (a : ℝ) : ProbabilityMeasure ℝ → P
 
 /-- The coalescence time divided by `a`: one walker per vertex initially; all walkers at
 an arrow's tail move together. The absorbing set consists of the constant position maps. -/
-noncomputable def CoalescenceLaw (a : ℝ) : ProbabilityMeasure ℝ → Prop :=
+noncomputable def CoalescenceLaw (a : Set.Ioi (0 : ℝ)) : ProbabilityMeasure ℝ → Prop :=
   IsScaledAbsorptionLaw
     (d.arrowGenerator w fun (s : Fin n → Fin n) x y i => move x y (s i))
     (fun s => if s = id then 1 else 0) (fun s => decide (∀ i j, s i = s j)) a
 
 /-- The consensus time divided by `a`: initial bits have the Bernoulli product law, and
 an arrow copies the target bit to its tail. The absorbing set is the monochromatic states. -/
-noncomputable def ConsensusLaw (u : unitInterval) (a : ℝ) : ProbabilityMeasure ℝ → Prop :=
+noncomputable def ConsensusLaw (u : unitInterval) (a : Set.Ioi (0 : ℝ)) :
+    ProbabilityMeasure ℝ → Prop :=
   IsScaledAbsorptionLaw (d.arrowGenerator w copyAlong)
     (fun s => ∏ i, if s i then (u : ℝ) else 1 - (u : ℝ))
     (fun s => decide (∀ i j, s i = s j)) a

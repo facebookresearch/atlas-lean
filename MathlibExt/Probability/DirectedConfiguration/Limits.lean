@@ -71,16 +71,44 @@ theorem measurable_holdingTail : Measurable fun z : ℕ × (ℕ → ℝ) => hold
 /-- The Kingman coalescence-time law, the sum over all levels starting with two. -/
 noncomputable def coalescenceLimit : ProbabilityMeasure ℝ := holdingTimesLaw.map (holdingTail 1)
 
-/-- Law of the initial monochromatic run. Given its first bit, it has distribution
-`1 + Geom₀(1-u)` if true, `1 + Geom₀(u)` if false. `Geom₀` counts failures before success. -/
-noncomputable def cutoffLaw (u : unitInterval) : ProbabilityMeasure ℕ :=
+/-- Law of the initial monochromatic run for a bias strictly between zero and one.
+Given its first bit, it has distribution `1 + Geom₀(1-u)` if true, `1 + Geom₀(u)` if false.
+`Geom₀` counts failures before success. -/
+noncomputable def cutoffLaw (bias : Set.Ioo (0 : ℝ) 1) : ProbabilityMeasure ℕ :=
+  let u : unitInterval := ⟨bias.1, bias.2.1.le, bias.2.2.le⟩
   let bit : ProbabilityMeasure Bool := ⟨bernoulliMeasure true false u, inferInstance⟩
   let failures (p : unitInterval) : ProbabilityMeasure ℕ := ⟨geometricMeasure p, inferInstance⟩
   (bit.prod ((failures (unitInterval.symm u)).prod (failures u))).map
     fun (z : Bool × ℕ × ℕ) => (if z.1 then z.2.1 else z.2.2) + 1
 
+/-- The probability that the initial run has length one: the first two bits differ.
+This evaluates the cutoff distribution itself, including the coupling between the first
+bit and the success parameter of the selected geometric distribution. -/
+theorem cutoffLaw_one (bias : Set.Ioo (0 : ℝ) 1) :
+    (cutoffLaw bias : Measure ℕ).real {1} = 2 * bias.1 * (1 - bias.1) := by
+  let u : unitInterval := ⟨bias.1, bias.2.1.le, bias.2.2.le⟩
+  let select := fun (z : Bool × ℕ × ℕ) => (if z.1 then z.2.1 else z.2.2) + 1
+  let a : Set (Bool × ℕ × ℕ) := {true} ×ˢ ({0} ×ˢ Set.univ)
+  let b : Set (Bool × ℕ × ℕ) := {false} ×ˢ (Set.univ ×ˢ {0})
+  have event : select ⁻¹' {1} = a ∪ b := by
+    ext ⟨bit, x, y⟩; cases bit <;> simp [select, a, b]
+  have disj : Disjoint a b := by
+    apply Set.disjoint_left.mpr
+    rintro ⟨bit, x, y⟩ ha hb; cases bit <;> simp_all [a, b]
+  have hu : u ≠ 0 := fun h => (ne_of_gt bias.2.1) (congrArg Subtype.val h)
+  have hv : unitInterval.symm u ≠ 0 := by
+    intro h; have hh := congrArg Subtype.val h
+    change 1 - bias.1 = 0 at hh; linarith [bias.2.2]
+  change (((bernoulliMeasure true false u).prod
+    ((geometricMeasure (unitInterval.symm u)).prod (geometricMeasure u))).map select).real {1} = _
+  rw [map_measureReal_apply (measurable_of_countable select) (measurableSet_singleton _), event,
+    measureReal_union disj (Set.to_countable b).measurableSet]
+  simp [a, b, geometricMeasure_real_singleton hu, geometricMeasure_real_singleton hv,
+    unitInterval.coe_symm_eq, u]
+  ring
+
 /-- The consensus limit: mix the strict exponential tails using an independent initial run. -/
-noncomputable def consensusLimit (u : unitInterval) : ProbabilityMeasure ℝ :=
+noncomputable def consensusLimit (u : Set.Ioo (0 : ℝ) 1) : ProbabilityMeasure ℝ :=
   ((cutoffLaw u).prod holdingTimesLaw).map fun z => holdingTail z.1 z.2
 
 open Filter

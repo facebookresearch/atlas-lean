@@ -97,7 +97,7 @@ example : copyAlong colors 0 1 0 = true ∧ copyAlong colors 0 1 1 = true ∧
     copyAlong colors 1 0 0 = false ∧ copyAlong colors 1 0 1 = false := by decide +kernel
 
 -- Independent initial positions include diagonal mass, rather than being conditioned apart.
-example {μ : ProbabilityMeasure ℝ} (h : regular.MeetingLaw mixed 1 μ) :
+example {μ : ProbabilityMeasure ℝ} (h : regular.MeetingLaw mixed ⟨1, one_pos⟩ μ) :
     cdf (μ : Measure ℝ) 0 = ∑ x, ((regular.initialWalk mixed x).toReal) ^ 2 := by
   rw [IsScaledAbsorptionLaw.at_zero h, Fintype.sum_prod_type]
   simp [sq]
@@ -111,7 +111,7 @@ private theorem loops_copy_rate : regular.arrowGenerator loops copyAlong = 0 := 
     fin_cases x <;> fin_cases y <;> decide
   simp [Degrees.arrowGenerator, Degrees.jump, ha, Fin.sum_univ_two, hs]
 
-example : ¬ ∃ μ, regular.ConsensusLaw loops ⟨1/2, by constructor <;> norm_num⟩ 1 μ := by
+example : ¬ ∃ μ, regular.ConsensusLaw loops ⟨1/2, by constructor <;> norm_num⟩ ⟨1, one_pos⟩ μ := by
   rintro ⟨μ, h⟩
   have c (t : ℝ) (ht : 0 ≤ t) : cdf (μ : Measure ℝ) t = cdf (μ : Measure ℝ) 0 := by
     rw [h t, h 0, loops_copy_rate]; simp [not_lt.mpr ht, ctmcTransition]
@@ -128,6 +128,44 @@ example : ¬ ∃ μ, regular.ConsensusLaw loops ⟨1/2, by constructor <;> norm_
     tendsto_const_nhds.congr' (Filter.eventually_atTop.2
       ⟨0, fun t ht => (hu.symm.trans (c t ht).symm)⟩)
   have := tendsto_nhds_unique hl (tendsto_cdf_atTop (μ : Measure ℝ)); norm_num at this
+
+-- On the realized all-loop matching the two walkers started at different sites never
+-- coalesce. A positive normalization cannot turn this into a finite absorption time.
+example (a : Set.Ioi (0 : ℝ)) : ¬ ∃ μ, regular.CoalescenceLaw loops a μ := by
+  rintro ⟨μ, h⟩
+  let update := fun (s : Fin 2 → Fin 2) (x y : Fin 2) i => move x y (s i)
+  have ha (x y : Fin 2) : regular.adjacency loops x y = if x = y then 2 else 0 := by
+    fin_cases x <;> fin_cases y <;> decide
+  have hs (s : Fin 2 → Fin 2) (x : Fin 2) : update s x x = s := by
+    funext i; by_cases hi : s i = x <;> simp [update, move, hi]
+  have hQ : regular.arrowGenerator loops update = 0 := by
+    ext s t; simp [Degrees.arrowGenerator, Degrees.jump, ha, Fin.sum_univ_two, hs]
+  have hc (t : ℝ) (ht : 0 ≤ t) : cdf (μ : Measure ℝ) t = 0 := by
+    have he := h t
+    change cdf _ t = if t < 0 then 0 else ∑ s : Fin 2 → Fin 2, (if s = id then 1 else 0) *
+      ∑ z, if decide (∀ i j, z i = z j) then ctmcTransition (regular.arrowGenerator loops update)
+        (t * a.1) s z else 0 at he
+    rw [he]
+    suffices short : (∑ z : Fin 2 → Fin 2,
+        if z 0 = z 1 ∧ z 1 = z 0 then (if id = z then (1 : ℝ) else 0) else 0) = 0 by
+      simpa [not_lt.mpr ht, hQ, ctmcTransition, Fin.forall_fin_two, Matrix.one_apply] using short
+    apply Finset.sum_eq_zero; intro z _
+    by_cases h : id = z
+    · subst z; norm_num
+    · simp [h]
+  have hl : Tendsto (cdf (μ : Measure ℝ)) atTop (𝓝 0) := tendsto_const_nhds.congr'
+    (Filter.eventually_atTop.2 ⟨0, fun t ht => (hc t ht).symm⟩)
+  have := tendsto_nhds_unique hl (tendsto_cdf_atTop (μ : Measure ℝ)); norm_num at this
+
+-- In particular the old negative normalization has no representative in the common
+-- scale domain of MeetingLaw, CoalescenceLaw and ConsensusLaw.
+example : ¬ ∃ a : Set.Ioi (0 : ℝ), a.1 = -1 := by
+  rintro ⟨a, ha⟩; have hp : 0 < a.1 := a.2; linarith
+
+-- The actual probability measure at bias 1/3, not a hand-calculated surrogate.
+-- Swapping the two geometric parameters would give 5/9 instead.
+example : (cutoffLaw ⟨1/3, by constructor <;> norm_num⟩ : Measure ℕ).real {1} = 4/9 := by
+  rw [cutoffLaw_one]; norm_num
 
 -- K=1 includes the rate-one holding time (coordinate zero); K=2 excludes it.
 theorem MathlibExtTest.strict_kingman_cutoffs :
