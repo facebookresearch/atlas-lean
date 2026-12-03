@@ -43,8 +43,13 @@ structure Coordinates (I K V : Type*) where
   /-- Shared-edge mass of observation `i` with center `s`. -/
   w : I → K → V × V → ℚ
 
-/-- The mixed model, Eqs. 4–12 and 15–19. Each assignment row has one entry, columns are
-nonempty, and the incoming cut inequality applies to every **nonempty** vertex set. -/
+/-- Mixed-program constraints of Aguse, Qi and El-Kebir, §4.2, Eqs. 4–12 and 15–19
+(<https://doi.org/10.1093/bioinformatics/btz312>). Each observation is assigned once, every
+cluster is nonempty, and the incoming cut inequalities range over nonempty vertex sets.
+Eq. 11 sets the arc coordinate to zero for any arc absent from all inputs. Eq. 19 imposes the
+same restriction within the assigned cluster. Thus centers represented here may use only
+observed arcs. Problem 2 instead ranges over all rooted trees on the labels; its minimum
+distance need not be attained by any such restricted center tuple. -/
 def Coordinates.Feasible (X : Coordinates I K V) (T : I → Tree V) : Prop :=
   (∀ i, (univ.filter (X.x i ·)).card = 1) ∧
   (∀ s, 1 ≤ (univ.filter (X.x · s)).card) ∧
@@ -137,5 +142,17 @@ theorem Coordinates.zero_of_absent {X : Coordinates I K V} {T : I → Tree V}
     (h : X.Feasible T) {i : I} {e : V × V} (he : e ∉ (T i).1) (s : K) : X.w i s e = 0 := by
   obtain ⟨_, _, _, _, _, _, _, _, hu, _, _, hl, _⟩ := h
   exact le_antisymm (by simpa [he] using hu i s e) (hl i s e)
+
+/-- Eq. 19 forces zero arc mass if no observation assigned to this cluster contains the arc,
+even if an observation in another cluster does contain it. -/
+theorem Coordinates.zero_arc_of_cluster_absent {X : Coordinates I K V} {T : I → Tree V}
+    (h : X.Feasible T) (s : K) (e : V × V) (absent : ∀ i, X.x i s = true → e ∉ (T i).1) :
+    X.y s e = 0 := by
+  obtain ⟨_, _, _, _, hy, _, _, _, _, _, _, _, limit⟩ := h
+  have nil : (univ.filter fun i ↦ X.x i s = true ∧ e ∈ (T i).1) = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro i hi
+    exact absent i (mem_filter.mp hi).2.1 (mem_filter.mp hi).2.2
+  exact le_antisymm (by simpa only [nil, card_empty, Nat.cast_zero] using limit s e) (hy s e)
 
 end ParentChildConsensus

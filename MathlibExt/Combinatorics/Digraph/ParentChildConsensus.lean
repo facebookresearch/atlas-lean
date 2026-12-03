@@ -11,7 +11,6 @@ module
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Finset.SymmDiff
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -264,17 +263,17 @@ theorem union_min_iff_max [Finite V] (T : I → Tree V) (A : Finset I) (R : Tree
       (R.1 ⊆ support T A ∧ ∀ S : Tree V, S.1 ⊆ support T A → weight T A S ≤ weight T A R) :=
   and_congr_right' (forall_congr' fun S ↦ imp_congr_right fun _ ↦ cost_le_iff_weight_le T A R S)
 
-/-- A nonempty input family has a maximizing spanning arborescence in its union. This is
-existence in the restricted problem, not optimality against trees using unseen edges. -/
-theorem exists_union_min [Finite V] (T : I → Tree V) (A : Finset I) (hA : A.Nonempty) :
+/-- A nonempty input family has a distance-minimizing spanning arborescence in its union. This
+minimum compares only against trees supported on the union, not trees using unseen edges. -/
+theorem exists_union_min (T : I → Tree V) (A : Finset I) (hA : A.Nonempty) :
     ∃ R : Tree V, R.1 ⊆ support T A ∧ ∀ S : Tree V, S.1 ⊆ support T A →
-      weight T A S ≤ weight T A R := by
+      cost T A R ≤ cost T A S := by
   classical
   obtain ⟨i, hi⟩ := hA
   let P (b : ℕ) := ∃ R : Tree V, R.1 ⊆ support T A ∧ cost T A R = b
   have hex : ∃ b, P b := ⟨_, T i, fun e he ↦ mem_biUnion.mpr ⟨i, hi, he⟩, rfl⟩
   obtain ⟨R, hs, hc⟩ := Nat.find_spec hex
-  refine ⟨R, (union_min_iff_max T A R).mp ⟨hs, ?_⟩⟩
+  refine ⟨R, hs, ?_⟩
   intro S hS
   rw [hc]
   exact Nat.find_min' hex (show P _ from ⟨S, hS, rfl⟩)

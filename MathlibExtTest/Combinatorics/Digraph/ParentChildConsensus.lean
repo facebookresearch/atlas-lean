@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Digraph.ParentChildConsensus
+import MathlibExt.Combinatorics.Digraph.ParentChildConsensusExample
 import MathlibExt.Combinatorics.Digraph.ParentChildClique
 import Mathlib.Data.Fintype.Powerset
 import MathlibExt.Combinatorics.Digraph.ParentChildProgram
@@ -21,25 +22,7 @@ namespace ParentChildConsensus.Tests
 
 open Finset
 
--- Four depth-three trees: 0 parents the selected branch j, j parents the hub 1,
--- and the hub parents the three remaining branches. All four inputs have the same root.
-private def family (i : Fin 4) : Tree (Fin 6) :=
-  let j : Fin 6 := ⟨i.val + 2, by omega⟩
-  let p (v : Fin 6) := if v = 1 then j else if v = j then 0 else 1
-  let d (v : Fin 6) : ℕ := if v = 0 then 0 else if v = j then 1 else if v = 1 then 2 else 3
-  ofParent 0 p d (by
-    have hj : j ≠ 0 := by intro h; have := congrArg Fin.val h; simp [j] at this
-    have h1 : j ≠ 1 := by intro h; have := congrArg Fin.val h; simp [j] at this
-    intro v hv
-    by_cases h : v = 1
-    · simp [p, d, h, hj, Ne.symm h1]
-    · by_cases g : v = j <;> simp [p, d, h, g, hj, h1, hv, Ne.symm h1])
-
-private def hubTree : Tree (Fin 6) :=
-  ofParent 0 (fun v ↦ if v = 1 then 0 else 1)
-    (fun v ↦ if v = 0 then 0 else if v = 1 then 1 else 2) (by
-      intro v hv
-      by_cases h : v = 1 <;> simp [h, hv])
+open ParentChildConsensus.SixLabel (family hubTree)
 
 example : Function.Injective family := by decide +kernel
 example : cost family univ hubTree = 16 := by decide +kernel
@@ -48,54 +31,23 @@ example : (0,1) ∉ support family univ := by decide +kernel
 -- Candidate roots are free. An observed representative has higher cost than the hub tree.
 example : cost family univ (family 0) = 18 := by decide +kernel
 
--- The high-frequency arcs enter four branches from the hub. Selecting all four would
--- leave no way for the (necessarily external) root 0 to reach that hub in the union.
-private def high : Finset (Fin 6 × Fin 6) := {(1,2), (1,3), (1,4), (1,5)}
-
-private theorem union_bound (R : Tree (Fin 6)) (hs : R.1 ⊆ support family univ) :
-    18 ≤ cost family univ R := by
-  obtain ⟨r, hr⟩ := R.property
-  let G : Digraph (Fin 6) := ⟨fun u v ↦ (u,v) ∈ R.1⟩
-  have no0 : ∀ p : Fin 6, (p,0) ∉ support family univ := by decide +kernel
-  have root : r = 0 := by
-    by_contra h
-    obtain ⟨p, hp, -⟩ := hr.2.2.1 0 (Ne.symm h)
-    exact no0 p (hs hp)
-  subst r
-  have reaches : Relation.ReflTransGen G.Adj 0 1 := hr.2.2.2 1
-  obtain eq | ⟨v, (hv : (0,v) ∈ R.1), _⟩ := Relation.ReflTransGen.cases_head_iff.mp reaches
-  · exact (absurd eq (by decide))
-  have branch : ∀ v : Fin 6, (0,v) ∈ support family univ → (1,v) ∈ high ∧ v ≠ 0 := by
-    decide +kernel
-  obtain ⟨inHigh, hn⟩ := branch v (hs hv)
-  have missing : (1,v) ∉ R.1 := fun h ↦ (by decide : (0 : Fin 6) ≠ 1)
-    ((hr.2.2.1 v hn).unique hv h)
-  have hcard : R.1.card = 5 := card_edges R
-  have cardHigh : high.card = 4 := by decide
-  have ltHigh : (R.1 ∩ high).card < high.card := card_lt_card
-    (Finset.ssubset_iff_subset_ne.mpr ⟨inter_subset_right, fun h ↦ missing
-      (mem_inter.mp (h.symm ▸ inHigh : (1,v) ∈ R.1 ∩ high)).1⟩)
-  have counts : ∀ e ∈ support family univ,
-      frequency family univ e = 1 + (if e ∈ high then 2 else 0) := by decide +kernel
-  have hw : weight family univ R = 5 + 2 * (R.1 ∩ high).card := by
-    unfold weight
-    rw [sum_congr rfl fun e he ↦ counts e (hs he), sum_add_distrib, ← sum_filter]
-    have eq : R.1.filter (· ∈ high) = R.1 ∩ high := by ext; simp
-    simp [eq, hcard, Nat.mul_comm]
-  have balanced := cost_add_twice_weight family univ R
-  change cost family univ R + 2 * weight family univ R = 40 at balanced
-  omega
-
 /-- Even for distinct, common-root inputs, union-restricted and unrestricted optima can differ. -/
 theorem distinct_union_gap : ∃ T : Fin 4 → Tree (Fin 6), Function.Injective T ∧
     ¬ ∃ R : Tree (Fin 6), R.1 ⊆ support T univ ∧
       ∀ Q : Tree (Fin 6), cost T univ R ≤ cost T univ Q := by
-  refine ⟨family, by decide +kernel, ?_⟩
+  obtain ⟨hinj, h16, _, _, _, h18⟩ := SixLabel.exact_optima
+  refine ⟨family, hinj, ?_⟩
   rintro ⟨R, hs, hm⟩
-  have := union_bound R hs
+  have := h18 R hs
   have := hm hubTree
-  have : cost family univ hubTree = 16 := by decide +kernel
   omega
+
+-- The unrestricted minimizing center's arc 0 → 1 cannot be represented at positive mass
+-- by any feasible one-cluster point, including a point with fractional arc coordinates.
+example (X : Coordinates (Fin 4) (Fin 1) (Fin 6)) (h : X.Feasible family) :
+    X.y 0 (0,1) = 0 ∧ (0,1) ∈ hubTree.1 := by
+  refine ⟨Coordinates.zero_arc_of_cluster_absent h 0 (0,1) (fun i _ ↦ ?_), by decide +kernel⟩
+  exact (by decide +kernel : ∀ j : Fin 4, (0,1) ∉ (family j).1) i
 
 -- Fixed cluster sizes need not be distinct, and a clustering onto more than one label cannot
 -- assign every observation to the same label.
