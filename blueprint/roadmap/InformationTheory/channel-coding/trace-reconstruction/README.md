@@ -1,4 +1,4 @@
-# Trace reconstruction in the deletion channel
+# Trace reconstruction
 
 - [Superpolynomial closeness of one-trace laws](one-trace-superpolynomial-closeness.md)
 - [Superpolynomial trace sample complexity at fixed deletion probability](superpolynomial-sample-complexity.md)

@@ -23,6 +23,7 @@ https://npcomplete.owu.edu/.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -55,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the side length `n`, the matrix `A` as a list of rows, and the bound `K` as a
@@ -86,13 +85,19 @@ noncomputable def matrixCoverDec :
   | some i => decide (WellFormed i ∧ MatrixCoverFeasible i)
   | none => false
 
-/-- **MATRIX COVER (with `≤ K`) is NP-complete.** Source: Garey and Johnson (1979), p. 282,
-[MS13], which prints `≥ K`; the `≤ K` question is the one its cited MAX CUT transformation
-proves NP-hard, as in McCulloch's discussion of MS13. -/
-public theorem_wanted matrixCover_npComplete :
-    matrixCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L matrixCoverDec
+/-- **MATRIX COVER (with `≤ K`) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted matrixCover_mem_NP :
+    matrixCoverDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MATRIX COVER (with `≤ K`).** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), p. 282, [MS13], which prints `≥
+K`; the `≤ K` question is the one its cited MAX CUT transformation proves NP-hard, as in
+McCulloch's discussion of MS13. -/
+public theorem_wanted satDec_polyManyOneRed_matrixCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec matrixCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatrixCover
