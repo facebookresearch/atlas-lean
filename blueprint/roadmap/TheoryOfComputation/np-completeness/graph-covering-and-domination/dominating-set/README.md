@@ -19,3 +19,5 @@
 - [Feasible instances of POWER DOMINATING SET](power-dominating-set-feasible.md)
 - [POWER DOMINATING SET as a decision problem](power-dominating-set-dec.md)
 - [POWER DOMINATING SET is NP-complete](power-dominating-set-np-complete.md)
+- [DOMATIC NUMBER](domatic-number/README.md)
+- [DOMATIC NUMBER of circular-arc graphs](domatic-number-of-circular-arc-graphs/README.md)
