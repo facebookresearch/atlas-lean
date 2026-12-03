@@ -22,6 +22,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModF
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductTwoPower
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqParity
+public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqBasicMembers
 
 /-!
 # Integer group determinants for `C₄ × C₄` (Yamaguchi–Yamaguchi)
@@ -45,26 +46,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Matrix
-
-/-- **Integer group determinants.** For a finite group $G$, written additively and not
-necessarily commutative, $S(G)$ is the set of integers $\det(x_{g - h})_{g, h \in G}$, where $x$
-ranges over all functions $G \to \mathbb{Z}$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Section 1 (definition of `S(G)`). -/
-public def integerGroupDeterminants (G : Type*) [AddGroup G] [Fintype G] [DecidableEq G] :
-    Set ℤ :=
-  Set.range fun x : G → ℤ => (circulant x).det
-
-/-- **$1$ is an integer group determinant.** For every finite group $G$, written additively,
-$1 \in S(G)$, where $S(G)$ is the set of integer group determinants of $G$: the indicator
-function of the identity element gives the identity matrix.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Section 1 (definition of `S(G)`). -/
-public theorem one_mem_integerGroupDeterminants (G : Type*) [AddGroup G] [Fintype G]
-    [DecidableEq G] : (1 : ℤ) ∈ integerGroupDeterminants G :=
-  ⟨Pi.single 0 1, by simp⟩
 
 /-- **The C₄² notation at the indicator of the identity.** Let $\delta$ be the integer-valued
 function on $C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$ that is $1$ at $(0, 0)$ and $0$ elsewhere.
@@ -209,18 +190,6 @@ public theorem_wanted c4Sq_groupDet_factors_prime_factor (a : Fin 4 × Fin 4 →
     ∃ p ∈ primesFiveModEight, ∃ m : ℤ,
       circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) *
         (Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a)) = 2 ^ 15 * p * (2 * m + 1)
-
-/-- **Basic integer group determinants of $C_4^2$.** For every integer $m$, the integers
-$16m + 1$, $2^{16} (4m + 1)$, $2^{16} (4m - 1)$ and $2^{16} \cdot 2m$ all lie in the set
-$S(C_4^2)$ of integer group determinants of $C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 20 (`integers-2024-A30-lem-20`). -/
-public theorem_wanted c4Sq_integerGroupDeterminants_basic_members (m : ℤ) :
-    16 * m + 1 ∈ integerGroupDeterminants (Fin 4 × Fin 4) ∧
-      2 ^ 16 * (4 * m + 1) ∈ integerGroupDeterminants (Fin 4 × Fin 4) ∧
-      2 ^ 16 * (4 * m - 1) ∈ integerGroupDeterminants (Fin 4 × Fin 4) ∧
-      2 ^ 16 * (2 * m) ∈ integerGroupDeterminants (Fin 4 × Fin 4)
 
 /-- **Four-factor integer group determinants of $C_4^2$.** Let
 $P$ be the set of positive primes $p \equiv 5 \pmod 8$, and let $k, l, m, n$ be integers such
