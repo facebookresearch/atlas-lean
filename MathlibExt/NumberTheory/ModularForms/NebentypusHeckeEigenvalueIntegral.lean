@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.IntegralCoefficientTransport
+public import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # The Hecke eigenvalues of an eigenform of type `(k, ε)` are algebraic integers of one number field
@@ -241,7 +242,7 @@ theorem fg_adjoin_eigenvalues (hk : 1 ≤ k) (h : ModularForm.HasIntegralStructu
         heckeT_mem_lambdaIntegral hεR (isHeckeFamily_heckeFamily hk ε) hp hpN hv⟩, ?_⟩
       change heckeFamily N k ε p f = a p • f
       obtain ⟨-, hco⟩ := isHeckeFamily_heckeFamily hk ε p hp hpN f hf
-      refine eq_of_qCoeff_eq fun n => ?_
+      refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N) fun n => ?_
       rw [hco n, heckeCoeff_eq_heckeSeq, qCoeff_smul, ← ha p hp hpN n, heckeSeq,
         show (k : ℤ) - 1 = ((k - 1 : ℕ) : ℤ) by omega, zpow_natCast, mul_assoc]
   have hspan := mem_span_nebentypusIntLattice h hf
