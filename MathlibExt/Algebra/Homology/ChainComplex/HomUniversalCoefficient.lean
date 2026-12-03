@@ -1993,14 +1993,6 @@ lemma homUctConnecting_square (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ
   change U.map δ ≫ eI.hom = eG.hom ≫ ε.hom ≫ A.f
   exact (congrArg (fun a => U.map a ≫ eI.hom) hδ).trans hResult
 
-private lemma unitIso_naturality {A B : AddCommGrpCat.{u}} (f : A ⟶ B) (u : ℤˣ) :
-    (DistribMulAction.toAddEquiv A u).toAddCommGrpIso.hom ≫ f =
-      f ≫ (DistribMulAction.toAddEquiv B u).toAddCommGrpIso.hom := by
-  apply AddCommGrpCat.ext
-  intro x
-  change f.hom ((u : ℤ) • x) = (u : ℤ) • f.hom x
-  exact f.hom.map_zsmul (u : ℤ) x
-
 /-- Let C be an abelian category with object universe u and morphism universe v. Let P be an integer
 chain complex, Q an integer cochain complex, and n an integer. Let I⁰(P) and Z⁰(P) be the
 outgoing-image and cycles complexes with zero differential. Assume all differential images
@@ -2123,8 +2115,12 @@ def homUctKernelIso (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ) (n : ℤ
   let b : U.obj (F.homology (n + 1)) ≅ A.X₂ := b₀ ≪≫ ε₂.symm
   have h₁ : d ≫ b₀.hom = a.hom ≫ ε₁.hom ≫ f :=
     homUctConnecting_square P Q n (n + 1) rfl hI hZ
-  have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom :=
-    unitIso_naturality f (n + 1).negOnePow
+  have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom := by
+    apply AddCommGrpCat.ext
+    intro x
+    change f.hom (((n + 1).negOnePow : ℤ) • x) =
+      ((n + 1).negOnePow : ℤ) • f.hom x
+    exact f.hom.map_zsmul ((n + 1).negOnePow : ℤ) x
   have hb : b.hom = b₀.hom ≫ ε₂.inv := rfl
   have h : d ≫ b.hom = a.hom ≫ f := by
     calc
@@ -2183,8 +2179,12 @@ lemma homUctKernelIso_hom_inclusion (P : ChainComplex C ℤ) (Q : CochainComplex
   let b : U.obj (F.homology (n + 1)) ≅ A.X₂ := b₀ ≪≫ ε₂.symm
   have h₁ : d ≫ b₀.hom = a.hom ≫ ε₁.hom ≫ f :=
     homUctConnecting_square P Q n (n + 1) rfl hI hZ
-  have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom :=
-    unitIso_naturality f (n + 1).negOnePow
+  have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom := by
+    apply AddCommGrpCat.ext
+    intro x
+    change f.hom (((n + 1).negOnePow : ℤ) • x) =
+      ((n + 1).negOnePow : ℤ) • f.hom x
+    exact f.hom.map_zsmul ((n + 1).negOnePow : ℤ) x
   have hb : b.hom = b₀.hom ≫ ε₂.inv := rfl
   have h : d ≫ b.hom = a.hom ≫ f := by
     have hFirst : d ≫ b.hom = (d ≫ b₀.hom) ≫ ε₂.inv :=
