@@ -84,63 +84,63 @@ universe uObj vHom
 attribute [local instance] uliftCategory
 
 private abbrev Lifted := ULiftHom.{vHom} (ULift.{uObj} C)
-private abbrev liftEquivalence : C ≌ Lifted.{vHom, uObj} :=
+private abbrev liftEquivalence : C ≌ Lifted.{uObj, vHom} :=
   ULiftHomULiftCategory.equiv.{vHom, uObj} C
-private abbrev L : C ⥤ Lifted.{vHom, uObj} :=
-  liftEquivalence.{vHom, uObj}.functor
-private abbrev R : Lifted.{vHom, uObj} ⥤ C :=
-  liftEquivalence.{vHom, uObj}.inverse
+private abbrev L : C ⥤ Lifted.{uObj, vHom} :=
+  liftEquivalence.{uObj, vHom}.functor
+private abbrev R : Lifted.{uObj, vHom} ⥤ C :=
+  liftEquivalence.{uObj, vHom}.inverse
 
 /-- The same raw coefficient acts in a category with separately lifted object
 and morphism universes, before any mate is taken. -/
-private def liftedCoefficient : L.{vHom, uObj} ⟶ I ⋙ L.{vHom, uObj} :=
-  L.{vHom, uObj}.leftUnitor.inv ≫ whiskerRight ((3 : ℤ) • (𝟙 I)) L.{vHom, uObj}
+private def liftedCoefficient : L.{uObj, vHom} ⟶ I ⋙ L.{uObj, vHom} :=
+  L.{uObj, vHom}.leftUnitor.inv ≫ whiskerRight ((3 : ℤ) • (𝟙 I)) L.{uObj, vHom}
 
-private def liftedComparison : I ⟶ L.{vHom, uObj} ⋙ R.{vHom, uObj} :=
+private def liftedComparison : I ⟶ L.{uObj, vHom} ⋙ R.{uObj, vHom} :=
   (Adjunction.id : I ⊣ I).sectionsComparison
-    liftEquivalence.{vHom, uObj}.toAdjunction L.{vHom, uObj}
-    liftedCoefficient.{vHom, uObj}
+    liftEquivalence.{uObj, vHom}.toAdjunction L.{uObj, vHom}
+    liftedCoefficient.{uObj, vHom}
 
 private theorem lifted_raw_value :
-    (liftedCoefficient.{vHom, uObj}.app Q).down.hom (1 : ℚ) = (3 : ℚ) := by
+    (liftedCoefficient.{uObj, vHom}.app Q).down.hom (1 : ℚ) = (3 : ℚ) := by
   change (3 : ℤ) • (1 : ℚ) = (3 : ℚ)
   norm_num
 
 private theorem lifted_comparison_value :
-    (liftedComparison.{vHom, uObj}.app Q).hom (1 : ℚ) = (3 : ℚ) := by
+    (liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ) = (3 : ℚ) := by
   have h := (Adjunction.id : I ⊣ I).sectionsComparison_counit
-    liftEquivalence.{vHom, uObj}.toAdjunction L.{vHom, uObj}
-      liftedCoefficient.{vHom, uObj} Q
+    liftEquivalence.{uObj, vHom}.toAdjunction L.{uObj, vHom}
+      liftedCoefficient.{uObj, vHom} Q
   have hv := congrArg
-    (fun f : L.{vHom, uObj}.obj Q ⟶ L.{vHom, uObj}.obj Q => f.down.hom (1 : ℚ)) h
-  change (liftedComparison.{vHom, uObj}.app Q).hom (1 : ℚ) =
-    (liftedCoefficient.{vHom, uObj}.app Q).down.hom (1 : ℚ) at hv
-  exact hv.trans lifted_raw_value.{vHom, uObj}
+    (fun f : L.{uObj, vHom}.obj Q ⟶ L.{uObj, vHom}.obj Q => f.down.hom (1 : ℚ)) h
+  change (liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ) =
+    (liftedCoefficient.{uObj, vHom}.app Q).down.hom (1 : ℚ) at hv
+  exact hv.trans lifted_raw_value.{uObj, vHom}
 
-example : (liftedCoefficient.{vHom, uObj}.app Q).down.hom (1 : ℚ) = (3 : ℚ) :=
-  lifted_raw_value.{vHom, uObj}
+example : (liftedCoefficient.{uObj, vHom}.app Q).down.hom (1 : ℚ) = (3 : ℚ) :=
+  lifted_raw_value.{uObj, vHom}
 
-example : liftedCoefficient.{vHom, uObj} ≠ L.{vHom, uObj}.leftUnitor.inv := by
+example : liftedCoefficient.{uObj, vHom} ≠ L.{uObj, vHom}.leftUnitor.inv := by
   intro h
   have hv := congrArg
-    (fun e : L.{vHom, uObj} ⟶ I ⋙ L.{vHom, uObj} => (e.app Q).down.hom (1 : ℚ)) h
-  rw [lifted_raw_value.{vHom, uObj}] at hv
+    (fun e : L.{uObj, vHom} ⟶ I ⋙ L.{uObj, vHom} => (e.app Q).down.hom (1 : ℚ)) h
+  rw [lifted_raw_value.{uObj, vHom}] at hv
   change (3 : ℚ) = 1 at hv
   norm_num at hv
 
-example : (liftedComparison.{vHom, uObj}.app Q).hom (1 : ℚ) = (3 : ℚ) :=
-  lifted_comparison_value.{vHom, uObj}
+example : (liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ) = (3 : ℚ) :=
+  lifted_comparison_value.{uObj, vHom}
 
 example :
-    (liftedComparison.{vHom, uObj}.app Q ≫
-      (L.{vHom, uObj} ⋙ R.{vHom, uObj}).map scalarTwo).hom (1 : ℚ) = (6 : ℚ) := by
-  change (2 : ℚ) * (((liftedComparison.{vHom, uObj}.app Q).hom (1 : ℚ)) : ℚ) = (6 : ℚ)
-  rw [lifted_comparison_value.{vHom, uObj}]
+    (liftedComparison.{uObj, vHom}.app Q ≫
+      (L.{uObj, vHom} ⋙ R.{uObj, vHom}).map scalarTwo).hom (1 : ℚ) = (6 : ℚ) := by
+  change (2 : ℚ) * (((liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ)) : ℚ) = (6 : ℚ)
+  rw [lifted_comparison_value.{uObj, vHom}]
   norm_num
 
-example : scalarTwo ≫ liftedComparison.{vHom, uObj}.app Q =
-    liftedComparison.{vHom, uObj}.app Q ≫ (L.{vHom, uObj} ⋙ R.{vHom, uObj}).map scalarTwo :=
-  liftedComparison.{vHom, uObj}.naturality scalarTwo
+example : scalarTwo ≫ liftedComparison.{uObj, vHom}.app Q =
+    liftedComparison.{uObj, vHom}.app Q ≫ (L.{uObj, vHom} ⋙ R.{uObj, vHom}).map scalarTwo :=
+  liftedComparison.{uObj, vHom}.naturality scalarTwo
 
 end UniverseLifted
 
