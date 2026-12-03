@@ -91,17 +91,17 @@ theorem IsTree.sum_minIncidentWeight_sub_le [Nontrivial V] {G : SimpleGraph V} (
     sum_image hinj]
   exact sum_le_sum fun v hv => minIncidentWeight_le w (hp v (ne_of_mem_erase hv)).ne.symm
 
-open Classical in
-/-- **Eligible-root lower bound.** If every leaf of a spanning tree of a complete weighted graph
-is in `E`, the tree weight is at least the sum of the off-diagonal incident minima minus their
-maximum over `E`. In particular this holds for a minimum spanning tree with these eligible leaves.
-The ambient vertex type has at least two elements, so no minimum is taken over an empty row. -/
-theorem IsTree.eligibleRoot_lowerBound [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hG : G.IsTree) (w : Sym2 V → ℝ) (E : Finset V) (hE : E.Nonempty)
-    (hleaf : ∀ v, G.degree v = 1 → v ∈ E) :
+/-- For a finite tree on at least two vertices with real unordered edge weights, let `m v` be
+the smallest off-diagonal weight incident to vertex `v` in the ambient complete graph. For every
+nonempty vertex set `E`, the tree weighs at least `(∑ v, m v) - max_{r ∈ E} m r`. Inequality (1)
+of Chowdhury et al. takes `E` to be the vertices eligible to be leaves. No leaf condition is
+needed: each vertex can serve as root. The largest bound of this form is obtained by taking `E`
+to be a singleton minimizing `m`. -/
+theorem IsTree.sum_minIncidentWeight_sub_sup'_le [Nontrivial V] {G : SimpleGraph V}
+    (hG : G.IsTree) (w : Sym2 V → ℝ) (E : Finset V) (hE : E.Nonempty) :
     (∑ v, minIncidentWeight w v) - E.sup' hE (minIncidentWeight w) ≤ G.edgeWeightSum w := by
-  obtain ⟨r, hr⟩ := hG.exists_vert_degree_one_of_nontrivial
-  exact (sub_le_sub_left (le_sup' (minIncidentWeight w) (hleaf r hr)) _).trans
+  obtain ⟨r, hr⟩ := hE
+  exact (sub_le_sub_left (le_sup' (minIncidentWeight w) hr) _).trans
     (hG.sum_minIncidentWeight_sub_le w r)
 
 /-- A tree with constant weight `c` on its edges has weight `(card V - 1) * c`. -/
