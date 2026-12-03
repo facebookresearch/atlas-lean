@@ -11,7 +11,10 @@ Difference-in-differences replaces the untestable assumption of exactly parallel
 - [Identified set under restricted violations of parallel trends](identified-set-under-trend-restrictions.md)
 - [Event-study causal decomposition and its identified set](event-study-decomposition.md): the model, target and identified set
 - [Relative-magnitude, smoothness and sign restrictions on differential trends](trend-restriction-classes.md): the standard choices of $\Delta$
+- [Polyhedral trend restrictions](polyhedral-trend-restrictions.md): restrictions given by finitely many linear inequalities, and the combined classes
+- [Smoothness and sign restrictions are polyhedra, and relative-magnitude restrictions are finite unions of polyhedra](polyhedral-representation-of-trend-restrictions.md)
+- [Identified set under a polyhedral restriction as the values of a linear program](identified-set-as-linear-program.md)
 
 ## Sources
 
-- A. Rambachan and J. Roth, "A more credible approach to parallel trends", *Review of Economic Studies* 90(5):2555–2591, 2023, <https://doi.org/10.1093/restud/rdad018>, Section 2.
+- A. Rambachan and J. Roth, "A more credible approach to parallel trends", *Review of Economic Studies* 90(5):2555–2591, 2023, <https://doi.org/10.1093/restud/rdad018>, Sections 2 and 3.5.1.

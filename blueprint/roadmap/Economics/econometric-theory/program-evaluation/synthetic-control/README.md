@@ -1,6 +1,6 @@
 # Synthetic control
 
-When untreated outcomes follow a linear factor model and a convex combination of control units reproduces the treated unit's covariates and pre-intervention outcomes exactly, the error of the synthetic control's counterfactual, in every period, is an explicit linear combination of transitory shocks, free of the unobserved factor loadings.
+When untreated outcomes follow a linear factor model, a convex combination of control units reproduces the treated unit's covariates and pre-intervention outcomes exactly, and the pre-intervention values of the common factors have a nonsingular second-moment matrix, the error of the synthetic control's counterfactual, in every period, is an explicit linear combination of transitory shocks, free of the unobserved factor loadings.
 
 ## Idea
 

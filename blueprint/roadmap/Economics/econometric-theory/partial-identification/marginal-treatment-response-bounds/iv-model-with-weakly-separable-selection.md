@@ -20,6 +20,7 @@ and the normalization that $U$ is uniformly distributed on $[0, 1]$ conditional 
     $$\beta^\star = E\Bigl[\int_0^1 m_0(u, X)\, \omega_0^\star(u, Z)\, d\mu^\star(u)\Bigr] + E\Bigl[\int_0^1 m_1(u, X)\, \omega_1^\star(u, Z)\, d\mu^\star(u)\Bigr]$$
 
     with identified weight functions $\omega_0^\star, \omega_1^\star$ and an integrating measure $\mu^\star$ on $[0, 1]$ chosen by the researcher. For example $\omega_1^\star = 1$, $\omega_0^\star = -1$ and Lebesgue $\mu^\star$ give the average treatment effect, and a Dirac $\mu^\star$ at $u$ with the same weights gives the marginal treatment effect at $u$ averaged over $X$.
+
 - An *IV-like specification* is an identified (or known) measurable function $s : \{0, 1\} \times \mathbb{R}^{d_z} \to \mathbb{R}$ with $E[s(D, Z)^2] < \infty$, and its *IV-like estimand* is $\beta_s = E[s(D, Z) Y]$. With $s(d, z) = (z_0 - E[Z_0]) / \operatorname{Cov}(D, Z_0)$ for scalar $Z_0$ and $\operatorname{Cov}(D, Z_0) \ne 0$, $\beta_s$ is the linear IV slope $\operatorname{Cov}(Y, Z_0)/\operatorname{Cov}(D, Z_0)$; ordinary least squares and two-stage least squares coefficients are also IV-like estimands.
 
 ## Depends on

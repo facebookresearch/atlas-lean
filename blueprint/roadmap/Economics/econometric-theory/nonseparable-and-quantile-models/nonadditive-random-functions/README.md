@@ -1,6 +1,6 @@
 # Identification of nonadditive random functions
 
-In a model $Y = m(X, \varepsilon)$ with $m$ strictly increasing in a scalar unobservable $\varepsilon$ independent of $X$, two structural functions are observationally equivalent exactly when they differ by a strictly increasing transformation of the unobservable; after a normalization such as $m(x_0, \bar x_1, \varepsilon) = \varepsilon$, the function is the composition of a conditional quantile function of $Y$ with a conditional distribution function of $Y$.
+In a model $Y = m(X, \varepsilon)$ where $m$ is continuous and, for each value of $X$, strictly increasing in a scalar unobservable $\varepsilon$ and onto the real line, and $\varepsilon$ is independent of $X$ with a continuous, strictly increasing distribution function, two structural functions are observationally equivalent exactly when they differ by a strictly increasing transformation of the unobservable; after a normalization such as $m(x_0, \bar x_1, \varepsilon) = \varepsilon$, the function is the composition of a conditional quantile function of $Y$ with a conditional distribution function of $Y$.
 
 ## Idea
 

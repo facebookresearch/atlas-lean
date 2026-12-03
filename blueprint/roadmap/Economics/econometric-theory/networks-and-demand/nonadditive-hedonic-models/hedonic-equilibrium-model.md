@@ -16,7 +16,13 @@ $$
 h'(t) = U_z(t, x, \varepsilon') - U_z(t, x, \varepsilon) = U_{z\varepsilon}(t, x, \eta_t)(\varepsilon' - \varepsilon) < 0
 $$
 
-for some $\eta_t$, since $U_{z\varepsilon} < 0$. Optimality of $z$ at $\varepsilon$ and of $z'$ at $\varepsilon'$ gives $P(z') - P(z) \le U(z', x, \varepsilon) - U(z, x, \varepsilon)$ and $P(z') - P(z) \ge U(z', x, \varepsilon') - U(z, x, \varepsilon')$, hence $h(z') \le h(z)$. If $z' < z$, the mean value theorem applied to $h$ on $[z', z]$ would give $h(z) - h(z') = h'(c)(z - z') < 0$, a contradiction; so $z' \ge z$. If $z' = z$, the first-order conditions at $\varepsilon$ and $\varepsilon'$ would give $h'(z) = U_z(z, x, \varepsilon') - U_z(z, x, \varepsilon) = P_z(z) - P_z(z) = 0$, contradicting $h'(z) < 0$. Hence $z' > z$.
+for some $\eta_t$, since $U_{z\varepsilon} < 0$. Optimality of $z$ at $\varepsilon$ and of $z'$ at $\varepsilon'$ gives $P(z') - P(z) \le U(z', x, \varepsilon) - U(z, x, \varepsilon)$ and $P(z') - P(z) \ge U(z', x, \varepsilon') - U(z, x, \varepsilon')$, hence $h(z') \le h(z)$. If $z' < z$, the mean value theorem applied to $h$ on $[z', z]$ would give $h(z) - h(z') = h'(c)(z - z') < 0$, a contradiction; so $z' \ge z$. If $z' = z$, the first-order conditions at $\varepsilon$ and $\varepsilon'$ would give
+
+$$
+h'(z) = U_z(z, x, \varepsilon') - U_z(z, x, \varepsilon) = P_z(z) - P_z(z) = 0,
+$$
+
+contradicting $h'(z) < 0$. Hence $z' > z$.
 
 The data of a single market are the price function $P$ and the joint distribution of $(z, x)$ among workers.
 
@@ -28,7 +34,13 @@ None: the definition uses only standard probability and linear-algebra notation 
 
 - [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): applied in $\varepsilon$ to $U_z(t, x, \cdot)$, to sign $h'$, and in $z$ to $h$, to compare $h(z)$ and $h(z')$.
 
-The first-order condition is proved on the page by the two-sided difference-quotient argument (Fermat's rule), using only that $\phi$ is differentiable at $z$, which holds as $P$ and $U$ are continuously differentiable. The argument uses no integral. The source assumes only that $\tilde Z$ and $\tilde E$ are compact (its example is $\tilde Z = [0, 1]$); the argument needs the segments $[\varepsilon, \varepsilon']$ and $[z', z]$ to lie in them, so the page states the stronger hypothesis that they are compact intervals, and its monotonicity claim is proved under that hypothesis only. The source states the derivative formula $\partial s / \partial \varepsilon = U_{z\varepsilon} / (P_{zz} - U_{zz})$ by the implicit function theorem; the page does not state it, as it needs a strict second-order condition that the maintained assumptions do not give.
+The first-order condition is proved on the page by the two-sided difference-quotient argument (Fermat's rule), using only that $\phi$ is differentiable at $z$, which holds as $P$ and $U$ are continuously differentiable. The argument uses no integral. The source assumes only that $\tilde Z$ and $\tilde E$ are compact (its example is $\tilde Z = [0, 1]$); the argument needs the segments $[\varepsilon, \varepsilon']$ and $[z', z]$ to lie in them, so the page states the stronger hypothesis that they are compact intervals, and its monotonicity claim is proved under that hypothesis only. The source states the derivative formula
+
+$$
+\partial s / \partial \varepsilon = U_{z\varepsilon} / (P_{zz} - U_{zz})
+$$
+
+by the implicit function theorem; the page does not state it, as it needs a strict second-order condition that the maintained assumptions do not give.
 
 ## Sources
 

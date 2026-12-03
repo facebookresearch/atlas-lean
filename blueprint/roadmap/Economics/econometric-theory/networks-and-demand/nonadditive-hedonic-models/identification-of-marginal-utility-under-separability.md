@@ -10,20 +10,21 @@ In the [hedonic model](hedonic-equilibrium-model.md):
     \frac{U_{zx_1}(z, x_1, x_2, \varepsilon)}{U_{zx_2}(z, x_1, x_2, \varepsilon)} = \frac{\partial s(x_1, x_2, \varepsilon)/\partial x_1}{\partial s(x_1, x_2, \varepsilon)/\partial x_2}\Bigg|_{s(x_1, x_2, \varepsilon) = z},
     $$
 
-which is identified.
+    which is identified.
+
 2. (Observable scales) Write $x = (x_1, x_2) \in \tilde X_1 \times \tilde X_2$ ($\tilde X_2$ possibly empty) and suppose
 
     $$
     U_z(z, x_1, x_2, \varepsilon) = m(q(z, x_1), x_2, \varepsilon)
     $$
 
-for an unknown continuously differentiable $m : \mathbb{R} \times \tilde X_2 \times \tilde E \to \mathbb{R}$, strictly decreasing in its last argument, and a known continuously differentiable $q : \tilde Z \times \tilde X_1 \to \mathbb{R}$, and that the distribution $F_\varepsilon$ is known. For $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ let
+    for an unknown continuously differentiable $m : \mathbb{R} \times \tilde X_2 \times \tilde E \to \mathbb{R}$, strictly decreasing in its last argument, and a known continuously differentiable $q : \tilde Z \times \tilde X_1 \to \mathbb{R}$, and that the distribution $F_\varepsilon$ is known. For $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ let
 
-$$
-\tilde Q(x_2, \varepsilon) = \{t \in \mathbb{R} : q(s(x_1, x_2, \varepsilon), x_1) = t \text{ for some } x_1 \in \tilde X_1\}.
-$$
+    $$
+    \tilde Q(x_2, \varepsilon) = \{t \in \mathbb{R} : q(s(x_1, x_2, \varepsilon), x_1) = t \text{ for some } x_1 \in \tilde X_1\}.
+    $$
 
-Then $U_z(z, x_1, x_2, \varepsilon)$ is identified at every $(z, x_1, x_2, \varepsilon)$ with $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ and $q(z, x_1) \in \tilde Q(x_2, \varepsilon)$.
+    Then $U_z(z, x_1, x_2, \varepsilon)$ is identified at every $(z, x_1, x_2, \varepsilon)$ with $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ and $q(z, x_1) \in \tilde Q(x_2, \varepsilon)$.
 
 The separability restriction in part 2 lets variation in $x_1$ move the index $q(z, x_1)$ while $(x_2, \varepsilon)$ stays fixed.
 

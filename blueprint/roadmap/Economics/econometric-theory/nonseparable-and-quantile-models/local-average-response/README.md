@@ -1,6 +1,6 @@
 # Local average response in nonseparable models
 
-If an observed vector $z$ makes the unobservables independent of an endogenous regressor $x$ given $z$, then the average effect on units at $x'$ of moving the regressor from $x'$ to $x''$ equals the difference $E(y \mid x'', z) - E(y \mid x', z)$ averaged over the distribution of $z$ given $x'$; with a scalar monotone index of the unobservables and an exchangeability-type restriction, the whole structural function and the distribution of the index are identified from conditional distribution functions.
+If an observed vector $z$ makes the unobservables independent of an endogenous regressor $x$ given $z$ at two regressor values $x'$ and $x''$, every value of $z$ observed at $x'$ is also observed at $x''$, and the outcomes and the effect of the change are integrable, then the average effect on units at $x'$ of moving the regressor from $x'$ to $x''$ equals the difference $E(y \mid x'', z) - E(y \mid x', z)$ averaged over the distribution of $z$ given $x'$; with a scalar monotone index of the unobservables and an exchangeability-type restriction, the whole structural function and the distribution of the index are identified from conditional distribution functions.
 
 ## Idea
 

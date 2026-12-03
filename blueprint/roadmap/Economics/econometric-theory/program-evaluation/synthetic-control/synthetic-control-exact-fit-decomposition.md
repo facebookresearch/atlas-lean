@@ -23,7 +23,13 @@ Y^N_{1t} - \sum_j w_j^* Y^N_{jt} &= \theta_t\bigl(Z_1 - \sum_j w_j^* Z_j\bigr) +
 \end{aligned}
 $$
 
-Before the intervention the observed outcomes are untreated, so exact fit and $\sum_j w_j^* Z_j = Z_1$ give $0 = \lambda_s\bigl(\mu_1 - \sum_j w_j^* \mu_j\bigr) + \sum_j w_j^*(\varepsilon_{1s} - \varepsilon_{js})$ for $s = 1, \dots, T_0$. Multiplying by $\lambda_s'$, summing over $s$ and inverting $\sum_s \lambda_s'\lambda_s$ gives
+Before the intervention the observed outcomes are untreated, so exact fit and $\sum_j w_j^* Z_j = Z_1$ give
+
+$$
+0 = \lambda_s\bigl(\mu_1 - \sum_j w_j^* \mu_j\bigr) + \sum_j w_j^*(\varepsilon_{1s} - \varepsilon_{js})
+$$
+
+for $s = 1, \dots, T_0$. Multiplying by $\lambda_s'$, summing over $s$ and inverting $\sum_s \lambda_s'\lambda_s$ gives
 
 $$
 \mu_1 - \sum_j w_j^*\mu_j = \bigl(\sum_n \lambda_n'\lambda_n\bigr)^{-1}\sum_s \lambda_s' \sum_j w_j^*(\varepsilon_{js} - \varepsilon_{1s});

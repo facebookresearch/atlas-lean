@@ -1,6 +1,12 @@
 # Instrumental quantile treatment effects
 
-When potential outcomes are strictly increasing in a uniformly distributed rank, the ranks are independent of the instrument given covariates, and ranks are invariant or similar across treatment states given the selection unobservables, the quantile treatment response function satisfies $P[Y \le q(D, X, \tau) \mid X, Z] = \tau$ almost surely for every $\tau \in (0, 1)$.
+Suppose that, given covariates, each potential outcome is strictly increasing in a uniformly distributed rank, the ranks are independent of the instrument, treatment is a function of the instrument, the covariates and unobservables $V$, the ranks are invariant or similar across treatment states given $V$, and the observed outcome is the potential outcome of the treatment taken. Then the quantile treatment response function $q(d, x, \tau)$, the $\tau$-quantile of the potential outcome under treatment $d$ given covariates $x$, satisfies
+
+$$
+P[Y \le q(D, X, \tau) \mid X, Z] = P[Y < q(D, X, \tau) \mid X, Z] = \tau
+$$
+
+almost surely for every $\tau \in (0, 1)$.
 
 ## Idea
 

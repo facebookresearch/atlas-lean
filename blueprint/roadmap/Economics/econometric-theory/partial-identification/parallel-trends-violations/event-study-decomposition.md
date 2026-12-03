@@ -1,6 +1,18 @@
 # Event-study causal decomposition and its identified set
 
-Fix integers $\underline T \ge 1$ and $\bar T \ge 1$, the numbers of pre-treatment and post-treatment periods. An *event-study parameter* is a vector $\beta \in \mathbb{R}^{\underline T + \bar T}$, written $\beta = (\beta_{\mathrm{pre}}, \beta_{\mathrm{post}})$ with $\beta_{\mathrm{pre}} = (\beta_{-\underline T}, \dots, \beta_{-1}) \in \mathbb{R}^{\underline T}$ and $\beta_{\mathrm{post}} = (\beta_1, \dots, \beta_{\bar T}) \in \mathbb{R}^{\bar T}$; period $0$ is the reference period and carries no coordinate.
+Fix integers $\underline T \ge 1$ and $\bar T \ge 1$, the numbers of pre-treatment and post-treatment periods. An *event-study parameter* is a vector $\beta \in \mathbb{R}^{\underline T + \bar T}$, written $\beta = (\beta_{\mathrm{pre}}, \beta_{\mathrm{post}})$ with
+
+$$
+\beta_{\mathrm{pre}} = (\beta_{-\underline T}, \dots, \beta_{-1}) \in \mathbb{R}^{\underline T}
+$$
+
+and
+
+$$
+\beta_{\mathrm{post}} = (\beta_1, \dots, \beta_{\bar T}) \in \mathbb{R}^{\bar T};
+$$
+
+period $0$ is the reference period and carries no coordinate.
 
 The parameter satisfies the *causal decomposition* when
 
@@ -20,7 +32,13 @@ $$
 
 Parallel trends is the restriction $\Delta = \{\delta : \delta_{\mathrm{post}} = 0\}$, under which $\mathcal{S}(\beta, \Delta) = \{l^{\top}\beta_{\mathrm{post}}\}$; the two-period case is [identification of the average effect on the treated by difference-in-differences](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/difference-in-differences/did-estimand-observed-eq-att-post.md).
 
-In the canonical two-group difference-in-differences design, with integrable potential outcomes $Y_{it}(1), Y_{it}(0)$, observed outcomes $Y_{it} = D_i Y_{it}(1) + (1 - D_i) Y_{it}(0)$, a treated indicator $D_i$ with $0 < P(D_i = 1) < 1$, and no anticipation ($Y_{it}(1) = Y_{it}(0)$ for $t < 1$), the population difference-in-differences contrast $\beta_s = E[Y_{is} - Y_{i0} \mid D_i = 1] - E[Y_{is} - Y_{i0} \mid D_i = 0]$ satisfies $\beta_s = \tau_{\mathrm{ATT},s} + \delta_s$, where $\tau_{\mathrm{ATT},s} = E[Y_{is}(1) - Y_{is}(0) \mid D_i = 1]$ and
+In the canonical two-group difference-in-differences design, with integrable potential outcomes $Y_{it}(1), Y_{it}(0)$, observed outcomes $Y_{it} = D_i Y_{it}(1) + (1 - D_i) Y_{it}(0)$, a treated indicator $D_i$ with $0 < P(D_i = 1) < 1$, and no anticipation ($Y_{it}(1) = Y_{it}(0)$ for $t < 1$), the population difference-in-differences contrast
+
+$$
+\beta_s = E[Y_{is} - Y_{i0} \mid D_i = 1] - E[Y_{is} - Y_{i0} \mid D_i = 0]
+$$
+
+satisfies $\beta_s = \tau_{\mathrm{ATT},s} + \delta_s$, where $\tau_{\mathrm{ATT},s} = E[Y_{is}(1) - Y_{is}(0) \mid D_i = 1]$ and
 
 $$
 \delta_s = E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 1] - E[Y_{is}(0) - Y_{i0}(0) \mid D_i = 0],

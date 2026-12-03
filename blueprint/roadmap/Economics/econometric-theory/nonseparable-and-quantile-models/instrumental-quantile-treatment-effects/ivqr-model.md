@@ -1,6 +1,6 @@
 # The instrumental quantile treatment effects model
 
-On a probability space $(\Omega, \mathcal{F}, P)$, let $D \in \{0, 1\}$ be a treatment, $X$ observed covariates, $Z$ an instrument, and $\{Y_d : d \in \{0, 1\}\}$ real potential outcomes; the *quantile treatment response* function $q(d, x, \tau)$ is the $\tau$-quantile of $Y_d$ given $X = x$, and $q(1, x, \tau) - q(0, x, \tau)$ is the *quantile treatment effect*. The *IVQR model* consists of the following conditions, holding jointly with probability one.
+On a probability space $(\Omega, \mathcal{F}, P)$, let $D \in \{0, 1\}$ be a treatment, $X$ observed covariates, $Z$ an instrument, and $\{Y_d : d \in \{0, 1\}\}$ real potential outcomes; the *quantile treatment response* function $q(d, x, \tau)$ is the $\tau$-quantile of $Y_d$ given $X = x$, the value at $\tau$ of the [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md) of that conditional distribution, and $q(1, x, \tau) - q(0, x, \tau)$ is the *quantile treatment effect*. The *IVQR model* consists of the following conditions, holding jointly with probability one.
 
 - (A1, potential outcomes) Conditional on $X = x$, for each $d$, $Y_d = q(d, x, U_d)$, where $\tau \mapsto q(d, x, \tau)$ is strictly increasing and $U_d \sim U(0, 1)$. The variable $U_d$ is the *rank*.
 - (A2, independence) Conditional on $X = x$, the ranks $\{U_d\}$ are independent of $Z$.
@@ -12,7 +12,7 @@ Rank similarity allows the rank to change across treatment states through "slipp
 
 ## Depends on
 
-None: the definition uses only standard probability and linear-algebra notation (random variables, conditional distributions and expectations, Euclidean vectors).
+- [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 
 ## Proof depends on
 

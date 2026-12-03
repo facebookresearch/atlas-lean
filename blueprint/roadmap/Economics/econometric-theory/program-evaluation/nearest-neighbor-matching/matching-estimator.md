@@ -34,7 +34,13 @@ B_M = \frac{1}{N}\sum_{i=1}^N (2W_i - 1)\, \frac{1}{M}\sum_{m=1}^M \bigl(&\mu_{1
 \end{aligned}
 $$
 
-Both displayed identities are algebraic. For the first, $\hat Y_i(1) - \hat Y_i(0) = (2W_i - 1)\bigl(Y_i - M^{-1}\sum_{j \in J_M(i)} Y_j\bigr)$; since every $j \in J_M(i)$ has $2W_j - 1 = -(2W_i - 1)$, the double sum $-\sum_i (2W_i - 1) M^{-1} \sum_{j \in J_M(i)} Y_j$ equals
+Both displayed identities are algebraic. For the first,
+
+$$
+\hat Y_i(1) - \hat Y_i(0) = (2W_i - 1)\bigl(Y_i - M^{-1}\sum_{j \in J_M(i)} Y_j\bigr);
+$$
+
+since every $j \in J_M(i)$ has $2W_j - 1 = -(2W_i - 1)$, the double sum $-\sum_i (2W_i - 1) M^{-1} \sum_{j \in J_M(i)} Y_j$ equals
 
 $$
 M^{-1} \sum_j (2W_j - 1) Y_j \cdot \#\{i : j \in J_M(i)\} = \sum_j (2W_j - 1) (K_M(j)/M) Y_j.
@@ -49,7 +55,13 @@ $$
 \end{aligned}
 $$
 
-because $(2W_i - 1)(\mu_{W_i}(X_i) - \mu_{1 - W_i}(X_i)) = \mu_1(X_i) - \mu_0(X_i)$; averaging over $i$ and subtracting $\tau$ gives the decomposition.
+because
+
+$$
+(2W_i - 1)(\mu_{W_i}(X_i) - \mu_{1 - W_i}(X_i)) = \mu_1(X_i) - \mu_0(X_i);
+$$
+
+averaging over $i$ and subtracting $\tau$ gives the decomposition.
 
 Item 4 makes $\mu_0, \mu_1$ and $\varepsilon_i$ well defined; it is not among the source's Assumptions 1–3, and the source's Assumption 4, used for its asymptotic results in Section 3, imposes bounded conditional fourth moments, which implies it.
 

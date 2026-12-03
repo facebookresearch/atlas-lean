@@ -6,7 +6,11 @@ $$
 \beta(x) = \int m_x(x, \varepsilon)\, f(\varepsilon \mid x)\, d\varepsilon,
 $$
 
-the average partial effect of $x$ on $y$ over the unobservables of the units at $x$, holding their distribution fixed; for two values $x', x''$ the finite-change version is $\beta(x'', x') = \int [m(x'', \varepsilon) - m(x', \varepsilon)]\, f(\varepsilon \mid x')\, d\varepsilon$.
+the average partial effect of $x$ on $y$ over the unobservables of the units at $x$, holding their distribution fixed; for two values $x', x''$ the finite-change version is
+
+$$
+\beta(x'', x') = \int [m(x'', \varepsilon) - m(x', \varepsilon)]\, f(\varepsilon \mid x')\, d\varepsilon.
+$$
 
 A *conditioning vector* is an observed $z$ such that, conditional on $z$, the unobservables do not depend on $x$:
 

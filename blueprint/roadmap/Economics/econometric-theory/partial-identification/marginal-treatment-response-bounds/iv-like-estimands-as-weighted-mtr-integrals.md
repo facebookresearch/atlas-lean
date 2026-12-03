@@ -18,7 +18,13 @@ Taking $s(d, z) = (z_0 - E[Z_0])/\operatorname{Cov}(D, Z_0)$ recovers the known 
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the source's proof writes $E[s(D, Z) D Y_1] = E[s(1, Z)\mathbf{1}[U \le p(Z)]\, E[Y_1 \mid U, Z]]$, because $s(D, Z) D$ is a function of $(U, Z)$, replaces $E[Y_1 \mid U, Z]$ by $m_1(U, X)$ using Assumption I.2, and then conditions on $Z$, under which $U$ is uniform on $[0, 1]$; the term in $(1 - D)Y_0$ is symmetric.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): the source's proof writes
+
+    $$
+    E[s(D, Z) D Y_1] = E[s(1, Z)\mathbf{1}[U \le p(Z)]\, E[Y_1 \mid U, Z]],
+    $$
+
+    because $s(D, Z) D$ is a function of $(U, Z)$, replaces $E[Y_1 \mid U, Z]$ by $m_1(U, X)$ using Assumption I.2, and then conditions on $Z$, under which $U$ is uniform on $[0, 1]$; the term in $(1 - D)Y_0$ is symmetric.
 
 ## Sources
 

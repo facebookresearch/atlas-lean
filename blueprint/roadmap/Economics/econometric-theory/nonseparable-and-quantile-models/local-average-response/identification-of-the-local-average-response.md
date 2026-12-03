@@ -1,6 +1,12 @@
 # Identification of the local average response through a conditioning vector
 
-In the setting of the [local average response](local-average-response.md), let $x'$ and $x''$ be two values of the regressor, and suppose that $f(x'', z) > 0$ whenever $f(x', z) > 0$ (so that $E(y \mid x'', z)$ is defined on the support of $z$ given $x = x'$), that the conditioning vector satisfies $f(\varepsilon \mid x, z) = f(\varepsilon \mid z)$ for $x \in \{x', x''\}$ and all $z$ with $f(z \mid x') > 0$, and that $\int |m(x'', \varepsilon) - m(x', \varepsilon)|\, f(\varepsilon \mid x')\, d\varepsilon < \infty$ and $E|y| < \infty$ given $(x, z)$ for these values. (The common-support condition is implicit in the source, which evaluates $E(y \mid x'', z)$ at every $z$ in the support given $x'$; it is stated here because without it the right side is undefined, for instance when $z = x$.)
+In the setting of the [local average response](local-average-response.md), let $x'$ and $x''$ be two values of the regressor, and suppose that $f(x'', z) > 0$ whenever $f(x', z) > 0$ (so that $E(y \mid x'', z)$ is defined on the support of $z$ given $x = x'$), that the conditioning vector satisfies $f(\varepsilon \mid x, z) = f(\varepsilon \mid z)$ for $x \in \{x', x''\}$ and all $z$ with $f(z \mid x') > 0$, and that
+
+$$
+\int |m(x'', \varepsilon) - m(x', \varepsilon)|\, f(\varepsilon \mid x')\, d\varepsilon < \infty
+$$
+
+and $E|y| < \infty$ given $(x, z)$ for these values. (The common-support condition is implicit in the source, which evaluates $E(y \mid x'', z)$ at every $z$ in the support given $x'$; it is stated here because without it the right side is undefined, for instance when $z = x$.)
 
 **Theorem.**
 
@@ -16,7 +22,20 @@ Holding $z$ fixed holds the distribution of the unobservables fixed, so the diff
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): by the conditioning restriction, $E(y \mid x'', z) - E(y \mid x', z) = \int [m(x'', \varepsilon) - m(x', \varepsilon)] f(\varepsilon \mid x', z)\, d\varepsilon$; averaging over the law of $z$ given $x = x'$ and using $f(\varepsilon \mid x') = \int f(\varepsilon \mid x', z) f(z \mid x')\, dz$ gives $\beta(x'', x')$.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): by the conditioning restriction,
+
+    $$
+    E(y \mid x'', z) - E(y \mid x', z) = \int [m(x'', \varepsilon) - m(x', \varepsilon)] f(\varepsilon \mid x', z)\, d\varepsilon;
+    $$
+
+    averaging over the law of $z$ given $x = x'$ and using
+
+    $$
+    f(\varepsilon \mid x') = \int f(\varepsilon \mid x', z) f(z \mid x')\, dz
+    $$
+
+    gives $\beta(x'', x')$.
+
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchange of the integrals in $\varepsilon$ and $z$, justified by the integrability hypothesis.
 
 ## Sources
