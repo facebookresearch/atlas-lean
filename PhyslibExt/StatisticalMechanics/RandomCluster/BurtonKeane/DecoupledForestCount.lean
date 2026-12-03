@@ -152,9 +152,9 @@ def dfc_SpanForestArmsSucc (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :
         ¬ Connected d (removeSite x ω) (m x 0) (m x 2) ∧
         ¬ Connected d (removeSite x ω) (m x 1) (m x 2))))
 
-/-- Three open arms at `x` in an open forest `T`, pairwise disconnected once `x` is removed and each
-reaching `B` by a walk avoiding `x`, are distinct, and `x` and the arms all lie on `B`-paths of
-`T`. -/
+/-- Three open arms at `x` in a graph `T` of open edges, pairwise disconnected once `x` is removed
+and each reaching `B` by a walk avoiding `x`, are distinct, and `x` and the arms all lie on
+`B`-paths of `T`. -/
 private lemma dfc_spanArms_of_reachingArms (ω : ConfigSpace (Sym2 (Site d)))
     {T : SimpleGraph (Site d)} (hTopen : ∀ u v, T.Adj u v → (openSubgraph d ω).Adj u v)
     (B : Set (Site d)) {x : Site d} {c zr : Fin 3 → Site d} (hadj : ∀ i, T.Adj x (c i))

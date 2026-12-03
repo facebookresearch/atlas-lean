@@ -831,8 +831,8 @@ private lemma aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k u
     · exact Or.inl ⟨Or.inl ((infix_left_iff hnd hπ).2 hu), he⟩
     · exact Or.inl ⟨Or.inr ((infix_right_iff hnd hπ).2 hu), he⟩
 
-/-- On a path `π = s ++ k :: t`, an active edge enters `k` exactly when a path neighbour of `k`
-(the last node of `s` or the first node of `t`) has an edge to `k`. -/
+/-- On a clean path `π = s ++ k :: t` without repeated nodes, an active edge enters `k` exactly
+when a path neighbour of `k` (the last node of `s` or the first node of `t`) has an edge to `k`. -/
 private lemma exists_aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k : Fin n}
     (hnd : π.Nodup) (hcl : b.Clean Z π) (hπ : π = s ++ k :: t) :
     (∃ u, b.AEdge Z π u k) ↔ (∃ v ∈ s.getLast?, b.Edge v k) ∨ ∃ w ∈ t.head?, b.Edge w k := by
