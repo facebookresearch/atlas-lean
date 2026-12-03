@@ -66,19 +66,6 @@ private noncomputable def kummerShortComplexHom (m : ℕ) :
     ((W.galoisPointsTorsionByIso_hom_comp m).trans (Category.comp_id _).symm)
     (TopRep.hom_ext rfl)
 
--- The isomorphism of continuous cohomology induced by `galoisPointsTorsionByIso`.
-private noncomputable def cohomologyTorsionByIso (m n : ℕ) :
-    continuousCohomology n (W.galoisPoints.torsionBy m) ≅
-      continuousCohomology n (W.galoisTorsion m) where
-  hom := ContinuousCohomology.map (.id _) (W.galoisPointsTorsionByIso m).hom n
-  inv := ContinuousCohomology.map (.id _) (W.galoisPointsTorsionByIso m).inv n
-  hom_inv_id := (ContinuousCohomology.map_comp (.id _) (.id _) _ _ n).symm.trans
-    ((congrArg (fun f => ContinuousCohomology.map (.id _) f n)
-      (W.galoisPointsTorsionByIso m).hom_inv_id).trans (ContinuousCohomology.map_id _ n))
-  inv_hom_id := (ContinuousCohomology.map_comp (.id _) (.id _) _ _ n).symm.trans
-    ((congrArg (fun f => ContinuousCohomology.map (.id _) f n)
-      (W.galoisPointsTorsionByIso m).inv_hom_id).trans (ContinuousCohomology.map_id _ n))
-
 /-- Let `W` be an elliptic curve over a field `K` such that `Field.absoluteGaloisGroup K` is
 locally compact, and let `m ≠ 0`. Then in every degree, for natural numbers `i` and `j = i + 1`,
 the connecting map `Hⁱ(G_K, W(AlgebraicClosure K)) → Hʲ(G_K, W.galoisPoints.torsionBy m)` of the
@@ -183,12 +170,12 @@ Then the kernel of the Kummer map `W.kummerMap hm` is `m • ⊤`, the subgroup 
 of points of `W` over `K`. -/
 theorem ker_kummerMap (hm : m ≠ 0) :
     (W.kummerMap hm).ker = m • (⊤ : AddSubgroup (W.toAffine⁄K).Point) := by
-  let E := W.cohomologyTorsionByIso m 1
+  let E : continuousCohomology 1 (W.galoisPoints.torsionBy m) ≅
+      continuousCohomology 1 (W.galoisTorsion m) :=
+    (TopRep.homogeneousCochainsFunctor ℤ _ ⋙
+      HomologicalComplex.homologyFunctor _ _ 1).mapIso (W.galoisPointsTorsionByIso m)
   have he : Function.Injective ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom :=
-    fun x y hxy => (Iso.hom_inv_id_apply ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso E)
-      x).symm.trans
-      ((congrArg ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso E).inv hxy).trans
-        (Iso.hom_inv_id_apply ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso E) y))
+    ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).mapIso E).toLinearEquiv.injective
   ext P
   have key : W.kummerMap hm P = ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map E.hom).hom
       (W.galoisPoints.kummerMap (𝓜 := {m | m ≠ 0}) hm (W.pointsAddEquivInvariants P)) :=
@@ -213,7 +200,10 @@ theorem range_kummerMap (hm : m ≠ 0) :
     (W.kummerMap hm).range = (LinearMap.ker ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
       (ContinuousCohomology.map (.id _)
         (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1)).hom).toAddSubgroup := by
-  let E := W.cohomologyTorsionByIso m 1
+  let E : continuousCohomology 1 (W.galoisPoints.torsionBy m) ≅
+      continuousCohomology 1 (W.galoisTorsion m) :=
+    (TopRep.homogeneousCochainsFunctor ℤ _ ⋙
+      HomologicalComplex.homologyFunctor _ _ 1).mapIso (W.galoisPointsTorsionByIso m)
   have h3 : E.hom ≫ ContinuousCohomology.map (.id _)
       (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) 1 =
         ContinuousCohomology.map (.id _) (W.galoisPoints.torsionByι m) 1 := by
