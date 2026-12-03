@@ -16,3 +16,5 @@
 - [Charge for one work-list iteration](step-charge.md)
 
 - [Houdini inference of conjunctive loop invariants](houdini/README.md)
+
+- [Convergence of widening and narrowing](widening-and-narrowing/README.md)
