@@ -27,6 +27,9 @@ uses the oriented time integral there. No sign condition is imposed on velocitie
 
 Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880v5, Appendix A,
 Definitions A.1–A.3, Proposition A.8, and the holding-time survival law (A.12).
+Published version: *Theoretical Population Biology* 118 (2017), 1–19,
+[doi:10.1016/j.tpb.2017.09.002](https://doi.org/10.1016/j.tpb.2017.09.002).
+The appendix locators here refer to arXiv v5.
 -/
 
 @[expose] public section
@@ -36,8 +39,10 @@ open scoped NNReal ENNReal
 
 namespace ProbabilityTheory.FiniteStatePath
 
-/-- A jointly measurable finite-state process $X$ with almost surely càdlàg paths and a
-conservative rate matrix $Q(t)$: off-diagonal rates are nonnegative and every row sums to zero.
+/-- The continuous-time Markov jump process assumptions (A1)–(A2) of Miroshnikov–Steinrücken,
+not the embedded discrete-time chain of successive states. On its finite discrete state space,
+$X$ is jointly measurable with almost surely càdlàg paths. Its conservative rate matrix $Q(t)$
+has nonnegative off-diagonal entries and every row sums to zero.
 The entries are continuous in nonnegative time and uniformly bounded across times and states.
 For each state $i$, the exit rate $q_i(t)=-Q_{ii}(t)$ is either identically zero (absorbing)
 or positive for all $t$ with $\int_0^\infty q_i(r)\,dr=\infty$.
@@ -63,7 +68,7 @@ the transport theorem assumes that measure is a probability measure.
 
 Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, (A1)–(A2);
 (A.12) gives the holding-time survival law used in the decomposition. -/
-structure IsJumpChain {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (μ : Measure Ω)
+structure IsRegularMarkovJumpProcess {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (μ : Measure Ω)
     (X : ℝ≥0 → Ω → Fin n) (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) : Prop where
   measurable : Measurable (Function.uncurry X)
   paths : ∀ᵐ ω ∂μ, IsCadlag fun t ↦ X t ω
@@ -121,8 +126,8 @@ $$
 (FQ)_k(t,x)=\sum_i F_i(t,x)Q_{ik}(t_+).
 $$
 
-For a chain and $t\ge0$, this is the net rate term at a fixed integral threshold: each
-$i\ne k$ contributes arrivals to $k$, while $F_k Q_{kk}$ accounts for departures from $k$. -/
+This algebraic product is defined for every matrix-valued $Q$, without any hypothesis
+relating it to $X$. It includes the diagonal summand $F_k(t,x)Q_{kk}(t_+)$. -/
 noncomputable def jointRateFlow (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) (z : ℝ × (Fin d → ℝ)) : Fin n → ℝ :=
   Matrix.vecMul (jointCDF μ X v z) (Q z.1.toNNReal)
@@ -239,8 +244,33 @@ private theorem velocity_integrable {X : ℝ≥0 → Ω → Fin n} (hX : Measura
     (ae_of_all _ fun s ↦ Finset.single_le_sum (f := fun i ↦ ‖v i j‖)
       (fun i _ ↦ norm_nonneg _) (Finset.mem_univ (X s.toNNReal ω)))
 
-/-- For velocities nonincreasing along the paths, the joint CDF at state `k` vanishes if any
-coordinate lies strictly below `t * v k j`. Equality is not excluded: the CDF includes atoms. -/
+private theorem integral_le_of_velocity_le {X : ℝ≥0 → Ω → Fin n}
+    (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ) {t : ℝ} (ht : 0 ≤ t)
+    (ω : Ω) (j : Fin d) {M : ℝ} (hM : ∀ i, v i j ≤ M) :
+    occupationIntegral X v t ω j ≤ t * M := by
+  simpa [occupationIntegral] using intervalIntegral.integral_mono ht
+    (velocity_integrable hX v ht ω j) (intervalIntegrable_const (c := M))
+    (fun s ↦ hM (X s.toNNReal ω))
+
+/-- Suppose $X$ is jointly measurable and $m_j\le v_j(i)\le M_j$ for every state and coordinate.
+For $t\ge0$ each path satisfies $t m_j\le L_j(t,\omega)\le t M_j$ for every $j$. One may take
+the coordinatewise minimum and maximum velocities on a nonempty finite state space. No Markov
+law or monotonicity of the velocities is required.
+
+Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, proof of Proposition A.8. -/
+theorem occupationIntegral_bounds {X : ℝ≥0 → Ω → Fin n}
+    (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ)
+    {m M : Fin d → ℝ} (hm : ∀ i, m ≤ v i) (hM : ∀ i, v i ≤ M)
+    {t : ℝ} (ht : 0 ≤ t) (ω : Ω) (j : Fin d) :
+    t * m j ≤ occupationIntegral X v t ω j ∧ occupationIntegral X v t ω j ≤ t * M j := by
+  refine ⟨?_, integral_le_of_velocity_le hX v ht ω j (fun i ↦ hM i j)⟩
+  simpa [occupationIntegral] using intervalIntegral.integral_mono ht
+    (intervalIntegrable_const (c := m j)) (velocity_integrable hX v ht ω j)
+    (fun s ↦ hm (X s.toNNReal ω) j)
+
+/-- Suppose $X$ is jointly measurable, $t\ge0$, and $s\mapsto v(X_s)$ is coordinatewise
+nonincreasing on almost every path. If $x_j<t v_j(k)$ for any coordinate $j$, then
+$F_k(t,x)=0$. Equality is not excluded: the CDF includes atoms. -/
 theorem jointCDF_zero_of_lt_endpoint (μ : Measure Ω) {X : ℝ≥0 → Ω → Fin n}
     (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ)
     (hv : ∀ᵐ ω ∂μ, Antitone (fun s ↦ v (X s ω))) {t : ℝ} (ht : 0 ≤ t)
@@ -261,17 +291,22 @@ theorem jointCDF_zero_of_lt_endpoint (μ : Measure Ω) {X : ℝ≥0 → Ω → F
   exact (not_le.mpr hj) ((by simpa [occupationIntegral] using hb :
     t * v k j ≤ occupationIntegral X v t ω j).trans (hle j))
 
-/-- Only the coordinates strictly below their maximal possible displacement constrain the
-joint CDF. This includes ties on the boundary, with no monotonicity or sign assumption. -/
+/-- Suppose $X$ is jointly measurable, $t\ge0$, and $v_j(i)\le M_j$ in every state and
+coordinate. Write $J=\{j:x_j<tM_j\}$. Then, using real-valued mass,
+
+$$
+F_k(t,x)=\mu\{\omega:X_t=k,\ L_j(t,\omega)\le x_j\text{ for all }j\in J\}.
+$$
+
+The bounds $M_j$ need not be attained. Coordinates with $x_j=tM_j$ impose no restriction;
+no sign or monotonicity assumption is needed. -/
 theorem jointCDF_activeCoordinates (μ : Measure Ω) {X : ℝ≥0 → Ω → Fin n}
     (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ)
     {M : Fin d → ℝ} (hM : ∀ i, v i ≤ M) {t : ℝ} (ht : 0 ≤ t) (x : Fin d → ℝ) (k : Fin n) :
     jointCDF μ X v (t, x) k = μ.real {ω | X t.toNNReal ω = k ∧
       ∀ j, x j < t * M j → occupationIntegral X v t ω j ≤ x j} := by
-  have hb (ω : Ω) (j : Fin d) : occupationIntegral X v t ω j ≤ t * M j := by
-    simpa [occupationIntegral] using intervalIntegral.integral_mono ht
-      (velocity_integrable hX v ht ω j) (intervalIntegrable_const (c := M j))
-      (fun s ↦ hM (X s.toNNReal ω) j)
+  have hb (ω : Ω) (j : Fin d) : occupationIntegral X v t ω j ≤ t * M j :=
+    integral_le_of_velocity_le hX v ht ω j (fun i ↦ hM i j)
   apply congrArg μ.real
   ext ω
   exact and_congr_right fun _ ↦ ⟨fun h j _ ↦ h j, fun h j ↦

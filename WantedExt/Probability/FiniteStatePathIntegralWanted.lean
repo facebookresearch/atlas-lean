@@ -24,7 +24,9 @@ that mass. Neither a forward equation nor a derivative of the joint CDF is proce
 
 Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880v5, Appendix A, (A1)–(A2),
 Proposition A.5 and the holding-time law (A.12). The independent right initial trace is
-`tendsto_jointCDF_zero` (Proposition A.8).
+`tendsto_jointCDF_zero` (Proposition A.8). Published version: *Theoretical Population Biology*
+118 (2017), 1–19, [doi:10.1016/j.tpb.2017.09.002](https://doi.org/10.1016/j.tpb.2017.09.002).
+The appendix locators here refer to arXiv v5.
 -/
 
 @[expose] public section
@@ -35,11 +37,12 @@ open scoped NNReal ENNReal
 namespace ProbabilityTheory.FiniteStatePath
 
 /-- **Transport–forward system.** Let $X$ on a probability space with law $\mu$ satisfy
-`IsJumpChain μ X Q` on a nonempty finite state space. Thus its paths are almost surely càdlàg
-and its transitions obey the Markov and first-jump laws for the bounded continuous conservative
-rate matrix $Q$. For arbitrary signed velocity vectors $v(i)$, let $F_k(t,x)$ be the joint
+`IsRegularMarkovJumpProcess μ X Q` on a nonempty finite state space. Its paths are almost surely
+càdlàg, and its transitions obey the Markov and first-jump laws for the bounded continuous
+conservative rate matrix $Q$. For signed velocities $v(i)$, let $F_k(t,x)$ be the joint
 probability of state $k$ and a path integral at most $x$ componentwise. Suppose the vector $F$
-is Lipschitz on a relatively open subset $U$ of the nonnegative time half-space.
+is $K$-Lipschitz on $U=O\cap\{(t,x):t\ge0\}$ for an open set $O$ in the full space.
+Thus $U$ is relatively open and may contain points at time zero.
 
 At Lebesgue-almost every $(t,x)$ in $U$, every $F_k$ has a total derivative and satisfies
 
@@ -53,9 +56,9 @@ $F_k Q_{kk}$. The time-zero slice is Lebesgue-null; the right initial trace is t
 theorem `tendsto_jointCDF_zero`.
 
 Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, Proposition A.5, (A.2). -/
-theorem_wanted jointCDF_transport {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} [NeZero n]
+theorem_wanted jointCDF_transport {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) [IsProbabilityMeasure μ] {X : ℝ≥0 → Ω → Fin n}
-    {Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ} (hX : IsJumpChain μ X Q)
+    {Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ} (hX : IsRegularMarkovJumpProcess μ X Q)
     (v : Fin n → Fin d → ℝ) {U : Set (ℝ × (Fin d → ℝ))}
     (hU : ∃ O : Set (ℝ × (Fin d → ℝ)), IsOpen O ∧ U = O ∩ {z | 0 ≤ z.1})
     {K : ℝ≥0} (hLip : LipschitzOnWith K (jointCDF μ X v) U) :
