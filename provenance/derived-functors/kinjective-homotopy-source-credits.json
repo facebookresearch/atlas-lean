@@ -8,7 +8,7 @@
   },
   "factory_provider": {
     "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/17111",
-    "commit": "35ea5f2b47f1e275c0578354f80551a9536c8fce",
+    "commit": "221f0ce2ebf0d18672398db050f72d855fd01ff0",
     "source": "MathlibExt/Algebra/Homology/KInjective/FunctorialResolution.lean",
     "retained_provider_notices": "Unchanged provider Apache/AxiomMath source notices and authentic provenance remain in the parent tree."
   },
