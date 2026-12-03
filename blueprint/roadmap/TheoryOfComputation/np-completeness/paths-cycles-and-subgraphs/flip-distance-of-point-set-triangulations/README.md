@@ -10,4 +10,6 @@
 - [Well-formed FLIP DISTANCE OF POINT-SET TRIANGULATIONS instances](well-formed.md)
 - [Feasible FLIP DISTANCE OF POINT-SET TRIANGULATIONS instances](flip-distance-point-set-triangulation-fe.md)
 - [FLIP DISTANCE OF POINT-SET TRIANGULATIONS as a decision problem](flip-distance-point-set-triangulation-de.md)
+- [FLIP DISTANCE OF POINT-SET TRIANGULATIONS belongs to NP](flip-distance-point-set-triangulation-me.md)
+- [SAT reduces to FLIP DISTANCE OF POINT-SET TRIANGULATIONS](sat-dec-poly-many-one-red-flip-distance.md)
 - [FLIP DISTANCE OF POINT-SET TRIANGULATIONS is NP-complete](flip-distance-point-set-triangulation-np.md)

@@ -10,4 +10,6 @@
 - [Well-formed DELTOIDAL TRIHEXAGONAL SLITHER LINK instances](well-formed.md)
 - [Feasible DELTOIDAL TRIHEXAGONAL SLITHER LINK instances](deltoidal-trihexagonal-slither-link-feas.md)
 - [DELTOIDAL TRIHEXAGONAL SLITHER LINK as a decision problem](deltoidal-trihexagonal-slither-link-dec.md)
+- [DELTOIDAL TRIHEXAGONAL SLITHER LINK belongs to NP](deltoidal-trihexagonal-slither-link-mem.md)
+- [SAT reduces to DELTOIDAL TRIHEXAGONAL SLITHER LINK](sat-dec-poly-many-one-red-deltoidal-trih.md)
 - [DELTOIDAL TRIHEXAGONAL SLITHER LINK is NP-complete](deltoidal-trihexagonal-slither-link-np-c.md)
