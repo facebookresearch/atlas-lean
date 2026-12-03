@@ -945,6 +945,122 @@ example : (lowerChain ≫ (B.partialTotalEIntFiltrationObjIso 0).inv.f 0 ≫
       _ = 𝟙 Q := lowerCell_detector
   exact ConcreteCategory.congr_hom ht (1 : ℚ)
 
+/-! The finite and completed spectral APIs are evaluated on the same preformed cone class.
+The completed degree comparison is tested on the independent raw upper cell in each direction. -/
+
+private abbrev finiteArrow : (0 : ℕ) ⟶ (1 : ℕ) := homOfLE (by decide)
+
+private def finiteSpectralInput : Q ⟶
+    ((horizontalFiltrationSpectralObject B).H (-1)).obj
+      (ComposableArrows.mk₁ finiteArrow) := triangleInput
+
+private def finiteSpectralDetector :
+    ((horizontalFiltrationSpectralObject B).H (-1)).obj
+      (ComposableArrows.mk₁ finiteArrow) ⟶ Q := triangleDelta ≫ triangleRecover
+
+/-- The finite cochain diagram uses the actual inclusion between the two nonzero stages. -/
+example : (horizontalFiltrationCochainDiagram B).map finiteArrow = S.f := rfl
+
+/-- The finite triangulated relative object is the quotient of the preformed cone. -/
+example : (horizontalFiltrationTriangulatedSpectralObject B).ω₁.obj
+    (ComposableArrows.mk₁ finiteArrow) =
+      (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj cone := rfl
+
+/-- The finite abelian spectral term detects the independently projected cone class as one. -/
+example : (finiteSpectralInput ≫ finiteSpectralDetector).hom (1 : ℚ) = (1 : ℚ) ∧
+    finiteSpectralInput ≠ 0 := by
+  have h : finiteSpectralInput ≫ finiteSpectralDetector = 𝟙 Q := by
+    change triangleInput ≫ (triangleDelta ≫ triangleRecover) = 𝟙 Q
+    simpa only [triangleDelta, Category.assoc] using triangle_boundary_value
+  refine ⟨ConcreteCategory.congr_hom h (1 : ℚ), ?_⟩
+  intro hz
+  have hv := ConcreteCategory.congr_hom h (1 : ℚ)
+  rw [hz, zero_comp] at hv
+  change (0 : ℚ) = (1 : ℚ) at hv
+  exact (by decide : (0 : ℚ) ≠ 1) hv
+
+/-- The completed preadditive construction agrees with the canonical abelian specialization. -/
+example : horizontalCompleteFiltrationTriangulatedSpectralObject B =
+    B.partialTotalHomotopySpectralObject := rfl
+
+private def completedTriangularClass : Q ⟶
+    (((horizontalCompleteFiltrationTriangulatedSpectralObject B).mapHomologicalFunctor F).H 0).obj
+      (ComposableArrows.mk₁ fIndex) :=
+  completedInput ≫ B.partialTotalSpectralObject.δ fIndex gIndex (-1) 0 (by decide)
+
+/-- Its relative term at minus-one to zero retains the nonzero incoming class. -/
+example : (completedTriangularClass ≫ completedRecover).hom (1 : ℚ) = (1 : ℚ) := by
+  change (completedInput ≫ B.partialTotalSpectralObject.δ
+    fIndex gIndex (-1) 0 (by decide) ≫ completedRecover).hom (1 : ℚ) = 1
+  exact ConcreteCategory.congr_hom completed_boundary_value (1 : ℚ)
+
+private abbrev completedStageChart :
+    B.partialTotalEIntFiltration.obj ((1 : ℤ) : EInt) ≅ B.partialTotal 1 :=
+  CategoryTheory.Functor.nonnegativeIntObjIso B.partialTotalFunctor (1 : ℤ) (by decide)
+
+private abbrev completedDegreeIso :=
+  partialTotalEIntFiltrationXIsoOfLE B (1 : ℤ) (by decide) 1 (by decide)
+
+private def independentCompletedUpper :
+    Q ⟶ (B.partialTotalEIntFiltration.obj ((1 : ℤ) : EInt)).X 1 :=
+  upperChain ≫ completedStageChart.inv.f 1
+
+private theorem upperCell_projection :
+    upperCell ≫ totalToPartialTotal B 1 1 = upperChain := by
+  have h := ιTotal_totalToPartialTotal B 1 1 1 0 rfl
+  simp only [dite_eq_left (by decide : (1 : ℕ) ≤ 1)] at h
+  exact h
+
+private theorem completedDegree_inverse_raw_coordinate :
+    upperCell ≫ completedDegreeIso.inv ≫ completedStageChart.hom.f 1 = upperChain := by
+  change upperCell ≫ (totalToPartialTotal B 1 1 ≫ completedStageChart.inv.f 1) ≫
+    completedStageChart.hom.f 1 = upperChain
+  have hc := HomologicalComplex.congr_hom completedStageChart.inv_hom_id 1
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hc
+  calc
+    _ = (upperCell ≫ totalToPartialTotal B 1 1) ≫
+        (completedStageChart.inv.f 1 ≫ completedStageChart.hom.f 1) := by
+      simp only [Category.assoc]
+    _ = upperCell ≫ totalToPartialTotal B 1 1 := by
+      erw [hc, Category.comp_id]
+    _ = upperChain := upperCell_projection
+
+/-- The completed-stage inverse alone sends the raw upper total cell to its upper coordinate. -/
+example : upperCell ≫ completedDegreeIso.inv ≫ completedStageChart.hom.f 1 = upperChain :=
+  completedDegree_inverse_raw_coordinate
+
+/-- The forward comparison reads one on a stage element formed without its tested inverse. -/
+example : (independentCompletedUpper ≫ completedDegreeIso.hom ≫ totalOneDetector).hom
+    (1 : ℚ) = (1 : ℚ) := by
+  change ((upperChain ≫ completedStageChart.inv.f 1) ≫
+    (completedStageChart.hom.f 1 ≫ (B.partialTotalι 1).f 1) ≫ totalOneDetector).hom
+      (1 : ℚ) = 1
+  have hc := HomologicalComplex.congr_hom completedStageChart.inv_hom_id 1
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hc
+  have hraw : (upperChain ≫ completedStageChart.inv.f 1) ≫
+      (completedStageChart.hom.f 1 ≫ (B.partialTotalι 1).f 1) ≫ totalOneDetector = 𝟙 Q := by
+    calc
+      _ = upperChain ≫ (completedStageChart.inv.f 1 ≫ completedStageChart.hom.f 1) ≫
+          (B.partialTotalι 1).f 1 ≫ totalOneDetector := by
+        simp only [Category.assoc]
+      _ = upperChain ≫ (B.partialTotalι 1).f 1 ≫ totalOneDetector := by
+        erw [hc, Category.id_comp]
+      _ = 𝟙 Q := by
+        rw [← Category.assoc, upperChain_total, upperCell_detector]
+  exact ConcreteCategory.congr_hom hraw (1 : ℚ)
+
+private abbrev fullUpperFiber :
+    TotalFiber (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) 1 :=
+  ⟨(1, 0), rfl⟩
+
+private abbrev filteredUpperFiber : DownNatHorizontalFilteredFiber 1 1 :=
+  ⟨fullUpperFiber, by decide⟩
+
+/-- Both directions of the filtered-fiber equivalence retain the concrete upper pair. -/
+example : ((downNatHorizontalFilteredFiberEquiv 1 1 le_rfl) filteredUpperFiber).val = (1, 0) ∧
+    (((downNatHorizontalFilteredFiberEquiv 1 1 le_rfl).symm fullUpperFiber).val).val = (1, 0) :=
+  ⟨rfl, rfl⟩
+
 end FirstQuadrantCanonicalValueClients.Connecting
 
 end
