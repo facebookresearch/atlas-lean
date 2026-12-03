@@ -75,22 +75,37 @@ public theorem seqFactorOccursAt_iff {α : Type*} {s : ℕ → α} {i ℓ i' : �
       (fun t : Fin ℓ => s (i' + (t : ℕ))) = fun t : Fin ℓ => s (i + (t : ℕ)) := by
   exact ⟨fun h => funext fun t => h t t.isLt, fun h t ht => congrFun h ⟨t, ht⟩⟩
 
+/-- **Constant sequences are uniformly recurrent.** For any value `a`, every occurrence of
+any factor of the constant sequence with value `a` occurs again one position later. -/
+public theorem isUniformlyRecurrentSeq_const {α : Type*} (a : α) :
+    IsUniformlyRecurrentSeq (fun _ => a) := by
+  intro i ℓ
+  exact ⟨1, fun _ _ => ⟨1, Nat.one_pos, le_rfl, seqFactorOccursAt_iff.mpr rfl⟩⟩
+
 /-- **Recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is recurrent if every
 occurrence of a factor is followed by a later occurrence: for all $i, \ell \in \mathbb{N}$ there
 is $j > 0$ such that $s(i + j + t) = s(i + t)$ for every $t < \ell$.
 
 Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
 Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-definition before Proposition 19. -/
+Definition 18 (p. 11). -/
 public def IsRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
   ∀ i ℓ : ℕ, ∃ j, 0 < j ∧ SeqFactorOccursAt s i ℓ (i + j)
+
+/-- **A recurrent sequence repeats each value at a later index.** Given a recurrent sequence
+`s` with values in any type and an index `i`, there is a positive shift `j` with `s (i + j) = s i`.
+-/
+public theorem IsRecurrentSeq.exists_pos_shift_eq {α : Type*} {s : ℕ → α}
+    (h : IsRecurrentSeq s) (i : ℕ) : ∃ j > 0, s (i + j) = s i := by
+  obtain ⟨j, hj, hocc⟩ := h i 1
+  exact ⟨j, hj, by simpa only [Nat.add_zero] using hocc 0 Nat.zero_lt_one⟩
 
 /-- **Uniformly recurrent sequences are recurrent.** Every uniformly recurrent sequence
 $s : \mathbb{N} \to \alpha$, with values in any type $\alpha$, is recurrent.
 
 Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
 Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Definition 1. -/
+Definitions 1 and 18. -/
 public theorem IsUniformlyRecurrentSeq.isRecurrentSeq {α : Type*} {s : ℕ → α}
     (h : IsUniformlyRecurrentSeq s) : IsRecurrentSeq s := by
   intro i ℓ

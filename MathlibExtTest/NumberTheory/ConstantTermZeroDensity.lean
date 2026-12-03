@@ -36,6 +36,20 @@ example {r p : ℕ} (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (n : ℕ) :
   rw [coeff_mul_single_zero]
   exact dvd_mul_left _ _
 
+-- With the nonzero constant Q = p every residue is zero, and the all-zero sequence is
+-- uniformly recurrent, so the theorem gives the identically-zero alternative.
+example {r p : ℕ} (hp : p.Prime) (P : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (hP : ∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) :
+    ∀ n, (p : ℤ) ∣ (P ^ n * single 0 (p : ℤ)).coeff 0 := by
+  apply (constantTerm_zero_density_mod_prime hp P hP (single 0 (p : ℤ))).2.2.resolve_right
+  apply not_not.mpr
+  have hs : (fun n : ℕ => ((P ^ n * single 0 (p : ℤ)).coeff 0 : ZMod p)) =
+      fun _ => (0 : ZMod p) := by
+    funext n
+    rw [coeff_mul_single_zero]
+    simp
+  exact hs.symm ▸ isUniformlyRecurrentSeq_const 0
+
 -- For P = 1 + x and R = 1 + x⁻¹, the terms at exponent zero in P² R are 1, x·x⁻¹,
 -- and x·x⁻¹ again. The separated product of constant terms is 1, so 3 ≡ 1 modulo 2.
 example :
@@ -72,6 +86,12 @@ example :
 -- The empty factor occurs at any position, including at a positive shift.
 example : SeqFactorOccursAt (fun n : ℕ => (n : ZMod 2)) 4 0 5 :=
   seqFactorOccursAt_iff.mpr (funext fun t => t.elim0)
+
+-- The initial value 1 never repeats, so this sequence is not recurrent.
+example : ¬ IsRecurrentSeq (fun n : ℕ => if n = 0 then (1 : ZMod 2) else 0) := by
+  intro h
+  obtain ⟨j, hj, heq⟩ := h.exists_pos_shift_eq 0
+  simp [Nat.ne_of_gt hj] at heq
 
 -- Public API client at p = 2, with a positive witness n₀ = 1.
 example :
