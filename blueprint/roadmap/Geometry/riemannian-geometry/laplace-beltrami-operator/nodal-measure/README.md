@@ -1,4 +1,4 @@
-# Nodal measure of Laplace eigenfunctions
+# Nodal measure
 
 - [Nodal-length upper bound on a fixed smooth closed surface](sharp-nodal-length-upper-bound-for-surfaces.md)
 

@@ -18,9 +18,10 @@ public import MathlibExtTest.CategoryTheory.Comonad.CobarClients
 
 The product comonad fixture has right coaction label 100 and left coaction label 7. Evaluate
 its actual cosimplicial object through the simplex-category maps, rather than only the raw
-operators. Degree-zero endpoints, both middle degree-two insertions and both codegeneracies
-have different values. Noncommuting composites and a nonidentity section composite detect
-reversed indexing; the valid mixed coface identity comes from Mathlib's cosimplicial API.
+operators. The explicit coordinate values fix the indexing convention: degree-zero endpoints,
+both middle degree-two insertions and both codegeneracies have different values. The
+noncommuting composites and the nonidentity section composite are further inequality checks,
+and the final example is a coface–coface identity from Mathlib's cosimplicial API.
 -/
 
 @[expose] public section
