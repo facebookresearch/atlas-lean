@@ -224,27 +224,6 @@ public theorem_wanted multiPolyBernoulliStar_duality {m : ℕ} (k : Composition 
     n.factorial * coeff n F = (-1 : ℝ) ^ n * (n.factorial * coeff n G)
 
 
-/-- **Sum formula for generalized poly-Bernoulli numbers $B_n$.** Let $g = (g_0, g_1, \dots, g_s)$
-be Landen data, let $\beta, \gamma \in \mathbb{R}^s$, let $\mu$ be a real number, and let $k \ge 1$
-and $n \ge 0$ be integers. Write $B_n$ and $C_n$ for Kamano's generalized poly-Bernoulli numbers of
-the second and first kind, $d(\mathbf{k})$ for the number of entries of an index $\mathbf{k}$, and
-$\{1\}^k = (1, \dots, 1)$ for the index of $k$ ones. Then
-$$\sum_{|\mathbf{k}| = k} \mu^{d(\mathbf{k}) - 1} B_n^{(\mathbf{k}, g, (\beta, \gamma))} =
-B_n^{((k), g, (\beta + \mu\gamma, \gamma))} =
-C_n^{(\{1\}^k, g, (\gamma, \beta + \mu\gamma))},$$
-where the sum runs over all compositions $\mathbf{k}$ of $k$, that is, all tuples of positive
-integers with sum $k$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Proposition 2,
-Identity (17). -/
-public theorem_wanted generalizedPolyBernoulliB_sum_formula (D : LandenData)
-    (β γ : Fin D.s → ℝ) (μ : ℝ) (k n : ℕ) (hk : 0 < k) :
-    ∑ c : Composition k, μ ^ (c.length - 1) * generalizedPolyBernoulliB D β γ c.blocks n =
-        generalizedPolyBernoulliB D (β + μ • γ) γ [k] n ∧
-      generalizedPolyBernoulliB D (β + μ • γ) γ [k] n =
-        generalizedPolyBernoulliC D γ (β + μ • γ) (List.replicate k 1) n
-
 end
 
 end MetaMathlibExt

@@ -20,6 +20,7 @@ Theorem 1 (BOUNDED HOMOGENEOUS LINEAR EQUATION).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,11 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
 /-- Some nonzero integer vector `x` with `|xᵢ| ≤ K` for all `i` satisfies
@@ -79,13 +78,22 @@ noncomputable def weakPartitionBoundedCoefficientsDec (K : ℕ) :
   | some i => decide (WellFormed i ∧ WeakPartitionBoundedCoefficientsFeasible K i)
   | none => false
 
-/-- **WEAK PARTITION with coefficients bounded by `K` is NP-complete for every fixed positive
-integer `K`.** Source: Johnson, NP-completeness column (1982), problem [9], comment; van Emde
-Boas (1981), Theorem 1. -/
-public theorem_wanted weakPartitionBoundedCoefficients_npComplete (K : ℕ) (hK : 1 ≤ K) :
-    weakPartitionBoundedCoefficientsDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (weakPartitionBoundedCoefficientsDec K)
+/-- **WEAK PARTITION with coefficients bounded by `K` belongs to NP for every fixed positive
+integer `K`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time.
+-/
+public theorem_wanted weakPartitionBoundedCoefficients_mem_NP (K : ℕ) (hK : 1 ≤ K) :
+    weakPartitionBoundedCoefficientsDec K ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to WEAK PARTITION with coefficients bounded by `K` for every fixed
+positive integer `K`.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [9],
+comment; van Emde Boas (1981), Theorem 1. -/
+public theorem_wanted partitionDec_polyManyOneRed_weakPartitionBoundedCoefficients (K : ℕ)
+    (hK : 1 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
+      (weakPartitionBoundedCoefficientsDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.WeakPartitionBoundedCoefficients
