@@ -6,7 +6,7 @@ $\nu_D = |\mu| \star \chi_D$, so that $\nu_D$ is multiplicative with $\nu_D(p^k)
 
 $$\#\{\beta \in \mathbb{Z}/2n\mathbb{Z} : \beta^2 \equiv D \pmod{4n}\} = \nu_D(n).$$
 
-The argument (recomputed). Write $N(n)$ for the left side. Since $\beta^2 \equiv D \pmod 4$ fixes $\beta$ modulo $2$ (as $\beta \equiv D$),
+The argument. Write $N(n)$ for the left side. Since $\beta^2 \equiv D \pmod 4$ fixes $\beta$ modulo $2$ (as $\beta \equiv D$),
 $N(n)$ is the number of $\beta$ modulo $2n$ with $\beta \equiv D \pmod 2$ and $\beta^2 \equiv D \pmod{4n}$, and the Chinese remainder theorem makes $N$
 multiplicative. For an odd prime $p \nmid D$, the congruence $\beta^2 \equiv D \pmod{p^k}$ has $1 + \chi_D(p)$ solutions modulo $p^k$ (Hensel's lemma
 lifts each root modulo $p$ uniquely). For an odd prime $p \mid D$, $p^2 \nmid D$ as $D$ is fundamental, so there is one solution modulo $p$ and
@@ -23,4 +23,4 @@ $\beta = 2\beta'$ with $\beta'^2 \equiv D/4 \pmod{2^k}$, which has one solution 
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) and §1.4 b) (p. 312), for $\nu_n$, the coefficients of $\zeta_K(s)/\zeta(2s)$; the count is recomputed, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) and §1.4 b) (p. 312), for $\nu_n$, the coefficients of $\zeta_K(s)/\zeta(2s)$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).

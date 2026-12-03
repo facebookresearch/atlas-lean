@@ -9,7 +9,7 @@ $G(U^*, s)$ and $J(U^*)$ be as there. Then for every $U \ge 1$ and every $\sigma
 
 $$|J(U^*)| \le c_4 \frac{h^2}{\sqrt U}\Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4 + c_5 h \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1} + c_6 \frac{h^2}{\sqrt d},$$
 
-with $c_4 = M/72$ (Oesterlé prints $M/96$; see [Proposition 1](j-u-star-proposition-one.md)), $c_5 = \frac{2\pi^4}{3} M^{3/2}$ and $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
+with a constant $c_4$ depending only on $M$ (Oesterlé's Proposition 1 gives the value $M/96$), $c_5 = \frac{2\pi^4}{3} M^{3/2}$ and $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
 
 For $-d$ a [fundamental discriminant](../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md) with $d > 4$ and $K = \mathbb{Q}(\sqrt{-d})$,
 $B(s) = \zeta_K(s)/\zeta(2s)$ by [$\zeta_K(s)$ and $\zeta_K(s)/\zeta(2s)$ as sums over reduced forms](zeta-over-zeta-double-reduced-forms.md), so the condition above is Oesterlé's (C1),

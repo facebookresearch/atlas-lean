@@ -7,7 +7,7 @@ $$\sum_{q \in Q_D^{\mathrm{réd}}} \#\{(x, y) \in \mathbb{Z}^2 : \gcd(x, y) = 1,
 
 the condition on $\beta$ depending only on $\beta$ modulo $2n$.
 
-The argument (recomputed; it is Dirichlet's count of the representations by a system of representative forms). Let
+The argument (Dirichlet's count of the representations by a system of representative forms). Let
 $\Phi$ be the set of integral forms $(n, \beta, \gamma)$ with $\beta^2 - 4n\gamma = D$ and $0 \le \beta < 2n$; $(n, \beta, \gamma) \mapsto \beta$ is a bijection from
 $\Phi$ onto the right-hand set, since $\gamma = (\beta^2 - D)/4n$. Given $q \in Q_D^{\mathrm{réd}}$ and a primitive $(x, y)$ with $q(x, y) = n$, complete
 $(x, y)$ to a matrix $\begin{pmatrix} x & u \\ y & v \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z})$; it transforms $q$ into a form $(n, \beta', \gamma')$ of
@@ -29,4 +29,4 @@ element of $\Phi$ arises from exactly two pairs $(q, (x, y))$, namely $(x, y)$ a
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), for the reduced forms of discriminant $-d$ and the identity (1.3.2) that this count serves; the argument is recomputed, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), for the reduced forms of discriminant $-d$ and the identity (1.3.2) that this count serves, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
