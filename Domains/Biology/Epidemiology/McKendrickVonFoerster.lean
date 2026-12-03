@@ -1,0 +1,191 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+/-!
+# The McKendrick–von Foerster equation along characteristics
+
+The McKendrick–von Foerster equation `∂ₜ u + ∂ₐ u = f` governs a density `u(t, a)` of
+individuals of age `a ≥ 0` at time `t ≥ 0` who age at unit speed: the age may be chronological
+age, age of infection, time since vaccination, … The balance term `f(t, a)` collects mortality,
+recovery, infection and the like; in a model it is built from `u` itself and from other
+densities. The equation comes with an initial age profile `u(0, a) = u₀(a)` and a value at age
+`0`, `u(t, 0) = b(t)`, the inflow of newborn, newly infected or newly vaccinated individuals.
+
+Along each characteristic line `a - t = c` the equation is the ordinary differential equation
+`d/ds u(s, c + s) = f(s, c + s)`. A solution **along characteristics** on `[0, T] × [0, ∞)` is a
+function `u` such that `u(0, a) = u₀(a)` for `a ≥ 0`, `u(t, 0) = b(t)` for `0 < t ≤ T`, and, for
+every point `(t, a)` of `[0, T] × [0, ∞)` and every `0 ≤ h ≤ min t a`,
+
+`u(t, a) = u(t - h, a - h) + ∫_{t-h}^t f(s, a - t + s) ds`.
+
+Taking `h = min t a` gives the explicit formula (`IsSolution.eq_of_le`, `IsSolution.eq_of_lt`):
+
+* `u(t, a) = u₀(a - t) + ∫_0^t f(s, a - t + s) ds` for `t ≤ a`, transported from the initial
+  profile;
+* `u(t, a) = b(t - a) + ∫_{t-a}^t f(s, a - t + s) ds` for `a < t`, transported from the
+  inflow at age `0`.
+
+For a balance term `f` that does not depend on `u`, this is the unique solution of the linear
+initial–boundary value problem in the sense of distributions with `L¹` data (Perthame 2007,
+Chapter 3; Colombo and Garavello 2019, §4.2, Definition 4.3 and formula (4.15)). When `f` is
+built from `u`, the identity is a fixed-point condition along each characteristic.
+
+## Conventions
+
+* The initial profile is read at every age `a ≥ 0` and the inflow at every time `0 < t ≤ T`, so
+  that no compatibility condition `u₀(0) = b(0)` is imposed: the characteristic `a = t` from the
+  corner carries `u₀(0)`. Values of `u`, `u₀`, `b` and `f` at negative times or ages are not read.
+* Lean reads the integral of a non-integrable function as `0`, so a solution asks `f` to be
+  interval integrable along each characteristic segment of `[0, T] × [0, ∞)`.
+
+## Main definitions
+
+* `McKendrickVonFoerster.charIntegral f t a h`: the integral `∫_{t-h}^t f(s, a - t + s) ds` of
+  `f` along the characteristic segment of duration `h` that ends at `(t, a)`.
+* `McKendrickVonFoerster.IsSolution T f u₀ b u`: `u` solves `∂ₜ u + ∂ₐ u = f` along
+  characteristics on `[0, T] × [0, ∞)`, with initial profile `u₀` and inflow `b` at age `0`.
+* `McKendrickVonFoerster.charSolution f u₀ b`: the explicit formula.
+
+## Main results
+
+* `McKendrickVonFoerster.IsSolution.eq_charSolution`: a solution is given by the explicit
+  formula, so two solutions with the same `f`, `u₀` and `b` agree on `[0, T] × [0, ∞)`.
+* `McKendrickVonFoerster.isSolution_charSolution`: the explicit formula is a solution whenever
+  `f` is interval integrable along the characteristic segments.
+
+## References
+
+* B. Perthame, *Transport Equations in Biology*, Frontiers in Mathematics, Birkhäuser, Basel
+  (2007), Chapter 3.
+* R. M. Colombo and M. Garavello, *Well posedness and control in a nonlocal SIR model*, Appl.
+  Math. Optim. 84 (2021), 737–771, doi:10.1007/s00245-020-09660-9; preprint arXiv:1910.07389,
+  §4.2.
+* A. G. McKendrick, *Applications of mathematics to medical problems*, Proc. Edinburgh Math.
+  Soc. 44 (1926), 98–130; H. von Foerster, *Some remarks on changing populations*, in *The
+  Kinetics of Cellular Proliferation*, Grune and Stratton, New York (1959), 382–407.
+-/
+
+@[expose] public section
+
+open MeasureTheory Set
+
+namespace Domains.Biology.Epidemiology.McKendrickVonFoerster
+
+/-- The integral `∫_{t-h}^t f(s, a - t + s) ds` of `f` along the characteristic segment of
+duration `h` that ends at `(t, a)`, the segment of the line `a' - t' = a - t` from
+`(t - h, a - h)` to `(t, a)`. -/
+noncomputable def charIntegral (f : ℝ → ℝ → ℝ) (t a h : ℝ) : ℝ :=
+  ∫ s in (t - h)..t, f s (a - t + s)
+
+/-- `u` solves the **McKendrick–von Foerster equation** `∂ₜ u + ∂ₐ u = f` along characteristics
+on `[0, T] × [0, ∞)`, with initial age profile `u₀` and inflow `b` at age `0`:
+
+* `u(0, a) = u₀(a)` for every `a ≥ 0`, and `u(t, 0) = b(t)` for every `0 < t ≤ T`;
+* `f` is interval integrable along the characteristic segment from the boundary of the quadrant
+  to each point `(t, a)` of `[0, T] × [0, ∞)`, that is, on `[t - min t a, t]`;
+* for every `(t, a)` in `[0, T] × [0, ∞)` and every `0 ≤ h ≤ min t a`,
+  `u(t, a) = u(t - h, a - h) + ∫_{t-h}^t f(s, a - t + s) ds`.
+
+The balance term `f` may be built from `u`. Values at negative times or ages are not read. -/
+structure IsSolution (T : ℝ) (f : ℝ → ℝ → ℝ) (u₀ b : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- The initial age profile. -/
+  initial : ∀ a, 0 ≤ a → u 0 a = u₀ a
+  /-- The inflow at age `0`. -/
+  boundary : ∀ t, 0 < t → t ≤ T → u t 0 = b t
+  /-- The balance term is interval integrable along each characteristic segment. -/
+  integrable : ∀ t a, 0 ≤ t → t ≤ T → 0 ≤ a →
+    IntervalIntegrable (fun s => f s (a - t + s)) volume (t - min t a) t
+  /-- The equation integrated along characteristics. -/
+  characteristic : ∀ t a h, 0 ≤ t → t ≤ T → 0 ≤ a → 0 ≤ h → h ≤ min t a →
+    u t a = u (t - h) (a - h) + charIntegral f t a h
+
+/-- The explicit solution along characteristics of `∂ₜ u + ∂ₐ u = f` with initial age profile
+`u₀` and inflow `b` at age `0`: `u₀(a - t) + ∫_0^t f(s, a - t + s) ds` for `t ≤ a`, and
+`b(t - a) + ∫_{t-a}^t f(s, a - t + s) ds` for `a < t`. -/
+noncomputable def charSolution (f : ℝ → ℝ → ℝ) (u₀ b : ℝ → ℝ) (t a : ℝ) : ℝ :=
+  if t ≤ a then u₀ (a - t) + charIntegral f t a t else b (t - a) + charIntegral f t a a
+
+namespace IsSolution
+
+variable {T : ℝ} {f : ℝ → ℝ → ℝ} {u₀ b : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
+
+-- Below the diagonal, a solution is transported from the initial age profile.
+theorem eq_of_le (hu : IsSolution T f u₀ b u) {t a : ℝ} (ht : 0 ≤ t) (hT : t ≤ T)
+    (hta : t ≤ a) : u t a = u₀ (a - t) + charIntegral f t a t := by
+  have h := hu.characteristic t a t ht hT (ht.trans hta) ht (le_min le_rfl hta)
+  rwa [sub_self, hu.initial (a - t) (sub_nonneg.2 hta)] at h
+
+-- Above the diagonal, a solution is transported from the inflow at age `0`.
+theorem eq_of_lt (hu : IsSolution T f u₀ b u) {t a : ℝ} (hT : t ≤ T) (ha : 0 ≤ a)
+    (hat : a < t) : u t a = b (t - a) + charIntegral f t a a := by
+  have h := hu.characteristic t a a (ha.trans hat.le) hT ha ha (le_min hat.le le_rfl)
+  rwa [sub_self, hu.boundary (t - a) (sub_pos.2 hat) ((sub_le_self t ha).trans hT)] at h
+
+-- A solution is given by the explicit formula.
+theorem eq_charSolution (hu : IsSolution T f u₀ b u) {t a : ℝ} (ht : 0 ≤ t) (hT : t ≤ T)
+    (ha : 0 ≤ a) : u t a = charSolution f u₀ b t a := by
+  unfold charSolution
+  split_ifs with hta
+  · exact hu.eq_of_le ht hT hta
+  · exact hu.eq_of_lt hT ha (lt_of_not_ge hta)
+
+-- Uniqueness: two solutions with the same balance term, initial profile and inflow agree on
+-- `[0, T] × [0, ∞)`.
+theorem eq_of_isSolution {v : ℝ → ℝ → ℝ} (hu : IsSolution T f u₀ b u)
+    (hv : IsSolution T f u₀ b v) {t a : ℝ} (ht : 0 ≤ t) (hT : t ≤ T) (ha : 0 ≤ a) :
+    u t a = v t a := by
+  rw [hu.eq_charSolution ht hT ha, hv.eq_charSolution ht hT ha]
+
+end IsSolution
+
+-- Splitting a characteristic integral at an intermediate time.
+theorem charIntegral_add {f : ℝ → ℝ → ℝ} {t a h k : ℝ} (hh : 0 ≤ h) (hhk : h ≤ k)
+    (hf : IntervalIntegrable (fun s => f s (a - t + s)) volume (t - k) t) :
+    charIntegral f (t - h) (a - h) (k - h) + charIntegral f t a h = charIntegral f t a k := by
+  have hsub : (t - h) - (k - h) = t - k := by ring
+  have hc : a - h - (t - h) = a - t := by ring
+  unfold charIntegral
+  rw [hsub, hc]
+  have h1 : t - k ≤ t - h := by linarith
+  have h2 : t - h ≤ t := by linarith
+  have hs1 : uIcc (t - k) (t - h) ⊆ uIcc (t - k) t := by
+    rw [uIcc_of_le h1, uIcc_of_le (h1.trans h2)]
+    exact Icc_subset_Icc le_rfl h2
+  have hs2 : uIcc (t - h) t ⊆ uIcc (t - k) t := by
+    rw [uIcc_of_le h2, uIcc_of_le (h1.trans h2)]
+    exact Icc_subset_Icc h1 le_rfl
+  exact intervalIntegral.integral_add_adjacent_intervals (hf.mono_set hs1) (hf.mono_set hs2)
+
+-- Existence: the explicit formula is a solution once the balance term is interval integrable
+-- along the characteristic segments.
+theorem isSolution_charSolution {T : ℝ} {f : ℝ → ℝ → ℝ} {u₀ b : ℝ → ℝ}
+    (hf : ∀ t a, 0 ≤ t → t ≤ T → 0 ≤ a →
+      IntervalIntegrable (fun s => f s (a - t + s)) volume (t - min t a) t) :
+    IsSolution T f u₀ b (charSolution f u₀ b) where
+  initial a ha := by
+    simp [charSolution, ha, charIntegral]
+  boundary t ht _ := by
+    simp [charSolution, not_le.2 ht, charIntegral]
+  integrable := hf
+  characteristic t a h ht hT ha hh hha := by
+    have hint := hf t a ht hT ha
+    unfold charSolution
+    by_cases hta : t ≤ a
+    · have hta' : t - h ≤ a - h := by linarith
+      rw [min_eq_left hta] at hint hha
+      simp only [hta, hta', ↓reduceIte, show a - h - (t - h) = a - t by ring]
+      rw [add_assoc, charIntegral_add hh hha hint]
+    · have hta' : ¬ t - h ≤ a - h := by intro h'; exact hta (by linarith)
+      rw [min_eq_right (le_of_lt (lt_of_not_ge hta))] at hint hha
+      simp only [hta, hta', ↓reduceIte, show t - h - (a - h) = t - a by ring]
+      rw [add_assoc, charIntegral_add hh hha hint]
+
+end Domains.Biology.Epidemiology.McKendrickVonFoerster
