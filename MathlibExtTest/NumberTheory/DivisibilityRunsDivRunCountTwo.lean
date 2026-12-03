@@ -17,8 +17,9 @@ import MathlibExt.NumberTheory.DivisibilityRunsDivRunCountTwo
 
 At bound `0` there are no configurations, and at bound `1` the divisor sum is `S(1) = 3`
 while the run count is `A_1(2) = 104`, both directly and from the closed formula.
-At bound `2` the count is `1264`, and a numerical logarithm enclosure checks the
-size of the error from the leading term without using the asymptotic theorem.
+At bound `2`, the direct count is `1264`, as in Table 2 of Smirnov's paper.
+The asymptotic tests bound the error there using an enclosure for `log 2` and check that
+the public theorem supplies one constant for both bounds `2` and `10`.
 -/
 
 namespace MathlibExtTest.NumberTheory.DivisibilityRunsDivRunCountTwo
@@ -30,6 +31,9 @@ example : divRunCount 0 2 = 0 := by decide +kernel
 
 -- The length-two run count at bound `1`, computed directly.
 example : divRunCount 1 2 = 104 := by decide +kernel
+
+-- The direct length-two count at bound `2` matches Table 2 of the paper.
+example : divRunCount 2 2 = 1264 := by decide +kernel
 
 example : (divRunCount 0 2 : ℤ) = 0 := by
   rw [(divRunCount_two 0).2]
