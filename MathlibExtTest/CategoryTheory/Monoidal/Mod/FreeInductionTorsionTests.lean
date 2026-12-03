@@ -155,14 +155,14 @@ example : ((Mod.internalHomToTarget commA M).map twice).hom ≫ Mod.ihomι M M =
   Mod.ihom_map_comp_ihomι M twice
 
 
--- The tensor Mod.extendRestrictScalarsAdj supplies preservation in the native coefficient category.
+-- The tensor–Hom adjunction supplies preservation in the coefficient category.
 private instance tensorPreservesColimits :
     PreservesColimitsOfSize.{0, 0} (tensorLeft A) :=
-  (ihom.Mod.extendRestrictScalarsAdj A).leftAdjoint_preservesColimits
+  (CategoryTheory.ihom.adjunction A).leftAdjoint_preservesColimits
 
 private instance tensorPreservesReflexiveCoequalizers :
     CategoryTheory.Monad.PreservesColimitOfIsReflexivePair (tensorLeft A) where
-  out := fun {X Y} f g _ => inferInstance
+  out := fun {_X _Y} _f _g _ => inferInstance
 
 -- Form both quotients from the raw tensor, before applying their comparison.
 private def moduleProjectionWord : (object (𝟙 A) M).X :=
@@ -190,8 +190,10 @@ private abbrev quotientRead := fromRestriction (𝟙 A) identityRestriction
 
 private lemma π_quotientRead : π (𝟙 A) M ≫ quotientRead = ε := by
   rw [π_fromRestriction]
-  change ((freeModAdjunction A).homEquiv M.X M).symm (𝟙 M.X) = ε
-  exact (freeModAdjunction A).homEquiv_symm_id M
+  have hε : (freeModHomEquiv A M.X M).symm (𝟙 M.X) = ε :=
+    (freeModHomEquiv_symm_apply A M.X M (𝟙 M.X)).trans
+      (freeModAdjunction_counit_app A M).symm
+  exact hε
 
 private lemma moduleProjection_read_value :
     quotientRead.hom.hom moduleProjectionWord = (2 : R) := by
@@ -400,8 +402,8 @@ private instance targetModuleCoequalizers : HasCoequalizers (Mod C targetB) := b
   letI : HasColimitsOfSize.{0, 0} (Mod C targetB) := Mod.hasColimits targetB
   infer_instance
 
-private def firstIdempotent : sourceRegular.X := (1, 0 : R × R)
-private def secondIdempotent : sourceRegular.X := (0, 1 : R × R)
+private def firstIdempotent : sourceRegular.X := ((1, 0) : R × R)
+private def secondIdempotent : sourceRegular.X := ((0, 1) : R × R)
 
 private def firstClass : (object projection sourceRegular).X :=
   (generator projection sourceRegular).hom firstIdempotent
@@ -419,7 +421,7 @@ private lemma projection_linear :
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro a m
-  change (a * m).1 = a.1 * m.1
+  change a.1 * m.1 = a.1 * m.1
   rfl
 
 private def firstRestrictionReader :
@@ -445,23 +447,23 @@ private lemma firstClass_read : firstReader.hom.hom firstClass = (1 : R) := by
 
 private def balancingWitness :
     ((freeMod targetB).obj (sourceA ⊗ sourceRegular.X)).X :=
-  (1 : R) ⊗ₜ[R] ((0, 1 : R × R) ⊗ₜ[R] (1, 1 : R × R))
+  (1 : R) ⊗ₜ[R] (((0, 1) : R × R) ⊗ₜ[R] ((1, 1) : R × R))
 
 private lemma balancing_left :
     (leftMap (B := targetB) sourceRegular).hom.hom balancingWitness =
       (freeModι targetB sourceRegular.X).hom secondIdempotent := by
-  change (1 : R) ⊗ₜ[R] ((0, 1 : R × R) * (1, 1 : R × R)) =
+  change (1 : R) ⊗ₜ[R] (((0, 1) : R × R) * ((1, 1) : R × R)) =
     (freeModι targetB sourceRegular.X).hom secondIdempotent
   rw [freeModι_def]
-  change (1 : R) ⊗ₜ[R] ((0, 1 : R × R) * (1, 1 : R × R)) =
-    (1 : R) ⊗ₜ[R] (0, 1 : R × R)
+  change (1 : R) ⊗ₜ[R] (((0, 1) : R × R) * ((1, 1) : R × R)) =
+    (1 : R) ⊗ₜ[R] ((0, 1) : R × R)
   congr 1
   exact mul_one _
 
 private lemma balancing_right :
     (rightMap projection sourceRegular).hom.hom balancingWitness = 0 := by
   rw [rightMap_hom]
-  change ((1 : R) * (0 : R)) ⊗ₜ[R] (1, 1 : R × R) = 0
+  change ((1 : R) * (0 : R)) ⊗ₜ[R] ((1, 1) : R × R) = 0
   rw [mul_zero, TensorProduct.zero_tmul]
 
 private lemma secondClass_zero : secondClass = 0 := by
@@ -478,7 +480,7 @@ private lemma secondClass_zero : secondClass = 0 := by
   exact h
 
 example : secondIdempotent ≠ 0 := by
-  change (0, 1 : R × R) ≠ 0
+  change ((0, 1) : R × R) ≠ 0
   decide
 
 example : secondClass = 0 := secondClass_zero
@@ -503,8 +505,8 @@ private instance productIsCommMonObj : IsCommMonObj sourceA where
     apply ModuleCat.hom_ext
     apply TensorProduct.ext'
     intro a b
-    change b * a = a * b
-    exact _root_.mul_comm b a
+    change (b : R × R) * (a : R × R) = (a : R × R) * (b : R × R)
+    exact _root_.mul_comm (b : R × R) (a : R × R)
 
 private abbrev productCommMon : CommMon C := ⟨sourceA⟩
 private abbrev homRegular : Mod C productCommMon.X := Mod.regular productCommMon.X
@@ -532,11 +534,13 @@ private lemma identity_value (x : R × R) :
     identity_inclusion
   change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x =
     ((MonoidalClosed.curry (ρ_ homRegular.X).hom).hom (1 : R)).hom x at h
-  rw [ModuleCat.monoidalClosed_curry] at h
+  have hc : ((MonoidalClosed.curry (ρ_ homRegular.X).hom).hom (1 : R)).hom x =
+      (ρ_ homRegular.X).hom (x ⊗ₜ[R] (1 : R)) :=
+    ModuleCat.monoidalClosed_curry (ρ_ homRegular.X).hom x (1 : R)
   have hρ : (ρ_ homRegular.X).hom (x ⊗ₜ[R] (1 : R)) = x := by
     change (TensorProduct.rid R (R × R)) (x ⊗ₜ[R] (1 : R)) = x
     simp
-  exact h.trans hρ
+  exact h.trans (hc.trans hρ)
 
 private def coordinateSwap : homRegular.X ⟶ homRegular.X :=
   ModuleCat.ofHom (LinearEquiv.prodComm R R R).toLinearMap
@@ -547,15 +551,15 @@ private lemma coordinateSwap_not_product_linear :
   have hs := h.smul_hom
   have hv := congrArg
     (fun f : sourceA ⊗ homRegular.X ⟶ homRegular.X =>
-      f.hom ((1, 0 : R × R) ⊗ₜ[R] (1, 0 : R × R))) hs
-  change (0, 1 : R × R) = (0, 0 : R × R) at hv
-  exact (by decide : (0, 1 : R × R) ≠ (0, 0)) hv
+      f.hom (((1, 0) : R × R) ⊗ₜ[R] ((1, 0) : R × R))) hs
+  change ((0, 1) : R × R) = ((0, 0) : R × R) at hv
+  exact (by decide : ((0, 1) : R × R) ≠ (0, 0)) hv
 
 private abbrev targetHom :=
   (CategoryTheory.Mod.internalHomToTarget productCommMon homRegular).obj homRegular
 
 private def firstActedIdentity : targetHom.X :=
-  targetHom.mod.smul.hom ((1, 0 : R × R) ⊗ₜ[R] nativeIdentity)
+  targetHom.mod.smul.hom (((1, 0) : R × R) ⊗ₜ[R] nativeIdentity)
 
 private lemma target_action_value (a x : R × R) :
     ((CategoryTheory.Mod.ihomι homRegular homRegular).hom
@@ -567,51 +571,52 @@ private lemma target_action_value (a x : R × R) :
       (f.hom (a ⊗ₜ[R] nativeIdentity)).hom x) h
   change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom
       (targetHom.mod.smul.hom (a ⊗ₜ[R] nativeIdentity))).hom x =
-    a * ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x at hv
-  rw [identity_value] at hv
-  exact hv
+    a * (((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x :
+      R × R) at hv
+  exact hv.trans (congrArg (fun y : R × R => a * y) (identity_value x))
 
 example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom
-    (1, 0 : R × R) = (1, 0) := identity_value _
+    ((1, 0) : R × R) = (1, 0) := identity_value _
 
 example : ¬ CategoryTheory.IsModHom sourceA coordinateSwap :=
   coordinateSwap_not_product_linear
 
 example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
-    (1, 0 : R × R) = (1, 0) := by
+    ((1, 0) : R × R) = (1, 0) := by
   exact (target_action_value (1, 0) (1, 0)).trans (by decide)
 
 example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
-    (0, 1 : R × R) = 0 := by
+    ((0, 1) : R × R) = 0 := by
   exact (target_action_value (1, 0) (0, 1)).trans (by decide)
 
 example : firstActedIdentity ≠ 0 := by
   intro h
   let read : nativeHom → R × R := fun t =>
     ((CategoryTheory.Mod.ihomι homRegular homRegular).hom t).hom (1, 0)
-  have hread : read firstActedIdentity = (1, 0 : R × R) :=
+  have hread : read firstActedIdentity = ((1, 0) : R × R) :=
     (target_action_value (1, 0) (1, 0)).trans (by decide)
   have hz : read 0 = 0 := by
-    dsimp only [read]
-    rw [(CategoryTheory.Mod.ihomι homRegular homRegular).hom.map_zero]
-    rfl
-  have he : (1, 0 : R × R) = 0 := hread.symm.trans ((congrArg read h).trans hz)
-  exact (by decide : (1, 0 : R × R) ≠ 0) he
+    have hzero := (CategoryTheory.Mod.ihomι homRegular homRegular).hom.map_zero
+    exact congrArg (fun g : homRegular.X ⟶[C] homRegular.X =>
+      g.hom ((1, 0) : R × R)) hzero
+  have he : ((1, 0) : R × R) = 0 := hread.symm.trans ((congrArg read h).trans hz)
+  exact (by decide : ((1, 0) : R × R) ≠ 0) he
 
 example : firstActedIdentity ≠ nativeIdentity := by
   intro h
   have hv := congrArg
     (fun t : nativeHom => ((CategoryTheory.Mod.ihomι homRegular homRegular).hom t).hom
-      (0, 1 : R × R)) h
+      ((0, 1) : R × R)) h
   change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
-      (0, 1 : R × R) =
+      ((0, 1) : R × R) =
     ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom
-      (0, 1 : R × R) at hv
-  rw [identity_value] at hv
+      ((0, 1) : R × R) at hv
+  have hi : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom
+      ((0, 1) : R × R) = ((0, 1) : R × R) := identity_value _
   have hz : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
-      (0, 1 : R × R) = 0 :=
+      ((0, 1) : R × R) = 0 :=
     (target_action_value (1, 0) (0, 1)).trans (by decide)
-  exact (by decide : (0 : R × R) ≠ (0, 1)) (hz.symm.trans hv)
+  exact (by decide : (0 : R × R) ≠ (0, 1)) (hz.symm.trans (hv.trans hi))
 
 end NonUnit
 
