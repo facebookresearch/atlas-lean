@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Expect
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Probability.Moments.Variance
+public import MathlibExt.Probability.Statistics.AvailableCases
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -25,54 +23,72 @@ and Theorems 1–2. https://doi.org/10.1038/s41467-022-32243-x
 
 The data used below are log observations on the positive cells, not log-transformed zeros.
 `estimatedCorrelation` takes column-centered logs and the variances used for weighting as inputs.
-The covariance uses two marginal means and a joint set of samples. `oracleCorrelation` instead
-concerns a common sample panel with the actual row effect removed: it describes a noisy
-population correlation, not exact recovery of latent correlation by the estimator.
+The covariance uses two marginal means and a joint set of samples. The population theorem
+`oracleResidual_correlation_eq` concerns a common panel with the true row effect removed.
+It computes a noisy population correlation, not the latent correlation of the log signals.
+
+Eq. (8) is proved for nonempty supports, positive input variances, a common centered row
+offset and vanishing *weighted* covariance sum; Assumption 1 concerns an arithmetic mean.
+`variance_finset_expect_le` bounds that unweighted mean. For Assumption 3,
+`prob_real_iInter_compl_le_exp` controls empty support, not covariance tails. For Theorems 1–2,
+`correlation_max_confidence` applies to corrected logs or marginal ranks with their respective
+targets *if* standardized covariance tails hold. No such tails are deduced from Assumptions 1
+and 3, and no result estimates the input variances.
 -/
 
 @[expose] public section
 
 namespace Domains.Biology.Omics.SamplingFraction
 
+open MathlibExt.Probability.Statistics.AvailableCases
 open Finset MeasureTheory ProbabilityTheory Filter
 open scoped Topology ENNReal
 
 variable {I J Ω : Type*}
 
-/-- Center a column on an explicitly chosen sample panel. -/
-noncomputable def centered (t : Finset I) (x : I → ℝ) (i : I) : ℝ := x i - t.expect x
-
-/-- On a positive cell the multiplicative observation model gives the additive log model. -/
+/-- For strictly positive multiplicative factors `s,c,a,e`,
+`log (s c a e) = log s + log c + log a + log e`. This is the log model on present cells,
+not a prescription for assigning a logarithm to a missing or zero count. -/
 theorem log_observation {s c a e : ℝ} (hs : 0 < s) (hc : 0 < c) (ha : 0 < a) (he : 0 < e) :
     Real.log (s * c * a * e) = Real.log s + Real.log c + Real.log a + Real.log e := by
   rw [Real.log_mul (mul_pos (mul_pos hs hc) ha).ne' he.ne', Real.log_mul (mul_pos hs hc).ne' ha.ne',
     Real.log_mul hs.ne' hc.ne']
 
-/-- On a common nonempty panel, centering removes the constant efficiency. If columns use
-separate panels, the mean row effect on the right is specific to that panel. -/
-theorem centered_logModel (t : Finset I) (ht : t.Nonempty) (s a e : I → ℝ) (c : ℝ) (i : I) :
+/-- Write `D x = x i − mean_t x`. On a common nonempty sample panel `t`,
+`D (s + c + a + e) = D s + (D a + D e)` for a feature-specific constant `c`.
+Centering different features on different panels can leave different centered offsets `D s`. -/
+theorem centered_log_model (t : Finset I) (ht : t.Nonempty) (s a e : I → ℝ) (c : ℝ) (i : I) :
     centered t (fun k ↦ s k + c + a k + e k) i =
       centered t s i + (centered t a i + centered t e i) := by
   simp only [centered, expect_add_distrib, expect_const ht]
   ring
 
-/-- Eq. (7): the normalized precision of a present feature. The inputs `v` are variances of
-centered observations (an oracle input if not known), not variances inferred from a single row. -/
+/-- For support `p` and supplied centered-observation variances `v`, the weight is
+`w_j = (v j)⁻¹ / (∑ k ∈ p, (v k)⁻¹)`. Only indices in `p` are used in row averages. For a
+statistical weight the support is nonempty and all its variances are strictly positive.
+Lean uses `0⁻¹ = 0`: a zero individual variance gives that feature weight zero, and a zero
+sum of precisions (in particular, an empty support) gives every feature weight zero. These
+are totalization conventions, not an estimate of an unknown variance. -/
 noncomputable def precisionWeight (p : Finset J) (v : J → ℝ) (j : J) : ℝ :=
   (v j)⁻¹ / ∑ k ∈ p, (v k)⁻¹
 
+/-- For a nonempty support `p` and strictly positive supplied variances `v k` on `p`,
+the normalized inverse-variance weights satisfy `∑ k ∈ p, precisionWeight p v k = 1`. -/
 theorem sum_precisionWeight (p : Finset J) (hp : p.Nonempty) (v : J → ℝ)
     (hv : ∀ j ∈ p, 0 < v j) : ∑ j ∈ p, precisionWeight p v j = 1 := by
   have hpos := Finset.sum_pos (fun j hj ↦ inv_pos.mpr (hv j hj)) hp
   simp only [precisionWeight, ← Finset.sum_div, div_self hpos.ne']
 
-/-- The estimated residual at a present cell: subtract the weighted row offset from its
-centered log value. A common offset need not have been estimated without error. -/
+/-- For a row `b` of centered logs, `z_j = b j − ∑ k ∈ p, w_k b k`, where
+`w_k = (v k)⁻¹ / (∑ h ∈ p, (v h)⁻¹)`. Interpret `z_j` at present features `j ∈ p`, using a
+nonempty support and positive supplied variances there. If `p` is empty or its precision sum
+is zero, the totalized formula gives `b j`. This uses an estimated offset, not the true one. -/
 noncomputable def estimatedResidual (p : Finset J) (v b : J → ℝ) (j : J) : ℝ :=
   b j - ∑ k ∈ p, precisionWeight p v k * b k
 
-/-- Exact finite-sample error: when the centered log row is `s + y`, the offset cancels but
-one subtracts the weighted average of the ideal residuals as well. -/
+/-- On a nonempty support `p` with `0 < v k` for every `k ∈ p`, if the centered row
+has a common offset `b k = s + y k`, then `z_j = y j − ∑ k ∈ p, w_k y k` for its normalized
+precision weights. This is a finite identity; it need not give `z_j = y j`. -/
 theorem estimatedResidual_eq (p : Finset J) (hp : p.Nonempty) (v y : J → ℝ)
     (hv : ∀ k ∈ p, 0 < v k) (s : ℝ) (j : J) :
     estimatedResidual p v (fun k ↦ s + y k) j = y j - ∑ k ∈ p, precisionWeight p v k * y k := by
@@ -80,36 +96,17 @@ theorem estimatedResidual_eq (p : Finset J) (hp : p.Nonempty) (v y : J → ℝ)
     one_mul]
   ring
 
-/-- Marginal centering, joint averaging: only the products use the intersection. For `l = m`
-this is a variance with divisor the marginal count (not the Bessel-corrected divisor). -/
-noncomputable def availableCovariance [DecidableEq I] (t : J → Finset I) (z : I → J → ℝ)
-    (l m : J) : ℝ :=
-  (t l ∩ t m).expect fun i ↦ centered (t l) (z · l) i * centered (t m) (z · m) i
-
-/-- Normalize the available covariance. The statistic requires joint observations and two
-positive marginal variances. Empty averages and divisions by zero have Lean's value zero;
-these values are not statistical correlations. -/
-noncomputable def availableCorrelation [DecidableEq I] (t : J → Finset I) (z : I → J → ℝ)
-    (l m : J) : ℝ :=
-  availableCovariance t z l m / √(availableCovariance t z l l * availableCovariance t z m m)
-
-/-- The estimated Pearson entry from the presence mask, centered log observations and input
-variances. Values outside the mask are not read. Every nonempty row used needs positive input
-variances, and `availableCorrelation` describes the remaining nondegeneracy conditions. -/
+/-- Given row supports `p i`, already centered log observations `b i j` and supplied
+variances `v i j`, put `t_j = {i | j ∈ p i}`, `w_ik = (v i k)⁻¹ / ∑_{h ∈ p i} (v i h)⁻¹`,
+and `z_ij = b i j − ∑_{k ∈ p i} w_ik b i k`. The estimated entry is `availableCorrelation t z l m`:
+`C_lm / √(C_ll C_mm)` with marginal means and joint products of `z`. Every row used must
+have nonempty support with positive input variances, the two panels must intersect, and both
+marginal variances must be positive. An empty intersection or a zero marginal variance gives
+zero by convention. Neither column centering nor variance estimation is performed here. -/
 noncomputable def estimatedCorrelation [Fintype I] [DecidableEq I] [DecidableEq J]
     (p : I → Finset J) (v b : I → J → ℝ) (l m : J) : ℝ :=
   availableCorrelation (fun j ↦ univ.filter (fun i ↦ j ∈ p i))
     (fun i ↦ estimatedResidual (p i) (v i) (b i)) l m
-
-/-- The midrank of a value on its own presence set, with tied observations assigned their
-average rank. Replacing each present residual by its marginal midrank in `availableCorrelation`
-gives the rank version with this explicit tie convention. -/
-noncomputable def midrank (t : Finset I) (z : I → ℝ) (i : I) : ℝ :=
-  ((t.filter (fun k ↦ z k < z i)).card : ℝ) + (((t.filter (fun k ↦ z k = z i)).card : ℝ) + 1) / 2
-
-theorem availableCorrelation_self [DecidableEq I] (t : J → Finset I) (z : I → J → ℝ) (l : J)
-    (h : 0 < availableCovariance t z l l) : availableCorrelation t z l l = 1 := by
-  rw [availableCorrelation, Real.sqrt_mul_self h.le, div_self h.ne']
 
 section Population
 
@@ -135,9 +132,11 @@ private theorem cov_center (X Y : Fin n → Ω → ℝ) (i : Fin n) (q : ℝ)
   field_simp
   ring
 
-/-- Second-moment model for a common sample panel. Distinct samples have zero cross-covariance;
-within a sample the latent covariance is `σ`, the error covariance is `ν` times the identity,
-and all latent/error covariances vanish. These moment hypotheses suffice without normality. -/
+/-- Second moments on a common panel: the signal `A_ij` and error `E_ij` are square
+integrable. `Cov(A_il,A_km)` is `σ_lm` when `i=k` and zero otherwise; `Cov(E_il,E_km)` is `ν`
+when both indices agree and zero otherwise; `Cov(A_il,E_km)=0` for every choice of indices.
+These are population moment assumptions, not estimates, distributional independence or
+assumptions about how missing cells are observed. -/
 structure LogMoments [DecidableEq J] (A E : Fin n → J → Ω → ℝ) (σ : J → J → ℝ)
     (ν : ℝ) (P : Measure Ω) : Prop where
   signalL2 : ∀ i j, MemLp (A i j) 2 P
@@ -146,14 +145,17 @@ structure LogMoments [DecidableEq J] (A E : Fin n → J → Ω → ℝ) (σ : J 
   errorCov : ∀ i k l m, cov[E i l, E k m; P] = if i = k ∧ l = m then ν else 0
   mixedCov : ∀ i k l m, cov[A i l, E k m; P] = 0
 
-/-- Oracle residual: the signal plus measurement noise, centered on the whole sample panel.
-This is what remains when the true centered sampling fraction is subtracted. -/
+/-- At sample `i` and feature `j` on the common panel of `n` samples, put
+`Y_ij = A_ij + E_ij − (∑ k, (A_kj + E_kj))/n`, pointwise at the same outcome. This is the
+residual after subtracting the true centered sampling offset. For `n=1` it is zero; for
+`n=0` there is no sample index `i`. -/
 noncomputable def oracleResidual (A E : Fin n → J → Ω → ℝ) (i : Fin n) (j : J) (ω : Ω) : ℝ :=
   centered univ (fun k ↦ A k j ω + E k j ω) i
 
-/-- The finite-panel centering factor is `1 - 1/n` on both covariance and variance. Only
-variance entries contain the extra measurement-error variance. -/
-theorem oracleCovariance [DecidableEq J] {A E : Fin n → J → Ω → ℝ} {σ : J → J → ℝ} {ν : ℝ}
+/-- Under `LogMoments` on a probability space, for each sample `i` on the common
+panel, `Cov(Y_il,Y_im) = (1 − 1/n)(σ_lm + ν 1_{l=m})`, where `Y` is `oracleResidual`.
+This is a population covariance: only the diagonal contains measurement-error variance `ν`. -/
+theorem covariance_oracleResidual [DecidableEq J] {A E : Fin n → J → Ω → ℝ} {σ : J → J → ℝ} {ν : ℝ}
     (h : LogMoments A E σ ν P) (i : Fin n) (l m : J) :
     cov[oracleResidual A E i l, oracleResidual A E i m; P] =
       (1 - 1 / n) * (σ l m + if l = m then ν else 0) := by
@@ -167,10 +169,12 @@ theorem oracleCovariance [DecidableEq J] {A E : Fin n → J → Ω → ℝ} {σ 
       covariance_comm (E k l) (A r m), h.signalCov, h.mixedCov, h.mixedCov, h.errorCov]
     split_ifs <;> simp_all
 
-/-- Off the diagonal, correlation of the oracle residuals has the latent covariance in its
-numerator but *noise-inflated* marginal variances. Positive latent variances, nonnegative
-noise variance and at least two samples exclude division by zero. -/
-theorem oracleCorrelation [DecidableEq J] {A E : Fin n → J → Ω → ℝ} {σ : J → J → ℝ} {ν : ℝ}
+/-- Under `LogMoments`, for `n > 1`, distinct `l,m`, `σ_ll,σ_mm > 0` and `ν ≥ 0`,
+the off-diagonal population correlation of the oracle residuals is
+`Cov(Y_il,Y_im) / √(Var(Y_il) Var(Y_im)) = σ_lm / √((σ_ll + ν)(σ_mm + ν))`.
+The common centering factor cancels, not the noise variance. This is not the sample estimate. -/
+theorem oracleResidual_correlation_eq [DecidableEq J] {A E : Fin n → J → Ω → ℝ}
+    {σ : J → J → ℝ} {ν : ℝ}
     (h : LogMoments A E σ ν P) (hn : 1 < n) (i : Fin n) {l m : J} (hlm : l ≠ m)
     (hl : 0 < σ l l) (hm : 0 < σ m m) (hν : 0 ≤ ν) :
     cov[oracleResidual A E i l, oracleResidual A E i m; P] /
@@ -179,22 +183,24 @@ theorem oracleCorrelation [DecidableEq J] {A E : Fin n → J → Ω → ℝ} {σ
       σ l m / √((σ l l + ν) * (σ m m + ν)) := by
   have hn' : (1 : ℝ) < n := by exact_mod_cast hn
   have hk : 0 < 1 - 1 / (n : ℝ) := sub_pos.mpr ((div_lt_one (by positivity)).mpr hn')
-  simp only [oracleCovariance h, hlm, ↓reduceIte, add_zero]
+  simp only [covariance_oracleResidual h, hlm, ↓reduceIte, add_zero]
   rw [mul_mul_mul_comm, Real.sqrt_mul (mul_nonneg hk.le hk.le), Real.sqrt_mul_self hk.le]
   have hd : 0 < √((σ l l + ν) * (σ m m + ν)) := by positivity
   field_simp
 
-/-- If the noise variance is independently known, removing it from *population* variance terms
-recovers the latent normalization. This is not an operation on a sample correlation alone. -/
-theorem recoverWithKnownNoise {k vx vy ν c : ℝ} (hk : 0 < k) (hx : 0 < vx) (hy : 0 < vy) :
+/-- For `k,vx,vy > 0`, removing the known contribution `kν` from each population
+variance gives `kc / √((k(vx+ν)−kν)(k(vy+ν)−kν)) = c / √(vx vy)`. In the common-panel model,
+`k=1−1/n` and `ν` is the noise variance. A sample correlation alone does not supply `kν`. -/
+theorem recover_with_known_noise {k vx vy ν c : ℝ} (hk : 0 < k) (hx : 0 < vx) (hy : 0 < vy) :
     k * c / √((k * (vx + ν) - k * ν) * (k * (vy + ν) - k * ν)) = c / √(vx * vy) := by
   simp only [mul_add, add_sub_cancel_right]
   rw [mul_mul_mul_comm, Real.sqrt_mul (mul_nonneg hk.le hk.le), Real.sqrt_mul_self hk.le]
   have hd : 0 < √(vx * vy) := by positivity
   field_simp
 
-/-- Population approximation as the common noise variance goes to zero with both latent
-variances fixed and positive. A small noise-to-signal ratio is needed for *both* coordinates. -/
+/-- For fixed `vx,vy > 0` and covariance `c`, as `ν → 0`,
+`c / √((vx + ν)(vy + ν)) → c / √(vx vy)`. This population limit includes vanishing
+nonnegative measurement variance; it is not convergence as the sample size increases. -/
 theorem tendsto_oracle_as_noise_vanishes {vx vy : ℝ} (hx : 0 < vx) (hy : 0 < vy) (c : ℝ) :
     Tendsto (fun ν : ℝ ↦ c / √((vx + ν) * (vy + ν))) (𝓝 0) (𝓝 (c / √(vx * vy))) := by
   have hd : 0 < √(vx * vy) := by positivity
@@ -205,26 +211,30 @@ theorem tendsto_oracle_as_noise_vanishes {vx vy : ℝ} (hx : 0 < vx) (hy : 0 < v
 
 end Population
 
-/-- Rank-based counterpart of `estimatedCorrelation` with the same marginal and pairwise
-presence sets, computed after row correction (not by ranking the raw counts). -/
+/-- Put `t_j = {i | j ∈ p i}` and compute corrected log residuals
+`z_ij = b i j − ∑_{k ∈ p i} w_ik b i k` with normalized inverse input variances. Set
+`r_ij = midrank (t_j) (z · j) i`. The estimated rank entry is `availableCorrelation t r l m`,
+i.e. `C_lm / √(C_ll C_mm)` formed from marginal rank means and joint rank products. This ranks
+the corrected values, not the raw counts. Used rows require nonempty supports and strictly
+positive supplied variances; the joint panel must be nonempty and both marginal rank
+variances positive. Empty joint panels and zero denominators yield zero by convention. -/
 noncomputable def estimatedRankCorrelation [Fintype I] [DecidableEq I] [DecidableEq J]
     (p : I → Finset J) (v b : I → J → ℝ) (l m : J) : ℝ :=
   let t := fun j ↦ univ.filter (fun i ↦ j ∈ p i)
   let z := fun i ↦ estimatedResidual (p i) (v i) (b i)
   availableCorrelation t (fun i j ↦ midrank (t j) (z · j) i) l m
 
-section Limits
-
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Consistency of Eq. (8) for a centered log row of the form `s ω + y k ω`, where the
-sampling offset `s ω` is common to all features. A common sample panel for column centering
-gives this decomposition; otherwise it must be assumed separately. Fixing the presence sets,
-or conditioning on them, does not make the centered offsets equal across different panels.
-For the given supports and precisions, the mean-zero, square-integrable residuals must have a
-weighted covariance sum tending to zero under the law in use. A signed unweighted average over
-all features need not control this sum. The limit is the ideal residual `y j`, not the latent
-log abundance. -/
+/-- For every `d`, assume the row support `p d` is nonempty and `0 < v d k` for
+every `k ∈ p d`. Suppose the centered log row has the common-offset form `s ω + y k ω`, as
+with a common centering panel. Otherwise this decomposition is a separate assumption: fixing
+or conditioning on incomplete masks does not make their centered offsets equal. If every
+`y k` is square integrable with mean zero and the selected covariance sum
+`∑_{j,k ∈ p d} w_dj w_dk Cov(y j,y k) → 0` for the supplied precision weights, then at each
+fixed `j`, `estimatedResidual (p d) (v d) (s + y) j → y j` in probability. Its limit is the
+ideal signal-plus-noise residual, not latent abundance. Unweighted signed sparsity alone does
+not give the hypothesis for these weights. -/
 theorem residual_consistency (p : ℕ → Finset J) (hp : ∀ d, (p d).Nonempty)
     (v : ℕ → J → ℝ) (hv : ∀ d j, j ∈ p d → 0 < v d j) (y : J → Ω → ℝ) (s : Ω → ℝ)
     (hY : ∀ j, MemLp (y j) 2 P) (hmean : ∀ j, ∫ ω, y j ω ∂P = 0)
@@ -252,140 +262,5 @@ theorem residual_consistency (p : ℕ → Finset J) (hp : ∀ d, (p d).Nonempty)
     (fun _ ↦ zero_le) (fun d ↦ ?_)
   simpa [estimatedResidual_eq (p d) (hp d) (v d) _ (hv d), Real.norm_eq_abs,
     sub_sub_cancel_left, hzero d, Z, w] using meas_ge_le_variance_div_sq (hZ d) hε
-
-/-- Assumption 3 controls expected marginal and joint counts, not realized denominators.
-For independent sample masks and mean inclusion probability above `δ` for a feature or pair,
-the probability of no such observation in `n` samples is at most `exp (-n δ)`. Here `hit i`
-is either type of inclusion event. Independence is across samples, not between the two
-features defining a joint inclusion event. -/
-theorem emptySupport_le {n : ℕ} (hn : 0 < n) (hit : Fin n → Set Ω) {δ : ℝ}
-    (hδ : δ < (∑ i, P.real (hit i)) / n) (hmeas : ∀ i, MeasurableSet (hit i))
-    (hind : iIndepSet hit P) :
-    P.real (⋂ i, (hit i)ᶜ) ≤ Real.exp (-(n * δ)) := by
-  have hsum : δ * n < ∑ i, P.real (hit i) := (lt_div_iff₀ (by exact_mod_cast hn)).mp hδ
-  have heq := ((iIndepSet_iff_iIndep _ _).mp hind).meas_iInter
-    (fun i ↦ (MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton (hit i))).compl)
-  have hprod : P.real (⋂ i, (hit i)ᶜ) = ∏ i, (1 - P.real (hit i)) := by
-    calc P.real (⋂ i, (hit i)ᶜ) = ∏ i, P.real ((hit i)ᶜ) := by
-           simpa only [Measure.real, ENNReal.toReal_prod] using congrArg ENNReal.toReal heq
-         _ = _ := Finset.prod_congr rfl fun i _ ↦ probReal_compl_eq_one_sub (hmeas i)
-  rw [hprod]
-  calc ∏ i, (1 - P.real (hit i)) ≤ ∏ i, Real.exp (-P.real (hit i)) := by
-          apply Finset.prod_le_prod₀
-          · intro i _; exact sub_nonneg.mpr (by simp)
-          · intro i _; linarith [Real.add_one_le_exp (-P.real (hit i))]
-    _ = Real.exp (-(∑ i, P.real (hit i))) := by rw [← Real.exp_sum, Finset.sum_neg_distrib]
-    _ ≤ _ := Real.exp_le_exp.mpr (by linarith)
-
-/-- Unweighted specialization of Assumption 1 on the features actually used. The variance of
-the arithmetic mean is bounded by `K / |p|` plus the signed off-diagonal sum divided by `|p|²`.
-Thus both terms vanish if the panel grows and the selected covariance matrices satisfy the
-stated sparsity condition. This does not replace the weighted condition for Eq. (7). -/
-theorem arithmeticMean_variance_le [DecidableEq J] (p : Finset J) (hp : p.Nonempty)
-    (Y : J → Ω → ℝ) (hY : ∀ j ∈ p, MemLp (Y j) 2 P) (K : ℝ)
-    (hdiag : ∀ j ∈ p, Var[Y j; P] ≤ K) :
-    Var[fun ω ↦ p.expect (fun j ↦ Y j ω); P] ≤ K / p.card +
-      (∑ j ∈ p, ∑ k ∈ p.erase j, cov[Y j, Y k; P]) / (p.card : ℝ) ^ 2 := by
-  have hn : (0 : ℝ) < p.card := by exact_mod_cast hp.card_pos
-  have hrow j (hj : j ∈ p) : ∑ k ∈ p, cov[Y j, Y k; P] =
-      Var[Y j; P] + ∑ k ∈ p.erase j, cov[Y j, Y k; P] := by
-    rw [← covariance_self (hY j hj).aemeasurable]
-    exact (Finset.add_sum_erase p (fun k ↦ cov[Y j, Y k; P]) hj).symm
-  have hsum := Finset.sum_le_sum hdiag
-  simp only [Finset.sum_const, nsmul_eq_mul] at hsum
-  simp only [expect_eq_sum_div_card, div_eq_inv_mul, variance_const_mul,
-    variance_fun_sum' hY, Finset.sum_congr rfl hrow, sum_add_distrib, inv_pow]
-  field_simp
-  nlinarith
-
-private theorem normalize_error {a b c x y ρ t : ℝ} (hx : 0 < x) (hy : 0 < y)
-    (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) (hρ : |ρ| ≤ 1)
-    (ha : |a / x - 1| ≤ t) (hb : |b / y - 1| ≤ t) (hc : |c / √(x * y) - ρ| ≤ t) :
-    |c / √(a * b) - ρ| ≤ 4 * t := by
-  let q := √((a / x) * (b / y))
-  have h1 := abs_le.mp ha
-  have h2 := abs_le.mp hb
-  have ha' : 1 - t ≤ a / x := by linarith
-  have hb' : 1 - t ≤ b / y := by linarith
-  have hl : 0 ≤ 1 - t := by linarith
-  have hq : 1 - t ≤ q := by
-    rw [← Real.sqrt_mul_self hl]; exact Real.sqrt_le_sqrt (mul_le_mul ha' hb' hl (hl.trans ha'))
-  have hq' : q ≤ 1 + t := by
-    rw [← Real.sqrt_mul_self (show 0 ≤ 1 + t by linarith)]
-    exact Real.sqrt_le_sqrt (mul_le_mul (by linarith : a / x ≤ 1 + t) (by linarith : b / y ≤ 1 + t)
-      (hl.trans hb') (by linarith))
-  have hqpos : 0 < q := by linarith
-  have hqerr : |1 - q| ≤ t := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hcancel : (a / x * (b / y)) * (x * y) = a * b := by field_simp
-  have hroot : √(a * b) = q * √(x * y) := by
-    rw [← hcancel, Real.sqrt_mul (mul_nonneg (hl.trans ha') (hl.trans hb'))]
-  have hr : c / √(a * b) - ρ = ((c / √(x * y) - ρ) + ρ * (1 - q)) / q := by
-    rw [hroot]; field_simp [hqpos.ne', (Real.sqrt_pos.mpr (mul_pos hx hy)).ne']; ring
-  rw [hr, abs_div, abs_of_pos hqpos, div_le_iff₀ hqpos]
-  calc |c / √(x * y) - ρ + ρ * (1 - q)| ≤ |c / √(x * y) - ρ| + |ρ| * |1 - q| := by
-          rw [← abs_mul]; exact abs_add_le ..
-    _ ≤ t + 1 * t := add_le_add hc (mul_le_mul hρ hqerr (abs_nonneg _) zero_le_one)
-    _ ≤ 4 * t * q := by nlinarith [mul_nonneg ht (show 0 ≤ q - 1 / 2 by linarith)]
-
-/-- Finite-sample max-entry bound underlying the Pearson and rank rates. For a panel of
-`n` samples and `d` features, suppose the *marginally standardized covariance estimates*,
-including the diagonal ones, each have a two-sided tail `2 exp (-c n t²)` at `0 ≤ t ≤ 1/2`.
-Then the chance that any estimated correlation misses its population correlation by more than
-`4t` is at most `2 d² exp (-c n t²)`. The feature sets and the corrected data may be random;
-no independence of the `d²` entry errors is used. Apply to corrected logs or their marginal
-ranks, using that statistic's own target covariance. The entry tails are a separate assumption,
-not a consequence here of finite second moments or of positive presence probabilities. -/
-theorem correlation_max_tail {n d : ℕ} (present : Ω → Fin d → Finset (Fin n))
-    (z : Ω → Fin n → Fin d → ℝ) (C : Fin d → Fin d → ℝ) (hdiag : ∀ j, 0 < C j j)
-    (hρ : ∀ l m, |C l m / √(C l l * C m m)| ≤ 1) (c t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1 / 2)
-    (htail : ∀ l m, P.real {ω | t < |(availableCovariance (present ω) (z ω) l m - C l m) /
-        √(C l l * C m m)|} ≤ 2 * Real.exp (-c * n * t ^ 2)) :
-    P.real {ω | ∃ l m, 4 * t < |availableCorrelation (present ω) (z ω) l m -
-        C l m / √(C l l * C m m)|} ≤ 2 * d^2 * Real.exp (-c * n * t ^ 2) := by
-  let bad := fun (p : Fin d × Fin d) ↦ {ω | t <
-    |(availableCovariance (present ω) (z ω) p.1 p.2 - C p.1 p.2) / √(C p.1 p.1 * C p.2 p.2)|}
-  have hsub : {ω | ∃ l m, 4 * t < |availableCorrelation (present ω) (z ω) l m -
-      C l m / √(C l l * C m m)|} ⊆ ⋃ p, bad p := by
-    rintro ω ⟨l, m, h⟩
-    by_contra hnot
-    have good (j k : Fin d) : |availableCovariance (present ω) (z ω) j k / √(C j j * C k k) -
-        C j k / √(C j j * C k k)| ≤ t := by
-      rw [← sub_div]; exact le_of_not_gt fun hh ↦ hnot (Set.mem_iUnion.mpr ⟨(j, k), hh⟩)
-    have diag (j : Fin d) : |availableCovariance (present ω) (z ω) j j / C j j - 1| ≤ t := by
-      simpa [Real.sqrt_mul_self (hdiag j).le, (hdiag j).ne'] using good j j
-    exact h.not_ge (normalize_error (hdiag l) (hdiag m) ht ht' (hρ l m)
-      (diag l) (diag m) (good l m))
-  calc _ ≤ P.real (⋃ p, bad p) := measureReal_mono hsub
-    _ ≤ ∑ p, P.real (bad p) := measureReal_iUnion_fintype_le _
-    _ ≤ ∑ _p : Fin d × Fin d, 2 * Real.exp (-c * n * t ^ 2) :=
-      sum_le_sum fun p _ ↦ htail p.1 p.2
-    _ = _ := by simp [sq]; ring
-
-/-- A confidence form of the max-entry rate: the simultaneous error is at most
-`4 √(log (2 d² / δ) / (c n))` except on a set of probability at most `δ`. The covariance tails
-are needed only at this scale. For each fixed `δ` and `d ≥ 2` this is of order `√(log d / n)`;
-the stated local range holds eventually when `log d = o(n)` and `c` is fixed and positive. -/
-theorem correlation_max_confidence {n d : ℕ} (hn : 0 < n) (hd : 0 < d) {c δ : ℝ}
-    (hc : 0 < c) (hδ : 0 < δ) (hδ' : δ ≤ 1) (present : Ω → Fin d → Finset (Fin n))
-    (z : Ω → Fin n → Fin d → ℝ) (C : Fin d → Fin d → ℝ) (hdiag : ∀ j, 0 < C j j)
-    (hρ : ∀ l m, |C l m / √(C l l * C m m)| ≤ 1) :
-    let t := √(Real.log (2 * (d : ℝ) ^ 2 / δ) / (c * n))
-    t ≤ 1 / 2 → (∀ l m, P.real {ω | t < |(availableCovariance (present ω) (z ω) l m - C l m) /
-        √(C l l * C m m)|} ≤ 2 * Real.exp (-c * n * t ^ 2)) →
-      P.real {ω | ∃ l m, 4 * t < |availableCorrelation (present ω) (z ω) l m -
-        C l m / √(C l l * C m m)|} ≤ δ := by
-  intro t ht htail
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hq : 1 ≤ 2 * (d : ℝ) ^ 2 / δ := (le_div_iff₀ hδ).mpr (by nlinarith)
-  have hcn : 0 < c * (n : ℝ) := by positivity
-  have hsq : t ^ 2 = Real.log (2 * (d : ℝ) ^ 2 / δ) / (c * n) :=
-    Real.sq_sqrt (div_nonneg (Real.log_nonneg hq) hcn.le)
-  have he : -c * n * t ^ 2 = -Real.log (2 * (d : ℝ) ^ 2 / δ) := by
-    rw [hsq]; field_simp
-  refine (correlation_max_tail present z C hdiag hρ c t (Real.sqrt_nonneg _) ht htail).trans ?_
-  rw [he, Real.exp_neg, Real.exp_log (by positivity)]
-  exact le_of_eq (by field_simp)
-
-end Limits
 
 end Domains.Biology.Omics.SamplingFraction
