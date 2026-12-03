@@ -1,5 +1,8 @@
 # Score, Wald and likelihood-ratio tests
 
+- [Pearson's chi-square goodness-of-fit test](pearson-s-chi-square-goodness-of-fit-test/README.md)
+- [Two-sample t and variance-ratio F tests](two-sample-t-and-variance-ratio-f-tests/README.md)
+
 ## Chi-square limits
 
 - [Squared normalized Gaussian is chi-square with one degree of freedom](gaussian-real-map-sq-div.md)
@@ -74,6 +77,16 @@
 - [Each SKAT-O p-value is valid under the null for invertible Xᵀ V⁻¹ X](is-valid-pvalue-skat-opvalue.md)
 - [Davies' integral gives the SKAT-O p-value when some weight is nonzero](tendsto-davies-skat-opvalue.md)
 - [Bonferroni bound for the SKAT-O minimum p-value under the null](measure-skat-omin-p-le.md)
+
+## Pooled statistics for paired differences and trimmed scores
+
+- [Pooled Cov](pooled-cov.md)
+- [Pooled Variance sub](pooled-variance-sub.md)
+- [Two Sample TStatistic sub](two-sample-tstatistic-sub.md)
+- [Retained Scores](retained-scores.md)
+- [Trimmed Median](trimmed-median.md)
+- [Trimmed Mean](trimmed-mean.md)
+- [Mean div sqrt ge](mean-div-sqrt-ge.md)
 
 ## Related topics
 

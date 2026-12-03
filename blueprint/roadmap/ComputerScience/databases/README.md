@@ -4,6 +4,7 @@ Relational algebra, functional dependencies, normal forms and lossless decomposi
 
 - [Conflict serializability](conflict-serializability/README.md)
 - [Functional dependencies](functional-dependencies/README.md)
+- [Information retrieval](information-retrieval/README.md)
 - [Relational algebra](relational-algebra/README.md)
 - [Lossless decomposition and normal forms](lossless-decomposition-and-normal-forms/README.md)
 - [Two-phase locking](two-phase-locking/README.md)
@@ -11,6 +12,7 @@ Relational algebra, functional dependencies, normal forms and lossless decomposi
 - [Join processing](join-processing/README.md)
 - [Bags and nulls](bags-and-nulls/README.md)
 - [Probabilistic databases](probabilistic-databases/README.md)
+- [Explaining query answers](explaining-query-answers/README.md)
 - [Relational calculus](relational-calculus/README.md)
 - [Datalog](datalog/README.md)
 - [Provenance and incremental maintenance](provenance-and-incremental-maintenance/README.md)

@@ -1,6 +1,7 @@
 # Trinomial coefficients and the 2-Pascal triangle
 
 - [Trinomial coefficient](trinomial-coefficient.md)
+- [Trinomial coefficients vanish past the row](trinomial-coefficient-zero-of-bound.md)
 - [Trinomial coefficient in row 0 and column 0](trinomial-coefficient-zero-zero.md)
 - [Trinomial coefficient in row 1 and column 1](trinomial-coefficient-one-one.md)
 - [Trinomial transform](trinomial-transform-sequence.md)
@@ -17,6 +18,7 @@
 - [Two binomial transforms of a row of trinomial coefficients agree](sum-trinomial-coefficient-mul-choose-eq.md)
 - [Alternating binomial sum down a trinomial column](sum-trinomial-coefficient-sub-mul-choose.md)
 - [Alternating binomial sum of trinomial coefficients over even rows](sum-trinomial-coefficient-two-mul-sub.md)
+- [Evaluation of a trinomial row](eval-trinomial-row.md)
 - [Vandermonde convolution for trinomial coefficients](sum-trinomial-coefficient-convolution.md)
 - [Alternating sum of squared trinomial coefficients](sum-trinomial-coefficient-sq-alternating.md)
 - [Sums of squares and products of trinomial coefficients with even index](sum-trinomial-coefficient-even-sq.md)
