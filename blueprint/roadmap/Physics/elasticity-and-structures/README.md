@@ -1,6 +1,6 @@
 # Elasticity and structural mechanics
 
-Linear elasticity and the mechanics of structures: Cauchy stress, small strain and Mohr's circle, isotropic elastic energy, Euler–Bernoulli beams and their vibration modes, the stiffness method for beams and frames, trusses and their load envelopes, plastic collapse of beams, rigid footings on elastic foundations, and fracture under linear elastic fracture mechanics.
+Linear elasticity and the mechanics of structures: Cauchy stress, small strain and Mohr's circle, isotropic elastic energy, Euler–Bernoulli beams and their vibration modes, the stiffness method for beams and frames, trusses and their load envelopes, plastic collapse of beams, rigid footings on elastic foundations, the compliance of an end-loaded bar and its design sensitivity, and fracture under linear elastic fracture mechanics. Fatigue crack growth, Palmgren–Miner damage, margins of safety, damage lifetimes and shaft sizing are under [fracture, fatigue damage and failure margins](../../Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/README.md) in Nonparametric statistics and survival analysis.
 
 - [Boussinesq point load on an elastic half-space](boussinesq-point-load-on-an-elastic-half-space/README.md)
 - [Euler–Bernoulli beam under uniform load](euler-bernoulli-beam-under-uniform-load/README.md)

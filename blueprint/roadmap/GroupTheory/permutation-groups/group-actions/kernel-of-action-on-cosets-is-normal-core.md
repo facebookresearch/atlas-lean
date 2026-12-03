@@ -1,6 +1,6 @@
 # The kernel of the action on cosets is the normal core
 
-Let $H$ be a subgroup of a group $G$ and let $G$ act on the set $G/H$ of left cosets by $g \cdot xH = gxH$. The kernel of the corresponding [homomorphism $G \to \operatorname{Sym}(G/H)$](action-as-homomorphism-to-symmetric-group.md) is the normal core of $H$, the largest normal subgroup of $G$ contained in $H$.
+Let $H$ be a subgroup of a group $G$ and let $G$ act on the set $G/H$ of left cosets by $g \cdot xH = gxH$. The kernel of the corresponding [homomorphism $G \to \operatorname{Sym}(G/H)$](action-as-homomorphism-to-symmetric-group.md) is the [normal core](../../group-basics/cosets-index-and-normality/normal-core.md) of $H$, the largest normal subgroup of $G$ contained in $H$.
 
 ## Sources
 
