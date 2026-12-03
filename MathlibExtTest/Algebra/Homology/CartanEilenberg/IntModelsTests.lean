@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesComplex
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntAugmentationMaps
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntRowSplitting
@@ -39,7 +41,7 @@ private abbrev C := ModuleCat ℚ
 private abbrev V : C := ModuleCat.of ℚ ℚ
 
 private instance instAllRationalModulesProjective : ∀ Y : C, Projective Y :=
-  fun _ => by infer_instance
+  fun Y => ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ Y)
 
 private def original : ChainComplex C ℤ :=
   (zeroDifferentialFunctor (C := C) (ComplexShape.down ℤ)).obj (fun _ => V)
@@ -50,8 +52,9 @@ private def bicomplex : HomologicalComplex₂ C (ComplexShape.down ℤ) (Complex
 
 private def augmentationIso : bicomplex.flip.X 0 ≅ original :=
   HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl V) (by
-    intro i j h
-    simp [bicomplex, original, zeroDifferentialFunctor, HomologicalComplex.single])
+    intro i j _
+    change (𝟙 V) ≫ (0 : V ⟶ V) = (0 : V ⟶ V) ≫ (𝟙 V)
+    exact (Category.id_comp (0 : V ⟶ V)).trans (Category.comp_id (0 : V ⟶ V)).symm)
 
 private abbrev augmentation : bicomplex.flip.X 0 ⟶ original := augmentationIso.hom
 
@@ -60,7 +63,8 @@ private theorem cell_isZero (p q : ℤ) (hq : q ≠ 0) : IsZero ((bicomplex.X p)
 
 private theorem row_isZero (q : ℤ) (hq : q ≠ 0) : IsZero (bicomplex.flip.X q) := by
   rw [IsZero.iff_id_eq_zero]
-  ext p
+  apply HomologicalComplex.hom_ext
+  intro p
   exact (cell_isZero p q hq).eq_of_src _ _
 
 private theorem vertical_zero : bicomplex.flip.d 1 0 = 0 := by
