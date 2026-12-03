@@ -11,6 +11,7 @@ module
 import MathlibExt.Algebra.Homology.VerticalHomologyComplex
 import MathlibExtTest.Algebra.Homology.SignedTotalizationFixture
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Algebra.Homology.ShortComplex.Homology
 import Mathlib.Tactic.NormNum
 
@@ -151,8 +152,10 @@ private lemma vertical_one : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c
   have hv := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
   have h3 : (((3 : ℤ) • 𝟙 (L.homology 0) :
       L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := by
-    simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id, LinearMap.smul_apply,
-      LinearMap.id_apply] using class_three
+    have he := (LinearMap.applyₗ (R := ℤ) c₁).map_zsmul
+      (LinearMap.id : L.homology 0 →ₗ[ℤ] L.homology 0) (3 : ℤ)
+    simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id,
+      LinearMap.applyₗ_apply_apply, LinearMap.id_apply] using he.trans class_three
   exact hv.trans h3
 
 example : (2 : ℤ) • c₁ = 0 ∧ c₁ ≠ 0 := ⟨class_two, class_ne_zero⟩
@@ -170,8 +173,11 @@ example : (B.verticalHomologyComplexOfShapes 0).d 1 0 ≠ 0 := by
   have hm : ((B.verticalHomologyComplexOfShapes 0).d 1 0 :
       L.homology 0 ⟶ L.homology 0) = (0 : L.homology 0 ⟶ L.homology 0) := h
   have hc := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
-  have hz : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c₁ = 0 := by
+  have hz : (((B.verticalHomologyComplexOfShapes 0).d 1 0 :
+      L.homology 0 ⟶ L.homology 0).hom c₁) = 0 := by
     simpa only [ModuleCat.hom_zero, LinearMap.zero_apply] using hc
-  exact class_ne_zero (vertical_one.symm.trans hz)
+  have hv : (((B.verticalHomologyComplexOfShapes 0).d 1 0 :
+      L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := vertical_one
+  exact class_ne_zero (hv.symm.trans hz)
 
 end VerticalHomologyQuotientValueTests
