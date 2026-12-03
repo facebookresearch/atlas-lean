@@ -128,8 +128,17 @@ example : (ppolPools fanoD {0, 6}).card = 2 * 2 ∧
       (univ.filter fun B => ppolMatrix fanoD {0, 6} B ℓ = true).card = 2) ∧
     (∀ B : ppolPools fanoD {0, 6},
       (univ.filter fun ℓ => ppolMatrix fanoD {0, 6} B ℓ = true).card = 2) := by
-  obtain ⟨-, -, ⟨-, -, hpools⟩, ⟨hdeg, hpool, -⟩, -⟩ :=
+  obtain ⟨-, -, -, ⟨-, -, hpools⟩, ⟨hdeg, hpool, -⟩, -⟩ :=
     exact_dd_decoding_ppolMatrix (S := {0, 6}) rfl fanoD_perfect (by decide) rfl (by decide)
   exact ⟨hpools, hdeg, hpool⟩
+
+-- By the stating theorem, with the single positive sample `5` and `d₁ = 2`, no sample is left
+-- undecoded.
+example : (univ.filter fun ℓ : ppolSamples fanoD => ddDecode (ppolMatrix fanoD {0, 6})
+    (noiselessOutcome (ppolMatrix fanoD {0, 6}) fun ℓ => decide ((ℓ : ZMod (2 ^ 2 + 2 + 1)) = 5))
+      ℓ = .undecoded) = ∅ := by
+  obtain ⟨-, -, -, -, -, hexact⟩ :=
+    exact_dd_decoding_ppolMatrix (S := {0, 6}) rfl fanoD_perfect (by decide) rfl (by decide)
+  exact (hexact _ (by decide)).2
 
 end Domains.Biology.Epidemiology.ProjectivePlanePooling.Tests
