@@ -249,8 +249,11 @@ private theorem shifted_class_nonzero : shiftedClass ≠ 0 := by
     (((H 0).shiftIso (1 : ℤ) 0 1 (by norm_num)).inv_hom_id_app X) (rawHomotopyClass 1)
   change ((H 0).shiftIso (1 : ℤ) 0 1 (by norm_num)).hom.app X shiftedClass =
     rawHomotopyClass 1 at h
-  rw [hz, map_zero] at h
-  exact h.symm
+  let m : (H 0).obj (X⟦(1 : ℤ)⟧) ⟶ (H 1).obj X :=
+    ((H 0).shiftIso (1 : ℤ) 0 1 (by norm_num)).hom.app X
+  have hm : m.hom shiftedClass = rawHomotopyClass 1 := h
+  have hzero : m.hom 0 = 0 := m.hom.map_zero
+  exact hm.symm.trans ((congrArg (fun z => m.hom z) hz).trans hzero)
 
 private theorem shifted_derived_class_nonzero :
     (H 0).map (α.app (X⟦(1 : ℤ)⟧)) shiftedClass ≠ 0 := by
