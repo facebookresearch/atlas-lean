@@ -100,15 +100,14 @@ example :
   have htriple : coordinateTriple = triple := by
     have hf : extendedTriple.f degree = chart.hom ≫ φ.f 0 ≫ chart.inv :=
       HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
-    have hid : chart.inv ≫ chart.hom = (𝟙 Z : Z ⟶ Z) := chart.inv_hom_id
-    change chart.inv ≫ extendedTriple.f degree ≫ chart.hom = triple
-    calc
-      _ = ((chart.inv ≫ chart.hom) ≫ φ.f 0) ≫ (chart.inv ≫ chart.hom) := by
-        rw [hf]
-        simp only [Category.assoc]
-      _ = (𝟙 Z ≫ φ.f 0) ≫ 𝟙 Z := by rw [hid]
-      _ = φ.f 0 := (Category.comp_id _).trans (Category.id_comp _)
-      _ = triple := ChainComplex.single₀_map_f_zero triple
+    have hterm :
+        (K.extendXIso embedding (i := 0) (i' := degree) rfl).inv ≫
+            extendedTriple.f degree ≫
+          (K.extendXIso embedding (i := 0) (i' := degree) rfl).hom = φ.f 0 := by
+      rw [hf]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+        Category.comp_id]
+    exact hterm.trans (ChainComplex.single₀_map_f_zero triple)
   refine ⟨?_, ?_, comparison.hom.naturality φ⟩
   · rw [hcoordinate]
     rfl
