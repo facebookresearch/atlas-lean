@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.AgeStructuredSIRVaccination
+import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # Tests for the nonlocal age-structured SIR model with vaccination campaigns
@@ -207,5 +208,116 @@ example (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : ℕ} (ages : Fin N �
   · rw [hS, hstart, sub_self, hsS.boundary t ht hT, Fin.cases_succ]
   · rw [hI, hstart, sub_self, hsI.boundary t ht hT, Fin.cases_succ]
   · rw [hR, hstart, sub_self, hsR.boundary t ht hT, Fin.cases_succ]
+
+/-! ### A campaign with a real jump -/
+
+/-- The densities `(t, a) ↦ c e^{d + t - a}`, constant along characteristics. -/
+noncomputable def expProfile (c d : ℝ) (t a : ℝ) : ℝ := c * Real.exp (d + t - a)
+
+-- With a zero balance term, `expProfile c d` solves the McKendrick–von Foerster equation with its
+-- own initial profile and inflow.
+theorem isSolution_expProfile (T c d : ℝ) (f : ℝ → ℝ → ℝ) (hf : ∀ t a, f t a = 0)
+    (u₀ b : ℝ → ℝ) (hu₀ : ∀ a, 0 ≤ a → u₀ a = expProfile c d 0 a)
+    (hb : ∀ t, 0 < t → t ≤ T → b t = expProfile c d t 0) :
+    IsSolution T f u₀ b (expProfile c d) where
+  initial a ha := (hu₀ a ha).symm
+  boundary t ht hT := (hb t ht hT).symm
+  integrable _ _ _ _ _ := by simp only [hf]; exact intervalIntegrable_const
+  characteristic t a h _ _ _ _ _ := by
+    simp only [charIntegral, hf, intervalIntegral.integral_zero, add_zero, expProfile]
+    congr 2
+    ring
+
+-- Each section of `expProfile c d` is in `L¹([0, ∞))`.
+theorem memLp_expProfile (c d t : ℝ) :
+    MemLp (expProfile c d t) 1 (volume.restrict (Ici (0 : ℝ))) := by
+  have hexp : IntegrableOn (fun a : ℝ => Real.exp (-1 * a)) (Ici 0) :=
+    (integrableOn_Ici_iff_integrableOn_Ioi).2 (exp_neg_integrableOn_Ioi 0 one_pos)
+  have h : expProfile c d t = fun a => (c * Real.exp (d + t)) * Real.exp (-1 * a) := by
+    funext a
+    simp only [expProfile, neg_one_mul, ← Real.exp_add, sub_eq_add_neg, mul_assoc]
+  rw [h, memLp_one_iff_integrable]
+  exact hexp.const_mul _
+
+-- The sections of `expProfile c d` depend continuously on time in `L¹([0, ∞))`.
+theorem tendsto_eLpNorm_expProfile (c d : ℝ) (s : Set ℝ) (t : ℝ) :
+    Tendsto (fun t' => eLpNorm (expProfile c d t' - expProfile c d t) 1
+      (volume.restrict (Ici (0 : ℝ)))) (𝓝[s] t) (𝓝 0) := by
+  have h : ∀ t', expProfile c d t' - expProfile c d t =
+      (c * (Real.exp (d + t') - Real.exp (d + t))) • fun a : ℝ => Real.exp (-a) := by
+    intro t'
+    funext a
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, expProfile, sub_eq_add_neg,
+      Real.exp_add]
+    ring
+  simp_rw [h, eLpNorm_const_smul]
+  have hfin : eLpNorm (fun a : ℝ => Real.exp (-a)) 1 (volume.restrict (Ici (0 : ℝ))) ≠ ⊤ := by
+    have := memLp_expProfile 1 0 0
+    have he : expProfile 1 0 0 = fun a : ℝ => Real.exp (-a) := by
+      funext a; simp [expProfile, sub_eq_add_neg]
+    rw [he] at this
+    exact this.eLpNorm_ne_top
+  have hk : Tendsto (fun t' => ‖c * (Real.exp (d + t') - Real.exp (d + t))‖ₑ) (𝓝[s] t) (𝓝 0) := by
+    have hc : Continuous fun t' => c * (Real.exp (d + t') - Real.exp (d + t)) := by fun_prop
+    have := (hc.tendsto t).eNorm
+    simp only [sub_self, mul_zero, eNorm_zero] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  simpa using ENNReal.Tendsto.mul_const hk (Or.inr hfin)
+
+/-- All rates and the kernel zero. -/
+def zeroRates : Rates := ⟨fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 0⟩
+
+/-- A time-targeted solution with a real jump: no transmission and no deaths, susceptibles
+`S(t, a) = e^{t - a}` (inflow `e^t`), and one campaign at time `1` that vaccinates half of them,
+on `[0, 2]`. After the campaign `S = e^{t - a} / 2` and `R = e^{t - a} / 2`, newborns included
+(inflows `e^t / 2` each), so `S` jumps by half of its profile in `L¹` at time `1`, and `S + R` is
+continuous. -/
+example : IsTimeTargetedSolution 2 zeroRates
+    (fun t => if t ≤ 1 then Real.exp t else Real.exp t / 2) (fun _ => 0)
+    (fun t => if t ≤ 1 then 0 else Real.exp t / 2) ![(1 : ℝ)] (fun _ _ => 1 / 2)
+    (fun a => Real.exp (-a)) (fun _ => 0) (fun _ => 0)
+    (fun t a => if t < 1 then Real.exp (t - a) else Real.exp (t - a) / 2) (fun _ _ => 0)
+    (fun t a => if t < 1 then 0 else Real.exp (t - a) / 2) := by
+  refine ⟨![expProfile 1 0, expProfile (1 / 2) 1], fun _ => expProfile 0 0,
+    ![expProfile 0 0, expProfile (1 / 2) 1], ?_, ?_, ?_, ?_⟩
+  · intro k t _
+    fin_cases k <;> exact ⟨memLp_expProfile _ _ _, memLp_expProfile _ _ _, memLp_expProfile _ _ _⟩
+  · intro k t _
+    fin_cases k <;>
+    simpa using ((tendsto_eLpNorm_expProfile _ _ _ t).add
+      (tendsto_eLpNorm_expProfile _ _ _ t)).add (tendsto_eLpNorm_expProfile _ _ _ t)
+  · intro k
+    induction k using Fin.cases with
+    | zero =>
+      refine ⟨?_, ?_, ?_⟩ <;>
+      refine isSolution_expProfile _ _ _ _ (fun t a => by
+        simp [sourceS, sourceI, sourceR, zeroRates, Rates.shiftTime, forceOfInfection]) _ _
+        (fun a _ => ?_) (fun t ht hT => ?_) <;>
+      simp_all [expProfile, slabStart, slabEnd, sub_eq_add_neg]
+    | succ j =>
+      obtain rfl : j = 0 := Subsingleton.elim _ _
+      refine ⟨?_, ?_, ?_⟩ <;>
+      refine isSolution_expProfile _ _ _ _ (fun t a => by
+        simp [sourceS, sourceI, sourceR, zeroRates, Rates.shiftTime, forceOfInfection]) _ _
+        (fun a _ => ?_) (fun t ht hT => ?_) <;>
+      simp only [Fin.cases_succ] <;>
+      first
+      | simp_all [expProfile, slabStart, sub_eq_add_neg, not_le.2 ht, div_eq_inv_mul]
+      | (simp_all [expProfile, slabStart, sub_eq_add_neg, div_eq_inv_mul]; norm_num)
+      | simp_all [expProfile, slabStart, sub_eq_add_neg, div_eq_inv_mul]
+  · intro k t a hk hT _ hj
+    induction k using Fin.cases with
+    | zero =>
+      have ht1 : t < 1 := by simpa using hj 0 le_rfl
+      simp [ht1, expProfile, slabStart]
+    | succ j =>
+      obtain rfl : j = 0 := Subsingleton.elim _ _
+      have ht1 : ¬ t < 1 := by simp [slabStart] at hk; linarith
+      simp only [ht1, ↓reduceIte, expProfile, slabStart, Fin.cons_succ]
+      refine ⟨?_, by simp, ?_⟩ <;>
+      · simp only [Matrix.cons_val_zero]
+        rw [div_eq_inv_mul, one_div]
+        congr 2
+        ring
 
 end DomainsTest.Biology.Epidemiology.AgeStructuredSIRVaccination

@@ -141,8 +141,9 @@ def TransmissionBounds (Λinf ΛL : ℝ) (κ : ℝ → ℝ → ℝ) : Prop :=
     ∀ a₁ a₂ a', 0 ≤ a₁ → 0 ≤ a₂ → 0 ≤ a' → |κ a₁ a' - κ a₂ a'| ≤ ΛL * |a₁ - a₂|
 
 /-- **Carathéodory function** on `[0, T] × [0, ∞)` (Colombo and Garavello 2019, Definition 4.2,
-items 1 and 2): `t ↦ φ(t, a)` is measurable on `[0, T]` for every `a ≥ 0`, and `a ↦ φ(t, a)` is
-continuous on `[0, ∞)` for almost every `t ∈ [0, T]`. -/
+items 1 and 2): `t ↦ φ(t, a)` is almost everywhere measurable on `[0, T]` (Lebesgue measurable
+there) for every `a ≥ 0`, and `a ↦ φ(t, a)` is continuous on `[0, ∞)` for almost every
+`t ∈ [0, T]`. -/
 def IsCaratheodory (T : ℝ) (φ : ℝ → ℝ → ℝ) : Prop :=
   (∀ a, 0 ≤ a → AEStronglyMeasurable (fun t => φ t a) (volume.restrict (Icc 0 T))) ∧
     ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ContinuousOn (φ t) (Ici 0)
