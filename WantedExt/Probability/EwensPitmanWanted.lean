@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PopulationGenetics.EwensPitman
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.Instances.EReal.Lemmas
+public import MathlibExt.Probability.EwensPitman
 
 /-!
 # Gaussian fluctuations and iterated-logarithm law for Ewens–Pitman block counts
@@ -23,15 +23,15 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 The deferred statement collects Theorems 2.1, 2.3, 2.4, 3.1, 3.3 and 3.4 of B. Bercu and
 S. Favaro, *A martingale approach to Gaussian fluctuations and laws of iterated logarithm for
 Ewens–Pitman model*, Stochastic Process. Appl. 178 (2024), 104493 (numbered as in
-arXiv:2404.07694v2). The urn, the law of its path, the `α`-diversity, the block frequencies and
-the centering are in `Domains.Biology.PopulationGenetics.EwensPitman`.
+arXiv:2404.07694v2). The urn, the law of its path, the `α`-diversity, the constants `p_α(r)` and
+the centering are in `MathlibExt.Probability.EwensPitman`.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.PopulationGenetics.EwensPitmanWanted
+namespace WantedExt.Probability.EwensPitmanWanted
 
-open Domains.Biology.PopulationGenetics.EwensPitman
+open ProbabilityTheory.EwensPitman
 open MeasureTheory ProbabilityTheory Filter Topology
 
 -- In Lean, division by zero gives `0` and `Real.sqrt` of a negative number is `0`. Along almost
@@ -65,30 +65,30 @@ size `r`. Then:
    `√(p_α(r) S)` and limit inferior `-√(p_α(r) S)`. -/
 theorem_wanted blockCounts_fluctuations_iteratedLog {α θ : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1)
     (hθ : -α < θ) :
-    (∀ᵐ x ∂law hα₀.le hα₁ hθ, 0 < diversity α x ∧
+    (∀ᵐ x ∂law α θ hα₀.le hα₁ hθ, 0 < diversity α x ∧
       Tendsto (fun n : ℕ ↦ ((x n).parts.card : ℝ) / (n : ℝ) ^ α) atTop
         (𝓝 (diversity α x))) ∧
-    (∀ p : ℕ, ∫ x, diversity α x ^ p ∂law hα₀.le hα₁ hθ =
+    (∀ p : ℕ, ∫ x, diversity α x ^ p ∂law α θ hα₀.le hα₁ hθ =
       Real.Gamma (θ + 1) * Real.Gamma (θ / α + p + 1) /
         (Real.Gamma (θ / α + 1) * Real.Gamma (θ + p * α + 1))) ∧
     TendstoInDistribution
       (fun (n : ℕ) (x : (m : ℕ) → m.Partition) ↦
         (((x n).parts.card : ℝ) - (n : ℝ) ^ α * diversity α x) / √((x n).parts.card : ℝ))
-      atTop id (fun _ ↦ law hα₀.le hα₁ hθ) (gaussianReal 0 1) ∧
-    (∀ᵐ x ∂law hα₀.le hα₁ hθ,
+      atTop id (fun _ ↦ law α θ hα₀.le hα₁ hθ) (gaussianReal 0 1) ∧
+    (∀ᵐ x ∂law α θ hα₀.le hα₁ hθ,
       limsup (fun n : ℕ ↦ (((((x n).parts.card : ℝ) - (n : ℝ) ^ α * diversity α x) /
         √(2 * ((x n).parts.card : ℝ) * Real.log (Real.log n)) : ℝ) : EReal)) atTop = 1 ∧
       liminf (fun n : ℕ ↦ (((((x n).parts.card : ℝ) - (n : ℝ) ^ α * diversity α x) /
         √(2 * ((x n).parts.card : ℝ) * Real.log (Real.log n)) : ℝ) : EReal)) atTop = -1) ∧
     ∀ r : ℕ, 0 < r →
-      (∀ᵐ x ∂law hα₀.le hα₁ hθ,
+      (∀ᵐ x ∂law α θ hα₀.le hα₁ hθ,
         Tendsto (fun n : ℕ ↦ ((x n).parts.count r : ℝ) / (n : ℝ) ^ α) atTop
           (𝓝 (blockFreq α r * diversity α x))) ∧
       TendstoInDistribution
         (fun (n : ℕ) (x : (m : ℕ) → m.Partition) ↦
           (((x n).parts.count r : ℝ) - centering α θ r x n) / √((x n).parts.count r : ℝ))
-        atTop id (fun _ ↦ law hα₀.le hα₁ hθ) (gaussianReal 0 1) ∧
-      (∀ᵐ x ∂law hα₀.le hα₁ hθ,
+        atTop id (fun _ ↦ law α θ hα₀.le hα₁ hθ) (gaussianReal 0 1) ∧
+      (∀ᵐ x ∂law α θ hα₀.le hα₁ hθ,
         limsup (fun n : ℕ ↦ (((((x n).parts.count r : ℝ) - centering α θ r x n) /
           √(2 * (n : ℝ) ^ α * Real.log (Real.log n)) : ℝ) : EReal)) atTop =
             ((√(blockFreq α r * diversity α x) : ℝ) : EReal) ∧
@@ -96,4 +96,4 @@ theorem_wanted blockCounts_fluctuations_iteratedLog {α θ : ℝ} (hα₀ : 0 < 
           √(2 * (n : ℝ) ^ α * Real.log (Real.log n)) : ℝ) : EReal)) atTop =
             -((√(blockFreq α r * diversity α x) : ℝ) : EReal))
 
-end WantedExt.Biology.PopulationGenetics.EwensPitmanWanted
+end WantedExt.Probability.EwensPitmanWanted
