@@ -17,6 +17,12 @@ import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 
 open Polynomial UniqueFactorizationMonoid MetaMathlibExt
 
+private theorem eq_one_or_eq_of_monic_dvd_irreducible {F : Type*} [Field F] {r p : F[X]}
+    (hr : r.Monic) (hp : p.Monic) (hi : Irreducible p) (hd : r ∣ p) : r = 1 ∨ r = p := by
+  rcases hi.dvd_iff.mp hd with hu | hassoc
+  · exact Or.inl (hr.isUnit_iff.mp hu)
+  · exact Or.inr (Polynomial.eq_of_monic_of_associated hr hp hassoc.symm)
+
 namespace MetaMathlibExt.monicDirichletConv_bFreeIndicator_moebius
 
 private noncomputable def exponents (p : ℚ[X]) : ℕ :=
@@ -25,12 +31,6 @@ private noncomputable def exponents (p : ℚ[X]) : ℕ :=
 private theorem exponents_ne_zero (p : ℚ[X]) : exponents p ≠ 0 := by
   unfold exponents
   split <;> decide
-
-private theorem eq_one_or_eq_of_monic_dvd_irreducible {r p : ℚ[X]}
-    (hr : r.Monic) (hp : p.Monic) (hi : Irreducible p) (hd : r ∣ p) : r = 1 ∨ r = p := by
-  rcases hi.dvd_iff.mp hd with hu | hassoc
-  · exact Or.inl (hr.isUnit_iff.mp hu)
-  · exact Or.inr (Polynomial.eq_of_monic_of_associated hr hp hassoc.symm)
 
 -- The unit has only one monic preimage, whose Möbius value is 1.
 example : ∑ᶠ r ∈ {r : ℚ[X] | r.Monic ∧ kappaPow exponents r = 1}, (moebius r : ℂ) = 1 := by
@@ -218,10 +218,8 @@ example :
   let x : (ZMod 2)[X] := X
   have hi : Irreducible x := irreducible_X
   have hxd : x ∣ x ^ 2 := dvd_pow_self _ (by decide)
-  have hcases {g : (ZMod 2)[X]} (hm : g.Monic) (hd : g ∣ x) : g = 1 ∨ g = x := by
-    rcases hi.dvd_iff.mp hd with hu | ha
-    · exact Or.inl (hm.isUnit_iff.mp hu)
-    · exact Or.inr (Polynomial.eq_of_monic_of_associated hm monic_X ha.symm)
+  have hcases {g : (ZMod 2)[X]} (hm : g.Monic) (hd : g ∣ x) : g = 1 ∨ g = x :=
+    eq_one_or_eq_of_monic_dvd_irreducible hm monic_X hi hd
   constructor
   · let s : Finset (ZMod 2)[X] := {1, x}
     let w (g : (ZMod 2)[X]) : ℝ := (moebius g : ℝ) / (Fintype.card (ZMod 2) : ℝ) ^ g.natDegree
