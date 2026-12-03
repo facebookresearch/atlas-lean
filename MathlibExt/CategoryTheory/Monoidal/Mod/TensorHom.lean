@@ -27,6 +27,11 @@ closedness, with no braiding or commutativity assumption.
 
 Tensor-module maps, unit comparisons, the linear-map inclusion and its universal
 factorization retain their explicit underlying carriers and morphisms.
+
+## References
+
+* M. Hovey, B. Shipley and J. Smith, *Symmetric spectra*, J. Amer. Math. Soc.
+  13 (2000), Section 2.2.
 -/
 
 public section
@@ -111,18 +116,20 @@ section ihom
 variable [MonoidalClosed C]
 
 /-- Precomposition with the action of `A` on `M`, as a map `[M, N] ⟶ [A ⊗ M, N]`. -/
-private noncomputable def ihomPrecomp (M N : Mod C A) :
+@[expose]
+noncomputable def ihomPrecomp (M N : Mod C A) :
     (M.X ⟶[C] N.X) ⟶ ((A ⊗ M.X) ⟶[C] N.X) :=
   (MonoidalClosed.pre γ[A, M.X]).app N.X
 
 /-- Postcomposition with the action of `A` on `N`, as a map `[M, N] ⟶ [A ⊗ M, N]`. -/
-private noncomputable def ihomPostcomp (M N : Mod C A) :
+@[expose]
+noncomputable def ihomPostcomp (M N : Mod C A) :
     (M.X ⟶[C] N.X) ⟶ ((A ⊗ M.X) ⟶[C] N.X) :=
   curry ((α_ A M.X _).hom ≫ A ◁ (ihom.ev M.X).app N.X ≫ γ[A, N.X])
 
 /-- A map `K ⟶ [M, N]` equalizes precomposition with the action on `M` and postcomposition with
 the action on `N` exactly when its uncurried form `M ⊗ K ⟶ N` is `A`-linear. -/
-private lemma comp_ihomPrecomp_eq_iff {M N : Mod C A} {K : C} (f : K ⟶ (M.X ⟶[C] N.X)) :
+lemma comp_ihomPrecomp_eq_iff {M N : Mod C A} {K : C} (f : K ⟶ (M.X ⟶[C] N.X)) :
     f ≫ ihomPrecomp M N = f ≫ ihomPostcomp M N ↔
       (α_ A M.X K).inv ≫ γ[A, M.X] ▷ K ≫ uncurry f = A ◁ uncurry f ≫ γ[A, N.X] := by
   conv_lhs => rw [← curry_uncurry f]
@@ -150,6 +157,18 @@ noncomputable def ihomι (M N : Mod C A) : (ihom M).obj N ⟶ (M.X ⟶[C] N.X) :
 
 instance (M N : Mod C A) : Mono (ihomι M N) :=
   equalizer.ι_mono
+
+/-- The inclusion of `A`-linear maps equalizes precomposition with the source action and
+postcomposition with the target action. -/
+@[reassoc]
+lemma ihom_ι_condition (M N : Mod C A) :
+    ihomι M N ≫ ihomPrecomp M N = ihomι M N ≫ ihomPostcomp M N :=
+  equalizer.condition _ _
+
+/-- The defining fork of `Hom_A(M, N)` is a limit of the two action maps. -/
+noncomputable def ihomIsLimit (M N : Mod C A) :
+    IsLimit (Fork.ofι (ihomι M N) (ihom_ι_condition M N)) :=
+  equalizerIsEqualizer _ _
 
 /-- Maps into `Hom_A(M, N)` are determined by their composites with the inclusion into
 `[M, N]`. -/

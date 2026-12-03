@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.CategoryTheory.Monad.MonoidalBar
 public import MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Free.Basic
+public import MathlibExt.CategoryTheory.Monoidal.ModLimits
 public import Mathlib.CategoryTheory.Monad.Limits
 public import Mathlib.CategoryTheory.Monad.Monadicity
 public import Mathlib.CategoryTheory.Presentable.Adjunction
@@ -177,12 +178,6 @@ noncomputable def forgetCreatesLimits :
     compCreatesLimits E.functor (Monad.tensorMonad A).forget
   exact createsLimitsOfNatIso forgetIso
 
-/-- Internal `A`-modules have all limits that the ambient category has. -/
-theorem hasLimits [HasLimitsOfSize.{w, w} C] :
-    HasLimitsOfSize.{w, w} (Mod C A) := by
-  let _ := forgetCreatesLimits.{w} A
-  exact hasLimits_of_hasLimits_createsLimits (Mod.forget A)
-
 /-- The module forgetful functor creates the coequalizer of each reflexive
 parallel pair when `A ⊗ -` preserves reflexive coequalizers.  This does not
 assert creation of nonreflexive or arbitrary colimits. -/
@@ -286,104 +281,6 @@ theorem hasColimits [HasColimitsOfSize.{w, w} C]
   let _ := forgetCreatesColimits.{w} A
   exact hasColimits_of_hasColimits_createsColimits (Mod.forget A)
 
-/-- The existing free internal `A`-module functor, under the canonical core name. -/
-@[reducible] noncomputable def free : C ⥤ Mod C A :=
-  MathlibExt.SpectraSource.freeMod A
-
-/-- The underlying object of the free module on `X` is `A ⊗ X`. -/
-theorem free_obj (X : C) : ((free A).obj X).X = A ⊗ X := rfl
-
-/-- The underlying map of the free module map is tensoring by `A`, with the
-carrier transports displayed explicitly. -/
-theorem free_map {X Y : C} (f : X ⟶ Y) :
-    eqToHom (free_obj A X) ≫ (A ◁ f) =
-      ((free A).map f).hom ≫ eqToHom (free_obj A Y) := by
-  change (𝟙 (A ⊗ X)) ≫ (A ◁ f) = (A ◁ f) ≫ 𝟙 (A ⊗ Y)
-  simp
-
-/-- The existing free-module adjunction, forwarded under the core name. No braiding is needed. -/
-@[reducible] noncomputable def freeForgetAdjunction :
-    free A ⊣ Mod.forget A :=
-  MathlibExt.SpectraSource.freeModAdjunction A
-
-private def freeHomEquiv (X : C) (M : Mod C A) :
-    (X ⟶ M.X) ≃ ((free A).obj X ⟶ M) :=
-  (freeForgetAdjunction A).homEquiv X M |>.symm
-
-/-- The unit of the free-forgetful adjunction is the monoid unit followed by
-the displayed free-module carrier identification. -/
-theorem freeForgetAdjunction_unit_app (X : C) :
-    (freeForgetAdjunction A).unit.app X =
-      (λ_ X).inv ≫ (η[A] ▷ X) ≫ eqToHom (free_obj A X).symm := by
-  have hCast : eqToHom (free_obj A X).symm = 𝟙 (A ⊗ X) := by rfl
-  rw [hCast, Category.comp_id]
-  change (MathlibExt.SpectraSource.freeModAdjunction A).unit.app X =
-    (λ_ X).inv ≫ (η[A] ▷ X)
-  exact (MathlibExt.SpectraSource.freeModAdjunction_unit_app A X).trans
-    (MathlibExt.SpectraSource.freeModι_def A X)
-
-/-- The underlying map of the free-forgetful counit is the module action. -/
-theorem freeForgetAdjunction_counit_app_hom (M : Mod C A) :
-    ((freeForgetAdjunction A).counit.app M).hom =
-      eqToHom (free_obj A M.X) ≫
-        ModObj.smul (M := A) (X := M.X) := by
-  have hCast : eqToHom (free_obj A M.X) = 𝟙 (A ⊗ M.X) := by rfl
-  rw [hCast, Category.id_comp]
-  change ((MathlibExt.SpectraSource.freeModAdjunction A).counit.app M).hom = M.mod.smul
-  simpa only [MathlibExt.SpectraSource.freeModDesc_hom, whiskerLeft_id, Category.id_comp] using
-    congrArg Mod.Hom.hom (MathlibExt.SpectraSource.freeModAdjunction_counit_app A M)
-
-/-- The module morphism adjunct to an underlying map `g` is tensoring `g`
-on the left by `A`, followed by the target module action. -/
-theorem freeForgetAdjunction_homEquiv_symm_apply_hom {X : C}
-    (M : Mod C A) (g : X ⟶ M.X) :
-    (((freeForgetAdjunction A).homEquiv X M).symm g).hom =
-      eqToHom (free_obj A X) ≫ (A ◁ g) ≫
-        ModObj.smul (M := A) (X := M.X) := by
-  have hAdj := Adjunction.homEquiv_counit
-    (freeForgetAdjunction A) X M g
-  have hHom := congrArg
-    (fun q : (free A).obj X ⟶ M ↦ q.hom) hAdj
-  have hHom' :
-      (((freeForgetAdjunction A).homEquiv X M).symm g).hom ≍
-        ((free A).map g).hom ≫
-          ((freeForgetAdjunction A).counit.app M).hom :=
-    (heq_of_eq hHom).trans (by rfl)
-  have hFormula :
-        ((free A).map g).hom ≫
-          ((freeForgetAdjunction A).counit.app M).hom =
-      eqToHom (free_obj A X) ≫ (A ◁ g) ≫
-        ModObj.smul (M := A) (X := M.X) := by
-    rw [freeForgetAdjunction_counit_app_hom,
-      ← Category.assoc, ← free_map, Category.assoc]
-  exact eq_of_heq (hHom'.trans (heq_of_eq hFormula))
-
-/-- The underlying map corresponding to a free-module morphism is obtained
-by precomposing with the displayed unit of the free-forgetful adjunction. -/
-theorem freeForgetAdjunction_homEquiv_apply {X : C} (M : Mod C A)
-    (k : (free A).obj X ⟶ M) :
-    (freeForgetAdjunction A).homEquiv X M k =
-      (λ_ X).inv ≫ (η[A] ▷ X) ≫
-        eqToHom (free_obj A X).symm ≫ k.hom := by
-  have hAdj := Adjunction.homEquiv_unit
-    (freeForgetAdjunction A) X M k
-  have hForget : (Mod.forget A).map k = k.hom := rfl
-  have hAdj' :
-      (freeForgetAdjunction A).homEquiv X M k =
-        (freeForgetAdjunction A).unit.app X ≫ k.hom :=
-    hAdj.trans (congrArg
-      (fun z ↦ (freeForgetAdjunction A).unit.app X ≫ z) hForget)
-  have hUnitComp := congrArg (fun z ↦ z ≫ k.hom)
-    (freeForgetAdjunction_unit_app A X)
-  have hAssoc :
-      ((λ_ X).inv ≫ (η[A] ▷ X) ≫
-          eqToHom (free_obj A X).symm) ≫ k.hom =
-        (λ_ X).inv ≫ (η[A] ▷ X) ≫
-          eqToHom (free_obj A X).symm ≫ k.hom := by
-    simp only [Category.assoc]
-  exact hAdj'.trans (hUnitComp.trans hAssoc)
-
-
 private theorem forgetReflectsIsomorphisms :
     (Mod.forget (D := C) A).ReflectsIsomorphisms := by
   constructor
@@ -441,13 +338,13 @@ private theorem forgetIsCardinalAccessible (κ : Cardinal.{w})
 
 private theorem freeStrongGenerator (P : ObjectProperty C)
     (hP : P.IsStrongGenerator) :
-    (P.strictMap (free A)).IsStrongGenerator := by
+    (P.strictMap (MathlibExt.SpectraSource.freeMod A)).IsStrongGenerator := by
   let faithfulForget : (Mod.forget (D := C) A).Faithful :=
     ⟨fun h ↦ Mod.hom_ext _ _ h⟩
   let _ := faithfulForget
   rw [ObjectProperty.isStrongGenerator_iff]
   refine ⟨hP.isSeparating.strictMap_leftAdjoint
-    (freeForgetAdjunction A), ?_⟩
+    (MathlibExt.SpectraSource.freeModAdjunction A), ?_⟩
   intro M N i hi hsurj
   let _ : Mono i.hom :=
     { right_cancellation := by
@@ -456,40 +353,40 @@ private theorem freeStrongGenerator (P : ObjectProperty C)
         let b' : Z ⟶ (Mod.forget A).obj M := b
         have hab' : a' ≫ (Mod.forget A).map i =
             b' ≫ (Mod.forget A).map i := hab
-        have ha := (freeForgetAdjunction A).homEquiv_naturality_right_symm
+        have ha := (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv_naturality_right_symm
           a' i
-        have hb := (freeForgetAdjunction A).homEquiv_naturality_right_symm
+        have hb := (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv_naturality_right_symm
           b' i
         have hModule :
-            ((freeForgetAdjunction A).homEquiv Z M).symm a' ≫ i =
-            ((freeForgetAdjunction A).homEquiv Z M).symm b' ≫ i := by
+            ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv Z M).symm a' ≫ i =
+            ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv Z M).symm b' ≫ i := by
           calc
-            _ = ((freeForgetAdjunction A).homEquiv Z N).symm
+            _ = ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv Z N).symm
                 (a' ≫ (Mod.forget A).map i) := ha.symm
-            _ = ((freeForgetAdjunction A).homEquiv Z N).symm
+            _ = ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv Z N).symm
                 (b' ≫ (Mod.forget A).map i) := congrArg _ hab'
             _ = _ := hb
         have hFree := (cancel_mono i).1 hModule
         have hab'' : a' = b' :=
-          ((freeForgetAdjunction A).homEquiv Z M).symm.injective hFree
+          ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv Z M).symm.injective hFree
         exact hab'' }
   let _ : IsIso i.hom := hP.isIso_of_mono i.hom (fun G hG g ↦ by
     let g' : G ⟶ (Mod.forget A).obj N := g
-    obtain ⟨h, hh⟩ := hsurj ((free A).obj G)
-      (P.strictMap_obj (free A) hG)
+    obtain ⟨h, hh⟩ := hsurj ((MathlibExt.SpectraSource.freeMod A).obj G)
+      (P.strictMap_obj (MathlibExt.SpectraSource.freeMod A) hG)
       (freeHomEquiv A G N g')
-    refine ⟨(freeForgetAdjunction A).homEquiv G M h, ?_⟩
-    change (freeForgetAdjunction A).homEquiv G M h ≫
+    refine ⟨(MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G M h, ?_⟩
+    change (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G M h ≫
       (Mod.forget A).map i = g'
     have hh' := congrArg (fun q ↦
-      (freeForgetAdjunction A).homEquiv G N q) hh
-    rw [(freeForgetAdjunction A).homEquiv_naturality_right] at hh'
-    change (freeForgetAdjunction A).homEquiv G M h ≫
+      (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G N q) hh
+    rw [(MathlibExt.SpectraSource.freeModAdjunction A).homEquiv_naturality_right] at hh'
+    change (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G M h ≫
       (Mod.forget A).map i =
-        (freeForgetAdjunction A).homEquiv G N
-          ((freeForgetAdjunction A).homEquiv G N |>.symm g') at hh'
+        (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G N
+          ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G N |>.symm g') at hh'
     exact hh'.trans
-      (Equiv.apply_symm_apply ((freeForgetAdjunction A).homEquiv G N) g'))
+      (Equiv.apply_symm_apply ((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G N) g'))
   let _ : IsIso ((Mod.forget A).map i) := inferInstanceAs (IsIso i.hom)
   let _ := forgetReflectsIsomorphisms A
   exact isIso_of_reflects_iso i (Mod.forget A)
@@ -515,12 +412,12 @@ theorem isLocallyPresentable [IsLocallyPresentable.{w} C]
         (inferInstance : IsCardinalLocallyPresentable C κ)
     let _ := hPSmall
     rw [IsCardinalLocallyPresentable.iff_exists_isStrongGenerator]
-    refine ⟨P.strictMap (free A), inferInstance,
+    refine ⟨P.strictMap (MathlibExt.SpectraSource.freeMod A), inferInstance,
       freeStrongGenerator A P hPStrong, ?_⟩
     intro Y hY
     rcases hY with ⟨X, hX⟩
     let _ : IsCardinalPresentable X κ := hPPresentable X hX
-    exact (freeForgetAdjunction A).isCardinalPresentable_leftAdjoint_obj κ X
+    exact (MathlibExt.SpectraSource.freeModAdjunction A).isCardinalPresentable_leftAdjoint_obj κ X
   exact ⟨⟨κ, hκ, hMod⟩⟩
 
 end CategoryTheory.Mod

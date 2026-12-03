@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monoidal/Mod/ColimitsFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b1dbfdfbb77ee7ed8e08f4759fb076ea6103bab1e3ce08f5e497a620eaaba76", "rationale": "Identify internal modules with tensor-monad algebras and transfer limit creation, preservation-conditional colimits, reflexive coequalizers and presentability. Use the existing SpectraSource.freeMod and freeModAdjunction directly in the presentability proofs, and the general ModLimits instances for limit existence; remove the duplicate core free-module and limit-existence wrappers. Creation statements, independent category/index universes, and preservation hypotheses are retained. The canonical free construction requires only a monoid in a monoidal category, without braiding or colimits.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "8f8f33d5ac8ba824877de5941e19d2cb558e09dc026ff2ac5f69b308fe62ce66"}
+  ]
+}
