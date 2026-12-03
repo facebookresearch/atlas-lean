@@ -274,10 +274,17 @@ lemma normalizedHomologyProjectorComponent_ofIso (s : Splitting K) (e : K ≅ L)
   have hi : e.inv.f i ≫ e.hom.f i = 𝟙 (L.X i) := by
     simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
       congrArg (fun f : L ⟶ L => f.f i) e.inv_hom_id
-  simp only [normalizedHomologyProjectorComponent, ofIso_normalize, dNext, prevD,
-    ofIso_dNext_hom, ofIso_prevD_hom, Preadditive.comp_sub, Preadditive.sub_comp,
-    Preadditive.comp_add, Preadditive.add_comp,
-    Category.id_comp, hi]
+  simp only [normalizedHomologyProjectorComponent, ofIso_normalize]
+  change 𝟙 (L.X i) -
+      (L.d i (c.next i) ≫ (s.normalize.ofIso e).hom (c.next i) i +
+        (s.normalize.ofIso e).hom i (c.prev i) ≫ L.d (c.prev i) i) =
+    e.inv.f i ≫
+      (𝟙 (K.X i) -
+        (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i +
+          s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i)) ≫ e.hom.f i
+  rw [ofIso_dNext_hom, ofIso_prevD_hom]
+  simp only [Preadditive.comp_sub, Preadditive.sub_comp,
+    Preadditive.comp_add, Preadditive.add_comp, Category.id_comp, Category.comp_id, hi]
 
 /--
 Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
@@ -301,9 +308,17 @@ lemma normalizedHomologyProjectorComponent_map (s : Splitting K)
     (F : C ⥤ D) [F.Additive] (i : ι) :
     (s.map F).normalizedHomologyProjectorComponent i =
       F.map (s.normalizedHomologyProjectorComponent i) := by
-  simp only [normalizedHomologyProjectorComponent, map_normalize, dNext, prevD,
-    map_dNext_hom, map_prevD_hom, Functor.map_sub, Functor.map_add, F.map_id]
-  rfl
+  simp only [normalizedHomologyProjectorComponent, map_normalize]
+  change 𝟙 (F.obj (K.X i)) -
+      (((F.mapHomologicalComplex c).obj K).d i (c.next i) ≫
+          (s.normalize.map F).hom (c.next i) i +
+        (s.normalize.map F).hom i (c.prev i) ≫
+          ((F.mapHomologicalComplex c).obj K).d (c.prev i) i) =
+    F.map (𝟙 (K.X i) -
+      (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i +
+        s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i))
+  rw [map_dNext_hom, map_prevD_hom]
+  simp only [Functor.map_sub, Functor.map_add, F.map_id]
 
 /--
 Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D an additive
