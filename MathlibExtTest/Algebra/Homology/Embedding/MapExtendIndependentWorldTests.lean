@@ -101,11 +101,23 @@ example :
     have hf : extendedTriple.f degree = chart.hom ≫ φ.f 0 ≫ chart.inv :=
       HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
     have hterm : chart.inv ≫ extendedTriple.f degree ≫ chart.hom = φ.f 0 := by
-      have hid : chart.inv ≫ chart.hom = (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0) :=
-        (K.extendXIso embedding (i := 0) (i' := degree) rfl).inv_hom_id
-      rw [hf]
-      rw [← Category.assoc chart.inv chart.hom, hid, Category.id_comp]
-      rw [Category.assoc, hid, Category.comp_id]
+      let c := K.extendXIso embedding (i := 0) (i' := degree) rfl
+      let m := φ.f 0
+      have hc : c.inv ≫ c.hom = (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0) := c.inv_hom_id
+      have hleft : c.inv ≫ (c.hom ≫ (m ≫ c.inv)) = m ≫ c.inv :=
+        (Category.assoc c.inv c.hom (m ≫ c.inv)).symm.trans
+          ((congrArg (fun a : K.X 0 ⟶ K.X 0 => a ≫ (m ≫ c.inv)) hc).trans
+            (Category.id_comp (m ≫ c.inv)))
+      have hright : (m ≫ c.inv) ≫ c.hom = m :=
+        (Category.assoc m c.inv c.hom).trans
+          ((congrArg (fun a : K.X 0 ⟶ K.X 0 => m ≫ a) hc).trans
+            (Category.comp_id m))
+      have hf' : extendedTriple.f degree = c.hom ≫ m ≫ c.inv := hf
+      exact (congrArg
+          (fun a : (K.extend embedding).X degree ⟶ (K.extend embedding).X degree =>
+            c.inv ≫ a ≫ c.hom) hf').trans
+        ((congrArg (fun a : K.X 0 ⟶ (K.extend embedding).X degree => a ≫ c.hom)
+          hleft).trans hright)
     exact hterm.trans (ChainComplex.single₀_map_f_zero triple)
   refine ⟨?_, ?_, comparison.hom.naturality φ⟩
   · rw [hcoordinate]
