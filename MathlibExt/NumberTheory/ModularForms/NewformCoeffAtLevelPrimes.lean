@@ -42,7 +42,7 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
   Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: for a new
   eigenform of level `Nℓ` with `ℓ ∤ N`, `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
-  `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}` (statement, citing Atkin–Lehner).
+  `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
 -/
 
 @[expose] public section
@@ -102,10 +102,9 @@ theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
 
 -- `W_p` is an involution on `S₂(Γ₀(N))`, as `!![p a, b; N, p]² = p · alSqSL W` with
 -- `alSqSL W ∈ Γ₀(N)` (`AtkinLehnerSquare`).
-private lemma alSlash_alSlash {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum N p)
+private lemma alSlash_alSlash {p : ℕ} (W : AtkinLehnerDatum N p)
     (g : CuspForm (Gamma0 N) 2) : alSlash W 2 (alSlash W 2 ⇑g) = ⇑g := by
-  have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
-  rw [alSlash_def, alSlash_def, ← SlashAction.slash_mul, alGL_mul_alGL hp0 W,
+  rw [alSlash_def, alSlash_def, ← SlashAction.slash_mul, alGL_mul_alGL W,
     SlashAction.slash_mul, slash_scalar_natCast,
     SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ (alSqSL_mem W)),
     sub_self, zpow_zero, one_smul]
@@ -117,7 +116,7 @@ private lemma qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum (hf : IsGamma0Newf
   have hdet : 0 < (GeneralLinearGroup.det W.alGL : ℝ) := by
     rw [AtkinLehnerDatum.val_det_alGL]
     exact_mod_cast hp.pos
-  have h2 := alSlash_alSlash hp W f
+  have h2 := alSlash_alSlash W f
   rw [hf.alSlash_eq_neg_smul hp W, alSlash_def, smul_slash, ← alSlash_def,
     hf.alSlash_eq_neg_smul hp W] at h2
   simp only [UpperHalfPlane.σ, hdet, ↓reduceIte, ContinuousAlgEquiv.refl_apply, smul_smul] at h2

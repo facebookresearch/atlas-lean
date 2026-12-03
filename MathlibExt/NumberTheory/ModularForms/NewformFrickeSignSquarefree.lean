@@ -32,9 +32,8 @@ theory of weight-two newforms in one conjunction.
 
 * E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
   arXiv:1503.02767v1, §5.1, p. 19: for squarefree `N`, the operator `W_p` given by a matrix
-  `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1 (citing its
-  reference [1, Theorem 3]), on a primitive form `W_p f = λ(p) f` with `λ(p) = ±1` and
-  `U_p f = -λ(p) p^{k-1} f`, in weight `2k`.
+  `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1, on a primitive form
+  `W_p f = λ(p) f` with `λ(p) = ±1` and `U_p f = -λ(p) p^{k-1} f`, in weight `2k`.
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
   Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: the statement
   `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
@@ -114,6 +113,7 @@ private lemma fricke_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squa
 /-- **The Fricke sign of a newform of squarefree level.** Let $f=\sum a_nq^n$ be a normalized
 newform of weight $2$ and squarefree level $N$, and let $\varepsilon\in\{-1,1\}$ be the sign with
 $W_Nf=-\varepsilon f$, where $(W_Nf)(\tau)=N^{-1}\tau^{-2}f(-1/(N\tau))$. Then
+
 $$\varepsilon=-\prod_{p\mid N}(-a_p).$$
 
 Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $W_N$ is the Fricke
@@ -136,7 +136,8 @@ that is an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1
    normalized eigenform of weight $2$ on $\Gamma_0(N)$;
 2. $f$ is an eigenform of the Fricke involution: there is $\varepsilon \in \{-1, 1\}$ with
    $f(-1/(N\tau)) = -\varepsilon N \tau^2 f(\tau)$;
-3. $a_p = 0$ if $p^2 \mid N$, and $a_p \in \{1, -1\}$ if $p \mid N$ and $p^2 \nmid N$;
+3. for primes $p$: $a_p = 0$ if $p^2 \mid N$, and $a_p \in \{1, -1\}$ if $p \mid N$ and
+   $p^2 \nmid N$;
 4. if $N$ is squarefree, then $\varepsilon = -\prod_{p \mid N} (-a_p)$.
 
 Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $N \ge 1$ is `[NeZero N]`,
