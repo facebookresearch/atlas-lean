@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Sort/Bucket/ExpectedCost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "09c18bda590ed96613ec5cd5afea99fd97734586e9c9690d92e4c99671e41954", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e44093f42cf9523be500a0c75bf59e9c4cb6522e071d5d2c181223585035bf8d"}
+  ]
+}
