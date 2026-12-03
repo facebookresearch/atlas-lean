@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Geometry.SegmentSweepAdjacency
-public import Mathlib.Data.Nat.Log
 
 /-!
 # Bentley–Ottmann sweep for reporting segment intersections
@@ -19,9 +18,18 @@ Bentley–Ottmann. When a pair stops being adjacent, its pending crossing is can
 adjacent pairs are tested. The crossing itself is emitted to a caller-supplied accumulator, not
 retained in the sweep state. The list-based interpreter does not provide logarithmic operations.
 
-Source: David M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 4, pp. 25–29,
-including the event-processing algorithm and Fig. 24:
-<https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf>.
+References:
+
+- J. L. Bentley and T. A. Ottmann, *Algorithms for Reporting and Counting Geometric
+  Intersections*, IEEE Trans. Comput. C-28(9), 1979, pp. 643–647:
+  <https://doi.org/10.1109/TC.1979.1675432>.
+- K. Q. Brown, *Comments on "Algorithms for Reporting and Counting Geometric Intersections"*,
+  IEEE Trans. Comput. C-30(2), 1981, pp. 147–148, for the linear-queue-space modification:
+  <https://doi.org/10.1109/TC.1981.6312179>. Pach and Sharir, §1, distinguish Brown's modification
+  from discarding crossings as soon as adjacency ends: <https://doi.org/10.1137/0220029>.
+- David M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 4, pp. 25–29 and
+  Fig. 24, for the event-processing presentation used here:
+  <https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf>.
 -/
 
 @[expose] public section
@@ -91,11 +99,13 @@ structure GeneralPosition {m : ℕ} (X : Fin m → (ℝ × ℝ) × (ℝ × ℝ))
     segment ℝ (X i).1 (X i).2 ∩ segment ℝ (X j).1 (X j).2 ∩ segment ℝ (X k).1 (X k).2 = ∅
   distinctEventX : Set.InjOn Prod.fst (segmentSweepEvents X)
 
-/-- Slope of the line through the normalized endpoints of a nonvertical segment. -/
+/-- Slope of the line through the normalized endpoints of a nonvertical segment. For a
+vertical segment, the denominator is zero and Lean's division convention returns zero. -/
 def slope (i : Fin n) : K :=
   ((right S i).2 - (left S i).2) / ((right S i).1 - (left S i).1)
 
-/-- The height of the supporting line of segment `i` at `x`. -/
+/-- The height of the supporting line of nonvertical segment `i` at `x`. For a vertical segment,
+Lean's division by zero makes the formula return the ordinate of `left S i`. -/
 def height (i : Fin n) (x : K) : K := lineY (left S i) (right S i) x
 
 /-- Compute the proper crossing of two nonvertical segments, if any. Equal slopes have no
@@ -466,25 +476,6 @@ theorem Execution.edits_le {s : State K n} {events : List (Event K n)} {edits : 
     obtain ⟨hr, ha⟩ := statusPatch_edit_bound S update
     simp only [List.length_cons]
     omega
-
-/-- The abstract charge for a run with `steps` extracted events and `edits` local adjacency
-changes. Allow `2 * n` endpoint insertions, six operations per event (one extraction and up to
-five status operations), and two operations per local edit (a queue operation and a crossing
-calculation or key lookup). Each is charged `1 + ⌈log₂ (n + 1)⌉`. This is the unit-cost arithmetic
-and logarithmic data-structure model, not the cost of scanning the reference lists. -/
-def abstractWork (n steps edits : ℕ) : ℕ :=
-  (2 * n + 6 * steps + 2 * edits) * (1 + Nat.clog 2 (n + 1))
-
-omit [IsStrictOrderedRing K] in
-/-- For an execution of `m ≥ 2 * n` events, the abstract charge `abstractWork n m edits` is at
-most `15 * m * (1 + ⌈log₂ (n + 1)⌉)`, where `edits` counts its broken and new adjacencies. -/
-theorem Execution.abstractWork_le {s : State K n} {events : List (Event K n)} {edits : ℕ}
-    (h : Execution S s events edits) (hend : 2 * n ≤ events.length) :
-    abstractWork n events.length edits ≤ 15 * events.length * (1 + Nat.clog 2 (n + 1)) := by
-  have he := h.edits_le
-  unfold abstractWork
-  apply Nat.mul_le_mul_right
-  omega
 
 /-- A state is reachable if it is the initial state or follows a reachable state by a successful
 reference step. This includes the initial state and the empty queue at termination. -/
