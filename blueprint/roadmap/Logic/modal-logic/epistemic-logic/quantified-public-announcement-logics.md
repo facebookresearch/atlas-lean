@@ -23,18 +23,14 @@ $$
 
 where $M^\psi$ is the restriction of $M$ to the worlds satisfying $\psi$ and $\langle\chi\rangle\varphi$ abbreviates $\neg[\chi]\neg\varphi$, that is, $\chi \wedge [\chi]\varphi$. The coalition clause is that of Galimullin and Kuijer (Definition 2.3); the source read prints it with $[\psi \wedge \psi']\varphi$, which agrees with it for $G = A$, the only case its proof uses, but for $G \ne A$ would make $[\langle G\rangle]\varphi$ valid, since some $\psi' \in \mathrm{EL}^{A \setminus G}$ is false everywhere. The announcements quantified over are epistemic formulas, without announcement operators. A formula is *satisfiable* if it is true at some world of some model.
 
-## Depends on
-
-- [Epistemic models](model.md)
-- [Epistemic formulas](formula.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Public announcement logic, with $[\psi]$ alone, is no more expressive than EL and so decidable. The quantifiers make the logics more expressive: in APAL, $\Box\varphi$ ranges over all epistemic formulas, which lets a formula force structure up to $n$-bisimilarity for every $n$; in GAL the announcing agents can only remove worlds they can distinguish from the actual one; in CAL there is an alternation between the coalition's announcement and the response of the others, in the style of game logics and ATL.
+
+Statement prerequisites:
+
+- [Epistemic models](model.md)
+- [Epistemic formulas](formula.md)
 
 ## Sources
 
