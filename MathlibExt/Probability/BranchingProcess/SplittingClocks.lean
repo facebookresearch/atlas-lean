@@ -29,13 +29,19 @@ namespace MathlibExt.Probability.ReducedSplitting
 
 /-- An optional list of consecutive-tip depths in left-to-right order. `none` denotes extinction;
 `some xs` encodes `xs.length + 1` tips, so `some []` is the surviving singleton. The type
-itself imposes no height bound on the list entries. -/
+itself imposes no height bound on the list entries.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–4, plane order and Figure 1 (depth encoding). -/
 abbrev DepthTree := Option (List ℝ)
 
 /-- Join the mother's left subtree to the daughter's right subtree at depth `h`. Two surviving
 lists `l,r` give `some (l ++ [h] ++ r)`; a missing subtree is omitted, and two missing
 subtrees give `none`. This is the same ordered-list operation as `joinGenealogies` in
-`WantedExt.Biology.CriticalBirthDeathSampleWanted`, not an identification of their tree laws. -/
+`WantedExt.Biology.CriticalBirthDeathSampleWanted`, not an identification of their tree laws.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–4, plane order and Figure 1 (depth encoding). -/
 def graft (h : ℝ) : DepthTree → DepthTree → DepthTree
   | none, r => r
   | l, none => l
@@ -59,7 +65,11 @@ abbrev Clocks := (ℕ × Bool) → ℝ
 /-- The product probability law of i.i.d. rate-one exponential budgets indexed by
 `(v,flag) ∈ ℕ × Bool`: `false` selects the birth budget, `true` the death budget. Each
 coordinate has tail `P(E>e) = exp(−e)` for `e ≥ 0`. Rates of splitting and death enter
-through the integrated hazards, not through the distribution of these budgets. -/
+through the integrated hazards, not through the distribution of these budgets.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, p. 2, properties (⋆), and p. 5, equation (2) (hazard model;
+exponential-budget realization here). -/
 noncomputable def clockLaw : Measure Clocks :=
   Measure.infinitePi (fun _ : ℕ × Bool => expMeasure 1)
 
@@ -76,7 +86,11 @@ clock for `μ(y,y−b)` and budget `u(v,true)`, both started at `s`.
 If `T ≤ min(t,z)`, return `some []`: even a ring exactly at `T` leaves a tip. Otherwise,
 if `t < z`, explore with fuel `d` from time `t` on the left at `2v+1` (mother, birth time
 `b`) and on the right at `2v+2` (daughter, birth time `t`). Graft their surviving lists
-at depth `T−t`. In every other case return `none`, including a pre-horizon tie. -/
+at depth `T−t`. In every other case return `none`, including a pre-horizon tie.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–4, properties (⋆) and Figure 1 (model and orientation, not the fuel
+convention). -/
 noncomputable def explore (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ) (u : Clocks) :
     ℕ → ℕ → ℝ → ℝ → DepthTree
   | 0, _, _, _ => none
@@ -91,7 +105,11 @@ noncomputable def explore (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : 
 
 /-- Starting with one root at address `0` and birth and current times both zero, take the
 eventual value of `explore birth μ T u d 0 0 0` as the fuel `d` increases. If no value
-is eventually constant, return `none`. This definition does not assume stabilization. -/
+is eventually constant, return `none`. This definition does not assume stabilization.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–4, properties (⋆) and Figure 1 (model and orientation, not the fuel
+convention). -/
 noncomputable def reducedTree (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ) (u : Clocks) : DepthTree := by
   classical
   exact if h : ∃ g, ∃ D, ∀ d ≥ D, explore birth μ T u d 0 0 0 = g then h.choose else none
@@ -160,7 +178,11 @@ private theorem clockBudget_ae_pos (p : ℕ × Bool) : ∀ᵐ u ∂clockLaw, 0 <
 /-- For one root, birth rate zero, death rate one, and `T > 0`, the `clockLaw` probability
 that `reducedTree` is not `none` equals `exp(−T)`. Almost surely the birth clock never rings
 and survival agrees with the root mortality budget exceeding `T`. A mortality ring at `T`
-counts as survival in the recursion but has zero probability. -/
+counts as survival in the recursion but has zero probability.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, p. 2, properties (⋆), and p. 5, equation (2) (hazard model;
+exponential-budget realization here). -/
 theorem survival_zero_birth_unit_death {T : ℝ} (hT : 0 < T) :
     clockLaw.real {u | reducedTree (fun _ => 0) (fun _ _ => 1) T u ≠ none} = Real.exp (-T) := by
   have := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
@@ -200,11 +222,17 @@ theorem survival_zero_birth_unit_death {T : ℝ} (hT : 0 < T) :
   simp [hT.le]
 
 /-- The cylinder on the tree side: exactly `k` adjacent depths falling into their respective
-sets in the order mother-left, daughter-right. Extinction belongs to no such cylinder. -/
+sets in the order mother-left, daughter-right. Extinction belongs to no such cylinder.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–4, plane order and Figure 1 (depth encoding). -/
 def treeRectangle (k : ℕ) (B : ℕ → Set ℝ) : Set DepthTree :=
   {g | ∃ x : Fin k → ℝ, g = some (List.ofFn x) ∧ ∀ i, x i ∈ B i.val}
 
-/-- The tree-side cylinder over all depths is exactly the `k + 1`-tip event. -/
+/-- The tree-side cylinder over all depths is exactly the `k + 1`-tip event.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–4, plane order and Figure 1 (depth encoding). -/
 theorem mem_treeRectangle_univ (g : DepthTree) (k : ℕ) :
     g ∈ treeRectangle k (fun _ => univ) ↔ ∃ xs, g = some xs ∧ xs.length = k := by
   constructor

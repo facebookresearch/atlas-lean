@@ -123,6 +123,65 @@ example : homogeneousScale 1 2 1 = 2 - exp (-1) := by
 
 example (d t : ℝ) : homogeneousScale 0 d t = 1 := by simp [homogeneousScale]
 
+-- At a positive horizon the method on the classical solution returns its initial slope.
+example : HasDerivWithinAt (homogeneousScale 2 1) 2 (Icc 0 3) 0 :=
+  (homogeneousScale_solves 2 1 3).hasDerivWithinAt_zero (by norm_num)
+
+-- Test the integrated predicate itself, including both ends of the observation interval.
+example : SolvesIntegratedTail (fun _ => 1) (fun _ _ => 1) 1 (fun t => 1 + t) := by
+  simpa [show homogeneousScale 1 1 = (fun t => 1 + t) by
+    funext t; simp [homogeneousScale_critical]] using homogeneousScale_solvesIntegratedTail 1 1 1
+
+example : SolvesIntegratedTail (fun _ => 2) (fun _ _ => 1) 3
+    (fun t => 1 + 2 * (exp t - 1)) := by
+  simpa [show homogeneousScale 2 1 = (fun t => 1 + 2 * (exp t - 1)) by
+    funext t; rw [homogeneousScale_of_ne (by norm_num)]; norm_num] using
+    homogeneousScale_solvesIntegratedTail 2 1 3
+
+example : SolvesIntegratedTail (fun _ => 1) (fun _ _ => 2) 0 (homogeneousScale 1 2) :=
+  homogeneousScale_solvesIntegratedTail 1 2 0
+
+-- Swapping the birth and death times in the history kernel changes the critical solution:
+-- at b=d=T=1 the reversed integrand is (1+s) exp(u−s), not (1+s) exp(s−u).
+example : (1 : ℝ) + ∫ u in 0..1, ((1 + u) - ∫ s in 0..u,
+    (1 + s) * deathKernel (fun _ _ => 1) (1 - s) (1 - u)) ≠ homogeneousScale 1 1 1 := by
+  have hinner (u : ℝ) : (∫ s in 0..u,
+      (1 + s) * deathKernel (fun _ _ => 1) (1 - s) (1 - u)) = 2 * exp u - (u + 2) := by
+    have hk (s : ℝ) : deathKernel (fun _ _ => 1) (1 - s) (1 - u) = exp (u - s) := by
+      rw [deathKernel_const, one_mul, mul_one]
+      congr 1
+      ring
+    simp_rw [hk]
+    have hd (s : ℝ) : HasDerivAt (fun y => -(y + 2) * exp (u - y))
+        ((1 + s) * exp (u - s)) s := by
+      convert (((hasDerivAt_id s).add_const 2).neg.mul ((hasDerivAt_id s).const_sub u).exp)
+        using 1
+      · funext y
+        simp [id, Pi.mul_apply, Pi.neg_apply, add_comm]
+      · simp [id]
+        ring
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s)]
+    · simp
+      ring
+    · apply Continuous.intervalIntegrable
+      fun_prop
+  simp_rw [hinner]
+  have hd (u : ℝ) : HasDerivAt (fun y : ℝ => 3*y + y^2 - 2*exp y)
+      ((1 + u) - (2 * exp u - (u + 2))) u := by
+    convert ((((hasDerivAt_id u).const_mul 3).add ((hasDerivAt_id u).pow 2)).sub
+      ((Real.hasDerivAt_exp u).const_mul 2)) using 1
+    · funext y
+      simp [id, Pi.add_apply, Pi.sub_apply, Pi.pow_apply, mul_comm]
+    · simp [id]
+      ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)]
+  · have he := Real.sum_le_exp_of_nonneg (x := 1) (by norm_num) 4
+    norm_num [Finset.sum_range_succ, Nat.factorial] at he
+    norm_num [homogeneousScale_critical]
+    linarith
+  · apply Continuous.intervalIntegrable
+    fun_prop
+
 /-- The unrestricted cylinder for three tips excludes a two-tip tree, independent of depths. -/
 theorem two_tips_not_three : (some [1] : DepthTree) ∉ treeRectangle 2 (fun _ => univ) := by
   rw [mem_treeRectangle_univ]

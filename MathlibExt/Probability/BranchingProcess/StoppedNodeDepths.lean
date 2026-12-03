@@ -32,7 +32,11 @@ namespace MathlibExt.Probability.ReducedSplitting
 /-- For coordinate sets `Bᵢ`, the cylinder consists of sequences `h` with
 `hᵢ ∈ Bᵢ ∩ (−∞,T]` for `0 ≤ i < k` and `hₖ > T`. Later coordinates do not matter. The
 first `k` coordinates are retained in plane order, not sorted; the last is only a stop mark.
-Thus `k = 0` represents one tip, not extinction. -/
+Thus `k = 0` represents one tip, not extinction.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 4–5, coalescent point processes (stopping rule, inverse tail and
+tip-count law). -/
 def stoppedCylinder (T : ℝ) (k : ℕ) (B : ℕ → Set ℝ) : Set (ℕ → ℝ) :=
   (Finset.range (k + 1) : Set ℕ).pi fun i => if i = k then Ioi T else B i ∩ Iic T
 
@@ -41,7 +45,11 @@ of exactly `k` retained depths in those sets, in plane order, is
 `(∏_{i<k} ν(Bᵢ ∩ (−∞,T])) · ν((T,∞))`. Equality with `T` is retained; stopping requires
 a strict exceedance. For `k = 0` only the tail factor remains. For comparison,
 `MathlibExt.Probability.GaltonWatson.cppTreeProb` assigns a point mass to an integer-depth
-list with an explicit root entry; it is not this real-valued cylinder probability. -/
+list with an explicit root entry; it is not this real-valued cylinder probability.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 4–5, coalescent point processes (stopping rule, inverse tail and
+tip-count law). -/
 theorem measure_stoppedCylinder (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ) (k : ℕ)
     (B : ℕ → Set ℝ) (hB : ∀ i, MeasurableSet (B i)) :
     Measure.infinitePi (fun _ : ℕ => ν) (stoppedCylinder T k B) =
@@ -60,7 +68,11 @@ theorem measure_stoppedCylinder (ν : Measure ℝ) [IsProbabilityMeasure ν] (T 
 
 /-- For i.i.d. depths with probability law `ν`, let `a = ν((−∞,T])`. The event of `k`
 retained coordinates before the first depth strictly above `T` has probability `(1−a)a^k`: it
-represents `k+1` tips. The formula allows an atom at the cutoff, which contributes to `a`. -/
+represents `k+1` tips. The formula allows an atom at the cutoff, which contributes to `a`.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 4–5, coalescent point processes (stopping rule, inverse tail and
+tip-count law). -/
 theorem tipCount_mass (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ) (k : ℕ) :
     (Measure.infinitePi (fun _ : ℕ => ν)).real (stoppedCylinder T k (fun _ => univ)) =
       (1 - ν.real (Iic T)) * ν.real (Iic T) ^ k := by
@@ -71,7 +83,11 @@ theorem tipCount_mass (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ) (k 
 
 /-- If the common probability law `ν` gives `{T}` mass zero, let `a = ν((−∞,T)) = P(H<T)`.
 The probability of `k+1` tips is `(1−a)a^k` for each natural `k`. The atom hypothesis is
-needed to use the strict continuation probability rather than `P(H≤T)`. -/
+needed to use the strict continuation probability rather than `P(H≤T)`.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 4–5, coalescent point processes (stopping rule, inverse tail and
+tip-count law). -/
 theorem tipCount_mass_of_no_atom (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ)
     (h : ν {T} = 0) (k : ℕ) :
     (Measure.infinitePi (fun _ : ℕ => ν)).real (stoppedCylinder T k (fun _ => univ)) =
@@ -82,7 +98,11 @@ theorem tipCount_mass_of_no_atom (ν : Measure ℝ) [IsProbabilityMeasure ν] (T
 
 /-- For i.i.d. depths with probability law `ν`, put `q = ν((T,∞))`. If `q > 0`, the masses
 of the finite tip-count strata sum to one: `∑_{k≥0} q(1−q)^k = 1`, where `k` counts the
-retained depths and `k+1` the tips. This includes immediate stopping with probability one. -/
+retained depths and `k+1` the tips. This includes immediate stopping with probability one.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 4–5, coalescent point processes (stopping rule, inverse tail and
+tip-count law). -/
 theorem hasSum_tipCount (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ)
     (hp : 0 < ν.real (Ioi T)) :
     HasSum (fun k => (Measure.infinitePi (fun _ : ℕ => ν)).real
@@ -96,7 +116,11 @@ theorem hasSum_tipCount (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ)
       (1 - ν.real (Iic T))
 
 /-- The reciprocal strict tail `F(t) = 1 / ν.real((t,∞))`. For a probability measure and
-positive tail this is `1/P(H>t)`; Lean's total inverse returns zero at a zero denominator. -/
+positive tail this is `1/P(H>t)`; Lean's total inverse returns zero at a zero denominator.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 4–5, coalescent point processes (stopping rule, inverse tail and
+tip-count law). -/
 noncomputable def inverseTail (ν : Measure ℝ) (t : ℝ) : ℝ := (ν.real (Ioi t))⁻¹
 
 /-- The function `x ↦ q · ∏_{i<k} f(xᵢ)` on real tuples of length `k`, in plane order;
@@ -108,7 +132,11 @@ For the stopped-law interpretation, let `ν` be the common probability law of i.
 in particular, an atom at `T` is retained but cannot be represented by this density.
 For measurable sets `Bᵢ`, the integral over `∏_{i<k} (Bᵢ ∩ (0,T))` is the joint probability
 `q · ∏_{i<k} ν.real(Bᵢ ∩ (−∞,T])` of those `k` depths followed by a strict exceedance.
-No positive count mass is needed for this joint rectangle identity. -/
+No positive count mass is needed for this joint rectangle identity.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, p. 5, equation (1) (oriented likelihood); rectangle and normalization
+identities here. -/
 noncomputable def planeLikelihood (q : ℝ) (f : ℝ → ℝ) {k : ℕ} (x : Fin k → ℝ) : ℝ :=
   q * ∏ i, f (x i)
 
@@ -117,7 +145,11 @@ noncomputable def planeLikelihood (q : ℝ) (f : ℝ → ℝ) {k : ℕ} (x : Fin
 coordinate sets `Bᵢ`, integrating `q · ∏_{i<k} f(xᵢ)` against the product of Lebesgue
 measures restricted to `Bᵢ ∩ (0,T)` gives the stopped cylinder's probability: the first
 `k` depths lie in their indicated sets at or below `T` and the next depth exceeds `T`.
-This is the joint stratum mass, not a probability conditioned on `k+1` tips. -/
+This is the joint stratum mass, not a probability conditioned on `k+1` tips.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, p. 5, equation (1) (oriented likelihood); rectangle and normalization
+identities here. -/
 theorem integral_planeLikelihood (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ) (f : ℝ → ℝ)
     (hf : ∀ A, MeasurableSet A → (∫ x in A ∩ Ioo 0 T, f x) = ν.real (A ∩ Iic T))
     (k : ℕ) (B : ℕ → Set ℝ) (hB : ∀ i, MeasurableSet (B i)) :
@@ -140,7 +172,11 @@ of the entire retained measure: `∫_{A ∩ (0,T)} f(x) dx = ν.real(A ∩ (−�
 measurable `A`. If `q · a^k > 0`, conditioning on exactly `k` retained depths divides their
 joint rectangle mass by `q · a^k`. The conditional density on `(0,T)^k` is then the product
 on the right, including the empty product `1` for `k = 0`. There is no conditional-density
-claim for a zero-mass count or for a retained atom missed by `f`. -/
+claim for a zero-mass count or for a retained atom missed by `f`.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, p. 5, equation (1) (oriented likelihood); rectangle and normalization
+identities here. -/
 theorem planeLikelihood_div_tipCount {q : ℝ} (a : ℝ) (hq : q ≠ 0) (f : ℝ → ℝ)
     {k : ℕ} (x : Fin k → ℝ) :
     planeLikelihood q f x / (q * a ^ k) = ∏ i, (f (x i) / a) := by
