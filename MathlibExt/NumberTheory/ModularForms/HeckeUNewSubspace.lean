@@ -21,7 +21,7 @@ For `N ≥ 1`, a prime `p ∣ N` and cusp forms `f, g` of weight `2` on `Γ₀(N
 * `CuspForm.heckeULin_mem_newSubmoduleGamma0`: `U_p` maps the new subspace to itself, since
   `W_N U_p W_N` maps the old subspace to itself;
 * `CuspForm.heckeULin_fricke_mem_newSubmoduleGamma0`: the new subspace is stable under the `U_p`,
-  `p ∣ N`, and under `W_N`, and `W_N` commutes with the `T_ℓ`, `ℓ ∤ N`.
+  `p ∣ N`, and under `W_N`, and `W_N` commutes with the `T_ℓ`, for primes `ℓ ∤ N`.
 
 Both sides of the adjoint formula are computed on the fundamental set of `H = ±Γ(p²N)`. On the
 left, each `!![1, j; 0, p]` moves across the pairing as `diag(p, 1)`
@@ -50,8 +50,7 @@ variable {N p : ℕ}
 
 private lemma det_mapGL_pos (γ : SL(2, ℤ)) :
     (0 : ℝ) < (GeneralLinearGroup.det (SpecialLinearGroup.mapGL ℝ γ) : ℝ) := by
-  rw [GeneralLinearGroup.val_det_apply, SpecialLinearGroup.mapGL_coe_matrix,
-    (SpecialLinearGroup.map (algebraMap ℤ ℝ) γ).2]
+  rw [SpecialLinearGroup.det_mapGL, Units.val_one]
   exact one_pos
 
 /-! ### The adjoint of `U_p` -/
@@ -129,9 +128,8 @@ private lemma petersson_slash_heckeDiagMatrix_smul [NeZero N] (hp0 : p ≠ 0)
     · exact key δ h
     · simpa using key _ h
   obtain ⟨δ', hδ', e⟩ := exists_heckeDiagMatrix_mul_eq hp0 hdvd
-  have hδ0 : δ ∈ Gamma0 N := Gamma0_mem.2 (by
-    rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-    exact (Dvd.dvd.mul_right (Int.natCast_dvd_natCast.2 (dvd_mul_left N p)) _).trans hdvd)
+  have hδ0 : δ ∈ Gamma0 N :=
+    adjoinNegOne_Gamma_le_Gamma0 ((dvd_mul_left N p).trans (dvd_mul_left _ p)) hδ
   have hg' : (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ δ =
       ⇑g ∣[(2 : ℤ)] heckeDiagMatrix p := by
     rw [← SlashAction.slash_mul, e, SlashAction.slash_mul,
@@ -211,16 +209,8 @@ theorem petersson_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
       petersson f (fricke N 2 (heckeULin 2 hpN (fricke N 2 g))) := by
   have : NeZero (p * (p * N)) := ⟨mul_ne_zero hp.ne_zero (mul_ne_zero hp.ne_zero (NeZero.ne N))⟩
   set H := (Gamma (p * (p * N))).adjoinNegOne
-  have hle : H ≤ Gamma0 N := by
-    rintro γ (h | h)
-    · exact Gamma0_mem.2 (by
-        rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-        exact (Int.natCast_dvd_natCast.2 ((dvd_mul_left N p).mul_left p)).trans
-          ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 (Gamma_mem.1 h).2.2.1))
-    · have h' := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 (Gamma_mem.1 h).2.2.1
-      exact Gamma0_mem.2 (by
-        rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-        simpa using (Int.natCast_dvd_natCast.2 ((dvd_mul_left N p).mul_left p)).trans h')
+  have hle : H ≤ Gamma0 N :=
+    adjoinNegOne_Gamma_le_Gamma0 ((dvd_mul_left N p).trans (dvd_mul_left _ p))
   have hH1 : (-1 : SL(2, ℤ)) ∈ H := Subgroup.neg_one_mem_adjoinNegOne _
   have hG1 : (-1 : SL(2, ℤ)) ∈ Gamma0 N := Gamma0_mem.2 (by simp)
   have hinv : ∀ (F : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)}, γ ∈ Gamma0 N →
@@ -265,7 +255,7 @@ theorem heckeULin_mem_newSubmoduleGamma0 [NeZero N] (hp : p.Prime) (hpN : p ∣ 
 (`CuspForm.newSubmoduleGamma0`) into itself. The Fricke involution `W_N` (`CuspForm.fricke`),
 `(W_N f)(τ) = N⁻¹ τ⁻² f(-1/(Nτ))`, that is `f ∣₂ !![0, -1; N, 0]` with the `det^{k/2}`
 normalization, also maps `S₂(Γ₀(N))^new` into itself, and it commutes with the Hecke operators
-`T_ℓ` (`CuspForm.heckeTLin`), `ℓ ∤ N`. -/
+`T_ℓ` (`CuspForm.heckeTLin`) for every prime `ℓ ∤ N`. -/
 theorem heckeULin_fricke_mem_newSubmoduleGamma0 [NeZero N] :
     (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), ∀ f ∈ newSubmoduleGamma0 N 2,
       heckeULin 2 hpN f ∈ newSubmoduleGamma0 N 2) ∧

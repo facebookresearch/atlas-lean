@@ -69,7 +69,7 @@ theorem setIntegral_petersson_heckeUpperMatrix (hp : p.Prime) [NeZero N] (j : �
     (adjoinNegOne_Gamma_le_Gamma0 (dvd_mul_left N p))
     ((conjGL_inv_adjoinNegOne_Gamma_le rfl hp.ne_zero hU).trans
       (adjoinNegOne_Gamma_le_Gamma0 dvd_rfl))
-    (Subgroup.neg_one_mem_adjoinNegOne _) (Subgroup.neg_one_mem_adjoinNegOne _)
+    (Subgroup.neg_one_mem_adjoinNegOne _)
     (fun _ hγ => (exists_mul_eq_of_mem_adjoinNegOne_Gamma_mul hp.ne_zero hU hγ).imp
       fun _ h => h.2) f g
   rw [show heckeUpperMatrix p j = glZ !![1, (j : ℤ); 0, (p : ℤ)] hUpos.ne' from Units.ext (by
