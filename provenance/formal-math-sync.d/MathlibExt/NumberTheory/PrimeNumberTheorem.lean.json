@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeNumberTheorem.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "13d3c871d6bfd7f20c3065fdec8908b2cee142055f555964134652c054c814ce", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Make the prime number theorem at real cutoffs public for reuse.", "upstream_sha256": "35b46267b39a52a19c492d210aa8ce68d0692bb453b96043419bb598e3d2409d"}
-  ]
-}
