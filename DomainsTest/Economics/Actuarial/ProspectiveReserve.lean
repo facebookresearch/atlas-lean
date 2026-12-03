@@ -53,12 +53,12 @@ reserve `V(0) = ∫₀¹ e^{-s} 2 ds = 2 (1 - e^{-1})`. -/
 example : ∫ x, twoStateFutureLoss (fun _ => 0) (fun _ => 2) (fun _ => 0) (fun _ => 0) 1 0 0 (id x)
     ∂(expMeasure 1)[|{x : ℝ | 0 < id x}] = 2 * (1 - Real.exp (-1)) := by
   have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  have h := (twoStateReserve_eq_integral_cond_twoStateFutureLoss (P := expMeasure 1) (τ := id)
+  have h := (integral_cond_twoStateFutureLoss_eq_twoStateReserve (P := expMeasure 1) (τ := id)
     measurable_id (δ := fun _ => 0) (μ := fun _ => 1) (b := fun _ => 2) (g := fun _ => 0)
     (π := fun _ => 0) (n := 1) 0 continuousOn_const continuousOn_const continuousOn_const
     continuousOn_const continuousOn_const (prospectiveReserveTest_hazard 1)).1 0
     ⟨le_rfl, zero_le_one⟩
-  rw [h.2]
+  rw [h.2.2]
   simp only [twoStateReserve, Pi.sub_apply, sub_self, sub_zero, zero_add,
     intervalIntegral.integral_const, smul_eq_mul, mul_one, mul_zero, add_zero, one_mul]
   have hd (s : ℝ) : HasDerivAt (fun s => -(Real.exp (-s) * 2)) (Real.exp (-s) * 2) s := by
@@ -105,7 +105,7 @@ example (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     ∫ x, twoStateFutureLoss (fun _ => 0) (fun _ => 1) (fun _ => 0) (fun _ => 0) 1 1 t (id x)
       ∂(expMeasure 1)[|{x : ℝ | t < id x}] = 1 := by
   have := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  have h := (twoStateReserve_eq_integral_cond_twoStateFutureLoss (P := expMeasure 1) (τ := id)
+  have h := (integral_cond_twoStateFutureLoss_eq_twoStateReserve (P := expMeasure 1) (τ := id)
     measurable_id (δ := fun _ => 0) (μ := fun _ => 1) (b := fun _ => 1) (g := fun _ => 0)
     (π := fun _ => 0) (n := 1) 1 continuousOn_const continuousOn_const continuousOn_const
     continuousOn_const continuousOn_const (prospectiveReserveTest_hazard 1)).2.2.2.2
