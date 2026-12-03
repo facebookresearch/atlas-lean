@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import MathlibExt.Algebra.Polynomial.FactorialEvalBound
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -27,12 +28,16 @@ polynomial on every finite subset. Such a function vanishes everywhere if it has
 many zeros. If its absolute value is bounded by $C|x|^d$ at infinitely many inputs, for a real
 constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. So does a
 function in $\mathrm{LIP}(\mathbb{Z})$ with $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but
-finitely many $x \in \mathbb{Z}$.
+finitely many $x \in \mathbb{Z}$. For any `τ : ℕ → ℝ` tending to infinity,
+there is a non-polynomial locally integer polynomial function on `ℤ` with
+$|f(x)| < |x|^{\tau(|x|)}$ on an infinite set. Here we use the positive endpoints of the
+successive intervals in the construction as the points with small values.
 
 ## References
 
 * Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6), 5 and 7 (p. 8).
+  pp. 1–16, Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6),
+  5, 6 (p. 7), and 7 (p. 8).
   https://math.colgate.edu/~integers/z41/z41.pdf
 * `MathlibExt.Algebra.Polynomial.LowDegreeInterpolant`, `mem_lifts_of_degree_lt_of_eval_eq`:
   the same monic-remainder argument preserves evaluation at the interpolation nodes.
@@ -504,5 +509,164 @@ public theorem mem_range_polynomialToLIP_of_factorial_bound
   rw [hmem]
   have hx : (x : ℤ).natAbs ≤ n := le_max_right _ _
   omega
+
+/-- **Stability of sums of nodal polynomials.** For an increasing family `s` of finite node sets
+and a map `v` into a commutative ring, once a node `x` belongs to `s m`, the sum of the first `m`
+nodal polynomials at `v x` has the same value as the sum of the first `n` for every `n ≥ m`. -/
+public theorem eval_sum_range_nodal_eq_of_mem {ι R : Type*} [CommRing R]
+    {s : ℕ → Finset ι} (hs : Monotone s) (v : ι → R)
+    {m n : ℕ} (hmn : m ≤ n) {x : ι} (hx : x ∈ s m) :
+    (∑ i ∈ Finset.range n, Lagrange.nodal (s i) v).eval (v x) =
+      (∑ i ∈ Finset.range m, Lagrange.nodal (s i) v).eval (v x) := by
+  simp only [eval_finsetSum]
+  symm
+  refine Finset.sum_subset (Finset.range_mono hmn) fun i _ hi => ?_
+  exact Lagrange.eval_nodal_at_node (hs (Nat.le_of_not_lt (hi ∘ Finset.mem_range.mpr)) hx)
+
+open Filter in
+private theorem exists_growth_radii (τ : ℕ → ℝ) (hτ : Tendsto τ atTop atTop) :
+    ∃ r : ℕ → ℕ, StrictMono r ∧ 2 ≤ r 0 ∧ ∀ n, 4 * (r n : ℝ) + 4 < τ (r (n + 1)) := by
+  have h (a : ℕ) : ∃ N, ∀ b ≥ N, 4 * (a : ℝ) + 4 < τ b :=
+    eventually_atTop.mp (hτ.eventually (eventually_gt_atTop _))
+  choose N hN using h
+  let r (n : ℕ) : ℕ := Nat.rec 2 (fun _ a => max (a + 1) (N a)) n
+  refine ⟨r, strictMono_nat_of_lt_succ ?_, le_rfl, fun n => hN (r n) _ (le_max_right _ _)⟩
+  intro n
+  exact (Nat.lt_succ_self _).trans_le (le_max_left _ _)
+
+open Filter in
+/-- **Non-polynomial LIP functions on the integers that are small on an infinite set.** Let
+$\tau : \mathbb{N} \to \mathbb{R}$ with $\tau(n) \to +\infty$ as $n \to \infty$. Write
+$\mathrm{LIP}(\mathbb{Z})$ for the ring of locally integer polynomial functions on $\mathbb{Z}$:
+the functions $\mathbb{Z} \to \mathbb{Z}$ whose restriction to every finite subset of $\mathbb{Z}$
+agrees with a polynomial with integer coefficients. Then there is $f \in \mathrm{LIP}(\mathbb{Z})$
+that is not of the form $x \mapsto p(x)$ for any $p \in \mathbb{Z}[x]$, together with an infinite
+set $X \subseteq \mathbb{Z}$ such that $|f(x)| < |x|^{\tau(|x|)}$ for every $x \in X$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Theorem 6 (`integers-2025-A41-thm-6`). -/
+public theorem exists_lip_univ_not_polynomial_lt_rpow (τ : ℕ → ℝ)
+    (hτ : Tendsto τ atTop atTop) :
+    ∃ f : lipSubring (Set.univ : Set ℤ), f ∉ (polynomialToLIP Set.univ).range ∧
+      ∃ X : Set ℤ, X.Infinite ∧ ∀ x ∈ X,
+        |(((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ) : ℝ)| <
+          |(x : ℝ)| ^ τ x.natAbs := by
+  classical
+  obtain ⟨r, hr, hr0, hτr⟩ := exists_growth_radii τ hτ
+  have hindex (n : ℕ) : n + 2 ≤ r n := by
+    induction n with
+    | zero => exact hr0
+    | succ n ih =>
+      have hs : r n < r (n + 1) := hr (Nat.lt_succ_self n)
+      omega
+  let nodes (n : ℕ) := Finset.Icc (-(r n : ℤ)) (r n : ℤ)
+  have hmem (n : ℕ) (x : ℤ) : x ∈ nodes n ↔ x.natAbs ≤ r n := by
+    change x ∈ Finset.Icc (-(r n : ℤ)) (r n : ℤ) ↔ _
+    rw [Finset.mem_Icc]
+    omega
+  have hmono : Monotone nodes := fun i j hij x hx =>
+    (hmem j x).mpr ((hmem i x).mp hx |>.trans (hr.monotone hij))
+  have hcard (n : ℕ) : (nodes n).card = 2 * r n + 1 := by
+    change (Finset.Icc (-(r n : ℤ)) (r n : ℤ)).card = _
+    rw [Int.card_Icc]
+    omega
+  let q (n : ℕ) : ℤ[X] := Lagrange.nodal (nodes n) id
+  let pSum (n : ℕ) : ℤ[X] := ∑ i ∈ Finset.range n, q i
+  let g (x : ℤ) : ℤ := (pSum x.natAbs).eval x
+  -- The truncation at `x.natAbs` and any other sufficient truncation agree.
+  have hcut (n : ℕ) (x : ℤ) (hx : x.natAbs ≤ r n) : (pSum n).eval x = g x := by
+    have hn := eval_sum_range_nodal_eq_of_mem hmono id (le_max_left n x.natAbs) ((hmem n x).mpr hx)
+    have ha := eval_sum_range_nodal_eq_of_mem hmono id (le_max_right n x.natAbs)
+      ((hmem x.natAbs x).mpr (by have := hindex x.natAbs; omega))
+    exact hn.symm.trans ha
+  let f : lipSubring (Set.univ : Set ℤ) := ⟨fun x => g x, mem_lipSubring_iff.mpr (by
+    intro S
+    let radius (x : (Set.univ : Set ℤ)) := (x : ℤ).natAbs
+    refine ⟨pSum (S.sup radius), fun x hx => hcut _ x ?_⟩
+    exact (Finset.le_sup (f := radius) hx).trans (by have := hindex (S.sup radius); omega))⟩
+  refine ⟨f, ?_, ?_⟩
+  · rintro ⟨p, hp⟩
+    have hdegree (n : ℕ) : (pSum (n + 1)).natDegree ≤ 2 * r n + 1 := by
+      apply natDegree_sum_le_of_forall_le
+      intro i hi
+      have hil := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+      have := hr.monotone hil
+      change (Lagrange.nodal (nodes i) id).natDegree ≤ _
+      rw [Lagrange.natDegree_nodal, hcard]
+      omega
+    -- Enough nodes in the next interval would force equality with every large truncation.
+    have heq (n : ℕ) (hn : p.natDegree ≤ n) : p = pSum (n + 1) := by
+      apply eq_of_natDegree_lt_card_of_eval_eq' _ _ (nodes (n + 1))
+      · intro x hx
+        calc
+          p.eval x = g x := by
+            simpa only [polynomialToLIP_apply] using congrArg
+              (fun F : lipSubring (Set.univ : Set ℤ) => F.val ⟨x, Set.mem_univ x⟩) hp
+          _ = (pSum (n + 1)).eval x := (hcut _ _ ((hmem _ _).mp hx)).symm
+      · rw [hcard]
+        have := hdegree n
+        have := hindex (n + 1)
+        have hs : r n < r (n + 1) := hr (Nat.lt_succ_self n)
+        exact max_lt (by omega) (by omega)
+    let k := p.natDegree
+    have he := (heq (k + 1) (Nat.le_succ k)).symm.trans (heq k le_rfl)
+    have hstep : pSum (k + 1 + 1) = pSum (k + 1) + q (k + 1) := Finset.sum_range_succ _ _
+    rw [hstep] at he
+    exact Lagrange.nodal_ne_zero (add_left_cancel (he.trans (add_zero _).symm))
+  · let point (n : ℕ) : ℤ := r (n + 1)
+    have hpoint : StrictMono point := fun i j hij => by
+      change (r (i + 1) : ℤ) < (r (j + 1) : ℤ)
+      exact_mod_cast (hr (Nat.succ_lt_succ hij))
+    refine ⟨Set.range point, Set.infinite_range_of_injective hpoint.injective, ?_⟩
+    rintro _ ⟨n, rfl⟩
+    let x : ℝ := r (n + 1)
+    have hx : 2 ≤ x := by
+      change (2 : ℝ) ≤ (r (n + 1) : ℝ)
+      exact_mod_cast (show 2 ≤ r (n + 1) from by have := hindex (n + 1); omega)
+    have hcount : ((n + 1 : ℕ) : ℝ) ≤ x := by
+      change ((n + 1 : ℕ) : ℝ) ≤ (r (n + 1) : ℝ)
+      exact_mod_cast (show n + 1 ≤ r (n + 1) from by have := hindex (n + 1); omega)
+    have hcut' := hcut (n + 1) (point n) (by simp [point])
+    change |(g (point n) : ℝ)| < |(point n : ℝ)| ^ τ (point n).natAbs
+    rw [← hcut']
+    have hcast : (point n : ℝ) = x := Int.cast_natCast _
+    have habs : (point n).natAbs = r (n + 1) := Int.natAbs_natCast _
+    rw [hcast, abs_of_nonneg (by positivity : 0 ≤ x), habs]
+    -- Each linear factor is at most `2x ≤ x²` in absolute value.
+    have hterm (i : ℕ) (hi : i ≤ n) : |(((q i).eval (point n) : ℤ) : ℝ)| ≤ x ^ (4 * r n + 2) := by
+      have hix : (r i : ℝ) ≤ x := by
+        change (r i : ℝ) ≤ (r (n + 1) : ℝ)
+        exact_mod_cast (hr.monotone (hi.trans (Nat.le_succ n)))
+      change |(((Lagrange.nodal (nodes i) id).eval (point n) : ℤ) : ℝ)| ≤ _
+      rw [Lagrange.eval_nodal, Int.cast_prod, Finset.abs_prod]
+      calc
+        _ ≤ (x ^ (2 : ℕ)) ^ (nodes i).card := by
+          rw [← Finset.prod_const]
+          apply Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
+          intro j hj
+          have hj' : -(r i : ℤ) ≤ j ∧ j ≤ (r i : ℤ) := Finset.mem_Icc.mp hj
+          have hjlo : -(r i : ℝ) ≤ (j : ℝ) := by exact_mod_cast hj'.1
+          have hjhi : (j : ℝ) ≤ (r i : ℝ) := by exact_mod_cast hj'.2
+          rw [id_eq, Int.cast_sub, hcast, abs_of_nonneg (sub_nonneg.mpr (hjhi.trans hix))]
+          nlinarith
+        _ ≤ x ^ (4 * r n + 2) := by
+          rw [← pow_mul, hcard]
+          apply pow_le_pow_right₀ (by linarith)
+          have := hr.monotone hi
+          omega
+    calc
+      _ ≤ ∑ i ∈ Finset.range (n + 1), |(((q i).eval (point n) : ℤ) : ℝ)| := by
+        simp only [pSum, eval_finsetSum, Int.cast_sum]
+        exact Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _i ∈ Finset.range (n + 1), x ^ (4 * r n + 2) :=
+        Finset.sum_le_sum fun i hi => hterm i (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
+      _ = ((n + 1 : ℕ) : ℝ) * x ^ (4 * r n + 2) := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      _ ≤ x ^ (2 : ℕ) * x ^ (4 * r n + 2) :=
+        mul_le_mul_of_nonneg_right (hcount.trans (by nlinarith)) (by positivity)
+      _ = x ^ (4 * r n + 4) := by rw [← pow_add]; congr 1; omega
+      _ < x ^ τ (r (n + 1)) := by
+        rw [← Real.rpow_natCast]
+        exact Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by push_cast; exact hτr n)
 
 end MetaMathlibExt

@@ -16,6 +16,7 @@ p-adic integers and expansions, valuations of integer sequences, Hensel lifting,
 - [Cassels' embedding theorem](exists-injective-ring-hom-closure-padic.md)
 - [p-adic integrality is equivalent to norm at most one](is-integral-padic-int-iff-norm-le-one.md)
 - [Strassmann's theorem](strassmann.md)
+- [Valuation of a finite product](padic-val-rat-finset-prod.md)
 - [The p-adic exponential on a neighbourhood of zero](p-adic-exponential.md)
 - [Index of the n-th powers in a local field of characteristic zero](index-of-n-th-powers.md)
 - [Local class field theory: the local Artin map](local-class-field-theory.md)

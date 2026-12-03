@@ -29,7 +29,8 @@ of the complexification of `K` by Gelfand's formula. The finite-dimensional thre
 `R₀ = ρ(F V⁻¹)` of van den Driessche and Watmough is proved in
 `Domains.Biology.Epidemiology.NextGenerationMatrix`.
 
-Recorded here: subcritical decay, supercritical growth and the separable kernel. Not stated here:
+Recorded here: subcritical decay. Supercritical growth and the separable kernel are proved in
+`Domains.Biology.Epidemiology.NextGenerationOperator`. Not stated here:
 the corollary that every nonzero nonnegative introduction grows at exactly the rate `R₀`,
 `‖K^m φ‖^(1/m) → R₀`, for a positive, compact, ideal-irreducible `K` with `R₀ > 0` on a σ-finite
 space. The source does not state it; its proof needs a strictly positive eigenfunctional of the
@@ -58,10 +59,6 @@ open MeasureTheory Filter Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- `K` maps nonnegative functions to nonnegative functions. -/
-def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
-  ∀ φ : Lp ℝ 1 μ, 0 ≤ φ → 0 ≤ K φ
-
 /-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
 map the functions vanishing off `E` to functions vanishing off `E`. -/
 def IsIdealIrreducible (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
@@ -74,12 +71,5 @@ infective distribution dies out over generations, `‖K^m φ‖ → 0`. -/
 theorem_wanted tendsto_norm_pow_apply_zero (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
     (hK : generationGrowth K < 1) (φ : Lp ℝ 1 μ) :
     Tendsto (fun m : ℕ => ‖(K ^ m) φ‖) atTop (𝓝 0)
-
-/-- **Supercritical growth** (Diekmann, Heesterbeek and Metz 1990, p. 367): for a positive
-next-generation operator with `R₀ > 1`, some nonnegative infective distribution `φ` has
-unbounded generation sizes `‖K^m φ‖`. -/
-theorem_wanted exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
-    (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
-    ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖)
 
 end WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
