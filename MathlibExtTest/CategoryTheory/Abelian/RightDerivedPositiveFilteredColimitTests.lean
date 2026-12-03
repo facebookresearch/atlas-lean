@@ -127,7 +127,7 @@ private theorem detector_class (j : ℕ) :
       ((RightDerivedDiagram.degreeFamily 1).map (trivialization j).hom).app Z rawClass := by
   have h : colimit.ι D j ≫ detector = detectingCocone.ι.app j :=
     colimit.ι_desc detectingCocone j
-  have hz := congrArg (fun t : colimit D ⟶ F.rightDerived 1 => t.app Z) h
+  have hz := NatTrans.congr_app h Z
   exact ConcreteCategory.congr_hom hz rawClass
 
 private theorem detector_zero : detector.app Z (diagramClass 0) = rawClass := by
