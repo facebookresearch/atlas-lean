@@ -9,7 +9,8 @@ module
 
 public import MathlibExt.Algebra.Homology.TensorSignsUpNat
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
-public import MathlibExt.Algebra.Homology.TensorUnitor
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Tactic.NormNum
 

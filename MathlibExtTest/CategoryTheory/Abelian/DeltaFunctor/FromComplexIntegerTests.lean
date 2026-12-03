@@ -78,7 +78,7 @@ private theorem identityExact (S : ShortComplex.ShortExactSequences A) :
   exact S.property
 
 private abbrev nonnegative :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochains A C (𝟭 A) identityExact
+  CohomologicalDeltaFunctor.ofExtendedNonnegativeCochains A C (𝟭 A) identityExact
 private abbrev X := (CochainComplex.single₀ C).obj Z
 private abbrev Xh := (ChainComplex.single₀ C).obj Z
 
@@ -93,7 +93,8 @@ private def homologicalZeroIso : (homological.T 0).obj Xh ≅ Z :=
 private def nonnegativeZeroFunctorIso :
     CochainComplex.single₀ C ⋙ nonnegative.T 0 ≅ 𝟭 C :=
   Functor.isoWhiskerLeft (CochainComplex.single₀ C)
-      (CohomologicalDeltaFunctor.ofNonnegativeCochainsHomologyIso A C (𝟭 A) identityExact 0) ≪≫
+      (CohomologicalDeltaFunctor.ofExtendedNonnegativeCochainsHomologyIso
+        A C (𝟭 A) identityExact 0) ≪≫
     HomologicalComplex.homologyFunctorSingleIso C (ComplexShape.up ℕ) (0 : ℕ)
 
 private def nonnegativeClass : (nonnegative.T 0).obj X :=
@@ -184,7 +185,7 @@ private lemma inclusion_quotient : inclusion ≫ quotient = 0 := by
 
 private def sequence : ShortComplex A := ShortComplex.mk inclusion quotient inclusion_quotient
 
-private def sequenceShortExact : sequence.ShortExact := by
+private theorem sequenceShortExact : sequence.ShortExact := by
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro n
   rcases n with _ | _ | n
@@ -225,13 +226,13 @@ example : (middle.d 0 1).hom (1 : ℤ) = (2 : ℤ) := by
   exact (congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) hd).trans (by rfl)
 
 example :
-    (CohomologicalDeltaFunctor.ofNonnegativeCochainsHomologyIso
+    (CohomologicalDeltaFunctor.ofExtendedNonnegativeCochainsHomologyIso
         A C (𝟭 A) identityExact 0).hom.app S.obj.X₃ ≫
         (identityExact S).δ 0 1 rfl =
       (nonnegative.connecting 0).app S ≫
-        (CohomologicalDeltaFunctor.ofNonnegativeCochainsHomologyIso
+        (CohomologicalDeltaFunctor.ofExtendedNonnegativeCochainsHomologyIso
           A C (𝟭 A) identityExact 1).hom.app S.obj.X₁ :=
-  CohomologicalDeltaFunctor.ofNonnegativeCochains_connecting_app A C (𝟭 A) identityExact 0 S
+  CohomologicalDeltaFunctor.ofExtendedNonnegativeCochains_connecting_app A C (𝟭 A) identityExact 0 S
 
 example : Mono ((nonnegative.T 0).map sequence.f) := nonnegative.monoZero S
 

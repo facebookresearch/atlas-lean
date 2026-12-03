@@ -32,7 +32,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
 variable {Q : ChainComplex C ℕ} {M : C}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, `F : C → D` additive, and
 `π : Q → M[0]` a nonnegative chain augmentation that is a
 quasi-isomorphism in degrees zero and one. Suppose `F` preserves
@@ -54,32 +53,8 @@ theorem homologyπ_homologyOneIsoOfPreservedKernelTail_hom_ι
   let q : Q.X 1 ⟶ kernel (π.f 0) :=
     kernel.lift (π.f 0) (Q.d 1 0)
       (by rw [← π.comm 1 0, HomologicalComplex.single_obj_d, comp_zero])
-  let k : kernel (π.f 0) ⟶ Q.X 0 := kernel.ι (π.f 0)
-  have hqk : q ≫ k = Q.d 1 0 := kernel.lift_ι _ _ _
-  let S : ShortComplex C := ShortComplex.mk (Q.d 2 1) q (by
-    rw [← cancel_mono k, Category.assoc, hqk, Q.d_comp_d, zero_comp])
-  have hS : S.Exact := exact_kernelLift_augmentation π
-  have : Epi q := epi_kernelLift_augmentation π
-  let c : CokernelCofork (Q.d 2 1) := CokernelCofork.ofπ q S.zero
-  let hc : IsColimit c := hS.gIsCokernel
-  let hp : IsColimit (c.map F) := CokernelCofork.mapIsColimit c hc F
   let T : ShortComplex D := K.sc' 2 1 0
-  have hd : hp.desc (CokernelCofork.ofπ T.g T.zero) = F.map k := by
-    apply Cofork.IsColimit.hom_ext hp
-    rw [Cofork.IsColimit.π_desc]
-    change F.map (Q.d 1 0) = F.map q ≫ F.map k
-    rw [← F.map_comp, hqk]
-  let h : T.RightHomologyData :=
-    { Q := F.obj (kernel (π.f 0))
-      H := kernel (F.map k)
-      p := F.map q
-      ι := kernel.ι (F.map k)
-      wp := (c.map F).condition
-      hp := hp
-      wι := by rw [hd]; exact kernel.condition _
-      hι := KernelFork.IsLimit.ofι' _ _ (fun g hg =>
-        ⟨kernel.lift (F.map k) g (by simpa only [← hd] using hg),
-          kernel.lift_ι _ _ _⟩) }
+  let h := augmentationRightHomologyData F π
   change K.homologyπ 1 ≫
     ((K.homologyIsoSc' 2 1 0 (by simp) (by simp)).hom ≫ h.homologyIso.hom) ≫ h.ι =
       K.iCycles 1 ≫ F.map q

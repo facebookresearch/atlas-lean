@@ -96,15 +96,17 @@ def ofLocalizationAway : 𝔸ₚ →+* BCrisPlus p :=
 instance instAlgebraPadic : Algebra ℚ_[p] (BCrisPlus p) :=
   ((ofLocalizationAway p).comp (algebraMap ℚ_[p] 𝔸ₚ)).toAlgebra
 
-/-- `W(𝓞_ℂ_[p]♭)[1/p] → B_cris^+` extends `W(𝓞_ℂ_[p]♭) → A_cris`. -/
-private theorem ofLocalizationAway_algebraMap (a : 𝔸) :
+/-- For a prime `p`, the ring map `W(𝓞_ℂ_[p]♭)[1/p] → B_cris^+` extends `W(𝓞_ℂ_[p]♭) → A_cris`: it
+maps the image of `a ∈ W(𝓞_ℂ_[p]♭)` to the image in `B_cris^+` of `a ∈ A_cris`. -/
+theorem ofLocalizationAway_algebraMap (a : 𝔸) :
     ofLocalizationAway p (algebraMap 𝔸 𝔸ₚ a) =
       algebraMap 𝔸cris (BCrisPlus p) (ofWittVector p a) := by
   simp only [ofLocalizationAway, Localization.awayLift, IsLocalization.Away.lift_eq,
     RingHom.comp_apply]
 
-/-- The image of `z ∈ ℤ_[p]` in `B_cris^+` is the image of `z ∈ W(𝓞_ℂ_[p]♭)` in `A_cris`. -/
-private theorem algebraMap_padicInt (z : ℤ_[p]) :
+/-- For a prime `p`, the image in `B_cris^+` of `z ∈ ℤ_[p] ⊆ ℚ_[p]` is the image of the element
+`z` of `W(𝓞_ℂ_[p]♭)` (`padicIntToAinf`) under `W(𝓞_ℂ_[p]♭) → A_cris → B_cris^+`. -/
+theorem algebraMap_padicInt (z : ℤ_[p]) :
     algebraMap ℚ_[p] (BCrisPlus p) (z : ℚ_[p]) =
       algebraMap 𝔸cris (BCrisPlus p) (ofWittVector p (padicIntToAinf p z)) := by
   change ofLocalizationAway p (padicToLocalizationAway p z) = _
@@ -131,16 +133,19 @@ private theorem algebraMap_padicInt_bDeRhamPlus (z : ℤ_[p]) :
   rw [IsScalarTower.algebraMap_apply ℚ_[p] 𝔸ₚ 𝔹⁺, IsScalarTower.algebraMap_apply 𝔸 𝔸ₚ 𝔹⁺]
   exact congrArg _ (padicToLocalizationAway_coe p z)
 
-/-- A ring endomorphism of `B_cris^+` extending the action of `σ` on `A_cris` fixes `ℚ_[p]`. -/
-private theorem map_algebraMap_of_galois {σ : Gal(PadicAlgCl p/ℚ_[p])}
+/-- For a prime `p`, let `F` be a ring endomorphism of `A_cris` that fixes `ℤ_[p]`: it fixes the
+image in `A_cris` of every `z ∈ ℤ_[p] ⊆ W(𝓞_ℂ_[p]♭)` (`hF`). Then every ring endomorphism `g` of
+`B_cris^+ = A_cris[1/p]` that extends `F` (`hg`) fixes `ℚ_[p]`: `g` is `ℚ_[p]`-linear. -/
+theorem map_algebraMap_of_fixes_padicInt {F : 𝔸cris →+* 𝔸cris}
+    (hF : ∀ z : ℤ_[p],
+      F (ofWittVector p (padicIntToAinf p z)) = ofWittVector p (padicIntToAinf p z))
     {g : BCrisPlus p →+* BCrisPlus p}
-    (hg : ∀ x, g (algebraMap 𝔸cris (BCrisPlus p) x) = algebraMap 𝔸cris (BCrisPlus p)
-      (galoisCrystallineCompletion p (ker_fontaineTheta_eq_span_xi p) σ x)) (r : ℚ_[p]) :
-    g (algebraMap ℚ_[p] (BCrisPlus p) r) = algebraMap ℚ_[p] (BCrisPlus p) r := by
+    (hg : ∀ x, g (algebraMap 𝔸cris (BCrisPlus p) x) = algebraMap 𝔸cris (BCrisPlus p) (F x))
+    (r : ℚ_[p]) : g (algebraMap ℚ_[p] (BCrisPlus p) r) = algebraMap ℚ_[p] (BCrisPlus p) r := by
   refine RingHom.congr_fun (IsLocalization.ringHom_ext (nonZeroDivisors ℤ_[p])
     (j := g.comp (algebraMap ℚ_[p] (BCrisPlus p))) (RingHom.ext fun z => ?_)) r
   simp only [RingHom.comp_apply, PadicInt.algebraMap_apply]
-  rw [algebraMap_padicInt, hg, galoisCrystallineCompletion_ofWittVector, map_padicIntToAinf]
+  rw [algebraMap_padicInt, hg, hF]
 
 /-- A ring map `B_cris^+ → B_dR` extending `A_cris → B_dR^+ → B_dR` is `ℚ_[p]`-linear. -/
 private theorem map_algebraMap_of_toBDeRham {g : BCrisPlus p →+* 𝔹}
@@ -167,7 +172,9 @@ def galois (σ : Gal(PadicAlgCl p/ℚ_[p])) : BCrisPlus p →ₐ[ℚ_[p]] BCrisP
         have := IsLocalization.Away.algebraMap_isUnit (S := BCrisPlus p) (p : 𝔸cris)
         rwa [map_natCast] at this) with
     commutes' := by
-      exact map_algebraMap_of_galois p (IsLocalization.Away.lift_eq (S := BCrisPlus p) _ _) }
+      exact map_algebraMap_of_fixes_padicInt p
+        (fun z => by rw [galoisCrystallineCompletion_ofWittVector, map_padicIntToAinf])
+        (IsLocalization.Away.lift_eq (S := BCrisPlus p) _ _) }
 
 /-- On `A_cris`, the action on `B_cris^+` is the action on `A_cris`. -/
 theorem galois_algebraMap (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : 𝔸cris) :

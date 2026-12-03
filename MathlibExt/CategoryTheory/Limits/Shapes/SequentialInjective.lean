@@ -57,7 +57,7 @@ def sequentialInjectiveTransitionSection (n : ℕ) :
     sequentialCofreeTransitionSection C J n ≫
       (sequentialInjectiveCofreeRetraction C J).app (op (n + 1))
 
-/-- Every transition of an injective sequential diagram is split epimorphic. -/
+/-- Every successor transition of an injective sequential diagram is split epimorphic. -/
 def sequentialInjectiveTransitionSplitEpi (n : ℕ) :
     SplitEpi (J.map (homOfLE (Nat.le_succ n)).op) where
   section_ := sequentialInjectiveTransitionSection C J n

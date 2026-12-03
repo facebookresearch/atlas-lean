@@ -52,7 +52,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C,D be preadditive, F : C → D additive and A a cosimplicial C-object. For i,j ∈ ℕ with
 j=i+1, the identity maps on F(A^i) and F(A^j) commute with the differentials of Alt(F(A)) and
 F(Alt(A)). Equivalently F(∑_r(−1)^rδ_r^A) = ∑_r(−1)^rF(δ_r^A) in each degree. -/
-theorem alternatingFunctorComm (F : C ⥤ D) [F.Additive]
+theorem alternatingFunctor_comm (F : C ⥤ D) [F.Additive]
     (A : CosimplicialObject C) (i j : ℕ) (hij : (ComplexShape.up ℕ).Rel i j) :
     (Iso.refl ((AlternatingCofaceMapComplex.obj (A ⋙ F)).X i)).hom ≫
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
@@ -72,7 +72,7 @@ def alternatingFunctorIso (F : C ⥤ D) [F.Additive] (A : CosimplicialObject C) 
       ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj (AlternatingCofaceMapComplex.obj A)) := by
   refine HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) ?_
   intro i j hij
-  exact alternatingFunctorComm F A i j hij
+  exact alternatingFunctor_comm F A i j hij
 
 /-- Let C,D be preadditive, J : C → D additive, A and B cosimplicial objects in C and D, and e :
 J(A) ≅ B a coface-compatible degreewise isomorphism. The canonical isomorphism J(Alt(A)) ≅
@@ -87,9 +87,8 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C,D,E be preadditive, A and B cosimplicial objects in C,D, J : C → D, P : C → E, Q : D → E
 additive, α : P ≅ QJ natural, and e : J(A) ≅ B coface compatible. Write β_F,A : Alt(F(A)) ≅
 F(Alt(A)), a : P(A) ≅ Q(B) for the coface isomorphism induced by α and e, and φ : P(Alt(A)) ≅
-Q(J(Alt(A))) for the existing mapped-composition comparison. Then β_P,A⁻¹ ≪≫ Alt(a) ≪≫ β_Q,B =
-φ ≪≫ Q(β_J,A⁻¹ ≪≫
-Alt(e)), as isomorphisms P(Alt(A)) ≅ Q(Alt(B)). -/
+Q(J(Alt(A))) for the existing mapped-composition comparison. Then β_P,A⁻¹ ≪≫ Alt(a) ≪≫ β_Q,B = φ
+≪≫ Q(β_J,A⁻¹ ≪≫ Alt(e)), as isomorphisms P(Alt(A)) ≅ Q(Alt(B)). -/
 theorem coface_precomposition_complexIso (A : CosimplicialObject C) (B : CosimplicialObject D)
     (J : C ⥤ D) [J.Additive] (P : C ⥤ E) [P.Additive]
     (Q : D ⥤ E) [Q.Additive] (α : P ≅ J ⋙ Q) (e : CofaceIso (A ⋙ J) B) :
@@ -108,9 +107,8 @@ theorem coface_precomposition_complexIso (A : CosimplicialObject C) (B : Cosimpl
     Functor.mapHomologicalComplexCompIso, NatIso.mapHomologicalComplex,
     NatTrans.mapHomologicalComplex, CochainComplex.ofHom,
     HomologicalComplex.Hom.isoOfComponents, Iso.symm_hom, Iso.symm_inv, Iso.app_inv,
-    Iso.app_hom, Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, Iso.refl_inv,
-    Category.id_comp, Category.comp_id]
-  simp only [AlternatingCofaceMapComplex.obj, Functor.comp_obj, Category.id_comp, Category.comp_id]
+    Iso.app_hom, Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, Iso.refl_inv]
+  simp only [AlternatingCofaceMapComplex.obj, Functor.comp_obj, Category.comp_id]
   exact (Category.id_comp _).trans
     (congrArg (fun f : J.obj (A.obj (SimplexCategory.mk n)) ⟶ B.obj (SimplexCategory.mk n) =>
       α.hom.app (A.obj (SimplexCategory.mk n)) ≫ Q.map f)

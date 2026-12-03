@@ -77,7 +77,7 @@ private lemma sequence_exact : sequence.Exact where
 
 private abbrev clip := sequence.middleKernelCokernelSequence sequence_complex
 private def quotientOne : clip.X₁ :=
-  (cokernel.π (sequence.fourArrowMap 0)).hom (1 : ℤ)
+  (cokernel.π (sequence.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))).hom (1 : ℤ)
 private def kernelOne : clip.X₃ := clip.g (0, 1)
 
 private lemma left_value : clip.f quotientOne = (1, 0) := by
@@ -88,11 +88,11 @@ private lemma left_value : clip.f quotientOne = (1, 0) := by
   exact h
 
 private lemma right_value :
-    (kernel.ι (sequence.fourArrowMap 3)).hom kernelOne = (1 : ℤ) := by
+    (kernel.ι (sequence.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))).hom kernelOne = (1 : ℤ) := by
   have h := LinearMap.congr_fun
     (congrArg ModuleCat.Hom.hom
       (sequence.middleKernelCokernelSequence_g_ι sequence_complex)) (0, 1)
-  change (kernel.ι (sequence.fourArrowMap 3)).hom kernelOne = (1 : ℤ) at h
+  change (kernel.ι (sequence.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))).hom kernelOne = (1 : ℤ) at h
   exact h
 
 example : clip.ShortExact :=
@@ -107,7 +107,7 @@ example : quotientOne ≠ 0 := by
 
 example : kernelOne ≠ 0 := by
   intro h
-  have hx := congrArg (kernel.ι (sequence.fourArrowMap 3)).hom h
+  have hx := congrArg (kernel.ι (sequence.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))).hom h
   rw [right_value, map_zero] at hx
   exact (by decide : (1 : ℤ) ≠ 0) hx
 
@@ -130,13 +130,15 @@ example : clipMap.τ₁ quotientOne = (3 : ℤ) • quotientOne := by
       (ComposableArrows.middleKernelCokernelSequenceMap_π
         sequenceMap sequence_complex sequence_complex)) (1 : ℤ)
   change clipMap.τ₁ quotientOne =
-    (cokernel.π (sequence.fourArrowMap 0)).hom ((3 : ℤ) • (1 : ℤ)) at h
-  have hscalar : (cokernel.π (sequence.fourArrowMap 0)).hom (3 : ℤ) =
+    (cokernel.π (sequence.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))).hom ((3 : ℤ) • (1 : ℤ)) at h
+  have hscalar : (cokernel.π (sequence.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))).hom (3 : ℤ) =
       (3 : ℤ) • quotientOne := by
     simpa [quotientOne, zsmul_eq_mul] using
-      map_zsmul (cokernel.π (sequence.fourArrowMap 0)).hom (3 : ℤ) (1 : ℤ)
+      map_zsmul (cokernel.π (sequence.map' 0 1
+        (Nat.le_succ 0) ((0 : Fin 4).isLt))).hom (3 : ℤ) (1 : ℤ)
   have hone : (3 : ℤ) • (1 : ℤ) = (3 : ℤ) := by norm_num
-  exact h.trans ((congrArg (cokernel.π (sequence.fourArrowMap 0)).hom hone).trans hscalar)
+  exact h.trans ((congrArg (cokernel.π (sequence.map' 0 1
+    (Nat.le_succ 0) ((0 : Fin 4).isLt))).hom hone).trans hscalar)
 
 private def swapCoordinates : P ≅ P :=
   (LinearEquiv.prodComm ℤ ℤ ℤ).toModuleIso

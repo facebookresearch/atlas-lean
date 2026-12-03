@@ -1,0 +1,16 @@
+# Quadratic clustering with pairwise fusion
+
+- [Fusion Penalty](fusion-penalty.md)
+- [Quadratic Objective](quadratic-objective.md)
+- [Convex On fusion Penalty](convex-on-fusion-penalty.md)
+- [Strict Convex On add fusion](strict-convex-on-add-fusion.md)
+- [Strict Convex On quadratic Objective](strict-convex-on-quadratic-objective.md)
+- [Exists Unique quadratic Fit](exists-unique-quadratic-fit.md)
+- [Quadratic Fit zero iff](quadratic-fit-zero-iff.md)
+- [Cluster Balance](cluster-balance.md)
+- [Cluster Mean eq](cluster-mean-eq.md)
+- [Weighted Sum eq](weighted-sum-eq.md)
+- [Sum eq](sum-eq.md)
+- [Complete Fusion of bound](complete-fusion-of-bound.md)
+- [Eventually complete Fusion](eventually-complete-fusion.md)
+- [Order preserved](order-preserved.md)
