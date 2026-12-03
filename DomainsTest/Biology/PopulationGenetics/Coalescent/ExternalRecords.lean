@@ -17,9 +17,9 @@ Exercise the clock-driven attachment and the record selector together, and disti
 threshold events from atoms of the two transition laws.
 -/
 
-open KingmanRecord
+open Domains.Biology.PopulationGenetics.Coalescent.ExternalRecords
 
-namespace KingmanRecordTest
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.ExternalRecords
 
 -- Label 2 persists to height 4. The new clock against edge 2 either beats the
 -- permanent-edge clock or rings after edge 2 has already disappeared.
@@ -30,6 +30,28 @@ example : attachment (race 3) 1 = (2, 3) := by norm_num [race, attachment, older
 example : attachment (race 5) 1 = (1, 7) := by norm_num [race, attachment, olderEdges, chooseEdge]
 example : attachment (race 4) 1 = (1, 7) := by norm_num [race, attachment, olderEdges, chooseEdge]
 example : exposure [(2, 4)] 6 = 10 := by norm_num [exposure]
+
+-- The permanent edge stays live; a finite edge expires exactly at its attachment height.
+private theorem live_at_cutoff : live [(2, 4)] 2 3 ∧ ¬ live [(2, 4)] 2 4 ∧
+    live [(2, 4)] 1 5 ∧ ¬ live [(2, 4)] 3 1 := by
+  norm_num [live]
+
+-- Both edges are live at time 3. Each target has density exp(-6), not 2 * exp(-6).
+private theorem density_per_live_target :
+    edgeDensity [(2, 4)] 1 3 = ENNReal.ofReal (Real.exp (-6)) ∧
+    edgeDensity [(2, 4)] 2 3 = ENNReal.ofReal (Real.exp (-6)) := by
+  norm_num [edgeDensity, live, exposure]
+
+private theorem density_support : edgeDensity [(2, 4)] 2 4 = 0 ∧
+    edgeDensity [(2, 4)] 2 5 = 0 ∧ edgeDensity [(2, 4)] 3 1 = 0 ∧
+    edgeDensity [(2, 4)] 1 (-1) = 0 ∧ edgeDensity [(2, 4)] 2 0 = 1 ∧
+    edgeDensity [(2, 4)] 1 5 = ENNReal.ofReal (Real.exp (-9)) := by
+  norm_num [edgeDensity, live, exposure]
+
+-- The point value drops at 4, even though a single endpoint does not affect the integral.
+private theorem blockCount_at_cutoff : blockCount [(2, 4)] 3 = 2 ∧
+    blockCount [(2, 4)] 4 = 1 ∧ blockCount [(2, 4)] 5 = 1 := by
+  norm_num [blockCount, Set.indicator, Set.mem_Iio]
 
 -- Rows for labels 2, 3, 4, in order of target label. Only these six coordinates are used.
 private def threeRows : Clocks
@@ -115,4 +137,4 @@ example (u : (ℕ ⊕ ℕ) → ℝ) : limitPair 1 u =
 example (s : ℝ) : pairDensity (s, 0) = 0 ∧ pairDensity (s, 1) = 0 := by simp [pairDensity]
 example : pairDensity (1, 1 / 2) = ENNReal.ofReal (4 * Real.exp (-2)) := by norm_num [pairDensity]
 
-end KingmanRecordTest
+end DomainsTest.Biology.PopulationGenetics.Coalescent.ExternalRecords

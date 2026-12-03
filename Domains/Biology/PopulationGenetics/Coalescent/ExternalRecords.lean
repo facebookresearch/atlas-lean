@@ -35,7 +35,7 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory
 
-namespace KingmanRecord
+namespace Domains.Biology.PopulationGenetics.Coalescent.ExternalRecords
 
 /-- The coordinates `(n, j)` are clocks for the new label `n` against the older label `j`. -/
 abbrev Clocks := ℕ × ℕ → ℝ
@@ -106,8 +106,8 @@ theorem olderEdges_labels (ω : Clocks) (n : ℕ) :
   | zero => rfl
   | succ n ih => simp [olderEdges, List.range_succ, ih]
 
-/-- The least index of a maximum on `k, k+1, …`; the value `k` on a tail without a
-maximum is a totalization. The record theorem asserts attainment almost surely. -/
+/-- The least index of a maximum on `k, k+1, …`, with default `k` on a tail without a
+maximum. For the random lengths, `provisional_lengths_regular` states almost-sure attainment. -/
 def suffixPeak (L : ℕ → ℝ) (k : ℕ) : ℕ := by
   classical
   exact if h : ∃ m, k ≤ m ∧ ∀ j, k ≤ j → L j ≤ L m then Nat.find h else k
@@ -164,17 +164,31 @@ theorem record_rank_eq_global (L : ℕ → ℝ) (i : ℕ)
   change 1 + _ = 1 + {j | L p < L j}.ncard
   rw [he, Set.ncard_coe_finset]
 
-/-- The rank-increment survival function, including its values below and above the
-support. The formula on the support is for `≥`, not the point mass at the increment. -/
+/-- At a record state $1\le r<a$, the rank-increment survival at threshold $x$
+is $1$ at $x=0$, zero for $x>a-r$, and for $1\le x\le a-r$ it is the binomial ratio
+
+$$
+\binom{2a-1}{a-r-x}\big/\binom{2a-1}{a-r-1}.
+$$
+
+Here a survival value is the probability of an increment *at least* $x$, not exactly $x$. -/
 def rankTail (r a x : ℕ) : ℝ :=
   if x = 0 then 1 else if a - r < x then 0 else
     (((2 * a - 1).choose (a - r - x) : ℕ) : ℝ) / (2 * a - 1).choose (a - r - 1)
 
-/-- Arrival-increment survival given the old arrival and the **new** rank. -/
+/-- Arrival-increment survival at threshold $y$, given the old arrival $a$ and the **new**
+rank $r'$. It is $1$ at $y=0$ and $(a+r')/(a+r'+y-1)$ for $y\ge 1$. -/
 def arrivalTail (a r' y : ℕ) : ℝ :=
   if y = 0 then 1 else (a + (r' : ℝ)) / (a + (r' : ℝ) + y - 1)
 
-/-- Differencing two adjacent survival values gives the arrival increment's mass factor. -/
+/-- For natural $a,r',y$ with $a\ge 1$ and $y\ge 1$, the difference
+`arrivalTail a r' y - arrivalTail a r' (y + 1)` is
+
+$$
+\frac{a+r'}{(a+r'+y-1)(a+r'+y)}.
+$$
+
+This is an algebraic identity for adjacent tail values; it does not identify a kernel. -/
 theorem arrivalTail_sub_succ {a r' y : ℕ} (ha : 0 < a) (hy : 0 < y) :
     arrivalTail a r' y - arrivalTail a r' (y + 1) =
       (a + (r' : ℝ)) / ((a + (r' : ℝ) + y - 1) * (a + (r' : ℝ) + y)) := by
@@ -188,8 +202,14 @@ theorem arrivalTail_sub_succ {a r' y : ℕ} (ha : 0 < a) (hy : 0 < y) :
   field_simp [h₁.ne', h₂.ne']
   ring
 
-/-- Coordinate `j` of Yuan's rescaled process, corresponding to `i = j+1` in Theorem 2.
-Both fractions use the later arrival in their denominator. -/
+/-- If `z k` is source record $(R_{k+1},A_{k+1})$, then at window $n$ and zero-based
+coordinate $j$, put $i=j+1$. The rescaled pair of Theorem 2 is
+
+$$
+\left(R_{n+1+i}^{\,2}/A_{n+1+i},\ A_{n+i}/A_{n+1+i}\right).
+$$
+
+Both fractions use the later arrival as their denominator. -/
 def rescale (z : ℕ → ℕ × ℕ) (n j : ℕ) : ℝ × ℝ :=
   let later := z (n + j + 1)
   ((later.1 : ℝ) ^ 2 / later.2, ((z (n + j)).2 : ℝ) / later.2)
@@ -225,7 +245,8 @@ def xi (u : (ℕ ⊕ ℕ) → ℝ) : ℕ → ℝ
 /-- Coordinate `j` is the pair `(ξ_{j+1}, η_{j+1})`. -/
 def limitPair (j : ℕ) (u : (ℕ ⊕ ℕ) → ℝ) : ℝ × ℝ := (xi u (j + 1), u (.inr j))
 
-/-- Lebesgue density of a stationary output pair, extended by zero off its support. -/
+/-- The joint Lebesgue density at $(s,t)$ of the stationary output pair is
+$(s/t^2)\exp(-s/t)$ for $s\ge 0$ and $0<t<1$, and zero elsewhere. -/
 def pairDensity (p : ℝ × ℝ) : ENNReal :=
   if 0 ≤ p.1 ∧ 0 < p.2 ∧ p.2 < 1 then
     ENNReal.ofReal (p.1 / p.2 ^ 2 * Real.exp (-p.1 / p.2)) else 0
@@ -234,12 +255,14 @@ def pairDensity (p : ℝ × ℝ) : ENNReal :=
 The permanent edge contributes `t`. This is the integral of the block count up to `t`. -/
 def exposure (es : List (ℕ × ℝ)) (t : ℝ) : ℝ := t + (es.map fun e => min t e.2).sum
 
-/-- Edge `j` is available at time `t` in the older tree. Label 1 persists at all heights. -/
+/-- Edge `j` is live at `t` if it is the permanent edge (label 1) or the list contains
+`(j, h)` with `t < h`. A finite edge is no longer available at its own height. -/
 def live (es : List (ℕ × ℝ)) (j : ℕ) (t : ℝ) : Prop :=
   j = 1 ∨ ∃ h, (j, h) ∈ es ∧ t < h
 
-/-- The Lebesgue density for a specified target edge. At any time all surviving edges
-carry the same density; no extra factor of the block count enters a single edge's density. -/
+/-- The density for hitting one specified label at time $t$ is
+$\exp(-\operatorname{exposure}(es,t))$ if $t\ge 0$ and the edge is live, and zero otherwise.
+This is a per-edge density: it has no factor counting the other live edges. -/
 def edgeDensity (es : List (ℕ × ℝ)) (j : ℕ) (t : ℝ) : ENNReal := by
   classical
   exact if 0 ≤ t ∧ live es j t then ENNReal.ofReal (Real.exp (-exposure es t)) else 0
@@ -306,8 +329,9 @@ private theorem row_survival (n : ℕ) (bs : List (ℕ × ℝ)) (hd : (bs.map Pr
   rw [← Real.exp_sum, Finset.sum_neg_distrib]
   simp [t]
 
-/-- Conditional survival on a fixed older tree: the fresh row survives until `t` with
-probability the exponential of minus the total edge exposure below `t` (Yuan, (2.1)). -/
+/-- Fix an older tree with distinct finite edge labels at least $2$ and nonnegative heights.
+For $t\ge 0$ the probability that a fresh clock row attaches at height at least $t$ is
+$\exp(-\operatorname{exposure}(es,t))$ (the fixed-tree form of Yuan's (2.1)). -/
 theorem attachment_survival (es : List (ℕ × ℝ)) (n : ℕ) (t : ℝ) (ht : 0 ≤ t)
     (hd : (es.map Prod.fst).Nodup) (hv : ∀ e ∈ es, 2 ≤ e.1 ∧ 0 ≤ e.2) :
     treeMeasure.real {ω | t ≤ (chooseEdge (fun j => ω (n, j)) es).2} =
@@ -353,8 +377,9 @@ private theorem blockCount_integrable (es : List (ℕ × ℝ)) (t : ℝ) :
   | nil => exact hc
   | cons e es ih => exact (hc.indicator measurableSet_Iio).add ih
 
-/-- The exponent used by the clock race is exactly the integral of the older block count.
-The choice of open or closed endpoint at a merger has no effect on this integral. -/
+/-- For $t\ge 0$ and any list of finite edges of nonnegative heights, the integral of
+`blockCount es` from $0$ to $t$ equals `exposure es t`. Each entry contributes the minimum
+of $t$ and its height; the permanent edge contributes $t$. No label conditions are needed. -/
 theorem integral_blockCount (es : List (ℕ × ℝ)) {t : ℝ} (ht : 0 ≤ t)
     (hh : ∀ e ∈ es, 0 ≤ e.2) : ∫ s in (0 : ℝ)..t, blockCount es s = exposure es t := by
   rw [intervalIntegral.integral_of_le ht]
@@ -378,4 +403,4 @@ theorem integral_blockCount (es : List (ℕ × ℝ)) {t : ℝ} (ht : 0 ≤ t)
     rw [heq]
     simp [exposure, add_left_comm]
 
-end KingmanRecord
+end Domains.Biology.PopulationGenetics.Coalescent.ExternalRecords
