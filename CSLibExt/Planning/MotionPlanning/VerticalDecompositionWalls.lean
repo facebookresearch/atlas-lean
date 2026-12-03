@@ -22,9 +22,13 @@ decomposition (Planning Algorithms, Sec. 6.2.2) are the nonempty maximal upward
 and downward free extensions of the input vertices, stopping at the first
 outer/hole boundary point. This module defines them index-free (`IsUpExt`,
 `IsDownExt`), constructs them (`upExt`, `downExt` via `sSup`/`sInf`), and lists
-them (`wallList`, at most two per vertex). Traps, the exact cover of F and the
-total cell count are later work. The counting content proved here is the
-wall-list bound `length_wallList_le` (at most 2n); the module also proves
+them (`wallList`). The counting content proved here is the per-cycle edge
+counts `length_cyclicEdgesAux`, `length_cyclicEdges` and
+`map_length_cyclicEdges`, the edge and vertex counts `length_edges` and
+`length_allVertices` (both n), the wall bounds `length_vertexWalls_le` (at
+most two per vertex) and `length_wallList_le` (at most 2n) and, in general
+position, the incidence bound `length_filter_incident_edges_le` (at most
+two edges per vertex); the module also proves
 existence and uniqueness of the extensions, endpoint and boundary facts,
 disjointness of distinct walls, and, in general position, that the wall list
 has no duplicates.
