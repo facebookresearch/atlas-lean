@@ -45,7 +45,7 @@ $$
 u_{\varepsilon_0} + \sum_t u_{a_t}\, \partial \hat a_t / \partial \varepsilon_0.
 $$
 
-[Dominated convergence along the punctured neighbourhood filter of $0$](../../../MeasureTheory/integration/dominated-convergence-theorem-along-a-countably-generated-filter.md), which is countably generated, therefore gives $\partial U / \partial \varepsilon_0$ at $\varepsilon_0 = y$ as the expectation in the formula. That holds for every interior $y$, and the resulting function of $y$ is bounded and measurable; the two endpoints form a null set, which the envelope step allows. The equilibrium payoff is [Lipschitz under the same bounds](equilibrium-payoff-is-lipschitz-under-explicit-bounds.md), so the [envelope step](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md), with $W = U - P$, gives the formula. The benchmark case is the same argument with the agent reporting only $\varepsilon_0$.
+[Dominated convergence along the punctured neighbourhood filter of $0$](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), which is countably generated, therefore gives $\partial U / \partial \varepsilon_0$ at $\varepsilon_0 = y$ as the expectation in the formula. That holds for every interior $y$, and the resulting function of $y$ is bounded and measurable; the two endpoints form a null set, which the envelope step allows. The equilibrium payoff is [Lipschitz under the same bounds](equilibrium-payoff-is-lipschitz-under-explicit-bounds.md), so the [envelope step](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md), with $W = U - P$, gives the formula. The benchmark case is the same argument with the agent reporting only $\varepsilon_0$.
 
 ## Depends on
 
@@ -54,7 +54,7 @@ $$
 ## Proof depends on
 
 - [The equilibrium payoff is the integral of the marginal payoff along the diagonal](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md)
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [The agent's equilibrium payoff is Lipschitz under explicit bounds](equilibrium-payoff-is-lipschitz-under-explicit-bounds.md)
 
 ## Sources
