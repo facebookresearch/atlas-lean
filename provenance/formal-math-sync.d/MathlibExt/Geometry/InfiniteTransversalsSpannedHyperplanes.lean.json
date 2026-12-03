@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/InfiniteTransversalsSpannedHyperplanes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45eb5665bb4586d0d12d32a6a6f94fa4784aa5a5e3e95678069dd8c1730bdfae", "rationale": "Moved from WantedExt/Geometry/InfiniteTransversalsSpannedHyperplanesWanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: correct the page range of Farley's article to the published 82(3) (2022) 228–236. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
