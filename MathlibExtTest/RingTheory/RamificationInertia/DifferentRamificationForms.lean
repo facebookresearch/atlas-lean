@@ -12,8 +12,8 @@ import MathlibExt.RingTheory.RamificationInertia.DifferentRamificationForms
 /-!
 # Tests for the different through the ramification groups
 
-The two integral forms of Hilbert's formula agree, the sum is empty when `G_0 = 1`, and the bundled
-statement gives (1.54).
+The two integral forms of Hilbert's formula agree, the sum over `s ≠ 1` vanishes when `G_0 = 1`
+(take `N = 0`), and the bundled statement gives (1.54).
 -/
 
 open IsLocalRing IsDiscreteValuationRing
