@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean` (Mathlib):
+Copyright (c) 2024 David Loeffler. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: David Loeffler
+-/
+
 module
 
 public import MathlibExt.NumberTheory.QuadraticForms.BinaryThetaCompletedBound
@@ -37,8 +46,14 @@ namespace MetaMathlibExt
 
 open Complex Real MeasureTheory Set Filter Topology
 
--- The entire part of the completed Epstein zeta function of `|m + nw|²/Im w`, as the Mellin
--- transform of the modified theta function; defined for all `w`.
+/-- **The entire part of the completed Epstein zeta function of a binary form.** For `w ∈ ℂ` and
+`s ∈ ℂ`, `Λ₀(w, s)` is the Mellin transform `∫_0^∞ t^{s-1} f_w(t) dt` of the function `f_w` with
+`f_w(t) = Θ_w(t) - 1` for `t > 1`, `f_w(t) = Θ_w(t) - t^{-1}` for `0 < t < 1` and `f_w(1) = 0`,
+where `Θ_w(t) = ∑_{(m, n) ∈ ℤ²} e^{-π t Q_w(m, n)}` (`binaryTheta`) and
+`Q_w(m, n) = |m + nw|² / Im w`. For `Im w > 0` it is the `Λ₀` of `binaryThetaFEPair w`
+(`binaryThetaFEPair_Λ₀_eq`), the entire function `Λ(w, s) + 1/s + 1/(1 - s)`, with `Λ(w, s)` the
+completed Epstein zeta function of `Q_w`. The definition is the specialisation of Mathlib's
+`WeakFEPair.Λ₀` and `WeakFEPair.f_modif` to the theta function of `Q_w`, written for every `w`. -/
 noncomputable def binaryThetaΛ₀ (w s : ℂ) : ℂ :=
   mellin ((Ioi 1).indicator (fun x => binaryTheta w x - 1) +
     (Ioo 0 1).indicator (fun x => binaryTheta w x - ((1 : ℂ) * ((x ^ (-(1 : ℝ)) : ℝ) : ℂ)) • 1)) s
