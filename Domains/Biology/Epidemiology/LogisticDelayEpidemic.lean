@@ -63,7 +63,8 @@ equation gives, as in `MathlibExt.Biology.Dynamics.DelayedLogistic.IsSolution`.
 ## References
 
 * N. Sauer, *Epidemics: towards understanding undulation and decay*, Afrika Matematika 36
-  (2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133, whose numbering is used here).
+  (2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133); the equation and section numbers
+  cited here are the same in both versions.
 -/
 
 @[expose] public section
@@ -74,43 +75,57 @@ namespace Domains.Biology.Epidemiology.LogisticDelayEpidemic
 
 /-! ### The equations -/
 
-/-- `F` solves the logistic delay epidemic equation of Sauer (2025, eqs. (3.1)–(3.2)),
-`F'(t) = F(t) {β [1 - F(t)] - γ F(t - τ)}`, with history `Φ` on `[-τ, 0]`: `F = Φ` on
-`[-τ, 0]`, `F` is continuous on `[-τ, ∞)`, and at every `t ≥ 0` the right derivative of `F` is
-`F(t) {β [1 - F(t)] - γ F(t - τ)}`. Here `F` is the infected fraction, `β` the infection rate, `γ`
-the recovery rate and `τ` the infectious period; the intended domain is `β, γ, τ > 0`. -/
+/-- **Logistic delay epidemic equation.** `F` solves the logistic delay epidemic equation of
+Sauer (2025, eqs. (3.1)–(3.2)), `F'(t) = F(t) {β [1 - F(t)] - γ F(t - τ)}`, with history `Φ` on
+`[-τ, 0]`: `F = Φ` on `[-τ, 0]`, `F` is continuous on `[-τ, ∞)`, and at every `t ≥ 0` the right
+derivative of `F` is `F(t) {β [1 - F(t)] - γ F(t - τ)}`. Here `F` is the infected fraction, `β` the
+infection rate, `γ` the recovery rate and `τ` the infectious period; the intended domain is
+`β, γ, τ > 0`.
+
+Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
+(2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
 structure IsSolution (β γ τ : ℝ) (Φ F : ℝ → ℝ) : Prop where
   eqOn_history : EqOn F Φ (Icc (-τ) 0)
   continuousOn : ContinuousOn F (Ici (-τ))
   hasDerivWithinAt : ∀ t, 0 ≤ t →
     HasDerivWithinAt F (F t * (β * (1 - F t) - γ * F (t - τ))) (Ici t) t
 
-/-- `f` solves the scaled logistic delay epidemic equation of Sauer (2025, eqs. (3.3)–(3.4)),
-`f'(t) = β̃ f(t) {1 - β* f(t) - γ* f(t - 1)}` with `β̃ = β τ`, `β* = β / (β + γ)` and
-`γ* = γ / (β + γ)`, and with history `φ` on `[-1, 0]`: `f = φ` on `[-1, 0]`, `f` is continuous on
-`[-1, ∞)`, and at every `t ≥ 0` the right derivative of `f` is given by the equation. Time is
-measured in units of `τ` and `f` is the infected fraction divided by `β / (β + γ)`; the intended
-domain is `β, γ, τ > 0`. -/
+/-- **Scaled logistic delay epidemic equation.** `f` solves the scaled logistic delay epidemic
+equation of Sauer (2025, eqs. (3.3)–(3.4)), `f'(t) = β̃ f(t) {1 - β* f(t) - γ* f(t - 1)}` with
+`β̃ = β τ`, `β* = β / (β + γ)` and `γ* = γ / (β + γ)`, and with history `φ` on `[-1, 0]`: `f = φ` on
+`[-1, 0]`, `f` is continuous on `[-1, ∞)`, and at every `t ≥ 0` the right derivative of `f` is
+given by the equation. Time is measured in units of `τ` and `f` is the infected fraction divided
+by `β / (β + γ)`; the intended domain is `β, γ, τ > 0`.
+
+Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
+(2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
 structure IsScaledSolution (β γ τ : ℝ) (φ f : ℝ → ℝ) : Prop where
   eqOn_history : EqOn f φ (Icc (-1) 0)
   continuousOn : ContinuousOn f (Ici (-1))
   hasDerivWithinAt : ∀ t, 0 ≤ t → HasDerivWithinAt f
     (β * τ * f t * (1 - β / (β + γ) * f t - γ / (β + γ) * f (t - 1))) (Ici t) t
 
-/-- `ε` solves the linear delay equation `ε'(t) + b ε(t) + c ε(t - 1) = v(t)` with forcing `v`
-and history `φ` on `[-1, 0]` (Sauer 2025, eq. (5.3)): `ε = φ` on `[-1, 0]`, `ε` is continuous on
-`[-1, ∞)`, and at every `t ≥ 0` the right derivative of `ε` is `v(t) - b ε(t) - c ε(t - 1)`.
-With `v = 0`, `b = β̃ β*` and `c = β̃ γ*` it is the linearization (5.2) of the scaled equation
-(`IsScaledSolution`) at its equilibrium `1`. -/
+/-- **Linear delay equation with forcing.** `ε` solves the linear delay equation
+`ε'(t) + b ε(t) + c ε(t - 1) = v(t)` with forcing `v` and history `φ` on `[-1, 0]` (Sauer 2025,
+eq. (5.3)): `ε = φ` on `[-1, 0]`, `ε` is continuous on `[-1, ∞)`, and at every `t ≥ 0` the right
+derivative of `ε` is `v(t) - b ε(t) - c ε(t - 1)`. With `v = 0`, `b = β̃ β*` and `c = β̃ γ*` it is
+the linearization (5.2) of the scaled equation (`IsScaledSolution`) at its equilibrium `1`.
+
+Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
+(2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
 structure IsLinearSolution (b c : ℝ) (v φ ε : ℝ → ℝ) : Prop where
   eqOn_history : EqOn ε φ (Icc (-1) 0)
   continuousOn : ContinuousOn ε (Ici (-1))
   hasDerivWithinAt : ∀ t, 0 ≤ t →
     HasDerivWithinAt ε (v t - b * ε t - c * ε (t - 1)) (Ici t) t
 
-/-- The characteristic function `h(s) = s + b (1 + ρ e^{-s})` of the linear delay equation
-`ε'(t) + b ε(t) + ρ b ε(t - 1) = 0` (Sauer 2025, eq. (6.1), with `c = ρ b`): `t ↦ e^{s t}` solves
-that equation on all of `ℝ` exactly when `h(s) = 0`. -/
+/-- **Characteristic function of the linearized logistic delay epidemic equation.** The function
+`h(s) = s + b (1 + ρ e^{-s})` of the linear delay equation `ε'(t) + b ε(t) + ρ b ε(t - 1) = 0`
+(Sauer 2025, eq. (6.1), with `c = ρ b`): `t ↦ e^{s t}` solves that equation on all of `ℝ` exactly
+when `h(s) = 0`.
+
+Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
+(2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
 noncomputable def charFun (b ρ : ℝ) (s : ℂ) : ℂ :=
   s + b * (1 + ρ * Complex.exp (-s))
 
