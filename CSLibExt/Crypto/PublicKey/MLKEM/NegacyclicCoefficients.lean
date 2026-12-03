@@ -43,7 +43,7 @@ compression map `(coefficientCompression q d).1` to each entry of the coefficien
 Source: National Institute of Standards and Technology, FIPS 203 (2024), §2.4.4, Eqs. (2.4)–(2.5)
 (an element of `R_q` is represented by the array of its coefficients), §2.4.8, Eq. (2.15)
 (`Compress_d` applied to an array acts on each entry) and §4.2.1, Eq. (4.7) (`Compress_d`), at
-`n = 256`. -/
+`q = 3329`, `n = 256` and `d < 12`. -/
 theorem compressPolynomial_eq_comp_coeffEquiv (d : ℕ) (f : NegacyclicRing (ZMod q) n) :
     compressPolynomial d (NeZero.pos n) f =
       (coefficientCompression q d).1 ∘ NegacyclicRing.coeffEquiv (ZMod q) n f := by
@@ -52,14 +52,16 @@ theorem compressPolynomial_eq_comp_coeffEquiv (d : ℕ) (f : NegacyclicRing (ZMo
   rw [compressPolynomial_mk_apply, Function.comp_apply, NegacyclicRing.coeffEquiv_apply,
     AdjoinRoot.modByMonicHom_mk]
 
-/-- **ML-KEM decompression to negacyclic coefficient vectors.** For nonzero `q`, `n ≥ 1` and
-natural width `d`, the coefficient vector `NegacyclicRing.coeffEquiv (ZMod q) n` of the element
-`decompressPolynomial d a` of `ℤ_q[X]/(X^n + 1)`, for `a : Fin n → ZMod (2 ^ d)`, applies the scalar
-decompression map `(coefficientCompression q d).2` to each entry of `a`.
+/-- **ML-KEM decompression to negacyclic coefficient vectors.** For nonzero `q`, `n ≥ 1`, natural
+width `d` and `a : Fin n → ZMod (2 ^ d)`, the coefficient vector
+`NegacyclicRing.coeffEquiv (ZMod q) n` of the element `decompressPolynomial d a` of
+`ℤ_q[X]/(X^n + 1)` is the scalar decompression map `(coefficientCompression q d).2` applied to each
+entry of `a`.
 
 Source: National Institute of Standards and Technology, FIPS 203 (2024), §2.4.4, Eqs. (2.4)–(2.5)
 (an element of `R_q` is represented by the array of its coefficients), §2.4.8 (an algorithm applied
-to an array acts on each entry) and §4.2.1, Eq. (4.8) (`Decompress_d`), at `n = 256`. -/
+to an array acts on each entry) and §4.2.1, Eq. (4.8) (`Decompress_d`), at `q = 3329`, `n = 256`
+and `d < 12`. -/
 theorem coeffEquiv_decompressPolynomial (d : ℕ) (a : Fin n → ZMod (2 ^ d)) :
     NegacyclicRing.coeffEquiv (ZMod q) n (decompressPolynomial d a) =
       (coefficientCompression q d).2 ∘ a := by
