@@ -79,7 +79,7 @@ public def IsCommaTerminating (b v : Nat) : Prop :=
 
 /-- **Leading digit from power and digit bounds.** If `b ^ k ≤ n < b ^ (k + 1)` and
 `d * b ^ k ≤ n < (d + 1) * b ^ k`, then `d` is the leading digit of `n` in base `b`. -/
-public theorem comma_msd_eq_of_pow_bounds {b n k d : ℕ} (hlo : b ^ k ≤ n)
+public theorem commaMsd_eq_of_pow_bounds {b n k d : ℕ} (hlo : b ^ k ≤ n)
     (hhi : n < b ^ (k + 1)) (hdlo : d * b ^ k ≤ n) (hdhi : n < (d + 1) * b ^ k) :
     commaMsd b n = d := by
   rw [commaMsd, Nat.log_eq_of_pow_le_of_lt_pow hlo hhi]
@@ -87,14 +87,14 @@ public theorem comma_msd_eq_of_pow_bounds {b n k d : ℕ} (hlo : b ^ k ≤ n)
 
 /-- **Recognizing candidates from a positive starting value.** When `0 < n`, a digit `y` is a
 candidate exactly when it is the leading digit after adding `b * (n % b) + y` to `n`. -/
-public theorem is_comma_candidate_iff_of_pos {b n : ℕ} {y : Fin b} (hn : 0 < n) :
+public theorem isCommaCandidate_iff_of_pos {b n : ℕ} {y : Fin b} (hn : 0 < n) :
     IsCommaCandidate b n y ↔ commaMsd b (n + b * (n % b) + y.val) = y.val := by
   change (0 < n + b * (n % b) + y.val ∧ _) ↔ _
   exact and_iff_right (by omega)
 
 /-- **The least candidate gives the comma successor.** The successor is obtained by adding
 `b * (n % b) + y` for the least element `y` of the set of candidate digits. -/
-public theorem is_comma_succ_iff_isLeast {b n m : ℕ} :
+public theorem isCommaSucc_iff_isLeast {b n m : ℕ} :
     IsCommaSucc b n m ↔ ∃ y : Fin b, IsLeast {z | IsCommaCandidate b n z} y ∧
       m = n + b * (n % b) + y.val := by
   constructor
@@ -106,12 +106,12 @@ public theorem is_comma_succ_iff_isLeast {b n m : ℕ} :
 private theorem comma_msd_two_of_pos {n : ℕ} (hn : 0 < n) : commaMsd 2 n = 1 := by
   have hlo := Nat.pow_log_le_self 2 hn.ne'
   have hhi := Nat.lt_pow_succ_log_self (b := 2) (by decide) n
-  exact comma_msd_eq_of_pow_bounds hlo hhi (by simpa only [Nat.one_mul] using hlo)
+  exact commaMsd_eq_of_pow_bounds hlo hhi (by simpa only [Nat.one_mul] using hlo)
     (by simpa only [Nat.pow_succ'] using hhi)
 
 /-- **The binary comma successor.** In base two the candidate digit is always `1`, so `m` is the
 comma successor of `n` exactly when `m = n + 2 * (n % 2) + 1`. -/
-public theorem is_comma_succ_two_iff {n m : ℕ} :
+public theorem isCommaSucc_two_iff {n m : ℕ} :
     IsCommaSucc 2 n m ↔ m = n + 2 * (n % 2) + 1 := by
   let y : Fin 2 := 1
   have hc : IsCommaCandidate 2 n y := ⟨by change 0 < n + 2 * (n % 2) + 1; omega,
@@ -124,7 +124,7 @@ public theorem is_comma_succ_two_iff {n m : ℕ} :
     rw [comma_msd_two_of_pos hz.1] at hzval
     change 1 ≤ z.val
     omega
-  rw [is_comma_succ_iff_isLeast]
+  rw [isCommaSucc_iff_isLeast]
   constructor
   · rintro ⟨z, hz, rfl⟩
     rw [hz.unique isLeast]
@@ -133,9 +133,9 @@ public theorem is_comma_succ_two_iff {n m : ℕ} :
 
 /-- **A successor rules out terminality.** A comma successor supplies a candidate digit,
 which a terminal value does not have. -/
-public theorem IsCommaSucc.not_terminal {b n m : ℕ} (h : IsCommaSucc b n m) :
+public theorem IsCommaSucc.not_isCommaTerminal {b n m : ℕ} (h : IsCommaSucc b n m) :
     ¬ IsCommaTerminal b n := by
-  obtain ⟨y, hy, -⟩ := is_comma_succ_iff_isLeast.mp h
+  obtain ⟨y, hy, -⟩ := isCommaSucc_iff_isLeast.mp h
   exact fun hterm => hterm y hy.1
 
 end

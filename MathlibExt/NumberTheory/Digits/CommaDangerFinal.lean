@@ -16,16 +16,24 @@ public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.ModEq
 import MathlibExt.NumberTheory.Digits.CommaChildParent
 
 /-!
-# Final values in comma-sequence danger intervals
+# Final values in danger intervals and the reduced comma digraph
 
-All numbers in a danger interval below the cutoff have the same leading digit. A candidate
-strictly below the cutoff must use this digit and is necessarily the least candidate.
+For `2 ≤ b`, `1 ≤ d < b` and `k > 2`, `commaDanger_final_iff_mem` characterizes the final
+values in the danger interval below `d b^k`. All numbers in the interval have the same
+leading digit, and a candidate strictly below the cutoff must use this digit and is
+necessarily the least candidate.
 Writing the offset with two base digits gives the exact condition for no such successor.
+
+The comma map relates a starting value to a final value in the next danger interval. Its
+reduced digraph records offsets and residues of the exponent, and
+`commaReducedGraphEdge_degree_le_one` proves that for `b ≥ 2` each vertex has at most
+one outgoing and at most one incoming edge. This does not assert well-definedness.
 
 ## References
 
@@ -84,7 +92,7 @@ private theorem msd_of_between {b d k m : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hd
       simpa only [Nat.one_mul] using Nat.mul_le_mul_right p (show 1 ≤ b - 1 by omega)
     have hnext : m < b ^ (k - 1 + 1) := by
       rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)]
-    apply comma_msd_eq_of_pow_bounds (hple.trans hlast) hnext hlast
+    apply commaMsd_eq_of_pow_bounds (hple.trans hlast) hnext hlast
     rwa [Nat.sub_add_cancel (by omega : 1 ≤ b), ← hpow]
   · rw [ite_eq_right h]
     have hsq : b ^ 2 ≤ b ^ k := Nat.pow_le_pow_right (by omega) (by omega)
@@ -98,7 +106,7 @@ private theorem msd_of_between {b d k m : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (hd
     have hnext : m < b ^ (k + 1) := by
       rw [Nat.pow_succ']
       exact hhi.trans_le (Nat.mul_le_mul_right _ hdb.le)
-    apply comma_msd_eq_of_pow_bounds hpow hnext hlast
+    apply commaMsd_eq_of_pow_bounds hpow hnext hlast
     rwa [Nat.sub_add_cancel hd]
 
 -- A candidate strictly below the cutoff is already the least candidate.
@@ -129,27 +137,27 @@ private theorem nonescaping_iff {b d k u : ℕ} (hb : 2 ≤ b) (hd : 1 ≤ d) (h
     have ht : a + e < M := by dsimp only [a]; omega
     let y : Fin b := ⟨e, he⟩
     have hc : IsCommaCandidate b n y :=
-      (is_comma_candidate_iff_of_pos hnpos).mpr (hbelow e ht)
+      (isCommaCandidate_iff_of_pos hnpos).mpr (hbelow e ht)
     have next : IsCommaSucc b n (a + e) := by
-      refine is_comma_succ_iff_isLeast.mpr ⟨y, ⟨hc, ?_⟩, rfl⟩
+      refine isCommaSucc_iff_isLeast.mpr ⟨y, ⟨hc, ?_⟩, rfl⟩
       intro z hzC
       apply le_of_not_gt
       intro hz
       change z.val < e at hz
-      have hzC := (is_comma_candidate_iff_of_pos hnpos).mp hzC
+      have hzC := (isCommaCandidate_iff_of_pos hnpos).mp hzC
       change commaMsd b (a + z.val) = z.val at hzC
       rw [hbelow z.val (by omega)] at hzC
       omega
     rcases out with hterm | hall
-    · exact (next.not_terminal hterm).elim
+    · exact (next.not_isCommaTerminal hterm).elim
     · exact (not_le_of_gt ht) (hall _ next)
   · intro hnonesc
     right
     intro m hm
     by_contra! hm'
-    obtain ⟨y, hy, rfl⟩ := is_comma_succ_iff_isLeast.mp hm
+    obtain ⟨y, hy, rfl⟩ := isCommaSucc_iff_isLeast.mp hm
     change a + y.val < M at hm'
-    have hy := (is_comma_candidate_iff_of_pos hnpos).mp hy.1
+    have hy := (isCommaCandidate_iff_of_pos hnpos).mp hy.1
     change commaMsd b (a + y.val) = y.val at hy
     rw [hbelow y.val hm'] at hy
     dsimp only [a] at hm'
@@ -329,6 +337,15 @@ Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, display (3). -/
 public def commaCycleSum (b d u : ℕ) : ℕ :=
   ∑ m ∈ Finset.range (b / Nat.gcd b d), (((((m * d : ℕ) : ℤ) - u) % b).toNat * b + d)
 
+/-- **Computing a comma cycle sum from residues.** The cycle sum is `b` times the sum of its
+leading coefficients, plus `d` times its length `b / gcd(b, d)`. -/
+public theorem commaCycleSum_eq_sum_residues_mul_add (b d u : ℕ) :
+    commaCycleSum b d u =
+      (∑ m ∈ Finset.range (b / Nat.gcd b d), ((((m * d : ℕ) : ℤ) - u) % b).toNat) * b +
+        b / Nat.gcd b d * d := by
+  simp only [commaCycleSum, Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_const,
+    Finset.card_range, nsmul_eq_mul, Nat.cast_id]
+
 /-- Characteristic value: `S_{10}(1, 3) = 460`. In the source this is the sum of the cycle of
 differences `71, 81, 91, 1, 11, …, 61` of the base-`10` comma sequence from `997 = 1 · 10³ - 3`,
 which is not proved here.
@@ -390,17 +407,19 @@ public theorem commaReducedGraphEdge_source {b : ℕ} {v w : ℕ × ℕ × ℕ}
 
 end
 
-/-- **Comma interval steps by reachability and the cutoff.** A step reaches the value at the
-positive target offset (at most `b²`), and every successor from that value is at or above the
-next cutoff. This includes terminal values, which have no successors. -/
-public theorem comma_interval_step_iff {b d u k v : ℕ} :
+/-- **Comma interval steps by reachability and the cutoff.** A step `commaIntervalStep b d u k v`
+holds iff `0 < v ≤ b²`, the comma sequence from `d b^k - u` reaches `top - v` (possibly in zero
+steps), and every comma successor of `top - v` is at least `top`. Here `top = (d + 1) b^k`
+if `d < b - 1`, and `top = b^(k + 1)` otherwise. Subtraction is in `ℕ`. The successor
+condition holds vacuously in the terminal case. -/
+public theorem commaIntervalStep_iff {b d u k v : ℕ} :
     commaIntervalStep b d u k v ↔
       let top := if d < b - 1 then (d + 1) * b ^ k else b ^ (k + 1)
       0 < v ∧ v ≤ b ^ 2 ∧ Relation.ReflTransGen (IsCommaSucc b) (d * b ^ k - u) (top - v) ∧
         ∀ m, IsCommaSucc b (top - v) m → top ≤ m := by
   constructor
   · rintro ⟨hv, hb, hpath, hterm | hcross⟩
-    · exact ⟨hv, hb, hpath, fun _ h => (h.not_terminal hterm).elim⟩
+    · exact ⟨hv, hb, hpath, fun _ h => (h.not_isCommaTerminal hterm).elim⟩
     · exact ⟨hv, hb, hpath, hcross⟩
   · rintro ⟨hv, hb, hpath, hcross⟩
     exact ⟨hv, hb, hpath, Or.inr hcross⟩
@@ -408,6 +427,7 @@ public theorem comma_interval_step_iff {b d u k v : ℕ} :
 -- In base two the two differences in every cycle are 1 and 3, including at offset zero.
 private theorem binary_cycle_sum {u : ℕ} (hu : u = 0 ∨ u = 1 ∨ u = 3) :
     commaCycleSum 2 1 u = 4 := by
+  rw [commaCycleSum_eq_sum_residues_mul_add]
   rcases hu with rfl | rfl | rfl <;> decide
 
 -- Each relevant power sequence is eventually zero modulo 4, hence has period one.
@@ -426,7 +446,7 @@ private theorem binary_period (u : ℕ) (hu : u = 0 ∨ u = 1 ∨ u = 3) :
 /-- **Edges in the reduced binary comma graph.** The only possible vertices have leading digit
 `1`, final offset `1` or `3`, and phase `0`. An edge between such vertices is exactly an interval
 step for all sufficiently large exponents, with no residue restriction. -/
-public theorem comma_reduced_graph_edge_two_iff {v w : ℕ × ℕ × ℕ} :
+public theorem commaReducedGraphEdge_two_iff {v w : ℕ × ℕ × ℕ} :
     commaReducedGraphEdge 2 v w ↔
       v.1 = 1 ∧ w.1 = 1 ∧ (v.2.1 = 1 ∨ v.2.1 = 3) ∧ (w.2.1 = 1 ∨ w.2.1 = 3) ∧
       v.2.2 = 0 ∧ w.2.2 = 0 ∧ ∃ K, ∀ k ≥ K, commaIntervalStep 2 1 v.2.1 k w.2.1 := by
@@ -480,12 +500,12 @@ open Function Relation
 
 private theorem commaSucc_rightUnique (b : ℕ) : Relator.RightUnique (IsCommaSucc b) := by
   intro n m m' h h'
-  obtain ⟨y, hy, rfl⟩ := is_comma_succ_iff_isLeast.mp h
-  obtain ⟨z, hz, rfl⟩ := is_comma_succ_iff_isLeast.mp h'
+  obtain ⟨y, hy, rfl⟩ := isCommaSucc_iff_isLeast.mp h
+  obtain ⟨z, hz, rfl⟩ := isCommaSucc_iff_isLeast.mp h'
   rw [hy.unique hz]
 
 private theorem commaSucc_le {b x y : ℕ} (h : IsCommaSucc b x y) : x ≤ y := by
-  obtain ⟨z, -, rfl⟩ := is_comma_succ_iff_isLeast.mp h
+  obtain ⟨z, -, rfl⟩ := isCommaSucc_iff_isLeast.mp h
   omega
 
 /-- **Comma paths do not decrease.** Along any finite path of comma successors, the starting
@@ -510,8 +530,8 @@ private theorem comparable_of_commaPath_to {b x y z : ℕ} (hb : 2 ≤ b) (hx : 
   let r (a c : ℕ) := 0 < a ∧ IsCommaSucc b a c
   have huniq : Relator.RightUnique (swap r) := by
     intro w a c ha hc
-    obtain ⟨i, hi, heq⟩ := is_comma_succ_iff_isLeast.mp ha.2
-    obtain ⟨j, hj, heq'⟩ := is_comma_succ_iff_isLeast.mp hc.2
+    obtain ⟨i, hi, heq⟩ := isCommaSucc_iff_isLeast.mp ha.2
+    obtain ⟨j, hj, heq'⟩ := isCommaSucc_iff_isLeast.mp hc.2
     have hp := (commaChild_parent_eq b w hb).1 a ha.1 ⟨i, hi.1, heq⟩
     have hp' := (commaChild_parent_eq b w hb).1 c hc.1 ⟨j, hj.1, heq'⟩
     exact_mod_cast hp.trans hp'.symm
@@ -528,7 +548,7 @@ private theorem eq_of_commaPath_of_final {b top x y : ℕ}
   rcases h.cases_head with heq | ⟨m, hxm, hmy⟩
   · exact heq
   · rcases hx with ht | htop
-    · exact (hxm.not_terminal ht).elim
+    · exact (hxm.not_isCommaTerminal ht).elim
     · exact ((htop _ hxm).not_gt (lt_of_le_of_lt (le_of_comma_path hmy) hy)).elim
 
 private theorem exists_common_lift {L κ K K' : ℕ} (hκ : κ < L) :
@@ -558,8 +578,8 @@ private theorem commaReducedGraphEdge_rightUnique {b : ℕ} (hb : 2 ≤ b) :
   obtain ⟨hd, -, he, hρ, K, hK⟩ := h
   obtain ⟨-, -, he', hρ', K', hK'⟩ := h'
   obtain ⟨k, hk, hk', hlarge, hres⟩ := exists_common_lift (K := K) (K' := K') hd.2.2.2
-  obtain ⟨hv, hvb, hpath, hfinal⟩ := comma_interval_step_iff.mp (hK k hk hres)
-  obtain ⟨hv', hvb', hpath', hfinal'⟩ := comma_interval_step_iff.mp (hK' k hk' hres)
+  obtain ⟨hv, hvb, hpath, hfinal⟩ := commaIntervalStep_iff.mp (hK k hk hres)
+  obtain ⟨hv', hvb', hpath', hfinal'⟩ := commaIntervalStep_iff.mp (hK' k hk' hres)
   change 0 < v at hv
   change v ≤ b ^ 2 at hvb
   change 0 < v' at hv'
