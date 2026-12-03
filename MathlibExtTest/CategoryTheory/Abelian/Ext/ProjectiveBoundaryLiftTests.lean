@@ -58,7 +58,7 @@ private abbrev QNext {X₀ X₁ : C} (f : X₁ ⟶ X₀) :
   ⟨Projective.syzygies f, Projective.d f,
     (Category.assoc (Projective.π (kernel f)) (kernel.ι f) f).trans
       ((congrArg (fun g : kernel f ⟶ X₀ => Projective.π (kernel f) ≫ g)
-        (kernel.condition f)).trans (comp_zero (Projective.π (kernel f))))⟩
+        (kernel.condition f)).trans comp_zero)⟩
 
 -- The native chain constructor is instantiated at this epimorphism, before any comparison.
 private abbrev QComplex : ChainComplex C ℕ :=
@@ -179,7 +179,8 @@ private lemma lift_zero_quotient :
   rw [hq, hε, Category.comp_id] at h
   have hv := ConcreteCategory.congr_hom h (1 : ℤ)
   change quotient.hom (lift₀.hom (1 : ℤ)) = quotient.hom (1 : ℤ) at hv
-  simpa only [quotient_apply, Int.cast_one] using hv
+  exact (quotient_apply (lift₀.hom (1 : ℤ))).symm.trans
+    (hv.trans ((quotient_apply (1 : ℤ)).trans Int.cast_one))
 
 private lemma lift_zero_nonzero : lift₀.hom (1 : ℤ) ≠ 0 := by
   intro h
