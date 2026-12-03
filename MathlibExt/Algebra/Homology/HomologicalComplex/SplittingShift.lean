@@ -114,7 +114,6 @@ lemma cochainShift_ofIso (s : Splitting K) (e : K ≅ L) (a : ℤ) :
         ((CategoryTheory.shiftFunctor (CochainComplex C ℤ) a).mapIso e) := by
   ext i j
   simp only [ofIso_hom, cochainShift_hom, Functor.mapIso_hom, Functor.mapIso_inv,
-
     CochainComplex.shiftFunctor_map_f', Linear.units_smul_comp,
     Linear.comp_units_smul]
 
@@ -145,9 +144,7 @@ lemma cochainShift_add (s : Splitting K) (a b : ℤ) :
         ((CategoryTheory.shiftFunctorAdd (CochainComplex C ℤ) a b).app K) =
       (s.cochainShift a).cochainShift b := by
   ext i j
-  simp only [ofIso_hom, cochainShift_hom
-
-    ]
+  simp only [ofIso_hom, cochainShift_hom]
   have hi : i + b + a = i + (a + b) := by omega
   have hj : j + b + a = j + (a + b) := by omega
   change (K.XIsoOfEq hi).hom ≫

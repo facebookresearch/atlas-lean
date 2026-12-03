@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Int.Interval
+public import Mathlib.RingTheory.PowerSeries.PiTopology
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Partition.GenFun
@@ -18,7 +19,7 @@ import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
@@ -43,6 +44,12 @@ q^{m(3m+1)/2}$, the quintuple product identity at $z = i$. The proof works as fo
 * The resulting identity between functions on the unit disk is transferred to integer power
   series, combined with the product formula for the generating function of distinct odd parts,
   and read off coefficientwise.
+
+## References
+
+* Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
+  INTEGERS 26 (2026), Article A60, pp. 1–13: p. 11, the generating function of $p_{do}(n)$
+  preceding Theorem 13, and Corollary 4. https://math.colgate.edu/~integers/aa60/aa60.pdf
 -/
 
 open PowerSeries
@@ -448,19 +455,6 @@ private lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents
   | zero => simpa using represents_const 1
   | succ n ih => simpa only [pow_succ] using ih.mul hf
 
-private lemma qEulerProduct_eq_expand (k : ℕ) (hk : k ≠ 0) :
-    qEulerProduct k = expand k hk (pentagonalSeries ℤ) := by
-  have cont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have prod := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using prod.tprod_eq
-
 private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
   rw [qEulerProduct_eq_expand k hk]
@@ -644,8 +638,12 @@ private lemma hasProd_qEulerProduct (k : ℕ) (hk : k ≠ 0) :
     ring_nf
   exact hm.hasProd
 
-/-- `D f₁ f₄ = f₂²`, from `(1 + q^{2k+1}) (1 - q^{2k+1}) = 1 - q^{4k+2}`. -/
-private lemma formal_D : Dser * (qEulerProduct 1 * qEulerProduct 4) = qEulerProduct 2 ^ 2 := by
+/-- **Euler quotient for the distinct odd-part product.** If `D` is the coefficientwise
+product of `1 + X^(2*k+1)` over natural numbers `k` and `fₖ` is the `k`th Euler product,
+then `D * (f₁ * f₄) = f₂^2`. -/
+public lemma _root_.MetaMathlibExt.oddDistinctParts_mul_euler {D : ℤ⟦X⟧}
+    (hD : HasProd (fun k : ℕ => (1 : ℤ⟦X⟧) + X ^ (2 * k + 1)) D) :
+    D * (qEulerProduct 1 * qEulerProduct 4) = qEulerProduct 2 ^ 2 := by
   have hO := (multipliable_one_sub_X_pow_lin 2 1 two_ne_zero).hasProd
   have hO₂ := (multipliable_one_sub_X_pow_lin 4 2 (by norm_num)).hasProd
   set O := ∏' k : ℕ, ((1 : ℤ⟦X⟧) - X ^ (2 * k + 1))
@@ -660,11 +658,14 @@ private lemma formal_D : Dser * (qEulerProduct 1 * qEulerProduct 4) = qEulerProd
       (hO₂.congr_fun fun k => by ring_nf)
       ((hasProd_qEulerProduct 4 (by norm_num)).congr_fun fun k => by ring_nf)
     exact hs.unique (hasProd_qEulerProduct 2 two_ne_zero)
-  have h3 : Dser * O = O₂ := (hasProd_Dser.mul hO).unique (hO₂.congr_fun fun k => by ring)
-  calc Dser * (qEulerProduct 1 * qEulerProduct 4)
-      = (Dser * O) * qEulerProduct 2 * qEulerProduct 4 := by rw [← h1]; ring
+  have h3 : D * O = O₂ := (hD.mul hO).unique (hO₂.congr_fun fun k => by ring)
+  calc D * (qEulerProduct 1 * qEulerProduct 4)
+      = (D * O) * qEulerProduct 2 * qEulerProduct 4 := by rw [← h1]; ring
     _ = qEulerProduct 2 * (O₂ * qEulerProduct 4) := by rw [h3]; ring
     _ = qEulerProduct 2 ^ 2 := by rw [h2]; ring
+
+private lemma formal_D : Dser * (qEulerProduct 1 * qEulerProduct 4) = qEulerProduct 2 ^ 2 :=
+  oddDistinctParts_mul_euler hasProd_Dser
 
 /-! ### Reading off coefficients -/
 
@@ -719,6 +720,15 @@ private lemma coeff_qEulerProduct_two_eq_zero {n i : ℕ} (hi : i ≤ n)
   · rfl
 
 end oddDistincts_pentagonal_recurrence
+
+/-- **Product for partitions into distinct odd parts.** The product of $1+X^{2k+1}$ over
+natural numbers $k$ converges coefficientwise to the series counting partitions into distinct
+odd parts. -/
+public theorem _root_.Nat.Partition.exists_hasProd_oddDistincts :
+    ∃ D : ℤ⟦X⟧, HasProd (fun k : ℕ => (1 : ℤ⟦X⟧) + X ^ (2 * k + 1)) D ∧
+      ∀ n, coeff n D = ((Nat.Partition.oddDistincts n).card : ℤ) :=
+  ⟨oddDistincts_pentagonal_recurrence.Dser, oddDistincts_pentagonal_recurrence.hasProd_Dser,
+    fun n => coeff_mk n _⟩
 
 open oddDistincts_pentagonal_recurrence in
 /-- **Pentagonal recurrence for partitions into distinct odd parts.** Let $\operatorname{pdo}(m)$

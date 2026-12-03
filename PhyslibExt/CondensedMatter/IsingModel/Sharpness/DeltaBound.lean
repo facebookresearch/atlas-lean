@@ -547,7 +547,6 @@ lemma claim2_ising_gated (β : ℝ) (J : Sym2 V → ℝ)
         gatedSourcePairSum G β J ∅ ∅ (fun m => notConnComp G m g = S) := by
   unfold gatedSourcePairSum
   simpa only [ofEdgeFun_add] using claim2_ising G β J S g hg o x ho hx
-    (ne_of_gt (Ising.acr_currentSum_empty_pos G β (couplingIn J S)))
 
 open Classical in
 lemma sourcePairDisconn_partition_o_self (β : ℝ) (J : Sym2 V → ℝ)

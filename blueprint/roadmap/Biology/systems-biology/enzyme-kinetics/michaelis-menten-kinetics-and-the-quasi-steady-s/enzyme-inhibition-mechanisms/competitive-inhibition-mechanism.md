@@ -4,13 +4,13 @@ The competitive-inhibition mechanism is the reaction network $E + S \rightleftha
 
 Take the six species $S, I, E, ES, EI, P$ (substrate, inhibitor, free enzyme, enzyme–substrate
 complex, dead-end enzyme–inhibitor complex, product), with concentrations $s, i, e, c, y, p$, and the
-[chemical reaction network](../../../../../Dynamics/smooth-dynamics/reaction-network.md) with the five
+[chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with the five
 reactions
 
 $$E + S \xrightarrow{k_1} ES, \qquad ES \xrightarrow{k_{-1}} E + S, \qquad ES \xrightarrow{k_2} E + P, \qquad E + I \xrightarrow{k_3} EI, \qquad EI \xrightarrow{k_{-3}} E + I,$$
 
 with real rate constants. In the model $k_1, k_2, k_3, k_{-3} > 0$ and $k_{-1} \ge 0$. Its
-[mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md) gives the system
+[mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md) gives the system
 
 $$s' = -k_1 e s + k_{-1} c, \qquad i' = -k_3 e i + k_{-3} y, \qquad p' = k_2 c,$$
 
@@ -25,8 +25,8 @@ and $EI$ gives back the [Michaelis–Menten system](../is-solution.md) with $k_b
 
 ## Depends on
 
-- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 - [Michaelis constant](../michaelis-constant.md)
 
 ## Proof depends on
