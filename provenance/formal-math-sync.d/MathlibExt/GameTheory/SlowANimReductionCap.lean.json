@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimReductionCap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4135a585b279cced955e7738ea5e22476d7001970741c2790ed7ba5aebd9ef63", "rationale": "Move and prove slowANimLegalSeq_reduction_iff from WantedExt/Combinatorics/SlowANimWanted.lean, preserving its statement and docstring. Also: Use the owning module’s public reachability and unplayable-token lemmas in the legal-sequence proof. Also: Use the renamed public reachability bound."}
+  ]
+}
