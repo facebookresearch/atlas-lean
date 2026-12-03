@@ -13,11 +13,14 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
-# Hecke eigenvalues of Eisenstein series
+# The Hecke recurrence for the twisted divisor sums of Eisenstein series
 
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_eisCoeff`: the twisted divisor sums
-  `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}`,
-  satisfy the Hecke recurrence with eigenvalue `ψ(p) + φ(p) p^{k-1}` at primes `p ∤ uv`.
+  `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy the Hecke recurrence with eigenvalue
+  `ψ(p) + φ(p) p^{k-1}` at primes `p ∤ uv`. For primitive characters and positive weight they are,
+  for `n ≥ 1`, the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
+  arbitrary data the divisor sum is used as an arithmetic function. That the series is a modular
+  form and an eigenform of `T_p` is a separate result (Stein, §5.3), not proved here.
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_raise`: the recurrence passes to `f(q^t)`, `t ∣ N`.
 -/
 
@@ -28,12 +31,17 @@ namespace MetaMathlibExt.EisensteinHecke
 
 variable (k : ℕ) {u v : ℕ} (ψ : DirichletCharacter ℂ u) (φ : DirichletCharacter ℂ v)
 
--- The twisted divisor sum `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, the `n`-th
--- `q`-coefficient (`n ≥ 1`) of the Eisenstein series `E_k^{ψ,φ}`.
+/-- The twisted divisor sum `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, with `k - 1` the
+truncated subtraction of natural numbers (so the exponent is `0` when `k = 0`). It is `0` at
+`n = 0`, where the sum is empty. For primitive characters `ψ`, `φ` and positive weight `k`, its
+values at `n ≥ 1` are the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
+arbitrary characters and weights it is used here as an arithmetic function. -/
 noncomputable def eisCoeff (n : ℕ) : ℂ :=
   ∑ d ∈ n.divisors, ψ ((n / d : ℕ) : ZMod u) * φ (d : ZMod v) * (d : ℂ) ^ (k - 1)
 
--- `eisCoeff` as a Dirichlet convolution of multiplicative functions.
+/-- The arithmetic function `(n ↦ ψ(n)) * (n ↦ φ(n) n^{k-1})`, the Dirichlet convolution of the
+characters `ψ` and `φ` (as arithmetic functions, `0` at `0`), the second multiplied pointwise by
+`n ↦ n^{k-1}` with truncated `k - 1`. It agrees with `eisCoeff` at every `n` (`eisFun_apply`). -/
 noncomputable def eisFun : ArithmeticFunction ℂ :=
   (toArithmeticFunction fun x => ψ (x : ZMod u)) *
     ((toArithmeticFunction fun x => φ (x : ZMod v)).pmul (ArithmeticFunction.pow (k - 1) :
@@ -81,13 +89,19 @@ theorem eisCoeff_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
   push_cast
   ring
 
-/-- **The `q`-coefficients of Eisenstein series satisfy the Hecke recurrence.** For Dirichlet
+/-- **Twisted divisor sums satisfy the Hecke recurrence.** For Dirichlet
 characters `ψ` mod `u` and `φ` mod `v` and a prime `p ∤ uv`, the twisted divisor sums
 `σ(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy
 $$\sigma(pn) + \psi(p)\varphi(p)p^{k-1}\,\sigma(n/p)
   = \bigl(\psi(p) + \varphi(p)p^{k-1}\bigr)\,\sigma(n),$$
-with `σ(n/p) = 0` when `p ∤ n`. So the Eisenstein series `E_k^{ψ,φ}` is an eigenvector of `T_p`,
-`p ∤ uv`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
+with `σ(n/p) = 0` when `p ∤ n`. Here `k - 1` is the truncated subtraction of natural numbers and
+`σ(0) = 0`.
+
+For primitive characters `ψ`, `φ` and positive weight `k`, `σ(n)`, `n ≥ 1`, is the coefficient of
+`q^n` in the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for arbitrary data `σ` is used as an
+arithmetic function. The recurrence is the one satisfied by the coefficients of a `T_p`-eigenform
+with eigenvalue `ψ(p) + φ(p) p^{k-1}`. That `E_k^{ψ,φ}` is a modular form and such an eigenform is
+Stein's separate result (Theorem 5.10, under its hypotheses on `ψ`, `φ` and `k`), not proved here.
 
 The proof uses the multiplicativity of `σ` (a Dirichlet convolution of multiplicative functions)
 and, at a prime power, the recurrence of the complete homogeneous sums in `ψ(p)` and

@@ -13,45 +13,56 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.Algebra.BigOperators.Associated
 public import Mathlib.Data.Nat.GCD.BigOperators
+public import MathlibExt.NumberTheory.ArithmeticFunction.PrimePowerValues
 
 /-!
 # Multiplicativity of the coefficients of a Hecke eigenform
 
-* `MetaMathlibExt.HeckeMultiplicative.exists_mul_eq_mul_heckeMult`: coefficients satisfying the
-  recurrence of the Hecke operators `T_p`, `p ∤ N`, are `c (m n) = c m · Λ(n)` for `n` prime to
-  `N`, with `Λ` multiplicative and `∑_r Λ(p ^ r) T ^ r = (1 - a_p T + b_p T²)⁻¹`.
+* `MetaMathlibExt.HeckeMultiplicative.exists_mul_eq_mul_heckeMult`: if coefficients `c` satisfying
+  the recurrence of the Hecke operators `T_p`, `p ∤ N`, have `c n₀ ≠ 0` for some `n₀ ≠ 0`, then
+  there is `m ≠ 0`, all of whose prime factors divide `N`, with `c m ≠ 0` and
+  `c (m n) = c m · Λ(n)` for every `n ≠ 0` prime to `N`. Here `Λ` is multiplicative, and
+  `Λ(p ^ r) = heckeSeq (a p) (b p) r` is given by the recurrence `h_0 = 1`, `h_1 = a_p`,
+  `h_{r+2} = a_p h_{r+1} - b_p h_r`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.HeckeMultiplicative
 
--- The sequence `h 0 = 1`, `h 1 = x`, `h (r + 2) = x h (r + 1) - y h r`: the coefficients of
--- `(1 - x T + y T²)⁻¹`.
+-- The sequence `h 0 = 1`, `h 1 = x`, `h (r + 2) = x h (r + 1) - y h r`.
 def heckeSeq {R : Type*} [CommRing R] (x y : R) : ℕ → R
   | 0 => 1
   | 1 => x
   | r + 2 => x * heckeSeq x y (r + 1) - y * heckeSeq x y r
 
--- The multiplicative function with `Λ (p ^ r) = heckeSeq (a p) (b p) r`.
+-- The multiplicative function with `Λ (p ^ r) = heckeSeq (a p) (b p) r`, and `Λ 0 = 1`.
 noncomputable def heckeMult {R : Type*} [CommRing R] (a b : ℕ → R) (n : ℕ) : R :=
   n.factorization.prod fun p r ↦ heckeSeq (a p) (b p) r
 
 variable {R : Type*} [CommRing R] (a b : ℕ → R)
 
+/-- **`heckeMult` is the prime-power extension of `heckeSeq`.** For `n ≠ 0`, `heckeMult a b n` is
+the value at `n` of the multiplicative arithmetic function `ArithmeticFunction.ofPrimePowerValues`
+that takes the value `heckeSeq (a p) (b p) r` at `p ^ r`, for every prime `p` and `r ≠ 0`. At `0`
+the two differ: `heckeMult a b 0 = 1`, while an arithmetic function vanishes at `0`. -/
+theorem heckeMult_eq_ofPrimePowerValues {n : ℕ} (hn : n ≠ 0) :
+    heckeMult a b n =
+      ArithmeticFunction.ofPrimePowerValues (fun p r ↦ heckeSeq (a p) (b p) r) n :=
+  (ArithmeticFunction.ofPrimePowerValues_apply_of_ne_zero _ hn).symm
+
 theorem heckeMult_mul {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (h : m.Coprime n) :
     heckeMult a b (m * n) = heckeMult a b m * heckeMult a b n := by
-  unfold heckeMult
-  rw [Nat.factorization_mul hm hn]
-  refine Finsupp.prod_add_index_of_disjoint ?_ _
-  rw [Nat.support_factorization, Nat.support_factorization]
-  exact h.disjoint_primeFactors
+  rw [heckeMult_eq_ofPrimePowerValues a b (mul_ne_zero hm hn),
+    heckeMult_eq_ofPrimePowerValues a b hm, heckeMult_eq_ofPrimePowerValues a b hn]
+  exact (ArithmeticFunction.isMultiplicative_ofPrimePowerValues _).map_mul_of_coprime h
 
 theorem heckeMult_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
     heckeMult a b (p ^ r) = heckeSeq (a p) (b p) r := by
-  unfold heckeMult
-  rw [hp.factorization_pow, Finsupp.prod_single_index]
-  rfl
+  rcases eq_or_ne r 0 with rfl | hr
+  · simp [heckeMult, heckeSeq]
+  · rw [heckeMult_eq_ofPrimePowerValues a b (pow_ne_zero _ hp.ne_zero),
+      ArithmeticFunction.ofPrimePowerValues_prime_pow _ hp hr]
 
 -- `heckeSeq (l + m) (l m) r = ∑_{i ≤ r} l ^ i m ^ (r - i)`, the complete homogeneous sum.
 theorem heckeSeq_add_mul (l m : R) (r : ℕ) :
@@ -161,7 +172,8 @@ read as `0` when `p ∤ n` (`IsHeckeRec a b N c`), as the `q`-coefficients of an
 Hecke operators `T_p`, `p ∤ N`, do, with `b p = ε(p) p^{k-1}`. If `c n₀ ≠ 0` for some `n₀ ≠ 0`,
 there is `m ≠ 0`, all of whose prime factors divide `N`, with `c m ≠ 0` and `c (m n) = c m · Λ(n)`
 for every `n ≠ 0` prime to `N`, where `Λ = heckeMult a b` is multiplicative with
-`∑_r Λ(p ^ r) T ^ r = (1 - a p T + b p T²)⁻¹` for every prime `p`.
+`Λ(p ^ r) = h_r` for every prime `p`, the sequence `h_0 = 1`, `h_1 = a p`,
+`h_{r+2} = a p · h_{r+1} - b p · h_r` (`heckeSeq`, `heckeMult_prime_pow`).
 
 This is the first step of the argument of the remark on Deligne–Serre's Proposition 5.1 that does
 not pass through primitive forms; for `p ∤ N` the recurrence is (1.6.1) of Deligne–Serre.
