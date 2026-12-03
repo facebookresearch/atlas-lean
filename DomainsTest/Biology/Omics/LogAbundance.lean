@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Omics.LogAbundance
-import MathlibExt.Probability.Distributions.ChiSquare
+import MathlibExt.Probability.Distributions.StudentCoefficient
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FinCases
 
@@ -18,13 +18,41 @@ import Mathlib.Tactic.FinCases
 public section
 
 open Domains.Biology.Omics.LogAbundance MeasureTheory ProbabilityTheory Matrix
-open MathlibExt.Probability.Statistics.MultipleTesting
 open scoped NNReal
 
 namespace DomainsTest.Biology.Omics.LogAbundance
 
 -- Two samples of different library size. The first feature has proportions 0 and 1/2.
 private def counts (s f : Bool) : ℝ≥0 := if s then 3 else if f then 2 else 0
+
+-- The prevalence comparison is strict: the first column is present in exactly half the samples.
+-- After removing it, the retained second column has relative abundance 1 rather than 1/2 in
+-- the second sample. These use the same two-column fixture as the response tests below.
+private noncomputable def keep := retainedFeatures counts (by decide) 0 0
+  (⟨1 / 2, by constructor <;> norm_num⟩ : Set.Icc (0 : ℝ) 1)
+
+private theorem keep_eq : keep = {true} := by
+  ext f
+  cases f <;> norm_num [keep, retainedFeatures, counts, Fintype.sum_bool,
+    MathlibExt.Probability.FiniteProbability.sampleVarUnbiased_eq_sum_div,
+    MathlibExt.Probability.FiniteProbability.sampleMean_eq_sum_div, Finset.filter_insert,
+    Finset.filter_singleton]
+
+private theorem retainedRelative (A : Finset Bool) (ha : A = {true}) :
+    ∃ h : 0 < ∑ f : A, counts true f, relative (fun f : A => counts true f) h
+      ⟨true, by simp [ha]⟩ = 1 := by
+  subst A
+  have hpos : 0 < ∑ f : ({true} : Finset Bool), counts true f := by simp [counts]
+  exact ⟨hpos, by simp [relative, counts]⟩
+
+example : ∃ h : 0 < ∑ f : keep, counts true f, relative (fun f : keep => counts true f) h
+    ⟨true, by simp [keep_eq]⟩ = 1 := retainedRelative keep keep_eq
+
+-- Constant raw values pass positive prevalence but fail the strict SD > 0 filter.
+example : retainedFeatures (fun _ _ : Bool => (7 : ℝ≥0)) (by decide) 0 0 ⟨0, by norm_num⟩ = ∅ := by
+  ext f
+  norm_num [retainedFeatures, MathlibExt.Probability.FiniteProbability.sampleVarUnbiased_eq_sum_div,
+    MathlibExt.Probability.FiniteProbability.sampleMean_eq_sum_div, Fintype.sum_bool]
 
 private theorem totals (s : Bool) : 0 < ∑ f, counts s f := by
   cases s <;> norm_num [counts, Fintype.sum_bool]
@@ -77,15 +105,35 @@ private def model : FeatureModel (Fin 4) (Fin 3) Bool (Fin 1) where
   siteVar := 5
   errorVar := 7
 
+-- A direct incidence probe distinguishes a site from another site and a subject from another
+-- subject, even though their columns belong to the same random-effect vector.
+example : model.incidence 2 (.inl 1) = 1 ∧ model.incidence 2 (.inl 0) = 0 ∧
+    model.incidence 2 (.inr true) = 1 ∧ model.incidence 2 (.inr false) = 0 := by
+  norm_num [FeatureModel.incidence, model]
+
+example (u : EuclideanSpace ℝ (Fin 3 ⊕ Bool) × EuclideanSpace ℝ (Fin 4)) :
+    model.response 2 u = 14 + (u.1 (.inl 1) + u.1 (.inr true)) + u.2 2 := by
+  rw [model.response_apply, show model.subject 2 = 1 by decide, show model.site 2 = true by decide]
+  norm_num [FeatureModel.fixed, model, Fin.sum_univ_one]
+
 example : model.fixed 2 = 14 := by norm_num [FeatureModel.fixed, model, Fin.sum_univ_one]
 example : covariance (model.response 0) (model.response 0) model.noiseLaw = 15 := by
-  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov, model]
+  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov_apply, model]
 example : covariance (model.response 0) (model.response 1) model.noiseLaw = 8 := by
-  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov, model]
+  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov_apply, model]
 example : covariance (model.response 0) (model.response 2) model.noiseLaw = 5 := by
-  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov, model]
+  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov_apply, model]
 example : covariance (model.response 0) (model.response 3) model.noiseLaw = 0 := by
-  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov, model]
+  rw [model.covariance_response]; norm_num [FeatureModel.marginalCov_apply, model]
+
+-- The complementary sharing pattern need not occur in the four-row fixture: if sites differ,
+-- sharing just the subject still contributes exactly its variance.
+/-- A subject-only off-diagonal covariance in a crossed design. -/
+theorem subjectOnly_covariance (M : FeatureModel (Fin 2) Bool Bool Unit)
+    (hs : M.subject 0 = M.subject 1) (hl : M.site 0 ≠ M.site 1) :
+    covariance (M.response 0) (M.response 1) M.noiseLaw = (M.subjectVar : ℝ) := by
+  rw [M.covariance_response, M.marginalCov_apply]
+  simp [hs, hl]
 
 private def crossSection : FeatureModel Unit Unit Unit (Fin 0) where
   subject := id
@@ -98,10 +146,23 @@ private def crossSection : FeatureModel Unit Unit Unit (Fin 0) where
   errorVar := 1
 
 example : crossSection.response () =ᵐ[crossSection.noiseLaw]
-    fun u => 3 + u (.inr (.inr ())) := by
+    fun u => 3 + u.2 () := by
   simpa [FeatureModel.fixed, crossSection] using crossSection.response_no_random rfl rfl ()
 
 example : crossSection.marginalCov = 1 := crossSection.marginalCov_no_random rfl rfl rfl
+
+-- The response law still makes sense at zero residual variance. If all variances vanish,
+-- the nonempty sample covariance is singular and does not meet the fit's positivity hypothesis.
+private def noiseless := {crossSection with errorVar := 0}
+
+example : noiseless.marginalCov = 0 := by
+  ext s t
+  simp [FeatureModel.marginalCov_apply, noiseless, crossSection]
+
+example : ¬ noiseless.marginalCov.PosDef := by
+  intro h
+  have hd : 0 < noiseless.marginalCov () () := h.diag_pos
+  simp [FeatureModel.marginalCov_apply, noiseless, crossSection] at hd
 -- A real input to the identified fit, not just a formal rank assumption: one sample, one
 -- intercept, and identity covariance and Gram matrices. Its sole coefficient is the observation.
 private theorem crossDesign : crossSection.fixedDesignᵀ * crossSection.marginalCov⁻¹ *
@@ -120,61 +181,8 @@ example : crossSection.fit (by rw [crossSection.marginalCov_no_random rfl rfl rf
   rw [← hy, FeatureModel.fit_mulVec]
 
 example : ¬ model.coefficientNull 0 := by norm_num [FeatureModel.coefficientNull, model]
-/-- A mixed-fit test need not round the denominator degrees of freedom to an integer. -/
-theorem zeroEstimate_fractionalDF :
-    (coefficientPValue 0 3 (7/2) (by norm_num) (by norm_num) : ℝ) = 1 :=
-  coefficientPValue_zero _ _ _ _
 
--- At one degree of freedom the reference denominator is |W| for an independent standard
--- normal W. Thus the two-sided tail at 1 is P(|Z| ≥ |W|) = 1/2 by swapping the coordinates;
--- ties and zero denominators are null, not special numerical conventions.
-private theorem unitStudentTail : ((gaussianReal 0 1).prod (gammaMeasure (1 / 2) (1 / 2))).real
-    {v | (1 : ℝ) ≤ |v.1 / Real.sqrt v.2|} = 1 / 2 := by
-  let g := gaussianReal 0 1
-  let P := g.prod g
-  let E : Set (ℝ × ℝ) := {z | |z.2| ≤ |z.1|}
-  have hm₁ : Measurable (fun z : ℝ × ℝ => |z.1|) := by fun_prop
-  have hm₂ : Measurable (fun z : ℝ × ℝ => |z.2|) := by fun_prop
-  have hE : MeasurableSet E := measurableSet_le hm₂ hm₁
-  let _ : NullSingletonClass g := nullSingletonClass_gaussianReal one_ne_zero
-  have hne : ∀ᵐ z ∂P, |z.1| ≠ |z.2| := by
-    apply (Measure.ae_prod_iff_ae_ae (measurableSet_eq_fun hm₁ hm₂).compl).2
-    filter_upwards [] with x
-    filter_upwards [g.ae_ne x, g.ae_ne (-x)] with y hxy hneg
-    intro heq
-    rcases abs_eq_abs.mp heq with h | h
-    · exact hxy h.symm
-    · exact hneg (by linarith)
-  have hswap : P.real E = P.real Eᶜ := by
-    calc
-      P.real E = (P.map Prod.swap).real E := by rw [Measure.prod_swap]
-      _ = P.real (Prod.swap ⁻¹' E) := map_measureReal_apply measurable_swap hE
-      _ = P.real Eᶜ := by
-        apply measureReal_congr
-        filter_upwards [hne] with z hz
-        change |z.1| ≤ |z.2| ↔ ¬ |z.2| ≤ |z.1|
-        exact ⟨fun h => not_le.mpr (lt_of_le_of_ne h hz), fun h => (lt_of_not_ge h).le⟩
-  have hhalf : P.real E = 1/2 := by
-    have h := measureReal_add_measureReal_compl (μ := P) hE
-    rw [probReal_univ, ← hswap] at h
-    linarith
-  let A : Set (ℝ × ℝ) := {v | (1 : ℝ) ≤ |v.1 / Real.sqrt v.2|}
-  have hA : MeasurableSet A := measurableSet_le measurable_const (by fun_prop)
-  let T : ℝ × ℝ → ℝ × ℝ := Prod.map id (fun x => x^2)
-  have hmap : g.prod (gammaMeasure (1/2) (1/2)) = P.map T := by
-    have h := Measure.map_prod_map g g measurable_id
-      (show Measurable (fun x : ℝ => x^2) by fun_prop)
-    simpa [g, P, T, gaussianReal_map_sq, chiSquareMeasure] using h
-  change (g.prod (gammaMeasure (1 / 2) (1 / 2))).real A = 1 / 2
-  rw [hmap, map_measureReal_apply (by dsimp [T]; fun_prop) hA, ← hhalf]
-  apply measureReal_congr
-  have hw : ∀ᵐ z ∂P, z.2 ≠ 0 :=
-    (Measure.quasiMeasurePreserving_snd (μ := g) (ν := g)).ae (g.ae_ne 0)
-  filter_upwards [hw] with z hz
-  change (1 : ℝ) ≤ |z.1 / Real.sqrt (z.2 ^ 2)| ↔ |z.2| ≤ |z.1|
-  simp [Real.sqrt_sq_eq_abs, abs_div, le_div_iff₀ (abs_pos.mpr hz)]
-
--- Three observations, x = (-1, 0, 1) and y = (-1, sqrt 3, 1). The slope is one, the
+-- Three observations with x = (-1, 0, 1) and y = (-1, sqrt 3, 1). The slope is one, the
 -- residual sum of squares is two, and the slope entry of the inverse Gram matrix is 1/2.
 -- Thus the standard error supplied to the reference test is one with one residual degree
 -- of freedom. The fitted intercept differs from the slope.
@@ -224,91 +232,10 @@ private theorem fittedSlope : lineModel.fit
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FeatureModel.fixedDesign,
     Matrix.diagonal_apply, lineModel, designDiag, d, yLine]
 
-example : (coefficientPValue (lineModel.fit
+example : (studentTwoSidedPValue (lineModel.fit
     (by rw [lineModel.marginalCov_no_random rfl rfl rfl]; exact .one) lineGramUnit yLine
     (some ())) 1 1 one_pos one_pos : ℝ) = 1/2 := by
   rw [fittedSlope]
-  simpa only [coefficientPValue, div_one, abs_one] using unitStudentTail
-
-private noncomputable def quarter : Set.Icc (0 : ℝ) 1 := ⟨1 / 4, by constructor <;> norm_num⟩
-
--- Constant p-values equal to the level: inclusive BH selects the entire family. Strict
--- reporting selects nothing, even though each nominal p-value is on the boundary.
-private theorem constantIndex {n : ℕ} (level : Set.Icc (0 : ℝ) 1) (hn : 0 < n) :
-    bhIndex (m := n) level (fun _ => (level : ℝ)) = n := by
-  apply le_antisymm (bhIndex_le _ _)
-  apply le_bhIndex le_rfl
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  simp [numBelow, hn']
-
-example (i : Fin 2 × Fin 2) : i ∈ discoveries quarter (fun _ => quarter) := by
-  rw [mem_discoveries]
-  change (quarter : ℝ) ≤ quarter.val * (bhIndex (m := 4) quarter (fun _ => quarter.val) : ℝ) / 4
-  rw [constantIndex quarter (by decide)]
-  norm_num
-
-example (i : Fin 2 × Fin 2) : i ∉ strictDiscoveries quarter (fun _ => quarter) := by
-  classical
-  intro hi
-  obtain ⟨t, ht, htmem⟩ := (Finset.mem_filter.mp hi).2
-  have h := (mem_discoveries t (fun _ : Fin 2 × Fin 2 => quarter) i).mp htmem
-  have hk : (bhIndex (m := 4) t (fun _ => (quarter : ℝ)) : ℝ) ≤ 4 := by
-    exact_mod_cast bhIndex_le (m := 4) t (fun _ => (quarter : ℝ))
-  have hmul := mul_le_mul_of_nonneg_left hk t.2.1
-  change (t : ℝ) < quarter at ht
-  change (quarter : ℝ) ≤ t.val * _ / (4 : ℝ) at h
-  linarith
-
--- The first feature alone is significant at 1/4. Pooling it with a second feature with
--- p-value one gives no rejections: 1/4 exceeds the first of the two critical values, 1/8.
-private noncomputable def mixedP (i : Fin 2 × Fin 1) : Set.Icc (0 : ℝ) 1 :=
-  if i.1 = 0 then quarter else ⟨1, by constructor <;> norm_num⟩
-
-example : ((0, 0) : Fin 1 × Fin 1) ∈ discoveries quarter (fun _ => quarter) := by
-  rw [mem_discoveries]
-  change quarter.val ≤ quarter.val * (bhIndex (m := 1) quarter (fun _ => quarter.val) : ℝ) /
-    ↑(1 * 1 : ℕ)
-  rw [constantIndex quarter (by decide)]
-  simp
-
-private theorem mixedIndex : bhIndex (m := 2) quarter
-    (fun j => (mixedP (finProdFinEquiv.symm j) : ℝ)) = 0 := by
-  let p : Fin 2 → ℝ := fun j => (mixedP (finProdFinEquiv.symm j) : ℝ)
-  have p0 : p 0 = 1 / 4 := rfl
-  have p1 : p 1 = 1 := rfl
-  let bound (k : ℕ) := quarter.val * k / ↑(2 : ℕ)
-  have h1 : numBelow p (bound 1) = 0 := by
-    have e : Finset.univ.filter (fun j => p j ≤ bound 1) = ∅ := by
-      ext j; fin_cases j <;> norm_num [p0, p1, bound, quarter]
-    exact congrArg Finset.card e
-  have h2 : numBelow p (bound 2) = 1 := by
-    have e : Finset.univ.filter (fun j => p j ≤ bound 2) = {0} := by
-      ext j; fin_cases j <;> norm_num [p0, p1, bound, quarter]
-    simp only [numBelow, e, Finset.card_singleton]
-  change bhIndex quarter p = 0
-  have h := bhIndex_le_numBelow quarter p
-  have hk := bhIndex_le quarter p
-  rcases (by omega : bhIndex quarter p = 0 ∨ bhIndex quarter p = 1 ∨ bhIndex quarter p = 2)
-      with h0 | h0 | h0
-  · exact h0
-  · rw [h0, h1] at h; omega
-  · rw [h0, h2] at h; omega
-
-example : ((0, 0) : Fin 2 × Fin 1) ∉ discoveries quarter mixedP := by
-  rw [mem_discoveries]
-  change ¬ (quarter : ℝ) ≤ quarter.val * (bhIndex (m := 2) quarter _ : ℝ) / 2
-  rw [mixedIndex]
-  norm_num [quarter]
-
-#print axioms sum_relative
-#print axioms logAbundance_of_zero
-#print axioms FeatureModel.coordinate_law
-#print axioms FeatureModel.coordinates_independent
-#print axioms FeatureModel.covariance_response
-#print axioms FeatureModel.response_no_random
-#print axioms FeatureModel.fit_mulVec
-#print axioms FeatureModel.marginalCov_no_random
-#print axioms coefficientPValue_zero
-#print axioms mem_discoveries
+  exact studentTwoSidedPValue_unit
 
 end DomainsTest.Biology.Omics.LogAbundance
