@@ -27,13 +27,14 @@ With `c = r(z)²/(2y)` the constant of `le_binaryQuadForm` and `r(z) = min(y, y/
 `EisensteinSeries.r_lower_bound_on_verticalStrip` gives `r(z) ≥ ρ := r(1/2 + i y₀) > 0`, so
 `π c ≥ κ/y` with `κ = π ρ²/2`. For `(m, n) ≠ 0`, `Q_z(m, n) ≥ c`, so
 `e^{-π t Q} ≤ e^{-π (t - 1) c} e^{-π c m²} e^{-π c n²}`, and
-`Σ_{m ∈ ℤ} e^{-a m²} ≤ 1 + 2/a` by comparison with `e^{-a|m|}`.
+`Σ_{m ∈ ℤ} e^{-a m²} ≤ 1 + 2/a` for `a > 0` (here `a = π c`) by comparison with `e^{-a|m|}`.
 
 ## Main results
 
 * `MetaMathlibExt.exists_norm_binaryTheta_sub_one_le`.
 * `MetaMathlibExt.exists_integral_rpow_mul_norm_binaryTheta_sub_one_le`, the bound integrated
-  against `t^{p-1}` over `t > 1`: at most `C y^{p+2}`.
+  against `t^{p-1}` over `t > 1`: for each `y₀ > 0` and each `p > 0`, at most `C y^{p+2}` for all
+  `z` with `|x| ≤ 1/2` and `y ≥ y₀`, with one constant `C`.
 -/
 
 @[expose] public section
@@ -189,7 +190,7 @@ theorem exists_norm_binaryTheta_sub_one_le {y₀ : ℝ} (hy₀ : 0 < y₀) :
 
 open MeasureTheory Set in
 -- The uniform bound integrated against `t^{p - 1}` over `t > 1`: for `p > 0`,
--- `∫_{t > 1} t^{p-1} |Θ_z(t) - 1| dt ≤ C y^{p+2}` for `|x| ≤ 1/2` and `y ≥ y₀`.
+-- `∫_{t > 1} t^{p-1} |Θ_z(t) - 1| dt ≤ C y^{p+2}` for `|x| ≤ 1/2` and `y ≥ y₀ > 0`.
 theorem exists_integral_rpow_mul_norm_binaryTheta_sub_one_le {y₀ : ℝ} (hy₀ : 0 < y₀) {p : ℝ}
     (hp : 0 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z : ℂ, 0 < z.im → y₀ ≤ z.im → |z.re| ≤ 1 / 2 →
