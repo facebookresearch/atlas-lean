@@ -1,0 +1,93 @@
+{
+  "basis": {
+    "atlas_commit": "cec913e047b5445642e06156a65090b15ff07d13",
+    "atlas_repository": "facebookresearch/atlas-lean",
+    "base_branch": "toskua/native-cgwh-cartesian-closed",
+    "canonical_modules": [
+      {
+        "path": "MathlibExt/Topology/Category/CompactlyGenerated/Products.lean",
+        "sha256": "b6d1d14e53fe66dee4431d7d24ee29924d9cf13523ac960611894afa60cee042"
+      },
+      {
+        "path": "MathlibExt/Topology/Category/CompactlyGenerated/GeneratedByCounit.lean",
+        "sha256": "41f024d502806dc85c6395d229967e615098d188fc93b257fb4d374b2eca2e26"
+      },
+      {
+        "path": "MathlibExt/Topology/Category/CompactlyGenerated/GeneratedBy.lean",
+        "sha256": "cf20d9301d8d07e0184b94c655f3055f8d27aeae0bdb87572ce9ad4afc79db79"
+      },
+      {
+        "path": "MathlibExt/Topology/Compactness/CompactlyGeneratedProduct.lean",
+        "sha256": "b4bfda1ae3f1161c4f4f356e915c86b6a3ec3080214c8f4060c6bd1ffed9650c"
+      },
+      {
+        "path": "MathlibExt/Topology/Convenient/QuotientProduct.lean",
+        "sha256": "3c27bb0f0dbb064f4d30ff070f4b98eee4a90c9f611bcae92a967eee9123706a"
+      }
+    ],
+    "lean_version": "4.36.0",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "parent_head": "cec913e047b5445642e06156a65090b15ff07d13",
+    "parent_pull_request": 17965
+  },
+  "clients": [
+    {
+      "examples": 4,
+      "lines": 53,
+      "path": "MathlibExtTest/Topology/Category/CompactlyGenerated/NativeQuotientEmbedding.lean",
+      "sha256": "222408d8cf1abaa7bd8a7214920abca99dc4a248f07c0ff33fe17cff758c28d5"
+    }
+  ],
+  "mathematical_reference": "N. P. Strickland, The category of CGWH spaces, Proposition 2.20 (native quotient products).",
+  "preserved_constructions": {
+    "closed_embeddings": "The original compact-generation and native product comparisons preserve the same source closed embeddings.",
+    "internal_hom": "The original kified compact-open internal Hom and its complete native tensor/Hom adjunction.",
+    "products": "The selected native compactly generated products from the public parent.",
+    "quotients": "The original quotient setoids, quotient-product carrier maps and native homeomorphism."
+  },
+  "schema": "native-compact-quotient-geometry-source-provenance/v1",
+  "scope": "Geometric prerequisites for weak-Hausdorff reflection and pointed smash. Source model, monoidal-model, and SM7 qualification remain separate.",
+  "source_credit": "Tsutomu Okano and Avocado; the original compact-generation, quotient, and closed-embedding definitions and maps are retained.",
+  "sources": [
+    {
+      "lines": 622,
+      "path": "MathlibExt/Topology/Category/CompactlyGenerated/CartesianClosed.lean",
+      "sha256": "52af32768bd404d15b0d9b996d60a64b8ce521ec5d5e13c0f6845c0d8863c814"
+    },
+    {
+      "lines": 766,
+      "path": "MathlibExt/Topology/Category/CompactlyGenerated/QuotientProduct.lean",
+      "sha256": "27caadde33cd3be0a34ec7894ba1d88c7460d3a5862761724aaad328181449a0"
+    },
+    {
+      "lines": 363,
+      "path": "MathlibExt/Topology/Category/CompactlyGenerated/ClosedEmbeddingProduct.lean",
+      "sha256": "5653ed2fd8e9574f1b6386cd90d82bf9623fe26a65d875a230506a1bae35f487"
+    },
+    {
+      "lines": 44,
+      "path": "MathlibExt/Topology/Category/CompactlyGenerated/Colimits.lean",
+      "sha256": "451fb8df653a7ae8af6a912177ac7cf6da3089c66770e079af17bf38d4333f56"
+    }
+  ],
+  "validation": {
+    "added_client_lean_lines": 53,
+    "added_lean_lines": 1848,
+    "added_production_lean_lines": 1795,
+    "axiom_union": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "client_examples": 4,
+    "full_repository_build": "Delegated to repository CI.",
+    "heap_limit_mib": 8192,
+    "kernel_checking_enabled": true,
+    "production_kernel_checks": 4,
+    "public_client_checks": 1,
+    "public_type_axiom_readbacks": 13,
+    "sorry_rejected": true,
+    "threads": 1,
+    "warnings_as_errors": true
+  }
+}
