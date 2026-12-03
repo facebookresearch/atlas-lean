@@ -12,7 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteProducts
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import MathlibExt.Geometry.Manifold.LocalDiffeomorphInverse
 
 import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
@@ -234,24 +234,15 @@ lemma isOpen_range {f : X ⟶ Y} (hf : IsSmoothOpenEmbedding f) :
 No smoothness of this inverse outside the range is asserted. -/
 lemma contDiffAt_invFun {f : X ⟶ Y} (hf : IsSmoothOpenEmbedding f)
     {y : Y.Carrier} (hy : y ∈ Set.range f) :
-    ContDiffAt ℝ ∞ (Function.invFun (f : X.Carrier → Y.Carrier)) y := by
-  obtain ⟨x, rfl⟩ := hy
-  let hlocal := hf.2 x
-  refine hlocal.contMDiffAt_localInverse.contDiffAt.congr_of_eventuallyEq ?_
-  refine Filter.eventuallyEq_of_mem
-    (hlocal.localInverse_open_source.mem_nhds hlocal.localInverse_mem_source) ?_
-  intro z hz
-  apply hf.1
-  have hzrange : z ∈ Set.range f :=
-    ⟨hlocal.localInverse z, hlocal.localInverse_right_inv hz⟩
-  exact (Function.invFun_eq hzrange).trans (hlocal.localInverse_right_inv hz).symm
+    ContDiffAt ℝ ∞ (Function.invFun (f : X.Carrier → Y.Carrier)) y :=
+  (hf.2.contMDiffAt_invFun_range hf.1 hy).contDiffAt
 
 /-- For a smooth open embedding `f : X ⟶ Y` of Cartesian spaces,
 `Function.invFun f` is `C^∞` on `Set.range f`, with the self-models of the
 Euclidean carriers. No assertion is made outside that open range. -/
 lemma contDiffOn_invFun {f : X ⟶ Y} (hf : IsSmoothOpenEmbedding f) :
     ContDiffOn ℝ ∞ (Function.invFun (f : X.Carrier → Y.Carrier)) (Set.range f) :=
-  fun _ hy ↦ (hf.contDiffAt_invFun hy).contDiffWithinAt
+  (hf.2.contMDiffOn_invFun_range hf.1).contDiffOn
 
 /-- For Cartesian spaces `R X Y`, a smooth open embedding `f : X ⟶ Y`,
 `g : R ⟶ Y` and `hg : ∀ x, g x ∈ Set.range f`, the smooth lift `R ⟶ X`
@@ -259,8 +250,7 @@ whose function is `Function.invFun f ∘ g`. It satisfies `hf.lift g hg ≫ f = 
 and is the unique smooth map with that composite. -/
 def lift {f : X ⟶ Y} (hf : IsSmoothOpenEmbedding f) (g : R ⟶ Y)
     (hg : ∀ x, g x ∈ Set.range f) : R ⟶ X :=
-  ⟨Function.invFun (f : X.Carrier → Y.Carrier) ∘ (g : R.Carrier → Y.Carrier),
-    (hf.contDiffOn_invFun.comp_contDiff g.contMDiff.contDiff hg).contMDiff⟩
+  hf.2.lift hf.1 g hg
 
 /-- For a smooth open embedding `f : X ⟶ Y` of Cartesian spaces,
 `g : R ⟶ Y` with `hg : ∀ x, g x ∈ Set.range f`, `hf.lift g hg ≫ f = g`. -/
@@ -269,18 +259,15 @@ lemma lift_comp {f : X ⟶ Y} (hf : IsSmoothOpenEmbedding f) (g : R ⟶ Y)
     (hg : ∀ x, g x ∈ Set.range f) : hf.lift g hg ≫ f = g := by
   apply ContMDiffMap.ext
   intro x
-  exact Function.invFun_eq (hg x)
+  exact hf.2.lift_apply_comp hf.1 g hg x
 
 /-- For Cartesian spaces `R X Y`, a smooth open embedding `f : X ⟶ Y`,
 `g : R ⟶ Y` with `hg : ∀ x, g x ∈ Set.range f`, and `h : R ⟶ X` satisfying
 `h ≫ f = g`, `h = hf.lift g hg`. -/
 lemma lift_unique {f : X ⟶ Y} (hf : IsSmoothOpenEmbedding f) (g : R ⟶ Y)
     (hg : ∀ x, g x ∈ Set.range f) (h : R ⟶ X) (hh : h ≫ f = g) :
-    h = hf.lift g hg := by
-  apply ContMDiffMap.ext
-  intro x
-  apply hf.1
-  exact (ConcreteCategory.congr_hom hh x).trans (Function.invFun_eq (hg x)).symm
+    h = hf.lift g hg :=
+  hf.2.lift_unique hf.1 g hg h (fun x ↦ ConcreteCategory.congr_hom hh x)
 
 end IsSmoothOpenEmbedding
 

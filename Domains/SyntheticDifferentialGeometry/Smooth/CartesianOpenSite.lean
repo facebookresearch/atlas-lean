@@ -15,7 +15,9 @@ public import MathlibExt.CategoryTheory.Sites.TrivialCoverEvaluation
 # The reduced smooth Cartesian open site
 
 Generating covers are jointly surjective families of injective smooth local
-diffeomorphisms. Pullback refinement is constructed by positive-radius ball
+diffeomorphisms. Here “reduced” means the objects are plain finite-dimensional real
+Cartesian spaces, with no infinitesimal or Weil-algebra thickenings; it does not assert
+reducedness of a scheme or ring. Pullback refinement is constructed by positive-radius ball
 charts and actual smooth local inverses. Compatible maps to a Cartesian space
 glue to a globally smooth map, so the generated topology is subcanonical.
 
@@ -42,24 +44,8 @@ lemma exists_ballLift_of_isLocalDiffeomorphAt
     (y : X.Carrier) (x : Z.Carrier) (hxy : f y = g x)
     (hf : IsLocalDiffeomorphAt 𝓘(ℝ, X.Carrier) 𝓘(ℝ, Y.Carrier) ∞ f y) :
     ∃ r : ℝ, 0 < r ∧ ∃ q : Z ⟶ X, ballMap Z x r ≫ g = q ≫ f := by
-  have hx : g x ∈ hf.localInverse.source := by
-    rw [← hxy]
-    exact hf.localInverse_mem_source
-  have hopen : IsOpen (g ⁻¹' hf.localInverse.source) :=
-    hf.localInverse_open_source.preimage g.contMDiff.continuous
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hopen x hx
-  have hmaps (z : Z.Carrier) : g (ballMap Z x r z) ∈ hf.localInverse.source := by
-    apply hball
-    rw [← range_ballMap Z x hr]
-    exact ⟨z, rfl⟩
-  let q : Z ⟶ X :=
-    ⟨hf.localInverse ∘ fun z ↦ g (ballMap Z x r z),
-      (hf.contMDiffOn_localInverse.contDiffOn.comp_contDiff
-        (g.contMDiff.contDiff.comp (ballMap Z x r).contMDiff.contDiff) hmaps).contMDiff⟩
-  refine ⟨r, hr, q, ?_⟩
-  apply ContMDiffMap.ext
-  intro z
-  exact (hf.localInverse_right_inv (hmaps z)).symm
+  obtain ⟨r, hr, q, hq⟩ := hf.exists_ballLift g x hxy
+  exact ⟨r, hr, q, ContMDiffMap.ext hq⟩
 
 /-- For `X : CartesianSpace`, a presieve `S` is a smooth-open cover when every
 member `f : Y ⟶ X` is an injective smooth local diffeomorphism and

@@ -39,40 +39,40 @@ variable {𝕜 : Type u𝕜} [NontriviallyNormedField 𝕜]
   {n : WithTop ℕ∞} [ContMDiffRing 𝓘(𝕜, A) n A]
 
 example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; 𝓘(𝕜, A), A⟯) :
-    ContMDiffMap.compRightAlgHom (A := A) f g = g.comp f :=
-  ContMDiffMap.compRightAlgHom_apply f g
+    ContMDiffMap.compRightAlgHom 𝕜 A f g = g.comp f :=
+  ContMDiffMap.compRightAlgHom_apply 𝕜 A f g
 
 -- No commutativity or manifold axiom is added to the target-ring interface.
 example (f : C^n⟮I, M; J, N⟯) (g h : C^n⟮J, N; 𝓘(𝕜, A), A⟯)
     (r : 𝕜) (x : M) :
-    ContMDiffMap.compRightAlgHom (A := A) f (r • g + h) x =
+    ContMDiffMap.compRightAlgHom 𝕜 A f (r • g + h) x =
       r • g (f x) + h (f x) := rfl
 
 example (f : C^n⟮I, M; J, N⟯) (g h : C^n⟮J, N; 𝓘(𝕜, A), A⟯) :
-    ContMDiffMap.compRightAlgHom (A := A) f (g * h) =
-      ContMDiffMap.compRightAlgHom (A := A) f g *
-        ContMDiffMap.compRightAlgHom (A := A) f h :=
-  (ContMDiffMap.compRightAlgHom (A := A) f).map_mul g h
+    ContMDiffMap.compRightAlgHom 𝕜 A f (g * h) =
+      ContMDiffMap.compRightAlgHom 𝕜 A f g *
+        ContMDiffMap.compRightAlgHom 𝕜 A f h :=
+  (ContMDiffMap.compRightAlgHom 𝕜 A f).map_mul g h
 
 example (f : C^n⟮I, M; J, N⟯) :
-    ContMDiffMap.compRightAlgHom (A := A) f 1 = 1 ∧
-      ContMDiffMap.compRightAlgHom (A := A) f 0 = 0 :=
-  ⟨(ContMDiffMap.compRightAlgHom (A := A) f).map_one,
-    (ContMDiffMap.compRightAlgHom (A := A) f).map_zero⟩
+    ContMDiffMap.compRightAlgHom 𝕜 A f 1 = 1 ∧
+      ContMDiffMap.compRightAlgHom 𝕜 A f 0 = 0 :=
+  ⟨(ContMDiffMap.compRightAlgHom 𝕜 A f).map_one,
+    (ContMDiffMap.compRightAlgHom 𝕜 A f).map_zero⟩
 
-example : ContMDiffMap.compRightAlgHom (A := A)
+example : ContMDiffMap.compRightAlgHom 𝕜 A
     (ContMDiffMap.id : C^n⟮I, M; I, M⟯) = AlgHom.id 𝕜 C^n⟮I, M; 𝓘(𝕜, A), A⟯ :=
-  ContMDiffMap.compRightAlgHom_id
+  ContMDiffMap.compRightAlgHom_id 𝕜 A
 
 example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; 𝓘(𝕜, A), A⟯) (x : M) :
-    ContMDiffMap.compRightAlgHom (A := A) f g x = g (f x) :=
-  ContMDiffMap.compRightAlgHom_eval f g x
+    ContMDiffMap.compRightAlgHom 𝕜 A f g x = g (f x) :=
+  ContMDiffMap.compRightAlgHom_eval 𝕜 A f g x
 
 -- Equality of the complete evaluation algebra maps, not only their underlying functions.
 example (f : C^n⟮I, M; J, N⟯) (x : M) :
     ((Pi.evalAlgHom 𝕜 (fun _ : M ↦ A) x).comp
       (ContMDiffMap.coeFnAlgHom : C^n⟮I, M; 𝓘(𝕜, A), A⟯ →ₐ[𝕜] M → A)).comp
-        (ContMDiffMap.compRightAlgHom (A := A) f) =
+        (ContMDiffMap.compRightAlgHom 𝕜 A f) =
       (Pi.evalAlgHom 𝕜 (fun _ : N ↦ A) (f x)).comp
         (ContMDiffMap.coeFnAlgHom : C^n⟮J, N; 𝓘(𝕜, A), A⟯ →ₐ[𝕜] N → A) := by
   apply AlgHom.ext
@@ -84,30 +84,79 @@ variable {G : Type uG} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
   {P : Type uP} [TopologicalSpace P] [ChartedSpace H'' P]
 
 example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; K, P⟯) :
-    ContMDiffMap.compRightAlgHom (A := A) (g.comp f) =
-      (ContMDiffMap.compRightAlgHom (A := A) f).comp
-        (ContMDiffMap.compRightAlgHom (A := A) g) :=
-  ContMDiffMap.compRightAlgHom_comp f g
+    ContMDiffMap.compRightAlgHom 𝕜 A (g.comp f) =
+      (ContMDiffMap.compRightAlgHom 𝕜 A f).comp
+        (ContMDiffMap.compRightAlgHom 𝕜 A g) :=
+  ContMDiffMap.compRightAlgHom_comp 𝕜 A f g
 
 example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; K, P⟯)
     (h : C^n⟮K, P; 𝓘(𝕜, A), A⟯) :
-    ContMDiffMap.compRightAlgHom (A := A) (g.comp f) h =
-      ContMDiffMap.compRightAlgHom (A := A) f
-        (ContMDiffMap.compRightAlgHom (A := A) g h) := rfl
+    ContMDiffMap.compRightAlgHom 𝕜 A (g.comp f) h =
+      ContMDiffMap.compRightAlgHom 𝕜 A f
+        (ContMDiffMap.compRightAlgHom 𝕜 A g h) := rfl
 
 -- Translation followed by squaring gives 4, not the postcomposition value 2.
 example :
     let f : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯ := ContMDiffMap.id + ContMDiffMap.const 1
     let g : C^∞⟮𝓘(ℝ), ℝ; ℝ⟯ := ContMDiffMap.id * ContMDiffMap.id
-    ContMDiffMap.compRightAlgHom (A := ℝ) f g 1 = 4 := by
+    ContMDiffMap.compRightAlgHom ℝ ℝ f g 1 = 4 := by
   change ((1 : ℝ) + 1) * (1 + 1) = 4
   norm_num
 
 example :
     let f : C^0⟮𝓘(ℝ), ℝ; ℝ⟯ := ContMDiffMap.id + ContMDiffMap.const 1
     let g : C^0⟮𝓘(ℝ), ℝ; ℝ⟯ := ContMDiffMap.id * ContMDiffMap.id
-    ContMDiffMap.compRightAlgHom (A := ℝ) f g 1 = 4 := by
+    ContMDiffMap.compRightAlgHom ℝ ℝ f g 1 = 4 := by
   change ((1 : ℝ) + 1) * (1 + 1) = 4
   norm_num
+
+example (f : C^n⟮I, M; J, N⟯) :
+    (ContMDiffMap.compRightAlgHom 𝕜 A f).toRingHom =
+      ContMDiffMap.compRightRingHom A f :=
+  ContMDiffMap.compRightAlgHom_toRingHom 𝕜 A f
+
+-- This ring target is only a charted topological semiring, not a normed algebra.
+section Ring
+
+variable {R : Type*} [Semiring R] [TopologicalSpace R]
+  {ER : Type*} [NormedAddCommGroup ER] [NormedSpace 𝕜 ER]
+  {HR : Type*} [TopologicalSpace HR] [ChartedSpace HR R]
+  {L : ModelWithCorners 𝕜 ER HR} [ContMDiffRing L n R]
+
+example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; L, R⟯) :
+    ContMDiffMap.compRightRingHom R f g = g.comp f :=
+  ContMDiffMap.compRightRingHom_apply R f g
+
+example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; L, R⟯) (x : M) :
+    ContMDiffMap.compRightRingHom R f g x = g (f x) :=
+  ContMDiffMap.compRightRingHom_eval R f g x
+
+example : ContMDiffMap.compRightRingHom R (ContMDiffMap.id : C^n⟮I, M; I, M⟯) =
+    RingHom.id C^n⟮I, M; L, R⟯ := ContMDiffMap.compRightRingHom_id R
+
+example (f : C^n⟮I, M; J, N⟯) (g : C^n⟮J, N; K, P⟯) :
+    ContMDiffMap.compRightRingHom (L := L) R (g.comp f) =
+      (ContMDiffMap.compRightRingHom (L := L) R f).comp
+        (ContMDiffMap.compRightRingHom (L := L) R g) :=
+  ContMDiffMap.compRightRingHom_comp R f g
+
+end Ring
+
+section Restriction
+
+variable {R : Type*} [Ring R] [TopologicalSpace R]
+  {ER : Type*} [NormedAddCommGroup ER] [NormedSpace 𝕜 ER]
+  {HR : Type*} [TopologicalSpace HR] [ChartedSpace HR R]
+  {L : ModelWithCorners 𝕜 ER HR} [ContMDiffRing L n R]
+
+-- Mathlib's restriction homomorphism is literally the precomposition special case.
+example {U V : TopologicalSpace.Opens N} (h : U ≤ V) :
+    ContMDiffMap.compRightRingHom (L := L) R
+      (⟨Set.inclusion h, contMDiff_inclusion h⟩ : C^n⟮J, U; J, V⟯) =
+        ContMDiffMap.restrictRingHom J L R h := by
+  ext g x
+  rfl
+
+end Restriction
 
 end MathlibExtTest.Geometry.Manifold.Algebra.PrecompositionTests

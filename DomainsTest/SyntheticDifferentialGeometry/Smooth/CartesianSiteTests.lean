@@ -423,6 +423,6 @@ end SliceClosure
 -- The generic algebra-map extension acts on the actual original Cartesian functions.
 example {X Y : CartesianSpace} (f : X ⟶ Y)
     (h : C^∞⟮𝓘(ℝ, Y.Carrier), Y.Carrier; ℝ⟯) (x : X.Carrier) :
-    ContMDiffMap.compRightAlgHom (A := ℝ) f h x = h (f x) := rfl
+    ContMDiffMap.compRightAlgHom ℝ ℝ f h x = h (f x) := rfl
 
 end DomainsTest.SyntheticDifferentialGeometry.Smooth.CartesianSiteTests
