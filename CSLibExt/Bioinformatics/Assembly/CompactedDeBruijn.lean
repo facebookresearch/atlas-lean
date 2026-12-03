@@ -161,10 +161,10 @@ def unitigs (K : Finset (List α)) : Finset (List (List α)) :=
   (forcedPaths K K.card).filter (IsUnitig K)
 
 /-- **Vertices of the compacted de Bruijn graph.** For a finite set `K` of words over a linearly
-ordered alphabet, the unitigs of the de Bruijn graph of `K` (`IsUnitig K`), where a circular
-unitig, one whose last element `v` and first element `u` form an edge `v → u` with `v` of
-out-degree `1` and `u` of in-degree `1`, is taken once: as its rotation that starts at its least
-element in the lexicographic order of words.
+ordered alphabet, the unitigs `p` of the de Bruijn graph of `K` (`IsUnitig K p`) that are not
+circular, and the circular ones whose first element is their least in the lexicographic order of
+words. A unitig is circular when its last element `v` and its first element `u` form an edge
+`v → u` with `v` of out-degree `1` and `u` of in-degree `1`.
 
 Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
 quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Sections 1 and 3 (compaction
@@ -176,7 +176,11 @@ def compactedVertices [LinearOrder α] (K : Finset (List α)) : Finset (List (Li
 ordered alphabet and vertices `P` and `Q` of the compacted de Bruijn graph of `K`
 (`compactedVertices K`), `P → Q` is an edge when the last element `u` of `P` and the first element
 `v` of `Q` form an edge `u → v` of the de Bruijn graph of `K`: for `k`-mers, a `(k-1)`-overlap
-between the end of `P` and the start of `Q`. -/
+between the end of `P` and the start of `Q`.
+
+Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
+quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Section 1 (compaction turns
+each unitig into a single vertex). -/
 def compactedAdj [LinearOrder α] (K : Finset (List α)) (P Q : List (List α)) : Prop :=
   P ∈ compactedVertices K ∧ Q ∈ compactedVertices K ∧
     ∃ u ∈ P.getLast?, ∃ v ∈ Q.head?, deBruijnAdj K u v
