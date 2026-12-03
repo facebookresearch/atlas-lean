@@ -17,16 +17,16 @@ itself.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](cstar-algebra.md)
-- [Universal State GNSRepresentation](../../not-yet-classified/universal-representation/universal-state-gnsrepresentation.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
+- [Universal State GNSRepresentation](../../../../not-yet-classified/universal-representation/universal-state-gnsrepresentation.md)
 
 ## Proof depends on
 
-- [Kaplansky density theorem](../kaplansky-density-theorem/kaplansky-density-theorem.md)
-- [Positive contractive approximate-unit filter](../../not-yet-classified/canonical-approximate-unit/canonical-approximate-unit.md)
-- [Approximate-unit elements are contractions](../../not-yet-classified/canonical-approximate-unit/canonical-approximate-unit-eventually-no.md)
-- [Approximate unit acts on the right](../../not-yet-classified/canonical-approximate-unit/tendsto-canonical-approximate-unit-mul-l.md)
-- [Approximate unit acts on the left](../../not-yet-classified/canonical-approximate-unit/tendsto-canonical-approximate-unit-mul-r.md)
+- [Kaplansky density theorem](../../../kaplansky-density-theorem/kaplansky-density-theorem.md)
+- [Positive contractive approximate-unit filter](../../../../not-yet-classified/canonical-approximate-unit/canonical-approximate-unit.md)
+- [Approximate-unit elements are contractions](../../../../not-yet-classified/canonical-approximate-unit/canonical-approximate-unit-eventually-no.md)
+- [Approximate unit acts on the right](../../../../not-yet-classified/canonical-approximate-unit/tendsto-canonical-approximate-unit-mul-l.md)
+- [Approximate unit acts on the left](../../../../not-yet-classified/canonical-approximate-unit/tendsto-canonical-approximate-unit-mul-r.md)
 
 ## Sources
 

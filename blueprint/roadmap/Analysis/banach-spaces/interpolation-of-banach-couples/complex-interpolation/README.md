@@ -23,15 +23,18 @@ with $T$ transfers the endpoint bounds.
 
 ## Statements
 
-- [Compatible Banach couples](../compatible-banach-couple.md)
-- [The sum norm of a Banach couple](../banach-couple-sum.md)
-- [Completeness of the Banach sum](../banach-couple-sum-complete.md)
 - [Calderón’s strip-function space](strip-function-space.md)
 - [Completeness of the strip-function space](strip-function-space-complete.md)
 - [Complex interpolation spaces](interpolation-space.md)
 - [Complex interpolation spaces are Banach](interpolation-space-complete.md)
 - [Exactness of complex interpolation](interpolated-operator-bound.md)
 - [Hadamard three-lines inequality](three-lines.md)
+
+## Related
+
+- [Compatible Banach couples](../compatible-banach-couple.md)
+- [The sum norm of a Banach couple](../banach-couple-sum.md)
+- [Completeness of the Banach sum](../banach-couple-sum-complete.md)
 
 ## Further constructions and comparisons
 

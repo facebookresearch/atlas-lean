@@ -15,9 +15,9 @@ the inclusion and retraction of free generators to preserve both norms.
 ## Depends on
 
 - [The weak expectation property](weak-expectation-property.md)
-- [Full crossed products of C*-algebras](../operator-k-theory/crossed-products-and-index-sequences/full-crossed-product.md)
-- [Spatial C*-tensor products](../operator-k-theory/tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
-- [Maximal C*-tensor products](../operator-k-theory/tensor-products-and-nuclearity/maximal-cstar-tensor-product.md)
+- [Full crossed products of C*-algebras](../../crossed-products-and-index-sequences/full-crossed-product.md)
+- [Spatial C*-tensor products](../../tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
+- [Maximal C*-tensor products](../../tensor-products-and-nuclearity/maximal-cstar-tensor-product.md)
 
 ## Expansion
 
