@@ -160,7 +160,8 @@ private theorem determinant (n : ℕ) :
 
 /-- **Successive Laurent convergent denominators.** Let $K$ be a field and let
 $\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
-$P_n / Q_n$, indexed as in the source: $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
+$P_n / Q_n$, using the notation of Chaichana, Chitmung, and Laohakosol (INTEGERS 26, Article A57):
+$P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
 Let $v$ be the Laurent series order. For each $n \ge 0$, $Q_n \ne 0$, $Q_{n+1} \ne 0$,
 $v(Q_{n+1}) < v(Q_n)$, and $v(Q_{n+1}) = v(b_{n+1}) + v(Q_n)$. In Lean,
 $Q_n$ is `laurentConvDen α (n + 1)` and $b_{n+1}$ is `laurentPartialQuotient α (n + 1)`. -/
@@ -219,11 +220,12 @@ private theorem residual_step (hα : LaurentIsIrrational α) (n : ℕ) :
 
 /-- **Order of a Laurent convergent residual.** Let $K$ be a field and let
 $\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
-$P_n / Q_n$, indexed as in the source: $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
+$P_n / Q_n$, using the notation of Chaichana, Chitmung, and Laohakosol (INTEGERS 26, Article A57):
+$P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
 Let $v$ be the Laurent series order. For each $n \ge -1$, $Q_n \alpha - P_n \ne 0$ and
 $v(Q_n \alpha - P_n) = -v(Q_{n+1})$. At $n=-1$ this reads $v(-1)=0=-v(Q_0)$.
 The residual at Lean index `k` is `laurentConvDen α k * α - laurentConvNum α k`, corresponding
-to $n=k-1$ in the source. -/
+to $n=k-1$ in their notation. -/
 public theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
     (Q n * α - P n) ≠ 0 ∧ (Q n * α - P n).order = -(Q (n + 1)).order := by
   change E n ≠ 0 ∧ (E n).order = _
@@ -263,7 +265,7 @@ public theorem exists_polyToLaurentInv_eq_laurentConvNum (α : LaurentSeries K) 
           LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
         refine ⟨B * P1 + P0, ?_⟩
         rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hP1, hP0,
-          (laurentConv_succ_succ α n).1, laurentPartialQuotient_eq_polyPart]
+          (laurentConv_succ_succ α n).1, laurentPartialQuotient]
   exact (h2 n).1
 
 /-- **Laurent convergent denominators are polynomial.** Every shifted
@@ -286,7 +288,7 @@ public theorem exists_polyToLaurentInv_eq_laurentConvDen (α : LaurentSeries K) 
           LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
         refine ⟨B * Q1 + Q0, ?_⟩
         rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hQ1, hQ0,
-          (laurentConv_succ_succ α n).2, laurentPartialQuotient_eq_polyPart]
+          (laurentConv_succ_succ α n).2, laurentPartialQuotient]
   exact (h2 n).1
 
 open LaurentConvergent HahnSeries in
