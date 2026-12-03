@@ -44,7 +44,7 @@ This node is still to be broken down. A good expansion states and links:
   $c_1 = 2\pi \prod_{p \mid N} \frac{p}{p - 1} \iint_{D_0(N)} f(\tau) \overline{f(\tau)} \, |d\tau \wedge d\bar\tau|$ by §4.1),
   the threshold $\lambda_0$ and the function $c_7(\lambda)$ of §3.5, made explicit and combined with the split
   case $\log d \le h(D) \log 37 + \log 4$ into $C = 7000$. §5.1 refers this computation to Oesterlé's
-  announced article; the exposé does not print these constants.
+  announced article.
 
 ## Depends on
 

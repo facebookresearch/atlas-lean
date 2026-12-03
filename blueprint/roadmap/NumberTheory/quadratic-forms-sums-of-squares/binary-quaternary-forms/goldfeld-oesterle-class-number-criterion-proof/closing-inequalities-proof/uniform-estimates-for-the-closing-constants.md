@@ -23,4 +23,4 @@ $\log d \ge \lambda h$.
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
   exposé 631, Astérisque 121–122 (1985), 309–323, §3.5 (pp. 318–319),
-  [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/): "on vérifie aisément" (p. 319), the estimates recomputed.
+  [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/): "on vérifie aisément" (p. 319).

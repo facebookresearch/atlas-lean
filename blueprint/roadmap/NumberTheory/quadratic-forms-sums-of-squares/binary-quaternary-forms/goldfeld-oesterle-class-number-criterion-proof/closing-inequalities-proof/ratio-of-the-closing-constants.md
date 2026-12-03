@@ -14,8 +14,7 @@ By genus theory, $P(d)$ has at most $\log_2 h$ elements, and for distinct primes
 most $\sqrt 2$ beyond a fixed bound, so $\prod_{p \in P} (1 - p^{-1/4})^{-2} \le C\sqrt h$ for an absolute constant $C$ and every
 $P \subseteq P(d)$; as $\log d \ge \lambda h$, this term divided by $\log d$ tends to $0$. The other terms of $\alpha_5 - 1$ and $1 - \alpha_6$
 are bounded by the quantities of [the uniform estimates](uniform-estimates-for-the-closing-constants.md), and $|\operatorname{Re}(G_p'(1)/G_p(1))| \le 4p^{-1/2} \log p/(1 - p^{-1})$ for $p \in P_U(d)$ by (C2).
-Oesterlé calls $\lambda_0$ and $c_7(\lambda)$ effectively computable; this statement asserts that they exist, and the proof gives them
-explicitly.
+The proof gives $\lambda_0$ and $c_7(\lambda)$ explicitly.
 
 ## Depends on
 
