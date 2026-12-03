@@ -97,48 +97,6 @@ public theorem_wanted nondecreasingDyck_subword_UDD :
         (5 * (n : ℤ) - 9) * (Nat.fib (2 * n) : ℤ) + (-2 * (n : ℤ) + 5) * (lucasNumber (2 * n) : ℤ)
             - 5 * 2 ^ (n - 2)
 
-/-- **The subword $DUU$ in non-decreasing Dyck paths.** Let $F_{DUU}(x, y)$ and $D_{DUU}(x)$ be
-the bivariate and univariate generating functions of the subword $DUU$ in non-decreasing Dyck
-paths, let $d_{DUU}(n)$ be the total number of occurrences of $DUU$ over all non-decreasing Dyck
-paths of semilength $n$, and let $F_n$ and $L_n$ denote the Fibonacci and Lucas numbers. Then
-$$(1 - 3x + x^2(3 - 2y) - x^3(1 - y)) F_{DUU}(x, y) = x - x^2 + x^3(1 - y)$$
-in $\mathbb{Z}[y][[x]]$,
-$$(1 - 3x + x^2)^2 D_{DUU}(x) = x^3$$
-in $\mathbb{Z}[[x]]$, and for every $n \ge 3$,
-$$10 d_{DUU}(n) = -(5n + 4) F_{2n} + 3n L_{2n}.$$
-
-Source: Flórez, Junes, Montoya, and Ramírez, *Counting Subwords in Non-Decreasing
-Dyck Paths*, Journal of Integer Sequences 28 (2025), Article 25.1.6, Theorem 7
-(`jis-2025-25.1.6-thm-7`). -/
-public theorem_wanted nondecreasingDyck_subword_DUU :
-    (1 - 3 * 𝒙 + 𝒙 ^ 2 * (3 - 2 * 𝒚) - 𝒙 ^ 3 * (1 - 𝒚))
-        * nondecreasingDyckSubwordBivariateGF [D, U, U] = 𝒙 - 𝒙 ^ 2 + 𝒙 ^ 3 * (1 - 𝒚) ∧
-    ((1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) * nondecreasingDyckSubwordTotalGF [D, U, U] = 𝒛 ^ 3 ∧
-    ∀ n : ℕ, 3 ≤ n →
-      10 * (nondecreasingDyckSubwordTotal [D, U, U] n : ℤ) =
-        -(5 * (n : ℤ) + 4) * (Nat.fib (2 * n) : ℤ) + 3 * (n : ℤ) * (lucasNumber (2 * n) : ℤ)
-
-/-- **The subword $DUD$ in non-decreasing Dyck paths.** Let $F_{DUD}(x, y)$ and $D_{DUD}(x)$ be
-the bivariate and univariate generating functions of the subword $DUD$ in non-decreasing Dyck
-paths, let $d_{DUD}(n)$ be the total number of occurrences of $DUD$ over all non-decreasing Dyck
-paths of semilength $n$, and let $F_n$ and $L_n$ denote the Fibonacci and Lucas numbers. Then
-$$(1 - x^2(1 - 2y) + x^3(1 - y) - x(2 + y)) F_{DUD}(x, y) = x (1 - x - x^2(1 - y))$$
-in $\mathbb{Z}[y][[x]]$,
-$$(1 - 3x + x^2)^2 D_{DUD}(x) = x^2 - 2x^3$$
-in $\mathbb{Z}[[x]]$, and for every $n \ge 3$,
-$$5 d_{DUD}(n) = (5n + 1) F_{2n} - 2n L_{2n}.$$
-
-Source: Flórez, Junes, Montoya, and Ramírez, *Counting Subwords in Non-Decreasing
-Dyck Paths*, Journal of Integer Sequences 28 (2025), Article 25.1.6, Theorem 8
-(`jis-2025-25.1.6-thm-8`). -/
-public theorem_wanted nondecreasingDyck_subword_DUD :
-    (1 - 𝒙 ^ 2 * (1 - 2 * 𝒚) + 𝒙 ^ 3 * (1 - 𝒚) - 𝒙 * (2 + 𝒚))
-        * nondecreasingDyckSubwordBivariateGF [D, U, D] = 𝒙 * (1 - 𝒙 - 𝒙 ^ 2 * (1 - 𝒚)) ∧
-    ((1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) * nondecreasingDyckSubwordTotalGF [D, U, D] = 𝒛 ^ 2 - 2 * 𝒛 ^ 3 ∧
-    ∀ n : ℕ, 3 ≤ n →
-      5 * (nondecreasingDyckSubwordTotal [D, U, D] n : ℤ) =
-        (5 * (n : ℤ) + 1) * (Nat.fib (2 * n) : ℤ) - 2 * (n : ℤ) * (lucasNumber (2 * n) : ℤ)
-
 /-- **The subword $DDU$ in non-decreasing Dyck paths.** Let $F_{DDU}(x, y)$ and $D_{DDU}(x)$ be
 the bivariate and univariate generating functions of the subword $DDU$ in non-decreasing Dyck
 paths, let $d_{DDU}(n)$ be the total number of occurrences of $DDU$ over all non-decreasing Dyck
