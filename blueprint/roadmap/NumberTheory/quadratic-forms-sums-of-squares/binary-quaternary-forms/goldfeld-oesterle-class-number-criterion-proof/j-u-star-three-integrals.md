@@ -21,15 +21,10 @@ Then for every $U \ge 1$ and $\sigma > 1$, $|J(U^*)| \le J_1 + J_2 + J_3$ (Oeste
 For $-d$ a [fundamental discriminant](../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md) with $d > 4$ and $K = \mathbb{Q}(\sqrt{-d})$,
 $B(s) = \zeta_K(s)/\zeta(2s)$ by [$\zeta_K(s)$ and $\zeta_K(s)/\zeta(2s)$ as sums over reduced forms](zeta-over-zeta-double-reduced-forms.md), so the condition above is Oesterlé's
 $\Psi(s) \ll \zeta(2s - 1)^2$ and $G(s) \ll (\zeta_K(s - 1/2)/\zeta(2s - 1))^2$; $h$ is the [Gauss class number](../kronecker-s-class-number-sums/gauss-class-number.md) $h(-d)$
-by [small coefficients and the class number](small-coefficient-sum-le-class-number.md); and under his condition (C2) $G(U^*, s)$ is his $G(s) - G(U, s)$.
+by [the reduced forms of a fundamental discriminant number its class number](reduced-forms-fundamental-discriminant-card.md); and under his condition (C2) $G(U^*, s)$ is his $G(s) - G(U, s)$.
 These identifications are not part of the statement.
 
-Oesterlé, §3.4 (p. 317): "Compte tenu du lemme 3 et des exemples 1 et 2 de 3.3, on augmente le membre de gauche de (3.4.2)
-lorsque dans l'expression de $\varphi$ l'on remplace $\zeta(2s)^2$ par $s^2 (s - \frac12)^{-2}$, $a(q)^{-s} a(q')^{-s}$ par $U^{-s}$
-(pour $a(q) a(q') \ge U$), $\sum_{(m, n)} q(m, n)^{-s}$ par $\frac{\pi}{2} \frac{s}{s - 1} 2^s d^{-s/2}$ (pour chaque
-$q \in Q_d^{\mathrm{réd}}$)" (he writes "membre de gauche"; it is the right side of (3.4.2) that increases).
-
-The argument (recomputed; the comparison and summation are [the three integrals bound the dominating integral](j-u-star-three-integrals-bound.md)). By [the bound by a dominating series](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-integral-shift-kernel-nonneg-no.md),
+The argument (the comparison and summation are [the three integrals bound the dominating integral](j-u-star-three-integrals-bound.md)). By [the bound by a dominating series](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-integral-shift-kernel-nonneg-no.md),
 applied with $H = G(U^*, \cdot)$, so that its integral in 1 is $J(U^*)$, and with $\Psi(s + \frac12) G(U^*, s + \frac12) = \sum c_n n^{-s}$ and $\varphi_n \ge |c_n|$ as below, and [the domination by the squared
 series](../../../zeta-l-functions/dedekind-zeta-functions/norm-convolution-tail-le-convolution-squ.md), $|J(U^*)|$ is at most the integral of (3.4.2) with the $\varphi$ of the latter, whose series is
 $\zeta(2s)^2 (B(s)^2 - \sum_{a(q) a(q') < U} (a(q) a(q'))^{-s})$, with $\zeta(2s) B(s) = \sum_q (a(q)^{-s} \zeta(2s) + \sum_{(m, n) \in \mathbb{Z} \times \mathbb{Z}_{\ge 1}} q(m, n)^{-s})$ by

@@ -18,7 +18,7 @@ $\gcd(m, n) = 1$ and $q(m, n) = k$.
 *Remark.* $\sum_{k \ge 1} r^*_q(k) k^{-s}$ is the lattice sum $\sum_{(m, n) \in \mathbb{Z} \times \mathbb{Z}_{\ge 1},\ \gcd(m, n) = 1} q(m, n)^{-s}$ of
 Oesterlé's (1.3.2), regrouped by the value $k = q(m, n)$, which is legitimate as the lattice sum converges absolutely.
 
-The argument (recomputed, by counting representations rather than through ideal classes). Write $D = -d$. The coefficients
+The argument (by counting representations rather than through ideal classes). Write $D = -d$. The coefficients
 $b_n$ of the right side of (1.3.2) are $\nu_D(n)$, where $\nu_D = |\mu| \star \chi_D$
 ([the coefficients of the reduced-forms series](zeta-over-zeta-double-reduced-forms-proof/reduced-forms-series-coefficients.md)), and
 $\sum_n \nu_D(n) n^{-s} = \prod_p (1 + p^{-s})/(1 - \chi_D(p) p^{-s}) = \zeta_K(s)/\zeta(2s)$

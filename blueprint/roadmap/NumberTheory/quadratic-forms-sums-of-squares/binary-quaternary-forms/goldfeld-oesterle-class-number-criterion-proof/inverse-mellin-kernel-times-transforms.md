@@ -12,7 +12,7 @@ $$J(x) = \int H(x t_1 \cdots t_r) \, d\mu_1(t_1) \cdots d\mu_r(t_r).$$
 
 This is [Lemme 2](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md)'s formula with $(s - a)^{-m}$ replaced by any $G$ integrable on the line.
 
-The argument (recomputed). Since $|x^{-s} t_1^{-s} \cdots t_r^{-s} G(s)| = x^{-\sigma} t_1^{-\sigma} \cdots t_r^{-\sigma} |G(s)|$ on the line, the function
+The argument. Since $|x^{-s} t_1^{-s} \cdots t_r^{-s} G(s)| = x^{-\sigma} t_1^{-\sigma} \cdots t_r^{-\sigma} |G(s)|$ on the line, the function
 $(t, y) \mapsto x^{-s} \prod_j t_j^{-s} G(s)$, $s = \sigma + iy$, is integrable for the product of $\mu_1 \otimes \cdots \otimes \mu_r$ and Lebesgue measure, and Fubini's theorem
 exchanges the two integrals: the inner integral in $y$ is $H(x t_1 \cdots t_r)$, and the inner integrals in the $t_j$ give $\prod_j \hat\mu_j(s)$.
 
@@ -22,4 +22,4 @@ exchanges the two integrals: the inner integral in $y$ is $H(x t_1 \cdots t_r)$,
 
 ## Sources
 
-- Recomputed; it is the formula of Oesterlé's Lemme 2 for a general kernel, Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 2 (p. 315), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 2 (p. 315), the formula for the kernels $(s - a)^{-m}$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
