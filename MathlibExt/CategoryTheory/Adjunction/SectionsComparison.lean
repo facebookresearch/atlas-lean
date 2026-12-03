@@ -49,10 +49,13 @@ constant map followed by the image of the first counit. -/
 theorem sectionsComparison_counit (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
     c₂.map ((a₁.sectionsComparison a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
       e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X) := by
-  have h := CategoryTheory.mateEquiv_counit a₁ a₂ (c₂.leftUnitor.hom ≫ e) X
+  have h := CategoryTheory.mateEquiv_counit (G := 𝟭 A) (H := L) a₁ a₂
+    (c₂.leftUnitor.hom ≫ e) X
+  dsimp only [Functor.id_obj, Functor.comp_obj] at h
   simpa only [sectionsComparison, sectionsComparisonEquiv, Equiv.trans_apply,
     Iso.homCongr_symm, Iso.homCongr_apply, Iso.symm_hom, Iso.symm_inv,
-    Iso.refl_hom, Iso.refl_inv, Functor.leftUnitor_hom_app,
+    Iso.refl_hom, Iso.refl_inv, Functor.id_obj, Functor.comp_obj,
+    Functor.leftUnitor_hom_app,
     Functor.rightUnitor_inv_app,
     NatTrans.comp_app, Functor.whiskerRight_app, Functor.id_map,
     Category.id_comp, Category.comp_id] using h
@@ -63,10 +66,13 @@ unit followed by the image of the raw constant-functor map. -/
 theorem sectionsComparison_unit (e : c₂ ⟶ c₁ ⋙ L) (X : A) :
     a₁.unit.app X ≫ (a₁.sectionsComparison a₂ L e).app (c₁.obj X) =
       a₂.unit.app X ≫ Γ₂.map (e.app X) := by
-  have h := CategoryTheory.unit_mateEquiv a₁ a₂ (c₂.leftUnitor.hom ≫ e) X
+  have h := CategoryTheory.unit_mateEquiv (G := 𝟭 A) (H := L) a₁ a₂
+    (c₂.leftUnitor.hom ≫ e) X
+  dsimp only [Functor.id_obj, Functor.comp_obj] at h
   simpa only [sectionsComparison, sectionsComparisonEquiv, Equiv.trans_apply,
     Iso.homCongr_symm, Iso.homCongr_apply, Iso.symm_hom, Iso.symm_inv,
-    Iso.refl_hom, Iso.refl_inv, Functor.leftUnitor_hom_app,
+    Iso.refl_hom, Iso.refl_inv, Functor.id_obj, Functor.comp_obj,
+    Functor.leftUnitor_hom_app,
     Functor.rightUnitor_inv_app,
     NatTrans.comp_app, Functor.whiskerRight_app, Functor.id_map,
     Category.id_comp, Category.comp_id] using h
