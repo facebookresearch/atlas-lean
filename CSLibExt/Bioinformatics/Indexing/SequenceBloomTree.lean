@@ -184,29 +184,9 @@ private theorem rate_eq_rpow_expApprox {m N κ : ℝ} (hm : 0 < m) (hN : 0 < N) 
   · ring_nf
   · field_simp
 
--- `expApprox 1 1` takes its minimum over positive reals only at `log 2`.
-private theorem eq_log_two_of_expApprox_eq {x : ℝ} (hx : 0 < x)
-    (h : BloomFilter.expApprox 1 1 x = BloomFilter.expApprox 1 1 (Real.log 2)) :
-    x = Real.log 2 := by
-  set t := Real.exp (-x) with ht
-  have ht0 : 0 < t := Real.exp_pos _
-  have ht1 : t < 1 := Real.exp_lt_one_iff.2 (neg_lt_zero.2 hx)
-  have hlogt : Real.log t = -x := Real.log_exp _
-  have hhalf : 1 - Real.exp (-Real.log 2) = 1 / 2 := by
-    rw [Real.exp_neg, Real.exp_log two_pos]
-    norm_num
-  have hlog_half : Real.log (1 / 2) = -Real.log 2 := by rw [one_div, Real.log_inv]
-  rw [expApprox_one_one, expApprox_one_one, ← ht, hhalf, Real.rpow_def_of_pos (by linarith),
-    Real.rpow_def_of_pos (by norm_num), Real.exp_eq_exp, hlog_half] at h
-  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := by
-    rw [hlogt]
-    linarith
-  have ht_half := (BloomFilter.log_mul_log_one_sub_eq_iff ht0 ht1).1 hprod
-  rw [← neg_neg x, ← hlogt, ht_half, hlog_half, neg_neg]
-
 -- The union filter's optimum: for `m` bits and a real number `N > 0` of items, `(m / N) log 2`
--- is the unique minimiser over `κ > 0` of `(1 - exp (-κ N / m)) ^ κ`. The inequality follows from
--- `expApprox_optimal` (for one bit and one item) by rescaling.
+-- is the unique minimiser over `κ > 0` of `(1 - exp (-κ N / m)) ^ κ`. Both parts follow by
+-- rescaling from the case of one bit and one item: `expApprox_optimal` and `eq_of_expApprox_eq`.
 private theorem rate_optimal {m N hstar : ℝ} (hm : 0 < m) (hN : 0 < N)
     (hh : hstar = m / N * Real.log 2) :
     (∀ κ : ℝ, 0 < κ →
@@ -233,7 +213,9 @@ private theorem rate_optimal {m N hstar : ℝ} (hm : 0 < m) (hN : 0 < N)
   · have hκx : 0 < κ * N / m := by positivity
     rw [rate_eq_rpow_expApprox hm hN hκ.le, rate_eq_rpow_expApprox hm hN hh0.le, hx,
       Real.rpow_left_inj (le_trans hnn (hopt _ hκx)) hnn (div_pos hm hN).ne'] at heq
-    have h2 := eq_log_two_of_expApprox_eq hκx heq
+    have h2 : κ * N / m = Real.log 2 := by
+      simpa using BloomFilter.eq_of_expApprox_eq (m := 1) (n := 1) one_pos one_pos hκx
+        (by simpa using heq)
     rw [hh]
     field_simp at h2 ⊢
     linarith
@@ -268,8 +250,11 @@ for each `i` and `a` these events over `j < i` are mutually independent. Then:
 
 Here `x ^ y` with a real exponent is the real power, and `E|U|` is the integral of `|U|` over `P`.
 
-Source for Lemma 1 and Theorem 1: B. Solomon, C. Kingsford, Nature Biotechnology 34 (2016),
-300–302, Online Methods, Lemma 1 (Eq. (1)) and Theorem 1 (Eqs. (2) and (3)). -/
+Source: B. Solomon, C. Kingsford, *Fast search of thousands of short-read sequencing experiments*,
+Nature Biotechnology 34 (2016), 300–302, Online Methods, Lemma 1 (Eq. (1)) and Theorem 1
+(Eqs. (2) and (3)), as read in the author manuscript PMC4804353; the Bloom filter clause restates
+`expApprox_optimal` and `expApprox_at_optimum`, and the integrability of `|U|` and the uniqueness
+of the minimiser are added here. -/
 theorem union_filter_size_and_optimal_hash_count {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
     (kmer : Ω → Fin r → Fin n → K) (hinj : ∀ ω i, Function.Injective (kmer ω i))
     (hmeas : ∀ i a j, j < i → MeasurableSet {ω | kmer ω i a ∉ kmerSet (kmer ω) j})
