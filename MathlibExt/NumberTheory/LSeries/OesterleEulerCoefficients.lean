@@ -33,9 +33,10 @@ are then compared by the uniqueness of Dirichlet coefficients
 Generic facts used on the way, stated outside the Oesterlé namespace:
 * `ArithmeticFunction.norm_ofPrimePowerValues_le_sqrt`,
   `ArithmeticFunction.LSeriesSummable_ofPrimePowerValues` and
-  `ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd`: the bound `|f(n)| ≤ √n`,
-  summability for `Re s > 3/2` and the Euler product of `f = ofPrimePowerValues a` when
-  `|a p k| ≤ √(p ^ k)`;
+  `ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd`: for
+  `f = ofPrimePowerValues a`, the bound `|f(n)| ≤ √n` and summability for `Re s > 3/2` when
+  `|a p k| ≤ √(p ^ k)` for every prime `p` and `k ≠ 0`, and the Euler product
+  `∏_p ∑_k a p k p^{-ks}` of `f` for `Re s > 3/2` when moreover `a p 0 = 1` at every prime;
 * `LSeries.convolution_apply_prime_pow` and `LSeries.mk_convolution_prime_pow`: the values of a
   Dirichlet convolution at the powers of a prime are the Cauchy product of the values of its
   factors.
@@ -146,7 +147,7 @@ end LSeries
 namespace MetaMathlibExt
 namespace OesterleFundamentalIdentity
 
--- `√(p ^ k) = √p ^ k`.
+-- For `0 ≤ p`, `√(p ^ k) = √p ^ k`.
 private lemma sqrt_pow_eq (p : ℝ) (hp : 0 ≤ p) (k : ℕ) : √(p ^ k) = √p ^ k := by
   rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), ← mul_pow,
     Real.mul_self_sqrt hp]

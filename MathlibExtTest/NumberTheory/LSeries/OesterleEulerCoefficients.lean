@@ -83,7 +83,8 @@ example (f g : ℕ → ℤ) : (f ⍟ g) 2 = f 1 * g 2 + f 2 * g 1 := by
 
 /-- `LSeries.mk_convolution_prime_pow`, read at the coefficient of `X`. -/
 example (f g : ℕ → ℤ) :
-    PowerSeries.coeff 1 (PowerSeries.mk (fun k => f (2 ^ k)) * PowerSeries.mk (fun k => g (2 ^ k))) =
+    PowerSeries.coeff 1
+        (PowerSeries.mk (fun k => f (2 ^ k)) * PowerSeries.mk (fun k => g (2 ^ k))) =
       (f ⍟ g) 2 := by
   rw [← LSeries.mk_convolution_prime_pow f g Nat.prime_two, PowerSeries.coeff_mk, pow_one]
 
