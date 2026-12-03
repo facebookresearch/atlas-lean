@@ -10,8 +10,6 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.BranchingProcess.FellerGenealogy
 public import WantedExt.Biology.PolyaAeppliFellerWanted
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The genealogy of a Feller diffusion as a pure-birth forest
@@ -30,82 +28,16 @@ Feller diffusions*, Theoretical Population Biology 155 (2024), 67–76,
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal ENNReal
+open scoped NNReal
 open MathlibExt.Probability.FellerGenealogy
-open MathlibExt.Probability.FellerBranchingDiffusion
 open WantedExt.Biology.PolyaAeppliFellerWanted
-open Real
 
 universe u
 
 namespace WantedExt.Probability.FellerGenealogy
 
-/-- For positive time, the Feller kernel's Poisson cluster intensity with diffusion
-coefficient `1/2` is exactly the ancestor-count intensity `fellerMu α t` of (8). -/
-public theorem clusterMean_eq_fellerMu (α : ℝ) {t : ℝ} (ht : 0 < t) :
-    clusterMean (1/2) α t = fellerMu α t := by
-  by_cases ha : α = 0
-  · subst α
-    simp [clusterMean, growth, fellerMu]; ring
-  · have he : exp (α*t) - 1 ≠ 0 := sub_ne_zero.mpr fun h =>
-      (mul_ne_zero ha ht.ne') ((exp_eq_one_iff _).mp h)
-    simp only [clusterMean, growth, fellerMu, ha, ↓reduceIte]
-    field_simp
-
-private lemma growth_deriv (α r : ℝ) : HasDerivAt (growth α) (exp (α*r)) r := by
-  change HasDerivAt (fun v => if α = 0 then v else (exp (α*v)-1)/α) _ _
-  by_cases ha : α = 0
-  · subst α
-    simp only [↓reduceIte, zero_mul, exp_zero]
-    exact hasDerivAt_id r
-  · have h := (((hasDerivAt_id r).const_mul α).exp.sub_const 1).div_const α
-    simpa [ha] using h
-
-private lemma rate_eq_log_slope (α : ℝ) {r : ℝ} (hr : 0 < r) :
-    birthRate α r = exp (α*r) / growth α r := by
-  by_cases ha : α = 0
-  · subst α; simp [birthRate, growth]
-  · have he : exp (α*r) - 1 ≠ 0 := sub_ne_zero.mpr fun h =>
-      (mul_ne_zero ha hr.ne') ((exp_eq_one_iff _).mp h)
-    simp only [birthRate_of_ne ha, neg_mul, exp_neg, growth, ha, ↓reduceIte]
-    field_simp
-
-/-- At forward time `t-s`, for `0 < s < t`, the Yule success parameter is `1-fellerP α s t`;
-the Pólya–Aeppli convention uses its complement as the geometric tail ratio. -/
-public theorem clockSuccess_eq_one_sub_fellerP (α : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s < t) :
-    (clockSuccess (fun u => birthRate α (t-u)) 0 (t-s) : ℝ) = 1 - fellerP α s t := by
-  have ht := hs.trans hst
-  have hts := sub_nonneg.mpr hst.le
-  have hp (w : ℝ) (hw : w ∈ Set.uIcc 0 (t-s)) : 0 < t-w := by
-    rw [uIcc_of_le hts] at hw; linarith [hw.2]
-  have hc : ContinuousOn (fun w => birthRate α (t-w)) (uIcc 0 (t-s)) := by
-    apply ContinuousOn.congr _ (fun w hw => rate_eq_log_slope α (hp w hw))
-    apply ContinuousOn.div (by fun_prop) _ (fun w hw => (growth_pos α (hp w hw)).ne')
-    exact (fun w hw => ((growth_deriv α (t-w)).comp w
-      ((hasDerivAt_id w).const_sub t)).continuousAt.continuousWithinAt)
-  have hd (w : ℝ) (hw : w ∈ uIcc 0 (t-s)) : HasDerivAt (fun z => -log (growth α (t-z)))
-      (birthRate α (t-w)) w := by
-    have h := (((growth_deriv α (t-w)).comp w ((hasDerivAt_id w).const_sub t)).log
-      (growth_pos α (hp w hw)).ne').neg
-    simpa [Function.comp_def, Pi.neg_def, neg_div, rate_eq_log_slope α (hp w hw)] using h
-  have hI := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
-  have hnon : 0 ≤ ∫ w in (0:ℝ)..t-s, birthRate α (t-w) :=
-    intervalIntegral.integral_nonneg hts (fun w hw => (rates_pos α
-      (hp w (by rwa [uIcc_of_le hts]))).1.le)
-  change exp (-max 0 (∫ w in 0..t-s, birthRate α (t-w))) = _
-  rw [max_eq_right hnon, hI, sub_zero, sub_sub_cancel]
-  rw [show -(-log (growth α s) - -log (growth α t)) = log (growth α s) - log (growth α t) by ring,
-    exp_sub, exp_log (growth_pos _ hs), exp_log (growth_pos _ ht)]
-  by_cases ha : α = 0
-  · simp [growth, ha, fellerP]
-  · have he : exp (α*t) - 1 ≠ 0 := sub_ne_zero.mpr fun h =>
-      (mul_ne_zero ha ht.ne') ((exp_eq_one_iff _).mp h)
-    simp only [growth, ha, ↓reduceIte, fellerP]
-    have he' : 1 - exp (α*t) ≠ 0 := sub_ne_zero.mpr (sub_ne_zero.mp he).symm
-    field_simp
-    ring
-
-/-- The width at the sole positive cut `v=t-s` (level one, not the founder level) has the
+/-- For real drift `α`, positive initial mass `x`, and `0 < s < t`, the width at the sole
+positive cut `v=t-s` (level one, not the founder level) has the
 unconditional Pólya–Aeppli law of the whole observed population: Poisson mean `x*fellerMu α t`,
 geometric tail ratio `p=fellerP α s t`. The same width has the same distribution as
 `wholeAncestorCount` for any two-time Feller family measure at forward time `v` and lag `s`.
