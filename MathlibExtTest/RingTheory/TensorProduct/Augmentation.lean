@@ -9,8 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.RingTheory.TensorProduct.Augmentation
+import Mathlib.Algebra.Algebra.Hom.Rat
 import Mathlib.Algebra.DualNumber
 import Mathlib.Algebra.TrivSqZeroExt.Ideal
+import Mathlib.RingTheory.KrullDimension.Basic
+import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Tests for augmentations of tensor products
@@ -19,7 +22,8 @@ The generic examples keep independent universes and only commutative-ring hypoth
 concrete examples use the dual numbers `D = ℚ[ε]` with augmentation `a + b ε ↦ a`: the kernel of
 the tensor augmentation of `D ⊗[ℚ] D` has vanishing cube but not square, the hypothesis that the
 target is reduced is needed to factor maps through `augmentRight`, and units of `D` are detected by
-the augmentation.
+the augmentation. Unit detection also applies to `ℚ⟦X⟧`, whose augmentation kernel `(X)` lies in
+the Jacobson radical without being nil.
 -/
 
 open scoped TensorProduct
@@ -190,12 +194,32 @@ example : augmentLeft (B := D) εD ≠
   simp [DualNumber.fst_eps] at h'
   exact eps_ne_zero h'
 
+/-- A nil augmentation kernel lies in the Jacobson radical. -/
+theorem ker_εD_le_jacobson : RingHom.ker εD ≤ Ring.jacobson D :=
+  ker_εD_le_nilradical.trans (nilradical_le_jacobson D)
+
 example : IsUnit (TrivSqZeroExt.inl 3 + DualNumber.eps : D) :=
-  (AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_nilradical εD ker_εD_le_nilradical _).mpr
+  (AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_jacobson εD ker_εD_le_jacobson _).mpr
     (by simp [DualNumber.fst_eps])
 
 example : ¬ IsUnit (DualNumber.eps : D) := fun h ↦
-  (AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_nilradical εD ker_εD_le_nilradical _).mp h
+  (AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_jacobson εD ker_εD_le_jacobson _).mp h
     (by simp [DualNumber.fst_eps])
+
+/-- The augmentation `φ ↦ φ 0` of `ℚ⟦X⟧`. -/
+noncomputable abbrev εP : PowerSeries ℚ →ₐ[ℚ] ℚ := (PowerSeries.constantCoeff (R := ℚ)).toRatAlgHom
+
+/-- The kernel of `εP` lies in the Jacobson radical of `ℚ⟦X⟧`, as `εP` reflects units. -/
+theorem ker_εP_le_jacobson : RingHom.ker εP ≤ Ring.jacobson (PowerSeries ℚ) := by
+  have : IsLocalHom (PowerSeries.constantCoeff (R := ℚ)) :=
+    ⟨fun _ h ↦ PowerSeries.isUnit_iff_constantCoeff.mpr h⟩
+  exact RingHom.ker_le_jacobson_of_isLocalHom (PowerSeries.constantCoeff (R := ℚ))
+
+/-- The kernel of `εP` is not nil: it contains `X`, which is not nilpotent. -/
+example : PowerSeries.X ∈ RingHom.ker εP ∧ ¬ IsNilpotent (PowerSeries.X : PowerSeries ℚ) :=
+  ⟨by simp, fun h ↦ PowerSeries.X_ne_zero (h.eq_zero)⟩
+
+example : IsUnit (1 + PowerSeries.X : PowerSeries ℚ) :=
+  (AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_jacobson εP ker_εP_le_jacobson _).mpr (by simp)
 
 end MathlibExtTest.RingTheory.TensorProduct.Augmentation
