@@ -287,7 +287,7 @@ public theorem iid_threshold_prophet_inequality [NeZero n]
       iid_threshold_prophet_inequality_of_calibrated X hX hint hpos hind ν hlaw hcal
 
 /-- For every positive integer `n`, `1 - (1 - 1/n)^n ≥ 1 - exp(-1)`. -/
-public theorem one_sub_exp_neg_one_le_iid_prophet_factor {n : ℕ} (hn : 0 < n) :
+private theorem one_sub_exp_neg_one_le_iid_prophet_factor {n : ℕ} (hn : 0 < n) :
     1 - Real.exp (-1) ≤ 1 - (1 - 1 / (n : ℝ)) ^ n := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   exact sub_le_sub_left (Real.one_sub_div_pow_le_exp_neg hn') 1
