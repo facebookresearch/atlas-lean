@@ -395,4 +395,44 @@ example : ∑ G ∈ rankings 4 (topology leftFirst), rankedProbability quartet G
     full_integrals.2, full_tables.1, full_tables.2]
   norm_num
 
+section Counting
+
+open Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories
+
+/-- The clades of the balanced quartet have three internal nodes overall and one in each
+cherry. An internal-node weight excludes leaves but includes the clade itself. -/
+example : (internalNodes (topology leftFirst)).card = 3 ∧
+    subtreeInternalCount (topology leftFirst) {0, 1} = 1 ∧
+    subtreeInternalCount (topology leftFirst) {2, 3} = 1 ∧
+    subtreeInternalCount (topology leftFirst) univ = 3 := by decide +kernel
+
+/-- The already-proved hierarchy formula counts two linear extensions for the balanced
+quartet. Independently enumerating merge-index histories gives those same two rankings. -/
+private theorem quartet_counts : (labeledHistories (topology leftFirst)).card = 2 ∧
+    (rankings 4 (topology leftFirst)).card = 2 := by
+  have h := Cslib.Bioinformatics.Phylogenetics.Splits.IsBinaryHierarchy.isHierarchy
+    (topology_isBinaryHierarchy leftFirst (by decide))
+  have c := card_labeledHistories_mul_prod h
+  rw [show (internalNodes (topology leftFirst)).card = 3 by decide +kernel,
+    show ∏ B ∈ internalNodes (topology leftFirst), subtreeInternalCount (topology leftFirst) B = 3
+      by decide +kernel] at c
+  change (labeledHistories (topology leftFirst)).card * 3 = 6 at c
+  exact ⟨by omega, by decide +kernel⟩
+
+/-- Instantiate the count reduction at a nontrivial fiber. This cardinality-based equivalence
+is only a test witness, not the general equivalence that identifies merger birth times. -/
+example : (rankings 4 (topology leftFirst)).card *
+    ∏ B ∈ (topology leftFirst).filter (fun B => 1 < B.card), (B.card - 1) = Nat.factorial 3 := by
+  apply card_rankings_mul_of_equiv leftFirst (by decide)
+  apply Classical.choice
+  apply Fintype.card_eq.mp
+  simpa using quartet_counts.2.trans quartet_counts.1.symm
+
+/-- The two merger orders whose topology agrees create opposite cherries at rank zero.
+Thus the labels in the bijection must record the history, not merely the common clade set. -/
+example : {0, 1} ∈ blocksAfter leftFirst 1 ∧ {0, 1} ∉ blocksAfter rightFirst 1 ∧
+    {2, 3} ∉ blocksAfter leftFirst 1 ∧ {2, 3} ∈ blocksAfter rightFirst 1 := by decide +kernel
+
+end Counting
+
 end DomainsTest.Biology.PopulationGenetics.RankedGeneTree
