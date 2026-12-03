@@ -6,6 +6,7 @@ Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity 
 - [Balanced tensor products of monadic modules](balanced-tensor-products-of-monadic-modules/README.md)
 - [Bar augmentation via balanced pairings](bar-augmentation-via-balanced-pairings/README.md)
 - [Bar Regular Contraction](bar-regular-contraction/README.md)
+- [Comparing monads induced by adjunctions](comparing-monads-induced-by-adjunctions/README.md)
 - [Dialgebras of two functors](dialgebras-of-two-functors/README.md)
 - [Free Bar constructions from an adjunction](free-bar-constructions-from-an-adjunction/README.md)
 - [Functoriality of the augmented adjunction Bar](functoriality-of-the-augmented-adjunction-bar/README.md)
