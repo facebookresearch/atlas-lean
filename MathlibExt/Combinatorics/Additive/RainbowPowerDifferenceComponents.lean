@@ -16,7 +16,7 @@ import MathlibExt.Combinatorics.Additive.RainbowPowerDifference
 import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceNegation
 
 /-!
-# Two- and three-component criteria for power digraphs
+# Power-digraph components and the odd-exponent rainbow number
 
 Let `p` be prime. Zero is isolated for every positive exponent. For positive even `k`, if all
 prime divisors of `p - 1` divide `k`, a common iterate sends all units to one. Otherwise a unit
@@ -30,11 +30,14 @@ every nonzero vertex to a square root of one. The criterion also covers `p = 2`,
 side holds: there are only two vertices, and `p - 1` is odd.
 
 For odd prime `p` and odd `k ≥ 3`, the same three-component criterion determines the rainbow
-number for `x - y = z ^ k`. When there are exactly three components, if an exact three-coloring
-were rainbow-free, its two nonzero components would be monochromatic, and negation would force
-their colors to agree, leaving at most two colors and contradicting exactness. Otherwise, the
-remaining components give a rainbow-free third color, and merging two colors of an exact
-four-coloring rules out a rainbow-free one.
+number for `x - y = z ^ k`. In a rainbow-free exact three-coloring `c`, zero is alone in its
+color class, every component is monochromatic, and `c (-a) = c a` for every `a`. If there are
+exactly three components, those of `1` and `-1` have the same color, leaving at most two colors
+and contradicting exactness. Otherwise, assigning one color to zero, one to the union of the
+components of `1` and `-1`, and one to the remaining elements gives a rainbow-free exact
+three-coloring. Merging the color of zero with another color in a hypothetical rainbow-free
+exact four-coloring would give a rainbow-free exact three-coloring in which zero is not alone,
+a contradiction.
 
 ## References
 
