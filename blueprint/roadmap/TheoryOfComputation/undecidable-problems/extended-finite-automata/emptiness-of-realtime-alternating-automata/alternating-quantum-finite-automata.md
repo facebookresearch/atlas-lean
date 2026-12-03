@@ -6,14 +6,6 @@ An alternating quantum finite automaton is a realtime automaton with a classical
 
 **Alternation.** An *alternating quantum finite automaton* (AQFA) has a finite set of classical states, each existential or universal, with an initial and a set of accepting classical states, and a quantum register as above. On each step, in the quantum phase, a superoperator chosen by the current symbol and classical state is applied to the current pure quantum state, and every operation element $E_k$ whose outcome has nonzero probability opens a branch carrying the normalized state $E_k|\psi\rangle/\lVert E_k|\psi\rangle\rVert$; in the classical phase, the next classical state is a function of the symbol, the classical state and the outcome. As in the classical realtime models, at most two steps are spent on each input symbol. The computation is a tree whose nodes are pairs (classical state, pure quantum state); only whether a probability is nonzero matters, not its value. A leaf is true when the computation ends in an accepting classical state after $\dashv$; an existential node is true when some child is, a universal node when all children are; the input is accepted when the root is true. NQFAs and UQFAs are the AQFAs whose classical states are all existential, respectively all universal. The *emptiness problem* asks whether the automaton accepts no input.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Classical realtime alternation, as in [alternating automata on finite words](../../../omega-automata-and-games/alternating-automata/alternating-automata-on-finite-words.md), is the special case of a one-dimensional quantum register, and the unitary model of [one-way quantum finite automata](../../../regular-languages/automata-and-expressions/quantum-finite-automata/one-way-quantum-finite-automata.md) is the special case of a single unitary operation element per symbol. NQFAs and UQFAs recognize the exclusive and co-exclusive stochastic languages, which contain no nonregular unary language; with two alternations an AQFA recognizes the unary squares $\{a^{n^2}\}$. Emptiness for NQFAs with algebraic amplitudes is decidable (Theorem 4.1 of the source).
