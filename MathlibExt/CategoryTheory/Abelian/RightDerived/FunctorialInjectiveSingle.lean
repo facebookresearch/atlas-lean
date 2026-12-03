@@ -197,9 +197,9 @@ private lemma mappedExtendedHomologyIso_naturality
           ComplexShape.embeddingUpNat) (n : ℤ)) ≫
         (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj L).extendHomologyIso
           ComplexShape.embeddingUpNat rfl).hom := by
-      rw [← Category.assoc, hh]
+      erw [← Category.assoc, hh]
     _ = _ := by
-      rw [Category.assoc, HomologicalComplex.extendHomologyIso_hom_naturality]
+      erw [Category.assoc, HomologicalComplex.extendHomologyIso_hom_naturality]
 
 /-- Cohomology of the actual unbounded derived image of `X[0]` is the
 ordinary right-derived value, computed through any chosen injective resolution. -/
@@ -236,12 +236,13 @@ lemma rightDerivedSingleIsoOfResolution_naturality
   have h₃ := mappedExtendedHomologyIso_naturality F φ.hom n
   have h₄ := InjectiveResolution.isoRightDerivedObj_inv_naturality f I J φ.hom
     (by
-      change I.ι.f 0 ≫ φ.hom.f 0 = f ≫ J.ι.f 0
-      exact φ.ι_f_zero_comp_hom_f_zero) F n
+      have hcomm := φ.ι_f_zero_comp_hom_f_zero
+      erw [CochainComplex.single₀_map_f_zero] at hcomm
+      exact hcomm) F n
   dsimp only [rightDerivedSingleIsoOfResolution, Iso.trans_hom, Iso.symm_hom,
     Functor.mapIso_hom, Iso.app_hom, Iso.app_inv]
   simp only [Functor.comp_map, Category.assoc] at h₂ h₄ ⊢
-  rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃]
+  erw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃]
   simp only [Category.assoc, reassoc_of% h₄]
 
 private def singleCyclesHom (X : C) :
@@ -305,7 +306,7 @@ private lemma resolution_zero_cycles {X : C} (I : InjectiveResolution X) :
     I.toRightDerivedZero' F := by
   apply (cancel_mono (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).iCycles 0)).1
   simp only [Category.assoc]
-  rw [HomologicalComplex.extendCyclesIso_hom_iCycles]
+  erw [HomologicalComplex.extendCyclesIso_hom_iCycles]
   simp only [Category.assoc]
   rw [HomologicalComplex.cyclesMap_i_assoc, ← Category.assoc,
     singleCyclesHom_iCycles, I.toRightDerivedZero'_comp_iCycles]
@@ -360,8 +361,9 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
       (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendCyclesIso
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom ≫
       HomologicalComplex.homologyπ _ 0 := by
+    dsimp only [FS, FI, g, t]
     simp only [Category.assoc]
-    rw [HomologicalComplex.homologyπ_naturality_assoc,
+    erw [HomologicalComplex.homologyπ_naturality_assoc,
       HomologicalComplex.homologyπ_naturality_assoc,
       HomologicalComplex.homologyπ_extendHomologyIso_hom,
       ← HomologicalComplex.cyclesMap_comp_assoc]
@@ -369,7 +371,7 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
     mappedExtendedHomologyIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
     Iso.app_hom, Iso.app_inv]
   simp only [Functor.map_comp, Functor.comp_map, Category.assoc]
-  rw [reassoc_of% hunit, reassoc_of% hfactor, reassoc_of% hπ]
+  erw [reassoc_of% hunit, reassoc_of% hfactor, reassoc_of% hπ]
   rw [← Category.assoc, resolution_zero_cycles]
   exact (I.toRightDerivedZero_eq F).symm
 
