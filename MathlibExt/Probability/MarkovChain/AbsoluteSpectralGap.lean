@@ -20,9 +20,13 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 This file defines the absolute spectral gap, contraction factors, and relaxation time
 for finite-state chains. It also defines the lazy transition `lazyTransition` and proves
 that the absolute spectral gap is nonnegative for reversible stochastic matrices with
-nonnegative weights. For a chain with at least two states and positive probability weights,
-`contractionFactor_spec` identifies both contraction factors with the largest modulus of a
-mean-zero eigenvalue and bounds the absolute gap between zero and one.
+nonnegative weights.
+
+For a finite row-stochastic matrix on at least two states and a strictly positive probability
+law whose weights sum to one and satisfy detailed balance with the matrix,
+`contractionFactor_spec` shows that the absolute Rayleigh supremum and the weighted $L^2$ norm
+contraction factor both equal the largest modulus of a mean-zero eigenvalue, and that the absolute
+spectral gap lies in `[0, 1]`.
 
 The Rayleigh quotients use the prescribed weighted pairing. For strictly positive stationary
 weights, the norm ratios use that pairing's norm rather than the unweighted Euclidean norm.
