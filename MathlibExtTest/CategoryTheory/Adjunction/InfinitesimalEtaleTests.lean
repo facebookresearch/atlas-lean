@@ -103,7 +103,7 @@ namespace Chains
 open MathlibExtTest.InfinitesimalModalities.Chains MathlibExtTest.CartesianMorphisms
 
 /-- A morphism `x ⟶ y` of `Fin 4` is formally étale exactly when every common lower bound of `y`
-and of its infinitesimal shape lies below `x`. -/
+and of the infinitesimal shape `(restriction ⋙ right).obj x` of `x` lies below `x`. -/
 theorem formallyEtale_iff {x y : Fin 4} (f : x ⟶ y) :
     quadruple.formallyEtale f ↔
       ∀ T : Fin 4, T ≤ y → T ≤ (restriction ⋙ right).obj x → T ≤ x :=
