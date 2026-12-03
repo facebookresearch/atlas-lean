@@ -278,8 +278,24 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ed7ae307b7ccbcd995ac223c6cb331b8da82c25e1e6d64e5fd0b5f5634467400"
     },
-    {"path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleAugmentedRetract.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ddfa1c3992761f5d891bef45ef4c95f47aff5c7ae2f755df9bbed7ecc6866bb8", "rationale": "Atlas adaptation of the original general API, preserving its immutable origin, mathematical hypotheses and independent worlds. Retain full and positive-index quotient functors and rational Eulerian retractions of augmented diagrams and total augmentations, preserving every source map. Reflow source at 100 columns without changing mathematical tokens.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1650afe5ee82cef4823ad0972bbd94ba8749d5c8fa09200201a15763dc9c9a70"},
-    {"path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleCotangentAQTarget.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae76ffec357aceaec649bf815a8815ef91e091e60b909b0491c6630b769a09d8", "rationale": "Atlas adaptation of the original general API, preserving its immutable origin, mathematical hypotheses and independent worlds. Retain scalar-tower cancellation, its lifted differential-tensor maps and naturality, normalized coefficient comparison and ground-restricted Andre-Quillen homology maps, with arbitrary compatible coefficients and independent universes. Reflow source at 100 columns without changing mathematical tokens.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a521f3cc373616adf15a88236a65f69d48cc2a87dd582f7a53b7cb3e08d6f9a3"},
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleAugmentedRetract.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "545a7244138ae3c62add9d60c68933d9643e1bb2cfb08b4cbe39ef83b7fbbe6b",
+      "rationale": "Atlas adaptation of the original general API, preserving its immutable origin, mathematical hypotheses and independent worlds. Retain full and positive-index quotient functors and rational Eulerian retractions of augmented diagrams and total augmentations, preserving every source map. Reflow source at 100 columns without changing mathematical tokens. Reuse the existing quotient chain-map composition law and the canonical n↦n+1 kernel-tail restriction functor. All full/positive quotient maps, rational Eulerian sections, retracts, assumptions and independent worlds are retained; only the native composition proof and retired embedding references change.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1650afe5ee82cef4823ad0972bbd94ba8749d5c8fa09200201a15763dc9c9a70"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleCotangentAQTarget.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "dd380a5d41f337f28aa549a1dca772f12e7202d6d18e37a5eedfb2c398354ba6",
+      "rationale": "Atlas adaptation of the original general API, preserving its immutable origin, mathematical hypotheses and independent worlds. Retain scalar-tower cancellation, its lifted differential-tensor maps and naturality, normalized coefficient comparison and ground-restricted Andre-Quillen homology maps, with arbitrary compatible coefficients and independent universes. Reflow source at 100 columns without changing mathematical tokens. Retain the canonical cotangent algebra and scalar-tower instances without invalid reducibility attributes. Type the native cotangent-tensor generator equation explicitly and reuse the public proper-quotient map_mkQ formula. Scalar cancellation, naturality, normalization, weak omission clauses and all original coefficient/ring/universe hypotheses remain; proof bodies are adapted without resource settings.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a521f3cc373616adf15a88236a65f69d48cc2a87dd582f7a53b7cb3e08d6f9a3"
+    },
     {"path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleCotangentMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21232f4a6f52cb4ce4fe84a15dcad1a9cf8048a01eac02abf7434375b7290378", "rationale": "Meta header and standalone mathematical documentation for the proper-shuffle positive restriction, coefficient cotangent augmentation, exact Leibniz boundary cokernel and H0 comparison; retain the actual lifts, class formulas and absence of rationality or coefficient-flatness premises. Replace the retired ComplexShape.positiveNatEmbedding reference by the already-public ChainComplex.kernelTailEmbedding, whose native embeddingDown'Add(1,1) map is n↦n+1 with the same consecutive differential and incoming-closure instances. Preserve every other code token, declaration, coefficient/form map, hypothesis, independent universe and source notice.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2f9b325fd670197259c56fc038e320e4fd81afd2790f456a1766b865f13af12a"},
     {
       "path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleCotangentNaturality.lean",

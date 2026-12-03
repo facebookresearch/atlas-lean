@@ -48,7 +48,6 @@ variable (k : Type u) [CommRing k] [Algebra ℚ k] (B : CommAlgCat.{max u v} k)
 
 attribute [local instance] coefficientModule coefficientCommutes coefficientTower
   scalarAugmentation_epi
-attribute [local instance_reducible] CommAlgCat.cotangentAlgebra CommAlgCat.cotangentScalarTower
 attribute [local instance] CommAlgCat.cotangentAlgebra CommAlgCat.cotangentScalarTower
 
 /-- The scalar tower of a coefficient module along an augmentation.
@@ -167,7 +166,9 @@ theorem nativeGroundCoefficientFunctor_map_D {P Q : Over B} (f : P ⟶ Q) (m : M
         m ⊗ₜ[B] ((1 : B) ⊗ₜ[Q.left] KaehlerDifferential.D k Q.left (f.left.hom p)) := by
   change m ⊗ₜ[B] (CommAlgCat.cotangentMap k B f).hom
       ((1 : B) ⊗ₜ[P.left] KaehlerDifferential.D k P.left p) = _
-  exact congrArg (fun x => m ⊗ₜ[B] x) (CommAlgCat.cotangentMap_tensor k B f 1 p)
+  have hTensor := CommAlgCat.cotangentMap_tensor k B f (1 : B) p
+  dsimp only [CommAlgCat.cotangentTensor] at hTensor
+  exact congrArg (fun x : B ⊗[Q.left] KaehlerDifferential k Q.left => m ⊗ₜ[B] x) hTensor
 
 /-- The proper-quotient augmentation into a coefficient cotangent tensor.
 
@@ -210,7 +211,7 @@ theorem cotangentMap_D {P Q : Over B} (f : P ⟶ Q) (m : M) (p : P.left) :
   have hmap : ((map k B M f).f 0).hom z =
       (rawPositiveRelations k Q.left M 1).mkQ
         (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => f.left.hom p)) := by
-    exact (quotientLinearMap_mkQ k f.left.hom (LinearMap.id : M →ₗ[k] M) 1
+    exact (map_mkQ k B M f 0
       (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => p))).trans
         (congrArg (rawPositiveRelations k Q.left M 1).mkQ
           (ModuleCat.Algebra.Hochschild.linearMap_tprod
