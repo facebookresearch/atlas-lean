@@ -117,3 +117,39 @@ example : [false] ∉ twoHeads.language := by
     change (d.state, m) ∈ table false
       (fun i => readTape [false] ((twoHeads.initial [false]).pos i)) at hm
     simp [table, h₀] at hm
+
+-- A partial transition table can still be deterministic.
+private theorem twoHeads_deterministic : twoHeads.IsDeterministic := by
+  intro s scanned
+  change (table s scanned).Subsingleton
+  unfold table
+  split <;> simp
+
+example (c : Config Bool 2 [true]) (h : twoHeads.Step (twoHeads.initial [true]) c) :
+    c = after :=
+  twoHeads_deterministic.step_unique h firstStep
+
+-- The same transition that moves the first head right moves the second head left.
+example : ¬ twoHeads.IsOneWay := by
+  intro h
+  let scanned : Fin 2 → HeadSymbol Bool := fun _ => .letter true
+  have hm : (true, advanceHead) ∈ twoHeads.transitions false scanned := by
+    change (true, advanceHead) ∈ table false scanned
+    simp [table, scanned]
+  exact h false scanned (true, advanceHead) hm 1 (by decide +kernel)
+
+private theorem loopingFinal_oneWay : loopingFinal.IsOneWay := by
+  intro s scanned command hm i
+  have hc : command = ((), fun _ : Fin 1 => (0 : SignType)) := hm
+  subst command
+  change (0 : SignType) ≠ -1
+  decide +kernel
+
+private theorem loopingFinal_stay (w : List Bool) :
+    loopingFinal.Step (loopingFinal.initial w) (loopingFinal.initial w) := by
+  refine ⟨fun _ => 0, rfl, fun i => ?_⟩
+  simp
+
+-- A one-way step need not advance: staying put satisfies the nondecrease guarantee.
+example (w : List Bool) : (loopingFinal.initial w).pos 0 ≤ (loopingFinal.initial w).pos 0 :=
+  loopingFinal_oneWay.pos_le (loopingFinal_stay w) 0
