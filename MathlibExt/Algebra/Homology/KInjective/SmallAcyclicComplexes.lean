@@ -138,7 +138,8 @@ private theorem exists_small_epi {M N : C} (π : M ⟶ N) [Epi π] :
   let U := separator C
   let I := Shrink.{w} (Subobject N)
   have (X : C) : HasCoproduct (fun (_ : U ⟶ X) ↦ U) := by
-    letI := Limits.hasCoproductsOfShape_of_small (U ⟶ X) C
+    letI : HasCoproductsOfShape (U ⟶ X) C :=
+      Limits.hasCoproductsOfShape_of_small C (U ⟶ X)
     infer_instance
   let e : (∐ fun (_ : U ⟶ M) ↦ U) ⟶ M := Sigma.desc (fun f ↦ f)
   have : Epi e := (isSeparator_iff_epi U).1 (isSeparator_separator C) M

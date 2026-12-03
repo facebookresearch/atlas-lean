@@ -264,15 +264,12 @@ def injectiveEnvelope : CochainComplex C ℤ ⥤ CochainComplex C ℤ :=
     Functor.pi (fun _ : ℤ => embedding C) ⋙
     HomologicalComplex.endpointCofreeFunctor C (ComplexShape.up ℤ)
 
-private def envelopeι (M : CochainComplex C ℤ) : M ⟶ (injectiveEnvelope C).obj M :=
-  HomologicalComplex.endpointCofreeHom M (fun n => (embedding C).obj (M.X n))
-    (fun n => (unit C).app (M.X n))
-
 /-- The natural map `M → J(M)` has first coefficient `iₙ` and second coefficient
 `dₙ ≫ iₙ₊₁`, transported by the canonical next-term identification. Thus its degree component
 is the pair `⟨iₙ, dₙ ≫ iₙ₊₁⟩`, not a composite of those two arrows. -/
 def injectiveEnvelopeι : 𝟭 (CochainComplex C ℤ) ⟶ injectiveEnvelope C where
-  app M := envelopeι C M
+  app M := HomologicalComplex.endpointCofreeHom M
+    (fun n => (embedding C).obj (M.X n)) (fun n => (unit C).app (M.X n))
   naturality M N f := by
     change f ≫ HomologicalComplex.endpointCofreeHom N
         (fun n => (embedding C).obj (N.X n)) (fun n => (unit C).app (N.X n)) =
@@ -304,6 +301,8 @@ instance (M : CochainComplex C ℤ) (n : ℤ) :
 component of the single canonical injective embedding unit. -/
 instance (M : CochainComplex C ℤ) (n : ℤ) :
     Mono (((injectiveEnvelopeι C).app M).f n) := by
+  change Mono ((HomologicalComplex.endpointCofreeHom M
+    (fun j => (embedding C).obj (M.X j)) (fun j => (unit C).app (M.X j))).f n)
   exact mono_of_mono_fac (HomologicalComplex.endpointCofreeHom_fst M
     (fun j => (embedding C).obj (M.X j)) (fun j => (unit C).app (M.X j)) n)
 
@@ -616,17 +615,18 @@ from every cochain complex to one whose map in each degree factors through an in
 subobject. -/
 theorem exists_functorialInjectiveEnlargement [IsGrothendieckAbelian.{w} C] :
     Nonempty (FunctorialInjectiveEnlargement C) :=
-  ⟨{ functor := injectiveEnlargement C
-     inclusion := injectiveEnlargementι C
-     mono_f := fun M n => mono_of_mono_fac (enlargementι_f_fst C M n)
-      quasiIso := fun M => (enlargementShortComplex_shortExact C M).quasiIso_f_iff.2
-        (acyclic_mappingCocone_id _)
-     factors_through_injective_subobject := fun M n =>
-       ⟨((injectiveEnvelope C).obj M).X n, inferInstance,
-         ((injectiveEnvelopeι C).app M).f n,
-         (mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n),
-         mono_of_mono_fac (mappingCocone.inl_v_fst_f ((injectiveEnvelopeπ C).app M) n),
-         (enlargementι_f_eq C M n).symm⟩ }⟩
+  ⟨{
+    functor := injectiveEnlargement C
+    inclusion := injectiveEnlargementι C
+    mono_f := fun M n => mono_of_mono_fac (enlargementι_f_fst C M n)
+    quasiIso := fun M => (enlargementShortComplex_shortExact C M).quasiIso_f_iff.2
+      (acyclic_mappingCocone_id _)
+    factors_through_injective_subobject := fun M n =>
+      ⟨((injectiveEnvelope C).obj M).X n, inferInstance,
+        ((injectiveEnvelopeι C).app M).f n,
+        (mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n),
+        mono_of_mono_fac (mappingCocone.inl_v_fst_f ((injectiveEnvelopeπ C).app M) n),
+        (enlargementι_f_eq C M n).symm⟩ }⟩
 
 end Statement
 
