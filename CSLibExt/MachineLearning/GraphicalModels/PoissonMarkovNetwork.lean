@@ -23,6 +23,7 @@ For a finite linearly ordered set `V` of nodes, node parameters `θ : V → ℝ`
 pair parameters, the Poisson Markov network (the pairwise Poisson graphical model of Yang,
 Ravikumar, Allen and Liu, the auto-Poisson model) gives a configuration of counts `x : V → ℕ`
 the weight
+
 $$w(x) = \exp\Big(\sum_{s} \theta_s x_s + \sum_{s < t} \Theta_{st} x_s x_t
   - \sum_s \log x_s!\Big).$$
 
@@ -49,8 +50,7 @@ $$w(x) = \exp\Big(\sum_{s} \theta_s x_s + \sum_{s < t} \Theta_{st} x_s x_t
 ## References
 
 * E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
-  models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2.
+  models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2.
 -/
 
 @[expose] public section
@@ -163,8 +163,10 @@ the configurations `V → α`, and `s ≠ t` two nodes. Write `x[s ↦ a, t ↦ 
 `x` with its values at `s` and `t` replaced by `a` and `b`. Then `X_s` and `X_t` are
 conditionally independent given all other variables under the law of `P` (`CondIndepGivenRest`)
 iff
+
 $$P(x[s \mapsto a, t \mapsto b])\, P(x[s \mapsto a', t \mapsto b'])
   = P(x[s \mapsto a, t \mapsto b'])\, P(x[s \mapsto a', t \mapsto b])$$
+
 for every configuration `x` and all values `a, a', b, b'`.
 
 Source: the conditional form of independence in M. Žitnik and B. Zupan, "Gene network inference
@@ -280,32 +282,35 @@ end CondIndep
 
 namespace PoissonMarkovNetwork
 
+section Mean
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+-- The node mean `exp(θ_s + ∑_{t ≠ s} Θ_st x_t)`, as a nonnegative real, of Yang et al.'s Eq. (8).
+noncomputable def condMean (θ : V → ℝ) (Θ : Matrix V V ℝ) (s : V) (x : V → ℕ) : ℝ≥0 :=
+  ⟨Real.exp (θ s + ∑ t ∈ univ.erase s, Θ s t * x t), (Real.exp_pos _).le⟩
+
+theorem coe_condMean (θ : V → ℝ) (Θ : Matrix V V ℝ) (s : V) (x : V → ℕ) :
+    (condMean θ Θ s x : ℝ) = Real.exp (θ s + ∑ t ∈ univ.erase s, Θ s t * x t) := rfl
+
+end Mean
+
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
 /-- **Weight of the Poisson Markov network.** Let `V` be a finite linearly ordered set of nodes,
 `θ : V → ℝ` node parameters and `Θ` a real `V × V` matrix of pair parameters. The weight of a
 configuration of counts `x : V → ℕ` is
+
 $$w(x) = \exp\Big(\sum_{s} \theta_s x_s + \sum_{s < t} \Theta_{st} x_s x_t
   - \sum_s \log x_s!\Big).$$
+
 Only the entries `Θ s t` with `s < t` enter.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Eq. (9) with
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Eq. (9) with
 sufficient statistic `B(X) = X` and base measure `C(X) = -log X!`. -/
 noncomputable def weight (θ : V → ℝ) (Θ : Matrix V V ℝ) (x : V → ℕ) : ℝ :=
   Real.exp (∑ s, θ s * x s + ∑ s, ∑ t with s < t, Θ s t * x s * x t - ∑ s, Real.log (x s)!)
-
-/-- **Node mean of the Poisson Markov network.** For node parameters `θ : V → ℝ`, a real
-`V × V` matrix `Θ`, a node `s` and a configuration `x : V → ℕ`, the nonnegative real
-$$\exp\Big(\theta_s + \sum_{t \ne s} \Theta_{st} x_t\Big).$$
-
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Eq. (8): the
-Poisson mean `exp(θ_s + ∑_{t ≠ s} θ_st x_t)` of the node-conditional law. -/
-noncomputable def condMean (θ : V → ℝ) (Θ : Matrix V V ℝ) (s : V) (x : V → ℕ) : ℝ≥0 :=
-  ⟨Real.exp (θ s + ∑ t ∈ univ.erase s, Θ s t * x t), (Real.exp_pos _).le⟩
 
 -- The exponent of `weight` and the linear predictor of `condMean`.
 private noncomputable def energy (θ : V → ℝ) (Θ : Matrix V V ℝ) (x : V → ℕ) : ℝ :=
@@ -316,9 +321,6 @@ private noncomputable def eta (θ : V → ℝ) (Θ : Matrix V V ℝ) (s : V) (x 
 
 private lemma weight_eq (θ : V → ℝ) (Θ : Matrix V V ℝ) (x : V → ℕ) :
     weight θ Θ x = Real.exp (energy θ Θ x) := rfl
-
-theorem coe_condMean (θ : V → ℝ) (Θ : Matrix V V ℝ) (s : V) (x : V → ℕ) :
-    (condMean θ Θ s x : ℝ) = Real.exp (θ s + ∑ t ∈ univ.erase s, Θ s t * x t) := rfl
 
 theorem weight_pos (θ : V → ℝ) (Θ : Matrix V V ℝ) (x : V → ℕ) : 0 < weight θ Θ x :=
   Real.exp_pos _
@@ -516,10 +518,9 @@ counts `0`, at which the weight of the Poisson Markov network is
 `exp((θ_a + θ_b) n + Θ_ab n²) / (n!)²` (`weight_update_update_zero`). Then
 `w(x⁽ⁿ⁾) → ∞` as `n → ∞`.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2: the
-log-partition function is finite only if `θ_st ≤ 0`. -/
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2: the log-partition
+function is finite only if `θ_st ≤ 0`. -/
 theorem tendsto_weight_update_update (θ : V → ℝ) (Θ : Matrix V V ℝ) {a b : V} (hab : a < b)
     (hpos : 0 < Θ a b) :
     Tendsto (fun n : ℕ => weight θ Θ (update (update 0 a n) b n)) atTop atTop := by
@@ -561,10 +562,9 @@ If all these entries are nonpositive, `w(x)` is at most `∏_s e^{θ_s x_s} / x_
 Poisson series; if `Θ a b > 0` for some `a < b`, `w` tends to infinity along the configurations
 that are `n` at `a` and `b` and `0` elsewhere (`tendsto_weight_update_update`).
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, where
-`A(θ) < ∞` is shown to imply `θ_st ≤ 0` for the Poisson graphical model. -/
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, where `A(θ) < ∞`
+is shown to imply `θ_st ≤ 0` for the Poisson graphical model. -/
 theorem summable_weight_iff (θ : V → ℝ) (Θ : Matrix V V ℝ) :
     Summable (weight θ Θ) ↔ ∀ s t, s < t → Θ s t ≤ 0 := by
   refine ⟨fun h s t hst => ?_, summable_weight_of_nonpos θ Θ⟩
@@ -580,9 +580,8 @@ theorem summable_weight_iff (θ : V → ℝ) (Θ : Matrix V V ℝ) :
 ordered set, `θ : V → ℝ` and `Θ` a symmetric real `V × V` matrix. The weight of the Poisson
 Markov network is summable over `x : V → ℕ` iff `Θ s t ≤ 0` for all `s ≠ t`.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2. -/
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2. -/
 theorem summable_weight_iff_of_isSymm (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm) :
     Summable (weight θ Θ) ↔ ∀ s t, s ≠ t → Θ s t ≤ 0 := by
   rw [summable_weight_iff]
@@ -604,9 +603,8 @@ theorem tsum_ofReal_weight_eq (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summab
 network is summable over `ℕ^V`, the probability mass function `x ↦ w(x) / ∑_y w(y)` on the
 configurations `x : V → ℕ` (`PMF.normalize`).
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Eq. (9). -/
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Eq. (9). -/
 noncomputable def joint (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summable (weight θ Θ)) :
     PMF (V → ℕ) :=
   PMF.normalize (fun x => ENNReal.ofReal (weight θ Θ x)) (tsum_ofReal_weight_ne_zero θ Θ)
@@ -635,9 +633,8 @@ joint law `x ↦ w(x) / ∑_y w(y)` (`joint`). For every node `s` and configurat
 the law of `X_s` under `P` conditioned on `X_t = x_t` for all `t ≠ s` is the Poisson law with mean
 `condMean θ Θ s x = exp(θ_s + ∑_{t ≠ s} Θ_st x_t)`.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Eqs. (8) and (9)
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Eqs. (8) and (9)
 with `B(X) = X` and `C(X) = -log X!`. -/
 theorem cond_map_eval_joint (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm)
     (h : Summable (weight θ Θ)) (s : V) (x : V → ℕ) :
@@ -713,9 +710,8 @@ linearly ordered set, `θ : V → ℝ`, `Θ` a symmetric real `V × V` matrix wh
 summable, and `s ≠ t` two nodes. Under the joint law (`joint`), `X_s` and `X_t` are
 conditionally independent given all other variables (`CondIndepGivenRest`) iff `Θ s t = 0`.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Eq. (9): the
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Eq. (9): the
 pairwise model factors over the pairs with `θ_st ≠ 0`. -/
 theorem condIndepGivenRest_joint_iff (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm)
     (h : Summable (weight θ Θ)) {s t : V} (hst : s ≠ t) :
@@ -758,9 +754,8 @@ theorem markovGraph_adj {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm) {s t : V} :
 iff every pair of distinct nodes with `Θ s t ≠ 0` is adjacent in `G` (`markovGraph Θ ≤ G`). So
 `markovGraph Θ`, whose edges are the pairs with `Θ s t ≠ 0`, is the least such graph.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Eq. (9). -/
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Eq. (9). -/
 theorem pairwiseMarkovMeasure_joint_iff (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm)
     (h : Summable (weight θ Θ)) (G : SimpleGraph V) :
     PairwiseMarkovMeasure G (joint θ Θ h).toMeasure ↔ markovGraph Θ ≤ G := by
@@ -784,12 +779,12 @@ private lemma le_toMeasure_restEvent [Finite V] (P : PMF (V → ℕ)) (s : V) (x
 finite linearly ordered set, `θ : V → ℝ` and `Θ` a symmetric real `V × V` matrix. Let `P` be a
 probability mass function on `ℕ^V` such that, for every node `s` and configuration `x` whose
 event `{y | y t = x t for all t ≠ s}` has positive probability, the law of `X_s` under `P`
-conditioned on that event is the Poisson law with mean `condMean θ Θ s x`. Then the weight of
+conditioned on that event is the Poisson law with mean `exp(θ_s + ∑_{t ≠ s} Θ_st x_t)`
+(`condMean θ Θ s x`). Then the weight of
 the Poisson Markov network is summable and `P` is its joint law (`joint`).
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2, Proposition 1
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Proposition 1
 (the node conditionals specify a unique joint law). -/
 theorem eq_joint_of_cond (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm) (P : PMF (V → ℕ))
     (hP : ∀ s x, P.toMeasure {y | ∀ t, t ≠ s → y t = x t} ≠ 0 →
@@ -908,12 +903,11 @@ theorem eq_joint_of_cond (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm
 ordered set, `θ : V → ℝ` and `Θ` a symmetric real `V × V` matrix. Some probability mass function
 `P` on `ℕ^V` has, for every node `s` and configuration `x` whose event
 `{y | y t = x t for all t ≠ s}` has positive probability, the Poisson law with mean
-`condMean θ Θ s x` as the law of `X_s` conditioned on that event, iff `Θ s t ≤ 0` for all
-`s ≠ t`.
+`exp(θ_s + ∑_{t ≠ s} Θ_st x_t)` (`condMean θ Θ s x`) as the law of `X_s` conditioned on that
+event, iff `Θ s t ≤ 0` for all `s ≠ t`.
 
-Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized
-linear models", *Advances in Neural Information Processing Systems* 25 (2012),
-Section 2: the Poisson
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2: the Poisson
 graphical model requires `θ_st ≤ 0`. -/
 theorem exists_cond_eq_poissonMeasure_iff (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm) :
     (∃ P : PMF (V → ℕ), ∀ s x, P.toMeasure {y | ∀ t, t ≠ s → y t = x t} ≠ 0 →
