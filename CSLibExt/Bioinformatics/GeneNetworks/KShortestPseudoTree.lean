@@ -56,10 +56,11 @@ otherwise.
    or is a prefix of a top-$k$ shortest path to $a$.
 2. (Size.) If every vertex other than $s$ has at least $k$ simple paths from $s$, the pseudo tree
    has exactly $(n - 1) k$ path nodes. For $k \ge 1$ it has at most $n^2 k$ nodes. For each
-   $k \ge 2$ there is a constant $c > 0$ such that for every $N$ some digraph with at least $N$
-   vertices, a source, nonnegative edge lengths and distinct lengths for distinct simple paths from
-   its source to the same vertex has a pseudo tree with at least $c\, m^2 k$ nodes, where $m$ is
-   its number of vertices.
+   $k \ge 2$ there is a constant $c > 0$, depending on $k$, such that for every $N$ some digraph
+   with at least $N$ vertices, a source, nonnegative edge lengths and distinct lengths for distinct
+   simple paths from its source to the same vertex has a pseudo tree with at least $c\, m^2 k$
+   nodes, where $m$ is its number of vertices. As $c$ depends on $k$, this says that the order
+   $m^2 k$ is attained for each fixed $k \ge 2$.
 3. (The case $k = 1$.) The pseudo tree for $k = 1$ is the shortest-path tree: every tree-path is a
    shortest simple path from $s$ to its last vertex, distinct tree nodes have distinct last
    vertices, every vertex reachable from $s$ is the last vertex of a tree node, and the tree has
