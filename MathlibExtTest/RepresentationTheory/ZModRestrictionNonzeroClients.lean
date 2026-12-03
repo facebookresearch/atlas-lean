@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 /- Author: @toskua -/
 module
 
+public import Mathlib.Algebra.Module.TransferInstance
+
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.ZModRestrictLowDegree
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrictRes
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrictTensor
