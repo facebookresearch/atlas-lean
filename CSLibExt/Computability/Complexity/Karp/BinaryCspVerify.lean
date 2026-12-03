@@ -930,26 +930,18 @@ theorem reverse_normalizeNat (r : List Bool) : (normalizeNat r).reverse = rc (de
   rw [normalizeNat_eq_encode_decode]
   rfl
 
-private theorem cv_p1b_rc_length (v : ℕ) :
-    (rc v).length = v.size := by
-  unfold rc
-  rw [List.length_reverse]
-  exact MetaMathlibExt.BinaryNatEncoding.length_encodeNat v
-
-private theorem cv_p1b_size_le_succ (b : List Bool) :
-    (decodeNat b).size ≤ b.length + 1 := by
-  have h1 : (decodeNat b).size = (normalizeNat b).length := by
-    rw [normalizeNat_eq_encode_decode]
-    exact (MetaMathlibExt.BinaryNatEncoding.length_encodeNat _).symm
-  rw [h1]
-  exact length_normalizeNat_le b
+private theorem cv_rc_decodeNat_length_le (e : List Bool) :
+    (rc (decodeNat e)).length ≤ e.length + 1 := by
+  have h := reverse_normalizeNat e
+  have hle := length_normalizeNat_le e
+  rw [← h, List.length_reverse]
+  exact hle
 
 private theorem cv_p1b_delimit_rc_le (b : List Bool) :
     (delimit (rc (decodeNat b))).length + 1 ≤
       4 * (delimit b).length := by
-  have hsz := cv_p1b_size_le_succ b
-  have hrc := cv_p1b_rc_length (decodeNat b)
-  simp only [length_delimit, hrc] at ⊢
+  have hrc := cv_rc_decodeNat_length_le b
+  simp only [length_delimit]
   omega
 
 private theorem cv_p1b_tbl_flat (bs : List (List Bool)) :
@@ -1859,13 +1851,6 @@ theorem copy_run (e : Bool) (u : ℕ) (rest : List Bool) (v : Bool) (St : ∀ _ 
 
 /-! ### Loops -/
 
-private theorem cv_l1_rc_len_le (e : List Bool) :
-    (rc (decodeNat e)).length ≤ e.length + 1 := by
-  have h := reverse_normalizeNat e
-  have hle := length_normalizeNat_le e
-  rw [← h, List.length_reverse]
-  exact hle
-
 /-- **The domain-value loop.** From `el f` with $E$ holding a raw value list $q$, $R$ the
 register contents of $u$, and $Y$ and the comparison scratch stacks empty, the machine reaches,
 within $8|q| + 2$ steps, `domEmit` if $q$ decodes to a list $D$ and $f$ holds or $u \in D$, and
@@ -2040,7 +2025,7 @@ theorem el_run (f : Bool) (u : ℕ) : ∀ (q : List Bool) (v : Bool) (St : ∀ _
               rw [← hr]
               simp
             omega
-          · have hrc := cv_l1_rc_len_le e
+          · have hrc := cv_rc_decodeNat_length_le e
             have hpos : 1 ≤ e.length := by
               cases e with
               | nil => exact absurd rfl he
@@ -2090,7 +2075,7 @@ theorem el_run (f : Bool) (u : ℕ) : ∀ (q : List Bool) (v : Bool) (St : ∀ _
               rw [← hr]
               simp
             omega
-          · have hrc := cv_l1_rc_len_le e
+          · have hrc := cv_rc_decodeNat_length_le e
             have hpos : 1 ≤ e.length := by
               cases e with
               | nil => exact absurd rfl he
@@ -2114,13 +2099,6 @@ theorem el_run (f : Bool) (u : ℕ) : ∀ (q : List Bool) (v : Bool) (St : ∀ _
             have h32 : S3 k = S2 k := fr3 k hkY
             have h21 : S2 k = St k := fr2 k hkE hkY
             rw [h54, h43, h32, h21]
-
-private theorem cv_l2b_rc_length_le (e : List Bool) :
-    (rc (decodeNat e)).length ≤ e.length + 1 := by
-  have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le e
-  have hr := reverse_normalizeNat e
-  rw [← hr, List.length_reverse]
-  exact h
 
 private theorem cv_l2b_tbl_snoc (pre : List ℕ) (v : ℕ) :
     tbl (pre ++ [v]) = tbl pre ++ delimit (rc v) := by
@@ -2539,7 +2517,7 @@ theorem dom_run : ∀ (p w : List Bool) (pre : List ℕ) (v : Bool) (St : ∀ _ 
                   have htbl : (tbl (pre ++ [decodeNat e])).length =
                       (tbl pre).length + (2 * (rc (decodeNat e)).length + 1) := by
                     rw [cv_l2b_tbl_snoc, List.length_append, length_delimit]
-                  have hrc := cv_l2b_rc_length_le e
+                  have hrc := cv_rc_decodeNat_length_le e
                   have hplen : (delimit q ++ p').length =
                       2 * q.length + 1 + p'.length := by
                     rw [List.length_append, length_delimit]
@@ -3018,13 +2996,6 @@ theorem walk_run (e : Bool) : ∀ (as pre : List ℕ) (j : ℕ) (v : Bool) (St :
                           · exact hkeep₂ k hj2 hd2
                       rw [e1, e2]
 
-private theorem cv_l4_rc_length_le (e : List Bool) :
-    (rc (decodeNat e)).length ≤ e.length + 1 := by
-  have h := reverse_normalizeNat e
-  have h2 := length_normalizeNat_le e
-  rw [← h, List.length_reverse]
-  exact h2
-
 /-- **The pair loop.** From `pr f` with $C$ holding a raw relation $r$, $U$ and $V$ the register
 contents of $u$ and $w$, and the work stacks of the loop empty, the machine reaches, within
 $16(|r| + 1) + |rc(u)| + |rc(w)|$ steps, `con` if $r$ decodes to a relation $P$ and $f$ holds or
@@ -3259,10 +3230,10 @@ theorem pairs_run (f : Bool) (u w : ℕ) : ∀ (r : List Bool) (v : Bool) (St : 
               hr'lt
           have hrc1 : (rc (decodeNat p0)).length ≤
               p0.length + 1 :=
-            cv_l4_rc_length_le p0
+            cv_rc_decodeNat_length_le p0
           have hrc2 : (rc (decodeNat q0)).length ≤
               q0.length + 1 :=
-            cv_l4_rc_length_le q0
+            cv_rc_decodeNat_length_le q0
           have h12 : RunLe prog (1 + (q.length + 1))
               ⟨some (.pr f), v, St⟩
               ⟨some (Lab.prMv f), v2, S2⟩ :=
@@ -3732,13 +3703,6 @@ private theorem cv_l5b_ixLoad (a : List ℕ) (e : Bool) (s rest : List Bool)
     refine ⟨v4, S4, RunLe.mono rall0 ?_, fun h => absurd h hj⟩
     nlinarith [Nat.zero_le ((tbl a).length)]
 
-private theorem cv_l5c_rc_dec_le (e : List Bool) :
-    (rc (decodeNat e)).length ≤ e.length + 1 := by
-  have h := reverse_normalizeNat e
-  have hle := length_normalizeNat_le e
-  rw [← h, List.length_reverse]
-  exact hle
-
 private theorem cv_l5c_bnd_e4 (M Q Rs L S E A T : ℕ) (hM2 : 1 ≤ M ^ 2)
     (hMM : M ≤ M ^ 2) (hL : L = 2 * Q + 1 + Rs) (hE : E ≤ S + 1)
     (hSQ : S ≤ Q) (hQ1 : 1 ≤ Q) (hAM : A + 1 ≤ M) (hTM : T ≤ M) :
@@ -3894,7 +3858,7 @@ theorem cons_run (a : List ℕ) : ∀ (r : List Bool) (v : Bool) (St : ∀ _ : K
           have hQ1ge : 1 ≤ q.length := by omega
           have hEj : (encodeNat (decodeNat sj)).length ≤ sj.length + 1 := by
             rw [← cv_l5b_rc_len]
-            exact cv_l5c_rc_dec_le sj
+            exact cv_rc_decodeNat_length_le sj
           have hC2' : S2 .C = delimit sj ++ q' := by
             rw [hC2]
             exact hq
@@ -3940,7 +3904,7 @@ theorem cons_run (a : List ℕ) : ∀ (r : List Bool) (v : Bool) (St : ∀ _ : K
               have hEk : (encodeNat (decodeNat sk)).length ≤
                   sk.length + 1 := by
                 rw [← cv_l5b_rc_len]
-                exact cv_l5c_rc_dec_le sk
+                exact cv_rc_decodeNat_length_le sk
               have hV3 : S3 .V = [] := by
                 rw [fr3 .V (by decide) (by decide) (by decide) (by decide)
                   (by decide) (by decide) (by decide) (by decide) (by decide)
