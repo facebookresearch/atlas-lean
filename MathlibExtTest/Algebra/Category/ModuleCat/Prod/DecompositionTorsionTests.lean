@@ -347,9 +347,18 @@ private def identityCoefficientNumerals (n : ℕ) :
   change OfNat (ZMod 4) n
   infer_instance
 
+private def firstEmbeddingNumerals (n : ℕ) : OfNat A n := by
+  change OfNat (ZMod 4) n
+  infer_instance
+
+private def secondEmbeddingNumerals (n : ℕ) : OfNat B n := by
+  change OfNat (ZMod 4) n
+  infer_instance
+
 attribute [local instance] eEmbeddedCarrierCoe fEmbeddedCarrierCoe zeroFCarrierCoe
   zeroECarrierCoe eAmbientFunctorCoe fAmbientFunctorCoe eAmbientComparisonCoe
   fAmbientComparisonCoe identityCoefficientNumerals
+  firstEmbeddingNumerals secondEmbeddingNumerals
 
 example : firstEmbeddedClass ≠ 0 := by
   intro h
