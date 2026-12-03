@@ -34,24 +34,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Sanford's dilogarithm series identity.** Write $L(x) = \sum_{m \ge 1} x^m/m^2 +
-\frac{1}{2} \log x \log(1 - x)$ for the Rogers dilogarithm on $[0, 1]$ (with $\log 0 = 0$). For
-real numbers $a, b \in (0, 1)$ with $a \ne b$,
-$$
-\sum_{n \ge 0} L\left(\frac{ab(a - b)^2(1 - a)^n(1 - b)^n}
-{\left(a(1 - b)^{n+1} - b(1 - a)^{n+1}\right)^2}\right) =
-L(a) + L(b) - L\left(\frac{|a - b|}{1 - \min(a, b)}\right).
-$$
-
-Source: Chance Sanford, *A Dilogarithm Series and a Generalization of a Theorem of Bridgeman*,
-INTEGERS 25 (2025), Article A52, Theorem 4 (`integers-2025-A52-thm-4`). -/
-public theorem_wanted rogersDilog_sanford_principal_series {a b : ℝ} (ha₀ : 0 < a) (ha₁ : a < 1)
-    (hb₀ : 0 < b) (hb₁ : b < 1) (hab : a ≠ b) :
-    let L : ℝ → ℝ := fun x => (∑' n : ℕ, x ^ (n + 1) / ((n : ℝ) + 1) ^ 2) + log x * log (1 - x) / 2
-    ∑' n : ℕ, L (a * b * (a - b) ^ 2 * (1 - a) ^ n * (1 - b) ^ n /
-        (a * (1 - b) ^ (n + 1) - b * (1 - a) ^ (n + 1)) ^ 2) =
-      L a + L b - L (|a - b| / (1 - min a b))
-
 /-- **Sanford's Lucas-sequence dilogarithm series for $Q < 0$.** Write
 $L(x) = \sum_{m \ge 1} x^m/m^2 + \frac{1}{2} \log x \log(1 - x)$ for the Rogers dilogarithm on
 $[0, 1]$ (with $\log 0 = 0$). Let $(P, Q)$ be Lucas sequence parameters with $P > 0$ and $Q < 0$,

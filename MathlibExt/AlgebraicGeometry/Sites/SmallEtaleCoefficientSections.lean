@@ -15,6 +15,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleTerminal
+public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleAbelianSheafInstances
 
 /-!
 # Coefficients and global sections on a small étale site
@@ -42,61 +43,6 @@ universe u w
 namespace AlgebraicGeometry.Scheme.DerivedSections
 variable (X : Scheme.{u})
 
-private instance commonAffineSmall :
-    EssentiallySmall.{max u w} X.AffineEtale := by
-  let e₀ := equivSmallModel.{u} X.AffineEtale
-  exact EssentiallySmall.mk'
-    (e₀.trans
-      (AsSmall.equiv :
-        SmallModel.{u} X.AffineEtale ≌
-          AsSmall.{w} (SmallModel.{u} X.AffineEtale)))
-
-private instance commonAffineSheafify :
-    HasSheafify (Scheme.AffineEtale.topology X) AddCommGrpCat.{max u w} :=
-  hasSheafifyEssentiallySmallSite.{u, max u w, u + 1, (max u w) + 1, max u w} _ _
-
-private instance commonRestrictionEquivalence :
-    ((Scheme.AffineEtale.Spec X).sheafPushforwardContinuous
-      AddCommGrpCat.{max u w} (Scheme.AffineEtale.topology X)
-      X.smallEtaleTopology).IsEquivalence :=
-  Functor.isEquivalence_of_isOneHypercoverDense.{u}
-    (Scheme.AffineEtale.Spec X) (Scheme.AffineEtale.topology X)
-    X.smallEtaleTopology AddCommGrpCat.{max u w}
-
-/-- For a scheme X in universe u and an independent universe w,
-the small étale topology of X admits sheafification of abelian-group
-presheaves with coefficients in AddCommGrpCat c, where c = max(u, w). -/
-instance smallEtaleHasSheafify :
-    HasSheafify X.smallEtaleTopology AddCommGrpCat.{max u w} :=
-  Functor.IsDenseSubsite.hasSheafify_of_isEquivalence
-    (Scheme.AffineEtale.topology X) X.smallEtaleTopology (Scheme.AffineEtale.Spec X)
-
-private instance commonAffineGrothendieck :
-    IsGrothendieckAbelian.{max u w}
-      (Sheaf (Scheme.AffineEtale.topology X) AddCommGrpCat.{max u w}) :=
-  Sheaf.isGrothendieckAbelian_of_essentiallySmall
-    (Scheme.AffineEtale.topology X) AddCommGrpCat.{max u w}
-
-/-- For a scheme X in universe u and c = max(u, w), the category
-of sheaves on the small étale site of X with coefficients in AddCommGrpCat c
-is Grothendieck abelian. In particular, this coefficient category of sheaves
-has enough injectives for computing its right derived functors. -/
-instance smallEtaleGrothendieck :
-    IsGrothendieckAbelian.{max u w}
-      (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) :=
-  IsGrothendieckAbelian.of_equivalence
-    (((Scheme.AffineEtale.Spec X).sheafPushforwardContinuous
-      AddCommGrpCat.{max u w} (Scheme.AffineEtale.topology X)
-      X.smallEtaleTopology).asEquivalence.symm)
-
-/-- For a scheme X in universe u and c = max(u, w), Extⁿ(F, G)
-in the category of AddCommGrpCat c-valued sheaves on the small étale site
-of X has a carrier in universe c, for all coefficient sheaves F, G
-and all n ∈ ℕ. -/
-instance smallEtaleHasExt :
-    HasExt.{max u w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) :=
-  hasExt_of_enoughInjectives _
-
 /-- For a scheme X in universe u, this functor lifts the coefficients
 of an abelian sheaf F on its small étale site from universe w to
 c = max(u, w). At each étale object U, its value is ULift F(U);
@@ -106,14 +52,6 @@ def liftCoefficients :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{w} ⥤
       Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w} :=
   sheafCompose X.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u, w}
-
-/-- For a scheme X in universe u and c = max(u, w), the global-section
-functor Γ_X from AddCommGrpCat c-valued sheaves on the small étale site
-of X to AddCommGrpCat c is additive: it preserves sums and zero morphisms. -/
-instance smallEtaleGammaAdditive :
-    (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).Additive :=
-  (constantSheafΓAdj X.smallEtaleTopology
-    AddCommGrpCat.{max u w}).right_adjoint_additive
 
 /-- For a scheme X in universe u and c = max(u, w), this is the
 constant integral sheaf ℤ_X on the small étale site of X, obtained by
