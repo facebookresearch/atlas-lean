@@ -52,28 +52,6 @@ Theorem 1 (`jis-2026-26.3.3-thm-1`). -/
 public theorem_wanted hofstadterF_le_succ {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     hofstadterF k n ≤ hofstadterF (k + 1) n
 
-/-- **Monotonicity and asymptotics of the Hofstadter constants.** For each integer $k \ge 1$ let
-$\alpha_k$ be a positive zero of $X^k + X - 1$ and $\beta_k$ a positive zero of
-$X^k - X^{k-1} - 1$. Then for every $k \ge 1$ we have $\alpha_k < \alpha_{k+1}$,
-$\beta_{k+1} < \beta_k$, $1 + 1/k \le \beta_k \le 1 + 1/\sqrt{k}$ and
-$\sqrt{k} \le \beta_k^{k-1} \le k$. Moreover $\beta_k \to 1$ and $\alpha_k \to 1$ as
-$k \to \infty$, and $\alpha_k = 1 - \ln k / k + o(\ln k / k)$ and
-$\beta_k = 1 + \ln k / k + o(\ln k / k)$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 13 and Definition 12 (`jis-2026-26.3.3-prop-13`). -/
-public theorem_wanted hofstadter_roots_monotone_asymptotics (α β : ℕ → ℝ)
-    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
-    (hβ : ∀ k, 1 ≤ k → 0 < β k ∧ β k ^ k - β k ^ (k - 1) - 1 = 0) :
-    (∀ k, 1 ≤ k → α k < α (k + 1)) ∧ (∀ k, 1 ≤ k → β (k + 1) < β k) ∧
-      (∀ k : ℕ, 1 ≤ k →
-        1 + 1 / (k : ℝ) ≤ β k ∧ β k ≤ 1 + 1 / Real.sqrt k ∧
-          Real.sqrt k ≤ β k ^ (k - 1) ∧ β k ^ (k - 1) ≤ k) ∧
-      Tendsto β atTop (𝓝 1) ∧ Tendsto α atTop (𝓝 1) ∧
-      (fun k : ℕ => α k - (1 - Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) ∧
-      (fun k : ℕ => β k - (1 + Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k)
-
 /-- **Limits of Hofstadter iterates and letter frequencies.** Let $k \ge 1$ and $j \ge 0$, let
 $\alpha > 0$ satisfy $\alpha^k + \alpha - 1 = 0$ and let $\beta > 0$ satisfy
 $\beta^k - \beta^{k-1} - 1 = 0$. Write $f^j$ for the $j$-fold iterate of a function $f$ and let
