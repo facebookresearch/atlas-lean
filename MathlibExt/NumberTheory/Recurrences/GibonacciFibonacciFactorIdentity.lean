@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Int.Fib.Basic
+import Mathlib.Data.Int.Fib.Lemmas
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 
@@ -22,6 +24,10 @@ number `Int.fib m`. For gibonacci sequences `G`, `H` and integers `r`, `s`, `k`,
 `gibonacci_mul_add_neg_one_pow_eq_fib_mul` proves
 
 `H_s G_(k+r) + (-1)^(r-1) H_(s-r) G_k = F_r (G_0 H_(k+s-1) + G_1 H_(k+s))`.
+
+The four-index identity for the same sequences and integers `k`, `r`, `s`, `t` uses the shift `s`
+and index `r + t` in this formula. Combining the forward and backward shift formulas for `H`
+rewrites its sign-weighted term.
 
 ## Proof outline
 
@@ -39,8 +45,8 @@ number `Int.fib m`. For gibonacci sequences `G`, `H` and integers `r`, `s`, `k`,
 ## References
 
 * Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences 27
-  (2024), Article 24.6.2. The identity is Proposition 28 of the preprint `arXiv:2311.06287v4`,
-  where it is derived from Binet-type identities obtained from Fibonacci functions.
+  (2024), Article 24.6.2, Propositions 20 and 21 (p. 32) and Propositions 35 and 36 (p. 41),
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf.
 -/
 
 @[expose] public section
@@ -136,6 +142,82 @@ theorem fib_mul_gibonacci_add_eq_gibonacci
   rw [add_comm (_ * _) (_ * _), ← add_comm s k, add_assoc]
   simpa using (add_eq hG s (k + 1)).symm
 
+/-!
+## Fibonacci-square denominators
+
+For a real-valued sequence with the gibonacci recurrence at every integer index, the two
+square-plus-one denominators at even indices factor by Cassini's identity. This gives the
+ratio identity for all integer shifts, without a condition on the initial values.
+
+## References
+
+* Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences
+  27 (2024), Article 24.6.2, pp. 1–57, Proposition 46 (p. 47).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
+-/
+
+/-- **Gibonacci identity with Fibonacci-square denominators.** Let $G : \mathbb{Z} \to \mathbb{R}$,
+written $j \mapsto G_j$, satisfy $G_{j+2} = G_{j+1} + G_j$ for every integer $j$, and let $F_m$ be
+the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
+integers $r$ and $k$,
+$$
+\frac{G_{r+2}}{F_{2k}^2 + 1} - \frac{G_r}{F_{2k+2}^2 + 1} =
+\frac{G_{2k+r+3} + G_{2k+r+1}}{F_{2k+1} (F_{2k+1}^2 + 1)} - \frac{G_{r+1}}{F_{2k+1}^2 + 1}.
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 46
+(`jis-2024-24.6.2-prop-46`). -/
+public theorem gibonacci_div_fib_sq_add_one_identity
+    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (r k : ℤ) :
+    G (r + 2) / ((Int.fib (2 * k) : ℝ) ^ 2 + 1) - G r / ((Int.fib (2 * k + 2) : ℝ) ^ 2 + 1) =
+      (G (2 * k + r + 3) + G (2 * k + r + 1)) /
+          ((Int.fib (2 * k + 1) : ℝ) * ((Int.fib (2 * k + 1) : ℝ) ^ 2 + 1)) -
+        G (r + 1) / ((Int.fib (2 * k + 1) : ℝ) ^ 2 + 1) := by
+  let a : ℝ := Int.fib (2 * k)
+  let b : ℝ := Int.fib (2 * k + 1)
+  let c : ℝ := Int.fib (2 * k + 2)
+  have hc : c = a + b := by
+    dsimp [a, b, c]
+    exact_mod_cast Int.fib_add_two (2 * k)
+  have hnext : (Int.fib (2 * k + 2 + 1) : ℝ) = b + c := by
+    dsimp [b, c]
+    have h := Int.fib_add_two (2 * k + 1)
+    rw [show 2 * k + 1 + 2 = 2 * k + 2 + 1 by omega,
+      show 2 * k + 1 + 1 = 2 * k + 2 by omega] at h
+    exact_mod_cast h
+  have hb : b ≠ 0 := by
+    dsimp [b]
+    exact_mod_cast (Int.fib_eq_zero.not.mpr (show 2 * k + 1 ≠ 0 by omega))
+  -- Cassini at an even index, which may be negative.
+  have hsign : (-1 : ℤ) ^ (2 * k).natAbs = 1 := by
+    simp [Int.natAbs_mul, pow_mul]
+  have hCassini : Int.fib (2 * k + 1) ^ 2 - Int.fib (2 * k) * Int.fib (2 * k + 2) = 1 := by
+    simpa only [one_mul, mul_one, Int.fib_one, one_pow, hsign] using
+      Int.fib_add_sq_sub_fib_mul_fib_add_two_mul (2 * k) 1
+  have habc : b ^ 2 - a * c = 1 := by
+    dsimp [a, b, c]
+    exact_mod_cast hCassini
+  have haFactor : a ^ 2 + 1 = b * (b - a) := by
+    linear_combination -habc - a * hc
+  have hcFactor : c ^ 2 + 1 = b * (b + c) := by
+    linear_combination -habc + c * hc
+  have hbFactor : b ^ 2 + 1 = (b - a) * (b + c) := by
+    linear_combination -habc - b * hc
+  have hFactors : (b - a) * (b + c) ≠ 0 := by
+    rw [← hbFactor]
+    exact ne_of_gt (by linarith only [sq_nonneg b])
+  have hlo := fib_mul_gibonacci_add_eq_gibonacci G hG (2 * k) r
+  have hhi := fib_mul_gibonacci_add_eq_gibonacci G hG (2 * k + 2) r
+  rw [show 2 * k + 2 + r + 1 = 2 * k + r + 3 by omega, hnext] at hhi
+  change b * G (r + 1) + a * G r = G (2 * k + r + 1) at hlo
+  change (b + c) * G (r + 1) + c * G r = G (2 * k + r + 3) at hhi
+  change G (r + 2) / (a ^ 2 + 1) - G r / (c ^ 2 + 1) =
+    (G (2 * k + r + 3) + G (2 * k + r + 1)) / (b * (b ^ 2 + 1)) - G (r + 1) / (b ^ 2 + 1)
+  rw [hG r, ← hhi, ← hlo, haFactor, hcFactor, hbFactor]
+  field_simp [hb, (mul_ne_zero_iff.mp hFactors).1, (mul_ne_zero_iff.mp hFactors).2]
+  ring
+
 open gibonacci_mul_add_neg_one_pow_eq_fib_mul in
 /-- **Two-sequence gibonacci identity with a Fibonacci factor.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
@@ -199,5 +281,41 @@ theorem gibonacci_mul_gibonacci_add_eq_seed_combination
     H (k + 1) * G (s + 1) + H k * G s = G 0 * H (k + s) + G 1 * H (k + s + 1) := by
   simpa [show s + (k + 1) = k + s + 1 by ring] using
     gibonacci_mul_add_neg_one_pow_eq_fib_mul G H hG hH 1 (k + 1) s
+
+open gibonacci_mul_add_neg_one_pow_eq_fib_mul in
+/-- **Four-index product identity for two gibonacci sequences.** Let
+$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
+$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and let $F_m$ be
+the Fibonacci numbers, extended to negative indices by $F_{-m} = (-1)^{m+1} F_m$. Then for all
+integers $k$, $r$, $s$ and $t$,
+$$
+F_s (G_0 H_{k+r+t-1} + G_1 H_{k+r+t}) - (-1)^r F_{s-r} G_k (H_{t+1} + H_{t-1}) +
+(-1)^r G_k H_{s-r+t} = G_{k+s} H_{r+t}.
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 36
+(`jis-2024-24.6.2-prop-36`). -/
+theorem gibonacci_product_four_index_identity
+    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
+    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s t : ℤ) :
+    (Int.fib s : ℝ) * (G 0 * H (k + r + t - 1) + G 1 * H (k + r + t)) -
+        (-1 : ℝ) ^ r * (Int.fib (s - r) : ℝ) * G k * (H (t + 1) + H (t - 1)) +
+        (-1 : ℝ) ^ r * G k * H (s - r + t) =
+      G (k + s) * H (r + t) := by
+  have h := gibonacci_mul_add_neg_one_pow_eq_fib_mul G H hG hH s (r + t) k
+  rw [← add_assoc k r t] at h
+  have hshift : H (s - r + t) - (Int.fib (s - r) : ℝ) * (H (t + 1) + H (t - 1)) =
+      -((-1 : ℝ) ^ (s - r - 1) * H (r + t - s)) := by
+    have hforward := fib_mul_gibonacci_add_eq_gibonacci H hH (s - r - 1) t
+    rw [show s - r - 1 + 1 = s - r by omega,
+      show s - r - 1 + t + 1 = s - r + t by omega] at hforward
+    have hback := neg_one_zpow_mul_sub hH t (s - r)
+    rw [show t - (s - r) = r + t - s by omega] at hback
+    linear_combination hback - hforward
+  have hsign : (-1 : ℝ) ^ r * (-1 : ℝ) ^ (s - r - 1) = (-1 : ℝ) ^ (s - 1) := by
+    rw [← zpow_add₀ (by norm_num : (-1 : ℝ) ≠ 0), show r + (s - r - 1) = s - 1 by omega]
+  rw [← hsign] at h
+  linear_combination -h + (-1 : ℝ) ^ r * G k * hshift
 
 end MetaMathlibExt

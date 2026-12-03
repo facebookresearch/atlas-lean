@@ -134,7 +134,8 @@ theorem burgersSolution_tendsto_zero_of_bounded {u₀ : ℝ → ℝ} (hu : Conti
     hν x (ne_of_gt (initialHeatProfile_pos ν u₀ x₀ x))
   simpa only [burgersSolution, initialHeatProfile_recovery hu hν.ne' x₀ x] using h
 
-/-- Every bounded continuous velocity yields a jointly `C²` positive-time solution. -/
+/-- For `ν > 0`, a bounded continuous velocity `u₀` and an anchor `x₀`, the explicit heat-kernel
+construction `burgersSolution ν u₀ x₀` is jointly `C²` on `(0, ∞) × ℝ`. -/
 theorem burgersSolution_contDiffOn_of_bounded {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ : ℝ) :
     ContDiffOn ℝ 2 (Function.uncurry (burgersSolution ν u₀ x₀)) (Ioi 0 ×ˢ univ) :=
