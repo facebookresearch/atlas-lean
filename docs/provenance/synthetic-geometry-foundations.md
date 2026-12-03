@@ -1,18 +1,13 @@
-# Synthetic geometry: categorical foundations
+# Mates, Beck–Chevalley, slice pullbacks and generalized elements
 
-This extraction adapts the Apache 2.0 `SyntheticGeometry` formalization by
-@toskua. It places general categorical results in `MathlibExt/CategoryTheory`
-with consumer tests in the corresponding `MathlibExtTest` directories.
-The original copyright notices and source module attribution are retained.
+These modules state general categorical results in `MathlibExt/CategoryTheory`, with
+consumer tests in the corresponding `MathlibExtTest` directories. Their constructions use
+Mathlib's categories, slice functors, chosen pullbacks, exponentiable morphisms and
+representability structures.
 
-The port uses Lean and Mathlib 4.36. Its constructions use Mathlib's categories,
-slice functors, chosen pullbacks, exponentiable morphisms and representability
-structures. The migrated development has no dependency on the original project.
+## Modules
 
-## Source modules
-
-Paths below are relative to `SyntheticGeometry/CategoryTheory` in the source
-and `MathlibExt/CategoryTheory` in ATLAS. Each destination has the same path.
+Paths below are relative to `MathlibExt/CategoryTheory`.
 
 | Module | Mathematical interface |
 | --- | --- |
@@ -25,9 +20,8 @@ and `MathlibExt/CategoryTheory` in ATLAS. Each destination has the same path.
 | `Yoneda/GeneralizedElements.lean` | Generalized pullback elements and prescribed restrictions for pullbacks and equalizers |
 | `Yoneda/RepresentableBy.lean` | Transport of representability and detection of natural transformations by the universal element |
 
-Duplicate unbased product and equalizer constructions were omitted:
-Mathlib already provides `CartesianMonoidalCategory.homEquivToProd` and
-`Fork.IsLimit.homIso`. The existing ATLAS
+These modules add no unbased product or equalizer interface: Mathlib already provides
+`CartesianMonoidalCategory.homEquivToProd` and `Fork.IsLimit.homIso`. The existing ATLAS
 `MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean` remains the owner
 of its iterated-product API.
 
@@ -59,22 +53,24 @@ The production import closure contains general Mathlib category theory and
 these ATLAS modules. It chooses no concrete site, topology, scalar ring,
 infinitesimal object or analytic realization.
 
-Further extractions keep general category and internal algebra results,
-site-independent sheaf and topos results, cohesive and differential-cohesive
-structures, concrete model instances, and realization comparisons separately
-identifiable. A generic result imports no concrete model. Model instances prove
-primitive hypotheses; comparison clients connect actual constructed objects
-and maps. Additional infinitesimal, analytic and higher assumptions remain
-explicit rather than being inferred from cohesion or Cartesian closedness.
+The synthetic differential geometry development keeps general category and
+internal algebra results, site-independent sheaf and topos results, cohesive and
+differential-cohesive structures, concrete model instances, and realization
+comparisons separately identifiable. A generic result imports no concrete model.
+Model instances prove primitive hypotheses; comparison clients connect actual
+constructed objects and maps. Additional infinitesimal, analytic and higher
+assumptions remain explicit rather than being inferred from cohesion or
+Cartesian closedness.
 
 ## Consumer checks
 
-`Adjunction/PullbackCoherenceTests.lean` checks arbitrary chosen pullbacks,
-commuting non-Cartesian squares, pullbacks in a category lacking an unrelated
-pullback, the dependent-product inverse comparison and a cancelled three-stage
-compositor. `Comma/Over/PostFiniteProductsTests.lean` checks fixed-base product
-preservation, monic descent with no target pullback or image-mono premise, and
-constant-object naturality. `Yoneda/GeneralizedElementsTests.lean` checks the local limit
+`Adjunction/PullbackCoherenceTests.lean` checks the four-category mate comparison
+with independent universes, arbitrary chosen pullbacks, commuting non-Cartesian
+squares, pullbacks in a category lacking an unrelated pullback, the
+dependent-product inverse comparison and a cancelled three-stage compositor.
+`Comma/Over/PostFiniteProductsTests.lean` checks fixed-base product preservation,
+monic descent with no target pullback or image-mono premise, and constant-object
+naturality. `Yoneda/GeneralizedElementsTests.lean` checks the local limit
 assumptions, noninjective restrictions and independent representability
 universes. These paths are relative to `MathlibExtTest/CategoryTheory`.
 
