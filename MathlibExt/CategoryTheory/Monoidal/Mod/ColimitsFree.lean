@@ -374,7 +374,7 @@ private theorem freeStrongGenerator (P : ObjectProperty C)
     let g' : G ⟶ (Mod.forget A).obj N := g
     obtain ⟨h, hh⟩ := hsurj ((MathlibExt.SpectraSource.freeMod A).obj G)
       (P.strictMap_obj (MathlibExt.SpectraSource.freeMod A) hG)
-      (freeHomEquiv A G N g')
+      (((MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G N).symm g')
     refine ⟨(MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G M h, ?_⟩
     change (MathlibExt.SpectraSource.freeModAdjunction A).homEquiv G M h ≫
       (Mod.forget A).map i = g'
