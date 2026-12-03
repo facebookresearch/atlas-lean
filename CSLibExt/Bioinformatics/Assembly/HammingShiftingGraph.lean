@@ -209,8 +209,12 @@ At `k = L + 1` the denominator vanishes and the expression is zero. -/
 noncomputable def minimizerShareProb (L k s t : ℕ) : ℝ :=
   (((L : ℝ) - k + 1 - (s + t)) / (L - k + 1 : ℝ)) ^ 2
 
-/-- Liu and Li's single-round expression with the disrupted-window count taken from the two
-reads at shift `s`. Its probability interpretation requires that the window fit in the overlap. -/
+/-- For reads `r₁, r₂ : Fin L → α`, integer shift `s`, and window length `k : ℕ`, this is
+`(((L : ℝ) - k + 1 - (|s| + t)) / (L - k + 1 : ℝ)) ^ 2`, with subtraction in `ℝ` and
+`t = overlapDifferingKMers r₁ r₂ s k` (Liu and Li, Corollary 1). When `k > L - |s|` (no window
+fits in the overlap) or `k = 0`, `t = 0`, so the expression reduces to
+`(((L : ℝ) - k + 1 - |s|) / (L - k + 1 : ℝ)) ^ 2`, which can exceed `1` and equals `0` at
+`k = L + 1` where the denominator vanishes. -/
 noncomputable def readMinimizerShareProb (r₁ r₂ : Fin L → α) (s : ℤ) (k : ℕ) : ℝ :=
   minimizerShareProb L k s.natAbs (overlapDifferingKMers r₁ r₂ s k)
 
@@ -337,9 +341,9 @@ theorem multiMinimizerDetectProb_lower_bound {n : ℕ} (p : Fin n → ℝ) (hp :
   simpa using Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ ↦ sub_nonneg.mpr (hp i).2)
     (fun i _ ↦ sub_le_sub_left (hj i) 1)
 
-/-- For `n` rounds on the same two reads at shift `s`, suppose every positive window length fits
-in the overlap. A round `j` of maximum window length gives the lower bound `1 - (1 - p j)^n`,
-where `p i` is the read-pair sharing probability in round `i`. -/
+/-- For `n` rounds on the same two reads at shift `s`, suppose each round's window length
+satisfies `1 ≤ k i ≤ L - |s|`. A round `j` with `k i ≤ k j` for all `i` gives the lower bound
+`1 - (1 - p j)^n`, where `p i = readMinimizerShareProb r₁ r₂ s (k i)`. -/
 theorem multiMinimizerDetectProb_lower_bound_of_max_k (r₁ r₂ : Fin L → α) (s : ℤ)
     {n : ℕ} {k : Fin n → ℕ} (j : Fin n) (hk : ∀ i, 1 ≤ k i ∧ k i ≤ L - s.natAbs)
     (hkmax : ∀ i, k i ≤ k j) :
