@@ -23,12 +23,10 @@ example (n : ℝ) (p q : ℝ × ℝ) : opx n {p, q} = opx n {0, q - p} := by
 
 -- The horizontal gap of this pair exceeds the width of the unit square.
 example : ¬ PointSetContainsPattern (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) {(3, 4), (5, 4)} := by
-  intro h
-  obtain ⟨f, g, hf, -, hmem⟩ := pointSetContainsPattern_iff_monotoneOn.mp h
-  have hgap := hf (mem_image_of_mem Prod.fst (mem_insert (3, 4) _))
-    (mem_image_of_mem Prod.fst (mem_insert_of_mem _ (mem_singleton (5, 4)))) (by norm_num)
-  have hlo := (hmem (mem_insert (3, 4) _)).1.1
-  have hhi := (hmem (mem_insert_of_mem _ (mem_singleton (5, 4)))).1.2
+  rintro ⟨f, g, hf, -, hmem⟩
+  have hgap := hf (5, 4) (by simp) (3, 4) (by simp) (by norm_num)
+  have hlo := (hmem (3, 4) (by simp)).1.1
+  have hhi := (hmem (5, 4) (by simp)).1.2
   dsimp at hgap hlo hhi
   linarith
 
@@ -39,12 +37,12 @@ namespace MetaMathlibExt.opx_mono_left
 -- The square at zero is a singleton, so monotonicity forces every nonpositive side to give zero.
 example (P : Set (ℝ × ℝ)) {m : ℝ} (hm : m ≤ 0) : opx m P = 0 := by
   refine le_antisymm ((opx_mono_left P hm).trans ?_) (opx_nonneg m P)
-  apply (opx_le_iff le_rfl).2
-  intro S _ hS _
+  apply Real.sSup_le _ le_rfl
+  rintro _ ⟨S, ⟨_, hS, _⟩, rfl⟩
   have hzero : volume S = 0 := measure_mono_null hS (by
     rw [Measure.volume_eq_prod, Measure.prod_prod]
     simp)
-  simp [Measure.real, hzero]
+  simp [hzero]
 
 end MetaMathlibExt.opx_mono_left
 
@@ -52,17 +50,15 @@ namespace MetaMathlibExt.opx_mono_of_containsPattern
 
 -- A larger pattern is harder to avoid: a subpattern has the smaller continuous Turán number.
 example (n : ℝ) {P Q : Set (ℝ × ℝ)} (hPQ : P ⊆ Q) : opx n P ≤ opx n Q :=
-  opx_mono_of_containsPattern n (pointSetContainsPattern_iff_monotoneOn.mpr
-    ⟨id, id, by simp [MonotoneOn], by simp [MonotoneOn], fun _ hp => hPQ hp⟩)
+  opx_mono_of_containsPattern n
+    ⟨id, id, fun _ _ _ _ _ => le_rfl, fun _ _ _ _ _ => le_rfl, fun _ hp => hPQ hp⟩
 
 -- Stretching a pattern by a factor of two can only increase its continuous Turán number.
 example (n : ℝ) (P : Set (ℝ × ℝ)) : opx n P ≤ opx n ((fun p => (2 : ℝ) • p) '' P) := by
-  apply opx_mono_of_containsPattern n
-  apply pointSetContainsPattern_iff_monotoneOn.mpr
-  refine ⟨fun x => 2 * x, fun y => 2 * y, ?_, ?_, ?_⟩
-  · intro x _ y _ hxy
+  refine opx_mono_of_containsPattern n ⟨fun x => 2 * x, fun y => 2 * y, ?_, ?_, ?_⟩
+  · intro p _ q _ hlt
     linarith
-  · intro x _ y _ hxy
+  · intro p _ q _ hlt
     linarith
   · intro p hp
     exact ⟨p, hp, by ext <;> simp⟩
@@ -76,8 +72,18 @@ example : osat 1 {(2, 3)} = 0 ∧ opx 1 {(2, 3)} = 0 :=
   osat_singleton_and_opx_singleton 1 (2, 3)
 
 -- Even in an empty ambient square, the empty set witnesses saturation for a singleton.
-example (p : ℝ × ℝ) : IsOpxSaturating (-1) {p} ∅ :=
-  isOpxSaturating_singleton_iff.mpr rfl
+example (p : ℝ × ℝ) : IsOpxSaturating (-1) {p} ∅ := by
+  refine ⟨isOpen_empty, empty_subset _, ?_, ?_⟩
+  · rintro ⟨_, _, _, _, h⟩
+    exact h p (mem_singleton p)
+  · intro S _ hS hne
+    obtain ⟨q, hq⟩ := empty_ssubset.mp hne
+    have := (hS hq).1.1.trans (hS hq).1.2
+    norm_num at this
+
+-- The empty pattern has no saturating set and uses the empty-infimum convention.
+example (n : ℝ) : osat n ∅ = 0 := by
+  simp [osat, IsOpxSaturating, pointSetContainsPattern_empty]
 
 end MetaMathlibExt.osat_singleton_and_opx_singleton
 
@@ -129,6 +135,8 @@ example : opxD 1 3 {0, fun _ => 4} = opxD 1 2 {0, fun _ => 4} + 1 := by
 
 end MetaMathlibExt.opxD_add_lt
 
+namespace MetaMathlibExt.opxD_continuousOn
+
 -- Independent continuity check: below the gap, the one-dimensional number is the side length.
 example : ContinuousOn (fun n => opxD 1 n {0, fun _ => 4}) (Ioo 0 4) :=
   continuous_id.continuousOn.congr fun _ hn => opxD_add_lt.opxD_interval hn.1.le hn.2
@@ -140,6 +148,8 @@ example : ContinuousOn (fun n => opxD 0 n ∅) (Ioi 0) := by
 
 example (P : Set (Fin 3 → ℝ)) : ContinuousOn (fun n => opxD 3 n P) (Ioi 0) :=
   opxD_continuousOn P
+
+end MetaMathlibExt.opxD_continuousOn
 
 namespace MetaMathlibExt.opxD_mono_of_containsPatternD
 

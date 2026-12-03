@@ -12,7 +12,7 @@ public import MathlibExt.Combinatorics.ContinuousTuran
 import Mathlib.MeasureTheory.Measure.Real
 
 /-!
-# Monotonicity and symmetries of continuous Turán numbers
+# Symmetries of continuous Turán numbers
 
 In the plane, a quarter-turn or a reflection across either coordinate axis preserves the
 continuous Turán number of any pattern for any real side length $n$.
