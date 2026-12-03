@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.TorusSecondReflectionOdd
+public import MathlibExt.Combinatorics.Enumerative.TorusSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnOddOdd
@@ -241,29 +242,6 @@ public theorem_wanted rectangularTorus_f_even {T : Type*} [Fintype T] [Decidable
         (Fintype.card T ^ (n * m / Nat.lcm 2 c) +
           Fintype.card T ^ ((n - 2) * m / Nat.lcm 2 c) *
             tileFixedCount σ c ^ (2 * m / c))
-
-/-- **Fixed points of $r^2 f$ on the rectangular torus, $m$ even.** Let $T$ be a finite set of
-tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, $n$ a positive integer and $m$ a
-positive even integer. For a shift $(a, b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, count the maps
-$F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(x+a, -1-y-b) = \sigma(F(x, y))$ for all
-cells $(x, y)$, and let $\mathrm{fxpt}$ be the sum of these counts over all $nm$ shifts (the
-torus fixed-point count of the reflection $r^2 f$). Write $t_{\mathrm{id}} = |T|$, let
-$t_{(r^2f)^d}$ be the number of designs $e \in T$ with $\sigma^d(e) = e$, and let $\varphi$ be
-Euler's totient function. Then, with $d$ running over the positive divisors of $n$,
-$$2\,\mathrm{fxpt} = m \sum_{d \mid n} \varphi(d)\left(
-t_{\mathrm{id}}^{nm/\operatorname{lcm}(d,2)} +
-t_{\mathrm{id}}^{n(m-2)/\operatorname{lcm}(d,2)}\,t_{(r^2f)^d}^{2n/d}\right).$$
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 36. -/
-public theorem_wanted rectangularTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hm : Even m) :
-    2 * torusShiftSum n m (cellR2F n m) σ =
-      m * ∑ d ∈ n.divisors, Nat.totient d *
-        (Fintype.card T ^ (n * m / Nat.lcm d 2) +
-          Fintype.card T ^ (n * (m - 2) / Nat.lcm d 2) *
-            tileFixedCount σ d ^ (2 * n / d))
 
 -- `squareTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
