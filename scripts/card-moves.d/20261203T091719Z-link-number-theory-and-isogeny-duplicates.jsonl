@@ -1,5 +1,3 @@
-{"statement": "af_457fe89904a44ebf7d004d26", "page": "AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-is-multiplicative", "replaced_by": "af_360abb3e4738948a218e8a29"}
-{"page": "AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-comp", "to": "AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-is-multiplicative", "article_id": "af_360abb3e4738948a218e8a29"}
 {"statement": "af_caf33be08309af18c45021bf", "page": "NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-representations", "replaced_by": "af_5cc2307eac88474ca514ad2b"}
 {"page": "NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/exists-quadratic-eq-iff-forall-local", "to": "NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-representations", "article_id": "af_5cc2307eac88474ca514ad2b"}
 {"statement": "af_a2ea71a3e30e019b1db574a9", "page": "NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-zero", "replaced_by": "af_66300e89eae8b4c3ea9b8754"}
