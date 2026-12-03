@@ -55,8 +55,8 @@ private theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
     ∑ a ∈ Finset.univ, ENNReal.ofReal (p a) • MeasureTheory.Measure.dirac a with hμ_def
   haveI hprob : MeasureTheory.IsProbabilityMeasure μ := by
     refine ⟨?_⟩
-    rw [hμ_def, MeasureTheory.Measure.finsetSum_apply]
-    simp only [MeasureTheory.Measure.smul_apply,
+    rw [hμ_def, sum_apply]
+    simp only [smul_apply,
       MeasureTheory.Measure.dirac_apply, Set.indicator_univ, Pi.one_apply,
       smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => hp_nonneg a), hp_sum,
@@ -91,7 +91,7 @@ private theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
   have hPd : ((((‖g a_max - g a_min‖₊ / 2) ^ 2 : NNReal)) : ℝ)
       = ((g a_max - g a_min) / 2) ^ 2 := by
     have h1 : ((‖g a_max - g a_min‖₊ : NNReal) : ℝ) = g a_max - g a_min := by
-      rw [coe_nnnorm, Real.norm_eq_abs, abs_of_nonneg hBA0]
+      rw [coe_nnNorm, Real.norm_eq_abs, abs_of_nonneg hBA0]
     simp only [NNReal.coe_pow, NNReal.coe_div] at *
     rw [h1]
     simp
@@ -447,7 +447,6 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
     (∑ x ∈ Finset.univ.filter
         (fun x => t ≤ |f x - ∑ y, (∏ i, p i (y i)) * f y|),
         ∏ i, p i (x i)) ≤ 2 * Real.exp (-2 * t ^ 2 / ∑ i, c i ^ 2) := by
-
   classical
   set μ : ℝ := ∑ y, (∏ i, p i (y i)) * f y with hμ_def
   set V : ℝ := ∑ i, c i ^ 2 with hV_def

@@ -11,4 +11,6 @@
 - [Plan Cost](plan-cost.md)
 - [Feasible JOINT REPLENISHMENT (FINITE HORIZON) instances](joint-replenishment-feasible.md)
 - [The decision problem JOINT REPLENISHMENT (FINITE HORIZON)](joint-replenishment-dec.md)
+- [JOINT REPLENISHMENT (FINITE HORIZON) belongs to NP](joint-replenishment-mem-np.md)
+- [SAT reduces to JOINT REPLENISHMENT (FINITE HORIZON)](sat-dec-poly-many-one-red-joint-replenis.md)
 - [JOINT REPLENISHMENT (FINITE HORIZON) is NP-complete](joint-replenishment-np-complete.md)

@@ -1,33 +1,31 @@
 # Adsorption selectivity
 
-The adsorption selectivity of component $i$ over $j$ is the ratio of their adsorbed loadings divided by the ratio of their bulk fugacities (or bulk mole fractions).
+For real numbers $q_i, q_j, x_i, x_j$, the adsorption selectivity of component $i$ over $j$ is
 
-For a mixture in equilibrium with an adsorbent, with adsorbed molar loadings $q_i, q_j > 0$, bulk partial fugacities
-$f_i, f_j > 0$ and bulk mole fractions $y_i, y_j > 0$, the fugacity-normalized and composition-normalized adsorption
-selectivities are
+$$
+S_{ads,ij} = \frac{q_i/q_j}{x_i/x_j},
+$$
+
+the ratio of the adsorbed loadings divided by the bulk ratio, with the totalized division $a/0 = 0$, so that it is defined for all real arguments. It is read for a mixture in equilibrium with an adsorbent, with positive adsorbed molar loadings $q_i, q_j$ and positive bulk data $x_i, x_j$: taking $x_i, x_j$ to be the bulk partial fugacities $f_i, f_j$ gives the fugacity-normalized selectivity $S^{f}_{ads,ij}$, and taking them to be the bulk mole fractions $y_i, y_j$ gives the composition-normalized selectivity $S^{y}_{ads,ij}$.
+
+## Remarks
+
+Krishna and van Baten (Eqn (1)) define the selectivity of component $i$ with respect to $j$ in an $n$-component mixture, with $q_i$ and $q_j$ the molar loadings in the adsorbed phase in equilibrium with a bulk fluid mixture of partial fugacities $f_i, f_j$ and mole fractions $y_i = f_i/f_t$, $f_t = \sum_k f_k$ ([mole fraction](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)), writing both ratios, which are therefore equal there:
 
 $$
 S^{f}_{ads,ij} = \frac{q_i/q_j}{f_i/f_j}, \qquad S^{y}_{ads,ij} = \frac{q_i/q_j}{y_i/y_j} .
 $$
 
-They are equal exactly when $f_i/f_j = y_i/y_j$ and differ otherwise. $S^{y}_{ads,ij} > 1$ means that $q_i/q_j$ exceeds the bulk
-composition ratio $y_i/y_j$, so $i$ is enriched relative to $j$ in the adsorbed phase; $S^{f}_{ads,ij} > 1$ means only that
+For bulk mole fractions not obtained from the fugacities in this way, they are equal exactly when $f_i/f_j = y_i/y_j$ and differ otherwise ([equality of the two](adsorption-selectivity-eq-iff-bulk-ratio.md)). $S^{y}_{ads,ij} > 1$ means that $q_i/q_j$ exceeds the bulk
+composition ratio $y_i/y_j$ ([selectivity above one](one-lt-adsorption-selectivity-iff.md)), so $i$ is enriched relative to $j$ in the adsorbed phase; $S^{f}_{ads,ij} > 1$ means only that
 $q_i/q_j$ exceeds the fugacity ratio $f_i/f_j$, which need not imply that enrichment (with $y_i = y_j$, $f_i/f_j = 1/2$ and
-$q_i/q_j = 2/3$, $S^{f}_{ads,ij} = 4/3$ while $S^{y}_{ads,ij} = 2/3$). With three or more components, $S^{y}_{ads,ij} > 1$ also
-does not imply that the adsorbed mole fraction of $i$ exceeds its bulk mole fraction. In either convention
-$S_{ads,ji} = 1/S_{ads,ij}$.
+$q_i/q_j = 2/3$, $S^{f}_{ads,ij} = 4/3$ while $S^{y}_{ads,ij} = 2/3$; [the example](fugacity-selectivity-without-composition.md)). With three or more components, $S^{y}_{ads,ij} > 1$ also
+does not imply that the adsorbed mole fraction of $i$ exceeds its bulk mole fraction ([the ternary example](ternary-relative-enrichment-without-abso.md)). In either convention
+$S_{ads,ji} = 1/S_{ads,ij}$ ([reciprocal](adsorption-selectivity-reciprocal.md)).
 
 ## Context
 
 Graduate level. Selectivity at fixed composition is the headline separation metric reported for porous frameworks.
-
-## Depends on
-
-- [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
-
-## Proof depends on
-
-None.
 
 ## Expansion
 

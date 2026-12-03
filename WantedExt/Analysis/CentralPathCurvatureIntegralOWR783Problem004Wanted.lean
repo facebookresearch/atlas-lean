@@ -25,10 +25,13 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import MathlibExt.Analysis.Convex.LinearProgrammingCentralPath
 
 @[expose] public section
 
 namespace MathlibExt.Analysis.CentralPathCurvatureIntegralOWR783Problem004Wanted
+
+open MathlibExt.Analysis.LPBarrier (IsCentralPathPoint StandingAssumptions)
 
 /-!
 Source: Oberwolfach Report 2/2005, Optimization and Applications (Oberwolfach, 2005), DOI
@@ -68,16 +71,6 @@ noncomputable def chiBar {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
 noncomputable def chiBarStar {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   sInf {r | ∃ d : Fin n → ℝ, (∀ i, 0 < d i) ∧ r = chiBar (A * Matrix.diagonal d)}
 
-/-- `(x, y, s)` satisfies the central-path equations with parameter `ν` for the linear program
-`min cᵀx, Ax = b, x ≥ 0` and its dual `max bᵀy, Aᵀy + s = c, s ≥ 0`: `x ∘ s = ν 1`, `Ax = b`,
-`Aᵀy + s = c`, `x > 0`, `s > 0`. The predicate is just these equations and inequalities. Under the
-standing assumptions and for `ν > 0` there is exactly one solution, the point of the central path
-with parameter `ν`; without them there may be none, or (when `A` has deficient row rank) many
-choices of `y`. -/
-def IsCentralPathPoint {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ)
-    (ν : ℝ) (x : Fin n → ℝ) (y : Fin m → ℝ) (s : Fin n → ℝ) : Prop :=
-  (∀ i, x i * s i = ν) ∧ A *ᵥ x = b ∧ Aᵀ *ᵥ y + s = c ∧ (∀ i, 0 < x i) ∧ ∀ i, 0 < s i
-
 /-- The Sonnevend–Stoer–Zhao curvature `κ(ν) = ‖ν ẋ(ν) ∘ ṡ(ν)‖^{1/2}` of a path `ν ↦ (x(ν), s(ν))`
 (Euclidean norm, as in the report and Monteiro–Tsuchiya §1 and (7); `∘` the componentwise product).
 The dots are Mathlib's `deriv` in `ν`: the derivative where `x` (respectively `s`) is differentiable
@@ -85,13 +78,6 @@ at `ν` and `0` where it is not. So the formula is defined for arbitrary paths a
 meaning where the path is differentiable, as the central path is under the standing assumptions. -/
 noncomputable def curvature {n : ℕ} (x s : ℝ → Fin n → ℝ) (ν : ℝ) : ℝ :=
   Real.sqrt (Real.sqrt (∑ i, (ν * deriv x ν i * deriv s ν i) ^ 2))
-
-/-- Standing assumptions of the problem (Monteiro–Tsuchiya, A.1–A.2): `A` has full row rank and
-both programs have strictly feasible solutions. -/
-def StandingAssumptions {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ) :
-    Prop :=
-  A.rank = m ∧ (∃ x : Fin n → ℝ, (∀ i, 0 < x i) ∧ A *ᵥ x = b) ∧
-    ∃ (y : Fin m → ℝ) (s : Fin n → ℝ), (∀ i, 0 < s i) ∧ Aᵀ *ᵥ y + s = c
 
 /-- First question: the curvature integral `F(∞, 0) = ∫₀^∞ κ(ν)/ν dν` of the central path is
 bounded by a quantity depending only on `A` (not on `b`, `c`). The integral is the Lebesgue integral
@@ -106,8 +92,8 @@ def curvatureIntegralBoundedByA : Prop :=
 `C > 0` such that for all `A ∈ ℝ^{m×n}`, `b`, `c` satisfying the standing assumptions
 (`rank A = m`, strictly feasible primal and dual), with `(x(ν), y(ν), s(ν))` the central path of
 `min cᵀx`, `Ax = b`, `x ≥ 0`, `κ(ν) = ‖ν ẋ(ν) ∘ ṡ(ν)‖₂^{1/2}` its curvature,
-`F(∞, 0) = ∫₀^∞ κ(ν)/ν dν` and `χ̄*_A`, we have `F(∞, 0) ≤ C n^{3.5} log(χ̄*_A + n)`, i.e.
-`F(∞, 0) = O(n^{3.5} log(χ̄*_A + n))`. -/
+`F(∞, 0) = ∫₀^∞ κ(ν)/ν dν` and `χ̄*_A = inf {χ̄_{AD} : D positive diagonal}`, we have
+`F(∞, 0) ≤ C n^{3.5} log(χ̄*_A + n)`, i.e. `F(∞, 0) = O(n^{3.5} log(χ̄*_A + n))`. -/
 def curvatureIntegralBigO : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
     StandingAssumptions A b c → ∀ (x s : ℝ → Fin n → ℝ) (y : ℝ → Fin m → ℝ),
