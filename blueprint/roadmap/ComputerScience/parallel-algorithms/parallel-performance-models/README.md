@@ -7,4 +7,8 @@ Simple models that explain measured performance of scientific codes: speedup and
 - [Amdahl's law](amdahl-s-law.md)
 - [Gustafson's law](gustafson-s-law.md)
 - [Roofline model](roofline-model.md)
+- [Roofline evaluation](roofline-model-eq-min.md)
+- [Memory roof below the ridge](roofline-model-of-lt-ridge.md)
+- [Compute roof at and above the ridge](roofline-model-of-ridge-le.md)
+- [Roofline from measured traffic](roofline-model-of-traffic.md)
 - [Roofline bound](roofline-bound.md)
