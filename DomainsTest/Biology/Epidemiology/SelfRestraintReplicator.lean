@@ -41,6 +41,10 @@ noncomputable def degenerateParams : Params := ⟨1, 0, 1, 1 / 2, 1, 1, 1 / 2, 1
 -- A case of the regime `η c > σ_ι ζ₁` with `Δ = 3 > (ζ₀ / ζ₁) η c = 2`.
 noncomputable def largeGainParams : Params := ⟨3, 0, 1, 1, 1 / 4, 1, 1 / 2, 1⟩
 
+-- A case with `ζ₀ = 1/10 < ζ₁ = 1`, outside the source's assumption `ζ₀ > ζ₁`: interior stable
+-- rest points `x̂_0 = 11/30` and `x̂_1 = 1/2` with `Δ = 3/10 > (ζ₀ / ζ₁) η c = 1/10`.
+noncomputable def lowFixedStigmaParams : Params := ⟨3 / 10, 0, 1, 1, 1 / 4, 1 / 10, 1, 1⟩
+
 /-- The stigma weights `σ_0 = 1/2` and `σ_1 = (1 + 3/2) / 2 = 5/4` of the figures. -/
 example : stigmaWeight figureParams 0 = 1 / 2 ∧ stigmaWeight figureParams 1 = 5 / 4 := by
   rw [stigmaWeight_zero, stigmaWeight_one]
@@ -194,6 +198,51 @@ example : restPoint largeGainParams 0 = 22 / 7 ∧ restPoint largeGainParams 1 =
   have := hiff.2 hcrit
   rw [h0, h1] at this
   norm_num at this
+
+/-- Items 6 and 7 do not assume `ζ₀ > ζ₁`, and without it their other case occurs: for
+`ζ₀ = 1/10 < ζ₁ = 1`, both regimes have interior stable rest points, `x̂_0 = 11/30` and
+`x̂_1 = 1/2`, the declaration raises the share, and the derivatives of `x̂_0` in `σ` and of `x̂_1`
+in `ρ` are positive, as `Δ = 3/10 > (ζ₀ / ζ₁) η c = 1/10`. Item 8, which assumes `ζ₀ > ζ₁`, does
+not apply. -/
+example : restPoint lowFixedStigmaParams 0 = 11 / 30 ∧ restPoint lowFixedStigmaParams 1 = 1 / 2 ∧
+    restPoint lowFixedStigmaParams 0 < restPoint lowFixedStigmaParams 1 ∧
+    (∃ d, HasDerivAt (fun v => restPoint { lowFixedStigmaParams with σ := v } 0) d
+      lowFixedStigmaParams.σ ∧ 0 < d) ∧
+    ∃ d, HasDerivAt (fun v => restPoint { lowFixedStigmaParams with ρ := v } 1) d
+      lowFixedStigmaParams.ρ ∧ 0 < d := by
+  obtain ⟨-, -, -, -, -, -, -, hdecl, hcs, -⟩ :=
+    replicator_dynamics_of_self_restraint lowFixedStigmaParams
+  have h0 : restPoint lowFixedStigmaParams 0 = 11 / 30 := by
+    norm_num [restPoint, gain, stigmaWeight, lowFixedStigmaParams]
+  have h1 : restPoint lowFixedStigmaParams 1 = 1 / 2 := by
+    norm_num [restPoint, gain, stigmaWeight, lowFixedStigmaParams]
+  have hint : ∀ ι, stigmaWeight lowFixedStigmaParams ι * lowFixedStigmaParams.ζ₁ <
+      lowFixedStigmaParams.η * lowFixedStigmaParams.c ∧
+      restPoint lowFixedStigmaParams ι ∈ Ioo 0 1 := by
+    intro ι
+    fin_cases ι <;>
+      norm_num [restPoint, gain, stigmaWeight, lowFixedStigmaParams]
+  have hcrit : lowFixedStigmaParams.ζ₀ / lowFixedStigmaParams.ζ₁ *
+      (lowFixedStigmaParams.η * lowFixedStigmaParams.c) < gain lowFixedStigmaParams := by
+    norm_num [gain, lowFixedStigmaParams]
+  -- Item 6 agrees: the declaration does not lower the share, as the criterion fails.
+  have hnot : ¬ restPoint lowFixedStigmaParams 1 < restPoint lowFixedStigmaParams 0 := fun hlt =>
+    (not_lt.2 hcrit.le) ((hdecl (by norm_num [lowFixedStigmaParams])
+      (by norm_num [lowFixedStigmaParams]) (by norm_num [lowFixedStigmaParams]) hint).1 hlt)
+  obtain ⟨-, -, -, -, -, -, ⟨d, hd, -, -, hσpos⟩, -⟩ := hcs (by norm_num [lowFixedStigmaParams])
+    (by norm_num [lowFixedStigmaParams]) (by norm_num [lowFixedStigmaParams])
+    (by norm_num [lowFixedStigmaParams]) (by norm_num [lowFixedStigmaParams]) 0 (hint 0).1
+    (hint 0).2
+  obtain ⟨-, -, -, -, -, -, -, hρ⟩ := hcs (by norm_num [lowFixedStigmaParams])
+    (by norm_num [lowFixedStigmaParams]) (by norm_num [lowFixedStigmaParams])
+    (by norm_num [lowFixedStigmaParams]) (by norm_num [lowFixedStigmaParams]) 1 (hint 1).1
+    (hint 1).2
+  obtain ⟨d', hd', -, -, hρpos⟩ := hρ rfl
+  refine ⟨h0, h1, ?_, ⟨d, hd, hσpos hcrit⟩, ⟨d', hd', hρpos hcrit⟩⟩
+  rcases lt_or_eq_of_le (not_lt.1 hnot) with h | h
+  · exact h
+  · rw [h0, h1] at h
+    norm_num at h
 
 /-- The comparative statics of the figures without the declaration: the derivative of `x̂_0` in
 `u_out` is `1 / (η c - σ ζ₁) = 8/11`, and its derivative in `σ` is negative. -/

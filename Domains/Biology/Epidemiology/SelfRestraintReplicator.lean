@@ -44,8 +44,10 @@ the state `(x, 1 - x)`, and `IsSolution P ι p` says that `p` solves `ẋ = fiel
 ## Main definitions
 
 * `Params`: the parameters `u_out`, `u_home`, `η`, `c`, `σ`, `ζ₀`, `ζ₁` and `ρ`.
-* `payoffMatrix`, `field`, `IsSolution`, `restPoint`: the game, its replicator field on the
-  share going out, forward solutions and the rest point `x̂_ι`.
+* `IsSolution`: forward solutions of `ẋ = field P ι x`, where `field` is the going-out coordinate
+  of the replicator field of the game's payoff matrix `payoffMatrix` at `(x, 1 - x)` (both
+  undocumented).
+* `restPoint`: the rest point `x̂_ι`.
 
 ## Main results
 
@@ -193,7 +195,7 @@ private theorem not_isLyapunovStable_of_hasDerivAt_pos {Sol : (ℝ → ℝ) → 
 term the source calls the subjective probability of infection), the infection cost `c`, the
 relative stigma weight `σ`, the fixed stigma cost `ζ₀` and its slope `ζ₁` in the stigma cost
 `s(x) = ζ₀ - ζ₁ x`, and the amplification `ρ` of stigma under a state of emergency. The fields are
-arbitrary real numbers.
+arbitrary real numbers, so `γ(x)` is any real here.
 
 Source: K. Kurita and S. Managi, Dynamic Games and Applications 12 (2022) 168–182, Eqs. (1)–(4)
 and (10). -/
@@ -203,7 +205,7 @@ structure Params where
   /-- utility `u_home` of staying home -/
   uHome : ℝ
   /-- slope `η` of the term `γ(x) = η x`, which the source calls the subjective probability of
-  infection -/
+  infection; any real here -/
   η : ℝ
   /-- infection cost `c` -/
   c : ℝ
@@ -775,25 +777,25 @@ parameters:
    derivative in `ρ`, is negative.
 
 Source: K. Kurita and S. Managi, "COVID-19 and stigma: evolution of self-restraint behavior",
-Dynamic Games and Applications 12 (2022) 168–182. The payoffs and the replicator equation are
-its Eqs. (1)–(6) and (10), and the rest points `0`, `x̂_ι` and `1` are Eqs. (7)–(8) and
-(11)–(14). Item 4 is Lemmas 1–2 (Eqs. (9) and (15)), which as printed omit the hypothesis
-`η c > σ_ι ζ₁` that their proofs in Appendix A.1 and A.3 use, and Propositions 1–2 (conditions
-(C.1) and (C.2)), proved by linearization in Appendix A.2 and A.4. For item 5, Eqs. (20)–(22)
-and (27)–(29) give the derivative of the field at `0`, `x̂_ι` and `1`, and Appendix A.2 (for
-`ι = 0`) and A.4 (for `ι = 1`) state the conditions for `0` and `1` to be asymptotically stable;
-A.4 misprints the condition at `1` as `Δ > (1 + ρ) η c + σ (ζ₀ - ζ₁)`, where its Eq. (29) gives
-`Δ > η c + (1 + ρ) σ (ζ₀ - ζ₁)`. Item 6 is Proposition 3 (condition (C.3)), which states only
-that `Δ < (ζ₀ / ζ₁) η c` implies `x̂_1 < x̂_0`, with Appendix A.5. The derivatives of item 7 are
+Dynamic Games and Applications 12 (2022) 168–182. The payoffs and the replicator equation are its
+Eqs. (1)–(6) and (10), and the rest points `0`, `x̂_ι` and `1` are Eqs. (7)–(8) and (11)–(14).
+Item 4 is Lemmas 1–2 (Eqs. (9) and (15)), which as printed omit the hypothesis `η c > σ_ι ζ₁` that
+their proofs in Appendix A.1 and A.3 use, and Propositions 1–2 (conditions (C.1) and (C.2)), proved
+by linearization in Appendix A.2 and A.4 (Appendix A.1 and A.3 prove the lemmas algebraically). The
+derivative of the field is given at `0` by Eqs. (20) and (27), at `x̂_ι` by Eqs. (21) and (28), and
+at `1` by Eqs. (22) and (29); item 5 uses them, and the conditions for `0` and `1` to be
+asymptotically stable that Appendix A.2 states for `ι = 0` and Appendix A.4 for `ι = 1`, where the
+condition at `1` is misprinted as `Δ > (1 + ρ) η c + σ (ζ₀ - ζ₁)` (Eq. (29) gives
+`Δ > η c + (1 + ρ) σ (ζ₀ - ζ₁)`). Item 6 is Proposition 3 (condition (C.3)), which states only that
+`Δ < (ζ₀ / ζ₁) η c` implies `x̂_1 < x̂_0`, with Appendix A.5. The derivatives of item 7 are
 Eqs. (32)–(47) of Appendix A.6, and Proposition 4 states their signs, those in `σ` and `ρ` as
-negative. Item 8 gives that sign and the conclusion of Proposition 3 under the source's
-assumptions `ζ₁ > 0` and `s(1) = ζ₀ - ζ₁ > 0` (after its Eq. (4)). Standard; not stated in the
-cited source: the payoff matrix of the game, whose entries are the payoffs at the pure states,
-and the notions of forward solution and of stability. Not stated in the cited source either:
-item 2, the case `η c = σ_ι ζ₁` of item 3, the interior condition and the instability of `x̂_ι`
-in item 5, the sign of the derivatives in `σ` and `ρ` in terms of `ζ₁ Δ - ζ₀ η c`, and the
-inequality `Δ < (ζ₀ / ζ₁) η c` of item 8, which follows from the upper bound of Lemma 1 and from
-`ζ₀ > ζ₁`. -/
+negative. Item 8 gives that sign and the conclusion of Proposition 3 under the source's assumptions
+`ζ₁ > 0` and `s(1) = ζ₀ - ζ₁ > 0` (after its Eq. (4)). Standard; not stated in the cited source: the
+payoff matrix of the game, whose entries are the payoffs at the pure states, and the notions of
+forward solution and of stability. Not stated in the cited source either: item 2, the case
+`η c = σ_ι ζ₁` of item 3, the interior condition and the instability of `x̂_ι` in item 5, the sign
+of the derivatives in `σ` and `ρ` in terms of `ζ₁ Δ - ζ₀ η c`, and the inequality
+`Δ < (ζ₀ / ζ₁) η c` of item 8, which follows from the upper bound of Lemma 1 and from `ζ₀ > ζ₁`. -/
 theorem replicator_dynamics_of_self_restraint (P : Params) :
     (∀ ι x, field P ι x = x * (1 - x) * (payoffOut P ι x - P.uHome) ∧
       field P ι x =
