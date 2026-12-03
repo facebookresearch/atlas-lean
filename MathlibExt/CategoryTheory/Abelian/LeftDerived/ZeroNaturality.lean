@@ -18,8 +18,9 @@ public import MathlibExt.CategoryTheory.Abelian.LeftDerived.ResolutionComparison
 For additive functors between abelian categories, augmentation of a
 projective resolution induces the degree-zero derived comparison.
 This comparison is natural in transformations of the functor; for
-right-exact functors it is an isomorphism. A right-exact partial
-bifunctor is likewise recovered in derived degree zero in both variables.
+right-exact functors it is an isomorphism. A bifunctor with right-exact
+first-variable partials is recovered by deriving the first variable in degree
+zero; the comparison is natural in both variables.
 -/
 
 @[expose] public section

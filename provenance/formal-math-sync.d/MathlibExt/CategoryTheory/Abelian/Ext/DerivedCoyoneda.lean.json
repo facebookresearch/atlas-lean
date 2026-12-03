@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyoneda.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "97f3606ff50cf874cd82b2e04f1da4ef16b3841c18e6caf2dc1f5de7cfc98710", "rationale": "Use the native additive equivalence associated to an isomorphism of additive-group objects. State the cocycle inclusion and resolution-map naturality lemmas with their supplied injective-resolution data and without omitted category-wide resolution or Ext hypotheses; preserve the derived Coyoneda comparisons and coefficient maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3ffcd0d40b820b0ea9ab1e420881c7f2e54716b4948de45bafdbcfbb1f3f8478"}
+  ]
+}

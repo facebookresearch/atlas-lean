@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/LongExact.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a4d33c362cd63bf09c56a844149c795ac61e7ce919265f50f928f81353504ddd",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap mathematical documentation to 100 columns, retaining all public statements, connecting maps, exactness/projectivity hypotheses and independent category universes. Replace the unavailable old general Iso utility import by the native CommSq provider; naturality composes the three original comparison squares via native horiz_comp. No obsolete HEq wrappers or new public helper are introduced. Original generic proof authorship and Apache notice are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b4df714ecc28baa52a941d9242c7ee03058371ec06cf5eabfff0a9f0ca152869"
+    }
+  ]
+}

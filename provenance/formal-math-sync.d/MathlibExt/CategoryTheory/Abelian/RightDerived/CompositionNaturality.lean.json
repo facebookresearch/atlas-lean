@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/RightDerived/CompositionNaturality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d7666e3403fa0f96b9289a01250c92e3938dba17dfae7bec1d2a4ba2b20ed01", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "50cc98af223e4fd9f7fb1964a9cd28bb6d30cbbcb14f9c69685f08e69b163594"}
+  ]
+}

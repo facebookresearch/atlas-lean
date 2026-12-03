@@ -45,19 +45,12 @@ public import MathlibExt.NumberTheory.SZumkellerTwelveLeCardDivisorsOfIsSZumkell
 public import MathlibExt.NumberTheory.SZumkellerTwoDivMinFacSqAddOneLtProd
 public import MathlibExt.NumberTheory.SZumkellerIsSquareOfIsSZumkellerOdd
 public import MathlibExt.NumberTheory.SZumkellerIsSZumkellerEvenProps
+public import MathlibExt.NumberTheory.SZumkellerOddThreeDivisorLowerBound
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Lower bound for odd s-Zumkeller numbers divisible by 3.** Every odd s-Zumkeller number $n$
-divisible by $3$ satisfies
-$n \ge 12442607161209225 = (3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17 \cdot 19 \cdot 23)^2$.
-
-Source: Jayanta Kalita and Helen K. Saikia, *A Study on Generalized Zumkeller
-Numbers*, INTEGERS 24 (2024), Article A95, Proposition 8. -/
-public theorem_wanted le_of_isSZumkeller_odd_three_dvd (n : ℕ) (h : IsSZumkeller n)
-    (ho : Odd n) (h3 : 3 ∣ n) : 12442607161209225 ≤ n
 
 end
 

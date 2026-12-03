@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Exactness.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ae92d0149cb74e71714da285574b206b66360d9a44fac75eed4ea2212ad71869",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap mathematical documentation to 100 columns, retaining all public statements, connecting maps, exactness/projectivity hypotheses and independent category universes. State the existing finite-colimit-preservation hypothesis explicitly in the single-short-exact-sequence module summary; all noncomment code, theorem hypotheses and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "780c41c0b6511a5394c812c06fac139b1a2eb01b403dcfe9aff23099574daa86"
+    }
+  ]
+}

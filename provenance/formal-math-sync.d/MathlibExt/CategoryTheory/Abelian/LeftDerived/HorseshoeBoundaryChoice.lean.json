@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/HorseshoeBoundaryChoice.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "eda943624fcaf3c2ada3079bce53bc7b32410aab843600e3771b9b46160f9b7d",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b5178f4b7d0182ebf0ed7cead2bdc8a359243ea1d19a789b380fe0d592741ac7"
+    }
+  ]
+}

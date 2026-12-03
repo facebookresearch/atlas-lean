@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ResolutionComparison.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ea936509c74fd4328d9462edd38213785b3d186cf8fa9cb4384c335b5dc9775", "rationale": "Import the canonical left-derived resolution comparison API with mathematical Atlas documentation and a wrapped inverse-component docstring. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Remove three backward definitional-equality compatibility scopes for native-default elaboration, preserving every declaration statement, proof body, universe, hypothesis and mathematical document. Hosted compilation is pending.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "8f57cef340568cc4d16caba18ab7ada025edab4d9706b09998eaba8127369832"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/Ext/CycleClassTransport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b336eeb552fd198bccd4f92850e224b8b8e55562632b3fbe90732ac341d32956", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "10f380592eb42a0eba5ad84cf75f8d1d39717a897c785c9d1fe5b2908b8f07aa"}
+  ]
+}

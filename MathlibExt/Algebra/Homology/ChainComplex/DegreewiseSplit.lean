@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
-public import Mathlib.Algebra.Homology.Embedding.Splitting
-public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
+public import Mathlib.Algebra.Homology.HomotopyCategory.ChainComplex
 
 /-!
 # Homotopy equivalences from degreewise split sequences
@@ -42,25 +40,11 @@ include σ h
 
 /-- Let C be preadditive with a zero object and binary biproducts. Let S : X₁ → X₂ → X₃ be a short
 complex of natural-number-indexed chain complexes, choose a splitting of S in every degree, and
-let h be a contracting homotopy of X₃, so id_X₃ is homotopic to zero. Then the first chain map
-S.f : X₁ → X₂ is a homotopy equivalence. -/
-theorem homotopyEquivalences_f_of_degreewiseSplit :
-    homotopyEquivalences C (ComplexShape.down ℕ) S.f := by
-  let e := ComplexShape.embeddingDownNat
-  let S' := S.map (e.extendFunctor C)
-  have h' : Homotopy (𝟙 S'.X₃) 0 := by
-    change Homotopy (𝟙 (S.X₃.extend e)) 0
-    simpa only [extendMap_id, extendMap_zero] using h.extend e
-  have hf := (CochainComplex.homotopyEquivalences_shortComplexF_iff_of_splitting S'
-    (e.splittingExtend σ)).2 ⟨h'⟩
-  exact (homotopyEquivalences_extendMap_iff S.f e).1 hf
-
-/-- Let C be preadditive with a zero object and binary biproducts. Let S : X₁ → X₂ → X₃ be a short
-complex of natural-number-indexed chain complexes, choose a splitting of S in every degree, and
 let h be a contracting homotopy of X₃, so id_X₃ is homotopic to zero. The resulting homotopy
 equivalence X₁ ≃ₕ X₂ has forward chain map S.f. -/
 def homotopyEquivOfDegreewiseSplit : HomotopyEquiv S.X₁ S.X₂ :=
-  Classical.choose (homotopyEquivalences_f_of_degreewiseSplit S σ h)
+  Classical.choose
+    ((ChainComplex.homotopyEquivalences_shortComplexF_iff_of_degreewiseSplit S σ).2 ⟨h⟩)
 
 /-- Let C be preadditive with a zero object and binary biproducts. Let S : X₁ → X₂ → X₃ be a short
 complex of natural-number-indexed chain complexes, choose a splitting of S in every degree, and
@@ -69,6 +53,7 @@ homotopyEquivOfDegreewiseSplit S is exactly the first map S.f. -/
 @[simp]
 theorem homotopyEquivOfDegreewiseSplit_hom :
     (homotopyEquivOfDegreewiseSplit S σ h).hom = S.f :=
-  Classical.choose_spec (homotopyEquivalences_f_of_degreewiseSplit S σ h)
+  Classical.choose_spec
+    ((ChainComplex.homotopyEquivalences_shortComplexF_iff_of_degreewiseSplit S σ).2 ⟨h⟩)
 
 end ChainComplex
