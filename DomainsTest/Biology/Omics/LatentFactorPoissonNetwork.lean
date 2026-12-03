@@ -21,7 +21,7 @@ Two genes and one latent component (`r = 1`):
   diagonal entries are `9` and `36`; gene `1` is the one neighbour of gene `0`;
 * `U = (1 -1)`, `W = (1)`: `θ_01 = -1 ≤ 0`, so a joint law exists, and the two genes are
   adjacent in its Markov graph;
-* `U = (1 1)`, `W = (1)`: `θ_01 = 1`, and no joint law exists;
+* `U = (1 1)`, `W = (1)`: `θ_01 = 1`, and no joint law exists; three genes may all have weight `1`;
 * with no observations (`n = 0`) the objective is the penalty alone. -/
 
 open MeasureTheory ProbabilityTheory Matrix
@@ -88,8 +88,13 @@ example (θ : Fin 2 → ℝ) :
   norm_num at this
 
 example : ¬ Summable (weight 0 (edgeWeights factorsC 1)) :=
-  (((latentPoisson_positive_weights (V := Fin 2)).2 _ (by
-    simp [edgeWeights_apply, factorsC, dotProduct, mulVec])).2.2)
+  ((latentPoisson_positive_weights (Fin 2)).2 factorsC 1 (by
+    simp [edgeWeights_apply, factorsC, dotProduct, mulVec])).2.2
+
+-- The factorization allows the weight `1` between every pair of three genes.
+example : ∃ (U : Matrix (Fin 1) (Fin 3) ℝ) (W : Matrix (Fin 1) (Fin 1) ℝ),
+    ∀ s t, edgeWeights U W s t = 1 :=
+  (latentPoisson_positive_weights (Fin 3)).1 1 one_pos
 
 -- No observations: the objective is the penalty.
 example (θ : Fin 2 → ℝ) (α lam : ℝ) (x : Fin 0 → Fin 2 → ℕ) :

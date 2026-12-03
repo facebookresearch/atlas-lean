@@ -15,7 +15,10 @@ import Mathlib.Tactic.NormNum
 
 /-! Tests for the Poisson Markov network.
 
-Two nodes, `0 < 1`:
+* on three nodes, `CondIndepGivenRest` unfolds to Mathlib's `CondIndepFun` given the other
+  coordinate.
+
+The rest is on two nodes, `0 < 1`:
 
 * the empty configuration has weight `1`;
 * only the entry `Θ 0 1` above the diagonal enters the weight: `!![0, -1; 5, 0]` is summable,
@@ -43,6 +46,14 @@ example : ¬ Summable (weight (0 : Fin 2 → ℝ) !![0, 1; 0, 0]) := by
   intro h
   have := h 0 1 (by decide)
   norm_num at this
+
+-- `CondIndepGivenRest` is Mathlib's conditional independence given the other coordinates.
+example (μ : Measure (Fin 3 → ℕ)) [IsFiniteMeasure μ] :
+    CondIndepGivenRest μ 0 1 ↔
+      CondIndepFun (MeasurableSpace.comap
+          (({v | v ≠ 0 ∧ v ≠ 1} : Set (Fin 3)).domRestrict (π := fun _ => ℕ)) inferInstance)
+        (Set.measurable_restrict _).comap_le (fun y : Fin 3 → ℕ => y 0) (fun y => y 1) μ :=
+  Iff.rfl
 
 -- The independent model: no interaction.
 private lemma isSymm_zero_two : (0 : Matrix (Fin 2) (Fin 2) ℝ).IsSymm := Matrix.isSymm_zero
