@@ -58,6 +58,13 @@ def EditScript.cost : EditScript α → Nat
   | [] => 0
   | step :: script => step.cost + EditScript.cost script
 
+-- The cost of a concatenation of edit scripts is the sum of their costs.
+theorem EditScript.cost_append (first second : EditScript α) :
+    EditScript.cost (first ++ second) = EditScript.cost first + EditScript.cost second := by
+  induction first with
+  | nil => simp [EditScript.cost]
+  | cons step first ih => simp [EditScript.cost, ih, Nat.add_assoc]
+
 /-- **Running an edit script.** Over a type $\alpha$ with a boolean equality test, running an
 edit script on an input list processes the steps from left to right and either fails or
 returns an output list. A keep step with value $a$ consumes the next input value $b$ and

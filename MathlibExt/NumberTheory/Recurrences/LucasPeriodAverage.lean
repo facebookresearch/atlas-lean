@@ -30,6 +30,8 @@ least common multiples. For members of that set, any whole number of blocks has 
 by the member, both for the Lucas sequence and for any recurrence with the same parameters.
 If $P=Q+1$, $Q\neq\pm1$ and the pair is nondegenerate, the first-order recurrence
 $U_{n+1}=Q U_n+1$ gives equality of the two periods at every positive modulus coprime to $Q$.
+For a nondegenerate pair with $d=\gcd(P,Q)>1$, the Lucas average at a positive index $n$
+is not integral if $\gcd(n,d)>1$.
 
 ## References
 
@@ -38,6 +40,7 @@ $U_{n+1}=Q U_n+1$ gives equality of the two periods at every positive modulus co
   Theorem 1.1 and Section 2, especially Theorem 2.5 (p. 13), which uses Theorem 2.4
   (p. 12) for the closure of the period set; Theorem 3.3 (p. 33) and its first-order
   recurrence (3.1), https://math.colgate.edu/~integers/y36/y36.pdf.
+* Theorem 2.13 (p. 22) from the same article gives the nonintegral-average result.
 * The proof for $P=Q+1$ uses `lucasUPeriod_isPeriod_of_secondOrder` and `lucasUPeriod_dvd_iff`
   from this module.
 -/
@@ -230,6 +233,54 @@ private theorem mul_sum {p q : R} (w : ℕ → R)
     ring
 
 end secondOrder_sum_dvd_of_period_dvd
+
+/-!
+## Lucas sum identities
+
+For integer parameters $P$ and $Q \ne 0$, the two identities for the sum of the first $n$
+Lucas terms hold for every $n \ge 0$. They use $P-Q-1$ when it is nonzero and $Q-1$ when
+$P-Q-1=0$. The identities clear denominators, so the second also applies to the repeated
+root case $(P,Q)=(2,1)$.
+
+## References
+
+* Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+  Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, pp. 1–41,
+  Corollary 2.1 (i)–(ii), p. 10, and Theorem 2.2, equations (2.1)–(2.2), p. 9.
+  <https://math.colgate.edu/~integers/y36/y36.pdf#page=10>
+* Dan Kalman and Robert Mena, *The Fibonacci Numbers—Exposed*, Mathematics Magazine 76
+  (2003), pp. 167–181, especially pp. 176–177, is the source cited there for the
+  general recurrence sums. The proof below instead telescopes the recurrence directly.
+-/
+
+open secondOrder_sum_dvd_of_period_dvd in
+/-- **Sum of the first $n$ terms of a Lucas sequence.** Let $U$ be the Lucas sequence
+$U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with integer parameters $P$ and $Q \ne 0$,
+and let $B(n) = U_1 + \cdots + U_n$. For every $n \ge 0$: if $P - Q - 1 \ne 0$, then
+$(P - Q - 1) B(n) = U_{n+1} - 1 - Q U_n$; if $P - Q - 1 = 0$, then
+$(Q - 1) B(n) = U_{n+1} - 1 - n$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.1
+(`integers-2024-A36-cor-2-1`). -/
+public theorem lucasU_sum_formula (params : LucasSequenceParams) (n : ℕ) :
+    (params.p - params.q - 1 ≠ 0 →
+      (params.p - params.q - 1) * ∑ i ∈ Finset.Icc 1 n, lucasU params i =
+        lucasU params (n + 1) - 1 - params.q * lucasU params n) ∧
+    (params.p - params.q - 1 = 0 →
+      (params.q - 1) * ∑ i ∈ Finset.Icc 1 n, lucasU params i = lucasU params (n + 1) - 1 - n) := by
+  have htel (k : ℕ) := mul_sum (lucasU params) (lucasU_add_two params) k
+  simp only [lucasU_zero, lucasU_one, sub_zero] at htel
+  constructor
+  · intro _
+    exact htel n
+  · intro hab
+    simp only [hab, zero_mul] at htel
+    induction n with
+    | zero => simp [lucasU_one]
+    | succ n ih =>
+      rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 n), mul_add, ih, Nat.cast_succ]
+      linear_combination htel (n + 1)
 
 -- The source assumes the factor is nonzero. Coprimality already suffices for cancellation.
 set_option linter.unusedVariables false in
@@ -564,6 +615,42 @@ public theorem lcm_mem_lucasAverageSet (params : LucasSequenceParams) (m n r : �
     dvd_sum_Icc_of_mem_lucasAverageSet params hn dvd_rfl,
     dvd_sum_Icc_of_mem_lucasAverageSet params hl dvd_rfl,
     dvd_sum_Icc_of_mem_lucasAverageSet params hm hmr⟩
+
+/-- **Nonintegral Lucas averages when $\gcd(n,P,Q)>1$.** Let $(P,Q)$ be a nondegenerate
+Lucas pair with $d=\gcd(P,Q)>1$, and let $U=U(P,Q)$ be its Lucas sequence. For every
+positive integer $n$ with $\gcd(n,d)>1$, we have $n \nmid U_1+\cdots+U_n$.
+
+In the paper's notation, $a=P$ and $b=-Q$, so $d=\gcd(a,b)$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.13
+(`integers-2024-A36-thm-2-13`). -/
+public theorem not_dvd_lucasU_sum_of_gcd (params : LucasSequenceParams)
+    (hnd : IsNondegenerateLucasPair params.p params.q) (hd : 1 < Int.gcd params.p params.q) (n : ℕ)
+    (hn0 : 0 < n) (hn : 1 < Nat.gcd n (Int.gcd params.p params.q)) :
+    ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i := by
+  -- The common divisor suffices; retain nondegeneracy and the gcd hypothesis from the source.
+  have _ := And.intro hnd hd
+  let e := Nat.gcd n (Int.gcd params.p params.q)
+  have : Fact (1 < e) := ⟨hn⟩
+  have hdiv : (e : ℤ) ∣ (Int.gcd params.p params.q : ℤ) :=
+    Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_right _ _)
+  have hp : (params.p : ZMod e) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    (hdiv.trans (Int.gcd_dvd_left _ _))
+  have hq : (params.q : ZMod e) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    (hdiv.trans (Int.gcd_dvd_right _ _))
+  have hsum : (↑(∑ i ∈ Finset.Icc 1 n, lucasU params i) : ZMod e) = 1 := by
+    rw [Int.cast_sum, Finset.sum_eq_single 1]
+    · rw [lucasU_one, Int.cast_one]
+    · intro i hi hne
+      have hlo := (Finset.mem_Icc.mp hi).1
+      obtain ⟨k, rfl⟩ : ∃ k : ℕ, i = k + 2 := ⟨i - 2, by omega⟩
+      simp only [lucasU_add_two, Int.cast_sub, Int.cast_mul, hp, hq, zero_mul, sub_zero]
+    · exact fun h => (h (Finset.mem_Icc.mpr ⟨le_rfl, hn0⟩)).elim
+  intro h
+  have hen : (e : ℤ) ∣ (n : ℤ) := Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_left _ _)
+  have hzero := (ZMod.intCast_zmod_eq_zero_iff_dvd _ e).mpr (hen.trans h)
+  exact one_ne_zero (hsum.symm.trans hzero)
 
 end
 
