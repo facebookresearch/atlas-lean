@@ -36,21 +36,35 @@ with `c = 1` and `r = 2`. -/
 private noncomputable def testExtortioner (S : Bool) (j : ℕ) : ℝ :=
   if S then ((j : ℝ) + 1) / 6 else (j : ℝ) / 6
 
--- It is the zero-determinant strategy with baseline `0`, slope `1/2` and convergence factor `1`.
-private theorem testExtortioner_isZeroDeterminant :
-    IsZeroDeterminant 3 (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) testExtortioner 0 (1 / 2) 1 := by
-  refine ⟨one_ne_zero, fun j hj => ?_⟩
-  interval_cases j <;> norm_num [testExtortioner, publicGoodsA, publicGoodsB]
-
--- Its entries are probabilities, so it is a strategy.
+-- Its entries are probabilities.
 private theorem testExtortioner_mem (S : Bool) (j : ℕ) (hj : j < 3) :
     testExtortioner S j ∈ Set.Icc (0 : ℝ) 1 := by
   interval_cases j <;> cases S <;> norm_num [testExtortioner]
 
+-- It is the zero-determinant strategy with baseline `0`, slope `1/2` and convergence factor `1`.
+private theorem testExtortioner_isZeroDeterminant :
+    IsZeroDeterminant 3 (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) testExtortioner 0 (1 / 2) 1 := by
+  refine ⟨testExtortioner_mem, one_ne_zero, fun j hj => ?_⟩
+  interval_cases j <;> norm_num [testExtortioner, publicGoodsA, publicGoodsB]
+
+-- The feasibility conditions hold for these parameters: `0 ≤ l ≤ r c - c` and `s ≥ -1/2`.
+example : -1 / ((3 : ℕ) - 1 : ℝ) ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 1 ∧
+    ((1 / 2 : ℝ) < 1 → publicGoodsB 3 2 1 0 ≤ 0 ∧ (0 : ℝ) ≤ publicGoodsA 3 2 1 (3 - 1)) :=
+  testExtortioner_isZeroDeterminant.slope_mem_and_baseline_mem (by norm_num)
+    (isSocialDilemma_publicGoods (by norm_num) (by norm_num) (by norm_num))
+
+-- In the same game, no zero-determinant strategy has slope `2`.
+example (l : ℝ) :
+    ¬∃ p φ, IsZeroDeterminant 3 (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) p l 2 φ := by
+  rw [exists_isZeroDeterminant_iff (by norm_num)
+    (isSocialDilemma_publicGoods (by norm_num) (by norm_num) (by norm_num))]
+  norm_num
+
 -- Whatever the two co-players do, a player using it from the second round on earns at least
 -- their average long-run payoff.
 example (σ : Fin 3 → Strategy 3)
-    (hσ : σ 0 = memoryOne 0 testExtortioner 0 testExtortioner_mem ⟨le_refl 0, zero_le_one⟩)
+    (hσ : σ 0 = memoryOne 0 testExtortioner 0 testExtortioner_isZeroDeterminant.1
+      ⟨le_refl 0, zero_le_one⟩)
     (π : Fin 3 → ℝ)
     (hπ : ∀ k, Tendsto (fun N => meanPayoff (publicGoodsA 3 2 1) (publicGoodsB 3 2 1) σ N k)
       atTop (𝓝 (π k))) :
@@ -83,11 +97,11 @@ example (S : Bool) :
 -- zero-determinant strategy, read in the order `CC, CD, DC, DD`, satisfies the Press–Dyson
 -- condition `p̃ = φ s S_X - φ S_Y + φ (1 - s) l 1`.
 private theorem test_pTilde_eq {R S T P l s φ : ℝ} {p : Bool → ℕ → ℝ}
-    (hp : IsZeroDeterminant 2 (fun j => if j = 0 then S else R) (fun j => if j = 0 then P else T)
-      p l s φ) :
+    (hp : IsZeroDeterminant 2 (fun j => if j = 0 then S else R)
+      (fun j => if j = 0 then P else T) p l s φ) :
     pTilde ![p true 1, p true 0, p false 1, p false 0] =
       fun i => φ * s * payoffX R S T P i + -φ * payoffY R S T P i + φ * (1 - s) * l := by
-  obtain ⟨-, h⟩ := hp
+  obtain ⟨-, -, h⟩ := hp
   obtain ⟨h0C, h0D⟩ := h 0 (by norm_num)
   obtain ⟨h1C, h1D⟩ := h 1 (by norm_num)
   norm_num at h0C h0D h1C h1D
@@ -110,17 +124,21 @@ private theorem test_pTilde_eq {R S T P l s φ : ℝ} {p : Bool → ℕ → ℝ}
     rw [h0D]
     ring
 
--- So, with the Press–Dyson relation for stationary distributions, a feasible two-player
--- zero-determinant strategy enforces `s_Y = s s_X + (1 - s) l` against every memory-one `q`.
+-- So, with the Press–Dyson relation for stationary distributions, a two-player zero-determinant
+-- strategy enforces `s_Y = s s_X + (1 - s) l` against every memory-one `q`.
 example {R S T P l s φ : ℝ} {p : Bool → ℕ → ℝ}
     (hp : IsZeroDeterminant 2 (fun j => if j = 0 then S else R) (fun j => if j = 0 then P else T)
       p l s φ)
-    (hfeas : IsStrategy ![p true 1, p true 0, p false 1, p false 0]) {q v : Fin 4 → ℝ}
-    (hq : IsStrategy q) (hv : IsStationary (markovMatrix ![p true 1, p true 0, p false 1,
-      p false 0] q) v) :
+    {q v : Fin 4 → ℝ} (hq : IsStrategy q)
+    (hv : IsStationary (markovMatrix ![p true 1, p true 0, p false 1, p false 0] q) v) :
     v ⬝ᵥ payoffY R S T P = s * (v ⬝ᵥ payoffX R S T P) + (1 - s) * l := by
+  have hfeas : IsStrategy ![p true 1, p true 0, p false 1, p false 0] := by
+    intro k
+    fin_cases k
+    exacts [hp.1 true 1 (by norm_num), hp.1 true 0 (by norm_num), hp.1 false 1 (by norm_num),
+      hp.1 false 0 (by norm_num)]
   have h := zeroDeterminant_linear_relation hfeas (test_pTilde_eq hp) hq hv
-  have hφ := hp.1
+  have hφ := hp.2.1
   have h' : φ * (v ⬝ᵥ payoffY R S T P - (s * (v ⬝ᵥ payoffX R S T P) + (1 - s) * l)) = 0 := by
     linear_combination -h
   have := (mul_eq_zero.1 h').resolve_left hφ

@@ -39,12 +39,19 @@ stage payoff and `g^{-i}` her co-players' average stage payoff in each state `(S
 co-players, `|π_{-i}(N) - s π_i(N) - (1 - s) l| ≤ 1 / (|φ| N)` for the mean payoffs over the
 first `N` rounds, and so `π_{-i} = s π_i + (1 - s) l` for the long-run payoffs.
 
+Since the entries of `p` are probabilities, not every `(l, s, φ)` is feasible: in a social
+dilemma, a ZD strategy with baseline `l` and slope `s` exists exactly when `s = 1`, or `s < 1`
+and `l` satisfies the bounds of Eq. 6 of Hilbe, Wu, Traulsen and Nowak (2014)
+(`exists_isZeroDeterminant_iff`); hence `-1/(n - 1) ≤ s ≤ 1`, and `b_0 ≤ l ≤ a_{n-1}` when
+`s < 1` (`IsZeroDeterminant.slope_mem_and_baseline_mem`).
+
 ## Main results
 
 * `zeroDeterminant_payoff_relations`: ZD strategies enforce the linear relation, in the limit and
   with the rate `1 / (|φ| N)`; equal baselines and slopes give every player the payoff `l`; and
   in the linear public goods game proportional Tit-for-Tat, ALLD and ALLC are ZD strategies and
   extortionate and generous ZD strategies guarantee `π_i ≥ π_{-i}` and `π_i ≤ π_{-i}`.
+* `exists_isZeroDeterminant_iff`: the feasible baselines and slopes in a social dilemma.
 
 ## References
 
@@ -52,7 +59,7 @@ first `N` rounds, and so `π_{-i} = s π_i + (1 - s) l` for the long-run payoffs
   strategies in multiplayer games", J. Theor. Biol. 374 (2015), 115–124, Section 2.2, Eqs. (1)–(2)
   and Table 2. https://doi.org/10.1016/j.jtbi.2015.03.032
 * C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, "Cooperation and control in multiplayer social
-  dilemmas", Proc. Natl. Acad. Sci. USA 111 (2014), 16425–16430, Eqs. 1–5 and 7.
+  dilemmas", Proc. Natl. Acad. Sci. USA 111 (2014), 16425–16430, Eqs. 1–7.
   https://doi.org/10.1073/pnas.1407887111
 -/
 
@@ -69,15 +76,15 @@ variable {n : ℕ}
 cooperator and `b j` of a defector with `j` cooperating co-players, the memory-one strategy `p`
 (read as `p S j`, with `S = true` for `C` and `S = false` for `D`) is a zero-determinant
 strategy of the `n`-player game with baseline `l`, slope `s` and convergence factor `φ` when
-`φ ≠ 0` and, for every `j < n`,
+every entry `p S j` with `j < n` lies in `[0, 1]`, `φ ≠ 0` and, for every `j < n`,
 `p_{C,j} = 1 + φ ((1 - s)(l - a_j) - (n - j - 1)/(n - 1) (b_{j+1} - a_j))` and
 `p_{D,j} = φ ((1 - s)(l - b_j) + j/(n - 1) (b_j - a_{j-1}))`. Here `j - 1` is truncated
 subtraction, which only occurs with the coefficient `j = 0`, and `x / 0 = 0`.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, J. Theor. Biol. 374 (2015), 115–124,
-Eq. (1). -/
+Section 2.1 and Eq. (1). -/
 def IsZeroDeterminant (n : ℕ) (a b : ℕ → ℝ) (p : Bool → ℕ → ℝ) (l s φ : ℝ) : Prop :=
-  φ ≠ 0 ∧ ∀ j < n,
+  (∀ S, ∀ j < n, p S j ∈ Set.Icc (0 : ℝ) 1) ∧ φ ≠ 0 ∧ ∀ j < n,
     p true j = 1 + φ * ((1 - s) * (l - a j) -
       ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j)) ∧
     p false j = φ * ((1 - s) * (l - b j) + (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)))
@@ -95,7 +102,7 @@ theorem IsZeroDeterminant.sub_ite_eq {a b : ℕ → ℝ} {p : Bool → ℕ → �
       φ * (s * stagePayoff a b x i -
         (∑ k ∈ univ.erase i, stagePayoff a b x k) / ((n : ℝ) - 1) + (1 - s) * l) := by
   have hn1 := sub_one_ne_zero hn
-  obtain ⟨hC, hD⟩ := hp.2 _ (numCoopOthers_lt x i)
+  obtain ⟨hC, hD⟩ := hp.2.2 _ (numCoopOthers_lt x i)
   rw [sum_erase_stagePayoff]
   unfold stagePayoff
   cases hx : x i
@@ -165,7 +172,7 @@ theorem IsZeroDeterminant.abs_coplayer_sub_le (hn : 2 ≤ n) (hp : IsZeroDetermi
         (s * meanPayoff a b σ N i + (1 - s) * l)| ≤ 1 / (|φ| * N) := by
   have hid := hp.mul_meanPayoff_eq hn σ hσ N
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have hφ : 0 < |φ| := abs_pos.2 hp.1
+  have hφ : 0 < |φ| := abs_pos.2 hp.2.1
   have hq := coopProb_mem σ N i
   have hq0 := coopProb_mem σ 0 i
   have hΔ : |coopProb σ N i - coopProb σ 0 i| ≤ 1 := by
@@ -245,6 +252,223 @@ theorem IsZeroDeterminant.eq_baseline_of_tendsto (hn : 2 ≤ n) (hs₁ : s ≠ 1
 
 end Enforcement
 
+/-! ### Feasible zero-determinant strategies -/
+
+section Feasibility
+
+variable {a b : ℕ → ℝ} {l s : ℝ}
+
+/- If `X j ≤ 0 ≤ Y j` for every `j < n`, some `φ > 0` puts every `1 + φ X j` and `φ Y j`
+in `[0, 1]`. -/
+private theorem exists_pos_mem_Icc {X Y : ℕ → ℝ} (h : ∀ j < n, X j ≤ 0 ∧ 0 ≤ Y j) :
+    ∃ φ : ℝ, 0 < φ ∧ ∀ j < n,
+      1 + φ * X j ∈ Set.Icc (0 : ℝ) 1 ∧ φ * Y j ∈ Set.Icc (0 : ℝ) 1 := by
+  set M := ∑ j ∈ range n, (|X j| + |Y j|) with hM
+  have hM0 : 0 ≤ M := sum_nonneg fun j _ => add_nonneg (abs_nonneg _) (abs_nonneg _)
+  have hφ : 0 < 1 / (1 + M) := by positivity
+  refine ⟨1 / (1 + M), hφ, fun j hj => ?_⟩
+  have hjM : |X j| + |Y j| ≤ M :=
+    single_le_sum (f := fun j => |X j| + |Y j|)
+      (fun j _ => add_nonneg (abs_nonneg _) (abs_nonneg _)) (mem_range.2 hj)
+  obtain ⟨hX, hY⟩ := h j hj
+  have hkey : 1 / (1 + M) * (|X j| + |Y j|) ≤ 1 := by
+    rw [div_mul_eq_mul_div, one_mul, div_le_one (by positivity)]
+    linarith
+  have hXle : 1 / (1 + M) * (-X j) ≤ 1 := by
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ hφ.le) hkey
+    linarith [abs_of_nonpos hX, abs_nonneg (Y j)]
+  have hYle : 1 / (1 + M) * Y j ≤ 1 := by
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ hφ.le) hkey
+    linarith [abs_of_nonneg hY, abs_nonneg (X j)]
+  refine ⟨⟨by linarith, ?_⟩, ⟨mul_nonneg hφ.le hY, hYle⟩⟩
+  linarith [mul_nonpos_of_nonneg_of_nonpos hφ.le hX]
+
+/- **Feasible zero-determinant strategies.** In a social dilemma of `n ≥ 2` players, some
+memory-one strategy is a zero-determinant strategy with baseline `l` and slope `s` exactly when
+`s = 1`, or `s < 1` and, for every `j < n`, `b_j - j/(n - 1) (b_j - a_{j-1}) / (1 - s) ≤ l` and
+`l ≤ a_j + (n - j - 1)/(n - 1) (b_{j+1} - a_j) / (1 - s)` (Hilbe, Wu, Traulsen and Nowak 2014,
+Eq. 6). -/
+theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b) :
+    (∃ p φ, IsZeroDeterminant n a b p l s φ) ↔
+      s = 1 ∨ s < 1 ∧ ∀ j < n,
+        b j - (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) ≤ l ∧
+          l ≤ a j + ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s) := by
+  obtain ⟨-, hdef, hend⟩ := hsd
+  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  set X : ℕ → ℝ := fun j =>
+    (1 - s) * (l - a j) - ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) with hXdef
+  set Y : ℕ → ℝ := fun j =>
+    (1 - s) * (l - b j) + (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) with hYdef
+  have hX_last : X (n - 1) = (1 - s) * (l - a (n - 1)) := by
+    have : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+    simp only [hXdef, this]
+    ring
+  have hY_zero : Y 0 = (1 - s) * (l - b 0) := by
+    simp [hYdef]
+  have hX_zero : X 0 = (1 - s) * (l - a 0) - (b 1 - a 0) := by
+    simp only [hXdef, Nat.cast_zero, sub_zero, zero_add]
+    rw [div_self hn1'.ne', one_mul]
+  have hY_one : Y 1 = (1 - s) * (l - b 1) + (b 1 - a 0) / ((n : ℝ) - 1) := by
+    simp only [hYdef, Nat.cast_one, Nat.sub_self]
+    ring
+  have hgap : a 0 < b 1 := hdef 0 (by omega)
+  -- Both end conditions together contradict `b_0 < a_{n-1}`.
+  have hends (hX : (1 - s) * (l - a (n - 1)) * (1 - s) ≥ 0)
+      (hY : (1 - s) * (l - b 0) * (1 - s) ≤ 0) (hs : s ≠ 1) : False := by
+    have hq : 0 < (1 - s) * (1 - s) := mul_self_pos.2 (sub_ne_zero.2 (Ne.symm hs))
+    have h1 : a (n - 1) ≤ l := by nlinarith
+    have h2 : l ≤ b 0 := by nlinarith
+    linarith
+  constructor
+  · rintro ⟨p, φ, hfeas, hφ, hform⟩
+    have hXφ (j : ℕ) (hj : j < n) : φ * X j ≤ 0 := by
+      have h1 := (hfeas true j hj).2
+      rw [(hform j hj).1] at h1
+      simp only [hXdef]
+      linarith
+    have hYφ (j : ℕ) (hj : j < n) : 0 ≤ φ * Y j := by
+      have h0 := (hfeas false j hj).1
+      rw [(hform j hj).2] at h0
+      simpa only [hYdef] using h0
+    rcases lt_trichotomy φ 0 with hneg | h0 | hpos
+    · exfalso
+      have hX (j : ℕ) (hj : j < n) : 0 ≤ X j := by nlinarith [hXφ j hj]
+      have hY (j : ℕ) (hj : j < n) : Y j ≤ 0 := by nlinarith [hYφ j hj]
+      rcases lt_trichotomy s 1 with hs | rfl | hs
+      · have h1 := hX (n - 1) (by omega)
+        have h2 := hY 0 (by omega)
+        rw [hX_last] at h1
+        rw [hY_zero] at h2
+        exact hends (by nlinarith) (by nlinarith) hs.ne
+      · have h1 := hX 0 (by omega)
+        rw [hX_zero] at h1
+        linarith
+      · have h1 := hX 0 (by omega)
+        have h2 := hY 1 (by omega)
+        rw [hX_zero] at h1
+        rw [hY_one] at h2
+        have hdiv : 0 < (b 1 - a 0) / ((n : ℝ) - 1) := div_pos (by linarith) hn1'
+        have h1' : l < a 0 := by nlinarith
+        have h2' : b 1 < l := by nlinarith
+        linarith
+    · exact absurd h0 hφ
+    · have hX (j : ℕ) (hj : j < n) : X j ≤ 0 := by nlinarith [hXφ j hj]
+      have hY (j : ℕ) (hj : j < n) : 0 ≤ Y j := by nlinarith [hYφ j hj]
+      rcases lt_trichotomy s 1 with hs | rfl | hs
+      · right
+        have hq : 0 < 1 - s := by linarith
+        refine ⟨hs, fun j hj => ⟨?_, ?_⟩⟩
+        · have h := hY j hj
+          simp only [hYdef] at h
+          have : b j - l ≤ (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) := by
+            rw [le_div_iff₀ hq]
+            linarith
+          linarith
+        · have h := hX j hj
+          simp only [hXdef] at h
+          have : l - a j ≤ ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s) := by
+            rw [le_div_iff₀ hq]
+            linarith
+          linarith
+      · exact Or.inl rfl
+      · exfalso
+        have h1 := hX (n - 1) (by omega)
+        have h2 := hY 0 (by omega)
+        rw [hX_last] at h1
+        rw [hY_zero] at h2
+        exact hends (by nlinarith) (by nlinarith) hs.ne'
+  · intro h
+    have hXY (j : ℕ) (hj : j < n) : X j ≤ 0 ∧ 0 ≤ Y j := by
+      rcases h with rfl | ⟨hs, hb⟩
+      · have hc : 0 ≤ ((n : ℝ) - j - 1) / ((n : ℝ) - 1) := by
+          apply div_nonneg _ hn1'.le
+          have : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
+          linarith
+        have hd : 0 ≤ (j : ℝ) / ((n : ℝ) - 1) := div_nonneg (Nat.cast_nonneg j) hn1'.le
+        constructor
+        · simp only [hXdef, sub_self, zero_mul, zero_sub, neg_nonpos]
+          rcases Nat.lt_or_ge (j + 1) n with hj1 | hj1
+          · exact mul_nonneg hc (by linarith [hdef j hj1])
+          · have hjn : (j : ℝ) + 1 = n := by exact_mod_cast (show j + 1 = n by omega)
+            have : (n : ℝ) - j - 1 = 0 := by linarith
+            simp [this]
+        · simp only [hYdef, sub_self, zero_mul, zero_add]
+          rcases Nat.eq_zero_or_pos j with rfl | hj0
+          · simp
+          · have hgap' := hdef (j - 1) (by omega)
+            rw [Nat.sub_add_cancel hj0] at hgap'
+            exact mul_nonneg hd (by linarith)
+      · have hq : 0 < 1 - s := by linarith
+        obtain ⟨hlo, hhi⟩ := hb j hj
+        constructor
+        · have : l - a j ≤ ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s) := by
+            linarith
+          rw [le_div_iff₀ hq] at this
+          simp only [hXdef]
+          linarith
+        · have : b j - l ≤ (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) := by
+            linarith
+          rw [le_div_iff₀ hq] at this
+          simp only [hYdef]
+          linarith
+    obtain ⟨φ, hφ, hbounds⟩ := exists_pos_mem_Icc hXY
+    refine ⟨fun S j => if S then 1 + φ * X j else φ * Y j, φ, ?_, hφ.ne', fun j _ => ⟨rfl, rfl⟩⟩
+    intro S j hj
+    cases S
+    · exact (hbounds j hj).2
+    · exact (hbounds j hj).1
+
+/- In a social dilemma of `n ≥ 2` players, the slope of a zero-determinant strategy satisfies
+`-1/(n - 1) ≤ s ≤ 1`, and if `s < 1` its baseline satisfies `b_0 ≤ l ≤ a_{n-1}` (Hilbe, Wu,
+Traulsen and Nowak 2014, after Eq. 6). -/
+theorem IsZeroDeterminant.slope_mem_and_baseline_mem (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b)
+    {p : Bool → ℕ → ℝ} {φ : ℝ} (hp : IsZeroDeterminant n a b p l s φ) :
+    -1 / ((n : ℝ) - 1) ≤ s ∧ s ≤ 1 ∧ (s < 1 → b 0 ≤ l ∧ l ≤ a (n - 1)) := by
+  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  have hgap : a 0 < b 1 := hsd.2.1 0 (by omega)
+  rcases (exists_isZeroDeterminant_iff hn hsd).1 ⟨p, φ, hp⟩ with rfl | ⟨hs, hb⟩
+  · refine ⟨?_, le_rfl, fun h => absurd h (lt_irrefl 1)⟩
+    have : -1 / ((n : ℝ) - 1) < 0 := div_neg_of_neg_of_pos (by norm_num) hn1'
+    linarith
+  have hq : 0 < 1 - s := by linarith
+  refine ⟨?_, hs.le, fun _ => ⟨?_, ?_⟩⟩
+  · obtain ⟨hlo1, -⟩ := hb 1 (by omega)
+    obtain ⟨-, hhi0⟩ := hb 0 (by omega)
+    simp only [Nat.cast_one, Nat.sub_self, Nat.cast_zero, sub_zero, zero_add] at hlo1 hhi0
+    rw [div_self hn1'.ne', one_mul] at hhi0
+    -- `b₁ - a₀ ≤ (b₁ - a₀) n / ((n - 1)(1 - s))`, so `(n - 1)(1 - s) ≤ n`.
+    have hD : 0 < b 1 - a 0 := by linarith
+    have key : (b 1 - a 0) * (((n : ℝ) - 1) * (1 - s)) ≤ (b 1 - a 0) * n := by
+      have h := le_trans hlo1 hhi0
+      have e : b 1 - a 0 ≤ (b 1 - a 0) / (1 - s) + 1 / ((n : ℝ) - 1) * (b 1 - a 0) / (1 - s) := by
+        linarith
+      rw [← add_div, le_div_iff₀ hq] at e
+      have e' : (b 1 - a 0) * (1 - s) * ((n : ℝ) - 1) ≤
+          (b 1 - a 0 + 1 / ((n : ℝ) - 1) * (b 1 - a 0)) * ((n : ℝ) - 1) :=
+        mul_le_mul_of_nonneg_right e hn1'.le
+      have e'' : (b 1 - a 0 + 1 / ((n : ℝ) - 1) * (b 1 - a 0)) * ((n : ℝ) - 1) =
+          (b 1 - a 0) * n := by
+        field_simp
+        ring
+      nlinarith
+    have key' : ((n : ℝ) - 1) * (1 - s) ≤ n := le_of_mul_le_mul_left key hD
+    rw [div_le_iff₀ hn1']
+    nlinarith
+  · obtain ⟨hlo, -⟩ := hb 0 (by omega)
+    simpa using hlo
+  · obtain ⟨-, hhi⟩ := hb (n - 1) (by omega)
+    have : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+    rw [this] at hhi
+    simpa using hhi
+
+end Feasibility
+
 /-! ### The linear public goods game -/
 
 section PublicGoods
@@ -260,7 +484,14 @@ theorem isZeroDeterminant_proportionalTitForTat (hn : 2 ≤ n) (hc : c ≠ 0) (l
   have hn0 : (n : ℝ) ≠ 0 := by
     have : (2 : ℝ) ≤ n := by exact_mod_cast hn
     linarith
-  refine ⟨one_div_ne_zero hc, fun j _ => ⟨?_, ?_⟩⟩
+  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  refine ⟨fun S j hj => ⟨div_nonneg (Nat.cast_nonneg j) hn1'.le, ?_⟩, one_div_ne_zero hc,
+    fun j _ => ⟨?_, ?_⟩⟩
+  · rw [div_le_one hn1']
+    have : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
+    linarith
   · simp only [publicGoodsA, publicGoodsB]
     push_cast
     field_simp
@@ -291,7 +522,8 @@ theorem isZeroDeterminant_allD (hn : 2 ≤ n) (hc : c ≠ 0) (hr₀ : r ≠ 0) (
     have : (2 : ℝ) ≤ n := by exact_mod_cast hn
     linarith
   have hr1 : r - 1 ≠ 0 := sub_ne_zero.2 hr₁
-  refine ⟨div_ne_zero (mul_ne_zero hn1 hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1),
+  refine ⟨fun _ _ _ => ⟨by norm_num, by norm_num⟩,
+    div_ne_zero (mul_ne_zero hn1 hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1),
     fun j _ => ⟨?_, ?_⟩⟩
   · rw [one_sub_slope hn hr₀]
     simp only [publicGoodsA, publicGoodsB]
@@ -317,7 +549,8 @@ theorem isZeroDeterminant_allC (hn : 2 ≤ n) (hc : c ≠ 0) (hr₀ : r ≠ 0) (
     have : (2 : ℝ) ≤ n := by exact_mod_cast hn
     linarith
   have hr1 : r - 1 ≠ 0 := sub_ne_zero.2 hr₁
-  refine ⟨div_ne_zero (mul_ne_zero hn1 hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1),
+  refine ⟨fun _ _ _ => ⟨by norm_num, by norm_num⟩,
+    div_ne_zero (mul_ne_zero hn1 hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1),
     fun j _ => ⟨?_, ?_⟩⟩
   · rw [one_sub_slope hn hr₀]
     simp only [publicGoodsA, publicGoodsB]
