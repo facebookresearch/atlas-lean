@@ -98,10 +98,17 @@ example :
         (fun z : (mappedK.extend embedding).X degree ⟶ Z => mappedChart.inv ≫ z) hc).trans
         mappedChart.inv_hom_id
   have htriple : coordinateTriple = triple := by
-    change chart.inv ≫ (HomologicalComplex.extendMap φ embedding).f degree ≫ chart.hom = triple
-    rw [HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl]
-    simpa only [chart, φ, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
-      Category.comp_id] using (ChainComplex.single₀_map_f_zero triple)
+    have hf : extendedTriple.f degree = chart.hom ≫ φ.f 0 ≫ chart.inv :=
+      HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
+    have hid : chart.inv ≫ chart.hom = (𝟙 Z : Z ⟶ Z) := chart.inv_hom_id
+    change chart.inv ≫ extendedTriple.f degree ≫ chart.hom = triple
+    calc
+      _ = ((chart.inv ≫ chart.hom) ≫ φ.f 0) ≫ (chart.inv ≫ chart.hom) := by
+        rw [hf]
+        simp only [Category.assoc]
+      _ = (𝟙 Z ≫ φ.f 0) ≫ 𝟙 Z := by rw [hid]
+      _ = φ.f 0 := (Category.comp_id _).trans (Category.id_comp _)
+      _ = triple := ChainComplex.single₀_map_f_zero triple
   refine ⟨?_, ?_, comparison.hom.naturality φ⟩
   · rw [hcoordinate]
     rfl
