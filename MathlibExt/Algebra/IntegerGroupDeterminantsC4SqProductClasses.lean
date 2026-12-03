@@ -39,9 +39,9 @@ the cofactor parameter’s parity relative to the prime parameter.
 * Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for C_4^2*,
   INTEGERS 24 (2024), Article A30, pp. 1–21, Remark 2 (1) (p. 3), Corollary 3 (p. 5),
   Lemmas 9–10 (p. 8), 11 (pp. 8–9) and 12–13 (p. 10).
-The proof of Lemma 11 uses the norm factorization in Lemma 1 (pp. 2–3)
-via `c4Sq_norm_beta_gamma_eq`.
   https://math.colgate.edu/~integers/y30/y30.pdf
+* The proof of Lemma 11 uses the norm factorization in Lemma 1 (p. 3) via
+  `c4Sq_norm_beta_gamma_eq`.
 * Instead of rotating both vectors as in the paper, we use the signed congruence
   `circulantDetFour_mod_sixteen_signed` from
   `MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen`.
