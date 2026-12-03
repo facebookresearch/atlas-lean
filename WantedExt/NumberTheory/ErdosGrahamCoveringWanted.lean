@@ -56,6 +56,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Data.Nat.Factorization.Defs
 public import MathlibExt.NumberTheory.ErdosGrahamCovering
 public import MathlibExt.NumberTheory.NotCoveringOfNonintersecting
+public import MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
 
 set_option autoImplicit false
 
@@ -87,23 +88,6 @@ theorem_wanted tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
       (nhds (∑ S ∈ (Finset.univ : Finset (Fin t)).powerset.filter (fun S =>
           S.Nonempty ∧ ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Nat.Coprime (d i) (d j)),
         (-1 : ℝ) ^ (S.card + 1) / ∏ i ∈ S, (d i : ℝ)))
-
-/-- **Proposition 4.1**: `p ^ k` (`p` prime, `k ≥ 1`)
-is non-intersecting, and every CD congruence set of
-`p ^ k` covers the integers with density
-`(p ^ k - 1) / (p ^ k (p - 1))`.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Proposition 4.1 (`integers-2026-A52-prop-4-1`). -/
-theorem_wanted isNonIntersecting_prime_pow_and_density (p k : ℕ) (hp : p.Prime)
-    (hk : 1 ≤ k) :
-    IsNonIntersecting (p ^ k) ∧ ∀ a : ℕ → ℤ, IsCDCongruenceSetOf (p ^ k) a →
-      Filter.Tendsto
-        (fun N : ℕ => ((((Finset.Icc 1 N).filter fun x : ℕ =>
-          ∃ d ∈ (p ^ k).divisors, 1 < d ∧ (x : ℤ) ≡ a d [ZMOD (d : ℤ)]).card : ℕ) : ℝ) / N)
-        Filter.atTop
-        (nhds (((p : ℝ) ^ k - 1) / ((p : ℝ) ^ k * ((p : ℝ) - 1))))
 
 /-- **Proposition 4.2**: for distinct primes `p, q` and
 `k ≥ 1`, `q p ^ k` is non-intersecting if and only if
