@@ -10,7 +10,7 @@ with mass-action kinetics. For all positive values of the $6n$ rate constants an
 
 Wang and Sontag (2008, Theorem 3) state it for the mass action model $\Sigma(\kappa, C)$ of the cycle, with kinetic constants $\kappa$ and conserved totals $C = (E_{tot}, F_{tot}, S_{tot})$ of kinase, phosphatase and substrate: for every $\kappa$ and $C$ the system has at most $2n - 1$ positive steady states; for $n = 2$ this gives at most three. The bound is obtained by reducing the steady-state equations to the positive roots of a single polynomial in one variable.
 
-They also bound the number in regimes of the totals: a [lower bound](at-least-n-1-or-n-steady-states-in-the-n-site-futile-cycle.md) for small enzyme totals and suitable kinetic constants (Theorem 1), and sharper upper bounds, [at most $n + 1$ for small enzyme totals](at-most-n-1-steady-states-of-the-futile-cycle-for-small-enzyme-totals.md) (Theorem 4) and [at most one when the enzymes are in excess](at-most-one-steady-state-of-the-futile-cycle-when-enzymes-are-in-excess.md) (Theorem 5).
+They also bound the number in regimes of the totals: a [lower bound](at-least-n-1-or-n-steady-states-in-the-n-site-futile-cycle.md) for small enzyme totals and suitable kinetic constants (Theorem 1), and upper bounds in two regimes, [at most $n + 1$ for small enzyme totals](at-most-n-1-steady-states-of-the-futile-cycle-for-small-enzyme-totals.md) (Theorem 4) and [at most one when the enzymes are in excess](at-most-one-steady-state-of-the-futile-cycle-when-enzymes-are-in-excess.md) (Theorem 5), which improve on $2n - 1$ for $n \ge 3$ and for $n \ge 2$ respectively.
 
 ## Sources
 
