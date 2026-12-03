@@ -27,6 +27,14 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 - [The mean of the marginal estimates](integral-marginal-effect.md)
 - [The raw residual-product second moment of the marginal estimates](integral-marginal-effect-sub-mul.md)
 
+## Average information for the Gaussian restricted log likelihood
+
+- [Covariance At](covariance-at.md)
+- [Score](score.md)
+- [Observed](observed.md)
+- [Fisher](fisher.md)
+- [Average](average.md)
+
 ## Related topics
 
 - [Random-intercept models and the design effect](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/README.md): random-intercept and crossed random-intercept designs of a linear mixed model, the intraclass correlation and the design effect.

@@ -3,3 +3,10 @@
 Hypergraph models of comparative-genomic data in which each edge joins three genomes and is weighted by a three-way similarity index of their gene-family profiles, with a principled lower threshold that removes triplets lacking any shared feature.
 
 - [Three-way Sørensen and Czekanowski indices and the three-quarters bound](three-way-sorensen-and-czekanowski-indices-and-the-three-quarters-bound.md)
+- [Three-way Czekanowski index](czekanowski.md)
+- [Three-way Sørensen index](sorensen.md)
+- [Overlap at one feature](min-add-min-sub-min-le.md)
+- [The three-quarters bound for count profiles](czekanowski-le-three-quarters.md)
+- [The three-quarters bound for finite sets](sorensen-le-three-quarters.md)
+- [Equality at three quarters for finite sets](sorensen-eq-three-quarters-iff.md)
+- [The three-way Sørensen score is the binary Czekanowski score](sorensen-eq-czekanowski.md)

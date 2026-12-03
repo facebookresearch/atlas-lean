@@ -7,3 +7,6 @@ Quantitative rules for choosing a de Bruijn assembly graph and for estimating ho
 - [Sequence comparison, assembly and genome graphs](sequence-comparison-and-assembly/README.md)
 - [Readability of overlap digraphs](readability-of-overlap-digraphs/README.md)
 - [Shortest common superstring model of assembly](shortest-common-superstring-model-of-assembly/README.md)
+- [Contig Depth](contig-depth.md)
+- [Median Contig Depth](median-contig-depth.md)
+- [k-mer size selection score](graph-score-spec.md)
