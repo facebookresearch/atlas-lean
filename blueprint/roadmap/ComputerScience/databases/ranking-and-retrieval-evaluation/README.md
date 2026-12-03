@@ -55,5 +55,4 @@ The topics below treat term scoring by BM25, the precision, recall and discounte
 
 - S. Robertson and H. Zaragoza, *The probabilistic relevance framework: BM25 and beyond*, Foundations and
   Trends in Information Retrieval 3(4), 2009, Section 2 (equation (2.5) and the assumption on non-query terms). <https://dmice.ohsu.edu/bedricks/courses/cs635/pdf/robertson_zaragoza_2009.pdf>
-- CS 276 Information Retrieval and Web Search, course schedule, Stanford University.
-  <https://web.stanford.edu/class/cs276/course_schedule.html> Background reference.
+- CS 276 Information Retrieval and Web Search, course schedule, Stanford University. <https://web.stanford.edu/class/cs276/course_schedule.html> Background reference.
