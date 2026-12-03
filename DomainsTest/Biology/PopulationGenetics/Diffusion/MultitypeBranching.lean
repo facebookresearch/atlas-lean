@@ -16,8 +16,9 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 /-!
 # Tests for neutral multitype branching diffusions
 
-* `mutationRateMatrix θ P` is a rate matrix for `θ ≥ 0` and stochastic `P`, and a stationary
-  distribution of `P` is a null left vector of it.
+* The mutation rate matrix: the total mutation rate of a lineage, its sign for `θ ≥ 0` and
+  stochastic `P` from `isRateMatrix_mutationRateMatrix`, an example, and a stationary distribution
+  of `P` as a null left vector of it.
 * The generator sends a coordinate `x ↦ x_k` to the mean drift `α x_k + ∑ⱼ γⱼₖ xⱼ`, and constants
   to `0`; for one type without mutation it acts on exponentials as Feller's branching diffusion
   with diffusion coefficient `1/2` and growth rate `α` (compare
@@ -44,24 +45,25 @@ open Domains.Biology.PopulationGenetics.Diffusion.MultitypeBranching
 
 /-! ### The mutation rate matrix -/
 
-/-- For a stochastic `P`, the rows of `½ θ (P - 1)` sum to `0`. -/
-theorem sum_mutationRateMatrix {d : ℕ} (θ : ℝ) {P : Matrix (Fin d) (Fin d) ℝ}
-    (hP : P ∈ rowStochastic ℝ (Fin d)) (i : Fin d) :
-    ∑ j, mutationRateMatrix θ P i j = 0 := by
-  have h : ∀ j, mutationRateMatrix θ P i j = θ / 2 * (P i j - if i = j then 1 else 0) :=
-    fun j => by simp [mutationRateMatrix, Matrix.one_apply]
-  simp only [h, ← Finset.mul_sum, Finset.sum_sub_distrib, sum_row_of_mem_rowStochastic hP i,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, sub_self, mul_zero]
+/-- The total mutation rate of a lineage of type `i` is `-γᵢᵢ = ½ θ (1 - Pᵢᵢ)`, for every `θ`, `P`
+and `i`. -/
+theorem neg_mutationRateMatrix_self {d : ℕ} (θ : ℝ) (P : Matrix (Fin d) (Fin d) ℝ) (i : Fin d) :
+    -mutationRateMatrix θ P i i = θ / 2 * (1 - P i i) := by
+  simp [mutationRateMatrix]
+  ring
 
-/-- For `θ ≥ 0` and a nonnegative `P`, the off-diagonal entries of `½ θ (P - 1)` are
-nonnegative. -/
-theorem mutationRateMatrix_nonneg {d : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) {P : Matrix (Fin d) (Fin d) ℝ}
-    (hP : ∀ i j, 0 ≤ P i j) {i j : Fin d} (hij : i ≠ j) :
-    0 ≤ mutationRateMatrix θ P i j := by
-  have h : mutationRateMatrix θ P i j = θ / 2 * P i j := by
-    simp [mutationRateMatrix, one_apply_ne hij]
-  rw [h]
-  exact mul_nonneg (by linarith) (hP i j)
+/-- For `θ ≥ 0` and a stochastic `P`, the total mutation rate `½ θ (1 - Pᵢᵢ)` of a lineage is
+nonnegative, from the diagonal of the rate matrix (`ProbabilityTheory.IsRateMatrix.diag_nonpos`). -/
+example {d : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) {P : Matrix (Fin d) (Fin d) ℝ}
+    (hP : P ∈ rowStochastic ℝ (Fin d)) (i : Fin d) :
+    0 ≤ θ / 2 * (1 - P i i) := by
+  rw [← neg_mutationRateMatrix_self]
+  exact neg_nonneg.2 ((isRateMatrix_mutationRateMatrix hθ hP).diag_nonpos i)
+
+/-- For `θ = 2`, the matrix `P` that swaps two types gives the rate matrix `!![-1, 1; 1, -1]`. -/
+example : mutationRateMatrix 2 !![0, 1; 1, 0] = !![-1, 1; 1, -1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [mutationRateMatrix]
 
 /-- A stationary vector of `P` is a null left vector of `½ θ (P - 1)`: `π γ = 0`. -/
 theorem vecMul_mutationRateMatrix {d : ℕ} (θ : ℝ) {P : Matrix (Fin d) (Fin d) ℝ}

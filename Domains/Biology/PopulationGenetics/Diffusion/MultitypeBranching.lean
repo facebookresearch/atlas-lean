@@ -11,8 +11,10 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.ConditionalProbability
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -28,7 +30,8 @@ A population of `d` allele types, with `X_i(t) ≥ 0` the scaled size of type `i
 (Burden and Griffiths 2023, Section 2, Eq. (3); equations, sections and results are numbered as in
 arXiv:2107.13197v3 throughout): each type branches as a Feller diffusion with
 Malthusian growth parameter `α ∈ ℝ`, and mass of type `j` mutates to type `i ≠ j` at rate `γⱼᵢ`,
-for a mutation rate matrix `γ` (nonnegative off-diagonal entries, rows summing to `0`). The source
+for a mutation rate matrix `γ` (`ProbabilityTheory.IsRateMatrix`: nonnegative off-diagonal entries,
+rows summing to `0`). The source
 obtains it as the diffusion limit of a Bienaymé–Galton–Watson process started from `Y(0)`
 individuals, with offspring mean `λ` and variance `σ²`, in which each offspring of a parent of
 type `i` has type `j` with probability `r_{ij}`: with `t = σ² τ / Y(0)` and
@@ -65,6 +68,8 @@ quantity whose limit as `t → ∞` the source studies (its Lemma 1).
 ## Main results
 
 * `generator_laplaceTest`: `𝓛 e^{-φ·x} = (x · ψ(φ)) e^{-φ·x}` at every `x ∈ ℝ^d`.
+* `isRateMatrix_mutationRateMatrix`: for `θ ≥ 0` and a stochastic `P`, `½ θ (P - 1)` is a rate
+  matrix.
 
 ## References
 
@@ -83,11 +88,28 @@ variable {d : ℕ}
 
 /-- The mutation rate matrix `γ = ½ θ (P - 1)` of an overall mutation rate `θ` and a matrix `P`,
 `γᵢⱼ = ½ θ (Pᵢⱼ - δᵢⱼ)` (Burden and Griffiths 2023, Eq. (27), numbered as in arXiv:2107.13197v3).
-It is meant for `θ ≥ 0` and a stochastic matrix `P`; the definition accepts any real `θ` and any
-square matrix `P`. -/
+It is meant for `θ ≥ 0` and a stochastic matrix `P` (`Matrix.rowStochastic`); the definition
+accepts any real `θ` and any square matrix `P`. -/
 noncomputable def mutationRateMatrix (θ : ℝ) (P : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (θ / 2) • (P - 1)
+
+-- For `θ ≥ 0` and a stochastic matrix `P`, `½ θ (P - 1)` is a rate matrix: its off-diagonal
+-- entries `½ θ Pᵢⱼ` are nonnegative and its rows sum to `½ θ (1 - 1) = 0`.
+theorem isRateMatrix_mutationRateMatrix {θ : ℝ} (hθ : 0 ≤ θ) {P : Matrix (Fin d) (Fin d) ℝ}
+    (hP : P ∈ Matrix.rowStochastic ℝ (Fin d)) :
+    ProbabilityTheory.IsRateMatrix (mutationRateMatrix θ P) where
+  nonneg_of_ne i j hij := by
+    have h : mutationRateMatrix θ P i j = θ / 2 * P i j := by
+      simp [mutationRateMatrix, Matrix.one_apply_ne hij]
+    rw [h]
+    exact mul_nonneg (by linarith) (Matrix.nonneg_of_mem_rowStochastic hP)
+  sum_row i := by
+    have h : ∀ j, mutationRateMatrix θ P i j = θ / 2 * (P i j - if i = j then 1 else 0) :=
+      fun j => by simp [mutationRateMatrix, Matrix.one_apply]
+    simp only [h, ← Finset.mul_sum, Finset.sum_sub_distrib,
+      Matrix.sum_row_of_mem_rowStochastic hP i, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+      sub_self, mul_zero]
 
 /-- The generator of the neutral multitype branching diffusion with Malthusian growth parameter
 `α` and mutation rate matrix `γ` (Burden and Griffiths 2023, Eq. (3), numbered as in
@@ -98,8 +120,7 @@ arXiv:2107.13197v3):
 The partial derivatives are those of `s ↦ f(x₁, …, xᵢ₋₁, s, xᵢ₊₁, …, x_d)` at `s = xᵢ`, taken with
 `deriv`, which is `0` where a derivative does not exist (applied twice for `∂²f/∂xᵢ²`). The
 intended arguments are `x ∈ ℝ_+^d`, twice differentiable `f`, real `α` and a rate matrix `γ`
-(nonnegative off-diagonal entries, rows summing to `0`); the definition accepts any `f`, `x`, `α`
-and `γ`. -/
+(`ProbabilityTheory.IsRateMatrix`); the definition accepts any `f`, `x`, `α` and `γ`. -/
 noncomputable def generator (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (f : (Fin d → ℝ) → ℝ)
     (x : Fin d → ℝ) : ℝ :=
   1 / 2 * ∑ i, x i * deriv (deriv fun s => f (Function.update x i s)) (x i) +
@@ -186,8 +207,8 @@ asks that
   `generator α γ`.
 
 Nothing is asked of `μ t` for `t < 0`. The intended parameters are a real `α`, a rate matrix `γ`
-(nonnegative off-diagonal entries, rows summing to `0`) and `x₀ ∈ ℝ_+^d`; the structure accepts
-any real `α`, matrix `γ` and point `x₀`. -/
+(`ProbabilityTheory.IsRateMatrix`) and `x₀ ∈ ℝ_+^d`; the structure accepts any real `α`, matrix
+`γ` and point `x₀`. -/
 structure IsLawFamily (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (x₀ : Fin d → ℝ)
     (μ : ℝ → Measure (Fin d → ℝ)) : Prop where
   /-- `μ t` is a probability measure for every `t ≥ 0`. -/
