@@ -21,7 +21,7 @@ with $\mathcal R(Y^0)$ the number of those rootings.
 ## Depends on
 
 - [Density of a Tajima's genealogy under a variable population size](tajima-genealogy-density-under-a-variable-population-size.md)
-- [Infinite-sites mutation on a finite genealogy](../../poisson-mutation-on-the-kingman-genealogy/branch-mutation-kernel.md)
+- [Infinite-sites mutation on a finite genealogy](../../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/branch-mutation-kernel.md)
 - [Perfect phylogeny and the four-gamete condition](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
 
 ## Expansion

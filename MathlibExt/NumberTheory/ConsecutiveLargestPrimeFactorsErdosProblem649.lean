@@ -44,9 +44,10 @@ Resolved false: no `n` has `P(n) = 2` and `P(n + 1) = 7`, since `n` would be a p
 ≢ -1 (mod 7)`; erdosproblems.com/649 lists the problem as disproved, with a Lean proof of the
 formal-conjectures statement. Source: T. F. Bloom, Erdős Problems, Problem #649,
 https://www.erdosproblems.com/649 (status DISPROVED (LEAN)); resolution: erdosproblems.com/649: the
-obstruction 2^k ≢ -1 (mod 7), and A. Tong's quadratic-reciprocity argument recorded on the page, for
-every prime p there are infinitely many primes q (any prime q ≡ -1 mod 4m, m the product of the
-primes ≤ p) such that no n has P(n) = p and P(n + 1) = q, https://www.erdosproblems.com/649.
+obstruction 2^k ≢ -1 (mod 7), and A. Tong's quadratic-reciprocity argument recorded on the page
+(a stronger result, not proved here), for every prime p there are infinitely many primes q (any
+prime q ≡ -1 mod 4m, m the product of the primes ≤ p) such that no n has P(n) = p and P(n + 1) = q,
+https://www.erdosproblems.com/649.
 -/
 theorem consecutiveLargestPrimeFactors_refuted : ¬ consecutiveLargestPrimeFactors := by
   intro h

@@ -24,10 +24,17 @@ At `s = 2 * (m - 1)` its squared exponential is integrable and its expectation i
 
 ## References
 
-* ATLAS, *Exponential moment of the square of a sub-Gaussian variable and of an empirical-mean
-  deviation*, Proof sketch (Gaussian averaging and specialization to the empirical mean).
+* D. Hsu, S. M. Kakade and T. Zhang, *A tail inequality for quadratic forms of subgaussian random
+  vectors*, Electronic Communications in Probability 17 (2012), 1–6,
+  <https://doi.org/10.1214/ECP.v17-2079>; with one coordinate, Remark 2 of arXiv:1110.2842 (p. 3)
+  gives `E[exp (s X²)] ≤ E[exp (s c g²)]` for a standard Gaussian `g`, and the proof of its Lemma 1
+  (p. 5) evaluates that integral as `1 / √(1 - 2 s c)`.
 * Wassily Hoeffding, *Probability Inequalities for Sums of Bounded Random Variables*,
-  Journal of the American Statistical Association 58(301) (1963), 13–30, Lemma 1.
+  Journal of the American Statistical Association 58(301) (1963), 13–30, for the bound on the
+  moment-generating function of a bounded variable.
+* S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to
+  Algorithms*, Cambridge University Press (2014): Hoeffding's lemma, Lemma B.7 (p. 426), and the
+  proof of Theorem 31.1 (pp. 416–417), which bounds the same exponential moment by `m`.
 -/
 
 public section
@@ -39,13 +46,21 @@ namespace ProbabilityTheory
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- **Exponential moment of a sub-Gaussian square.** On a probability space, if `X` has a
-sub-Gaussian MGF with nonnegative variance proxy `c`, then for `s ≥ 0` with `2 * s * c < 1`,
-`ω ↦ exp (s * X ω ^ 2)` is integrable and its expectation is at most `1 / √(1 - 2 * s * c)`.
-The range includes `s = 0` and `c = 0`.
+/-- **Exponential moment of the square of a sub-Gaussian variable.** Let `μ` be a probability
+measure and `X` a real function with a sub-Gaussian moment-generating function with parameter
+`c ≥ 0` (`HasSubgaussianMGF`): for every real `t`, `exp (t X)` is integrable and its expectation
+is at most `exp (c t² / 2)`. Then for every real `s ≥ 0` with `2 s c < 1`, `exp (s X²)` is
+integrable and its expectation is at most `1 / √(1 - 2 s c)`.
 
-Source: ATLAS, *Exponential moment of the square of a sub-Gaussian variable and of an
-empirical-mean deviation*, Proof sketch (Gaussian averaging). -/
+The range includes `s = 0` and `c = 0`. The proof writes `exp (s y²)` as the expectation of
+`exp (√(2 s) y g)` for a standard Gaussian `g`, exchanges the two expectations by Tonelli's
+theorem, applies the sub-Gaussian bound at `t = √(2 s) g`, and evaluates the Gaussian integral
+`E[exp (s c g²)] = 1 / √(1 - 2 s c)`.
+
+Source: D. Hsu, S. M. Kakade and T. Zhang, *A tail inequality for quadratic forms of subgaussian
+random vectors*, Electronic Communications in Probability 17 (2012): with one coordinate, Remark 2
+of arXiv:1110.2842 (p. 3) gives `E[exp (s X²)] ≤ E[exp (s c g²)]` by this proof, and the proof of
+its Lemma 1 (p. 5) evaluates the Gaussian integral. -/
 theorem HasSubgaussianMGF.integral_exp_sq_le {X : Ω → ℝ} {c : ℝ≥0}
     (hX : HasSubgaussianMGF X c μ) {s : ℝ} (hs : 0 ≤ s) (hsc : 2 * s * (c : ℝ) < 1) :
     Integrable (fun ω ↦ Real.exp (s * X ω ^ 2)) μ ∧
@@ -105,16 +120,25 @@ theorem HasSubgaussianMGF.integral_exp_sq_le {X : Ω → ℝ} {c : ℝ≥0}
   rw [← ofReal_integral_eq_lintegral_ofReal hint hnonneg] at hbound
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hbound
 
-/-- **Sub-Gaussian empirical-mean deviation and its square exponential moment.** Let `m > 0`
-and let the independent samples `S i`, indexed by `Fin m` on a probability space with measure
-`μ`, each have probability law `D`. For a measurable score `f` taking values in `[0, 1]`, put
-`Δ = E_D[f] - (∑ i, f (S i)) / m`. Then `Δ` has a sub-Gaussian MGF with proxy `1 / (4 * m)`,
-and `exp (2 * (m - 1) * Δ ^ 2)` is integrable with expectation at most `√m`. At `m = 1`
-the latter exponential is identically one.
+/-- **Sub-Gaussian empirical-mean deviation and its square exponential moment.** Let `μ` be a
+probability measure, `m ≥ 1`, `D` a probability measure on a measurable space `A`, and
+`S_1, …, S_m` independent random variables (`iIndepFun`) with values in `A`, each of law `D`
+(`HasLaw`). Let `f` be a measurable function on `A` with values in `[0, 1]`, and
+`Δ = E_D[f] - (f (S_1) + ⋯ + f (S_m)) / m`. Then `Δ` has a sub-Gaussian moment-generating function
+with parameter `1 / (4 m)` (`HasSubgaussianMGF`), and `exp (2 (m - 1) Δ²)` is integrable with
+expectation at most `√m`.
 
-Source: ATLAS, *Exponential moment of the square of a sub-Gaussian variable and of an
-empirical-mean deviation*, Proof sketch (empirical mean); Wassily Hoeffding,
-*Probability Inequalities for Sums of Bounded Random Variables*, Lemma 1 (bounded summands). -/
+At `m = 1` the latter exponential is identically one. Hoeffding's lemma gives each centred summand
+`f (S_i) / m`, which takes values in an interval of length `1 / m`, the parameter `1 / (4 m²)`;
+independence adds the parameters, and `HasSubgaussianMGF.integral_exp_sq_le` with `s = 2 (m - 1)`
+and `c = 1 / (4 m)` gives `1 / √(1 - (m - 1) / m) = √m`.
+
+Sources: Wassily Hoeffding, *Probability Inequalities for Sums of Bounded Random Variables*,
+Journal of the American Statistical Association 58(301) (1963), for Hoeffding's lemma;
+S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*,
+Cambridge University Press (2014), Lemma B.7 (p. 426), Hoeffding's lemma, and the proof of
+Theorem 31.1 (pp. 416–417), which bounds the same exponential moment by `m`; `√m` is at most `m`,
+and smaller for `m ≥ 2`. -/
 theorem subgaussian_empirical_mean_deviation {A : Type*} [MeasurableSpace A]
     {D : Measure A} [IsProbabilityMeasure D] {m : ℕ} (hm : 0 < m)
     (S : Fin m → Ω → A) (hind : iIndepFun S μ) (hLaw : ∀ i, HasLaw (S i) D μ)
