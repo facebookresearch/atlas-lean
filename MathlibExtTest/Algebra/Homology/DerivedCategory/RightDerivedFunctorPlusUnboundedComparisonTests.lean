@@ -39,6 +39,12 @@ private abbrev D := AddCommGrpCat.{0}
 private abbrev A : C := ModuleCat.of ℚ ℚ
 private abbrev F : C ⥤ D := forget₂ C D
 
+private def rationalNumerals (n : ℕ) : OfNat (F.obj A) n := by
+  change OfNat ℚ n
+  infer_instance
+
+attribute [local instance] rationalNumerals
+
 private instance derivedC : HasDerivedCategory.{1} C := HasDerivedCategory.standard C
 private instance derivedD : HasDerivedCategory.{1} D := HasDerivedCategory.standard D
 
@@ -88,8 +94,15 @@ private def cycleMap : F.obj A ⟶ S.cycles 0 :=
 private theorem cycleMap_eq : cycleMap =
     (HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) 0 (F.obj A)).inv := by
   apply (cancel_mono (S.iCycles 0)).1
-  simp only [cycleMap, HomologicalComplex.liftCycles_i,
-    HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles]
+  have h₁ : cycleMap ≫ S.iCycles 0 =
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (F.obj A)).inv :=
+    HomologicalComplex.liftCycles_i _ _ _ _ _
+  have h₂ :
+      (HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) 0 (F.obj A)).inv ≫
+        S.iCycles 0 =
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (F.obj A)).inv :=
+    HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles _ _ _
+  exact h₁.trans h₂.symm
 
 private def rawOne : S.homology 0 := (S.homologyπ 0).hom (cycleMap.hom (1 : ℚ))
 private def rawThree : S.homology 0 :=
@@ -101,8 +114,13 @@ private def singleReader :=
 
 private theorem raw_one_value : singleReader.hom.hom rawOne = (1 : ℚ) := by
   have h : cycleMap ≫ S.homologyπ 0 ≫ singleReader.hom = 𝟙 (F.obj A) := by
-    rw [cycleMap_eq, HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ_assoc,
-      Iso.inv_hom_id]
+    have hπ := HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ_assoc
+      (ComplexShape.up ℤ) 0 (F.obj A) singleReader.hom
+    have hi : (HomologicalComplex.singleObjHomologySelfIso
+        (ComplexShape.up ℤ) 0 (F.obj A)).inv ≫ singleReader.hom = 𝟙 (F.obj A) :=
+      singleReader.inv_hom_id
+    exact (congrArg (fun f => f ≫ S.homologyπ 0 ≫ singleReader.hom) cycleMap_eq).trans
+      (hπ.trans hi)
   exact congrArg (fun f : F.obj A ⟶ F.obj A => f.hom (1 : ℚ)) h
 
 private theorem raw_three_value : singleReader.hom.hom rawThree = (3 : ℚ) := by
@@ -126,8 +144,13 @@ private def mappedCycleMap : F.obj A ⟶ R.cycles 0 :=
   HomologicalComplex.liftCycles R
     (F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A).inv)
     1 (by simp) (by
-      simp only [R, P, Functor.mapHomologicalComplex_obj_d,
-        HomologicalComplex.single_obj_d, Functor.map_zero, Category.comp_zero])
+      have hd : ((CochainComplex.singleFunctor C 0).obj A).d 0 1 = 0 := rfl
+      have hm := (congrArg F.map hd).trans
+        (F.map_zero (((CochainComplex.singleFunctor C 0).obj A).X 0)
+          (((CochainComplex.singleFunctor C 0).obj A).X 1))
+      exact (congrArg (fun f =>
+        F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A).inv ≫ f) hm).trans
+          CategoryTheory.Limits.comp_zero)
 private def mappedOne : R.homology 0 := (R.homologyπ 0).hom (mappedCycleMap.hom (1 : ℚ))
 private def mappedThree : R.homology 0 :=
   (Hraw.map ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map coefficientComplex.hom)).hom
@@ -138,9 +161,33 @@ private theorem mappedCycleMap_eq : cycleMap ≫ HomologicalComplex.cyclesMap
     ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app A) 0 =
       mappedCycleMap := by
   apply (cancel_mono (R.iCycles 0)).1
-  rw [Category.assoc, HomologicalComplex.cyclesMap_i, cycleMap_eq,
-    HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles_assoc, HomologicalComplex.liftCycles_i,
-    HomologicalComplex.singleMapHomologicalComplex_inv_app_self, Iso.inv_hom_id_assoc]
+  let f : S ⟶ R :=
+    (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app A
+  have hmap : HomologicalComplex.cyclesMap f 0 ≫ R.iCycles 0 = S.iCycles 0 ≫ f.f 0 :=
+    HomologicalComplex.cyclesMap_i f 0
+  have hcyc : cycleMap ≫ S.iCycles 0 =
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (F.obj A)).inv :=
+    HomologicalComplex.liftCycles_i _ _ _ _ _
+  have hcomp : f.f 0 =
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (F.obj A)).hom ≫
+        F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A).inv :=
+    HomologicalComplex.singleMapHomologicalComplex_inv_app_self F (ComplexShape.up ℤ) 0 A
+  have hretain :
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (F.obj A)).inv ≫ f.f 0 =
+        F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A).inv :=
+    (congrArg (fun z =>
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (F.obj A)).inv ≫ z) hcomp).trans
+      (Iso.inv_hom_id_assoc _ _)
+  have hl : (cycleMap ≫ HomologicalComplex.cyclesMap f 0) ≫ R.iCycles 0 =
+      F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A).inv :=
+    (Category.assoc _ _ _).trans
+      ((congrArg (fun z => cycleMap ≫ z) hmap).trans
+        ((Category.assoc _ _ _).symm.trans
+          ((congrArg (fun z => z ≫ f.f 0) hcyc).trans hretain)))
+  have hr : mappedCycleMap ≫ R.iCycles 0 =
+      F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A).inv :=
+    HomologicalComplex.liftCycles_i _ _ _ _ _
+  exact hl.trans hr.symm
 
 private theorem mapped_one_eq : mappedOne = mappedSingle.inv.hom rawOne := by
   have hn := HomologicalComplex.homologyπ_naturality
@@ -166,8 +213,9 @@ private theorem mapped_three_eq : mappedThree = mappedSingle.inv.hom rawThree :=
 private theorem mapped_reader (x : S.homology 0) :
     rawReader.hom (mappedSingle.inv.hom x) = singleReader.hom.hom x := by
   have h : mappedSingle.inv ≫ rawReader = singleReader.hom := by
-    dsimp only [rawReader]
-    rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+    exact (Category.assoc mappedSingle.inv mappedSingle.hom singleReader.hom).symm.trans
+      ((congrArg (fun z => z ≫ singleReader.hom) mappedSingle.inv_hom_id).trans
+        (Category.id_comp _))
   exact congrArg (fun f : S.homology 0 ⟶ F.obj A => f.hom x) h
 
 private theorem mapped_one_value : rawReader.hom mappedOne = (1 : ℚ) :=
@@ -190,7 +238,7 @@ private theorem sourceHomologyIso_hom : sourceHomologyIso.hom.app P =
     (DerivedCategory.homologyFunctorFactors D 0).hom.app R := by
   simp only [sourceHomologyIso, Iso.trans_hom, NatTrans.comp_app,
     Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
-    whiskerLeft_app, whiskerRight_app, Functor.associator_hom_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
     Functor.associator_inv_app, DerivedCategory.Plus.QCompιIso_hom_app,
     Functor.map_id, Category.id_comp, Category.comp_id]
 
@@ -244,8 +292,16 @@ private theorem comparison_flow : H.map (termwiseComparison.app P) =
       (congrArg (fun z => z ≫
         (α.app ((HomotopyCategory.Plus.ι C).obj K) ≫
           RF.map ((DerivedCategory.quotientCompQhIso C).hom.app P.obj))) hx.symm))
-  simpa only [termIso, unitIso, chartIso, Functor.map_comp, Functor.mapIso_hom,
-    Functor.mapIso_inv, asIso_hom] using congrArg H.map h₁
+  have hm : H.map (termwiseComparison.app P) =
+      H.map termDerivedIso.inv ≫ H.map (α.app ((HomotopyCategory.Plus.ι C).obj K)) ≫
+        H.map (RF.map ((DerivedCategory.quotientCompQhIso C).hom.app P.obj)) := by
+    simpa only [Functor.map_comp] using congrArg H.map h₁
+  have hc : H.map (RF.map ((DerivedCategory.quotientCompQhIso C).hom.app P.obj)) =
+      chartIso.hom := by
+    exact congrArg (fun f => H.map (RF.map f))
+      (show (DerivedCategory.quotientCompQhIso C).hom.app P.obj =
+        ((DerivedCategory.quotientCompQhIso C).app P.obj).hom from rfl)
+  exact hm.trans (congrArg (fun f => termIso.inv ≫ unitIso.hom ≫ f) hc)
 
 private theorem comparison_reader : H.map (termwiseComparison.app P) ≫ totalReader =
     sourceReader := by
@@ -297,7 +353,7 @@ private theorem homology_comparison_component :
         (DerivedCategory.Plus.Q.obj P) =
       H.map (comparison.hom.app (DerivedCategory.Plus.Q.obj P)) := by
   simp only [Functor.rightDerivedFunctorPlusUnboundedHomologyIso, Iso.trans_hom,
-    NatTrans.comp_app, Functor.isoWhiskerRight_hom, whiskerRight_app,
+    NatTrans.comp_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app,
     Category.id_comp, Category.comp_id]
 
