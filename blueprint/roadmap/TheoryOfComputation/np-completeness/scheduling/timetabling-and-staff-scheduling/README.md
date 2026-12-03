@@ -26,3 +26,5 @@
 - [TIMETABLE DESIGN belongs to NP](timetable-design-mem-np.md)
 - [SAT reduces to TIMETABLE DESIGN](sat-dec-poly-many-one-red-timetable-desi-2.md)
 - [TIMETABLE DESIGN is NP-complete](timetable-design-np-complete.md)
+- [TRAVELING TOURNAMENT PROBLEM with maximum streak 3](traveling-tournament-problem-with-maximum-streak/README.md)
+- [UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM](unconstrained-traveling-tournament-problem/README.md)

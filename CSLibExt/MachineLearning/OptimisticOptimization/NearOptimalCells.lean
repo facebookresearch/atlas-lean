@@ -64,9 +64,9 @@ condition up to `δ 0` for `f` (`NearOptimalityCondition ℓ f ν (δ 0) d C`). 
 `|I_h| ≤ C * δ h ^ (-d)`, with `|I_h|` (`Finset.card`) compared as a real number and
 `δ h ^ (-d)` a real power (`Real.rpow`).
 
-The page's setting is a special case: `f` attains its maximum, `δ h > 0` and
-`δ (h + 1) ≤ δ h` for every `h`, which give `0 < δ h` and `δ h ≤ δ 0` for every `h`, and `ν > 0`,
-`d ≥ 0` and `C > 0`. -/
+In particular, the bound holds at every depth `h` when `f` attains its maximum, `δ h > 0` and
+`δ (h + 1) ≤ δ h` for every `h`, which give `0 < δ h` and `δ h ≤ δ 0`, and `ν > 0`, `d ≥ 0` and
+`C > 0`. -/
 theorem card_nearOptimalCells_le (P : HierarchicalPartition X K) (ℓ : SemiMetric X) (f : X → ℝ)
     {δ : ℕ → ℝ} {ν d C : ℝ} (hshape : P.WellShaped ℓ δ ν)
     (hcond : NearOptimalityCondition ℓ f ν (δ 0) d C) {h : ℕ} (hδ : 0 < δ h) (hδ₀ : δ h ≤ δ 0) :
