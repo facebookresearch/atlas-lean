@@ -79,7 +79,7 @@ def cyclesTermBoundariesSequence (K : ChainComplex C ℤ) (p : ℤ) : ShortCompl
     (kernel.lift (K.homologyπ (p - 1)) (K.toCycles p (p - 1))
       (K.toCycles_comp_homologyπ p (p - 1))) (by
     apply zero_of_comp_mono (kernel.ι (K.homologyπ (p - 1)) ≫ K.iCycles (p - 1))
-    simp only [Category.assoc, differentialToBoundaries_ι_iCycles, K.iCycles_d])
+    simp only [Category.assoc, kernel.lift_ι_assoc, K.toCycles_i, K.iCycles_d])
 
 /-- The native outgoing-image sequence identifies the actual boundary
 kernel quotient, so this sequence is short exact for every integer degree. -/
@@ -93,14 +93,23 @@ theorem cyclesTermBoundariesSequence_shortExact (K : ChainComplex C ℤ) (p : �
     (ComplexShape.down ℤ).next_eq' hrel
   let e := incomingImageKernelIsoAt K p (p - 1) hp
   have he : Abelian.factorThruImage (K.d p (p - 1)) ≫ e.hom =
-      differentialToBoundaries K p (p - 1) := by
+      kernel.lift (K.homologyπ (p - 1)) (K.toCycles p (p - 1))
+        (K.toCycles_comp_homologyπ p (p - 1)) := by
     apply (cancel_mono (kernel.ι (K.homologyπ (p - 1)))).1
     rw [Category.assoc, incomingImageKernelIsoAt_hom_ι,
-      factorThruImage_boundaryCyclesMap, differentialToBoundaries_ι]
+      factorThruImage_boundaryCyclesMap, kernel.lift_ι]
   let iso : cyclesImageSequence K p (p - 1) ≅ cyclesTermBoundariesSequence K p :=
     ShortComplex.isoMk (Iso.refl _) (Iso.refl _) e
-      (by simp only [Iso.refl_hom, Category.id_comp, Category.comp_id])
-      (by simpa only [Iso.refl_hom, Category.id_comp] using he.symm)
+      (by
+        change (𝟙 (K.cycles p)) ≫ K.iCycles p = K.iCycles p ≫ 𝟙 (K.X p)
+        simp only [Category.id_comp, Category.comp_id])
+      (by
+        change (𝟙 (K.X p)) ≫
+            kernel.lift (K.homologyπ (p - 1)) (K.toCycles p (p - 1))
+              (K.toCycles_comp_homologyπ p (p - 1)) =
+          Abelian.factorThruImage (K.d p (p - 1)) ≫ e.hom
+        rw [Category.id_comp]
+        exact he.symm)
   exact ShortComplex.shortExact_of_iso iso (cyclesImageSequence_shortExact K p (p - 1) hn)
 
 end HomologicalComplex
@@ -161,7 +170,9 @@ theorem hBoundariesCyclesHomologySequence_shortExact
   intro n
   change (ShortComplex.kernelSequence (((P.flip).X (n : ℤ)).homologyπ p)).ShortExact
   exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _) inferInstance
-    inferInstance
+    (by
+      change Epi (((P.flip).X (n : ℤ)).homologyπ p)
+      infer_instance)
 
 /-- The cycle inclusion is a map into the actual original column. -/
 def hCyclesToColumn
@@ -228,7 +239,9 @@ def singleBoundaryCyclesHomologySequence (A : ChainComplex C ℤ) (p : ℤ) :
 theorem singleBoundaryCyclesHomologySequence_shortExact (A : ChainComplex C ℤ)
     (p : ℤ) : (singleBoundaryCyclesHomologySequence A p).ShortExact := by
   have h : (ShortComplex.kernelSequence (A.homologyπ p)).ShortExact :=
-    ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _) inferInstance inferInstance
+    ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _) inferInstance (by
+      change Epi (A.homologyπ p)
+      infer_instance)
   exact h.map_of_exact (ChainComplex.single₀ C)
 
 /-- All three vertical maps in the column sequence are the original
