@@ -82,8 +82,13 @@ example : read (E c) = 1 ∧ c ≠ 0 := by
         (exteriorPower.zeroEquiv ℤ ℤ).toLinearMap)
         (exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → U) ⊗ₜ[ℤ]
           exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → ℤ))) = 1
-    simp only [TensorProduct.map_tmul, exteriorPower.zeroEquiv_ιMulti,
-      TensorProduct.lid_tmul, one_smul]
+    rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+    change (exteriorPower.zeroEquiv ℤ U
+        (exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → U))) •
+      (exteriorPower.zeroEquiv ℤ ℤ
+        (exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → ℤ))) = (1 : ℤ)
+    rw [exteriorPower.zeroEquiv_ιMulti (R := ℤ) (M := U),
+      exteriorPower.zeroEquiv_ιMulti (R := ℤ) (M := ℤ), one_smul]
   refine ⟨hv, ?_⟩
   intro h
   have bad := congrArg (fun x : associatedGraded ℤ U ℤ 0 0 => read (E x)) h
