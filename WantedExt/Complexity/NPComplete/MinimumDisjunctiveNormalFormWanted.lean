@@ -24,9 +24,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.KeyTheorems.KarpLubyWanted
+public import CSLibExt.Complexity.NPComplete.MinimumDisjunctiveNormalFormDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -51,45 +50,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `n` of variables, the list of truth assignments `A`, and the bound
-`K`. -/
-abbrev MinimumDisjunctiveNormalFormInstance := ℕ × List (List Bool) × ℕ
+/-- **MINIMUM DISJUNCTIVE NORMAL FORM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumDisjunctiveNormalForm_mem_NP :
+    minimumDisjunctiveNormalFormDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every listed truth assignment has length `n`, and `K` is
-positive. -/
-def WellFormed (i : MinimumDisjunctiveNormalFormInstance) : Prop :=
-  (∀ a ∈ i.2.1, a.length = i.1) ∧ 0 < i.2.2
+/-- **SAT reduces to MINIMUM DISJUNCTIVE NORMAL FORM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some DNF expression over `u₀, …, u_{n-1}` with at most `K` disjuncts is true on exactly the
-assignments in `A`. -/
-def MinimumDisjunctiveNormalFormFeasible (i : MinimumDisjunctiveNormalFormInstance) : Prop :=
-  ∃ E : List (List (ℕ × Bool)), E.length ≤ i.2.2 ∧ (∀ t ∈ E, ∀ l ∈ t, l.1 < i.1) ∧
-    ∀ a : List Bool, a.length = i.1 →
-      (MetaMathlibExt.Complexity.KeyTheorems.KarpLuby.dnfSat (fun x => a.getD x false) E ↔
-        a ∈ i.2.1)
-
-open Classical in
-/-- MINIMUM DISJUNCTIVE NORMAL FORM as a decision problem over bitstrings. -/
-noncomputable def minimumDisjunctiveNormalFormDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumDisjunctiveNormalFormInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumDisjunctiveNormalFormFeasible i)
-  | none => false
-
-/-- **MINIMUM DISJUNCTIVE NORMAL FORM is NP-complete.** Source: Garey and Johnson (1979),
-[LO9]; Gimpel (1965); Allender, Hellerstein, McCabe, Pitassi, and Saks (2008). -/
-public theorem_wanted minimumDisjunctiveNormalForm_npComplete :
-    minimumDisjunctiveNormalFormDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumDisjunctiveNormalFormDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO9]; Gimpel (1965); Allender,
+Hellerstein, McCabe, Pitassi, and Saks (2008). -/
+public theorem_wanted satDec_polyManyOneRed_minimumDisjunctiveNormalForm :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumDisjunctiveNormalFormDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm

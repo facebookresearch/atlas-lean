@@ -63,20 +63,6 @@ variable (K F : Type*) [Field K] [Field F] [Algebra K F]
 open scoped RestrictedProduct
 open RestrictedProduct
 
-/-- The `F`-algebra structure on the adeles, specified by `instAlgebraAdele_algebraMap`
-below to be the one whose algebra map is the principal embedding.
-Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
-public instance_wanted instAlgebraAdele [BundledFunctionField K F] : Algebra F (Adele K F)
-
-/-- **The adele algebra map is the principal embedding.** Let $F$ be a function field over a
-field $K$, that is, a finite extension of the rational function field $K(t)$. The algebra map
-$F \to \mathcal{A}_F$ of the $F$-algebra structure on the adele ring $\mathcal{A}_F$ equals the
-principal adele map $F \to \mathcal{A}_F$.
-
-Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
-public theorem_wanted instAlgebraAdele_algebraMap [BundledFunctionField K F] :
-    algebraMap F (Adele K F) = Adele.principal K
-
 -- TODO: generalize this to RestrictedProduct
 instance instAlgebraAdele_1 : Algebra K (Adele K F) where
   __ := RestrictedProduct.instModuleCoeOfSMulMemClass ..
