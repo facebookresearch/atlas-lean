@@ -12825,6 +12825,7 @@
   "MathlibExt/Analysis/Optimization/TrustRegion": {"to": "Analysis/numerical-analysis", "title": "Trust-region methods"},
   "MathlibExt/Analysis/PDE/BurgersBounds": {"to": "Analysis/partial-differential-equations", "title": "Viscous, dispersive and kinetic evolution"},
   "MathlibExt/Analysis/PDE/BurgersExponentialGrowth": {"to": "Analysis/partial-differential-equations", "title": "Viscous, dispersive and kinetic evolution"},
+  "MathlibExt/Analysis/PDE/BurgersUniqueness": {"to": "Analysis/partial-differential-equations", "title": "Viscous, dispersive and kinetic evolution"},
   "MathlibExt/Analysis/PDE/HeatDuhamel": {"to": "Analysis/partial-differential-equations", "title": "Heat-kernel Duhamel integral"},
   "MathlibExt/Analysis/PDE/HeatDuhamelDerivatives": {"to": "Analysis/partial-differential-equations", "title": "Heat-kernel Duhamel derivatives"},
   "MathlibExt/Analysis/PDE/HeatKernel": {"to": "Analysis/partial-differential-equations", "title": "Heat equation"},
