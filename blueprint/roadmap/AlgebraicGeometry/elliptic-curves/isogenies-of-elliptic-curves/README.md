@@ -27,7 +27,6 @@ Isogenies between elliptic curves: degree and separability, kernels and quotient
 - [Composition of isogenies is associative](comp-assoc.md)
 - [The composite of nonzero isogenies is nonzero](comp-ne-zero.md)
 - [Pullback of a composite](pullback-comp.md)
-- [Degrees of isogenies multiply under composition](degree-comp.md)
 - [Ext](ext.md)
 - [Valuation At Infinity smul basis](valuation-at-infinity-smul-basis.md)
 - [Valuation At Infinity conj Function Field](valuation-at-infinity-conj-function-fiel.md)
