@@ -201,7 +201,7 @@ theorem mappingCone.shiftMap_eq_shortExact_delta
     CategoryTheory.Pretriangulated.Triangle.mk_obj₁,
     CategoryTheory.Pretriangulated.Triangle.mk_obj₃,
     CategoryTheory.Pretriangulated.Triangle.mk_mor₃, HomologicalComplex.homologyFunctor_obj,
-    Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Category.id_comp, Category.comp_id] at h'
+    Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Category.comp_id] at h'
   exact (Category.comp_id _).symm.trans h'
 
 end CochainComplex
