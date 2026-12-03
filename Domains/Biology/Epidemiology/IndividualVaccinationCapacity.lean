@@ -17,8 +17,8 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 This constructs a minimizer for the **right-derivative variant** of Appendix C, Theorem 1.
 Equation (21) asks for differentiability; even with a constant susceptible pool, the stopped
 CDF can have a positive left derivative and zero right derivative at an interior cutoff.
-The unique object in the favorable case is the residual-risk crossing, not a claimed
-unique minimizing law.
+For this right-derivative class, the favorable case has a unique crossing and a unique
+minimizing law.
 
 While the susceptible fraction `S` is positive, the remaining fraction under full capacity is
 `exp (-(∫ y in 0..t, u / S y))`. At depletion it extends by zero because
@@ -35,8 +35,9 @@ open scoped NNReal
 
 namespace Domains.Biology.Epidemiology.IndividualVaccinationTiming
 
-/-- The exogenous cumulative capacity while the susceptible pool is positive. At or after
-depletion the real interval integral need not exist; it is never used there. -/
+/-- `∫ y in 0..t, u / S y`, the cumulative individual capacity before depletion.
+Division by zero is totalized to zero; a non-interval-integrable rate gives interval integral
+zero, not the improper limit at depletion. The construction uses that limit separately. -/
 noncomputable def cumulativeCapacity (u : ℝ) (S : ℝ → ℝ) (t : ℝ) : ℝ := ∫ y in 0..t, u / S y
 
 /-- Inputs for (21): `u` is the capacity and `S` the susceptible fraction, not a vaccine stock.
@@ -72,7 +73,8 @@ lemma deriv_capacity (A : CapacityInputs) {t : ℝ} (ht : 0 < A.S t) :
     ((measurable_const.div A.continuous.measurable).stronglyMeasurable.stronglyMeasurableAtFilter)
     (continuousAt_const.div A.continuous.continuousAt ht.ne')
 
-/-- The unscheduled fraction for full use of supply, extended by zero at depletion. -/
+/-- The remaining fraction under full capacity is `exp (-(∫ y in 0..t, u/S y))`
+when `S t > 0`, and zero otherwise. This uses no interval-integral value after depletion. -/
 noncomputable def capacitySurvival (A : CapacityInputs) (t : ℝ) : ℝ :=
   if 0 < A.S t then Real.exp (-cumulativeCapacity A.u A.S t) else 0
 
@@ -130,16 +132,18 @@ noncomputable def CapacityInputs.toCapacity (A : CapacityInputs) : Capacity wher
     apply HasDerivAt.congr_of_eventuallyEq _ he
     simpa [mul_comm] using (deriv_capacity A hx).neg.exp
 
-/-- Right-derivative variant of Appendix C, Theorem 1c, for an exogenous susceptible curve.
-The residual risk crosses the cost ratio exactly once. The stopped law attains the minimum
-among right-derivative admissible competitors, using the full rate before the crossing
-while `S > 0` and scheduling no mass afterwards. The law may have a corner there and
-is not asserted to be the unique minimizer. -/
+/-- For given risk and capacity inputs with `0 < i`, `0 < v` and `v < i*q`, there is
+a unique positive `θ` with residual risk `v/i`. The law stopped at `θ` is admissible
+and is the unique minimizer of (4) in the right-derivative class. Its right derivative is
+`(u/S x)*(1-C x)` for `0 ≤ x < θ` with `S x > 0`, and it schedules no mass after `θ`.
+This variant of Theorem 1c permits a corner, unlike the ordinary derivative in (21). -/
 theorem bounded_optimum_from_pool (R : Risk) (A : CapacityInputs) {i v : ℝ}
     (hi : 0 < i) (hv : 0 < v) (h : v < i * R.q) :
     ∃ θ : ℝ≥0, 0 < θ ∧ (∀ t, residual R t = v / i ↔ t = θ) ∧
       BoundedLaw A.u A.S (stopped A.toCapacity θ) ∧
-      (∀ μ, BoundedLaw A.u A.S μ → cost R i v (stopped A.toCapacity θ) ≤ cost R i v μ) ∧
+      (∀ μ, BoundedLaw A.u A.S μ →
+        ((∀ ν, BoundedLaw A.u A.S ν → cost R i v μ ≤ cost R i v ν) ↔
+          μ = stopped A.toCapacity θ)) ∧
       (∀ x : ℝ, 0 ≤ x → x < θ → 0 < A.S x →
         HasDerivWithinAt (scheduledBy (stopped A.toCapacity θ))
           (A.u / A.S x * (1 - scheduledBy (stopped A.toCapacity θ) x)) (Ici x) x) ∧
