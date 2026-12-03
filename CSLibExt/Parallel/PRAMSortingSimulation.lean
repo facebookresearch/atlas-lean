@@ -12,6 +12,7 @@ public import CSLibExt.Parallel.PRAM
 public import Init.Data.Vector.Basic
 import Init.Data.Vector.Lemmas
 import Mathlib.Data.List.SplitBy
+import Mathlib.Order.Prod.Lex.Basic
 import Init.Data.List.Sort.Lemmas
 
 /-!
@@ -45,26 +46,24 @@ namespace Cslib.Parallel.PRAM
 variable {α : Type*} {p : ℕ}
 
 private def keyLE (r t : ℕ × Fin p) : Bool :=
-  decide (r.1 < t.1 ∨ (r.1 = t.1 ∧ r.2 ≤ t.2))
+  decide (toLex r ≤ toLex t)
+
+private theorem keyLE_eq_decide (r t : ℕ × Fin p) :
+    keyLE r t = decide (r.1 < t.1 ∨ (r.1 = t.1 ∧ r.2 ≤ t.2)) := by
+  apply Bool.eq_iff_iff.mpr
+  simpa only [keyLE, decide_eq_true_eq] using (Prod.Lex.toLex_le_toLex (x := r) (y := t))
 
 private theorem keyLE_trans (r t u : ℕ × Fin p) : keyLE r t → keyLE t u → keyLE r u := by
   simp only [keyLE, decide_eq_true_eq]
-  rintro (hrt | ⟨hrt, hrt'⟩) (htu | ⟨htu, htu'⟩)
-  · exact Or.inl (hrt.trans htu)
-  · exact Or.inl (htu ▸ hrt)
-  · exact Or.inl (hrt ▸ htu)
-  · exact Or.inr ⟨hrt.trans htu, hrt'.trans htu'⟩
+  exact le_trans
 
 private theorem keyLE_total (r t : ℕ × Fin p) : keyLE r t || keyLE t r := by
   simp only [Bool.or_eq_true, keyLE, decide_eq_true_eq]
-  rcases lt_trichotomy r.1 t.1 with h | h | h
-  · exact Or.inl (Or.inl h)
-  · exact (le_total r.2 t.2).imp (fun h' => Or.inr ⟨h, h'⟩) (fun h' => Or.inr ⟨h.symm, h'⟩)
-  · exact Or.inr (Or.inl h)
+  exact le_total (toLex r) (toLex t)
 
 private theorem address_le_of_keyLE {r t : ℕ × Fin p} (h : keyLE r t) : r.1 ≤ t.1 := by
   simp only [keyLE, decide_eq_true_eq] at h
-  exact h.elim le_of_lt (fun h => le_of_eq h.1)
+  exact Prod.Lex.monotone_fst _ _ h
 
 private def sameAddress (r t : ℕ × Fin p) : Bool := r.1 == t.1
 
@@ -287,7 +286,7 @@ private theorem find?_writeWinners (s : PramProg α p) (a : ℕ) :
         change l.Pairwise (fun x y => keyLE x y = true) at hs
         rw [hl, List.pairwise_append] at hs
         have hk := List.rel_of_pairwise_cons hs.2.1 hp
-        simpa [keyLE, ha] using hk
+        simpa [keyLE_eq_decide, ha] using hk
     have heq : r.2 = (writers s a).min' hne :=
       le_antisymm (hle _ (Finset.min'_mem _ _)) (Finset.min'_le _ _ hwin)
     rw [dite_eq_left hne, ← heq]
