@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "29bcc41832b8eaf6315d7d22dfd1d9f4f5dbb01f6db5b10ef7f2c39ec88e5f4b",
-      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all sequence/interval/bound contracts. The cohomological pair and finite successor are explicit; the actual spectral-object interval map has its computed native homology-map law for all extended endpoints and integer degrees."
+      "published_sha256": "ec77d56a20d9f13d690bdb272f015295690323cab6f6d003f879da4f08ee5bce",
+      "rationale": "ATLAS retains the original Apache notice and the complete canonical truncation spectral-object and spectral-sequence contracts. The length-one interval is presented at the literal finite integer successor, with the native core index and total-degree laws; its native interval object and morphism laws and every original world, bound and page index are retained."
     }
   ]
 }

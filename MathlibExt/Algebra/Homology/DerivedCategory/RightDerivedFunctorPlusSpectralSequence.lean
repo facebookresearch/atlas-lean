@@ -132,7 +132,10 @@ noncomputable def rightDerivedFunctorPlusSpectralSequenceE2IntervalIso
         (F.rightDerivedFunctorPlus.obj
           ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).obj K)) :=
   (F.rightDerivedFunctorPlusSpectralObject K).spectralSequenceFirstPageXIso
-    coreE₂Cohomological (p, q) q (q + 1) (by simp) (by rfl) (p + q) rfl
+    coreE₂Cohomological (p, q) (q : EInt) ((q + 1 : ℤ) : EInt)
+    (coreE₂Cohomological_i₁ (p, q)).symm
+    (coreE₂Cohomological_i₂ (p, q)).symm
+    (p + q) (coreE₂Cohomological_deg (p, q)).symm
 
 /-- The length-one truncation is canonically its cohomology object in
 degree `q`; the shift comparison then leaves only the outer degree `p`. -/

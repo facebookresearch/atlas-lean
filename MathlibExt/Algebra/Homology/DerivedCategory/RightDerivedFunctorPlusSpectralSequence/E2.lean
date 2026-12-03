@@ -87,24 +87,20 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2IntervalIso_naturality
       (DerivedCategory.Plus.homologyFunctor D (p + q)).map
         (F.rightDerivedFunctorPlus.map
           ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).map f)) := by
-  have hq :
-      (DerivedCategory.Plus.TStructure.t (C := C)).eTruncLT.obj ((q : EInt) + 1) =
-        DerivedCategory.Plus.TStructure.t.truncLT (q + 1) :=
-    Triangulated.TStructure.eTruncLT_obj_coe _ (q + 1)
-  have h :=
-    Hom.pageMapComponent_spectralSequenceFirstPageXIso_hom
-      (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f) coreE₂Cohomological
-      (p, q) q (q + 1) (by simp) (by rfl)
-      (p + q - 1) (p + q) (p + q + 1) rfl (by omega) rfl
-  simp only [rightDerivedFunctorPlusSpectralObject_H_obj,
-    rightDerivedFunctorPlusSpectralObject_H_map,
-    Triangulated.TStructure.eTruncGE_obj_coe,
-    Functor.comp_obj, Functor.comp_map] at h
-  rw [hq] at h
   simpa only [rightDerivedFunctorPlusSpectralSequencePageMap,
     rightDerivedFunctorPlusSpectralSequenceE2IntervalIso,
     Hom.spectralSequencePageMap, Hom.pageMap,
-    Functor.comp_obj, Functor.comp_map] using h
+    rightDerivedFunctorPlusSpectralObject_H_obj,
+    rightDerivedFunctorPlusSpectralObject_H_map,
+    Triangulated.TStructure.eTruncGE_obj_coe, Triangulated.TStructure.eTruncLT_obj_coe,
+    Functor.comp_obj, Functor.comp_map] using
+    Hom.pageMapComponent_spectralSequenceFirstPageXIso_hom
+      (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f) coreE₂Cohomological
+      (p, q) (q : EInt) ((q + 1 : ℤ) : EInt)
+      (coreE₂Cohomological_i₁ (p, q)).symm
+      (coreE₂Cohomological_i₂ (p, q)).symm
+      (p + q - 1) (p + q) (p + q + 1)
+      (coreE₂Cohomological_deg (p, q)).symm (by omega) rfl
 
 /-- The natural functor calculation from the length-one truncation to the
 ordinary right-derived functor of its cohomology object. -/
