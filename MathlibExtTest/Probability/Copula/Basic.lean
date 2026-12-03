@@ -43,28 +43,29 @@ example : Continuous (cdf (volume.restrict (Icc (0 : ℝ) 1))) := by
   exact le_antisymm ((Measure.restrict_le_self _).trans_eq Real.volume_singleton) zero_le
 
 /-- The probability integral transform fixes the uniform law on `[0, 1]`. -/
-example : (volume.restrict (Icc (0 : ℝ) 1)).map (fun x => cdf (volume.restrict (Icc (0 : ℝ) 1)) x) =
-    volume.restrict (Icc (0 : ℝ) 1) := by
+example : (volume.restrict (Icc (0 : ℝ) 1)).map
+      (fun x => cdf (volume.restrict (Icc (0 : ℝ) 1)) x) = volume.restrict (Icc (0 : ℝ) 1) := by
   have : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
   refine map_cdf_eq_uniform _ (continuous_iff_continuousAt.2 fun x => ?_)
   refine (CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero _ x).2 ?_
   exact le_antisymm ((Measure.restrict_le_self _).trans_eq Real.volume_singleton) zero_le
 
-/-- **Sklar's theorem on a product law.** For two independent uniform laws on `[0, 1]`, the copula
-given by `exists_unique_isCopula_measureReal_Iic_prod` is the independence copula `u v` on the
-unit square. -/
-example : ∃ C : ℝ → ℝ → ℝ, IsCopula C ∧ ∀ u ∈ Icc (0 : ℝ) 1, ∀ v ∈ Icc (0 : ℝ) 1, C u v = u * v := by
-  set U := volume.restrict (Icc (0 : ℝ) 1)
-  have : IsProbabilityMeasure U := ⟨by simp [U]⟩
-  have hU : Continuous (cdf U) := by
-    refine continuous_iff_continuousAt.2 fun x => ?_
-    refine (CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero _ x).2 ?_
-    exact le_antisymm ((Measure.restrict_le_self _).trans_eq Real.volume_singleton) zero_le
-  have hfst : (U.prod U).fst = U := by simp
-  have hsnd : (U.prod U).snd = U := by simp
-  obtain ⟨C, hC, -, huniq⟩ := exists_unique_isCopula_measureReal_Iic_prod (U.prod U)
-    (by rw [hfst]; exact hU) (by rw [hsnd]; exact hU)
-  refine ⟨C, hC, fun u hu v hv => (huniq _ isCopula_mul (fun t c => ?_) u hu v hv).symm⟩
-  rw [hfst, hsnd, measureReal_prod_prod, cdf_eq_real, cdf_eq_real]
+/-- **The copula of independent margins, by Sklar's uniqueness.** Let `m₁` and `m₂` be probability
+measures on `ℝ` with continuous distribution functions `F₁` and `F₂`. Every copula `C` with
+`(m₁ ⊗ m₂)((-∞, t] × (-∞, c]) = C(F₁(t), F₂(c))` for all `t, c` is `u v` on `[0, 1]²`: the
+uniqueness in `exists_unique_isCopula_measureReal_Iic_prod` identifies it with the copula `u v`
+of the product law. -/
+example (m₁ m₂ : Measure ℝ) [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂]
+    (h₁ : Continuous (cdf m₁)) (h₂ : Continuous (cdf m₂)) (C : ℝ → ℝ → ℝ) (hC : IsCopula C)
+    (hCμ : ∀ t c, (m₁.prod m₂).real (Iic t ×ˢ Iic c) = C (cdf m₁ t) (cdf m₂ c)) :
+    ∀ u ∈ Icc (0 : ℝ) 1, ∀ v ∈ Icc (0 : ℝ) 1, C u v = u * v := by
+  have hfst : (m₁.prod m₂).fst = m₁ := by simp
+  have hsnd : (m₁.prod m₂).snd = m₂ := by simp
+  obtain ⟨C₀, -, -, huniq⟩ := exists_unique_isCopula_measureReal_Iic_prod (m₁.prod m₂)
+    (by rw [hfst]; exact h₁) (by rw [hsnd]; exact h₂)
+  intro u hu v hv
+  rw [huniq C hC (fun t c => by rw [hfst, hsnd]; exact hCμ t c) u hu v hv,
+    ← huniq _ isCopula_mul (fun t c => by
+      rw [hfst, hsnd, measureReal_prod_prod, cdf_eq_real, cdf_eq_real]) u hu v hv]
 
 end MathlibExtTest.Probability.Copula.Basic

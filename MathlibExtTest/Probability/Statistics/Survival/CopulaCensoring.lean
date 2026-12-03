@@ -31,7 +31,6 @@ private theorem expMeasure_eq_withDensity (r : ℝ) :
     expMeasure r = volume.withDensity fun t => ENNReal.ofReal (exponentialPDFReal r t) :=
   rfl
 
-
 /-- **Independent exponential times: the observed-failure density.** For independent exponential
 survival and censoring times with rates `r, κ > 0`, the sub-density of `(Y, Δ = 1)` is
 `f_T(y) {1 - F_C(y)}`, which is `r e^{-(r + κ) y}` for `y ≥ 0` and `0` for `y < 0`. -/
@@ -94,7 +93,8 @@ law has a density and the copula has continuous first partial derivatives, so th
 distribution function of `C` given `T = t` is `h_{C|T}(F_C(c) | F_T(t)) = F_C(c)` for almost every
 `t`. -/
 example {r κ : ℝ} (hr : 0 < r) (hκ : 0 < κ) (c : ℝ) :
-    ∀ᵐ t ∂(expMeasure r), condCDF ((expMeasure r).prod (expMeasure κ)) t c = cdf (expMeasure κ) c := by
+    ∀ᵐ t ∂(expMeasure r),
+      condCDF ((expMeasure r).prod (expMeasure κ)) t c = cdf (expMeasure κ) c := by
   have := isProbabilityMeasure_expMeasure hr
   have := isProbabilityMeasure_expMeasure hκ
   have hac : (expMeasure r).prod (expMeasure κ) ≪ volume := by
