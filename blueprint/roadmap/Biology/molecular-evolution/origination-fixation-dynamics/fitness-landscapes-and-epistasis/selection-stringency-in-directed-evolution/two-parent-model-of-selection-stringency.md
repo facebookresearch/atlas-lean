@@ -13,7 +13,7 @@ so the $i$-th draw from the same DFE raises the expected maximum by only $1/(\la
 ## Depends on
 
 - [Mean of the exponential law](../../../../../Probability/distributions/continuous/exponential-distribution/integral-id-exp-measure.md)
-- [Harmonic numbers](../../../../coalescent-theory/fu-s-branch-length-covariances-for-every-sample/harm.md)
+- [Harmonic numbers](../../../../coalescent-theory/site-frequency-spectrum/fu-s-branch-length-covariances-for-every-sample/harm.md)
 
 ## Proof depends on
 

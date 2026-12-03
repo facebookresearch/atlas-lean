@@ -21,10 +21,11 @@ points of the injective hulls of the summands. A metric is split-prime when it i
 sum of a split metric and another metric.
 
 Bandelt and Dress (1992): every metric `d` on a finite set `X` has a unique coherent decomposition
-`d = d₁ + ⋯ + d_k + d₀` into linearly independent split metrics `d₁, …, d_k` and a split-prime
-metric `d₀` (possibly zero); unique means that the residue is determined and the split summands
-are determined up to order; with `|X| = n` there are at most `C(n, 2)` split summands; and if `d`
-is tree-like the residue `d₀` vanishes. Tree-like is expressed by Buneman's four-point condition
+`d = d₁ + ⋯ + d_k + d₀` into pairwise linearly independent split metrics `d₁, …, d_k` and a
+split-prime metric `d₀` (possibly zero); unique means that the residue is determined and the split
+summands are determined up to order; the split summands of this decomposition are moreover linearly
+independent; with `|X| = n` there are at most `C(n, 2)` split summands; and if `d` is tree-like the
+residue `d₀` vanishes. Tree-like is expressed by Buneman's four-point condition
 `MathlibExt.Biology.Phylogenetics.Buneman.FourPointCondition`, equivalent to being a tree metric
 (`isTreeMetric_iff_fourPointCondition`).
 
@@ -67,14 +68,19 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-- **Bandelt–Dress canonical split decomposition** (Bandelt and Dress 1992, via Dress, Huber and
 Moulton 2001): for every metric `d` (zero diagonal, symmetric, triangle inequality) on a finite set
 `X`, there is a canonical split decomposition `(ds, r)` of `d` with `k ≤ C(|X|, 2)` split summands,
-and it is unique: for every canonical split decomposition `(ds', r')` of `d`, `r' = r`, `k' = k`,
-and the summands agree up to a reordering `σ` (`ds' j = ds (σ j)`).
+which are linearly independent, and it is unique among the coherent decompositions of `d` into
+pairwise linearly independent split metrics and a split-prime metric: for every such decomposition
+`(ds', r')` of `d`, `r' = r`, `k' = k`, and the summands agree up to a reordering `σ`
+(`ds' j = ds (σ j)`).
 
 Source: Bandelt and Dress (1992), via Dress, Huber and Moulton (2001), pp. 133–135. -/
 public theorem_wanted exists_unique_canonicalDecomp (d : X → X → ℝ) (hd : IsMetric d) :
     ∃ (k : ℕ) (ds : Fin k → X → X → ℝ) (r : X → X → ℝ), IsCanonicalDecomp d k ds r ∧
       k ≤ (Fintype.card X).choose 2 ∧
-      ∀ (k' : ℕ) (ds' : Fin k' → X → X → ℝ) (r' : X → X → ℝ), IsCanonicalDecomp d k' ds' r' →
+      ∀ (k' : ℕ) (ds' : Fin k' → X → X → ℝ) (r' : X → X → ℝ), (∀ j, IsSplitMetric (ds' j)) →
+        IsMetric r' → IsSplitPrime r' → (∀ x y, d x y = ∑ j, ds' j x y + r' x y) →
+        IsCoherent ds' r' →
+        (∀ i j, i ≠ j → ∀ a b : ℝ, (∀ x y, a * ds' i x y + b * ds' j x y = 0) → a = 0 ∧ b = 0) →
         r' = r ∧ ∃ σ : Fin k' ≃ Fin k, ∀ j, ds' j = ds (σ j)
 
 end WantedExt.Biology.ComputationalBiology.SplitDecompositionWanted
