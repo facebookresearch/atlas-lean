@@ -10,7 +10,7 @@ import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleDerivedSectionsVerticalTrunc
 
 noncomputable section
 
-universe u w
+universe u w v
 
 open CategoryTheory
 open AlgebraicGeometry.Scheme.DerivedSections
@@ -24,9 +24,8 @@ local instance sheafDerivedCategory : HasDerivedCategory.{(max u w) + 1} (Sheaf
     X.smallEtaleTopology (AddCommGrpCat.{max u w}) ) :=
   HasDerivedCategory.standard (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))
 
-local instance groupDerivedCategory : HasDerivedCategory.{(max u w) + 1} (AddCommGrpCat.{max u w})
-    :=
-  HasDerivedCategory.standard (AddCommGrpCat.{max u w})
+local instance groupDerivedCategory : HasDerivedCategory.{v + 1} (AddCommGrpCat.{v}) :=
+  HasDerivedCategory.standard (AddCommGrpCat.{v})
 
 example {K L : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}) )} (f :
     K ⟶ L) :

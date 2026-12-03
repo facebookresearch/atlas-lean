@@ -26,7 +26,7 @@
     },
     {
       "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncationTests.lean",
-      "published_sha256": "2960eaeb8ddb9214cd110a5b85c3d77ac97b5115e3380a27a31c5bffa33e45b8",
+      "published_sha256": "9a7e6a9b11f77fa7cbd1ca0d133c9386be240b8decb441e56c3787f87f817c9e",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
