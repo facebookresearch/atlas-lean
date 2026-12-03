@@ -9,8 +9,9 @@ The kernel $A[n]$ of $n_A$, its fibre over $0$, is finite and étale over $k$, a
 [finite and flat](multiplication-by-n-is-finite-flat-and-surjective.md) and, for $g \ge 1$,
 [étale](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md); its rank over $k$ is the
 [degree of n_A](degree-of-multiplication-by-n.md), $n^{2g}$. A scheme étale over $k$ is a disjoint
-union of spectra of finite separable extensions of $k$ (Stacks Project, Proposition 59.26.2 (1), Tag 03PC),
-which over a separably closed field are all $k$; so $A[n]$ is the disjoint union of $n^{2g}$ copies of
+union of spectra of finite separable extensions of $k$ (the Stacks project, version of 14 July 2026,
+Étale Cohomology, Proposition 59.26.2 (1), Tag 03PC), which over a separably closed field are all
+$k$; so $A[n]$ is the disjoint union of $n^{2g}$ copies of
 $\operatorname{Spec} k$, the constant scheme on its $k$-points $A_n(k)$
 ([a finite étale scheme over a separably closed field is constant](../../group-schemes/constant-group-schemes/finite-etale-iso-constant.md)),
 and $|A_n(k)| = n^{2g}$. The same holds for every $m$ dividing $n$, so $|A_m(k)| = m^{2g}$, and
@@ -42,6 +43,8 @@ $A[n]$ are the inputs of that covering.
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 7.3, p. 34.
-- The Stacks Project, Proposition 59.26.2 (1), <https://stacks.math.columbia.edu/tag/03PC> (a
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Étale Cohomology, Proposition 59.26.2 (1) (Tag 03PC) (a
   morphism to $\operatorname{Spec} k$ is étale if and only if its source is a disjoint union of spectra
   of finite separable extensions of $k$).
