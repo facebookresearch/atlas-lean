@@ -98,9 +98,12 @@ noncomputable def realHomeomorphUnitOpenInterval :
     ring
   continuous_toFun := by
     apply Continuous.subtype_mk
-    exact (continuous_const.add
-      (continuous_id.div (continuous_const.add continuous_abs)
-        (fun x : ℝ => ne_of_gt (by positivity)))).div_const 2
+    have hden : Continuous (fun x : ℝ => 1 + |x|) :=
+      continuous_const.add continuous_abs
+    have hpos (x : ℝ) : 0 < 1 + |x| := by positivity
+    have hquot : Continuous (fun x : ℝ => x / (1 + |x|)) :=
+      continuous_id.div hden (fun x => (hpos x).ne')
+    exact (continuous_const.add hquot).div_const 2
   continuous_invFun := by
     have hnum : Continuous (fun t : Set.Ioo (0 : ℝ) 1 => 2 * (t : ℝ) - 1) :=
       (continuous_const.mul continuous_subtype_val).sub continuous_const
