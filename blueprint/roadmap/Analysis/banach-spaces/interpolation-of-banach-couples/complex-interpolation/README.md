@@ -23,11 +23,11 @@ with $T$ transfers the endpoint bounds.
 
 ## Statements
 
+- [Exactness of complex interpolation](interpolated-operator-bound.md)
 - [Calderón’s strip-function space](strip-function-space.md)
 - [Completeness of the strip-function space](strip-function-space-complete.md)
 - [Complex interpolation spaces](interpolation-space.md)
 - [Complex interpolation spaces are Banach](interpolation-space-complete.md)
-- [Exactness of complex interpolation](interpolated-operator-bound.md)
 - [Hadamard three-lines inequality](three-lines.md)
 
 ## Related
