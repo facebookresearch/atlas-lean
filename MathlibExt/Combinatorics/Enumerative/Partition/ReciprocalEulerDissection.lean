@@ -365,9 +365,9 @@ public theorem qPochhammer_two_dissection_inverse_square (q : ℂ) (hq : ‖q‖
   have h₄ := hnorm 4 (by decide)
   have h₈ := hnorm 8 (by decide)
   have h₁₆ := hnorm 16 (by decide)
-  simp_rw [qPochhammerInfRaw_eq_tprod, ← pow_succ']
-  rw [← eulerFunction_eq_tprod hq, ← eulerFunction_eq_tprod h₂, ← eulerFunction_eq_tprod h₄,
-    ← eulerFunction_eq_tprod h₈, ← eulerFunction_eq_tprod h₁₆]
+  rw [qPochhammerInfRaw_eq_eulerFunction hq, qPochhammerInfRaw_eq_eulerFunction h₂,
+    qPochhammerInfRaw_eq_eulerFunction h₄, qPochhammerInfRaw_eq_eulerFunction h₈,
+    qPochhammerInfRaw_eq_eulerFunction h₁₆]
   field_simp [euler_ne hq, euler_ne h₂, euler_ne h₈, euler_ne h₁₆]
   linear_combination analytic_reciprocal_square hq₀ hq
 

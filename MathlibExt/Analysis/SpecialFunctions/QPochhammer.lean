@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 
@@ -51,6 +52,13 @@ noncomputable def qPochhammerInfRaw (a q : ℂ) : ℂ :=
 `qPochhammerInfRaw a q` has factors `1 - a * q ^ n`, indexed by the natural numbers. -/
 theorem qPochhammerInfRaw_eq_tprod (a q : ℂ) :
     qPochhammerInfRaw a q = ∏' n : ℕ, (1 - a * q ^ n) := rfl
+
+/-- **The diagonal q-Pochhammer product is Euler's product.** For every complex `q` with
+`‖q‖ < 1`, the product `(q; q)∞` equals Euler's function at `q`. -/
+theorem qPochhammerInfRaw_eq_eulerFunction {q : ℂ} (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw q q = eulerFunction q := by
+  rw [qPochhammerInfRaw_eq_tprod, eulerFunction_eq_tprod hq]
+  exact tprod_congr fun n => by rw [pow_succ']
 
 /-- **Infinite q-Pochhammer symbol.** For complex numbers $a$ and $q$ with $|q| < 1$, the infinite
 q-Pochhammer symbol is $(a;q)_\infty = \prod_{n=0}^{\infty} (1 - a q^n)$, the unconditional
