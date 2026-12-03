@@ -1,10 +1,14 @@
 # Replicator dynamics
+- [Collective-level heredity in nested populations](collective-level-heredity-in-nested-populations/README.md)
+- [PDE models of multilevel selection](pde-models-of-multilevel-selection/README.md)
+- [Robustness of weak-selection rankings](robustness-of-weak-selection-rankings/README.md)
 
 ## The replicator equation
 
 - [Mean fitness of a population state](mean-fitness.md)
 - [Solution of the replicator equation](is-solution.md)
 - [Rest point of the replicator equation](is-rest-point.md)
+- [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
 - [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
 
@@ -24,3 +28,4 @@
 - [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
 - [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
+- [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)

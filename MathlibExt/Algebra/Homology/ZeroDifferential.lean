@@ -57,10 +57,12 @@ abbrev ofGraded (X : GradedObject I V) : HomologicalComplex V c :=
   (zeroDifferentialFunctor (C := V) c).obj X
 
 /-- The canonical graded-object construction has zero differentials. -/
+@[deprecated HomologicalComplex.zeroDifferentialFunctor_obj_d (since := "2026-12-03")]
 theorem ofGraded_zero (X : GradedObject I V) : ZeroDifferential (ofGraded (c := c) X) :=
   zeroDifferentialFunctor_obj_d X
 
 /-- The raw reconstruction is the existing componentwise zero-differential functor. -/
+@[deprecated HomologicalComplex.zeroDifferentialFunctor (since := "2026-12-03")]
 abbrev ofGradedFunctor (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     (c : ComplexShape I) : GradedObject I V ⥤ HomologicalComplex V c :=
   zeroDifferentialFunctor (C := V) c
@@ -129,6 +131,7 @@ theorem isIso_projection (i : I) [K.HasHomology i] : IsIso (K.homologyπ i) :=
 
 /-- Use the existing canonical homology-to-degree comparison of the zero-map
 short complex. This name is an alias, not a second choice of homology coordinates. -/
+@[deprecated HomologicalComplex.zeroDifferentialHomologyIso (since := "2026-12-03")]
 abbrev homologyIso (i : I) [K.HasHomology i] : K.homology i ≅ K.X i :=
   K.zeroDifferentialHomologyIso i hK
 
@@ -136,11 +139,11 @@ abbrev homologyIso (i : I) [K.HasHomology i] : K.homology i ≅ K.X i :=
 original cycle inclusion. -/
 @[reassoc (attr := simp)]
 theorem projection_homologyIso (i : I) [K.HasHomology i] :
-    K.homologyπ i ≫ (homologyIso hK i).hom = K.iCycles i := by
+    K.homologyπ i ≫ (K.zeroDifferentialHomologyIso i hK).hom = K.iCycles i := by
   let H := zeroDifferentialHomologyData K i hK
   have hπ := H.homologyπ_comp_homologyIso_hom
   have hi := H.cyclesIso_hom_comp_i
-  change K.homologyπ i ≫ (homologyIso hK i).hom =
+  change K.homologyπ i ≫ (K.zeroDifferentialHomologyIso i hK).hom =
     H.cyclesIso.hom ≫ 𝟙 (K.X i) at hπ
   change H.cyclesIso.hom ≫ 𝟙 (K.X i) = K.iCycles i at hi
   exact hπ.trans hi
@@ -148,7 +151,7 @@ theorem projection_homologyIso (i : I) [K.HasHomology i] :
 /-- The inverse of the existing comparison is the native degree-to-cycles map
 followed by the homology projection, characterized by the cycle inclusion. -/
 theorem homologyIso_inv (i : I) [K.HasHomology i] :
-    (homologyIso hK i).inv =
+    (K.zeroDifferentialHomologyIso i hK).inv =
       (K.iCyclesIso i (c.next i) rfl (hK i (c.next i))).inv ≫ K.homologyπ i := by
   letI : IsIso (K.iCycles i) := isIso_cycles hK i
   apply (cancel_epi (K.iCycles i)).mp
@@ -159,9 +162,14 @@ theorem homologyIso_inv (i : I) [K.HasHomology i] :
 @[reassoc]
 theorem homologyIso_naturality (hL : ZeroDifferential L) (f : K ⟶ L) (i : I)
     [K.HasHomology i] [L.HasHomology i] :
-    K.homologyMap f i ≫ (homologyIso hL i).hom =
-      (homologyIso hK i).hom ≫ f.f i :=
+    K.homologyMap f i ≫ (L.zeroDifferentialHomologyIso i hL).hom =
+      (K.zeroDifferentialHomologyIso i hK).hom ≫ f.f i :=
   zeroDifferentialHomologyIso_naturality f i hK hL
+
+attribute [deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality
+  (since := "2026-12-03")] homologyIso_naturality
+attribute [deprecated HomologicalComplex.zeroDifferentialHomologyIso_naturality_assoc
+  (since := "2026-12-03")] homologyIso_naturality_assoc
 
 variable [CategoryWithHomology V]
 

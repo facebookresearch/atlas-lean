@@ -1,6 +1,7 @@
 # Impartial pebbling games
 
 - [A $(k+1:k)$-pebbling move](pebbling-step.md)
+- [Pile sizes after a pebbling step](pebbling-step-apply.md)
 - [A pebbling move removes exactly one pebble](sum-pebbling-step-add-one.md)
 - [Moves of the $(k+1:k)$-pebbling game](pebbling-moves.md)
 - [Successors of a pebbling position](mem-pebbling-moves.md)
@@ -22,6 +23,7 @@
 
 - [All-N threshold of $(k+1:k)$-pebbling on $K_3$](is-least-pebbling-all-ntotals-complete-t-2.md)
 - [Pebbling on the triangle: a single pile of 2k+3 pebbles is a P-position](pebbling-complete-three-is-p-two-kadd-th.md)
+- [Pebbling on the triangle: an oversized source with two small receivers is a P-position](pebbling-complete-three-is-p-of-large-so.md)
 - [Pebbling on the triangle: a two-parameter family of P-positions](pebbling-complete-three-is-p-two-ksub-on.md)
 - [Pebbling on the triangle: piles 4k+1, k-1, k-1 form a P-position](pebbling-complete-three-is-p-four-kadd-o.md)
 - [Pebbling on the triangle: a reply that brings every pile below the bound](pebbling-complete-three-response-lowers.md)

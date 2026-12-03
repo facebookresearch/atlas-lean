@@ -84,6 +84,9 @@ quotients `-(j + 1)` and `k - (j + 1)`, and both residues solve the equation bec
 * The published Theorem 20 (p. 12) supplies the orbit argument for `fixedTilingsEquiv`.
   Its Lean construction was moved from `squareGrid_r2_odd.restrictEquiv` in
   `MathlibExt.Combinatorics.Enumerative.SquareGridR2Odd`.
+* The cylinder half-turn enumeration uses the shift-before-turn coordinates of Equation (23)
+  (p. 18). The finset filtering proof follows `torusShiftSum_cellR2_eq_sum_card_filter` in
+  `MathlibExt.Combinatorics.Enumerative.TorusHalfTurnEnumeration`.
 -/
 
 namespace MetaMathlibExt
@@ -112,6 +115,16 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 @[expose] public def fixedTilingCount {α T : Type*} [Fintype α] [DecidableEq α]
     [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) : ℕ :=
   Fintype.card {F : α → T // ∀ c, F (φ c) = σ (F c)}
+
+/-- **Equal counts for equivalent fixed tilings.** For finite cell types and a finite
+set of designs, all with decidable equality, a bijection between tilings fixed by `φ` and
+by `ψ` for the same design permutation `σ` gives equal fixed-tiling counts. -/
+public theorem fixedTilingCount_congr {α β T : Type*}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] [Fintype T] [DecidableEq T]
+    {φ : α → α} {ψ : β → β} {σ : Equiv.Perm T}
+    (e : {F : α → T // ∀ c, F (φ c) = σ (F c)} ≃ {F : β → T // ∀ c, F (ψ c) = σ (F c)}) :
+    fixedTilingCount φ σ = fixedTilingCount ψ σ :=
+  Fintype.card_congr e
 
 /-- **Tilings fixed by an involution via orbit representatives.** Let $\alpha$ be a type of
 cells with decidable equality and let $T$ be a type of tile designs. Let
@@ -206,6 +219,17 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
     (cellG : ZMod n × ZMod m → ZMod n × ZMod m) (σ : Equiv.Perm T) : ℕ :=
   ∑ a : ZMod n,
     fixedTilingCount (fun c => cellG (c.1 + a, c.2)) σ
+
+/-- **Enumerating tilings fixed by shifted cylinder half-turns.** For positive side lengths,
+finite tile designs with decidable equality, and any design permutation, the half-turn shift
+sum is the sum of the numbers of assignments fixed by each shift followed by a half-turn. -/
+public theorem cylinderShiftSum_cellR2_eq_sum_card_filter {T : Type*} [Fintype T] [DecidableEq T]
+    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) :
+    cylinderShiftSum n m (cellR2 n m) σ = ∑ a : ZMod n,
+      (Finset.univ.filter fun F : ZMod n × ZMod m → T =>
+        ∀ c : ZMod n × ZMod m, F (-1 - (c.1 + a), -1 - c.2) = σ (F c)).card := by
+  simp only [cylinderShiftSum, cellR2, fixedTilingCount]
+  exact Finset.sum_congr rfl fun _ _ => Fintype.card_subtype _
 
 /-- **Torus shift sum.** Let $n, m \ge 1$, let $T$ be a finite set of tile designs, let $g$ be a
 map from $\mathbb{Z}/n \times \mathbb{Z}/m$ (the cells of the $n \times m$ torus) to itself and
@@ -347,8 +371,12 @@ private theorem fixedTilingCount_add {G T : Type*} [AddCommGroup G] [Fintype G] 
       Fintype.card_congr e
     _ = _ := by rw [Fintype.card_fun, hcard]
 
-/-- Group shifts in a cyclic coordinate by their additive orders. -/
-private theorem sum_by_order (n : ℕ) [NeZero n] (f : ℕ → ℕ) :
+end rectangularTorus_identity
+
+/-- **Summing over a cyclic coordinate by additive order.** For `n > 0` and a natural-valued
+function of the order, the sum over `ZMod n` is the divisor sum with multiplicity `d.totient`
+for each positive divisor `d` of `n`. -/
+public theorem sum_zmod_addOrderOf (n : ℕ) [NeZero n] (f : ℕ → ℕ) :
     ∑ a : ZMod n, f (addOrderOf a) = ∑ d ∈ n.divisors, Nat.totient d * f d := by
   classical
   have hmem (a : ZMod n) : addOrderOf a ∈ n.divisors :=
@@ -358,8 +386,6 @@ private theorem sum_by_order (n : ℕ) [NeZero n] (f : ℕ → ℕ) :
   intro d hd
   rw [Finset.sum_const, smul_eq_mul, IsAddCyclic.card_addOrderOf_eq_totient]
   simpa using (Nat.mem_divisors.mp hd).1
-
-end rectangularTorus_identity
 
 /-- **Cylinder fixed-tiling count for the identity.** Let $T$ be a finite set of tile designs,
 let $n, m \ge 1$, and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is, the
@@ -387,7 +413,7 @@ public theorem cylinder_identity {T : Type*} [Fintype T] [DecidableEq T]
         simp only [id_eq, Prod.mk_add_mk, add_zero]
       rw [hshift, rectangularTorus_identity.fixedTilingCount_add, Fintype.card_prod, ZMod.card,
         ZMod.card, Prod.addOrderOf_mk, addOrderOf_zero, Nat.lcm_one_right]
-    _ = _ := rectangularTorus_identity.sum_by_order n (fun d => Fintype.card T ^ (n * m / d))
+    _ = _ := sum_zmod_addOrderOf n (fun d => Fintype.card T ^ (n * m / d))
 
 /-- **Torus fixed-tiling sum for the identity.** Let $n$ and $m$ be positive integers, let $T$ be
 a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is, the
@@ -417,8 +443,8 @@ public theorem rectangularTorus_identity {T : Type*} [Fintype T] [DecidableEq T]
       rw [rectangularTorus_identity.fixedTilingCount_add, Fintype.card_prod, ZMod.card, ZMod.card,
         Prod.addOrderOf_mk, Nat.mul_comm n m, Nat.lcm_comm]
     _ = ∑ c ∈ m.divisors, c.totient * (∑ d ∈ n.divisors, d.totient * count c d) := by
-      simp_rw [rectangularTorus_identity.sum_by_order n (count _)]
-      exact rectangularTorus_identity.sum_by_order m
+      simp_rw [sum_zmod_addOrderOf n (count _)]
+      exact sum_zmod_addOrderOf m
         (fun c => ∑ d ∈ n.divisors, d.totient * count c d)
     _ = _ := by simp only [Finset.mul_sum, mul_assoc, count]
 
