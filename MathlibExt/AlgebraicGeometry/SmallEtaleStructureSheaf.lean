@@ -22,12 +22,7 @@ universe u
 private def gammaTestIso (A : CommRingCat.{u}) :
     Scheme.Γ ⋙ coyoneda.obj (op A) ≅ yoneda.obj (Scheme.Spec.obj (op A)) :=
   NatIso.ofComponents (fun U =>
-    Equiv.toIso
-      { toFun := fun f => (ΓSpec.adjunction.homEquiv U.unop (op A)) f.op
-        invFun := fun f => ((ΓSpec.adjunction.homEquiv U.unop (op A)).symm f).unop
-        left_inv := fun f => congrArg Quiver.Hom.unop
-          ((ΓSpec.adjunction.homEquiv U.unop (op A)).symm_apply_apply f.op)
-        right_inv := fun f => (ΓSpec.adjunction.homEquiv U.unop (op A)).apply_symm_apply f }) (by
+    (Quiver.Hom.opEquiv.trans (ΓSpec.adjunction.homEquiv U.unop (op A))).toIso) (by
     intro U V f
     ext x
     exact ΓSpec.adjunction.homEquiv_naturality_left f.unop x.op)
