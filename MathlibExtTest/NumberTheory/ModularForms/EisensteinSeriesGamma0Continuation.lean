@@ -28,4 +28,11 @@ example (z s : ℂ) :
     MetaMathlibExt.eisensteinSeriesGamma0Cont 1 z s = 1 / 2 * MetaMathlibExt.epsteinZeta' z s := by
   simp [MetaMathlibExt.eisensteinSeriesGamma0Cont]
 
+-- At level one, `z = i` and `s = 0`, outside the region of convergence: the only divisor is `1`
+-- and `Z(i, 0) = -1` (`epsteinZeta_zero`), so the continuation is `-1/2`.
+example : MetaMathlibExt.eisensteinSeriesGamma0Cont 1 Complex.I 0 = -(1 / 2 : ℂ) := by
+  have hI : (0 : ℝ) < Complex.I.im := by simp
+  simp [MetaMathlibExt.eisensteinSeriesGamma0Cont, MetaMathlibExt.epsteinZeta'_of_pos hI,
+    MetaMathlibExt.epsteinZeta_zero]
+
 end EisensteinSeriesGamma0ContinuationTest
