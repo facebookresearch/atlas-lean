@@ -14,10 +14,12 @@ public import MathlibExt.NumberTheory.LSeries.OesterleEulerValueBound
 /-!
 # Oesterlé's change of parameters below `U`
 
-Under (C1), (C2) and `b = ν_D` at prime powers, the parameters of Oesterlé's Euler factors can be
-changed at the inert and ramified primes below `U`, without changing the factors on `Re s > 1/2`,
-so that the factors below `U` have the shape assumed in (3.5.2)–(3.5.4)
-(`MetaMathlibExt.OesterleFundamentalIdentity.exists_params_localShapeBelow`).
+Let `D` be a fundamental discriminant and `P` the set of ramified primes below `U`, and suppose that
+at most one split prime lies below `U`, and that such a prime is at least `V`. Under (C1), (C2) and
+`b = ν_D` at prime powers, the parameters of Oesterlé's Euler factors can then be changed without
+changing the factors on `Re s > 1/2`, so that the factors below `U` have the shape assumed in
+(3.5.2)–(3.5.4) (`MetaMathlibExt.OesterleFundamentalIdentity.exists_params_localShapeBelow`). The
+proof changes the parameters only at the inert and ramified primes below `U`.
 -/
 
 @[expose] public section
@@ -38,9 +40,12 @@ prime powers. Let `U`, `V` be real numbers and `P` a finite set of primes such t
 Then there are parameters `α̃, β̃, α̃', β̃'` satisfying (C2), with the same Euler factors as
 `α, β, α', β'` on `Re s > 1/2` at every prime (so the same partial Euler products `G(U', s)` there,
 for every `U'`), for which the factors below `U` have Oesterlé's shape
-(`LocalShapeBelow α̃ β̃ α̃' β̃' P U V`): at each inert prime `p < U` the parameters become
-`(0, 0, 0, 0)`, at each ramified prime `p < U` they become `(a, b, 0, 0)` with the `a`, `b` of the
-local Euler factors.
+(`LocalShapeBelow α̃ β̃ α̃' β̃' P U V`).
+
+The theorem asserts only these properties of the new parameters. The proof chooses them as
+follows: at each inert prime `p < U` the parameters become `(0, 0, 0, 0)`, at each ramified prime
+`p < U` they become `(a, b, 0, 0)` with the `a`, `b` of the local Euler factors, and they are
+unchanged elsewhere.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1) and (C2) (p. 314), as used in
