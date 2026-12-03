@@ -51,7 +51,7 @@ None.
 
 ## Proof depends on
 
-- [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
+None.
 
 ## Sources
 
