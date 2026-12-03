@@ -87,8 +87,10 @@ private lemma setOf_sum_map_eq_range_partition {α β : Type*} [AddCommMonoid α
       exact p.parts_sum
     · rw [← Multiset.sum_coe, ← Multiset.map_coe, hl]
 
-/-- **Gini–Simpson values from integer partitions.** The distinct squared-part sums of
-    partitions of `N` count all the possible index values at total `N`, including `N = 0`. -/
+/-- **Gini–Simpson counts from integer partitions.** For every natural number `N`,
+    `giniSimpsonCount N` counts the distinct squared-part sums of partitions of `N`, including
+    the empty partition at `N = 0`. Only for `N > 0` does it count the possible Gini–Simpson
+    index values of samples of size `N`. -/
 theorem giniSimpsonCount_eq_ncard_range_partition (N : ℕ) :
     giniSimpsonCount N = Set.ncard (Set.range (fun p : Nat.Partition N =>
       (p.parts.map (fun a => a ^ 2)).sum)) := by
@@ -160,8 +162,9 @@ noncomputable def shannonCount (N : ℕ) : ℕ :=
   Set.ncard {v : ℝ | ∃ l : List ℕ, l.sum = N ∧
     v = -(l.map (fun a => ((a : ℝ) / N) * Real.log ((a : ℝ) / N))).sum}
 
-/-- **Shannon values from integer partitions.** The distinct Shannon indices of the
-    partitions of `N` count all the possible Shannon indices at that sample size. -/
+/-- **Shannon counts from integer partitions.** For every natural number `N`, `shannonCount N`
+    counts the distinct displayed sums over partitions of `N`. At `N = 0` the empty partition
+    contributes the sum zero; only for `N > 0` do the sums give Shannon indices of samples. -/
 theorem shannonCount_eq_ncard_range_partition (N : ℕ) :
     shannonCount N = Set.ncard (Set.range (fun p : Nat.Partition N =>
       -(p.parts.map (fun a : ℕ => (a / (N : ℝ)) * Real.log (a / (N : ℝ)))).sum)) := by
@@ -338,8 +341,9 @@ private lemma exists_packed_entropy {ι : Type*} (s : Finset ι) {p : ι → ℝ
       · push_cast
         linarith
 
-/-- **The lower Shannon bound for a packed distribution.** If a positive cap `M` occurs `q`
-    times and the mass `r` left over lies in `[0, M)`, the resulting entropy is `S_min(M)`. -/
+/-- **The lower Shannon bound for a packed distribution.** Let `M > 0` and let `q` be a
+    natural number. If `0 ≤ r < M` and `q * M + r = 1`, then `S_min(M)` is the entropy of
+    `q` cells of mass `M` and one remainder cell of mass `r`. -/
 theorem diversitySmin_eq_of_mul_add {M r : ℝ} {q : ℕ} (hM : 0 < M) (hr0 : 0 ≤ r)
     (hrM : r < M) (hs : (q : ℝ) * M + r = 1) :
     diversitySmin M = (q : ℝ) * Real.negMulLog M + Real.negMulLog r := by
@@ -351,9 +355,10 @@ theorem diversitySmin_eq_of_mul_add {M r : ℝ} {q : ℕ} (hM : 0 < M) (hr0 : 0 
   simp only [one_div, Real.log_inv, Real.negMulLog_def]
   ring
 
-/-- **The upper Shannon bound for an equal tail.** With `I ≥ 2` cells, the value `S_max(M)`
-    equals the sum of the entropy contribution of the distinguished cell of mass `M` and
-    the contributions of `I - 1` equal cells sharing mass `1 - M`. -/
+/-- **The upper Shannon formula as a sum over an equal tail.** For `I ≥ 2` and any real `M`,
+    `S_max(M)` equals the displayed sum of `negMulLog` values. When `1 / I ≤ M ≤ 1`, this
+    is the entropy of a probability vector of maximum mass `M`: one cell has mass `M` and
+    the other `I - 1` cells share mass `1 - M` equally. -/
 theorem diversitySmax_eq_negMulLog_add {I : ℕ} (hI : 2 ≤ I) (M : ℝ) :
     diversitySmax I M = Real.negMulLog M +
       ((I : ℝ) - 1) * Real.negMulLog ((1 - M) / ((I : ℝ) - 1)) := by
