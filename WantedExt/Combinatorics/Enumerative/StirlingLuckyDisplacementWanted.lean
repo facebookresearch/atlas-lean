@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyMidpoint
 
 /-!
 # Lucky and displacement statistics of Stirling permutations
@@ -106,26 +107,6 @@ Proposition 3.8 (`jis-2024-24.6.7-prop-28`). -/
 public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → ℕ)
     (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
     (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
-
-/-- **Stirling permutations whose second lucky car is $n$.** Let $w = w_1 \cdots w_{2n}$ be a
-Stirling permutation of order $n$, read as a parking function of length $2n$, such that car $n$
-is lucky and exactly one lucky car of $w$ is smaller than $n$, so that $n$ is the second-smallest
-element of the lucky set $\mathrm{Lucky}(w)$. (a) If $n$ is even, then $w_1 = 1$, $w_n = n$ and
-$\mathrm{Lucky}(w)$ has exactly $2$ elements. (b) If $n$ is odd and $w_1 = 1$, then $w_n = n$ and
-$\mathrm{Lucky}(w)$ has exactly $2$ elements.
-
-The paper states this for an admissible lucky set $S$ and a Stirling permutation $w$ with
-$\mathrm{Lucky}(w) = S$; here it holds for every such $w$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 4.3 (`jis-2024-24.6.7-lem-34`). -/
-public theorem_wanted stirling_second_lucky_eq_n (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (hn : n ∈ stirlingLuckySet w)
-    (hn2 : ((stirlingLuckySet w).filter (· < n)).card = 1) (i₀ iN : Fin (2 * n))
-    (hi₀ : i₀.val = 0) (hiN : iN.val + 1 = n) :
-    (Even n → w i₀ = 1 ∧ w iN = n ∧ (stirlingLuckySet w).card = 2) ∧
-      (Odd n → w i₀ = 1 → w iN = n ∧ (stirlingLuckySet w).card = 2)
 
 /-- **When $\{1, n - 1, 2n - 2\}$ is an admissible lucky set.** For every integer $n \ge 4$, the
 set $\{1, n - 1, 2n - 2\}$ is an $n$-admissible lucky set if and only if $n$ is even.
