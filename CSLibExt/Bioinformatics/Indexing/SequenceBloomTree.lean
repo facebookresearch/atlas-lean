@@ -96,16 +96,17 @@ section Expectation
 variable {K : Type*} [DecidableEq K] {r n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   [IsProbabilityMeasure P]
 
--- The expected size of the union, before summing the geometric series: experiment `i` (counted
--- from `0`) contributes `n (1 - p) ^ i` new `k`-mers on average.
+-- The size of the union is integrable, and its expectation, before summing the geometric series,
+-- is `∑ n (1 - p) ^ i`: experiment `i` (counted from `0`) contributes `n (1 - p) ^ i` new `k`-mers
+-- on average.
 theorem integral_card_kmerUnion {p : ℝ} (kmer : Ω → Fin r → Fin n → K)
     (hinj : ∀ ω i, Function.Injective (kmer ω i))
     (hmeas : ∀ i a j, j < i → MeasurableSet {ω | kmer ω i a ∉ kmerSet (kmer ω) j})
     (hprob : ∀ i a j, j < i → P.real {ω | kmer ω i a ∉ kmerSet (kmer ω) j} = 1 - p)
     (hindep : ∀ i a, iIndepSet
       (fun j : {j : Fin r // j < i} => {ω | kmer ω i a ∉ kmerSet (kmer ω) j}) P) :
-    ∫ ω, (#(kmerUnion (kmer ω)) : ℝ) ∂P = ∑ i ∈ range r, (n : ℝ) * (1 - p) ^ i := by
-  classical
+    Integrable (fun ω => (#(kmerUnion (kmer ω)) : ℝ)) P ∧
+      ∫ ω, (#(kmerUnion (kmer ω)) : ℝ) ∂P = ∑ i ∈ range r, (n : ℝ) * (1 - p) ^ i := by
   -- `New i a`: the `a`-th `k`-mer of experiment `i` is absent from every earlier experiment.
   set New : Fin r → Fin n → Set Ω :=
     fun i a => {ω | ∀ j < i, kmer ω i a ∉ kmerSet (kmer ω) j} with hNew
@@ -136,7 +137,9 @@ theorem integral_card_kmerUnion {p : ℝ} (kmer : Ω → Fin r → Fin n → K)
     simp only [hNew, Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply]
   have hint (i : Fin r) (a : Fin n) : Integrable ((New i a).indicator (1 : Ω → ℝ)) P :=
     (integrable_const (1 : ℝ)).indicator (hNmeas i a)
-  rw [hU, integral_finsetSum _ fun i _ => integrable_finsetSum _ fun a _ => hint i a]
+  rw [hU]
+  refine ⟨integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun a _ => hint i a, ?_⟩
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun a _ => hint i a]
   calc ∑ i, ∫ ω, ∑ a, (New i a).indicator 1 ω ∂P
       = ∑ i : Fin r, ∑ _a : Fin n, (1 - p) ^ (i : ℕ) := by
         refine sum_congr rfl fun i _ => ?_
@@ -254,7 +257,8 @@ for each `i` and `a` these events over `j < i` are mutually independent. Then:
   `expApprox m N κ = (1 - exp (-κ N / m)) ^ κ` of the false-positive rate, as a function of a real
   number `κ > 0` of hash functions, is minimal at `κ = (m / N) log 2`, where it equals
   `(1 / 2) ^ κ` (as `expApprox_optimal` and `expApprox_at_optimum` state).
-* *Lemma 1.* `E|U| = ∑_{i=1}^r n (1 - p) ^ (i - 1) = n (1 - (1 - p) ^ r) / p`.
+* *Lemma 1.* `|U|` is integrable, and
+  `E|U| = ∑_{i=1}^r n (1 - p) ^ (i - 1) = n (1 - (1 - p) ^ r) / p`.
 * *Theorem 1.* For `m > 0` bits, `n > 0` and `r > 0`, let `N = E|U|` and
   `h* = m log 2 / (n (1 - (1 - p) ^ r) / p)`. Then `h* = p log 2 / ((1 - (1 - p) ^ r) (n / m))`
   and `h* = (m / N) log 2`; over real `κ > 0`, `h*` is the unique minimiser of the exponential
@@ -276,7 +280,8 @@ theorem union_filter_size_and_optimal_hash_count {p : ℝ} (hp : 0 < p) (hp1 : p
       (∀ κ : ℝ, 0 < κ →
         BloomFilter.expApprox m N (m / N * Real.log 2) ≤ BloomFilter.expApprox m N κ) ∧
       BloomFilter.expApprox m N (m / N * Real.log 2) = (1 / 2) ^ ((m : ℝ) / N * Real.log 2)) ∧
-    (∫ ω, (#(kmerUnion (kmer ω)) : ℝ) ∂P = ∑ i ∈ Icc 1 r, (n : ℝ) * (1 - p) ^ (i - 1) ∧
+    (Integrable (fun ω => (#(kmerUnion (kmer ω)) : ℝ)) P ∧
+      ∫ ω, (#(kmerUnion (kmer ω)) : ℝ) ∂P = ∑ i ∈ Icc 1 r, (n : ℝ) * (1 - p) ^ (i - 1) ∧
       ∑ i ∈ Icc 1 r, (n : ℝ) * (1 - p) ^ (i - 1) = n * (1 - (1 - p) ^ r) / p) ∧
     (∀ (m : ℕ) (N hstar : ℝ), 0 < m → 0 < n → 0 < r →
       N = ∫ ω, (#(kmerUnion (kmer ω)) : ℝ) ∂P →
@@ -290,11 +295,11 @@ theorem union_filter_size_and_optimal_hash_count {p : ℝ} (hp : 0 < p) (hp1 : p
           κ = hstar) ∧
       (1 - Real.exp (-hstar * N / m)) ^ hstar = (1 / 2) ^ hstar ∧
       (1 ≤ hstar → (1 / 2 : ℝ) ^ hstar ≤ 1 / 2)) := by
-  have hE := integral_card_kmerUnion kmer hinj hmeas hprob hindep
+  obtain ⟨hI, hE⟩ := integral_card_kmerUnion kmer hinj hmeas hprob hindep
   have hsum := sum_Icc_one_eq_sum_range n r (1 - p)
   have hclosed := sum_range_mul_pow_one_sub n r hp.ne'
   refine ⟨fun m N hm hN => ⟨fun κ hκ => BloomFilter.expApprox_optimal hm hN hκ,
-      BloomFilter.expApprox_at_optimum hm hN⟩, ⟨by rw [hE, hsum], by rw [hsum, hclosed]⟩,
+      BloomFilter.expApprox_at_optimum hm hN⟩, ⟨hI, by rw [hE, hsum], by rw [hsum, hclosed]⟩,
     fun m N hstar hm hn hr hNdef hdef => ?_⟩
   have hNval : N = n * (1 - (1 - p) ^ r) / p := by rw [hNdef, hE, hclosed]
   have hq : 0 < 1 - (1 - p) ^ r := sub_pos.2 (pow_lt_one₀ (by linarith) (by linarith) hr.ne')
