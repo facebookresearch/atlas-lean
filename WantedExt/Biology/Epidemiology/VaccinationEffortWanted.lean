@@ -28,15 +28,23 @@ open Domains.Biology.Epidemiology.VaccinationEffort MeasureTheory Set
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Theorem 1. More cumulative first vaccinations in each group at every nonnegative time
-cannot increase the weighted terminal burden. No common aggregate supply bound is needed. -/
+/-- Theorem 1. Let `P` and `Q` be admissible for the same valid model. If
+`∫₀ᵗ P.rate g ≤ ∫₀ᵗ Q.rate g` for every group `g` and time `t ≥ 0`, then the terminal
+burdens satisfy `burden w Q ≤ burden w P` for nonnegative group weights and severity multipliers
+in `[0,1]`. No common aggregate capacity or supply bound is needed. -/
 theorem_wanted burden_le_of_dominates (m : Model ι) (hm : m.Valid) (w : Weights ι)
     (P Q : Program ι) (hP : Admissible m P) (hQ : Admissible m Q) (h : Dominates Q P) :
     burden w Q ≤ burden w P
 
-/-- Theorem 2. Given an attained minimum and a bounded maximal effort, some minimizer uses
-all cumulative effort up to the population cap. With a.e. continuous effort, a minimizer can
-use the stated rate at *every* time, switching to zero at equality with the cap. -/
+/-- Theorem 2. In a valid model of total size one, suppose a feasible
+minimizer of `burden w` exists under capacity `A` and supply `B`. Assume `Effort A B χ`: on
+`[0,∞)`, `A,B ≥ 0`, `B` is nondecreasing and differentiable, `χ` is bounded and locally
+integrable, and, writing `X(t) = ∫₀ᵗ χ`, its rate equals `A(t)` if `X(t) < B(t)` and
+`min(A(t), B′(t))` otherwise. The derivative is within the half-line.
+
+There is a minimizer `Q` with `∑ g, ∫₀ᵗ Q.rate g = min(X(t), 1)` for every `t ≥ 0`.
+If `χ` is continuous within the half-line at almost every point there, there is a minimizer
+whose total rate at **every** `t ≥ 0` is `χ(t)` for `X(t) < 1` and zero for `X(t) ≥ 1`. -/
 theorem_wanted exists_optimal_fullEffort (m : Model ι) (hm : m.Valid) (w : Weights ι)
     (A B χ : ℝ → ℝ) (hχ : Effort A B χ) (hmin : ∃ P, Optimal m A B (burden w) P) :
     (∃ Q, Optimal m A B (burden w) Q ∧
@@ -45,11 +53,16 @@ theorem_wanted exists_optimal_fullEffort (m : Model ι) (hm : m.Valid) (w : Weig
       ∃ Q, Optimal m A B (burden w) Q ∧ ∀ t ≥ 0,
         ∑ g, Q.rate g t = if cumulative χ t < 1 then χ t else 0)
 
-/-- Theorem 3, using the terminal dose vector of an attained *costed* optimum. Equation (7)
-with that total in place of one describes both a finite stop and a target approached only
-asymptotically. At a finite first hitting time it stays at the terminal total thereafter.
-Appendix A allows infinite stopping time. In the pointwise-rate clause, the value at a finite
-switch is assigned to the stopped branch; changing one time does not affect any integral. -/
+/-- Theorem 3. In a valid model with `Effort A B χ`, suppose `P`
+minimizes `J(V) = burden w V + F(V.finalDoses)` over feasible programs for an arbitrary
+function `F` of the terminal group-dose vector. Write `T = ∑ g, P.finalDoses g` and
+`X(t) = ∫₀ᵗ χ`. There exists a minimizer `Q` of the same objective with
+`Q.finalDoses = P.finalDoses` and `∑ g, ∫₀ᵗ Q.rate g = min(X(t), T)` at every `t ≥ 0`.
+
+If `χ` is continuous within `[0,∞)` almost everywhere there, a minimizer with that same
+terminal vector has total rate `χ(t)` when `X(t) < T` and zero when `X(t) ≥ T`, for every
+`t ≥ 0`. This convention assigns zero at a finite switch without changing any integral; the
+cumulative formula also covers a target approached only as `t → ∞` (Appendix A.6). -/
 theorem_wanted exists_optimal_stoppedEffort (m : Model ι) (hm : m.Valid) (w : Weights ι)
     (F : (ι → ℝ) → ℝ) (A B χ : ℝ → ℝ) (hχ : Effort A B χ) (P : Program ι)
     (hP : Optimal m A B (fun V => burden w V + F V.finalDoses) P) :

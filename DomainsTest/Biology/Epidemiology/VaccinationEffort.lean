@@ -148,6 +148,91 @@ example {A B χ : ℝ → ℝ} (h : Effort A B χ) {t : ℝ} (ht : 0 ≤ t) :
   apply h.capped_eq_after (τ := 0) le_rfl ht
   simp [cumulative]
 
+/-- Unit delivery capacity with a stock of `b` doses: the switch is already off at `t = b`. -/
+private def stockRate (b t : ℝ) : ℝ := if t < b then 1 else 0
+
+private theorem stockRate_anti (b : ℝ) : Antitone (stockRate b) := by
+  intro s t hst
+  by_cases h : t < b
+  · simp [stockRate, h, hst.trans_lt h]
+  · simp only [stockRate, ite_eq_right h]
+    split <;> norm_num
+
+private theorem stockRate_before {b t : ℝ} (ht : 0 ≤ t) (htb : t ≤ b) :
+    cumulative (stockRate b) t = t := by
+  unfold cumulative
+  rw [intervalIntegral.integral_congr_Ioo_of_le (f := stockRate b) (g := fun _ => (1 : ℝ)) ht
+    (fun _ hs => ite_eq_left (hs.2.trans_le htb))]
+  simp
+
+private theorem stockRate_doses {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
+    cumulative (stockRate b) t = min t b := by
+  rcases le_total t b with h | h
+  · rw [min_eq_left h]; exact stockRate_before ht h
+  · rw [min_eq_right h]
+    have h₁ := stockRate_before (b := b) hb le_rfl
+    have h₂ : (∫ s in b..t, stockRate b s) = 0 := by
+      rw [intervalIntegral.integral_congr_Ioo_of_le (f := stockRate b) (g := fun _ => (0 : ℝ)) h
+        (fun _ hs => ite_eq_right (not_lt.mpr hs.1.le)), intervalIntegral.integral_zero]
+    unfold cumulative at h₁ ⊢
+    rw [← intervalIntegral.integral_add_adjacent_intervals (b := b)
+      (stockRate_anti b).intervalIntegrable (stockRate_anti b).intervalIntegrable, h₁, h₂, add_zero]
+
+private theorem flatStock_effort (b : ℝ) (hb : 0 ≤ b) :
+    Effort (fun _ => 1) (fun _ => b) (stockRate b) := by
+  refine ⟨fun _ _ => zero_le_one, fun _ _ => hb, monotoneOn_const, differentiableOn_const b,
+    fun _ _ => (stockRate_anti b).intervalIntegrable, ⟨1, ?_⟩, ?_⟩
+  · intro t _; unfold stockRate; split <;> norm_num
+  · intro t ht
+    have hd : derivWithin (fun _ : ℝ => b) (Ici 0) t = 0 := by simp
+    rw [stockRate_doses hb ht, hd]
+    by_cases h : t < b
+    · simp [stockRate, h, min_eq_left h.le]
+    · simp [stockRate, h, min_eq_right (le_of_not_gt h)]
+
+/-- A non-vacuity witness: with unit capacity and half a unit of supply, delivery follows
+capacity before contact, uses zero at and after contact, and never exceeds capacity. -/
+theorem exists_effort_binding_stock : ∃ χ : ℝ → ℝ, Effort (fun _ => 1) (fun _ => 1 / 2) χ ∧
+    (∀ t ≥ 0, cumulative χ t = min t (1 / 2)) ∧ (∀ t ≥ 0, χ t ≤ 1) ∧
+    χ 0 = 1 ∧ χ (1 / 2) = 0 ∧ χ 1 = 0 := by
+  have he := flatStock_effort (1 / 2) (by norm_num)
+  refine ⟨_, he, fun t ht => stockRate_doses (by norm_num) ht, fun t ht => he.le_capacity ht,
+    ?_, ?_, ?_⟩ <;> norm_num [stockRate]
+
+/-- The envelope follows the available half-stock before the population cap of one matters. -/
+example {m : Model Unit} (hm : m.Valid) {P : Program Unit}
+    (hp : Feasible m (fun _ => 1) (fun _ => 1 / 2) P) {t : ℝ} (ht : 0 ≤ t) :
+    cumulative (P.rate ()) t ≤ min t (1 / 2) := by
+  have h := hp.total_le_fullEffort hm (flatStock_effort (1 / 2) (by norm_num)) ht
+  rw [stockRate_doses (by norm_num : (0 : ℝ) ≤ 1 / 2) ht] at h
+  simpa using h.trans (min_le_left _ _)
+
+/-- At zero cumulative standard effort the initial derivative is size times per-capita rate. -/
+example (n u : ℝ) : HasDerivAt (fun t => standardDoses n (u * t)) (n * u) 0 := by
+  simpa [standardDoses] using
+    hasDerivAt_standardDoses n ((hasDerivAt_id (0 : ℝ)).const_mul u)
+
+/-- An increase in vaccinated removals is compatible with weakly lower terminal burden. -/
+example (a b d : ℝ) (hd : 0 ≤ d) (w : Weights Unit) :
+    burden w (endpoint a (b + d)) ≤ burden w (endpoint (a + d) b) := by
+  apply burden_le_of_terminal_comparison
+  · intro _; change a ≤ a + d; linarith
+  · intro _; change a + (b + d) ≤ a + d + b; linarith
+
+/-- With zero group weights and the cost `|finalDoses ()|`, zero final doses achieve the
+minimum. Transfer it to a second feasible program without assuming either program is optimal. -/
+example {m : Model Unit} {A B : ℝ → ℝ} {P Q : Program Unit}
+    (hp : Feasible m A B P) (hq : Feasible m A B Q) (hzero : P.finalDoses () = 0)
+    (hsame : Q.finalDoses = P.finalDoses) :
+    let w : Weights Unit :=
+      ⟨fun _ => 0, fun _ => 1, fun _ => le_rfl, fun _ => ⟨zero_le_one, le_rfl⟩⟩
+    Optimal m A B (fun V => burden w V + |V.finalDoses ()|) Q := by
+  dsimp only
+  refine optimal_of_same_finalDoses _ (fun d => |d ()|) ?_ hq hsame ?_
+  · refine ⟨hp, isMinOn_iff.mpr fun V _ => ?_⟩
+    simp [burden, hzero]
+  · simp [burden]
+
 end
 
 end DomainsTest.Biology.Epidemiology.VaccinationEffort
