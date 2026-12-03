@@ -6,7 +6,7 @@ In diffusion methods for demographic inference, a history made of epochs with co
 
 - [Expected joint allele-frequency spectrum and its Poisson likelihood](../expected-joint-allele-frequency-spectrum-and-poisson-likelihood.md)
 - [Multi-population diffusion for the joint allele-frequency density](../multipopulation-diffusion-with-migration-and-admixture.md)
-- [Piecewise-constant population-size history](../../../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/piecewise-history.md)
+- [Piecewise-constant population-size history](../../../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/piecewise-history.md)
 
 ## Expansion
 

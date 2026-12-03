@@ -655,10 +655,10 @@ theorem laxTensorPowerPairing_assoc (G : C ⥤ D) [G.LaxMonoidal]
           (TensorPower.tensorPowAddIso X q r).hom))).mp
     simp only [Category.assoc]
     have hAssoc := TensorPower.tensorPowAddIso_hom_assoc X p q r
-    simp only [eqToIso.hom, id_tensorHom, tensorHom_id] at ⊢
+    simp only [id_tensorHom] at ⊢
     slice_lhs 3 5 =>
       rw [hAssoc]
-    simp [id_tensorHom, tensorHom_id]
+    simp
   unfold laxTensorPowerPairing
   simp only [tensorHom_id, comp_whiskerRight, id_tensorHom,
     MonoidalCategory.whiskerLeft_comp, Category.assoc,
