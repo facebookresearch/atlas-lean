@@ -29,7 +29,8 @@ exact sequence of continuous cohomology.
 The points of an elliptic curve over an algebraic closure of a field `K`, as a representation of
 the absolute Galois group of `K`, form such a representation for `𝓜 = {m | m ≠ 0}`. The class
 records the facts about them that the Kummer sequence uses, as in Milne, *Arithmetic Duality
-Theorems*, 2nd ed., the proof of Proposition I.6.4, p. 75.
+Theorems*, 2nd ed., Lemma I.6.1, p. 73, which proves the Kummer sequence of `A(K_S)` exact for `m`
+a unit in `R_{K,S}`, the case of a proper subset `𝓜`, and the proof of Proposition I.6.4, p. 75.
 
 ## Implementation notes
 
