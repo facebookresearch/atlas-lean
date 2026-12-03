@@ -8,7 +8,9 @@ Let $G$ be a cost-minimization game and $\Phi : \prod_i S_i \to \mathbb{R}$. For
 
 An exact potential is a $w$-potential with all $w_i = 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Exact potential](../is-exact-potential.md)
 - [Improving move](../improving-move.md)
