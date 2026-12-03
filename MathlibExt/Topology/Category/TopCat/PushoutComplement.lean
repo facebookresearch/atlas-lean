@@ -51,11 +51,11 @@ private theorem preimage_compl_range_self :
   · intro h
     exact h.elim
 
-/-- Let `t : X₁ ⟶ X₂`, `l : X₁ ⟶ X₃`, `r : X₂ ⟶ X₄`, and `b : X₃ ⟶ X₄` form a pushout in
+/-- Let `t : X₁ ⟶ X₂`, `l : X₁ ⟶ X₃`, `r : X₂ ⟶ X₄`, and `b : X₃ ⟶ X₄` form a commuting square in
 `TopCat.{u}`. Then
 `b ⁻¹' ((Set.range r.hom)ᶜ) ⊆ (Set.range l.hom)ᶜ`:
 a point of `X₃` mapping outside the image of `r` lies outside the image of `l`. -/
-theorem preimage_compl_range_subset_of_isPushout (sq : IsPushout t l r b) :
+theorem preimage_compl_range_subset_of_commSq (sq : CommSq t l r b) :
     b ⁻¹' ((Set.range r.hom)ᶜ) ⊆ (Set.range l.hom)ᶜ := by
   intro x hx hmem
   obtain ⟨s, hs⟩ := hmem
@@ -76,7 +76,7 @@ Thus the points of the new leg outside the attaching image are exactly those who
 avoid the old leg. -/
 theorem preimage_compl_range_of_isPushout (sq : IsPushout t l r b) :
     b ⁻¹' ((Set.range r.hom)ᶜ) = (Set.range l.hom)ᶜ := by
-  apply Set.Subset.antisymm (preimage_compl_range_subset_of_isPushout sq)
+  apply Set.Subset.antisymm (preimage_compl_range_subset_of_commSq sq.toCommSq)
   intro x hx
   rw [Set.mem_compl_iff] at hx
   rw [Set.mem_preimage, Set.mem_compl_iff]
@@ -94,6 +94,6 @@ theorem isHomeomorph_restrictPreimage_compl_range_of_isPushout
   exact isHomeomorph_restrictPreimage_inr_of_isPushout sq
     (isOpen_compl_range hr_closed)
     preimage_compl_range_self
-    (preimage_compl_range_subset_of_isPushout sq)
+    (preimage_compl_range_subset_of_commSq sq.toCommSq)
 
 end TopCat
