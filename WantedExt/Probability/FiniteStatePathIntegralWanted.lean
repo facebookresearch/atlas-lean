@@ -36,7 +36,7 @@ open scoped NNReal ENNReal
 
 namespace ProbabilityTheory.FiniteStatePath
 
-/-- **Transport–forward system.** Let $X$ on a probability space with law $\mu$ satisfy
+/-- **Transport–forward system.** Let $X$ on the probability space $(\Omega,\mu)$ satisfy
 `IsRegularMarkovJumpProcess μ X Q` on a nonempty finite state space. Its paths are almost surely
 càdlàg, and its transitions obey the Markov and first-jump laws for the bounded continuous
 conservative rate matrix $Q$. For signed velocities $v(i)$, let $F_k(t,x)$ be the joint
