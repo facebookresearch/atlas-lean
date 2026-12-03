@@ -8,3 +8,4 @@
 - [Volterra-type Lyapunov inequalities for Caputo derivatives](volterra-lyapunov-inequalities-for-caputo-derivatives.md)
 - [Mittag-Leffler invariant region for Caputo population models](mittag-leffler-invariant-region-for-caputo-population-models.md)
 - [Fractal-fractional Atangana–Baleanu Cauchy problem](fractal-fractional-atangana-baleanu-cauchy-problem.md)
+- [Extinction of infection below threshold in a fractional SEIPAHRF model with super-spreaders](global-stability-of-the-dfe-of-a-fractional-seipahrf-model.md)

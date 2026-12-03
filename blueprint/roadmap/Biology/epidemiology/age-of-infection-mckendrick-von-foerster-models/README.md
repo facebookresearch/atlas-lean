@@ -13,3 +13,4 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Class-age-structured epidemic models](class-age-structured-epidemic-models/README.md)
 - [Logistic delay epidemic model](logistic-delay-epidemic-model/README.md)
 - [Time-since-infection distributed recovery models](time-since-infection-distributed-recovery-models/README.md)
+- [Threshold-delay epidemic models](threshold-delay-epidemic-models/README.md)

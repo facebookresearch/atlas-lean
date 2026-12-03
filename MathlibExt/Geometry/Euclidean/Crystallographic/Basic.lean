@@ -42,7 +42,7 @@ a subgroup of finite index, so that its point group is finite, and conversely.
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer, Chapter 7, §7.4 (crystallographic groups).
+  3rd ed., Springer, 2019, Chapter 7, §7.5 (crystallographic groups).
 * Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
   publicly available.
 -/

@@ -4,3 +4,4 @@ Isoform identification and quantification from RNA-seq can be posed on a splicin
 
 - [Transcript expression cover as a convex min-cost flow](transcript-expression-cover-as-a-convex-min-cost-flow.md)
 - [Splicing-graph transcript assembly](splicing-graph-transcript-assembly/README.md)
+- [Minimum flow decomposition in graphs with cycles](minimum-flow-decomposition-in-graphs-with-cycles/README.md)

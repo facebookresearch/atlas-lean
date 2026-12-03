@@ -13,3 +13,5 @@ Ordinary differential equation models of a virus spreading among target cells in
 - [Within-host effector T-cell model](within-host-effector-t-cell-model/README.md)
 - [Within-host viral dynamics with receptor depletion and CTL response](within-host-viral-dynamics-with-receptor-depletion-and-ctl-response/README.md)
 - [Multiscale within- and between-host transmission models](multiscale-within-and-between-host-transmission-models/README.md)
+- [Global stability of HIV dynamics with latently infected cells](global-stability-of-hiv-dynamics-with-latently-infected-cells.md)
+- [Within-host HIV model with homeostatic proliferation](within-host-hiv-model-with-homeostatic-proliferation/README.md)
