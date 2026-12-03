@@ -10,7 +10,6 @@ module
 
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 import Mathlib.Data.List.GetD
-import Mathlib.Data.List.InsertIdx
 
 /-!
 # Species tree estimation under taxon deletion
@@ -23,11 +22,12 @@ may depend on the gene tree (`Deletion`), and the observed gene tree is the true
 restricted to `Y` (`restrictClusters`). Gene trees are recorded by their clusters, as in the
 multispecies coalescent module, so the data are rooted gene tree topologies.
 
-A species tree estimator maps the observed gene trees of `m` genes to an unrooted topology
-(`unrootedTopology`, the sides of the splits of a tree); it is statistically consistent
-(`IsConsistent`) if, for every model species tree (`Admissible`: each taxon labels exactly one
-leaf and every internal branch has positive length), the probability that it returns the
-unrooted topology of the species tree tends to one as the number of genes grows.
+A species tree estimator maps the observed gene trees of `m` genes to a family of sets of taxa,
+which is compared with the unrooted topology of the species tree (`unrootedTopology`, the sides
+of the splits of a tree); it is statistically consistent (`IsConsistent`) if, for every model
+species tree (`Admissible`: each taxon labels exactly one leaf and every internal branch has
+positive length), the probability that it returns the unrooted topology of the species tree
+tends to one as the number of genes grows.
 
 ## Main definitions
 
@@ -37,8 +37,9 @@ unrooted topology of the species tree tends to one as the number of genes grows.
   taxa (`restrictTree` prunes the other leaves and suppresses the nodes left with one child,
   adding their branch lengths).
 * `Deletion`: a taxon-deletion mechanism, which may depend on the gene tree.
-* `obsProb`, `fullDataProb`, `estimateProb`: the law of one observed gene tree, the probability
-  that a gene has every taxon, and the probability that an estimator returns a given topology.
+* `obsProb`, `fullDataProb`, `estimateProb`: the weights of the observed gene tree of one gene,
+  of complete data, and of the event that an estimator returns a given family of sets of taxa;
+  on a model species tree they are probabilities.
 * `IsConsistent`: statistical consistency of a species tree estimator.
 
 ## Main results
@@ -50,17 +51,19 @@ unrooted topology of the species tree tends to one as the number of genes grows.
   statistically consistent (Nute et al. 2018, Theorem 3).
 
 The proof takes the deletion mechanism that keeps every taxon of a gene when its gene tree is
-unchanged by swapping the taxa `0` and `1`, and deletes every taxon otherwise. Two model species
-trees exchanged by that swap give the same law of the observed gene tree; one of them has the
-cherry `{0, 2}` and the other does not, so their unrooted topologies differ. Complete data has
-positive probability because, with positive probability, no lineages coalesce below the root and
-the lineages of `0` and `1` coalesce first.
+unchanged by swapping the taxa `0` and `1`, and deletes every taxon otherwise. A species tree and
+its image under that swap give the same weights of the observed gene tree. The proof takes a model
+species tree with the cherry `{0, 2}`: the split of `{0, 2}` from the other taxa is in its
+unrooted topology and not in that of its image, so the two unrooted topologies differ. On a model
+species tree complete data has positive probability because, with positive probability, no
+lineages coalesce below the root and the lineages of `0` and `1` coalesce first.
 
 ## References
 
 * M. Nute, J. Chou, E. K. Molloy and T. Warnow, "The performance of coalescent-based species tree
   estimation methods under models of missing data", BMC Genomics 19 (Suppl. 5) (2018) 286,
-  Section "Theoretical framework" (models of taxon deletion, Lemma 2 and Theorem 3).
+  Results, "New theoretical results": "Taxon-Deletion Models" (the presence indicators `Y_ij`,
+  Lemma 2, the models `M_iid` and `M_fsc`) and "Results under an adversary model" (Theorem 3).
 -/
 
 @[expose] public section
@@ -140,35 +143,44 @@ structure Deletion (n : ℕ) where
   /-- For each gene tree, the probabilities of the sets of present taxa sum to one. -/
   sum_eq_one : ∀ G, ∑ Y, prob G Y = 1
 
-/-- The law of the **observed gene tree** of one gene: the gene tree `G` (by its clusters) has the
-law of the multispecies coalescent on `T`, the set `Y` of present taxa has the law `D.prob G`, and
-the observed gene tree is `G` restricted to `Y`. `obsProb T D g` is the probability that the
-observed gene tree is `g`. -/
+/-- The weights of the **observed gene tree** of one gene: the gene tree `G` (by its clusters) has
+the weights `geneTreeProb T` of the multispecies coalescent on `T`, given `G` the set `Y` of
+present taxa has the law `D.prob G`, and the observed gene tree is `G` restricted to `Y`;
+`obsProb T D g` is the weight of the observed gene tree `g`. The weights sum to one
+(`sum_obsProb`). On a model species tree (`Admissible`) they are nonnegative (`obsProb_nonneg`),
+so they form the law of the observed gene tree; with a negative branch length they are only
+signed weights, as `geneTreeProb` is. -/
 def obsProb (T : SpeciesTree n) (D : Deletion n) (g : Finset (Finset (Fin n))) : ℝ :=
   ∑ G, geneTreeProb T (· = G) * ∑ Y, D.prob G Y * if restrictClusters Y G = g then 1 else 0
 
-/-- The probability that every taxon is present in the data for a gene, when its gene tree has
-the law of the multispecies coalescent on `T` and the present taxa the law given by `D`. -/
+/-- The weight of the event that every taxon is present in the data for a gene, when its gene tree
+has the weights `geneTreeProb T` of the multispecies coalescent on `T` and, given its gene tree,
+the present taxa have the law given by `D`. On a model species tree (`Admissible`) it is a
+probability: it lies in `[0, 1]` (`fullDataProb_nonneg`, `fullDataProb_le_one`); with a negative
+branch length it is only a signed weight, as `geneTreeProb` is. -/
 def fullDataProb (T : SpeciesTree n) (D : Deletion n) : ℝ :=
   ∑ G, geneTreeProb T (· = G) * D.prob G univ
 
-/-- The probability that the species tree estimator `φ` returns `τ` from the observed gene trees
-of `m` genes, which are independent with law `obsProb T D`. -/
+/-- The weight of the event that the species tree estimator `φ` returns `τ` from the observed gene
+trees of `m` independent genes: the sum of the product weights `∏ i, obsProb T D (d i)` over the
+data `d` of the `m` genes such that `φ m d = τ`. On a model species tree (`Admissible`) it is the
+probability of that event: it lies in `[0, 1]` (`estimateProb_nonneg`, `estimateProb_le_one`);
+with a negative branch length it is only a signed weight, as `geneTreeProb` is. -/
 def estimateProb (T : SpeciesTree n) (D : Deletion n)
     (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) (m : ℕ)
     (τ : Finset (Finset (Fin n))) : ℝ :=
   ∑ d : Fin m → Finset (Finset (Fin n)), (∏ i, obsProb T D (d i)) * if φ m d = τ then 1 else 0
 
-/-- A species tree estimator `φ`, which maps the observed gene trees of `m` genes to an unrooted
-topology, is **statistically consistent** under the deletion mechanism `D` if, for every model
-species tree `T` (`Admissible`), the probability that it returns the unrooted topology of `T`
-from `m` independent genes tends to one as `m → ∞`. -/
+/-- A species tree estimator `φ`, which maps the observed gene trees of `m` genes to a family of
+sets of taxa, is **statistically consistent** under the deletion mechanism `D` if, for every
+model species tree `T` (`Admissible`), the probability that it returns the unrooted topology of
+`T` (`unrootedTopology T.clusters`) from `m` independent genes tends to one as `m → ∞`. -/
 def IsConsistent (D : Deletion n)
     (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) : Prop :=
   ∀ T : SpeciesTree n, Admissible T →
     Tendsto (fun m => estimateProb T D φ m (unrootedTopology T.clusters)) atTop (𝓝 1)
 
-/-! ### Gene-tree probabilities as a law on gene trees -/
+/-! ### Finite additivity of gene-tree weights -/
 
 -- Probabilities of equivalent events agree.
 theorem geneTreeProb_congr (T : SpeciesTree n) {E F : Finset (Finset (Fin n)) → Prop}
@@ -178,7 +190,7 @@ theorem geneTreeProb_congr (T : SpeciesTree n) {E F : Finset (Finset (Fin n)) �
   subst hEF
   congr
 
--- The impossible event has probability zero.
+-- The impossible event has weight zero.
 theorem geneTreeProb_false (T : SpeciesTree n) : geneTreeProb T (fun _ => False) = 0 := by
   have h := geneTreeProb_or T (fun _ => False) (fun _ => True) fun _ h _ => h
   have h1 := geneTreeProb_eq_one T (fun _ => False ∨ True) fun _ => Or.inr trivial
@@ -196,11 +208,11 @@ theorem sum_geneTreeProb_eq (T : SpeciesTree n) (s : Finset (Finset (Finset (Fin
     rw [sum_insert ha, ih, ← geneTreeProb_or T (· = a) (· ∈ s) fun G hG hs => ha (hG ▸ hs)]
     exact geneTreeProb_congr T fun G => by simp
 
--- The probabilities of the single gene trees sum to one.
+-- The weights of the single gene trees sum to one.
 theorem sum_geneTreeProb_eq_one (T : SpeciesTree n) : ∑ G, geneTreeProb T (· = G) = 1 := by
   rw [sum_geneTreeProb_eq, geneTreeProb_eq_one T _ fun G => mem_univ G]
 
--- The probability of an event as a sum over single gene trees.
+-- The weight of an event as a sum over single gene trees.
 theorem sum_geneTreeProb_mul_ite (T : SpeciesTree n) (E : Finset (Finset (Fin n)) → Prop)
     [DecidablePred E] :
     ∑ G, geneTreeProb T (· = G) * (if E G then 1 else 0) = geneTreeProb T E := by
@@ -225,9 +237,10 @@ theorem geneTreeProb_nonneg_of_admissible {T : SpeciesTree n} (hT : Admissible T
     rw [geneTreeProb_node_length l r t 0]
     exact geneTreeProb_nonneg (T := .node l r 0) ⟨h2.1.nonnegLengths, h2.2.nonnegLengths, le_rfl⟩ E
 
-/-! ### The law of the observed data -/
+/-! ### The observed data -/
 
--- The observed gene tree has a probability law.
+-- On a model species tree the weights of the observed gene tree are nonnegative; for every
+-- species tree they sum to one.
 theorem obsProb_nonneg {T : SpeciesTree n} (hT : Admissible T) (D : Deletion n)
     (g : Finset (Finset (Fin n))) : 0 ≤ obsProb T D g :=
   sum_nonneg fun G _ => mul_nonneg (geneTreeProb_nonneg_of_admissible hT _)
@@ -244,12 +257,39 @@ theorem sum_obsProb (T : SpeciesTree n) (D : Deletion n) : ∑ g, obsProb T D g 
     _ = ∑ G, geneTreeProb T (· = G) := by simp [D.sum_eq_one]
     _ = 1 := sum_geneTreeProb_eq_one T
 
--- The data of `m` genes have total probability one.
+-- The data of `m` genes have total weight one.
 theorem sum_prod_obsProb (T : SpeciesTree n) (D : Deletion n) (m : ℕ) :
     ∑ d : Fin m → Finset (Finset (Fin n)), ∏ i, obsProb T D (d i) = 1 := by
   rw [← Fintype.sum_pow, sum_obsProb, one_pow]
 
--- An estimator returns one of two different topologies with probability at most one.
+-- On a model species tree, complete data has a probability in `[0, 1]`.
+theorem fullDataProb_nonneg {T : SpeciesTree n} (hT : Admissible T) (D : Deletion n) :
+    0 ≤ fullDataProb T D :=
+  sum_nonneg fun G _ => mul_nonneg (geneTreeProb_nonneg_of_admissible hT _) (D.nonneg G univ)
+
+theorem fullDataProb_le_one {T : SpeciesTree n} (hT : Admissible T) (D : Deletion n) :
+    fullDataProb T D ≤ 1 := by
+  refine le_of_le_of_eq (sum_le_sum fun G _ => ?_) (sum_geneTreeProb_eq_one T)
+  refine mul_le_of_le_one_right (geneTreeProb_nonneg_of_admissible hT _) ?_
+  rw [← D.sum_eq_one G]
+  exact single_le_sum (fun Y _ => D.nonneg G Y) (mem_univ univ)
+
+-- On a model species tree, an estimator returns a given family with a probability in `[0, 1]`.
+theorem estimateProb_nonneg {T : SpeciesTree n} (hT : Admissible T) (D : Deletion n)
+    (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) (m : ℕ)
+    (τ : Finset (Finset (Fin n))) : 0 ≤ estimateProb T D φ m τ :=
+  sum_nonneg fun d _ => mul_nonneg (prod_nonneg fun i _ => obsProb_nonneg hT D _)
+    (by split_ifs <;> norm_num)
+
+theorem estimateProb_le_one {T : SpeciesTree n} (hT : Admissible T) (D : Deletion n)
+    (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) (m : ℕ)
+    (τ : Finset (Finset (Fin n))) : estimateProb T D φ m τ ≤ 1 := by
+  refine le_of_le_of_eq (sum_le_sum fun d _ => ?_) (sum_prod_obsProb T D m)
+  refine mul_le_of_le_one_right (prod_nonneg fun i _ => obsProb_nonneg hT D _) ?_
+  split_ifs <;> norm_num
+
+-- On a model species tree, an estimator returns one of two different families of sets of taxa
+-- with probability at most one.
 theorem estimateProb_add_le_one {T : SpeciesTree n} (hT : Admissible T) (D : Deletion n)
     (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) (m : ℕ)
     {τ₁ τ₂ : Finset (Finset (Fin n))} (h : τ₁ ≠ τ₂) :
@@ -264,8 +304,8 @@ theorem estimateProb_add_le_one {T : SpeciesTree n} (hT : Admissible T) (D : Del
     · simp [h2, Ne.symm h]
     · simp [h1, h2]
 
--- The law of an estimator depends on the species tree only through the law of the observed gene
--- tree.
+-- The weights of an estimator's outputs depend on the species tree only through the weights of
+-- the observed gene tree.
 theorem estimateProb_congr {T₁ T₂ : SpeciesTree n} {D : Deletion n}
     (h : obsProb T₁ D = obsProb T₂ D)
     (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) (m : ℕ)
@@ -452,8 +492,11 @@ private theorem tavareProb_self_pos {m : ℕ} (hm : 1 ≤ m) (t : ℝ) : 0 < tav
   simp only [mul_one, Nat.cast_one]
   exact div_pos (mul_pos (mul_pos (mul_pos h5 h1) h2) h4) (mul_pos h4 h3)
 
-/-- The probability that no two lineages coalesce in any branch population of a species tree,
-including the population above its root. -/
+/-- The product, over the nodes of a species tree, of Tavaré's probability `tavareProb m m t`
+that none of the `m` lineages entering the branch of length `t` above the node (one per leaf
+below it) coalesce along that branch. For nonnegative branch lengths it is the probability that
+no two lineages coalesce in any branch population of the tree, the one above its root
+included. -/
 private def noCoalProb : SpeciesTree n → ℝ
   | .leaf _ => 1
   | .node l r t => noCoalProb l * noCoalProb r *
@@ -802,7 +845,7 @@ private theorem restrictClusters_empty (G : Finset (Finset (Fin n))) :
   rintro hs ⟨t, -, rfl⟩
   exact hs rfl
 
--- Swapping two taxa of a species tree leaves the law of the observed gene tree unchanged.
+-- Swapping two taxa of a species tree leaves the weights of the observed gene tree unchanged.
 private theorem obsProb_relabel_swap (a b : Fin n) (T : SpeciesTree n) :
     obsProb (relabel (Equiv.swap a b) T) (swapDeletion a b) = obsProb T (swapDeletion a b) := by
   funext g
