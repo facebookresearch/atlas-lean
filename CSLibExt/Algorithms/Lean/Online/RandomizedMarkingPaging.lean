@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Online.MarkingPaging
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 
 /-!
 # Randomized marking paging
@@ -39,21 +39,9 @@ phase check. If all cached pages were marked, every cached page becomes eligible
 @[expose] def eligibleVictims (s : MarkState α k) : Finset α :=
   (unmarked s.cache.1 (phaseMarks s.cache.1 s.marked)).toFinset
 
-private theorem eligibleVictims_nonempty (s : MarkState α k)
-    (hfull : k ≤ s.cache.1.length) (hk : k ≠ 0) : (eligibleVictims s).Nonempty := by
-  obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil _
-    (unmarked_phaseMarks_ne_nil s.marked (cache_ne_nil_of_full s (Nat.not_lt.mpr hfull) hk))
-  exact ⟨v, List.mem_toFinset.mpr hv⟩
-
-/-- Uniform mass on the subtype of members of a nonempty finset. -/
-private noncomputable def uniformVictim (t : Finset α) (ht : t.Nonempty) : PMF t :=
-  PMF.ofFintype (fun _ => (t.card : ℝ≥0∞)⁻¹) (by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by exact_mod_cast ht.card_ne_zero) (ENNReal.natCast_ne_top _))
-
-/-- Pick the sampled victim if eligible; otherwise pick the last candidate. The fallback is
-needed to define an `EvictionRule` on every list, but is never used on the sampled branch. -/
-private def pickVictim (v : α) : EvictionRule α where
+-- The fallback makes this an eviction rule on every list. A sampled victim is eligible, so its
+-- transition never uses the fallback.
+@[expose] def pickVictim (v : α) : EvictionRule α where
   pick l := if v ∈ l then some v else EvictionRule.last.pick l
   pick_mem := by
     intro l w h
@@ -67,38 +55,47 @@ private def pickVictim (v : α) : EvictionRule α where
     · simp [hv]
     · simpa only [ite_eq_right hv] using EvictionRule.last.pick_ne_none hl
 
+/-- Serve a request `p` from marking state `s`, returning a joint PMF on the cache event and
+successor marking state. On a miss with a full cache of positive capacity, each pair consisting
+of event `.miss p (some v)` and a successor with cache list `p :: s.cache.1.erase v` and marks
+`insert p (phaseMarks s.cache.1 s.marked)`, for some `v ∈ eligibleVictims s`, has mass the inverse
+of `(eligibleVictims s).card`. Eligible victims are cached pages unmarked after the phase check,
+which clears all marks if all cached pages were marked. Every other pair has mass zero on that
+branch. A hit keeps the cache and marks `p`; a miss with room loads and marks `p` without eviction;
+a zero-capacity miss leaves the state unchanged. -/
+@[expose] noncomputable def randomizedMarkStep (s : MarkState α k) (p : α) :
+    PMF (CacheEvent α × MarkState α k) :=
+  if h : p ∉ s.cache.1 ∧ k ≤ s.cache.1.length ∧ k ≠ 0 then
+    letI : Nonempty (eligibleVictims s) := by
+      apply Finset.Nonempty.to_subtype
+      exact (List.toFinset_nonempty_iff _).2
+        (unmarked_phaseMarks_ne_nil _ (cache_ne_nil_of_full s (Nat.not_lt.mpr h.2.1) h.2.2))
+    (PMF.uniformFintype (eligibleVictims s)).map fun v =>
+      (markEvent (pickVictim v.1) s p, markStep (pickVictim v.1) s p)
+  else
+    PMF.pure (markEvent EvictionRule.last s p, markStep EvictionRule.last s p)
+
 private def outcome (R : EvictionRule α) (s : MarkState α k) (p : α) :
     CacheEvent α × MarkState α k :=
   (markEvent R s p, markStep R s p)
 
-/-- Serve one request and return the joint PMF of the cache event and successor marking state.
-On a full positive-capacity miss, sample one eligible victim uniformly and use that same victim
-in both components. A hit, a miss with room, or a zero-capacity miss is deterministic. -/
-noncomputable def randomizedMarkStep (s : MarkState α k) (p : α) :
-    PMF (CacheEvent α × MarkState α k) :=
-  if h : p ∉ s.cache.1 ∧ k ≤ s.cache.1.length ∧ k ≠ 0 then
-    (uniformVictim _ (eligibleVictims_nonempty s h.2.1 h.2.2)).map fun v =>
-      outcome (pickVictim v.1) s p
-  else
-    PMF.pure (outcome EvictionRule.last s p)
-
 /-- A hit is deterministic: the cache event is a hit and `markStep` only marks the page. -/
 theorem randomizedMarkStep_of_hit (s : MarkState α k) {p : α} (hp : p ∈ s.cache.1) :
     randomizedMarkStep s p = PMF.pure (.hit p, markStep EvictionRule.last s p) := by
-  simp [randomizedMarkStep, hp, outcome, markEvent]
+  simp [randomizedMarkStep, hp, markEvent]
 
 /-- A miss with room is deterministic: there is no eviction and `markStep` loads and marks the
 requested page. -/
 theorem randomizedMarkStep_of_room (s : MarkState α k) {p : α} (hp : p ∉ s.cache.1)
     (hroom : s.cache.1.length < k) :
     randomizedMarkStep s p = PMF.pure (.miss p none, markStep EvictionRule.last s p) := by
-  simp [randomizedMarkStep, hp, Nat.not_le.mpr hroom, outcome, markEvent, hroom]
+  simp [randomizedMarkStep, hp, Nat.not_le.mpr hroom, markEvent, hroom]
 
 /-- At capacity zero, every request deterministically misses, without changing the state. -/
 theorem randomizedMarkStep_of_zero (s : MarkState α 0) (p : α) :
     randomizedMarkStep s p = PMF.pure (.miss p none, s) := by
   have hc : s.cache.1 = [] := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero s.cache.2.2)
-  simp [randomizedMarkStep, outcome, markEvent, markStep, hc]
+  simp [randomizedMarkStep, markEvent, markStep, hc]
 
 private theorem outcome_pickVictim (s : MarkState α k) {p : α} (hp : p ∉ s.cache.1)
     (hfull : k ≤ s.cache.1.length) (hk : k ≠ 0) (v : eligibleVictims s) :
@@ -125,8 +122,12 @@ private theorem markState_eq {a b : MarkState α k} (hc : a.cache.1 = b.cache.1)
   rfl
 
 open scoped Classical in
-/-- On a full positive-capacity miss, each eligible victim gives its own joint outcome with
-mass `1 / (eligibleVictims s).card`. All other event–state pairs have mass zero. -/
+/-- For a request `p` that misses a full cache of positive capacity in state `s`, the joint mass
+of an event and successor state is the inverse of `(eligibleVictims s).card` if there is a victim
+`v ∈ eligibleVictims s` such that the event is `.miss p (some v)`, the successor cache list is
+`p :: s.cache.1.erase v`, and the successor marks are `insert p (phaseMarks s.cache.1 s.marked)`.
+Eligible victims are the cached pages left unmarked after the phase check, which clears all marks
+if all cached pages were marked. Every other pair has mass zero. -/
 theorem randomizedMarkStep_apply_of_full_miss (s : MarkState α k) {p : α}
     (hp : p ∉ s.cache.1) (hfull : k ≤ s.cache.1.length) (hk : k ≠ 0)
     (o : CacheEvent α × MarkState α k) :
@@ -152,8 +153,8 @@ theorem randomizedMarkStep_apply_of_full_miss (s : MarkState α k) {p : α}
     have ho : o = f w := Prod.ext (he.trans (hf w).1.symm)
       (markState_eq (hc.trans (hf w).2.1.symm) (hm.trans (hf w).2.2.symm))
     rw [tsum_eq_single w]
-    · rw [ite_eq_left ho]
-      rfl
+    · rw [ite_eq_left (show o = (markEvent (pickVictim w.1) s p,
+          markStep (pickVictim w.1) s p) from ho), @PMF.uniformFintype_apply, Fintype.card_coe]
     · intro u hu
       exact ite_eq_right fun heq => hu (hinj (heq.symm.trans ho))
   · rw [ite_eq_right h]
