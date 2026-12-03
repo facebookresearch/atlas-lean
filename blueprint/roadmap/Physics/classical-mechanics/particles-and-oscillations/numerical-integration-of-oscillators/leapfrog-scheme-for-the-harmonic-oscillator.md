@@ -12,14 +12,6 @@ gives positions with $x_n = A\cos(n\theta+\varphi)$ for all $n\ge0$, for some re
 2. $\omega_h = \omega\left(1+\frac{(\omega h)^2}{24}+\frac{3(\omega h)^4}{640}+O((\omega h)^6)\right)$ as $\omega h\to0$.
 3. After $N$ steps, $T = Nh$, the computed phase exceeds the exact phase $\omega T$ by $(\omega_h-\omega)T = \frac{\omega^3h^2T}{24}+O(\omega^5h^4T)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Eliminating the half-step velocities gives $x_{n+1} - 2\cos\theta\,x_n + x_{n-1} = 0$ for $n\ge1$, whose characteristic roots are $e^{\pm i\theta}$ because $|\cos\theta|<1$; the real solutions are $A\cos(n\theta+\varphi)$, fixed by $x_0$ and $x_1$. Item 1 is $\arcsin z>z$ for $0<z\le1$. Item 2 is the series $2\arcsin(u/2) = u+u^3/24+3u^5/640+O(u^7)$ at $u = \omega h$, divided by $h$. Item 3 multiplies item 2 by $T$. The step bound $\omega h<2$ is exactly the condition for real $\theta$.
