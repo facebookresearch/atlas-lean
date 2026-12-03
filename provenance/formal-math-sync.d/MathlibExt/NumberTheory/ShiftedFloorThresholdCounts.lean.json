@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ShiftedFloorThresholdCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "364c7184b277fdc32f852bcd06069eeea67338730bfcc4fcbc1ce95799cf3810", "rationale": "Prove Dent and Shor, Lemma 24, moving shifted_floor_sequence_card_ge from WantedExt/NumberTheory/RoundedShiftedFractionResiduesWanted.lean without changing its name, statement, named binders or docstring. The moved docstring retains the pending editorial backport from the Atlas wiki audit (#987). Also: Host the shifted residue count and its modulus-one lemma, and give a natural quotient formula for rational shifts. Also: Correct the modulus-one locator to the remark following Eq. (11) of the journal version. Also: State the natural quotient identity and its congruence convention in a self-contained docstring."}
+  ]
+}
