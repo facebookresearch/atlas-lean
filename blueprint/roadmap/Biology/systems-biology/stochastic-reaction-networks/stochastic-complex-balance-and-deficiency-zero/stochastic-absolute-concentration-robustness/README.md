@@ -6,4 +6,3 @@
 - [Is Turned Off](is-turned-off.md)
 - [Step](step.md)
 - [Is Recurrent](is-recurrent.md)
-- [Non-terminal complexes are turned off at positive recurrent states](is-turned-off-of-is-recurrent.md)
