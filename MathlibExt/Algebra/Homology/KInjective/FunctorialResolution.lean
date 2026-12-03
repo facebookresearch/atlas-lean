@@ -268,7 +268,9 @@ theorem quasiIso_colimMap
       simp only [HomologicalComplex.comp_f]
       dsimp only [complexDiagramCocone, complexDiagramTermwiseIso,
         HomologicalComplex.Hom.isoOfComponents, HomologicalComplex.coconeOfHasColimitEval,
-        complexDiagramMap, G, ψ, complexDiagram, HomologicalComplex.ofFunctor]
+        complexDiagramMap, G, ψ, complexDiagram, HomologicalComplex.ofFunctor,
+        Cocone.extend, CategoryTheory.Functor.mapHomologicalComplex,
+        Functor.const, NatTrans.comp, Iso.refl]
       simpa only [Category.comp_id, Category.id_comp] using (colimit.ι_map αn j)
     calc
       (complexDiagramCocone C A).ι.app j ≫ eA.hom ≫ colim.map α =
@@ -679,8 +681,14 @@ noncomputable def killMapsObjectInclusionArrowIso (I : Type w)
   let et := (Arrow.leftFunc : Arrow (CochainComplex C ℤ) ⥤ _).mapIso (G.mapIso ez)
   refine Arrow.isoMk (Iso.refl X) et ?_
   have h := congrArg Arrow.Hom.left ((SmallObject.ε cell).naturality ez.hom)
-  simpa [killMapsObjectInclusion, ez, et, z, z0, G, cell]
-    using h.symm
+  change ez.hom.left ≫ ((SmallObject.ε cell).app z0).left =
+    ((SmallObject.ε cell).app z).left ≫ (G.map ez.hom).left at h
+  have hleft : ez.hom.left = 𝟙 X := by
+    simp only [ez, Arrow.isoMk_hom_left, Iso.refl_hom]
+  rw [hleft, Category.id_comp] at h
+  change ((SmallObject.ε cell).app z0).left =
+    ((SmallObject.ε cell).app z).left ≫ (G.map ez.hom).left
+  exact h
 
 private lemma killMapsObjectInclusionArrowIso_hom_left (I : Type w)
     (K : I → CochainComplex C ℤ) (X : CochainComplex C ℤ)
@@ -689,7 +697,8 @@ private lemma killMapsObjectInclusionArrowIso_hom_left (I : Type w)
         (fun i => CochainComplex.mappingCone.inr (𝟙 (K i))) πY))
         (CochainComplex C ℤ)] :
     (killMapsObjectInclusionArrowIso C I K X).hom.left = 𝟙 X := by
-  simp [killMapsObjectInclusionArrowIso]
+  dsimp only [killMapsObjectInclusionArrowIso]
+  simp only [Arrow.isoMk_hom_left, Iso.refl_hom]
 
 /-- Coproducts indexed by a `w`-small type are exact in a Grothendieck abelian category. -/
 private theorem hasExactColimitsOfShape_discrete_of_small {D : Type*} [Category D] [Abelian D]
@@ -735,6 +744,8 @@ lemma killMapsObjectInclusion_mono (I : Type w)
     have hfac := e.hom.w
     letI : Mono e.hom.right := inferInstance
     letI : Mono e.hom.left := inferInstance
+    letI : Mono (SmallObject.ιFunctorObj cell
+      (0 : X ⟶ (0 : CochainComplex C ℤ))) := hι
     have hcomp : Mono (e.hom.left ≫ SmallObject.ιFunctorObj cell
         (0 : X ⟶ (0 : CochainComplex C ℤ))) := inferInstance
     letI := hcomp
@@ -916,12 +927,16 @@ lemma killMapsObjectInclusion_kills_map (I : Type w)
   let e := killMapsObjectInclusionArrowIso C I K X
   have hunit : (killMapsObjectInclusion C I K).app X ≫ e.hom.right =
       SmallObject.ιFunctorObj cell (0 : X ⟶ (0 : CochainComplex C ℤ)) := by
-    simpa only [e, killMapsObjectInclusionArrowIso_hom_left, Category.id_comp]
-      using e.hom.w.symm
+    have h := e.hom.w.symm
+    change (killMapsObjectInclusion C I K).app X ≫ e.hom.right =
+      e.hom.left ≫ SmallObject.ιFunctorObj cell (0 : X ⟶ (0 : CochainComplex C ℤ)) at h
+    rw [show e.hom.left = 𝟙 X from killMapsObjectInclusionArrowIso_hom_left C I K X,
+      Category.id_comp] at h
+    exact h
   have hpost := hcone.compRight e.inv.right
   have hfactor : cell i ≫ l ≫ e.inv.right =
       f ≫ (killMapsObjectInclusion C I K).app X := by
-    rw [hl, ← hunit]
+    rw [← Category.assoc, hl, ← hunit]
     have hid := congrArg Arrow.Hom.right e.hom_inv_id
     change e.hom.right ≫ e.inv.right = 𝟙 _ at hid
     rw [Category.assoc, Category.assoc, hid, Category.comp_id]
@@ -984,6 +999,7 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     have hfac := e.inv.w
     letI : Mono e.inv.right := inferInstance
     letI : Mono e.inv.left := inferInstance
+    letI : Mono ((killMapsObjectInclusion C I K).app X) := hmono
     have hcomp : Mono (e.inv.left ≫ (killMapsObjectInclusion C I K).app X) := inferInstance
     letI := hcomp
     exact mono_of_mono_fac hfac.symm
