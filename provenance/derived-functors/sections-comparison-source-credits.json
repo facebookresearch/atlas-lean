@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "Credits for the general sections comparison constructed with native adjunction mates and its rational coefficient clients.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0",
+    "primary_native_modules": [
+      "Mathlib/CategoryTheory/Adjunction/Mates.lean",
+      "Mathlib/CategoryTheory/HomCongr.lean",
+      "Mathlib/CategoryTheory/Category/ULift.lean"
+    ]
+  },
+  "files": [
+    {
+      "path": "MathlibExt/CategoryTheory/Adjunction/SectionsComparison.lean",
+      "published_sha256": "8d2fc55c443bc79745bb75571411daf6a81afc1ef5e1d91b50a5aa140d59aaa2",
+      "classification": "authored general native API and typed coefficient client",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Adjunction/SectionsComparisonTests.lean",
+      "published_sha256": "84531463b9b00a1b1258791119baa6bc9af3633d11bd0884b4be6273adfe7bda",
+      "classification": "authored general native API and typed coefficient client",
+      "has_imported_legacy_origin_row": false
+    }
+  ]
+}
