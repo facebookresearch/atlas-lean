@@ -162,7 +162,6 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
 I. The degree-one elements obtained by including [g_i] ∈ I/I² into gr_I R generate that total
 algebra over R/I. They define a StandardGradedPresentation of I.adicAssociatedGraded, with its
 internal coordinate grading, and with r specified generators. -/
-@[no_expose]
 noncomputable def associatedGradedStandardPresentationOfSpan
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
@@ -204,13 +203,17 @@ noncomputable def associatedGradedSpanFinrankGenerators
     (I : Ideal R) (hI : I.FG) :
     {g : Fin I.spanFinrank → R // Ideal.span (Set.range g) = I} := by
   classical
+  have hIFG : (I : Submodule R R).FG := by
+    rcases hI with ⟨t, ht⟩
+    refine ⟨t, ?_⟩
+    simpa only [Ideal.submodule_span_eq] using ht
   let S : Set R := (I : Submodule R R).generators
-  have hS : S.Finite := hI.finite_generators
+  have hS : S.Finite := Submodule.FG.finite_generators hIFG
   let s : Finset R := hS.toFinset
   have hsCard : s.card = I.spanFinrank := by
     change hS.toFinset.card = I.spanFinrank
     rw [← Set.ncard_eq_toFinset_card S hS]
-    exact hI.generators_ncard
+    exact Submodule.FG.generators_ncard hIFG
   let e : s ≃ Fin I.spanFinrank := Finset.equivFinOfCardEq hsCard
   let g : Fin I.spanFinrank → R := fun i => (e.symm i : s).1
   refine ⟨g, ?_⟩

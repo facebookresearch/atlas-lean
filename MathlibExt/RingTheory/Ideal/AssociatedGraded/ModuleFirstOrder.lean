@@ -434,7 +434,7 @@ theorem firstOrderMulEquiv_mk_tmul_toCotangent
       (Submodule.Quotient.mk m ⊗ₜ[R ⧸ I] I.toCotangent i) =
       Submodule.Quotient.mk
         (⟨i.1 • m, Submodule.smul_mem_smul i.2 Submodule.mem_top⟩ :
-          (I • (⊤ : Submodule R M))) := by
+          ↥(I • (⊤ : Submodule R M))) := by
   rw [firstOrderMulEquiv]
   change firstOrderQuotientEquiv I M
       (firstOrderSourceEquiv I M

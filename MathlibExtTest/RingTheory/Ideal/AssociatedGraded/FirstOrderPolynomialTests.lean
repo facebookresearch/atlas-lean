@@ -382,4 +382,43 @@ example :
   exact ⟨I.associatedGradedStandardPresentation_eq ideal_finitelyGenerated,
     I.associatedGradedSpanFinrankGenerators_span ideal_finitelyGenerated⟩
 
+private abbrev minimalPresentation :=
+  I.associatedGradedStandardPresentation ideal_finitelyGenerated
+
+/-- The canonical minimal-generator presentation has a variable with nonzero image. -/
+example : ∃ i : Fin I.spanFinrank,
+    minimalPresentation.polynomialAlgHom (MvPolynomial.X i) ≠ 0 := by
+  classical
+  let g := (I.associatedGradedSpanFinrankGenerators ideal_finitelyGenerated).1
+  have hg : Ideal.span (Set.range g) = I :=
+    I.associatedGradedSpanFinrankGenerators_span ideal_finitelyGenerated
+  have hP : minimalPresentation = I.associatedGradedStandardPresentationOfSpan g hg :=
+    I.associatedGradedStandardPresentation_eq ideal_finitelyGenerated
+  by_contra h
+  have hzero : ∀ i : Fin I.spanFinrank,
+      minimalPresentation.polynomialAlgHom (MvPolynomial.X i) = 0 := by
+    simpa only [not_exists, not_not] using h
+  have hmem (i : Fin I.spanFinrank) : g i ∈ I ^ 2 := by
+    have hgi : g i ∈ I := hg.le (Ideal.subset_span ⟨i, rfl⟩)
+    have hz : (minimalPresentation.generator i : I.adicAssociatedGraded) = 0 := by
+      simpa only [minimalPresentation.polynomialAlgHom_X] using hzero i
+    have hval : (minimalPresentation.generator i : I.adicAssociatedGraded) =
+        DirectSum.of I.adicGradedPiece 1
+          (I.adicSymbol 1 ⟨g i, by simpa only [pow_one] using hgi⟩) := by
+      rw [hP]
+      exact I.coe_associatedGradedStandardPresentationOfSpan_generator g hg i
+    have hs : I.adicSymbol 1 ⟨g i, by simpa only [pow_one] using hgi⟩ = 0 :=
+      (DirectSum.of_injective (β := I.adicGradedPiece) (1 : ℕ))
+        ((hval.symm.trans hz).trans
+          (map_zero (DirectSum.of I.adicGradedPiece 1)).symm)
+    exact (Ideal.adicSymbol_eq_zero_iff I 1 _).mp hs
+  have hspan : Ideal.span (Set.range g) ≤ I ^ 2 := by
+    apply Ideal.span_le.mpr
+    rintro _ ⟨i, rfl⟩
+    exact hmem i
+  have hle : I ≤ I ^ 2 := hg.ge.trans hspan
+  have hc := coeff_one_of_mem_square X (hle iX.property)
+  have hOne : (1 : ℤ) = 0 := by simpa [X] using hc
+  exact one_ne_zero hOne
+
 end FirstOrderPolynomialTests
