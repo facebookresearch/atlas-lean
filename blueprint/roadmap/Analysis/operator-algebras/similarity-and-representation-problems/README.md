@@ -1,4 +1,4 @@
-# Similarity, representations and norm embeddings
+# Similarity and representation problems
 
 - [A dyadic full group algebra with no nuclear norm-ultrapower embedding](dyadic-full-group-algebra-no-nuclear-norm-ultraembedding.md)
 - [Similarity of bounded unital homomorphisms to star homomorphisms](kadison-similarity-bounded-unital-homomorphisms.md)

@@ -37,7 +37,8 @@ implied constant is absolute. Compared with the formal-conjectures statement
 def sortedTotatives (n : ℕ) : List ℕ :=
   ((Finset.Ico 1 n).filter (fun m => Nat.Coprime m n)).sort (· ≤ ·)
 
-/-- The sum of the squared gaps `∑ₖ (aₖ₊₁ - aₖ)²` of a list `a₁, a₂, …`. -/
+/-- The sum of the squared gaps `∑ₖ (aₖ₊₁ - aₖ)²` of a list `a₁, a₂, …`, with truncated natural
+subtraction: a gap with `aₖ₊₁ < aₖ` counts as `0`. -/
 def sumSquaredGaps (l : List ℕ) : ℕ :=
   (List.zipWith (fun a b => (b - a) ^ 2) l l.tail).sum
 
