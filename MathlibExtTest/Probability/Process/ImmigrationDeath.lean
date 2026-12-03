@@ -23,8 +23,8 @@ open scoped Nat
 
 namespace MathlibExtTest.Probability.Process.ImmigrationDeath
 
-/-- Started empty, the weights are the Poisson weights with mean `ν = (κ / γ)(1 - e^{-γ t})` at
-every time. -/
+/-- Started empty, the weights are the Poisson weights with parameter `ν = (κ / γ)(1 - e^{-γ t})`
+at every time. -/
 example (κ γ t : ℝ) (n : ℕ) :
     immigrationDeathLaw κ γ 0 t n =
       exp (-(κ / γ * (1 - exp (-(γ * t))))) * (κ / γ * (1 - exp (-(γ * t)))) ^ n / n ! := by
