@@ -12,6 +12,7 @@ Greedy choice and exchange arguments: the matroid greedy algorithm and its chara
 - [The earliest-due-date rule minimizes maximum lateness](earliest-due-date-rule.md)
 - [Matroid intersection by augmenting paths](matroid-intersection-by-augmenting-paths.md)
 - [Matroid Union and p-Systems](matroid-union-and-p-systems/README.md)
+- [Optimality of greedy algorithms](optimality-of-greedy-algorithms/README.md)
 - [Submodular Maximization and Oracle Complexity](submodular-maximization-and-oracle-complexity/README.md)
 - [Addable](addable.md)
 - [Exchange](exchange.md)

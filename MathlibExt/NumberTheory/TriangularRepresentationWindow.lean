@@ -14,6 +14,7 @@ import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 /-!
@@ -47,6 +48,35 @@ Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 26 (2026), Article A93, Section 1. -/
 public noncomputable def triangularThetaSeries : PowerSeries ℤ :=
   PowerSeries.mk fun n => (((Finset.range (n + 1)).filter fun m => m * (m + 1) / 2 = n).card : ℤ)
+
+/-- **Triangular theta coefficients are zero or one.** Since each triangular number has a
+unique index, the coefficient at $q^n$ is $1$ if $n$ is triangular (including zero) and $0$
+otherwise. -/
+public theorem coeff_triangularThetaSeries (n : ℕ) :
+    triangularThetaSeries.coeff n =
+      if n ∈ (Finset.range (n + 1)).image (fun m => m * (m + 1) / 2) then 1 else 0 := by
+  let f (m : ℕ) := m * (m + 1) / 2
+  have hchoose (k : ℕ) : (k + 1).choose 2 = f k := by
+    simp [f, Nat.choose_two_right, Nat.mul_comm]
+  have hf : Function.Injective f := by
+    refine (strictMono_nat_of_lt_succ fun k => ?_).injective
+    change f k < f (k + 1)
+    rw [← hchoose k, ← hchoose (k + 1), Nat.choose_succ_succ (k + 1) 1, Nat.choose_one_right]
+    exact Nat.lt_add_of_pos_left (Nat.succ_pos k)
+  rw [triangularThetaSeries, PowerSeries.coeff_mk]
+  change (((Finset.range (n + 1)).filter fun m => f m = n).card : ℤ) =
+    if n ∈ (Finset.range (n + 1)).image f then 1 else 0
+  split_ifs with h
+  · obtain ⟨m, hm, he⟩ := Finset.mem_image.mp h
+    have hfilter : ((Finset.range (n + 1)).filter fun k => f k = n) = {m} := by
+      ext k
+      simp only [Finset.mem_filter, Finset.mem_singleton]
+      refine ⟨fun hk => hf (hk.2.trans he.symm), ?_⟩
+      rintro rfl
+      exact ⟨hm, he⟩
+    simp [hfilter]
+  · rw [Finset.filter_eq_empty_iff.mpr fun m hm he => h (Finset.mem_image.mpr ⟨m, hm, he⟩)]
+    rfl
 
 /-- **First coefficients of the triangular theta series.** In the triangular theta series
 $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$, the coefficients of $q^0$, $q^1$, $q^2$ and $q^3$ are $1$,
@@ -87,6 +117,17 @@ Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 26 (2026), Article A93, Section 1. -/
 public noncomputable def sumOfTriangularRepCount (k : ℤ) (n : ℕ) : ℤ :=
   PowerSeries.coeff n ((isUnit_triangularThetaSeries.unit ^ k : (PowerSeries ℤ)ˣ) : PowerSeries ℤ)
+
+/-- **Representation counts from a theta unit.** If a unit $u$ in the integer power series ring
+has underlying series equal to the triangular theta series, then the coefficient of $q^n$ in $u^k$
+is the triangular representation count $t_k(n)$ for any integer $k$ and natural number $n$. -/
+public theorem sumOfTriangularRepCount_eq_coeff_of_unit (u : (PowerSeries ℤ)ˣ)
+    (hu : (u : PowerSeries ℤ) = triangularThetaSeries) (k : ℤ) (n : ℕ) :
+    sumOfTriangularRepCount k n =
+      PowerSeries.coeff n ((u ^ k : (PowerSeries ℤ)ˣ) : PowerSeries ℤ) := by
+  have h : u = isUnit_triangularThetaSeries.unit := Units.ext (hu.trans (IsUnit.unit_spec _).symm)
+  subst u
+  rfl
 
 -- In the quotient by `(X ^ p)` the reduced theta unit has order dividing `p`.
 private theorem sumOfTriangularRepCount_cast_add_mul_prime {n p : ℕ} (hp : p.Prime)
