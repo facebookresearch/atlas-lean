@@ -171,3 +171,53 @@ example : lucasUPeriod signed 3 = 2 ∧ IsCoprime (3 : ℤ) signed.q ∧
       (by decide) 2
 
 end MetaMathlibExt.SecondOrderSumFormulaTests
+
+namespace MathlibExtTest.LucasIntegralAveragesLcm
+
+open MetaMathlibExt
+
+private abbrev params : LucasSequenceParams := ⟨1, 2, by decide⟩
+
+-- U₁, U₂, U₃ are 1, 1, -1. Both length-two sums are divisible by 2.
+private theorem two_sums : (∑ i ∈ Finset.Icc 1 2, lucasU params i) = 2 ∧
+    (∑ i ∈ Finset.Icc 1 2, lucasU params (i + 1)) = 0 := by
+  have hI : Finset.Icc (1 : ℕ) 2 = {1, 2} := by decide
+  have h₂ : lucasU params 2 = 1 := by
+    rw [show (2 : ℕ) = 0 + 2 by decide, lucasU_add_two, lucasU_zero, lucasU_one]
+    decide
+  have h₃ : lucasU params 3 = -1 := by
+    rw [show (3 : ℕ) = 1 + 2 by decide, lucasU_add_two, h₂, lucasU_one]
+    decide
+  rw [hI, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2),
+    Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
+  simp only [Nat.reduceAdd, lucasU_one, h₂, h₃]
+  decide
+
+-- Here 2 is not coprime to Q, but every recurrence still repeats modulo 2 from index 1.
+example : lucasAllAveragesIntegral params 2 := by
+  have havg : lucasAllAveragesIntegral params 2 := by
+    apply (lucasAllAveragesIntegral_iff_dvd_lucas_sums params 2).mpr
+    rw [two_sums.1, two_sums.2]
+    exact ⟨dvd_rfl, dvd_zero _⟩
+  have hm : 1 ∈ lucasAverageSet params :=
+    (mem_lucasAverageSet_iff_return_and_dvd_sum params 1).mpr
+      ⟨by decide, ⟨1, 0, by decide⟩, one_dvd _, one_dvd _, one_dvd _⟩
+  have hper (w : ℕ → ℤ)
+      (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k)
+      (k : ℕ) (hk : 1 ≤ k) : w (k + 2) ≡ w k [ZMOD 2] := by
+    have hstep (j : ℕ) : w (j + 2) ≡ w (j + 1) [ZMOD 2] := by
+      apply Int.modEq_iff_dvd.mpr
+      refine ⟨w j, ?_⟩
+      rw [hw j]
+      simp
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+    exact (hstep (j + 1)).trans (hstep j)
+  simpa only [show Nat.lcm 1 2 = 2 by decide] using
+    lucasAllAveragesIntegral_lcm params 1 2 (by decide) hper havg hm
+
+-- With (P, Q) = (2, 1), the arithmetic recurrence wᵢ = i has positive, non-coprime
+-- lengths 9 and 15 with integral averages. The longer block has length 45 and sum 1035.
+example : Nat.lcm 9 15 = 45 ∧ (∑ i ∈ Finset.Icc 1 (Nat.lcm 9 15), (i : ℤ)) = 1035 ∧
+    ((Nat.lcm 9 15 : ℕ) : ℤ) ∣ 1035 := by decide
+
+end MathlibExtTest.LucasIntegralAveragesLcm
