@@ -308,7 +308,7 @@ private theorem native_boundary_on_raw :
       exact CategoryTheory.Limits.comp_zero) ≫ F₀.homologyπ 0
   have hd : decoded = lowerRepresentative :=
     (Category.assoc rawConeRepresentative
-      (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1)
+      ((CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1))
       (((CochainComplex.mappingCone.triangle inclusion).obj₁).shiftFunctorObjXIso
         1 (-1) 0 (by rfl)).hom).trans hr
   calc
