@@ -9,12 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.SIRSingleSwitchIntervention
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! Tests for the single-switch intervention in the SIR model: non-vacuity witnesses for
 admissible controls and controlled trajectories; invariance of the first integral under
 `σ = σ₀` against its strict increase under `σ = 0`; the conventions of the final susceptible
-fraction; the two switching-time regimes (`t* = 0` below the threshold, `t* ∈ (0, T)` above
-it); the exact single-switch integral; and the optimality of `t*` among single switches. -/
+fraction; the two switching-time regimes (`t* = 0` below the threshold, also above the
+herd-immunity level `1/σ₀`, and `t* ∈ (0, T)` above it); the exact single-switch integral; and
+the optimality of `t*` among single switches. -/
 
 @[expose] public section
 
@@ -191,6 +193,30 @@ example {S I R : ℝ → ℝ} (h : IsSolution (1 * 3) 1 1 S I R) (hS : S 0 = 1 /
   have hz : IsSwitchingTime 3 1 1 S 0 := Or.inl ⟨h0, rfl⟩
   refine ⟨hz, fun t' ht' => (huniq t' ht').trans (huniq 0 hz).symm, fun t ht => ?_⟩
   exact lt_switchingThreshold_of_le h one_pos (by norm_num) one_pos hS0 hI h0 ht
+
+private theorem half_le_threshold : 1 / 2 ≤ switchingThreshold 3 1 1 0 := by
+  have he : 1 / 3 < exp (-1) := by
+    rw [exp_neg, lt_inv_comm₀ (by norm_num) (exp_pos 1)]
+    norm_num
+    exact exp_one_lt_three
+  have he1 : exp (-1) < 1 := exp_lt_one_iff.2 (by norm_num)
+  unfold switchingThreshold
+  simp only [one_mul, sub_zero]
+  rw [div_le_div_iff₀ (by norm_num) (by nlinarith)]
+  nlinarith
+
+/-- Between the herd-immunity level and the threshold (`1/3 < x₀ = 1/2 ≤ 1 / (3 (1 - e^{-1}))`,
+as `e < 3`): although `x₀ > 1/σ₀`, so the herd-immunity rule `x₀ ≤ 1/σ₀` fails, condition (21)
+holds, `0` is a switching time and it is the only one. -/
+example {S I R : ℝ → ℝ} (h : IsSolution (1 * 3) 1 1 S I R) (hS : S 0 = 1 / 2)
+    (hI : 0 < I 0) :
+    1 / 3 < S 0 ∧ S 0 ≤ switchingThreshold 3 1 1 0 ∧ IsSwitchingTime 3 1 1 S 0 ∧
+      ∀ t, IsSwitchingTime 3 1 1 S t → t = 0 := by
+  have h0 : S 0 ≤ switchingThreshold 3 1 1 0 := hS ▸ half_le_threshold
+  have hS0 : 0 < S 0 := by rw [hS]; norm_num
+  obtain ⟨t, -, huniq⟩ := existsUnique_isSwitchingTime h one_pos (by norm_num) one_pos hS0 hI
+  have hz : IsSwitchingTime 3 1 1 S 0 := Or.inl ⟨h0, rfl⟩
+  exact ⟨by rw [hS]; norm_num, h0, hz, fun t' ht' => (huniq t' ht').trans (huniq 0 hz).symm⟩
 
 /-- Above the threshold (`x₀ = 99/100 > 1 / (3 (1 - e^{-1}))`): `0` is not the switching time,
 the switching time lies in `(0, 1)`, the uncontrolled trajectory meets the moving threshold there,

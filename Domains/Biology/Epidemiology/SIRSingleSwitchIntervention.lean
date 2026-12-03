@@ -171,7 +171,7 @@ theorem finalSusceptibleOfFirstIntegral_spec {σ₀ m : ℝ} (hσ₀ : 0 < σ₀
     rw [finalSizeMap_inv hσ₀, ← heq]
     field_simp
 
-/-- **Strict bound.** For `σ₀ > 0` and `σ₀ m < e^{-1}`,
+/-- **The final susceptible fraction lies below `1/σ₀`.** For `σ₀ > 0` and `σ₀ m < e^{-1}`,
 `finalSusceptibleOfFirstIntegral σ₀ m < 1/σ₀`. -/
 theorem finalSusceptibleOfFirstIntegral_lt {σ₀ m : ℝ} (hσ₀ : 0 < σ₀) (hm : σ₀ * m < exp (-1)) :
     finalSusceptibleOfFirstIntegral σ₀ m < 1 / σ₀ := by
@@ -181,7 +181,7 @@ theorem finalSusceptibleOfFirstIntegral_lt {σ₀ m : ℝ} (hσ₀ : 0 < σ₀) 
   exact div_lt_div_of_pos_right
     (by linarith [(existsUnique_lambertMap_preimage _ h).exists.choose.2]) hσ₀
 
-/-- **Positivity.** For `σ₀ > 0`, `0 < m` and `σ₀ m ≤ e^{-1}`,
+/-- **Positivity of the final susceptible fraction.** For `σ₀ > 0`, `0 < m` and `σ₀ m ≤ e^{-1}`,
 `finalSusceptibleOfFirstIntegral σ₀ m > 0`. -/
 theorem finalSusceptibleOfFirstIntegral_pos {σ₀ m : ℝ} (hσ₀ : 0 < σ₀) (hm : 0 < m)
     (hm' : σ₀ * m ≤ exp (-1)) : 0 < finalSusceptibleOfFirstIntegral σ₀ m := by
@@ -305,7 +305,8 @@ theorem mul_firstIntegral_lt {σ₀ x y : ℝ} (hσ₀ : 0 < σ₀) (hy : 0 < y)
           mul_lt_mul_of_pos_left hy1 h
       _ ≤ exp (-1) := by rwa [mul_one]
 
-/-- **Final susceptible fraction of a state.** For `σ₀ > 0`, `x > 0` and `y > 0`,
+/-- **The final susceptible fraction of a state solves the final-size equation.** For `σ₀ > 0`,
+`x > 0` and `y > 0`,
 `x∞ = finalSusceptible σ₀ x y` satisfies `0 < x∞ < 1/σ₀` and `x∞ e^{-σ₀ x∞} = μ(x, y)`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 2.1, Eq. (5). -/
@@ -724,8 +725,8 @@ end IsControlledSolution
 /-- **Switching threshold.** For a basic reproduction number `σ₀`, a recovery rate `γ` and an
 intervention window `[0, T]`, the threshold at time `t < T` is
 `θ(t) = 1 / (σ₀ (1 - e^{-γ (T - t)}))`. For `σ₀ > 0` and `γ > 0` it is positive, strictly
-increasing in `t` and tends to `∞` as `t → T`; at `t = T` Lean's `1 / 0 = 0` gives the value
-`0`, which no statement here uses.
+increasing in `t` and tends to `∞` as `t → T`. At `t = T` the convention `1 / 0 = 0` gives
+`θ(T) = 0`, which is not that limit.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, Theorem 3, Eqs. (21)–(22). -/
 noncomputable def switchingThreshold (σ₀ γ T t : ℝ) : ℝ :=
@@ -966,8 +967,10 @@ theorem IsControlledSolution.firstIntegral_singleSwitch {σ₀ γ T τ : ℝ} {x
 
 /-- **Derivative of the single-switch objective in the switching time.** Let `(S, I, R)` solve
 the uncontrolled SIR system (`IsSolution (γ * σ₀) γ 1 S I R`) with `γ ≠ 0`. For `τ ≥ 0`, the
-objective `J(τ) = (σ₀/γ) I(τ) (1 - e^{-γ (T - τ)})` (`singleSwitchIntegral`, the paper's `I` as a
-function of the switching time) has derivative `dJ/dτ = σ₀ I(τ) [σ₀ S(τ) (1 - e^{-γ (T - τ)}) - 1]`.
+objective `J(τ) = (σ₀/γ) I(τ) (1 - e^{-γ (T - τ)})` (`singleSwitchIntegral`) has derivative
+`dJ/dτ = σ₀ I(τ) [σ₀ S(τ) (1 - e^{-γ (T - τ)}) - 1]`. Here `J(τ)` is the value of the objective
+`I = ∫₀ᵀ y (σ₀ - σ)` under the single-switch control with switch at `τ`, for a trajectory that
+follows the uncontrolled flow until `τ` (`IsControlledSolution.integral_singleSwitch`).
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, proof of Theorem 3, Eq. (23). -/
 theorem hasDerivAt_singleSwitchIntegral {γ σ₀ T τ : ℝ} {S I R : ℝ → ℝ}
