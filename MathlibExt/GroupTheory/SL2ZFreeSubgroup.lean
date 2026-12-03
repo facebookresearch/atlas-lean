@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/GroupTheory/CoprodI.lean` (Mathlib): the free-group and free-product factorization,
+the conversion to integer powers, and the cardinality bound for the cyclic factors.
+Copyright (c) 2021 David Wärn. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: David Wärn, Joachim Breitner
+-/
+
 module
 
 public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
