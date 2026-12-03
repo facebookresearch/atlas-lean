@@ -2,15 +2,19 @@
 
 Curvature, tangents and global properties of curves and surfaces in Euclidean space, including knotted curves and inscribed figures. For the coordinate description that also applies to manifolds of higher dimension, see [smooth manifolds and smooth maps](../differential-topology/README.md).
 
+- [Bending of geodesics on convex surfaces](convex-geodesic-bending/README.md)
 - [Convex boundaries and inscribed balls](convex-boundaries-and-inscribed-balls/README.md)
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
 - [Curvature and geodesics of surfaces of revolution](surfaces-of-revolution/README.md)
+- [Developable surfaces and straight rulings](developable-surfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Geodesics and small distance circles on embedded surfaces](embedded-surface-geodesics/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
+- [Length by projection](length-by-projection/README.md)
 - [Optimal paper Möbius band](optimal-paper-m-bius-band/README.md)
+- [Paths on the round unit sphere](round-sphere-paths/README.md)
 - [Plane curves: tangent angles and congruence](plane-curves-tangent-angles-and-congruence/README.md)
 - [Saddle surfaces](saddle-surfaces/README.md)
 - [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
