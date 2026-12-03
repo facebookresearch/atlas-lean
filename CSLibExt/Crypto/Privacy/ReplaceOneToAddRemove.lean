@@ -56,14 +56,14 @@ theorem addRemoveAdj.hammingAdj {U : Type*} {n : ℕ} {S S' : Fin n → Option U
   let ⟨i, _, _, hi⟩ := h
   Or.inr ⟨i, hi⟩
 
-/-- **Replace-one differential privacy implies add/remove differential privacy.** Let `U` be any
-type of records, `n` any number of slots, `ε` any real number and `δ : ℝ≥0∞`, and let padded
-databases `S : Fin n → Option U` use `none` as a null record. If a mechanism `M`, sending each
-padded database to a measure on a measurable space `Ω`, is `(ε, δ)`-differentially private for
-neighbouring row databases (`hammingAdj`: they differ in at most one slot), then `M` is
-`(ε, δ)`-differentially private for add/remove neighbours (`addRemoveAdj`: they differ in exactly
-one slot, which holds `none` in one of them), with the same `ε` and `δ`. The inequality is for
-every measurable event, and the measures need not be probability measures. Thomas Steinke,
+/-- **Replace-one differential privacy implies add/remove differential privacy with a null record.**
+Let `U` be any type of records, `n` any number of slots, `ε` any real number and `δ : ℝ≥0∞`, and
+let padded databases `S : Fin n → Option U` use `none` as a null record. If a mechanism `M`,
+sending each padded database to a measure on a measurable space `Ω`, is `(ε, δ)`-differentially
+private for neighbouring row databases (`hammingAdj`: they differ in at most one slot), then `M`
+is `(ε, δ)`-differentially private for add/remove neighbours (`addRemoveAdj`: they differ in
+exactly one slot, which holds `none` in one of them), with the same `ε` and `δ`. The inequality
+is for every measurable event, and the measures need not be probability measures. Thomas Steinke,
 *Composition of Differential Privacy & Privacy Amplification by Subsampling*,
 arXiv:2210.00597v4, 2022, §6.2, simulates a removal or an addition by replacing the record with a
 null value, so that differential privacy with respect to replacement entails it with respect to
