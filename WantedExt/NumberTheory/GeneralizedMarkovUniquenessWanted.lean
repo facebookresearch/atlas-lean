@@ -240,67 +240,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-/-- **Vertices of the generalized Cohn tree are Cohn triples over the Markov tree.** For every
-natural number $k$, every integer $\ell$ and every path $w$ (a finite sequence of left and
-right steps), the vertex $(P, Q, R)$ of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$
-at $w$ is a $k$-generalized Cohn triple associated with the vertex $(a, b, c)$ of the
-$k$-generalized Markov tree $\mathrm{MT}(k)$ at the same path $w$.
-
-The source phrases this as the canonical graph isomorphism
-$\mathrm{GCT}(k, \ell) \to \mathrm{MT}(k)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.15. -/
-public theorem_wanted genCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) (w : List Bool) :
-    IsGenCohnTriple k (genCohnTree k ℓ w).1 (genCohnTree k ℓ w).2.1 (genCohnTree k ℓ w).2.2
-      (genMarkovTree k w).1 (genMarkovTree k w).2.1 (genMarkovTree k w).2.2
-
-/-- **Farey triples.** Write a pair $(a, b)$ of natural numbers as the fraction $a/b$, so that
-$1/0$ is allowed. Three such fractions $(a/b, c/d, e/f)$ form a Farey triple if
-$\gcd(a, b) = \gcd(c, d) = \gcd(e, f) = 1$ and
-$$|ad - bc| = |cf - de| = |eb - fa| = 1,$$
-where the differences are taken in $\mathbb{Z}$.
-
-The paper's printed condition writes $d/e$ for $e/f$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
-public def IsFareyTriple (x y z : ℕ × ℕ) : Prop :=
-  Nat.Coprime x.1 x.2 ∧ Nat.Coprime y.1 y.2 ∧ Nat.Coprime z.1 z.2 ∧
-    |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
-    |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1
-
-/-- **The triple $(0/1, 1/1, 1/0)$ is a Farey triple.** The fractions $0/1$, $1/1$ and $1/0$,
-given as the pairs of natural numbers $(0, 1)$, $(1, 1)$ and $(1, 0)$, form a Farey triple.
-
-This triple is the root of the Farey tree.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
-public theorem isFareyTriple_root : IsFareyTriple (0, 1) (1, 1) (1, 0) := by
-  unfold IsFareyTriple
-  decide
-
-/-- **Basic properties of the Farey tree.** Write a fraction $a/b$, with $a$ and $b$ natural
-numbers, for the pair $(a, b)$, so that $1/0$ stands for $\infty$, and compare fractions by
-cross multiplication: $a/b < c/d$ means $ad < cb$. (1) If $(a/b, c/d, e/f)$ is a Farey triple,
-then so are $(a/b, (a+c)/(b+d), c/d)$ and $(c/d, (c+e)/(d+f), e/f)$; and the vertex of the
-Farey tree reached along every path is a Farey triple. (2) For all coprime positive natural
-numbers $a$ and $b$ there is exactly one path along which the vertex of the Farey tree has
-second entry $a/b$. (3) Every vertex $(a/b, c/d, e/f)$ of the Farey tree satisfies
-$a/b < c/d < e/f$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.22 (citing Aigner,
-Section 3.2). -/
-public theorem_wanted fareyTree_properties :
-    (∀ x y z, IsFareyTriple x y z →
-      IsFareyTriple x (x.1 + y.1, x.2 + y.2) y ∧ IsFareyTriple y (y.1 + z.1, y.2 + z.2) z) ∧
-    (∀ w, IsFareyTriple (fareyTree w).1 (fareyTree w).2.1 (fareyTree w).2.2) ∧
-    (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → ∃! w, (fareyTree w).2.1 = (a, b)) ∧
-    ∀ w, (fareyTree w).1.1 * (fareyTree w).2.1.2 < (fareyTree w).2.1.1 * (fareyTree w).1.2 ∧
-      (fareyTree w).2.1.1 * (fareyTree w).2.2.2 < (fareyTree w).2.2.1 * (fareyTree w).2.1.2
-
 /-- **Fraction labels of generalized Cohn matrices.** Let $k$ be a natural number and $\ell$ an
 integer, and write a pair $(a, b)$ of natural numbers as the fraction $a/b$. An integer
 $2 \times 2$ matrix $C$ is labeled by the fraction $q$, written $C = C_q(k, \ell)$, if there is a
