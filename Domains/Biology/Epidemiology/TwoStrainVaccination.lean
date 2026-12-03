@@ -235,14 +235,12 @@ theorem eq_dfe_iff (hν : 0 ≤ ν) (hα : 0 < α) (x : Fin 4 → ℝ) :
     simp only [Fin.sum_univ_four, h1, h2] at hs
     funext i
     fin_cases i
-    · simp only [dfe]
-      simp
+    · change x 0 = N * α / (α + ν)
       field_simp
       linear_combination (-(1 : ℝ)) * h0 + α * hs
     · simpa [dfe] using h1
     · simpa [dfe] using h2
-    · simp only [dfe]
-      simp
+    · change x 3 = N * ν / (α + ν)
       field_simp
       linear_combination h0 + ν * hs
   · rintro rfl
@@ -257,12 +255,14 @@ theorem eq_dfe_iff (hν : 0 ≤ ν) (hα : 0 < α) (x : Fin 4 → ℝ) :
 
 theorem dfe_nonneg (hν : 0 ≤ ν) (hα : 0 < α) (hN : 0 < N) (i : Fin 4) : 0 ≤ dfe ν α N i := by
   have : 0 < α + ν := by positivity
-  fin_cases i <;> simp [dfe] <;> positivity
+  fin_cases i <;>
+    simp only [dfe, Fin.isValue, Matrix.cons_val, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
+    positivity
 
 theorem strainTwoEq_infected_pos (hβ₂ : 0 < β₂) (hγβ : γ < β₂) (hN : 0 < N) :
     0 < strainTwoEq β₂ ν γ α N 2 := by
   have h1 : 0 < β₂ - γ := by linarith
-  simp [strainTwoEq]
+  change 0 < N * (β₂ - γ) / β₂
   positivity
 
 /-- The strain-2-only equilibrium is the only equilibrium with `I₁ = 0`, `I₂ ≠ 0` and total `N`
@@ -277,9 +277,9 @@ theorem eq_strainTwoEq_iff (hβ₂ : 0 < β₂) (hγβ : γ < β₂) (hν : 0 �
   have hD' := hD.ne'
   constructor
   · rintro ⟨hf, h1, h2, hs⟩
-    have e0 := congrFun hf 0
-    have e2 := congrFun hf 2
-    simp [field, h1] at e0 e2
+    have e0 : -(β₂ / N * x 0 * x 2) - ν * x 0 + α * x 3 = 0 := by
+      simpa [field, h1] using congrFun hf 0
+    have e2 : β₂ / N * (x 0 + x 3) * x 2 - γ * x 2 = 0 := by simpa [field] using congrFun hf 2
     simp only [Fin.sum_univ_four, h1] at hs
     have hc : β₂ / N * (x 0 + x 3) - γ = 0 := by
       have h := mul_right_cancel₀ h2
@@ -298,12 +298,10 @@ theorem eq_strainTwoEq_iff (hβ₂ : 0 < β₂) (hγβ : γ < β₂) (hν : 0 �
     fin_cases i
     · simpa [strainTwoEq] using hx0
     · simpa [strainTwoEq] using h1
-    · simp only [strainTwoEq]
-      simp
+    · change x 2 = N * (β₂ - γ) / β₂
       rw [hx2]
       field_simp
-    · simp only [strainTwoEq]
-      simp
+    · change x 3 = γ * N * (β₂ + ν - γ) / (β₂ * (α + β₂ + ν - γ))
       rw [hx3, hx0]
       field_simp
       ring
@@ -324,7 +322,10 @@ theorem strainTwoEq_nonneg (hβ₂ : 0 < β₂) (hγ : 0 < γ) (hγβ : γ < β�
   have hD : 0 < α + β₂ + ν - γ := by linarith
   have h1 : 0 < β₂ - γ := by linarith
   have h2 : 0 < β₂ + ν - γ := by linarith
-  fin_cases i <;> simp [strainTwoEq] <;> positivity
+  fin_cases i <;>
+    simp only [strainTwoEq, Fin.isValue, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
+      Fin.reduceFinMk] <;>
+    positivity
 
 theorem one_lt_R1_iff (hγ : 0 < γ) (hν : 0 ≤ ν) (hα : 0 < α) :
     1 < R1 β₁ ν γ α ↔ γ * (α + ν) < α * β₁ := by
@@ -336,7 +337,7 @@ theorem strainOneEq_infected_pos (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 �
     (hN : 0 < N) (hR : 1 < R1 β₁ ν γ α) : 0 < strainOneEq β₁ ν γ α N 1 := by
   have hR' := (one_lt_R1_iff hγ hν hα).1 hR
   have h1 : 0 < α * β₁ - (α + ν) * γ := by linarith
-  simp [strainOneEq]
+  change 0 < N * (α * β₁ - (α + ν) * γ) / (β₁ * (α + γ))
   positivity
 
 /-- The strain-1-only equilibrium is the only equilibrium with `I₂ = 0`, `I₁ ≠ 0` and total `N`
@@ -352,9 +353,9 @@ theorem eq_strainOneEq_iff (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 ≤ ν) 
   have hR' := (one_lt_R1_iff hγ hν hα).1 hR
   constructor
   · rintro ⟨hf, h2, h1, hs⟩
-    have e0 := congrFun hf 0
-    have e1 := congrFun hf 1
-    simp [field, h2] at e0 e1
+    have e0 : -(β₁ / N * x 0 * x 1) - ν * x 0 + α * x 3 = 0 := by
+      simpa [field, h2] using congrFun hf 0
+    have e1 : β₁ / N * x 0 * x 1 - γ * x 1 = 0 := by simpa [field] using congrFun hf 1
     simp only [Fin.sum_univ_four, h2] at hs
     have hc : β₁ / N * x 0 - γ = 0 := by
       have h := mul_right_cancel₀ h1
@@ -374,8 +375,7 @@ theorem eq_strainOneEq_iff (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 ≤ ν) 
     · simpa [strainOneEq] using hx0
     · simpa [strainOneEq] using hx1
     · simpa [strainOneEq] using h2
-    · simp only [strainOneEq]
-      simp
+    · change x 3 = γ * N * (β₁ - γ + ν) / (β₁ * (α + γ))
       rw [hx3, hx0, hx1]
       field_simp
       ring
@@ -396,7 +396,10 @@ theorem strainOneEq_nonneg (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hν : 0 ≤ ν) 
   have hR' := (one_lt_R1_iff hγ hν hα).1 hR
   have h1 : 0 < α * β₁ - (α + ν) * γ := by linarith
   have h2 : 0 < β₁ - γ + ν := by nlinarith
-  fin_cases i <;> simp [strainOneEq] <;> positivity
+  fin_cases i <;>
+    simp only [strainOneEq, Fin.isValue, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
+      Fin.reduceFinMk] <;>
+    positivity
 
 /-! #### Next-generation numbers -/
 
@@ -443,9 +446,9 @@ private theorem R0_diagonal {a b γ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hγ : 
     simp [Fin.exists_fin_two, eq_comm]
   rw [NextGenerationMatrix.R0, hK, spectralRadius, quasispectrum_eq_spectrum_union_zero, hspec,
     Set.union_singleton, iSup_insert, iSup_insert, iSup_singleton]
-  simp only [nnnorm_zero, ENNReal.coe_zero, zero_le, sup_of_le_right]
+  simp only [nnNorm_zero, ENNReal.coe_zero, zero_le, sup_of_le_right]
   rw [← ENNReal.coe_max, ENNReal.coe_toReal, NNReal.coe_max]
-  simp only [coe_nnnorm, Complex.norm_real, Real.norm_eq_abs]
+  simp only [coe_nnNorm, Complex.norm_real, Real.norm_eq_abs]
   rw [abs_of_nonneg (div_nonneg ha hγ.le), abs_of_nonneg (div_nonneg hb hγ.le)]
 
 theorem hasFDerivAt_newInfections (β₁ β₂ N : ℝ) (x : Fin 4 → ℝ) (y : Fin 2 → ℝ) :
