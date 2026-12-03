@@ -180,7 +180,8 @@ theorem resection_dist {η : ℝ} (hη : η ≤ 1) (ε v w : ℝ) :
     show (1 - η) * v + ε - ((1 - η) * w + ε) = (1 - η) * (v - w) by ring,
     abs_mul, abs_of_nonneg (sub_nonneg.mpr hη)]
 
-/-- For efficiency strictly between zero and one, the affine extension is a contraction. -/
+/-- For `0 < η < 1` and any real `ε`, the affine jump `R(V) = (1 − η)V + ε` is a contraction
+of `ℝ` with Lipschitz constant `1 − η`. -/
 theorem resection_contracting {η : ℝ} (hη : 0 < η) (hη₁ : η < 1) (ε : ℝ) :
     ContractingWith ⟨1 - η, sub_nonneg.mpr hη₁.le⟩ (resection η ε) := by
   refine ⟨?_, lipschitzWith_iff_dist_le_mul.mpr fun v w ↦ (resection_dist hη₁.le ε v w).le⟩
@@ -215,8 +216,9 @@ theorem resection_reduces_iff {η ε V : ℝ} (hη : 0 < η) (hε : 0 < ε) :
   rw [resection, div_lt_iff₀ hη, one_lt_div hε, mul_comm η V]
   exact ⟨by constructor <;> intro h <;> linarith only [h], Iff.rfl⟩
 
-/-- A jump starting on either side of the fixed point stays strictly between the input and
-the fixed point. A ratio of one gives no change, rather than a decrease. -/
+/-- For `0 < η < 1` and `ε > 0`, let `R(V) = (1 − η)V + ε`, `V* = ε/η` and `ζ = ηV/ε`.
+If `ζ > 1`, then `V* < R(V) < V`. If `ζ = 1`, then `V = V*` and `R(V) = V`.
+If `ζ < 1`, then `V < R(V) < V*`. -/
 theorem resection_regimes {η ε : ℝ} (hη : 0 < η) (hη₁ : η < 1) (hε : 0 < ε) (V : ℝ) :
     let R := resection η ε
     let fixed := ε / η
