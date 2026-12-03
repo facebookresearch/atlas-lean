@@ -12,3 +12,10 @@
 - [Step law from a uniform pair of positions](pair-step-law.md)
 
 - [Thorp sweeps](thorp-sweeps/README.md)
+- [Row Of transpose](row-of-transpose.md)
+- [Col Of transpose](col-of-transpose.md)
+- [Row Subgroup inf col Subgroup](row-subgroup-inf-col-subgroup.md)
+- [Regular Isometry apply](regular-isometry-apply.md)
+- [Regular Representation apply](regular-representation-apply.md)
+- [Polytabloid one](polytabloid-one.md)
+- [Layer Operator is Proj](layer-operator-is-proj.md)

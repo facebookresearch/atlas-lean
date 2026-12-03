@@ -221,6 +221,14 @@ public instance instDecidableIsMeteredParkingFunction {m n : ℕ} (t : ℕ) (f :
   unfold IsMeteredParkingFunction
   infer_instance
 
+/-- **Success is absence of failure from the history.** A preference word is `t`-metered
+exactly when none of its outcome entries is a failure marker. -/
+public theorem isMeteredParkingFunction_iff_none_notMem_meteredOutcome {m n t : ℕ}
+    (f : Fin m → Fin n) :
+    IsMeteredParkingFunction t f ↔
+      none ∉ meteredOutcome t n (List.ofFn fun i => (f i : ℕ)) :=
+  ⟨fun h hm => h none hm rfl, fun h _ ho he => h (he ▸ ho)⟩
+
 -- A car parks at or above its preference, and its spot differs from those of the
 -- preceding `t` cars, whose outcomes are still in the occupied suffix.
 private theorem meteredOutcome_spot_spec {t n b s : ℕ} {prefs : List ℕ} (hb : b < prefs.length)
@@ -427,7 +435,9 @@ private theorem length_meteredOutcome (t n : ℕ) (prefs : List ℕ) :
       (fun s => decide (s ∉ (out.drop (out.length - t)).filterMap id))) prefs []
   simpa only [meteredOutcome, htail, List.nil_append] using hlen
 
-private theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
+/-- **Metered outcomes on a prefix.** If `i` is at most the number of preferences, the outcome
+of the first `i` arrivals agrees with the prefix of length `i` of the full outcome. -/
+public theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
     meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i := by
   let out := meteredOutcome t n (prefs.take i)
   obtain ⟨tail, htail, _⟩ := foldl_append_singleton_suffix

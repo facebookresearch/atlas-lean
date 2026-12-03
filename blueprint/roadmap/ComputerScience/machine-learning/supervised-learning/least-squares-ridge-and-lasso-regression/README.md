@@ -48,6 +48,10 @@
 
 - [Rss Minimizers](rss-minimizers.md)
 
+## Attainment of nonnegative least squares
+
+- [Least squares, ridge and lasso regression](exists-nnls.md)
+
 ## Related topics
 
 - [Linear least squares](../../../../LinearAlgebra/matrix-decompositions/linear-least-squares/README.md)

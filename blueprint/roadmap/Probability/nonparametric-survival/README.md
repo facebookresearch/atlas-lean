@@ -9,6 +9,7 @@ Distribution-free and semiparametric methods: empirical distribution functions (
 - [Cox proportional hazards model](cox-proportional-hazards-model/README.md)
 - [Distribution-freeness of ranks](distribution-freeness-of-ranks/README.md)
 - [Fine–Gray subdistribution hazards](fine-gray-subdistribution-hazards/README.md)
+- [Finite instrumental-variable models](finite-instrumental-variable-models/README.md)
 - [Glivenko–Cantelli theorem](glivenko-cantelli-theorem/README.md)
 - [Kaplan–Meier estimator](kaplan-meier-estimator/README.md)
 - [Kernel smoothing at a continuity point](kernel-bias/README.md)
