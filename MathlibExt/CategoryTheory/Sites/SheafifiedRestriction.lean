@@ -43,14 +43,6 @@ noncomputable def sheafifiedRestriction [HasWeakSheafify J A] :
   sheafToPresheaf K A ⋙
     (whiskeringLeft Cᵒᵖ Dᵒᵖ A).obj F.op ⋙ presheafToSheaf J A
 
-/-- For `HasWeakSheafify J A`, the natural isomorphism
-`(𝟭 C).sheafifiedRestriction A J J ≅ 𝟭 (Sheaf J A)` has, at `P : Sheaf J A`, underlying
-forward map `sheafifyLift J (𝟙 P.obj) P.property` and inverse `toSheafify J P.obj`.
-These maps compose to identities in both orders. -/
-noncomputable def sheafifiedRestrictionIdIso [HasWeakSheafify J A] :
-    (𝟭 C).sheafifiedRestriction A J J ≅ 𝟭 (Sheaf J A) :=
-  (sheafificationNatIso J A).symm
-
 /-- For `HasWeakSheafify J A` and site continuity `F.IsContinuous J K`,
 `F.sheafifiedRestriction A J K ≅ F.sheafPushforwardContinuous A J K` is natural in target
 sheaves `P`. Its underlying forward component is the sheafification lift of the identity
