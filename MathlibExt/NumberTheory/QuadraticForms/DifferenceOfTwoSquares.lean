@@ -15,6 +15,11 @@ import Mathlib.Tactic.Ring.RingNF
 
 namespace MetaMathlibExt
 
+/-- The square of a natural number is congruent to `0` or `1` modulo `4`. -/
+private lemma sq_mod_four_eq_zero_or_one (x : ℕ) : x ^ 2 % 4 = 0 ∨ x ^ 2 % 4 = 1 := by
+  have h : x ^ 2 % 4 = x % 2 := by exact_mod_cast Int.sq_emod_four (x : ℤ)
+  omega
+
 /--
 **Positive integers that are differences of two squares.** A positive natural number $n$ can be
 written as $n = a^2 - b^2$ with natural numbers $a$ and $b$ if and only if there is no natural
@@ -38,14 +43,8 @@ theorem nat_eq_sq_sub_sq_iff_not_eq_four_mul_add_two
   · rintro ⟨a, b, hab⟩ ⟨k, hk⟩
     by_cases hle : b ≤ a
     · have h2 : n + b ^ 2 = a ^ 2 := by omega
-      have ha4 : a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1 := by
-        have hr : a % 4 = 0 ∨ a % 4 = 1 ∨ a % 4 = 2 ∨ a % 4 = 3 := by omega
-        have hp : a ^ 2 % 4 = (a % 4) ^ 2 % 4 := Nat.pow_mod a 2 4
-        rcases hr with r | r | r | r <;> rw [hp, r] <;> decide
-      have hb4 : b ^ 2 % 4 = 0 ∨ b ^ 2 % 4 = 1 := by
-        have hr : b % 4 = 0 ∨ b % 4 = 1 ∨ b % 4 = 2 ∨ b % 4 = 3 := by omega
-        have hp : b ^ 2 % 4 = (b % 4) ^ 2 % 4 := Nat.pow_mod b 2 4
-        rcases hr with r | r | r | r <;> rw [hp, r] <;> decide
+      have ha4 := sq_mod_four_eq_zero_or_one a
+      have hb4 := sq_mod_four_eq_zero_or_one b
       omega
     · have hlt : a < b := lt_of_not_ge hle
       have hzero : a ^ 2 - b ^ 2 = 0 :=
@@ -56,9 +55,9 @@ theorem nat_eq_sq_sub_sq_iff_not_eq_four_mul_add_two
       intro hcon
       apply hne
       exact ⟨n / 4, by have h1 := Nat.div_add_mod n 4; omega⟩
-    have hmod : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 3 := by omega
+    have hmod : n % 4 = 0 ∨ n % 2 = 1 := by omega
     clear hne hmod2
-    rcases hmod with h0 | h1 | h3
+    rcases hmod with h0 | hodd
     · obtain ⟨k, hk⟩ : ∃ k, n = 4 * k := ⟨n / 4, by have hd := Nat.div_add_mod n 4; omega⟩
       have hkpos : 0 < k := by omega
       obtain ⟨t, rfl⟩ : ∃ t, k = t + 1 := ⟨k - 1, by omega⟩
@@ -66,14 +65,7 @@ theorem nat_eq_sq_sub_sq_iff_not_eq_four_mul_add_two
       have hle : t ^ 2 ≤ (t + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       have heq : (t + 2) ^ 2 = 4 * (t + 1) + t ^ 2 := by ring
       omega
-    · obtain ⟨m, hm⟩ : ∃ m, n = 2 * m + 1 :=
-        ⟨2 * (n / 4), by have hd := Nat.div_add_mod n 4; omega⟩
-      refine ⟨m + 1, m, ?_⟩
-      have hle : m ^ 2 ≤ (m + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
-      have heq : (m + 1) ^ 2 = (2 * m + 1) + m ^ 2 := by ring
-      omega
-    · obtain ⟨m, hm⟩ : ∃ m, n = 2 * m + 1 :=
-        ⟨2 * (n / 4) + 1, by have hd := Nat.div_add_mod n 4; omega⟩
+    · obtain ⟨m, hm⟩ : ∃ m, n = 2 * m + 1 := ⟨n / 2, by omega⟩
       refine ⟨m + 1, m, ?_⟩
       have hle : m ^ 2 ≤ (m + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       have heq : (m + 1) ^ 2 = (2 * m + 1) + m ^ 2 := by ring
