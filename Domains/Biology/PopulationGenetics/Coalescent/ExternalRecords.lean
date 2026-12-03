@@ -52,8 +52,9 @@ theorem pairRate_eq_one : pairRate = 1 := by
 instance : IsProbabilityMeasure (expMeasure pairRate) :=
   isProbabilityMeasure_expMeasure (pairRate_eq_one ▸ zero_lt_one)
 
-/-- Independent exponential clocks for all insertions. Coordinates outside `1 ≤ j < n`
-are never consulted. -/
+/-- The product law of independent exponential clocks of rate `pairRate = 1`.
+Coordinate $(n,j)$ times the clock for new label $n$ against older label $j$;
+only coordinates with $1\le j<n$ are used by the recursive tree. -/
 def treeMeasure : Measure Clocks := Measure.infinitePi fun _ => expMeasure pairRate
 
 instance : IsProbabilityMeasure treeMeasure := by unfold treeMeasure; infer_instance
@@ -127,13 +128,34 @@ theorem suffixPeak_eq_of_unique {L : ℕ → ℝ} {k m : ℕ} (hm : k ≤ m)
     · exact (hmax j hj e).le)
   exact by_contra fun e => (hmax _ h.1 e).not_ge (h.2 m hm)
 
-/-- Record `i+1` selects a suffix maximum. `p` denotes the zero-based index of label `p+2`. -/
+/-- `peakIndex L i` is the zero-based position of record $i+1$; position $p$ represents
+label $p+2$. Start the first search at position $0$. After selecting position $p$, start
+the next search at $p+1$. On each such suffix choose the least position attaining its
+maximum (the first in a tie). If no position attains a maximum, return the starting
+position of that search instead.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§3, the successive maxima in (3.2). -/
 def peakIndex (L : ℕ → ℝ) : ℕ → ℕ
   | 0 => suffixPeak L 0
   | i + 1 => suffixPeak L (peakIndex L i + 1)
 
-/-- The pair `(R_{i+1}, A_{i+1})` for a length sequence starting at label 2. At a
-suffix maximum every strictly larger length lies in the finite prefix preceding it. -/
+/-- For lengths `L j` indexed from zero (label $j+2$), `recordOf L i` is the pair
+$(R_{i+1},A_{i+1})$. Find the least maximizer on the whole sequence, then repeatedly
+on the suffix strictly after the previous choice; if a maximum is not attained, choose
+the first index of that suffix instead. For the $(i+1)$st selected index $p$, the pair is
+
+$$
+\left(1+\#\{j<p:L(j)>L(p)\},\ p+2\right).
+$$
+
+Only strictly longer earlier entries contribute, not ties. When the suffix maximum is
+attained, no later length is larger, so this prefix count plus one is the global rank.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§3, record labels and global ranks in (3.2). -/
 def recordOf (L : ℕ → ℝ) (i : ℕ) : ℕ × ℕ :=
   let p := peakIndex L i
   (1 + ((Finset.range p).filter (fun j => L p < L j)).card, p + 2)
@@ -148,7 +170,17 @@ theorem rank_lt_arrival (L : ℕ → ℝ) (i : ℕ) : (recordOf L i).1 < (record
   change 1 + ((Finset.range p).filter (fun j => L p < L j)).card < p + 2
   omega
 
-/-- Yuan's record process on the clock product space. -/
+/-- `record i ω` is $(R_{i+1},A_{i+1})$ for the lengths of the recursively attached edges:
+$L_{n+2}$ is `(attachment ω n).2`. First search all labels starting at $2$, then search
+strictly after the previous record label. At each step choose the least label attaining
+the largest length on that suffix; if there is no maximum, use the suffix's first label
+as a fallback. The second component is the chosen label. The first is one plus the number
+of earlier labels with strictly longer lengths; for an attained maximum this is the rank
+among all provisional lengths.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+Definition 1 and (3.2). -/
 def record (i : ℕ) (ω : Clocks) : ℕ × ℕ := recordOf (fun n => (attachment ω n).2) i
 
 /-- If the record is an attained suffix maximum, its prefix count is its rank among
@@ -209,7 +241,11 @@ $$
 \left(R_{n+1+i}^{\,2}/A_{n+1+i},\ A_{n+i}/A_{n+1+i}\right).
 $$
 
-Both fractions use the later arrival as their denominator. -/
+Both fractions use the later arrival as their denominator.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§3, definition of the rescaled process preceding Theorem 2. -/
 def rescale (z : ℕ → ℕ × ℕ) (n j : ℕ) : ℝ × ℝ :=
   let later := z (n + j + 1)
   ((later.1 : ℝ) ^ 2 / later.2, ((z (n + j)).2 : ℝ) / later.2)
@@ -237,7 +273,21 @@ theorem input_hasLaw (i : ℕ ⊕ ℕ) : HasLaw (fun ω => ω i) (inputLaw i) li
 theorem inputs_independent : iIndepFun (fun i (ω : (ℕ ⊕ ℕ) → ℝ) => ω i) limitMeasure :=
   iIndepFun_infinitePi (P := inputLaw) (X := fun _ x => x) (fun _ => measurable_id)
 
-/-- `ξ₀` and its successive updates. The update uses the uniform displayed in the same pair. -/
+/-- `xi u k` is $\xi_k$. Start with $\xi_0$ equal to `u (.inl 0)`. For $k\ge 0$ set
+
+$$
+\xi_{k+1}=(\xi_k+X_{k+1})\eta_{k+1},
+$$
+
+where $X_{k+1}$ is `u (.inl (k + 1))` and $\eta_{k+1}$ is `u (.inr k)`. Under
+`limitMeasure` these inputs and the initial value are jointly independent: $\xi_0$ and
+the innovations $X_{k+1}$ have rate-one exponential law, and the multipliers $\eta_{k+1}$
+are uniform on $(0,1)$. The multiplier in this update is also the second component of
+the output pair $(\xi_{k+1},\eta_{k+1})$.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§3, (3.6) with the initial law of Theorem 2. -/
 def xi (u : (ℕ ⊕ ℕ) → ℝ) : ℕ → ℝ
   | 0 => u (.inl 0)
   | k + 1 => (xi u k + u (.inl (k + 1))) * u (.inr k)
@@ -257,7 +307,7 @@ def exposure (es : List (ℕ × ℝ)) (t : ℝ) : ℝ := t + (es.map fun e => mi
 
 /-- Edge `j` is live at `t` if it is the permanent edge (label 1) or the list contains
 `(j, h)` with `t < h`. A finite edge is no longer available at its own height. -/
-def live (es : List (ℕ × ℝ)) (j : ℕ) (t : ℝ) : Prop :=
+def IsLive (es : List (ℕ × ℝ)) (j : ℕ) (t : ℝ) : Prop :=
   j = 1 ∨ ∃ h, (j, h) ∈ es ∧ t < h
 
 /-- The density for hitting one specified label at time $t$ is
@@ -265,7 +315,7 @@ $\exp(-\operatorname{exposure}(es,t))$ if $t\ge 0$ and the edge is live, and zer
 This is a per-edge density: it has no factor counting the other live edges. -/
 def edgeDensity (es : List (ℕ × ℝ)) (j : ℕ) (t : ℝ) : ENNReal := by
   classical
-  exact if 0 ≤ t ∧ live es j t then ENNReal.ofReal (Real.exp (-exposure es t)) else 0
+  exact if 0 ≤ t ∧ IsLive es j t then ENNReal.ofReal (Real.exp (-exposure es t)) else 0
 
 /-- If the permanent edge's clock rings no later than any finite-edge clock, it is
 selected regardless of the older heights. This includes ties in the totalized model. -/
@@ -331,7 +381,11 @@ private theorem row_survival (n : ℕ) (bs : List (ℕ × ℝ)) (hd : (bs.map Pr
 
 /-- Fix an older tree with distinct finite edge labels at least $2$ and nonnegative heights.
 For $t\ge 0$ the probability that a fresh clock row attaches at height at least $t$ is
-$\exp(-\operatorname{exposure}(es,t))$ (the fixed-tree form of Yuan's (2.1)). -/
+$\exp(-\operatorname{exposure}(es,t))$, the fixed-tree form of the conditional survival law.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§2, (2.1). -/
 theorem attachment_survival (es : List (ℕ × ℝ)) (n : ℕ) (t : ℝ) (ht : 0 ≤ t)
     (hd : (es.map Prod.fst).Nodup) (hv : ∀ e ∈ es, 2 ≤ e.1 ∧ 0 ≤ e.2) :
     treeMeasure.real {ω | t ≤ (chooseEdge (fun j => ω (n, j)) es).2} =

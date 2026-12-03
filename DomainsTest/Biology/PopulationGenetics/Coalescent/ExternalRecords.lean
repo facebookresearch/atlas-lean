@@ -32,21 +32,21 @@ example : attachment (race 4) 1 = (1, 7) := by norm_num [race, attachment, older
 example : exposure [(2, 4)] 6 = 10 := by norm_num [exposure]
 
 -- The permanent edge stays live; a finite edge expires exactly at its attachment height.
-private theorem live_at_cutoff : live [(2, 4)] 2 3 ∧ ¬ live [(2, 4)] 2 4 ∧
-    live [(2, 4)] 1 5 ∧ ¬ live [(2, 4)] 3 1 := by
-  norm_num [live]
+private theorem live_at_cutoff : IsLive [(2, 4)] 2 3 ∧ ¬ IsLive [(2, 4)] 2 4 ∧
+    IsLive [(2, 4)] 1 5 ∧ ¬ IsLive [(2, 4)] 3 1 := by
+  norm_num [IsLive]
 
 -- Both edges are live at time 3. Each target has density exp(-6), not 2 * exp(-6).
 private theorem density_per_live_target :
     edgeDensity [(2, 4)] 1 3 = ENNReal.ofReal (Real.exp (-6)) ∧
     edgeDensity [(2, 4)] 2 3 = ENNReal.ofReal (Real.exp (-6)) := by
-  norm_num [edgeDensity, live, exposure]
+  norm_num [edgeDensity, IsLive, exposure]
 
 private theorem density_support : edgeDensity [(2, 4)] 2 4 = 0 ∧
     edgeDensity [(2, 4)] 2 5 = 0 ∧ edgeDensity [(2, 4)] 3 1 = 0 ∧
     edgeDensity [(2, 4)] 1 (-1) = 0 ∧ edgeDensity [(2, 4)] 2 0 = 1 ∧
     edgeDensity [(2, 4)] 1 5 = ENNReal.ofReal (Real.exp (-9)) := by
-  norm_num [edgeDensity, live, exposure]
+  norm_num [edgeDensity, IsLive, exposure]
 
 -- The point value drops at 4, even though a single endpoint does not affect the integral.
 private theorem blockCount_at_cutoff : blockCount [(2, 4)] 3 = 2 ∧
