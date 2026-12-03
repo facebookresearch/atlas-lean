@@ -12,10 +12,7 @@ import MathlibExt.CategoryTheory.HermitianDuality.Equivalence
 import MathlibExt.CategoryTheory.HermitianDuality.Kernels
 import MathlibExt.CategoryTheory.HermitianDuality.Transport
 import Mathlib.CategoryTheory.SingleObj
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
