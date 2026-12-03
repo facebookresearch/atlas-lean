@@ -73,21 +73,21 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 noncomputable instance horizontalCompleteFilteredTotalMap_mono
     {i j : EInt} (h : i ≤ j) :
     Mono (canonicalCompletedMap K h) :=
-  mono_of_mono_fac (horizontalCompleteFilteredTotalMap_toTotal K h)
+  mono_of_mono_fac (partialTotalEIntFiltration_map_comp_ι K h)
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category, a∈ℤ with a≥0 and t∈ℕ with t≤a.toNat, the stage inclusion
 F_a → Tot(K) is an isomorphism in degree t.
 Every total bidegree in that degree has horizontal coordinate at most a. -/
-theorem horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg
+theorem partialTotalEIntFiltrationι_f_isIso_of_nonneg
     (a : ℤ) (ha : 0 ≤ a) (t : ℕ) (ht : t ≤ a.toNat) :
-    IsIso ((horizontalCompleteFilteredTotalToTotal K (a : EInt)).f t) := by
+    IsIso ((partialTotalEIntFiltrationι K (a : EInt)).f t) := by
   change IsIso (((if 0 ≤ a then
       (horizontalTotalFiltration K).toMonoOver.obj a.toNat
     else horizontalCompleteFilteredTotalZeroMonoOver K).arrow).f t)
   rw [ite_eq_left ha]
   change IsIso ((partialTotalι K a.toNat).f t)
-  exact (horizontalFilteredTotalIsoOfLE K a.toNat t ht).isIso_hom
+  exact (partialTotalXIsoOfLE K a.toNat t ht).isIso_hom
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category, i≤j in EInt and t∈ℕ, if both degree-t inclusions
@@ -96,17 +96,17 @@ degree-t transition F_i → F_j is an isomorphism.
 The transition commutes with the two total inclusions. -/
 theorem horizontalCompleteFilteredTotalMap_f_isIso_of_toTotal
     {i j : EInt} (h : i ≤ j) (t : ℕ)
-    [hi : IsIso ((horizontalCompleteFilteredTotalToTotal K i).f t)]
-    [hj : IsIso ((horizontalCompleteFilteredTotalToTotal K j).f t)] :
+    [hi : IsIso ((partialTotalEIntFiltrationι K i).f t)]
+    [hj : IsIso ((partialTotalEIntFiltrationι K j).f t)] :
     IsIso ((canonicalCompletedMap K h).f t) := by
   have hcomp : IsIso ((canonicalCompletedMap K h).f t ≫
-      (horizontalCompleteFilteredTotalToTotal K j).f t) := by
+      (partialTotalEIntFiltrationι K j).f t) := by
     rw [← HomologicalComplex.comp_f,
-      horizontalCompleteFilteredTotalMap_toTotal]
+      partialTotalEIntFiltration_map_comp_ι]
     infer_instance
   exact @IsIso.of_isIso_comp_right _ _ _ _ _
     ((canonicalCompletedMap K h).f t)
-    ((horizontalCompleteFilteredTotalToTotal K j).f t) hj hcomp
+    ((partialTotalEIntFiltrationι K j).f t) hj hcomp
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category, if the degree-t component of F_i → F_j is an
@@ -308,18 +308,18 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
   let hij :=
     CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃_le
       r r' pq hrr' hr
-  have hsrc : IsIso ((horizontalCompleteFilteredTotalToTotal K
+  have hsrc : IsIso ((partialTotalEIntFiltrationι K
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃
         r pq hr)).f t) := by
-    change IsIso ((horizontalCompleteFilteredTotalToTotal K
+    change IsIso ((partialTotalEIntFiltrationι K
       (@WithBotTop.coe ℤ a)).f t)
-    exact horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg K a ha t hta
-  have htgt : IsIso ((horizontalCompleteFilteredTotalToTotal K
+    exact partialTotalEIntFiltrationι_f_isIso_of_nonneg K a ha t hta
+  have htgt : IsIso ((partialTotalEIntFiltrationι K
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃
         r' pq (by lia))).f t) := by
-    change IsIso ((horizontalCompleteFilteredTotalToTotal K
+    change IsIso ((partialTotalEIntFiltrationι K
       (@WithBotTop.coe ℤ b)).f t)
-    exact horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg K b hb t htb
+    exact partialTotalEIntFiltrationι_f_isIso_of_nonneg K b hb t htb
   have hmap : IsIso ((canonicalCompletedMap K hij).f t) :=
     horizontalCompleteFilteredTotalMap_f_isIso_of_toTotal K hij t
       (hi := hsrc) (hj := htgt)

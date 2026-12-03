@@ -48,10 +48,12 @@ noncomputable def horizontalTotalFilteredObjectMap (f : K ⟶ L) :
     (fun p => K.partialTotalHom f p)
     (fun p => K.partialTotalHom_ι_naturality f p)
 
+omit [HasZeroObject C] in
 @[simp]
 theorem horizontalTotalFilteredObjectMap_hom (f : K ⟶ L) :
     (horizontalTotalFilteredObjectMap f).hom = total.map f (ComplexShape.down ℕ) := rfl
 
+omit [HasZeroObject C] in
 @[simp]
 theorem horizontalTotalFilteredObjectMap_natTrans_app (f : K ⟶ L) (p : ℕ) :
     (horizontalTotalFilteredObjectMap f).natTrans.app p = K.partialTotalHom f p := rfl
