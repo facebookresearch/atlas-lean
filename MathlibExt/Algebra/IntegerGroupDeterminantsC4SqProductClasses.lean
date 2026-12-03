@@ -78,7 +78,7 @@ public theorem c4Sq_circulantDetFour_product_classes (a : Fin 4 × Fin 4 → ℤ
     have hsign : s = 1 ∨ s = -1 := by dsimp only [s]; omega
     rcases hsign with hsign | hsign <;> rw [hsign] <;> decide
   have hparity (i j : Fin 4) : (b i + b j) % 2 = (c i + c j) % 2 := by
-    simp only [b, c, c4SqB, c4SqC]
+    simp only [b, c, c4SqB_apply, c4SqC_apply]
     omega
   have hb : circulantDetFour b ≡ s * (1 - 4 * x) [ZMOD 16] :=
     circulantDetFour_mod_sixteen_signed b
@@ -144,50 +144,52 @@ public theorem five_thirteen_mem_primesFiveModEight :
   ⟨⟨by norm_num, Int.prime_iff_natAbs_prime.2 (by decide), by norm_num⟩,
     ⟨by norm_num, Int.prime_iff_natAbs_prime.2 (by decide), by norm_num⟩⟩
 
--- The Gaussian-norm instance of Corollary 3. The square part is 1 modulo 8;
--- if every prime in the remaining part were 1 modulo 8, so would be the norm.
-private theorem gaussianNorm_prime_five_mod_eight (z : GaussianInt)
-    (hz : z.norm ≡ -3 [ZMOD 8]) :
-    ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ z.norm = (8 * k + 1) * (8 * l - 3) := by
-  let n := z.re.natAbs ^ 2 + z.im.natAbs ^ 2
-  have hn : (n : ℤ) = z.norm := by
-    simp only [n, Nat.cast_add, Nat.cast_pow, Int.natCast_natAbs, sq_abs, Zsqrtd.norm_def]
-    ring
+/-- **Sums of two squares congruent to −3 modulo 8.** Let $a$ and $b$ be integers with
+$a^2 + b^2 \equiv -3 \pmod 8$. Then there are integers $k$ and $l$ such that $8l - 3$ lies in
+the set $P$ of positive primes congruent to $5$ modulo $8$, and $a^2 + b^2 = (8k + 1)(8l - 3)$.
+
+Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
+C_4^2*, INTEGERS 24 (2024), Article A30, Corollary 3 (`integers-2024-A30-cor-3`). -/
+public theorem sq_add_sq_eq_mul_of_mod_eight (a b : ℤ) (h : a ^ 2 + b ^ 2 ≡ -3 [ZMOD 8]) :
+    ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ a ^ 2 + b ^ 2 = (8 * k + 1) * (8 * l - 3) := by
+  let n := a.natAbs ^ 2 + b.natAbs ^ 2
+  have hn : (n : ℤ) = a ^ 2 + b ^ 2 := by
+    simp only [n, Nat.cast_add, Nat.cast_pow, Int.natCast_natAbs, sq_abs]
   have hn₅ : (n : ZMod 8) = 5 := by
-    have h := (ZMod.intCast_eq_intCast_iff (n : ℤ) (-3) 8).mpr (hn ▸ hz)
+    have h := (ZMod.intCast_eq_intCast_iff (n : ℤ) (-3) 8).mpr (hn ▸ h)
     exact (Int.cast_natCast n).symm.trans (h.trans (by decide))
-  obtain ⟨g, b, hnFac, hb⟩ := Nat.eq_sq_add_sq_iff_eq_sq_mul.mp
+  obtain ⟨g, d, hnFac, hd⟩ := Nat.eq_sq_add_sq_iff_eq_sq_mul.mp
     (show ∃ x y : ℕ, n = x ^ 2 + y ^ 2 from ⟨_, _, rfl⟩)
   have hn₅' := (ZMod.natCast_eq_natCast_iff' n 5 8).mp (by simpa using hn₅)
-  have hnot : ¬ 2 ∣ g ^ 2 * b := by rw [← hnFac]; omega
+  have hnot : ¬ 2 ∣ g ^ 2 * d := by rw [← hnFac]; omega
   have hg : g % 2 = 1 := by
     by_contra h
     have hd : 2 ∣ g := by omega
     exact hnot (dvd_mul_of_dvd_left (dvd_pow hd (by decide : 2 ≠ 0)) _)
-  have hbodd : ¬ 2 ∣ b := fun h => hnot (dvd_mul_of_dvd_right h _)
-  have hb₀ : b ≠ 0 := by rintro rfl; exact hbodd (dvd_zero 2)
+  have hbodd : ¬ 2 ∣ d := fun h => hnot (dvd_mul_of_dvd_right h _)
+  have hb₀ : d ≠ 0 := by rintro rfl; exact hbodd (dvd_zero 2)
   have hgSq : (g : ZMod 8) ^ 2 = 1 := by
     have oddSq : ∀ x : ZMod 8, x.val % 2 = 1 → x ^ 2 = 1 := by decide
     exact oddSq _ (by rw [ZMod.val_natCast]; omega)
-  have hb₅ : (b : ZMod 8) = 5 := by
+  have hb₅ : (d : ZMod 8) = 5 := by
     simpa only [Nat.cast_mul, Nat.cast_pow, hgSq, one_mul] using
-      (show ((g ^ 2 * b : ℕ) : ZMod 8) = 5 from hnFac ▸ hn₅)
-  have hex : ∃ p ∈ b.primeFactors, p % 8 = 5 := by
+      (show ((g ^ 2 * d : ℕ) : ZMod 8) = 5 from hnFac ▸ hn₅)
+  have hex : ∃ p ∈ d.primeFactors, p % 8 = 5 := by
     by_contra! hnone
-    have hall : ∀ p ∈ b.primeFactors, (p : ZMod 8) ^ b.factorization p = 1 := by
+    have hall : ∀ p ∈ d.primeFactors, (p : ZMod 8) ^ d.factorization p = 1 := by
       intro p hp
       have hpOdd : ¬ 2 ∣ p := fun h => hbodd (h.trans (Nat.dvd_of_mem_primeFactors hp))
-      have hpFour := Nat.mod_four_ne_three_of_mem_primeFactors_of_isSquare_neg_one hp hb
+      have hpFour := Nat.mod_four_ne_three_of_mem_primeFactors_of_isSquare_neg_one hp hd
       have hpOne : p % 8 = 1 := by have := hnone p hp; omega
       rw [show (p : ZMod 8) = 1 by exact (ZMod.natCast_eq_natCast_iff' p 1 8).mpr hpOne,
         one_pow]
-    have hb₁ : (b : ZMod 8) = 1 := by
+    have hb₁ : (d : ZMod 8) = 1 := by
       rw [Nat.prod_primeFactors_pow_factorization hb₀, Nat.cast_prod]
       simp only [Nat.cast_pow]
       exact Finset.prod_eq_one hall
     exact (by decide : (5 : ZMod 8) ≠ 1) (hb₅.symm.trans hb₁)
   obtain ⟨p, hp, hp₅⟩ := hex
-  obtain ⟨r, hr⟩ := (Nat.dvd_of_mem_primeFactors hp).trans (show b ∣ n from by
+  obtain ⟨r, hr⟩ := (Nat.dvd_of_mem_primeFactors hp).trans (show d ∣ n from by
     rw [hnFac]; exact dvd_mul_left _ _)
   have hpCast := (ZMod.natCast_eq_natCast_iff' p 5 8).mpr hp₅
   have hrCast : (r : ZMod 8) = 1 := by
@@ -207,6 +209,15 @@ private theorem gaussianNorm_prime_five_mod_eight (z : GaussianInt)
       by omega⟩
   refine ⟨(r : ℤ) / 8, (p : ℤ) / 8 + 1, by rwa [← hpEq], ?_⟩
   rw [← hn, ← hpEq, ← hrEq, hr, Nat.cast_mul, mul_comm]
+
+private theorem gaussian_norm_eq_mul_of_modEq_neg_three (z : GaussianInt)
+    (hz : z.norm ≡ -3 [ZMOD 8]) :
+    ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ z.norm = (8 * k + 1) * (8 * l - 3) := by
+  have hnorm : z.norm = z.re ^ 2 + z.im ^ 2 := by
+    simp only [Zsqrtd.norm_def]
+    ring
+  rw [hnorm] at hz ⊢
+  exact sq_add_sq_eq_mul_of_mod_eight _ _ hz
 
 /-- **Two prime factors ≡ −3 mod 8 of ββ̄γγ̄ (C₄²).** Let $a$ be an integer-valued function on
 $C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$, with associated integers $b_i$, $c_i$ $(0 \le i \le 3)$
@@ -247,8 +258,8 @@ public theorem c4Sq_norm_beta_gamma_prime_factors (a : Fin 4 × Fin 4 → ℤ)
     have hcongr : (c4SqGamma a).norm ≡ (c4SqBeta a).norm [ZMOD 8] := by
       simpa only [sub_sub_cancel, sub_zero] using hself.sub hzero
     exact hcongr.trans hβ
-  obtain ⟨m', m, hm, hβFac⟩ := gaussianNorm_prime_five_mod_eight _ hβ
-  obtain ⟨n', n, hn, hγFac⟩ := gaussianNorm_prime_five_mod_eight _ hγ
+  obtain ⟨m', m, hm, hβFac⟩ := gaussian_norm_eq_mul_of_modEq_neg_three _ hβ
+  obtain ⟨n', n, hn, hγFac⟩ := gaussian_norm_eq_mul_of_modEq_neg_three _ hγ
   let j := 8 * m' * n' + m' + n'
   have hN : N = (8 * j + 1) * (8 * m - 3) * (8 * n - 3) := by
     dsimp only [N, j]
