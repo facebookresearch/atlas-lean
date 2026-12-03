@@ -18,4 +18,4 @@ logarithmic window of length one gives c_h=C; the quantile formula then gives μ
 
 ## Sources
 
-- Thierry Fack and Hideki Kosaki, Generalized s-numbers of τ-measurable operators, Pacific Journal of Mathematics 123 (1986), 269–300 — [checked edition](https://msp.org/pjm/1986/123-2/pjm-v123-n2-p03-s.pdf), Lemma 1.7 and its spectral-tail proof, pp.273–274; Definition 2.1 printedp.273.
+- Thierry Fack and Hideki Kosaki, Generalized s-numbers of τ-measurable operators, Pacific Journal of Mathematics 123 (1986), 269–300 — [checked edition](https://msp.org/pjm/1986/123-2/pjm-v123-n2-p03-s.pdf), Lemma 1.7 and its spectral-tail proof, pp.273–274; Definition 2.1 printed p. 273.

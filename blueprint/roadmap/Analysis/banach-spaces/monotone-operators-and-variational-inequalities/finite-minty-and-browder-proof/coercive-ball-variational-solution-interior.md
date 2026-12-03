@@ -8,7 +8,7 @@ Existence follows from the continuous variational inequality on the closed ball.
 
 ## Depends on
 
-- [Monotone maps into a dual space](../monotone-map.md)
+- [Monotone maps into a dual space](../../../banach-spaces/monotone-operators-and-variational-inequalities/monotone-map.md)
 
 ## Proof depends on
 

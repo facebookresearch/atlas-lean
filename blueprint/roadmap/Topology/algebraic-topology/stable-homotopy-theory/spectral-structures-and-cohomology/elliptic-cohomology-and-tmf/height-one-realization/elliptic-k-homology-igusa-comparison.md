@@ -14,7 +14,7 @@ K-homology algebra.
 ## Depends on
 
 - [Elliptic spectrum](../spectral-sheaves-and-gluing/elliptic-cohomology-and-modular-forms/elliptic-spectrum.md)
-- [Igusa level structure on an ordinary elliptic formal group](../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-structure.md)
+- [Igusa level structure on an ordinary elliptic formal group](../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-structure.md)
 - [Complex topological $K$-theory in degree zero](../../../complex-k-theory.md)
 - [Chromatic localization](../../../../chromatic-homotopy-theory/chromatic-localization.md)
 

@@ -8,11 +8,11 @@ Use the existing weak Minty inequality to choose u with ⟨Av,u-v⟩≤0 for v�
 
 ## Depends on
 
-- [Monotone maps into a dual space](../monotone-map.md)
+- [Monotone maps into a dual space](../../../banach-spaces/monotone-operators-and-variational-inequalities/monotone-map.md)
 
 ## Proof depends on
 
-- [Weak variational inequality for a monotone map](../minty-weak-variational-inequality.md)
+- [Weak variational inequality for a monotone map](../../../banach-spaces/monotone-operators-and-variational-inequalities/minty-weak-variational-inequality.md)
 
 ## Sources
 

@@ -8,8 +8,8 @@ Interchange i and j in half of the sum to get F(λ,λ)=one-half sum_(i,j)λ_iλ_
 
 ## Depends on
 
-- [Monotone maps into a dual space](../monotone-map.md)
-- [The probability simplex](../../mirror-descent/simplex.md)
+- [Monotone maps into a dual space](../../../banach-spaces/monotone-operators-and-variational-inequalities/monotone-map.md)
+- [The probability simplex](../../../convex-analysis-and-variations/mirror-descent/simplex.md)
 
 ## Sources
 

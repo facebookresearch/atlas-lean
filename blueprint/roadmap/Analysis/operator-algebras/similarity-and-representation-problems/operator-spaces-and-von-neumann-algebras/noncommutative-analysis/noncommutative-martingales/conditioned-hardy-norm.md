@@ -8,7 +8,7 @@ on analytic dense vectors and completed.
 
 ## Construction
 
-TheHaagerup definitions are first made on analytic dense vectors andcompleted;
+The Haagerup definitions are first made on analytic dense vectors and completed;
 conditional products use the preserving expectations.
 
 ## Depends on
@@ -18,5 +18,5 @@ conditional products use the preserving expectations.
 
 ## Sources
 
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), ConditionedHardy definitions immediately beforeTheorem 6.6.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Conditioned Hardy definitions immediately before Theorem 6.6.
 - Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1 preliminaries.

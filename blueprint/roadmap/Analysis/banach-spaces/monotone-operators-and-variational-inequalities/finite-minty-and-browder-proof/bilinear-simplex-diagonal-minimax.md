@@ -8,7 +8,7 @@ Apply the matrix minimax theorem with the first argument minimizing and the seco
 
 ## Depends on
 
-- [The probability simplex](../../mirror-descent/simplex.md)
+- [The probability simplex](../../../convex-analysis-and-variations/mirror-descent/simplex.md)
 
 ## Proof depends on
 

@@ -8,7 +8,7 @@ The difference (A-f)(u)-(A-f)(v) equals Au-Av. Further ⟨(A-f)v,v⟩/||v||≥�
 
 ## Depends on
 
-- [Monotone maps into a dual space](../monotone-map.md)
+- [Monotone maps into a dual space](../../../banach-spaces/monotone-operators-and-variational-inequalities/monotone-map.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
 
 ## Sources

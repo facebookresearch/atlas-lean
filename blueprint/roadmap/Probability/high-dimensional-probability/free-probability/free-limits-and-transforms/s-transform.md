@@ -1,7 +1,7 @@
 # The S-transform
 
-For a variablea with φ(a)≠0, let m_a(z)=Σ_{n≥1}φ(a^n)z^n and let m_a^{⟨−1⟩} be its
-compositional inverse. DefineS_a(z)=((1+z)/z)m_a^{⟨−1⟩}(z). This is a formal power
+For a variable a with φ(a)≠0, let m_a(z)=Σ_{n≥1}φ(a^n)z^n and let m_a^{⟨−1⟩} be its
+compositional inverse. Define S_a(z)=((1+z)/z)m_a^{⟨−1⟩}(z). This is a formal power
 series since the inverse has zero constant term.
 
 ## Construction
