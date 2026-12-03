@@ -1,4 +1,4 @@
-# Hardness of closest-vector and decoding gaps
+# Closest-vector and decoding gaps
 
 - [Binary promise reductions for lattice and decoding problems](promise-reductions-for-lattices-and-linear-codes.md)
 - [Euclidean closest-vector gap hardness with integral target](euclidean-gap-closest-vector-hardness.md)

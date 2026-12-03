@@ -11,6 +11,7 @@
 - [Finite multiple zeta value of level $N$ with a color map](finite-mzvcolored.md)
 - [The empty color map gives zero](finite-mzvcolored-none.md)
 - [A constant color map gives the colored harmonic sum](finite-mzvcolored-some.md)
+- [Finite multiple zeta values as a sum with a color-map test](finite-mzvcolored-eq-sum-ite.md)
 - [Reversal for finite multiple zeta values of level $N$](finite-mzvcolored-eq-neg-one-pow-mul-rev.md)
 - [Decomposition of finite multiple zeta values into level-$N$ pieces](colored-finite-mzv-one-eq-pow-mul-sum-pr.md)
 - [Raising the level of finite multiple zeta values](exists-finite-mzvcolored-eq-sum-of-dvd.md)
