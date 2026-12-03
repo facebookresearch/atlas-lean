@@ -4,7 +4,7 @@
 
 $$\tilde G_k(\rho) = \Delta\,\tilde G_{k-1}(\rho) + (1-\Delta)\,\tilde G_{k-1}\big(\max(1,\rho/n)\big) + \int_1^{\min(\rho,n)}\tilde G_{k-1}(\rho/r)\,dr, \qquad \tilde G_0(\rho) = \Theta(\rho-1),$$
 
-which gives the lower bound for $\Delta = 0$ and the upper bound for $\Delta = 1$ on the rank-product count $G_k(\rho)$ for $n$ molecules and $k$ experiments.
+which for $\Delta = 1$ is the source's upper-bound recursion (2) and for $\Delta = 0$ its recursion (3), both on [Null distribution recursion and integral bounds for the rank product](null-distribution-recursion-and-integral-bounds-for-the-rank-product.md), for the rank-product count $G_k(\rho)$ of $n$ molecules and $k$ experiments.
 
 **Theorem (piecewise recursion).** Write $\tilde G_k(\rho) = n^k$ for $\rho \ge n^k$, $\tilde G_k(\rho) = 0$ for $\rho < 1$, and $\tilde G_k(\rho) = \tilde G_{kj}(\rho)$ on $n^{k-j} \le \rho < n^{k-j+1}$, $j = 1,\dots,k$ (so $j = \lceil k - \log\rho/\log n\rceil$), with $\tilde G_{k0} \equiv n^k$. Then for $1 \le j \le k-1$
 
@@ -17,6 +17,10 @@ and $\tilde G_{kk}(\rho) = \Delta\,\tilde G_{k-1,k-1}(\rho) + (1-\Delta) + \int_
 $$\tilde G_{kj}(\rho) = \varepsilon_{kj} + \delta_{kj}\,\rho + \sum_m \gamma_{kj,m}\,\rho\Big(\log\frac{\rho}{n^{k-j+\beta_{kj,m}}}\Big)^{\alpha_{kj,m}},$$
 
 and the parameters $(\alpha,\beta,\gamma,\delta,\varepsilon)$ obey explicit linear update rules in $(k,j)$ initialized at $\varepsilon_{k0} = n^k$, $\delta_{k0} = 0$ and empty $\alpha,\beta,\gamma$.
+
+## Remarks
+
+The source says that setting $\Delta$ to $0$ or $1$ gives the recursion for the lower and the upper bound, respectively (Methods, after Eq (4)). For $\Delta = 0$ that is its recursion (3), and the lower bound it claims for it fails (see [Null distribution recursion and integral bounds for the rank product](null-distribution-recursion-and-integral-bounds-for-the-rank-product.md)).
 
 ## Depends on
 
