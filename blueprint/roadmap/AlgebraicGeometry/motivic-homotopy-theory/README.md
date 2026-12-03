@@ -12,3 +12,7 @@ The homotopy theory of smooth schemes in which the affine line is contractible, 
 - [Norm residue proof](norm-residue-proof/README.md)
 
 - [Normed and hermitian spectra](normed-and-hermitian-spectra/README.md)
+
+## Further constructions and results
+
+- [Motives and cohomology](motives-and-cohomology/README.md)
