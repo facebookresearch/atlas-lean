@@ -14,8 +14,9 @@ public import MathlibExt.Probability.Distributions.FixedLogMean
 
 Source: N. Eling, A. C. Richard, S. Richardson, J. C. Marioni and C. A. Vallejos,
 “Correcting the Mean-Variance Dependency for Differential Variability Testing Using Single-Cell
-RNA Sequencing Data”, *Cell Systems* 7 (2018), 284–294.e12, STAR Methods, Propositions 1–3,
-equations (39)–(53). <https://doi.org/10.1016/j.cels.2018.06.011>
+RNA Sequencing Data”, *Cell Systems* 7 (2018), 284–294.e12, STAR Methods: “Identifiability and
+Prior Specification”, equations (39)–(40), and “A Correlated Prior to Satisfy the Identifiability
+Restriction”, Propositions 1–3, equations (41)–(53). <https://doi.org/10.1016/j.cels.2018.06.011>
 -/
 
 public section
@@ -25,18 +26,18 @@ open MeasureTheory WithLp
 namespace ProbabilityTheory.FixedLogMean
 
 /-- **Geometric-mean constrained Gaussian prior (Eling et al., Propositions 1–3).**
-For `q = n + 1` independent positive log-normal factors with log variance `a² > 0`, fix a
-positive geometric mean `u₀`. On positive factors the restriction is equivalent to fixing the
-sample log mean. A version of the conditional log law, evaluated at `log u₀`, is Gaussian with
-constant mean `log u₀` and covariance `a² (I − 11ᵀ/q)`. It lies on the sum hyperplane and its
-covariance has rank `q − 1`. After any one coordinate is deleted, the retained log vector has
-a nonsingular Gaussian marginal with the corresponding principal covariance block; the sum fixes
-the deleted coordinate.
-After two distinct coordinates are deleted, either one's conditional law has mean half the
-remaining sum and variance `a²/2`. Conditional kernel equalities are marginal-almost-everywhere;
-the specified version at the fixed geometric mean does not depend on choosing values of an
-arbitrary conditional distribution at a null observation. -/
-theorem geometricMeanPrior (n : ℕ) {u₀ a : ℝ} (hu₀ : 0 < u₀) (ha : 0 < a) :
+Let `q = n + 1` and `a > 0`. Before conditioning, the `q` positive factors are independent
+log-normal variables: each log has mean zero and common variance `a²`. For a prescribed
+geometric mean `u₀ > 0`, the restriction is equivalent to fixing the sample log mean at
+`m = log u₀`. The conditional log-vector kernel given this statistic agrees almost everywhere
+with an explicit version. At this specified `m` the version is Gaussian with mean `m` in every
+coordinate and covariance `a² (I − 11ᵀ/q)` of rank `q − 1`; the log coordinates sum to `q * m`
+almost surely. After deleting any one coordinate, the retained log vector has a nonsingular
+Gaussian marginal and the deleted coordinate is determined by the sum. If two distinct
+coordinates are deleted, then for almost every retained log vector `y`, either deleted coordinate
+has Gaussian conditional law with mean `(q * m - ∑ j, y j) / 2` and variance `a² / 2`, where
+`j` ranges over the retained coordinates. This last case requires `q ≥ 2`. -/
+theorem geometric_mean_prior (n : ℕ) {u₀ a : ℝ} (hu₀ : 0 < u₀) (ha : 0 < a) :
     let q := n + 1
     let m := Real.log u₀
     let P := Measure.pi (fun _ : Fin q => logNormalMeasure 0 (NNReal.mk (a ^ 2) (sq_nonneg _)))
@@ -61,7 +62,7 @@ theorem geometricMeanPrior (n : ℕ) {u₀ a : ℝ} (hu₀ : 0 < u₀) (ha : 0 <
         gaussianReal ((q * m - ∑ j, y j) / 2) (a ^ 2 / 2).toNNReal) := by
   dsimp only
   have hq := Nat.zero_lt_succ n
-  refine ⟨fun u hu => geometricMean_iff hu hu₀, givenLogNormalMean hq a,
+  refine ⟨fun u hu => geometric_mean_iff hu hu₀, given_log_normal_mean hq a,
     priorKernel_apply .., ?_, ?_, ?_, ?_⟩
   · simpa only [priorKernel_apply] using concentrated hq (Real.log u₀) a
   · simpa using covariance_rank hq ha.ne'
@@ -69,10 +70,10 @@ theorem geometricMeanPrior (n : ℕ) {u₀ a : ℝ} (hu₀ : 0 < u₀) (ha : 0 <
     refine ⟨covariance_posDef (J := ↥(Finset.univ.erase r)) ⟨Subtype.val, Subtype.val_injective⟩
       (by simp) ha.ne', ?_, ?_⟩
     · simpa only [priorKernel_apply, Function.Embedding.coeFn_mk] using
-        restrictLaw (J := ↥(Finset.univ.erase r)) hq ⟨Subtype.val, Subtype.val_injective⟩
+        restrict_law (J := ↥(Finset.univ.erase r)) hq ⟨Subtype.val, Subtype.val_injective⟩
           (Real.log u₀) a
-    · simpa only [priorKernel_apply] using givenOthers r (Real.log u₀) a
+    · simpa only [priorKernel_apply] using given_others r (Real.log u₀) a
   · intro i r hir
-    simpa only [priorKernel_apply] using givenAllButTwo i r hir (Real.log u₀) a
+    simpa only [priorKernel_apply] using given_all_but_two i r hir (Real.log u₀) a
 
 end ProbabilityTheory.FixedLogMean

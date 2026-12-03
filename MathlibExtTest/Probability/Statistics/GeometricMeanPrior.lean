@@ -37,7 +37,7 @@ example (m : ℝ) :
     let Y := fun x : EuclideanSpace ℝ (Fin 2) =>
       fun j : ↥((Finset.univ.erase (1 : Fin 2)).erase 0) => x j
     ∀ᵐ y ∂P.map Y, condDistrib (fun x => x 0) Y P y = gaussianReal m 2 := by
-  have h := givenAllButTwo (0 : Fin 2) 1 (by decide) m 2
+  have h := given_all_but_two (0 : Fin 2) 1 (by decide) m 2
   have empty : (Finset.univ.erase (1 : Fin 2)).erase 0 = ∅ := by decide
   have : IsEmpty (↥((Finset.univ.erase (1 : Fin 2)).erase 0)) := by rw [empty]; infer_instance
   filter_upwards [h] with y hy
@@ -55,14 +55,14 @@ example : (covBlock 3 1 : Matrix (Fin 2) (Fin 2) ℝ) 0 1 = -(1/3) ∧
   · norm_num [covBlock]
   · exact covariance_posDef (Fin.castLEEmb (by decide : 2 ≤ 3)) (by decide) one_ne_zero
 
--- In dimension three the paired update depends on the remaining observation.
+-- In dimension three the paired update depends on the retained log coordinate.
 example (m : ℝ) :
     let P := multivariateGaussian (toLp 2 fun _ : Fin 3 => m) (covBlock 3 2)
     let Y := fun x : EuclideanSpace ℝ (Fin 3) =>
       fun j : ↥((Finset.univ.erase (0 : Fin 3)).erase 2) => x j
     ∀ᵐ y ∂P.map Y, condDistrib (fun x => x 2) Y P y =
       gaussianReal ((3 * m - y ⟨1, by decide⟩) / 2) 2 := by
-  have h := givenAllButTwo (2 : Fin 3) 0 (by decide) m 2
+  have h := given_all_but_two (2 : Fin 3) 0 (by decide) m 2
   let : Unique ↥((Finset.univ.erase (0 : Fin 3)).erase 2) :=
     { default := ⟨1, by decide⟩
       uniq := by decide }
@@ -70,6 +70,34 @@ example (m : ℝ) :
   have hd : (default : ↥((Finset.univ.erase (0 : Fin 3)).erase 2)) = ⟨1, by decide⟩ := rfl
   norm_num [Fintype.sum_unique, hd] at hy ⊢
   exact hy
+
+-- With q = 3, m = 4 and scale 2, a retained log value below 3 makes the conditional
+-- center greater than 4.5, whereas half the retained value is below 1.5. This checks the
+-- conditional law almost everywhere, without evaluating an arbitrary version at a null point.
+example :
+    let P := multivariateGaussian (toLp 2 fun _ : Fin 3 => (4 : ℝ)) (covBlock 3 2)
+    let Y := fun x : EuclideanSpace ℝ (Fin 3) =>
+      fun j : ↥((Finset.univ.erase (0 : Fin 3)).erase 2) => x j
+    ∀ᵐ y ∂P.map Y, let t := y ⟨1, by decide⟩
+      condDistrib (fun x => x 2) Y P y = gaussianReal ((12 - t) / 2) 2 ∧
+      (t < 3 → 9 / 2 < (12 - t) / 2 ∧ t / 2 < 3 / 2) := by
+  have h := given_all_but_two (2 : Fin 3) 0 (by decide) 4 2
+  let : Unique ↥((Finset.univ.erase (0 : Fin 3)).erase 2) :=
+    { default := ⟨1, by decide⟩, uniq := by decide }
+  have hd : (default : ↥((Finset.univ.erase (0 : Fin 3)).erase 2)) = ⟨1, by decide⟩ := rfl
+  filter_upwards [h] with y hy
+  dsimp only
+  norm_num [Fintype.sum_unique, hd] at hy
+  exact ⟨hy, fun ht => ⟨by linarith, by linarith⟩⟩
+
+-- At the retained input 2, the displayed Gaussian version is N(5,2), not N(1,2).
+-- This compares formula values, not arbitrary conditional kernels at that single input.
+example : gaussianReal (((3 : ℝ) * 4 - 2) / 2) 2 = gaussianReal 5 2 ∧
+    gaussianReal (((3 : ℝ) * 4 - 2) / 2) 2 ≠ gaussianReal ((2 : ℝ) / 2) 2 := by
+  norm_num
+  intro h
+  have e := congrArg (fun ν : Measure ℝ => ∫ x, x ∂ν) h
+  norm_num at e
 
 -- Nonzero scale loses exactly one dimension, irrespective of its size.
 example : (covBlock 7 3 : Matrix (Fin 7) (Fin 7) ℝ).rank = 6 :=
