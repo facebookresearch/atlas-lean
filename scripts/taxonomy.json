@@ -13480,6 +13480,7 @@
   "Domains/Chemistry/ThermalBalances/HeatCascade": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Heat integration"},
   "Domains/Chemistry/Thermodynamics/EinsteinHeatCapacity": {"to": "Chemistry/chemical-thermodynamics", "title": "Quantum statistics and fluctuations"},
   "Domains/Chemistry/Thermodynamics/QuantumOscillatorHighTemp": {"to": "Chemistry/chemical-thermodynamics", "title": "Quantum statistics and fluctuations"},
+  "Domains/Chemistry/Transport/CatalystSlab": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
   "Domains/Chemistry/Transport/IdealReactorResidenceTimes": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "Domains/Chemistry/Transport/SerialTankResponse": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "Domains/Chemistry/Transport/SerialTransitLaw": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
