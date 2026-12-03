@@ -19,11 +19,11 @@ the two choices match and `(-1, 1)` when they differ. At every pure profile the 
 `-1` gains by switching sides, so the game has no pure Nash equilibrium.
 
 Its unique mixed Nash equilibrium has each player play each side with probability `1 / 2`.
-Against a mixed profile in which player `1` plays `true` with probability `q`, the two sides
-earn player `0` the opposite amounts `±(2q - 1)`; symmetrically for player `1`, and the two
-expected payoffs sum to zero. By `MixedNashExistence.isMixedNash_iff_forall_pureExpectedPayoff_le`
-a mixed profile is an equilibrium exactly when no pure deviation pays, which forces `2p - 1` and
-`2q - 1` to vanish.
+Against a mixed profile in which players `0` and `1` play `true` with probabilities `p` and `q`,
+the sides `true` and `false` earn player `0` the amounts `2q - 1` and `1 - 2q`, and earn player
+`1` the amounts `1 - 2p` and `2p - 1`; the two expected payoffs sum to zero. By
+`MixedNashExistence.isMixedNash_iff_forall_pureExpectedPayoff_le` a mixed profile is an
+equilibrium exactly when no pure deviation pays, which forces `2p - 1` and `2q - 1` to vanish.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ def matchingPennies : StrategicGame (Fin 2) (fun _ => Bool) where
   payoff i σ := if σ 0 = σ 1 then ![1, -1] i else ![-1, 1] i
   strategy_nonempty _ := inferInstance
 
-/-- At a pure profile of matching pennies, the player who gets `-1` gains by switching sides. -/
+-- At a pure profile of matching pennies, the player who gets `-1` gains by switching sides.
 private theorem matchingPennies_exists_payoff_lt_update (σ : Fin 2 → Bool) :
     ∃ (i : Fin 2) (t : Bool),
       matchingPennies.payoff i σ < matchingPennies.payoff i (Function.update σ i t) := by
@@ -66,7 +66,7 @@ private theorem matchingPennies_exists_payoff_lt_update (σ : Fin 2 → Bool) :
   · refine ⟨0, σ 1, ?_⟩
     simp [matchingPennies, h]
 
-/-- No pure profile of matching pennies is a pure Nash equilibrium of its cost view. -/
+-- No pure profile of matching pennies is a pure Nash equilibrium of its cost view.
 private theorem matchingPennies_not_isPureNash (σ : Fin 2 → Bool) :
     ¬ IsPureNash matchingPennies.cost σ := by
   intro hσ
@@ -75,20 +75,20 @@ private theorem matchingPennies_not_isPureNash (σ : Fin 2 → Bool) :
   rw [StrategicGame.cost_eq, StrategicGame.cost_eq] at hle
   linarith
 
-/-- A sum over the four pure profiles of a two-player game with sides `Bool`. -/
+-- A sum over the four pure profiles of a two-player game with sides `Bool`.
 private theorem sum_profiles (f : (Fin 2 → Bool) → ℝ) :
     ∑ s, f s = f ![true, true] + f ![true, false] + (f ![false, true] + f ![false, false]) := by
   rw [← (piFinTwoEquiv fun _ => Bool).symm.sum_comp, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool, piFinTwoEquiv_symm_apply]
   rfl
 
-/-- The two weights of a mixed strategy over `Bool` sum to `1`. -/
+-- The two weights of a mixed strategy over `Bool` sum to `1`.
 private theorem weights_true_add_false (τ : StdSimplex ℝ Bool) :
     τ.weights true + τ.weights false = 1 := by
   simpa [Fintype.sum_bool] using τ.total_of_fintype
 
-/-- Player `0`'s payoff from side `a` against `σ`: the probability that player `1` plays `a`
-minus the probability that it plays `!a`. -/
+-- Player `0`'s payoff from side `a` against `σ`: the probability that player `1` plays `a`
+-- minus the probability that it plays `!a`.
 private theorem matchingPennies_pureExpectedPayoff_zero (σ : Fin 2 → StdSimplex ℝ Bool)
     (a : Bool) :
     pureExpectedPayoff matchingPennies.payoff σ 0 a = (σ 1).weights a - (σ 1).weights (!a) := by
@@ -97,8 +97,8 @@ private theorem matchingPennies_pureExpectedPayoff_zero (σ : Fin 2 → StdSimpl
     simp [StdSimplex.weights_single, matchingPennies]
     ring
 
-/-- Player `1`'s payoff from side `b` against `σ`: the probability that player `0` plays `!b`
-minus the probability that it plays `b`. -/
+-- Player `1`'s payoff from side `b` against `σ`: the probability that player `0` plays `!b`
+-- minus the probability that it plays `b`.
 private theorem matchingPennies_pureExpectedPayoff_one (σ : Fin 2 → StdSimplex ℝ Bool)
     (b : Bool) :
     pureExpectedPayoff matchingPennies.payoff σ 1 b = (σ 0).weights (!b) - (σ 0).weights b := by
@@ -107,8 +107,8 @@ private theorem matchingPennies_pureExpectedPayoff_one (σ : Fin 2 → StdSimple
     simp [StdSimplex.weights_single, matchingPennies]
     ring
 
-/-- A mixed profile of matching pennies is a mixed Nash equilibrium exactly when each player
-plays each side with probability `1 / 2`. -/
+-- A mixed profile of matching pennies is a mixed Nash equilibrium exactly when each player
+-- plays each side with probability `1 / 2`.
 private theorem matchingPennies_isMixedNash_iff (σ : Fin 2 → StdSimplex ℝ Bool) :
     IsMixedNash matchingPennies.payoff σ ↔ ∀ i b, (σ i).weights b = 1 / 2 := by
   have hp := weights_true_add_false (σ 0)
@@ -144,8 +144,8 @@ private theorem matchingPennies_isMixedNash_iff (σ : Fin 2 → StdSimplex ℝ B
   · intro h i a
     fin_cases i <;> cases a <;> simp [u0t, u0f, u1t, u1f, e0, e1, h]
 
-/-- The mixed profile of matching pennies in which each player plays each side with
-probability `1 / 2`. -/
+-- The mixed profile of matching pennies in which each player plays each side with
+-- probability `1 / 2`.
 private noncomputable def uniformProfile : Fin 2 → StdSimplex ℝ Bool := fun _ =>
   StdSimplex.duple true false (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
 
