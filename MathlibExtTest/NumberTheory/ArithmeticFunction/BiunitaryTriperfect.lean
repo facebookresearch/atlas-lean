@@ -13,6 +13,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.PrimeFin
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect
 
 /-! # Tests for `MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect` -/
@@ -111,16 +112,6 @@ example : 7 ∣ sigmaBiunitary (13 ^ 4) ∧ 157 ∣ sigmaBiunitary (13 ^ 4) := b
   rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 4 (by decide)]
   norm_num [Finset.sum_range_succ]
 
--- A bounded divisibility check certifies primality without evaluating the divisor sum.
-private theorem prime_of_checked_divisors (p b : ℕ) (hp : 2 ≤ p) (hb : p.sqrt < b)
-    (h : ∀ k : Fin b, 2 ≤ k.val → ¬ k.val ∣ p) : p.Prime :=
-  Nat.prime_def_le_sqrt.mpr ⟨hp, fun m hm hms => h ⟨m, hms.trans_lt hb⟩ hm⟩
-
-set_option maxRecDepth 8192 in
-private theorem prime_witnesses : Nat.Prime 14281 ∧ Nat.Prime 30941 :=
-  ⟨prime_of_checked_divisors 14281 120 (by decide) (Nat.sqrt_lt.mpr (by decide)) (by decide),
-    prime_of_checked_divisors 30941 176 (by decide) (Nat.sqrt_lt.mpr (by decide)) (by decide)⟩
-
 -- The geometric block has length three (a multiple of three), four (even), or five (odd).
 example : (157 : ℕ) ≠ 61 ∧ Nat.Prime 157 ∧ Nat.Prime 61 ∧
     157 ∣ sigmaBiunitary (13 ^ 5) ∧ 61 ∣ sigmaBiunitary (13 ^ 5) ∧
@@ -133,14 +124,14 @@ example : (14281 : ℕ) ≠ 5 ∧ Nat.Prime 14281 ∧ Nat.Prime 5 ∧
     14281 ∣ sigmaBiunitary (13 ^ 7) ∧ 5 ∣ sigmaBiunitary (13 ^ 7) ∧
     14281 ∉ ({2, 3, 41, 547} : Finset ℕ) ∧ 5 ∉ ({2, 3, 41, 547} : Finset ℕ) := by
   rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 7 (by decide)]
-  refine ⟨by decide, prime_witnesses.1, by decide, ?_, ?_, by decide, by decide⟩ <;>
+  refine ⟨by decide, by norm_num, by decide, ?_, ?_, by decide, by decide⟩ <;>
     norm_num [Finset.sum_range_succ]
 
 example : (11 : ℕ) ≠ 30941 ∧ Nat.Prime 11 ∧ Nat.Prime 30941 ∧
     11 ∣ sigmaBiunitary (13 ^ 9) ∧ 30941 ∣ sigmaBiunitary (13 ^ 9) ∧
     11 ∉ ({2, 3, 41, 547} : Finset ℕ) ∧ 30941 ∉ ({2, 3, 41, 547} : Finset ℕ) := by
   rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 9 (by decide)]
-  refine ⟨by decide, by decide, prime_witnesses.2, ?_, ?_, by decide, by decide⟩ <;>
+  refine ⟨by decide, by decide, by norm_num, ?_, ?_, by decide, by decide⟩ <;>
     norm_num [Finset.sum_range_succ]
 
 -- Order certificates for the excluded primes and replacement prime divisibilities.
@@ -208,13 +199,11 @@ example : 13 ∣ sigmaBiunitary (3 ^ 12) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ^ 2 
 example : 7 ∣ sigmaBiunitary (3 ^ 16) ∧ Nat.Prime 7 ∧ 5 < 7 ∧ 7 ^ 2 ≤ (3 ^ 8 - 1) / 2 := by
   rw [sigmaBiunitary_three_pow_eq_mul 16 9 1 (by decide) (by decide) (by decide)]
   norm_num
-  decide
 
 -- The composite geometric factor 88573 = 23 · 3851 also gives case (C) at `t = 12`.
 example : 23 ∣ sigmaBiunitary (3 ^ 22) ∧ Nat.Prime 23 ∧ 5 < 23 ∧ 23 ^ 2 ≤ (3 ^ 11 - 1) / 2 := by
   rw [sigmaBiunitary_three_pow_eq_mul 22 12 1 (by decide) (by decide) (by decide)]
   norm_num
-  decide
 
 -- Case (D): at `f = 6`, the geometric factor is the prime 13 and `t = 4`.
 example : 4 ∣ 4 ∧ ((3 ^ (4 - 1) - 1) / 2 : ℕ).Prime ∧ 13 ∣ sigmaBiunitary (3 ^ 6) := by
