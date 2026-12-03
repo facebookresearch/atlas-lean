@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingExtremelyUnlucky.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49c9312f8db0284727a730082e43e85b6b3438d8fb0b0895134cf07419b75b4e", "rationale": "Move and prove the wanted formula for the number of extremely unlucky Stirling permutations from StirlingLuckyDisplacementWanted."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingExtremelyUnlucky.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3a63a78f648d07f2740f9eab35d480aa18ca2f07536b4898603b105bf7cfb90", "rationale": "Move and prove the wanted formula for the number of extremely unlucky Stirling permutations from StirlingLuckyDisplacementWanted."}
   ]
 }
