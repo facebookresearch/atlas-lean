@@ -64,14 +64,18 @@ def tracked_entries() -> dict[str, list[list[str]]]:
     if done.returncode:
         fail_hard(f"git ls-files failed: {done.stderr.decode(errors='replace').strip()}")
     entries: dict[str, list[list[str]]] = {}
-    for record in done.stdout.decode().split("\0"):
+    for record in done.stdout.split(b"\0"):
         if not record:
             continue
-        meta, tab, path = record.partition("\t")
-        fields = meta.split(" ")
-        if not tab or not path or len(fields) != 4 or len(fields[0]) != 1:
+        meta, tab, raw_path = record.partition(b"\t")
+        try:
+            fields = meta.decode("ascii").split(" ")
+        except UnicodeDecodeError:
+            fields = []
+        if not tab or not raw_path or len(fields) != 4 or len(fields[0]) != 1:
             fail_hard(f"unexpected git ls-files output: {record!r}")
-        entries.setdefault(path, []).append(fields)
+        # Paths are bytes; os.fsdecode keeps any that are not UTF-8 reversible for os.open.
+        entries.setdefault(os.fsdecode(raw_path), []).append(fields)
     return entries
 
 
@@ -169,14 +173,18 @@ def read_blobs(oids: list[str]) -> dict[str, bytes | None]:
             fail_hard("unexpected git cat-file output")
         header = data[pos:end].decode(errors="replace").split(" ")
         pos = end + 1
-        if len(header) == 3 and header[2].isdigit():
+        if header == [oid, "missing"]:
+            blobs[oid] = None
+        elif len(header) == 3 and header[0] == oid and header[2].isdigit():
             size = int(header[2])
             if data[pos + size:pos + size + 1] != b"\n":
                 fail_hard("unexpected git cat-file output")
-            blobs[oid] = data[pos:pos + size] if header[:2] == [oid, "blob"] else None
+            blobs[oid] = data[pos:pos + size] if header[1] == "blob" else None
             pos += size + 1
         else:
-            blobs[oid] = None
+            fail_hard("unexpected git cat-file output")
+    if pos != len(data):
+        fail_hard("unexpected git cat-file output")
     return blobs
 
 

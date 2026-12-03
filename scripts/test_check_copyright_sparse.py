@@ -21,6 +21,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "check_copyright.py"
 GIT_BIN = shutil.which("git")
@@ -335,6 +336,50 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertIn("note [copyright]: 2 file(s) listed (1 skip-worktree file(s) read from the index, "
                       "1 could not be read from the index).", done.stderr)
         self.assertNotIn("B/b.lean", done.stderr)
+
+    def fake_run(self, stdout: bytes, returncode: int = 0):
+        """Stand in for subprocess.run inside the script, returning fixed output."""
+        def run(*args, **kwargs):
+            return subprocess.CompletedProcess(args, returncode, stdout, b"")
+        return mock.patch.object(CC.subprocess, "run", run)
+
+    def test_ls_files_parser_keeps_odd_paths(self) -> None:
+        oid = "a" * 40
+        raw = (f"H 100644 {oid} 0\tA/new\nline.lean\0".encode()
+               + f"S 100644 {oid} 0\tA/tab\tname.lean\0".encode()
+               + f"H 100644 {oid} 0\t".encode() + b"A/\xff.lean\0")
+        with self.fake_run(raw):
+            entries = CC.tracked_entries()
+        self.assertEqual(list(entries), ["A/new\nline.lean", "A/tab\tname.lean", os.fsdecode(b"A/\xff.lean")])
+        self.assertEqual(os.fsencode(list(entries)[2]), b"A/\xff.lean")
+        self.assertEqual(entries["A/tab\tname.lean"], [["S", "100644", oid, "0"]])
+
+    def test_ls_files_parser_rejects_malformed_records(self) -> None:
+        oid = "a" * 40
+        for raw in (b"H 100644 \xff 0\tA/a.lean\0", f"H 100644 {oid}\tA/a.lean\0".encode(),
+                    f"H 100644 {oid} 0 A/a.lean\0".encode()):
+            with self.fake_run(raw), self.assertRaises(SystemExit):
+                CC.tracked_entries()
+
+    def test_cat_file_parser_frames_strictly(self) -> None:
+        a, b = "a" * 40, "b" * 40
+        with self.fake_run(f"{a} blob 3\nabc\n{b} missing\n".encode()):
+            self.assertEqual(CC.read_blobs([a, b]), {a: b"abc", b: None})
+        with self.fake_run(f"{a} tree 2\nxy\n".encode()):
+            self.assertEqual(CC.read_blobs([a]), {a: None})
+        bad = (f"{a} blob 5\nabc\n",                 # truncated content
+               f"{a} blob 3\nabc\nextra",            # bytes after the last frame
+               f"{b} blob 3\nabc\n",                 # header for another object
+               f"{a} ambiguous\n",                   # unexpected record
+               f"{a} blob 3\nabc")                   # no terminating newline
+        for out in bad:
+            with self.fake_run(out.encode()), self.assertRaises(SystemExit, msg=out):
+                CC.read_blobs([a])
+
+    def test_failed_cat_file_reads_nothing(self) -> None:
+        a = "a" * 40
+        with self.fake_run(b"", returncode=129):
+            self.assertEqual(CC.read_blobs([a]), {a: None})
 
     def test_index_problem_rejects_unsafe_entries(self) -> None:
         oid = "a" * 40
