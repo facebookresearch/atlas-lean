@@ -1,9 +1,18 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua
+/-
+Portions of this file are adapted from
+`SyntheticGeometry/FormalGeometry/InternalLinearHom.lean`:
+Copyright (c) 2026. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Author: @toskua
+-/
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Module
@@ -264,7 +273,9 @@ theorem evalScalarVector_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
   simp only [evalScalarVector, MonoidalClosed.curry_uncurry]
   exact (MonoidalClosed.pre_comm_ihom_map (snd R M.X) f.hom).symm
 
-/-- Additivity constraints are natural under precomposition by an additive map. -/
+/-- For `f : M ⟶ N`, the addition constraint satisfies the commuting-square equation:
+`(MonoidalClosed.pre f.hom).app P.X ≫ addLawLhs M P = addLawLhs N P ≫ (MonoidalClosed.pre
+(f.hom ⊗ₘ f.hom)).app P.X`. -/
 theorem addLawLhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     (P : ModuleObjCat R) :
     (MonoidalClosed.pre f.hom).app P.X ≫ addLawLhs M P =
@@ -272,14 +283,17 @@ theorem addLawLhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
   simpa only [addLawLhs, ← NatTrans.comp_app, ← MonoidalClosed.pre_map] using
     congrArg (fun k ↦ (MonoidalClosed.pre k).app P.X) (IsAddMonHom.add_hom f.hom)
 
-/-- Additivity constraints are natural under postcomposition by an additive map. -/
+/-- For `f : N ⟶ P`, the addition constraint satisfies the commuting-square equation:
+`(ihom M.X).map f.hom ≫ addLawLhs M P = addLawLhs M N ≫ (ihom (M.X ⊗ M.X)).map f.hom`. -/
 theorem addLawLhs_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
     (ihom M.X).map f.hom ≫ addLawLhs M P =
       addLawLhs M N ≫ (ihom (M.X ⊗ M.X)).map f.hom := by
   simpa only [addLawLhs] using
     (MonoidalClosed.pre_comm_ihom_map (AddMonObj.add (X := M.X)) f.hom).symm
 
-/-- The pointwise additivity expressions are natural under precomposition. -/
+/-- For `f : M ⟶ N`, the addition constraint satisfies the commuting-square equation:
+`(MonoidalClosed.pre f.hom).app P.X ≫ addLawRhs M P = addLawRhs N P ≫ (MonoidalClosed.pre
+(f.hom ⊗ₘ f.hom)).app P.X`. -/
 theorem addLawRhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     (P : ModuleObjCat R) :
     (MonoidalClosed.pre f.hom).app P.X ≫ addLawRhs M P =
@@ -294,7 +308,8 @@ theorem addLawRhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
   · simpa only [lift_fst] using evalFst_precomp f P
   · simpa only [lift_snd] using evalSnd_precomp f P
 
-/-- The pointwise additivity expressions are natural under postcomposition. -/
+/-- For `f : N ⟶ P`, the addition constraint satisfies the commuting-square equation:
+`(ihom M.X).map f.hom ≫ addLawRhs M P = addLawRhs M N ≫ (ihom (M.X ⊗ M.X)).map f.hom`. -/
 theorem addLawRhs_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
     (ihom M.X).map f.hom ≫ addLawRhs M P =
       addLawRhs M N ≫ (ihom (M.X ⊗ M.X)).map f.hom := by
@@ -305,7 +320,9 @@ theorem addLawRhs_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
   rw [evalFst_postcomp f, evalSnd_postcomp f]
   rw [← lift_map, Category.assoc, ← (IsAddMonHom.add_hom f.hom)]
 
-/-- Scalar-linearity constraints are natural under precomposition by a linear map. -/
+/-- For `f : M ⟶ N`, the scalar constraint satisfies the commuting-square equation:
+`(MonoidalClosed.pre f.hom).app P.X ≫ smulLawLhs M P = smulLawLhs N P ≫ (MonoidalClosed.pre
+(R ◁ f.hom)).app P.X`. -/
 theorem smulLawLhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     (P : ModuleObjCat R) :
     (MonoidalClosed.pre f.hom).app P.X ≫ smulLawLhs M P =
@@ -316,7 +333,8 @@ theorem smulLawLhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
   simpa only [smulLawLhs, ← NatTrans.comp_app, ← MonoidalClosed.pre_map] using
     congrArg (fun k ↦ (MonoidalClosed.pre k).app P.X) h
 
-/-- Scalar-linearity constraints are natural under postcomposition by a linear map. -/
+/-- For `f : N ⟶ P`, the scalar constraint satisfies the commuting-square equation:
+`(ihom M.X).map f.hom ≫ smulLawLhs M P = smulLawLhs M N ≫ (ihom (R ⊗ M.X)).map f.hom`. -/
 theorem smulLawLhs_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
     (ihom M.X).map f.hom ≫ smulLawLhs M P =
       smulLawLhs M N ≫ (ihom (R ⊗ M.X)).map f.hom := by
@@ -324,7 +342,9 @@ theorem smulLawLhs_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
   exact (MonoidalClosed.pre_comm_ihom_map
     (ModObj.smul (M := R) (X := M.X)) f.hom).symm
 
-/-- The pointwise scalar-linearity expressions are natural under precomposition. -/
+/-- For `f : M ⟶ N`, the scalar constraint satisfies the commuting-square equation:
+`(MonoidalClosed.pre f.hom).app P.X ≫ smulLawRhs M P = smulLawRhs N P ≫ (MonoidalClosed.pre
+(R ◁ f.hom)).app P.X`. -/
 theorem smulLawRhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
     (P : ModuleObjCat R) :
     (MonoidalClosed.pre f.hom).app P.X ≫ smulLawRhs M P =
@@ -339,7 +359,8 @@ theorem smulLawRhs_precomp {M N : ModuleObjCat R} (f : M ⟶ N)
   · simp
   · simpa only [lift_snd] using evalScalarVector_precomp f P
 
-/-- The pointwise scalar-linearity expressions are natural under postcomposition. -/
+/-- For `f : N ⟶ P`, the scalar constraint satisfies the commuting-square equation:
+`(ihom M.X).map f.hom ≫ smulLawRhs M P = smulLawRhs M N ≫ (ihom (R ⊗ M.X)).map f.hom`. -/
 theorem smulLawRhs_postcomp {M N P : ModuleObjCat R} (f : N ⟶ P) :
     (ihom M.X).map f.hom ≫ smulLawRhs M P =
       smulLawRhs M N ≫ (ihom (R ⊗ M.X)).map f.hom := by

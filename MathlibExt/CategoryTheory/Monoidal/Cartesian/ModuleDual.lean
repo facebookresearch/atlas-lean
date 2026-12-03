@@ -78,7 +78,10 @@ theorem dualEvaluation_precomp {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
 
 /-- For `h : M ⟶ N`, `a : P ⟶ dual R N` and `c : P ⟶ dual R M`, assume
 `hc : c = a ≫ (dualFunctor R).map h.op`. Then the complete evaluation diagram is:
-`(M.X ◁ c) ≫ evaluation M (regular R) = (h.hom ⊗ₘ a) ≫ evaluation N (regular R)`. -/
+`(M.X ◁ c) ≫ evaluation M (regular R) = (h.hom ⊗ₘ a) ≫ evaluation N (regular R)`.
+
+This form of `dualEvaluation_precomp` uses the factorization `hc` to name the canonical
+composite as `c`. -/
 theorem dualCompositeEvaluation {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
     (a : P ⟶ dual R N) (c : P ⟶ dual R M)
     (hc : c = a ≫ (dualFunctor R).map h.op) :
@@ -91,7 +94,10 @@ theorem dualCompositeEvaluation {M N : ModuleObjCat R} (h : M ⟶ N) {P : C}
 `hc : c = a ≫ (dualFunctor R).map h.op`. For `v : A ⟶ M.X` and `d : A ⟶ P`, the
 complete-family equation is:
 `evaluationPoints M (regular R) v (d ≫ c) = evaluationPoints N (regular R) (v ≫ h.hom) (d ≫
-a)`. -/
+a)`.
+
+The factorization `hc` reduces this form to `evaluationPoints_precomp h (regular R)` applied
+to the family `d ≫ a`. -/
 theorem dualCompositeEvaluation_points {M N : ModuleObjCat R} (h : M ⟶ N) {P A : C}
     (a : P ⟶ dual R N) (c : P ⟶ dual R M)
     (hc : c = a ≫ (dualFunctor R).map h.op)
