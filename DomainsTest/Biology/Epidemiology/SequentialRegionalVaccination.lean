@@ -36,7 +36,7 @@ example : sequentialRate 3 (1 / 4) 3 2 (3 / 2) = 3 / 4 ∧ sequentialRate 3 (1 /
     sequentialRate 3 (1 / 4) 3 2 1 = 3 / 4 := by
   norm_num [sequentialRate, Set.indicator_apply]
 
-/-- With a single region, the sequential schedule is the uniform one. -/
+/-- With a single region (`K = 1`), the sequential schedule of region `1` is the uniform one. -/
 example (v T : ℝ) : sequentialRate 1 v T 1 = uniformRate v T 1 := by
   funext t
   simp [sequentialRate, uniformRate]
