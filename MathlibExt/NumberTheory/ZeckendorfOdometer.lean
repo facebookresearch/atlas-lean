@@ -203,7 +203,10 @@ private theorem apart {l : List ℕ} (hl : l.IsZeckendorfRep) {i : ℕ} (hi : i 
     simp only [List.mem_cons] at *
     grind [rep_iff, List.pairwise_cons]
 
-private theorem ofNat_adic (v : ℕ) : zeckAdicOfNat v ∈ zeckAdic := by
+/-- **Natural numbers give Zeckendorf-adic integers.** The digit sequence of every natural
+number belongs to the set of Zeckendorf-adic integers. -/
+public theorem _root_.MetaMathlibExt.zeckAdicOfNat_mem_zeckAdic (v : ℕ) :
+    zeckAdicOfNat v ∈ zeckAdic := by
   have h := isZeckendorfRep_zeckendorf v
   have hb := (rep_iff.mp h).2
   simp only [zeckAdicOfNat, zeckAdic, Set.mem_ofPred_eq, decide_eq_false_iff_not]
@@ -292,7 +295,7 @@ private theorem prefix_before_stop {x : ℕ → Bool} (hx : x ∈ zeckAdic) {n :
 private theorem ofNat_succ (v : ℕ) : zeckOdometer (zeckAdicOfNat v) = zeckAdicOfNat (v + 1) := by
   classical
   let x := zeckAdicOfNat v
-  have hx := ofNat_adic v
+  have hx := zeckAdicOfNat_mem_zeckAdic v
   let N := v.zeckendorf.sum + 3
   have hbound {i : ℕ} (hi : i ∈ zeckendorf v) : i + 2 ≤ N := by
     have := List.le_sum_of_mem hi
