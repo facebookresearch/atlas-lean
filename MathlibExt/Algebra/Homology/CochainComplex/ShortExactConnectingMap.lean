@@ -272,8 +272,9 @@ theorem mappingCone.middleIsoCone_compTriangle
   rw [mappingCone.middleIsoCone_triangle_assoc S T a]
   have ha := congrArg (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).map
     a.inv_hom_id
-  simp only [Functor.map_comp, Functor.map_id] at ha
-  rw [reassoc_of% ha, Category.id_comp]
+  simp only [Functor.map_comp] at ha
+  have hid := (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).map_id T.X₂
+  rw [reassoc_of% ha, hid, Category.id_comp]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The cone-composition homology boundary is the short-exact connecting
@@ -294,9 +295,9 @@ theorem mappingCone.middleIsoCone_compTriangle_homology
       (by omega) = _
   rw [← CategoryTheory.Functor.shiftMap_comp', mappingCone.middleIsoCone_compTriangle,
     CategoryTheory.Functor.shiftMap_comp, mappingCone.shiftMap_eq_shortExact_delta S hS n n' hnn']
-  dsimp only [H]
-  rw [CochainComplex.homologyFunctor_shift]
-  simp only [HomologicalComplex.homologyFunctor_map,
-    HomologicalComplex.homologyMap_comp, Category.assoc]
+  have hmap : (H.shift n').map (a.hom ≫ mappingCone.inr T.f) =
+      HomologicalComplex.homologyMap (a.hom ≫ mappingCone.inr T.f) n' := rfl
+  rw [hmap, HomologicalComplex.homologyMap_comp]
+  simp only [Category.assoc]
 
 end CochainComplex
