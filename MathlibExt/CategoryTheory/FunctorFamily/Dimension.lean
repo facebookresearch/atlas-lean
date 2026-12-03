@@ -6,9 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects

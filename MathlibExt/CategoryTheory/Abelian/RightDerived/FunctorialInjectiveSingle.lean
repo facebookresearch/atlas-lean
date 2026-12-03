@@ -58,8 +58,12 @@ variable (RF : DerivedCategory C ⥤ DerivedCategory D)
   (ε : (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q) ⟶ DerivedCategory.Q
       ⋙ RF) [RF.IsRightDerivedFunctor ε (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))]
 
-/-- The image of a single coefficient is computed from its actual extended
-injective resolution and the earned model-unit component. -/
+/-- If the ordinary right-derived values of an additive `F` vanish above
+`d`, and `ρ` is a functorial injective replacement with natural
+quasi-isomorphism `ι` on all integer complexes, the universal derived unit
+`ε` of `RF` computes `RF(X[0])` as the class of termwise `F` on any chosen
+injective resolution of `X`. The comparison uses the resolution augmentation
+and the computed unit on its extended injective complex. -/
 def rightDerivedSingleResolutionIso {X : C} (I : InjectiveResolution X) :
     RF.obj ((DerivedCategory.singleFunctor C 0).obj X) ≅ (Functor.mapHomologicalComplex F
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).obj I.cochainComplex := by
@@ -203,8 +207,11 @@ private lemma mappedExtendedHomologyIso_naturality
       erw [Category.assoc, HomologicalComplex.extendHomologyIso_hom_naturality]
       exact (Category.assoc _ _ _).symm
 
-/-- Cohomology of the actual unbounded derived image of `X[0]` is the
-ordinary right-derived value, computed through any chosen injective resolution. -/
+/-- If the ordinary right-derived values of an additive `F` vanish above
+`d`, and `ρ` gives functorial injective replacements with natural
+quasi-isomorphism `ι` on all integer complexes, then for `RF` with universal
+derived unit `ε`, each `Hⁿ(RF(X[0]))` is naturally isomorphic to `RⁿF(X)`
+for `n : ℕ`, through any chosen injective resolution of `X`. -/
 def rightDerivedSingleIsoOfResolution {X : C} (I : InjectiveResolution X) (n : ℕ) :
     (DerivedCategory.homologyFunctor D (n : ℤ)).obj
         (RF.obj ((DerivedCategory.singleFunctor C 0).obj X)) ≅
