@@ -56,10 +56,6 @@ open MathlibExt.LinearAlgebra.LocalizedLattices
 alias periodPosition_frame_independence :=
   MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions.periodPosition_frame_independence
 
-@[deprecated (since := "2026-12-03")]
-alias periodElement_changeFrames :=
-  MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions.periodElement_changeFrames
-
 /-- A pole chart matching a period chart: for a prime $p$, coefficient data `K` for a finite
 extension $E$ of $\mathbb{Q}_p$, realization data `R` and `I`, a relative Fargues–Fontaine curve
 family `A`, an untilt `T` of a perfectoid base, a source divisor `D` (an untilt divisor with its
