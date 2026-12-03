@@ -4,6 +4,7 @@
 - [Admission Prob](admission-prob.md)
 - [Hospital Mass](hospital-mass.md)
 - [Hospital Frequency](hospital-frequency.md)
+- [Pair formula for the admitted frequency](hospital-frequency-eq-sum-erase.md)
 - [Admitted persons with multiple diagnoses are over-represented](admission-ratios.md)
 - [Berkson's inequality](hospital-frequency-lt.md)
 - [The odds ratio among admitted persons, two diseases](hospital-odds-ratio.md)

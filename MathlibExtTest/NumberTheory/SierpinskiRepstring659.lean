@@ -11,7 +11,7 @@ module
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import MathlibExt.NumberTheory.SierpinskiRepstring659
 
-/-! # Tests for the binary Sierpiński repstrings of 659 -/
+/-! # Tests for Sierpiński repstrings of 659 and repdigits of 41 -/
 
 open MetaMathlibExt
 
@@ -69,3 +69,31 @@ example : IsSierpinskiNumber (repstring 2 659 2 (131 + 2730)) :=
 
 example : IsSierpinskiNumber (repstring 2 659 2 (1361 + 2730)) :=
   isSierpinskiNumber_repstring_659 (Or.inr (by decide))
+
+-- Compute at the least base and length, without the periodicity argument.
+private theorem repdigit41_residue : repstring 87 41 0 59 % 11184810 = 10675607 := by
+  rw [repstring_eq_mul_geomSum (by decide)]
+  decide +kernel
+
+-- Change both parameters by one full period and compute the residue directly again.
+example : repstring 11184897 41 0 179 % 11184810 = 10675607 := by
+  rw [repstring_eq_mul_geomSum (by decide)]
+  decide +kernel
+
+-- Check the original covering triples against the independently computed residue.
+example : ∀ n : Fin 24, ∃ row : ℕ × ℕ × ℕ,
+    row ∈ [(0, 2, 3), (2, 3, 7), (1, 4, 5), (7, 8, 17), (7, 12, 13), (3, 24, 241)] ∧
+      n.val % row.2.1 = row.1 ∧ row.2.2.Prime ∧ row.2.2 ∣ 11184810 ∧
+      2 ^ row.2.1 % row.2.2 = 1 ∧
+      ((repstring 87 41 0 59 % 11184810) * 2 ^ n.val + 1) % row.2.2 = 0 := by
+  rw [repdigit41_residue]
+  decide +kernel
+
+-- Check a proper divisor of an actual term, not just of the residue representative.
+example : 241 < repstring 87 41 0 59 * 2 ^ 3 + 1 ∧
+    241 ∣ repstring 87 41 0 59 * 2 ^ 3 + 1 := by
+  rw [repstring_eq_mul_geomSum (by decide)]
+  decide +kernel
+
+example : IsSierpinskiNumber (repstring 11184897 41 0 179) :=
+  isSierpinskiNumber_repstring_41 (by decide) (by decide)

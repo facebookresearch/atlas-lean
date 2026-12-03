@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.LexMinimalExtensionMonoid
 public import WantedExt.NumberTheory.BinomidIndexWanted
 public import MathlibExt.NumberTheory.LexMinimalExtensionMonoidBinomidAverageLe
 public import MathlibExt.NumberTheory.LexMinimalExtensionPeriod
+public import MathlibExt.NumberTheory.LexMinimalExtensionPreperiod
 
 namespace MetaMathlibExt
 
@@ -32,21 +33,6 @@ index of length `m` is an `η` with `IsLexMinimalExtensionOf η m`; the paper's
 set `L_k(I_k)` of lex-minimal extensions of length-`k` binomid indices is
 `{η | IsLexMinimalExtensionOf η k}`. -/
 
-
-/-- **A preperiod bound for lex-minimal extensions.** Let $m \ge 0$, let
-$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, with averages
-$A_i = (e_1 + \dots + e_i)/i$, and let $1 \le k \le m$ with
-$A_k = \max \{A_i \mid 1 \le i \le m\}$. Then $\eta$ is periodic after position
-$N = k m (m + 1)/2$: there is $p \ge 1$ with $e_{i+p} = e_i$ for all $i > N$.
-
-Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
-of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
-Theorem 2 (`integers-2026-A113-thm-2`). -/
-public theorem_wanted IsLexMinimalExtensionOf.exists_period_from_preperiod_bound
-    {η : ℕ → ℕ} {m : ℕ} (hη : IsLexMinimalExtensionOf η m) {k : ℕ}
-    (hk : k ∈ maxAverageIndices η m) :
-    ∃ p, 0 < p ∧ ∀ j, k * (m * (m + 1) / 2) ≤ j → η (j + p) = η j
-
 /-- **Basis of the span of the lex-minimal extensions of length $k$.** Let $k \ge 0$ and let
 $L_k$ be the set of sequences $\eta = (e_1, e_2, \dots)$ of nonnegative integers that are the
 lex-minimal extension of $(e_1, \dots, e_k)$. A set $B$ of sequences of nonnegative integers is
@@ -62,24 +48,6 @@ public theorem_wanted isAddMonoidBasis_closure_lexMinimalExtensionsOf_iff (k : �
     IsAddMonoidBasis
         (AddSubmonoid.closure {η : ℕ → ℕ | IsLexMinimalExtensionOf η k} : Set (ℕ → ℕ)) B ↔
       B = {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtensionOf η k}
-
-/-- **Late partial sums of a lex-minimal extension split.** Let $k \ge 1$, let
-$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $k$ entries, and write
-$S_i = e_1 + \dots + e_i$. Then for every $l$ there is a map $\pi \colon \mathbb{N} \to \mathbb{N}$
-such that $1 \le \pi(i) < i$ and $S_i = S_{\pi(i)} + S_{i - \pi(i)}$ for every $i$ with
-$k < i \le l$.
-
-The paper takes the specific bound $l = l(k)$ from its proof of the preceding lemma; the
-statement here holds for every $l$.
-
-Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
-of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
-Lemma 4 (`integers-2026-A113-lem-4`). -/
-public theorem_wanted IsLexMinimalExtensionOf.exists_path {η : ℕ → ℕ} {k : ℕ}
-    (hη : IsLexMinimalExtensionOf η k) (hk : 1 ≤ k) (l : ℕ) :
-    ∃ π : ℕ → ℕ, ∀ i, k < i → i ≤ l → 1 ≤ π i ∧ π i < i ∧
-      ∑ t ∈ Finset.range i, η t
-        = ∑ t ∈ Finset.range (π i), η t + ∑ t ∈ Finset.range (i - π i), η t
 
 /-- **Spans of lex-minimal extensions of a fixed length are finitely generated.** For $k \ge 0$
 let $L_k$ be the set of sequences of nonnegative integers that are the lex-minimal extension of
