@@ -166,6 +166,59 @@ example : ¬ (Bool ⊨ ZFTheory) := by
   have himage := (hy true).mpr ⟨false, ⟨rfl, rfl⟩, (realize_mapBody _ _ _ _).mpr ⟨rfl, rfl⟩⟩
   exact Bool.noConfusion (show true = false from himage.1)
 
+private def nonemptyBody : Language.graph.Formula (Fin 0 ⊕ Fin 1) :=
+  (Language.adj.boundedFormula₂ (Term.var (Sum.inr 0))
+    (Term.var (Sum.inl (Sum.inr 0))) : Language.graph.BoundedFormula (Fin 0 ⊕ Fin 1) 1).ex
+
+private theorem realize_nonemptyBody (u : Bool) :
+    nonemptyBody.Realize (Sum.elim ![] ![u]) ↔ u = true := by
+  simp only [nonemptyBody, Formula.Realize, BoundedFormula.realize_ex,
+    BoundedFormula.realize_rel₂, Term.realize_var, Sum.elim_inl, Sum.elim_inr, Fin.snoc_zero,
+    Matrix.cons_val_zero]
+  change (∃ v : Bool, v = false ∧ u = true) ↔ u = true
+  exact ⟨fun ⟨_, _, hu⟩ ↦ hu, fun hu ↦ ⟨false, rfl, hu⟩⟩
+
+-- Parameter-free Separation by nonemptiness deletes the sole member ∅ of {∅}.
+example (u : Bool) :
+    u ∈ₛ false ↔ u ∈ₛ true ∧ nonemptyBody.Realize (Sum.elim ![] ![u]) := by
+  rw [realize_nonemptyBody]
+  change (u = false ∧ false = true) ↔ (u = false ∧ true = true) ∧ u = true
+  cases u <;> decide
+
+example (h : Bool ⊨ ZFTheory) : ∃ z : Bool, ∀ u : Bool, ¬ u ∈ₛ z := by
+  obtain ⟨z, hz⟩ :=
+    (model_zfTheory_iff.mp h).2.2.2.2.2.2.1 0 nonemptyBody (fun i ↦ i.elim0) ![] true
+  refine ⟨z, ?_⟩
+  intro u hu
+  obtain ⟨hm, hφ⟩ := (hz u).mp hu
+  exact Bool.noConfusion (hm.1.symm.trans ((realize_nonemptyBody u).mp hφ))
+
+private def membershipBody : Language.graph.Formula (Fin 0 ⊕ Fin 2) :=
+  Language.adj.formula₂ (Term.var (Sum.inr 0)) (Term.var (Sum.inr 1))
+
+private theorem realize_membershipBody (u v : Bool) :
+    membershipBody.Realize (Sum.elim ![] ![u, v]) ↔ u = false ∧ v = true := by
+  rw [membershipBody, Formula.realize_rel₂]
+  rfl
+
+-- With no parameters, u ∈ v sends ∅ to {∅} and is undefined at {∅}. Its exact
+-- image on {∅} therefore contains just {∅}, rather than being empty.
+private theorem membership_image (v : Bool) :
+    (∃ u : Bool, u ∈ₛ true ∧ membershipBody.Realize (Sum.elim ![] ![u, v])) ↔ v = true := by
+  simp only [realize_membershipBody]
+  exact ⟨fun ⟨_, _, _, hv⟩ ↦ hv, fun hv ↦ ⟨false, ⟨rfl, rfl⟩, rfl, hv⟩⟩
+
+example : ¬ (Bool ⊨ ZFTheory) := by
+  intro h
+  have hfun (u v v' : Bool) (hv : membershipBody.Realize (Sum.elim ![] ![u, v]))
+      (hv' : membershipBody.Realize (Sum.elim ![] ![u, v'])) : v = v' :=
+    ((realize_membershipBody u v).mp hv).2.trans
+      (((realize_membershipBody u v').mp hv').2.symm)
+  obtain ⟨y, hy⟩ :=
+    (model_zfTheory_iff.mp h).2.2.2.2.2.2.2 0 membershipBody (fun i ↦ i.elim0) ![] hfun true
+  have hm := (hy true).mpr ((membership_image true).mpr rfl)
+  exact Bool.noConfusion (show true = false from hm.1)
+
 end OneEdge
 
 -- A syntactic client can derive a ZF sentence using natural deduction, without a model.
