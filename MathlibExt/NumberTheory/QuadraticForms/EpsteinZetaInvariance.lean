@@ -14,9 +14,9 @@ public import MathlibExt.NumberTheory.ModularForms.EpsteinSeriesInvariance
 /-!
 # SL₂(ℤ)-invariance of the Epstein zeta function
 
-The completed Epstein zeta function `Λ(w, s)` of the binary form `Q_w` and its continuation
-`Z(w, s)` are invariant under `w ↦ γ w` for `γ ∈ SL₂(ℤ)`, for every `s ∈ ℂ`
-(`MetaMathlibExt.epsteinZeta_smul`).
+The Epstein zeta function of the binary form `Q_w`, that is the meromorphic continuation `Z(w, s)`
+of the Epstein series, and its completion `Λ(w, s)` are invariant under `w ↦ γ w` for
+`γ ∈ SL₂(ℤ)`, for every `s ∈ ℂ` (`MetaMathlibExt.epsteinZeta_smul`).
 -/
 
 @[expose] public section
@@ -26,13 +26,8 @@ open scoped MatrixGroups
 
 namespace MetaMathlibExt
 
--- `Q_{γ w}(p) = Q_w(p γ)`.
-lemma binaryQuadForm_smul (γ : SL(2, ℤ)) (w : ℍ) (p : ℤ × ℤ) :
-    binaryQuadForm ((γ • w : ℍ) : ℂ) p = binaryQuadForm (w : ℂ) (latticeMap γ p) := by
-  simp only [binaryQuadForm, UpperHalfPlane.coe_im]
-  exact normSq_div_im_smul γ w p
-
--- `p ↦ p γ` as a permutation of `ℤ²`.
+-- `latticeMap γ` as a permutation of `ℤ²`: for `γ = [[a, b], [c, d]]` it is
+-- `(m, n) ↦ (md + nb, mc + na)`.
 def latticePerm (γ : SL(2, ℤ)) : ℤ × ℤ ≃ ℤ × ℤ where
   toFun := latticeMap γ
   invFun := latticeMap γ⁻¹
@@ -46,7 +41,8 @@ lemma binaryTheta_smul (γ : SL(2, ℤ)) (w : ℍ) :
   rw [binaryTheta, binaryTheta]
   conv_rhs => rw [← (latticePerm γ).tsum_eq]
   refine tsum_congr fun p => ?_
-  rw [binaryQuadForm_smul]
+  rw [show binaryQuadForm ((γ • w : ℍ) : ℂ) p = binaryQuadForm (w : ℂ) (latticeMap γ p) by
+    simp only [binaryQuadForm, UpperHalfPlane.coe_im]; exact normSq_div_im_smul γ w p]
   rfl
 
 -- Two `WeakFEPair`s with the same data have the same entire part.
@@ -63,16 +59,17 @@ lemma binaryThetaFEPair_Λ₀_smul (γ : SL(2, ℤ)) (w : ℍ) (h₁ : 0 < ((γ 
   WeakFEPair.Λ₀_congr (binaryTheta_smul γ w) (binaryTheta_smul γ w) rfl rfl rfl rfl
 
 /-- **SL₂(ℤ)-invariance of the Epstein zeta function.** For `γ ∈ SL₂(ℤ)`, `w` in the upper
-half-plane and every `s ∈ ℂ`, the completed Epstein zeta function `Λ(w, s)` of
-`Q_w(m, n) = |m + nw|² / Im w` and its continuation `Z(w, s)` satisfy
+half-plane and every `s ∈ ℂ`, the meromorphic continuation `Z(w, s)` of the Epstein series of
+`Q_w(m, n) = |m + nw|² / Im w` and its completion `Λ(w, s)` satisfy
 `Λ(γ w, s) = Λ(w, s)` and `Z(γ w, s) = Z(w, s)`. Here `Λ` and `Z` are `completedEpsteinZeta'` and
 `epsteinZeta'`, the functions `completedEpsteinZeta` and `epsteinZeta` extended by `0` off the
 upper half-plane.
 
-`Q_{γ w}(m, n) = Q_w((m, n) γ)` (`normSq_div_im_smul`), and `(m, n) ↦ (m, n) γ` permutes `ℤ²`, so
-the theta functions `Θ_{γ w}` and `Θ_w` coincide; `Λ` and `Z` are built from the theta function
-alone (`binaryThetaFEPair`), so they coincide too. On `Re s > 1` this is the reindexing of the
-Epstein series (`epsteinSeries_smul`); here it holds for all `s` without analytic continuation.
+`Q_{γ w}(m, n) = Q_w(latticeMap γ (m, n))` (`normSq_div_im_smul`), where
+`latticeMap γ (m, n) = (md + nb, mc + na)` for `γ = [[a, b], [c, d]]`. As `latticeMap γ` permutes
+`ℤ²`, the theta functions `Θ_{γ w}` and `Θ_w` coincide; `Λ` and `Z` are built from the theta
+function alone (`binaryThetaFEPair`), so they coincide too. On `Re s > 1` this is the reindexing of
+the Epstein series (`epsteinSeries_smul`); here it holds for all `s` without analytic continuation.
 The proof here is worked out from the theta function. -/
 theorem epsteinZeta_smul (γ : SL(2, ℤ)) (w : ℍ) (s : ℂ) :
     completedEpsteinZeta' ((γ • w : ℍ) : ℂ) s = completedEpsteinZeta' (w : ℂ) s ∧
