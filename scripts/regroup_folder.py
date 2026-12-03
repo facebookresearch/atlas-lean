@@ -1178,16 +1178,17 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
         try:
             done = apply_move(planned)
         except MoveError as error:
-            # Autoform refused the move and put back what it had written: its contents are no writes of this run, so
-            # the journal forgets them (and the folders it would have made), but for a file it could not put back.
-            unrestored = {planned.blueprint / name for name in error.left}
-            for path, states in earlier.items():
-                if path not in unrestored:
+            if not error.left:
+                # Autoform refused the move and put back all it had written ("nothing moved"): its contents are no
+                # writes of this run, so the journal forgets them, and the folders it would have made. When it could
+                # not put back a file (error.left), it may keep a new copy of it: all the move's contents stay, as for
+                # an interrupted move, and the rollback restores or names each of its files.
+                for path, states in earlier.items():
                     if states:
                         journal.wrote[path] = states
                     else:
                         journal.wrote.pop(path, None)
-            del journal.made[made:]
+                del journal.made[made:]
             left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
             raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
         if done.interrupted:
