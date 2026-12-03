@@ -22,6 +22,11 @@ A grid with three columns and at least three rows has continuous Turán number o
 $n^{5/3}$. The upper bound thickens a planar set to a cylinder and uses the bound for three
 stacked plus signs, `opxD_plus_stack_isTheta`. For the lower bound, open squares on the edges of
 Brown's graph avoid every grid of this size when their width is smaller than the coordinate gaps.
+
+## References
+
+* Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1,
+  https://math.colgate.edu/~integers/y1/y1.pdf. Corollary 3.7, second sentence.
 -/
 
 namespace MetaMathlibExt

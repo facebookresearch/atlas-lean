@@ -30,20 +30,12 @@ public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Data.Fintype.Basic
 public import MathlibExt.NumberTheory.ShortEgyptianFractions
 public import MathlibExt.NumberTheory.ShortEgyptianFractionsGreedy
+public import MathlibExt.NumberTheory.ShortEgyptianFractionsPrescribedDenominator
 
 @[expose] public section
 
 open scoped BigOperators
 
 namespace EgyptianFraction
-
-/-- **Occurrence of a prescribed denominator in an Egyptian expansion of one.**
-For every integer $m\ge2$, some finite strictly increasing tuple of positive integer
-denominators has reciprocal sum $1$ and contains $m$.
-
-Source: [*Short Egyptian fractions*, occurrence of an exact denominator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L85-L88). -/
-public theorem_wanted exists_expansion_one_with_denominator (m : ℕ) (hm : 2 ≤ m) :
-    ∃ k : ℕ, ∃ n : Fin k → ℕ, (∀ i, 1 ≤ n i) ∧ StrictMono n ∧
-      (∑ i : Fin k, (1 : ℚ) / n i) = 1 ∧ ∃ i, n i = m
 
 end EgyptianFraction

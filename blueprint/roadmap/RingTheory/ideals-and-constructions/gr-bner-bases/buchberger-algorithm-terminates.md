@@ -31,4 +31,17 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 5, Theorem 5.2 and Corollary 5.3 (Buchberger's Algorithm) (https://www.math.brown.edu/bhassett/teaching/465spring02/).
+- H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004, Section 1.6, over a field $k$
+  (Section 1.2): Theorem 1.6.8 (Buchberger's criterion), p. 9; 1.6.12 (Buchberger's algorithm I), p. 11; and 1.6.13
+  (termination), pp. 11–12, which uses that ascending chains of ideals stabilize (Lemma 1.2.5 and Corollary 1.2.8,
+  pp. 2–3) (<https://sterk.win.tue.nl/algebra3/hoofd.pdf>).
+- B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lecture 5 (25 January 2002), Theorem 5.2 (Buchberger's criterion)
+  and Corollary 5.3 (Buchberger's algorithm) with its proof; the course takes $k$ of characteristic zero unless
+  stated otherwise (Lecture 1, Section 1.2) (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec5.pdf>).
+- Zero cases: Sterk defines S-polynomials of nonzero polynomials (Definition 1.6.6) and runs the algorithm on a
+  nonzero ideal. With the convention that an S-polynomial with a zero argument is $0$
+  ([`MonomialOrder.sPolynomial_left_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/MonomialOrder.lean#L1253 "MonomialOrder.sPolynomial_left_zero"),
+  [`MonomialOrder.sPolynomial_right_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/MonomialOrder.lean#L1258 "MonomialOrder.sPolynomial_right_zero")), zero generators
+  add no remainder and are left out as divisors, since the division algorithm needs unit leading coefficients; for
+  $I = 0$ nothing is adjoined, so $S_2 = S_1 \subseteq \{0\}$, which is a Gröbner basis of $0$ because the definition
+  quantifies over the nonzero elements of $I$.
