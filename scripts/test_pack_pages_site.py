@@ -406,6 +406,25 @@ class BundlePackTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packing.pack(self.site, self.root / 'collision')
 
+    def test_valid_digest_does_not_hide_wrong_content_paths_or_unused_rows(self):
+        pages = list(self.pages.items())
+        (first, text), *rest = pages
+        members = list(enumerate(self.names))
+        for label, rows, problem in (
+            ("unchanged", pages, None),
+            ("wrong bytes", [(first, text + "!"), *rest], f"does not reconstruct {first} byte for byte"),
+            ("wrong path", [(self.names[1], text), *rest], f"row 0 does not identify {first}"),
+            ("unused row", [*pages, ("mathlib/unused.html", text)], "unreferenced, repeated or missing row"),
+        ):
+            with self.subTest(label=label):
+                key, stored = page_bundle(rows)
+                asset = packing.bundle_path(key)
+                blob = self.out / asset
+                blob.parent.mkdir(parents=True, exist_ok=True)
+                blob.write_bytes(stored)
+                errors = packing.check_bundle(self.out, key, members, self.site)
+                self.assertEqual(errors, [] if problem is None else [f"{asset}: {problem}"])
+
     def test_bundle_limits_and_non_utf8_fallback(self):
         paths = sorted(self.pages)
         with patch.object(packing, 'BUNDLE_PAGES', 2):
@@ -945,6 +964,18 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         self.assertEqual(out["written"], ["<p>old é</p>"])
         self.assertEqual([[call["url"], call["redirect"]] for call in out["calls"]],
                          [[site + quote("roadmap/Logic/old é.html.gz"), "error"]])
+
+    def test_invalid_dictionary_index_never_writes_a_partial_page(self):
+        site, path = "https://example.test/atlas-lean/", self.paths[0]
+        for token in (-1, 1, 0.5):  # The dictionary has just one entry, at index 0.
+            with self.subTest(token=token):
+                data = [["word"], [[path, ["prefix", token, "suffix"]]]]
+                stored = gzip.compress(json.dumps(data).encode(), mtime=0)
+                key = hashlib.sha256(stored).hexdigest()
+                out = self.direct(site, path, {"data-page-bundle": f"{key}:0"}, files={
+                    f"{site}javascripts/page-bundles/{key}.json.gz": [self.answer(stored, kind="application/gzip")]})
+                self.assertEqual(out["written"], [])
+                self.assertIn("The page bundle is malformed", out["note"])
 
     def test_legacy_stub_after_a_move_to_bundles(self):
         site = "https://example.test/atlas-lean/"

@@ -15,10 +15,11 @@ inflated file, so the other pages that run either load it too, at the start of t
 `dependencies/map/data/`, but its `index.json`, is stored as `FILE.gz` alone, since nothing but the map reads it.
 Every other file is copied unchanged.
 
-`check` verifies OUT against SITE: every file of SITE comes back from OUT byte for byte, as its copy, by inflating
-its stored copy or by removing the script tag `pack` added, each small page is the one `pack` writes, each stored
-data file has no plain copy, no page of SITE links to, preloads or loads a stored data file, which would find nothing
-at its address, and OUT has no other file. docs/BLUEPRINT.md describes the GitHub Pages copy. Nothing this script
+`check` reconstructs each input file byte for byte: it reads the copy, inflates an individual gzip file, expands a
+bundle row, or removes the loader tag from an explorer page. For bundles it checks the digest and fragment indices,
+requires each row to be referenced exactly once, and matches the row's path and content to the original page.
+It also checks the small pages, rejects unexpected output files, and rejects plain copies of compressed-only map
+data or links to those absent addresses. docs/BLUEPRINT.md describes the GitHub Pages copy. Nothing this script
 writes is committed.
 """
 

@@ -1287,11 +1287,14 @@ python scripts/pack_pages_site.py pack site-full site-pages
 python scripts/pack_pages_site.py check site-full site-pages
 ```
 
-`pack` writes the GitHub Pages copy. `check` requires every file of the site to
-come back from it byte for byte, as its copy, by inflating its stored copy or by
-removing the script tag `pack` added, each small page to be the one `pack`
-writes, each stored data file to have no plain copy and no page to link to,
-preload or load it, and the copy to have no other file. The wiki job packs and
+`pack` writes the GitHub Pages copy. `check` compares every recovered file
+with its original bytes. For a bundled page it follows the small page to its
+bundle, checks the digest, and expands the row's fragment references. Every
+row must be referenced exactly once and name the original page's path. For
+other files, `check` compares the copy directly, inflates its gzip file, or
+removes the loader tag added to an explorer page. It also checks the small
+pages and rejects unexpected files, plain copies of compressed-only map data,
+and links or preloads that would reach those absent addresses. The wiki job packs and
 checks its site before uploading it; the Mathlib pages job does the same with
 the full site, on pull requests too. The archive limit stays at 950,000,000
 bytes; measure the actual tar, including headers, padding and directory entries,
