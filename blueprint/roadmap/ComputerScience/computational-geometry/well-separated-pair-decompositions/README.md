@@ -10,3 +10,4 @@ Well-separated pair decompositions of point sets in fixed dimension and their ap
 - [The closest pair from a well-separated pair decomposition](the-closest-pair-from-a-well-separated-pair-decomposition.md)
 - [Geometric spanner](geometric-spanner.md)
 - [Spanners from well-separated pair decompositions](spanners-from-well-separated-pair-decompositions.md)
+- [Spanner criterion by short walks](is-geometric-spanner-iff-exists-walk.md)

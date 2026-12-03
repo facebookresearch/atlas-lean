@@ -25,12 +25,16 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.RingTheory.Binomial
+public import MathlibExt.Combinatorics.Enumerative.AntiPalindromicGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtLastPartBounds
+public import MathlibExt.Combinatorics.Enumerative.ArndtLastPartGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.ArndtPositiveSum
+public import MathlibExt.Combinatorics.Enumerative.ArndtReducedAntiPalindromic
 public import MathlibExt.Combinatorics.Enumerative.BlockArndtGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNeg
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNonneg
+public import MathlibExt.Combinatorics.Enumerative.ReducedAntiPalindromicGeneratingFunction
 public import WantedExt.Combinatorics.Enumerative.ArndtCompositionsWanted
 
 namespace MetaMathlibExt
@@ -47,37 +51,6 @@ Approach*, INTEGERS 24 (2024), Article A35, Section 2 (definition of `A(x, y)`).
 theorem arndtGF_eq_bivariateCountGF (S : ℕ → Prop) [DecidablePred S] :
     arndtGF S = bivariateCountGF (arndtCompositionCount S) :=
   rfl
-
-/-- **Anti-palindromic compositions.** For natural numbers $n$ and $m$, the number of
-anti-palindromic compositions of $n$ with $m$ parts: sequences $(c_1, \dots, c_m)$ of positive
-integers with $c_1 + \dots + c_m = n$ and $c_i \ne c_{m+1-i}$ for every $i$ with
-$2i \ne m + 1$. That is, each part differs from the part in the mirror position, except the
-middle part when $m$ is odd.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Section 2.1 (definition of anti-palindromic
-compositions, after Andrews, Just, and Simay). -/
-def antiPalindromicCompositionCount (n m : ℕ) : ℕ :=
-  ((Finset.Nat.antidiagonalTuple m n).filter fun c =>
-    (∀ i, 0 < c i) ∧ ∀ i j : Fin m, (i : ℕ) + j + 1 = m → i ≠ j → c i ≠ c j).card
-
-/-- **Reduced anti-palindromic compositions.** For natural numbers $n$ and $m$, this is the number
-of compositions $(\sigma_1, \ldots, \sigma_m)$ of $n$ into $m$ positive parts such that
-$\sigma_i > \sigma_{m+1-i}$ for every $i$ with $2i < m + 1$.
-
-A composition $(\sigma_1, \ldots, \sigma_m)$ is anti-palindromic when
-$\sigma_i \ne \sigma_{m+1-i}$ for every $i$ with $2i \ne m + 1$. Two anti-palindromic compositions
-are equivalent when one arises from the other by swapping the entries $\sigma_i$ and
-$\sigma_{m+1-i}$ of some of the pairs; each class contains exactly one composition of the form
-above, so this is also the number of classes, the reduced anti-palindromic compositions of $n$
-with $m$ parts.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Section 2.1 (reduced anti-palindromic compositions and
-the choice of representative after Theorem 7). -/
-def reducedAntiPalindromicCompositionCount (n m : ℕ) : ℕ :=
-  ((Finset.Nat.antidiagonalTuple m n).filter fun c =>
-    (∀ i, 0 < c i) ∧ ∀ i j : Fin m, (i : ℕ) + j + 1 = m → i < j → c j < c i).card
 
 /-- **Anti-palindromic compositions of 6 with three parts.** There are exactly eight
 anti-palindromic compositions of $6$ with three parts.
@@ -160,69 +133,6 @@ public theorem_wanted arndtComposition_expected_parts_isEquivalent :
         (∑ m ∈ Finset.range (n + 1), (m * arndtCompositionCount (fun _ => True) n m : ℝ)) /
           (Nat.fib n : ℝ))
       (fun n : ℕ => (3 / Real.sqrt 5 - 1) * n)
-
-/-- **Generating function of anti-palindromic compositions.** Let $ap(n, m)$ be the number of
-anti-palindromic compositions of $n$ with $m$ parts, and let
-$Ap(x, y) = \sum_{n \ge 0} \sum_{m=0}^{n} ap(n, m)\, x^n y^m \in \mathbb{Z}[y][[x]]$. Then
-$Ap(x, y)\,(1 - x - x^2 + x^3 - 2x^3y^2) = 1 - x - x^2 + x^3 + xy - x^3y$, that is,
-$Ap(x, y) = (1 - x - x^2 + x^3 + xy - x^3y)/(1 - x - x^2 + x^3 - 2x^3y^2)$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 6 (`integers-2024-A35-thm-6`). -/
-public theorem_wanted bivariateCountGF_antiPalindromic :
-    bivariateCountGF antiPalindromicCompositionCount *
-        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
-          PowerSeries.C (2 * Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
-      1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 +
-        PowerSeries.C Polynomial.X * PowerSeries.X -
-          PowerSeries.C Polynomial.X * PowerSeries.X ^ 3
-
-/-- **Generating function of reduced anti-palindromic compositions.** Let $b(n, m)$ be the number
-of reduced anti-palindromic compositions of $n$ with $m$ parts, and let
-$B_p(x, y) = \sum_{n \ge 0} \sum_{m = 0}^{n} b(n, m)\, x^n y^m$ in $\mathbb{Z}[y][[x]]$, where
-$x$ marks the weight and $y$ the number of parts. Then
-$$B_p(x, y)\,(1 - x - x^2 + x^3 - x^3 y^2) = 1 - x - x^2 + x^3 + xy - x^3 y,$$
-that is, $B_p(x, y) = (1 - x - x^2 + x^3 + xy - x^3 y)/(1 - x - x^2 + x^3 - x^3 y^2)$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Corollary 3 (`integers-2024-A35-cor-3`). -/
-public theorem_wanted bivariateCountGF_reducedAntiPalindromic :
-    bivariateCountGF reducedAntiPalindromicCompositionCount *
-        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
-          PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
-      1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 +
-        PowerSeries.C Polynomial.X * PowerSeries.X -
-          PowerSeries.C Polynomial.X * PowerSeries.X ^ 3
-
-/-- **Arndt compositions and reduced anti-palindromic compositions are equinumerous.** For all
-natural numbers $n$ and $m$, the number of reduced anti-palindromic compositions of $n$ with $m$
-parts equals the number of Arndt compositions of $n$ with $m$ parts, all positive integers being
-allowed as parts.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 7 (`integers-2024-A35-thm-7`). -/
-public theorem_wanted reducedAntiPalindromicCompositionCount_eq_arndtCompositionCount (n m : ℕ) :
-    reducedAntiPalindromicCompositionCount n m = arndtCompositionCount (fun _ => True) n m
-
-/-- **Generating function of Arndt compositions by last part.** Let $b(n, m)$ be the number of
-Arndt compositions of $n$ with last part $m$, where the empty composition of $0$ counts as
-having last part $0$ (so $b(0, 0) = 1$), and let
-$B(x, y) = \sum_{n \ge 0} \sum_{m=0}^{n} b(n, m)\, x^n y^m \in \mathbb{Z}[y][[x]]$. Then
-$B(x, y)\,(1 - x - x^2)(1 - xy)(1 - x^2y) =
-1 - x - x^2 - x^2y + 2x^3y + 2x^4y - x^5y - x^4y^2$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 8 (`integers-2024-A35-thm-8`). -/
-public theorem_wanted bivariateCountGF_arndtLastPart :
-    bivariateCountGF arndtLastPartCount *
-        ((1 - PowerSeries.X - PowerSeries.X ^ 2) *
-          (1 - PowerSeries.C Polynomial.X * PowerSeries.X) *
-            (1 - PowerSeries.C Polynomial.X * PowerSeries.X ^ 2)) =
-      1 - PowerSeries.X - PowerSeries.X ^ 2 - PowerSeries.C Polynomial.X * PowerSeries.X ^ 2 +
-        PowerSeries.C (2 * Polynomial.X) * PowerSeries.X ^ 3 +
-          PowerSeries.C (2 * Polynomial.X) * PowerSeries.X ^ 4 -
-            PowerSeries.C Polynomial.X * PowerSeries.X ^ 5 -
-              PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 4
 
 /-- **Generating function of $k$-Arndt compositions for $k \ge 0$.** Let $k \ge 0$ be an
 integer, let $a_k(n, m)$ be the number of $k$-Arndt compositions of $n$ with $m$ parts, and let

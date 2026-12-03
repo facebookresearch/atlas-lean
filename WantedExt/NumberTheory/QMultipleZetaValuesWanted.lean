@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition
 public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
+public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -452,50 +453,6 @@ public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × 
         (nhdsWithin 1 (Set.Iio 1))
         (nhds (multipleZetaValue (kQ.map Prod.fst) *
           ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
-
-/-- **Letters of the Takeyama–Bradley–Zhao model as qMZV data.** The letters of the TBZ model
-are the symbol $\bar 1$ and the natural numbers $k \ge 1$. The letter $\bar 1$, with summand
-$f(\bar 1, m) = q^m / (1 - q^m)$, is sent to the pair $(1, X)$, and the letter $k$, with
-summand $f(k, m) = q^{(k-1)m} / (1 - q^m)^k$, is sent to the pair $(k, X^{k-1})$. Here a pair
-$(k, Q)$ of a natural number and a rational polynomial stands for the summand
-$Q(q^m) / (1 - q^m)^k$ of a general qMZV. The number $0$, which is not a letter of the
-model, is sent to $(0, 1)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model (`f(1̄, m)`, `f(k, m)`). -/
-public noncomputable def tbzLetter : Option ℕ → ℕ × Polynomial ℚ
-  | none => (1, Polynomial.X)
-  | some k => (k, Polynomial.X ^ (k - 1))
-
-/-- **Takeyama–Bradley–Zhao qMZVs.** For an index $(k_1, \dots, k_r)$ whose entries are the symbol
-$\bar 1$ or natural numbers, the TBZ-qMZV is the general qMZV of the data obtained by replacing
-each entry by its pair in the Takeyama–Bradley–Zhao letter encoding. When every natural-number
-entry is at least $1$ and $k_1 \ne 1$, this is
-$$\zeta_q^{TBZ}(k_1, \dots, k_r) = \sum_{m_1 > \cdots > m_r > 0} f(k_1, m_1) \cdots f(k_r, m_r),$$
-with $f(\bar 1, m) = q^m / (1 - q^m)$ and $f(k, m) = q^{(k-1)m} / (1 - q^m)^k$; the empty index
-gives $1$. For $k_1 = 1$, or when some entry is $0$, the value is a junk value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public noncomputable def tbzQMZV (k : List (Option ℕ)) : ℚ⟦X⟧ :=
-  qMZV (k.map tbzLetter)
-
-/-- **TBZ-qMZV of the empty index.** The Takeyama–Bradley–Zhao qMZV of the empty index is $1$:
-$\zeta_q^{\mathrm{TBZ}}(\varnothing) = 1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public theorem tbzQMZV_nil : tbzQMZV [] = 1 := rfl
-
-/-- **The TBZ model extends the BZ model.** For every index $(k_1, \dots, k_r)$ of natural
-numbers, read as a TBZ index without the symbol $\bar 1$, the TBZ-qMZV equals the Bradley–Zhao
-qMZV: $\zeta_q^{\mathrm{TBZ}}(k_1, \dots, k_r) = \zeta_q^{\mathrm{BZ}}(k_1, \dots, k_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public theorem tbzQMZV_map_some (k : List ℕ) : tbzQMZV (k.map some) = bzQMZV k := by
-  simp only [tbzQMZV, bzQMZV, List.map_map]
-  rfl
 
 /-- **The Takeyama–Bradley–Zhao model spans $\mathcal{Z}_q$.** Let $\overline{\mathbb{N}}$
 consist of the positive integers and one further symbol $\bar 1$. The space
@@ -1218,91 +1175,6 @@ Theorem 17 (iii) (after Ebrahimi-Fard, Manchon and Singer) (`integers-2024-A6-th
 public theorem_wanted oozQMZV_eq_szStarQMZV_szDualIndex (k : List ℕ)
     (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
     oozQMZV k = szStarQMZV (szDualIndex k)
-
-/-- **The map from TBZ words to SZ indices.** Words in the letters $\bar{1}$ and $k \in \mathbb{N}$
-are sent to formal $\mathbb{Q}$-linear combinations of finite sequences of natural numbers (SZ
-indices) letter by letter: the empty word goes to the empty index with coefficient $1$, and a
-word $x w$ with first letter $x$ goes to the image of $w$ with a new first entry prepended to each
-index, where $\bar{1}$ contributes the entry $1$ and a letter $k$ contributes the sum of the two
-terms obtained with the entries $k$ and $k - 1$ (subtraction truncated at $0$, so the letter $0$
-gives the entry $0$ with coefficient doubled). This is the map $U_{\mathrm{TBZ}}$ on words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (i) (the map `U_TBZ`). -/
-public noncomputable def tbzToSZ : List (Option ℕ) → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | none :: w => (tbzToSZ w).mapDomain (List.cons 1)
-  | some k :: w => (tbzToSZ w).mapDomain (List.cons k) + (tbzToSZ w).mapDomain (List.cons (k - 1))
-
-/-- **The TBZ-to-SZ map on the letter $\bar{1}$.** The map $U_{\mathrm{TBZ}}$ sends the one-letter
-word $\bar{1}$ to the index $(1)$ with coefficient $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (i). -/
-public theorem tbzToSZ_bar : tbzToSZ [none] = Finsupp.single [1] 1 := by
-  simp [tbzToSZ]
-
-/-- **The map $V_{TBZ}$ from SZ indices to TBZ words.** For an index $k = (k_1, \dots, k_r)$ of
-natural numbers, $V_{TBZ}(k)$ is the formal $\mathbb{Q}$-linear combination of TBZ words (words in
-the letters $\bar 1$ and $j \ge 1$; write $z_a$ for the one-letter word $a$) obtained by replacing
-each letter $k_i = 0$ by $z_1 - z_{\bar 1}$ and each letter $k_i \ge 1$ by
-$\sum_{j=1}^{k_i} (-1)^{k_i - j} z_{j'}$, where $j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise,
-and multiplying out by concatenation of words. The empty index goes to the empty word with
-coefficient $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (ii) (the map `V_TBZ`). -/
-public noncomputable def szToTBZ : List ℕ → (List (Option ℕ) →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | 0 :: k => (szToTBZ k).mapDomain (List.cons (some 1)) - (szToTBZ k).mapDomain (List.cons none)
-  | (a + 1) :: k => ∑ j ∈ Finset.Icc 1 (a + 1),
-      ((-1 : ℚ) ^ (a + 1 - j)) •
-        (szToTBZ k).mapDomain (List.cons (if j = 1 then none else some j))
-
-/-- **The map $V_{TBZ}$ on the index $(1)$.** The map $V_{TBZ}$ sends the SZ index $(1)$ to the
-one-letter TBZ word $\bar 1$ with coefficient $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (ii). -/
-public theorem szToTBZ_one : szToTBZ [1] = Finsupp.single [none] 1 := by
-  simp [szToTBZ]
-
-/-- **TBZ-qMZVs in the SZ model.** Let $w = (w_1, \dots, w_r)$ be a TBZ word: each letter is
-either $\bar 1$ or a natural number $k \ge 1$, and $w_1$ is not the number $1$. Let
-$U_{TBZ}(w) = \sum_v c_v\, v$ be the formal $\mathbb{Q}$-linear combination of SZ indices obtained
-by replacing each letter $\bar 1$ by $1$ and each letter $k$ by $k$ or by $k - 1$, summed over all
-choices. Then the Takeyama–Bradley–Zhao qMZV of $w$ is the corresponding combination of
-Schlesinger–Zudilin qMZVs: $\zeta_q^{TBZ}(w) = \sum_v c_v\, \zeta_q^{SZ}(v)$.
-
-In block form, writing $\{a\}^d$ for $d$ copies of the letter $a$: for $d_1, \dots, d_s \ge 0$ and
-$k_1, \dots, k_{s-1} \ge 1$ with $k_1 \ge 2$ if $d_1 = 0$,
-$$
-\zeta_q^{TBZ}(\{\bar 1\}^{d_1}, k_1, \{\bar 1\}^{d_2}, \dots, k_{s-1}, \{\bar 1\}^{d_s}) =
-\sum_{\delta \in \{0,1\}^{s-1}} \zeta_q^{SZ}(\{1\}^{d_1}, k_1 - \delta_1, \{1\}^{d_2}, \dots,
-k_{s-1} - \delta_{s-1}, \{1\}^{d_s}).
-$$
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (i) (`integers-2024-A6-prop-9`). -/
-public theorem_wanted tbzQMZV_eq_sum_szQMZV_tbzToSZ (w : List (Option ℕ))
-    (hw : ∀ j ∈ w, ∀ k ∈ j, 1 ≤ k) (hw₁ : w.head? ≠ some (some 1)) :
-    tbzQMZV w = (tbzToSZ w).sum fun v c => c • szQMZV v
-
-/-- **SZ-qMZVs in the TBZ model.** Let $k = (k_1, \dots, k_r)$ be an index of natural numbers
-that is empty or has $k_1 \ge 1$. Let $V_{TBZ}(k) = \sum_w c_w\, w$ be the formal
-$\mathbb{Q}$-linear combination of TBZ words (words in the letters $\bar 1$ and $j \ge 1$; write
-$z_a$ for the one-letter word $a$) obtained by replacing each letter $k_i = 0$ by
-$z_1 - z_{\bar 1}$ and each letter $k_i \ge 1$ by $\sum_{j=1}^{k_i} (-1)^{k_i - j} z_{j'}$, where
-$j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise, and multiplying out by concatenation of words.
-Then the Schlesinger–Zudilin qMZV of $k$ is the corresponding combination of
-Takeyama–Bradley–Zhao qMZVs: $\zeta_q^{SZ}(k) = \sum_w c_w\, \zeta_q^{TBZ}(w)$, that is,
-$\zeta_q^{SZ}(k) = \zeta_q^{TBZ}(V_{TBZ}(k))$ with $\zeta_q^{TBZ}$ extended
-$\mathbb{Q}$-linearly.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 9 (ii) (`integers-2024-A6-prop-9`). -/
-public theorem_wanted szQMZV_eq_sum_tbzQMZV_szToTBZ (k : List ℕ) (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
-    szQMZV k = (szToTBZ k).sum fun w c => c • tbzQMZV w
 
 /-- **Duality for TBZ-qMZVs.** Let $w$ be a TBZ word: each letter is either $\bar 1$ or a natural
 number $k \ge 1$, and the first letter is not the number $1$. Let $U_{TBZ}(w) = \sum_v c_v\, v$ be

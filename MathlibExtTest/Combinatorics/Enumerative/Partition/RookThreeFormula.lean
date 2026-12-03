@@ -34,3 +34,21 @@ example : (maxRookPartitionCount 3 18 : ℤ) = 133 ∧ (maxRookPartitionCount 3 
   have h19 := maxRookPartitionCount_three_formula 6 1 (by decide)
   have h20 := maxRookPartitionCount_three_formula 6 2 (by decide)
   exact ⟨h18, h19, h20⟩
+
+-- Check the linear error independently at the first index of each residue class above 9.
+example : |(maxRookPartitionCount 3 10 : ℝ) - 2 / 3 * 10 ^ 2| ≤ 5 * 10 ∧
+    |(maxRookPartitionCount 3 11 : ℝ) - 2 / 3 * 11 ^ 2| ≤ 5 * 11 ∧
+    |(maxRookPartitionCount 3 12 : ℝ) - 2 / 3 * 12 ^ 2| ≤ 5 * 12 := by
+  obtain ⟨h10, h11, h12⟩ := maxRookPartitionCount_three_initial
+  have h10' : (maxRookPartitionCount 3 10 : ℝ) = 23 := by exact_mod_cast h10
+  have h11' : (maxRookPartitionCount 3 11 : ℝ) = 32 := by exact_mod_cast h11
+  have h12' : (maxRookPartitionCount 3 12 : ℝ) = 43 := by exact_mod_cast h12
+  rw [h10', h11', h12']
+  norm_num [abs_le]
+
+-- A client can pass from equivalence to the convergence of the ratio.
+example : Filter.Tendsto (fun n : ℕ => (maxRookPartitionCount 3 n : ℝ) / (2 / 3 * (n : ℝ) ^ 2))
+    Filter.atTop (nhds 1) := by
+  apply (Asymptotics.isEquivalent_iff_tendsto_one ?_).mp maxRookPartitionCount_three_isEquivalent
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
+  positivity
