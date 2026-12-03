@@ -1,20 +1,18 @@
 # Posterior mean residual liability
 
-In the liability threshold model with clinical covariates, an individual with covariate values $t = (t_1, \dots, t_J)$ has liability
+Let $P$ be a probability measure and $\varepsilon$ a measurable random variable with the standard normal law under $P$, the residual liability. For finitely many covariates $j$, with effects $c_j$ on the liability scale, population means $\bar t_j$ and the individual's fixed values $t_j$, and a real $m$, put $\mu(t) = \sum_j c_j(t_j - \bar t_j) + m$, so that the individual's liability is
 
-$$\phi = \sum_{j=1}^{J} c_j (t_j - \bar t_j) + m + \varepsilon, \qquad \varepsilon \sim N(0, 1),$$
+$$\phi = \mu(t) + \varepsilon,$$
 
-and is a case ($z = 1$) iff $\phi \ge 0$, a control ($z = 0$) otherwise. Here $c_j$ are covariate effects on the liability scale, $\bar t_j$ population covariate means, and $m$ an affine term fixing the prevalence $\Phi(m)$ at the covariate means. Write $\mu(t) = \sum_j c_j(t_j - \bar t_j) + m$, $\varphi$ and $\Phi$ for the standard normal density and distribution function.
+and let the status $z$ be the case indicator of $\phi$ at the threshold $0$: $z = 1$ (a case) when $\phi \ge 0$ and $z = 0$ (a control) otherwise. Write $\varphi$ and $\Phi$ for the standard normal density and distribution function. Then:
 
-**Proposition.** The posterior mean of the residual liability $\varepsilon$ given status and covariates is
+1. $P\{z = 1\} = \Phi(\mu(t))$ and $P\{z = 0\} = 1 - \Phi(\mu(t))$, where $0 < \Phi(\mu(t)) < 1$;
+2. the mean of $\varepsilon$ under $P$ conditioned on $\{z = 1\}$ is $\varphi(\mu(t))/\Phi(\mu(t))$, and its mean under $P$ conditioned on $\{z = 0\}$ is $-\varphi(\mu(t))/(1 - \Phi(\mu(t)))$;
+3. the functions $x \mapsto \varphi(x)/\Phi(x)$ and $x \mapsto -\varphi(x)/(1 - \Phi(x))$ are strictly decreasing on $\mathbb{R}$, so both posterior means strictly decrease as $\mu(t)$ increases.
 
-$$\mathbb{E}[\varepsilon \mid z = 1, t] = \frac{\varphi(\mu(t))}{\Phi(\mu(t))}, \qquad \mathbb{E}[\varepsilon \mid z = 0, t] = -\frac{\varphi(\mu(t))}{1 - \Phi(\mu(t))}.$$
+## Remarks
 
-The case value is decreasing in $\mu(t)$ and the control value is decreasing in $\mu(t)$ as well: a case whose covariates already confer high risk needs less residual liability, while a control with high-risk covariates must have a more negative residual to stay below the threshold.
-
-## Depends on
-
-- [Case indicator of the threshold model](../../../../liability-scale-heritability-from-ld-score-regre/case-ind.md)
+Zaitlen et al. (Methods, "Liability threshold model" and "Association test using posterior mean value of underlying quantitative trait", Eqs. (1)–(2)) work in the liability threshold model with clinical covariates, $\phi = \sum_j c_j(t_j - \bar t_j) + m + \varepsilon$ with $\varepsilon = \gamma g + N(0, 1)$ for the genotype $g$ of a candidate SNP, in which $\bar t_j$ are population covariate means and $m$ is an affine term fixing the prevalence $\Phi(m)$ at the covariate means; the statement is their model with $\gamma = 0$, as under the null model, and item 2 gives the closed forms of their posterior means $\mathbb{E}[\varepsilon \mid z = 1, t]$ and $\mathbb{E}[\varepsilon \mid z = 0, t]$. By item 3, a case whose covariates already confer high risk needs less residual liability, while a control with high-risk covariates must have a more negative residual to stay below the threshold.
 
 ## Expansion
 
