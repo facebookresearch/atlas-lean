@@ -22,10 +22,3 @@ Section 3.4 of the monograph.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Sections 3.4 and 4.2.
-
-## Depends on
-
-- [σ-algebra](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Borel σ-algebra](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Measurable function](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)

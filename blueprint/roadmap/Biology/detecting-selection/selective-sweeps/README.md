@@ -1,4 +1,5 @@
 # Selective sweeps
+- [Kim–Nielsen $\omega$ statistic for the LD signature of a selective sweep](kim-nielsen-omega-statistic.md)
 
 ## The deterministic logistic sweep
 
@@ -10,6 +11,7 @@
 - [Positivity of the sweep duration](sweep-duration-pos.md)
 - [Duration of a complete deterministic sweep](sweep-duration-full.md)
 - [Probability that a neutral lineage stays linked during a deterministic sweep](hitchhiking-deterministic-escape-probability.md)
+- [Reduction of neutral heterozygosity by a selective sweep](hitchhiking-approximation.md)
 
 ## Extended haplotype homozygosity under a star-shaped sweep genealogy
 
@@ -34,3 +36,4 @@
 - [Equilibrium neutral diversity under recurrent selective sweeps](recurrent-hitchhiking-equilibrium-diversity.md)
 - [Recurrent hitchhiking and the protein divergence of a gene](recurrent-hitchhiking-reduction-of-neutral-diversity.md)
 - [Spatially normalized feature vector for soft and hard sweep classification](spatially-normalized-feature-vector-for-soft-and-hard-sweep-classification.md)
+- [Genealogies under selection](genealogies-under-selection/README.md)
