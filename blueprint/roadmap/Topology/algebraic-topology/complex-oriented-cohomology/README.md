@@ -47,5 +47,3 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Landweber exactness and realization](landweber-exactness-and-realization/README.md)
 
 ## Further constructions and results
-
-- [The Milnor Newton characteristic number](milnor-newton-characteristic-number.md)

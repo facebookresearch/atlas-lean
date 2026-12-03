@@ -17,5 +17,3 @@ crossing $xy = t^e$, are here too.
 - [Resolution of the crossing xy = t^e](crossing-resolution-proper/README.md)
 
 ## Further constructions and results
-
-- [Quasi-projective resolution preserving a smooth open](quasi-projective-resolution-relative-to-smooth-open.md)

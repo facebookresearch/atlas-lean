@@ -7,7 +7,6 @@ Definitions and results in universal cobordism.
 - [Admissible projective-bundle towers](admissible-projective-bundle-tower.md)
 - [Decorated algebraic cobordism cycles](algebraic-cobordism-cycle.md)
 - [Double-point cobordism is of geometric type](double-point-geometric-type-structure.md)
-- [Extension of decorated cobordism cycles](algebraic-cobordism-cycle-open-extension.md)
 - [Geometric-type oriented Borel–Moore functors](oriented-borel-moore-functor-geometric-type.md)
 - [Line-bundle cobordism correction on a boundary](algebraic-cobordism-line-bundle-boundary-correction.md)
 - [Projective coefficient detection in geometric type](geometric-type-projective-coefficient-detection.md)
