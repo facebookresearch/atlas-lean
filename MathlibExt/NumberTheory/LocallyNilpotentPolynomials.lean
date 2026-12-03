@@ -50,6 +50,23 @@ consecutive orbit values divides `u(0)`. If `u` has degree at least `2`, some fa
 along the orbit form a divisibility chain, and the resultant of `F` and `M` bounds their common
 divisors with the values of `M`. So at all but finitely many points of the orbit, `M` takes values
 dividing a fixed power of `u(0)`, which is impossible on an infinite orbit.
+
+Theorem 4.4 completes the classification of locally nilpotent polynomials of positive degree
+at `0`. If the integer orbit returns to `0`, divisibility of successive differences forces
+it to return in at most two steps. A first-step return gives the factor `X`. A first return
+at step two gives the factor `X - C (u.eval 0)` with a cofactor taking value `-1` at `0`.
+
+## References
+
+- Sayak Sengupta, *Locally Nilpotent Polynomials over Z*, INTEGERS 24 (2024), Article A13,
+  pp. 1–16, Theorem 4.4 (p. 8, proof on p. 9) and Corollary 4.5 (p. 9).
+  https://math.colgate.edu/~integers/y13/y13.pdf
+- R. L. Benedetto, D. Ghioca, B. Hutz, P. Kurlberg, T. Scanlon, and T. J. Tucker,
+  *Periods of rational maps modulo primes*, Math. Ann. 355 (2013), pp. 637–660, Theorem 5.
+  Sengupta uses it for Fact 1.1; the Lean proof reuses the direct proof of
+  `locallyNilpotent_not_nilpotentAt_zero` instead.
+- Kiran Kedlaya's William Lowell Putnam Mathematical Competition archive is credited by
+  Sengupta (p. 16) for the proof of Theorem 4.4. https://kskedlaya.org/putnam-archive/
 -/
 
 namespace MetaMathlibExt
@@ -275,8 +292,8 @@ private theorem positive_degree {a b : ℤ} (h : u.eval a ≠ u.eval b) : 0 < u.
   rw [eq_C_of_natDegree_le_zero hdeg, eval_C, eval_C] at h
   exact h rfl
 
-private theorem local_of_hit {n : ℕ} (hn : 0 < n) (h : (fun x => u.eval x)^[n] (-1) = 0) :
-    IsWeaklyLocallyNilpotentAt u (-1) ∅ :=
+private theorem local_of_hit {r : ℤ} {n : ℕ} (hn : 0 < n) (h : (fun x => u.eval x)^[n] r = 0) :
+    IsWeaklyLocallyNilpotentAt u r ∅ :=
   fun _ _ _ => ⟨n, hn, h ▸ dvd_zero _⟩
 
 end locallyNilpotentAt_neg_one_classification
@@ -904,5 +921,122 @@ public theorem locallyNilpotent_not_nilpotentAt_zero :
       rintro ⟨n, hn, h⟩
       rw [iterate_linear] at h
       exact iterate_linear_ne_zero hb ha1 hn h
+
+-- On a returning orbit all consecutive differences have the same absolute value. If two
+-- adjacent differences have opposite signs then two steps return to that orbit point.
+private theorem iterate_two_eval_zero_of_nilpotent {u : ℤ[X]} (h : IsNilpotentAt u 0) :
+    (fun x => u.eval x)^[2] 0 = 0 := by
+  obtain ⟨m, hmpos, hm⟩ := h
+  let f : ℤ → ℤ := u.eval
+  change f^[m] 0 = 0 at hm
+  change f^[2] 0 = 0
+  by_cases hz : u.eval 0 = 0
+  · simp [f, Function.iterate_succ_apply', hz]
+  let d (k : ℕ) := f^[k + 1] 0 - f^[k] 0
+  have hperiod (k : ℕ) : f^[k + m] (0 : ℤ) = f^[k] 0 := by
+    rw [Function.iterate_add_apply, hm]
+  have hdm : d m = d 0 := by
+    have hzero := hperiod 0
+    rw [zero_add] at hzero
+    dsimp only [d]
+    rw [Nat.add_comm m 1, hperiod, hzero, zero_add]
+  have hdvd (k j : ℕ) : d k ∣ d (j + k) := by
+    have hdiv := dvd_iterate_sub u (x := f^[k + 1] 0) (y := f^[k] 0) (dvd_refl (d k)) j
+    simpa only [d, f, ← Function.iterate_add_apply, Nat.add_assoc] using hdiv
+  have habs (k : ℕ) (hk : k ≤ m) : (d k).natAbs = (d 0).natAbs := by
+    have h₁ := hdvd k (m - k)
+    have h₂ := hdvd 0 k
+    rw [Nat.sub_add_cancel hk, hdm] at h₁
+    rw [add_zero] at h₂
+    exact Nat.dvd_antisymm (Int.natAbs_dvd_natAbs.mpr h₁) (Int.natAbs_dvd_natAbs.mpr h₂)
+  by_contra htwo
+  -- Without a two-step return, the differences cannot change sign, so the orbit is arithmetic.
+  have hstep (k : ℕ) (hk : k < m) : d (k + 1) = d k := by
+    rcases Int.natAbs_eq_natAbs_iff.mp ((habs (k + 1) hk).trans (habs k hk.le).symm) with he | he
+    · exact he
+    have he' : f^[k + 2] (0 : ℤ) = f^[k] 0 := by
+      change f^[k + 2] (0 : ℤ) - f^[k + 1] 0 = -(f^[k + 1] 0 - f^[k] 0) at he
+      omega
+    have hreturn := congrArg (f^[m - k]) he'
+    rw [← Function.iterate_add_apply, ← Function.iterate_add_apply,
+      show m - k + (k + 2) = 2 + m by omega, Nat.sub_add_cancel hk.le, hperiod, hm] at hreturn
+    exact (htwo hreturn).elim
+  have hd (k : ℕ) (hk : k ≤ m) : d k = d 0 := by
+    induction k with
+    | zero => rfl
+    | succ k ih => exact (hstep k hk).trans (ih (by omega))
+  have horbit (k : ℕ) (hk : k ≤ m) : f^[k] (0 : ℤ) = (k : ℤ) * d 0 := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have he := hd k (by omega)
+      change f^[k + 1] (0 : ℤ) - f^[k] 0 = d 0 at he
+      rw [ih (by omega)] at he
+      simp only [Nat.cast_succ, add_mul, one_mul]
+      omega
+  rcases mul_eq_zero.mp ((horbit m le_rfl).symm.trans hm) with h | h
+  · omega
+  · exact hz (by simpa [d, f] using h)
+
+/-- **Classification of locally nilpotent polynomials at $0$.** A polynomial $u \in \mathbb{Z}[x]$
+of positive degree is locally nilpotent at $0$ if and only if it has one of the following forms:
+$x + b$ with $b \in \mathbb{Z}$, $b \ne 0$; $ax + b$ with $a, b \in \mathbb{Z}$, $b \ne 0$, $a$
+divisible by at least one prime, and every prime divisor of $a$ dividing $b$; $x\,p(x)$ with
+$p \in \mathbb{Z}[x]$, $p \ne 0$; or $(x - a)p(x)$ with $a \in \mathbb{Z}$, $a \ne 0$, and
+$p \in \mathbb{Z}[x]$ with $p(0) = -1$.
+
+Source: Sayak Sengupta, *Locally Nilpotent Polynomials over Z*, INTEGERS 24 (2024),
+Article A13, Theorem 4.4. -/
+public theorem locallyNilpotentAt_zero_classification :
+    {u : ℤ[X] | 0 < u.natDegree ∧ IsWeaklyLocallyNilpotentAt u 0 ∅} =
+      {u | ∃ b : ℤ, b ≠ 0 ∧ u = X + C b} ∪
+        {u | ∃ a b : ℤ, b ≠ 0 ∧ (∃ p : ℕ, p.Prime ∧ (p : ℤ) ∣ a) ∧
+          (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a → (p : ℤ) ∣ b) ∧ u = C a * X + C b} ∪
+        {u | ∃ p : ℤ[X], p ≠ 0 ∧ u = X * p} ∪
+        {u | ∃ (a : ℤ) (p : ℤ[X]), a ≠ 0 ∧ p.eval 0 = -1 ∧ u = (X - C a) * p} := by
+  ext u
+  simp only [Set.mem_ofPred_eq, Set.mem_union]
+  constructor
+  · rintro ⟨hdeg, hu⟩
+    by_cases hn : IsNilpotentAt u 0
+    · by_cases hz : u.eval 0 = 0
+      · obtain ⟨p, hp⟩ := dvd_iff_isRoot.mpr (show u.IsRoot 0 from hz)
+        rw [C_0, sub_zero] at hp
+        refine Or.inl (Or.inr ⟨p, ?_, hp⟩)
+        rintro rfl
+        simp [hp] at hdeg
+      · have hroot : u.IsRoot (u.eval 0) := iterate_two_eval_zero_of_nilpotent hn
+        obtain ⟨p, hp⟩ := dvd_iff_isRoot.mpr hroot
+        have hp0 : p.eval 0 = -1 := by
+          have h := congrArg (eval (0 : ℤ)) hp
+          simp only [eval_mul, eval_sub, eval_X, eval_C, zero_sub] at h
+          apply mul_left_cancel₀ (neg_ne_zero.mpr hz)
+          calc
+            -u.eval 0 * p.eval 0 = u.eval 0 := h.symm
+            _ = -u.eval 0 * -1 := by ring
+        exact Or.inr ⟨u.eval 0, p, hz, hp0, hp⟩
+    · have h : u ∈ {v : ℤ[X] | 0 < v.natDegree ∧ IsWeaklyLocallyNilpotentAt v 0 ∅ ∧
+          ¬ IsNilpotentAt v 0} := ⟨hdeg, hu, hn⟩
+      rw [locallyNilpotent_not_nilpotentAt_zero] at h
+      exact Or.inl (Or.inl h)
+  · rintro ((h | ⟨p, hp, rfl⟩) | ⟨a, p, ha, hp, rfl⟩)
+    · have h' : u ∈ {v : ℤ[X] | 0 < v.natDegree ∧ IsWeaklyLocallyNilpotentAt v 0 ∅ ∧
+          ¬ IsNilpotentAt v 0} := by
+        rw [locallyNilpotent_not_nilpotentAt_zero]
+        exact h
+      exact ⟨h'.1, h'.2.1⟩
+    · refine ⟨?_, local_of_hit (n := 1) one_pos (by simp)⟩
+      rw [natDegree_mul X_ne_zero hp, natDegree_X]
+      omega
+    · have hp' : p ≠ 0 := by
+        rintro rfl
+        simp at hp
+      refine ⟨?_, local_of_hit (n := 2) two_pos ?_⟩
+      · rw [natDegree_mul (X_sub_C_ne_zero a) hp', natDegree_X_sub_C]
+        omega
+      · have hfirst : ((X - C a) * p).eval 0 = a := by simp [hp]
+        change ((X - C a) * p).eval (((X - C a) * p).eval 0) = 0
+        rw [hfirst]
+        simp
 
 end MetaMathlibExt
