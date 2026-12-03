@@ -131,16 +131,6 @@ public theorem princessRosesHelperMoves_small :
 The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
 `R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
 
-/-- **P&R Helper positions of Sprague–Grundy value 0.** For natural numbers $x \le y \le z$,
-the P&R Helper game started at $[x, y, z]$ is equivalent to the Nim heap of size $0$ (that is,
-has Sprague–Grundy value $0$) if and only if $x$, $y$ and $z$ are all even.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), first bullet. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_zero_iff (x y z : ℕ) (hxy : x ≤ y)
-    (hyz : y ≤ z) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap 0) ↔ Even x ∧ Even y ∧ Even z
-
 /-- **P&R Helper positions of Sprague–Grundy value 1 on regions U and R.** For natural numbers
 $x \le y \le z$ with $z < x + y$ (the union of the regions $U$ and $R$), the P&R Helper game
 started at $[x, y, z]$ is equivalent to the Nim heap of size $1$ (that is, has Sprague–Grundy
