@@ -71,8 +71,11 @@ private theorem rep_neg_four : IsDumontThomasRep twice constantWord 1 (-4) [1, 0
   exact h
 
 -- Check an equal-length lexicographic comparison and a reversed-length comparison.
-example : ComplementRadixLT [0, 0] [0, 1] := complementRadixLT_examples.2.2.2.2.1
-example : ComplementRadixLT [1, 1, 1] [1, 0] := complementRadixLT_examples.1
+example : ComplementRadixLT [0, 1, 0, 0] [0, 1, 0, 1] :=
+  Or.inr (Or.inl ⟨rfl, rfl, Or.inr ⟨rfl,
+    List.Lex.cons (List.Lex.cons (List.Lex.cons (List.Lex.rel Nat.zero_lt_one)))⟩⟩)
+example : ComplementRadixLT [1, 0, 1, 1] [1, 0, 0] :=
+  Or.inr (Or.inr ⟨rfl, rfl, Or.inl (by decide)⟩)
 
 example (hu : IsPeriodicPointWithGrowingSeed twice constantWord 1) :
     ComplementRadixLT [0, 1, 0, 0] [0, 1, 0, 1] :=
