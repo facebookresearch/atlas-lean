@@ -32,7 +32,7 @@ The criterion concerns a single crack in a homogeneous brittle solid.
 
 ## Sources
 
-- D. Roylance, *Introduction to Fracture Mechanics*, course module, Department of Materials Science and Engineering, MIT, 2001, <http://web.mit.edu/course/3/3.11/www/modules/frac.pdf>, Introduction (the fracture energy balance) and "The stress intensity approach":
+- D. Roylance, *Introduction to Fracture Mechanics*, course module, Department of Materials Science and Engineering, MIT, 2001, <http://web.mit.edu/course/3/3.11/www/modules/frac.pdf>, "The energy-balance approach" (pp. 2–5) and "The stress intensity approach":
     - the strain energy density $\sigma^2/(2E)$ and the unloaded triangular regions with $\beta = \pi$ in plane stress, giving $U = -(\sigma^2/2E)\,\pi a^2$;
     - the surface energy $S = 2\gamma a$, and the condition $\partial(S + U)/\partial a = 0$ giving $\sigma_f = \sqrt{2E\gamma/(\pi a)}$;
     - Irwin and Orowan's critical strain energy release rate $G_c$, and the stress intensity factor $K_I = \sigma\sqrt{\pi a}$.
