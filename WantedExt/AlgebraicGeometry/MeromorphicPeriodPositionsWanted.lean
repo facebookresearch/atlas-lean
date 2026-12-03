@@ -22,7 +22,7 @@ public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionFrameIndepen
 The chart constructor starts from the full source marked-untilt cover.
 Its bridge uses the actual chart model/global-ring dictionary and every
 finite completion stage. The Cartier/period parameter unit is explicit.
-Position and lattice requests concern the actual completed global
+Lattice requests concern the actual completed global
 comparison, with every representation and every original frame retained.
 The local position comparison `localPosition_iff_period` is proved in
 `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsLocalPositionIffPeriod`.
@@ -30,6 +30,8 @@ The period module generator map `periodModule_generator_map` is proved in
 `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodModuleGeneratorMap`.
 The period bound frame independence `periodBound_frame_independence` is proved in
 `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBoundFrameIndependence`.
+Frame independence of the exact positive double coset, `periodPosition_frame_independence`,
+is proved in `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionFrameIndependence`.
 
 Source: Fargues--Scholze, arXiv:2102.13459v4, Sections III.3 and VI.1--VI.2.
 No classification or Hecke-stack equivalence is a hypothesis.
@@ -49,6 +51,14 @@ open AnalyticMeromorphicCoordinates MeromorphicHeckeModels AffinoidTorsorAlgebra
 open CompletedTorsorSourceFrames MeromorphicTorsorCompletion MeromorphicPeriodPositionMaps
 open AlgebraicGroupPointRepresentations AnalyticProObjectSites
 open MathlibExt.LinearAlgebra.LocalizedLattices
+
+@[deprecated (since := "2026-12-03")]
+alias periodPosition_frame_independence :=
+  MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions.periodPosition_frame_independence
+
+@[deprecated (since := "2026-12-03")]
+alias periodElement_changeFrames :=
+  MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions.periodElement_changeFrames
 
 /-- A pole chart matching a period chart: for a prime $p$, coefficient data `K` for a finite
 extension $E$ of $\mathbb{Q}_p$, realization data `R` and `I`, a relative Fargues–Fontaine curve

@@ -14,12 +14,13 @@ public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBound
 Exact position is a double coset for the positive group. The actual period elements of two
 framings differ by multiplication on each side by elements of that group.
 
-Source: Fargues–Scholze, *Geometrization of the local Langlands correspondence*, III.3 and VI.1–2.
+Source: Fargues–Scholze, *Geometrization of the local Langlands correspondence*,
+arXiv:2102.13459v4, §III.3 and §§VI.1–VI.2 (the local Hecke stack and its double cosets).
 -/
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+namespace MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions
 
 open _root_.CategoryTheory _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
@@ -81,4 +82,4 @@ public theorem periodPosition_frame_independence
 
 end SourcePeriods
 
-end WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+end MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions
