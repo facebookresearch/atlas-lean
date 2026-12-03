@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Convex.StdSimplexWeights
+public import MathlibExt.GameTheory.MeanFieldEquilibrium
 public import MathlibExt.GameTheory.SymmetricGame
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 
@@ -25,10 +26,11 @@ few as possible: `x` is a (symmetric) Nash equilibrium (`IsNashEquilibrium`) whe
 makes fewer contacts against `x` than `x` itself.
 
 These equilibria are the symmetric Nash equilibria of the symmetric bimatrix game whose row
-player's payoff matrix is `-A^α` (`isNashEquilibrium_iff_isSymmetricBimatrixNash`), so the
-best-response condition `MathlibExt.GameTheory.LemkeHowsonWanted.isBimatrixNash_iff`
-characterizes them by the payoffs `pᵢ(x) = (A^α *ᵥ x) i` of the activities
-(`isNashEquilibrium_iff`, for any real `α` and `A`).
+player's payoff matrix is `-A^α` (`isNashEquilibrium_iff_isSymmetricBimatrixNash`), and the mean
+field equilibria of the cost `m ↦ A^α *ᵥ m` of the activities against a population distribution
+`m` (`isNashEquilibrium_iff_isMeanFieldEquilibrium`). The best-response condition
+`MathlibExt.GameTheory.LemkeHowsonWanted.isBimatrixNash_iff` characterizes them by the payoffs
+`pᵢ(x) = (A^α *ᵥ x) i` of the activities (`isNashEquilibrium_iff`, for any real `α` and `A`).
 
 ## Main results
 
@@ -54,6 +56,7 @@ characterizes them by the payoffs `pᵢ(x) = (A^α *ᵥ x) i` of the activities
 @[expose] public section
 
 open Finset Matrix Convexity MathlibExt.GameTheory.LemkeHowsonWanted
+  MathlibExt.GameTheory.MeanFieldEquilibrium
 
 namespace Domains.Biology.Epidemiology.ActivityNetworkDistancingGame
 
@@ -109,6 +112,21 @@ theorem isNashEquilibrium_iff_isSymmetricBimatrixNash (α : ι → ℝ) (A : Mat
     IsNashEquilibrium α A x ↔
       IsSymmetricBimatrixNash (fun i j => -weightedConnectivity α A i j) x := by
   simp only [isSymmetricBimatrixNash_iff, bilinPayoff_neg_eq, neg_le_neg_iff, IsNashEquilibrium]
+
+-- The Nash equilibria of the distancing game are the mean field equilibria of the cost
+-- `m ↦ A^α *ᵥ m`: activity `j` costs `pⱼ(m)` against the population distribution `m`.
+theorem isNashEquilibrium_iff_isMeanFieldEquilibrium (α : ι → ℝ) (A : Matrix ι ι ℝ)
+    (x : StdSimplex ℝ ι) :
+    IsNashEquilibrium α A x ↔
+      IsMeanFieldEquilibrium (fun m => weightedConnectivity α A *ᵥ m) ⇑x.weights := by
+  constructor
+  · intro h
+    refine ⟨weights_isProb x, fun m' hm' => ?_⟩
+    simpa only [dotProduct, StdSimplex.ofWeights_weights, mul_comm (x.weights _),
+      mul_comm (m' _)] using h (StdSimplex.ofWeights m' hm'.1 hm'.2)
+  · rintro ⟨-, h⟩ y
+    simpa only [dotProduct, mul_comm (x.weights _), mul_comm (y.weights _)] using
+      h y.weights (weights_isProb y)
 
 -- The best-response condition: `x` is a Nash equilibrium iff every activity it uses has the
 -- least payoff `pᵢ(x) = (A^α x)ᵢ`.
