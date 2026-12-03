@@ -20,9 +20,9 @@ A tumour starts from one drug-sensitive cell (type `0`) at generation `0`, and i
 every cell divides into two daughters. A type-`0` cell produces, with probability `α_(0,q)`,
 exactly one daughter of resistant type `q ∈ {1, …, m}` and one type-`0` daughter, and with
 probability `α_(0,0) = 1 - ∑_{q ≥ 1} α_(0,q)` two type-`0` daughters. Resistant cells never
-revert and divide into two daughters of their own type. The vector `π(t) ∈ ℕ^{m+1}` of type
-counts at generation `t` is then a Markov chain on `ℕ^{m+1}`, started from `π(0) = e₀`, with
-one-generation transition law
+revert and divide into two daughters of their own type. As in the source, the model describes
+the vector `π(t) ∈ ℕ^{m+1}` of type counts at generation `t` as a Markov chain on `ℕ^{m+1}`,
+started from `π(0) = e₀`, with one-generation transition law
 
 `π(t + 1) ∼ Mult(π₀(t), α_(0)) + 2 π(t) - e₀ ∘ π(t)`,
 
@@ -57,10 +57,12 @@ The chain is any process `π` that satisfies `IsMarkovChain` with `transitionKer
 for some filtration, under a probability measure, with `π 0 = e₀` almost surely. The canonical
 chain on path space (`MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure`) is one,
 by `MathlibExt.Probability.MarkovChainConstruction.isMarkovChain_markovChainMeasure`. By the
-Chapman–Kolmogorov equation
-`IsMarkovChain.map_eq_bind_pow`, the law of `π t` is the `t`-step law
-`(transitionKernel α hα₀ hα₁ ^ t) e₀`, and the expectations follow from the multinomial mean
-`ProbabilityTheory.sum_mul_multinomialReal`.
+Chapman–Kolmogorov equation `IsMarkovChain.map_eq_bind_pow`, the law of `π t` is the `t`-step
+law `(transitionKernel α hα₀ hα₁ ^ t) e₀`, and the expectations follow from the multinomial mean
+`ProbabilityTheory.sum_mul_multinomialReal`. The multinomial law `Mult(n, α)` is the law of the
+outcome counts of `n` independent draws with outcome probabilities `α`
+(`MathlibExt.Probability.Statistics.ExactTests.hasLaw_counts_multinomial`), which is how the
+independent choices of the type-`0` cells give the multinomial term of the update.
 
 ## References
 
