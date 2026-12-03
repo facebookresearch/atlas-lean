@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosCosimplicial.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "21cb657204edd6e1aa3234faa7d26eddc74049f2d9ba1631c0e6d89cfd4f31c8", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. Resolve the actual native nerve namespace references in the Roos projection APIs and pin the parallel-arrow client bar objects to their original ModuleCat coefficient category. Make endpoint integer values explicit without changing any diagram, transformation, unit, face or degeneracy value. All original statement headers, coefficient universes and hypotheses, Data/face/degeneracy/normalized APIs, and all client input models and values are preserved.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a55dca4a34906933bf3014acd87d0dd13d32bfc419f48a23968a77313e0f214a"}
+  ]
+}
