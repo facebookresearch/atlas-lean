@@ -137,6 +137,33 @@ example {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) (hv : v ∈ Ioc (0 : ℝ) 1) :
   rw [hψ, Real.log_mul hu.1.ne' hv.1.ne']
   ring
 
+/-- **The lower Fréchet–Hoeffding bound is Archimedean.** For `ψ(t) = 1 - t`, the Clayton generator
+with parameter `-1`, whose limit `ψ(0) = 1` is finite, the Archimedean construction is
+`max (u + v - 1) 0` on `[0, 1]²`. Where `u, v > 0` and `u + v ≤ 1`, so that
+`ψ(u) + ψ(v) ≥ ψ(0)`, it takes the pseudo-inverse's value `0`: the set
+`{t ∈ (0, 1] | ψ(u) + ψ(v) ≤ ψ(t)}` is empty, and its supremum is `0`. -/
+example {u v : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (hv : v ∈ Icc (0 : ℝ) 1) :
+    archimedeanCopula (fun t : ℝ => 1 - t) u v = max (u + v - 1) 0 := by
+  by_cases h0 : 0 < u ∧ 0 < v
+  · have hset : {t ∈ Ioc (0 : ℝ) 1 | (1 - u) + (1 - v) ≤ 1 - t} = Ioc 0 (u + v - 1) := by
+      ext t
+      simp only [mem_ofPred_eq, mem_Ioc]
+      constructor
+      · rintro ⟨⟨ht0, -⟩, h⟩
+        exact ⟨ht0, by linarith⟩
+      · rintro ⟨ht0, h⟩
+        exact ⟨⟨ht0, by linarith [hu.2, hv.2]⟩, by linarith⟩
+    simp only [archimedeanCopula, h0.1, h0.2, and_self, ↓reduceIte, generatorPseudoInv]
+    rw [hset]
+    rcases lt_or_ge 0 (u + v - 1) with hpos | hle
+    · rw [csSup_Ioc hpos, max_eq_left hpos.le]
+    · rw [Ioc_eq_empty (not_lt.2 hle), Real.sSup_empty, max_eq_right hle]
+  · have hle : u + v - 1 ≤ 0 := by
+      rcases not_and_or.1 h0 with h | h
+      · linarith [not_lt.1 h, hv.2]
+      · linarith [not_lt.1 h, hu.2]
+    simp only [archimedeanCopula, h0, ↓reduceIte, max_eq_right hle]
+
 /-- **Without convexity the construction need not be a copula.** For `ψ(t) = 1 - t²`, which is
 continuous and strictly decreasing on `(0, 1]` with `ψ(1) = 0` but not convex,
 `archimedeanCopula ψ` is not a copula: the rectangle `[4/5, 1]²` would get negative mass. -/
