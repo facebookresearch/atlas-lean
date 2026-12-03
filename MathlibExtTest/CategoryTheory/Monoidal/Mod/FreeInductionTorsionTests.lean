@@ -11,6 +11,7 @@ module
 import MathlibExt.CategoryTheory.Monoidal.Mod.ExtensionOfScalarsCoherence
 import MathlibExt.CategoryTheory.Monoidal.Mod.InternalHom
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.CategoryTheory.Monoidal.Internal.Module
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Data.ZMod.Basic
@@ -18,17 +19,18 @@ import Mathlib.LinearAlgebra.Prod
 meta import Mathlib.Tactic.NormNum
 
 /-!
-# Free-module and induction coordinates with torsion coefficients
+# Free-module and Mod.extendScalars coordinates with torsion coefficients
 
 The ground ring is ℤ/6. Two is a nonzero coefficient, and multiplication
-by three kills it. Raw pure tensors and induction generators are formed
-before the counit and identity-induction comparison. Concrete internal-Hom
+by three kills it. Raw pure tensors and Mod.extendScalars generators are formed
+before the counit and identity-Mod.extendScalars comparison. Concrete internal-Hom
 equalizers and their maps are constructed on the regular unit module.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open MathlibExt.SpectraSource
 open scoped TensorProduct CategoryTheory.MonObj
 
 namespace FreeInductionTorsionTests
@@ -41,17 +43,19 @@ private abbrev M : Mod C A := Mod.regular A
 private instance unitModuleTwo : OfNat M.X 2 := by
   change OfNat R 2
   infer_instance
-private abbrev F := Mod.free A
+private abbrev F := freeMod A
 private abbrev e : A ⊗ M.X ⟶ (F.obj M.X).X :=
-  eqToHom (Mod.free_obj A M.X).symm
+  𝟙 (A ⊗ M.X)
 
 private def rawWord : (F.obj M.X).X :=
   e.hom ((2 : R) ⊗ₜ[R] (1 : R))
 
-private abbrev ε := (Mod.freeForgetAdjunction A).counit.app M
+private abbrev ε := (freeModAdjunction A).counit.app M
 
 private lemma counit_value : ε.hom.hom rawWord = (2 : R) := by
-  have h := Mod.freeForgetAdjunction_counit_app_hom A M
+  have h : ε.hom = M.mod.smul := by
+    change ((freeModAdjunction A).counit.app M).hom = M.mod.smul
+    rw [freeModAdjunction_counit_app, freeModDesc_hom, whiskerLeft_id, Category.id_comp]
   have hv := congrArg
     (fun f : (F.obj M.X).X ⟶ M.X => (f.hom rawWord : R)) h
   change (ε.hom.hom rawWord : R) =
@@ -106,11 +110,11 @@ private instance moduleCoequalizers : HasCoequalizers (Mod C A) := by
 private def inductionWord : (object (𝟙 A) M).X :=
   (generator (𝟙 A) M).hom (2 : R)
 
-private abbrev identityInduction := inductionIdIso (A := A)
+private abbrev identityInduction := Mod.extendScalarsId (A := A)
 
 private lemma induction_value :
     ((identityInduction.hom.app M).hom).hom inductionWord = (2 : R) := by
-  have h := inductionIdIso_generator (C := C) (A := A) M
+  have h := extendScalarsId_generator (C := C) (A := A) M
   have hv := congrArg (fun f : M.X ⟶ M.X => f.hom (2 : R)) h
   change ((identityInduction.hom.app M).hom).hom inductionWord = (2 : R) at hv
   exact hv
@@ -126,39 +130,35 @@ example : inductionWord ≠ 0 := by
   have hv : (2 : R) = 0 := hc.symm.trans ((congrArg c h).trans hz)
   exact (by decide : (2 : R) ≠ 0) hv
 
-example : generator (𝟙 A) M ≫ ((induction (𝟙 A)).map twice).hom =
+example : generator (𝟙 A) M ≫ ((Mod.extendScalars (𝟙 A)).map twice).hom =
     twice.hom ≫ generator (𝟙 A) M := generator_naturality (𝟙 A) twice
 
-example : ((adjunction (𝟙 A)).unit.app M).hom = generator (𝟙 A) M :=
+example : ((Mod.extendRestrictScalarsAdj (𝟙 A)).unit.app M).hom = generator (𝟙 A) M :=
   unit_hom (𝟙 A) M
 
 example : π (𝟙 A) ((Mod.comap (𝟙 A)).obj M) ≫
-    (adjunction (𝟙 A)).counit.app M = ε := π_counit (𝟙 A) M
+    (Mod.extendRestrictScalarsAdj (𝟙 A)).counit.app M = ε := π_counit (𝟙 A) M
 
 private abbrev commA : CommMon C := CommMon.trivial C
 
-private instance moduleEqualizers : HasEqualizers (Mod C commA.X) := by
-  letI : HasLimitsOfSize.{0, 0} (Mod C commA.X) := Mod.hasLimits commA.X
-  infer_instance
-
 private abbrev H := (Mod.internalHomToTarget commA M).obj M
 
-example : Mod.internalHomToTargetι commA M M ≫ Mod.internalHomPre commA M M =
-    Mod.internalHomToTargetι commA M M ≫ Mod.internalHomPost commA M M :=
-  Mod.internalHomToTarget_condition commA M M
+example : Mod.ihomι M M ≫ Mod.ihomPrecomp M M =
+    Mod.ihomι M M ≫ Mod.ihomPostcomp M M :=
+  Mod.ihom_ι_condition M M
 
-example : IsLimit (Fork.ofι (Mod.internalHomToTargetι commA M M)
-    (Mod.internalHomToTarget_condition commA M M)) := Mod.internalHomToTargetIsLimit commA M M
+example : IsLimit (Fork.ofι (Mod.ihomι M M)
+    (Mod.ihom_ι_condition M M)) := Mod.ihomIsLimit M M
 
-example : ((Mod.internalHomToTarget commA M).map twice).hom ≫ Mod.internalHomToTargetι commA M M =
-    Mod.internalHomToTargetι commA M M ≫ (ihom M.X).map twice.hom :=
-  Mod.internalHomToTargetMap commA M twice
+example : ((Mod.internalHomToTarget commA M).map twice).hom ≫ Mod.ihomι M M =
+    Mod.ihomι M M ≫ (ihom M.X).map twice.hom :=
+  Mod.ihom_map_comp_ihomι M twice
 
 
--- The tensor adjunction supplies preservation in the native coefficient category.
+-- The tensor Mod.extendRestrictScalarsAdj supplies preservation in the native coefficient category.
 private instance tensorPreservesColimits :
     PreservesColimitsOfSize.{0, 0} (tensorLeft A) :=
-  (ihom.adjunction A).leftAdjoint_preservesColimits
+  (ihom.Mod.extendRestrictScalarsAdj A).leftAdjoint_preservesColimits
 
 private instance tensorPreservesReflexiveCoequalizers :
     CategoryTheory.Monad.PreservesColimitOfIsReflexivePair (tensorLeft A) where
@@ -190,8 +190,8 @@ private abbrev quotientRead := fromRestriction (𝟙 A) identityRestriction
 
 private lemma π_quotientRead : π (𝟙 A) M ≫ quotientRead = ε := by
   rw [π_fromRestriction]
-  change ((Mod.freeForgetAdjunction A).homEquiv M.X M).symm (𝟙 M.X) = ε
-  exact (Mod.freeForgetAdjunction A).homEquiv_symm_id M
+  change ((freeModAdjunction A).homEquiv M.X M).symm (𝟙 M.X) = ε
+  exact (freeModAdjunction A).homEquiv_symm_id M
 
 private lemma moduleProjection_read_value :
     quotientRead.hom.hom moduleProjectionWord = (2 : R) := by
@@ -255,12 +255,12 @@ private def twoStageWord : (object (𝟙 A) (object (𝟙 A) M)).X :=
   (generator (𝟙 A) (object (𝟙 A) M)).hom
     ((generator (𝟙 A) M).hom (2 : R))
 
-example : (((inductionCompIso (𝟙 A) (𝟙 A)).hom.app M).hom).hom twoStageWord =
+example : (((Mod.extendScalarsComp (𝟙 A) (𝟙 A)).hom.app M).hom).hom twoStageWord =
     (generator (𝟙 A ≫ 𝟙 A) M).hom (2 : R) := by
-  have h := inductionCompIso_generator (𝟙 A) (𝟙 A) M
+  have h := extendScalarsComp_generator (𝟙 A) (𝟙 A) M
   have hv := congrArg
     (fun f : M.X ⟶ (object (𝟙 A ≫ 𝟙 A) M).X => f.hom (2 : R)) h
-  change (((inductionCompIso (𝟙 A) (𝟙 A)).hom.app M).hom).hom twoStageWord =
+  change (((Mod.extendScalarsComp (𝟙 A) (𝟙 A)).hom.app M).hom).hom twoStageWord =
     (generator (𝟙 A ≫ 𝟙 A) M).hom (2 : R) at hv
   exact hv
 
@@ -269,7 +269,7 @@ private abbrev twoStageRead : (object (𝟙 A) (object (𝟙 A) M)).X ⟶ M.X :=
     ((identityInduction.hom.app M).hom)
 
 private lemma twoStage_read_value : twoStageRead.hom twoStageWord = (2 : R) := by
-  have h := inductionIdIso_generator (C := C) (A := A) (object (𝟙 A) M)
+  have h := extendScalarsId_generator (C := C) (A := A) (object (𝟙 A) M)
   have hv := congrArg
     (fun f : (object (𝟙 A) M).X ⟶ (object (𝟙 A) M).X => f.hom inductionWord) h
   change ((identityInduction.hom.app (object (𝟙 A) M)).hom).hom twoStageWord =
@@ -366,5 +366,253 @@ example : IsColimit ((Mod.forget A).mapCocone
   letI : HasColimit (parallelPair freeLeft freeRight) :=
     hasColimit_of_created (parallelPair freeLeft freeRight) (Mod.forget A)
   exact isColimitOfPreserves (Mod.forget A) (coequalizerIsCoequalizer freeLeft freeRight)
+
+namespace NonUnit
+
+open MathlibExt.SpectraSource
+open CategoryTheory.Mod.ExtensionOfScalars
+
+private abbrev productMon : Mon C :=
+  ModuleCat.MonModuleEquivalenceAlgebra.inverse.obj (AlgCat.of R (R × R))
+
+private abbrev coefficientMon : Mon C :=
+  ModuleCat.MonModuleEquivalenceAlgebra.inverse.obj (AlgCat.of R R)
+
+private abbrev sourceA : C := productMon.X
+private abbrev targetB : C := coefficientMon.X
+
+private instance sourceMonObj : MonObj sourceA := productMon.mon
+private instance targetMonObj : MonObj targetB := coefficientMon.mon
+
+private abbrev projectionMon : productMon ⟶ coefficientMon :=
+  ModuleCat.MonModuleEquivalenceAlgebra.inverse.map
+    (AlgCat.ofHom (AlgHom.fst R R R))
+
+private abbrev projection : sourceA ⟶ targetB := projectionMon.hom
+private instance projectionIsMonHom : IsMonHom projection := projectionMon.isMonHom_hom
+
+private abbrev sourceRegular : Mod C sourceA := Mod.regular sourceA
+private abbrev targetRegular : Mod C targetB := Mod.regular targetB
+
+private instance targetModuleCoequalizers : HasCoequalizers (Mod C targetB) := by
+  letI : PreservesColimitsOfSize.{0, 0} (tensorLeft targetB) :=
+    (CategoryTheory.ihom.adjunction targetB).leftAdjoint_preservesColimits
+  letI : HasColimitsOfSize.{0, 0} (Mod C targetB) := Mod.hasColimits targetB
+  infer_instance
+
+private def firstIdempotent : sourceRegular.X := (1, 0 : R × R)
+private def secondIdempotent : sourceRegular.X := (0, 1 : R × R)
+
+private def firstClass : (object projection sourceRegular).X :=
+  (generator projection sourceRegular).hom firstIdempotent
+
+private def secondClass : (object projection sourceRegular).X :=
+  (generator projection sourceRegular).hom secondIdempotent
+
+private lemma projection_first : projection.hom firstIdempotent = (1 : R) := rfl
+private lemma projection_second : projection.hom secondIdempotent = (0 : R) := rfl
+
+private lemma projection_linear :
+    sourceRegular.mod.smul ≫ projection =
+      (sourceA ◁ projection) ≫ (projection ▷ targetRegular.X) ≫
+        targetRegular.mod.smul := by
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext'
+  intro a m
+  change (a * m).1 = a.1 * m.1
+  rfl
+
+private def firstRestrictionReader :
+    sourceRegular ⟶ (Mod.comap projection).obj targetRegular :=
+  Mod.Hom.mk' projection projection_linear
+
+private abbrev firstReader : object projection sourceRegular ⟶ targetRegular :=
+  fromRestriction projection firstRestrictionReader
+
+private lemma firstReader_generator :
+    generator projection sourceRegular ≫ firstReader.hom = projection := by
+  have h := congrArg Mod.Hom.hom
+    ((homEquiv projection sourceRegular targetRegular).apply_symm_apply firstRestrictionReader)
+  change (toRestriction projection firstReader).hom = projection at h
+  rw [toRestriction_hom] at h
+  exact h
+
+private lemma firstClass_read : firstReader.hom.hom firstClass = (1 : R) := by
+  have h := congrArg (fun f : sourceRegular.X ⟶ targetRegular.X => f.hom firstIdempotent)
+    firstReader_generator
+  change firstReader.hom.hom firstClass = projection.hom firstIdempotent at h
+  exact h.trans projection_first
+
+private def balancingWitness :
+    ((freeMod targetB).obj (sourceA ⊗ sourceRegular.X)).X :=
+  (1 : R) ⊗ₜ[R] ((0, 1 : R × R) ⊗ₜ[R] (1, 1 : R × R))
+
+private lemma balancing_left :
+    (leftMap (B := targetB) sourceRegular).hom.hom balancingWitness =
+      (freeModι targetB sourceRegular.X).hom secondIdempotent := by
+  change (1 : R) ⊗ₜ[R] ((0, 1 : R × R) * (1, 1 : R × R)) =
+    (freeModι targetB sourceRegular.X).hom secondIdempotent
+  rw [freeModι_def]
+  change (1 : R) ⊗ₜ[R] ((0, 1 : R × R) * (1, 1 : R × R)) =
+    (1 : R) ⊗ₜ[R] (0, 1 : R × R)
+  congr 1
+  exact mul_one _
+
+private lemma balancing_right :
+    (rightMap projection sourceRegular).hom.hom balancingWitness = 0 := by
+  rw [rightMap_hom]
+  change ((1 : R) * (0 : R)) ⊗ₜ[R] (1, 1 : R × R) = 0
+  rw [mul_zero, TensorProduct.zero_tmul]
+
+private lemma secondClass_zero : secondClass = 0 := by
+  have h := congrArg
+    (fun f : (freeMod targetB).obj (sourceA ⊗ sourceRegular.X) ⟶
+      object projection sourceRegular => f.hom.hom balancingWitness)
+    (balance projection sourceRegular)
+  change (π projection sourceRegular).hom.hom
+      ((leftMap (B := targetB) sourceRegular).hom.hom balancingWitness) =
+    (π projection sourceRegular).hom.hom
+      ((rightMap projection sourceRegular).hom.hom balancingWitness) at h
+  rw [balancing_left, balancing_right, (π projection sourceRegular).hom.hom.map_zero] at h
+  change secondClass = 0 at h
+  exact h
+
+example : secondIdempotent ≠ 0 := by
+  change (0, 1 : R × R) ≠ 0
+  decide
+
+example : secondClass = 0 := secondClass_zero
+
+example : firstReader.hom.hom firstClass = (1 : R) := firstClass_read
+
+example : firstClass ≠ 0 := by
+  intro h
+  have he : (1 : R) = 0 := firstClass_read.symm.trans
+    ((congrArg firstReader.hom.hom h).trans firstReader.hom.hom.map_zero)
+  exact (by decide : (1 : R) ≠ 0) he
+
+example : firstClass ≠ secondClass := by
+  rw [secondClass_zero]
+  intro h
+  have he : (1 : R) = 0 := firstClass_read.symm.trans
+    ((congrArg firstReader.hom.hom h).trans firstReader.hom.hom.map_zero)
+  exact (by decide : (1 : R) ≠ 0) he
+
+private instance productIsCommMonObj : IsCommMonObj sourceA where
+  mul_comm := by
+    apply ModuleCat.hom_ext
+    apply TensorProduct.ext'
+    intro a b
+    change b * a = a * b
+    exact _root_.mul_comm b a
+
+private abbrev productCommMon : CommMon C := ⟨sourceA⟩
+private abbrev homRegular : Mod C productCommMon.X := Mod.regular productCommMon.X
+private abbrev nativeHom := (CategoryTheory.Mod.ihom homRegular).obj homRegular
+
+private def identityHomGenerator : 𝟙_ C ⟶ nativeHom :=
+  CategoryTheory.Mod.ihomHomEquiv homRegular (𝟙_ C) homRegular
+    (CategoryTheory.Mod.tensorLeftUnitIso homRegular).hom
+
+private def nativeIdentity : nativeHom := identityHomGenerator.hom (1 : R)
+
+private lemma identity_inclusion :
+    identityHomGenerator ≫ CategoryTheory.Mod.ihomι homRegular homRegular =
+      MonoidalClosed.curry (ρ_ homRegular.X).hom := by
+  change CategoryTheory.Mod.ihomHomEquiv homRegular (𝟙_ C) homRegular
+      (CategoryTheory.Mod.tensorLeftUnitIso homRegular).hom ≫
+    CategoryTheory.Mod.ihomι homRegular homRegular = _
+  rw [CategoryTheory.Mod.ihomHomEquiv_apply_comp_ihomι,
+    CategoryTheory.Mod.tensorLeftUnitIso_hom_hom]
+
+private lemma identity_value (x : R × R) :
+    ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x = x := by
+  have h := congrArg
+    (fun f : 𝟙_ C ⟶ (homRegular.X ⟶[C] homRegular.X) => (f.hom (1 : R)).hom x)
+    identity_inclusion
+  change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x =
+    ((MonoidalClosed.curry (ρ_ homRegular.X).hom).hom (1 : R)).hom x at h
+  rw [ModuleCat.monoidalClosed_curry] at h
+  have hρ : (ρ_ homRegular.X).hom (x ⊗ₜ[R] (1 : R)) = x := by
+    change (TensorProduct.rid R (R × R)) (x ⊗ₜ[R] (1 : R)) = x
+    simp
+  exact h.trans hρ
+
+private def coordinateSwap : homRegular.X ⟶ homRegular.X :=
+  ModuleCat.ofHom (LinearEquiv.prodComm R R R).toLinearMap
+
+private lemma coordinateSwap_not_product_linear :
+    ¬ CategoryTheory.IsModHom sourceA coordinateSwap := by
+  intro h
+  have hs := h.smul_hom
+  have hv := congrArg
+    (fun f : sourceA ⊗ homRegular.X ⟶ homRegular.X =>
+      f.hom ((1, 0 : R × R) ⊗ₜ[R] (1, 0 : R × R))) hs
+  change (0, 1 : R × R) = (0, 0 : R × R) at hv
+  exact (by decide : (0, 1 : R × R) ≠ (0, 0)) hv
+
+private abbrev targetHom :=
+  (CategoryTheory.Mod.internalHomToTarget productCommMon homRegular).obj homRegular
+
+private def firstActedIdentity : targetHom.X :=
+  targetHom.mod.smul.hom ((1, 0 : R × R) ⊗ₜ[R] nativeIdentity)
+
+private lemma target_action_value (a x : R × R) :
+    ((CategoryTheory.Mod.ihomι homRegular homRegular).hom
+      (targetHom.mod.smul.hom (a ⊗ₜ[R] nativeIdentity))).hom x = a * x := by
+  have h := CategoryTheory.Mod.internalHomToTarget_smul_comp_ihomι
+    productCommMon homRegular homRegular
+  have hv := congrArg
+    (fun f : sourceA ⊗ nativeHom ⟶ (homRegular.X ⟶[C] homRegular.X) =>
+      (f.hom (a ⊗ₜ[R] nativeIdentity)).hom x) h
+  change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom
+      (targetHom.mod.smul.hom (a ⊗ₜ[R] nativeIdentity))).hom x =
+    a * ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x at hv
+  rw [identity_value] at hv
+  exact hv
+
+example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom
+    (1, 0 : R × R) = (1, 0) := identity_value _
+
+example : ¬ CategoryTheory.IsModHom sourceA coordinateSwap :=
+  coordinateSwap_not_product_linear
+
+example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
+    (1, 0 : R × R) = (1, 0) := by
+  exact (target_action_value (1, 0) (1, 0)).trans (by decide)
+
+example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
+    (0, 1 : R × R) = 0 := by
+  exact (target_action_value (1, 0) (0, 1)).trans (by decide)
+
+example : firstActedIdentity ≠ 0 := by
+  intro h
+  let read : nativeHom → R × R := fun t =>
+    ((CategoryTheory.Mod.ihomι homRegular homRegular).hom t).hom (1, 0)
+  have hread : read firstActedIdentity = (1, 0 : R × R) :=
+    (target_action_value (1, 0) (1, 0)).trans (by decide)
+  have hz : read 0 = 0 := by
+    dsimp only [read]
+    rw [(CategoryTheory.Mod.ihomι homRegular homRegular).hom.map_zero]
+    rfl
+  have he : (1, 0 : R × R) = 0 := hread.symm.trans ((congrArg read h).trans hz)
+  exact (by decide : (1, 0 : R × R) ≠ 0) he
+
+example : firstActedIdentity ≠ nativeIdentity := by
+  intro h
+  have hv := congrArg
+    (fun t : nativeHom => ((CategoryTheory.Mod.ihomι homRegular homRegular).hom t).hom
+      (0, 1 : R × R)) h
+  change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
+      (0, 1 : R × R) =
+    ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom
+      (0, 1 : R × R) at hv
+  rw [identity_value] at hv
+  have hz : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
+      (0, 1 : R × R) = 0 :=
+    (target_action_value (1, 0) (0, 1)).trans (by decide)
+  exact (by decide : (0 : R × R) ≠ (0, 1)) (hz.symm.trans hv)
+
+end NonUnit
 
 end FreeInductionTorsionTests

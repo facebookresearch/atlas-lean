@@ -25,6 +25,10 @@ source by the inverse braiding from the scalar to the source before evaluation.
 This source-action construction uses the canonical ambient linear-map equalizer and its
 unbraided tensor–Hom adjunction. The crossing direction is part of its data; it is retained
 without assuming symmetry of the braiding.
+## References
+
+* M. Hovey, B. Shipley and J. Smith, *Symmetric spectra*, J. Amer. Math. Soc.
+  13 (2000), Section 2.2.
 -/
 
 public section
@@ -129,13 +133,13 @@ lemma whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι (M N : Mod C A)
 noncomputable abbrev internalHom (M : Mod C A) : Mod C A ⥤ Mod C A :=
   internalHomFromSource M
 
-/-- Compatibility evaluation law for the source scalar action. -/
-@[reassoc, deprecated whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι
-  (since := "2026-12-02")]
-lemma whiskerLeft_internalHom_smul_comp_uncurry_ihomι (M N : Mod C A) :
-    M.X ◁ ((internalHom M).obj N).mod.smul ≫ uncurry (ihomι M N) =
-      (α_ M.X A _).inv ≫ ((β_ A M.X).inv ≫ γ[A, M.X]) ▷ _ ≫ uncurry (ihomι M N) :=
-  whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι M N
+@[deprecated (since := "2026-12-02")]
+alias whiskerLeft_internalHom_smul_comp_uncurry_ihomι :=
+  whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι
+
+@[deprecated (since := "2026-12-02")]
+alias whiskerLeft_internalHom_smul_comp_uncurry_ihomι_assoc :=
+  whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι_assoc
 
 end commutative
 
