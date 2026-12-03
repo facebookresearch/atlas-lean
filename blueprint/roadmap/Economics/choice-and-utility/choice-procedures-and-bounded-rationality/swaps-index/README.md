@@ -9,7 +9,18 @@ Each inconsistent choice is charged by how many better alternatives were passed 
 ## Statements
 
 - [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md)
+- [Random utility models are weakly P-monotone and tremble models are P-monotone](stochastic-choice-models-are-p-monotone.md)
+- [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md)
+- [Piecewise linear indices react to the mass of an inconsistency](piecewise-linear-indices-react-to-inconsistencies.md)
+- [Seven axioms characterize the swaps index](axioms-characterize-the-swaps-index.md)
+- [Four axioms characterize the general weighted indices](general-weighted-indices-are-characterized-by-four-axioms.md)
+- [Six axioms characterize the nonneutral swaps indices](nonneutral-swaps-index-characterization.md)
+- [Six axioms characterize the positional swaps indices](positional-swaps-index-characterization.md)
+- [Five axioms characterize the Varian indices](varian-index-characterization.md)
+- [Seven axioms characterize the Houtman–Maks index up to scale](houtman-maks-index-characterization.md)
+- [Almost every collection has a unique swaps preference](swaps-preference-is-almost-surely-unique.md)
+- [Computing a swaps preference is a linear ordering problem](swaps-preference-as-a-linear-ordering-problem.md)
 
 ## Sources
 
-- J. Apesteguia and M. A. Ballester, "A measure of rationality and welfare", *Journal of Political Economy* 123(6) (2015), <https://doi.org/10.1086/683838>.
+- J. Apesteguia and M. A. Ballester, "A measure of rationality and welfare", *Journal of Political Economy* 123(6) (2015), 1278–1310, <https://doi.org/10.1086/683838>.

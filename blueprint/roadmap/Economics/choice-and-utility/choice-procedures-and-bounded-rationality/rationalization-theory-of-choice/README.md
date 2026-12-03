@@ -1,6 +1,6 @@
 # Rationalization theory of choice
 
-A decision maker chooses her most preferred option among those she can rationalize, where an option is rationalizable in a menu when one of her rationales (arbitrary binary relations) ranks it above every other option there. The choice functions generated this way are characterized by a weakening of the weak axiom of revealed preference, and with complete transitive preferences by the absence of cycles in a revealed relation built from anomalous pairs of choices.
+Over a finite set of alternatives, a decision maker chooses her most preferred option among those she can rationalize, where an option is rationalizable in a menu when one of her finitely many rationales (arbitrary binary relations) ranks it above every other option there. The choice functions generated this way are characterized by a weakening of the weak axiom of revealed preference, and with complete transitive preferences by the absence of cycles in a revealed relation built from anomalous pairs of choices.
 
 ## Idea
 
@@ -9,6 +9,13 @@ Preferences and the stories used to justify options are separated: rationales re
 ## Statements
 
 - [Empirical content of rationalization theory](empirical-content-of-rationalization-theory.md)
+- [Revealed preference under rationalization theory](revealed-preference-under-rationalization.md)
+- [Minimum constraint rationalization identifies binary-choice preferences and constraints](minimum-constraint-rationalization.md)
+- [A preference order is identifiable exactly when it belongs to a minimum constraint model](identifiable-preferences-are-minimum-constraint-preferences.md)
+- [Empirical content and revealed preference under rationalization with permissibility assumptions](rationalization-with-permissibility-assumptions.md)
+- [The alternative definition of rationalization gives the same constraint functions](alternative-definition-of-rationalization.md)
+- [Impermissibility assumptions do not narrow the preferences of rationalization models](impermissibility-assumptions-do-not-narrow-preferences.md)
+- [Rational short lists and non-anomalous choice under rationalization](rational-short-lists-and-non-anomalous-choice.md)
 
 ## Sources
 
