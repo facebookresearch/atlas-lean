@@ -143,8 +143,8 @@ theorem abs_le_of_drift {d d' H h : ℝ → ℝ}
 open MeasureTheory in
 /-- **Nonvanishing from a divergent reciprocal integral.** Suppose `a` is continuous and
 positive on `(0, ∞)` and the integral of `1 / a` over `(0, ε]` is infinite for some `ε > 0`.
-If `y` is continuous on `[s, T]`, positive on `[s, T)`, and on `(s, T)` its derivative is
-`a (y r)` times a factor bounded below by `-K` for `K ≥ 0`, then `y T` cannot be zero. -/
+Let `s < T`. If `y` is continuous on `[s, T]`, positive on `[s, T)`, and on `(s, T)` its
+derivative is `a (y r)` times a factor bounded below by `-K` for `K ≥ 0`, then `y T ≠ 0`. -/
 theorem ne_zero_of_lintegral_one_div_eq_top {a y : ℝ → ℝ} {s T ε K : ℝ}
     (ha : ContinuousOn a (Ioi 0)) (ha_pos : ∀ r > 0, 0 < a r)
     (hsT : s < T) (hε : 0 < ε) (hK : 0 ≤ K)
