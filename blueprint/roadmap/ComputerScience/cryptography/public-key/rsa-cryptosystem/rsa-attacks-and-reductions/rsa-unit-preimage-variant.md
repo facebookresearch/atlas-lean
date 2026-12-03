@@ -17,7 +17,7 @@ Items 3 and 6 are the two directions: the standard RSA assumption implies the un
 
 ## Proof sketch
 
-(a) Given $y = x^e$ for uniform $x \in \mathbb{Z}_N$: if $\gcd(y, N) > 1$ the inverter factors $N$ and inverts directly; otherwise $x$ is a uniform unit. (b) $|\mathbb{Z}_N \setminus \mathbb{Z}_N^*| = p + q - 1$, a fraction below $4/2^n$.
+(Items 2 and 3) Given $y = x^e$ for uniform $x \in \mathbb{Z}_N$: if $y = 0$ then $x = 0$; if $1 < \gcd(y, N) < N$ the inverter factors $N$ and inverts directly; otherwise $x$ is a uniform unit. (Items 4 to 6) $|\mathbb{Z}_N \setminus \mathbb{Z}_N^*| = p + q - 1$, a fraction below $4/2^\ell$.
 
 ## Sources
 
