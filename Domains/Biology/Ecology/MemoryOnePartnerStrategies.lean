@@ -48,7 +48,7 @@ open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Domains.Biology.Ecology.IteratedGameMeanDistribution
 
 /-- **Partner strategy in the iterated prisoner's dilemma.** For stage payoffs `R, S, T, P` and a
-discount factor `δ`, a strategy `σ` of player I is a partner strategy when it is nice and, for
+real `δ`, a strategy `σ` of player I is a partner strategy when it is nice and, for
 every strategy `τ` of player II, `π_I < R` implies `π_II < R`. Here `π_I = v · g_I` and
 `π_II = v · g_II`, with `v = discountedDist σ τ δ`, `g_I = (R, S, T, P)` (`payoffX`) and
 `g_II = (R, T, S, P)` (`payoffY`).
@@ -471,8 +471,10 @@ player II's is `π_II = v · g_II` with `g_II = (R, T, S, P)`. The memory-one st
    `δ > (T - R) / (T - S)`.
 
 Source: C. Hilbe, A. Traulsen and K. Sigmund, "Partners or rivals? Strategies for the iterated
-prisoner's dilemma", Games and Economic Behavior 92 (2015), 41–52: Lemma 1, Definition 3 and the
-remarks after it (which use Lemma 2), Proposition 1 and Corollary 1. -/
+prisoner's dilemma", Games and Economic Behavior 92 (2015), 41–52: Section 2, Eqs. (3)–(5) (the
+setting and item 1); Lemma 1 (item 2); the remark after Definition 2 (item 3); Definition 3 and the
+remarks after it, which use Lemma 2 (item 4); Proposition 1 (item 5); Corollary 1, the remark after
+it and the examples after Proposition 1 (item 6). -/
 theorem memoryOne_partner_strategies {R S T P δ : ℝ} (hTR : R < T) (hRP : P < R) (hPS : S < P)
     (h2R : T + S < 2 * R) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
     (∀ σ τ : Strategy, (∀ o, 0 ≤ discountedDist σ τ δ o) ∧ ∑ o, discountedDist σ τ δ o = 1) ∧
