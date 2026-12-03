@@ -57,4 +57,49 @@ example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 5, 6, 
   card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq ![1, 2, 5, 6, 7]
     (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide) (by decide)
 
+-- Unequal first and third gaps: the ternary coefficient enumeration gives 37 values.
+example : (37 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 3, 6, 7])).card := by
+  have ha : StrictMono (![1, 2, 3, 6, 7] : Fin 5 → ℤ) := Fin.strictMono_iff_lt_succ.mpr (by decide)
+  have hcard : (fourFold ![1, 2, 3, 6, 7]).card = 37 := by decide +kernel
+  have h := Finset.card_le_card (fourFold_subset ha.injective)
+  rw [hcard] at h
+  exact_mod_cast h
+
+-- Equal outer gaps and an exceptional final gap: check the count on a doubled tuple.
+example : (33 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![2, 4, 6, 8, 14])).card := by
+  have ha : StrictMono (![2, 4, 6, 8, 14] : Fin 5 → ℤ) := Fin.strictMono_iff_lt_succ.mpr (by decide)
+  have hcard : (fourFold ![2, 4, 6, 8, 14]).card = 33 := by decide +kernel
+  have h := Finset.card_le_card (fourFold_subset ha.injective)
+  rw [hcard] at h
+  exact_mod_cast h
+
+-- Both collisions in the second equal-gap case occur on this scaled tuple.
+example : (37 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![4, 6, 8, 10, 14])).card := by
+  have ha : StrictMono (![4, 6, 8, 10, 14] : Fin 5 → ℤ) :=
+    Fin.strictMono_iff_lt_succ.mpr (by decide)
+  have hcard : (fourFold ![4, 6, 8, 10, 14]).card = 37 := by decide +kernel
+  have h := Finset.card_le_card (fourFold_subset ha.injective)
+  rw [hcard] at h
+  exact_mod_cast h
+
+example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 3, 6, 7])).card :=
+  card_restrictedSignedSumset_four_ge_of_no_regular_gap ![1, 2, 3, 6, 7]
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide)
+
+example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 3, 4, 5])).card :=
+  card_restrictedSignedSumset_four_ge_of_no_regular_gap ![1, 2, 3, 4, 5]
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide)
+
+example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![2, 4, 6, 8, 14])).card :=
+  card_restrictedSignedSumset_four_ge_of_no_regular_gap ![2, 4, 6, 8, 14]
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide)
+
+example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![4, 6, 8, 10, 14])).card :=
+  card_restrictedSignedSumset_four_ge_of_no_regular_gap ![4, 6, 8, 10, 14]
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide)
+
+example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![4, 6, 8, 10, 14])).card :=
+  card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_ne ![4, 6, 8, 10, 14]
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide) (by decide)
+
 end MetaMathlibExt

@@ -16,6 +16,20 @@ open MetaMathlibExt
 example : bishopsSquare 0 0 = 1 := by decide
 example : bishopsWhite 1 1 = 1 ∧ bishopsBlack 1 1 = 0 := by decide
 
+-- Evaluate the closed form on odd and even boards, with the integral Stirling indices.
+example : bishopsWhite 5 3 = 46 :=
+  (bishopsWhite_eq_sum 5 3).trans (by decide)
+
+example : bishopsWhite 4 3 = 4 :=
+  (bishopsWhite_eq_sum 4 3).trans (by decide)
+
+-- The closed form retains the empty placement and is zero above the board's capacity.
+example : bishopsWhite 0 0 = 1 :=
+  (bishopsWhite_eq_sum 0 0).trans (by decide)
+
+example : bishopsWhite 3 4 = 0 :=
+  (bishopsWhite_eq_sum 3 4).trans (by decide)
+
 -- The new diagonal has different parity contributions on the odd and even boards.
 example : (bishopsWhite 3 2 : ℤ) = 4 :=
   (bishopsWhite_recurrence (m := 2) (k := 1)).1.trans (by decide)

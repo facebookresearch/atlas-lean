@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Fin.VecNotation
 import MathlibExt.Probability.DiversityStatistics
 import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -68,3 +69,39 @@ example : shannonCount 1 = 1 := by
 
 example : (shannonCount 1 : ℝ) ≤ Real.exp (Real.pi * Real.sqrt (2 / 3)) := by
   simpa only [Nat.cast_one, Real.sqrt_one, mul_one] using shannonCount_le 1 le_rfl
+
+-- The uniform two-cell vector has no remainder and attains both ends.
+example : diversitySmin (1 / 2) = Real.log 2 ∧ diversitySmax 2 (1 / 2) = Real.log 2 := by
+  rw [diversitySmin_eq_of_mul_add (q := 2) (r := 0) le_rfl
+    (by norm_num) (by norm_num), diversitySmax_eq_negMulLog_add (by decide)]
+  have hlog : Real.log (1 / (2 : ℝ)) = -Real.log 2 := by rw [one_div, Real.log_inv]
+  norm_num [Real.negMulLog_def]
+  constructor <;> rw [hlog] <;> ring
+
+-- Packing at 2/5 leaves a remainder of 1/5. A fourth, zero-mass cell contributes nothing.
+example :
+    let p : Fin 4 → ℝ := ![2 / 5, 2 / 5, 1 / 5, 0]
+    diversitySmin (2 / 5) = ∑ i, Real.negMulLog (p i) ∧
+      ∑ i, Real.negMulLog (p i) < diversitySmax 4 (2 / 5) := by
+  dsimp only
+  rw [diversitySmin_eq_of_mul_add (q := 2) (r := 1 / 5) (by norm_num)
+    (by norm_num) (by norm_num), diversitySmax_eq_negMulLog_add (by decide)]
+  norm_num [Fin.sum_univ_succ]
+  constructor
+  · ring
+  · have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have heq : Real.negMulLog (2 / 5) = 2 * Real.negMulLog (1 / 5) - (2 / 5) * Real.log 2 := by
+      have h := Real.negMulLog_mul 2 (1 / 5)
+      norm_num [Real.negMulLog_def] at h ⊢
+      linarith
+    linarith
+
+-- Client: both inequalities apply to a probability vector on two cells.
+example :
+    diversitySmin (1 / 2) ≤ -∑ _i : Fin 2, (1 / 2 : ℝ) * Real.log (1 / 2) ∧
+      -∑ _i : Fin 2, (1 / 2 : ℝ) * Real.log (1 / 2) ≤ diversitySmax 2 (1 / 2) := by
+  refine diversitySmin_le_shannon_le_diversitySmax (by decide) (fun _ => 1 / 2)
+    (fun _ => by norm_num) ?_ ⟨0, 1, by decide, by norm_num, by norm_num⟩ (1 / 2) ?_
+  · norm_num [Fin.sum_univ_two]
+  · rw [Set.range_const]
+    exact ⟨by simp, fun _ hx => (Set.mem_singleton_iff.mp hx).le⟩

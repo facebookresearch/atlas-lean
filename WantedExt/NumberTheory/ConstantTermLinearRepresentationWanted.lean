@@ -31,16 +31,6 @@ constant term `ct[f]` is `f.coeff 0`. Kohen's array `a^n_k = coef_{-k}[P^n]` is
 `Fintype.piFinset fun _ => Finset.Icc (-m) m`. Definitions follow Kohen's arXiv
 version (arXiv:2503.21988v1, Sections 1, 2 and 5), which matches the journal records. -/
 
-/-- **Recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is recurrent if every
-occurrence of a factor is followed by a later occurrence: for all $i, \ell \in \mathbb{N}$ there
-is $j > 0$ such that $s(i + j + t) = s(i + t)$ for every $t < \ell$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-definition before Proposition 19. -/
-public def IsRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
-  ∀ i ℓ : ℕ, ∃ j, 0 < j ∧ SeqFactorOccursAt s i ℓ (i + j)
-
 /-- **Linearly recurrent sequence.** A sequence $s = (s_n)_{n \in \mathbb{N}}$ with values in a
 set $\alpha$ is linearly recurrent if there is $K \in \mathbb{N}$ such that for all
 $i, i' \in \mathbb{N}$ and $\ell \ge 1$ with $s_{i'+t} = s_{i+t}$ for all $t < \ell$, there is $j$
@@ -68,19 +58,6 @@ public theorem IsLinearlyRecurrentSeq.isUniformlyRecurrentSeq {α : Type*} {s : 
   rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
   · exact ⟨1, fun _ _ => ⟨1, one_pos, le_rfl, fun t ht => absurd ht (Nat.not_lt_zero t)⟩⟩
   · exact ⟨K * ℓ, fun i' hi' => hK i ℓ hℓ i' hi'⟩
-
-/-- **Uniformly recurrent sequences are recurrent.** Every uniformly recurrent sequence
-$s : \mathbb{N} \to \alpha$, with values in any type $\alpha$, is recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Definition 1. -/
-public theorem IsUniformlyRecurrentSeq.isRecurrentSeq {α : Type*} {s : ℕ → α}
-    (h : IsUniformlyRecurrentSeq s) : IsRecurrentSeq s := by
-  intro i ℓ
-  obtain ⟨C, hC⟩ := h i ℓ
-  obtain ⟨j, hj, -, hocc⟩ := hC i fun _ _ => rfl
-  exact ⟨j, hj, hocc⟩
 
 /-- **Constant sequences are linearly recurrent.** For every set $\alpha$ and every $c \in \alpha$,
 the constant sequence $n \mapsto c$ on $\mathbb{N}$ is linearly recurrent.
@@ -136,20 +113,6 @@ public theorem_wanted isLinearlyRecurrentSeq_combination_mod_prime_iff {r p ℓ 
       ((∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) →
         ({n : ℕ | F (fun i => ((P ^ (n + k i) * Q i).coeff 0 : ZMod p)) = F 0} :
           Set ℕ).HasDensity 1)
-
-/-- **Recurrence of constant-term sequences modulo a prime.** Let $p$ be a prime and let $P$ and
-$Q$ be Laurent polynomials in $r$ variables with integer coefficients; write $\mathrm{ct}[F]$ for
-the constant term of a Laurent polynomial $F$. If $p \nmid \mathrm{ct}[P^{n_0}]$ for some
-$n_0 > 0$, then the sequence of residues $(\mathrm{ct}[P^n Q] \bmod p)_{n \ge 0}$ in
-$\mathbb{Z}/p\mathbb{Z}$ is recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 19 (`jis-2026-26.4.2-prop-19`). -/
-public theorem_wanted isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
-    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
-    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p)
 
 /-! ### Section 5: prime powers
 

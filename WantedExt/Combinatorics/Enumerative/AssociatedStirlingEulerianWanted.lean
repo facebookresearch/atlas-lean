@@ -15,6 +15,7 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 public import MathlibExt.Combinatorics.FixedPointFreeInvolutionWeights
+public import MathlibExt.Combinatorics.UniformCycleLengthSeries
 
 namespace MetaMathlibExt
 
@@ -502,20 +503,6 @@ Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 2
 public theorem_wanted card_rCyclePerm (r n : ℕ) (hr : 2 ≤ r) :
     (Finset.univ.filter (IsRCyclePerm r n)).card =
       if r ∣ n then n.factorial / (r ^ (n / r) * (n / r).factorial) else 0
-
-/-- **Exponential generating function for permutations with all cycles of length $r$.** Let
-$r \ge 2$ and, for each $n$, let $S_n^r$ be the set of permutations of $\{0, \dots, n-1\}$ all
-of whose cycles (fixed points counted as cycles of length one) have length exactly $r$. Then, as
-formal power series over $\mathbb{Q}$,
-$$\sum_{n \ge 0} |S_n^r| \frac{u^n}{n!} = \exp\left(\frac{u^r}{r}\right).$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 26 (`jis-2025-25.5.7-cor-26`). -/
-public theorem_wanted rCyclePermCountEGF_eq_exp (r : ℕ) (hr : 2 ≤ r) :
-    PowerSeries.mk (fun n => ((Finset.univ.filter (IsRCyclePerm r n)).card : ℚ) /
-        n.factorial) =
-      PowerSeries.subst (PowerSeries.C ((r : ℚ)⁻¹) * PowerSeries.X ^ r) (PowerSeries.exp ℚ)
 
 /-- **Excedance generating function of permutations with all cycles longer than $r$.** Let $R$
 be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 1$. For a permutation $\sigma$ of

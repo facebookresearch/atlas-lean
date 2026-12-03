@@ -79,22 +79,6 @@ theorem_wanted diversityMmin_le_max_le_diversityMmax {I : ℕ} (hI : 2 ≤ I) (p
     (M : ℝ) (hM : IsGreatest (Set.range p) M) :
     diversityMmin (∑ i, p i ^ 2) ≤ M ∧ M ≤ diversityMmax I (∑ i, p i ^ 2)
 
-/-- **Proposition 2** (quoted from Aw and Rosenberg,
-Cor. 3.16): for a probability vector `p` on `I ≥ 2` cells
-with at least two nonzero entries, `M = max p_i` and Shannon
-index `S = -∑ p_i log p_i`, `S_min(M) ≤ S ≤ S_max(M)`.
-
-Source: Bradley K. Moon and Noah A. Rosenberg,
-"Integer Sequences for Diversity Statistics", Journal of
-Integer Sequences 29 (2026), Article 26.1.5, Proposition 2 (`jis-2026-26.1.5-prop-2`). `0 log 0 = 0`
-matches `Real.log 0 = 0`. -/
-theorem_wanted diversitySmin_le_shannon_le_diversitySmax {I : ℕ} (hI : 2 ≤ I) (p : Fin I → ℝ)
-    (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
-    (hp2 : ∃ i j, i ≠ j ∧ p i ≠ 0 ∧ p j ≠ 0)
-    (M : ℝ) (hM : IsGreatest (Set.range p) M) :
-    diversitySmin M ≤ -∑ i, p i * Real.log (p i) ∧
-      -∑ i, p i * Real.log (p i) ≤ diversitySmax I M
-
 /-- **Theorem 3**: for a probability vector `p` on `I ≥ 2`
 cells with at least two nonzero entries and Gini-Simpson index
 `H = 1 - ∑ p_i^2`, the Shannon index satisfies
