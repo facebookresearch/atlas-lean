@@ -3,6 +3,7 @@
 Distances between genomes under rearrangement operations (signed and unsigned reversals, transpositions and double cut and join), the breakpoint, cycle and adjacency graphs that bound them, and algorithms that sort one genome into another.
 
 - [Approximation ratio for sorting by transpositions](approximation-ratio-for-sorting-by-transpositions.md)
+- [Breakpoint refinement and conflict-free synteny blocks](breakpoint-refinement-and-conflict-free-synteny/README.md)
 - [Collinear block detection](collinear-block-detection/README.md)
 - [Double-cut-and-join distance](double-cut-and-join-distance/README.md)
 - [Greedy sorting by reversals](greedy-sorting-by-reversals/README.md)
@@ -26,3 +27,4 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
 - [Maximum likelihood inversion distance from random walks on a rearrangement group](maximum-likelihood-inversion-distance-from-random-walks-on-a-rearrangement-group.md)
 - [Rearrangement actions on circular genomes](rearrangement-actions-on-circular-genomes/README.md)
+- [Chromosome territory proximity from exchange aberrations](chromosome-territory-proximity-from-exchange-aberrations/README.md)

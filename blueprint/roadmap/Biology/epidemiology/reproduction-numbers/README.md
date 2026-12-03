@@ -20,3 +20,5 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Sensitivity of the reproduction number](sensitivity-of-the-reproduction-number/README.md)
 - [Malaria model with vector bias](malaria-model-with-vector-bias/README.md)
 - [Malaria transmission with asymptomatic carriers](malaria-transmission-with-asymptomatic-carriers/README.md)
+- [Generation interval contraction](generation-interval-contraction/README.md)
+- [Perron–Frobenius growth rate of transport SEIR models](perron-frobenius-growth-rate-of-transport-seir-models/README.md)

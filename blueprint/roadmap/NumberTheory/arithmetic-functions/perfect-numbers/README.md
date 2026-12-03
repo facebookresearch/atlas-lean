@@ -15,4 +15,5 @@ Perfect, multiperfect, odd perfect, abundant, practical, Zumkeller, Giuga, amica
 - [Extremely abundant number](is-extremely-abundant-number.md)
 - [Giuga number](is-giuga-number.md)
 - [Practical number](is-practical-number.md)
+- [Is Practical Number iff](is-practical-number-iff.md)
 - [Thābit ibn Qurra's theorem](thabit-ibn-qurra.md)
