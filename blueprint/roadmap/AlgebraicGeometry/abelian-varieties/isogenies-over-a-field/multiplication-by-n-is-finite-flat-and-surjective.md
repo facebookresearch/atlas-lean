@@ -9,7 +9,7 @@ is [finite](kernel-of-multiplication-by-n-is-finite.md), and its source and targ
 dimension, so it is finite, flat and surjective by the
 [characterizations of isogenies](characterizations-of-isogenies.md) (condition 3 implies condition 4).
 
-With the [étaleness of multiplication by n](etaleness-of-multiplication-by-n.md), this gives, over a
+With the [étaleness of multiplication by n](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md), this gives, over a
 separably closed field $K$ in which $n$ is invertible, the hypotheses under which $n_{A_K}$ is a
 Galois covering with group $A_n(K)$ acting by translations (the page "Multiplication by n as a Galois
 covering", item 1).

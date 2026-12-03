@@ -7,7 +7,7 @@ order $n^{2g}$, and it is a free $\mathbb{Z}/n\mathbb{Z}$-module of rank $2g$.
 
 The kernel $A[n]$ of $n_A$, its fibre over $0$, is finite and étale over $k$, as $n_A$ is
 [finite and flat](multiplication-by-n-is-finite-flat-and-surjective.md) and, for $g \ge 1$,
-[étale](etaleness-of-multiplication-by-n.md); its rank over $k$ is the
+[étale](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md); its rank over $k$ is the
 [degree of n_A](degree-of-multiplication-by-n.md), $n^{2g}$. A scheme étale over $k$ is a disjoint
 union of spectra of finite separable extensions of $k$ (Stacks Project, Proposition 59.26.2 (1)),
 which over a separably closed field are all $k$; so $A[n]$ is the disjoint union of $n^{2g}$ copies of
@@ -30,7 +30,8 @@ its identification with the $K$-points of $A[n]$ are the inputs of that covering
 
 - [Multiplication by n is finite, flat and surjective](multiplication-by-n-is-finite-flat-and-surjective.md),
   for $A[n]$ finite and flat over $k$
-- [Étaleness of multiplication by n](etaleness-of-multiplication-by-n.md), for $A[n]$ étale over $k$
+- [Étaleness of multiplication by n on an abelian variety](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md),
+  for $A[n]$ étale over $k$
 - [Degree of multiplication by n](degree-of-multiplication-by-n.md), for the rank $n^{2g}$ of $A[n]$
 - [Torsion of a finite abelian group with prescribed counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md),
   for the structure of $A_n(k)$
