@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -134,5 +135,47 @@ example : higherANumberDeltaZero 5 4 0 = 0 ∧ higherANumberDeltaZero 5 4 (2 * 5
 -- A client at p = 5 uses the period of the modified indicator.
 example : higherANumberDeltaZero 5 4 1 = higherANumberDeltaZero 5 4 11 := by
   simpa only [tauDen_five_four] using (higherANumberDelta_periodicity 5 4 (by decide)).2.1 1
+
+open Finset in
+-- At p = 2 and d = 1, the two terms are zero: 3 has no fractional digit and 2 is a multiple of p.
+example : (∑ i ∈ Icc 1 (tauDen 2 1 * 2), (higherANumberDeltaZero 2 1 i : ℚ)) /
+    (tauDen 2 1 * 2) = 0 := by
+  have h₁ : higherANumberDeltaZero 2 1 1 = 0 := by
+    rw [higherANumberDeltaZero_eq_of_not_dvd (by decide), higherANumberDelta_eq_zero_iff]
+    exact ⟨0, by simp, by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]⟩
+  have h₂ : higherANumberDeltaZero 2 1 2 = 0 := higherANumberDeltaZero_eq_zero_of_dvd (by decide)
+  norm_num [tauDen_one, show Icc 1 2 = ({1, 2} : Finset ℕ) by decide, h₁, h₂]
+
+open Finset in
+-- For τ = 3/2 the digit comparisons give ones exactly at 1 and 7 in the first ten terms.
+example : (∑ i ∈ Icc 1 (tauDen 5 4 * 5), (higherANumberDeltaZero 5 4 i : ℚ)) /
+    (tauDen 5 4 * 5) = 1 / 5 := by
+  have hterm (i : ℕ) (hi : i ∈ Icc 1 10) :
+      higherANumberDeltaZero 5 4 i = if i = 1 ∨ i = 7 then 1 else 0 := by
+    obtain ⟨hlo, hhi⟩ := mem_Icc.mp hi
+    interval_cases i <;>
+      first
+      | exact higherANumberDeltaZero_eq_zero_of_dvd (by decide)
+      | rw [higherANumberDeltaZero_eq_of_not_dvd (by decide)]
+        first
+        | exact (higherANumberDelta_eq_one_iff 5 4 (by decide) (by decide)).mp
+            (by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq])
+        | exact (higherANumberDelta_eq_zero_iff 5 4 _).mpr
+            ⟨0, by simp, by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]⟩
+  have hc : ((Icc 1 10).filter (fun i => i = 1 ∨ i = 7)).card = 2 := by decide
+  have hsum : (∑ i ∈ Icc 1 10, (higherANumberDeltaZero 5 4 i : ℚ)) = 2 := by
+    calc
+      _ = ∑ i ∈ Icc 1 10, (if i = 1 ∨ i = 7 then (1 : ℚ) else 0) := by
+        refine sum_congr rfl fun i hi => ?_
+        rw [hterm i hi, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+      _ = _ := by rw [← sum_filter]; simp [hc]
+  rw [tauDen_five_four]
+  norm_num [hsum]
+
+open Finset in
+example : (∑ i ∈ Icc 1 10, (higherANumberDeltaZero 5 4 i : ℚ)) / 10 = 1 / 5 := by
+  have h := higherANumberDeltaZero_average 5 4 (by decide)
+  norm_num [tauDen_five_four] at h ⊢
+  exact h
 
 end MathlibExtTest.NumberTheory.HigherANumbersDeltaDigitCriterion
