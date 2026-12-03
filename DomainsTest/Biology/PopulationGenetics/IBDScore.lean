@@ -44,7 +44,8 @@ example : #(betweenPairs 1) = 0 := by decide
 example : #(betweenPairs 2) = 4 := by decide
 example : #(betweenPairs 3) = 12 := by decide
 
-example : #(betweenPairs 3) = (2 * 3).choose 2 - 3 := (card_betweenPairs 3).1
+example : #(betweenPairs 3) = (2 * 3).choose 2 - 3 := (card_betweenPairs 3).2.1
+example : #(betweenPairs 3) + 3 = (2 * 3).choose 2 := (card_betweenPairs 3).1
 example : (2 * 3).choose 2 - 3 = 12 ∧ 4 * (3 : ℕ).choose 2 = 12 := by decide
 
 /-- The pairs of haplotypes of the two individuals of a sample of two. -/
