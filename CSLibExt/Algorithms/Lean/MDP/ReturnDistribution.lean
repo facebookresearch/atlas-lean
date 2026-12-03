@@ -42,7 +42,10 @@ namespace ReturnDistribution
 
 variable {S A : Type*}
 
-/-- Every component law has a finite absolute moment of order `q`, with `1 ≤ q < ∞`. -/
+/-- `η.HasFiniteMoment q` holds exactly when `1 ≤ q < ∞` and, for every state `s` and action
+`a`, the absolute moment $\int |x|^q\,\eta(s,a)(dx)$ is finite. For an admissible `q`, this
+finiteness is expressed by `MemLp id q (η s a : Measure ℝ)`, with real exponent `q.toReal` in
+the integral. The predicate is false for `q < 1` or `q = ∞`, even for bounded laws. -/
 def HasFiniteMoment (η : ReturnDistribution S A) (q : ℝ≥0∞) : Prop :=
   1 ≤ q ∧ q < ∞ ∧ ∀ s a, MemLp (id : ℝ → ℝ) q (η s a : Measure ℝ)
 
@@ -70,12 +73,15 @@ theorem HasFiniteMoment.mono {η : ReturnDistribution S A} {p q : ℝ≥0∞}
     (hη : η.HasFiniteMoment q) (hp : 1 ≤ p) (hpq : p ≤ q) : η.HasFiniteMoment p :=
   ⟨hp, hpq.trans_lt hη.2.1, fun s a ↦ (hη.2.2 s a).mono_exponent hpq⟩
 
-/-- The state–action mean vector of a family with finite first absolute moment. -/
+/-- For a family `η` with finite first absolute moment, the mean at state `s` and action `a` is
+$\int x\,\eta(s,a)(dx)$. The proof argument certifies integrability of the identity under each
+component law and does not affect the value. -/
 noncomputable def mean (η : ReturnDistribution S A) (_hη : η.HasFiniteMoment 1) : S → A → ℝ :=
   fun s a ↦ ∫ x, x ∂(η s a : Measure ℝ)
 
-/-- The real-valued cumulative distribution function of the law at `(s, a)`, bundled as a
-Stieltjes function. -/
+/-- The cumulative distribution function of the law at `(s, a)` is Mathlib's
+`ProbabilityTheory.cdf`, bundled as a Stieltjes function. At `t : ℝ` its real value equals
+$\eta(s,a)((-\infty,t])$, the mass of the closed lower half-line. -/
 noncomputable def cdf (η : ReturnDistribution S A) (s : S) (a : A) : StieltjesFunction ℝ :=
   ProbabilityTheory.cdf (η s a : Measure ℝ)
 
