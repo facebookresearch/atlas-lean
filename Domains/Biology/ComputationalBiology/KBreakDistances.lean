@@ -15,7 +15,61 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # k-break distances and lower bounds on breakpoint reuse
 
-MODULE DOC PLACEHOLDER
+The model is the circular breakpoint graph of `IntermediateGenomes`. A genome on a finite set `V`
+of block extremities is an involution of `V` with no fixed point: `v` and `X v` form an
+adjacency, a black edge, so a circular genome on `n` synteny blocks has `n = |V|/2` adjacencies.
+`breakpointGraph P Q` is the union of the adjacencies of `P` and `Q`, and `numCycles P Q` counts
+its connected components, the black-gray cycles; an adjacency common to `P` and `Q` is a cycle
+with one black and one gray edge. A `k`-break (`IsKBreak k`) cuts at most `k` adjacencies and
+joins their extremities in a new way. It makes `numBreaks X Y` breaks, the number of adjacencies
+of `X` that it cuts, and it is complete when it makes `k` breaks. The `k`-break distance
+(`kBreakDist k`) is the least number of `k`-breaks from one genome to another, and
+`numOddCycles P Q` counts the cycles with an odd number of black edges.
+
+## Main results
+
+* `kBreak_distances_breakpoint_reuse`: the `2`-break distance is `d_2 = n - c` and the `3`-break
+  distance is `d_3 = (n - c_odd)/2` (Alekseyev and Pevzner, Theorems 1 and 2). Every series of `m`
+  `k`-breaks makes at least `m + d_2` breaks, and some series of `d_3` `3`-breaks makes exactly
+  `d_3 + d_2` (Theorem 4). A series of `m` `3`-breaks with `t` complete ones has
+  `m ≥ max (d_2 - t) d_3`, which is attained with at most `t` complete ones (Theorem 6); so it
+  makes at least `d_2 + max (d_2 - t) d_3` breaks, and at least `2 d_2 - t` when `t ≤ d_2 - d_3`
+  (Corollary 7). Breaks placed at `b` breakpoints reuse them at least `breaks - b` times, and for
+  the source's human and mouse values `d_2 = 246`, `d_3 = 139` and `b = 281`, every series of
+  `3`-breaks makes at least `385` breaks and `104` reuses, a reuse rate of at least `385/281`
+  (Corollary 5).
+
+## Proof
+
+A `2`-break between genomes covering all vertices is a DCJ (`isKBreak_two_iff`), so `d_2` is the
+DCJ distance and `dcjDist_eq` gives `d_2 = n - c`. For a rearrangement from `X` to `Y` and a genome
+`Z`, the cycles of `X ∪ Z` and of `Y ∪ Z` that hold no vertex whose partner changes are the same
+(`numCycles_add_card_eq`, `numOddCycles_add_card_eq`). Each of the other cycles of `Y ∪ Z` holds an
+adjacency of `Y` that `X` lacks, so there are at most `β` of them for a rearrangement making `β`
+breaks; at least one cycle of `X ∪ Z` is touched; and the touched cycles carry as many black edges
+before as after (`sum_numBlackEdges_eq`). Hence one step raises the number of cycles by at most
+`β - 1` (`numCycles_add_one_le`), which gives the lower bounds on breaks and on `m`, and a step
+making at most three breaks raises the number of odd cycles by at most two
+(`numOddCycles_le_add_two`), which gives `d_3 ≥ (n - c_odd)/2`. Conversely, a complete `3`-break
+cuts two trivial cycles off a cycle with at least three black edges, adding two cycles and two odd
+cycles (`exists_complete_threeBreak_step`), and a DCJ creating an adjacency of the target adds one
+cycle (`exists_twoBreak_step`). As in the source, `min t (d_2 - d_3)` steps of the first kind
+followed by steps of the second make the series of Theorems 2, 4 and 6 (`exists_series`).
+
+A `k`-break here cuts at most `k` adjacencies, so a `2`-break is a `3`-break, as in the source. For
+genomes with at least `k` adjacencies these are the source's `k`-breaks, which cut exactly `k`
+adjacencies and may join some extremities again as they were (`isKBreak_iff_exists_card_eq`). The
+human and mouse values are the source's data for circularized genomes on 281 synteny blocks. A
+breakpoint reuse is a break placed at a breakpoint that an earlier break of the series took. The
+source's comparison of this reuse rate with simulations of the random breakage model (its
+Figure 7) is empirical and is not stated here.
+
+## References
+
+* M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human genome?",
+  PLoS Comput. Biol. 3(11) (2007) e209, Results: Multi-break Rearrangements and Breakpoint Graphs;
+  Multi-Break Distance between Circular Genomes (Theorems 1 and 2); Transpositions and breakpoint
+  re-use (Theorem 4, Corollary 5, Theorem 6 and Corollary 7).
 -/
 
 @[expose] public section
@@ -245,8 +299,6 @@ end Changed
 
 section Framework
 
-open scoped Classical
-
 variable {X Y Z : V → V}
 
 omit [Fintype V] [DecidableEq V] in
@@ -300,6 +352,7 @@ theorem reachable_iff_of_avoid (hX : Function.Involutive X) (hY : Function.Invol
     exact reachable_of_reachable_of_avoid hY hX hZ hav' h
   · exact reachable_of_reachable_of_avoid hX hY hZ hav
 
+open Classical in
 -- The vertices whose component in `G` contains no vertex of `D`.
 noncomputable def avoidSet (G : SimpleGraph V) (D : Finset V) : Finset V :=
   Finset.univ.filter fun a => ∀ u ∈ D, ¬ G.Reachable a u
@@ -308,6 +361,7 @@ theorem mem_avoidSet {G : SimpleGraph V} {D : Finset V} {a : V} :
     a ∈ avoidSet G D ↔ ∀ u ∈ D, ¬ G.Reachable a u := by
   simp [avoidSet]
 
+open Classical in
 -- The components of `G` satisfying `p`, split by whether they contain a vertex of `D`.
 theorem card_filter_connectedComponent_eq (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V)
     (p : G.ConnectedComponent → Prop) [DecidablePred p] :
@@ -340,7 +394,8 @@ theorem card_filter_connectedComponent_eq (G : SimpleGraph V) [DecidableRel G.Ad
 
 theorem avoidSet_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) :
-    avoidSet (breakpointGraph Y Z) (changed X Y) = avoidSet (breakpointGraph X Z) (changed X Y) := by
+    avoidSet (breakpointGraph Y Z) (changed X Y) =
+      avoidSet (breakpointGraph X Z) (changed X Y) := by
   ext a
   rw [mem_avoidSet, mem_avoidSet]
   exact (avoid_iff hX hY hZ).symm
@@ -377,6 +432,7 @@ theorem numOddCycles_eq_card (X Y : V → V) :
       Odd (numBlackEdges X K)).card := by
   rw [numOddCycles, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
+open Classical in
 -- The cycles of `X ∪ Z` and of `Y ∪ Z` that contain no changed vertex are the same.
 theorem numCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) :
@@ -396,6 +452,7 @@ theorem numCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Involu
   rw [numCycles_eq_card, numCycles_eq_card]
   omega
 
+open Classical in
 theorem numOddCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) :
     numOddCycles Y Z + (((changed X Y).image (breakpointGraph X Z).connectedComponentMk).filter
@@ -426,12 +483,15 @@ theorem numOddCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Inv
   rw [numOddCycles_eq_card, numOddCycles_eq_card]
   omega
 
+open Classical in
 omit [DecidableEq V] in
 theorem supp_eq_filter {G : SimpleGraph V} (K : G.ConnectedComponent) :
     K.supp = ↑(Finset.univ.filter fun v => G.connectedComponentMk v = K) := by
   ext v
   simp [ConnectedComponent.mem_supp_iff]
 
+open Classical in
+omit [DecidableEq V] in
 -- A cycle of `X ∪ Z` has twice as many vertices as black edges.
 theorem two_mul_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (K : (breakpointGraph X Z).ConnectedComponent) :
@@ -445,9 +505,10 @@ theorem two_mul_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠
   rw [card_eq_two_mul_card_image hX hXf S hS, numBlackEdges, supp_eq_filter, ← Finset.coe_image,
     Set.ncard_coe_finset]
 
+open Classical in
 omit [DecidableEq V] in
 -- The vertices of the cycles in `A` are those whose cycle is in `A`.
-theorem sum_card_filter_eq (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem sum_card_filter_eq (G : SimpleGraph V)
     (A : Finset G.ConnectedComponent) :
     ∑ K ∈ A, (Finset.univ.filter fun v => G.connectedComponentMk v = K).card =
       (Finset.univ.filter fun v => G.connectedComponentMk v ∈ A).card := by
@@ -463,7 +524,8 @@ theorem sum_card_filter_eq (G : SimpleGraph V) [DecidableRel G.Adj]
   · intro h; exact ⟨h ▸ hK, h⟩
   · exact fun h => h.2
 
-theorem mem_image_changed_iff (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) (a : V) :
+open Classical in
+theorem mem_image_changed_iff (G : SimpleGraph V) (D : Finset V) (a : V) :
     G.connectedComponentMk a ∈ D.image G.connectedComponentMk ↔ a ∉ avoidSet G D := by
   rw [mem_avoidSet, Finset.mem_image]
   push Not
@@ -473,6 +535,7 @@ theorem mem_image_changed_iff (G : SimpleGraph V) [DecidableRel G.Adj] (D : Fins
   · rintro ⟨u, hu, h⟩
     exact ⟨u, hu, (ConnectedComponent.eq.2 h).symm⟩
 
+open Classical in
 -- The cycles touched by a rearrangement carry as many black edges before as after it.
 theorem sum_numBlackEdges_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hZ : Function.Involutive Z) :
@@ -500,6 +563,7 @@ theorem sum_numBlackEdges_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
     exact mem_image_changed_iff _ _ a
   omega
 
+open Classical in
 -- Each cycle of `Y ∪ Z` through a changed vertex holds two changed vertices.
 theorem two_mul_card_image_le (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hYf : ∀ v, Y v ≠ v) :
@@ -510,7 +574,8 @@ theorem two_mul_card_image_le (hX : Function.Involutive X) (hY : Function.Involu
   refine Finset.sum_le_sum fun K hK => ?_
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.1 hK
   have hsub : ({u, Y u} : Finset V) ⊆ (changed X Y).filter fun v =>
-      (breakpointGraph Y Z).connectedComponentMk v = (breakpointGraph Y Z).connectedComponentMk u := by
+      (breakpointGraph Y Z).connectedComponentMk v =
+        (breakpointGraph Y Z).connectedComponentMk u := by
     intro v hv
     rw [Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl
@@ -524,6 +589,7 @@ theorem two_mul_card_image_le (hX : Function.Involutive X) (hY : Function.Involu
 theorem numCycles_add_one_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hZ : Function.Involutive Z)
     (hne : Y ≠ X) : numCycles Y Z + 1 ≤ numCycles X Z + numBreaks X Y := by
+  classical
   have h1 := numCycles_add_card_eq hX hY hZ
   have h2 := two_mul_card_image_le (Z := Z) hX hY hYf
   have h3 : 1 ≤ ((changed X Y).image (breakpointGraph X Z).connectedComponentMk).card :=
@@ -535,15 +601,16 @@ theorem numCycles_add_one_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
 theorem numOddCycles_le_add_two (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hZ : Function.Involutive Z)
     (h3 : numBreaks X Y ≤ 3) : numOddCycles Y Z ≤ numOddCycles X Z + 2 := by
+  classical
   have h1 := numOddCycles_add_card_eq hX hY hZ
   have h2 := two_mul_card_image_le (Z := Z) hX hY hYf
   have h4 := two_mul_numBreaks hX hXf hY
   have h5 := Finset.card_filter_le ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk)
     fun K => Odd (numBlackEdges Y K)
-  have p1 := card_filter_odd_mod_two ((changed X Y).image (breakpointGraph X Z).connectedComponentMk)
-    fun K => numBlackEdges X K
-  have p2 := card_filter_odd_mod_two ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk)
-    fun K => numBlackEdges Y K
+  have p1 := card_filter_odd_mod_two
+    ((changed X Y).image (breakpointGraph X Z).connectedComponentMk) fun K => numBlackEdges X K
+  have p2 := card_filter_odd_mod_two
+    ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk) fun K => numBlackEdges Y K
   rw [sum_numBlackEdges_eq hX hXf hY hYf hZ] at p1
   omega
 
@@ -600,7 +667,10 @@ theorem numCycles_self (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
   rw [Nat.card_eq_fintype_card] at this
   omega
 
-theorem numOddCycles_le_numCycles (X Z : V → V) : numOddCycles X Z ≤ numCycles X Z := by
+omit [Fintype V] [DecidableEq V] in
+theorem numOddCycles_le_numCycles [Finite V] (X Z : V → V) : numOddCycles X Z ≤ numCycles X Z := by
+  classical
+  have := Fintype.ofFinite V
   rw [numOddCycles, numCycles, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
   exact Fintype.card_subtype_le _
 
@@ -609,7 +679,7 @@ theorem numCycles_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) (Z : 
     numCycles Z X ≤ Fintype.card V / 2 :=
   (numCycles_le_numCycles_self Z X).trans (numCycles_self hX hXf).le
 
-open scoped Classical in
+open Classical in
 -- The black edges of all cycles of `X ∪ Z` are the `n` adjacencies of `X`.
 theorem sum_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     2 * ∑ K : (breakpointGraph X Z).ConnectedComponent, numBlackEdges X K = Fintype.card V := by
@@ -620,14 +690,17 @@ theorem sum_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) 
   ext v
   simp
 
-theorem one_le_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+omit [Fintype V] [DecidableEq V] in
+theorem one_le_numBlackEdges [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (K : (breakpointGraph X Z).ConnectedComponent) : 1 ≤ numBlackEdges X K := by
   classical
+  have := Fintype.ofFinite V
   have h := two_mul_numBlackEdges hX hXf K
   induction K using ConnectedComponent.ind with
   | h v =>
     have hsub : ({v, X v} : Finset V) ⊆ Finset.univ.filter fun w =>
-        (breakpointGraph X Z).connectedComponentMk w = (breakpointGraph X Z).connectedComponentMk v := by
+        (breakpointGraph X Z).connectedComponentMk w =
+          (breakpointGraph X Z).connectedComponentMk v := by
       intro w hw
       rw [Finset.mem_insert, Finset.mem_singleton] at hw
       rcases hw with rfl | rfl
@@ -637,7 +710,7 @@ theorem one_le_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
     rw [Finset.card_pair (hXf v).symm] at this
     omega
 
-open scoped Classical in
+open Classical in
 -- `∑_K (2 - [K odd]) = 2 c - c_odd`.
 theorem sum_ite_odd (X Z : V → V) :
     (∑ K : (breakpointGraph X Z).ConnectedComponent,
@@ -649,6 +722,7 @@ theorem sum_ite_odd (X Z : V → V) :
 
 -- Every odd cycle has at least one black edge and every even cycle at least two, so
 -- `2 c - c_odd ≤ n`.
+omit [DecidableEq V] in
 theorem two_mul_numCycles_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     2 * numCycles X Z ≤ Fintype.card V / 2 + numOddCycles X Z := by
   classical
@@ -667,6 +741,7 @@ theorem two_mul_numCycles_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
   omega
 
 -- When `2 (n - c) > n - c_odd`, some cycle of `X ∪ Z` has at least three black edges.
+omit [DecidableEq V] in
 theorem exists_three_le_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (h : (Fintype.card V / 2 - numOddCycles X Z) / 2 < Fintype.card V / 2 - numCycles X Z) :
     ∃ v, 3 ≤ numBlackEdges X ((breakpointGraph X Z).connectedComponentMk v) := by
@@ -690,6 +765,7 @@ theorem exists_three_le_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v,
 
 end Trivial
 
+omit [DecidableEq V] in
 theorem numOddCycles_mod_two {X Z : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     numOddCycles X Z % 2 = (Fintype.card V / 2) % 2 := by
   classical
@@ -722,8 +798,10 @@ theorem isKBreak_two_of_isDCJ (hX : Function.Involutive X) (hXf : ∀ v, X v ≠
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, not_or] at hv
     exact dcj_apply_of_ne hv.1 hv.2.2.1 hv.2.1 hv.2.2.2
 
-theorem isDCJ_of_isKBreak_two (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+omit [Fintype V] in
+theorem isDCJ_of_isKBreak_two [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (h : IsKBreak 2 X Y) : IsDCJ X Y := by
+  have := Fintype.ofFinite V
   have hcard := h.card_changed_le
   obtain ⟨hY, hYf, hne, -⟩ := h
   obtain ⟨p, hp⟩ := changed_nonempty hne
@@ -776,13 +854,16 @@ theorem isDCJ_of_isKBreak_two (hX : Function.Involutive X) (hXf : ∀ v, X v ≠
     by_contra hc
     rcases hall v (mem_changed.2 hc) with h | h | h | h <;> contradiction
 
+omit [Fintype V] in
 -- On genomes covering all vertices, `2`-breaks are the DCJs.
-theorem isKBreak_two_iff (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+theorem isKBreak_two_iff [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     IsKBreak 2 X Y ↔ IsDCJ X Y :=
   ⟨isDCJ_of_isKBreak_two hX hXf, isKBreak_two_of_isDCJ hX hXf⟩
 
-theorem isChain_isKBreak_two_iff : ∀ (l : List (V → V)) (X : V → V), Function.Involutive X →
-    (∀ v, X v ≠ v) → ((X :: l).IsChain (IsKBreak 2) ↔ (X :: l).IsChain IsDCJ)
+omit [Fintype V] in
+theorem isChain_isKBreak_two_iff [Finite V] : ∀ (l : List (V → V)) (X : V → V),
+    Function.Involutive X → (∀ v, X v ≠ v) →
+      ((X :: l).IsChain (IsKBreak 2) ↔ (X :: l).IsChain IsDCJ)
   | [], _, _, _ => by simp
   | Y :: l, X, hX, hXf => by
     rw [List.isChain_cons_cons, List.isChain_cons_cons]
@@ -793,7 +874,8 @@ theorem isChain_isKBreak_two_iff : ∀ (l : List (V → V)) (X : V → V), Funct
       have h' := isKBreak_two_of_isDCJ hX hXf h
       exact ⟨h', (isChain_isKBreak_two_iff l Y h'.1 h'.2.1).2 hc⟩
 
-theorem kBreakDist_two_eq_dcjDist (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+omit [Fintype V] in
+theorem kBreakDist_two_eq_dcjDist [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     kBreakDist 2 X Y = dcjDist X Y := by
   unfold kBreakDist dcjDist
   congr 1
@@ -827,7 +909,7 @@ theorem exists_twoBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ 
   have := numCycles_add_one_le hW hWf hK.1 hK.2.1 hZ hK.2.2.1
   omega
 
-open scoped Classical in
+open Classical in
 -- In a cycle of `W ∪ Z` with at least three black edges, a complete `3`-break cuts off two trivial
 -- cycles: it adds two cycles and two odd cycles.
 theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ v)
@@ -967,7 +1049,8 @@ theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ 
       · exact Finset.mem_filter.2 ⟨hWpA, by rw [hodd2]; exact odd_one⟩
     have := Finset.card_le_card hsub
     rwa [Finset.card_pair hdist.symm] at this
-  have hle := Finset.card_filter_le ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk)
+  have hle := Finset.card_filter_le
+    ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk)
     fun K => Odd (numBlackEdges W2 K)
   have hO := numOddCycles_add_card_eq hW hW2i hZ
   rw [hA] at hO
@@ -1022,7 +1105,8 @@ theorem numCycles_add_length_le (hZ : Function.Involutive Z) {k : ℕ} :
     omega
 
 -- Along a series of `3`-breaks, each step adds at most two odd cycles.
-theorem numOddCycles_le_add_length (hZ : Function.Involutive Z) :
+omit [Fintype V] [DecidableEq V] in
+theorem numOddCycles_le_add_length [Finite V] (hZ : Function.Involutive Z) :
     ∀ (l : List (V → V)) (X W : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
       (X :: l).IsChain (IsKBreak 3) → (X :: l).getLast? = some W →
       numOddCycles W Z ≤ numOddCycles X Z + 2 * l.length
@@ -1030,6 +1114,8 @@ theorem numOddCycles_le_add_length (hZ : Function.Involutive Z) :
     simp only [List.getLast?_singleton, Option.some.injEq] at hl
     subst hl; simp
   | Y :: l, X, W, hX, hXf, hc, hl => by
+    classical
+    have := Fintype.ofFinite V
     rw [List.isChain_cons_cons] at hc
     obtain ⟨h, hc⟩ := hc
     have ih := numOddCycles_le_add_length hZ l Y W h.1 h.2.1 hc (by simpa using hl)
@@ -1143,7 +1229,8 @@ theorem exists_series {X : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X
         ((Fintype.card V / 2 - numOddCycles X Z) / 2) ∧
       numCompleteAlong 3 X l ≤ t ∧
       numBreaksAlong X l = 2 * (Fintype.card V / 2 - numCycles X Z) -
-        min t (Fintype.card V / 2 - numCycles X Z - (Fintype.card V / 2 - numOddCycles X Z) / 2) := by
+        min t (Fintype.card V / 2 - numCycles X Z -
+          (Fintype.card V / 2 - numOddCycles X Z) / 2) := by
   have hc := numCycles_le hZ hZf X
   have ho := numOddCycles_le_numCycles X Z
   have h2 := two_mul_numCycles_le (Z := Z) hX hXf
@@ -1172,12 +1259,14 @@ section Exact
 
 variable {X Y : V → V}
 
+omit [DecidableEq V] in
 -- An `X`-closed set grows by adjacencies of `X` to any even size up to `|V|`.
 theorem exists_superset_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     ∀ (m : ℕ) (S : Finset V), (∀ v ∈ S, X v ∈ S) → S.card + 2 * m ≤ Fintype.card V →
       ∃ T : Finset V, S ⊆ T ∧ T.card = S.card + 2 * m ∧ ∀ v ∈ T, X v ∈ T
   | 0, S, hS, _ => ⟨S, subset_rfl, by simp, hS⟩
   | m + 1, S, hS, hcard => by
+    classical
     obtain ⟨w, hw⟩ : ∃ w, w ∉ S := by
       by_contra h
       push Not at h
@@ -1200,12 +1289,14 @@ theorem exists_superset_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v �
     refine ⟨T, fun v hv => hT1 (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hv)), ?_, hT3⟩
     omega
 
+omit [DecidableEq V] in
 -- For genomes with at least `k` adjacencies, `k`-breaks are the source's: they cut exactly `k`
 -- adjacencies of `X` and join their extremities in a new way.
 theorem isKBreak_iff_exists_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) {k : ℕ}
     (hk : 2 * k ≤ Fintype.card V) :
     IsKBreak k X Y ↔ Function.Involutive Y ∧ (∀ v, Y v ≠ v) ∧ Y ≠ X ∧
       ∃ S : Finset V, S.card = 2 * k ∧ (∀ v ∈ S, X v ∈ S) ∧ ∀ v ∉ S, Y v = X v := by
+  classical
   constructor
   · intro h
     have hcard := h.card_changed_le
@@ -1227,17 +1318,22 @@ section Main
 
 variable {P Q : V → V}
 
+omit [DecidableEq V] in
 theorem kBreakDist_two_eq (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
     (hQ : Function.Involutive Q) (hQf : ∀ v, Q v ≠ v) :
     kBreakDist 2 P Q = Fintype.card V / 2 - numCycles P Q := by
+  classical
   rw [kBreakDist_two_eq_dcjDist hP hPf, dcjDist_eq hP hPf hQ hQf, Nat.card_eq_fintype_card]
 
+omit [DecidableEq V] in
 theorem kBreakDist_three_eq (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
     (hQ : Function.Involutive Q) (hQf : ∀ v, Q v ≠ v) :
     kBreakDist 3 P Q = (Fintype.card V / 2 - numOddCycles P Q) / 2 := by
+  classical
   have hc := numCycles_le hQ hQf P
   have h2 := two_mul_numCycles_le (Z := Q) hP hPf
-  obtain ⟨l, hc1, hl, hlen, -, -⟩ := exists_series hP hPf hQ hQf (Fintype.card V / 2 - numCycles P Q)
+  obtain ⟨l, hc1, hl, hlen, -, -⟩ :=
+    exists_series hP hPf hQ hQf (Fintype.card V / 2 - numCycles P Q)
   apply le_antisymm
   · calc kBreakDist 3 P Q ≤ l.length := kBreakDist_le hc1 hl
       _ = _ := by rw [hlen]; omega
