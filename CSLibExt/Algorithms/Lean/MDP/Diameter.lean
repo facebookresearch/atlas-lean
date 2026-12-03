@@ -25,10 +25,6 @@ none (for `s' = s`, the first return to `s`). It takes values in `{1, 2, …} �
 
 ## Main definitions
 
-* `MDP.hittingTimeTail M hM π s s' t`: the probability `P(T > t)` that none of the states
-  `s₁, …, sₜ` is `s'`.
-* `MDP.hittingTimeMass M hM π s s' t`: the probability `P(T = t)` that `s'` is first reached at
-  step `t` (`0` for `t = 0`).
 * `MDP.expectedHittingTime M hM π s s'`: the expected hitting time
   `E[T] = ∑_{t ≥ 0} P(T > t) ∈ [0, ∞]`, by the tail-sum formula.
 * `MDP.diameter M hM`: the diameter `D(M) = ⨆_{s ≠ s'} ⨅_π E[T(s' | M, π, s)]`, over the ordered
@@ -39,19 +35,28 @@ none (for `s' = s`, the first return to `s`). It takes values in `{1, 2, …} �
 
 ## Main results
 
+* `MDP.one_le_diameter`: since `T ≥ 1`, `D(M) ∈ [1, ∞]` when `M` has at least two states.
+* `MDP.diameter_eq_top_iff`: `D(M) = ∞` if and only if some state `s'` is not reached almost
+  surely from some other state `s` under any stationary deterministic policy. The "if" direction
+  holds because a hitting time that is infinite with positive probability has infinite
+  expectation; the "only if" direction uses the finiteness of the state space.
+
+## Supporting definitions and lemmas
+
+These have no pages of their own.
+
+* `MDP.hittingTimeTail M hM π s s' t` is the probability `P(T > t)` that none of the states
+  `s₁, …, sₜ` is `s'`, and `MDP.hittingTimeMass M hM π s s' t` the probability `P(T = t)` that
+  `s'` is first reached at step `t` (`0` for `t = 0`).
 * `MDP.hittingTimeTail_zero` and `MDP.hittingTimeTail_succ`: `P(T > 0) = 1`, and the first-step
   analysis `P_s(T > t + 1) = ∑_{y ≠ s'} p(y | s, π s) P_y(T > t)`.
 * `MDP.tsum_hittingTimeMass_add_iInf` and `MDP.expectedHittingTime_eq_tsum_mul_add`: with
   `P(T = ∞) = ⨅ t, P(T > t)`, the limit of the decreasing sequence `P(T > t)`, the masses satisfy
   `∑_t P(T = t) + P(T = ∞) = 1`, and `E[T] = ∑_t t P(T = t) + ∞ · P(T = ∞)`.
-* `MDP.one_le_expectedHittingTime` and `MDP.one_le_diameter`: since `T ≥ 1`, `1 ≤ E[T]`, so
-  `D(M) ∈ [1, ∞]` when `M` has at least two states.
+* `MDP.one_le_expectedHittingTime`: `1 ≤ E[T]`.
 * `MDP.expectedHittingTime_lt_top_iff`: on a finite state space, `E[T] < ∞` if and only if `s'` is
-  reached almost surely, that is, `P(T > t) → 0`.
-* `MDP.diameter_eq_top_iff`: `D(M) = ∞` if and only if some state `s'` is not reached almost
-  surely from some other state `s` under any stationary deterministic policy. The "if" direction
-  holds because a hitting time that is infinite with positive probability has infinite
-  expectation; the "only if" direction uses the finiteness of the state space.
+  reached almost surely, that is, `P(T > t) → 0`; `MDP.communicating_iff` restates
+  `MDP.diameter_eq_top_iff` for `MDP.Communicating`.
 * `MDP.expectedHittingTime_eq_sspValue`: `E[T]` is the value `sspValue` of `π` in the stochastic
   shortest path problem `M.stopAt s'`, which stops on reaching `s'` and earns reward `1` per step,
   whenever `π` is proper there.
@@ -65,8 +70,9 @@ reached almost surely comes from a geometric bound on these powers.
 
 * T. Jaksch, R. Ortner and P. Auer, *Near-optimal Regret Bounds for Reinforcement Learning*,
   J. Mach. Learn. Res. 11 (2010), 1563–1600: Definition 1 (the hitting time and the diameter), the
-  paragraph after it (communicating MDPs) and Section 8 (the diameter is infinite when some state
-  is not reachable under any policy).
+  discussion after it in Section 1 (p. 1564), which notes that MDPs with finite diameter are
+  usually called communicating, and Section 8 (the diameter is infinite when some state is not
+  reachable under any policy).
 -/
 
 @[expose] public section
@@ -150,7 +156,8 @@ is
 $$D(M) = \sup_{s \ne s'} \inf_{\pi : S \to A} \mathbb{E}\big[T(s' \mid M, \pi, s)\big],$$
 
 the supremum over the ordered pairs of distinct states and the infimum over the stationary
-deterministic policies, both over finite sets and taken in $[0, \infty]$.
+deterministic policies, both over finite sets and taken in $[0, \infty]$, with the conventions that
+a supremum over no pairs is $0$ and an infimum over no policies is $\infty$.
 
 Source: T. Jaksch, R. Ortner and P. Auer, *Near-optimal Regret Bounds for Reinforcement
 Learning*, J. Mach. Learn. Res. 11 (2010), 1563–1600, Definition 1, which writes the supremum and
@@ -163,8 +170,8 @@ set of states, a finite set of actions and transition probabilities that are non
 to $1$ over the next state. $M$ is communicating if its diameter is finite, $D(M) < \infty$.
 
 Source: T. Jaksch, R. Ortner and P. Auer, *Near-optimal Regret Bounds for Reinforcement
-Learning*, J. Mach. Learn. Res. 11 (2010), 1563–1600, Section 1, the paragraph after Definition 1,
-which calls MDPs with finite diameter communicating. -/
+Learning*, J. Mach. Learn. Res. 11 (2010), 1563–1600, Section 1, the discussion after Definition 1
+(p. 1564), which notes that MDPs with finite diameter are usually called communicating. -/
 def Communicating (M : MDP S A ℝ) (hM : M.Stochastic) : Prop :=
   diameter M hM < ∞
 
