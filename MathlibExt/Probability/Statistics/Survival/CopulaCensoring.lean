@@ -786,9 +786,10 @@ and observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCens
    `𝒞_ψ(u, v) = ψ^{-1}(ψ(u) + ψ(v))` for the inverse of `ψ` on `(0, 1]`. Take derivatives within
    `[0, 1]`, one-sided at the point `1` and ordinary at points of `(0, 1)`. If `ψ` is
    differentiable at `u` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `u' ↦ 𝒞_ψ(u', v)` has
-   derivative `h_{C|T}(v | u) = ψ'(u) / ψ'(𝒞_ψ(u, v))` at `u`; symmetrically, if `ψ` is
-   differentiable at `v` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `v' ↦ 𝒞_ψ(u, v')` has
-   derivative `h_{T|C}(u | v) = ψ'(v) / ψ'(𝒞_ψ(u, v))` at `v`.
+   derivative `ψ'(u) / ψ'(𝒞_ψ(u, v))` at `u`; symmetrically, if `ψ` is differentiable at `v` and at
+   `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `v' ↦ 𝒞_ψ(u, v')` has derivative
+   `ψ'(v) / ψ'(𝒞_ψ(u, v))` at `v`. These are the partial derivatives the page writes
+   `h_{C|T}(v | u)` and `h_{T|C}(u | v)`; under these hypotheses `𝒞_ψ` need not be a copula.
 5. *Independence.* If `μ = μ.fst ⊗ μ.snd`, then `P(T ≤ t, C ≤ c) = F_T(t) F_C(c)`, the copula
    `u v`, and for every Borel set `B`, `P(Y ∈ B, Δ = 1) = ∫_B f_T(y) {1 - F_C(y)} dy` and
    `P(Y ∈ B, Δ = 0) = ∫_B f_C(y) {1 - F_T(y)} dy`.
