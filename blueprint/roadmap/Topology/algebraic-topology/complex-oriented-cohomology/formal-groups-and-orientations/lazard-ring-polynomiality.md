@@ -1,10 +1,15 @@
 # Polynomiality of the Lazard ring
 
-The universal one-dimensional commutative formal-group coefficient ring is isomorphic to Z[x1,x2,...], with one generator xi in homological degree 2i for each i>0. There is no distinguished choice of the polynomial generators.
+The universal one-dimensional commutative formal-group coefficient ring is isomorphic to
+Z[x1,x2,...], with one generator xi in homological degree 2i for each i>0. There is no
+distinguished choice of the polynomial generators.
 
 ## Proof sketch
 
-The formal-bud comparison makes each homogeneous indecomposable group cyclic; the rational logarithm computation gives rank one and excludes finite torsion. Integral lifts generate L, and the rational polynomial independence shows the resulting polynomial-ring surjection has zero kernel.
+The formal-bud comparison makes each homogeneous indecomposable group cyclic; the
+rational logarithm computation gives rank one and excludes finite torsion. Integral
+lifts generate L, and the rational polynomial independence shows the resulting
+polynomial-ring surjection has zero kernel.
 
 ## Depends on
 
@@ -17,4 +22,4 @@ The formal-bud comparison makes each homogeneous indecomposable group cyclic; th
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, 2nd ed., 2004 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), TheoremA2.1.10 and Comparison LemmaA2.1.12; A2.1.8 is the universal-ring construction.
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, 2nd ed., 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem A2.1.10 and Comparison Lemma A2.1.12; A2.1.8 is the universal-ring construction.

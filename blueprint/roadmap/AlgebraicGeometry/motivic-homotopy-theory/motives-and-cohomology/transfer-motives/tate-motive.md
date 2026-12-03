@@ -9,8 +9,7 @@ twists are interpreted only after Tate stabilization.
 ## Construction
 
 Use the reduced transfer representable of the torus, apply algebraic-simplex singular
-chains, and use the stated cohomological shift. This matches the existing
-coefficient-complex model.
+chains, and apply the cohomological shift $[-q]$.
 
 ## Depends on
 

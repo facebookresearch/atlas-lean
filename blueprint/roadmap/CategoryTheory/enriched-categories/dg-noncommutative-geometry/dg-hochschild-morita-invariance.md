@@ -22,5 +22,5 @@ C*-cyclic completions.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), Theorem5.2(a)–(b), §5.3.
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem2.6, comparisonA→PerfA.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), Theorem 5.2(a)–(b), §5.3.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem 2.6, comparisonA→PerfA.

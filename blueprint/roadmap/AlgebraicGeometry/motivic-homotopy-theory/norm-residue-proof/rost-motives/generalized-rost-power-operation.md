@@ -19,4 +19,4 @@ operation is constructed independently of the reduced-power comparison.
 ## Sources
 
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition 5.10, Proposition 5.7 and §6.6.
-- Voevodsky, “On motivic cohomology with Z/l-coefficients,” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), §3, construction of phi_i.
+- Voevodsky, “On motivic cohomology with Z/l-coefficients, ” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), §3, construction of phi_i.

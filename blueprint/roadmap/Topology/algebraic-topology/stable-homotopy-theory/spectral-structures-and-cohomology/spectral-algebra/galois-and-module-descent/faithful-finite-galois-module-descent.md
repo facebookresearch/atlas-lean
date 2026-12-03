@@ -9,7 +9,7 @@ unstated localized descent.
 
 The extension is dualizable and faithful, hence descendable in Mod_A. Its
 self-base-change is the trivial G-torsor by the Galois tensor comparison. Descent
-reduces to the trivial-torsor equivalence, and Mathew’s Theorem9.4 identifies the
+reduces to the trivial-torsor equivalence, and Mathew’s Theorem 9.4 identifies the
 resulting full module-category comparison.
 
 ## Depends on
@@ -21,5 +21,5 @@ resulting full module-category comparison.
 
 ## Sources
 
-- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Proposition6.13, Theorem3.38 and Theorem9.4.
-- John Rognes, Galois extensions of structured ring spectra. Stably dualizable groups, Mem. AMS 192 (2008), no. 898 — [checked edition](https://doi.org/10.1090/memo/0898), Definition4.1.3 and Proposition6.2.1.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Proposition 6.13, Theorem 3.38 and Theorem 9.4.
+- John Rognes, Galois extensions of structured ring spectra. Stably dualizable groups, Mem. AMS 192 (2008), no. 898 — [checked edition](https://doi.org/10.1090/memo/0898), Definition 4.1.3 and Proposition 6.2.1.

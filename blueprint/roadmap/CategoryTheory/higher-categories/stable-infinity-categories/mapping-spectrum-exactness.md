@@ -18,5 +18,5 @@ spectrum levels jointly detect the comparison.
 
 ## Sources
 
-- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), Definition2.15 and §4.2, Proposition4.9.
+- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), Definition 2.15 and §4.2, Proposition 4.9.
 - Gaitsgory–Rozenblyum, A Study in Derived Algebraic Geometry, Vol. I, AMS, 2017, Chapter I.1: Some higher algebra — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §5.1.1–2 and §6.2.10.

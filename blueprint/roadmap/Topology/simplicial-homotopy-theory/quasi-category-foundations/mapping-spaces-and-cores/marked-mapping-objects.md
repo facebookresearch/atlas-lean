@@ -12,4 +12,4 @@ simplex to its marked-edge part.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), §3.1.3 opening Cartesian-closed construction before Remark3.1.3.1.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), §3.1.3 opening Cartesian-closed construction before Remark 3.1.3.1.

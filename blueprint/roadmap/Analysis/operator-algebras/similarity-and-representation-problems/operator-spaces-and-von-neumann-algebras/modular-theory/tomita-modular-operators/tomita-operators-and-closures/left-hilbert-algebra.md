@@ -17,4 +17,4 @@ compatibility.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§3, Definition6, p.474; variables swapped from its first-linear convention.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§3, Definition 6, p.474; variables swapped from its first-linear convention.

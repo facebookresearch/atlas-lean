@@ -1,6 +1,6 @@
 # Functional calculus preserves connections
 
-IfG is anF₂-connection and bothG andF₂ are normal degree-zero operators, thenf(G) is
+If G is an F₂-connection and bothG and F₂ are normal degree-zero operators, thenf(G) is
 anf(F₂)-connection for every continuous functionf on their spectra. This is the even
 functional-calculus case used for positive parts and technical-theorem cutoffs.
 
@@ -16,4 +16,4 @@ limits.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition18.3.4(a),(b),(d), p.171.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 18.3.4(a), (b), (d), p.171.

@@ -20,4 +20,4 @@ every arithmetic X.
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition5.2,diagram(112),and§4 geometric absolute-Hodge extension.
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition 5.2, diagram(112), and §4 geometric absolute-Hodge extension.

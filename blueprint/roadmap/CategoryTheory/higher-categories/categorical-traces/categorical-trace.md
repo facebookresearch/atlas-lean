@@ -12,4 +12,4 @@ for this trace; higher full dualizability is a separate condition.
 
 ## Sources
 
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), §2.1 trace composite and Definition2.9.
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), §2.1 trace composite and Definition 2.9.

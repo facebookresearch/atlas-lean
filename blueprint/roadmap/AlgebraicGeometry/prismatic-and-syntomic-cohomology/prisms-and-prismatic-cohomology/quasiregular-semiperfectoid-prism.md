@@ -17,4 +17,4 @@ initial object. The filtration uses actual ideal powers and the delta Frobenius.
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [checked edition](https://arxiv.org/abs/1905.08229), Theorem1.14 opening and part(2).
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [checked edition](https://arxiv.org/abs/1905.08229), Theorem 1.14 opening and part(2).

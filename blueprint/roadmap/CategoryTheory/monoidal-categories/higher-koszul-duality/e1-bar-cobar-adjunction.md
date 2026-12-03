@@ -22,4 +22,4 @@ bar, giving the adjunction.
 
 ## Sources
 
-- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, VolumeII, AMS Mathematical Surveys and Monographs221 (2017), ChapterIV.2 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/Lie.pdf), §2.3.1 and §3.2.7.
+- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, VolumeII, AMS Mathematical Surveys and Monographs 221 (2017), Chapter IV.2 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/Lie.pdf), §2.3.1 and §3.2.7.

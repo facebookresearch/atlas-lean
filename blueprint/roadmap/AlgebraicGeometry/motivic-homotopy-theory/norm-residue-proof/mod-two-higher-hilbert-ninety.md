@@ -25,4 +25,4 @@ handle nonperfect/general fields.
 
 ## Sources
 
-- Voevodsky, “Motivic cohomology with Z/2-coefficients,” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Theorem 7.4, Proposition 7.1, Lemma 7.3 and its concluding triangle argument.
+- Voevodsky, “Motivic cohomology with Z/2-coefficients, ” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Theorem 7.4, Proposition 7.1, Lemma 7.3 and its concluding triangle argument.

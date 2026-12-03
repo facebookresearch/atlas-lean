@@ -20,4 +20,4 @@ comparison. The stable block-sum model has the required plus homology property.
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Corollary4.11.1 and Theorem7.2.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Corollary 4.11.1 and Theorem 7.2.

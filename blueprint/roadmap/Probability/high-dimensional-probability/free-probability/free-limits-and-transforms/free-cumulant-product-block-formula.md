@@ -17,5 +17,5 @@ displayed interval-partition form.
 
 ## Sources
 
-- Anderson, Guionnet and Zeitouni, An Introduction to Random Matrices, 2010 — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma5.3.18 and proof, equation5.3.11.
-- Roland Speicher, Free Probability Theory, lecture notes2018–2019, presenting established free-product theory — [checked edition](https://arxiv.org/abs/1908.08125), Theorem3.20 and proof.
+- Anderson, Guionnet and Zeitouni, An Introduction to Random Matrices, 2010 — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma 5.3.18 and proof, equation 5.3.11.
+- Roland Speicher, Free Probability Theory, lecture notes 2018–2019, presenting established free-product theory — [checked edition](https://arxiv.org/abs/1908.08125), Theorem 3.20 and proof.

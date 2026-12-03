@@ -13,4 +13,4 @@ circle-fixed-point lift and nondegeneracy are both part of the data.
 
 ## Sources
 
-- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica155(2019), 372–412, DOI10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Definition3.5 and equivalence(3.4).
+- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica 155 (2019), 372–412, DOI 10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Definition 3.5 and equivalence(3.4).

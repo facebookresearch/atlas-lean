@@ -5,7 +5,7 @@ equivalently H_∞^PL(M)→Ω∞(A(*)∧Σ∞_+M)→A(M) is a homotopy fiber seq
 
 ## Proof sketch
 
-The stable manifold/simple-map comparison of WJR Chapter1 identifies the h-cobordism
+The stable manifold/simple-map comparison of WJR Chapter 1 identifies the h-cobordism
 space with the simple-map model of the assembly fiber. The spectrum assembly definition
 of Wh^PL supplies the looped fiber identification.
 
@@ -22,4 +22,4 @@ of Wh^PL supplies the looped fiber identification.
 
 ## Sources
 
-- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Theorems0.1/0.2, Theorem1.1.8 and §1.3.
+- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Theorems 0.1/0.2, Theorem 1.1.8 and §1.3.

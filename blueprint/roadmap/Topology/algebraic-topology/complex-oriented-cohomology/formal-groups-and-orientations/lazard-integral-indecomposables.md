@@ -1,10 +1,15 @@
 # The Lazard indecomposables are free of rank one in every weight
 
-Each positive homogeneous component Q_(2i)L of the indecomposable quotient is infinite cyclic. Under rational logarithm coordinates its generator maps to u_(i+1)m_i, up to sign.
+Each positive homogeneous component Q_(2i)L of the indecomposable quotient is infinite
+cyclic. Under rational logarithm coordinates its generator maps to u_(i+1)m_i, up to
+sign.
 
 ## Proof sketch
 
-Use the square-zero ring Z⊕Q_(2i)L and compare its universal law with the additive law. Lazard comparison makes that group cyclic. The rational calculation gives rank one, hence the cyclic group is Z. The binomial gcd identifies the generator in its rational logarithm coordinate.
+Use the square-zero ring Z⊕Q_(2i)L and compare its universal law with the additive law.
+Lazard comparison makes that group cyclic. The rational calculation gives rank one,
+hence the cyclic group is Z. The binomial gcd identifies the generator in its rational
+logarithm coordinate.
 
 ## Depends on
 
@@ -18,4 +23,4 @@ Use the square-zero ring Z⊕Q_(2i)L and compare its universal law with the addi
 
 ## Sources
 
-- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), LemmaA2.1.13 and the final proof ofA2.1.10, p.345.
+- D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Lemma A2.1.13 and the final proof of A2.1.10, p. 345.

@@ -13,6 +13,9 @@ formula is proved separately.
 
 ## Depends on
 
+- [Ring with identity](../../../Algebra/rings-and-fields/ring-with-identity.md)
+- [Abelianization of a group](../../../GroupTheory/commutators-and-engel-conditions/abelianization.md)
+
 ## Sources
 
 - C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), III §1, Definition 1.1 and Whitehead’s Lemma 1.3.3.

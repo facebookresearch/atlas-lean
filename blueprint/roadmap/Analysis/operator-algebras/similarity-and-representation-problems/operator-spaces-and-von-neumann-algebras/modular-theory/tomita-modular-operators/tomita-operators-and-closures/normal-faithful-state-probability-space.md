@@ -8,7 +8,7 @@ specified integration datum.
 ## Construction
 
 The finite matrix example has φ(x)=Tr(ρx) for a positive density matrixρ, with
-faithfulness exactly whenρ has full support.
+faithfulness exactly when ρ has full support.
 
 ## Depends on
 
@@ -16,4 +16,4 @@ faithfulness exactly whenρ has full support.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§4 opening, p.475.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§4 opening, p.475.

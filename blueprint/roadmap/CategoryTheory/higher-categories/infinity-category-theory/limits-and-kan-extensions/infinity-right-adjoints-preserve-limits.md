@@ -8,7 +8,7 @@ For any small diagram p:K → D with limit l, the cone G(l) → Gp is a limiting
 Use the adjunction correspondence M → Δ[1] and its Cartesian/coCartesian transports to
 compare the appropriate infinity-categories of cones. The right-anodyne and
 Cartesian-edge comparison maps preserve their terminal objects; the dual argument proves
-that left adjoints preserve existing colimits.
+that left adjoints preserve colimits that exist in their domain.
 
 ## Depends on
 

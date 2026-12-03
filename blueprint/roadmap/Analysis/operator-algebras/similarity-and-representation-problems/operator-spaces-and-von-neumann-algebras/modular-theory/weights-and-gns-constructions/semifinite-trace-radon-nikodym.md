@@ -19,7 +19,7 @@ uniqueness. This is the density theorem, beyond the faithful unitary-cocycle com
 ## Proof depends on
 
 - [The Connes Radon–Nikodym theorem](../tomita-modular-operators/crossed-products-and-connes-invariants/connes-radon-nikodym-theorem.md)
-- [Arbitrary-Hilbert self-adjoint spectral resolution](../../../../../operator-theory/spectral-theory/unbounded-self-adjoint-spectral-resolution.md)
+- [Arbitrary-Hilbert self-adjoint spectral resolution](../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-self-adjoint-spectral-resolution.md)
 
 ## Sources
 

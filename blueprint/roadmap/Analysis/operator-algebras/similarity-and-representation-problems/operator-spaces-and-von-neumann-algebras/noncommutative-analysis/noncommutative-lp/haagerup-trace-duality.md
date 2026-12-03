@@ -1,11 +1,11 @@
 # Duality for Haagerup Lp
 
-For1≤p<∞,1/p+1/q=1,thepairingtr(xy) identifiesL_q(M) isometrically
-withL_p(M)*,andtr(xy)=tr(yx). Thefull norm dual ofM atp=∞ isexcluded.
+For 1≤p<∞,1/p+1/q=1,thepairingtr(xy) identifiesL_q(M) isometrically
+with L_p(M)*,andtr(xy)=tr(yx). Thefull norm dual of M atp=∞ isexcluded.
 
 ## Proof sketch
 
-Use theHaagerupHölder pairing and thepredual/density representation theorem from the
+Use the HaagerupHölder pairing and thepredual/density representation theorem from the
 source.
 
 ## Depends on
@@ -18,4 +18,4 @@ source.
 
 ## Sources
 
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §1.2 product/Hölder/duality paragraphs, p.6.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §1.2 product/Hölder/duality paragraphs, p.6.

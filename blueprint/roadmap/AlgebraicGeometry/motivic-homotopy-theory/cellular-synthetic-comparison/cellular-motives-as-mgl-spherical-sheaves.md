@@ -22,4 +22,4 @@ faithfulness on those generators, and the sphere generators give essential surje
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Lemmas 7.18–7.19 and Theorem 7.20; Remark 7.23 for monoidal compatibility.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Lemmas 7.18–7.19 and Theorem 7.20; Remark 7.23 for monoidal compatibility.

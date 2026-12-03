@@ -1,7 +1,7 @@
 # The Goerss–Hopkins stage obstruction
 
 Forn≥1, lifting a specified potential(n−1)-stage to a potentialn-stage is obstructed by
-θ_n∈D_{E_*T/E_*E}^{n+2}(A;Ω^nA), well defined up toAut(A,Ω^nA). If it vanishes, the
+θ_n∈D_{E_*T/E_*E}^{n+2}(A;Ω^nA), well defined up to Aut(A,Ω^nA). If it vanishes, the
 stage fiber is the André–Quillen space H^{n+1}(A;Ω^nA); its components give the D^{n+1}
 ambiguity after identifications are fixed.
 
@@ -18,4 +18,4 @@ representing space.
 
 ## Sources
 
-- Goerss–Hopkins, Moduli spaces of commutative ring spectra, in Structured Ring Spectra, LMS Lecture Note Series 315, Cambridge, 2004, 151–200 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/sum.pdf), Theorem5.8, Corollary5.9 and proof.
+- Goerss–Hopkins, Moduli spaces of commutative ring spectra, in Structured Ring Spectra, LMS Lecture Note Series 315, Cambridge, 2004, 151–200 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/sum.pdf), Theorem 5.8, Corollary 5.9 and proof.

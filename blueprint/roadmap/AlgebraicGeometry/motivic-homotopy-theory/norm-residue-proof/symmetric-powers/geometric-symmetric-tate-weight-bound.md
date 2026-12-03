@@ -19,4 +19,4 @@ split Tate slice filtration.
 
 ## Sources
 
-- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem2.76; Lemma2.75 and preceding direct-summand/symmetric-power results.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 2.76; Lemma 2.75 and preceding direct-summand/symmetric-power results.

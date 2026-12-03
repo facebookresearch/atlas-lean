@@ -13,4 +13,4 @@ retaining coherent natural transformations of algebras.
 
 ## Sources
 
-- Clark Barwick, From operator categories to higher operads, Geometry & Topology 22 (2018), DOI 10.2140/gt.2018.22.1893; author arXiv1302.5756v3 — [checked edition](https://arxiv.org/pdf/1302.5756v3), §§7.11–7.17 and §9, inert-preserving morphisms and infinity-algebras.
+- Clark Barwick, From operator categories to higher operads, Geometry & Topology 22 (2018), DOI 10.2140/gt.2018.22.1893; author arXiv 1302.5756v3 — [checked edition](https://arxiv.org/pdf/1302.5756v3), §§7.11–7.17 and §9, inert-preserving morphisms and infinity-algebras.

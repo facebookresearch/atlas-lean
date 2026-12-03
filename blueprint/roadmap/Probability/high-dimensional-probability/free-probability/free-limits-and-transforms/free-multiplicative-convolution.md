@@ -23,4 +23,4 @@ realization.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition5.3.28 and the preceding positivity/traciality discussion, pp.365–366.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition 5.3.28 and the preceding positivity/traciality discussion, pp.365–366.

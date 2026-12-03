@@ -12,4 +12,4 @@ operations.
 
 ## Sources
 
-- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer,1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), Chapter I §2, extended powers; Chapter III §1, structural maps defining homology operations.
+- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), Chapter I §2, extended powers; Chapter III §1, structural maps defining homology operations.

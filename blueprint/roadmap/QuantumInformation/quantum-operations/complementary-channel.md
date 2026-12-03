@@ -1,7 +1,7 @@
 # Complementary channels
 
 For a finite-dimensional complex channelΦ:B(H_A)→B(H_B), choose a Stinespring
-isometryV:H_A→H_B⊗H_E. Its complementary channel isΦ^c(ρ)=Tr_B(VρV*). The pairΦ,Φ^c
+isometryV:H_A→H_B⊗H_E. Its complementary channel is Φ^c(ρ)=Tr_B(VρV*). The pairΦ,Φ^c
 comes from the same chosen dilation; another dilation changes the complement by the
 corresponding environment isometry.
 
@@ -17,4 +17,4 @@ information-disturbance statements.
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Definition8.16; Stinespring representation in Corollary2.27.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Definition 8.16; Stinespring representation in Corollary 2.27.

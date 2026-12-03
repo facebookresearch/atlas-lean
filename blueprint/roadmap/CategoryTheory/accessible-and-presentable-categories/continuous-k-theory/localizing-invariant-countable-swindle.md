@@ -15,4 +15,4 @@ the sum term, making the identity of F(A) zero.
 ## Sources
 
 - C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V §§1.9–1.9.1.
-- A. I. Efimov, K-theory and localizing invariants of large categories, Publications Mathématiques de l’IHÉS, online first (2026), DOI 10.5802/pmihes.32 — [checked edition](https://pmihes.centre-mersenne.org/item/10.5802/pmihes.32.pdf), Proof of Proposition 9.7, applying the swindle to C^omega1.
+- A. I. Efimov, K-theory and localizing invariants of large categories, Publications Mathématiques de l’IHÉS, online first (2026), DOI 10.5802/pmihes.32 — [checked edition](https://pmihes.centre-mersenne.org/item/10.5802/pmihes.32.pdf), Proof of Proposition 9.7, applying the swindle to C^omega 1.

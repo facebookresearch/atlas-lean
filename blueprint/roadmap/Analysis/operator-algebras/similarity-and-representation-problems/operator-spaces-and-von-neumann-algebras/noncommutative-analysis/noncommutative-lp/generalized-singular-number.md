@@ -15,4 +15,4 @@ canonical trace and with decreasing rearrangement in the commutative case.
 
 ## Sources
 
-- Thierry Fack and Hideki Kosaki, Generalized s-numbers of τ-measurable operators, Pacific Journal of Mathematics 123 (1986), 269–300 — [checked edition](https://msp.org/pjm/1986/123-2/pjm-v123-n2-p03-s.pdf), Definition2.1, printedp.273; introductionpp.269–270.
+- Thierry Fack and Hideki Kosaki, Generalized s-numbers of τ-measurable operators, Pacific Journal of Mathematics 123 (1986), 269–300 — [checked edition](https://msp.org/pjm/1986/123-2/pjm-v123-n2-p03-s.pdf), Definition 2.1, printedp.273; introductionpp.269–270.

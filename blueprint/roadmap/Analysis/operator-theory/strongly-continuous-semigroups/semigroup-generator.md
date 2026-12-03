@@ -15,5 +15,5 @@ extension domain is used.
 
 ## Sources
 
-- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics2(1952),343–369, DOI10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), §4, infinitesimal generator after(H), printed p.359.
-- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics11(1961),679–698, DOI10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), Theorem3.1 proof, derivative convention.
+- Ralph S. Phillips, On the generation of semigroups of linear operators, Pacific Journal of Mathematics 2 (1952), 343–369, DOI 10.2140/pjm.1952.2.343 — [checked edition](https://msp.org/pjm/1952/2-3/pjm-v2-n3-p09-s.pdf), §4, infinitesimal generator after(H), printed p.359.
+- Günter Lumer and Ralph S. Phillips, Dissipative operators in a Banach space, Pacific Journal of Mathematics 11 (1961), 679–698, DOI 10.2140/pjm.1961.11.679 — [checked edition](https://msp.org/pjm/1961/11-2/pjm-v11-n2-p19-s.pdf), Theorem 3.1 proof, derivative convention.

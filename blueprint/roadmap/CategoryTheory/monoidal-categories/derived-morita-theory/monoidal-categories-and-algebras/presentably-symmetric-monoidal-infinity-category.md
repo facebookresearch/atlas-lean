@@ -13,5 +13,5 @@ colimit universe are fixed before imposing tensor compatibility.
 
 ## Sources
 
-- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Definition 3.4.
+- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv 028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Definition 3.4.
 - Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), §4.1, colimit-compatible monoidal targets.

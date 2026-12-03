@@ -6,3 +6,5 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Twists of representations by a character](twists-of-representations-by-a-character/README.md)
 - [Dimension of a coinduced representation](finite-dimensional-coind-and-finrank-coi.md)
 - [Semisimplification with the same characteristic polynomials](exists-semisimple-charpoly-eq.md)
+
+- [Young symmetrizers](young-symmetrizers/README.md)

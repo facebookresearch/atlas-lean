@@ -19,4 +19,4 @@ Clifford factors give the unique applicable graded tensor completion.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §14.4 graded tensor products and §20.6 descent construction, pp.139–140,210.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §14.4 graded tensor products and §20.6 descent construction, pp.139–140, 210.

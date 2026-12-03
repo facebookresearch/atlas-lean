@@ -13,8 +13,8 @@ convention is fixed explicitly.
 ## Depends on
 
 - [The ordinary Kasparov category](../universal-properties/kk-category.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §2.1, equations(3)–(4) and the definition before Proposition2.1, author-copy pp.8–9.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), §2.1, equations(3)–(4) and the definition before Proposition 2.1, author-copy pp.8–9.

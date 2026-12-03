@@ -13,4 +13,4 @@ regarding C as an (infinity,n+1)-category imposes an additional level of adjoint
 
 ## Sources
 
-- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Definitions 2.3.16 and 2.3.21, Claim 2.3.19 and Warning 2.3.22.
+- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a 3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Definitions 2.3.16 and 2.3.21, Claim 2.3.19 and Warning 2.3.22.

@@ -24,5 +24,5 @@ for its adjoint.
 
 ## Sources
 
-- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie,” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), §2.16: the structure map w is an isomorphism.
+- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie, ” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), §2.16: the structure map w is an isomorphism.
 - Cisinski–Déglise, Triangulated Categories of Mixed Motives, Springer Monographs in Mathematics (2019) — [checked edition](https://arxiv.org/abs/0912.2110v4), §13.2.1, property (K4) and equation (13.2.1.1).

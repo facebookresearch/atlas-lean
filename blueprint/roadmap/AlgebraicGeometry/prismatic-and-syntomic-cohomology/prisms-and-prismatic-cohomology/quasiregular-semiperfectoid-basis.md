@@ -19,4 +19,4 @@ which commutes with associated graded and filtration-stage evaluation.
 
 ## Sources
 
-- B. Bhatt, M. Morrow and P. Scholze, Topological Hochschild homology and integral p-adic Hodge theory, Publications Mathématiques de l’IHÉS 129 (2019), 199–310; arXiv:1802.03261 — [checked edition](https://arxiv.org/abs/1802.03261), Lemma4.28,Proposition4.31,Remark4.32,Variants4.33–4.35.
+- B. Bhatt, M. Morrow and P. Scholze, Topological Hochschild homology and integral p-adic Hodge theory, Publications Mathématiques de l’IHÉS 129 (2019), 199–310; arXiv:1802.03261 — [checked edition](https://arxiv.org/abs/1802.03261), Lemma 4.28, Proposition 4.31, Remark 4.32, Variants 4.33–4.35.

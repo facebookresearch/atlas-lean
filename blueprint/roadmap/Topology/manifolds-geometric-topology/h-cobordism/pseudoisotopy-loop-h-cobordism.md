@@ -16,4 +16,4 @@ automorphism group. Loop it and pass through the compatible stabilization maps.
 
 ## Sources
 
-- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Remark1.1.11 and equation1.1.13.
+- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Remark 1.1.11 and equation 1.1.13.

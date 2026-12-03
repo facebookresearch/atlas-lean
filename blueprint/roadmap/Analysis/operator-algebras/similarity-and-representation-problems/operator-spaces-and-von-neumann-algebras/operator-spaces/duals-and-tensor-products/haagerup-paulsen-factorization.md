@@ -19,7 +19,7 @@ representation. For u=0 choose zero corner maps.
 ## Depends on
 
 - [Completely bounded linear maps](../matrix-norms-and-complete-boundedness/completely-bounded-map.md)
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on

@@ -7,8 +7,7 @@ objects and morphisms of C.
 ## Proof sketch
 
 A composable spine uniquely determines the corresponding simplex of the nerve. The
-strict Segal condition therefore supplies the required inner-horn fillers; the pinned
-library derives the quasi-category instance from this strict Segal property.
+strict Segal condition therefore supplies the required inner-horn fillers.
 
 ## Sources
 

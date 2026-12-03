@@ -17,4 +17,4 @@ a sum of centered alternating products from the A_i, so its φ-value is zero.
 
 ## Sources
 
-- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle-2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), Introduction p.3 and §4 Step 2, pp.20–21; entrywise deduction from Definition 2.1.
+- Serban Belinschi, Tobias Mai and Roland Speicher, Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem, Journal für die reine und angewandte Mathematik 732 (2017), 21–53, DOI 10.1515/crelle- 2014-0138 — [checked edition](https://arxiv.org/abs/1303.3196), Introduction p.3 and §4 Step 2, pp.20–21; entrywise deduction from Definition 2.1.

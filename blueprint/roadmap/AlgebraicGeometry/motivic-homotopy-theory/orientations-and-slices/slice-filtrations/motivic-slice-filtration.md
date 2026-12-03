@@ -18,4 +18,4 @@ consecutive universal covers. The construction is not a convergence assertion.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §8.3, definition of effective spectra, f_t and s_t.
+- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §8.3, definition of effective spectra, f_t and s_t.

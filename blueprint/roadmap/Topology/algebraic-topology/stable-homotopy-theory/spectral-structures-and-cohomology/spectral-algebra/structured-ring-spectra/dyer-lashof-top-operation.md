@@ -15,4 +15,4 @@ gives the unit formula.
 
 ## Sources
 
-- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer,1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, Theorem 1.1(3)–(5) and the following construction.
+- Bruner–May–McClure–Steinberger, H∞ Ring Spectra and Their Applications, Lecture Notes in Math.1176, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/h_infty.pdf), III §1, Theorem 1.1(3)–(5) and the following construction.

@@ -17,4 +17,4 @@ after inclusion detects the original map.
 
 ## Sources
 
-- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), Theorem6.1.3.2 and its target-summand variant in proof6.3.1;Remark6.2.3.10.
+- J. Riou, Algebraic K-theory, A1-homotopy and Riemann–Roch theorems, Journal of Topology 3 (2010), 229–264; arXiv:0907.2710v2 — [checked edition](https://arxiv.org/abs/0907.2710v2), Theorem 6.1.3.2 and its target-summand variant in proof 6.3.1; Remark 6.2.3.10.

@@ -16,7 +16,7 @@ groups vanish. Shift back to the displayed indices.
 
 ## Expansion
 
-- Extract the source CW approximation with connectivity-preserving cell degrees from the existing sequential-spectrum-comparison scope.
+- Construct the source CW spectrum approximation of a connective spectrum using cells only in the permitted degrees, and prove the compatible degree behavior of the smash products of those cell spectra.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # Haar conjugations and free spectral limits
 
-LetD_{i,N} be uniformly bounded real diagonal matrices with convergent empirical
-lawsμ_i,andU_{i,N} independentHaar unitary matrices independent of them. The
+Let D_{i,N} be uniformly bounded real diagonal matrices with convergent empirical
+lawsμ_i,and U_{i,N} independentHaar unitary matrices independent of them. The
 conjugatesU_{i,N}D_{i,N}U_{i,N}* are asymptotically free in expected and almost-sure
-normalized trace moments. In particular the empirical law ofD_{1,N}+U_ND_{2,N}U_N*
-converges almost surely toμ₁⊞μ₂.
+normalized trace moments. In particular the empirical law of D_{1,N}+U_ND_{2,N}U_N*
+converges almost surely to μ₁⊞μ₂.
 
 ## Proof sketch
 
@@ -19,4 +19,4 @@ spectral/moment convergence, not operator-norm convergence.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Theorem5.4.10 andCorollary5.4.11, pp.392–394.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Theorem 5.4.10 and Corollary 5.4.11, pp.392–394.

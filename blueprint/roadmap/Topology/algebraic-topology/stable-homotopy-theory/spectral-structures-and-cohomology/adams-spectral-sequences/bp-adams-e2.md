@@ -16,4 +16,4 @@ comparison and its cooperation maps.
 
 ## Sources
 
-- Douglas Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, second edition, AMS Chelsea, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem 4.4.1(a), §2.2 and Appendix1 §2.
+- Douglas Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, second edition, AMS Chelsea, 2004 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem 4.4.1(a), §2.2 and Appendix 1 §2.

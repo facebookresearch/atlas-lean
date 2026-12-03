@@ -12,4 +12,4 @@ smoothness assumption makes the diagonal a perfect bimodule.
 
 ## Sources
 
-- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica155(2019), 372–412, DOI10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Example2.10 and §2.3, left dual A!.
+- Christopher Brav and Tobias Dyckerhoff, Relative Calabi–Yau structures, Compositio Mathematica 155 (2019), 372–412, DOI 10.1112/S0010437X19007024 — [checked edition](https://arxiv.org/pdf/1606.00619v1), Example 2.10 and §2.3, left dual A!.

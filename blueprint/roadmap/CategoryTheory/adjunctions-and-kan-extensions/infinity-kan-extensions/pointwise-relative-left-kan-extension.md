@@ -15,4 +15,4 @@ CoCartesian lifts move each local diagram to the single fibre over b(a). Its fib
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition4.3.1.10, Corollary4.3.1.11 and Lemma4.3.2.13, complete transported-fibre/existence proofs.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 4.3.1.10, Corollary 4.3.1.11 and Lemma 4.3.2.13, complete transported-fibre/existence proofs.

@@ -2,7 +2,7 @@
 
 With differential KU data A=ℝ[b,b^{-1}], |b|=−2, a specified differential integral
 degree-three cocycle gives a differential KU twist by the source differential twist map.
-If its curvature isω∈Ω³_cl(M), the real model is the periodic de Rham complex with
+If its curvature is ω∈Ω³_cl(M), the real model is the periodic de Rham complex with
 differentiald+bω∧−. The differential cocycle retains connection/gluing and flat holonomy
 information beyond the curvature form.
 
@@ -14,4 +14,4 @@ information beyond the curvature form.
 
 ## Sources
 
-- Bunke–Nikolaus, Twisted differential cohomology, AGT 19 (2019), 1631–1710 — [checked edition](https://doi.org/10.2140/agt.2019.19.1631), §10, Example11.7 and its periodic de Rham model.
+- Bunke–Nikolaus, Twisted differential cohomology, AGT 19 (2019), 1631–1710 — [checked edition](https://doi.org/10.2140/agt.2019.19.1631), §10, Example 11.7 and its periodic de Rham model.

@@ -21,4 +21,4 @@ internal weight $w=t/2$; the abutment has Chow degree $t-s-2w=-s\le0$.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Lemma 7.28 and Remark 7.29.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Lemma 7.28 and Remark 7.29.

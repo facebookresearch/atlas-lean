@@ -1,6 +1,6 @@
 # Stable high-dimensional manifold scanning
 
-For2n>4, spherical θ and a universal θ-end K with N^θ(K|₀,ℓ_K|₀) nonempty, the
+For 2n>4, spherical θ and a universal θ-end K with N^θ(K|₀,ℓ_K|₀) nonempty, the
 stabilized null-bordism moduli spacehocolim_iN^θ(K|_i,ℓ_K|_i) is integrally homology
 equivalent to Ω∞MT θ′. Here θ′ is the nth Moore–Postnikov stage of the map ℓ_K:K→B.
 
@@ -23,4 +23,4 @@ information.
 
 ## Sources
 
-- Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), Theorem1.8 and its proof.
+- Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), Theorem 1.8 and its proof.

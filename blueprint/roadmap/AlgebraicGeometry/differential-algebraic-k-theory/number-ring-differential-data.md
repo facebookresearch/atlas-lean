@@ -17,4 +17,4 @@ the degree-one determinant correction and conjugation action.
 
 ## Sources
 
-- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Definition3.31,Corollary3.32,map(102),Definition3.41.
+- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Definition 3.31, Corollary 3.32, map(102), Definition 3.41.

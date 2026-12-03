@@ -24,4 +24,4 @@ the whole image.
 
 ## Sources
 
-- Paul Balmer, Separable extensions in tensor-triangular geometry and generalized Quillen stratification, Annales scientifiques de l’École normale supérieure 49 (2016), 907–925; checked author version arXiv:1309.1808v4 — [checked edition](https://arxiv.org/pdf/1309.1808v4), Theorem 3.4(b,d), Lemmas 3.2–3.3 and proof.
+- Paul Balmer, Separable extensions in tensor-triangular geometry and generalized Quillen stratification, Annales scientifiques de l’École normale supérieure 49 (2016), 907–925; checked author version arXiv:1309.1808v4 — [checked edition](https://arxiv.org/pdf/1309.1808v4), Theorem 3.4(b, d), Lemmas 3.2–3.3 and proof.

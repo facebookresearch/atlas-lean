@@ -24,4 +24,4 @@ algebra category of the displayed free/forgetful monad.
 
 ## Sources
 
-- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Corollary4.49(iii), using Corollaries4.46/4.48.
+- Rune Haugseng, The higher Morita category of En-algebras, Geometry & Topology 21 (2017), DOI 10.2140/gt.2017.21.1631 — [checked edition](https://arxiv.org/pdf/1412.8459v3), Corollary 4.49(iii), using Corollaries 4.46/4.48.

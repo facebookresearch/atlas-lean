@@ -22,4 +22,4 @@ the real span of X and e_n, then complexification.
 
 ## Sources
 
-- Vern I. Paulsen and Mark Tomforde, Vector spaces with an order unit, Indiana University Mathematics Journal58(2009),1319–1360, DOI10.1512/iumj.2009.58.3518; arXiv:0712.2613v4 — [checked edition](https://arxiv.org/pdf/0712.2613v4), Theorem2.17, Proposition2.20 and Proposition3.13 with their proofs, author pp.8–9,20.
+- Vern I. Paulsen and Mark Tomforde, Vector spaces with an order unit, Indiana University Mathematics Journal 58 (2009), 1319–1360, DOI 10.1512/iumj.2009.58.3518; arXiv:0712.2613v4 — [checked edition](https://arxiv.org/pdf/0712.2613v4), Theorem 2.17, Proposition 2.20 and Proposition 3.13 with their proofs, author pp.8–9, 20.

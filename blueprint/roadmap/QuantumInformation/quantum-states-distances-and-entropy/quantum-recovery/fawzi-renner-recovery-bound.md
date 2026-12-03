@@ -1,13 +1,13 @@
 # The Fawzi–Renner recovery bound
 
-For any density matrixρ_ABC on finite-dimensional complex systems, there is aCPTP
+For any density matrixρ_ABC on finite-dimensional complex systems, there is a CPTP
 mapR:B(H_B)→B(H_B⊗H_C) with F(ρ_ABC,(id_A⊗R)(ρ_AB))≥2^{-I(A:C|B)_ρ/2}. Fidelity is the
 root convention||√ρ√σ||₁ and entropy is inbits. The recovered state need not itself be
 an exact quantum Markov state.
 
 ## Proof sketch
 
-Use typical spectral projectors onB^n and(BC)^n, the subexponential-postselection
+Use typical spectral projectors on B^n and(BC)^n, the subexponential-postselection
 relative-entropy bound, and the relative-entropy/fidelity inequality. Resolve projectors
 by the sandwich/identity-resolution identities; the permutation-invariant unitary
 reduction removes polynomial factors to produce a one-copy recovery map. This is an
@@ -30,4 +30,4 @@ existential map, not a claim that the unrotatedPetz map works universally.
 
 ## Sources
 
-- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Theorem5.1, equations102–103 and finite-dimensional proof, author-copy pp.15–18.
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Theorem 5.1, equations 102–103 and finite-dimensional proof, author-copy pp.15–18.
