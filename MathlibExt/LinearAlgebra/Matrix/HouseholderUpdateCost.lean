@@ -14,19 +14,25 @@ import Mathlib.Tactic.Ring
 /-!
 # Dense trailing-update cost convention for Householder QR
 
-Demmel, Math 221, Fall 2024, Lecture 7 (4 October 2024), lines 222–242, charges about four
-operations per entry of the trailing rectangle. This arithmetic model does not charge for
-constructing normals, explicitly forming `Q`, or rounding errors. In particular it is not an
-exact count of operations executed by an implementation that skips identity updates.
+For an `m × n` matrix with `n ≤ m`, Demmel's Householder QR loop schedules `min (m - 1) n`
+trailing updates. Charging four operations per trailing entry gives the leading term
+`2mn² - ⅔n³` for their total. When `m = n > 0`, the loop omits the last `1 × 1` term of the
+lecture's cost sum. The charge excludes constructing the normals and explicitly forming `Q`;
+it is neither a count of executed floating-point operations nor a model of rounding errors.
 
-Source: https://people.eecs.berkeley.edu/~demmel/ma221_Fall24/Lectures/Lecture_07.txt
+Source: J. W. Demmel, Math 221, Fall 2024, Lecture 7 (4 October 2024), lines 222–242:
+https://people.eecs.berkeley.edu/~demmel/ma221_Fall24/Lectures/Lecture_07.txt
 -/
 
 @[expose] public section
 
 namespace MathlibExt.LinearAlgebra.Matrix.QR
 
-/-- Four operations per trailing entry, charged once per scheduled step; `Q` is implicit. -/
+/-- The sum of `4 (m - k)(n - k)` over the zero-based steps `0 ≤ k < min (m - 1) n`, with
+natural-number subtraction. Each scheduled step charges four operations per entry of its
+`(m - k) × (n - k)` trailing block, even for an identity step. Constructing the normals and
+explicitly forming `Q` are not charged. For `m = n > 0` the final `4 · 1 · 1` term of Demmel's
+cost sum is not scheduled. -/
 def householderUpdateCost (m n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (min (m - 1) n), 4 * (m - k) * (n - k)
 
@@ -41,9 +47,11 @@ private theorem partial_charge (m n t : ℕ) (hm : t ≤ m) (hn : t ≤ n) :
     push_cast [Nat.cast_sub (by omega : t ≤ m), Nat.cast_sub (by omega : t ≤ n)]
     ring
 
-/-- Three times the dense update charge has cubic part `6mn² - 2n³`. The remaining terms are
-lower order, and the last `1 × 1` update is omitted precisely for a nonempty square matrix.
-Dividing the cubic part by three gives the familiar leading cost `2mn² - ⅔n³`. -/
+/-- For `n ≤ m`, let `C` be the dense trailing-update charge `householderUpdateCost m n`.
+Then `3C = 6mn² - 2n³ + 6mn + 2n - δ`, where `δ = 12` if `m = n > 0` and `δ = 0` otherwise.
+The correction removes three times the charge for the unscheduled `1 × 1` update. The cubic
+part of `C` is `2mn² - ⅔n³`: it is the leading term of this charge, not an exact count of
+floating-point operations executed by an implementation. -/
 theorem three_mul_householderUpdateCost {m n : ℕ} (hmn : n ≤ m) :
     3 * (householderUpdateCost m n : ℤ) =
       6 * (m : ℤ) * n ^ 2 - 2 * (n : ℤ) ^ 3 + 6 * m * n + 2 * n -
