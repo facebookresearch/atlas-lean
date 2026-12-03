@@ -12,12 +12,13 @@ A unit vector specifies a **directed** normal, not just a tangent plane. Let $M$
 
 ## Depends on
 
-- [The normal derivative on tangent vectors to a regular level](level-set-second-fundamental-form.md)
-- [Critical values have measure zero in Euclidean target charts](../../differential-topology/sard-s-theorem/sard-theorem.md)
+- [The shape operator and the derivative of the unit normal](normal-derivative.md)
+- [Principal curvatures, their product and the normal map’s area factor](quadratic-contact.md)
 - [Degree as the multiplier of integration on top forms](../../differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
 
 ## Proof depends on
 
+- [Critical values have measure zero in Euclidean target charts](../../differential-topology/sard-s-theorem/sard-theorem.md)
 - [Computing that degree by signs on one regular fibre](../../differential-topology/mapping-degree-by-integration/signed-fibres-over-regular-values.md)
 
 ## Sources

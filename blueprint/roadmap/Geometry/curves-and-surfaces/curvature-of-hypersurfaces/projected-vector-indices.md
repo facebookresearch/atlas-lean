@@ -2,7 +2,7 @@
 
 Shine light on a closed surface along a fixed unit vector $a$. The height $h_a(p)=\langle p,a\rangle$ stops changing to first order precisely where the tangent plane is perpendicular to the light. Its gradient supplies a tangent field whose zeros remember the **two** normal directions, even though projecting a vector onto the plane makes no choice of side. Let $M\subset\mathbb R^3$ be smooth, compact, connected and without boundary, oriented by its chosen unit normal $N$ relative to the ambient orientation; give $S^2$ its outward orientation.
 
-A squared distance is a different test. For $f_q(x)=\tfrac12\|x-q\|^2$, the differential vanishes at $p$ exactly when $q-p=tN(p)$ for some $t$. At such a point the Hessian on the tangent plane is represented by $I-tS_p$, where $S=-dN$: the identity comes from differentiating $x-q$, and the normal part of the second derivative of the surface contributes $-tS_p$. Thus it is **degeneracy** of this critical point, not criticality, that makes the normal endpoint map $(x,t)\mapsto x+tN(x)$ singular at $(p,t)$. The height argument needs neither focal points nor a genericity assertion for distance centres constrained to a sphere.
+The [normal-offset test for squared distance](parallel-sheets.md) concerns a different function: it is degeneracy at a critical point, not criticality alone, that detects a focal centre. For height, the relevant genericity is regularity of the two opposite normal directions.
 
 ## Expansion
 
@@ -13,10 +13,20 @@ A squared distance is a different test. For $f_q(x)=\tfrac12\|x-q\|^2$, the diff
 
 ## Depends on
 
+- [The shape operator and the derivative of the unit normal](normal-derivative.md)
+- [Principal curvatures, their product and the normal map’s area factor](quadratic-contact.md)
 - [Local signs and opposite regular directions of the normal map](signed-normal-fibres.md)
-- [Pairing the Riemannian gradient with a tangent vector](../../riemannian-geometry/riemannian-gradient-and-hessian/inner-riemannian-gradient.md)
+- [Gradient for the induced Riemannian metric](../../riemannian-geometry/riemannian-gradient-and-hessian/riemannian-gradient.md)
 - [The covariant Hessian](../../riemannian-geometry/riemannian-gradient-and-hessian/hessian.md)
 - [Morse functions and their local coordinates](../../differential-topology/morse-theory/is-morse-function.md)
+
+The local index of an isolated zero is the degree of the normalised field on a small circle in tangent coordinates. The Euler characteristic $\chi(M)$ of a closed surface: the alternating count of cells in a finite cell decomposition.
+
+## Proof depends on
+
+- [Pairing the Riemannian gradient with a tangent vector](../../riemannian-geometry/riemannian-gradient-and-hessian/inner-riemannian-gradient.md)
+
+The Poincaré–Hopf index theorem: for a smooth tangent field with isolated zeros on a closed smooth surface, the sum of their local indices is its Euler characteristic.
 
 ## Sources
 
