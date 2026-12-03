@@ -14,6 +14,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.Log
 
+import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.BigOperators
@@ -25,6 +26,8 @@ import Mathlib.Tactic.Ring
 Count-preserving sum and product operations on Boolean formulas realize the polynomial
 `4a^3 + 3a^4` on their numbers of satisfying assignments. Iteration separates even and odd
 counts modulo the prescribed power of two without evaluating the input formula.
+The constructor charge below is separate from the bit-machine time bound in
+`CSLibExt.Complexity.ParityModulusAmplificationRuntime`.
 
 ## References
 
@@ -60,12 +63,6 @@ private def split (n m : ℕ) : (Fin (n + m) → Bool) ≃ (Fin n → Bool) × (
     refine Fin.addCases (fun j => ?_) (fun j => ?_) i <;> simp
   right_inv p := by
     apply Prod.ext <;> funext j <;> simp
-
-private def singleBit : (Fin 1 → Bool) ≃ Bool where
-  toFun σ := σ 0
-  invFun b := fun _ => b
-  left_inv σ := funext fun i => congrArg σ (Subsingleton.elim 0 i)
-  right_inv _ := rfl
 
 /-- Replace each variable by the variable at its new index, without copying extra gates. -/
 def rename {n m : ℕ} (f : BooleanFormula n) (ι : Fin n → Fin m) : BooleanFormula m :=
@@ -148,26 +145,21 @@ theorem modelCount_multiply (f g : Formula) :
     rw [hl, hr]
     cases f.body.eval u <;> cases g.body.eval v <;> simp
   simp_rw [forma]
-  rw [modelCount, modelCount, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun _ _ => (Finset.mul_sum ..).symm
-
-private theorem sum_separate {α β : Type*} [Fintype α] [Fintype β]
-    (a : α → ℕ) (b : β → ℕ) :
-    (∑ x, ∑ y, a x * b y) = (∑ x, a x) * ∑ y, b y := by
-  rw [Finset.sum_mul]
-  exact Finset.sum_congr rfl fun _ _ => (Finset.mul_sum ..).symm
+  rw [modelCount, modelCount]
+  exact (Fintype.sum_mul_sum _ _).symm
 
 private def tagged (n m : ℕ) :
     (Bool × ((Fin n → Bool) × (Fin m → Bool))) ≃ (Fin (n + m + 1) → Bool) :=
   (Equiv.prodComm _ _).trans <|
-    (Equiv.prodCongr (split n m).symm singleBit.symm).trans (split (n + m) 1).symm
+    (Equiv.prodCongr (split n m).symm (Equiv.funUnique (Fin 1) Bool).symm).trans
+      (split (n + m) 1).symm
 
 private theorem eval_add_tagged (f g : Formula) (b : Bool)
     (u : Fin f.arity → Bool) (v : Fin g.arity → Bool) :
     (add f g).body.eval (tagged f.arity g.arity (b, (u, v))) = true ↔
       if b then u = (fun _ => false) ∧ g.body.eval v = true
       else f.body.eval u = true ∧ v = (fun _ => false) := by
-  cases b <;> simp [tagged, split, singleBit, add, BooleanFormula.eval, eval_rename,
+  cases b <;> simp [tagged, split, add, BooleanFormula.eval, eval_rename,
     eval_zeroTests, Function.comp_def, funext_iff]
 
 /-- The selector sum adds the two model counts without multiplicity from inactive variables. -/
@@ -193,10 +185,12 @@ theorem modelCount_add (f g : Formula) : modelCount (add f g) = modelCount f + m
     _ = modelCount g + modelCount f := by
       rw [Fintype.sum_prod_type, Fintype.sum_bool]
       simp only [Fintype.sum_prod_type, hf, hg]
-      have h1 := sum_separate (fun u : Fin f.arity → Bool => if u = fun _ => false then 1 else 0)
-        (fun v : Fin g.arity → Bool => if g.body.eval v then 1 else 0)
-      have h2 := sum_separate (fun u : Fin f.arity → Bool => if f.body.eval u then 1 else 0)
-        (fun v : Fin g.arity → Bool => if v = fun _ => false then 1 else 0)
+      have h1 := (Fintype.sum_mul_sum
+        (fun u : Fin f.arity → Bool => if u = fun _ => false then (1 : Nat) else 0)
+        (fun v : Fin g.arity → Bool => if g.body.eval v then 1 else 0)).symm
+      have h2 := (Fintype.sum_mul_sum
+        (fun u : Fin f.arity → Bool => if f.body.eval u then (1 : Nat) else 0)
+        (fun v : Fin g.arity → Bool => if v = fun _ => false then 1 else 0)).symm
       exact (congrArg₂ Nat.add h1 h2).trans (by rw [sum_eq_ite, sum_eq_ite, one_mul, mul_one]; rfl)
     _ = _ := Nat.add_comm ..
 
@@ -304,7 +298,8 @@ private theorem nodeCount_le {n : ℕ} (f : BooleanFormula n) :
     nodeCount f ≤ 2 * f.size + 1 := by
   induction f <;> simp only [nodeCount, BooleanFormula.size] <;> omega
 
-/-- Work of the disjoint-variable product: traverse both operands and write the new gate. -/
+/-- The constructor charge for a disjoint-variable product counts both operand traversals
+and one new gate; it is not a count of machine steps. -/
 def multiplyWork (f g : Formula) : ℕ := nodeCount f.body + nodeCount g.body + 1
 
 /-- A construction-work charge for a selector sum. It includes both operand traversals,
@@ -379,8 +374,8 @@ private theorem roundWork_le (f : Formula) : roundWork f ≤ 256 * weight f := b
     multiplyWork threeChoices q + addWork l r ≤ _
   omega
 
-/-- Cumulative work of producing every intermediate formula in `r` rounds. The input is
-provided with an explicit variable universe; the charge uses unit-cost constructor operations. -/
+/-- A unit-cost constructor charge for the intermediate formulas in `r` rounds.
+This count is not a run time in a machine model. -/
 def constructionWork : ℕ → Formula → ℕ
   | 0, _ => 0
   | r + 1, f => constructionWork r f + roundWork (iterate r f)
@@ -433,23 +428,12 @@ theorem weight_amplify_le (f : Formula) (m : ℕ) :
     weight (amplify f m) ≤ (2 * (m + 1)) ^ 6 * weight f :=
   (weight_iterate_le f _).trans (Nat.mul_le_mul_right _ (roundMultiplier_le m))
 
-/-- The total constructor work of amplification is polynomial in the unary parameter `m`
-and the input weight, including every intermediate formula and every copied operand. -/
+/-- The cumulative constructor charge is polynomial in `m` and the input weight.
+The charge tracks intermediate formulas and copied operands, not machine steps. -/
 theorem constructionWork_amplify_le (f : Formula) (m : ℕ) :
     constructionWork (Nat.clog 2 (m + 1)) f ≤ 256 * ((2 * (m + 1)) ^ 6 * weight f) :=
   (constructionWork_le f _).trans
     (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (roundMultiplier_le m)))
-
-private theorem sum_modEq {R : Type*} {q : ℤ} (S : Finset R) (a b : R → ℤ)
-    (h : ∀ r ∈ S, a r ≡ b r [ZMOD q]) :
-    (∑ r ∈ S, a r) ≡ (∑ r ∈ S, b r) [ZMOD q] := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp
-  | insert r S hr ih =>
-    rw [Finset.sum_insert hr, Finset.sum_insert hr]
-    exact (h r (Finset.mem_insert_self ..)).add
-      (ih fun y hy => h y (Finset.mem_insert_of_mem hy))
 
 /-- If there are at most `2^m` random strings, the sum of amplified assignment counts is
 zero modulo `2^(m+1)` exactly when every original formula has an even model count. -/
@@ -466,8 +450,7 @@ theorem sum_amplified_modEq_zero_iff {R : Type*} [Fintype R] (m : ℕ) (f : R �
     rw [show (∑ r ∈ S, (-1 : ℤ)) =
          ∑ r : R, if modelCount (f r) % 2 = 1 then -1 else 0 from Finset.sum_filter ..]
     rfl
-  have h := sum_modEq Finset.univ (fun r => (modelCount (amplify (f r) m) : ℤ))
-    (fun r => parityResidue (modelCount (f r))) fun r _ => modelCount_amplify_modEq (f r) m
+  have h := Int.ModEq.sum (s := Finset.univ) fun r _ => modelCount_amplify_modEq (f r) m
   rw [hs] at h
   have hbound : S.card < (2 : ℕ) ^ (m + 1) := by
     have hc := (Finset.card_le_univ S).trans hm

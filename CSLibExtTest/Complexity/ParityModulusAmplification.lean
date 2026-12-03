@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Complexity.ParityModulusAmplification
+import CSLibExt.Complexity.ParityModulusAmplificationRuntime
 
 /-! # Tests for count-preserving formula operations and modulus amplification -/
 
@@ -50,5 +50,36 @@ example : ¬((∑ b : Bool, (modelCount (amplify (choices b) 1) : ℤ)) ≡ 0 [Z
     sum_amplified_modEq_zero_iff 1 choices (by decide)]
   intro h
   simpa [choices, count_positive] using h true
+
+open _root_.Cslib.Complexity.ParityModulusAmplification.Runtime in
+-- The first field encodes the modulus parameter itself, not a precomputed round count.
+example : (encodeAmplificationInput (negative, 5)).take 6 =
+    [true, true, true, true, true, false] := by decide +kernel
+
+open _root_.Cslib.Complexity.ParityModulusAmplification.Runtime in
+example : encodeAmplificationInput (positive, 3) ≠ encodeAmplificationInput (negative, 3) :=
+  by decide +kernel
+
+open _root_.Cslib.Complexity.ParityModulusAmplification.Runtime in
+example : decodeAmplificationInput (encodeAmplificationInput (negative, 3)) = some (negative, 3) :=
+  decodeAmplificationInput_encodeAmplificationInput _
+
+open _root_.Cslib.Complexity.ParityModulusAmplification.Runtime in
+-- A complete body with one frame is rejected when the header declares zero frames.
+example : decodeFramed (header 1 ++ header 0 ++ encodeBody positive.body) = none :=
+  by decide +kernel
+
+open _root_.Cslib.Complexity.ParityModulusAmplification.Runtime in
+example : decodeAmplificationInput (encodeAmplificationInput (negative, 0) ++ [true]) = none :=
+  by decide +kernel
+
+open _root_.Cslib.Complexity.ParityModulusAmplification.Runtime in
+-- Obtain the canonical time witness and the number-theoretic guarantees for the same function.
+example :
+    (@MetaMathlibExt.ComplexityTheory.IsPolyTime (Formula × Nat) Formula amplificationInputEncoding
+      framedEncoding (fun fm => amplify fm.1 fm.2)) ∧
+      (modelCount (amplify positive 2) : Int) ≡ -1 [ZMOD 8] := by
+  refine ⟨isPolyTime_amplify, ?_⟩
+  simpa [parityResidue, count_positive] using modelCount_amplify_modEq positive 2
 
 end Cslib.Complexity.ParityModulusAmplification
