@@ -20,8 +20,8 @@ set_option linter.privateModule false
 
 noncomputable section
 
--- A finite factor one half followed by an infinite final epoch. Reversing the two
--- sizes changes every answer; the jump coefficient in the decreasing case is negative.
+-- At factor one half, reversing the epoch sizes 1 and 2 leaves c₂ at 3/2 but changes c₃ and c₄.
+-- The decreasing history has a negative size jump.
 private def twoEpochs (a b : ℝ) (ha : 0 < a) (hb : 0 < b) : PiecewiseHistory 2 :=
   ofFactors (fun _ => 1 / 2) (fun j => if j = 0 then a else b)
     (fun _ _ => by constructor <;> norm_num) (fun j _ => by split <;> assumption)
