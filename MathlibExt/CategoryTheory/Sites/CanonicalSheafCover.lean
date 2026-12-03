@@ -1,12 +1,9 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
--- Author: @toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-/-
-Adapted from `SyntheticGeometry/Topos/CanonicalSheafCover.lean` (Apache License 2.0).
-Authors: @toskua
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
 module
@@ -20,19 +17,23 @@ public import Mathlib.CategoryTheory.Sites.RegularEpi
 public import Mathlib.CategoryTheory.Sites.Subcanonical
 public import MathlibExt.CategoryTheory.Sites.SheafRepresentablePresentation
 public import MathlibExt.CategoryTheory.Sites.SmallSheafImageRange
-public import MathlibExt.CategoryTheory.Sites.TrivialCoverEvaluation
+public import MathlibExt.CategoryTheory.Sites.SheafificationUnit
 
 /-!
 # Canonical covers of categories of sheaves
 
-This file gives a representable-local criterion for a family of morphisms of sheaves of types to
-cover for the canonical topology. The family may be indexed in an independent universe, provided
-that its indexing type is small in the sheaf-value universe.
+On a subcanonical site `(C, J)`, this file gives a representable-local criterion for a family
+of morphisms of sheaves valued in `Type (max u v w)` to cover for the canonical topology.
+The indexing type may lie in an independent universe, but is required to be small in the
+sheaf-value universe for the canonical-cover and converse epimorphy results, which also assume
+`HasSheafify J (Type (max u v w))`.
 
-The proof first shows that sections of arbitrary coproducts of sheaves locally come from a
-summand. This supplies the universality hypotheses needed to prove that a locally covering family
-is effective epimorphic. Applying the same argument after every base change proves the canonical
-covering condition directly from the definition of the canonical topology.
+For arrows `p i : U i ⟶ X`, local factorization means that for every represented section
+`x : y(V) ⟶ X` there is a `J`-covering sieve `R` on `V` such that, for every `g : W ⟶ V` in
+`R`, there are `i` and `y : y(W) ⟶ U i` with `y(g) ≫ x = y ≫ p i`. The summand may depend
+on `g`. Here `y(-)` is the universe-raised sheaf Yoneda functor. The forward implication from
+this condition to epimorphy requires only the particular coproduct of `U`, with no index-smallness
+or sheafification hypothesis.
 -/
 
 @[expose] public section
@@ -49,9 +50,12 @@ namespace GrothendieckTopology
 
 variable (J : GrothendieckTopology C) [J.Subcanonical]
 
-/-- Represented local factorizations are preserved by any supplied family of
-pullback squares. Neither a size bound on the family nor sheafification is
-needed for this assertion. -/
+/-- On a subcanonical site for sheaves valued in `Type (max u v w)`, local
+factorizations through `p i : U i ⟶ X` are preserved by supplied squares
+`IsPullback (a i) (q i) (p i) f`. Thus, if every represented section of `X`
+factors through some `p i` after restriction along each arrow of a suitable
+`J`-covering sieve, the same holds for represented sections of `Y` through
+`q i : Q i ⟶ Y`. Neither index-smallness nor sheafification is required. -/
 theorem uliftYoneda_locally_factors_pullback
     {ι : Type t} (U : ι → Sheaf J (Type max u v w))
     (X : Sheaf J (Type max u v w)) (p : (i : ι) → U i ⟶ X)
@@ -84,7 +88,12 @@ theorem uliftYoneda_locally_factors_pullback
     simpa only [t, Category.assoc] using hz.symm
   exact ⟨i, (hQ i).lift z t hzt, ((hQ i).lift_snd z t hzt).symm⟩
 
-/-- Sections of an arbitrary coproduct of sheaves locally come from one summand. -/
+/-- On a subcanonical site, sections of a coproduct of sheaves valued in
+`Type (max u v w)` locally factor through one summand when its indexing type
+satisfies `Small.{max u v w} ι`. Explicitly, for `x : y(V) ⟶ ∐ U`, there is a
+`J`-covering sieve `R` such that each `g : W ⟶ V` in `R` admits `i` and
+`y : y(W) ⟶ U i` with `y(g) ≫ x = y ≫ Sigma.ι U i`. Here `y(-)` is the
+universe-raised sheaf Yoneda functor. No `HasSheafify` instance is required. -/
 lemma sheaf_coproduct_ι_locally_factors
     {ι : Type t} [Small.{max u v w} ι] (U : ι → Sheaf J (Type max u v w))
     (V : C) (x : (GrothendieckTopology.uliftYoneda.{max u w} J).obj V ⟶ ∐ U) :
@@ -108,7 +117,7 @@ lemma sheaf_coproduct_ι_locally_factors
     exact (Sheaf.sheafifyCocone_ι_app_val E ⟨i⟩).symm
   let _ : Presheaf.IsLocallySurjective J q := by
     dsimp only [q]
-    exact IsCoverTrivialAt.isLocallySurjective_toAbstractSheafify_large
+    exact Presheaf.isLocallySurjective_toAbstractSheafify_large
       (J := J) E.pt
   let x' : (GrothendieckTopology.uliftYoneda.{max u w} J).obj V ⟶ c.pt :=
     x ≫ e.inv
@@ -153,8 +162,10 @@ lemma sheaf_coproduct_ι_locally_factors
 
 variable [HasSheafify J (Type max u v w)]
 
-/-- The coproduct comparison obtained by pulling back all coproduct inclusions is an epimorphism
-in a category of sheaves of types. -/
+/-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, for a family indexed by
+`Small.{max u v w} ι` and any `T` with `q : T ⟶ ∐ U`, the map
+`Sigma.desc (fun i ↦ pullback.fst q (Sigma.ι U i))` from the coproduct of the pullbacks of the
+summand inclusions along `q` to `T` is an epimorphism. -/
 lemma sheaf_epi_sigmaDesc_pullback_fst
     {ι : Type t} [Small.{max u v w} ι] (U : ι → Sheaf J (Type max u v w))
     {T : Sheaf J (Type max u v w)} (q : T ⟶ ∐ U) :
@@ -192,8 +203,13 @@ lemma sheaf_epi_sigmaDesc_pullback_fst
   rw [Category.assoc, Sigma.ι_comp_desc, pullback.lift_fst]
 
 omit [HasSheafify J (Type max u v w)] in
-/-- Representable-local factorizations make a sheaf family's coproduct desc
-epic whenever that coproduct exists. No size bound or sheafification is needed. -/
+/-- On a subcanonical site, let `p i : U i ⟶ X` be maps of sheaves valued in
+`Type (max u v w)` whose domains have a coproduct. If, for every
+`x : y(V) ⟶ X`, there is a `J`-covering sieve `R` on `V` such that each
+`g : W ⟶ V` in `R` admits `i` and `y : y(W) ⟶ U i` with `y(g) ≫ x = y ≫ p i`,
+then `Sigma.desc p : ∐ U ⟶ X` is an epimorphism. Here `y(-)` is
+universe-raised sheaf Yoneda. No size bound on the index and no
+sheafification hypothesis is needed. -/
 theorem epi_sigmaDesc_of_uliftYoneda_locally_factors
     {ι : Type t} (U : ι → Sheaf J (Type max u v w)) [HasCoproduct U]
     (X : Sheaf J (Type max u v w))
@@ -231,8 +247,11 @@ theorem epi_sigmaDesc_of_uliftYoneda_locally_factors
   simp only [Category.assoc]
   rw [hi]
 
-/-- An epimorphic coproduct desc map locally represents each generalized section in a family
-member, with respect to the supplied site topology. -/
+/-- With `HasSheafify J (Type (max u v w))` on a subcanonical site, an epic
+`Sigma.desc p` for a family indexed by `Small.{max u v w} ι` implies: for every
+`x : y(V) ⟶ X`, there is a `J`-covering sieve `R` on `V` such that each
+`g : W ⟶ V` in `R` admits `i` and `y : y(W) ⟶ U i` with `y(g) ≫ x = y ≫ p i`.
+Here `y(-)` is universe-raised sheaf Yoneda, and `i` may depend on `g`. -/
 theorem uliftYoneda_locally_factors_of_epi_sigmaDesc
     {ι : Type t} [Small.{max u v w} ι]
     (U : ι → Sheaf J (Type max u v w)) (X : Sheaf J (Type max u v w))
@@ -272,7 +291,7 @@ theorem uliftYoneda_locally_factors_of_epi_sigmaDesc
       _ = (p i).hom := rfl
   let _ : Presheaf.IsLocallySurjective J qE := by
     dsimp only [qE]
-    exact IsCoverTrivialAt.isLocallySurjective_toAbstractSheafify_large (J := J) E.pt
+    exact Presheaf.isLocallySurjective_toAbstractSheafify_large (J := J) E.pt
   let _ : Sheaf.IsLocallySurjective e.hom := by infer_instance
   let _ : Sheaf.IsLocallySurjective (Sigma.desc p) :=
     (Sheaf.isLocallySurjective_iff_epi (Sigma.desc p)).2 inferInstance
@@ -311,8 +330,11 @@ theorem uliftYoneda_locally_factors_of_epi_sigmaDesc
       dsimp only [y]
       rw [Equiv.apply_symm_apply]
 
-/-- A small sheaf family's coproduct desc map is epi exactly when represented sections locally
-factor through actual family members for the supplied topology. -/
+/-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, a family
+`p i : U i ⟶ X` indexed by `Small.{max u v w} ι` has an epic `Sigma.desc p`
+exactly when, for every `x : y(V) ⟶ X`, there is a `J`-covering sieve `R` such
+that each `g : W ⟶ V` in `R` admits `i` and `y : y(W) ⟶ U i` with
+`y(g) ≫ x = y ≫ p i`. Here `y(-)` is universe-raised sheaf Yoneda. -/
 theorem epi_sigmaDesc_iff_uliftYoneda_locally_factors
     {ι : Type t} [Small.{max u v w} ι]
     (U : ι → Sheaf J (Type max u v w)) (X : Sheaf J (Type max u v w))
@@ -332,7 +354,12 @@ theorem epi_sigmaDesc_iff_uliftYoneda_locally_factors
   · intro h
     exact epi_sigmaDesc_of_uliftYoneda_locally_factors J U X p h
 
-/-- Arbitrary locally covering families of maps of sheaves of types are effective epimorphic. -/
+/-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, a family
+`p i : U i ⟶ X` indexed by `Small.{max u v w} ι` is effective epimorphic if,
+for every `x : y(V) ⟶ X`, there is a `J`-covering sieve `R` on `V` such that
+each `g : W ⟶ V` in `R` admits `i` and `y : y(W) ⟶ U i` with
+`y(g) ≫ x = y ≫ p i`. Here `y(-)` denotes universe-raised sheaf Yoneda, and
+both the summand and its factorization may depend on the covering arrow `g`. -/
 theorem effectiveEpiFamily_of_uliftYoneda_locally_factors
     {ι : Type t} [Small.{max u v w} ι]
     (U : ι → Sheaf J (Type max u v w)) (X : Sheaf J (Type max u v w))
@@ -354,8 +381,12 @@ theorem effectiveEpiFamily_of_uliftYoneda_locally_factors
     fun q ↦ sheaf_epi_sigmaDesc_pullback_fst J U q
   exact ⟨⟨effectiveEpiFamilyStructOfEffectiveEpiDesc U p⟩⟩
 
-/-- An arbitrary locally covering family of maps of sheaves is a cover for the canonical
-topology. -/
+/-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, a family
+`p i : U i ⟶ X` indexed by `Small.{max u v w} ι` generates a covering sieve
+for the canonical topology on `Sheaf J (Type (max u v w))` if, for every
+`x : y(V) ⟶ X`, there is a `J`-covering sieve `R` such that each `g : W ⟶ V`
+in `R` admits `i` and `y : y(W) ⟶ U i` with `y(g) ≫ x = y ≫ p i`.
+Here `y(-)` is universe-raised sheaf Yoneda; the summand may depend on `g`. -/
 theorem canonicalCover_of_uliftYoneda_locally_factors
     {ι : Type t} [Small.{max u v w} ι]
     (U : ι → Sheaf J (Type max u v w)) (X : Sheaf J (Type max u v w))
@@ -390,8 +421,9 @@ theorem canonicalCover_of_uliftYoneda_locally_factors
   exact (Presieve.isSheafFor_iff_generate (Presieve.ofArrows Q q)).1
     (hQ'.isSheafFor_of_isRepresentable (CategoryTheory.yoneda.obj T))
 
-/-- The actual category-of-elements presentation legs form a canonical cover
-of every sheaf on a subcanonical site. -/
+/-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, the category-of-elements
+presentation legs `y(j.unop.obj.unop) ⟶ X` of any `X : Sheaf J (Type (max u v w))`, indexed by
+`j : X.obj.Elementsᵒᵖ`, generate a covering sieve of `X` for the canonical topology. -/
 theorem canonicalCover_representableColimitPresentation
     (X : Sheaf J (Type max u v w)) :
     Sieve.ofArrows
@@ -421,8 +453,10 @@ variable {J : GrothendieckTopology C} [J.Subcanonical]
   {I : Type t} {U : I → Sheaf J (Type max u v w)}
   {X : Sheaf J (Type max u v w)} {p : (i : I) → U i ⟶ X}
 
-/-- A small image-range selection from an arbitrarily indexed effective family
-is an actual canonical cover by the selected original domains and arrows. -/
+/-- On a subcanonical site with `HasSheafify J (Type (max u v w))`, let `S` be an image-range
+selection from an effective epimorphic family `p i : U i ⟶ X`. Then the selected original arrows
+`S.arrows k : U (S.select k) ⟶ X` generate a covering sieve of `X` for the canonical topology.
+The original index has no size bound. -/
 theorem canonicalCover (S : SheafImageRangeSelection U p)
     [EffectiveEpiFamily U p] :
     Sieve.ofArrows S.objects S.arrows ∈

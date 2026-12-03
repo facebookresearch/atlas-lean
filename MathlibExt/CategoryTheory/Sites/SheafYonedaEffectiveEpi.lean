@@ -1,12 +1,9 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
--- Author: @toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-/-
-Adapted from `SyntheticGeometry/Topos/SheafYonedaEffectiveEpi.lean` (Apache License 2.0).
-Authors: @toskua
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
 module
@@ -17,9 +14,9 @@ public import Mathlib.CategoryTheory.Sites.Subcanonical
 /-!
 # Covering families under sheaf Yoneda
 
-For a subcanonical topology, the universe-raised sheaf-Yoneda image of every covering family is
-an effective epimorphic family. The proof is the ordinary sheaf gluing axiom expressed through the
-sheaf Yoneda equivalence.
+For a subcanonical topology, if arrows `π i : U i ⟶ X` generate a covering sieve of `X`, their
+images under universe-raised sheaf Yoneda form an effective epimorphic family. The index universe
+is arbitrary.
 -/
 
 @[expose] public section
@@ -36,8 +33,10 @@ variable {C : Type u} [Category.{v} C]
   (J : GrothendieckTopology C) [J.Subcanonical]
   {ι : Type t} (U : ι → C) {X : C} (π : (i : ι) → U i ⟶ X)
 
-/-- Effective-family compatibility of representable morphisms becomes ordinary compatibility of
-their decoded local sheaf elements. -/
+/-- On a subcanonical site, let maps `e i : y(U i) ⟶ W` satisfy
+`g₁ ≫ e i = g₂ ≫ e j` whenever `g₁ ≫ y(π i) = g₂ ≫ y(π j)`. Then the elements
+`uliftYonedaEquiv (e i)` of `W` form a compatible family for the arrows `π i`.
+Here `y(-)` is universe-raised sheaf Yoneda. -/
 theorem uliftYonedaCover_compatible
     (W : Sheaf J (Type (max v w)))
     (e : (i : ι) → J.uliftYoneda.{w}.obj (U i) ⟶ W)
@@ -62,7 +61,11 @@ theorem uliftYonedaCover_compatible
     _ = W.obj.map g₂.op (J.uliftYonedaEquiv (e j)) :=
       (J.uliftYonedaEquiv_naturality (e j) g₂).symm
 
-/-- Glue the local elements decoded from a compatible family of representable morphisms. -/
+/-- On a subcanonical site, if the arrows `U i ⟶ X` generate a `J`-covering
+sieve, a compatible family of maps from the represented sheaves `y(U i)` to
+`W : Sheaf J (Type (max v w))` glues to a section of `W` over `X`. Compatibility
+means `g₁ ≫ e i = g₂ ≫ e j` whenever `g₁ ≫ y(π i) = g₂ ≫ y(π j)`.
+The index universe is arbitrary; no sheafification hypothesis is required. -/
 noncomputable def uliftYonedaCoverGlue
     (hπ : Sieve.ofArrows U π ∈ J X)
     (W : Sheaf J (Type (max v w)))
@@ -79,7 +82,8 @@ noncomputable def uliftYonedaCoverGlue
     (fun i ↦ J.uliftYonedaEquiv (e i))
     (uliftYonedaCover_compatible J U π W e he)).choose
 
-/-- The glued element restricts to every decoded local element. -/
+/-- The section glued from a compatible family on a generating cover of `X`
+restricts along each original covering arrow to its prescribed local element. -/
 theorem uliftYonedaCoverGlue_restrict
     (hπ : Sieve.ofArrows U π ∈ J X)
     (W : Sheaf J (Type (max v w)))
@@ -98,7 +102,8 @@ theorem uliftYonedaCoverGlue_restrict
     (fun i ↦ J.uliftYonedaEquiv (e i))
     (uliftYonedaCover_compatible J U π W e he)).choose_spec.1 i
 
-/-- The glued element is unique with its prescribed local restrictions. -/
+/-- For a compatible represented family whose arrows generate a covering sieve
+of `X`, the glued section is unique with its prescribed local restrictions. -/
 theorem uliftYonedaCoverGlue_unique
     (hπ : Sieve.ofArrows U π ∈ J X)
     (W : Sheaf J (Type (max v w)))
@@ -118,7 +123,9 @@ theorem uliftYonedaCoverGlue_unique
     (fun i ↦ J.uliftYonedaEquiv (e i))
     (uliftYonedaCover_compatible J U π W e he)).choose_spec.2 z hz
 
-/-- The effective-epimorphism structure carried by a covering family under sheaf Yoneda. -/
+/-- If the original arrows generate a `J`-covering sieve on a subcanonical site,
+their sheaf-Yoneda maps carry an effective-family structure, with descent given
+by the actual compatible-family gluing. -/
 noncomputable def uliftYonedaCoverEffectiveEpiFamilyStruct
     (hπ : Sieve.ofArrows U π ∈ J X) :
     EffectiveEpiFamilyStruct
@@ -142,8 +149,9 @@ noncomputable def uliftYonedaCoverEffectiveEpiFamilyStruct
       _ = J.uliftYonedaEquiv (e i) := congrArg _ (hm i)
       _ = J.uliftYonedaEquiv (e i) := rfl
 
-/-- Every covering family becomes an effective epimorphic family under universe-raised sheaf
-Yoneda. -/
+/-- On a subcanonical site, if arrows `π i : U i ⟶ X` generate a `J`-covering
+sieve, their images under universe-raised sheaf Yoneda form an effective
+epimorphic family. The index universe is arbitrary. -/
 theorem effectiveEpiFamily_uliftYoneda_of_mem
     (hπ : Sieve.ofArrows U π ∈ J X) :
     EffectiveEpiFamily

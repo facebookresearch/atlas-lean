@@ -14,7 +14,7 @@ import MathlibExt.CategoryTheory.Sites.PresheafPi
 
 The category, value, and family universes are independent. Empty products glue even for an
 arbitrary presieve; the factor hypotheses are vacuous. The other clients use a nonconstant family
-and its restriction maps, as well as the source's constant-family power case.
+and its restriction maps, as well as the constant-family power case.
 -/
 
 open CategoryTheory

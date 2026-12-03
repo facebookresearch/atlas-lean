@@ -1,13 +1,11 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
--- Author: @toskua
-/-
-Adapted from `SyntheticGeometry/Topos/SheafLocallyCartesianClosed.lean`
-(Apache License 2.0): the reflection argument uses an arbitrary site and target category;
-type-valued specializations retain an independent value universe and chosen pullbacks.
--/
+
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Closed.Ideal
@@ -19,13 +17,14 @@ public import MathlibExt.CategoryTheory.LocallyCartesianClosed.Presheaf
 /-!
 # Local Cartesian closure of sheaf categories
 
-A sheaf slice is reflective in its presheaf slice. Left exact sheafification makes this slice
-reflector left exact, so closure of the required presheaf slice transfers to the sheaf slice.
-This argument uses an arbitrary site and target category.
+A sheaf slice is reflective in its presheaf slice. Under `HasSheafify J A`, sheafification is
+a reflector preserving finite limits; so is the induced slice reflector, and closure of the
+required presheaf slice transfers to the sheaf slice. This argument uses an arbitrary site and
+target category.
 
 For `Type w`-valued sheaves, essential smallness of the indexing category in `w` supplies the
-presheaf slice closure. Sheafification is a separate hypothesis: import
-`Mathlib.CategoryTheory.Sites.LeftExact` to use its concrete providers.
+presheaf slice closure. Sheafification is a separate hypothesis: for example, Mathlib's
+`Mathlib.CategoryTheory.Sites.LeftExact` provides `HasSheafify J (Type (max u v))`.
 -/
 
 @[expose] public section
@@ -42,8 +41,10 @@ section ArbitraryTarget
 
 variable {A : Type uA} [Category.{vA} A] [HasSheafify J A]
 
-/-- Closure of a presheaf slice transfers to the sheaf slice when sheafification is left exact.
-Only this presheaf slice needs to be closed; both Cartesian structures can be chosen arbitrarily. -/
+/-- Assume `HasSheafify J A`, so that sheafification preserves finite limits. For
+`B : Sheaf J A` and supplied Cartesian structures on `Over B` and `Over B.obj`,
+a monoidal closed structure on `Over B.obj` induces one on `Over B`. No
+subcanonicity or smallness of the site is required. -/
 @[instance_reducible]
 noncomputable def overMonoidalClosedOfPresheaf (B : Sheaf J A)
     [CartesianMonoidalCategory (Over B)] [CartesianMonoidalCategory (Over B.obj)]
@@ -58,8 +59,9 @@ end ArbitraryTarget
 
 variable [EssentiallySmall.{w} C] [HasSheafify J (Type w)]
 
-/-- Slices of type-valued sheaves are Cartesian closed for any choice of finite products in the
-slice, provided the indexing category is essentially small in the value universe. -/
+/-- If the site category is essentially small in `w` and
+`HasSheafify J (Type w)` holds, every slice of `Type w`-valued `J`-sheaves is
+Cartesian closed on any supplied Cartesian structure of that slice. -/
 @[instance_reducible]
 noncomputable def overMonoidalClosed (B : Sheaf J (Type w))
     [CartesianMonoidalCategory (Over B)] : MonoidalClosed (Over B) := by
@@ -67,7 +69,10 @@ noncomputable def overMonoidalClosed (B : Sheaf J (Type w))
   letI : MonoidalClosed (Over B.obj) := Presheaf.overMonoidalClosed B.obj
   exact overMonoidalClosedOfPresheaf J B
 
-/-- Every map of such sheaves admits a dependent product for the caller's chosen pullbacks. -/
+/-- On a site essentially small in `w` with `HasSheafify J (Type w)`, every map
+of `Type w`-valued sheaves admits a dependent product for the caller's chosen
+pullback functor. The construction uses the library's Cartesian structure on
+the target slice. -/
 @[instance_reducible]
 noncomputable def exponentiableMorphism {A B : Sheaf J (Type w)} (f : A ⟶ B)
     [ChosenPullbacksAlong f] : ExponentiableMorphism f := by

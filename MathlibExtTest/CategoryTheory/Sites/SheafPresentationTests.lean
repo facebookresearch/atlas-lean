@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.Sites.CanonicalSheafCover
-public import MathlibExt.CategoryTheory.Sites.SheafYonedaEffectiveEpi
-public import Mathlib.CategoryTheory.Topos.Sheaf
+import MathlibExt.CategoryTheory.Sites.CanonicalSheafCover
+import MathlibExt.CategoryTheory.Sites.SheafYonedaEffectiveEpi
+import MathlibExt.CategoryTheory.Sites.TrivialCoverEvaluation
+import Mathlib.CategoryTheory.Topos.Sheaf
 
 /-!
 # Consumers of sheaf presentations and covers
@@ -22,15 +23,13 @@ presentation examples assume neither weak sheafification nor colimits of the
 whole sheaf category.
 -/
 
-public section
-
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v w z t s
 
-namespace CategoryTheory.SheafPresentationTests
+namespace MathlibExtTest.CategoryTheory.Sites.SheafPresentationTests
 
 variable {C : Type u} [Category.{v} C]
 
@@ -45,7 +44,7 @@ example (f g : X.obj ⟶ Y.obj)
       ((Sheaf.representableColimitPresentation.{w} J X).ι.app j).hom ≫ f =
         ((Sheaf.representableColimitPresentation.{w} J X).ι.app j).hom ≫ g) :
     f = g :=
-  (Sheaf.representableColimitPresentationIsColimitUnderlying.{w} J X).hom_ext h
+  (Sheaf.representableCoconeIsColimitUnderlying.{w} J X).hom_ext h
 
 -- Descent of a cocone induced by a map recovers that map, without sheafification.
 example (f : X ⟶ Y) :
@@ -66,6 +65,26 @@ example (f : X ⟶ Y) (g : Y ⟶ Z) (j : X.obj.Elementsᵒᵖ) :
         ((NatTrans.mapElements (f ≫ g).hom).op.obj j) := by
   rw [Category.assoc]
   exact Sheaf.representableColimitPresentation_ι_natural.{w} J (f ≫ g) j
+
+-- The leg is the literal inverse-Yoneda map of the element indexing it.
+example (j : X.obj.Elementsᵒᵖ) :
+    (Sheaf.representableColimitPresentation.{w} J X).ι.app j =
+      J.uliftYonedaEquiv.symm j.unop.val :=
+  Sheaf.representableColimitPresentation_ι_eq.{w} J X j
+
+-- The underlying leg uses the represented-sheaf comparison, not a replacement map.
+example (j : X.obj.Elementsᵒᵖ) :
+    ((Sheaf.representableColimitPresentation.{w} J X).ι.app j).hom =
+      (J.uliftYonedaCompSheafToPresheaf.{w}.app j.unop.obj.unop).hom ≫
+        (Functor.Elements.uliftYonedaCocone X.obj).ι.app j :=
+  Sheaf.representableColimitPresentation_ι_hom.{w} J X j
+
+-- Descent is computed at every section, not just at an identity probe.
+example (c : Cocone (Sheaf.representableColimitPresentation.{w} J X).diag)
+    (j : X.obj.Elementsᵒᵖ) :
+    ((Sheaf.representableColimitPresentation.{w} J X).isColimit.desc c).hom.app
+        j.unop.obj j.unop.val = J.uliftYonedaEquiv (c.ι.app j) :=
+  Sheaf.representableColimitPresentation_desc_section.{w} J X c j
 
 example (V : C) :
     let R := J.uliftYoneda.{w}.obj V
@@ -88,6 +107,14 @@ example (c : Cocone (Sheaf.sheafifiedRepresentableColimitPresentation.{w} J X).d
         (Sheaf.sheafifiedRepresentableColimitPresentation.{w} J X).isColimit.desc c =
       c.ι.app j :=
   (Sheaf.sheafifiedRepresentableColimitPresentation.{w} J X).isColimit.fac c j
+
+-- This is the chosen sheafification map followed by its counit.
+example (j : X.obj.Elementsᵒᵖ) :
+    (Sheaf.sheafifiedRepresentableColimitPresentation.{w} J X).ι.app j =
+      (presheafToSheaf J (Type (max w v))).map
+        ((Functor.Elements.uliftYonedaCocone X.obj).ι.app j) ≫
+      (sheafificationNatIso J (Type (max w v))).inv.app X :=
+  Sheaf.sheafifiedRepresentableColimitPresentation_ι.{w} J X j
 
 end Sheafified
 
@@ -154,6 +181,12 @@ example (V : C) : ¬ (⊤ : GrothendieckTopology C).IsCoverTrivialAt V := by
   have hid : (⊥ : Sieve V) (𝟙 V) := hEmpty ▸ (by trivial)
   exact hid
 
+-- The coverage condition is sufficient without a sheafification premise.
+example (K : Coverage C) (V : C)
+    (hK : ∀ (R : Presieve V), R ∈ K V → Sieve.generate R = ⊤) :
+    K.toGrothendieck.IsCoverTrivialAt V :=
+  K.toGrothendieck_isCoverTrivialAt_of_generate_eq_top V hK
+
 variable (J : GrothendieckTopology C) [HasWeakSheafify J (Type (max u v z))]
   {V : C} (hV : J.IsCoverTrivialAt V)
   {P Q R : Cᵒᵖ ⥤ Type (max u v z)}
@@ -193,6 +226,12 @@ variable {J : GrothendieckTopology C} {I : Type t}
   {X : Sheaf J (Type s)} {U : I → Sheaf J (Type s)} {p : (i : I) → U i ⟶ X}
   (S : SheafImageRangeSelection U p)
 
+-- The selected family has exactly the original range of image subobjects.
+example :
+    Set.range (fun k : S.Index ↦ Subobject.mk (Sheaf.imageι (S.arrows k))) =
+      Set.range (fun i : I ↦ Subobject.mk (Sheaf.imageι (p i))) :=
+  S.image_range
+
 -- The comparison starts at the original domain, not at an image replacement.
 example (i : I) :
     (Sheaf.toImage (p i) ≫ (S.imageIso i).hom) ≫
@@ -206,6 +245,11 @@ example (i : I) :
 
 example (i : I) : (S.imageIso i).hom ≫ (S.imageIso i).inv = 𝟙 _ :=
   (S.imageIso i).hom_inv_id
+
+-- The conclusion is about the coproduct of selected original domains.
+example [EffectiveEpiFamily U p] [HasCoproduct S.objects] :
+    Epi (Sigma.desc S.arrows) :=
+  S.epi_sigmaDesc_of_effectiveEpiFamily
 
 -- Selecting original arrows cannot introduce indices when the input is empty.
 example [IsEmpty I] : IsEmpty S.Index :=
@@ -262,6 +306,42 @@ example [Small.{max u v w} I] [HasSheafify J (Type max u v w)] :
 
 end ChosenPullbacks
 
+section CanonicalCriteria
+
+variable (J : GrothendieckTopology C) [J.Subcanonical]
+  [HasSheafify J (Type max u v w)]
+  {I : Type t} [Small.{max u v w} I]
+  (U : I → Sheaf J (Type max u v w)) (X : Sheaf J (Type max u v w))
+  (p : (i : I) → U i ⟶ X)
+
+-- The iff uses exactly the value-universe bound and the covering-sieve condition.
+example :
+    Epi (Sigma.desc p) ↔
+      (∀ (V : C) (x : J.uliftYoneda.{max u w}.obj V ⟶ X),
+        ∃ R : Sieve V, R ∈ J V ∧
+          ∀ ⦃W : C⦄ (g : W ⟶ V), R g →
+            ∃ (i : I) (y : J.uliftYoneda.{max u w}.obj W ⟶ U i),
+              J.uliftYoneda.map g ≫ x = y ≫ p i) :=
+  J.epi_sigmaDesc_iff_uliftYoneda_locally_factors U X p
+
+example [Epi (Sigma.desc p)] (V : C) (x : J.uliftYoneda.{max u w}.obj V ⟶ X) :
+    ∃ R : Sieve V, R ∈ J V ∧
+      ∀ ⦃W : C⦄ (g : W ⟶ V), R g →
+        ∃ (i : I) (y : J.uliftYoneda.{max u w}.obj W ⟶ U i),
+          J.uliftYoneda.map g ≫ x = y ≫ p i :=
+  J.uliftYoneda_locally_factors_of_epi_sigmaDesc U X p V x
+
+-- The canonical cover consists of the actual category-of-elements legs.
+example :
+    Sieve.ofArrows
+      (fun j : X.obj.Elementsᵒᵖ ↦
+        (Sheaf.representableColimitPresentation.{max u w} J X).diag.obj j)
+      (fun j ↦ (Sheaf.representableColimitPresentation.{max u w} J X).ι.app j) ∈
+      Sheaf.canonicalTopology (Sheaf J (Type max u v w)) X :=
+  J.canonicalCover_representableColimitPresentation X
+
+end CanonicalCriteria
+
 section CoverSelection
 
 variable (J : GrothendieckTopology C) [J.Subcanonical]
@@ -285,4 +365,4 @@ example :
 
 end CoverSelection
 
-end CategoryTheory.SheafPresentationTests
+end MathlibExtTest.CategoryTheory.Sites.SheafPresentationTests
