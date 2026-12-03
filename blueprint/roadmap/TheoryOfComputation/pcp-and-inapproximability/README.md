@@ -15,8 +15,8 @@ The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, M
 - [Strict vertex cover density gaps from binary 3SAT](vertex-cover-strict-density-gap.md)
 - [A vertex cover approximation below factor two yields a 3SAT decider](vertex-cover-factor-below-two-decides-sat.md)
 
-- [Entangled games and repetition](entangled-games/README.md)
-- [Hardness of closest-vector and decoding gaps](closest-vector-and-decoding-gaps/README.md)
+- [Entangled games](entangled-games/README.md)
+- [Closest-vector and decoding gaps](closest-vector-and-decoding-gaps/README.md)
 - [Approximation Algorithms and Hardness for Classical Problems](approximation-hardness-of-classical-problems/README.md)
 - [Components of Dinur's Proof of the PCP Theorem](dinur-proof-components/README.md)
 - [PCP Verifiers, Local Tests and Promise Classes](pcp-verifiers-and-local-tests/README.md)
