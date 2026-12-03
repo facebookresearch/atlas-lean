@@ -15,16 +15,19 @@ public import MathlibExt.Probability.Distributions.PoissonKernel
 /-!
 # Block occupation lengths for coalescing Brownian paths
 
-Labels are zero-based: label `i` starts at `(i + 1) / n`. On the line the coordinate is
-real; on the circle it is measured in turns, modulo one. Thus a centered driver has
-variance `t` in the *lift*, not in radians. For continuous trajectories on the line or
-circle, first contact with any of the finitely many lower labels is attained if it occurs;
-the path follows that lower trajectory thereafter. This applies almost surely to the
-Brownian drivers. Length means elapsed time, not variation or arc length of a path.
+Labels are zero-based. A path with label `i` is translated by `(i + 1) / n`, so zero-start
+inputs begin on this grid. The Brownian drivers start at zero and are continuous almost surely.
+The line coordinate is real; the circle coordinate is measured in turns modulo one, with
+variance `t` in the real lift, not in radians. For continuous paths, the contact set with
+finitely many lower labels is closed. If nonempty it has a first time, at which the new path
+can join an older one without breaking continuity. On continuous paths from the ordered grid,
+coalescing paths cannot cross: blocks are consecutive (cyclically on the circle). This is why
+summing consecutive-run durations gives the full size-class length almost surely. The
+definition sums runs, not arbitrary subsets, on exceptional inputs too. Length is elapsed time.
 
 Source: Y. Shuai, “The site frequency spectrum for coalescing Brownian motion”,
-*Stochastic Processes and their Applications* 180 (2025), 104521, §§1.2–1.3;
-[arXiv:2308.07533v1](https://arxiv.org/abs/2308.07533v1).
+*Stochastic Processes and their Applications* 180 (2025), 104521. The path and run definitions
+follow §§1.2–1.3 of [arXiv:2308.07533v1](https://arxiv.org/abs/2308.07533v1).
 -/
 
 @[expose] public section
@@ -73,9 +76,7 @@ noncomputable def Drivers.ofProduct {Ω : Type*} [MeasurableSpace Ω] {P : Measu
 
 /-- Insert label `i` among the already coalesced lower labels. If their contact times
 have a minimum, follow its least matching lower label from that time onward. If there is
-no contact, or the infimum is not attained, keep the input path. For continuous paths on
-the line or circle, the contact set is a finite union of closed sets, so every nonempty
-contact set has an attained infimum. -/
+no contact, or the infimum is not attained, keep the input path. -/
 noncomputable def attachPath {n : ℕ} {E : Type*} (x : Fin n → ℝ≥0 → E) (i : Fin n) :
     Fin n → ℝ≥0 → E := by
   classical
@@ -114,9 +115,9 @@ theorem attachPath_of_no_contact {n : ℕ} {E : Type*} (x : Fin n → ℝ≥0 �
 noncomputable def coalesce {n : ℕ} {E : Type*} (x : Fin n → ℝ≥0 → E) : Fin n → ℝ≥0 → E :=
   (List.finRange n).foldl attachPath x
 
-/-- Start each driving path at its grid point by adding `(i+1)/n` to its displacement.
-Project to the state space *before* coalescing: equality of circle positions is equality
-of lifts modulo an integer, not equality of the lifts. -/
+/-- Translate input path `i` by `(i+1)/n`, then project before testing for collisions.
+The grid gives the initial positions when all displacements start at zero, as they do almost
+surely for Brownian drivers. On the circle, lifts meet when they differ by an integer. -/
 noncomputable def gridPaths {n : ℕ} (g : Geometry) (b : Fin n → ℝ≥0 → ℝ) :
     Fin n → ℝ≥0 → g.Space :=
   coalesce fun i t => g.project (((i.val : ℝ) + 1) / n + b i t)
@@ -148,7 +149,9 @@ noncomputable def Drivers.branchLength {Ω : Type*} [MeasurableSpace Ω] {P : Me
     (D : Drivers n P) (g : Geometry) (i m : ℕ) (ω : Ω) : ℝ≥0∞ :=
   if 0 < m ∧ m < n then occupation (D.paths g ω) (run g n i m) else 0
 
-/-- Sum of the lengths of all proper blocks of size `m`, each with its run's starting label. -/
+/-- Sum over the starting labels of consecutive runs of size `m` (cyclic runs on the
+circle). On the continuous coalescing paths from the ordered grid this counts all proper
+size-`m` blocks. A nonconsecutive block on an exceptional input does not enter the sum. -/
 noncomputable def Drivers.totalLength {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
     (D : Drivers n P) (g : Geometry) (m : ℕ) (ω : Ω) : ℝ≥0∞ :=
   ∑ i ∈ Finset.range n, D.branchLength g i m ω
@@ -162,8 +165,15 @@ theorem Drivers.branchLength_overhang {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     {n i m : ℕ} (D : Drivers n P) (h : n < i + m) (ω : Ω) : D.branchLength .line i m ω = 0 := by
   simp [Drivers.branchLength, run, not_le_of_gt h, occupation_empty]
 
-/-- The linear interior starts are `1,...,n-m-1` in zero-based labels. Summing their
-equal extended expectations gives their exact aggregate mean, including an empty interior. -/
+/-- The upper-tail event for `n` times a nonnegative, possibly infinite, length at a finite
+real threshold `ε > 0`. Equality is included; an infinite length is in the event for `n > 0`.
+The comparison takes place in the extended nonnegative reals, without converting the length. -/
+def scaledLengthTail {Ω : Type*} (n : ℕ) (ε : ℝ) (L : Ω → ℝ≥0∞) : Set Ω :=
+  {ω | ENNReal.ofReal ε ≤ (n : ℝ≥0∞) * L ω}
+
+/-- For a.e. measurable linear interior run lengths, each of extended mean `1/n²`, the
+extended mean of their sum is `(n−m−1)/n²`. The zero-based starts satisfy `1 ≤ i < n−m`;
+the numerator uses truncated natural subtraction, so an empty interior contributes zero. -/
 theorem Drivers.interior_mean_of_branch_means {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {n m : ℕ} (D : Drivers n P)
     (hMeas : ∀ i ∈ Finset.Ico 1 (n - m), AEMeasurable (D.branchLength .line i m) P)
@@ -216,9 +226,10 @@ theorem Drivers.mark_mixture_mass {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     Measure.bind_apply (measurableSet_singleton k) h]
   simp only [poissonMeasure_singleton, NNReal.coe_mul, ENNReal.coe_toNNReal_eq_toReal]
 
-/-- The fixed-rate marking consequence of the weak law. It is the *conditional mean*
-that is scaled by `n`, not a realized integer count. The input and conclusion use only
-probabilities of deviations, allowing the row probability spaces to vary. -/
+/-- Fix a rate `θ ≥ 0`. If `n Lₙ,ₘ.toReal → 1` in probability, then `n` times the mean
+under `Poisson(θ Lₙ,ₘ.toNNReal)` converges **to `θ`** in probability. For finite lengths this
+is the conditional mean under independent Poisson marking. It is not the realized count or
+its unconditional mean. Both conversions assign zero to an infinite length. -/
 theorem scaled_mark_mean_of_weakLaw {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : (n : ℕ) → Measure (Ω n)) (D : ∀ n, Drivers n (P n)) (g : Geometry) (m : ℕ)
     (θ : ℝ≥0) (h : ∀ ε : ℝ, 0 < ε → Filter.Tendsto (fun n =>
