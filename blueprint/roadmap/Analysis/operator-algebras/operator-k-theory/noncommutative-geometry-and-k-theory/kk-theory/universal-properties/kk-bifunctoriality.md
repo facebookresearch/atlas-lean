@@ -21,5 +21,5 @@ connection conditions; the construction needs no associativity theorem.
 
 ## Sources
 
-- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), §2.4 and Theorem2.9(1)–(3), pp.260–263.
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Propositions18.7.1–18.7.2, p.179.
+- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), §2.4 and Theorem 2.9(1)–(3), pp.260–263.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Propositions 18.7.1–18.7.2, p.179.

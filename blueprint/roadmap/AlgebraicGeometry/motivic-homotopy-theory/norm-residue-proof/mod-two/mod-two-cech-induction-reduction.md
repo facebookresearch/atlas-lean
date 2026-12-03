@@ -23,4 +23,4 @@ lower-degree comparison make this operation injective.
 
 ## Sources
 
-- Voevodsky, “Motivic cohomology with Z/2-coefficients,” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Proposition 7.1, Lemma 7.2 and its proof.
+- Voevodsky, “Motivic cohomology with Z/2-coefficients, ” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Proposition 7.1, Lemma 7.2 and its proof.

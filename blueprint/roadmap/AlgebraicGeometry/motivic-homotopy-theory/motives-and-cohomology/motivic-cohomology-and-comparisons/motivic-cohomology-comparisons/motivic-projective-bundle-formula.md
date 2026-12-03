@@ -15,4 +15,4 @@ Nisnevich local triviality and motivic descent give the global bundle formula.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Theorem15.12,ProjectiveBundleTheorem and proof.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Theorem 15.12, ProjectiveBundleTheorem and proof.

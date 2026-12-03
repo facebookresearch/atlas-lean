@@ -14,4 +14,4 @@ transformations and all higher transformations.
 ## Sources
 
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §3.4.4, module morphisms; §§3.6.1–3.6.4, relative inner Hom with Cartesian Cat infinity.
-- Rune Haugseng, Bimodules and natural transformations for enriched infinity-categories, Homology, Homotopy and Applications18(1) (2016), pp.71–98, DOI10.4310/hha.2016.v18.n1.a5 — [checked edition](https://intlpress.com/site/pub/files/_fulltext/journals/hha/2016/0018/0001/HHA-2016-0018-0001-a005.pdf), Definitions7.1–7.2 and Proposition7.3, full parametrized natural transformations.
+- Rune Haugseng, Bimodules and natural transformations for enriched infinity-categories, Homology, Homotopy and Applications 18(1) (2016), pp.71–98, DOI 10.4310/hha.2016.v18.n1.a 5 — [checked edition](https://intlpress.com/site/pub/files/_fulltext/journals/hha/2016/0018/0001/HHA-2016-0018-0001-a005.pdf), Definitions 7.1–7.2 and Proposition 7.3, full parametrized natural transformations.

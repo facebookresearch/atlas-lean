@@ -17,7 +17,7 @@ Replace the coherent realization of C^op by the simplicial category obtained by 
 - [The simplicially enriched Yoneda lemma](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/simplicial-enriched-yoneda.md)
 - [Coherent nerves with Kan mapping objects are quasi-categories](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-is-quasi-category.md)
 - [Enriched diagrams present the coherent functor infinity-category](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
-- [The native arrow-core fibre computes the derived mapping space](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/mapping-spaces-and-cores/native-arrow-core-mapping-space-comparison.md)
+- [The arrow-core fiber computes the derived mapping space](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/mapping-spaces-and-cores/native-arrow-core-mapping-space-comparison.md)
 - [Singular realization gives a locally Kan enriched replacement](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/singular-realization-enriched-fibrant-replacement.md)
 
 ## Sources

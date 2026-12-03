@@ -18,4 +18,4 @@ construction.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§3, the weight/left-Hilbert-algebra correspondence followingTheorem7, pp.474–475.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§3, the weight/left-Hilbert-algebra correspondence followingTheorem 7, pp.474–475.

@@ -13,5 +13,5 @@ E-local variant must use its own ambient tensor.
 
 ## Sources
 
-- John Rognes, Galois extensions of structured ring spectra. Stably dualizable groups, Mem. AMS 192 (2008), no. 898 — [checked edition](https://doi.org/10.1090/memo/0898), Definition4.1.3, E=S and finite discreteG case.
-- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Definition6.12.
+- John Rognes, Galois extensions of structured ring spectra. Stably dualizable groups, Mem. AMS 192 (2008), no. 898 — [checked edition](https://doi.org/10.1090/memo/0898), Definition 4.1.3, E=S and finite discreteG case.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Adv. Math. 291 (2016), 403–541 — [checked edition](https://doi.org/10.1016/j.aim.2015.12.017), Definition 6.12.

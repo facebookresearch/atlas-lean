@@ -1,6 +1,6 @@
 # The high-dimensional s-cobordism classification
 
-For a connected compact CAT d-manifold M withd≥5, Whitehead torsion gives a bijection
+For a connected compact CAT d-manifold M with d≥5, Whitehead torsion gives a bijection
 from CAT h-cobordisms on M up to isomorphism fixing M to Wh(π₁M). In particular zero
 torsion characterizes the product cobordism.
 
@@ -16,4 +16,4 @@ component-level parametrized classification.
 
 ## Sources
 
-- Charles Weibel, The K-book, GSM145, AMS2013, ChapterIII — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.III.pdf), §1, Example 1.9, high-dimensional s-cobordism theorem.
+- Charles Weibel, The K-book, GSM 145, AMS 2013, ChapterIII — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.III.pdf), §1, Example 1.9, high-dimensional s-cobordism theorem.

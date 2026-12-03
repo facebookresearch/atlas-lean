@@ -18,4 +18,4 @@ adjunction then restricts to symmetric monoidal functors.
 
 ## Sources
 
-- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Proposition 3.7, complete proof.
+- David Ayala and John Francis, Factorization homology of topological manifolds, Journal of Topology 8(4) (2015), 1045–1084, DOI 10.1112/jtopol/jtv 028 — [checked edition](https://arxiv.org/pdf/1206.5522v6), Proposition 3.7, complete proof.

@@ -19,4 +19,4 @@ fixes the remaining overall factor.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 Proposition3 and proof, pp.230–231; normalization remarkpp.231–232.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 Proposition 3 and proof, pp.230–231; normalization remarkpp.231–232.

@@ -3,7 +3,7 @@
 For a geometrized exact sequence of number-ring local systems on M,the normalized BG
 cycles satisfy $cycl_{BG}(V_0,g_0)-cycl_{BG}(V_1,g_1)+cycl_{BG}(V_2,g_2)=a_A(T_Z(V,g))$
 in the normalized number-ring group $\widehat{KR}^0(M)$. This is the source target of BT
-Theorem5.25;its image under psi is the correspondingly corrected arithmetic-cycle
+Theorem 5.25;its image under psi is the correspondingly corrected arithmetic-cycle
 equality.
 
 ## Proof sketch
@@ -25,4 +25,4 @@ source-normalized torsion form.
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §5.7.3,sequence(166),formula(168),Theorem5.25 and its proof.
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §5.7.3, sequence(166), formula (168), Theorem 5.25 and its proof.

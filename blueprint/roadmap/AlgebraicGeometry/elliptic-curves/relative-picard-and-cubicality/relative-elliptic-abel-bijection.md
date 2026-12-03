@@ -23,6 +23,6 @@ transports its group structure to the represented curve.
 
 ## Sources
 
-- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu6 (2007),209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, rigidified Picard interpretation.
-- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0B9S), Lemma36.32.3 degree-one cohomology criterion; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Theorem2.55, relative Abel theorem used in its proof.
+- B. Conrad, Arithmetic moduli of generalized elliptic curves, Journal of the Institute of Mathematics of Jussieu 6 (2007), 209–278 — [checked edition](https://math.stanford.edu/~conrad/papers/kmpaper.pdf), §2.2, rigidified Picard interpretation.
+- The Stacks Project Authors, commit a 04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0B9S), Lemma 36.32.3 degree-one cohomology criterion; compared with the pinned TeX at a 04446e57ec1fbc252a871afcec7752fb2807b14.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Theorem 2.55, relative Abel theorem used in its proof.

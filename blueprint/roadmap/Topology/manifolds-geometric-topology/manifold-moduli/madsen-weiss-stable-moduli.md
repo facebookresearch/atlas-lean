@@ -1,6 +1,6 @@
 # The stable oriented-surface theorem
 
-ForΓ_∞ from the one-boundary stabilization, Z×BΓ_∞^+≃Ω∞MTSO(2). After choosing
+For Γ_∞ from the one-boundary stabilization, Z×BΓ_∞^+≃Ω∞MTSO(2). After choosing
 translation to the zero component, BΓ_∞^+≃Ω∞_0MTSO(2). The plus construction and
 component choice are part of this formulation.
 
@@ -23,4 +23,4 @@ gives the equivalence with CP_∞^{-1}=MTSO(2).
 
 ## Sources
 
-- Madsen–Weiss, The stable moduli space of Riemann surfaces: Mumford’s conjecture, Ann. Math. 165 (2007), 843–941 — [checked edition](https://doi.org/10.4007/annals.2007.165.843), Theorem1.1.1; Theorems1.3.1–1.3.4 and proof organization.
+- Madsen–Weiss, The stable moduli space of Riemann surfaces: Mumford’s conjecture, Ann. Math. 165 (2007), 843–941 — [checked edition](https://doi.org/10.4007/annals.2007.165.843), Theorem 1.1.1; Theorems 1.3.1–1.3.4 and proof organization.

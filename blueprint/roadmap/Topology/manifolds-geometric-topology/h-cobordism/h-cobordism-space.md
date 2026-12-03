@@ -11,4 +11,4 @@ convention.
 
 ## Sources
 
-- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Definition1.1.1 and Remark1.1.2.
+- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), Definition 1.1.1 and Remark 1.1.2.

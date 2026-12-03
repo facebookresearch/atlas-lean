@@ -29,5 +29,5 @@ shifts. Match the P¹ shift with the duality shift and cohomological bidegree.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), §3, representing hermitian groups and equation (16).
-- Calmès et al., “Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity,” Acta Mathematica 235 (2025) — [checked edition](https://doi.org/10.4310/acta.2025.n235.n2.a1), Appendix B.2, Example B.2.1, Proposition B.2.2 and Corollary B.2.4, with Z[1/2] standing hypothesis.
+- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), §3, representing hermitian groups and equation (16).
+- Calmès et al., “Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, ” Acta Mathematica 235 (2025) — [checked edition](https://doi.org/10.4310/acta.2025.n235.n2.a1), Appendix B.2, Example B.2.1, Proposition B.2.2 and Corollary B.2.4, with Z[1/2] standing hypothesis.

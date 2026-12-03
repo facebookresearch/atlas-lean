@@ -8,8 +8,8 @@ KUʲ=π_{−j}Γ(X;τ) and operator degree modulo two.
 ## Proof sketch
 
 Use Hebestreit–Sagave’s equivalence of the parametrized KU twist models, then apply
-Proposition7.2 to the associated compact-operator bundle. Keep the finite-cell
-hypothesis; Remark7.3 explains why arbitrary compact spaces cannot replace it.
+Proposition 7.2 to the associated compact-operator bundle. Keep the finite-cell
+hypothesis; Remark 7.3 explains why arbitrary compact spaces cannot replace it.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ hypothesis; Remark7.3 explains why arbitrary compact spaces cannot replace it.
 
 ## Sources
 
-- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Theorem1.5; Proposition7.2; Remark7.3; proof in §7.8.
+- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Theorem 1.5; Proposition 7.2; Remark 7.3; proof in §7.8.

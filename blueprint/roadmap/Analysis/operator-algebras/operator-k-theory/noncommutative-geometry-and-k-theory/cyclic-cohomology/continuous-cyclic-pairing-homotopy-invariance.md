@@ -18,4 +18,4 @@ model under the source’s pre-C* setting.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 Corollary4, p.232; III §1 Remark30(c), pp.211–212.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), III §3 Corollary 4, p.232; III §1 Remark 30(c), pp.211–212.

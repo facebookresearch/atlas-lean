@@ -25,5 +25,5 @@ itself does not expand it into a Bockstein formula.
 
 ## Sources
 
-- Michael Atiyah and Graeme Segal, Twisted K-theory and cohomology, in Inspired by S. S. Chern, Nankai Tracts in Mathematics 11, World Scientific, 2006, 5–43 — [checked edition](https://arxiv.org/abs/math/0510674), §4, Proposition4.6 and its independent unit-flux proof, author-copy pp.7–8.
-- Michael Atiyah and Graeme Segal, Twisted K-theory, Ukr. Mat. Visn.1(3) (2004), 287–330 (English translation: Ukrainian Mathematical Bulletin1 (2004), 435–462) — [checked edition](https://arxiv.org/abs/math/0407054), Proposition4.1.
+- Michael Atiyah and Graeme Segal, Twisted K-theory and cohomology, in Inspired by S. S. Chern, Nankai Tracts in Mathematics 11, World Scientific, 2006, 5–43 — [checked edition](https://arxiv.org/abs/math/0510674), §4, Proposition 4.6 and its independent unit-flux proof, author-copy pp.7–8.
+- Michael Atiyah and Graeme Segal, Twisted K-theory, Ukr. Mat. Visn.1(3) (2004), 287–330 (English translation: Ukrainian Mathematical Bulletin 1 (2004), 435–462) — [checked edition](https://arxiv.org/abs/math/0407054), Proposition 4.1.

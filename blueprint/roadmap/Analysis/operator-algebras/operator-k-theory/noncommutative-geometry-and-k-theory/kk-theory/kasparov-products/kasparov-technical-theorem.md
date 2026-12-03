@@ -13,10 +13,10 @@ sigma-unitality and separability conditions remain explicit.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Grading of a multiplier algebra](../../../../../not-yet-classified/multiplier/multiplier.md)
 - [Grading of a nonunital C*-algebra](../../../../../not-yet-classified/grading/cstar-grading.md)
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 14.6.2 and its proof reduction to Theorem12.4.2, p.120.
+- Bruce Blackadar, K-Theory for Operator Algebras, 2nd edition, Cambridge University Press, 1998 (MSRI Publications 5), author corrected copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 14.6.2 and its proof reduction to Theorem 12.4.2, p.120.

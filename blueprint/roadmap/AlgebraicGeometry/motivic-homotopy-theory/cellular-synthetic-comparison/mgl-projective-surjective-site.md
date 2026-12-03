@@ -17,4 +17,4 @@ of covers; duals and tensor products stay inside the site.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Proposition 7.11 and its proof.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Proposition 7.11 and its proof.

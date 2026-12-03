@@ -24,4 +24,4 @@ functoriality and uniqueness. The ordinary KK category has already been construc
 
 ## Sources
 
-- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), Theorem4.5 and immediately preceding hypotheses, p.269.
+- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987), 253–276 — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), Theorem 4.5 and immediately preceding hypotheses, p.269.

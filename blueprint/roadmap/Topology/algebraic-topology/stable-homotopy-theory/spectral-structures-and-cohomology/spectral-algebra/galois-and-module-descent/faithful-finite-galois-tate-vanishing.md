@@ -22,4 +22,4 @@ faithfulness gives the conclusion.
 
 ## Sources
 
-- J. Rognes, Galois extensions of structured ring spectra, Memoirs of the AMS 192, no. 898 (2008), 1–97 — [checked edition](https://arxiv.org/abs/math/0502183v2), Proposition6.3.3; the argument uses global dualizability and faithfulness.
+- J. Rognes, Galois extensions of structured ring spectra, Memoirs of the AMS 192, no. 898 (2008), 1–97 — [checked edition](https://arxiv.org/abs/math/0502183v2), Proposition 6.3.3; the argument uses global dualizability and faithfulness.

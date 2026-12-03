@@ -18,4 +18,4 @@ assertion.
 
 ## Sources
 
-- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), The proof of2.1(a), p.361, states the Johnson–Wilson Lemma3.5 and basis-lifting input; §4.2 of the second edition, pp.114–115.
+- D. C. Ravenel, Localization with respect to certain periodic homology theories, American Journal of Mathematics 106 (1984), 351–414 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mypapers/loc.pdf), The proof of 2.1(a), p. 361, states the Johnson–Wilson Lemma 3.5 and basis-lifting input; §4.2 of the second edition, pp. 114–115.

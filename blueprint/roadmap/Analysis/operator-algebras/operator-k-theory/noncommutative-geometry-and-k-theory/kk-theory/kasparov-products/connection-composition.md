@@ -1,9 +1,9 @@
 # Composition of product connections
 
-LetE₁,E₂,E₃ be graded Hilbert modules with the two coefficient representations.
-SupposeF₃ graded-commutes with the second coefficient algebra modulo compacts. IfG₂₃ is
-anF₃-connection onE₂⊗̂E₃ andG is aG₂₃-connection onE₁⊗̂(E₂⊗̂E₃), thenG is
-anF₃-connection on(E₁⊗̂E₂)⊗̂E₃ under the canonical interior-tensor associativity
+Let E₁,E₂,E₃ be graded Hilbert modules with the two coefficient representations.
+Suppose F₃ graded-commutes with the second coefficient algebra modulo compacts. If G₂₃ is
+an F₃-connection on E₂⊗̂E₃ and G is a G₂₃-connection on E₁⊗̂(E₂⊗̂E₃), thenG is
+an F₃-connection on(E₁⊗̂E₂)⊗̂E₃ under the canonical interior-tensor associativity
 unitary.
 
 ## Proof sketch
@@ -23,4 +23,4 @@ relations. Density extends from pure first-factor vectors to the completed first
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition18.3.4(f), p.171.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 18.3.4(f), p.171.

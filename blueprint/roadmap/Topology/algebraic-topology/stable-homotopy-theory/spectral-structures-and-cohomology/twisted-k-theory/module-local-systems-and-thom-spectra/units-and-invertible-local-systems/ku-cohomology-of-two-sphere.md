@@ -19,5 +19,5 @@ vanishing odd group. This supports the independent twisted Mayer–Vietoris calc
 
 ## Sources
 
-- Michael Atiyah and Graeme Segal, Twisted K-theory and cohomology, Inspired by S. S. Chern, Nankai Tracts11, World Scientific, 2006, 5–43 — [checked edition](https://arxiv.org/abs/math/0510674), §4, basis1,[L] and relation[L^{-1}]=2−[L], author-copy p.8.
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Examples1.4.2(c), §9 Bott periodicity.
+- Michael Atiyah and Graeme Segal, Twisted K-theory and cohomology, Inspired by S. S. Chern, Nankai Tracts 11, World Scientific, 2006, 5–43 — [checked edition](https://arxiv.org/abs/math/0510674), §4, basis 1, [L] and relation[L^{-1}]=2−[L], author-copy p.8.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Examples 1.4.2(c), §9 Bott periodicity.

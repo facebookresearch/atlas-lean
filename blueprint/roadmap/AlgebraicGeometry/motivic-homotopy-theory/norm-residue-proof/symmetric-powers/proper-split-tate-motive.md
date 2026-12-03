@@ -7,7 +7,7 @@ SPT_{≥n} denotes those with weights q≥n.
 ## Construction
 
 Use the source coproduct class of positive suspensions of its L_q objects. This is the
-exact Definition2.60; no extra finiteness-per-weight hypothesis is inserted into that
+exact Definition 2.60; no extra finiteness-per-weight hypothesis is inserted into that
 definition.
 
 ## Depends on
@@ -17,4 +17,4 @@ definition.
 
 ## Sources
 
-- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Definition2.60 and following DM translation, printed pp.51–52.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Definition 2.60 and following DM translation, printed pp.51–52.

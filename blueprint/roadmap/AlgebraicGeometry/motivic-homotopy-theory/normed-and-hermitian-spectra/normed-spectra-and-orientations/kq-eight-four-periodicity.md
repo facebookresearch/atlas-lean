@@ -15,4 +15,4 @@ The compatible four-cycle isomorphism gives the stable periodicity equivalence.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), §3, equation (16) and the four-cycle construction.
+- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), §3, equation (16) and the four-cycle construction.

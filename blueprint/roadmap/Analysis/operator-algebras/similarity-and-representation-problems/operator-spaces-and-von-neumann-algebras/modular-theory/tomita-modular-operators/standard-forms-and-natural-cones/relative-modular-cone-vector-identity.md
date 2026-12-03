@@ -13,7 +13,7 @@ the identity.
 
 - [Relative modular operators](../tomita-operators-and-closures/relative-modular-operator.md)
 - [Natural-cone representatives of positive functionals](natural-cone-positive-functional.md)
-- [The nonnegative self-adjoint square root](../../../../../../operator-theory/spectral-theory/nonnegative-self-adjoint-square-root.md)
+- [The nonnegative self-adjoint square root](../../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/nonnegative-self-adjoint-square-root.md)
 
 ## Proof depends on
 

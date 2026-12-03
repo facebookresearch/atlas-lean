@@ -1,14 +1,23 @@
 # C1 domains
 
-An open Omega⊂R^n, n≥1, is of class C1 when each boundary point has a C1 coordinate
-diffeomorphism from a cube taking the upper half-cube to Omega in that neighborhood and
-its middle face to the boundary.
+An open set $\Omega\subseteq\mathbb R^n$, $n\ge 1$, is of class $C^1$ if
+every $x\in\partial\Omega$ has an open neighbourhood $U$ and a homeomorphism
+$\psi:Q\to U$, where
+$$Q=\{(y\prime,t)\in\mathbb R^{n-1}\times\mathbb R:\|y\prime\|<1,\ |t|<1\},$$
+such that $\psi$ and $\psi^{-1}$ are continuously differentiable on their open domains and
+$$\psi(Q\cap\{t>0\})=U\cap\Omega,\qquad
+\psi(Q\cap\{t=0\})=U\cap\partial\Omega.$$
 
 ## Construction
 
-Definition by local flattening charts.
+These local charts flatten the boundary and identify the domain with the upper half-cylinder.
 
 ## Depends on
+
+- [Normed vector spaces](../../banach-spaces/normed-spaces/normed-space.md)
+- [Topological spaces](../../../Topology/topological-spaces/topological-space.md)
+- [Homeomorphisms](../../../Topology/topological-spaces/homeomorphism.md)
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Sources
 

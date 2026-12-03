@@ -4,7 +4,10 @@ For a quasi-compact quasi-separated scheme $S$, give $\mathrm{Sm}^{\mathrm{fp}}_
 
 ## Construction
 
-Use the generalized source topology, with coherent/finitely-presented refinement. On the finite-presentation site its sheaves are precisely the Nisnevich-excisive presheaves. The classical field-lifting pretopology agrees in the noetherian finite-dimension setting; it is not used to define the topology on arbitrary qcqs bases. The existing residue-field-lifting predicate records the classical covering-family convention under that noetherian finite-dimension hypothesis.
+The finite-presentation Nisnevich-square topology is coherent. Its sheaves are
+precisely the Nisnevich-excisive presheaves. On a noetherian base of finite Krull
+dimension, the étale residue-field-lifting covering families generate the same
+topology.
 
 ## Depends on
 
@@ -18,5 +21,5 @@ Use the generalized source topology, with coherent/finitely-presented refinement
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), AppendixC opening discussion; quasi-topology definitions and PropositionC.5.
-- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [source edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1 Definition1.2 and Proposition1.4, classical noetherian setting.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula, ” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Appendix C opening discussion; quasi-topology definitions and Proposition C.5.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [source edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1 Definition 1.2 and Proposition 1.4, classical noetherian setting.

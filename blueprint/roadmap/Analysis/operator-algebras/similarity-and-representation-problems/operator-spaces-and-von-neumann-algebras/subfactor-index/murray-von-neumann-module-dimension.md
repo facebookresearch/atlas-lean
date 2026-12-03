@@ -1,8 +1,8 @@
 # Dimension of a normal module over a finite factor
 
-LetN be a complex typeII₁ factor with separable predual and normalized faithful traceτ,
-and letH carry a normal separable leftN-module representation. RealizeH as the range of
-a projectionp in the commutant of the amplified standard representation onℓ²⊗L²(N,τ).
+Let N be a complex typeII₁ factor with separable predual and normalized faithful traceτ,
+and let H carry a normal separable leftN-module representation. RealizeH as the range of
+a projectionp in the commutant of the amplified standard representation on ℓ²⊗L²(N,τ).
 Define dim_NH=(Tr⊗τ^op)(p)∈[0,∞], withdim_NL²(N)=1.
 
 ## Construction
@@ -20,4 +20,4 @@ realization.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§1, module multiplicity andTheorem11; ChapterV§10, dimension-function properties beforeDefinition2, pp.463ff,518.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§1, module multiplicity and Theorem 11; Chapter V§10, dimension-function properties beforeDefinition 2, pp.463ff, 518.

@@ -17,4 +17,4 @@ construction identifies these endomorphisms with HH_E1^*(A) and its E2 structure
 
 ## Sources
 
-- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica149(2013), 430–480, DOI10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Remark3.2, Theorem1.1 and Remark4.50, n=1.
+- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica 149 (2013), 430–480, DOI 10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Remark 3.2, Theorem 1.1 and Remark 4.50, n=1.

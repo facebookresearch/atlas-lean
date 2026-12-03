@@ -30,5 +30,5 @@ an appeal to an unexpanded representation theorem.
 ## Sources
 
 - Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Quotients, exactness, and nuclearity in the operator system category, Advances in Mathematics 235 (2013), 321–360, DOI 10.1016/j.aim.2012.05.025; arXiv:1008.2811 1008.2811v2 fixed author version — [checked edition](https://arxiv.org/pdf/1008.2811v2), Theorem 2.4, author pp. 3–4.
-- Vern I. Paulsen and Mark Tomforde, Vector spaces with an order unit, Indiana University Mathematics Journal58(2009),1319–1360, DOI10.1512/iumj.2009.58.3518; arXiv:0712.2613v4 — [checked edition](https://arxiv.org/pdf/0712.2613v4), Corollary2.15, Theorem2.17 and Proposition3.13.
+- Vern I. Paulsen and Mark Tomforde, Vector spaces with an order unit, Indiana University Mathematics Journal 58 (2009), 1319–1360, DOI 10.1512/iumj.2009.58.3518; arXiv:0712.2613v4 — [checked edition](https://arxiv.org/pdf/0712.2613v4), Corollary 2.15, Theorem 2.17 and Proposition 3.13.
 - Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), II.6.9.11 finite-target matrix-functional correspondence.

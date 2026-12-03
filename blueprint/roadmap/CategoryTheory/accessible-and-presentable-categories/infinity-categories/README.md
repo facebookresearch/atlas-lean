@@ -5,7 +5,4 @@ The chapters and statements below develop infinity categories.
 ## Chapters and statements
 
 - [Accessibility and ind categories](accessibility-and-ind-categories/README.md)
-
-## Further constructions and comparisons
-
 - [Localizations and adjoints](localizations-and-adjoints/README.md)

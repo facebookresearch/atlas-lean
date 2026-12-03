@@ -8,7 +8,7 @@ u(a,s)=V*pi(a)beta(s)V. No normalization u(1,1)=I is assumed.
 ## Proof sketch
 
 Dilate u1(a)=u(a,1) minimally by Stinespring, so K is the closed span of pi(a)Vx.
-For0≤s≤c1 define b_s on that dense span by sum_(i,j)⟨x_i,u(a_i* a_j,s)y_j⟩; jointCP
+For 0≤s≤c1 define b_s on that dense span by sum_(i,j)⟨x_i,u(a_i* a_j,s)y_j⟩; jointCP
 gives0≤b_s≤c b_1, which proves representation-independence and boundedness on the
 Stinespring quotient. Riesz gives a positive operator beta(s). Linearity extends beta to
 S and beta(1)=I. The identity b_s(pi(a)z,w)=b_s(z,pi(a*)w) gives commutation. Applying
@@ -31,4 +31,4 @@ statement.
 ## Sources
 
 - Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), II.6.9.7, Stinespring construction and minimal dense span.
-- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Tensor products of operator systems, Journal of Functional Analysis 261 (2011), 267–299, DOI 10.1016/j.jfa.2011.03.014; arXiv:0910.2210 0910.2210v3 fixed author version — [checked edition](https://arxiv.org/pdf/0910.2210v3), Theorem5.8 jointCP universal property and Theorem6.7 C*-factor comparison.
+- Ali S. Kavruk, Vern I. Paulsen, Ivan G. Todorov and Mark Tomforde, Tensor products of operator systems, Journal of Functional Analysis 261 (2011), 267–299, DOI 10.1016/j.jfa.2011.03.014; arXiv:0910.2210 0910.2210v3 fixed author version — [checked edition](https://arxiv.org/pdf/0910.2210v3), Theorem 5.8 jointCP universal property and Theorem 6.7 C*-factor comparison.

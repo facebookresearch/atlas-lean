@@ -24,5 +24,5 @@ using finite fppf covers.
 
 ## Sources
 
-- Vladimir Drinfeld and Dennis Gaitsgory, On Some Finiteness Questions for Algebraic Stacks, Geometric and Functional Analysis23 (2013), DOI10.1007/s00039-012-0204-5; arXiv1108.5351v3 — [checked edition](https://arxiv.org/pdf/1108.5351v3), Proposition2.3.4 and §2.5 complete proof.
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Proof of Theorem5.1, p.19, general-base linear quotient stratification.
+- Vladimir Drinfeld and Dennis Gaitsgory, On Some Finiteness Questions for Algebraic Stacks, Geometric and Functional Analysis 23 (2013), DOI 10.1007/s00039-012-0204-5; arXiv 1108.5351v3 — [checked edition](https://arxiv.org/pdf/1108.5351v3), Proposition 2.3.4 and §2.5 complete proof.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv 1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Proof of Theorem 5.1, p.19, general-base linear quotient stratification.

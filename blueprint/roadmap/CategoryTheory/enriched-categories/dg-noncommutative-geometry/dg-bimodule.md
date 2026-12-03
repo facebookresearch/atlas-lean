@@ -17,5 +17,5 @@ coefficient order is retained in all later tensor and duality maps.
 
 ## Sources
 
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), §2.1 and§2.2.
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §3.8, A–B bimodules and their derived tensor functors.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), §2.1 and §2.2.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §3.8, A–B bimodules and their derived tensor functors.

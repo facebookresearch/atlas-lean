@@ -9,4 +9,4 @@ curves with Gamma-level-N structure and isomorphisms preserving it.
 
 ## Sources
 
-- M. A. Hill and T. Lawson, Topological modular forms with level structure, Inventiones Mathematicae 203 (2016), 359–416 — [checked edition](https://doi.org/10.1007/s00222-015-0589-5), Proposition3.18, its smooth open substacks.
+- M. A. Hill and T. Lawson, Topological modular forms with level structure, Inventiones Mathematicae 203 (2016), 359–416 — [checked edition](https://doi.org/10.1007/s00222-015-0589-5), Proposition 3.18, its smooth open substacks.

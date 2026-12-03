@@ -3,7 +3,7 @@
 For nonzero positive semidefiniteX and positive semidefiniteY,
 defineD_N(X||Y)=Tr[X(log₂X−log₂Y)]/TrX when suppX⊆suppY, and+∞ otherwise. This is
 Fawzi–Renner’s normalized-positive-operator convention, which is invariant under common
-positive scaling ofX,Y. For states it agrees with the statedUmegaki convention.
+positive scaling of X,Y. For states it agrees with the statedUmegaki convention.
 
 ## Construction
 
@@ -16,4 +16,4 @@ scaling contributes equal scalar logarithms which cancel.
 
 ## Sources
 
-- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), §2, equation16, author-copy p.5.
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), §2, equation 16, author-copy p.5.

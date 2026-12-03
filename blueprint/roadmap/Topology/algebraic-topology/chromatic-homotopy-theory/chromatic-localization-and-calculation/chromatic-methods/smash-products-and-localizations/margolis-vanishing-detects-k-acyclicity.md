@@ -16,4 +16,4 @@ which produces K(i)_*F.
 
 ## Sources
 
-- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Proposition4.9, Corollaries4.8/4.10 and Lemma4.7, pp.27–28.
+- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), Proposition 4.9, Corollaries 4.8/4.10 and Lemma 4.7, pp. 27–28.

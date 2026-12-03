@@ -1,8 +1,8 @@
 # Equivariant Kasparov cycles
 
-For separable graded complexG-C*-algebrasA,B and second-countable locally compactG, an
+For separable graded complex G-C*-algebrasA,B and second-countable locally compactG, an
 equivariant cycle(E,φ,F) is a graded Kasparov cycle whose module action is continuous, φ
-is equivariant, F isG-continuous, and(U_gFU_g^{-1}−F)φ(a) is compact for everyg∈G and
+is equivariant, F is G-continuous, and(U_gFU_g^{-1}−F)φ(a) is compact for everyg∈G and
 a∈A.
 
 ## Construction
@@ -17,4 +17,4 @@ orbit is not automatically norm continuous.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition20.2.1, p.206.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 20.2.1, p.206.

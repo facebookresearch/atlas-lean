@@ -7,7 +7,7 @@ are partial traces of the same state.
 ## Construction
 
 The expression is a quantum entropy combination; it is not defined as an average over
-quantum values ofB.
+quantum values of B.
 
 ## Depends on
 
@@ -16,5 +16,5 @@ quantum values ofB.
 
 ## Sources
 
-- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Introduction equation definingI(A:C|B), p.1.
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem5.36 and surrounding conditional-entropy discussion.
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Introduction equation definingI(A:C|B), p.1.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem 5.36 and surrounding conditional-entropy discussion.

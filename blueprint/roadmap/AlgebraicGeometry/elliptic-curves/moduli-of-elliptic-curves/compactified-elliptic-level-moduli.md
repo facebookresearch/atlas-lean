@@ -13,4 +13,4 @@ separate from the irreducible-fiber unlevelled presentation.
 
 ## Sources
 
-- M. A. Hill and T. Lawson, Topological modular forms with level structure, Inventiones Mathematicae 203 (2016), 359–416 — [checked edition](https://doi.org/10.1007/s00222-015-0589-5), Propositions3.18–3.19 and their normalization/log-étale proof, pp. 22–23.
+- M. A. Hill and T. Lawson, Topological modular forms with level structure, Inventiones Mathematicae 203 (2016), 359–416 — [checked edition](https://doi.org/10.1007/s00222-015-0589-5), Propositions 3.18–3.19 and their normalization/log-étale proof, pp. 22–23.

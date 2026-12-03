@@ -22,4 +22,4 @@ exponent.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Theorem 8.5 and equation (8.6).
+- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Theorem 8.5 and equation (8.6).

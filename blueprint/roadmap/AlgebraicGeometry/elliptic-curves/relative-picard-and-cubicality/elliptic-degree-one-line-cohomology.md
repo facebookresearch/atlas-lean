@@ -18,5 +18,5 @@ vanishing of h_1; constant dimensions alone would not suffice over a nonreduced 
 
 ## Sources
 
-- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0AYQ), Definition33.44.1 and Lemma33.44.17, degree-one genus-one specialization; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
-- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0B9S), Lemma36.32.3, finite locally free degree-zero rank-one locus; §36.30 base change; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
+- The Stacks Project Authors, commit a 04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0AYQ), Definition 33.44.1 and Lemma 33.44.17, degree-one genus-one specialization; compared with the pinned TeX at a 04446e57ec1fbc252a871afcec7752fb2807b14.
+- The Stacks Project Authors, commit a 04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0B9S), Lemma 36.32.3, finite locally free degree-zero rank-one locus; §36.30 base change; compared with the pinned TeX at a 04446e57ec1fbc252a871afcec7752fb2807b14.

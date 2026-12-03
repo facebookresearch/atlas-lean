@@ -23,4 +23,4 @@ S and is fixed by the identity normalization.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Introductionpp597–598 and Theorem2.55; the proof here spells out its relative Picard normalization.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Introductionpp 597–598 and Theorem 2.55; the proof here spells out its relative Picard normalization.

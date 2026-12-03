@@ -17,7 +17,7 @@ Split Sigma X into its two reduced cones and pull back its based path fibration.
 - [The based path-space fibration](../../higher-homotopy-groups/classical-homotopy-constructions/fibrations-and-homotopy-sequences/based-path-fibration.md)
 - [The singular homology Mayer–Vietoris sequence](../../../homology-cohomology/mayer-vietoris.md)
 - [The Kunneth theorem over a field](../../../homology-cohomology/cohomology-and-products/field-kunneth.md)
-- [Recognizing a tensor algebra from multiplication](../../../../../Algebra/associative-algebras/tensor-algebras/positive-tensor-algebra-characterization.md)
+- [Recognizing a tensor algebra from multiplication](../../../../../Algebra/associative-algebras/hopf-and-monoid-algebras/tensor-algebras/positive-tensor-algebra-characterization.md)
 
 ## Sources
 

@@ -24,4 +24,4 @@ the transfer.
 
 ## Sources
 
-- D. Clausen and A. Mathew, A short proof of telescopic Tate vanishing, Proceedings of the AMS145 (2017),5413–5417 — [checked edition](https://arxiv.org/abs/1608.02063v2), Proposition2.3 and its commutative norm/evaluation triangle, pp2–3.
+- D. Clausen and A. Mathew, A short proof of telescopic Tate vanishing, Proceedings of the AMS 145 (2017), 5413–5417 — [checked edition](https://arxiv.org/abs/1608.02063v2), Proposition 2.3 and its commutative norm/evaluation triangle, pp. 2–3.

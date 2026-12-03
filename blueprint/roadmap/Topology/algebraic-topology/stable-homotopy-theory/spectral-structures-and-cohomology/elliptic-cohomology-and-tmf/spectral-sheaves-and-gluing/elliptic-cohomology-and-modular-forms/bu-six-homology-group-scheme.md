@@ -1,6 +1,6 @@
 # The even homology group scheme of BU<6>
 
-For a homotopy-commutative E with π_oddE=0 and a unit inπ_2E, (BU<6>)_E is
+For a homotopy-commutative E with π_oddE=0 and a unit in π_2E, (BU<6>)_E is
 Spec(E_0BU<6>) with its commutative group law induced by Whitney sum. This affine
 homology group is distinct from the formal cohomology scheme Spf(E^0BU<6>).
 
@@ -10,4 +10,4 @@ homology group is distinct from the formal cohomology scheme Spf(E^0BU<6>).
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), §§2.1–2.3, the X_E and X^E conventions; Theorem2.31.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), §§2.1–2.3, the X_E and X^E conventions; Theorem 2.31.

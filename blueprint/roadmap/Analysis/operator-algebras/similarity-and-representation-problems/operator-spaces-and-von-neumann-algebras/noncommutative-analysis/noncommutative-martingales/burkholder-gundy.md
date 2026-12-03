@@ -1,6 +1,6 @@
 # Noncommutative Burkholder–Gundy inequalities
 
-For1<p<∞ and finite tracialL_p martingalesx, there arepositive constantsc_p,C_p
+For 1<p<∞ and finite tracialL_p martingalesx, there arepositive constantsc_p,C_p
 depending only onp with $c_p||x||_{H_p}≤||x_N||_p≤C_p||x||_{H_p}$. The
 sum/intersectionHardy convention changes atp=2; no endpointp=1 norm equivalence is
 asserted.
@@ -23,4 +23,4 @@ decomposition and row/column norms are retained.
 
 ## Sources
 
-- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), Theorem2.1 and proof, §§2.1–2.7.
+- Gilles Pisier and Quanhua Xu, Non-commutative martingale inequalities, Communications in Mathematical Physics 189 (1997), 667–698 — [checked edition](https://arxiv.org/abs/math/9704209), Theorem 2.1 and proof, §§2.1–2.7.

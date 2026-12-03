@@ -29,4 +29,4 @@ normalization.
 
 ## Sources
 
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §1.2, equations1.10–1.13 and the explicitHaagerupLp definition, pp.4–6.
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), §1.2, equations 1.10–1.13 and the explicitHaagerupLp definition, pp.4–6.

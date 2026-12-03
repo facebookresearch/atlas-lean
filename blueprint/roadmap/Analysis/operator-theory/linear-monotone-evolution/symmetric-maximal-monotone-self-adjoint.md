@@ -21,4 +21,4 @@ w, and therefore u=Jf∈D(A). Symmetry already gives the reverse inclusion of do
 
 ## Sources
 
-- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Proposition7.6 and its full resolvent-domain proof, printed p.193.
+- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Proposition 7.6 and its full resolvent-domain proof, printed p.193.

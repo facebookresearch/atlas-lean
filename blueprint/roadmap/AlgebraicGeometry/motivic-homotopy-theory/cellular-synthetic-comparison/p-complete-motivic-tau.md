@@ -22,4 +22,4 @@ comparison with synthetic tau comes later.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4, root-of-unity class, permanent cycle and Cτ discussion before Lemma 7.27.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4, root-of-unity class, permanent cycle and Cτ discussion before Lemma 7.27.

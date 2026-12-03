@@ -20,5 +20,5 @@ exactness and preservation of coproducts, as in May’s formal Wirthmüller argu
 
 ## Sources
 
-- J. P. May, The Wirthmüller isomorphism revisited, Theory and Applications of Categories 11 (2003), 132–142 — [checked edition](https://www.math.uchicago.edu/~may/PAPERS/WirthFinalMarch.pdf), Theorem 1.1 and §§1,4 proof.
+- J. P. May, The Wirthmüller isomorphism revisited, Theory and Applications of Categories 11 (2003), 132–142 — [checked edition](https://www.math.uchicago.edu/~may/PAPERS/WirthFinalMarch.pdf), Theorem 1.1 and §§1, 4 proof.
 - L. G. Lewis Jr., J. P. May and M. Steinberger, with J. E. McClure, Equivariant Stable Homotopy Theory, Lecture Notes in Mathematics 1213, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/equi.pdf), Chapter II §6.

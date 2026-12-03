@@ -24,4 +24,4 @@ higher Giraud theorem supplies precisely those hypotheses for an infinity-topos.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 6.1.3.9(3),(4), with Theorem 6.1.0.6.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 6.1.3.9(3), (4), with Theorem 6.1.0.6.

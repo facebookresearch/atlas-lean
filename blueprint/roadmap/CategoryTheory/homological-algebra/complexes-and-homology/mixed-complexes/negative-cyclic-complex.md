@@ -13,4 +13,4 @@ The product completion is part of the definition; it is not replaced by the dire
 
 ## Sources
 
-- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory12(1997),145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 negative cyclic kernel construction and Example2.7, pp.5–6.
+- Charles Weibel, The Hodge filtration and cyclic homology, K-Theory 12 (1997), 145–164 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge+hc.pdf), §2.1 negative cyclic kernel construction and Example 2.7, pp.5–6.

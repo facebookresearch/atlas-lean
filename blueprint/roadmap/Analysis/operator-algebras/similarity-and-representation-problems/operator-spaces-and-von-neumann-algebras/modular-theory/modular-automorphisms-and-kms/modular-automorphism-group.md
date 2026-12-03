@@ -8,7 +8,7 @@ source’s KMS conventionβ=−1.
 ## Construction
 
 Use the Tomita–Takesaki invariance theorem. With the opposite time parameter the same
-state is KMS atβ=1.
+state is KMS at β=1.
 
 ## Depends on
 
@@ -16,4 +16,4 @@ state is KMS atβ=1.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§3, Definition8 and Theorem9, p.475.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§3, Definition 8 and Theorem 9, p.475.

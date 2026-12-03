@@ -8,7 +8,7 @@ isomorphisms.
 
 The relative Abel map gives the normalized global trivialization of Θ³I. Symmetry and
 the cubical cocycle pull it to two trivializations of the same line on C³ and C⁴. Their
-quotient is a base unit and its identity restriction is1, so the two sides agree. The
+quotient is a base unit and its identity restriction is 1, so the two sides agree. The
 same uniqueness proves compatibility with every base change and every elliptic
 isomorphism.
 

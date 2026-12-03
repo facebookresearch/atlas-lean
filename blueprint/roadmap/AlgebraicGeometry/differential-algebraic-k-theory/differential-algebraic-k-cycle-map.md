@@ -18,5 +18,5 @@ completion and pi0.
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition4.32,diagram(129),Definition5.9.
-- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Definition3.44 and Proposition3.45 in the number-ring case.
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), Definition 4.32, diagram(129), Definition 5.9.
+- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Definition 3.44 and Proposition 3.45 in the number-ring case.

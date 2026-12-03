@@ -9,7 +9,7 @@ even doubling when B is trivially graded.
 
 Use the unitized weighted absorption construction with each generator split into its
 even and odd components and placed in the corresponding basis copy. The resulting T has
-degree0, as in Theorem14.6.1, so its constructed polar unitary is even. Restrict back
+degree 0, as in Theorem 14.6.1, so its constructed polar unitary is even. Restrict back
 along the graded coefficient ideal.
 
 ## Depends on

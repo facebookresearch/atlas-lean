@@ -9,4 +9,4 @@ For an inner fibration p:E→B and an augmented diagram qbar:K^triangleright→E
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition4.3.1.1 and Remark4.3.1.2.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 4.3.1.1 and Remark 4.3.1.2.

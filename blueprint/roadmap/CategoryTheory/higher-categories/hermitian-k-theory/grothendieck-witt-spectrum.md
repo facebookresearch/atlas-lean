@@ -18,4 +18,4 @@ provides the spectrum without defining it from its later fiber sequence.
 
 ## Sources
 
-- B. Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), DOI 10.4310/acta.2025.n235.n2.a1; arXiv:2009.07224v5 — [checked edition](https://arxiv.org/abs/2009.07224v5), Definition 4.1.1; Definition 4.2.1 and Corollary 4.2.3.
+- B. Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), DOI 10.4310/acta.2025.n235.n2.a 1; arXiv:2009.07224v5 — [checked edition](https://arxiv.org/abs/2009.07224v5), Definition 4.1.1; Definition 4.2.1 and Corollary 4.2.3.

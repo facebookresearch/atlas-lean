@@ -21,4 +21,4 @@ is injective. The BP-module chromatic-layer identification gives the displayed m
 
 ## Sources
 
-- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Proof ofLemma8.6.5, p.102, using Theorem3.3.7 and(B.5.19).
+- D. C. Ravenel, Nilpotence and Periodicity in Stable Homotopy Theory, Annals of Mathematics Studies 128, Princeton University Press, 1992 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Proof of Lemma 8.6.5, p. 102, using Theorem 3.3.7 and(B.5.19).

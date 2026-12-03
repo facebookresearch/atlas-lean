@@ -1,6 +1,6 @@
 # Classification of amenable type III lambda factors
 
-For each0<λ<1 there is exactly one amenable complex typeIII_λ factor with separable
+For each 0<λ<1 there is exactly one amenable complex typeIII_λ factor with separable
 predual up to isomorphism, the Powers factorR_λ. The type and λ are fixed in the
 statement.
 
@@ -17,4 +17,4 @@ noncommutative ergodic theorem from Connes’ classification route.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§9, Theorem8 and the preceding discrete-decomposition route, pp.514–515.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§9, Theorem 8 and the preceding discrete-decomposition route, pp.514–515.

@@ -22,5 +22,5 @@ suspended bar degree fix the homological indexing.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3, k-flat cyclic bar mixed complex.
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), §2.3, Hochschildcomplex anddegree conventions.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, volumeII, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3, k-flat cyclic bar mixed complex.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), §2.3, Hochschildcomplex anddegree conventions.

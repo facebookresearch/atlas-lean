@@ -18,5 +18,5 @@ realizes this identification; group completion gives degree zero.
 
 ## Sources
 
-- Jonathan Rosenberg, Structure and applications of real C*-algebras, Contemporary Mathematics 671 (2016), 235–258, DOI 10.1090/conm/671/13513; arXiv:1505.04091v1 author manuscript — [checked edition](https://arxiv.org/pdf/1505.04091v1), §3, paragraph identifying KR•(X,tau) with K-theory of C0(X,tau), author p. 17.
+- Jonathan Rosenberg, Structure and applications of real C*-algebras, Contemporary Mathematics 671 (2016), 235–258, DOI 10.1090/conm/671/13513; arXiv:1505.04091v1 author manuscript — [checked edition](https://arxiv.org/pdf/1505.04091v1), §3, paragraph identifying KR•(X, tau) with K-theory of C0(X, tau), author p. 17.
 - M. F. Atiyah, K-theory and reality, Quarterly Journal of Mathematics 17 (1966), 367–386, DOI 10.1093/qmath/17.1.367 — [checked edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/atiyahkr.pdf), §1, real section spaces and bundle definition, printed pp. 369–371.

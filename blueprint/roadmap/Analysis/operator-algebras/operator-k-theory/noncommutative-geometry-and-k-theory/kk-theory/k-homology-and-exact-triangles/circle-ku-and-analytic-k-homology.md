@@ -21,5 +21,5 @@ the two analytic groups.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Examples5.3.2(c) and8.1.2(b); Theorem23.1.1.
-- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Proposition7.2 and Remark7.7.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Examples 5.3.2(c) and 8.1.2(b); Theorem 23.1.1.
+- Fabian Hebestreit and Steffen Sagave, Homotopical and operator algebraic twisted K-theory, Mathematische Annalen 378 (2020), 1021–1059 — [checked edition](https://doi.org/10.1007/s00208-020-02066-6), Proposition 7.2 and Remark 7.7.

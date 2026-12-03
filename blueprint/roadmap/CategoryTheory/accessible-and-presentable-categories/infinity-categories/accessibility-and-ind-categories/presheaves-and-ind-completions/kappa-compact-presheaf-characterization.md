@@ -4,7 +4,7 @@ For U-small C and infinite regular κ in U, a presheaf X∈P_U(C) is κ-compact 
 
 ## Proof sketch
 
-Yoneda evaluation and pointwise colimits make every representable completely compact. Existing κ-small colimits and retracts of κ-compact objects remain κ-compact. Conversely the density colimit for X is a κ-filtered colimit of its κ-small subdiagram colimits. Compactness factors the identity of X through one stage, making X a retract of that stage.
+Yoneda evaluation and pointwise colimits make every representable completely compact. κ-small colimits that exist and retracts of κ-compact objects remain κ-compact. Conversely the density colimit for X is a κ-filtered colimit of its κ-small subdiagram colimits. Compactness factors the identity of X through one stage, making X a retract of that stage.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ Yoneda evaluation and pointwise colimits make every representable completely com
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition5.3.4.17, complete proof; Corollary5.3.4.15 and Remark5.3.4.16.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 5.3.4.17, complete proof; Corollary 5.3.4.15 and Remark 5.3.4.16.

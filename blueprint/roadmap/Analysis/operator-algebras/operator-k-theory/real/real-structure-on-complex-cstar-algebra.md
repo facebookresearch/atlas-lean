@@ -13,7 +13,7 @@ irreducible real representation types.
 ## Depends on
 
 - [Real C*-algebras](real-cstar-algebra.md)
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 
 ## Sources
 
