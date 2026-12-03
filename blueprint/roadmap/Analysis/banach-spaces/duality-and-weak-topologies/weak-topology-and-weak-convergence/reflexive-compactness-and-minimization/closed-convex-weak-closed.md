@@ -1,18 +1,25 @@
 # Closed convex sets are weakly closed
 
-A norm-closed convex subset of a real normed space is closed in the weak topology
-sigma(E,E*).
+Let $E$ be a real normed space and $E^*$ its continuous dual.
+Let $\sigma(E,E^*)$ be the coarsest topology making every functional in $E^*$
+continuous. Every norm-closed convex subset of $E$ is closed for this weak topology.
 
 ## Proof sketch
 
-Separate every exterior point from the closed convex set by Hahn–Banach; the separating
-open halfspace is weakly open.
+The empty set is closed. For a nonempty closed convex set, strictly
+separate every exterior point by a continuous linear functional. The corresponding
+open halfspace is weakly open and lies outside the set.
 
 ## Depends on
 
+- [Normed vector spaces](../../../normed-spaces/normed-space.md)
+- [Continuous duals](../../../../../Topology/topological-modules/dual-space.md)
+- [Closed sets](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Convex sets](../../../../../Geometry/convex-geometry/convex-set.md)
+
 ## Proof depends on
 
-- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../hahn-banach-theorem/hahn-banach-separation.md)
+- [Strict separation of a point from a closed convex set](../../hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
 
 ## Sources
 

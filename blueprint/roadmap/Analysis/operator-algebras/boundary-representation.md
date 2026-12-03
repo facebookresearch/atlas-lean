@@ -1,10 +1,17 @@
 # Boundary representations of an operator system
 
-For a concrete operator system S and the unital C*-algebra C*(S) it generates, a boundary representation is a nonzero irreducible representation pi:C*(S)→B(H_pi) whose restriction to S has pi as its unique UCP extension to C*(S). Equivalently its restriction has a unique CP extension, because every such extension agrees at the common unit.
+Let $S$ be a concrete operator system and $C^*(S)$ the unital C*-algebra it
+generates. A boundary representation is a nonzero irreducible representation
+$\pi:C^*(S)\to B(H_\pi)$ such that $\pi$ is the unique unital completely positive
+map $C^*(S)\to B(H_\pi)$ extending $\pi|_S$.
+Equivalently, $\pi$ is its unique completely positive extension.
 
 ## Construction
 
-Definition. Irreducibility makes pi unital. Agreement with pi on1_S makes every CP extension unital, so the CP and UCP uniqueness conventions coincide. For a nonclosed S, continuous CP maps on C*(S) agree on S exactly when they agree on its norm closure; that closure generates the same C*-algebra. Thus the published closed-system definition gives this exact foundational convention without changing the later closed-system theorem hypotheses.
+Irreducibility makes $\pi$ unital. Any completely positive extension agreeing
+with $\pi|_S$ therefore sends the common unit to $I_{H_\pi}$ and is unital.
+Completely positive maps on $C^*(S)$ are bounded. Thus two such maps agree on $S$
+exactly when they agree on its norm closure, which generates the same C*-algebra.
 
 ## Depends on
 
@@ -17,6 +24,7 @@ Definition. Irreducibility makes pi unital. Agreement with pi on1_S makes every 
 ## Proof depends on
 
 - [Irreducible representations of a unital algebra are unital](gns-construction/irreducible-representation-unital.md)
+- [The norm of a CP map on an operator system](similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/operator-systems/matrix-order-and-positive-maps/cp-map-unit-norm.md)
 
 ## Sources
 
