@@ -65,11 +65,24 @@ example : planeLikelihood (1/4) (fun z => z / 2) (fun _ : Fin 1 => 1) /
   norm_num [Fin.prod_univ_one]
 
 -- Root at time zero, births at times 1 and 2; the second is on the mother's branch.
--- Reversing the two subtrees, retaining the cutoff as a fake tip, or using absolute birth
--- times instead of depths changes this example.
+-- At sufficient fuel these depths distinguish the mother's side from the daughter's side
+-- and distinguish depths from the birth times themselves.
 private def fixture (p : ℕ × Bool) : ℝ := if p.2 then 10 else if p.1 ≤ 1 then 1 else 10
 
 example : explore (fun _ => 1) (fun _ _ => 0) 4 fixture 3 0 0 0 = some [2, 3] := by
+  norm_num [explore, fixture, clock_zero, clock_one, clock_one_miss, graft]
+
+-- At fuel one the first birth uses the final unit of fuel: neither child is resolved.
+-- Counting either unexplored child as a surviving tip would manufacture a depth of 3.
+example : explore (fun _ => 1) (fun _ _ => 0) 4 fixture 1 0 0 0 = none := by
+  norm_num [explore, fixture, clock_zero, clock_one, clock_one_miss, graft]
+
+-- The same ordered depths persist at every fuel of at least three, hence in the actual tree.
+example : reducedTree (fun _ => 1) (fun _ _ => 0) 4 fixture = some [2, 3] := by
+  apply reducedTree_eq 3
+  intro d hd
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hd
+  rw [Nat.add_comm]
   norm_num [explore, fixture, clock_zero, clock_one, clock_one_miss, graft]
 
 -- Only a branch born at zero has positive mortality in this fixture. Its left continuation
@@ -84,6 +97,12 @@ example : explore (fun _ => 0) (fun _ _ => 1) 3 (fun _ => 1) 1 0 0 0 = none := b
 
 example : reducedTree (fun _ => 0) (fun _ _ => 0) 3 (fun _ => 1) = some [] :=
   reducedTree_zero_rates _ _ (by norm_num) (by norm_num)
+
+-- This is the survival event of the actual clock-built tree, not a CPP stratum.
+example : clockLaw.real {u | reducedTree (fun _ => 0) (fun _ _ => 1) 1 u ≠ none} =
+    exp (-1) ∧ 0 < clockLaw.real {u | reducedTree (fun _ => 0) (fun _ _ => 1) 1 u ≠ none} := by
+  rw [survival_zero_birth_unit_death zero_lt_one]
+  exact ⟨rfl, exp_pos _⟩
 
 -- Nonstationary mortality: with μ(v,x) = v + x, b = 1 and v = 3, the cumulative hazard
 -- is the integral of 2u - 1, namely 6, and the instantaneous hazard is 5.

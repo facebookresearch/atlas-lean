@@ -125,6 +125,58 @@ theorem reducedTree_zero_rates (T : ℝ) (u : Clocks) (hb : 0 < u (0, false))
   obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
   simp [explore, clock_zero hb, clock_zero hd]
 
+private theorem clockBudget_ae_pos (p : ℕ × Bool) : ∀ᵐ u ∂clockLaw, 0 < u p := by
+  have := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
+  have h : (expMeasure 1).real (Iic 0) = 0 := by
+    rw [← cdf_eq_real, cdf_expMeasure_eq zero_lt_one]
+    norm_num
+  rw [ae_iff]
+  change clockLaw (Function.eval p ⁻¹' {z : ℝ | ¬ 0 < z}) = 0
+  simp only [not_lt]
+  exact ((measurePreserving_eval_infinitePi (fun _ : ℕ × Bool => expMeasure 1) p).measure_preimage
+    measurableSet_Iic.nullMeasurableSet).trans ((measureReal_eq_zero_iff).mp h)
+
+/-- Start with one root, no births, and unit mortality. On the independent clock space the
+probability of survival to `T > 0` is `exp (-T)`. A clock ringing exactly at the horizon is
+counted as survival by `explore`; the exponential marginal gives that point no mass. -/
+theorem survival_zero_birth_unit_death {T : ℝ} (hT : 0 < T) :
+    clockLaw.real {u | reducedTree (fun _ => 0) (fun _ _ => 1) T u ≠ none} = Real.exp (-T) := by
+  have := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
+  have hproj : MeasurePreserving (Function.eval (0, true)) clockLaw (expMeasure 1) :=
+    measurePreserving_eval_infinitePi (fun _ : ℕ × Bool => expMeasure 1) (0, true)
+  have hn : NullSingletonClass (expMeasure 1) := by
+    unfold expMeasure gammaMeasure
+    infer_instance
+  have hne : ∀ᵐ u ∂clockLaw, u (0, true) ≠ T := by
+    rw [ae_iff]
+    simp only [not_not]
+    change clockLaw (Function.eval (0, true) ⁻¹' {T}) = 0
+    exact (hproj.measure_preimage (measurableSet_singleton T).nullMeasurableSet).trans
+      (measure_singleton T)
+  have he : {u | reducedTree (fun _ => 0) (fun _ _ => 1) T u ≠ none} =ᵐ[clockLaw]
+      Function.eval (0, true) ⁻¹' Ioi T := by
+    filter_upwards [clockBudget_ae_pos (0, false), clockBudget_ae_pos (0, true), hne]
+      with u hb hd hnot
+    rcases lt_or_gt_of_ne hnot with h | h
+    · have hg : reducedTree (fun _ => 0) (fun _ _ => 1) T u = none := by
+        apply reducedTree_eq 1
+        intro d hD
+        obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
+        simp [explore, clock_zero hb, clock_one (s := 0) (T := T) hd.le (by simpa using h.le),
+          not_le.mpr h, show ¬ T + 1 < u (0, true) by linarith]
+      simp [hg, Function.eval, not_lt.mpr h.le]
+    · have hg : reducedTree (fun _ => 0) (fun _ _ => 1) T u = some [] := by
+        apply reducedTree_eq 1
+        intro d hD
+        obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
+        simp [explore, clock_zero hb, clock_one_miss (s := 0) (T := T) (e := u (0, true))
+          (by simpa using h)]
+      simp [hg, Function.eval, h]
+  rw [measureReal_congr he, hproj.measureReal_preimage measurableSet_Ioi.nullMeasurableSet,
+    ← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real,
+    cdf_expMeasure_eq zero_lt_one]
+  simp [hT.le]
+
 /-- The cylinder on the tree side: exactly `k` adjacent depths falling into their respective
 sets in the order mother-left, daughter-right. Extinction belongs to no such cylinder. -/
 def treeRectangle (k : ℕ) (B : ℕ → Set ℝ) : Set DepthTree :=
