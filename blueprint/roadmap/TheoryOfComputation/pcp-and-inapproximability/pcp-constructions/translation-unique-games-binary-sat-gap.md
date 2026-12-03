@@ -7,6 +7,7 @@ For a satisfiable canonically encoded three-slot CNF, some vertex labeling satis
 ## Depends on
 
 - The nonempty simple bipartite translation game and finite-alphabet machine reduction on framed three-slot inputs defined above.
+- [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 

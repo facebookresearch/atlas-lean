@@ -7,4 +7,4 @@ This resolves [Erdős Problem 240 (Wintner's question on gaps between smooth num
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #240, https://www.erdosproblems.com/240.
-- R. Tijdeman, On integers with many small prime factors, Compositio Math. 26 (1973), 319–330.
+- R. Tijdeman, On integers with many small prime factors, Compositio Math. 26 (1973), 319–330, §9, Theorem 7.
