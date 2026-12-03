@@ -19,11 +19,14 @@ orderings of the Poisson mutation model of
 `Domains.Biology.CancerGenomics.PoissonMutationTreeLikelihood`: for fixed rates `θ`, the
 optimal likelihood of a mutation tree splits over the subtrees of the root's children (Lemma 1,
 Eq. 6), and one ordering of the children of every node is optimal for every large enough sampling
-time `H` (Theorem 1), which makes their dynamic program over subtrees (Algorithm 2) apply.
+time `H` (Theorem 1), which the source uses to justify its dynamic program over subtrees
+(Algorithm 2).
 
-Optimal values are written multiplicatively and in the original time scale: the source's
-`L_{T,θ}(H) = max_{σ,t} L(T | θ, t, H, σ)` (Eq. 5) is `log (optimalLikelihood T θ 0 H)`, and its
-Eq. 6 is the logarithm of the recurrence below after the substitution `t_k = H s_k`.
+Optimal values are written multiplicatively and in the original time scale: for positive rates
+and `H > 0`, the source's `L_{T,θ}(H) = max_{σ,t} L(T | θ, t, H, σ)` (Eq. 5) is
+`log (optimalLikelihood T θ 0 H)`, and its Eq. 6 is the logarithm of the recurrence below after
+the substitution `t_k = H s_k`. At `H = 0` every feasible time is `0`, so the optimal value is `0`
+when the tree has an edge, and its logarithm is `Real.log 0 = 0` rather than `-∞`.
 
 ## References
 
@@ -44,7 +47,9 @@ Skums, Lemma 1 and Theorem 1). Let `T` be a mutation tree on the nodes `0, …, 
 and let the mutation rates `θ_i` be positive. For a node `k` and a horizon `h`, let
 `V_k(h) = optimalLikelihood T θ k h` be the maximal likelihood of the subtree of `k`, over the
 birth orderings `σ` of `T` and the birth times feasible for the subtree with `t_k = 0` and
-`0 ≤ t_i ≤ h`; so `V_0(H) = max_{σ,t} p(T | θ, t, H, σ)` and `log V_0(H) = L_{T,θ}(H)`.
+`0 ≤ t_i ≤ h`; so `V_0(H) = max_{σ,t} p(T | θ, t, H, σ)`, and `log V_0(H) = L_{T,θ}(H)` for
+`H > 0`. At `H = 0` every feasible time is `0`, so `V_0(0) = 0` when the tree has an edge, and
+`Real.log 0 = 0` rather than `-∞`.
 
 1. **Recurrence** (Lemma 1, Eq. 6, exact form). For every sampling time `H ≥ 0`, `V_0(H)` is the
    maximum, over the orderings `σ₀ = (σ_{0,1}, …, σ_{0,d})` of the children of the root
