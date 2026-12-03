@@ -135,7 +135,8 @@ noncomputable def coreness {V : Type*} [Finite V] (G : SimpleGraph V) (i : V) : 
 $k \in \mathbb N$, a pruning round at level $k$ deletes from a vertex set $S$ every vertex with at
 most $k$ neighbours in $S$. The shell index of a vertex $i$ is the least $k$ such that
 successive pruning rounds at level $k$, started from the whole vertex set, delete $i$ after
-finitely many rounds ($0$ if there is no such $k$).
+finitely many rounds ($0$ if there is no such $k$). The levels run over all $k \in \mathbb N$,
+starting at $k = 0$.
 
 Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
 the $k$-core decomposition into shells. -/
@@ -279,11 +280,9 @@ theorem le_iteratedHIndex_one_iff {h : ℕ} {i : V} :
   rw [iteratedHIndex_succ, le_hIndex_iff]
   simp only [iteratedHIndex_zero, Nat.cast_le]
 
-theorem le_degree_of_mem_kCore {k : ℕ} {v : V} (hv : v ∈ G.kCore k) : k ≤ G.degree v := by
-  refine (le_ncard_neighborSet_inter_kCore hv).trans ((Set.ncard_le_ncard
-    Set.inter_subset_left).trans_eq ?_)
-  rw [Set.ncard_eq_toFinset_card']
-  rfl
+theorem le_degree_of_mem_kCore {k : ℕ} {v : V} (hv : v ∈ G.kCore k) : k ≤ G.degree v :=
+  (le_ncard_neighborSet_inter_kCore hv).trans
+    ((Set.ncard_le_ncard Set.inter_subset_left).trans_eq (G.ncard_neighborSet v))
 
 -- Every index of a vertex of the `k`-core is at least `k`.
 theorem le_iteratedHIndex_of_mem_kCore {k : ℕ} (n : ℕ) {i : V} (hi : i ∈ G.kCore k) :
@@ -322,12 +321,15 @@ theorem iteratedHIndex_le_coreness_of_succ_eq {N : ℕ}
 
 variable (G) in
 /-- **H-index iteration converges to coreness (Lü, Zhou, Zhang and Stanley).** Let $G$ be a
-simple graph on a finite vertex type, with $n$-order H-indices $h^{(n)}_i$: $h^{(0)}_i$ is the
-degree of $i$ and $h^{(n+1)}_i = \mathcal H(h^{(n)}_j : j \in N(i))$. For every vertex $i$, the
-sequence $h^{(0)}_i, h^{(1)}_i, h^{(2)}_i, \dots$ is nonincreasing and eventually constant, equal
-to the coreness $c_i$, the largest $k$ such that $i$ lies in the $k$-core of $G$; and $c_i$ is
-the shell index of $i$, the least $k$ such that repeatedly deleting the vertices of degree at
-most $k$ deletes $i$.
+simple graph on a finite vertex type. The H-operator $\mathcal H$ (`Finset.hIndex`) sends a finite
+family of reals to the largest natural number $y$ such that at least $y$ members of the family are
+at least $y$. The $n$-order H-indices of the vertices are given by $h^{(0)}_i$, the degree of $i$,
+and $h^{(n+1)}_i = \mathcal H(h^{(n)}_j : j \in N(i))$, where $N(i)$ is the set of neighbours of
+$i$. For every vertex $i$, the sequence $h^{(0)}_i, h^{(1)}_i, h^{(2)}_i, \dots$ is nonincreasing
+and eventually constant, equal to the coreness $c_i$ of $i$: the largest $k$ such that $i$ lies in
+the $k$-core of $G$, the largest vertex set in which every vertex has at least $k$ neighbours.
+Moreover $c_i$ is the shell index of $i$: the least $k \ge 0$ such that repeatedly deleting, from
+the whole vertex set, the vertices with at most $k$ neighbours among those remaining deletes $i$.
 
 Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
 Theorem 1. -/
