@@ -1,4 +1,4 @@
-# Normal extensions of transitive tense logic
+# Normal extensions of a tense logic
 
 The tense language has countably many propositional variables $p_0, p_1, \dots$, falsity $\bot$, negation, disjunction and two diamonds, $\Diamond$ (future) and $\blacklozenge$ (past), with the boxes $\Box = \neg\Diamond\neg$ and $\blacksquare = \neg\blacklozenge\neg$. A *tense logic* is a set $L$ of tense formulas that
 
