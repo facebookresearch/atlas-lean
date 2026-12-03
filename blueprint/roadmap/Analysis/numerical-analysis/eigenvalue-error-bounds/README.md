@@ -37,9 +37,6 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 
 - [Sin Principal Angles Norm](sin-principal-angles-norm.md)
 
-## Spectral projectors of a square matrix
-
-
 ## Related topics
 
 - [Power iteration](../../../LinearAlgebra/eigenvalues-and-canonical-forms/power-iteration-and-the-rayleigh-quotient/README.md): the symmetric case of the power method, with linear convergence of the iterates and quadratic accuracy of the Rayleigh quotient.
