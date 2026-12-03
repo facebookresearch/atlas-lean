@@ -6,11 +6,13 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import MathlibExt.Geometry.RectilinearSteinerGrid
+public import MathlibExt.Geometry.RectilinearSteinerGrid
 
 /-! Small configurations for grid membership and rectilinear tree costs. -/
 
@@ -148,30 +150,86 @@ private theorem example_grid_card : (hananGrid terminals).card = 6 := by
 private theorem example_optional_card : (hananGrid terminals \ terminals).card = 3 := by
   rw [card_sdiff_of_subset (subset_hananGrid _), example_grid_card, card_terminals]
 
--- Three optional points give 1, 3, 3, 1 subsets of sizes 0, 1, 2, 3.
--- Their complete distance tables contain 3 + 3*6 + 3*10 + 15 = 66 entries: fewer than
--- charging all eight subsets for the largest six-vertex complete graph (8*15 = 120).
-private theorem example_distance_table :
-    (distanceTable terminals (candidates terminals)).card = 66 := by
-  rw [card_distanceTable, all_distanceRequests_by_size, example_optional_card, card_terminals]
+-- The eight subsets give 3 + 3*6 + 3*10 + 15 pairs, not eight copies of the largest graph.
+private theorem example_pair_count : ∑ T ∈ candidates terminals, (terminals ∪ T).card.choose 2 =
+    66 := by
+  rw [sum_choose_card_union_candidates, example_optional_card, card_terminals]
   decide
 
-example : (distanceTable terminals (candidates terminals)).card ≤ 120 := by
+example : ∑ T ∈ candidates terminals, (terminals ∪ T).card.choose 2 ≤ 120 := by
   have hsize (T : Finset Point) (hT : T ∈ candidates terminals) : (terminals ∪ T).card ≤ 6 := by
     rw [← example_grid_card]
     exact card_le_card (union_subset (subset_hananGrid _) ((mem_powerset.mp hT).trans sdiff_subset))
-  have h := card_distanceRequests_le (S := terminals) (Subset.rfl) 6 hsize
+  have h := sum_choose_card_union_le (S := terminals) (Subset.rfl) 6 hsize
   rw [example_optional_card] at h
-  rwa [card_distanceTable]
+  exact h
 
-example : ((distanceRequests terminals (candidates terminals)) ×ˢ (univ : Finset (Fin 2))).card =
-    132 := by
-  rw [card_product, ← card_distanceTable, example_distance_table]
-  decide
+-- Each pair has two coordinates. This counts pair-coordinate entries, not time.
+example : (∑ T ∈ candidates terminals, (terminals ∪ T).card.choose 2) * Fintype.card (Fin 2) =
+    132 := by rw [example_pair_count]; decide
 
--- A pruned search that tests only the empty subset still builds the terminal-only table.
-example : (distanceTable terminals {∅}).card = 3 := by
-  rw [card_distanceTable, card_distanceRequests]
-  simp [card_terminals]
+-- In one dimension the unrestricted competitors can spend one unit even though the terminal
+-- set and its entire grid consist only of zero. No tree on that grid can have cost one.
+public theorem off_grid_competitor :
+    1 ∈ steinerCosts ({0} : Finset (Fin 1 → ℝ)) ∧
+      ¬ ∃ V : Finset (Fin 1 → ℝ), {0} ⊆ V ∧ V ⊆ hananGrid {0} ∧ 1 ∈ spanningCosts V := by
+  classical
+  let Z : Finset (Fin 1 → ℝ) := {0}
+  let V : Finset (Fin 1 → ℝ) := {0, 1}
+  have h01 : (0 : Fin 1 → ℝ) ≠ 1 := fun h => zero_ne_one (congrFun h 0)
+  have hv : V.card = 2 := by simp [V, h01]
+  let r : V := ⟨0, by simp [V]⟩
+  constructor
+  · refine ⟨V, by simp [V], mem_spanningCosts.mpr ⟨_, isTree_starGraph r, ?_⟩⟩
+    rw [(isTree_starGraph r).edgeWeightSum_of_eq_const _ 1 (fun e he => ?_), Fintype.card_coe, hv]
+    · norm_num
+    · induction e using Sym2.inductionOn with
+      | _ x y =>
+        have hn : x.val ≠ y.val := fun h =>
+          (SimpleGraph.Adj.ne (G := starGraph r) (a := x) (b := y) he) (Subtype.ext h)
+        have hx : x.val = 0 ∨ x.val = 1 := by simpa only [V, mem_insert, mem_singleton] using x.prop
+        have hy : y.val = 0 ∨ y.val = 1 := by simpa only [V, mem_insert, mem_singleton] using y.prop
+        rcases hx with hx | hx <;> rcases hy with hy | hy <;>
+          simp [rectilinearWeight_mk, hx, hy] at hn ⊢
+  · rintro ⟨U, hZU, hUg, hc⟩
+    have hg : hananGrid Z = Z := by
+      ext q
+      simp only [Z, mem_hananGrid, mem_singleton, exists_eq_left]
+      exact ⟨fun h => (funext h).symm, fun h i => congrFun h.symm i⟩
+    have hU : U = Z := Subset.antisymm (hUg.trans hg.subset) hZU
+    subst U
+    obtain ⟨G, hG, hcost⟩ := mem_spanningCosts.mp hc
+    have hs : Z.card = 1 := by simp [Z]
+    have hz := hG.edgeWeightSum_of_eq_const (rectilinearWeight Z) 0 (fun e he => by
+      induction e using Sym2.inductionOn with
+      | _ x y => exact ((he : G.Adj x y).ne (Subsingleton.elim _ _)).elim)
+    rw [Fintype.card_coe, hs] at hz
+    norm_num [hcost] at hz
+
+-- Without the subset hypothesis the uniform bound can fail: {0} is not optional here.
+-- Counting both ∅ and {0} duplicates the sole pair, despite every augmented set having size 2.
+private theorem noncandidate_family_exceeds_bound :
+    let S : Finset (Fin 1 → ℝ) := {0, 1}
+    let F : Finset (Finset (Fin 1 → ℝ)) := {∅, {0}}
+    ¬ F ⊆ candidates S ∧ (∀ T ∈ F, (S ∪ T).card ≤ 2) ∧
+      2 ^ (hananGrid S \ S).card * Nat.choose 2 2 < ∑ T ∈ F, (S ∪ T).card.choose 2 := by
+  classical
+  intro S F
+  have h01 : (0 : Fin 1 → ℝ) ≠ 1 := fun h => zero_ne_one (congrFun h 0)
+  have h0 : (0 : Fin 1 → ℝ) ∈ S := by simp [S]
+  have hsz : S.card = 2 := by simp [S, h01]
+  have hun : S ∪ {0} = S := union_eq_left.mpr (singleton_subset_iff.mpr h0)
+  have hg : hananGrid S = S := by
+    apply Subset.antisymm _ (subset_hananGrid _)
+    intro q hq
+    obtain ⟨p, hp, he⟩ := mem_hananGrid.mp hq 0
+    have heq : p = q := funext fun i => Subsingleton.elim i 0 ▸ he
+    exact heq ▸ hp
+  refine ⟨fun h => ?_, ?_, ?_⟩
+  · have hbad := mem_powerset.mp (h (show {0} ∈ F by simp [F])) (mem_singleton_self _)
+    exact (mem_sdiff.mp hbad).2 h0
+  · intro T hT
+    rcases (show T = ∅ ∨ T = {0} by simpa [F] using hT) with rfl | rfl <;> simp [hsz, hun]
+  · simp [hg, F, hun, hsz]
 
 end RectilinearSteiner.Test

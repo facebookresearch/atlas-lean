@@ -6,12 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import MathlibExt.Combinatorics.SimpleGraph.IncidentMinimum
+public import MathlibExt.Combinatorics.SimpleGraph.IncidentMinimum
 
-/-! The path on three vertices has two eligible leaves and one ineligible internal vertex. -/
+/-! A three-vertex weighted complete graph whose row minima are 1, 5 and 1. -/
 
 namespace SimpleGraph.IncidentMinimumTest
 
@@ -58,23 +61,34 @@ private theorem path_cost : (pathGraph 3).edgeWeightSum weight = 10 := by
       have h := pathGraph_adj.mp (he : (pathGraph 3).Adj x y)
       fin_cases x <;> fin_cases y <;> norm_num [weight] at *
 
--- The theorem with the two leaves as eligible roots really gives 6 ≤ 10. The internal
--- vertex has row minimum 5; using all vertices instead would only give 7 - 5 = 2.
-private theorem path_endpoint_lower_bound : (6 : ℝ) ≤ (pathGraph 3).edgeWeightSum weight := by
-  rw [← endpoints_bound]
-  apply (isTree_pathGraph_add_one 2).eligibleRoot_lowerBound
-  intro v hv
-  fin_cases v
-  · decide
-  · obtain ⟨u, _, hu⟩ := degree_eq_one_iff_existsUnique_adj.mp hv
-    have h0 : (0 : Fin 3) = u := hu 0 (by decide)
-    have h2 : (2 : Fin 3) = u := hu 2 (by decide)
-    exact (by decide : (0 : Fin 3) ≠ 2) (h0.trans h2.symm) |>.elim
-  · decide
+-- The star centered at 0 uses edges 01 and 02, with weights 5 and 1. In this tree vertex 1
+-- is a leaf outside E = {0,2}. The maximum over E still yields the exact MST weight.
+private theorem star_cost : (starGraph (0 : Fin 3)).edgeWeightSum weight = 6 := by
+  classical
+  generalize hg : starGraph (0 : Fin 3) = G
+  have hedges : G.edgeFinset = {s(0, 1), s(0, 2)} := by
+    ext e
+    induction e using Sym2.inductionOn with
+    | _ x y =>
+      simp only [mem_edgeFinset, mem_edgeSet, mem_insert, mem_singleton]
+      rw [← hg]
+      fin_cases x <;> fin_cases y <;> decide
+  rw [edgeWeightSum, hedges, sum_pair (by decide)]
+  norm_num [weight]
+
+private theorem star_minimum : (starGraph (0 : Fin 3)).IsTree ∧
+    ∀ G : SimpleGraph (Fin 3), G.IsTree →
+      (starGraph 0).edgeWeightSum weight ≤ G.edgeWeightSum weight := by
+  refine ⟨isTree_starGraph _, fun G hG => ?_⟩
+  rw [star_cost, ← endpoints_bound]
+  exact hG.sum_minIncidentWeight_sub_sup'_le weight {0, 2} (by simp)
+
+example : (starGraph (0 : Fin 3)).degree 1 = 1 ∧ (1 : Fin 3) ∉ ({0, 2} : Finset (Fin 3)) :=
+  ⟨degree_starGraph_of_ne_center (by decide), by decide⟩
 
 -- With two vertices and constant weight three, *every* spanning tree costs three, hence is
 -- minimum. The eligible-root bound is attained and the omitted root contributes exactly three.
-private theorem two_vertex_tight (G : SimpleGraph (Fin 2)) (hG : G.IsTree) :
+public theorem two_vertex_tight (G : SimpleGraph (Fin 2)) (hG : G.IsTree) :
     (∑ v : Fin 2, minIncidentWeight (fun _ => 3) v) -
         (univ : Finset (Fin 2)).sup' univ_nonempty (minIncidentWeight (fun _ => 3)) =
       G.edgeWeightSum (fun _ => 3) := by
