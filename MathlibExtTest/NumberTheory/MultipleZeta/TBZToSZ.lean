@@ -55,38 +55,40 @@ private theorem szToTBZ_two_expansion :
     szToTBZ [2] = Finsupp.single [some 2] 1 - Finsupp.single [none] 1 := by
   ext w
   cases w with
-  | nil => simp [szToTBZ_cons_apply]
+  | nil => simp [szToTBZ_apply]
   | cons b v =>
     cases b with
-    | none => cases v <;> simp [szToTBZ_cons_apply, szToTBZ_nil_apply]
+    | none => cases v <;> simp [szToTBZ_apply]
     | some j =>
       by_cases hj : j = 2
       · subst j
-        cases v <;> simp [szToTBZ_cons_apply, szToTBZ_nil_apply]
+        cases v <;> simp [szToTBZ_apply]
       · have hn : ¬(2 ≤ j ∧ j ≤ 2) := by omega
-        simp [szToTBZ_cons_apply, hn, hj]
+        rw [szToTBZ_apply]
+        simp [hn, hj]
 
 private theorem szToTBZ_one_zero_expansion :
     szToTBZ [1, 0] = Finsupp.single [none, some 1] 1 - Finsupp.single [none, none] 1 := by
   ext w
   cases w with
-  | nil => simp [szToTBZ_cons_apply]
+  | nil => simp [szToTBZ_apply]
   | cons b v =>
     cases b with
     | some j =>
       have hn : ¬(2 ≤ j ∧ j ≤ 1) := by omega
-      simp [szToTBZ_cons_apply, hn]
+      rw [szToTBZ_apply]
+      simp [hn]
     | none =>
       cases v with
-      | nil => simp [szToTBZ_cons_apply]
+      | nil => simp [szToTBZ_apply]
       | cons b v =>
         cases b with
-        | none => cases v <;> simp [szToTBZ_cons_apply, szToTBZ_nil_apply]
+        | none => cases v <;> simp [szToTBZ_apply]
         | some j =>
           by_cases hj : j = 1
           · subst j
-            cases v <;> simp [szToTBZ_cons_apply, szToTBZ_nil_apply]
-          · simp [szToTBZ_cons_apply, hj]
+            cases v <;> simp [szToTBZ_apply]
+          · simp [szToTBZ_apply [1, 0], szToTBZ_apply [0], hj]
 
 -- The leading terms of z₂ and the bar cancel in the actual translation of [2].
 example : coeff 1 ((szToTBZ [2]).sum fun w c => c • tbzQMZV w) = coeff 1 (szQMZV [2]) := by
