@@ -25,7 +25,7 @@ public import CSLibExt.Algorithms.Concurrency.BakeryLiveness
 -/
 @[expose] public section
 
-namespace Cslib.Algorithms.Concurrency.Bakery.Liveness.Tests
+namespace Cslib.Algorithms.Concurrency.Bakery.LivenessTests
 
 /-- On the initial state, the other process is in `ncs`, so the measure is 5. -/
 example : waitMeasure initial .p0 = 5 := rfl
@@ -54,10 +54,6 @@ example : waitMeasure behindTie .p0 = 8 := rfl
 
 /-- `p1` comes first: its measure is already 0. -/
 example : waitMeasure behindTie .p1 = 0 := rfl
-
-end Cslib.Algorithms.Concurrency.Bakery.Liveness.Tests
-
-namespace Cslib.Algorithms.Concurrency.Bakery.LivenessTests
 
 /-- Round robin. -/
 def alternate (k : ℕ) : Proc := if k % 2 = 0 then .p0 else .p1
