@@ -161,6 +161,16 @@ theorem posteriorFree_ne_zero [Fintype α] [DecidableEq α] [Nonempty α] {b : B
     exact Finset.sum_nonneg fun x _ => b.toChain.joint_nonneg n x
   exact (ENNReal.ofReal_pos.2 (div_pos (joint_pos hb _) hev)).ne'
 
+/-- The factor of node `k` only sees `k` and its parents: two assignments that agree at every
+`j` with `j = k` or `b.Edge j k` give the same `cptFactor k`. -/
+private theorem cptFactor_congr (b : BayesNet α n) (k : Fin n) {x x' : Fin n → α}
+    (h : ∀ j, j = k ∨ b.Edge j k → x j = x' j) : b.cptFactor k x = b.cptFactor k x' := by
+  have hpa : (fun j : b.pa k => x (Fin.castLE k.2.le (j : Fin k))) =
+      fun j : b.pa k => x' (Fin.castLE k.2.le (j : Fin k)) :=
+    funext fun j => h _ (Or.inr ⟨(j : Fin k).isLt, j.property⟩)
+  unfold cptFactor
+  rw [hpa, h k (Or.inl rfl)]
+
 /-- The factors of `joint_eq_prod` outside `{i} ∪ children(i)` do not see the value of node `i`
 (Bishop 2006, p. 382: they cancel between numerator and denominator). -/
 theorem joint_update_eq_mul_blanketFactor [Nonempty α] (b : BayesNet α n) (i : Fin n)
@@ -168,27 +178,16 @@ theorem joint_update_eq_mul_blanketFactor [Nonempty α] (b : BayesNet α n) (i :
     b.joint (Function.update x i a) =
       (∏ k ∈ (insert i (univ.filter (b.Edge i)))ᶜ, b.cptFactor k x) *
         b.blanketFactor i (Function.update x i a) := by
-  have hedge : ∀ {k : Fin n} (j : b.pa k),
-      b.Edge (Fin.castLE k.2.le (j : Fin k)) k := by
-    intro k j
-    exact ⟨(j : Fin k).isLt, j.property⟩
   have hfactor : ∀ k ∈ (insert i (univ.filter (b.Edge i)))ᶜ,
       b.cptFactor k (Function.update x i a) = b.cptFactor k x := by
     intro k hk
     simp only [Finset.mem_compl, Finset.mem_insert, Finset.mem_filter, Finset.mem_univ,
       true_and, not_or] at hk
-    have h1 : ∀ j : b.pa k, Function.update x i a (Fin.castLE k.2.le (j : Fin k)) =
-        x (Fin.castLE k.2.le (j : Fin k)) := by
-      intro j
-      have hne : Fin.castLE k.2.le (j : Fin k) ≠ i := by
-        intro hcon
-        have hhedge := hedge j
-        rw [hcon] at hhedge
-        exact hk.2 hhedge
-      exact Function.update_of_ne hne _ _
-    have h2 : Function.update x i a k = x k := Function.update_of_ne hk.1 _ _
-    unfold cptFactor
-    simp only [h1, h2]
+    refine cptFactor_congr b k fun j hj => Function.update_of_ne ?_ _ _
+    rintro rfl
+    rcases hj with rfl | hj
+    · exact hk.1 rfl
+    · exact hk.2 hj
   have hnotmem : i ∉ univ.filter (b.Edge i) := by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     intro hed
@@ -213,60 +212,51 @@ theorem joint_update_eq_mul_blanketFactor [Nonempty α] (b : BayesNet α n) (i :
 theorem blanketFactor_update_congr (b : BayesNet α n) {i : Fin n} {x x' : Fin n → α}
     (h : ∀ j ∈ b.markovBlanket i, x j = x' j) (a : α) :
     b.blanketFactor i (Function.update x i a) = b.blanketFactor i (Function.update x' i a) := by
-  have hedge : ∀ {k : Fin n} (j : b.pa k),
-      b.Edge (Fin.castLE k.2.le (j : Fin k)) k := by
-    intro k j
-    exact ⟨(j : Fin k).isLt, j.property⟩
   have hself : b.cptFactor i (Function.update x i a)
       = b.cptFactor i (Function.update x' i a) := by
-    have h1 : ∀ j : b.pa i, Function.update x i a (Fin.castLE i.2.le (j : Fin i))
-        = Function.update x' i a (Fin.castLE i.2.le (j : Fin i)) := by
-      intro j
-      have hne : Fin.castLE i.2.le (j : Fin i) ≠ i := by
-        intro hcon
-        have hcon2 := congrArg Fin.val hcon
-        rw [Fin.val_castLE] at hcon2
-        have hj := (j : Fin i).isLt
-        omega
+    refine cptFactor_congr b i fun j hj => ?_
+    rcases hj with rfl | hj
+    · rw [Function.update_self _ _ _, Function.update_self _ _ _]
+    · have hne : j ≠ i := ne_of_lt hj.1
       rw [Function.update_of_ne hne _ _, Function.update_of_ne hne _ _]
       apply h
       rw [b.mem_markovBlanket]
-      exact ⟨hne, Or.inl (hedge j)⟩
-    have h2 : Function.update x i a i = Function.update x' i a i := by
-      rw [Function.update_self _ _ _, Function.update_self _ _ _]
-    unfold cptFactor
-    simp only [h1, h2]
+      exact ⟨hne, Or.inl hj⟩
   have hchild : ∀ k ∈ univ.filter (b.Edge i), b.cptFactor k (Function.update x i a)
       = b.cptFactor k (Function.update x' i a) := by
     intro k hkmem
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkmem
-    have hki : k ≠ i := by
-      intro hcon
-      subst hcon
-      obtain ⟨hlt, -⟩ := hkmem
-      exact lt_irrefl _ hlt
-    have hkmem' : k ∈ b.markovBlanket i := by
+    refine cptFactor_congr b k fun j hj => ?_
+    by_cases hji : j = i
+    · rw [hji, Function.update_self _ _ _, Function.update_self _ _ _]
+    · rw [Function.update_of_ne hji _ _, Function.update_of_ne hji _ _]
+      apply h
       rw [b.mem_markovBlanket]
-      exact ⟨hki, Or.inr (Or.inl hkmem)⟩
-    have h1 : ∀ j : b.pa k, Function.update x i a (Fin.castLE k.2.le (j : Fin k))
-        = Function.update x' i a (Fin.castLE k.2.le (j : Fin k)) := by
-      intro j
-      by_cases hqi : Fin.castLE k.2.le (j : Fin k) = i
-      · rw [hqi]
-        rw [Function.update_self _ _ _, Function.update_self _ _ _]
-      · rw [Function.update_of_ne hqi _ _, Function.update_of_ne hqi _ _]
-        apply h
-        rw [b.mem_markovBlanket]
-        exact ⟨hqi, Or.inr (Or.inr ⟨k, hkmem, hedge j⟩)⟩
-    have h2 : Function.update x i a k = Function.update x' i a k := by
-      rw [Function.update_of_ne hki _ _, Function.update_of_ne hki _ _]
-      exact h k hkmem'
-    unfold cptFactor
-    simp only [h1, h2]
+      rcases hj with rfl | hj
+      · exact ⟨hji, Or.inr (Or.inl hkmem)⟩
+      · exact ⟨hji, Or.inr (Or.inr ⟨k, hkmem, hj⟩)⟩
   unfold blanketFactor
   rw [hself]
   congr 1
   exact Finset.prod_congr rfl hchild
+
+/-- Extending the evidence commutes with updating a non-evidence coordinate:
+`extendEvidence E e (update z i a) = update (extendEvidence E e z) i.1 a`. -/
+private theorem extendEvidence_update (E : Finset (Fin n)) (e : Fin n → α)
+    (z : {i : Fin n // i ∉ E} → α) (i : {i : Fin n // i ∉ E}) (a : α) :
+    extendEvidence E e (Function.update z i a) =
+      Function.update (extendEvidence E e z) i.1 a := by
+  have hext : ∀ w : {i : Fin n // i ∉ E} → α,
+      extendEvidence E e w = Function.extend Subtype.val w e := by
+    intro w
+    funext k
+    by_cases hkE : k ∈ E
+    · rw [extendEvidence_agree E e w k hkE]
+      exact (Function.extend_apply' w e k fun ⟨j, hj⟩ => j.2 (hj ▸ hkE)).symm
+    · simp only [extendEvidence, dite_eq_right hkE]
+      exact (Subtype.val_injective.extend_apply w e ⟨k, hkE⟩).symm
+  rw [hext, hext]
+  exact Subtype.val_injective.extend_update z e i a
 
 /-- **Full-conditional formula.** The Atlas Gibbs conditional of the posterior at a
 non-evidence variable is the normalized product of the variable's own table entry and the
@@ -277,28 +267,13 @@ theorem condLaw_posteriorFree [Fintype α] [DecidableEq α] [Nonempty α] {b : B
     condLaw (b.posteriorFree E e hE) (posteriorFree_ne_zero hb E e hE) i z =
       blanketLaw hb E e i z := by
   classical
-  have hcomm : ∀ a : α, extendEvidence E e (Function.update z i a) =
-      Function.update (extendEvidence E e z) i.1 a := by
-    intro a
-    funext k
-    by_cases hkE : k ∈ E
-    · have hki : k ≠ i.1 := fun h => i.2 (h ▸ hkE)
-      simp only [extendEvidence, dite_eq_left hkE, Function.update_of_ne hki]
-    · by_cases hki : k = i.1
-      · subst hki
-        have hsub : (⟨i.1, hkE⟩ : {i : Fin n // i ∉ E}) = i := Subtype.ext rfl
-        simp only [extendEvidence, dite_eq_right hkE, hsub, Function.update_self]
-      · have hsub : (⟨k, hkE⟩ : {i : Fin n // i ∉ E}) ≠ i :=
-          fun h => hki (congrArg Subtype.val h)
-        simp only [extendEvidence, dite_eq_right hkE, Function.update_of_ne hki,
-          Function.update_of_ne hsub]
   have hsplit : ∀ a : α, b.joint (extendEvidence E e (Function.update z i a)) =
       (∏ k ∈ (insert i.1 (univ.filter (b.Edge i.1)))ᶜ,
         b.cptFactor k (extendEvidence E e z)) *
         b.blanketFactor i.1 (extendEvidence E e (Function.update z i a)) := by
     intro a
     have h := joint_update_eq_mul_blanketFactor b i.1 (extendEvidence E e z) a
-    rwa [← hcomm a] at h
+    rwa [← extendEvidence_update E e z i a] at h
   set C : ℝ := ∏ k ∈ (insert i.1 (univ.filter (b.Edge i.1)))ᶜ,
     b.cptFactor k (extendEvidence E e z) with hC
   have hCpos : 0 < C := by
@@ -375,29 +350,13 @@ theorem condLaw_posteriorFree_congr [Fintype α] [DecidableEq α] [Nonempty α]
     condLaw (b.posteriorFree E e hE) (posteriorFree_ne_zero hb E e hE) i z =
       condLaw (b.posteriorFree E e hE) (posteriorFree_ne_zero hb E e hE) i z' := by
   classical
-  have hcomm : ∀ (w : {i : Fin n // i ∉ E} → α) (a : α),
-      extendEvidence E e (Function.update w i a) =
-        Function.update (extendEvidence E e w) i.1 a := by
-    intro w a
-    funext k
-    by_cases hkE : k ∈ E
-    · have hki : k ≠ i.1 := fun h => i.2 (h ▸ hkE)
-      simp only [extendEvidence, dite_eq_left hkE, Function.update_of_ne hki]
-    · by_cases hki : k = i.1
-      · subst hki
-        have hsub : (⟨i.1, hkE⟩ : {i : Fin n // i ∉ E}) = i := Subtype.ext rfl
-        simp only [extendEvidence, dite_eq_right hkE, hsub, Function.update_self]
-      · have hsub : (⟨k, hkE⟩ : {i : Fin n // i ∉ E}) ≠ i :=
-          fun h => hki (congrArg Subtype.val h)
-        simp only [extendEvidence, dite_eq_right hkE, Function.update_of_ne hki,
-          Function.update_of_ne hsub]
   have hfun : (fun a => ENNReal.ofReal
         (b.blanketFactor i.1 (extendEvidence E e (Function.update z i a)))) =
       (fun a => ENNReal.ofReal
         (b.blanketFactor i.1 (extendEvidence E e (Function.update z' i a)))) := by
     funext a
     congr 1
-    rw [hcomm z a, hcomm z' a]
+    rw [extendEvidence_update E e z i a, extendEvidence_update E e z' i a]
     exact blanketFactor_update_congr b h a
   rw [condLaw_posteriorFree hb E e hE i z, condLaw_posteriorFree hb E e hE i z']
   simp only [blanketLaw, hfun]
