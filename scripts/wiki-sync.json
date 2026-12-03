@@ -83231,6 +83231,7 @@
 "MathlibExt.GameTheory.PotentialGame.isPureNash_iff_root": "0927b4b719f5c716",
 "MathlibExt.GameTheory.PotentialGame.isWeightedPotential_iff_isExactPotential_div": "34de88925cb4de9d",
 "MathlibExt.GameTheory.PotentialGame.isWeightedPotential_one_iff_isExactPotential": "7bdf9a01b18c0063",
+"MathlibExt.GameTheory.PotentialTypesWanted.potentialTypes_characterization": "70c45f5d87669cd3",
 "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy": "c2c77dd346ba4e21",
 "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy.le_iff": "105a9733a36fa4c7",
 "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy.mono": "2b8fa0f05d2bc212",
