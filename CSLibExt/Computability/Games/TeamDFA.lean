@@ -103,8 +103,8 @@ structure Position (Q : Type*) where
 
 variable (G : TeamDFA Q) (C : Policy P)
 
-/-- Compute one full round. The DFA reads `b₀, b₁, m₀, m₁` in order; communication changes the
-players' information, not the DFA's input alphabet or the four submitted bits. -/
+/-- Compute one full round. The DFA reads exactly `b₀, b₁, m₀, m₁`, in that order. Messages may
+change the team's moves but are not themselves fed to the DFA. -/
 def round (s : (i : Bool) → Strategy C i) (p : P) (before : Position Q) (b : Bool → Bool) :
     Position Q :=
   let mid i := (s i).sendMid p (before.past i) (b i)
