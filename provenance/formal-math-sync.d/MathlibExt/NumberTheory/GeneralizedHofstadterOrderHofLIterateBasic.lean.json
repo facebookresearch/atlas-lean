@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterOrderHofLIterateBasic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eee95382d67f86f15fb88252d472d83ec363f314dd5aa073ee8853994add43f1", "rationale": "Prove the shifted Hofstadter iterate difference statement moved from WantedExt, using the initial values and recurrence for iterates at one."}
+  ]
+}
