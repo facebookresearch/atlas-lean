@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.Tactic
 
 /-!
-# Scalar comparison bounds for linear decay and drift
+# Scalar comparison bounds and a nonvanishing criterion
 
 Comparison estimates on `[0, t]` for real functions with two-sided derivatives, shared by the
 uniform quasi-steady-state bounds for irreversible and reversible Michaelis–Menten kinetics,
@@ -34,7 +34,7 @@ and a scalar nonvanishing criterion from a divergent reciprocal integral.
   `d ≤ 0` for the two-sided form), with `H' = h`, `H(0) = 0` and `H ≥ 0`, then
   `d(t) ≤ |d(0)| + H(t)` (resp. `|d(t)| ≤ …`).
 * `ne_zero_of_lintegral_one_div_eq_top`: a positive scalar trajectory cannot reach zero
-  on a compact interval if its speed is bounded below by `-K * a(y)` and `1/a` has
+  on a compact interval if its derivative is bounded below by `-K * a(y)` and `1/a` has
   divergent integral at zero.
 
 ## References
@@ -144,15 +144,22 @@ open MeasureTheory in
 /-- **Nonvanishing from a divergent reciprocal integral.** Suppose `a` is continuous and
 positive on `(0, ∞)` and the integral of `1 / a` over `(0, ε]` is infinite for some `ε > 0`.
 Let `s < T`. If `y` is continuous on `[s, T]`, positive on `[s, T)`, and on `(s, T)` its
-derivative is `a (y r)` times a factor bounded below by `-K` for `K ≥ 0`, then `y T ≠ 0`. -/
+derivative is `a (y r)` times a factor bounded below by `-K`, then `y T ≠ 0`. -/
 theorem ne_zero_of_lintegral_one_div_eq_top {a y : ℝ → ℝ} {s T ε K : ℝ}
     (ha : ContinuousOn a (Ioi 0)) (ha_pos : ∀ r > 0, 0 < a r)
-    (hsT : s < T) (hε : 0 < ε) (hK : 0 ≤ K)
+    (hsT : s < T)
     (hy : ContinuousOn y (Icc s T))
     (hy_pos : ∀ r ∈ Ico s T, 0 < y r)
     (hderiv : ∀ r ∈ Ioo s T, ∃ g : ℝ, -K ≤ g ∧ HasDerivAt y (a (y r) * g) r)
     (hinf : ∫⁻ z in Ioc 0 ε, ENNReal.ofReal (1 / a z) = ⊤) : y T ≠ 0 := by
+  have hε : 0 < ε := by
+    by_contra! h
+    have hempty : Ioc (0 : ℝ) ε = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ hz =>
+      (not_lt_of_ge (hz.2.trans h)) hz.1
+    simp [hempty] at hinf
   intro hyT
+  let B := max K 0
+  have hB : 0 ≤ B := le_max_right _ _
   -- Integrate only away from zero. The finite rate bound controls all positive cutoffs.
   let f : ℝ → ℝ := fun z => 1 / a z
   let H : ℝ → ℝ := fun u => ∫ z in u..ε, f z
@@ -163,24 +170,24 @@ theorem ne_zero_of_lintegral_one_div_eq_top {a y : ℝ → ℝ} {s T ε K : ℝ}
     intervalIntegral.integral_hasDerivAt_left (hf.mono (hsub l hl)).intervalIntegrable
       (hf.stronglyMeasurableAtFilter isOpen_Ioi _ hl)
       (hf.continuousAt (isOpen_Ioi.mem_nhds hl))
-  have hbound (r : ℝ) (hr : r ∈ Ico s T) : H (y r) ≤ H (y s) + K * (T - s) := by
-    have hcont : ContinuousOn (fun z => H (y z) - K * z) (Icc s r) := by
+  have hbound (r : ℝ) (hr : r ∈ Ico s T) : H (y r) ≤ H (y s) + B * (T - s) := by
+    have hcont : ContinuousOn (fun z => H (y z) - B * z) (Icc s r) := by
       have hHy : ContinuousOn (fun z => H (y z)) (Icc s r) := by
         intro z hz
         have hzy := (hy z ⟨hz.1, hz.2.trans hr.2.le⟩).mono (Icc_subset_Icc_right hr.2.le)
         exact (hH _ (hy_pos z ⟨hz.1, hz.2.trans_lt hr.2⟩)).continuousAt.comp_continuousWithinAt hzy
       exact hHy.sub (continuous_const.mul continuous_id).continuousOn
     have hcomp (z : ℝ) (hz : z ∈ Ioo s r) :
-        ∃ g ≥ -K, HasDerivAt (fun u => H (y u) - K * u) (-g - K) z := by
+        ∃ g ≥ -B, HasDerivAt (fun u => H (y u) - B * u) (-g - B) z := by
       have hp := hy_pos z ⟨hz.1.le, hz.2.trans hr.2⟩
       obtain ⟨g, hge, hg⟩ := hderiv z ⟨hz.1, hz.2.trans hr.2⟩
-      refine ⟨g, hge, ?_⟩
-      have hd : HasDerivAt (fun u => H (y u) - K * u)
-          (-f (y z) * (a (y z) * g) - K * 1) z :=
-        ((hH _ hp).comp z hg).fun_sub ((hasDerivAt_id' z).const_mul K)
+      refine ⟨g, (neg_le_neg (le_max_left K 0)).trans hge, ?_⟩
+      have hd : HasDerivAt (fun u => H (y u) - B * u)
+          (-f (y z) * (a (y z) * g) - B * 1) z :=
+        ((hH _ hp).comp z hg).fun_sub ((hasDerivAt_id' z).const_mul B)
       dsimp only [f] at hd
       rwa [mul_one, neg_mul, one_div, ← mul_assoc, inv_mul_cancel₀ (ha_pos _ hp).ne', one_mul] at hd
-    have hanti : AntitoneOn (fun z => H (y z) - K * z) (Icc s r) := by
+    have hanti : AntitoneOn (fun z => H (y z) - B * z) (Icc s r) := by
       refine antitoneOn_of_deriv_nonpos (convex_Icc s r) hcont ?_ ?_
       · intro z hz
         rw [interior_Icc] at hz
@@ -193,9 +200,9 @@ theorem ne_zero_of_lintegral_one_div_eq_top {a y : ℝ → ℝ} {s T ε K : ℝ}
         linarith
     have hs := hanti (left_mem_Icc.mpr hr.1) (right_mem_Icc.mpr hr.1) hr.1
     dsimp at hs
-    linarith [mul_le_mul_of_nonneg_left (sub_le_sub_right hr.2.le s) hK]
+    linarith [mul_le_mul_of_nonneg_left (sub_le_sub_right hr.2.le s) hB]
   have hcut (l : ℝ) (hl : 0 < l) (hle : l ≤ ε) :
-      (∫⁻ z in Ioc l ε, ENNReal.ofReal (f z)) ≤ ENNReal.ofReal (H (y s) + K * (T - s)) := by
+      (∫⁻ z in Ioc l ε, ENNReal.ofReal (f z)) ≤ ENNReal.ofReal (H (y s) + B * (T - s)) := by
     have hspos := hy_pos s ⟨le_rfl, hsT⟩
     let q := min l (y s / 2)
     have hq : 0 < q := lt_min hl (by positivity)
@@ -235,7 +242,7 @@ theorem ne_zero_of_lintegral_one_div_eq_top {a y : ℝ → ℝ} {s T ε K : ℝ}
   change (∫⁻ z in Ioc 0 ε, ENNReal.ofReal (f z)) = ⊤ at hinf
   rw [← hU, setLIntegral_iUnion_of_directed (fun z => ENNReal.ofReal (f z))] at hinf
   · have hfin : (⨆ n, ∫⁻ z in Ioc (cut n) ε, ENNReal.ofReal (f z)) ≤
-        ENNReal.ofReal (H (y s) + K * (T - s)) := iSup_le fun n => hcut _ (hc_pos n) (hc_le n)
+        ENNReal.ofReal (H (y s) + B * (T - s)) := iSup_le fun n => hcut _ (hc_pos n) (hc_le n)
     rw [hinf, top_le_iff] at hfin
     exact ENNReal.ofReal_ne_top hfin
   · exact (show Monotone (fun n => Ioc (cut n) ε) from

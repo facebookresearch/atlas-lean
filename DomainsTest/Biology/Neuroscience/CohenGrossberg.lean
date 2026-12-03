@@ -21,7 +21,6 @@ import Mathlib.Tactic.Ring
 
 open Filter MeasureTheory Topology
 open Domains.Biology.Neuroscience.CohenGrossberg
-open WantedExt.Biology.Neuroscience.CohenGrossbergWanted
 
 private def amplification : Fin 2 → ℝ → ℝ := fun _ _ => 1
 private def input : Fin 2 → ℝ → ℝ := fun _ _ => 5

@@ -68,7 +68,7 @@ example : exp (-(1 : ℝ)) ≠ 0 := by
           (hasFiniteIntegral_iff_ofReal hnonneg).2 (lt_top_iff_ne_top.mpr hfinite)⟩
     simp [intervalIntegrable_inv_iff] at hint
   refine ne_zero_of_lintegral_one_div_eq_top (a := id) (y := fun t ↦ exp (-t)) (K := 1)
-    continuous_id.continuousOn (fun _ hx ↦ hx) zero_lt_one zero_lt_one zero_le_one
+    continuous_id.continuousOn (fun _ hx ↦ hx) zero_lt_one
     (continuous_exp.comp continuous_neg).continuousOn (fun _ _ ↦ exp_pos _) ?_ hdiv
   intro t _
   exact ⟨-1, le_rfl, by simpa using ((hasDerivAt_id' t).neg.exp)⟩
