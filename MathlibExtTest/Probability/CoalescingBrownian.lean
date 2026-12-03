@@ -151,6 +151,131 @@ private theorem gridSeamCollision : gridPaths .line apart 1 2 = 2 ∧
     change ((lift 0 2 : ℝ) : AddCircle (1 : ℝ)) = _
     rw [older]
 
+-- Formula for one insertion, including both sides of the attained first-contact time.
+private theorem insert_at_first {n : ℕ} {E : Type*} (x : Fin n → ℝ≥0 → E) {i j : Fin n}
+    {s : ℝ≥0} (hs : IsLeast {t | ∃ k < i, x i t = x k t} s)
+    (hj : IsLeast {k | k < i ∧ x i s = x k s} j) (k : Fin n) (t : ℝ≥0) :
+    attachPath x i k t = if k = i ∧ s ≤ t then x j t else x k t := by
+  classical
+  by_cases hk : k = i
+  · subst k
+    by_cases ht : s ≤ t
+    · simpa [ht] using attachPath_after x hs hj ht
+    · simp [attachPath, hs.csInf_eq, ht]
+  · simp [attachPath, hk]
+
+private noncomputable def displacement (i : Fin 3) (t : ℝ≥0) : ℝ :=
+  if i = 0 then 0 else if i = 1 then (t : ℝ) / 6 else -(t : ℝ) / 6
+
+private noncomputable def tripleRaw (i : Fin 3) (t : ℝ≥0) : AddCircle (1 : ℝ) :=
+  Geometry.circle.project (((i.val : ℝ) + 1) / 3 + displacement i t)
+
+private theorem triple_raw (t : ℝ≥0) :
+    tripleRaw 0 t = ((1 / 3 : ℝ) : AddCircle (1 : ℝ)) ∧
+    tripleRaw 1 t = ((2 / 3 + (t : ℝ) / 6 : ℝ) : AddCircle (1 : ℝ)) ∧
+    tripleRaw 2 t = ((1 - (t : ℝ) / 6 : ℝ) : AddCircle (1 : ℝ)) := by
+  norm_num [tripleRaw, Geometry.project, displacement, sub_eq_add_neg, neg_div]
+
+private theorem not_one_turn_apart {a b : ℝ} (hp : 0 < a - b) (hlt : a - b < 1) :
+    (a : AddCircle (1 : ℝ)) ≠ (b : AddCircle (1 : ℝ)) := by
+  intro h
+  rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff] at h
+  obtain ⟨k, hk⟩ := h
+  simp only [zsmul_eq_mul, mul_one] at hk
+  rw [← hk] at hp hlt
+  have hk₁ : (0 : ℤ) < k := by exact_mod_cast hp
+  have hk₂ : k < (1 : ℤ) := by exact_mod_cast hlt
+  omega
+
+-- Label 1 first meets 0 at time 4 (a full turn apart in the lift).
+private theorem firstOne : IsLeast {t | ∃ j < (1 : Fin 3), tripleRaw 1 t = tripleRaw j t} 4 := by
+  constructor
+  · refine ⟨0, by decide, ?_⟩
+    rw [(triple_raw 4).2.1, (triple_raw 4).1]
+    convert AddCircle.coe_add_period (1 : ℝ) (1 / 3) using 2
+    norm_num
+  · rintro t ⟨j, hj, hit⟩
+    have : j = 0 := Fin.ext (by omega)
+    rw [this, (triple_raw t).2.1, (triple_raw t).1] at hit
+    by_contra! ht
+    have ht' : (t : ℝ) < 4 := ht
+    exact not_one_turn_apart (by linarith [t.coe_nonneg]) (by linarith) hit
+
+private noncomputable def stageOne := attachPath tripleRaw 1
+
+private theorem stageOne_path (k : Fin 3) (t : ℝ≥0) :
+    stageOne k t = if k = 1 ∧ 4 ≤ t then tripleRaw 0 t else tripleRaw k t := by
+  have hz : IsLeast {j | j < (1 : Fin 3) ∧ tripleRaw 1 4 = tripleRaw j 4} 0 := by
+    obtain ⟨j, hj, h⟩ := firstOne.1
+    have : j = 0 := Fin.ext (by omega)
+    exact ⟨⟨by decide, this ▸ h⟩, fun _ _ => Fin.zero_le _⟩
+  exact insert_at_first tripleRaw firstOne hz k t
+
+-- A separation in the open interval (0,1) excludes every competing modular hit:
+-- label 2 cannot meet 0 by time 1, nor label 1 before time 1.
+private theorem two_misses_zero {t : ℝ≥0} (ht : t ≤ 1) : stageOne 2 t ≠ stageOne 0 t := by
+  simp only [stageOne_path, show (2 : Fin 3) ≠ 1 by decide, zero_ne_one, false_and, ite_false,
+    (triple_raw t).2.2, (triple_raw t).1]
+  have ht' : (t : ℝ) ≤ 1 := ht
+  exact not_one_turn_apart (by linarith) (by linarith [t.coe_nonneg])
+
+private theorem firstTwo : IsLeast {t | ∃ j < (2 : Fin 3), stageOne 2 t = stageOne j t} 1 := by
+  constructor
+  · refine ⟨1, by decide, ?_⟩
+    norm_num [stageOne_path, (triple_raw 1).2.1, (triple_raw 1).2.2]
+  · rintro t ⟨j, hj, hit⟩
+    by_contra! ht
+    have ht' : (t : ℝ) < 1 := ht
+    have h4 : ¬(4 : ℝ≥0) ≤ t := not_le_of_gt (ht.trans (by norm_num))
+    rcases eq_or_ne j 0 with rfl | hj0
+    · exact two_misses_zero ht.le hit
+    · have hj1 : j = 1 := Fin.ext (by omega)
+      subst j
+      simp only [stageOne_path, h4, and_false, ite_false, (triple_raw t).2.2,
+        (triple_raw t).2.1] at hit
+      exact not_one_turn_apart (by linarith) (by linarith [t.coe_nonneg]) hit
+
+private theorem firstTwoLabel : IsLeast {j | j < (2 : Fin 3) ∧ stageOne 2 1 = stageOne j 1} 1 := by
+  obtain ⟨j, hj, he⟩ := firstTwo.1
+  have hn : j ≠ 0 := fun h => two_misses_zero le_rfl (h ▸ he)
+  have ho : j = 1 := Fin.ext (by omega)
+  refine ⟨⟨by decide, ho ▸ he⟩, ?_⟩
+  rintro k ⟨_, hk⟩
+  have : k ≠ 0 := fun h => two_misses_zero le_rfl (h ▸ hk)
+  omega
+
+-- The youngest label inherits the middle label's *coalesced* future, not its free driver.
+private theorem inherited_grid_path (k : Fin 3) (t : ℝ≥0) :
+    gridPaths .circle displacement k t =
+      if k = 2 ∧ 1 ≤ t then (if 4 ≤ t then tripleRaw 0 t else tripleRaw 1 t)
+      else if k = 1 ∧ 4 ≤ t then tripleRaw 0 t else tripleRaw k t := by
+  have order : List.finRange 3 = [0, 1, 2] := by decide
+  have h0 : attachPath tripleRaw 0 = tripleRaw := by simp [attachPath]
+  change coalesce tripleRaw k t = _
+  simp only [coalesce, order, List.foldl_cons, List.foldl_nil, h0]
+  change attachPath stageOne 2 k t = _
+  rw [insert_at_first stageOne firstTwo firstTwoLabel, stageOne_path, stageOne_path]
+  simp
+
+private theorem inherited_grid_values :
+    gridPaths .circle displacement 2 1 = ((5 / 6 : ℝ) : AddCircle (1 : ℝ)) ∧
+    (∀ i, gridPaths .circle displacement i 4 = ((1 / 3 : ℝ) : AddCircle (1 : ℝ))) ∧
+    (∀ i, gridPaths .circle displacement i 5 = ((1 / 3 : ℝ) : AddCircle (1 : ℝ))) ∧
+    tripleRaw 1 5 = ((1 / 2 : ℝ) : AddCircle (1 : ℝ)) ∧
+    tripleRaw 1 5 ≠ gridPaths .circle displacement 2 5 := by
+  have hraw : tripleRaw 1 5 = ((1 / 2 : ℝ) : AddCircle (1 : ℝ)) := by
+    rw [(triple_raw 5).2.1]
+    convert AddCircle.coe_add_period (1 : ℝ) (1 / 2) using 2
+    norm_num
+  have hpos (t : ℝ≥0) (ht : 4 ≤ t) (k : Fin 3) :
+      gridPaths .circle displacement k t = ((1 / 3 : ℝ) : AddCircle (1 : ℝ)) := by
+    have h₁ : 1 ≤ t := le_trans (by norm_num : (1 : ℝ≥0) ≤ 4) ht
+    fin_cases k <;> simp [inherited_grid_path, ht, h₁, (triple_raw t).1]
+  refine ⟨?_, hpos 4 le_rfl, hpos 5 (by norm_num), hraw, ?_⟩
+  · norm_num [inherited_grid_path, (triple_raw 1).2.1]
+  · rw [hraw, hpos 5 (by norm_num)]
+    exact not_one_turn_apart (by norm_num) (by norm_num)
+
 -- Degenerate zero rate is allowed: even a positive-length run then contributes no marks.
 private theorem zeroMarks : (piPoissonKernel (Fin 2) (fun _ => 0)).map
     (fun k => ∑ i, k i) = Measure.dirac 0 := by
