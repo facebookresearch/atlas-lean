@@ -25,6 +25,7 @@ threshold corrected for the number of windows tested.
 - [Codon as a triple of nucleotides](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
 - [Codons differing at exactly one position](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/is-single-change.md)
 - [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
 
 ## Remarks
 
