@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence/E2.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "20f2f51b106206448e2a8a59a490cd8f80d4b1ce5aaa5a823e1d303fff6b15a6",
-      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. The canonical interval presentation and the actual first-page naturality law use the same literal finite integer successor and typed native core index and degree laws. Native finite truncation functor equalities and interval object/map laws identify the unchanged naturality square without abstracting a functor beneath a fixed page isomorphism."
+      "published_sha256": "228aa122c9e49239341ba126c75a6897abce408db93d9c5fe06b7eaaaf075454",
+      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. The canonical interval and actual first-page naturality use the same literal finite integer successor and typed native core index and degree laws. Unfolding the public spectral-object and spectral-sequence definitions matches their native page objects; finite truncation functor equalities and interval object/map laws identify the unchanged naturality square."
     }
   ]
 }
