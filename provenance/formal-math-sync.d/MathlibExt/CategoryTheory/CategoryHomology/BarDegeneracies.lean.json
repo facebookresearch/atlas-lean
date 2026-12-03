@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/CategoryHomology/BarDegeneracies.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8350db2e2bc04bec630063066bdcbd4b483ab1dceda086f81449ca904c7dfd68", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. Also resolve the canonical CategoryTheory.nerve degeneracy endpoint arrows and unfold their generic mapLeftHom definition in the existing simplicial identity proof; all original statements, hypotheses, coefficient maps, universes and clients are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "28550aabd8683f2624f130afa503deeaddf39ecfd783986c11c327f17b00e990"}
+  ]
+}
