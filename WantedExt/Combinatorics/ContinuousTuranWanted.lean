@@ -399,16 +399,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
 
-/-- **Continuity of the d-dimensional continuous Turán number.** For every natural number $d$
-and every $P \subseteq \mathbb{R}^d$, the $d$-dimensional continuous Turán number
-$\mathrm{opx}(n, P, d)$ is a continuous function of $n$ on $(0, \infty)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.4
-(`integers-2024-A1-prop-5-4`). -/
-public theorem_wanted opxD_continuousOn {d : ℕ} (P : Set (Fin d → ℝ)) :
-    ContinuousOn (fun n => opxD d n P) (Set.Ioi 0)
-
-
 /-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
 whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be
 the set obtained by deleting the last coordinate of each point of $P$. Then for every real number
