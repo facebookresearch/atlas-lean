@@ -14,6 +14,7 @@ module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
+public import Mathlib.Algebra.Homology.HomotopyCategory.SpectralObject
 
 /-!
 # Connecting morphisms of degreewise split short exact sequences
@@ -203,5 +204,91 @@ theorem mappingCone.shiftMap_eq_shortExact_delta
     CategoryTheory.Pretriangulated.Triangle.mk_mor₃, HomologicalComplex.homologyFunctor_obj,
     Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Category.comp_id] at h'
   exact (Category.comp_id _).symm.trans h'
+
+/-- Mapping an interval arrow through a functor does not change its cone
+under the canonical presentation isomorphism. -/
+@[simp]
+theorem mappingCone.mapComposableArrowsObjMk₁Iso_hom
+    {D : Type*} [Category D] (F : D ⥤ CochainComplex C ℤ)
+    {X Y : D} (f : X ⟶ Y) :
+    (HomotopyCategory.composableArrowsFunctor C).map
+        (F.mapComposableArrowsObjMk₁Iso f).hom = 𝟙 _ := by
+  change mappingCone.map (F.map f) (F.map f) (𝟙 _) (𝟙 _) _ = _
+  exact mappingCone.map_id (F.map f)
+
+/-- The inverse canonical presentation of a mapped interval arrow
+also induces the identity on its cone. -/
+@[simp]
+theorem mappingCone.mapComposableArrowsObjMk₁Iso_inv
+    {D : Type*} [Category D] (F : D ⥤ CochainComplex C ℤ)
+    {X Y : D} (f : X ⟶ Y) :
+    (HomotopyCategory.composableArrowsFunctor C).map
+        (F.mapComposableArrowsObjMk₁Iso f).inv = 𝟙 _ := by
+  change mappingCone.map (F.map f) (F.map f) (𝟙 _) (𝟙 _) _ = _
+  exact mappingCone.map_id (F.map f)
+
+/-- An isomorphism of the source gives an isomorphism between the
+transported inclusion and the original short-exact inclusion. -/
+def mappingCone.middleIsoArrow
+    (S T : ShortComplex (CochainComplex C ℤ)) (a : S.X₁ ≅ T.X₂) :
+    CategoryTheory.ComposableArrows.mk₁ (a.inv ≫ S.f) ≅
+      CategoryTheory.ComposableArrows.mk₁ S.f :=
+  CategoryTheory.ComposableArrows.isoMk₁ a.symm (Iso.refl _) (by
+    simp only [Iso.symm_hom, Iso.refl_hom, Category.comp_id])
+
+/-- The cone isomorphism induced by transport of the inclusion's source. -/
+def mappingCone.middleIsoCone
+    (S T : ShortComplex (CochainComplex C ℤ)) (a : S.X₁ ≅ T.X₂) :
+    CochainComplex.mappingCone (a.inv ≫ S.f) ≅ CochainComplex.mappingCone S.f :=
+  (HomotopyCategory.composableArrowsFunctor C).mapIso (mappingCone.middleIsoArrow S T a)
+
+/-- Compatibility of the cone connecting cochain with transport of its source. -/
+@[reassoc]
+theorem mappingCone.middleIsoCone_triangle
+    (S T : ShortComplex (CochainComplex C ℤ)) (a : S.X₁ ≅ T.X₂) :
+    (mappingCone.middleIsoCone S T a).hom ≫ (mappingCone.triangle S.f).mor₃ =
+      (mappingCone.triangle (a.inv ≫ S.f)).mor₃ ≫ a.inv⟦(1 : ℤ)⟧' := by
+  let u := mappingCone.middleIsoArrow S T a
+  let φ := mappingCone.triangleMap (a.inv ≫ S.f) S.f a.inv (𝟙 S.X₂)
+    (CategoryTheory.ComposableArrows.naturality' u.hom 0 1)
+  exact φ.comm₃
+
+/-- The cone-composition boundary is the connecting cochain followed by
+the middle-stage isomorphism and cone inclusion. -/
+theorem mappingCone.middleIsoCone_compTriangle
+    (S T : ShortComplex (CochainComplex C ℤ)) (a : S.X₁ ≅ T.X₂) :
+    (mappingCone.middleIsoCone S T a).inv ≫
+        (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)).mor₃ =
+      (mappingCone.triangle S.f).mor₃ ≫ (a.hom ≫ mappingCone.inr T.f)⟦(1 : ℤ)⟧' := by
+  let e := mappingCone.middleIsoCone S T a
+  rw [CochainComplex.mappingConeCompTriangle_mor₃]
+  apply (cancel_epi e.hom).1
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, Functor.map_comp]
+  rw [mappingCone.middleIsoCone_triangle_assoc S T a]
+  have ha := congrArg (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).map
+    a.inv_hom_id
+  simp only [Functor.map_comp, Functor.map_id] at ha
+  rw [reassoc_of% ha, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The cone-composition homology boundary is the short-exact connecting
+morphism followed by the middle-stage isomorphism and cone inclusion. -/
+@[reassoc]
+theorem mappingCone.middleIsoCone_compTriangle_homology
+    (S T : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
+    (a : S.X₁ ≅ T.X₂) (n n' : ℤ) (hnn' : n + 1 = n') :
+    HomologicalComplex.homologyMap (mappingCone.middleIsoCone S T a).inv n ≫
+        (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
+          (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)).mor₃ n n'
+            (by omega) =
+      HomologicalComplex.homologyMap (mappingCone.descShortComplex S) n ≫
+        hS.δ n n' hnn' ≫ HomologicalComplex.homologyMap a.hom n' ≫
+          HomologicalComplex.homologyMap (mappingCone.inr T.f) n' := by
+  let H := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0
+  change (H.shift n).map (mappingCone.middleIsoCone S T a).inv ≫ H.shiftMap _ n n'
+      (by omega) = _
+  rw [← CategoryTheory.Functor.shiftMap_comp', mappingCone.middleIsoCone_compTriangle,
+    CategoryTheory.Functor.shiftMap_comp, mappingCone.shiftMap_eq_shortExact_delta S hS n n' hnn']
+  simp only [HomologicalComplex.homologyMap_comp, Category.assoc]
 
 end CochainComplex
