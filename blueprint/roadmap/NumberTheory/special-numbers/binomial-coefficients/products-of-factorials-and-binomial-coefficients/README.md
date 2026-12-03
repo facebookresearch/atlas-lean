@@ -1,6 +1,7 @@
 # Products of factorials and binomial coefficients
 
 - [Glaisher–Kinkelin constant](glaisher-kinkelin-constant.md)
+- [Positivity of the Glaisher–Kinkelin constant](glaisher-kinkelin-constant-pos.md)
 - [Logarithm of the Glaisher–Kinkelin constant](log-glaisher-kinkelin-constant.md)
 - [Factorial-product constants](factorial-product-constant.md)
 - [Logarithm of the first factorial product constant](log-factorial-product-constant-one.md)
@@ -13,6 +14,10 @@
 - [The factorial-product constants decrease strictly to $1$](factorial-product-constant-strict-anti-t.md)
 - [Bounds for $1/a + 1/b - 1/(a+b)$](inv-add-inv-sub-inv-add-bounds.md)
 - [Bounds for the binomial-product constants](factorial-product-constant-ratio-mem-ico.md)
+- [Logarithmic Stirling remainder](stirling-remainder.md)
+- [Robbins bounds for the Stirling remainder](stirling-remainder-bounds.md)
+- [Difference of Stirling remainders](stirling-remainder-sub-lt.md)
+- [Log-factorial with Stirling remainder](log-factorial-stirling-remainder.md)
 - [Asymptotics of products of multinomial coefficients](tendsto-prod-multinomial-div.md)
 - [Weighted Log](weighted-log.md)
 - [Factorial Main](factorial-main.md)
