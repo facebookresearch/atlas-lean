@@ -128,7 +128,7 @@ private lemma rawClass_map {S S' : ShortComplex C} (f : S ⟶ S')
   dsimp only [rawClass]
   rw [Category.assoc, ShortComplex.homologyπ_naturality, ← Category.assoc,
     ShortComplex.liftCycles_comp_cyclesMap]
-  simpa only [h]
+  simp only [h]
 
 private lemma rawClass_precomp (S : ShortComplex C) (j : Z ⟶ S.X₂)
     (hj : j ≫ S.g = 0) (a : Z ⟶ Z) :
@@ -141,7 +141,7 @@ private lemma partial_sc_f_zero : (P.sc 0).f = 0 := by
   by_cases h : (ComplexShape.down ℕ).prev 0 = 1
   · rw [h]
     exact partial_d10
-  · exact P.shape _ 0 (by simpa [ComplexShape.down_Rel, eq_comm] using h)
+  · exact P.shape _ 0 (by simp [ComplexShape.down_Rel, eq_comm] at h)
 
 private lemma partial_cycle : partialInput ≫ (P.sc 0).g = 0 := by
   change partialInput ≫ P.d 0 ((ComplexShape.down ℕ).next 0) = 0
@@ -246,7 +246,7 @@ private lemma cone_sc_f : (cone.sc 0).f = 0 := by
   by_cases h : (ComplexShape.up ℤ).prev 0 = -1
   · rw [h]
     exact cone_dneg
-  · exact cone.shape _ 0 (by simpa [ComplexShape.up_Rel] using h)
+  · exact cone.shape _ 0 (by simp [ComplexShape.up_Rel] at h)
 
 private lemma cone_cycle : coneInput ≫ (cone.sc 0).g = 0 := by
   change coneInput ≫ cone.d 0 ((ComplexShape.up ℤ).next 0) = 0
@@ -254,7 +254,7 @@ private lemma cone_cycle : coneInput ≫ (cone.sc 0).g = 0 := by
   · rw [h]
     change (upperInput ≫ (CochainComplex.mappingCone.inr a).f 0) ≫ cone.d 0 1 = 0
     rw [Category.assoc, CochainComplex.mappingCone.inr_f_d, upper_d01, zero_comp, comp_zero]
-  · rw [cone.shape 0 _ (by simpa [ComplexShape.up_Rel] using h), comp_zero]
+  · rw [cone.shape 0 _ (by simp [ComplexShape.up_Rel] at h), comp_zero]
 
 private abbrev coneClass := rawClass (cone.sc 0) coneInput cone_cycle
 private abbrev coneCoordinate := coordinate (cone.sc 0) coneRecover cone_sc_f

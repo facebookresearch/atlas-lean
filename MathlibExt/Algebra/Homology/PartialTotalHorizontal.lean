@@ -12,7 +12,6 @@ Author: @toskua
 
 module
 
-public import Mathlib.Algebra.Homology.SpectralSequence.ComplexShape
 public import MathlibExt.Algebra.Homology.PartialTotalBasic
 
 /-!

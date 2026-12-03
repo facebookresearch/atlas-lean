@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/CochainComplex/ShortExactConnectingMap.lean", "published_sha256": "9ba1a289fc4de6a95772f3d47d9d640aca934a38562c2b0b7f1435f5a936224d", "rationale": "ATLAS extracts the native split-sequence proof from PartialTotalConnectingHorizontal into a generic cochain API with its actual mapping-cone characteristic."}
+  ]
+}

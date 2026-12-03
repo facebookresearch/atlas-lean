@@ -51,9 +51,24 @@ arbitrary second-page objects in columns p=0 and p=1. -/
 def IsTwoColumnAtTwo : Prop :=
   ∀ (p q : ℕ), 2 ≤ p → IsZero ((E.page (2 : ℤ)).X (p, q))
 
+/-- Every increasing homological spectral sequence on ℕ² has zero
+outgoing differentials from columns zero and one on pages at least two.
+The allowed target would have negative horizontal index. -/
+theorem page_d_from_survivor_eq_zero
+    (k p q : ℕ) (hp : p ≤ 1) (pq' : ℕ × ℕ) :
+    (E.page (((2 + k : ℕ) : ℤ))).d (p, q) pq' = 0 := by
+  apply (E.page (((2 + k : ℕ) : ℤ))).shape
+  intro hrel
+  simp only [ComplexShape.spectralSequenceNat_rel_iff] at hrel
+  omega
+
 namespace IsTwoColumnAtTwo
 
 variable {E}
+
+/-- The hypothesis-free outgoing-zero theorem under its original namespace. -/
+alias page_d_from_survivor_eq_zero :=
+  CategoryTheory.SpectralSequence.IncreasingHomological.page_d_from_survivor_eq_zero
 
 /-- Let C be abelian and E an increasing homological spectral sequence indexed by (p,q)∈ℕ², starting
 at page one and with page-r differential of bidegree (-r,r−1). Assume E^2_{p,q}=0 whenever p≥2.
@@ -74,19 +89,6 @@ theorem isZero_page_two_add_X (h : IsTwoColumnAtTwo E)
         (E.iso (((2 + k : ℕ) : ℤ))
           (((2 + k.succ : ℕ) : ℤ)) (p, q)
           (hrr' := by omega) (hr := by omega)).symm
-
-/-- Let C be abelian and E an increasing homological spectral sequence indexed by (p,q)∈ℕ², starting
-at page one and with page-r differential of bidegree (-r,r−1). Assume E^2_{p,q}=0 whenever p≥2.
-For k,p,q∈ℕ with p≤1 and any (a,b)∈ℕ², the differential d_{2+k}:E^{2+k}_{p,q}→E^{2+k}_{a,b} is
-zero. Its allowed target would have horizontal index p−(2+k)<0, outside the nonnegative indexing
-set. -/
-theorem page_d_from_survivor_eq_zero (_h : IsTwoColumnAtTwo E)
-    (k p q : ℕ) (hp : p ≤ 1) (pq' : ℕ × ℕ) :
-    (E.page (((2 + k : ℕ) : ℤ))).d (p, q) pq' = 0 := by
-  apply (E.page (((2 + k : ℕ) : ℤ))).shape
-  intro hrel
-  simp only [ComplexShape.spectralSequenceNat_rel_iff] at hrel
-  omega
 
 /-- Let C be abelian and E an increasing homological spectral sequence indexed by (p,q)∈ℕ², starting
 at page one and with page-r differential of bidegree (-r,r−1). Assume E^2_{p,q}=0 whenever p≥2.
@@ -118,7 +120,7 @@ noncomputable def pageSuccIso (h : IsTwoColumnAtTwo E)
   let K := E.page r
   (K.iCyclesIso (p, q)
       ((ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).next (p, q)) rfl
-      (h.page_d_from_survivor_eq_zero k p q hp _)).symm ≪≫
+      (page_d_from_survivor_eq_zero E k p q hp _)).symm ≪≫
     K.isoHomologyπ
       ((ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).prev (p, q))
       (p, q) rfl (h.page_d_to_survivor_eq_zero k p q hp _) ≪≫
@@ -137,6 +139,20 @@ noncomputable def pageTwoToPageIso (h : IsTwoColumnAtTwo E)
   Nat.rec
     (E.pageXIsoOfEq (p, q) (2 : ℤ) (((2 + 0 : ℕ) : ℤ)) (by omega))
     (fun k e => e ≪≫ h.pageSuccIso k p q hp) k
+
+/-- The canonical survivor comparison starts with the identity page coordinate. -/
+@[simp]
+theorem pageTwoToPageIso_zero (h : IsTwoColumnAtTwo E)
+    (p q : ℕ) (hp : p ≤ 1) :
+    h.pageTwoToPageIso 0 p q hp =
+      E.pageXIsoOfEq (p, q) (2 : ℤ) (((2 + 0 : ℕ) : ℤ)) (by omega) := rfl
+
+/-- Each canonical survivor comparison appends the actual next-page isomorphism. -/
+@[simp]
+theorem pageTwoToPageIso_succ (h : IsTwoColumnAtTwo E)
+    (k p q : ℕ) (hp : p ≤ 1) :
+    h.pageTwoToPageIso (k + 1) p q hp =
+      h.pageTwoToPageIso k p q hp ≪≫ h.pageSuccIso k p q hp := rfl
 
 end IsTwoColumnAtTwo
 

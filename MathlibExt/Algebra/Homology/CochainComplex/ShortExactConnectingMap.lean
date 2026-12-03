@@ -1,0 +1,198 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Author: @toskua
+-/
+
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
+public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
+
+/-!
+# Connecting morphisms of degreewise split short exact sequences
+
+For an actual short exact sequence of cochain complexes and actual splittings
+in each degree, the native splitting cocycle induces the ordinary connecting
+morphism. The comparison holds in every integer cohomological degree.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits
+
+universe v u
+
+namespace CochainComplex
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
+/-- The connecting morphism of an actual degreewise split short exact sequence
+is the homology shift map of its native splitting cocycle. -/
+theorem shortExact_delta_eq_shiftMap_homOfDegreewiseSplit
+    {S : ShortComplex (CochainComplex C ℤ)}
+    (hS : S.ShortExact)
+    (σ : ∀ i, (S.map
+      (HomologicalComplex.eval C (ComplexShape.up ℤ) i)).Splitting)
+    (n n' : ℤ) (hnn' : n + 1 = n') :
+    hS.δ n n' hnn' =
+      (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
+        (CochainComplex.homOfDegreewiseSplit S σ) n n' (by omega) := by
+  subst n'
+  let φ : S.X₃ ⟶ S.X₁⟦(1 : ℤ)⟧ :=
+    CochainComplex.homOfDegreewiseSplit S σ
+  let E₀ := HomologicalComplex.eval C (ComplexShape.up ℤ) n
+  let E₁ := HomologicalComplex.eval C (ComplexShape.up ℤ) (n + 1)
+  let S₀ := S.map E₀
+  let S₁ := S.map E₁
+  let A := S.X₃.cycles n
+  let x₃₀ : A ⟶ S₀.X₃ := S.X₃.iCycles n
+  let d₂ : S₀.X₂ ⟶ S₁.X₂ := S.X₂.d n (n + 1)
+  let d₃ : S₀.X₃ ⟶ S₁.X₃ := S.X₃.d n (n + 1)
+  let x₂₀ : A ⟶ S₀.X₂ := x₃₀ ≫ (σ n).s
+  let x₂₁ : A ⟶ S₁.X₂ := x₂₀ ≫ d₂
+  let x₁₁ : A ⟶ S₁.X₁ := x₂₁ ≫ (σ (n + 1)).r
+  have hx₂₀ : x₂₀ ≫ S₀.g = x₃₀ := by
+    dsimp only [x₂₀]
+    rw [Category.assoc, (σ n).s_g, Category.comp_id]
+  have hcomm : d₂ ≫ S₁.g = S₀.g ≫ d₃ := by
+    dsimp only [d₂, d₃, S₀, S₁, E₀, E₁]
+    simpa only [ShortComplex.map_g, HomologicalComplex.eval_map] using
+      (S.g.comm n (n + 1)).symm
+  have hx₃₀ : x₃₀ ≫ d₃ = 0 := by
+    dsimp only [x₃₀, d₃]
+    exact S.X₃.iCycles_d n (n + 1)
+  have hcycle₁ : x₂₁ ≫ S₁.g = 0 := by
+    dsimp only [x₂₁]
+    rw [Category.assoc, hcomm, ← Category.assoc, hx₂₀, hx₃₀]
+  have hx₁₁ : x₁₁ ≫ S₁.f = x₂₁ := by
+    dsimp only [x₁₁]
+    rw [Category.assoc, (σ (n + 1)).r_f]
+    rw [Preadditive.comp_sub, Category.comp_id, ← Category.assoc,
+      hcycle₁, zero_comp, sub_zero]
+  let x₃ : A ⟶ S.X₃.X n := x₃₀
+  let x₂ : A ⟶ S.X₂.X n := x₂₀
+  let x₁ : A ⟶ S.X₁.X (n + 1) := x₁₁
+  have hx₃ : x₃ ≫ S.X₃.d n (n + 1) = 0 := by
+    simpa only [x₃, x₃₀, d₃, S₀, S₁, E₀, E₁,
+      ShortComplex.map_X₃, HomologicalComplex.eval_obj] using hx₃₀
+  have hx₂ : x₂ ≫ S.g.f n = x₃ := by
+    simpa only [x₂, x₃, x₂₀, x₃₀, S₀, E₀,
+      ShortComplex.map_X₂, ShortComplex.map_X₃,
+      ShortComplex.map_g, HomologicalComplex.eval_obj,
+      HomologicalComplex.eval_map] using hx₂₀
+  have hx₁ :
+      x₁ ≫ S.f.f (n + 1) = x₂ ≫ S.X₂.d n (n + 1) := by
+    simpa only [x₁, x₂, x₁₁, x₂₁, x₂₀, d₂, S₀, S₁, E₀, E₁,
+      ShortComplex.map_X₁, ShortComplex.map_X₂,
+      ShortComplex.map_f, HomologicalComplex.eval_obj,
+      HomologicalComplex.eval_map] using hx₁₁
+  have hx₁cycle : x₁ ≫ S.X₁.d (n + 1) (n + 2) = 0 := by
+    have := hS.mono_f
+    rw [← cancel_mono (S.f.f (n + 2)), Category.assoc, ← S.f.comm,
+      reassoc_of% hx₁, HomologicalComplex.d_comp_d, comp_zero, zero_comp]
+  have hnext : (ComplexShape.up ℤ).next n = n + 1 :=
+    CochainComplex.next ℤ n
+  have hnext' : (ComplexShape.up ℤ).next (n + 1) = n + 2 := by
+    simpa only [add_assoc, one_add_one_eq_two] using
+      (CochainComplex.next ℤ (n + 1))
+  have hlift₃ :
+      S.X₃.liftCycles x₃ (n + 1) hnext hx₃ = 𝟙 _ := by
+    rw [← cancel_mono (S.X₃.iCycles n),
+      HomologicalComplex.liftCycles_i, Category.id_comp]
+  have hδ := hS.δ_eq n (n + 1) rfl x₃ hx₃ x₂ hx₂ x₁ hx₁
+    (n + 2) hnext'
+  rw [hlift₃, Category.id_comp] at hδ
+  have hφf :
+      x₃ ≫ φ.f n ≫
+          (CochainComplex.shiftFunctorObjXIso S.X₁ 1 n (n + 1)
+            (by omega)).hom = x₁ := by
+    dsimp only [φ, x₁, x₂, x₁₁, x₂₁, x₂₀, x₃, x₃₀,
+      d₂, S₀, S₁, E₀, E₁]
+    rw [CochainComplex.homOfDegreewiseSplit_f]
+    simp only [CochainComplex.cocycleOfDegreewiseSplit,
+      CochainComplex.HomComplex.Cocycle.mk_coe,
+      CochainComplex.HomComplex.Cochain.mk_v,
+      CochainComplex.shiftFunctorObjXIso,
+      HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom]
+    cat_disch
+  let y : A ⟶ S.X₁.X (n + 1) :=
+    (x₃ ≫ φ.f n) ≫
+      (CochainComplex.shiftFunctorObjXIso S.X₁ 1 n (n + 1)
+        (by omega)).hom
+  have hyx : y = x₁ := by
+    dsimp only [y]
+    rw [Category.assoc]
+    exact hφf
+  have hy : y ≫ S.X₁.d (n + 1) (n + 2) = 0 := by
+    rw [hyx, hx₁cycle]
+  have hlift :
+      S.X₁.liftCycles y (n + 2) hnext' hy =
+        S.X₁.liftCycles x₁ (n + 2) hnext' hx₁cycle := by
+    rw [← cancel_mono (S.X₁.iCycles (n + 1)),
+      HomologicalComplex.liftCycles_i,
+      HomologicalComplex.liftCycles_i]
+    exact hyx
+  have hlift' := hlift
+  dsimp only [y] at hlift'
+  simp only [CochainComplex.shiftFunctorObjXIso,
+    HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom] at hlift'
+  have hliftπ := congrArg
+    (fun f => f ≫ S.X₁.homologyπ (n + 1)) hlift'
+  have hliftπid :=
+    (Category.assoc _ _ (𝟙 _)).symm.trans
+      ((Category.comp_id _).trans hliftπ)
+  have hcycles :
+      HomologicalComplex.cyclesMap φ n =
+        (S.X₁⟦(1 : ℤ)⟧).liftCycles (x₃ ≫ φ.f n) (n + 1) hnext
+          (by rw [Category.assoc, φ.comm, reassoc_of% hx₃, zero_comp]) := by
+    rw [← cancel_mono ((S.X₁⟦(1 : ℤ)⟧).iCycles n),
+      HomologicalComplex.cyclesMap_i,
+      HomologicalComplex.liftCycles_i]
+  have hshift :
+      S.X₃.homologyπ n ≫
+          (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
+            φ n (n + 1) (by omega) =
+        S.X₁.liftCycles x₁ (n + 2) hnext' (by
+          exact hx₁cycle) ≫ S.X₁.homologyπ (n + 1) := by
+    dsimp [CategoryTheory.Functor.shiftMap,
+      CochainComplex.homologyFunctor_shift]
+    rw [HomologicalComplex.homologyπ_naturality_assoc, hcycles,
+      CochainComplex.liftCycles_shift_homologyπ_assoc
+        S.X₁ (x₃ ≫ φ.f n) (n + 1) hnext _
+        (n + 1) (by omega) (n + 2) hnext',
+      Iso.inv_hom_id_app]
+    dsimp [CochainComplex.homologyFunctor_shift]
+    exact hliftπid
+  rw [← cancel_epi (S.X₃.homologyπ n)]
+  exact hδ.trans hshift.symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The native mapping-cone triangle connecting map induces the ordinary
+short-exact-sequence connecting map after the actual cone-to-quotient map. -/
+@[reassoc]
+theorem mappingCone.shiftMap_eq_shortExact_delta
+    (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
+    (n n' : ℤ) (hnn' : n + 1 = n') :
+    (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
+        (CochainComplex.mappingCone.triangle S.f).mor₃ n n' (by omega) =
+      HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex S) n ≫
+        hS.δ n n' hnn' := by
+  apply (cancel_epi
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.app
+      (CochainComplex.mappingCone S.f))).1
+  apply (cancel_mono
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n').inv.app S.X₁)).1
+  have h := CochainComplex.mappingCone.homologySequenceδ_triangleh hS n n' hnn'
+  rw [CochainComplex.homologySequenceδ_quotient_mapTriangle_obj] at h
+  simpa only [Category.assoc] using h
+
+end CochainComplex
