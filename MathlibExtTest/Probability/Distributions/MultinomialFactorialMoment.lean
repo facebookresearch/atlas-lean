@@ -40,5 +40,9 @@ example : let w : Fin 4 → Bool := ![false, false, true, true]
   simp_rw [hc]
   norm_num [Nat.descFactorial]
 
-#print axioms ProbabilityTheory.fraction_matching_ordered_draws
-#print axioms ProbabilityTheory.sum_descFactorial_div_mul_multinomialReal
+-- Two occurrences can be chosen and ordered in 2! ways in each of the two cells.
+example : let w : Fin 4 → Bool := ![false, false, true, true]
+    Fintype.card {e : Fin 4 ↪ Fin 4 // ∀ j, w (e j) = w j} = 4 := by
+  intro w
+  rw [card_embedding_comp_eq_prod_descFactorial]
+  decide
