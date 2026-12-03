@@ -24,7 +24,7 @@ the mean and `v` the variance of `log X`, not of `X`.
 * `ProbabilityTheory.logNormalPDFReal μ v x`: the density
   `exp (-(log x - μ)² / (2 v)) / (x √(2 π v))` for `x > 0`, and `0` for `x ≤ 0`: the Gaussian
   density of `log x` times the Jacobian `1 / x` of `x ↦ log x`.
-* `ProbabilityTheory.logNormalPDF μ v`: the same density with values in `ℝ≥0∞`.
+* `ProbabilityTheory.logNormalPDF μ v`: `ENNReal.ofReal ∘ logNormalPDFReal μ v`.
 
 ## Main results
 
@@ -34,8 +34,8 @@ the mean and `v` the variance of `log X`, not of `X`.
 * `ProbabilityTheory.logNormalMeasure_real_Ioi`: `P(X > t) = P(Y > log t)` for `t > 0`.
 * `ProbabilityTheory.integral_id_logNormalMeasure`: the mean is `exp(μ + v / 2)`, from the
   Gaussian moment generating function at `1`.
-* `ProbabilityTheory.logNormalMeasure_eq_withDensity`: for `v ≠ 0` the law has Lebesgue density
-  `logNormalPDF μ v`, by the change of variables `x = exp y`.
+* `ProbabilityTheory.logNormalMeasure_eq_withDensity`: for `v ≠ 0` the law has density
+  `logNormalPDF μ v` with respect to Lebesgue measure, by the change of variables `x = exp y`.
 * `ProbabilityTheory.log_logNormalPDFReal`: for `x > 0`,
   `log f(x) = -(log x - μ)² / (2 v) - log x - log √(2 π v)`; the term `-log x` is the log-Jacobian.
 * `ProbabilityTheory.logNormalPDFReal_le_mode`, `ProbabilityTheory.logNormalPDFReal_eq_mode_iff`:
@@ -108,7 +108,8 @@ density of `log x` divided by `x` (the Jacobian of `x ↦ log x`),
 def logNormalPDFReal (μ : ℝ) (v : ℝ≥0) (x : ℝ) : ℝ :=
   if 0 < x then gaussianPDFReal μ v (log x) / x else 0
 
-/-- The log-normal density with values in `ℝ≥0∞`. -/
+/-- The log-normal density with values in `ℝ≥0∞`:
+`logNormalPDF μ v x = ENNReal.ofReal (logNormalPDFReal μ v x)`. -/
 def logNormalPDF (μ : ℝ) (v : ℝ≥0) (x : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (logNormalPDFReal μ v x)
 
@@ -145,7 +146,8 @@ theorem measurable_logNormalPDFReal (μ : ℝ) (v : ℝ≥0) : Measurable (logNo
 theorem measurable_logNormalPDF (μ : ℝ) (v : ℝ≥0) : Measurable (logNormalPDF μ v) :=
   (measurable_logNormalPDFReal μ v).ennreal_ofReal
 
-/-- **The log-normal law has density `logNormalPDF μ v`** for `v ≠ 0`. The pushforward of
+/-- **The log-normal law has density `logNormalPDF μ v` with respect to Lebesgue measure**
+(`volume` on `ℝ`) for `v ≠ 0`. The pushforward of
 `N(μ, v)` along `exp` is computed by the change of variables `x = exp y`, whose Jacobian
 `exp y` cancels the factor `1 / x` of the density. -/
 theorem logNormalMeasure_eq_withDensity (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
@@ -171,7 +173,8 @@ theorem logNormalMeasure_eq_withDensity (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) 
   rw [abs_of_pos (exp_pos y), logNormalPDF, logNormalPDFReal_of_pos μ v (exp_pos y), log_exp,
     gaussianPDF, ← ENNReal.ofReal_mul (exp_pos y).le, mul_div_cancel₀ _ (exp_pos y).ne']
 
-/-- The log-normal density integrates to one. -/
+/-- For `v ≠ 0` the log-normal density integrates to one against Lebesgue measure. The hypothesis
+is needed: at `v = 0` the density is identically `0`, so its integral is `0`. -/
 theorem lintegral_logNormalPDF_eq_one (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     ∫⁻ x, logNormalPDF μ v x = 1 := by
   have h := measure_univ (μ := logNormalMeasure μ v)
@@ -213,11 +216,19 @@ theorem logNormalPDFReal_le_mode (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (x : �
     have : 0 ≤ (log x - (μ - v)) ^ 2 / (2 * v) := by positivity
     linarith
 
-/-- **The mode is the unique maximizer.** For `v ≠ 0` and `x > 0`, `f(x) = f(exp (μ - v))` only
-at `x = exp (μ - v)`. -/
-theorem logNormalPDFReal_eq_mode_iff (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) {x : ℝ} (hx : 0 < x) :
+/-- **The mode is the unique maximizer.** For `v ≠ 0` and any real `x`,
+`f(x) = f(exp (μ - v))` only at `x = exp (μ - v)`; for `x ≤ 0` both sides fail, as `f(x) = 0`. -/
+theorem logNormalPDFReal_eq_mode_iff (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) {x : ℝ} :
     logNormalPDFReal μ v x = logNormalPDFReal μ v (exp (μ - v)) ↔ x = exp (μ - v) := by
   have hv' : (0 : ℝ) < v := lt_of_le_of_ne v.2 (Ne.symm (by exact_mod_cast hv))
+  rcases le_or_gt x 0 with hx | hx
+  · rw [logNormalPDFReal_of_nonpos μ v hx]
+    constructor
+    · intro h
+      exact absurd h.symm (logNormalPDFReal_pos μ hv (exp_pos _)).ne'
+    · intro h
+      have : 0 < x := by rw [h]; exact exp_pos _
+      exact absurd this hx.not_gt
   refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
   have h' := congrArg log h
   rw [log_logNormalPDFReal μ hv hx, log_logNormalPDFReal μ hv (exp_pos _), log_exp] at h'

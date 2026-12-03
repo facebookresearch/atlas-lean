@@ -9,11 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Omics.HierarchicalCount
+public import MathlibExt.Probability.Distributions.GammaMomentMatching
 public import MathlibExt.Probability.Distributions.LogNormal
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import MathlibExt.Probability.Distributions.Gamma
-import MathlibExt.Probability.Distributions.GammaMoments
 
 /-!
 # Log-normal empirical Bayes shrinkage of negative binomial dispersion
@@ -30,33 +29,39 @@ negative binomial likelihood times the log-normal prior density, their Eq. (4.1)
 that procedure for fixed data and proves the results listed below about it.
 
 Negative binomial laws are `ProbabilityTheory.negBinomialReal θ ν` with size `θ = 1 / φ` and
-mean `ν`; the log-normal prior density is `ProbabilityTheory.logNormalPDFReal m₀ τ²`, the density
-of `ProbabilityTheory.logNormalMeasure m₀ τ²` on the original scale of `φ`, including the
-Jacobian factor `1 / φ`.
+mean `ν`, whose dispersion-form mass, log-mass and moments live in
+`MathlibExt.Probability.Distributions.NegativeBinomial`; the Gamma law with mean `μ` and dispersion
+`φ` is `ProbabilityTheory.gammaMeasureOfMoments μ (φ μ²)`; the log-normal prior density is
+`ProbabilityTheory.logNormalPDFReal m₀ τ²`, the density of
+`ProbabilityTheory.logNormalMeasure m₀ τ²` on the original scale of `φ`, including the Jacobian
+factor `1 / φ`.
+
+Lean's conventions `Real.log 0 = 0`, `Real.log x = Real.log |x|` and `x / 0 = 0` give the
+definitions below finite values at points the source leaves undefined; each docstring states
+them. The likelihood and the reweighted prior are defined for given counts and means; no joint
+law of dispersions, rates and counts is constructed.
 
 ## Main definitions
 
-* `nbLikelihood y ν φ`: `∏ᵢ NB(yᵢ; size 1 / φ, mean νᵢ)`.
-* `logPosteriorKernel m₀ τ² y ν φ`: `log` of likelihood times prior density.
+* `nbLikelihood y ν φ = ∏ᵢ negBinomialReal φ⁻¹ νᵢ yᵢ`.
+* `logPosteriorKernel m₀ τ² y ν φ = Real.log (nbLikelihood y ν φ * logNormalPDFReal m₀ τ² φ)`.
 * `dispersionObjective m₀ τ² y ν φ`: the right side of Eq. (4.1) without its constant,
   `∑ᵢ [log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) + yᵢ log φ]
   - (log φ - m₀)² / (2 τ²) - log φ`.
-* `unnormalizedPosterior m₀ τ² y ν`: the prior reweighted by the likelihood.
+* `unnormalizedPosterior m₀ τ² y ν`: `(logNormalMeasure m₀ τ²).withDensity` of
+  `ENNReal.ofReal ∘ nbLikelihood y ν`.
 * `groupMeanHat`, `nuHat`: the plug-in means `μ̂_{g,k} = (1 / n_k) ∑_{k(i) = k} yᵢ / sᵢ` and
   `ν̂ᵢ = sᵢ μ̂_{g,k(i)}`.
 * `IsDispersionShrinkageEstimate m₀ τ² y ν φ`: `φ > 0` maximizes `dispersionObjective`.
-* `crudeZ`, `crudeDispersion`: the method-of-moments ingredients `zᵢ = (yᵢ² - yᵢ) / sᵢ²` and
-  `φ̂ = ∑ᵢ zᵢ / ∑ᵢ μ̂²_{k(i)} - 1`.
+* `countZ s m = (m² - m) / s²`, `crudeZ y s i = countZ sᵢ yᵢ`, and
+  `crudeDispersion y s k = ∑ᵢ zᵢ / ∑ᵢ μ̂²_{k(i)} - 1`.
 * `tauSqHat iqr S̄² c₀ = max ((iqr / 1.349)² - S̄², c₀)`.
 * `waldVarHat`, `waldStat`: the plug-in variance of a group mean and the two-group Wald statistic.
 
 ## Main results
 
-* `negBinomialReal_inv_eq_gamma`, `variance_negBinomialReal_inv`: the negative binomial mass in
-  the dispersion form of the source, and its variance `ν + φ ν²`.
-* `gammaMeanDispersion_integral_id`, `gammaMeanDispersion_sqCV`,
-  `marginalLik_meanDispersion`: the Gamma law with mean `μ` and dispersion `φ` has squared
-  coefficient of variation `φ`, and mixing `Poisson(s θ)` over it gives `NB(1 / φ, μ s)`.
+* `integral_poissonExposureLik_gammaMeasureOfMoments`: mixing `Poisson(s θ)` over the Gamma law
+  with mean `μ` and variance `φ μ²` gives `NB(1 / φ, μ s)`.
 * `logPosteriorKernel_eq`: **Eq. (4.1).** For `φ > 0`,
   `log (likelihood · prior density) = dispersionObjective + kernelConstant`, with a constant that
   does not depend on `φ`; the `- log φ` term is the log-Jacobian of the log-normal prior.
@@ -64,17 +69,18 @@ Jacobian factor `1 / φ`.
   likelihood times prior density.
 * `isDispersionShrinkageEstimate_iff_posterior_mode`: an estimate is exactly a maximizer of that
   density, i.e. a posterior mode; uniqueness is not claimed in general.
-* `exists_isDispersionShrinkageEstimate`: a posterior mode exists for all data with `τ² > 0`.
-* `nuHat_eq_zero_imp`, `isDispersionShrinkageEstimate_zero_iff`: plug-in means vanish only on
-  all-zero groups, and with all counts zero the estimate is unique and is the prior mode
-  `exp (m₀ - τ²)`.
-* `hasSum_crudeZ`, `crudeDispersion_moment_equation`: `E zᵢ = μ²_{k(i)} (φ + 1)`, and the moment
-  equation returns `φ` exactly at the true means.
+* `exists_isDispersionShrinkageEstimate`: for `τ² ≠ 0` an estimate exists.
+* `nuHat_eq_zero_imp`, `isDispersionShrinkageEstimate_zero_iff`: a zero plug-in mean forces a zero
+  count, and for `τ² ≠ 0` with all counts and means zero the estimate is unique and is the prior
+  mode `exp (m₀ - τ²)`.
+* `hasSum_countZ`, `crudeDispersion_population_moment`: `E[countZ s Y] = μ² (φ + 1)` for
+  `Y ~ NB(1 / φ, μ s)`, and the ratio defining `crudeDispersion`, with each `zᵢ` replaced by its
+  expectation and each plug-in mean by the true mean, is `φ`.
 * `le_tauSqHat`: `τ̂² ≥ c₀`.
 * `waldVarHat_eq_sum_variance`, `waldVarHat_of_unit`: the algebraic identity
-  `σ̂²_k = (1 / n_k²) ∑_{k(j) = k} v_j / s_j²`, with `v_j` the negative binomial variance formula
-  at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when every `s_j = 1`; no independence
-  of counts is formalized.
+  `σ̂²_k = (1 / n_k²) ∑_{k(j) = k} v_j / s_j²`, with `v_j` the negative binomial second moment minus
+  squared mean at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when every `s_j = 1`; no
+  independence of counts is formalized.
 
 ## Scope
 
@@ -82,19 +88,19 @@ The theorems are about fixed data and fixed hyperparameters; nothing here proves
 optimality of `φ̃`, and the source claims none. The source leaves these choices open, and the file
 keeps them as inputs: the median `m̂₀` and the interquartile range of the crude log-dispersions
 (no sample-quantile convention is fixed, and `φ̂` can be nonpositive, where its logarithm is
-undefined), and the baseline `S̄²`, a Monte Carlo average over simulated pseudo-datasets. The
-local false discovery rate of the Wald statistics is
-`MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.localFdr` of a two-groups model;
-the source estimates its null density empirically (Efron 2004) and derives no null distribution of
-`t_g`, so no calibration of the test is claimed.
+undefined), and the baseline `S̄²`, a Monte Carlo average over simulated pseudo-datasets. The source
+assesses the Wald statistics with a local false discovery rate against an empirical null
+(Efron 2004), such as `MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.localFdr`
+of a two-groups model, which this file does not import; it derives no null distribution of `t_g`,
+so no calibration of the test is claimed.
 
 ## References
 
 * H. Wu, C. Wang and Z. Wu, *A new shrinkage estimator for dispersion improves differential
   expression detection in RNA-seq data*, Biostatistics 14 (2013), no. 2,
   doi:10.1093/biostatistics/kxs033, Sections 3–4.
-* B. Efron, *Large-scale simultaneous hypothesis testing: the choice of a null hypothesis*,
-  J. Amer. Statist. Assoc. 99 (2004), 96–104.
+* B. Efron, *Large-scale simultaneous hypothesis testing*, J. Amer. Statist. Assoc. 99 (2004),
+  96–104.
 -/
 
 @[expose] public section
@@ -106,71 +112,23 @@ open scoped NNReal ENNReal
 
 namespace Domains.Biology.Omics.LogNormalDispersionShrinkage
 
-/-! ### The negative binomial law in dispersion form -/
-
-/-- **Dispersion form of the negative binomial mass.** For dispersion `φ > 0` and mean `ν ≥ 0`,
-`NB(y; size 1 / φ, mean ν) = Γ(y + 1/φ) / (Γ(1/φ) y!) · (1 / (1 + ν φ))^{1/φ}
-· (ν φ / (1 + ν φ))^y`. -/
-theorem negBinomialReal_inv_eq_gamma {φ ν : ℝ} (hφ : 0 < φ) (hν : 0 ≤ ν) (y : ℕ) :
-    negBinomialReal φ⁻¹ ν y =
-      Real.Gamma (y + φ⁻¹) / (Real.Gamma φ⁻¹ * y.factorial) * (1 / (1 + ν * φ)) ^ φ⁻¹ *
-        (ν * φ / (1 + ν * φ)) ^ y := by
-  have ha : 0 < φ⁻¹ := inv_pos.2 hφ
-  have hd : 0 < 1 + ν * φ := by positivity
-  have h1 : φ⁻¹ / (φ⁻¹ + ν) = 1 / (1 + ν * φ) := by
-    field_simp
-  have h2 : ν / (φ⁻¹ + ν) = ν * φ / (1 + ν * φ) := by
-    field_simp
-  have hG := ProbabilityTheory.Gamma_add_nat_eq ha y
-  have hG0 : Real.Gamma φ⁻¹ ≠ 0 := (Real.Gamma_pos_of_pos ha).ne'
-  rw [negBinomialReal, h1, h2, add_comm (y : ℝ), hG]
-  field_simp
-
-/-- **Variance in dispersion form.** For `φ > 0` and `ν ≥ 0` the negative binomial law with size
-`1 / φ` and mean `ν` has variance `ν + φ ν²`. -/
-theorem variance_negBinomialReal_inv {φ ν : ℝ} (hφ : 0 < φ) (hν : 0 ≤ ν) :
-    ∑' k : ℕ, (k : ℝ) ^ 2 * negBinomialReal φ⁻¹ ν k -
-        (∑' k : ℕ, (k : ℝ) * negBinomialReal φ⁻¹ ν k) ^ 2 = ν + φ * ν ^ 2 := by
-  rw [variance_negBinomial (inv_pos.2 hφ) hν, div_inv_eq_mul]
-  ring
-
-/-- **Second factorial moment.** For `φ > 0` and `ν ≥ 0`, `E[Y² - Y] = ν² (φ + 1)` under the
-negative binomial law with size `1 / φ` and mean `ν`. -/
-theorem hasSum_factorialMoment {φ ν : ℝ} (hφ : 0 < φ) (hν : 0 ≤ ν) :
-    HasSum (fun k : ℕ => ((k : ℝ) ^ 2 - k) * negBinomialReal φ⁻¹ ν k) (ν ^ 2 * (φ + 1)) := by
-  have h := (hasSum_sq_negBinomialReal (inv_pos.2 hφ) hν).sub
-    (hasSum_mul_negBinomialReal (inv_pos.2 hφ) hν)
-  convert h using 1
-  · funext k
-    ring
-  · rw [div_inv_eq_mul]
-    ring
-
 /-! ### The Gamma–Poisson hierarchy with exposure -/
 
-/-- The Gamma law with shape `1 / φ` and rate `1 / (φ μ)` has mean `μ`. -/
-theorem gammaMeanDispersion_integral_id {φ μ : ℝ} (hφ : 0 < φ) (hμ : 0 < μ) :
-    ∫ x, x ∂gammaMeasure φ⁻¹ (φ * μ)⁻¹ = μ := by
-  rw [integral_id_gammaMeasure (inv_pos.2 hφ) (inv_pos.2 (mul_pos hφ hμ))]
-  field_simp
-
-/-- **Dispersion is the squared coefficient of variation.** The Gamma law with mean `μ` and
-dispersion `φ` (shape `1 / φ`, rate `1 / (φ μ)`) has variance over squared mean equal to `φ`. -/
-theorem gammaMeanDispersion_sqCV {φ μ : ℝ} (hφ : 0 < φ) (hμ : 0 < μ) :
-    (∫ x, x ^ 2 ∂gammaMeasure φ⁻¹ (φ * μ)⁻¹ - (∫ x, x ∂gammaMeasure φ⁻¹ (φ * μ)⁻¹) ^ 2) /
-        (∫ x, x ∂gammaMeasure φ⁻¹ (φ * μ)⁻¹) ^ 2 = φ := by
-  rw [integral_sq_gammaMeasure (inv_pos.2 hφ) (inv_pos.2 (mul_pos hφ hμ)),
-    gammaMeanDispersion_integral_id hφ hμ]
-  field_simp
-  ring
-
-/-- **The marginal law is negative binomial with mean `μ s`.** Mixing `Poisson(s θ)` (`s ≥ 0`)
-over `θ ~ Gamma(mean μ, dispersion φ)` gives `NB(size 1 / φ, mean μ s)`. -/
-theorem marginalLik_meanDispersion {φ μ s : ℝ} (hφ : 0 < φ) (hμ : 0 < μ) (hs : 0 ≤ s) (y : ℕ) :
-    MathlibExt.Biology.Omics.HierarchicalCount.marginalLik φ⁻¹ (φ * μ)⁻¹ s y =
-      negBinomialReal φ⁻¹ (μ * s) y := by
-  rw [MathlibExt.Biology.Omics.HierarchicalCount.marginalLik_eq_negBinomialReal (inv_pos.2 hφ)
-    (inv_pos.2 (mul_pos hφ hμ)) hs]
+/-- **The marginal law is negative binomial with mean `μ s`.** For `φ > 0`, `μ > 0` and `s ≥ 0`,
+mixing `Poisson(s θ)` over `θ ~ gammaMeasureOfMoments μ (φ μ²)`, the Gamma law with mean `μ` and
+variance `φ μ²` (`integral_id_gammaMeasureOfMoments`, `variance_id_gammaMeasureOfMoments`; shape
+`1 / φ`, rate `1 / (φ μ)`), gives `∫ e^{-s r} (s r)^y / y! dGamma(r) = negBinomialReal φ⁻¹ (μ s) y`.
+So `φ` is the Gamma law's squared coefficient of variation. -/
+theorem integral_poissonExposureLik_gammaMeasureOfMoments {φ μ s : ℝ} (hφ : 0 < φ) (hμ : 0 < μ)
+    (hs : 0 ≤ s) (y : ℕ) :
+    ∫ r, MathlibExt.Biology.Omics.HierarchicalCount.poissonExposureLik s y r
+        ∂gammaMeasureOfMoments μ (φ * μ ^ 2) = negBinomialReal φ⁻¹ (μ * s) y := by
+  have h1 : μ ^ 2 / (φ * μ ^ 2) = φ⁻¹ := by field_simp
+  have h2 : μ / (φ * μ ^ 2) = (φ * μ)⁻¹ := by field_simp
+  have h := MathlibExt.Biology.Omics.HierarchicalCount.marginalLik_eq_negBinomialReal
+    (inv_pos.2 hφ) (inv_pos.2 (mul_pos hφ hμ)) hs y
+  rw [MathlibExt.Biology.Omics.HierarchicalCount.marginalLik] at h
+  rw [gammaMeasureOfMoments, h1, h2, h]
   congr 1
   field_simp
 
@@ -178,64 +136,42 @@ theorem marginalLik_meanDispersion {φ μ s : ℝ} (hφ : 0 < φ) (hμ : 0 < μ)
 
 variable {n : ℕ}
 
-/-- The negative binomial likelihood `∏ᵢ NB(yᵢ; size 1 / φ, mean νᵢ)` of one gene's counts. -/
+/-- The negative binomial likelihood of one gene's counts,
+`nbLikelihood y ν φ = ∏ᵢ negBinomialReal φ⁻¹ νᵢ yᵢ`. It is a product of probabilities for `φ > 0`
+and `νᵢ ≥ 0`; a factor with `νᵢ = 0 < yᵢ` is `0`. For `φ ≤ 0` (so `φ⁻¹ ≤ 0`, with `0⁻¹ = 0`) it is
+the formula's value outside the parameter domain. -/
 def nbLikelihood (y : Fin n → ℕ) (ν : Fin n → ℝ) (φ : ℝ) : ℝ :=
   ∏ i, negBinomialReal φ⁻¹ (ν i) (y i)
 
-/-- The logarithm of likelihood times log-normal prior density at `φ`. -/
+/-- `logPosteriorKernel m₀ τ² y ν φ = Real.log (nbLikelihood y ν φ * logNormalPDFReal m₀ τ² φ)`.
+With `Real.log 0 = 0` it is `0`, not `-∞`, wherever the product vanishes: for `φ ≤ 0`, for
+`τ² = 0` (the density is then `0`), and when some `νᵢ = 0 < yᵢ`. -/
 def logPosteriorKernel (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ) (φ : ℝ) : ℝ :=
   log (nbLikelihood y ν φ * logNormalPDFReal m₀ τ2 φ)
 
 /-- The right side of Eq. (4.1) of Wu, Wang and Wu (2013) without its constant:
 `∑ᵢ [log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) + yᵢ log φ]
-- (log φ - m₀)² / (2 τ²) - log φ`. -/
+- (log φ - m₀)² / (2 τ²) - log φ`, with `Real.log` and `Real.Gamma`. It is meant for `φ > 0` and
+`τ² ≠ 0`; at `τ² = 0` the convention `x / 0 = 0` drops the quadratic penalty, and at `φ ≤ 0`
+the terms take Lean's values (`Real.log x = Real.log |x|`). -/
 def dispersionObjective (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ) (φ : ℝ) : ℝ :=
   ∑ i, (log (Real.Gamma (y i + φ⁻¹)) - log (Real.Gamma φ⁻¹) -
       (y i + φ⁻¹) * log (1 + ν i * φ) + y i * log φ) -
     (log φ - m₀) ^ 2 / (2 * τ2) - log φ
 
 /-- The part of the log posterior kernel that does not depend on `φ`:
-`∑ᵢ (yᵢ log νᵢ - log yᵢ!) - log √(2 π τ²)`. -/
+`∑ᵢ (yᵢ log νᵢ - log yᵢ!) - log √(2 π τ²)`, with `Real.log 0 = 0` (so a term with `νᵢ = 0` is
+`0`, as `yᵢ = 0` there under the hypotheses of `logPosteriorKernel_eq`). -/
 def kernelConstant (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ) : ℝ :=
   ∑ i, (y i * log (ν i) - log ((y i).factorial : ℝ)) - log √(2 * π * τ2)
 
-/-- The likelihood term of one observation is positive when `ν > 0`, or when `ν = 0` and the
-count is `0`. -/
-theorem negBinomialReal_inv_pos {φ ν : ℝ} (hφ : 0 < φ) (hν : 0 ≤ ν) {y : ℕ}
-    (hy : ν = 0 → y = 0) : 0 < negBinomialReal φ⁻¹ ν y := by
-  rcases hν.eq_or_lt with h | h
-  · rw [← h, hy h.symm, negBinomialReal_mean_zero (inv_pos.2 hφ)]
-    simp
-  · exact negBinomialReal_pos (inv_pos.2 hφ) h y
-
-/-- **Log-likelihood of one observation in dispersion form.** For `φ > 0`, `ν ≥ 0` and `y = 0`
-whenever `ν = 0`, `log NB(y; 1/φ, ν) = log Γ(y + 1/φ) - log Γ(1/φ) - log y!
-- (y + 1/φ) log(1 + ν φ) + y log φ + y log ν`. -/
-theorem log_negBinomialReal_inv {φ ν : ℝ} (hφ : 0 < φ) (hν : 0 ≤ ν) {y : ℕ}
-    (hy : ν = 0 → y = 0) :
-    log (negBinomialReal φ⁻¹ ν y) =
-      log (Real.Gamma (y + φ⁻¹)) - log (Real.Gamma φ⁻¹) - log (y.factorial : ℝ) -
-        (y + φ⁻¹) * log (1 + ν * φ) + y * log φ + y * log ν := by
-  have ha : 0 < φ⁻¹ := inv_pos.2 hφ
-  rcases hν.eq_or_lt with h | h
-  · rw [← h, hy h.symm, negBinomialReal_mean_zero ha]
-    simp
-  · have hd : 0 < 1 + ν * φ := by positivity
-    have hG1 : 0 < Real.Gamma (y + φ⁻¹) := Real.Gamma_pos_of_pos (by positivity)
-    have hG2 : 0 < Real.Gamma φ⁻¹ := Real.Gamma_pos_of_pos ha
-    have hf : (0 : ℝ) < y.factorial := by exact_mod_cast Nat.factorial_pos y
-    rw [negBinomialReal_inv_eq_gamma hφ hν, log_mul (by positivity) (by positivity),
-      log_mul (by positivity) (by positivity), log_div hG1.ne' (by positivity),
-      log_mul hG2.ne' hf.ne', log_rpow (by positivity), log_pow, one_div, log_inv,
-      log_div (by positivity) hd.ne', log_mul h.ne' hφ.ne']
-    ring
-
-/-- The likelihood is positive under the same conditions. -/
+/-- The likelihood is positive when `φ > 0`, every `νᵢ ≥ 0`, and `yᵢ = 0` whenever `νᵢ = 0`. -/
 theorem nbLikelihood_pos {y : Fin n → ℕ} {ν : Fin n → ℝ} (hν : ∀ i, 0 ≤ ν i)
     (hy : ∀ i, ν i = 0 → y i = 0) {φ : ℝ} (hφ : 0 < φ) : 0 < nbLikelihood y ν φ :=
-  prod_pos fun i _ => negBinomialReal_inv_pos hφ (hν i) (hy i)
+  prod_pos fun i _ => negBinomialReal_pos_of_imp (inv_pos.2 hφ) (hν i) (hy i)
 
-/-- The likelihood is at most `1`, each factor being a probability. -/
+/-- For `φ > 0` and every `νᵢ ≥ 0` the likelihood is at most `1`, each factor being a
+probability. -/
 theorem nbLikelihood_le_one {y : Fin n → ℕ} {ν : Fin n → ℝ} (hν : ∀ i, 0 ≤ ν i) {φ : ℝ}
     (hφ : 0 < φ) : nbLikelihood y ν φ ≤ 1 := by
   refine prod_le_one₀ (fun i _ => negBinomialReal_nonneg (inv_pos.2 hφ) (hν i) _) fun i _ => ?_
@@ -251,7 +187,7 @@ theorem logPosteriorKernel_eq {m₀ : ℝ} {τ2 : ℝ≥0} (hτ : τ2 ≠ 0) {y 
       dispersionObjective m₀ τ2 y ν φ + kernelConstant τ2 y ν := by
   rw [logPosteriorKernel, log_mul (nbLikelihood_pos hν hy hφ).ne'
     (logNormalPDFReal_pos m₀ hτ hφ).ne', log_logNormalPDFReal m₀ hτ hφ, nbLikelihood,
-    log_prod (fun i _ => (negBinomialReal_inv_pos hφ (hν i) (hy i)).ne')]
+    log_prod (fun i _ => (negBinomialReal_pos_of_imp (inv_pos.2 hφ) (hν i) (hy i)).ne')]
   simp only [log_negBinomialReal_inv hφ (hν _) (hy _), dispersionObjective, kernelConstant]
   have hsplit : ∀ i, log (Real.Gamma (y i + φ⁻¹)) - log (Real.Gamma φ⁻¹) -
       log ((y i).factorial : ℝ) - (y i + φ⁻¹) * log (1 + ν i * φ) + y i * log φ + y i * log (ν i) =
@@ -270,13 +206,15 @@ theorem measurable_nbLikelihood (y : Fin n → ℕ) (ν : Fin n → ℝ) :
     (Polynomial.continuous _).measurable.comp measurable_inv
   fun_prop
 
-/-- The log-normal prior reweighted by the likelihood, an unnormalized form of the conditional
-posterior of `φ`; its total mass is the marginal likelihood. -/
+/-- The log-normal prior reweighted by the likelihood,
+`(logNormalMeasure m₀ τ²).withDensity (fun φ => ENNReal.ofReal (nbLikelihood y ν φ))`: for given
+counts and means, the conditional posterior of `φ` up to normalization. -/
 def unnormalizedPosterior (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ) : Measure ℝ :=
   (logNormalMeasure m₀ τ2).withDensity fun φ => ENNReal.ofReal (nbLikelihood y ν φ)
 
-/-- **Lebesgue density of the posterior.** For `τ² ≠ 0` the reweighted prior has density
-likelihood times log-normal prior density with respect to Lebesgue measure. -/
+/-- **Lebesgue density of the reweighted prior.** For `τ² ≠ 0`, `unnormalizedPosterior` has
+density `φ ↦ ENNReal.ofReal (nbLikelihood y ν φ * logNormalPDFReal m₀ τ² φ)` with respect to
+Lebesgue measure. -/
 theorem unnormalizedPosterior_eq_withDensity (m₀ : ℝ) {τ2 : ℝ≥0} (hτ : τ2 ≠ 0)
     (y : Fin n → ℕ) (ν : Fin n → ℝ) :
     unnormalizedPosterior m₀ τ2 y ν =
@@ -296,14 +234,15 @@ section PlugIn
 
 variable {K : Type*} [DecidableEq K]
 
-/-- The number `n_c` of samples in group `c`. -/
+/-- The number `n_c = #{j | k j = c}` of samples in group `c`. -/
 def groupSize (k : Fin n → K) (c : K) : ℕ := #{j | k j = c}
 
-/-- The plug-in group mean `μ̂_c = (1 / n_c) ∑_{k(j) = c} y_j / s_j`. -/
+/-- The plug-in group mean `μ̂_c = (∑_{k(j) = c} y_j / s_j) / n_c`; it is `0` on an empty group
+(`x / 0 = 0`), and a term with `s_j = 0` is `0`. -/
 def groupMeanHat (y : Fin n → ℕ) (s : Fin n → ℝ) (k : Fin n → K) (c : K) : ℝ :=
   (∑ j with k j = c, (y j : ℝ) / s j) / groupSize k c
 
-/-- The plug-in mean `ν̂ᵢ = sᵢ μ̂_{k(i)}` of count `i`. -/
+/-- The plug-in mean `ν̂ᵢ = μ̂_{k(i)} sᵢ` of count `i`. -/
 def nuHat (y : Fin n → ℕ) (s : Fin n → ℝ) (k : Fin n → K) (i : Fin n) : ℝ :=
   groupMeanHat y s k (k i) * s i
 
@@ -318,8 +257,8 @@ theorem nuHat_nonneg (y : Fin n → ℕ) {s : Fin n → ℝ} (hs : ∀ i, 0 < s 
     (i : Fin n) : 0 ≤ nuHat y s k i :=
   mul_nonneg (groupMeanHat_nonneg y hs k _) (hs i).le
 
-/-- **A plug-in mean vanishes only on an all-zero group.** With positive normalizing factors,
-`ν̂ᵢ = 0` forces `yᵢ = 0`, so the plug-in means satisfy the hypothesis of
+/-- **A zero plug-in mean forces a zero count.** With positive normalizing factors, `ν̂ᵢ = 0`
+implies `yᵢ = 0`, so the plug-in means satisfy the hypothesis `νᵢ = 0 → yᵢ = 0` of
 `logPosteriorKernel_eq`. -/
 theorem nuHat_eq_zero_imp (y : Fin n → ℕ) {s : Fin n → ℝ} (hs : ∀ i, 0 < s i) (k : Fin n → K)
     (i : Fin n) (h : nuHat y s k i = 0) : y i = 0 := by
@@ -342,18 +281,20 @@ end PlugIn
 
 /-! ### The shrinkage estimate -/
 
-/-- **A shrinkage estimate.** `φ` is an estimate when `φ > 0` maximizes
-`dispersionObjective m₀ τ² y ν` over the positive dispersions. Applied to the plug-in means
-`nuHat` and estimated hyperparameters such a `φ` is an estimate `φ̃_g` in the sense of Wu, Wang and
-Wu (2013): one exists (`exists_isDispersionShrinkageEstimate`), and it is unique where that is
-proved separately, as in the all-zero case `isDispersionShrinkageEstimate_zero_iff`. -/
+/-- **A shrinkage estimate.** `IsDispersionShrinkageEstimate m₀ τ² y ν φ` means `0 < φ` and
+`dispersionObjective m₀ τ² y ν ψ ≤ dispersionObjective m₀ τ² y ν φ` for every `ψ > 0`. With the
+plug-in means `nuHat` and estimated hyperparameters, such a `φ` is an estimate `φ̃_g` in the sense
+of Wu, Wang and Wu (2013). Existence is proved for `τ² ≠ 0`, nonnegative means and `yᵢ = 0`
+whenever `νᵢ = 0` (`exists_isDispersionShrinkageEstimate`); uniqueness only in the all-zero case
+(`isDispersionShrinkageEstimate_zero_iff`). At `τ² = 0` the objective has no prior penalty and
+neither is claimed. -/
 def IsDispersionShrinkageEstimate (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ)
     (φ : ℝ) : Prop :=
   0 < φ ∧ ∀ ψ, 0 < ψ → dispersionObjective m₀ τ2 y ν ψ ≤ dispersionObjective m₀ τ2 y ν φ
 
-/-- **An estimate is a posterior mode.** Under the hypotheses of `logPosteriorKernel_eq`, `φ` is
-an estimate exactly when `φ > 0` maximizes likelihood times prior density over all real `ψ`,
-the Lebesgue density of `unnormalizedPosterior`. -/
+/-- **An estimate is a posterior mode.** For `τ² ≠ 0`, every `νᵢ ≥ 0` and `yᵢ = 0` whenever
+`νᵢ = 0`, `φ` is an estimate exactly when `φ > 0` maximizes likelihood times prior density over
+all real `ψ`, the Lebesgue density of `unnormalizedPosterior`. -/
 theorem isDispersionShrinkageEstimate_iff_posterior_mode {m₀ : ℝ} {τ2 : ℝ≥0} (hτ : τ2 ≠ 0)
     {y : Fin n → ℕ} {ν : Fin n → ℝ} (hν : ∀ i, 0 ≤ ν i) (hy : ∀ i, ν i = 0 → y i = 0)
     {φ : ℝ} :
@@ -468,9 +409,9 @@ theorem exists_isDispersionShrinkageEstimate (m₀ : ℝ) {τ2 : ℝ≥0} (hτ :
   simp only [hg, exp_log hψ] at this
   exact this
 
-/-- **All counts zero: the estimate is the prior mode.** When every count and every mean is
-zero the likelihood is constant and the estimate is `exp (m₀ - τ²)`, the mode of the log-normal
-prior on the scale of `φ`, not its median `exp m₀`. -/
+/-- **All counts zero: the estimate is the prior mode.** For `τ² ≠ 0`, when every count and
+every mean is zero the likelihood is `1` and the unique estimate is `exp (m₀ - τ²)`, the mode of
+the log-normal prior on the scale of `φ`, not its median `exp m₀`. -/
 theorem isDispersionShrinkageEstimate_zero_iff {m₀ : ℝ} {τ2 : ℝ≥0} (hτ : τ2 ≠ 0)
     {y : Fin n → ℕ} {ν : Fin n → ℝ} (hy0 : ∀ i, y i = 0) (hν0 : ∀ i, ν i = 0) {φ : ℝ} :
     IsDispersionShrinkageEstimate m₀ τ2 y ν φ ↔ φ = exp (m₀ - τ2) := by
@@ -488,7 +429,7 @@ theorem isDispersionShrinkageEstimate_zero_iff {m₀ : ℝ} {τ2 : ℝ≥0} (hτ
   constructor
   · rintro ⟨hφ, h⟩
     have hle := (hiff _ (exp_pos (m₀ - τ2)) φ hφ).1 (h _ (exp_pos (m₀ - τ2)))
-    exact (logNormalPDFReal_eq_mode_iff m₀ hτ hφ).1
+    exact (logNormalPDFReal_eq_mode_iff m₀ hτ).1
       (le_antisymm (logNormalPDFReal_le_mode m₀ hτ φ) hle)
   · rintro rfl
     exact ⟨exp_pos _, fun ψ hψ => (hiff ψ hψ _ (exp_pos _)).2 (logNormalPDFReal_le_mode m₀ hτ ψ)⟩
@@ -499,39 +440,55 @@ section Hyper
 
 variable {K : Type*} [DecidableEq K]
 
-/-- The method-of-moments variable `zᵢ = (yᵢ² - yᵢ) / sᵢ²`. -/
-def crudeZ (y : Fin n → ℕ) (s : Fin n → ℝ) (i : Fin n) : ℝ :=
-  ((y i : ℝ) ^ 2 - y i) / s i ^ 2
+/-- The method-of-moments transform `countZ s m = (m² - m) / s²` of a count `m` with
+normalizing factor `s`; it is `0` when `s = 0`. -/
+def countZ (s : ℝ) (m : ℕ) : ℝ := ((m : ℝ) ^ 2 - m) / s ^ 2
 
-/-- The crude dispersion estimate `φ̂ = ∑ᵢ zᵢ / ∑ᵢ μ̂²_{k(i)} - 1`; it can be `≤ 0`. -/
+/-- The method-of-moments variable `zᵢ = countZ sᵢ yᵢ = (yᵢ² - yᵢ) / sᵢ²`. -/
+def crudeZ (y : Fin n → ℕ) (s : Fin n → ℝ) (i : Fin n) : ℝ := countZ (s i) (y i)
+
+/-- The crude dispersion estimate `φ̂ = ∑ᵢ zᵢ / ∑ᵢ μ̂²_{k(i)} - 1`. It can be `≤ 0`, and it is
+`-1` when every plug-in mean is `0` (`x / 0 = 0`). -/
 def crudeDispersion (y : Fin n → ℕ) (s : Fin n → ℝ) (k : Fin n → K) : ℝ :=
   (∑ i, crudeZ y s i) / (∑ i, groupMeanHat y s k (k i) ^ 2) - 1
 
-/-- **First moment of `z`.** If `Y ~ NB(size 1 / φ, mean μ s)` with `s > 0`, then
-`E[(Y² - Y) / s²] = μ² (φ + 1)`, the same for every sample of a group. -/
-theorem hasSum_crudeZ {φ μ s : ℝ} (hφ : 0 < φ) (hμ : 0 ≤ μ) (hs : 0 < s) :
-    HasSum (fun k : ℕ => ((k : ℝ) ^ 2 - k) / s ^ 2 * negBinomialReal φ⁻¹ (μ * s) k)
-      (μ ^ 2 * (φ + 1)) := by
-  have h := (hasSum_factorialMoment hφ (mul_nonneg hμ hs.le)).div_const (s ^ 2)
+/-- **Expectation of `z`.** For `φ > 0`, `μ ≥ 0` and `s > 0`, if `Y ~ NB(size 1 / φ, mean μ s)`
+then `E[countZ s Y] = μ² (φ + 1)`, as a sum over the mass function. -/
+theorem hasSum_countZ {φ μ s : ℝ} (hφ : 0 < φ) (hμ : 0 ≤ μ) (hs : 0 < s) :
+    HasSum (fun m : ℕ => countZ s m * negBinomialReal φ⁻¹ (μ * s) m) (μ ^ 2 * (φ + 1)) := by
+  have h := (hasSum_sq_sub_mul_negBinomialReal (inv_pos.2 hφ) (mul_nonneg hμ hs.le)).div_const
+    (s ^ 2)
   convert h using 1
-  · funext k
+  · funext m
+    rw [countZ]
     ring
   · field_simp
 
-/-- **The moment equation is exact at the true means.** If every `zᵢ` is replaced by its mean
-`μ²_{k(i)} (φ + 1)` and the plug-in means by the true means, the crude estimate returns `φ`. -/
-theorem crudeDispersion_moment_equation (μ : Fin n → ℝ) (hμ : ∑ i, μ i ^ 2 ≠ 0) (φ : ℝ) :
-    (∑ i, μ i ^ 2 * (φ + 1)) / (∑ i, μ i ^ 2) - 1 = φ := by
-  rw [← sum_mul, mul_div_cancel_left₀ _ hμ]
+omit [DecidableEq K] in
+/-- **Population form of the crude moment equation.** Let each count `Yᵢ` have law
+`NB(size 1 / φ, mean μ_{k(i)} sᵢ)`, with `φ > 0`, group means `μ_c ≥ 0`, factors `sᵢ > 0` and
+`∑ᵢ μ²_{k(i)} ≠ 0`. In the ratio that defines `crudeDispersion`, replacing each `zᵢ` by its
+expectation `∑' m, countZ sᵢ m · NB(m)` and each plug-in mean by the true group mean gives
+`φ`. Only the marginal law of each count enters. This is an identity of expectations at the true
+means, not unbiasedness of `crudeDispersion`, which divides random sums and uses plug-in means. -/
+theorem crudeDispersion_population_moment (k : Fin n → K) (μ : K → ℝ) {s : Fin n → ℝ}
+    (hs : ∀ i, 0 < s i) (hμ : ∀ c, 0 ≤ μ c) {φ : ℝ} (hφ : 0 < φ)
+    (hden : ∑ i, μ (k i) ^ 2 ≠ 0) :
+    (∑ i, ∑' m : ℕ, countZ (s i) m * negBinomialReal φ⁻¹ (μ (k i) * s i) m) /
+      (∑ i, μ (k i) ^ 2) - 1 = φ := by
+  rw [sum_congr rfl fun i _ => (hasSum_countZ hφ (hμ (k i)) (hs i)).tsum_eq, ← sum_mul,
+    mul_div_cancel_left₀ _ hden]
   ring
 
-/-- The estimate `τ̂² = max ((iqr / 1.349)² - S̄², c₀)` from the interquartile range of the crude
-log-dispersions, the simulated baseline `S̄²` and the floor `c₀` (`0.01` in the source). -/
+/-- The estimate `τ̂² = max ((iqr / 1.349)² - S̄², c₀)` from the interquartile range `iqr` of the
+crude log-dispersions, the simulated baseline `S̄²` and the floor `c₀` (`0.01` in the source), all
+given as inputs. -/
 def tauSqHat (iqr Sbar2 c₀ : ℝ) : ℝ := max ((iqr / 1.349) ^ 2 - Sbar2) c₀
 
 theorem le_tauSqHat (iqr Sbar2 c₀ : ℝ) : c₀ ≤ tauSqHat iqr Sbar2 c₀ := le_max_right _ _
 
-/-- With a positive floor `τ̂² > 0`, so the log-normal prior it defines is a proper density. -/
+/-- With a positive floor `c₀`, `τ̂² > 0`, so the log-normal prior with variance `τ̂²` has a
+density (`logNormalMeasure_eq_withDensity`). -/
 theorem tauSqHat_pos (iqr Sbar2 : ℝ) {c₀ : ℝ} (hc : 0 < c₀) : 0 < tauSqHat iqr Sbar2 c₀ :=
   hc.trans_le (le_tauSqHat _ _ _)
 
@@ -544,17 +501,20 @@ section Wald
 variable {K : Type*} [DecidableEq K]
 
 /-- The plug-in variance of the group mean `μ̂_c`:
-`σ̂²_c = (1 / n_c²) (μ̂_c ∑_{k(j) = c} 1 / s_j + n_c μ̂_c² φ̃)`. -/
+`waldVarHat s k c μ φ = (μ ∑_{k(j) = c} s_j⁻¹ + n_c μ² φ) / n_c²`. It is `0` on an empty group
+(`x / 0 = 0`), and a term with `s_j = 0` is `0` (`0⁻¹ = 0`). -/
 def waldVarHat (s : Fin n → ℝ) (k : Fin n → K) (c : K) (μ φ : ℝ) : ℝ :=
   (μ * ∑ j with k j = c, (s j)⁻¹ + groupSize k c * μ ^ 2 * φ) / (groupSize k c : ℝ) ^ 2
 
-/-- The two-group Wald statistic `t = (μ̂₁ - μ̂₂) / √(σ̂₁² + σ̂₂²)`. -/
+/-- The two-group Wald statistic `waldStat μ₁ μ₂ v₁ v₂ = (μ₁ - μ₂) / √(v₁ + v₂)`, with
+`Real.sqrt`. It is `0` when `v₁ + v₂ ≤ 0`, as `√x = 0` for `x ≤ 0` and `x / 0 = 0`. -/
 def waldStat (μ₁ μ₂ v₁ v₂ : ℝ) : ℝ := (μ₁ - μ₂) / √(v₁ + v₂)
 
-/-- **The plug-in Wald variance as a sum of negative binomial variance formulas.** An algebraic
-identity: `σ̂²_c = (1 / n_c²) ∑_{k(j) = c} v_j / s_j²`, where `v_j`, the second moment minus the
-squared mean of the negative binomial law with size `1 / φ` and mean `μ s_j`, equals
-`μ s_j + φ (μ s_j)²` (`variance_negBinomialReal_inv`). No independence of counts and no
+/-- **The plug-in Wald variance as a sum of negative binomial variance formulas.** For
+`s_j > 0`, `μ ≥ 0` and `φ > 0`, an algebraic identity:
+`waldVarHat s k c μ φ = (∑_{k(j) = c} v_j / s_j²) / n_c²`, where `v_j`, the second moment minus
+the squared mean of the negative binomial law with size `1 / φ` and mean `μ s_j`, equals
+`μ s_j + (μ s_j)² / φ⁻¹` (`variance_negBinomial`). No independence of counts and no
 data-generating law are assumed or formalized. -/
 theorem waldVarHat_eq_sum_variance (k : Fin n → K) (c : K) {s : Fin n → ℝ}
     (hs : ∀ j, 0 < s j) {μ φ : ℝ} (hμ : 0 ≤ μ) (hφ : 0 < φ) :
@@ -562,19 +522,19 @@ theorem waldVarHat_eq_sum_variance (k : Fin n → K) (c : K) {s : Fin n → ℝ}
       (∑ j with k j = c, (∑' m : ℕ, (m : ℝ) ^ 2 * negBinomialReal φ⁻¹ (μ * s j) m -
         (∑' m : ℕ, (m : ℝ) * negBinomialReal φ⁻¹ (μ * s j) m) ^ 2) / s j ^ 2) /
         (groupSize k c : ℝ) ^ 2 := by
-  simp only [variance_negBinomialReal_inv hφ (mul_nonneg hμ (hs _).le)]
+  simp only [variance_negBinomial (inv_pos.2 hφ) (mul_nonneg hμ (hs _).le), div_inv_eq_mul]
   rw [waldVarHat, groupSize, mul_sum]
   congr 1
   have : ∀ j ∈ ({j | k j = c} : Finset (Fin n)),
-      (μ * s j + φ * (μ * s j) ^ 2) / s j ^ 2 = μ * (s j)⁻¹ + μ ^ 2 * φ := by
+      (μ * s j + (μ * s j) ^ 2 * φ) / s j ^ 2 = μ * (s j)⁻¹ + μ ^ 2 * φ := by
     intro j _
     have := (hs j).ne'
     field_simp
   rw [sum_congr rfl this, sum_add_distrib, sum_const, nsmul_eq_mul]
   ring
 
-/-- **Without normalization.** If every `s_j = 1` and group `c` is nonempty,
-`σ̂²_c = (μ̂_c + φ̃ μ̂_c²) / n_c`. -/
+/-- **Without normalization.** If every `s_j = 1` and `n_c ≠ 0`,
+`waldVarHat s k c μ φ = (μ + φ μ²) / n_c`. -/
 theorem waldVarHat_of_unit (k : Fin n → K) (c : K) {s : Fin n → ℝ} (hs : ∀ j, s j = 1)
     (hc : groupSize k c ≠ 0) (μ φ : ℝ) :
     waldVarHat s k c μ φ = (μ + φ * μ ^ 2) / groupSize k c := by

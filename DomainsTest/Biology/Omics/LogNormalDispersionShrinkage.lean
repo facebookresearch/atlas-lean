@@ -41,31 +41,45 @@ example : negBinomialReal (1 : ℝ)⁻¹ 1 0 = 1 / 2 := by
   rw [negBinomialReal_inv_eq_gamma one_pos zero_le_one]
   norm_num
 
-/-- Dispersion `1/2`, mean `2`: variance `2 + (1/2) · 4 = 4`, twice the Poisson variance `2`. -/
+/-- Dispersion `1/2`, mean `2`: the existing `variance_negBinomial` at size `(1/2)⁻¹` gives
+`2 + 4 / 2 = 4`, twice the Poisson variance `2`. -/
 example : ∑' k : ℕ, (k : ℝ) ^ 2 * negBinomialReal (1 / 2 : ℝ)⁻¹ 2 k -
     (∑' k : ℕ, (k : ℝ) * negBinomialReal (1 / 2 : ℝ)⁻¹ 2 k) ^ 2 = 4 := by
-  rw [variance_negBinomialReal_inv (by norm_num) (by norm_num)]
+  rw [variance_negBinomial (by norm_num) (by norm_num)]
   norm_num
 
-/-- The Gamma law with mean `3` and dispersion `1/4` has squared coefficient of variation `1/4`. -/
-example : (∫ x, x ^ 2 ∂gammaMeasure (1 / 4 : ℝ)⁻¹ ((1 / 4) * 3)⁻¹ -
-    (∫ x, x ∂gammaMeasure (1 / 4 : ℝ)⁻¹ ((1 / 4) * 3)⁻¹) ^ 2) /
-      (∫ x, x ∂gammaMeasure (1 / 4 : ℝ)⁻¹ ((1 / 4) * 3)⁻¹) ^ 2 = 1 / 4 :=
-  gammaMeanDispersion_sqCV (by norm_num) (by norm_num)
+/-- The Gamma law with mean `3` and dispersion `1/4` is `gammaMeasureOfMoments 3 (1/4 · 3²)`;
+its variance over squared mean is `1/4`. -/
+example : variance id (gammaMeasureOfMoments 3 (1 / 4 * 3 ^ 2)) /
+    (∫ x, x ∂gammaMeasureOfMoments 3 (1 / 4 * 3 ^ 2)) ^ 2 = 1 / 4 := by
+  rw [variance_id_gammaMeasureOfMoments (by norm_num) (by norm_num),
+    integral_id_gammaMeasureOfMoments (by norm_num) (by norm_num)]
+  norm_num
 
 /-- Exposure `2` doubles the marginal mean: Gamma mean `3`, dispersion `1/4`, `NB(4, 6)`. -/
 example (y : ℕ) :
-    MathlibExt.Biology.Omics.HierarchicalCount.marginalLik (1 / 4 : ℝ)⁻¹ ((1 / 4) * 3)⁻¹ 2 y =
-      negBinomialReal (1 / 4 : ℝ)⁻¹ 6 y := by
-  rw [marginalLik_meanDispersion (by norm_num) (by norm_num) (by norm_num)]
+    ∫ r, MathlibExt.Biology.Omics.HierarchicalCount.poissonExposureLik 2 y r
+        ∂gammaMeasureOfMoments 3 (1 / 4 * 3 ^ 2) = negBinomialReal (1 / 4 : ℝ)⁻¹ 6 y := by
+  rw [integral_poissonExposureLik_gammaMeasureOfMoments (by norm_num) (by norm_num)
+    (by norm_num)]
   norm_num
 
-/-- `E[(Y² - Y) / s²] = μ² (φ + 1)`: mean `μ = 3`, exposure `2`, dispersion `1/4` give `45/4`. -/
-example : HasSum (fun k : ℕ => ((k : ℝ) ^ 2 - k) / 2 ^ 2 * negBinomialReal (1 / 4 : ℝ)⁻¹ (3 * 2) k)
+/-- `E[countZ 2 Y] = μ² (φ + 1)` for `Y ~ NB(4, 3 · 2)`: mean `3`, exposure `2`, dispersion
+`1/4` give `45/4`. -/
+example : HasSum (fun m : ℕ => countZ 2 m * negBinomialReal (1 / 4 : ℝ)⁻¹ (3 * 2) m)
     (45 / 4) := by
-  have h := hasSum_crudeZ (φ := 1 / 4) (μ := 3) (s := 2) (by norm_num) (by norm_num) (by norm_num)
+  have h := hasSum_countZ (φ := 1 / 4) (μ := 3) (s := 2) (by norm_num) (by norm_num)
+    (by norm_num)
   norm_num at h ⊢
   exact h
+
+/-- `countZ` is `(m² - m) / s²`: `countZ 2 3 = 6 / 4`; and `0` at `s = 0`. -/
+example : countZ 2 3 = 3 / 2 ∧ countZ 0 3 = 0 := by
+  constructor <;> norm_num [countZ]
+
+/-- `crudeZ` applies `countZ` to each count and factor. -/
+example : crudeZ ![1, 3] ![1, 2] 1 = 3 / 2 := by
+  norm_num [crudeZ, countZ]
 
 /-! ### The posterior kernel -/
 
@@ -78,6 +92,33 @@ example {m₀ : ℝ} {τ2 : ℝ≥0} (hτ : τ2 ≠ 0) {n : ℕ} {y : Fin n → 
   have h1 : ∀ i, ν i = 0 → y i = 0 := fun i h => absurd h (hν i).ne'
   rw [logPosteriorKernel_eq hτ h0 h1 hφ, logPosteriorKernel_eq hτ h0 h1 hψ]
   ring
+
+/-- **`log 0 = 0`, not `-∞`.** At `φ ≤ 0` the prior density is `0`, so the kernel is `0`. -/
+example (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin 2 → ℕ) (ν : Fin 2 → ℝ) :
+    logPosteriorKernel m₀ τ2 y ν (-1) = 0 := by
+  rw [logPosteriorKernel, logNormalPDFReal_of_nonpos m₀ τ2 (by norm_num), mul_zero, log_zero]
+
+/-- At `τ² = 0` the prior density is identically `0`, so the kernel is `0`. -/
+example (m₀ φ : ℝ) (y : Fin 2 → ℕ) (ν : Fin 2 → ℝ) : logPosteriorKernel m₀ 0 y ν φ = 0 := by
+  have : logNormalPDFReal m₀ 0 φ = 0 := by
+    unfold logNormalPDFReal
+    split_ifs <;> simp
+  rw [logPosteriorKernel, this, mul_zero, log_zero]
+
+/-- A mean `ν = 0` with a positive count gives likelihood `0`, hence kernel `0`. -/
+example (m₀ φ : ℝ) (τ2 : ℝ≥0) : logPosteriorKernel m₀ τ2 ![1] ![0] φ = 0 := by
+  have : nbLikelihood ![1] ![0] φ = 0 := by
+    simp [nbLikelihood, negBinomialReal]
+  rw [logPosteriorKernel, this, zero_mul, log_zero]
+
+/-- The likelihood is a probability product: positive and at most `1` for `φ = 1`, means `2, 1`. -/
+example : 0 < nbLikelihood ![3, 0] ![2, 1] 1 ∧ nbLikelihood ![3, 0] ![2, 1] 1 ≤ 1 :=
+  ⟨nbLikelihood_pos (by simp [Fin.forall_fin_two]) (by simp [Fin.forall_fin_two]) one_pos,
+    nbLikelihood_le_one (by simp [Fin.forall_fin_two]) one_pos⟩
+
+/-- At `τ² = 0` the convention `x / 0 = 0` drops the quadratic penalty from the objective. -/
+example (m₀ φ : ℝ) : dispersionObjective m₀ 0 (Fin.elim0 : Fin 0 → ℕ) Fin.elim0 φ = -log φ := by
+  simp [dispersionObjective]
 
 /-- With no samples the objective is the log-normal log-density up to a constant: the
 `-log φ` term is present. -/
@@ -100,6 +141,10 @@ example : nuHat ![2, 4] ![1, 2] (fun _ : Fin 2 => ()) 1 = 4 := by
 
 example (y : Fin 3 → ℕ) (h : nuHat y (fun _ => 1) (fun _ => ()) 2 = 0) : y 2 = 0 :=
   nuHat_eq_zero_imp y (fun _ => one_pos) _ 2 h
+
+/-- An empty group has plug-in mean `0` (`x / 0 = 0`). -/
+example (y : Fin 2 → ℕ) (s : Fin 2 → ℝ) : groupMeanHat y s (fun _ => false) true = 0 := by
+  simp [groupMeanHat, groupSize]
 
 /-! ### The estimate -/
 
@@ -152,15 +197,34 @@ example : tauSqHat 1.349 2 0.01 = 0.01 := by
 example : tauSqHat 2.698 1 0.01 = 3 := by
   norm_num [tauSqHat]
 
-/-- The moment equation at true group means `1, 1, 2` and dispersion `0.3`. -/
-example : (∑ i, (![1, 1, 2] : Fin 3 → ℝ) i ^ 2 * (0.3 + 1)) /
-    (∑ i, (![1, 1, 2] : Fin 3 → ℝ) i ^ 2) - 1 = 0.3 :=
-  crudeDispersion_moment_equation _ (by norm_num [Fin.sum_univ_three]) _
+/-- The population moment equation: groups `false, false, true` with true means `1` and `2`,
+factors `1, 2, 1`, dispersion `0.3`. -/
+example :
+    let k : Fin 3 → Bool := ![false, false, true]
+    let μ : Bool → ℝ := fun c => if c then 2 else 1
+    let s : Fin 3 → ℝ := ![1, 2, 1]
+    (∑ i, ∑' m : ℕ, countZ (s i) m * negBinomialReal (0.3 : ℝ)⁻¹ (μ (k i) * s i) m) /
+      (∑ i, μ (k i) ^ 2) - 1 = 0.3 := by
+  intro k μ s
+  have hs : ∀ i, 0 < s i := by
+    intro i
+    fin_cases i <;> simp [s]
+  have hμ : ∀ c, 0 ≤ μ c := by
+    intro c
+    cases c <;> simp [μ]
+  have hden : ∑ i, μ (k i) ^ 2 ≠ 0 := by
+    simp [k, μ, Fin.sum_univ_three]
+    norm_num
+  exact crudeDispersion_population_moment k μ hs hμ (by norm_num) hden
+
+/-- All plug-in means zero: `crudeDispersion = 0 / 0 - 1 = -1`. -/
+example (s : Fin 3 → ℝ) (k : Fin 3 → Bool) : crudeDispersion (fun _ => 0) s k = -1 := by
+  simp [crudeDispersion, crudeZ, countZ, groupMeanHat]
 
 /-- The crude dispersion of counts `1, 3` in one group with unit factors:
 `z = (0, 6)`, `μ̂ = 2`, `φ̂ = 6 / 8 - 1 = -1/4`, a negative value whose logarithm is undefined. -/
 example : crudeDispersion ![1, 3] ![1, 1] (fun _ : Fin 2 => ()) = -1 / 4 := by
-  simp [crudeDispersion, crudeZ, groupMeanHat, groupSize, Fin.sum_univ_two]
+  simp [crudeDispersion, crudeZ, countZ, groupMeanHat, groupSize, Fin.sum_univ_two]
   norm_num
 
 /-! ### The Wald statistic -/
@@ -177,6 +241,18 @@ example : waldVarHat ![1, 2] (fun _ : Fin 2 => ()) () 2 (1 / 2) = 7 / 4 := by
   simp [waldVarHat, groupSize, Fin.sum_univ_two]
   norm_num
 
+/-- An empty group has plug-in Wald variance `0` (`x / 0 = 0`). -/
+example (s : Fin 2 → ℝ) (μ φ : ℝ) : waldVarHat s (fun _ => false) true μ φ = 0 := by
+  simp [waldVarHat, groupSize]
+
+/-- The identity with the negative binomial variance formula at factors `1, 2`. -/
+example : waldVarHat ![1, 2] (fun _ : Fin 2 => ()) () 2 (1 / 2) =
+    (∑ j with (fun _ : Fin 2 => ()) j = (), (∑' m : ℕ, (m : ℝ) ^ 2 *
+      negBinomialReal (1 / 2 : ℝ)⁻¹ (2 * (![1, 2] : Fin 2 → ℝ) j) m -
+      (∑' m : ℕ, (m : ℝ) * negBinomialReal (1 / 2 : ℝ)⁻¹ (2 * (![1, 2] : Fin 2 → ℝ) j) m) ^ 2) /
+        (![1, 2] : Fin 2 → ℝ) j ^ 2) / (groupSize (fun _ : Fin 2 => ()) () : ℝ) ^ 2 :=
+  waldVarHat_eq_sum_variance _ _ (by simp [Fin.forall_fin_two]) (by norm_num) (by norm_num)
+
 /-- Equal group means give `t = 0`. -/
 example (μ v₁ v₂ : ℝ) : waldStat μ μ v₁ v₂ = 0 := by simp [waldStat]
 
@@ -187,6 +263,10 @@ example : waldStat 3 1 1 3 = -waldStat 1 3 3 1 := waldStat_swap 1 3 3 1
 even for unequal means. -/
 example : waldStat 1 0 0 0 = 0 := by simp [waldStat]
 
+/-- A negative variance sum also gives `t = 0`, as `√x = 0` for `x ≤ 0`. -/
+example : waldStat 1 0 (-1) 0 = 0 := by
+  rw [waldStat, Real.sqrt_eq_zero'.2 (by norm_num), div_zero]
+
 /-- The local false discovery rate of a Wald statistic under any two-groups model lies in
 `[0, 1]`. -/
 example (M : MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel)
@@ -196,20 +276,21 @@ example (M : MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel)
 
 /-! ### Axioms -/
 
-#print axioms negBinomialReal_inv_eq_gamma
-#print axioms variance_negBinomialReal_inv
-#print axioms gammaMeanDispersion_sqCV
-#print axioms marginalLik_meanDispersion
+#print axioms integral_poissonExposureLik_gammaMeasureOfMoments
 #print axioms logPosteriorKernel_eq
 #print axioms unnormalizedPosterior_eq_withDensity
 #print axioms isDispersionShrinkageEstimate_iff_posterior_mode
 #print axioms exists_isDispersionShrinkageEstimate
 #print axioms isDispersionShrinkageEstimate_zero_iff
 #print axioms nuHat_eq_zero_imp
-#print axioms hasSum_crudeZ
-#print axioms crudeDispersion_moment_equation
+#print axioms hasSum_countZ
+#print axioms crudeDispersion_population_moment
 #print axioms waldVarHat_eq_sum_variance
 #print axioms waldVarHat_of_unit
 #print axioms waldStat_swap
+#print axioms negBinomialReal_inv_eq_gamma
+#print axioms log_negBinomialReal_inv
+#print axioms negBinomialReal_pos_of_imp
+#print axioms hasSum_sq_sub_mul_negBinomialReal
 
 end DomainsTest.Biology.Omics.LogNormalDispersionShrinkage
