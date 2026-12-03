@@ -1,4 +1,4 @@
-# School-contact threshold for the dominant growth rate of a two-group SIR outbreak
+# Dependence of the dominant growth rate of a two-group SIR outbreak on in-school contacts
 
 **Model.** Split a population into a schooling group $1$ and a non-schooling group $2$ with SIR dynamics, transmission rates $\beta_{ij} > 0$ from group $j$ to group $i$, and time measured in units of the infectious period:
 
@@ -38,7 +38,7 @@ The source states the representation of $\vec I(t)$ with $\vec W > 0$ for every 
 
 ## Expansion
 
-The formula for $\lambda_{\max}$ is the larger root of $\lambda^2 - (a_{11} + a_{22})\lambda + a_{11}a_{22} - a_{12}a_{21} = 0$. In the variable $u = (a_{11} - a_{22})/c$ its derivative is $\lambda_{\max}' = \tfrac12\big(1 + u/\sqrt{u^2 + 4}\big)$, which is point-symmetric about $u = 0$, so increments of $a_{11}$ around $a_{22}$ change the slope much more than the same increments far below it; the ratio bound is an explicit computation in $u$, and the two ratios coincide by this symmetry. Since the dominant exponential term controls $\vec I(t)$ for large $t$, differences in $\lambda_{\max}$ are amplified over time. The interpretation is a phase transition: school openings barely matter while in-school contacts are kept below the non-school contact level, which can reconcile studies reaching opposite conclusions on slightly different parameter estimates. Analogous thresholds appear under lockdown and vaccination of non-schooling individuals.
+The formula for $\lambda_{\max}$ is the larger root of $\lambda^2 - (a_{11} + a_{22})\lambda + a_{11}a_{22} - a_{12}a_{21} = 0$. In the variable $u = (a_{11} - a_{22})/c$ its derivative is $\lambda_{\max}' = \tfrac12\big(1 + u/\sqrt{u^2 + 4}\big)$, which is point-symmetric about $u = 0$, so increments of $a_{11}$ around $a_{22}$ change the slope much more than the same increments far below it; the ratio bound is an explicit computation in $u$, and the two ratios coincide by this symmetry. Since the dominant exponential term controls $\vec I(t)$ for large $t$, differences in $\lambda_{\max}$ are amplified over time. When $a_{22}^2$ is large compared with $a_{12}a_{21}$, the interpretation is a phase transition: school openings barely matter while in-school contacts are kept below the non-school contact level, which can reconcile studies reaching opposite conclusions on slightly different parameter estimates. Analogous thresholds appear under lockdown and vaccination of non-schooling individuals.
 
 ## Sources
 
