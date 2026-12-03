@@ -79,6 +79,7 @@ private theorem inverse_vector : (DiscreteAbelianAction.homToAdd e.inv v : M) = 
   have h := congrArg (fun k : X ⟶ X => DiscreteAbelianAction.homToAdd k v) e.inv_hom_id
   change (-(DiscreteAbelianAction.homToAdd e.inv v) : M) = v at h
   funext i
+  change DiscreteAbelianAction.homToAdd e.inv v i = -(v i)
   have hi := congrFun h i
   change -(DiscreteAbelianAction.homToAdd e.inv v i) = v i at hi
   simpa only [neg_neg] using congrArg (fun x : ℤ => -x) hi
