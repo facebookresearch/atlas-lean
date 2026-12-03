@@ -6,6 +6,7 @@ Groups carrying a compatible topology: metrizability, profinite groups and profi
 - [Continuous homomorphisms from compact groups to the reals](continuous-homomorphisms-from-compact-groups-to/README.md)
 - [Continuous monoid and group actions](continuous-monoid-and-group-actions/README.md)
 - [Open subgroups of topological groups](open-subgroups-of-topological-groups/README.md)
+- [Discrete subgroups of topological groups](discrete-subgroups-of-topological-groups/README.md)
 - [Profinite completion of topological groups](profinite-completion-of-topological-groups/README.md)
 - [Proper and properly discontinuous group actions](proper-and-properly-discontinuous-group-actions/README.md)
 - [Spaces of closed subgroups](spaces-of-closed-subgroups/README.md)
