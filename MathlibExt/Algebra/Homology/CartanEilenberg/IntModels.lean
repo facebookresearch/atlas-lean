@@ -303,10 +303,10 @@ theorem productTotalAugmentation_πTotal_ne_zero
     (fun g : ((Q.bicomplex.X p).X q) ⟶ A.op.X (p + q) => g.unop) h
   change (Q.totalAugmentation.f (p + q)).unop ≫
     (Q.bicomplex.ιTotal (ComplexShape.down ℤ) p q (p + q) rfl).unop = 0
-  simpa only [unop_zero] using
-    (CategoryTheory.unop_comp (C := C)
+  exact ((CategoryTheory.unop_comp (C := C)
       (f := Q.bicomplex.ιTotal (ComplexShape.down ℤ) p q (p + q) rfl)
-      (g := Q.totalAugmentation.f (p + q))).symm.trans h'
+      (g := Q.totalAugmentation.f (p + q))).symm.trans h').trans
+    (unop_zero (C := C) ((Q.bicomplex.X p).X q) (A.op.X (p + q)))
 
 /-- The actual mapped cochain augmentation is obtained by the native unop functor. -/
 def mappedProductTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
