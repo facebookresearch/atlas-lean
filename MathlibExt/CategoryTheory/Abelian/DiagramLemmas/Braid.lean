@@ -22,6 +22,11 @@ An exact braid in an abelian category consists of overlapping chains
 and commuting comparison maps `P → Q`, `Q → R`, `P₁ → Q₁`.
 Its diagonal `P → Q → R → P₁ → Q₁` is exact, with the third map
 factoring through `R → A₁ → P₁`.
+
+The classical braid lemma is due to C. T. C. Wall, *On the exactness of interlocking
+sequences*, L'Enseignement Mathématique 12 (1966), 95–100. Avocado authored this
+formalization, using the abelian refinement lemmas of Joël Riou in
+`Mathlib.CategoryTheory.Abelian.Refinements`.
 -/
 
 @[expose] public section
@@ -34,14 +39,20 @@ open CategoryTheory.Preadditive
 universe v u
 
 /-- In an abelian category `C`, exact-braid data consists of chains
-`A → P → B₁ → A₁ → P₁ → B₂`, `X → Q → B₁ → X₁ → Q₁ → B₂`,
-and `A → X → R → A₁ → X₁`. They are exact respectively at
-`B₁,A₁,P₁`, at `Q,B₁,X₁`, and at `X,R,A₁`.
-The comparison maps `p : P → Q`, `q : Q → R`, `p₁ : P₁ → Q₁`
-have zero composite `p ≫ q`, agree with the two routes from `A`
-to `Q` and from `A₁` to `Q₁`, and factor the maps `P → B₁`,
-`X → R`, `Q → A₁`, `B₁ → X₁`, and `P₁ → B₂` through the
-corresponding commuting braid squares. -/
+`A → P → B₁ → A₁ → P₁ → B₂`, `X → Q → B₁ → X₁ → Q₁ → B₂`, and
+`A → X → R → A₁ → X₁`. They are exact respectively at `B₁,A₁,P₁`,
+at `Q,B₁,X₁`, and at `X,R,A₁`.
+
+The comparison maps `pQ : P → Q`, `qR : Q → R`, and `pQ₁ : P₁ → Q₁`
+satisfy `pQ ≫ qR = 0` and these seven equations:
+
+* `aP ≫ pQ = ax ≫ xQ`;
+* `pQ ≫ qB = pB`;
+* `xQ ≫ qR = xR`;
+* `qR ≫ rA = qB ≫ bA`;
+* `bA ≫ aX = bX`;
+* `aP₁ ≫ pQ₁ = aX ≫ xQ₁`;
+* `pQ₁ ≫ qB₂ = pB₂`. -/
 structure ExactBraid (C : Type u) [Category.{v} C] [Abelian C] where
   A : C
   X : C

@@ -47,4 +47,4 @@
 
 ## Related topics
 
-- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/README.md): the deterministic theory of complex balancing: complex-balanced states are equilibria of the mass-action system, and a weakly reversible network of deficiency zero with finitely many species and reactions has a complex-balanced state with positive coordinates for every choice of positive rate constants, so the product-form results apply to it.
+- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/README.md): the deterministic theory of complex balancing: complex-balanced states are equilibria of the mass-action system, and a weakly reversible network of deficiency zero with finitely many species and reactions has a complex-balanced state with positive coordinates for every choice of positive rate constants, so the product-form results apply to it.

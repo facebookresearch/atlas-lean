@@ -207,8 +207,7 @@ noncomputable def cyclesLiftMap :
     (KernelFork.ofι _ (((mappedCocomplex X R).sc n).zero))
 
 omit [HasInjectiveResolutions C] [HasExt C] in
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
+/-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I` be a supplied
 injective resolution of `Y`. The incoming boundary map followed by the cocycle inclusion
 is the incoming differential of the degree-`n` Hom short complex. -/
 lemma cyclesLiftMap_spec (t : ↥(((mappedCocomplex X R).sc n).X₁)) :
@@ -471,13 +470,6 @@ noncomputable abbrev homologyDataExt :
   wπ := cocycle_wπ X R n
   hπ := cocycleCokernelIsColimit X R n
 
-/-- An isomorphism `M ≅ N` of additive-group objects in `Ab_v`
-gives an additive equivalence of the underlying groups, with forward
-and inverse maps those of the isomorphism. -/
-noncomputable abbrev isoToAddEquiv {M N : AddCommGrpCat.{v}} (e : M ≅ N) :
-    ↥M ≃+ ↥N :=
-  e.addCommGroupIsoToAddEquiv
-
 /-- Let `C` be abelian with hom-set universe `v`, injective
 resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
 injective resolution of `Y`. The chosen resolution comparisons and its Ext homology
@@ -486,7 +478,7 @@ presentation give an additive equivalence
 noncomputable def rightDerivedCoyonedaObjAddEquiv :
     ↥(((preadditiveCoyoneda.obj (Opposite.op X)).rightDerived n).obj Y) ≃+
       _root_.CategoryTheory.Abelian.Ext X Y n :=
-  isoToAddEquiv ((R.isoRightDerivedObj
+  Iso.addCommGroupIsoToAddEquiv ((R.isoRightDerivedObj
     (preadditiveCoyoneda.obj (Opposite.op X)) n).trans
     (homologyDataExt X R n).homologyIso)
 
@@ -523,9 +515,8 @@ noncomputable def gammaCyclesMap {Y' : C} (R' : InjectiveResolution Y')
         simp [Preadditive.add_comp] }
 
 omit [HasInjectiveResolutions C] [HasExt C] in
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. For a resolution lift `φ : I → I′` over `g : Y → Y′`,
+/-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I,I′` be supplied
+injective resolutions of `Y,Y′`. For a resolution lift `φ : I → I′` over `g : Y → Y′`,
 postcomposition on cocycles commutes with their inclusions into
 `Hom_C(X,I^n)` and `Hom_C(X,I′^n)`. -/
 lemma gammaCyclesMap_commi {Y' : C} (R' : InjectiveResolution Y')

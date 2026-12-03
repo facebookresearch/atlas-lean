@@ -16,8 +16,8 @@ public import MathlibExt.Algebra.Homology.Embedding.StupidTruncNested
 # Finite initial cochain intervals
 
 The cochain shape on `Fin (q+1)` and its inclusion into the natural cochain shape
-are obtained by reversing the canonical chain initial segment. Its range is
-`{0,…,q}`, and the ranges increase with the endpoint.
+are obtained by reversing the canonical chain initial segment. This file supplies
+relation-reflection and incoming-closure instances for that dual embedding.
 -/
 
 @[expose] public section
@@ -39,16 +39,5 @@ instance upEmbedding_isTruncLE (q : ℕ) : (upEmbedding q).IsTruncLE where
   mem_prev {i j} h := by
     change i + 1 = j.val at h
     exact ⟨⟨i, by omega⟩, rfl⟩
-
-/-- The range of the finite cochain inclusion is exactly the degrees at most `q`. -/
-theorem upEmbedding_range (q i : ℕ) :
-    i ∈ Set.range (upEmbedding q).f ↔ i ≤ q :=
-  ComplexShape.mem_range_embeddingDownNatInitialSegment_iff q i
-
-/-- Inclusion of the initial interval with endpoint `p` into the range with endpoint `q`. -/
-theorem upRangeLE {p q : ℕ} (h : p ≤ q) :
-    (upEmbedding p).RangeLE (upEmbedding q) := by
-  intro i hi
-  exact (upEmbedding_range q i).2 ((upEmbedding_range p i).1 hi |>.trans h)
 
 end ComplexShape.NatInitialInterval
