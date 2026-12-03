@@ -38,7 +38,9 @@ open Finset VariableSFS KingmanBlockCounting MeasureTheory
 def coalVector (n : ℕ) (η : ℝ → ℝ) : Fin (n - 1) → ℝ :=
   fun i => firstCoalMean η (i.val + 2)
 
-/-- Image of positive `k`-epoch histories. We take `k ≥ 1`; adjacent equal sizes are allowed. -/
+/-- Coalescence vectors of `k`-epoch histories; adjacent epochs may have equal sizes.
+The model assumes `k ≥ 1`. Outside that domain, a zero-piece history has zero size function,
+and Lean's totalized survival integral gives the zero vector in `coalSet n 0`. -/
 def coalSet (n k : ℕ) : Set (Fin (n - 1) → ℝ) :=
   Set.range fun h : PiecewiseHistory k => coalVector n h.sizeFn
 
@@ -163,7 +165,8 @@ private lemma coalConstant {k m : ℕ} (hk : 0 < k) (hm : 2 ≤ m) (y : ℝ) (hy
   simp only [constantHistory, sub_self, zero_mul, sum_const_zero, add_zero] at e
   exact (eq_div_iff (Nat.cast_ne_zero.mpr (Nat.choose_pos hm).ne')).mpr ((mul_comm ..).trans e)
 
-/-- One epoch gives exactly the open ray through the vector of inverse pair counts. -/
+/-- For `n ≥ 2`, one epoch gives the open ray through the vector of inverse pair counts.
+For `n = 0` or `n = 1`, the coordinate type is empty and the image is a singleton. -/
 theorem coalSet_one (n : ℕ) : coalSet n 1 =
     {c | ∃ y : ℝ, 0 < y ∧ ∀ i, c i = y / (i.val + 2).choose 2} := by
   ext c
