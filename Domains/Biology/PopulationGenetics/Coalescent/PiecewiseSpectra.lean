@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.Coalescent.VariableSFS
-public import Domains.Biology.PopulationGenetics.Coalescent.BlockCounting
+public import Domains.Biology.PopulationGenetics.Coalescent.SFSClassLength
+import Domains.Biology.PopulationGenetics.Coalescent.SFSGrowth
+import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 public import Mathlib.RingTheory.Nullstellensatz
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -25,16 +26,19 @@ frequency class `i + 1` for spectra. We use unit mutation rate per unit of branc
 
 Source: Z. Rosen, A. Bhaskar, S. Roch and Y. S. Song, *Geometry of the sample frequency
 spectrum and the perils of demographic inference*, Genetics 210 (2018), 665–682,
-doi:10.1534/genetics.118.300733; arXiv:1712.05035, Propositions 2.1 and 3.1–3.4.
+doi:10.1534/genetics.118.300733, Propositions 1–5 and Appendix, “Formula for Aₙ”.
 -/
 
 @[expose] public noncomputable section
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
+namespace Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
 
-open Finset VariableSFS KingmanBlockCounting MeasureTheory
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent (tavareProb_nonneg)
+open SFSClassLength Finset VariableSFS KingmanBlockCounting MeasureTheory
 
-/-- First-coalescence means in a sample of size `n`, in increasing lineage-count order. -/
+/-- The first-coalescence vector has entry `firstCoalMean η (i.val + 2)` at `i : Fin (n − 1)`,
+ordered by increasing lineage count. Each mean is the integrated first-event survival function. -/
 def coalVector (n : ℕ) (η : ℝ → ℝ) : Fin (n - 1) → ℝ :=
   fun i => firstCoalMean η (i.val + 2)
 
@@ -44,12 +48,14 @@ and Lean's totalized survival integral gives the zero vector in `coalSet n 0`. -
 def coalSet (n k : ℕ) : Set (Fin (n - 1) → ℝ) :=
   Set.range fun h : PiecewiseHistory k => coalVector n h.sizeFn
 
-/-- The pair-survival factor across a finite epoch, or zero for the infinite last epoch.
-The first epoch is numbered zero. The prefix product before it is empty, hence one. -/
+/-- At zero-based epoch `j`, the pair-survival factor is
+`exp(−(start (j+1) − start j) / size j)` if `j+1 < k`; otherwise it is zero. Thus for
+`k > 0` all `j ≥ k−1` give zero, including the infinite last epoch; for `k = 0` all do. -/
 def epochFactor {k : ℕ} (h : PiecewiseHistory k) (j : ℕ) : ℝ :=
   if j + 1 < k then Real.exp (-(h.start (j + 1) - h.start j) / h.size j) else 0
 
-/-- Finite epochs have factors strictly between zero and one. -/
+/-- For each finite epoch (`j+1 < k`) the pair-survival factor lies strictly between zero
+and one. -/
 theorem epochFactor_mem {k : ℕ} (h : PiecewiseHistory k) {j : ℕ} (hj : j + 1 < k) :
     epochFactor h j ∈ Set.Ioo 0 1 := by
   rw [epochFactor, ite_eq_left hj]
@@ -57,7 +63,8 @@ theorem epochFactor_mem {k : ℕ} (h : PiecewiseHistory k) {j : ℕ} (hj : j + 1
     (div_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr (h.start_lt j hj)))
       (h.size_pos j (by omega)))⟩
 
-/-- A finite epoch's factor and size recover its elapsed time, not just its intensity. -/
+/-- If `j+1 < k`, the elapsed calendar time `start (j+1) − start j` is
+`−size j * log (epochFactor h j)`. -/
 theorem duration_eq {k : ℕ} (h : PiecewiseHistory k) {j : ℕ} (hj : j + 1 < k) :
     h.start (j + 1) - h.start j = -h.size j * Real.log (epochFactor h j) := by
   rw [epochFactor, ite_eq_left hj, Real.log_exp]
@@ -76,14 +83,16 @@ def ofFactors {k : ℕ} (x y : ℕ → ℝ) (hx : ∀ j, j + 1 < k → x j ∈ S
     exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr (hy j (by omega)))
       (Real.log_neg (hx j hj).1 (hx j hj).2)
 
-/-- Reconstruction recovers the prescribed finite factors. -/
+/-- Given positive sizes and finite factors in `(0,1)`, the history reconstructed by
+`ofFactors` has factor `x j` for every `j+1 < k`. -/
 theorem epochFactor_ofFactors {k j : ℕ} (x y : ℕ → ℝ) (hx hy) (hj : j + 1 < k) :
     epochFactor (ofFactors (k := k) x y hx hy) j = x j := by
   simp only [epochFactor, ite_eq_left hj, ofFactors, sum_range_succ, add_sub_cancel_left,
     neg_mul, neg_neg, mul_div_cancel_left₀ _ (hy j (by omega)).ne', Real.exp_log (hx j hj).1]
 
-/-- The polynomial in the finite epoch factors and sizes in Proposition 2.1, with the
-last factor supplied as zero. `a` is the strictly positive number of lineage pairs. -/
+/-- The polynomial epoch sum is `∑_{j<k} (y j / a) (∏_{r<j} (x r)^a) (1 − (x j)^a)`.
+It uses every supplied factor, including `x (k−1)` when `k > 0`; Proposition 1 uses zero for
+that final factor. The sum is zero at `k = 0` or `a = 0` (real division is totalized). -/
 def epochSum (k a : ℕ) (x y : ℕ → ℝ) : ℝ :=
   ∑ j ∈ range k, y j / a * (∏ r ∈ range j, x r ^ a) * (1 - x j ^ a)
 
@@ -108,8 +117,9 @@ private lemma summation_by_parts (w v : ℕ → ℝ) (l : ℕ) :
     rw [sum_range_succ, sum_Ico_succ_top (by omega), Nat.add_sub_cancel]
     linear_combination ih
 
-/-- Each term is the probability of surviving to epoch `j` times the conditional time
-spent there before the first coalescence. The last term uses the untruncated final epoch. -/
+/-- For a history `h` with `k > 0` epochs and `m ≥ 2` lineages,
+`firstCoalMean h.sizeFn m = epochSum k (m.choose 2) (epochFactor h) h.size`. Each epoch
+contributes its survival-to-entry probability times its conditional expected duration. -/
 theorem firstCoalMean_eq_epochSum {k m : ℕ} (h : PiecewiseHistory k) (hk : 0 < k) (hm : 2 ≤ m) :
     firstCoalMean h.sizeFn m = epochSum k (m.choose 2) (epochFactor h) h.size := by
   obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
@@ -138,7 +148,8 @@ private lemma factor_bounds {k : ℕ} (h : PiecewiseHistory k) (j : ℕ) :
   · exact ⟨(epochFactor_mem h hj).1.le, (epochFactor_mem h hj).2⟩
   · simp [epochFactor, hj]
 
-/-- The coalescence vector has strictly positive entries even if some successive sizes agree. -/
+/-- For `k > 0`, each entry `firstCoalMean h.sizeFn (i+2)` of the coalescence vector is
+strictly positive, including when adjacent epoch sizes agree. -/
 theorem coalVector_pos {n k : ℕ} (h : PiecewiseHistory k) (hk : 0 < k) (i : Fin (n - 1)) :
     0 < coalVector n h.sizeFn i := by
   let a := (i.val + 2).choose 2
@@ -181,7 +192,7 @@ theorem coalSet_one (n : ℕ) : coalSet n 1 =
     exact ⟨constantHistory 1 y hy, funext fun i => (coalConstant (by decide) (by omega) y hy).trans
       (h i).symm⟩
 
-/-- For two lineages, any positive mean, and no other mean, is attained in any epoch count. -/
+/-- For two lineages and every `k ≥ 1`, the attainable mean ranges over exactly `(0,∞)`. -/
 theorem coalSet_two {k : ℕ} (hk : 0 < k) : coalSet 2 k = {c | 0 < c 0} := by
   ext c
   constructor
@@ -193,8 +204,8 @@ theorem coalSet_two {k : ℕ} (hk : 0 < k) : coalSet 2 k = {c | 0 < c 0} := by
     subst i
     simpa [coalVector] using coalConstant hk (m := 2) (by decide) (c 0) hc
 
-/-- Normalize by the coordinate sum. This sends a positive vector of positive length
-into the unit simplex. Outside that domain Lean's division by zero is totalized. -/
+/-- Coordinate-sum normalization: `normalize v i = v i / (∑ j, v j)`. If the coordinate sum
+is zero the normalized vector is zero, by totalized division. -/
 def normalize {d : ℕ} (v : Fin d → ℝ) : Fin d → ℝ := fun i => v i / ∑ j, v j
 
 /-- Normalization of a strictly positive vector of nonzero length retains strict positivity
@@ -205,8 +216,9 @@ theorem normalize_pos_sum {d : ℕ} (hd : 0 < d) {v : Fin d → ℝ} (hv : ∀ i
   have hs : 0 < ∑ j, v j := sum_pos (fun j _ => hv j) univ_nonempty
   exact ⟨fun i => div_pos (hv i) hs, by simp only [normalize, ← sum_div, div_self hs.ne']⟩
 
-/-- The image of the history integrals is exactly the polynomial image, not its closure.
-Here `x` is extended by zero at the final epoch; values past the used indices are immaterial. -/
+/-- For `k > 0`, a vector `c` belongs to `coalSet n k` iff there are positive sizes
+`y j` for `j < k`, factors `0 < x j < 1` for `j+1 < k`, and `x (k−1) = 0`, such that
+`c i = epochSum k (choose(i+2,2)) x y` for every coordinate. No closure is taken. -/
 theorem mem_coalSet_iff_epochSum {n k : ℕ} (hk : 0 < k) (c : Fin (n - 1) → ℝ) :
     c ∈ coalSet n k ↔ ∃ x y : ℕ → ℝ, (∀ j, j + 1 < k → x j ∈ Set.Ioo 0 1) ∧
       x (k - 1) = 0 ∧ (∀ j < k, 0 < y j) ∧
@@ -233,7 +245,8 @@ theorem mem_coalSet_iff_epochSum {n k : ℕ} (hk : 0 < k) (c : Fin (n - 1) → �
     rw [hprod, he j (mem_range.mp hj)]
     rfl
 
-/-- Scaling all sizes at fixed factors (thus scaling durations as well) rescales every mean. -/
+/-- For `k > 0`, `c ∈ coalSet n k` and `r > 0`, also `r • c ∈ coalSet n k`:
+scale sizes and calendar durations by the same factor. -/
 theorem smul_mem_coalSet {n k : ℕ} (hk : 0 < k) {c : Fin (n - 1) → ℝ}
     (hc : c ∈ coalSet n k) {r : ℝ} (hr : 0 < r) : r • c ∈ coalSet n k := by
   obtain ⟨x, y, hx, hl, hy, h⟩ := (mem_coalSet_iff_epochSum hk c).mp hc
@@ -340,19 +353,13 @@ theorem normalize_coalSet {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) :
   · rintro ⟨hv, _, hs⟩
     exact ⟨v, hv, funext fun i => by simp [normalize, hs]⟩
 
-/-- First-coalescence coordinate `i` corresponds to state `i + 2` of the block-count chain. -/
-def lineageIndex {n : ℕ} (i : Fin (n - 1)) : Fin (n + 1) :=
-  ⟨i.val + 2, by have := i.isLt; omega⟩
-
-/-- The fixed transform from first-coalescence times to the expected spectrum, at unit
-per-branch mutation rate. The middle index `j` is the number of lineages actually present
-in the sample of size `n`. Tavaré's right/left eigenvector factors express the probability
-of that occupancy as a sum of exponentials, whose integrals are the entries of `c`.
-The branch-count kernel is that of Griffiths and Tavaré. -/
+/-- For a sample of size `n`, entry `(i,m)` is `classWeight n (i+1) (m+2)`, the
+coefficient of first mean `c_{m+2}` in class `i+1`. Equivalently it sums
+`K(n,i+1,j+2) R[n,m+2] L[m+2,j+2]` over `j : Fin (n−1)`; `j+2` is the actual lineage count.
+Here `K` is the branch kernel, `R,L` the block-count eigenvectors. The Genetics appendix
+attributes the recurrence for this transform to Polanski and Kimmel (2003), equations 13–15. -/
 def sfsMatrix (n : ℕ) : Matrix (Fin (n - 1)) (Fin (n - 1)) ℝ := Matrix.of fun i m =>
-  ∑ j : Fin (n - 1), sfsKernel n (i.val + 1) (j.val + 2) *
-    blockCountingRightEigen n (Fin.last n) (lineageIndex m) *
-    blockCountingLeftEigen n (lineageIndex m) (lineageIndex j)
+  classWeight n (i.val + 1) (lineageIndex m)
 
 /-- The first-coalescence transform is invertible. Reversing the frequency rows makes
 the branch kernel triangular; the passage from first means to holding means is triangular
@@ -365,7 +372,8 @@ theorem sfsMatrix_bijective (n : ℕ) : Function.Bijective (sfsMatrix n).mulVec 
       blockCountingLeftEigen n (lineageIndex m) (lineageIndex j)
   have he : sfsMatrix n = K * B := by
     ext i m
-    simp only [sfsMatrix, K, B, Matrix.mul_apply, Matrix.of_apply, mul_assoc]
+    simp only [sfsMatrix, classWeight_eq_shifted, K, B, Matrix.mul_apply, Matrix.of_apply,
+      mul_assoc]
   have hKt : (K.submatrix Fin.revPerm id).IsLowerTriangular := by
     intro i j hij
     change i.val < j.val at hij
@@ -407,15 +415,16 @@ theorem sfsMatrix_bijective (n : ℕ) : Function.Bijective (sfsMatrix n).mulVec 
     (isUnit_iff_ne_zero.mpr (by rw [he, Matrix.det_mul]; exact mul_ne_zero hK hB))
   exact ⟨Matrix.mulVec_injective_iff_isUnit.mpr hu, Matrix.mulVec_surjective_iff_isUnit.mpr hu⟩
 
-/-- Spectrum image in branch-length units. A first-coalescence mean is not the mean time
-spent at that lineage count in the full sample; `sfsMatrix` includes that conversion. -/
+/-- The unnormalized spectrum image is `{Aₙ c | c ∈ coalSet n k}` with `Aₙ = sfsMatrix n`
+and unit mutation rate per unit branch length. Its classes are `1,…,n−1`. -/
 def spectrumSet (n k : ℕ) : Set (Fin (n - 1) → ℝ) := (sfsMatrix n).mulVec '' coalSet n k
 
-/-- An independent occupation-time expression for the expected SFS: integrate each
-block-count transition probability over calendar time, then apply the variable-size SFS
-kernel. It represents a finite spectrum when the relevant occupation times are integrable. -/
+/-- At coordinate `i`, the unnormalized spectrum is `classLength η n (i+1)`, i.e.
+`∑_{k=2}^n K(n,i+1,k) ∫_{t>0} Pₙₖ(Rη(t)) dt`, with `θ = 2`. A nonintegrable occupation
+integral contributes zero by totalization; this is a finite expected spectrum when the
+respective occupations are integrable. It is not normalized to a probability vector. -/
 def occupationSpectrum (n : ℕ) (η : ℝ → ℝ) : Fin (n - 1) → ℝ := fun i =>
-  variableSFS 2 n (fun j => ∫ t in Set.Ioi (0 : ℝ), tavareProb n j (cumRate η t)) (i.val + 1)
+  classLength η n (i.val + 1)
 
 private lemma integrableSurvival {k m : ℕ} (h : PiecewiseHistory k) (hk : 0 < k)
     (hm : 2 ≤ m) : IntegrableOn (fun t => Real.exp (-(m.choose 2 : ℝ) * cumRate h.sizeFn t))
@@ -425,6 +434,15 @@ private lemma integrableSurvival {k m : ℕ} (h : PiecewiseHistory k) (hk : 0 < 
   rw [Nat.sub_add_cancel hm, firstCoalMean_eq_integral] at e
   by_contra bad
   exact e.ne' (integral_undef bad)
+
+/-- Every positive-epoch piecewise history has positive size on nonnegative times,
+locally integrable reciprocal size, and finite integrated pair survival. -/
+theorem admissible_sizeFn {k : ℕ} (h : PiecewiseHistory k) (hk : 0 < k) : Admissible h.sizeFn := by
+  refine ⟨fun _ => h.sizeFn_pos hk, ?_, ?_⟩
+  · intro t ht
+    obtain ⟨j, hj, hstart, hstop⟩ := h.exists_piece hk ht
+    exact (h.cumRate_piece j hj t hstart fun hlt => (hstop hlt).le).1
+  · simpa using integrableSurvival h hk (m := 2) le_rfl
 
 private lemma integratedBlock {n k : ℕ} (h : PiecewiseHistory k) (hk : 0 < k)
     (j : Fin (n - 1)) :
@@ -470,8 +488,9 @@ private lemma integratedBlock {n k : ℕ} (h : PiecewiseHistory k) (hk : 0 < k)
     (integrableSurvival h hk (m := m.val + 2) (by omega)).const_mul (w m))]
   exact sum_congr rfl fun m _ => integral_const_mul _ _
 
-/-- Integrating the time-changed block-count occupancies gives the fixed linear image of
-first-coalescence means. This is not the transform from *holding* times alone. -/
+/-- For `h : PiecewiseHistory k` with `k > 0`, the occupation spectrum of `h.sizeFn`
+is `sfsMatrix n` applied to `coalVector n h.sizeFn`. Both integrals use the same history;
+this theorem does not assume or assert a representation for arbitrary measurable histories. -/
 theorem occupationSpectrum_eq {n k : ℕ} (hk : 0 < k) (h : PiecewiseHistory k) :
     occupationSpectrum n h.sizeFn = (sfsMatrix n).mulVec (coalVector n h.sizeFn) := by
   funext i
@@ -494,32 +513,25 @@ theorem occupationSpectrum_eq {n k : ℕ} (hk : 0 < k) (h : PiecewiseHistory k) 
   change 2 / 2 * (∑ j ∈ Icc 2 n, g j) = _
   rw [div_self (by norm_num : (2 : ℝ) ≠ 0), one_mul, reindex]
   simp only [g, integratedBlock h hk, mul_sum, Matrix.mulVec, dotProduct, sfsMatrix,
-    Matrix.of_apply, sum_mul]
+    Matrix.of_apply, classWeight_eq_shifted, sum_mul]
   rw [sum_comm]
   exact sum_congr rfl fun m _ => sum_congr rfl fun j _ => by ring
 
-open Filter Topology
+/-- For `k > 0`, an actual segregating class `1 ≤ b < n` of a `k`-epoch history has length
+`∑_{m=2}^n cₘ W[n,b,m]`, with `cₘ = firstCoalMean h.sizeFn m`. The full state sum masks
+indices zero and one. This is a specialization to piecewise histories, not a claim for all
+histories satisfying the finite-mean conditions. -/
+theorem classLength_eq_sum_firstCoalMean {n k b : ℕ} (hk : 0 < k) (h : PiecewiseHistory k)
+    (hb : 1 ≤ b) (hbn : b < n) : classLength h.sizeFn n b =
+      ∑ m : Fin (n + 1), if 2 ≤ m.val then firstCoalMean h.sizeFn m * classWeight n b m else 0 := by
+  let i : Fin (n - 1) := ⟨b - 1, by omega⟩
+  have hi : i.val + 1 = b := Nat.sub_add_cancel hb
+  have e := congrFun (occupationSpectrum_eq (n := n) hk h) i
+  rw [sum_masked_eq_shifted]
+  simpa only [occupationSpectrum, Matrix.mulVec, dotProduct, sfsMatrix, Matrix.of_apply, coalVector,
+    hi, mul_comm (classWeight _ _ _), lineageIndex] using e
 
-private lemma tavare_nonneg {n j : ℕ} (hj : 1 ≤ j) (hjn : j ≤ n) {t : ℝ} (ht : 0 ≤ t) :
-    0 ≤ tavareProb n j t := by
-  let a := Fin.last n
-  let b : Fin (n + 1) := ⟨j, by omega⟩
-  have hl := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (tendsto_wfLineageMatrix_pow_floor n ht) a) b
-  have he : NormedSpace.exp (t • blockCountingGenerator n) a b = tavareProb n j t :=
-    exp_blockCountingGenerator_apply n t a b hj (Fin.le_last _)
-  rw [← he]
-  apply ge_of_tendsto' hl
-  intro M
-  have pos (p : ℕ) (u v : Fin (n + 1)) : 0 ≤ (wfLineageMatrix n M ^ p) u v := by
-    induction p generalizing u v with
-    | zero => simp [Matrix.one_apply]; split <;> norm_num
-    | succ p ih =>
-      rw [pow_succ, Matrix.mul_apply]
-      apply sum_nonneg
-      intro l _
-      exact mul_nonneg (ih u l) (by simp only [wfLineageMatrix, Matrix.of_apply, wfLineageProb];
-                                    positivity)
-  exact pos _ _ _
+open Filter Topology
 
 private lemma rate_nonneg {k : ℕ} (h : PiecewiseHistory k) (hk : 0 < k) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ cumRate h.sizeFn t := by
@@ -597,7 +609,7 @@ private lemma pairOccupation_pos {n k : ℕ} (hn : 2 ≤ n) (h : PiecewiseHistor
       intro t ht
       exact ⟨(hT t ((le_max_left _ _).trans ht.1.le)).ne', (le_max_right _ _).trans_lt ht.1⟩
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact tavare_nonneg (by decide) hn (rate_nonneg h hk ht.le)
+    exact tavareProb_nonneg (mem_Icc.mpr ⟨by decide, hn⟩) (rate_nonneg h hk ht.le)
 
 /-- All entries of an attainable spectrum are strictly positive. Every frequency class
 receives a positive contribution during the two-lineage epoch; the other contributions
@@ -609,16 +621,14 @@ theorem spectrum_pos {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) {v : Fin (n - 1) �
   change 0 < 2 / 2 * ∑ j ∈ Icc 2 n, sfsKernel n (i.val + 1) j *
     ∫ t in Set.Ioi (0 : ℝ), tavareProb n j (cumRate h.sizeFn t)
   rw [div_self (by norm_num : (2 : ℝ) ≠ 0), one_mul]
-  have hker : 0 < sfsKernel n (i.val + 1) 2 := by
-    simp only [sfsKernel, Nat.sub_self, Nat.choose_zero_right, Nat.cast_one, mul_one,
-      show 2 - 1 = 1 by decide, Nat.choose_one_right]
-    exact div_pos (by norm_num) (Nat.cast_pos.mpr (by omega))
+  have hker := SFSGrowth.sfsKernel_two_pos (n := n) (i := i.val + 1) (by omega)
+    (by have := i.isLt; omega)
   apply sum_pos' _ ⟨2, mem_Icc.mpr ⟨le_rfl, hn⟩, mul_pos hker (pairOccupation_pos hn h hk)⟩
   intro j hj
-  apply mul_nonneg (by unfold sfsKernel; positivity)
+  apply mul_nonneg (SFSGrowth.sfsKernel_nonneg _ _ _)
   apply setIntegral_nonneg measurableSet_Ioi
   intro t ht
-  exact tavare_nonneg (by have := (mem_Icc.mp hj).1; omega) (mem_Icc.mp hj).2
+  exact tavareProb_nonneg (mem_Icc.mpr ⟨by have := (mem_Icc.mp hj).1; omega, (mem_Icc.mp hj).2⟩)
     (rate_nonneg h hk ht.le)
 
 /-- Normalizing a feasible spectrum preserves strict positivity and gives mass one. In
@@ -629,17 +639,19 @@ theorem normalized_spectrum_pos_sum {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
   obtain ⟨w, hw, rfl⟩ := hv
   exact normalize_pos_sum (by omega) (spectrum_pos hn hk hw)
 
-/-- The four-lineage transform evaluated on an arbitrary vector, before normalization. -/
+/-- For four lineages the matrix acting on `(c₂,c₃,c₄)` has rows `(6/5,2,4/5)`,
+`(6/5,0,−6/5)` and `(6/5,−2,4/5)` before normalization. -/
 theorem sfsMatrix_four (c : Fin 3 → ℝ) : (sfsMatrix 4).mulVec c =
     ![6 / 5 * c 0 + 2 * c 1 + 4 / 5 * c 2, 6 / 5 * c 0 - 6 / 5 * c 2,
       6 / 5 * c 0 - 2 * c 1 + 4 / 5 * c 2] := by
   ext i
   fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, sfsMatrix,
+    classWeight_eq_shifted,
     sfsKernel, lineageIndex, blockCountingRightEigen, blockCountingLeftEigen, Nat.choose,
     Nat.ascFactorial, Nat.descFactorial, Nat.factorial, Fin.last] <;> ring
 
-/-- The four-lineage normalized spectrum for a single epoch is one point, independent of
-its positive size. -/
+/-- For four lineages and one positive constant-size epoch, the normalized spectrum image
+is the singleton `{(6/11,3/11,2/11)}` (Proposition 5). -/
 theorem normalized_spectrum_four_one : normalize '' spectrumSet 4 1 =
     {(![6 / 11, 3 / 11, 2 / 11] : Fin 3 → ℝ)} := by
   have calcRay (y : ℝ) (hy : 0 < y) :
@@ -657,9 +669,8 @@ theorem normalized_spectrum_four_one : normalize '' spectrumSet 4 1 =
     let c : Fin 3 → ℝ := fun i => 1 / (i.val + 2).choose 2
     refine ⟨_, ⟨c, coalSet_one 4 ▸ ⟨1, one_pos, fun _ => rfl⟩, rfl⟩, calcRay 1 one_pos⟩
 
-/-- A normalized endpoint belongs to the Euclidean closure of the four-lineage,
-two-epoch image but is not attained. Take first size `x²`, last size one and finite
-epoch factor `x → 0⁺`; divide all coordinates by `x` before taking the limit. -/
+/-- The endpoint `(1,0,0)` lies in the Euclidean closure of the normalized four-lineage,
+two-epoch coalescence image but not in the image. Use sizes `x²,1` and factor `x → 0⁺`. -/
 theorem boundary_endpoint_four :
     (![1, 0, 0] : Fin 3 → ℝ) ∈ closure (normalize '' coalSet 4 2) ∧
     (![1, 0, 0] : Fin 3 → ℝ) ∉ normalize '' coalSet 4 2 := by
@@ -702,8 +713,10 @@ theorem boundary_endpoint_four :
     rw [heq] at hp
     norm_num at hp
 
-/-- Homogeneous representatives of the monomial curve, after canceling the common factor
-`t`. For `[s:t] = [1:0]` the first coordinate survives. At `n = 2` the image is a point. -/
+/-- For `a = choose(i+2,2)` and `D = choose(n,2)`, coordinate `i` is
+`s^(D−a) t^(a−1) / a`. These degree `D−1` coordinates cancel the common factor `t`
+of the homogeneous presentation in Lemma 9. At `[1:0]` the first coordinate survives;
+for `n = 2` the projective image is a point. -/
 def monomialLift (n : ℕ) (s t : ℂ) (i : Fin (n - 1)) : ℂ :=
   let a := (i.val + 2).choose 2
   s ^ (n.choose 2 - a) * t ^ (a - 1) / a
@@ -717,4 +730,4 @@ def monomialJoinCone (n r : ℕ) : Set (Fin (n - 1) → ℂ) :=
     {v | ∃ (u₀ : ℂ) (w s t : Fin r → ℂ), (∀ j, s j ≠ 0 ∨ t j ≠ 0) ∧
       v = u₀ • monomialLift n 1 1 + ∑ j, w j • monomialLift n (s j) (t j)})
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
+end Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
