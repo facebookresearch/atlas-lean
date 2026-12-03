@@ -4,3 +4,4 @@ The occupation law of independent fermion modes and the statistical shape of the
 
 - [Fermi–Dirac occupation of independent modes](fermi-dirac-occupation-of-independent-modes.md)
 - [Allowed beta spectrum shape](allowed-beta-spectrum-shape.md)
+- [Fermi statistics and beta spectra](allowed-beta-spectrum-shape-2.md)
