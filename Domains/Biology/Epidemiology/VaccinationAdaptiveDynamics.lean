@@ -242,8 +242,8 @@ private theorem persistence {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 <
     exact ⟨δ, hδ, hδle, η, hη, fun μ hμ => ⟨(h μ hμ).1, fun x hx =>
       mul_pos ((h μ hμ).2 x hx) hpos⟩⟩
 
--- Proof-only: let `G` be differentiable near `c`, with `G'` positive left of `c` and negative right
--- of it. For every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that, on `(c - δ, c + δ)`,
+-- Proof-only: let `G` be differentiable near `c`, with `sign (G' x) = sign (c - x)` for `x` near
+-- `c`. For every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that, on `(c - δ, c + δ)`,
 -- `G` takes each value in `(G c - η, G c)` exactly twice, once on each side of `c`, takes `G c`
 -- only at `c` and takes no value in `(G c, G c + η)`, and `G' > 0` on `(c - δ, c)` and `G' < 0`
 -- on `(c, c + δ)`.
@@ -511,10 +511,10 @@ private theorem exists_sign_near {f : ℝ → ℝ} {x : ℝ} (h0 : f x = 0) (hne
       rw [sign_pos (sub_pos.2 hlt), sign_eq_one_iff] at hs
       exact ⟨hs.ne', iff_of_true hs hpos⟩
 
--- Proof-only: let `f` be continuous on `[a, b]` with `f a > 0` and `f b < 0`, and let `f'` be
--- nonzero at each zero of `f` in `[a, b]`. Then `f` has finitely many zeros in `[a, b]`, an odd
--- number of them, and `f'` is negative at such a zero exactly when an even number of zeros lie
--- below it.
+-- Proof-only: for `a ≤ b`, let `f` be continuous on `[a, b]` with `f a > 0` and `f b < 0`, and
+-- let `f'` be nonzero at each zero of `f` in `[a, b]`. Then `f` has finitely many zeros in
+-- `[a, b]`, an odd number of them, and `f'` is negative at such a zero exactly when an even
+-- number of zeros lie below it.
 private theorem parity_of_simple_zeros {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) (ha : 0 < f a) (hb : f b < 0)
     (hd : ∀ x ∈ Icc a b, f x = 0 → deriv f x ≠ 0) :
@@ -697,7 +697,7 @@ theorem continuous_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 1 π) :
   have h2 := hC.continuous_deriv le_rfl
   fun_prop
 
--- For a `C²` risk function, the field has derivative `(1 + ε) π'(P) - ε π''(P) (1 - P)` at every
+-- For a `C²` function `π`, the field has derivative `(1 + ε) π'(P) - ε π''(P) (1 - P)` at every
 -- real `P`.
 theorem hasDerivAt_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 2 π) (P : ℝ) :
     HasDerivAt (adaptiveField r ε π)
@@ -714,7 +714,7 @@ theorem hasDerivAt_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 2 π) (P : ℝ)
   convert h using 1
   ring
 
--- For a `C²` risk function, the field is `C¹`.
+-- For a `C²` function `π`, the field is `C¹`.
 theorem contDiff_one_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 2 π) :
     ContDiff ℝ 1 (adaptiveField r ε π) := by
   have hC' : ContDiff ℝ (1 + 1) π := hC
@@ -723,7 +723,7 @@ theorem contDiff_one_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 2 π) :
   have h2 : ContDiff ℝ 1 (deriv π) := hC'.deriv'
   exact ((h1.sub contDiff_const).sub ((contDiff_const.mul h2).mul (contDiff_const.sub contDiff_id)))
 
--- For a `C³` risk function, the field is `C²`.
+-- For a `C³` function `π`, the field is `C²`.
 theorem contDiff_two_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 3 π) :
     ContDiff ℝ 2 (adaptiveField r ε π) := by
   have hC' : ContDiff ℝ (2 + 1) π := hC
@@ -732,19 +732,21 @@ theorem contDiff_two_adaptiveField (r ε : ℝ) (hC : ContDiff ℝ 3 π) :
   have h2 : ContDiff ℝ 2 (deriv π) := hC'.deriv'
   exact ((h1.sub contDiff_const).sub ((contDiff_const.mul h2).mul (contDiff_const.sub contDiff_id)))
 
--- The field depends on `r` through `-r` only: `f_{r₂} = f_{r₁} - (r₂ - r₁)`.
+-- For a differentiable `π`, the field depends on `r` through `-r` only:
+-- `f_{r₂} = f_{r₁} - (r₂ - r₁)`.
 theorem adaptiveField_sub_r (hd : Differentiable ℝ π) (r₁ r₂ ε P : ℝ) :
     adaptiveField r₂ ε π P = adaptiveField r₁ ε π P - (r₂ - r₁) := by
   rw [adaptiveField_eq r₂ ε (hd P), adaptiveField_eq r₁ ε (hd P)]
   ring
 
--- The field is affine in `ε`: `f_{ε₂} = f_{ε₁} - (ε₂ - ε₁) π'(P) (1 - P)`.
+-- For a differentiable `π`, the field is affine in `ε`:
+-- `f_{ε₂} = f_{ε₁} - (ε₂ - ε₁) π'(P) (1 - P)`.
 theorem adaptiveField_sub_ε (hd : Differentiable ℝ π) (r ε₁ ε₂ P : ℝ) :
     adaptiveField r ε₂ π P = adaptiveField r ε₁ π P - (ε₂ - ε₁) * (deriv π P * (1 - P)) := by
   rw [adaptiveField_eq r ε₂ (hd P), adaptiveField_eq r ε₁ (hd P)]
   ring
 
--- Item 4, no bifurcation at a hyperbolic equilibrium in `r`: for a `C²` risk function, if
+-- Item 4, no bifurcation at a hyperbolic equilibrium in `r`: for a `C²` function `π`, if
 -- `f_{rc}(Pc) = 0` and `f_{rc}'(Pc) ≠ 0`, then for every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and
 -- `η > 0` such that, for `|r - rc| < η`, `f_r` has exactly one zero in `(Pc - δ, Pc + δ)`, and
 -- `f_r'` has the sign of `f_{rc}'(Pc)` there.
@@ -763,7 +765,7 @@ theorem persistence_r (hC : ContDiff ℝ 2 π) {rc Pc δ₀ : ℝ} (hδ₀ : 0 <
   rw [heq]
   exact h (r - rc) hr
 
--- Item 4, saddle-node in `r`: for a `C³` risk function, if `f_{rc}(Pc) = 0`, `f_{rc}'(Pc) = 0`
+-- Item 4, saddle-node in `r`: for a `C³` function `π`, if `f_{rc}(Pc) = 0`, `f_{rc}'(Pc) = 0`
 -- and `f_{rc}''(Pc) ≠ 0`, then for every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that
 -- `Pc` is the only zero of `f_{rc}` in `(Pc - δ, Pc + δ)` and, for `0 < |r - rc| < η`, `f_r` has
 -- there exactly two zeros, one on each side of `Pc` and with derivatives of opposite signs, when
@@ -790,7 +792,7 @@ theorem saddleNode_r (hC : ContDiff ℝ 3 π) {rc Pc δ₀ : ℝ} (hδ₀ : 0 < 
   simp only [mul_one] at this ⊢
   exact this
 
--- Item 4, no bifurcation at a hyperbolic equilibrium in `ε`: for a `C²` risk function, if
+-- Item 4, no bifurcation at a hyperbolic equilibrium in `ε`: for a `C²` function `π`, if
 -- `f_{εc}(Pc) = 0` and `f_{εc}'(Pc) ≠ 0`, then for every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and
 -- `η > 0` such that, for `|ε - εc| < η`, `f_ε` has exactly one zero in `(Pc - δ, Pc + δ)`, and
 -- `f_ε'` has the sign of `f_{εc}'(Pc)` there.
@@ -812,7 +814,7 @@ theorem persistence_ε (hC : ContDiff ℝ 2 π) {εc Pc δ₀ : ℝ} (hδ₀ : 0
   rw [heq]
   exact h (ε - εc) hε
 
--- Item 4, saddle-node in `ε`: for a `C³` risk function, if `f_{εc}(Pc) = 0`, `f_{εc}'(Pc) = 0`,
+-- Item 4, saddle-node in `ε`: for a `C³` function `π`, if `f_{εc}(Pc) = 0`, `f_{εc}'(Pc) = 0`,
 -- `f_{εc}''(Pc) ≠ 0` and `π'(Pc) (1 - Pc) ≠ 0`, then for every `δ₀ > 0` there are `δ ∈ (0, δ₀]`
 -- and `η > 0` such that `Pc` is the only zero of `f_{εc}` in `(Pc - δ, Pc + δ)` and, for
 -- `0 < |ε - εc| < η`, `f_ε` has there exactly two zeros, one on each side of `Pc` and with
@@ -881,7 +883,7 @@ theorem le_map_zero {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) : π p ≤ 1 := by
   have := hπ.antitoneOn ⟨le_rfl, zero_le_one⟩ hp hp.1
   rwa [hπ.map_zero] at this
 
--- Once `π` vanishes at `q ∈ [0, 1]`, it vanishes on `[q, 1]`.
+-- Once a risk function vanishes at `q ∈ [0, 1]`, it vanishes on `[q, 1]`.
 theorem eq_zero_of_le {q p : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hq0 : π q = 0) (hp : p ∈ Icc q 1) :
     π p = 0 := by
   have hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hq.1.trans hp.1, hp.2⟩
@@ -911,20 +913,20 @@ theorem adaptiveField_of_eq_zero (r ε : ℝ) (hd : Differentiable ℝ π) {q : 
   rw [adaptiveField_eq r ε (hd q), hq0, mul_assoc, hπ.deriv_mul_eq_zero hq hq0 (hd q)]
   ring
 
--- The field is `-r` on `[p*, 1]`.
+-- For a differentiable risk function, the field is `-r` on `[p*, 1]`.
 theorem adaptiveField_of_mem (r ε : ℝ) (hd : Differentiable ℝ π) {q : ℝ}
     (hq : q ∈ Icc pstar 1) : adaptiveField r ε π q = -r :=
   hπ.adaptiveField_of_eq_zero r ε hd ⟨hπ.pstar_pos.le.trans hq.1, hq.2⟩ (hπ.eq_zero_of_mem q hq)
 
--- For `r < 1` and `ε ≥ 0`, the field is positive at `0`.
+-- For a differentiable risk function, `r < 1` and `ε ≥ 0`, the field is positive at `0`.
 theorem adaptiveField_zero_pos (hd : Differentiable ℝ π) (hr : r < 1) (hε : 0 ≤ ε) :
     0 < adaptiveField r ε π 0 := by
   rw [adaptiveField_eq r ε (hd 0), hπ.map_zero]
   have := hπ.deriv_nonpos ⟨le_rfl, zero_le_one⟩ (hd 0)
   nlinarith
 
--- For `0 < r < 1` and `ε ≥ 0`, every zero of the field in `[0, 1]` lies in `(0, p*)`, and `π` is
--- positive there.
+-- For a differentiable risk function, `0 < r < 1` and `ε ≥ 0`, every zero of the field in
+-- `[0, 1]` lies in `(0, p*)`, and `π` is positive there.
 theorem mem_Ioo_of_adaptiveField_eq_zero (hd : Differentiable ℝ π) (hr : r ∈ Ioo 0 1)
     (hε : 0 ≤ ε) {P : ℝ} (hP : P ∈ Icc (0 : ℝ) 1) (h : adaptiveField r ε π P = 0) :
     P ∈ Ioo 0 pstar ∧ 0 < π P := by
@@ -954,8 +956,9 @@ theorem exists_adaptiveField_eq_zero (hC : ContDiff ℝ 1 π) (hr : r ∈ Ioo 0 
     ⟨by rw [h1]; linarith [hr.1], h0⟩
   exact intermediate_value_Ioo' hπ.pstar_pos.le hcont hmem
 
--- The limit `r → 0`: when `π > 0` on `[0, p*)`, for every `δ > 0` there is `r₀ ∈ (0, 1)` such
--- that, for `0 < r < r₀` and `ε ≥ 0`, every zero in `[0, 1]` of the field lies in `(p* - δ, p*)`.
+-- The limit `r → 0`: for a differentiable risk function with `π > 0` on `[0, p*)`, for every
+-- `δ > 0` there is `r₀ ∈ (0, 1)` such that, for `0 < r < r₀` and `ε ≥ 0`, every zero in `[0, 1]`
+-- of the field lies in `(p* - δ, p*)`.
 theorem limit_r_zero (hd : Differentiable ℝ π) (hpos : ∀ p ∈ Ico 0 pstar, 0 < π p) {δ : ℝ}
     (hδ : 0 < δ) : ∃ r₀ ∈ Ioo (0 : ℝ) 1, ∀ r ∈ Ioo 0 r₀, ∀ ε, 0 ≤ ε → ∀ P ∈ Icc (0 : ℝ) 1,
       adaptiveField r ε π P = 0 → pstar - δ < P ∧ P < pstar := by
@@ -1077,8 +1080,8 @@ theorem lt_of_pos {x y : ℝ} (hx : 0 ≤ x) (hy : y ≤ 1) (hxy : x < y) (hpos 
     exact hpos.trans_le (hπ.antitoneOn hz' ⟨hx.trans hxy.le, hy⟩ hz.2.le)
   exact hanti ⟨le_rfl, hxy.le⟩ ⟨hxy.le, le_rfl⟩ hxy
 
--- For a convex risk function and `ε ≥ 0`, the field is antitone on `[0, 1]`, and strictly so up
--- to any point where `π` is positive.
+-- For a convex differentiable risk function and `ε ≥ 0`, the field is antitone on `[0, 1]`, and
+-- strictly so up to any point where `π` is positive.
 theorem adaptiveField_le (hε : 0 ≤ ε) {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1)
     (hxy : x ≤ y) : adaptiveField r ε π y ≤ adaptiveField r ε π x ∧
       (x < y → 0 < π y → adaptiveField r ε π y < adaptiveField r ε π x) := by
@@ -1121,7 +1124,7 @@ theorem existsUnique_adaptiveField_eq_zero (hC : ContDiff ℝ 1 π) (hr : r ∈ 
   · exact heq
   · linarith [(hsign P hP).2 hgt]
 
--- For a convex `C²` risk function, `π'' ≥ 0` on `[0, 1]`.
+-- For a `C²` function `π` that is convex on `[0, 1]`, `π'' ≥ 0` on `[0, 1]`.
 omit hπ in
 theorem deriv_deriv_nonneg (hC : ContDiff ℝ 2 π) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     0 ≤ deriv (deriv π) p := by
@@ -1254,8 +1257,9 @@ theorem payoff_le (hr : r ∈ Ioo 0 1) (hε : ε ∈ Icc (0 : ℝ) 1) {P₀ : �
       exact (hcmp' hε' x ⟨hP₀.1.trans hx.1.le, hx.2.le.trans hP.2⟩ hx.1.ne').2 hx.1
     exact hsanti ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hlt
 
--- For a convex `C¹` risk function, `0 < r < 1` and `ε > 0`, at a zero `P₀ ∈ [0, 1]` of the field
--- the game at the fixed uptake `P₀` pays more for not vaccinating: `E(P₀, P₀) < E(0, P₀)`.
+-- For a convex differentiable risk function, `0 < r < 1` and `ε > 0`, at a zero `P₀ ∈ [0, 1]` of
+-- the field, the game at the fixed uptake `P₀` pays more for not vaccinating:
+-- `E(P₀, P₀) < E(0, P₀)`.
 theorem payoff_lt_payoff_zero (hr : r ∈ Ioo 0 1) (hε : 0 < ε) {P₀ : ℝ}
     (hP₀ : P₀ ∈ Icc (0 : ℝ) 1) (h0 : adaptiveField r ε π P₀ = 0) :
     payoff r π P₀ P₀ < payoff r π 0 P₀ := by
@@ -1268,7 +1272,7 @@ theorem payoff_lt_payoff_zero (hr : r ∈ Ioo 0 1) (hε : 0 < ε) {P₀ : ℝ}
   simp only [payoff]
   nlinarith [hP'.1]
 
--- Item 2, the lower bound: for a convex `C¹` risk function and `0 < r < 1`, exactly one
+-- Item 2, the lower bound: for a convex differentiable risk function and `0 < r < 1`, exactly one
 -- `x ∈ [0, 1]` has `π x = r`, and it is at most every zero in `[0, 1]` of the field for `ε ≥ 0`.
 theorem existsUnique_eq_and_le (hr : r ∈ Ioo 0 1) :
     (∃! x, x ∈ Icc (0 : ℝ) 1 ∧ π x = r) ∧ ∀ ε, 0 ≤ ε → ∀ x ∈ Icc (0 : ℝ) 1, π x = r →
@@ -1294,7 +1298,7 @@ theorem existsUnique_eq_and_le (hr : r ∈ Ioo 0 1) :
     have h3 : 0 ≤ 1 - P₀ := by linarith [hP₀.2]
     nlinarith [mul_nonneg (mul_nonneg hε (neg_nonneg.2 h2)) h3]
 
--- Item 2, monotonicity in `r`: for a convex `C¹` risk function, `ε ≥ 0` and `r₁ < r₂`,
+-- Item 2, monotonicity in `r`: for a convex differentiable risk function, `ε ≥ 0` and `r₁ < r₂`,
 -- zeros `P₁, P₂ ∈ [0, 1]` of the fields at `r₁` and `r₂` satisfy `P₂ < P₁`.
 theorem lt_of_lt_r (hε : 0 ≤ ε) {r₁ r₂ P₁ P₂ : ℝ} (hr : r₁ < r₂) (hP₁ : P₁ ∈ Icc (0 : ℝ) 1)
     (hP₂ : P₂ ∈ Icc (0 : ℝ) 1) (h₁ : adaptiveField r₁ ε π P₁ = 0)
@@ -1305,7 +1309,7 @@ theorem lt_of_lt_r (hε : 0 ≤ ε) {r₁ r₂ P₁ P₂ : ℝ} (hr : r₁ < r�
   rw [adaptiveField_sub_r hd r₁ r₂ ε P₁, h₁, h₂] at h
   linarith
 
--- Item 2, monotonicity in `ε`: for a convex `C¹` risk function, `0 < r < 1` and
+-- Item 2, monotonicity in `ε`: for a convex differentiable risk function, `0 < r < 1` and
 -- `0 ≤ ε₁ < ε₂`, zeros `P₁, P₂ ∈ [0, 1]` of the fields at `ε₁` and `ε₂` satisfy `P₁ < P₂`.
 theorem lt_of_lt_ε (hr : r ∈ Ioo 0 1) {ε₁ ε₂ P₁ P₂ : ℝ} (hε₁ : 0 ≤ ε₁) (hε : ε₁ < ε₂)
     (hP₁ : P₁ ∈ Icc (0 : ℝ) 1) (hP₂ : P₂ ∈ Icc (0 : ℝ) 1)
@@ -1436,7 +1440,8 @@ end IsRiskFunction
 /-- **Equilibria and saddle-node bifurcations of vaccination adaptive dynamics.** Let `π : ℝ → ℝ` be
 smooth with `IsRiskFunction π p*`: non-increasing on `[0, 1]`, `π 0 = 1`, `π = 0` on `[p*, 1]` and
 `p* ≤ 1`. Write `E = payoff r π` and `f = adaptiveField r ε π`, so that
-`f(P) = π(P) - r - ε π'(P) (1 - P)`. An equilibrium is a zero of `f` in `[0, 1]`; it is stable
+`f(P) = π(P) - r - ε π'(P) (1 - P)` (`adaptiveField_eq`). An equilibrium is a zero of `f` in
+`[0, 1]`; it is stable
 when `f'(P) < 0` and unstable when `f'(P) > 0`. Unless stated otherwise, `0 < r < 1` and
 `0 ≤ ε ≤ 1`.
 
