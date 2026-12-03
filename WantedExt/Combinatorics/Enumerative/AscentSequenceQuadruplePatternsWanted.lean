@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Enumerative.AscentSequenceBinomialFibonac
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadrupleCardFormulas
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatterns
 public import MathlibExt.Combinatorics.Enumerative.MotzkinNumber
+public import MathlibExt.Combinatorics.Enumerative.WeakAscentClass86
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass162
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass205
 
@@ -206,23 +207,6 @@ public theorem_wanted reducible_pattern_sets :
         List (Finset (List ℕ) × Finset (List ℕ))),
       ∀ n : ℕ, ascentAvoiders CB.2 n = ascentAvoiders CB.1 n ∧
         weakAscentAvoiders CB.2 n = weakAscentAvoiders CB.1 n
-
-/-- **Motzkin counts for weak ascent sequences in Class 86.** Let $M_n$ denote the Motzkin
-numbers. For every natural number $n \ge 3$, the number of weak ascent sequences of length $n$
-avoiding every pattern in $\{000, 021, 101, 120\}$, the number avoiding every pattern in
-$\{000, 021, 101, 102\}$ and the number avoiding every pattern in $\{000, 021, 110, 120\}$ are
-each equal to $M_n + M_{n-2}$.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 4 (`integers-2025-A80-thm-4`). -/
-public theorem_wanted weakAscent_class86_card_eq_motzkin (n : ℕ) (hn : 3 ≤ n) :
-    (weakAscentAvoiders {[0, 0, 0], [0, 2, 1], [1, 0, 1], [1, 2, 0]} n).ncard =
-        motzkinNumber n + motzkinNumber (n - 2) ∧
-      (weakAscentAvoiders {[0, 0, 0], [0, 2, 1], [1, 0, 1], [1, 0, 2]} n).ncard =
-        motzkinNumber n + motzkinNumber (n - 2) ∧
-      (weakAscentAvoiders {[0, 0, 0], [0, 2, 1], [1, 1, 0], [1, 2, 0]} n).ncard =
-        motzkinNumber n + motzkinNumber (n - 2)
 
 /-- **Weak-ascent Wilf equivalence in Class 61.** For every natural number $n$, the number of
 weak ascent sequences of length $n$ avoiding every pattern in $\{010, 011, 102, 201\}$ equals the
