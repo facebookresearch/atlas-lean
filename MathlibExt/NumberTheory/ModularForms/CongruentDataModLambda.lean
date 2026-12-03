@@ -29,25 +29,15 @@ open CongruentForms
 
 variable {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ}
 
--- The inclusion of local subrings `O ⊆ O'` with `𝔪' ∩ O = 𝔪` is a local homomorphism.
-theorem isLocalHom_inclusion {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
-    (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
-      IsLocalRing.maximalIdeal O) : IsLocalHom (Subring.inclusion hO) := by
-  refine ⟨fun x hx ↦ ?_⟩
-  by_contra h
-  have : x ∈ IsLocalRing.maximalIdeal O := h
-  rw [← hm, Ideal.mem_comap] at this
-  exact this hx
-
 -- A datum over `O` is a datum over a larger `O'` with `𝔪' ∩ O = 𝔪`.
 theorem isDatum_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) {k : ℕ} {ε : DirichletCharacter ℂ N}
     {f : ModularForm (Gamma1 N) (k : ℤ)} {a : ℕ → IsLocalRing.ResidueField O}
     (hD : IsDatum O N ℓ k ε f a) :
-    have := isLocalHom_inclusion hO hm
+    have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
     IsDatum O' N ℓ k ε f (IsLocalRing.ResidueField.map (Subring.inclusion hO) ∘ a) := by
-  have := isLocalHom_inclusion hO hm
+  have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
   obtain ⟨hk, hε, hf, hint, ⟨n, hn⟩, heig⟩ := hD
   refine ⟨hk, fun d ↦ hO (hε d), hf, fun n ↦ hO (hint n), ⟨n, fun ⟨m, hm', hmc⟩ ↦ hn ?_⟩,
     fun p hp hpN n ↦ ?_⟩
@@ -60,15 +50,16 @@ theorem isDatum_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     rw [← IsLocalRing.ResidueField.map_residue, ← IsLocalRing.ResidueField.map_residue, hyz,
       map_mul, Function.comp_apply]
 
--- The field `k_f` over a larger `O'` with `𝔪' ∩ O = 𝔪` is the image of the one over `O`.
+-- For a character `ε` with values in `O`, the field `k_f` over a larger `O'` with `𝔪' ∩ O = 𝔪` is
+-- the image of the one over `O`.
 theorem kf_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) {ε : DirichletCharacter ℂ N} (hε : ∀ d, ε d ∈ O)
     {a : ℕ → IsLocalRing.ResidueField O} :
-    have := isLocalHom_inclusion hO hm
+    have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
     (kf O N ℓ ε a).map (IsLocalRing.ResidueField.map (Subring.inclusion hO)) =
       kf O' N ℓ ε (IsLocalRing.ResidueField.map (Subring.inclusion hO) ∘ a) := by
-  have := isLocalHom_inclusion hO hm
+  have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
   simp only [kf]
   rw [RingHom.map_field_closure]
   congr 1
@@ -86,18 +77,18 @@ theorem kf_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
       congr 1
       exact Subtype.ext hy.symm
 
--- Attachedness over `O` is attachedness over a larger `O'` with `𝔪' ∩ O = 𝔪`, through the
--- embedding of residue fields.
+-- For a character `ε` with values in `O`, attachedness over `O` is attachedness over a larger `O'`
+-- with `𝔪' ∩ O = 𝔪`, through the embedding of residue fields.
 theorem isAttached_map_iff {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) {k : ℕ} {ε : DirichletCharacter ℂ N} (hε : ∀ d, ε d ∈ O)
     {a : ℕ → IsLocalRing.ResidueField O} {F : Type*} [Field F] (ρ : GQ →* GL (Fin 2) F)
     (ι : F →+* IsLocalRing.ResidueField O) :
-    have := isLocalHom_inclusion hO hm
+    have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
     IsAttached O N ℓ k ε a ρ ι ↔ IsAttached O' N ℓ k ε
       (IsLocalRing.ResidueField.map (Subring.inclusion hO) ∘ a) ρ
       ((IsLocalRing.ResidueField.map (Subring.inclusion hO)).comp ι) := by
-  have := isLocalHom_inclusion hO hm
+  have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
   set R := IsLocalRing.ResidueField.map (Subring.inclusion hO)
   have hR : Function.Injective R := R.injective
   have hkf : (kf O' N ℓ ε (R ∘ a) : Set _) = R '' kf O N ℓ ε a := by
@@ -152,7 +143,7 @@ theorem congruent_data_properties (hℓp : ℓ.Prime) (hℓ : (ℓ : O) ∈ IsLo
     {f' : ModularForm (Gamma1 N) (k' : ℤ)} {a : ℕ → IsLocalRing.ResidueField O}
     {a' : ℕ → IsLocalRing.ResidueField O'} (hD : IsDatum O N ℓ k ε f a)
     (hD' : IsDatum O' N ℓ k' ε' f' a') :
-    have := isLocalHom_inclusion hO hm
+    have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
     ((∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
         IsLocalRing.ResidueField.map (Subring.inclusion hO) (a p) = a' p) →
       (∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
@@ -170,7 +161,7 @@ theorem congruent_data_properties (hℓp : ℓ.Prime) (hℓ : (ℓ : O) ∈ IsLo
         (∀ n, InMax O' (qCoeff f n - qCoeff f'' n)) →
         IsDatum O' N ℓ k' ε' f''
           (IsLocalRing.ResidueField.map (Subring.inclusion hO) ∘ a)) := by
-  have := isLocalHom_inclusion hO hm
+  have : IsLocalHom (Subring.inclusion hO) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hm
   have hDm := isDatum_map hO hm hD
   have hℓ' : (ℓ : O') ∈ IsLocalRing.maximalIdeal O' := by
     rw [← hm, Ideal.mem_comap, map_natCast] at hℓ
