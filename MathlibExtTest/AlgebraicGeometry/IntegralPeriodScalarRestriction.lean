@@ -9,7 +9,7 @@ module
 
 import MathlibExt.AlgebraicGeometry.IntegralPeriodScalarRestriction
 
-namespace WantedExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
+namespace MathlibExtTest.AlgebraicGeometry.IntegralPeriodScalarRestriction
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite
 open MathlibExt.AlgebraicGeometry MathlibExt.CategoryTheory
@@ -92,4 +92,4 @@ example (h : RelativeScope p B X Y f) (K₀ : CochainComplex.Plus (Modules (Zhat
   let witness := integralRestrictionExact p K B X Y f PX PY E Q N PS h
   exact @uniquePostLift_of_iso _ _ _ _ _ (witness.unitIso K₀)
 
-end WantedExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
+end MathlibExtTest.AlgebraicGeometry.IntegralPeriodScalarRestriction
