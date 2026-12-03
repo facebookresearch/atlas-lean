@@ -120,8 +120,6 @@ example (f g : M ⟶ N) {A : C} (v : A ⟶ M.X) (d : A ⟶ ModuleObjCat.dual R N
         (d ≫ ((ModuleObjCat.dualModuleFunctor R).map (f + g).op).hom) =
       ModuleObjCat.evaluationPoints N (ModuleObjCat.regular R) (v ≫ f.hom) d +
         ModuleObjCat.evaluationPoints N (ModuleObjCat.regular R) (v ≫ g.hom) d := by
-  change ModuleObjCat.evaluationPoints M (ModuleObjCat.regular R) v
-      (d ≫ (ModuleObjCat.linearHomModulePrecomp (f + g) (ModuleObjCat.regular R)).hom) = _
   rw [ModuleObjCat.evaluationPoints_dualModuleFunctor_map, ModuleObjCat.hom_add,
     AddMonObj.comp_add, ModuleObjCat.evaluationPoints_add]
 
@@ -150,7 +148,7 @@ example (f : M ⟶ N) {A : C} (x : A ⟶ M.X) (φ : A ⟶ ModuleObjCat.dual R N)
     ModuleObjCat.evaluationPoints M (ModuleObjCat.regular R) x
         (φ ≫ (ModuleObjCat.linearHomModulePrecomp f (ModuleObjCat.regular R)).hom) =
       ModuleObjCat.evaluationPoints N (ModuleObjCat.regular R) (x ≫ f.hom) φ :=
-  ModuleObjCat.evaluationPoints_dualModuleFunctor_map f x φ
+  ModuleObjCat.evaluationPoints_precomp f (ModuleObjCat.regular R) x φ
 
 end FixedDualMaps
 

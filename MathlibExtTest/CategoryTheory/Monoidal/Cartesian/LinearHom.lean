@@ -185,9 +185,9 @@ example (e : M ≅ N) {A : C} (x : A ⟶ M.X) (φ : A ⟶ dual R M) :
     evaluationPoints N (regular R) (x ≫ e.hom.hom) (φ ≫ (dualIso e).inv) =
       evaluationPoints M (regular R) x φ := evaluationPoints_inverse_dualIso e x φ
 
-example (f : M ⟶ N) {A : C} (φ : A ⟶ dual R N) :
-    (M.X ◁ (φ ≫ precomp f (regular R))) ≫ evaluation M (regular R) =
-      (f.hom ⊗ₘ φ) ≫ evaluation N (regular R) := dualEvaluation_precomp f φ
+example (f : M ⟶ N) :
+    M.X ◁ precomp f (regular R) ≫ evaluation M (regular R) =
+      f.hom ▷ dual R N ≫ evaluation N (regular R) := evaluation_precomp f (regular R)
 
 end FixedDual
 

@@ -16,9 +16,10 @@ public import Mathlib.CategoryTheory.Preadditive.Opposite
 /-!
 # Module-valued functoriality of internal linear Hom
 
-For a commutative internal ring in a braided Cartesian category, fixed precomposition and
-postcomposition on the native linear-Hom equalizers are linear maps for their pointwise modules.
-They require only the closed source objects and the defining Hom equalizers involved. The fixed
+Over any internal ring in a braided Cartesian category, fixed precomposition and postcomposition
+on the native linear-Hom equalizers preserve pointwise sums; over a commutative internal ring they
+are linear maps for the pointwise modules. They require only the closed source objects and the
+defining Hom equalizers involved. The fixed
 congruence isomorphism likewise uses only its three Hom equalizers and two source triples.
 
 With Cartesian closed structure and equalizers for all objects, these maps give a bifunctor
@@ -44,11 +45,10 @@ section Ring
 
 variable [RingObj R]
 
-/-- In a braided Cartesian category with an internal ring `R`, assume `Closed M.X`, `Closed (M.X ⊗
-M.X)`, `Closed (R ⊗ M.X)`, `Closed N.X`, `Closed (N.X ⊗ N.X)`, `Closed (R ⊗ N.X)`, `HasEqualizer
-(lawLhs N P) (lawRhs N P)`, `HasEqualizer (lawLhs M P) (lawRhs M P)`. Precomposition by `f : M ⟶ N`
-preserves pointwise addition of complete linear families: `(f₁ + f₂) ∘ f = f₁ ∘ f + f₂ ∘ f` for all
-`f₁ f₂ : A ⟶ linearHom N P`. -/
+/-- In a braided Cartesian category with an internal ring `R`, suppose `M.X`, `M.X ⊗ M.X`,
+`R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for `(N,P)` and
+`(M,P)` exist. Precomposition by `f : M ⟶ N` preserves pointwise addition of complete linear
+families: `(f₁ + f₂) ∘ f = f₁ ∘ f + f₂ ∘ f` for all `f₁ f₂ : A ⟶ linearHom N P`. -/
 lemma linearHomAdd_precomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed N.X] [Closed (N.X ⊗ N.X)]
     [Closed (R ⊗ N.X)] [HasEqualizer (lawLhs N P) (lawRhs N P)]
@@ -61,10 +61,10 @@ lemma linearHomAdd_precomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCa
   intro T q v
   simp only [← Category.assoc, comp_lift, linearHomAdd_pair_value, evaluationPoints_precomp]
 
-/-- In a braided Cartesian category with an internal ring `R`, assume `Closed M.X`, `Closed (M.X ⊗
-M.X)`, `Closed (R ⊗ M.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer (lawLhs M P)
-(lawRhs M P)`. Postcomposition by `f : N ⟶ P` preserves pointwise addition of complete linear
-families: `f ∘ (f₁ + f₂) = f ∘ f₁ + f ∘ f₂` for all `f₁ f₂ : A ⟶ linearHom M N`. -/
+/-- In a braided Cartesian category with an internal ring `R`, suppose `M.X`, `M.X ⊗ M.X`, `R ⊗ M.X`
+are closed and the defining equalizers for `(M,N)` and `(M,P)` exist. Postcomposition by `f : N ⟶ P`
+preserves pointwise addition of complete linear families: `f ∘ (f₁ + f₂) = f ∘ f₁ + f ∘ f₂` for all
+`f₁ f₂ : A ⟶ linearHom M N`. -/
 lemma linearHomAdd_postcomp (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N ⟶ P)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
     [HasEqualizer (lawLhs M P) (lawRhs M P)]
@@ -77,11 +77,10 @@ lemma linearHomAdd_postcomp (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N �
   simp only [← Category.assoc, comp_lift, linearHomAdd_pair_value, evaluationPoints_postcomp,
     AddMonObj.add_comp]
 
-/-- In a braided Cartesian category with an internal ring `R`, assume `Closed M.X`, `Closed (M.X ⊗
-M.X)`, `Closed (R ⊗ M.X)`, `Closed N.X`, `Closed (N.X ⊗ N.X)`, `Closed (R ⊗ N.X)`, `HasEqualizer
-(lawLhs N P) (lawRhs N P)`, `HasEqualizer (lawLhs M P) (lawRhs M P)`. Precomposition by a sum of
-linear maps is the pointwise sum of the two precompositions: `precomp (f + g) P = lift (precomp f P)
-(precomp g P) ≫ linearHomAdd M P`. -/
+/-- In a braided Cartesian category with an internal ring `R`, suppose `M.X`, `M.X ⊗ M.X`,
+`R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for `(N,P)` and
+`(M,P)` exist. Precomposition by a sum of linear maps is the pointwise sum of the two
+precompositions: `precomp (f + g) P = lift (precomp f P) (precomp g P) ≫ linearHomAdd M P`. -/
 lemma precomp_add {M N : ModuleObjCat R} (f g : M ⟶ N) (P : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed N.X] [Closed (N.X ⊗ N.X)]
     [Closed (R ⊗ N.X)] [HasEqualizer (lawLhs N P) (lawRhs N P)]
@@ -92,10 +91,10 @@ lemma precomp_add {M N : ModuleObjCat R} (f g : M ⟶ N) (P : ModuleObjCat R)
   simp only [← Category.assoc, comp_lift, linearHomAdd_pair_value, evaluationPoints_precomp,
     hom_add, AddMonObj.comp_add, evaluationPoints_add]
 
-/-- In a braided Cartesian category with an internal ring `R`, assume `Closed M.X`, `Closed (M.X ⊗
-M.X)`, `Closed (R ⊗ M.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer (lawLhs M P)
-(lawRhs M P)`. Postcomposition by a sum of linear maps is the pointwise sum of the two
-postcompositions: `postcomp (f + g) = lift (postcomp f) (postcomp g) ≫ linearHomAdd M P`. -/
+/-- In a braided Cartesian category with an internal ring `R`, suppose `M.X`, `M.X ⊗ M.X`, `R ⊗ M.X`
+are closed and the defining equalizers for `(M,N)` and `(M,P)` exist. Postcomposition by a sum of
+linear maps is the pointwise sum of the two postcompositions:
+`postcomp (f + g) = lift (postcomp f) (postcomp g) ≫ linearHomAdd M P`. -/
 lemma postcomp_add (M : ModuleObjCat R) {N P : ModuleObjCat R} (f g : N ⟶ P)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
     [HasEqualizer (lawLhs M P) (lawRhs M P)] :
@@ -109,11 +108,10 @@ end Ring
 
 variable [CommRingObj R]
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed N.X`, `Closed (N.X ⊗ N.X)`, `Closed (R ⊗ N.X)`,
-`HasEqualizer (lawLhs N P) (lawRhs N P)`, `HasEqualizer (lawLhs M P) (lawRhs M P)`. Precomposition
-by `f : M ⟶ N` commutes with the pointwise action: `(c • φ) ∘ f = c • (φ ∘ f)` for every scalar `c :
-A ⟶ R` and family `φ : A ⟶ linearHom N P`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for
+`(N,P)` and `(M,P)` exist. Precomposition by `f : M ⟶ N` commutes with the pointwise action:
+`(c • φ) ∘ f = c • (φ ∘ f)` for every scalar `c : A ⟶ R` and family `φ : A ⟶ linearHom N P`. -/
 lemma linearHomSMul_precomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed N.X] [Closed (N.X ⊗ N.X)]
     [Closed (R ⊗ N.X)] [HasEqualizer (lawLhs N P) (lawRhs N P)]
@@ -126,10 +124,10 @@ lemma linearHomSMul_precomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjC
   intro T q v
   simp only [← Category.assoc, comp_lift, linearHomSMul_pair_value, evaluationPoints_precomp]
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer
-(lawLhs M P) (lawRhs M P)`. Postcomposition by `f : N ⟶ P` commutes with the pointwise action: `f ∘
-(c • φ) = c • (f ∘ φ)` for every scalar `c : A ⟶ R` and family `φ : A ⟶ linearHom M N`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X` are closed and the defining equalizers for `(M,N)` and `(M,P)` exist.
+Postcomposition by `f : N ⟶ P` commutes with the pointwise action: `f ∘ (c • φ) = c • (f ∘ φ)` for
+every scalar `c : A ⟶ R` and family `φ : A ⟶ linearHom M N`. -/
 lemma linearHomSMul_postcomp (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N ⟶ P)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
     [HasEqualizer (lawLhs M P) (lawRhs M P)]
@@ -142,12 +140,11 @@ lemma linearHomSMul_postcomp (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N 
   simp only [← Category.assoc, comp_lift, linearHomSMul_pair_value, evaluationPoints_postcomp,
     IsModHom.map_smul]
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed N.X`, `Closed (N.X ⊗ N.X)`, `Closed (R ⊗ N.X)`,
-`HasEqualizer (lawLhs N P) (lawRhs N P)`, `HasEqualizer (lawLhs M P) (lawRhs M P)`. Precomposition
-by `f : M ⟶ N` is an internal linear map `linearHomModule N P ⟶ linearHomModule M P`. Its carrier is
-the original equalizer arrow `precomp f P`, so evaluation sends `v,d` to evaluation of `v ≫
-f.hom,d`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for
+`(N,P)` and `(M,P)` exist. Precomposition by `f : M ⟶ N` is an internal linear map
+`linearHomModule N P ⟶ linearHomModule M P`. Its carrier is the original equalizer arrow
+`precomp f P`, so evaluation sends `v,d` to evaluation of `v ≫ f.hom,d`. -/
 def linearHomModulePrecomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed N.X] [Closed (N.X ⊗ N.X)]
     [Closed (R ⊗ N.X)] [HasEqualizer (lawLhs N P) (lawRhs N P)]
@@ -156,11 +153,11 @@ def linearHomModulePrecomp {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCa
   Hom.ofPointLaws (M := linearHomModule N P) (N := linearHomModule M P) (precomp f P)
     (fun x y ↦ linearHomAdd_precomp f P x y) (fun c x ↦ linearHomSMul_precomp f P c x)
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer
-(lawLhs M P) (lawRhs M P)`. Postcomposition by `f : N ⟶ P` is an internal linear map
-`linearHomModule M N ⟶ linearHomModule M P`. Its carrier is the original equalizer arrow `postcomp
-f`, so evaluation sends `v,d` to `evaluationPoints M N v d ≫ f.hom`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X` are closed and the defining equalizers for `(M,N)` and `(M,P)` exist.
+Postcomposition by `f : N ⟶ P` is an internal linear map
+`linearHomModule M N ⟶ linearHomModule M P`. Its carrier is the original equalizer arrow
+`postcomp f`, so evaluation sends `v,d` to `evaluationPoints M N v d ≫ f.hom`. -/
 def linearHomModulePostcomp (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N ⟶ P)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
     [HasEqualizer (lawLhs M P) (lawRhs M P)] :
@@ -168,10 +165,10 @@ def linearHomModulePostcomp (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N �
   Hom.ofPointLaws (M := linearHomModule M N) (N := linearHomModule M P) (postcomp f)
     (fun x y ↦ linearHomAdd_postcomp M f x y) (fun c x ↦ linearHomSMul_postcomp M f c x)
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed N.X`, `Closed (N.X ⊗ N.X)`, `Closed (R ⊗ N.X)`,
-`HasEqualizer (lawLhs N P) (lawRhs N P)`, `HasEqualizer (lawLhs M P) (lawRhs M P)`. The carrier of
-the module-valued source change is exactly `precomp f P`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for
+`(N,P)` and `(M,P)` exist. The carrier of the module-valued source change is exactly
+`precomp f P`. -/
 @[simp]
 lemma linearHomModulePrecomp_hom {M N : ModuleObjCat R} (f : M ⟶ N) (P : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed N.X] [Closed (N.X ⊗ N.X)]
@@ -179,21 +176,19 @@ lemma linearHomModulePrecomp_hom {M N : ModuleObjCat R} (f : M ⟶ N) (P : Modul
     [HasEqualizer (lawLhs M P) (lawRhs M P)] :
     (linearHomModulePrecomp f P).hom = precomp f P := rfl
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer
-(lawLhs M P) (lawRhs M P)`. The carrier of the module-valued target change is exactly `postcomp
-f`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X` are closed and the defining equalizers for `(M,N)` and `(M,P)` exist. The
+carrier of the module-valued target change is exactly `postcomp f`. -/
 @[simp]
 lemma linearHomModulePostcomp_hom (M : ModuleObjCat R) {N P : ModuleObjCat R} (f : N ⟶ P)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
     [HasEqualizer (lawLhs M P) (lawRhs M P)] :
     (linearHomModulePostcomp M f).hom = postcomp f := rfl
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed N.X`, `Closed (N.X ⊗ N.X)`, `Closed (R ⊗ N.X)`,
-`HasEqualizer (lawLhs N P) (lawRhs N P)`, `HasEqualizer (lawLhs M P) (lawRhs M P)`. Source change is
-additive in the changing morphism: precomposition by `f + g` is the sum of precomposition by `f` and
-by `g` between the pointwise modules. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for
+`(N,P)` and `(M,P)` exist. Source change is additive in the changing morphism: precomposition by
+`f + g` is the sum of precomposition by `f` and by `g` between the pointwise modules. -/
 lemma linearHomModulePrecomp_add {M N : ModuleObjCat R} (f g : M ⟶ N) (P : ModuleObjCat R)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed N.X] [Closed (N.X ⊗ N.X)]
     [Closed (R ⊗ N.X)] [HasEqualizer (lawLhs N P) (lawRhs N P)]
@@ -202,10 +197,10 @@ lemma linearHomModulePrecomp_add {M N : ModuleObjCat R} (f g : M ⟶ N) (P : Mod
       linearHomModulePrecomp f P + linearHomModulePrecomp g P :=
   hom_ext (precomp_add f g P)
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer
-(lawLhs M P) (lawRhs M P)`. Target change is additive in the changing morphism: postcomposition by
-`f + g` is the sum of postcomposition by `f` and by `g` between the pointwise modules. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X` are closed and the defining equalizers for `(M,N)` and `(M,P)` exist. Target
+change is additive in the changing morphism: postcomposition by `f + g` is the sum of
+postcomposition by `f` and by `g` between the pointwise modules. -/
 lemma linearHomModulePostcomp_add (M : ModuleObjCat R) {N P : ModuleObjCat R} (f g : N ⟶ P)
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
     [HasEqualizer (lawLhs M P) (lawRhs M P)] :
@@ -302,13 +297,12 @@ def linearHomModuleFunctorFlipObjForgetIso (N : ModuleObjCat R) :
 
 end Functor
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed M'.X`, `Closed (M'.X ⊗ M'.X)`, `Closed (R ⊗
-M'.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer (lawLhs M' N) (lawRhs M' N)`,
-`HasEqualizer (lawLhs M' N') (lawRhs M' N')`. Simultaneous isomorphisms `e : M ≅ M'`, `d : N ≅ N'`
-give an isomorphism between the pointwise Hom modules. Its forward carrier is `precomp e.inv N ≫
-postcomp d.hom` and its inverse carrier is `postcomp d.inv ≫ precomp e.hom N`, the two directions of
-`linearHomCongrIso e d`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `M'.X`, `M'.X ⊗ M'.X`, `R ⊗ M'.X` are closed and the defining equalizers for
+`(M,N)`, `(M',N)` and `(M',N')` exist. Simultaneous isomorphisms `e : M ≅ M'`, `d : N ≅ N'` give an
+isomorphism between the pointwise Hom modules. Its forward carrier is
+`precomp e.inv N ≫ postcomp d.hom` and its inverse carrier is `postcomp d.inv ≫ precomp e.hom N`,
+the two directions of `linearHomCongrIso e d`. -/
 def linearHomModuleCongrIso {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N')
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed M'.X] [Closed (M'.X ⊗ M'.X)]
     [Closed (R ⊗ M'.X)] [HasEqualizer (lawLhs M N) (lawRhs M N)]
@@ -317,11 +311,10 @@ def linearHomModuleCongrIso {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N �
   isoOfCarrier (M := linearHomModule M N) (N := linearHomModule M' N') (linearHomCongrIso e d)
     (linear := (linearHomModulePrecomp e.inv N ≫ linearHomModulePostcomp M' d.hom).isModuleObjHom)
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed M'.X`, `Closed (M'.X ⊗ M'.X)`, `Closed (R ⊗
-M'.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer (lawLhs M' N) (lawRhs M' N)`,
-`HasEqualizer (lawLhs M' N') (lawRhs M' N')`. The forward carrier of `linearHomModuleCongrIso e d`
-is `precomp e.inv N ≫ postcomp d.hom`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `M'.X`, `M'.X ⊗ M'.X`, `R ⊗ M'.X` are closed and the defining equalizers for
+`(M,N)`, `(M',N)` and `(M',N')` exist. The forward carrier of `linearHomModuleCongrIso e d` is
+`precomp e.inv N ≫ postcomp d.hom`. -/
 @[simp]
 lemma linearHomModuleCongrIso_hom_hom {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N')
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed M'.X] [Closed (M'.X ⊗ M'.X)]
@@ -329,11 +322,10 @@ lemma linearHomModuleCongrIso_hom_hom {M M' N N' : ModuleObjCat R} (e : M ≅ M'
     [HasEqualizer (lawLhs M' N) (lawRhs M' N)] [HasEqualizer (lawLhs M' N') (lawRhs M' N')] :
     (linearHomModuleCongrIso e d).hom.hom = precomp e.inv N ≫ postcomp d.hom := rfl
 
-/-- In a braided Cartesian category with a commutative internal ring `R`, assume `Closed M.X`,
-`Closed (M.X ⊗ M.X)`, `Closed (R ⊗ M.X)`, `Closed M'.X`, `Closed (M'.X ⊗ M'.X)`, `Closed (R ⊗
-M'.X)`, `HasEqualizer (lawLhs M N) (lawRhs M N)`, `HasEqualizer (lawLhs M' N) (lawRhs M' N)`,
-`HasEqualizer (lawLhs M' N') (lawRhs M' N')`. The inverse carrier of `linearHomModuleCongrIso e d`
-is `postcomp d.inv ≫ precomp e.hom N`. -/
+/-- In a braided Cartesian category with a commutative internal ring `R`, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `M'.X`, `M'.X ⊗ M'.X`, `R ⊗ M'.X` are closed and the defining equalizers for
+`(M,N)`, `(M',N)` and `(M',N')` exist. The inverse carrier of `linearHomModuleCongrIso e d` is
+`postcomp d.inv ≫ precomp e.hom N`. -/
 @[simp]
 lemma linearHomModuleCongrIso_inv_hom {M M' N N' : ModuleObjCat R} (e : M ≅ M') (d : N ≅ N')
     [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)] [Closed M'.X] [Closed (M'.X ⊗ M'.X)]
