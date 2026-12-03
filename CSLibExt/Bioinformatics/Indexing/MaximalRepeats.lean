@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.DataStructures.RadixTrie
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixTree
 public import CSLibExt.Algorithms.Lean.StringMatching.Basic
-public import CSLibExt.Bioinformatics.Clustering.CCCMaxNodes
 public import CSLibExt.Bioinformatics.Indexing.MinimalAbsentWords
 public import CSLibExt.Bioinformatics.Indexing.SuffixArrayBWT
 public import Mathlib.Data.Set.Card
@@ -178,12 +178,12 @@ section Decidable
 
 variable [DecidableEq σ]
 
-instance (S : List σ) (p₁ p₂ : ℕ) (α : List σ) :
+instance decidableIsMaximalRepeatedPair (S : List σ) (p₁ p₂ : ℕ) (α : List σ) :
     Decidable (IsMaximalRepeatedPair S p₁ p₂ α) := by
   unfold IsMaximalRepeatedPair
   infer_instance
 
-instance (S α : List σ) : Decidable (IsMaximalRepeat S α) :=
+instance decidableIsMaximalRepeat (S α : List σ) : Decidable (IsMaximalRepeat S α) :=
   decidable_of_iff
     (∃ p₁ ∈ occurrences α S, ∃ p₂ ∈ occurrences α S, IsMaximalRepeatedPair S p₁ p₂ α) <| by
     simp only [mem_occurrences_iff, IsMaximalRepeat]
@@ -201,11 +201,27 @@ section Enclosing
 
 variable [DecidableEq σ]
 
--- `L_α`: the characters left of the occurrences of `α` in `S` (`none` for `#`).
+/-- **Left characters of a word in a string.** For a finite string `S` over an alphabet `σ` with
+decidable equality and a word `α`, the left characters of `α` form the finite set of the characters
+`S[p - 1]` over the zero-based occurrences `p` of `α` in `S` (the positions `p ≤ |S|` at which `α`
+is a prefix of `S` with its first `p` letters removed), where `S[p - 1]` is a virtual start
+character `#` (here `none`) when `p = 0`.
+
+Source: A. J. Pinho, P. J. S. G. Ferreira, S. P. Garcia and J. M. O. S. Rodrigues, *On finding
+minimal absent words*, BMC Bioinformatics 10 (2009), 137, subsection "Basic definitions", the set of
+characters to the immediate left of the occurrences of `α`. -/
 def leftChars (S α : List σ) : Finset (Option σ) :=
   ((occurrences α S).map (leftChar S)).toFinset
 
--- `R_α`: the characters right of the occurrences of `α` in `S` (`none` for `†`).
+/-- **Right characters of a word in a string.** For a finite string `S` over an alphabet `σ` with
+decidable equality and a word `α`, the right characters of `α` form the finite set of the
+characters `S[p + |α|]` over the zero-based occurrences `p` of `α` in `S` (the positions `p ≤ |S|`
+at which `α` is a prefix of `S` with its first `p` letters removed), where `S[p + |α|]` is a
+virtual end character `†` (here `none`) when `p + |α| = |S|`.
+
+Source: A. J. Pinho, P. J. S. G. Ferreira, S. P. Garcia and J. M. O. S. Rodrigues, *On finding
+minimal absent words*, BMC Bioinformatics 10 (2009), 137, subsection "Basic definitions", the set of
+characters to the immediate right of the occurrences of `α`. -/
 def rightChars (S α : List σ) : Finset (Option σ) :=
   ((occurrences α S).map (rightChar S α)).toFinset
 
@@ -586,7 +602,7 @@ Source: A. J. Pinho, P. J. S. G. Ferreira, S. P. Garcia and J. M. O. S. Rodrigue
 minimal absent words*, BMC Bioinformatics 10 (2009), 137, subsection "Suffix trees", Definitions 4
 and 5. -/
 def IsLeftDiverseInternalLabel (S : List σ) (w : List (Option σ)) : Prop :=
-  ∃ u, (w, u) ∈ CCC.sites [] (suffixTree S) ∧ 0 < CCC.arity u ∧
+  ∃ u, (w, u) ∈ RadixTrie.labeledNodes [] (suffixTree S) ∧ 0 < RadixTrie.numChildren u ∧
     ∃ k₁ i k₂ j, (k₁, i) ∈ u.entries ∧ (k₂, j) ∈ u.entries ∧ leftChar S i ≠ leftChar S j
 
 -- (b) The maximal repeats are the path labels of the left-diverse internal nodes of the suffix
@@ -596,16 +612,17 @@ theorem isLeftDiverseInternalLabel_iff {S : List σ} {w : List (Option σ)} :
   have ht := valid_suffixTree S
   constructor
   · rintro ⟨u, hu, harity, k₁, i, k₂, j, hi, hj, hlr⟩
-    obtain ⟨q, hq, huv, hcomp, hent, hfork⟩ := CCC.site_sound ht [] hu
+    obtain ⟨q, hq, huv, hcomp, hent, hfork⟩ := ht.exists_of_mem_labeledNodes [] hu
     rw [List.nil_append] at hq
     subst hq
     obtain ⟨v, es⟩ := u
     obtain ⟨e, he⟩ : ∃ e, e ∈ es :=
-      List.exists_mem_of_ne_nil es (by rintro rfl; simp [CCC.arity] at harity)
+      List.exists_mem_of_ne_nil es (by rintro rfl; simp [RadixTrie.numChildren] at harity)
     obtain ⟨hne, hd, hv, hc⟩ := huv
-    obtain ⟨s', b', hb'⟩ := CCC.inhabited_entries (hv e he) (hc e he)
+    obtain ⟨s', b', hb'⟩ := (hv e he).exists_mem_entries (hc e he)
     obtain ⟨hb'le, hb'eq⟩ := mem_suffixTree_entries.mp
-      ((hent (e.1 ++ s') b').mpr ((CCC.edge_iff (.node hne hd hv hc) he s' b').mpr hb'))
+      ((hent (e.1 ++ s') b').mpr
+        ((RadixTrie.Valid.mem_entries_node_append_iff (.node hne hd hv hc) he s' b').mpr hb'))
     obtain ⟨c, l', hl'⟩ := List.exists_cons_of_ne_nil (hne e he)
     obtain ⟨α, rfl, -⟩ := exists_map_some_of_append_cons_eq (w := w) (c := c) (s := l' ++ s')
       hb'le (by rw [← hb'eq, hl']; rfl)
@@ -648,10 +665,10 @@ theorem isLeftDiverseInternalLabel_iff {S : List σ} {w : List (Option σ)} :
       mem_suffixTree_entries.mpr ⟨h₁.1, by rw [← hs₁]; simp⟩
     have he₂ : (α.map some ++ rightChar S α p₂ :: s₂, p₂) ∈ (suffixTree S).entries :=
       mem_suffixTree_entries.mpr ⟨h₂.1, by rw [← hs₂]; simp⟩
-    obtain ⟨u, hu, h2⟩ := CCC.site_complete ht [] (α.map some)
+    obtain ⟨u, hu, h2⟩ := ht.exists_mem_labeledNodes [] (α.map some)
       ⟨rightChar S α p₁, rightChar S α p₂, hr, ⟨s₁, p₁, he₁⟩, s₂, p₂, he₂⟩
     rw [List.nil_append] at hu
-    obtain ⟨q, hq, -, -, hent, -⟩ := CCC.site_sound ht [] hu
+    obtain ⟨q, hq, -, -, hent, -⟩ := ht.exists_of_mem_labeledNodes [] hu
     rw [List.nil_append] at hq
     subst hq
     exact ⟨u, hu, by omega, _, p₁, _, p₂, (hent _ _).mp he₁, (hent _ _).mp he₂, hl⟩
@@ -667,7 +684,6 @@ open BWT (withSentinel bwt map_coe_prefix_append_bot_cons_iff)
 open SuffixArrayBWT (bwt_eq_map_suffixArray length_withSentinel suffix_withSentinel
   getD_suffixArray_le)
 open SuffixArraySearch (prefix_suffixArray_of_le_of_le)
-open MinimalAbsentWords (adj_entry lcp_boundary rank_of_pos)
 
 -- A virtual character as a symbol of the text with sentinel: `none` is the sentinel `⊥`.
 private def toBot : Option σ → WithBot σ
@@ -717,7 +733,7 @@ private theorem length_suffixArray_withSentinel (S : List σ) :
 
 private theorem exists_row {S : List σ} {p : ℕ} (hp : p ≤ S.length) :
     ∃ k < S.length + 1, (suffixArray (withSentinel S)).getD k 0 = p := by
-  obtain ⟨k, hk, he⟩ := rank_of_pos (y := withSentinel S) (p := p)
+  obtain ⟨k, hk, he⟩ := exists_getD_suffixArray_eq (s := withSentinel S) (p := p)
     (by rw [length_withSentinel]; omega)
   exact ⟨k, by rwa [length_withSentinel] at hk, he⟩
 
@@ -741,7 +757,7 @@ private theorem getD_lcpArray {S : List σ} {k : ℕ} (hk : k < S.length) :
     (lcpArray (withSentinel S)).getD k 0 =
       lcp (suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0))
         (suffix (withSentinel S) ((suffixArray (withSentinel S)).getD (k + 1) 0)) :=
-  adj_entry _ _ k (by rw [length_suffixArray_withSentinel]; omega)
+  getD_adjLcp_eq_lcp _ _ k (by rw [length_suffixArray_withSentinel]; omega)
 
 -- (b) The maximal repeats, read off the suffix array of `S` with a sentinel appended, its LCP
 -- array and the Burrows–Wheeler transform: `α` is the longest common prefix of two adjacent rows
@@ -775,7 +791,7 @@ theorem isMaximalRepeat_iff_suffixArray {S α : List σ} :
       have := (append_singleton_prefix_iff.mp h).2
       rw [List.length_map] at this
       exact hne (hs.trans this.symm)
-    rw [getD_lcpArray hm, lcp_boundary hx h₂ hn, List.length_map]
+    rw [getD_lcpArray hm, lcp_eq_length_of_concat_prefix hx h₂ hn, List.length_map]
   constructor
   · rintro ⟨p₁, p₂, -, h₁, h₂, hl, hr⟩
     obtain ⟨r₁, hr₁, he₁⟩ := exists_row h₁.1

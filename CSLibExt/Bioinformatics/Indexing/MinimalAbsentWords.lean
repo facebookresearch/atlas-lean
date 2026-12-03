@@ -139,44 +139,11 @@ theorem card_candidateSlots_le (y : List α) : (candidateSlots y).card ≤ 2 * y
     _ ≤ _ := Finset.card_image_le
     _ = _ := by simp [Fintype.card_prod, Nat.mul_comm]
 
-theorem adj_entry (y : List α) (ps : List ℕ) (i : ℕ) (hi : i + 1 < ps.length) :
-    (adjLcp y ps).getD i 0 = lcp (suffix y (ps.getD i 0)) (suffix y (ps.getD (i + 1) 0)) := by
-  induction i generalizing ps with
-  | zero =>
-    obtain _ | ⟨p, _ | ⟨q, ps⟩⟩ := ps <;> simp_all [adjLcp, List.getD]
-  | succ i ih =>
-    obtain _ | ⟨p, _ | ⟨q, ps⟩⟩ := ps <;> simp only [List.length_nil, List.length_cons] at hi
-    · omega
-    · omega
-    · exact ih (q :: ps) (by simp only [List.length_cons]; omega)
-
 private abbrev row (y : List α) (r : ℕ) := suffix y ((suffixArray y).getD r 0)
 
 private theorem interiorCut {y : List α} {i : ℕ} (hi : i + 1 < y.length) :
     (0 :: lcpArray y).getD (i + 1) 0 = lcp (row y i) (row y (i + 1)) :=
-  adj_entry y (suffixArray y) i (by simpa only [suffixArray_length] using hi)
-
--- Two lists that start with `u`, one continuing with `b` and the other not, have longest common
--- prefix `u`.
-theorem lcp_boundary {u x z : List α} {b : α} (hx : u ++ [b] <+: x)
-    (hz : u <+: z) (hn : ¬ (u ++ [b] <+: z)) : lcp x z = u.length := by
-  have hu := (List.prefix_append u [b]).trans hx
-  apply le_antisymm
-  · by_contra! h
-    apply hn
-    apply List.prefix_iff_eq_take.mpr
-    apply (List.prefix_iff_eq_take.mp hx).trans
-    apply take_eq_of_le_lcp
-    simpa only [List.length_append, List.length_singleton] using Nat.succ_le_of_lt h
-  · exact le_lcp_iff.mpr ⟨le_min hu.length_le hz.length_le,
-      (List.prefix_iff_eq_take.mp hu).symm.trans (List.prefix_iff_eq_take.mp hz)⟩
-
--- Every position of a text is the entry of some row of its suffix array.
-theorem rank_of_pos {y : List α} {p : ℕ} (hp : p < y.length) :
-    ∃ r < y.length, (suffixArray y).getD r 0 = p := by
-  obtain ⟨r, hr, he⟩ := List.mem_iff_getElem.mp (mem_suffixArray_iff.mpr hp)
-  exact ⟨r, by simpa only [suffixArray_length] using hr, by
-    simpa only [List.getElem_eq_getD 0] using he⟩
+  getD_adjLcp_eq_lcp y (suffixArray y) i (by simpa only [suffixArray_length] using hi)
 
 private theorem inside_rank {y s : List α} (hs : s ≠ []) (hy : s <:+: y) :
     ∃ r < y.length, s <+: row y r := by
@@ -184,7 +151,7 @@ private theorem inside_rank {y s : List α} (hs : s ≠ []) (hy : s <:+: y) :
   have hlen := hp.length_le
   rw [List.length_drop] at hlen
   have hpos := List.length_pos_iff.mpr hs
-  obtain ⟨r, hr, he⟩ := rank_of_pos (y := y) (p := p) (by omega)
+  obtain ⟨r, hr, he⟩ := exists_getD_suffixArray_eq (s := y) (p := p) (by omega)
   refine ⟨r, hr, ?_⟩
   change s <+: y.drop ((suffixArray y).getD r 0)
   rwa [he]
@@ -197,14 +164,16 @@ private theorem left_boundary {y u : List α} {b : α} {i : ℕ} (hi : i + 1 < y
     HasWindow y (u ++ [b]) := by
   refine ⟨⟨i + 1, hi⟩, false, hin, ?_⟩
   change (0 :: lcpArray y).getD (i + 1) 0 + 1 = (u ++ [b]).length
-  rw [interiorCut hi, lcp_comm, lcp_boundary hin hu hout, List.length_append, List.length_singleton]
+  rw [interiorCut hi, lcp_comm, lcp_eq_length_of_concat_prefix hin hu hout, List.length_append,
+    List.length_singleton]
 
 private theorem right_boundary {y u : List α} {b : α} {i : ℕ} (hi : i + 1 < y.length)
     (hin : u ++ [b] <+: row y i) (hu : u <+: row y (i + 1))
     (hout : ¬ (u ++ [b] <+: row y (i + 1))) : HasWindow y (u ++ [b]) := by
   refine ⟨⟨i, by omega⟩, true, hin, ?_⟩
   change (0 :: lcpArray y).getD (i + 1) 0 + 1 = (u ++ [b]).length
-  rw [interiorCut hi, lcp_boundary hin hu hout, List.length_append, List.length_singleton]
+  rw [interiorCut hi, lcp_eq_length_of_concat_prefix hin hu hout, List.length_append,
+    List.length_singleton]
 
 private theorem crossing {y u : List α} {b : α} {r t : ℕ} (hr : r < y.length)
     (ht : t < y.length) (hin : u ++ [b] <+: row y r) (hu : u <+: row y t)
@@ -240,7 +209,7 @@ private theorem hasWindow_of_ends {y u : List α} {a b : α}
   have hpos : p < y.length := by omega
   rw [List.drop_eq_getElem_cons hpos, List.cons_prefix_cons] at hp
   by_cases hnext : p + 1 < y.length
-  · obtain ⟨t, ht, he⟩ := rank_of_pos hnext
+  · obtain ⟨t, ht, he⟩ := exists_getD_suffixArray_eq hnext
     apply crossing hr ht hin
     · change u <+: y.drop ((suffixArray y).getD t 0)
       rw [he]
