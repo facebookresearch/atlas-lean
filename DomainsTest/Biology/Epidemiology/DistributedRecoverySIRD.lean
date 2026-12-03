@@ -23,11 +23,12 @@ Non-vacuity witnesses for `IsSolution`:
   `S(t) = 1 - c (1 - e^{-2t}) / 2`, `I(t) = 1 + c (e^{-t} - e^{-2t})`,
   `R(t) = c (1 - e^{-t})² / 2`, `D = 0`, with the transmission rate `β = N J / (S I)`. For `c = 1`
   it meets the hypotheses of the positivity theorem and of the inversion formula; for `c = -1`
-  the transmission rate is negative and `R(1) < 0`, so the hypothesis `β ≥ 0` of the positivity
-  theorem cannot be dropped;
-* the disease-free solution for the step kernels `r = d = 1/4` on `[0, 2)`, whose cohorts all
-  leave by the disease duration `2` (`(r₀ + d₀) τ = 1`), to which the reduction for a fixed
-  disease duration applies.
+  the transmission rate is negative at every time `t ≥ 0` and `R(1) < 0`, so the hypothesis
+  `β ≥ 0` of the positivity theorem cannot be dropped;
+* the solution without transmission (`β = 0`), the constant state `S = I = 1`, `R = D = 0`, in
+  which the initial case stays infected, for the step kernels `r = d = 1/4` on `[0, 2)`, under
+  which every cohort of new infections leaves the infected compartment by the disease duration
+  `2` (`(r₀ + d₀) τ = 1`); the reduction for a fixed disease duration applies to it, with `J = 0`.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.DistributedRecoverySIRD
@@ -200,17 +201,16 @@ example {c t : ℝ} (hc : |c| ≤ 1) (ht : 0 ≤ t) :
 
 /-- **The hypothesis `β ≥ 0` cannot be dropped from `IsSolution.positivity`.** For `c = -1`, the
 explicit solution has a transmission rate continuous on `[0, ∞)`, and `I₀ = 1 ≤ N = 2`, but the
-transmission rate is negative at `t = 1`, and `R(1) < 0`. -/
+transmission rate is negative at every time `t ≥ 0`, and `R(1) < 0`. -/
 example : IsSolution 2 1 (rate (-1)) (fun s => exp (-s)) (fun _ => 0) (susc (-1)) (infd (-1))
-    (recd (-1)) (fun _ => 0) ∧ ContinuousOn (rate (-1)) (Ici 0) ∧ rate (-1) 1 < 0 ∧
-      recd (-1) 1 < 0 := by
+    (recd (-1)) (fun _ => 0) ∧ ContinuousOn (rate (-1)) (Ici 0) ∧
+      (∀ t, 0 ≤ t → rate (-1) t < 0) ∧ recd (-1) 1 < 0 := by
   have hc : |(-1 : ℝ)| ≤ 1 := by norm_num
   have hu : u 1 < 1 := exp_lt_one_iff.2 (by norm_num)
-  refine ⟨isSolution_explicit hc, continuousOn_rate hc, ?_, ?_⟩
+  refine ⟨isSolution_explicit hc, continuousOn_rate hc, fun t ht => ?_, ?_⟩
   · unfold rate
-    have := u_pos 1
-    exact div_neg_of_neg_of_pos (by nlinarith)
-      (mul_pos (susc_pos hc zero_le_one) (infd_pos hc zero_le_one))
+    have := u_pos t
+    exact div_neg_of_neg_of_pos (by nlinarith) (mul_pos (susc_pos hc ht) (infd_pos hc ht))
   · unfold recd
     have : 0 < (1 - u 1) ^ 2 := by
       have : 0 < 1 - u 1 := by linarith
@@ -224,9 +224,10 @@ lemma step_eq_indicator (c : ℝ) : step c = (Iio 2).indicator fun _ => c := by
   funext s
   simp [step, indicator, mem_Iio]
 
-/-- Without transmission (`β = 0`), the disease-free state solves the model for the step kernels
-`r = d = 1/4` on `[0, 2)`, whose cohorts all leave the infected compartment by the disease
-duration `2`: a non-vacuity witness for the kernel hypotheses with `∫₀^∞ (r + d) = 1`. -/
+/-- Without transmission (`β = 0`), the constant state `S = I = 1`, `R = D = 0`, in which the
+initial case stays infected, solves the model for the step kernels `r = d = 1/4` on `[0, 2)`, under
+which every cohort of new infections leaves the infected compartment by the disease duration `2`:
+a non-vacuity witness for the kernel hypotheses with `∫₀^∞ (r + d) = 1`. -/
 theorem isSolution_step :
     IsSolution 2 1 (fun _ => 0) (step (1 / 4)) (step (1 / 4)) (fun _ => 1) (fun _ => 1)
       (fun _ => 0) (fun _ => 0) where
@@ -269,7 +270,8 @@ theorem isSolution_step :
   dead_zero := rfl
 
 /-- The reduction for a fixed disease duration applies to the step kernels: for `t ≥ 2`, the
-recoveries read `R'(t) = (1/4) ∫_{t-2}^t J` (`IsSolution.hasDerivAt_of_stepKernel`). -/
+recoveries read `R'(t) = (1/4) ∫_{t-2}^t J` (`IsSolution.hasDerivAt_of_stepKernel`), here with
+`J = 0`. -/
 example {t : ℝ} (ht : 2 ≤ t) :
     HasDerivAt (fun _ : ℝ => (0 : ℝ)) (1 / 4 * ∫ _ in (t - 2)..t, (0 : ℝ) * 1 * 1 / 2) t :=
   (isSolution_step.hasDerivAt_of_stepKernel (r₀ := 1 / 4) (d₀ := 1 / 4) (by norm_num)
