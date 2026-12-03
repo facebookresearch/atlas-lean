@@ -49,7 +49,9 @@ to help:
   [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
   [`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
   the ready tasks, and every node of the dependency explorer with its status
-  and its relations. Both are public; their formats can still change.
+  and its relations. Both are public; their formats can still change. The
+  explorer's scope and chapter files, which the index's `data_url` values
+  name, are gzipped (`.json.gz`).
 
 ## Picking a task
 
