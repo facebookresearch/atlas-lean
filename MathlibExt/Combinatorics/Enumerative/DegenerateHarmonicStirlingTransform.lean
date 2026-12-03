@@ -12,7 +12,18 @@ public import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRiordan
 import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.RingTheory.PowerSeries.Order
 
-/-! # A Stirling transform for generalized degenerate harmonic numbers -/
+/-!
+# A Stirling transform for generalized degenerate harmonic numbers
+
+Comparing partial sums of coefficients in the shifted exponential identity gives a substitution
+whose result is the monomial `C (-(1 / α)) * X`. Raising it to the `m`-th power yields the
+second-kind Stirling convolution; terms below degree `m` vanish.
+
+## References
+
+* Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and Their
+  Applications with Riordan Arrays*, INTEGERS **24** (2024), Article A41, Theorem 9.
+-/
 
 namespace MetaMathlibExt
 
