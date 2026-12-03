@@ -1,6 +1,14 @@
 # Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication
 
 - [Bringmann–Cassis–Fischer–Künnemann: Maximum/Minimum Inner Product is complete for MaxSP/MinSP](bringmann-cassis-fischer-kunnemann-maxsp-completeness.md)
+- [Mean (density) of a nonnegative matrix](mean.md)
+- [Density of a Boolean matrix](density.md)
+- [Grid average](grid-average.md)
+- [The $(k,\ell)$-grid norm](grid-norm.md)
+- [Grid-regular matrices](is-grid-regular.md)
+- [Left-lower-bounded matrices](is-left-lower-bounded.md)
+- [Normalized product](normalized-product.md)
+- [Moment ($L^k$) norm](lp-norm.md)
 - [Grid norms and grid regularity of Boolean matrices (Kelley–Lovett–Meka)](grid-norms-and-grid-regularity.md)
 - [Real RAM, the Real 3SUM hypothesis and the Real APSP hypothesis](real-ram-real-3sum-real-apsp-hypotheses.md)
 - [Jin–Xu: 3SUM remains n^{2-o(1)}-hard on Sidon sets](jin-xu-3sum-hard-on-sidon-sets.md)
