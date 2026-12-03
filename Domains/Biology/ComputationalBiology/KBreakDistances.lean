@@ -36,9 +36,9 @@ distance (`kBreakDist k`) is the least number of `k`-breaks from one genome to a
   `m ≥ max (d_2 - t) d_3`, which is attained with at most `t` complete ones (Theorem 6); so it
   makes at least `d_2 + max (d_2 - t) d_3` breaks, and at least `2 d_2 - t` when `t ≤ d_2 - d_3`
   (Corollary 7). Breaks placed at `b` breakpoints reuse them at least `breaks - b` times, and for
-  the source's human and mouse values `d_2 = 246`, `d_3 = 139` and `b = 281`, every series of
+  the source's human and mouse values `n = 281`, `d_2 = 246` and `d_3 = 139`, every series of
   `3`-breaks makes at least `385` breaks and `104` reuses, a reuse rate of at least `385/281`
-  (Corollary 5).
+  (Corollary 5), as `b ≤ n`.
 
 ## Proof
 
@@ -92,7 +92,8 @@ new way.
 
 Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
 genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Multi-break Rearrangements and
-Breakpoint Graphs (`k`-breaks). -/
+Breakpoint Graphs (`k`-breaks). The source's `k`-breaks cut exactly `k` adjacencies, a `2`-break
+being a `3`-break that keeps its third adjacency; this definition allows at most `k`. -/
 def IsKBreak (k : ℕ) (X Y : V → V) : Prop :=
   Function.Involutive Y ∧ (∀ v, Y v ≠ v) ∧ Y ≠ X ∧
     ∃ S : Finset V, S.card ≤ 2 * k ∧ (∀ v ∈ S, X v ∈ S) ∧ ∀ v ∉ S, Y v = X v
@@ -331,27 +332,21 @@ theorem adj_iff_of_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (breakpointGraph X Z).Adj a b ↔ (breakpointGraph Y Z).Adj a b := by
   rw [breakpointGraph_adj hX hZ, breakpointGraph_adj hY hZ, ha]
 
-omit [Fintype V] [DecidableEq V] in
-private theorem mem_of_reachable_of_closed' {G : SimpleGraph V} {S : V → Prop}
-    (hS : ∀ a b, G.Adj a b → S a → S b) {u w : V} (h : G.Reachable u w) (hu : S u) : S w := by
-  obtain ⟨wk⟩ := h
-  induction wk with
-  | nil => exact hu
-  | cons hab _ ih => exact ih (hS _ _ hab hu)
-
 -- A vertex whose cycle in `X ∪ Z` has no changed vertex reaches in `Y ∪ Z` only what it reaches
 -- in `X ∪ Z`.
 theorem reachable_of_reachable_of_avoid (hX : Function.Involutive X)
     (hY : Function.Involutive Y) (hZ : Function.Involutive Z) {a b : V}
     (hav : ∀ u ∈ changed X Y, ¬ (breakpointGraph X Z).Reachable a u)
     (h : (breakpointGraph Y Z).Reachable a b) : (breakpointGraph X Z).Reachable a b := by
-  refine mem_of_reachable_of_closed' (S := fun b => (breakpointGraph X Z).Reachable a b) ?_ h
-    (Reachable.refl a)
-  intro c d hcd hac
-  have hc : Y c = X c := by
-    by_contra hc
-    exact hav c (mem_changed.2 hc) hac
-  exact hac.trans ((adj_iff_of_eq hX hY hZ hc).2 hcd).reachable
+  have h' := (reachable_iff_reflTransGen a b).1 h
+  clear h
+  induction h' with
+  | refl => exact Reachable.refl a
+  | @tail c d _ hcd hac =>
+    have hc : Y c = X c := by
+      by_contra hc
+      exact hav c (mem_changed.2 hc) hac
+    exact hac.trans ((adj_iff_of_eq hX hY hZ hc).2 hcd).reachable
 
 theorem avoid_iff (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) {a : V} :
@@ -377,16 +372,17 @@ theorem reachable_iff_of_avoid (hX : Function.Involutive X) (hY : Function.Invol
 
 open Classical in
 -- The vertices whose component in `G` contains no vertex of `D`.
-noncomputable def avoidSet (G : SimpleGraph V) (D : Finset V) : Finset V :=
+private noncomputable def avoidSet (G : SimpleGraph V) (D : Finset V) : Finset V :=
   Finset.univ.filter fun a => ∀ u ∈ D, ¬ G.Reachable a u
 
-theorem mem_avoidSet {G : SimpleGraph V} {D : Finset V} {a : V} :
+private theorem mem_avoidSet {G : SimpleGraph V} {D : Finset V} {a : V} :
     a ∈ avoidSet G D ↔ ∀ u ∈ D, ¬ G.Reachable a u := by
   simp [avoidSet]
 
 open Classical in
 -- The components of `G` satisfying `p`, split by whether they contain a vertex of `D`.
-theorem card_filter_connectedComponent_eq (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V)
+private theorem card_filter_connectedComponent_eq (G : SimpleGraph V) [DecidableRel G.Adj]
+    (D : Finset V)
     (p : G.ConnectedComponent → Prop) [DecidablePred p] :
     (Finset.univ.filter p).card =
       (((avoidSet G D).filter fun a => p (G.connectedComponentMk a)).image
@@ -415,7 +411,7 @@ theorem card_filter_connectedComponent_eq (G : SimpleGraph V) [DecidableRel G.Ad
     obtain ⟨u, hu, hua⟩ := Finset.mem_image.1 (Finset.mem_filter.1 hK').1
     exact mem_avoidSet.1 (Finset.mem_filter.1 ha).1 u hu (ConnectedComponent.eq.1 hua).symm
 
-theorem avoidSet_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
+private theorem avoidSet_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) :
     avoidSet (breakpointGraph Y Z) (changed X Y) =
       avoidSet (breakpointGraph X Z) (changed X Y) := by
@@ -423,7 +419,7 @@ theorem avoidSet_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
   rw [mem_avoidSet, mem_avoidSet]
   exact (avoid_iff hX hY hZ).symm
 
-theorem supp_eq_of_mem_avoidSet (hX : Function.Involutive X) (hY : Function.Involutive Y)
+private theorem supp_eq_of_mem_avoidSet (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) {a : V} (ha : a ∈ avoidSet (breakpointGraph X Z) (changed X Y)) :
     ((breakpointGraph X Z).connectedComponentMk a).supp =
       ((breakpointGraph Y Z).connectedComponentMk a).supp := by
@@ -432,8 +428,9 @@ theorem supp_eq_of_mem_avoidSet (hX : Function.Involutive X) (hY : Function.Invo
   rw [reachable_comm, reachable_comm (G := breakpointGraph Y Z)]
   exact reachable_iff_of_avoid hX hY hZ (mem_avoidSet.1 ha)
 
-theorem numBlackEdges_eq_of_mem_avoidSet (hX : Function.Involutive X) (hY : Function.Involutive Y)
-    (hZ : Function.Involutive Z) {a : V} (ha : a ∈ avoidSet (breakpointGraph X Z) (changed X Y)) :
+private theorem numBlackEdges_eq_of_mem_avoidSet (hX : Function.Involutive X)
+    (hY : Function.Involutive Y) (hZ : Function.Involutive Z) {a : V}
+    (ha : a ∈ avoidSet (breakpointGraph X Z) (changed X Y)) :
     numBlackEdges X ((breakpointGraph X Z).connectedComponentMk a) =
       numBlackEdges Y ((breakpointGraph Y Z).connectedComponentMk a) := by
   unfold numBlackEdges
@@ -509,7 +506,7 @@ theorem numOddCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Inv
 
 open Classical in
 omit [DecidableEq V] in
-theorem supp_eq_filter {G : SimpleGraph V} (K : G.ConnectedComponent) :
+private theorem supp_eq_filter {G : SimpleGraph V} (K : G.ConnectedComponent) :
     K.supp = ↑(Finset.univ.filter fun v => G.connectedComponentMk v = K) := by
   ext v
   simp [ConnectedComponent.mem_supp_iff]
@@ -532,7 +529,7 @@ theorem two_mul_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠
 open Classical in
 omit [DecidableEq V] in
 -- The vertices of the cycles in `A` are those whose cycle is in `A`.
-theorem sum_card_filter_eq (G : SimpleGraph V)
+private theorem sum_card_filter_eq (G : SimpleGraph V)
     (A : Finset G.ConnectedComponent) :
     ∑ K ∈ A, (Finset.univ.filter fun v => G.connectedComponentMk v = K).card =
       (Finset.univ.filter fun v => G.connectedComponentMk v ∈ A).card := by
@@ -549,7 +546,7 @@ theorem sum_card_filter_eq (G : SimpleGraph V)
   · exact fun h => h.2
 
 open Classical in
-theorem mem_image_changed_iff (G : SimpleGraph V) (D : Finset V) (a : V) :
+private theorem mem_image_changed_iff (G : SimpleGraph V) (D : Finset V) (a : V) :
     G.connectedComponentMk a ∈ D.image G.connectedComponentMk ↔ a ∉ avoidSet G D := by
   rw [mem_avoidSet, Finset.mem_image]
   push Not
@@ -654,21 +651,10 @@ theorem supp_eq_pair (hX : Function.Involutive X) (hZ : Function.Involutive Z) {
   ext w
   simp only [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, Set.mem_insert_iff,
     Set.mem_singleton_iff]
-  constructor
-  · intro hw
-    refine mem_of_reachable_of_closed' (S := fun x => x = v ∨ x = X v) ?_ hw.symm (Or.inl rfl)
-    intro a b hab ha
-    rw [breakpointGraph_adj hX hZ] at hab
-    obtain ⟨-, hb | hb⟩ := hab
-    · rcases ha with rfl | rfl
-      · exact Or.inr hb.symm
-      · exact Or.inl (by rw [← hb, hX])
-    · rcases ha with rfl | rfl
-      · exact Or.inr (by rw [← hb, h])
-      · exact Or.inl (by rw [← hb, h, hZ])
-  · rintro (rfl | rfl)
-    · rfl
-    · exact (reachable_left v).symm
+  refine ⟨fun hw => eq_or_eq_of_reachable_of_eq hX hZ h hw.symm, ?_⟩
+  rintro (rfl | rfl)
+  · rfl
+  · exact (reachable_left v).symm
 
 omit [Fintype V] [DecidableEq V] in
 theorem numBlackEdges_eq_one (hX : Function.Involutive X) (hZ : Function.Involutive Z) {v : V}
@@ -952,12 +938,14 @@ theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ 
     have hsub : ∀ w, (breakpointGraph W Z).Reachable p w →
         w = p ∨ w = W p ∨ w = Z p ∨ w = W (Z p) := by
       intro w hw
-      refine mem_of_reachable_of_closed'
-        (S := fun x => x = p ∨ x = W p ∨ x = Z p ∨ x = W (Z p)) ?_ hw (Or.inl rfl)
-      intro a b hab ha
-      rw [breakpointGraph_adj hW hZ] at hab
-      obtain ⟨-, hb | hb⟩ := hab <;> rw [← hb] <;> rcases ha with ha | ha | ha | ha <;> rw [ha] <;>
-        simp [hW p, hW (Z p), hZ p, ← h, hZW]
+      have hw' := (reachable_iff_reflTransGen p w).1 hw
+      clear hw
+      induction hw' with
+      | refl => exact Or.inl rfl
+      | @tail a b _ hab ha =>
+        rw [breakpointGraph_adj hW hZ] at hab
+        obtain ⟨-, hb | hb⟩ := hab <;> rw [← hb] <;> rcases ha with ha | ha | ha | ha <;>
+          rw [ha] <;> simp [hW p, hW (Z p), hZ p, ← h, hZW]
     have hcard := two_mul_numBlackEdges hW hWf ((breakpointGraph W Z).connectedComponentMk p)
     have hsub' : (Finset.univ.filter fun v => (breakpointGraph W Z).connectedComponentMk v =
         (breakpointGraph W Z).connectedComponentMk p) ⊆ [p, W p, Z p, W (Z p)].toFinset := by
@@ -1165,29 +1153,34 @@ theorem numCycles_le_add_numComplete (hZ : Function.Involutive Z) :
     simp only [List.length_cons, numCompleteAlong]
     split_ifs with hb <;> omega
 
--- Two series, from `X` to `M` and from `M` on, join into one.
-theorem chain_append {R : (V → V) → (V → V) → Prop} :
-    ∀ (l₁ : List (V → V)) (X M : V → V) (l₂ : List (V → V)),
-      (X :: l₁).IsChain R → (X :: l₁).getLast? = some M → (M :: l₂).IsChain R →
-      (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? ∧
-        numBreaksAlong X (l₁ ++ l₂) = numBreaksAlong X l₁ + numBreaksAlong M l₂ ∧
+omit [Fintype V] [DecidableEq V] in
+-- Two series, from `X` to `M` and from `M` on, join into one (`List.IsChain.append`).
+private theorem chain_append {R : (V → V) → (V → V) → Prop} {l₁ l₂ : List (V → V)}
+    {X M : V → V} (hc₁ : (X :: l₁).IsChain R) (hl₁ : (X :: l₁).getLast? = some M)
+    (hc₂ : (M :: l₂).IsChain R) :
+    (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? := by
+  rw [← List.cons_append]
+  refine ⟨hc₁.append (List.isChain_cons.1 hc₂).2 fun x hx y hy => ?_, ?_⟩
+  · rw [hl₁, Option.mem_some_iff] at hx
+    subst hx
+    exact (List.isChain_cons.1 hc₂).1 y hy
+  · rw [List.getLast?_append, hl₁]
+    cases l₂ <;> simp [List.getLast?_cons]
+
+-- The breaks and the complete steps of two joined series add up.
+private theorem numBreaksAlong_append :
+    ∀ (l₁ : List (V → V)) (X M : V → V) (l₂ : List (V → V)), (X :: l₁).getLast? = some M →
+      numBreaksAlong X (l₁ ++ l₂) = numBreaksAlong X l₁ + numBreaksAlong M l₂ ∧
         numCompleteAlong 3 X (l₁ ++ l₂) = numCompleteAlong 3 X l₁ + numCompleteAlong 3 M l₂
-  | [], X, M, l₂, _, hl, hc₂ => by
+  | [], X, M, l₂, hl => by
     simp only [List.getLast?_singleton, Option.some.injEq] at hl
     subst hl
-    simp [numBreaksAlong, numCompleteAlong, hc₂]
-  | Y :: l₁, X, M, l₂, hc, hl, hc₂ => by
-    rw [List.isChain_cons_cons] at hc
-    obtain ⟨h1, h2, h3, h4⟩ := chain_append l₁ Y M l₂ hc.2 (by simpa using hl) hc₂
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [List.cons_append]
-      exact List.IsChain.cons_cons hc.1 h1
-    · rw [List.cons_append, List.getLast?_cons_cons]
-      exact h2
-    · rw [List.cons_append, numBreaksAlong, numBreaksAlong, h3]
-      omega
-    · rw [List.cons_append, numCompleteAlong, numCompleteAlong, h4]
-      omega
+    simp [numBreaksAlong, numCompleteAlong]
+  | Y :: l₁, X, M, l₂, hl => by
+    obtain ⟨h1, h2⟩ := numBreaksAlong_append l₁ Y M l₂ (by simpa using hl)
+    rw [List.cons_append, numBreaksAlong, numBreaksAlong, h1, numCompleteAlong, numCompleteAlong,
+      h2]
+    omega
 
 -- From `W`, `n - c(W, Z)` cycle-splitting `2`-breaks reach `Z`.
 theorem exists_twoBreak_series (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) :
@@ -1267,7 +1260,8 @@ theorem exists_series {X : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X
   have hc' := numCycles_le hZ hZf W'
   obtain ⟨l₂, hm1, hm2, hm3, hm4, hm5⟩ :=
     exists_twoBreak_series hZ hZf _ W' hW' hW'f rfl
-  obtain ⟨j1, j2, j3, j4⟩ := chain_append l₁ X W' l₂ hl1 hl2 hm1
+  obtain ⟨j1, j2⟩ := chain_append hl1 hl2 hm1
+  obtain ⟨j3, j4⟩ := numBreaksAlong_append l₁ X W' l₂ hl2
   refine ⟨l₁ ++ l₂, j1, j2.trans hm2, ?_, ?_, ?_⟩
   · rw [List.length_append, hl3, hm3]
     omega
@@ -1418,10 +1412,10 @@ Then, with subtraction truncated at `0`:
    of `k`-breaks from `P` to `Q` are placed at breakpoints, as a list of breakpoints with one
    entry per break, then at least `(number of breaks) - b` entries repeat an earlier entry
    (`numReuses`): the series reuses breakpoints at least that many times. If moreover `n = 281`,
-   `d_2 = 246`, `d_3 = 139` and `b = 281`, the values the source reports for the circularized
-   human and mouse genomes on 281 synteny blocks, then every series of `3`-breaks from `P` to `Q`
-   makes at least `385` breaks, reuses breakpoints at least `104` times however its breaks are
-   placed at breakpoints, and has reuse rate `(number of breaks)/b` at least `385/281`.
+   `d_2 = 246` and `d_3 = 139`, the values the source reports for the circularized human and
+   mouse genomes on 281 synteny blocks, then every series of `3`-breaks from `P` to `Q` makes at
+   least `385` breaks, reuses breakpoints at least `104` times however its breaks are placed at
+   breakpoints, and has reuse rate `(number of breaks)/b` at least `385/281`, as `0 < b ≤ n`.
 
 A `k`-break here cuts at most `k` adjacencies and joins their extremities in a new way, so a
 `2`-break is also a `3`-break, as in the source.
@@ -1455,7 +1449,6 @@ theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involut
         (∀ e ∈ pos, e ∈ adjacencies P \ adjacencies Q) →
           numBreaksAlong P l - numBreaks P Q ≤ numReuses pos) ∧
       (Fintype.card V = 2 * 281 → kBreakDist 2 P Q = 246 → kBreakDist 3 P Q = 139 →
-        numBreaks P Q = 281 →
         ∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
           385 ≤ numBreaksAlong P l ∧
           (∀ pos : List (Sym2 V), pos.length = numBreaksAlong P l →
@@ -1500,17 +1493,28 @@ theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involut
   · intro l hl1 hl2 ht
     have := hb l hl1 hl2
     omega
-  · intro _ hd2 hd3 hnb l hl1 hl2
+  · intro hn hd2 hd3 l hl1 hl2
     have hbr : 385 ≤ numBreaksAlong P l := by
       have := length_add_kBreakDist_two_le hP hPf hQ hQf hl1 hl2
       have := kBreakDist_le hl1 hl2
       omega
-    refine ⟨hbr, fun pos hlen hpos => ?_, ?_⟩
-    · have := hr 3 l pos hl1 hl2 hlen hpos
+    -- `0 < b ≤ n = 281`: `P ≠ Q` as `d_2 ≠ 0`, and `2 b` vertices change
+    have hb2 := two_mul_numBreaks hP hPf hQ
+    have hcard : (changed P Q).card ≤ Fintype.card V := Finset.card_le_univ _
+    have hne : Q ≠ P := by
+      rintro rfl
+      have h0 : kBreakDist 2 Q Q ≤ 0 := kBreakDist_le (l := []) (List.isChain_singleton Q) rfl
       omega
-    · rw [hnb]
-      have : (385 : ℚ) ≤ numBreaksAlong P l := by exact_mod_cast hbr
-      push_cast
-      exact div_le_div_of_nonneg_right this (by norm_num)
+    have hpos : 0 < numBreaks P Q := by
+      have := Finset.card_pos.2 (changed_nonempty hne)
+      omega
+    refine ⟨hbr, fun pos hlen hpos' => ?_, ?_⟩
+    · have := hr 3 l pos hl1 hl2 hlen hpos'
+      omega
+    · have hb : (numBreaks P Q : ℚ) ≤ 281 := by exact_mod_cast (by omega : numBreaks P Q ≤ 281)
+      have hbpos : (0 : ℚ) < numBreaks P Q := by exact_mod_cast hpos
+      have h385 : (385 : ℚ) ≤ numBreaksAlong P l := by exact_mod_cast hbr
+      rw [div_le_div_iff₀ (by norm_num) hbpos]
+      nlinarith
 
 end Domains.Biology.ComputationalBiology.KBreakDistances

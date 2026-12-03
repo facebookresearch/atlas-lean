@@ -85,6 +85,30 @@ example : numBreaksAlong kbX [kbW] = 2 := by decide
 
 example : numCompleteAlong 3 kbX [kbW] = 0 := by decide
 
+/-! Two blocks, `n = 2`: a genome on four extremities has two adjacencies, so no rearrangement cuts
+three of them. A `3`-break here cuts at most three adjacencies, so the two genomes `X₄` and `Y₄`
+below are one `3`-break apart, as `d_3 = (n - c_odd)/2 = 1` asks: their breakpoint graph is one
+cycle with two black edges. -/
+
+private def kbX4 : Fin 4 → Fin 4 := ![1, 0, 3, 2]
+private def kbY4 : Fin 4 → Fin 4 := ![3, 2, 1, 0]
+
+private theorem kbX4_kbY4 : IsKBreak 3 kbX4 kbY4 :=
+  (isKBreak_iff (by unfold Function.Involutive; decide)).2
+    ⟨by unfold Function.Involutive; decide, by decide, by decide, by decide⟩
+
+example : numBreaks kbX4 kbY4 = 2 := by decide
+
+example : kBreakDist 3 kbX4 kbY4 = 1 := by
+  apply le_antisymm
+  · exact kBreakDist_le (l := [kbY4]) (List.isChain_pair.2 kbX4_kbY4) rfl
+  · refine le_csInf ⟨1, [kbY4], List.isChain_pair.2 kbX4_kbY4, rfl, rfl⟩ ?_
+    rintro m ⟨l, -, hl, rfl⟩
+    rcases l with _ | ⟨Z, l⟩
+    · simp only [List.getLast?_singleton, Option.some.injEq] at hl
+      exact absurd (congrFun hl 0) (by decide)
+    · simp
+
 /-! The breakpoints of `X` and `Y` are the adjacencies of `X` that `Y` lacks. -/
 
 example : s(0, 1) ∈ adjacencies kbX \ adjacencies kbY := by decide
