@@ -105,16 +105,6 @@ public theorem_wanted mem_greedySubsumfree_iff {z : ℕ} (hz : 0 < z) :
       z ∈ ({1, 9, 25} : Finset ℕ) ∨ z % 43 ∈ ({4, 5, 6, 7, 8, 26, 27, 28, 29} : Finset ℕ))
 
 
-/-- **Digit sums between markers are two less than Fibonacci numbers.** For every $j$, the digit
-sum of the $j$-th word between markers of the unsum gap sequence, plus $2$, is a Fibonacci
-number: it equals $F_m$ for some natural number $m$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 2 (`jis-2025-25.3.8-lem-2`). -/
-public theorem_wanted upperWythoffUnsumWord_sum_add_two_isFib (j : ℕ) :
-    ∃ m, (upperWythoffUnsumWord j).sum + 2 = Nat.fib m
-
 /-- **A word $3V3$ between markers is followed by a word starting with $3V$.** Let $V$ be a
 finite word of natural numbers, and suppose that the $j$-th word between markers of the unsum
 gap sequence is $3V3$. Then $3V$ is a prefix of the $(j+1)$-th word between markers, and if the
