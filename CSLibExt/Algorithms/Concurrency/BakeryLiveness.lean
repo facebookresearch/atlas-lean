@@ -186,7 +186,7 @@ theorem waitMeasure_eq_zero_iff {s : State} {i : Proc} :
   · rintro ⟨hpc, hb⟩
     unfold waitMeasure
     rw [hpc]
-    exact if_pos hb
+    exact ite_eq_left hb
 
 theorem step_self_of_waiting {s : State} {i : Proc}
     (h : s.pc i = .waitChoosing ∨ s.pc i = .waitNumber) :
