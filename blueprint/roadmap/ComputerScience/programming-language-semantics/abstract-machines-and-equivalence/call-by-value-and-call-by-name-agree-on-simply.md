@@ -10,7 +10,7 @@ The agreement depends on termination (Plotkin, Section 1). In PCF, let $\Omega$ 
 
 ## Informally uses
 
-- [Termination of the call-by-value simply typed lambda calculus](../../type-systems-and-lambda-calculi/normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md): the termination the source's argument starts from, stated there for de Bruijn terms.
+- [Termination of the call-by-value simply typed lambda calculus](../../type-systems-and-lambda-calculi/normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md): the source's argument starts from this termination, there for de Bruijn terms.
 
 ## Sources
 
