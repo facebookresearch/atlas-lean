@@ -16,10 +16,13 @@ import Mathlib.Tactic.Ring
 
 /-! # Checks of lineage orientation, rate multiplicities, and defective event clocks -/
 
-open Biology.Coalescent.AncestralHazards MeasureTheory Set Filter
+public section
+
+open Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards
+open ProbabilityTheory.IntegratedHazardClock MeasureTheory Set Filter
 open scoped ENNReal Topology
 
-namespace AncestralHazardsTest
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.AncestralHazards
 
 private def sizes (i : Bool) (_ : ℝ) : ℝ := if i then 5 else 2
 private noncomputable def fractions (i j : Bool) (_ : ℝ) : ℝ :=
@@ -73,7 +76,7 @@ example : eventDensity (pairHazard id) 2 4 = 1 / 8 := by
   norm_num [eventDensity, pairHazard_apply, critical_survival (by norm_num : (2 : ℝ) ≤ 4)]
 
 /-- At the critical reciprocal-age hazard, the probability of never coalescing is zero. -/
-public theorem critical_has_no_atom_at_infinity :
+example :
     volume {u | wait (eventRate (fun _ : Unit => id) (fun _ _ _ => 0) (fun _ => 2) (.inl ()))
       2 u = ⊤} = 0 := by
   change volume {u | wait (pairHazard id) 2 u = ⊤} = 0
@@ -186,22 +189,139 @@ example :
   norm_num [survival, defective_integral (by norm_num : (2 : ℝ) ≤ 4), q, uniformCut] at h
   exact h
 
--- The affine denominator has a logarithmic primitive. With constant denominator the same
--- pair of affine numerators produces a genuine quadratic and hence a cubic primitive.
-example : (∫ t in (1 : ℝ)..2, 1 + 2 * t + 3 / (2 + t)) = 4 + 3 * Real.log 4 - 3 * Real.log 3 := by
-  have he := integral_affine_reciprocal 1 2 3 2 1 1 2 one_ne_zero (fun x hx => by
-    rw [uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2)] at hx
-    linarith [hx.1])
-  norm_num at he ⊢
+
+private theorem rate_const (e : Channel Bool) (t : ℝ) :
+    eventRate sizes fractions counts e t = eventRate sizes fractions counts e 3 := by
+  rcases e with i | ⟨⟨i, j⟩, _⟩ <;> rfl
+
+private theorem rates_int (a b : ℝ) (e : Channel Bool) :
+    IntervalIntegrable (eventRate sizes fractions counts e) volume a b := by
+  rw [funext (rate_const e)]
+  exact intervalIntegrable_const
+
+-- The mass for the backward channel false → true is the forward true → false rate times
+-- the donor/recipient size ratio and three lineages, accumulated over only the requested epoch.
+private theorem ab_mass : epochIntensity (eventRate sizes fractions counts ab) 3 5 univ =
+    ENNReal.ofReal (15 / 7) := by
+  have he : eventRate sizes fractions counts ab = fun _ => 15 / 14 := by
+    funext t; norm_num [eventRate, backwardRate, sizes, fractions, counts, ab]
+  rw [he]
+  norm_num [epochIntensity, withDensity_apply, Real.volume_Ioc]
+  rw [← ENNReal.ofReal_ofNat (n := 2), ← ENNReal.ofReal_mul (by norm_num)]
+  norm_num
+
+example : epochLaw sizes fractions counts 3 5 (rates_int 3 5) {η | ∀ e, η e univ = 0} =
+    ENNReal.ofReal (Real.exp (-(638 / 105))) := by
+  have hν : ∀ i t, (3 : ℝ) ≤ t → 0 < sizes i t := fun i _ _ => by cases i <;> norm_num [sizes]
+  have hm : ∀ i j t, (3 : ℝ) ≤ t → 0 ≤ fractions i j t := fun i j _ _ => by
+    cases i <;> cases j <;> norm_num [fractions]
+  have hi := fun e s (_ : (3 : ℝ) ≤ s) => rates_int 3 s e
+  rw [epochLaw_zero_eq_race _ _ _ (by norm_num) hν hm hi,
+    volume_nextWait_gt (fun e s hs => eventRate_nonneg (fun i => hν i s hs)
+      (fun i j => hm i j s hs) counts e) hi (by norm_num)]
+  have H (e : Channel Bool) : (∫ s in (3 : ℝ)..5, eventRate sizes fractions counts e s) =
+      2 * eventRate sizes fractions counts e 3 := by
+    rw [funext (rate_const e), intervalIntegral.integral_const]; norm_num
+  simp_rw [H]
+  rw [show (Finset.univ : Finset (Channel Bool)) = {.inl false, .inl true, ab, ba} by
+    decide +kernel]
+  norm_num [eventRate, backwardRate, sizes, fractions, counts, ab, ba, Nat.choose]
+
+-- Here the cut sets differ by channel: requests for the empty set have mean zero.
+example : (epochLaw sizes fractions counts 3 5 (rates_int 3 5)).map
+    (fun η e => η e (if e = ab then univ else ∅)) = Measure.pi fun e =>
+      (ProbabilityTheory.poissonMeasure (if e = ab then 15 / 7 else 0)).map
+        (Nat.cast : ℕ → ℝ≥0∞) := by
+  classical
+  rw [epochLaw_counts _ _ _ _ _ _ _ (fun e => by split <;> measurability)]
+  congr 1
+  funext e
+  by_cases he : e = ab
+  · subst e
+    simp only [ite_true, ab_mass]
+    congr 2
+    apply NNReal.eq
+    norm_num [ENNReal.coe_toNNReal_eq_toReal]
+  · simp [he]
+
+-- Equation (5): (1+2t)(3+t)/(2+t) = 3+2t-3/(2+t); the other directional fraction is zero.
+private def affineSizes (i : Bool) (t : ℝ) := if i then 3 + t else 2 + t
+private def affineFrac (i j : Bool) (t : ℝ) := if i && !j then 1 + 2*t else 0
+
+example : backwardRate affineSizes affineFrac false true 1 = 4 := by
+  have h := backwardRate_affine affineSizes affineFrac false true 1 2 3 1 2 1 one_ne_zero 1
+  norm_num [affineSizes, affineFrac] at h
+  exact h
+
+example : (∫ x in (1 : ℝ)..2, backwardRate affineSizes affineFrac false true x) =
+    6 - 3 * Real.log 4 + 3 * Real.log 3 := by
+  have h := integral_backwardRate_affine affineSizes affineFrac false true 1 2 3 1 2 1 1 2
+    one_ne_zero (fun _ _ => by simp [affineFrac]) (fun _ _ => by simp [affineSizes])
+    (fun _ _ => by simp [affineSizes]) (fun x hx => by
+      rw [uIcc_of_le (by norm_num)] at hx
+      linarith [hx.1])
+  norm_num at h ⊢
   linarith
 
-example : (∫ t in (1 : ℝ)..2, 1 + 2 * t + 3 * t ^ 2) = 11 := by
-  norm_num [integral_quadratic]
+-- Constant receiving size two gives the quadratic rate (1+2x)(3+x)/2; not an affine rate.
+example :
+    let ν := fun (i : Bool) (x : ℝ) => if i then 3+x else 2
+    (∫ x in (1 : ℝ)..2, backwardRate ν affineFrac false true x) = 109 / 12 := by
+  intro ν
+  have h := integral_backwardRate_const_size ν affineFrac false true 1 2 3 1 2 1 2 (by norm_num)
+    (fun _ _ => by simp [affineFrac]) (fun _ _ => by simp [ν]) (fun _ _ => by simp [ν])
+  norm_num at h ⊢
+  exact h
+
+-- Scale all ages and sizes, not just the denominator. The directed rate is halved.
+example : eventRate (fun i (s : ℝ) => 2 * sizes i (s / 2))
+    (fun i j (s : ℝ) => fractions i j (s / 2) / 2) counts ab 6 = 15 / 28 := by
+  have h := eventRate_rescale sizes fractions counts ab (c := 2) (by norm_num) 3
+  norm_num [eventRate, backwardRate, sizes, fractions, counts, ab] at h ⊢
+
+-- Unequal sizes in the split example: input fractions from a are 1, 1/3 and 2/3;
+-- flows are 6, 2 and 4, yet all three reverse per-lineage rates toward a are one.
+example :
+    let ν := fun (i : Fin 4) (_ : ℝ) => if i = 2 then (2 : ℝ) else if i = 3 then 4 else 6
+    let m := fun (i j : Fin 4) (_ : ℝ) => if i ≠ 0 then (0 : ℝ) else
+      if j = 1 then 1 else if j = 2 then 1/3 else if j = 3 then 2/3 else 0
+    m 0 2 3 * ν 0 3 + m 0 3 3 * ν 0 3 = 6 ∧ backwardRate ν m 2 0 3 = 1 ∧
+      backwardRate ν m 3 0 3 = 1 := by
+  intro ν m
+  have h := backwardRate_proportional_split ν m 0 1 2 3 3 (by norm_num [ν]) (by norm_num [ν])
+    (by norm_num [ν]) (by norm_num [m, ν]) (by norm_num [m, ν])
+  have hp : backwardRate ν m 1 0 3 = 1 := by norm_num [backwardRate, ν, m]
+  exact ⟨by rw [← add_mul, h.1]; norm_num [m, ν], h.2.1.trans hp, h.2.2.trans hp⟩
+
+-- Compare the *law* and density of two different clocks in the same asymmetric history.
+example :
+    let oneLine := fun _ : Bool => 1
+    volume {u | ENNReal.ofReal 2 < wait (eventRate sizes fractions oneLine ab) 3 u} =
+      ENNReal.ofReal (Real.exp (-(5/7))) ∧
+    eventDensity (eventRate sizes fractions oneLine ab) 3 5 = (5/14) * Real.exp (-(5/7)) := by
+  intro oneLine
+  have he : backwardRate sizes fractions false true = fun _ => 5 / 14 := by
+    funext x; norm_num [backwardRate, sizes, fractions]
+  have h := lineage_migration_law sizes fractions oneLine false true (by decide) rfl
+    (τ := 3) (t := 5) (by norm_num) (fun i x _ => by cases i <;> norm_num [sizes])
+    (fun _ _ => by norm_num [fractions]) (fun _ _ => by rw [he]; exact intervalIntegrable_const)
+  norm_num [he, ab] at h ⊢
+  exact h
 
 example :
-    (6 * 2 / (2 + 4) : ℝ) + 6 * 4 / (2 + 4) = 6 ∧
-      (6 * 2 / (2 + 4) : ℝ) / 2 = 1 ∧ (6 * 4 / (2 + 4) : ℝ) / 4 = 1 := by
-  simpa only [show (6 / (2 + 4) : ℝ) = 1 by norm_num] using
-    split_flow (F := 6) (n₁ := 2) (n₂ := 4) (by norm_num) (by norm_num)
+    volume {u | ENNReal.ofReal 2 < wait (eventRate sizes fractions counts (.inl true)) 3 u} =
+      ENNReal.ofReal (Real.exp (-(2/5))) ∧
+    eventDensity (eventRate sizes fractions counts (.inl true)) 3 5 =
+      (1/5) * Real.exp (-(2/5)) := by
+  have h := pair_coalescence_law sizes fractions counts true rfl (τ := 3) (t := 5)
+    (by norm_num) (fun _ _ => by norm_num [sizes]) (fun _ _ => by
+      simp only [sizes, ↓reduceIte]; exact intervalIntegrable_const)
+  norm_num [sizes] at h ⊢
+  exact h
 
-end AncestralHazardsTest
+/-- With zero receiving size, totalized real division returns zero for every forward history. -/
+public theorem zero_receiving_size (m : Bool → Bool → ℝ → ℝ) (t : ℝ) :
+    backwardRate (fun i _ => if i then 5 else 0) m false true t = 0 := by
+  simp [backwardRate]
+
+end DomainsTest.Biology.PopulationGenetics.Coalescent.AncestralHazards
