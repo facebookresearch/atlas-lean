@@ -52,4 +52,4 @@ so $\varphi$ is continuous. ∎
 
 ## Sources
 
-- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 3.1 (the polar representation (5), Lemma 1 and the recursion (7)) and Appendix A.1 (the fixed-point argument for (44)–(46)). The source writes the labor share of sector $i$ as $1 - \alpha_i$ in (7); the economy here has one labor share.
+- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 3.1 (the polar representation (5), Lemma 1 and the recursion (7)) and Appendix A.1 (the fixed-point argument for (44)–(46)). Locators are to the published article: pages 2095–2096 and 2117–2118. The source writes the labor share of sector $i$ as $1 - \alpha_i$ in (7); the economy here has one labor share.
