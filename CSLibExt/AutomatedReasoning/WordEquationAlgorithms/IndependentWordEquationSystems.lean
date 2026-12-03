@@ -48,7 +48,8 @@ def Equation.over (e : Equation V) (α : Type*) : WordEq α V :=
 def Equation.SatisfiedBy (e : Equation V) (σ : V → List α) : Prop :=
   (e.over α).Satisfies σ
 
-/-- Constant-free substitution concatenates the images of the variables on each side. -/
+/-- A substitution satisfies the constant-free equation formed from `u` and `v` exactly when
+concatenating the variable images along `u` and along `v` gives the same word. -/
 @[simp] theorem Equation.satisfiedBy_ofWords (σ : V → List α) (u v : List V) :
     (ofWords u v).SatisfiedBy σ ↔ u.flatMap σ = v.flatMap σ := by
   simp [ofWords, SatisfiedBy, over, WordEq.Satisfies, evalWord, List.flatMap_map,
@@ -222,8 +223,12 @@ theorem sizeLimit_eq_unbounded_iff (sizes : Set Nat) (hasInfinite : Prop) :
   · simp [sizeLimit, h]
   · simpa [sizeLimit, h, hs] using (ENat.iSup_natCast_eq_top (f := fun n : sizes => n.val))
 
-/-- Maximal size of an independent system over `V`, optionally requiring a
-nonperiodic solution. In particular `V = Fin n` gives the fixed-arity bounds. -/
+/-- Bound the sizes of independent systems over variables `V` with solutions over alphabet `α`.
+When `requireNonperiodic` is true, only systems admitting a nonperiodic solution qualify.
+The result is `⊤` if an infinite system qualifies, `↑(⊤ : ℕ∞)` if the finite sizes are
+unbounded but no infinite system qualifies, and otherwise the supremum of the finite sizes
+(zero if none qualify). For `V = Fin n` and at least two letters in `α`, the unprimed and
+primed bounds correspond to `requireNonperiodic = false` and `true`, respectively. -/
 noncomputable def independentSize (α V : Type*) (requireNonperiodic : Bool) : SizeLimit :=
   let good := fun S : System V => Independent α S ∧
     (requireNonperiodic = true → HasNonperiodicSolution α S)
