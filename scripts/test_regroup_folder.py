@@ -600,8 +600,21 @@ NEST = ("nest", "Algebra/groups/big-topic", "first-1.md", "--title", "Nested")
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class ReviewFindings(unittest.TestCase):
-    """The cases of the independent review of 01356eb2 (findings 1 to 10), each on the fixture."""
+def bad_base_fixture(case: unittest.TestCase) -> Fixture:
+    """A fixture whose branch holds, after its base, a commit without the frozen ledger (`bad`), a base new-moves
+    refuses, then the ledger back."""
+    fixture = Fixture(case)
+    fixture.git("rm", "-q", "scripts/card-moves.jsonl")
+    fixture.bad = fixture.commit("a commit without the frozen ledger")
+    fixture.write("scripts/card-moves.jsonl", "")
+    fixture.commit("the frozen ledger back")
+    return fixture
+
+
+class PlanningAndMoves(unittest.TestCase):
+    """What a regroup moves and refuses, on the fixture: links in any spelling and the files named by id, split
+    placements, rows copied back by id, folder rows, the claim board, list text, module splits, the base, and a stop part
+    way."""
 
     def referrers(self, fixture: Fixture) -> None:
         """Links to first-1.md spelt otherwise than by its name, an implementation note and a read-back card named by
@@ -613,7 +626,7 @@ class ReviewFindings(unittest.TestCase):
         fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n\nRecorded text.\n")
         fixture.base = fixture.commit("referrers")
 
-    def test_1_5_links_in_any_spelling_and_files_named_by_id_move_as_autoform_moves_them(self) -> None:
+    def test_links_in_any_spelling_and_files_named_by_id_move_as_autoform_moves_them(self) -> None:
         narrowed, whole = Fixture(self), Fixture(self)
         for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
             self.referrers(fixture)
@@ -635,7 +648,7 @@ class ReviewFindings(unittest.TestCase):
         self.assertEqual(tree(narrowed), tree(whole))
         self.assertEqual(narrowed.fragment(), whole.fragment())
 
-    def test_2_a_field_nest_that_would_split_a_placement_is_refused(self) -> None:
+    def test_a_field_nest_that_would_split_a_placement_is_refused(self) -> None:
         fixture = Fixture(self)
         fixture.write("MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
         fixture.add_page("Algebra/polynomials/single-two.md", "# Single two\n\nThe statement single_two.\n",
@@ -652,7 +665,7 @@ class ReviewFindings(unittest.TestCase):
         taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
         self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Single"]["to"], "Algebra/polynomials/together")
 
-    def test_3_rows_are_copied_back_by_id_never_by_stale_line(self) -> None:
+    def test_rows_are_copied_back_by_id_never_by_stale_line(self) -> None:
         fixture = Fixture(self)
         # An editor adds a blank line to the links file while the copy is busy.
         setup = ("from pathlib import Path\ncopy = r.copy_back\n"
@@ -678,7 +691,7 @@ class ReviewFindings(unittest.TestCase):
         self.assertIn("changed in the checkout", result.stderr)
         self.assertEqual(fixture.status().split(), ["M", "blueprint/links/Algebra.jsonl"])
 
-    def test_4_a_folder_page_below_a_folder_without_one_gets_a_folder_row(self) -> None:
+    def test_a_folder_page_below_a_folder_without_one_gets_a_folder_row(self) -> None:
         fixture = Fixture(self)
         article = fixture.add_page("Algebra/groups/big-topic/sub/wrapper/inner/README.md", "# Inner\n")
         fixture.base = fixture.commit("a folder page below a folder without one")
@@ -691,7 +704,7 @@ class ReviewFindings(unittest.TestCase):
         cards = fixture.cards_check()
         self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
 
-    def test_6_the_claim_board_is_read_as_autoform_move_reads_it_in_the_checkout(self) -> None:
+    def test_the_claim_board_is_read_as_autoform_move_reads_it_in_the_checkout(self) -> None:
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra):
                 fixture = Fixture(self)
@@ -710,7 +723,7 @@ class ReviewFindings(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("claims checked", result.stdout)
 
-    def test_7_parts_refuses_a_list_that_holds_other_lines(self) -> None:
+    def test_parts_refuses_a_list_that_holds_other_lines(self) -> None:
         fixture = Fixture(self)
         readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
         fixture.write(readme, fixture.read(readme).replace(
@@ -721,7 +734,7 @@ class ReviewFindings(unittest.TestCase):
         self.assertIn("Companion", result.stderr)
         self.assertEqual(fixture.status(), "")
 
-    def test_8_list_text_keeps_its_code(self) -> None:
+    def test_list_text_keeps_its_code(self) -> None:
         fixture = Fixture(self)
         readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
         fixture.write(readme, fixture.read(readme).replace("- [First 1](first-1.md)",
@@ -734,7 +747,7 @@ class ReviewFindings(unittest.TestCase):
         self.assertIn("- [The `foo` lemma](part-01/first-1.md) about `bar`.",
                       fixture.read(readme))
 
-    def test_9_a_module_past_120_pages_is_split_as_generate_wiki_splits_it(self) -> None:
+    def test_a_module_past_120_pages_is_split_as_generate_wiki_splits_it(self) -> None:
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 122)]
         fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
@@ -758,21 +771,17 @@ class ReviewFindings(unittest.TestCase):
         self.assertIn("'First 1 to First 20'  navigation: transparent  (20 entries)", result.stdout)
         self.assertIn("'Part 7 of 7'  navigation: transparent  (1 entries)", result.stdout)
 
-    def test_10_a_base_new_moves_refuses_is_refused_before_anything_is_written(self) -> None:
-        fixture = Fixture(self)
-        fixture.git("rm", "-q", "scripts/card-moves.jsonl")
-        bad = fixture.commit("a commit without the frozen ledger")
-        fixture.git("checkout", "-q", "--detach", fixture.base)
+    def test_a_base_new_moves_refuses_is_refused_before_anything_is_written(self) -> None:
+        fixture = bad_base_fixture(self)
         for extra in (("--dry-run",), ()):
-            result = fixture.tool(*NEST, "--base", bad, *extra)
+            result = fixture.tool(*NEST, "--base", fixture.bad, *extra)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("new-moves would refuse", result.stderr)
             self.assertEqual(fixture.status(), "")
-        # (The commit made origin/main the bad one too: the good base is named.)
         result = fixture.tool(*NEST, "--base", fixture.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_10_a_stop_part_way_puts_the_checkout_back(self) -> None:
+    def test_a_stop_part_way_puts_the_checkout_back(self) -> None:
         for extra, at in (((), "insert_new_rows"), ((), "write_fragment"), (("--whole-vault",), "fix_subjects")):
             with self.subTest(extra=extra, at=at):
                 fixture = Fixture(self)
@@ -790,10 +799,11 @@ NESTED_1 = "Algebra/groups/big-topic/nested/first-1"
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class SecondReview(unittest.TestCase):
-    """The cases of the independent review of d93a7379 (findings 11 to 14), each on the fixture."""
+class CarriedFilesAndPlacements(unittest.TestCase):
+    """The implementation notes and read-back cards a move carries, links to them, a rollback of only what the run
+    wrote, and the placements a field nest moves."""
 
-    def test_11_a_note_at_the_destination_is_refused_before_anything_is_written(self) -> None:
+    def test_a_note_at_the_destination_is_refused_before_anything_is_written(self) -> None:
         for extra in ((), ("--dry-run",), ("--whole-vault",), ("--whole-vault", "--dry-run"), ("--plan-only",)):
             with self.subTest(extra):
                 fixture = Fixture(self)
@@ -807,7 +817,7 @@ class SecondReview(unittest.TestCase):
                 self.assertEqual(fixture.read(f"{NOTES}/{NESTED_1}.md"),
                                  "# A different note, already at the destination\n")
 
-    def test_12_a_rollback_puts_back_only_what_the_run_wrote(self) -> None:
+    def test_a_rollback_puts_back_only_what_the_run_wrote(self) -> None:
         cases = [(extra, at, dirty) for extra, at in ((("--whole-vault",), None), ((), None),
                                                       (("--whole-vault",), "fix_subjects"), ((), "write_fragment"))
                  for dirty in (False, True)]
@@ -835,7 +845,7 @@ class SecondReview(unittest.TestCase):
                 self.assertEqual(sorted(path.name for path in (fixture.root / "scripts").glob("card-moves.d/*")), [])
                 self.assertFalse((fixture.root / "blueprint/roadmap/Algebra/groups/big-topic/nested").exists())
 
-    def test_13_links_to_the_notes_and_cards_a_move_carries_are_rewritten(self) -> None:
+    def test_links_to_the_notes_and_cards_a_move_carries_are_rewritten(self) -> None:
         narrowed, whole = Fixture(self), Fixture(self)
         for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
             fixture.write(f"{NOTES}/{FIRST_1}.md", "# Working note\n")
@@ -852,7 +862,7 @@ class SecondReview(unittest.TestCase):
         self.assertIn("(../../../../readbacks/Algebra/groups/big-topic/nested/first-1/Ext.first_1.md)", far)
         self.assertEqual(far, whole.read(FAR))
 
-    def test_14_the_placements_a_nest_moves_come_from_what_its_pages_credit(self) -> None:
+    def test_the_placements_a_nest_moves_come_from_what_its_pages_credit(self) -> None:
         def fixture_with_a_titled_module() -> Fixture:
             fixture = Fixture(self)
             taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
@@ -885,15 +895,16 @@ class SecondReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class ThirdReview(unittest.TestCase):
-    """The cases of the independent review of f7f88210 (findings 15 to 17), each on the fixture."""
+class WholeVaultAndFragment(unittest.TestCase):
+    """--whole-vault moves through the journal, a link written after the moves read the pages, the fragment made
+    through the journal, and the --whole-vault preview."""
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_15_whole_vault_moves_write_only_what_the_journal_kept(self) -> None:
+    def test_whole_vault_moves_write_only_what_the_journal_kept(self) -> None:
         link = "\nSee also [First 1](../big-topic/first-1.md).\n"
         # An editor adds a link to the moved page on an outside page after the move's plan was read: the move writes
         # only its plan's files, so the page keeps the editor's text, and the rollback puts back every file the run
@@ -932,8 +943,8 @@ class ThirdReview(unittest.TestCase):
         self.assertEqual(after.pop(planned), before.pop(planned) + b"An edit.\n")
         self.assertEqual(after, before)
 
-    def test_15_a_link_written_after_the_moves_read_the_pages_undoes_the_apply(self) -> None:
-        # r33's prose link, before the dependency section.
+    def test_a_link_written_after_the_moves_read_the_pages_undoes_the_apply(self) -> None:
+        # A prose link, before the dependency section.
         link = "See also [First 1](../big-topic/first-1.md).\n\n"
         edit = f"far = Path({FAR!r}); far.write_text(far.read_text().replace('## Depends on', {link!r} + '## Depends on'))"
         hooks = {
@@ -965,7 +976,7 @@ class ThirdReview(unittest.TestCase):
                 # The editor's link resolves again, as the moved page is back.
                 self.assertTrue((fixture.root / FAR).parent.joinpath("../big-topic/first-1.md").resolve().is_file())
 
-    def test_16_an_interrupt_while_the_fragment_is_made_leaves_no_fragment(self) -> None:
+    def test_an_interrupt_while_the_fragment_is_made_leaves_no_fragment(self) -> None:
         during = ("import os\nreal = r.write_fragment\n"
                   "def interrupted(*args, **kwargs):\n"
                   "    def stop(*a, **k):\n        raise KeyboardInterrupt\n"
@@ -991,7 +1002,7 @@ class ThirdReview(unittest.TestCase):
                                        cwd=fixture.root, capture_output=True, text=True)
                 self.assertEqual(check.returncode, 0, check.stderr)
 
-    def test_17_a_whole_vault_dry_run_previews_what_the_default_dry_run_does(self) -> None:
+    def test_a_whole_vault_dry_run_previews_what_the_default_dry_run_does(self) -> None:
         fixture = Fixture(self)
         default = fixture.tool(*NEST, "--dry-run")
         whole = fixture.tool(*NEST, "--dry-run", "--whole-vault")
@@ -1006,15 +1017,16 @@ PLANNED = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class FourthReview(unittest.TestCase):
-    """The cases of the independent review of 00198ed2 (findings 18 and 19), each on the fixture."""
+class SavesDuringTheRun(unittest.TestCase):
+    """A save by someone else during the run, which the rollback leaves and names, and read-back cards, which keep
+    their bytes."""
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_18_a_rollback_leaves_a_file_someone_else_changed_during_the_run(self) -> None:
+    def test_a_rollback_leaves_a_file_someone_else_changed_during_the_run(self) -> None:
         # --whole-vault: the editor saves planned.md after the journal read it, just before apply_move, which refuses
         # it; the rollback must not put the old bytes over the editor's.
         fixture = Fixture(self)
@@ -1052,7 +1064,7 @@ class FourthReview(unittest.TestCase):
         before.pop(PLANNED)
         self.assertEqual(after, before)
 
-    def test_18_the_journal_restores_only_what_this_run_left(self) -> None:
+    def test_the_journal_restores_only_what_this_run_left(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
         self.addCleanup(shutil.rmtree, root, True)
         (root / "mine.md").write_bytes(b"before\n")
@@ -1072,7 +1084,7 @@ class FourthReview(unittest.TestCase):
         self.assertEqual((root / "kept.md").read_bytes(), b"someone else\n")
         self.assertFalse((root / "new").exists())
 
-    def test_19_a_read_back_card_linking_to_a_moved_page_is_reported_not_refused(self) -> None:
+    def test_a_read_back_card_linking_to_a_moved_page_is_reported_not_refused(self) -> None:
         card = "blueprint/readbacks/Algebra/groups/finite-groups/far/Ext.far.md"
         text = "# Reading\n\nIt reads [First 1](../../../../../roadmap/Algebra/groups/big-topic/first-1.md).\n"
         trees = []
@@ -1092,8 +1104,8 @@ class FourthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class FifthReview(unittest.TestCase):
-    """The cases of the independent review of bccadf24 (findings 20 and 21), each on the fixture."""
+class WholeWrites(unittest.TestCase):
+    """Every write whole or not at all, and a stop right after any write of the run, apply_move's included."""
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
@@ -1106,7 +1118,7 @@ class FifthReview(unittest.TestCase):
         self.assertEqual(self.snapshot(fixture), before)
         self.assertEqual(fixture.status(), "")
 
-    def test_20_a_short_write_leaves_the_file_whole(self) -> None:
+    def test_a_short_write_leaves_the_file_whole(self) -> None:
         # A real short write: the file size limit set, for the write of Algebra.jsonl, to its size plus one byte.
         # Every write of the run stages its file first (stage), so the limit is set around that.
         setup = ("import resource, signal\nfrom pathlib import Path\nreal = r.stage\n"
@@ -1127,8 +1139,8 @@ class FifthReview(unittest.TestCase):
                 self.assert_restored(fixture, before, result)
                 self.assertFalse(list((fixture.root / "blueprint/links").glob(".*partial")))
 
-    def test_21_a_stop_right_after_any_write_is_undone(self) -> None:
-        # Right after apply_move succeeded, before anything else of the run: the case of the review.
+    def test_a_stop_right_after_any_write_is_undone(self) -> None:
+        # Right after apply_move succeeded, before anything else of the run.
         fixture = Fixture(self)
         before = self.snapshot(fixture)
         result = fixture.hooked("import autoform_cli.move as m\nreal = m.apply_move\n"
@@ -1155,7 +1167,7 @@ class FifthReview(unittest.TestCase):
                     self.assert_restored(fixture, before, result)
             self.assertGreater(number, 3, "the run makes several writes of its own")
 
-    def test_21_the_journal_counts_a_planned_write_as_the_run_s_own(self) -> None:
+    def test_the_journal_counts_a_planned_write_as_the_run_s_own(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
         self.addCleanup(shutil.rmtree, root, True)
         (root / "moved.md").write_bytes(b"page\n")
@@ -1180,9 +1192,9 @@ class FifthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class SixthReview(unittest.TestCase):
-    """The case of the independent review of 5743fd8d (finding 22): Autoform refuses a move because an editor deleted
-    its source or made its destination; the rollback leaves the editor's change."""
+class RefusedMoves(unittest.TestCase):
+    """Autoform refuses a move because an editor deleted its source or made its destination: the rollback leaves the
+    editor's change."""
 
     SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
     DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
@@ -1192,7 +1204,7 @@ class SixthReview(unittest.TestCase):
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_22_an_editor_s_change_that_makes_the_move_refused_stays(self) -> None:
+    def test_an_editor_s_change_that_makes_the_move_refused_stays(self) -> None:
         edits = {
             "delete-source": f"Path({self.SOURCE!r}).unlink()",
             # A copy of the source at the destination: the very bytes the move would have written there.
@@ -1228,16 +1240,16 @@ class SixthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class SeventhReview(unittest.TestCase):
-    """The case of the independent review of 90bf1861 (finding 23): Autoform cannot put a file back and keeps a new copy
-    of it, as in its own test_a_file_the_undo_cannot_put_back_keeps_its_new_copy."""
+class KeptCopies(unittest.TestCase):
+    """Autoform cannot put a file back and keeps a new copy of it, as in its own
+    test_a_file_the_undo_cannot_put_back_keeps_its_new_copy: the rollback puts the source back and the copy goes."""
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_23_a_copy_autoform_keeps_when_its_undo_cannot_put_the_source_back_is_rolled_back(self) -> None:
+    def test_a_copy_autoform_keeps_when_its_undo_cannot_put_the_source_back_is_rolled_back(self) -> None:
         # As in Autoform's test: the read-back fails, and the source's old path cannot take it back, as on a full disk,
         # so apply_move keeps the new copy and names the source in MoveError.left.
         source = f"blueprint/roadmap/{FIRST_1}.md"
@@ -1261,9 +1273,8 @@ class SeventhReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class EighthReview(unittest.TestCase):
-    """The case of the independent review of 714c9653 (finding 24): a rollback never deletes the only copy left of a
-    file's bytes from before the run."""
+class OnlyCopies(unittest.TestCase):
+    """A rollback never deletes the only copy left of a file's bytes from before the run."""
 
     SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
     DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
@@ -1274,9 +1285,9 @@ class EighthReview(unittest.TestCase):
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_24_the_copy_of_an_uncommitted_page_is_kept_while_its_old_path_holds_another_version(self) -> None:
+    def test_the_copy_of_an_uncommitted_page_is_kept_while_its_old_path_holds_another_version(self) -> None:
         hooks = {
-            # r33's case: the editor saves another version at the old path just before apply_move's read-back, which
+            # The editor saves another version at the old path just before apply_move's read-back, which
             # refuses; Autoform cannot put the page back over the editor's version and keeps its new copy.
             ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m._read_back\n"
                                  "def edit_then_read(*args, **kwargs):\n"
@@ -1315,7 +1326,7 @@ class EighthReview(unittest.TestCase):
                     before.pop(self.SOURCE)
                     self.assertEqual(after, before)
 
-    def test_24_the_journal_never_removes_the_only_copy_of_a_file_s_bytes_from_before(self) -> None:
+    def test_the_journal_never_removes_the_only_copy_of_a_file_s_bytes_from_before(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
         self.addCleanup(shutil.rmtree, root, True)
         for paired in (True, False):
@@ -1353,8 +1364,8 @@ class EighthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class NinthReview(unittest.TestCase):
-    """The case of the independent review of cb2de580 (finding 25): a save to a file the rollback has not yet removed,
+class LiveJudgement(unittest.TestCase):
+    """Every step of the rollback judges a file on its live bytes: a save to a file the rollback has not yet removed,
     made while it puts back another file, stays."""
 
     SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
@@ -1366,9 +1377,9 @@ class NinthReview(unittest.TestCase):
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_25_a_save_while_the_rollback_puts_back_another_file_stays(self) -> None:
+    def test_a_save_while_the_rollback_puts_back_another_file_stays(self) -> None:
         # The run is stopped once the ledger fragment is written. While the rollback puts back one file (DURING), the
-        # editor saves the new copy of first-1.md, if it is still there. DURING is r33's file for each mode, and the old
+        # editor saves the new copy of first-1.md, if it is still there. DURING is first-2.md or the folder's README.md, and the old
         # path first-1.md itself, after which the copy is always still to be judged. The hook wraps whichever of install
         # and stage the rollback writes through.
         during = [((), "first-2.md"), (("--whole-vault",), "README.md"), ((), "first-1.md"),
@@ -1413,7 +1424,7 @@ class NinthReview(unittest.TestCase):
                 self.assertTrue(after.pop(self.DESTINATION).endswith(self.SENTENCE))
                 self.assertEqual(after, before)
 
-    def test_25_the_journal_judges_a_waiting_copy_again_just_before_removing_it(self) -> None:
+    def test_the_journal_judges_a_waiting_copy_again_just_before_removing_it(self) -> None:
         # A copy journaled after its old path waits for it; while the old path is put back, the editor saves the copy.
         # The copy is judged again on its live bytes before anything removes it: it is someone else's now, and stays.
         root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
@@ -1445,16 +1456,16 @@ class NinthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class TenthReview(unittest.TestCase):
-    """The cases of the independent review of 082808ef (findings 26 and 27): a save during a run that would otherwise
-    succeed is never written over; every write of the apply checks the file still holds the version it was made from."""
+class WritesOverTheVersionRead(unittest.TestCase):
+    """A save during a run that would otherwise succeed is never written over: every write of the apply checks the
+    file still holds the version it was made from."""
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_26_a_save_to_a_later_source_while_the_moves_are_written_stays(self) -> None:
+    def test_a_save_to_a_later_source_while_the_moves_are_written_stays(self) -> None:
         # Nest two pages; right after the first one's new copy appears in the checkout, the editor saves new prose in the
         # second page, still at its old path.
         second = "blueprint/roadmap/Algebra/groups/big-topic/first-2.md"
@@ -1484,7 +1495,7 @@ class TenthReview(unittest.TestCase):
                 self.assertEqual(after.pop(second), before.pop(second) + prose)
                 self.assertEqual(after, before)
 
-    def test_27_a_save_to_the_taxonomy_before_it_is_written_stays(self) -> None:
+    def test_a_save_to_the_taxonomy_before_it_is_written_stays(self) -> None:
         # A field nest edits scripts/taxonomy.json; another field's description is saved once the plan is made.
         setup = ("from pathlib import Path\nreal = r.move_map\n"
                  "def plan_then_edit(*args, **kwargs):\n"
@@ -1510,7 +1521,7 @@ class TenthReview(unittest.TestCase):
                 before.pop("scripts/taxonomy.json")
                 self.assertEqual(after, before)
 
-    def test_26_the_journal_writes_only_over_the_version_it_was_given(self) -> None:
+    def test_the_journal_writes_only_over_the_version_it_was_given(self) -> None:
         root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
         self.addCleanup(shutil.rmtree, root, True)
         page = root / "page.md"
@@ -1529,8 +1540,9 @@ class TenthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class EleventhReview(unittest.TestCase):
-    """The cases of the independent review of 2f115443 (findings 28 to 30), judged against concurrency-model.md."""
+class FolderPageAbsorbedEditsAndChecks(unittest.TestCase):
+    """The folder page edited only as the plan read it, a write that took in someone else's change never put back
+    whole, and the rollback armed through the final checks."""
 
     README = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
     LINKS = "blueprint/links/Algebra.jsonl"
@@ -1540,7 +1552,7 @@ class EleventhReview(unittest.TestCase):
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
                 and "__pycache__" not in path.parts}
 
-    def test_28_a_folder_page_edited_after_the_plan_is_never_edited_by_old_line_numbers(self) -> None:
+    def test_a_folder_page_edited_after_the_plan_is_never_edited_by_old_line_numbers(self) -> None:
         # Once the plan is made, the editor swaps the folder page's first two items and describes the second, which
         # the nest leaves in place. The page edit reads line numbers from the plan: the run must stop, not apply them.
         setup = ("from pathlib import Path\nreal = r.move_map\n"
@@ -1565,7 +1577,7 @@ class EleventhReview(unittest.TestCase):
                 before.pop(self.README)
                 self.assertEqual(after, before)
 
-    def test_29_a_write_that_took_in_someone_else_s_change_is_never_put_back_whole(self) -> None:
+    def test_a_write_that_took_in_someone_else_s_change_is_never_put_back_whole(self) -> None:
         # After the moves, the editor changes a row the regroup does not touch, just before the new rows are inserted
         # (which reads the file with that change); the run is then stopped during the post-move scan.
         setup = ("import json\nfrom pathlib import Path\nreal_rows = r.insert_new_rows\n"
@@ -1594,7 +1606,7 @@ class EleventhReview(unittest.TestCase):
                 self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
                 self.assertIn("Edited by someone else.", fixture.read(self.LINKS))
 
-    def test_30_an_interrupt_during_the_final_checks_undoes_the_apply(self) -> None:
+    def test_an_interrupt_during_the_final_checks_undoes_the_apply(self) -> None:
         setup = ("def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.run_checks = stop")
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra=extra):
@@ -1608,13 +1620,12 @@ class EleventhReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class TwelfthReview(unittest.TestCase):
-    """The case of the independent review of 8f7bf163 (finding 31): a real SIGINT right after a write that took in
-    someone else's change, before anything else of the run."""
+class AbsorbedEditMarks(unittest.TestCase):
+    """A real SIGINT right after a write that took in someone else's change, before anything else of the run."""
 
     LINKS = "blueprint/links/Algebra.jsonl"
 
-    def test_31_a_sigint_right_after_a_write_that_took_in_a_change_never_undoes_that_change(self) -> None:
+    def test_a_sigint_right_after_a_write_that_took_in_a_change_never_undoes_that_change(self) -> None:
         # The editor sets navigation on the row of finite-groups, which the regroup does not touch, just before the new
         # rows are inserted; a real SIGINT lands as soon as the os.replace that installs the inserted file returns.
         setup = ("import json, os, signal\nfrom pathlib import Path\nreal_rows = r.insert_new_rows\ninserting = []\n"
@@ -1650,8 +1661,8 @@ class TwelfthReview(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
-class CodeOwnerReview(unittest.TestCase):
-    """The points of the code owner's review of a469253c (#17169, review 6168264478)."""
+class LinksSignalsAndLedger(unittest.TestCase):
+    """Symbolic links, SIGTERM and SIGHUP, the ledger fragment and its base, the shared files, and the plan's notes."""
 
     TOPIC = "blueprint/roadmap/Algebra/groups/big-topic"
 
@@ -1660,7 +1671,7 @@ class CodeOwnerReview(unittest.TestCase):
                 for path in sorted(fixture.root.rglob("*")) if path.is_file() and not path.is_symlink()
                 and ".git" not in path.parts and "__pycache__" not in path.parts}
 
-    def test_1_a_symbolic_link_in_a_moved_folder_refuses_the_plan(self) -> None:
+    def test_a_symbolic_link_in_a_moved_folder_refuses_the_plan(self) -> None:
         fixture = Fixture(self)
         secret = fixture.root.parent / f"{fixture.root.name}-secret.txt"
         secret.write_text("A secret outside the repository.\n")
@@ -1679,9 +1690,8 @@ class CodeOwnerReview(unittest.TestCase):
                 self.assertEqual(fixture.status(), "")
                 self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
 
-    def test_1_a_moved_folder_s_own_page_as_a_symbolic_link_is_refused_in_every_mode(self) -> None:
-        # r33's case on ea76b953: sub/README.md, a link to sub/inner-one.md, inside the tree. Resolved first, it read as
-        # a page move, and --plan-only printed a plan the dry runs and applies then refused.
+    def test_a_moved_folder_s_own_page_as_a_symbolic_link_is_refused_in_every_mode(self) -> None:
+        # sub/README.md, a link to sub/inner-one.md, inside the tree: resolved first, it would read as a page move.
         fixture = Fixture(self)
         page = fixture.root / self.TOPIC / "sub" / "README.md"
         page.unlink()
@@ -1700,7 +1710,7 @@ class CodeOwnerReview(unittest.TestCase):
                 self.assertEqual(self.snapshot(fixture), before)
                 self.assertEqual(fixture.status(), "")
 
-    def test_2_sigterm_and_sighup_roll_the_apply_back(self) -> None:
+    def test_sigterm_and_sighup_roll_the_apply_back(self) -> None:
         for name in ("SIGTERM", "SIGHUP"):
             for extra in ((), ("--whole-vault",)):
                 with self.subTest(signal=name, extra=extra):
@@ -1719,7 +1729,7 @@ class CodeOwnerReview(unittest.TestCase):
                     self.assertEqual(self.snapshot(fixture), before)
                     self.assertEqual(fixture.status(), "")
 
-    def test_2_the_handlers_are_put_back_and_no_partial_file_sits_among_the_fragments(self) -> None:
+    def test_the_handlers_are_put_back_and_no_partial_file_sits_among_the_fragments(self) -> None:
         setup = ("import os, signal\nfrom pathlib import Path\n"
                  "real_link = os.link\n"
                  "def link(source, target, *args, **kwargs):\n"
@@ -1751,7 +1761,7 @@ class CodeOwnerReview(unittest.TestCase):
         self.assertEqual(self.snapshot(fixture), before)
         self.assertEqual(fixture.status(), "")
 
-    def test_3_two_runs_in_one_branch_keep_one_fragment(self) -> None:
+    def test_two_runs_in_one_branch_keep_one_fragment(self) -> None:
         second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
         for first_extra, second_extra in (((), ("--whole-vault",)), (("--whole-vault",), ())):
             with self.subTest(first=first_extra, second=second_extra):
@@ -1777,7 +1787,7 @@ class CodeOwnerReview(unittest.TestCase):
                                        cwd=fixture.root, capture_output=True, text=True)
                 self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
-    def test_3_a_branch_with_several_new_fragments_is_refused(self) -> None:
+    def test_a_branch_with_several_new_fragments_is_refused(self) -> None:
         fixture = Fixture(self)
         one = fixture.tool(*NEST, "--skip-checks")
         self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
@@ -1792,23 +1802,21 @@ class CodeOwnerReview(unittest.TestCase):
                 result = fixture.tool(*second, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn("the branch has 2 new fragments beside", result.stderr)
+                self.assertNotIn("merge", result.stderr)
                 self.assertIn(made.name, result.stderr)
                 self.assertIn(other.name, result.stderr)
                 self.assertEqual(self.snapshot(fixture), before)
 
-    def test_notes_plan_only_checks_the_slug_and_the_base(self) -> None:
+    def test_plan_only_checks_the_slug_and_the_base(self) -> None:
         fixture = Fixture(self)
         result = fixture.tool(*NEST, "--plan-only", "--slug", "Not_A_Slug")
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-        fixture.git("rm", "-q", "scripts/card-moves.jsonl")
-        fixture.git("commit", "-q", "-m", "no frozen ledger")
-        bad = fixture.git("rev-parse", "HEAD")
-        fixture.git("checkout", "-q", "--detach", fixture.base)
-        result = fixture.tool(*NEST, "--plan-only", "--base", bad)
+        fixture = bad_base_fixture(self)
+        result = fixture.tool(*NEST, "--plan-only", "--base", fixture.bad)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("new-moves would refuse", result.stderr)
 
-    def test_notes_an_unreadable_page_is_never_called_clean(self) -> None:
+    def test_an_unreadable_page_is_never_called_clean(self) -> None:
         regroup._SCAN = ({}, [])
         self.addCleanup(setattr, regroup, "_SCAN", ())
         self.assertTrue(regroup._scan_page("/no/such/page.md").startswith(regroup.UNREADABLE))
@@ -1827,7 +1835,7 @@ class CodeOwnerReview(unittest.TestCase):
                               "roadmap/Algebra/gone.md", result.stderr)
                 self.assertEqual(self.snapshot(fixture), before)
 
-    def test_notes_the_title_is_one_line_not_empty(self) -> None:
+    def test_the_title_is_one_line_not_empty(self) -> None:
         fixture = Fixture(self)
         for title in ("", "  ", "Two\nlines"):
             with self.subTest(title=title):
@@ -1835,7 +1843,140 @@ class CodeOwnerReview(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn("--title: the new folder's title, on one line, not empty", result.stderr)
 
-    def test_notes_a_folder_still_above_24_entries_is_warned_about(self) -> None:
+    def test_a_base_the_branch_has_not_merged_is_refused_in_every_mode(self) -> None:
+        # main moves on with a fragment of its own; the branch, back at the old base, has not merged it.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.write("scripts/card-moves.d/20261201T000000Z-elsewhere.jsonl",
+                      '{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                      '"article_id": "af_000000000000000000000fff"}\n')
+        newer = fixture.commit("main merges another change")
+        fixture.git("checkout", "-q", "--detach", old)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"--base origin/main ({newer[:12]}) is not in this branch's history: merge origin/main "
+                              "into the branch first, or pass a --base the branch contains (nothing written)",
+                              result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+        # A base the branch contains is taken; and once the branch has merged main, main is.
+        result = fixture.tool(*NEST, "--plan-only", "--base", old)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        fixture.git("merge", "-q", "--ff-only", "origin/main")
+        result = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger: the rows go to a new fragment (new beside origin/main)", result.stdout)
+
+    def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
+        fixture = Fixture(self)
+        names = FIRST + [f"first_{number}" for number in range(13, 31)]
+        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        body = fixture.read(readme)
+        for name in names[len(FIRST):]:
+            slug = name.replace("_", "-")
+            fixture.add_page(f"Algebra/groups/big-topic/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
+            body += f"- [{title(name)}]({slug}.md)\n"
+        fixture.write(readme, body)
+        fixture.base = fixture.commit("a module of 30 pages")
+        result = fixture.tool("by-module", "Algebra/groups/big-topic", "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("'Results of the first module'  navigation: module  (30 entries)", result.stdout)
+        self.assertNotIn("warning:", result.stdout)
+        # A nest of 25 pages into a folder: with navigation module no warning, without one the warning.
+        entries = [f"{name.replace('_', '-')}.md" for name in names[:25]]
+        for navigation, warned in ((("--navigation", "module"), False), ((), True)):
+            with self.subTest(navigation=navigation):
+                result = fixture.tool("nest", "Algebra/groups/big-topic", *entries, "--title", "Nested", *navigation,
+                                      "--plan-only")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual("Algebra/groups/big-topic/nested holds 25 entries once regrouped, more than 24"
+                                 in result.stdout, warned)
+
+    def test_a_links_or_taxonomy_file_that_is_a_symbolic_link_is_refused(self) -> None:
+        for shared in ("blueprint/links/Algebra.jsonl", "scripts/taxonomy.json"):
+            with self.subTest(shared=shared):
+                fixture = Fixture(self)
+                path = fixture.root / shared
+                target = fixture.root / "elsewhere" / path.name
+                target.parent.mkdir()
+                target.write_bytes(path.read_bytes())
+                path.unlink()
+                path.symlink_to(os.path.relpath(target, path.parent))
+                fixture.base = fixture.commit(f"{shared} a symbolic link")
+                before = self.snapshot(fixture)
+                for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                    result = fixture.tool(*NEST, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(f"{shared}: not a regular file (a symbolic link, say)", result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertTrue(path.is_symlink())
+                    self.assertEqual(fixture.status(), "")
+
+    def test_a_signal_ignored_when_the_run_starts_stays_ignored(self) -> None:
+        # As under nohup: SIGHUP ignored before the run. A hangup during the apply does not stop it.
+        setup = ("import os, signal\nsignal.signal(signal.SIGHUP, signal.SIG_IGN)\nreal = r.insert_new_rows\n"
+                 "def insert_then_hangup(*args, **kwargs):\n"
+                 "    rows = real(*args, **kwargs)\n"
+                 "    os.kill(os.getpid(), signal.SIGHUP)\n"
+                 "    return rows\n"
+                 "r.insert_new_rows = insert_then_hangup\n"
+                 "real_main = r.main\n"
+                 "def main(argv):\n"
+                 "    code = real_main(argv)\n"
+                 "    print('SIGHUP still ignored:', signal.getsignal(signal.SIGHUP) is signal.SIG_IGN)\n"
+                 "    return code\n"
+                 "r.main = main")
+        fixture = Fixture(self)
+        result = fixture.hooked(setup, *NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("SIGHUP still ignored: True", result.stdout)
+        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
+        # And while a rollback runs (here after a SIGTERM), it stays ignored.
+        setup = ("import os, signal\nsignal.signal(signal.SIGHUP, signal.SIG_IGN)\nreal = r.insert_new_rows\n"
+                 "def insert_then_term(*args, **kwargs):\n"
+                 "    rows = real(*args, **kwargs)\n"
+                 "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                 "    return rows\n"
+                 "r.insert_new_rows = insert_then_term\n"
+                 "real_undo = r.Journal.undo\n"
+                 "def undo(self):\n"
+                 "    print('SIGHUP ignored during the rollback:', signal.getsignal(signal.SIGHUP) is signal.SIG_IGN)\n"
+                 "    os.kill(os.getpid(), signal.SIGHUP)\n"
+                 "    return real_undo(self)\n"
+                 "r.Journal.undo = undo")
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        result = fixture.hooked(setup, *NEST)
+        self.assertIn("SIGHUP ignored during the rollback: True", result.stdout)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+
+    def test_a_section_the_nest_empties_loses_its_heading(self) -> None:
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                items = fixture.read(readme).split("Many results.\n\n", 1)[1].splitlines()
+                early = [item for item in items if "(first-1.md)" in item or "(first-3.md)" in item]
+                late = [item for item in items if "(first-2.md)" in item]
+                rest = [item for item in items if item not in early + late]
+                fixture.write(readme, "# Big topic\n\nMany results.\n\n## Early\n\n" + "\n".join(early)
+                              + "\n\n## Late\n\n" + "\n".join(late) + "\n\n## Rest\n\n" + "\n".join(rest) + "\n")
+                fixture.base = fixture.commit("a folder page in sections")
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "--title",
+                                      "Nested", *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                page = fixture.read(readme)
+                self.assertTrue(page.startswith("# Big topic\n\nMany results.\n\n## Early\n\n- [Nested](nested/README.md)\n"
+                                                "- [First 3](first-3.md)\n\n## Rest\n\n"), page)
+                self.assertNotIn("## Late", page)
+                self.assertEqual(sync.without_empty_headings(page), page)
+
+    def test_a_folder_still_above_24_entries_is_warned_about(self) -> None:
         fixture = Fixture(self)
         for number in (13, 14):
             fixture.add_page(f"Algebra/groups/big-topic/first-{number}.md", f"# First {number}\n\nPlanned.\n")

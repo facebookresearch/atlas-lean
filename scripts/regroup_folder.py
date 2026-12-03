@@ -27,7 +27,8 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   branch with several new fragments is refused;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
-  list comes after them, by name, titled by its page's heading;
+  list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
+  loses its heading, as the sync drops an empty section (sync_wiki.without_empty_headings);
 - when FOLDER is a field of scripts/taxonomy.json, G is a new subfield: nest adds it to the field's subfields, with
   --description as its description, and gives the subfield as their place to the placements of the field that place
   a page it moves (found from the module of the declaration the page's row credits) or name a topic folder it moves,
@@ -82,7 +83,8 @@ writes in the checkout is written whole or not at all (a temporary file on its f
 os.replace; for scripts/card-moves.d, staged in scripts/, so that no partial file ever sits among the fragments), and
 before each write the journal keeps the bytes the file had and records what the write may leave in it (for a move,
 the plan's bytes, recorded before apply_move runs). An apply that stops part way, by an error, a short write, a
-refusal or an interrupt at any point (Ctrl-C, SIGTERM or SIGHUP; not kill -9 or a crash, which nothing catches),
+refusal or an interrupt at any point (Ctrl-C, SIGTERM or SIGHUP, unless the signal is ignored when the run starts, as
+SIGHUP is under nohup; not kill -9 or a crash, which nothing catches),
 puts back each of those files that holds what this run may have left in it,
 and nothing else: a file someone else changed during the run is left as it is and named, and a file this run never
 wrote is never touched; it says every file is back only once it has checked each one has its bytes from before.
@@ -103,8 +105,11 @@ field, an entry that is a subfield, a G named as a topic the taxonomy places the
 placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
 whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
 by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
---title; and a BASE against which card_moves.py new-moves would refuse to start the fragment, or a branch with
-several new fragments beside it. A folder that still holds more than 24 entries once regrouped is warned about.
+--title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a regular file (a symbolic link, say), which a
+regroup would read through and rewrite whole; a BASE the branch does not contain (merge it first, or pass a --base the
+branch contains), one against which card_moves.py new-moves would refuse to start the fragment, or a branch with
+several new fragments beside it. A folder that still holds more than 24 entries once regrouped, or more than 120 for a
+folder whose navigation is `module`, is warned about.
 """
 
 from __future__ import annotations
@@ -355,6 +360,27 @@ def read_folder(folder: str, taxonomy: dict) -> Folder:
     return Folder(folder, head, body, entries, items, rows, page)
 
 
+def shared_files_problem() -> str | None:
+    """Why the files every regroup may read and rewrite whole cannot be: scripts/taxonomy.json and the subjects' links
+    files (blueprint/links/*.jsonl), each judged on the entry itself (os.lstat), must be regular files. One that is a
+    symbolic link would be read through and replaced by a regular file holding its target's bytes."""
+    found = [wiki.ROOT / "scripts" / "taxonomy.json"]
+    if sync.LINKS.is_dir() and not sync.LINKS.is_symlink():
+        found += sorted(path for path in sync.LINKS.iterdir() if path.name.endswith(".jsonl"))
+    elif os.path.lexists(sync.LINKS):
+        found.append(sync.LINKS)
+    for path in found:
+        try:
+            mode = os.lstat(path).st_mode
+        except FileNotFoundError:
+            continue
+        expected = stat.S_ISDIR if path == sync.LINKS else stat.S_ISREG
+        if not expected(mode):
+            return (f"{path.relative_to(wiki.ROOT)}: not a regular {'folder' if path == sync.LINKS else 'file'} (a "
+                    "symbolic link, say), which this would read through and rewrite whole; make it one first")
+    return None
+
+
 def navigation_of(folder: Folder) -> str | None:
     own = folder.rows.get(f"{folder.path}/README.md")
     extensions = own[1].get("extensions") if own else None
@@ -451,9 +477,48 @@ def edited_body(folder: Folder, body: str, groups: list[Group], parts: bool) -> 
         own = [number for number, row in enumerate(kept) if sync.own_page(row)]
         at = own[-1] + 1 if own else len(kept)
         kept[at:at] = appended if own else ([""] if kept and kept[-1].strip() else []) + appended
+    kept = without_emptied_headings(lines, kept)
     while kept and not kept[-1].strip():
         kept.pop()
     return "\n".join(kept) + (tail or "\n")
+
+
+SECTION = re.compile(r" {0,3}(#{2,6})(?:[ \t]|$)")
+
+
+def section_text(rows: list[str], at: int) -> bool:
+    """Whether the section the heading at *at* opens holds a line that is not blank, up to the next heading of its level
+    or above."""
+    level = len(SECTION.match(rows[at]).group(1))
+    for row in rows[at + 1:]:
+        found = re.match(r" {0,3}(#{1,6})(?:[ \t]|$)", row)
+        if found and len(found.group(1)) <= level:
+            return False
+        if row.strip():
+            return True
+    return False
+
+
+def without_emptied_headings(before: list[str], after: list[str]) -> list[str]:
+    """*after*, the folder page's lines once edited, without each heading whose section the edit emptied (one that held
+    a line in *before* and holds none now) and its blank lines, as the sync's folder_page drops an empty section
+    (sync_wiki.without_empty_headings). The edit changes list items alone, so the headings are the same, in order."""
+    headings = [number for number, row in enumerate(before) if SECTION.match(row)]
+    now = [number for number, row in enumerate(after) if SECTION.match(row)]
+    if len(headings) != len(now):
+        return after
+    emptied = {at for was, at in zip(headings, now) if section_text(before, was) and not section_text(after, at)}
+    kept: list[str] = []
+    dropping = False
+    for number, row in enumerate(after):
+        if number in emptied:
+            dropping = True
+            continue
+        if dropping and not row.strip():
+            continue
+        dropping = False
+        kept.append(row)
+    return kept
 
 
 # Planning ------------------------------------------------------------------------------------------------------------
@@ -526,6 +591,8 @@ def groups_from_chunk(container, at: str) -> list[Group]:
 
 
 def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
+    if problem := shared_files_problem():
+        raise Refused(problem)
     taxonomy = wiki.load_taxonomy()
     folder = read_folder(folder_path, taxonomy)
     kind = level(folder_path, taxonomy)
@@ -625,15 +692,18 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
         if group.navigation:
             row["extensions"] = {sync.NAMESPACE: {"navigation": group.navigation}}
         new_rows.append(row)
-    # A folder still above what `autoform audit` reports (24 entries) once regrouped is warned about.
+    # A folder still above what `autoform audit` reports once regrouped is warned about: more than 24 entries, or more
+    # than 120 for a folder whose navigation is `module` (generate_wiki.MAX_MODULE_CHILDREN), which audit lets hold that
+    # many.
     top = {old.removesuffix("/README.md").split("/")[folder_path.count("/") + 1] for old, _ in moves
            if old.startswith(f"{folder_path}/")}
-    sizes = {folder_path: len(folder.entries) - len(top) + sum(1 for group in groups
-                                                               if PurePosixPath(group.path).parent.as_posix() == folder_path)}
-    sizes.update({group.path: len(group.children) for group in groups})
-    for path, size in sizes.items():
-        if size > LARGE:
-            notes.append(f"warning: {path} holds {size} entries once regrouped, more than {LARGE} (autoform audit "
+    sizes = {folder_path: (len(folder.entries) - len(top) + sum(
+        1 for group in groups if PurePosixPath(group.path).parent.as_posix() == folder_path), navigation_of(folder))}
+    sizes.update({group.path: (len(group.children), group.navigation) for group in groups})
+    for path, (size, navigation) in sizes.items():
+        limit = wiki.MAX_MODULE_CHILDREN if navigation == "module" else LARGE
+        if size > limit:
+            notes.append(f"warning: {path} holds {size} entries once regrouped, more than {limit} (autoform audit "
                          "reports such a folder); regroup it further")
     unlisted = [child.name for child, _ in moved_entries if child.item is None]
     if unlisted:
@@ -1103,7 +1173,9 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     chosen: dict[str, list[str]] = {}
     for path in sorted(links.rglob("*")) if links.is_dir() else []:
         relative = path.relative_to(real).as_posix()
-        if not path.is_file() or relative in pages:
+        # A symbolic link among the annotation files is skipped, as Autoform's loader and move._annotation_files skip
+        # one: never read through.
+        if path.is_symlink() or not path.is_file() or relative in pages:
             continue
         if not path.name.endswith(".jsonl"):
             take(relative)
@@ -1692,6 +1764,15 @@ def git(*arguments: str) -> str:
     return subprocess.run(["git", *arguments], cwd=wiki.ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def stale_base(name: str, sha: str) -> str | None:
+    """Why the commit *sha* (given as *name*) is no base for this branch: it is not in HEAD's history."""
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=wiki.ROOT,
+                      capture_output=True).returncode == 0:
+        return None
+    return (f"--base {name} ({sha[:12]}) is not in this branch's history: merge {name} into the branch first, or pass "
+            "a --base the branch contains")
+
+
 def new_fragments(base: str, fragments: int | None) -> list[str]:
     """The fragments of the checkout's scripts/card-moves.d (``fragments``, a descriptor; None for a missing folder)
     that the commit *base* does not have: those of this branch, as card_moves.py check --base BASE counts them."""
@@ -1720,7 +1801,7 @@ def ledger_target(base: str) -> tuple[str | None, str | None]:
         if len(found) > 1:
             return None, (f"the branch has {len(found)} new fragments beside {base}: "
                           f"{', '.join(f'{card_moves.FRAGMENTS}/{name}' for name in found)}; this run appends its rows "
-                          "to a branch's one new fragment, so merge them into one first")
+                          "to a branch's one new fragment and does not choose among several")
         if found:
             name = found[0]
             if problem := card_moves.name_problem(name):
@@ -1889,7 +1970,9 @@ def _held():
     """While the rollback runs, SIGINT, SIGTERM and SIGHUP are held off (noted, not acted on), so that a second stop
     never cuts it short; the handlers are put back after."""
     held: list[int] = []
-    signums = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+    # A signal ignored when the run started (SIGHUP under nohup, say) stays ignored.
+    signums = [signum for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+               if signal.getsignal(signum) is not signal.SIG_IGN]
     before = {signum: signal.signal(signum, lambda number, frame: held.append(number)) for signum in signums}
     try:
         yield held
@@ -1933,6 +2016,11 @@ def main(argv: list[str]) -> int:
     except subprocess.CalledProcessError:
         print(f"error: --base {options.base}: no commit", file=sys.stderr)
         return 2
+    # The ledger check compares with BASE, which must be in the branch: one the branch has not merged makes the check
+    # fail on fragments the branch never had, and the fragments the branch lacks are the base's, not the branch's own.
+    if problem := stale_base(options.base, options.base_sha):
+        print(f"error: {problem} (nothing written)", file=sys.stderr)
+        return 1
     folder = roadmap_id(options.folder)
     try:
         plan_ = plan(options.mode, folder, options)
@@ -1964,8 +2052,10 @@ def main(argv: list[str]) -> int:
     journal.copies = {Path(new).resolve(): Path(old).resolve() for old, new in planned_map[0].items()}
     writing = False
     # SIGTERM and SIGHUP (a closed terminal, `timeout`) stop the run as Ctrl-C does, so that an apply stopped part way
-    # is rolled back; the handlers there before are put back when the run ends. kill -9 and a crash are not caught.
-    handlers = {signum: signal.signal(signum, _stop) for signum in (signal.SIGTERM, signal.SIGHUP)}
+    # is rolled back; the handlers there before are put back when the run ends. One ignored when the run starts (SIGHUP
+    # under nohup, say) stays ignored. kill -9 and a crash are not caught.
+    handlers = {signum: signal.signal(signum, _stop) for signum in (signal.SIGTERM, signal.SIGHUP)
+                if signal.getsignal(signum) is not signal.SIG_IGN}
     try:
         if options.whole_vault and options.dry_run:
             log("dry run with --whole-vault: the moves are simulated in the narrowed copy, as without it, after the "
