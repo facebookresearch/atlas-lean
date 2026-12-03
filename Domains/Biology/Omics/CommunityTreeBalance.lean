@@ -18,15 +18,21 @@ At an internal node of a binary tree, only the leaf sets of its two children ent
 Their union need not be the entire tree. We take the left child as the numerator and use
 strictly positive compositions, without choosing a replacement for zero counts.
 
-Source: J. T. Morton et al., “Balance Trees Reveal Microbial Niche Differentiation”,
-*mSystems* 2 (2017), e00162-16, “Concept”, Eq. (1). https://doi.org/10.1128/mSystems.00162-16
+## References
+
+* J. J. Egozcue and V. Pawlowsky-Glahn, “Groups of Parts and Their Balances in Compositional Data
+  Analysis”, *Mathematical Geology* 37 (2005), 795–828: balances between groups of parts.
+  https://doi.org/10.1007/s11004-005-7381-9
+* J. T. Morton et al., “Balance Trees Reveal Microbial Niche Differentiation”, *mSystems* 2
+  (2017), e00162-16, “Concept”, Eq. (1): the tree application with the left child as numerator.
+  https://doi.org/10.1128/mSystems.00162-16
 -/
 
 @[expose] public section
 
 open Finset MathlibExt.Biology.Omics.Normalization MathlibExt.Biology.Omics.CompositionalCoherence
 
-namespace Domains.Biology.Omics
+namespace Domains.Biology.Omics.CommunityTreeBalance
 
 /-- The two ordered, disjoint, nonempty sets of leaves below the children of a node. -/
 structure OrientedSplit (ι : Type*) where
@@ -73,7 +79,7 @@ theorem balance_eq_mean_log_sub (p : OrientedSplit ι) (x : PosComposition ι) :
   rw [mul_comm (p.right.card : ℝ), add_comm (p.right.card : ℝ)]
 
 /-- Multiplying every part by the same positive scalar leaves the balance unchanged. -/
-@[simp] theorem balance_smul (p : OrientedSplit ι) (x : PosComposition ι) (t : ℝ) (ht : 0 < t) :
+@[simp] theorem balance_smul (p : OrientedSplit ι) (t : ℝ) (ht : 0 < t) (x : PosComposition ι) :
     p.balance (x.smul t ht) = p.balance x := by
   have shift (s : Finset ι) (hs : s.Nonempty) :
       (∑ i ∈ s, Real.log ((x.smul t ht).1 i)) / s.card =
@@ -92,4 +98,4 @@ theorem balance_eq_mean_log_sub (p : OrientedSplit ι) (x : PosComposition ι) :
 
 end OrientedSplit
 
-end Domains.Biology.Omics
+end Domains.Biology.Omics.CommunityTreeBalance
