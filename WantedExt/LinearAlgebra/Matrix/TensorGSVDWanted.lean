@@ -1,0 +1,58 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import MathlibExt.LinearAlgebra.Matrix.TensorGSVD
+
+/-!
+# Existence and basis ambiguity in the tensor GSVD
+
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10 (2015),
+e0121396, Mathematical Method: Tensor GSVD, “Construction” and “Existence, uniqueness and
+special cases”, <https://doi.org/10.1371/journal.pone.0121396>.
+-/
+
+open Matrix
+
+namespace TensorGSVD
+
+/-- Positive normalized matrix GSVD for two full-column-rank real matrices. In a prescribed
+linear order on the column labels one can arrange the generalized ratios in decreasing order. -/
+public theorem_wanted exists_matrixPair {K H J : Type*} [Fintype K] [Fintype H] [Fintype J]
+    [LinearOrder J] (A : Matrix K J ℝ) (B : Matrix H J ℝ)
+    (hA : A.rank = Fintype.card J) (hB : B.rank = Fintype.card J) :
+    ∃ g : MatrixPair A B, Antitone fun a => g.σ₁ a / g.σ₂ a
+
+/-- Existence in any positive finite number of matched modes: the row unfolding and each
+column-preserving unfolding of each array must have independent columns. The factors of the
+result are tied to all of these matricizations; the core is obtained by contraction. -/
+public theorem_wanted exists_multiPair {K H : Type*} [Fintype K] [Fintype H] {n : ℕ}
+    (d : Fin (n + 1) → ℕ) (A : Matrix K ((j : Fin (n + 1)) → Fin (d j)) ℝ)
+    (B : Matrix H ((j : Fin (n + 1)) → Fin (d j)) ℝ)
+    (hA : A.rank = Fintype.card ((j : Fin (n + 1)) → Fin (d j)))
+    (hB : B.rank = Fintype.card ((j : Fin (n + 1)) → Fin (d j)))
+    (hxA : ∀ i, (columnMode A i).rank = d i) (hxB : ∀ i, (columnMode B i).rank = d i) :
+    Nonempty (MultiPair A B)
+
+/-- The freedom in each matricization is simultaneous relabeling and an orthogonal change
+within equal-ratio blocks. The common right columns transform *after weighting*: unweighted
+columns have unit lengths but need not be orthogonal. In a simple block the change is a sign. -/
+public theorem_wanted matrixPair_unique_blocks {K H J : Type*} [Fintype K] [Fintype H]
+    [Fintype J] [DecidableEq J] {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g f : MatrixPair A B) :
+    ∃ (e : Equiv.Perm J) (Q : Matrix J J ℝ),
+      (∀ j, f.σ₁ j / f.σ₂ j = g.σ₁ (e j) / g.σ₂ (e j)) ∧ Qᵀ * Q = 1 ∧
+      (∀ i j, g.σ₁ i / g.σ₂ i ≠ f.σ₁ j / f.σ₂ j → Q i j = 0) ∧
+      f.left₁ = g.left₁ * Q ∧ f.left₂ = g.left₂ * Q ∧
+      f.right.val * diagonal f.σ₂ = g.right.val * diagonal g.σ₂ * Q ∧
+      (∀ j, (∀ i, g.σ₁ i / g.σ₂ i = g.σ₁ (e j) / g.σ₂ (e j) → i = e j) →
+        (Q (e j) j = 1 ∨ Q (e j) j = -1))
+
+end TensorGSVD
