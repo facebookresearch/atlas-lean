@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.MonoidAlgebra.MapDomain
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Matrix.Basis
@@ -114,11 +113,7 @@ public theorem_wanted isLinearlyRecurrentSeq_combination_mod_prime_iff {r p ℓ 
         ({n : ℕ | F (fun i => ((P ^ (n + k i) * Q i).coeff 0 : ZMod p)) = F 0} :
           Set ℕ).HasDensity 1)
 
-/-! ### Section 5: prime powers
-
-`P̃` is any integer Laurent polynomial with `P^{p^{a-1}}(x) ≡ P̃(x^{p^ℓ}) (mod p^a)`
-coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q • ·)`. The paper
-takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
+/-! ### Section 5: prime powers -/
 
 
 /-- **Linear recurrence of constant terms modulo $p^a$.** Let $p$ be a prime, let $a \ge 1$, and

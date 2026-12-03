@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Density-one zeros modulo prime powers and recurrence modulo a prime
+# Density-one zeros modulo primes and prime powers, and recurrence modulo a prime
 
 If a prime divides the constant term of some power of a Laurent polynomial `P` with integer
 coefficients, the zeros of the constant terms of `P ^ n * Q` modulo that prime have density one
@@ -211,8 +211,6 @@ private theorem read_suffix {r p : ℕ} {M : ℤ} (hp : p.Prime)
 -- In base B, one digit forces the residue to vanish for every prefix and suffix.
 private theorem exists_zero_digit {r p : ℕ} {M : ℤ} (hp : p.Prime)
     (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hstep : CartierStep p M P)
-    (hsplit : ∀ (R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (s n : ℕ), laurentDeg R < p ^ s →
-      (P ^ (p ^ s * n) * R).coeff 0 ≡ (P ^ n).coeff 0 * R.coeff 0 [ZMOD M])
     {w : ℕ} (hw : M ∣ (P ^ w).coeff 0) :
     ∃ B d : ℕ, 1 < B ∧ d < B ∧ ∀ k h t : ℕ, t < B ^ k →
       M ∣ (P ^ ((B * h + d) * B ^ k + t) * Q).coeff 0 := by
@@ -233,19 +231,18 @@ private theorem exists_zero_digit {r p : ℕ} {M : ℤ} (hp : p.Prime)
   rw [Nat.mul_comm (a * a * h + a * w)]
   apply (hread _).dvd_iff.mpr
   rw [show a * a * h + a * w = a * (a * h + w) by ring]
-  apply (hsplit R s _ (hR.trans_lt hm)).dvd_iff.mpr
+  apply (split_constantTerm hp P hstep R s _ (hR.trans_lt hm)).dvd_iff.mpr
   apply dvd_mul_of_dvd_left
   rw [pow_add]
-  apply (hsplit (P ^ w) s h hdeg).dvd_iff.mpr
+  apply (split_constantTerm hp P hstep (P ^ w) s h hdeg).dvd_iff.mpr
   exact dvd_mul_of_dvd_right hw _
 
 -- Copies of the witness separated by zeros multiply their constant terms modulo `p ^ a`.
 private theorem exists_dvd_prime_pow {r p a : ℕ} (hp : p.Prime)
     (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hstep : CartierStep p ((p : ℤ) ^ a) P)
     {w : ℕ} (hw : (p : ℤ) ∣ (P ^ w).coeff 0) : ∃ n, (p : ℤ) ^ a ∣ (P ^ n).coeff 0 := by
-  let s := max w (laurentDeg (P ^ w))
-  have hsep : laurentDeg (P ^ w) < p ^ s :=
-    (le_max_right w _).trans_lt (Nat.lt_pow_self hp.one_lt)
+  let s := laurentDeg (P ^ w)
+  have hsep : laurentDeg (P ^ w) < p ^ s := Nat.lt_pow_self hp.one_lt
   let u : ℕ → ℕ := Nat.rec 0 fun _ n => p ^ s * n + w
   have hpow (j : ℕ) : (P ^ u j).coeff 0 ≡ ((P ^ w).coeff 0) ^ j [ZMOD (p : ℤ) ^ a] := by
     induction j with
@@ -378,8 +375,7 @@ public theorem constantTerm_zero_density_mod_prime {r p : ℕ} (hp : p.Prime)
         ¬ IsUniformlyRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p)) := by
   obtain ⟨w, hw⟩ := hP
   obtain ⟨B, d, hB, hd, hz⟩ := exists_zero_digit hp P Q
-    (constantTerm_pow_mul_modEq_laurentCartier hp P)
-    (constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P) hw
+    (constantTerm_pow_mul_modEq_laurentCartier hp P) hw
   have hruns (L : ℕ) : ∃ i, ∀ t < L, (p : ℤ) ∣ (P ^ (i + t) * Q).coeff 0 := by
     refine ⟨d * B ^ L, fun t ht => ?_⟩
     simpa using hz L 0 t (ht.trans (Nat.lt_pow_self hB))
@@ -411,14 +407,11 @@ public theorem constantTerm_tilde_zero_density {r p a : ℕ} (hp : p.Prime)
       (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
     (h : ∃ n₀, (p : ℤ) ∣ (Pt ^ n₀).coeff 0) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
     ({n : ℕ | (p : ℤ) ^ a ∣ (Pt ^ n * Q).coeff 0} : Set ℕ).HasDensity 1 := by
-  by_cases ha : a = 1
-  · simpa [ha] using (constantTerm_zero_density_mod_prime hp Pt h Q).1
   have hstep : CartierStep p ((p : ℤ) ^ a) Pt :=
     constantTerm_tilde_pow_mul_modEq_laurentCartier hp Pt hPt
   obtain ⟨w, hw⟩ := h
   obtain ⟨n, hn⟩ := exists_dvd_prime_pow hp Pt hstep hw
-  obtain ⟨B, d, hB, hd, hz⟩ := exists_zero_digit hp Pt Q hstep
-    (split_constantTerm hp Pt hstep) hn
+  obtain ⟨B, d, hB, hd, hz⟩ := exists_zero_digit hp Pt Q hstep hn
   exact density_of_zero_digit hB hd _ hz
 
 /-- **Recurrence of constant-term sequences modulo a prime.** Let $p$ be a prime and let $P$ and
