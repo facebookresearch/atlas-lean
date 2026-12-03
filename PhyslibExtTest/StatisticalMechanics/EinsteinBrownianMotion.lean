@@ -148,7 +148,7 @@ private lemma physical_heat_equation :
 /-- At D=3/4,t=2,x=-1, the canonical Gaussian equals the heat kernel at time 3/2. -/
 private lemma heat_kernel_scaled_time :
     gauss 1 (3 / 4) (-1) 2 = heatKernel ℝ ((3 / 4 : ℝ) * 2) (-1) :=
-  gauss_eq_heat_kernel (3 / 4) 2 (-1) (by norm_num) (by norm_num)
+  gauss_eq_heatKernel (3 / 4) 2 (-1) (by norm_num) (by norm_num)
 
 /-- At D=3/4,t=1/4,x=1, the actual time derivative is (10/3)*gauss ≠ 0. -/
 private lemma heat_equation_near_zero_time :
