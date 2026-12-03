@@ -5,8 +5,8 @@ A unit vector specifies a **directed** normal, not just a tangent plane. Let $M$
 ## Expansion
 
 - With the shape operator written $S_p=-dN_p$ under the plane identification, the oriented determinant of $dN_p$ is $K(p)=\det S_p$: both tangent directions change sign when passing from $dN$ to $-dN$. A sheet over a regular direction preserves orientation at an elliptic preimage and reverses it at a hyperbolic one.
-- If $a$ is a regular value, its fibre is finite. One can shrink a disc about $a$ so that its preimage consists of disjoint sheets, one mapped diffeomorphically onto the disc for each point of the fibre: compactness excludes additional sheets entering from outside the chosen inverse charts.
-- Let $n_+(a)$ and $n_-(a)$ count those preimages with $K>0$ and $K<0$. Then $n_+(a)-n_-(a)=\deg N$, independent of the regular value. Indeed a smooth two-form supported on the little disc and normalised to have integral one pulls back with integral $+1$ or $-1$ on each sheet. The ordinary fibre size is instead $n_+(a)+n_-(a)$.
+- Over a regular direction $a$ the fibre is finite. The inverse sheets above a sufficiently small disc about $a$ are indexed by the points of that fibre, with the sign of $K$ constant on each sheet.
+- Let $n_+(a)$ and $n_-(a)$ count the preimages with $K>0$ and $K<0$. Applying the regular-fibre formula to $N$ gives $n_+(a)-n_-(a)=\deg N$, independent of $a$: precisely the negative-curvature sheets enter with a minus sign. The ordinary fibre size is instead $n_+(a)+n_-(a)$.
 - Directions $a$ for which **both** $a$ and $-a$ are regular form an open set of full spherical area. Discard the image of $\{K=0\}$ and its antipodal image: each is compact and has area zero by Sard's theorem in sphere charts. Each fibre separately has signed count $\deg N$; their ordinary sizes need not enter this equality.
 - Replacing $N$ by $-N$ with the source orientation fixed composes the map with the orientation-reversing antipode of $S^2$ and negates its degree. Orienting the source by the **new** normal reverses it too, so the compatible degree is unchanged. This is why an inward normal is not, by itself, a counterexample to the signed count.
 
@@ -14,6 +14,11 @@ A unit vector specifies a **directed** normal, not just a tangent plane. Let $M$
 
 - [The normal derivative on tangent vectors to a regular level](level-set-second-fundamental-form.md)
 - [Critical values have measure zero in Euclidean target charts](../../differential-topology/sard-s-theorem/sard-theorem.md)
+- [Degree as the multiplier of integration on top forms](../../differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
+
+## Proof depends on
+
+- [Computing that degree by signs on one regular fibre](../../differential-topology/mapping-degree-by-integration/signed-fibres-over-regular-values.md)
 
 ## Sources
 

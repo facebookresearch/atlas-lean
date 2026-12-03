@@ -15,6 +15,11 @@ There are three measurements one can make from the Gauss map $N$ of a smooth clo
 - [The two index sums of a projected vector](projected-vector-indices.md)
 - [Riemannian volume in the surface metric](../../riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
+## Proof depends on
+
+- [The integral of a pulled-back top form is scaled by the degree](../../differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
+- [Unsigned change of variables on each diffeomorphic surface sheet](../smooth-embedded-surface-patches/unsigned-area.md)
+
 ## Sources
 
 - Lorenzo Sadun, [*Notes on Differential Forms*](https://arxiv.org/pdf/1604.07862v1#page=56), ch. 6 §4, Thms. 4.1–4.3, pp. 56–58: integrating a pullback by degree, applying it to the normal map, and the genus count $1-g$. The negative-sheet bound above also uses a supporting maximum; it does not assume a standard position for the embedding.
