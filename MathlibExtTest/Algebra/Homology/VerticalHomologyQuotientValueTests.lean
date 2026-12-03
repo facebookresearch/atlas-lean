@@ -153,8 +153,8 @@ private lemma vertical_one : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c
       L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := by
     let eval : (L.homology 0 →ₗ[ℤ] L.homology 0) →+ L.homology 0 :=
       LinearMap.evalAddMonoidHom c₁
-    have he := _root_.map_zsmul eval
-      (LinearMap.id : L.homology 0 →ₗ[ℤ] L.homology 0) (3 : ℤ)
+    have he := _root_.map_zsmul eval (3 : ℤ)
+      (LinearMap.id : L.homology 0 →ₗ[ℤ] L.homology 0)
     simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id, eval,
       LinearMap.evalAddMonoidHom, LinearMap.id_apply] using he.trans class_three
   exact hv.trans h3
