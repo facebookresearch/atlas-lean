@@ -56,9 +56,12 @@ private def mapRelation {C D : Type*} [Category C] [Category D] [HasBinaryProduc
 
 private theorem mappedJointlyMono {C D : Type*} [Category C] [Category D]
     [HasBinaryProducts C] [HasBinaryProducts D] {R X : C} {f g : R ⟶ X}
-    [Mono (prod.lift f g)] (F : C ⥤ D) [PreservesFiniteLimits F] :
+    (h : JointlyMono₂ f g) (F : C ⥤ D) [PreservesFiniteLimits F] :
     JointlyMono₂ (F.map f) (F.map g) where
   right_cancellation {Z} a b h₁ h₂ := by
+    let : Mono (prod.lift f g) := ⟨fun u v huv ↦ h.right_cancellation u v
+      (by simpa using congrArg (· ≫ prod.fst) huv)
+      (by simpa using congrArg (· ≫ prod.snd) huv)⟩
     apply (cancel_mono (F.map (prod.lift f g))).1
     apply (cancel_mono (prodComparison F X X)).1
     apply prod.hom_ext
@@ -66,12 +69,12 @@ private theorem mappedJointlyMono {C D : Type*} [Category C] [Category D]
     · simpa only [Category.assoc, prodComparison_snd, ← F.map_comp, prod.lift_snd] using h₂
 
 private theorem presheafKernel {C : Type*} [Category* C] {R X : C ⥤ Type w}
-    (f g : R ⟶ X) [Mono (prod.lift f g)] (e : EquivalenceRelation f g) :
+    (f g : R ⟶ X) (e : EquivalenceRelation f g) :
     IsPullback f g (coequalizer.π f g) (coequalizer.π f g) := by
   apply IsPullback.of_forall_isPullback_app
   intro U
   let F := (evaluation C (Type w)).obj U
-  let := mappedJointlyMono (f := f) (g := g) F
+  let := mappedJointlyMono e.toJointlyMono₂ F
   let E := mapRelation e F
   have h := typeKernel (F.map f) (F.map g) E
   let z := PreservesCoequalizer.iso F f g
@@ -84,18 +87,11 @@ private theorem presheafKernel {C : Type*} [Category* C] {R X : C ⥤ Type w}
 /-- An internal equivalence relation in sheaves of sets is the kernel pair of its coequalizer. -/
 theorem sheafKernel {C : Type*} [Category* C] (J : GrothendieckTopology C)
     [HasSheafify J (Type w)] {R X : Sheaf J (Type w)} (f g : R ⟶ X)
-    [Mono (prod.lift f g)] (e : EquivalenceRelation f g) :
+    (e : EquivalenceRelation f g) :
     IsPullback f g (coequalizer.π f g) (coequalizer.π f g) := by
   let U := sheafToPresheaf J (Type w)
   let F := presheafToSheaf J (Type w)
-  let := mappedJointlyMono (f := f) (g := g) U
-  have hmono : Mono (prod.lift (U.map f) (U.map g)) := by
-    constructor
-    intro Z a b h
-    apply JointlyMono₂.right_cancellation (p₁ := U.map f) (p₂ := U.map g)
-    · simpa using congrArg (· ≫ prod.fst) h
-    · simpa using congrArg (· ≫ prod.snd) h
-  let := hmono
+  let := mappedJointlyMono e.toJointlyMono₂ U
   let q := coequalizer.π (U.map f) (U.map g)
   have h := F.map_isPullback (presheafKernel (U.map f) (U.map g) (mapRelation e U))
   let η := sheafificationNatIso J (Type w)

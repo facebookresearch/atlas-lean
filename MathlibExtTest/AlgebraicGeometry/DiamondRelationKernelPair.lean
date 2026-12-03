@@ -12,6 +12,14 @@ import MathlibExt.AlgebraicGeometry.DiamondRelationKernelPair
 open CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry PerfectoidSliceSites PerfectoidDiamondModels AffinePerfectoidVSite
 
+universe w
+
+-- The relation supplies joint monicity; callers need no separate instance on the product map.
+example {C : Type*} [Category* C] (J : GrothendieckTopology C) [HasSheafify J (Type w)]
+    {R X : Sheaf J (Type w)} (f g : R ⟶ X) (e : EquivalenceRelation f g) :
+    IsPullback f g (coequalizer.π f g) (coequalizer.π f g) :=
+  DiamondRelationKernelPair.sheafKernel J f g e
+
 -- Two quotient-equal maps admit a unique lifting to the original relation, not just some sheaf.
 example (p : ℕ) [Fact p.Prime] (R : Relation p) (T : VSheaf p) (a b : T ⟶ R.X.sheaf)
     (h : a ≫ quotientAtlas p R = b ≫ quotientAtlas p R) :
