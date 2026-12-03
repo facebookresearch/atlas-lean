@@ -7,8 +7,9 @@ and finite-grid reduction preserving a nonzero matrix minor.
 The exact eight original UTF-8 source records occur once in
 `source/source-snapshot/part-0001.txt`. The adjacent `manifest.txt` records each
 original hash and local row selector. Every `files-01.jsonl` source-snapshot
-reference resolves within this contribution; historical source commits and
-export records remain references to published history.
+reference resolves within this contribution. Each historical exported hash
+is located by its public `historical_ledger` URL and numbered row in the
+recorded f6e1829 source revision.
 
 The current modules preserve the selected author notices and the original
 commutative-semiring, commutative-ring and arbitrary-field scopes, including
