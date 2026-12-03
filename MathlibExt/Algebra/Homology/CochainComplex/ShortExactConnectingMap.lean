@@ -256,7 +256,6 @@ theorem mappingCone.middleIsoCone_triangle
     (CategoryTheory.ComposableArrows.naturality' u.hom 0 1)
   exact φ.comm₃.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The cone-composition boundary is the connecting cochain followed by
 the middle-stage isomorphism and cone inclusion. -/
 theorem mappingCone.middleIsoCone_compTriangle
@@ -264,6 +263,7 @@ theorem mappingCone.middleIsoCone_compTriangle
     (mappingCone.middleIsoCone S T a).inv ≫
         (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)).mor₃ =
       (mappingCone.triangle S.f).mor₃ ≫ (a.hom ≫ mappingCone.inr T.f)⟦(1 : ℤ)⟧' := by
+  dsimp only [CochainComplex.mappingConeCompTriangle]
   change (mappingCone.middleIsoCone S T a).inv ≫
       ((mappingCone.triangle (a.inv ≫ S.f)).mor₃ ≫
         (mappingCone.inr T.f)⟦(1 : ℤ)⟧') = _
