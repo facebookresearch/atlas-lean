@@ -22,7 +22,6 @@ namespace MetaMathlibExt
 namespace maxRookPartitionCount_four_mod_two
 
 open Finset YoungDiagram
-open maxRookPartitionCount_three_genFun (hasStaircase le_rook_iff_staircase)
 open RookParity (shape shape_injective exists_shape shape_transpose
   rowLen_shape card_shape shape_congr)
 
@@ -36,7 +35,7 @@ private theorem rook_four (μ : YoungDiagram) (hm : μ.transpose = μ) :
     intro h
     rw [← hm, mem_transpose]
     exact h
-  have h4 : hasStaircase 4 μ ↔ 4 ≤ μ.rowLen 0 ∧ 3 ≤ μ.rowLen 1 := by
+  have h4 : HasStaircase 4 μ ↔ 4 ≤ μ.rowLen 0 ∧ 3 ≤ μ.rowLen 1 := by
     constructor
     · intro h
       exact ⟨mem_iff_lt_rowLen.mp (h 0 3 rfl), mem_iff_lt_rowLen.mp (h 1 2 rfl)⟩
@@ -46,7 +45,7 @@ private theorem rook_four (μ : YoungDiagram) (hm : μ.transpose = μ) :
         have ha : a = 0 ∨ a = 1 := by omega
         rcases ha with rfl | rfl <;> omega
       exact if h : i ≤ j then small i j h hij else swap i j (small j i (by omega) (by omega))
-  have h5 : hasStaircase 5 μ ↔ 5 ≤ μ.rowLen 0 ∧ 4 ≤ μ.rowLen 1 ∧ 3 ≤ μ.rowLen 2 := by
+  have h5 : HasStaircase 5 μ ↔ 5 ≤ μ.rowLen 0 ∧ 4 ≤ μ.rowLen 1 ∧ 3 ≤ μ.rowLen 2 := by
     constructor
     · intro h
       exact ⟨mem_iff_lt_rowLen.mp (h 0 4 rfl), mem_iff_lt_rowLen.mp (h 1 3 rfl),
@@ -58,7 +57,8 @@ private theorem rook_four (μ : YoungDiagram) (hm : μ.transpose = μ) :
         rcases ha with rfl | rfl | rfl <;> omega
       exact if h : i ≤ j then small i j h hij else swap i j (small j i (by omega) (by omega))
   rw [show boardMaxRookNumber μ.cells = 4 ↔ 4 ≤ boardMaxRookNumber μ.cells ∧
-    ¬5 ≤ boardMaxRookNumber μ.cells by omega, le_rook_iff_staircase, le_rook_iff_staircase, h4, h5]
+    ¬5 ≤ boardMaxRookNumber μ.cells by omega, le_boardMaxRookNumber_iff_hasStaircase,
+    le_boardMaxRookNumber_iff_hasStaircase, h4, h5]
 
 private theorem rook_shape_two (a b : ℕ) (hl : [a, b].SortedGE) :
     boardMaxRookNumber (shape [a, b] hl).cells = 4 ↔ 2 ≤ a ∧ 1 ≤ b := by
@@ -114,7 +114,7 @@ private def mkFixed (l : List ℕ) (hl : l.SortedGE) {n : ℕ}
     (hsize : l.length * l.length + 2 * l.sum = n)
     (hrook : boardMaxRookNumber (shape l hl).cells = 4) : FixedDiagram n :=
   ⟨⟨shape l hl, (card_shape l hl).trans hsize, hrook⟩,
-    (RookParity.fixed_iff _).mpr (shape_transpose _ _)⟩
+    (RookParity.mem_fixedDiagram_iff _).mpr (shape_transpose _ _)⟩
 
 private def evenDiagram (s : ℕ) (hs : 6 < s) (j : Fin (s / 2)) : FixedDiagram (4 + 2 * s) :=
   let a := s - (j.val + 1)
@@ -136,8 +136,9 @@ private theorem card_even (s : ℕ) (hs : 6 < s) : Nat.card (FixedDiagram (4 + 2
       apply Fin.ext
       simpa using congrArg (fun z : List ℕ => z.getD 1 0) hp
     · intro z
-      obtain ⟨l, hl, hlen, he⟩ := exists_rankFour_shape ((RookParity.fixed_iff _).mp z.2) z.1.2.2
-        (by rw [z.1.2.1]; omega)
+      obtain ⟨l, hl, hlen, he⟩ :=
+        exists_rankFour_shape ((RookParity.mem_fixedDiagram_iff _).mp z.2) z.1.2.2
+          (by rw [z.1.2.1]; omega)
       have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card he |>.trans z.1.2.1)
       obtain ⟨a, b, rfl⟩ := List.length_eq_two.mp (show l.length = 2 by
         rcases hlen with h | h
@@ -163,8 +164,9 @@ private theorem card_odd (s : ℕ) (hs : 3 < s) : Nat.card (FixedDiagram (9 + 2 
   let _ : Subsingleton (FixedDiagram (9 + 2 * s)) := by
     apply subsingleton_of_forall_eq z₀
     intro z
-    obtain ⟨l, hl, hlen, he⟩ := exists_rankFour_shape ((RookParity.fixed_iff _).mp z.2) z.1.2.2
-      (by rw [z.1.2.1]; omega)
+    obtain ⟨l, hl, hlen, he⟩ :=
+      exists_rankFour_shape ((RookParity.mem_fixedDiagram_iff _).mp z.2) z.1.2.2
+        (by rw [z.1.2.1]; omega)
     have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card he |>.trans z.1.2.1)
     obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp (show l.length = 3 by
       rcases hlen with h | h
@@ -190,7 +192,7 @@ Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 11
 (`jis-2026-26.2.6-thm-11`). -/
 public theorem maxRookPartitionCount_four_mod_two (n : ℕ) (hn : 16 < n) :
     maxRookPartitionCount 4 n % 2 = if n % 8 = 4 ∨ n % 8 = 6 then 0 else 1 := by
-  have h := RookParity.count_modEq_fixed 4 n
+  have h := RookParity.maxRookPartitionCount_modEq_card_fixedDiagram 4 n
   change maxRookPartitionCount 4 n % 2 = _ % 2 at h
   rw [h]
   by_cases heven : n % 2 = 0

@@ -21,7 +21,6 @@ Counting the remaining diagrams gives the parity for max-rook number five.
 namespace MetaMathlibExt
 
 open Finset YoungDiagram
-open maxRookPartitionCount_three_genFun (hasStaircase le_rook_iff_staircase)
 
 
 namespace maxRookPartitionCount_five_mod_two
@@ -37,7 +36,7 @@ private theorem rook_eq_five_iff {μ : YoungDiagram} (hsymm : μ.transpose = μ)
     rw [← hsymm, mem_transpose]
     exact h
   have h (k : ℕ) (hk : k = 5 ∨ k = 6) :
-      hasStaircase k μ ↔ k ≤ μ.rowLen 0 ∧ k - 1 ≤ μ.rowLen 1 ∧ k - 2 ≤ μ.rowLen 2 := by
+      HasStaircase k μ ↔ k ≤ μ.rowLen 0 ∧ k - 1 ≤ μ.rowLen 1 ∧ k - 2 ≤ μ.rowLen 2 := by
     constructor
     · intro h
       have h0 := mem_iff_lt_rowLen.mp (h 0 (k - 1) (by omega))
@@ -53,7 +52,8 @@ private theorem rook_eq_five_iff {μ : YoungDiagram} (hsymm : μ.transpose = μ)
         else hswap i j (hsmall j i (by omega) (by omega))
   rw [show boardMaxRookNumber μ.cells = 5 ↔
     5 ≤ boardMaxRookNumber μ.cells ∧ ¬6 ≤ boardMaxRookNumber μ.cells by omega]
-  rw [le_rook_iff_staircase, le_rook_iff_staircase, h 5 (Or.inl rfl), h 6 (Or.inr rfl)]
+  rw [le_boardMaxRookNumber_iff_hasStaircase, le_boardMaxRookNumber_iff_hasStaircase,
+    h 5 (Or.inl rfl), h 6 (Or.inr rfl)]
 
 private theorem rook_shape_three (a b c : ℕ) (hl : [a, b, c].SortedGE) :
     boardMaxRookNumber (shape [a, b, c] hl).cells = 5 ↔
@@ -110,7 +110,7 @@ private def mkFixed (l : List ℕ) (hl : l.SortedGE) {n : ℕ}
     (hsize : l.length * l.length + 2 * l.sum = n)
     (hrook : boardMaxRookNumber (shape l hl).cells = 5) : FixedDiagram 5 n :=
   ⟨⟨shape l hl, (card_shape l hl).trans hsize, hrook⟩,
-    (fixed_iff _).mpr (shape_transpose _ _)⟩
+    (mem_fixedDiagram_iff _).mpr (shape_transpose _ _)⟩
 
 -- For size 9 + 2s, the third excess is either zero, or the last two excesses are both one.
 private def oddProfile (s : ℕ) : Fin (s / 2) ⊕ Unit → List ℕ
@@ -159,8 +159,9 @@ private theorem oddDiagram_bijective (s : ℕ) (hs : 9 ≤ s) :
     cases x <;> cases y <;> simp [oddProfile, Fin.ext_iff] at h ⊢
     tauto
   · intro z
-    obtain ⟨l, hl, hlen, heq⟩ := exists_rankFive_shape ((fixed_iff _).mp z.2) z.1.2.2
-      (by rw [z.1.2.1]; omega)
+    obtain ⟨l, hl, hlen, heq⟩ :=
+      exists_rankFive_shape ((mem_fixedDiagram_iff _).mp z.2) z.1.2.2
+        (by rw [z.1.2.1]; omega)
     have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card heq |>.trans z.1.2.1)
     have hlen' : l.length = 3 := by
       rcases hlen with h | h
@@ -204,8 +205,9 @@ private theorem card_even (s : ℕ) (hs : 5 ≤ s) :
   let _ : Subsingleton (FixedDiagram 5 (16 + 2 * s)) := by
     apply subsingleton_of_forall_eq (evenDiagram s hs)
     intro z
-    obtain ⟨l, hl, hlen, heq⟩ := exists_rankFive_shape ((fixed_iff _).mp z.2) z.1.2.2
-      (by rw [z.1.2.1]; omega)
+    obtain ⟨l, hl, hlen, heq⟩ :=
+      exists_rankFive_shape ((mem_fixedDiagram_iff _).mp z.2) z.1.2.2
+        (by rw [z.1.2.1]; omega)
     have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card heq |>.trans z.1.2.1)
     have hlen' : l.length = 4 := by
       rcases hlen with h | h
@@ -232,7 +234,7 @@ Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 13
 (`jis-2026-26.2.6-thm-13`). -/
 public theorem maxRookPartitionCount_five_mod_two (n : ℕ) (hn : 25 < n) :
     maxRookPartitionCount 5 n % 2 = if n % 8 = 5 ∨ n % 8 = 7 then 0 else 1 := by
-  have h := RookParity.count_modEq_fixed 5 n
+  have h := RookParity.maxRookPartitionCount_modEq_card_fixedDiagram 5 n
   change maxRookPartitionCount 5 n % 2 = _ % 2 at h
   rw [h]
   by_cases heven : n % 2 = 0

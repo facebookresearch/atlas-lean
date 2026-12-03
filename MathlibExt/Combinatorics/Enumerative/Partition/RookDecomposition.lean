@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Rook decomposition of the partition function
 
-We define the max-rook statistic on Ferrers boards and prove the generating function
-for partitions whose max-rook number is three.
+We relate the max-rook number of a Ferrers board to the staircases in its Young diagram,
+and prove the generating function for partitions whose max-rook number is three.
 -/
 
 namespace MetaMathlibExt
@@ -111,9 +111,9 @@ theorem partitionMaxRookNumberMax_zero : partitionMaxRookNumberMax 0 = 1 := rfl
 
 end
 
-namespace maxRookPartitionCount_three_genFun
+section
 
-open Finset Finset.HasAntidiagonal YoungDiagram PowerSeries
+open Finset Finset.HasAntidiagonal YoungDiagram
 
 private theorem count_lt_sort_getD {a : ℕ} {l : List ℕ} (hl : l.SortedGE) (i : ℕ) :
     a < l.getD i 0 ↔ i < (l.filter (a < ·)).length := by
@@ -138,7 +138,7 @@ private theorem count_lt_sort_getD {a : ℕ} {l : List ℕ} (hl : l.SortedGE) (i
         simpa [List.getD, hx, hfilter] using h
 
 /-- The Ferrers board of a partition is the cell set of its Young diagram. -/
-public theorem ferrersBoard_eq {n : ℕ} (p : Nat.Partition n) :
+public theorem partitionFerrersBoard_eq_cells {n : ℕ} (p : Nat.Partition n) :
     partitionFerrersBoard p = (ofPartition p).cells := by
   ext ⟨i, j⟩
   rw [partitionFerrersBoard, mem_filter, mem_product, mem_range, mem_range, mem_cells]
@@ -166,12 +166,12 @@ public theorem ferrersBoard_eq {n : ℕ} (p : Nat.Partition n) :
       (card_ofPartition p).le
 
 /-- Every cell on the antidiagonal of length `k` belongs to the diagram. -/
-@[expose] public def hasStaircase (k : ℕ) (μ : YoungDiagram) : Prop :=
+@[expose] public def HasStaircase (k : ℕ) (μ : YoungDiagram) : Prop :=
   ∀ i j : ℕ, i + j + 1 = k → (i, j) ∈ μ
 
 /-- At least `k` non-attacking rooks fit if and only if the diagram contains the `k`-staircase. -/
-public theorem le_rook_iff_staircase (μ : YoungDiagram) (k : ℕ) :
-    k ≤ boardMaxRookNumber μ.cells ↔ hasStaircase k μ := by
+public theorem le_boardMaxRookNumber_iff_hasStaircase (μ : YoungDiagram) (k : ℕ) :
+    k ≤ boardMaxRookNumber μ.cells ↔ HasStaircase k μ := by
   constructor
   · intro hk i j hij
     by_contra hmiss
@@ -227,8 +227,14 @@ public theorem le_rook_iff_staircase (μ : YoungDiagram) (k : ℕ) :
         card_image_of_injOn (hinj _ (Or.inl rfl)),
         card_image_of_injOn (hinj _ (Or.inr rfl))⟩)
 
+end
+
+namespace maxRookPartitionCount_three_genFun
+
+open Finset Finset.HasAntidiagonal YoungDiagram PowerSeries
+
 private theorem staircase_three (μ : YoungDiagram) :
-    hasStaircase 3 μ ↔ (0, 2) ∈ μ ∧ (1, 1) ∈ μ ∧ (2, 0) ∈ μ := by
+    HasStaircase 3 μ ↔ (0, 2) ∈ μ ∧ (1, 1) ∈ μ ∧ (2, 0) ∈ μ := by
   refine ⟨fun h ↦ ⟨h 0 2 rfl, h 1 1 rfl, h 2 0 rfl⟩, ?_⟩
   intro h i j hij
   have hp : (i, j) = (0, 2) ∨ (i, j) = (1, 1) ∨ (i, j) = (2, 0) := by
@@ -238,7 +244,7 @@ private theorem staircase_three (μ : YoungDiagram) :
   exacts [h.1, h.2.1, h.2.2]
 
 private theorem staircase_four (μ : YoungDiagram) :
-    hasStaircase 4 μ ↔ (0, 3) ∈ μ ∧ (1, 2) ∈ μ ∧ (2, 1) ∈ μ ∧ (3, 0) ∈ μ := by
+    HasStaircase 4 μ ↔ (0, 3) ∈ μ ∧ (1, 2) ∈ μ ∧ (2, 1) ∈ μ ∧ (3, 0) ∈ μ := by
   refine ⟨fun h ↦ ⟨h 0 3 rfl, h 1 2 rfl, h 2 1 rfl, h 3 0 rfl⟩, ?_⟩
   intro h i j hij
   have hp : (i, j) = (0, 3) ∨ (i, j) = (1, 2) ∨ (i, j) = (2, 1) ∨ (i, j) = (3, 0) := by
@@ -248,11 +254,11 @@ private theorem staircase_four (μ : YoungDiagram) :
   exacts [h.1, h.2.1, h.2.2.1, h.2.2.2]
 
 private def rankThree (μ : YoungDiagram) : Prop :=
-  hasStaircase 3 μ ∧ ¬hasStaircase 4 μ
+  HasStaircase 3 μ ∧ ¬HasStaircase 4 μ
 
 private theorem rook_eq_three (μ : YoungDiagram) :
     boardMaxRookNumber μ.cells = 3 ↔ rankThree μ := by
-  rw [rankThree, ← le_rook_iff_staircase, ← le_rook_iff_staircase]
+  rw [rankThree, ← le_boardMaxRookNumber_iff_hasStaircase, ← le_boardMaxRookNumber_iff_hasStaircase]
   omega
 
 /-! Cut at the largest square in the diagram. A 2 × 2 square allows an arm on each side.
@@ -770,7 +776,7 @@ private theorem rookEnumerator :
         (Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm) |>.trans
       (YoungDiagram.equivPartition.subtypeEquiv (fun μ ↦ by
         change rankThree μ.1 ↔ partitionMaxRookNumber (μ.1.toPartition μ.2) = 3
-        simp only [partitionMaxRookNumber, ferrersBoard_eq, ofPartition_toPartition]
+        simp only [partitionMaxRookNumber, partitionFerrersBoard_eq_cells, ofPartition_toPartition]
         exact (rook_eq_three _).symm))
   rw [Nat.card_congr e]
   unfold maxRookPartitionCount

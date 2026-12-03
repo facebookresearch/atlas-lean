@@ -24,7 +24,6 @@ parametrizes those self-conjugate diagrams by the parts outside their Durfee squ
 namespace MetaMathlibExt
 
 open Finset YoungDiagram
-open maxRookPartitionCount_three_genFun (ferrersBoard_eq hasStaircase le_rook_iff_staircase)
 
 namespace RookParity
 
@@ -32,8 +31,8 @@ private theorem rook_transpose (μ : YoungDiagram) :
     boardMaxRookNumber μ.transpose.cells = boardMaxRookNumber μ.cells := by
   apply eq_of_forall_le_iff
   intro k
-  rw [le_rook_iff_staircase, le_rook_iff_staircase]
-  simp only [hasStaircase, mem_transpose, Prod.swap_prod_mk]
+  rw [le_boardMaxRookNumber_iff_hasStaircase, le_boardMaxRookNumber_iff_hasStaircase]
+  simp only [HasStaircase, mem_transpose, Prod.swap_prod_mk]
   exact ⟨fun h i j hij ↦ h j i (by omega), fun h i j hij ↦ h j i (by omega)⟩
 
 /-- Young diagrams with fixed size `n` and max-rook number `k`. -/
@@ -46,7 +45,7 @@ private def diagramEquiv (k n : ℕ) :
     (YoungDiagram.equivPartition.subtypeEquiv (fun μ ↦ by
       change boardMaxRookNumber μ.1.cells = k ↔
         partitionMaxRookNumber (μ.1.toPartition μ.2) = k
-      rw [partitionMaxRookNumber, ferrersBoard_eq, ofPartition_toPartition]))
+      rw [partitionMaxRookNumber, partitionFerrersBoard_eq_cells, ofPartition_toPartition]))
 
 /-- Transpose a diagram without changing its size or max-rook number. -/
 public def transposeDiagram (k n : ℕ) (μ : Diagram k n) : Diagram k n :=
@@ -57,12 +56,13 @@ public abbrev FixedDiagram (k n : ℕ) := (transposeDiagram k n).fixedPoints
 
 /-- A diagram is fixed by the transpose operation exactly when its Young diagram is self-
 conjugate. -/
-public theorem fixed_iff {k n : ℕ} (μ : Diagram k n) :
+public theorem mem_fixedDiagram_iff {k n : ℕ} (μ : Diagram k n) :
     μ ∈ FixedDiagram k n ↔ μ.1.transpose = μ.1 :=
   ⟨fun h ↦ congrArg Subtype.val h, fun h ↦ Subtype.ext h⟩
 
-/-- Modulo two, only the self-conjugate diagrams contribute to the max-rook partition count. -/
-public theorem count_modEq_fixed (k n : ℕ) :
+/-- The number of partitions of `n` with max-rook number `k` is congruent modulo two to the
+number of self-conjugate diagrams of size `n` and max-rook number `k`. -/
+public theorem maxRookPartitionCount_modEq_card_fixedDiagram (k n : ℕ) :
     maxRookPartitionCount k n ≡ Nat.card (FixedDiagram k n) [MOD 2] := by
   classical
   let _ : Fintype (Diagram k n) := Fintype.ofEquiv _ (diagramEquiv k n).symm
