@@ -867,8 +867,8 @@ private theorem exposureValue_eq_sup' (hr : 0 < r) (hu : uMin ≤ uMax) (hI : �
 
 /- Item 3 of the page in corrected form, for `r > 0`, `uMin ≤ uMax` and every `I k > 0`: on
 `[A_m, A_M]` the exposure value function equals a real function that is continuous, convex, affine
-on each piece of a monotone subdivision into at most `N` pieces, and antitone only under the extra
-hypothesis that every `ubar k ≥ 0`. -/
+on each piece of a monotone subdivision into at most `N` pieces, and antitone when every
+`ubar k ≥ 0` (the page states "non-increasing" without that hypothesis). -/
 private theorem exposureValue_shape (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) :
     ∃ φ : ℝ → ℝ,
       (∀ A ∈ Icc (r * uMin * ∑ k, I k) (r * uMax * ∑ k, I k),
