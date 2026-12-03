@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBDRight
-import Mathlib.Probability.Distributions.Bernoulli
-import Mathlib.Probability.Distributions.TwoValued
+public import Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD
 
 /-! # Tests for shared-tree indicators and their normalization -/
 
@@ -31,8 +29,8 @@ theorem inclusive_spanning_not_right : ¬ Extent.right.detects 3 1 2 ∧
 example {n : ℕ} (s : LineagePair n) (N : ℝ) (ω : Outcome n) (e : Extent) :
     hit e N 0 s ω = 1 := by cases e <;> simp [hit, Extent.detects]
 
-example (ω : Outcome 1) : rate (hit .right 1 1) ω = 0 := by
-  simp [rate]
+example (ω : Outcome 1) : detectableRate .right 1 1 ω = 0 := by
+  simp [detectableRate, Fintype.expect_eq_sum_div_card]
 
 private def pair01 : LineagePair 3 := ⟨{0, 1}, by decide⟩
 private def pair02 : LineagePair 3 := ⟨{0, 2}, by decide⟩
@@ -81,52 +79,50 @@ example (h : RankedHistory 2) :
     hit .spanning 1 3 twoPair (marked h) = 1 ∧ hit .right 1 3 twoPair (marked h) = 0 := by
   norm_num [hit, Extent.detects, marked_reach]
 
-private noncomputable def fair := bernoulliMeasure true false ⟨1/2, by constructor <;> norm_num⟩
-private def coin (b : Bool) : ℝ := if b then 1 else 0
-
-private theorem var_coin : variance coin fair = 1 / 4 := by
-  let _ : IsProbabilityMeasure fair := by unfold fair; infer_instance
-  rw [variance_of_ae_eq_zero_or_one (measurable_of_countable coin).aemeasurable
-    (Filter.Eventually.of_forall fun b => by cases b <;> simp [coin])]
-  unfold fair
-  rw [bernoulliMeasure_real_apply_of_notMem_of_mem _ .of_discrete (by simp [coin]) (by simp [coin]),
-    bernoulliMeasure_real_apply_of_mem_of_notMem _ .of_discrete (by simp [coin]) (by simp [coin])]
-  norm_num
-
-private theorem mean_coin : (∫ b, coin b ∂fair) = 1 / 2 := by
-  rw [integral_of_ae_eq_zero_or_one (measurable_of_countable coin).aemeasurable
-    (Filter.Eventually.of_forall fun b => by cases b <;> simp [coin])]
-  unfold fair
-  rw [bernoulliMeasure_real_apply_of_mem_of_notMem _ .of_discrete (by simp [coin]) (by simp [coin])]
-
--- Three copies of a single fair coin: Ω = 3/4 but the count's actual variance is 9/4.
-example : omega fair (fun _ : Fin 3 => coin) = 3 / 4 ∧
-    variance (fun b => ∑ _ : Fin 3, coin b) fair = 9 / 4 := by
-  constructor
-  · norm_num [omega, var_coin]
-  · simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
-    rw [variance_const_mul, var_coin]; norm_num
-
--- Center all three summands, not just once; divide by the marginal, not the total, deviation.
-example : standardized fair (fun _ : Fin 3 => coin) true = (3 / 2) / √(3 / 4) := by
-  norm_num [standardized, centered, mean_coin, omega, var_coin, show coin true = 1 by rfl]
-
 example : min (2 - (1 : ℝ)) (1 - 1) = 0 ∧ min (2 - (2 : ℝ)) (2 - 1) = 0 ∧
     min (2 - (3/2 : ℝ)) (3/2 - 1) = 1/2 := by norm_num
 
--- No assumed marginal: integrate under the actual four-leaf marked-tree probability law.
-example (s : LineagePair 4) : (∫ u, hit .right 1 1 s u ∂law 4) = 1 / 3 := by
-  rw [integral_hit_right s one_pos one_pos]; norm_num
 
--- The sign used in the weak-limit statement itself, not merely a deterministic cut fixture.
-example : ¬ ConditionalSign (law 4) (hit .right 1 1) := not_conditionalSign_four
+-- Exact arithmetic at the two scaling ratios: the square and cube are over different types.
+private theorem scaling_ratios (k : ℕ) :
+    (((k : ℝ) + 1) ^ 3 * 1 / (((k + 1) ^ 2 : ℕ) : ℝ) ^ 2 = 1 / (k + 1 : ℝ)) ∧
+    ((((k + 1) ^ 2 : ℕ) : ℝ) / (((k : ℝ) + 1) ^ 3 * 1) = 1 / (k + 1 : ℝ)) := by
+  push_cast
+  have h : (k : ℝ) + 1 ≠ 0 := by positivity
+  constructor <;> field_simp
 
--- The same four-leaf block evaluated on a common eight-leaf outcome, not an independent copy.
-example : ¬ ConditionalSign (law 8)
-    (fun s : LineagePair 4 => hit .right 1 1 (blockPair (ℓ := 2) 1 s)) := by
-  let e : Fin 4 ↪ Fin 8 :=
-    (⟨fun a => ((1 : Fin 2), a), fun _ _ he => congrArg Prod.snd he⟩ : Fin 4 ↪ Fin 2 × Fin 4).trans
-      finProdFinEquiv.toEmbedding
-  exact not_conditionalSign_right e (by decide) one_pos one_pos (by norm_num)
+/-- A concrete triangular array of scales: `(k+1)²` sampled haploid copies, `(k+1)³`
+generations per coalescent unit, and threshold one Morgan. Both ratios are `1/(k+1)`. -/
+public theorem square_cube_regime :
+    Regime (fun k => (k + 1) ^ 2) (fun k => ((k : ℝ) + 1) ^ 3) (fun _ => 1) where
+  population_pos k := by positivity
+  threshold_pos _ := one_pos
+  sample_increases := (Filter.tendsto_pow_atTop (by decide : 2 ≠ 0)).comp
+    (Filter.tendsto_add_atTop_nat 1)
+  scaled_increases := by
+    simp only [mul_one]
+    exact (Filter.tendsto_pow_atTop (by decide : 3 ≠ 0)).comp
+      (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  many_pairs := by
+    simp_rw [(scaling_ratios _).1]
+    exact tendsto_one_div_add_atTop_nhds_zero_nat
+  sparse_sample := by
+    simp_rw [(scaling_ratios _).2]
+    exact tendsto_one_div_add_atTop_nhds_zero_nat
+
+-- Consume both vanishing-ratio fields of that actual witness, with the natural sample-size
+-- casts still present in the assertion.
+example : Filter.Tendsto (fun k : ℕ => ((k : ℝ) + 1) ^ 3 / (((k + 1) ^ 2 : ℕ) : ℝ) ^ 2)
+    Filter.atTop (nhds 0) ∧ Filter.Tendsto
+      (fun k : ℕ => (((k + 1) ^ 2 : ℕ) : ℝ) / ((k : ℝ) + 1) ^ 3) Filter.atTop (nhds 0) := by
+  exact ⟨by simpa using square_cube_regime.many_pairs,
+    by simpa using square_cube_regime.sparse_sample⟩
+
+-- In particular, the actual array eventually has fewer than one sampled copy per ten units
+-- of scaled population. This uses the witness, not an assumed limit or a one-row check.
+example : ∀ᶠ k : ℕ in Filter.atTop,
+    (((k + 1) ^ 2 : ℕ) : ℝ) / ((k : ℝ) + 1) ^ 3 < 1 / 10 := by
+  simpa only [mul_one] using square_cube_regime.sparse_sample.eventually_lt_const
+    (show (0 : ℝ) < 1 / 10 by norm_num)
 
 end DomainsTest.Biology.PopulationGenetics.Coalescent.DetectableIBD
