@@ -50,7 +50,8 @@ theorem multiplicationThree_quotient : multiplicationThree ≫ quotient = 0 := b
   intro z
   change quotient.hom ((3 : ℤ) * z) = 0
   rw [quotient_apply, Int.cast_mul]
-  norm_num
+  change (3 : ZMod 3) * (z : ZMod 3) = 0
+  rw [show (3 : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
 
 abbrev S : ShortComplex C :=
   ShortComplex.mk multiplicationThree quotient multiplicationThree_quotient
@@ -79,7 +80,8 @@ theorem hom_integer_eq_zero (f : Q ⟶ Z) : f = 0 := by
     rw [← map_nsmul]
     have hthree : (3 : ℕ) • x = 0 := by
       rw [nsmul_eq_mul]
-      norm_num
+      change (3 : ZMod 3) * (x : ZMod 3) = 0
+      rw [show (3 : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
     rw [hthree, map_zero]
   exact (smul_eq_zero.mp hx).resolve_left (by norm_num)
 
@@ -135,7 +137,8 @@ theorem three_smul_identity : (3 : ℕ) • (𝟙 Q : Q ⟶ Q) = 0 := by
   ext x
   change (3 : ℕ) • x = 0
   rw [nsmul_eq_mul]
-  norm_num
+  change (3 : ZMod 3) * (x : ZMod 3) = 0
+  rw [show (3 : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
 
 theorem rawClass_three : (3 : ℕ) • rawClass = 0 := by
   let e : F.obj Q := 𝟙 Q
