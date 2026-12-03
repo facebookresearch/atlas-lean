@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.OvipositionRate
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Tests for the oviposition rate from the gonotrophic cycle

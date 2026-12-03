@@ -10,11 +10,8 @@ module
 
 public import Mathlib.Probability.Distributions.Exponential
 
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Function.Floor
-import MathlibExt.Probability.Distributions.ExponentialMemoryless
+import MathlibExt.Probability.Distributions.CompetingExponentialClocks
 import MathlibExt.Probability.Distributions.ExponentialMoments
 import MathlibExt.Probability.Statistics.WaldInequalities
 
@@ -46,8 +43,9 @@ expected lifetime, for a lifespan of law `ν`.
 
 The number of `j ≥ 1` with `j * δ ≤ L` is `⌊L / δ⌋₊`, and `n < ⌊L / δ⌋₊` exactly when
 `(n + 1) * δ ≤ L`. The tail-sum formula `MeasureTheory.lintegral_enat_eq_tsum` and the survival
-function of the exponential law give the expected number of completed cycles as the geometric
-series `∑_{n ≥ 0} p ^ (n + 1) = p / (1 - p)`; the mean of the exponential law is
+function of the exponential law, `ProbabilityTheory.expMeasure_real_Ioi_of_nonneg` (each age is
+a null set), give the expected number of completed cycles as the geometric series
+`∑_{n ≥ 0} p ^ (n + 1) = p / (1 - p)`; the mean of the exponential law is
 `ProbabilityTheory.integral_id_expMeasure`. For the limit and the monotonicity,
 `β = ε / δ * g (μ * δ)` with `g x = x / (exp x - 1)`, the reciprocal of the slope of `exp`
 between `0` and `x`: it tends to `1 / exp' 0 = 1` as `x → 0`, and it is strictly decreasing on
@@ -104,20 +102,15 @@ theorem eggsLaid_eq_mul_floor (ε : ℝ) {δ : ℝ} (hδ : 0 < δ) (L : ℝ) :
     eggsLaid ε δ L = ε * ⌊L / δ⌋₊ := by
   rw [eggsLaid, ncard_mul_le_eq_floor hδ]
 
--- Under the exponential law of rate `μ > 0`, the age `t ≥ 0` is reached with probability
--- `exp (-(μ * t))`.
-private theorem expMeasure_real_le {μ t : ℝ} (hμ : 0 < μ) (ht : 0 ≤ t) :
-    (expMeasure μ).real {L | t ≤ L} = Real.exp (-(μ * t)) := by
-  have := isProbabilityMeasure_expMeasure hμ
-  have hsing : expMeasure μ {t} = 0 :=
-    withDensity_absolutelyContinuous _ _ (Real.volume_singleton)
-  rw [show {L : ℝ | t ≤ L} = Ici t from rfl, ← measureReal_congr (Ioi_ae_eq_Ici' hsing),
-    survival_eq_one_sub_cdf, cdf_expMeasure_eq hμ, ite_eq_left ht, sub_sub_cancel]
-
--- The age `j * δ` is reached with probability `exp (-(μ * δ)) ^ j`.
+-- The age `j * δ` is reached with probability `exp (-(μ * δ)) ^ j`: the age itself is a null
+-- set, and `expMeasure_real_Ioi_of_nonneg` gives the survival function.
 private theorem expMeasure_real_mul_le {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ) (j : ℕ) :
     (expMeasure μ).real {L | (j : ℝ) * δ ≤ L} = Real.exp (-(μ * δ)) ^ j := by
-  rw [expMeasure_real_le hμ (by positivity), ← Real.exp_nat_mul]
+  have hsing : expMeasure μ {(j : ℝ) * δ} = 0 :=
+    withDensity_absolutelyContinuous _ _ (Real.volume_singleton)
+  rw [show {L : ℝ | (j : ℝ) * δ ≤ L} = Ici ((j : ℝ) * δ) from rfl,
+    ← measureReal_congr (Ioi_ae_eq_Ici' hsing), expMeasure_real_Ioi_of_nonneg hμ (by positivity),
+    ← Real.exp_nat_mul]
   congr 1
   ring
 
