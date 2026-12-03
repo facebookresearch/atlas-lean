@@ -9,17 +9,18 @@ archimedean places and the places of bad reduction of $A$, and $m \ge 1$ is a un
 3. For every integer $m \ge 1$, $S(K, A, m)$ and $\text{Ш}(K, A)(m)$ are extensions of finite groups by divisible groups
    isomorphic to direct sums of copies of $\mathbb{Q}_\ell/\mathbb{Z}_\ell$ for primes $\ell$ dividing $m$: each has such a
    divisible subgroup with finite quotient.
-4. In particular, for every prime $\ell$, $\text{Ш}(K, A)(\ell)$ has a subgroup isomorphic to $(\mathbb{Q}_\ell/\mathbb{Z}_\ell)^r$
-   for some integer $r \ge 0$ with finite quotient; this subgroup is its maximal divisible subgroup, and the quotient of
-   $\text{Ш}(K, A)(\ell)$ by its maximal divisible subgroup is finite.
+4. In particular, for every prime $\ell$, $\text{Ш}(K, A)(\ell)$ has a divisible subgroup isomorphic to a direct sum of copies
+   of $\mathbb{Q}_\ell/\mathbb{Z}_\ell$, with finite quotient.
 
 Proof (Milne). For 1, $H^1(G_S, A_m)$ is finite when $S$ is finite, hence so is its subgroup $S_S(K, A)_m$, and so is
 $\text{Ш}_S(K, A)[m]$ by the Selmer sequence. For 2, choose a finite $S$ containing the places above the primes dividing $m$;
-then $\text{Ш}(K, A)[m] \cong \text{Ш}_S(K, A)[m]$ by the independence of $S$, and $S^{(m)}(K, A)$ is finite by the Selmer sequence
-for the set of all places. Then 3 follows, as Milne says, from the finiteness of the groups killed by $m$ in these torsion
-groups. In 4, the number $r$ of copies is finite because the $\ell$-torsion of a direct sum of $r$ copies of
-$\mathbb{Q}_\ell/\mathbb{Z}_\ell$ has order $\ell^r$ and lies in the finite group $\text{Ш}(K, A)[\ell]$; a divisible subgroup $D$ of
-finite index lies in the maximal divisible subgroup $M$, and $M/D$ is divisible and finite, hence zero, so $M = D$.
+taking the elements killed by $m$ in the first equality of the independence of $S$ gives
+$\text{Ш}(K, A)[m] = \text{Ш}_S(K, A)[m]$, and $S^{(m)}(K, A)$ is finite by the Selmer sequence for the set of all places. Then
+3 follows, as Milne says, from the finiteness of the groups killed by $m$ in these torsion groups, and 4 is 3 for
+$m = \ell$. Moreover, the number $r$ of copies in 4 is finite, because the $\ell$-torsion of a direct sum of $r$ copies of
+$\mathbb{Q}_\ell/\mathbb{Z}_\ell$ has order $\ell^r$ and lies in the finite group $\text{Ш}(K, A)[\ell]$; and a divisible subgroup $D$
+of finite index lies in the maximal divisible subgroup $M$, and $M/D$ is divisible and finite, hence zero, so $M = D$ and the
+quotient of $\text{Ш}(K, A)(\ell)$ by its maximal divisible subgroup is finite.
 
 ## Depends on
 
