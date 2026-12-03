@@ -170,7 +170,8 @@ public noncomputable def oozQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
   | [], _ => 1
   | k :: ks, M => ∑ m ∈ Finset.Ioo 0 M, ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m
 
-/- Defining equation for the empty partial OOZ sum. -/
+/-- **Empty partial OOZ sum.** The partial OOZ sum at the empty index is $1$ for every cutoff
+`M`. -/
 public theorem oozQMZVPartial_nil (M : ℕ) : oozQMZVPartial [] M = 1 := rfl
 
 /-- **Ohno–Okuda–Zudilin q-multiple zeta values.** For an index $(k_1, \dots, k_r)$ of natural
@@ -189,7 +190,9 @@ public noncomputable def oozQMZV : List ℕ → ℚ⟦X⟧
   | k :: ks => PowerSeries.mk fun N =>
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1), X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m)
 
-/- Defining equation for the coefficient of a nonempty OOZ-qMZV. -/
+/-- **Coefficients of a nonempty OOZ-qMZV.** The degree-`N` coefficient at `k :: w` is the
+coefficient of the same degree in the sum over `0 < m ≤ N` of $q^m/(1-q^m)^k$ times the partial
+OOZ sum for `w` at cutoff `m`. -/
 public theorem coeff_oozQMZV_cons (N k : ℕ) (w : List ℕ) :
     coeff N (oozQMZV (k :: w)) =
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1),
@@ -787,8 +790,8 @@ private lemma bzPartial_cons (n : ℕ) (w : List ℕ) (M : ℕ) :
     bzPartial (n :: w) M = ∑ m ∈ Finset.Ioo 0 M, bzWeight n m * bzPartial w m := by
   simp only [bzPartial, List.map_cons, qMZVPartial_cons, bzWeight, map_pow, Polynomial.aeval_X]
 
--- Shifting the BZ letter by i multiplies its weight by geom m ^ i. Thus both the head
--- and tail transformations are the existing binomial expansion with a different base letter.
+/- Shifting the BZ letter by `i` multiplies its weight by `geom m ^ i`. Thus both the head
+and tail transformations use the existing binomial expansion with a different base letter. -/
 private lemma binomial_bz (lo b m : ℕ) (hlo : 1 ≤ lo) (hm : 0 < m) :
     ∑ n ∈ Finset.Icc lo (lo + b), (b.choose (n - lo) : ℚ) • bzWeight n m =
       ((X : ℚ⟦X⟧) ^ m) ^ (lo - 1) * ((1 - X ^ m)⁻¹) ^ (lo + b) := by
