@@ -65,9 +65,17 @@ theorem mapHomotopyCategoryExtendIso_hom_app (K : HomologicalComplex C c) :
         ((HomotopyCategory.quotient C c).obj K) =
       (HomotopyCategory.quotient D c').map
         ((F.mapHomologicalComplexExtendIso e).hom.app K) := by
-  simp only [mapHomotopyCategoryExtendIso, Quotient.natIsoLift,
-    HomotopyCategory.quotient, Quotient.natTransLift_app,
-    Functor.isoWhiskerRight_hom, whiskerRight_app]
+  let A : HomotopyCategory C c ⥤ HomotopyCategory D c' :=
+    F.mapHomotopyCategory c ⋙ e.extendHomotopyFunctor D
+  let B : HomotopyCategory C c ⥤ HomotopyCategory D c' :=
+    e.extendHomotopyFunctor C ⋙ F.mapHomotopyCategory c'
+  let τ : HomotopyCategory.quotient C c ⋙ A ⟶ HomotopyCategory.quotient C c ⋙ B :=
+    (Functor.isoWhiskerRight (F.mapHomologicalComplexExtendIso e)
+      (HomotopyCategory.quotient D c')).hom
+  have h := Quotient.natTransLift_app (homotopic C c) A B τ K
+  simpa only [mapHomotopyCategoryExtendIso, Quotient.natIsoLift, A, B, τ,
+    HomotopyCategory.quotient, Functor.comp_obj,
+    Functor.isoWhiskerRight_hom, whiskerRight_app] using h
 
 end CategoryTheory.Functor
 
