@@ -1,14 +1,14 @@
 # Equivariant Hilbert C-star modules
 
 Let G be a second-countable locally compact group and B a separable graded
-complex G-C*-algebra. An equivariant HilbertB-module has a strongly continuous
-degree-zeroG-actionU_g with U_g(xb)=U_g(x)β_g(b) and⟨U_gx,U_gy⟩=β_g(⟨x,y⟩). An
-adjointable operatorT is G-continuous when g↦U_gTU_g^{-1} is norm continuous.
+complex G-C*-algebra. An equivariant Hilbert B-module has a strongly continuous
+degree-zero G-action U_g with U_g(xb)=U_g(x)β_g(b) and ⟨U_gx,U_gy⟩=β_g(⟨x,y⟩). An
+adjointable operator T is G-continuous when g↦U_gTU_g^{-1} is norm continuous.
 
 ## Construction
 
 The action is semilinear over the coefficient action, rather than a B-linear unitary for
-eachg. Distinguish strong continuity on module vectors from norm continuity of an
+each g. Distinguish strong continuity on module vectors from norm continuity of an
 operator orbit.
 
 ## Depends on

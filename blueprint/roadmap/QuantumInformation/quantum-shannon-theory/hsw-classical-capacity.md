@@ -1,13 +1,13 @@
 # The HSW classical capacity theorem
 
-For a memoryless finite-dimensional complex channelΦ, its unassisted operational
+For a memoryless finite-dimensional complex channel Φ, its unassisted operational
 classical capacity is C(Φ)=lim_{n→∞}χ(Φ^⊗n)/n. Codes and the error criterion are those of
 the canonical operational definition; block entangled inputs are permitted.
 
 ## Proof sketch
 
-The converse is the canonicalHolevo/Fano argument. For achievability use the cq packing
-theorem at rates belowχ of a block channel, then treat each block as one use.
+The converse is the canonical Holevo/Fano argument. For achievability use the cq packing
+theorem at rates below χ of a block channel, then treat each block as one use.
 Superadditivity gives the regularized limit.
 
 ## Depends on
@@ -23,8 +23,8 @@ Superadditivity gives the regularized limit.
 
 ## Expansion
 
-- Watrous8.26 cq packing theorem and itsHayashi–Nagaoka/conditional-typical-projector inputs need individual leaves
+- Watrous 8.26 cq packing theorem and its Hayashi–Nagaoka/conditional-typical-projector inputs need individual leaves
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem 8.27 and proof viaTheorem 8.26, pp.490–495.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem 8.27 and proof via Theorem 8.26, pp.490–495.

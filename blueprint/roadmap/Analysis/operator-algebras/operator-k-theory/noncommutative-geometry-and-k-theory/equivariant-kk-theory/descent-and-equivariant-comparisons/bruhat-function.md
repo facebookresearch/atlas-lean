@@ -4,11 +4,18 @@ Let $G$ be a second-countable locally compact Hausdorff group, $H$ a closed
 subgroup, and fix a left Haar measure $dh$ on $H$. A Bruhat function with uniform
 translation continuity is a nonnegative continuous function $\alpha:G\to\mathbb R$
 such that
-$$\int_H\alpha(sh)\,dh=1\quad(s\in G),$$
+
+$$
+\int_H\alpha(sh)\,dh=1\quad(s\in G),
+$$
+
 $\operatorname{supp}\alpha\cap CH$ is compact for every compact $C\subseteq G$,
 and
-$$\lim_{g\to e}\sup_{s\in G}
-\int_H|\alpha(g^{-1}sh)-\alpha(sh)|\,dh=0.$$
+
+$$
+\lim_{g\to e}\sup_{s\in G}
+\int_H|\alpha(g^{-1}sh)-\alpha(sh)|\,dh=0.
+$$
 
 ## Construction
 
