@@ -69,12 +69,14 @@ to first order in the mutation rate** (Burden and Griffiths 2023, Theorem 1, num
 arXiv:2107.13197v3). Let `P` be an irreducible stochastic `d × d` matrix (`Matrix.rowStochastic`,
 `Matrix.IsIrreducible`) and `π` a stationary distribution of `P`: `πᵢ ≥ 0`, `∑ᵢ πᵢ = 1` and
 `π P = π`. Let `x₀ᵢ ≥ 0` with `∑ᵢ x₀ᵢ = 1`. For each overall mutation rate `θ > 0`, let `μ θ` be
-a family of measures that solves the backward equation (`SolvesBackwardEquation`) of the neutral
-multitype Feller diffusion with diffusion coefficient `1/2`, Malthusian growth parameter
-`α = -1/2` and mutation rate matrix `γ = ½ θ (P - 1)` (`mutationRateMatrix θ P`), started at `x₀`.
-Fix `φ` with `φᵢ > 0` for all `i`, and suppose that for each `θ > 0` the Laplace transform at `φ`
-of `μ θ t` conditioned on a positive total mass (`survivalLaplace`) tends to `ζ(θ)` as `t → ∞`.
-Then, as `θ → 0` with `θ > 0`,
+a family of measures that solves the Kolmogorov forward equation (`SolvesForwardEquation`) of the
+neutral multitype Feller diffusion with diffusion coefficient `1/2`, Malthusian growth parameter
+`α = -1/2` and mutation rate matrix `γ = ½ θ (P - 1)` (`mutationRateMatrix θ P`), started at `x₀`:
+the equation `d/dt E[f(X(t))] = E[(𝓛 f)(X(t))]` that the source states for the laws of the
+diffusion (its Eq. (4), which it calls a backward Kolmogorov equation), on the exponentials
+`f(x) = e^{-φ·x}`. Fix `φ` with `φᵢ > 0` for all `i`, and suppose that for each `θ > 0` the
+Laplace transform at `φ` of `μ θ t` conditioned on a positive total mass (`survivalLaplace`) tends
+to `ζ(θ)` as `t → ∞`. Then, as `θ → 0` with `θ > 0`,
 
 $$\zeta(\theta) = \sum_{i=1}^d \frac{\pi_i}{1 + \varphi_i}
   - \theta \sum_{i,j=1}^d \pi_j P_{ji} (1 + \varphi_i)
@@ -96,7 +98,7 @@ theorem_wanted quasiStationaryLaplace_firstOrder {d : ℕ} (P : Matrix (Fin d) (
     (hπ_nonneg : ∀ i, 0 ≤ π i) (hπ_sum : ∑ i, π i = 1) (hπP : π ᵥ* P = π)
     (x₀ : Fin d → ℝ) (hx₀_nonneg : ∀ i, 0 ≤ x₀ i) (hx₀_sum : ∑ i, x₀ i = 1)
     (μ : ℝ → ℝ → Measure (Fin d → ℝ))
-    (hμ : ∀ θ, 0 < θ → SolvesBackwardEquation (1 / 2) (-1 / 2) (mutationRateMatrix θ P) x₀ (μ θ))
+    (hμ : ∀ θ, 0 < θ → SolvesForwardEquation (1 / 2) (-1 / 2) (mutationRateMatrix θ P) x₀ (μ θ))
     (φ : Fin d → ℝ) (hφ : ∀ i, 0 < φ i) (ζ : ℝ → ℝ)
     (hζ : ∀ θ, 0 < θ → Tendsto (fun t => survivalLaplace (μ θ t) φ) atTop (𝓝 (ζ θ))) :
     (fun θ => ζ θ - (∑ i, π i / (1 + φ i) -

@@ -16,8 +16,8 @@ public import MathlibExt.Probability.BranchingProcess.MultitypeFellerDiffusion
 The generator on coordinates (the mean drift, which fixes the direction of the type changes) and on
 constants; for one type and no type changes, the generator and the branching mechanism of Feller's
 branching diffusion; the Laplace transform given a positive total mass, which discards the mass of
-the extinct population; and solutions of the backward equation: the point mass at `0` for every
-number of types, and the laws of Feller's branching diffusion for one type.
+the extinct population; and solutions of the Kolmogorov forward equation: the point mass at `0` for
+every number of types, and the laws of Feller's branching diffusion for one type.
 -/
 
 @[expose] public section
@@ -37,14 +37,18 @@ drift `r x_k + ∑ⱼ γⱼₖ xⱼ` of type `k`: mass of type `j` turns into ty
 theorem generator_coord {d : ℕ} (b r : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (k : Fin d)
     (x : Fin d → ℝ) :
     generator b r γ (fun y => y k) x = r * x k + ∑ j, γ j k * x j := by
-  have h1 : ∀ i, deriv (fun s => Function.update x i s k) = fun _ => if k = i then 1 else 0 := by
-    intro i
-    funext s
-    by_cases h : k = i
-    · subst h
-      simp
-    · simp [h]
-  simp only [generator, h1, deriv_const', mul_zero, Finset.sum_const_zero, mul_ite, mul_one,
+  have h1 : ∀ (i : Fin d) (y : Fin d → ℝ),
+      lineDeriv ℝ (fun z : Fin d → ℝ => z k) y (Pi.single i 1) = if k = i then 1 else 0 := by
+    intro i y
+    have h : HasDerivAt (fun t : ℝ => (y + t • (Pi.single i 1 : Fin d → ℝ)) k)
+        ((Pi.single i 1 : Fin d → ℝ) k) 0 := by
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const
+        ((Pi.single i 1 : Fin d → ℝ) k)).const_add (y k)
+    rw [lineDeriv, h.deriv, Pi.single_apply]
+  have h2 : ∀ (c : ℝ) (y v : Fin d → ℝ), lineDeriv ℝ (fun _ : Fin d → ℝ => c) y v = 0 :=
+    fun c y v => by simp [lineDeriv]
+  simp only [generator, h1, h2, mul_zero, Finset.sum_const_zero, mul_ite, mul_one,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true, zero_add]
   rw [Finset.sum_comm]
   simp
@@ -53,7 +57,7 @@ theorem generator_coord {d : ℕ} (b r : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) 
 theorem generator_const {d : ℕ} (b r : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (c : ℝ)
     (x : Fin d → ℝ) :
     generator b r γ (fun _ => c) x = 0 := by
-  simp [generator]
+  simp [generator, lineDeriv]
 
 /-- For one type and no type changes, for every `b`, `r`, `u` and `x`, the generator acts on
 `y ↦ e^{-u y}` as that of Feller's branching diffusion with diffusion coefficient `b` and growth
@@ -121,12 +125,12 @@ theorem survivalLaplace_dirac_zero {d : ℕ} (φ : Fin d → ℝ) :
   rw [survivalLaplace, ProbabilityTheory.cond, restrict_dirac' hs]
   simp only [h0, ↓reduceIte, smul_zero, integral_zero_measure]
 
-/-! ### Solutions of the backward equation -/
+/-! ### Solutions of the forward equation -/
 
 /-- **Witness (extinct population).** For every `b`, `r` and `γ`, the point mass at `0` at all times
-solves the backward equation started at `0`. -/
-theorem solvesBackwardEquation_zero {d : ℕ} (b r : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) :
-    SolvesBackwardEquation b r γ 0 fun _ => Measure.dirac 0 where
+solves the forward equation started at `0`. -/
+theorem solvesForwardEquation_zero {d : ℕ} (b r : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) :
+    SolvesForwardEquation b r γ 0 fun _ => Measure.dirac 0 where
   isProbabilityMeasure _ _ := inferInstance
   ae_nonneg _ _ := by simp
   initial := rfl
@@ -135,11 +139,11 @@ theorem solvesBackwardEquation_zero {d : ℕ} (b r : ℝ) (γ : Matrix (Fin d) (
     exact hasDerivWithinAt_const _ _ _
 
 /-- **Witness (one type).** With `b = 1/2` and `r = -1/2`, the laws of Feller's branching diffusion
-started at `1`, read on `ℝ^1`, solve the one-type backward equation with no type changes, started
-at `1` (`solvesBackwardEquation_transitionKernel`). -/
-example : SolvesBackwardEquation (1 / 2) (-1 / 2) (0 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ => 1)
+started at `1`, read on `ℝ^1`, solve the one-type forward equation with no type changes, started
+at `1` (`solvesForwardEquation_transitionKernel`). -/
+example : SolvesForwardEquation (1 / 2) (-1 / 2) (0 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ => 1)
     (fun t => (transitionKernel (1 / 2) (-1 / 2) t 1).map
       fun (y : ℝ≥0) (_ : Fin 1) => (y : ℝ)) := by
-  simpa using solvesBackwardEquation_transitionKernel (b := 1 / 2) (by norm_num) (-1 / 2) 1
+  simpa using solvesForwardEquation_transitionKernel (b := 1 / 2) (by norm_num) (-1 / 2) 1
 
 end MathlibExtTest.Probability.MultitypeFellerDiffusion

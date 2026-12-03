@@ -24,7 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 * The hypotheses of the wanted theorem `quasiStationaryLaplace_firstOrder` (in `WantedExt`) hold
   together for `d = 1`, `P = 1`, `π = 1` and `x₀ = 1`, with the laws of Feller's branching
   diffusion with diffusion coefficient `1/2` and growth rate `-1/2`
-  (`MathlibExt.Probability.MultitypeFellerDiffusion.solvesBackwardEquation_transitionKernel`), whose
+  (`MathlibExt.Probability.MultitypeFellerDiffusion.solvesForwardEquation_transitionKernel`), whose
   Laplace transform given a positive total mass tends to `1 / (1 + φ)`
   (`tendsto_survivalLaplace_fellerLaws`), that of the exponential law of mean `1`, the single-type
   quasi-stationary law of Burden and Griffiths (2023, Eq. (11) as numbered in arXiv:2107.13197v3,
@@ -243,7 +243,7 @@ theorem quasiStationary_hypotheses_one (φ : Fin 1 → ℝ) (hφ : 0 < φ 0) :
       (∀ i, 0 ≤ (1 : Fin 1 → ℝ) i) ∧ ∑ i, (1 : Fin 1 → ℝ) i = 1 ∧
       (1 : Fin 1 → ℝ) ᵥ* (1 : Matrix (Fin 1) (Fin 1) ℝ) = 1 ∧
       (∀ θ : ℝ, 0 < θ →
-        SolvesBackwardEquation (1 / 2) (-1 / 2) (mutationRateMatrix θ 1) 1 fellerLaws) ∧
+        SolvesForwardEquation (1 / 2) (-1 / 2) (mutationRateMatrix θ 1) 1 fellerLaws) ∧
       (∀ i, 0 < φ i) ∧
       ∀ θ : ℝ, 0 < θ →
         Tendsto (fun t => survivalLaplace (fellerLaws t) φ) atTop (𝓝 (1 / (1 + φ 0))) := by
@@ -253,7 +253,7 @@ theorem quasiStationary_hypotheses_one (φ : Fin 1 → ℝ) (hφ : 0 < φ 0) :
     intro i j
     exact ⟨1, one_pos, by fin_cases i; fin_cases j; simp⟩
   · rw [mutationRateMatrix_one]
-    have h := solvesBackwardEquation_transitionKernel (b := 1 / 2) (by norm_num) (-1 / 2) 1
+    have h := solvesForwardEquation_transitionKernel (b := 1 / 2) (by norm_num) (-1 / 2) 1
     have h1 : (fun _ : Fin 1 => ((1 : ℝ≥0) : ℝ)) = 1 := by
       funext
       simp
