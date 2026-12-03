@@ -37,9 +37,10 @@ namespace MathlibExt.Probability.FellerGenealogy
 
 open FellerBranchingDiffusion LinearBirthDeath
 
-/-- At positive observation lag `s`, the birth rate per lineage is `α/(1-exp(-α*s))`
-for `α ≠ 0` and `1/s` for `α = 0`. At `s = 0` the definition returns zero by totalized
-inversion; this is not a finite rate at observation. -/
+/-- The running birth rate `λ̂(s)` of (19) is `(growth (-α) s)⁻¹`. For `s > 0` it is
+`α/(1-exp(-α*s))` when `α ≠ 0` and `1/s` when `α = 0`. At observation time `t` the
+coalescent rate at forward time `u < t` is `birthRate α (t-u)`. At `s = 0` the definition
+returns zero by totalized inversion, not a finite terminal intensity. -/
 noncomputable def birthRate (α s : ℝ) : ℝ :=
   (growth (-α) s)⁻¹
 
@@ -77,8 +78,8 @@ theorem rates_parameters (α : ℝ) {s : ℝ} (hs : 0 < s) :
       (mul_ne_zero (neg_ne_zero.mpr ha) hs.ne') ((exp_eq_one_iff _).mp h)
     rw [deathRate, ← mul_one_sub, birthRate_of_ne ha, div_mul_cancel₀ _ (sub_ne_zero.mpr he.symm)]
 
-/-- Off criticality the drift and ratio determine both rates; at criticality those two
-conditions alone do not determine their common value. -/
+/-- For `α ≠ 0` and `s > 0`, if `b > 0`, `b-d = α` and `d/b = exp(-α*s)`, then
+`b = birthRate α s` and `d = deathRate α s`. -/
 theorem rates_unique {α s b d : ℝ} (ha : α ≠ 0) (hs : 0 < s) (hb : 0 < b)
     (hgap : b - d = α) (hratio : d / b = exp (-α * s)) :
     b = birthRate α s ∧ d = deathRate α s := by
@@ -129,8 +130,8 @@ theorem effective_birthRate (α : ℝ) {s t u : ℝ} (hs : 0 < s) (hu : u ≤ t 
     rw [← hgap]
     linear_combination (b - d) * hrel
 
-/-- At any finite drift the single-lineage birth intensity diverges on approach to the
-observation. There is no infinite count at an individual strictly earlier time. -/
+/-- For any real drift `α` and observation time `t`, the per-lineage intensity
+`birthRate α (t-u)` tends to positive infinity as `u` approaches `t` from the left. -/
 theorem tendsto_birthRate_terminal (α t : ℝ) :
     Tendsto (fun u => birthRate α (t-u)) (𝓝[<] t) atTop := by
   have h : Tendsto (fun u : ℝ => t-u) (𝓝[<] t) (𝓝 0) := by

@@ -406,4 +406,63 @@ public theorem critical_joint_extinction : fellerObservation 0 2 [] 0 1
       ext z; simp [A, tips]
     rw [hpre, measure_empty, zero_mul]
 
+-- Dropping the *second* positive cut instead keeps mass 7 and skips mass 11.
+example : forgetObservation 1 (refined, markedMass) =
+    ((parent (tips 2)).append (parent (tips 1)), fun i =>
+      match i with | 0 => 5 | 1 => 7 | 2 => 13 | _ => 0) := by
+  apply Prod.ext
+  · rfl
+  · funext i
+    rcases i with _ | (_ | (_ | i)) <;> rfl
+
+-- Independent copies concatenate forests but add observations at *matching* indices.
+-- In particular zero terminal mass does not force earlier mass contributions to vanish.
+private theorem observationPower_pair (a : CutObservation) :
+    observationPower (Measure.dirac a) 2 = Measure.dirac (a.1.append a.1, a.2 + a.2) := by
+  simp only [observationPower, Measure.dirac_prod_dirac,
+    Measure.map_dirac' (by fun_prop : Measurable
+      (fun p : CutObservation × CutObservation => (p.1.1.append p.2.1, p.1.2 + p.2.2))),
+    append_empty, add_zero]
+
+example : (observationPower (Measure.dirac (tips 1, markedMass)) 2).map
+    (fun a => (a.1, a.2 0, a.2 1, a.2 2, a.2 3, a.2 4)) =
+    Measure.dirac (tips 2, 10, 14, 22, 26, 0) := by
+  rw [observationPower_pair, Measure.map_dirac' (by fun_prop)]
+  norm_num [markedMass, tips, append]
+
+-- Without an intervening cut the *whole* mass vector, not just the terminal coordinate,
+-- has law (x, Y, 0, ...), with Y drawn from the actual Feller transition kernel.
+private theorem noCuts_massVector (α t u : ℝ) (x : ℝ≥0) (hu : u < t) :
+    (fellerObservation α t [] u x).map Prod.snd =
+      (FellerBranchingDiffusion.transitionKernel (1/2) α (t-u) x).map
+        (fun y i => if i = 0 then x else if i = 1 then y else 0) := by
+  simp only [fellerObservation, FellerBranchingDiffusion.transitionKernel, sub_pos.mpr hu,
+    ↓reduceIte]
+  rw [Measure.map_bind Measurable.of_discrete.aemeasurable measurable_snd.aemeasurable,
+    Measure.map_bind Measurable.of_discrete.aemeasurable (by fun_prop)]
+  congr 1
+  funext k
+  rw [Measure.map_map measurable_snd (by fun_prop)]
+  rfl
+
+-- On a genuine single-intermediate-cut draw the forest and all three physical masses
+-- are read together. The sum of the family contributions starts at v, not at zero:
+-- the new mass at coordinate 0 is x, and the old coordinates 0,1 become 1,2.
+private theorem oneCut_joint_coordinates (α t v : ℝ) (x : ℝ≥0) :
+    (fellerObservation α t [v] 0 x).map (fun a => (a.1, a.2 0, a.2 1, a.2 2)) =
+      let Y := FellerBranchingDiffusion.erlang 1 (FellerBranchingDiffusion.clusterRate (1/2) α v)
+      let N := poissonMeasure (FellerBranchingDiffusion.clusterMean (1/2) α v * x).toNNReal
+      let familyAtCut := Y.bind (fellerObservation α t [] v)
+      let siblings := N.bind (observationPower (familyAtCut.map fun a => (parent a.1, a.2)))
+      siblings.map (fun a => (a.1, x, a.2 0, a.2 1)) := by
+  have hm : Measurable (fun a : CutObservation => (a.1, fun i =>
+      Nat.casesOn (motive := fun _ => ℝ≥0) i x a.2)) := by
+    apply measurable_fst.prodMk
+    apply Measurable.of_eval
+    intro i
+    cases i <;> dsimp <;> fun_prop
+  rw [fellerObservation, Measure.map_map (by fun_prop) hm]
+  simp only [sub_zero]
+  rfl
+
 end MathlibExtTest.Probability.FellerGenealogy

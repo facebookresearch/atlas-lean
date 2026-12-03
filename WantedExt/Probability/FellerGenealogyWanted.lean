@@ -143,7 +143,18 @@ theorem_wanted fellerObservation_projective (α t : ℝ) (x : ℝ≥0) (ht : 0 <
     (fellerObservation α t (a ++ v :: b) 0 x).map (forgetObservation a.length) =
       fellerObservation α t (a ++ b) 0 x
 
-/-- **Burden–Griffiths, Theorem 3.** For real `α`, `x > 0` and `t > 0`, there is one law
+/-- **Burden–Griffiths, Theorem 3, finite-cut law.** For real drift `α`, positive initial
+mass `x` and observation time `t > 0`, the Feller forest on any finite, strictly increasing
+grid from zero ending before `t` has the law of a Poisson forest of independent pure-birth
+lineages. Its per-lineage rate at `0 ≤ u < t` is `α/(1-exp(-α*(t-u)))` for `α ≠ 0`, and
+`1/(t-u)` at criticality. This is an unconditional equality of forest measures, including
+the empty forest; it requires neither a common probability space nor a terminal mass draw. -/
+theorem_wanted pureBirth_cut_law (α t : ℝ) (x : ℝ≥0) (ht : 0 < t) (hx : 0 < x)
+    (l : List ℝ) (hl : ValidCuts t l) :
+    fellerForest α t l 0 x = poissonForest α t x (yuleFounder (fun u => birthRate α (t-u)) l 0)
+
+/-- **Process-level strengthening of the finite-cut law.** For real `α`, `x > 0` and `t > 0`,
+there is one law
 on terminal mass and compatible histories. At each valid grid the forest marginal equals
 both the Feller forest and the Poisson mixture of pure-birth trees with single-lineage rate
 `α/(1-exp(-α*(t-u)))` for nonzero drift, `1/(t-u)` at criticality (`0 ≤ u < t`).
