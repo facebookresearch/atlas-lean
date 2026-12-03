@@ -146,17 +146,6 @@ public theorem coeff_logSeriesMod (m s r : ℕ) :
     PowerSeries.coeff r (logSeriesMod m s) = if r ≠ 0 ∧ r % m = s % m then (r : ℚ)⁻¹ else 0 := by
   simp [logSeriesMod]
 
-/-- Theorem 3 (linear compositions): for `A ⊆ ℕ`, `m ≥ 1` and `0 ≤ q < m`,
-`∑ b(A, m, q; n) xⁿ = (j^A(x))^q / (1 - (j^A(x))^m)`.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 3 (`jis-2024-24.3.6-thm-3`). -/
-public theorem_wanted compositionCountMod_generatingFunction (A : Set ℕ) [DecidablePred (· ∈ A)]
-    {m q : ℕ} (hq : q < m) :
-    PowerSeries.mk (fun n => (compositionCountMod (setMultiplicity A) m q n : ℚ))
-      = partSeries (setMultiplicity A) ^ q * (1 - partSeries (setMultiplicity A) ^ m)⁻¹
-
 /-- Theorem 3 (cyclic compositions), coefficient of `xⁿ` in
 `h^A_{m,q}(x) = ∑_{k ≥ 1} ∑_{0 ≤ s < m, ks ≡ q (mod m)} (φ(k)/k) L_{m,s}(j^A(x^k))`:
 since `L_{m,s}(j^A(x^k))` is `L_{m,s}(j^A(x))` with `x` replaced by `x^k`, its `xⁿ`
