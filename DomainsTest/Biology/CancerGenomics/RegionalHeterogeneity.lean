@@ -20,6 +20,12 @@ public section
 open Domains.Biology.CancerGenomics.RegionalHeterogeneity
 open MathlibExt.Probability.Statistics.ExactTests ProbabilityTheory Finset
 
+-- The general Clopper–Pearson theorem supplies the 95% one-sided coverage guarantee.
+example (n : ℕ) (p : unitInterval) :
+    19 / 20 ≤ (binomial n p).real {x | (p : ℝ) ≤ clopperPearsonUpper n x (1 / 10)} := by
+  convert clopperPearsonUpper_coverage (n := n) (p := p) HasLaw.id
+    (α := 1 / 10) (by norm_num) (by norm_num) using 1 <;> norm_num
+
 private def hit : ReadCount := ⟨1, 1, by decide, le_rfl⟩
 
 private def miss (n : ℕ) (hn : 0 < n) : ReadCount := ⟨n, 0, hn, Nat.zero_le _⟩
