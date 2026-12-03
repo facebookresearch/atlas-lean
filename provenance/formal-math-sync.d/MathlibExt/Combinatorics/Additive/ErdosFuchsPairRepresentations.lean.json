@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/ErdosFuchsPairRepresentations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adef876b627426a158585c9a7a02460b5cf15004dd4f4925bf678edb636acca7", "rationale": "Move the original ordered-representation proposition here without changing its definition, and add the bounded-error Erdős–Fuchs proof by a generating-function identity and Parseval on the circle. Reuse the discrete convolution of the two membership indicators from the pinned library. Use the existing Mathlib instance for positivity of the unit circle period."}
+  ]
+}
