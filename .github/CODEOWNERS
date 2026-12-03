@@ -9,6 +9,10 @@
 # before the paths inside it, and the lines of a section share one list of
 # owners.
 #
+# Every other file under scripts/: a new script there, which a required check
+# may run or import, needs the CI owners. The lines below override this one.
+/scripts/                                         @akiezun @VivienCabannes @CharlesArnal
+#
 # The ATLAS wiki, its tooling and the graph data.
 /blueprint/                                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal
 /scripts/generate_wiki.py                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal
@@ -107,3 +111,4 @@
 /scripts/test_quality_review.py                   @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_scripts.sh                          @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_week2_ci.py                         @akiezun @VivienCabannes @CharlesArnal
+/scripts/worker                                   @akiezun @VivienCabannes @CharlesArnal
