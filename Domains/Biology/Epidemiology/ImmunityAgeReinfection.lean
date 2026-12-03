@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -47,27 +48,28 @@ The disease-free equilibrium is `P₀ = (Λ / (α + u), 0, 0, 0, α Λ / (α + u
 
 `R₀ = 1` at `β̄ = β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, `J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`.
 The source's Theorem 1.1 says that at `R₀ = 1` the disease-free equilibrium undergoes a
-transcritical bifurcation, backward if the coefficient `a` of eq. (3) is positive and forward if
-it is negative.
+transcritical bifurcation, backward if the coefficient `a` of eq. (3), with its misprint corrected
+(`bifurcationCoefficient`), is positive and forward if it is negative.
 
 ## Conventions
 
 A state's immune density `r` is a function on `ℝ`; only its values on `[0, ∞)` enter the model.
 An equilibrium solves the stationary equations: the right-hand sides above vanish, and `r` is an
 integrable solution of `∂_τ r = -(β̄ β_{r0}(τ) λ + u) r` with `r(0) = α S + γ_A A + γ_I I`,
-written in integral form. Distances between states are those of `ℝ⁴ × L¹(0, ∞)`, the source's
-state space. With Lean's `x / 0 = 0`, `λ = 0` for a state with `N = 0`. Each result states the
-hypotheses its proof needs, mostly the source's standing hypotheses `Params.Admissible`.
+written in integral form. The distance between states is the extended distance of
+`ℝ⁴ × L¹(0, ∞)`, the source's state space, with Mathlib's `L¹` seminorm `eLpNorm · 1` on `(0, ∞)`
+for the densities. With Lean's `x / 0 = 0`, `λ = 0` for a state with `N = 0`. Each result states
+the hypotheses its proof needs, mostly the source's standing hypotheses `Params.Admissible`.
 
 ## Main definitions
 
 * `Params`, `Params.Admissible`: the parameters and the source's hypotheses on them.
 * `State`, `State.total`, `State.l1Dist`, `State.Nonneg`: states, their total population, the
-  distance of `ℝ⁴ × L¹(0, ∞)` and nonnegativity.
+  extended distance of `ℝ⁴ × L¹(0, ∞)` and nonnegativity.
 * `infectiousFraction`, `IsEquilibrium`: the weighted infectious fraction `λ` and the equilibria.
 * `diseaseFreeEquilibrium`, `infectivity`, `reinfectionIntegral`, `reproductionNumber`,
   `criticalBeta`: `P₀`, `K`, `J`, `R₀` and `β̄*`.
-* `bifurcationCoefficient`: the coefficient `a` of eq. (3).
+* `bifurcationCoefficient`: the coefficient `a` of eq. (3), with its misprint corrected.
 * `HasTranscriticalBifurcation`: a transcritical bifurcation from `P₀` at `β̄ = β̄*`, along a
   branch of equilibria parametrized by `E`, with a given slope of `β̄` against `E`.
 
@@ -97,12 +99,16 @@ hypotheses its proof needs, mostly the source's standing hypotheses `Params.Admi
 namespace Domains.Biology.Epidemiology.ImmunityAgeReinfection
 
 open MeasureTheory Set Filter Real
-open scoped Topology
+open scoped Topology ENNReal
 
 /-- **Immunity-age reinfection model: parameters.** The parameters of the model of Jing, Xue and
 Yang (2024), eq. (1)–(2), with no sign conditions (`Params.Admissible` gives the source's). The
 transmission rate to immune individuals of immunity age `τ` is `β_r(τ) = β̄ β_{r0}(τ)`; its scale
-`β̄`, the bifurcation parameter, is not a field. -/
+`β̄`, the bifurcation parameter, is not a field.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), eq. (1)–(2) and §1. -/
 structure Params where
   /-- Recruitment rate `Λ` of susceptible individuals. -/
   Λ : ℝ
@@ -131,9 +137,13 @@ structure Params where
   βr0 : ℝ → ℝ
 
 /-- **Immunity-age reinfection model: admissible parameters.** The source's standing hypotheses
-on the parameters (Jing, Xue and Yang 2024, §1): `Λ, α, u, μ, σ, γ_A, γ_I, β_s > 0`, a proportion
-`0 < ρ ≤ 1`, `θ, ε ∈ (0, 1]`, and a profile `β_{r0}` with values in `(0, 1]` on `[0, ∞)` that is
-increasing there. -/
+on the parameters: `Λ, α, u, μ, σ, γ_A, γ_I, β_s > 0`, a proportion `0 < ρ ≤ 1`,
+`θ, ε ∈ (0, 1]`, and a profile `β_{r0}` with values in `(0, 1]` on `[0, ∞)` that is increasing
+there.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1. -/
 structure Params.Admissible (p : Params) : Prop where
   Λ_pos : 0 < p.Λ
   α_pos : 0 < p.α
@@ -155,7 +165,11 @@ structure Params.Admissible (p : Params) : Prop where
 
 /-- **Immunity-age reinfection model: states.** A state `(S, E, A, I, r)` of the model: the
 numbers of susceptible, latent, asymptomatic and symptomatic individuals, and the density `r` of
-immune individuals over immunity age, of which only the values on `[0, ∞)` matter. -/
+immune individuals over immunity age, of which only the values on `[0, ∞)` matter.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), eq. (1). -/
 structure State where
   /-- Susceptible individuals `S`. -/
   S : ℝ
@@ -172,27 +186,60 @@ namespace State
 
 /-- **Immunity-age reinfection model: total population.** The total population
 `N = S + E + A + I + ∫₀^∞ r(τ) dτ` of a state (with Lean's convention that the integral of a
-non-integrable density is `0`). -/
+non-integrable density is `0`).
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1, after eq. (2). -/
 noncomputable def total (x : State) : ℝ :=
   x.S + x.E + x.A + x.I + ∫ τ in Ioi 0, x.r τ
 
-/-- **Immunity-age reinfection model: distance between states.** The distance
-`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r(τ) - r'(τ)| dτ` of two states (with Lean's
-convention that the integral of a non-integrable function is `0`; for integrable densities it is
-the distance of `ℝ⁴ × L¹(0, ∞)`). -/
-noncomputable def l1Dist (x y : State) : ℝ :=
-  |x.S - y.S| + |x.E - y.E| + |x.A - y.A| + |x.I - y.I| + ∫ τ in Ioi 0, |x.r τ - y.r τ|
+/-- **Immunity-age reinfection model: distance between states.** The extended distance
+`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ‖r - r'‖` of two states in `ℝ⁴ × L¹(0, ∞)`, the
+state space of the model, where `‖r - r'‖` is Mathlib's `L¹` seminorm `eLpNorm (r - r') 1` on
+`(0, ∞)`. For densities integrable on `(0, ∞)` it is
+`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r(τ) - r'(τ)| dτ` (`l1Dist_eq_ofReal`), and it
+is `∞` exactly when `r - r'` is not integrable on `(0, ∞)` (`l1Dist_eq_top_iff`).
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §2. -/
+noncomputable def l1Dist (x y : State) : ℝ≥0∞ :=
+  ENNReal.ofReal (|x.S - y.S| + |x.E - y.E| + |x.A - y.A| + |x.I - y.I|) +
+    eLpNorm (x.r - y.r) 1 (volume.restrict (Ioi 0))
 
 /-- **Immunity-age reinfection model: nonnegative states.** A state is nonnegative:
-`S, E, A, I ≥ 0` and `r(τ) ≥ 0` for every `τ ≥ 0`. -/
+`S, E, A, I ≥ 0` and `r(τ) ≥ 0` for every `τ ≥ 0`.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1. -/
 def Nonneg (x : State) : Prop :=
   0 ≤ x.S ∧ 0 ≤ x.E ∧ 0 ≤ x.A ∧ 0 ≤ x.I ∧ ∀ τ, 0 ≤ τ → 0 ≤ x.r τ
 
+-- For densities integrable on `(0, ∞)`, the distance is
+-- `|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r(τ) - r'(τ)| dτ`.
+theorem l1Dist_eq_ofReal {x y : State} (hx : IntegrableOn x.r (Ioi 0))
+    (hy : IntegrableOn y.r (Ioi 0)) :
+    x.l1Dist y = ENNReal.ofReal (|x.S - y.S| + |x.E - y.E| + |x.A - y.A| + |x.I - y.I| +
+      ∫ τ in Ioi 0, |x.r τ - y.r τ|) := by
+  have hint : Integrable (x.r - y.r) (volume.restrict (Ioi 0)) := hx.sub hy
+  rw [l1Dist, eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hint,
+    ← ENNReal.ofReal_add (by positivity) (integral_nonneg fun _ => norm_nonneg _)]
+  simp [Real.norm_eq_abs]
+
+-- The distance is `∞` exactly when the densities differ by a function not integrable on `(0, ∞)`.
+theorem l1Dist_eq_top_iff {x y : State} :
+    x.l1Dist y = ⊤ ↔ ¬ IntegrableOn (x.r - y.r) (Ioi 0) := by
+  rw [l1Dist, ENNReal.add_eq_top, IntegrableOn, ← memLp_one_iff_integrable, memLp_iff,
+    lt_top_iff_ne_top]
+  simp
+
 -- The latent coordinate is controlled by the distance.
-theorem abs_E_sub_le_l1Dist (x y : State) : |x.E - y.E| ≤ x.l1Dist y := by
-  have h : 0 ≤ ∫ τ in Ioi 0, |x.r τ - y.r τ| := setIntegral_nonneg measurableSet_Ioi fun _ _ =>
-    abs_nonneg _
+theorem abs_E_sub_le_l1Dist (x y : State) : ENNReal.ofReal |x.E - y.E| ≤ x.l1Dist y := by
   unfold l1Dist
+  refine le_trans (ENNReal.ofReal_le_ofReal ?_) le_self_add
   linarith [abs_nonneg (x.S - y.S), abs_nonneg (x.A - y.A), abs_nonneg (x.I - y.I)]
 
 end State
@@ -204,7 +251,11 @@ variable (p : Params)
 /-- **Immunity-age reinfection model: weighted infectious fraction.** The weighted infectious
 fraction `λ = (θ E + ε A + I) / N` of a state, `N` its total population (`λ = 0` when `N = 0`).
 Susceptible individuals are infected at rate `β_s λ`, and immune individuals of immunity age `τ`
-at rate `β̄ β_{r0}(τ) λ`. -/
+at rate `β̄ β_{r0}(τ) λ`.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), eq. (1). -/
 noncomputable def infectiousFraction (x : State) : ℝ :=
   (p.θ * x.E + p.ε * x.A + x.I) / x.total
 
@@ -217,7 +268,11 @@ the right-hand sides of the equations for `S`, `E`, `A` and `I` vanish,
 `β_{r0} r` are integrable on `(0, ∞)`; and `r` solves the stationary immunity-age equation
 `∂_τ r = -(β̄ β_{r0}(τ) λ + u) r` with boundary value `r(0) = α S + γ_A A + γ_I I`, in integral
 form: `r(τ) = α S + γ_A A + γ_I I - ∫₀^τ (β̄ β_{r0}(h) λ + u) r(h) dh` for every `τ ≥ 0`. No sign
-condition is imposed on `x`. -/
+condition is imposed on `x`.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), eq. (1)–(2) and §2. -/
 structure IsEquilibrium (βbar : ℝ) (x : State) : Prop where
   integrableOn_r : IntegrableOn x.r (Ioi 0)
   integrableOn_mul_r : IntegrableOn (fun τ => p.βr0 τ * x.r τ) (Ioi 0)
@@ -231,7 +286,11 @@ structure IsEquilibrium (βbar : ℝ) (x : State) : Prop where
 
 /-- **Immunity-age reinfection model: disease-free equilibrium.** The disease-free equilibrium
 `P₀ = (S⁰, 0, 0, 0, r⁰)` of the model, with `S⁰ = Λ / (α + u)` and
-`r⁰(τ) = α Λ / (α + u) e^{-u τ}` (Jing, Xue and Yang 2024, §1). -/
+`r⁰(τ) = α Λ / (α + u) e^{-u τ}`.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1. -/
 noncomputable def diseaseFreeEquilibrium : State where
   S := p.Λ / (p.α + p.u)
   E := 0
@@ -240,20 +299,31 @@ noncomputable def diseaseFreeEquilibrium : State where
   r τ := p.α * p.Λ / (p.α + p.u) * exp (-p.u * τ)
 
 /-- **Immunity-age reinfection model: infectivity factor.** The factor
-`K = θ + (1 - ρ) σ ε / (γ_A + u) + ρ σ / (γ_I + μ + u)` of the basic reproduction number (Jing,
-Xue and Yang 2024, §1). -/
+`K = θ + (1 - ρ) σ ε / (γ_A + u) + ρ σ / (γ_I + μ + u)` of the basic reproduction number.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1. -/
 noncomputable def infectivity : ℝ :=
   p.θ + (1 - p.ρ) * p.σ * p.ε / (p.γA + p.u) + p.ρ * p.σ / (p.γI + p.μ + p.u)
 
 /-- **Immunity-age reinfection model: survival-weighted reinfection profile.**
-`J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`, the reinfection profile weighted by survival. -/
+`J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`, the reinfection profile weighted by survival.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), eq. (3). -/
 noncomputable def reinfectionIntegral : ℝ :=
   ∫ τ in Ioi 0, p.βr0 τ * exp (-p.u * τ)
 
 /-- **Immunity-age reinfection model: basic reproduction number.** The basic reproduction
-number at reinfection scale `βbar` (Jing, Xue and Yang 2024, §1),
+number at reinfection scale `βbar`,
 `R₀ = (β_s S⁰ + ∫₀^∞ β̄ β_{r0}(τ) r⁰(τ) dτ) K / ((σ + u) N₀)`, where `(S⁰, 0, 0, 0, r⁰)` is the
-disease-free equilibrium, `N₀ = S⁰ + ∫₀^∞ r⁰` its total population and `K` the `infectivity`. -/
+disease-free equilibrium, `N₀ = S⁰ + ∫₀^∞ r⁰` its total population and `K` the `infectivity`.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1. -/
 noncomputable def reproductionNumber (βbar : ℝ) : ℝ :=
   (p.βs * p.diseaseFreeEquilibrium.S +
       ∫ τ in Ioi 0, βbar * p.βr0 τ * p.diseaseFreeEquilibrium.r τ) * p.infectivity /
@@ -262,20 +332,28 @@ noncomputable def reproductionNumber (βbar : ℝ) : ℝ :=
 /-- **Immunity-age reinfection model: critical reinfection scale.** The critical reinfection
 scale `β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, with `K` the `infectivity` and `J` the
 `reinfectionIntegral`: under `Params.Admissible` it is the value of `β̄` at which `R₀ = 1`
-(`reproductionNumber_eq_one_iff`). -/
+(`reproductionNumber_eq_one_iff`).
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), §1. -/
 noncomputable def criticalBeta : ℝ :=
   ((p.σ + p.u) * (p.α + p.u) / (p.u * p.infectivity) - p.βs) / (p.α * p.reinfectionIntegral)
 
 /-- **Immunity-age reinfection model: bifurcation coefficient.** The coefficient `a` of the
-quadratic nonlinearity at `(P₀, β̄*)` (Jing, Xue and Yang 2024, eq. (3)): with `K` the
-`infectivity`, `J` the `reinfectionIntegral` and `β̄*` the `criticalBeta`, `a` is `(2 u / Λ) K`
-times
+quadratic nonlinearity at `(P₀, β̄*)`, given by eq. (3) with its misprint corrected: with `K`
+the `infectivity`, `J` the `reinfectionIntegral` and `β̄*` the `criticalBeta`, `a` is
+`(2 u / Λ) K` times
 `β̄* J (α (σ + u) / (α + u) + γ_A (1 - ρ) σ / (γ_A + u) + γ_I ρ σ / (γ_I + μ + u))`
 `- u / (α + u) (β_s + α β̄* J) (1 + (1 - ρ) σ / u + (γ_I + u) ρ σ / (u (γ_I + μ + u)))`
 `- α u / (α + u) (β̄*)² K ∫₀^∞ β_{r0}(τ) e^{-u τ} ∫₀^τ β_{r0}(h) dh dτ`.
 The source's eq. (3) prints the term `(γ_I + u) ρ σ / (γ_I + μ + u)`, without the factor
 `1 / u`; the term here is `x̂₄ (1 + γ_I / u)` for the component `x̂₄ = ρ σ / (γ_I + μ + u)` of the
-source's kernel vector `x̂` (§2). -/
+source's kernel vector `x̂` (§2).
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), eq. (3) and §2. -/
 noncomputable def bifurcationCoefficient : ℝ :=
   2 * p.u / p.Λ * p.infectivity *
     (p.criticalBeta * p.reinfectionIntegral *
@@ -292,18 +370,23 @@ noncomputable def bifurcationCoefficient : ℝ :=
 reinfection scale has slope `slope ≠ 0` against `E` at `E = 0`: there are
 `δ > 0` and, for `0 < |s| < δ`, equilibria `φ s` with `E = s` at reinfection scales `b s`, where
 `b 0 = β̄*` and `b` has derivative `slope` at `0`; the equilibria with `s > 0` are nonnegative;
-`φ s` tends to `P₀` in `ℝ⁴ × L¹(0, ∞)` as `s → 0`; and every equilibrium `x` with `E ≠ 0` within
-`δ` of `P₀`, at a reinfection scale `β̄` within `δ` of `β̄*`, lies on the branch: `β̄ = b x.E`.
-Under `Params.Admissible`, a negative slope makes the bifurcation backward (endemic equilibria
-near `P₀` have `R₀ < 1`, `HasTranscriticalBifurcation.backward`), a positive one forward
-(`HasTranscriticalBifurcation.forward`). -/
+`φ s` tends to `P₀` in `ℝ⁴ × L¹(0, ∞)` (`State.l1Dist`) as `s → 0`; and every equilibrium `x`
+with `E ≠ 0` within `δ` of `P₀`, at a reinfection scale `β̄` within `δ` of `β̄*`, has the branch's
+reinfection scale: `β̄ = b x.E`. Under `Params.Admissible`, a negative slope makes the bifurcation
+backward (endemic equilibria near `P₀` have `R₀ < 1`, `HasTranscriticalBifurcation.backward`), a
+positive one forward (`HasTranscriticalBifurcation.forward`).
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), Theorem 1.1 and §2. -/
 def HasTranscriticalBifurcation (slope : ℝ) : Prop :=
   slope ≠ 0 ∧ ∃ δ > 0, ∃ (b : ℝ → ℝ) (φ : ℝ → State),
     b 0 = p.criticalBeta ∧ HasDerivAt b slope 0 ∧
     (∀ s ∈ Ioo (-δ) δ, s ≠ 0 → p.IsEquilibrium (b s) (φ s) ∧ (φ s).E = s) ∧
     (∀ s ∈ Ioo 0 δ, (φ s).Nonneg) ∧
     Tendsto (fun s => (φ s).l1Dist p.diseaseFreeEquilibrium) (𝓝[≠] 0) (𝓝 0) ∧
-    ∀ βbar x, |βbar - p.criticalBeta| < δ → x.l1Dist p.diseaseFreeEquilibrium < δ →
+    ∀ βbar x, |βbar - p.criticalBeta| < δ →
+      x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal δ →
       p.IsEquilibrium βbar x → x.E ≠ 0 → βbar = b x.E
 
 variable {p}
@@ -511,7 +594,7 @@ theorem criticalBeta_pos_iff (hp : p.Admissible) :
   (reproductionNumber_lt_one_iff hp).symm
 
 theorem abs_E_le_l1Dist_diseaseFreeEquilibrium (x : State) :
-    |x.E| ≤ x.l1Dist p.diseaseFreeEquilibrium := by
+    ENNReal.ofReal |x.E| ≤ x.l1Dist p.diseaseFreeEquilibrium := by
   simpa [diseaseFreeEquilibrium] using x.abs_E_sub_le_l1Dist p.diseaseFreeEquilibrium
 
 -- A transcritical bifurcation with negative slope is backward: arbitrarily close to `β̄*` and
@@ -520,9 +603,11 @@ theorem abs_E_le_l1Dist_diseaseFreeEquilibrium (x : State) :
 -- `R₀ < 1` (under `Params.Admissible`).
 theorem HasTranscriticalBifurcation.backward (hp : p.Admissible) {m : ℝ}
     (h : p.HasTranscriticalBifurcation m) (hm : m < 0) :
-    (∀ η > 0, ∃ βbar x, |βbar - p.criticalBeta| < η ∧ x.l1Dist p.diseaseFreeEquilibrium < η ∧
+    (∀ η > 0, ∃ βbar x, |βbar - p.criticalBeta| < η ∧
+      x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal η ∧
       p.IsEquilibrium βbar x ∧ x.Nonneg ∧ 0 < x.E ∧ p.reproductionNumber βbar < 1) ∧
-    ∃ δ > 0, ∀ βbar x, |βbar - p.criticalBeta| < δ → x.l1Dist p.diseaseFreeEquilibrium < δ →
+    ∃ δ > 0, ∀ βbar x, |βbar - p.criticalBeta| < δ →
+      x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal δ →
       p.IsEquilibrium βbar x → 0 < x.E → p.reproductionNumber βbar < 1 := by
   obtain ⟨-, δ, hδ, b, φ, hb0, hderiv, hex, hnn, htend, huniq⟩ := h
   have hsub : Ioi (0 : ℝ) ⊆ {0}ᶜ := fun s hs => mem_compl_singleton_iff.mpr (ne_of_gt hs)
@@ -543,8 +628,8 @@ theorem HasTranscriticalBifurcation.backward (hp : p.Admissible) {m : ℝ}
       have h2 : ∀ᶠ s in 𝓝 (0 : ℝ), |b s - p.criticalBeta| < η :=
         (Metric.tendsto_nhds.mp this η hη).mono fun s hs => by simpa [Real.dist_eq] using hs
       exact nhdsWithin_le_nhds h2
-    have hd : ∀ᶠ s in 𝓝[>] (0 : ℝ), (φ s).l1Dist p.diseaseFreeEquilibrium < η :=
-      nhdsWithin_mono _ hsub (htend.eventually (gt_mem_nhds hη))
+    have hd : ∀ᶠ s in 𝓝[>] (0 : ℝ), (φ s).l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal η :=
+      nhdsWithin_mono _ hsub (htend.eventually (gt_mem_nhds (ENNReal.ofReal_pos.mpr hη)))
     have hI : ∀ᶠ s in 𝓝[>] (0 : ℝ), s ∈ Ioo 0 δ := Ioo_mem_nhdsGT hδ
     obtain ⟨s, hs1, hs2, hs3, hs4⟩ := (hslope.and (hb.and (hd.and hI))).exists
     have hs0 : s ≠ 0 := ne_of_gt hs4.1
@@ -554,12 +639,13 @@ theorem HasTranscriticalBifurcation.backward (hp : p.Admissible) {m : ℝ}
   · obtain ⟨δ₁, hδ₁, hδ₁s⟩ := (mem_nhdsGT_iff_exists_Ioo_subset).mp hslope
     refine ⟨min δ δ₁, lt_min hδ hδ₁, fun βbar x hβ hx heq hE => ?_⟩
     have hβδ : |βbar - p.criticalBeta| < δ := lt_of_lt_of_le hβ (min_le_left _ _)
-    have hxδ : x.l1Dist p.diseaseFreeEquilibrium < δ := lt_of_lt_of_le hx (min_le_left _ _)
+    have hxδ : x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal δ :=
+      lt_of_lt_of_le hx (ENNReal.ofReal_le_ofReal (min_le_left _ _))
     have hβb := huniq βbar x hβδ hxδ heq (ne_of_gt hE)
     have hEδ₁ : x.E < δ₁ := by
-      have := abs_E_le_l1Dist_diseaseFreeEquilibrium (p := p) x
-      rw [abs_of_pos hE] at this
-      exact lt_of_le_of_lt this (lt_of_lt_of_le hx (min_le_right _ _))
+      have h1 := lt_of_le_of_lt (abs_E_le_l1Dist_diseaseFreeEquilibrium (p := p) x) hx
+      rw [ENNReal.ofReal_lt_ofReal_iff (lt_min hδ hδ₁), abs_of_pos hE] at h1
+      exact lt_of_lt_of_le h1 (min_le_right _ _)
     have hlt : b x.E < p.criticalBeta := hδ₁s ⟨hE, hEδ₁⟩
     rw [hβb]
     exact (reproductionNumber_lt_one_iff hp).mpr hlt
@@ -570,9 +656,11 @@ theorem HasTranscriticalBifurcation.backward (hp : p.Admissible) {m : ℝ}
 -- `R₀ > 1` (under `Params.Admissible`).
 theorem HasTranscriticalBifurcation.forward (hp : p.Admissible) {m : ℝ}
     (h : p.HasTranscriticalBifurcation m) (hm : 0 < m) :
-    (∀ η > 0, ∃ βbar x, |βbar - p.criticalBeta| < η ∧ x.l1Dist p.diseaseFreeEquilibrium < η ∧
+    (∀ η > 0, ∃ βbar x, |βbar - p.criticalBeta| < η ∧
+      x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal η ∧
       p.IsEquilibrium βbar x ∧ x.Nonneg ∧ 0 < x.E ∧ 1 < p.reproductionNumber βbar) ∧
-    ∃ δ > 0, ∀ βbar x, |βbar - p.criticalBeta| < δ → x.l1Dist p.diseaseFreeEquilibrium < δ →
+    ∃ δ > 0, ∀ βbar x, |βbar - p.criticalBeta| < δ →
+      x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal δ →
       p.IsEquilibrium βbar x → 0 < x.E → 1 < p.reproductionNumber βbar := by
   obtain ⟨-, δ, hδ, b, φ, hb0, hderiv, hex, hnn, htend, huniq⟩ := h
   have hsub : Ioi (0 : ℝ) ⊆ {0}ᶜ := fun s hs => mem_compl_singleton_iff.mpr (ne_of_gt hs)
@@ -592,8 +680,8 @@ theorem HasTranscriticalBifurcation.forward (hp : p.Admissible) {m : ℝ}
       have h2 : ∀ᶠ s in 𝓝 (0 : ℝ), |b s - p.criticalBeta| < η :=
         (Metric.tendsto_nhds.mp this η hη).mono fun s hs => by simpa [Real.dist_eq] using hs
       exact nhdsWithin_le_nhds h2
-    have hd : ∀ᶠ s in 𝓝[>] (0 : ℝ), (φ s).l1Dist p.diseaseFreeEquilibrium < η :=
-      nhdsWithin_mono _ hsub (htend.eventually (gt_mem_nhds hη))
+    have hd : ∀ᶠ s in 𝓝[>] (0 : ℝ), (φ s).l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal η :=
+      nhdsWithin_mono _ hsub (htend.eventually (gt_mem_nhds (ENNReal.ofReal_pos.mpr hη)))
     have hI : ∀ᶠ s in 𝓝[>] (0 : ℝ), s ∈ Ioo 0 δ := Ioo_mem_nhdsGT hδ
     obtain ⟨s, hs1, hs2, hs3, hs4⟩ := (hslope.and (hb.and (hd.and hI))).exists
     have hs0 : s ≠ 0 := ne_of_gt hs4.1
@@ -603,12 +691,13 @@ theorem HasTranscriticalBifurcation.forward (hp : p.Admissible) {m : ℝ}
   · obtain ⟨δ₁, hδ₁, hδ₁s⟩ := (mem_nhdsGT_iff_exists_Ioo_subset).mp hslope
     refine ⟨min δ δ₁, lt_min hδ hδ₁, fun βbar x hβ hx heq hE => ?_⟩
     have hβδ : |βbar - p.criticalBeta| < δ := lt_of_lt_of_le hβ (min_le_left _ _)
-    have hxδ : x.l1Dist p.diseaseFreeEquilibrium < δ := lt_of_lt_of_le hx (min_le_left _ _)
+    have hxδ : x.l1Dist p.diseaseFreeEquilibrium < ENNReal.ofReal δ :=
+      lt_of_lt_of_le hx (ENNReal.ofReal_le_ofReal (min_le_left _ _))
     have hβb := huniq βbar x hβδ hxδ heq (ne_of_gt hE)
     have hEδ₁ : x.E < δ₁ := by
-      have := abs_E_le_l1Dist_diseaseFreeEquilibrium (p := p) x
-      rw [abs_of_pos hE] at this
-      exact lt_of_le_of_lt this (lt_of_lt_of_le hx (min_le_right _ _))
+      have h1 := lt_of_le_of_lt (abs_E_le_l1Dist_diseaseFreeEquilibrium (p := p) x) hx
+      rw [ENNReal.ofReal_lt_ofReal_iff (lt_min hδ hδ₁), abs_of_pos hE] at h1
+      exact lt_of_lt_of_le h1 (min_le_right _ _)
     have hlt : p.criticalBeta < b x.E := hδ₁s ⟨hE, hEδ₁⟩
     rw [hβb]
     exact (one_lt_reproductionNumber_iff hp).mpr hlt

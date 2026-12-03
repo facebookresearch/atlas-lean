@@ -315,7 +315,28 @@ example : sourceParams.Admissible where
 example (x : State) : x.l1Dist x = 0 := by
   simp [State.l1Dist]
 
-example (x : State) (p : Params) : |x.E| ≤ x.l1Dist p.diseaseFreeEquilibrium :=
+-- The densities `e^{-τ}` and `0` are at distance `∫₀^∞ e^{-τ} dτ = 1`.
+example : (⟨0, 0, 0, 0, fun τ => exp (-1 * τ)⟩ : State).l1Dist ⟨0, 0, 0, 0, fun _ => 0⟩ = 1 := by
+  rw [State.l1Dist_eq_ofReal (integrableOn_exp_mul_Ioi (by norm_num) 0) integrableOn_zero]
+  have h : ∫ τ in Ioi (0 : ℝ), |exp (-1 * τ) - 0| = 1 := by
+    have := integral_const_mul_exp_Ioi 1 one_pos
+    simp only [one_mul, div_one] at this
+    simpa [abs_of_pos (exp_pos _)] using this
+  dsimp only
+  rw [h]
+  norm_num
+
+-- A density that is not integrable is at distance `∞` from `0`.
+example : (⟨0, 0, 0, 0, fun _ => 1⟩ : State).l1Dist ⟨0, 0, 0, 0, fun _ => 0⟩ = ⊤ := by
+  rw [State.l1Dist_eq_top_iff]
+  have h1 : ((fun _ : ℝ => (1 : ℝ)) - fun _ => 0) = fun _ => 1 := by
+    funext
+    simp
+  dsimp only
+  rw [h1, integrableOn_const_iff]
+  simp [Real.volume_Ioi]
+
+example (x : State) (p : Params) : ENNReal.ofReal |x.E| ≤ x.l1Dist p.diseaseFreeEquilibrium :=
   Params.abs_E_le_l1Dist_diseaseFreeEquilibrium x
 
 -- A transcritical bifurcation has a nonzero slope.
