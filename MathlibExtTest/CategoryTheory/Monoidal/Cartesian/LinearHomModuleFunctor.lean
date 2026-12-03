@@ -187,3 +187,86 @@ example (e : M ≅ M') (d : N ≅ N') :
 end Commutative
 
 end LinearHomModuleFunctorTest
+
+namespace LinearHomModuleFixedMapsTest
+
+open ModuleObjCat
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  {R : C} [CommRingObj R]
+
+section FixedPostcomposition
+
+variable (M : ModuleObjCat R) {N P : ModuleObjCat R}
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [HasEqualizer (lawLhs M N) (lawRhs M N)] [HasEqualizer (lawLhs M P) (lawRhs M P)]
+
+example (f : N ⟶ P) : (linearHomModulePostcomp M f).hom = postcomp f := rfl
+
+example (f : N ⟶ P) :
+    (linearHomModulePostcomp M f).hom ≫ linearHomι M P =
+      linearHomι M N ≫ (ihom M.X).map f.hom := postcomp_linearHomι f
+
+/-- Fixed postcomposition needs no closedness for `N.X` or `P.X`. -/
+example (f : N ⟶ P) {A : C} (x : A ⟶ M.X) (φ : A ⟶ linearHom M N) :
+    evaluationPoints M P x (φ ≫ (linearHomModulePostcomp M f).hom) =
+      evaluationPoints M N x φ ≫ f.hom := evaluationPoints_postcomp f x φ
+
+example (f g : N ⟶ P) :
+    linearHomModulePostcomp M (f + g) =
+      linearHomModulePostcomp M f + linearHomModulePostcomp M g :=
+  linearHomModulePostcomp_add M f g
+
+example (f : N ⟶ P) {A : C} (c : A ⟶ R) (φ : A ⟶ linearHom M N) :
+    (lift c φ ≫ linearHomSMul M N) ≫ (linearHomModulePostcomp M f).hom =
+      lift c (φ ≫ (linearHomModulePostcomp M f).hom) ≫ linearHomSMul M P :=
+  linearHomSMul_postcomp M f c φ
+
+end FixedPostcomposition
+
+section FixedPrecomposition
+
+variable {M N : ModuleObjCat R} (P : ModuleObjCat R)
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [Closed N.X] [Closed (N.X ⊗ N.X)] [Closed (R ⊗ N.X)]
+  [HasEqualizer (lawLhs N P) (lawRhs N P)] [HasEqualizer (lawLhs M P) (lawRhs M P)]
+
+example (f : M ⟶ N) : (linearHomModulePrecomp f P).hom = precomp f P := rfl
+
+example (f : M ⟶ N) :
+    (linearHomModulePrecomp f P).hom ≫ linearHomι M P =
+      linearHomι N P ≫ (MonoidalClosed.pre f.hom).app P.X := precomp_linearHomι f P
+
+example (f : M ⟶ N) {A : C} (x : A ⟶ M.X) (φ : A ⟶ linearHom N P) :
+    evaluationPoints M P x (φ ≫ (linearHomModulePrecomp f P).hom) =
+      evaluationPoints N P (x ≫ f.hom) φ := evaluationPoints_precomp f P x φ
+
+example (f g : M ⟶ N) :
+    linearHomModulePrecomp (f + g) P = linearHomModulePrecomp f P + linearHomModulePrecomp g P :=
+  linearHomModulePrecomp_add f g P
+
+example (f : M ⟶ N) {A : C} (c : A ⟶ R) (φ : A ⟶ linearHom N P) :
+    (lift c φ ≫ linearHomSMul N P) ≫ (linearHomModulePrecomp f P).hom =
+      lift c (φ ≫ (linearHomModulePrecomp f P).hom) ≫ linearHomSMul M P :=
+  linearHomSMul_precomp f P c φ
+
+end FixedPrecomposition
+
+section FixedCongruence
+
+variable {M M' N N' : ModuleObjCat R}
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [Closed M'.X] [Closed (M'.X ⊗ M'.X)] [Closed (R ⊗ M'.X)]
+  [HasEqualizer (lawLhs M N) (lawRhs M N)]
+  [HasEqualizer (lawLhs M' N) (lawRhs M' N)] [HasEqualizer (lawLhs M' N') (lawRhs M' N')]
+
+/-- The congruence needs only its three actual carriers, not the unused `(M,N')` equalizer. -/
+example (e : M ≅ M') (d : N ≅ N') :
+    (linearHomModuleCongrIso e d).inv.hom = postcomp d.inv ≫ precomp e.hom N := rfl
+
+example (e : M ≅ M') (d : N ≅ N') :
+    (forget R).mapIso (linearHomModuleCongrIso e d) = linearHomCongrIso e d := Iso.ext rfl
+
+end FixedCongruence
+
+end LinearHomModuleFixedMapsTest

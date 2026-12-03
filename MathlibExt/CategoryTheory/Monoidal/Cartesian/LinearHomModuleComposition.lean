@@ -160,6 +160,33 @@ lemma composeLinearFamily_add_right {T : C}
     composeLinearFamily_reindex, composeLinearFamily_reindex, composeLinearFamily_value,
     composeLinearFamily_value]
 
+variable (M N P)
+
+/-- For an internal ring `R` in a braided Cartesian category, suppose `M.X`, `M.X ⊗ M.X`,
+`R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining equalizers for `(M,N)`,
+`(N,P)` and `(M,P)` exist. Under the native inclusions, internal linear composition is the
+restriction of Mathlib's ambient `MonoidalClosed.comp M.X N.X P.X`. -/
+lemma linearHomComposition_linearHomι :
+    linearHomComposition M N P ≫ linearHomι M P =
+      (linearHomι M N ⊗ₘ linearHomι N P) ≫ MonoidalClosed.comp M.X N.X P.X := by
+  apply MonoidalClosed.uncurry_injective
+  rw [MonoidalClosed.uncurry_natural_left, MonoidalClosed.uncurry_natural_left,
+    MonoidalClosed.comp, MonoidalClosed.uncurry_curry]
+  change linearHomEvaluation M P (linearHomComposition M N P) =
+    (M.X ◁ (linearHomι M N ⊗ₘ linearHomι N P)) ≫
+      MonoidalClosed.compTranspose M.X N.X P.X
+  rw [linearHomComposition, classifyLinearEvaluation_evaluation]
+  unfold composeLinearEvaluation linearHomEvaluation evaluation MonoidalClosed.compTranspose
+  simp only [lift_whiskerLeft_assoc]
+  simp only [← Category.assoc]
+  apply congrArg (fun k ↦ k ≫ (ihom.ev N.X).app P.X)
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [lift_fst, Category.assoc, whiskerRight_fst]
+    simp only [← Category.assoc]
+    apply congrArg (fun k ↦ k ≫ (ihom.ev M.X).app N.X)
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  · simp
+
 end Composable
 
 section Associativity
@@ -211,6 +238,19 @@ lemma linearHomIdentity_value {T : C} (q : T ⟶ 𝟙_ C) (x : T ⟶ M.X) :
     evaluationPoints M M x (q ≫ linearHomIdentity M) = x := by
   rw [linearHomIdentity, classifyLinearEvaluation_value]
   exact lift_fst _ _
+
+/-- For an internal ring `R` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
+`R ⊗ M.X` closed and the defining equalizer for `(M,M)`, the native inclusion sends the linear
+identity classifier to Mathlib's ambient `MonoidalClosed.id M.X`. -/
+lemma linearHomIdentity_linearHomι :
+    linearHomIdentity M ≫ linearHomι M M = MonoidalClosed.id M.X := by
+  apply MonoidalClosed.uncurry_injective
+  rw [MonoidalClosed.uncurry_natural_left]
+  change linearHomEvaluation M M (linearHomIdentity M) =
+    MonoidalClosed.uncurry (MonoidalClosed.id M.X)
+  rw [linearHomIdentity, classifyLinearEvaluation_evaluation, MonoidalClosed.id,
+    MonoidalClosed.uncurry_curry]
+  exact (rightUnitor_hom M.X).symm
 
 end Identity
 
