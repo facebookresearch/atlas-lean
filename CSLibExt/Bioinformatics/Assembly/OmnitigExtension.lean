@@ -14,29 +14,34 @@ import Mathlib.Data.List.Chain
 import Mathlib.Data.List.Infix
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.Nat.Find
+-- Reuse the private walk and omnitig lemmas of the Omnitig module in the proofs.
+import all CSLibExt.Bioinformatics.Assembly.Omnitig
 
 /-!
 # Extension property of omnitigs
 
-An omnitig is a walk that is a subwalk of every circular edge-covering walk of a graph
-(`Cslib.Bioinformatics.Assembly.Omnitig`). Cairo, Rizzi, Tomescu and Zirondelli extend an omnitig
-`fW` that starts with a join arc `f` (an arc whose head has in-degree at least two) one arc at a
-time: by their Extension Property, `fWg` is an omnitig when `g` is the only arc leaving the end of
-`fW` from whose head `h(f)` can be reached in `G ∖ f`, so one reachability query per candidate arc
-decides each step.
+An omnitig is a walk `e₀ … e_t` with no forbidden path: no nonempty path from the tail of some
+`e_j` to the head of some `e_{i-1}`, with `1 ≤ i ≤ j ≤ t`, whose first arc differs from `e_j` and
+whose last arc differs from `e_{i-1}` (`Cslib.Bioinformatics.Assembly.Omnitig`). When a circular
+edge-covering walk exists, the omnitigs are exactly the nonempty walks that occur in all of them
+(`IsOmnitig.isSafe`, `isOmnitig_of_isSafe`). Cairo,
+Rizzi, Tomescu and Zirondelli extend an omnitig `fW` that starts with a join arc `f`, an arc whose
+head has in-degree at least two, one arc at a time. Their Extension Property states that `fWg` is
+an omnitig exactly when `g` is the only arc leaving the end of `fW` from whose head `h(f)` can be
+reached in `G ∖ f`, so that one reachability query per candidate arc decides each step. As
+stated, it needs two corrections (see the design notes).
 
 ## Main results
 
 * `isOmnitig_extension_property`: let `G` be a multigraph in which every node reaches every node
-  by a walk, `f` an arc such that some other arc has the same head, and `f :: W` an omnitig. Then
-  (1) if no arc of `W` has head `h(f)`, `fWg` is an omnitig exactly when `g` is the only arc other
-  than `f` that leaves the end of `fW` and from whose head a walk avoiding `f` leads to `h(f)`;
-  (2) at most one arc `g` makes `fWg` an omnitig, with no condition on `W`; (3) the step
-  `extensionStep`, given a duplicate-free list of the arcs other than `f` leaving the end of `fW`
-  and an oracle that answers those reachability questions, makes one query per arc of the list
-  and, when no arc of `W` has head `h(f)`, returns the arc that extends `fW`, if any.
-* `exists_walk_avoiding_iff`: a walk avoiding `f` leads from `u` to `v` exactly when `u = v` or a
-  path avoiding `f` does.
+  by a walk, `f` an arc such that some other arc has the same head, and `f :: W` an omnitig.
+  (1a) If `fWg` is an omnitig, then `g ≠ f`, and `g` is the only arc other than `f` that leaves the
+  end of `fW` and from whose head a walk avoiding `f` leads to `h(f)`. (1b) Conversely, if no arc
+  of `W` has head `h(f)` and `g` is such an only arc, then `fWg` is an omnitig. (2) At most one arc
+  `g` makes `fWg` an omnitig. (3) The step `extensionStep`, given a duplicate-free list of the
+  arcs other than `f` leaving the end of `fW` and an oracle that answers those reachability
+  questions, makes one query per arc of the list, and, when no arc of `W` has head `h(f)`, it
+  returns the arc that extends `fW`, if any.
 
 ## Design notes
 
@@ -45,20 +50,21 @@ decides each step.
   turns such a walk into a path.
 * The source assumes `G` finite and not a single closed path. Neither is needed: every node of a
   closed path has in-degree one, so a join arc already rules that case out.
-* The source's Theorem 6 states (1) for every omnitig `fW` and every arc `g` of `G`. As written it
-  fails in two ways, both in the multigraph with one node and two loops `a`, `b`, with `f = a`:
-  for `W = []` the walk `[a, b]` is an omnitig, although `a` itself also leaves the end of `fW`
-  and reaches `h(f)` in `G ∖ f` by the empty walk, so `g` must range over the arcs other than `f`;
-  for `W = [b]`, `b` is the only arc other than `f` that qualifies, yet `[a, b, b]` is not an
-  omnitig (the loop `a` is a forbidden path), so `W` must not return to `h(f)`. The source's
-  proof of its Lemma 30 indexes the nodes of `W` as those of a path. When no arc of `W` has head
-  `h(f)`, `W` is a prefix of every closed path through a sibling join arc of `f` (an argument of
-  the source's Lemma 16), hence a path, and the argument goes through.
-* Running time: the source answers each query in constant time after linear preprocessing with
-  the data structure of Georgiadis et al. (its Theorem 7), and gets constant time per step after
-  making the degrees constant (its Section 6.1). Statement (3) counts oracle queries in Cslib's
-  cost monad `TimeM`, one tick per query; the data structure and the degree transformation are
-  not modelled.
+* The source's Theorem 6 states the equivalence of (1a) and (1b) for every omnitig `fW` and every
+  arc `g` of `G`. As written it fails in two ways, both in the multigraph with one node and two
+  loops `a`, `b`, with `f = a`. For `W = []` the walk `[a, b]` is an omnitig, although `a` itself
+  also leaves the end of `fW` and reaches `h(f)` in `G ∖ f` by the empty walk, so `g` must range
+  over the arcs other than `f`; with that change the forward implication (1a) holds for every
+  omnitig `fW`. For `W = [b]`, `b` is the only arc other than `f` that qualifies, yet `[a, b, b]`
+  is not an omnitig (the loop `a` is a forbidden path), so the converse needs a condition on `W`.
+  The source's proof of its Lemma 30 indexes the nodes of `W` as those of a path. When no arc of
+  `W` has head `h(f)`, `W` is a prefix of every closed path through a sibling join arc of `f` (an
+  argument of the source's Lemma 16), hence a path, and the argument goes through. This
+  condition is sufficient, not necessary.
+* Running time: statement (3) counts oracle queries in Cslib's cost monad `TimeM`, one tick per
+  query. The source's linear preprocessing and constant query time (the data structure of
+  Georgiadis et al., its Theorem 7) and its constant-degree transformation (its Section 6.1) are
+  not proved here; they are statable with `TimeM`.
 
 ## References
 
@@ -620,7 +626,13 @@ def extensionQueries (G : Multigraph V E) (reach : V → Bool) : List E → Time
 /-- **Omnitig extension step with a reachability oracle.** A computation in Cslib's cost monad
 `TimeM` that queries the oracle `reach` once for the head of each entry of the list `out`, at a
 cost of one tick per query and no other cost, and returns `some g` when exactly one entry of `out`
-has a successful query and that entry is `g`, and `none` otherwise. -/
+has a successful query and that entry is `g`, and `none` otherwise.
+
+Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
+to theory: safe, complete and linear-time*, arXiv:2002.10498v3, the function `RightExtension` of
+Algorithm 1 and Algorithm 4 (`IsOmnitigRightExtension`). Their candidates are all the arcs that
+leave the end of the omnitig, its first arc `f` included; this step takes its candidates from
+`out`, which `isOmnitig_extension_property` takes to leave out `f`. -/
 def extensionStep (G : Multigraph V E) (reach : V → Bool) (out : List E) :
     TimeM ℕ (Option E) := do
   let S ← extensionQueries G reach out
@@ -679,11 +691,12 @@ private theorem filter_eq_singleton_iff {l : List E} (hl : l.Nodup) (P : E → B
 every node by a walk, let `f` be a join arc (some arc `f' ≠ f` has the same head `h(f)`), let
 `f :: W` (the walk `fW`) be an omnitig, and let `x` be the head of the last arc of `fW`. Say that an
 arc `g` reaches back when a walk of `G` that avoids `f`, that is a walk of `G ∖ f`, leads from the
-head of `g` to `h(f)`; the walk may be empty. Then:
+head of `g` to `h(f)`; the walk may be empty. Call `g` the unique candidate when `g ≠ f`, `g`
+leaves `x`, `g` reaches back, and every arc `g' ≠ f` that leaves `x` and reaches back equals `g`.
+Then:
 
-1. if no arc of `W` has head `h(f)`, then for every arc `g`, `fWg` is an omnitig if and only if
-   `g ≠ f`, `g` leaves `x`, `g` reaches back, and every arc `g' ≠ f` that leaves `x` and reaches
-   back equals `g`;
+1. (a) for every arc `g`, if `fWg` is an omnitig, then `g` is the unique candidate; (b) if no arc
+   of `W` has head `h(f)`, then `fWg` is an omnitig for the unique candidate `g`, if there is one;
 2. at most one arc `g` makes `fWg` an omnitig;
 3. for every duplicate-free list `out` whose members are exactly the arcs `e ≠ f` leaving `x`,
    and every oracle `reach` that accepts a node `v` exactly when a walk of `G` avoiding `f` leads
@@ -691,22 +704,27 @@ head of `g` to `h(f)`; the walk may be empty. Then:
    one per candidate arc, and, if no arc of `W` has head `h(f)`, it returns `some g` exactly when
    `fWg` is an omnitig.
 
+The source states the equivalence of (1a) and (1b) for every omnitig `fW`, with `g` ranging over
+all arcs. Both changes are needed: in the multigraph with one node and two loops `a = f` and `b`,
+for `W = []` the walk `[a, b]` is an omnitig although `a` also leaves `x` and reaches back, and
+for `W = [b]` the walk `[a, b, b]` is not an omnitig although `b` is the unique candidate.
+
 Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
 to theory: safe, complete and linear-time*, ICALP 2021; arXiv:2002.10498v3, Theorem 6 (Extension
-Property) and its proof in Section 5.
-
-The source states (1) for every omnitig `fW`, with `g` ranging over all arcs. Both changes are
-needed: in the multigraph with one node and two loops `a = f` and `b`, for `W = []` the walk
-`[a, b]` is an omnitig although `a` also leaves `x` and reaches back, and for `W = [b]` the walk
-`[a, b, b]` is not an omnitig although `b` is the only arc other than `a` that leaves `x` and
-reaches back. -/
+Property) and its proof in Section 5. -/
 theorem isOmnitig_extension_property (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f : E}
     (hf : ∃ f', f' ≠ f ∧ G.tgt f' = G.tgt f) {W : List E} (hw : IsOmnitig G (f :: W)) :
-    ((∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g, (IsOmnitig G (f :: W ++ [g]) ↔
+    (∀ g, IsOmnitig G (f :: W ++ [g]) →
       g ≠ f ∧ G.src g = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) ∧
         (∃ p, WalkFrom G (G.tgt g) (G.tgt f) p ∧ f ∉ p) ∧
         ∀ g', g' ≠ f → G.src g' = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) →
-          (∃ p, WalkFrom G (G.tgt g') (G.tgt f) p ∧ f ∉ p) → g' = g)) ∧
+          (∃ p, WalkFrom G (G.tgt g') (G.tgt f) p ∧ f ∉ p) → g' = g) ∧
+    ((∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g,
+      (g ≠ f ∧ G.src g = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) ∧
+        (∃ p, WalkFrom G (G.tgt g) (G.tgt f) p ∧ f ∉ p) ∧
+        ∀ g', g' ≠ f → G.src g' = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) →
+          (∃ p, WalkFrom G (G.tgt g') (G.tgt f) p ∧ f ∉ p) → g' = g) →
+      IsOmnitig G (f :: W ++ [g])) ∧
     (∀ g₁ g₂, IsOmnitig G (f :: W ++ [g₁]) → IsOmnitig G (f :: W ++ [g₂]) → g₁ = g₂) ∧
     ∀ out : List E, out.Nodup →
       (∀ e, e ∈ out ↔ e ≠ f ∧ G.src e = G.tgt ((f :: W).getLast (List.cons_ne_nil f W))) →
@@ -715,19 +733,25 @@ theorem isOmnitig_extension_property (hG : ∀ u v : V, ∃ p, WalkFrom G u v p)
         ((∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g,
           ((extensionStep G reach out).ret = some g ↔ IsOmnitig G (f :: W ++ [g]))) := by
   obtain ⟨f', hff, ht⟩ := hf
-  have hiff : (∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g, (IsOmnitig G (f :: W ++ [g]) ↔
+  have hfwd : ∀ g, IsOmnitig G (f :: W ++ [g]) →
       g ≠ f ∧ G.src g = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) ∧
         (∃ p, WalkFrom G (G.tgt g) (G.tgt f) p ∧ f ∉ p) ∧
         ∀ g', g' ≠ f → G.src g' = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) →
-          (∃ p, WalkFrom G (G.tgt g') (G.tgt f) p ∧ f ∉ p) → g' = g) :=
-    fun hW g => ⟨fun h => extension_imp G hG hff ht h, fun ⟨hgf, hgx, hR, hU⟩ =>
-      extension_of G hG hff ht hw hW hgf hgx hR hU⟩
-  refine ⟨hiff, fun g₁ g₂ h₁ h₂ => ?_, fun out hnd hout reach hreach =>
+          (∃ p, WalkFrom G (G.tgt g') (G.tgt f) p ∧ f ∉ p) → g' = g :=
+    fun g h => extension_imp G hG hff ht h
+  have hbwd : (∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g,
+      (g ≠ f ∧ G.src g = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) ∧
+        (∃ p, WalkFrom G (G.tgt g) (G.tgt f) p ∧ f ∉ p) ∧
+        ∀ g', g' ≠ f → G.src g' = G.tgt ((f :: W).getLast (List.cons_ne_nil f W)) →
+          (∃ p, WalkFrom G (G.tgt g') (G.tgt f) p ∧ f ∉ p) → g' = g) →
+      IsOmnitig G (f :: W ++ [g]) :=
+    fun hW g ⟨hgf, hgx, hR, hU⟩ => extension_of G hG hff ht hw hW hgf hgx hR hU
+  refine ⟨hfwd, hbwd, fun g₁ g₂ h₁ h₂ => ?_, fun out hnd hout reach hreach =>
     ⟨extensionStep_time G reach out, fun hW g => ?_⟩⟩
-  · obtain ⟨-, -, -, hU₁⟩ := extension_imp G hG hff ht h₁
-    obtain ⟨hg₂f, hg₂x, hR₂, -⟩ := extension_imp G hG hff ht h₂
+  · obtain ⟨-, -, -, hU₁⟩ := hfwd g₁ h₁
+    obtain ⟨hg₂f, hg₂x, hR₂, -⟩ := hfwd g₂ h₂
     exact (hU₁ g₂ hg₂f hg₂x hR₂).symm
-  · rw [hiff hW g]
+  · rw [show IsOmnitig G (f :: W ++ [g]) ↔ _ from ⟨hfwd g, hbwd hW g⟩]
     simp only [extensionStep, TimeM.ret_bind, TimeM.ret_pure, extensionQueries_ret]
     rw [ite_head?_eq_some, filter_eq_singleton_iff hnd, hout, hreach]
     constructor
