@@ -191,3 +191,38 @@ example : ∃ n : ℕ → ℕ, n 1 = 3 := by
   obtain ⟨n, hw, _⟩ := (isLexMinimalExtensionOf_zero 1).exists_knapsack
     (c := 3) (by decide) (by decide)
   exact ⟨n, by simpa using hw⟩
+
+-- The lex-minimal extension of (0, 2) has prefix sums 0, 2, 2, 4 at lengths one to four.
+-- The split equation rules out lengths one and three at the fourth term.
+example : ∃ π : ℕ → ℕ, π 4 = 2 := by
+  let η : ℕ → ℕ := fun i => if i % 2 = 0 then 0 else 2
+  have hs (n : ℕ) : (∑ i ∈ Finset.range n, η i) = 2 * (n / 2) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ih]
+      dsimp [η]
+      split_ifs <;> omega
+  have hb : IsBinomidIndex η := by
+    apply (isBinomidIndex_iff_partialSum η).1.mpr
+    intro k n _ _
+    simp only [hs]
+    omega
+  have hη : IsLexMinimalExtensionOf η 2 :=
+    isLexMinimalExtensionOf_of_sum_period hb (p := 2) (N := 0) (by decide) fun n _ => by
+      simp only [hs]
+      omega
+  obtain ⟨π, hπ⟩ := hη.exists_path (by decide) 4
+  obtain ⟨hlo, hhi, heq⟩ := hπ 4 (by decide) le_rfl
+  simp only [hs] at heq
+  refine ⟨π, ?_⟩
+  by_contra h
+  have hπ4 : π 4 = 1 ∨ π 4 = 3 := by omega
+  rcases hπ4 with h | h <;> norm_num [h] at heq
+
+-- With a one-entry prefix, the first proper split of the zero sequence is forced.
+example : ∃ π : ℕ → ℕ, π 2 = 1 ∧ 1 ≤ π 3 ∧ π 3 < 3 := by
+  obtain ⟨π, hπ⟩ := (isLexMinimalExtensionOf_zero 1).exists_path le_rfl 3
+  obtain ⟨h₂lo, h₂hi, _⟩ := hπ 2 (by decide) (by decide)
+  obtain ⟨h₃lo, h₃hi, _⟩ := hπ 3 (by decide) le_rfl
+  exact ⟨π, by omega, h₃lo, h₃hi⟩

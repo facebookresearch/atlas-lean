@@ -916,11 +916,13 @@ lemma mach_eq_one_of_area_deriv_eq_zero {γ R cp T0 ρ0 p0 mdot a M x₀ ρ' u' 
 selected at the choked value `ṁ = G(1) A`, the sonic maximum of the isentropic mass flux, then
 `M = 1`. -/
 lemma mach_eq_one_of_choked {γ R T T0 cp a u M ρ ρ0 p p0 A mdot : ℝ} (hγ : 1 < γ) (hR : 0 < R)
-    (hT : 0 < T) (hcp : cp = γ * R / (γ - 1)) (ha : 0 < a) (ha2 : a ^ 2 = γ * R * T)
+    (hcp : cp = γ * R / (γ - 1)) (ha : 0 < a) (ha2 : a ^ 2 = γ * R * T)
     (hM : M = |u| / a) (hen : cp * T + u ^ 2 / 2 = cp * T0) (hρ : 0 < ρ) (hρ0 : 0 < ρ0)
     (hp : p = ρ * R * T) (hp0 : p0 = ρ0 * R * T0) (hs : p / ρ ^ γ = p0 / ρ0 ^ γ) (hA : 0 < A)
     (hmass : ρ * u * A = mdot) (hchoke : mdot = isentropicMassFlux p0 T0 R γ 1 * A) :
     M = 1 := by
+  have hT : 0 < T :=
+    pos_of_mul_pos_right (ha2 ▸ pow_pos ha 2) (mul_pos (by linarith) hR).le
   have hflux := massFlux_eq_isentropicMassFlux hγ hR hT hcp ha ha2 hM hen hρ hρ0 hp hp0 hs
   have hγpos : 0 < γ := by linarith
   have hγ1pos : 0 < γ - 1 := by linarith

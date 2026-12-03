@@ -14,6 +14,8 @@
 - [The zero-geometric set $S_2(n + 2, k)$](zero-geometric-set-add-two.md)
 - [Maker wins the $S$-game in $|S|$ moves when $|S| \le 3$](maker-wins-within-card-of-card-le-three.md)
 - [A fast Maker win forces symmetry](is-symmetric-of-maker-wins-within-card.md)
+- [Maker wins from a finite board with no draw](maker-wins-within-of-no-draw.md)
+- [A positive affine image witnesses a copy](contains-copy-of-image-subset.md)
 - [Possible types of a symmetric set](is-symmetric-of-type-cases.md)
 - [Zero-geometric copies of symmetric sets](zero-geometric-set-of-is-symmetric-of-ty.md)
 - [Uniqueness of the symmetry type](is-symmetric-of-type-unique.md)

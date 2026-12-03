@@ -13,14 +13,6 @@ Work in the frame rotating at the reference frequency. An ensemble of spins has 
 
 Static means each detuning is constant in time; diffusion through field gradients or fluctuating fields are outside this statement.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Just before the $\pi$ pulse a spin's value is $e^{i\delta\tau}$; conjugation gives $e^{-i\delta\tau}$, and further precession for time $t - \tau$ multiplies by $e^{i\delta(t - \tau)}$, which gives part 1. Integrating against $\mu$ gives parts 2 and 3, and $|\hat\mu(-s)| = |\overline{\hat\mu(s)}|$ gives the symmetry. With relaxation each value carries the extra factor $e^{-t/T_2}$, which pulses do not change.

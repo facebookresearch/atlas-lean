@@ -57,6 +57,27 @@ theorem exists_matchAt_iff_isInfix (pattern text : List α) :
     · simp
     · simpa using hprefix
 
+-- A match at an offset ends where the pattern does: `pattern` matches `text` at `offset` iff it
+-- fits, `offset + |pattern| ≤ |text|`, and the first `offset + |pattern|` entries of `text` end
+-- with `pattern`.
+theorem matchAt_iff_suffix_take (pattern text : List α) (offset : Nat) :
+    MatchAt pattern text offset ↔
+      offset + pattern.length ≤ text.length ∧
+        pattern <:+ text.take (offset + pattern.length) := by
+  constructor
+  · rintro ⟨hoffset, hp⟩
+    have hl := hp.length_le
+    simp only [List.length_drop] at hl
+    refine ⟨by omega, ?_⟩
+    rw [List.take_add, ← List.prefix_iff_eq_take.mp hp]
+    exact List.suffix_append _ _
+  · rintro ⟨hend, hs⟩
+    have he := List.suffix_iff_eq_drop.mp hs
+    have hl : (text.take (offset + pattern.length)).length = offset + pattern.length := by
+      simp [List.length_take, Nat.min_eq_left hend]
+    rw [hl, Nat.add_sub_cancel_right, List.drop_take, Nat.add_sub_cancel_left] at he
+    exact ⟨by omega, List.prefix_iff_eq_take.mpr he⟩
+
 /-- **Deciding a match at an offset.** Over a type with decidable equality, whether a pattern $p$
 matches a text $t$ at a zero-based offset $k$ is decidable: it holds when $k \le |t|$ and $p$ is
 a prefix of the list obtained from $t$ by dropping its first $k$ entries, and both conditions

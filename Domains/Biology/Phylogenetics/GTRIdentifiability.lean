@@ -358,10 +358,11 @@ theorem eq_of_exp_eq_of_isDetailedBalance {π : ι → ℝ} (hπ : ∀ i, 0 < π
     funext i
     exact mul_inv_cancel₀ (Real.sqrt_pos.2 (hπ i)).ne'
   have hED : E * D = 1 := mul_eq_one_comm.1 hDE
-  have hE : D⁻¹ = E := inv_eq_right_inv hDE
-  have hU : IsUnit D := (isUnit_iff_isUnit_det D).2 (isUnit_det_of_right_inverse hDE)
   have hexp : NormedSpace.exp (D * Q * E) = NormedSpace.exp (D * Q' * E) := by
-    rw [← hE, exp_conj _ _ hU, exp_conj _ _ hU, h]
+    let u : (Matrix ι ι ℝ)ˣ := ⟨D, E, hDE, hED⟩
+    change NormedSpace.exp ((u : Matrix ι ι ℝ) * Q * (↑u⁻¹ : Matrix ι ι ℝ)) =
+      NormedSpace.exp ((u : Matrix ι ι ℝ) * Q' * (↑u⁻¹ : Matrix ι ι ℝ))
+    rw [exp_units_conj u Q, exp_units_conj u Q', h]
   have hsym := eq_of_exp_eq_of_isSymm (isSymm_conj_sqrt hπ hQ) (isSymm_conj_sqrt hπ hQ') hexp
   have hcancel (M : Matrix ι ι ℝ) : E * (D * M * E) * D = M := by
     rw [show E * (D * M * E) * D = (E * D) * M * (E * D) by simp only [Matrix.mul_assoc], hED,
@@ -422,17 +423,9 @@ theorem eq_and_offDiag_eq_of_gtrPairLaw_eq {π π' : ι → ℝ} {s s' : Matrix 
 the permutation matrix). -/
 private lemma exp_submatrix_perm (A : Matrix ι ι ℝ) (σ : Equiv.Perm ι) :
     NormedSpace.exp (A.submatrix σ σ) = (NormedSpace.exp A).submatrix σ σ := by
-  set U : Matrix ι ι ℝ := (σ : ι ≃ ι).toPEquiv.toMatrix
-  set V : Matrix ι ι ℝ := (σ.symm : ι ≃ ι).toPEquiv.toMatrix
-  have hconj (M : Matrix ι ι ℝ) : U * M * V = M.submatrix σ σ := by
-    simp only [U, V, PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
-    rfl
-  have hUV : U * V = 1 := by
-    have := hconj 1
-    rwa [Matrix.mul_one, submatrix_one_equiv] at this
-  have hV : U⁻¹ = V := inv_eq_right_inv hUV
-  have hU : IsUnit U := (isUnit_iff_isUnit_det U).2 (isUnit_det_of_right_inverse hUV)
-  rw [← hconj, ← hconj, ← hV, exp_conj _ _ hU]
+  open scoped Matrix.Norms.Operator in
+  exact (NormedSpace.map_exp (reindexRingEquiv ℝ σ.symm)
+    (continuous_id.matrix_reindex σ.symm σ.symm) A).symm
 
 /-- **Relabeling equivariance of the pair-site law.** Relabeling the states by `σ` relabels the
 pair-site law. -/

@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Analysis.Series.BaseAdicMultiples
+public import MathlibExt.Analysis.Series.LambertSigmaTwoAdic
 public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
 public import MathlibExt.Analysis.Series.ParametricTwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
@@ -46,22 +47,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **$2$-adic expansion of the weighted Lambert series $f$.** For every complex number $q$ with
-$|q| < 1$, the weighted Lambert series $f(q) = \sum_{n \ge 1} n q^n / (1 - q^n)$ and
-$g(q) = \sum_{n \ge 1} n q^n / (1 + q^n)$ satisfy
-$f(q) = \sum_{j, k \ge 0} 2^{2j+k} \bigl(g(q^{2^{j+k}}) - 4 g(q^{2^{j+k+1}})\bigr)$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 16 (`jis-2024-24.5.5-cor-16`). -/
-public theorem_wanted lambert_sigma_eq_tsum_twoAdic (q : ℂ) (hq : ‖q‖ < 1) :
-    lambertF ⟨q, hq⟩
-      = ∑' x : ℕ × ℕ, (2 : ℂ) ^ (2 * x.1 + x.2)
-          * (lambertG ⟨q ^ 2 ^ (x.1 + x.2),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩
-            - 4 * lambertG ⟨q ^ 2 ^ (x.1 + x.2 + 1),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩)
 
 /-- **Parametric $3$-adic dissection of the Euler function.** For real numbers $x$ and $y$ with
 $0 < y < 1$ write $(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$. For all real numbers $q$ and $p$

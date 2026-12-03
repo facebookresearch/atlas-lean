@@ -10,7 +10,7 @@
 
 ## Depends on
 
-- [Non-terminal complexes are turned off at positive recurrent states](../../../not-yet-classified/stochastic-absolute-concentration-robustness/is-turned-off-of-is-recurrent.md)
+- [Non-terminal complexes are turned off at positive recurrent states](stochastic-absolute-concentration-robustness/is-turned-off-of-is-recurrent.md)
 
 ## Proof sketch
 
