@@ -17,8 +17,8 @@ import Mathlib.Order.Zorn
 # Existence of E-tilings
 
 A maximal separated family of left translates of a finite nonempty shape `E` covers the group
-when the shape is enlarged to `E * E⁻¹`. In fact, every separated set of centers extends to
-such a tiling. The argument works for any group, with no countability assumption.
+with covering shape `E * E⁻¹`. In fact, every separated set of centers extends to such a tiling.
+The argument works for any group, with no countability assumption.
 
 ## References
 
@@ -35,8 +35,9 @@ namespace MetaMathlibExt
 
 variable {G : Type*} [Group G] {E : Finset G}
 
-/-- **Extend a separated set of centers to an E-tiling.** The enlarged shape is exactly
-`E * E⁻¹`; it need not be the original shape. Centers and translates are on the left. -/
+/-- **Extend a separated set of centers to an E-tiling.** Let `E` be a finite nonempty subset of
+`G`. If the left translates `tE` with `t ∈ T₀` are pairwise disjoint, there is an E-tiling with
+centers `T ⊇ T₀` and covering shape `E * E⁻¹`: `T * (E * E⁻¹)` is the whole group. -/
 theorem exists_isETiling_superset (hE : E.Nonempty) {T₀ : Set G}
     (hT₀ : T₀.PairwiseDisjoint fun t => t • (E : Set G)) :
     ∃ T : Set G, T₀ ⊆ T ∧ IsETiling E T ∧
@@ -79,7 +80,7 @@ theorem exists_isETiling_superset (hE : E.Nonempty) {T₀ : Set G}
   simpa only [Finset.coe_mul, Finset.coe_inv] using hcover
 
 /-- **Existence of an E-tiling.** Every finite nonempty shape admits an E-tiling whose translates
-by the enlarged shape `E * E⁻¹` cover the group. -/
+by the covering shape `E * E⁻¹` cover the group. -/
 theorem exists_isETiling (hE : E.Nonempty) :
     ∃ T : Set G, IsETiling E T ∧ T * ((E : Set G) * (E : Set G)⁻¹) = Set.univ := by
   obtain ⟨T, _, hT, hcover⟩ := exists_isETiling_superset hE (T₀ := ∅) (by simp)
