@@ -101,8 +101,14 @@ def intervalMappingConeHomologyIso (F : ι ⥤ CochainComplex C ℤ)
         exact (_root_.quasiIsoAt_iff_isIso_homologyMap _ n).mp inferInstance
       exact asIso (Hn.map ((intervalMappingConeDesc F).app S))) (by
         intro S T φ
-        have h := congrArg Hn.map ((intervalMappingConeDesc F).naturality φ)
-        simpa only [CategoryTheory.Functor.map_comp] using h)
+        change Hn.map ((F.mapComposableArrows 1 ⋙
+          HomotopyCategory.composableArrowsFunctor C).map φ) ≫
+            Hn.map ((intervalMappingConeDesc F).app T) =
+          Hn.map ((intervalMappingConeDesc F).app S) ≫
+            Hn.map ((intervalQuotientFunctor F).map φ)
+        exact (Hn.map_comp _ _).symm.trans
+          ((congrArg Hn.map ((intervalMappingConeDesc F).naturality φ)).trans
+            (Hn.map_comp _ _)))
   exact Functor.isoWhiskerLeft
     (F.mapComposableArrows 1 ⋙ HomotopyCategory.composableArrowsFunctor C)
     (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n) ≪≫ e
@@ -139,7 +145,8 @@ private theorem canonicalDiagram_delta_transport (F : ι ⥤ CochainComplex C �
     ((S.precomp F).mapHomologicalFunctor H0).δ f g n n' hn ≫
       (H0.shift n').map
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (mappedIntervalConeIso F f).hom) = _
-  rw [Triangulated.SpectralObject.mapHomologicalFunctor_δ (X := S.precomp F) (F := H0)]
+  rw [Triangulated.SpectralObject.mapHomologicalFunctor_δ
+    (X := S.precomp F) (F := H0) f g n n' hn]
   dsimp only [Functor.homologySequenceδ, Triangulated.SpectralObject.triangle]
   rw [hδ, hmid, H0.shiftMap_comp', H0.shiftMap_comp]
   simp only [mappedIntervalConeIso, S, HomotopyCategory.spectralObjectMappingCone,
@@ -165,10 +172,15 @@ private theorem intervalMappingConeDesc_transport (F : ι ⥤ CochainComplex C �
       ((Category.id_comp _).trans ((Category.comp_id _).symm)))
   have hc : (mappedIntervalConeIso F f).hom ≫ coneCokernelDesc (F.map f) =
       (intervalMappingConeDesc F).app (mk₁ f) := by
-    rw [hq, Category.comp_id] at h
-    simpa only [diagramConeFunctor, intervalMappingConeDesc, coneCokernelDesc,
-      mappedIntervalConeIso, Functor.comp_map, Functor.id_map, Functor.mapIso_hom,
-      Functor.mapComposableArrows] using h
+    rw [hq] at h
+    have hId : (intervalMappingConeDesc (𝟭 (CochainComplex C ℤ))).app
+        ((F.mapComposableArrows 1).obj (mk₁ f)) ≫ 𝟙 (cokernel (F.map f)) =
+      (intervalMappingConeDesc (𝟭 (CochainComplex C ℤ))).app
+        ((F.mapComposableArrows 1).obj (mk₁ f)) := Category.comp_id _
+    have hReduced := h.trans hId
+    change (mappedIntervalConeIso F f).hom ≫ coneCokernelDesc (F.map f) =
+      (intervalMappingConeDesc F).app (mk₁ f) at hReduced
+    exact hReduced
   exact (congrArg (fun q => (mappedIntervalConeIso F f).inv ≫ q) hc.symm).trans
     ((mappedIntervalConeIso F f).inv_hom_id_assoc (coneCokernelDesc (F.map f)))
 
@@ -249,19 +261,35 @@ private theorem intervalMappingConeHomologyIso_delta (F : ι ⥤ CochainComplex 
     (Category.assoc _ _ _).symm.trans
       ((congrArg (fun q => q ≫ (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)) hRound).trans
         (Category.id_comp _))
-  calc
-    _ = ((H0.shift n).map eg.inv ≫ (canonicalDiagramSpectralObject F).δ f g n n' hn ≫
-          (H0.shift n').map ef.hom) ≫
-          ((H0.shift n').map ef.inv ≫ (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)) := by
-      simpa only [Category.assoc] using
-        congrArg (fun q => (H0.shift n).map eg.inv ≫
-          (canonicalDiagramSpectralObject F).δ f g n n' hn ≫ q) hCancel.symm
-    _ = H0.homologySequenceδ
+  have hLeft : (H0.shift n).map eg.inv ≫
+      (canonicalDiagramSpectralObject F).δ f g n n' hn ≫
+        (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f) =
+    ((H0.shift n).map eg.inv ≫ (canonicalDiagramSpectralObject F).δ f g n n' hn ≫
+        (H0.shift n').map ef.hom) ≫
+      ((H0.shift n').map ef.inv ≫
+        (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)) := by
+    simpa only [Category.assoc] using
+      congrArg (fun q => (H0.shift n).map eg.inv ≫
+        (canonicalDiagramSpectralObject F).δ f g n n' hn ≫ q) hCancel.symm
+  have hMiddle : ((H0.shift n).map eg.inv ≫
+      (canonicalDiagramSpectralObject F).δ f g n n' hn ≫ (H0.shift n').map ef.hom) ≫
+        ((H0.shift n').map ef.inv ≫
+          (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f)) =
+    H0.homologySequenceδ
+      (QF.mapTriangle.obj (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g)))
+      n n' hn ≫ uf :=
+    (congrArg (fun q => q ≫ ((H0.shift n').map ef.inv ≫
+        (intervalMappingConeHomologyIso F hF n').hom.app (mk₁ f))) ht).trans
+      (congrArg (fun q => H0.homologySequenceδ
         (QF.mapTriangle.obj (CochainComplex.mappingConeCompTriangle (F.map f) (F.map g)))
-        n n' hn ≫ uf := by
-      rw [ht, hf]
-    _ = ug ≫ (ofMonicComplexDiagram F hF).δ f g n n' hn := hraw
-    _ = _ := congrArg (fun q => q ≫ (ofMonicComplexDiagram F hF).δ f g n n' hn) hg.symm
+        n n' hn ≫ q) hf)
+  have hRight : ug ≫ (ofMonicComplexDiagram F hF).δ f g n n' hn =
+    (H0.shift n).map eg.inv ≫
+      (intervalMappingConeHomologyIso F hF n).hom.app (mk₁ g) ≫
+        (ofMonicComplexDiagram F hF).δ f g n n' hn :=
+    (congrArg (fun q => q ≫ (ofMonicComplexDiagram F hF).δ f g n n' hn) hg.symm).trans
+      (Category.assoc _ _ _)
+  exact hLeft.trans (hMiddle.trans (hraw.trans hRight))
 
 /-- For a monomorphic diagram of integer cochain complexes in an abelian category,
 the quotient spectral object is canonically isomorphic to the homology of Mathlib's
@@ -289,7 +317,10 @@ def ofMonicComplexDiagramMappingConeIso (F : ι ⥤ CochainComplex C ℤ)
         apply (cancel_mono e₁.hom).mp
         calc
           _ = (ofMonicComplexDiagram F hF).δ f g n n' hn := by
-            rw [Category.assoc, e₁.inv_hom_id, Category.comp_id]
+            change ((ofMonicComplexDiagram F hF).δ f g n n' hn ≫ e₁.inv) ≫ e₁.hom = _
+            exact (Category.assoc _ _ _).trans
+              ((congrArg (fun q => (ofMonicComplexDiagram F hF).δ f g n n' hn ≫ q)
+                e₁.inv_hom_id).trans (Category.comp_id _))
           _ = e₀.inv ≫ ((canonicalDiagramSpectralObject F).δ f g n n' hn ≫ e₁.hom) := by
             have h' := congrArg (fun q => e₀.inv ≫ q) h
             exact (h'.trans (e₀.inv_hom_id_assoc _)).symm
