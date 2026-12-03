@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.FibonacciGapTwoColoring
+import Mathlib.Algebra.Order.Round
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.Linarith
 
@@ -63,6 +64,33 @@ example : IsDAP positiveFibonacciSet 6 (threeGapAP 1) ∧
 
 -- Client example: 2-largeness of the positive Fibonacci set leads to a contradiction.
 example (h : IsRLarge 2 positiveFibonacciSet) : False := fibonacci_not_two_large h
+
+-- At the rounding tie α = 1/2 and d = 1, parity separates every pair with that gap.
+private def parityColor (v : ℕ+) : Fin 2 := ⟨(v : ℕ) % 2, Nat.mod_lt _ two_pos⟩
+
+example : ¬ ∃ x : Fin 2 → ℕ+, IsMonochromatic parityColor x ∧ IsDAP {1} 2 x := by
+  rintro ⟨x, hm, ha⟩
+  obtain ⟨a, d, hd, hx⟩ := (isDAP_iff _ _ _).mp ha
+  have hd' : d = 1 := hd
+  have hparity := congrArg Fin.val (hm.color_eq 0 1)
+  change (x 0 : ℕ) % 2 = (x 1 : ℕ) % 2 at hparity
+  rw [hx 0, hx 1, hd'] at hparity
+  simp at hparity
+  omega
+
+-- The nearest-integer distance is exactly one half and the ceiling gives two terms.
+example : ∃ c : ℕ+ → Fin 2,
+    ¬ ∃ x : Fin 2 → ℕ+, IsMonochromatic c x ∧ IsDAP {1} 2 x := by
+  have hsep : ∀ d ∈ ({1} : Set ℕ), (1 / 2 : ℝ) ≤
+      |(1 / 2 : ℝ) * (d : ℝ) - round ((1 / 2 : ℝ) * (d : ℝ))| := by
+    intro d hd
+    have hd' : d = 1 := hd
+    subst d
+    norm_num [round_eq]
+  have hceil : Nat.ceil ((2 * (1 / 2 : ℝ))⁻¹) = 1 := by norm_num
+  have h := two_coloring_avoids_long_DAP {1} (by simp) (1 / 2) (1 / 2)
+    (by norm_num) hsep
+  rwa [hceil] at h
 
 -- The five-term construction cuts at √5 / 5 rather than 1 / 2.
 private def fiveTermAP (d : ℕ) (i : Fin 5) : ℕ+ :=
