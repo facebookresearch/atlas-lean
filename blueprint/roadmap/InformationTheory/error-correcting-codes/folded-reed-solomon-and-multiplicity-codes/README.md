@@ -14,7 +14,6 @@
 - [Explicit codes achieving list-decoding capacity with optimal list size O(1/epsilon)](explicit-codes-achieving-capacity-with-optimal-list-size.md)
 - [Limits on list recovery of folded Reed-Solomon codes](list-recovery-limits-of-folded-reed-solomon-codes.md)
 - [Goyal-Harsha-Kumar-Shankar: near-linear time list decoding up to capacity](near-linear-time-list-decoding-of-folded-reed-solomon-codes.md)
-- [Univariate multiplicity code](encode.md)
 - [Coordinate of the multiplicity encoder](encode-apply.md)
 - [Injectivity of the multiplicity encoder](encode-injective.md)
 - [Rate of the univariate multiplicity code](rate-encode.md)
