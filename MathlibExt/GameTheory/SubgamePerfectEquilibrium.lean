@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.BackwardInduction
+public import MathlibExt.GameTheory.BackwardInductionNormalForm
 public import MathlibExt.GameTheory.NormalForm
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -37,7 +37,9 @@ subtree's strategic form.
   perfect-information game tree with chance nodes a pure subgame-perfect equilibrium.
 * `PerfectInfoChanceGame.isSubgamePerfect_ofPerfectInfoGame_iff`: on a tree without chance nodes
   (`MathlibExt.GameTheory.PerfectInfoGame`), subgame perfection agrees with
-  `PerfectInfoGame.Profile.IsSubgamePerfect`.
+  `PerfectInfoGame.Profile.IsSubgamePerfect`; there the pure strategies are those of
+  `PerfectInfoGame.Strategy` (`PerfectInfoChanceGame.strategyEquiv`), and the strategic form has
+  the payoffs and the Nash equilibria of `PerfectInfoGame.inducedGame`.
 
 ## References
 
@@ -493,6 +495,117 @@ theorem isSubgamePerfect_ofPerfectInfoGame_iff [Fintype ι] [DecidableEq ι] {t 
     IsSubgamePerfect (ofPerfectInfoGame t) σ ↔ (toProfile σ).IsSubgamePerfect := by
   rw [isSubgamePerfect_iff_isBackwardInduction, isBackwardInduction_ofPerfectInfoGame_iff]
   exact ⟨fun h => h.isSubgamePerfect, isBackwardInduction_of_isSubgamePerfect⟩
+
+section NormalForm
+
+variable [DecidableEq ι]
+
+-- A player's pure strategy on a tree without chance nodes, as `PerfectInfoGame.Strategy` stores it.
+def toStrategy : {t : PerfectInfoGame ι} → (i : ι) → Strategy (ofPerfectInfoGame t) i →
+    PerfectInfoGame.Strategy.{u, 0} t i
+  | .leaf _, _, _ => PUnit.unit
+  | .node j _, i, s =>
+    (if h : i = j then cast (ite_eq_left h).symm (s.1 h) else cast (ite_eq_right h).symm PUnit.unit,
+      fun k => toStrategy i (s.2 k))
+
+-- A player's pure strategy on a tree without chance nodes, from `PerfectInfoGame.Strategy`.
+def ofStrategy : {t : PerfectInfoGame ι} → (i : ι) → PerfectInfoGame.Strategy.{u, 0} t i →
+    Strategy (ofPerfectInfoGame t) i
+  | .leaf _, _, _ => ()
+  | .node _ _, i, s => (fun h => cast (ite_eq_left h) s.1, fun k => ofStrategy i (s.2 k))
+
+-- `ofStrategy` is a left inverse of `toStrategy`.
+theorem ofStrategy_toStrategy {t : PerfectInfoGame ι} (i : ι)
+    (s : Strategy (ofPerfectInfoGame t) i) : ofStrategy i (toStrategy i s) = s := by
+  induction t with
+  | leaf payoff => rfl
+  | node j child ih =>
+    refine Prod.ext ?_ ?_
+    · funext h
+      change cast (ite_eq_left h) (if h' : i = j then cast (ite_eq_left h').symm (s.1 h')
+        else cast (ite_eq_right h').symm PUnit.unit) = s.1 h
+      rw [dite_eq_left h, cast_cast, cast_eq]
+    · funext k
+      exact ih k (s.2 k)
+
+-- `ofStrategy` is a right inverse of `toStrategy`.
+theorem toStrategy_ofStrategy {t : PerfectInfoGame ι} (i : ι)
+    (s : PerfectInfoGame.Strategy.{u, 0} t i) : toStrategy i (ofStrategy i s) = s := by
+  induction t with
+  | leaf payoff => rfl
+  | node j child ih =>
+    rename_i n
+    refine Prod.ext ?_ ?_
+    · change (if h : i = j then cast (ite_eq_left h).symm (cast (ite_eq_left h) s.1)
+        else cast (ite_eq_right h).symm PUnit.unit) = s.1
+      by_cases h : i = j
+      · rw [dite_eq_left h, cast_cast, cast_eq]
+      · rw [dite_eq_right h]
+        have : Subsingleton (if i = j then Fin (n + 1) else PUnit) := by
+          rw [ite_eq_right h]
+          infer_instance
+        exact Subsingleton.elim _ _
+    · funext k
+      exact ih k (s.2 k)
+
+-- Pure strategies of a tree without chance nodes are those of `PerfectInfoGame.Strategy`.
+def strategyEquiv (t : PerfectInfoGame ι) (i : ι) :
+    Strategy (ofPerfectInfoGame t) i ≃ PerfectInfoGame.Strategy.{u, 0} t i where
+  toFun := toStrategy i
+  invFun := ofStrategy i
+  left_inv := ofStrategy_toStrategy i
+  right_inv := toStrategy_ofStrategy i
+
+-- Assembling the converted strategies gives the tree profile.
+theorem assemble_toStrategy {t : PerfectInfoGame ι} (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) :
+    PerfectInfoGame.assemble (fun i => toStrategy i (σ i)) = toProfile σ := by
+  induction t with
+  | leaf payoff => rfl
+  | node j child ih =>
+    change PerfectInfoGame.Profile.node j child
+        (Eq.mp (ite_eq_left rfl) (if h : j = j then cast (ite_eq_left h).symm ((σ j).1 h)
+          else cast (ite_eq_right h).symm PUnit.unit))
+        (fun k => PerfectInfoGame.assemble (fun i => toStrategy i ((σ i).2 k))) =
+      PerfectInfoGame.Profile.node j child ((σ j).1 rfl) fun k => toProfile fun i => (σ i).2 k
+    rw [dite_eq_left rfl]
+    congr 1
+    · exact cast_cast _ _ _ |>.trans (cast_eq _ _)
+    · funext k
+      exact ih k _
+
+-- The induced normal form pays what the strategic form pays.
+theorem inducedGame_payoff_toStrategy {t : PerfectInfoGame ι}
+    (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) (i : ι) :
+    (PerfectInfoGame.inducedGame t).payoff i (fun p => toStrategy p (σ p)) =
+      (strategicForm (ofPerfectInfoGame t)).payoff i σ := by
+  change (PerfectInfoGame.assemble (fun p => toStrategy p (σ p))).outcome i =
+    (ofPerfectInfoGame t).outcome σ i
+  rw [assemble_toStrategy, outcome_ofPerfectInfoGame]
+
+-- Nash equilibria of the strategic form are those of the induced normal form.
+theorem isNash_strategicForm_ofPerfectInfoGame_iff {t : PerfectInfoGame ι}
+    (σ : ∀ i, Strategy (ofPerfectInfoGame t) i) :
+    (strategicForm (ofPerfectInfoGame t)).IsNash σ ↔
+      (PerfectInfoGame.inducedGame t).IsNash (fun i => strategyEquiv t i (σ i)) := by
+  simp only [StrategicGame.isNash_iff_update_le]
+  have key : ∀ (i : ι) (s : Strategy (ofPerfectInfoGame t) i),
+      (fun p => strategyEquiv t p (Function.update σ i s p)) =
+        Function.update (fun p => strategyEquiv t p (σ p)) i (strategyEquiv t i s) := by
+    intro i s
+    funext p
+    exact Function.apply_update (fun p => strategyEquiv t p) σ i s p
+  constructor
+  · intro h i s'
+    obtain ⟨s, rfl⟩ := (strategyEquiv t i).surjective s'
+    have := h i s
+    rw [← key]
+    simpa only [strategyEquiv, Equiv.coe_fn_mk, inducedGame_payoff_toStrategy] using this
+  · intro h i s
+    have := h i (strategyEquiv t i s)
+    rw [← key] at this
+    simpa only [strategyEquiv, Equiv.coe_fn_mk, inducedGame_payoff_toStrategy] using this
+
+end NormalForm
 
 end PerfectInfoChanceGame
 
