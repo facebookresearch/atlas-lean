@@ -4,7 +4,9 @@ Let $\Sigma$ be a real symmetric matrix, and let $W$ be the nonempty set of long
 
 Proof. If $w \ne v$ both attain the minimum $q$, then $(w + v)/2 \in W$ by convexity, and by symmetry of $\Sigma$, $\big(\frac{w+v}{2}\big)^{\mathsf T}\Sigma\frac{w+v}{2} = \frac{q + q}{2} - \frac14(w - v)^{\mathsf T}\Sigma(w - v) < q$, a contradiction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Long-only portfolios with a given expected return](target-slice.md): long-only portfolios with a given expected return.
 
