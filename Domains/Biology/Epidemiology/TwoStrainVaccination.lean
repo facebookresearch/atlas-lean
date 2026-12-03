@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Epidemiology.SIS
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
+import Domains.Biology.Epidemiology.SIS
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -67,7 +68,8 @@ infections `ℱ = ((β₁/N) S I₁, (β₂/N) (S + R) I₂)` and recoveries `�
 
 * M. D. Johnston, B. Pell, J. Pemberton and D. A. Rubel, *The effect of vaccination on the
   competitive advantage of two strains of an infectious disease*, Bull. Math. Biol. 87 (2025)
-  19; numbering as in arXiv:2312.14997: Section 2 (Definition 1), Section 2.1 and Appendix A.
+  19; numbering as in arXiv:2312.14997: Section 2 (Definition 1), Sections 2.1, 2.3 and 3.1,
+  and Appendix A.
 * P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic
   equilibria for compartmental models of disease transmission*, Math. Biosci. 180 (2002) 29–48.
 -/
@@ -620,10 +622,13 @@ treat the other strain's infectives as uninfected. Then:
 The source names parameter regimes by these numbers (`Exhibits`).
 
 Source: Johnston, Pell, Pemberton and Rubel, Bull. Math. Biol. 87 (2025) 19, numbering as in
-arXiv:2312.14997: the model and the formulas for `R₀`, `R₁`, `R₂`, `R₁₂` and `R₂₁` (Section 2.1),
-the split into `ℱ` and `𝒱` and the next-generation definitions of the five numbers (Appendix A).
-The explicit equilibria of this model with their uniqueness and signs, item 5 and the
-monotonicity in item 8: original to this formalization. -/
+arXiv:2312.14997: the model and the formulas for `R₀`, `R₁`, `R₂`, `R₁₂` and `R₂₁` (Section 2.1);
+the disease-free equilibrium (Section 2.3); the split into `ℱ` and `𝒱` and the next-generation
+definitions of the five numbers (Appendix A); the strain-2-only and strain-1-only equilibria
+(Appendix A.1.2 and A.1.3, for the model with `k` immune stages and resistance level `r`, which
+contains this model at `k = r = 1` (Section 3.1); at `k = r = 1` the formula for `I₁` there needs
+`ν > 0`). The uniqueness and signs of the three equilibria, item 5 and the monotonicity in item 8:
+original to this formalization. -/
 theorem reproduction_numbers {β₁ β₂ ν γ α N : ℝ} (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hν : 0 ≤ ν)
     (hγ : 0 < γ) (hα : 0 < α) (hN : 0 < N) :
     (∀ x : Fin 4 → ℝ,

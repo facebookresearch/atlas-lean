@@ -54,7 +54,7 @@ example : R2 (1 / 5) (1 / 10) = 2 := by norm_num [R2]
 /-- `R₀ = max {6, 2} = 6` without vaccination. -/
 example : R0 (3 / 5) (1 / 5) 0 (1 / 10) (1 / 10) = 6 := by norm_num [R0, R1, R2]
 
-/-- `R₀ = max {1/2, 2} = 2` at `ν = 9/10`, where `R₂` is the larger. -/
+/-- `R₀ = max {3/5, 2} = 2` at `ν = 9/10`, where `R₂` is the larger. -/
 example : R0 (3 / 5) (1 / 5) (9 / 10) (1 / 10) (1 / 10) = 2 := by norm_num [R0, R1, R2]
 
 /-- `R₁₂ = 3/2` without vaccination. -/
