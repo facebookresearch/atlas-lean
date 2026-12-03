@@ -17,10 +17,10 @@ import Mathlib.Tactic.NormNum
 
 In `ℤ[X]/(X^2 + 1)`, `1 + X` has coefficients `(1, 1)`, and the product formula gives
 `(1 + X)^2 = 2X`. The rotation matrix of `1 + 2X` is `[[1, -2], [2, 1]]`, and `X^3 = -1` in
-`ℤ[X]/(X^3 + 1)`. Flattening puts coefficient `t` of entry `j` at index `n j + t`, and the expanded
-matrix uses the same indexing. At the ML-KEM sizes `q = 3329` and `n = 256` the ring has rank `256`
-and `X^256 + 1` is the `512`-th cyclotomic polynomial; over the zero ring the coefficient basis still
-has `n` elements.
+`ℤ[X]/(X^3 + 1)`. Flattening puts coefficient `t` of entry `j` at index `n j + t`, and the
+expanded matrix uses the same indexing. At the ML-KEM sizes `q = 3329` and `n = 256` the ring has
+rank `256` and `X^256 + 1` is the `512`-th cyclotomic polynomial. Over the zero ring the
+coefficient basis still has `n` elements.
 -/
 
 open Polynomial NegacyclicRing
