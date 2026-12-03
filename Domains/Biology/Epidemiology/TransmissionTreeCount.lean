@@ -15,6 +15,49 @@ public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 
 /-!
 # Counting transmission trees compatible with a phylogeny
+
+Let `T` be a rooted binary tree (`BinaryTree Unit`, whose tips are its `nil` leaves), with its nodes
+addressed by their paths from the root (`nodeAddrs T`, tips `leafAddrs T`). A partition of the
+nodes is admissible when each part contains exactly one tip and induces a connected subgraph of
+`T`; `𝒫(T)` is the set of admissible partitions. Under complete sampling, one sample per host and a
+complete bottleneck at transmission, an admissible partition is read as a transmission tree
+compatible with the phylogeny `T`, the part of a host being the set of lineages present in that
+host (Hall and Colijn 2019, following Hall, Woolhouse and Rambaut 2015). The tree `T*` is `T` with
+one extra tip attached to its root by a new edge, and `𝒫(T*)` is defined in the same way.
+
+## Main definitions
+
+* `admissiblePartitions V τ`: the admissible partitions of a set `V` of addresses with tips `τ`.
+* `plantedNodes T`, `plantedTips T`: the nodes and the tips of `T*`.
+* `IsCaterpillar T`: every internal node of `T` has a tip as one of its children.
+* `countPair T`: the postorder computation of `|𝒫(T)|` and `|𝒫(T*)|`, with its number of
+  arithmetic operations.
+
+## Main result
+
+* `card_admissiblePartitions_formulas`: a single tip has `|𝒫(T)| = |𝒫(T*)| = 1`; a tree with left
+  and right subtrees `l` and `r` has `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and
+  `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|` (Propositions 1 and 2); `countPair` returns both counts
+  with exactly `5 (n - 1)` arithmetic operations on a tree with `n` tips; a caterpillar with
+  `n ≥ 1` tips has `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}` (Proposition 3), so `4181` admissible
+  partitions for `n = 10`.
+
+## Proof sketch
+
+An admissible partition is the same as its tip labeling, which sends each node to the tip of its
+part. On a rooted tree the fibers of a labeling are connected exactly when the label of each node
+either is a tip below the node or is the label of its parent, and a label below a child of a node
+is also the child's label. Splitting a labeling at the root, according to where the root's label
+comes from, gives the two recursions; Proposition 3 follows by induction.
+
+## References
+
+* M. D. Hall and C. Colijn, *Transmission trees on a known pathogen phylogeny: enumeration and
+  sampling*, Molecular Biology and Evolution 36(6) (2019), 1333–1343, section "Enumeration of
+  Possible Transmission Trees", Propositions 1–3. https://doi.org/10.1093/molbev/msz058
+* M. Hall, M. Woolhouse and A. Rambaut, *Epidemic reconstruction in a phylogenetics framework:
+  transmission trees as partitions of the node set*, PLoS Computational Biology 11(12) (2015),
+  e1004613.
 -/
 
 @[expose] public section
@@ -23,7 +66,8 @@ namespace Domains.Biology.Epidemiology.TransmissionTrees
 
 open Finset MathlibExt.Biology.PopulationGenetics.CoalescentHistories
 
-/-- **The infinite rooted binary tree on addresses.** -/
+-- The infinite rooted binary tree on addresses: each address `p` is joined to its children
+-- `p ++ [false]` and `p ++ [true]`.
 def addrGraph : SimpleGraph (List Bool) :=
   SimpleGraph.fromRel fun p q => ∃ b, q = p ++ [b]
 
@@ -34,7 +78,13 @@ theorem addrGraph_adj {p q : List Bool} :
   rintro rfl
   rcases h with ⟨b, hb⟩ | ⟨b, hb⟩ <;> simpa using congrArg List.length hb
 
-/-- **Admissible partitions.** -/
+/-- **Admissible partitions of the nodes of a tree.** The nodes of a rooted binary tree are
+addressed by their paths from the root, lists of steps (`false` to the left child, `true` to the
+right child), and `addrGraph` joins each address `p` to its children `p ++ [false]` and
+`p ++ [true]`, so the edges among the nodes of a tree `T` (`nodeAddrs T`) are those of `T`. For a
+finite set `V` of addresses (the nodes) and a set `τ` of addresses (the tips), this is the finite
+set of partitions of `V` in which every part contains exactly one element of `τ` and induces a
+connected subgraph of `addrGraph`. -/
 noncomputable def admissiblePartitions (V τ : Finset (List Bool)) : Finset (Finpartition V) := by
   classical
   exact {P | ∀ s ∈ P.parts, #(s ∩ τ) = 1 ∧ (addrGraph.induce (s : Set (List Bool))).Connected}
@@ -47,8 +97,8 @@ theorem mem_admissiblePartitions {V τ : Finset (List Bool)} {P : Finpartition V
 
 /-! ### Labelings -/
 
-/-- A tip labeling: each node is mapped to the tip of its part. -/
-structure IsLabeling (V τ : Finset (List Bool)) (f : List Bool → List Bool) : Prop where
+-- A tip labeling: each node is mapped to the tip of its part.
+private structure IsLabeling (V τ : Finset (List Bool)) (f : List Bool → List Bool) : Prop where
   mem : ∀ v ∈ V, f v ∈ τ
   tip : ∀ t ∈ τ, f t = t
   conn : ∀ t ∈ τ, (addrGraph.induce {v | v ∈ V ∧ f v = t}).Connected
@@ -234,7 +284,7 @@ private noncomputable def labelingEquiv (hτ : τ ⊆ V) :
       exact (Finset.mem_singleton.1 hfv).symm
     · simp [labelOf, hv, hf.out v hv]
 
-theorem card_admissiblePartitions_eq_natCard (hτ : τ ⊆ V) :
+private theorem card_admissiblePartitions_eq_natCard (hτ : τ ⊆ V) :
     #(admissiblePartitions V τ) = Nat.card {f // IsLabeling V τ f} := by
   rw [← Nat.card_congr (labelingEquiv hτ), Nat.card_eq_fintype_card, Fintype.card_coe]
 
@@ -269,12 +319,12 @@ private theorem mem_of_mem_support {F : Set (List Bool)} {x y : F}
   obtain ⟨z', -, rfl⟩ := hz
   exact z'.2
 
-/-- A set of addresses closed under taking prefixes: the node set of a rooted tree whose root has
-the empty address. -/
-def PrefixClosed (V : Finset (List Bool)) : Prop := ∀ v ∈ V, ∀ u, u <+: v → u ∈ V
+-- A set of addresses closed under taking prefixes: the node set of a rooted tree whose root has
+-- the empty address.
+private def PrefixClosed (V : Finset (List Bool)) : Prop := ∀ v ∈ V, ∀ u, u <+: v → u ∈ V
 
-/-- The local form of a tip labeling on a rooted tree. -/
-structure IsLocalLabeling (ρ : List Bool) (V τ : Finset (List Bool)) (f : List Bool → List Bool) :
+-- The local form of a tip labeling on a tree rooted at `ρ`.
+private structure IsLocalLabeling (ρ : List Bool) (V τ : Finset (List Bool)) (f : List Bool → List Bool) :
     Prop where
   mem : ∀ v ∈ V, f v ∈ τ
   tip : ∀ t ∈ τ, f t = t
@@ -289,7 +339,7 @@ private theorem not_prefix_dropLast {v : List Bool} (hv : v ≠ []) : ¬ v <+: v
   have : 0 < v.length := List.length_pos_iff.2 hv
   omega
 
-theorem isLabeling_iff_isLocalLabeling {V τ : Finset (List Bool)} (hV : PrefixClosed V)
+private theorem isLabeling_iff_isLocalLabeling {V τ : Finset (List Bool)} (hV : PrefixClosed V)
     (hτ : τ ⊆ V) {f : List Bool → List Bool} : IsLabeling V τ f ↔ IsLocalLabeling [] V τ f := by
   constructor
   · intro hf
@@ -1258,12 +1308,12 @@ private theorem movable_swapHead {V τ : Finset (List Bool)} (hV : PrefixClosed 
   drop _ _ _ := swapHead_dropLast
 
 
--- The nodes of `T*`: the extra tip has the empty address and `T` hangs below it.
-/-- **The nodes of a planted tree.** -/
+-- The nodes of `T*`, the tree `T` with one extra tip attached to its root by a new edge: the extra
+-- tip has the empty address and the nodes of `T` move one step down, below it.
 def plantedNodes (T : BinaryTree Unit) : Finset (List Bool) :=
   insert [] ((nodeAddrs T).map ⟨List.cons false, List.cons_injective⟩)
 
-/-- **The tips of a planted tree.** -/
+-- The tips of `T*`: the tips of `T`, moved one step down, and the extra tip.
 def plantedTips (T : BinaryTree Unit) : Finset (List Bool) :=
   insert [] ((leafAddrs T).map ⟨List.cons false, List.cons_injective⟩)
 
@@ -1458,5 +1508,151 @@ private theorem natCard_planted_node (l r : BinaryTree Unit) :
         (movable_cons (prefixClosed_plantedNodes l) (plantedTips_subset l) false)
     · exact natCard_isLocalLabeling_image
         (movable_consSwap (prefixClosed_plantedNodes r) (plantedTips_subset r))
+
+/-! ### The counts -/
+
+private theorem card_nil :
+    #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit)) (leafAddrs (.nil : BinaryTree Unit)))
+      = 1 := by
+  rw [card_eq_natCard]
+  exact natCard_eq_one_of_eq [] _
+
+private theorem card_planted_nil :
+    #(admissiblePartitions (plantedNodes .nil) (plantedTips .nil)) = 1 := by
+  rw [card_planted_eq_natCard]
+  exact natCard_eq_one_of_eq [] _
+
+private theorem card_node (l r : BinaryTree Unit) :
+    #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) =
+      #(admissiblePartitions (nodeAddrs l) (leafAddrs l)) *
+          #(admissiblePartitions (plantedNodes r) (plantedTips r)) +
+        #(admissiblePartitions (nodeAddrs r) (leafAddrs r)) *
+          #(admissiblePartitions (plantedNodes l) (plantedTips l)) := by
+  simp only [card_eq_natCard, card_planted_eq_natCard, natCard_node]
+
+private theorem card_planted_node (l r : BinaryTree Unit) :
+    #(admissiblePartitions (plantedNodes (.node () l r)) (plantedTips (.node () l r))) =
+      #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) +
+        #(admissiblePartitions (plantedNodes l) (plantedTips l)) *
+          #(admissiblePartitions (plantedNodes r) (plantedTips r)) := by
+  simp only [card_eq_natCard, card_planted_eq_natCard, natCard_planted_node]
+
+-- A caterpillar: every internal node has a tip as one of its two children.
+def IsCaterpillar : BinaryTree Unit → Prop
+  | .nil => True
+  | .node _ l r => (l = .nil ∧ IsCaterpillar r) ∨ (r = .nil ∧ IsCaterpillar l)
+
+/-- **The postorder count of transmission trees.** For a rooted binary tree `T` (`BinaryTree Unit`,
+whose tips are its `nil` leaves), `countPair T` is computed in one postorder traversal: a tip gives
+`(1, 1, 0)`, and a node whose left and right subtrees give `(a, a', k)` and `(b, b', m)` gives
+`(p, p + a' * b', k + m + 5)` with `p = a * b' + b * a'`. The last component counts the arithmetic
+operations performed, three products and two sums at each internal node. -/
+def countPair : BinaryTree Unit → ℕ × ℕ × ℕ
+  | .nil => (1, 1, 0)
+  | .node _ l r =>
+    let x := countPair l
+    let y := countPair r
+    let p := x.1 * y.2.1 + y.1 * x.2.1
+    (p, p + x.2.1 * y.2.1, x.2.2 + y.2.2 + 5)
+
+private theorem countPair_eq : ∀ T : BinaryTree Unit,
+    countPair T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
+      #(admissiblePartitions (plantedNodes T) (plantedTips T)), 5 * (T.numLeaves - 1))
+  | .nil => by rw [card_nil, card_planted_nil]; rfl
+  | .node _ l r => by
+    have hl := l.numLeaves_pos
+    have hr := r.numLeaves_pos
+    rw [countPair, countPair_eq l, countPair_eq r, card_planted_node, card_node]
+    simp only [BinaryTree.numLeaves, Prod.mk.injEq, true_and]
+    omega
+
+private theorem card_caterpillar : ∀ (T : BinaryTree Unit), IsCaterpillar T → ∀ n : ℕ,
+    T.numLeaves = n + 1 →
+      #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n + 1) ∧
+        #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n + 2)
+  | .nil, _, n, hn => by
+    obtain rfl : n = 0 := by simp at hn; omega
+    rw [card_nil, card_planted_nil]
+    exact ⟨rfl, rfl⟩
+  | .node _ l r, hT, n, hn => by
+    have step : ∀ (a a' : ℕ) (m : ℕ), a = Nat.fib (2 * m + 1) → a' = Nat.fib (2 * m + 2) →
+        a' + a = Nat.fib (2 * (m + 1) + 1) ∧
+          a' + a + a' = Nat.fib (2 * (m + 1) + 2) := by
+      intro a a' m ha ha'
+      have f1 := Nat.fib_add_two (n := 2 * m + 1)
+      have f2 := Nat.fib_add_two (n := 2 * m + 2)
+      rw [show 2 * m + 1 + 2 = 2 * (m + 1) + 1 by ring,
+        show 2 * m + 1 + 1 = 2 * m + 2 by ring] at f1
+      rw [show 2 * m + 2 + 2 = 2 * (m + 1) + 2 by ring,
+        show 2 * m + 2 + 1 = 2 * (m + 1) + 1 by ring] at f2
+      subst ha ha'
+      constructor <;> omega
+    rcases hT with ⟨rfl, hr⟩ | ⟨rfl, hl⟩
+    · simp only [BinaryTree.numLeaves] at hn
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := r.numLeaves_pos; omega⟩
+      obtain ⟨h1, h2⟩ := card_caterpillar r hr m (by omega)
+      obtain ⟨e1, e2⟩ := step _ _ m h1 h2
+      rw [card_planted_node, card_node, card_nil, card_planted_nil]
+      constructor <;> [rw [← e1]; rw [← e2]] <;> ring
+    · simp only [BinaryTree.numLeaves] at hn
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := l.numLeaves_pos; omega⟩
+      obtain ⟨h1, h2⟩ := card_caterpillar l hl m (by omega)
+      obtain ⟨e1, e2⟩ := step _ _ m h1 h2
+      rw [card_planted_node, card_node, card_nil, card_planted_nil]
+      constructor <;> [rw [← e1]; rw [← e2]] <;> ring
+
+/-- **Counting transmission trees compatible with a phylogeny.** Let `T` be a rooted binary tree
+(`BinaryTree Unit`, whose tips are its `nil` leaves) with nodes `nodeAddrs T` and tips
+`leafAddrs T`, and let `𝒫(T)` be its admissible partitions (`admissiblePartitions`): the partitions
+of its nodes in which every part contains exactly one tip and induces a connected subgraph of `T`.
+Let `T*` be `T` with one extra tip attached to its root by a new edge, viewed as an unrooted tree:
+its nodes `plantedNodes T` are those of `T`, moved one step down below the extra tip, which has the
+empty address, and its tips `plantedTips T` are those of `T` and the extra tip; `𝒫(T*)` is defined
+in the same way. Then (Hall and Colijn 2019, Propositions 1–3):
+* a single tip has `|𝒫(T)| = |𝒫(T*)| = 1`;
+* if `T` has at least two tips, so that `T` is a root with left subtree `l` and right subtree `r`,
+  then `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|`;
+* the postorder traversal `countPair` returns `|𝒫(T)|` and `|𝒫(T*)|`, using exactly `5 (n - 1)`
+  arithmetic operations on a tree with `n` tips;
+* if `T` is a caterpillar (`IsCaterpillar`: every internal node has a tip as a child) with `n ≥ 1`
+  tips, then `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}`, where `F` is `Nat.fib` (`F₁ = F₂ = 1`); in
+  particular a caterpillar with `10` tips has `4181` admissible partitions.
+
+Under complete sampling, one sample per host and a complete bottleneck at transmission, an
+admissible partition is read as a transmission tree compatible with `T`, the part of a host being
+the set of lineages present in that host. -/
+theorem card_admissiblePartitions_formulas :
+    #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit)) (leafAddrs (.nil : BinaryTree Unit)))
+        = 1 ∧
+      #(admissiblePartitions (plantedNodes .nil) (plantedTips .nil)) = 1 ∧
+      (∀ l r : BinaryTree Unit,
+        #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) =
+            #(admissiblePartitions (nodeAddrs l) (leafAddrs l)) *
+                #(admissiblePartitions (plantedNodes r) (plantedTips r)) +
+              #(admissiblePartitions (nodeAddrs r) (leafAddrs r)) *
+                #(admissiblePartitions (plantedNodes l) (plantedTips l)) ∧
+          #(admissiblePartitions (plantedNodes (.node () l r)) (plantedTips (.node () l r))) =
+            #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) +
+              #(admissiblePartitions (plantedNodes l) (plantedTips l)) *
+                #(admissiblePartitions (plantedNodes r) (plantedTips r))) ∧
+      (∀ T : BinaryTree Unit,
+        countPair T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
+          #(admissiblePartitions (plantedNodes T) (plantedTips T)), 5 * (T.numLeaves - 1))) ∧
+      (∀ (T : BinaryTree Unit) (n : ℕ), IsCaterpillar T → T.numLeaves = n → 1 ≤ n →
+        #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n - 1) ∧
+          #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n)) ∧
+      (∀ T : BinaryTree Unit, IsCaterpillar T → T.numLeaves = 10 →
+        #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = 4181) := by
+  have hcat : ∀ (T : BinaryTree Unit) (n : ℕ), IsCaterpillar T → T.numLeaves = n → 1 ≤ n →
+      #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n - 1) ∧
+        #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n) := by
+    intro T n hT hn h1
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, show 2 * (m + 1) = 2 * m + 2 by ring]
+    exact card_caterpillar T hT m hn
+  refine ⟨card_nil, card_planted_nil, fun l r => ⟨card_node l r, card_planted_node l r⟩,
+    countPair_eq, hcat, fun T hT hn => ?_⟩
+  rw [(hcat T 10 hT hn (by norm_num)).1]
+  rfl
 
 end Domains.Biology.Epidemiology.TransmissionTrees
