@@ -1071,4 +1071,187 @@ theorem closure_subset_interior_outerTriPoly {S δ : ℝ} (hS : 0 < S)
   obtain ⟨a, b, ha, hb, hab, h⟩ := hseg
   rw [← h]
   exact hconv hm1 hm2 ha hb hab
+
+/-- DEFINITIONAL: obstacle x-coordinates are pairwise distinct. -/
+def ObstaclesGP (obs : List Poly) : Prop :=
+  generalPositionOf (obs.map Poly.vertices).flatten
+
+/-- DEFINITIONAL: obstacle closures are pairwise disjoint. -/
+def ObstaclesDisjoint (obs : List Poly) : Prop :=
+  obs.Pairwise (fun h₁ h₂ : Poly =>
+    Disjoint (closure h₁.region) (closure h₂.region))
+
+/-- DEFINITIONAL: the whole-plane free space outside all obstacles. -/
+def planeFree (obs : List Poly) : Set plane := (holeUnion obs)ᶜ
+
+private theorem exists_forall_mem_abs_lt (l : List ℝ) :
+    ∃ R : ℝ, ∀ x ∈ l, |x| < R := by
+  induction l with
+  | nil => exact ⟨0, fun x hx => absurd hx List.not_mem_nil⟩
+  | cons h t ih =>
+    obtain ⟨R₀, hR₀⟩ := ih
+    refine ⟨max (|h| + 1) R₀, fun x hx => ?_⟩
+    rw [List.mem_cons] at hx
+    rcases hx with rfl | hxt
+    · exact lt_of_lt_of_le (by linarith) (le_max_left _ _)
+    · exact lt_of_lt_of_le (hR₀ x hxt) (le_max_right _ _)
+
+private theorem pairwise_xCoords_append {vs ws : List plane}
+    (hvs : generalPositionOf vs) (hws : generalPositionOf ws)
+    (hcross : ∀ v ∈ vs, ∀ w ∈ ws, v 0 ≠ w 0) :
+    generalPositionOf (vs ++ ws) := by
+  unfold generalPositionOf xCoordsOf at hvs hws ⊢
+  rw [List.map_append, List.pairwise_append]
+  refine ⟨hvs, hws, fun x hx y hy => ?_⟩
+  obtain ⟨v, hvv, hvx⟩ := List.mem_map.mp hx
+  obtain ⟨w, hww, hwy⟩ := List.mem_map.mp hy
+  subst hvx
+  subst hwy
+  exact hcross v hvv w hww
+
+/-- The bounded workspace with the obstacles as holes inside the outer
+triangle at scale `4 * R + 4` with x-offset `δ`. Query enclosure is
+established separately by `exists_boundedWorkspace`. -/
+def boundedWorkspace {obs : List Poly} (hdis : ObstaclesDisjoint obs)
+    {R δ : ℝ} (hS : 0 < 4 * R + 4) (hδ : 0 < δ) (hδS : δ < 4 * R + 4)
+    (hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      |v 0| ≤ R + 1 ∧ |v 1| ≤ R + 1) : Workspace :=
+  { outer := outerTriPoly (4 * R + 4) δ hS hδ
+    holes := obs
+    hole_inside := by
+      intro P hPmem
+      have h4 : (4 * R + 4) / 4 = R + 1 := by ring
+      have hv := hverts P hPmem
+      refine closure_subset_interior_outerTriPoly hS hδ hδS ?_
+      intro v hvmem
+      obtain ⟨h0, h1⟩ := hv v hvmem
+      rw [h4]
+      exact ⟨h0, h1⟩
+    holes_disjoint := hdis }
+
+theorem boundedWorkspace_outer {obs : List Poly}
+    (hdis : ObstaclesDisjoint obs) {R δ : ℝ} (hS : 0 < 4 * R + 4)
+    (hδ : 0 < δ) (hδS : δ < 4 * R + 4)
+    (hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      |v 0| ≤ R + 1 ∧ |v 1| ≤ R + 1) :
+    (boundedWorkspace hdis hS hδ hδS hverts).outer =
+      outerTriPoly (4 * R + 4) δ hS hδ :=
+  rfl
+
+theorem boundedWorkspace_holes {obs : List Poly}
+    (hdis : ObstaclesDisjoint obs) {R δ : ℝ} (hS : 0 < 4 * R + 4)
+    (hδ : 0 < δ) (hδS : δ < 4 * R + 4)
+    (hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      |v 0| ≤ R + 1 ∧ |v 1| ≤ R + 1) :
+    (boundedWorkspace hdis hS hδ hδS hverts).holes = obs :=
+  rfl
+
+theorem boundedWorkspace_vertexCount {obs : List Poly}
+    (hdis : ObstaclesDisjoint obs) {R δ : ℝ} (hS : 0 < 4 * R + 4)
+    (hδ : 0 < δ) (hδS : δ < 4 * R + 4)
+    (hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      |v 0| ≤ R + 1 ∧ |v 1| ≤ R + 1) :
+    (boundedWorkspace hdis hS hδ hδS hverts).vertexCount =
+      3 + ((obs.map Poly.vertices).map List.length).sum := by
+  simp [Workspace.vertexCount_eq, boundedWorkspace_outer,
+    boundedWorkspace_holes, outerTriPoly_vertices]
+
+/-- For every whole-plane query there is an enclosing bounded
+workspace in general position whose holes are the obstacles, with
+three extra vertices of overhead. -/
+theorem exists_boundedWorkspace {obs : List Poly}
+    (hdis : ObstaclesDisjoint obs) (hGP : ObstaclesGP obs)
+    {qI qG : plane} (hqI : qI ∈ planeFree obs)
+    (hqG : qG ∈ planeFree obs) :
+    ∃ W : Workspace, W.holes = obs ∧ W.GeneralPosition ∧
+      W.vertexCount = 3 + ((obs.map Poly.vertices).map List.length).sum ∧
+      qI ∈ W.freeSpace ∧ qG ∈ W.freeSpace := by
+  set cl : List ℝ := (obs.map Poly.vertices).flatten.map (fun p => p 0) ++
+    (obs.map Poly.vertices).flatten.map (fun p => p 1) ++
+    [qI 0, qI 1, qG 0, qG 1] with hcl
+  obtain ⟨R₀, hR₀⟩ := exists_forall_mem_abs_lt cl
+  have hmem_fl : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      v ∈ (obs.map Poly.vertices).flatten := by
+    intro P hP v hv
+    rw [List.mem_flatten]
+    exact ⟨P.vertices, List.mem_map.mpr ⟨P, hP, rfl⟩, hv⟩
+  have hmem_x : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 0 ∈ cl := by
+    intro P hP v hv
+    rw [hcl, List.mem_append, List.mem_append]
+    exact Or.inl (Or.inl (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
+  have hmem_y : ∀ P ∈ obs, ∀ v ∈ P.vertices, v 1 ∈ cl := by
+    intro P hP v hv
+    rw [hcl, List.mem_append, List.mem_append]
+    exact Or.inl (Or.inr (List.mem_map.mpr ⟨v, hmem_fl P hP v hv, rfl⟩))
+  have hmem_qI0 : qI 0 ∈ cl := by simp [hcl]
+  have hmem_qI1 : qI 1 ∈ cl := by simp [hcl]
+  have hmem_qG0 : qG 0 ∈ cl := by simp [hcl]
+  have hmem_qG1 : qG 1 ∈ cl := by simp [hcl]
+  have hR₀pos : 0 < R₀ :=
+    lt_of_le_of_lt (abs_nonneg (qI 0)) (hR₀ _ hmem_qI0)
+  have hbnd : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      |v 0| < R₀ ∧ |v 1| < R₀ := by
+    intro P hP v hv
+    exact ⟨hR₀ _ (hmem_x P hP v hv), hR₀ _ (hmem_y P hP v hv)⟩
+  have hqI0lt : |qI 0| < R₀ := hR₀ _ hmem_qI0
+  have hqI1lt : |qI 1| < R₀ := hR₀ _ hmem_qI1
+  have hqG0lt : |qG 0| < R₀ := hR₀ _ hmem_qG0
+  have hqG1lt : |qG 1| < R₀ := hR₀ _ hmem_qG1
+  have hS : 0 < 4 * (R₀ + 1) + 4 := by linarith
+  have hδ : (0 : ℝ) < 1 := zero_lt_one
+  have hδS : (1 : ℝ) < 4 * (R₀ + 1) + 4 := by linarith
+  have hverts : ∀ P ∈ obs, ∀ v ∈ P.vertices,
+      |v 0| ≤ (R₀ + 1) + 1 ∧ |v 1| ≤ (R₀ + 1) + 1 := by
+    intro P hP v hv
+    obtain ⟨h0, h1⟩ := hbnd P hP v hv
+    constructor <;> linarith
+  refine ⟨boundedWorkspace hdis hS hδ hδS hverts, ?_, ?_, ?_, ?_, ?_⟩
+  · exact boundedWorkspace_holes hdis hS hδ hδS hverts
+  · have htri : generalPositionOf [triA (4 * (R₀ + 1) + 4) 1,
+        triC (4 * (R₀ + 1) + 4), triD (4 * (R₀ + 1) + 4) 1] := by
+      unfold generalPositionOf xCoordsOf
+      rw [List.map_cons, List.map_cons, List.map_cons, List.map_nil,
+        triA_x, triC_x, triD_x, List.pairwise_cons, List.pairwise_cons]
+      refine ⟨?_, ?_, List.pairwise_singleton _ _⟩
+      · intro b hb
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        rcases hb with rfl | rfl
+        · linarith
+        · linarith
+      · intro b hb
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        linarith
+    have hcross : ∀ v ∈ [triA (4 * (R₀ + 1) + 4) 1,
+        triC (4 * (R₀ + 1) + 4), triD (4 * (R₀ + 1) + 4) 1],
+        ∀ w ∈ (obs.map Poly.vertices).flatten, v 0 ≠ w 0 := by
+      intro v hv w hw
+      have hw0mem : w 0 ∈ cl := by
+        rw [hcl, List.mem_append, List.mem_append]
+        exact Or.inl (Or.inl (List.mem_map.mpr ⟨w, hw, rfl⟩))
+      have hwb := hR₀ _ hw0mem
+      rw [abs_lt] at hwb
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+      rcases hv with rfl | rfl | rfl
+      · rw [triA_x]; linarith
+      · rw [triC_x]; linarith
+      · rw [triD_x]; linarith
+    have hGPW := pairwise_xCoords_append htri hGP hcross
+    exact hGPW
+  · exact boundedWorkspace_vertexCount hdis hS hδ hδS hverts
+  · have hqI0le : |qI 0| ≤ (4 * (R₀ + 1) + 4) / 4 := by
+      linarith
+    have hqI1le : |qI 1| ≤ (4 * (R₀ + 1) + 4) / 4 := by
+      linarith
+    refine ⟨?_, ?_⟩
+    · exact mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS
+        hqI0le hqI1le
+    · exact hqI
+  · have hqG0le : |qG 0| ≤ (4 * (R₀ + 1) + 4) / 4 := by
+      linarith
+    have hqG1le : |qG 1| ≤ (4 * (R₀ + 1) + 4) / 4 := by
+      linarith
+    refine ⟨?_, ?_⟩
+    · exact mem_interior_outerTriPoly_of_quarterBox _ _ hS hδ hδS
+        hqG0le hqG1le
+    · exact hqG
 end Cslib.Planning.MotionPlanning.PolygonalWorkspace
