@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.Enumerative.WeightedSchreier
 public import MathlibExt.Combinatorics.Enumerative.WeightedSchreierSmallOffset
+public import MathlibExt.Combinatorics.Enumerative.WeightedSchreierSplit
 
 /-!
 # Weighted Schreier-type sets and the Fibonacci sequence
@@ -29,35 +30,3 @@ against the journal labels used below: journal Proposition 3.1 is arXiv Proposit
 journal Lemmas 3.2-3.4 are arXiv Lemmas 3.3-3.5, and journal Proposition 3.5 is arXiv
 Proposition 3.1.
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Diagonal weighted Schreier counts.** For every natural number $n \ge 1$, the weighted
-Schreier count satisfies $a_{n,n} = 2F_n$, where $F_n$ is the $n$-th Fibonacci number
-($F_0 = 0$, $F_1 = 1$).
-
-Source: Hùng Việt Chu and Zachary Louis Vasseur, *Weighted Schreier-type Sets and the
-Fibonacci Sequence*, The Fibonacci Quarterly 62 (2024), no. 4, Theorem 1.1
-(`fq-2024-chu08302024rev-thm-1.1`). -/
-public theorem_wanted weightedSchreierCount_diag {n : ℕ} (hn : 1 ≤ n) :
-    weightedSchreierCount n n = 2 * Nat.fib n
-
-/-- **Weighted Schreier counts on and above the diagonal.** Let $a_{k,n}$ be the weighted
-Schreier count and let $F_n$ denote the Fibonacci numbers, with $F_0 = 0$ and $F_1 = 1$. For all
-$k \ge 2$ and $\ell \ge 0$,
-$a_{k,k+\ell} = 2\sum_{i=0}^{k-2} \binom{\ell}{i} F_{k-i} + 2\binom{\ell}{k-1} +
-\sum_{j=1}^{\ell} \binom{j}{\ell-j+k}$.
-
-Source: Hùng Việt Chu and Zachary Louis Vasseur, *Weighted Schreier-type Sets and the
-Fibonacci Sequence*, The Fibonacci Quarterly 62 (2024), no. 4, Theorem 1.2, case `k ≥ 2`,
-`ℓ ≥ 0` (`fq-2024-chu08302024rev-thm-1.2`). -/
-public theorem_wanted weightedSchreierCount_add {k : ℕ} (hk : 2 ≤ k) (l : ℕ) :
-    weightedSchreierCount k (k + l) =
-      2 * ∑ i ∈ Finset.range (k - 1), l.choose i * Nat.fib (k - i) + 2 * l.choose (k - 1) +
-        ∑ j ∈ Finset.Icc 1 l, j.choose (l - j + k)
-
-end
-
-end MetaMathlibExt

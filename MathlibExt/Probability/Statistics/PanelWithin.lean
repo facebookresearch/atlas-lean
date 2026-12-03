@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Probability.StrongLaw
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import MathlibExt.LinearAlgebra.Matrix.Centering
 public import MathlibExt.Probability.Statistics.WithinEstimator
 
 import Mathlib.Topology.Instances.Matrix
@@ -61,9 +62,9 @@ open MathlibExt.Probability.Statistics.WithinEstimator (withinVec withinMat grou
   lsdv_slope_eq_within_estimator)
 
 /-- Time-demeaning matrix `Q = 1 - T⁻¹ • J`. -/
-noncomputable def centering (τ : Type*) [Fintype τ] [DecidableEq τ] :
+noncomputable abbrev centering (τ : Type*) [Fintype τ] [DecidableEq τ] :
     Matrix τ τ ℝ :=
-  1 - (Fintype.card τ : ℝ)⁻¹ • Matrix.of fun _ _ => 1
+  Matrix.centering τ
 
 /-- Centering eliminates individual (constant) effects. -/
 theorem centering_mulVec_const {τ : Type*} [Fintype τ] [DecidableEq τ]
@@ -75,7 +76,7 @@ theorem centering_mulVec_const {τ : Type*} [Fintype τ] [DecidableEq τ]
     funext i
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, one_mul,
       Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  unfold centering
+  unfold centering Matrix.centering
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, hJ]
   have hsmul : (Fintype.card τ : ℝ)⁻¹ •
       (fun _ : τ => (Fintype.card τ : ℝ) * a) = (fun _ : τ => a) := by
@@ -95,8 +96,8 @@ theorem centering_mulVec_eq_withinVec {τ : Type*} [Fintype τ] [DecidableEq τ]
   funext t
   have hJ : ((Matrix.of fun _ _ => (1 : ℝ) : Matrix τ τ ℝ) *ᵥ v) t = ∑ s, v s := by
     simp [Matrix.mulVec, dotProduct]
-  rw [centering, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Pi.sub_apply,
-    Pi.smul_apply, hJ, smul_eq_mul]
+  rw [centering, Matrix.centering, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
+    Pi.sub_apply, Pi.smul_apply, hJ, smul_eq_mul]
   simp only [withinVec, groupMean_unit]
   ring
 
@@ -359,7 +360,9 @@ private theorem measurable_gram_entry {τ k : Type*} [Fintype τ]
     · apply Finset.measurable_sum
       intro s _
       exact measurable_const.mul (hP1 s l)
-  simpa [Matrix.mul_apply, Matrix.transpose_apply] using hSum
+  have hSym : ∀ a b : τ, centering τ a b = centering τ b a := fun a b => by
+    simpa [centering] using congrFun (congrFun (Matrix.transpose_centering τ) b) a
+  simpa [Matrix.mul_apply, Matrix.transpose_apply, hSym] using hSum
 
 /-- Score entry map is measurable in the joint cluster variable. -/
 private theorem measurable_score_entry {τ k : Type*} [Fintype τ]

@@ -23,6 +23,8 @@ coefficients to be zero, contrary to its third entry.
 -/
 
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
+open Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
 namespace DomainsTest.Biology.Ecology.ZeroDeterminantStrategyOwnScoreSingular
 

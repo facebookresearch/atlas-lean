@@ -183,7 +183,7 @@ noncomputable def logDensity (p : Θ → α → ℝ) (θ : Θ) (x : α) : ℝ :=
 variable {ν : Measure α} {p : Θ → α → ℝ}
 
 /-- A density model whose density `p θ` is measurable (`hmeas`) and `ν`-a.e. positive (`hpos`)
-and `ν` are mutually absolutely continuous; this is the direction `ν ≪ densityModel ν p θ`. -/
+dominates `ν`: `ν ≪ densityModel ν p θ`. -/
 theorem absolutelyContinuous_densityModel {θ : Θ} (hmeas : Measurable (p θ))
     (hpos : ∀ᵐ x ∂ν, 0 < p θ x) : ν ≪ densityModel ν p θ :=
   withDensity_absolutelyContinuous' hmeas.ennreal_ofReal.aemeasurable
@@ -226,9 +226,8 @@ theorem llr_densityModel_ae_eq [SigmaFinite ν] {θ₀ θ : Θ} (hmeas₀ : Meas
   (withDensity_absolutelyContinuous ν _).ae_eq
     (llr_densityModel_ae_eq_of_ae hmeas₀ hmeas hpos₀ hpos).symm
 
-/-- Two density models with `ν`-a.e. positive densities are mutually absolutely continuous;
-this is the direction `densityModel ν p θ₀ ≪ densityModel ν p θ`, which needs only `p θ` to be
-measurable (`hmeas`) and `ν`-a.e. positive (`hpos`). -/
+/-- For density models, `densityModel ν p θ₀ ≪ densityModel ν p θ` whenever `p θ` is measurable
+(`hmeas`) and `ν`-a.e. positive (`hpos`); nothing is needed of `p θ₀`. -/
 theorem densityModel_absolutelyContinuous {θ₀ θ : Θ} (hmeas : Measurable (p θ))
     (hpos : ∀ᵐ x ∂ν, 0 < p θ x) : densityModel ν p θ₀ ≪ densityModel ν p θ :=
   (withDensity_absolutelyContinuous ν _).trans (absolutelyContinuous_densityModel hmeas hpos)

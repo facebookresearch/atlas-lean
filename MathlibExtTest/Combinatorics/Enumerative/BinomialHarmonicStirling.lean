@@ -180,3 +180,109 @@ example : numericCoeff 4 0 = -(1 / 24 : ℂ) ∧
   obtain ⟨h₀, h₁, h₂, h₃⟩ := h
   obtain ⟨v₀, v₁, v₂, v₃⟩ := moments_four
   exact ⟨h₀.symm.trans v₀, h₁.symm.trans v₁, h₂.symm.trans v₂, h₃.symm.trans v₃⟩
+
+-- The independently computed signed coefficients at indices 1, 2 and 3 are
+-- -1, 3 and -71/24, so weighting by fourth powers gives -1541/8.
+private theorem quartic_three : numericMoment 3 4 = -(1541 / 8 : ℂ) := by
+  norm_num [numericMoment, sum_range_succ, term_zero, term_one, term_two, term_three]
+
+attribute [local irreducible] rStirlingSecond
+
+-- The second forward difference of (3 - i)^4 at zero is 81 - 2*16 + 1 = 50.
+example : (2 : ℤ) * (rStirlingSecond 5 3 1 : ℤ) = 50 := by
+  rw [rStirlingSecond_add_add 4 2 1]
+  decide
+
+example : (∑ j ∈ range 4,
+    (-1 : ℂ) ^ j * j.factorial * (rStirlingSecond (4 + (3 - j)) 3 (3 - j) : ℂ) *
+      Ring.choose ((3 : ℂ) - 7 / 2) (3 - j) *
+        (digamma (j - 7 / 2 + 1) - digamma (3 - 7 / 2 + 1))) = -(1541 / 8 : ℂ) := by
+  have h := sum_choose_harmonic_diff_rStirling 3 4 (7 / 2) sevenHalvesNotInteger
+  rw [origMoment, show min (4 : ℕ) 3 + 1 = 4 by decide] at h
+  simpa only [Nat.cast_ofNat] using h.symm.trans quartic_three
+
+-- Two nonzero contributions survive even though the Stirling range extends past n.
+example : (2 * (3 : ℚ) + 1) * ((3 : ℕ).centralBinom : ℚ) * ∑ k ∈ range (4 + 1),
+    4 ^ k / (2 * k + 1) * k.factorial * (Nat.stirlingSecond 4 k : ℚ) *
+      ((3 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic (3 + 1) - oddHarmonic (k + 1)) =
+    544 := by
+  refine (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 3 4).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- Exponent zero includes k = 0 (with 0^0 = 1), not just the positive k terms.
+example : (2 * (2 : ℚ) + 1) * ((2 : ℕ).centralBinom : ℚ) * ∑ k ∈ range (0 + 1),
+    4 ^ k / (2 * k + 1) * k.factorial * (Nat.stirlingSecond 0 k : ℚ) *
+      ((2 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic (2 + 1) - oddHarmonic (k + 1)) =
+    16 := by
+  refine (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 2 0).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : ∑ k ∈ range (r + 1),
+    4 ^ k / (2 * k + 1) * k.factorial * (Nat.stirlingSecond r k : ℚ) *
+      ((0 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic 1 - oddHarmonic (k + 1)) =
+    0 := by
+  simpa [sum_range_succ] using (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 0 r).symm
+
+-- Evaluate the weighted sum independently: the terms at k = 1, 2, 3 are 1/2, 2, 69/16.
+example : 1 / 4 ^ (3 : ℕ) * ∑ k ∈ range (min 2 3 + 1),
+    (-1 : ℚ) ^ k * k.factorial * (rStirlingSecond (2 + (3 - k)) 3 (3 - k) : ℚ) * 4 ^ k *
+      ((7 : ℕ).choose (2 * k + 1) : ℚ) * ((3 - k).centralBinom : ℚ) /
+        ((3 : ℕ).choose k : ℚ) * (oddHarmonic 4 - oddHarmonic (k + 1)) = 109 / 16 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 3 2).1.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- The cutoff is min r n even when the exponent exceeds the upper limit of the sum.
+example : 1 / 4 ^ (2 : ℕ) * ∑ k ∈ range (min 4 2 + 1),
+    (-1 : ℚ) ^ k * k.factorial * (rStirlingSecond (4 + (2 - k)) 2 (2 - k) : ℚ) * 4 ^ k *
+      ((5 : ℕ).choose (2 * k + 1) : ℚ) * ((2 - k).centralBinom : ℚ) /
+        ((2 : ℕ).choose k : ℚ) * (oddHarmonic 3 - oddHarmonic (k + 1)) = 17 / 2 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 2 4).1.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example : (2 * (2 : ℚ) + 1) * ((2 : ℕ).centralBinom : ℚ) / 4 ^ (2 : ℕ) *
+    (oddHarmonic 3 - 1) = 1 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 2 0).2.1.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example : (3 : ℚ) * (2 * 3 + 1) / 3 * ((3 : ℕ).centralBinom : ℚ) / 4 ^ (3 : ℕ) *
+    (oddHarmonic 4 - 1 / 3) = 47 / 16 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 3 1).2.2.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : centralBinomPowSum oddHarmonic r 0 = 0 := by
+  rw [(centralBinomPowSum_oddHarmonic_eq_rStirling 0 r).1]
+  simp
+
+private def inverseOddHarmonicRhs (n r : ℕ) : ℚ :=
+  1 / ((2 * n + 1) * (n.centralBinom : ℚ)) * ∑ k ∈ range (min r n + 1),
+    (-1) ^ k * k.factorial * (Nat.stirlingSecond r k : ℚ) * 4 ^ k *
+      ((n - k).centralBinom : ℚ) * oddHarmonic (n - k)
+
+-- At n = 2 and r = 3, only the term k = 1 survives on the left.
+example : inverseOddHarmonicRhs 2 3 = -(4 / 15) := by
+  unfold inverseOddHarmonicRhs
+  refine (sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 2 3).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- At n = 0 the only odd-harmonic difference is zero, for every exponent.
+example (r : ℕ) : inverseOddHarmonicRhs 0 r = 0 := by
+  rw [inverseOddHarmonicRhs, ← sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 0 r]
+  simp
+
+private def oddHarmonicDifferenceLhs (n r : ℕ) : ℚ :=
+  ∑ k ∈ range (n + 1), (-1) ^ k * (n.choose k : ℚ) * 4 ^ k / (k.centralBinom : ℚ) *
+    (k : ℚ) ^ r * (oddHarmonic n - oddHarmonic k)
+
+-- The would-be k = n term has a nonzero Stirling coefficient at n = r = 2.
+example : oddHarmonicDifferenceLhs 2 2 = -(4 / 3) := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  norm_num [sum_range_succ, oddHarmonic, Nat.stirlingSecond, Nat.centralBinom, Nat.choose]
+
+-- The k = 0 term survives at exponent zero.
+example : oddHarmonicDifferenceLhs 1 0 = 1 := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  norm_num [sum_range_succ, oddHarmonic, Nat.stirlingSecond, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : oddHarmonicDifferenceLhs 0 r = 0 := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  simp

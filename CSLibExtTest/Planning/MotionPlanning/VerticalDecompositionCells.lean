@@ -19,8 +19,9 @@ Tests for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
 edges, slab and strip cells and their merging across critical lines,
 maximal face strips and the enumerated face list (membership,
 uniqueness, disjointness, no duplicates), extremal frontier heights and
-nearby samples, and coverage on and off critical lines (on critical
-lines in general position), on the slant-triangle and holed fixtures
+nearby samples, coverage on and off critical lines (on critical lines
+in general position), and the assembled decomposition (cell counts,
+trap and wall cells, unique cell), on the slant-triangle and holed fixtures
 from
 `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
@@ -2263,6 +2264,71 @@ theorem test_mem_faceTrapList_carrier_or_wallSet_slant :
     exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
   · exact hwall
 
+/-- Face-trap carrier on the slant triangle: the face cell lies in free space. -/
+theorem test_faceTrapOf_carrier_subset_slant :
+    (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+      test_isFaceTrap_slant).carrier ⊆ slantTriWorkspace.freeSpace := by
+  exact faceTrapOf_carrier_subset slant_gp test_isFaceTrap_slant
+
+/-- Assembled decomposition counts on the slant triangle match the
+enumerated face and wall lists. -/
+theorem test_verticalTrapDecomp_counts_slant :
+    (verticalTrapDecomp slantTriWorkspace slant_gp).m =
+      (faceTrapList slantTriWorkspace).length ∧
+    (verticalTrapDecomp slantTriWorkspace slant_gp).k =
+      (wallList slantTriWorkspace).length := by
+  exact ⟨rfl, rfl⟩
+
+/-- Assembled decomposition cell on the slant triangle: the known face
+cell appears as a `trap` cell holding `!₂[1, 1 / 2]`. -/
+theorem test_verticalTrapDecomp_cell_slant :
+    ∃ i, (verticalTrapDecomp slantTriWorkspace slant_gp).trap i =
+        faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+          test_isFaceTrap_slant ∧
+      (!₂[1, 1 / 2] : plane) ∈
+        ((verticalTrapDecomp slantTriWorkspace slant_gp).trap i).carrier := by
+  obtain ⟨i, hi⟩ := List.mem_iff_get.mp test_mem_faceTrapList_slant
+  have hEq : (verticalTrapDecomp slantTriWorkspace slant_gp).trap i =
+      faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+        test_isFaceTrap_slant := hi
+  refine ⟨i, hEq, ?_⟩
+  rw [hEq]
+  exact test_mem_faceTrapOf_carrier_slant.1
+
+/-- Assembled decomposition wall on the slant triangle: a `wall` cell
+holds `!₂[3, 3 / 2]`. -/
+theorem test_verticalTrapDecomp_wall_slant :
+    ∃ j, (!₂[3, 3 / 2] : plane) ∈
+      ((verticalTrapDecomp slantTriWorkspace slant_gp).wall j).carrier := by
+  obtain ⟨s, hs, hmem⟩ := test_wallSet_cover_slant_above
+  have hs' : s ∈ wallList slantTriWorkspace := mem_wallList_iff.mpr hs
+  obtain ⟨j, hj⟩ := List.mem_iff_get.mp hs'
+  have hEq : (verticalTrapDecomp slantTriWorkspace slant_gp).wall j = s := hj
+  refine ⟨j, ?_⟩
+  rw [hEq]
+  exact hmem
+
+/-- Assembled decomposition cell on the holed workspace: a `trap` cell
+holds the critical point `!₂[3, 2]`. -/
+theorem test_verticalTrapDecomp_cell_gpHole :
+    ∃ i, (!₂[3, 2] : plane) ∈
+      ((verticalTrapDecomp gpHoleWorkspace gpHole_gp).trap i).carrier := by
+  obtain ⟨T, hT, hmem⟩ :=
+    test_mem_faceTrapList_carrier_gpHole_above_crit
+  obtain ⟨i, hi⟩ := List.mem_iff_get.mp hT
+  have hEq : (verticalTrapDecomp gpHoleWorkspace gpHole_gp).trap i = T := hi
+  refine ⟨i, ?_⟩
+  rw [hEq]
+  exact hmem
+
+/-- Assembled decomposition coverage on the slant triangle: `!₂[1, 1 / 2]`
+lies in a unique cell. -/
+theorem test_verticalTrapDecomp_existsUnique_slant :
+    ∃! c, (!₂[1, 1 / 2] : plane) ∈
+      (verticalTrapDecomp slantTriWorkspace slant_gp).carrier c := by
+  apply TrapDecomp.existsUnique_cell
+  exact mem_slice.mp test_slice_slant_mem
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -2321,5 +2387,7 @@ theorem test_mem_faceTrapList_carrier_or_wallSet_slant :
 #print axioms mem_faceTrapList_carrier_or_wallSet_of_mem_critX
 #print axioms faceTrapList_disjoint_wallSet
 #print axioms mem_faceTrapList_carrier_or_wallSet
+#print axioms faceTrapOf_carrier_subset
+#print axioms verticalTrapDecomp
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests

@@ -163,7 +163,7 @@ private theorem RecGlobalType.Branches.exists_lookup_of_ne_nil {P S L : Type} [D
   | cons label head _ => exact ⟨label, head, by simp [RecType.Branches.lookup]⟩
 
 /-- The head normal form of a label-valid type is label-valid. -/
-private theorem RecGlobalType.labelsValid_hnf {P S L : Type} {G : RecGlobalType P S L}
+theorem RecGlobalType.labelsValid_hnf {P S L : Type} {G : RecGlobalType P S L}
     (hl : G.LabelsValid) : G.hnf.LabelsValid := by
   unfold RecType.hnf
   generalize G.leadingMus = n
@@ -281,8 +281,9 @@ private theorem RecGlobalType.canReach_induction {P S L : Type} [DecidableEq L]
     · exact hA'
     · exact step A G' ⟨μs, hA⟩ hA' hs
 
-/-- Inversion of global observation edges. -/
-private theorem RecGlobalType.obsEdge_msg_inv {P S L : Type} [DecidableEq L]
+/-- If `G` has an observation edge labelled by the message `p→q:u` to `G'`, then the head normal
+form of `G` is that message followed by `G'`. -/
+theorem RecGlobalType.obsEdge_msg_inv {P S L : Type} [DecidableEq L]
     {G G' : RecGlobalType P S L} {p q : P} {u : S}
     (h : RecType.ObsEdge G (.msg p q u) G') : G.hnf = .msg p q u G' := by
   cases h with
@@ -296,8 +297,9 @@ private theorem RecGlobalType.obsEdge_choiceHead_inv {P S L : Type} [DecidableEq
   cases h with
   | choiceHead h => exact ⟨_, h⟩
 
-/-- Inversion of global observation edges. -/
-private theorem RecGlobalType.obsEdge_choice_inv {P S L : Type} [DecidableEq L]
+/-- If `G` has an observation edge labelled by the choice of `l` from `p` to `q` to `G'`, then the
+head normal form of `G` is a choice from `p` to `q` whose branch `l` is `G'`. -/
+theorem RecGlobalType.obsEdge_choice_inv {P S L : Type} [DecidableEq L]
     {G G' : RecGlobalType P S L} {p q : P} {l : L}
     (h : RecType.ObsEdge G (RecGlobalType.Obs.choice p q l) G') :
     ∃ bs, G.hnf = RecGlobalType.choice p q bs ∧ bs.lookup l = some G' := by
@@ -1393,7 +1395,7 @@ private theorem RecGlobalType.Graph.dormant_iff {P S L : Type} [DecidableEq P] [
     exact hn ⟨y, hy, (RecGlobalType.Graph.involved_iff hc hg hs r).1 hi⟩
 
 /-- A label is among the labels of a global branch list exactly when `lookup` finds it. -/
-private theorem RecGlobalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
+theorem RecGlobalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
     ∀ (bs : RecGlobalType.Branches P S L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v
   | .nil, _ => by simp [RecType.Branches.labels, RecType.Branches.entries,
       RecType.Branches.lookup]
@@ -1407,7 +1409,7 @@ private theorem RecGlobalType.Branches.mem_labels_iff {P S L : Type} [DecidableE
       exact ih
 
 /-- A label is among the labels of a local branch list exactly when `lookup` finds it. -/
-private theorem RecLocalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
+theorem RecLocalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
     ∀ (bs : RecLocalType.Branches P S L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v
   | .nil, _ => by simp [RecType.Branches.labels, RecType.Branches.entries,
       RecType.Branches.lookup]
@@ -1421,7 +1423,7 @@ private theorem RecLocalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq
       exact ih
 
 /-- A projection layer is monotone in the relation on continuations. -/
-private theorem RecGlobalType.ProjLeaf.mono' {P S L : Type} [DecidableEq L]
+theorem RecGlobalType.ProjLeaf.mono {P S L : Type} [DecidableEq L]
     {R R' : RecGlobalType P S L → RecLocalType P S L → Prop} {r : P}
     (hRR : ∀ A B, R A B → R' A B) {G : RecGlobalType P S L} {T : RecLocalType P S L}
     (h : RecGlobalType.ProjLeaf R r G T) : RecGlobalType.ProjLeaf R' r G T := by
@@ -1469,15 +1471,17 @@ private theorem RecGlobalType.Dormant.succ {P S L : Type} [DecidableEq L] {r : P
   obtain ⟨obs, he⟩ := hs.obsEdge
   exact hd ⟨G'', ⟨obs :: μs, .stepL he hm⟩, hi⟩
 
-/-- Inversion of local observation edges. -/
-private theorem RecLocalType.obsEdge_send_inv {P S L : Type} [DecidableEq L]
+/-- If `T` has an observation edge labelled by the send `q!u` to `T'`, then the head normal form of
+`T` is that send followed by `T'`. -/
+theorem RecLocalType.obsEdge_send_inv {P S L : Type} [DecidableEq L]
     {T T' : RecLocalType P S L} {q : P} {u : S} (h : RecType.ObsEdge T (.send q u) T') :
     T.hnf = .send q u T' := by
   cases h with
   | act h => exact h
 
-/-- Inversion of local observation edges. -/
-private theorem RecLocalType.obsEdge_recv_inv {P S L : Type} [DecidableEq L]
+/-- If `T` has an observation edge labelled by the receive `p?u` to `T'`, then the head normal form
+of `T` is that receive followed by `T'`. -/
+theorem RecLocalType.obsEdge_recv_inv {P S L : Type} [DecidableEq L]
     {T T' : RecLocalType P S L} {p : P} {u : S} (h : RecType.ObsEdge T (.recv p u) T') :
     T.hnf = .recv p u T' := by
   cases h with
@@ -1503,15 +1507,17 @@ private theorem RecLocalType.obsEdge_branchHead_inv {P S L : Type} [DecidableEq 
   cases h with
   | choiceHead h => exact ⟨_, h⟩
 
-/-- Inversion of local observation edges. -/
-private theorem RecLocalType.obsEdge_select_inv {P S L : Type} [DecidableEq L]
+/-- If `T` has an observation edge labelled by the selection of `l` towards `q` to `T'`, then the
+head normal form of `T` is a selection towards `q` whose branch `l` is `T'`. -/
+theorem RecLocalType.obsEdge_select_inv {P S L : Type} [DecidableEq L]
     {T T' : RecLocalType P S L} {q : P} {l : L} (h : RecType.ObsEdge T (.select q l) T') :
     ∃ ts, T.hnf = .select q ts ∧ ts.lookup l = some T' := by
   cases h with
   | choice h1 h2 => exact ⟨_, h1, h2⟩
 
-/-- Inversion of local observation edges. -/
-private theorem RecLocalType.obsEdge_branch_inv {P S L : Type} [DecidableEq L]
+/-- If `T` has an observation edge labelled by the branching on `l` from `p` to `T'`, then the head
+normal form of `T` is a branching from `p` whose branch `l` is `T'`. -/
+theorem RecLocalType.obsEdge_branch_inv {P S L : Type} [DecidableEq L]
     {T T' : RecLocalType P S L} {p : P} {l : L} (h : RecType.ObsEdge T (.branch p l) T') :
     ∃ ts, T.hnf = .branch p ts ∧ ts.lookup l = some T' := by
   cases h with
@@ -1860,8 +1866,8 @@ private theorem RecGlobalType.projects_of_projLeaf {P S L : Type} [DecidableEq L
     RecGlobalType.Projects r G T := by
   refine ⟨fun A B => R A B ∨ (A = G ∧ B = T), Or.inr ⟨rfl, rfl⟩, fun A B hAB => ?_⟩
   rcases hAB with hAB | ⟨rfl, rfl⟩
-  · exact RecGlobalType.ProjLeaf.mono' (fun _ _ h => Or.inl h) (hR A B hAB)
-  · exact RecGlobalType.ProjLeaf.mono' (fun _ _ h => Or.inl h) h
+  · exact RecGlobalType.ProjLeaf.mono (fun _ _ h => Or.inl h) (hR A B hAB)
+  · exact RecGlobalType.ProjLeaf.mono (fun _ _ h => Or.inl h) h
 
 /-- Two projection layers of one global type have matching local heads, with continuations
 related through a common global continuation. -/
@@ -3773,21 +3779,6 @@ private theorem RecGlobalType.resolve_head_choice {P S L : Type} {G : RecGlobalT
   refine ⟨hfst ▸ hnd, fun h0 => hne ?_⟩
   rw [h0] at hfst
   simpa using hfst.symm
-
-/-- A label of a list with distinct labels finds its entry. -/
-private theorem labelLookup_of_mem {L α : Type} [DecidableEq L] {l : L} {a : α} :
-    ∀ {entries : List (L × α)}, (entries.map Prod.fst).Nodup → (l, a) ∈ entries →
-      List.lookup l entries = some a
-  | [], _, h => by simp at h
-  | (l0, a0) :: rest, hnd, h => by
-    simp only [List.map_cons, List.nodup_cons] at hnd
-    rcases List.mem_cons.1 h with h | h
-    · simp only [Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp
-    · have hl : l ≠ l0 := fun hl => hnd.1 (hl ▸ List.mem_map.2 ⟨(l, a), h, rfl⟩)
-      simp only [lookup_cons_ite', hl, ↓reduceIte]
-      exact labelLookup_of_mem hnd.2 h
 
 /-- `RecType.Graph.sameLabels` holds when the label sets agree. -/
 private theorem sameLabels_of_iff {L α β : Type} [DecidableEq L] {entries : List (L × α)}

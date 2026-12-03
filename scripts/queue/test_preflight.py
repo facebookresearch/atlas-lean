@@ -11,9 +11,11 @@ import copy
 import datetime as dt
 import http.client
 import io
+import itertools
 import json
 import os
 import posixpath
+import random
 import re
 import shlex
 import subprocess
@@ -731,7 +733,9 @@ class CheckCodeTests(unittest.TestCase):
                      "blueprint/links/schema.json", "provenance/limits.json", "blueprint/links/_defaults.json",
                      "blueprint/atlas.json", "blueprint/priorities.json",  # settings that scripts read
                      "provenance/formal-math-sync.d/policy.json", "provenance/formal-math-sync.d/PhyslibExt.json",
-                     "provenance/formal-math-sync.d/Domains/A.json"):  # no shard the sync writes
+                     "provenance/formal-math-sync.d/Domains/A.json",  # no shard the sync writes
+                     "provenance/formal-math-sync.d/MathlibExt/A/policy.json",  # nor a deeper file but a module file
+                     "provenance/formal-math-sync.d/PhyslibExt/A/X.lean.json"):  # nor one outside the sync's libraries
             self.assertTrue(preflight.is_check_code(path), path)  # unlisted, or code by its kind wherever it is
         self.assertTrue(preflight.is_check_code("scripts/taxonomy.json", "100755"))  # runs, whatever its name
         for path in ("provenance/.gitattributes", "blueprint/roadmap/.gitattributes", "blueprint/links/.gitignore"):
@@ -747,7 +751,10 @@ class CheckCodeTests(unittest.TestCase):
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE",
                      "provenance/x/source/MathlibExt/A.txt", "provenance/fa/cstar/files-01.jsonl",
                      "provenance/fa/cstar/environment.json",
-                     "provenance/formal-math-sync.d/CSLibExt.json"):  # (a library's root modules)
+                     "provenance/formal-math-sync.d/CSLibExt.json",  # (a library's root modules)
+                     "provenance/formal-math-sync.d/MathlibExt/X.lean.json",  # module files, one record each
+                     "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",
+                     "provenance/formal-math-sync.d/MathlibExtTest/A/B/C.lean.json"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
         self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
@@ -1486,6 +1493,41 @@ FILLER = "".join(f"def filler{i} := {i}\n" for i in range(8))
 # Bounding downloads needs --no-lazy-fetch (git 2.45); with an older git those runs refuse, so their tests skip.
 LAZY_GUARD = subprocess.run(["git", "--no-lazy-fetch", "version"], capture_output=True).returncode == 0
 NEEDS_GIT_245 = unittest.skipUnless(LAZY_GUARD, "needs git 2.45 or later (--no-lazy-fetch)")
+
+
+class BlockerUnionTests(unittest.TestCase):
+    """The queues without blockers that the conflict check explores: every distinct union, counted once."""
+
+    @staticmethod
+    def every_combination(sets: list[frozenset]) -> list[frozenset]:  # the enumeration it replaced
+        unions: list[frozenset] = []
+        for size in range(1, len(sets) + 1):
+            for combination in itertools.combinations(sets, size):
+                union = frozenset().union(*combination)
+                if union not in unions:
+                    unions.append(union)
+        return unions
+
+    def test_same_unions_in_the_same_order(self):
+        universe = [frozenset(c) for size in range(1, 4) for c in itertools.combinations(range(1, 5), size)]
+        rng = random.Random(14)
+        families = [list(f) for d in range(1, 4) for f in itertools.combinations(universe[:8], d)]
+        families += [rng.sample(universe, rng.randint(1, 5)) for _ in range(3000)]
+        for sets in families:
+            expected = self.every_combination(sets)
+            self.assertEqual(preflight.blocker_unions(sets, 31), expected, sets)
+            self.assertEqual(preflight.blocker_unions(sets, len(expected)), expected)  # exactly at the bound
+            self.assertIsNone(preflight.blocker_unions(sets, len(expected) - 1))  # one over it
+
+    def test_shared_and_nested_blockers_count_once(self):
+        nested = [frozenset(range(1, n + 1)) for n in range(1, 41)]  # 40 sets, each inside the next
+        self.assertEqual(preflight.blocker_unions(nested[:31], 31), nested[:31])
+        self.assertIsNone(preflight.blocker_unions(nested, 31))  # 40 distinct unions
+        pairs = [frozenset({1, n}) for n in range(2, 7)]
+        self.assertEqual(len(preflight.blocker_unions(pairs + [frozenset({1, 2, 3})] * 2, 31)), 31)  # a union already
+        self.assertIsNone(preflight.blocker_unions(pairs + [frozenset({1})], 31))  # a new one: 32
+        self.assertIsNone(preflight.blocker_unions([frozenset({n}) for n in range(6)], 31))  # 63 unions
+        self.assertEqual(preflight.blocker_unions([], 31), [])
 
 
 class Remote:
@@ -2825,6 +2867,206 @@ class GitTests(unittest.TestCase):
         self.assertEqual(len(result["candidate"]["alternatives"]), 7)  # 2^3 - 1 unions of {#97}, {#98}, {#99}
         self.assertIn("without #97 and #99", result["candidate"]["alternatives"])
 
+    @contextlib.contextmanager
+    def searches(self):
+        """Record the merges that each blocker search makes, and check them against the bound per search
+        that MAX_ADMISSION_MERGES assumes: 13 per entry ahead, plus one."""
+        made, search = [], preflight._admit
+
+        def counted(git, main, entries, entry, *args, **kwargs):
+            before = git.merges
+            found = search(git, main, entries, entry, *args, **kwargs)
+            ahead = sum(e["position"] < entry["position"] for e in entries)
+            made.append((entry["number"], git.merges - before))
+            self.assertLessEqual(git.merges - before, 13 * ahead + 1)
+            return found
+        with mock.patch.object(preflight, "_admit", counted):
+            yield made
+
+    def queue_of(self, pulls: list[tuple[int, str]]) -> list[dict]:
+        self.fetch(*[n for n, _ in pulls])
+        return [{"number": n, "position": i + 1, "head": sha} for i, (n, sha) in enumerate(pulls)]
+
+    def test_more_than_five_left_out_entries_with_one_blocker(self):
+        """Six entries left out for one blocker stay in one way: the queue without it, which is explored."""
+        r = self.remote
+        blocker = r.pull(200, {f"f{i}.txt": "blocker\n" for i in range(6)})
+        late = [(201 + i, r.pull(201 + i, {f"f{i}.txt": "late\n"})) for i in range(6)]
+        head = r.pull(210, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        entries = self.queue_of([(200, blocker)] + late + [(210, head)])[:-1]
+        main = self.git.rev_parse("refs/preflight/main")
+        result, _ = self.simulate(main, entries, head)
+        self.assertEqual([e["clean"] for e in result["entries"]], [True] + [False] * 6)
+        candidate = result["candidate"]
+        self.assertFalse(candidate["unexplored"])
+        self.assertEqual(candidate["uncertain"], [])
+        self.assertEqual(list(candidate["alternatives"]), ["without #200"])
+        self.assertEqual(candidate["alternatives"]["without #200"]["entries"], [f"#{n}" for n in range(201, 207)])
+        facts = ready_facts()
+        facts["simulation"] = result
+        self.assertTrue(preflight.evaluate(facts, NOW)["ready"])  # nothing else fails in these facts
+
+    def test_more_than_five_left_out_entries_shared_and_redundant_blockers(self):
+        """Seven left-out entries whose blocker sets give only three distinct unions; one of those queues
+        conflicts with the candidate, which the check reports."""
+        r = self.remote
+        a = r.pull(220, {f"a{i}.txt": "a\n" for i in range(4)} | {"both.txt": "a\n"})
+        b = r.pull(221, {f"b{i}.txt": "b\n" for i in range(3)})
+        late = [(222 + i, r.pull(222 + i, {f"a{i}.txt": "late\n"})) for i in range(4)]  # blocked by #220
+        late += [(226 + i, r.pull(226 + i, {f"b{i}.txt": "late\n"})) for i in range(2)]  # blocked by #221
+        late += [(228, r.pull(228, {"b2.txt": "late\n", "a3.txt": "late\n", "head.txt": "kept\n"}))]  # by both
+        head = r.pull(230, {"head.txt": "head\n"})
+        entries = self.queue_of([(220, a), (221, b)] + late + [(230, head)])[:-1]
+        main = self.git.rev_parse("refs/preflight/main")
+        result, _ = self.simulate(main, entries, head)
+        self.assertEqual(sum(not e["clean"] for e in result["entries"]), 7)
+        candidate = result["candidate"]
+        self.assertTrue(candidate["clean"])  # with the queue as it stands
+        self.assertFalse(candidate["unexplored"])
+        self.assertEqual(list(candidate["alternatives"]), ["without #220", "without #221"])
+        (uncertain,) = candidate["uncertain"]  # #228 stays only if both leave, and then it conflicts
+        self.assertEqual((uncertain["without"], uncertain["files"]), ([220, 221], ["head.txt"]))
+        self.assertEqual(uncertain["kept"], list(range(222, 229)))
+        facts = ready_facts()
+        facts["simulation"] = result
+        failed = preflight.evaluate(facts, NOW)
+        self.assertFalse(failed["ready"])
+        detail = {c["name"]: c for c in failed["checks"]}["conflicts"]["detail"]
+        self.assertIn("not with the queue without #220 and #221, which keeps #222 and", detail)
+        self.assertIn("and #228 queued", detail)
+
+    def test_left_out_entries_at_and_over_the_bound(self):
+        """Five independent blockers give 31 queues, which are explored; six give 63, which are not."""
+        r = self.remote
+        blockers = [(240 + i, r.pull(240 + i, {f"g{i}.txt": "blocker\n"})) for i in range(6)]
+        late = [(250 + i, r.pull(250 + i, {f"g{i}.txt": "late\n"})) for i in range(6)]
+        head = r.pull(260, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        self.fetch(260)
+        main = self.git.rev_parse("refs/preflight/main")
+        five = self.queue_of(blockers[:5] + late[:5])
+        result, _ = self.simulate(main, five, head)
+        self.assertEqual((len(result["candidate"]["alternatives"]), result["candidate"]["unexplored"]), (31, 0))
+        six = self.queue_of(blockers + late)
+        result, _ = self.simulate(main, six, head)
+        candidate = result["candidate"]
+        self.assertEqual((candidate["unexplored"], candidate["alternatives"]), (6, {}))
+        self.assertIn("more than the 31 combinations", candidate["unexplored_why"])
+        facts = ready_facts()
+        facts["simulation"] = result
+        checks = {c["name"]: c for c in preflight.evaluate(facts, NOW)["checks"]}
+        self.assertIn("6 queued pull requests conflict with entries ahead of them, and the entries they conflict "
+                      "with may leave in more than the 31 combinations", checks["conflicts"]["detail"])
+        self.assertFalse(checks["freshness"]["ok"])  # queues it did not explore may run other code
+        self.assertFalse(checks["duplicates"]["ok"])  # nor were they read for names
+
+    def test_searches_stop_once_the_unions_are_too_many(self):
+        """The unions only grow with each blocker set, so the searches stop at the first set that takes them past
+        31: a seventh left-out entry behind six independent blockers is never searched."""
+        r = self.remote
+        blockers = [(320 + i, r.pull(320 + i, {f"m{i}.txt": "blocker\n"})) for i in range(6)]
+        late = [(330 + i, r.pull(330 + i, {f"m{i}.txt": "late\n"})) for i in range(6)]
+        late.append((336, r.pull(336, {"m0.txt": "later\n"})))
+        head = r.pull(340, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        self.fetch(340)
+        main = self.git.rev_parse("refs/preflight/main")
+        with self.searches() as made:
+            result, _ = self.simulate(main, self.queue_of(blockers + late), head)
+        self.assertEqual([n for n, _ in made], list(range(330, 336)))
+        candidate = result["candidate"]
+        self.assertEqual((candidate["unexplored"], candidate["alternatives"]), (7, {}))
+        self.assertIn("more than the 31 combinations", candidate["unexplored_why"])
+
+    def test_a_search_merges_only_the_entries_up_to_its_own(self):
+        """Ten entries behind a left-out entry cost its search nothing: it merges the blocker and the entry,
+        finds the blocker, then merges the entry alone, 5 merges in all."""
+        r = self.remote
+        blocker = r.pull(350, {"n.txt": "blocker\n"})
+        left_out = r.pull(351, {"n.txt": "late\n"})
+        behind = [(352 + i, r.pull(352 + i, {f"behind{i}.txt": "behind\n"})) for i in range(10)]
+        head = r.pull(365, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        self.fetch(365)
+        main = self.git.rev_parse("refs/preflight/main")
+        with self.searches() as made:
+            result, _ = self.simulate(main, self.queue_of([(350, blocker), (351, left_out)] + behind), head)
+        self.assertEqual(made, [(351, 5)])
+        self.assertEqual(list(result["candidate"]["alternatives"]), ["without #350"])
+        self.assertEqual(result["candidate"]["alternatives"]["without #350"]["entries"],
+                         ["#351"] + [f"#{n}" for n in range(352, 362)])
+
+    def test_more_than_five_left_out_with_unknown_and_removed_entries(self):
+        """Among six left-out entries, one that the queue removes for sure is no obstacle, but one whose
+        blockers the search cannot find still fails the check."""
+        r = self.remote
+        r.write({"X.txt": "base\n", "Y.txt": "base\n", "Z.txt": "base\n"})
+        old = r.commit("Merge pull request #270 from x")
+        unknown = r.pull(271, {"X.txt": "e\n", "Y.txt": "e\n"}, base=old)
+        dead = r.pull(272, {"Z.txt": "dead\n"}, base=old)
+        r.write({"X.txt": "main\n", "Y.txt": "main\n", "Z.txt": "main\n"})
+        main = r.commit("Merge pull request #273 from x")  # now #271 and #272 conflict with main
+        fix_x = r.pull(274, {"X.txt": "e\n"}, base=main)  # #271 needs this fix and one behind it: not searched
+        fix_y = r.pull(275, {"Y.txt": "e\n"}, base=main)
+        blocker = r.pull(276, {f"h{i}.txt": "blocker\n" for i in range(4)}, base=main)
+        late = [(277 + i, r.pull(277 + i, {f"h{i}.txt": "late\n"}, base=main)) for i in range(4)]
+        head = r.pull(281, {"third.txt": "head\n"}, base=main)
+        self.fetch(281)
+        pulls = [(274, fix_x), (276, blocker)] + late + [(272, dead), (271, unknown), (275, fix_y)]
+        entries = self.queue_of(pulls)
+        with self.searches() as made:
+            result, _ = self.simulate(main, entries, head)
+        self.assertEqual([n for n, _ in made], [277, 278, 279, 280, 272, 271])
+        self.assertEqual(sum(not e["clean"] for e in result["entries"]), 6)
+        candidate = result["candidate"]
+        self.assertFalse(candidate["unexplored"])
+        self.assertEqual(list(candidate["alternatives"]), ["without #276"])
+        self.assertEqual([(u["number"], u.get("unadmitted")) for u in candidate["uncertain"]], [(271, True)])
+        without_unknown, _ = self.simulate(main, [e for e in entries if e["number"] != 271], head)
+        self.assertEqual(without_unknown["candidate"]["uncertain"], [])  # #272 is removed for sure
+        facts = ready_facts()
+        facts["simulation"] = result
+        checks = {c["name"]: c for c in preflight.evaluate(facts, NOW)["checks"]}
+        self.assertIn("#271, queued at position 8", checks["conflicts"]["detail"])
+        self.assertFalse(checks["freshness"]["ok"])
+        self.assertFalse(checks["duplicates"]["ok"])
+
+    def test_blocker_searches_are_bounded(self):
+        r = self.remote
+        blocker = r.pull(290, {f"k{i}.txt": "blocker\n" for i in range(3)})
+        late = [(291 + i, r.pull(291 + i, {f"k{i}.txt": "late\n"})) for i in range(3)]
+        head = r.pull(295, {"third.txt": "head\n"})
+        self.fetch(295)
+        main = self.git.rev_parse("refs/preflight/main")
+        entries = self.queue_of([(290, blocker)] + late)
+        with self.searches() as made:
+            result, _ = self.simulate(main, entries, head)
+        self.assertEqual(list(result["candidate"]["alternatives"]), ["without #290"])
+        first, second, _ = (merges for _, merges in made)
+        cases = [(1, entries, (3, 1)),  # the first search reaches it: no other starts
+                 (first, entries, (3, 1)),
+                 (first + 1, entries, (3, 2)),  # the second starts below it and passes it: the third does not start
+                 (first + 1, entries[:3], (0, 2)),  # the last search passes it, and its result stands
+                 (first + second, entries[:3], (0, 2))]
+        for bound, queue, (unexplored, searched) in cases:
+            with self.subTest(bound=bound, entries=len(queue)), self.searches() as made, \
+                    mock.patch.object(preflight, "MAX_ADMISSION_MERGES", bound):
+                result, _ = self.simulate(main, queue, head)
+            candidate = result["candidate"]
+            self.assertEqual((candidate["unexplored"], len(made)), (unexplored, searched))
+            if unexplored:
+                self.assertEqual(candidate["alternatives"], {})
+                self.assertIn(f"reached the {bound} merges", candidate["unexplored_why"])
+                facts = ready_facts()
+                facts["simulation"] = result
+                self.assertFalse(preflight.evaluate(facts, NOW)["ready"])
+            else:
+                self.assertEqual(list(candidate["alternatives"]), ["without #290"])
+
+    def test_five_searches_fit_the_bound(self):
+        """No queue that the old limit of 5 left-out entries explored meets the new bound: four searches,
+        each at its largest in a queue of 500 entries, stay below it, so a fifth always starts."""
+        largest = 13 * (preflight.MAX_QUEUE_PAGES * 100 - 1) + 1
+        self.assertLess(4 * largest, preflight.MAX_ADMISSION_MERGES)
+        self.assertLessEqual(5 * largest, preflight.MAX_ADMISSION_MERGES)
+
     def test_left_out_entry_with_the_entries_behind_it(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
@@ -3631,6 +3873,9 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("preflight found no such queue", self.failed(facts)["conflicts"]["detail"])
         facts["simulation"]["candidate"]["unexplored"] = 7
         self.assertIn("7 queued pull requests conflict", self.failed(facts)["conflicts"]["detail"])
+        facts["simulation"]["candidate"]["unexplored_why"] = "the reason"
+        self.assertIn("7 queued pull requests conflict with entries ahead of them, and the reason",
+                      self.failed(facts)["conflicts"]["detail"])
 
     def test_rendering_cannot_forge_lines(self):
         found = {"name": "A.b", "path": "MathlibExt/X\nNext: queue it\x1b[2J.lean", "line": 3, "source": "#6999",
