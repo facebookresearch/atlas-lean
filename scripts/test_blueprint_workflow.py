@@ -929,12 +929,15 @@ elif "/compare/" in path:
             result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads((root / "site-src" / "graph-tasks.json").read_text())["nodes"], [])
-            # Another format, a node without its kind or status, or a node to expand without an id, or one id twice,
+            # Another format, a node without its kind or status, or a node to expand without an id, with a line break
+            # in its id (which next_task.py refuses too, as a `Nodes:` claim line cannot spell it), or one id twice,
             # leaves no file.
             for wrong in ({"nodes": nodes}, {"schema": "autoform-dag-search/v1", "nodes": "x"},
                           {"schema": "autoform-dag-search/v1", "nodes": [{"id": "Algebra/c", "kind": "node"}]},
                           {"schema": "autoform-dag-search/v1", "nodes": [nodes[1], nodes[1]]},
-                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id=" ")]}):
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id=" ")]},
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id="Algebra/a\nb")]},
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id="Algebra/a\r")]}):
                 (root / "site-src" / "graph-tasks.json").unlink(missing_ok=True)
                 index.write_text(json.dumps(wrong))
                 result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)

@@ -39,7 +39,10 @@ priorities, with ties in graph-tasks.json's order.
 The default invocation reads both tasks.json and graph-tasks.json. The latter lists the nodes still to expand
 (docs/BLUEPRINT.md, Nodes still to expand), with the same commit and commit date as tasks.json. A missing, malformed
 or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
-when its title, body or branch names its node id or page path as a whole word.
+when its body names the node's claim_target exactly on a `Nodes:` line (several separated by commas), compared as
+a whole string with the inventory's node ids, or when its title, body or branch names its node id or page path as
+a whole word. A node id may hold any character but a line break, which such a line cannot spell: publication and
+this script refuse one.
 
 Automatic allocation replays the claiming PRs created since tasks.json's commit date as a bounded chronological
 feedback balance. The selected domains choose which PRs enter: those that take a selected task or node. A PR's
@@ -130,8 +133,10 @@ RARE = 5
 # An article id, and a run of the characters a Lean name is written with, dots, primes, "!" and "?" included.
 ARTICLE_ID = re.compile(r"(?<![0-9A-Za-z])af_[0-9a-f]{24}(?![0-9A-Za-z])", re.IGNORECASE)
 WORD = re.compile(r"[\w.'!?]+")
-# A run of the characters a node id of the graph is written with.
+# A run of the characters a node id of the graph is usually written with.
 NODE_RUN = re.compile(r"[\w/-]+")
+# A claim line of a body, `Nodes: <claim_target>`, several node ids separated by commas, each possibly in backticks.
+NODES_LINE = re.compile(r"^[ \t]*Nodes:(.*)$", re.MULTILINE)
 # The API's media type for pull requests with their bodies as GitHub renders them (body_html), besides their Markdown.
 RENDERED = "application/vnd.github.full+json"
 # In a body as GitHub renders it, the elements that hold code, and those that run inside a line of text, whose text
@@ -669,9 +674,12 @@ def load_graph(tasks: dict) -> list[dict]:
     except ValueError:
         graph = None
     nodes = graph.get("nodes") if isinstance(graph, dict) and graph.get("schema") == GRAPH_SCHEMA else None
+    # A node id may hold any character but a line break, which its `Nodes:` claim line could not spell.
     if not isinstance(nodes, list) or not all(isinstance(node, dict) and isinstance(node.get("node_id"), str)
-                                              and node["node_id"].strip() != "" for node in nodes):
-        raise Failure(f"{GRAPH_TASKS} is not a list of nodes to expand ({GRAPH_SCHEMA}), each with its node id")
+                                              and node["node_id"].strip() != ""
+                                              and not {"\n", "\r"} & set(node["node_id"]) for node in nodes):
+        raise Failure(f"{GRAPH_TASKS} is not a list of nodes to expand ({GRAPH_SCHEMA}), each with its node id on "
+                      "one line")
     if len({node["node_id"] for node in nodes}) != len(nodes):
         raise Failure(f"{GRAPH_TASKS} lists one node twice")
     if not tasks.get("commit") or not tasks.get("commit_date"):
@@ -707,15 +715,55 @@ def page(path: object) -> str | None:
         return None
 
 
+def claim_lines(body: str, ids: set[str]) -> tuple[set[str], str]:
+    """The node ids that the `Nodes:` lines of *body* name exactly, compared as whole strings with the complete
+    inventory, and *body* without them. A line's whole value is tried first: exactly as written after `Nodes: `, so
+    that an id with spaces around it still counts, then without the spaces around it, so that an id holding a comma
+    or other punctuation counts; otherwise each comma-separated item, also without one pair of backticks around it.
+    Items that name no node exactly stay in the body for the other matching, as before."""
+    found: set[str] = set()
+
+    def exact(text: str) -> str | None:
+        text = text.strip()
+        if text in ids:
+            return text
+        if len(text) > 1 and text[0] == text[-1] == "`":
+            text = text[1:-1].strip()
+        return text if text in ids else None
+
+    def rest(line: re.Match) -> str:
+        value = line.group(1)
+        whole = value[1:] if value[:1] == " " and value[1:] in ids else exact(value)
+        items = [whole] if whole is not None else value.split(",")
+        left = []
+        for text in items:
+            name = text if text is whole else exact(text)
+            if name is None:
+                left.append(text.strip())
+            else:
+                found.add(name)
+        return "Nodes: " + ", ".join(left) if left else ""
+
+    return found, NODES_LINE.sub(rest, body.replace("\r\n", "\n").replace("\r", "\n"))
+
+
 def graph_taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
-    """The pull requests that take each node to expand, by node id: those whose title, body or branch name holds its
-    node id as a whole word, as in its page's path (`blueprint/roadmap/<node id>.md`)."""
-    texts = {pull["number"]: "\n".join(part for part in (pull.get("title"), pull.get("body"),
-                                                         (pull.get("head") or {}).get("ref"))
-                                       if isinstance(part, str))
-             for pull in pulls}
+    """The pull requests that take each node to expand, by node id: those whose body names its node id exactly on a
+    `Nodes:` line (the claim_target), and those whose title, body or branch name holds its node id as a whole word,
+    as in its page's path (`blueprint/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
+    whole strings on a `Nodes:` line, so an id written with other characters (`Algebra/part.v2`) is taken by its
+    claim line, and that line does not also take a shorter id it starts with (`Algebra/part`)."""
     ids = {item["node_id"] for item in items}
     by_id: dict[str, set[int]] = {}
+    texts = {}
+    for pull in pulls:
+        body = pull.get("body") if isinstance(pull.get("body"), str) else ""
+        exact, body = claim_lines(body, ids)
+        for name in exact:
+            by_id.setdefault(name, set()).add(pull["number"])
+        texts[pull["number"]] = "\n".join(part for part in (pull.get("title"), body,
+                                                            (pull.get("head") or {}).get("ref"))
+                                          if isinstance(part, str))
     for number, text in texts.items():
         # Each run of the characters node ids are written with, and each of its ends that starts after a slash.
         for run in NODE_RUN.findall(text):
@@ -844,9 +892,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.graph and args.type not in (None, "all"):
         parser.error(f"--graph uses the automatic allocation, as --type all does, so it does not go with "
                      f"--type {args.type}")
-    kind = args.type or ("all" if args.graph or args.repo == REPOSITORY else "formalization")
+    # GitHub compares owner and repository names without regard to case: any spelling of this repository is it.
+    canonical = args.repo.casefold() == REPOSITORY.casefold()
+    if canonical:
+        args.repo = REPOSITORY
+    kind = args.type or ("all" if args.graph or canonical else "formalization")
     with_graph = kind in ("graph", "all")
-    if with_graph and args.repo != REPOSITORY:
+    if with_graph and not canonical:
         # The graph is this repository's, so its pull requests are the ones that take its nodes.
         parser.error(f"{'--graph' if args.graph else '--type ' + kind} lists this repository's graph, so it reads this "
                      "repository's pull requests, not --repo")

@@ -73,7 +73,8 @@ one, and people and agents follow the same steps:
    those, including those an older pull request names, in its title, branch or
    code, by the end of a declaration's name that no other task shares, and the
    tasks of pull requests merged into `main` since `tasks.json` was computed.
-   It also skips graph nodes named by their node id or page path.
+   It also skips graph nodes named by their node id or page path, and those
+   whose exact `claim_target` a description gives on a `Nodes:` line.
 3. Open a draft pull request early with the returned **`claim_target`**:
    an article id for formalization, a node id for graph work. Mark it ready
    for review when it is done, or close it if you stop. Read a graph node's
