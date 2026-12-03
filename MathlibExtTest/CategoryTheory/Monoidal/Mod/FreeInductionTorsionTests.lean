@@ -458,7 +458,6 @@ private lemma balancing_left :
   change (1 : R) ⊗ₜ[R] (((0, 1) : R × R) * ((1, 1) : R × R)) =
     (1 : R) ⊗ₜ[R] ((0, 1) : R × R)
   congr 1
-  exact mul_one _
 
 private lemma balancing_right :
     (rightMap projection sourceRegular).hom.hom balancingWitness = 0 := by
@@ -505,8 +504,9 @@ private instance productIsCommMonObj : IsCommMonObj sourceA where
     apply ModuleCat.hom_ext
     apply TensorProduct.ext'
     intro a b
-    change (b : R × R) * (a : R × R) = (a : R × R) * (b : R × R)
-    exact _root_.mul_comm (b : R × R) (a : R × R)
+    change R × R at a b
+    change b * a = a * b
+    exact _root_.mul_comm b a
 
 private abbrev productCommMon : CommMon C := ⟨sourceA⟩
 private abbrev homRegular : Mod C productCommMon.X := Mod.regular productCommMon.X
@@ -569,11 +569,13 @@ private lemma target_action_value (a x : R × R) :
   have hv := congrArg
     (fun f : sourceA ⊗ nativeHom ⟶ (homRegular.X ⟶[C] homRegular.X) =>
       (f.hom (a ⊗ₜ[R] nativeIdentity)).hom x) h
+  let read : nativeHom → R × R := fun t =>
+    ((CategoryTheory.Mod.ihomι homRegular homRegular).hom t).hom x
   change ((CategoryTheory.Mod.ihomι homRegular homRegular).hom
       (targetHom.mod.smul.hom (a ⊗ₜ[R] nativeIdentity))).hom x =
-    a * (((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom x :
-      R × R) at hv
-  exact hv.trans (congrArg (fun y : R × R => a * y) (identity_value x))
+    a * read nativeIdentity at hv
+  have hi : read nativeIdentity = x := identity_value x
+  exact hv.trans (congrArg (fun y : R × R => a * y) hi)
 
 example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom nativeIdentity).hom
     ((1, 0) : R × R) = (1, 0) := identity_value _
@@ -583,18 +585,21 @@ example : ¬ CategoryTheory.IsModHom sourceA coordinateSwap :=
 
 example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
     ((1, 0) : R × R) = (1, 0) := by
-  exact (target_action_value (1, 0) (1, 0)).trans (by decide)
+  exact (target_action_value (1, 0) (1, 0)).trans
+      (show ((1, 0) : R × R) * ((1, 0) : R × R) = ((1, 0) : R × R) from by decide)
 
 example : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
     ((0, 1) : R × R) = 0 := by
-  exact (target_action_value (1, 0) (0, 1)).trans (by decide)
+  exact (target_action_value (1, 0) (0, 1)).trans
+      (show ((1, 0) : R × R) * ((0, 1) : R × R) = (0 : R × R) from by decide)
 
 example : firstActedIdentity ≠ 0 := by
   intro h
   let read : nativeHom → R × R := fun t =>
     ((CategoryTheory.Mod.ihomι homRegular homRegular).hom t).hom (1, 0)
   have hread : read firstActedIdentity = ((1, 0) : R × R) :=
-    (target_action_value (1, 0) (1, 0)).trans (by decide)
+    (target_action_value (1, 0) (1, 0)).trans
+      (show ((1, 0) : R × R) * ((1, 0) : R × R) = ((1, 0) : R × R) from by decide)
   have hz : read 0 = 0 := by
     have hzero := (CategoryTheory.Mod.ihomι homRegular homRegular).hom.map_zero
     exact congrArg (fun g : homRegular.X ⟶[C] homRegular.X =>
@@ -615,7 +620,8 @@ example : firstActedIdentity ≠ nativeIdentity := by
       ((0, 1) : R × R) = ((0, 1) : R × R) := identity_value _
   have hz : ((CategoryTheory.Mod.ihomι homRegular homRegular).hom firstActedIdentity).hom
       ((0, 1) : R × R) = 0 :=
-    (target_action_value (1, 0) (0, 1)).trans (by decide)
+    (target_action_value (1, 0) (0, 1)).trans
+      (show ((1, 0) : R × R) * ((0, 1) : R × R) = (0 : R × R) from by decide)
   exact (by decide : (0 : R × R) ≠ (0, 1)) (hz.symm.trans (hv.trans hi))
 
 end NonUnit
