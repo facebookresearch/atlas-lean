@@ -22,3 +22,4 @@
 - [Positivity in positive dimension](spherical-code-maximum-pos.md)
 - [Asymptotic spherical code rate](spherical-code-rate.md)
 - [Rate of a convergent normalized size sequence](spherical-code-rate-eq-of-tendsto.md)
+- [Kissing number](kissing-number.md)

@@ -84733,6 +84733,8 @@
 "MathlibExt.Geometry.SphericalCodeHierarchy.two_mul_gamma_eq_sum": "4d4b841a4a0eb403",
 "MathlibExt.Geometry.SphericalCodeHierarchy.zero_mem_lowerBounds_closedObjectives": "1d8f94d93d8eb119",
 "MathlibExt.Geometry.SphericalCodeHierarchy.zero_mem_lowerBounds_levelObjectives": "02a6681ef30fb6e1",
+"MathlibExt.Geometry.SphericalCodeMaximumAndRateWanted.kissingNumber": "00b05d6c568874c5",
+"MathlibExt.Geometry.SphericalCodeMaximumAndRateWanted.sphericalCodeMaximumAndRateProperties": "a737c2e3022f8064",
 "MathlibExt.Geometry.SquarePackingSideSumErdosProblem106Wanted.rotatedSquare": "1ce26d5983c00753",
 "MathlibExt.Geometry.SquarePackingSideSumErdosProblem106Wanted.squarePackingConjecture": "f1ae77479cf7cec7",
 "MathlibExt.Geometry.SquarePackingSideSumErdosProblem106Wanted.squarePackingConjecture_refuted": "db931c1316ac0407",
