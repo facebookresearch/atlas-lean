@@ -76,7 +76,15 @@ theorem homologyComplexMap_f_zero (P : CartanEilenbergResolutionInt A)
 @[simp]
 theorem homologyComplexMap_id (P : CartanEilenbergResolutionInt A) (q : ℤ) :
     P.homologyComplexMap P (𝟙 P.bicomplex) q = 𝟙 _ := by
-  simp [homologyComplexMap, hHomologyCx]
+  let G := HomologicalComplex₂.flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)
+  let T := ComplexShape.embeddingDownNatToInt.restrictionFunctor C
+  have hflip : G.map (𝟙 P.bicomplex) = 𝟙 P.bicomplex.flip := G.map_id P.bicomplex
+  exact (congrArg (fun t : P.bicomplex.flip ⟶ P.bicomplex.flip =>
+    T.map (verticalHomologyComplexMapOfShapes t q)) hflip).trans
+      ((congrArg (fun t : P.bicomplex.flip.verticalHomologyComplexOfShapes q ⟶
+        P.bicomplex.flip.verticalHomologyComplexOfShapes q => T.map t)
+          (verticalHomologyComplexMapOfShapes_id P.bicomplex.flip q)).trans
+            (T.map_id (P.bicomplex.flip.verticalHomologyComplexOfShapes q)))
 
 @[reassoc]
 theorem homologyComplexMap_comp (P : CartanEilenbergResolutionInt A)
@@ -84,7 +92,15 @@ theorem homologyComplexMap_comp (P : CartanEilenbergResolutionInt A)
     (w : P.bicomplex ⟶ Q.bicomplex) (v : Q.bicomplex ⟶ R.bicomplex) (q : ℤ) :
     P.homologyComplexMap R (w ≫ v) q =
       P.homologyComplexMap Q w q ≫ Q.homologyComplexMap R v q := by
-  simp [homologyComplexMap, hHomologyCx, verticalHomologyComplexMapOfShapes_comp]
+  let G := HomologicalComplex₂.flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)
+  let T := ComplexShape.embeddingDownNatToInt.restrictionFunctor C
+  exact (congrArg (fun t : P.bicomplex.flip ⟶ R.bicomplex.flip =>
+    T.map (verticalHomologyComplexMapOfShapes t q)) (G.map_comp w v)).trans
+      ((congrArg (fun t : P.bicomplex.flip.verticalHomologyComplexOfShapes q ⟶
+        R.bicomplex.flip.verticalHomologyComplexOfShapes q => T.map t)
+          (verticalHomologyComplexMapOfShapes_comp (G.map w) (G.map v) q)).trans
+            (T.map_comp (verticalHomologyComplexMapOfShapes (G.map w) q)
+              (verticalHomologyComplexMapOfShapes (G.map v) q)))
 
 /-- The original augmentation square gives the actual homology-row
 augmentation square, through the degree-zero ties. -/
@@ -212,14 +228,23 @@ def homologyInjectiveResolutionHom (P : CartanEilenbergResolutionInt A)
         a ≫ ((P.homologyResolution q).π.f 0).unop)
           (single₀UnopIso_hom_f_zero (C := C) (Opposite.unop (A.homology q)))).trans
             (Category.id_comp ((P.homologyResolution q).π.f 0).unop)
+    have hR : ((CochainComplex.single₀ C).map (homologyMap f q).unop).f 0 ≫
+        ((single₀UnopIso (Opposite.unop (A.homology q))).hom.f 0 ≫
+          ((P.homologyResolution q).π.f 0).unop) =
+        (homologyMap f q).unop ≫ ((P.homologyResolution q).π.f 0).unop :=
+      (congrArg (fun a => a ≫
+        ((single₀UnopIso (Opposite.unop (A.homology q))).hom.f 0 ≫
+          ((P.homologyResolution q).π.f 0).unop))
+            (CochainComplex.single₀_map_f_zero (homologyMap f q).unop)).trans
+              (congrArg (fun g => (homologyMap f q).unop ≫ g) hP)
     change ((single₀UnopIso (Opposite.unop (B.homology q))).hom.f 0 ≫
         ((Q.homologyResolution q).π.f 0).unop) ≫
         ((P.homologyResolutionMap Q w q).f 0).unop =
-      (homologyMap f q).unop ≫
+      ((CochainComplex.single₀ C).map (homologyMap f q).unop).f 0 ≫
         ((single₀UnopIso (Opposite.unop (A.homology q))).hom.f 0 ≫
           ((P.homologyResolution q).π.f 0).unop)
     exact (congrArg (fun g => g ≫ ((P.homologyResolutionMap Q w q).f 0).unop) hQ).trans
-      (hu.trans (congrArg (fun g => (homologyMap f q).unop ≫ g) hP).symm)
+      (hu.trans hR.symm)
 
 end Opposite
 
