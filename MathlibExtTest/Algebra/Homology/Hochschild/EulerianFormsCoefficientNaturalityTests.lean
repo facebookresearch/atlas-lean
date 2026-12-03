@@ -67,7 +67,7 @@ private instance coefficientOppositeTower : IsScalarTower ℚ Aᵐᵒᵖ M :=
 
 private abbrev Forms := M ⊗[A] (⋀[A]^2 Ω)
 private abbrev C := Symmetric.chainComplex ℚ A M
-private abbrev N := normalizedChainComplex ℚ A M
+private abbrev N := Symmetric.normalizedChainComplex ℚ A M
 private def m₁ : M := ULift.up 1
 private def b := KaehlerDifferential.mvPolynomialBasis ℚ (Fin 2)
 private def ω : Forms := m₁ ⊗ₜ[A] exteriorPower.ιMulti A 2
@@ -165,10 +165,17 @@ private abbrev swapNormalized := TensorPower.coefficientPermutationRepresentatio
   (k := ℚ) (M := M) (V := quotientCarrier ℚ A) 2 τ
 private lemma swap_normalized (a : Fin 2 → A) :
     swapNormalized (normalizedWord a) = normalizedWord (a ∘ τ.symm) := by
-  rw [normalizedWord, raw, normalizationLevelMap_tmul_tprod]
-  simpa only [normalizedWord, raw, normalizationLevelMap_tmul_tprod, Function.comp_def] using
-    TensorPower.coefficientPermutationRepresentation_tprod (k := ℚ) (M := M)
-      (V := quotientCarrier ℚ A) 2 τ m₁ (fun i => (unitSubmodule ℚ A).mkQ (a i))
+  have hl : normalizedWord a =
+      m₁ ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun i => (unitSubmodule ℚ A).mkQ (a i)) :=
+    normalizationLevelMap_tmul_tprod ℚ A M 2 m₁ a
+  have hr : normalizedWord (a ∘ τ.symm) =
+      m₁ ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
+        (fun i => (unitSubmodule ℚ A).mkQ (a (τ.symm i))) :=
+    normalizationLevelMap_tmul_tprod ℚ A M 2 m₁ (a ∘ τ.symm)
+  have hp := TensorPower.coefficientPermutationRepresentation_tprod
+    (k := ℚ) (M := M) (V := quotientCarrier ℚ A) 2 τ m₁
+    (fun i => (unitSubmodule ℚ A).mkQ (a i))
+  exact (congrArg swapNormalized hl).trans (hp.trans hr.symm)
 private lemma swap_a₂ : swapNormalized a₂ = -a₂ := by
   have hxy : x ∘ τ.symm = y := by funext i; fin_cases i <;> simp [x, y, τ]
   have hyx : y ∘ τ.symm = x := by funext i; fin_cases i <;> simp [x, y, τ]
@@ -288,10 +295,15 @@ example : formDetector (((normalizedπ.f 2).hom a₂).down) = 2 ∧ a₂ ≠ 0 :
     norm_num
   refine ⟨hv, ?_⟩
   intro h
-  rw [h, map_zero] at hv
-  change formDetector (0 : Forms) = 2 at hv
-  rw [map_zero] at hv
-  norm_num at hv
+  have hN : (a₂ : N.X 2) = (0 : N.X 2) := h
+  have hzero := congrArg (fun c : N.X 2 =>
+    formDetector (((normalizedπ.f 2).hom c).down)) hN
+  have hz : formDetector (((normalizedπ.f 2).hom (0 : N.X 2)).down) = 0 := by
+    rw [map_zero]
+    change formDetector (0 : Forms) = 0
+    exact map_zero _
+  have hc : (2 : ℚ) = 0 := hv.symm.trans (hzero.trans hz)
+  norm_num at hc
 
 /-- Normalized weight two retains the antisymmetric class and weight one annihilates it. -/
 example : normalizedEulerianOperator ℚ A M 2 2 a₂ = a₂ ∧
