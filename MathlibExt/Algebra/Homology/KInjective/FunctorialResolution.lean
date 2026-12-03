@@ -144,12 +144,14 @@ variable [IsGrothendieckAbelian.{w} C]
 
 /-- Read a diagram of complexes as a complex of diagrams using the existing `ofFunctor`:
 its degree `n` is `A ⋙ eval C (ComplexShape.up ℤ) n`, with pointwise differentials. -/
+omit [IsGrothendieckAbelian.{w} C] in
 noncomputable abbrev complexDiagram
     {J : Type*} [SmallCategory J]
     (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
     CochainComplex (J ⥤ C) ℤ := HomologicalComplex.ofFunctor A
 
 /-- The functoriality of `complexDiagram` on morphisms of diagrams. -/
+omit [IsGrothendieckAbelian.{w} C] in
 noncomputable def complexDiagramMap
     {J : Type*} [SmallCategory J]
     {A B : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)} (α : A ⟶ B) :
@@ -167,6 +169,7 @@ noncomputable def complexDiagramMap
 
 /-- The termwise `colim` presentation is identified with the existing degreewise colimit
 by identities in each degree. No new colimit construction is used. -/
+omit [IsGrothendieckAbelian.{w} C] in
 noncomputable def complexDiagramTermwiseIso
     {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
     (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
@@ -183,6 +186,7 @@ noncomputable def complexDiagramTermwiseIso
 
 /-- Transport the native degreewise colimit cocone along the identity-degree comparison
 with its termwise `colim` presentation. The legs retain the native degreewise `colimit.ι`. -/
+omit [IsGrothendieckAbelian.{w} C] in
 noncomputable abbrev complexDiagramCocone
     {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
     (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) : Cocone A :=
@@ -190,6 +194,7 @@ noncomputable abbrev complexDiagramCocone
     (complexDiagramTermwiseIso C A).inv
 
 /-- Transport of the existing degreewise colimit universal property. -/
+omit [IsGrothendieckAbelian.{w} C] in
 noncomputable def complexDiagramCoconeColim
     {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
     (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
@@ -198,6 +203,7 @@ noncomputable def complexDiagramCoconeColim
     (HomologicalComplex.isColimitCoconeOfHasColimitEval A)
 
 /-- The native degreewise colimit agrees with the colimit of the original complex diagram. -/
+omit [IsGrothendieckAbelian.{w} C] in
 noncomputable def complexDiagramCoconeIso
     {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
     (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) :
@@ -205,6 +211,7 @@ noncomputable def complexDiagramCoconeIso
       (ComplexShape.up ℤ)).obj (complexDiagram C A) ≅ colimit A :=
   IsColimit.coconePointUniqueUpToIso (complexDiagramCoconeColim C A) (colimit.isColimit A)
 
+omit [IsGrothendieckAbelian.{w} C] in
 private lemma complexDiagramCocone_ι_comp_iso
     {J : Type*} [SmallCategory J] [HasColimitsOfShape J C]
     (A : J ⥤ HomologicalComplex C (ComplexShape.up ℤ)) (j : J) :
@@ -259,10 +266,10 @@ theorem quasiIso_colimMap
           naturality := by
             intro i j f
             exact congrArg (fun φ => φ.f n) (α.naturality f) }
-      change colimit.ι (A ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) j ≫
-          colim.map αn = αn.app j ≫
-          colimit.ι (B ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) j
-      exact colimit.ι_map _ _
+      simp only [HomologicalComplex.comp_f]
+      simpa [complexDiagramCocone, complexDiagramTermwiseIso,
+        HomologicalComplex.coconeOfHasColimitEval, complexDiagramMap, G, ψ]
+        using (colimit.ι_map αn j)
     calc
       (complexDiagramCocone C A).ι.app j ≫ eA.hom ≫ colim.map α =
           colimit.ι A j ≫ colim.map α := by
@@ -648,6 +655,19 @@ noncomputable def killMapsObjectInclusion (I : Type w)
   congr 1
   exact (isZero_zero (CochainComplex C ℤ)).eq_of_tgt _ _
 
+/-- The component of the native cell-attachment unit is the native small-object
+inclusion for the actual zero arrow of `X`. -/
+lemma killMapsObjectInclusion_app (I : Type w)
+    (K : I → CochainComplex C ℤ) (X : CochainComplex C ℤ) :
+    (killMapsObjectInclusion C I K).app X =
+      SmallObject.ιFunctorObj (fun i => CochainComplex.mappingCone.inr (𝟙 (K i)))
+        (0 : X ⟶ (0 : CochainComplex C ℤ)) := by
+  change ((SmallObject.ε (fun i => CochainComplex.mappingCone.inr (𝟙 (K i)))).app
+    ((CategoryTheory.originalTerminalArrowFunctor
+      (isZero_zero (CochainComplex C ℤ))).obj X)).left = _
+  rw [nativeTerminalArrow_obj]
+  rfl
+
 /-- Coproducts indexed by a `w`-small type are exact in a Grothendieck abelian category. -/
 private theorem hasExactColimitsOfShape_discrete_of_small {D : Type*} [Category D] [Abelian D]
     [IsGrothendieckAbelian.{w} D] (α : Type*) [Small.{w} α] [HasColimitsOfShape (Discrete α) D] :
@@ -688,7 +708,8 @@ lemma killMapsObjectInclusion_mono (I : Type w)
     dsimp [SmallObject.ιFunctorObj]
     exact Abelian.mono_pushout_of_mono_g _ _
   have hη : Mono ((killMapsObjectInclusion C I K).app X) := by
-    simpa only [killMapsObjectInclusion, killMapsObjectFunctor, nativeTerminalArrow_obj] using hι
+    rw [killMapsObjectInclusion_app]
+    exact hι
   have hEval : Mono ((HomologicalComplex.eval C (ComplexShape.up ℤ) n).map
       ((killMapsObjectInclusion C I K).app X)) :=
     (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map_mono _
@@ -864,7 +885,7 @@ lemma killMapsObjectInclusion_kills_map (I : Type w)
     simpa [cell] using
       (((CochainComplex.mappingCone.homotopyToZeroOfId (K i)).compLeft (cell i)).compRight l)
   have hfac : cell i ≫ l = f ≫ (killMapsObjectInclusion C I K).app X := by
-    simpa only [killMapsObjectInclusion, killMapsObjectFunctor, nativeTerminalArrow_obj] using hl
+    simpa only [killMapsObjectInclusion_app] using hl
   exact ⟨(Homotopy.ofEq hfac.symm).trans hcone⟩
 
 /-- When all the `K i` are acyclic, the inclusion into the cell attachment is a
@@ -919,7 +940,7 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).1 hcop
   let : Mono (SmallObject.ιFunctorObj cell πX) := by
     have hmono := killMapsObjectInclusion_mono_complex C I K X
-    simpa only [killMapsObjectInclusion, killMapsObjectFunctor, nativeTerminalArrow_obj] using hmono
+    simpa only [killMapsObjectInclusion_app] using hmono
   have hpushCoker : (cokernel (SmallObject.ιFunctorObj cell πX)).Acyclic := by
     intro n
     let sq := (IsPushout.of_hasPushout
@@ -928,7 +949,7 @@ theorem killMapsObjectInclusion_quasiIso (I : Type w)
     exact (hcopcoker n).of_iso (asIso (cokernel.map _ _ _ _ sq.w))
   have hqi : QuasiIso (SmallObject.ιFunctorObj cell πX) :=
     (HomologicalComplex.quasiIso_iff_acyclic_cokernel _).2 hpushCoker
-  simpa only [killMapsObjectInclusion, killMapsObjectFunctor, nativeTerminalArrow_obj] using hqi
+  simpa only [killMapsObjectInclusion_app] using hqi
 
 /-- Every integer-indexed cochain complex in a Grothendieck abelian category has a
 functorial natural resolution unit which is a quasi-isomorphism and monic in every degree,
