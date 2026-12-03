@@ -34,6 +34,8 @@ the smallest eigenvalue gives the lower tail.
 * `Matrix.IsHermitian.exp_smul_eq_cfc` : `e^{θA}` is the standard matrix function of `e^{θ·}`.
 * `Matrix.IsHermitian.trace_exp_smul_eq_sum` : `tr e^{θA} = ∑ᵢ e^{θλᵢ}`.
 * `Matrix.IsHermitian.lambdaMax`, `Matrix.IsHermitian.lambdaMin` : extreme eigenvalues.
+* `Matrix.IsHermitian.isGreatest_spectrum_lambdaMax` : `λmax` is the greatest element of the real
+  spectrum.
 * `Matrix.IsHermitian.exp_mul_lambdaMax_le_re_trace_exp`,
   `Matrix.IsHermitian.exp_mul_lambdaMin_le_re_trace_exp` : `e^{θ λ} ≤ tr e^{θA}`.
 * `Matrix.PosSemidef.eigenvalues_le_re_trace` : `λᵢ(A) ≤ tr A` for `A ⪰ 0` (Tropp (2.1.13)).
@@ -171,6 +173,19 @@ theorem lambdaMin_le_lambdaMax [Nonempty n] (hA : A.IsHermitian) :
     hA.lambdaMin ≤ hA.lambdaMax :=
   (hA.lambdaMin_le_eigenvalues (Classical.arbitrary n)).trans
     (hA.eigenvalues_le_lambdaMax _)
+
+-- `λmax(A)` is the greatest element of the real spectrum of `A`.
+theorem isGreatest_spectrum_lambdaMax [Nonempty n] (hA : A.IsHermitian) :
+    IsGreatest (spectrum ℝ A) hA.lambdaMax := by
+  rw [hA.spectrum_real_eq_range_eigenvalues]
+  obtain ⟨i, hi⟩ := hA.exists_eigenvalues_eq_lambdaMax
+  exact ⟨⟨i, hi⟩, by rintro _ ⟨j, rfl⟩; exact hA.eigenvalues_le_lambdaMax j⟩
+
+-- `λmax(A)` depends only on the matrix `A`, not on the proof that `A` is Hermitian.
+theorem lambdaMax_congr [Nonempty n] {B : Matrix n n 𝕜} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (h : A = B) : hA.lambdaMax = hB.lambdaMax := by
+  subst h
+  rfl
 
 /-- **Trace exponential dominates the top eigenvalue.** For a Hermitian `A` and any real `θ`,
 `e^{θ λmax(A)} ≤ tr e^{θA}`; for `θ > 0` this is `e^{λmax(θA)} = λmax(e^{θA}) ≤ tr e^{θA}`

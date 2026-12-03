@@ -4,6 +4,7 @@
 
 - [Duals of ℓ^p and c₀](duals-of-p-and-c/README.md)
 - [Convolution on ℓ^p(ℤ)](convolution-on-p/README.md)
+- [Coordinate norms and isometries](coordinate-norms-and-isometries/README.md)
 - [Geometry of finite-dimensional ℓ^p spaces](geometry-of-finite-dimensional-p-spaces/README.md)
 - [Rosenthal's ℓ¹ theorem](rosenthal-s-theorem/README.md)
 - [Schauder basis of ℓ^p](schauder-basis-of-p/README.md)

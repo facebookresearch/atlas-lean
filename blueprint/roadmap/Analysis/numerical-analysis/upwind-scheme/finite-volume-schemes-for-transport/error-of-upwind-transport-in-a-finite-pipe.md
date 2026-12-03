@@ -14,10 +14,6 @@ $\frac{\Delta t}{2}(\Delta t\,B_{tt} + a\,\Delta x\,B_{xx})$, per step, by Taylo
 equivalence theorem are outside this result. Matching physical length, time and concentration scales to this nodal theorem is
 a separate step: the bound above does not by itself establish that correspondence, and error results for periodic grids do not apply to this inflow boundary.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *Numerical Methods I* lecture notes, University of Münster, Chapter 2 (advection equation), Section 2.2, upwind schemes and the CFL condition (2.7), <https://www.uni-muenster.de/imperia/md/content/physik_tp/lectures/ws2016-2017/num_methods_i/advection.pdf>.
