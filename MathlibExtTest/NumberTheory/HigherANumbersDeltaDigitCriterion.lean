@@ -24,13 +24,6 @@ open MetaMathlibExt
 private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 private instance : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-private lemma digit_eq (p : ℕ) (x : ℚ) (j : ℤ) :
-    basePDigit p x j = ⌊x * (p : ℚ) ^ (-j)⌋ % p := by
-  simpa only [neg_neg] using basePDigit_neg_eq_floor_emod p x (-j)
-
-private lemma towerTau_eq (p d : ℕ) : towerTau p d = ((p : ℚ) + 1) / d := by
-  simpa using towerTau_mul_natCast p d 1
-
 private lemma tauDen_five_four : tauDen 5 4 = 2 := by
   have h₂ : tauDen 5 4 ∣ 2 := (towerTau_mul_integral_iff 5 4 2).mp
     ⟨3, by rw [towerTau_mul_natCast]; norm_num⟩
@@ -46,26 +39,28 @@ private lemma tauDen_five_four : tauDen 5 4 = 2 := by
 -- In base 5, τ = 3/2 has units digit 1 and first fractional digit 2.
 example : basePDigit 5 (towerTau 5 4 * 1) 0 = 1 ∧
     basePDigit 5 (towerTau 5 4 * 1) (-1) = 2 ∧ higherANumberDelta 5 4 1 = 1 :=
-  ⟨by norm_num [digit_eq, towerTau_eq], by norm_num [digit_eq, towerTau_eq],
+  ⟨by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq],
+    by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq],
     higherANumberDelta_five_four.1⟩
 
 -- For 2τ = 3 the order is reversed: the units digit is 3 and the fractional digit is 0.
 example : basePDigit 5 (towerTau 5 4 * 2) 0 = 3 ∧
     basePDigit 5 (towerTau 5 4 * 2) (-1) = 0 ∧ higherANumberDelta 5 4 2 = 0 :=
-  ⟨by norm_num [digit_eq, towerTau_eq], by norm_num [digit_eq, towerTau_eq],
+  ⟨by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq],
+    by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq],
     higherANumberDelta_five_four.2⟩
 
 example : higherANumberDelta 5 4 1 = 1 :=
   (higherANumberDelta_eq_one_iff 5 4 (by decide) (i := 1) (by decide)).mp
-    (by norm_num [digit_eq, towerTau_eq])
+    (by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq])
 
 -- The binary case τ = 3 also has a larger units digit than fractional digit.
 example : ¬ basePDigit 2 (towerTau 2 1 * 1) 0 < basePDigit 2 (towerTau 2 1 * 1) (-1) := by
-  norm_num [digit_eq, towerTau_eq]
+  norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]
 
 example : higherANumberDelta 2 1 1 ≠ 1 :=
   mt (higherANumberDelta_eq_one_iff 2 1 (by decide) (i := 1) (by decide)).mpr
-    (by norm_num [digit_eq, towerTau_eq])
+    (by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq])
 
 -- For τ = 3/2, the nonintegral long reflection sends 1 to 9 and reverses the digit order.
 example : higherANumberDelta 5 4 9 = 0 := by
@@ -98,13 +93,13 @@ example : higherANumberDelta 2 1 1 = 0 :=
   ((higherANumberDelta_reflection 2 1 (by decide)).2.1 1 (by rw [tauDen_one]; decide)
     (by decide) (by rw [tauDen_one])).1
 
--- Scaling: 2τ = 3 and 10τ = 15 = (30)₅. The second comparison decides at 10.
+-- Scaling: 2τ = 3 and 10τ = 15 = (30)₅. The comparison at 10 decides at digit 1.
 example : higherANumberDelta 5 4 (5 * 2) = higherANumberDelta 5 4 2 := by
   rw [higherANumberDelta_five_four.2, higherANumberDelta_eq_zero_iff]
-  refine ⟨1, ?_, by norm_num [digit_eq, towerTau_eq]⟩
+  refine ⟨1, ?_, by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]⟩
   intro j hj
   obtain rfl : j = 0 := Nat.lt_one_iff.mp hj
-  norm_num [digit_eq, towerTau_eq]
+  norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]
 
 -- Translation: at 1 and 11, the units digit is 1 and the first fractional digit is 2.
 example : higherANumberDeltaZero 5 4 1 = 1 ∧ higherANumberDeltaZero 5 4 (1 + 2 * 5) = 1 := by
@@ -113,7 +108,7 @@ example : higherANumberDeltaZero 5 4 1 = 1 ∧ higherANumberDeltaZero 5 4 (1 + 2
     exact higherANumberDelta_five_four.1
   · rw [higherANumberDeltaZero_eq_of_not_dvd (show ¬ 5 ∣ 1 + 2 * 5 by decide)]
     exact (higherANumberDelta_eq_one_iff 5 4 (by decide) (by decide)).mp
-      (by norm_num [digit_eq, towerTau_eq])
+      (by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq])
 
 -- The nondivisible reflection pair at 1 and 9 has values 1 and 0.
 example : higherANumberDeltaZero 5 4 1 + higherANumberDeltaZero 5 4 (2 * 5 - 1) = 1 := by
@@ -122,7 +117,7 @@ example : higherANumberDeltaZero 5 4 1 + higherANumberDeltaZero 5 4 (2 * 5 - 1) 
     higherANumberDelta_five_four.1]
   have h : higherANumberDelta 5 4 (2 * 5 - 1) = 0 := by
     rw [higherANumberDelta_eq_zero_iff]
-    exact ⟨0, by simp, by norm_num [digit_eq, towerTau_eq]⟩
+    exact ⟨0, by simp, by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]⟩
   rw [h]
 
 -- When the denominator divides an index, such as 2 or 8, both fractional digits are zero.
@@ -130,7 +125,7 @@ example : higherANumberDeltaZero 5 4 2 = 0 ∧ higherANumberDeltaZero 5 4 (2 * 5
   rw [higherANumberDeltaZero_eq_of_not_dvd (show ¬ 5 ∣ 2 by decide),
     higherANumberDeltaZero_eq_of_not_dvd (show ¬ 5 ∣ 2 * 5 - 2 by decide),
     higherANumberDelta_five_four.2, higherANumberDelta_eq_zero_iff 5 4 (2 * 5 - 2)]
-  exact ⟨rfl, ⟨0, by simp, by norm_num [digit_eq, towerTau_eq]⟩⟩
+  exact ⟨rfl, ⟨0, by simp, by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]⟩⟩
 
 -- When p divides an index, the modified indicator vanishes, including at both endpoints.
 example : higherANumberDeltaZero 5 4 0 = 0 ∧ higherANumberDeltaZero 5 4 (2 * 5) = 0 :=
