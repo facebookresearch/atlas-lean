@@ -36,7 +36,7 @@ As $v \mapsto \sqrt{(y - Dv^2/4)_+}$ decreases, $\sum_{n \ge 1} \sqrt{R_n} \le \
 $h = c_0 (V^2 - v^2)_+^{3/2}$ with $c_0 = \frac43 (D/4)^{3/2}$, $\int_0^\infty h = \frac{3\pi}{16} c_0 V^4 = \frac{\pi y^2}{2\sqrt D}$, and $h$ is differentiable on
 $\mathbb{R}$ with $h'(v) = -3 c_0 v (V^2 - v^2)_+^{1/2}$, which decreases on $[0, v_0]$, $v_0 = V/\sqrt2$, and increases on $[v_0, \infty)$, where it
 reaches $0$ at $V$. So $h' = u - w$ with $u(v) = h'(\max(v, v_0))$ and $w(v) = u(v) - h'(v)$ continuous and nondecreasing, and
-[the trapezoid estimate](reduced-form-values-measure-comparison-proof/trapezoid-estimate-positive-second-derivative.md) on $[0, N]$, for an integer $N \ge V$ (so $N \ge 1$, $h(N) = 0$ and $\int_N^\infty h = 0$), gives
+[the trapezoid estimate](../../../../Analysis/asymptotic-analysis/trapezoidal-error-le-sub-div-eight.md) on $[0, N]$, for an integer $N \ge V$ (so $N \ge 1$, $h(N) = 0$ and $\int_N^\infty h = 0$), gives
 
 $$\frac{h(0)}{2} + \sum_{n \ge 1} h(n) - \int_0^\infty h \le \frac{u(N) - u(0)}{8} = -\frac{h'(v_0)}{8} = \frac{3}{16} c_0 V^2 = \frac{\sqrt D\, y}{8}.$$
 
@@ -75,7 +75,7 @@ holds for $q(m, n) = a(m^2 + n^2)$ at $x = a$.
 ## Proof depends on
 
 - [Lattice sums of a parabolic cap](reduced-form-values-measure-comparison-proof/parabolic-cap-lattice-sums.md), for Step 1
-- [A trapezoid estimate by the increasing part of the derivative](reduced-form-values-measure-comparison-proof/trapezoid-estimate-positive-second-derivative.md), for Step 2
+- [A trapezoid estimate by the increasing part of the derivative](../../../../Analysis/asymptotic-analysis/trapezoidal-error-le-sub-div-eight.md), for Step 2
 - [Summing the row bounds of a reduced form](reduced-form-values-measure-comparison-proof/reduced-form-row-bounds-summed.md), for Step 2
 - [The values of a reduced form just above its minimum](../binary-quadratic-forms/tsum-tsum-max-sub-le-of-le-add-two.md), for Step 5
 
