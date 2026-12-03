@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TilingOrbitProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2673fc7483cf937d9e047403fbc25772666ea64002016e6375899048b50ffbfc", "rationale": "Move and prove fixedTilingCount_eq_orbit_product from GridCylinderTorusTilingsWanted, preserving the original statement and docstring and moving permOrbit and permOrbits unchanged."}
+  ]
+}
