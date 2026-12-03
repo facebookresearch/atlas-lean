@@ -66,6 +66,49 @@ example (α : 𝟭 C ≅ 𝟭 C) :
     (scaledIdentity α).normalizedFrobeniusMonad.Special :=
   (scaledIdentity α).normalizedFrobeniusMonadSpecial
 
+private abbrev shiftFrobenius : FrobeniusMonad (SingleObj (Multiplicative ℤ)) :=
+  scaledIdentity shift
+
+private abbrev shiftSeparable : shiftFrobenius.toMonad.Separable :=
+  shiftFrobenius.separableOfWindowIsIso
+
+private abbrev shiftCoseparable : shiftFrobenius.toComonad.Coseparable :=
+  shiftFrobenius.coseparableOfWindowIsIso
+
+private abbrev shiftFreeAlgebra : shiftFrobenius.toMonad.Algebra :=
+  shiftFrobenius.toMonad.free.obj (SingleObj.star (Multiplicative ℤ))
+
+private abbrev shiftCofreeCoalgebra : shiftFrobenius.toComonad.Coalgebra :=
+  shiftFrobenius.toComonad.cofree.obj (SingleObj.star (Multiplicative ℤ))
+
+-- The nonidentity window supplies the splitting used by the natural free projector.
+example : shiftSeparable.algebraProjectorNatTrans.app shiftFreeAlgebra =
+    shiftSeparable.algebraProjector shiftFreeAlgebra :=
+  shiftSeparable.algebraProjectorNatTrans_app shiftFreeAlgebra
+
+example : shiftSeparable.algebraProjector shiftFreeAlgebra ≫
+    shiftSeparable.algebraProjector shiftFreeAlgebra =
+      shiftSeparable.algebraProjector shiftFreeAlgebra :=
+  shiftSeparable.algebraProjector_idempotent shiftFreeAlgebra
+
+example : shiftSeparable.algebraProjectorNatTrans ≫
+    shiftSeparable.algebraProjectorNatTrans = shiftSeparable.algebraProjectorNatTrans :=
+  shiftSeparable.algebraProjectorNatTrans_idempotent
+
+-- Its coseparability splitting supplies the dual cofree projector.
+example : shiftCoseparable.coalgebraProjectorNatTrans.app shiftCofreeCoalgebra =
+    shiftCoseparable.coalgebraProjector shiftCofreeCoalgebra :=
+  shiftCoseparable.coalgebraProjectorNatTrans_app shiftCofreeCoalgebra
+
+example : shiftCoseparable.coalgebraProjector shiftCofreeCoalgebra ≫
+    shiftCoseparable.coalgebraProjector shiftCofreeCoalgebra =
+      shiftCoseparable.coalgebraProjector shiftCofreeCoalgebra :=
+  shiftCoseparable.coalgebraProjector_idempotent shiftCofreeCoalgebra
+
+example : shiftCoseparable.coalgebraProjectorNatTrans ≫
+    shiftCoseparable.coalgebraProjectorNatTrans = shiftCoseparable.coalgebraProjectorNatTrans :=
+  shiftCoseparable.coalgebraProjectorNatTrans_idempotent
+
 -- The retract maps and their naturality need an arbitrary separable monad only.
 example {T : Monad C} (S : T.Separable) (A : T.Algebra) :
     SplitEpi (T.adj.counit.app A) := S.algebraActionSplitEpi A

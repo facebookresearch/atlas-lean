@@ -736,7 +736,8 @@ noncomputable def coseparableOfWindowIsIso (F : FrobeniusMonad C) [IsIso F.windo
     simpa only [toComonad, normalizedMultiplication_app] using
       F.normalizedMultiplicationApp_inner X
 
-/-- The counit paired with inverse-window normalized comultiplication. -/
+/-- The natural transformation `F.window ≫ F.ε`, defined for every Frobenius monad `F`.
+Its counit laws with inverse-window normalized comultiplication use an invertible window. -/
 noncomputable def normalizedCounit (F : FrobeniusMonad C) :
     F.toFunctor ⟶ 𝟭 C :=
   F.window ≫ F.ε
@@ -745,7 +746,8 @@ noncomputable def normalizedCounit (F : FrobeniusMonad C) :
 theorem normalizedCounit_app (F : FrobeniusMonad C) (X : C) :
     F.normalizedCounit.app X = F.window.app X ≫ F.ε.app X := rfl
 
-/-- Inverse-window normalized comultiplication remains coassociative. -/
+/-- For an invertible window, inverse-window normalized comultiplication remains
+coassociative. -/
 theorem normalizedComultiplication_coassoc (F : FrobeniusMonad C) [IsIso F.window]
     (X : C) :
     F.normalizedComultiplication.app X ≫
@@ -756,7 +758,8 @@ theorem normalizedComultiplication_coassoc (F : FrobeniusMonad C) [IsIso F.windo
     F.map_comp, Category.assoc]
   rw [← F.inv_window_comul_inner_assoc, ← F.inv_window_comul_outer_assoc, F.coassoc]
 
-/-- The normalized counit is a left counit for normalized comultiplication. -/
+/-- For an invertible window, the normalized counit is a left counit for normalized
+comultiplication. -/
 theorem normalizedComultiplication_left_counit (F : FrobeniusMonad C) [IsIso F.window]
     (X : C) :
     F.normalizedComultiplication.app X ≫
@@ -767,7 +770,8 @@ theorem normalizedComultiplication_left_counit (F : FrobeniusMonad C) [IsIso F.w
   simp only [Category.assoc, IsIso.inv_hom_id_assoc]
   exact F.left_counit X
 
-/-- The normalized counit is a right counit for normalized comultiplication. -/
+/-- For an invertible window, the normalized counit is a right counit for normalized
+comultiplication. -/
 theorem normalizedComultiplication_right_counit (F : FrobeniusMonad C) [IsIso F.window]
     (X : C) :
     F.normalizedComultiplication.app X ≫
@@ -841,8 +845,8 @@ namespace Monad.Separable
 
 variable {F : Monad C}
 
-/-- The canonical algebra-linear section of an Eilenberg--Moore action for a separable
-monad.  It exhibits every algebra as a retract of the free algebra on its carrier. -/
+/-- For separability data `S : F.Separable`, the canonical algebra-linear section of an
+Eilenberg--Moore action exhibits the algebra as a retract of the free algebra on its carrier. -/
 noncomputable def algebraSection (S : F.Separable) (A : Monad.Algebra F) :
     A ⟶ F.free.obj A.A where
   f := F.η.app A.A ≫ S.section_.app A.A ≫ F.map A.a
@@ -950,7 +954,8 @@ theorem algebraSection_f (S : F.Separable) (A : Monad.Algebra F) :
     (S.algebraSection A).f =
       F.η.app A.A ≫ S.section_.app A.A ≫ F.map A.a := rfl
 
-/-- The canonical algebra-linear map back to the free algebra is a section of the algebra action. -/
+/-- For `S : F.Separable`, the algebra-linear map to the free algebra is a section of
+the algebra action. -/
 @[reassoc]
 theorem algebraSection_action (S : F.Separable) (A : Monad.Algebra F) :
     (S.algebraSection A).f ≫ A.a = 𝟙 A.A := by
@@ -969,7 +974,7 @@ theorem algebraSection_action (S : F.Separable) (A : Monad.Algebra F) :
         (S.section_mul A.A) |>.trans (by simp)
     _ = 𝟙 A.A := A.unit
 
-/-- For a separable monad, every Eilenberg--Moore algebra is a retract of the free
+/-- Given `S : F.Separable`, every Eilenberg--Moore algebra is a retract of the free
 algebra on its underlying carrier. -/
 noncomputable def algebraActionSplitEpi (S : F.Separable)
     (A : Monad.Algebra F) :
@@ -980,7 +985,8 @@ noncomputable def algebraActionSplitEpi (S : F.Separable)
     simpa only [Monad.Algebra.comp_f, Monad.Algebra.id_f, Monad.adj_counit,
       Functor.id_obj] using S.algebraSection_action A
 
-/-- The algebra-linear sections are natural in Eilenberg--Moore algebra morphisms. -/
+/-- For a fixed `S : F.Separable`, the algebra-linear sections are natural in
+Eilenberg--Moore algebra morphisms. -/
 theorem algebraSection_naturality (S : F.Separable)
     {A B : Monad.Algebra F} (f : A ⟶ B) :
     S.algebraSection A ≫ F.free.map f.f =
@@ -1016,14 +1022,15 @@ theorem algebraSection_naturality (S : F.Separable)
     _ = f.f ≫ (F.η.app B.A ≫ S.section_.app B.A ≫ F.map B.a) := by
       simp only [Category.assoc]
 
-/-- The canonical sections assemble to a natural transformation from each algebra to the free
-algebra on its carrier. -/
+/-- Given `S : F.Separable`, its sections assemble to a natural transformation from
+each algebra to the free algebra on its carrier. -/
 noncomputable def algebraSectionNatTrans (S : F.Separable) :
     𝟭 (Monad.Algebra F) ⟶ F.forget ⋙ F.free where
   app := S.algebraSection
   naturality := fun _ _ f ↦ (S.algebraSection_naturality f).symm
 
-/-- Every Eilenberg--Moore algebra is naturally a retract of the free algebra on its carrier. -/
+/-- Given `S : F.Separable`, every Eilenberg--Moore algebra is naturally a retract of
+the free algebra on its carrier. -/
 @[reassoc]
 theorem algebraSectionNatTrans_action (S : F.Separable) :
     S.algebraSectionNatTrans ≫ F.adj.counit =
@@ -1033,14 +1040,15 @@ theorem algebraSectionNatTrans_action (S : F.Separable) :
     Monad.Algebra.comp_f, Monad.Algebra.id_f, Monad.adj_counit, Functor.id_obj] using
     S.algebraSection_action A
 
-/-- The free-algebra action is split epic as a natural transformation on the entire
-Eilenberg--Moore category. -/
+/-- Given `S : F.Separable`, the free-algebra action, namely the Eilenberg--Moore
+adjunction counit, is split epic as a natural transformation. -/
 noncomputable def algebraActionNatSplitEpi (S : F.Separable) :
     SplitEpi (F.adj.counit) where
   section_ := S.algebraSectionNatTrans
   id := S.algebraSectionNatTrans_action
 
-/-- The canonical idempotent on the free algebra whose splitting object is `A`. -/
+/-- For `S : F.Separable`, the canonical idempotent on the free algebra whose splitting
+object is `A`. -/
 noncomputable def algebraProjector (S : F.Separable)
     (A : Monad.Algebra F) :
     F.free.obj A.A ⟶ F.free.obj A.A :=
@@ -1052,7 +1060,8 @@ theorem algebraProjector_f (S : F.Separable)
     (S.algebraProjector A).f = A.a ≫ (S.algebraSection A).f := by
   simp only [algebraProjector, Monad.Algebra.comp_f, Monad.adj_counit]
 
-/-- The free-algebra projector associated to a separability splitting is idempotent. -/
+/-- For `S : F.Separable`, the free-algebra projector defined by its splitting is
+idempotent. -/
 theorem algebraProjector_idempotent (S : F.Separable)
     (A : Monad.Algebra F) :
     S.algebraProjector A ≫ S.algebraProjector A = S.algebraProjector A := by
@@ -1062,8 +1071,8 @@ theorem algebraProjector_idempotent (S : F.Separable)
   slice_lhs 2 3 => exact S.algebraSection_action A
   simp only [Category.id_comp]
 
-/-- The canonical free-algebra projectors assemble naturally over the Eilenberg--Moore
-category. -/
+/-- For a fixed `S : F.Separable`, the free-algebra projectors assemble naturally over
+the Eilenberg--Moore category. -/
 noncomputable def algebraProjectorNatTrans (S : F.Separable) :
     F.forget ⋙ F.free ⟶
       F.forget ⋙ F.free :=
@@ -1074,7 +1083,7 @@ theorem algebraProjectorNatTrans_app (S : F.Separable)
     (A : Monad.Algebra F) :
     S.algebraProjectorNatTrans.app A = S.algebraProjector A := rfl
 
-/-- The natural free-algebra projector is idempotent. -/
+/-- For `S : F.Separable`, the resulting natural free-algebra projector is idempotent. -/
 theorem algebraProjectorNatTrans_idempotent (S : F.Separable) :
     S.algebraProjectorNatTrans ≫ S.algebraProjectorNatTrans =
       S.algebraProjectorNatTrans := by
@@ -1087,8 +1096,9 @@ namespace Comonad.Coseparable
 
 variable {F : Comonad C}
 
-/-- The canonical coalgebra-linear retraction from the cofree coalgebra for a coseparable
-comonad. -/
+/-- For coseparability data `S : F.Coseparable`, the canonical coalgebra-linear
+retraction from the cofree coalgebra exhibits the coalgebra as a retract of the cofree coalgebra
+on its carrier. -/
 noncomputable def coalgebraRetraction (S : F.Coseparable)
     (A : Comonad.Coalgebra F) :
     F.cofree.obj A.A ⟶ A where
@@ -1207,8 +1217,8 @@ theorem coalgebraRetraction_f (S : F.Coseparable)
     (S.coalgebraRetraction A).f =
       F.map A.a ≫ S.retraction_.app A.A ≫ F.ε.app A.A := rfl
 
-/-- The canonical coalgebra-linear map from the cofree coalgebra retracts the coalgebra
-coaction. -/
+/-- For `S : F.Coseparable`, the coalgebra-linear map from the cofree coalgebra
+retracts the coalgebra coaction. -/
 @[reassoc]
 theorem coaction_coalgebraRetraction (S : F.Coseparable)
     (A : Comonad.Coalgebra F) :
@@ -1229,7 +1239,7 @@ theorem coaction_coalgebraRetraction (S : F.Coseparable)
         (S.comul_retraction A.A) |>.trans (by simp)
     _ = 𝟙 A.A := A.counit
 
-/-- For a coseparable comonad, every Eilenberg--Moore coalgebra is a retract of the
+/-- Given `S : F.Coseparable`, every Eilenberg--Moore coalgebra is a retract of the
 cofree coalgebra on its underlying carrier. -/
 noncomputable def coalgebraCoactionSplitMono (S : F.Coseparable)
     (A : Comonad.Coalgebra F) :
@@ -1240,7 +1250,8 @@ noncomputable def coalgebraCoactionSplitMono (S : F.Coseparable)
     simpa only [Comonad.Coalgebra.comp_f, Comonad.Coalgebra.id_f, Comonad.adj_unit,
       Functor.id_obj] using S.coaction_coalgebraRetraction A
 
-/-- The coalgebra-linear retractions are natural in Eilenberg--Moore coalgebra morphisms. -/
+/-- For a fixed `S : F.Coseparable`, the coalgebra-linear retractions are natural in
+Eilenberg--Moore coalgebra morphisms. -/
 theorem coalgebraRetraction_naturality (S : F.Coseparable)
     {A B : Comonad.Coalgebra F} (f : A ⟶ B) :
     F.cofree.map f.f ≫ S.coalgebraRetraction B =
@@ -1283,15 +1294,16 @@ theorem coalgebraRetraction_naturality (S : F.Coseparable)
     _ = (F.map A.a ≫ S.retraction_.app A.A ≫ F.ε.app A.A) ≫ f.f := by
       simp only [Category.assoc]
 
-/-- The canonical retractions from cofree coalgebras assemble to a natural transformation. -/
+/-- Given `S : F.Coseparable`, its retractions from cofree coalgebras assemble to a
+natural transformation. -/
 noncomputable def coalgebraRetractionNatTrans (S : F.Coseparable) :
     F.forget ⋙ F.cofree ⟶
       𝟭 (Comonad.Coalgebra F) where
   app := S.coalgebraRetraction
   naturality := fun _ _ f ↦ S.coalgebraRetraction_naturality f
 
-/-- Every Eilenberg--Moore coalgebra is naturally a retract of the cofree coalgebra on its
-carrier. -/
+/-- Given `S : F.Coseparable`, every Eilenberg--Moore coalgebra is naturally a retract
+of the cofree coalgebra on its carrier. -/
 @[reassoc]
 theorem coalgebraCoactionNatTrans_retraction (S : F.Coseparable) :
     F.adj.unit ≫ S.coalgebraRetractionNatTrans =
@@ -1301,14 +1313,15 @@ theorem coalgebraCoactionNatTrans_retraction (S : F.Coseparable) :
     Comonad.Coalgebra.comp_f, Comonad.Coalgebra.id_f, Comonad.adj_unit, Functor.id_obj] using
     S.coaction_coalgebraRetraction A
 
-/-- The coalgebra coaction is split monic as a natural transformation on the entire
-Eilenberg--Moore category. -/
+/-- Given `S : F.Coseparable`, the coalgebra coaction, namely the Eilenberg--Moore
+adjunction unit, is split monic as a natural transformation. -/
 noncomputable def coalgebraCoactionNatSplitMono (S : F.Coseparable) :
     SplitMono (F.adj.unit) where
   retraction := S.coalgebraRetractionNatTrans
   id := S.coalgebraCoactionNatTrans_retraction
 
-/-- The canonical idempotent on the cofree coalgebra whose splitting object is `A`. -/
+/-- For `S : F.Coseparable`, the canonical idempotent on the cofree coalgebra whose
+splitting object is `A`. -/
 noncomputable def coalgebraProjector (S : F.Coseparable)
     (A : Comonad.Coalgebra F) :
     F.cofree.obj A.A ⟶ F.cofree.obj A.A :=
@@ -1321,7 +1334,8 @@ theorem coalgebraProjector_f (S : F.Coseparable)
       (S.coalgebraRetraction A).f ≫ A.a := by
   simp only [coalgebraProjector, Comonad.Coalgebra.comp_f, Comonad.adj_unit]
 
-/-- The cofree-coalgebra projector associated to a coseparability splitting is idempotent. -/
+/-- For `S : F.Coseparable`, the cofree-coalgebra projector defined by its splitting is
+idempotent. -/
 theorem coalgebraProjector_idempotent (S : F.Coseparable)
     (A : Comonad.Coalgebra F) :
     S.coalgebraProjector A ≫ S.coalgebraProjector A = S.coalgebraProjector A := by
@@ -1331,8 +1345,8 @@ theorem coalgebraProjector_idempotent (S : F.Coseparable)
   slice_lhs 2 3 => exact S.coaction_coalgebraRetraction A
   simp only [Category.id_comp]
 
-/-- The canonical cofree-coalgebra projectors assemble naturally over the co-Eilenberg--Moore
-category. -/
+/-- For a fixed `S : F.Coseparable`, the cofree-coalgebra projectors assemble naturally
+over the co-Eilenberg--Moore category. -/
 noncomputable def coalgebraProjectorNatTrans (S : F.Coseparable) :
     F.forget ⋙ F.cofree ⟶
       F.forget ⋙ F.cofree :=
@@ -1343,7 +1357,8 @@ theorem coalgebraProjectorNatTrans_app (S : F.Coseparable)
     (A : Comonad.Coalgebra F) :
     S.coalgebraProjectorNatTrans.app A = S.coalgebraProjector A := rfl
 
-/-- The natural cofree-coalgebra projector is idempotent. -/
+/-- For `S : F.Coseparable`, the resulting natural cofree-coalgebra projector is
+idempotent. -/
 theorem coalgebraProjectorNatTrans_idempotent (S : F.Coseparable) :
     S.coalgebraProjectorNatTrans ≫ S.coalgebraProjectorNatTrans =
       S.coalgebraProjectorNatTrans := by

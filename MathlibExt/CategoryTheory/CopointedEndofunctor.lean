@@ -220,7 +220,8 @@ theorem iterate_zero (D : CopointedEndofunctor C) : D.iterate 0 = 𝟭 C := rfl
 theorem iterate_succ (D : CopointedEndofunctor C) (n : ℕ) :
     D.iterate (n + 1) = D.toFunctor ⋙ D.iterate n := rfl
 
-/-- The canonical bonding map from the `(n+1)`-st iterate to the `n`-th iterate. -/
+/-- The bonding map from the `(n+1)`-st iterate to the `n`-th iterate. Its component at
+`X` is `(D.iterate n).map (D.counit.app X)`. -/
 def transition (D : CopointedEndofunctor C) (n : ℕ) :
     D.iterate (n + 1) ⟶ D.iterate n where
   app X := (D.iterate n).map (D.counit.app X)

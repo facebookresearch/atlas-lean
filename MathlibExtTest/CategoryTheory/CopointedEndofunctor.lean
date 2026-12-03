@@ -57,6 +57,17 @@ private def boolTagged : CopointedEndofunctor (Type) where
     { app X := ↾Prod.fst
       naturality := by intro X Y f; apply ConcreteCategory.hom_ext; intro x; rfl }
 
+-- The tower map applies the counit inside the retained outer tag.
+example (X : Type) (x : X) :
+    (boolTagged.transition 1).app X ((x, false), true) = (x, true) := by
+  rfl
+
+-- The counit at the iterated object retains the inner tag instead.
+example (X : Type) (x : X) :
+    (boolTagged.counit.app (boolTagged.toFunctor.obj X)) ((x, false), true) =
+      (x, false) := by
+  rfl
+
 private def boolCoalgebra (b : Bool) : boolTagged.Coalgebra where
   X := PUnit
   coaction := ↾fun x ↦ (x, b)
@@ -78,7 +89,44 @@ private def emptyCounitIso : boolTagged.toFunctor.obj PEmpty ≅ PEmpty where
 -- The same noninvertible deformation has a nonempty stable subcategory.
 example : boolTagged.isCounitIso PEmpty := emptyCounitIso.isIso_hom
 
+private def emptyLocusObject : boolTagged.InvertibleLocus :=
+  ⟨PEmpty, emptyCounitIso.isIso_hom⟩
+
 example : Nonempty boolTagged.InvertibleLocus :=
-  ⟨⟨PEmpty, emptyCounitIso.isIso_hom⟩⟩
+  ⟨emptyLocusObject⟩
+
+private noncomputable abbrev stableBoolTagged :
+    InvertiblyCopointedEndofunctor boolTagged.InvertibleLocus :=
+  boolTagged.onInvertibleLocus
+
+-- The restricted functor still applies the original Boolean-tag deformation.
+example : (stableBoolTagged.toFunctor.obj emptyLocusObject).obj =
+    boolTagged.toFunctor.obj PEmpty := by
+  rfl
+
+-- The Eilenberg--Moore equivalence uses the actual restricted locus object.
+example : stableBoolTagged.eilenbergMooreEquivalence.functor.obj
+    (stableBoolTagged.eilenbergMooreEquivalence.inverse.obj emptyLocusObject) =
+      emptyLocusObject := by
+  rfl
+
+example : stableBoolTagged.eilenbergMooreEquivalence.functor.map
+    (stableBoolTagged.eilenbergMooreEquivalence.inverse.map (𝟙 emptyLocusObject)) =
+      𝟙 emptyLocusObject := by
+  rfl
+
+-- The co-Kleisli equivalence also returns to the same object and its identity map.
+example : stableBoolTagged.cokleisliEquivalence.functor.obj
+    (stableBoolTagged.cokleisliEquivalence.inverse.obj emptyLocusObject) =
+      emptyLocusObject := by
+  rfl
+
+example : stableBoolTagged.cokleisliEquivalence.functor.map
+    (stableBoolTagged.cokleisliEquivalence.inverse.map (𝟙 emptyLocusObject)) =
+      𝟙 emptyLocusObject := by
+  change stableBoolTagged.counitIso.inv.app emptyLocusObject ≫
+    (stableBoolTagged.counitIso.hom.app emptyLocusObject ≫ 𝟙 emptyLocusObject) = _
+  simpa only [Functor.id_obj] using
+    stableBoolTagged.counitIso.inv_hom_id_app_assoc emptyLocusObject (𝟙 emptyLocusObject)
 
 end CopointedEndofunctorTests
