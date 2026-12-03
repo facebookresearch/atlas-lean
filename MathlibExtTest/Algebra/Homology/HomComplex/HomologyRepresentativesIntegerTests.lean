@@ -128,24 +128,38 @@ example : (DerivedCoyoneda.homSingleShiftIso Z V 1).hom.f 0
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
     (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
   have h := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
-  simpa only [U, zero_add, shifted_unshift, c] using h
+  norm_num only at h
+  simpa only [U, shifted_unshift, c] using h
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
     (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) ≠ 0 := by
   have hc : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
       (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
     have h := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
-    simpa only [U, zero_add, shifted_unshift, c] using h
+    norm_num only at h
+    simpa only [U, shifted_unshift, c] using h
   exact fun h => class_nonzero (hc.symm.trans h)
 
 private abbrev twice : U ⟶ U := (2 : ℤ) • 𝟙 U
 private abbrev B : CochainComplex C ℤ := CochainComplex.mappingCone twice
 private abbrev S : ShortComplex (CochainComplex C ℤ) :=
-  CochainComplex.mappingCone.triangleRotateShortComplex twice
+  ShortComplex.mk (CochainComplex.mappingCone.inr twice)
+    (CochainComplex.mappingCone.triangle twice).mor₃ (by
+      apply HomologicalComplex.hom_ext
+      intro n
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        CochainComplex.mappingCone.inr_f_triangle_mor₃_f twice n)
+
+private lemma S_eq_native :
+    S = CochainComplex.mappingCone.triangleRotateShortComplex twice := by
+  unfold S CochainComplex.mappingCone.triangleRotateShortComplex
+  rfl
+
 private abbrev σ (n : ℤ) :=
   CochainComplex.mappingCone.triangleRotateShortComplexSplitting twice n
 
 private lemma hS : S.ShortExact := by
+  rw [S_eq_native]
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro n
   exact (σ n).shortExact
@@ -199,10 +213,11 @@ private lemma shifted_boundary_class :
   have hp := originalCycleClassMap_postcomp Z (T.mor₃ : W ⟶ U⟦(1 : ℤ)⟧) (-1) Γ
   have hs := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass
     Z U 1 (-1) (Γ.postcomp T.mor₃)
+  norm_num only at hs
   have hu : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
       (originalCycleClassMap U (U⟦(1 : ℤ)⟧) (-1) (Γ.postcomp T.mor₃)) =
         negativeClass := by
-    simpa only [U, neg_add_cancel, boundary_cocycle, negativeClass] using hs
+    simpa only [U, boundary_cocycle, negativeClass] using hs
   exact (congrArg (fun x =>
     (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom x) hp).trans hu
 
