@@ -1,6 +1,8 @@
 # From a diameter tape to stem basal area
 
-A field sheet says “32.8 cm.” Is that the circumference, the diameter, or the radius? For a stem with recorded over-bark diameter $d>0$ in centimeters at the prescribed breast height, define its **circular basal area**, in square meters, by
+A field sheet says “32.8 cm.” Is that the circumference, the diameter, or the radius?
+
+**Definition.** For a stem with recorded over-bark diameter $d>0$ in centimeters at the prescribed breast height, define its **circular basal area**, in square meters, by
 
 $$
 g(d)=\pi(d/200)^2.
@@ -10,9 +12,9 @@ The radius is $d/2$ centimeters, hence $d/200$ meters. A diameter tape already c
 
 ## At the tree
 
-Choose a protocol before comparing measurements. For an ordinary single stem this course uses the FAO over-bark convention, 1.3 m from the ground on the uphill side, with the tape perpendicular to the stem. Record the stem ID, units, measurement height and any departure for a fork, buttress or swelling. The Midwestern woodland guide instead uses 4.5 ft; it is not a conversion of the 1.3 m convention.
+Choose a protocol before comparing measurements. For an ordinary single stem this course uses FAO's over-bark measurement at 1.3 m on the uphill side, with the tape perpendicular to the stem. We adopt its position and orientation, not its rule of rounding down to whole centimeters. Record the stem ID, units, measurement height and any departure for a fork, buttress or swelling. *Woodland Stewardship* instead uses 4.5 ft; it is not a conversion of the 1.3 m convention.
 
-The Great Lakes field guide illustrates a diameter tape reading **32.8 cm**. Using its recorded diameter, $g=\pi(0.164)^2\approx0.0845$ m². This calculation uses the published reading, not the FAO protocol to remeasure that tree. One stem's area is not yet a stand density: the field sheet has no land-area denominator.
+Great Lakes Worm Watch illustrates a diameter-tape reading of **32.8 cm** under its own **1.4 m** protocol. Using that published reading, $g=\pi(0.164)^2\approx0.0845$ m². We have not converted it to a diameter at another height. One stem's area is not yet a stand density: the field sheet has no land-area denominator.
 
 ## Depends on
 

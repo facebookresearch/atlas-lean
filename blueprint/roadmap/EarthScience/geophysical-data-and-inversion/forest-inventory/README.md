@@ -17,9 +17,18 @@ For the final report give the species and size scope, inventory date if known, m
 
 ## Why teach it in this order?
 
-**Oregon State University** lists FOR 321, Forest Mensuration, in its [Forestry BS/HBS curriculum, 2025–26](https://catalog.oregonstate.edu/archives/2025-2026/college-departments/forestry/forest-engineering-resources-management/forestry-bs-hbs/forestry-bs-hbs.pdf). The [FOR 321 course entry](https://catalog.oregonstate.edu/archives/2025-2026/courses/for/for.pdf) connects tree-, stand- and forest-level measurement to sampling, analysis and management decisions. That motivates lessons 1–4 and the distinction between measuring a diameter and using a volume model.
+**Oregon State University** lists FOR 321, Forest Mensuration, in its [Forestry BS/HBS curriculum, 2025–26](https://catalog.oregonstate.edu/archives/2025-2026/college-departments/forestry/forest-engineering-resources-management/forestry-bs-hbs/forestry-bs-hbs.pdf). The [FOR 321 course entry](https://catalog.oregonstate.edu/archives/2025-2026/courses/for/for.pdf) connects tree-, stand- and forest-level measurement to sampling, analysis and management decisions. That progression motivates lessons 1–4. The volume-table exercise comes separately from *Woodland Stewardship*, chapter 2.
 
 **Penn State University** asks students in the Forest Ecosystems BS to design, execute, analyze and report a forest inventory; it also asks them to design monitoring. See the [program learning objectives, “Forest Data Collection”](https://bulletins.psu.edu/undergraduate/colleges/agricultural-sciences/forest-ecosystems-bs/forest-ecosystems-bs_learningoutcomestext.pdf). Those outcomes motivate the sampling decision, the remeasurement exercise and the final report. The six lessons are a proposed synthesis, not either university's prescribed sequence. The sources on the individual lessons, not the catalogs, supply the mathematics.
+
+## Lessons in reading order
+
+- [From a diameter tape to stem basal area](stem-basal-area.md)
+- [Which stems belong to a fixed-area plot?](fixed-area-plot-tally.md)
+- [Basal area per hectare on measured ground](plot-basal-area-density.md)
+- [From sampled plots to a stand inventory](stand-sampling-and-uncertainty.md)
+- [Reading two inventories of the same stand](remeasurement-ledger.md)
+- [A stand estimate from the Georgia longleaf pine map](stand-basal-area-capstone.md)
 
 ## What this route leaves out
 
