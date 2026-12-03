@@ -91,7 +91,7 @@ noncomputable def D₀ : Data p₀ where
     calc |1 / 8 * max 0 (2 - z.1) - 1 / 8 * max 0 (2 - w.1)|
         = 1 / 8 * |max (2 - z.1) 0 - max (2 - w.1) 0| := by
           rw [← mul_sub, abs_mul, max_comm 0, max_comm 0]; norm_num
-      _ ≤ 1 / 8 * |(2 - z.1) - (2 - w.1)| := 
+      _ ≤ 1 / 8 * |(2 - z.1) - (2 - w.1)| :=
           mul_le_mul_of_nonneg_left (abs_max_sub_max_le_abs _ _ _) (by norm_num)
       _ ≤ |z.1 - w.1| := by
           rw [show (2 - z.1) - (2 - w.1) = -(z.1 - w.1) by ring, abs_neg]

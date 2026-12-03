@@ -159,10 +159,12 @@ def IsWeakSolution (p : Params) (D : Data p) (ρ₀ : Lp ℝ 1 (squareMeasure p)
       (∫ t in (0 : ℝ)..T, ∫ σ, (D.N σ * (∫ z, D.β z * ρ t.toNNReal z ∂squareMeasure p) + f t σ) *
         φ (t, σ) ∂boundaryMeasure p) = 0
 
-/-- **Graph of the metastasis operator.** `V ∈ D(A)` and `A V = h`, for `V, h ∈ L¹(Ω)`, where
-`A V = -div (G V)` on `D(A) = {V ∈ W^div(Ω) | -G · ν γ(V) = N ∫_Ω β V on Γ}` (equation (14)) and
-`W^div(Ω) = {V ∈ L¹(Ω) | div (G V) ∈ L¹(Ω)}`. In weak form: for every test function `φ`,
-`∫_Ω V G · ∇φ + (∫_Ω β V) (∫_Γ N φ dσ) = ∫_Ω h φ`.
+/-- **Graph of the metastasis operator.** The relation `V ∈ D(A)`, `A V = h`, for
+`V, h ∈ L¹(Ω)`, written in weak form, where `A V = -div (G V)` on
+`D(A) = {V ∈ W^div(Ω) | -G · ν γ(V) = N ∫_Ω β V on Γ}` (equation (14)) and
+`W^div(Ω) = {V ∈ L¹(Ω) | div (G V) ∈ L¹(Ω)}`: for every test function `φ`,
+`∫_Ω V G · ∇φ + (∫_Ω β V) (∫_Γ N φ dσ) = ∫_Ω h φ`, the identity the divergence theorem with the
+outward normal gives for `h = -div (G V)` and the boundary condition.
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), Section 2.3, equation (14), and Appendix A. -/
 def IsGeneratorPair (p : Params) (D : Data p) (V h : Lp ℝ 1 (squareMeasure p)) : Prop :=
@@ -183,7 +185,9 @@ def IsAdjointPair (p : Params) (D : Data p) (Ψ g : Lp ℝ ∞ (squareMeasure p)
 /-- **Boundary trace along the growth field.** `ψ ∈ L^∞(Γ)` is the trace on `Γ` of
 `Ψ ∈ L^∞(Ω)` when `Ψ` has a derivative `G · ∇Ψ = g ∈ L¹(Ω)` along `G` satisfying the integration
 by parts formula `∫_Ω Ψ div (G φ) + ∫_Ω g φ = ∫_Γ (G · ν) ψ φ dσ` for every test function `φ`,
-with `div (G φ) = G · ∇φ + (div G) φ` and `G · ν = -inflowSpeed` (Proposition A.1).
+with `div (G φ) = G · ∇φ + (div G) φ`. The formula is the divergence theorem
+`∫_Ω div (G φ Ψ) = ∫_Γ (G · ν) φ Ψ dσ` for the outward normal `ν`, for which
+`G · ν = -inflowSpeed < 0` on the sides of `Γ`.
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), Appendix A, Proposition A.1. -/
 def IsBoundaryTrace (p : Params) (Ψ : Lp ℝ ∞ (squareMeasure p)) (ψ : ℝ × ℝ → ℝ) : Prop :=
