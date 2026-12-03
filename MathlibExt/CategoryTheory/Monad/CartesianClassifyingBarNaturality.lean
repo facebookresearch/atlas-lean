@@ -418,7 +418,8 @@ noncomputable def universalBundleNatTrans
           (augmentation M ▷ X)) ≫
         (((tensorLeft (𝟙_ C)).map ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
           𝟙 ((tensorLeft (𝟙_ C)).obj X)) ≫ (tensorLeft (𝟙_ C)).map q)
-    simp only [Functor.map_id, Category.id_comp]
+    repeat rw [Functor.map_id]
+    repeat rw [Category.id_comp]
     change ((tensorMonadHom f).app X ≫ (N.X ◁ q)) ≫
       (augmentation N ▷ Y) = (augmentation M ▷ X) ≫ ((𝟙_ C) ◁ q)
     rw [tensorMonadHom_app]
