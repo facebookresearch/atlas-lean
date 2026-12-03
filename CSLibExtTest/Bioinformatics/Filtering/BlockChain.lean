@@ -16,7 +16,8 @@ import all CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 # Block-chain lemma tests
 
 * The source's example of Section 2.2, `AATT` and `ATAT` with `d = 2` and four blocks of width
-  `1`: their 13 matches, the canonical one among them, and the canonicity check on matches.
+  `1`: their 13 matches, the canonical one among them, and the canonicity check on matches, with
+  its cost; and the cost of blocks of width `0`.
 * A pair with a deletion and an insertion, whose pattern sits at offset `-1`, and blocks of
   width `2`.
 * The affine-gap bound at `γo = γe = 1`, `d = 4`, and the floor below `0` when `d < 2 γo`.
@@ -62,7 +63,7 @@ theorem isMatch_aatt : IsMatch (unitWidths 4) 2 aatt atat ![0, 1] ![0, -1] := by
   decide
 
 example : IsCanonicalMatch (unitWidths 4) 2 aatt atat ![0, 1] ![0, -1] :=
-  ((canonicalCheck_spec (ℓ := 4) (unitWidths 4) (by decide) (by decide) isMatch_aatt).1).mp
+  ((canonicalCheck_spec (ℓ := 4) (unitWidths 4) (by decide) aatt atat _ _).1 isMatch_aatt).mp
     (by decide)
 
 -- The same blocks with offsets `0, 1` form a match that is not canonical.
@@ -72,13 +73,21 @@ example : ¬ IsCanonicalMatch (unitWidths 4) 2 aatt atat ![0, 1] ![0, 1] := by
     rw [← occursAtB_iff]
     revert m
     decide
-  rw [← ((canonicalCheck_spec (ℓ := 4) (unitWidths 4) (by decide) (by decide) hm).1)]
+  rw [← ((canonicalCheck_spec (ℓ := 4) (unitWidths 4) (by decide) aatt atat _ _).1 hm)]
   decide
 
--- On blocks `2, 3` with offsets `1, 0` the check compares `9` letters, within the bound
--- `2 d ℓ = 16`, and finds the match not canonical.
+-- On blocks `2, 3` with offsets `1, 0` the check scans the `4` blocks, tries them at `12`
+-- offsets and compares `9` letters, `25` operations within the bound `b + (d + 1)(b + ℓ) = 28`,
+-- and finds the match not canonical. On the canonical match it charges `10` operations.
 example : (canonicalCheck (unitWidths 4) 2 aatt atat ![2, 3] ![1, 0]).ret = false ∧
-    (canonicalCheck (unitWidths 4) 2 aatt atat ![2, 3] ![1, 0]).time = 9 := by decide
+    (canonicalCheck (unitWidths 4) 2 aatt atat ![2, 3] ![1, 0]).time = 25 := by decide
+example : (canonicalCheck (unitWidths 4) 2 aatt atat ![0, 1] ![0, -1]).time = 10 := by decide
+
+-- Blocks of width `0` are charged too: with widths `0, 0, 2` and `d = 2`, the match `({1}, 0)`
+-- of `[1, 1]` with itself is not canonical (block `0`, of width `0`, occurs at offset `0`), and
+-- the check charges `9` operations before it stops at block `2`.
+example : (canonicalCheck ![0, 0, 2] 2 [1, 1] [1, 1] ![1] ![0]).ret = false ∧
+    (canonicalCheck ![0, 0, 2] 2 [1, 1] [1, 1] ![1] ![0]).time = 9 := by decide
 
 -- The banded verification of the pair.
 example : (bandedEditDistance aatt atat 2).ret = 2 ∧
@@ -107,7 +116,7 @@ def pairs₂ : List ℕ := [1, 1, 2, 9, 3, 3]
 
 example : (editDistance pairs₁ pairs₂).ret.distance = 1 := by decide
 example : (canonicalCheck ![2, 2, 2] 1 pairs₁ pairs₂ ![0, 2] ![0, 0]).ret = true := by decide
-example : (canonicalCheck ![2, 2, 2] 1 pairs₁ pairs₂ ![0, 2] ![0, 0]).time = 2 := by decide
+example : (canonicalCheck ![2, 2, 2] 1 pairs₁ pairs₂ ![0, 2] ![0, 0]).time = 8 := by decide
 
 /-! ### Affine gap costs -/
 
@@ -141,7 +150,7 @@ example : max 0 ⌊((4 : ℕ) - 2 * (1 : ℝ)) / (2 * 1)⌋ = 1 := by norm_num
 example : ∃ X : Pattern ℕ (unitWidths 8) (8 - 4), X.Matches shift₁ 0 ∧ ∃ p : Fin (8 - 4) → ℤ,
     (∀ m, |p m| ≤ max 0 ⌊((4 : ℕ) - 2 * (1 : ℝ)) / (2 * 1)⌋) ∧ X.Matches shift₂ p ∧
     (gapsFirst shiftAlignment = 0 → ∀ m, p m = 0) := by
-  refine ((block_chain_lemma (unitWidths 8) (by decide)).2.2.2.2.2.2.2 shift₁ shift₂
+  refine ((block_chain_lemma (unitWidths 8) (by decide)).2.2.2.2.2.2.2.2 shift₁ shift₂
     shiftAlignment 1 1 rfl rfl isAlignment_shift).2.2.2.2 zero_le_one le_rfl ?_ (by decide)
   have h : mismatches shiftAlignment = 0 ∧ gapOpenings shiftAlignment = 2 ∧
       gapColumns shiftAlignment = 2 := by decide
