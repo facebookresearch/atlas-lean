@@ -47,7 +47,7 @@ section of an avoiding set to that of the union of two open rectangles attaining
 
 * Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, pp. 1–37,
   Lemmas 2.8 and 2.9 (pp. 7–8), Theorems 4.1 and 4.2 (pp. 15–16),
-  Lemmas 5.2 and 5.3 (pp. 24–25), and Proposition 5.4 (p. 25).
+  Lemmas 5.2 and 5.3 (p. 24), and Proposition 5.4 (p. 25).
   <https://math.colgate.edu/~integers/y1/y1.pdf>
 -/
 
@@ -273,30 +273,6 @@ public theorem osat_nonneg (n : ℝ) (P : Set (ℝ × ℝ)) : 0 ≤ osat n P := 
   exact ENNReal.toReal_nonneg
 
 open Set in
-private theorem pointSetContainsPattern_singleton_iff {p : ℝ × ℝ} {S : Set (ℝ × ℝ)} :
-  PointSetContainsPattern S {p} ↔ S.Nonempty := by
-  constructor
-  · rintro ⟨f, g, _, _, h⟩
-    exact ⟨_, h p (mem_singleton p)⟩
-  · rintro ⟨q, hq⟩
-    exact ⟨fun _ => q.1, fun _ => q.2, by simp, by simp, by simpa using hq⟩
-
-open Set in
-/-- **Saturating sets for a singleton pattern.** For every real side length `n` and planar
-point `p`, the empty set is the unique set saturating for `{p}` in the square of side `n`. -/
-public theorem isOpxSaturating_singleton_iff {n : ℝ} {p : ℝ × ℝ} {S : Set (ℝ × ℝ)} :
-    IsOpxSaturating n {p} S ↔ S = ∅ := by
-  constructor
-  · intro h
-    exact not_nonempty_iff_eq_empty.mp fun hne =>
-      h.2.2.1 (pointSetContainsPattern_singleton_iff.mpr hne)
-  · rintro rfl
-    refine ⟨isOpen_empty, empty_subset _, ?_, fun T _ _ hT => ?_⟩
-    · rw [pointSetContainsPattern_singleton_iff]
-      exact Set.not_nonempty_empty
-    · exact pointSetContainsPattern_singleton_iff.mpr (empty_ssubset.mp hT)
-
-open Set in
 /-- **Saturation function and continuous Turán number of a single point.** For every real number
 $n$ and every point $p \in \mathbb{R}^2$, $\operatorname{osat}(n, \{p\}) = 0$ and
 $\operatorname{opx}(n, \{p\}) = 0$.
@@ -305,11 +281,24 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 (`integers-2024-A1-lem-6-5`). -/
 public theorem osat_singleton_and_opx_singleton (n : ℝ) (p : ℝ × ℝ) :
     osat n {p} = 0 ∧ opx n {p} = 0 := by
+  have contains (S : Set (ℝ × ℝ)) : PointSetContainsPattern S {p} ↔ S.Nonempty := by
+    constructor
+    · rintro ⟨f, g, _, _, h⟩
+      exact ⟨_, h p (mem_singleton p)⟩
+    · rintro ⟨q, hq⟩
+      exact ⟨fun _ => q.1, fun _ => q.2, by simp, by simp, by simpa using hq⟩
   have free (S : Set (ℝ × ℝ)) :
       (IsOpen S ∧ S ⊆ Icc 0 n ×ˢ Icc 0 n ∧ ¬ PointSetContainsPattern S {p}) ↔ S = ∅ := by
-    rw [pointSetContainsPattern_singleton_iff, not_nonempty_iff_eq_empty]
+    rw [contains, not_nonempty_iff_eq_empty]
     exact ⟨fun h => h.2.2, by rintro rfl; simp⟩
-  simp only [osat, opx, isOpxSaturating_singleton_iff, free]
+  have saturating (S : Set (ℝ × ℝ)) : IsOpxSaturating n {p} S ↔ S = ∅ := by
+    constructor
+    · exact fun h => (free S).1 ⟨h.1, h.2.1, h.2.2.1⟩
+    · rintro rfl
+      refine ⟨isOpen_empty, empty_subset _, ?_, fun T _ _ hT => (contains T).2 ?_⟩
+      · simp [contains]
+      · exact empty_ssubset.mp hT
+  simp only [osat, opx, saturating, free]
   simp
 
 /-- **Containment of point sets in $\mathbb{R}^d$.** Let $d$ be a natural number and let
@@ -483,9 +472,8 @@ private theorem opxD_bounds {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ}
     intro S hS hSB hP
     have hinner : volume.real (S ∩ U) ≤ opxD d m P := by
       apply volumeReal_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
-      intro h
-      obtain ⟨f, hf, himg⟩ := containsPatternD_iff_monotoneOn.mp h
-      exact hP (containsPatternD_iff_monotoneOn.mpr ⟨f, hf, fun _ hp => (himg hp).1⟩)
+      rintro ⟨f, hf, himg⟩
+      exact hP ⟨f, hf, fun p hp => (himg p hp).1⟩
     have houter : volume.real (S \ U) ≤ volume.real (B \ U) :=
       measureReal_mono (sdiff_subset_sdiff_left hSB) (measure_ne_top_of_subset sdiff_subset hB)
     exact (measureReal_inter_add_sdiff hU.measurableSet (measure_ne_top_of_subset hSB hB)).ge.trans
