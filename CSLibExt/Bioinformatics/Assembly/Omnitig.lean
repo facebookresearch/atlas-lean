@@ -36,6 +36,7 @@ characterisation.
   a circular walk with wrap-around (several turns and overlap of tail and head allowed, as in
   the source).
 * `IsSafe`, `IsOmnitig`: safe walks and omnitigs (Definition 5).
+* `WalkFrom`: an edge list that is a walk from a given node to a given node, possibly empty.
 
 ## Main results
 
@@ -58,6 +59,9 @@ covered.
 
 * A. I. Tomescu and P. Medvedev, *Safe and complete contig assembly through omnitigs*,
   J. Comput. Biol. 24 (2017), 590–602 (RECOMB 2016; arXiv:1601.02932).
+* M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to
+  theory: safe, complete and linear-time*, ICALP 2021; arXiv:2002.10498v3, Section 3 (walks,
+  for `WalkFrom`).
 -/
 
 @[expose] public section
@@ -106,7 +110,14 @@ def IsOmnitig (w : List E) : Prop :=
       ∀ f ∈ p.head?, ∀ l ∈ p.getLast?,
         G.src f = G.src w[j] → G.tgt l = G.src w[i] → f ≠ w[j] → l ≠ w[i - 1] → False
 
-private def WalkFrom {V E : Type*} (G : Multigraph V E) (u v : V) : List E → Prop
+/-- **Walk between two nodes.** `WalkFrom G u v s`: the edge list `s` is a walk from `u` to `v`,
+that is, either `s` is empty and `u = v`, or the first edge of `s` leaves `u` and the rest of `s`
+is a walk from its target to `v`.
+
+Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
+to theory: safe, complete and linear-time*, arXiv:2002.10498v3, Section 3 (a walk goes from
+`t(W)` to `h(W)`, and every node has an empty walk). -/
+def WalkFrom {V E : Type*} (G : Multigraph V E) (u v : V) : List E → Prop
   | [] => u = v
   | e :: es => G.src e = u ∧ WalkFrom G (G.tgt e) v es
 
@@ -854,5 +865,98 @@ theorem isOmnitig_of_isSafe {w : List E} (hne : w ≠ []) (hwalk : IsWalk G w)
   have hno := bufferEdges_noPair a b C A L (start + (i - 1)) hL hCL hCa hCb
     (by simpa only [hsum] using hbj)
   exact hno hai
+
+/-! ### Walks, paths and omnitigs: facts for other modules
+
+Other modules use walks, paths and omnitigs through the lemmas below; the lemmas above that
+prove them stay private. -/
+
+section Interface
+
+variable {G}
+
+theorem WalkFrom.append {u v z : V} {s t : List E} (hs : WalkFrom G u v s)
+    (ht : WalkFrom G v z t) : WalkFrom G u z (s ++ t) :=
+  walkFrom_append G u v z s t hs ht
+
+theorem WalkFrom.exists_of_append {u v : V} {s t : List E} (h : WalkFrom G u v (s ++ t)) :
+    ∃ z, WalkFrom G u z s ∧ WalkFrom G z v t :=
+  walkFrom_split G u v s t h
+
+theorem WalkFrom.isWalk {u v : V} {s : List E} (h : WalkFrom G u v s) : IsWalk G s :=
+  walkFrom_walk G u v s h
+
+theorem WalkFrom.src_eq_of_mem_head? {u v : V} {s : List E} (h : WalkFrom G u v s) {e : E}
+    (he : e ∈ s.head?) : G.src e = u :=
+  (walkFrom_endpoints G u v s h).1 e he
+
+theorem WalkFrom.tgt_eq_of_mem_getLast? {u v : V} {s : List E} (h : WalkFrom G u v s) {e : E}
+    (he : e ∈ s.getLast?) : G.tgt e = v :=
+  (walkFrom_endpoints G u v s h).2 e he
+
+theorem WalkFrom.drop {u v : V} {s : List E} (h : WalkFrom G u v s) (k : ℕ)
+    (hk : k < s.length) : WalkFrom G (G.src s[k]) v (s.drop k) :=
+  walkFrom_suffix G u v s h k hk
+
+-- If a walk from `u` to `v` avoids `b`, so does some walk from `u` to `v` whose targets are
+-- distinct and different from `u`.
+theorem WalkFrom.exists_simple {u v : V} {s : List E} (h : WalkFrom G u v s) {b : E}
+    (hb : b ∉ s) : ∃ q, WalkFrom G u v q ∧ b ∉ q ∧ (q.map G.tgt).Nodup ∧ u ∉ q.map G.tgt :=
+  walkFrom_shortest G b u v s h hb
+
+-- A nonempty closed walk at `u` that avoids `a` and `b` gives, for every `n`, a closed walk at `u`
+-- with at least `n` edges that avoids `a` and `b`.
+theorem WalkFrom.exists_long_closed {u : V} {D : List E} (h : WalkFrom G u u D) (hne : D ≠ [])
+    {a b : E} (ha : a ∉ D) (hb : b ∉ D) (n : ℕ) :
+    ∃ C, WalkFrom G u u C ∧ n ≤ C.length ∧ a ∉ C ∧ b ∉ C :=
+  long_buffer G u D h hne a b ha hb n
+
+theorem IsWalk.walkFrom {u v : V} {s : List E} (hw : IsWalk G s) (hne : s ≠ [])
+    (hh : ∀ e ∈ s.head?, G.src e = u) (hl : ∀ e ∈ s.getLast?, G.tgt e = v) :
+    WalkFrom G u v s :=
+  walkFrom_of_walk G u v s hne hw hh hl
+
+theorem IsWalk.walkFrom_take_drop {w : List E} (hw : IsWalk G w) (i n : ℕ)
+    (hn : i + n < w.length) : WalkFrom G (G.src w[i]) (G.src w[i + n]) ((w.drop i).take n) :=
+  walkFrom_segment G w hw i n hn
+
+theorem IsPath.drop {p : List E} (hp : IsPath G p) (k : ℕ) (hk : k < p.length) :
+    IsPath G (p.drop k) :=
+  path_drop G p hp k hk
+
+theorem IsPath.notMem_of_tgt_eq {p : List E} (hp : IsPath G p) {l a : E} (hl : l ∈ p.getLast?)
+    (ha : G.tgt a = G.tgt l) (hal : a ≠ l) : a ∉ p :=
+  path_tgt_ne G p hp l a hl ha hal
+
+theorem isPath_append_singleton {u v : V} {q : List E} {d : E} (h : WalkFrom G u v (q ++ [d]))
+    (hn : (q.map G.tgt).Nodup) (hu : u ∉ q.map G.tgt) (hv : v ∉ q.map G.tgt)
+    (hd : G.tgt d = v) : IsPath G (q ++ [d]) :=
+  path_append_edge G u v q d h hn hu hv hd
+
+-- In an omnitig `w`, a closed path starting and ending at `src w[i]` (`1 ≤ i`) whose last edge is
+-- not `w[i - 1]` contains `w[j]` for every `j` with `i ≤ j < w.length`.
+theorem IsOmnitig.getElem_mem_of_isPath {w : List E} (hw : IsOmnitig G w) (i j : ℕ)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < w.length) {c : List E} (hp : IsPath G c)
+    (hc : WalkFrom G (G.src w[i]) (G.src w[i]) c) {d : E} (hd : d ∈ c.getLast?)
+    (hda : d ≠ w[i - 1]) : w[j] ∈ c :=
+  omnitig_cycle_contains G w hw i j hi hij hj c hp hc d hd hda
+
+-- In an omnitig `w`, if a walk from `src w[j]` to `src w[i]` (`1 ≤ i ≤ j`) that avoids `w[j]` has
+-- a last edge, that edge is `w[i - 1]`.
+theorem IsOmnitig.eq_getElem_of_mem_getLast? {w : List E} (hw : IsOmnitig G w) (i j : ℕ)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < w.length) (s : List E)
+    (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s) {d : E}
+    (hd : d ∈ s.getLast?) : d = w[i - 1] :=
+  omnitig_last_edge G w hw i j hi hij hj s hs hb d hd
+
+-- In an omnitig `w`, a walk from `src w[j]` to `src w[i]` (`i ≤ j`) that avoids `w[j]` and has
+-- at least `i` edges is a walk from `src w[j]` to `src w[0]` followed by `w.take i`.
+theorem IsOmnitig.exists_eq_append_take {w : List E} (hw : IsOmnitig G w) (j : ℕ)
+    (hj : j < w.length) (i : ℕ) (hij : i ≤ j) (s : List E)
+    (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s) (hlen : i ≤ s.length) :
+    ∃ pre, s = pre ++ w.take i ∧ WalkFrom G (G.src w[j]) (G.src w[0]) pre :=
+  omnitig_backward G w hw j hj i hij s hs hb hlen
+
+end Interface
 
 end Cslib.Bioinformatics.Assembly.Omnitig

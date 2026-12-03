@@ -42,6 +42,12 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [Blum-Mansour swap-regret bound](blum-mansour-swap-regret-bound/README.md)
 - [Induced losses for regret in games](induced-losses-for-regret-in-games/README.md)
 
+## Hedge dynamics in a finite game
+
+- [Initial Hedge weight](game-dynamics-weight-zero.md)
+- [Probability in a Hedge round](game-dynamics-probability.md)
+- [Hedge weight after one more round](game-dynamics-weight-succ.md)
+
 ## Related topics
 
 - [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md): a no-regret algorithm with its loss bounds.

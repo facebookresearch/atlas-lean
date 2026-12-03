@@ -24,3 +24,5 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial Differential Equations*, unpublished text, 1996, available from the author's web page, Chapters 3–5. <https://people.maths.ox.ac.uk/trefethen/pdetext.html>
 - D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, version prepared for 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 5, Sections 1–2. <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>
 - B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, MIT OpenCourseWare, spring 2009, lectures 6, 14, 15 and 19. <https://ocw.mit.edu/courses/18-336-numerical-methods-for-partial-differential-equations-spring-2009/resources/mit18_336s09_lec15/>
+
+- [Pseudospectrum](pseudospectrum.md)
