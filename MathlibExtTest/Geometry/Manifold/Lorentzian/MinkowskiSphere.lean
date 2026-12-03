@@ -80,13 +80,30 @@ lemma mfderiv_ι_apply (y : S2) (w : TangentSpace (𝓡 2) y) :
   rw [(hasMFDerivAt_ι y).mfderiv]
   rfl
 
-set_option linter.deprecated false in
+/-- The round sphere in the time-zero slice is a spacelike immersion: its tangent metric is
+positive definite because `j` pulls the Minkowski form back to the Euclidean inner product. -/
+theorem isSpacelikeImmersion_sphere : minkowski.IsSpacelikeImmersion (𝓡 2) ι := by
+  have hcoe (y : S2) : Function.Injective (mfderiv (𝓡 2) 𝓘(ℝ, R3) ((↑) : S2 → R3) y) := by
+    convert! injective_mvfderiv_subtypeVal_sphere y
+  have hj : Function.Injective j := splitTimeSpace.symm.injective.comp LinearMap.inr_injective
+  refine ⟨j.contMDiff.comp contMDiff_coe_sphere, ?_, ?_⟩
+  · intro y v w hvw
+    rw [mfderiv_ι_apply, mfderiv_ι_apply] at hvw
+    exact hcoe y (hj hvw)
+  · intro y w hw
+    let z : R3 := mfderiv (𝓡 2) 𝓘(ℝ, R3) ((↑) : S2 → R3) y w
+    rw [minkowski_g, mfderiv_ι_apply]
+    change 0 < η (j z) (j z)
+    rw [η_j, real_inner_self_pos]
+    exact fun h ↦ hw (hcoe y (h.trans (map_zero _).symm))
+
 lemma inner_mfderiv_coe (y : S2) (w : TangentSpace (𝓡 2) y) :
     ⟪(y : R3), mfderiv (𝓡 2) 𝓘(ℝ, R3) ((↑) : S2 → R3) y w⟫ = 0 := by
-  have h : mfderiv (𝓡 2) 𝓘(ℝ, R3) ((↑) : S2 → R3) y w ∈ (ℝ ∙ (y : R3))ᗮ := by
-    rw [← range_mfderiv_coe_sphere (n := 2) y]
+  have hr := range_mvfderiv_subtypeVal (n := 2) y
+  have h : mvfderiv (𝓡 2) ((↑) : S2 → R3) y w ∈ (ℝ ∙ (y : R3))ᗮ := by
+    rw [← hr]
     exact LinearMap.mem_range_self _ w
-  exact (Submodule.mem_orthogonal_singleton_iff_inner_right).mp h
+  convert! (Submodule.mem_orthogonal_singleton_iff_inner_right).mp h
 
 /-- The normal vector field `K(v) = ∂₀ + P v` of the sphere. -/
 def K : Π x : F, TangentSpace 𝓘(ℝ, F) x := fun x ↦ e₀ + P x
