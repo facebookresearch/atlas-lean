@@ -166,9 +166,12 @@ section
 
 open Finset
 
-/-- **Binary encoding of signed power-of-two sums.** Each sum corresponds to a binary
-integer whose digits select the coefficient `m`. The length `t + 1 - s` also accounts
-for the empty interval. -/
+/-- **Binary encoding of signed power-of-two sums.** Let `m`, `s` and `t` be natural numbers,
+and set `L = t + 1 - s` using truncated natural subtraction. An integer `n` is a signed
+power-of-two sum on the exponents `s ≤ j ≤ t`, with coefficients in `{-1, m}`, if and only if
+there exists a natural number `k < 2 ^ L` such that
+`n = 2 ^ s * ((m + 1) * k - (2 ^ L - 1))` in the integers. The binary digits of `k` select the
+exponents with coefficient `m`; `L = 0` also covers the empty interval. -/
 public theorem isSignedPowTwoSum_iff_exists_bits {m s t : ℕ} {n : ℤ} :
     IsSignedPowTwoSum m s t n ↔ ∃ k : ℕ, k < 2 ^ (t + 1 - s) ∧
       n = 2 ^ s * (((m : ℤ) + 1) * k - (2 ^ (t + 1 - s) - 1)) := by
