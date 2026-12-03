@@ -36,12 +36,13 @@ family through its coercion `⇑κ`.
 
 * `populationAdvantage_eq_div_sqrt_integral`: for an a.e.-measurable reward, Mathlib's variance in
   `populationAdvantage` is the integral `∫ (r x y' - μ)² ∂α x`.
-* `groupAdvantage_eq_populationAdvantage_empirical`: the group estimate is the population advantage
-  of the empirical distribution `(1 / G) ∑ j, δ_{y j}` of the responses, so `r̄` and `s²` are the
-  plug-in counterparts of the population mean and variance.
+* `groupAdvantage_eq_populationAdvantage_empirical`: for a measurable reward, the group estimate is
+  the population advantage of the empirical distribution `(1 / G) ∑ j, δ_{y j}` of the responses,
+  so `r̄` and `s²` are the plug-in counterparts of the population mean and variance.
 * `sum_groupAdvantage`: the estimates of a group sum to `0`.
-* `sampleVar_eq_zero_iff`, `groupAdvantage_eq_zero_of_sampleVar_eq_zero`: a group has empirical
-  variance `0` exactly when its rewards are equal, and then every estimate is `0`.
+* `groupAdvantage_eq_zero_of_sampleVar_eq_zero`: in a group of empirical variance `0`, that is, of
+  equal rewards (`MathlibExt.Probability.FiniteProbability.sampleVar_eq_zero_iff`), every
+  estimate is `0`.
 * `groupAdvantage_zero_eq_standardize`: for `ε = 0` the estimate is the standardization
   `(r i - r̄) / s` of the rewards, with `x / 0 = 0` for a group of equal rewards.
 * `sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage`: for `s² + ε > 0`, with the divisor
@@ -145,8 +146,9 @@ J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights in
 Off-Policy Training*, ICLR 2026, Section 2, which forms the estimate from the empirical mean and
 standard deviation of the group and `ε`; Z. Shao, P. Wang, Q. Zhu, R. Xu, J. Song, X. Bi,
 H. Zhang, M. Zhang, Y. K. Li, Y. Wu and D. Guo, *DeepSeekMath: Pushing the Limits of Mathematical
-Reasoning in Open Language Models*, arXiv:2402.03300v3, Section 4.1.2, which takes `ε = 0`.
-Neither source fixes the divisor of the empirical variance. -/
+Reasoning in Open Language Models*, arXiv:2402.03300v3, Section 4.1.2, which divides by the
+group standard deviation (the case `ε = 0`). Neither source fixes the divisor of the empirical
+variance. -/
 noncomputable def groupAdvantage {ι : Type*} [Fintype ι] (r : ι → ℝ) (ε : ℝ) (i : ι) : ℝ :=
   (r i - sampleMean r) / √(sampleVar r + ε)
 
@@ -184,38 +186,14 @@ theorem sum_groupAdvantage (r : ι → ℝ) (ε : ℝ) : ∑ i, groupAdvantage r
   simp only [groupAdvantage, ← Finset.sum_div,
     MathlibExt.Probability.FiniteProbability.sum_sub_sampleMean, zero_div]
 
--- In a group of empirical variance `0` every centred reward is `0`.
-private theorem sub_sampleMean_eq_zero_of_sampleVar_eq_zero {r : ι → ℝ} (h : sampleVar r = 0)
-    (i : ι) : r i - sampleMean r = 0 := by
-  have : Nonempty ι := ⟨i⟩
-  have hG : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  rw [MathlibExt.Probability.FiniteProbability.sampleVar, div_eq_zero_iff, or_iff_left hG] at h
-  exact pow_eq_zero_iff two_ne_zero |>.mp <|
-    (Finset.sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg (r j - sampleMean r)).mp h i
-      (Finset.mem_univ i)
-
--- A group has empirical variance `0` exactly when its rewards are equal.
-theorem sampleVar_eq_zero_iff {r : ι → ℝ} : sampleVar r = 0 ↔ ∀ i j, r i = r j := by
-  constructor
-  · intro h i j
-    linarith [sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i,
-      sub_sampleMean_eq_zero_of_sampleVar_eq_zero h j]
-  · intro h
-    rcases isEmpty_or_nonempty ι with hι | hι
-    · simp [MathlibExt.Probability.FiniteProbability.sampleVar]
-    · obtain ⟨i₀⟩ := id hι
-      have hG : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-      have hmean : sampleMean r = r i₀ := by
-        rw [MathlibExt.Probability.FiniteProbability.sampleMean_eq_sum_div,
-          Finset.sum_congr rfl fun j _ => h j i₀, Finset.sum_const, Finset.card_univ,
-          nsmul_eq_mul, mul_div_cancel_left₀ _ hG]
-      simp [MathlibExt.Probability.FiniteProbability.sampleVar, hmean, h _ i₀]
-
--- In a group of empirical variance `0`, that is, of equal rewards, every estimate is `0`: for
+-- In a group of empirical variance `0`, that is, of equal rewards
+-- (`MathlibExt.Probability.FiniteProbability.sampleVar_eq_zero_iff`), every estimate is `0`: for
 -- `ε > 0` because the centred rewards vanish, and for `ε ≤ 0` also by `x / 0 = 0`.
 theorem groupAdvantage_eq_zero_of_sampleVar_eq_zero {r : ι → ℝ} (h : sampleVar r = 0) (ε : ℝ)
     (i : ι) : groupAdvantage r ε i = 0 := by
-  rw [groupAdvantage, sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i, zero_div]
+  rw [groupAdvantage,
+    MathlibExt.Probability.FiniteProbability.sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i,
+    zero_div]
 
 -- For `ε = 0` the estimate is the standardization `(r i - r̄) / s` of the rewards, `s` the
 -- standard deviation with divisor `G`, as in the original GRPO.

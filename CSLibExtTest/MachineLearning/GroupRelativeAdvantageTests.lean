@@ -17,8 +17,7 @@ public import CSLibExt.MachineLearning.GroupRelativeAdvantage
   With `ε = 3/4` the normalizer is `√(1/4 + 3/4) = 1` and the estimates are `1/2` and `-1/2`; with
   `ε = 0` they are `1` and `-1`. With the divisor `G - 1 = 1` the variance is `1/2` and the
   estimate of the first response for `ε = 0` is `√(1/2)`, the factor `√((G - 1) / G)`.
-* A group of equal rewards has empirical variance `0`, and its estimates are `0` for every `ε`,
-  `ε = 0` included.
+* A group of equal rewards has estimates `0` for every `ε`, `ε = 0` included.
 * Under a Dirac measure at `y₀` the population advantage is `(r x y - r x y₀) / √ε`.
 * Under the fair coin on `Bool`, the empirical distribution of the group `true, false`, the reward
   `1` on `true` and `0` on `false` has population advantage `1/2` at `true` for `ε = 3/4`.
@@ -30,7 +29,8 @@ namespace Cslib.MachineLearning.GroupRelativeAdvantageTests
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
-open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleVarUnbiased)
+open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleVarUnbiased
+  sampleVar_eq_zero_iff)
 open Cslib.MachineLearning.GroupRelativeAdvantage
 
 /-- The rewards `1, 0` of a group of two responses. -/
@@ -78,16 +78,8 @@ example : (r₂ 0 - sampleMean r₂) / √(sampleVarUnbiased r₂) = √(1 / 2) 
   norm_num
 
 -- A group of equal rewards has empirical variance `0` and estimates `0`, also for `ε = 0`.
-example (c : ℝ) : sampleVar (fun _ : Fin 3 => c) = 0 :=
-  sampleVar_eq_zero_iff.mpr fun _ _ => rfl
-
 example (c ε : ℝ) (i : Fin 3) : groupAdvantage (fun _ : Fin 3 => c) ε i = 0 :=
   groupAdvantage_eq_zero_of_sampleVar_eq_zero (sampleVar_eq_zero_iff.mpr fun _ _ => rfl) ε i
-
--- A group with two different rewards has positive empirical variance.
-example : sampleVar r₂ ≠ 0 := fun h => by
-  have := sampleVar_eq_zero_iff.mp h 0 1
-  norm_num [r₂] at this
 
 -- Under a Dirac measure the mean is the reward of its atom and the variance is `0`.
 example {X Y : Type*} [MeasurableSpace Y] [MeasurableSingletonClass Y] (r : X → Y → ℝ) (ε : ℝ)
