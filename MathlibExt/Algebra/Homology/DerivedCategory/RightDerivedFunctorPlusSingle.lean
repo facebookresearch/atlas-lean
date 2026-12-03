@@ -53,8 +53,8 @@ injective resolutions. -/
 private noncomputable def descHom {X Y : C} (f : X ⟶ Y) :
     InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f where
   hom := InjectiveResolution.desc f _ _
-  ι_f_zero_comp_hom_f_zero := by
-    simp
+  ι_f_zero_comp_hom_f_zero :=
+    InjectiveResolution.desc_commutes_zero f (injectiveResolution Y) (injectiveResolution X)
 
 /-- The chosen injective resolution, extended by zero to a complex indexed by `ℤ` and read in
 the homotopy category. -/
@@ -255,7 +255,8 @@ private noncomputable def rightDerivedIsoRes (n : ℕ) :
   nStep₁ F n ≪≫ nStep₂ F n
 
 /-- **The comparison of the two indexings of the right derived functors.** -/
-private noncomputable def rightDerivedIso (n : ℕ) : F.rightDerived n ≅ (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
+private noncomputable def rightDerivedIso (n : ℕ) :
+    F.rightDerived n ≅ (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D (n : ℤ)) :=
   rightDerivedIsoRes F n ≪≫ (rightDerivedPlusIsoRes F (n : ℤ)).symm
 
@@ -274,8 +275,128 @@ is the ordinary `n`th right-derived functor, naturally in the object. -/
 def rightDerivedFunctorPlusSingleIso (n : ℕ) :
     DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D (n : ℤ) ≅
-      F.rightDerived n :=
-  (RightDerivedFunctorPlusSingle.rightDerivedIso F n).symm
+      F.rightDerived n := by
+  let k : ℤ := (n : ℤ)
+  let descHom {X Y : C} (f : X ⟶ Y) :
+      InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f :=
+    { hom := InjectiveResolution.desc f (injectiveResolution Y) (injectiveResolution X)
+      ι_f_zero_comp_hom_f_zero :=
+        InjectiveResolution.desc_commutes_zero f (injectiveResolution Y) (injectiveResolution X) }
+  let resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
+    injectiveResolutions C ⋙ embeddingUpNat.extendHomotopyFunctor C
+  let resH_obj (X : C) : resH.obj X =
+      (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+        (injectiveResolution X).cochainComplex := rfl
+  let resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH :=
+    { app X := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (injectiveResolution X).ι'
+      naturality {X Y} f :=
+        have h : (injectiveResolution X).ι' ≫ (descHom f).hom' =
+            (CochainComplex.singleFunctor C 0).map f ≫ (injectiveResolution Y).ι' :=
+          InjectiveResolution.Hom.ι'_comp_hom' (descHom f)
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _).symm.trans
+          ((congrArg (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map h.symm).trans
+            ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _)) }
+  let resH_obj_mem (X : C) : HomotopyCategory.plus C (resH.obj X) := by
+    rw [resH_obj, HomotopyCategory.plus_quotient_obj_iff]
+    exact ⟨0, inferInstance⟩
+  let resPlus : C ⥤ HomotopyCategory.Plus C :=
+    (HomotopyCategory.plus C).lift resH resH_obj_mem
+  let resPlusCompιIso :
+      resPlus ⋙ HomotopyCategory.Plus.ι C ≅ (resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ)) :=
+    Iso.refl _
+  letI (X : C) (j : ℤ) : Injective ((resPlus.obj X).obj.as.X j) :=
+    inferInstanceAs (Injective ((injectiveResolution X).cochainComplex.X j))
+  letI (X : C) : IsIso (DerivedCategory.Qh.map (resUnit.app X)) := by
+    change IsIso (DerivedCategory.Qh.map
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (injectiveResolution X).ι'))
+    rw [DerivedCategory.isIso_Qh_map_iff, HomotopyCategory.quotient_map_mem_quasiIso_iff,
+      HomologicalComplex.mem_quasiIso_iff]
+    infer_instance
+  letI : ∀ X : C,
+      IsIso ((Functor.whiskerRight resUnit DerivedCategory.Qh).app X) :=
+    fun X => inferInstanceAs (IsIso (DerivedCategory.Qh.map (resUnit.app X)))
+  letI : IsIso (Functor.whiskerRight resUnit DerivedCategory.Qh) :=
+    NatIso.isIso_of_isIso_app _
+  let singleIsoResPlusQh :
+      DerivedCategory.Plus.singleFunctor C 0 ≅ resPlus ⋙ DerivedCategory.Plus.Qh :=
+    Functor.fullyFaithfulCancelRight DerivedCategory.Plus.ι
+      (DerivedCategory.Plus.singleFunctorιIso C 0 ≪≫
+        DerivedCategory.singleFunctorIsoCompQh C 0 ≪≫
+        asIso (Functor.whiskerRight resUnit DerivedCategory.Qh) ≪≫
+        (Functor.isoWhiskerRight resPlusCompιIso DerivedCategory.Qh).symm ≪≫
+        (Functor.isoWhiskerLeft resPlus (DerivedCategory.Plus.QhCompιIsoιCompQh C)).symm)
+  let plusHomologyIso :
+      DerivedCategory.Plus.Qh ⋙ DerivedCategory.Plus.homologyFunctor D k ≅
+        HomotopyCategory.Plus.ι D ⋙ HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k :=
+    Functor.isoWhiskerRight (DerivedCategory.Plus.QhCompιIsoιCompQh D)
+        (DerivedCategory.homologyFunctor D k) ≪≫
+      Functor.isoWhiskerLeft (HomotopyCategory.Plus.ι D)
+        (DerivedCategory.homologyFunctorFactorsh D k)
+  letI : ∀ X : C,
+      IsIso ((Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith).app X) :=
+    fun X => inferInstanceAs (IsIso (F.rightDerivedFunctorPlusUnith.app (resPlus.obj X)))
+  letI : IsIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith) :=
+    NatIso.isIso_of_isIso_app _
+  let resDerivedIso :
+      resPlus ⋙ F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
+        resPlus ⋙ DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus :=
+    asIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith)
+  let mapPlusCompιIso :
+      F.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι D ≅
+        HomotopyCategory.Plus.ι C ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) :=
+    Iso.refl _
+  let zStep₁ :
+      (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
+        DerivedCategory.Plus.homologyFunctor D k) ≅ resPlus ⋙ (DerivedCategory.Plus.Qh ⋙
+        F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D k) :=
+    Functor.isoWhiskerRight singleIsoResPlusQh
+      (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D k)
+  let zStep₂ :
+      resPlus ⋙ (DerivedCategory.Plus.Qh ⋙
+          F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D k) ≅
+        resPlus ⋙ (F.mapHomotopyCategoryPlus ⋙
+          DerivedCategory.Plus.Qh ⋙ DerivedCategory.Plus.homologyFunctor D k) :=
+    Functor.isoWhiskerRight (resDerivedIso).symm (DerivedCategory.Plus.homologyFunctor D k)
+  let zStep₃ :
+      resPlus ⋙ (F.mapHomotopyCategoryPlus ⋙
+          DerivedCategory.Plus.Qh ⋙ DerivedCategory.Plus.homologyFunctor D k) ≅
+        resPlus ⋙ (F.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι D ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k) :=
+    Functor.isoWhiskerLeft (resPlus ⋙ F.mapHomotopyCategoryPlus) plusHomologyIso
+  let zStep₄ :
+      resPlus ⋙ (F.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι D ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k) ≅
+        resPlus ⋙ (HomotopyCategory.Plus.ι C ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k) :=
+    Functor.isoWhiskerLeft resPlus (Functor.isoWhiskerRight (mapPlusCompιIso)
+      (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k))
+  let zStep₅ :
+      resPlus ⋙ (HomotopyCategory.Plus.ι C ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k) ≅
+        resH ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k :=
+    Functor.isoWhiskerRight resPlusCompιIso
+      (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) k)
+  let nStep₁ :
+      F.rightDerived n ≅ injectiveResolutions C ⋙ (F.mapHomotopyCategory (ComplexShape.up ℕ) ⋙
+        embeddingUpNat.extendHomotopyFunctor D ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)) :=
+    Functor.isoWhiskerLeft (injectiveResolutions C)
+      (Functor.isoWhiskerLeft (F.mapHomotopyCategory (ComplexShape.up ℕ))
+        (HomotopyCategory.extendHomologyFunctorIso embeddingUpNat n (n : ℤ)
+          (rfl : embeddingUpNat.f n = (n : ℤ))).symm)
+  let nStep₂ :
+      injectiveResolutions C ⋙ (F.mapHomotopyCategory (ComplexShape.up ℕ) ⋙
+          embeddingUpNat.extendHomotopyFunctor D ⋙
+            HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)) ≅
+        resH ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ) :=
+    Functor.isoWhiskerLeft (injectiveResolutions C)
+      (Functor.isoWhiskerRight (F.mapHomotopyCategoryExtendIso embeddingUpNat)
+        (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)))
+  exact (nStep₁ ≪≫ nStep₂ ≪≫
+    (zStep₁ ≪≫ zStep₂ ≪≫ zStep₃ ≪≫ zStep₄ ≪≫ zStep₅).symm).symm
 
 namespace RightDerivedFunctorPlusSingle
 
@@ -354,12 +475,12 @@ private theorem isIso_app_of_kernelFork {G₁ G₂ : C ⥤ D}
     [IsIso (η.app Y₀)] [IsIso (η.app Y₁)] : IsIso (η.app X) := by
   have k₁ := Limits.KernelFork.mapIsLimit _ hf G₁
   have k₂ := Limits.KernelFork.mapIsLimit _ hf G₂
-  have hnat : inv (η.app Y₀) ≫ G₁.map g = G₂.map g ≫ inv (η.app Y₁) := by
+  have hnat : CategoryTheory.inv (η.app Y₀) ≫ G₁.map g = G₂.map g ≫ CategoryTheory.inv (η.app Y₁) := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, ← η.naturality g, Category.assoc,
       IsIso.hom_inv_id, Category.comp_id]
-  have hz : (G₂.map f ≫ inv (η.app Y₀)) ≫ G₁.map g = 0 := by
+  have hz : (G₂.map f ≫ CategoryTheory.inv (η.app Y₀)) ≫ G₁.map g = 0 := by
     rw [Category.assoc, hnat, ← Category.assoc, ← G₂.map_comp, h, G₂.map_zero, Limits.zero_comp]
-  have hl : k₁.lift (Limits.KernelFork.ofι _ hz) ≫ G₁.map f = G₂.map f ≫ inv (η.app Y₀) :=
+  have hl : k₁.lift (Limits.KernelFork.ofι _ hz) ≫ G₁.map f = G₂.map f ≫ CategoryTheory.inv (η.app Y₀) :=
     k₁.fac (Limits.KernelFork.ofι _ hz) Limits.WalkingParallelPair.zero
   refine ⟨k₁.lift (Limits.KernelFork.ofι _ hz), ?_, ?_⟩
   · refine Limits.Fork.IsLimit.hom_ext k₁ ?_
@@ -377,11 +498,73 @@ end RightDerivedFunctorPlusSingle
 the canonical single-functor and homology identifications. -/
 def rightDerivedFunctorPlusSingleUnit (n : ℤ) :
     F ⟶ DerivedCategory.Plus.singleFunctor C n ⋙ F.rightDerivedFunctorPlus ⋙
-      DerivedCategory.Plus.homologyFunctor D n :=
-  (RightDerivedFunctorPlusSingle.singleUnitSourceIso F n).inv ≫
+      DerivedCategory.Plus.homologyFunctor D n := by
+  let singleQhIsoC : DerivedCategory.Plus.singleFunctor C n ≅
+      HomotopyCategory.Plus.singleFunctor C n ⋙ DerivedCategory.Plus.Qh :=
+    Functor.fullyFaithfulCancelRight DerivedCategory.Plus.ι
+      (DerivedCategory.singleFunctorIsoCompQh C n)
+  let singleQhIsoD : DerivedCategory.Plus.singleFunctor D n ≅
+      HomotopyCategory.Plus.singleFunctor D n ⋙ DerivedCategory.Plus.Qh :=
+    Functor.fullyFaithfulCancelRight DerivedCategory.Plus.ι
+      (DerivedCategory.singleFunctorIsoCompQh D n)
+  let mapHomotopySingleIso :
+      HomotopyCategory.singleFunctor C n ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ≅
+        F ⋙ HomotopyCategory.singleFunctor D n :=
+    isoWhiskerRight (HomotopyCategory.singleFunctorPostcompQuotientIso C n) _ ≪≫
+      Functor.associator _ _ _ ≪≫
+      isoWhiskerLeft _ (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)) ≪≫
+      (Functor.associator _ _ _).symm ≪≫
+      isoWhiskerRight
+        (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) n) _ ≪≫
+      Functor.associator _ _ _ ≪≫
+      isoWhiskerLeft F (HomotopyCategory.singleFunctorPostcompQuotientIso D n).symm
+  let mapHomotopyPlusSingleIso :
+      HomotopyCategory.Plus.singleFunctor C n ⋙ F.mapHomotopyCategoryPlus ≅
+        F ⋙ HomotopyCategory.Plus.singleFunctor D n :=
+    Functor.fullyFaithfulCancelRight (HomotopyCategory.Plus.ι D)
+      (Functor.associator _ _ _ ≪≫
+        isoWhiskerLeft (HomotopyCategory.Plus.singleFunctor C n)
+          F.mapHomotopyCategoryPlusCompι ≪≫
+        (Functor.associator _ _ _).symm ≪≫
+        isoWhiskerRight (HomotopyCategory.Plus.singleFunctorCompιIso C n)
+          (F.mapHomotopyCategory (ComplexShape.up ℤ)) ≪≫
+        mapHomotopySingleIso ≪≫
+        isoWhiskerLeft F (HomotopyCategory.Plus.singleFunctorCompιIso D n).symm ≪≫
+        (Functor.associator _ _ _).symm)
+  let mapSingleQhIso :
+      HomotopyCategory.Plus.singleFunctor C n ⋙ F.mapHomotopyCategoryPlus ⋙
+          DerivedCategory.Plus.Qh ≅ F ⋙ DerivedCategory.Plus.singleFunctor D n :=
+    (Functor.associator _ _ _).symm ≪≫
+      isoWhiskerRight (mapHomotopyPlusSingleIso) DerivedCategory.Plus.Qh ≪≫
+      Functor.associator _ _ _ ≪≫
+      isoWhiskerLeft F singleQhIsoD.symm
+  let singleHomologyIso :
+      DerivedCategory.Plus.singleFunctor D n ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
+        𝟭 D :=
+    DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso (C := D) n
+  let singleUnitSourceIso :
+      HomotopyCategory.Plus.singleFunctor C n ⋙
+          (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) ⋙
+            DerivedCategory.Plus.homologyFunctor D n ≅ F :=
+    (Functor.associator _ _ _).symm ≪≫
+      isoWhiskerRight (mapSingleQhIso) (DerivedCategory.Plus.homologyFunctor D n) ≪≫
+      Functor.associator _ _ _ ≪≫
+      isoWhiskerLeft F singleHomologyIso ≪≫ F.rightUnitor
+  let singleUnitTargetIso :
+      HomotopyCategory.Plus.singleFunctor C n ⋙
+          (DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus) ⋙
+            DerivedCategory.Plus.homologyFunctor D n ≅
+        DerivedCategory.Plus.singleFunctor C n ⋙ F.rightDerivedFunctorPlus ⋙
+          DerivedCategory.Plus.homologyFunctor D n :=
+    (Functor.associator _ _ _).symm ≪≫
+      isoWhiskerRight
+        ((Functor.associator _ _ _).symm ≪≫
+          isoWhiskerRight singleQhIsoC.symm F.rightDerivedFunctorPlus)
+        (DerivedCategory.Plus.homologyFunctor D n) ≪≫ Functor.associator _ _ _
+  exact singleUnitSourceIso.inv ≫
     whiskerLeft (HomotopyCategory.Plus.singleFunctor C n)
       (whiskerRight F.rightDerivedFunctorPlusUnith (DerivedCategory.Plus.homologyFunctor D n)) ≫
-    (RightDerivedFunctorPlusSingle.singleUnitTargetIso F n).hom
+    singleUnitTargetIso.hom
 
 /-- Left exactness makes the actual degree-zero derived-unit map invertible on single objects. -/
 theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteLimits F]
@@ -415,7 +598,11 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
     (F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor C 0).obj A))
   let a := (RightDerivedFunctorPlusSingle.singleUnitSourceIso F 0).inv.app A
   let b := (RightDerivedFunctorPlusSingle.singleUnitTargetIso F 0).hom.app A
-  letI : IsIso (a ≫ m ≫ b) := hη
+  have hfac : η.app A = a ≫ m ≫ b := by
+    dsimp only [η, rightDerivedFunctorPlusSingleUnit, NatTrans.comp_app,
+      whiskerLeft_app, whiskerRight_app]
+    rfl
+  letI : IsIso (a ≫ m ≫ b) := hfac ▸ hη
   letI : IsIso (m ≫ b) := IsIso.of_isIso_comp_left a (m ≫ b)
   exact IsIso.of_isIso_comp_right m b
 
