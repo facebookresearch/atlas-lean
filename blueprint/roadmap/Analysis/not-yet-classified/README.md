@@ -240,7 +240,7 @@ Topics added since this subject's fields were last revised.
 - [Scalar representation on the coefficient self-module](scalar-self-hom.md)
 - [Countable generation of an internal tensor](countably-generated.md)
 - [Unitary invariance of countable generation](unitary-equiv.md)
-- [The modular involution reverses convolution](crossed-star-convolution.md)
+- [The modular involution reverses convolution](../../RepresentationTheory/lie-and-topological-representations/covariant-representations-and-haar-crossed-produ/crossed-star-convolution.md)
 - [Isometric recovery of a Hilbert operator](adjointable-operator-linear-isometry-equ.md)
 - [Diagonals on finite-support module sums](algebraic-diagonal/README.md)
 - [Algebraic compact tensors on Hilbert amplification](algebraic-tensor-hom/README.md)
