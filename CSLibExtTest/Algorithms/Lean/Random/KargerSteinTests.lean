@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Random.KargerStein
-import Mathlib.Tactic.Positivity.Finset
 
 /-! # FastCut regression fixtures -/
 
@@ -29,7 +28,7 @@ private theorem six_valid : six.Valid := by
   · simp [six, weightedEdges]
 
 -- Six vertices use the base case, with no paired draw.
-example : fastCut six six_valid (by decide) =
+example : fastCut six six_valid =
     (contractTo 2 six).map (fun (s, f) => terminalCut s ∘ f) := by
   rw [fastCut.eq_def]
   rfl
@@ -57,11 +56,12 @@ private theorem seven_valid : seven.Valid := by
 private noncomputable def sevenBranch : PMF (ℕ → Bool) :=
   (contractTo 6 seven).bindOnSupport fun o ho =>
     have h := contractTo_spec seven_valid (by decide) ho
-    (fastCut o.1 h.1 (by omega)).map fun X => X ∘ o.2
+    (fastCut o.1 h.1).map fun X => X ∘ o.2
 
 -- At seven vertices there is a pair of recursive branches, each contracting toward six.
-example : fastCut seven seven_valid (by decide) =
-    (fastCutPair sevenBranch sevenBranch).map (fun (X, Y) => lighterCut seven X Y) := by
+example : fastCut seven seven_valid =
+    (sevenBranch.bind fun X => sevenBranch.bind fun Y => PMF.pure (X, Y)).map
+      (fun (X, Y) => lighterCut seven X Y) := by
   have he : seven.edges ≠ [] := by decide
   have hn : ¬ seven.verts.length < 7 := by decide
   rw [fastCut.eq_def, dite_eq_right he, dite_eq_right hn]
@@ -70,7 +70,7 @@ example : fastCut seven seven_valid (by decide) =
   have hbranch (t : ℕ) (heq : t = 6) (h : 2 ≤ t ∧ t < seven.verts.length) :
       ((contractTo t seven).bindOnSupport fun o ho =>
         have hs := contractTo_spec seven_valid h.2.le ho
-        (fastCut o.1 hs.1 (h.1.trans hs.2.1)).map fun X => X ∘ o.2) = sevenBranch := by
+        (fastCut o.1 hs.1).map fun X => X ∘ o.2) = sevenBranch := by
     subst t
     rfl
   rw [hbranch _ ht (fastCutTarget_bounds (Nat.le_of_not_gt hn))]
@@ -87,17 +87,21 @@ private theorem drawWeighted_right : drawWeighted (1, 2) = (1 : ℝ≥0∞) / 3 
   rw [Nat.cast_one]
 
 -- Both unlike ordered outcomes have the product mass, not zero as with a shared draw.
-example : fastCutPair drawWeighted drawWeighted ((0, 1), (1, 2)) =
-    ((2 : ℝ≥0∞) / 3) * (1 / 3) := by
-  rw [fastCutPair_apply, drawWeighted_left, drawWeighted_right]
+example : (drawWeighted.bind fun a => drawWeighted.bind fun b => PMF.pure (a, b))
+    ((0, 1), (1, 2)) = ((2 : ℝ≥0∞) / 3) * (1 / 3) := by
+  rw [Cslib.Probability.PMF.bind_pair_apply drawWeighted (fun _ => drawWeighted),
+    drawWeighted_left, drawWeighted_right]
 
-example : fastCutPair drawWeighted drawWeighted ((1, 2), (0, 1)) =
-    ((1 : ℝ≥0∞) / 3) * (2 / 3) := by
-  rw [fastCutPair_apply, drawWeighted_left, drawWeighted_right]
+example : (drawWeighted.bind fun a => drawWeighted.bind fun b => PMF.pure (a, b))
+    ((1, 2), (0, 1)) = ((1 : ℝ≥0∞) / 3) * (2 / 3) := by
+  rw [Cslib.Probability.PMF.bind_pair_apply drawWeighted (fun _ => drawWeighted),
+    drawWeighted_left, drawWeighted_right]
 
 -- The unlike outcomes really can occur together.
-example : 0 < fastCutPair drawWeighted drawWeighted ((0, 1), (1, 2)) := by
-  rw [fastCutPair_apply, drawWeighted_left, drawWeighted_right]
+example : 0 < (drawWeighted.bind fun a => drawWeighted.bind fun b => PMF.pure (a, b))
+    ((0, 1), (1, 2)) := by
+  rw [Cslib.Probability.PMF.bind_pair_apply drawWeighted (fun _ => drawWeighted),
+    drawWeighted_left, drawWeighted_right]
   exact ENNReal.mul_pos (ENNReal.div_pos (by norm_num) (by norm_num)).ne'
     (ENNReal.div_pos (by norm_num) (by norm_num)).ne'
 
@@ -110,14 +114,14 @@ private theorem weightedPath_valid : weightedPath.Valid := by
 
 -- A positive-probability contraction of the light edge leaves both parallel edges and lifts
 -- a weight-two cut of the original path.
-example : ∃ X ∈ (fastCut weightedPath weightedPath_valid (by decide)).support,
+example : ∃ X ∈ (fastCut weightedPath weightedPath_valid).support,
     IsCut weightedPath X ∧ cutSize weightedPath.edges X = 2 := by
   let e := (1, 2)
   let s := contract weightedPath e
   let X := terminalCut s ∘ rename e.2 e.1
   have he : weightedPath.edges ≠ [] := by decide
   have hsmall : weightedPath.verts.length < 7 := by decide
-  have hmem : X ∈ (fastCut weightedPath weightedPath_valid (by decide)).support := by
+  have hmem : X ∈ (fastCut weightedPath weightedPath_valid).support := by
     rw [fastCut.eq_def, dite_eq_right he, dite_eq_left hsmall]
     apply (PMF.mem_support_map_iff _ _ _).2
     refine ⟨(s, rename e.2 e.1), ?_, rfl⟩
@@ -161,7 +165,7 @@ private theorem isolated_valid : isolated.Valid := by
   · simp [isolated]
 
 -- Runs with no edges return an actual zero cut, not merely the number zero.
-example : fastCut isolated isolated_valid (by decide) = PMF.pure (terminalCut isolated) := by
+example : fastCut isolated isolated_valid = PMF.pure (terminalCut isolated) := by
   rw [fastCut.eq_def]
   rfl
 
@@ -169,9 +173,19 @@ example : IsCut isolated (terminalCut isolated) ∧
     cutSize isolated.edges (terminalCut isolated) = 0 :=
   ⟨isCut_terminalCut isolated_valid (by decide), rfl⟩
 
+private def singleton : State ℕ := ⟨[0], []⟩
+
+private theorem singleton_valid : singleton.Valid := by simp [State.Valid, singleton]
+
+-- The law is defined without a two-vertex hypothesis, but this coloring is not a cut.
+example : ∃ X ∈ (fastCut singleton singleton_valid).support, ¬ IsCut singleton X := by
+  refine ⟨terminalCut singleton, ?_, by simp [IsCut, terminalCut, singleton]⟩
+  rw [fastCut.eq_def]
+  exact (PMF.mem_support_pure_iff _ _).2 rfl
+
 #print axioms fastCutTarget_bounds
 #print axioms drawEdge_apply
-#print axioms fastCutPair_apply
+#print axioms Cslib.Probability.PMF.bind_pair_apply
 #print axioms contractTo_spec
 #print axioms contractTo_reaches_target
 #print axioms fastCut

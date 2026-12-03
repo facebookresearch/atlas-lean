@@ -10,17 +10,17 @@ module
 
 public import CSLibExt.Algorithms.Lean.Random.KargerMinCut
 public import Cslib.Probability.PMF
-import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The Karger–Stein FastCut recursion
 
 D. R. Karger and C. Stein, *A New Approach to the Minimum Cut Problem*, JACM 43(4), 1996,
 [Section 4, Figure 6 and Lemma 4.1](https://people.csail.mit.edu/karger/Papers/contract.pdf).
-We use the planned terminating base case `n < 7`, not Figure 6's printed threshold; the
-analysis of Lemma 4.3 splits at seven. At `n ≥ 7`, two independent branches each contract to
-`⌈1 + n / √2⌉` vertices and recurse. We retain a cut of the original graph, rather than just its
-value, and choose the first cut in case of a tie.
+The base case is `n < 7`, as in recurrence (2) in the proof of Lemma 4.3. Figure 6 prints a
+cutoff of fewer than six vertices, but at `n = 6` the target `⌈1 + 6 / √2⌉` is six, so that
+recursive call would not shrink the graph. At `n ≥ 7`, two independent branches each contract
+to `⌈1 + n / √2⌉` vertices and recurse. We retain a cut of the original graph, rather than just
+its value, and choose the first cut in case of a tie.
 
 An edge of positive integer weight `w` is represented by `w` occurrences in the edge list
 (zero weight means no occurrences). Uniformity over occurrences gives selection probability
@@ -29,11 +29,12 @@ an undirected pair, add the masses of its two orientations. Contraction retains 
 and removes loops. No arbitrary real weights, efficient sampler, success-rate bound or
 running-time analysis are modeled here.
 
-The input must be valid and have at least two vertices. An edge-empty state has a zero cut:
-we separate its first vertex from the others, even if more than the requested number of vertices
-remain. Thus disconnected inputs need not reach a requested target. When every cut has positive
-weight, in particular for connected positive-weight inputs, the contraction phase reaches its
-exact target. Every supported result is a cut of the input graph, whether or not it is minimum.
+The probability law is defined for any valid input state. On an edge-empty state it separates
+the first vertex from the rest, or returns the all-false coloring if there are no vertices.
+With at least two input vertices, every supported coloring is a cut, and an edge-empty input
+returns a zero-weight cut. A disconnected input can run out of edges before reaching a target.
+If every input cut has positive weight, in particular for connected positive-weight inputs,
+the contraction phase reaches its exact target.
 -/
 
 @[expose] public section
@@ -44,7 +45,7 @@ namespace Cslib.Algorithms.Lean.Karger
 
 open scoped BigOperators ENNReal
 
-universe u v
+universe u
 
 variable {V : Type u} [DecidableEq V]
 
@@ -109,17 +110,9 @@ private theorem drawEdge_mem {edges : List (V × V)} {h : 0 < edges.length} {e :
   obtain ⟨i, -, rfl⟩ := (PMF.mem_support_map_iff _ _ _).mp he
   exact List.get_mem _ _
 
-/-- The joint law of two draws made independently from `p` and `q`. -/
-noncomputable def fastCutPair {α : Type u} {β : Type v} (p : PMF α) (q : PMF β) : PMF (α × β) :=
-  p.bind fun a => q.bind fun b => PMF.pure (a, b)
-
-/-- Joint point masses factor, so a paired branch law does not reuse the same random outcome. -/
-theorem fastCutPair_apply {α : Type u} {β : Type v} (p : PMF α) (q : PMF β) (a : α) (b : β) :
-    fastCutPair p q (a, b) = p a * q b :=
-  Cslib.Probability.PMF.bind_pair_apply p (fun _ => q) a b
-
-/-- Contract one uniform edge occurrence per step, stopping early only if no edges remain.
-The second output maps each original vertex to its final super-vertex. -/
+/-- Given a maximum number of steps `fuel` and a state, contract one uniformly chosen edge
+occurrence per step, stopping early if no edges remain. The second component of each outcome
+maps the input vertices to their final super-vertices. -/
 noncomputable def contractSteps : ℕ → State V → PMF (State V × (V → V))
   | 0, st => PMF.pure (st, id)
   | fuel + 1, st =>
@@ -195,8 +188,10 @@ theorem contractTo_spec {target : ℕ} {st : State V} (hv : st.Valid)
   rw [Nat.sub_sub_self ht] at h
   exact ⟨h.1, h.2.1, h.2.2.2.1, fun hlt => h.2.2.2.2.1 (Nat.sub_pos_of_lt hlt), h.2.2.2.2.2⟩
 
-/-- Separate the first vertex from the rest. This is used only at two vertices or at an
-edge-empty state with at least two vertices. -/
+/-- The terminal coloring is all false when the vertex list is empty. For a singleton list it
+selects only the sole vertex; with at least two vertices it separates the first vertex from the
+rest in a valid state. FastCut uses this coloring at two vertices or when no edges remain,
+including on empty and singleton states, where it is not a cut. -/
 def terminalCut (st : State V) (v : V) : Bool := decide (some v = st.verts.head?)
 
 /-- The terminal singleton is a cut whenever the valid state has at least two vertices. -/
@@ -267,14 +262,14 @@ private theorem lighterCut_mem (st : State V) {S : Set (V → Bool)} {X Y : V �
   unfold lighterCut
   split <;> assumption
 
-/-- **Karger–Stein FastCut.** On a valid multigraph with at least two vertices, a draw from
-this law is a Boolean cut of the input. Edge-empty states return a zero cut immediately; below
-seven vertices, contract to two (or until edges run out) and lift the terminal cut. Otherwise,
-independently draw two branches: each contracts to `fastCutTarget` (or until edges run out),
-recurses, and lifts its cut. Return the lighter cut of the original graph, or the left branch's
-cut if the weights are equal. -/
-noncomputable def fastCut (st : State V) (hv : st.Valid) (_hn : 2 ≤ st.verts.length) :
-    PMF (V → Bool) :=
+/-- **Karger–Stein FastCut.** This law is defined on valid multigraphs. If the input has at
+least two vertices, every supported coloring is a cut of the input. If no edges remain, return
+the terminal coloring immediately; otherwise, below seven vertices, contract to two (or until
+edges run out) and lift the terminal cut. For seven or more vertices with edges, draw two
+independent branches: each contracts to `fastCutTarget` (or until edges run out), recurses, and
+lifts its cut. Return the lighter cut of the original graph, or the left branch's cut if the
+weights are equal. -/
+noncomputable def fastCut (st : State V) (hv : st.Valid) : PMF (V → Bool) :=
   if _he : st.edges = [] then PMF.pure (terminalCut st)
   else if hsmall : st.verts.length < 7 then
     (contractTo 2 st).map fun (s, f) => terminalCut s ∘ f
@@ -282,14 +277,16 @@ noncomputable def fastCut (st : State V) (hv : st.Valid) (_hn : 2 ≤ st.verts.l
     have ht := fastCutTarget_bounds (Nat.le_of_not_gt hsmall)
     let branch := (contractTo (fastCutTarget st.verts.length) st).bindOnSupport fun o ho =>
       have hs := contractTo_spec hv ht.2.le ho
-      (fastCut o.1 hs.1 (ht.1.trans hs.2.1)).map fun X => X ∘ o.2
-    (fastCutPair branch branch).map fun (X, Y) => lighterCut st X Y
+      (fastCut o.1 hs.1).map fun X => X ∘ o.2
+    let paired := branch.bind fun X => branch.bind fun Y => PMF.pure (X, Y)
+    paired.map fun (X, Y) => lighterCut st X Y
 termination_by st.verts.length
 decreasing_by exact hs.2.2.2.1 ht.2 _he
 
-/-- Every cut returned with nonzero probability is a genuine cut of the original graph. -/
+/-- If a valid input has at least two vertices, every coloring in the support of FastCut is
+a genuine cut of the original graph. -/
 theorem isCut_of_mem_fastCut {st : State V} (hv : st.Valid) (hn : 2 ≤ st.verts.length)
-    {X : V → Bool} (hx : X ∈ (fastCut st hv hn).support) : IsCut st X := by
+    {X : V → Bool} (hx : X ∈ (fastCut st hv).support) : IsCut st X := by
   rw [fastCut.eq_def] at hx
   split at hx
   · rw [PMF.mem_support_pure_iff] at hx
@@ -302,12 +299,11 @@ theorem isCut_of_mem_fastCut {st : State V} (hv : st.Valid) (hn : 2 ≤ st.verts
     next hsmall =>
       have ht := fastCutTarget_bounds (Nat.le_of_not_gt hsmall)
       obtain ⟨⟨Y, Z⟩, hyz, rfl⟩ := (PMF.mem_support_map_iff _ _ _).mp hx
-      simp only [fastCutPair, PMF.mem_support_bind_iff, PMF.mem_support_pure_iff,
-        Prod.mk.injEq] at hyz
+      simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff, Prod.mk.injEq] at hyz
       obtain ⟨Y', hy, Z', hz, rfl, rfl⟩ := hyz
       let branch := (contractTo (fastCutTarget st.verts.length) st).bindOnSupport fun o ho =>
         have hs := contractTo_spec hv ht.2.le ho
-        (fastCut o.1 hs.1 (ht.1.trans hs.2.1)).map fun X => X ∘ o.2
+        (fastCut o.1 hs.1).map fun X => X ∘ o.2
       have hcut (W : V → Bool) (hw : W ∈ branch.support) : IsCut st W := by
         obtain ⟨o, ho, hw⟩ := (PMF.mem_support_bindOnSupport_iff _ _).mp hw
         have hs := contractTo_spec hv ht.2.le ho
@@ -318,9 +314,10 @@ theorem isCut_of_mem_fastCut {st : State V} (hv : st.Valid) (hn : 2 ≤ st.verts
 termination_by st.verts.length
 decreasing_by assumption
 
-/-- FastCut never returns a cut lighter than a minimum cut of the input. -/
+/-- For a valid input with at least two vertices and minimum cut weight `k`, every coloring
+in the support of FastCut has weight at least `k`. -/
 theorem minCut_le_of_mem_fastCut {st : State V} (hv : st.Valid) (hn : 2 ≤ st.verts.length)
-    {k : ℕ} (hk : IsMinCut st k) {X : V → Bool} (hx : X ∈ (fastCut st hv hn).support) :
+    {k : ℕ} (hk : IsMinCut st k) {X : V → Bool} (hx : X ∈ (fastCut st hv).support) :
     k ≤ cutSize st.edges X := hk.2 X (isCut_of_mem_fastCut hv hn hx)
 
 end Cslib.Algorithms.Lean.Karger
