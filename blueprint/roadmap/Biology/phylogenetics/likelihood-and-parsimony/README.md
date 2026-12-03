@@ -25,3 +25,5 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Consistency of maximum-likelihood tree inference on gapped alignments](consistency-of-maximum-likelihood-tree-inference-on-gapped-alignments/README.md)
 - [Simulation-based validation of Bayesian models](simulation-based-validation-of-bayesian-models/README.md)
 - [Phylogeny reconstruction from Cas9 lineage tracing](cas9-lineage-tracing-phylogeny-reconstruction/README.md)
+- [Maximum likelihood supertrees](maximum-likelihood-supertrees/README.md)
+- [Phylogenetic multivariate probit model](phylogenetic-multivariate-probit-model/README.md)
