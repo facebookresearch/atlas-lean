@@ -102,11 +102,11 @@ private lemma sum_fin_four_ite (t : Fin 4) (a c : ℝ) :
 
 /-- **Observed agreement probability of two independent base calls.** Two reads cover one
 position whose true base is `t`, one of the four bases `Fin 4` (in the order `A, C, G, T`). Their
-calls are random variables `X, Y : Ω → Fin 4` on a probability space `(Ω, μ)`, where `μ` is the
-law of the calls given the true base `t`, and they are independent under `μ`. The call `X` is
-wrong with probability `e_x = P(X ≠ t)` and `Y` with probability `e_y = P(Y ≠ t)`, so
-`e_x, e_y ∈ [0, 1]`, and a wrong call is uniformly distributed over the three bases other than `t`:
-these three bases are equally likely values of `X`, and of `Y`. Then
+calls are random variables `X, Y : Ω → Fin 4` on a probability space `(Ω, μ)` that models the
+calls given the true base `t`, and they are independent under `μ`. The call `X` is wrong with
+probability `e_x = P(X ≠ t)` and `Y` with probability `e_y = P(Y ≠ t)`, so `e_x, e_y ∈ [0, 1]`, and
+a wrong call is uniformly distributed over the three bases other than `t`: these three bases are
+equally likely values of `X`, and of `Y`. Then
 
 1. `P(X = Y) = (1 - e_x)(1 - e_y) + e_x e_y / 3`;
 2. `P(X ≠ Y) = e_x + e_y - (4/3) e_x e_y`;
@@ -118,12 +118,16 @@ both sides of 3 are `0`. If the true base is itself random, a random variable `T
 probability measure `ν` with `ν(T = t) > 0`, the theorem applies to `μ = ν[|T = t]`, under which
 independence and probabilities are those given `T = t`.
 
-Source: Zhang et al. (2014), Section 2.1, which obtains the error probability of each call from
-its quality score and takes the errors of the two calls to be independent events; Masella et al.
-(2012), section "Implementation", which takes sequencing errors to be independent and to give each
-of the three other bases with equal probability, and computes the probability that the true bases
-behind two matching calls match as `(1 - ε_X)(1 - ε_Y) + ε_X ε_Y / 3`, the formula of 1 with the
-roles of the true and the called bases exchanged. -/
+Sources: J. Zhang, K. Kobert, T. Flouri and A. Stamatakis, "PEAR: a fast and accurate Illumina
+Paired-End reAd mergeR", *Bioinformatics* 30(5) (2014), 614–620, Section 2.1
+(<https://doi.org/10.1093/bioinformatics/btt593>), which obtains the error probability of each call
+from its quality score and takes the errors of the two calls to be independent events; A. P.
+Masella, A. K. Bartram, J. M. Truszkowski, D. G. Brown and J. D. Neufeld, "PANDAseq: paired-end
+assembler for illumina sequences", *BMC Bioinformatics* 13 (2012), 31, section "Implementation"
+(<https://doi.org/10.1186/1471-2105-13-31>), which takes sequencing errors to be independent and to
+give each of the three other bases with equal probability, and computes the probability that the
+true bases behind two matching calls match as `(1 - ε_X)(1 - ε_Y) + ε_X ε_Y / 3`, the formula of 1
+with the roles of the true and the called bases exchanged. -/
 public theorem measureReal_eq_and_ne_and_cond_eq [IsProbabilityMeasure μ] {X Y : Ω → Fin 4}
     {t : Fin 4} {ex ey : ℝ} (hX : Measurable X) (hY : Measurable Y) (hXY : IndepFun X Y μ)
     (hex : μ.real {ω | X ω ≠ t} = ex) (hey : μ.real {ω | Y ω ≠ t} = ey)
