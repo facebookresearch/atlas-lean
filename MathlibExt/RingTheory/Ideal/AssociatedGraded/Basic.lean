@@ -71,7 +71,9 @@ noncomputable abbrev AssociatedGraded (I : Ideal R) : Type u :=
 /-- The class of an element of `I ^ n` in the degree-`n` associated-graded
 piece. -/
 @[deprecated adicSymbol (since := "2026-12-03")]
-alias initialForm := adicSymbol
+abbrev initialForm (I : Ideal R) (n : ℕ) :
+    (I ^ n : Ideal R) →ₗ[R] I.adicGradedPiece n :=
+  I.adicSymbol n
 
 attribute [simp] adicSymbol_apply
 
