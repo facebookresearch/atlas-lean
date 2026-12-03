@@ -4,6 +4,7 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 
 - [Epistemic logic](epistemic-logic/README.md)
 - [Kripke semantics](kripke-semantics/README.md)
+- [ALC description logic](alc-description-logic/README.md)
 - [Bisimulation](bisimulation/README.md)
 - [Modal μ-calculus](modal-calculus/README.md)
 - [Model-checking game for the modal μ-calculus](model-checking-game-for-the-modal-calculus/README.md)

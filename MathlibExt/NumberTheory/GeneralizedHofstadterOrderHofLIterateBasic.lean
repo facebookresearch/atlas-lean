@@ -10,16 +10,21 @@ module
 
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrder
 import Mathlib.Order.Iterate
+import Mathlib.Tactic.Ring
 
 /-!
 # Basic properties of the iterates of the Hofstadter image length
 
 This module proves the substitution-length identity, successor formula, initial values,
-recurrence, and strict growth properties of the iterates of `hofL`.
+recurrence, and strict growth properties of the iterates of `hofL`. For $k ≥ 1$ it also
+compares $L_{k+1}^{j+1}(1)$ with $L_k^j(1)$ for every $j ≥ 0$.
 
-Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3
-(arXiv:2410.00529; TeX source read for the definitions), Proposition 2.3.
+## References
+
+* Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+  Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+  pp. 1–26, Proposition 2.3 (p. 8) and Lemma 7.6 (pp. 21–22).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 -/
 
 namespace MetaMathlibExt
@@ -111,6 +116,121 @@ public theorem hofL_iterate_basic {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
     · rintro (rfl | rfl)
       · rfl
       · exact iterate_zero k j
+
+/-- **Comparing $L_{k+1}^{j+1}(1)$ with $L_k^j(1)$.** Let $x_k[0]\,x_k[1] \cdots$ be the fixed
+point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
+other letter $i$ to $i + 1$, let $L_k(n)$ be the length of the word
+$\tau_k(x_k[0] \cdots x_k[n-1])$, and write $L_k^j$ for the $j$-fold iterate of $L_k$. Let
+$k \ge 1$, and take differences in $\mathbb{Z}$. Then $L_{k+1}^{j+1}(1) - L_k^j(1) = 1$ for
+every $j \le 2k$; $2\bigl(L_{k+1}^{j+1}(1) - L_k^j(1)\bigr) = -(j - 2k - 1)(j - 2k + 2)$ for
+every $j$ with $2k \le j \le 3k$; $L_{k+1}^{2k+2}(1) = L_k^{2k+1}(1)$; and
+$L_{k+1}^{j+1}(1) < L_k^j(1)$ for every $j \ge 2k + 2$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Lemma 7.6 (p. 21) (`jis-2026-26.3.3-lem-24`). -/
+public theorem hofL_iterate_one_succ_sub {k : ℕ} (hk : 1 ≤ k) :
+    (∀ j, j ≤ 2 * k → ((hofL (k + 1))^[j + 1] 1 : ℤ) - (hofL k)^[j] 1 = 1) ∧
+      (∀ j, 2 * k ≤ j → j ≤ 3 * k →
+        2 * (((hofL (k + 1))^[j + 1] 1 : ℤ) - (hofL k)^[j] 1) =
+          -(((j : ℤ) - 2 * k - 1) * ((j : ℤ) - 2 * k + 2))) ∧
+      (hofL (k + 1))^[2 * k + 2] 1 = (hofL k)^[2 * k + 1] 1 ∧
+      (∀ j, 2 * k + 2 ≤ j → (hofL (k + 1))^[j + 1] 1 < (hofL k)^[j] 1)
+    := by
+  let L (m j : ℕ) : ℤ := (hofL m)^[j] 1
+  let D (j : ℕ) : ℤ := L (k + 1) (j + 1) - L k j
+  have initial (m j : ℕ) (hm : 1 ≤ m) (hj : j ≤ m) : L m j = (j : ℤ) + 1 := by
+    dsimp [L]
+    exact_mod_cast (hofL_iterate_basic hm j).2.2.2.1 hj
+  have recurrence (m j : ℕ) (hm : 1 ≤ m) (hj : m ≤ j) :
+      L m j = L m (j - 1) + L m (j - m) := by
+    dsimp [L]
+    exact_mod_cast (hofL_iterate_basic hm j).2.2.2.2.1 hj
+  have step (j : ℕ) (hj : k ≤ j) :
+      D (j + 1) = D j + (L (k + 1) (j + 1 - k) - L k (j + 1 - k)) := by
+    dsimp only [D]
+    rw [recurrence (k + 1) (j + 1 + 1) (by omega) (by omega),
+      recurrence k (j + 1) hk (by omega),
+      show j + 1 + 1 - 1 = j + 1 by omega, show j + 1 - 1 = j by omega,
+      show j + 1 + 1 - (k + 1) = j + 1 - k by omega]
+    omega
+  have plateau (j : ℕ) (hj : j ≤ 2 * k) : D j = 1 := by
+    induction j with
+    | zero =>
+      simp only [D, initial (k + 1) 1 (by omega) (by omega), initial k 0 hk (by omega)]
+      decide
+    | succ j ih =>
+      by_cases h : j + 1 ≤ k
+      · dsimp only [D]
+        rw [initial (k + 1) (j + 1 + 1) (by omega) (by omega), initial k (j + 1) hk h]
+        omega
+      · rw [step j (by omega), ih (by omega),
+          initial (k + 1) (j + 1 - k) (by omega) (by omega),
+          initial k (j + 1 - k) hk (by omega)]
+        omega
+  have step₂ (j : ℕ) (hj : 2 * k ≤ j) :
+      D (j + 1) = D j + D (j - k) - L k (j + 1 - 2 * k) := by
+    have shift : D (j - k) = L (k + 1) (j + 1 - k) - L k (j - k) := by
+      dsimp only [D]
+      rw [show j - k + 1 = j + 1 - k by omega]
+    rw [step j (by omega), recurrence k (j + 1 - k) hk (by omega),
+      show j + 1 - k - 1 = j - k by omega, show j + 1 - k - k = j + 1 - 2 * k by omega,
+      shift]
+    omega
+  have quadratic (j : ℕ) (hj : 2 * k ≤ j) (hj' : j ≤ 3 * k) :
+      2 * D j = -(((j : ℤ) - 2 * k - 1) * ((j : ℤ) - 2 * k + 2)) := by
+    induction j with
+    | zero => omega
+    | succ j ih =>
+      by_cases h : j + 1 = 2 * k
+      · rw [h, plateau _ le_rfl]
+        push_cast
+        ring
+      · have hj₂ : 2 * k ≤ j := by omega
+        have hc : ((j + 1 - 2 * k : ℕ) : ℤ) = (j : ℤ) + 1 - 2 * k := by omega
+        rw [step₂ j hj₂, plateau (j - k) (by omega), initial k _ hk (by omega), hc]
+        calc
+          _ = 2 * D j - 2 * ((j : ℤ) + 1 - 2 * k) := by ring
+          _ = _ := by rw [ih hj₂ (by omega)]; push_cast; ring
+  have cross : D (2 * k + 1) = 0 := by
+    have h := quadratic (2 * k + 1) (by omega) (by omega)
+    have hc : (((2 * k + 1 : ℕ) : ℤ) - 2 * k - 1) = 0 := by omega
+    rw [hc, zero_mul, neg_zero] at h
+    omega
+  have strict_step (j : ℕ) (hj : 2 * k ≤ j) (hD : D (j - k) ≤ 1) : D (j + 1) < D j := by
+    have hmono := (hofL_iterate_basic hk 1).2.2.2.2.2.2.2 1 le_rfl
+    have hL : L k 1 ≤ L k (j + 1 - 2 * k) := by
+      dsimp [L]
+      exact_mod_cast hmono.monotone (show 1 ≤ j + 1 - 2 * k by omega)
+    rw [initial k 1 hk hk] at hL
+    rw [step₂ j hj]
+    omega
+  have bound (j : ℕ) : D j ≤ 1 := by
+    induction j using Nat.strong_induction_on with
+    | ind j ih =>
+      by_cases hj : j ≤ 2 * k
+      · rw [plateau j hj]
+      · obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
+        apply le_trans (le_of_lt (strict_step i (by omega) (ih (i - k) (by omega))))
+        exact ih i (by omega)
+  refine ⟨plateau, quadratic, ?_, ?_⟩
+  · have heq : L (k + 1) (2 * k + 1 + 1) = L k (2 * k + 1) := sub_eq_zero.mp cross
+    dsimp [L] at heq
+    exact_mod_cast heq
+  · intro j hj
+    have tail (n : ℕ) : D (2 * k + 1 + n) ≤ 0 := by
+      induction n with
+      | zero => simpa using cross.le
+      | succ n ih =>
+        exact (strict_step (2 * k + 1 + n) (by omega) (bound _)).le.trans ih
+    obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
+    have hi : 2 * k + 1 + (i - (2 * k + 1)) = i := by omega
+    have hle := tail (i - (2 * k + 1))
+    rw [hi] at hle
+    have hlt : L (k + 1) (i + 1 + 1) < L k (i + 1) :=
+      sub_neg.mp ((strict_step i (by omega) (bound _)).trans_le hle)
+    dsimp [L] at hlt
+    exact_mod_cast hlt
 
 end
 
