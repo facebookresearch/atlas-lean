@@ -15,15 +15,15 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Exact division of two additive shares by a public integer
 
-Read `x : ZMod n` through its unsigned lift `x.val`, in `{0, …, n - 1}` for `n ≠ 0`, and its
-signed lift `x.val - 1{x.val ≥ n'} · n`, where `n' = ⌈n / 2⌉`. The signed lift is core's balanced
-residue `Int.bmod x.val n` (`bmod_val_eq`), which reads the midpoint of an even modulus as
-`-(n / 2)`. Dividing `x` by an integer `d` takes the floor quotient of the signed lift and reduces
-it modulo `n` (`rdiv`). For additive shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the
-quotient of `a` is the sum of the shares' quotients plus `corr · n¹ + 1 - C - B`, where
-`n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr` compares the signs of `a` and of the shares, `B`
-depends on the shares' signs and remainders modulo `d`, and `C` also on `corr`
-(`rdiv_add_rdiv_add_correction`).
+For `n ≠ 0`, read `x : ZMod n` through its unsigned lift `x.val ∈ {0, …, n - 1}` and its signed
+lift `x.val - 1{x.val ≥ n'} · n`, where `n' = ⌈n / 2⌉`. The signed lift is core's balanced residue
+`Int.bmod x.val n` (`bmod_val_eq`), which reads the midpoint of an even modulus as `-(n / 2)`.
+Dividing `x` by an integer `d` takes the floor quotient of the signed lift and reduces it modulo
+`n` (`rdiv`); for `n = 0`, where `ZMod 0 = ℤ`, the same formula divides `|x|` instead. For additive
+shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the quotient of `a` is the sum of the shares'
+quotients plus `corr · n¹ + 1 - C - B`, where `n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr` compares
+the signs of `a` and of the shares, `B` depends on the shares' signs and remainders modulo `d`, and
+`C` also on `corr` (`rdiv_add_rdiv_add_correction`).
 
 The proof follows the source's appendix. The signed lift of `a` is the sum of the shares' signed
 lifts plus `corr · n` (`bmod_val_of_add_eq`). Splitting each lift into its quotient and remainder
@@ -50,13 +50,14 @@ def ceilHalf (n : ℕ) : ℕ := (n + 1) / 2
 -- The indicator `1{x_u ≥ n'}` of the unsigned lift `x_u = x.val`.
 def negBit (x : ZMod n) : ℤ := if ceilHalf n ≤ x.val then 1 else 0
 
-/-- **Signed division of a residue modulo `n` by an integer.**
+/-- **Signed division of a residue modulo a positive `n` by an integer.**
 For `x : ZMod n` and `d : ℤ`, `rdiv x d` is the floor quotient `Int.fdiv (Int.bmod x.val n) d`,
-cast to `ZMod n`. Here `x.val` is the unsigned lift of `x`, in `{0, …, n - 1}` when `n ≠ 0` (for
-`n = 0`, `ZMod 0 = ℤ` and `x.val` is the absolute value of `x`); the balanced residue
-`Int.bmod x.val n` is `x.val - n` if `x.val ≥ n'` and `x.val` otherwise, for the threshold
-`n' = ⌈n / 2⌉`, computed as `(n + 1) / 2` in `ℕ`; and `Int.fdiv` rounds the quotient toward `-∞`
-(it is `0` when `d = 0`).
+cast to `ZMod n`, where `Int.fdiv` rounds the quotient toward `-∞` (it is `0` when `d = 0`). For
+`n ≠ 0` this is signed division: `x.val ∈ {0, …, n - 1}` is the unsigned lift of `x`, and the
+balanced residue `Int.bmod x.val n` is its signed lift, `x.val - n` if `x.val ≥ n'` and `x.val`
+otherwise, for the threshold `n' = ⌈n / 2⌉`, computed as `(n + 1) / 2` in `ℕ`. For `n = 0` it is
+not: `ZMod 0 = ℤ`, `x.val` is `x.natAbs` and `Int.bmod x.natAbs 0 = x.natAbs`, so `rdiv x d` is the
+floor quotient of `|x|` by `d`, not signed floor division of `x`.
 
 Source: Rathee et al., *CrypTFlow2: Practical 2-Party Secure Inference*,
 [Equation (2)](https://arxiv.org/abs/2010.06457v1). -/
