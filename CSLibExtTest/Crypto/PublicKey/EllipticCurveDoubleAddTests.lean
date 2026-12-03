@@ -19,7 +19,8 @@ both computations of `2P + Q` give the integral point `(5234, 378661)`, Eisentr�
 Montgomery's with one multiplication, two squarings and two divisions and the doubling followed by
 an addition with two multiplications, three squarings and two divisions. The main statement applies
 to these points. The other branches of the affine doubling and addition are tested on
-`y² = x³ - x`, whose points `(0, 0)`, `(1, 0)` and `(-1, 0)` have order `2`.
+`y² = x³ - x`, whose points `(0, 0)`, `(1, 0)` and `(-1, 0)` have order `2`, and the addition of a
+point to itself on `y² = x³ - x + 1`.
 -/
 
 set_option autoImplicit false
@@ -84,27 +85,27 @@ example : doubleThenAdd (-1 : ℚ) (some (0, 0)) (some (1, 0)) = ⟨some (1, 0),
 /-! ### The main statement on `y² = x³ + 17` -/
 
 -- The curve `y² = x³ + 17` over `ℚ`.
-def W17 : WeierstrassCurve ℚ :=
+private def W17 : WeierstrassCurve ℚ :=
   ⟨0, 0, 0, 0, 17⟩
 
-instance : W17.IsShortNF :=
+private instance : W17.IsShortNF :=
   ⟨rfl, rfl, rfl⟩
 
-instance : W17.IsElliptic :=
+private instance : W17.IsElliptic :=
   ⟨by
     rw [isUnit_iff_ne_zero]
     norm_num [W17, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
       WeierstrassCurve.b₆, WeierstrassCurve.b₈]⟩
 
-theorem equation_P : W17.toAffine.Equation (-1) 4 := by
+private theorem equation_P : W17.toAffine.Equation (-1) 4 := by
   rw [equation_iff]
   norm_num [W17]
 
-theorem equation_Q : W17.toAffine.Equation 2 5 := by
+private theorem equation_Q : W17.toAffine.Equation 2 5 := by
   rw [equation_iff]
   norm_num [W17]
 
-theorem equation_2PQ : W17.toAffine.Equation 5234 378661 := by
+private theorem equation_2PQ : W17.toAffine.Equation 5234 378661 := by
   rw [equation_iff]
   norm_num [W17]
 
