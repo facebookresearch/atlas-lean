@@ -132,8 +132,10 @@ stochastic Markov decision process with finitely many states and actions, reward
 transition probabilities $P(s, a, s')$, let $\pi$ be a history-dependent randomized policy, $s_0$
 a state, $\gamma$ a real number and $T$ a natural number. The $T$-step discounted return of $\pi$
 from $s_0$ is the expectation, over the histories $(s_0, a_0, s_1, \dots, a_{T-1}, s_T)$ of $T$
-transitions drawn from the trajectory law of $\pi$ started at $s_0$, of the discounted return
-$\sum_{k=0}^{T-1} \gamma^k r(s_k, a_k)$ of their first $T$ steps; for $T = 0$ it is $0$.
+transitions drawn from the trajectory law of $\pi$ started at $s_0$, which gives a history from
+$s_0$ the product of the policy's action probabilities and the transition probabilities along it,
+of the discounted return $\sum_{k=0}^{T-1} \gamma^k r(s_k, a_k)$ of their first $T$ steps; for
+$T = 0$ it is $0$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
 *Machine Learning* 49 (2002), 209–232, Definitions 3 and 4, equations (4) and (6), where payoffs
@@ -254,10 +256,12 @@ the $\varepsilon$-horizon time with $\log$ the natural logarithm, then
 $$V^\pi(i, T) \le V^\pi(i) \le V^\pi(i, T) + \varepsilon.$$
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Lemma 2 and its proof, equations (9)–(14), stated there for
-payoffs attached to states and every policy; A. L. Strehl, L. Li and M. L. Littman, "Reinforcement
-Learning in Finite MDPs: PAC Analysis", *Journal of Machine Learning Research* 10 (2009),
-2413–2444, proof of Theorem 10, which applies it with rewards in the unit interval. -/
+*Machine Learning* 49 (2002), 209–232, Section 4, Lemma 2 and its proof, equations (9)–(14), with
+payoffs attached to states: the proof bounds the discounted tail along every path and averages over
+the paths of the policy. A. L. Strehl, L. Li and M. L. Littman, "Reinforcement Learning in Finite
+MDPs: PAC Analysis", *Journal of Machine Learning Research* 10 (2009), 2413–2444, proof of
+Theorem 10, which applies the lemma to every state and policy with rewards in the unit interval and
+$H = \frac{1}{1-\gamma}\ln\frac{1}{\varepsilon(1-\gamma)}$. -/
 theorem epsilon_horizon_truncation {R : S → ℝ} {Rmax γ ε : ℝ}
     (hR : ∀ s a, M.reward s a = R s) (hR0 : ∀ s, 0 ≤ R s) (hRmax : ∀ s, R s ≤ Rmax)
     (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) {T : ℕ}
