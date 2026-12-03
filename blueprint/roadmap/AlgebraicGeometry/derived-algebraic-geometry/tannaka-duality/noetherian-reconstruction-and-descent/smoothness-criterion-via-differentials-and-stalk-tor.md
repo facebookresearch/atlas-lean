@@ -8,6 +8,7 @@ Work at an affine presentation R→P→B with P polynomial and kernel I. The con
 
 ## Depends on
 
+- [Smooth morphisms of schemes](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 - [Module of Kähler differentials](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md)
 - [Smooth algebra](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/smooth-algebra.md)
 - [Tor modules of ordinary modules](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/classical-tor-module.md)

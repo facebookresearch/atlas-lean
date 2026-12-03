@@ -5,8 +5,8 @@ The statements below develop model structures and fibrations.
 ## Further constructions and comparisons
 
 - [Bergner and Joyal presentations are Quillen equivalent](bergner-joyal-quillen-equivalence.md)
-- [Cartesian marked models are simplicial for the sharp enrichment](marked-cartesian-simplicial-model-structure.md)
-- [Cartesian model structure on marked simplicial sets over a base](marked-cartesian-model-structure.md)
+- [Cartesian marked models are simplicial for the sharp enrichment](cartesian-simplicial-model-structure-on-marked-simplicial-sets.md)
+- [Cartesian model structure on marked simplicial sets over a base](cartesian-model-structure-on-marked-simplicial-sets.md)
 - [Categorical fibrations are inner fibrations with equivalence lifting](categorical-fibration-criterion.md)
 - [Contravariant model structure over a simplicial set](right-fibration-model-structure.md)
 - [Marked anodyne morphism](marked-anodyne-morphism.md)

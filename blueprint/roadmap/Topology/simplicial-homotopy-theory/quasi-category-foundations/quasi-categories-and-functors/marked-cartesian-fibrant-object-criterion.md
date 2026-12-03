@@ -8,7 +8,7 @@ A marked anodyne replacement of a fibrant object admits a retraction, leaving it
 
 ## Depends on
 
-- [Cartesian model structure on marked simplicial sets over a base](../model-structures-and-fibrations/marked-cartesian-model-structure.md)
+- [Cartesian model structure on marked simplicial sets over a base](../model-structures-and-fibrations/cartesian-model-structure-on-marked-simplicial-sets.md)
 - [Marked anodyne morphism](../model-structures-and-fibrations/marked-anodyne-morphism.md)
 - [Cartesian fibration of quasi-categories](../../../../CategoryTheory/higher-categories/infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/cartesian-fibration.md)
 

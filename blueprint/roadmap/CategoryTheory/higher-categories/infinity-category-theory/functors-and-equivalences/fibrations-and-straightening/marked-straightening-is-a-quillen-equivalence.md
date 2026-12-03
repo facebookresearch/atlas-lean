@@ -11,8 +11,8 @@ The source constructs St_phi from the coherent indexed simplex construction, pro
 - [Homotopy-coherent realization of a simplicial set](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-realization.md)
 - [Dwyer–Kan equivalence of simplicial categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/dwyer-kan-equivalence.md)
 - [Projective model structure on simplicial enriched diagrams](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/projective-simplicial-presheaf-model-structure.md)
-- [Cartesian model structure on marked simplicial sets over a base](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/marked-cartesian-model-structure.md)
-- [Cartesian marked models are simplicial for the sharp enrichment](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/marked-cartesian-simplicial-model-structure.md)
+- [Cartesian model structure on marked simplicial sets over a base](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/cartesian-model-structure-on-marked-simplicial-sets.md)
+- [Cartesian marked models are simplicial for the sharp enrichment](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/model-structures-and-fibrations/cartesian-simplicial-model-structure-on-marked-simplicial-sets.md)
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ the derived comparison from these same adjunctions.
 
 ## Depends on
 
-- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-quillen-equivalence.md)
+- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-is-a-quillen-equivalence.md)
 
 ## Sources
 

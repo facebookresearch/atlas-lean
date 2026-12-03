@@ -8,7 +8,7 @@ The marked pushout-product theorem proves the simplicial cofibration condition. 
 
 ## Depends on
 
-- [Cartesian model structure on marked simplicial sets over a base](marked-cartesian-model-structure.md)
+- [Cartesian model structure on marked simplicial sets over a base](cartesian-model-structure-on-marked-simplicial-sets.md)
 - [Mapping simplicial sets between marked simplicial sets](../mapping-spaces-and-cores/marked-mapping-objects.md)
 - [Simplicial model category](../quasi-categories-and-functors/simplicial-model-category.md)
 

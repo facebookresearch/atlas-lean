@@ -15,7 +15,7 @@ Use marked straightening and diagram rectification in the ambient V-model. Cat_U
 ## Proof depends on
 
 - [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
-- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-quillen-equivalence.md)
+- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-is-a-quillen-equivalence.md)
 - [Universe enlargement is fully faithful on infinity-categories](../spaces-categories-and-universes/categories-universe-enlargement.md)
 - [Unstraightened fibres agree with diagram evaluation](unstraightening-fibre-evaluation.md)
 - [Functor quasi-categories preserve target equivalences](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-quasicategory-target-invariance.md)
