@@ -197,7 +197,7 @@ theorem partialTotalSpectralObject_δ
     have hShift : (𝟙 (Q.obj (CochainComplex.mappingCone (G.map f))))⟦(1 : ℤ)⟧' =
         𝟙 ((Q.obj (CochainComplex.mappingCone (G.map f)))⟦(1 : ℤ)⟧) :=
       (shiftFunctor (HomotopyCategory C (ComplexShape.up ℤ)) (1 : ℤ)).map_id _
-    rw [CochainComplex.mappingCone.map_id]
+    rw [CochainComplex.mappingCone.map_id, CochainComplex.mappingCone.map_id]
     change Q.map (𝟙 (CochainComplex.mappingCone (G.map g))) ≫
       (Q.mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃ ≫
