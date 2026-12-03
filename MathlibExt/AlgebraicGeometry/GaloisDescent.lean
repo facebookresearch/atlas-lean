@@ -33,9 +33,10 @@ Changes from the source file named above:
   states uniqueness.
 * Made private: `ringHom_eq_of_gen` (as `ringHom_eq_of_adjoin_eq_top`), `exists_gen` (as
   `exists_adjoin_singleton_eq_top`), `prod_eq_zero_of_galois` (as `prod_sub_eq_zero`), `sharp`,
-  `sharp_comp_spec` (as `sharp_comp_specMap`), `sharp_comp`, `ext_sharp` (as `ext_of_sharp_eq`)
-  and `isUnit_appTop_basicOpen`. Dropped: `spec_field_props`, whose three facts are found by
-  instance search, and `epi_of_isPullback_field`, as an effective epimorphism is an epimorphism.
+  `sharp_comp_spec` (as `sharp_comp_specMap`), `sharp_comp` and `isUnit_appTop_basicOpen`.
+  Replaced `ext_sharp` by Mathlib's `AlgebraicGeometry.ext_to_Spec`. Dropped: `spec_field_props`,
+  whose three facts are found by instance search, and `epi_of_isPullback_field`, as an effective
+  epimorphism is an epimorphism.
 * Added: `comp_eq_comp_of_forall_galoisSchemeOperator_comp_eq` (the kernel-pair step of the
   proof of `descend`), `exists_fst_comp_eq_iff_forall_galoisSchemeOperator_comp_eq`, and the
   statements for morphisms over `k`:
@@ -177,13 +178,6 @@ private theorem sharp_comp {W Z : Scheme.{u}} {R : CommRingCat.{u}} (i : W ⟶ Z
   rw [Scheme.Hom.comp_appTop]
   rfl
 
-private theorem ext_of_sharp_eq {Z : Scheme.{u}} {R : CommRingCat.{u}} {f g : Z ⟶ Spec R}
-    (h : sharp f = sharp g) : f = g := by
-  apply ext_of_isAffine
-  have h' : (Scheme.ΓSpecIso R).inv ≫ f.appTop = (Scheme.ΓSpecIso R).inv ≫ g.appTop :=
-    CommRingCat.hom_ext h
-  simpa using congrArg ((Scheme.ΓSpecIso R).hom ≫ ·) h'
-
 /-- The restriction of `F` to the open subscheme `D(F)` is a unit. -/
 private theorem isUnit_appTop_basicOpen {Z : Scheme.{u}} (F : Γ(Z, ⊤)) :
     IsUnit ((Z.basicOpen F).ι.appTop.hom F) := by
@@ -260,7 +254,9 @@ theorem Scheme.exists_mem_and_ι_comp_eq_comp_specMap_algEquiv [FiniteDimensiona
     have : ρ (F σ) * ρ G = 0 := by
       rw [← map_mul, Finset.mul_prod_erase _ _ (Finset.mem_univ σ), hprod, map_zero]
     exact hρG.mul_left_eq_zero.mp this
-  apply ext_of_sharp_eq
+  refine ext_to_Spec (CommRingCat.hom_ext ?_)
+  change sharp ((Z.basicOpen G).ι ≫ g) =
+    sharp ((Z.basicOpen G).ι ≫ f ≫ Spec.map (CommRingCat.ofHom (σ : k' →+* k')))
   rw [sharp_comp, sharp_comp, sharp_comp_specMap]
   apply ringHom_eq_of_adjoin_eq_top θ hgen
   · ext r
