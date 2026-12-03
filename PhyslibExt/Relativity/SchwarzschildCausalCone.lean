@@ -7,12 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # No outward crossing of the Schwarzschild gravitational radius
@@ -75,12 +74,18 @@ private lemma cone_bound {M r w v : ℝ} (hM : 0 < M) (hr : 0 < r)
 
 /-! ## B. Propagation along a segment -/
 
-/-- In Schwarzschild vacuum of mass `M > 0`, use ingoing Painlevé–Gullstrand time `t` and
-normalize the tangent by `dt = 1`. Let `a ≤ b` and let the areal radius `r` be continuous on
-`[a, b]`, positive on `(a, b)`, and have derivative `w(t)` at each `t` in `(a, b)`. Suppose
-`(w(t) + √(2M/r(t)))² + v(t)² ≤ 1` there, where `v` is the transverse speed including the
-areal-radius factor. Then `r(a) ≤ 2M` implies `r(b) ≤ 2M`: no future causal segment satisfying
-these conditions crosses the gravitational radius outward. -/
+/-- In geometric units `G = c = 1`, the Schwarzschild vacuum metric of mass `M > 0` in ingoing
+Painlevé–Gullstrand coordinates is `ds² = -dt² + (dr + √(2M/r) dt)² + r² dΩ²`.
+With the future tangent normalized by `dt = 1`, the radial velocity is `w = dr/dt` and the
+transverse speed is `v = r √((dθ/dt)² + sin²(θ) (dφ/dt)²)`.
+The tangent is causal exactly when `(w + √(2M/r))² + v² ≤ 1`.
+
+Let `a ≤ b` and `r` be continuous on `[a, b]`. Suppose that on `(a, b)` the radius is positive,
+its derivative is `w(t)`, and the causal inequality holds at each time with transverse speed
+`v(t)`. Then `r(a) ≤ 2M` implies `r(b) ≤ 2M`: the segment cannot cross outward.
+
+Source: Y. Kanai, M. Siino and A. Hosoya, “Gravitational collapse in Painlevé–Gullstrand
+coordinates” (2011), Eq. (12), https://arxiv.org/abs/1008.0470. -/
 public theorem no_outward_crossing {M a b : ℝ} (hM : 0 < M) (hab : a ≤ b)
     {r w v : ℝ → ℝ} (hcont : ContinuousOn r (Icc a b))
     (hd : ∀ t ∈ Ioo a b, HasDerivAt r (w t) t)
