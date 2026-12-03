@@ -16,7 +16,7 @@ the Gaussian-sign proof and then passes from finite sets to compact function spa
 
 ## Proof depends on
 
-- [Grothendieck's inequality (real case)](../grothendieck-inequality-real.md)
+- [Grothendieck's inequality (real case)](../../geometry-of-banach-spaces/grothendieck-inequality-real.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ real inequality supplies finiteness.
 
 ## Depends on
 
-- [Grothendieck's inequality (real case)](../grothendieck-inequality-real.md)
+- [Grothendieck's inequality (real case)](../../geometry-of-banach-spaces/grothendieck-inequality-real.md)
 
 ## Sources
 

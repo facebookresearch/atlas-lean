@@ -31,4 +31,4 @@ Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–J
 
 ## Further constructions and comparisons
 
-- [Grothendieck inequalities](grothendieck-inequalities/README.md)
+- [Grothendieck inequalities](../tensor-products/grothendieck-inequalities/README.md)
