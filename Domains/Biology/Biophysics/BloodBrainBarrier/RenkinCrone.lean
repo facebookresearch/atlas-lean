@@ -71,8 +71,8 @@ molecule. A transit is a pair of concentration profiles along the capillary, the
   `x ∈ [0, L]`;
 * in plug flow only free solute crosses the capillary wall, with no back-flux during the single
   pass: the total concentration `free + bound` is continuous on `[0, L]` and has derivative
-  `-(PS / L) · free x / F` at every `x ∈ (0, L)`, the mass balance `F (free + bound)' =
-  -(PS / L) · free`.
+  `-(PS / L) · free x / F` at every `x ∈ (0, L)`, which for `F ≠ 0` is the mass balance
+  `F (free + bound)' = -(PS / L) · free`.
 
 Source: W. M. Pardridge, Pharmaceutics 14 (2022) 1283, Section 11.2 and Equation (4). -/
 structure CapillaryTransit (F PS L : ℝ) (n : ℕ) (KD A : ℝ) where
@@ -84,7 +84,7 @@ structure CapillaryTransit (F PS L : ℝ) (n : ℕ) (KD A : ℝ) where
   binding_eq : ∀ x ∈ Icc 0 L, KD * bound x = n * A * free x
   /-- The total concentration is continuous along the closed capillary. -/
   continuousOn_total : ContinuousOn (fun x ↦ free x + bound x) (Icc 0 L)
-  /-- Plug-flow mass balance without back-flux: `F (free + bound)' = -(PS / L) · free`. -/
+  /-- Plug-flow mass balance without back-flux: `(free + bound)' = -(PS / L) · free / F`. -/
   hasDerivAt_total : ∀ x ∈ Ioo 0 L,
     HasDerivAt (fun y ↦ free y + bound y) (-(PS / L) * free x / F) x
 
