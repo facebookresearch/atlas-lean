@@ -9,6 +9,7 @@ PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat a
 - [Heat-kernel Duhamel derivatives](heat-kernel-duhamel-derivatives/README.md)
 - [Heat-kernel Duhamel integral](heat-kernel-duhamel-integral/README.md)
 - [Hessian estimates for the σ₂ equation](hessian-estimates-for-the-equation/README.md)
+- [Linear-quadratic elliptic optimal control](linear-quadratic-elliptic-optimal-control/README.md)
 - [Lyapunov–Schmidt reduction for Turing pattern branches](lyapunov-schmidt-reduction-for-turing-pattern-br/README.md)
 - [Nonlinear Turing instability](nonlinear-turing-instability/README.md)
 - [Lumped thermal capacitance limit](lumped-thermal-capacitance-limit/README.md)

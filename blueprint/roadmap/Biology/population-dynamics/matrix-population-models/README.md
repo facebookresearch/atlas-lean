@@ -9,6 +9,8 @@
 - [Char Fun](char-fun.md)
 - [Char Fun Complex](char-fun-complex.md)
 - [Is Net Maternity](is-net-maternity.md)
+- [The Lotka characteristic function at zero](char-fun-zero.md)
+- [Restriction to an age set](char-fun-indicator.md)
 - [Shape of the characteristic function](char-fun-shape.md)
 - [Unique real root](exists-unique-char-fun-eq-one.md)
 - [Sign of the intrinsic rate](sign-of-char-fun-eq-one.md)
