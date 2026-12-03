@@ -16,10 +16,12 @@ public import Mathlib.CategoryTheory.Adjunction.Unique
 /-!
 # Iterated mates and uniqueness of composite right adjoints
 
-A square whose four sides have adjoints can be mated in either direction.  This file identifies
-the result of first taking the vertical mate and then the horizontal mate with the canonical
-uniqueness isomorphism between the two composite right adjoints.  It is a reusable form of
-doctrinal adjunction: no concrete construction of either right adjoint enters the statement.
+Given four adjunctions and an invertible starting comparison
+`theta : L₂ ⋙ M ≅ K ⋙ L₁`, taking its vertical and horizontal mates gives the canonical
+uniqueness isomorphism `R₁ ⋙ G ≅ H ⋙ R₂` between the two composite right adjoints. The second
+composite adjunction is transported along `theta` to the same left adjoint as the first.
+The invertibility of the starting comparison is required; four adjunctions alone do not make
+the double mate of an arbitrary natural transformation invertible.
 -/
 
 @[expose] public section
@@ -39,20 +41,23 @@ variable {L₂ : Functor C D} {R₂ : Functor D C}
 variable {K : Functor C A} {G : Functor A C}
 variable {M : Functor D B} {H : Functor B D}
 
-/-- A square presented simultaneously on the left- and right-adjoint sides, with a proof that the
-right square is the mate of the left square.  Requiring both cells to be isomorphisms records an
-exact (Beck--Chevalley) square rather than merely a lax or oplax square. -/
+/-- An invertible comparison `left : L₂ ⋙ M ≅ K ⋙ L₁` and its invertible mate
+`right : G ⋙ L₂ ≅ L₁ ⋙ H`, satisfying
+`right.hom = mateEquiv adjG adjH left.hom`. This records an exact Beck--Chevalley square for
+the two supplied adjunctions `K ⊣ G` and `M ⊣ H`. -/
 structure ExactMateSquare (adjG : K ⊣ G) (adjH : M ⊣ H)
     (L₁ : Functor A B) (L₂ : Functor C D) where
-  /-- The square between the left adjoints. -/
+  /-- The invertible comparison `L₂ ⋙ M ≅ K ⋙ L₁`. -/
   left : L₂ ⋙ M ≅ K ⋙ L₁
-  /-- The square between the right adjoints. -/
+  /-- The invertible comparison `G ⋙ L₂ ≅ L₁ ⋙ H`. -/
   right : G ⋙ L₂ ≅ L₁ ⋙ H
-  /-- The right square is the mate of the left square. -/
+  /-- The equality `right.hom = mateEquiv adjG adjH left.hom`. -/
   right_hom : right.hom = mateEquiv adjG adjH left.hom
 
 /-- Conjugating an invertible comparison of left adjoints agrees with uniqueness of right
-adjoints after transporting the second adjunction to the same left adjoint. -/
+adjoints: for `theta : F' ≅ F`,
+`conjugateEquiv adj adj' theta.hom = (adj.rightAdjointUniq (adj'.ofNatIsoLeft theta)).hom`.
+Both sides are natural transformations `U ⟶ U'` for the two supplied adjunctions. -/
 theorem conjugateEquiv_eq_rightAdjointUniq_ofNatIsoLeft_hom
     {F F' : A ⥤ B} {U U' : B ⥤ A}
     (adj : F ⊣ U) (adj' : F' ⊣ U') (theta : F' ≅ F) :
@@ -65,8 +70,10 @@ theorem conjugateEquiv_eq_rightAdjointUniq_ofNatIsoLeft_hom
   rw [conjugateEquiv_counit]
   simp only [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
 
-/-- Taking the vertical and horizontal mates gives the uniqueness comparison of the composite
-right adjoints. Mathlib's iterated-mate theorem provides the conjugation step. -/
+/-- For an invertible `theta : L₂ ⋙ M ≅ K ⋙ L₁`, the two iterated mates satisfy
+`mateEquiv adj₁ adj₂ (mateEquiv adjG adjH theta.hom) =
+((adjG.comp adj₁).rightAdjointUniq ((adj₂.comp adjH).ofNatIsoLeft theta)).hom`.
+This is an equality of natural transformations `R₁ ⋙ G ⟶ H ⋙ R₂`. -/
 theorem mateEquiv_mateEquiv_eq_rightAdjointUniq_hom
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)
@@ -77,9 +84,9 @@ theorem mateEquiv_mateEquiv_eq_rightAdjointUniq_hom
   rw [iterated_mateEquiv_conjugateEquiv adjG adjH adj₂ adj₁]
   exact conjugateEquiv_eq_rightAdjointUniq_ofNatIsoLeft_hom _ _ theta
 
-/-- The iterated mate of an invertible square is invertible.  Notice that a single mate need not
-preserve invertibility; the second mate is what turns the comparison into conjugacy between the
-two composite adjunctions. -/
+/-- The double mate `mateEquiv adj₁ adj₂ (mateEquiv adjG adjH theta.hom) :
+R₁ ⋙ G ⟶ H ⋙ R₂` is invertible when `theta : L₂ ⋙ M ≅ K ⋙ L₁` is invertible and all four
+displayed adjunctions are supplied. A single mate need not preserve invertibility. -/
 theorem isIso_mateEquiv_mateEquiv
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)
@@ -88,8 +95,10 @@ theorem isIso_mateEquiv_mateEquiv
   rw [mateEquiv_mateEquiv_eq_rightAdjointUniq_hom]
   infer_instance
 
-/-- In an exact mate square, the horizontal mate of the right square is the canonical uniqueness
-comparison between composite right adjoints. -/
+/-- In an exact mate square `S`,
+`mateEquiv adj₁ adj₂ S.right.hom =
+((adjG.comp adj₁).rightAdjointUniq ((adj₂.comp adjH).ofNatIsoLeft S.left)).hom`.
+Both sides map `R₁ ⋙ G` to `H ⋙ R₂` for the four supplied adjunctions. -/
 theorem ExactMateSquare.horizontalMate_eq_rightAdjointUniq_hom
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)
@@ -100,7 +109,8 @@ theorem ExactMateSquare.horizontalMate_eq_rightAdjointUniq_hom
   rw [S.right_hom]
   exact mateEquiv_mateEquiv_eq_rightAdjointUniq_hom adj₁ adj₂ adjG adjH S.left
 
-/-- The horizontal mate in an exact mate square is invertible. -/
+/-- The horizontal mate `mateEquiv adj₁ adj₂ S.right.hom : R₁ ⋙ G ⟶ H ⋙ R₂` is invertible
+for an exact mate square `S` and the two supplied horizontal adjunctions. -/
 theorem ExactMateSquare.isIso_horizontalMate
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)
@@ -109,7 +119,8 @@ theorem ExactMateSquare.isIso_horizontalMate
   rw [S.horizontalMate_eq_rightAdjointUniq_hom adj₁ adj₂]
   infer_instance
 
-/-- The invertible horizontal mate carried by an exact square. -/
+/-- The natural isomorphism `R₁ ⋙ G ≅ H ⋙ R₂` whose forward map is
+`mateEquiv adj₁ adj₂ S.right.hom`, for an exact mate square and the supplied adjunctions. -/
 noncomputable def ExactMateSquare.horizontalMateIso
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)
@@ -119,8 +130,10 @@ noncomputable def ExactMateSquare.horizontalMateIso
     S.isIso_horizontalMate adj₁ adj₂
   exact asIso (mateEquiv adj₁ adj₂ S.right.hom)
 
-/-- As an isomorphism, the horizontal mate is exactly the canonical uniqueness isomorphism
-between the two composite right adjoints. -/
+/-- The isomorphisms from `R₁ ⋙ G` to `H ⋙ R₂` satisfy
+`S.horizontalMateIso adj₁ adj₂ =
+(adjG.comp adj₁).rightAdjointUniq ((adj₂.comp adjH).ofNatIsoLeft S.left)`.
+The right-hand adjunction is transported along the actual invertible cell `S.left`. -/
 theorem ExactMateSquare.horizontalMateIso_eq_rightAdjointUniq
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)
@@ -131,8 +144,9 @@ theorem ExactMateSquare.horizontalMateIso_eq_rightAdjointUniq
   apply Iso.ext
   exact S.horizontalMate_eq_rightAdjointUniq_hom adj₁ adj₂
 
-/-- The inverse horizontal mate is the inverse of the canonical right-adjoint uniqueness
-isomorphism. -/
+/-- The inverse natural transformations `H ⋙ R₂ ⟶ R₁ ⋙ G` satisfy
+`(S.horizontalMateIso adj₁ adj₂).inv =
+((adjG.comp adj₁).rightAdjointUniq ((adj₂.comp adjH).ofNatIsoLeft S.left)).inv`. -/
 theorem ExactMateSquare.horizontalMateIso_inv_eq_rightAdjointUniq_inv
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (adjG : K ⊣ G) (adjH : M ⊣ H)

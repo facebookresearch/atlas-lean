@@ -38,7 +38,9 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 
-/-- A generalized element of a pullback is a compatible pair of generalized elements. -/
+/-- For `f : X ⟶ Z`, `g : Y ⟶ Z` and the indicated pullback, generalized elements have the
+equivalence `(W ⟶ pullback f g) ≃ {q : (W ⟶ X) × (W ⟶ Y) // q.1 ≫ f = q.2 ≫ g}`.
+The forward map takes both projections and the inverse is the pullback lift. -/
 def homPullbackEquiv (W : C) {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
     [HasPullback f g] :
     (W ⟶ pullback f g) ≃
@@ -55,15 +57,18 @@ def homPullbackEquiv (W : C) {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
     (pullback.lift_fst q.1.1 q.1.2 q.2)
     (pullback.lift_snd q.1.1 q.1.2 q.2)
 
-/-- The forward equivalence takes the two pullback projections. -/
+/-- For `h : W ⟶ pullback f g`, the forward equivalence satisfies
+`(homPullbackEquiv W f g h).1 = (h ≫ pullback.fst f g, h ≫ pullback.snd f g)`. -/
 @[simp]
 theorem homPullbackEquiv_apply_val (W : C) {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z)
     [HasPullback f g] (h : W ⟶ pullback f g) :
     (homPullbackEquiv W f g h).1 =
       (h ≫ pullback.fst f g, h ≫ pullback.snd f g) := rfl
 
-/-- Restricting a generalized pullback element gives the compatible pair of restricted
-elements of its factors, with the original restriction map retained as data. -/
+/-- For arbitrary `i : W₀ ⟶ W` and `p : W₀ ⟶ pullback f g`, maps `h : W ⟶ pullback f g`
+with `i ≫ h = p` correspond bijectively to pairs `a : W ⟶ X`, `b : W ⟶ Y` satisfying
+`a ≫ f = b ≫ g`, `i ≫ a = p ≫ pullback.fst f g`, and `i ≫ b = p ≫ pullback.snd f g`.
+Only this pullback is required, and `i` may be nonmonic. -/
 def basedHomPullbackEquiv {W₀ W X Y Z : C} (i : W₀ ⟶ W)
     (f : X ⟶ Z) (g : Y ⟶ Z) [HasPullback f g] (p : W₀ ⟶ pullback f g) :
     {h : W ⟶ pullback f g // i ≫ h = p} ≃
@@ -90,8 +95,9 @@ def basedHomPullbackEquiv {W₀ W X Y Z : C} (i : W₀ ⟶ W)
     (Subtype.ext (pullback.lift_fst _ _ _))
     (Subtype.ext (pullback.lift_snd _ _ _))
 
-/-- Restricting an equalizer element gives a restricted ambient element satisfying the
-equalizer equation. -/
+/-- For arbitrary `i : W₀ ⟶ W` and `p : W₀ ⟶ equalizer f g`, maps `h` with `i ≫ h = p`
+correspond bijectively to ambient maps `a : W ⟶ X` satisfying `a ≫ f = a ≫ g` and
+`i ≫ a = p ≫ equalizer.ι f g`. Only this equalizer is required, and `i` may be nonmonic. -/
 def basedHomEqualizerEquiv {W₀ W X Y : C} (i : W₀ ⟶ W)
     (f g : X ⟶ Y) [HasEqualizer f g] (p : W₀ ⟶ equalizer f g) :
     {h : W ⟶ equalizer f g // i ≫ h = p} ≃

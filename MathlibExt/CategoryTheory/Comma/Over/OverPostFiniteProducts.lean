@@ -37,8 +37,8 @@ namespace CategoryTheory
 
 universe v₁ v₂ u₁ u₂
 
-variable {C : Type u₁} [Category.{v₁} C] [HasPullbacks C]
-variable {D : Type u₂} [Category.{v₂} D] [HasPullbacks D]
+variable {C : Type u₁} [Category.{v₁} C]
+variable {D : Type u₂} [Category.{v₂} D]
 variable (F : C ⥤ D) (X : C)
 
 attribute [local instance] Over.cartesianMonoidalCategory
@@ -48,11 +48,12 @@ base-relative condition controlling binary products of `Over.post F : Over X ⥤
 class PreservesPullbacksOver : Prop where
   preserves (A B : Over X) : PreservesLimit (cospan A.hom B.hom) F
 
-/-- Postcomposition commutes with pullback along a fixed base map as soon as the functor
-preserves pullbacks over the target base.  This is the base-relative form of the usual
-pullback/postcomposition comparison; it deliberately avoids asking the functor to preserve
-unrelated pullbacks. -/
+/-- For `f : X ⟶ Y` and a functor preserving pullbacks over `Y`, the natural comparison is
+`Over.pullback f ⋙ Over.post F ≅ Over.post F ⋙ Over.pullback (F.map f)` from `Over Y` to
+`Over (F.obj X)`. It uses limit-chosen pullbacks along `f` and `F.map f`, with forward
+component `pullbackComparison F E.hom f` on underlying objects at `E : Over Y`. -/
 noncomputable def overPostPullbackIso {X Y : C} (f : X ⟶ Y)
+    [HasPullbacksAlong f] [HasPullbacksAlong (F.map f)]
     [PreservesPullbacksOver F Y] :
     Over.pullback f ⋙ Over.post F ≅ Over.post F ⋙ Over.pullback (F.map f) :=
   NatIso.ofComponents
@@ -81,9 +82,13 @@ noncomputable def overPostPullbackIso {X Y : C} (f : X ⟶ Y)
         simp only [Over.homMk_left, Category.assoc, pullbackComparison_comp_snd,
           Over.pullback_map_left, pullback.lift_snd, ← F.map_comp])
 
-/-- The underlying comparison map for base-relative pullback followed by postcomposition. -/
+/-- For `E : Over Y`, assuming pullback preservation over `Y` and pullbacks along `f` and
+`F.map f`, the underlying forward component satisfies
+`((overPostPullbackIso F f).hom.app E).left = pullbackComparison F E.hom f`.
+Both sides use the same limit-chosen source and target pullback objects. -/
 @[simp]
 theorem overPostPullbackIso_hom_app_left {X Y : C} (f : X ⟶ Y)
+    [HasPullbacksAlong f] [HasPullbacksAlong (F.map f)]
     [PreservesPullbacksOver F Y] (E : Over Y) :
     ((overPostPullbackIso F f).hom.app E).left =
       pullbackComparison F E.hom f := by
@@ -91,10 +96,12 @@ theorem overPostPullbackIso_hom_app_left {X Y : C} (f : X ⟶ Y)
     PreservesPullbacksOver.preserves (F := F) (X := Y) E (Over.mk f)
   rfl
 
-/-- The base-relative pullback/postcomposition comparison preserves the first pullback
-projection. -/
+/-- For `E : Over Y`, the limit-chosen pullback/postcomposition comparison satisfies
+`((overPostPullbackIso F f).hom.app E).left ≫ pullback.fst (F.map E.hom) (F.map f) =
+F.map (pullback.fst E.hom f)`, assuming preservation of pullbacks over `Y`. -/
 @[reassoc (attr := simp)]
 theorem overPostPullbackIso_hom_app_left_fst {X Y : C} (f : X ⟶ Y)
+    [HasPullbacksAlong f] [HasPullbacksAlong (F.map f)]
     [PreservesPullbacksOver F Y] (E : Over Y) :
     ((overPostPullbackIso F f).hom.app E).left ≫
         pullback.fst (F.map E.hom) (F.map f) =
@@ -103,6 +110,10 @@ theorem overPostPullbackIso_hom_app_left_fst {X Y : C} (f : X ⟶ Y)
     PreservesPullbacksOver.preserves (F := F) (X := Y) E (Over.mk f)
   rw [overPostPullbackIso_hom_app_left]
   exact PreservesPullback.iso_hom_fst F E.hom f
+
+section SliceProducts
+
+variable [HasPullbacks C] [HasPullbacks D]
 
 lemma overPost_prodComparison_left (A B : Over X) :
     (CartesianMonoidalCategory.prodComparison
@@ -187,13 +198,17 @@ theorem preservesPullbacksOverOfPreservesFiniteProducts
       exact hleft
     exact PreservesPullback.of_iso_comparison F
 
+end SliceProducts
+
 section ConstantObjects
 
 variable {C₀ : Type u₁} [Category.{v₁} C₀] [HasFiniteProducts C₀]
 variable {D₀ : Type u₂} [Category.{v₂} D₀] [HasFiniteProducts D₀]
 
-/-- A finite-product-preserving functor sends a constant object in a slice to the corresponding
-constant object over the image base. -/
+/-- For a finite-product-preserving `G` and base `X`, the natural isomorphism
+`Over.star X ⋙ Over.post G ≅ G ⋙ Over.star (G.obj X)` compares constant objects over the
+image base. Its component at `Y` has underlying forward map `prodComparison G X Y`, using
+the limit-chosen products in the two categories. -/
 noncomputable def overPostStarIso (G : C₀ ⥤ D₀) [PreservesFiniteProducts G] (X : C₀) :
     Over.star X ⋙ Over.post G ≅ G ⋙ Over.star (G.obj X) :=
   NatIso.ofComponents
@@ -254,7 +269,11 @@ variable [HasFiniteProducts C₀]
 variable {D₀ : Type u₂} [Category.{v₂} D₀] [HasPullbacks D₀]
 variable [HasFiniteProducts D₀]
 
-/-- The constant-object comparison for pullback preserves the fiber projection. -/
+/-- In a category with finite products and pullbacks, the canonical constant-object comparison
+for `f : X ⟶ Y` satisfies
+`((Over.starPullbackIsoStar f).hom.app A).left ≫ prod.snd =
+pullback.fst ((Over.star Y).obj A).hom f ≫ prod.snd`.
+The products, pullbacks and comparison are Mathlib's limit-chosen ones. -/
 @[reassoc (attr := simp)]
 theorem starPullbackIsoStar_hom_app_left_snd
     {X Y : C₀} (f : X ⟶ Y) (A : C₀) :
@@ -285,7 +304,11 @@ theorem starPullbackIsoStar_hom_app_left_snd
       (congrArg (fun k ↦ q ≫ k) (Category.assoc _ _ _))
   · rfl
 
-/-- The inverse constant-object comparison also preserves the fiber projection. -/
+/-- In a category with finite products and pullbacks, the inverse canonical constant-object
+comparison satisfies
+`((Over.starPullbackIsoStar f).inv.app A).left ≫
+pullback.fst ((Over.star Y).obj A).hom f ≫ prod.snd = prod.snd`.
+The products and pullbacks are limit-chosen. -/
 @[reassoc (attr := simp)]
 theorem starPullbackIsoStar_inv_app_left_fst_snd
     {X Y : C₀} (f : X ⟶ Y) (A : C₀) :
@@ -384,8 +407,14 @@ private theorem overPostPullbackIso_hom_app_star_left_snd
   have h₄ := h₃.trans hX'.symm
   exact h₄.trans (Category.assoc _ _ _).symm
 
-/-- The base-relative pullback/postcomposition comparison is compatible with the canonical
-comparison between realized constant objects. -/
+/-- For finite-product-preserving `G` preserving pullbacks over `Y`, the two maps between
+the image of the pulled-back constant object and the constant object over `G.obj X` agree:
+`(overPostPullbackIso G f).hom.app ((Over.star Y).obj A) ≫
+(Over.pullback (G.map f)).map ((overPostStarIso G Y).hom.app A) ≫
+(Over.starPullbackIsoStar (G.map f)).hom.app (G.obj A) =
+(Over.post G).map ((Over.starPullbackIsoStar f).hom.app A) ≫
+(overPostStarIso G X).hom.app A`.
+All products and pullbacks in these canonical constant-object comparisons are limit-chosen. -/
 theorem overPostPullbackIso_hom_app_star
     (G : C₀ ⥤ D₀) [PreservesFiniteProducts G]
     {X Y : C₀} (f : X ⟶ Y) [PreservesPullbacksOver G Y] (A : C₀) :
@@ -400,8 +429,13 @@ theorem overPostPullbackIso_hom_app_star
   · exact overPostPullbackIso_hom_app_star_left_fst G f A
   · exact overPostPullbackIso_hom_app_star_left_snd G f A
 
-/-- Iso-level form of the compatibility between pullback/postcomposition and the canonical
-comparison for constant objects. -/
+/-- For finite-product-preserving `G` preserving pullbacks over `Y`, the canonical isomorphisms
+for the image of a pulled-back constant object satisfy
+`(overPostPullbackIso G f).app ((Over.star Y).obj A) ≪≫
+(Over.pullback (G.map f)).mapIso ((overPostStarIso G Y).app A) ≪≫
+(Over.starPullbackIsoStar (G.map f)).app (G.obj A) =
+(Over.post G).mapIso ((Over.starPullbackIsoStar f).app A) ≪≫ (overPostStarIso G X).app A`.
+The products and pullbacks are limit-chosen, and the equation includes the inverse maps. -/
 theorem overPostPullbackIso_app_star
     (G : C₀ ⥤ D₀) [PreservesFiniteProducts G]
     {X Y : C₀} (f : X ⟶ Y) [PreservesPullbacksOver G Y] (A : C₀) :

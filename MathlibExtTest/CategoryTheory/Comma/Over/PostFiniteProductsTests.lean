@@ -13,9 +13,10 @@ import MathlibExt.CategoryTheory.Limits.PreservesPullbacksOverMonoBaseChange
 /-!
 # Clients of fixed-base pullback preservation
 
-The slice clients assume preservation over one base, rather than all pullbacks. The monic
-base-change clients do not assume pullbacks in the target category or preservation of all
-monomorphisms. The single-cospan client requires only its indicated source pullback.
+The slice clients assume preservation over one base. Pullback/postcomposition clients use only
+the named source and image arrows. The monic base-change clients do not assume pullbacks in the
+target or monicity of the image base map. The single-cospan client uses its source pullback;
+fixed-base descent uses only source pullbacks over the smaller base.
 Constant-object comparison clients require finite products, independently of pullbacks.
 -/
 
@@ -57,21 +58,36 @@ example {X Y : C} (f : X ⟶ Y) [PreservesPullbacksOver F Y] (E : Over Y) :
 
 end SliceProducts
 
+section NamedArrowComparison
+
+variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
+
+example (F : C ⥤ D) {X Y : C} (f : X ⟶ Y)
+    [HasPullbacksAlong f] [HasPullbacksAlong (F.map f)] [PreservesPullbacksOver F Y]
+    (E : Over Y) :
+    ((overPostPullbackIso F f).hom.app E).left ≫
+        pullback.fst (F.map E.hom) (F.map f) = F.map (pullback.fst E.hom f) :=
+  overPostPullbackIso_hom_app_left_fst F f E
+
+end NamedArrowComparison
+
 section MonicBaseChange
 
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
-example (F : C ⥤ D) {X Y A B : C} (i : X ⟶ Y) [Mono i] [Mono (F.map i)]
+example (F : C ⥤ D) {X Y A B : C} (i : X ⟶ Y) [Mono i]
     (f : A ⟶ X) (g : B ⟶ X) [HasPullback f g]
     [PreservesLimit (cospan (f ≫ i) (g ≫ i)) F] :
     PreservesLimit (cospan f g) F :=
   preservesPullback_of_mono_baseChange F i f g
 
-example [HasPullbacks C] (F : C ⥤ D) {X Y : C} (i : X ⟶ Y)
+example (F : C ⥤ D) {X Y : C} (i : X ⟶ Y)
+    [∀ {A : C} (f : A ⟶ X), HasPullbacksAlong f]
     [Mono i] [PreservesPullbacksOver F Y] : PreservesPullbacksOver F X :=
   preservesPullbacksOverOfMonoBaseChange F i
 
-example [HasPullbacks C] (F : C ⥤ D) {X Y : C} (i : X ⟶ Y)
+example (F : C ⥤ D) {X Y : C} (i : X ⟶ Y)
+    [∀ {A : C} (f : A ⟶ X), HasPullbacksAlong f]
     [Mono i] [PreservesPullbacksOver F Y] (A B : Over X) :
     PreservesLimit (cospan A.hom B.hom) F := by
   let := preservesPullbacksOverOfMonoBaseChange F i
