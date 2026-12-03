@@ -63,7 +63,7 @@ namespace Domains.Biology.Ecology.TwoFleetFishery
 /-! ### The model -/
 
 /-- **Solutions of the fishery's harvested logistic equation.** `N` solves
-`N' = r N (1 - N / K) - q E N²` on `[0, ∞)`: at every `t ≥ 0` it has the derivative
+`N' = r N (1 - N / K) - q E N²` (`x / 0 = 0`) on `[0, ∞)`: at every `t ≥ 0` it has the derivative
 `r N(t) (1 - N(t) / K) - q E N(t)²` within `[0, ∞)`, one-sided at `t = 0`.
 
 Source: Sorouri, Eshaghi Gordji and Memarbashi (2019), Section 2. -/
@@ -94,7 +94,7 @@ noncomputable def fisheryGame (r K q P C : ℝ) : StrategicGame (Fin 2) (fun _ =
 /-- **Best-response effort in the two-fleet fishery game.** For the other fleet's effort `e`, with
 `A = r² P / (q C)`, `β = r / (q K) + e` and `s = √(β² + A / 27)`, it is Cardano's expression
 `(A (β + s))^{1/3} - (A (s - β))^{1/3} - β` when `e < r (√(P / (q C)) - 1 / (q K))`, and `0`
-otherwise (`x / 0 = 0`; `^{1/3}` is `Real.rpow`).
+otherwise (`x / 0 = 0`, `√x = 0` for `x < 0`; `^{1/3}` is `Real.rpow`).
 
 Source: Sorouri, Eshaghi Gordji and Memarbashi (2019), Section 2. -/
 noncomputable def bestResponse (r K q P C e : ℝ) : ℝ :=
