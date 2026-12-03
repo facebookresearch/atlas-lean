@@ -205,9 +205,9 @@ point `1`, ordinary at points of `(0, 1)`. If `ψ` is differentiable within `[0,
 `C(u, v)`, with derivative `ψ'(C(u, v)) ≠ 0` there, then `u' ↦ C(u', v)` has derivative
 `ψ'(u) / ψ'(C(u, v))` at `u`, within `[0, 1]`; symmetrically, if `ψ` is differentiable within
 `[0, 1]` at `v` and at `C(u, v)`, with `ψ'(C(u, v)) ≠ 0`, then `v' ↦ C(u, v')` has derivative
-`ψ'(v) / ψ'(C(u, v))` at `v`, within `[0, 1]`. No convexity of `ψ` is assumed. Czado and
-Van Keilegom write these partial derivatives `h_{C|T}(v | u) = ∂C/∂u (u, v)` and
-`h_{T|C}(u | v) = ∂C/∂v (u, v)`, and call them conditional distribution functions.
+`ψ'(v) / ψ'(C(u, v))` at `v`, within `[0, 1]`. These are partial derivatives of `C` under the
+stated hypotheses only: no convexity of `ψ` is assumed, so `C` need not be a copula (for
+`ψ(t) = 1 - t²` it is not).
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
 Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 3, the
