@@ -22,20 +22,26 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Density-one zeros and recurrence of constant terms modulo a prime
+# Density-one zeros and recurrence of constant terms modulo prime powers
 
 If a prime divides the constant term of some power of a Laurent polynomial `P` with integer
 coefficients, the zeros of the constant terms of `P ^ n * Q` modulo that prime have density one
 for every Laurent polynomial `Q` with integer coefficients. The residue sequence has arbitrarily
 long zero runs and is uniformly recurrent only if it is zero. If the constant term of some
-positive power of `P` is nonzero modulo the prime, then the residues of the constant terms of
-`P ^ n * Q` are recurrent: each finite block occurs again at some positive shift.
+positive power of `P` is nonzero modulo `p`, the constant terms of `P ^ n * Q` are recurrent
+modulo `p ^ a` for every positive `a`: each finite block occurs again at a positive shift.
+
+For a prime `p` and natural number `a`, suppose that the `p`-th power of an integer Laurent
+polynomial `Pt` agrees with its exponent dilation by `p` coefficientwise modulo `p ^ a`.
+If `p` divides the constant term of some power of `Pt`, then the zeros of the constant terms
+of `Pt ^ n * Q` modulo `p ^ a` have density one for every integer Laurent polynomial `Q`.
 
 ## References
 
 * Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with Applications
   to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2, Lemma 3 (p. 4),
-  Theorem 14 (p. 9), Proposition 15 (p. 10), and Definition 18 and Proposition 19 (p. 11).
+  Theorem 14 (p. 9), Proposition 15 (p. 10), Definition 18 and Proposition 19 (p. 11),
+  Lemma 24 (p. 13), Lemmas 30 and 31 (pp. 14–15), and Proposition 35 (p. 16).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 * Eric S. Rowland and Doron Zeilberger, *A case study in meta-automation: automatic generation
   of congruence automata for combinatorial sequences*, Journal of Difference Equations and
@@ -117,15 +123,17 @@ public theorem IsUniformlyRecurrentSeq.isRecurrentSeq {α : Type*} {s : ℕ → 
 
 open AddMonoidAlgebra
 
-/-- **Constant-term congruence for separated factors.** Let $p$ be a prime and $P,R$ Laurent
-polynomials in $r$ variables over $\mathbb{Z}$. For natural numbers $s,n$, suppose that the
-largest absolute exponent of a variable in any monomial of $R$ is less than $p^s$, taking
-this maximum to be zero when there are no exponents (in particular when $R = 0$ or $r = 0$).
-Then the constant term of $P^{p^s n}R$ is the product of the constant terms of $P^n$ and $R$
-modulo $p$. -/
-public theorem constantTerm_pow_mul_modEq_of_laurentDeg_lt {r p : ℕ} (hp : p.Prime)
-    (P R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (s n : ℕ) (hR : laurentDeg R < p ^ s) :
-    (P ^ (p ^ s * n) * R).coeff 0 ≡ (P ^ n).coeff 0 * R.coeff 0 [ZMOD p] := by
+-- The one-digit congruence, with the modulus and the base kept separate.
+private def CartierStep {r : ℕ} (p : ℕ) (M : ℤ)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) : Prop :=
+  ∀ (R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (n k : ℕ),
+    (P ^ (p * n + k) * R).coeff 0 ≡ (P ^ n * laurentCartier p (P ^ k * R)).coeff 0 [ZMOD M]
+
+-- Reading enough zeros leaves only the constant term of the right factor.
+private theorem split_constantTerm {r p : ℕ} {M : ℤ} (hp : p.Prime)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hstep : CartierStep p M P)
+    (R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (s n : ℕ) (hR : laurentDeg R < p ^ s) :
+    (P ^ (p ^ s * n) * R).coeff 0 ≡ (P ^ n).coeff 0 * R.coeff 0 [ZMOD M] := by
   classical
   induction s generalizing R with
   | zero =>
@@ -157,19 +165,31 @@ public theorem constantTerm_pow_mul_modEq_of_laurentDeg_lt {r p : ℕ} (hp : p.P
         rw [← pow_succ']
         omega
       omega
-    have hstep := constantTerm_pow_mul_modEq_laurentCartier hp P R (p ^ s * n) 0
+    have hstep := hstep R (p ^ s * n) 0
     simp only [Nat.add_zero, pow_zero, one_mul] at hstep
     rw [pow_succ', Nat.mul_assoc]
     exact hstep.trans (by simpa [coeff_laurentCartier hp.ne_zero] using ih _ hdeg)
 
+/-- **Constant-term congruence for separated factors.** Let $p$ be a prime and $P,R$ Laurent
+polynomials in $r$ variables over $\mathbb{Z}$. For natural numbers $s,n$, suppose that the
+largest absolute exponent of a variable in any monomial of $R$ is less than $p^s$, taking
+this maximum to be zero when there are no exponents (in particular when $R = 0$ or $r = 0$).
+Then the constant term of $P^{p^s n}R$ is the product of the constant terms of $P^n$ and $R$
+modulo $p$. -/
+public theorem constantTerm_pow_mul_modEq_of_laurentDeg_lt {r p : ℕ} (hp : p.Prime)
+    (P R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (s n : ℕ) (hR : laurentDeg R < p ^ s) :
+    (P ^ (p ^ s * n) * R).coeff 0 ≡ (P ^ n).coeff 0 * R.coeff 0 [ZMOD p] :=
+  split_constantTerm hp P (constantTerm_pow_mul_modEq_laurentCartier hp P) R s n hR
+
 namespace constantTerm_zero_density_mod_prime
 
 -- Read the low digits first. The bound on the Laurent degree is independent of their number.
-private theorem read_suffix {r p : ℕ} (hp : p.Prime) (P : AddMonoidAlgebra ℤ (Fin r → ℤ))
+private theorem read_suffix {r p : ℕ} {M : ℤ} (hp : p.Prime)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hstep : CartierStep p M P)
     {m : ℕ} (hP : laurentDeg P - 1 ≤ m) (k t : ℕ) (ht : t < p ^ k)
     (R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hR : laurentDeg R ≤ m) :
     ∃ S : AddMonoidAlgebra ℤ (Fin r → ℤ), laurentDeg S ≤ m ∧
-      ∀ n, (P ^ (p ^ k * n + t) * R).coeff 0 ≡ (P ^ n * S).coeff 0 [ZMOD p] := by
+      ∀ n, (P ^ (p ^ k * n + t) * R).coeff 0 ≡ (P ^ n * S).coeff 0 [ZMOD M] := by
   induction k generalizing R t with
   | zero =>
     have : t = 0 := by simpa using ht
@@ -188,13 +208,14 @@ private theorem read_suffix {r p : ℕ} (hp : p.Prime) (P : AddMonoidAlgebra ℤ
       rw [pow_succ', Nat.mul_assoc, Nat.mul_add, Nat.add_assoc, Nat.mul_comm p (t / p)]
       exact congrArg (_ + ·) (Nat.div_add_mod' t p).symm
     rw [he]
-    exact (constantTerm_pow_mul_modEq_laurentCartier hp P R _ d).trans (hseq n)
+    exact (hstep R _ d).trans (hseq n)
 
 -- In base B, one digit forces the residue to vanish for every prefix and suffix.
-private theorem exists_zero_digit {r p : ℕ} (hp : p.Prime)
-    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) {w : ℕ} (hw : (p : ℤ) ∣ (P ^ w).coeff 0) :
+private theorem exists_zero_digit {r p : ℕ} {M : ℤ} (hp : p.Prime)
+    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hstep : CartierStep p M P)
+    {w : ℕ} (hw : M ∣ (P ^ w).coeff 0) :
     ∃ B d : ℕ, 1 < B ∧ d < B ∧ ∀ k h t : ℕ, t < B ^ k →
-      (p : ℤ) ∣ (P ^ ((B * h + d) * B ^ k + t) * Q).coeff 0 := by
+      M ∣ (P ^ ((B * h + d) * B ^ k + t) * Q).coeff 0 := by
   let m := max (laurentDeg P - 1) (laurentDeg Q)
   let s := max (max m (laurentDeg (P ^ w))) (max w 1)
   let a := p ^ s
@@ -207,16 +228,34 @@ private theorem exists_zero_digit {r p : ℕ} (hp : p.Prime)
   intro k h t ht
   have hpow : (a * a) ^ k = p ^ ((s + s) * k) := by rw [pow_mul, pow_add]
   rw [hpow] at ht ⊢
-  obtain ⟨R, hR, hread⟩ := read_suffix hp P (m := m) (le_max_left _ _) _ t ht Q
+  obtain ⟨R, hR, hread⟩ := read_suffix hp P hstep (m := m) (le_max_left _ _) _ t ht Q
     (le_max_right _ _)
   rw [Nat.mul_comm (a * a * h + a * w)]
   apply (hread _).dvd_iff.mpr
   rw [show a * a * h + a * w = a * (a * h + w) by ring]
-  apply (constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P R s _ (hR.trans_lt hm)).dvd_iff.mpr
+  apply (split_constantTerm hp P hstep R s _ (hR.trans_lt hm)).dvd_iff.mpr
   apply dvd_mul_of_dvd_left
   rw [pow_add]
-  apply (constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P (P ^ w) s h hdeg).dvd_iff.mpr
+  apply (split_constantTerm hp P hstep (P ^ w) s h hdeg).dvd_iff.mpr
   exact dvd_mul_of_dvd_right hw _
+
+-- Copies of the witness separated by zeros multiply their constant terms modulo `p ^ a`.
+private theorem exists_dvd_prime_pow {r p a : ℕ} (hp : p.Prime)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hstep : CartierStep p ((p : ℤ) ^ a) P)
+    {w : ℕ} (hw : (p : ℤ) ∣ (P ^ w).coeff 0) : ∃ n, (p : ℤ) ^ a ∣ (P ^ n).coeff 0 := by
+  let s := laurentDeg (P ^ w)
+  have hsep : laurentDeg (P ^ w) < p ^ s := Nat.lt_pow_self hp.one_lt
+  let u : ℕ → ℕ := Nat.rec 0 fun _ n => p ^ s * n + w
+  have hpow (j : ℕ) : (P ^ u j).coeff 0 ≡ ((P ^ w).coeff 0) ^ j [ZMOD (p : ℤ) ^ a] := by
+    induction j with
+    | zero => simp [u]
+    | succ j ih =>
+      change (P ^ (p ^ s * u j + w)).coeff 0 ≡
+        ((P ^ w).coeff 0) ^ (j + 1) [ZMOD (p : ℤ) ^ a]
+      rw [pow_add, pow_succ]
+      exact (split_constantTerm hp P hstep (P ^ w) s (u j) hsep).trans
+        (ih.mul (Int.ModEq.refl _))
+  exact ⟨u a, (hpow a).dvd_iff.mpr (pow_dvd_pow_of_dvd hw a)⟩
 
 open Finset Filter
 open scoped Topology
@@ -337,7 +376,8 @@ public theorem constantTerm_zero_density_mod_prime {r p : ℕ} (hp : p.Prime)
       ((∀ n, (p : ℤ) ∣ (P ^ n * Q).coeff 0) ∨
         ¬ IsUniformlyRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p)) := by
   obtain ⟨w, hw⟩ := hP
-  obtain ⟨B, d, hB, hd, hz⟩ := exists_zero_digit hp P Q hw
+  obtain ⟨B, d, hB, hd, hz⟩ := exists_zero_digit hp P Q
+    (constantTerm_pow_mul_modEq_laurentCartier hp P) hw
   have hruns (L : ℕ) : ∃ i, ∀ t < L, (p : ℤ) ∣ (P ^ (i + t) * Q).coeff 0 := by
     refine ⟨d * B ^ L, fun t ht => ?_⟩
     simpa using hz L 0 t (ht.trans (Nat.lt_pow_self hB))
@@ -349,6 +389,32 @@ public theorem constantTerm_zero_density_mod_prime {r p : ℕ} (hp : p.Prime)
   intro L
   obtain ⟨i, hi⟩ := hruns L
   exact ⟨i, fun t ht => (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (hi t ht)⟩
+
+open constantTerm_zero_density_mod_prime in
+/-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
+number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
+that $\tilde P^p \equiv \tilde P(x^p) \pmod{p^a}$ coefficientwise, where $\tilde P(x^p)$ is
+obtained from $\tilde P$ by replacing each monomial $x^e$ with $x^{pe}$. Write
+$\operatorname{ct}[F]$ for the constant term of a Laurent polynomial $F$, and suppose that $p$
+divides $\operatorname{ct}[\tilde P^{n_0}]$ for some natural number $n_0$. Then for every
+Laurent polynomial $Q$ in $r$ variables with integer coefficients, the set of natural numbers $n$
+such that $p^a$ divides $\operatorname{ct}[\tilde P^n Q]$ has natural density $1$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Lemma 31 (`jis-2026-26.4.2-lem-31`). -/
+public theorem constantTerm_tilde_zero_density {r p a : ℕ} (hp : p.Prime)
+    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (hPt : ∀ j, (Pt ^ p).coeff j ≡
+      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
+    (h : ∃ n₀, (p : ℤ) ∣ (Pt ^ n₀).coeff 0) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
+    ({n : ℕ | (p : ℤ) ^ a ∣ (Pt ^ n * Q).coeff 0} : Set ℕ).HasDensity 1 := by
+  have hstep : CartierStep p ((p : ℤ) ^ a) Pt :=
+    constantTerm_tilde_pow_mul_modEq_laurentCartier hp Pt hPt
+  obtain ⟨w, hw⟩ := h
+  obtain ⟨n, hn⟩ := exists_dvd_prime_pow hp Pt hstep hw
+  obtain ⟨B, d, hB, hd, hz⟩ := exists_zero_digit hp Pt Q hstep hn
+  exact density_of_zero_digit hB hd _ hz
 
 /-- **Recurrence of constant-term sequences modulo a prime.** Let $p$ be a prime and let $P$ and
 $Q$ be Laurent polynomials in $r$ variables with integer coefficients; write $\mathrm{ct}[F]$ for
