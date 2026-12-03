@@ -53,9 +53,9 @@ def totalAugmentationComponentDownInt (n : ℤ) :
 theorem ι_totalAugmentationComponentDownInt_zero (p : ℤ) :
     K.ιTotal (ComplexShape.down ℤ) p 0 p (by change p + 0 = p; omega) ≫
         K.totalAugmentationComponentDownInt A α p = α.f p := by
-  simp only [totalAugmentationComponentDownInt, HomologicalComplex₂.ι_totalDesc,
-    dite_eq_left rfl]
+  simp only [totalAugmentationComponentDownInt, HomologicalComplex₂.ι_totalDesc]
   simp
+  exact Category.comp_id _
 
 /-- Every nonzero resolution-degree summand is killed by the total component. -/
 @[reassoc]
@@ -177,7 +177,8 @@ theorem totalAugmentationDownInt_naturality
     rw [Category.assoc, L.ι_totalAugmentationComponentDownInt_zero B β n,
       ← Category.assoc, K.ι_totalAugmentationComponentDownInt_zero A α n]
     have hc := congrArg (fun k : K.flip.X 0 ⟶ B => k.f n) h
-    simpa only [HomologicalComplex.comp_f] using hc
+    change (f.f n).f 0 ≫ β.f n = α.f n ≫ g.f n at hc
+    exact hc
   · rw [Category.assoc, L.ι_totalAugmentationComponentDownInt_ne_zero B β p q n hpq hq,
       Limits.comp_zero, ← Category.assoc,
       K.ι_totalAugmentationComponentDownInt_ne_zero A α p q n hpq hq,

@@ -91,7 +91,7 @@ instance boundariesFunctor_additive (C : Type u) [Category.{v} C] [Abelian C]
     change boundariesMap (f + g) i = boundariesMap f i + boundariesMap g i
     apply (cancel_mono (kernel.ι (L.homologyπ i))).1
     simp only [boundariesMap_ι, Preadditive.add_comp]
-    have h := (cyclesFunctor C c i).map_add f g
+    have h := (cyclesFunctor C c i).map_add (f := f) (g := g)
     change cyclesMap (f + g) i = cyclesMap f i + cyclesMap g i at h
     rw [h, Preadditive.comp_add]
 
@@ -99,15 +99,17 @@ instance boundariesFunctor_additive (C : Type u) [Category.{v} C] [Abelian C]
 @[reassoc]
 theorem incomingImageKernelIso_naturality {K L : HomologicalComplex C c}
     (f : K ⟶ L) (i : ι) :
-    Abelian.image.map ((cyclesImageArrowFunctor (C := C) (c := c) (c.prev i) i).map f) ≫
+    (Abelian.im (C := C)).map
+        ((cyclesImageArrowFunctor (C := C) (c := c) (c.prev i) i).map f) ≫
         (incomingImageKernelIso L i).hom =
       (incomingImageKernelIso K i).hom ≫ boundariesMap f i := by
   apply (cancel_mono (kernel.ι (L.homologyπ i))).1
+  simp only [Category.assoc]
   calc
-    _ = Abelian.image.map
+    _ = (Abelian.im (C := C)).map
         ((cyclesImageArrowFunctor (C := C) (c := c) (c.prev i) i).map f) ≫
           boundaryCyclesMap L (c.prev i) i := by
-      rw [Category.assoc, incomingImageKernelIso_hom_ι]
+      rw [incomingImageKernelIso_hom_ι]
     _ = boundaryCyclesMap K (c.prev i) i ≫ cyclesMap f i :=
       boundaryCyclesMap_naturality f (c.prev i) i
     _ = (incomingImageKernelIso K i).hom ≫

@@ -229,6 +229,11 @@ theorem Splitting.homologyInclusion_comp_map_comp_projection
     change (s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i) ≫
       f.f i ≫ t.homologyProjection.f i = 0
     rw [Category.assoc, ← f.comm_assoc, t.d_homologyProjection_f, comp_zero, comp_zero]
+  have hcycle : K.iCycles i ≫ f.f i ≫ t.homologyProjection.f i =
+      K.homologyπ i ≫ homologyMap f i := by
+    rw [← Category.assoc, ← cyclesMap_i f i, Category.assoc,
+      t.iCycles_homologyProjection_f]
+    exact (homologyπ_naturality f i).symm
   apply (cancel_epi (K.homologyπ i)).1
   calc
     _ = (K.iCycles i ≫ (𝟙 (K.X i) - prevD i s.normalize.hom)) ≫
@@ -237,9 +242,7 @@ theorem Splitting.homologyInclusion_comp_map_comp_projection
         s.homologyπ_homologyInclusionComponent]
     _ = K.iCycles i ≫ f.f i ≫ t.homologyProjection.f i := by
       rw [Category.assoc, Preadditive.sub_comp, Category.id_comp, hb, sub_zero]
-    _ = cyclesMap f i ≫ L.homologyπ i := by
-      rw [← cyclesMap_i f i, Category.assoc, t.iCycles_homologyProjection_f]
-    _ = K.homologyπ i ≫ homologyMap f i := (homologyπ_naturality f i).symm
+    _ = K.homologyπ i ≫ homologyMap f i := hcycle
 
 end GlobalSourceHomology
 
