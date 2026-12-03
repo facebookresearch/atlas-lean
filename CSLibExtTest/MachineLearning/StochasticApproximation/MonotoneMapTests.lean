@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.StochasticApproximation.MonotoneMap
+public import CSLibExtTest.MachineLearning.StochasticApproximation.ContractionTests
 public import CSLibExt.Algorithms.Lean.MDP.QBellman
 public import Mathlib.Analysis.PSeries
 public import Mathlib.MeasureTheory.Measure.DiracProba
@@ -38,102 +39,9 @@ open Cslib.MachineLearning.StochasticApproximation.ScaledIterate
 open Cslib.MachineLearning.StochasticApproximation.Boundedness
 open Cslib.MachineLearning.StochasticApproximation.Contraction
 open Cslib.MachineLearning.StochasticApproximation.MonotoneMap
+open Cslib.MachineLearning.ContractionTests
 
-/-! ### Shared models (copied from the contraction tests) -/
-
-def unitWeight : Unit → ℝ := fun _ => 1
-
-/-- The constant filtration of the one-point space. -/
-def unitFiltration : Filtration ℕ (inferInstance : MeasurableSpace Unit) := ⊤
-
-/-- Harmonic step sizes `α t = 1 / (t + 1)`. -/
-noncomputable def harmonicStep {ι Ω : Type*} : ι → ℕ → Ω → ℝ := fun _ t _ => 1 / ((t : ℝ) + 1)
-
-theorem harmonicStep_mem {ι Ω : Type*} (i : ι) (t : ℕ) (ω : Ω) :
-    harmonicStep i t ω ∈ Set.Icc (0 : ℝ) 1 := by
-  simp only [harmonicStep, Set.mem_Icc]
-  have hpos : (0 : ℝ) < (t : ℝ) + 1 := by positivity
-  have hle : (1 : ℝ) ≤ (t : ℝ) + 1 := by
-    have hn := Nat.cast_nonneg (α := ℝ) t
-    linarith
-  exact ⟨le_of_lt (one_div_pos.mpr hpos), (div_le_one hpos).mpr hle⟩
-
-theorem harmonicStep_tendsto {ι Ω : Type*} (i : ι) (ω : Ω) :
-    Tendsto (fun n => ∑ t ∈ Finset.range n, harmonicStep i t ω) atTop atTop := by
-  simpa [harmonicStep] using
-    Real.tendsto_sum_range_one_div_nat_succ_atTop
-
-private theorem sa_t_sq_aux (n : ℕ) :
-    ∑ t ∈ Finset.range n, (1 / ((t : ℝ) + 1)) ^ 2 ≤
-      2 - 2 / ((n : ℝ) + 1) := by
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    rw [Finset.sum_range_succ]
-    have h1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have h2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
-    have hcast : ((n + 1 : ℕ) : ℝ) + 1 = (n : ℝ) + 2 := by
-      push_cast
-      ring
-    rw [hcast]
-    have hterm : (1 / ((n : ℝ) + 1)) ^ 2 ≤
-        2 / ((n : ℝ) + 1) - 2 / ((n : ℝ) + 2) := by
-      have h1n : (n : ℝ) + 1 ≠ 0 := ne_of_gt h1
-      have h2n : (n : ℝ) + 2 ≠ 0 := ne_of_gt h2
-      field_simp
-      nlinarith [Nat.cast_nonneg (α := ℝ) n]
-    linarith
-
-theorem harmonicStep_sq_le {ι Ω : Type*} (i : ι) (ω : Ω) (n : ℕ) :
-    ∑ t ∈ Finset.range n, harmonicStep i t ω ^ 2 ≤ 2 := by
-  simp only [harmonicStep]
-  calc ∑ t ∈ Finset.range n, (1 / ((t : ℝ) + 1)) ^ 2
-      ≤ 2 - 2 / ((n : ℝ) + 1) := sa_t_sq_aux n
-    _ ≤ 2 := by
-      have hnn : (0 : ℝ) ≤ 2 / ((n : ℝ) + 1) := by positivity
-      linarith
-
-/-- Every function on the one-point space is strongly measurable, for every σ-algebra. -/
-theorem stronglyMeasurable_unit {m : MeasurableSpace Unit} {β : Type*} [TopologicalSpace β]
-    (f : Unit → β) : StronglyMeasurable[m] f := by
-  have hf : f = fun _ => f () := by
-    funext u
-    cases u
-    rfl
-  rw [hf]
-  exact stronglyMeasurable_const
-
-private theorem sa_t_centered_zero {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {μ : Measure[m0] Ω} {m : MeasurableSpace Ω} {B : Ω → ℝ}
-    (hB : ∀ ω, B ω = 0) : IsCenteredNoise m μ (fun _ => 0) B := by
-  refine ⟨?_, ?_⟩
-  · have h0 : (fun _ : Ω => ENNReal.ofReal ((0 : ℝ) ^ 2)) = 0 := by
-      funext ω
-      simp
-    have hB0 : (fun ω : Ω => ENNReal.ofReal (B ω)) = 0 := by
-      funext ω
-      simp [hB ω]
-    rw [h0, hB0, condLExp_zero]
-  · have hpos : (fun _ : Ω => ENNReal.ofReal (0 : ℝ)) = 0 := by
-      funext ω
-      simp
-    have hneg : (fun _ : Ω => ENNReal.ofReal (-(0 : ℝ))) = 0 := by
-      funext ω
-      simp
-    rw [hpos, hneg, condLExp_zero]
-
-/-- The halving map toward `1`. -/
-noncomputable def halveMap : (Unit → ℝ) → Unit → ℝ := fun y i => (y i + 1) / 2
-
-/-- Its asynchronous iterate from `0` with harmonic steps, zero noise and no delays. -/
-noncomputable def halveIterate : ℕ → Unit → Unit → ℝ
-  | 0, _, _ => 0
-  | t + 1, ω, i =>
-      halveIterate t ω i +
-        harmonicStep i t ω * ((halveIterate t ω i + 1) / 2 - halveIterate t ω i)
-
-/-- The stuck iterate of `F y = y / 2` from `x 0 = 1` when every read is the initial state. -/
-noncomputable def stuckIterate : ℕ → Unit → Unit → ℝ := fun t _ _ => if t = 0 then 1 else 1 / 2
+/-! ### Shared one-point models from the contraction tests -/
 
 /-! ### Positive controls -/
 
