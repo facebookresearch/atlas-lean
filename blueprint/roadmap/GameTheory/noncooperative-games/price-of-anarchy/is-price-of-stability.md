@@ -9,4 +9,4 @@ Then $\rho = \inf_{\sigma \in E} \sum_s \sigma(s)\, C(s) / \mathrm{OPT}$, and no
 ## Sources
 
 - E. Anshelevich, A. Dasgupta, J. Kleinberg, É. Tardos, T. Wexler and T. Roughgarden, *The price of stability for network design with fair cost allocation*, SIAM Journal on Computing, <https://doi.org/10.1137/070680096>: the abstract (the price of stability as the ratio of the cost of the best Nash equilibrium to the optimum) and Section 1, read in the authors' copy, <https://timroughgarden.org/papers/pos.pdf>.
-- AGTA Lecture 12: Inefficiency of Equilibria — University of Edinburgh, Algorithmic Game Theory and its Applications (2025), slide "Price of Stability (Anshelevich et al. 2006)" (the definitions for social costs). <https://opencourse.inf.ed.ac.uk/sites/default/files/2025-02/agta_-_lecture_12_-_inefficiency_of_equilibria.pdf>
+- AGTA Lecture 12: Inefficiency of Equilibria — University of Edinburgh, Algorithmic Game Theory and its Applications (2025), slide "Definitions Lookup" (the definitions for social costs). <https://opencourse.inf.ed.ac.uk/sites/default/files/2025-02/agta_-_lecture_12_-_inefficiency_of_equilibria.pdf>
