@@ -21,7 +21,7 @@ has marginals `p_j` and `p_i`, which leaves one degree of freedom, its entry `q�
 `c + p_j p_i` to give the pair a target covariance `c`, clamped so that the table stays a
 probability table: `q₁₁ = max {0, p_j + p_i - 1, min {p_j, p_i, c + p_j p_i}}`.
 
-Properties take values in `Bool`, with `true` for `1`. The tree is a
+Properties take values in `Bool`, with `true` for `1`. The tree is an
 `InformationTheory.DependenceForest` whose only variable without a parent is the root, and the
 joint law is its `tableLaw` (`MathlibExt/InformationTheory/DependenceForestLaw.lean`).
 
@@ -35,16 +35,17 @@ joint law is its `tableLaw` (`MathlibExt/InformationTheory/DependenceForestLaw.l
 
 ## Main results
 
-* `covariance_matched_joint_tables`: the clamped table is a probability table with the prescribed
-  marginals (Lemma 1 of the source); when it misses the target, no probability table with these
-  marginals has its entry `q₁₁` beyond it (Lemmas 2 and 3), so its covariance is as close to the
-  target as the marginals allow, and equal to it when the target can be met; and the joint law of
-  a tree network is a probability law whose marginals are the `p_i`, whose law on each edge is the
-  clamped table, and which factorizes as above with its own marginals.
+* `covariance_matched_joint_tables`: a table with the prescribed sums is determined by its entry
+  `q₁₁`, and it is a probability table exactly when `q₁₁` lies in
+  `[max {0, p + p' - 1}, min {p, p'}]`; the clamped table is a probability table with the
+  prescribed marginals (Lemma 1 of the source); when it misses the target, no probability table
+  with these marginals has its entry `q₁₁` beyond it (Lemmas 2 and 3), so its covariance is as
+  close to the target as the marginals allow, and equal to it when the target can be met; and the
+  joint law of a tree network is a probability law whose marginals are the `p_i`, whose law on
+  each edge is the clamped table, and which factorizes as above with its own marginals.
 
-The proofs for one pair go through the interval `[max {0, p + p' - 1}, min {p, p'}]` of the
-entries `q₁₁` of the probability tables with marginals `p` and `p'`, onto which the clamp projects
-the target `c + p p'`. The laws of the network come from
+The proofs for one pair go through that interval, onto which the clamp projects the target
+`c + p p'`. The laws of the network come from
 `InformationTheory.DependenceForest.sum_mul_tableLaw` and its companions.
 
 ## References
