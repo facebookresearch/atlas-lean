@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
+public import CSLibExt.Bioinformatics.Assembly.DeBruijn
 public import Mathlib.Data.Fintype.Card
+import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -21,7 +22,8 @@ add to the index only those `k`-mers of a D-list `D` of background sequences (by
 genome) that flank such shared stretches: along a sequence of `D`, the `k`-mer right before a
 maximal run of consecutive `k`-mers of `T` and the `k`-mer right after it. These distinguishing
 flanking `k`-mers (DFKs) are left uncoloured in the index, so that a read containing one is
-masked.
+masked. Only the set of DFKs is modelled here, not the index, its colours, pseudoalignment or
+masking.
 
 Here `kmerSet k S` is the set of distinct `k`-mers of the sequences `S`. The `k`-mers of the de
 Bruijn graph of the targets, compacted or not, are those of `kmerSet k T`, so `N_k` and `M_k` are
@@ -34,9 +36,10 @@ endpoint is in it.
 ## Main results
 
 * `mem_distinguishingFlankingKmers_iff_flank`: the DFKs are exactly the `k`-mers that are not
-  `k`-mers of `T` and lie, in a sequence of `D`, immediately upstream or immediately downstream of
-  an occurrence of a maximal substring of length at least `k` contained in a sequence of `T`
-  (`IsMaximalShared`).
+  `k`-mers of `T` and lie, in a sequence `s` of `D`, immediately upstream or immediately downstream
+  of a substring of `s` of length at least `k` that is contained in a sequence of `T` but,
+  extended by one letter of `s` to the left or to the right, is contained in no sequence of `T`
+  (`IsMaximalShared`; maximality is that of an occurrence in `s`, not among shared strings).
 * `card_distinguishingFlankingKmers_le`: over an alphabet of `q` letters, at most `q` DFKs precede
   a word and at most `q` follow it, at most `q - 1` on a side where a `k`-mer of `T` precedes or
   follows it, and there are at most `min(2 q N_k, M_k)` DFKs.
@@ -45,9 +48,20 @@ endpoint is in it.
   where a `k`-mer of `T` flanks it, and at most `min(8 N_k, M_k) ≤ 8 min(N_k, M_k)` DFKs.
 
 The bound is attained: for `k = 3`, the target `ACG` and the D-list `AACGA`, `CACGC`, `GACGG`,
-`TACGT` there are eight DFKs and `N_k = 1`, as the tests check. The source's Lemma 1 states
-`min(6 N_k, M_k)`; its proof assumes that a `k`-mer of the de Bruijn graph flanks every `k`-mer of
-the graph on each side, and this example shows that `6 N_k` fails without that.
+`TACGT` there are eight DFKs and `N_k = 1`, as the tests check. The source's Lemma 1 states that
+the worst-case space of the DFKs is `O(min(N_k, M_k))`; counting the stored `k`-mers, this holds
+with constant `8` (`card_distinguishingFlankingKmers_le_of_card_eq_four`). Its proof derives
+`min(6 N_k, M_k)` by assuming that a `k`-mer of the de Bruijn graph flanks every `k`-mer of the
+graph on each side; this example shows that `6 N_k` fails without that, so the proof's constant
+`6` becomes `8`.
+
+The source's printed Algorithm 1 uses `lb = -1` both for a leading position not yet set and for
+a run of `k`-mers of the graph that starts at position `0`. When such a run continues on another
+unitig, or at another position of its unitig, the pseudocode sets `lb` again, and then adds a
+`k`-mer of the graph as a leading DFK: for `k = 2`, the targets `ACG` and `ACT` and the D-list
+`ACGA`, it adds `AC` as well as `GA`. Like the source's prose and the proof of Lemma 1, which take
+the flanking `k`-mers that are not in the graph, `distinguishingFlankingKmers` corrects that slip
+and gives `GA` alone there, as the tests check.
 
 As in the source's own description of its algorithm, a `k`-mer is not identified with its reverse
 complement and each DFK is a single `k`-mer (an overhang of one); the canonical `k`-mers and the
@@ -158,11 +172,12 @@ theorem mem_distinguishingFlankingKmers {k : ℕ} {T D : List (List α)} {x : Li
 
 /-- **Distinguishing flanking k-mers flank maximal shared substrings.** A word `x` is a
 distinguishing flanking `k`-mer of the targets `T` and the D-list `D` exactly when `x` is not a
-`k`-mer of a sequence of `T` and, for some sequence `s` of `D` and some occurrence
-`s.extract i j` in `s` of a maximal substring of length at least `k` contained in a sequence of
-`T` (`IsMaximalShared`), `x` is the `k`-mer of `s` immediately upstream of it (starting at
-position `i - 1`, for `0 < i`) or the one immediately downstream of it (ending at position `j`,
-for `j < |s|`).
+`k`-mer of a sequence of `T` and, for some sequence `s` of `D` and positions `i + k ≤ j ≤ |s|`
+such that the substring `s.extract i j` (the letters of `s` at the positions `i ≤ p < j`) is
+contained in some sequence of `T` but, extended by one letter of `s` to the left or to the right,
+is contained in no sequence of `T` (`IsMaximalShared`), `x` is the `k`-mer of `s` immediately
+upstream of that substring (starting at position `i - 1`, for `0 < i`) or the one immediately
+downstream of it (ending at position `j`, for `j < |s|`).
 
 Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
 and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
@@ -367,8 +382,9 @@ there are at most `min(2 q N_k, M_k)` DFKs.
 
 Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
 and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
-"Generating DFKs", Lemma 1 and its proof, which give `min(6 N_k, M_k)` over four letters by assuming
-that every `k`-mer of the de Bruijn graph has a neighbour in it on each side. -/
+"Generating DFKs", Lemma 1 (the `O(min(N_k, M_k))` space bound over four letters) and its proof,
+whose bound `min(6 N_k, M_k)` assumes that every `k`-mer of the de Bruijn graph has a neighbour in
+it on each side. -/
 theorem card_distinguishingFlankingKmers_le [Fintype α] (k : ℕ) (T D : List (List α)) :
     (∀ y : List α,
       ((distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast)).card ≤ Fintype.card α ∧
@@ -397,8 +413,9 @@ hence at most `8 min(N_k, M_k)`, so their number is `O(min(N_k, M_k))` with cons
 
 Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
 and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
-"Generating DFKs", Lemma 1 and its proof, which give `min(6 N_k, M_k)` by assuming that every
-`k`-mer of the de Bruijn graph has a neighbour in it on each side. -/
+"Generating DFKs", Lemma 1 (the `O(min(N_k, M_k))` space bound) and its proof, whose bound
+`min(6 N_k, M_k)` assumes that every `k`-mer of the de Bruijn graph has a neighbour in it on each
+side; without that assumption, the bound here has `8` in place of `6`. -/
 theorem card_distinguishingFlankingKmers_le_of_card_eq_four [Fintype α]
     (hα : Fintype.card α = 4) (k : ℕ) (T D : List (List α)) :
     (∀ y ∈ kmerSet k T,
