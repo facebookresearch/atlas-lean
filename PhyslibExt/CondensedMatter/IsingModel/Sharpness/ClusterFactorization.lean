@@ -621,8 +621,7 @@ lemma notConnComp_congr (m m' : Current V) (S : Finset V) (g : V) (hg : g ∉ S)
     rw [hsub]
 
 lemma claim2_ising (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (g : V) (hg : g ∉ S)
-    (zero x : V) (h0 : zero ∈ S) (hx : x ∈ S)
-    (hZ : currentSum G β (couplingIn J S) ∅ ≠ 0) :
+    (zero x : V) (h0 : zero ∈ S) (hx : x ∈ S) :
     (∑' pq : (↥G.edgeFinset → ℕ) × (↥G.edgeFinset → ℕ),
         (if sources G (ofEdgeFun G pq.1) = {zero, x} then weight G β J (ofEdgeFun G pq.1) else 0)
           * (if sources G (ofEdgeFun G pq.2) = ∅ then weight G β J (ofEdgeFun G pq.2) else 0)
@@ -634,6 +633,8 @@ lemma claim2_ising (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (g : V) (hg : 
             * (if sources G (ofEdgeFun G pq.2) = ∅ then weight G β J (ofEdgeFun G pq.2) else 0)
             * (if notConnComp G (fun e => ofEdgeFun G pq.1 e + ofEdgeFun G pq.2 e) g = S
                 then 1 else 0)) := by
+  have hZ : currentSum G β (couplingIn J S) ∅ ≠ 0 := fun h =>
+    (partitionJ_pos G β (couplingIn J S)).ne' (by rw [partitionJ_eq_currentSum, h, mul_zero])
   classical
   exact claim2_abstract G β J S (fun m => notConnComp G m g = S)
     (fun m hm => noCrossing_of_event G m S g hg hm)

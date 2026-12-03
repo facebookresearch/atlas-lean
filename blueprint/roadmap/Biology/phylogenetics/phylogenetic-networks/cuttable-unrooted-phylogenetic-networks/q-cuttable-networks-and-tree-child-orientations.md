@@ -20,6 +20,11 @@ Hence $q$-cuttability can be recognized in polynomial time.
 
 For every $k\ge0$ and $q\ge1$ there is a $q$-cuttable network that is strictly level-$k$, so the classes are not contained in any bounded-level class.
 
+## Depends on
+
+- [Tree-child networks](../classes-of-phylogenetic-networks/tree-child-networks.md)
+- [Orchard networks and cherry picking](../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
+
 ## Expansion
 
 For a $2$-cuttable network, deleting a suitable set $S'$ of chain edges leaves a spanning tree with leaf set $X$. Placing the root on a cut-edge and directing all tree edges away from it fixes most of the orientation. In each blob, the deleted chain edges are grouped through an auxiliary multigraph of maximum degree $2$ (so its components are paths and cycles), and the edges of each component are oriented consistently along one path through the blob. The heads of these arcs become the reticulations; the structure of chains rules out stacked or sibling reticulations, and the fact that each blob has a unique entry vertex rules out directed cycles. The resulting rooted network is tree-child, which also gives the orchard property and the rooted tree-child bound of at most $|X|-1$ reticulations.
