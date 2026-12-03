@@ -29,7 +29,7 @@ with unknown intercepts `μ`, coefficients `B₁` of observed covariates `X₁`,
 `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`, `e g = max_n Λ g n`, `Q = Λ - e 1_Nᵀ`,
 
 and draws `ỹ g n ∣ y g n ~ Binomial(y g n, 2 ^ q g n)`. Since `Q ≤ 0` entrywise, every
-`2 ^ q g n` lies in `(0, 1]`, and by Poisson binomial thinning
+`2 ^ q g n` lies in `(0, 1]`, and by binomial thinning of a Poisson law
 `ỹ g n ~ Poisson(2 ^ θ̃ g n)` with (Eqs. (12)–(15))
 
 `Θ̃ = Θ + Q = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`.
@@ -53,7 +53,7 @@ thinning acts on the mean of every component), and for the mean of any count law
 * `thinningExponent_nonpos`, `exists_thinningExponent_eq_zero`, `rowMax_le_of_forall_le`: `Q ≤ 0`,
   each gene keeps all reads in some sample, and `e` is the least row shift with `Q ≤ 0`.
 * `logMean_add_thinningExponent`, `thinnedLogMean_eq_logMean_add_signal`: Eqs. (12)–(15).
-* `hasLaw_thinned_poisson`: the Proposition for Poisson counts.
+* `hasLaw_thinned_poisson`: signal addition to Poisson counts, `ỹ g n ~ Poisson(2 ^ θ̃ g n)`.
 * `hasLaw_thinned_negBinomial`, `hasLaw_thinned_negBinomialMixture`: the same for negative
   binomial counts and their mixtures.
 * `lintegral_thinned`: `log₂ E ỹ = θ̃` whenever `log₂ E y = θ`, for any count law.
@@ -74,7 +74,9 @@ matrices have no entries and the maximum `e` is `0` by convention.
 ## References
 
 * D. Gerard, *Data-based RNA-seq simulations by binomial thinning*, BMC Bioinformatics 21 (2020),
-  206, Eqs. (1)–(15), Lemma 1, Procedure 1 and Note 1.
+  206 (PMC7245910), Eqs. (1)–(15), Lemma 1, Procedure 1 and Note 1; after Lemma 1 the main text
+  places its generalizations to negative binomial distributions and their mixtures in Additional
+  file 1, Section S1.2.
 -/
 
 @[expose] public section
@@ -187,8 +189,10 @@ theorem powTwoProb_pos (q : ℝ) (hq : q ≤ 0) : 0 < (powTwoProb q hq : ℝ) :=
   rw [coe_powTwoProb]
   positivity
 
-/-- **Thinning probabilities** (Gerard 2020, Procedure 1, step 5). The probability `2 ^ q g n`,
-in `(0, 1]`, with which each read of gene `g` in sample `n` is kept, for `Q = Λ - e 1_Nᵀ`. -/
+/-- **Thinning probabilities** (Gerard 2020, Procedure 1, step 5). For a `G × N` matrix `Λ` with
+row maxima `e g = max_n Λ g n` and thinning exponents `Q = Λ - e 1_Nᵀ`, the probability
+`2 ^ q g n = 2 ^ (Λ g n - e g)`, in `(0, 1]`, with which each read of gene `g` in sample `n` is
+kept. -/
 noncomputable def thinningProb [Finite N] (Λ : Matrix G N ℝ) (g : G) (n : N) : unitInterval :=
   powTwoProb (thinningExponent Λ g n) (thinningExponent_nonpos Λ g n)
 
@@ -198,8 +202,9 @@ theorem coe_thinningProb [Finite N] (Λ : Matrix G N ℝ) (g : G) (n : N) :
   rw [thinningProb, coe_powTwoProb, thinningExponent_apply]
 
 /-- **Log-linear mean model of the thinned counts** (Gerard 2020, Eq. (14)). The `G × N` matrix
-`Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`, where `e` is the row-wise maximum
-of the added signal `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` and `Π = σ.permMatrix ℝ`. -/
+`Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`, where `Π = σ.permMatrix ℝ` is the
+permutation matrix of a permutation `σ` of the samples (so `(Π X₃) n = X₃ (σ n)`) and `e` is the
+row-wise maximum, `e g = max_n Λ g n`, of the added signal `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`. -/
 noncomputable def thinnedLogMean [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     (μ : G → ℝ) (B₁ : Matrix G P₁ ℝ) (X₁ : Matrix N P₁ ℝ)
@@ -211,10 +216,15 @@ noncomputable def thinnedLogMean [Fintype N] [DecidableEq N] [Fintype P₁] [Fin
 
 /-! ### Log-linear addition -/
 
-/-- **Thinning adds the signal on the log scale** (Gerard 2020, Eqs. (12)–(14)). For the model
-`Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω` and the thinning exponents `Q = Λ - e 1_Nᵀ` of the signal
-`Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`,
-`Θ + Q = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω = Θ̃`. -/
+/-- **Thinning adds the signal on the log scale** (Gerard 2020, Eqs. (12)–(14)). Let
+`Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω` be the log2 mean matrix, `Π = σ.permMatrix ℝ` the permutation
+matrix of a permutation `σ` of the samples (so `(Π X₃) n = X₃ (σ n)`),
+`Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added signal, `e g = max_n Λ g n` its row maxima and
+`Q = Λ - e 1_Nᵀ` the thinning exponents. Then
+`Θ + Q = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω = Θ̃`.
+
+Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
+(2020), 206 (PMC7245910), Eqs. (12)–(14). -/
 theorem logMean_add_thinningExponent [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     (μ : G → ℝ) (B₁ : Matrix G P₁ ℝ) (X₁ : Matrix N P₁ ℝ)
@@ -227,9 +237,16 @@ theorem logMean_add_thinningExponent [Fintype N] [DecidableEq N] [Fintype P₁] 
     vecMulVec_apply, Pi.sub_apply]
   ring
 
-/-- **The thinned counts follow the same model** (Gerard 2020, Eq. (15)). `Θ̃` is the log-linear
-model of Eq. (1) with intercept `μ̃ = μ - e` plus the known added signal
-`Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`; the unknown `B₁`, `A`, `Z` and `Ω` are unchanged. -/
+/-- **The thinned counts follow the same model** (Gerard 2020, Eq. (15)). Let
+`Π = σ.permMatrix ℝ` be the permutation matrix of a permutation `σ` of the samples (so
+`(Π X₃) n = X₃ (σ n)`), `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added signal and `e g = max_n Λ g n` its row
+maxima. Then `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω` equals
+`μ̃ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω + Λ` with `μ̃ = μ - e`: the log-linear model
+`μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω` with a new intercept, plus the known added signal; the unknown `B₁`,
+`A`, `Z` and `Ω` are unchanged.
+
+Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
+(2020), 206 (PMC7245910), Eq. (15). -/
 theorem thinnedLogMean_eq_logMean_add_signal [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     (μ : G → ℝ) (B₁ : Matrix G P₁ ℝ)
@@ -278,19 +295,21 @@ theorem binomialThinning_negBinomialMixture_two_rpow {ι : Type*} (w : ι → �
   funext i
   rw [coe_powTwoProb, ← Real.rpow_add two_pos, add_comm q (θ i)]
 
-/-! ### The Proposition -/
+/-! ### Signal addition: laws and means of the thinned counts -/
 
 /-- **Signal addition to Poisson log-linear counts by binomial thinning** (Gerard 2020, Lemma 1,
 Procedure 1 and Eqs. (12)–(15)). Let the count `Y g n` of gene `g` in sample `n` be
-`Poisson(2 ^ θ g n)` with `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`, and let the thinned count `Y' g n`
-satisfy `Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`, where `Q = Λ - e 1_Nᵀ`,
-`Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` and `e g = max_n Λ g n`; that is, `(Y g n, Y' g n)` has joint law
+`Poisson(2 ^ θ g n)` with `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`. Let `Π = σ.permMatrix ℝ` be the
+permutation matrix of a permutation `σ` of the samples (so `(Π X₃) n = X₃ (σ n)`),
+`Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added signal, `e g = max_n Λ g n` its row maxima and
+`Q = Λ - e 1_Nᵀ` the thinning exponents, and let the thinned count `Y' g n` satisfy
+`Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`; that is, `(Y g n, Y' g n)` has joint law
 `Poisson(2 ^ θ g n) ⊗ₘ binomialKernel (2 ^ q g n)`. Then `Y' g n ~ Poisson(2 ^ θ̃ g n)` with
 `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`. The permutation `σ` is fixed, so
 the conclusion holds conditionally on a permutation drawn independently of the counts.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, Eqs. (1), (2), (12)–(15), Lemma 1 and Procedure 1. -/
+(2020), 206 (PMC7245910), Eqs. (1), (2), (12)–(15), Lemma 1 and Procedure 1. -/
 theorem hasLaw_thinned_poisson [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     {S : Type*} {mS : MeasurableSpace S} {P : Measure S}
@@ -308,13 +327,17 @@ theorem hasLaw_thinned_poisson [Fintype N] [DecidableEq N] [Fintype P₁] [Finty
 
 /-- **Signal addition to negative binomial log-linear counts by binomial thinning** (Gerard 2020,
 Procedure 1 with the negative binomial generalization of Lemma 1). Let `Y g n` be negative
-binomial with size `φ g > 0` and mean `2 ^ θ g n`, `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`, and let
-`Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)` with `Q = Λ - e 1_Nᵀ` as in Procedure 1. Then
-`Y' g n` is negative binomial with the same size `φ g` and mean `2 ^ θ̃ g n`, where
+binomial with size `φ g > 0` and mean `2 ^ θ g n`, where `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`. Let
+`Π = σ.permMatrix ℝ` be the permutation matrix of a permutation `σ` of the samples (so
+`(Π X₃) n = X₃ (σ n)`), `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added signal, `e g = max_n Λ g n` its row
+maxima and `Q = Λ - e 1_Nᵀ` the thinning exponents, and let
+`Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`. Then `Y' g n` is negative binomial with the same
+size `φ g` and mean `2 ^ θ̃ g n`, where
 `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, Note 1, Lemma 1 and the remark after it, and Procedure 1. -/
+(2020), 206 (PMC7245910), Note 1, Lemma 1 and Procedure 1; after Lemma 1 the main text places
+its generalization to negative binomial distributions in Additional file 1, Section S1.2. -/
 theorem hasLaw_thinned_negBinomial [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     {S : Type*} {mS : MeasurableSpace S} {P : Measure S}
@@ -334,14 +357,18 @@ theorem hasLaw_thinned_negBinomial [Fintype N] [DecidableEq N] [Fintype P₁] [F
 /-- **Signal addition to negative binomial mixture counts by binomial thinning** (Gerard 2020,
 Procedure 1 with the mixture generalization of Lemma 1). Let `Y g n` have the mixture law
 `∑ i, w i • NB(φ i g, 2 ^ Θᵢ g n)` with weights `w i ∈ [0, ∞]`, sizes `φ i g > 0` and a log2 mean
-matrix `Θᵢ` for each component, and let `Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)` with
-`Q = Λ - e 1_Nᵀ` the thinning exponents of the signal `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ`. Then `Y' g n` has
-the mixture law `∑ i, w i • NB(φ i g, 2 ^ (Θᵢ + Q) g n)`: the weights and sizes are kept and
-every component's log2 mean gains `Q`. For log-linear components `Θᵢ = μᵢ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`
-this is `logMean_add_thinningExponent` componentwise.
+matrix `Θᵢ` for each component. Let `Π = σ.permMatrix ℝ` be the permutation matrix of a
+permutation `σ` of the samples (so `(Π X₃) n = X₃ (σ n)`), `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added
+signal, `e g = max_n Λ g n` its row maxima and `Q = Λ - e 1_Nᵀ` the thinning exponents, and let
+`Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`. Then `Y' g n` has the mixture law
+`∑ i, w i • NB(φ i g, 2 ^ (Θᵢ + Q) g n)`: the weights and sizes are kept and every component's
+log2 mean gains `Q`. For log-linear components `Θᵢ = μᵢ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω` this is
+`logMean_add_thinningExponent` componentwise.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, Note 1, Lemma 1 and the remark after it, and Procedure 1. -/
+(2020), 206 (PMC7245910), Note 1, Lemma 1 and Procedure 1; after Lemma 1 the main text places
+its generalization to mixtures of negative binomial distributions in Additional file 1,
+Section S1.2. -/
 theorem hasLaw_thinned_negBinomialMixture [Fintype N] [DecidableEq N] [Fintype P₂]
     [Fintype P₃] {S : Type*} {mS : MeasurableSpace S} {P : Measure S}
     {ι : Type*} (w : ι → ℝ≥0∞) {φ : ι → G → ℝ} (hφ : ∀ i g, 0 < φ i g)
@@ -358,14 +385,16 @@ theorem hasLaw_thinned_negBinomialMixture [Fintype N] [DecidableEq N] [Fintype P
   simpa only [Matrix.add_apply] using h'
 
 /-- **Thinning adds the signal to the log2 mean of any count law** (Gerard 2020, Note 1). Let
-`(Y g n, Y' g n)` have joint law `ν g n ⊗ₘ binomialKernel (2 ^ q g n)` for s-finite laws `ν g n` on
-`ℕ` of any shape, with `Q = Λ - e 1_Nᵀ` as in Procedure 1, and suppose `log₂ E (Y g n) = θ g n`,
-that is `E (Y g n) = 2 ^ θ g n`, for `Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`. Then
-`E (Y' g n) = 2 ^ θ̃ g n` for `Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`.
-Expectations are in `ℝ≥0∞`.
+`Π = σ.permMatrix ℝ` be the permutation matrix of a permutation `σ` of the samples (so
+`(Π X₃) n = X₃ (σ n)`), `Λ = B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ` the added signal, `e g = max_n Λ g n` its row
+maxima and `Q = Λ - e 1_Nᵀ` the thinning exponents. Let `(Y g n, Y' g n)` have joint law
+`ν g n ⊗ₘ binomialKernel (2 ^ q g n)` for s-finite laws `ν g n` on `ℕ` of any shape, and suppose
+`log₂ E (Y g n) = θ g n`, that is `E (Y g n) = 2 ^ θ g n`, for
+`Θ = μ 1_Nᵀ + B₁ X₁ᵀ + A Zᵀ + Ω`. Then `E (Y' g n) = 2 ^ θ̃ g n` for
+`Θ̃ = (μ - e) 1_Nᵀ + B₁ X₁ᵀ + B₂ X₂ᵀ + B₃ X₃ᵀ Πᵀ + A Zᵀ + Ω`. Expectations are in `ℝ≥0∞`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, Note 1 after Eq. (2). -/
+(2020), 206 (PMC7245910), Note 1 after Eq. (2). -/
 theorem lintegral_thinned [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂]
     [Fintype P₃] [Fintype K]
     {S : Type*} {mS : MeasurableSpace S} {P : Measure S}
@@ -387,9 +416,14 @@ theorem lintegral_thinned [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P�
 /-! ### Special cases -/
 
 /-- **Two-group model** (Gerard 2020, Eqs. (3)–(4)). With no covariates, surrogate variables or
-fixed design (`P₁`, `K` and `P₂` empty), `Θ = μ 1_Nᵀ + Ω`, and one permuted column `X₃ = x` with
-coefficient `B₃ = b`, the thinned log2 means are `Θ̃ = (μ - e) 1_Nᵀ + b xᵀ Πᵀ + Ω`, where
-`(b xᵀ Πᵀ) g n = b g * x (σ n)` and `e` is the row maximum of `b xᵀ Πᵀ`. -/
+fixed design (`P₁`, `K` and `P₂` empty), the log2 means are `Θ = μ 1_Nᵀ + Ω`. Take one permuted
+column `X₃ = x` with coefficient `B₃ = b` and the permutation matrix `Π = σ.permMatrix ℝ` of a
+permutation `σ` of the samples, so the added signal is `Λ = b xᵀ Πᵀ` with
+`Λ g n = b g * x (σ n)`, and let `e g = max_n Λ g n`. Then the thinned log2 means are
+`Θ̃ = (μ - e) 1_Nᵀ + b xᵀ Πᵀ + Ω`.
+
+Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
+(2020), 206 (PMC7245910), Eqs. (3)–(4). -/
 theorem thinnedLogMean_twoGroup [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₂] [Fintype K]
     [IsEmpty P₁] [IsEmpty K] [IsEmpty P₂] (μ : G → ℝ)
     (B₁ : Matrix G P₁ ℝ) (X₁ : Matrix N P₁ ℝ) (A : Matrix G K ℝ) (Z : Matrix N K ℝ)
@@ -414,9 +448,10 @@ theorem thinnedLogMean_twoGroup [Fintype N] [DecidableEq N] [Fintype P₁] [Fint
       Finset.sum_empty, add_zero]
     ring
 
-/-- **Intercept shift in the two-group model.** If `x` is a group indicator (`x n ∈ {0, 1}` for
-every sample) with both groups nonempty, the row maximum of `b xᵀ Πᵀ` is `e g = max (b g) 0`, so
-the thinned intercept is `μ̃ g = μ g - max (b g) 0`. -/
+/-- **Intercept shift in the two-group model.** For a permutation `σ` of the samples, let
+`Λ g n = b g * x (σ n)` be the two-group signal `b xᵀ Πᵀ`. If `x` is a group indicator
+(`x n ∈ {0, 1}` for every sample) with both groups nonempty, the row maximum of `Λ` is
+`e g = max (b g) 0`, so the thinned intercept is `μ̃ g = μ g - max (b g) 0`. -/
 theorem rowMax_twoGroup_of_indicator [Finite N] (b : G → ℝ) {x : N → ℝ} (σ : Equiv.Perm N)
     (hx : ∀ n, x n = 0 ∨ x n = 1) (h₀ : ∃ n, x n = 0) (h₁ : ∃ n, x n = 1) (g : G) :
     rowMax (vecMulVec b (x ∘ σ)) g = max (b g) 0 := by
@@ -431,11 +466,16 @@ theorem rowMax_twoGroup_of_indicator [Finite N] (b : G → ℝ) {x : N → ℝ} 
     refine rowMax_eq_of_le (σ.symm n₁) ?_ hle
     simp [vecMulVec_apply, hn₁, hb]
 
-/-- **Signal addition in the two-group model** (Gerard 2020, Eqs. (3)–(4)). If
-`Y g n ~ Poisson(2 ^ (μ g + Ω g n))` and `Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)` for the
-thinning exponents `Q` of the two-group signal `b xᵀ Πᵀ` of a group indicator `x` with both
-groups nonempty, then `Y' g n ~ Poisson(2 ^ (μ g - max (b g) 0 + b g * x (σ n) + Ω g n))`: the
-thinned counts follow the two-group model with log2 fold change `b g` between the groups. -/
+/-- **Signal addition in the two-group model** (Gerard 2020, Eqs. (3)–(4)). For a permutation
+`σ` of the samples, let `Λ g n = b g * x (σ n)` be the two-group signal of a group indicator `x`
+(`x n ∈ {0, 1}`, both groups nonempty), `e g = max_n Λ g n` its row maxima and `Q = Λ - e 1_Nᵀ`
+the thinning exponents. If `Y g n ~ Poisson(2 ^ (μ g + Ω g n))` and
+`Y' g n ∣ Y g n ~ Binomial(Y g n, 2 ^ q g n)`, then
+`Y' g n ~ Poisson(2 ^ (μ g - max (b g) 0 + b g * x (σ n) + Ω g n))`: the thinned counts follow the
+two-group model with log2 fold change `b g` between the groups.
+
+Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
+(2020), 206 (PMC7245910), Eqs. (3)–(4), Lemma 1 and Procedure 1. -/
 theorem hasLaw_thinned_poisson_twoGroup [Finite N] {S : Type*} {mS : MeasurableSpace S}
     {P : Measure S}
     (μ : G → ℝ) (Ω : Matrix G N ℝ) (b : G → ℝ) {x : N → ℝ} (σ : Equiv.Perm N)
@@ -454,12 +494,17 @@ theorem hasLaw_thinned_poisson_twoGroup [Finite N] {S : Type*} {mS : MeasurableS
   ring
 
 /-- **Library-size model** (Gerard 2020, Eqs. (6)–(8)). Take the model
-`Θ = μ 1_Nᵀ + B₁ X₁ᵀ + 1_G zᵀ + Ω` (one surrogate variable `z` with coefficients `1_G`), and add
-signal with the fixed design `x₂` with coefficients `1_G` and the permuted design `[X₃ x₃]` with
-coefficients `[B₃ 1_G]`. Then
-`Θ̃ = μ̃ 1_Nᵀ + B₁ X₁ᵀ + B₃ X₃ᵀ Πᵀ + 1_G (z + x₂ + Π x₃)ᵀ + Ω`, with `μ̃ = μ - e` and
-`(Π x₃) n = x₃ (σ n)`: besides the signal `B₃ X₃ᵀ Πᵀ` and the intercept shift, every log2 mean of
-sample `n` gains `x₂ n + x₃ (σ n)`, a change of its library size. -/
+`Θ = μ 1_Nᵀ + B₁ X₁ᵀ + 1_G zᵀ + Ω` (one surrogate variable `z` with coefficients `1_G`), a
+permutation `σ` of the samples with permutation matrix `Π = σ.permMatrix ℝ` (so
+`(Π x₃) n = x₃ (σ n)`), and add signal with the fixed design `x₂` with coefficients `1_G` and the
+permuted design `[X₃ x₃]` with coefficients `[B₃ 1_G]`: `Λ = 1_G x₂ᵀ + [B₃ 1_G] [X₃ x₃]ᵀ Πᵀ`, with
+row maxima `e g = max_n Λ g n`. Then
+`Θ̃ = μ̃ 1_Nᵀ + B₁ X₁ᵀ + B₃ X₃ᵀ Πᵀ + 1_G (z + x₂ + Π x₃)ᵀ + Ω` with `μ̃ = μ - e`: besides the signal
+`B₃ X₃ᵀ Πᵀ` and the intercept shift, every log2 mean of sample `n` gains `x₂ n + x₃ (σ n)`, a
+change of its library size.
+
+Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
+(2020), 206 (PMC7245910), Eqs. (6)–(8). -/
 theorem thinnedLogMean_librarySize [Fintype N] [DecidableEq N] [Fintype P₁] [Fintype P₃]
     (μ : G → ℝ) (B₁ : Matrix G P₁ ℝ) (X₁ : Matrix N P₁ ℝ)
     (z : N → ℝ) (Ω : Matrix G N ℝ) (x₂ : N → ℝ) (B₃ : Matrix G P₃ ℝ) (X₃ : Matrix N P₃ ℝ)

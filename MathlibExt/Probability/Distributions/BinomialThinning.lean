@@ -59,8 +59,8 @@ with size `θ + k`.
 ## References
 
 * D. Gerard, *Data-based RNA-seq simulations by binomial thinning*, BMC Bioinformatics 21 (2020),
-  206, Lemma 1 and the remark after it that the lemma generalizes to negative binomial
-  distributions and their mixtures.
+  206 (PMC7245910), Lemma 1 and Note 1; after Lemma 1 the main text places its generalizations to
+  negative binomial distributions and their mixtures in Additional file 1, Section S1.2.
 -/
 
 @[expose] public section
@@ -87,8 +87,9 @@ instance isMarkovKernel_binomialKernel (b : I) : IsMarkovKernel (binomialKernel 
 
 /-- **Binomial thinning** of a measure `ν` on `ℕ` with retention probability `b ∈ [0, 1]`: the
 composition `binomialKernel b ∘ₘ ν`. For a law `ν`, it is the law of the thinned count `ỹ` when
-`y ~ ν` and `ỹ ∣ y ~ Binomial(y, b)`. Thinning with `b = 1` keeps every item and with `b = 0`
-none, so the thinned law is then `ν` or the point mass at `0`, respectively. -/
+`y ~ ν` and `ỹ ∣ y ~ Binomial(y, b)`. Thinning with `b = 1` keeps every item, so the thinned
+measure is `ν`; with `b = 0` it keeps none, so the thinned measure is `ν(ℕ) • δ₀`, all of the
+mass of `ν` at `0`, which is the point mass at `0` when `ν` is a probability measure. -/
 noncomputable def binomialThinning (b : I) (ν : Measure ℕ) : Measure ℕ :=
   binomialKernel b ∘ₘ ν
 
@@ -119,13 +120,13 @@ theorem hasLaw_binomialThinning {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Mea
   rw [snd_compProd_binomialKernel] at h₂
   exact h₂.comp h
 
-/-- **Poisson binomial thinning.** For every rate `a ≥ 0` and every `b ∈ [0, 1]`, if
+/-- **Binomial thinning of a Poisson law.** For every rate `a ≥ 0` and every `b ∈ [0, 1]`, if
 `y ~ Poisson(a)` and `ỹ ∣ y ~ Binomial(y, b)`, then `ỹ ~ Poisson(a b)`. The endpoint
 probabilities and rate zero are included: `b = 0` or `a = 0` gives `Poisson(0)`, the point mass
 at `0`, and `b = 1` gives `Poisson(a)`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, Lemma 1. -/
+(2020), 206 (PMC7245910), Lemma 1. -/
 theorem binomialThinning_poissonMeasure (a : ℝ≥0) (b : I) :
     binomialThinning b (poissonMeasure a) = poissonMeasure (unitInterval.toNNReal b * a) := by
   have h := congrArg (Measure.map Prod.fst) (poissonBinomialSplit_eq_prod a b)
@@ -215,14 +216,15 @@ theorem hasSum_negBinomialReal_mul_binomial {θ μ : ℝ} (hθ : 0 < θ) (hμ : 
   funext m
   exact negBinomialReal_add_mul_binomial hθ hμ b k m
 
-/-- **Negative binomial binomial thinning.** For size `θ > 0`, mean `μ ≥ 0` and `b ∈ [0, 1]`, if
-`y` is negative binomial with size `θ` and mean `μ`, with mass
+/-- **Binomial thinning of a negative binomial law.** For size `θ > 0`, mean `μ ≥ 0` and
+`b ∈ [0, 1]`, if `y` is negative binomial with size `θ` and mean `μ`, with mass
 `NB(k; θ, μ) = θ⁽ᵏ⁾ / k! · (θ / (θ + μ)) ^ θ · (μ / (θ + μ)) ^ k`, and `ỹ ∣ y ~ Binomial(y, b)`,
 then `ỹ` is negative binomial with the same size `θ` and mean `b μ`. For `b = 0` or `μ = 0` the
 result is the point mass at `0`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, the generalization of Lemma 1 to negative binomial distributions stated after it. -/
+(2020), 206 (PMC7245910); after Lemma 1 the main text places its generalization to negative
+binomial distributions in Additional file 1, Section S1.2. -/
 theorem binomialThinning_negBinomialMeasure {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (b : I) :
     binomialThinning b (negBinomialMeasure θ μ) = negBinomialMeasure θ (b * μ) := by
   apply Measure.ext_of_singleton
@@ -256,8 +258,8 @@ weights `w i ∈ [0, ∞]` (summing to `1` for a probability mixture), sizes `θ
 mean of every component by `b`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, the generalization of Lemma 1 to mixtures of negative binomial distributions stated
-after it. -/
+(2020), 206 (PMC7245910); after Lemma 1 the main text places its generalization to mixtures of
+negative binomial distributions in Additional file 1, Section S1.2. -/
 theorem binomialThinning_sum_smul_negBinomialMeasure {ι : Type*} (b : I) (w : ι → ℝ≥0∞)
     {θ μ : ι → ℝ} (hθ : ∀ i, 0 < θ i) (hμ : ∀ i, 0 ≤ μ i) :
     binomialThinning b (Measure.sum fun i => w i • negBinomialMeasure (θ i) (μ i)) =
@@ -287,7 +289,7 @@ the mean is assumed; an infinite mean `E y = ∞` gives `E ỹ = ∞` for `b > 0
 `b = 0`.
 
 Source: D. Gerard, Data-based RNA-seq simulations by binomial thinning, BMC Bioinformatics 21
-(2020), 206, Note 1 after Eq. (2) (law of total expectation). -/
+(2020), 206 (PMC7245910), Note 1 after Eq. (2) (law of total expectation). -/
 theorem lintegral_binomialThinning (b : I) (ν : Measure ℕ) :
     ∫⁻ k, (k : ℝ≥0∞) ∂binomialThinning b ν = ENNReal.ofReal b * ∫⁻ n, (n : ℝ≥0∞) ∂ν := by
   rw [binomialThinning, Measure.lintegral_bind (Kernel.aemeasurable _)
