@@ -97,12 +97,7 @@ model `y = H x` over the Boolean algebra. -/
 def noiselessOutcome [Fintype α] (H : Matrix ι α Bool) (x : α → Bool) (i : ι) : Bool :=
   decide (∃ j, H i j = true ∧ x j = true)
 
-/-- **Verdicts of the definite-defectives decoder.** A sample of a pooled test is declared
-negative, declared positive, or left undecoded.
-
-Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2: the outputs of the
-DD algorithm. -/
+-- The verdicts of the definite-defectives decoder on a sample.
 inductive DDVerdict where
   -- The sample is declared negative.
   | negative
