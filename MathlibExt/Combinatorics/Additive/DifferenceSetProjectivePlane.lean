@@ -23,24 +23,25 @@ difference `a - b` of elements of `D` for exactly one ordered pair `(a, b)`. The
 `ℓ +ᵥ D` behave as the lines of a projective plane on the points of `G`: two distinct translates
 meet in exactly one point (`card_vadd_finset_inter_vadd_finset_eq_one`), and two distinct points
 lie on exactly one common translate (`existsUnique_mem_vadd_finset_and_mem`). In a finite group,
-every point lies on exactly `|D|` translates (`card_filter_mem_vadd_finset`).
+exactly `|D|` shifts `ℓ` put a given point on `ℓ +ᵥ D` (`card_filter_mem_vadd_finset`).
 
 For `G = ZMod (m ^ 2 + m + 1)` and `|D| = m + 1`, such a `D` is a perfect difference set, and
-`perfectDifferenceSet_translates_projectivePlane` collects the axioms of a finite projective
-plane of order `m`: the `m ^ 2 + m + 1` translates are pairwise distinct, each has `m + 1`
-points, each point lies on `m + 1` of them, two distinct translates meet in exactly one point and
-two distinct points lie on exactly one common translate. For `2 ≤ m`, the points and the lines
-`TranslateLine D` (the translates, recorded by their shifts) form a projective plane in the sense
-of Mathlib's `Configuration.ProjectivePlane` (`translateProjectivePlane`), of order `m`
-(`order_translateProjectivePlane`). Perfect difference sets of this size
-exist for every prime power `m` by Singer's theorem
+`perfectDifferenceSet_translates_projectivePlane` collects the axioms (P1)–(P4) of a finite
+projective plane of order `m`: the `m ^ 2 + m + 1` translates are pairwise distinct, each has
+`m + 1` points, each point lies on `m + 1` of them, two distinct translates meet in exactly one
+point and two distinct points lie on exactly one common translate. For `m ≤ 1` this configuration
+is degenerate. For `2 ≤ m`, the points and the lines `TranslateLine D` (the translates, recorded by
+their shifts) form a projective plane in the sense of Mathlib's `Configuration.ProjectivePlane`
+(`translateProjectivePlane`), of order `m` (`order_translateProjectivePlane`). Perfect difference
+sets of this size exist for every prime power `m` by Singer's theorem
 (`MetaMathlibExt.singer_cyclic_difference_set_exists`), whose conclusion is the hypothesis used
 here.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: the definitions of
-perfect difference sets and of finite projective planes (P1)–(P4), and the statement that the
-translates of a perfect difference set are the lines of a finite projective plane of order `m`.
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A: the
+definitions of perfect difference sets and of finite projective planes (P1)–(P4), and the
+statement, for a prime power `m` and attributed to Singer (1938), that the translates of a
+perfect difference set are the lines of a finite projective plane of order `m`.
 -/
 
 open Finset Pointwise
@@ -51,25 +52,15 @@ section Group
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
-/-- Membership in a translate `ℓ +ᵥ D` of a finite set. -/
-private lemma mem_vadd_finset_iff_sub_mem {D : Finset G} {ℓ x : G} :
-    x ∈ ℓ +ᵥ D ↔ x - ℓ ∈ D := by
-  rw [Finset.mem_vadd_finset]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [vadd_eq_add] using ha
-  · intro h
-    exact ⟨x - ℓ, h, by simp [vadd_eq_add]⟩
-
 /-- **Two translates of a difference set with unique differences meet in exactly one point.**
 Let `D` be a finite subset of an abelian group `G` such that every nonzero `x : G` is `a - b` for
 exactly one ordered pair `(a, b)` of elements of `D`. Then for `ℓ ≠ ℓ'` the translates `ℓ +ᵥ D`
 and `ℓ' +ᵥ D` have exactly one common element.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: property (P3) of
-the projective plane formed by the translates of a perfect difference set modulo `m ^ 2 + m + 1`.
--/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A:
+property (P3) of the projective plane that the translates of a perfect difference set modulo
+`m ^ 2 + m + 1` form, stated there for a prime power `m` and attributed to Singer (1938). -/
 public theorem card_vadd_finset_inter_vadd_finset_eq_one {D : Finset G}
     (hD : ∀ x : G, x ≠ 0 → ∃! ab : D × D, (ab.1 : G) - (ab.2 : G) = x) {ℓ ℓ' : G} (h : ℓ ≠ ℓ') :
     ((ℓ +ᵥ D) ∩ (ℓ' +ᵥ D)).card = 1 := by
@@ -77,7 +68,8 @@ public theorem card_vadd_finset_inter_vadd_finset_eq_one {D : Finset G}
   rw [Finset.card_eq_one]
   refine ⟨ℓ + a, ?_⟩
   ext w
-  simp only [Finset.mem_inter, mem_vadd_finset_iff_sub_mem, Finset.mem_singleton]
+  simp only [Finset.mem_inter, ← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub,
+    Finset.mem_singleton]
   constructor
   · rintro ⟨hw, hw'⟩
     have hpair := huniq (⟨w - ℓ, hw⟩, ⟨w - ℓ', hw'⟩) (by simp)
@@ -101,44 +93,46 @@ ordered pair `(a, b)` of elements of `D`. Then for `x ≠ y` there is exactly on
 and `y` both in the translate `ℓ +ᵥ D`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: property (P4) of
-the projective plane formed by the translates of a perfect difference set modulo `m ^ 2 + m + 1`.
--/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A:
+property (P4) of the projective plane that the translates of a perfect difference set modulo
+`m ^ 2 + m + 1` form, stated there for a prime power `m` and attributed to Singer (1938). -/
 public theorem existsUnique_mem_vadd_finset_and_mem {D : Finset G}
     (hD : ∀ x : G, x ≠ 0 → ∃! ab : D × D, (ab.1 : G) - (ab.2 : G) = x) {x y : G} (h : x ≠ y) :
     ∃! ℓ : G, x ∈ ℓ +ᵥ D ∧ y ∈ ℓ +ᵥ D := by
   obtain ⟨⟨a, b⟩, hab, huniq⟩ := hD (x - y) (sub_ne_zero.mpr h)
   have hab' : (a : G) - b = x - y := hab
   refine ⟨x - a, ⟨?_, ?_⟩, ?_⟩
-  · rw [mem_vadd_finset_iff_sub_mem]
+  · rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub]
     simp
-  · rw [mem_vadd_finset_iff_sub_mem]
+  · rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub]
     have : y - (x - a) = b := by
       rw [show y - (x - a) = (a : G) - (x - y) by abel, ← hab', sub_sub_cancel]
     rw [this]
     exact b.2
   · rintro ℓ ⟨hx, hy⟩
-    rw [mem_vadd_finset_iff_sub_mem] at hx hy
+    rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub] at hx hy
     have hpair := huniq (⟨x - ℓ, hx⟩, ⟨y - ℓ, hy⟩) (by simp)
     have ha : x - ℓ = a := congrArg (fun p : D × D => (p.1 : G)) hpair
     rw [← ha]
     abel
 
-/-- **Every point lies on `|D|` translates of a finite set.** In a finite abelian group `G`, for
-every finite set `D` and every point `x`, exactly `|D|` of the translates `ℓ +ᵥ D`, `ℓ : G`,
-contain `x`.
+/-- **Exactly `|D|` shifts put a given point on a translate of a finite set.** In a finite abelian
+group `G`, for every finite set `D` and every point `x`, exactly `|D|` shifts `ℓ : G` satisfy
+`x ∈ ℓ +ᵥ D`. Distinct shifts may give the same translate, so this counts shifts, not distinct
+translates.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: property (P2) of
-the projective plane formed by the translates of a perfect difference set modulo `m ^ 2 + m + 1`,
-which has `m + 1` elements. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A:
+property (P2) of the projective plane that the translates of an `(m + 1)`-element perfect
+difference set modulo `m ^ 2 + m + 1` form, stated there for a prime power `m` and attributed to
+Singer (1938). -/
 public theorem card_filter_mem_vadd_finset [Fintype G] (D : Finset G) (x : G) :
     (Finset.univ.filter fun ℓ : G => x ∈ ℓ +ᵥ D).card = D.card := by
   refine Finset.card_bij' (fun ℓ _ => x - ℓ) (fun a _ => x - a) ?_ ?_ ?_ ?_
   · intro ℓ hℓ
-    simpa [mem_vadd_finset_iff_sub_mem] using hℓ
+    simpa [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub] using hℓ
   · intro a ha
-    simpa [mem_vadd_finset_iff_sub_mem] using ha
+    simpa [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub] using ha
   · intro ℓ _
     simp
   · intro a _
@@ -150,11 +144,12 @@ section ZMod
 
 variable {m : ℕ}
 
-/-- **The translates of a perfect difference set form a projective plane of order `m`.** Let `m`
-be a natural number and `D` an `(m + 1)`-element subset of `ZMod (m ^ 2 + m + 1)` such that every
-nonzero residue is `a - b` for exactly one ordered pair `(a, b)` of elements of `D` (a perfect
-difference set). Then the translates `ℓ +ᵥ D`, `ℓ : ZMod (m ^ 2 + m + 1)`, are the lines of a
-finite projective plane of order `m` on the `m ^ 2 + m + 1` points of `ZMod (m ^ 2 + m + 1)`:
+/-- **The translates of a perfect difference set satisfy the projective-plane axioms (P1)–(P4).**
+Let `m` be a natural number and `D` an `(m + 1)`-element subset of `ZMod (m ^ 2 + m + 1)` such
+that every nonzero residue is `a - b` for exactly one ordered pair `(a, b)` of elements of `D` (a
+perfect difference set). Then the translates `ℓ +ᵥ D`, `ℓ : ZMod (m ^ 2 + m + 1)`, are the lines
+of a finite projective plane of order `m` on the `m ^ 2 + m + 1` points of
+`ZMod (m ^ 2 + m + 1)`, in the sense of the axioms (P1)–(P4):
 
 1. the translates are pairwise distinct, so there are `m ^ 2 + m + 1` of them;
 2. (P1) every translate has `m + 1` points;
@@ -162,10 +157,15 @@ finite projective plane of order `m` on the `m ^ 2 + m + 1` points of `ZMod (m ^
 4. (P3) two distinct translates meet in exactly one point;
 5. (P4) two distinct points lie on exactly one common translate.
 
+For `m ≤ 1` the configuration is degenerate (for `m = 1` it is a triangle), so it is a projective
+plane only in this sense; for `2 ≤ m` it is also a `Configuration.ProjectivePlane`
+(`translateProjectivePlane`).
+
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: the definition of
-a finite projective plane of order `m` by (P1)–(P4), and the statement that the translates of a
-perfect difference set are its lines. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A: the
+definition of a finite projective plane of order `m` by (P1)–(P4), and the statement, for a prime
+power `m` and attributed to Singer (1938), that the translates of a perfect difference set are its
+lines. -/
 public theorem perfectDifferenceSet_translates_projectivePlane {D : Finset (ZMod (m ^ 2 + m + 1))}
     (hcard : D.card = m + 1)
     (hD : ∀ x : ZMod (m ^ 2 + m + 1), x ≠ 0 →
@@ -207,8 +207,8 @@ the lines `ℓ +ᵥ D`, each recorded by its shift `ℓ : G`. A point `x : G` li
 `ℓ` exactly when `x ∈ ℓ +ᵥ D`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: the lines
-`D_ℓ = D + ℓ`. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A: the
+lines `D_ℓ = D + ℓ`. -/
 @[ext]
 public structure TranslateLine (D : Finset G) where
   -- The shift `ℓ` of the line `ℓ +ᵥ D`.
@@ -247,9 +247,10 @@ their translates and whose line through two distinct points is the unique transl
 both.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: the finite
-projective plane of order `m`, defined there by (P1)–(P4), whose lines are the translates of a
-perfect difference set. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A: the
+finite projective plane of order `m`, defined there by (P1)–(P4), whose lines are the translates
+of a perfect difference set, stated there for a prime power `m` and attributed to Singer (1938).
+-/
 @[instance_reducible]
 public noncomputable def translateProjectivePlane {D : Finset (ZMod (m ^ 2 + m + 1))} (hm : 2 ≤ m)
     (hcard : D.card = m + 1)
@@ -322,8 +323,9 @@ public noncomputable def translateProjectivePlane {D : Finset (ZMod (m ^ 2 + m +
 has order `m` (`Configuration.ProjectivePlane.order`).
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.1: the translates of
-a perfect difference set are the lines of a finite projective plane of order `m`. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-A: the
+translates of a perfect difference set are the lines of a finite projective plane of order `m`,
+stated there for a prime power `m` and attributed to Singer (1938). -/
 public theorem order_translateProjectivePlane {D : Finset (ZMod (m ^ 2 + m + 1))} (hm : 2 ≤ m)
     (hcard : D.card = m + 1)
     (hD : ∀ x : ZMod (m ^ 2 + m + 1), x ≠ 0 →

@@ -68,9 +68,9 @@ choice of `d₁` lines through `0`. Singer's theorem
 `m`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2 (the DD algorithm,
-and its proposition citing M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an
-information theory perspective*, Lemma 2.2) and Section 4 (perfect difference sets and finite
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section II-B (the
+DD algorithm, and its proposition citing M. Aldridge, O. Johnson and J. Scarlett, *Group testing:
+an information theory perspective*, Lemma 2.2) and Section IV (perfect difference sets and finite
 projective planes, the PPoL algorithm, the propositions on degrees and intersections, the girth
 corollary and the detection theorem).
 -/
@@ -92,8 +92,8 @@ positive sample: `noiselessOutcome H x i = true` if and only if `H i j = true` a
 for some sample `j`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.1: the noiseless
-model `y = H x` over the Boolean algebra. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section II-A: the
+noiseless model `y = H x` over the Boolean algebra. -/
 def noiselessOutcome [Fintype α] (H : Matrix ι α Bool) (x : α → Bool) (i : ι) : Bool :=
   decide (∃ j, H i j = true ∧ x j = true)
 
@@ -135,9 +135,8 @@ instance [Fintype ι] [Fintype α] [DecidableEq α] (H : Matrix ι α Bool) (y :
 * otherwise `undecoded`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2: the DD algorithm,
-following M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an information theory
-perspective*, Algorithm 2.3. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section II-B: the DD
+algorithm. -/
 def ddDecode [Fintype ι] [Fintype α] [DecidableEq α] (H : Matrix ι α Bool) (y : ι → Bool)
     (j : α) : DDVerdict :=
   if ddCleared H y j then .negative else if ddFlagged H y j then .positive else .undecoded
@@ -148,8 +147,8 @@ the simple graph on the disjoint union `ι ⊕ α` of pools and samples in which
 samples.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.1: a pooling matrix
-is the biadjacency matrix of a bipartite graph. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section II-A: a
+pooling matrix is the biadjacency matrix of a bipartite graph. -/
 def poolSampleGraph (H : Matrix ι α Bool) : SimpleGraph (ι ⊕ α) where
   Adj u v := ∃ i j, H i j = true ∧ (u = .inl i ∧ v = .inr j ∨ u = .inr j ∧ v = .inl i)
   symm := ⟨fun _ _ ⟨i, j, h, hv⟩ => ⟨i, j, h, hv.symm.imp And.symm And.symm⟩⟩
@@ -178,7 +177,7 @@ section Soundness
 variable {ι α : Type*} [Fintype α]
 
 -- Step (i) with correct outcomes clears only negative samples.
-theorem eq_false_of_ddCleared (H : Matrix ι α Bool) (x : α → Bool) {j : α}
+private theorem eq_false_of_ddCleared (H : Matrix ι α Bool) (x : α → Bool) {j : α}
     (h : ddCleared H (noiselessOutcome H x) j) : x j = false := by
   obtain ⟨i, hij, hi⟩ := h
   simp only [noiselessOutcome, decide_eq_false_iff_not, not_exists, not_and] at hi
@@ -216,16 +215,16 @@ section Girth
 variable {ι α : Type*}
 
 -- No two distinct samples lie in two distinct common pools.
-def NoFourCycle (H : Matrix ι α Bool) : Prop :=
+private def NoFourCycle (H : Matrix ι α Bool) : Prop :=
   ∀ i i' j j', i ≠ i' → j ≠ j' → H i j = true → H i' j = true → H i j' = true → H i' j' = true →
     False
 
 -- The two-colouring of the pool–sample graph by the side of each vertex.
-def sideColoring (H : Matrix ι α Bool) : (poolSampleGraph H).Coloring Bool :=
+private def sideColoring (H : Matrix ι α Bool) : (poolSampleGraph H).Coloring Bool :=
   SimpleGraph.Coloring.mk (fun v => v.isLeft) (by
     rintro (i | j) (i' | j') h <;> simp_all)
 
-theorem six_le_egirth_poolSampleGraph_iff_noFourCycle (H : Matrix ι α Bool) :
+private theorem six_le_egirth_poolSampleGraph_iff_noFourCycle (H : Matrix ι α Bool) :
     6 ≤ (poolSampleGraph H).egirth ↔ NoFourCycle H := by
   constructor
   · intro hg i i' j j' hi hj h1 h2 h3 h4
@@ -277,7 +276,7 @@ theorem six_le_egirth_poolSampleGraph_iff_noFourCycle (H : Matrix ι α Bool) :
       omega
     exact_mod_cast this
 
-theorem noFourCycle_iff_cols [Fintype ι] (H : Matrix ι α Bool) :
+private theorem noFourCycle_iff_cols [Fintype ι] (H : Matrix ι α Bool) :
     NoFourCycle H ↔ ∀ j j' : α, j ≠ j' →
       (univ.filter fun i => H i j = true ∧ H i j' = true).card ≤ 1 := by
   constructor
@@ -291,7 +290,7 @@ theorem noFourCycle_iff_cols [Fintype ι] (H : Matrix ι α Bool) :
     have := Finset.card_le_one.mp (h j j' hj) i (by simp [h1, h3]) i' (by simp [h2, h4])
     exact hi this
 
-theorem noFourCycle_iff_rows [Fintype α] (H : Matrix ι α Bool) :
+private theorem noFourCycle_iff_rows [Fintype α] (H : Matrix ι α Bool) :
     NoFourCycle H ↔ ∀ i i' : ι, i ≠ i' →
       (univ.filter fun j => H i j = true ∧ H i' j = true).card ≤ 1 := by
   constructor
@@ -416,8 +415,9 @@ perfect difference set with `m + 1` elements and `S` is a set of `d₁` shifts `
 `0 ∈ s +ᵥ D`, that is, `d₁` of the lines through `0`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.2: the PPoL
-algorithm, which takes for `S` the first `d₁` lines through `0` in its numbering. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Section IV-B: the
+PPoL algorithm (Algorithm 3), which takes for `S` the first `d₁` lines through `0` in its
+numbering. -/
 def ppolMatrix (D S : Finset (ZMod (m ^ 2 + m + 1))) :
     Matrix (ppolPools D S) (ppolSamples D) Bool :=
   fun B ℓ => decide ((B : ZMod (m ^ 2 + m + 1)) ∈ (ℓ : ZMod (m ^ 2 + m + 1)) +ᵥ D)
@@ -432,8 +432,8 @@ private theorem card_filter_univ_coe {β : Type*} (P : Finset β) (q : β → Pr
 
 variable {D : Finset (ZMod (m ^ 2 + m + 1))}
 
--- The lines through `0` that are not chosen pairwise meet only at `0`.
-theorem disjoint_erase_zero (hD : ∀ x : ZMod (m ^ 2 + m + 1), x ≠ 0 →
+-- Two distinct lines through `0` meet only at `0`.
+private theorem disjoint_erase_zero (hD : ∀ x : ZMod (m ^ 2 + m + 1), x ≠ 0 →
       ∃! ab : D × D, (ab.1 : ZMod (m ^ 2 + m + 1)) - (ab.2 : ZMod (m ^ 2 + m + 1)) = x)
     {s s' : ZMod (m ^ 2 + m + 1)} (hs : (0 : ZMod (m ^ 2 + m + 1)) ∈ s +ᵥ D)
     (hs' : (0 : ZMod (m ^ 2 + m + 1)) ∈ s' +ᵥ D) (hne : s ≠ s') :
@@ -589,13 +589,13 @@ into pool `B` when `B ∈ ℓ +ᵥ D`. Then:
    retests none.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020): Section 2.2, the proposition
-citing M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an information theory
-perspective*, Lemma 2.2 (item 1); Section 4.1 (item 2); Section 4.2, the PPoL algorithm and its
+matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021): Section II-B, the
+proposition citing M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an information theory
+perspective*, Lemma 2.2 (item 1); Section IV-A (item 2); Section IV-B, the PPoL algorithm and its
 lemma on the lines through `0` (item 3), the propositions on degrees and intersections and the
 girth corollary, whose proof rules out four-cycles (item 4), and the detection theorem (item 5).
-Section 4 states items 2 to 5 for a prime power `m` and for the first `d₁` lines through `0` in
-its numbering. -/
+Section IV states items 2 to 5, except the equivalence for every pooling matrix in item 4, for a
+prime power `m` and for the first `d₁` lines through `0` in its numbering. -/
 theorem exact_dd_decoding_ppolMatrix (hcard : D.card = m + 1)
     (hD : ∀ x : ZMod (m ^ 2 + m + 1), x ≠ 0 →
       ∃! ab : D × D, (ab.1 : ZMod (m ^ 2 + m + 1)) - (ab.2 : ZMod (m ^ 2 + m + 1)) = x)
