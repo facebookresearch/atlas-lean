@@ -17,4 +17,4 @@ closure of ingressions gives the simplicial Waldhausen structure.
 
 ## Sources
 
-- C. Barwick, On the algebraic K-theory of higher categories, Journal of Topology (2016), DOI 10.1112/jtopol/jtv042; arXiv:1204.3607v6 — [checked edition](https://arxiv.org/abs/1204.3607v6), §5, especially Proposition 5.15 and Theorem 5.20.
+- C. Barwick, On the algebraic K-theory of higher categories, Journal of Topology (2016), DOI 10.1112/jtopol/jtv 042; arXiv:1204.3607v6 — [checked edition](https://arxiv.org/abs/1204.3607v6), §5, especially Proposition 5.15 and Theorem 5.20.

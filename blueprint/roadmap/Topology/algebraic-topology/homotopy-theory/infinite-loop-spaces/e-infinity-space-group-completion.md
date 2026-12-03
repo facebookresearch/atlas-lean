@@ -3,7 +3,7 @@
 For a well-based E∞ space M in the source topological presentation, its infinite-loop
 recognition map to the zeroth space of the associated connective spectrum is a group
 completion:π₀ becomes the Grothendieck group and H_*(M;k)[(π₀M)^{-1}]≅H_*(M^gp;k) for
-every commutative coefficient ring k, with constant coefficients. IfM is already
+every commutative coefficient ring k, with constant coefficients. If M is already
 grouplike, the recognition map is a weak equivalence.
 
 ## Proof sketch
@@ -19,5 +19,5 @@ theorem identifies the map as a weak equivalence.
 
 ## Sources
 
-- J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), ChapterVII§3, Theorem3.1 and group-completion comparison.
+- J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), ChapterVII §3, Theorem 3.1 and group-completion comparison.
 - J. Peter May, E∞ Ring Spaces and E∞ Ring Spectra, Lecture Notes in Math. 577, Springer, 1977 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/e_infty.pdf), Chapter VII §1, pp168–169, group completion over every commutative coefficient ring.

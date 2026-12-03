@@ -20,4 +20,4 @@ sequences.
 
 ## Sources
 
-- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology12 (2008),987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Corollary3.2 and Remark3.8; finite regular quotient convention before Proposition3.6.
+- V. Angeltveit, Topological Hochschild homology and cohomology of A_infinity ring spectra, Geometry & Topology 12 (2008), 987–1032 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/angeltveit2.pdf), Corollary 3.2 and Remark 3.8; finite regular quotient convention before Proposition 3.6.

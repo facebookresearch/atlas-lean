@@ -17,7 +17,6 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Finite-corner stable matrix algebras](projections-and-k-zero/finite-corner-matrix-algebra.md)
 - [Finite corners and compact stabilization](periodicity-morita-and-exactness/compact-stabilization-comparison.md)
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
-- [Finite-corner stable matrix algebras](projections-and-k-zero/finite-corner-matrix-algebra.md)
 - [Stable algebraic equivalence of idempotents](projections-and-k-zero/stable-idempotent-equivalence.md)
 - [Stable projection monoids](projections-and-k-zero/stabilized-projection-monoid.md)
 - [Stable idempotent and projection models agree](projections-and-k-zero/stable-idempotent-projection-comparison.md)
@@ -27,8 +26,6 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Operator K0 for nonunital C*-algebras](projections-and-k-zero/operator-k0-nonunital.md)
 - [Unital projection description of K0](projections-and-k-zero/operator-k0-unital-comparison.md)
 - [Functoriality of operator K0](projections-and-k-zero/operator-k0-functoriality.md)
-- [Finite corners and compact stabilization](periodicity-morita-and-exactness/compact-stabilization-comparison.md)
-- [Finite corners and compact stabilization](periodicity-morita-and-exactness/compact-stabilization-comparison.md)
 - [Relative K1 and the scalar kernel](unitaries-and-k-one/relative-k1-unitization-comparison.md)
 - [The stable matrix block-sum law](unitaries-and-k-one/stable-unitary-block-sum-law.md)
 - [The unital stable invertible homotopy picture](unitaries-and-k-one/unital-stable-invertible-homotopy.md)
@@ -38,7 +35,6 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Operator K1 by stable unitary homotopy](unitaries-and-k-one/operator-k1-unitary-homotopy.md)
 - [Relative stable unitary groups](unitaries-and-k-one/relative-stable-unitaries.md)
 - [Polar deformation identifies the K1 models](unitaries-and-k-one/stable-invertible-unitary-comparison.md)
-- [The stable matrix block-sum law](unitaries-and-k-one/stable-unitary-block-sum-law.md)
 - [Even projection realization in the graded standard module](real-and-graded-k-theory/graded-hilbert-module-projection-realization.md)
 - [Projection realization of a countably generated Hilbert module](real-and-graded-k-theory/hilbert-module-projection-realization.md)
 - [Dense range under positive operator domination](projections-and-k-zero/positive-module-range-domination.md)
@@ -59,7 +55,7 @@ provide Hilbert-module constructions used in operator K-theory.
 
 ## Background
 
-- [C-star foundations](../cstar-foundations/README.md).
+- [C-star foundations](../cstar-algebra-structure/cstar-foundations/README.md).
 - [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
 - [Exact C-star extensions](../../not-yet-classified/basic/cstar-extension.md).
 - [Completed interior tensor product](../../not-yet-classified/completion/completed-tensor.md).
@@ -95,7 +91,3 @@ results concern special cases.
 ## Chapters and statements
 
 - [Noncommutative geometry and k theory](noncommutative-geometry-and-k-theory/README.md)
-
-## C-star algebra structure
-
-- [C-star algebra structure](cstar-algebra-structure/README.md)

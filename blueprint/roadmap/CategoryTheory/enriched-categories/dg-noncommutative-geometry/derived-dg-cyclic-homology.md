@@ -15,4 +15,4 @@ Hochschild totalization.
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, Vol.II,151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3, explicit cyclic complex C(A)⊗^L_Λk.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, Vol.II, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3, explicit cyclic complex C(A)⊗^L_Λk.

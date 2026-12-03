@@ -30,4 +30,4 @@ Monoidal categories equip a category with a tensor product and unit object, with
 
 - [Higher centres](higher-centres/README.md)
 
-- [Derived morita theory](derived-morita-theory/README.md)
+- [Derived Morita theory](derived-morita-theory/README.md)

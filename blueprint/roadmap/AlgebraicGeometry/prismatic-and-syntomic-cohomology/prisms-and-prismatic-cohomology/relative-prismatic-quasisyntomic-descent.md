@@ -4,7 +4,7 @@ For a bounded prism (A,I) and X=Spf(R) smooth over A/I,$R\Gamma_\Delta(X/A)\sime
 
 ## Proof sketch
 
-Compare relative prismatic cochains and quasisyntomic sections on the large relative A/I basis. Hodge–Tate comparison and complete-flat descent of cotangent exterior powers give the derived-section equivalence of Theorem15.3.
+Compare relative prismatic cochains and quasisyntomic sections on the large relative A/I basis. Hodge–Tate comparison and complete-flat descent of cotangent exterior powers give the derived-section equivalence of Theorem 15.3.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Compare relative prismatic cochains and quasisyntomic sections on the large rela
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Theorem1.16(2),Theorem15.3(2).
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Theorem 1.16(2), Theorem 15.3(2).

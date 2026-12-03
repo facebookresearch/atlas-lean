@@ -18,4 +18,4 @@ Use the smooth Hodge–Tate specialization and its truncations as the input filt
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Construction7.6, paragraph immediately before property(1).
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Construction 7.6, paragraph immediately before property(1).

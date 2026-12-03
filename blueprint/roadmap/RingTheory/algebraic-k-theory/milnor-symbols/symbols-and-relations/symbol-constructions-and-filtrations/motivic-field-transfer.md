@@ -15,4 +15,4 @@ multiplicities,then pass to the motivic Suslin complexes.
 
 ## Sources
 
-- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lemma5.3,proper-cycle construction and properties.
+- C. Mazza, V. Voevodsky and C. Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2, AMS, 2006 — [checked edition](https://www.math.rutgers.edu/~weibel/MVWnotes/), Lemma 5.3, proper-cycle construction and properties.

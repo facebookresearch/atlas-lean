@@ -1,13 +1,21 @@
 # Convex lower semicontinuity in the weak topology
 
-A norm-lower-semicontinuous convex function f:E→(-infinity,+infinity] on a real normed
-space is lower semicontinuous for sigma(E,E*).
+Let $E$ be a real normed space and $f:E\to(-\infty,+\infty]$ convex.
+If every sublevel $\{x:f(x)\le r\}$, $r\in\mathbb R$, is norm closed, then every
+such sublevel is closed for $\sigma(E,E^*)$, the coarsest topology making the
+continuous linear functionals continuous. Thus norm lower semicontinuity implies
+weak lower semicontinuity for $f$.
 
 ## Proof sketch
 
-Every sublevel is norm closed and convex; Hahn–Banach separation makes it weakly closed.
+Each sublevel is convex and norm closed, hence weakly closed.
 
 ## Depends on
+
+- [Normed vector spaces](../../../normed-spaces/normed-space.md)
+- [Continuous duals](../../../../../Topology/topological-modules/dual-space.md)
+- [Closed sets](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Convex sets](../../../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
 

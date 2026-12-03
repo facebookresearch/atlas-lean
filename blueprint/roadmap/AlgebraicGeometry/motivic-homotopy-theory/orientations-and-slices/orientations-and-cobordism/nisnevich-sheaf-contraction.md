@@ -15,4 +15,4 @@ definition.
 
 ## Sources
 
-- Déglise, “Orientable homotopy modules,” American Journal of Mathematics 135 (2013), 519–560 — [checked edition](https://doi.org/10.1353/ajm.2013.0019), §1.2.1.
+- Déglise, “Orientable homotopy modules, ” American Journal of Mathematics 135 (2013), 519–560 — [checked edition](https://doi.org/10.1353/ajm.2013.0019), §1.2.1.

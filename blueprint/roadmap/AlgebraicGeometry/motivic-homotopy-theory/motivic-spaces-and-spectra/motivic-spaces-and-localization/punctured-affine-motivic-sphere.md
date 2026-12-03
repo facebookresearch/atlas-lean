@@ -20,4 +20,4 @@ bundle.
 
 ## Sources
 
-- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Example 2.20, printed p.113.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Example 2.20, printed p.113.

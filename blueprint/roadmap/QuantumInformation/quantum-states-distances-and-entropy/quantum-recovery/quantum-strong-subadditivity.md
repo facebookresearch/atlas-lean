@@ -5,7 +5,7 @@ EquivalentlyH(AB)+H(BC)≥H(B)+H(ABC).
 
 ## Proof sketch
 
-Apply relative-entropy monotonicity under the partial trace toρ_ABC andI_A/d_A⊗ρ_BC.
+Apply relative-entropy monotonicity under the partial trace to ρ_ABC and I_A/d_A⊗ρ_BC.
 Expand the two relative entropies; thelogd_A terms cancel. Support inclusion is ensured
 by the marginal support.
 
@@ -19,4 +19,4 @@ by the marginal support.
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem5.36 and proof via5.35, equations5.181–5.185, pp.281–282.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem 5.36 and proof via 5.35, equations 5.181–5.185, pp.281–282.

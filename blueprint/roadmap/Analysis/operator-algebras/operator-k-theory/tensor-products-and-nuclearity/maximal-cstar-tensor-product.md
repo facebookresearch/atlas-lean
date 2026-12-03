@@ -14,7 +14,7 @@ gives the finite supremum.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Spatial C*-tensor products](spatial-cstar-tensor-product.md)
 
 ## Sources

@@ -24,4 +24,4 @@ and equivalence invariance gives the stated essential image.
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition3.0.0.1 and Remarks3.0.0.4–3.0.0.5; mapping comparison Theorem2.2.0.1.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 3.0.0.1 and Remarks 3.0.0.4–3.0.0.5; mapping comparison Theorem 2.2.0.1.

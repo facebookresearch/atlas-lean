@@ -25,4 +25,4 @@ two-dimensional dualizability precisely for saturated categories.
 
 ## Sources
 
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Definitions4.13, Proposition4.15 and Proposition4.23.
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Definitions 4.13, Proposition 4.15 and Proposition 4.23.

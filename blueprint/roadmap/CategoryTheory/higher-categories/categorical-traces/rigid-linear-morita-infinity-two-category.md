@@ -16,4 +16,4 @@ comparison.
 
 ## Sources
 
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Definition4.12 and §4.4, construction of Cat^Mor(E) as an (∞,2)-category.
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Definition 4.12 and §4.4, construction of Cat^Mor(E) as an (∞, 2)-category.

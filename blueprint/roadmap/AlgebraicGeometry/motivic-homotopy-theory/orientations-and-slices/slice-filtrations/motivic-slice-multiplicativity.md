@@ -16,5 +16,5 @@ recognize the unit map on zero slices.
 
 ## Sources
 
-- Frankland–Spitzweck, “Towards the dual motivic Steenrod algebra in positive characteristic,” Mathematische Zeitschrift 312, article 83 (2026) — [checked edition](https://doi.org/10.1007/s00209-026-03967-z), v4 Theorem 6.13, with the immediately following module interpretation.
-- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 4.1 proof, citing multiplicativity [14, Theorem 5.19].
+- Frankland–Spitzweck, “Towards the dual motivic Steenrod algebra in positive characteristic, ” Mathematische Zeitschrift 312, article 83 (2026) — [checked edition](https://doi.org/10.1007/s00209-026-03967-z), v4 Theorem 6.13, with the immediately following module interpretation.
+- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Theorem 4.1 proof, citing multiplicativity [14, Theorem 5.19].

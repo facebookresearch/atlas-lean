@@ -17,4 +17,4 @@ distance is not the norm difference of arbitrary fixed minimal isometries.
 
 ## Sources
 
-- Dennis Kretschmann, Dirk Schlingemann and Reinhard F. Werner, The Information-Disturbance Tradeoff and the Continuity of Stinespring’s Representation, IEEE Transactions on Information Theory54(4) (2008), 1708–1717 — [checked edition](https://doi.org/10.1109/TIT.2008.917696), §III, Theorem1 and equations17–18.
+- Dennis Kretschmann, Dirk Schlingemann and Reinhard F. Werner, The Information-Disturbance Tradeoff and the Continuity of Stinespring’s Representation, IEEE Transactions on Information Theory 54(4) (2008), 1708–1717 — [checked edition](https://doi.org/10.1109/TIT.2008.917696), §III, Theorem 1 and equations 17–18.

@@ -20,4 +20,4 @@ using the Serre-fibration hypothesis.
 
 ## Sources
 
-- Galatius–Madsen–Tillmann–Weiss, The homotopy type of the cobordism category, Acta Math. 202 (2009), 195–239 — [checked edition](https://arxiv.org/abs/math/0605249), Theorem3.4 and its θ-version in §5.
+- Galatius–Madsen–Tillmann–Weiss, The homotopy type of the cobordism category, Acta Math. 202 (2009), 195–239 — [checked edition](https://arxiv.org/abs/math/0605249), Theorem 3.4 and its θ-version in §5.

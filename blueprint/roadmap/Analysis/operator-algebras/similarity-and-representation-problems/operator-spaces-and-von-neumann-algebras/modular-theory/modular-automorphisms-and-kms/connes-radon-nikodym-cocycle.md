@@ -17,4 +17,4 @@ action.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), III.4.6.3 proof and III.4.7.3, pp.322,326.
+- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), III.4.6.3 proof and III.4.7.3, pp.322, 326.

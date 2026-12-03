@@ -15,4 +15,4 @@ convergence is included in this definition.
 
 ## Sources
 
-- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition5.2.5 and following discussion, p.328.
+- Greg Anderson, Alice Guionnet and Ofer Zeitouni, An Introduction to Random Matrices, Cambridge University Press, 2010 (author 2009 numbering) — [checked edition](https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Definition 5.2.5 and following discussion, p.328.

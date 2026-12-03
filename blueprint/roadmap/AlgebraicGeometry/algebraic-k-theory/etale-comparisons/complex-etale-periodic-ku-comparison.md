@@ -7,7 +7,7 @@ equivalent to $Map(\Sigma^\infty X(\mathbb C)_+,KU/m)$.
 
 Finite etale/Betti coefficient comparison identifies the bounded spectral
 hypercohomology towers. This is the analytic periodic Dwyer–Friedlander comparison of
-Remark4.13.
+Remark 4.13.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Remark4.13.
 
 ## Sources
 
-- R. W. Thomason,Algebraic K-theory and étale cohomology,Annales scientifiques de l’École Normale Supérieure18(1985),437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), Remark4.13,following Theorem4.11.
+- R. W. Thomason, Algebraic K-theory and étale cohomology, Annales scientifiques de l’École Normale Supérieure 18 (1985), 437–552 — [checked edition](https://www.numdam.org/item/ASENS_1985_4_18_3_437_0/), Remark 4.13, following Theorem 4.11.

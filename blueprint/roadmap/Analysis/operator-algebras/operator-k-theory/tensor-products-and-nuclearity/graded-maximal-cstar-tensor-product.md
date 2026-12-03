@@ -7,7 +7,7 @@ supremum of representation norms of this signed star algebra.
 
 ## Construction
 
-Definition14.4.1 constructs the universal enveloping C*-algebra; homogeneous-state
+Definition 14.4.1 constructs the universal enveloping C*-algebra; homogeneous-state
 product representations show that the algebraic seminorms separate points.
 
 ## Depends on
@@ -17,4 +17,4 @@ product representations show that the algebraic seminorms separate points.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition14.4.1 and the following representation/state paragraphs, printed pp.116–117.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Definition 14.4.1 and the following representation/state paragraphs, printed pp.116–117.

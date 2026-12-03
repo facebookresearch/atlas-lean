@@ -10,4 +10,4 @@ on 1_C.
 
 ## Sources
 
-- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, VolumeII, AMS Mathematical Surveys and Monographs221 (2017), ChapterIV.2 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/Lie.pdf), §3.1, augmented associative algebras.
+- Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, VolumeII, AMS Mathematical Surveys and Monographs 221 (2017), Chapter IV.2 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/Lie.pdf), §3.1, augmented associative algebras.

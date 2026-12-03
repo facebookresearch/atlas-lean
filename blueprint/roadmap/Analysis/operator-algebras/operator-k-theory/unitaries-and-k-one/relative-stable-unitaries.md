@@ -13,7 +13,7 @@ the scalar part fixed at the identity.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Coefficient inclusion into a unitization](../unitization-coefficient-inclusion.md)
 - [Scalar projection from a C*-unitization](../../../not-yet-classified/unitization/fst-star-alg-hom.md)
 

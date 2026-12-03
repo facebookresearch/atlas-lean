@@ -17,4 +17,4 @@ silently replace it with a Haagerup natural-cone quadruple.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), DefinitionIII.2.6.1, p.287.
+- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Definition III.2.6.1, p.287.

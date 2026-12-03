@@ -17,4 +17,13 @@ cofiber term.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.6.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.6.
+
+## Expansion
+
+Construct closed-open localization in pointed motivic spaces and prove the closed
+direct image is fully faithful. Establish compatibility with affine-line localization
+and stabilization, then derive the right-adjoint recollement triangle above. The
+construction must cover the stated quasi-compact quasi-separated bases and
+quasi-compact open complements. The six-operation summary in the cited §2.1.6
+records this theorem; its proof requires these localization and recollement packages.

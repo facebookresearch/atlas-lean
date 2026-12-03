@@ -22,4 +22,4 @@ and finite rank. Repeat for Aᵒᵖ to obtain the right kernel statement.
 
 ## Sources
 
-- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem6.2 andproof; introductionTheorem4.
+- Dmitri Shklyarov, Hirzebruch–Riemann–Roch-type formula for DG algebras, Proceedings London Mathematical Society 106 (2013), 1–32 — [checked edition](https://doi.org/10.1112/plms/pds034), Theorem 6.2 andproof; introductionTheorem 4.

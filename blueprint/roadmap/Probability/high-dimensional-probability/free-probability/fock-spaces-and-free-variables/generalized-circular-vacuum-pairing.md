@@ -6,7 +6,7 @@ thepositiveweightsλ_i.
 ## Proof sketch
 
 Compute d_jΩ=√λ_j e_j′ and applyc_i. Only theannihilation term fori=j
-returnsΩ,anditsweights multiply to1.
+returnsΩ,anditsweights multiply to 1.
 
 ## Depends on
 
@@ -14,4 +14,4 @@ returnsΩ,anditsweights multiply to1.
 
 ## Sources
 
-- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), Lemma2.4(iii) and proof.
+- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae 150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), Lemma 2.4(iii) and proof.

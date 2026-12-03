@@ -11,4 +11,4 @@ topology.
 
 ## Sources
 
-- Galatius–Madsen–Tillmann–Weiss, The homotopy type of the cobordism category, Acta Math. 202 (2009), 195–239 — [checked edition](https://arxiv.org/abs/math/0605249), §2, §5 Definition5.2.
+- Galatius–Madsen–Tillmann–Weiss, The homotopy type of the cobordism category, Acta Math. 202 (2009), 195–239 — [checked edition](https://arxiv.org/abs/math/0605249), §2, §5 Definition 5.2.

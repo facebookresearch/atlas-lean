@@ -1,7 +1,7 @@
 # Faithful normal semifinite weights
 
 A weightφ on a complex von Neumann algebraM is an additive positively homogeneous
-mapM_+→[0,∞]. It is faithful ifφ(x)=0 forx≥0 impliesx=0; normal ifφ(supx_α)=supφ(x_α)
+mapM_+→[0,∞]. It is faithful if φ(x)=0 forx≥0 impliesx=0; normal if φ(supx_α)=supφ(x_α)
 for bounded increasing nets; semifinite if the positive finite-weight elements are
 ultraweakly total. A trace is invariant under inner automorphisms.
 
@@ -16,4 +16,4 @@ finite trace is their normalized special case.
 
 ## Sources
 
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§3, Definitions1–2, p.472.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§3, Definitions 1–2, p.472.

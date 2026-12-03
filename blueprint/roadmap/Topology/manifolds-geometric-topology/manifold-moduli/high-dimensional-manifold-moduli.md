@@ -10,4 +10,4 @@ source null-bordism spaces N^θ(P,ℓ_P) restrict to(W,P) that are(n−1)-connec
 
 ## Sources
 
-- Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), Definitions1.3–1.5.
+- Galatius–Randal-Williams, Stable moduli spaces of high-dimensional manifolds, Acta Math. 212 (2014), 257–377 — [checked edition](https://doi.org/10.1007/s11511-014-0112-7), Definitions 1.3–1.5.

@@ -13,4 +13,4 @@ on B is silently assumed in mixed characteristic.
 
 ## Sources
 
-- D. Lukas B. Brantner and Akhil Mathew, Deformation theory and partition Lie algebras, Acta Mathematica 235(1) (2025), DOI 10.4310/acta.2025.v235.n1.a1; arXiv1904.07352v5 — [checked edition](https://arxiv.org/pdf/1904.07352v5), Definition6.1.
+- D. Lukas B. Brantner and Akhil Mathew, Deformation theory and partition Lie algebras, Acta Mathematica 235(1) (2025), DOI 10.4310/acta.2025.v235.n1.a 1; arXiv 1904.07352v5 — [checked edition](https://arxiv.org/pdf/1904.07352v5), Definition 6.1.

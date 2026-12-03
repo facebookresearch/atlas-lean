@@ -1,11 +1,11 @@
 # Exact cloning of a pair of mixed states
 
 Two finite-dimensional complex density matricesρ₀,ρ₁ admit oneCPTP map sendingρ_s
-toρ_s⊗ρ_s for boths iffρ₀=ρ₁ orρ₀ρ₁=0.
+to ρ_s⊗ρ_s for boths iffρ₀=ρ₁ or ρ₀ρ₁=0.
 
 ## Proof sketch
 
-Fidelity monotonicity and multiplicativity implyF≤F², soF is0 or1. These cases mean
+Fidelity monotonicity and multiplicativity implyF≤F², soF is 0 or 1. These cases mean
 orthogonal supports or identical states. They are sufficient by a support
 measurement/preparation or the constant preparation map.
 
@@ -22,5 +22,5 @@ measurement/preparation or the constant preparation map.
 
 ## Sources
 
-- Howard Barnum, Carlton Caves, Christopher Fuchs, Richard Jozsa and Benjamin Schumacher, Noncommuting mixed states cannot be broadcast, Physical Review Letters76 (1996), 2818–2821 — [checked edition](https://arxiv.org/abs/quant-ph/9511010), Cloning discussion and criterion in the main theorem.
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Fidelity extremal properties and multiplicativity in§3.2.
+- Howard Barnum, Carlton Caves, Christopher Fuchs, Richard Jozsa and Benjamin Schumacher, Noncommuting mixed states cannot be broadcast, Physical Review Letters 76 (1996), 2818–2821 — [checked edition](https://arxiv.org/abs/quant-ph/9511010), Cloning discussion and criterion in the main theorem.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Fidelity extremal properties and multiplicativity in §3.2.

@@ -23,4 +23,4 @@ the quotient group before block-sum commutativity.
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition3.4.1 and its explicit proof; Proposition8.1.3.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Proposition 3.4.1 and its explicit proof; Proposition 8.1.3.

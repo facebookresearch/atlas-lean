@@ -26,4 +26,4 @@ conservativity identifies its augmentation with d.
 ## Sources
 
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §3.7.7 proof, free-algebra geometric realization, and §3.7.8.
-- Emily Riehl and Dominic Verity, Homotopy coherent adjunctions and the formal theory of monads, Advances in Mathematics 286 (2016), 802–888, DOI 10.1016/j.aim.2015.09.011 — [checked edition](https://emilyriehl.github.io/files/adjunctions.pdf), Proposition6.3.7 and Theorems7.2.4/7.2.7.
+- Emily Riehl and Dominic Verity, Homotopy coherent adjunctions and the formal theory of monads, Advances in Mathematics 286 (2016), 802–888, DOI 10.1016/j.aim.2015.09.011 — [checked edition](https://emilyriehl.github.io/files/adjunctions.pdf), Proposition 6.3.7 and Theorems 7.2.4/7.2.7.

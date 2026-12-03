@@ -12,3 +12,5 @@ The chapters and statements below develop spectral structures and cohomology.
 - [Synthetic spectra](synthetic-spectra/README.md)
 - [Topological cyclic homology](topological-cyclic-homology/README.md)
 - [Twisted k theory](twisted-k-theory/README.md)
+
+- [Stable cohomology operations](cohomology-operations/README.md)

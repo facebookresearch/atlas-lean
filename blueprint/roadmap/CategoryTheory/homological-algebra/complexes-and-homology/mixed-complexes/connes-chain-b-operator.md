@@ -11,9 +11,9 @@ operator.
 
 ## Depends on
 
-- [Normalized Hochschild chains](../normalized-hochschild-chain-complex.md)
+- [Normalized Hochschild chains](../../hochschild-and-cyclic-homology/bar-resolutions-and-comparisons/normalized-hochschild-chain-complex.md)
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, ICM Madrid2006, Vol.II,151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 signed cyclic permutation and mixed-complex construction.
-- Barry Dayton and Charles Weibel, Module structures on the Hochschild and cyclic homology of graded rings, Algebraic K-Theory and Algebraic Topology, NATO ASI SeriesC407(1993),63–90 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/DW-hhhc-1space.pdf), Example6.3, p.27; standard normalized B operator.
+- Bernhard Keller, On differential graded categories, ICM Madrid 2006, Vol.II, 151–190 — [checked edition](https://arxiv.org/abs/math/0601185), §5.3 signed cyclic permutation and mixed-complex construction.
+- Barry Dayton and Charles Weibel, Module structures on the Hochschild and cyclic homology of graded rings, Algebraic K-Theory and Algebraic Topology, NATO ASI SeriesC 407 (1993), 63–90 — [checked edition](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/DW-hhhc-1space.pdf), Example 6.3, p.27; standard normalized B operator.

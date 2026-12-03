@@ -19,7 +19,7 @@ operator.
 ## Proof depends on
 
 - [Closability of the relative Tomita operator](relative-tomita-closability.md)
-- [Self-adjointness of the closed-operator adjoint square](../../../../../../operator-theory/spectral-theory/closed-operator-adjoint-square.md)
+- [Self-adjointness of the closed-operator adjoint square](../../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/closed-operator-adjoint-square.md)
 
 ## Sources
 

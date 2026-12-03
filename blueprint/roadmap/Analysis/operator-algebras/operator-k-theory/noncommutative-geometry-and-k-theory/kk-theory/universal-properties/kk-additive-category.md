@@ -21,5 +21,5 @@ check the biproduct identities.
 ## Sources
 
 - Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), §17.7 Additivity; §22.1.
-- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), ordinary-category additivity in §2.1.
-- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics126(2) (1987) — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), §4.4, p.269.
+- Ralf Meyer and Ryszard Nest, The Baum–Connes conjecture via localisation of categories, Topology 45 (2006), 209–259 — [checked edition](https://arxiv.org/abs/math/0312292), ordinary-category additivity in §2.1.
+- Nigel Higson, A characterization of KK-theory, Pacific Journal of Mathematics 126(2) (1987) — [checked edition](https://msp.org/pjm/1987/126-2/pjm-v126-n2-p04-s.pdf), §4.4, p.269.

@@ -1,7 +1,7 @@
 # OVV purification of a nonzero Milnor class
 
-For F of characteristic0,n≥2 and nonzero h∈K_n^M(F)/2,there is a field extension E/F
-such that res(h) is a nonzero pure symbol. In degrees0 and1 the pure-symbol assertion is
+For F of characteristic 0,n≥2 and nonzero h∈K_n^M(F)/2,there is a field extension E/F
+such that res(h) is a nonzero pure symbol. In degrees0 and 1 the pure-symbol assertion is
 immediate.
 
 ## Proof sketch
@@ -21,4 +21,4 @@ symbol,so h has become that nonzero pure symbol.
 
 ## Sources
 
-- D. Orlov, A. Vishik and V. Voevodsky, An exact sequence for K^M_*/2 with applications to quadratic forms, Annals of Mathematics 165 (2007), 1–13 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v165-n1-p01.pdf), Theorem2.10 and its proof,with the characteristic-zero input of Theorem2.1 retained.
+- D. Orlov, A. Vishik and V. Voevodsky, An exact sequence for K^M_*/2 with applications to quadratic forms, Annals of Mathematics 165 (2007), 1–13 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v165-n1-p01.pdf), Theorem 2.10 and its proof, with the characteristic-zero input of Theorem 2.1 retained.

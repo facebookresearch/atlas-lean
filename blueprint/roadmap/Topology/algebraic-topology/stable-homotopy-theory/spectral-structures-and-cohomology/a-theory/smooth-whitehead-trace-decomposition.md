@@ -14,4 +14,4 @@ Split the cofiber sequence defining Wh^Diff using the stable trace retraction.
 
 ## Sources
 
-- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), §1.3, Definition1.3.4 and formula following it.
+- Waldhausen–Jahren–Rognes, Spaces of PL Manifolds and Categories of Simple Maps, Annals of Math. Studies 186, Princeton, 2013 — [checked edition](https://www.mn.uio.no/math/personer/vit/rognes/papers/aoms186-nocrop.pdf), §1.3, Definition 1.3.4 and formula following it.

@@ -13,4 +13,4 @@ Adjoin the generators in simplicial delta-algebras, impose the displayed relatio
 
 ## Sources
 
-- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Proof of Proposition3.13, oriented construction on printed34.
+- B. Bhatt and P. Scholze, Prisms and prismatic cohomology, Annals of Mathematics 196 (2022), 1135–1275; arXiv:1905.08229 — [source edition](https://arxiv.org/abs/1905.08229), Proof of Proposition 3.13, oriented construction on printed 34.

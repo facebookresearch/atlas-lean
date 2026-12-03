@@ -30,4 +30,4 @@ t-structure to show its fiber is zero.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Theorem 7.12, Lemmas 7.9–7.10; Remark 7.15 for generator choices; §1 proof outline.
+- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Theorem 7.12, Lemmas 7.9–7.10; Remark 7.15 for generator choices; §1 proof outline.

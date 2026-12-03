@@ -15,5 +15,5 @@ of asserting a countable approximation for arbitrary injective algebras.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), TheoremIV.2.6.1.
-- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), ChapterV§7, equivalence of approximation/amenability properties.
+- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Theorem IV.2.6.1.
+- Alain Connes, Noncommutative Geometry, Academic Press, 1994 — [checked edition](https://alainconnes.org/wp-content/uploads/book94bigpdf.pdf), Chapter V§7, equivalence of approximation/amenability properties.

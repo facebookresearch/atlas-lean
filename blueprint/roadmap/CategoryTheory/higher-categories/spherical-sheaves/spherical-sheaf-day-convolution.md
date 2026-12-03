@@ -17,4 +17,4 @@ Localize Day convolution on spherical sheaves and then stabilize.
 
 ## Sources
 
-- Piotr Pstrągowski, Synthetic spectra and the cellular motivic category, Invent. Math. 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), Lemmas2.26–2.27, Theorem2.28, Corollary2.29, Proposition2.30.
+- Piotr Pstrągowski, Synthetic spectra and the cellular motivic category, Invent. Math. 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), Lemmas 2.26–2.27, Theorem 2.28, Corollary 2.29, Proposition 2.30.

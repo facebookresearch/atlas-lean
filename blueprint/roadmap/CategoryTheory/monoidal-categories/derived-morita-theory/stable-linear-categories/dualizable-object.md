@@ -11,5 +11,5 @@ imposes the additional adjoint conditions at the fixed height.
 
 ## Sources
 
-- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Definitions2.3.5 and2.3.16.
+- Jacob Lurie, On the Classification of Topological Field Theories, Current Developments in Mathematics 2008, 129–280, DOI 10.4310/CDM.2008.v2008.n1.a 3 — [checked edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Definitions 2.3.5 and 2.3.16.
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [checked edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §4.1.1.

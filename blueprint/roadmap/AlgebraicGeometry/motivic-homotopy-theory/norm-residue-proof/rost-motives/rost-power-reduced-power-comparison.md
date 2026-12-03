@@ -23,5 +23,5 @@ lens-space/Kummer test class makes the operation nonzero, so the scalar is a uni
 
 ## Sources
 
-- Voevodsky, “On motivic cohomology with Z/l-coefficients,” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Theorem 3.8 and its proof.
-- Weibel, “The norm residue isomorphism theorem,” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), Lemma 8.3 and Corollary 8.4.
+- Voevodsky, “On motivic cohomology with Z/l-coefficients, ” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Theorem 3.8 and its proof.
+- Weibel, “The norm residue isomorphism theorem, ” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), Lemma 8.3 and Corollary 8.4.

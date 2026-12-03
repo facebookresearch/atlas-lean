@@ -22,4 +22,4 @@ gives a regular unbounded operator; the homotopy comparison passes from KKc to K
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem17.11.4 and its proof; Theorem17.10.7, pp.163–166.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, Cambridge University Press, 1998 — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 17.11.4 and its proof; Theorem 17.10.7, pp.163–166.

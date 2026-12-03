@@ -16,4 +16,4 @@ countable-decomposability assumption of the stated uniqueness theorem.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), PropositionIII.2.6.5 and TheoremIII.2.6.6 with proof, pp.287–288.
+- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Proposition III.2.6.5 and Theorem III.2.6.6 with proof, pp.287–288.

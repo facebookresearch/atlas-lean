@@ -22,4 +22,4 @@ remaining entries of A.
 
 ## Sources
 
-- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Corollaries3.32,3.40,Definition3.41.
+- U. Bunke and D. Gepner, Differential function spectra, the differential Becker–Gottlieb transfer, and applications to differential algebraic K-theory, Memoirs of the AMS 1316 (2021); arXiv:1306.0247 — [checked edition](https://arxiv.org/abs/1306.0247), Corollaries 3.32, 3.40, Definition 3.41.

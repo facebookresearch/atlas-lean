@@ -18,4 +18,4 @@ then gives the nonunital algebra structure compatibly with the fibre maps.
 
 ## Sources
 
-- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica149(2013), 430–480, DOI10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Theorem1.1, paragraph following it, and Remark4.50.
+- John Francis, The tangent complex and Hochschild cohomology of En-rings, Compositio Mathematica 149 (2013), 430–480, DOI 10.1112/S0010437X12000140 — [checked edition](https://arxiv.org/pdf/1104.0181v3), Theorem 1.1, paragraph following it, and Remark 4.50.

@@ -16,4 +16,4 @@ Quillen K classifying map and h-descent.
 
 ## Sources
 
-- J. Nekovar and W. Niziol, Syntomic cohomology and p-adic regulators for varieties over p-adic fields, Algebra & Number Theory10 (2016),1695–1790,DOI10.2140/ant.2016.10.1695;arXiv:1309.7620v5 — [checked edition](https://arxiv.org/abs/1309.7620v5), TheoremA(7),§5.1 and§5.2 Chern construction.
+- J. Nekovar and W. Niziol, Syntomic cohomology and p-adic regulators for varieties over p-adic fields, Algebra & Number Theory 10 (2016), 1695–1790, DOI 10.2140/ant.2016.10.1695; arXiv:1309.7620v5 — [checked edition](https://arxiv.org/abs/1309.7620v5), Theorem A(7), §5.1 and §5.2 Chern construction.

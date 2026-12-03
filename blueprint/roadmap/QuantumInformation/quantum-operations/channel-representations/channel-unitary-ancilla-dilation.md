@@ -22,4 +22,4 @@ Stinespring converse gives a channel.
 
 ## Sources
 
-- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018, author copy — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Corollary2.27, isometric channel representation, printed pp.89–90.
+- John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018, author copy — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Corollary 2.27, isometric channel representation, printed pp.89–90.

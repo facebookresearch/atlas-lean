@@ -1,17 +1,25 @@
 # Bruhat functions for closed subgroups
 
-A Bruhat function for (G,H) is a nonnegative continuous α on G with ∫_H α(sh)dh=1,
-supp(α)∩CH compact for every compact C⊂G, and $lim_{g→e}
-sup_{s∈G}∫_H|α(g^{-1}sh)−α(sh)|dh=0$. The uniform L¹ continuity is part of this
-strengthened choice.
+Let $G$ be a second-countable locally compact Hausdorff group, $H$ a closed
+subgroup, and fix a left Haar measure $dh$ on $H$. A Bruhat function with uniform
+translation continuity is a nonnegative continuous function $\alpha:G\to\mathbb R$
+such that
+$$\int_H\alpha(sh)\,dh=1\quad(s\in G),$$
+$\operatorname{supp}\alpha\cap CH$ is compact for every compact $C\subseteq G$,
+and
+$$\lim_{g\to e}\sup_{s\in G}
+\int_H|\alpha(g^{-1}sh)-\alpha(sh)|\,dh=0.$$
 
 ## Construction
 
-The support condition controls fibre integrals. The uniform translation condition,
-stronger than merely pointwise L¹ continuity, ensures global norm G-continuity of the
-averaged induced cycle operator.
+The last condition is uniform in the coset parameter. All fibre integrals use the fixed left Haar measure.
 
 ## Depends on
+
+- [Topological groups](../../../../../../Topology/topological-groups/topological-group.md)
+- [Continuous maps](../../../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact spaces](../../../../../../Topology/topological-spaces/compact-space.md)
+- [Haar measures](../../../../../../MeasureTheory/haar-measure/is-haar-measure.md)
 
 ## Sources
 

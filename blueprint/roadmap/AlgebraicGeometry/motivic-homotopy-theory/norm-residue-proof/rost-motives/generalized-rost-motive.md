@@ -21,4 +21,4 @@ separate theorem about the previously constructed symmetric-power candidate.
 ## Sources
 
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition 4.11, equations (4.11a)–(4.11b) and twisted dual (4.10).
-- Weibel, “The norm residue isomorphism theorem,” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), Definition 1.3.
+- Weibel, “The norm residue isomorphism theorem, ” Journal of Topology 2 (2009), 346–372 — [checked edition](https://doi.org/10.1112/jtopol/jtp013), Definition 1.3.

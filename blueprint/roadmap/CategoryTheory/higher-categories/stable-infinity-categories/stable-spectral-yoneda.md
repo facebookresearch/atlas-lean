@@ -17,4 +17,4 @@ mapping-spectrum exactness in the source variable.
 
 ## Sources
 
-- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), Propositions4.8–4.9; Definition2.15.
+- Blumberg–Gepner–Tabuada, A universal characterization of higher algebraic K-theory, Geom. Topol. 17 (2013), 733–838 — [checked edition](https://doi.org/10.2140/gt.2013.17.733), Propositions 4.8–4.9; Definition 2.15.

@@ -19,4 +19,6 @@ Bicategories and 2-categories: lax, oplax and pseudofunctors, their transformati
 - [Calabi yau structures](calabi-yau-structures/README.md)
 - [Categorical traces](categorical-traces/README.md)
 
+- [Additivity in infinity-categories](semiadditivity/README.md)
+
 - [Equivariant stable categories](equivariant-stable-categories/README.md)
