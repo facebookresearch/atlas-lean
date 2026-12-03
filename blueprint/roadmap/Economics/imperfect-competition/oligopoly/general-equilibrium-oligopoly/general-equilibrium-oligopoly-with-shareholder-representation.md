@@ -10,7 +10,7 @@ consumption, $U_O(C_i) = C_i$. Firm $j$ hires $L_j$ and produces $F(L_j)$, where
 with $F' > 0$ and $F(0) \ge 0$, and earns $\pi_j = pF(L_j) - wL_j$.
 
 A *competitive equilibrium relative to* $(L_1, \dots, L_J)$ is a price system $(w, p)$ and an allocation such that each
-worker's $(C_i, L_i)$ maximizes $U$ subject to $pC_i \le wL_i$, each owner consumes $C_i = W_i/p$, labor supply
+worker's $(C_i, L_i)$ maximizes $U$ subject to $pC_i \le wL_i$ and $L_i \in [0, T]$, each owner consumes $C_i = W_i/p$, labor supply
 $\int_{I_W} L_i\,di$ equals $\sum_j L_j$, and total consumption equals $\sum_j F(L_j)$. A *price function*
 $(W(\cdot), P(\cdot))$ assigns to every plan vector $L$ prices that, with some allocation, form a competitive equilibrium
 relative to $L$. A *Cournot–Walras equilibrium with shareholder representation* is a price function, an allocation and

@@ -13,7 +13,10 @@ $f + t_2 - \alpha_1$) is higher than in this uniform-price equilibrium if and on
 
 $$(t_1 - t_2)^2 > (\alpha_1 - \alpha_2)^2 .$$
 
-Total demand for platform $i$ is $n_1^i + n_2^i = 1 + \tfrac12\, \frac{t_1 + t_2 + \alpha_1 + \alpha_2}{t_1 t_2 - \alpha_1 \alpha_2}\,(p^j - p^i)$,
+Total demand for platform $i$ is
+
+$$n_1^i + n_2^i = 1 + \tfrac12\, \frac{t_1 + t_2 + \alpha_1 + \alpha_2}{t_1 t_2 - \alpha_1 \alpha_2}\,(p^j - p^i),$$
+
 and $t_1 + t_2 > \alpha_1 + \alpha_2$ under the condition, so the uniform-price game is a symmetric Hotelling-type game
 with linear demand. Platform $i$'s profit $(p^i - f)\bigl(1 + k(p^j - p^i)\bigr)$, with $k > 0$ the slope above, is a concave
 quadratic $q$ in $p^i$, and $q(p + h) - q(p) = h\,q'(p) - k h^2$ with $q'(p) = 1 + k(p^j - p) - k(p - f)$; completing the square,

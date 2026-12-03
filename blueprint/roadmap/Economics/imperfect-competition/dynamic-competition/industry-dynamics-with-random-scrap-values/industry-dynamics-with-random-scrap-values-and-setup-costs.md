@@ -87,10 +87,14 @@ $0$, and at $F^{-1}(0) = \inf I$ it is $\int (\phi - \bar\phi)\,dF$ minus the in
 $\{\phi \le \inf I\}$, hence $0$; likewise for $S$. At the endpoints the local income is the expected payoff of the
 pure choice: an incumbent that exits for every draw ($\xi_n(\omega) = 0$) receives $\pi_n(\omega) + \bar\phi$, its expected
 scrap value being $\bar\phi$; one that remains for every draw ($\xi_n(\omega) = 1$) receives
-$\pi_n(\omega) - x_n(\omega) + \beta\,\mathbb{E}[V_n(\omega') \mid \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)]$; an entrant
-that never enters receives $0$; and one that enters for every draw receives
-$-\bar\phi^e - x_n(\omega) + \beta\,\mathbb{E}[V_n(\omega') \mid \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)]$, its expected
-setup cost being $\bar\phi^e$.
+
+$$\pi_n(\omega) - x_n(\omega) + \beta\,\mathbb{E}[V_n(\omega') \mid \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)];$$
+
+an entrant that never enters receives $0$; and one that enters for every draw receives
+
+$$-\bar\phi^e - x_n(\omega) + \beta\,\mathbb{E}[V_n(\omega') \mid \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)],$$
+
+its expected setup cost being $\bar\phi^e$.
 
 ## Depends on
 

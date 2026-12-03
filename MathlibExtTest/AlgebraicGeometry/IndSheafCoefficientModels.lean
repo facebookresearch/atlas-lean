@@ -19,7 +19,6 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
 open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
-open WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 -- At a pair of representables the pair of identities is terminal. Its cocone computes
 -- the value of the tensor generator there without invoking the global Kan extension.

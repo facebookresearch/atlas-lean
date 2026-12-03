@@ -26,7 +26,7 @@ $S_i = S$ for all $i$ for a single menu $S$.
 
 ## Depends on
 
-None.
+- [Pure-strategy Nash equilibrium](../../../../GameTheory/not-yet-classified/part-02/strategic-game/is-nash.md)
 
 ## Proof depends on
 
@@ -35,4 +35,4 @@ None.
 ## Sources
 
 - I. Segal, "Coordination and discrimination in contracting with externalities: divide and conquer?", *Journal of Economic Theory* 113(2):147–181, 2003, <https://doi.org/10.1016/S0022-0531(03)00114-5>, Section 2.1 (the model, Definitions 1 and 2, Conditions D, W and I) and Section 2.3 (contracts, menus
-  and implementability), in-press pp. 6–7 and 9. The publisher's in-press version was read; see the evidence ledger.
+  and implementability).

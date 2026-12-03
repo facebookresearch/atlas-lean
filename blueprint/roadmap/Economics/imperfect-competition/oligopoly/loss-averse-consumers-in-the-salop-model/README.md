@@ -1,9 +1,10 @@
 # Loss-averse consumers in the Salop model
 
-A consumer in the Salop model of differentiated products is *loss averse* when, besides the intrinsic utility of the
-product she buys and the price she pays, she counts gains and losses in satisfaction and in money relative to a
-reference point, losses with the weight $\lambda > 1$ and gains with weight $1$; a random reference point is a
-probability measure, against which outcomes are averaged.
+A consumer in the Salop model, with $n \ge 2$ products equidistant on a circle of circumference $1$ and a taste
+uniform on the circle, is *loss averse* when, besides the intrinsic utility of the product she buys and the price she
+pays, she counts gains and losses in satisfaction and in money relative to a reference point, losses with the weight
+$\lambda > 1$ and gains with weight $1$; a random reference point is a probability measure with finite first moments,
+against which outcomes are averaged.
 
 ## Idea
 

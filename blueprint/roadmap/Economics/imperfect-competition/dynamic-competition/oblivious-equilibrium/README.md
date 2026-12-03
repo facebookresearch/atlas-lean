@@ -1,10 +1,10 @@
 # Oblivious equilibrium
 
 In an [industry with investment, entry and exit](industry-dynamics-with-entry-and-exit.md), an *oblivious
-equilibrium* is a strategy that depends only on a firm's own state, together with a constant entry rate, such that
-the strategy is optimal for a firm that treats the industry state as fixed at the long-run expected industry state
-$\tilde s_{\mu,\lambda}$ defined there, and entry earns nonpositive expected value, zero
-whenever the entry rate is positive.
+equilibrium* is a strategy that depends only on a firm's own state, together with a constant entry rate, whose
+long-run expected industry state $\tilde s_{\mu,\lambda}$ (the long-run expected number of firms at each state) has
+finite total mass, such that the strategy is optimal for a firm that treats its competitors' state as fixed at
+$\tilde s_{\mu,\lambda}$, and entry earns nonpositive expected value, zero whenever the entry rate is positive.
 
 ## Idea
 

@@ -1,8 +1,10 @@
 # Contracting with externalities
 
-A principal trades with $N$ agents, and each agent's payoff depends on the other agents' trades as well as its own.
-Externalities are positive or negative according to how an agent's payoff moves with others' trades, and increasing or
-decreasing according to whether an agent is more or less eager to trade when others trade more.
+A principal trades $x_i$ with each of $N$ agents, from a compact set $X_i \subseteq \mathbb{R}_+$ containing $0$, against
+transfers $t_i$; agent $i$'s payoff $u_i(x) - t_i$ depends on the other agents' trades as well as its own, and the
+principal's is $f(x) + \sum_i t_i$. Externalities are positive or negative according to how an agent's payoff moves
+with others' trades, and increasing or decreasing according to whether an agent is more or less eager to trade when
+others trade more.
 
 ## Idea
 

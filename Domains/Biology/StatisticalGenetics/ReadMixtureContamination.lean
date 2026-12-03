@@ -130,6 +130,24 @@ theorem phredErrorProb_nonneg (Q : ℝ≥0) : 0 ≤ phredErrorProb Q :=
 theorem phredErrorProb_le_one (Q : ℝ≥0) : phredErrorProb Q ≤ 1 :=
   Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by have := Q.coe_nonneg; linarith)
 
+/-- For any nonnegative Phred quality `q`, its error probability `10^(-q/10)` lies in `(0, 1]`.
+
+Source: B. Ewing and P. Green, “Base-calling of automated sequencer traces using phred. II.
+Error probabilities”, *Genome Research* **8** (3), 186–194 (1998),
+<https://doi.org/10.1101/gr.8.3.186>. -/
+theorem phredErrorProb_mem_Ioc (q : ℝ≥0) : phredErrorProb q ∈ Set.Ioc 0 1 :=
+  ⟨Real.rpow_pos_of_pos (by norm_num) _, phredErrorProb_le_one q⟩
+
+/-- If `0 ≤ q < q'` are Phred qualities, then `10^(-q'/10) < 10^(-q/10)`.
+
+Source: B. Ewing and P. Green, “Base-calling of automated sequencer traces using phred. II.
+Error probabilities”, *Genome Research* **8** (3), 186–194 (1998),
+<https://doi.org/10.1101/gr.8.3.186>. -/
+theorem strictAnti_phredErrorProb : StrictAnti phredErrorProb := by
+  intro q q' h
+  apply Real.rpow_lt_rpow_of_exponent_lt (by norm_num)
+  exact div_lt_div_of_pos_right (neg_lt_neg (show (q : ℝ) < q' from h)) (by norm_num)
+
 theorem errorProb_nonneg (Q : ℝ≥0) (e : Bool) : 0 ≤ errorProb Q e := by
   cases e
   · simpa [errorProb] using phredErrorProb_le_one Q

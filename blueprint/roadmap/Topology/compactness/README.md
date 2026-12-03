@@ -9,3 +9,4 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 - [Finite topological spaces are compact](finite-topological-space-compact.md)
 - [Tychonoff's theorem](tychonoff-theorem.md)
 - [Extreme value theorem](extreme-value-theorem/README.md)
+- [One-point compactification](one-point-compactification/README.md)

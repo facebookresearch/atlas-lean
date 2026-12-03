@@ -16,8 +16,10 @@ $$V_I = \pi_m(a) + \delta V_I + \phi\bigl[\pi_I(a) - \pi_m(a) + \delta(V_E - V_I
 V_E = \delta V_E + \phi\bigl[\pi_E(a) + \delta(V_I - V_E)\bigr] - c(\phi).$$
 
 Subtracting the second equation from the first gives
-$(1 - \delta + 2\delta\phi)(V_I - V_E) = \phi\,\pi_I(a) + (1 - \phi)\,\pi_m(a) - \phi\,\pi_E(a) + c(\phi)$, and
-$1 - \delta + 2\delta\phi > 0$ because $\delta < 1$. So the *innovation prize* $w = \pi_E(a) + \delta(V_I - V_E)$ equals the
+
+$$(1 - \delta + 2\delta\phi)(V_I - V_E) = \phi\,\pi_I(a) + (1 - \phi)\,\pi_m(a) - \phi\,\pi_E(a) + c(\phi),$$
+
+and $1 - \delta + 2\delta\phi > 0$ because $\delta < 1$. So the *innovation prize* $w = \pi_E(a) + \delta(V_I - V_E)$ equals the
 *innovation benefit*
 
 $$W(\phi, a) = \pi_E(a) + \delta\,\frac{\phi\,\pi_I(a) + (1 - \phi)\,\pi_m(a) - \phi\,\pi_E(a) + c(\phi)}{1 - \delta + 2\delta\phi}.$$

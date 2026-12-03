@@ -122,12 +122,13 @@ lemma bcProbW_sum_eq_one_of_nonneg
 lemma edgeProductW_cross_params_of_nonneg
     (G : SimpleGraph V) [DecidableRel G.Adj]
     {pf1 pf2 : Sym2 V -> Real}
-    (hpf1 : forall e, 0 <= pf1 e) (hpf1' : forall e, pf1 e < 1)
-    (hpf2 : forall e, 0 <= pf2 e) (hpf2' : forall e, pf2 e < 1)
-    (hle : forall e, pf1 e <= pf2 e)
+    (hpf1 : forall e, 0 <= pf1 e) (hle : forall e, pf1 e <= pf2 e)
+    (hpf2' : forall e, pf2 e < 1)
     (a b : ConfigSpace (Sym2 V)) :
     edgeProductW G pf1 a * edgeProductW G pf2 b <=
       edgeProductW G pf1 (a ⊓ b) * edgeProductW G pf2 (a ⊔ b) := by
+  have hpf1' : forall e, pf1 e < 1 := fun e => (hle e).trans_lt (hpf2' e)
+  have hpf2 : forall e, 0 <= pf2 e := fun e => (hpf1 e).trans (hle e)
   unfold edgeProductW
   rw [<- Finset.prod_mul_distrib, <- Finset.prod_mul_distrib]
   apply Finset.prod_le_prod₀
@@ -152,19 +153,19 @@ lemma edgeProductW_cross_params_of_nonneg
 lemma bcWeightW_cross_params_of_nonneg
     (G C : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel C.Adj]
     {pf1 pf2 : Sym2 V -> Real}
-    (hpf1 : forall e, 0 <= pf1 e) (hpf1' : forall e, pf1 e < 1)
-    (hpf2 : forall e, 0 <= pf2 e) (hpf2' : forall e, pf2 e < 1)
-    (hle : forall e, pf1 e <= pf2 e)
+    (hpf1 : forall e, 0 <= pf1 e) (hle : forall e, pf1 e <= pf2 e)
+    (hpf2' : forall e, pf2 e < 1)
     {q : Real} (hq : 1 <= q) (a b : ConfigSpace (Sym2 V)) :
     bcWeightW G C pf1 q a * bcWeightW G C pf2 q b <=
       bcWeightW G C pf1 q (a ⊓ b) * bcWeightW G C pf2 q (a ⊔ b) := by
+  have hpf1' : forall e, pf1 e < 1 := fun e => (hle e).trans_lt (hpf2' e)
+  have hpf2 : forall e, 0 <= pf2 e := fun e => (hpf1 e).trans (hle e)
   have hcluster :
       q ^ numClustersBC G C a * q ^ numClustersBC G C b <=
         q ^ numClustersBC G C (a ⊓ b) * q ^ numClustersBC G C (a ⊔ b) := by
     rw [<- pow_add, <- pow_add]
     exact pow_le_pow_right₀ hq (mixed_supermodular_bc G C C le_rfl a b)
-  have hedge := edgeProductW_cross_params_of_nonneg G
-    hpf1 hpf1' hpf2 hpf2' hle a b
+  have hedge := edgeProductW_cross_params_of_nonneg G hpf1 hle hpf2' a b
   have hedge0 : 0 <= edgeProductW G pf1 a * edgeProductW G pf2 b :=
     mul_nonneg (edgeProductW_nonneg_of_nonneg G hpf1 hpf1' a)
       (edgeProductW_nonneg_of_nonneg G hpf2 hpf2' b)
@@ -190,15 +191,16 @@ under the inhomogeneous random-cluster measure with parameters `pf2` as with `pf
 lemma bcProbW_mono_params_of_nonneg
     (G C : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel C.Adj]
     {pf1 pf2 : Sym2 V -> Real}
-    (hpf1 : forall e, 0 <= pf1 e) (hpf1' : forall e, pf1 e < 1)
-    (hpf2 : forall e, 0 <= pf2 e) (hpf2' : forall e, pf2 e < 1)
-    (hle : forall e, pf1 e <= pf2 e)
+    (hpf1 : forall e, 0 <= pf1 e) (hle : forall e, pf1 e <= pf2 e)
+    (hpf2' : forall e, pf2 e < 1)
     {q : Real} (hq : 1 <= q)
     {A : Set (ConfigSpace (Sym2 V))} (hA : IsIncreasing A) :
     (∑ omega, A.indicator (fun _ => (1 : Real)) omega *
         bcProbW G C pf1 q omega) <=
       ∑ omega, A.indicator (fun _ => (1 : Real)) omega *
         bcProbW G C pf2 q omega := by
+  have hpf1' : forall e, pf1 e < 1 := fun e => (hle e).trans_lt (hpf2' e)
+  have hpf2 : forall e, 0 <= pf2 e := fun e => (hpf1 e).trans (hle e)
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hZ1 := bcZW_pos_of_nonneg G C hpf1 hpf1' hq0
   have hZ2 := bcZW_pos_of_nonneg G C hpf2 hpf2' hq0
@@ -209,8 +211,7 @@ lemma bcProbW_mono_params_of_nonneg
     unfold bcProbW
     rw [div_mul_div_comm, div_mul_div_comm,
       div_le_div_iff_of_pos_right (mul_pos hZ1 hZ2)]
-    exact bcWeightW_cross_params_of_nonneg G C
-      hpf1 hpf1' hpf2 hpf2' hle hq a b
+    exact bcWeightW_cross_params_of_nonneg G C hpf1 hle hpf2' hq a b
   refine holley_dominates ?_ ?_ ?_ ?_ hA
   · exact bcProbW_nonneg_of_nonneg G C hpf1 hpf1' hq0
   · exact bcProbW_nonneg_of_nonneg G C hpf2 hpf2' hq0

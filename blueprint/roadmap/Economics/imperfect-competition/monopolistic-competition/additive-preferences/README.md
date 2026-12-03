@@ -1,9 +1,12 @@
 # Monopolistic competition with additive preferences
 
-In *monopolistic competition with additive preferences*, consumers spread a fixed expenditure over a continuum of
-varieties to maximize an additively separable utility $\int_0^N u(x_i)\,di$, each variety is supplied by one firm with
-a fixed and a variable cost, and each firm takes a single aggregate $\lambda$ as given. The relative love for variety
-$r_u(x) = -x\,u''(x)/u'(x)$ is the curvature of $u$.
+In *monopolistic competition with additive preferences*, $L$ consumers each spend a fixed income $E$ on a continuum of
+varieties to maximize $\int_0^N u(x_i)\,di$, for a $u$ that is thrice continuously differentiable, strictly increasing
+and strictly concave on $(0, \infty)$ with $u(0) = 0$. Each variety is supplied by one firm with cost $F + V(q)$ for
+$q > 0$, where $F > 0$ and $V$ is twice continuously differentiable and strictly increasing, and each firm takes a single
+aggregate $\lambda$ as given; with free entry, firms earn zero profit and the labor market clears. The relative love
+for variety $r_u(x) = -x\,u''(x)/u'(x)$ is the Arrow–Pratt relative risk aversion of $u$, the elasticity of $u'$ with
+its sign reversed.
 
 ## Idea
 

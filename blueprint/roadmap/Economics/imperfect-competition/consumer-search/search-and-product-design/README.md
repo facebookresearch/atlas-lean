@@ -1,11 +1,12 @@
 # Search market with design choice
 
-A continuum of firms of differing quality sell to consumers who search sequentially at a cost per firm; each firm
-chooses a price and, at no cost, a design between most-broad and most-niche, and designs rotate the distribution of
-consumers' match values about rotation points that decrease with the design, the densities being log-concave. In the
-static game through which the source studies the market, a firm of quality $v$ with design $s$ and price $p$ facing
-consumers' reservation threshold $u$ earns
-$\frac{m}{\rho}\,p\,(1 - F_s(p + u - v))$.
+A continuum of firms of measure $1$, with zero marginal cost and qualities distributed by a continuously
+differentiable distribution on $[\underline v, \bar v]$, sells to consumers of measure $m$ who search sequentially at a
+cost $c$ per firm. Each firm chooses a price and, at no cost, a design between most-broad and most-niche; under each
+design the match value has a log-concave density that is positive on a bounded interval, and designs rotate the
+match-value distribution about rotation points that decrease with the design. In the static game through which the
+source studies the market, a firm of quality $v$ with design $s$ and price $p$ facing consumers' reservation threshold
+$u$ earns $\frac{m}{\rho}\,p\,(1 - F_s(p + u - v))$.
 
 ## Idea
 

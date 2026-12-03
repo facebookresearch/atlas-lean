@@ -1,9 +1,12 @@
 # Linear-normal supply function market
 
-Sellers with quadratic costs $\theta_i x + \frac{\lambda}{2}x^2$ face linear inverse demand and compete in supply
-schedules; the cost parameters are jointly normal with a common correlation, each seller privately observes a noisy
-signal of its own parameter, and a supply function equilibrium is a symmetric linear Bayesian equilibrium in schedules
-$X(s_i, p) = b - a s_i + c p$, the price clearing the market.
+$n \ge 2$ sellers with costs $\theta_i x + \frac{\lambda}{2}x^2$, $\lambda \ge 0$, face inverse demand $\alpha - \beta y$
+with $\alpha, \beta > 0$ and compete in supply schedules. The cost parameters, with mean $\bar\theta$,
+$\alpha > \bar\theta > 0$, variance $\sigma_\theta^2 > 0$ and a common correlation $\rho \in [-(n-1)^{-1}, 1]$, and the
+signal errors, uncorrelated with mean $0$ and variance $\sigma_\varepsilon^2 \ge 0$, are jointly normal; each seller
+privately observes the signal $\theta_i + \varepsilon_i$ of its own parameter; and a supply function equilibrium is a
+symmetric linear Bayesian equilibrium in schedules $X(s_i, p) = b - a s_i + c p$ with $1 + \beta(n - 1)c > 0$, the
+price clearing the market.
 
 ## Idea
 

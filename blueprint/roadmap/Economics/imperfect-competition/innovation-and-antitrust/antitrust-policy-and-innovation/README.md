@@ -1,10 +1,12 @@
 # Innovation supply and benefit
 
-Potential entrants innovate to displace an incumbent. The *innovation rate* $\phi$ is the probability that the
-incumbent technology is displaced in a period; the *innovation benefit* $W(\phi, a)$ is the prize from innovating,
-the entrant's profit in its period of entry plus the discounted gain from becoming the incumbent, under an antitrust
-policy of protectiveness $a$; the *innovation supply* $F(w)$ is the innovation rate entrants' research produces for a
-prize $w$; and an equilibrium innovation rate solves $\phi = F(W(\phi, a))$.
+In each period of an infinite-horizon game with discount factor $\delta \in (0, 1)$, one firm is the incumbent and the
+other the potential entrant, which chooses an R&D rate $\phi \in [0, 1]$ at a cost $c(\phi)$ with $c' > 0$ and $c'' > 0$,
+innovates with probability $\phi$, and then enters and becomes the next incumbent. The *innovation benefit*
+$W(\phi, a)$ is the prize from innovating, the entrant's profit in its period of entry plus the discounted gain from
+becoming the incumbent, under an antitrust policy $a$ that is more protective when it raises the entrant's profit
+$\pi_E(a)$ in that period; the *innovation supply* $F(w)$ is the entrant's optimal R&D rate for a prize $w$; and an
+equilibrium innovation rate solves $\phi = F(W(\phi, a))$.
 
 ## Idea
 
