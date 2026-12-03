@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.PPML.ShareDivision
-import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Examples of the exact division of two additive shares
