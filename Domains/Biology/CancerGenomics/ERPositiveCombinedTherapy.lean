@@ -304,7 +304,7 @@ private lemma isSolution_of_hasDerivWithinAt {vM : ℝ → ℝ} {x : ℝ → Fin
   deriv_estrogen t ht := by simpa [field] using hasDerivWithinAt_pi.1 (hx t ht) 3
   deriv_drug t ht := by simpa [field] using hasDerivWithinAt_pi.1 (hx t ht) 4
 
--- The non-negative orthant lies where the field is `C¹`.
+-- When `o`, `g`, `j_M` and `ξ` are positive, the non-negative orthant lies where the field is `C¹`.
 private lemma Icc_zero_subset_good (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ : 0 < P.ξ)
     (hi : Fin 5 → ℝ) : Icc 0 hi ⊆ good P := by
   intro y hy
@@ -317,8 +317,9 @@ private lemma Icc_zero_subset_good (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM
 
 /-! ### Positive invariance -/
 
--- Non-negativity propagates along right derivatives: if `u(a) ≥ 0` and `u' ≥ C u` wherever `u < 0`
--- on `[a, b)`, for a constant `C`, then `u ≥ 0` on `[a, b]`. If `u(t) < 0`, Mathlib's
+-- Non-negativity propagates along right derivatives: if `u` is continuous on `[a, b]`, `u(a) ≥ 0`
+-- and `u' ≥ C u` wherever `u < 0` on `[a, b)`, for a constant `C`, then `u ≥ 0` on `[a, b]`. If
+-- `u(t) < 0`, Mathlib's
 -- `image_le_of_deriv_right_lt_deriv_boundary'` gives `-u(s) ≤ (-u(t) / 2) e^{(C + 1)(s - t)}` on
 -- `[a, b]`, which fails at `s = t`.
 private lemma nonneg_of_deriv_right_ge {u u' : ℝ → ℝ} {a b C : ℝ}
@@ -513,11 +514,13 @@ private lemma IsSolution.pack_nonneg {vM N T I E M : ℝ → ℝ} (h : IsSolutio
 /-! ### Global existence -/
 
 -- The field at the positive part `y⁺` of the state, with the dosing schedule read at `max t 0`:
--- a field on `ℝ × (Fin 5 → ℝ)` that is continuous and locally Lipschitz everywhere.
+-- a field on `ℝ × (Fin 5 → ℝ)`. When `o`, `g`, `j_M` and `ξ` are positive, it is locally Lipschitz
+-- everywhere, and it is continuous when `vM` is also continuous on `[0, ∞)`.
 private noncomputable def posField (vM : ℝ → ℝ) (q : ℝ × (Fin 5 → ℝ)) : Fin 5 → ℝ :=
   field P (vM (max q.1 0)) q.2⁺
 
--- With positive half-saturation constants, the positive-part field is continuous.
+-- With positive half-saturation constants and `vM` continuous on `[0, ∞)`, the positive-part field
+-- is continuous.
 private lemma continuous_posField (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ : 0 < P.ξ)
     {vM : ℝ → ℝ} (hv : ContinuousOn vM (Ici 0)) : Continuous (posField P vM) := by
   have hw : Continuous fun q : ℝ × (Fin 5 → ℝ) => vM (max q.1 0) :=
@@ -546,8 +549,8 @@ private lemma posPart_mem_Icc {y c : Fin 5 → ℝ} (hy : y ∈ closedBall c 1) 
     _ ≤ ‖c‖ + ‖y - c‖ := norm_le_norm_add_norm_sub' y c
     _ ≤ ‖c‖ + 1 := by linarith
 
--- The positive-part field satisfies the local Lipschitz hypothesis of
--- `ode_maximal_solution_exit_compact` on `U = univ`.
+-- When `o`, `g`, `j_M` and `ξ` are positive, the positive-part field satisfies the local Lipschitz
+-- hypothesis of `ode_maximal_solution_exit_compact` on `U = univ`.
 private lemma posField_lipschitz (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ : 0 < P.ξ)
     (vM : ℝ → ℝ) (q : ℝ × (Fin 5 → ℝ)) :
     ∃ C : NNReal, ∃ s ∈ 𝓝 q, ∀ t : ℝ, ∀ x y : Fin 5 → ℝ, (t, x) ∈ s ∩ univ →
@@ -563,7 +566,8 @@ private lemma posField_lipschitz (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) 
       gcongr
       simpa using lipschitzWith_posPart.dist_le_mul x y
 
--- Where a coordinate is negative, the positive-part field does not decrease it.
+-- When `vM ≥ 0` on `[0, ∞)`, the positive-part field does not decrease a coordinate where it is
+-- negative.
 private lemma posField_nonneg_of_neg {vM : ℝ → ℝ} (hv₀ : ∀ t, 0 ≤ t → 0 ≤ vM t)
     (q : ℝ × (Fin 5 → ℝ)) (i : Fin 5) (hi : q.2 i < 0) : 0 ≤ posField P vM q i := by
   have hm : (q.2 i)⁺ = 0 := posPart_eq_zero.2 hi.le
@@ -712,8 +716,9 @@ private lemma exists_nonneg_solution (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.
 
 /-! ### Uniqueness -/
 
--- Any solution of the packed system on `[0, ∞)` agrees there with a non-negative one: the field
--- is Lipschitz on a tube around the non-negative solution.
+-- When `o`, `g`, `j_M` and `ξ` are positive, any solution of the packed system on `[0, ∞)` agrees
+-- there with a non-negative one that has the same initial state: the field is Lipschitz on a tube
+-- around the non-negative solution.
 private lemma eq_of_nonneg (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ : 0 < P.ξ)
     {vM : ℝ → ℝ} {x y : ℝ → Fin 5 → ℝ} (hx₀ : ∀ t, 0 ≤ t → 0 ≤ x t)
     (hx : ∀ t, 0 ≤ t → HasDerivWithinAt x (field P (vM t) (x t)) (Ici 0) t)
@@ -772,7 +777,7 @@ private lemma eq_of_nonneg (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ :
 /-! ### Estrogen -/
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics in
--- The estrogen of a solution is the solution `amount` of `E' = p (1 - k) - θ E`.
+-- On `[0, ∞)`, the estrogen of a solution is the solution `amount` of `E' = p (1 - k) - θ E`.
 private lemma IsSolution.estrogen_eq_amount {vM N T I E M : ℝ → ℝ}
     (h : IsSolution P vM N T I E M) {t : ℝ} (ht : 0 ≤ t) :
     E t = amount P.θ (P.p * (1 - P.k)) (E 0) t := by
