@@ -15,12 +15,21 @@ public import Mathlib.NumberTheory.RamificationInertia.Galois
 /-!
 # The different through the ramification groups
 
-Let a finite group `G` act faithfully by ring automorphisms on a discrete valuation ring `B`,
-fixing the image of a commutative ring `A`, and let `x` generate `B` as an `A`-algebra. With the
-first equality of (1.53), `v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s)`, from
-`MathlibExt.RingTheory.RamificationInertia.DifferentRamification`, this file proves the rest of
-Hilbert's formula for the different, Fontaine–Ouyang, *Theory of p-adic Galois Representations*,
-Proposition 1.82, (1.53) and (1.54):
+This file proves Hilbert's formula for the different, Fontaine–Ouyang, *Theory of p-adic Galois
+Representations*, Proposition 1.82, (1.53) and (1.54), in two layers.
+
+First, let a finite group `G` act faithfully by ring automorphisms on a discrete valuation ring
+`B`, fixing the image of a commutative ring `A`, let `x` generate `B` as an `A`-algebra, and let
+`i_G(s) = v_L(s(x) - x)`. For such an action, the second to fourth expressions of (1.53) agree:
+
+`∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1) = ∫_{-1}^{∞} (|G_u| - 1) du
+  = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`.
+
+These identities say nothing about the different on their own. Second, in Mathlib's setting of
+`differentIdeal` with `G` a Galois group of `B` over `A` (`IsGaloisGroup G A B`), the first
+equality of (1.53), `v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s)`, from
+`MathlibExt.RingTheory.RamificationInertia.DifferentRamification`, identifies them with the
+different, and `e_{L/K} = |G_0|` gives (1.54):
 
 `v_L(𝔇_{L/K}) = ∑_{s ≠ 1} i_G(s) = ∑_{i ≥ 0} (|G_i| - 1) = ∫_{-1}^{∞} (|G_u| - 1) du
   = |G_0| ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`, and `v_K(𝔇_{L/K}) = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`.
@@ -40,10 +49,20 @@ Proposition 1.82, (1.53) and (1.54):
 
 ## Scope
 
-As in `MathlibExt.RingTheory.RamificationInertia.DifferentRamification`, the existence of the
-generator `x` and the fact that `x` generates `L` over `K` are hypotheses. For (1.54), `A` is
-moreover a discrete valuation ring, `A → B` a local homomorphism and `B` a finite flat `A`-module
-with separable residue field extension, so that `e_{L/K} = |G_0|`.
+The forms `sum_iG_eq_sum_card_sub_one`, `sum_iG_eq_integral_card_sub_one` and
+`sum_iG_eq_card_mul_integral_upper` need only the action fixing `A`, faithful for the
+integrals, and the generator `x` of `B` over `A`, which they take as a hypothesis. The
+statements about the different take Mathlib's setting of `differentIdeal`: `A` a discrete
+valuation ring with fraction field `K`, `B` the integral closure of `A` in the finite separable
+extension `L`, a discrete valuation ring and a finite flat `A`-module with separable residue field
+extension and local structure map, and `IsGaloisGroup G A B`, under which `e_{L/K} = |G_0|` by
+Mathlib's `Ideal.card_inertia_eq_ramificationIdxIn`. Of these,
+`toNat_emultiplicity_differentIdeal_div_eq_integral` and `different_ramification_properties`
+take as hypotheses, as in `MathlibExt.RingTheory.RamificationInertia.DifferentRamification`, a
+generator `x` of `B` over `A` and the fact that `x` generates `L` over `K`.
+`different_ramification_properties_of_separable_residueField` takes neither: the generator comes
+from the separability of the residue field extension, and the fact that it generates `L` over `K`
+is derived.
 
 ## References
 
@@ -330,8 +349,9 @@ theorem toNat_emultiplicity_differentIdeal_div_eq_integral (hx : Algebra.adjoin 
 --
 -- and `v_K(𝔇_{L/K}) = v_L(𝔇_{L/K}) / e_{L/K} = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`. The sum over `i ≥ 0`
 -- is written as the sum over `i < N` for any `N` with `G_N = 1` (the later terms vanish), the
--- integrals are over `(-1, ∞)`, and the three real-valued expressions are compared with
--- `∑_{s ≠ 1} i_G(s)` read in `ℝ`. The form without a given generator is
+-- integrals are over `(-1, ∞)`, the two integrals of (1.53) are compared with
+-- `∑_{s ≠ 1} i_G(s)` read in `ℝ`, and (1.54) with `v_L(𝔇_{L/K})` read in `ℝ`, divided by
+-- `e_{L/K} = (𝔪_B).ramificationIdx A`. The form without a given generator is
 -- `different_ramification_properties_of_separable_residueField`.
 theorem different_ramification_properties [Fintype G] [DecidableEq G]
     (hx : Algebra.adjoin A {x} = ⊤)
@@ -405,9 +425,10 @@ upper ramification groups at `𝔪_B`, and `v_L(𝔇_{L/K})` the exponent of `�
 
 and `v_K(𝔇_{L/K}) = v_L(𝔇_{L/K}) / e_{L/K} = ∫_{-1}^{∞} (1 - |G^v|⁻¹) dv`. The sum over `i ≥ 0` is
 written as the sum over `i < N` for any `N` with `G_N = 1` (the later terms vanish), the integrals
-are over `(-1, ∞)`, and the three real-valued expressions are compared with `∑_{s ≠ 1} i_G(s)`
-read in `ℝ`. The generator comes from the separability of the residue field extension; the result
-holds without assuming `K` complete or its residue field perfect. -/
+are over `(-1, ∞)`, the two integrals of (1.53) are compared with `∑_{s ≠ 1} i_G(s)` read in `ℝ`,
+and (1.54) with `v_L(𝔇_{L/K})` read in `ℝ`, divided by `e_{L/K} = (𝔪_B).ramificationIdx A`. The
+generator comes from the separability of the residue field extension; the result holds without
+assuming `K` complete or its residue field perfect. -/
 theorem different_ramification_properties_of_separable_residueField [Fintype G] [DecidableEq G] :
     (∃ x : B, Algebra.adjoin A {x} = ⊤) ∧
       ∀ x : B, Algebra.adjoin A {x} = ⊤ →
