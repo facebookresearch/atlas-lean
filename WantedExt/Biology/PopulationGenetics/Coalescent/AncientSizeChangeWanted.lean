@@ -36,9 +36,12 @@ namespace WantedExt.Biology.PopulationGenetics.Coalescent.AncientSizeChangeWante
 
 /-- **Ancient-window testing bound** (Kim–Mossel–Rácz–Ross, Theorem 1.1, (1.1)). For `L`
 independent observations, the squared total variation is at most twice `L` times the chance
-of reaching the window times the finite-window contrast. In particular, every equal-prior
-classifier has error at least `(1 - TV)/2` and success at most `(1 + TV)/2`. Equation (1.2)
-follows by `Window.windowFactor_le_min`. -/
+of reaching the window times the finite-window contrast: `TV² ≤ 2L exp(−D) F`, with
+`D = ∫₀ᵀ 1/N(t) dt` and `F = (1 − exp(−S(a+b)/(2N₀ab))) (√a − √b)²/(a+b)`, `N₀ = N(0)`.
+Every equal-prior classifier has error at least `(1 - TV)/2` and success at most `(1 + TV)/2`.
+Equation (1.2) follows by `Window.windowFactor_le_min`. The pair times are finite almost surely:
+if a history has finite total integrated inverse size, no probability law on `ℝ` has its stated
+survival curve; such histories would require allowing a time of `+∞`. -/
 theorem_wanted ancientWindow_tv_sq_le (w : Window) (P Q : Measure ℝ) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] (hP : IsPairTimeLaw (w.history w.a) P)
     (hQ : IsPairTimeLaw (w.history w.b) Q) (L : ℕ) :
@@ -48,8 +51,11 @@ theorem_wanted ancientWindow_tv_sq_le (w : Window) (P Q : Measure ℝ) [IsProbab
 /-- **Survivor-count testing bound** (Kim–Mossel–Rácz–Ross, Theorem 2.4). Condition both joint
 laws of the entire sample on exactly `ell` pairs surviving to `w.start`, an event of positive
 probability. Its probability is the same under either hypothesis (`countEvent_mass_eq`), so
-the prior odds remain equal. The square of the conditional testing advantage is bounded in
-terms of the realized number of survivors, not the total number of loci. -/
+the prior odds remain equal. Writing `Pℓ` and `Qℓ` for the two full sample laws conditioned on
+this event, `TV(Pℓ,Qℓ)² ≤ 2ℓ (√b − √a)²/(a+b)`, with `ℓ` the realized count, not the total
+number of loci. This uses probability laws of finite pair times on `ℝ`: a history with finite
+total integrated inverse size has a positive limiting survival probability and admits no such
+law. -/
 theorem_wanted survivorCount_tv_sq_le (w : Window) (P Q : Measure ℝ) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] (hP : IsPairTimeLaw (w.history w.a) P)
     (hQ : IsPairTimeLaw (w.history w.b) Q) (L ell : ℕ)
