@@ -17,6 +17,7 @@
 - [Value functions and shadow prices](value-functions-and-shadow-prices/README.md)
 - [Existence and uniqueness of the central path of a linear program](central-path-of-a-linear-program.md)
 - [Stochastic programs and recourse](stochastic-programs-and-recourse/README.md)
+- [Linear programming](lp-value.md)
 
 ## Related topics
 
