@@ -19,11 +19,14 @@ bound `min(8 N_k, M_k)` attained with `N_k = 1` over the four-letter alphabet `F
 exceeds the `6 N_k` of the source's Lemma 1; a target `k`-mer with a target neighbour on one side,
 which has three DFKs there; maximality taken per occurrence in the D-list, not among shared
 strings; a run of target `k`-mers covering the whole D-list sequence, which gives no DFK; boundary
-cases (`k = 0`, no targets, a D-list sequence shorter than `k`). A transcription of the source's
-Algorithm 1, with its unitig lookup replaced by membership among the target `k`-mers, is compared
-with `distinguishingFlankingKmers` for `k = 1, 2, 3, 4` on every DNA sequence of length at most
-six as a D-list, and on a D-list of three sequences. Closed checks: the attained bound by
-`decide`, and the bounds instantiated. Each run throws on a disagreement.
+cases (`k = 0`, no targets, a D-list sequence shorter than `k`); a run of target `k`-mers from
+position `0` that crosses a unitig boundary, where the printed Algorithm 1 of the source adds a
+target `k`-mer through its `lb = -1` sentinel and the definition does not. A transcription of
+Algorithm 1 that corrects that slip, setting the leading position of a run once and extending the
+run along target `k`-mers rather than one unitig at a time, is compared with
+`distinguishingFlankingKmers` for `k = 1, 2, 3, 4` on every DNA sequence of length at most six as
+a D-list, and on a D-list of three sequences. Closed checks: the attained bound by `decide`, and
+the bounds instantiated. Each run throws on a disagreement.
 -/
 
 namespace Cslib.Bioinformatics.Indexing.DistinguishingFlankingKmers
@@ -69,17 +72,25 @@ example : (distinguishingFlankingKmers 3 T₈ D₈).card =
 -- Every `2`-mer of `ZABC` is a target `2`-mer, though no target contains `ZABC`: no DFK.
 #guard distinguishingFlankingKmers 2 (ws ["ZA", "ABC"]) (ws ["ZABC"]) = ∅
 
+-- The run `AC`, `CG` of target `2`-mers starts at position `0` of `ACGA` and crosses a unitig
+-- boundary, as `AC` is followed by both `CG` and `CT` in the target de Bruijn graph. The printed
+-- Algorithm 1 resets its leading position `lb = -1` there and adds the target `2`-mer `AC` as well
+-- as `GA`; the definition takes only `GA`.
+#guard distinguishingFlankingKmers 2 (ws ["ACG", "ACT"]) (ws ["ACGA"]) = (ws ["GA"]).toFinset
+
 -- Boundary cases.
 #guard distinguishingFlankingKmers 0 (ws ["AC"]) (ws ["GACT"]) = ∅
 #guard distinguishingFlankingKmers 2 [] (ws ["GACT"]) = ∅
 #guard distinguishingFlankingKmers 3 (ws ["ACG"]) (ws ["AC"]) = ∅
 
-/-- The loop of Algorithm 1 on the D-list sequence `seq`, run for at most `fuel` rounds: `pos` is
-the current position, `lb` and `ub` the positions of the leading and trailing DFK of the current
-run of target `k`-mers (`-1` while unset), `n` the number of `k`-mers of `seq`, and `inT` tests
-membership among the target `k`-mers. The algorithm extends a run along one unitig at a time and
-its outer loop continues the run on the next unitig; here the run is extended along target
-`k`-mers directly, which ends it at the same position. -/
+/-- The loop of Algorithm 1 on the D-list sequence `seq`, corrected, run for at most `fuel` rounds:
+`pos` is the current position, `lb` and `ub` the positions of the leading and trailing DFK of the
+current run of target `k`-mers (`-1` while unset), `n` the number of `k`-mers of `seq`, and `inT`
+tests membership among the target `k`-mers. The printed algorithm extends a run along one unitig
+at a time, and its outer loop continues the run on the next unitig; when the run started at
+position `0`, its `lb = -1` then reads as unset and is set again, so that it adds a target `k`-mer
+as a leading DFK. Here a run is extended along target `k`-mers in one step, which ends it at the
+same position, and its leading position is set once. -/
 def algorithmOneGo (k : ℕ) (inT : List Char → Bool) (seq : List Char) (n : Int) :
     ℕ → Int → Int → Int → List (List Char) → List (List Char)
   | 0, _, _, _, acc => acc
@@ -100,8 +111,9 @@ def algorithmOneGo (k : ℕ) (inT : List Char → Bool) (seq : List Char) (n : I
     else acc
 
 /-- Algorithm 1 of Sullivan et al. (2025), "Generate distinguishing flanking k-mers from a
-D-list", run on every sequence of the D-list `D`, with its lookup of a `k`-mer in the unitigs of
-the compacted de Bruijn graph replaced by membership among the target `k`-mers. -/
+D-list", run on every sequence of the D-list `D`, with the correction of `algorithmOneGo` and with
+its lookup of a `k`-mer in the unitigs of the compacted de Bruijn graph replaced by membership
+among the target `k`-mers. -/
 def algorithmOne (k : ℕ) (T D : List (List Char)) : Finset (List Char) :=
   (D.flatMap fun seq => algorithmOneGo k (· ∈ kmerSet k T) seq ((seq.length : Int) - k + 1)
     (2 * seq.length + 4) 0 (-1) (-1) []).toFinset
@@ -116,8 +128,8 @@ def shortWords : List (List Char) := (List.range 7).flatMap words
 
 #guard shortWords.length = 5461
 
-/-- Whether Algorithm 1 and `distinguishingFlankingKmers` agree on the targets `T` and on each
-D-list made of one word of `shortWords`. -/
+/-- Whether the corrected Algorithm 1 and `distinguishingFlankingKmers` agree on the targets `T`
+and on each D-list made of one word of `shortWords`. -/
 def agreesOnShortWords (k : ℕ) (T : List (List Char)) : Bool :=
   shortWords.all fun seq => algorithmOne k T [seq] = distinguishingFlankingKmers k T [seq]
 
