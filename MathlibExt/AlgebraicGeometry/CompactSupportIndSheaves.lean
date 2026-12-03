@@ -60,12 +60,6 @@ theorem isCompactSupported_iff (F : OrdinarySheaf k X) :
     IsCompactSupported k X F ↔ IsCompact (ordinarySupport k X F) :=
   Iff.rfl
 
-/-- **Closedness of ordinary support.** The ordinary support of a sheaf of `k`-modules
-is closed. -/
-theorem isClosed_ordinarySupport (F : OrdinarySheaf k X) :
-    IsClosed (ordinarySupport k X F) :=
-  isClosed_closure
-
 /-- **Support in a closed set.** The ordinary support of a sheaf of `k`-modules is contained
 in a closed set exactly when all stalks outside that set vanish. -/
 theorem ordinarySupport_subset_iff (F : OrdinarySheaf k X) {s : Set X} (hs : IsClosed s) :
