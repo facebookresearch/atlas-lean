@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.LucasnomialSum
 import MathlibExt.NumberTheory.LucasTriangularSquareDifference
 import MathlibExt.NumberTheory.PellNumberRecurrence
 
@@ -121,3 +124,88 @@ example : (∑ k ∈ Finset.Icc 1 2, (0 : ℝ) ^ (2 * (2 - k)) *
 example : (∑ k ∈ Finset.Icc 1 4, (Nat.fib (k + 1) + Nat.fib (k - 1)) * Nat.fib k ^ 3) =
     Nat.fib 4 ^ 2 * Nat.fib 5 ^ 2 :=
   (sum_cubes_specializations 4).1
+
+section
+
+open PowerSeries
+
+private noncomputable def squaredTriangularSeries (P : LucasParameters) : PowerSeries ℝ :=
+  mk fun n => if n = 0 then 0 else lucasnomial P (n + 1) 2 ^ 2
+
+private noncomputable def squareDenominator (t a b : ℝ) : PowerSeries ℝ :=
+  (1 - C (t ^ 2) * X) * (1 - C (b ^ 4) * X) *
+    ∏ k ∈ Finset.range 4, (1 - C (a ^ (4 - k) * b ^ k) * X)
+
+private theorem coeff_squaredTriangularSeries (P : LucasParameters) (n : ℕ) :
+    coeff n (squaredTriangularSeries P) =
+      (lucasBracket P (n + 1) * lucasBracket P n / lucasBracket P 2) ^ 2 := by
+  rw [squaredTriangularSeries, coeff_mk, lucasnomial_succ_two]
+  by_cases h : n = 0
+  · subst n
+    simp [(lucasBracket_zero_one P).1]
+  · rw [ite_eq_right h]
+
+private theorem coeff_mul_C_mul_X_pow (f : PowerSeries ℝ) (a : ℝ) (n j : ℕ) :
+    coeff n (f * (C a * X ^ j)) = if j ≤ n then coeff (n - j) f * a else 0 := by
+  rw [← mul_assoc, coeff_mul_X_pow']
+  simp only [coeff_mul_C]
+
+private theorem lucasBracket_eq_two_pow_sub_one (P : LucasParameters) (hs : P.s = 3)
+    (ht : P.t = -2) (j : ℕ) : lucasBracket P j = 2 ^ j - 1 := by
+  induction j with
+  | zero => simp [(lucasBracket_zero_one P).1]
+  | succ j ih =>
+    rw [lucasBracket_succ_of_roots P (x := 1) (y := 2) (by rw [hs]; norm_num)
+      (by rw [ht]; norm_num), ih, pow_succ]
+    ring
+
+-- For distinct roots 2 and 1, the brackets are 2^n - 1. Convolution of the
+-- squared terms with the six denominator factors gives [0, 1, 14, -56, -64, 0, 0, 0].
+example (P : LucasParameters) (hs : P.s = 3) (ht : P.t = -2) (n : ℕ) (hn : n < 8) :
+    coeff n (squaredTriangularSeries P * squareDenominator P.t 2 1) =
+      if n = 1 then 1 else if n = 2 then 14 else if n = 3 then -56 else
+        if n = 4 then -64 else 0 := by
+  have hD : squareDenominator P.t 2 1 = C 1 * X ^ 0 + C (-35) * X ^ 1 + C 434 * X ^ 2 +
+      C (-2480) * X ^ 3 + C 6944 * X ^ 4 + C (-8960) * X ^ 5 + C 4096 * X ^ 6 := by
+    norm_num [squareDenominator, ht, Finset.prod_range_succ, map_neg, map_ofNat]
+    ring
+  rw [hD]
+  interval_cases n <;>
+    simp only [mul_add, map_add, coeff_mul_C_mul_X_pow] <;>
+    norm_num [coeff_squaredTriangularSeries, lucasBracket_eq_two_pow_sub_one P hs ht]
+
+-- For the repeated root 1 the brackets are n, and the denominator is (1 - X)^6.
+-- The first eight coefficients of the product are [0, 1, 3, -3, -1, 0, 0, 0].
+example (P : LucasParameters) (hs : P.s = 2) (ht : P.t = -1) (n : ℕ) (hn : n < 8) :
+    coeff n (squaredTriangularSeries P * squareDenominator P.t 1 1) =
+      if n = 1 then 1 else if n = 2 then 3 else if n = 3 then -3 else if n = 4 then -1 else 0 := by
+  have hB (j : ℕ) : lucasBracket P j = (j : ℝ) := by
+    induction j with
+    | zero => simp [(lucasBracket_zero_one P).1]
+    | succ j ih =>
+      rw [lucasBracket_succ_of_roots P (x := 1) (y := 1) (by rw [hs]; norm_num)
+        (by rw [ht]; norm_num), ih]
+      simp
+  have hD : squareDenominator P.t 1 1 = C 1 * X ^ 0 + C (-6) * X ^ 1 + C 15 * X ^ 2 +
+      C (-20) * X ^ 3 + C 15 * X ^ 4 + C (-6) * X ^ 5 + C 1 * X ^ 6 := by
+    norm_num [squareDenominator, ht, Finset.prod_range_succ, map_neg, map_ofNat]
+    ring
+  rw [hD]
+  interval_cases n <;>
+    simp only [mul_add, map_add, coeff_mul_C_mul_X_pow] <;>
+    norm_num [coeff_squaredTriangularSeries, hB]
+
+example (P : LucasParameters) (hs : P.s = 3) (ht : P.t = -2) :
+    coeff 4 (squaredTriangularSeries P * squareDenominator P.t 2 1) = -64 := by
+  rw [squaredTriangularSeries, squareDenominator,
+    lucasTriangular_sq_generatingFunction P 2 1 (by rw [hs]; norm_num) (by rw [ht]; norm_num)]
+  have h₂ : lucasBracket P 4 * 2 - 2 ^ 4 = 14 := by
+    norm_num [lucasBracket_eq_two_pow_sub_one P hs ht]
+  have h₃ : lucasBracket P 3 * 2 ^ 3 * 1 ^ 3 = 56 := by
+    norm_num [lucasBracket_eq_two_pow_sub_one P hs ht]
+  have h₄ : lucasBracket P 3 * 2 ^ 7 * 1 ^ 3 - lucasBracket P 4 * 2 ^ 6 * 1 ^ 3 = -64 := by
+    norm_num [lucasBracket_eq_two_pow_sub_one P hs ht]
+  simp only [h₂, h₃, h₄, map_add, map_sub, coeff_C_mul_X_pow, coeff_X]
+  norm_num
+
+end

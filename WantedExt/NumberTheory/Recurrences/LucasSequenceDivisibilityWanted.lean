@@ -24,11 +24,10 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceModThree
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceModTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 public import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPair
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityGcdLucasUTwoMulDivPEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
+public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -50,18 +49,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Divisibility of Lucas sequences at divisible indices.** Let $U = U(P, Q)$ and
-$V = V(P, Q)$ be the Lucas sequences with integer parameters $P$ and $Q \ne 0$, and let $m$ and
-$n$ be natural numbers with $m \mid n$. Then $U_m \mid U_n$, and if moreover $n/m$ is odd, then
-$V_m \mid V_n$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Proposition 2.3 (iii), (iv)
-(`integers-2025-A107-prop-2-3`). -/
-public theorem_wanted lucasU_dvd_and_lucasV_dvd_of_dvd
-    (L : LucasSequenceParams) (m n : ℕ) (h : m ∣ n) :
-    lucasU L m ∣ lucasU L n ∧ (Odd (n / m) → lucasV L m ∣ lucasV L n)
-
 /-- **When $p^{i+1}$ divides $U_{2n}$, for a prime power $p^i$ exactly dividing $P$.** Let $P$ and
 $Q$ be coprime integers with $Q \ne 0$, and let $U_n$ be the Lucas sequence $U(P, Q)$. Let $p$ be
 a prime and $i \ge 1$ such that $p^i \mid P$ and $p^{i+1} \nmid P$. Then for every positive
@@ -76,25 +63,6 @@ public theorem_wanted prime_pow_succ_dvd_lucasU_two_mul_iff
     (hpi : (p : ℤ) ^ i ∣ L.p) (hpi' : ¬ (p : ℤ) ^ (i + 1) ∣ L.p)
     (n : ℕ) (hn : 0 < n) :
     (p : ℤ) ^ (i + 1) ∣ lucasU L (2 * n) ↔ p ∣ n
-
-/-- **Growth and positivity of Lucas sequences with positive discriminant.** Let $P, Q$ be
-integers with $P \neq 0$, $Q \neq 0$ and $D = P^2 - 4Q > 0$, and let $U = U(P, Q)$ and
-$V = V(P, Q)$ be the Lucas sequences. Then $|U_n| < |U_{n+1}|$ for every $n \ge 2$ and
-$|V_n| < |V_{n+1}|$ for every $n \ge 1$; if $P > 0$, then $U_n > 0$ for every $n \ge 1$ and
-$V_n > 0$ for every $n \ge 0$; and $|U_3| \ge 3$ unless $|P| = 1$ and $Q = -1$.
-
-When $Q \neq 0$ and $D > 0$, the condition $P \neq 0$ is equivalent to the pair $(P, Q)$ being
-nondegenerate (Theorem 2.1 of the source).
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Lemma 2.9 (`integers-2025-A107-lem-2-9`). -/
-public theorem_wanted lucas_abs_strictMono_of_discr_pos
-    (L : LucasSequenceParams) (hP : L.p ≠ 0) (hD : 0 < L.p ^ 2 - 4 * L.q) :
-    (∀ n, 2 ≤ n → |lucasU L n| < |lucasU L (n + 1)|) ∧
-      (∀ n, 1 ≤ n → |lucasV L n| < |lucasV L (n + 1)|) ∧
-      (0 < L.p → (∀ n, 1 ≤ n → 0 < lucasU L n) ∧ ∀ n, 0 < lucasV L n) ∧
-      (¬ (|L.p| = 1 ∧ L.q = -1) → 3 ≤ |lucasU L 3|)
-
 
 /-- **Parity of $U_m$ and $U_{2m}/P$ and their coprimality to $D$.** Let $P$ and $Q$ be coprime
 integers with $P \ne 0$ and $Q \ne 0$, let $U_n$ be the Lucas sequence $U(P, Q)$, and let

@@ -12,6 +12,7 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceFirstKind
 import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
 import Mathlib.Tactic.FieldSimp
@@ -47,12 +48,8 @@ private theorem finite_trace {z : ℂ} (hz : IsOfFinOrder z) {q : ℚ}
 
 -- For traces -1, 0 and 1, the quadratic equation determines the exact order.
 private theorem order_three {z : ℂ} (h : z ^ 2 + z + 1 = 0) : IsPrimitiveRoot z 3 := by
-  apply IsPrimitiveRoot.iff_orderOf.mpr
-  apply orderOf_eq_prime_iff.mpr
-  constructor
-  · linear_combination (z - 1) * h
-  · rintro rfl
-    norm_num at h
+  apply (Polynomial.isRoot_cyclotomic_iff_charZero (by decide : 0 < 3)).mp
+  simpa [Polynomial.IsRoot, Polynomial.cyclotomic_three] using h
 
 private theorem order_four {z : ℂ} (h : z ^ 2 = -1) : IsPrimitiveRoot z 4 := by
   apply IsPrimitiveRoot.iff_orderOf.mpr
@@ -68,24 +65,8 @@ private theorem order_four {z : ℂ} (h : z ^ 2 = -1) : IsPrimitiveRoot z 4 := b
     norm_num [h]
 
 private theorem order_six {z : ℂ} (h : z ^ 2 - z + 1 = 0) : IsPrimitiveRoot z 6 := by
-  have h3 : z ^ 3 = -1 := by linear_combination (z + 1) * h
-  apply IsPrimitiveRoot.iff_orderOf.mpr
-  apply orderOf_eq_of_pow_and_pow_div_prime
-  · calc
-      z ^ 6 = (z ^ 3) ^ 2 := by ring
-      _ = 1 := by rw [h3]; norm_num
-  · intro p hp hd
-    have hpc : p = 2 ∨ p = 3 := by
-      have hle := Nat.le_of_dvd (by decide : 0 < 6) hd
-      interval_cases p <;> revert hp hd <;> decide
-    rcases hpc with rfl | rfl
-    · norm_num [h3]
-    · change z ^ 2 ≠ 1
-      intro h2
-      rw [h2] at h
-      have he : z = 2 := by linear_combination -h
-      rw [he] at h2
-      norm_num at h2
+  apply (Polynomial.isRoot_cyclotomic_iff_charZero (by decide : 0 < 6)).mp
+  simpa [Polynomial.IsRoot, Polynomial.cyclotomic_six] using h
 
 -- With Q = 0 the positive-index formulas do not need v₀; retain the standard Lucas initial data.
 set_option linter.unusedVariables false in
