@@ -684,6 +684,23 @@ class OfficialSuiteTests(unittest.TestCase):
         self.assertEqual(lines[header].count("|"), lines[header + 1].count("|"))
         self.assertEqual(lines[header].count("|"), lines[header + 2].count("|"))
 
+    def test_prepare_and_report_without_the_old_scripts(self) -> None:
+        self.prepare_fixture()   # builds the fixture checkout
+        scripts, alone, run = Path(evaluation.__file__).resolve().parent, self.root / "alone", self.root / "alone-run"
+        alone.mkdir()   # llm_metrics.py and its helpers, without quality_eval.py or quality_review.py
+        for name in ("llm_metrics.py", "source_diagnostics.py"):
+            (alone / name).write_bytes((scripts / name).read_bytes())
+        subprocess.run(["cp", "-R", str(scripts / "bump"), str(alone)], check=True)
+        def cli(script: Path, *args: str) -> None:
+            completed = subprocess.run([sys.executable, "-I", str(script), "tau-ceti", *args],
+                                       capture_output=True, text=True, cwd=self.root)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+        cli(alone / "llm_metrics.py", "prepare", "--repo", str(self.root / "atlas"), "--upstream",
+            str(self.upstream_path), "--run-dir", str(run), "--theorems", "2", "--files", "1", "--seed", "0")
+        self.write_negative_results(run, "alone")   # stands in for judge, which needs the Claude CLI
+        cli(run / "runner" / "preparer.py", "report", "--run-dir", str(run), "--label", "alone", "--require-complete")
+        self.assertTrue(evaluation.read_json(run / "reports" / "alone" / "summary.json")["complete"])
+
     def test_physics_preparation_and_populated_report(self) -> None:
         run = self.prepare_fixture(physics=True)
         manifest = evaluation.verify_run(run)
