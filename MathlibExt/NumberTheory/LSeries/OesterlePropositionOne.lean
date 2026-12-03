@@ -15,10 +15,10 @@ public import MathlibExt.NumberTheory.LSeries.OesterlePropositionOneJThree
 /-!
 # Oesterlé's Proposition 1: the bounds for `J₁`, `J₂`, `J₃`
 
-The three bounds of Oesterlé's Proposition 1 for the integrals `J₁`, `J₂`, `J₃` of (3.4.3)
-(`MetaMathlibExt.dominatingIntegral_le_threeIntegrals`), for a finite set `R` of reduced forms of
-discriminant `-d` and `h = |R|`: `MetaMathlibExt.oesterle_jOne_le`,
-`MetaMathlibExt.oesterle_jTwo_le` and `MetaMathlibExt.oesterle_jThree_le`, stated together.
+The three bounds of Oesterlé's Proposition 1 for his integrals `J₁`, `J₂`, `J₃` of (3.4.4)–(3.4.6),
+for a finite set `R` of reduced forms of discriminant `-d` and `h = |R|`:
+`MetaMathlibExt.oesterle_jOne_le`, `MetaMathlibExt.oesterle_jTwo_le` and
+`MetaMathlibExt.oesterle_jThree_le`, stated together.
 -/
 
 @[expose] public section
@@ -30,8 +30,8 @@ open scoped ComplexOrder
 
 /-- **Oesterlé's Proposition 1.** Let `d > 0` be an integer, let `R` be a finite set of reduced
 forms `(a, b, c)` of discriminant `-d` (`|b| ≤ a ≤ c`, `b² - 4ac = -d`) and `h = |R|`, let
-`M, U > 0`, put `γ(s) = M^s Γ(s)²`, and let `σ > 1`. With the integrals `J₁`, `J₂`, `J₃` of
-Oesterlé's (3.4.3) (`MetaMathlibExt.dominatingIntegral_le_threeIntegrals`):
+`M, U > 0`, put `γ(s) = M^s Γ(s)²`, and let `σ > 1`. With Oesterlé's integrals `J₁`, `J₂`, `J₃` of
+(3.4.4)–(3.4.6), written out in the statement:
 
 a) `J₁ ≤ c₄ (h²/√U) (|log(dM/U)| + 3)⁴` with `c₄ = M/72`;
 
@@ -39,7 +39,8 @@ b) `J₂ ≤ c₅ h ∑_{q ∈ R} a(q)⁻¹` with `c₅ = 16π Γ(3/2)² ζ(2) M
 
 c) `J₃ ≤ c₆ h²/√d` with `c₆ = 4π² e M^{3/2} sup(2, log(4M))`.
 
-Here `≤` is the order of `ComplexOrder`. Oesterlé prints `c₄ = M/96`, which fails at `dM = U`.
+Here `≤` is the order of `ComplexOrder`. Oesterlé prints `c₄ = M/96`; the quartic majorant used in
+the proof of a) does not give `M/96` at `dM = U`, and gives `M/72`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 and its proof
