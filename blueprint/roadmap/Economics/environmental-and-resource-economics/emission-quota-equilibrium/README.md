@@ -10,6 +10,10 @@ Cap-and-trade and global quotas fix total emissions; in every quota equilibrium,
 
 - [Constrained Pareto optimality of quota equilibrium](constrained-pareto-optimality-of-quota-equilibrium.md)
 - [Quota production economies and quota equilibrium](quota-production-economies-and-quota-equilibrium.md)
+- [Emission tax production economies and emission tax equilibrium](emission-tax-production-economies-and-emission-tax-equilibrium.md)
+- [Quota equilibria and emission tax equilibria correspond](quota-equilibria-and-emission-tax-equilibria-correspond.md)
+- [In a linear coal-and-sequestration economy no emission tax brings emissions below the maximum except one knife-edge rate](in-a-linear-coal-and-sequestration-economy-no-emission-tax-brings-emissions-below-the-maximum.md)
+- [With no emission tax the extended exchange economy has exactly three interior equilibria](with-no-emission-tax-the-extended-exchange-economy-has-exactly-three-interior-equilibria.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # The Hartwick rule
 
-Along a competitive path of an economy with constant population and time-independent technology, keeping the present value of net investment constant on an interval keeps utility constant there, and conversely constant utility implies a constant value of net investment; zero net investment (the Hartwick rule) is the special case.
+Along a differentiable competitive path of an economy with constant population and time-independent technology, keeping the present value of net investment constant on an interval keeps utility constant there, and conversely constant utility implies a constant value of net investment; zero net investment (the Hartwick rule) is the special case.
 
 ## Idea
 

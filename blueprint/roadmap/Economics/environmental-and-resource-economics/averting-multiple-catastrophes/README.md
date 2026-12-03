@@ -13,6 +13,14 @@ Willingness to pay for averting several catastrophes is not additive, but in uti
 - [Rules for choosing which catastrophes to avert](rules-for-choosing-which-catastrophes-to-avert.md): pruning and comparison rules, and a single catastrophe at high risk aversion
 - [With logarithmic utility, catastrophes can be averted one at a time](with-log-utility-catastrophes-can-be-averted-separately.md): the separable case
 - [Willingness to pay to make a catastrophe less likely](willingness-to-pay-to-make-a-catastrophe-less-likely.md): partial alleviation
+- [Optimal partial alleviation: the Kuhn–Tucker conditions](optimal-partial-alleviation-and-kuhn-tucker-conditions.md): choosing alleviation probabilities
+- [Interior optimal alleviation under Inada-type cost conditions](interior-optimal-alleviation-under-inada-conditions.md)
+- [Composable alleviation costs are exponential in the probability](composable-alleviation-costs-are-exponential-in-the-probability.md)
+- [Which catastrophes to alleviate: benefit–cost ratios against a common hurdle](which-catastrophes-to-alleviate-benefit-cost-ratios-and-the-hurdle.md): the averting set under linear costs
+- [Complementary partial alleviations are superadditive](complementary-partial-alleviations-are-superadditive.md)
+- [Related catastrophes and combined alleviation](related-catastrophes-and-combined-alleviation.md): one policy acting on several types
+- [Bonanzas: benefits add and costs multiply for projects with good outcomes](bonanzas-benefits-add-and-costs-multiply.md)
+- [Power-distributed catastrophe impacts](power-distributed-catastrophe-impacts.md): the cumulant-generating function and the fat-tail bound
 - [Multiple-catastrophe consumption model and willingness to pay](multiple-catastrophe-model-and-willingness-to-pay.md)
 
 ## Sources

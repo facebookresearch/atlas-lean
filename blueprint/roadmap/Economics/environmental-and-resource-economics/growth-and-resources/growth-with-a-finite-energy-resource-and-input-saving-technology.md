@@ -1,12 +1,12 @@
 # Growth with a finite energy resource and input-saving technology
 
-In the model of Hassler, Krusell and Olovsson, a representative household maximizes $\sum_{t \ge 0} \beta^t (c_t^{1-\sigma} - 1)/(1-\sigma)$. Output combines a capital composite and fossil energy $e_t$ through the nested CES function
+In the model of Hassler, Krusell and Olovsson, a representative household maximizes $\sum_{t \ge 0} \beta^t (c_t^{1-\sigma} - 1)/(1-\sigma)$, with discount factor $\beta \in (0, 1)$ and $\sigma > 0$ governing risk aversion ($\log c_t$ at $\sigma = 1$). Output combines a capital composite and fossil energy $e_t$ through the nested CES function
 
 $$
 y_t = F(A_t k_t^\alpha, A_{et} e_t) = \Big[(1 - \gamma)\big(A_t k_t^\alpha\big)^{\frac{\varepsilon - 1}{\varepsilon}} + \gamma\big(A_{et} e_t\big)^{\frac{\varepsilon - 1}{\varepsilon}}\Big]^{\frac{\varepsilon}{\varepsilon - 1}},
 $$
 
-with $\alpha \in (0,1)$, share parameter $\gamma$, elasticity of substitution $\varepsilon$ and labour normalized to one; $A_t$ and $A_{et}$ are the capital-saving and energy-saving technology levels. Resources satisfy $c_t + k_{t+1} = y_t + (1 - \delta) k_t$ with $\delta \in (0,1)$, and fossil fuel is costless to extract from a finite stock: $\sum_{t \ge 0} e_t \le R_0$.
+with $\alpha \in (0,1)$, share parameter $\gamma \in (0, 1)$, elasticity of substitution $\varepsilon > 0$, $\varepsilon \ne 1$, and labour normalized to one; $A_t$ and $A_{et}$ are the capital-saving and energy-saving technology levels. Resources satisfy $c_t + k_{t+1} = y_t + (1 - \delta) k_t$ with $\delta \in (0,1)$, and fossil fuel is costless to extract from a finite stock: $\sum_{t \ge 0} e_t \le R_0$.
 
 *Exogenous technology:* $A_t = g_A^t$ and $A_{et} = g_{Ae}^t$ with growth factors $g_A, g_{Ae}$ strictly positive and finite. *Directed technology:* growth factors are chosen subject to $G(A_{t+1}/A_t, A_{e,t+1}/A_{et}) = 0$ with $G$ strictly increasing in both arguments, constant returns to scale, quasi-concave and twice differentiable; the source parametrizes this frontier as $A_{t+1}/A_t = f(n_t)$ and $A_{e,t+1}/A_{et} = f_e(1 - n_t)$, where $n_t$ is the share of a fixed research effort devoted to capital saving. The energy income share is $A_{et} e_t F_2/F$.
 

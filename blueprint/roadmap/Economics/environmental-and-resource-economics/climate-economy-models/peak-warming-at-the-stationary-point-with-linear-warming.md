@@ -6,13 +6,13 @@ $$
 \dot S = E, \qquad \dot T = \varepsilon(\zeta S - T),
 $$
 
-with emissions flow $E$, transient climate response to cumulative emissions $\zeta > 0$ and adjustment rate $\varepsilon > 0$. Population grows at rate $n$, labour-augmenting productivity at rate $g$, and with effective labour $\hat L = e^{(n+g)t}$ and capital per effective worker $\hat k$, output is
+with emissions flow $E$, transient climate response to cumulative emissions $\zeta > 0$ and adjustment rate $\varepsilon > 0$. Population $L = e^{nt}$ grows at rate $n$, labour-augmenting productivity at rate $g$, and with effective labour $\hat L = e^{(n+g)t}$ and capital per effective worker $\hat k$, output is
 
 $$
 Q = \hat L\, f(\hat k)\, \exp\!\Big(-\frac{\gamma}{2}T^2 + \phi E - \frac{\varphi}{2}E^2\Big), \qquad \gamma, \phi, \varphi > 0,
 $$
 
-with positive and diminishing returns to capital and labour and the Inada conditions; capital per effective worker follows $\dot{\hat k} = \hat q - \hat c - (\delta + n + g)\hat k$. A planner chooses consumption per capita $c$ and emissions to maximize $\int_0^\infty e^{(n-\rho)t}\, c^{1-\eta}/(1-\eta)\, dt$, with $\eta > 0$, $\eta \ne 1$, and $\rho > n$.
+with positive and diminishing returns to capital and labour and the Inada conditions; capital per effective worker follows $\dot{\hat k} = \hat q - \hat c - (\delta + n + g)\hat k$, where $\hat q = Q/\hat L$ and $\hat c$ are output and consumption per effective worker and $\delta$ is the depreciation rate of capital. Below, $q = Q/L$ is output per capita. A planner chooses consumption per capita $c$ and emissions to maximize $\int_0^\infty e^{(n-\rho)t}\, c^{1-\eta}/(1-\eta)\, dt$, with $\eta > 0$, $\eta \ne 1$, and $\rho > n$.
 
 The reduction uses approximations, which the analysis takes as assumptions: (i) the marginal welfare cost of warming $c^{-\eta} q \gamma T$ is constant over the short adjustment period, so the shadow price of temperature equals $c^{-\eta} q\gamma T/(\rho - n + \varepsilon)$; (ii) the growth rate $\vartheta = \dot S/S$ of cumulative emissions is constant over that period, so $T = \varepsilon \zeta S/(\varepsilon + \vartheta)$; (iii) the economy is on a balanced growth path throughout, with output per capita net of damages and abatement costs growing at a constant rate $\tilde g$ and a constant savings rate; (iv) initial capital per effective worker is close to its steady state. Under these assumptions the planner's first-order conditions reduce to the linear equation
 
@@ -32,11 +32,11 @@ $$
 T^\ast = \zeta S^\ast = \frac{\rho - n + \varepsilon}{\varepsilon} \cdot \frac{[\rho - n + (\eta - 1) g]\,\phi}{\zeta \gamma}.
 $$
 
-Peak warming does not depend on the slope $\varphi$ of the marginal abatement cost curve: it rises one for one with the marginal cost $\phi$ of eliminating the last unit of emissions, and falls one for one with $\zeta$ and with $\gamma$. When $\varepsilon$ is large relative to $\rho - n$, the delay factor $(\rho - n + \varepsilon)/\varepsilon$ is close to $1$. The source calls $T^\ast$ optimal peak warming; its stability and the convergence of the optimal path to $S^\ast$ are shown in an appendix that was not read, so they are not claimed here.
+Peak warming does not depend on the slope $\varphi$ of the marginal abatement cost curve: it rises one for one with the marginal cost $\phi$ of eliminating the last unit of emissions, and falls one for one with $\zeta$ and with $\gamma$. When $\varepsilon$ is large relative to $\rho - n$, the delay factor $(\rho - n + \varepsilon)/\varepsilon$ is close to $1$. The source calls $T^\ast$ optimal peak warming. Which solutions of the reduced equation converge to $S^\ast$ is treated on [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md): with $\tilde g = g$ and $\vartheta = 0$, the bounded solutions converge to $S^\ast$. Optimality of that path is not claimed here.
 
 ## Depends on
 
-None.
+- [The cumulative-emissions climate–economy model and its first-order conditions](cumulative-emissions-model-and-hamiltonian-first-order-conditions.md)
 
 ## Proof depends on
 

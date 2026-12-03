@@ -22,7 +22,9 @@ Both endpoint unit maps restrict the same native enriched induction
 unit along that degeneracy. The final restriction identification is
 fixed on every module component by the original value equality. This
 does not assume a strict natural transformation between arbitrary
-DG-frame endpoint functors.
+DG-frame endpoint functors. The split-retraction comparison below uses only
+opposite enriched functors, associativity, and the identity law; the source
+provides the mapping-frame setting.
 
 Source: Toen--Vaquie math/0503269v5, Section3.1 pp36--37, actual DG
 mapping frames and module description; native enriched restriction and
@@ -159,5 +161,32 @@ def endpointInductionUnit (i : Fin 2) : (S i).functor.obj M.obj ⟶ intervalIndu
     ((I i).iso (E.functor.obj M).obj).hom
 
 end Interval
+
+end MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
+
+namespace MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
+
+open _root_.CategoryTheory
+open MathlibExt.CategoryTheory.DGModelContracts MathlibExt.CategoryTheory.DGQuasiFunctorModels
+open MathlibExt.CategoryTheory.DGScalarExtensionModels
+
+universe u
+
+/-- Construct the literal component-normalized restriction identification for an actual source
+split retraction. -/
+def native_restriction_composite_identity (k : Type u) [CommRing k]
+    (A B : DGCat k) (f : A ⟶ B) (g : B ⟶ A) (h : f ≫ g = 𝟙 A)
+    (Rf : RestrictionModel f) (Rg : RestrictionModel g) :
+    RestrictionCompositeIdentity f g h Rf Rg := by
+  have cancel (M : RightModule k A) : Rf.functor.obj (Rg.functor.obj M) = M := by
+    rw [Rf.object_eq, Rg.object_eq]
+    apply MathlibExt.DGSource.DGFunctor.ext
+    change (EnrichedFunctor.op (V := Cochains k) f).comp (Cochains k)
+      ((EnrichedFunctor.op (V := Cochains k) g).comp (Cochains k) M.toEnrichedFunctor) = _
+    change EnrichedFunctor.comp (Cochains k) f g = EnrichedFunctor.id (Cochains k) A at h
+    rw [← EnrichedFunctor.comp_assoc, ← EnrichedFunctor.op_comp, h,
+      EnrichedFunctor.op_id, EnrichedFunctor.id_comp]
+  exact ⟨fun M => eqToIso (cancel M), fun M x =>
+    eqToHom_map (moduleEvaluationFunctor x) (cancel M)⟩
 
 end MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits

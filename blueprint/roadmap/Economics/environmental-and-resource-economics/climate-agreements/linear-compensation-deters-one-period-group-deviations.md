@@ -22,4 +22,4 @@ None.
 
 ## Sources
 
-- J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in the climate change mitigation game and other repeated public good games", *Proceedings of the National Academy of Sciences* 108(38):15739–15744, 2011, <https://doi.org/10.1073/pnas.1106265108>; version of record (PNAS pagination) hosted by the authors' institute: "Results", equations [2]–[5] and the one-period deviation argument; the multi-period and renegotiation-proofness claims rest on the SI Appendix, which was not obtained, and are not stated.
+- J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in the climate change mitigation game and other repeated public good games", *Proceedings of the National Academy of Sciences* 108(38):15739–15744, 2011, <https://doi.org/10.1073/pnas.1106265108>; authors' final draft as accepted for publication in PNAS on 25 July 2011, hosted by the authors' institute (article page = PDF page − 1): "Results", equations [2]–[5] and the one-period deviation argument, p. 4. The multi-period and renegotiation claims are not stated on this page.

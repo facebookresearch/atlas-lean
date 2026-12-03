@@ -14,7 +14,7 @@ Let $X = [0,1]^{\mathbb{N}}$ carry the infinite product $\Lambda$ of Lebesgue me
 
 Let $K = J \cap (X \times D)$. Since $P(J) = 1$, $P(K) = P(X \times D) = \Lambda(D) > \frac12$. If $(x, y) \in K$, then $x \sim y$ because $J \subseteq I$, and $f(y) \gg y$, so $f(y) \succ y$ by the weak Pareto property and $f(y) \succ x$ by transitivity; hence $F(x, y) = (x, f(y)) \notin I$. So $F(K)$ is disjoint from $J \supseteq K$, and $P(K \cup F(K)) = 2P(K) > 1$, which is impossible.
 
-The general statement that Zame proves first, without the measurability assumption, is false: [equitable, strongly Paretian orders that compare almost every pair](equitable-strongly-paretian-orders-comparing-almost-every-pair.md) give a counterexample. The argument above uses its idea only for measurable $R$, where it is valid, as the correction of Greinecker and Nielsen explains.
+The result uses the measurability assumption; for relations that need not be measurable, see [equitable, strongly Paretian orders that compare almost every pair](equitable-strongly-paretian-orders-comparing-almost-every-pair.md). The argument above uses the idea of Zame's first theorem only for measurable $R$, as the correction of Greinecker and Nielsen explains.
 
 ## Depends on
 
@@ -30,4 +30,4 @@ The general statement that Zame proves first, without the measurability assumpti
 ## Sources
 
 - W. R. Zame, "Can intergenerational equity be operationalized?", *Theoretical Economics* 2(2):187–202, 2007, published PDF at the Econometric Society: Theorem 2 (p. 193) and its proof (pp. 193–194), which invokes the proof of Theorem 1 (pp. 191–192). The proof above follows Zame's argument but obtains the zero–one step from the Hewitt–Savage law on $([0,1]^2)^{\mathbb{N}}$ and replaces the choice of a full section by the map $F$ on $X \times X$.
-- M. Greinecker and M. Nielsen, "Correction to 'Can intergenerational equity be operationalized?'", *Theoretical Economics* 21:325–328, 2026, <https://doi.org/10.3982/TE6625>: Section 3 (the remaining theorems of Zame (2007), Theorem 2 included, are correct; the faulty step is valid when the sets involved are measurable).
+- M. Greinecker and M. Nielsen, "Correction to 'Can intergenerational equity be operationalized?'", *Theoretical Economics* 21:325–328, 2026, <https://doi.org/10.3982/TE6625>: Section 3 (the remaining theorems of Zame (2007), Theorem 2 included, hold with their measurability premises; the step in question is valid when the sets involved are measurable).

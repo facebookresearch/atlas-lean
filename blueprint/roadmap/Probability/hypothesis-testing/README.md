@@ -50,3 +50,7 @@ Meta-analysis combines evidence from several studies and measures how much their
 
 - [Meta-analysis](meta-analysis/README.md)
 - [Large-deviation bound for the biased empirical MMD](measure-real-abs-mmd-biased-sub-mmd-gt-l.md)
+
+## Two-study moment estimator
+
+- [Untruncated moment estimator for two studies](moment-estimator-two.md)

@@ -36,9 +36,33 @@ $$
 \frac{\partial\Psi}{\partial e} = \frac{\delta\kappa}{e} - V_r + V_f\, \exp(r) + (\kappa - 1)\big(\Gamma'(\beta f)\beta + \zeta_D(z)\cdot(1,0)\big) \exp(r),
 $$
 
-using $V_d = \kappa - 1$. Setting the first to zero at $a^\ast$ and multiplying by $(\alpha - i^\ast - j^\ast)(1 + \phi_1 i^\ast)/(\delta(1-\kappa)\phi_0\phi_1)$ gives the formula for $\pi$; setting the second to zero and multiplying by $(\alpha - i^\ast - j^\ast)(j^\ast)^{1 - \psi_1} \exp(\psi_1(r - k))/(\delta(1-\kappa)\psi_0\psi_1)$ gives the formula for $\rho$. Setting the third to zero and dividing by $\exp(r)$ gives $\delta\kappa/(e^\ast \exp(r)) = V_r/\exp(r) - V_f + (1-\kappa)\big(\Gamma'(\beta f)\beta + \zeta_D(z)\cdot(1,0)\big)$, and multiplying by $(\alpha - i^\ast - j^\ast)/(\delta(1-\kappa))$ gives the formula for $\mathrm{scc}$.
+using $V_d = \kappa - 1$. Setting the first to zero at $a^\ast$ and multiplying by
 
-The theorem is a set of identities at an action satisfying the first-order conditions; it does not assert that $V$ solves the HJB equation, that $V_d = \kappa - 1$ is derived, or that $a^\ast$ maximizes the HJB maximand. The source calls the two terms $-V_f + (1-\kappa)\big(\Gamma'(\beta f)\beta + \zeta_D(z)\cdot(1,0)\big)$ the externality part of the social cost of carbon.
+$$
+(\alpha - i^\ast - j^\ast)(1 + \phi_1 i^\ast)/(\delta(1-\kappa)\phi_0\phi_1)
+$$
+
+gives the formula for $\pi$; setting the second to zero and multiplying by
+
+$$
+(\alpha - i^\ast - j^\ast)(j^\ast)^{1 - \psi_1} \exp(\psi_1(r - k))/(\delta(1-\kappa)\psi_0\psi_1)
+$$
+
+gives the formula for $\rho$. Setting the third to zero and dividing by $\exp(r)$ gives
+
+$$
+\delta\kappa/(e^\ast \exp(r)) = V_r/\exp(r) - V_f + (1-\kappa)\big(\Gamma'(\beta f)\beta + \zeta_D(z)\cdot(1,0)\big),
+$$
+
+and multiplying by $(\alpha - i^\ast - j^\ast)/(\delta(1-\kappa))$ gives the formula for $\mathrm{scc}$.
+
+The theorem is a set of identities at an action satisfying the first-order conditions; it does not assert that $V$ solves the HJB equation, that $V_d = \kappa - 1$ is derived, or that $a^\ast$ maximizes the HJB maximand. The source calls the two terms
+
+$$
+-V_f + (1-\kappa)\big(\Gamma'(\beta f)\beta + \zeta_D(z)\cdot(1,0)\big)
+$$
+
+the externality part of the social cost of carbon.
 
 ## Depends on
 

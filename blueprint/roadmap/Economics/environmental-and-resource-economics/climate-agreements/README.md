@@ -9,6 +9,8 @@ Keeping total contributions at the target and redistributing them in proportion 
 ## Statements
 
 - [Linear compensation deters one-period group deviations](linear-compensation-deters-one-period-group-deviations.md)
+- [Strategies that keep total contributions at the optimum cannot be Pareto-improved](strategies-that-keep-total-contributions-at-the-optimum-cannot-be-pareto-improved.md)
+- [No sequence of group deviations from linear compensation is profitable](no-sequence-of-group-deviations-from-linear-compensation-is-profitable.md)
 - [Linear compensation strategy in repeated public good games](linear-compensation-strategy.md)
 
 ## Sources

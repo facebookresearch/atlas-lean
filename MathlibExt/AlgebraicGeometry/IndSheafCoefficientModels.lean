@@ -81,6 +81,10 @@ def ordinaryToInd (S : OrdinaryIndSource k X) : OrdinarySheaf k X ⥤ IndSheaf k
 def compactAsOrdinary : CompactSheaf k X ⥤ OrdinarySheaf k X :=
   (IsCompactSupported k X).ι
 
+/-- **Additivity of the compact inclusion.** The inclusion of compactly supported sheaves of
+$k$-modules into ordinary sheaves preserves the sum of morphisms. -/
+theorem compactAsOrdinary_additive : (compactAsOrdinary k X).Additive := ⟨rfl⟩
+
 variable [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
 
 /-- Ordinary tensor is fixed by the actual pointwise module tensor and sheafification. -/
