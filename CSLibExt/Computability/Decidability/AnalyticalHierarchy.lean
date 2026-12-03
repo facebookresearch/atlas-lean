@@ -38,8 +38,9 @@ def tupleOracle {m : ℕ} (f : Fin m → ℕ → ℕ) (q : ℕ) : Option ℕ :=
     tupleOracle f (Nat.pair i n) = some (f i n) := by
   simp [tupleOracle, Nat.unpair_pair, i.isLt]
 
-/-- An oracle-computable Boolean matrix in `m` function and `k` number arguments. One code
-must return `0` or `1` for every tuple of functions and every tuple of numbers. -/
+/-- An oracle-computable Boolean matrix in `m` function and `k` number arguments. The code
+runs with oracle `tupleOracle f` and input `Encodable.encode (List.ofFn a)`, where `f` and `a`
+are the respective tuples. For every such pair of tuples, it returns either `0` or `1`. -/
 structure OracleMatrix (m k : ℕ) where
   code : OracleCode
   total : ∀ (f : Fin m → ℕ → ℕ) (a : Fin k → ℕ),
@@ -63,7 +64,10 @@ inductive AnalyticalFormula : ℕ → ℕ → Type where
 
 namespace AnalyticalFormula
 
-/-- Evaluate the prenex formula on its free function and number arguments. -/
+/-- Evaluate the prenex formula on its free arguments. An atom holds exactly when the
+matrix, run on the tuple encodings in `OracleMatrix`, returns `accept.toNat`: `0` for
+`false` and `1` for `true`. The number and function binders quantify over `ℕ` and
+`ℕ → ℕ`, respectively, adding the bound value to the front of its tuple. -/
 def Realize : {m k : ℕ} → AnalyticalFormula m k → (Fin m → ℕ → ℕ) → (Fin k → ℕ) → Prop
   | _, _, .atom c b, f, a =>
     b.toNat ∈ oracleEval (tupleOracle f) c.code (Encodable.encode (List.ofFn a))
@@ -122,15 +126,23 @@ theorem isAnalyticalSigma_zero_iff_pi (P : ℕ → Prop) :
   · rintro ⟨n, h⟩
     exact ⟨n + 1, pi_subset_sigma_succ h⟩
 
-/-- A `Σ¹ₙ` predicate is complete if every `Σ¹ₙ` predicate has a computable injective
-many-one reduction to it. -/
-def IsAnalyticalSigmaComplete (n : ℕ) (P : ℕ → Prop) : Prop :=
-  IsAnalyticalSigma n P ∧ ∀ Q, IsAnalyticalSigma n Q → OneOneReducible Q P
+/-- A predicate is `Σ¹ₙ`-hard when each `Σ¹ₙ` predicate has a computable injective
+many-one reduction to it. No level-membership condition is imposed on the target. -/
+def IsAnalyticalSigmaHard (n : ℕ) (P : ℕ → Prop) : Prop :=
+  ∀ Q, IsAnalyticalSigma n Q → OneOneReducible Q P
 
-/-- A `Π¹ₙ` predicate is complete if every `Π¹ₙ` predicate has a computable injective
-many-one reduction to it. -/
+/-- A predicate is `Π¹ₙ`-hard when each `Π¹ₙ` predicate has a computable injective
+many-one reduction to it. No level-membership condition is imposed on the target. -/
+def IsAnalyticalPiHard (n : ℕ) (P : ℕ → Prop) : Prop :=
+  ∀ Q, IsAnalyticalPi n Q → OneOneReducible Q P
+
+/-- A predicate is `Σ¹ₙ`-complete exactly when it belongs to `Σ¹ₙ` and is `Σ¹ₙ`-hard. -/
+def IsAnalyticalSigmaComplete (n : ℕ) (P : ℕ → Prop) : Prop :=
+  IsAnalyticalSigma n P ∧ IsAnalyticalSigmaHard n P
+
+/-- A predicate is `Π¹ₙ`-complete exactly when it belongs to `Π¹ₙ` and is `Π¹ₙ`-hard. -/
 def IsAnalyticalPiComplete (n : ℕ) (P : ℕ → Prop) : Prop :=
-  IsAnalyticalPi n P ∧ ∀ Q, IsAnalyticalPi n Q → OneOneReducible Q P
+  IsAnalyticalPi n P ∧ IsAnalyticalPiHard n P
 
 end Cslib.Decidability
 

@@ -89,4 +89,15 @@ example (c : OracleMatrix 1 2) (x : ℕ) :
 example : tupleOracle (fun (_ : Fin 1) n => n) (Nat.pair 1 5) = some 0 := by
   simp [tupleOracle, Nat.unpair_pair]
 
+/-- A Σ-complete target belongs to the class and receives an injective reduction from
+another same-level predicate. The target need not be a particular known complete set. -/
+example {n : ℕ} {P Q : ℕ → Prop} (hP : IsAnalyticalSigmaComplete n P)
+    (hQ : IsAnalyticalSigma n Q) : IsAnalyticalSigma n P ∧ OneOneReducible Q P :=
+  ⟨hP.1, hP.2 Q hQ⟩
+
+/-- A Π-complete target likewise belongs to the class and receives the reduction. -/
+example {n : ℕ} {P Q : ℕ → Prop} (hP : IsAnalyticalPiComplete n P)
+    (hQ : IsAnalyticalPi n Q) : IsAnalyticalPi n P ∧ OneOneReducible Q P :=
+  ⟨hP.1, hP.2 Q hQ⟩
+
 end CSLibExtTest.Computability.AnalyticalHierarchy
