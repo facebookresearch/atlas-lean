@@ -34,8 +34,9 @@ is assumed.
 namespace Cslib.Algorithms.Lean.Parallel
 
 /-- **Parallel timing table.** `elapsed n p` is the measured wall-clock time to solve the
-problem of total input size `n` on `p` processors. The table fixes the benchmarking setup,
-including the choice of one-processor reference run. -/
+problem of total input size `n` on `p` processors. Every recorded elapsed time is strictly
+positive. The table fixes the benchmarking setup, including the choice of one-processor
+reference run. -/
 structure ParallelTiming where
   /-- Elapsed time at a total input size and a positive processor count. -/
   elapsed : ℕ → ℕ+ → ℝ
