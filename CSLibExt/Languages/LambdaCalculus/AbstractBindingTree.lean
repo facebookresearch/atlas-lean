@@ -39,10 +39,9 @@ slots. A zero binder count adds no slots, and a nullary operator needs no bodies
 
 At `n = 0` there are no surrounding binders, but free names are still allowed. Bound names
 are absent: equality of trees preserves free names, operator labels, argument positions and
-binding references, not the names chosen for the slots. With an infinite name type and
-decidable equality, resolution of named syntax realizes exactly these α-classes at depth zero.
-The tree type itself does not require an infinite name supply. This is the single-sorted form of
-Harper, *Practical Foundations for Programming Languages*, 2nd ed., §1.2. -/
+binding references, not the names chosen for the slots. The tree type itself does not require an
+infinite name supply. This is the single-sorted form of Harper, *Practical Foundations for
+Programming Languages*, 2nd ed., §1.2. -/
 inductive AbstractBindingTree {Op : Type u} (arity : Op → Nat)
     (binds : (o : Op) → Fin (arity o) → Nat) (Name : Type v) : Nat → Type (max u v) where
   /-- A free occurrence of the name `x` at any binder depth. -/
