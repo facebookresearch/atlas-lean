@@ -21,7 +21,7 @@ open Economics.Consumer Filter Topology
 private abbrev Prices := Unit → ℝ
 private abbrev Params := Prices × ℝ
 
-private theorem oneGoodMax {q : Prices} {w : ℝ} (hq : 0 < q ()) :
+private theorem one_good_max {q : Prices} {w : ℝ} (hq : 0 < q ()) :
     IsGreatest ((fun x : Prices => x ()) '' budgetSet Set.univ q w) (w / q ()) := by
   constructor
   · refine ⟨fun _ => w / q (), ⟨Set.mem_univ _, ?_⟩, rfl⟩
@@ -32,9 +32,10 @@ private theorem oneGoodMax {q : Prices} {w : ℝ} (hq : 0 < q ()) :
     simpa [dotProduct, mul_comm] using hx.2
 
 -- At price 2 and wealth 6 the indirect utility is locally w/p. Roy's derivative ratio
--- recovers the quantity 3 for *any* maximizing bundle, without assuming its coordinates.
+-- recovers the quantity 3 and makes any two maximizing bundles equal.
 example {x : Prices} (hx : IsMarshallianDemand (fun y : Prices => y ()) Set.univ (fun _ => 2) 6 x) :
-    x () = 3 := by
+    x () = 3 ∧ ∀ y : Prices,
+      IsMarshallianDemand (fun z : Prices => z ()) Set.univ (fun _ => 2) 6 y → y = x := by
   let z : Params := (fun _ => 2, 6)
   let P : Params →L[ℝ] ℝ := (ContinuousLinearMap.proj ()).comp (ContinuousLinearMap.fst ℝ Prices ℝ)
   let W := ContinuousLinearMap.snd ℝ Prices ℝ
@@ -49,16 +50,19 @@ example {x : Prices} (hx : IsMarshallianDemand (fun y : Prices => y ()) Set.univ
       (fun v : Params => indirectUtility (fun y : Prices => y ()) Set.univ v.1 v.2) D z := by
     apply hprod.congr_of_eventuallyEq
     filter_upwards [hpos] with v hv
-    exact (oneGoodMax (w := v.2) hv).csSup_eq.trans (div_eq_mul_inv ..)
+    exact (one_good_max (w := v.2) hv).csSup_eq.trans (div_eq_mul_inv ..)
   have hbounded : ∀ᶠ v : Params in 𝓝 z,
       BddAbove ((fun y : Prices => y ()) '' budgetSet Set.univ v.1 v.2) :=
-    hpos.mono fun v hv => ⟨v.2 / v.1 (), (oneGoodMax hv).2⟩
+    hpos.mono fun v hv => ⟨v.2 / v.1 (), (one_good_max hv).2⟩
   have hw : D (0, 1) = 1 / 2 := by norm_num [D, P, W, z]
   have hp' : D (Pi.single () 1, 0) = -(3 / 2) := by norm_num [D, P, W, z]
   have h := roys_identity hbounded hx hD (by rw [hw]; norm_num) ()
   rw [hp', hw] at h
   norm_num at h
-  exact h
+  constructor
+  · exact h
+  · intro y hy
+    exact isMarshallianDemand_unique_of_hasFDerivAt hbounded hy hx hD (by rw [hw]; norm_num)
 
 -- A nonzero wealth derivative matters: constant utility admits distinct maximizers even
 -- at positive prices and with a nonnegative consumption set.
