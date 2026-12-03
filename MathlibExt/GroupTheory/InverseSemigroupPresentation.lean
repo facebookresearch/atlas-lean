@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Free
 public import Mathlib.Algebra.PresentedMonoid.Basic
 public import Mathlib.GroupTheory.PresentedGroup
+public import MathlibExt.GroupTheory.SemigroupPresentation
 
 import Mathlib.Algebra.Opposites
 
@@ -23,7 +24,6 @@ or an inverse semigroup when only nonempty words are used. The quotient has uniq
 inverses in the sense of the two sandwich identities; a formal inverse need not
 cancel a letter to the identity. We express the word problem by equality in the
 quotient and describe the canonical map to the group with the same relations.
-The declarations keep their original namespace so existing imports and names remain valid.
 
 ## References
 
@@ -39,7 +39,7 @@ The declarations keep their original namespace so existing imports and names rem
 
 set_option autoImplicit false
 
-namespace Cslib.Decidability.InverseSemigroupPresentation
+namespace MetaMathlibExt.InverseSemigroupPresentation
 
 variable {α : Type*}
 
@@ -90,28 +90,23 @@ inductive VagnerRel {W : Type*} [Mul W] (rev : W → W) : W → W → Prop
   | sandwich (w : W) : VagnerRel rev (w * rev w * w) w
   | commute (w v : W) : VagnerRel rev (w * rev w * (v * rev v)) (v * rev v * (w * rev w))
 
-/-- Relations of a presentation before closing them under multiplicative congruence. -/
+/-- A generating pair is either a Vagner relation for `rev` or a pair in `rel`. -/
 def relations {W : Type*} [Mul W] (rev : W → W) (rel : W → W → Prop) (u v : W) : Prop :=
   VagnerRel rev u v ∨ rel u v
 
-/-- The monoid presented by signed words and the indicated extra relations.
-The constantly false relation presents the free inverse monoid. -/
+/-- The monoid of signed words modulo the smallest multiplicative congruence containing
+both the Vagner relations for `inverseWord` and the extra relations `rel`. -/
 abbrev MonoidOf (rel : Word α → Word α → Prop) :=
   PresentedMonoid (relations inverseWord rel)
 
-/-- The semigroup presented by nonempty signed words and the indicated extra relations.
-The constantly false relation presents the free inverse semigroup. -/
+/-- The semigroup of nonempty signed words modulo the Vagner relations for
+`inverseNonemptyWord` and the extra relations `rel`. No identity is adjoined. -/
 abbrev SemigroupOf (rel : NonemptyWord α → NonemptyWord α → Prop) :=
-  (conGen (relations inverseNonemptyWord rel)).Quotient
+  PresentedSemigroup (relations inverseNonemptyWord rel)
 
 /-- The element represented by a word in an inverse monoid presentation. -/
 def monoidWord (rel : Word α → Word α → Prop) : Word α →* MonoidOf rel :=
   PresentedMonoid.mk _
-
-/-- The element represented by a nonempty word in an inverse semigroup presentation. -/
-def semigroupWord (rel : NonemptyWord α → NonemptyWord α → Prop) :
-    NonemptyWord α →ₙ* SemigroupOf rel :=
-  (conGen (relations inverseNonemptyWord rel)).mkMulHom
 
 /-- Two elements are mutual inverses if both sandwich identities hold. -/
 def MutualInverse {S : Type*} [Mul S] (a b : S) : Prop :=
@@ -208,11 +203,6 @@ theorem semigroup_existsUnique_inverse (rel : NonemptyWord α → NonemptyWord �
 theorem monoidWord_eq_of_rel {rel : Word α → Word α → Prop} {u v : Word α} (h : rel u v) :
     monoidWord rel u = monoidWord rel v := PresentedMonoid.mk_eq_mk_of_rel (Or.inr h)
 
-/-- A defining relation holds on the represented elements of the semigroup. -/
-theorem semigroupWord_eq_of_rel {rel : NonemptyWord α → NonemptyWord α → Prop}
-    {u v : NonemptyWord α} (h : rel u v) : semigroupWord rel u = semigroupWord rel v :=
-  (conGen (relations inverseNonemptyWord rel)).eq.2 (ConGen.Rel.of u v (Or.inr h))
-
 /-- An inverse monoid presentation is finite if its alphabet and its set of displayed
 relation pairs are both finite. The type of the relation determines the alphabet. -/
 def IsFinitePresentation (rel : Word α → Word α → Prop) : Prop :=
@@ -234,9 +224,12 @@ def IsPositiveSpecial (rel : Word α → Word α → Prop) : Prop :=
 def wordProblem (rel : Word α → Word α → Prop) (u v : Word α) : Prop :=
   monoidWord rel u = monoidWord rel v
 
-/-- The inverse semigroup word problem compares the elements represented by two nonempty words. -/
+/-- The inverse semigroup word problem compares the images of two nonempty signed words
+under the canonical map of the semigroup presentation. -/
 def semigroupWordProblem (rel : NonemptyWord α → NonemptyWord α → Prop)
-    (u v : NonemptyWord α) : Prop := semigroupWord rel u = semigroupWord rel v
+    (u v : NonemptyWord α) : Prop :=
+  PresentedSemigroup.mk (relations inverseNonemptyWord rel) u =
+    PresentedSemigroup.mk (relations inverseNonemptyWord rel) v
 
 /-- Interpret signed words in the free group, now allowing inverse letters to cancel. -/
 def toFreeGroup : Word α →* FreeGroup α where
@@ -244,7 +237,8 @@ def toFreeGroup : Word α →* FreeGroup α where
   map_one' := FreeGroup.one_eq_mk.symm
   map_mul' _ _ := FreeGroup.mul_mk.symm
 
-/-- The same relation pairs interpreted as relators in the free group. -/
+/-- For each displayed pair `rel u v`, the corresponding free-group relator is
+`toFreeGroup u * (toFreeGroup v)⁻¹`. -/
 def groupRelators (rel : Word α → Word α → Prop) : Set (FreeGroup α) :=
   {g | ∃ u v, rel u v ∧ g = toFreeGroup u * (toFreeGroup v)⁻¹}
 
@@ -333,4 +327,4 @@ theorem toGroupOf_universal {G : Type*} [Group G] (rel : Word α → Word α →
   obtain ⟨x, rfl⟩ := toGroupOf_surjective rel y
   exact (DFunLike.congr_fun hk x).trans (DFunLike.congr_fun factor x).symm
 
-end Cslib.Decidability.InverseSemigroupPresentation
+end MetaMathlibExt.InverseSemigroupPresentation
