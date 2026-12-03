@@ -11,10 +11,10 @@ declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
 imports nor provable in a few lines from Mathlib, are ported: 12 of them, grouped by Nielsen and
-Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`. Another 14 are restated on
-`MathlibExt` QuantumInformation definitions (`DensityMatrix`, `Channel`, `POVM`, `QuantumCode`)
-or on Mathlib matrices, each after a duplicate screen, a triviality check and a faithfulness
-check against its AxQM statement; they are listed under "Restated statements". Each ported
+Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`. Another 2 are restated on
+`MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
+check and a faithfulness check against its AxQM statement; they are listed under
+"Restated statements". Each ported
 statement keeps its AxQM docstring and source context (`open`s, section variables), with
 `theorem … := sorry` converted to `theorem_wanted` under an unqualified name; one hypothesis is
 corrected (Exercise 12.27, documented in its docstring). A stratified audit of 40 AxQM tasks
@@ -163,7 +163,7 @@ remain with its rights holders, and nothing granted above extends to them.
 
 ## Restated statements
 
-These statements are restated on `MathlibExt` QuantumInformation definitions, or on Mathlib
+These statements are restated on `MathlibExt` definitions, or on Mathlib
 matrices, in place of AxQM's `QSystem`/`State` framework and its `ToMathlib` definitions. Each
 was screened against Physlib's `QuantumInfo`, `MathlibExt`, Mathlib, `WantedExt` and the open
 pull requests, tried with `exact?`, `simp` and `aesop`, and compared with its AxQM statement and
@@ -179,17 +179,5 @@ circuits, and linear-optics gates).
 
 | declaration | file | authoritative source | Lean variant/scope |
 |---|---|---|---|
-| isGreatest_classicalTraceDist_bornProb | WantedExt/QuantumInformation/Finite/TraceDistanceWanted.lean | Nielsen and Chuang, Theorem 9.1; AxQM `AxQM.State.isGreatest_classicalTraceDist_bornProb` (`AxQM/NC/Ch9/Theorem9_1.lean`) | maximum over MathlibExt `POVM`s and their `bornProb` distributions instead of AxQM measurement operators (same set of values) |
-| traceDist_mapDensity_le | WantedExt/QuantumInformation/Finite/TraceDistanceWanted.lean | Nielsen and Chuang, Theorem 9.2; AxQM `AxQM.traceDistance_channel_le` (`AxQM/NC/Ch9/Theorem9_2.lean`) | channels `Channel n m` between possibly different systems (generalizes AxQM's channels on one system) |
-| traceDist_mixture_le | WantedExt/QuantumInformation/Finite/TraceDistanceWanted.lean | Nielsen and Chuang, Theorem 9.3; AxQM `AxQM.State.traceDistance_mix_le` (`AxQM/NC/Ch9/Theorem9_3.lean`) | `Convexity.StdSimplex` weights and `DensityMatrix.mixture`; classical trace distance written out |
-| arccos_fidelity_mapDensity_le | WantedExt/QuantumInformation/Finite/FidelityWanted.lean | Nielsen and Chuang, Exercise 9.18; AxQM `AxQM.State.angle_channel_le` (`AxQM/NC/Ch9/Exercise9_18.lean`) | angle as `Real.arccos` of a two-line local `fidelity` helper; channels `Channel n m` |
-| entanglementFidelity_ge_one_sub_of_subspace_fidelity | WantedExt/QuantumInformation/Finite/FidelityWanted.lean | Nielsen and Chuang, Problem 9.3; AxQM `ContinuousLinearMap.entanglementFidelity_ge_one_sub_of_subspace_fidelity` (`AxQM/ToMathlib/Analysis/InnerProductSpace/EntanglementFidelitySubspace.lean`) | matrices instead of operators; the eigenbasis is the columns of a unitary matrix |
-| knillLaflammeCorrectable_iff_exists_recovery | WantedExt/QuantumInformation/ErrorCorrection/KnillLaflammeWanted.lean | Nielsen and Chuang, Theorem 10.1; AxQM `AxQM.satisfiesQECConditions_iff_exists_correction` (`AxQM/Basic/API/QuantumErrorCorrection.lean`) | MathlibExt `KnillLaflammeCorrectable` on the span of the errors (equivalent to the Hermitian-matrix form for a nonzero code); recovery is a `Channel` |
-| exists_recovery_of_stabilizer | WantedExt/QuantumInformation/ErrorCorrection/KnillLaflammeWanted.lean | Nielsen and Chuang, Theorem 10.8; AxQM `AxQM.Concrete.codeProjector_isCorrectableErrorSet` (`AxQM/Concrete/StabilizerErrorCorrection.lean`) | Pauli operators as unitary matrices `iᵏ σᵤ` from MathlibExt `pauliString`; qubits indexed by any finite type; code as a `QuantumCode` with the group-average projector; recovery is a `Channel` |
-| exists_unitary_mixture_of_unital | WantedExt/QuantumInformation/Finite/UnitaryMixtureWanted.lean | Nielsen and Chuang, Problem 8.3; AxQM `AxQM.isRandomUnitary_of_isChannel_isUnital` (`AxQM/NC/Ch8/Problem8_3.lean`) | unitality as `Φ 1 = 1` (equivalent by linearity); mixture via `DensityMatrix.mixture` and `DensityMatrix.conj` |
-| abs_entropy_sub_le_fannes | WantedExt/QuantumInformation/Finite/EntropyContinuityWanted.lean | Nielsen and Chuang, Theorem 11.6; AxQM `AxQM.State.abs_vonNeumannEntropy_sub_le_fannes` (`AxQM/NC/Ch11/Theorem11_6.lean`) | von Neumann entropy (nats) via the one-line `entropy` helper of `StrongSubadditivityWanted` |
-| convertible_by_local_operations_iff | WantedExt/QuantumInformation/Entanglement/LocalConversionWanted.lean | Nielsen and Chuang, Exercise 12.22; AxQM `AxQM.PureState.convertibleNoComm_iff_exists_sameNonzeroSpectrum_tmul` (`AxQM/NC/Ch12/Exercise12_22.lean`) | local operations as families of operation elements on each factor instead of unitary dilations; same nonzero spectrum as equal multisets of nonzero eigenvalues |
 | majorize_iff_exists_sum_smul_unitary_conj | WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean | Nielsen and Chuang, Theorem 12.13; AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj` (`AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean`) | AxQM's `Majorize` written out with subset sums of eigenvalues (equivalent) |
-| existsUnique_mapDensity_eq_self_of_mix | WantedExt/QuantumInformation/Finite/ChannelFixedPointWanted.lean | Nielsen and Chuang, Exercise 9.11; AxQM `AxQM.replaceMix_existsUnique_fixedPoint` (`AxQM/NC/Ch9/Exercise9_11.lean`) | MathlibExt `Channel`s acting through `mapDensity`; mixing hypothesis on the underlying matrices |
-| informationGain_implies_disturbance | WantedExt/QuantumInformation/Finite/InformationGainWanted.lean | Nielsen and Chuang, Proposition 12.18; AxQM `AxQM.informationGain_implies_disturbance` (`AxQM/NC/Ch12/Proposition12_18.lean`) | states as `Complex.UnitVector`s, product states as coordinate products, the probe as a unitary matrix |
 | majorize_iff_exists_sum_perm | WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean | Nielsen and Chuang, Proposition 12.11; AxQM `majorize_iff_exists_sum_perm` (`AxQM/ToMathlib/Analysis/Convex/Majorization.lean`) | AxQM's `Majorize` written out with subset sums (equivalent) |

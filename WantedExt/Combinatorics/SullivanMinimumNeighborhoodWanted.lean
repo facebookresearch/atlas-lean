@@ -37,9 +37,9 @@ noncomputable def conjecture : Prop :=
 Claimed to hold (unrefereed): Lean target: every finite nonempty oriented digraph (V : Type u) has v with
 2*min(|N-(v)|,|N+(v)|) <= |N++(v)|+|N+(v)|. It follows from Seymour's second neighbourhood
 conjecture: at a vertex with |N+(v)| <= |N++(v)|, 2*min(in,out) <= 2*out <= second+out.
-Seymour's conjecture is proved (OpenAI manuscript, 2026-09-23; independent short proof by
-Bourneuf-Charbit-Coulomb-Thomasse, arXiv:2611.32872). The implication
-SeymourSecondNeighborhood.conjecture -> SullivanMinimumNeighborhood.conjecture.{u} is
+Seymour's conjecture is claimed to be proved (unrefereed OpenAI manuscript, 2026-09-23;
+independent short proof claimed by Bourneuf-Charbit-Coulomb-Thomasse, arXiv:2611.32872, preprint). The implication
+Seymour's second-neighbourhood statement -> SullivanMinimumNeighborhood.conjecture.{u} is
 kernel-checked in Lean 4.35.0 against the patched modules, including the universe transfer
 (Seymour is stated for V : Type, Sullivan for V : Type u; finite V is transported to Fin n). The
 entry's own status summary already notes the inequality is claimed to hold at any Seymour vertex. Polarity

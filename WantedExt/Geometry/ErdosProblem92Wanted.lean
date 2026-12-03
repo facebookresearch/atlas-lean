@@ -57,6 +57,7 @@ noncomputable def possible_f_values (n : ℕ) : Set ℕ :=
   {k | ∃ (points : Finset (EuclideanSpace ℝ (Fin 2))) (_ : points.card = n),
     hasMinEquidistantProperty k points}
 
+/-- Maximal equidistance number for `n` planar points. -/
 noncomputable def f (n : ℕ) : ℕ := sSup <| possible_f_values n
 
 /-- `f` is `n^{o(1)}` (weak variant, disproved). -/

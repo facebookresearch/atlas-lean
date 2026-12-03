@@ -43,7 +43,7 @@ def conjecture : Prop :=
       ∃ b ∈ B, (Ioc 0 N ∩ (A ∪ (A + {b}))).ncard ≥ (α + f α) * N
 
 /--
-Claimed to hold (unrefereed): The is claimed to hold polarity is supported. The constructed B has O((log x)^6) counting, so
+Claimed to hold (unrefereed): The claimed-to-hold polarity is supported. The constructed B has O((log x)^6) counting, so
 it is not a weak basis of any order (Lean ¬IsWeakAddBasis); the quantifier order (f before A, N;
 every N) matches; alpha ∈ {0,1} is satisfied by choosing f = 0 there. Scope limitation: Lean
 uses ¬IsWeakAddBasis (fails as soon as some natural is not a sum of at most n elements), which

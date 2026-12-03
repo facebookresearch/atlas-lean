@@ -40,8 +40,7 @@ namespace MathlibExt.Analysis.ErdosProblem1150Wanted
 `ErdosProblems/1150.lean` (`theorem erdos_1150` and the Parseval lower
 bound variant) and checked against erdosproblems.com/1150. All names are
 Mathlib's. The ultraflat-polynomial question is the conjectural target
-`conjecture`; the Parseval `√(n+1)` lower bound is proved in
-`Results/ParsevalBound`. Status: listed as open at erdosproblems.com; the current status is unknown
+`conjecture`; the Parseval `√(n+1)` lower bound is not a registered target here. Status: listed as open at erdosproblems.com; the current status is unknown
 (not independently reverified; reviewed 2026-10-05). -/
 
 /-- Littlewood polynomials are unbounded by `(1 + c)√n` on the unit circle. -/

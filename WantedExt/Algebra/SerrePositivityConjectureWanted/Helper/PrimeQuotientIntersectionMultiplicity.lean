@@ -29,6 +29,14 @@ def IsMaximalPrimary (R : Type u) [CommRing R] [IsLocalRing R]
     (I : Ideal R) : Prop :=
   I.IsPrimary ∧ I.radical = IsLocalRing.maximalIdeal R
 
+/-- The `i`-th Tor module `Tor_i^R(R ⧸ P, R ⧸ Q)`, as a type. -/
+noncomputable abbrev torOfQuotients (R : Type u) [CommRing R]
+    (P Q : Ideal R) (i : ℕ) : Type u :=
+  (((CategoryTheory.Tor (ModuleCat.{u} R) i).obj
+    (ModuleCat.of R (R ⧸ P))).obj (ModuleCat.of R (R ⧸ Q)))
+
+/-- `HasIntersectionMultiplicity R P Q χ` says that all the Tor lengths are
+finite, vanish in sufficiently high degrees, and have alternating sum `χ`. -/
 def HasIntersectionMultiplicity (R : Type u) [CommRing R]
     (P Q : Ideal R) (χ : ℤ) : Prop :=
   ∃ lengths : ℕ → ℕ,
@@ -36,6 +44,8 @@ def HasIntersectionMultiplicity (R : Type u) [CommRing R]
       Set.Finite (Function.support lengths) ∧
       χ = ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * (lengths i : ℤ)
 
+/-- Serre's positivity conjecture for proper intersections of prime quotients in
+a regular local ring. -/
 def statement : Prop :=
   ∀ (R : Type u) [CommRing R] [IsRegularLocalRing R] (P Q : Ideal R),
       P.IsPrime →

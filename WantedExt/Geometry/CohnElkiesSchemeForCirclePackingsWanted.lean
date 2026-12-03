@@ -41,6 +41,9 @@ the duality condition for the `exp (-2 π i ⟪x,y⟫)` convention above. -/
 def dualHexagonalLattice : Set Plane :=
   {y | ∀ x ∈ hexagonalLattice, ∃ k : ℤ, inner ℝ x y = (k : ℝ)}
 
+/-- Sharpness of the planar Cohn--Elkies scheme: an admissible radial auxiliary
+function with the Cohn--Elkies signs attains the hexagonal center-density bound,
+and has the equality-forced zeros on the triangular lattice and its Fourier dual. -/
 def statement : Prop :=
   ∃ f : Plane → ℝ,
       Continuous f ∧

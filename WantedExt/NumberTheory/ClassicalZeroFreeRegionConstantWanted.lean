@@ -134,6 +134,10 @@ constant `19.62` and positive height `t ≥ 3`. -/
 def ImprovedLittlewoodZeroFree : Prop :=
   ∀ s : ℂ, InImprovedLittlewoodRegion s → riemannZeta s ≠ 0
 
+/-- The finite range whose verification is required for the conditional
+`4.8594` theorem in arXiv:2603.21490v1, Lemma `classical_main_lem2`.
+The paper explicitly says this lemma remains to be established; this definition
+records the premise and does not prove it. -/
 def InBTYFinite48594Region (s : ℂ) : Prop :=
   3 ≤ s.im ∧
     s.im ≤ Real.exp 56.693 ∧
@@ -143,10 +147,13 @@ def InBTYFinite48594Region (s : ℂ) : Prop :=
 def BTYFinite48594ZeroFree : Prop :=
   ∀ s : ℂ, InBTYFinite48594Region s → riemannZeta s ≠ 0
 
+/-- Verified critical-line coverage through height `H`, stated first for the
+positive ordinates used by the cited computation. -/
 def VerifiedCriticalLineThrough (H : ℝ) : Prop :=
   ∀ s : ℂ,
     riemannZeta s = 0 → 0 < s.im → s.im ≤ H → s.re = 1 / 2
 
+/-- The source-reported verified critical-line height `3 * 10^12`. -/
 def verifiedCriticalLineThroughThreeTrillion : Prop :=
   VerifiedCriticalLineThrough (3 * 10 ^ 12)
 

@@ -34,6 +34,7 @@ def matrixNumericalRange {n : ℕ} (A : ComplexSquareMatrix n) : Set ℂ :=
   MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.numericalRange
     (ContinuousLinearMap.adjoint (Matrix.toEuclideanCLM (𝕜 := ℂ) A))
 
+/-- `M` is the attained maximum of `|p|` on the numerical range of `A`. -/
 def IsNumericalRangePolynomialMaximum {n : ℕ}
     (A : ComplexSquareMatrix n) (p : Polynomial ℂ) (M : ℝ≥0) : Prop :=
   (∀ z ∈ matrixNumericalRange A, ‖p.eval z‖ ≤ (M : ℝ)) ∧

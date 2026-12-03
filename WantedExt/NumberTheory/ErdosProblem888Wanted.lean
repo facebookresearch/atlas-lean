@@ -33,7 +33,7 @@ namespace MathlibExt.NumberTheory.ErdosProblem888Wanted
 /-! Source record `FC-ErdosProblem888`, ported from FormalConjectures
 `ErdosProblems/888.lean` and checked against erdosproblems.com/888.
 Pinned Mathlib has no `≫` notation, so the primes variant is stated as
-reversed `=O[atTop]`. Status: resolved
+reversed `=O[atTop]`. Status: claimed resolved (unrefereed)
 (GPT-5.5 Pro; Sárközy/primes/semiprimes bounds). -/
 
 /-- Square-product condition for subsets of `{1, …, n}`. -/
