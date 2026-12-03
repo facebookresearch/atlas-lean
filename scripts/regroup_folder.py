@@ -28,7 +28,8 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   list comes after them, by name, titled by its page's heading;
 - when FOLDER is a field of scripts/taxonomy.json, G is a new subfield: nest adds it to the field's subfields, with
   --description as its description, and gives every placement of a topic it moves the subfield as its place, so that
-  the generator and the sync place the topic's modules there;
+  the generator and the sync place the topic's modules there; a placement places every page of its modules, so a nest
+  that would move one while the field keeps a page it places is refused, naming those pages: nest them too;
 - after it writes, it runs `card_moves.py check --base BASE` and `autoform check blueprint --lean-root .` (the
   latter as CI runs it, from a checkout without v1/ and Atlas/) and reports both, unless --skip-checks.
 
@@ -44,29 +45,42 @@ The modes choose the entries and G:
   transparent parts and sync_wiki refreshes it (with_part_lists).
 - by-module: the pages of FOLDER that credit a declaration of this project, one new folder per Lean module holding at
   least two of them, named as generate_wiki names a module page (the module docstring's heading if it makes a title,
-  else the humanized module name, slugged), with navigation `module`; a module with one page keeps it in FOLDER, as
-  generate_wiki.module_pieces does, and so do subfolders, planned pages and Mathlib-credited pages. The module of a
-  page is that of the declaration its row credits (sync_wiki.annotation_key), found by Autoform's Lean source index.
+  else the humanized module name, slugged), with navigation `module`, and split into parts named by ranges when it
+  holds more than MAX_MODULE_CHILDREN (120), as generate_wiki.module_page splits one; a module with one page keeps it
+  in FOLDER, as generate_wiki.module_pieces does, and so do subfolders, planned pages and Mathlib-credited pages. The
+  module of a page is that of the declaration its row credits (sync_wiki.annotation_key), found by Autoform's Lean
+  source index.
 
 --dry-run writes nothing in the checkout: it prints the new folders, each move and the ledger rows, and runs every
 `autoform move` in a scratch copy, so that a move Autoform refuses shows; --plan-only prints the plan alone.
 
 `autoform move` reads and rewrites the whole vault on every move, which takes minutes on the full wiki. So each move
-runs in a scratch copy of the vault narrowed to what the moves can touch: FOLDER with all it holds, the roadmap's root
-page and the folder pages above FOLDER, every page and annotation row that spells the name of an entry that moves
-(found with grep), the page of each such row, the sources, `blueprint/atlas.json` and a one-line page for each page
-those pages link to; the files Autoform writes there are then copied back, and each links file's rows by line. A link
-or row that names an entry other than by its name, encoded say, is not copied there and keeps its old target:
-`autoform check` reports such a link if it is a dependency. --whole-vault runs `autoform move` on the checkout itself
-instead, for a small checkout or to compare.
+runs in a scratch copy of the vault narrowed to what the moves can touch, chosen with Autoform's own readers for all
+the moves at once (autoform_cli.move): FOLDER with all it holds; every page and read-back card one of whose links
+`autoform move` would retarget, keep stale or warn about (move._pages, move._cards, move._retargeter, which read a
+destination percent-decoded, with its escapes and in any relative spelling); every annotation row it would rebase
+(move._rebaser) and the page of each; the implementation notes and read-back cards named by a moved article's node
+id, and annotation folders mirroring a moved folder, which it carries; the roadmap's root page and the folder pages
+above what the copy holds, the sources, `blueprint/atlas.json`, and a one-line page for each page those pages link to.
+The files Autoform writes there are copied back, and each links row it rewrote over the checkout's row with its id,
+which must still read as it was copied. Each move checks the claim board `autoform move` reads in the checkout, its
+origin, unless --claim-repo names another. --whole-vault runs `autoform move` on the checkout itself instead, for a
+small checkout or to compare.
+
+Nothing is written in the checkout until every move has passed in the copy and card_moves.py new-moves would start
+the fragment against BASE. An apply that stops part way, by an error, a refusal or an interrupt, puts back every
+file it wrote; with --whole-vault, whose moves write in the checkout, Git puts back blueprint/, scripts/taxonomy.json
+and scripts/card-moves.d/, which must then have no change before it starts.
 
 Refusals write nothing: a FOLDER split into parts already, or that is a card, a subject or the roadmap's root, or
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
 article id, or G or a new address that exists or that the move ledger records as left (sync_wiki.retired_addresses);
 for nest, a FOLDER that is a subfield or the not-yet-classified field, where the taxonomy has no level for G, and at a
-field, an entry that is a subfield or a G named as a topic the taxonomy places there; for parts, a folder of at most
-20 entries, or a module folder of at most 120, which generate_wiki leaves whole; for by-module, a FOLDER that is no
-topic folder, or whose pages give no module two of them.
+field, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
+placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
+whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
+by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; and a BASE against which
+card_moves.py new-moves would refuse to start the fragment.
 """
 
 from __future__ import annotations
@@ -254,9 +268,12 @@ class Folder:
     def entry(self, name: str) -> Entry:
         folder = self.entries[name]
         page = f"{name}/README.md" if folder else name
-        item = next((match for _, href, match in self.items if href == page), None)
-        title = heading_of(under(self.path) / page) or (unescaped(item.group(1)) if item else name.removesuffix(".md"))
-        return Entry(name, folder, title, item.group(0) if item else None)
+        found = next(((number, match) for number, href, match in self.items if href == page), None)
+        # The item as written: sync_wiki.simple_item matches a copy whose code spans are masked, of the same length.
+        line = self.body.split("\n")[found[0]] if found else None
+        title = heading_of(under(self.path) / page) or (
+            unescaped(line[found[1].start(1):found[1].end(1)]) if found else name.removesuffix(".md"))
+        return Entry(name, folder, title, line)
 
     def ordered(self, names: list[str]) -> list[Entry]:
         """*names* as entries: those the folder page lists in its order, then the others by name."""
@@ -363,10 +380,11 @@ def edited_body(folder: Folder, body: str, groups: list[Group], parts: bool) -> 
         own = [number for number, _, _ in items]
         if own:
             first, last = own[0], own[-1]
-            between = [row for row in lines[first:last + 1] if row.strip() and not sync.simple_item(row, code=True)]
+            between = [row for number, row in enumerate(lines[first:last + 1], first) if row.strip()
+                       and number not in set(own)]
             if between:
-                raise Refused(f"{folder.path}/README.md: its own list runs over other lines ({between[0][:60]!r}); "
-                              "split it by hand or nest a few entries instead")
+                raise Refused(f"{folder.path}/README.md: its own list holds other lines among its items ({between[0][:80]!r}), "
+                              "which the part sections would drop; move them out of the list first")
             headings = [row for row in lines[:first] if sync.HEADING.match(row)]
             depth = len(re.match(" *(#+)", headings[-1]).group(1)) + 1 if headings else 2
         else:
@@ -422,7 +440,13 @@ def walk_moved(old: str, new: str, folder: bool, rows: dict[str, tuple[int, dict
 
     if not folder:
         return [("page", old, new, article(old))]
-    found = [("folder", old, new, article(f"{old}/README.md"))]
+    return [("folder", old, new, article(f"{old}/README.md")), *walk_inside(old, new, article)]
+
+
+def walk_inside(old: str, new: str, article) -> list[tuple[str, str, str, str]]:
+    """What the folder *old* holds that moves to *new* with it, folder by folder: its pages, then its subfolders in
+    turn; a folder with no folder page is no article, so what it holds is walked as if the folder above held it."""
+    found = []
     base = under(old)
     for name in sorted(os.listdir(base)):
         path = base / name
@@ -430,12 +454,10 @@ def walk_moved(old: str, new: str, folder: bool, rows: dict[str, tuple[int, dict
             continue
         if path.is_dir():
             if (path / "README.md").is_file():
-                found += walk_moved(f"{old}/{name}", f"{new}/{name}", True, rows)
+                found += [("folder", f"{old}/{name}", f"{new}/{name}", article(f"{old}/{name}/README.md")),
+                          *walk_inside(f"{old}/{name}", f"{new}/{name}", article)]
             else:
-                # A folder with no folder page is no article: only its pages move as articles.
-                for page in sorted(path.rglob("*.md")):
-                    relative = page.relative_to(base).as_posix()
-                    found.append(("page", f"{old}/{relative}", f"{new}/{relative}", article(f"{old}/{relative}")))
+                found += walk_inside(f"{old}/{name}", f"{new}/{name}", article)
         elif name.endswith(".md"):
             found.append(("page", f"{old}/{name}", f"{new}/{name}", article(f"{old}/{name}")))
     return found
@@ -501,7 +523,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
                           "topics; nest them in a field's new subfield, or regroup their pages inside a topic")
         description = options.description or ""
         if kind == "field" and not description:
-            notes.append(f"taxonomy: the new subfield has no description (--description); the generator reads an "
+            notes.append("taxonomy: the new subfield has no description (--description); the generator reads an "
                          "empty one as no prose")
         group = Group(f"{folder_path}/{slug}", options.title, options.navigation, description=description)
         group.children = folder.ordered(names)
@@ -596,7 +618,6 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
     page, titled and slugged as generate_wiki titles a module page."""
     from autoform_cli.lean import index_project_names
 
-    keys: dict[str, str | None] = {}
     names: set[str] = set()
     for name, is_folder in folder.entries.items():
         if is_folder:
@@ -655,9 +676,18 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
             slug = f"{base}-{number}"
         taken.add(slug)
         group = Group(f"{folder.path}/{slug}", title, "module")
-        group.children = [folder.entry(name) for name in members]
+        entries = [folder.entry(name) for name in members]
+        if len(entries) > wiki.MAX_MODULE_CHILDREN:
+            # As generate_wiki.module_page lays out a module of more than MAX_MODULE_CHILDREN pages: in parts, named
+            # by ranges.
+            group.children = groups_from_chunk(wiki.chunk(title, slug, entries), group.path)
+            notes.append(f"by-module: {'/'.join(module)} -> {slug}/ ({len(members)} pages, in "
+                         f"{len(group.children)} parts, as generate_wiki.module_page splits a module past "
+                         f"{wiki.MAX_MODULE_CHILDREN})")
+        else:
+            group.children = entries
+            notes.append(f"by-module: {'/'.join(module)} -> {slug}/ ({len(members)} pages)")
         groups.append(group)
-        notes.append(f"by-module: {'/'.join(module)} -> {slug}/ ({len(members)} pages)")
     return groups
 
 
@@ -679,14 +709,14 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
                       f"places in the field ({clash[0]}); choose another name")
     keys: list[str] = []
     titles: set[str] = set()
+    modules = page_modules(folder.rows)
     for child in group.children:
         if child.folder:
             found = [key for key, spot in placements.items()
                      if spot["to"] == field_path and wiki.slugify(spot["title"]) == child.name]
         else:
             found = []
-            row = folder.rows.get(f"{field_path}/{child.name}")
-            module = page_module(row[1]) if row else None
+            module = modules.get(f"{field_path}/{child.name}")
             spot = wiki.placement(module, placements) if module else None
             if spot and spot[1]["to"] == field_path:
                 found = [key for key, other in placements.items()
@@ -695,6 +725,20 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
             notes.append(f"taxonomy: no placement places {field_path}/{child.name}, so none moves with it")
         keys += [key for key in found if key not in keys]
         titles.update(placements[key]["title"] for key in found)
+    # A placement places every page of its modules: one that moves must take all of them that the field holds, or the
+    # generator and the sync would place the pages left behind in the new subfield too.
+    def moving(page: str) -> bool:
+        return any(page == f"{field_path}/{child.name}" if not child.folder
+                   else page.startswith(f"{field_path}/{child.name}/") for child in group.children)
+
+    moved_keys = set(keys)
+    left = sorted(page for page, module in modules.items()
+                  if (spot := wiki.placement(module, placements)) and spot[0] in moved_keys and not moving(page))
+    if left:
+        named = sorted({wiki.placement(modules[page], placements)[0] for page in left})
+        raise Refused(f"{group.path}: the placements this nest moves to the new subfield ({', '.join(named)}) also "
+                      f"place pages it leaves in the field: {', '.join(left[:8])}" + (" ..." if len(left) > 8 else "")
+                      + "; nest them too, or regroup inside a topic instead")
     text = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
     edited = with_subfield(text, subject, slug, {"slug": group.slug, "title": group.title,
                                                   "description": group.description})
@@ -704,21 +748,30 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
     return edited
 
 
-def page_module(row: dict) -> tuple[str, ...] | None:
-    """The Lean module of the declaration of this project a row credits, by Autoform's source index."""
+def page_modules(rows: dict[str, tuple[int, dict]]) -> dict[str, tuple[str, ...]]:
+    """The Lean module of each page whose row credits a declaration, by page: of this project, by Autoform's source
+    index (the module an earlier sync wrote, for such a row); of Mathlib, the module its link names."""
     from autoform_cli.lean import index_project_names
 
-    try:
-        owner, name, _ = sync.page_owner(row)
-    except sync.CreditError:
-        return None
-    legacy = sync.legacy_pair(row)
-    if legacy:
-        return tuple(legacy[0].split("."))
-    if owner != "atlas":
-        return None
-    declaration = index_project_names(wiki.ROOT, [name]).find(name)
-    return Path(declaration.path).with_suffix("").parts if declaration else None
+    found: dict[str, tuple[str, ...]] = {}
+    credited: dict[str, str] = {}
+    for page, (_, row) in rows.items():
+        try:
+            owner, name, module = sync.page_owner(row)
+        except sync.CreditError:
+            continue
+        if owner == "atlas":
+            credited[page] = name
+        elif owner == "mathlib" and module:
+            found[page] = tuple(module.split("."))
+        elif legacy := sync.legacy_pair(row):
+            found[page] = tuple(legacy[0].split("."))
+    if credited:
+        index = index_project_names(wiki.ROOT, sorted(set(credited.values())))
+        for page, name in credited.items():
+            if declaration := index.find(name):
+                found[page] = Path(declaration.path).with_suffix("").parts
+    return found
 
 
 def with_subfield(text: str, subject: str, field_slug: str, sub: dict) -> str:
@@ -786,48 +839,90 @@ def autoform_command() -> list[str]:
     return [sys.executable, "-m", "autoform_cli"]
 
 
-def entry_patterns(plan_: Plan) -> list[str]:
-    """What a link or a row naming a moved entry spells: its file name, or its folder's name before a slash, a closing
-    parenthesis or a fragment."""
-    patterns = []
-    for old, _ in plan_.moves:
-        name = PurePosixPath(old).name
-        if name == "README.md":
-            folder = PurePosixPath(old).parent.name
-            patterns += [f"{folder}/", f"{folder})", f"{folder}#"]
+def move_map(plan_: Plan, vault: Path) -> tuple[dict[str, str], list[tuple[str, str]]]:
+    """Every file the plan's moves take and where, and every folder they take whole, as absolute paths under *vault*,
+    as `autoform move` keys them (autoform_cli.move.plan_move): all the moves at once."""
+    from autoform_cli import move
+
+    moves: dict[str, str] = {}
+    folders: list[tuple[str, str]] = []
+    for old, new in plan_.moves:
+        source, target = move._resolved(str(vault / "roadmap" / old)), move._resolved(str(vault / "roadmap" / new))
+        if source.name == "README.md":
+            folders.append((str(source.parent), str(target.parent)))
+            for path in sorted(source.parent.rglob("*")):
+                if path.is_file() or path.is_symlink():
+                    moves[str(path)] = str(target.parent / path.relative_to(source.parent))
         else:
-            patterns.append(name)
-    return sorted(set(patterns))
+            moves[str(source)] = str(target)
+    return moves, folders
 
 
-def grep_files(patterns: list[str], root: Path, exclude: list[str]) -> list[Path]:
-    """The Markdown files below *root* that hold one of *patterns*, but those in its folders *exclude* names."""
-    tops = sorted(name for name in os.listdir(root) if name not in exclude and not name.startswith("."))
-    if not patterns or not tops:
-        return []
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as handle:
-        handle.write("\n".join(patterns) + "\n")
-        listing = handle.name
+_SCAN: tuple = ()
+
+
+def _scan_page(path: str) -> str | None:
+    """*path* when `autoform move` would rewrite, keep stale or warn about a link of it for the moves _SCAN holds."""
+    from autoform_cli import move
+    from autoform_cli.markdown import retarget_links
+
+    moves, folders = _SCAN
     try:
-        command = ["grep", "-rlF", "--include=*.md", "-f", listing, "--", *tops]
-        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
-    finally:
-        os.unlink(listing)
-    if result.returncode not in (0, 1):
-        raise RuntimeError(f"grep failed: {result.stderr.strip()}")
-    return [root / line for line in result.stdout.splitlines()]
+        text = Path(path).read_bytes().decode("utf-8", "surrogateescape")
+    except OSError:
+        return None
+    variants: dict[str, str] = {}
+    page = Path(path)
+    found = retarget_links(text, move._retargeter(page, page, moves, folders, variants))
+    return path if (found.text != text or found.stale or found.uncounted or found.unshown or variants) else None
+
+
+def _scan_rows(path: str) -> list[int]:
+    """The lines of the annotation file *path* that `autoform move` rebases for the moves _SCAN holds."""
+    from autoform_cli import move
+
+    moves, folders = _SCAN
+    rebase = move._rebaser(str(Path(path).parent), str(Path(path).parent), moves, folders)
+    records, _ = sync.records(Path(path).read_text(encoding="utf-8"))
+    return [number for number, row in enumerate(records) if row.strip() and move._rebased(row, rebase) != row]
+
+
+def affected(plan_: Plan, workers: int | None = None) -> tuple[list[str], dict[str, list[int]]]:
+    """What `autoform move` rewrites or warns about for the plan's moves, read with Autoform's own readers over the
+    files it reads, below the vault: each page or read-back card (autoform_cli.move._pages, _cards) one of whose links
+    it would retarget, keep stale or warn about, link destinations read as it reads them (percent-decoded, `./` and
+    any other relative spelling, escapes); and each annotation file's rows it would rebase, by line."""
+    import multiprocessing
+    from autoform_cli import move
+
+    global _SCAN
+    vault = wiki.VAULT
+    _SCAN = move_map(plan_, vault)
+    pages = [str(path) for path in move._pages(vault) + move._cards(vault)]
+    issues: list[str] = []
+    files = [str(path) for path in move._annotation_files(vault, issues) if path.name.lower().endswith(".jsonl")]
+    workers = workers or max(1, min(16, (os.cpu_count() or 1)))
+    if workers > 1 and len(pages) > 2000:
+        with multiprocessing.get_context("fork").Pool(workers) as pool:
+            hits = [hit for hit in pool.imap_unordered(_scan_page, pages, chunksize=256) if hit]
+            lines = dict(zip(files, pool.map(_scan_rows, files)))
+    else:
+        hits = [hit for hit in map(_scan_page, pages) if hit]
+        lines = dict(zip(files, map(_scan_rows, files)))
+    return (sorted(Path(hit).relative_to(vault).as_posix() for hit in hits),
+            {Path(path).relative_to(vault).as_posix(): numbers for path, numbers in lines.items() if numbers})
 
 
 @dataclass
 class Scratch:
-    """The narrowed copy: its vault, the files it holds as copied, the stubs, and for each links file the line of
-    the checkout's file each of its lines is."""
+    """The narrowed copy: its vault, the files it holds as copied, the stand-in pages, and for each links file the
+    rows it holds, as copied."""
 
     root: Path
     vault: Path
     snapshot: dict[str, bytes]
     stubs: set[str]
-    lines: dict[str, list[int]]
+    rows: dict[str, list[str]]
 
 
 def copy_file(source: Path, target: Path) -> None:
@@ -837,6 +932,10 @@ def copy_file(source: Path, target: Path) -> None:
 
 def build_scratch(plan_: Plan, root: Path) -> Scratch:
     """The narrowed copy of the vault in *root*: see the module's docstring."""
+    from autoform_cli import move
+    from autoform_cli.graph import IMPLEMENTATION_NOTES_DIR
+    from autoform_cli.readback import READBACKS_DIR
+
     vault, real = root / "blueprint", wiki.VAULT
     pages: set[str] = set()
 
@@ -851,51 +950,58 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
             take(f"{parent.as_posix()}/README.md")
             parent = parent.parent
 
+    def take_tree(relative: str) -> None:
+        if (real / relative).is_file():
+            take(relative)
+        elif (real / relative).is_dir():
+            for path in sorted((real / relative).rglob("*")):
+                if path.is_file() and not path.is_symlink():
+                    take(path.relative_to(real).as_posix())
+
     take("roadmap/README.md")
-    folder = f"roadmap/{plan_.folder}"
-    take(f"{folder}/README.md")
-    for path in sorted((real / folder).rglob("*")):
-        if path.is_file() and not path.is_symlink():
-            take(path.relative_to(real).as_posix())
+    take_tree(f"roadmap/{plan_.folder}")
     for name in ("atlas.json",):
-        if (real / name).is_file():
-            take(name)
-    if (real / "sources").is_dir():
-        for path in sorted((real / "sources").rglob("*")):
-            if path.is_file():
-                take(path.relative_to(real).as_posix())
-    patterns = entry_patterns(plan_)
-    for path in grep_files(patterns, real, ["links", ".git"]):
-        take(path.relative_to(real).as_posix())
-    # The links files: their defaults whole, and of their rows those about a page the copy holds or spelling a name
-    # that moves, whose page joins the copy.
-    finder = re.compile("|".join(re.escape(pattern) for pattern in patterns)) if patterns else None
-    lines_of: dict[str, list[int]] = {}
+        take(name)
+    take_tree("sources")
+    # What `autoform move` carries by the moved articles' node ids (their implementation notes and read-back cards,
+    # move._named_by_id) and the annotation folders that mirror a moved folder (move._carried).
+    for old, _ in plan_.moves:
+        node = move._node_id(real / "roadmap" / old, real / "roadmap")
+        for relative in (f"{IMPLEMENTATION_NOTES_DIR}/{node}.md", f"{IMPLEMENTATION_NOTES_DIR}/{node}",
+                         f"{READBACKS_DIR}/{node}"):
+            take_tree(relative)
+        if old.endswith("/README.md"):
+            for top in ("links", "links/mathlib"):
+                take_tree(f"{top}/roadmap/{PurePosixPath(old).parent.as_posix()}")
+    hits, lines = affected(plan_)
+    for relative in hits:
+        take(relative)
+    # The links files: their defaults and other files whole, and of their rows those `autoform move` rebases and those
+    # about a page the copy holds, whose page joins the copy.
     links = real / "links"
-    chosen: dict[str, list[tuple[int, str]]] = {}
+    chosen: dict[str, list[str]] = {}
     for path in sorted(links.rglob("*")) if links.is_dir() else []:
         relative = path.relative_to(real).as_posix()
-        if not path.is_file():
+        if not path.is_file() or relative in pages:
             continue
         if not path.name.endswith(".jsonl"):
-            copy_file(path, vault / relative)
+            take(relative)
             continue
         records, _ = sync.records(path.read_text(encoding="utf-8"))
+        rebased = set(lines.get(relative, ()))
         picked = []
         for number, line in enumerate(records):
             if not line.strip():
                 continue
-            spelled = finder is not None and finder.search(line) is not None
             page = row_page(line)
-            if spelled or (page is not None and f"roadmap/{page}" in pages):
-                picked.append((number, line))
+            if number in rebased or (page is not None and f"roadmap/{page}" in pages):
+                picked.append(line)
                 if page is not None:
                     take(f"roadmap/{page}")
         chosen[relative] = picked
     for relative, picked in chosen.items():
         (vault / relative).parent.mkdir(parents=True, exist_ok=True)
-        (vault / relative).write_text("".join(line + "\n" for _, line in picked), encoding="utf-8")
-        lines_of[relative] = [number for number, _ in picked]
+        (vault / relative).write_text("".join(line + "\n" for line in picked), encoding="utf-8")
     # A one-line page for each page a copied page links to that the copy lacks, so that every link the graph reads
     # leads to an article, as in the checkout.
     stubs: set[str] = set()
@@ -916,7 +1022,7 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
             (vault / target).write_text(f"# {title}\n", encoding="utf-8")
     snapshot = {path.relative_to(vault).as_posix(): path.read_bytes()
                 for path in vault.rglob("*") if path.is_file()}
-    return Scratch(root, vault, snapshot, stubs, lines_of)
+    return Scratch(root, vault, snapshot, stubs, chosen)
 
 
 def row_page(line: str) -> str | None:
@@ -937,12 +1043,31 @@ def row_page(line: str) -> str | None:
     return path[len("roadmap/"):] if path.startswith("roadmap/") else None
 
 
-def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log) -> list[dict]:
-    """Each of the plan's moves with `autoform move`, in *cwd*, whose blueprint/ it moves in: the plans it prints."""
+def claim_board() -> str | None:
+    """The claim board `autoform move` reads in the checkout (autoform_cli.move._claims): its origin's first URL, a
+    relative one read from the top of the working tree; None when the checkout has no origin, where it checks none."""
+    from autoform_cli.claims import _repository_is_remote
+
+    result = subprocess.run(["git", "remote", "get-url", "origin"], cwd=wiki.ROOT, capture_output=True, text=True,
+                            env={**os.environ, "LC_ALL": "C"})
+    reason = result.stderr.strip()
+    if result.returncode > 0 and ("No such remote" in reason or "not a git repository" in reason):
+        return None
+    repo = result.stdout.strip()
+    if result.returncode != 0 or not repo:
+        raise Refused(f"the origin remote could not be read, so claims cannot be checked: {reason or result.returncode}")
+    if not _repository_is_remote(repo):
+        repo = os.path.join(git("rev-parse", "--show-toplevel").strip(), os.path.expanduser(repo))
+    return repo
+
+
+def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: str | None = None) -> list[dict]:
+    """Each of the plan's moves with `autoform move`, in *cwd*, whose blueprint/ it moves in: the plans it prints.
+    *repo*, or --claim-repo, is the claim board it checks each move against."""
     results = []
     extra = []
-    if options.claim_repo:
-        extra += ["--repo", options.claim_repo]
+    if options.claim_repo or repo:
+        extra += ["--repo", options.claim_repo or repo]
     if options.worker_id:
         extra += ["--worker-id", options.worker_id]
     for number, (old, new) in enumerate(plan_.moves, 1):
@@ -1022,36 +1147,115 @@ def changes_of(scratch: Scratch) -> tuple[dict[str, bytes], list[str]]:
     return written, removed
 
 
-def copy_back(scratch: Scratch, written: dict[str, bytes], removed: list[str]) -> None:
-    """Write the copy's changes into the checkout: pages whole, a links file's rows on the lines they came from."""
+class Journal:
+    """Every file the apply writes in the checkout, with the bytes it had, so that a stop part way, an error or an
+    interrupt included, puts each back (undo) and leaves the checkout as it was."""
+
+    def __init__(self) -> None:
+        self.saved: dict[Path, tuple[bytes | None, int | None]] = {}
+        self.made: list[Path] = []
+
+    def keep(self, path: Path) -> None:
+        if path not in self.saved:
+            if path.is_file():
+                self.saved[path] = (path.read_bytes(), os.stat(path).st_mode)
+            else:
+                self.saved[path] = (None, None)
+
+    def folder(self, path: Path) -> None:
+        missing = []
+        while not path.exists():
+            missing.append(path)
+            path = path.parent
+        for folder in reversed(missing):
+            folder.mkdir()
+            self.made.append(folder)
+
+    def write(self, path: Path, data: bytes, mode: int | None = None) -> None:
+        self.keep(path)
+        self.folder(path.parent)
+        path.write_bytes(data)
+        if mode is not None:
+            os.chmod(path, mode)
+
+    def remove(self, path: Path) -> None:
+        self.keep(path)
+        if path.exists():
+            path.unlink()
+
+    def undo(self) -> list[str]:
+        """Put back every file as it was, and remove the folders made; what could not be put back."""
+        left = []
+        for path, (data, mode) in reversed(list(self.saved.items())):
+            try:
+                if data is None:
+                    if path.exists():
+                        path.unlink()
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                    os.chmod(path, mode)
+            except OSError as error:
+                left.append(f"{path}: {error}")
+        for folder in reversed(self.made):
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+        return left
+
+
+def row_id(line: str) -> str | None:
+    try:
+        row = json.loads(line)
+    except ValueError:
+        return None
+    value = row.get("id") if isinstance(row, dict) else None
+    return value if isinstance(value, str) else None
+
+
+def copy_back(scratch: Scratch, written: dict[str, bytes], removed: list[str], journal: Journal) -> None:
+    """Write the copy's changes into the checkout: files whole, a links file's rows each over the one row of the
+    checkout's file that has its id (or, for a row with none, its text), which must still read as it was copied;
+    anything else is an error, and the journal puts back what was written."""
     real = wiki.VAULT
     for relative, data in sorted(written.items()):
-        if relative in scratch.lines:
-            ours = (real / relative).read_text(encoding="utf-8")
-            records, ends = sync.records(ours)
-            changed, _ = sync.records(data.decode("utf-8"))
-            numbers = scratch.lines[relative]
-            changed = [line for line in changed if line.strip()]
-            if len(changed) != len(numbers):
-                raise RuntimeError(f"{relative}: autoform move added or removed rows; they cannot be copied back")
-            for number, line in zip(numbers, changed):
-                records[number] = line
-            (real / relative).write_text("".join(line + end for line, end in zip(records, ends)), encoding="utf-8")
+        if relative in scratch.rows:
+            before = scratch.rows[relative]
+            after = [line for line in sync.records(data.decode("utf-8"))[0] if line.strip()]
+            if len(after) != len(before):
+                raise RuntimeError(f"{relative}: autoform move added or removed rows in the copy; none is copied back")
+            records, ends = sync.records((real / relative).read_text(encoding="utf-8"))
+            for old, new in zip(before, after):
+                if old == new:
+                    continue
+                article = row_id(old)
+                if article is not None:
+                    found = [number for number, line in enumerate(records) if article in line and row_id(line) == article]
+                else:
+                    found = [number for number, line in enumerate(records) if line == old]
+                if len(found) != 1:
+                    raise RuntimeError(f"{relative}: {len(found)} rows with the id {article} in the checkout, where the "
+                                       "copy's moves rewrote one; nothing is copied back" if article else
+                                       f"{relative}: {len(found)} rows reading as a row the copy's moves rewrote")
+                if records[found[0]] != old:
+                    raise RuntimeError(f"{relative}: the row {article} changed in the checkout while the copy moved it; "
+                                       "nothing is copied back")
+                records[found[0]] = new
+            journal.write(real / relative, "".join(line + end for line, end in zip(records, ends)).encode("utf-8"))
             continue
-        target = real / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
         source = scratch.vault / relative
-        shutil.copy2(source, target)
+        journal.write(real / relative, data, os.stat(source).st_mode)
     for relative in removed:
-        if relative in scratch.lines:
-            raise RuntimeError(f"{relative}: autoform move removed a links file")
-        target = real / relative
-        if target.exists():
-            target.unlink()
-        parent = target.parent
-        while parent != real and parent.is_dir() and not any(parent.iterdir()):
-            parent.rmdir()
-            parent = parent.parent
+        if relative in scratch.rows:
+            raise RuntimeError(f"{relative}: autoform move removed a links file in the copy")
+        journal.remove(real / relative)
+    # Folders the moves emptied go, as `autoform move` removes them.
+    for relative in sorted({str(PurePosixPath(path).parent) for path in removed}, key=lambda path: -path.count("/")):
+        folder = real / relative
+        while folder != real and folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
+            folder = folder.parent
 
 
 # Applying ------------------------------------------------------------------------------------------------------------
@@ -1084,7 +1288,7 @@ def moved_rows_problems(plan_: Plan) -> list[str]:
             for article_id, new in wanted.items() if found.get(article_id) != new]
 
 
-def insert_new_rows(plan_: Plan) -> list[dict]:
+def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
     taken = taken_ids()
     by_file: dict[Path, list[dict]] = {}
     for row in plan_.rows:
@@ -1092,8 +1296,19 @@ def insert_new_rows(plan_: Plan) -> list[dict]:
         page = row["subject"][0]["uri"].removeprefix("../roadmap/")
         by_file.setdefault(sync.links_file(under(page)), []).append(row)
     for path, rows in by_file.items():
+        journal.keep(path)
         sync.insert_rows(path, rows)
     return plan_.rows
+
+
+GIT_PATHS = ("blueprint", "scripts/taxonomy.json", "scripts/card-moves.d")
+
+
+def base_problem(slug: str, base: str) -> str | None:
+    """Why card_moves.py new-moves would refuse to start the fragment against *base*, read before anything is written
+    (card_moves.fresh_name, which writes nothing): a base whose move ledger cannot be read in full, say."""
+    _, problem = card_moves.fresh_name(slug, None, base)
+    return problem
 
 
 def run_checks(base: str, log) -> list[tuple[str, int, str]]:
@@ -1191,26 +1406,36 @@ def main(argv: list[str]) -> int:
     if not card_moves.SLUG.fullmatch(slug):
         print(f"error: --slug {slug}: lowercase letters, digits and hyphens", file=sys.stderr)
         return 2
+    if problem := base_problem(slug, plan_.base):
+        print(f"error: card_moves.py new-moves would refuse: {problem} (nothing written)", file=sys.stderr)
+        return 1
+    if options.whole_vault and not options.dry_run and git("status", "--porcelain", "--", *GIT_PATHS).strip():
+        print("error: --whole-vault moves in the checkout itself, and puts it back with Git if it stops part way, so "
+              f"{', '.join(GIT_PATHS)} must have no change (nothing written)", file=sys.stderr)
+        return 1
     scratch_root = Path(tempfile.mkdtemp(prefix="regroup-"))
-    writing = options.whole_vault and not options.dry_run
+    journal = Journal()
+    writing = False
     try:
         if options.whole_vault:
             if options.dry_run:
                 log("dry run with --whole-vault: the moves are not simulated")
                 return 0
+            writing = True
             placeholders(wiki.VAULT, plan_)
             log("autoform move, on the checkout:")
             results = run_moves(plan_, wiki.ROOT, options, log)
             write_pages(wiki.VAULT, plan_, plan_.source)
             fixed = fix_subjects(wiki.VAULT, plan_)
         else:
+            repo = claim_board() if not options.claim_repo else None
             log("building the narrowed copy of the vault")
             scratch = build_scratch(plan_, scratch_root)
             log(f"  {len(scratch.snapshot)} files, {len(scratch.stubs)} stand-in pages, "
-                f"{sum(len(lines) for lines in scratch.lines.values())} rows")
+                f"{sum(len(rows) for rows in scratch.rows.values())} rows")
             placeholders(scratch.vault, plan_)
-            log("autoform move, in the copy:")
-            results = run_moves(plan_, scratch.root, options, log)
+            log("autoform move, in the copy" + (f", claims read from {repo}:" if repo or options.claim_repo else ":"))
+            results = run_moves(plan_, scratch.root, options, log, repo)
             write_pages(scratch.vault, plan_, plan_.source)
             with sync.relocated(vault=scratch.vault):
                 fixed = fix_subjects(scratch.vault, plan_)
@@ -1231,20 +1456,20 @@ def main(argv: list[str]) -> int:
             return 0
         writing = True
         if not options.whole_vault:
-            copy_back(scratch, written, removed)
-        rows = insert_new_rows(plan_)
+            copy_back(scratch, written, removed, journal)
+        rows = insert_new_rows(plan_, journal)
         for row in rows:
             log(f"row: {json.dumps(row, ensure_ascii=False)}")
         if problems := moved_rows_problems(plan_):
             raise RuntimeError("rows left behind: " + "; ".join(problems[:10]))
         log(f"rows: the {len(plan_.moved)} moved pages' rows name their new paths, ids kept")
         if plan_.taxonomy is not None:
-            (wiki.ROOT / "scripts" / "taxonomy.json").write_text(plan_.taxonomy, encoding="utf-8")
+            journal.write(wiki.ROOT / "scripts" / "taxonomy.json", plan_.taxonomy.encode("utf-8"))
             log("wrote scripts/taxonomy.json")
         fragment = start_fragment(slug, plan_.base)
-        with open(fragment, "a", encoding="utf-8") as handle:
-            for row in plan_.ledger:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        journal.saved[fragment] = (None, None)
+        journal.write(fragment, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in plan_.ledger).encode("utf-8"))
+        writing = False
         log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
         if options.skip_checks:
             return 0
@@ -1252,14 +1477,28 @@ def main(argv: list[str]) -> int:
             log("note: v1/ or Atlas/ is checked out; CI runs autoform check without them")
         failed = [name for name, code, _ in run_checks(plan_.base, log) if code != 0]
         return 1 if failed else 0
-    except Refused as refused:
-        print(f"error: {refused}" + (" (the checkout is partly written: git status shows what this run wrote)"
-                                     if writing else " (nothing written in the checkout)"), file=sys.stderr)
-        return 1
-    except Exception:
-        if writing:
-            print("error: stopped part way; the checkout is partly written: git status shows what this run wrote",
-                  file=sys.stderr)
+    except BaseException as error:
+        if not writing:
+            if isinstance(error, Refused):
+                print(f"error: {error} (nothing written in the checkout)", file=sys.stderr)
+                return 1
+            raise
+        # Stopped part way, by an error or an interrupt: put the checkout back as it was.
+        if options.whole_vault:
+            tracked = [path for path in GIT_PATHS if subprocess.run(["git", "cat-file", "-e", f"HEAD:{path}"],
+                                                                    cwd=wiki.ROOT, capture_output=True).returncode == 0]
+            undone = subprocess.run(["git", "restore", "--source=HEAD", "--staged", "--worktree", "--", *tracked],
+                                    cwd=wiki.ROOT, capture_output=True, text=True)
+            cleaned = subprocess.run(["git", "clean", "-fdq", "--", *GIT_PATHS], cwd=wiki.ROOT, capture_output=True,
+                                     text=True)
+            left = [result.stderr.strip() for result in (undone, cleaned) if result.returncode != 0]
+        else:
+            left = journal.undo()
+        state = ("the checkout is as it was" if not left else
+                 "the checkout could not all be put back: " + "; ".join(left[:5]))
+        print(f"error: stopped part way ({type(error).__name__}: {error}); {state}", file=sys.stderr)
+        if isinstance(error, Refused):
+            return 1
         raise
     finally:
         if options.keep_scratch:
