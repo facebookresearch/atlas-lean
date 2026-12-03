@@ -19,14 +19,23 @@ public import MathlibExt.NumberTheory.Digits.PositiveTwoCubeDvd
 public import MathlibExt.NumberTheory.Digits.ThreePowCubeBound
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeOneRelIso
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeRelIso
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegTwoCyclicResidues
+public import MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs
 
 /-!
 # Exact covering system digraphs of degree 2
 
-Statements from Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and
-Non-Standard Binary Representations of Integers*, INTEGERS 26 (2026), Article A107.
+Statements from Dana Neidmann, [*Exact Covering System Digraphs of Degree 2 and
+Non-Standard Binary Representations of Integers*](https://math.colgate.edu/~integers/aa107/aa107.pdf),
+INTEGERS 26 (2026), Article A107.
 The theorem `ecsd_type_three_relIso` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeRelIso`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeRelIso`, the
+theorem `ecsd_two_neg_two_descendants` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants`, and the
+theorem `ecsd_neg_two_neg_two_cycles` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -44,6 +53,8 @@ Conventions used below, following Section 1 of the paper:
 * a cycle `(c₁, …, c_t)` is a list of distinct vertices with consecutive edges closing
   up (`IsDigraphCycle`);
 * `ord(g, a)` is `orderOf (g : ZMod a)`.
+
+The finite digit representation criterion is proved in `MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs`.
 -/
 
 namespace MetaMathlibExt
@@ -80,43 +91,6 @@ theorem_wanted ecsd_two_two_sub_cycles (a : ℕ) (ha : Odd a) :
       (IsDigraphCycle (ecsdAdj ![2, 2] ![0, -(a' : ℤ)]) c ↔
         IsDigraphCycle (ecsdAdj ![2, 2] ![0, -(a : ℤ)]) (c.map ((t : ℤ) * ·)))
 
-/-- **Descendants in the digraph $G(2n, -2n + a)$.** Let $a$ and $m$ be integers and let
-$k \ge 1$. In the digraph $G(2n, -2n + a)$ on $\mathbb{Z}$, with an edge $x \to 2x$ and an edge
-$x \to -2x + a$ for every integer $x$, the $k$-descendants of $m$ (the ends of directed walks of
-exactly $k$ edges from $m$) are exactly the integers $2^k m$, the integers $2^k m - ba$ and
-$-(2^k m - ba)$ for natural numbers $b$ with $1 \le b < 2^{k-1}$, and $-(2^k m - 2^{k-1} a)$.
-
-This holds for every integer $a$, not only for odd $a$, for which $G(2n, -2n + a)$ is an exact
-covering system digraph.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Proposition 1
-(`integers-2026-A107-prop-1`). -/
-theorem_wanted ecsd_two_neg_two_descendants (a m n : ℤ) (k : ℕ) (hk : 1 ≤ k) :
-    IsKDescendant (ecsdAdj ![2, -2] ![0, a]) k m n ↔
-      n = 2 ^ k * m ∨
-        (∃ b : ℕ, 1 ≤ b ∧ b < 2 ^ (k - 1) ∧
-          (n = 2 ^ k * m - b * a ∨ n = -(2 ^ k * m - b * a))) ∨
-        n = -(2 ^ k * m - 2 ^ (k - 1) * a)
-
-/-- **Cycles of the digraph $G(2n, -2n + a)$.** For an integer $b$ write $G_b$ for the digraph
-$G(2n, -2n + b)$ on $\mathbb{Z}$, with an edge $m \to 2m$ and an edge $m \to -2m + b$ for every
-integer $m$. Let $a$ be an odd natural number. Then (i) $G_a$ has a loop at $m$ if and only if
-$m = 0$ or $3m = a$; (ii) $G_a$ has a directed walk of positive length from $m$ back to $m$ if
-and only if $0 \le m < a/2$; (iii) for all natural numbers $t$ and $a'$ with $a = t a'$, a list
-$(c_1, \dots, c_s)$ of integers is a cycle of $G_{a'}$ if and only if $(t c_1, \dots, t c_s)$ is
-a cycle of $G_a$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 7
-(`integers-2026-A107-thm-7`). -/
-theorem_wanted ecsd_two_neg_two_cycles (a : ℕ) (ha : Odd a) :
-    (∀ m : ℤ, ecsdAdj ![2, -2] ![0, (a : ℤ)] m m ↔ m = 0 ∨ 3 * m = a) ∧
-    (∀ m : ℤ, Relation.TransGen (ecsdAdj ![2, -2] ![0, (a : ℤ)]) m m ↔ 0 ≤ m ∧ 2 * m < a) ∧
-    ∀ a' t : ℕ, a = t * a' → ∀ c : List ℤ,
-      (IsDigraphCycle (ecsdAdj ![2, -2] ![0, (a' : ℤ)]) c ↔
-        IsDigraphCycle (ecsdAdj ![2, -2] ![0, (a : ℤ)]) (c.map ((t : ℤ) * ·)))
-
 /-- **Descendants modulo the difference of offsets.** Let $a_1, a_2, x, y$ be integers and
 $k \in \mathbb{N}$. If $y$ is a $k$-descendant of $x$ in $G(-2n + a_1, -2n + a_2)$, that is,
 the end of a directed walk of exactly $k$ edges from $x$, then
@@ -132,63 +106,6 @@ theorem_wanted ecsd_neg_two_descendant_modEq (a₁ a₂ m n : ℤ) (k : ℕ)
     (h : IsKDescendant (ecsdAdj ![-2, -2] ![a₁, a₂]) k m n) :
     n ≡ (-2) ^ k * m + a₁ * ((1 - (-2) ^ k) / 3) [ZMOD |a₁ - a₂|]
 
-/-- **Cyclic vertices in every residue class.** Let $a_1, a_2$ be integers with $a_1 - a_2$
-odd. Then every residue class modulo $|a_1 - a_2|$ contains a vertex that lies on a directed
-cycle of $G(-2n + a_1, -2n + a_2)$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 9
-(`integers-2026-A107-thm-9`). -/
-theorem_wanted ecsd_neg_two_cyclic_residues (a₁ a₂ : ℤ) (h : Odd (a₁ - a₂)) (c : ℤ) :
-    ∃ m : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![a₁, a₂]) m m ∧ m ≡ c [ZMOD |a₁ - a₂|]
-
-/-- **Cycles of $G(-2n, -2n + a)$.** Let $a$ be an odd natural number and $G = G(-2n, -2n + a)$.
-A cycle of $G$ is a list $(c_1, \dots, c_t)$, $t \ge 1$, of distinct integers with edges
-$c_1 \to c_2, \dots, c_{t-1} \to c_t$ and $c_t \to c_1$; a vertex is cyclic if it lies on a
-cycle. For an integer $x$ let $\hat{x}$ be the representative of $x$ modulo $a$ in the interval
-$(-a/3, 2a/3]$, and let $\operatorname{ord}_q(-2)$ be the multiplicative order of $-2$ modulo
-$q$. Then:
-(i) for every integer $m$, $G$ has a loop at $m$ iff $m = 0$ or $3m = a$;
-(ii) an integer $m$ is cyclic iff $-a \le 3m \le 2a$;
-(iii) if $3 \nmid a$, then $G$ has exactly $a$ cyclic vertices and each residue class modulo
-$a$ contains exactly one of them; if $3 \mid a$, then $G$ has exactly $a + 1$ cyclic vertices,
-each residue class modulo $a$ other than the class of $2a/3$ contains exactly one of them, and
-the two-vertex list $(-a/3, 2a/3)$ is a cycle of $G$;
-(iv) the list $(\widehat{(-2)^k})_{0 \le k < \operatorname{ord}_a(-2)}$ is a cycle of $G$, and
-for every integer $b$ with $-a < 3b < 2a$, $b \ne 0$ and $3b \ne a$, so is the list
-$(\widehat{b(-2)^k})_{0 \le k < \operatorname{ord}_{a/\gcd(a, b)}(-2)}$;
-(v) if $a = t a'$ with $t, a' \in \mathbb{N}$, then a list $C$ of integers is a cycle of
-$G(-2n, -2n + a')$ iff the list $tC$ obtained by multiplying every entry by $t$ is a cycle of
-$G$.
-
-The paper also assumes $a'$ odd in (v); this follows from $a$ odd.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 10
-(`integers-2026-A107-thm-10`). -/
-theorem_wanted ecsd_neg_two_neg_two_cycles (a : ℕ) (ha : Odd a) :
-    (∀ m : ℤ, ecsdAdj ![-2, -2] ![0, (a : ℤ)] m m ↔ m = 0 ∨ 3 * m = a) ∧
-    (∀ m : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) m m ↔
-      -(a : ℤ) ≤ 3 * m ∧ 3 * m ≤ 2 * a) ∧
-    (¬ 3 ∣ a →
-      {m : ℤ | Relation.TransGen (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) m m}.ncard = a ∧
-      ∀ c : ℤ, ∃! m : ℤ,
-        Relation.TransGen (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) m m ∧ m ≡ c [ZMOD a]) ∧
-    (3 ∣ a →
-      {m : ℤ | Relation.TransGen (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) m m}.ncard = a + 1 ∧
-      (∀ c : ℤ, ¬ c ≡ 2 * ((a : ℤ) / 3) [ZMOD a] → ∃! m : ℤ,
-        Relation.TransGen (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) m m ∧ m ≡ c [ZMOD a]) ∧
-      IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) [-((a : ℤ) / 3), 2 * ((a : ℤ) / 3)]) ∧
-    IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a : ℤ)])
-      ((List.range (orderOf (-2 : ZMod a))).map
-        fun k => ((-2) ^ k + ((a : ℤ) - 1) / 3) % a - ((a : ℤ) - 1) / 3) ∧
-    (∀ b : ℤ, -(a : ℤ) < 3 * b → 3 * b < 2 * a → b ≠ 0 → 3 * b ≠ a →
-      IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a : ℤ)])
-        ((List.range (orderOf (-2 : ZMod (a / Int.gcd a b)))).map
-          fun k => (b * (-2) ^ k + ((a : ℤ) - 1) / 3) % a - ((a : ℤ) - 1) / 3)) ∧
-    ∀ a' t : ℕ, a = t * a' → ∀ c : List ℤ,
-      (IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a' : ℤ)]) c ↔
-        IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) (c.map ((t : ℤ) * ·)))
 
 /-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ when $a \equiv 1 \pmod 3$.** Let $a$ be an even
 natural number with $a \equiv 1 \pmod 3$ and let $m$ be an integer. The digraph
@@ -204,19 +121,6 @@ theorem_wanted ecsd_type_three_two_cyclic_iff (a : ℕ) (ha : Even a) (ha3 : a %
     Relation.TransGen (ecsdAdj ![-2, -2] ![1, (a : ℤ)]) m m ↔
       -((a : ℤ) - 1) < 3 * m ∧ 3 * m < 2 * a
 
-/-- **Bounds on the cyclic vertices of $G(-2n + 1, -2n + a)$ when $a \equiv 2 \pmod 3$.** Let $a$
-be an even integer with $a \equiv 2 \pmod 3$, and let $m$ be an integer such that the digraph
-$G(-2n + 1, -2n + a)$ on $\mathbb{Z}$, with an edge $x \to -2x + 1$ and an edge $x \to -2x + a$
-for every integer $x$, has a directed walk of positive length from $m$ back to $m$. If $a \ge 2$,
-then $-(a - 1)/3 < m < 2a/3$; if $a \le -2$, then $-2(|a| + 1)/3 < m < (|a| + 3)/3$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 12
-(`integers-2026-A107-thm-12`). -/
-theorem_wanted ecsd_type_three_three_cyclic_bounds (a : ℤ) (ha : Even a) (ha3 : a % 3 = 2)
-    (m : ℤ) (hm : Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m) :
-    (2 ≤ a → -(a - 1) < 3 * m ∧ 3 * m < 2 * a) ∧
-      (a ≤ -2 → -2 * (|a| + 1) < 3 * m ∧ 3 * m < |a| + 3)
 
 /-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ and their residues when $a \equiv 2 \pmod 3$.** Let
 $a$ be an even integer with $a \equiv 2 \pmod 3$, and call an integer $m$ cyclic if the digraph
@@ -246,26 +150,6 @@ theorem_wanted ecsd_type_three_three_cyclic (a : ℤ) (ha : Even a) (ha3 : a % 3
       ∀ m m' : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m →
         Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m' m' → m ≡ m' [ZMOD |a - 1|] →
         m ≠ m' → ({m, m'} : Set ℤ) = {lo, hi}
-
-/-- **Digit representations and connected digraphs.** Let $d \ge 2$ be a natural number, let
-$D$ be an integer with $|D| = d$, and let $a_1, \dots, a_d$ be integers such that for every
-integer $n$ there is exactly one $i$ with $D \mid n - a_i$. Let
-$G = G(Dn + a_1, \dots, Dn + a_d)$. Then every integer $z$ can be written as
-$z = \sum_{j=0}^{k} b_j D^j$ with $k \in \mathbb{N}$ and digits
-$b_0, \dots, b_k \in \{a_1, \dots, a_d\}$ if and only if the underlying undirected graph of $G$
-is connected and $0$ lies on a directed cycle of $G$.
-
-The paper also states that the representation is unique; that clause is omitted here.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 14
-(`integers-2026-A107-thm-14`). -/
-theorem_wanted ecsd_digit_representation_iff (d : ℕ) (hd : 2 ≤ d) (D : ℤ) (hD : |D| = d)
-    (a : Fin d → ℤ) (hS : ∀ n : ℤ, ∃! i, D ∣ n - a i) :
-    (∀ z : ℤ, ∃ (k : ℕ) (b : ℕ → ℤ), (∀ j ≤ k, ∃ i, b j = a i) ∧
-        z = ∑ j ∈ Finset.range (k + 1), b j * D ^ j) ↔
-      (∀ m n : ℤ, Relation.EqvGen (ecsdAdj (fun _ => D) a) m n) ∧
-        Relation.TransGen (ecsdAdj (fun _ => D) a) 0 0
 
 /-- **Connectivity of $G(-2n + 1, -2n + a)$.** For an even integer $a$, the underlying undirected
 graph of $G(-2n + 1, -2n + a)$ is connected iff $a = 1 + 3^m$ or $a = 1 - 3^m$ for some

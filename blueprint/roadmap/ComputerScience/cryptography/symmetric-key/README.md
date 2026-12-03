@@ -11,6 +11,7 @@ Perfect secrecy of the one-time pad over a finite group, and pseudorandom functi
 - [Pseudorandom functions](pseudorandom-functions/README.md)
 - [Pseudorandom generators](pseudorandom-generators/README.md)
 - [Pseudorandom permutations](pseudorandom-permutations/README.md)
+- [Semantics of Key-Blind Hash Games](semantics-of-key-blind-hash-games/README.md)
 - [MACs and modes](macs-and-modes/README.md)
 - [Pseudorandom constructions](pseudorandom-constructions/README.md)
 - [Block Cipher Constructions: Even–Mansour, Feistel and SPN](block-cipher-constructions/README.md)
@@ -23,3 +24,4 @@ Perfect secrecy of the one-time pad over a finite group, and pseudorandom functi
 - [Pseudorandom Function Constructions](pseudorandom-function-constructions/README.md)
 - [Pseudorandom Generator Attacks and Transformations](pseudorandom-generator-attacks-and-transformations/README.md)
 - [Symmetric Encryption Security Notions and Separations](symmetric-encryption-security-notions/README.md)
+- [Neural differential cryptanalysis](neural-differential-cryptanalysis/README.md)

@@ -44,7 +44,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 namespace Cocycle
 variable {K L M : CochainComplex C ℤ} {q : ℤ}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive, K,M integer cochain complexes and q ∈ ℤ. For a degree-q cocycle z from K
 to M[1], let ẑ : K → (M[1])[q] be its corresponding cochain map. Removing the target shift gives
 a degree-(q+1) cocycle to M whose corresponding map is ẑ followed by the inverse shift-add
@@ -60,6 +59,7 @@ theorem equivHomShift_symm_rightUnshift
   apply Cocycle.ext
   ext p r hpr
   rw [equivHomShift_apply]
+  dsimp only [Cocycle.rightUnshift]
   change (z.val.rightUnshift (q + 1) rfl).v p r hpr =
     ((Cochain.ofHom (equivHomShift.symm z ≫
       (CategoryTheory.shiftFunctorAdd' (CochainComplex C ℤ) 1 q (q + 1)
@@ -86,7 +86,6 @@ theorem equivHomShift_symm_postcomp_rightUnshift
   rw [equivHomShift_symm_rightUnshift, equivHomShift_symm_postcomp]
   exact Category.assoc _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive, K,L,M integer cochain complexes, q ∈ ℤ, z a degree-q cocycle K → L and a a
 degree-one cocycle L → M. Postcomposing z with the cochain map L → M[1] represented by a and
 then removing the target shift gives the homogeneous cochain z.comp(a) of degree q+1. There is
@@ -95,12 +94,14 @@ retained. -/
 theorem postcomp_equivHomShift_rightUnshift
     {K L M : CochainComplex C ℤ} {q : ℤ} (z : Cocycle K L q) (a : Cocycle L M 1) :
     ((z.postcomp (equivHomShift.symm a)).rightUnshift (q + 1) rfl).val = z.val.comp a.val rfl := by
+  dsimp only [Cocycle.rightUnshift, Cocycle.postcomp]
   change (z.val.comp (Cochain.ofHom (equivHomShift.symm a)) (add_zero q)).rightUnshift
       (q + 1) rfl = z.val.comp a.val rfl
   rw [Cochain.rightUnshift_comp _ _ (add_zero q) (q + 1) rfl 1 (zero_add 1)]
   have h := congrArg Subtype.val (equivHomShift.apply_symm_apply a)
-  change (Cochain.ofHom (equivHomShift.symm a)).rightUnshift 1 (zero_add 1) = a.val at h
-  rw [h]
+  have h' : (Cochain.ofHom (equivHomShift.symm a)).rightUnshift 1 (zero_add 1) = a.val := by
+    simpa only [equivHomShift_apply, Cocycle.rightUnshift, Cocycle.mk, Cocycle.ofHom] using h
+  rw [h']
 
 end Cocycle
 end CocycleShift
@@ -132,8 +133,13 @@ theorem mappedShiftedHom_postcomp (F : CochainComplex C ℤ ⥤ D) [F.CommShift 
 
 variable [Preadditive D]
 
-/-- Native shifted composition carries a cocycle boundary through a shift-compatible functor.
-The triangle need not be distinguished and no additional boundary sign is introduced. -/
+/-- Let C be preadditive, D preadditive with integer shifts, and let
+F : CochainComplex C ℤ → D commute with shifts. For a triangle T, an integer q
+and a degree-q cocycle z : K → T₃, the degree-q-to-q+1 connecting map of the
+Hom(F(K), -) sequence for F(T) sends mappedShiftedHom(F, z) to
+mappedShiftedHom(F, (z.postcomp T.mor₃).rightUnshift (q+1)).
+The target shift is removed in the order 1,q. T need not be distinguished,
+and the formula introduces no additional sign. -/
 theorem mappedShiftedHom_boundary (F : CochainComplex C ℤ ⥤ D) [F.CommShift ℤ]
     (T : Triangle (CochainComplex C ℤ)) {K : CochainComplex C ℤ}
     (q : ℤ) (z : Cocycle K T.obj₃ q) :
@@ -155,13 +161,20 @@ section Quotient
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 namespace Cocycle
 
-/-- The cocycle's canonical shifted morphism in the homotopy category. -/
+/-- In a preadditive category C, let z be a degree-q cocycle between integer
+cochain complexes K and L. Its shifted homotopy-class morphism [K] → [L][q]
+is the image of equivHomShift.symm z under the homotopy quotient, followed
+by the quotient functor's shift comparison. -/
 abbrev shiftedHom {K L : CochainComplex C ℤ} {q : ℤ} (z : Cocycle K L q) :
     (HomotopyCategory.quotient C (.up ℤ)).obj K ⟶
       ((HomotopyCategory.quotient C (.up ℤ)).obj L)⟦q⟧ :=
   mappedShiftedHom (HomotopyCategory.quotient C (.up ℤ)) z
 
-/-- The homotopy-category boundary is the generic mapped boundary specialization. -/
+/-- In a preadditive category C, let T be a triangle of integer cochain complexes,
+q an integer and z a degree-q cocycle from K to T₃. The degree-q-to-q+1 connecting
+map of Hom([K], -) for the quotient triangle sends z.shiftedHom to
+((z.postcomp T.mor₃).rightUnshift (q+1)).shiftedHom. The triangle need not
+be distinguished, and the shift-add order 1,q introduces no extra sign. -/
 theorem shiftedHom_boundary
     (T : Triangle (CochainComplex C ℤ)) {K : CochainComplex C ℤ}
     (q : ℤ) (z : Cocycle K T.obj₃ q) :
@@ -178,8 +191,6 @@ section Single
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 namespace Cochain
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex, and a,q ∈ ℤ.
 A map f : Z → K^{q+a} defines a degree-q cochain from Z[0] to K[a]. Removing the target shift
 produces exactly the degree-(q+a) cochain from Z[0] to K defined by the same map f. -/
@@ -191,9 +202,7 @@ theorem fromSingleMk_rightUnshift (Z : C) (K : CochainComplex C ℤ) (a q : ℤ)
   apply (fromSingleEquiv (X := Z) (K := K) (p := 0) (q := q + a)
     (n := q + a) (zero_add (q + a))).injective
   rw [fromSingleEquiv_fromSingleMk]
-  change (HomologicalComplex.singleObjXSelf (.up ℤ) 0 Z).inv ≫
-    ((fromSingleMk (X := Z) (K := K⟦a⟧) (p := 0) (q := q) (n := q) f (zero_add q)).rightUnshift
-      (q + a) rfl).v 0 (q + a) (zero_add (q + a)) = f
+  rw [fromSingleEquiv_apply]
   rw [rightUnshift_v _ (q + a) rfl 0 (q + a) (zero_add (q + a)) q (zero_add q)]
   rw [fromSingleMk_v]
   simp [CochainComplex.shiftFunctorObjXIso]

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Data.Nat.Choose.Factorization
@@ -25,7 +26,23 @@ import Mathlib.Tactic.Ring
 This file collects the definitions for Davis's study of the odd part of `(2^e)!`. It proves the
 odd-part bijection on the upper dyadic half and congruences for odd double factorials and their
 normalized quotients. It also counts the odd square roots of each residue congruent to one modulo
-eight.
+eight, and the $\hat\sigma_1$ congruence for four copies of those residues. For every integer $A$
+and natural number $e \ge 2$, translating the odd numbers in $[1, 2^e)$ by $A 2^e$ preserves their
+product modulo $2^{3e-1}$. For $e \ge 2$, their second reversed elementary symmetric function is
+congruent to $2^{e-2}$ modulo $2^{e-1}$.
+
+## References
+
+- Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+  Sequences 29 (2026), Article 26.3.1, pp. 1–10.
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Davis/davis9.pdf
+  The translation congruence is Theorem 16, pp. 7–8. Its proof here pairs complementary odd
+  factors as in the proof of Lemma 18, and then expands the paired product to first order.
+- The proof of Lemma 19 (p. 8, proof on p. 9) reuses the odd-index enumeration in
+  `oddSet_product_congr_shift` and the coefficient method of
+  `reverseESymm_fourCopies_oneModEight_congr`. It uses linear-coefficient divisibility from
+  `oddSet_product_linear_shift_congr`, reduces the polynomial to a square, and does not need
+  Proposition 22 of the paper.
 -/
 
 @[expose] public section
@@ -242,6 +259,25 @@ Sequences 29 (2026), Article 26.3.1, Definition of S_e.
 public theorem mem_oddSet (e i : ℕ) :
     i ∈ oddBelowTwoPow e ↔ 1 ≤ i ∧ i < 2 ^ e ∧ Odd i := by
   simp [oddBelowTwoPow, and_assoc]
+
+private def oddIndex : ℕ ↪ ℕ where
+  toFun i := 2 * i + 1
+  inj' := by
+    intro i j h
+    change 2 * i + 1 = 2 * j + 1 at h
+    omega
+
+private theorem oddIndex_apply (i : ℕ) : oddIndex i = 2 * i + 1 := rfl
+
+private theorem oddBelowTwoPow_succ_eq_map_range (k : ℕ) :
+    oddBelowTwoPow (k + 1) = (Finset.range (2 ^ k)).map oddIndex := by
+  ext n
+  simp only [mem_oddSet, Finset.mem_map, Finset.mem_range, oddIndex_apply, Nat.odd_iff, pow_succ]
+  constructor
+  · intro hn
+    exact ⟨n / 2, by omega, by omega⟩
+  · rintro ⟨i, hi, rfl⟩
+    omega
 
 /--
 **Odd parts biject the upper dyadic half onto the odd numbers below a power of two.**
@@ -540,11 +576,8 @@ open Finset oddDoubleFactorial_normalized_congr
 /-- The odd numbers below `2^(k+1)`, each translated by `x`, form the block of length `2^k`. -/
 private theorem prod_oddBelowTwoPow_eq_block (x : ℤ) (k : ℕ) :
     ∏ i ∈ oddBelowTwoPow (k + 1), (x + (i : ℤ)) = block x (2 ^ k) := by
-  simp only [oddBelowTwoPow, block, pow_succ]
-  symm
-  refine prod_nbij' (fun i ↦ 2 * i + 1) (fun j ↦ j / 2) ?_ ?_ ?_ ?_ ?_ <;>
-    simp only [mem_filter, mem_Ico, mem_range, Nat.odd_iff, Nat.cast_add, Nat.cast_mul,
-      Nat.cast_one, Nat.cast_ofNat, implies_true] <;> omega
+  rw [oddBelowTwoPow_succ_eq_map_range, Finset.prod_map]
+  simp [block, oddIndex_apply]
 
 end oddSet_product_congr_shift
 
@@ -580,6 +613,123 @@ public theorem oddSet_product_congr_shift (e : ℕ) (he : 2 ≤ e) :
     ring
   rw [h₀, h₁, hmod]
   exact (block_shift m).symm.dvd
+
+section
+
+open Finset oddDoubleFactorial_normalized_congr oddSet_product_congr_shift
+
+-- The coefficient of X in the product of the first n factors f i + X.
+private def linearCoeff (f : ℕ → ℤ) : ℕ → ℤ
+  | 0 => 0
+  | n + 1 => (∏ i ∈ range n, f i) + linearCoeff f n * f n
+
+private theorem linearCoeff_add (f : ℕ → ℤ) (m n : ℕ) :
+    linearCoeff f (m + n) =
+      (∏ i ∈ range m, f i) * linearCoeff (fun i ↦ f (m + i)) n +
+        linearCoeff f m * ∏ i ∈ range n, f (m + i) := by
+  induction n with
+  | zero => simp [linearCoeff]
+  | succ n ih =>
+    rw [Nat.add_succ, linearCoeff, ih, prod_range_add f m n, linearCoeff, prod_range_succ]
+    ring
+
+private theorem linearCoeff_modEq {f g : ℕ → ℤ} {d : ℤ} (h : ∀ i, f i ≡ g i [ZMOD d])
+    (n : ℕ) : linearCoeff f n ≡ linearCoeff g n [ZMOD d] := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [linearCoeff, linearCoeff]
+    exact (Int.ModEq.prod fun i _ ↦ h i).add (ih.mul (h n))
+
+private theorem prod_range_translate_modEq (f : ℕ → ℤ) (t : ℤ) (n : ℕ) :
+    (∏ i ∈ range n, (f i + t)) ≡
+      (∏ i ∈ range n, f i) + t * linearCoeff f n [ZMOD t ^ 2] := by
+  induction n with
+  | zero => simp [linearCoeff]
+  | succ n ih =>
+    rw [prod_range_succ, prod_range_succ, linearCoeff]
+    refine (ih.mul (Int.ModEq.refl _)).trans (Int.modEq_iff_dvd.mpr ?_)
+    refine ⟨-linearCoeff f n, ?_⟩
+    ring
+
+private theorem odd_index_period (j i : ℕ) :
+    2 * ((2 ^ j + i : ℕ) : ℤ) + 1 ≡ 2 * (i : ℤ) + 1 [ZMOD (2 : ℤ) ^ (j + 1)] := by
+  refine Int.modEq_iff_dvd.mpr ⟨-1, ?_⟩
+  push_cast [pow_succ]
+  ring
+
+-- The second half repeats the first modulo 2^(j+1), so the linear coefficient
+-- at length 2^(j+1) is congruent to twice the first product times its linear coefficient.
+private theorem pow_dvd_linearCoeff {f : ℕ → ℤ}
+    (h : ∀ j i : ℕ, f (2 ^ j + i) ≡ f i [ZMOD (2 : ℤ) ^ (j + 1)]) (k : ℕ) :
+    (2 : ℤ) ^ k ∣ linearCoeff f (2 ^ k) := by
+  induction k with
+  | zero => simp
+  | succ j ih =>
+    let m : ℕ := 2 ^ j
+    have hm : 2 ^ (j + 1) = m + m := by rw [pow_succ, mul_two]
+    have hprod : (∏ i ∈ range m, f (m + i)) ≡ (∏ i ∈ range m, f i)
+        [ZMOD (2 : ℤ) ^ (j + 1)] := Int.ModEq.prod fun i _ ↦ h j i
+    have hcoeff := linearCoeff_modEq (h j) m
+    apply Int.modEq_zero_iff_dvd.mp
+    rw [hm, linearCoeff_add]
+    refine ((hcoeff.mul_left _).add (hprod.mul_left _)).trans ?_
+    rw [show (∏ i ∈ range m, f i) * linearCoeff f m + linearCoeff f m * (∏ i ∈ range m, f i) =
+      (∏ i ∈ range m, f i) * (linearCoeff f m * 2) by ring, pow_succ]
+    simpa only [mul_zero, zero_mul] using ((ih.modEq_zero_int.mul_right' (c := 2)).mul_left _)
+
+/--
+**Shifting the odd numbers below $2^e$ by a multiple of $2^e$.** For every integer $A$ and every
+natural number $e \ge 2$, let $S_e$ be the set of odd integers $i$ with $1 \le i < 2^e$. Then
+$$
+\prod_{i \in S_e} (A \cdot 2^e + i) \equiv \prod_{i \in S_e} i \pmod{2^{3e-1}}.
+$$
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Theorem 16.
+-/
+public theorem oddSet_product_linear_shift_congr
+    (A : ℤ) (e : ℕ) (he : 2 ≤ e) :
+    (2 : ℤ) ^ (3 * e - 1) ∣
+      (∏ i ∈ oddBelowTwoPow e, (A * (2 : ℤ) ^ e + (i : ℤ))) -
+        ∏ i ∈ oddBelowTwoPow e, (i : ℤ) := by
+  obtain ⟨k, rfl⟩ : ∃ k, e = k + 2 := ⟨e - 2, by omega⟩
+  let m : ℕ := 2 ^ k
+  let H : ℤ := 2 ^ (k + 2)
+  let f (i : ℕ) : ℤ := (2 * (i : ℤ) + 1) * (H - (2 * (i : ℤ) + 1))
+  let t : ℤ := A * (A + 1) * H ^ 2
+  have hlen : 2 ^ (k + 1) = m + m := by rw [pow_succ, mul_two]
+  have hH : H = 4 * (m : ℤ) := by push_cast [H, m, pow_add]; ring
+  have hpair (x : ℤ) : ∏ i ∈ oddBelowTwoPow (k + 2), (x + (i : ℤ)) =
+      ∏ i ∈ range m, (x + (2 * (i : ℤ) + 1)) * (x + (H - (2 * i + 1))) := by
+    rw [prod_oddBelowTwoPow_eq_block, hlen, block_pairs, hH]
+  have h₀ : ∏ i ∈ oddBelowTwoPow (k + 2), (i : ℤ) = ∏ i ∈ range m, f i := by
+    simpa only [zero_add, f] using hpair 0
+  have h₁ : ∏ i ∈ oddBelowTwoPow (k + 2), (A * H + (i : ℤ)) =
+      ∏ i ∈ range m, (f i + t) := by
+    rw [hpair]
+    exact prod_congr rfl fun i _ ↦ by dsimp only [f, t]; ring
+  change _ ∣ (∏ i ∈ oddBelowTwoPow (k + 2), (A * H + (i : ℤ))) - _
+  rw [h₁, h₀]
+  have hperiod (j i : ℕ) : f (2 ^ j + i) ≡ f i [ZMOD (2 : ℤ) ^ (j + 1)] :=
+    (odd_index_period j i).mul ((odd_index_period j i).sub_left H)
+  have ht : (2 : ℤ) ^ (2 * (k + 2) + 1) ∣ t := by
+    change (2 : ℤ) ^ (2 * (k + 2) + 1) ∣ A * (A + 1) * ((2 : ℤ) ^ (k + 2)) ^ 2
+    rw [pow_succ, Nat.mul_comm 2 (k + 2), pow_mul,
+      mul_comm (((2 : ℤ) ^ (k + 2)) ^ 2) 2]
+    exact mul_dvd_mul (Int.even_mul_succ_self A).two_dvd (dvd_refl _)
+  have hmod : (2 : ℤ) ^ (3 * (k + 2) - 1) = (2 : ℤ) ^ (2 * (k + 2) + 1) * 2 ^ k := by
+    rw [← pow_add, show 2 * (k + 2) + 1 + k = 3 * (k + 2) - 1 by omega]
+  have hlin : (2 : ℤ) ^ (3 * (k + 2) - 1) ∣ t * linearCoeff f m := by
+    rw [hmod]
+    exact mul_dvd_mul ht (pow_dvd_linearCoeff hperiod k)
+  have hquad : (2 : ℤ) ^ (3 * (k + 2) - 1) ∣ t ^ 2 := by
+    rw [hmod, pow_two]
+    exact mul_dvd_mul ht ((pow_dvd_pow 2 (by omega : k ≤ 2 * (k + 2) + 1)).trans ht)
+  simpa only [add_zero] using (((prod_range_translate_modEq f t m).of_dvd hquad).trans
+    ((Int.ModEq.refl _).add hlin.modEq_zero_int)).symm.dvd
+
+end
 
 namespace oddPart_factorial_congr_previous
 
@@ -718,5 +868,409 @@ public theorem square_mod_twoPower_fiber_card
     · rw [h₃ t (by omega)]
       omega
   · omega
+
+
+namespace reverseESymm_fourCopies_oneModEight_congr
+
+private theorem cast_prod (t : Multiset ℤ) (m : ℕ) :
+    ((t.prod : ℤ) : ZMod m) = (t.map (Int.castRingHom (ZMod m))).prod := by
+  induction t using Multiset.induction with
+  | empty => simp
+  | cons a t ih => simp [ih]
+
+private theorem cast_sum (t : Multiset ℤ) (m : ℕ) :
+    ((t.sum : ℤ) : ZMod m) = (t.map (Int.castRingHom (ZMod m))).sum := by
+  induction t using Multiset.induction with
+  | empty => simp
+  | cons a t ih => simp [ih]
+
+private theorem cast_esymm (s : Multiset ℤ) (k : ℕ) (m : ℕ) :
+    ((s.esymm k : ℤ) : ZMod m) = (s.map (Int.castRingHom (ZMod m))).esymm k := by
+  rw [Multiset.esymm, Multiset.esymm, Multiset.powersetCard_map, Multiset.map_map,
+    cast_sum, Multiset.map_map]
+  congr 1
+  refine Multiset.map_congr rfl fun t _ => ?_
+  exact cast_prod t m
+
+/-- Four copies factorisation, over any commutative ring. -/
+private theorem reverseESymm_one_four_smul {R : Type*} [CommRing R]
+    (s : Multiset R) (hs : 1 ≤ s.card) :
+    reverseESymm 1 (4 • s) = 4 * s.prod ^ 3 * reverseESymm 1 s := by
+  have hprod : ((4 • s).map fun r => Polynomial.X + Polynomial.C r).prod =
+      ((s.map fun r => Polynomial.X + Polynomial.C r).prod) ^ 4 := by
+    rw [Multiset.map_nsmul, Multiset.prod_nsmul]
+  have hcard4 : (4 • s).card = 4 * s.card := by simp
+  have key : reverseESymm 1 (4 • s) =
+      ((s.map fun r => Polynomial.X + Polynomial.C r).prod ^ 4).coeff 1 := by
+    have hcoeff := Multiset.prod_X_add_C_coeff (s := 4 • s) (k := 1) (by omega)
+    rw [hprod] at hcoeff
+    change (4 • s).esymm ((4 • s).card - 1) = _
+    exact hcoeff.symm
+  rw [key]
+  have h1 : (((s.map fun r => Polynomial.X + Polynomial.C r).prod ^ 4).coeff 1) =
+      (((s.map fun r => Polynomial.X + Polynomial.C r).prod ^ 4).derivative).coeff 0 := by
+    rw [Polynomial.coeff_derivative]; simp
+  rw [h1, Polynomial.coeff_zero_eq_eval_zero, Polynomial.derivative_pow]
+  have hq0 : ((s.map fun r => Polynomial.X + Polynomial.C r).prod).eval 0 = s.prod := by
+    simp [Polynomial.eval_multiset_prod]
+  have hdq0 : ((s.map fun r => Polynomial.X + Polynomial.C r).prod).derivative.eval 0 =
+      reverseESymm 1 s := by
+    rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative]
+    simp only [Nat.cast_zero, zero_add, mul_one]
+    rw [reverseESymm_eq, Multiset.prod_X_add_C_coeff _ hs]
+  simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C, hq0, hdq0]
+  ring
+
+private theorem decomp (e : ℕ) (he : 3 ≤ e) :
+    oneModEightBelowTwoPow (e + 2) =
+      (Finset.range 4 ×ˢ oneModEightBelowTwoPow e).image
+        fun p : ℕ × ℕ => p.2 + p.1 * 2 ^ e := by
+  have h8 : (8 : ℕ) ∣ 2 ^ e := by
+    rw [show (8 : ℕ) = 2 ^ 3 by norm_num]
+    exact pow_dvd_pow 2 he
+  have hpow : (2 : ℕ) ^ (e + 2) = 4 * 2 ^ e := by
+    rw [pow_add]; ring
+  have hpos : 0 < (2 : ℕ) ^ e := by positivity
+  ext n
+  simp only [mem_oneModEight, Finset.mem_image, Finset.mem_product, Finset.mem_range]
+  constructor
+  · intro ⟨hn, hmod⟩
+    have hdiv : n < 4 * 2 ^ e := by rw [← hpow]; exact hn
+    refine ⟨(n / 2 ^ e, n % 2 ^ e), ⟨?_, ?_⟩, ?_⟩
+    · rw [Nat.div_lt_iff_lt_mul hpos]; exact hdiv
+    · refine ⟨Nat.mod_lt _ hpos, ?_⟩
+      have hmm : (n % 2 ^ e) % 8 = n % 8 := Nat.mod_mod_of_dvd n h8
+      omega
+    · change n % 2 ^ e + n / 2 ^ e * 2 ^ e = n
+      rw [add_comm, Nat.mul_comm]
+      exact Nat.div_add_mod n (2 ^ e)
+  · rintro ⟨⟨k, n0⟩, ⟨hk, ⟨hn0, hmod0⟩⟩, rfl⟩
+    dsimp only
+    have h0 : (k * 2 ^ e) % 8 = 0 :=
+      Nat.mod_eq_zero_of_dvd (Dvd.dvd.mul_left h8 k)
+    have hmul : k * 2 ^ e ≤ 3 * 2 ^ e := Nat.mul_le_mul_right _ (by omega)
+    refine ⟨?_, ?_⟩
+    · rw [hpow]; omega
+    · rw [Nat.add_mod, h0, Nat.add_zero, Nat.mod_mod]; exact hmod0
+
+private theorem injOn_decomp (e : ℕ) :
+    Set.InjOn (fun p : ℕ × ℕ => p.2 + p.1 * 2 ^ e)
+      (↑(Finset.range 4 ×ˢ oneModEightBelowTwoPow e)) := by
+  intro p hp q hq h
+  have hpos : 0 < (2 : ℕ) ^ e := by positivity
+  have hpb : p.2 < 2 ^ e := by
+    have := Finset.mem_product.mp (Finset.mem_coe.mp hp)
+    exact (mem_oneModEight _ _).mp this.2 |>.1
+  have hqb : q.2 < 2 ^ e := by
+    have := Finset.mem_product.mp (Finset.mem_coe.mp hq)
+    exact (mem_oneModEight _ _).mp this.2 |>.1
+  have hdivp : (p.2 + p.1 * 2 ^ e) / 2 ^ e = p.1 := by
+    rw [Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt hpb, zero_add]
+  have hdivq : (q.2 + q.1 * 2 ^ e) / 2 ^ e = q.1 := by
+    rw [Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt hqb, zero_add]
+  have hmodp : (p.2 + p.1 * 2 ^ e) % 2 ^ e = p.2 := by
+    rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hpb]
+  have hmodq : (q.2 + q.1 * 2 ^ e) % 2 ^ e = q.2 := by
+    rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hqb]
+  have h' : p.2 + p.1 * 2 ^ e = q.2 + q.1 * 2 ^ e := h
+  have h1 : p.1 = q.1 := by rw [← hdivp, ← hdivq, h']
+  have h2 : p.2 = q.2 := by rw [← hmodp, ← hmodq, h']
+  exact Prod.ext h1 h2
+
+private theorem poly_identity (e : ℕ) (he : 3 ≤ e) :
+    ∏ n ∈ oneModEightBelowTwoPow (e + 2),
+        (Polynomial.X + Polynomial.C ((n : ZMod (2 ^ e)) : ZMod (2 ^ e))) =
+      ∏ n0 ∈ oneModEightBelowTwoPow e,
+        (Polynomial.X + Polynomial.C ((n0 : ZMod (2 ^ e)) : ZMod (2 ^ e))) ^ 4 := by
+  rw [decomp e he, Finset.prod_image (injOn_decomp e)]
+  rw [Finset.prod_product, Finset.prod_comm]
+  apply Finset.prod_congr rfl
+  intro n0 hn0
+  rw [show (4 : ℕ) = (Finset.range 4).card by simp, ← Finset.prod_const]
+  apply Finset.prod_congr rfl
+  intro k hk
+  have hcast : ((n0 + k * 2 ^ e : ℕ) : ZMod (2 ^ e)) = (n0 : ZMod (2 ^ e)) := by
+    have h0 : ((2 : ZMod (2 ^ e)) ^ e = 0) := by
+      have h := ZMod.natCast_self (2 ^ e)
+      rw [Nat.cast_pow] at h
+      simpa using h
+    push_cast
+    rw [h0, mul_zero, add_zero]
+  rw [hcast]
+
+private theorem card_oneModEight_pos (e : ℕ) (he : 3 ≤ e) :
+    1 ≤ (oneModEightBelowTwoPow e).card := by
+  have hlt : (1 : ℕ) < 2 ^ e := by
+    calc (1 : ℕ) < 2 ^ 3 := by norm_num
+      _ ≤ 2 ^ e := pow_le_pow_right₀ (by norm_num) he
+  have hmem : (1 : ℕ) ∈ oneModEightBelowTwoPow e := by
+    rw [mem_oneModEight]; omega
+  exact Finset.one_le_card.mpr ⟨1, hmem⟩
+
+private theorem esymm_congr_step (e : ℕ) (he : 3 ≤ e) :
+    Int.ModEq ((2 : ℤ) ^ e)
+      (reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))))
+      (reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e)) := by
+  have hpoly := poly_identity e he
+  have hL : (∏ n ∈ oneModEightBelowTwoPow (e + 2),
+        (Polynomial.X + Polynomial.C ((n : ZMod (2 ^ e)) : ZMod (2 ^ e)))).coeff 1 =
+      ((reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))) : ℤ) :
+        ZMod (2 ^ e)) := by
+    rw [Finset.prod_X_add_C_coeff (oneModEightBelowTwoPow (e + 2))
+      (fun n : ℕ => (n : ZMod (2 ^ e))) (k := 1)
+      (by exact card_oneModEight_pos (e + 2) (by omega))]
+    rw [← Finset.esymm_map_val]
+    rw [reverseESymm_eq, cast_esymm]
+    congr 1
+    · simp [integerMultiset, Multiset.map_map]
+    · rw [integerMultiset_card]
+  have hR : (∏ n0 ∈ oneModEightBelowTwoPow e,
+        (Polynomial.X + Polynomial.C ((n0 : ZMod (2 ^ e)) : ZMod (2 ^ e))) ^ 4).coeff 1 =
+      ((reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) : ℤ) : ZMod (2 ^ e)) := by
+    rw [Finset.prod_pow]
+    set A : Multiset (ZMod (2 ^ e)) :=
+      (integerMultiset (oneModEightBelowTwoPow e)).map (Int.castRingHom (ZMod (2 ^ e)))
+      with hA
+    have hq : (∏ n0 ∈ oneModEightBelowTwoPow e,
+          (Polynomial.X + Polynomial.C ((n0 : ZMod (2 ^ e)) : ZMod (2 ^ e)))) =
+        (A.map fun r => Polynomial.X + Polynomial.C r).prod := by
+      rw [hA, Finset.prod_eq_multiset_prod]
+      simp only [integerMultiset, Multiset.map_map, Function.comp_apply]
+      refine congrArg Multiset.prod (Multiset.map_congr rfl fun x _ => ?_)
+      change (Polynomial.X + Polynomial.C ((x : ZMod (2 ^ e)) : ZMod (2 ^ e))) =
+        Polynomial.X + Polynomial.C (((x : ℤ) : ZMod (2 ^ e)))
+      rw [Int.cast_natCast]
+    rw [hq]
+    have hAcard0 : A.card = (oneModEightBelowTwoPow e).card := by
+      simp [hA, integerMultiset_card]
+    have hcoeff := Multiset.prod_X_add_C_coeff (s := 4 • A) (k := 1) (by
+      have hc := card_oneModEight_pos e he
+      have hcard4 : (4 • A).card = 4 * (oneModEightBelowTwoPow e).card := by
+        simp [Multiset.card_nsmul, hAcard0]
+      omega)
+    have hprod : ((4 • A).map fun r => Polynomial.X + Polynomial.C r).prod =
+        ((A.map fun r => Polynomial.X + Polynomial.C r).prod) ^ 4 := by
+      rw [Multiset.map_nsmul, Multiset.prod_nsmul]
+    rw [hprod] at hcoeff
+    have hcast : ((reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) : ℤ) :
+        ZMod (2 ^ e)) = (4 • A).esymm ((4 • A).card - 1) := by
+      rw [fourCopiesOneModEight_eq, reverseESymm_eq, cast_esymm,
+        Multiset.map_nsmul, ← hA]
+      congr 1
+      simp [hAcard0, Multiset.card_nsmul, integerMultiset_card]
+    rw [hcast]
+    exact hcoeff
+  have hcast : ((reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))) : ℤ) :
+      ZMod (2 ^ e)) =
+      ((reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) : ℤ) : ZMod (2 ^ e)) := by
+    rw [← hL, ← hR, hpoly]
+  rw [ZMod.intCast_eq_intCast_iff] at hcast
+  have hmod : ((2 ^ e : ℕ) : ℤ) = (2 : ℤ) ^ e := by push_cast; ring
+  rwa [hmod] at hcast
+
+private theorem prod_odd (e : ℕ) :
+    Odd ((integerMultiset (oneModEightBelowTwoPow e)).prod ^ 3) := by
+  apply Odd.pow
+  have hprod : (integerMultiset (oneModEightBelowTwoPow e)).prod =
+      ∏ n ∈ oneModEightBelowTwoPow e, (n : ℤ) := by
+    rw [integerMultiset, Finset.prod_eq_multiset_prod]
+  rw [hprod]
+  refine Finset.prod_induction (fun n : ℕ => (n : ℤ)) Odd
+    (fun a b ha hb => ha.mul hb) (by decide) ?_
+  intro n hn
+  have hmod : n % 8 = 1 := (mem_oneModEight _ _).mp hn |>.2
+  obtain ⟨q, rfl⟩ : ∃ q, n = 8 * q + 1 := ⟨n / 8, by omega⟩
+  exact ⟨(4 * q : ℤ), by push_cast; ring⟩
+
+private theorem step (e : ℕ) (he : 3 ≤ e)
+    (ih : (2 : ℤ) ^ e ∣ reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) -
+      (2 : ℤ) ^ (e - 1)) :
+    (2 : ℤ) ^ (e + 2) ∣ reverseESymm 1 (fourCopiesOneModEightBelowTwoPow (e + 2)) -
+      (2 : ℤ) ^ (e + 2 - 1) := by
+  rw [show e + 2 - 1 = e + 1 from by omega]
+  have hA := reverseESymm_one_four_smul
+    (integerMultiset (oneModEightBelowTwoPow (e + 2)))
+    (by rw [integerMultiset_card]; exact card_oneModEight_pos (e + 2) (by omega))
+  have hB := esymm_congr_step e he
+  obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp hB
+  obtain ⟨u, hu⟩ := ih
+  obtain ⟨v, hv⟩ := prod_odd (e + 2)
+  set P : ℤ := (integerMultiset (oneModEightBelowTwoPow (e + 2))).prod with hP
+  set E : ℤ := reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))) with hE
+  set R : ℤ := reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) with hR
+  have hEeq : E = R - (2 : ℤ) ^ e * t := by omega
+  have hReq : R = (2 : ℤ) ^ (e - 1) + (2 : ℤ) ^ e * u := by omega
+  have hp1 : (2 : ℤ) ^ (e + 2) = 4 * (2 : ℤ) ^ e := by rw [pow_add]; ring
+  have hp2 : (2 : ℤ) ^ (e + 1) = 4 * (2 : ℤ) ^ (e - 1) := by
+    have h : e + 1 = (e - 1) + 2 := by omega
+    rw [h, pow_add]; ring
+  have hp3 : (2 : ℤ) ^ e = 2 * (2 : ℤ) ^ (e - 1) := by
+    obtain ⟨k, rfl⟩ : ∃ k, e = k + 1 := ⟨e - 1, by omega⟩
+    change (2 : ℤ) ^ (k + 1) = 2 * (2 : ℤ) ^ k
+    rw [pow_succ]; ring
+  refine ⟨v + P ^ 3 * (u - t), ?_⟩
+  rw [fourCopiesOneModEight_eq, hA, hEeq, hReq, hv, hp1, hp2, hp3]
+  ring
+
+end reverseESymm_fourCopies_oneModEight_congr
+
+open reverseESymm_fourCopies_oneModEight_congr in
+/--
+**$\hat\sigma_1$ of four copies of the numbers $1 \bmod 8$ below $2^e$.** Let $e \ge 3$ and let
+$M_e$ be the multiset of integers containing each natural number $n < 2^e$ with
+$n \equiv 1 \pmod 8$ (that is, $1, 9, \dots, 2^e - 7$) exactly four times, let $N$ be the
+number of elements of $M_e$ counted with multiplicity, and write $\sigma_k$ for the elementary
+symmetric function of degree $k$. Then the reversed elementary symmetric function
+$\hat\sigma_1(M_e) = \sigma_{N-1}(M_e)$ satisfies $\hat\sigma_1(M_e) \equiv 2^{e-1} \pmod{2^e}$
+in $\mathbb{Z}$.
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Lemma 21.
+-/
+public theorem reverseESymm_fourCopies_oneModEight_congr
+    (e : ℕ) (he : 3 ≤ e) :
+    (2 : ℤ) ^ e ∣
+      reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) - (2 : ℤ) ^ (e - 1) := by
+  have pair : ∀ k : ℕ,
+      ((2 : ℤ) ^ (2 * k + 3) ∣
+        reverseESymm 1 (fourCopiesOneModEightBelowTwoPow (2 * k + 3)) -
+          (2 : ℤ) ^ (2 * k + 3 - 1)) ∧
+      ((2 : ℤ) ^ (2 * k + 4) ∣
+        reverseESymm 1 (fourCopiesOneModEightBelowTwoPow (2 * k + 4)) -
+          (2 : ℤ) ^ (2 * k + 4 - 1)) := by
+    intro k
+    induction k with
+    | zero => exact ⟨by decide, by decide⟩
+    | succ k ih =>
+      refine ⟨?_, ?_⟩
+      · have hEq : 2 * (k + 1) + 3 = (2 * k + 3) + 2 := by ring
+        rw [hEq]
+        exact step (2 * k + 3) (by omega) ih.1
+      · have hEq : 2 * (k + 1) + 4 = (2 * k + 4) + 2 := by ring
+        rw [hEq]
+        exact step (2 * k + 4) (by omega) ih.2
+  obtain ⟨k, hk⟩ : ∃ k : ℕ, e = 2 * k + 3 ∨ e = 2 * k + 4 := ⟨(e - 3) / 2, by omega⟩
+  rcases hk with rfl | rfl
+  · exact (pair k).1
+  · exact (pair k).2
+
+open Polynomial in
+private noncomputable def oddSetPoly (e : ℕ) : ℤ[X] :=
+  ∏ i ∈ oddBelowTwoPow e, (X + C (i : ℤ))
+
+open Polynomial in
+-- On reduction modulo 2^e, the upper and lower half of the factors agree.
+private theorem oddSetPoly_map_succ (e : ℕ) (he : 1 ≤ e) :
+    (oddSetPoly (e + 1)).map (Int.castRingHom (ZMod (2 ^ e))) =
+      ((oddSetPoly e).map (Int.castRingHom (ZMod (2 ^ e)))) ^ 2 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt he)
+  let f (i : ℕ) : (ZMod (2 ^ (k + 1)))[X] := X + C ((2 * i + 1 : ℕ) : ZMod (2 ^ (k + 1)))
+  have hmap (n : ℕ) :
+      (oddSetPoly (n + 1)).map (Int.castRingHom (ZMod (2 ^ (k + 1)))) =
+        ∏ i ∈ Finset.range (2 ^ n), f i := by
+    rw [oddSetPoly, Polynomial.map_prod, oddBelowTwoPow_succ_eq_map_range, Finset.prod_map]
+    simp only [oddIndex_apply, Polynomial.map_add, map_X, map_C, Int.coe_castRingHom,
+      Int.cast_natCast, f]
+  have hlen : (2 : ℕ) ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [pow_succ, mul_two]
+  rw [hmap (k + 1), hmap k, pow_two]
+  calc
+    _ = ∏ i ∈ Finset.range (2 ^ k + 2 ^ k), f i :=
+      congrArg (fun N ↦ ∏ i ∈ Finset.range N, f i) hlen
+    _ = (∏ i ∈ Finset.range (2 ^ k), f i) * ∏ i ∈ Finset.range (2 ^ k), f (2 ^ k + i) :=
+      Finset.prod_range_add f _ _
+    _ = _ := by
+      congr 1
+      apply Finset.prod_congr rfl
+      intro i _
+      have hi : 2 * (2 ^ k + i) + 1 = 2 * i + 1 + 2 ^ (k + 1) := by rw [pow_succ]; omega
+      change X + C ((2 * (2 ^ k + i) + 1 : ℕ) : ZMod (2 ^ (k + 1))) =
+        X + C ((2 * i + 1 : ℕ) : ZMod (2 ^ (k + 1)))
+      rw [hi, Nat.cast_add, ZMod.natCast_self, add_zero]
+
+open Polynomial in
+private theorem oddSetPoly_coeff_step (e n : ℕ) (he : 1 ≤ e) :
+    (2 : ℤ) ^ e ∣ (oddSetPoly (e + 1)).coeff n - (oddSetPoly e ^ 2).coeff n := by
+  have h := congrArg (fun P : (ZMod (2 ^ e))[X] ↦ P.coeff n) (oddSetPoly_map_succ e he)
+  rw [← Polynomial.map_pow, coeff_map, coeff_map] at h
+  have hd := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ (2 ^ e)).mp h.symm
+  simpa only [Nat.cast_pow, Nat.cast_ofNat] using hd
+
+open Polynomial in
+private theorem odd_oddSetPoly_coeff_zero (e : ℕ) : Odd ((oddSetPoly e).coeff 0) := by
+  rw [oddSetPoly, coeff_zero_eq_eval_zero, eval_prod]
+  simp only [eval_add, eval_X, eval_C, zero_add]
+  refine Finset.prod_induction (fun i : ℕ ↦ (i : ℤ)) Odd (fun _ _ ↦ Odd.mul) (by decide) ?_
+  intro i hi
+  obtain ⟨j, hj⟩ := ((mem_oddSet _ _).mp hi).2.2
+  exact ⟨j, by exact_mod_cast hj⟩
+
+open Polynomial in
+private theorem coeff_one_prod_X_add_C_range (f : ℕ → ℤ) (n : ℕ) :
+    (∏ i ∈ Finset.range n, (X + C (f i))).coeff 1 = linearCoeff f n := by
+  induction n with
+  | zero => simp [linearCoeff, coeff_one]
+  | succ n ih =>
+    rw [Finset.prod_range_succ, linearCoeff, mul_add, coeff_add,
+      coeff_mul_X _ 0, coeff_mul_C, ih, coeff_zero_eq_eval_zero, eval_prod]
+    simp
+
+open Polynomial in
+private theorem oddSetPoly_coeff_two_congr (k : ℕ) :
+    (2 : ℤ) ^ (k + 1) ∣ (oddSetPoly (k + 2)).coeff 2 - (2 : ℤ) ^ k := by
+  induction k with
+  | zero =>
+    norm_num [oddSetPoly, oddBelowTwoPow_succ_eq_map_range, oddIndex_apply, Finset.prod_range_succ,
+      coeff_mul, coeff_X, coeff_one, Finset.Nat.antidiagonal_succ]
+  | succ k ih =>
+    let P := oddSetPoly (k + 2)
+    have hsq : (P ^ 2).coeff 2 = 2 * P.coeff 0 * P.coeff 2 + (P.coeff 1) ^ 2 := by
+      rw [pow_two, coeff_mul]
+      simp [Finset.Nat.antidiagonal_succ]
+      ring
+    have h₁ : (2 : ℤ) ^ (k + 1) ∣ P.coeff 1 := by
+      dsimp only [P]
+      rw [oddSetPoly, oddBelowTwoPow_succ_eq_map_range, Finset.prod_map]
+      simp only [oddIndex_apply, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
+        coeff_one_prod_X_add_C_range]
+      exact pow_dvd_linearCoeff odd_index_period (k + 1)
+    obtain ⟨u, hu⟩ := h₁
+    obtain ⟨v, hv⟩ := ih
+    obtain ⟨w, hw⟩ := odd_oddSetPoly_coeff_zero (k + 2)
+    change P.coeff 2 - (2 : ℤ) ^ k = (2 : ℤ) ^ (k + 1) * v at hv
+    change P.coeff 0 = 2 * w + 1 at hw
+    have h₂ : P.coeff 2 = (2 : ℤ) ^ k + (2 : ℤ) ^ (k + 1) * v := by omega
+    have h₂' : (2 : ℤ) ^ (k + 2) ∣ (P ^ 2).coeff 2 - (2 : ℤ) ^ (k + 1) := by
+      refine ⟨w + P.coeff 0 * v + (2 : ℤ) ^ k * u ^ 2, ?_⟩
+      rw [hsq, h₂, hu, hw]
+      simp only [pow_succ]
+      ring
+    simpa only [P, sub_add_sub_cancel] using
+      dvd_add (oddSetPoly_coeff_step (k + 2) 2 (by omega)) h₂'
+
+/--
+**$\hat\sigma_2$ of the odd numbers below $2^e$.** Let $e \ge 2$ and let $S_e$ be the set of odd
+natural numbers $i$ with $1 \le i < 2^e$, regarded as a multiset of integers with $n$ elements,
+and write $\sigma_k$ for the elementary symmetric function of degree $k$. Then the reversed
+elementary symmetric function $\hat\sigma_2(S_e) = \sigma_{n-2}(S_e)$ satisfies
+$\hat\sigma_2(S_e) \equiv 2^{e-2} \pmod{2^{e-1}}$ in $\mathbb{Z}$.
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Lemma 19.
+-/
+public theorem reverseESymm_two_oddSet_congr (e : ℕ) (he : 2 ≤ e) :
+    (2 : ℤ) ^ (e - 1) ∣
+      reverseESymm 2 (integerMultiset (oddBelowTwoPow e)) - (2 : ℤ) ^ (e - 2) := by
+  obtain ⟨k, rfl⟩ : ∃ k, e = k + 2 := ⟨e - 2, by omega⟩
+  have hcard : 2 ≤ (oddBelowTwoPow (k + 2)).card := by
+    rw [oddBelowTwoPow_succ_eq_map_range, Finset.card_map, Finset.card_range, pow_succ]
+    have hpos : 0 < (2 : ℕ) ^ k := by positivity
+    omega
+  have hcoeff : (oddSetPoly (k + 2)).coeff 2 =
+      reverseESymm 2 (integerMultiset (oddBelowTwoPow (k + 2))) := by
+    rw [oddSetPoly, Finset.prod_X_add_C_coeff _ _ hcard, ← Finset.esymm_map_val,
+      reverseESymm_eq, integerMultiset_card]
+    rfl
+  rw [← hcoeff]
+  exact oddSetPoly_coeff_two_congr k
 
 end MetaMathlibExt
