@@ -65,10 +65,26 @@ private theorem singleZeroShiftHomologyIso_eq_refl :
   have ht : t = H.map eD.hom := Functor.shiftIso_zero_hom_app H (0 : ℤ) (Φ.obj X)
   have hc : (DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq
       Φ 0 0 0 (zero_add 0)).hom.app A = H.map (Φ.map s) ≫ H.map m ≫ t := by
+    let S := DerivedCategory.Plus.singleFunctor C 0
+    let e := H.shiftIso (0 : ℤ) 0 0 (zero_add 0)
+    have hTail :
+        (Functor.isoWhiskerLeft S (Functor.isoWhiskerLeft Φ e)).hom.app A =
+          e.hom.app (Φ.obj (S.obj A)) := by
+      have hOuter := congrArg (fun η => η.app A)
+        (Functor.isoWhiskerLeft_hom S (Functor.isoWhiskerLeft Φ e))
+      have hInner := congrArg (fun η => η.app (S.obj A))
+        (Functor.isoWhiskerLeft_hom Φ e)
+      exact hOuter.trans
+        ((Functor.whiskerLeft_app S (Functor.isoWhiskerLeft Φ e).hom A).trans
+          (hInner.trans (Functor.whiskerLeft_app Φ e.hom (S.obj A))))
     simp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq,
       Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
       NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-      Functor.comp_map, Functor.comp_obj, neg_zero, s, m, t, X]
+      Functor.comp_map, Functor.comp_obj]
+    change H.map (Φ.map s) ≫ H.map m ≫
+        (Functor.isoWhiskerLeft S (Functor.isoWhiskerLeft Φ e)).hom.app A =
+      H.map (Φ.map s) ≫ H.map m ≫ t
+    exact congrArg (fun u => H.map (Φ.map s) ≫ H.map m ≫ u) hTail
   have hp : Φ.map s ≫ m = eD.inv := by
     calc
       _ = Φ.map eC.inv ≫ (Φ.map eC.hom ≫ eD.inv) :=

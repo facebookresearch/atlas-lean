@@ -27,7 +27,7 @@
   "files": [
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusDegreeZeroTruncation.lean",
-      "published_sha256": "e094cbc6cb1e3ccf0f063becd6044f11e5852100af95ceba6e53fd0e659fef26",
+      "published_sha256": "ef93eb28041ce17646eab3fa9b56d70262a8dfcf7f06d00179a738aa571b2402",
       "classification": "authored native actual-unit and truncation glue",
       "authors": [
         "@toskua",
