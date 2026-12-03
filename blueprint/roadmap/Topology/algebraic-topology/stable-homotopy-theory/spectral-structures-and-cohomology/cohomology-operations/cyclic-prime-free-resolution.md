@@ -1,6 +1,6 @@
 # The standard free cyclic-prime resolution
 
-For a prime p, let C_p=<g> and let W_n=F_p[C_p]e_n for n≥0. Set d(e_(2i+1))=(g−1)e_(2i), d(e_(2i))=(1+g+⋯+g^(p−1))e_(2i−1), and augment e_0 to1. Use the diagonal $\Delta e_{2i+1}=\sum_{j+k=i}e_{2j}\otimes e_{2k+1}+e_{2j+1}\otimes g e_{2k}$ and $\Delta e_{2i}=\sum_{j+k=i}e_{2j}\otimes e_{2k}+\sum_{j+k=i-1}\sum_{0\le a<b<p}g^a e_{2j+1}\otimes g^b e_{2k+1}$, with diagonal C_p action.
+For a prime p, let $C_p=\langle g\rangle$ and let W_n=F_p[C_p]e_n for n≥0. Set d(e_(2i+1))=(g−1)e_(2i), d(e_(2i))=(1+g+⋯+g^(p−1))e_(2i−1), and augment e_0 to1. Use the diagonal $\Delta e_{2i+1}=\sum_{j+k=i}e_{2j}\otimes e_{2k+1}+e_{2j+1}\otimes g e_{2k}$ and $\Delta e_{2i}=\sum_{j+k=i}e_{2j}\otimes e_{2k}+\sum_{j+k=i-1}\sum_{0\le a<b<p}g^a e_{2j+1}\otimes g^b e_{2k+1}$, with diagonal C_p action.
 
 ## Construction
 
