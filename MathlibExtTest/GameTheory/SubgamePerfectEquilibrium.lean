@@ -17,9 +17,9 @@ import Mathlib.Tactic
 
 * A fair coin between payoffs `0` and `2` gives the expected payoff `1`.
 * In a two-player tree whose root chance move never draws its second child, player `0`'s
-  choice there does not affect any payoff. Choosing the worse action keeps a pure Nash
-  equilibrium of the whole tree, but it is not subgame perfect; choosing the better action is
-  subgame perfect, and every subgame-perfect equilibrium makes that choice.
+  choice there does not affect the payoffs of the whole tree. Choosing the worse action keeps a
+  pure Nash equilibrium of the whole tree, but it is not subgame perfect; choosing the better
+  action is subgame perfect, and every subgame-perfect equilibrium makes that choice.
 * On a one-node tree without chance nodes, the choice of the worse action is not subgame perfect
   in the sense of `PerfectInfoGame.Profile.IsSubgamePerfect` either, which follows through
   `isSubgamePerfect_ofPerfectInfoGame_iff`.
