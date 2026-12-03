@@ -12,6 +12,7 @@ module
 public import MathlibExt.LinearAlgebra.TensorPower.ShuffleCuts
 public import MathlibExt.Combinatorics.Perm.EulerianPolynomialCoefficients
 public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
 # Shuffle cuts and descent multiplicities
@@ -41,17 +42,10 @@ namespace TensorPower
 
 For n ≥ 0, weak cuts (p,q) with p,q≥0 and p+q=n are equivalent to Fin(n+1) by (p,q) ↦ p. The
 inverse sends i to (i,n-i), including both empty-block endpoints. -/
-def shuffleDegreeCutPosition (n : ℕ) : DoubleComplex.Diag n ≃ Fin (n + 1) where
-  toFun z := ⟨z.1.1, by have h := z.2; omega⟩
-  invFun i := ⟨(i.val, n - i.val), by have hi := i.isLt; omega⟩
-  left_inv z := by
-    apply Subtype.ext
-    apply Prod.ext
-    · rfl
-    · change n - z.1.1 = z.1.2
-      have h := z.2
-      omega
-  right_inv i := by apply Fin.ext; rfl
+def shuffleDegreeCutPosition (n : ℕ) : DoubleComplex.Diag n ≃ Fin (n + 1) :=
+  (Equiv.subtypeEquivRight (fun p : ℕ × ℕ =>
+    show p.1 + p.2 = n ↔ p ∈ Finset.antidiagonal n from
+      Finset.mem_antidiagonal.symm)).trans (Finset.Nat.antidiagonalEquivFin n)
 
 /-- A cut containing every descent boundary.
 
