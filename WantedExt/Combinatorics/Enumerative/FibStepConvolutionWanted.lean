@@ -213,27 +213,6 @@ theorem_wanted compProdSum_pell_fib_trib (n : ℕ) :
         ∑ j ∈ Finset.range (n + 1),
           (MetaMathlibExt.pellNumber j : ℤ) * fibStep 3 (n - j)
 
-/-- **Triple convolution of two consecutive Fibonacci step sequences with a third.** Write
-$F^{(s)}_k$ for the Fibonacci $s$-step numbers, and write $\sum_{K(3,N)}$ for a sum over all
-$(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = N$. For all natural numbers $m \ge 1$,
-$p \ge 1$ and $n \ge m$,
-$$
-\sum_{K(3, n - m)} F^{(m)}_{k_1} F^{(m+1)}_{k_2} F^{(p)}_{k_3} =
-\sum_{j=0}^{n} F^{(p)}_j F^{(m+1)}_{n-j} - \sum_{j=0}^{n} F^{(p)}_j F^{(m)}_{n-j}.
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 25. -/
-theorem_wanted compProdSum_fibStep_triple (m p n : ℕ)
-    (hm : 1 ≤ m) (hp : 1 ≤ p) (hn : m ≤ n) :
-    compProdSum (fun i k => ![fibStep m, fibStep (m + 1),
-        fibStep p] i k) (n - m) =
-      ∑ j ∈ Finset.range (n + 1),
-          fibStep p j * fibStep (m + 1) (n - j) -
-        ∑ j ∈ Finset.range (n + 1),
-          fibStep p j * fibStep m (n - j)
-
 /-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
 Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
 $(k_1, k_2, k_3, k_4) \in \mathbb{N}^4$ with $k_1 + k_2 + k_3 + k_4 = N$. For all natural numbers
