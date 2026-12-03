@@ -41,7 +41,7 @@ complexes, with first map f. Let p:Cone(f)→D be the canonical map and b:Cone(f
 arrow of its cone triangle. For q∈ℤ and the standard shift isomorphism η:H^q(A⟦1⟧)≅H^{q+1}(A),
 H^q(b)≫η.hom = H^q(p)≫δ_S, where δ_S:H^q(D)→H^{q+1}(A) is the sequence's connecting morphism.
 -/
-theorem native_boundary_of_shortExact
+theorem homologyMap_triangle_mor₃_comp_shiftIso
     {S : ShortComplex (CochainComplex C ℤ)} (hS : S.ShortExact) (q : ℤ) :
     HomologicalComplex.homologyMap (triangle S.f).mor₃ q ≫
         (CochainComplex.ShiftSequence.shiftIso C 1 q (q + 1)
@@ -103,7 +103,7 @@ the canonical cone maps b:Cone(S.f)→A⟦1⟧ and p:Cone(S.f)→E, apply F and 
 F(A)⟦1⟧. In every degree q, the induced boundary H^q(F(b)) followed by the shift
 identification equals H^q(F(p)) followed by the connecting map of F(S).
 -/
-theorem mapped_native_boundary (F : C ⥤ D) [F.Additive]
+theorem homologyMap_map_triangle_mor₃_comp_shiftIso (F : C ⥤ D) [F.Additive]
     (S : ShortComplex (CochainComplex C ℤ))
     (s : ∀ n : ℤ, (S.map (HomologicalComplex.eval C (.up ℤ) n)).Splitting)
     (q : ℤ) :
@@ -118,7 +118,7 @@ theorem mapped_native_boundary (F : C ⥤ D) [F.Additive]
   have hm := congrArg (fun f => HomologicalComplex.homologyMap f q) (map_δ S.f F)
   simp only [HomologicalComplex.homologyMap_comp] at hm
   rw [HomologicalComplex.homologyMap_comp, hm, Category.assoc]
-  have hb := native_boundary_of_shortExact (degreewiseSplit_map_shortExact F S s) q
+  have hb := homologyMap_triangle_mor₃_comp_shiftIso (degreewiseSplit_map_shortExact F S s) q
   have hd := congrArg (fun f => HomologicalComplex.homologyMap f q)
     (mapHomologicalComplexIso_hom_descShortComplex F S)
   simp only [HomologicalComplex.homologyMap_comp] at hd
@@ -183,3 +183,13 @@ def extendDiagramSplitting (S : ShortComplex (HomologicalComplex C c))
 end HomologicalComplex
 
 end
+
+namespace CochainComplex.mappingCone
+
+@[deprecated homologyMap_triangle_mor₃_comp_shiftIso (since := "2026-12-03")]
+alias native_boundary_of_shortExact := homologyMap_triangle_mor₃_comp_shiftIso
+
+@[deprecated homologyMap_map_triangle_mor₃_comp_shiftIso (since := "2026-12-03")]
+alias mapped_native_boundary := homologyMap_map_triangle_mor₃_comp_shiftIso
+
+end CochainComplex.mappingCone
