@@ -244,8 +244,8 @@ theorem singleBoundaryCyclesHomologySequence_shortExact (A : ChainComplex C ℤ)
       infer_instance)
   exact h.map_of_exact (ChainComplex.single₀ C)
 
-/-- All three vertical maps in the column sequence are the original
-augmentations stored by the integer resolution. -/
+/-- The column diagram has the stored boundary and homology augmentations on the
+outside and the cycle augmentation induced by the original row-zero map in the middle. -/
 def boundaryCyclesHomologyAugmentation (p : ℤ) :
     hBoundariesCyclesHomologySequence Q.bicomplex p ⟶
       singleBoundaryCyclesHomologySequence A p where
@@ -283,8 +283,8 @@ theorem quasiIso_boundariesAug (p : ℤ) : QuasiIso (Q.boundariesAug p) := by
   rw [← hcomm]
   infer_instance
 
-/-- The stored homology augmentation uses the supplied ordinary
-homology resolution and its original augmentation equality. -/
+/-- For every integer original degree `p`, the stored homology augmentation
+`Q.homologyAug p` is a quasi-isomorphism. -/
 theorem quasiIso_homologyAug (p : ℤ) : QuasiIso (Q.homologyAug p) := by
   rw [← Q.homologyResolution_transport_π p]
   infer_instance
