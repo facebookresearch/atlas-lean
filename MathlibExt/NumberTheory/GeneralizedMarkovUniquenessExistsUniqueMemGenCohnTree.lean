@@ -67,7 +67,9 @@ the sign; in the left Cohn subtree the resulting residue is the middle matrix's 
 
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Proposition 1.11 (p. 5;
-  congruence on p. 6), Theorems 1.9 and 3.5,
+  congruence on p. 6) for the statement. The Cohn-matrix proof follows Section 4.1,
+  Lemma 4.5 (pp. 20–21) and the final step of the proof of Theorem 1.5 (p. 22), specialized
+  to $k=0$. See also Theorems 1.9 and 3.5,
   Proposition 2.1 and Corollary 2.2 (p. 7), Proposition 2.4 (p. 8), Corollary 2.8 (p. 9),
   Propositions 3.4 (p. 10) and 3.17 (p. 16), Theorem 3.13 (pp. 15–16),
   Definition 3.14 (p. 15), Corollary 3.16 (p. 16), and Sections 2 and 3.1
