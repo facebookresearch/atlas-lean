@@ -172,7 +172,7 @@ theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
   have h₀ := congrArg Iso.hom (B.partialTotalE₁StepIso_upper_stage m q)
   simp only [Iso.trans_hom] at h₁ h₀
   simp only [partialTotalAdjacentStepChainIso, Iso.trans_hom, Iso.symm_hom,
-    Category.assoc, Iso.inv_hom_id_assoc]
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [h₁, h₀]
   exact B.partialTotalE₁LowerSuccIso_index_upper m q
 
@@ -194,7 +194,6 @@ theorem partialTotalAdjacentStepCochainIso_eq_mapChain (m : ℕ) :
       (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
         (B.partialTotalAdjacentStepChainIso m) := by
   dsimp only [partialTotalAdjacentStepCochainIso, partialTotalAdjacentStepChainIso]
-  rw [← Functor.mapIso_trans]
   congr 1
   apply Iso.ext
   simp only [Iso.trans_hom, Iso.symm_hom, eqToIso_hom, eqToIso_inv,
