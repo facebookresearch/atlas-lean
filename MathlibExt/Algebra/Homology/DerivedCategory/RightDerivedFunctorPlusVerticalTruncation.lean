@@ -57,7 +57,11 @@ theorem homologyToTruncGE_app (n : ℤ) (K : Plus C) :
       (truncGELTIsoHomologyFunctorCompSingleFunctor n).inv.app K ≫
         (TStructure.t.truncGE n).map ((TStructure.t.truncLTι (n + 1)).app K) := by
   simp only [homologyToTruncGE, NatTrans.comp_app, Functor.whiskerRight_app,
-    Functor.leftUnitor_hom_app, Category.comp_id]
+    Functor.leftUnitor_hom_app]
+  simpa only [Category.assoc] using
+    (Category.comp_id
+      ((truncGELTIsoHomologyFunctorCompSingleFunctor n).inv.app K ≫
+        (TStructure.t.truncGE n).map ((TStructure.t.truncLTι (n + 1)).app K)))
 
 /-- The canonical singleton inclusion respects the actual cohomology map of every input map. -/
 @[reassoc]
@@ -167,7 +171,7 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
     (f : X ⟶ Y) [IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)] :
     IsIso ((DerivedCategory.Plus.homologyFunctor D n).map (F.rightDerivedFunctorPlus.map f)) := by
   obtain ⟨Z, g, h, hT⟩ := Pretriangulated.distinguished_cocone_triangle f
-  let T := Triangle.mk f g h
+  let T := Pretriangulated.Triangle.mk f g h
   let TC := (DerivedCategory.Plus.ι (C := C)).mapTriangle.obj T
   have hTC : TC ∈ Pretriangulated.distTriang (DerivedCategory C) :=
     (DerivedCategory.Plus.ι (C := C)).map_distinguished T hT
@@ -231,6 +235,14 @@ def rightDerivedFunctorPlusSingleToTruncGEHomologyIso (n : ℤ) (K : DerivedCate
         (F.rightDerivedFunctorPlus.obj
           (((DerivedCategory.Plus.TStructure.t (C := C)).truncGE n).obj K)) := by
   let u := (DerivedCategory.Plus.homologyToTruncGE (C := C) n).app K
+  haveI : ((DerivedCategory.Plus.homologyFunctor C n ⋙
+      DerivedCategory.Plus.singleFunctor C n).obj K).IsGE n := by
+    dsimp only [Functor.comp_obj]
+    infer_instance
+  haveI : ((DerivedCategory.Plus.homologyFunctor C n ⋙
+      DerivedCategory.Plus.singleFunctor C n).obj K).IsLE n := by
+    dsimp only [Functor.comp_obj]
+    infer_instance
   haveI : IsIso ((DerivedCategory.Plus.homologyFunctor C n).map u) :=
     DerivedCategory.Plus.homologyToTruncGE_isIso_homologyMap n K
   haveI : IsIso ((DerivedCategory.Plus.homologyFunctor D n).map
