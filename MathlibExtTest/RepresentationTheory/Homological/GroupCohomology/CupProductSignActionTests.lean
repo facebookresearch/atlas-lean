@@ -87,7 +87,8 @@ private lemma tensor_action (g : G) (z : T) : T.ρ g z = z := by
   | zero => exact map_zero _
   | tmul a b =>
       rw [TensorProduct.map_tmul, action_apply, action_apply]
-      rcases Int.units_eq_one_or g with rfl | rfl <;> simp
+      rcases Int.units_eq_one_or g with rfl | rfl <;>
+        simp [TensorProduct.neg_tmul, TensorProduct.tmul_neg]
   | add z w hz hw => simp only [map_add, hz, hw]
 
 private def xCochain : (inhomogeneousCochains A).X 1 := fun g => x (g 0)
