@@ -10,3 +10,5 @@
 - [NP-hardness of each fixed additive bin packing gap](fixed-additive-gap-np-hardness.md)
 - [Absolute additive bin packing approximation exists exactly when P equals NP](absolute-additive-bin-packing-iff-p-equals-np.md)
 - [Exact binary rational bin packing conditional on P equals NP](exact-bin-packing-from-p-equals-np.md)
+- [BIN PACKING for every fixed number `K ≥ 2` of bins](bin-packing-for-every-fixed-number-k-2-of-bins/README.md)
+- [VECTOR BIN PACKING](vector-bin-packing/README.md)

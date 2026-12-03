@@ -9,7 +9,7 @@ A forgery $(m^*, r^*, \sigma^*)$ either signs a pair $(r^*, H_{r^*}(m^*))$ never
 ## Depends on
 
 - [Signature forgery experiment](../../../security-games/generic-security-games/sig-game.md)
-- [Collision resistance and target collision resistance](../../../hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Target collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Proof depends on
 

@@ -14,8 +14,9 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSeque
 /-!
 # Discrete divisible representations and their Kummer sequences
 
-The inclusion of the `m`-torsion is injective and equivariant, its elements are killed by `m`, its
-composite with multiplication by `m` vanishes, and, for `m` in the allowed set, the Kummer sequence
+The inclusion of the `m`-torsion is injective and equivariant and sends an element killed by `m`
+to itself, the `m`-torsion of a discrete representation is discrete, the composite of the inclusion
+with multiplication by `m` vanishes, and, for `m` in the allowed set, the Kummer sequence
 of a discrete divisible representation satisfies `TopRep.ContShortExact`, which gives its
 connecting map `H⁰(G, M) → H¹(G, M[m])` over a locally compact group.
 -/
@@ -45,6 +46,8 @@ example (g : G) (y : M.torsionBy m) :
 
 example : Function.Injective (M.torsionByι m).hom :=
   fun _ _ h => Subtype.val_injective h
+
+example [DiscreteTopology M] : DiscreteTopology (M.torsionBy m) := inferInstance
 
 variable [IsTopologicalGroup G] [DiscreteTopology M]
 

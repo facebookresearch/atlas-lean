@@ -1,180 +1,99 @@
 # Conservation genetics: mathematical papers
 
-A census size is not an effective population size. Pairwise kin matches, allele-frequency changes, linkage disequilibrium and diversity retention each measure a different aspect of a population. Compare the sampling design and the denominator of each estimator before linking two results.
-
-This reading list accompanies the [Conservation genetics roadmap](../../../blueprint/roadmap/Biology/conservation-genetics/README.md). It contains 100 distinct journal papers in the December 2001 through November 2026 publication window. They were selected for mathematical results or methods and for breadth, not by citation count alone. Entries are chronological; the first item is not ranked above the last.
-
-A “cited on the roadmap” link identifies an existing article that cites this paper. It does not assert that the article states all of the paper’s results, or that any result is proved in Lean. Bibliographic entries without such a link are not formalization tasks.
-
+Read the [guide in the Biology graph](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md) for the mathematical overview, its prerequisites, and the complete chronological bibliography.
 
 ### 2002
 
-- [A Model-Based Method for Identifying Species Hybrids Using Multilocus Genetic Data](<https://doi.org/10.1093/genetics/160.3.1217>). *Genetics*.
-- [An Estimator for Pairwise Relatedness Using Molecular Markers](<https://doi.org/10.1093/genetics/160.3.1203>). *Genetics*.
+[Publications from 2002](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2002).
 
 ### 2003
 
-- [Bayesian Inference of Recent Migration Rates Using Multilocus Genotypes](<https://doi.org/10.1093/genetics/163.3.1177>). *Genetics*.
-- [Maximum-Likelihood Estimation of Relatedness](<https://doi.org/10.1093/genetics/163.3.1153>). *Genetics*.
-- [Estimation of Population Growth or Decline in Genetically Monitored Populations](<https://doi.org/10.1093/genetics/164.3.1139>). *Genetics*.
-- [Inference of Population Structure Using Multilocus Genotype Data: Linked Loci and Correlated Allele Frequencies](<https://doi.org/10.1093/genetics/164.4.1567>). *Genetics*.
+[Publications from 2003](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2003).
 
 ### 2004
 
-- [Sibship Reconstruction From Genetic Data With Typing Errors](<https://doi.org/10.1093/genetics/166.4.1963>). *Genetics*.
-- [Comparative Evaluation of a New Effective Population Size Estimator Based on Approximate Bayesian Computation](<https://doi.org/10.1534/genetics.103.026146>). *Genetics*.
-- [Counting Alleles with Rarefaction: Private Alleles and Hierarchical Sampling Designs](<https://doi.org/10.1023/b:coge.0000041021.91777.1a>). *Conservation Genetics*.
-- [ESTIMATING SURVIVAL AND TEMPORARY EMIGRATION IN THE MULTISTATE CAPTURE–RECAPTURE FRAMEWORK](<https://doi.org/10.1890/03-3110>). *Ecology*.
-- [HETEROZYGOTE EXCESS IN SMALL POPULATIONS AND THE HETEROZYGOTE-EXCESS EFFECTIVE POPULATION SIZE](<https://doi.org/10.1111/j.0014-3820.2004.tb00477.x>). *Evolution*.
-- [ESTIMATION OF SEX-SPECIFIC SURVIVAL FROM CAPTURE–RECAPTURE DATA WHEN SEX IS NOT ALWAYS KNOWN](<https://doi.org/10.1890/03-0578>). *Ecology*.
+[Publications from 2004](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2004).
 
 ### 2005
 
-- [Modeling Association among Demographic Parameters in Analysis of Open Population Capture–Recapture Data](<https://doi.org/10.1111/j.0006-341x.2005.030906.x>). *Biometrics*.
-- [Detecting the number of clusters of individuals using the software structure: a simulation study](<https://doi.org/10.1111/j.1365-294x.2005.02553.x>). *Molecular Ecology*.
-- [A Spatial Statistical Model for Landscape Genetics](<https://doi.org/10.1534/genetics.104.033803>). *Genetics*.
-- [A STANDARDIZED GENETIC DIFFERENTIATION MEASURE](<https://doi.org/10.1111/j.0014-3820.2005.tb01814.x>). *Evolution*.
+[Publications from 2005](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2005).
 
 ### 2006
 
-- [A bias correction for estimates of effective population size based on linkage disequilibrium at unlinked gene loci*](<https://doi.org/10.1007/s10592-005-9100-y>). *Conservation Genetics*.
-- [The Power of Single-Nucleotide Polymorphisms for Large-Scale Parentage Inference](<https://doi.org/10.1534/genetics.105.048074>). *Genetics*.
-- [A Comparison of Rarefaction and Bayesian Methods for Predicting the Allelic Richness of Future Samples on the Basis of Currently Available Samples](<https://doi.org/10.1093/jhered/esl030>). *Journal of Heredity*.
-- [Towards unbiased parentage assignment: combining genetic, behavioural and spatial data in a Bayesian framework](<https://doi.org/10.1111/j.1365-294x.2006.03050.x>). *Molecular Ecology*.
+[Publications from 2006](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2006).
 
 ### 2007
 
-- [Triadic IBD coefficients and applications to estimating pairwise relatedness](<https://doi.org/10.1017/s0016672307008798>). *Genetics Research*.
-- [Unbiased Estimator for Genetic Drift and Effective Population Size](<https://doi.org/10.1534/genetics.107.075481>). *Genetics*.
+[Publications from 2007](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2007).
 
 ### 2008
 
-- [A New Bayesian Method to Identify the Environmental Factors That Influence Recent Migration](<https://doi.org/10.1534/genetics.107.082560>). *Genetics*.
-- [COMPUTER PROGRAMS: on e samp : a program to estimate effective population size using approximate Bayesian computation](<https://doi.org/10.1111/j.1471-8286.2007.01997.x>). *Molecular Ecology Resources*.
-- [TECHNICAL ADVANCES: A maximum‐likelihood relatedness estimator allowing for negative relatedness values](<https://doi.org/10.1111/j.1471-8286.2007.01940.x>). *Molecular Ecology Resources*.
-- [Spatially Explicit Maximum Likelihood Methods for Capture–Recapture Studies](<https://doi.org/10.1111/j.1541-0420.2007.00927.x>). *Biometrics*.
-- [Individual increase in inbreeding allows estimating effective sizes from pedigrees](<https://doi.org/10.1186/1297-9686-40-4-359>). *Genetics Selection Evolution*.
-- [Estimation of effective number of breeders from molecular coancestry of single cohort sample](<https://doi.org/10.1111/j.1752-4571.2008.00015.x>). *Evolutionary Applications*.
-- [A HIERARCHICAL MODEL FOR SPATIAL CAPTURE–RECAPTURE DATA](<https://doi.org/10.1890/07-0601.1>). *Ecology*.
-- [G ST and its relatives do not measure differentiation](<https://doi.org/10.1111/j.1365-294x.2008.03887.x>). *Molecular Ecology*.
-- [USING CIRCUIT THEORY TO MODEL CONNECTIVITY IN ECOLOGY, EVOLUTION, AND CONSERVATION](<https://doi.org/10.1890/07-1861.1>). *Ecology*.
+[Publications from 2008](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2008).
 
 ### 2009
 
-- [Modeling misidentification errors in capture–recapture studies using photographic identification of evolving marks](<https://doi.org/10.1890/08-0304.1>). *Ecology*.
-- [A hierarchical model for estimating density in camera‐trap studies](<https://doi.org/10.1111/j.1365-2664.2008.01578.x>). *Journal of Applied Ecology*.
-- [Parentage and Sibship Inference From Multilocus Genotype Data Under Polygamy](<https://doi.org/10.1534/genetics.108.100214>). *Genetics*.
-- [A new method for estimating effective population sizes from a single sample of multilocus genotypes](<https://doi.org/10.1111/j.1365-294x.2009.04175.x>). *Molecular Ecology*.
-- [Inferring weak population structure with the assistance of sample group information](<https://doi.org/10.1111/j.1755-0998.2009.02591.x>). *Molecular Ecology Resources*.
-- [Bayesian inference in camera trapping studies for a class of spatial capture–recapture models](<https://doi.org/10.1890/08-1481.1>). *Ecology*.
-- [Open Capture–Recapture Models with Heterogeneity: II. Jolly–Seber Model](<https://doi.org/10.1111/j.1541-0420.2009.01361.x>). *Biometrics*.
-- [A simple method for estimating genetic diversity in large populations from finite sample sizes](<https://doi.org/10.1186/1471-2156-10-84>). *BMC Genetics*.
+[Publications from 2009](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2009).
 
 ### 2010
 
-- [ESTIMATION OF PARAMETERS OF INBREEDING AND GENETIC DRIFT IN POPULATIONS WITH OVERLAPPING GENERATIONS](<https://doi.org/10.1111/j.1558-5646.2010.00953.x>). *Evolution*.
-- [Individual heterogeneity in studies on marked animals using numerical integration: capture–recapture mixed models](<https://doi.org/10.1890/09-1903.1>). *Ecology*.
-- [Inferring landscape effects on gene flow: a new model selection framework](<https://doi.org/10.1111/j.1365-294x.2010.04745.x>). *Molecular ecology*.
-- [Spurious correlations and inference in landscape genetics](<https://doi.org/10.1111/j.1365-294x.2010.04656.x>). *Molecular Ecology*.
+[Publications from 2010](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2010).
 
 ### 2011
 
-- [A capture–recapture model for exploring multi‐species synchrony in survival](<https://doi.org/10.1111/j.2041-210x.2010.00050.x>). *Methods in Ecology and Evolution*.
-- [Estimation of effective population size from the rate of coancestry in pedigreed populations](<https://doi.org/10.1111/j.1439-0388.2010.00881.x>). *Journal of Animal Breeding and Genetics*.
-- [Estimating Divergence Time and Ancestral Effective Population Size of Bornean and Sumatran Orangutan Subspecies Using a Coalescent Hidden Markov Model](<https://doi.org/10.1371/journal.pgen.1001319>). *PLoS Genetics*.
-- [A new method for estimating animal abundance with two sources of data in capture–recapture studies](<https://doi.org/10.1111/j.2041-210x.2011.00091.x>). *Methods in Ecology and Evolution*.
-- [Estimating survival in photographic capture–recapture studies: overcoming misidentification error](<https://doi.org/10.1111/j.2041-210x.2011.00106.x>). *Methods in Ecology and Evolution*.
-- [sGD: software for estimating spatially explicit indices of genetic diversity](<https://doi.org/10.1111/j.1755-0998.2011.03035.x>). *Molecular Ecology Resources*.
-- [Using probability modelling and genetic parentage assignment to test the role of local mate availability in mating system variation](<https://doi.org/10.1111/j.1365-294x.2011.05252.x>). *Molecular Ecology*.
-- [Estimating Contemporary Effective Population Size on the Basis of Linkage Disequilibrium in the Face of Migration](<https://doi.org/10.1534/genetics.111.132233>). *Genetics*.
+[Publications from 2011](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2011).
 
 ### 2012
 
-- [Computationally Efficient Sibship and Parentage Assignment from Multilocus Marker Data](<https://doi.org/10.1534/genetics.111.138149>). *Genetics*.
-- [A new analytical approach to landscape genetic modelling: least-cost transect analysis and linear mixed models](<https://doi.org/10.1111/j.1365-294x.2012.05687.x>). *Molecular ecology*.
-- [Circuit Theory and Model-Based Inference for Landscape Connectivity](<https://doi.org/10.1080/01621459.2012.724647>). *Journal of the American Statistical Association*.
-- [An accurate formula to calculate exclusion power of marker sets in parentage assignment](<https://doi.org/10.1186/1297-9686-44-36>). *Genetics Selection Evolution*.
-- [Accounting for missing data in the estimation of contemporary genetic effective population size (Ne)](<https://doi.org/10.1111/1755-0998.12049>). *Molecular Ecology Resources*.
+[Publications from 2012](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2012).
 
 ### 2013
 
-- [Re-Evaluating Causal Modeling with Mantel Tests in Landscape Genetics](<https://doi.org/10.3390/d5010051>). *Diversity*.
-- [Integrating resource selection information with spatial capture–recapture](<https://doi.org/10.1111/2041-210x.12039>). *Methods in Ecology and Evolution*.
-- [Using multilevel models to identify drivers of landscape-genetic structure among management areas](<https://doi.org/10.1111/mec.12359>). *Molecular ecology*.
-- [A spatial capture–recapture model to estimate fish survival and location from linear continuous monitoring arrays](<https://doi.org/10.1139/cjfas-2013-0198>). *Canadian Journal of Fisheries and Aquatic Sciences*.
-- [Estimating true instead of apparent survival using spatial C ormack– J olly– S eber models](<https://doi.org/10.1111/2041-210x.12134>). *Methods in Ecology and Evolution*.
-- [Hierarchical spatial capture–recapture models: modelling population density in stratified populations](<https://doi.org/10.1111/2041-210x.12135>). *Methods in Ecology and Evolution*.
-- [Separating mortality and emigration: modelling space use, dispersal and survival with robust‐design spatial capture–recapture data](<https://doi.org/10.1111/2041-210x.12133>). *Methods in Ecology and Evolution*.
+[Publications from 2013](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2013).
 
 ### 2014
 
-- [Hierarchical modelling of population growth rate from individual capture–recapture data](<https://doi.org/10.1111/2041-210x.12194>). *Methods in Ecology and Evolution*.
-- [Detecting past changes of effective population size](<https://doi.org/10.1111/eva.12170>). *Evolutionary Applications*.
-- [Effects of Overlapping Generations on Linkage Disequilibrium Estimates of Effective Population Size](<https://doi.org/10.1534/genetics.114.164822>). *Genetics*.
-- [Maximum likelihood estimation for model Mt,α for capture–recapture data with misidentification](<https://doi.org/10.1111/biom.12195>). *Biometrics*.
-- [MEMGENE: Spatial pattern detection in genetic distance data](<https://doi.org/10.1111/2041-210x.12240>). *Methods in Ecology and Evolution*.
-- [Quantitative analysis of low-density SNP data for parentage assignment and estimation of family contributions to pooled samples](<https://doi.org/10.1186/s12711-014-0051-y>). *Genetics Selection Evolution*.
-- [A general framework for animal density estimation from acoustic detections across a fixed microphone array](<https://doi.org/10.1111/2041-210x.12291>). *Methods in Ecology and Evolution*.
-- [Probit models for capture–recapture data subject to imperfect detection, individual heterogeneity and misidentification](<https://doi.org/10.1214/14-aoas783>). *The Annals of Applied Statistics*.
-- [Allelic Richness following Population Founding Events – A Stochastic Modeling Framework Incorporating Gene Flow and Genetic Drift](<https://doi.org/10.1371/journal.pone.0115203>). *PLoS ONE*.
+[Publications from 2014](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2014).
 
 ### 2015
 
-- [Estimating Effective Population Size from Temporally Spaced Samples with a Novel, Efficient Maximum-Likelihood Algorithm](<https://doi.org/10.1534/genetics.115.174904>). *Genetics*.
-- [Spatial capture–recapture models allowing Markovian transience or dispersal](<https://doi.org/10.1007/s10144-015-0524-z>). *Population Ecology*.
+[Publications from 2015](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2015).
 
 ### 2016
 
-- [Close-Kin Mark-Recapture](<https://doi.org/10.1214/16-sts552>). *Statistical Science*.
-- [Trace-Contrast Models for Capture–Recapture Without Capture Histories](<https://doi.org/10.1214/16-sts551>). *Statistical Science*.
+[Publications from 2016](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2016).
 
 ### 2017
 
-- [Pedigree reconstruction from SNP data: parentage assignment, sibship clustering and beyond](<https://doi.org/10.1111/1755-0998.12665>). *Molecular Ecology Resources*.
-- [Developing approaches for linear mixed modeling in landscape genetics through landscape‐directed dispersal simulations](<https://doi.org/10.1002/ece3.2825>). *Ecology and Evolution*.
-- [Contribution of spatial heterogeneity in effective population sizes to the variance in pairwise measures of genetic differentiation](<https://doi.org/10.1111/2041-210x.12820>). *Methods in Ecology and Evolution*.
-- [Estimating pairwise relatedness in a small sample of individuals](<https://doi.org/10.1038/hdy.2017.52>). *Heredity*.
+[Publications from 2017](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2017).
 
 ### 2018
 
-- [A fast likelihood solution to the genetic clustering problem](<https://doi.org/10.1111/2041-210x.12968>). *Methods in Ecology and Evolution*.
-- [Integrating telemetry data into spatial capture–recapture modifies inferences on multi‐scale resource selection](<https://doi.org/10.1002/ecs2.2203>). *Ecosphere*.
-- [A local evaluation of the individual state‐space to scale up Bayesian spatial capture–recapture](<https://doi.org/10.1002/ece3.4751>). *Ecology and Evolution*.
+[Publications from 2018](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2018).
 
 ### 2019
 
-- [Open Population Maximum Likelihood Spatial Capture-Recapture](<https://doi.org/10.1111/biom.13078>). *Biometrics*.
-- [Fast evaluation of study designs for spatially explicit capture–recapture](<https://doi.org/10.1111/2041-210x.13239>). *Methods in Ecology and Evolution*.
-- [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>). *Molecular Biology and Evolution*.
+[Publications from 2019](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2019).
 
 ### 2020
 
-- [Multiple observation processes in spatial capture–recapture models: How much do we gain?](<https://doi.org/10.1002/ecy.3030>). *Ecology*.
-- [A spatial capture–recapture model to estimate call rate and population density from passive acoustic surveys](<https://doi.org/10.1111/2041-210x.13522>). *Methods in Ecology and Evolution*.
+[Publications from 2020](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2020).
 
 ### 2021
 
-- [Efficient estimation of large‐scale spatial capture–recapture models](<https://doi.org/10.1002/ecs2.3385>). *Ecosphere*.
-- [Optimal sampling design for spatial capture–recapture](<https://doi.org/10.1002/ecy.3262>). *Ecology*.
-- [Evaluating and integrating spatial capture–recapture models with data of variable individual identifiability](<https://doi.org/10.1002/eap.2405>). *Ecological Applications*.
-- [A spatial capture–recapture model for group‐living species](<https://doi.org/10.1002/ecy.3576>). *Ecology*.
+[Publications from 2021](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2021).
 
 ### 2022
 
-- [Modeling minimum viable population size with multiple genetic problems of small populations](<https://doi.org/10.1111/cobi.13940>). *Conservation Biology*.
-- [Estimating animal abundance at multiple scales by spatially explicit capture–recapture](<https://doi.org/10.1002/eap.2638>). *Ecological Applications*.
-- [A flexible and efficient B ayesian implementation of point process models for spatial capture–recapture data](<https://doi.org/10.1002/ecy.3887>). *Ecology*.
+[Publications from 2022](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2022).
 
 ### 2023
 
-- [Modelling spatially autocorrelated detection probabilities in spatial capture-recapture using random effects](<https://doi.org/10.1016/j.ecolmodel.2023.110324>). *Ecological Modelling*.
+[Publications from 2023](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2023).
 
 ### 2024
 
-- [Ghostbusting—Reducing bias due to identification errors in spatial capture‐recapture histories](<https://doi.org/10.1111/2041-210x.14326>). *Methods in Ecology and Evolution*.
-- [Estimating effective population size using close‐kin mark–recapture](<https://doi.org/10.1111/2041-210x.14419>). *Methods in Ecology and Evolution*.
+[Publications from 2024](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2024).
 
 ### 2025
 
-- [Genomic Prediction of Individual Inbreeding Levels for the Management of Genetic Diversity in Populations With Small Effective Size](<https://doi.org/10.1111/1755-0998.14068>). *Molecular Ecology Resources*.
-- [Mechanistic home range capture–recapture models for the estimation of population density and landscape connectivity](<https://doi.org/10.1002/ecy.70046>). *Ecology*.
+[Publications from 2025](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md#2025).
