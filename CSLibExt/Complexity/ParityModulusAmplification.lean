@@ -18,6 +18,7 @@ import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -54,15 +55,6 @@ def modelCount (f : Formula) : ℕ :=
 
 /-- Formula size charged for the explicit variable universe as well as gates and a root. -/
 def weight (f : Formula) : ℕ := f.arity + f.body.size + 1
-
-private def split (n m : ℕ) : (Fin (n + m) → Bool) ≃ (Fin n → Bool) × (Fin m → Bool) where
-  toFun σ := (fun i => σ (Fin.castAdd m i), fun j => σ (Fin.natAdd n j))
-  invFun p := Fin.addCases p.1 p.2
-  left_inv σ := by
-    funext i
-    refine Fin.addCases (fun j => ?_) (fun j => ?_) i <;> simp
-  right_inv p := by
-    apply Prod.ext <;> funext j <;> simp
 
 /-- Replace each variable by the variable at its new index, without copying extra gates. -/
 def rename {n m : ℕ} (f : BooleanFormula n) (ι : Fin n → Fin m) : BooleanFormula m :=
@@ -119,9 +111,6 @@ def add (f g : Formula) : Formula :=
     .or (.and (.not s) (.and (rename f.body l) (zeroTests r)))
       (.and s (.and (zeroTests l) (rename g.body r)))⟩
 
-private theorem sum_eq_ite {α : Type*} [Fintype α] [DecidableEq α] (v : α) :
-    (∑ a : α, if a = v then (1 : ℕ) else 0) = 1 := by simp
-
 /-- The disjoint-variable conjunction multiplies the two model counts. -/
 theorem modelCount_multiply (f g : Formula) :
     modelCount (multiply f g) = modelCount f * modelCount g := by
@@ -129,19 +118,21 @@ theorem modelCount_multiply (f g : Formula) :
   let a (u : Fin (f.arity + g.arity) → Bool) : ℕ :=
     if (multiply f g).body.eval u then 1 else 0
   calc
-    modelCount (multiply f g) = ∑ p, a ((split f.arity g.arity).symm p) :=
-      ((split f.arity g.arity).symm.sum_comp a).symm
+    modelCount (multiply f g) = ∑ p, a ((Fin.appendEquiv (α := Bool) f.arity g.arity) p) :=
+      ((Fin.appendEquiv (α := Bool) f.arity g.arity).sum_comp a).symm
     _ = modelCount f * modelCount g := ?_
   simp only [a, Fintype.sum_prod_type, multiply, BooleanFormula.eval, eval_rename]
   have forma (u : Fin f.arity → Bool) (v : Fin g.arity → Bool) :
-      (if f.body.eval (((split f.arity g.arity).symm (u, v)) ∘ Fin.castAdd g.arity) &&
-        g.body.eval (((split f.arity g.arity).symm (u, v)) ∘ Fin.natAdd f.arity) then
+      (if f.body.eval
+          (Fin.appendEquiv (α := Bool) f.arity g.arity (u, v) ∘ Fin.castAdd g.arity) &&
+        g.body.eval
+          (Fin.appendEquiv (α := Bool) f.arity g.arity (u, v) ∘ Fin.natAdd f.arity) then
         (1 : ℕ) else 0) =
       (if f.body.eval u then 1 else 0) * (if g.body.eval v then 1 else 0) := by
-    have hl : ((split f.arity g.arity).symm (u, v)) ∘ Fin.castAdd g.arity = u := by
-      funext j; simp [split]
-    have hr : ((split f.arity g.arity).symm (u, v)) ∘ Fin.natAdd f.arity = v := by
-      funext j; simp [split]
+    have hl : ((Fin.appendEquiv (α := Bool) f.arity g.arity) (u, v)) ∘ Fin.castAdd g.arity = u := by
+      funext j; simp [Fin.appendEquiv]
+    have hr : ((Fin.appendEquiv (α := Bool) f.arity g.arity) (u, v)) ∘ Fin.natAdd f.arity = v := by
+      funext j; simp [Fin.appendEquiv]
     rw [hl, hr]
     cases f.body.eval u <;> cases g.body.eval v <;> simp
   simp_rw [forma]
@@ -151,15 +142,15 @@ theorem modelCount_multiply (f g : Formula) :
 private def tagged (n m : ℕ) :
     (Bool × ((Fin n → Bool) × (Fin m → Bool))) ≃ (Fin (n + m + 1) → Bool) :=
   (Equiv.prodComm _ _).trans <|
-    (Equiv.prodCongr (split n m).symm (Equiv.funUnique (Fin 1) Bool).symm).trans
-      (split (n + m) 1).symm
+    (Equiv.prodCongr (Fin.appendEquiv (α := Bool) n m) (Equiv.funUnique (Fin 1) Bool).symm).trans
+      (Fin.appendEquiv (α := Bool) (n + m) 1)
 
 private theorem eval_add_tagged (f g : Formula) (b : Bool)
     (u : Fin f.arity → Bool) (v : Fin g.arity → Bool) :
     (add f g).body.eval (tagged f.arity g.arity (b, (u, v))) = true ↔
       if b then u = (fun _ => false) ∧ g.body.eval v = true
       else f.body.eval u = true ∧ v = (fun _ => false) := by
-  cases b <;> simp [tagged, split, add, BooleanFormula.eval, eval_rename,
+  cases b <;> simp [tagged, Fin.appendEquiv, add, BooleanFormula.eval, eval_rename,
     eval_zeroTests, Function.comp_def, funext_iff]
 
 /-- The selector sum adds the two model counts without multiplicity from inactive variables. -/
@@ -191,7 +182,8 @@ theorem modelCount_add (f g : Formula) : modelCount (add f g) = modelCount f + m
       have h2 := (Fintype.sum_mul_sum
         (fun u : Fin f.arity → Bool => if f.body.eval u then (1 : Nat) else 0)
         (fun v : Fin g.arity → Bool => if v = fun _ => false then 1 else 0)).symm
-      exact (congrArg₂ Nat.add h1 h2).trans (by rw [sum_eq_ite, sum_eq_ite, one_mul, mul_one]; rfl)
+      exact (congrArg₂ Nat.add h1 h2).trans (by
+        rw [Fintype.sum_ite_eq', Fintype.sum_ite_eq', one_mul, mul_one]; rfl)
     _ = _ := Nat.add_comm ..
 
 private theorem weight_multiply (f g : Formula) :
@@ -221,7 +213,8 @@ def threeChoices : Formula := ⟨2, .not (.and (.input 0) (.input 1))⟩
 private theorem count_fourChoices : modelCount fourChoices = 4 := by decide +kernel
 private theorem count_threeChoices : modelCount threeChoices = 3 := by decide +kernel
 
-/-- One count-amplification round, using independent copies in all products. -/
+/-- Take the selector sum of four choices times three independent copies of `f`
+and three choices times four independent copies of `f`. Products use disjoint variables. -/
 def round (f : Formula) : Formula :=
   let square := multiply f f
   let cube := multiply square f
@@ -320,7 +313,8 @@ private theorem addWork_le (f g : Formula) : addWork f g ≤ 8 * (weight f + wei
   unfold addWork weight
   omega
 
-private theorem weight_round (f : Formula) : weight (round f) ≤ 64 * weight f := by
+/-- One round increases the weight by at most a factor of 64. -/
+theorem weight_round (f : Formula) : weight (round f) ≤ 64 * weight f := by
   let s := multiply f f
   let c := multiply s f
   let q := multiply s s
@@ -405,7 +399,9 @@ private theorem constructionWork_le (f : Formula) (r : ℕ) :
         Nat.mul_le_mul_right _ (by decide : 2 ≤ 64)
       _ = 256 * (64 ^ (r + 1) * weight f) := by rw [pow_succ]; ac_rfl
 
-private theorem roundMultiplier_le (m : ℕ) :
+/-- After `Nat.clog 2 (m + 1)` rounds, the accumulated factor of 64 is at most
+`(2 * (m + 1)) ^ 6`. -/
+theorem roundMultiplier_le (m : ℕ) :
     64 ^ Nat.clog 2 (m + 1) ≤ (2 * (m + 1)) ^ 6 := by
   have hp : 2 ^ Nat.clog 2 (m + 1) ≤ 2 * (m + 1) := by
     by_cases hm : m = 0
