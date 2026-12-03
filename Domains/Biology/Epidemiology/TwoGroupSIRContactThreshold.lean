@@ -24,6 +24,7 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 
 /-!
 # School-contact threshold for the dominant growth rate of a two-group SIR outbreak
@@ -37,7 +38,8 @@ matrix `A = (β_ij S_i(0))` (`reproductionMatrix`).
 With `a₁₂, a₂₁, a₂₂ > 0` fixed, the leading eigenvalue `λmax(a₁₁)` of `!![a₁₁, a₁₂; a₂₁, a₂₂]`
 (`MathlibExt.Biology.Dynamics.TuringBranches.leadingEigenvalue`) is a strictly increasing,
 strictly convex function of the in-school entry `a₁₁`, and its slope is a sigmoid in `a₁₁` whose
-inflection is at `a₁₁ = a₂₂`, that is, at `β₁₁ = β₂₂ S_2(0) / S_1(0)` when `S_1(0) > 0`.
+inflection is at `a₁₁ = a₂₂`. For `a₁₁ = β₁₁ S_1(0)` and `a₂₂ = β₂₂ S_2(0)` with `S_1(0) > 0`,
+this is the in-school transmission rate `β₁₁ = β₂₂ S_2(0) / S_1(0)`.
 
 ## Main definitions
 
@@ -48,13 +50,15 @@ inflection is at `a₁₁ = a₂₂`, that is, at `β₁₁ = β₂₂ S_2(0) / 
 ## Main results
 
 * `school_contact_threshold`: let `a₁₂, a₂₁, a₂₂ > 0`. The infected equations linearize to
-  `I' = (A - Id) I` at every disease-free state, and `a₁₁ = a₂₂` is `β₁₁ = β₂₂ S_2(0) / S_1(0)`
-  when `S_1(0) > 0`. For every real `a₁₁` the eigenvalues of `!![a₁₁, a₁₂; a₂₁, a₂₂]` are real
-  numbers `λmin < λmax`, `λmax` is given by the explicit formula, and every solution of the
-  linearized system is `e^{-t} (e^{λmax t} W + e^{λmin t} V)` for `t ≥ 0`, with `W` an eigenvector
-  for `λmax` whose components are positive when `I(0) ≥ 0` and `I(0) ≠ 0`. The function `λmax`
-  is strictly increasing and strictly convex, with the explicit slope `λ'max`, which is strictly
-  increasing with values in `(0, 1)` and limits `0` and `1` at `-∞` and `∞`, satisfies
+  `I' = (A - Id) I` at every disease-free state, and for `S_1(0) > 0` the entries of
+  `A = (β_ij S_i(0))` satisfy `a₁₁ < a₂₂` iff `β₁₁ < β₂₂ S_2(0) / S_1(0)`, and likewise with `=`.
+  For every real `a₁₁` the eigenvalues of `!![a₁₁, a₁₂; a₂₁, a₂₂]` are real numbers
+  `λmin < λmax`, and `λmax` is given by the explicit formula. For every `I(0)`, the function
+  `e^{-t} (e^{λmax t} W + e^{λmin t} V)` solves the linearized system for `t ≥ 0` and every
+  solution equals it there, where `W + V = I(0)`, `A W = λmax W`, `A V = λmin V`, and both
+  components of `W` are positive when `I(0) ≥ 0` and `I(0) ≠ 0`. The function `λmax` is strictly
+  increasing and strictly convex, with the explicit slope `λ'max`, which is strictly increasing
+  with values in `(0, 1)` and limits `0` and `1` at `-∞` and `∞`, satisfies
   `λ'max(0) < a₁₂ a₂₁ / a₂₂²` and `λ'max(2 a₂₂) > 1 - a₁₂ a₂₁ / a₂₂²`, is strictly convex for
   `a₁₁ ≤ a₂₂` and strictly concave for `a₁₁ ≥ a₂₂`, and changes fastest at `a₂₂`. For
   `0 < α < a₂₂ / √(a₁₂ a₂₁)` the two ratio bounds `≥ 2α / (√(4 + α²) - α)` hold. For
@@ -563,7 +567,8 @@ private theorem hasFDerivAt_infected (β : Matrix (Fin 2) (Fin 2) ℝ) (S₀ R�
 
 private theorem tendsto_exp_mul_atTop {r : ℝ} (hr : r < 0) :
     Tendsto (fun t => Real.exp (r * t)) atTop (𝓝 0) :=
-  Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hr)
+  (MathlibExt.Biology.Biophysics.CompartmentKinetics.tendsto_exp_neg_mul (neg_pos.2 hr)).congr
+    fun t => by rw [neg_neg]
 
 private theorem exp_scale (l r t : ℝ) :
     Real.exp ((1 - l) * t) * (Real.exp (-t) * Real.exp (r * t)) = Real.exp ((r - l) * t) := by
