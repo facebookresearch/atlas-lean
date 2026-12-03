@@ -2036,6 +2036,7 @@
   "WantedExt/Geometry/IntegralHeptagonGeneralPositionAMR38Problem0008Wanted": {"to": "Geometry/discrete-geometry", "title": "Integral heptagons in general position"},
   "WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted": {"to": "Geometry/discrete-geometry", "title": "The joints problem"},
   "WantedExt/Geometry/KuperbergInnerProductVarianceAIMConvexGeometryProblem13Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
+  "WantedExt/Geometry/LatticeNormalizedVolumeBarycenterWanted": {"to": "Geometry/convex-geometry/extremal-volume-and-area-bounds", "title": "Ehrhart volume inequality"},
   "WantedExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted": {"to": "Geometry/discrete-geometry", "title": "Lines avoiding a set of blockers"},
   "WantedExt/Geometry/LinesInEuclideanThreeSpaceShared": {"to": "Geometry/discrete-geometry", "title": "Lines in three-dimensional Euclidean space"},
   "WantedExt/Geometry/MilnorConjectureKirbyProblem515Wanted": {"to": "Geometry/riemannian-geometry", "title": "Curvature of Riemannian manifolds"},

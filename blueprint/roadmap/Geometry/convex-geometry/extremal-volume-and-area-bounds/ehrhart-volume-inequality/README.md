@@ -1,5 +1,8 @@
 # Ehrhart volume inequality
 
+- [Lattice-normalized volume](lattice-normalized-volume.md)
+- [Barycenter](lattice-barycenter.md)
+- [Centered body](centered-body.md)
 - [Lattice-normalized volume and barycenter](lattice-normalized-volume-and-barycenter.md)
 - [The centered dilation of the standard simplex](centered-simplex.md)
 - [Barycenter of the centered simplex](barycenter-of-the-centered-simplex.md)
