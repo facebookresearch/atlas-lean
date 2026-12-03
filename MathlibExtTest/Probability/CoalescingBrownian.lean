@@ -282,4 +282,48 @@ private theorem zeroMarks : (piPoissonKernel (Fin 2) (fun _ => 0)).map
   rw [piPoissonKernel_apply, map_sum_pi_poissonMeasure]
   simp [poissonMeasure_zero]
 
+-- A two-coordinate product row selects the corresponding sample, not a common coordinate.
+private theorem product_coordinates {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
+    (hm : ∀ t, Measurable (B t)) (t : ℝ≥0) (x y : Ω) :
+    (Drivers.ofProduct hB hm 2).noise 0 t ![x, y] = B t x ∧
+      (Drivers.ofProduct hB hm 2).noise 1 t ![x, y] = B t y := ⟨rfl, rfl⟩
+
+-- Translation is pathwise; the grid-start interpretation needs zero initial displacement.
+private theorem nonzero_displacement_start :
+    gridPaths .line (n := 2) (fun _ _ => 1) 0 0 = 3 / 2 := by
+  classical
+  let x (i : Fin 2) (_ : ℝ≥0) : ℝ := ((i.val : ℝ) + 1) / 2 + 1
+  have ord : List.finRange 2 = [0, 1] := by decide
+  have h0 : attachPath x 0 = x := by simp [attachPath]
+  change coalesce x 0 0 = _
+  simp only [coalesce, ord, List.foldl_cons, List.foldl_nil, h0]
+  norm_num [attachPath, Function.update, x]
+
+-- The size-one class uses both singleton occupations. Size zero and the whole sample
+-- are excluded even if the whole-sample block persists forever.
+private theorem two_label_spectrum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (D : Drivers 2 P) (g : Geometry) (ω : Ω) :
+    D.totalLength g 1 ω = occupation (D.paths g ω) {0} + occupation (D.paths g ω) {1} ∧
+    (∀ i, D.branchLength g i 0 ω = 0 ∧ D.branchLength g i 2 ω = 0) ∧
+    D.totalLength g 2 ω = 0 := by
+  have h₀ : run g 2 0 1 = {0} := by cases g <;> decide +kernel
+  have h₁ : run g 2 1 1 = {1} := by cases g <;> decide +kernel
+  simp [Drivers.totalLength, Drivers.branchLength, Finset.sum_range_succ, h₀, h₁]
+
+-- The very event used by the edge-negligibility statement: with n=2 and length one,
+-- thresholds 1, 2, 3 lie below, exactly at, and above the scaled length.
+private theorem edge_tail_boundary :
+    (∀ (n : ℕ) (_ : 0 < n) (ε : ℝ) (_ : 0 < ε),
+      () ∈ scaledLengthTail n ε (fun _ : Unit => ⊤)) ∧
+    () ∈ scaledLengthTail 2 1 (fun _ : Unit => 1) ∧
+    () ∈ scaledLengthTail 2 2 (fun _ : Unit => 1) ∧
+    () ∉ scaledLengthTail 2 3 (fun _ : Unit => 1) ∧
+    () ∉ scaledLengthTail 2 1 (fun _ : Unit => 0) := by
+  refine ⟨?_, ?_⟩
+  · intro n hn ε _
+    have hn' : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast hn.ne'
+    simp [scaledLengthTail, hn']
+  · norm_num [scaledLengthTail]
+
 end CoalescingBrownianTest

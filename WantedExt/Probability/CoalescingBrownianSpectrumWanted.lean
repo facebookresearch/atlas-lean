@@ -30,9 +30,9 @@ open scoped ENNReal Topology
 
 namespace ProbabilityTheory.CoalescingBrownian
 
-/-- The proper run lengths in §1.3 are random variables. The total is finite almost surely:
-it counts finitely many proper blocks before the last meeting. This distinguishes a path of
-infinite duration from the infinite *expectation* of a finite random duration. -/
+/-- For `0 < m < n`, each proper run length agrees almost everywhere with a measurable
+function. The total length of the size class is finite almost surely. These are regularity
+properties of the lengths in §1.3, not assertions about the finiteness of their means. -/
 theorem_wanted properLength_regular {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {n m : ℕ} (D : Drivers n P) (g : Geometry)
     (hm : 0 < m) (hmn : m < n) :
@@ -53,19 +53,20 @@ theorem_wanted edge_branch_mean {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     (∫⁻ ω, D.branchLength .line 0 m ω ∂P) = ⊤ ∧
       (∫⁻ ω, D.branchLength .line (n - m) m ω ∂P) = ⊤
 
-/-- The scaled left and right edge lengths separately vanish in probability, despite their
-infinite expectations (start of the proof in §4.2). The end flag selects one of the two
-proper linear runs. -/
+/-- For fixed `m > 0`, the scaled left and right linear edge lengths each converge to zero
+in probability (§4.2). For each finite positive threshold the event includes equality and,
+when `n > 0`, an infinite length. The infinite expectations are stated in `edge_branch_mean`. -/
 theorem_wanted edgeLength_negligible {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (P n)]
     (D : ∀ n, Drivers n (P n)) (rightEnd : Bool) {m : ℕ} (hm : 0 < m) :
-    ∀ ε : ℝ, 0 < ε → Tendsto (fun n => P n {ω | ε ≤ (n : ℝ) *
-      ((D n).branchLength .line (if rightEnd then n - m else 0) m ω).toReal}) atTop (𝓝 0)
+    ∀ ε : ℝ, 0 < ε → Tendsto (fun n => P n (scaledLengthTail n ε
+      ((D n).branchLength .line (if rightEnd then n - m else 0) m))) atTop (𝓝 0)
 
 /-- Shuai, Theorem 1.1: on the line and on the circle, for each fixed `m ≥ 1`, `n Lₙ,ₘ`
 converges to one in probability. Only each row's law enters this formulation; no coupling
-between different sample sizes is assumed. `Lₙ,ₘ` is zero for the finitely many `n ≤ m`,
-and is finite almost surely for `n > m`. -/
+between different sample sizes is assumed. The real deviation uses `Lₙ,ₘ.toReal`; zero is
+assigned to the finitely many rows `n ≤ m`. Almost-sure finiteness in each proper row
+is the separate assertion `properLength_regular`, not a conclusion of this limit. -/
 theorem_wanted totalLength_weakLaw {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (P n)]
     (D : ∀ n, Drivers n (P n)) (g : Geometry) {m : ℕ} (hm : 0 < m) :
