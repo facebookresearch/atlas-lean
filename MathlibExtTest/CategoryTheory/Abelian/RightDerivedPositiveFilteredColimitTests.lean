@@ -38,7 +38,7 @@ private theorem three_smul_hom (X : C) (f : Q ⟶ X) : (3 : ℤ) • f = 0 := by
   have hQ : (3 : ℤ) • (𝟙 Q : Q ⟶ Q) = 0 := by
     ext x
     change (3 : ℤ) • x = 0
-    change (3 : ZMod 3) * x = 0
+    rw [zsmul_eq_mul]
     norm_num
   calc
     (3 : ℤ) • f = ((3 : ℤ) • 𝟙 Q) ≫ f := by simp
@@ -163,7 +163,12 @@ private theorem stage_one_ne_zero_stage : stageClass 1 ≠ stageClass 0 := by
   exact twice_rawClass_ne_self hd
 
 private theorem stage_zero_three : (3 : ℕ) • stageClass 0 = 0 := by
-  rw [stageClass, ← map_nsmul, rawClass_three, map_zero]
+  change (3 : ℕ) •
+    ((NatTrans.rightDerived (colimit.ι (RightDerivedColimit.underlying Phi) 0) 1).app Z).hom
+      rawClass = 0
+  rw [← map_nsmul
+    ((NatTrans.rightDerived (colimit.ι (RightDerivedColimit.underlying Phi) 0) 1).app Z).hom
+      3 rawClass, rawClass_three, map_zero]
 
 example :
     (∀ n : ℕ, ¬ IsTerminal n) ∧

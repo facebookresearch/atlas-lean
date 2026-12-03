@@ -41,7 +41,8 @@ private theorem lifted_hom_integer_zero (f : liftedQ ⟶ liftedZ) : f = 0 := by
   ext x
   have hthree : (3 : ℕ) • x = 0 := by
     apply ULift.ext
-    change (3 : ZMod 3) * x.down = 0
+    change (3 : ℕ) • x.down = 0
+    rw [nsmul_eq_mul]
     norm_num
   have hvalue : (3 : ℕ) • f.hom x = 0 := by rw [← map_nsmul, hthree, map_zero]
   have hdown : (3 : ℕ) • (f.hom x).down = 0 := congrArg ULift.down hvalue
@@ -59,7 +60,7 @@ private theorem source_zero_integer_isZero : IsZero ((A.rightDerived 0).obj Z) :
   (Iso.isZero_iff (A.rightDerivedZeroIsoSelf.app Z)).2 source_integer_isZero
 
 private def sourceIdentity : (A.rightDerived 0).obj Q :=
-  (A.toRightDerivedZero.app Q) (𝟙 liftedQ)
+  (A.toRightDerivedZero.app Q).hom (show A.obj Q from 𝟙 liftedQ)
 
 private def sourceBoundary : (A.rightDerived 0).obj Q ⟶ (A.rightDerived 1).obj Z :=
   (A.rightDerivedConnecting 0).app ⟨S, shortExact⟩
@@ -71,16 +72,20 @@ private instance sourceBoundary_mono : Mono sourceBoundary := by
 
 private theorem sourceIdentity_ne_zero : sourceIdentity ≠ 0 := by
   intro h
-  have hid : (𝟙 liftedQ : liftedQ ⟶ liftedQ) = 0 :=
+  let e : A.obj Q := 𝟙 liftedQ
+  have hzero : (A.toRightDerivedZero.app Q).hom e = (A.toRightDerivedZero.app Q).hom 0 := by
+    rw [map_zero]
+    exact h
+  have he : e = 0 :=
     (AddCommGrpCat.mono_iff_injective (A.toRightDerivedZero.app Q)).1
-      (inferInstance : Mono (A.toRightDerivedZero.app Q))
-      (by simpa only [sourceIdentity, map_zero] using h)
+      (inferInstance : Mono (A.toRightDerivedZero.app Q)) hzero
+  have hid : (𝟙 liftedQ : liftedQ ⟶ liftedQ) = 0 := he
   have hone := ConcreteCategory.congr_hom hid (ULift.up (1 : ZMod 3))
   have hdown : (1 : ZMod 3) = 0 := congrArg ULift.down hone
   exact (by decide : (1 : ZMod 3) ≠ 0) hdown
 
 -- The source class is a genuine boundary before any precomposition comparison is defined.
-private def sourceClass : (A.rightDerived 1).obj Z := sourceBoundary sourceIdentity
+private def sourceClass : (A.rightDerived 1).obj Z := sourceBoundary.hom sourceIdentity
 
 private theorem sourceClass_ne_zero : sourceClass ≠ 0 := by
   intro h
@@ -92,15 +97,18 @@ private theorem sourceClass_ne_zero : sourceClass ≠ 0 := by
 private theorem lifted_identity_three : (3 : ℕ) • (𝟙 liftedQ : liftedQ ⟶ liftedQ) = 0 := by
   ext x
   apply ULift.ext
-  change (3 : ZMod 3) * x.down = 0
+  change (3 : ℕ) • x.down = 0
+  rw [nsmul_eq_mul]
   norm_num
 
 private theorem sourceClass_three : (3 : ℕ) • sourceClass = 0 := by
+  let e : A.obj Q := 𝟙 liftedQ
+  have he : (3 : ℕ) • e = 0 := lifted_identity_three
   have hidentity : (3 : ℕ) • sourceIdentity = 0 := by
-    change (3 : ℕ) • (A.toRightDerivedZero.app Q) (𝟙 liftedQ) = 0
-    rw [← map_nsmul, lifted_identity_three, map_zero]
-  change (3 : ℕ) • sourceBoundary sourceIdentity = 0
-  rw [← map_nsmul, hidentity, map_zero]
+    change (3 : ℕ) • (A.toRightDerivedZero.app Q).hom e = 0
+    rw [← map_nsmul (A.toRightDerivedZero.app Q).hom 3 e, he, map_zero]
+  change (3 : ℕ) • sourceBoundary.hom sourceIdentity = 0
+  rw [← map_nsmul sourceBoundary.hom 3 sourceIdentity, hidentity, map_zero]
 
 private theorem sourceClass_twice_ne_self : (2 : ℕ) • sourceClass ≠ sourceClass := by
   intro h
@@ -113,7 +121,7 @@ private abbrev mappedRow := S.map T
 private theorem mapped_shortExact : mappedRow.ShortExact := precompShortExact T S shortExact
 
 private def targetIdentity : (B.rightDerived 0).obj liftedQ :=
-  (B.toRightDerivedZero.app liftedQ) (𝟙 liftedQ)
+  (B.toRightDerivedZero.app liftedQ).hom (show B.obj liftedQ from 𝟙 liftedQ)
 
 private def targetBoundary :
     (B.rightDerived 0).obj liftedQ ⟶ (B.rightDerived 1).obj liftedZ :=
@@ -141,9 +149,9 @@ private theorem comparison_identity : comparisonZero sourceIdentity = targetIden
     (inferInstance : Mono (B.rightDerivedZeroIsoSelf.hom.app liftedQ))
   have hc := ConcreteCategory.congr_hom comparison_zero_normalization sourceIdentity
   have ha := ConcreteCategory.congr_hom
-    (A.rightDerivedZeroIsoSelf_inv_hom_id_app Q) (𝟙 liftedQ)
+    (A.rightDerivedZeroIsoSelf_inv_hom_id_app Q) (show A.obj Q from 𝟙 liftedQ)
   have hb := ConcreteCategory.congr_hom
-    (B.rightDerivedZeroIsoSelf_inv_hom_id_app liftedQ) (𝟙 liftedQ)
+    (B.rightDerivedZeroIsoSelf_inv_hom_id_app liftedQ) (show B.obj liftedQ from 𝟙 liftedQ)
   exact hc.trans (ha.trans hb.symm)
 
 private theorem comparison_boundary :
@@ -167,35 +175,45 @@ private def targetTwice : B ⟶ B := (2 : ℤ) • 𝟙 B
 private theorem source_twice_zero :
     (NatTrans.rightDerived sourceTwice 0).app Q sourceIdentity =
       (2 : ℕ) • sourceIdentity := by
+  let e : A.obj Q := 𝟙 liftedQ
   have h := ConcreteCategory.congr_hom
-    (NatTrans.rightDerived_toRightDerivedZero sourceTwice Q) (𝟙 liftedQ)
+    (NatTrans.rightDerived_toRightDerivedZero sourceTwice Q) e
   change (NatTrans.rightDerived sourceTwice 0).app Q sourceIdentity =
-    (A.toRightDerivedZero.app Q) ((sourceTwice.app Q) (𝟙 liftedQ)) at h
-  exact h.trans (by simp [sourceTwice, sourceIdentity, two_zsmul, two_nsmul])
+    (A.toRightDerivedZero.app Q).hom ((sourceTwice.app Q).hom e) at h
+  have ht : (sourceTwice.app Q).hom e = (2 : ℕ) • e := by
+    change (2 : ℤ) • e = (2 : ℕ) • e
+    simp only [two_zsmul, two_nsmul]
+  rw [ht] at h
+  exact h.trans (map_nsmul (A.toRightDerivedZero.app Q).hom 2 e)
 
 private theorem target_twice_zero :
     (NatTrans.rightDerived targetTwice 0).app liftedQ targetIdentity =
       (2 : ℕ) • targetIdentity := by
+  let e : B.obj liftedQ := 𝟙 liftedQ
   have h := ConcreteCategory.congr_hom
-    (NatTrans.rightDerived_toRightDerivedZero targetTwice liftedQ) (𝟙 liftedQ)
+    (NatTrans.rightDerived_toRightDerivedZero targetTwice liftedQ) e
   change (NatTrans.rightDerived targetTwice 0).app liftedQ targetIdentity =
-    (B.toRightDerivedZero.app liftedQ) ((targetTwice.app liftedQ) (𝟙 liftedQ)) at h
-  exact h.trans (by simp [targetTwice, targetIdentity, two_zsmul, two_nsmul])
+    (B.toRightDerivedZero.app liftedQ).hom ((targetTwice.app liftedQ).hom e) at h
+  have ht : (targetTwice.app liftedQ).hom e = (2 : ℕ) • e := by
+    change (2 : ℤ) • e = (2 : ℕ) • e
+    simp only [two_zsmul, two_nsmul]
+  rw [ht] at h
+  exact h.trans (map_nsmul (B.toRightDerivedZero.app liftedQ).hom 2 e)
 
 private theorem source_twice_positive :
     (NatTrans.rightDerived sourceTwice 1).app Z sourceClass = (2 : ℕ) • sourceClass := by
   have h := ConcreteCategory.congr_hom
     (canonicalConnecting_naturality_functor sourceTwice 0 ⟨S, shortExact⟩) sourceIdentity
   change (NatTrans.rightDerived sourceTwice 1).app Z sourceClass =
-    sourceBoundary ((NatTrans.rightDerived sourceTwice 0).app Q sourceIdentity) at h
+    sourceBoundary.hom ((NatTrans.rightDerived sourceTwice 0).app Q sourceIdentity) at h
   rw [source_twice_zero] at h
-  simpa only [map_nsmul, sourceClass] using h
+  exact h.trans (map_nsmul sourceBoundary.hom 2 sourceIdentity)
 
 private theorem two_routes :
     comparisonOne ((NatTrans.rightDerived sourceTwice 1).app Z sourceClass) =
       targetBoundary ((NatTrans.rightDerived targetTwice 0).app liftedQ targetIdentity) := by
-  rw [source_twice_positive, map_nsmul, comparison_boundary,
-    target_twice_zero, map_nsmul]
+  rw [source_twice_positive, map_nsmul comparisonOne.hom 2 sourceClass,
+    comparison_boundary, target_twice_zero, map_nsmul targetBoundary.hom 2 targetIdentity]
 
 private theorem target_twice_positive :
     (NatTrans.rightDerived targetTwice 1).app liftedZ (targetBoundary targetIdentity) =
