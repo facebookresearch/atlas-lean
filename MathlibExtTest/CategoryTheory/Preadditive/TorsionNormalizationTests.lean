@@ -39,9 +39,10 @@ private def twiceCast : ℤ →+ ZMod 4 :=
 private def includeAdd : ZMod 2 →+ ZMod 4 :=
   ZMod.lift 2 ⟨twiceCast, by
     change (2 : ℤ) • (2 : ZMod 4) = 0
-    norm_num⟩
+    rw [zsmul_eq_mul]
+    exact (by decide : (2 : ZMod 4) * (2 : ZMod 4) = 0)⟩
 
-private def include : A ⟶ B := ModuleCat.ofHom
+private def inclusion : A ⟶ B := ModuleCat.ofHom
   (ULift.moduleEquiv.symm.toLinearMap.comp
     (includeAdd.toIntLinearMap.comp
       (ULift.moduleEquiv.toLinearMap.comp ULift.moduleEquiv.toLinearMap)))
@@ -62,20 +63,24 @@ private lemma killed : IsKilledBy A 2 := by
   apply ULift.ext
   apply ULift.ext
   change (2 : ℕ) • x.down.down = 0
-  simp only [nsmul_eq_mul, show (2 : ZMod 2) = 0 from by decide, zero_mul]
+  rw [nsmul_eq_mul]
+  rw [show ((2 : ℕ) : ZMod 2) = 0 from ZMod.natCast_self 2, zero_mul]
 
 /-- The inclusion is formed independently and has nonzero value two modulo four. -/
-example : (include.hom (ULift.up (ULift.up (1 : ZMod 2)))).down = (2 : ZMod 4) := by
+example : (inclusion.hom (ULift.up (ULift.up (1 : ZMod 2)))).down = (2 : ZMod 4) := by
   change includeAdd (1 : ZMod 2) = (2 : ZMod 4)
   have h := ZMod.lift_coe 2
-    (⟨twiceCast, by change (2 : ℤ) • (2 : ZMod 4) = 0; norm_num⟩) (1 : ℤ)
+    (⟨twiceCast, by
+      change (2 : ℤ) • (2 : ZMod 4) = 0
+      rw [zsmul_eq_mul]
+      exact (by decide : (2 : ZMod 4) * (2 : ZMod 4) = 0)⟩) (1 : ℤ)
   change includeAdd ((1 : ℤ) : ZMod 2) = twiceCast 1 at h
   exact h.trans (by rfl)
 
 /-- Source normalization fixes the actual inclusion in every degree. -/
 example (n : ℕ) :
-    ProjectiveResolution.acyclicResolutionNormalizationSign n • include = include :=
-  killed.normalization_sign_hom_source include n
+    ProjectiveResolution.acyclicResolutionNormalizationSign n • inclusion = inclusion :=
+  killed.normalization_sign_hom_source inclusion n
 
 /-- The projection is a nonzero morphism into the object killed by two. -/
 example : (project.hom (ULift.up (1 : ZMod 4))).down.down = (1 : ZMod 2) := by
