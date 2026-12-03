@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.LiminfLimsup
+import Domains.Biology.Dynamics.MichaelisMenten
 import Domains.Biology.Epidemiology.BehavioralFeedbackSIR.Basic
 import MathlibExt.Analysis.ODE.ComparisonBounds
 import MathlibExt.Analysis.ODE.RectangularInvariant
@@ -64,6 +65,9 @@ solution agrees with that one on `[0, ∞)`: the field is Lipschitz on a neighbo
 so by Mathlib's `ODE_solution_unique_of_mem_Icc_right` the set of times where they agree is open to
 the right, and it is closed. The bound on `E` is
 `MathlibExt.Analysis.ODE.ComparisonBounds.le_of_decay` for `E' = -μ E + r F` with `r F ≤ r F₀`.
+The growth rate `g(E) = k₁ E / (a₁ + E)` is the Michaelis–Menten rate
+`MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate k₁ a₁ E`, and its bounds `0 ≤ g(E) < k₁` for
+`E ≥ 0` are that module's `mmRate_nonneg_and_le` and `mmRate_lt`.
 When `T₀ > 1/m₁`, the integrating factor
 `Domains.Biology.Epidemiology.BehavioralFeedbackSIR.eq_mul_exp_integral_of_right` gives
 `m₁ T - 1 = (m₁ T₀ - 1) exp(-∫₀ᵗ m₁ g(E) T)` with `g(E) = k₁ E / (a₁ + E) ≤ k₁ E / a₁`, so `T`
@@ -92,7 +96,7 @@ estrogen washout rate `μ` and the rate `α` of fat consumption by tumor cells.
 
 Source: T. Akman, L. M. Arendt, J. Geisler, V. N. Kristensen, A. Frigessi and A. Köhn-Luque,
 arXiv:2301.10553, Section 2.2, which introduces these six parameters, with these meanings, as
-non-negative real numbers; requiring them to be positive is original to this formalization. -/
+non-negative real numbers; here they are positive, as on the page that states the model. -/
 structure Params where
   /-- The maximal tumor growth rate `k₁`. -/
   k₁ : ℝ
@@ -124,8 +128,9 @@ constrained, the initial values are not part of the predicate, and the quotient 
 division, with `x / 0 = 0`.
 
 Source: T. Akman, L. M. Arendt, J. Geisler, V. N. Kristensen, A. Frigessi and A. Köhn-Luque,
-arXiv:2301.10553, Section 2.2, system (2.1); taking the derivatives within `[0, ∞)` is original to
-this formalization. -/
+arXiv:2301.10553, Section 2.2, system (2.1), solved for `t ≥ 0` as in Proposition 1 (Section 2.3);
+derivatives within `[0, ∞)`, one-sided at `t = 0`, are the standard notion of a solution on
+`[0, ∞)`. -/
 structure IsSolution (p : Params) (T E F : ℝ → ℝ) : Prop where
   deriv_tumor : ∀ t, 0 ≤ t →
     HasDerivWithinAt T (p.k₁ * E t / (p.a₁ + E t) * T t * (1 - p.m₁ * T t)) (Ici 0) t
@@ -172,7 +177,7 @@ private lemma field_inward {T₀ E₀ F₀ : ℝ} (hF₀ : 0 ≤ F₀) :
   have h2 : 0 ≤ y 2 := hy.1 2
   have hF : y 2 ≤ F₀ := hy.2 2
   have hg : 0 ≤ p.k₁ * y 1 / (p.a₁ + y 1) :=
-    div_nonneg (mul_nonneg p.k₁_pos.le h1) (by linarith [p.a₁_pos])
+    (MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate_nonneg_and_le p.k₁_pos.le p.a₁_pos h1).1
   fin_cases i
   · simp only [field, corner, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Pi.zero_apply]
     refine ⟨fun h => by rw [h]; simp, fun h => ?_⟩
@@ -364,7 +369,8 @@ private lemma tendsto_tumor {T₀ E₀ F₀ : ℝ} (hT₀ : 1 / p.m₁ < T₀) {
   have hFnn : ∀ t, 0 ≤ t → 0 ≤ x t 2 := fun t ht => (box_bounds p hxbox ht).2.2.2.2.1
   have hden : ∀ t, 0 ≤ t → 0 < p.a₁ + x t 1 := fun t ht => by linarith [hEnn t ht, p.a₁_pos]
   have hg : ∀ t, 0 ≤ t → 0 ≤ p.k₁ * x t 1 / (p.a₁ + x t 1) := fun t ht =>
-    div_nonneg (mul_nonneg p.k₁_pos.le (hEnn t ht)) (hden t ht).le
+    (MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate_nonneg_and_le p.k₁_pos.le p.a₁_pos
+      (hEnn t ht)).1
   -- The coefficient `c = -g(E) m₁ T` of the linear equation `(m₁ T - 1)' = c (m₁ T - 1)`.
   set c : ℝ → ℝ := fun s => -(p.k₁ * x s 1 / (p.a₁ + x s 1) * p.m₁ * x s 0) with hc
   have hcc : ContinuousOn c (Ici 0) :=
@@ -584,9 +590,8 @@ theorem isSolution_spec {T₀ E₀ F₀ : ℝ} (hT₀ : 0 ≤ T₀) (hE₀ : 0 �
     have hneg : T t * (1 - p.m₁ * T t) < 0 := by
       rw [div_lt_iff₀ p.m₁_pos] at hTt
       exact mul_neg_of_pos_of_neg hTpos (by linarith)
-    have hgk : p.k₁ * E t / (p.a₁ + E t) < p.k₁ := by
-      rw [div_lt_iff₀ (by linarith [p.a₁_pos])]
-      nlinarith [p.k₁_pos, p.a₁_pos]
+    have hgk : p.k₁ * E t / (p.a₁ + E t) < p.k₁ :=
+      MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate_lt p.k₁_pos p.a₁_pos hEt
     calc p.k₁ * T t * (1 - p.m₁ * T t) = p.k₁ * (T t * (1 - p.m₁ * T t)) := by ring
       _ < p.k₁ * E t / (p.a₁ + E t) * (T t * (1 - p.m₁ * T t)) :=
         mul_lt_mul_of_neg_right hgk hneg
