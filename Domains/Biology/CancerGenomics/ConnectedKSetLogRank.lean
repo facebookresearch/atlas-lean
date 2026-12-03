@@ -45,8 +45,10 @@ patient `j : Fin m` is the source's patient `j + 1` and its denominator `m - j +
   no patient or every patient is mutated;
 * `connectedKSetAtLeast_top_iff`, `isMaxConnectedKSet_top_iff`: on the complete interaction graph
   the max connected `k`-set problem is the max `k`-set problem, for `k ≥ 1`;
-* `maxKSetLogRankDec`, `maxConnectedKSetLogRankDec`, `maxConnectedKSetLogRankHubDec`: the
-  threshold decision versions of the two problems over the canonical bitstring encoding;
+* `maxKSetLogRankDec`, `maxConnectedKSetLogRankDec`: the threshold decision versions of the two
+  problems over the canonical bitstring encoding;
+* `ConnectedKSetInstance.MaxDegreeLe`, `maxConnectedKSetLogRankMaxDegreeDec`: interaction graphs
+  of maximum degree at most `C n^{1/γ}`, and the max connected `k`-set problem restricted to them;
 * `maxConnectedKSetLogRankDec_completeEdges`: the complete-graph instance of a max `k`-set
   instance with `k ≥ 1` has the same answer.
 
@@ -579,11 +581,16 @@ def Feasible (i : ConnectedKSetInstance) : Prop :=
   ConnectedKSetAtLeast i.graph i.2.mutation i.2.censoring i.2.size i.2.threshold
 
 open Classical in
-/-- **Interaction graphs with a vertex of degree $O(n^{1/\gamma})$.** For reals $\gamma$ and
-$C$, the interaction graph of an instance with $n$ genes has a vertex of degree at most
-$C n^{1/\gamma}$ (real power). -/
-def HasVertexOfDegreeLe (γ C : ℝ) (i : ConnectedKSetInstance) : Prop :=
-  ∃ v : Fin i.2.numGenes, (i.graph.degree v : ℝ) ≤ C * (i.2.numGenes : ℝ) ^ (1 / γ)
+/-- **Interaction graphs of maximum degree at most $C n^{1/\gamma}$.** For reals $\gamma$ and
+$C$, every vertex of the interaction graph of an instance with $n$ genes has degree at most
+$C n^{1/\gamma}$ (real power). For $\gamma > 1$ and a constant $C$ these are the graphs of
+maximum degree $O(n^{1/\gamma})$: their vertices of largest degree, the hubs, have degree
+$O(n^{1/\gamma})$, and no vertex has more.
+
+Source: Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148),
+Section 2.1, Theorem 2, on graphs with at least one node (a hub) of degree $O(n^{1/c})$. -/
+def MaxDegreeLe (γ C : ℝ) (i : ConnectedKSetInstance) : Prop :=
+  ∀ v : Fin i.2.numGenes, (i.graph.degree v : ℝ) ≤ C * (i.2.numGenes : ℝ) ^ (1 / γ)
 
 end ConnectedKSetInstance
 
@@ -615,20 +622,22 @@ noncomputable def maxConnectedKSetLogRankDec : ComplexityTheory.DecisionProblem 
   | none => false
 
 open Classical in
-/-- **The max connected $k$-set log-rank problem on graphs with a vertex of degree at most
+/-- **The max connected $k$-set log-rank problem on graphs of maximum degree at most
 $C n^{1/\gamma}$.** For reals $\gamma$ and $C$, this decision problem accepts a bitstring $x$
 exactly when $x$ decodes to a well-formed max connected $k$-set log-rank instance
-(`ConnectedKSetInstance`) whose interaction graph, on $n$ genes, has a vertex of degree at most
-$C n^{1/\gamma}$, and which has a set $S$ of $k$ genes inducing a connected subgraph with score
-$w(S) \ge (-1)^s a / b$. It rejects every other bitstring, those that decode to no instance
-included.
+(`ConnectedKSetInstance`) whose interaction graph, on $n$ genes, has every vertex of degree at
+most $C n^{1/\gamma}$ (`ConnectedKSetInstance.MaxDegreeLe`), and which has a set $S$ of $k$ genes
+inducing a connected subgraph with score $w(S) \ge (-1)^s a / b$. It rejects every other
+bitstring, those that decode to no instance included.
 
 Source: Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148),
-Section 2.1, Theorem 2, whose graphs have at least one node of degree $O(n^{1/c})$. -/
-noncomputable def maxConnectedKSetLogRankHubDec (γ C : ℝ) : ComplexityTheory.DecisionProblem :=
+Section 2.1, Theorem 2, on graphs with at least one node (a hub) of degree $O(n^{1/c})$, read as
+graphs whose maximum degree, that of the hub, is $O(n^{1/c})$. -/
+noncomputable def maxConnectedKSetLogRankMaxDegreeDec (γ C : ℝ) :
+    ComplexityTheory.DecisionProblem :=
   fun x =>
     match BitstringEncoding.bitDecode (α := ConnectedKSetInstance) x with
-    | some i => decide (i.WellFormed ∧ i.HasVertexOfDegreeLe γ C ∧ i.Feasible)
+    | some i => decide (i.WellFormed ∧ i.MaxDegreeLe γ C ∧ i.Feasible)
     | none => false
 
 theorem maxKSetLogRankDec_bitEncode (i : KSetInstance) :
@@ -640,10 +649,10 @@ theorem maxConnectedKSetLogRankDec_bitEncode (i : ConnectedKSetInstance) :
       i.WellFormed ∧ i.Feasible := by
   simp [maxConnectedKSetLogRankDec]
 
-theorem maxConnectedKSetLogRankHubDec_bitEncode (γ C : ℝ) (i : ConnectedKSetInstance) :
-    maxConnectedKSetLogRankHubDec γ C (BitstringEncoding.bitEncode i) = true ↔
-      i.WellFormed ∧ i.HasVertexOfDegreeLe γ C ∧ i.Feasible := by
-  simp [maxConnectedKSetLogRankHubDec]
+theorem maxConnectedKSetLogRankMaxDegreeDec_bitEncode (γ C : ℝ) (i : ConnectedKSetInstance) :
+    maxConnectedKSetLogRankMaxDegreeDec γ C (BitstringEncoding.bitEncode i) = true ↔
+      i.WellFormed ∧ i.MaxDegreeLe γ C ∧ i.Feasible := by
+  simp [maxConnectedKSetLogRankMaxDegreeDec]
 
 /-- **Edges of the complete graph.** The pairs $(u, v)$ with $u < v < n$, each unordered pair of
 distinct genes once. -/

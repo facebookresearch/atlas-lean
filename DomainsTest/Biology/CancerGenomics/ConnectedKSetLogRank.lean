@@ -27,8 +27,9 @@ scores `0`. Genes `0` and `1` mutate the same patient, so `V({0, 1}) = V({0})`, 
 The decision problems are checked on encoded instances: the size `k = 0` (where the max `k`-set
 problem accepts the empty set and the connected one accepts nothing), a size equal to the number
 of genes, malformed instances, and an interaction graph with and without the edge that makes a
-covering pair of genes connected. The degree condition of Theorem 2 is checked on a graph with
-an isolated vertex and on a perfect matching.
+covering pair of genes connected. The maximum-degree condition of Theorem 2 holds for a path
+with `C = 1` and fails for it with `C = 0`, although the path leaves a gene isolated, and fails for
+the complete graph on four genes with `C = 1`.
 -/
 
 public section
@@ -406,34 +407,85 @@ example : maxConnectedKSetLogRankDec
 
 /-! ## The degree condition of Theorem 2 -/
 
-/-- The edge `0 - 1` leaves gene `2` isolated: a vertex of degree `0 ≤ 0 · n^{1/γ}`. -/
-theorem pairEdgeInst_hasVertexOfDegreeLe (γ : ℝ) :
-    pairEdgeInst.HasVertexOfDegreeLe γ 0 := by
-  refine ⟨⟨2, by decide⟩, ?_⟩
-  rw [zero_mul, Nat.cast_nonpos, ← Nat.le_zero, ← not_lt, SimpleGraph.degree_pos_iff_exists_adj]
-  rintro ⟨w, hw⟩
-  revert hw
+/-- In an instance's interaction graph the neighbours of a gene `v ≠ w` are the genes `w` that
+share a listed pair with it, for any `Fintype` instance on the neighbour set. -/
+theorem neighborFinset_eq (E : List (ℕ × ℕ)) (i : KSetInstance) (v : Fin i.numGenes)
+    (hF : Fintype ((ConnectedKSetInstance.graph (E, i)).neighborSet v)) :
+    @SimpleGraph.neighborFinset _ (ConnectedKSetInstance.graph (E, i)) v hF =
+      univ.filter fun w => v ≠ w ∧ (((v : ℕ), (w : ℕ)) ∈ E ∨ ((w : ℕ), (v : ℕ)) ∈ E) := by
+  ext w
+  rw [SimpleGraph.mem_neighborFinset]
   simp [ConnectedKSetInstance.graph, SimpleGraph.fromRel_adj]
 
--- So the instance is a yes-instance of the restricted problem of Theorem 2, for every `γ`.
-example (γ : ℝ) :
-    maxConnectedKSetLogRankHubDec γ 0 (BitstringEncoding.bitEncode pairEdgeInst) = true :=
-  (maxConnectedKSetLogRankHubDec_bitEncode _ _ _).2
-    ⟨pairEdgeInst_wellFormed, pairEdgeInst_hasVertexOfDegreeLe γ, pairEdgeInst_feasible⟩
+theorem degree_eq (E : List (ℕ × ℕ)) (i : KSetInstance) (v : Fin i.numGenes)
+    (hF : Fintype ((ConnectedKSetInstance.graph (E, i)).neighborSet v)) :
+    @SimpleGraph.degree _ (ConnectedKSetInstance.graph (E, i)) v hF =
+      (univ.filter fun w => v ≠ w ∧ (((v : ℕ), (w : ℕ)) ∈ E ∨ ((w : ℕ), (v : ℕ)) ∈ E)).card := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, neighborFinset_eq]
 
-/-- In the perfect matching `0 - 1`, `2 - 3` every gene has a neighbour: no vertex has degree
-`0`, so the condition fails for `C = 0`. -/
-example (γ : ℝ) : ¬ ConnectedKSetInstance.HasVertexOfDegreeLe γ 0
-    (([(0, 1), (2, 3)], kInst 2) : ConnectedKSetInstance) := by
-  have hadj : ∀ v : Fin (kInst 2).numGenes, ∃ w, (ConnectedKSetInstance.graph
-      (([(0, 1), (2, 3)], kInst 2) : ConnectedKSetInstance)).Adj v w := by
-    simp only [ConnectedKSetInstance.graph, SimpleGraph.fromRel_adj]
+theorem four_rpow_half : (4 : ℝ) ^ (1 / (2 : ℝ)) = 2 := by
+  rw [← Real.sqrt_eq_rpow, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
+/-- The path `0 - 1 - 2` on four genes, gene `3` isolated. -/
+abbrev pathInst : ConnectedKSetInstance := ([(0, 1), (1, 2)], kInst 2)
+
+/-- The complete graph on four genes. -/
+abbrev denseInst : ConnectedKSetInstance := (completeEdges 4, kInst 2)
+
+theorem kInst_numGenes : ((kInst 2).numGenes : ℝ) = 4 := by
+  rw [show (kInst 2).numGenes = 4 from rfl]
+  norm_num
+
+/-- The path has maximum degree `2 = 1 · 4^{1/2}`. -/
+example : pathInst.MaxDegreeLe 2 1 := by
+  intro v
+  have h : ∀ v : Fin (kInst 2).numGenes,
+      (univ.filter fun w => v ≠ w ∧ (((v : ℕ), (w : ℕ)) ∈ [(0, 1), (1, 2)] ∨
+        ((w : ℕ), (v : ℕ)) ∈ [(0, 1), (1, 2)])).card ≤ 2 := by decide
+  rw [degree_eq _ _ v, kInst_numGenes, four_rpow_half, one_mul]
+  exact_mod_cast h v
+
+/-- With `C = 0` the condition fails for the path: gene `0` has a neighbour. The isolated gene `3`
+does not help, as the condition bounds every vertex. -/
+example (γ : ℝ) : ¬ pathInst.MaxDegreeLe γ 0 := by
+  intro h
+  have h0 := h ⟨0, by decide⟩
+  have hc : (univ.filter fun w : Fin (kInst 2).numGenes => (⟨0, by decide⟩ : Fin _) ≠ w ∧
+      ((((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ), (w : ℕ)) ∈ [(0, 1), (1, 2)] ∨
+        ((w : ℕ), ((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ)) ∈ [(0, 1), (1, 2)])).card =
+      1 := by
     decide
-  rintro ⟨v, hv⟩
-  rw [zero_mul, Nat.cast_nonpos] at hv
-  apply absurd hv
-  rw [← ne_eq, ← Nat.pos_iff_ne_zero, SimpleGraph.degree_pos_iff_exists_adj]
-  exact hadj v
+  rw [degree_eq, hc, zero_mul] at h0
+  norm_num at h0
+
+/-- The complete graph on four genes has degree `3 > 2 = 1 · 4^{1/2}`. -/
+example : ¬ denseInst.MaxDegreeLe 2 1 := by
+  intro h
+  have h0 := h ⟨0, by decide⟩
+  have hc : (univ.filter fun w : Fin (kInst 2).numGenes => (⟨0, by decide⟩ : Fin _) ≠ w ∧
+      ((((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ), (w : ℕ)) ∈ completeEdges 4 ∨
+        ((w : ℕ), ((⟨0, by decide⟩ : Fin (kInst 2).numGenes) : ℕ)) ∈ completeEdges 4)).card =
+      3 := by
+    decide
+  rw [degree_eq, hc, kInst_numGenes, four_rpow_half, one_mul] at h0
+  norm_num at h0
+
+/-- `pairEdgeInst` has maximum degree `1 ≤ 1 · 3^{1/γ}` for every `γ > 0`. -/
+theorem pairEdgeInst_maxDegreeLe {γ : ℝ} (hγ : 0 < γ) : pairEdgeInst.MaxDegreeLe γ 1 := by
+  intro v
+  have h : ∀ v : Fin pairInst.numGenes,
+      (univ.filter fun w => v ≠ w ∧ (((v : ℕ), (w : ℕ)) ∈ [(0, 1)] ∨
+        ((w : ℕ), (v : ℕ)) ∈ [(0, 1)])).card ≤ 1 := by decide
+  rw [degree_eq _ _ v, one_mul]
+  have h1 : (1 : ℝ) ≤ (pairInst.numGenes : ℝ) ^ (1 / γ) :=
+    Real.one_le_rpow (by rw [show pairInst.numGenes = 3 from rfl]; norm_num) (by positivity)
+  exact le_trans (by exact_mod_cast h v) h1
+
+-- So it is a yes-instance of the restricted problem of Theorem 2 with `γ = 2` and `C = 1`.
+example : maxConnectedKSetLogRankMaxDegreeDec 2 1 (BitstringEncoding.bitEncode pairEdgeInst) =
+    true :=
+  (maxConnectedKSetLogRankMaxDegreeDec_bitEncode _ _ _).2
+    ⟨pairEdgeInst_wellFormed, pairEdgeInst_maxDegreeLe (by norm_num), pairEdgeInst_feasible⟩
 
 end DomainsTest.Biology.CancerGenomics.ConnectedKSetLogRank
 
