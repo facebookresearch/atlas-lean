@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.GompertzSurfaceDynamics
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.NormNum
 
 /-! Boundary examples for absorbed forward trajectories and integral objectives. -/
@@ -69,5 +71,41 @@ example (ψ : ℝ → ℝ) (hc : ContinuousOn ψ (Icc 0 1)) (hψ : ∀ t ∈ Icc
     AdmissibleControl 1 1 2 (fun _ ↦ 1) ∧ ∀ u, AdmissibleControl 1 1 2 u →
       terminalVolume 1 1 ψ (fun _ ↦ 1) ≤ terminalVolume 1 1 ψ u :=
   constantCap_minimizes (by norm_num) (by norm_num) (by norm_num) (by norm_num) hc hψ
+
+-- At the first contact the clipped volume, not necessarily the signed root, has derivative
+-- zero. The two one-sided derivatives agree at the seam between the two branches.
+example : HasDerivAt (fun w : ℝ ↦ (max 0 w) ^ 3) 0 0 := by
+  have hL : HasDerivWithinAt (fun w : ℝ ↦ (max 0 w) ^ 3) 0 (Iic 0) 0 := by
+    apply (hasDerivAt_const (0 : ℝ) (0 : ℝ)).hasDerivWithinAt.congr_of_mem _ le_rfl
+    intro w hw
+    simp [max_eq_left hw]
+  have hR : HasDerivWithinAt (fun w : ℝ ↦ (max 0 w) ^ 3) 0 (Ici 0) 0 := by
+    have hd : HasDerivAt (fun w : ℝ ↦ w ^ 3) 0 0 := by simpa using hasDerivAt_pow 3 (0 : ℝ)
+    apply hd.hasDerivWithinAt.congr_of_mem _ le_rfl
+    exact fun w hw ↦ by simp [max_eq_right hw]
+  simpa only [Iic_union_Ici, hasDerivWithinAt_univ] using hL.union hR
+
+-- With zero surface loss and negative net rate a positive volume remains positive at every
+-- finite time; the finite-extinction time with κ in its denominator does not apply.
+example (t : ℝ) : 0 < (max 0 (rootProfile (-1) 0 1 t)) ^ 3 := by
+  simp [rootProfile, max_eq_right (Real.exp_pos _).le, Real.exp_pos]
+
+-- At r=0 the totalized formula is constant in time, but the real field at v=1 need not vanish.
+example (t : ℝ) : rootProfile 0 1 1 t = 1 ∧ earlyGrowth 0 1 1 = -1 := by
+  simp [rootProfile, earlyGrowth]
+
+-- Two measurable controls have actual trajectories with the SAME initial state 2. With
+-- constant sensitivity 1, the zero control leaves it unchanged; control 1 yields strict decay.
+example : IsControlledState 1 2 (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 2) ∧
+    IsControlledState 1 2 (fun _ ↦ 1) (fun _ ↦ 1) (fun t ↦ 2 * Real.exp (-t)) ∧
+    2 * Real.exp (-1) < (2 : ℝ) := by
+  refine ⟨⟨rfl, contDiffOn_const.absolutelyContinuousOnInterval, ?_⟩,
+    ⟨by simp, ?_, ?_⟩, ?_⟩
+  · exact Filter.Eventually.of_forall fun t ↦ by simpa using hasDerivAt_const t (2 : ℝ)
+  · apply ContDiffOn.absolutelyContinuousOnInterval
+    fun_prop
+  · refine Filter.Eventually.of_forall fun t ↦ ?_
+    simpa using ((hasDerivAt_id' t).neg.exp.const_mul (2 : ℝ))
+  · nlinarith [Real.exp_lt_one_iff.mpr (show (-1 : ℝ) < 0 by norm_num)]
 
 end DomainsTest.Biology.CancerGenomics.GompertzSurfaceDynamics

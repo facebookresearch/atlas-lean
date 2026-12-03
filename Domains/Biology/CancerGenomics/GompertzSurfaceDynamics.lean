@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.CancerGenomics.GompertzSurfaceLoss
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -113,8 +114,11 @@ theorem earlyGrowth_cubeRoot_derivative {r κ a t : ℝ} {x : ℝ → ℝ}
     rw [← Real.rpow_add hp]; norm_num
   linear_combination -(r / 3) * hpow
 
-/-- The signed affine solution in cube-root coordinates, at elapsed time `t`. Its negative
-values after a zero are not cube roots of nonnegative volumes. -/
+/-- For `r ≠ 0` and nonnegative initial volume, this is the signed solution in cube-root
+coordinates at elapsed time `t`. When its sign becomes negative its cube is no longer a
+volume. Table 1 of Roy allows `κ = 0`; at zero loss a positive volume never reaches zero in
+finite time. The finite-extinction formula uses `κ > 0`. At `r = 0` this total expression
+is not the solution of the affine cube-root equation in general. -/
 noncomputable def rootProfile (r κ v₀ t : ℝ) : ℝ :=
   (v₀ ^ (1 / 3 : ℝ) - κ / r) * Real.exp (r * t / 3) + κ / r
 
@@ -140,6 +144,13 @@ def AdmissibleControl (T cap budget : ℝ) (u : ℝ → ℝ) : Prop :=
 
 /-- Periodic sensitivity in the model, with period `τ > 0`. -/
 noncomputable def sensitivity (α β τ t : ℝ) : ℝ := α + β * Real.sin (2 * Real.pi * t / τ)
+
+/-- An actual trajectory of the controlled equation on `[0,T]`, with the specified initial
+value. Its differential equation holds almost everywhere; no explicit profile or terminal
+objective is assumed in this predicate. -/
+def IsControlledState (T v₀ : ℝ) (ψ u x : ℝ → ℝ) : Prop :=
+  x 0 = v₀ ∧ AbsolutelyContinuousOnInterval x 0 T ∧
+    ∀ᵐ t ∂volume.restrict (Icc 0 T), HasDerivAt x (-(ψ t * u t) * x t) t
 
 /-- Terminal objective obtained by integrating the multiplicative state equation. -/
 noncomputable def terminalVolume (T v₀ : ℝ) (ψ u : ℝ → ℝ) : ℝ :=
