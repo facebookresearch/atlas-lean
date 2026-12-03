@@ -18,19 +18,15 @@ $$
 
 where $\mathcal{M} - \{t\}$ is the submodel with domain $W \setminus \{t\}$. A formula is satisfiable when it is true at some point of some model.
 
-## Depends on
+## Expansion
+
+The modality defines the difference modality $\mathsf{D}\varphi = \langle -\varphi\rangle\top$ and hence the universal modality, and iterating $\langle -\top\rangle$ counts finite cardinalities. MLSR lies inside first-order logic with equality via a translation that keeps track of the finitely many deleted points, so its validities are recursively enumerable; the source gives a complete axiomatization in a language extended with nominals and relativization, and shows model checking is PSPACE-complete.
+
+Statement prerequisites:
 
 - [Kripke model](../kripke-semantics/kripke-model.md)
 - [Modal formulas](../kripke-semantics/formula.md)
 - [Satisfaction in a Kripke model](../kripke-semantics/satisfies.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The modality defines the difference modality $\mathsf{D}\varphi = \langle -\varphi\rangle\top$ and hence the universal modality, and iterating $\langle -\top\rangle$ counts finite cardinalities. MLSR lies inside first-order logic with equality via a translation that keeps track of the finitely many deleted points, so its validities are recursively enumerable; the source gives a complete axiomatization in a language extended with nominals and relativization, and shows model checking is PSPACE-complete.
 
 ## Sources
 
