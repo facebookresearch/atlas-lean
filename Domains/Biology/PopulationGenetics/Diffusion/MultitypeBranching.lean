@@ -83,9 +83,8 @@ variable {d : ℕ}
 
 /-- The mutation rate matrix `γ = ½ θ (P - 1)` of an overall mutation rate `θ` and a matrix `P`,
 `γᵢⱼ = ½ θ (Pᵢⱼ - δᵢⱼ)` (Burden and Griffiths 2023, Eq. (27), numbered as in arXiv:2107.13197v3).
-For `θ ≥ 0` and a stochastic matrix `P` it is a rate matrix: its off-diagonal entries are
-nonnegative and its rows sum to `0`, so that a lineage of type `i` mutates at total rate
-`½ θ (1 - Pᵢᵢ)`. The definition accepts any real `θ` and any square matrix `P`. -/
+It is meant for `θ ≥ 0` and a stochastic matrix `P`; the definition accepts any real `θ` and any
+square matrix `P`. -/
 noncomputable def mutationRateMatrix (θ : ℝ) (P : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (θ / 2) • (P - 1)
@@ -115,15 +114,14 @@ noncomputable def laplaceTest (φ x : Fin d → ℝ) : ℝ :=
 
 /-- The branching mechanism of the neutral multitype branching diffusion with Malthusian growth
 parameter `α` and mutation rate matrix `γ`, the vector
-`ψⱼ(φ) = φⱼ² / 2 - α φⱼ - ∑ᵢ γⱼᵢ φᵢ` for `j = 1, …, d`, so that the generator sends `e^{-φ·x}` to
-`(x · ψ(φ)) e^{-φ·x}` (`generator_laplaceTest`). The definition accepts any real `α`, matrix `γ`
-and vector `φ`. -/
+`ψⱼ(φ) = φⱼ² / 2 - α φⱼ - ∑ᵢ γⱼᵢ φᵢ` for `j = 1, …, d`. The definition accepts any real `α`,
+matrix `γ` and vector `φ`. -/
 noncomputable def branchingMechanism (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (φ : Fin d → ℝ) :
     Fin d → ℝ :=
   fun j => φ j ^ 2 / 2 - α * φ j - (γ *ᵥ φ) j
 
 -- Moving the `i`-th coordinate of `x` to `s` changes `φ·x` by `φᵢ (s - xᵢ)`.
-theorem dotProduct_update (φ x : Fin d → ℝ) (i : Fin d) (s : ℝ) :
+private theorem dotProduct_update (φ x : Fin d → ℝ) (i : Fin d) (s : ℝ) :
     φ ⬝ᵥ Function.update x i s = φ ⬝ᵥ x + φ i * (s - x i) := by
   have h : Function.update x i s = x + Pi.single i (s - x i) := by
     ext k

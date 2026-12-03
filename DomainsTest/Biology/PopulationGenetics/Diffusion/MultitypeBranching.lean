@@ -10,7 +10,6 @@ module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.MultitypeBranching
 public import MathlibExt.Probability.BranchingProcess.FellerDiffusion
-public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 
@@ -185,124 +184,6 @@ theorem measurable_embOne : Measurable embOne :=
 noncomputable def fellerLaws (α : ℝ) (x : ℝ≥0) (t : ℝ) : Measure (Fin 1 → ℝ) :=
   (transitionKernel (1 / 2) α t x).map embOne
 
-theorem hasDerivAt_growth (r t : ℝ) :
-    HasDerivAt (fun t => growth r t) (Real.exp (r * t)) t := by
-  by_cases hr : r = 0
-  · subst hr
-    have h : (fun t => growth 0 t) = fun t => t := funext fun t => by simp [growth]
-    rw [h]
-    simpa using hasDerivAt_id' t
-  · have h := (((hasDerivAt_id' t).const_mul r).exp.sub_const 1).div_const r
-    simp only [growth, hr, ↓reduceIte]
-    convert h using 1
-    field_simp
-
-theorem mul_growth (r t : ℝ) : r * growth r t = Real.exp (r * t) - 1 := by
-  by_cases hr : r = 0
-  · subst hr
-    simp [growth]
-  · simp only [growth, hr, ↓reduceIte]
-    field_simp
-
-theorem growth_nonneg (r : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ growth r t := by
-  rcases ht.eq_or_lt with rfl | ht
-  · simp
-  · exact (growth_pos r ht).le
-
-theorem one_add_half_mul_growth_pos (α : ℝ) {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u) :
-    0 < 1 + 1 / 2 * u * growth α t := by
-  have := growth_nonneg α ht
-  positivity
-
-/-- For every `α`, `t` and `u` with `1 + u g_t / 2 ≠ 0`, `u ↦ v_t(u)` has derivative
-`e^{α t} / (1 + u g_t / 2)²` at `u`, where `v_t(u) = laplaceExponent (1 / 2) α t u` and
-`g_t = growth α t`. -/
-theorem hasDerivAt_laplaceExponent_right (α t u : ℝ) (hD : 1 + 1 / 2 * u * growth α t ≠ 0) :
-    HasDerivAt (fun u => laplaceExponent (1 / 2) α t u)
-      (Real.exp (α * t) / (1 + 1 / 2 * u * growth α t) ^ 2) u := by
-  have hnum : HasDerivAt (fun u => u * Real.exp (α * t)) (1 * Real.exp (α * t)) u :=
-    (hasDerivAt_id u).mul_const (Real.exp (α * t))
-  have hden : HasDerivAt (fun u => 1 + 1 / 2 * u * growth α t) (1 / 2 * 1 * growth α t) u :=
-    (((hasDerivAt_id u).const_mul (1 / 2)).mul_const (growth α t)).const_add 1
-  have h := hnum.div hden hD
-  unfold laplaceExponent
-  convert h using 1
-  congr 1
-  ring
-
-/-- For every `α`, `t` and `u` with `1 + u g_t / 2 ≠ 0`, `t ↦ v_t(u)` has derivative
-`u e^{α t} (α - u / 2) / (1 + u g_t / 2)²` at `t`, which is `-ψ(u)` times the derivative in `u`,
-`ψ(u) = u² / 2 - α u`; here `v_t(u) = laplaceExponent (1 / 2) α t u` and `g_t = growth α t`. -/
-theorem hasDerivAt_laplaceExponent_left (α t u : ℝ) (hD : 1 + 1 / 2 * u * growth α t ≠ 0) :
-    HasDerivAt (fun t => laplaceExponent (1 / 2) α t u)
-      (u * Real.exp (α * t) * (α - u / 2) / (1 + 1 / 2 * u * growth α t) ^ 2) t := by
-  have hnum : HasDerivAt (fun t => u * Real.exp (α * t)) (u * (Real.exp (α * t) * (α * 1))) t :=
-    ((hasDerivAt_id t).const_mul α).exp.const_mul u
-  have hden : HasDerivAt (fun t => 1 + 1 / 2 * u * growth α t)
-      (1 / 2 * u * Real.exp (α * t)) t :=
-    ((hasDerivAt_growth α t).const_mul (1 / 2 * u)).const_add 1
-  have h := hnum.div hden hD
-  unfold laplaceExponent
-  convert h using 1
-  congr 1
-  linear_combination (-(1 / 2) * u ^ 2 * Real.exp (α * t)) * mul_growth α t
-
-theorem mul_exp_neg_mul_le {c : ℝ} (hc : 0 < c) (y : ℝ) :
-    y * Real.exp (-(c * y)) ≤ 1 / c := by
-  have h := Real.add_one_le_exp (c * y)
-  have he : 0 < Real.exp (c * y) := Real.exp_pos _
-  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ he hc]
-  nlinarith
-
-/-- The first moment against `e^{-u y}` of the Feller kernel: for `t ≥ 0` and `u > 0`,
-`∫ y e^{-u y} κ_t(x)(dy) = x ∂ᵤv_t(u) e^{-x v_t(u)}`, the derivative in `u` of
-`-∫ e^{-u y} κ_t(x)(dy) = -e^{-x v_t(u)}`. -/
-theorem integral_mul_exp_neg_mul_transitionKernel (α : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : ℝ≥0)
-    {u : ℝ} (hu : 0 < u) :
-    ∫ y, (y : ℝ) * Real.exp (-(u * y)) ∂(transitionKernel (1 / 2) α t x) =
-      x * (Real.exp (α * t) / (1 + 1 / 2 * u * growth α t) ^ 2) *
-        Real.exp (-(x * laplaceExponent (1 / 2) α t u)) := by
-  have hprob := isProbabilityMeasure_transitionKernel (b := 1 / 2) (by norm_num) α t x
-  have hD := one_add_half_mul_growth_pos α ht hu.le
-  have hs : Ioi (u / 2) ∈ 𝓝 u := Ioi_mem_nhds (by linarith)
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (μ := transitionKernel (1 / 2) α t x) (bound := fun _ => 2 / u)
-    (F := fun v (y : ℝ≥0) => Real.exp (-(v * y)))
-    (F' := fun v (y : ℝ≥0) => -((y : ℝ) * Real.exp (-(v * y)))) hs
-    (Eventually.of_forall fun v => (by fun_prop :
-      Continuous fun y : ℝ≥0 => Real.exp (-(v * y))).aestronglyMeasurable)
-    ((integrable_const (1 : ℝ)).mono' (by fun_prop : Continuous fun y : ℝ≥0 =>
-      Real.exp (-(u * y))).aestronglyMeasurable (ae_of_all _ fun y => by
-        rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-        exact Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hu.le (NNReal.coe_nonneg y)))))
-    ((by fun_prop : Continuous fun y : ℝ≥0 =>
-      -((y : ℝ) * Real.exp (-(u * y)))).aestronglyMeasurable)
-    (ae_of_all _ fun y v hv => by
-      have hv : u / 2 < v := hv
-      have hy := NNReal.coe_nonneg y
-      rw [Real.norm_eq_abs, abs_neg, abs_of_nonneg (mul_nonneg hy (Real.exp_pos _).le)]
-      calc (y : ℝ) * Real.exp (-(v * y)) ≤ y * Real.exp (-(u / 2 * y)) := by
-            gcongr
-        _ ≤ 1 / (u / 2) := mul_exp_neg_mul_le (by linarith) y
-        _ = 2 / u := by field_simp)
-    (integrable_const _)
-    (ae_of_all _ fun y v _ => by
-      have h := ((hasDerivAt_id' v).mul_const (y : ℝ)).neg.exp
-      simp only [Pi.neg_apply] at h
-      convert h using 1
-      ring)
-  have hG : HasDerivAt (fun v => Real.exp (-(x * laplaceExponent (1 / 2) α t v)))
-      (Real.exp (-(x * laplaceExponent (1 / 2) α t u)) *
-        -(x * (Real.exp (α * t) / (1 + 1 / 2 * u * growth α t) ^ 2))) u :=
-    (((hasDerivAt_laplaceExponent_right α t u hD.ne').const_mul (x : ℝ)).neg).exp
-  have heq : (fun v => ∫ y, Real.exp (-(v * y)) ∂(transitionKernel (1 / 2) α t x)) =ᶠ[𝓝 u]
-      fun v => Real.exp (-(x * laplaceExponent (1 / 2) α t v)) := by
-    filter_upwards [Ioi_mem_nhds hu] with v hv
-    exact integral_exp_neg_mul_transitionKernel (by norm_num) ht x (le_of_lt hv)
-  have h := key.2.unique (hG.congr_of_eventuallyEq heq)
-  rw [integral_neg] at h
-  linear_combination -h
-
 /-- **Witness (one type).** For one type, any growth rate `α` and the mutation rate matrix `0`,
 the laws of Feller's branching diffusion with diffusion coefficient `1/2` and growth rate `α`
 started at `x ≥ 0` form a law family. -/
@@ -321,7 +202,7 @@ theorem isLawFamily_fellerLaws (α : ℝ) (x : ℝ≥0) :
     simp [fellerLaws, transitionKernel, Measure.map_dirac' measurable_embOne]
   hasDerivWithinAt φ hφ t ht := by
     have hu : 0 < φ 0 := hφ 0
-    have hD := one_add_half_mul_growth_pos α ht hu.le
+    have hD := one_add_mul_growth_pos (b := 1 / 2) (by norm_num) α ht hu.le
     have hfun : generator α 0 (laplaceTest φ) =
         fun y => (y ⬝ᵥ branchingMechanism α 0 φ) * laplaceTest φ y :=
       funext (generator_laplaceTest α 0 φ)
@@ -350,8 +231,8 @@ theorem isLawFamily_fellerLaws (α : ℝ) (x : ℝ≥0) :
       simp only [laplaceTest, branchingMechanism, dotProduct, embOne, Fin.sum_univ_one, mulVec,
         Matrix.zero_apply, zero_mul, sub_zero]
       ring
-    rw [hgen, integral_mul_exp_neg_mul_transitionKernel α ht x hu]
-    have hderiv := (((hasDerivAt_laplaceExponent_left α t (φ 0) hD.ne').const_mul
+    rw [hgen, integral_mul_exp_neg_mul_transitionKernel (by norm_num) ht x hu]
+    have hderiv := (((hasDerivAt_laplaceExponent_left (1 / 2) α t (φ 0) hD.ne').const_mul
       (x : ℝ)).neg).exp
     simp only [Pi.neg_apply] at hderiv
     refine (hderiv.hasDerivWithinAt.congr (fun s hs => hlap s hs) (hlap t ht)).congr_deriv ?_
@@ -412,34 +293,6 @@ theorem tendsto_exp_neg_sub_div {l : Filter ℝ} {a b : ℝ → ℝ} {L : ℝ}
   have h1' : 1 - Real.exp (-b t) ≠ 0 := by linarith
   field_simp
   ring
-
-theorem gammaMeasure_Iic_zero (a r : ℝ) : gammaMeasure a r (Set.Iic 0) = 0 := by
-  rw [gammaMeasure, withDensity_apply _ measurableSet_Iic, ← setLIntegral_congr Iio_ae_eq_Iic,
-    setLIntegral_congr_fun₀ measurableSet_Iio.nullMeasurableSet
-      (g := fun _ => 0) (fun z hz => gammaPDF_of_neg hz)]
-  simp
-
-/-- For every `b`, `r`, `t > 0` and `x ≥ 0`, the Feller kernel charges `0` (extinction by time `t`)
-with mass `e^{-(m_t x)⁺}`, where `(m_t x)⁺ = max (m_t x) 0` is the Poisson mean of the kernel's
-number of surviving families (`m_t = clusterMean b r t`; `m_t x ≥ 0` when `b > 0`): the probability
-of no surviving family. -/
-theorem transitionKernel_singleton_zero {b r t : ℝ} (ht : 0 < t) (x : ℝ≥0) :
-    transitionKernel b r t x {0} =
-      ENNReal.ofReal (Real.exp (-((clusterMean b r t * x).toNNReal : ℝ))) := by
-  simp only [transitionKernel, ht, ↓reduceIte]
-  rw [Measure.bind_apply (measurableSet_singleton 0) (measurable_of_countable _).aemeasurable,
-    lintegral_countable', tsum_eq_single 0]
-  · simp [erlang, poissonMeasure_singleton]
-  · intro k hk
-    have h : erlang k (clusterRate b r t) {0} = 0 := by
-      simp only [erlang, hk, ↓reduceIte]
-      rw [Measure.map_apply (by fun_prop) (measurableSet_singleton 0)]
-      have hpre : Real.toNNReal ⁻¹' {0} = Set.Iic (0 : ℝ) := by
-        ext z
-        simp
-      rw [hpre]
-      exact gammaMeasure_Iic_zero _ _
-    simp [h]
 
 /-- For every `α`, `t ≥ 0`, `x ≥ 0` and `φ` with `φ₀ ≥ 0`, the Laplace transform at `φ` given
 survival of the Feller laws is `(e^{-x v_t(φ₀)} - p_t) / (1 - p_t)`, with `p_t = κ_t(x)({0})` the
@@ -551,8 +404,8 @@ theorem tendsto_survivalLaplace_fellerLaws (φ : Fin 1 → ℝ) (hφ : 0 < φ 0)
   refine key.congr' ?_
   filter_upwards [eventually_gt_atTop 0, hb0] with t ht hbt
   rw [survivalLaplace_fellerLaws (-1 / 2) ht.le 1 φ hφ.le, measureReal_def,
-    transitionKernel_singleton_zero ht, ENNReal.toReal_ofReal (Real.exp_pos _).le]
-  simp only [NNReal.coe_one, mul_one, one_mul, Real.coe_toNNReal _ hbt.le, hu_def]
+    transitionKernel_singleton_zero (by norm_num) ht, ENNReal.toReal_ofReal (Real.exp_pos _).le]
+  simp only [NNReal.coe_one, mul_one, one_mul, hu_def]
 
 /-- With `d = 1`, `P = 1`, `π = 1` and `x₀ = 1`, the limit `ζ(θ) = 1 / (1 + φ)` of
 `tendsto_survivalLaplace_fellerLaws` meets the conclusion of `quasiStationaryLaplace_firstOrder`
