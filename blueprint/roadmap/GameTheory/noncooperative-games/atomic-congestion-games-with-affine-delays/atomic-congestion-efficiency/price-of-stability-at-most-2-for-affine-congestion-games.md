@@ -11,6 +11,7 @@ Each resource with load $n$ contributes $\sum_{k \le n} \ell_e(k)$ to $\Phi$, wh
 - [Congestion game](../../potential-games/congestion-game.md)
 - [Rosenthal's theorem](../../potential-games/is-exact-potential-potential.md)
 - [Price of stability](../../price-of-anarchy/is-price-of-stability.md)
+- [Pure Nash equilibrium](../../potential-games/is-pure-nash.md)
 
 ## Proof depends on
 
