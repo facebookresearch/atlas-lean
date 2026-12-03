@@ -33,8 +33,9 @@ open Module
 
 universe u v
 
-/-- Pulling a representation back along a surjective homomorphism keeps its
-subrepresentations. -/
+/-- For `f : G →* Q` surjective and a representation `ψ` of `Q`, the order isomorphism
+`Subrepresentation (ψ.comp f) ≃o Subrepresentation ψ` sending `S` to the subrepresentation of `ψ`
+with the same underlying subspace, `S ↦ S`, with inverse `T ↦ T`. -/
 def Representation.subrepCompOrderIso {k G Q W : Type*} [Field k] [Monoid G] [Monoid Q]
     [AddCommGroup W] [Module k W] (ψ : Representation k Q W) {f : G →* Q}
     (hf : Function.Surjective f) : Subrepresentation (ψ.comp f) ≃o Subrepresentation ψ where
@@ -46,8 +47,10 @@ def Representation.subrepCompOrderIso {k G Q W : Type*} [Field k] [Monoid G] [Mo
   right_inv S := rfl
   map_rel_iff' := Iff.rfl
 
-/-- Subrepresentations correspond under a linear equivalence intertwining two
-representations. -/
+/-- For representations `ψ` on `W` and `ψ'` on `V` and a linear equivalence `e : W ≃ₗ[k] V` with
+`ψ' g (e w) = e (ψ g w)` for all `g` and `w`, the order isomorphism
+`Subrepresentation ψ ≃o Subrepresentation ψ'` sending `S` to its image `e(S)`, with inverse
+`T ↦ e⁻¹(T)`. -/
 def Representation.subrepOrderIsoOfEquiv {k G W V : Type*} [Field k] [Monoid G]
     [AddCommGroup W] [Module k W] [AddCommGroup V] [Module k V] {ψ : Representation k G W}
     {ψ' : Representation k G V} (e : W ≃ₗ[k] V) (he : ∀ g w, ψ' g (e w) = e (ψ g w)) :
@@ -78,17 +81,13 @@ namespace Matrix.GeneralLinearGroup
 
 open IsLocalRing
 
-theorem charpoly_stdRep_comp {k : Type*} [Field k] {G : Type*} [Group G] {n : Type*} [Fintype n]
-    [DecidableEq n] (φ : G →* GL n k) (g : G) :
-    ((stdRep n k).comp φ g).charpoly = (φ g : Matrix n n k).charpoly := by
-  change (Matrix.toLin' (φ g : Matrix n n k)).charpoly = _
-  rw [← LinearMap.charpoly_toMatrix _ (Pi.basisFun _ n), LinearMap.toMatrix_eq_toMatrix',
-    LinearMap.toMatrix'_toLin']
-
--- **The semisimplified reduction, trivial where the reduction is.** For a commutative local ring
--- `O` and `ρ : G →* GL n O`, there is a semisimple `φ : G →* GL n k` over the residue field `k`
--- with `det (T - φ g)` the reduction of `det (T - ρ g)`, and `φ σ = 1` whenever `ρ σ ≡ 1`: the
--- semisimplification of the reduction of `ρ` on `G` modulo the kernel of that reduction.
+/-- **The semisimplified reduction, trivial where the reduction is.** Let `O` be a commutative
+local ring with residue field `ResidueField O`, `G` a group, `n` a finite type and
+`ρ : G →* GL n O`. Then there is `φ : G →* GL n (ResidueField O)` such that the representation
+`(stdRep n (ResidueField O)).comp φ` is semisimple, for every `g ∈ G` its characteristic polynomial
+is the characteristic polynomial of the matrix `ρ g` with its coefficients reduced by `residue O`,
+and `φ σ = 1` for every `σ` such that the matrix `ρ σ` reduces to `1` entrywise. Here `φ` is a
+semisimplification of the reduction of `ρ`, taken on `G` modulo the kernel of that reduction. -/
 theorem exists_semisimple_reduction_ker_le {O : Type u} [CommRing O] [IsLocalRing O]
     {G : Type*} [Group G] {n : Type v} [Fintype n] [DecidableEq n] (ρ : G →* GL n O) :
     ∃ φ : G →* GL n (ResidueField O),
@@ -121,7 +120,9 @@ theorem exists_semisimple_reduction_ker_le {O : Type u} [CommRing O] [IsLocalRin
       (Representation.subrepCompOrderIso ψ
         (QuotientGroup.mk'_surjective K)).complementedLattice_iff]
     exact hψ
-  · rw [charpoly_stdRep_comp, hφ, LinearMap.charpoly_toMatrix]
+  · rw [show ((stdRep n (ResidueField O)).comp φ g).charpoly =
+        (φ g : Matrix n n (ResidueField O)).charpoly from Matrix.charpoly_toLin' _, hφ,
+      LinearMap.charpoly_toMatrix]
     change (ψ (QuotientGroup.mk g)).charpoly = _
     rw [hc, ← charpoly_residueRep]
     rfl
@@ -138,8 +139,10 @@ theorem exists_semisimple_reduction_ker_le {O : Type u} [CommRing O] [IsLocalRin
     change LinearMap.toMatrix b b LinearMap.id = 1
     rw [LinearMap.toMatrix_id]
 
--- The `σ` whose image under `ρ` reduces to `1` form an open set when `ρ` is continuous and the
--- maximal ideal of `O` is open.
+/-- Let `O` be a commutative local ring with a topology making it a topological ring, whose maximal
+ideal is open, `G` a group with a topology and `ρ : G →* GL n O` with `σ ↦ ρ σ` continuous as a map
+to matrices. Then the set of `σ` such that the matrix `ρ σ` reduces to `1` entrywise modulo the
+maximal ideal is open. -/
 theorem isOpen_setOf_map_residue_eq_one {O : Type u} [CommRing O] [IsLocalRing O]
     [TopologicalSpace O] [IsTopologicalRing O]
     (hm : IsOpen (maximalIdeal O : Set O)) {G : Type*} [Group G] [TopologicalSpace G]
@@ -164,8 +167,10 @@ theorem isOpen_setOf_map_residue_eq_one {O : Type u} [CommRing O] [IsLocalRing O
   exact isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j =>
     (hfib _).preimage ((continuous_apply j).comp ((continuous_apply i).comp hρ))
 
--- The semisimplified reduction of a continuous representation has an open kernel when the maximal
--- ideal of `O` is open: it contains the open set of `σ` with `ρ σ ≡ 1`.
+/-- Let `O` be a commutative local topological ring whose maximal ideal is open, `G` a topological
+group, `ρ : G →* GL n O` with `σ ↦ ρ σ` continuous as a map to matrices, and
+`φ : G →* GL n (ResidueField O)` with `φ σ = 1` for every `σ` such that the matrix `ρ σ` reduces to
+`1` entrywise. Then the kernel of `φ` is open. -/
 theorem isOpen_ker_of_continuous {O : Type u} [CommRing O] [IsLocalRing O] [TopologicalSpace O]
     [IsTopologicalRing O] (hm : IsOpen (maximalIdeal O : Set O)) {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] {n : Type v} [Fintype n] [DecidableEq n]
