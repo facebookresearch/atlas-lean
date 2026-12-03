@@ -63,42 +63,83 @@ each `main` build writes with `autoform work list --json`, together with the
 commit it was computed from. You don't need to build the repository to pick
 one, and people and agents follow the same steps:
 
-1. Take a task from `tasks.json`. `python3 scripts/next_task.py` prints the
-   next ones, with a GitHub token in `GH_TOKEN`; `--json` prints them for
-   agents. It prints the statements to write first, then the tasks by
-   [priority](#which-areas-come-first).
+1. With no specific task or kind of work assigned, run
+   `python3 scripts/next_task.py`, with a GitHub token in `GH_TOKEN`;
+   `--json` prints the suggestions for agents in **`next`**. No flag is needed
+   for graph work. All `-n` suggestions are alternatives for **one new task
+   of the allocated category**—claim one, not the whole menu.
 2. Skip a task that an open pull request names, by its article id (`af_…`) or
    its Lean declaration, in its title, body or branch. `next_task.py` skips
    those, including those an older pull request names, in its title, branch or
    code, by the end of a declaration's name that no other task shares, and the
    tasks of pull requests merged into `main` since `tasks.json` was computed.
-3. Open a draft pull request early, with the task's article id in its body, so
-   that others see the task is taken. Mark it ready for review when it is done,
-   or close it if you stop.
+   It also skips graph nodes named by their node id or page path, and those
+   whose exact `claim_target` a description gives on a `Nodes:` line.
+3. Open a draft pull request early with the returned **`claim_target`**:
+   an article id for formalization, a node id for graph work. Mark it ready
+   for review when it is done, or close it if you stop. Read a graph node's
+   page and annotation before claiming it; if your launch instructions also
+   ask for an `af_` id, include its annotation's id as well as the node id.
 
-Graph-building tasks are on the same list: `next_task.py --graph` also prints
-the next [nodes still to expand](docs/BLUEPRINT.md#nodes-still-to-expand),
+Graph-building tasks come from the [nodes still to expand](docs/BLUEPRINT.md#nodes-still-to-expand),
 which each `main` build publishes as
 [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
-with `tasks.json`'s commit, and skips those that a pull request names by their
-node id or page path. Take one the same way, with a draft pull request that
-names its node id. Read the page's `## Expansion` section first: a page
-imported from mathgraph may only need a missing link
+with `tasks.json`'s commit and date. Their rows in `next` have **`phase: graph`**
+and a node-id `claim_target`; they are not ready-to-formalize Autoform rows.
+Use the [graph skill](.agents/skills/atlas-graph-pr/SKILL.md), rather than
+filtering them out as non-Lean tasks. Read the page's `## Expansion` section
+first: an imported page may only need a missing link
 ([Pages imported from mathgraph](docs/BLUEPRINT.md#pages-imported-from-mathgraph)),
-and other nodes are expanded as
-[Expanding a node](docs/BLUEPRINT.md#expanding-a-node) says.
+and other nodes follow [Expanding a node](docs/BLUEPRINT.md#expanding-a-node).
 
-To work in one area or on one kind of task, narrow the list:
-`--domain Biology` (or a field, `--domain Biology/population-genetics`, given
-more than once for several) keeps the tasks and nodes whose node id is it or
-starts with it and a slash, compared without regard to case, so `--domain Bio`
-keeps nothing. `--type statement`, `proof`, `graph` or `all` keeps the
-statements to write, the proofs, the nodes to expand, or the tasks and the
-nodes. The pull requests are matched against all the tasks first, so a task
-stays taken, or free, as without the options. With `--domain` or `--type`,
-`--json` adds the counts of the selection as `selection` (and
-`graph.selection` with the nodes). `--graph` lists what `--type all` lists,
-but on its own adds neither.
+The picker targets 1/4 graph work across claiming PRs, not separately for
+one caller. It replays the claiming PRs created since the inventories' commit
+date, each PR once, in order of creation instant and then PR number, as a
+**bounded feedback balance**. The selected domains choose which PRs enter:
+those that take a selected task or node. A PR's category comes from the whole
+inventories: a PR that claims any expansion node anywhere in the graph counts
+as graph work, even with related formalization mentions or a node outside the
+selected domains. Bulk mentions in one PR are still one unit. Starting from
+0, each formalization PR adds 1 and each graph PR subtracts 3, and every
+update is clamped to [-45, 45]; the picker selects graph when the balance is
+at least 0, otherwise formalization. Older PRs still hold their tasks, but do not enter the balance.
+`allocation` reports the balance, its bound, the full counts since the cutoff
+(diagnostics only), the cutoff and the choice.
+
+Fresh sequential claims go graph, formalization, formalization,
+formalization. After a large all-formalization cohort, the clamp limits the
+catch-up: with immediate visibility and no other arrivals, at most 16 graph
+claims come first, and sequential claims then settle into the same rhythm
+without recurring bursts. That is not a maximum streak for one caller:
+formalization-only arrivals from others, simultaneous callers and claim
+visibility lag can still give a caller consecutive graph turns or a longer run.
+The same visible claims choose the same category for every `-n` and returned
+alternative. This is not an atomic reservation or completed-work ledger;
+simultaneous readers can overshoot and collide, and later feedback corrects
+only the observed mix. Few claims cannot realize exactly 1/4; refreshes and
+closed PRs change the replay. Existing work is not cancelled or relabeled.
+
+Valid empty selected pools permit a reported fallback; an invalid empty input
+task list is still refused. Missing, malformed or mismatched graph data stops
+the picker. Publication checks that both pools are disjoint and requires the
+graph list, so failure retains the previous consistent pair.
+
+`--domain Biology` (or a field, `--domain Biology/population-genetics`, repeated
+for several) selects node ids equal to that domain or below it after a slash,
+without regard to case. `--type statement`, `proof`, `formalization` or `graph`
+is for specifically assigned work; `formalization` gives the old statements
+and proofs pool. Do not choose a type merely to evade the default allocation.
+`--type all` and the legacy spelling `--graph` use the same allocation
+as the default. **This changes `--graph`'s old behaviour:** it no longer
+returns N formalization tasks plus N graph nodes. Use `--type graph` when you
+are specifically assigned graph-only work. Matching uses the complete
+inventories before filtering, so short-name ambiguity and taken tasks do not
+change with these options.
+`selection` and `graph.selection` report the selected pools' counts; global
+counts still describe each full pool. Graph suggestions also remain in
+`graph.next` for compatibility, but it is empty on an automatic formalization
+turn. With another `--repo`, the default stays formalization-only; Atlas's
+graph must not be matched against that repository's PRs.
 
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
@@ -123,9 +164,11 @@ a field (`NumberTheory/zeta-l-functions`) of `scripts/taxonomy.json`, named as
 its folder under `blueprint/roadmap/`, which starts the node ids of the tasks
 under it; a field's weight overrides its subject's, and `default` gives the
 others theirs.
+The allocation chooses the work category first. Within formalization,
 `next_task.py` lists the statements to write first, then the proofs; within
-each, the free tasks of higher weight come first, and those of equal weight in
-`tasks.json`'s order. `--priorities` reads another file, or a URL.
+each phase, free tasks of higher weight come first, with ties in
+`tasks.json`'s order. Graph tasks use the same weights, with ties in
+`graph-tasks.json`'s order. `--priorities` reads another file or URL.
 Tools that pick tasks their own way can call its `load_priorities` and
 `priority`. The weights change by pull request, like the code.
 
@@ -146,8 +189,10 @@ piece of work before you start it, so that others can steer around it:
 
 - **Open a draft pull request** when you start, as
   [Picking a task](#picking-a-task) says. Its title names the topic, and its
-  description names each ready task it takes by article id, on a line
-  `Tasks: af_…`. When the work takes on an issue, such as a source-review
+  description names each ready formalization task on a `Tasks: af_…` line,
+  and each graph task by its node-id `claim_target` on a `Nodes: …` line.
+  Include the graph node's annotation id as well when your launch instructions
+  require an article-id claim. When the work takes on an issue, such as a source-review
   issue, a page problem or a target, also comment on the issue that you are
   working on it, with a link to the draft. The draft claims its tasks until it
   is closed: mark it ready for review when it is done, or close it if you stop
