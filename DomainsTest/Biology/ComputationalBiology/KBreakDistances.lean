@@ -74,6 +74,17 @@ example : kBreakDist 3 kbX kbY = 1 := by
       exact absurd (congrFun hl 0) (by decide)
     · simp
 
+/-! The series `X, Y` makes three breaks with one complete `3`-break, and the series `X, W` makes
+two breaks with none. -/
+
+example : numBreaksAlong kbX [kbY] = 3 := by decide
+
+example : numCompleteAlong 3 kbX [kbY] = 1 := by decide
+
+example : numBreaksAlong kbX [kbW] = 2 := by decide
+
+example : numCompleteAlong 3 kbX [kbW] = 0 := by decide
+
 /-! The breakpoints of `X` and `Y` are the adjacencies of `X` that `Y` lacks. -/
 
 example : s(0, 1) ∈ adjacencies kbX \ adjacencies kbY := by decide
