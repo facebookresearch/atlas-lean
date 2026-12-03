@@ -99,24 +99,6 @@ public theorem_wanted carlitzSum_deriv_and_recurrence {ℓ m : ℕ} (hℓ : 1 �
         (m + n + 1) * alternatingBinomialPowerSum (ℓ - 1) m 1 (n + 1) -
           m * alternatingBinomialPowerSum (ℓ - 1) (m - 1) 1 (n + 1)
 
-/-- **Power-weighted sums of Lucas numbers.** Let $L_k$ denote the Lucas numbers, so $L_0 = 2$,
-$L_1 = 1$ and $L_{k+2} = L_{k+1} + L_k$, and let
-$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
-power sum. Then for all natural numbers $\ell$ and $n$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{n} k^\ell L_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, L_{n+2(m+1)} -
-\sum_{m=0}^{\ell} p_{\ell,m}(1, 1)\, L_{2(m+1)} + L_0 \cdot 0^\ell.$$
-
-The paper's conjecture on the constant term, stated after this theorem, is not included.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 11, Equation (4.9) (`integers-2024-A70-thm-11`). -/
-public theorem_wanted sum_pow_mul_lucas_eq (ℓ n : ℕ) :
-    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * lucasNumber k =
-      ∑ m ∈ range (ℓ + 1),
-          alternatingBinomialPowerSum ℓ m 1 (n + 1) * lucasNumber (n + 2 * (m + 1)) -
-        ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 1 * lucasNumber (2 * (m + 1)) +
-        lucasNumber 0 * 0 ^ ℓ
-
 end
 
 end MetaMathlibExt

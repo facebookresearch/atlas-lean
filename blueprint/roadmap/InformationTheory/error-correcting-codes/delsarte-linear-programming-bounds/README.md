@@ -12,3 +12,7 @@
 - [Schrijver: semidefinite programming bounds strengthen Delsarte's bound](semidefinite-programming-bounds-for-binary-codes.md)
 - [First McEliece-Rodemich-Rumsey-Welch bound](first-mrrw-bound.md)
 - [Second McEliece-Rodemich-Rumsey-Welch bound](second-mrrw-bound.md)
+- [Degree of the binary Krawtchouk polynomial](degree-binary-krawtchouk.md)
+- [Binary Krawtchouk values at weights](eval-binary-krawtchouk-nat-cast.md)
+- [Binary Krawtchouk values as character sums](eval-binary-krawtchouk-eq-sum.md)
+- [Distance summation on a cube character](sum-cube-chi-hamming-dist.md)
