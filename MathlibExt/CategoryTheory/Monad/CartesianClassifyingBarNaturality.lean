@@ -145,7 +145,11 @@ bar change. Its components apply `f` to the outer coordinate and the power map t
 noncomputable def universalBarRawMap (f : M ⟶ N) :
     universalBar (M := M.X) (Pt := 𝟙_ C) ⟶
       universalBar (M := N.X) (Pt := 𝟙_ C) :=
-  twoSidedBarHom
+  show twoSidedBar (tensorMonad M.X) (RightModule.regular (tensorMonad M.X))
+      (pointLeftModule M) ⟶
+    twoSidedBar (tensorMonad N.X) (RightModule.regular (tensorMonad N.X))
+      (pointLeftModule N) from
+    twoSidedBarHom
       (R := RightModule.regular (tensorMonad M.X))
       (R' := (rightModuleRestrictAlongHom (tensorMonadHom f)).obj
         (RightModule.regular (tensorMonad N.X)))
@@ -218,16 +222,16 @@ theorem universalBarMap_app_op_mk (f : M ⟶ N) (n : ℕ) :
           ((monadPow (tensorMonad M.X) n).obj (𝟙_ C)) ≫
         (tensorMonad N.X).map
           ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)) := by
-  change (((universalBarRawMap f).app (op (SimplexCategory.mk n))).app index) = _
-  unfold universalBarRawMap
-  simp only [NatTrans.comp_app]
-  rw [twoSidedBarHom_app_app_op_mk, barChangeHom_app_app_op_mk]
   change ((tensorMonad M.X).map
       ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
         (tensorMonadHom f).app ((monadPow (tensorMonad M.X) n).obj (𝟙_ C))) ≫
       (tensorMonad N.X).map ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)) = _
   rw [Functor.map_id, Functor.map_id]
-  simp only [Category.id_comp]
+  exact congrArg
+    (fun m => m ≫ (tensorMonad N.X).map
+      ((monadPowHom (tensorMonadHom f) n).app (𝟙_ C)))
+    (Category.id_comp
+      ((tensorMonadHom f).app ((monadPow (tensorMonad M.X) n).obj (𝟙_ C))))
 
 /-- Let C be a cartesian monoidal category with independent object and morphism universes u,v, and I
 its tensor unit. For an internal monoid M, put T_M(X)=M⊗X, B_M(n)=I⊗T_M^n(I), and
@@ -399,18 +403,22 @@ noncomputable def universalBundleNatTrans
     universalBarFunctor C ⟶ classifyingBarFunctor C where
   app M := universalBundleMap M
   naturality M N f := by
-    dsimp only [universalBarFunctor, classifyingBarFunctor, universalBundleMap]
     apply NatTrans.ext
     funext Δ
     obtain ⟨⟨n⟩⟩ := Δ
-    have hM := universalBundleMap_app_op_mk M n
-    have hN := universalBundleMap_app_op_mk N n
-    dsimp only [universalBundleMap, universalBarFunctor, classifyingBarFunctor] at hM hN
-    rw [NatTrans.comp_app, universalBarMap_app_op_mk,
-      hN, hM, classifyingBarMap_app_op_mk]
     let X := (monadPow (tensorMonad M.X) n).obj (𝟙_ C)
     let Y := (monadPow (tensorMonad N.X) n).obj (𝟙_ C)
     let q : X ⟶ Y := (monadPowHom (tensorMonadHom f) n).app (𝟙_ C)
+    change
+      (((tensorMonad M.X).map ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
+          (tensorMonadHom f).app X) ≫ (tensorMonad N.X).map q) ≫
+        ((tensorMonad N.X).map ((monadPow (tensorMonad N.X) n).map (𝟙 (𝟙_ C))) ≫
+          (augmentation N ▷ Y)) =
+      ((tensorMonad M.X).map ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
+          (augmentation M ▷ X)) ≫
+        (((tensorLeft (𝟙_ C)).map ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
+          𝟙 ((tensorLeft (𝟙_ C)).obj X)) ≫ (tensorLeft (𝟙_ C)).map q)
+    simp only [Functor.map_id, Category.id_comp]
     change ((tensorMonadHom f).app X ≫ (N.X ◁ q)) ≫
       (augmentation N ▷ Y) = (augmentation M ▷ X) ≫ ((𝟙_ C) ◁ q)
     rw [tensorMonadHom_app]
