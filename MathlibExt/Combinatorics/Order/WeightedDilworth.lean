@@ -31,6 +31,10 @@ marker for each level, above the vertices whose weights fit its minimum. An anti
 A Dilworth cover assigns distinct chains to the markers. Removing the markers gives blocks whose
 prices do not exceed the tower values; weak duality forces equality.
 
+For binary weights, use ordinary Dilworth on the weight-one subposet, and put zero vertices
+in singleton blocks. A largest antichain of ones certifies the first levels of an optimal tower.
+The resulting optimum need not be attainable with width many blocks.
+
 Source: A. Hujdurović, E. Husić, M. Milanič, R. Rizzi and A. I. Tomescu,
 ACM Transactions on Algorithms 14 (2018), DOI 10.1145/3182178, §3.1.
 -/
@@ -295,5 +299,86 @@ theorem ChainPartition.price_one {n : ℕ} (P : ChainPartition α n) :
 theorem Tower.value_one (T : Tower α) : T.value (fun _ => 1) = maxAntichainSize α := by
   have ne (i) : (T.level i).Nonempty := Finset.card_pos.mp (T.size i ▸ Nat.succ_pos _)
   simp [Tower.value, floorWeight, ne, Finset.inf'_const]
+
+-- Color the positive subposet optimally and give every other vertex a singleton block.
+private theorem binary_partition (f : α → ℕ) (hf : ∀ x, f x ≤ 1) :
+    ∃ (n : ℕ) (P : ChainPartition α n), P.price f ≤ maxAntichainSize {x // f x = 1} := by
+  classical
+  let k := maxAntichainSize {x // f x = 1}
+  obtain ⟨Q, _, _⟩ := exists_equal_price (α := {x // f x = 1}) (fun _ => 1) monotone_const
+  let l (x : α) : Fin k ⊕ {x // f x ≠ 1} :=
+    if h : f x = 1 then .inl (Q.label ⟨x, h⟩) else .inr ⟨x, h⟩
+  have onto : Function.Surjective l := by
+    rintro (i | x)
+    · obtain ⟨x, hx⟩ := Q.onto i
+      exact ⟨x.val, by simp [l, x.property, hx]⟩
+    · exact ⟨x.val, by simp [l, x.property]⟩
+  have comp (x y : α) (h : l x = l y) : x ≤ y ∨ y ≤ x := by
+    by_cases hx : f x = 1 <;> by_cases hy : f y = 1 <;>
+      simp only [l, hx, hy, ↓reduceDIte, reduceCtorEq, Sum.inl.injEq, Sum.inr.injEq,
+        Subtype.mk.injEq] at h
+    · exact Q.comparable ⟨x, hx⟩ ⟨y, hy⟩ h
+    · exact Or.inl h.le
+  let e := Fintype.equivFin (Fin k ⊕ {x // f x ≠ 1})
+  let P : ChainPartition α (Fintype.card (Fin k ⊕ {x // f x ≠ 1})) :=
+    ⟨e ∘ l, e.surjective.comp onto, fun x y h => comp x y (e.injective h)⟩
+  refine ⟨_, P, ?_⟩
+  let cap : Fin k ⊕ {x // f x ≠ 1} → ℕ := Sum.elim (fun _ => 1) (fun _ => 0)
+  have fits (x : α) : f x ≤ cap (l x) := by
+    by_cases hx : f x = 1
+    · simp [cap, l, hx]
+    · simpa [cap, l, hx] using (show f x = 0 by have := hf x; omega)
+  unfold ChainPartition.price
+  rw [← e.sum_comp]
+  calc
+    _ ≤ ∑ i, cap i := Finset.sum_le_sum fun i _ => Finset.sup_le fun x hx =>
+      (e.injective (Finset.mem_filter.mp hx).2 : l x = i) ▸ fits x
+    _ = k := by
+      dsimp only [cap]
+      rw [← Finset.univ_disjSum_univ, Finset.sum_sumElim]
+      simp
+
+private theorem binary_tower (f : α → ℕ) :
+    ∃ T : Tower α, maxAntichainSize {x // f x = 1} ≤ T.value f := by
+  classical
+  let k := maxAntichainSize {x // f x = 1}
+  obtain ⟨A, hA, hsize⟩ := exists_isAntichain_card_eq_maxAntichainSize (α := {x // f x = 1})
+  let S := A.map (Function.Embedding.subtype (fun x => f x = 1))
+  have anti : IsAntichain (· ≤ ·) (S : Set α) := by
+    intro x hx y hy hne
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hx
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hy
+    exact hA hu hv (fun he => hne (congrArg Subtype.val he))
+  have size : S.card = k := (Finset.card_map _).trans hsize
+  have hk : k ≤ maxAntichainSize α := size ▸ card_le_maxAntichainSize anti
+  obtain ⟨T, best⟩ := exists_best_tower f
+  refine ⟨T, ?_⟩
+  let inc (i : Fin k) := Fin.castLE hk i
+  have inj : Function.Injective inc := fun _ _ h =>
+    Fin.ext (congrArg (fun j : Fin (maxAntichainSize α) => j.val) h)
+  calc
+    k = ∑ _ : Fin k, 1 := by simp
+    _ ≤ ∑ i, floorWeight f (T.level i) := by
+      apply Finset.sum_le_sum_of_injOn inc inj.injOn (Finset.subset_univ _)
+      · intro i _
+        obtain ⟨x, hx, hfloor⟩ := best (inc i) S anti (size ▸ i.isLt)
+        obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp hx
+        exact u.property ▸ hfloor
+      · intros
+        exact Nat.zero_le _
+
+/-- For binary weights, not necessarily monotone, the unrestricted minimum partition price and
+maximum tower value both equal the width of the weight-one vertices (Remark 3.4). Their subtype
+inherits the original order: comparisons may pass through zero-weight vertices in a DAG.
+The optimizing partition need not have the width of the full poset as its number of blocks. -/
+theorem binary_optimal_pair (f : α → ℕ) (hf : ∀ x, f x ≤ 1) :
+    let k := maxAntichainSize {x // f x = 1}
+    ∃ (n : ℕ) (P : ChainPartition α n) (T : Tower α), P.price f = k ∧ T.value f = k ∧
+      (∀ {m} (Q : ChainPartition α m), k ≤ Q.price f) ∧ ∀ U : Tower α, U.value f ≤ k := by
+  obtain ⟨n, P, hp⟩ := binary_partition f hf
+  obtain ⟨T, ht⟩ := binary_tower f
+  have h := value_le_price T P f
+  exact ⟨n, P, T, hp.antisymm (ht.trans h), (h.trans hp).antisymm ht,
+    fun Q => ht.trans (value_le_price T Q f), fun U => (value_le_price U P f).trans hp⟩
 
 end WeightedDilworth
