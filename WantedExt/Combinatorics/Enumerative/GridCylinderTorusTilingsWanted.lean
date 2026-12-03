@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEvenWidth
 public import MathlibExt.Combinatorics.Enumerative.CylinderReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.CylinderSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.GridReflectionTilings
+public import MathlibExt.Combinatorics.Enumerative.RectangularGridHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularGridHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareGridFEven
 public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
@@ -153,20 +154,8 @@ public theorem_wanted fixedTilingCount_eq_orbit_product {α T : Type*}
 -- The case of the identity, `rectangularGrid_identity`, is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
 
-/-- **Rectangular-grid tilings fixed by the half-turn, $nm$ even.** Let $n$ and $m$ be positive
-integers with $nm$ even, let $T$ be a finite set of tiles and let $\sigma$ be a permutation of $T$
-with $\sigma^2 = 1$. Let $r^2$ be the half-turn of $\mathbb{Z}/n \times \mathbb{Z}/m$ given by
-$r^2(x, y) = (-1 - x, -1 - y)$. Then the number of tilings
-$F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(r^2(c)) = \sigma(F(c))$ for every cell $c$
-equals $|T|^{nm/2}$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 22. -/
-public theorem_wanted rectangularGrid_r2_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (heven : Even (n * m)) :
-    fixedTilingCount (cellR2 n m) σ = Fintype.card T ^ (n * m / 2)
-
+-- `rectangularGrid_r2_even` is proved in
+-- `MathlibExt.Combinatorics.Enumerative.RectangularGridHalfTurnEven`.
 
 -- Both width parities for reflection f are proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridReflectionTilings`.
