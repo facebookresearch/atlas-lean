@@ -18,6 +18,7 @@ Theorems about triangles, their centers, cevians, inscribed and circumscribed ci
 - [Incircle and excircles](incircle-and-excircles/README.md)
 - [Pedal and orthic triangles](pedal-and-orthic-triangles/README.md)
 - [Extremal points and triangle inequalities](extremal-points-and-inequalities/README.md)
+- [Internal Angle Bisector dist sq](internal-angle-bisector-dist-sq.md)
 - [Steiner–Lehmus theorem](steiner-lehmus-theorem.md)
 - [Conway circle theorem](conway-circle-theorem.md)
 - [Euler's theorem on the circumcenter–incenter distance](euler-oi.md)
