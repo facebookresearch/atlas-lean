@@ -27,7 +27,7 @@ irreducible unitary representation of $G$, with inner products linear in the fir
   representation through a positive-definite convolution square root; the passage from one coefficient
   to all of them uses the unimodularity of $G$, as here.
 - **Closed operators.** A closed densely defined operator $T$ between Hilbert spaces has a
-  [polar decomposition](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md) $T = U \lvert T \rvert$, with $\lvert T \rvert$ positive
+  [polar decomposition](../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md) $T = U \lvert T \rvert$, with $\lvert T \rvert$ positive
   self-adjoint and of the same domain as $T$.
 
 ## Expansion
@@ -43,15 +43,17 @@ It also writes out these steps of its own proof:
 
 ## Depends on
 
+- [Unbounded self-adjoint spectral theory](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for spectral projections of the modulus
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md), for unitary representations of locally compact groups, the space $L^2(G)$ and its left and right regular representations, for all the items
-- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for the polar decomposition of closed densely defined operators
+- [Polar decomposition of closed operators](../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md), for the coefficient-map factorization
 
 ## Proof depends on
 
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](../../Analysis/operator-theory/spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/bounded-self-adjoint-spectral-multiplica.md), for Schur's lemma: a bounded operator $T$ commuting with $\pi(G)$ has self-adjoint parts $(T + T^*)/2$ and $(T - T^*)/2i$, each commuting with $\pi(G)$ as $\pi$ is unitary (they need not commute with each other); a self-adjoint operator commuting with $\pi(G)$ commutes with its spectral projections, which are then $0$ or $1$ by irreducibility; for an intertwiner $T$ between inequivalent representations, $T^*T$ and $TT^*$ are scalars, and a nonzero $T$ would be a multiple of a unitary equivalence
 - [Right-invariant Haar measures are inversion-invariant](../../MeasureTheory/haar-measure/unimodular-groups/is-inv-invariant-of-is-mul-right-invaria.md), for the inversion, in the second-countable case, which covers Lie groups
 - [Uniqueness of regular left-invariant measures up to a scalar](../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md), for the uniqueness of Haar measure up to a scalar, behind the invariance under inversion
-- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for the polar decomposition of a closed densely defined operator $T$ between Hilbert spaces, with $\lvert T \rvert = (T^*T)^{1/2}$ of the same domain as $T$, and for the spectral projections of $\lvert T \rvert$ on an arbitrary, possibly nonseparable, Hilbert space, for the polar decomposition of the coefficient maps and their boundedness
+- [Polar decomposition of closed operators](../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md), for the modulus and its original domain
+- [Unbounded self-adjoint spectral theory](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for spectral projections of the modulus
 
 ## Sources
 

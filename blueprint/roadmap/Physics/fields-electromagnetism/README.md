@@ -4,6 +4,7 @@ Electric and magnetic fields, electromagnetic boundary conditions, material resp
 
 - [Dielectrics](dielectrics/README.md)
 - [Electrodynamics](electrodynamics/README.md)
+- [Electromagnetic fields and waves](electromagnetic-fields-and-waves/README.md)
 - [Electromagnetic waves in matter](electromagnetic-waves-in-matter/README.md)
 - [Electrostatics](electrostatics/README.md)
 - [Foundations of electromagnetic radiation](electromagnetic-radiation-foundations/README.md)

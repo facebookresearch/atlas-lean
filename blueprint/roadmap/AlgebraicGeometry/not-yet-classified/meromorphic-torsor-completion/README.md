@@ -41,5 +41,3 @@
 - [Meromorphic Hecke Refinement](meromorphic-hecke-refinement.md)
 - [Positive Refinement identity](positive-refinement-identity.md)
 - [Positive Refinement comp](positive-refinement-comp.md)
-- [Generic Refinement identity](generic-refinement-identity.md)
-- [Generic Refinement comp](generic-refinement-comp.md)
