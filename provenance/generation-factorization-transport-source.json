@@ -1,0 +1,90 @@
+{
+  "schema": "generation-factorization-transport-source/v1",
+  "scope": "Explicit fixed-cardinal generation, original functorial factors and replacements, and transport along a supplied category equivalence.",
+  "sources": [
+    {
+      "adaptation": "Uses the existing canonical fixed-cardinal factorization owner; all witness selection and factor maps are preserved.",
+      "original_author_lines": [],
+      "original_source_sha256": "01c84b901e852c6cb73bf186ddb0b64ab5092c50d3185d3a452f03350c80ce66",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Existence.lean",
+      "published_sha256": "04b8f63952f65c5a1a1248ae1602cfddf5837f68fd46b2f44589c40dc7f21591"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "c92805dda03cc964cfe1174d0f5f6118aab487fff80b05c06e40358ef99947a3",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CombinatorialData.lean",
+      "published_sha256": "c92805dda03cc964cfe1174d0f5f6118aab487fff80b05c06e40358ef99947a3"
+    },
+    {
+      "adaptation": "Uses canonical generation factors and their original objMap equations without a compatibility owner.",
+      "original_author_lines": [],
+      "original_source_sha256": "f85ef8380e701caf756074adfb0502bc2c701d331e6d0f494151920335d66153",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedArrowFactorizations.lean",
+      "published_sha256": "525f4c611104d3630595117208f9bdde856a01b0618a0ec8b2ef7808e96cbe46"
+    },
+    {
+      "adaptation": "Uses canonical separate replacement records and original initial/terminal factories; redundant factory aliases are omitted.",
+      "original_author_lines": [],
+      "original_source_sha256": "e1cfbfbe081293dc2575840985e54733935e913c96deba191301810c5a55b3f4",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedReplacementConstruction.lean",
+      "published_sha256": "e942184c1037f1347ae530f057563a201047b8de85b51b51b040dad8fac48b95"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "802e8014f6e9b7562edc164172bfdb0a4f8008107d3a4e5571fd93b2f8ee143c",
+      "path": "MathlibExt/CategoryTheory/MorphismProperty/Factorization/FactorArrowFunctorsData.lean",
+      "published_sha256": "802e8014f6e9b7562edc164172bfdb0a4f8008107d3a4e5571fd93b2f8ee143c"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "38e0726ace190811c0252b696ef708de3b41675a18d1fcd94b6cb928b30200b8",
+      "path": "MathlibExt/CategoryTheory/MorphismProperty/Factorization/GivenDataEquality.lean",
+      "published_sha256": "38e0726ace190811c0252b696ef708de3b41675a18d1fcd94b6cb928b30200b8"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "49402f41e6c407e2caf933f2d7d54102528dfee3f99c835c40fdefbcc8266fba",
+      "path": "MathlibExt/CategoryTheory/MorphismProperty/FunctorialFactorizationEquivalence.lean",
+      "published_sha256": "49402f41e6c407e2caf933f2d7d54102528dfee3f99c835c40fdefbcc8266fba"
+    },
+    {
+      "adaptation": "Removed one inherited blank EOF line; the original API assertions are unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "0c7c54738fbfe4e839a7e4338d3926243ba8fbdf7725b88a235702f3ca11f56d",
+      "path": "MathlibExtTest/CategoryTheory/MorphismProperty/FunctorialFactorizationEquivalence.lean",
+      "published_sha256": "18d006b586ade52f07e00d9b1601905d8a75faf013634c59f3f0b2f2cba0e49a"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "1b70e93e8d58772e0e6d733009ffa5b4893e11e55a9c326d5f11bf80817fbb42",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Equivalence.lean",
+      "published_sha256": "1b70e93e8d58772e0e6d733009ffa5b4893e11e55a9c326d5f11bf80817fbb42"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "b3344848b1025eaa6e894a1c5f913f1d2b884a069d71d18ba6de44ff719bea9f",
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Equivalence.lean",
+      "published_sha256": "b3344848b1025eaa6e894a1c5f913f1d2b884a069d71d18ba6de44ff719bea9f"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "dbc09d7d073a07f9c0e625b0489f4f089e7e1bf9e80f6b95f5d9fbeb572f67ae",
+      "path": "MathlibExt/CategoryTheory/MorphismProperty/Factorization/FactorArrowComparisonsData.lean",
+      "published_sha256": "dbc09d7d073a07f9c0e625b0489f4f089e7e1bf9e80f6b95f5d9fbeb572f67ae"
+    },
+    {
+      "adaptation": "Source bytes retained unchanged.",
+      "original_author_lines": [],
+      "original_source_sha256": "a0e944dca29d2216cfd3003a9b4fb871b2dd95d1d0a7eb8ec4c0a1993764cf2a",
+      "path": "MathlibExtTest/CategoryTheory/MorphismProperty/Factorization/FactorArrowComparisonsData.lean",
+      "published_sha256": "a0e944dca29d2216cfd3003a9b4fb871b2dd95d1d0a7eb8ec4c0a1993764cf2a"
+    }
+  ]
+}
