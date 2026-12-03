@@ -1,6 +1,6 @@
 # Earnshaw's theorem: no stable electrostatic equilibrium in a charge-free region
 
-Earnshaw's theorem, as Feynman, Leighton and Sands state it (Volume II, Section 5-2), says that a test charge has no position of stable equilibrium in a region without charge. In such a region the electrostatic potential is harmonic, and the theorem takes this form: it has no strict local minimum or maximum there.
+Earnshaw's theorem (Feynman, Leighton and Sands, Volume II, Section 5-2), in the form of potential theory: in a region without charge the electrostatic potential is harmonic, and it has no strict local minimum or maximum there.
 
 Let $U \subseteq \mathbb R^3$ be open, with the Euclidean structure, and let $\phi$ be harmonic on $U$: $\phi$ is $C^2$ and $\Delta \phi = 0$ near each point of $U$. (This is the electrostatic potential where the charge density vanishes: $E = -\nabla\phi$ and $\nabla \cdot E = \rho/\epsilon_0 = 0$.) Then no point $x_0 \in U$ is a strict local minimum of $\phi$, and no point is a strict local maximum, where $x_0$ is a strict local minimum when $\phi(x_0) < \phi(x)$ for all $x \ne x_0$ near $x_0$. Consequently, for every charge $q \ne 0$ the potential energy $q\phi$ of a test charge has no strict local minimum in $U$.
 
