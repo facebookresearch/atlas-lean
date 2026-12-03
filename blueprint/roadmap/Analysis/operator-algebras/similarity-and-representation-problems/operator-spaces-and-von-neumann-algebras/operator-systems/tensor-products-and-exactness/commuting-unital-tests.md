@@ -16,7 +16,7 @@ to zero in the closed positive operator cone.
 - [Commuting operator-system tensor product](commuting-tensor-product.md)
 - [Unital completely positive maps](../matrix-order-and-positive-maps/unital-completely-positive-map.md)
 - [States on complex C*-algebras](../../../../gns-construction/cstar-state.md)
-- [Continuous functional calculus for a normal element](../../../../cstar-foundations/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../../../../operator-k-theory/cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 
 ## Sources
 

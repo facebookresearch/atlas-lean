@@ -17,7 +17,7 @@ faithful-representation independence.
 
 - [Full crossed products of C*-algebras](full-crossed-product.md)
 - [Real and complex Hilbert spaces](../../../hilbert-spaces/hilbert-space.md)
-- [Faithful representations of nonunital C*-algebras](../../cstar-foundations/nonunital-gelfand-naimark.md)
+- [Faithful representations of nonunital C*-algebras](../cstar-algebra-structure/representations-and-biduals/nonunital-gelfand-naimark.md)
 
 ## Expansion
 

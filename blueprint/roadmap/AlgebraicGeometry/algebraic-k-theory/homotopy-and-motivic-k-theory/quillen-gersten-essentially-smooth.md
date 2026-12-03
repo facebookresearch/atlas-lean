@@ -8,8 +8,10 @@ maps and zero negative field groups.
 
 ## Proof sketch
 
-The Quillen moving/local presentation lemma makes each codimension inclusion on coherent
-K nullhomotopic. The coniveau exact couple then breaks into the exact residue row.
+Quillen's moving/local presentation argument gives group-level codimension effacement:
+each inclusion in the coherent-module filtration induces the zero map on $K_q$ for
+$q\ge0$. Localization and devissage then splice the exact residue row, and regular
+resolution identifies coherent $G_q$ with $K_q$.
 
 ## Depends on
 

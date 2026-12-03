@@ -14,7 +14,7 @@ deformation. Its scalar image stays I; the formulas respect identity padding.
 ## Depends on
 
 - [Operator K1 by stable unitary homotopy](operator-k1-unitary-homotopy.md)
-- [Continuous functional calculus for a normal element](../../cstar-foundations/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 - [The unital stable invertible homotopy picture](unital-stable-invertible-homotopy.md)
 - [The unital stable unitary homotopy picture](unital-stable-unitary-homotopy.md)
 

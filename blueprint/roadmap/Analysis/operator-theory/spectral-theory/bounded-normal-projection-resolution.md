@@ -26,7 +26,7 @@ Hilbert basis; the zero space is the zero construction.
 
 ## Proof depends on
 
-- [Continuous functional calculus for a normal element](../../operator-algebras/cstar-foundations/continuous-functional-calculus.md)
+- [Continuous functional calculus for a normal element](../../operator-algebras/operator-k-theory/cstar-algebra-structure/functional-calculus/continuous-functional-calculus.md)
 - [Riesz representation theorem for Hilbert spaces](../../hilbert-spaces/riesz-representation-hilbert.md)
 - [The bounded measurable spectral star representation](bounded-borel-functional-calculus.md)
 - [Finite measures are determined by integrals of bounded continuous functions](../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md)
