@@ -61,9 +61,11 @@ the facts the construction rests on: the no-false-positive property of DD for ev
 matrix, the projective plane formed by the translates of `D`, and the numbers of deleted lines,
 samples and pools.
 
-The page asks for `m` to be a prime power; the results hold for every `m` with a perfect
-difference set of `m + 1` elements, and Singer's theorem
-(`MetaMathlibExt.singer_cyclic_difference_set_exists`) provides one for every prime power `m`.
+The source takes `m` to be a prime power and the first `d₁` lines through `0` in its numbering;
+the results hold for every `m` with a perfect difference set of `m + 1` elements and for every
+choice of `d₁` lines through `0`. Singer's theorem
+(`MetaMathlibExt.singer_cyclic_difference_set_exists`) provides such a set for every prime power
+`m`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
 matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2 (the DD algorithm,
@@ -99,13 +101,14 @@ def noiselessOutcome [Fintype α] (H : Matrix ι α Bool) (x : α → Bool) (i :
 negative, declared positive, or left undecoded.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2, Algorithm 1. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2: the outputs of the
+DD algorithm. -/
 inductive DDVerdict where
-  /-- The sample is declared negative. -/
+  -- The sample is declared negative.
   | negative
-  /-- The sample is declared positive. -/
+  -- The sample is declared positive.
   | positive
-  /-- The sample is left undecoded. -/
+  -- The sample is left undecoded.
   | undecoded
   deriving DecidableEq, Repr
 
@@ -137,9 +140,9 @@ instance [Fintype ι] [Fintype α] [DecidableEq α] (H : Matrix ι α Bool) (y :
 * otherwise `undecoded`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2, Algorithm 1 (the
-DD algorithm, following M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an information
-theory perspective*, Algorithm 2.3). -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 2.2: the DD algorithm,
+following M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an information theory
+perspective*, Algorithm 2.3. -/
 def ddDecode [Fintype ι] [Fintype α] [DecidableEq α] (H : Matrix ι α Bool) (y : ι → Bool)
     (j : α) : DDVerdict :=
   if ddCleared H y j then .negative else if ddFlagged H y j then .positive else .undecoded
@@ -418,8 +421,8 @@ perfect difference set with `m + 1` elements and `S` is a set of `d₁` shifts `
 `0 ∈ s +ᵥ D`, that is, `d₁` of the lines through `0`.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
-matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.2, Algorithm 3 (the
-PPoL algorithm), which takes for `S` the first `d₁` lines through `0`. -/
+matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020), Section 4.2: the PPoL
+algorithm, which takes for `S` the first `d₁` lines through `0` in its numbering. -/
 def ppolMatrix (D S : Finset (ZMod (m ^ 2 + m + 1))) :
     Matrix (ppolPools D S) (ppolSamples D) Bool :=
   fun B ℓ => decide ((B : ZMod (m ^ 2 + m + 1)) ∈ (ℓ : ZMod (m ^ 2 + m + 1)) +ᵥ D)
@@ -574,7 +577,8 @@ into pool `B` when `B ∈ ℓ +ᵥ D`. Then:
 2. (projective plane) the translates `ℓ +ᵥ D` are pairwise distinct, so there are
    `m ^ 2 + m + 1` of them; each has `m + 1` points; each point lies on exactly `m + 1` of them;
    two distinct translates meet in exactly one point; and two distinct points lie on exactly one
-   common translate;
+   common translate; for `2 ≤ m` they are the lines of the `Configuration.ProjectivePlane`
+   `MetaMathlibExt.translateProjectivePlane`, whose order is `m`;
 3. (the construction) exactly `m + 1` translates contain `0`, there are `m ^ 2` samples and
    `d₁ m` pools, so `H` is a `d₁ m × m ^ 2` matrix;
 4. (degrees and intersections) every sample is in exactly `d₁` pools and every pool contains
@@ -585,17 +589,18 @@ into pool `B` when `B ∈ ℓ +ᵥ D`. Then:
    samples sharing at most one pool and also to two distinct pools sharing at most one sample;
 5. (exact decoding) for all sample states `x` with at most `d₁ - 1` positive samples, the DD
    decoder applied to the noiseless outcomes of the `d₁ m` pools declares every positive sample
-   positive and every negative sample negative, so no sample is left undecoded.
-
-For every prime power `m` such a `D` exists, by Singer's theorem
-(`MetaMathlibExt.singer_cyclic_difference_set_exists`).
+   positive and every negative sample negative, and leaves no sample undecoded, so the second
+   stage of the two-stage protocol DD2, which retests the undecoded samples individually,
+   retests none.
 
 Source: Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of pooling
 matrices for pooled testing of COVID-19*, arXiv:2010.00060 (2020): Section 2.2, the proposition
 citing M. Aldridge, O. Johnson and J. Scarlett, *Group testing: an information theory
 perspective*, Lemma 2.2 (item 1); Section 4.1 (item 2); Section 4.2, the PPoL algorithm and its
 lemma on the lines through `0` (item 3), the propositions on degrees and intersections and the
-girth corollary (item 4), and the detection theorem (item 5). -/
+girth corollary, whose proof rules out four-cycles (item 4), and the detection theorem (item 5).
+Section 4 states items 2 to 5 for a prime power `m` and for the first `d₁` lines through `0` in
+its numbering. -/
 theorem exact_dd_decoding_ppolMatrix (hcard : D.card = m + 1)
     (hD : ∀ x : ZMod (m ^ 2 + m + 1), x ≠ 0 →
       ∃! ab : D × D, (ab.1 : ZMod (m ^ 2 + m + 1)) - (ab.2 : ZMod (m ^ 2 + m + 1)) = x)
@@ -614,6 +619,9 @@ theorem exact_dd_decoding_ppolMatrix (hcard : D.card = m + 1)
       (∀ ℓ ℓ' : ZMod (m ^ 2 + m + 1), ℓ ≠ ℓ' → ((ℓ +ᵥ D) ∩ (ℓ' +ᵥ D)).card = 1) ∧
       (∀ x y : ZMod (m ^ 2 + m + 1), x ≠ y →
         ∃! ℓ : ZMod (m ^ 2 + m + 1), x ∈ ℓ +ᵥ D ∧ y ∈ ℓ +ᵥ D)) ∧
+    (∀ hm : 2 ≤ m, letI := MetaMathlibExt.translateProjectivePlane hm hcard hD
+      Configuration.ProjectivePlane.order (ZMod (m ^ 2 + m + 1)) (MetaMathlibExt.TranslateLine D) =
+        m) ∧
     -- 3. the construction: `m + 1` deleted lines, `m ^ 2` samples and `d₁ m` pools
     ((univ.filter fun ℓ : ZMod (m ^ 2 + m + 1) => (0 : ZMod (m ^ 2 + m + 1)) ∈ ℓ +ᵥ D).card =
         m + 1 ∧
@@ -633,14 +641,17 @@ theorem exact_dd_decoding_ppolMatrix (hcard : D.card = m + 1)
           (univ.filter fun j => H' i j = true ∧ H' i' j = true).card ≤ 1)) ∧
     -- 5. exact decoding with at most `d₁ - 1` positive samples
     (∀ x : ppolSamples D → Bool, (univ.filter fun ℓ => x ℓ = true).card ≤ d₁ - 1 →
-      ∀ ℓ : ppolSamples D, ddDecode (ppolMatrix D S) (noiselessOutcome (ppolMatrix D S) x) ℓ =
-        if x ℓ = true then .positive else .negative) := by
+      (∀ ℓ : ppolSamples D, ddDecode (ppolMatrix D S) (noiselessOutcome (ppolMatrix D S) x) ℓ =
+        if x ℓ = true then .positive else .negative) ∧
+      (univ.filter fun ℓ => ddDecode (ppolMatrix D S) (noiselessOutcome (ppolMatrix D S) x) ℓ =
+        .undecoded) = ∅) := by
   subst hd₁
   have hcols : ∀ ℓ ℓ' : ppolSamples D, ℓ ≠ ℓ' →
       (univ.filter fun B => ppolMatrix D S B ℓ = true ∧ ppolMatrix D S B ℓ' = true).card ≤ 1 :=
     fun ℓ ℓ' hne => card_common_pools_le_one hD ℓ ℓ' hne
   refine ⟨fun N M H' x j => ddDecode_noiselessOutcome_sound H' x j,
     MetaMathlibExt.perfectDifferenceSet_translates_projectivePlane hcard hD,
+    fun hm => MetaMathlibExt.order_translateProjectivePlane hm hcard hD,
     ⟨by rw [MetaMathlibExt.card_filter_mem_vadd_finset, hcard], card_ppolSamples hcard,
       card_ppolPools hcard hD hS⟩,
     ⟨card_pools_of_sample hD hS, card_samples_of_pool hcard hD, hcols,
@@ -648,9 +659,12 @@ theorem exact_dd_decoding_ppolMatrix (hcard : D.card = m + 1)
       (six_le_egirth_poolSampleGraph_iff_cols _).mpr hcols,
       fun N M H' => ⟨six_le_egirth_poolSampleGraph_iff_cols H',
         six_le_egirth_poolSampleGraph_iff_rows H'⟩⟩, ?_⟩
-  intro x hx ℓ
-  exact ddDecode_noiselessOutcome_exact (ppolMatrix D S) hd₁_pos
+  intro x hx
+  have hexact := fun ℓ => ddDecode_noiselessOutcome_exact (ppolMatrix D S) hd₁_pos
     (fun ℓ => (card_pools_of_sample hD hS ℓ).ge) hcols x hx ℓ
+  refine ⟨hexact, Finset.filter_eq_empty_iff.mpr fun ℓ _ => ?_⟩
+  rw [hexact ℓ]
+  split_ifs <;> simp
 
 end PPoL
 

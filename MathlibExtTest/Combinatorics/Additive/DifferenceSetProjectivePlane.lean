@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Additive.DifferenceSetProjectivePlane
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic.NormNum
 
 /-! # Tests for the cyclic projective plane of a perfect difference set -/
 
@@ -36,6 +37,11 @@ example : (univ.image fun ℓ : ZMod (2 ^ 2 + 2 + 1) => ℓ +ᵥ fanoSet).card =
       (univ.filter fun ℓ : ZMod (2 ^ 2 + 2 + 1) => x ∈ ℓ +ᵥ fanoSet).card = 3) := by
   obtain ⟨-, h7, -, h3, -⟩ := perfectDifferenceSet_translates_projectivePlane rfl fanoSet_perfect
   exact ⟨h7, h3⟩
+
+-- As a `Configuration.ProjectivePlane`, the Fano plane has order `2`.
+example : letI := translateProjectivePlane le_rfl rfl fanoSet_perfect
+    Configuration.ProjectivePlane.order (ZMod (2 ^ 2 + 2 + 1)) (TranslateLine fanoSet) = 2 :=
+  order_translateProjectivePlane le_rfl rfl fanoSet_perfect
 
 -- The lines `1 +ᵥ {0, 1, 3} = {1, 2, 4}` and `5 +ᵥ {0, 1, 3} = {5, 6, 1}` meet only at `1`.
 example : ((1 : ZMod (2 ^ 2 + 2 + 1)) +ᵥ fanoSet) ∩ ((5 : ZMod (2 ^ 2 + 2 + 1)) +ᵥ fanoSet) =
@@ -90,5 +96,10 @@ example : (univ.image fun ℓ : ZMod (3 ^ 2 + 3 + 1) => ℓ +ᵥ orderThreeSet).
   obtain ⟨-, h13, h4, h4', -⟩ :=
     perfectDifferenceSet_translates_projectivePlane rfl orderThreeSet_perfect
   exact ⟨h13, h4, h4'⟩
+
+-- As a `Configuration.ProjectivePlane`, it has order `3`.
+example : letI := translateProjectivePlane (by norm_num) rfl orderThreeSet_perfect
+    Configuration.ProjectivePlane.order (ZMod (3 ^ 2 + 3 + 1)) (TranslateLine orderThreeSet) = 3 :=
+  order_translateProjectivePlane (by norm_num) rfl orderThreeSet_perfect
 
 end MathlibExtTest.Combinatorics.Additive.DifferenceSetProjectivePlane
