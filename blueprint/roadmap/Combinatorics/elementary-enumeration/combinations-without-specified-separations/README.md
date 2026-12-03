@@ -2,6 +2,7 @@
 
 - [Restricted combinations](restricted-combinations.md)
 - [Number of restricted combinations](restricted-combination-count.md)
+- [Weighted enumeration of restricted combinations](sum-restricted-combination-count-mul.md)
 - [Number of subsets avoiding a set of differences](restricted-combination-total.md)
 - [Restricted combinations with no forbidden differences](restricted-combination-count-empty.md)
 - [Subsets of $\{1, 2, 3, 4\}$ with no two consecutive elements](restricted-combination-total-singleton-o.md)
@@ -18,6 +19,7 @@
 - [Excedances of strongly restricted permutations with displacements $-m$, $0$, $jm$](card-strong-perms-multiples-excedance-eq.md)
 - [Combinations avoiding an interval of differences with one value removed](restricted-combination-total-icc-erase-e.md)
 - [Well-based sets](is-well-based.md)
+- [Allowed positive gaps are closed under addition](add-not-mem.md)
 - [The set $\{1, \dots, q\}$ is well based](is-well-based-icc.md)
 - [The set $\{1, 3, 4\}$ is not well based](not-is-well-based-one-three-four.md)
 - [Shift set of a binary subword](subword-shift-set.md)
@@ -29,6 +31,7 @@
 - [Two dominoes on a 4-board](restricted-overlap-tiling-count-singleto.md)
 - [Two interlocking $\{2\}$-combs on a 4-board](restricted-overlap-tiling-count-singleto-2.md)
 - [Restricted combinations and restricted-overlap tilings](restricted-combination-count-eq-restrict.md)
+- [Computing the total number of restricted combinations](restricted-combination-total-eq-card-fil.md)
 - [Generating functions of restricted combinations and restricted-overlap tilings](restricted-combination-gen-fun-eq-tiling.md)
 - [Fence tilings and strongly restricted permutations](fence-tiling-strong-perm-bijection.md)
 - [Metatiles with at most two combs](metatiles-have-at-most-two-combs.md)

@@ -34,6 +34,8 @@
 - [MAXIMUM LEAF SPANNING TREE FOR PLANAR GRAPHS OF MAXIMUM DEGREE 4 is NP-complete](maximum-leaf-spanning-tree-planar-max-de-2.md)
 - [Well-formed instances of DIRECTED HAMILTONIAN CIRCUIT FOR PLANAR DIGRAPHS WITH IN- AND OUT-DEGREE AT MOST 2](well-formed-6.md)
 - [DIRECTED HAMILTONIAN CIRCUIT FOR PLANAR DIGRAPHS WITH IN- AND OUT-DEGREE AT MOST 2 as a decision problem](planar-degree-two-directed-hamiltonian-c-3.md)
+- [DIRECTED HAMILTONIAN CIRCUIT (planar, in- and out-degree at most 2) belongs to NP](planar-degree-two-directed-hamiltonian-c-4-2.md)
+- [SAT reduces to DIRECTED HAMILTONIAN CIRCUIT (planar, in- and out-degree at most 2)](sat-dec-poly-many-one-red-planar-degree.md)
 - [DIRECTED HAMILTONIAN CIRCUIT FOR PLANAR DIGRAPHS WITH IN- AND OUT-DEGREE AT MOST 2 is NP-complete](planar-degree-two-directed-hamiltonian-c-4.md)
 
 ## [Instances of PLANAR HAMILTONIAN COMPLETION to PLANAR SUBGRAPH is NP-complete](part-01/README.md)

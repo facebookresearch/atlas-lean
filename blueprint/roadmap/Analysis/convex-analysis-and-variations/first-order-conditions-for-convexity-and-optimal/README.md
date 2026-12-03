@@ -1,0 +1,15 @@
+# First-order conditions for convexity and optimality
+
+- [Is Gen Proj](is-gen-proj.md)
+- [Exists is Gen Proj](exists-is-gen-proj.md)
+- [Quad Form le of is Gen Proj](quad-form-le-of-is-gen-proj.md)
+- [Eq of is Gen Proj](eq-of-is-gen-proj.md)
+- [Exists Unique is Gen Proj](exists-unique-is-gen-proj.md)
+- [Gen Proj](gen-proj.md)
+- [Gen Proj spec](gen-proj-spec.md)
+- [Gen Proj mem](gen-proj-mem.md)
+- [Gen Proj eq of is Gen Proj](gen-proj-eq-of-is-gen-proj.md)
+- [Continuous gen Proj pos Def](continuous-gen-proj-pos-def.md)
+- [Measurable gen Proj pos Def](measurable-gen-proj-pos-def.md)
+- [Measurable gen Proj](measurable-gen-proj.md)
+- [Measurable gen Proj comp](measurable-gen-proj-comp.md)

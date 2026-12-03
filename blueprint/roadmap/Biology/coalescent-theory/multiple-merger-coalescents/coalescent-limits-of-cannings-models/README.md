@@ -1,4 +1,5 @@
 # Λ-coalescent limits of Cannings models
+- [Time-changed Λ-coalescents under population size change](time-changed-lambda-coalescents/README.md)
 
 ## One generation: merger probabilities of a sample
 
