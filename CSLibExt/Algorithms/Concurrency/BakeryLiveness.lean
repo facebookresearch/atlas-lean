@@ -70,7 +70,7 @@ theorem step_tmp_of_ne : (step j s).tmp i = s.tmp i := by
 
 end Other
 
-theorem Before.not_symm {s : State} {i j : Proc} (hij : i ≠ j) (h : Before s i j) :
+theorem Before.not_symm {s : State} {i j : Proc} (h : Before s i j) :
     ¬ Before s j i := by
   cases i <;> cases j <;> simp_all [Before] <;> omega
 
@@ -175,10 +175,18 @@ def waitMeasure (s : State) (i : Proc) : ℕ :=
 def Waiting (s : State) (i : Proc) (N : ℕ) : Prop :=
   (s.pc i = .waitChoosing ∨ s.pc i = .waitNumber) ∧ s.number i = N ∧ N ≠ 0
 
-theorem waitMeasure_eq_zero {s : State} {i : Proc} (h : waitMeasure s i = 0) :
-    s.pc i.other = .waitNumber ∧ Before s i i.other := by
-  unfold waitMeasure at h
-  split at h <;> (try split at h) <;> simp_all [Before]
+/-- The measure is zero exactly when the other process waits at `waitNumber`
+behind `i`. -/
+theorem waitMeasure_eq_zero_iff {s : State} {i : Proc} :
+    waitMeasure s i = 0 ↔ s.pc i.other = .waitNumber ∧ Before s i i.other := by
+  constructor
+  · intro h
+    unfold waitMeasure at h
+    split at h <;> (try split at h) <;> simp_all [Before]
+  · rintro ⟨hpc, hb⟩
+    unfold waitMeasure
+    rw [hpc]
+    exact if_pos hb
 
 theorem step_self_of_waiting {s : State} {i : Proc}
     (h : s.pc i = .waitChoosing ∨ s.pc i = .waitNumber) :
@@ -234,7 +242,7 @@ theorem waitMeasure_step_other {s : State} {i : Proc} {N : ℕ} (hw : Waiting s 
       · right
         have hnb : ¬ CanEnter s i.other := by
           simp only [CanEnter, Proc.other_other, hN, hN0, false_or]
-          exact Before.not_symm (Ne.symm hne) hb
+          exact Before.not_symm hb
         have hb' : s.number i < s.number i.other ∨
             (s.number i = s.number i.other ∧ i = .p0 ∧ i.other = .p1) := hb
         simp [step, hpc, hnb, waitMeasure, hb']
@@ -264,40 +272,6 @@ theorem IsRun.inv (hrun : IsRun run mover) (k : ℕ) : Inv (run k) := by
 theorem IsRun.pc_succ_of_ne (hrun : IsRun run mover) {i : Proc} {t : ℕ} (h : mover t ≠ i) :
     (run (t + 1)).pc i = (run t).pc i := by
   rw [hrun.2 t]; exact step_pc_of_ne h _
-
-/-- Moves left in the doorway. -/
-def doorDist : PC → ℕ
-  | .read => 3
-  | .write => 2
-  | .doorway => 1
-  | _ => 0
-
-/-- On a run under `Fair`, a process in its doorway (`read`, `write` or
-`doorway`) reaches `waitChoosing`. -/
-theorem reach_waitChoosing (hrun : IsRun run mover) (hfair : Fair mover) {i : Proc} :
-    ∀ n k, doorDist ((run k).pc i) = n → 0 < n →
-      ∃ k' ≥ k, (run k').pc i = .waitChoosing := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro k hn hpos
-    obtain ⟨k₁, hk₁, hmove, hpc⟩ := exists_move_of_stable (hfair i) (Q := fun t =>
-      (run t).pc i = (run k).pc i) rfl fun t _ ht hne => (hrun.pc_succ_of_ne hne).trans ht
-    have hstep : (run (k₁ + 1)).pc i = (step i (run k₁)).pc i := by rw [hrun.2 k₁, hmove]
-    cases hcur : (run k).pc i with
-    | read =>
-        have hn3 : n = 3 := by rw [← hn, hcur]; rfl
-        have : (run (k₁ + 1)).pc i = .write := by simp [hstep, step, hpc, hcur]
-        obtain ⟨k', hk', h⟩ := ih 2 (by omega) (k₁ + 1) (by simp [this, doorDist]) (by decide)
-        exact ⟨k', by omega, h⟩
-    | write =>
-        have hn2 : n = 2 := by rw [← hn, hcur]; rfl
-        have : (run (k₁ + 1)).pc i = .doorway := by simp [hstep, step, hpc, hcur]
-        obtain ⟨k', hk', h⟩ := ih 1 (by omega) (k₁ + 1) (by simp [this, doorDist]) (by decide)
-        exact ⟨k', by omega, h⟩
-    | doorway =>
-        exact ⟨k₁ + 1, by omega, by simp [hstep, step, hpc, hcur]⟩
-    | _ => simp_all [doorDist]
 
 /-- In a state satisfying `Inv`, a waiting process is not choosing. -/
 theorem choosing_eq_false_of_waiting {s : State} {i : Proc} (hinv : Inv s)
@@ -373,7 +347,7 @@ theorem waiting_reaches_critical (hrun : IsRun run mover) (hfair : Fair mover) {
   -- while the other process is stuck behind `i`, two moves of `i` let it in
   have henter : ∀ t ≥ k₁, (run t).pc i = .waitNumber → mover t = i → False := by
     intro t ht hpc hm
-    obtain ⟨-, hb⟩ := waitMeasure_eq_zero (hstuck t ht)
+    obtain ⟨-, hb⟩ := waitMeasure_eq_zero_iff.mp (hstuck t ht)
     have hcan : CanEnter (run t) i := Or.inr hb
     have := hnot (t + 1) (by omega)
     rw [hrun.2 t, hm] at this
@@ -382,7 +356,7 @@ theorem waiting_reaches_critical (hrun : IsRun run mover) (hfair : Fair mover) {
     (k := k₁) fun _ _ _ _ => trivial
   rcases (hW k₂ (by omega)).1 with hpc | hpc
   · -- `waitChoosing`: the other process is not choosing, so `i` moves on
-    obtain ⟨hj, -⟩ := waitMeasure_eq_zero (hstuck k₂ hk₂)
+    obtain ⟨hj, -⟩ := waitMeasure_eq_zero_iff.mp (hstuck k₂ hk₂)
     have hcj : (run k₂).choosing i.other = false :=
       choosing_eq_false_of_waiting (hrun.inv k₂) (Or.inr hj)
     have hnext : (run (k₂ + 1)).pc i = .waitNumber := by
@@ -534,21 +508,8 @@ theorem bakery_starvation_free_of_weakFair (hrun : IsRun run mover)
 theorem bakery_starvation_free (hrun : IsRun run mover) (hfair : Fair mover) {i : Proc}
     {k : ℕ} (h : (run k).pc i = .read ∨ (run k).pc i = .write ∨ (run k).pc i = .doorway ∨
       (run k).pc i = .waitChoosing ∨ (run k).pc i = .waitNumber) :
-    ∃ k' ≥ k, (run k').pc i = .critical := by
-  rcases h with h | h | h | h
-  · obtain ⟨k', hk', hw⟩ := reach_waitChoosing (i := i) hrun hfair 3 k
-      (by simp [h, doorDist]) (by decide)
-    obtain ⟨k'', hk'', hc⟩ := waiting_reaches_critical hrun hfair (Or.inl hw)
-    exact ⟨k'', by omega, hc⟩
-  · obtain ⟨k', hk', hw⟩ := reach_waitChoosing (i := i) hrun hfair 2 k
-      (by simp [h, doorDist]) (by decide)
-    obtain ⟨k'', hk'', hc⟩ := waiting_reaches_critical hrun hfair (Or.inl hw)
-    exact ⟨k'', by omega, hc⟩
-  · obtain ⟨k', hk', hw⟩ := reach_waitChoosing (i := i) hrun hfair 1 k
-      (by simp [h, doorDist]) (by decide)
-    obtain ⟨k'', hk'', hc⟩ := waiting_reaches_critical hrun hfair (Or.inl hw)
-    exact ⟨k'', by omega, hc⟩
-  · exact waiting_reaches_critical hrun hfair h
+    ∃ k' ≥ k, (run k').pc i = .critical :=
+  bakery_starvation_free_of_weakFair hrun hfair.weakFair h
 
 /-- Each process enters its critical section infinitely often under `Fair`.
 The assumption forces every process to keep leaving `ncs`; this conclusion is
