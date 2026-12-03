@@ -53,6 +53,26 @@ example :
 example : Adele.principal K (RatFunc.X : RatFunc K) (infinityPlace K) = RatFunc.X :=
   Adele.principal_apply K _ _
 
+-- A scalar with a pole can take an adele supported at infinity out of the local ring there;
+-- it still vanishes at every other place.
+private noncomputable def infinityIndicator : Adele K (RatFunc K) := by
+  classical
+  exact RestrictedProduct.single (fun v : Place K (RatFunc K) ↦ v) (infinityPlace K) 1
+
+example :
+    ((RatFunc.X : RatFunc K) • infinityIndicator K) (infinityPlace K) ∉ infinityPlace K ∧
+      ∀ w ≠ infinityPlace K, ((RatFunc.X : RatFunc K) • infinityIndicator K) w = 0 := by
+  classical
+  have coord (v : Place K (RatFunc K)) :
+      ((RatFunc.X : RatFunc K) • infinityIndicator K) v = RatFunc.X * infinityIndicator K v := by
+    rw [Algebra.smul_def, instAlgebraAdele_algebraMap]
+    rfl
+  constructor
+  · rw [coord, infinityIndicator, RestrictedProduct.single_eq_same, mul_one]
+    exact not_mem_inftyValuationSubring K
+  · intro w hw
+    rw [coord, infinityIndicator, RestrictedProduct.single_eq_of_ne _ _ hw, mul_zero]
+
 end
 
 example (K : Type*) [Field K] (c : K) :

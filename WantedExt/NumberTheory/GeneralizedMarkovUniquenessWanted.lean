@@ -184,23 +184,6 @@ public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
   refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
     ⟨1, by ring⟩⟩
 
-/-- **Vertices of the second generalized Markov tree.** For a natural number $k$, let $SMT(k)$
-be the tree obtained from the $k$-generalized Markov tree $MT(k)$ by replacing each vertex
-$(a, b, c)$ with the integer triple $((3 + 3k)a - k, (3 + 3k)b - k, (3 + 3k)c - k)$. Every vertex
-of $SMT(k)$ is an induced solution of the $k$-generalized second Markov equation, and for every
-induced solution $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$ such that the
-vertex of $SMT(k)$ at $w$ is $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.8. -/
-public theorem_wanted genSecondMarkovTree_induced_and_once (k : ℕ) :
-    (∀ w, IsInducedGenSecondMarkovSolution k ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k)
-      ((3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k)
-      ((3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k)) ∧
-    ∀ a b c, IsInducedGenSecondMarkovSolution k a b c → a < b → c < b →
-      ∃! w, ((3 + 3 * k) * ((genMarkovTree k w).1 : ℤ) - k,
-        (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - k,
-        (3 + 3 * k) * ((genMarkovTree k w).2.2 : ℤ) - k) = (a, b, c)
 
 /-- **The matrix $S$ vanishes for $k = 0$.** For $k = 0$, the matrix $S$ of the generalized
 Cohn triple relation is the zero $2 \times 2$ matrix, so the relation $Q = PR - S$ reduces to
@@ -257,29 +240,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-
-/-- **Generalized Cohn triples with largest middle entry lie in wide generalized Cohn trees.**
-Let $k$ be a natural number and let $(P, Q, R)$ be a $k$-generalized Cohn triple associated with
-$(a, b, c)$, where $a \le b$ and $c \le b$. Then there are an integer $\ell$ and a path $w$ such
-that $(P, Q, R)$ is the vertex of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$
-reached along $w$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.10. -/
-public theorem_wanted IsGenCohnTriple.mem_wideGenCohnTree {k a b c : ℕ}
-    {P Q R : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGenCohnTriple k P Q R a b c) (hab : a ≤ b)
-    (hcb : c ≤ b) : ∃ ℓ w, wideGenCohnTree k ℓ w = (P, Q, R)
-
-/-- **Distinct paths give distinct middle matrices in the wide generalized Cohn tree.** For
-every natural number $k$ and every integer $\ell$, if the vertices $(P, Q, R)$ and $(P', Q', R')$
-of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at paths $w$ and $w'$ (finite
-sequences of left and right steps) satisfy $Q = Q'$, then $w = w'$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 3.13. -/
-public theorem_wanted wideGenCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
-    Function.Injective fun w => (wideGenCohnTree k ℓ w).2.1
-
 /-- **Vertices of the generalized Cohn tree are Cohn triples over the Markov tree.** For every
 natural number $k$, every integer $\ell$ and every path $w$ (a finite sequence of left and
 right steps), the vertex $(P, Q, R)$ of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$
@@ -294,15 +254,6 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.15. -/
 public theorem_wanted genCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     IsGenCohnTriple k (genCohnTree k ℓ w).1 (genCohnTree k ℓ w).2.1 (genCohnTree k ℓ w).2.2
       (genMarkovTree k w).1 (genMarkovTree k w).2.1 (genMarkovTree k w).2.2
-
-/-- **Middle matrices of the generalized Cohn tree are distinct.** For every natural number $k$
-and every integer $\ell$, vertices of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$ at
-different paths have different middle matrices.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.16. -/
-public theorem_wanted genCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
-    Function.Injective fun w => (genCohnTree k ℓ w).2.1
 
 /-- **Farey triples.** Write a pair $(a, b)$ of natural numbers as the fraction $a/b$, so that
 $1/0$ is allowed. Three such fractions $(a/b, c/d, e/f)$ form a Farey triple if
