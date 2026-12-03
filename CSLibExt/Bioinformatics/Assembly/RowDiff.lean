@@ -110,13 +110,13 @@ def reconstructStep (succ : V → Option V) (a : V → Bool) (B : V → L → Bo
     | none => Part.none
 
 /-- **RowDiff row reconstruction (Algorithm 1).** Run on a matrix given by its rows
-`B : V → L → Bool` (the transformed matrix `A*`), a successor choice `succ` and an anchor vector
-`a`, from a vertex `i`: the accumulated row starts as `B i`; while the current vertex is not an
-anchor, the loop moves to its successor `j` and XORs `B j` into the row element-wise; at an anchor
-it returns the row. `reconstruct succ a B i` is the partial value of this loop (`PFun.fix`): it
-is defined exactly when the loop reaches an anchor after finitely many passes, and its value is
-then the returned row; a pass from a vertex that is neither an anchor nor has a successor is
-undefined.
+`B : V → L → Bool` (the source runs it on the transformed matrix `A*`), a successor choice `succ`
+and an anchor vector `a`, from a vertex `i`: the accumulated row starts as `B i`; while the
+current vertex is not an anchor, the loop moves to its successor `j` and XORs `B j` into the row
+element-wise; at an anchor it returns the row. `reconstruct succ a B i` is the partial value of
+this loop (`PFun.fix`): it is defined exactly when the loop reaches an anchor after finitely many
+passes, and its value is then the returned row; a pass from a vertex that is neither an anchor
+nor has a successor is undefined.
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
