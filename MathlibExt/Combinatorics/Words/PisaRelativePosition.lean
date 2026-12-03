@@ -14,6 +14,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Nat.Count
 
 /-!
 # Relative position of the extended Pisa fixed point
@@ -61,11 +62,6 @@ private theorem apply_length_add {ϱ : Bool → List Bool} {w : ℕ → Bool}
     omega
   have h : w _ = (img ϱ w (j + 1)).getD _ false := hfix.2 (j + 1) _ hlen
   rw [h, img_succ, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
-
-private theorem count_congr {p q : ℕ → Prop} [DecidablePred p] [DecidablePred q] {n : ℕ}
-    (h : ∀ i < n, p i ↔ q i) : Nat.count p n = Nat.count q n := by
-  simp only [Nat.count_eq_card_filter_range]
-  exact congrArg Finset.card (Finset.filter_congr fun i hi => h i (Finset.mem_range.1 hi))
 
 /-- The extended Pisa substitution `a ↦ aᵏ b aˡ`, `b ↦ aᵐ`. -/
 private def pisa (k l m : ℕ) : Bool → List Bool := fun x : Bool =>
@@ -171,7 +167,7 @@ private theorem count_false_length_img (hfix : IsSubstitutionImage (pisa k l m) 
           getD_pisa_false hi]
         simp
     | true =>
-      rw [length_pisa_true, count_congr
+      rw [length_pisa_true, Nat.count_congr
         (p := fun i => w ((img (pisa k l m) w j).length + i) = false) (q := fun i => i = k)
         fun i hi => ?_]
       · have hone : Nat.count (fun i => i = k) (k + 1 + l) = 1 := by

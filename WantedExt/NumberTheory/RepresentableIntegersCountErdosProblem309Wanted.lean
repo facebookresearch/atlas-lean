@@ -41,7 +41,8 @@ open Filter Topology Asymptotics
 def representableIntegers (N : ℕ) : Set ℕ :=
   {m | 0 < m ∧ ∃ S ⊆ Finset.Icc 1 N, ∑ n ∈ S, (1 : ℚ) / n = m}
 
-/-- `F(N)`: the number of such integers (a finite set, bounded by `∑_{n ≤ N} 1/n`). -/
+/-- `F(N)`: the number of such integers (the set is finite, as each element is at most
+`∑_{n ≤ N} 1/n`; not proved here). -/
 noncomputable def representableCount (N : ℕ) : ℕ :=
   (representableIntegers N).ncard
 

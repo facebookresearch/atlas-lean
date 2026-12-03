@@ -58,8 +58,8 @@ abbrev Site (d : ℕ) : Type := Fin d → ℤ
 def NearestNeighbour (d : ℕ) (x y : Site d) : Prop :=
   (∑ i, (x i - y i).natAbs) = 1
 
-theorem nearestNeighbour_symm (d : ℕ) : Symmetric (NearestNeighbour d) := by
-  intro x y h
+theorem nearestNeighbour_symm (d : ℕ) {x y : Site d} (h : NearestNeighbour d x y) :
+    NearestNeighbour d y x := by
   change (∑ i, (y i - x i).natAbs) = 1
   rw [← h]
   refine Finset.sum_congr rfl (fun i _ => ?_)

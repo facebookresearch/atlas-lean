@@ -28,7 +28,9 @@ namespace MetaMathlibExt.RankinEulerProduct
 
 variable {a b : ℕ → ℂ} {N : ℕ}
 
--- The terms `F(n) = |Λ(n)|² n^{-σ}` for `n` prime to `N`, and `0` otherwise.
+/-- For `a b : ℕ → ℂ`, `N : ℕ` and `σ : ℝ`, the terms `F(n) = ‖Λ(n)‖² n^{-σ}` when `n` is prime
+to `N`, and `F(n) = 0` otherwise, where `Λ = heckeMult a b` is the multiplicative function with
+`Λ(p ^ r) = heckeSeq (a p) (b p) r` at prime powers. -/
 noncomputable def eulerTerm (a b : ℕ → ℂ) (N : ℕ) (σ : ℝ) (n : ℕ) : ℝ :=
   if n.Coprime N then ‖heckeMult a b n‖ ^ 2 * (n : ℝ) ^ (-σ) else 0
 
@@ -72,7 +74,9 @@ theorem one_le_tsum_pow {σ : ℝ} (hF : Summable (eulerTerm a b N σ)) {p : ℕ
   have := (summable_pow hF hp).le_tsum 0 fun e _ ↦ eulerTerm_nonneg σ _
   rwa [pow_zero, eulerTerm_one] at this
 
--- **The Euler product, truncated.** `∑_{p < B} log ∑_e F(p ^ e) ≤ log ∑_n F(n)`.
+/-- **The Euler product, truncated.** For `a b : ℕ → ℂ`, `N : ℕ` and `σ : ℝ` such that
+`n ↦ eulerTerm a b N σ n` is summable, and every `B : ℕ`,
+`∑_{p < B prime} log ∑_{e ≥ 0} F(p ^ e) ≤ log ∑_{n ≥ 0} F(n)`, with `F = eulerTerm a b N σ`. -/
 theorem sum_log_le {σ : ℝ} (hF : Summable (eulerTerm a b N σ)) (B : ℕ) :
     ∑ p ∈ B.primesBelow, Real.log (∑' e, eulerTerm a b N σ (p ^ e)) ≤
       Real.log (∑' n, eulerTerm a b N σ n) := by
@@ -109,7 +113,10 @@ theorem eulerTerm_le {σ : ℝ} (hσ : 0 < σ) {m : ℕ} (hm0 : m ≠ 0) (hcm : 
     field_simp
   · exact hR
 
--- `∑_n F(n) ≤ |c m|⁻² m^σ ∑_n |c n|² n^{-σ}`.
+/-- Let `σ > 0`, `a b c : ℕ → ℂ`, `N : ℕ` and `m ≠ 0` with `c m ≠ 0` and
+`c (m n) = c m · heckeMult a b n` for every `n ≠ 0` prime to `N`. If
+`∑_n ‖c n‖² n^{-σ}` converges, then `F = eulerTerm a b N σ` is summable and
+`∑_n F(n) ≤ ‖c m‖⁻² m^σ ∑_n ‖c n‖² n^{-σ}`. -/
 theorem summable_and_tsum_le {σ : ℝ} (hσ : 0 < σ) {m : ℕ} (hm0 : m ≠ 0) (hcm : c m ≠ 0)
     (hmul : ∀ n : ℕ, n ≠ 0 → n.Coprime N → c (m * n) = c m * heckeMult a b n)
     (hg : Summable fun n : ℕ ↦ ‖c n‖ ^ 2 * (n : ℝ) ^ (-σ)) :

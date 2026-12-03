@@ -77,25 +77,5 @@ theorem_wanted sum_pow_eq_W_formula (n k : ℕ) (hk : 1 ≤ k) :
               ((i : ℝ) / ((n : ℝ) + 1)) ^ r *
                 (1 - (i : ℝ) / ((n : ℝ) + 1)) ^ r
 
-/-- **Theorem 3**: for every positive integer `k`, as
-`n → ∞`,
-`S(n, k) ≈ k (n+1)^(k+1) / 2 * ∑_{r=0}^{⌊k/2⌋}
-  (-1)^r / ((k - r)(2r + 1)) * C(k - r, r) / C(2r, r)`,
-with `≈` read as asymptotic equivalence (ratio tending
-to `1`), as in the paper's proof of Theorem 4; the
-difference of the two sides is not `o(1)`.
-
-Source: Peiran Ding, Yanjun Zhu and Lei Wang, "A New
-Formula for the Sum of Integer Powers Based on
-Elementary Matrix Theory", INTEGERS 25 (2025), Article A98, Theorem 3
-(`integers-2025-A98-thm-3`). -/
-theorem_wanted sum_pow_isEquivalent (k : ℕ) (hk : 1 ≤ k) :
-    Asymptotics.IsEquivalent Filter.atTop
-      (fun n : ℕ => ∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k)
-      (fun n : ℕ => (k : ℝ) * ((n : ℝ) + 1) ^ (k + 1) / 2 *
-        ∑ r ∈ Finset.range (k / 2 + 1),
-          (-1 : ℝ) ^ r / (((k - r : ℕ) : ℝ) * (2 * r + 1)) *
-            ((Nat.choose (k - r) r : ℝ) /
-              (Nat.choose (2 * r) r : ℝ)))
 
 end MathlibExt.LinearAlgebra.PowerSumMatrixWanted
