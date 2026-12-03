@@ -125,6 +125,10 @@ theorem lucasU_fibonacciLucasParams (n : ℕ) :
         _ = (Nat.fib (n + 1) : ℤ) + (Nat.fib n : ℤ) := by rw [ih1, ih2]
         _ = (Nat.fib (n + 2) : ℤ) := by rw [Nat.fib_add_two, Nat.cast_add, add_comm]
 
+/-- **First term of the companion Lucas sequence $V(P,Q)$.** At index one, $V_1=P$ for every
+pair of Lucas sequence parameters $(P,Q)$ with $Q\ne 0$. -/
+theorem lucasV_one (params : LucasSequenceParams) : lucasV params 1 = params.p := rfl
+
 /-- **Recurrence for the Lucas sequence $U(P, Q)$.** For Lucas sequence parameters $(P, Q)$ and
 every natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
 $U_{n+2} = P U_{n+1} - Q U_n$. -/
@@ -147,9 +151,6 @@ theorem lucasV_add_two (params : LucasSequenceParams) (n : ℕ) :
 
 /-- **Initial value of the companion Lucas sequence.** For any parameters, $V_0 = 2$. -/
 theorem lucasV_zero (params : LucasSequenceParams) : lucasV params 0 = 2 := rfl
-
-/-- **First-index value of the companion Lucas sequence.** For parameters $(P, Q)$, $V_1 = P$. -/
-theorem lucasV_one (params : LucasSequenceParams) : lucasV params 1 = params.p := rfl
 
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
