@@ -14,10 +14,10 @@ public import MathlibExt.AlgebraicGeometry.EquivariantCharacterLineModels
 /-!
 # Source adapters for actual algebraic characters and quotient modules
 
-The outputs retain the complete all-scheme group map, original torsor
-sections, native quotient-point maps and genuine weight-summand maps.
-These are shared construction/proof requests, independently of virtual
-localization or stable-envelope theorems.
+The classification of characters of the complex multiplicative group is proved in
+`MathlibExt.AlgebraicGeometry.MultiplicativeGroupIntegerCharacter` and re-exported here under
+its original name. The remaining requests concern equivariant modules, section lines,
+weight summands and quotient maps.
 -/
 
 set_option autoImplicit false
@@ -30,6 +30,10 @@ open _root_.CategoryTheory.MonObj
 open MathlibExt.AlgebraicGeometry
 open AlgebraicWeightBundleModels AlgebraicEquivariantChowModels EquivariantCharacterLineModels
 open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
+
+-- Preserve the qualified interface of the completed request for clients of this module.
+alias actual_integer_character :=
+  MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
 /-- Construct the native cartesian module of these original equivariant functions. -/
 def_wanted actual_character_module {X : Over base} [ModObj Gm X]

@@ -10,11 +10,18 @@ module
 import MathlibExt.AlgebraicGeometry.MultiplicativeGroupIntegerCharacter
 
 open CategoryTheory MathlibExt.AlgebraicGeometry.AlgebraicWeightBundleModels
-open WantedExt.AlgebraicGeometry.EquivariantCharacterSourcesWanted
+
+-- Check the public constructor at the exact dependent type of the original request.
+noncomputable example : (chi : Character Gm) → IntegerCharacter chi :=
+  MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
 private noncomputable def idCharacter : Character Gm := { map := 𝟙 Gm }
 
 -- Even though the weight is extracted noncomputably, the identity character has weight one.
-example : (actual_integer_character idCharacter).weight = 1 := by
-  apply gmUnit_exponent_injective
-  simpa [idCharacter] using (actual_integer_character idCharacter).normalized.symm
+example :
+    (MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
+      idCharacter).weight = 1 := by
+  apply MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.gmUnit_exponent_injective
+  simpa [idCharacter] using
+    (MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
+      idCharacter).normalized.symm

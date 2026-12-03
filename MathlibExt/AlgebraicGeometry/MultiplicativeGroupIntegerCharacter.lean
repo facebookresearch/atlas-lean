@@ -13,7 +13,7 @@ import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 /-! # Integer powers as characters of the complex multiplicative group -/
 
 public noncomputable section
-namespace WantedExt.AlgebraicGeometry.EquivariantCharacterSourcesWanted
+namespace MathlibExt.AlgebraicGeometry.EquivariantCharacterSources
 open _root_.AlgebraicGeometry _root_.CategoryTheory
 open MathlibExt.AlgebraicGeometry AlgebraicWeightBundleModels
 
@@ -166,7 +166,8 @@ private theorem exists_weight (chi : Character Gm) : ∃ n : ℤ,
   rw [gmUnit_power_coord]
   exact hx
 
-/-- Every algebraic character of the complex multiplicative group has an integer weight. -/
+/-- The integer weight of `chi` together with the equation identifying the pullback of the
+universal Laurent coordinate with its power of that weight. -/
 noncomputable def actual_integer_character (chi : Character Gm) : IntegerCharacter chi :=
   ⟨(exists_weight chi).choose, (exists_weight chi).choose_spec⟩
 
@@ -180,4 +181,4 @@ theorem gmUnit_exponent_injective {m n : ℤ}
   by_contra hn
   simp [LaurentPolynomial.T_apply, Ne.symm hn] at he
 
-end WantedExt.AlgebraicGeometry.EquivariantCharacterSourcesWanted
+end MathlibExt.AlgebraicGeometry.EquivariantCharacterSources
