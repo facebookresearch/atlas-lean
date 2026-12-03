@@ -65,8 +65,8 @@ equation of their Eq. (10) with `ψ(z) → 0` as `z → 0⁺` and `ψ(z) ∼ log
   not the source's integral representation of `ψ` (their Eq. (31)).
 * `weakSelectionApprox_coexistenceFrequency`, `lt_weakSelectionApprox_iff`,
   `strictMonoOn_weakSelectionApprox`: the first-order formula equals `p*` at `p = p*`, exceeds
-  the neutral value `p` for `0 < p < p*` exactly when `b > d`, and increases strictly with `a`
-  (Corollary 1 and Eq. (11)).
+  the neutral value `p` for `0 < p < 1` with `p < p*` exactly when `b > d`, and increases
+  strictly with `a` (Corollary 1 and Eq. (11)).
 
 ## References
 
