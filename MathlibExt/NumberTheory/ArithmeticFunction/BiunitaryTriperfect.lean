@@ -1331,12 +1331,10 @@ public theorem exists_two_primes_dvd_sigmaBiunitary_thirteen_pow (g : ℕ) (hg :
       q₂ ∣ sigmaBiunitary (13 ^ g) ∧ q₁ ∉ ({2, 3, 41, 547} : Finset ℕ) ∧
       q₂ ∉ ({2, 3, 41, 547} : Finset ℕ) := by
   rcases (by omega : g = 2 ∨ g = 3 ∨ g = 4 ∨ 5 ≤ g) with rfl | rfl | rfl | h5
-  · rw [sigmaBiunitary_prime_pow_eq_mul_sum (by decide : Nat.Prime 13) 2 (by decide)]
-    refine ⟨5, 17, by decide, by decide, by decide, ?_, ?_, by decide, by decide⟩ <;>
-      norm_num [Finset.sum_range_succ]
-  · rw [sigmaBiunitary_prime_pow_eq_mul_sum (by decide : Nat.Prime 13) 3 (by decide)]
-    refine ⟨5, 7, by decide, by decide, by decide, ?_, ?_, by decide, by decide⟩ <;>
-      norm_num [Finset.sum_range_succ]
+  · rw [show (13 : ℕ) ^ 2 = 169 by decide, sigmaBiunitary_oneSixtyNine]
+    exact ⟨5, 17, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  · rw [sigmaBiunitary_thirteen_cubed]
+    exact ⟨5, 7, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
   · rw [sigmaBiunitary_prime_pow_eq_mul_sum (by decide : Nat.Prime 13) 4 (by decide)]
     refine ⟨7, 157, by decide, by decide, by decide, ?_, ?_, by decide, by decide⟩ <;>
       norm_num [Finset.sum_range_succ]
