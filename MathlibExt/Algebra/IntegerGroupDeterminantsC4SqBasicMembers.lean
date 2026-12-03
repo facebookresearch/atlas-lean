@@ -65,13 +65,6 @@ private theorem circulantDetFour_eq_apply (f : Fin 4 → ℂ) :
   conv_lhs => rw [h]
   exact circulantDetFour_eq ..
 
-private theorem cast_det_circulant (a : Fin 4 × Fin 4 → ℤ) :
-    ((circulant a).det : ℂ) = (circulant fun p => (a p : ℂ)).det := by
-  let f := Int.castRingHom ℂ
-  change f (circulant a).det = _
-  rw [RingHom.map_det]
-  congr 1
-
 -- The row is the first coordinate r; the column is s (the paper uses r + 4s).
 private def witness (m : ℤ) (b : Fin 4 → Fin 4 → ℤ) (p : Fin 4 × Fin 4) : ℤ :=
   m + b p.1 p.2
@@ -80,8 +73,10 @@ private theorem det_witness (m : ℤ) (b : Fin 4 → Fin 4 → ℤ) :
     ((circulant (witness m b)).det : ℂ) =
       ∏ k : Fin 4, circulantDetFour fun r : Fin 4 =>
         ∑ s : Fin 4, Complex.I ^ (k.val * s.val) * ((m : ℂ) + (b r s : ℂ)) := by
-  rw [cast_det_circulant, c4Sq_groupDet_eq_prod_circulantDetFour]
-  simp only [witness, Int.cast_add]
+  change Int.castRingHom ℂ (circulant (witness m b)).det = _
+  rw [RingHom.map_det, RingHom.mapMatrix_apply, Matrix.map_circulant,
+    c4Sq_groupDet_eq_prod_circulantDetFour]
+  simp only [Int.coe_castRingHom, witness, Int.cast_add]
 
 /-- **Basic integer group determinants of $C_4^2$.** For every integer $m$, the integers
 $16m + 1$, $2^{16} (4m + 1)$, $2^{16} (4m - 1)$ and $2^{16} \cdot 2m$ all lie in the set
