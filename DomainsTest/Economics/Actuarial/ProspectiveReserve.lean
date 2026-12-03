@@ -22,6 +22,11 @@ example : twoStateFutureLoss (fun _ => 0) (fun _ => 2) (fun _ => 1) (fun _ => 3)
     twoStateFutureLoss (fun _ => 0) (fun _ => 2) (fun _ => 1) (fun _ => 3) 2 5 0 3 = 1 := by
   norm_num [twoStateFutureLoss]
 
+/-- The maturity boundary: with no interest and no survival payments or premiums, a death at the
+term `x = n = 2`, after `t = 1`, earns the death benefit `2`, not the endowment `5`. -/
+example : twoStateFutureLoss (fun _ => 0) (fun _ => 2) (fun _ => 0) (fun _ => 0) 2 5 1 2 = 2 := by
+  norm_num [twoStateFutureLoss]
+
 -- The exponential law of rate `1` has `P(τ > x) = exp (-x)` for `x ≥ 0`.
 private theorem prospectiveReserveTest_expMeasure_Ioi {x : ℝ} (hx : 0 ≤ x) :
     expMeasure 1 (Ioi x) = ENNReal.ofReal (Real.exp (-x)) := by
