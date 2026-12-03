@@ -15,17 +15,18 @@ fixed-point functor.
 
 ## Depends on
 
+- [Lie group](../../../../../Geometry/differential-topology/lie-group.md)
+- [Topological group](../../../../topological-groups/topological-group.md)
+
 ## Sources
 
 - J. P. May, The Wirthmüller isomorphism revisited, Theory and Applications of Categories 11 (2003), 132–142 — [checked edition](https://www.math.uchicago.edu/~may/PAPERS/WirthFinalMarch.pdf), §§1–3.
 - L. G. Lewis Jr., J. P. May and M. Steinberger, with J. E. McClure, Equivariant Stable Homotopy Theory, Lecture Notes in Mathematics 1213, Springer, 1986 — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/equi.pdf), Chapter II, change of universe and §7.
+- M. A. Mandell and J. P. May, Equivariant orthogonal spectra and S-modules, Memoirs of the AMS 159, no755 (2002) — [checked edition](https://www.math.uchicago.edu/~may/BOOKS/MM.pdf), II1.1–1.2, II2.1–2.7; III 3.2/4.2; V1.2–1.6 and VI3.8–3.10.
 
 ## Expansion
 
-1. Define complete real orthogonal universes for compact Lie groups and prove the restriction and normal-quotient completeness assertions with closed-subgroup hypotheses.
-2. Construct the compact-Lie orthogonal spectrum model indexed on finite-dimensional subrepresentations, with its genuine stable equivalences and derived category.
-3. Construct change-of-universe restriction and prolongation, their adjunction and the derived functors for $i:U^N\to U$.
-4. Specify the N-trivial universe and the cell-generated N-free subcategory used in the source.
-5. Construct the genuine derived fixed-point comparison separately from raw categorical fixed points and universe restriction.
-
-The finite-group universe and orthogonal-spectrum definitions do not supply this compact-Lie construction.
+1. Expand continuous compact-Lie real orthogonal representations and complete representation universes, distinguishing representation completeness from metric completeness; Mandell–May 2002 II1.1.
+2. Define the universe-indexed classical prespectrum/spectrum and orthogonal diagram models separately; II1.2 and II2.1–2.7. Orthogonal spectra are not classical strict spectra as point-set objects.
+3. Record the chosen stable-model and classical comparison proofs before claiming derived prolongation/index-restriction functors; III3.2,III4.2,V1.2–1.6 and VI3.8–3.10. The finite-group model definitions do not cover arbitrary compact Lie groups.
+4. Expand restricted-universe completeness and normal-quotient fixed-universe/inflation data, including the proper closed-subgroup and nontrivial-universe hypotheses; V2 and VI3.8. Preserve the N-free family in the N-trivial universe.
