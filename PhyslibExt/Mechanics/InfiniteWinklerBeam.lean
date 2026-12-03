@@ -64,23 +64,29 @@ open scoped Topology
 
 /-! ## A. The displacement and its interface conditions -/
 
-/-- The inverse length scale of a beam with bending stiffness `EI` and foundation modulus `k`. -/
+/-- The inverse length scale `β = (k / (4 * EI)) ^ (1 / 4)` of a beam with bending stiffness
+`EI` and foundation modulus `k`. -/
 def decayRate (EI k : ℝ) : ℝ := (k / (4 * EI)) ^ (1 / 4 : ℝ)
 
-/-- The decaying displacement of the infinite beam under a signed concentrated force `P`. -/
+/-- The displacement at position `x` under a signed concentrated force `P` is
+`(P * β / (2 * k)) * exp (-β * |x|) * (cos (β * |x|) + sin (β * |x|))`,
+where `β = decayRate EI k`. -/
 def deflection (EI k P x : ℝ) : ℝ :=
   let β := decayRate EI k
   P * β / (2 * k) * (Real.exp (-β * |x|) * (Real.cos (β * |x|) + Real.sin (β * |x|)))
 
-/-- The coordinates `0`, `1`, `2`, and `3` of `u` are the displacement and its first three
-outward derivatives on a half-line. The ODE extends one-sidedly to the endpoint. -/
+/-- The coordinates of `u` are the displacement and its first three outward derivatives.
+At each `x ≥ 0`, its derivative within `[0, ∞)` is `(u₁, u₂, u₃, -(k / EI) * u₀)`,
+with each component evaluated at `x`. This includes the one-sided derivative at zero. -/
 def IsHalfLineJet (EI k : ℝ) (u : ℝ → Fin 4 → ℝ) : Prop :=
   ∀ x ∈ Ici (0 : ℝ),
     HasDerivWithinAt u ![u x 1, u x 2, u x 3, -(k / EI) * u x 0] (Ici 0) x
 
-/-- A point-load solution has decaying half-line displacements, matching displacement, slope and
-curvature at zero, and the specified jump in `EI * w'''`. The minus sign in the slope condition
-and the plus sign in the jump result from using outward derivatives on both sides. -/
+/-- A point-load solution `w` admits right and left outward jets `u` and `v`. For every `x ≥ 0`,
+`u x 0 = w x` and `v x 0 = w (-x)`, with both displacements tending to zero at infinity.
+At the load, the conditions are `u 0 1 + v 0 1 = 0`, `u 0 2 = v 0 2`, and
+`EI * (u 0 3 + v 0 3) = P`. The left jet is reflected, so the sums of odd components give the
+slope-matching condition and the right-minus-left jump in physical coordinates. -/
 def IsPointLoadSolution (EI k P : ℝ) (w : ℝ → ℝ) : Prop :=
   ∃ u v : ℝ → Fin 4 → ℝ,
     IsHalfLineJet EI k u ∧ IsHalfLineJet EI k v ∧
@@ -219,8 +225,8 @@ private lemma deflection_eq_mode {EI k P x : ℝ} (hx : 0 ≤ x) :
 lemma deflection_neg (EI k P x : ℝ) : deflection EI k P (-x) = deflection EI k P x := by
   simp only [deflection, abs_neg]
 
-/-- The explicit profile satisfies the equations on both half-lines, decays, and produces the
-prescribed jump at zero. -/
+/-- For `EI > 0` and `k > 0`, the profile `deflection EI k P` satisfies the point-load problem:
+it solves the equations on both half-lines, decays, and produces the prescribed jump at zero. -/
 theorem isPointLoadSolution_deflection {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (P : ℝ) :
     IsPointLoadSolution EI k P (deflection EI k P) := by
   let β := decayRate EI k
@@ -348,7 +354,8 @@ private lemma eqOn_decaying_mode {β : ℝ} (hβ : 0 < β) (u : ℝ → Fin 4 �
     simp [modeJet, hz, mode]
   rw [hd0, z, add_zero]
 
-/-- Any decaying solution with the stated interface conditions has the explicit deflection. -/
+/-- For `EI > 0` and `k > 0`, any decaying solution `w` with signed load `P` and the prescribed
+interface conditions equals `deflection EI k P`. -/
 theorem IsPointLoadSolution.eq_deflection {EI k P : ℝ} {w : ℝ → ℝ}
     (h : IsPointLoadSolution EI k P w) (hEI : 0 < EI) (hk : 0 < k) :
     w = deflection EI k P := by
@@ -393,11 +400,18 @@ theorem IsPointLoadSolution.eq_deflection {EI k P : ℝ} {w : ℝ → ℝ}
       _ = deflection EI k P (-x) := by rw [hd hn, dc, cc, deflection_eq_mode hn]; rfl
       _ = deflection EI k P x := deflection_neg EI k P x
 
-/-- The decaying point-load problem on the infinite beam has exactly one solution. -/
+/-- For `EI > 0` and `k > 0`, there is exactly one decaying solution for signed load `P`. -/
 theorem existsUnique_pointLoadSolution {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (P : ℝ) :
     ∃! w, IsPointLoadSolution EI k P w :=
   ⟨deflection EI k P, isPointLoadSolution_deflection hEI hk P,
     fun _ h ↦ h.eq_deflection hEI hk⟩
+
+/-- For positive bending stiffness `EI` and foundation modulus `k`, a displacement `w` satisfies
+the decaying point-load problem with signed load `P` exactly when it equals
+`deflection EI k P`, the explicit decaying profile. -/
+theorem isPointLoadSolution_iff {EI k P : ℝ} {w : ℝ → ℝ} (hEI : 0 < EI) (hk : 0 < k) :
+    IsPointLoadSolution EI k P w ↔ w = deflection EI k P :=
+  ⟨fun h ↦ h.eq_deflection hEI hk, fun h ↦ h ▸ isPointLoadSolution_deflection hEI hk P⟩
 
 /-! ## E. Scalar derivatives and the signed shear jump -/
 
@@ -420,8 +434,9 @@ private lemma eqOn_iteratedDerivWithin_jet {EI k : ℝ} {u : ℝ → Fin 4 → �
   · exact hstep 1 (hstep 0 hzero)
   · exact hstep 2 (hstep 1 (hstep 0 hzero))
 
-/-- The scalar displacement associated with a half-line jet satisfies the fourth-order equation
-in outward coordinates. The iterated derivative is taken within the closed half-line. -/
+/-- If `EI ≠ 0` and `w` agrees with the zeroth component of a half-line jet on `[0, ∞)`, then at
+any `x ≥ 0` the scalar equation is `EI * w''''(x) + k * w(x) = 0`. The fourth derivative is
+taken within `[0, ∞)`, in the jet's outward coordinate. -/
 lemma IsHalfLineJet.beamEquation {EI k : ℝ} {u : ℝ → Fin 4 → ℝ} {w : ℝ → ℝ}
     (hu : IsHalfLineJet EI k u) (hw : EqOn w (fun x ↦ u x 0) (Ici 0))
     (hEI : EI ≠ 0) {x : ℝ} (hx : 0 ≤ x) :
@@ -435,7 +450,8 @@ lemma IsHalfLineJet.beamEquation {EI k : ℝ} {u : ℝ → Fin 4 → ℝ} {w : �
   field_simp [hEI]
   ring
 
-/-- The deflection is bounded by twice the absolute amplitude. -/
+/-- For `EI > 0` and `k > 0`, the absolute deflection at every `x : ℝ` is at most
+`2 * |P * β / (2 * k)|`, where `β = decayRate EI k`. -/
 lemma abs_deflection_le {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (P x : ℝ) :
     |deflection EI k P x| ≤ 2 * |P * decayRate EI k / (2 * k)| := by
   let β := decayRate EI k
@@ -477,7 +493,8 @@ lemma hasDerivAt_deflection_zero (EI k P : ℝ) :
     exact iff_true_intro (le_total 0 x)
   exact (hr.union hl').hasDerivAt (hU ▸ univ_mem)
 
-/-- The right third derivative carries half the signed jump in `EI * w'''`. -/
+/-- For `EI > 0` and `k > 0`, the one-sided third derivative of `deflection EI k P` at zero
+on `[0, ∞)`, multiplied by `EI`, is `P / 2`. -/
 lemma ei_mul_iteratedDerivWithin_three_deflection_zero {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k)
     (P : ℝ) : EI * iteratedDerivWithin 3 (deflection EI k P) (Ici 0) 0 = P / 2 := by
   let β := decayRate EI k
@@ -501,8 +518,9 @@ lemma ei_mul_iteratedDerivWithin_three_deflection_zero {EI k : ℝ} (hEI : 0 < E
       rw [show β ^ 4 = k / (4 * EI) from decayRate_pow_four hEI hk]
       field_simp [hEI.ne', hk.ne']
 
-/-- The signed jump in the scalar third derivative at the load. The derivatives here are
-taken in the physical coordinate, so the left value has the opposite sign from the right. -/
+/-- For `EI > 0` and `k > 0`, the jump `EI * (w'''(0+) - w'''(0-))` of the profile `w` is `P`.
+The one-sided derivatives use the physical coordinate, so the left derivative has the opposite
+sign from the right. -/
 lemma ei_mul_thirdDerivative_jump {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (P : ℝ) :
     EI * (iteratedDerivWithin 3 (deflection EI k P) (Ici 0) 0 -
       iteratedDerivWithin 3 (deflection EI k P) (Iic 0) 0) = P := by
