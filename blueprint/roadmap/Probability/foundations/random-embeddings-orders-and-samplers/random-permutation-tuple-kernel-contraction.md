@@ -12,7 +12,7 @@ Kaplan, Naor and Reingold (Definitions 3.1, 3.3 and 3.6 and Theorem 3.8) state t
 
 ## Proof sketch
 
-Write the one-step kernel as $\mathrm{Unif} + E$ where every row of $E$ has $\ell_1$ norm at most $2\delta$ and sums to zero. The uniform distribution on injections is stationary for the kernel of every distribution on permutations, so cross terms involving $\mathrm{Unif}$ collapse, and the $t$-step kernel is $\mathrm{Unif} + E^t$, whose rows have $\ell_1$ norm at most $(2\delta)^t$; halving gives the statistical distance.
+Write the one-step kernel as $\mathrm{Unif} + E$ where every row of $E$ has $\ell_1$ norm at most $2\delta$ and sums to zero. The uniform distribution on injections is stationary for the kernel of every distribution on permutations, so cross terms involving $\mathrm{Unif}$ collapse, and the $t$-step kernel is $\mathrm{Unif} + E^t$, whose rows have $\ell_1$ norm at most $(2\delta)^t$; halving gives the total variation distance.
 
 The following extension is derived here and is not stated in the cited sources: the same bound holds when the $\pi_i$ are independent with possibly different distributions $\rho_1, \dots, \rho_t$, each satisfying the hypothesis, since the argument only multiplies the error kernels $E_t \cdots E_1$.
 
