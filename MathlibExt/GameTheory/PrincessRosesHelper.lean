@@ -48,9 +48,7 @@ INTEGERS 26 (2026), Article G4, Section 3.1. -/
 public def princessRosesHelperMoveList : List (ℕ × ℕ × ℕ) :=
   [(1, 1, 1), (1, 0, 0), (1, 2, 1), (1, 1, 2), (0, 1, 0), (0, 1, 1), (0, 0, 1)]
 
-/-- **The legal decrement vectors of P&R Helper.** A vector belongs to the move list exactly
-when it is one of the seven triples below. -/
-public theorem mem_princessRosesHelperMoveList {m : ℕ × ℕ × ℕ} :
+private theorem mem_princessRosesHelperMoveList {m : ℕ × ℕ × ℕ} :
     m ∈ princessRosesHelperMoveList ↔
       m = (1, 1, 1) ∨ m = (1, 0, 0) ∨ m = (1, 2, 1) ∨ m = (1, 1, 2) ∨
         m = (0, 1, 0) ∨ m = (0, 1, 1) ∨ m = (0, 0, 1) := by
@@ -90,6 +88,24 @@ public theorem mem_princessRosesHelperMoves {x y z x' y' z' : ℕ} :
     exact ⟨by omega, by omega, by omega, h₄, h₅, hm⟩
   · rintro ⟨h₁, h₂, h₃, h₄, h₅, hm⟩
     exact ⟨x - x', y - y', z - z', ⟨hm, by omega⟩, by omega⟩
+
+/-- **Legal successors from an ordered P&R Helper position.** For `x ≤ y ≤ z`, the legality of
+an individual decrement is determined by positivity of `x` and the strict gaps `x < y` and
+`y < z`. The successor uses ordinary natural-number subtraction. -/
+public theorem mem_princessRosesHelperMoves_of_le {x y z x' y' z' : ℕ}
+    (hxy : x ≤ y) (hyz : y ≤ z) :
+    (x', y', z') ∈ princessRosesHelperMoves (x, y, z) ↔
+      (0 < x ∧ (x', y', z') = (x - 1, y - 1, z - 1)) ∨
+      (0 < x ∧ (x', y', z') = (x - 1, y, z)) ∨
+      (0 < x ∧ x < y ∧ (x', y', z') = (x - 1, y - 2, z - 1)) ∨
+      (0 < x ∧ y < z ∧ (x', y', z') = (x - 1, y - 1, z - 2)) ∨
+      (x < y ∧ (x', y', z') = (x, y - 1, z)) ∨
+      (x < y ∧ (x', y', z') = (x, y - 1, z - 1)) ∨
+      (y < z ∧ (x', y', z') = (x, y, z - 1)) := by
+  simp only [mem_princessRosesHelperMoves, mem_princessRosesHelperMoveList, Prod.mk.injEq,
+    and_or_left]
+  refine or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ ?_))))) <;>
+    omega
 
 /-- **P&R Helper moves decrease the coordinate sum.** For all triples $(x, y, z)$ and
 $(x', y', z')$ of natural numbers, if $(x', y', z')$ is an option of $(x, y, z)$ in the P&R Helper
@@ -254,11 +270,12 @@ private theorem isP_princessRosesHelper_iff_even (p : ℕ × ℕ × ℕ) (x y z 
     apply (isP_iff _ _).mpr
     rintro ⟨x', y', z'⟩ hm hP
     have hm' : (x', y', z') ∈ princessRosesHelperMoves (x, y, z) := hm
-    obtain ⟨hx, hy, hz, hxy', hyz', hstep⟩ := mem_princessRosesHelperMoves.mp hm'
+    obtain ⟨_, _, _, hxy', hyz', _⟩ := mem_princessRosesHelperMoves.mp hm'
     have he' := (isP_princessRosesHelper_iff_even p x' y' z' hxy' hyz').mp hP
-    simp only [mem_princessRosesHelperMoveList, Prod.mk.injEq] at hstep
+    have hstep := (mem_princessRosesHelperMoves_of_le hxy hyz).mp hm'
+    simp only [Prod.mk.injEq] at hstep
     simp only [Nat.even_iff] at he he'
-    omega
+    rcases hstep with h | h | h | h | h | h | h <;> omega
 termination_by x + y + z
 decreasing_by all_goals exact princessRosesHelperMoves_rank_lt hm
 
