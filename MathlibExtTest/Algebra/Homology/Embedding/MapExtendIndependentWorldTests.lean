@@ -140,14 +140,20 @@ private def doubleFunctor : C ⥤ C where
   map f := ModuleCat.ofHom (f.hom.prodMap f.hom)
   map_id M := by
     apply ModuleCat.hom_injective
+    change (LinearMap.id : M →ₗ[ℤ] M).prodMap (LinearMap.id : M →ₗ[ℤ] M) =
+      (LinearMap.id : M × M →ₗ[ℤ] M × M)
     exact LinearMap.prodMap_id
   map_comp f g := by
     apply ModuleCat.hom_injective
+    change (g.hom.comp f.hom).prodMap (g.hom.comp f.hom) =
+      (g.hom.prodMap g.hom).comp (f.hom.prodMap f.hom)
     exact (LinearMap.prodMap_comp f.hom g.hom f.hom g.hom).symm
 
 private instance instDoubleFunctorPreservesZero : doubleFunctor.PreservesZeroMorphisms where
   map_zero M N := by
     apply ModuleCat.hom_injective
+    change (0 : M →ₗ[ℤ] N).prodMap (0 : M →ₗ[ℤ] N) =
+      (0 : M × M →ₗ[ℤ] N × N)
     exact LinearMap.prodMap_zero
 
 private abbrev F : C ⥤ D := doubleFunctor ⋙ ModuleCat.uliftFunctor.{1, 0} ℤ
@@ -175,7 +181,9 @@ example : (F.map triple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) ∧
   refine ⟨rfl, ?_, ?_⟩
   · intro h
     have hfirst := congrArg (fun x : V => x.down.1) h
-    norm_num [unitPair] at hfirst
+    have hzero : ((0 : V).down).1 = (0 : ℤ) := rfl
+    have hone : (1 : ℤ) = 0 := hfirst.trans hzero
+    norm_num at hone
   · intro h
     have hvalue : (F.map triple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) := rfl
     have hfirst := congrArg (fun x : V => x.down.1) (hvalue.symm.trans h)
