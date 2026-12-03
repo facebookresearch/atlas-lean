@@ -110,8 +110,8 @@ private theorem isSheaf_globalSectionsRing (J : GrothendieckTopology Scheme.{u})
     (((Functor.whiskeringLeft _ _ _).obj Scheme.Γ).mapIso (forgetRingTestIso R)).symm
     (Scheme.isSheaf_globalSections J (commuteRing R))
 
-/-- Global functions form a sheaf of rings on the small étale site. -/
-theorem Scheme.isSheaf_smallEtale_globalSections (X : Scheme.{u}) :
+-- The small-site calculation is the single field of `classical_etale_structure_source` below.
+private theorem Scheme.isSheaf_smallEtale_globalSections (X : Scheme.{u}) :
     Presheaf.IsSheaf X.smallEtaleTopology
       ((Scheme.Etale.forget X ⋙ Over.forget X).op ⋙ (Scheme.Γ ⋙ forget₂ CommRingCat RingCat)) := by
   let J := Scheme.etaleTopology
