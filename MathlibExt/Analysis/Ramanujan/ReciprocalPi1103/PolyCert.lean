@@ -7,7 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Generic machinery: sparse integer polynomials, formal derivatives, Kronecker certificates
@@ -23,20 +30,22 @@ evaluates to `0` in every commutative ring.
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace PolyCert
 
 open Filter Topology
 
-/-- A monomial `(c, i, j)` stands for `c * u ^ i * v ^ j`. -/
+/- A monomial `(c, i, j)` stands for `c * u ^ i * v ^ j`. -/
 abbrev Mono := ℤ × ℕ × ℕ
 
-/-- Evaluation in any commutative ring. -/
+/- Evaluation in any commutative ring. -/
 def evalM {R : Type*} [CommRing R] (L : List Mono) (u v : R) : R :=
   (L.map fun m => (m.1 : R) * u ^ m.2.1 * v ^ m.2.2).sum
 
 @[simp] private theorem evalM_nil {R : Type*} [CommRing R] (u v : R) : evalM [] u v = 0 := rfl
 
-private theorem evalM_cons {R : Type*} [CommRing R] (m : Mono) (L : List Mono) (u v : R) :
+theorem evalM_cons {R : Type*} [CommRing R] (m : Mono) (L : List Mono) (u v : R) :
     evalM (m :: L) u v = (m.1 : R) * u ^ m.2.1 * v ^ m.2.2 + evalM L u v := by
   simp [evalM]
 
@@ -44,7 +53,7 @@ theorem evalM_append {R : Type*} [CommRing R] (L₁ L₂ : List Mono) (u v : R) 
     evalM (L₁ ++ L₂) u v = evalM L₁ u v + evalM L₂ u v := by
   simp [evalM]
 
-/-- Negation. -/
+/- Negation. -/
 def lneg (L : List Mono) : List Mono := L.map fun m => (-m.1, m.2)
 
 theorem evalM_lneg {R : Type*} [CommRing R] (L : List Mono) (u v : R) :
@@ -55,7 +64,7 @@ theorem evalM_lneg {R : Type*} [CommRing R] (L : List Mono) (u v : R) :
     simp only [lneg, List.map_cons] at ih ⊢
     rw [evalM_cons, evalM_cons, ih]; push_cast; ring
 
-/-- Scalar multiple. -/
+/- Scalar multiple. -/
 def lscale (c : ℤ) (L : List Mono) : List Mono := L.map fun m => (c * m.1, m.2)
 
 private theorem evalM_lscale {R : Type*} [CommRing R] (c : ℤ) (L : List Mono) (u v : R) :
@@ -66,7 +75,7 @@ private theorem evalM_lscale {R : Type*} [CommRing R] (c : ℤ) (L : List Mono) 
     simp only [lscale, List.map_cons] at ih ⊢
     rw [evalM_cons, evalM_cons, ih]; push_cast; ring
 
-/-- Unnormalized product: all pairwise monomial products. -/
+/- Unnormalized product: all pairwise monomial products. -/
 def lmul (L₁ L₂ : List Mono) : List Mono :=
   L₁.flatMap fun a => L₂.map fun b => (a.1 * b.1, a.2.1 + b.2.1, a.2.2 + b.2.2)
 
@@ -91,13 +100,13 @@ theorem evalM_lmul {R : Type*} [CommRing R] (L₁ L₂ : List Mono) (u v : R) :
   | cons a L₁ ih =>
     rw [lmul_cons, evalM_append, ih, evalM_cons, add_mul, evalM_map_mul]
 
-/-- The constant polynomial `1`. -/
+/- The constant polynomial `1`. -/
 def lone : List Mono := [(1, 0, 0)]
 
 private theorem evalM_lone {R : Type*} [CommRing R] (u v : R) : evalM lone u v = 1 := by
   simp [lone, evalM]
 
-/-- Powers. -/
+/- Powers. -/
 def lpow (L : List Mono) : ℕ → List Mono
   | 0 => lone
   | n + 1 => lmul (lpow L n) L
@@ -110,10 +119,10 @@ private theorem evalM_lpow {R : Type*} [CommRing R] (L : List Mono) (n : ℕ) (u
 
 /-! ### Absolute coefficient sum and `u`-degree -/
 
-/-- Sum of absolute values of the listed coefficients. -/
+/- Sum of absolute values of the listed coefficients. -/
 def l1 (L : List Mono) : ℕ := (L.map fun m => m.1.natAbs).sum
 
-/-- Largest `u`-exponent. -/
+/- Largest `u`-exponent. -/
 def maxU (L : List Mono) : ℕ := (L.map fun m => m.2.1).foldr max 0
 
 theorem le_maxU {L : List Mono} {m : Mono} (h : m ∈ L) : m.2.1 ≤ maxU L := by
@@ -168,7 +177,7 @@ theorem mem_lmul_le {L₁ L₂ : List Mono} {d₁ d₂ : ℕ} (h₁ : ∀ m ∈ 
 private theorem mem_lpow_le {L : List Mono} {d : ℕ} (h : ∀ m ∈ L, m.2.1 ≤ d) (n : ℕ) :
     ∀ m ∈ lpow L n, m.2.1 ≤ n * d := by
   induction n with
-  | zero => intro m hm; simp [lpow, lone] at hm; subst hm; simp
+  | zero => intro m hm; simp only [lpow, lone, List.mem_singleton] at hm; subst hm; simp
   | succ n ih =>
     intro m hm
     have := mem_lmul_le ih h m hm
@@ -176,28 +185,29 @@ private theorem mem_lpow_le {L : List Mono} {d : ℕ} (h : ∀ m ∈ L, m.2.1 �
 
 /-! ### Substitution of polynomials into an integer polynomial in several variables -/
 
-/-- An integer polynomial in `k` variables: terms `(c, [e₁, …, e_k])`. -/
+/- An integer polynomial in `k` variables: terms `(c, [e₁, …, e_k])`. -/
 abbrev MTerm := ℤ × List ℕ
 
-/-- Value of `∏ xᵢ ^ eᵢ`. -/
+/- Value of `∏ xᵢ ^ eᵢ`. -/
 def monoVal {R : Type*} [CommRing R] : List R → List ℕ → R
   | x :: xs, e :: es => x ^ e * monoVal xs es
   | _, _ => 1
 
-/-- Value of an `MTerm` polynomial. -/
+/- Value of an `MTerm` polynomial. -/
 def mEval {R : Type*} [CommRing R] (K : List MTerm) (xs : List R) : R :=
   (K.map fun t => (t.1 : R) * monoVal xs t.2).sum
 
-/-- `∏ Lᵢ ^ eᵢ` as an unnormalized list. -/
+/- `∏ Lᵢ ^ eᵢ` as an unnormalized list. -/
 def lmono : List (List Mono) → List ℕ → List Mono
   | L :: Ls, e :: es => lmul (lpow L e) (lmono Ls es)
   | _, _ => lone
 
-/-- Substitute polynomial lists into `K`. -/
+/- Substitute polynomial lists into `K`. -/
 def lsubst (K : List MTerm) (Ls : List (List Mono)) : List Mono :=
   K.flatMap fun t => lscale t.1 (lmono Ls t.2)
 
-private theorem evalM_lmono {R : Type*} [CommRing R] (Ls : List (List Mono)) (es : List ℕ) (u v : R) :
+private theorem evalM_lmono {R : Type*} [CommRing R] (Ls : List (List Mono)) (es : List ℕ)
+    (u v : R) :
     evalM (lmono Ls es) u v = monoVal (Ls.map fun L => evalM L u v) es := by
   induction Ls generalizing es with
   | nil => cases es <;> simp [lmono, monoVal, evalM_lone]
@@ -214,12 +224,12 @@ theorem evalM_lsubst {R : Type*} [CommRing R] (K : List MTerm) (Ls : List (List 
     simp only [lsubst, mEval, List.flatMap_cons, List.map_cons, List.sum_cons] at ih ⊢
     rw [evalM_append, ih, evalM_lscale, evalM_lmono]
 
-/-- `ℕ`-valued bound for `l1` after substitution. -/
+/- `ℕ`-valued bound for `l1` after substitution. -/
 def monoValN : List ℕ → List ℕ → ℕ
   | x :: xs, e :: es => x ^ e * monoValN xs es
   | _, _ => 1
 
-/-- `l1` bound for `lsubst`. -/
+/- `l1` bound for `lsubst`. -/
 def l1Bound (K : List MTerm) (ls : List ℕ) : ℕ :=
   (K.map fun t => t.1.natAbs * monoValN ls t.2).sum
 
@@ -240,22 +250,24 @@ theorem l1_lsubst (K : List MTerm) (Ls : List (List Mono)) :
     simp only [lsubst, l1Bound, List.flatMap_cons, List.map_cons, List.sum_cons] at ih ⊢
     rw [l1_append, ih, l1_lscale, l1_lmono]
 
-/-- `u`-degree bound of a monomial product. -/
+/- `u`-degree bound of a monomial product. -/
 def degMono : List ℕ → List ℕ → ℕ
   | d :: ds, e :: es => e * d + degMono ds es
   | _, _ => 0
 
-/-- `u`-degree bound for `lsubst`. -/
+/- `u`-degree bound for `lsubst`. -/
 def degBound (K : List MTerm) (ds : List ℕ) : ℕ :=
   (K.map fun t => degMono ds t.2).foldr max 0
 
 private theorem mem_lmono_le (Ls : List (List Mono)) (es : List ℕ) :
     ∀ m ∈ lmono Ls es, m.2.1 ≤ degMono (Ls.map maxU) es := by
   induction Ls generalizing es with
-  | nil => cases es <;> intro m hm <;> simp [lmono, lone] at hm <;> subst hm <;> simp
+  | nil =>
+    cases es <;> intro m hm <;> simp only [lmono, lone, List.mem_singleton] at hm <;>
+      subst hm <;> simp
   | cons L Ls ih =>
     cases es with
-    | nil => intro m hm; simp [lmono, lone] at hm; subst hm; simp
+    | nil => intro m hm; simp only [lmono, lone, List.mem_singleton] at hm; subst hm; simp
     | cons e es =>
       intro m hm
       have := mem_lmul_le (mem_lpow_le (fun m hm => le_maxU hm) e) (ih es) m hm
@@ -280,13 +292,13 @@ theorem mem_lsubst_le (K : List MTerm) (Ls : List (List Mono)) :
 
 /-! ### Rows and fast Kronecker evaluation -/
 
-/-- Row format: `(j, [(c, i), …])` stands for `v ^ j * ∑ c * u ^ i`. -/
+/- Row format: `(j, [(c, i), …])` stands for `v ^ j * ∑ c * u ^ i`. -/
 abbrev Rows := List (ℕ × List (ℤ × ℕ))
 
-/-- Rows as a monomial list. -/
+/- Rows as a monomial list. -/
 def flat (r : Rows) : List Mono := r.flatMap fun row => row.2.map fun t => (t.1, t.2, row.1)
 
-/-- Fast integer evaluation at `(B, B ^ N)`. -/
+/- Fast integer evaluation at `(B, B ^ N)`. -/
 def evalRK (r : Rows) (B N : ℕ) : ℤ :=
   (r.map fun row => ((B ^ (N * row.1) : ℕ) : ℤ) *
     (row.2.map fun t => t.1 * ((B ^ t.2 : ℕ) : ℤ)).sum).sum
@@ -308,16 +320,49 @@ theorem evalRK_eq (r : Rows) (B N : ℕ) :
       rw [evalM_cons, mul_add, ih2]
       push_cast; rw [pow_mul]; ring
 
-/-- Row-level `∂/∂u`. -/
+/- Canonical row form: rows strictly increasing in the `v`-exponent, each row nonempty with
+strictly increasing `u`-exponents and nonzero coefficients. Decidable, so data can be checked
+with `decide +kernel`. -/
+def RowsCanonical (r : Rows) : Prop :=
+  r.Pairwise (fun a b => a.1 < b.1) ∧
+    ∀ row ∈ r, row.2 ≠ [] ∧ row.2.Pairwise (fun a b => a.2 < b.2) ∧ ∀ t ∈ row.2, t.1 ≠ 0
+
+instance (r : Rows) : Decidable (RowsCanonical r) := by
+  unfold RowsCanonical; infer_instance
+
+/- In canonical form every monomial `u ^ i * v ^ j` occurs exactly once, with a nonzero
+coefficient: the list is the support of the polynomial. -/
+theorem RowsCanonical.nodup {r : Rows} (h : RowsCanonical r) :
+    ((flat r).map fun m => (m.2.1, m.2.2)).Nodup ∧ ∀ m ∈ flat r, m.1 ≠ 0 := by
+  obtain ⟨hr, hrow⟩ := h
+  constructor
+  · simp only [flat, List.map_flatMap, List.map_map, Function.comp_def]
+    rw [List.nodup_flatMap]
+    refine ⟨fun row hrw => ?_, ?_⟩
+    · obtain ⟨-, hp, -⟩ := hrow row hrw
+      refine (List.pairwise_map.mpr (hp.imp ?_))
+      intro a b hab heq
+      exact absurd (congrArg Prod.fst heq) hab.ne
+    · refine hr.imp ?_
+      intro a b hab
+      simp only [Function.onFun, List.disjoint_left, List.mem_map]
+      rintro _ ⟨t, -, rfl⟩ ⟨t', -, ht'⟩
+      exact hab.ne (congrArg Prod.snd ht').symm
+  · intro m hm
+    simp only [flat, List.mem_flatMap, List.mem_map] at hm
+    obtain ⟨row, hrw, t, ht, rfl⟩ := hm
+    exact (hrow row hrw).2.2 t ht
+
+/- Row-level `∂/∂u`. -/
 def rdU (r : Rows) : Rows := r.map fun row => (row.1, row.2.map fun t => (t.1 * t.2, t.2 - 1))
 
-/-- Row-level `∂/∂v`. -/
+/- Row-level `∂/∂v`. -/
 def rdV (r : Rows) : Rows := r.map fun row => (row.1 - 1, row.2.map fun t => (t.1 * row.1, t.2))
 
-/-- Formal `∂/∂u` of a monomial list. -/
+/- Formal `∂/∂u` of a monomial list. -/
 def dU (L : List Mono) : List Mono := L.map fun m => (m.1 * m.2.1, m.2.1 - 1, m.2.2)
 
-/-- Formal `∂/∂v` of a monomial list. -/
+/- Formal `∂/∂v` of a monomial list. -/
 def dV (L : List Mono) : List Mono := L.map fun m => (m.1 * m.2.2, m.2.1, m.2.2 - 1)
 
 theorem flat_rdU (r : Rows) : flat (rdU r) = dU (flat r) := by
@@ -340,29 +385,37 @@ theorem maxU_dV_le (L : List Mono) : ∀ m ∈ dV L, m.2.1 ≤ maxU L := by
 
 /-! ### Formal partials are the true partial derivatives -/
 
-private theorem hasDerivAt_fst (L : List Mono) (x v : ℝ) :
-    HasDerivAt (fun y => evalM L y v) (evalM (dU L) x v) x := by
+/- Chain rule along a curve `y ↦ (y, w y)`: the formal partials are the true partials. -/
+theorem hasDerivAt_evalM (L : List Mono) {w : ℝ → ℝ} {w' x : ℝ} (hw : HasDerivAt w w' x) :
+    HasDerivAt (fun y => evalM L y (w y))
+      (evalM (dU L) x (w x) + evalM (dV L) x (w x) * w') x := by
   induction L with
-  | nil => simpa [dU] using hasDerivAt_const x (0 : ℝ)
+  | nil => simpa [evalM, dU, dV] using hasDerivAt_const x (0 : ℝ)
   | cons m L ih =>
     obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun y => (c : ℝ) * y ^ i * v ^ j) ((c : ℝ) * (i * x ^ (i - 1)) * v ^ j) x :=
-      ((hasDerivAt_pow i x).const_mul (c : ℝ)).mul_const _
-    have hf : (fun y => evalM ((c, i, j) :: L) y v) =
-        (fun y => (c : ℝ) * y ^ i * v ^ j) + fun y => evalM L y v := by
+    have h1 : HasDerivAt (fun y => (c : ℝ) * y ^ i * w y ^ j)
+        ((c : ℝ) * (i * x ^ (i - 1)) * w x ^ j + (c : ℝ) * x ^ i * (j * w x ^ (j - 1) * w')) x :=
+      ((hasDerivAt_pow i x).const_mul (c : ℝ)).mul (hw.pow j)
+    have hf : (fun y => evalM ((c, i, j) :: L) y (w y)) =
+        (fun y => (c : ℝ) * y ^ i * w y ^ j) + fun y => evalM L y (w y) := by
       funext y; simp [evalM_cons]
     rw [hf]
     convert h1.add ih using 1
     have hU : dU ((c, i, j) :: L) = (c * i, i - 1, j) :: dU L := rfl
-    rw [hU, evalM_cons]; push_cast; ring
+    have hV : dV ((c, i, j) :: L) = (c * j, i, j - 1) :: dV L := rfl
+    rw [hU, hV, evalM_cons, evalM_cons]
+    push_cast
+    ring
 
-private theorem hasDerivAt_snd (L : List Mono) (u y : ℝ) :
+/- Chain rule in the second variable only. -/
+theorem hasDerivAt_evalM_snd (L : List Mono) (u y : ℝ) :
     HasDerivAt (fun z => evalM L u z) (evalM (dV L) u y) y := by
   induction L with
   | nil => simpa [dV] using hasDerivAt_const y (0 : ℝ)
   | cons m L ih =>
     obtain ⟨c, i, j⟩ := m
-    have h1 : HasDerivAt (fun z => (c : ℝ) * u ^ i * z ^ j) ((c : ℝ) * u ^ i * (j * y ^ (j - 1))) y :=
+    have h1 : HasDerivAt (fun z => (c : ℝ) * u ^ i * z ^ j)
+        ((c : ℝ) * u ^ i * (j * y ^ (j - 1))) y :=
       (hasDerivAt_pow j y).const_mul _
     have hf : (fun z => evalM ((c, i, j) :: L) u z) =
         (fun z => (c : ℝ) * u ^ i * z ^ j) + fun z => evalM L u z := by
@@ -373,14 +426,24 @@ private theorem hasDerivAt_snd (L : List Mono) (u y : ℝ) :
     rw [hV, evalM_cons]; push_cast; ring
 
 theorem deriv_fst (L : List Mono) (u v : ℝ) :
-    deriv (fun x => evalM L x v) u = evalM (dU L) u v := (hasDerivAt_fst L u v).deriv
+    deriv (fun x => evalM L x v) u = evalM (dU L) u v := by
+  simpa using (hasDerivAt_evalM L (hasDerivAt_const u v)).deriv
 
 theorem deriv_snd (L : List Mono) (u v : ℝ) :
-    deriv (fun y => evalM L u y) v = evalM (dV L) u v := (hasDerivAt_snd L u v).deriv
+    deriv (fun y => evalM L u y) v = evalM (dV L) u v := (hasDerivAt_evalM_snd L u v).deriv
+
+/- Polynomial lists are smooth functions of `(u, v)`. -/
+theorem contDiff_evalM (L : List Mono) {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun p : ℝ × ℝ => evalM L p.1 p.2) := by
+  induction L with
+  | nil => simpa [evalM] using (contDiff_const : ContDiff ℝ n fun _ : ℝ × ℝ => (0 : ℝ))
+  | cons m L ih =>
+    simp only [evalM, List.map_cons, List.sum_cons] at ih ⊢
+    exact ((contDiff_const.mul (contDiff_fst.pow _)).mul (contDiff_snd.pow _)).add ih
 
 /-! ### The Kronecker principle -/
 
-/-- The monomial list as a multivariate polynomial. -/
+/- The monomial list as a multivariate polynomial. -/
 private noncomputable def toMv (L : List Mono) : MvPolynomial (Fin 2) ℤ :=
   (L.map fun m => MvPolynomial.monomial (Finsupp.single 0 m.2.1 + Finsupp.single 1 m.2.2) m.1).sum
 
@@ -396,14 +459,13 @@ private theorem eval_toMv {R : Type*} [CommRing R] (L : List Mono) (u v : R) :
     simp [Finsupp.prod_single_index]
     ring
 
-set_option linter.deprecated false in
 private theorem abs_coeff_toMv_le (L : List Mono) (n : Fin 2 →₀ ℕ) :
     |(toMv L).coeff n| ≤ (l1 L : ℤ) := by
   induction L with
   | nil => simp [toMv, l1]
   | cons m L ih =>
     simp only [toMv, l1, List.map_cons, List.sum_cons] at ih ⊢
-    rw [MvPolynomial.coeff_add, MvPolynomial.coeff_monomial, Nat.cast_add]
+    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, MvPolynomial.coeff_monomial, Nat.cast_add]
     refine (abs_add_le _ _).trans (add_le_add ?_ ih)
     split_ifs <;> simp
 
@@ -421,11 +483,12 @@ private theorem support_toMv_lt (L : List Mono) (N : ℕ) (hU : ∀ m ∈ L, m.2
       simpa using hU m (by simp)
     · exact ih (fun m' hm' => hU m' (by simp [hm'])) n (by simpa [toMv] using h)
 
-/-- Digit lemma: `∑ cᵢ B^{eᵢ} = 0` with distinct exponents and `|cᵢ| < B`
+/- Digit lemma: `∑ cᵢ B^{eᵢ} = 0` with distinct exponents and `|cᵢ| < B`
 forces all `cᵢ = 0`. -/
-private theorem digits_zero {ι : Type*} [DecidableEq ι] (B : ℤ) (hB : 0 < B) (e : ι → ℕ) (c : ι → ℤ) :
+private theorem digits_zero {ι : Type*} (B : ℤ) (hB : 0 < B) (e : ι → ℕ) (c : ι → ℤ) :
     ∀ (s : Finset ι), Set.InjOn e s → (∀ i ∈ s, |c i| < B) →
       ∑ i ∈ s, c i * B ^ e i = 0 → ∀ i ∈ s, c i = 0 := by
+  classical
   intro s
   induction s using Finset.strongInduction with
   | H s ih =>
@@ -492,7 +555,10 @@ private theorem mv_eq_zero_of_kronecker (p : MvPolynomial (Fin 2) ℤ) (B N : �
   · simpa using this n hn
   · simpa using hn
 
-/-- **Kronecker certificate.** -/
+/-- **Kronecker’s zero certificate for bivariate integer polynomials.** Suppose each monomial
+has first exponent less than `N` and the sum of the absolute coefficients is less than `B`.
+If evaluation at `(B, B^N)` in the integers is zero, then evaluation at every pair of elements
+of every commutative ring is zero. -/
 theorem kronecker_zero (L : List Mono) (B N : ℕ) (hU : ∀ m ∈ L, m.2.1 < N) (hB : l1 L < B)
     (h0 : evalM L (B : ℤ) ((B ^ N : ℕ) : ℤ) = 0) :
     ∀ {R : Type*} [CommRing R] (u v : R), evalM L u v = 0 := by
@@ -508,3 +574,5 @@ theorem kronecker_zero (L : List Mono) (B N : ℕ) (hU : ∀ m ∈ L, m.2.1 < N)
   rw [← eval_toMv, hp, MvPolynomial.eval₂_zero]
 
 end PolyCert
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

@@ -14,36 +14,30 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Ramanujan1103.Selector
 open Set Filter Real
 open scoped Topology
 noncomputable section
 
-/-- Russell's first coordinate on the analytic period branch. -/
+/- Russell's first coordinate on the analytic period branch. -/
 def coordU (x : ℝ) := Real.sqrt (x*degree29Map x)
-/-- Russell's second coordinate on the analytic period branch. -/
+/- Russell's second coordinate on the analytic period branch. -/
 def coordV (x : ℝ) := Real.sqrt ((1-x)*(1-degree29Map x))
-
-private lemma sqrt_analytic_pos {x : ℝ} (h : 0 < x) : AnalyticAt ℝ Real.sqrt x := by
-  have hq : AnalyticAt ℝ (fun t : ℝ => t^2) (Real.sqrt x) := analyticAt_id.pow 2
-  have hd : deriv (fun t : ℝ => t^2) (Real.sqrt x) ≠ 0 := by rw [(hasDerivAt_pow 2 _).deriv]; positivity
-  conv_rhs => rw [← Real.sq_sqrt h.le]
-  apply (analyticAt_comp_iff_of_deriv_ne_zero hq hd).mp
-  apply (analyticAt_id (𝕜 := ℝ) (z := Real.sqrt x)).congr
-  filter_upwards [lt_mem_nhds (Real.sqrt_pos.mpr h)] with t ht
-  exact (Real.sqrt_sq ht.le).symm
 
 private lemma coordU_analytic {x : ℝ} (h : x ∈ Ioo 0 1) : AnalyticAt ℝ coordU x := by
   have hh := mul_pos h.1 (degree29Map_spec h).1.1
-  exact AnalyticAt.comp (f := fun t => t * degree29Map t) (sqrt_analytic_pos hh) (analyticAt_id.mul (degree29Map_analytic h))
+  exact AnalyticAt.comp (f := fun t => t * degree29Map t) (sqrt_analytic hh)
+      (analyticAt_id.mul (degree29Map_analytic h))
 
 private lemma coordV_analytic {x : ℝ} (h : x ∈ Ioo 0 1) : AnalyticAt ℝ coordV x := by
   have h1 : 0 < 1-x := by linarith [h.2]
   have h2 : 0 < 1-degree29Map x := by linarith [(degree29Map_spec h).1.2]
-  exact AnalyticAt.comp (f := fun t => (1-t)*(1-degree29Map t)) (sqrt_analytic_pos (mul_pos h1 h2))
+  exact AnalyticAt.comp (f := fun t => (1-t)*(1-degree29Map t)) (sqrt_analytic (mul_pos h1 h2))
     ((analyticAt_const.sub analyticAt_id).mul (analyticAt_const.sub (degree29Map_analytic h)))
 
-/-- Reparametrizing the period map by the first Russell coordinate gives both arguments and the
+/- Reparametrizing the period map by the first Russell coordinate gives both arguments and the
 second Russell coordinate as analytic germs, with no implicit branch-choice assumptions. -/
 theorem russell_coordinates {x : ℝ} (hx : x ∈ Ioo 0 1) (hcm : ratio x = Real.sqrt 29) :
     let u := coordU x
@@ -90,3 +84,5 @@ theorem russell_coordinates {x : ℝ} (hx : x ∈ Ioo 0 1) (hcm : ratio x = Real
 
 end
 end Ramanujan1103.Selector
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

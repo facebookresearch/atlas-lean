@@ -13,7 +13,7 @@ public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.RussellCuspGeneric
 /-!
 # Local algebraic cusp parametrization of Guillera's degree-29 Russell polynomial
 
-Concrete instance of `cusp_germ_of_split` for the polynomial `P` of `Russell29` (Appendix I of
+The analytic cusp of the polynomial `P` of `Russell29` (Appendix I of
 arXiv:1911.03968v13, with `u² = α β`, `v² = (1 - α)(1 - β)`).
 
 * `P_split`: `P u v = (v - 1)¹⁵ + u · Pr u v` exactly, so `P(0, 1 - t) = (-t)¹⁵` exactly.
@@ -21,21 +21,20 @@ arXiv:1911.03968v13, with `u² = α β`, `v² = (1 - α)(1 - β)`).
 * `russell_cuspData`, `russell_cusp_param`: analytic `h`, `b` near `t = 0` with `h 0 = 2⁻⁶⁹`,
   `b 0 = 2`, `P(t¹⁵ h, 1 - t) = 0`, `β = t b`, `α = t²⁹ h² / b`,
   `b = (s + √(s² - 4 t²⁸ h²)) / 2`, `s = 2 - t + t²⁹ h²`.
-* `russell_cusp_germ`: an analytic `A` near `β = 0` with `A 0 = 0`,
-  `P(√(A β · β), √((1 - A β)(1 - β))) = 0` and `0 < A β < 1` for small `β > 0`, and
-  `A β / β²⁹ → 64⁻²⁸`.
 -/
 
 @[expose] public section
 
 open Filter Topology
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Guillera1103.RussellCusp
 
 open Guillera1103.Russell29 (P Pprinted P_eq_printed)
 
-set_option maxHeartbeats 4000000 in
-/-- `(P(u, v) - P(0, v)) / u`, written out; `P_split` checks it against `P`. -/
+set_option maxHeartbeats 600000 in -- elaborating the 135-term quotient needs about 282k heartbeats
+/- `(P(u, v) - P(0, v)) / u`, written out; `P_split` checks it against `P`. -/
 private def Pr (u v : ℝ) : ℝ :=
     u ^ 14
     + 7592191322114338383 * u ^ 13 * v
@@ -158,15 +157,10 @@ private def Pr (u v : ℝ) : ℝ :=
     + 368941806 * v
     + 15
 
-set_option maxHeartbeats 4000000 in
 private theorem P_split (u v : ℝ) : P u v = (v - 1) ^ 15 + u * Pr u v := by
   rw [P_eq_printed]
   simp only [Pprinted, Pr]
   ring
-
-/-- `P(0, 1 - t) = (-t)¹⁵` exactly. -/
-theorem P_zero_one_sub (t : ℝ) : P 0 (1 - t) = (-t) ^ 15 := by
-  rw [P_split]; ring
 
 private theorem Pr_zero_one : Pr 0 1 = 2 ^ 69 := by
   norm_num [Pr]
@@ -177,7 +171,7 @@ private theorem analyticAt_Pr (q : ℝ × ℝ) : AnalyticAt ℝ (fun p : ℝ × 
   unfold Pr
   fun_prop
 
-/-- `P_u(0, 1) = 2⁶⁹` exactly, as a true derivative. -/
+/- `P_u(0, 1) = 2⁶⁹` exactly, as a true derivative. -/
 theorem hasDerivAt_P_u : HasDerivAt (fun u : ℝ => P u 1) (2 ^ 69) 0 := by
   have hfun : (fun u : ℝ => P u 1) = fun u => u * Pr u 1 := by
     funext u; rw [P_split]; ring
@@ -192,7 +186,7 @@ theorem hasDerivAt_P_u : HasDerivAt (fun u : ℝ => P u 1) (2 ^ 69) 0 := by
 private theorem russell_cuspData : Nonempty (CuspData Pr (2 ^ 69)) :=
   exists_cuspData Pr analyticAt_Pr Pr_zero_one (by norm_num)
 
-/-- The cusp germ of the Russell curve in the regular parameter `t = 1 - v`. -/
+/- The cusp germ of the Russell curve in the regular parameter `t = 1 - v`. -/
 theorem russell_cusp_param : ∃ h b : ℝ → ℝ, AnalyticAt ℝ h 0 ∧ AnalyticAt ℝ b 0 ∧
     h 0 = ((2 : ℝ) ^ 69)⁻¹ ∧ b 0 = 2 ∧
     ∀ᶠ t in 𝓝 (0 : ℝ),
@@ -204,18 +198,6 @@ theorem russell_cusp_param : ∃ h b : ℝ → ℝ, AnalyticAt ℝ h 0 ∧ Analy
   obtain ⟨D⟩ := russell_cuspData
   exact ⟨D.h, D.b, D.h_an, D.b_an, D.h_zero, D.b_zero, D.eventually_param P Pr P_split⟩
 
-/-- **Local algebraic cusp parametrization at `β = 0`** for Guillera's degree-29 Russell
-polynomial: an analytic `A` with `A 0 = 0`, `P(√(A β · β), √((1 - A β)(1 - β))) = 0` and
-`0 < A β < 1` for small `β > 0`, and `A β / β²⁹ → 64⁻²⁸`. -/
-theorem russell_cusp_germ :
-    ∃ A : ℝ → ℝ, AnalyticAt ℝ A 0 ∧ A 0 = 0 ∧
-      (∀ᶠ β in 𝓝[>] (0 : ℝ),
-        P (√(A β * β)) (√((1 - A β) * (1 - β))) = 0 ∧ 0 < A β ∧ A β < 1) ∧
-      Tendsto (fun β => A β / β ^ 29) (𝓝[>] 0) (𝓝 (((64 : ℝ) ^ 28)⁻¹)) := by
-  obtain ⟨A, hA, hA0, hev, hlim⟩ :=
-    cusp_germ_of_split P Pr P_split analyticAt_Pr Pr_zero_one (by norm_num)
-  refine ⟨A, hA, hA0, hev, ?_⟩
-  convert hlim using 3
-  norm_num
-
 end Guillera1103.RussellCusp
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

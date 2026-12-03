@@ -17,12 +17,14 @@ identity on them. In particular their boundary values are not extra hypotheses. 
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Ramanujan1103.Selector
 open Guillera1103.RussellCusp Guillera1103.Russell29 Filter Set Real
 open scoped Topology
 noncomputable section
 
-/-- The leading unit in the degree-29 vanishing of the algebraic cusp is analytic, not just
+/- The leading unit in the degree-29 vanishing of the algebraic cusp is analytic, not just
 asymptotically constant. -/
 private theorem cusp_has_analytic_unit : ∃ H : ℝ → ℝ, AnalyticAt ℝ H 0 ∧ H 0 = ((64:ℝ)^28)⁻¹ ∧
     let A := fun x : ℝ => x^29 * H x
@@ -41,7 +43,8 @@ private theorem cusp_has_analytic_unit : ∃ H : ℝ → ℝ, AnalyticAt ℝ H 0
   have hT0 : T 0 = 0 := by
     have hl : T (B 0) = 0 := (hB.hasStrictDerivAt.eventually_left_inverse hn).self_of_nhds
     rwa [hB0] at hl
-  have hright : ∀ᶠ x in 𝓝 (0:ℝ), B (T x) = x := hB0 ▸ hB.hasStrictDerivAt.eventually_right_inverse hn
+  have hright : ∀ᶠ x in 𝓝 (0:ℝ), B (T x) = x :=
+      hB0 ▸ hB.hasStrictDerivAt.eventually_right_inverse hn
   let G := fun t => h t^2 / b t^30
   let H := G ∘ T
   have hG : AnalyticAt ℝ G 0 := (hh.pow 2).div (hb.pow 30) (by rw [b0]; norm_num)
@@ -74,12 +77,13 @@ private theorem cusp_has_analytic_unit : ∃ H : ℝ → ℝ, AnalyticAt ℝ H 0
   have h₂ := hd.1.2.2.1
   change P (Real.sqrt (A x*x)) (Real.sqrt ((1-A x)*(1-x))) = 0 ∧ _
   refine ⟨?_,?_,hsm⟩
-  · rw [hα]; conv_lhs => rw [hβ,h₁,h₂,Real.sqrt_sq (by positivity),Real.sqrt_sq (by linarith [hd.2.2.2])]
+  · rw [hα]
+    conv_lhs => rw [hβ,h₁,h₂,Real.sqrt_sq (by positivity),Real.sqrt_sq (by linarith [hd.2.2.2])]
     exact hd.1.1
   · change 0 < A x; rw [hα]; positivity
 
-/-- The cusp construction provides all the premises for the Gauss pullback except the differential
-equation itself and the additive constant in the period asymptotic. -/
+/- The Russell curve has analytic cusp coordinates `A(0) = 0` and `N(0) = 1`, with
+`A(x)/x²⁹ → 64⁻²⁸`, `x(1−x)N′(x) → 0` and `N(x)²x(1−x)A′(x) = 29 A(x)(1−A(x))` near `0⁺`. -/
 theorem normalized_cusp_data : ∃ A N : ℝ → ℝ, AnalyticAt ℝ A 0 ∧ AnalyticAt ℝ N 0 ∧
     A 0 = 0 ∧ N 0 = 1 ∧
     (∀ᶠ x in 𝓝[>] (0:ℝ), P (Real.sqrt (A x*x)) (Real.sqrt ((1-A x)*(1-x))) = 0 ∧
@@ -94,9 +98,11 @@ theorem normalized_cusp_data : ∃ A N : ℝ → ℝ, AnalyticAt ℝ A 0 ∧ Ana
   have ha : AnalyticAt ℝ A 0 := (analyticAt_id.pow 29).mul hH
   obtain ⟨N,hN,N0,hrel,hd0⟩ := cusp_multiplier (A := A) hH (by rw [H0]; positivity) .rfl
   have hNpos := hN.continuousAt.eventually (lt_mem_nhds (show 0 < N 0 by rw [N0]; norm_num))
-  have hh0 : Tendsto H (𝓝[>] 0) (𝓝 ((64:ℝ)^28)⁻¹) := by simpa [H0] using hH.continuousAt.continuousWithinAt.tendsto (s := Ioi 0)
+  have hh0 : Tendsto H (𝓝[>] 0) (𝓝 ((64:ℝ)^28)⁻¹) :=
+      by simpa [H0] using hH.continuousAt.continuousWithinAt.tendsto (s := Ioi 0)
   refine ⟨A,N,ha,hN,h0,N0,?_,?_,?_,hd0.mono_left nhdsWithin_le_nhds⟩
-  · filter_upwards [hcurve,nhdsWithin_le_nhds hNpos,nhdsWithin_le_nhds hrel,Ioo_mem_nhdsGT (show (0:ℝ)<1 by norm_num)] with x hc hp hr hx
+  · filter_upwards [hcurve,nhdsWithin_le_nhds hNpos,nhdsWithin_le_nhds hrel,Ioo_mem_nhdsGT
+      (show (0:ℝ)<1 by norm_num)] with x hc hp hr hx
     change P _ _ = 0 ∧ 0 < A x ∧ A x < 1 at hc
     refine ⟨hc.1,hc.2.1,hc.2.2,?_,hp,by linear_combination hr⟩
     have hprod : 0 < 29*A x*(1-A x) := mul_pos (mul_pos (by norm_num) hc.2.1) (by linarith [hc.2.2])
@@ -113,3 +119,5 @@ theorem normalized_cusp_data : ∃ A N : ℝ → ℝ, AnalyticAt ℝ A 0 ∧ Ana
 
 end
 end Ramanujan1103.Selector
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

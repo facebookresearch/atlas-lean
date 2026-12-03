@@ -8,19 +8,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.Complex.AbelLimit
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
-public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import Mathlib.Analysis.Complex.AbelLimit
+import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
 # The Legendre (Wronskian) relation for `₂F₁(1/4, 3/4; 1; x)`
 
-Let `F(x) = ₂F₁(1/4, 3/4; 1; x) = ∑ aₙ xⁿ`, `aₙ = (1/4)ₙ (3/4)ₙ / (n!)²`.
-For `0 < x < 1`:
+Let `F(x) = ₂F₁(1/4, 3/4; 1; x) = ∑ aₙ xⁿ`, `aₙ = (1/4)ₙ (3/4)ₙ / (n!)²`. Here `₂F₁` is Mathlib's
+`ordinaryHypergeometric` and `aₙ` its `ordinaryHypergeometricCoefficient`; `F` and `a` are local
+names, definitionally equal to them. `legendre_relation_ordinaryHypergeometric`: for `0 < x < 1`,
 
   `x (1 - x) (F(x) F'(1 - x) + F(1 - x) F'(x)) = 1 / (√2 π)`.
 
@@ -39,23 +36,55 @@ open Filter Topology Finset Real
 
 noncomputable section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Legendre14
 
-/-- Coefficients of `₂F₁(1/4,3/4;1;x)`. -/
-def a (n : ℕ) : ℝ :=
-  (∏ j ∈ range n, ((1 / 4 : ℝ) + j)) * (∏ j ∈ range n, ((3 / 4 : ℝ) + j)) / ((Nat.factorial n : ℝ) ^ 2)
+-- Mathlib's ordinary hypergeometric coefficient at the parameters of the quarter period.
+abbrev a := ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1
 
-/-- `F(x) = ₂F₁(1/4, 3/4; 1; x)` as an explicit power series. -/
-def F (x : ℝ) : ℝ := ∑' n : ℕ, a n * x ^ n
+theorem a_eq_ordinaryHypergeometricCoefficient :
+    a = ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1 := rfl
 
-/-- The termwise derivative series of `F`. -/
+private lemma ascPochhammer_eval_eq_prod (s : ℝ) (n : ℕ) :
+    (ascPochhammer ℝ n).eval s = ∏ j ∈ range n, (s + j) := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [ascPochhammer_succ_eval, ih, prod_range_succ]
+
+-- Product form of the coefficients: `aₙ = (1/4)ₙ (3/4)ₙ / (n!)²`.
+theorem a_eq_prod (n : ℕ) :
+    a n = (∏ j ∈ range n, ((1 / 4 : ℝ) + j)) * (∏ j ∈ range n, ((3 / 4 : ℝ) + j)) /
+      ((Nat.factorial n : ℝ) ^ 2) := by
+  change (n.factorial : ℝ)⁻¹ * (ascPochhammer ℝ n).eval (1 / 4) * (ascPochhammer ℝ n).eval (3 / 4) *
+    ((ascPochhammer ℝ n).eval 1)⁻¹ = _
+  rw [ascPochhammer_eval_eq_prod, ascPochhammer_eval_eq_prod, ascPochhammer_eval_one]
+  have hf : (Nat.factorial n : ℝ) ≠ 0 := by positivity
+  field_simp
+
+-- `F = ₂F₁(1/4, 3/4; 1; ·)`, Mathlib's `ordinaryHypergeometric` (`F_eq_ordinaryHypergeometric`
+-- is `rfl`).
+def F (x : ℝ) : ℝ := ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4 : ℝ) (1 : ℝ) x
+
+-- `F` as the power series `∑ aₙ xⁿ`; `rw [F]` uses this equation.
+theorem F_eq_tsum (x : ℝ) : F x = ∑' n : ℕ, a n * x ^ n := by
+  change ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4 : ℝ) (1 : ℝ) x = _
+  rw [ordinaryHypergeometric, ordinaryHypergeometric_sum_eq]
+  exact tsum_congr fun n => smul_eq_mul _ _
+
+attribute [eqns F_eq_tsum] F
+
+-- The series `∑ aₙ xⁿ` folds back to `F x`.
+@[simp] theorem tsum_a_mul_pow (x : ℝ) : ∑' n : ℕ, a n * x ^ n = F x := (F_eq_tsum x).symm
+
+/- The termwise derivative series of `F`. -/
 def F1 (x : ℝ) : ℝ := ∑' n : ℕ, ((n : ℝ) + 1) * a (n + 1) * x ^ n
 
-lemma a_zero : a 0 = 1 := by simp [a]
+lemma a_zero : a 0 = 1 := by simp [a_eq_prod]
 
 lemma a_succ (n : ℕ) :
     a (n + 1) = a n * (((1 / 4 : ℝ) + n) * ((3 / 4 : ℝ) + n) / ((n : ℝ) + 1) ^ 2) := by
-  simp only [a, prod_range_succ, Nat.factorial_succ]
+  simp only [a_eq_prod, prod_range_succ, Nat.factorial_succ]
   push_cast
   have h1 : (Nat.factorial n : ℝ) ≠ 0 := by positivity
   have h2 : ((n : ℝ) + 1) ≠ 0 := by positivity
@@ -68,7 +97,7 @@ lemma a_rec (n : ℕ) : ((n : ℝ) + 1) ^ 2 * a (n + 1) = ((n : ℝ) ^ 2 + n + 3
   ring
 
 lemma a_nonneg (n : ℕ) : 0 ≤ a n := by
-  unfold a
+  rw [a_eq_prod]
   apply div_nonneg _ (by positivity)
   apply mul_nonneg <;> apply prod_nonneg <;> intro j _ <;> positivity
 
@@ -100,10 +129,11 @@ lemma ps_summable (c : ℕ → ℝ) (C : ℝ) (hc : ∀ n, |c n| ≤ C * ((n : �
 
 private lemma ps_hasDerivAt (c : ℕ → ℝ) (C : ℝ) (hc : ∀ n, |c n| ≤ C * ((n : ℝ) + 1)) {x : ℝ}
     (hx : |x| < 1) :
-    HasDerivAt (fun y => ∑' n : ℕ, c n * y ^ n) (∑' n : ℕ, ((n : ℝ) + 1) * c (n + 1) * x ^ n) x := by
+    HasDerivAt (fun y => ∑' n : ℕ, c n * y ^ n)
+      (∑' n : ℕ, ((n : ℝ) + 1) * c (n + 1) * x ^ n) x := by
   have hC : 0 ≤ C := by
     have := hc 0
-    simp at this
+    simp only [CharP.cast_eq_zero, zero_add, mul_one] at this
     exact (abs_nonneg _).trans this
   set r : ℝ := (|x| + 1) / 2 with hr
   have hr0 : 0 ≤ r := by positivity
@@ -155,8 +185,9 @@ lemma abs_a_le (n : ℕ) : |a n| ≤ 1 * ((n : ℝ) + 1) := by
   have : (0 : ℝ) ≤ n := n.cast_nonneg
   linarith
 
-lemma F_hasDerivAt {x : ℝ} (hx : |x| < 1) : HasDerivAt F (F1 x) x :=
-  ps_hasDerivAt a 1 abs_a_le hx
+lemma F_hasDerivAt {x : ℝ} (hx : |x| < 1) : HasDerivAt F (F1 x) x := by
+  rw [show F = fun y => ∑' n : ℕ, a n * y ^ n from funext F_eq_tsum]
+  exact ps_hasDerivAt a 1 abs_a_le hx
 
 private lemma abs_b_le (n : ℕ) : |((n : ℝ) + 1) * a (n + 1)| ≤ 1 * ((n : ℝ) + 1) := by
   rw [abs_of_nonneg (by have := a_nonneg (n + 1); positivity)]
@@ -165,21 +196,22 @@ private lemma abs_b_le (n : ℕ) : |((n : ℝ) + 1) * a (n + 1)| ≤ 1 * ((n : �
   nlinarith
 
 private lemma F1_hasDerivAt {x : ℝ} (hx : |x| < 1) :
-    HasDerivAt F1 (∑' n : ℕ, ((n : ℝ) + 1) * (((n + 1 : ℕ) : ℝ) + 1) * a (n + 1 + 1) * x ^ n) x := by
+    HasDerivAt F1
+      (∑' n : ℕ, ((n : ℝ) + 1) * (((n + 1 : ℕ) : ℝ) + 1) * a (n + 1 + 1) * x ^ n) x := by
   have := ps_hasDerivAt (fun n => ((n : ℝ) + 1) * a (n + 1)) 1 abs_b_le hx
   exact this.congr_deriv (tsum_congr fun n => by ring)
 
 lemma F_zero : F 0 = 1 := by
-  unfold F
+  rw [F_eq_tsum]
   rw [tsum_eq_single 0 (fun n hn => by simp [hn])]
   simp [a_zero]
 
 /-! ### The self-adjoint Gauss ODE: `(x(1-x)F')' = (3/16) F` -/
 
-/-- `e n = n aₙ`. -/
+/- `e n = n aₙ`. -/
 def e (n : ℕ) : ℝ := n * a n
 
-/-- coefficients of `x (1 - x) F'(x)`. -/
+/- coefficients of `x (1 - x) F'(x)`. -/
 private def d : ℕ → ℝ
   | 0 => 0
   | n + 1 => e (n + 1) - e n
@@ -239,7 +271,7 @@ private lemma d_succ_mul (n : ℕ) : ((n : ℝ) + 1) * d (n + 1) = 3 / 16 * a n 
   push_cast
   nlinarith
 
-/-- `g(x) = x (1 - x) F'(x)`. -/
+/- `g(x) = x (1 - x) F'(x)`. -/
 def g (x : ℝ) : ℝ := x * (1 - x) * F1 x
 
 lemma g_hasDerivAt {x : ℝ} (hx : |x| < 1) : HasDerivAt g (3 / 16 * F x) x := by
@@ -258,7 +290,7 @@ lemma g_hasDerivAt {x : ℝ} (hx : |x| < 1) : HasDerivAt g (3 / 16 * F x) x := b
 
 /-! ### The Wronskian is constant on `(0,1)` -/
 
-/-- `W(x) = F(x) g(1-x) + F(1-x) g(x)`. -/
+/- `W(x) = F(x) g(1-x) + F(1-x) g(x)`. -/
 private def W (x : ℝ) : ℝ := F x * g (1 - x) + F (1 - x) * g x
 
 lemma abs_lt_one_of_mem {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) : |x| < 1 :=
@@ -315,12 +347,12 @@ private lemma b_eq (n : ℕ) (hn : n ≠ 0) :
   have h14 : (0 : ℝ) < (n : ℝ) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hn' _
   have h34 : (0 : ℝ) < (n : ℝ) ^ (3 / 4 : ℝ) := Real.rpow_pos_of_pos hn' _
   have hf : (0 : ℝ) < (Nat.factorial n : ℝ) := by positivity
-  simp only [a, Real.GammaSeq, Nat.factorial_succ]
+  simp only [a_eq_prod, Real.GammaSeq, Nat.factorial_succ]
   push_cast
   field_simp
   exact hrp
 
-/-- `L = 1/(√2 π)`. -/
+/- `L = 1/(√2 π)`. -/
 lemma tendsto_b :
     Tendsto (fun n : ℕ => ((n : ℝ) + 1) * a (n + 1)) atTop (𝓝 (1 / (√2 * π))) := by
   have hG1 := Real.GammaSeq_tendsto_Gamma (1 / 4)
@@ -428,7 +460,7 @@ private lemma tendsto_W : Tendsto W (𝓝[>] 0) (𝓝 (1 / (√2 * π))) := by
   have hlim := (hF0.mul hA).add (hB.mul hF10)
   simp only [one_mul, zero_mul, add_zero] at hlim
   refine hlim.congr (fun x => ?_)
-  simp only [Function.comp_apply, W, g, F]
+  simp only [Function.comp_apply, W, g, F_eq_tsum]
   ring
 
 /-! ### Main theorem -/
@@ -444,8 +476,7 @@ private theorem W_eq {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) : W x = 1 / (√
 
 private lemma deriv_F {x : ℝ} (hx : |x| < 1) : deriv F x = F1 x := (F_hasDerivAt hx).deriv
 
-/-- **Legendre's relation** for `F = ₂F₁(1/4, 3/4; 1; ·)` (Ramanujan's signature-4 theory):
-for `0 < x < 1`, `x (1 - x) (F(x) F'(1 - x) + F(1 - x) F'(x)) = 1 / (√2 π)`. -/
+-- Legendre's relation in terms of `F`; see `legendre_relation_ordinaryHypergeometric`.
 theorem legendre_relation {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     x * (1 - x) * (F x * deriv F (1 - x) + F (1 - x) * deriv F x) = 1 / (√2 * π) := by
   have hx : x ∈ Set.Ioo (0 : ℝ) 1 := ⟨hx0, hx1⟩
@@ -453,33 +484,21 @@ theorem legendre_relation {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
   simp only [W, g]
   ring
 
-/-! ### Bridge to Mathlib's `ordinaryHypergeometric` -/
-
-private lemma ascPochhammer_eval_eq_prod (s : ℝ) (n : ℕ) :
-    (ascPochhammer ℝ n).eval s = ∏ j ∈ range n, (s + j) := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [ascPochhammer_succ_eval, ih, prod_range_succ]
+/-! ### The relation in Mathlib's notation -/
 
 theorem F_eq_ordinaryHypergeometric :
-    F = fun x : ℝ => ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4 : ℝ) (1 : ℝ) x := by
-  funext x
-  rw [ordinaryHypergeometric, FormalMultilinearSeries.sum, ordinaryHypergeometricSeries_apply_eq',
-    F]
-  refine tsum_congr (fun n => ?_)
-  rw [smul_eq_mul, ascPochhammer_eval_eq_prod, ascPochhammer_eval_eq_prod,
-    ascPochhammer_eval_one]
-  simp only [a]
-  have hf : (Nat.factorial n : ℝ) ≠ 0 := by positivity
-  field_simp
+    F = fun x : ℝ => ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4 : ℝ) (1 : ℝ) x := rfl
 
-/-- **Legendre's relation**, stated with Mathlib's `₂F₁`. -/
+/-- **Legendre's relation** for `₂F₁(1/4, 3/4; 1; ·)` (Ramanujan's signature-4 theory):
+for `0 < x < 1`,
+`x (1 - x) (₂F₁(x) ₂F₁'(1 - x) + ₂F₁(1 - x) ₂F₁'(x)) = 1 / (√2 π)`,
+where `₂F₁ = ₂F₁(1/4, 3/4; 1; ·)`. -/
 theorem legendre_relation_ordinaryHypergeometric {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
-    let G : ℝ → ℝ := fun t => ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4 : ℝ) (1 : ℝ) t
-    x * (1 - x) * (G x * deriv G (1 - x) + G (1 - x) * deriv G x) = 1 / (√2 * π) := by
-  intro G
-  have hG : G = F := F_eq_ordinaryHypergeometric.symm
-  rw [hG]
-  exact legendre_relation hx0 hx1
+    x * (1 - x) * (₂F₁ (1 / 4 : ℝ) (3 / 4) 1 x * deriv (₂F₁ (1 / 4 : ℝ) (3 / 4) 1) (1 - x) +
+      ₂F₁ (1 / 4 : ℝ) (3 / 4) 1 (1 - x) * deriv (₂F₁ (1 / 4 : ℝ) (3 / 4) 1) x) =
+      1 / (√2 * π) :=
+  legendre_relation hx0 hx1
 
 end Legendre14
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

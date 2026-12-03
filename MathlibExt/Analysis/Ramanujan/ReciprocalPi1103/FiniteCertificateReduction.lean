@@ -10,18 +10,21 @@ module
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.ListPolyClosure
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.RussellKAssembly
 
-/-! # The finite arithmetic certificate suffices for Ramanujan's formula (44)
+/-!
+# The Russell certificate and Ramanujan’s formula
 
-The remaining input refers only to the two explicit polynomials and their formal tangent
-derivatives. It does not refer to π, periods, modular equations, or analytic functions.
+Divisibility by the Russell polynomial forces the differential polynomial to vanish on the
+analytic cusp. The resulting period transformation evaluates the series in equation (44).
 -/
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Ramanujan1103
 open Selector MathlibExt.Analysis.Ramanujan
 
-/-- Ramanujan's (44) from the finite polynomial divisibility certificate. -/
+/- Ramanujan's (44) from the finite polynomial divisibility certificate. -/
 theorem hasSum_1103_of_tangent_vanishing (hK : tangentVanishing) :
     HasSum (fun n : ℕ => (2 * Real.sqrt 2 / 9801) * ramanujan1103Term n) Real.pi⁻¹ := by
   apply hasSum_1103_of_branch_K
@@ -33,3 +36,5 @@ theorem hasSum_1103_of_tangent_vanishing (hK : tangentVanishing) :
     (hP.mono fun _ h => ⟨h.1,h.2.1,h.2.2.1⟩) hn
 
 end Ramanujan1103
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

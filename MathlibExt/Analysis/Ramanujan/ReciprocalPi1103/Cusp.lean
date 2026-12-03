@@ -8,24 +8,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.Legendre
-public import Mathlib.NumberTheory.Harmonic.GammaDeriv
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import Mathlib.Analysis.Complex.AbelLimit
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # The cusp (logarithmic) connection constant for `F = ₂F₁(1/4, 3/4; 1; ·)`
 
-Main result: as `x → 0⁺`,
-
-  `F(1 - x) / F(x) - (log 64 - log x) / (√2 π) → 0`,
-
-equivalently `F(y) + log(1 - y) / (√2 π) → log 64 / (√2 π)` as `y → 1⁻`.
+Main results, with `₂F₁` Mathlib's `ordinaryHypergeometric`:
+* `tendsto_cusp_ordinaryHypergeometric`: as `x → 0⁺`,
+  `₂F₁(1/4, 3/4; 1; 1 - x) / ₂F₁(1/4, 3/4; 1; x) - (log 64 - log x) / (√2 π) → 0`,
+  equivalently `F(y) + log(1 - y) / (√2 π) → log 64 / (√2 π)` as `y → 1⁻`;
+* `G_eq` (Gauss's summation theorem): `₂F₁(1/4, 3/4; c; 1) = Γ(c)Γ(c-1)/(Γ(c-1/4)Γ(c-3/4))`
+  for `c > 1`.
 
 Route (all elementary, no Euler integral).
 1. Gauss's summation theorem `₂F₁(1/4, 3/4; c; 1) = Γ(c)Γ(c-1)/(Γ(c-1/4)Γ(c-3/4))` for `c > 1`,
-   by Gauss's contiguous relation `c(c-1) G(c) = (c-1/4)(c-3/4) G(c+1)` (a telescoping
+   by Gauss's contiguous relation for `G(c) = ₂F₁(1/4, 3/4; c; 1)`,
+   `c(c-1) G(c) = (c-1/4)(c-3/4) G(c+1)` (a telescoping
    identity between the terms), iteration, `G(c+m) → 1`, and Euler's limit formula for `Γ`.
 2. With `c = 1 + s`, the telescoping identity `∑_{n≥1} n!/(n (1+s)_n) = 1/s` gives
    `G(1+s) - L/s = 1 + ∑_{n≥1} (aₙ - L/n) · n!/(1+s)_n`, `L = 1/(√2π)`, and
@@ -43,26 +43,31 @@ open Filter Topology Finset Real
 
 noncomputable section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Legendre14
 
-/-- `L = 1/(√2 π)`. -/
+/- `L = 1/(√2 π)`. -/
 private abbrev Lc : ℝ := 1 / (√2 * π)
 
-private lemma Lc_pos : 0 < Lc := by unfold Lc; positivity
+/-! ### Rising factorials `(x)ₙ = (ascPochhammer ℝ n).eval x` -/
 
-/-! ### Pochhammer products -/
+-- Local shorthand for Mathlib's rising factorial `(ascPochhammer ℝ n).eval x`.
+private abbrev P (x : ℝ) (n : ℕ) : ℝ := (ascPochhammer ℝ n).eval x
 
-/-- `P x n = x (x+1) ⋯ (x+n-1)`. -/
-def P (x : ℝ) (n : ℕ) : ℝ := ∏ j ∈ range n, (x + j)
+private lemma P_eq_prod (x : ℝ) (n : ℕ) : P x n = ∏ j ∈ range n, (x + j) := by
+  induction n with
+  | zero => simp [P]
+  | succ n ih => rw [P, ascPochhammer_succ_eval, ← P, ih, prod_range_succ]
 
-private lemma P_pos {x : ℝ} (hx : 0 < x) (n : ℕ) : 0 < P x n := prod_pos (fun j _ => by positivity)
+private lemma P_pos {x : ℝ} (hx : 0 < x) (n : ℕ) : 0 < P x n := ascPochhammer_pos n x hx
 
 private lemma P_zero (x : ℝ) : P x 0 = 1 := by simp [P]
 
-private lemma P_succ (x : ℝ) (n : ℕ) : P x (n + 1) = P x n * (x + n) := prod_range_succ _ _
+private lemma P_succ (x : ℝ) (n : ℕ) : P x (n + 1) = P x n * (x + n) := ascPochhammer_succ_eval n x
 
 private lemma P_succ' (x : ℝ) (n : ℕ) : P x (n + 1) = x * P (x + 1) n := by
-  unfold P
+  rw [P_eq_prod, P_eq_prod]
   rw [prod_range_succ', mul_comm]
   simp only [Nat.cast_zero, add_zero, Nat.cast_add, Nat.cast_one]
   congr 1
@@ -70,30 +75,36 @@ private lemma P_succ' (x : ℝ) (n : ℕ) : P x (n + 1) = x * P (x + 1) n := by
 
 private lemma P_one (n : ℕ) : P 1 n = (Nat.factorial n : ℝ) := by
   induction n with
-  | zero => simp [P_zero]
+  | zero => simp
   | succ n ih => rw [P_succ, ih, Nat.factorial_succ]; push_cast; ring
 
 private lemma P_mono {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) (n : ℕ) : P x n ≤ P y n := by
-  unfold P
+  rw [P_eq_prod, P_eq_prod]
   gcongr with j hj
 
 /-! ### Terms of `₂F₁(1/4, 3/4; c; 1)` and the weights `n!/(c)_n` -/
 
-/-- `ω c n = n! / (c)_n`. -/
+/- `ω c n = n! / (c)_n`. -/
 private def ω (c : ℝ) (n : ℕ) : ℝ := (Nat.factorial n : ℝ) / P c n
 
-/-- `t c n = (1/4)_n (3/4)_n / (n! (c)_n)`. -/
-def t (c : ℝ) (n : ℕ) : ℝ := P (1 / 4) n * P (3 / 4) n / ((Nat.factorial n : ℝ) * P c n)
+-- Local shorthand for the coefficients of `₂F₁(1/4, 3/4; c; ·)`.
+private abbrev t (c : ℝ) (n : ℕ) : ℝ := ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) c n
 
-private lemma a_eq_P (n : ℕ) : a n = P (1 / 4) n * P (3 / 4) n / ((Nat.factorial n : ℝ) ^ 2) := rfl
+private lemma t_eq_P (c : ℝ) (n : ℕ) :
+    t c n = P (1 / 4) n * P (3 / 4) n / ((Nat.factorial n : ℝ) * P c n) := by
+  change (n.factorial : ℝ)⁻¹ * P (1 / 4) n * P (3 / 4) n * (P c n)⁻¹ = _
+  field_simp
+
+private lemma a_eq_P (n : ℕ) : a n = P (1 / 4) n * P (3 / 4) n / ((Nat.factorial n : ℝ) ^ 2) := by
+  rw [a_eq_prod, P_eq_prod, P_eq_prod]
 
 private lemma t_eq (c : ℝ) (hc : 0 < c) (n : ℕ) : t c n = a n * ω c n := by
   have h1 : (Nat.factorial n : ℝ) ≠ 0 := by positivity
   have h2 : P c n ≠ 0 := (P_pos hc n).ne'
-  rw [t, a_eq_P, ω]
+  rw [t_eq_P, a_eq_P, ω]
   field_simp
 
-private lemma t_zero (c : ℝ) : t c 0 = 1 := by simp [t, P_zero]
+private lemma t_zero (c : ℝ) : t c 0 = 1 := by simp [t_eq_P, P_zero]
 
 private lemma ω_pos {c : ℝ} (hc : 0 < c) (n : ℕ) : 0 < ω c n := by
   unfold ω; have := P_pos hc n; positivity
@@ -127,7 +138,7 @@ private lemma ω_partial {c : ℝ} (hc : 0 < c) (N : ℕ) :
   | zero => simp [ω, P_zero]
   | succ N ih => rw [sum_range_succ, mul_add, ih, ω_telescope hc]; ring
 
-/-- `ω c n → 0` for `c > 1` (Euler's limit formula). -/
+/- `ω c n → 0` for `c > 1` (Euler's limit formula). -/
 private lemma tendsto_ω {c : ℝ} (hc : 1 < c) : Tendsto (ω c) atTop (𝓝 0) := by
   have hc0 : 0 < c := by linarith
   have hGS := Real.GammaSeq_tendsto_Gamma c
@@ -145,7 +156,7 @@ private lemma tendsto_ω {c : ℝ} (hc : 1 < c) : Tendsto (ω c) atTop (𝓝 0) 
   have hrp : (n : ℝ) ^ c * (n : ℝ) ^ (-(c - 1)) = n := by
     rw [← Real.rpow_add hn']; norm_num
   simp only [Real.GammaSeq, ω]
-  have hPs : ∏ j ∈ range (n + 1), (c + j) = P c n * (c + n) := P_succ c n
+  have hPs : ∏ j ∈ range (n + 1), (c + j) = P c n * (c + n) := by rw [← P_eq_prod, P_succ]
   rw [hPs]
   have : (n : ℝ) + c ≠ 0 := by positivity
   field_simp
@@ -154,7 +165,7 @@ private lemma tendsto_ω {c : ℝ} (hc : 1 < c) : Tendsto (ω c) atTop (𝓝 0) 
   rw [hre, hrp]
   ring
 
-/-- `∑_{n ≥ 1} ω c n / n = 1/(c-1)` for `c > 1`. -/
+/- `∑_{n ≥ 1} ω c n / n = 1/(c-1)` for `c > 1`. -/
 private lemma hasSum_ω_div {c : ℝ} (hc : 1 < c) :
     HasSum (fun n : ℕ => ω c (n + 1) / ((n : ℝ) + 1)) (1 / (c - 1)) := by
   have hc0 : 0 < c := by linarith
@@ -201,7 +212,7 @@ private lemma a_succ_le (n : ℕ) : a (n + 1) ≤ Lc / ((n : ℝ) + 1) := by
 /-! ### Gauss's summation theorem for `₂F₁(1/4, 3/4; c; 1)`, `c > 1` -/
 
 private lemma t_nonneg {c : ℝ} (hc : 0 < c) (n : ℕ) : 0 < t c n := by
-  unfold t
+  rw [t_eq_P]
   have := P_pos (by norm_num : (0 : ℝ) < 1 / 4) n
   have := P_pos (by norm_num : (0 : ℝ) < 3 / 4) n
   have := P_pos hc n
@@ -221,8 +232,12 @@ private lemma summable_t {c : ℝ} (hc : 1 < c) : Summable (t c) := by
   refine Summable.of_nonneg_of_le (fun n => (t_nonneg (by linarith) _).le) (t_succ_le hc)
     ((hasSum_ω_div hc).summable.mul_left Lc)
 
-/-- `G c = ₂F₁(1/4, 3/4; c; 1)`. -/
-def G (c : ℝ) : ℝ := ∑' n : ℕ, t c n
+-- Local shorthand for `₂F₁(1/4, 3/4; c; 1)`.
+private abbrev G (c : ℝ) : ℝ := ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4) c (1 : ℝ)
+
+private lemma G_eq_tsum (c : ℝ) : G c = ∑' n : ℕ, t c n := by
+  rw [G, ordinaryHypergeometric, ordinaryHypergeometric_sum_eq]
+  exact tsum_congr fun n => by rw [one_pow, smul_eq_mul, mul_one]
 
 private lemma t_rel {c : ℝ} (hc : 0 < c) (n : ℕ) :
     c * (c - 1) * t c n - (c - 1 / 4) * (c - 3 / 4) * t (c + 1) n =
@@ -237,7 +252,7 @@ private lemma t_rel {c : ℝ} (hc : 0 < c) (n : ℕ) :
     field_simp
     linarith
   have hc' : c ≠ 0 := hc.ne'
-  unfold t
+  simp only [t_eq_P]
   rw [hP1, P_succ, P_succ, P_succ, Nat.factorial_succ]
   push_cast
   field_simp
@@ -280,7 +295,7 @@ private lemma G_rel {c : ℝ} (hc : 1 < c) :
   have hr : Tendsto (fun N : ℕ => -(c * N * t c N)) atTop (𝓝 0) := by
     simpa using (tendsto_boundary hc).neg
   have := tendsto_nhds_unique (hl.congr (fun N => t_partial hc0 N)) hr
-  unfold G
+  simp only [G_eq_tsum]
   linarith
 
 private lemma t_le_shift {c : ℝ} (hc : 0 < c) (m : ℝ) (hm : 0 ≤ m) (n : ℕ) :
@@ -298,7 +313,7 @@ private lemma t_le_shift {c : ℝ} (hc : 0 < c) (m : ℝ) (hm : 0 ≤ m) (n : �
     calc (c + m) * (c * P (c + 1) n) = (c * (c + m)) * P (c + 1) n := by ring
       _ ≤ (c * (c + m)) * P (c + m + 1) n := mul_le_mul_of_nonneg_left this (by positivity)
       _ = c * ((c + m) * P (c + m + 1) n) := by ring
-  unfold t
+  simp only [t_eq_P]
   rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
   have hAB : 0 ≤ P (1 / 4) (n + 1) * P (3 / 4) (n + 1) * (Nat.factorial (n + 1) : ℝ) := by
     positivity
@@ -309,7 +324,7 @@ private lemma tendsto_G_shift {c : ℝ} (hc : 1 < c) :
   have hc0 : 0 < c := by linarith
   have hsplit : ∀ m : ℕ, G (c + m) = 1 + ∑' n : ℕ, t (c + m) (n + 1) := by
     intro m
-    rw [G, (summable_t (by have : (0 : ℝ) ≤ m := m.cast_nonneg; linarith)).tsum_eq_zero_add,
+    rw [G_eq_tsum, (summable_t (by have : (0 : ℝ) ≤ m := m.cast_nonneg; linarith)).tsum_eq_zero_add,
       t_zero]
   have hbound : ∀ m : ℕ, ∑' n : ℕ, t (c + m) (n + 1) ≤ c / (c + m) * G c := by
     intro m
@@ -323,7 +338,7 @@ private lemma tendsto_G_shift {c : ℝ} (hc : 1 < c) :
       _ = c / (c + m) * ∑' n : ℕ, t c (n + 1) := tsum_mul_left
       _ ≤ c / (c + m) * G c := by
           gcongr
-          rw [G, (summable_t hc).tsum_eq_zero_add, t_zero]
+          rw [G_eq_tsum, (summable_t hc).tsum_eq_zero_add, t_zero]
           linarith
   have hlow : ∀ m : ℕ, 1 ≤ G (c + m) := by
     intro m
@@ -340,7 +355,7 @@ private lemma tendsto_G_shift {c : ℝ} (hc : 1 < c) :
   rw [hsplit m]
   linarith [hbound m]
 
-/-- The ratio of Pochhammer products appearing in the iterated contiguous relation. -/
+/- The ratio of Pochhammer products appearing in the iterated contiguous relation. -/
 private def R (c : ℝ) (m : ℕ) : ℝ :=
   P (c - 1 / 4) m * P (c - 3 / 4) m / (P c m * P (c - 1) m)
 
@@ -373,7 +388,7 @@ private lemma GammaSeq_pos {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) : 0 <
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   unfold Real.GammaSeq
   have := P_pos hx (n + 1)
-  unfold P at this
+  rw [P_eq_prod] at this
   have : (0 : ℝ) < (n : ℝ) ^ x := Real.rpow_pos_of_pos hn' x
   positivity
 
@@ -384,7 +399,7 @@ private lemma P_eq_GS {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) :
   have hr : (0 : ℝ) < (n : ℝ) ^ x := Real.rpow_pos_of_pos hn' x
   have hf : (0 : ℝ) < Nat.factorial n := by positivity
   unfold Real.GammaSeq
-  change _ = _ / ((n : ℝ) ^ x * (Nat.factorial n : ℝ) / P x (n + 1))
+  rw [← P_eq_prod]
   field_simp
 
 private lemma R_eq {c : ℝ} (hc : 1 < c) {n : ℕ} (hn : n ≠ 0) :
@@ -417,8 +432,7 @@ private lemma R_eq {c : ℝ} (hc : 1 < c) {n : ℕ} (hn : n ≠ 0) :
   field_simp
   linarith [hrp]
 
-/-- **Gauss's summation theorem** for `₂F₁(1/4, 3/4; c; 1)`, `c > 1`. -/
-theorem G_eq {c : ℝ} (hc : 1 < c) :
+private theorem G_eq' {c : ℝ} (hc : 1 < c) :
     G c = Real.Gamma c * Real.Gamma (c - 1) /
       (Real.Gamma (c - 1 / 4) * Real.Gamma (c - 3 / 4)) := by
   have hne : Real.Gamma (c - 1 / 4) * Real.Gamma (c - 3 / 4) ≠ 0 :=
@@ -440,9 +454,16 @@ theorem G_eq {c : ℝ} (hc : 1 < c) :
   refine tendsto_nhds_unique hconst (hprod.congr (fun n => ?_))
   exact (G_iter hc (n + 1)).symm
 
+/-- **Gauss's summation theorem** for `₂F₁(1/4, 3/4; c; 1)`: for `c > 1`,
+`₂F₁(1/4, 3/4; c; 1) = Γ(c) Γ(c - 1) / (Γ(c - 1/4) Γ(c - 3/4))`. -/
+theorem G_eq {c : ℝ} (hc : 1 < c) :
+    ₂F₁ (1 / 4 : ℝ) (3 / 4) c (1 : ℝ) = Real.Gamma c * Real.Gamma (c - 1) /
+      (Real.Gamma (c - 1 / 4) * Real.Gamma (c - 3 / 4)) :=
+  G_eq' hc
+
 /-! ### The derivative `H'(0) = 6 L log 2` -/
 
-/-- `H(s) = Γ(1+s)² / (Γ(2s+1/2) 2^{1/2-2s} √π)`. -/
+/- `H(s) = Γ(1+s)² / (Γ(2s+1/2) 2^{1/2-2s} √π)`. -/
 private def H (s : ℝ) : ℝ :=
   Real.Gamma (1 + s) ^ 2 / (Real.Gamma (2 * s + 1 / 2) * (2 : ℝ) ^ (1 / 2 - 2 * s) * √π)
 
@@ -504,7 +525,7 @@ private lemma H_hasDerivAt : HasDerivAt H (6 * Real.log 2 * Lc) 0 := by
 /-! ### `G(1+s) - L/s` as a difference quotient of `H` -/
 
 private lemma G_one_add {s : ℝ} (hs : 0 < s) : G (1 + s) = H s / s := by
-  rw [G_eq (by linarith : (1 : ℝ) < 1 + s)]
+  rw [G_eq' (by linarith : (1 : ℝ) < 1 + s)]
   have hΓ : Real.Gamma (1 + s) = s * Real.Gamma s := by
     rw [add_comm]; exact Real.Gamma_add_one hs.ne'
   have hd : Real.Gamma (1 + s - 1 / 4) * Real.Gamma (1 + s - 3 / 4) =
@@ -531,12 +552,13 @@ private lemma tendsto_G_sub :
 
 /-! ### `∑_{n ≥ 1} (aₙ - L/n) = 6 L log 2 - 1` -/
 
-/-- `cn n = aₙ₊₁ - L/(n+1)`. -/
+/- `cn n = aₙ₊₁ - L/(n+1)`. -/
 private def cn (n : ℕ) : ℝ := a (n + 1) - Lc / ((n : ℝ) + 1)
 
 private lemma cn_nonpos (n : ℕ) : cn n ≤ 0 := by unfold cn; linarith [a_succ_le n]
 
-private lemma summable_cn_ω {s : ℝ} (hs : 0 < s) : Summable (fun n => cn n * ω (1 + s) (n + 1)) := by
+private lemma summable_cn_ω {s : ℝ} (hs : 0 < s) :
+    Summable (fun n => cn n * ω (1 + s) (n + 1)) := by
   have hc : 1 < 1 + s := by linarith
   have h1 : Summable (fun n : ℕ => t (1 + s) (n + 1)) :=
     (summable_nat_add_iff (f := t (1 + s)) 1).mpr (summable_t hc)
@@ -553,7 +575,7 @@ private lemma G_sub_eq {s : ℝ} (hs : 0 < s) :
     (summable_nat_add_iff (f := t (1 + s)) 1).mpr (summable_t hc)
   have h2 := (hasSum_ω_div hc).mul_left Lc
   have hG : G (1 + s) = 1 + ∑' n : ℕ, t (1 + s) (n + 1) := by
-    rw [G, (summable_t hc).tsum_eq_zero_add, t_zero]
+    rw [G_eq_tsum, (summable_t hc).tsum_eq_zero_add, t_zero]
   have hL : Lc / s = ∑' n : ℕ, Lc * (ω (1 + s) (n + 1) / ((n : ℝ) + 1)) := by
     rw [h2.tsum_eq]; ring_nf
   rw [hG, hL, add_sub_assoc, ← h1.tsum_sub h2.summable]
@@ -565,7 +587,7 @@ private lemma G_sub_eq {s : ℝ} (hs : 0 < s) :
 
 private lemma tendsto_ω_one (k : ℕ) : Tendsto (fun s : ℝ => ω (1 + s) k) (𝓝[>] 0) (𝓝 1) := by
   have hcont : Continuous (fun s : ℝ => P (1 + s) k) := by
-    unfold P
+    simp only [P_eq_prod]
     exact continuous_finsetProd _ (fun j _ => by fun_prop)
   have h0 : P (1 + 0) k = (Nat.factorial k : ℝ) := by rw [add_zero, P_one]
   have hf : (Nat.factorial k : ℝ) ≠ 0 := by positivity
@@ -641,7 +663,8 @@ private theorem tendsto_F_add_log :
   have hmem : Set.Ioo (0 : ℝ) 1 ∈ 𝓝[<] (1 : ℝ) := Ioo_mem_nhdsLT (by norm_num)
   filter_upwards [hmem] with y hy
   have hy1 : |y| < 1 := abs_lt.mpr ⟨by linarith [hy.1], hy.2⟩
-  have hA : HasSum (fun n => a n * y ^ n) (F y) := (ps_summable a 1 abs_a_le hy1).hasSum
+  have hA : HasSum (fun n => a n * y ^ n) (F y) := by
+    rw [F_eq_tsum]; exact (ps_summable a 1 abs_a_le hy1).hasSum
   have hB : HasSum (fun n : ℕ => if n = 0 then (0 : ℝ) else y ^ n / n) (-Real.log (1 - y)) := by
     have h := Real.hasSum_pow_div_log_of_abs_lt_one hy1
     have h' : HasSum (fun n : ℕ => (fun n : ℕ => if n = 0 then (0 : ℝ) else y ^ n / n) (n + 1))
@@ -654,7 +677,8 @@ private theorem tendsto_F_add_log :
       rfl
     exact (hasSum_nat_add_iff' 1).mp h'
   have hC := hA.sub (hB.mul_left Lc)
-  have : (fun n => f n * y ^ n) = fun n => a n * y ^ n - Lc * (if n = 0 then (0 : ℝ) else y ^ n / n) := by
+  have : (fun n => f n * y ^ n) =
+      fun n => a n * y ^ n - Lc * (if n = 0 then (0 : ℝ) else y ^ n / n) := by
     funext n
     rcases n with _ | n
     · simp [f]
@@ -665,7 +689,7 @@ private theorem tendsto_F_add_log :
 
 /-! ### The cusp constant -/
 
-/-- **Cusp constant.** As `x → 0⁺`, `F(1-x)/F(x) - (log 64 - log x)/(√2 π) → 0`. -/
+-- The cusp constant in terms of `F`; see `tendsto_cusp_ordinaryHypergeometric`.
 theorem tendsto_cusp :
     Tendsto (fun x => F (1 - x) / F x - (Real.log 64 - Real.log x) / (√2 * π)) (𝓝[>] 0)
       (𝓝 0) := by
@@ -708,31 +732,13 @@ theorem tendsto_cusp :
   field_simp
   ring
 
-/-- **Cusp constant**, stated with Mathlib's `₂F₁`. -/
+/-- **Cusp constant.** As `x → 0⁺`,
+`₂F₁(1/4, 3/4; 1; 1 - x) / ₂F₁(1/4, 3/4; 1; x) - (log 64 - log x) / (√2 π) → 0`. -/
 theorem tendsto_cusp_ordinaryHypergeometric :
-    let G : ℝ → ℝ := fun t => ordinaryHypergeometric (1 / 4 : ℝ) (3 / 4 : ℝ) (1 : ℝ) t
-    Tendsto (fun x => G (1 - x) / G x - (Real.log 64 - Real.log x) / (√2 * π)) (𝓝[>] 0)
-      (𝓝 0) := by
-  intro G
-  have hG : G = F := F_eq_ordinaryHypergeometric.symm
-  rw [hG]
-  exact tendsto_cusp
-
-/-- The zero-balanced connection constant `2ψ(1) - ψ(1/4) - ψ(3/4) = 6 log 2`
-(Mathlib's complex digamma). -/
-theorem digamma_connection :
-    2 * Complex.digamma 1 - Complex.digamma (1 / 4) - Complex.digamma (3 / 4) =
-      6 * Complex.log 2 := by
-  have hs : ∀ m : ℕ, 2 * (1 / 4 : ℂ) ≠ -(m : ℂ) := by
-    intro m h
-    have := congrArg Complex.re h
-    simp at this
-    have : (0 : ℝ) ≤ m := m.cast_nonneg
-    linarith
-  have hd := Complex.digamma_two_mul hs
-  rw [show 2 * (1 / 4 : ℂ) = 1 / 2 by norm_num, show (1 / 4 : ℂ) + 1 / 2 = 3 / 4 by norm_num,
-    Complex.digamma_one_half] at hd
-  rw [Complex.digamma_one]
-  linear_combination (2 : ℂ) * hd
+    Tendsto (fun x => ₂F₁ (1 / 4 : ℝ) (3 / 4) 1 (1 - x) / ₂F₁ (1 / 4 : ℝ) (3 / 4) 1 x -
+      (Real.log 64 - Real.log x) / (√2 * π)) (𝓝[>] 0) (𝓝 0) :=
+  tendsto_cusp
 
 end Legendre14
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

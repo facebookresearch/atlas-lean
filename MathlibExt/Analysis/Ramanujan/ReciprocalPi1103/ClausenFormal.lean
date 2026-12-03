@@ -7,37 +7,43 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.RingTheory.PowerSeries.Derivative
+public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.HypergeometricCoefficients
 public import Mathlib.RingTheory.PowerSeries.Substitution
-public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
-public import Mathlib.Tactic
+import Mathlib.RingTheory.PowerSeries.Derivative
+import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Clausen's relation, formal power series part
+# Clausen's relation for `₂F₁(1/4, 3/4; 1; ·)` as an identity of formal power series
 
-We work in `ℝ⟦X⟧` with the Euler operator `θ = X · d/dX`.
+Let `f = ∑ aₙ Xⁿ` with `aₙ = (1/4)ₙ (3/4)ₙ / (n!)²` (Mathlib's
+`ordinaryHypergeometricCoefficient (1/4) (3/4) 1`) and `G = ∑ cₙ Xⁿ` with
+`cₙ = (1/2)ₙ (1/4)ₙ (3/4)ₙ / (n!)³` (`generalizedHypergeometricCoefficient {1/2, 1/4, 3/4} {1, 1}`).
+`powerSeries_clausen` proves `f² = G(4X(1 - X))` in `ℝ⟦X⟧`.
 
-* `fSer` is the power series of `₂F₁(1/4, 3/4; 1; x)` (coefficients taken from Mathlib's
-  `ordinaryHypergeometricCoefficient`), and it satisfies the hypergeometric equation
-  `θ² f = X (θ + 1/4)(θ + 3/4) f`.
-* `GSer` is the power series `∑ cₙ Yⁿ`, `cₙ = (1/2)ₙ (1/4)ₙ (3/4)ₙ / (n!)³`, and it satisfies
-  `θ³ G = Y (θ + 1/4)(θ + 1/2)(θ + 3/4) G`.
-* `T` is a third order operator with a triple indicial root `0` at `X = 0`, so a power series
-  annihilated by `T` is determined by its constant coefficient.
-* `T (f²) = 0` (symmetric square of the hypergeometric equation) and
-  `T (G ∘ (4X(1-X))) = 0` (chain rule for substitution), hence `f² = G ∘ (4X(1-X))`.
+The proof works with the Euler operator `θ = X · d/dX`. The series `f` satisfies
+`θ² f = X (θ + 1/4)(θ + 3/4) f` and `G` satisfies `θ³ G = X (θ + 1/4)(θ + 1/2)(θ + 3/4) G`.
+A third order operator `T` with triple indicial root `0` at `X = 0` annihilates `f²` (symmetric
+square of the equation for `f`) and `G(4X(1 - X))` (chain rule for substitution), and a power
+series annihilated by `T` is determined by its constant coefficient.
 -/
 
 @[expose] public section
 
-open PowerSeries Nat
+open PowerSeries Nat MetaMathlibExt.GeneralizedHypergeometric
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
+open scoped Ramanujan1103
 
 namespace Clausen1103
 
 noncomputable section
 
-/-- The Euler operator `θ = X · d/dX` on `ℝ⟦X⟧`. -/
+/- The Euler operator `θ = X · d/dX` on `ℝ⟦X⟧`. -/
 private def th (f : ℝ⟦X⟧) : ℝ⟦X⟧ := PowerSeries.X * PowerSeries.derivative f
 
 local notation "Xp" => (PowerSeries.X : ℝ⟦X⟧)
@@ -86,45 +92,36 @@ private lemma coeff_ofNat_mul (k : ℕ) [k.AtLeastTwo] (n : ℕ) (f : ℝ⟦X⟧
 
 /-! ### The two series -/
 
-/-- Coefficients of `₂F₁(1/4, 3/4; 1; x)`, exactly Mathlib's `ordinaryHypergeometricCoefficient`. -/
-def A (n : ℕ) : ℝ := ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1 n
+/- The power series of `₂F₁(1/4, 3/4; 1; ·)`. -/
+private def fSer : ℝ⟦X⟧ := PowerSeries.mk (ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1)
 
-/-- `cₙ = (1/2)ₙ (1/4)ₙ (3/4)ₙ / (n!)³`. -/
-def c (n : ℕ) : ℝ :=
-  (ascPochhammer ℝ n).eval (1 / 2) * (ascPochhammer ℝ n).eval (1 / 4) *
-    (ascPochhammer ℝ n).eval (3 / 4) / (n ! : ℝ) ^ 3
-
-/-- The power series of `₂F₁(1/4, 3/4; 1; ·)`. -/
-def fSer : ℝ⟦X⟧ := PowerSeries.mk A
-
-/-- The power series `∑ cₙ Yⁿ`. -/
-def GSer : ℝ⟦X⟧ := PowerSeries.mk c
-
-private lemma A_zero : A 0 = 1 := by simp [A, ordinaryHypergeometricCoefficient]
-
-private lemma c_zero : c 0 = 1 := by simp [c]
+/- The power series `∑ cₙ Xⁿ` of `₃F₂(1/2, 1/4, 3/4; 1, 1; ·)`. -/
+private def GSer : ℝ⟦X⟧ := PowerSeries.mk ramanujanCoeff
 
 private lemma A_succ (n : ℕ) :
-    A (n + 1) * ((n : ℝ) + 1) ^ 2 = A n * (((n : ℝ) + 1 / 4) * ((n : ℝ) + 3 / 4)) := by
+    ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1 (n + 1) * ((n : ℝ) + 1) ^ 2 =
+      ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1 n *
+        (((n : ℝ) + 1 / 4) * ((n : ℝ) + 3 / 4)) := by
   have h1 : (ascPochhammer ℝ n).eval (1 : ℝ) = (n ! : ℝ) := by
     rw [ascPochhammer_eval_one]
   have hn : (n ! : ℝ) ≠ 0 := by positivity
-  simp only [A, ordinaryHypergeometricCoefficient, ascPochhammer_succ_eval, h1,
+  simp only [ordinaryHypergeometricCoefficient, ascPochhammer_succ_eval, h1,
     Nat.factorial_succ]
   push_cast
   field_simp
   ring
 
 private lemma c_succ (n : ℕ) :
-    c (n + 1) * ((n : ℝ) + 1) ^ 3 =
-      c n * (((n : ℝ) + 1 / 2) * ((n : ℝ) + 1 / 4) * ((n : ℝ) + 3 / 4)) := by
+    ramanujanCoeff (n + 1) * ((n : ℝ) + 1) ^ 3 =
+      ramanujanCoeff n * (((n : ℝ) + 1 / 2) * ((n : ℝ) + 1 / 4) * ((n : ℝ) + 3 / 4)) := by
   have hn : (n ! : ℝ) ≠ 0 := by positivity
-  simp only [c, ascPochhammer_succ_eval, Nat.factorial_succ]
+  rw [Ramanujan1103.ramanujanCoeff_eq, Ramanujan1103.ramanujanCoeff_eq]
+  simp only [ascPochhammer_succ_eval, Nat.factorial_succ]
   push_cast
   field_simp
   ring
 
-/-- The hypergeometric equation, scaled to integer coefficients:
+/- The hypergeometric equation, scaled to integer coefficients:
 `16 θ² f = X (16 θ² f + 16 θ f + 3 f)`. -/
 private theorem fSer_ode :
     16 * th (th fSer) = Xp * (16 * th (th fSer) + 16 * th fSer + 3 * fSer) := by
@@ -137,7 +134,7 @@ private theorem fSer_ode :
     push_cast
     linear_combination 16 * this
 
-/-- The `₃F₂` equation, scaled to integer coefficients:
+/- The `₃F₂` equation, scaled to integer coefficients:
 `32 θ³ G = X (32 θ³ G + 48 θ² G + 22 θ G + 3 G)`. -/
 private theorem GSer_ode :
     32 * th (th (th GSer)) =
@@ -153,7 +150,7 @@ private theorem GSer_ode :
 
 /-! ### The third order operator and uniqueness -/
 
-/-- Eight times the operator `θ³ - X (2θ³ + 3θ² + 7/4 θ + 3/8) + X² (θ³ + 3θ² + 11/4 θ + 3/4)`.
+/- Eight times the operator `θ³ - X (2θ³ + 3θ² + 7/4 θ + 3/8) + X² (θ³ + 3θ² + 11/4 θ + 3/4)`.
 On coefficients it reads `8 n³ wₙ - (lower order terms in wₙ₋₁, wₙ₋₂)`, so its indicial roots
 at `X = 0` are `0, 0, 0`. -/
 private def T (w : ℝ⟦X⟧) : ℝ⟦X⟧ :=
@@ -164,7 +161,7 @@ private def T (w : ℝ⟦X⟧) : ℝ⟦X⟧ :=
 private lemma T_sub (a b : ℝ⟦X⟧) : T (a - b) = T a - T b := by
   simp only [T, th_sub]; ring
 
-/-- A power series annihilated by `T` with zero constant term vanishes. -/
+/- A power series annihilated by `T` with zero constant term vanishes. -/
 private theorem eq_zero_of_T (w : ℝ⟦X⟧) (h : T w = 0) (h0 : coeff 0 w = 0) : w = 0 := by
   have key : ∀ n, coeff n w = 0 ∧ coeff (n + 1) w = 0 := by
     intro n
@@ -209,14 +206,14 @@ private theorem T_fSer_sq : T (fSer * fSer) = 0 := by
 
 /-! ### `T` kills `G ∘ (4X(1-X))` -/
 
-/-- The substituted polynomial `y = 4X - 4X²`. -/
-def ySer : ℝ⟦X⟧ := 4 * Xp - 4 * Xp ^ 2
+/- The substituted polynomial `y = 4X - 4X²`. -/
+private def ySer : ℝ⟦X⟧ := 4 * Xp - 4 * Xp ^ 2
 
-lemma hasSubst_y : HasSubst ySer :=
+private lemma hasSubst_y : HasSubst ySer :=
   HasSubst.of_constantCoeff_zero' (by simp [ySer])
 
-/-- The pulled back series `V = G(4X - 4X²)`. -/
-def VSer : ℝ⟦X⟧ := GSer.subst ySer
+/- The pulled back series `V = G(4X - 4X²)`. -/
+private def VSer : ℝ⟦X⟧ := GSer.subst ySer
 
 private lemma derivative_y : PowerSeries.derivative ySer = 4 - 8 * Xp := by
   have h4 : PowerSeries.derivative (4 : ℝ⟦X⟧) = 0 := by
@@ -226,7 +223,7 @@ private lemma derivative_y : PowerSeries.derivative ySer = 4 - 8 * Xp := by
 
 private lemma subst_y_X : (Xp).subst ySer = ySer := subst_X hasSubst_y
 
-/-- Chain rule for `θ` along `y = 4X(1 - X)`: `(1 - X) θ (H ∘ y) = (1 - 2X) (θ H) ∘ y`. -/
+/- Chain rule for `θ` along `y = 4X(1 - X)`: `(1 - X) θ (H ∘ y) = (1 - 2X) (θ H) ∘ y`. -/
 private lemma th_subst_aux (H : ℝ⟦X⟧) :
     (1 - Xp) * th (H.subst ySer) = (1 - 2 * Xp) * (th H).subst ySer := by
   have hc := derivative_subst (f := H) hasSubst_y
@@ -241,7 +238,7 @@ private lemma one_sub_X_ne : (1 - Xp) ≠ 0 := by
 
 private lemma constantCoeff_one_sub_X : PowerSeries.constantCoeff (1 - Xp) ≠ 0 := by simp
 
-/-- `ρ = (1 - 2X)/(1 - X)`. -/
+/- `ρ = (1 - 2X)/(1 - X)`. -/
 private def rho : ℝ⟦X⟧ := (1 - 2 * Xp) * (1 - Xp)⁻¹
 
 private lemma rho_spec : (1 - Xp) * rho = 1 - 2 * Xp := by
@@ -302,18 +299,46 @@ private theorem T_VSer : T VSer = 0 := by
 
 /-! ### The formal Clausen identity -/
 
-/-- **Formal Clausen relation**: `f² = G(4X - 4X²)` in `ℝ⟦X⟧`. -/
-theorem fSer_sq_eq : fSer * fSer = VSer := by
+/- `f² = G(4X - 4X²)` in `ℝ⟦X⟧`. -/
+private theorem fSer_sq_eq : fSer * fSer = VSer := by
   have h := eq_zero_of_T (fSer * fSer - VSer) (by rw [T_sub, T_fSer_sq, T_VSer, sub_zero]) ?_
   · exact sub_eq_zero.1 h
   · have hv : coeff 0 VSer = 1 := by
       rw [VSer, coeff_subst' hasSubst_y, finsum_eq_single _ 0]
-      · simp [GSer, c_zero]
+      · simp [GSer]
       · intro d hd
         simp [coeff_zero_eq_constantCoeff_apply, ySer, zero_pow hd]
     rw [map_sub, hv]
-    simp [coeff_mul, fSer, A_zero]
+    simp [coeff_mul, fSer, ordinaryHypergeometricCoefficient]
+
+/- **Clausen's relation for $_2F_1(1/4, 3/4; 1)$ as formal power series.** Let
+$$
+f = \sum_{n \ge 0} \frac{(1/4)_n (3/4)_n}{(n!)^2} X^n, \qquad
+G = \sum_{n \ge 0} \frac{(1/2)_n (1/4)_n (3/4)_n}{(n!)^3} X^n
+$$
+in $\mathbb{R}[[X]]$, where $(x)_n = x(x+1)\cdots(x+n-1)$ is the rising factorial; these are the
+coefficient series of ${}_2F_1(\tfrac14, \tfrac34; 1; \cdot)$ and
+${}_3F_2(\tfrac12, \tfrac14, \tfrac34; 1, 1; \cdot)$. Then
+$$
+f^2 = G\bigl(4X(1 - X)\bigr),
+$$
+where the right side is the substitution of the power series $4X(1-X)$, which has zero constant
+term, into $G$.
+
+Source: J. Guillera, "The fastest series for 1/π due to Ramanujan. Proofs from modular
+polynomials", arXiv:1911.03968v13, §1.2 (Clausen's relation, case $s = 4$). -/
+theorem powerSeries_clausen :
+    PowerSeries.mk (ordinaryHypergeometricCoefficient (1 / 4 : ℝ) (3 / 4) 1) ^ 2 =
+      (PowerSeries.mk (generalizedHypergeometricCoefficient
+        ({1 / 2, 1 / 4, 3 / 4} : Multiset ℝ) ({1, 1} : Multiset ℝ))).subst
+        ((4 : ℝ⟦X⟧) * PowerSeries.X * (1 - PowerSeries.X)) := by
+  have hy : (4 : ℝ⟦X⟧) * PowerSeries.X * (1 - PowerSeries.X) = ySer := by
+    simp only [ySer]; ring
+  rw [hy, sq]
+  exact fSer_sq_eq
 
 end
 
 end Clausen1103
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
