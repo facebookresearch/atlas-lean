@@ -60,8 +60,19 @@ private theorem trivialPowerProblem : PowerProblemSolvable (1 : FreeGroup (Fin 1
 
 -- An empty alphabet also generates the trivial group, so both choices give a decider.
 example : PowerProblemSolvable (1 : FreeGroup (Fin 0) →* PUnit.{1}) :=
-  (powerProblemSolvable_iff _ _ (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)
-    (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)).mp trivialPowerProblem
+  (powerProblemSolvable_iff (φ := (1 : FreeGroup (Fin 1) →* PUnit.{1}))
+    (ψ := (1 : FreeGroup (Fin 0) →* PUnit.{1}))
+    (fun y ↦ ⟨1, Subsingleton.elim _ y⟩) (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)).mp
+    trivialPowerProblem
+
+-- The same transfer also works without requiring surjectivity of the source evaluation.
+example : PowerProblemSolvable (1 : FreeGroup (Fin 2) →* PUnit.{1}) :=
+  trivialPowerProblem.of_surjective (fun y ↦ ⟨1, Subsingleton.elim _ y⟩)
+
+-- The identity is an integer power of a nonidentity word, with exponent zero.
+example : powerProblem evalInt ([], [(0, true)]) := by
+  refine Subgroup.mem_zpowers_iff.mpr ⟨0, ?_⟩
+  simp [← FreeGroup.one_eq_mk]
 
 example : WordProblemSolvable (1 : FreeGroup (Fin 1) →* PUnit.{1}) :=
   trivialPowerProblem.wordProblemSolvable

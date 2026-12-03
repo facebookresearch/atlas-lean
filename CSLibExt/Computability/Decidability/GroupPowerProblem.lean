@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Decidability.Basic
+public import CSLibExt.Computability.Decidability.Undecidable
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
@@ -46,8 +46,8 @@ of the group. -/
   φ (FreeGroup.mk xy.1) ∈ Subgroup.zpowers (φ (FreeGroup.mk xy.2))
 
 /-- The power problem for `φ` is solvable if a multi-stack Turing machine decides it on all
-pairs of signed words. For surjective `φ`, this is solvability for the given finite generators
-of the group. -/
+pairs of signed words in their standard `Primcodable` encoding. For surjective `φ`, this is
+solvability for the given finite generators of the group. -/
 @[expose] def PowerProblemSolvable (φ : FreeGroup (Fin n) →* G) : Prop :=
   TM2Decidable (powerProblem φ)
 
@@ -56,44 +56,25 @@ of the group. -/
     powerProblem φ (x, []) ↔ φ (FreeGroup.mk x) = 1 := by
   simp [powerProblem, ← FreeGroup.one_eq_mk, Subgroup.zpowers_one_eq_bot]
 
-private theorem computablePred_preimage {α β : Type*} [Primcodable α] [Primcodable β]
-    {p : β → Prop} {f : α → β} (hp : ComputablePred p) (hf : Computable f) :
-    ComputablePred (fun x ↦ p (f x)) := by
-  obtain ⟨g, hg, rfl⟩ := ComputablePred.computable_iff.mp hp
-  exact ComputablePred.computable_iff.mpr ⟨g ∘ f, hg.comp hf, rfl⟩
+private def replaceLetter (images : Fin m → Word n) (a : Fin m × Bool) : Word n :=
+  if a.2 then images a.1 else FreeGroup.invRev (images a.1)
+
+private def replaceWord (images : Fin m → Word n) (xs : Word m) : Word n :=
+  xs.flatMap (replaceLetter images)
+
+private theorem computable_replaceWord (images : Fin m → Word n) :
+    Computable (replaceWord images) :=
+  (Primrec.list_flatMap Primrec.id
+    ((Primrec.dom_finite (replaceLetter images)).comp₂ Primrec₂.right)).to_comp
 
 /-- Solvability of the power problem implies solvability of the word problem for the same
 word evaluation map. -/
 theorem PowerProblemSolvable.wordProblemSolvable {φ : FreeGroup (Fin n) →* G}
     (h : PowerProblemSolvable φ) : WordProblemSolvable φ :=
-  (computablePred_preimage (tm2Decidable_iff_computablePred.mp h)
-    (Computable.id.pair (Computable.const ([] : Word n)))).of_eq (powerProblem_nil_right φ)
-
-private def replaceLetter (images : Fin m → Word n) (a : Fin m × Bool) : Word n :=
-  if a.2 then images a.1 else FreeGroup.invRev (images a.1)
-
-private def replaceWord (images : Fin m → Word n) (xs : Word m) : Word n :=
-  (xs.map (replaceLetter images)).flatten
-
-private theorem primrec_lookup (words : Fin m → Word n) :
-    Primrec (fun a : Fin m × Bool ↦ words a.1) := by
-  refine ((Primrec.list_getD ([] : Word n)).comp (Primrec.const (List.ofFn words))
-    (Primrec.fin_val.comp Primrec.fst)).of_eq ?_
-  intro a
-  have ha : (a.1 : ℕ) < (List.ofFn words).length := by simp
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha, List.getElem_ofFn]
-  rfl
-
-private theorem computable_replaceWord (images : Fin m → Word n) :
-    Computable (replaceWord images) := by
-  have h : Primrec (replaceLetter images) := by
-    refine (Primrec.cond Primrec.snd (primrec_lookup images)
-      (primrec_lookup (fun i ↦ FreeGroup.invRev (images i)))).of_eq ?_
-    intro a
-    rcases a with ⟨i, b⟩
-    cases b <;> rfl
-  exact (Primrec.list_flatten.comp (Primrec.list_map Primrec.id
-    (Primrec₂.mk (h.comp Primrec.snd)))).to_comp
+  ComputablePred.computable_of_manyOneReducible
+    ⟨fun x ↦ (x, []), Computable.id.pair (Computable.const []),
+      fun x ↦ (powerProblem_nil_right φ x).symm⟩
+    (tm2Decidable_iff_computablePred.mp h)
 
 private theorem eval_replaceWord {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup (Fin n) →* G}
     (images : Fin m → Word n) (h : ∀ i, ψ (FreeGroup.mk (images i)) = φ (FreeGroup.of i))
@@ -111,26 +92,27 @@ private theorem eval_replaceWord {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup
       φ (FreeGroup.mk ([a] ++ w))
     rw [← FreeGroup.mul_mk, ← FreeGroup.mul_mk, map_mul, map_mul, letter, ih]
 
-private theorem transfer {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup (Fin n) →* G}
-    (hψ : Function.Surjective ψ) (h : PowerProblemSolvable ψ) : PowerProblemSolvable φ := by
+/-- Transfer a solution from a surjective evaluation `ψ` to any finite signed-word evaluation
+`φ` in the same group. A decider can translate both words before invoking the solution for `ψ`. -/
+theorem PowerProblemSolvable.of_surjective {φ : FreeGroup (Fin m) →* G}
+    {ψ : FreeGroup (Fin n) →* G} (h : PowerProblemSolvable ψ)
+    (hψ : Function.Surjective ψ) : PowerProblemSolvable φ := by
   have reps (g : G) : ∃ w : Word n, ψ (FreeGroup.mk w) = g := by
-    obtain ⟨y, rfl⟩ := hψ g
-    induction y using Quot.ind with
-    | mk w => exact ⟨w, rfl⟩
+    obtain ⟨y, hy⟩ := hψ g
+    exact ⟨y.toWord, by rw [FreeGroup.mk_toWord, hy]⟩
   choose images hi using fun i : Fin m ↦ reps (φ (FreeGroup.of i))
   have hc := computable_replaceWord images
-  refine tm2Decidable_iff_computablePred.mpr
-    ((computablePred_preimage (tm2Decidable_iff_computablePred.mp h)
-      ((hc.comp Computable.fst).pair (hc.comp Computable.snd))).of_eq ?_)
-  intro xy
-  simp only [powerProblem, eval_replaceWord images hi]
+  exact tm2Decidable_of_manyOneReducible
+    ⟨fun xy ↦ (replaceWord images xy.1, replaceWord images xy.2),
+      (hc.comp Computable.fst).pair (hc.comp Computable.snd),
+      fun xy ↦ by simp only [powerProblem, eval_replaceWord images hi]⟩ h
 
 /-- For two finite generating alphabets of the same group, the power problem is solvable over
 one alphabet if and only if it is solvable over the other. One can hard-code a representative
 word for each generator and translate both input words before invoking the other decider. -/
-theorem powerProblemSolvable_iff (φ : FreeGroup (Fin m) →* G) (ψ : FreeGroup (Fin n) →* G)
+theorem powerProblemSolvable_iff {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup (Fin n) →* G}
     (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ) :
     PowerProblemSolvable φ ↔ PowerProblemSolvable ψ :=
-  ⟨transfer hφ, transfer hψ⟩
+  ⟨fun h ↦ h.of_surjective hφ, fun h ↦ h.of_surjective hψ⟩
 
 end Cslib.Decidability.GroupPowerProblem
