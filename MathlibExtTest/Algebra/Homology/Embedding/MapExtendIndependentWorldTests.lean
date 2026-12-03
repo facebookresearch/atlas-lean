@@ -13,6 +13,7 @@ import Mathlib.Algebra.Homology.Single
 import Mathlib.Data.ULift
 import Mathlib.Algebra.Category.ModuleCat.Ulift
 import Mathlib.LinearAlgebra.Prod
+import Mathlib.Algebra.Homology.Embedding.CochainComplex
 
 /-!
 # Zero-extension comparison across independent index and category worlds
@@ -222,6 +223,43 @@ example : coordinateComparison.hom unitPair = unitPair ∧
     rfl
   · rw [htriple]
     rfl
+
+
+private abbrev outsideK := (CochainComplex.single₀ C).obj Z
+private abbrev outsideMappedK := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj outsideK
+private abbrev outsideSource : D :=
+  (outsideMappedK.extend ComplexShape.embeddingUpNat).X (-1)
+private abbrev outsideTarget : D :=
+  F.obj ((outsideK.extend ComplexShape.embeddingUpNat).X (-1))
+
+private theorem outside_not_in_image (n : ℕ) :
+    ComplexShape.embeddingUpNat.f n ≠ (-1 : ℤ) := by
+  intro h
+  change (n : ℤ) = -1 at h
+  omega
+
+private theorem outside_source_isZero : IsZero outsideSource :=
+  outsideMappedK.isZero_extend_X ComplexShape.embeddingUpNat (-1) outside_not_in_image
+
+private theorem outside_target_isZero : IsZero outsideTarget :=
+  F.map_isZero (outsideK.isZero_extend_X ComplexShape.embeddingUpNat (-1)
+    outside_not_in_image)
+
+private abbrev outsideSourceChart : outsideSource ≅ (0 : D) :=
+  outside_source_isZero.iso (Limits.isZero_zero D)
+private abbrev outsideTargetChart : outsideTarget ≅ (0 : D) :=
+  outside_target_isZero.iso (Limits.isZero_zero D)
+private abbrev outsideComparison : (0 : D) ⟶ (0 : D) :=
+  outsideSourceChart.inv ≫
+    ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).hom.app outsideK).f (-1) ≫
+      outsideTargetChart.hom
+
+/-- The negative degree is genuinely outside the natural-to-integer embedding.
+The actual nonidentity functor comparison is transported through independently
+proved zero-object coordinates there. -/
+example : (∀ n : ℕ, ComplexShape.embeddingUpNat.f n ≠ (-1 : ℤ)) ∧
+    outsideComparison = (𝟙 (0 : D) : (0 : D) ⟶ (0 : D)) := by
+  exact ⟨outside_not_in_image, (Limits.isZero_zero D).eq_of_src _ _⟩
 
 end DistinctCategoryWorlds
 
