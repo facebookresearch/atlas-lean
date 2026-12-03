@@ -2,6 +2,7 @@
 
 - [Household Matrix](household-matrix.md)
 - [Expected Cases](expected-cases.md)
+- [Case counts without global transmission](expected-cases-zero.md)
 - [Spectral Radius Real](spectral-radius-real.md)
 - [Household R](household-r.md)
 - [The household `R₀` is the dominant eigenvalue](tendsto-expected-cases-rpow.md)
