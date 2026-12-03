@@ -17,6 +17,12 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 This module defines Kellner's factorial-product constants and comparison functions and proves
 the sharp upper bound of `7 / 6` for `1 / a + 1 / b - 1 / (a + b)` on positive integers of sum
 at least three.
+
+## References
+
+* Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients Revisited*,
+  INTEGERS 24 (2024), Article A59, Section 2 and Theorems 5 and 6.
+  https://math.colgate.edu/~integers/y59/y59.pdf
 -/
 
 namespace MetaMathlibExt
@@ -32,6 +38,10 @@ Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coeff
 Revisited*, INTEGERS 24 (2024), Article A59, Section 2. -/
 public noncomputable def glaisherKinkelinConstant : ℝ :=
   Real.exp (1 / 12 - (deriv riemannZeta (-1 : ℂ)).re)
+
+/-- **Positivity of the Glaisher–Kinkelin constant.** The Glaisher–Kinkelin constant is positive. -/
+public theorem glaisherKinkelinConstant_pos : 0 < glaisherKinkelinConstant :=
+  Real.exp_pos _
 
 /-- **Logarithm of the Glaisher–Kinkelin constant.** The Glaisher–Kinkelin constant $A$ satisfies
 $\log A = \frac{1}{12} - \operatorname{Re} \zeta'(-1)$, where $\zeta'$ is the complex derivative
