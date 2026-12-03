@@ -14,6 +14,7 @@ public import Mathlib.Data.List.Lex
 public import Mathlib.Data.List.Rotate
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Prod
 
 /-!
 # Unitigs and the compacted de Bruijn graph
@@ -148,13 +149,16 @@ instance (K : Finset (List α)) : DecidablePred (IsCircular K) := fun p => by
   unfold IsCircular
   infer_instance
 
--- The duplicate-free lists of elements of `K`.
-def nodupLists (K : Finset (List α)) : Finset (List (List α)) :=
-  (K.powerset.val.bind fun S => Multiset.lists S.val).toFinset
+-- The non-branching paths of at most `n + 1` elements, each obtained from a shorter one by a
+-- forced step at its end.
+def forcedPaths (K : Finset (List α)) : ℕ → Finset (List (List α))
+  | 0 => K.image fun v => [v]
+  | n + 1 => forcedPaths K n ∪ (((forcedPaths K n) ×ˢ K).filter
+      fun x => IsNonBranching K (x.1 ++ [x.2])).image fun x => x.1 ++ [x.2]
 
 -- The unitigs of `K`, as a finite set.
 def unitigs (K : Finset (List α)) : Finset (List (List α)) :=
-  (nodupLists K).filter (IsUnitig K)
+  (forcedPaths K K.card).filter (IsUnitig K)
 
 /-- **Vertices of the compacted de Bruijn graph.** For a finite set `K` of words over a linearly
 ordered alphabet, the unitigs of the de Bruijn graph of `K` (`IsUnitig K`), where a circular
@@ -177,10 +181,18 @@ def compactedAdj [LinearOrder α] (K : Finset (List α)) (P Q : List (List α)) 
   P ∈ compactedVertices K ∧ Q ∈ compactedVertices K ∧
     ∃ u ∈ P.getLast?, ∃ v ∈ Q.head?, deBruijnAdj K u v
 
+instance [LinearOrder α] (K : Finset (List α)) : DecidableRel (compactedAdj K) := fun P Q => by
+  unfold compactedAdj
+  infer_instance
+
 -- A walk of the de Bruijn graph of `K`: a nonempty list of elements of `K`, consecutive ones
 -- joined by edges.
 def IsWalk (K : Finset (List α)) (W : List (List α)) : Prop :=
   W ≠ [] ∧ (∀ w ∈ W, w ∈ K) ∧ W.IsChain (deBruijnAdj K)
+
+instance (K : Finset (List α)) : DecidablePred (IsWalk K) := fun W => by
+  unfold IsWalk
+  infer_instance
 
 -- A walk `Ps` of the compacted graph read at `k`-mer resolution, from offset `a` in its first
 -- vertex to offset `b` before the end of its last vertex: the concatenated `k`-mers of the
@@ -194,6 +206,11 @@ def IsOffsetWalk [LinearOrder α] (K : Finset (List α)) (Ps : List (List (List 
   Ps ≠ [] ∧ (∀ P ∈ Ps, P ∈ compactedVertices K) ∧ Ps.IsChain (compactedAdj K) ∧
     (∀ P ∈ Ps.head?, a < P.length) ∧ (∀ P ∈ Ps.getLast?, b < P.length) ∧
     (Ps.length = 1 → ∀ P ∈ Ps.head?, a + b < P.length)
+
+instance [LinearOrder α] (K : Finset (List α)) (Ps : List (List (List α))) (a b : ℕ) :
+    Decidable (IsOffsetWalk K Ps a b) := by
+  unfold IsOffsetWalk
+  infer_instance
 
 section Graph
 
@@ -218,27 +235,6 @@ theorem eq_of_forced_of_adj' {u v w : List α} (h : Forced K u v) (h' : deBruijn
   obtain ⟨x, hx⟩ := Finset.card_eq_one.1 h.2.2
   rw [hx, Finset.mem_singleton] at hu hw
   rw [hu, hw]
-
-theorem mem_nodupLists {p : List (List α)} : p ∈ nodupLists K ↔ p.Nodup ∧ ∀ v ∈ p, v ∈ K := by
-  simp only [nodupLists, Multiset.mem_toFinset, Multiset.mem_bind, Multiset.mem_lists_iff,
-    Finset.mem_val, Finset.mem_powerset]
-  constructor
-  · rintro ⟨S, hS, hSp⟩
-    have hp : (p : Multiset (List α)) = S.val := by rw [hSp]; rfl
-    refine ⟨?_, fun v hv => hS ?_⟩
-    · rw [← Multiset.coe_nodup, hp]
-      exact S.nodup
-    · rw [← Finset.mem_val, ← hp]
-      exact hv
-  · rintro ⟨hnd, hK⟩
-    refine ⟨p.toFinset, fun v hv => hK v (List.mem_toFinset.1 hv), ?_⟩
-    rw [List.toFinset_val, List.dedup_eq_self.2 hnd]
-    rfl
-
-theorem mem_unitigs {p : List (List α)} : p ∈ unitigs K ↔ IsUnitig K p := by
-  simp only [unitigs, Finset.mem_filter, mem_nodupLists, and_iff_right_iff_imp]
-  intro h
-  exact ⟨h.1.2.2.1, h.1.2.1⟩
 
 theorem IsNonBranching.ne_nil {p : List (List α)} (h : IsNonBranching K p) : p ≠ [] := h.1
 
@@ -295,6 +291,49 @@ theorem IsNonBranching.take {p : List (List α)} (hp : IsNonBranching K p) {n : 
   rcases h with h | h
   · omega
   · exact hp.ne_nil h
+
+theorem mem_forcedPaths {p : List (List α)} :
+    ∀ n, p ∈ forcedPaths K n ↔ IsNonBranching K p ∧ p.length ≤ n + 1
+  | 0 => by
+    simp only [forcedPaths, Finset.mem_image]
+    constructor
+    · rintro ⟨v, hv, rfl⟩
+      exact ⟨⟨List.cons_ne_nil _ _, by simpa using hv, List.nodup_singleton v,
+        List.isChain_singleton v⟩, by simp⟩
+    · rintro ⟨hp, hl⟩
+      obtain ⟨v, vs, rfl⟩ := List.exists_cons_of_ne_nil hp.1
+      have hvs : vs = [] := by
+        simp only [List.length_cons] at hl
+        exact List.eq_nil_of_length_eq_zero (by omega)
+      subst hvs
+      exact ⟨v, hp.2.1 v (List.mem_singleton_self v), rfl⟩
+  | n + 1 => by
+    simp only [forcedPaths, Finset.mem_union, Finset.mem_image, Finset.mem_filter,
+      Finset.mem_product, mem_forcedPaths n]
+    constructor
+    · rintro (⟨hp, hl⟩ | ⟨x, ⟨⟨⟨-, hl⟩, -⟩, hx⟩, rfl⟩)
+      · exact ⟨hp, by omega⟩
+      · exact ⟨hx, by simp only [List.length_append, List.length_singleton]; omega⟩
+    · rintro ⟨hp, hl⟩
+      rcases Nat.lt_or_ge p.length (n + 2) with h | h
+      · exact Or.inl ⟨hp, by omega⟩
+      · right
+        have hne := hp.1
+        refine ⟨(p.dropLast, p.getLast hne), ⟨⟨⟨?_, ?_⟩, hp.2.1 _ (List.getLast_mem hne)⟩, ?_⟩, ?_⟩
+        · rw [List.dropLast_eq_take]
+          exact IsNonBranching.take hp (by omega)
+        · simp only [List.length_dropLast]
+          omega
+        · simpa only [List.dropLast_concat_getLast hne] using hp
+        · exact List.dropLast_concat_getLast hne
+
+theorem mem_unitigs {p : List (List α)} : p ∈ unitigs K ↔ IsUnitig K p := by
+  simp only [unitigs, Finset.mem_filter, mem_forcedPaths, and_iff_right_iff_imp]
+  intro h
+  refine ⟨h.1, ?_⟩
+  have := Finset.card_le_card (fun v hv => h.1.2.1 v (List.mem_toFinset.1 hv) : p.toFinset ⊆ K)
+  rw [List.toFinset_card_of_nodup h.1.2.2.1] at this
+  omega
 
 theorem IsUnitig.nonBranching {p : List (List α)} (h : IsUnitig K p) : IsNonBranching K p := h.1
 
@@ -529,15 +568,20 @@ theorem IsUnitig.eq_rotate {p q : List (List α)} (hp : IsUnitig K p) (hc : IsCi
 
 -- Every element of `K` lies on a unitig.
 theorem exists_unitig_mem {v : List α} (hv : v ∈ K) : ∃ p, IsUnitig K p ∧ v ∈ p := by
-  set S := (nodupLists K).filter fun p => IsNonBranching K p ∧ v ∈ p
+  have hlen : ∀ q, IsNonBranching K q → q.length ≤ K.card + 1 := by
+    intro q hq
+    have := Finset.card_le_card (fun w hw => hq.mem (List.mem_toFinset.1 hw) : q.toFinset ⊆ K)
+    rw [List.toFinset_card_of_nodup hq.nodup] at this
+    omega
+  set S := (forcedPaths K K.card).filter fun p => v ∈ p
   have hvS : [v] ∈ S := by
-    refine Finset.mem_filter.2 ⟨mem_nodupLists.2 ⟨List.nodup_singleton v, by simpa using hv⟩,
-      ⟨List.cons_ne_nil _ _, by simpa using hv, List.nodup_singleton v, List.isChain_singleton v⟩,
-      List.mem_singleton_self v⟩
+    refine Finset.mem_filter.2 ⟨(mem_forcedPaths _).2 ⟨⟨List.cons_ne_nil _ _, by simpa using hv,
+      List.nodup_singleton v, List.isChain_singleton v⟩, by simp⟩, List.mem_singleton_self v⟩
   obtain ⟨p, hpS, hmax⟩ := Finset.exists_max_image S List.length ⟨_, hvS⟩
-  obtain ⟨-, hpnb, hvp⟩ := Finset.mem_filter.1 hpS
+  obtain ⟨hpF, hvp⟩ := Finset.mem_filter.1 hpS
+  have hpnb := ((mem_forcedPaths _).1 hpF).1
   have inS : ∀ q, IsNonBranching K q → v ∈ q → q ∈ S := fun q hq hvq =>
-    Finset.mem_filter.2 ⟨mem_nodupLists.2 ⟨hq.nodup, fun w hw => hq.mem hw⟩, hq, hvq⟩
+    Finset.mem_filter.2 ⟨(mem_forcedPaths _).2 ⟨hq, hlen q hq⟩, hvq⟩
   refine ⟨p, ⟨hpnb, fun u _ => ⟨fun h => ?_, fun h => ?_⟩⟩, hvp⟩
   · have := hmax _ (inS _ h (List.mem_cons_of_mem u hvp))
     simp only [List.length_cons] at this
