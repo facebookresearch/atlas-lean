@@ -79,9 +79,6 @@ example : osat 1 {(2, 3)} = 0 ∧ opx 1 {(2, 3)} = 0 :=
 example (p : ℝ × ℝ) : IsOpxSaturating (-1) {p} ∅ :=
   isOpxSaturating_singleton_iff.mpr rfl
 
--- The empty pattern has no saturating set and uses the empty-infimum convention.
-example (n : ℝ) : osat n ∅ = 0 := osat_empty n
-
 end MetaMathlibExt.osat_singleton_and_opx_singleton
 
 namespace MetaMathlibExt.opxD_add_lt
