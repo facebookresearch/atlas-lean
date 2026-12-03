@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -2112,6 +2113,176 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertNotIn("## Late", page)
                 self.assertNotIn("### Its only subsection", page)
                 self.assertEqual(sync.without_empty_headings(page), page)
+
+    def upstream_with_a_fragment(self, fixture: Fixture) -> tuple[str, str, str]:
+        """An upstream/main one commit past the fixture's base, adding a published fragment; origin/main removed. The
+        fragment's name, its text and upstream/main's commit."""
+        name = f"{datetime.now(timezone.utc) - timedelta(days=1):%Y%m%dT%H%M%S}Z-elsewhere.jsonl"
+        text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                '"article_id": "af_000000000000000000000fff"}\n')
+        fixture.git("checkout", "-q", "-b", "upstream-main", fixture.base)
+        fixture.write(f"scripts/card-moves.d/{name}", text)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "upstream main publishes a fragment")
+        upstream = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("update-ref", "refs/remotes/upstream/main", upstream)
+        fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+        fixture.git("checkout", "-q", "main")
+        return name, text, upstream
+
+    def test_a_run_is_refused_while_a_merge_cherry_pick_revert_or_rebase_is_in_progress(self) -> None:
+        # The independent review's fixtures: a real `git merge --no-ff --no-commit upstream/main`, and an octopus one
+        # (`... notes upstream/main`, two ids in MERGE_HEAD, the published fragment in the second), each with
+        # --base upstream/main~1 and no origin/main. The staged fragment is published, never the branch's: every
+        # mode refuses, nothing written, the staged bytes kept.
+        for octopus in (False, True):
+            with self.subTest(octopus=octopus):
+                fixture = Fixture(self)
+                name, text, upstream = self.upstream_with_a_fragment(fixture)
+                heads = ["upstream/main"]
+                if octopus:
+                    fixture.git("checkout", "-q", "-b", "notes", fixture.base)
+                    fixture.write("notes.txt", "Notes.\n")
+                    fixture.git("add", "-A")
+                    fixture.git("commit", "-q", "-m", "notes")
+                    fixture.git("checkout", "-q", "main")
+                    heads = ["notes", "upstream/main"]
+                fixture.git("merge", "--no-ff", "--no-commit", "-q", *heads)
+                merge_head = (fixture.root / ".git" / "MERGE_HEAD").read_text().split()
+                self.assertEqual(len(merge_head), len(heads))
+                self.assertEqual(merge_head[-1], upstream)
+                before = self.snapshot(fixture)
+                for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                    result = fixture.tool(*NEST, "--base", "upstream/main~1", *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("error: a merge is in progress (MERGE_HEAD): finish or abort it first (nothing written)",
+                                  result.stderr)
+                    self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                    self.assertEqual(self.snapshot(fixture), before)
+        # A cherry-pick, a rebase: told from Git's own files for them, whatever they hold.
+        for make, said in ((lambda root: (root / ".git" / "CHERRY_PICK_HEAD").write_text("not even an id\n"),
+                            "a cherry-pick is in progress (CHERRY_PICK_HEAD)"),
+                           (lambda root: (root / ".git" / "rebase-merge").mkdir(), "a rebase is in progress (rebase-merge)")):
+            with self.subTest(said=said):
+                fixture = Fixture(self)
+                make(fixture.root)
+                result = fixture.tool(*NEST, "--plan-only")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(said, result.stderr)
+
+    def test_without_origin_main_a_readable_upstream_still_marks_its_fragments_as_published(self) -> None:
+        # origin/main absent, --base upstream/main~1: the published fragment, whether only staged (checked out from
+        # upstream/main, no operation in progress) or committed by a merge, is upstream's, never the branch's. A new
+        # fragment takes the rows; the published one keeps its bytes.
+        for committed in (False, True):
+            with self.subTest(committed=committed):
+                fixture = Fixture(self)
+                name, text, upstream = self.upstream_with_a_fragment(fixture)
+                if committed:
+                    fixture.git("merge", "--no-ff", "-q", "-m", "update with upstream main", "upstream/main")
+                else:
+                    fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+                result = fixture.tool(*NEST, "--base", "upstream/main~1")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+                self.assertIn("card_moves.py check: exit 0", result.stdout)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 2)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", upstream],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_process_forked_from_the_run_ends_on_sigterm_as_by_default(self) -> None:
+        # A forked process (the scan pool's workers, which the pool ends with SIGTERM) inherits the run's handler: it
+        # must end as SIGTERM's default would, never raise into a copy of the run (which would roll it back there).
+        setup = ("import os, signal\nreal = r.insert_new_rows\n"
+                 "def insert_then_fork(*args, **kwargs):\n"
+                 "    rows = real(*args, **kwargs)\n"
+                 "    child = os.fork()\n"
+                 "    if child == 0:\n"
+                 "        os.kill(os.getpid(), signal.SIGTERM)\n"
+                 "        os._exit(7)\n"
+                 "    _, status = os.waitpid(child, 0)\n"
+                 "    print('forked process ended by signal', os.WTERMSIG(status) if os.WIFSIGNALED(status) else None)\n"
+                 "    return rows\n"
+                 "r.insert_new_rows = insert_then_fork")
+        fixture = Fixture(self)
+        result = fixture.hooked(setup, *NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"forked process ended by signal {int(signal.SIGTERM)}", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn("every file this run wrote is as it was", result.stderr)
+        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
+
+    def test_a_pending_merge_of_upstream_is_refused_whether_origin_main_is_stale_or_absent(self) -> None:
+        # The independent review's fixture (merging.py): upstream publishes a regroup's fragment; the topic branch
+        # diverges, then `git merge --no-ff --no-commit upstream/main` stages that fragment, absent from HEAD; origin/main
+        # is stale (the old base) or absent; --base upstream/main~1. Plan and apply refuse; the fragment keeps its bytes.
+        for origin in ("present", "absent"):
+            with self.subTest(origin=origin):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.git("branch", "topic", old)
+                made = fixture.tool(*NEST)
+                self.assertEqual(made.returncode, 0, made.stderr)
+                published = fixture.commit("upstream publishes first regroup")
+                fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+                before = fragment.read_bytes()
+                fixture.git("update-ref", "refs/remotes/upstream/main", published)
+                if origin == "present":
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                else:
+                    fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+                fixture.git("switch", "-q", "topic")
+                fixture.git("commit", "--allow-empty", "-qm", "topic diverges")
+                fixture.git("merge", "--no-ff", "--no-commit", "-q", "upstream/main")
+                self.assertEqual(fixture.git("rev-parse", "MERGE_HEAD").strip(), published)
+                self.assertEqual(fixture.git("ls-tree", "--name-only", "HEAD", "--",
+                                             fragment.relative_to(fixture.root).as_posix()).strip(), "")
+                args = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other",
+                        "--base", "upstream/main~1")
+                for extra in (("--plan-only",), ()):
+                    result = fixture.tool(*args, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("a merge is in progress (MERGE_HEAD): finish or abort it first", result.stderr)
+                    self.assertEqual(fragment.read_bytes(), before)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_pending_octopus_merge_is_refused_whichever_parent_carries_the_fragment(self) -> None:
+        # The independent review's fixture (multiple-merge-parents.py): `git merge --no-ff --no-commit notes
+        # upstream/main` writes two ids to MERGE_HEAD, the published fragment in the second; origin/main is the old
+        # base; default --base. The run refuses; the fragment keeps its bytes.
+        fixture = Fixture(self)
+        base = fixture.base
+        fixture.git("branch", "topic", base)
+        fixture.git("branch", "notes", base)
+        made = fixture.tool(*NEST)
+        self.assertEqual(made.returncode, 0, made.stderr)
+        tip = fixture.commit("upstream publishes first regroup")
+        fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+        before = fragment.read_bytes()
+        fixture.git("update-ref", "refs/remotes/origin/main", base)
+        fixture.git("update-ref", "refs/remotes/upstream/main", tip)
+        fixture.git("switch", "-q", "notes")
+        fixture.write("notes.txt", "Other work.\n")
+        fixture.git("add", "notes.txt")
+        fixture.git("commit", "-qm", "independent notes")
+        notes = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("switch", "-q", "topic")
+        fixture.write("topic.txt", "Topic work.\n")
+        fixture.git("add", "topic.txt")
+        fixture.git("commit", "-qm", "independent topic")
+        fixture.git("merge", "--no-ff", "--no-commit", "-q", "notes", "upstream/main")
+        self.assertEqual((fixture.root / ".git/MERGE_HEAD").read_text().splitlines(), [notes, tip])
+        result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("a merge is in progress (MERGE_HEAD): finish or abort it first (nothing written)", result.stderr)
+        self.assertEqual(fragment.read_bytes(), before)
+        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", tip], cwd=fixture.root,
+                               capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
         fixture = Fixture(self)
