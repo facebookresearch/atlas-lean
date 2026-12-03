@@ -83,6 +83,7 @@ theorem isLE_mapHomologicalComplex_of_injective
         (d + 1)) :=
     (R.isoRightDerivedObj F (d + 1)).isZero_iff.mp hderived
   let M : CochainComplex D ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J
+  rw [CochainComplex.injectiveResolutionOfExactPositiveDegrees_cocomplex] at hnonnegative
   change IsZero ((M.restriction ComplexShape.embeddingUpNat).homology (d + 1)) at hnonnegative
   let e : (M.restriction ComplexShape.embeddingUpNat).homology (d + 1) ≅
       M.homology (d + 1 : ℕ) :=
