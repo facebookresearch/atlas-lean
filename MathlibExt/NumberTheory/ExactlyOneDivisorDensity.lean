@@ -17,6 +17,7 @@ import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Order.Interval.Finset.SuccPred
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import MathlibExt.Data.Finset.PeriodicCount
 public import MathlibExt.Data.Set.Density
@@ -31,11 +32,15 @@ change the limit. At a prime step, losses are controlled by comparing residues w
 old divisors; for `m ≥ 7` we count disjoint sets whose unique old divisor is `2`, `3`, or `5`.
 The proof thus avoids the prime-square recurrence in the source.
 
+For `n = 3`, the same residue-count formula gives a strict dip at `m = 7` between `m = 6` and
+`m = 8`. This refutes the claim that the sequence is unimodal on `m ≥ n + 2` for every `n ≥ 1`.
+
 ## References
 
 * Stijn Cambie, *Resolution of Erdős' problems about unimodularity*, Journal of Number Theory
-  280 (2026), 271–277, https://doi.org/10.1016/j.jnt.2025.08.014; the monotonicity result appears
-  as Theorem 1 in Section 2 of the preprint, https://arxiv.org/abs/2501.10333.
+  280 (2026), 271–277, https://doi.org/10.1016/j.jnt.2025.08.014; Section 1 gives the `n = 3`
+  counterexample. The monotonicity result appears as Theorem 1 in Section 2 of the preprint,
+  https://arxiv.org/abs/2501.10333.
 * Thomas F. Bloom, *Erdős Problems*, Problem 692, https://www.erdosproblems.com/692.
 -/
 
@@ -61,6 +66,16 @@ noncomputable def deltaOne (n m : ℕ) : ℝ :=
 /-- Cambie's positive case `n = 1`: `δ₁(1, m)` is non-increasing in `m ≥ 3`. -/
 def exactlyOneDivisorDensityAntitoneAtOne : Prop :=
   ∀ m : ℕ, 3 ≤ m → deltaOne 1 (m + 1) ≤ deltaOne 1 m
+
+/-- A sequence `f` is unimodal on `m ≥ a`: it increases (weakly) up to some index `M` and
+decreases (weakly) from `M` on. -/
+def UnimodalFrom (f : ℕ → ℝ) (a : ℕ) : Prop :=
+  ∃ M : ℕ, (∀ m, a ≤ m → m < M → f m ≤ f (m + 1)) ∧ (∀ m, a ≤ m → M ≤ m → f (m + 1) ≤ f m)
+
+/-- Erdős Problem 692, first question: for every `n ≥ 1` the sequence `δ₁(n, m)`, `m > n + 1`, is
+unimodal. -/
+def exactlyOneDivisorDensityUnimodal : Prop :=
+  ∀ n : ℕ, 1 ≤ n → UnimodalFrom (deltaOne n) (n + 2)
 
 end
 
@@ -108,11 +123,16 @@ private theorem countBelow_pos_bounds (P : ℕ → Prop) [DecidablePred P] (N : 
   · rw [card_erase_add_one h]
   · simp [erase_eq_of_notMem h]
 
-/- The error from an incomplete period and omitting zero is bounded independently of `N`. -/
-private theorem tendsto_countBelow_pos_div {P : ℕ → Prop} [DecidablePred P] {L : ℕ}
+/-- **Density of a periodic predicate on positive integers.** If `L > 0` and `P x` depends only
+on `x % L`, the count of natural numbers `0 < x < N` satisfying `P`, divided by `N`, tends to
+the fraction of all residues modulo `L` satisfying `P`. An incomplete period and the omission
+of zero give bounded error. -/
+public theorem tendsto_count_below_pos_div {P : ℕ → Prop} [DecidablePred P] {L : ℕ}
     (hL : 0 < L) (hP : ∀ x, P (x % L) ↔ P x) :
-    Tendsto (fun N : ℕ ↦ (countBelow (fun x ↦ 0 < x ∧ P x) N : ℝ) / N) atTop
-      (𝓝 ((countBelow P L : ℝ) / L)) := by
+    Tendsto (fun N : ℕ ↦ (((range N).filter (fun x ↦ 0 < x ∧ P x)).card : ℝ) / N) atTop
+      (𝓝 ((((range L).filter P).card : ℝ) / L)) := by
+  change Tendsto (fun N : ℕ ↦ (countBelow (fun x ↦ 0 < x ∧ P x) N : ℝ) / N) atTop
+    (𝓝 ((countBelow P L : ℝ) / L))
   let C := countBelow P L
   have hL' : (0 : ℝ) < L := Nat.cast_pos.mpr hL
   have hfull (k : ℕ) : countBelow P (k * L) = k * C := card_filter_periodic L k hL P hP
@@ -165,7 +185,7 @@ private theorem tendsto_exactlyOneDivisorIn (n m L : ℕ) (hL : 0 < L)
     (hperiod : ∀ d ∈ Ioo n m, d ∣ L) :
     Tendsto (fun N : ℕ ↦ ((exactlyOneDivisorIn n m ∩ Set.Iio N).ncard : ℝ) / N) atTop
       (𝓝 ((((range L).filter (fun x ↦ ((Ioo n m).filter (· ∣ x)).card = 1)).card : ℝ) / L)) := by
-  have h := tendsto_countBelow_pos_div (P := fun x ↦ (divisorsIn n m x).card = 1) hL
+  have h := tendsto_count_below_pos_div (P := fun x ↦ (divisorsIn n m x).card = 1) hL
     (fun x ↦ by rw [divisorsIn_mod hperiod x])
   have hcard (N : ℕ) : (exactlyOneDivisorIn n m ∩ Set.Iio N).ncard =
       countBelow (fun x ↦ 0 < x ∧ (divisorsIn n m x).card = 1) N := by
@@ -362,13 +382,41 @@ namespace MathlibExt.NumberTheory.ExactlyOneDivisorDensityErdosProblem692Wanted
 For every natural number `m ≥ 3`, `δ₁(1, m + 1) ≤ δ₁(1, m)`. This proves Cambie's `n = 1` case of
 the first question in Erdős Problem 692.
 
-Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status
-DISPROVED (LEAN)); resolution: S. Cambie, Resolution of Erdős' problems about unimodularity,
-arXiv:2501.10333 (2025), Theorem 1, https://arxiv.org/abs/2501.10333.
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692;
+resolution: S. Cambie, Resolution of Erdős' problems about unimodularity, arXiv:2501.10333 (2025),
+Theorem 1, https://arxiv.org/abs/2501.10333.
 -/
 public theorem exactlyOneDivisorDensityAntitoneAtOne_holds :
     exactlyOneDivisorDensityAntitoneAtOne := by
   intro m hm
   exact ExactlyOneDivisorDensity.deltaOne_succ_le hm
+
+set_option maxRecDepth 2048 in
+/--
+Cambie computed `δ₁(3, 6) = 7/20`, `δ₁(3, 7) = 1/3` and `δ₁(3, 8) = 38/105`, so
+`δ₁(3, 7) < min(δ₁(3, 6), δ₁(3, 8))` and the sequence `(δ₁(3, m))_{m ≥ 5}` is not unimodal.
+
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692;
+resolution: S. Cambie, Resolution of Erdős' problems about unimodularity, arXiv:2501.10333 (2025),
+Section 1: δ₁(3, 6) = 7/20, δ₁(3, 7) = 1/3, δ₁(3, 8) = 38/105, so (δ₁(3, m))_{m ≥ 5} is not
+unimodal, https://arxiv.org/abs/2501.10333.
+-/
+public theorem exactlyOneDivisorDensityUnimodal_refuted : ¬ exactlyOneDivisorDensityUnimodal := by
+  have density_of_count (m L c : ℕ) (hL : 0 < L) (hperiod : ∀ d ∈ Ioo 3 m, d ∣ L)
+      (hcount : ((range L).filter (fun x ↦ ((Ioo 3 m).filter (· ∣ x)).card = 1)).card = c) :
+      deltaOne 3 m = (c : ℝ) / L := by
+    rw [ExactlyOneDivisorDensity.deltaOne_eq_residue_count_div 3 m L hL hperiod, hcount]
+  have h₆ := density_of_count 6 20 7 (by decide) (by decide) (by decide)
+  have h₇ := density_of_count 7 60 20 (by decide) (by decide) (by decide)
+  have h₈ := density_of_count 8 420 152 (by decide) (by decide) (by decide)
+  intro h
+  obtain ⟨M, hRise, hFall⟩ := h 3 (by decide)
+  by_cases hM : 6 < M
+  · have h67 : deltaOne 3 6 ≤ deltaOne 3 7 := hRise 6 (by decide) hM
+    rw [h₆, h₇] at h67
+    norm_num at h67
+  · have h87 : deltaOne 3 8 ≤ deltaOne 3 7 := hFall 7 (by decide) (by omega)
+    rw [h₇, h₈] at h87
+    norm_num at h87
 
 end MathlibExt.NumberTheory.ExactlyOneDivisorDensityErdosProblem692Wanted

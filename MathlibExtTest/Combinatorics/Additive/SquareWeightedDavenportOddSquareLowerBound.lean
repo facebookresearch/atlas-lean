@@ -88,4 +88,29 @@ example : HasWeightedZeroSumSubseq (squareSet (3 ^ 2)) ![1, 8, 3] := by
   · rw [Finset.sum_insert (by decide : (0 : Fin 3) ∉ ({1} : Finset (Fin 3))), Finset.sum_singleton]
     decide
 
+-- For omitted terms use weight zero. These checks allow both singleton supports and the full pair.
+-- Modulo 3 the only nonzero square is 1, so `[1, 1]` cannot cancel.
+example (a b : ZMod 3) (ha : a ∈ insert 0 (squareSet 3)) (hb : b ∈ insert 0 (squareSet 3))
+    (hsum : a + b = 0) : a = 0 ∧ b = 0 := by
+  simp only [Set.mem_insert_iff, mem_squareSet_iff] at ha hb
+  revert a b
+  decide
+
+-- The same pair works modulo 27 even with the nonunit weight 9 available.
+example (a b : ZMod 27) (ha : a ∈ insert 0 (squareSet 27)) (hb : b ∈ insert 0 (squareSet 27))
+    (hsum : a + b = 0) : a = 0 ∧ b = 0 := by
+  simp only [Set.mem_insert_iff, mem_squareSet_iff] at ha hb
+  revert a b
+  decide
+
+-- Modulo 15 the pair `[1, 7]` reduces to `[1, 1]` at 3 and `[1, 2]` at 5.
+example (a b : ZMod 15) (ha : a ∈ insert 0 (squareSet 15)) (hb : b ∈ insert 0 (squareSet 15))
+    (hsum : a + 7 * b = 0) : a = 0 ∧ b = 0 := by
+  simp only [Set.mem_insert_iff, mem_squareSet_iff] at ha hb
+  revert a b
+  decide
+
+example : 3 ≤ weightedDavenport (zmodWeightReps (squareSet 15)) (ZMod 15) :=
+  weightedDavenport_squareSet_odd_lowerBound 15 (by decide) ⟨7, rfl⟩
+
 end MetaMathlibExt

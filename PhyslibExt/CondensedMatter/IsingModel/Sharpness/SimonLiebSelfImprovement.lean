@@ -68,7 +68,6 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 lemma localized_two_point_of_claim2 (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (g : V)
     (hg : g ∉ S) (zero x : V) (h0 : zero ∈ S) (hx : x ∈ S)
-    (hZ : currentSum G β (couplingIn J S) ∅ ≠ 0)
     (hden : (∑' pq : (↥G.edgeFinset → ℕ) × (↥G.edgeFinset → ℕ),
           (if sources G (ofEdgeFun G pq.1) = ∅ then weight G β J (ofEdgeFun G pq.1) else 0)
             * (if sources G (ofEdgeFun G pq.2) = ∅ then weight G β J (ofEdgeFun G pq.2) else 0)
@@ -85,7 +84,7 @@ lemma localized_two_point_of_claim2 (β : ℝ) (J : Sym2 V → ℝ) (S : Finset 
             * (if sources G (ofEdgeFun G pq.2) = ∅ then weight G β J (ofEdgeFun G pq.2) else 0)
             * (if notConnComp G (fun e => ofEdgeFun G pq.1 e + ofEdgeFun G pq.2 e) g = S
                 then 1 else 0)) := by
-  rw [claim2_ising G β J S g hg zero x h0 hx hZ, mul_div_assoc, div_self hden, mul_one]
+  rw [claim2_ising G β J S g hg zero x h0 hx, mul_div_assoc, div_self hden, mul_one]
 
 end Claim2Consumption
 
