@@ -84,10 +84,10 @@ of these results.
 ## References
 
 * E. Lappo and N. A. Rosenberg, "A lattice structure for ancestral configurations arising from
-  the relationship between gene trees and species trees", Discrete Appl. Math. 343 (2024) 65–81;
-  numbering as in arXiv:2111.10456v3: Definition 4, Theorem 6 and Proposition 7 (Section 7),
-  Proposition 8 (Section 8), Definition 9, Proposition 10, Theorem 11 and Corollary 12 (Section
-  9).
+  the relationship between gene trees and species trees", Discrete Appl. Math. 343 (2024) 65–81,
+  doi:10.1016/j.dam.2023.09.033: Definition 4, Theorem 6 and Proposition 7 (Section 7),
+  Proposition 8 (Section 8.2), Definition 9, Proposition 10, Theorem 11 and Corollary 12
+  (Section 9); the preprint arXiv:2111.10456v3 has the same numbering.
 * F. Disanto and N. A. Rosenberg, "Enumeration of ancestral configurations for matching gene trees
   and species trees", J. Comput. Biol. 24 (2017) 831–850; Section 2.3.1 (no configuration at a
   leaf), as in arXiv:1610.07549v1.
@@ -105,15 +105,6 @@ open MathlibExt.Biology.Phylogenetics.TreeCount MathlibExt.Biology.Phylogenetics
 open List
 
 variable {α : Type*}
-
--- The non-root internal nodes of `node l r` are the internal nodes of `l` and those of `r`.
-theorem cons_mem_internalNodes_node_false {l r : PlaneTree α} {p : List Bool} :
-    false :: p ∈ internalNodes (.node l r) ↔ p ∈ internalNodes l := by
-  simp [internalNodes]
-
-theorem cons_mem_internalNodes_node_true {l r : PlaneTree α} {p : List Bool} :
-    true :: p ∈ internalNodes (.node l r) ↔ p ∈ internalNodes r := by
-  simp [internalNodes]
 
 -- The internal nodes of the root subtrees, as non-root internal nodes of the tree.
 private def nonRootNodeOfSum (l r : PlaneTree α) :
@@ -536,31 +527,6 @@ private theorem card_linearExtensionLists_of_chain {P : Type*} [PartialOrder P] 
   exact Nat.card_eq_one_iff_unique.2 ⟨inferInstance, hne⟩
 
 /-! #### The tree side -/
-
--- A tree has one internal node fewer than leaves.
-theorem card_internalNodes : ∀ t : PlaneTree α, (internalNodes t).card = t.leaves.card - 1
-  | .leaf _ => rfl
-  | .node l r => by
-    have hl := card_internalNodes l
-    have hr := card_internalNodes r
-    have hl1 := Multiset.card_pos.2 (leaves_ne_zero l)
-    have hr1 := Multiset.card_pos.2 (leaves_ne_zero r)
-    have hdisj : Disjoint ((internalNodes l).image (false :: ·))
-        ((internalNodes r).image (true :: ·)) := by
-      rw [Finset.disjoint_left]
-      intro x hx hy
-      obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hx
-      obtain ⟨q, -, h⟩ := Finset.mem_image.1 hy
-      simp at h
-    rw [internalNodes, Finset.card_insert_of_notMem (by simp), Finset.card_union_of_disjoint hdisj,
-      Finset.card_image_of_injective _ cons_injective,
-      Finset.card_image_of_injective _ cons_injective, hl, hr]
-    simp only [leaves, Multiset.card_add]
-    omega
-
-theorem card_internalNode (t : PlaneTree α) :
-    Fintype.card (InternalNode t) = t.leaves.card - 1 := by
-  rw [Fintype.card_congr InternalNode.equivSubtype, Fintype.card_coe, card_internalNodes]
 
 -- The internal nodes of a caterpillar form a chain.
 private theorem prefix_total_of_isCaterpillar :

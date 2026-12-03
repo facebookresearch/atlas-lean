@@ -806,6 +806,12 @@ def Antipodal (S : PlaneTree α) (x y : α) : Prop :=
   x ∈ labelsBelow S [false] ∧ y ∈ labelsBelow S [true] ∨
     x ∈ labelsBelow S [true] ∧ y ∈ labelsBelow S [false]
 
+-- Antipodality is decidable for labels with decidable equality.
+instance [DecidableEq α] (S : PlaneTree α) : DecidableRel (Antipodal S) :=
+  fun x y => by
+    unfold Antipodal
+    infer_instance
+
 -- The non-root internal nodes of `G` below which no two leaves are antipodal in `S`: those that
 -- have coalesced below the root in `antipodalConfig G S`.
 def nonAntipodalNodes (G S : PlaneTree α) : LowerSet (NonRootNode G) :=
@@ -822,7 +828,9 @@ $u$ are antipodal for $(G, S)$ (`Antipodal`): every coalescence of two non-antip
 no other, has happened, two lineages being antipodal when some leaf below one and some leaf below
 the other are antipodal (Lappo and Rosenberg, Definition 9). Its lineages are the maximal such
 nodes and the leaves below none of them, as `cutOf` gives them. This is the configuration
-$\mathbf c$ of Lappo and Rosenberg's Theorem 11. -/
+$\mathbf c$ of Lappo and Rosenberg's Theorem 11, whose statement speaks of the coalescence of the
+non-antipodal pairs of leaves; their Definition 9 also defines antipodal lineages, and their proof
+of Theorem 11 reads the statement with lineages, as here. -/
 noncomputable def antipodalConfig (G S : PlaneTree α) : RootConfig G :=
   (RootConfig.orderIso G).symm (nonAntipodalNodes G S)
 
