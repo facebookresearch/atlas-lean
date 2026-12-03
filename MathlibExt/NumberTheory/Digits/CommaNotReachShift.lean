@@ -58,6 +58,54 @@ private theorem dangerNum_last_digit {c k r s : ℕ} (hk : 3 ≤ k) (hs : s < c)
   rw [dangerNum, Nat.add_assoc, Nat.add_mod, hbase, Nat.mul_add_mod_of_lt hs,
     Nat.zero_add, Nat.mod_eq_of_lt hs]
 
+private theorem dangerNum_succ_iff_digits {c k x y r s : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ k)
+    (hx : x < c) (hy : 0 < y) (hyc : y < c) (hr : r < c) (hs : s < c) :
+    IsCommaSucc c (dangerNum c k x y) (dangerNum c k r s) ↔ r = x + y + 1 ∧ s = y - 1 := by
+  have hn := (dangerNum_lt_pow_iff hc hk hyc).2 hx
+  have hm := (dangerNum_lt_pow_iff hc hk hs).2 hr
+  have hlo : c ^ k - c ^ 2 ≤ dangerNum c k x y := by
+    unfold dangerNum
+    omega
+  rw [isCommaSucc_iff_near_pow hc hk hlo hn, dangerNum_last_digit hk hyc]
+  simp only [hm, Nat.not_le_of_lt hm, and_true, and_false, or_false]
+  have hcarry : dangerNum c k x y + c * y + (c - 1) = dangerNum c k (x + y + 1) (y - 1) := by
+    simp only [dangerNum, Nat.add_mul, Nat.one_mul, Nat.mul_comm c y]
+    omega
+  rw [hcarry]
+  constructor
+  · intro h
+    have he : r * c + s = (x + y + 1) * c + (y - 1) := by
+      unfold dangerNum at h
+      omega
+    have hrem := congrArg (· % c) he
+    have hs' : s = y - 1 := by
+      simpa only [Nat.mul_add_mod_of_lt hs, Nat.mul_add_mod_of_lt (by omega : y - 1 < c)] using hrem
+    exact ⟨Nat.mul_right_cancel (by omega : 0 < c) (by omega), hs'⟩
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
+/-- For `b ≥ 3` and `y > 0`, writing `overline{(x, y)}_c = c^k - c² + x c + y` (the base-`c` numeral
+`(c - 1, …, c - 1, x, y)_c` with `k` digits), `overline{(x, y)}_{b-1}` has comma successor
+`overline{(r, s)}_{b-1}` in base `b - 1` if and only if `overline{(x + 1, y)}_b` has comma successor
+`overline{(r + 1, s)}_b` in base `b`. Stated for `k ≥ 3`, so that the leading digit is `c - 1` as
+the proof uses; the paper's standing `k ≥ 2` fails at `k = 2`: for `b = 4`, `x = 0`, `y = 1`,
+`r = 1`, `s = 2`, the base-`3` successor of `1` is `5 = overline{(1, 2)}_3`, but the base-`4`
+successor of `5 = overline{(1, 1)}_4` is `11`, not `10 = overline{(2, 2)}_4`.
+
+Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
+Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
+Lemma 14 (`jis-2025-25.5.5-lem-14`). -/
+public theorem commaSucc_overline_iff (b k x y r s : ℕ) (hb : 3 ≤ b) (hk : 3 ≤ k)
+    (hx : x < b - 1) (hy : 0 < y) (hyb : y < b - 1) (hr : r < b - 1) (hs : s < b - 1) :
+    IsCommaSucc (b - 1) ((b - 1) ^ k - (b - 1) ^ 2 + x * (b - 1) + y)
+        ((b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s) ↔
+      IsCommaSucc b (b ^ k - b ^ 2 + (x + 1) * b + y) (b ^ k - b ^ 2 + (r + 1) * b + s) := by
+  change IsCommaSucc (b - 1) (dangerNum (b - 1) k x y) (dangerNum (b - 1) k r s) ↔
+    IsCommaSucc b (dangerNum b k (x + 1) y) (dangerNum b k (r + 1) s)
+  rw [dangerNum_succ_iff_digits (by omega) hk hx hy hyb hr hs,
+    dangerNum_succ_iff_digits (by omega) hk (by omega) hy (by omega) (by omega) (by omega)]
+  omega
+
 -- An internal move carries in the units digit; an exit adds `1` instead of `c - 1`.
 private theorem staysBelow_pos_digit {c k r s : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ k)
     (hr : r < c) (hs : s < c) (hs₀ : 0 < s) :

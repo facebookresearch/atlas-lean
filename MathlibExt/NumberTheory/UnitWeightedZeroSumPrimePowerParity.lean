@@ -18,10 +18,16 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 /-!
 # Unit-weighted zero sums from valuation parity
 
+For `r ≥ 1`, take a sequence of length `2 ^ r + r - 1` modulo `2 ^ r` that is
+unit-equivalent to a profile with one copy of each `2 ^ i` for `i < r - 1`, an odd number
+of copies of `2 ^ (r - 1)`, and zeros elsewhere. No subsequence of length `2 ^ r` has a
+unit-weighted sum of zero: a retained lower power of two has a unique least exponent;
+if all lower powers are omitted, every top-power entry must be retained.
+
 ## References
 
 - Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants of `ℤ_n`*,
-  INTEGERS 24 (2024), Article A38, pp. 1–16, Lemma 3.5.
+  INTEGERS 24 (2024), Article A38, pp. 1–16, Lemma 3.5. Remark 6.2 (p. 9) and Theorem 6.4 (p. 10).
 - Simon Griffiths, *The Erdős–Ginzburg–Ziv theorem with units*, Discrete Mathematics 308 (2008),
   pp. 5473–5484, Lemma 2.4 and the remark following it.
 -/
@@ -150,5 +156,163 @@ public theorem unitWeightedZeroSum_of_even_nonDivisible {p r k : ℕ} (hp : p.Pr
       subst i
       rfl
     _ = 0 := by rw [Fintype.sum_sigma]; simp [hsum]
+
+set_option quotPrecheck false in
+local notation "HasUnitWeightedZeroSumOfCard" n:max L:max x:max =>
+  ∃ I : Finset _, I.card = L ∧
+    ∃ a : _ → ZMod n, (∀ i ∈ I, IsUnit (a i)) ∧ ∑ i ∈ I, a i * x i = 0
+
+private theorem odd_mul_top_power {k t : ℕ} (ht : Odd t) :
+    (t : ZMod (2 ^ (k + 1))) * 2 ^ k = 2 ^ k := by
+  have hz : (2 : ZMod (2 ^ (k + 1))) ^ k * 2 = 0 := by
+    rw [← pow_succ]
+    simpa only [Nat.cast_pow, Nat.cast_two] using ZMod.natCast_self (2 ^ (k + 1))
+  obtain ⟨s, rfl⟩ := ht
+  rw [Nat.cast_add, Nat.cast_one, Nat.cast_mul, Nat.cast_two, add_mul, one_mul,
+    mul_comm (2 : ZMod (2 ^ (k + 1))), mul_assoc, mul_comm 2 (2 ^ k), hz, mul_zero, zero_add]
+
+-- Reduce modulo the next power of two: only the terms at exponent `k` survive.
+private theorem unit_weighted_sum_ne_zero_of_odd_layer {ι : Type*} {r k : ℕ} (hk : k < r)
+    (J : Finset ι) (y a : ι → ZMod (2 ^ r)) (ha : ∀ j ∈ J, IsUnit (a j))
+    (hy : ∀ j ∈ J, y j = 0 ∨ ∃ i ≥ k, y j = 2 ^ i)
+    (hodd : Odd (J.filter fun j => y j = 2 ^ k).card) :
+    ∑ j ∈ J, a j * y j ≠ 0 := by
+  classical
+  let f := ZMod.castHom (pow_dvd_pow 2 (Nat.succ_le_of_lt hk)) (ZMod (2 ^ (k + 1)))
+  have : NeZero (2 ^ (k + 1)) := ⟨pow_ne_zero _ (by decide)⟩
+  have hf (j : ι) (hj : j ∈ J) : f (a j * y j) =
+      if y j = 2 ^ k then 2 ^ k else 0 := by
+    by_cases he : y j = 2 ^ k
+    · rw [ite_eq_left he, he, map_mul, map_pow, map_ofNat]
+      have hu := (ha j hj).map f
+      have ho : Odd (f (a j)).val := by
+        rw [← Nat.not_even_iff_odd, even_iff_two_dvd,
+          ← ZMod.isUnit_natCast_iff_not_dvd_pow Nat.prime_two (Nat.succ_pos k),
+          ZMod.natCast_zmod_val]
+        exact hu
+      simpa only [ZMod.natCast_zmod_val] using (odd_mul_top_power (k := k) ho)
+    · rw [ite_eq_right he]
+      rcases hy j hj with hz | ⟨i, hik, hi⟩
+      · rw [hz, mul_zero, map_zero]
+      · have hki : k < i := lt_of_le_of_ne hik fun h => he (h ▸ hi)
+        have hdvd : (2 : ℕ) ^ (k + 1) ∣ 2 ^ i := pow_dvd_pow 2 (Nat.succ_le_of_lt hki)
+        have hz : (2 : ZMod (2 ^ (k + 1))) ^ i = 0 := by
+          simpa only [Nat.cast_pow, Nat.cast_two] using (ZMod.natCast_eq_zero_iff _ _).2 hdvd
+        rw [hi, map_mul, map_pow, map_ofNat, hz, mul_zero]
+  intro hz
+  have hs := congrArg f hz
+  rw [map_sum, map_zero] at hs
+  simp_rw [Finset.sum_congr rfl hf, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul,
+    odd_mul_top_power hodd] at hs
+  exact (Nat.not_dvd_of_pos_of_lt (pow_pos (by decide) k)
+    (pow_lt_pow_right₀ (by decide : 1 < (2 : ℕ)) (Nat.lt_succ_self k)))
+    ((ZMod.natCast_eq_zero_iff _ _).1 (by exact_mod_cast hs))
+
+/-- **Sequences equivalent to the extremal profile have no unit-weighted zero sum of length
+$2^r$.** Let $r \ge 1$, $n = 2^r$ and $L = n + r - 1$, and let $U(n)$ be the unit group of
+$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. Let $y_1, \dots, y_L \in \mathbb{Z}_n$ be a sequence in
+which, for each $i \in \{0, \dots, r - 2\}$, exactly one term equals $2^i$, an odd number of
+terms equal $2^{r-1}$, and every term is $0$ or $2^i$ for some $i < r$. Let
+$x_1, \dots, x_L \in \mathbb{Z}_n$ be $U(n)$-equivalent to $y$: there are $c \in U(n)$,
+$b_1, \dots, b_L \in U(n)$ and a permutation $\sigma$ of $\{1, \dots, L\}$ with
+$c \, y_{\sigma(i)} = b_i x_i$ for all $i$. Then $x$ has no $U(n)$-weighted zero-sum subsequence
+of length $n$: there is no set $I \subseteq \{1, \dots, L\}$ with $|I| = n$ together with
+$a_i \in U(n)$ for $i \in I$ such that $\sum_{i \in I} a_i x_i = 0$.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
+of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 6.4 (`integers-2024-A38-thm-6-4`). -/
+public theorem eExtremal_of_unitEquiv_profile {r : ℕ} (hr : 1 ≤ r)
+    (x y : Fin (2 ^ r + r - 1) → ZMod (2 ^ r))
+    (hy : (∀ i < r - 1, (Finset.univ.filter fun j => y j = 2 ^ i).card = 1) ∧
+      Odd (Finset.univ.filter fun j => y j = 2 ^ (r - 1)).card ∧
+      ∀ j, y j = 0 ∨ ∃ i < r, y j = 2 ^ i)
+    (hxy : ∃ c : ZMod (2 ^ r), IsUnit c ∧ ∃ σ : Equiv.Perm (Fin (2 ^ r + r - 1)),
+      ∃ b : Fin (2 ^ r + r - 1) → ZMod (2 ^ r), (∀ i, IsUnit (b i)) ∧
+        ∀ i, c * y (σ i) = b i * x i) :
+    ¬ HasUnitWeightedZeroSumOfCard (2 ^ r) (2 ^ r) x := by
+  classical
+  obtain ⟨c, hc, σ, b, hb, hxy⟩ := hxy
+  rintro ⟨I, hI, a, ha, hs⟩
+  -- Reindex the subsequence and absorb the unit equivalence into its weights.
+  let J := I.map σ.toEmbedding
+  let A j := a (σ.symm j) * (↑((hb (σ.symm j)).unit⁻¹) : ZMod (2 ^ r)) * c
+  have hJ : J.card = 2 ^ r := by simpa [J] using hI
+  have hA (j : _) (hj : j ∈ J) : IsUnit (A j) := by
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
+    simpa [A] using ((ha i hi).mul ((hb i).unit⁻¹).isUnit).mul hc
+  have hz : ∑ j ∈ J, A j * y j = 0 := by
+    rw [Finset.sum_map, ← hs]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [A, Equiv.toEmbedding_apply, Equiv.symm_apply_apply, mul_assoc, hxy i]
+    rw [← mul_assoc (↑((hb i).unit⁻¹) : ZMod (2 ^ r)), (hb i).val_inv_mul, one_mul]
+  obtain ⟨hlow, htop, hprofile⟩ := hy
+  by_cases hex : ∃ i < r - 1, (J.filter fun j => y j = 2 ^ i).Nonempty
+  · let k := Nat.find hex
+    obtain ⟨hk, hkJ⟩ := Nat.find_spec hex
+    have hcard : (J.filter fun j => y j = 2 ^ k).card = 1 := by
+      refine Nat.le_antisymm (?_ : _ ≤ 1) (Finset.card_pos.mpr hkJ)
+      exact (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ J))).trans_eq
+        (hlow k hk)
+    apply unit_weighted_sum_ne_zero_of_odd_layer (by omega : k < r) J y A hA _ (by simp [hcard]) hz
+    intro j hj
+    rcases hprofile j with h | ⟨i, _, he⟩
+    · exact Or.inl h
+    · refine Or.inr ⟨i, ?_, he⟩
+      by_contra! hik
+      exact Nat.find_min hex hik ⟨hik.trans hk, ⟨j, Finset.mem_filter.mpr ⟨hj, he⟩⟩⟩
+  · -- With no lower exponent selected, the length forces all other indices to be retained.
+    have hdistinct {i j : ℕ} (hi : i < r) (hj : j < r)
+        (h : (2 : ZMod (2 ^ r)) ^ i = 2 ^ j) : i = j := by
+      have hi' : (2 : ℕ) ^ i < 2 ^ r := pow_lt_pow_right₀ (by decide) hi
+      have hj' : (2 : ℕ) ^ j < 2 ^ r := pow_lt_pow_right₀ (by decide) hj
+      have hcast : (↑((2 : ℕ) ^ i) : ZMod (2 ^ r)) = ↑((2 : ℕ) ^ j) := by
+        simpa only [Nat.cast_pow, Nat.cast_two] using h
+      have hval := congrArg ZMod.val hcast
+      rw [ZMod.val_natCast_of_lt hi', ZMod.val_natCast_of_lt hj'] at hval
+      exact (pow_right_strictMono₀ (by decide : 1 < (2 : ℕ))).injective hval
+    have hsingle (i : Fin (r - 1)) : ∃ j, (Finset.univ.filter fun j => y j = 2 ^ (i : ℕ)) = {j} :=
+      Finset.card_eq_one.mp (hlow i i.isLt)
+    choose low hlow_eq using hsingle
+    have hlow_val (i : Fin (r - 1)) : y (low i) = 2 ^ (i : ℕ) := by
+      have hm : low i ∈ Finset.univ.filter (fun j => y j = 2 ^ (i : ℕ)) := by
+        rw [hlow_eq i]
+        exact Finset.mem_singleton_self _
+      exact (Finset.mem_filter.mp hm).2
+    have hlow_inj : Function.Injective low := by
+      intro i j hij
+      apply Fin.ext
+      apply hdistinct (i.isLt.trans_le (Nat.sub_le ..)) (j.isLt.trans_le (Nat.sub_le ..))
+      rw [← hlow_val i, hij, hlow_val j]
+    let lowSet := Finset.univ.map ⟨low, hlow_inj⟩
+    have hsub : J ⊆ Finset.univ \ lowSet := by
+      intro j hj
+      refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, ?_⟩
+      rintro hjlow
+      obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hjlow
+      exact hex ⟨i, i.isLt, ⟨low i, Finset.mem_filter.mpr ⟨hj, hlow_val i⟩⟩⟩
+    have hfull : J = Finset.univ \ lowSet := by
+      refine Finset.eq_of_subset_of_card_le hsub ?_
+      rw [hJ, Finset.card_sdiff_of_subset (Finset.subset_univ lowSet)]
+      simp [lowSet, show 2 ^ r + r - 1 - (r - 1) = 2 ^ r by omega]
+    have hke : r - 1 < r := by omega
+    have heq : (J.filter fun j => y j = 2 ^ (r - 1)) =
+        (Finset.univ.filter fun j => y j = 2 ^ (r - 1)) := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      refine ⟨And.right, fun hj => ⟨?_, hj⟩⟩
+      rw [hfull]
+      refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, ?_⟩
+      rintro hjlow
+      obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hjlow
+      change y (low i) = 2 ^ (r - 1) at hj
+      rw [hlow_val i] at hj
+      exact i.isLt.ne (hdistinct (i.isLt.trans hke) hke hj)
+    apply unit_weighted_sum_ne_zero_of_odd_layer hke J y A hA _ (by rwa [heq]) hz
+    intro j hj
+    rcases hprofile j with h | ⟨i, _, he⟩
+    · exact Or.inl h
+    · refine Or.inr ⟨i, ?_, he⟩
+      by_contra! hik
+      exact hex ⟨i, hik, ⟨j, Finset.mem_filter.mpr ⟨hj, he⟩⟩⟩
 
 end MetaMathlibExt
