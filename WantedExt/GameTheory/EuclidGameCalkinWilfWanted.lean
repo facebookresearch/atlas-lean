@@ -32,21 +32,6 @@ public theorem_wanted count_max_remoteness_calkinWilfRow (k : ℕ) :
         SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from p) = k).length =
       if Even k then 2 ^ (k / 2) else 2 ^ ((k + 1) / 2)
 
-/-- **Maximal-remoteness paths alternate in pairs.** In the Calkin–Wilf tree the vertex $a/b$ has
-son $a/(a+b)$ and daughter $(a+b)/b$. Let $w = (w_0, \dots, w_{\ell-1})$ be a sequence of steps,
-each "son" or "daughter", and let $a/b$ be the vertex reached from the root $1/1$ by following
-$w$. If the Smith remoteness of the position $(a, b)$ of Euclid equals $\ell$, then
-$w_{2i} \ne w_{2i+1}$ for every $i$ with $2i + 1 < \ell$; that is, steps $2i+1$ and $2i+2$ are
-one son step and one daughter step, in either order.
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.2. -/
-public theorem_wanted max_remoteness_path_alternates (w : List Bool)
-    (hw : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from
-      w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1)) = w.length)
-    (i : ℕ) (hi : 2 * i + 1 < w.length) :
-    w[2 * i]! ≠ w[2 * i + 1]!
-
 /-- **Golden-ratio bounds for N-positions of maximal remoteness below 1.** Let $\varphi$ be the
 golden ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf
 tree, $m < n$, the position $(m, n)$ of Euclid is not a P-position, and its Smith remoteness in

@@ -11,32 +11,16 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
+public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationOrder
 public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
+public import MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Proper prefixes of iterated images have unique admissible expansions.** Let $\eta$ be a
-substitution on an alphabet $A$, let $x \in A$, let $p \ge 1$, and let $m$ be a proper prefix
-of $\eta^p(x)$. Then there is an $x$-admissible sequence $(m_i, a_i)_{0 \le i \le p-1}$ with
-$|m| = \sum_{j=0}^{p-1} |\eta^j(m_j)|$; every $x$-admissible sequence
-$(m'_i, a'_i)_{0 \le i \le p-1}$ with $|m| = \sum_{j=0}^{p-1} |\eta^j(m'_j)|$ agrees with it
-at every index $i < p$; and $m = \eta^{p-1}(m_{p-1}) \cdots \eta^1(m_1) \eta^0(m_0)$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.9. -/
-public theorem_wanted existsUnique_letterAdmissibleSequence_of_properPrefix {A : Type*}
-    (η : A → List A) (hη : IsSubstitution η) (p : ℕ) (hp : 1 ≤ p) (m : List A) (x : A)
-    (hm : m <+: morphIterate η p [x]) (hlt : m.length < (morphIterate η p [x]).length) :
-    ∃ s, (IsLetterAdmissibleSequence η x s (p - 1) ∧
-        m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s j).1).length) ∧
-      (∀ s', IsLetterAdmissibleSequence η x s' (p - 1) →
-        m.length = ∑ j ∈ Finset.range p, (morphIterate η j (s' j).1).length →
-        ∀ i < p, s' i = s i) ∧
-      m = ((List.range p).reverse.map fun j => morphIterate η j (s j).1).flatten
 
 /-- **Dumont–Thomas numeration for left-infinite periodic points.** Let $\eta$ be a
 substitution on an alphabet $A$, let $b \in A$ be a growing letter, i.e.
@@ -115,35 +99,6 @@ public theorem_wanted dumontThomasRep_quotient_remainder_neg {A : Type*} (η : A
         (u ((∑ j ∈ Finset.range (k - p), (morphIterate η j (s (j + p)).1).length : ℕ) -
           ((morphIterate η (k - p) [u (-1)]).length : ℤ))) s (p - 1)
 
-/-- **Two-sided periodic points are automatic.** Let $\eta$ be a substitution on an alphabet
-$A$, and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of $\eta$ whose least period
-is $p$ and whose seed letters $u_{-1}$ and $u_0$ are growing ($|\eta^k(u_{-1})| \to \infty$
-and $|\eta^k(u_0)| \to \infty$ as $k \to \infty$). Let $\mathcal{A}_{\eta,s}$ be the automaton
-of the seed $s = u_{-1}|u_0$. Then every $n \in \mathbb{Z}$ has a Dumont–Thomas complement
-representation $\mathrm{rep}_u(n)$ with respect to $\eta$, $u$ and $p$, and every word $w$ that
-is such a representation of $n$ is accepted by $\mathcal{A}_{\eta,s}$ with output $u_n$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 6.1. -/
-public theorem_wanted seedAutomaton_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ → A)
-    (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n : ℤ) :
-    (∃ w, IsDumontThomasRep η u p n w) ∧
-      ∀ w, IsDumontThomasRep η u p n w → seedAutomaton η (u (-1)) (u 0) w = some (u n)
-
-/-- **The Dumont–Thomas representation is increasing.** Let $\eta$ be a substitution and let $u$
-be a two-sided periodic point of $\eta$ with least period $p$ whose seed letters $u_{-1}$ and
-$u_0$ are growing, that is, $|\eta^j(u_{-1})|$ and $|\eta^j(u_0)|$ tend to infinity with $j$.
-Let $n < n'$ be integers, and let $w$ and $w'$ be the Dumont–Thomas complement representations
-$\operatorname{rep}_u(n)$ and $\operatorname{rep}_u(n')$ of $n$ and $n'$ for $\eta$, $u$ and $p$.
-Then $w \prec w'$ in the complement radix order $\prec$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 8.2. -/
-public theorem_wanted dumontThomasRep_strictMono {A : Type*} (η : A → List A) (u : ℤ → A)
-    (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (n n' : ℤ) (w w' : List ℕ)
-    (hw : IsDumontThomasRep η u p n w) (hw' : IsDumontThomasRep η u p n' w') (h : n < n') :
-    ComplementRadixLT w w'
-
 /-- **Characterization of Dumont–Thomas complement representations.** Let $\eta$ be a
 substitution on an alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of
 $\eta$ with least period $p$ whose seed letters $u_{-1}$ and $u_0$ are both growing. Write
@@ -160,28 +115,6 @@ public theorem_wanted dumontThomasRep_iff_strictMono_range {A : Type*} (η : A �
     (∀ n, IsDumontThomasRep η u p n (f n)) ↔
       ((∀ n n', n < n' → ComplementRadixLT (f n) (f n')) ∧
         Set.range f = dumontThomasLanguage η u p ∧ f 0 = [0])
-
-/-- **Two's complement as a Dumont–Thomas numeration system.** Let $\psi$ send each letter of an
-alphabet $A$ to a word of length $2$ over $A$, and let $\beta$ be a two-sided infinite word over
-$A$ that is a periodic point of $\psi$ with period $1$, that is, $\psi(\beta) = \beta$. For a
-finite word $w = w_{k-1} \cdots w_1 w_0$ of natural numbers (most significant digit first), let
-$\operatorname{val}_{2c}(w) = \sum_{i=0}^{k-1} w_i 2^i - w_{k-1} 2^k$ be its two's complement
-value. Then for every integer $n$ and every such word $w$, $w$ is the Dumont–Thomas complement
-representation $\operatorname{rep}_\beta(n)$ of $n$ for $\psi$, $\beta$ and period $1$ if and
-only if $w$ is the two's complement representation of $n$: $w$ is nonempty, every digit of $w$
-is $0$ or $1$, $w$ does not begin with $00$ or with $11$, and $\operatorname{val}_{2c}(w) = n$.
-
-The hypotheses that $\psi$ is a substitution with a growing seed are implied by this
-$2$-uniformity, and period $1$ is automatically the least period.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 9.1. -/
-public theorem_wanted dumontThomasRep_uniform_two_iff_twosComplement {A : Type*}
-    (ψ : A → List A) (hψ : ∀ c, (ψ c).length = 2) (β : ℤ → A)
-    (hβ : IsTwoSidedPeriodicPoint ψ β 1) (n : ℤ) (w : List ℕ) :
-    IsDumontThomasRep ψ β 1 n w ↔
-      (w ≠ [] ∧ (∀ d ∈ w, d < 2) ∧ ¬ [0, 0] <+: w ∧ ¬ [1, 1] <+: w ∧
-        twosComplementValue w = n)
 
 /-- **Fibonacci complement numeration.** Let $\varphi$ be the Fibonacci substitution on
 $\{0, 1\}$, given by $\varphi(0) = 01$ and $\varphi(1) = 0$, and let
