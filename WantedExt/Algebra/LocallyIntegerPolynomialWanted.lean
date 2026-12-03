@@ -58,19 +58,6 @@ Article A41, Corollary 2 (`integers-2025-A41-cor-2`). -/
 public theorem_wanted prime_polynomialToLIP {U : Set ℤ} (hU : U.Infinite) {p : ℤ[X]}
     (hp : Prime p) : Prime (polynomialToLIP U p)
 
-/-- **$\mathbb{Z}[x]$ is algebraically closed in $\mathrm{LIP}(U)$.** Let $U \subseteq \mathbb{Z}$
-be infinite, and map each $p \in \mathbb{Z}[x]$ to the function $u \mapsto p(u)$ in
-$\mathrm{LIP}(U)$. Let $f \in \mathrm{LIP}(U)$ and let $Q$ be a nonzero polynomial with
-coefficients in $\mathbb{Z}[x]$ such that $Q(f) = 0$ in $\mathrm{LIP}(U)$, where the
-coefficients of $Q$ are mapped into $\mathrm{LIP}(U)$ in this way. Then there is
-$p \in \mathbb{Z}[x]$ with $f(u) = p(u)$ for all $u \in U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 3 (`integers-2025-A41-cor-3`). -/
-public theorem_wanted mem_range_polynomialToLIP_of_isAlgebraic {U : Set ℤ} (hU : U.Infinite)
-    (f : lipSubring U) (q : Polynomial ℤ[X]) (hq : q ≠ 0)
-    (hf : q.eval₂ (polynomialToLIP U) f = 0) : f ∈ (polynomialToLIP U).range
-
 /-- **LIP continuation at two points.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and for a finite set
 $Y \subseteq \mathbb{Z}$ write $f_Y \in \mathbb{Q}[x]$ for the interpolation polynomial of $f$ on
 $Y$. For $S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer

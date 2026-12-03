@@ -75,7 +75,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Gene Genealogies Within a Fixed Pedigree, and the Robustness of Kingman’s Coalescent](<https://doi.org/10.1534/genetics.111.135574>). *Genetics*.
 - [Effect of Chromosomal Instability on the Mutation-Selection Balance in Unicellular Populations](<https://doi.org/10.1371/journal.pone.0026513>). *PLoS ONE*.
 - [SNP Calling, Genotype Calling, and Sample Allele Frequency Estimation from New-Generation Sequencing Data](<https://doi.org/10.1371/journal.pone.0037558>). *PLoS ONE*.
-- [Inference of Population Splits and Mixtures from Genome-Wide Allele Frequency Data](<https://doi.org/10.1371/journal.pgen.1002967>). *PLoS Genetics*. Cited on the roadmap: [TreeMix composite likelihood](../../population-structure/gaussian-surrogate-of-the-drift-model/treemix-composite-likelihood.md).
+- [Inference of Population Splits and Mixtures from Genome-Wide Allele Frequency Data](<https://doi.org/10.1371/journal.pgen.1002967>). *PLoS Genetics*. Cited on the roadmap: [TreeMix composite likelihood](../../population-structure/admixture-graph-models/gaussian-surrogate-of-the-drift-model/treemix-composite-likelihood.md).
 - [Inferring Population Histories Using Genome-Wide Allele Frequency Data](<https://doi.org/10.1093/molbev/mss257>). *Molecular Biology and Evolution*.
 
 ### 2013
@@ -86,7 +86,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Inferring Admixture Histories of Human Populations Using Linkage Disequilibrium](<https://doi.org/10.1534/genetics.112.147330>). *Genetics*.
 - [Robust Identification of Local Adaptation from Allele Frequencies](<https://doi.org/10.1534/genetics.113.152462>). *Genetics*.
 - [The Moran model with selection: Fixation probabilities, ancestral lines, and an alternative particle representation](<https://doi.org/10.1016/j.tpb.2013.09.009>). *Theoretical Population Biology*. Cited on the roadmap: [Ancestor law and fixation probabilities in the labelled Moran model](../moran-model/labelled-moran-model-with-selection/ancestor-law-in-the-labelled-moran-model.md).
-- [Robust Demographic Inference from Genomic and SNP Data](<https://doi.org/10.1371/journal.pgen.1003905>). *PLoS Genetics*. Cited on the roadmap: [Simulation-based composite likelihood of the site frequency spectrum](../../coalescent-theory/expected-site-frequency-spectrum/simulation-based-sfs-composite-likelihood.md).
+- [Robust Demographic Inference from Genomic and SNP Data](<https://doi.org/10.1371/journal.pgen.1003905>). *PLoS Genetics*. Cited on the roadmap: [Simulation-based composite likelihood of the site frequency spectrum](../../coalescent-theory/site-frequency-spectrum/expected-site-frequency-spectrum/simulation-based-sfs-composite-likelihood.md).
 
 ### 2014
 
@@ -134,7 +134,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Non-parametric estimation of population size changes from the site frequency spectrum](<https://doi.org/10.1515/sagmb-2017-0061>). *Statistical Applications in Genetics and Molecular Biology*.
 - [Fixation probabilities in populations under demographic fluctuations](<https://doi.org/10.1007/s00285-018-1251-9>). *Journal of Mathematical Biology*. Cited on the roadmap: [Weak-selection fixation probability in a competitive Lotka–Volterra diffusion](../diffusion-theory/fixation-under-demographic-fluctuations/weak-selection-fixation-probability-in-a-competitive-lotka-volterra-diffusion.md).
 - [Modeling SNP array ascertainment with Approximate Bayesian Computation for demographic inference](<https://doi.org/10.1038/s41598-018-28539-y>). *Scientific Reports*.
-- [Geometry of the Sample Frequency Spectrum and the Perils of Demographic Inference](<https://doi.org/10.1534/genetics.118.300733>). *Genetics*. Cited on the roadmap: [Geometry of the expected SFS under piecewise-constant demography](../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/geometry-of-the-expected-site-frequency-spectrum/sfs-manifolds-of-piecewise-constant-demographies.md).
+- [Geometry of the Sample Frequency Spectrum and the Perils of Demographic Inference](<https://doi.org/10.1534/genetics.118.300733>). *Genetics*. Cited on the roadmap: [Geometry of the expected SFS under piecewise-constant demography](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/geometry-of-the-expected-site-frequency-spectrum/sfs-manifolds-of-piecewise-constant-demographies.md).
 - [The stationary distribution of a sample from the Wright–Fisher diffusion model with general small mutation rates](<https://doi.org/10.1007/s00285-018-1306-y>). *Journal of Mathematical Biology*.
 
 ### 2019
