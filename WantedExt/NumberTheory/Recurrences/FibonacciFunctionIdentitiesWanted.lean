@@ -210,7 +210,6 @@ public theorem_wanted alternating_binomial_sum_four_gibonacci_product
         (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
           E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
 
-
 /-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
 with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$
 for every integer $j$, and let $V \colon \mathbb{Z} \to \mathbb{R}$ (the companion Lucas sequence)
