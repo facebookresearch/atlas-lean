@@ -12,14 +12,6 @@ The contrast to record is *singular versus plural*, not three different meanings
 
 Try *mouse → mice* and *sheep → sheep*. The first pair changes the stem vowel; the second shows no overt change. Neither licenses a rule “find the plural by stripping the last letter.” For an isolated token of *sheep*, leave number undetermined when the context does not decide it. A morphological annotation records an analysis, not another word occurrence.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [*The Linguistic Analysis of Word and Sentence Structures*, §6.6, “Phonological allomorphs”](https://pressbooks.openedmb.ca/wordandsentencestructures/chapter/allomorphy/), examples (1)–(3): the conditioning by sibilance and voicing used in the middle column.

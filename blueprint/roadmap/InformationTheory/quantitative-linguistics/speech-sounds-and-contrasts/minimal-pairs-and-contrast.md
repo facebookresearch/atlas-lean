@@ -6,14 +6,6 @@ Hold the rest of the form fixed. In English *pit* and *bit*, the initial consona
 
 Listen to *pie*, *spy* and *buy* in the Penn lesson below. Which two forms keep the environment fixed? For the word-initial stops in *pie* and *buy*, suppose you saved only the [voice onset times](voice-onset-time.md). Which evidence that the two words differ in meaning would your records have lost? Compare the Quechua examples [kujuj] ‘to move’ and [kʰujuj] ‘to whistle’ in the same lesson: aspiration distinguishes meanings there. The English analysis cannot simply be transferred. Conversely, not finding a minimal pair in a small word list does not show that no speaker makes the distinction.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - University of Pennsylvania, [“Phonological patterns”](https://www.ling.upenn.edu/~gene/courses/2041/04a.html), “Aspiration in English,” “Allophonic aspiration in English,” “Spectrograms,” and “Aspiration in Quechua”: transcriptions, sound files and contrastive environments.
