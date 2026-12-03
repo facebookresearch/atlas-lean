@@ -14,12 +14,13 @@ public import Mathlib.NumberTheory.NumberField.Basic
 /-!
 # An integral model of a Hecke eigenform of weight one, with its Galois conjugates
 
-Under the integral structure `ModularForm.HasIntegralStructureGamma1 N k`, a nonzero modular form
-`f` of type `(k, ε)` which is an eigenform of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues
-`a(p)`, has the same eigenvalues as a nonzero eigenform `g` of type `(k, ε)` whose coefficients,
-together with the `a(p)` and the values of `ε`, are integers of one number field `K`; and for every
-embedding `τ : K → ℂ` there is a nonzero eigenform of type `(k, τ ∘ ε)` with eigenvalues `τ(a(p))`.
-Both are cusp forms if `f` is one.
+Under the integral structure `ModularForm.HasIntegralStructureGamma1 N k`, with `k ≥ 1`, a nonzero
+modular form `f` of type `(k, ε)` which is an eigenform of the Hecke operators `T_p`, `p ∤ N`, with
+eigenvalues `a(p)`, has the same eigenvalues as a nonzero eigenform `g` of type `(k, ε)` whose
+coefficients `σ(b(n))`, together with the `a(p)` and the values of `ε`, are images of integers of
+one number field `K` under an embedding `σ : K → ℂ`; and for every embedding `τ : K → ℂ` the form
+`g_τ` with coefficients `τ(b(n))` is a nonzero eigenform of type `(k, τ ∘ ε)` with eigenvalues
+`τ(a(p))`. Both are cusp forms if `f` is one.
 
 * `MetaMathlibExt.IntegralModelWeightOne.exists_integral_eigenform`: weight `k ≥ 1`.
 * `MetaMathlibExt.IntegralModelWeightOne.integralModelWeightOne_of_hasIntegralStructure`: weight
@@ -38,8 +39,9 @@ open MetaMathlibExt.DeligneSerre67
 
 variable {N : ℕ}
 
--- A `K`-linear map `ℂ → K` pulls out factors from `K`.
-theorem map_coe_mul {K : IntermediateField ℚ ℂ} (lam : ℂ →ₗ[K] K) (r : K) (x : ℂ) :
+-- A `K`-linear map `ℂ → K` pulls out factors from `K` (the multiplication spelling of
+-- `LinearMap.map_smul`, used by `simp` below).
+private theorem map_coe_mul {K : IntermediateField ℚ ℂ} (lam : ℂ →ₗ[K] K) (r : K) (x : ℂ) :
     lam ((r : ℂ) * x) = r * lam x := by
   rw [show (r : ℂ) * x = r • x from rfl, map_smul, smul_eq_mul]
 
@@ -85,15 +87,16 @@ theorem exists_integral_eigenform [NeZero N] {k : ℕ} (hk : 1 ≤ k)
     (ha : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff f (p * n) + ε (p : ZMod N) *
       (p : ℂ) ^ ((k : ℤ) - 1) * (if p ∣ n then qCoeff f (n / p) else 0) = a p * qCoeff f n) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (σK : K →+* ℂ)
-      (a' : ℕ → 𝓞 K) (e' : ZMod N → 𝓞 K) (g : ModularForm (Gamma1 N) (k : ℤ)),
+      (a' : ℕ → 𝓞 K) (e' : ZMod N → 𝓞 K) (b : ℕ → 𝓞 K) (g : ModularForm (Gamma1 N) (k : ℤ)),
       (∀ p : ℕ, p.Prime → ¬p ∣ N → σK (a' p) = a p) ∧ (∀ d, σK (e' d) = ε d) ∧
       g ≠ 0 ∧ ModularForm.HasNebentypus ε g ∧
       (∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff g (p * n) + ε (p : ZMod N) *
         (p : ℂ) ^ ((k : ℤ) - 1) * (if p ∣ n then qCoeff g (n / p) else 0) = a p * qCoeff g n) ∧
-      (∀ n, ∃ x : 𝓞 K, σK x = qCoeff g n) ∧
+      (∀ n, σK (b n) = qCoeff g n) ∧
       ((∃ h : CuspForm (Gamma1 N) k, ⇑h = ⇑f) → ∃ h : CuspForm (Gamma1 N) k, ⇑h = ⇑g) ∧
       ∀ τ : K →+* ℂ, ∃ (ετ : DirichletCharacter ℂ N) (gτ : ModularForm (Gamma1 N) (k : ℤ)),
-        (∀ d, ετ d = τ (e' d)) ∧ gτ ≠ 0 ∧ ModularForm.HasNebentypus ετ gτ ∧
+        (∀ d, ετ d = τ (e' d)) ∧ (∀ n, qCoeff gτ n = τ (b n)) ∧ gτ ≠ 0 ∧
+        ModularForm.HasNebentypus ετ gτ ∧
         ((∃ h : CuspForm (Gamma1 N) k, ⇑h = ⇑f) → ∃ h : CuspForm (Gamma1 N) k, ⇑h = ⇑gτ) ∧
         ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff gτ (p * n) + ετ (p : ZMod N) *
           (p : ℂ) ^ ((k : ℤ) - 1) * (if p ∣ n then qCoeff gτ (n / p) else 0) =
@@ -164,11 +167,8 @@ theorem exists_integral_eigenform [NeZero N] {k : ℕ} (hk : 1 ≤ k)
       rw [map_coe_mul, map_mul]
   obtain ⟨g, hg1, hgc, hg0, hgty, hgeig, hgcusp⟩ := key (K.val : K →+* ℂ)
   have hεval : εK.ringHomComp (K.val : K →+* ℂ) = ε := MulChar.ext fun u => rfl
-  refine ⟨K, inferInstance, inferInstance, K.val, a', e', g, ha', fun d => rfl, hg0,
-    hεval ▸ hgty, fun p hp hpN n => ?_, fun n => ?_, hgcusp, fun τ => ?_⟩
-  · have := hgeig p hp hpN n
-    rwa [hεval, show (K.val : K →+* ℂ) (a' p : K) = a p from ha' p hp hpN] at this
-  · have hy : qCoeff g n ∈ K := by
+  have hbex : ∀ n, ∃ x : 𝓞 K, ((x : K) : ℂ) = qCoeff g n := fun n => by
+    have hy : qCoeff g n ∈ K := by
       have hle : AddSubgroup.closure (Set.range fun i => (K.val : K →+* ℂ) (lam (c i))) ≤
           K.toSubalgebra.toSubring.toAddSubgroup :=
         (AddSubgroup.closure_le _).mpr (by rintro _ ⟨i, rfl⟩; exact (lam (c i)).2)
@@ -184,8 +184,16 @@ theorem exists_integral_eigenform [NeZero N] {k : ℕ} (hk : 1 ≤ k)
       exact hle (hgc n)
     exact ⟨⟨⟨_, hy⟩, (isIntegral_algHom_iff (K.val : K →+* ℂ).toIntAlgHom
       Subtype.val_injective).mp hint⟩, rfl⟩
-  · obtain ⟨gτ, -, -, hgτ0, hgτty, hgτeig, hgτcusp⟩ := key τ
-    exact ⟨εK.ringHomComp τ, gτ, fun d => rfl, hgτ0, hgτty, hgτcusp, hgτeig⟩
+  choose b hb using hbex
+  refine ⟨K, inferInstance, inferInstance, K.val, a', e', b, g, ha', fun d => rfl, hg0,
+    hεval ▸ hgty, fun p hp hpN n => ?_, hb, hgcusp, fun τ => ?_⟩
+  · have := hgeig p hp hpN n
+    rwa [hεval, show (K.val : K →+* ℂ) (a' p : K) = a p from ha' p hp hpN] at this
+  · obtain ⟨gτ, hgτ1, -, hgτ0, hgτty, hgτeig, hgτcusp⟩ := key τ
+    refine ⟨εK.ringHomComp τ, gτ, fun d => rfl, fun n => ?_, hgτ0, hgτty, hgτcusp, hgτeig⟩
+    rw [hgτ1 n]
+    congr 1
+    exact Subtype.ext ((hg1 n).symm.trans (hb n).symm)
 
 /-- **An integral model of a Hecke eigenform of weight one, with its Galois conjugates.** Assume
 the integral structure `ModularForm.HasIntegralStructureGamma1 N 1`. Let $f \ne 0$ be a modular
@@ -193,10 +201,11 @@ form of type $(1, \varepsilon)$ on $\Gamma_0(N)$ which is an eigenform of the He
 $T_p$, $p \nmid N$, with eigenvalues $a(p)$, in the form of its $q$-coefficients
 $a_{pn} + \varepsilon(p)\,a_{n/p} = a(p)\,a_n$. Then there are a number field $K$ with an
 embedding $\sigma : K \to \mathbb{C}$, integers $a'(p)$ and $\varepsilon'(d)$ of $K$ with
-$\sigma(a'(p)) = a(p)$ and $\sigma(\varepsilon'(d)) = \varepsilon(d)$, and a nonzero modular form
-$g$ of type $(1, \varepsilon)$, with the same eigenvalues $a(p)$, whose $q$-coefficients all lie in
-$\sigma(\mathcal{O}_K)$; and for every embedding $\tau : K \to \mathbb{C}$ there is a nonzero
-eigenform $g_\tau$ of type $(1, \tau \circ \varepsilon')$ with eigenvalues $\tau(a'(p))$. The forms
+$\sigma(a'(p)) = a(p)$ and $\sigma(\varepsilon'(d)) = \varepsilon(d)$, integers $b(n)$ of $K$, and
+a nonzero modular form $g$ of type $(1, \varepsilon)$, with the same eigenvalues $a(p)$, whose
+$q$-coefficients are $\sigma(b(n))$; and for every embedding $\tau : K \to \mathbb{C}$ there is a
+nonzero eigenform $g_\tau$ of type $(1, \tau \circ \varepsilon')$ with eigenvalues $\tau(a'(p))$
+and $q$-coefficients $\tau(b(n))$, the conjugate of $g$ by $\tau$. The forms
 $g$ and $g_\tau$ are cusp forms if $f$ is one. A nonzero multiple of $f$ itself need not have
 integral coefficients: $f$ may be $h(z) + \pi\,h(dz)$ for a newform $h$.
 
@@ -213,27 +222,29 @@ theorem integralModelWeightOne_of_hasIntegralStructure [NeZero N]
     (ha : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff f (p * n) + ε (p : ZMod N) *
       (if p ∣ n then qCoeff f (n / p) else 0) = a p * qCoeff f n) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (σK : K →+* ℂ)
-      (a' : ℕ → 𝓞 K) (e' : ZMod N → 𝓞 K) (g : ModularForm (Gamma1 N) 1),
+      (a' : ℕ → 𝓞 K) (e' : ZMod N → 𝓞 K) (b : ℕ → 𝓞 K) (g : ModularForm (Gamma1 N) 1),
       (∀ p : ℕ, p.Prime → ¬p ∣ N → σK (a' p) = a p) ∧ (∀ d, σK (e' d) = ε d) ∧
       g ≠ 0 ∧ ModularForm.HasNebentypus ε g ∧
       (∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff g (p * n) + ε (p : ZMod N) *
         (if p ∣ n then qCoeff g (n / p) else 0) = a p * qCoeff g n) ∧
-      (∀ n, ∃ x : 𝓞 K, σK x = qCoeff g n) ∧
+      (∀ n, σK (b n) = qCoeff g n) ∧
       ((∃ h : CuspForm (Gamma1 N) 1, ⇑h = ⇑f) → ∃ h : CuspForm (Gamma1 N) 1, ⇑h = ⇑g) ∧
       ∀ τ : K →+* ℂ, ∃ (ετ : DirichletCharacter ℂ N) (gτ : ModularForm (Gamma1 N) 1),
-        (∀ d, ετ d = τ (e' d)) ∧ gτ ≠ 0 ∧ ModularForm.HasNebentypus ετ gτ ∧
+        (∀ d, ετ d = τ (e' d)) ∧ (∀ n, qCoeff gτ n = τ (b n)) ∧ gτ ≠ 0 ∧
+        ModularForm.HasNebentypus ετ gτ ∧
         ((∃ h : CuspForm (Gamma1 N) 1, ⇑h = ⇑f) → ∃ h : CuspForm (Gamma1 N) 1, ⇑h = ⇑gτ) ∧
         ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff gτ (p * n) + ετ (p : ZMod N) *
           (if p ∣ n then qCoeff gτ (n / p) else 0) = τ (a' p) * qCoeff gτ n := by
   have hp1 : ∀ p : ℕ, (p : ℂ) ^ (((1 : ℕ) : ℤ) - 1) = 1 := fun p => by simp
-  obtain ⟨K, iK, nK, σK, a', e', g, h1, h2, h3, h4, h5, h6, h7, h8⟩ :=
+  obtain ⟨K, iK, nK, σK, a', e', b, g, h1, h2, h3, h4, h5, h6, h7, h8⟩ :=
     exists_integral_eigenform (k := 1) le_rfl h hf0 hf (a := a) fun p hp hpN n => by
       rw [hp1, mul_one]; exact ha p hp hpN n
-  refine ⟨K, iK, nK, σK, a', e', g, h1, h2, h3, h4, fun p hp hpN n => ?_, h6, h7, fun τ => ?_⟩
+  refine ⟨K, iK, nK, σK, a', e', b, g, h1, h2, h3, h4, fun p hp hpN n => ?_, h6, h7,
+    fun τ => ?_⟩
   · have := h5 p hp hpN n
     rwa [hp1, mul_one] at this
-  · obtain ⟨ετ, gτ, e1, e2, e3, e4, e5⟩ := h8 τ
-    refine ⟨ετ, gτ, e1, e2, e3, e4, fun p hp hpN n => ?_⟩
+  · obtain ⟨ετ, gτ, e0, e1, e2, e3, e4, e5⟩ := h8 τ
+    refine ⟨ετ, gτ, e0, e1, e2, e3, e4, fun p hp hpN n => ?_⟩
     have := e5 p hp hpN n
     rwa [hp1, mul_one] at this
 
