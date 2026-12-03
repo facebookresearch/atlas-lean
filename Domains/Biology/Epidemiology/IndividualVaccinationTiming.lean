@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 For a given risk curve, the unbounded-rate classification is Appendix C, Theorem 2.
 The bounded result is a **right-derivative variant** of Theorem 1: equation (21) asks
 for differentiability, whereas the stopped CDF can have different left and right derivatives.
-In the favorable bounded case the crossing is unique; the proof constructs a minimizer,
-not a uniqueness theorem for the law.
+In the favorable bounded case, both the residual-risk crossing and the minimizing law in
+this right-derivative class are unique.
 
 Laguzet and Turinici, *Individual vaccination as Nash equilibrium in a SIR model*,
 Bull. Math. Biol. 77 (2015), 1955–1984, doi:10.1007/s11538-015-0111-7;
@@ -40,8 +40,8 @@ open scoped ENNReal NNReal
 
 namespace Domains.Biology.Epidemiology.IndividualVaccinationTiming
 
-/-- The exogenous cumulative risk `F`, with its eventual risk `q`. Strict increase and
-`q < 1` express the nondegenerate setting used for strictness in Appendix C, eq. (26). -/
+/-- An exogenous cumulative risk `F : ℝ≥0 → ℝ` is continuous and strictly increasing,
+starts at `F 0 = 0`, and tends to the eventual risk `q < 1` at infinity (Appendix C, (26)). -/
 structure Risk where
   F : ℝ≥0 → ℝ
   q : ℝ
@@ -55,10 +55,13 @@ private lemma risk_bounds (R : Risk) (t : ℝ≥0) : 0 ≤ R.F t ∧ R.F t ≤ R
   ⟨R.initial ▸ R.increasing.monotone (show 0 ≤ t from bot_le),
     R.increasing.monotone.ge_of_tendsto R.limit t⟩
 
-/-- The integrand in (4): excess cost of scheduling at `t` rather than never. -/
+/-- `v - i*q + (i-v)*F t`, the excess cost of scheduling at `t` rather than never,
+for infection cost `i`, vaccination cost `v`, cumulative risk `F` and its limit `q` (4). -/
 def excess (R : Risk) (i v : ℝ) (t : ℝ≥0) : ℝ := v - i * R.q + (i - v) * R.F t
 
-/-- Equation (4), including the cost of never vaccinating. Used for laws with mass at most one. -/
+/-- `i*q + ∫ t, excess R i v t ∂μ`, the expected cost (4) for a finite-time law of
+mass at most one; missing mass means never. For any measure with nonintegrable excess,
+the totalized Bochner integral is zero, so the definition returns `i*q`. -/
 noncomputable def cost (R : Risk) (i v : ℝ) (μ : Measure ℝ≥0) : ℝ :=
   i * R.q + ∫ t, excess R i v t ∂μ
 
@@ -120,8 +123,8 @@ theorem never_unique (R : Risk) {i v : ℝ} (hi : 0 < i) (h : i * R.q < v)
     (integrable_excess R i v μ)).2 (by simpa [hs, pos_iff_ne_zero] using hne)
   simpa [cost] using hpos
 
-/-- At equality, precisely the subprobability atoms at zero tie with never vaccinating
-(Appendix C, Theorem 2c). The coefficient is the probability of vaccinating immediately. -/
+/-- If `0 < i` and `i*q = v`, never vaccinating costs no more than any law `μ` of mass
+at most one. Its cost equals that of `μ` exactly when `μ = a • δ₀`, `0 ≤ a ≤ 1` (Theorem 2c). -/
 theorem tie_cost (R : Risk) {i v : ℝ} (hi : 0 < i) (h : i * R.q = v)
     {μ : Measure ℝ≥0} (hm : Admissible μ) :
     cost R i v 0 ≤ cost R i v μ ∧
@@ -167,8 +170,8 @@ theorem immediate_unique (R : Risk) {i v : ℝ} (hi : 0 < i) (h : v < i * R.q)
     simpa [hm2] using htotal.symm
   exact hne (by simpa [hmass] using hs)
 
-/-- Below or at the threshold of Theorem 1b, and throughout Theorem 1a,
-never vaccinating minimizes (4) even among *unrestricted* strategies. -/
+/-- If `0 < i` and either `i ≤ v` or both `v < i` and `q ≤ v/i`, never vaccinating costs
+no more than any law of mass at most one, even without a capacity bound (Theorem 1a–b). -/
 theorem never_minimizes (R : Risk) {i v : ℝ} (hi : 0 < i)
     (h : i ≤ v ∨ (v < i ∧ R.q ≤ v / i)) {μ : Measure ℝ≥0} (hm : Admissible μ) :
     cost R i v 0 ≤ cost R i v μ := by
@@ -182,9 +185,9 @@ theorem never_minimizes (R : Risk) {i v : ℝ} (hi : 0 < i)
     · exact (never_unique R hi hlt hm hne).le
   · exact (tie_cost R hi heq hm).1
 
-/-- Classification of *all* unbounded minimizers of (4) (Appendix C, Theorem 2).
-At equality the free coefficient is the immediate vaccination probability; the rest of
-the law is the decision never to vaccinate, not an arbitrary later-time distribution. -/
+/-- For `0 < i` and a finite-time law `μ` of mass at most one, `μ` minimizes (4) over
+all such laws exactly in these cases: `i*q < v` and `μ = 0`; `v < i*q` and `μ = δ₀`;
+or `i*q = v` and `μ = a • δ₀` for some `0 ≤ a ≤ 1`. Missing mass means never (Theorem 2). -/
 theorem unbounded_optima (R : Risk) {i v : ℝ} (hi : 0 < i) {μ : Measure ℝ≥0}
     (hm : Admissible μ) : (∀ ν, Admissible ν → cost R i v μ ≤ cost R i v ν) ↔
       (i * R.q < v ∧ μ = 0) ∨ (v < i * R.q ∧ μ = Measure.dirac 0) ∨
@@ -209,7 +212,8 @@ theorem unbounded_optima (R : Risk) {i v : ℝ} (hi : 0 < i) {μ : Measure ℝ�
     · rw [(tie_cost R hi h hm).2.mpr ha]
       exact (tie_cost R hi h hn).1
 
-/-- Residual probability conditional on having avoided the event through `t` (eq. (23)). -/
+/-- `(q - F t) / (1 - F t)`, the remaining risk conditional on avoiding the event
+through `t` (23). The denominator is positive because `F t ≤ q < 1`. -/
 noncomputable def residual (R : Risk) (t : ℝ≥0) : ℝ := (R.q - R.F t) / (1 - R.F t)
 
 private lemma residual_eq_iff (R : Risk) {i v : ℝ} (hi : 0 < i) (t : ℝ≥0) :
@@ -218,8 +222,9 @@ private lemma residual_eq_iff (R : Risk) {i v : ℝ} (hi : 0 < i) (t : ℝ≥0) 
   rw [div_eq_div_iff (sub_pos.mpr ((risk_bounds R t).2.trans_lt R.below_one)).ne' hi.ne']
   constructor <;> intro h <;> linarith
 
-/-- In Theorem 1c there is exactly one cutoff. Before it, advancing mass is favorable;
-after it, scheduling mass costs more than leaving it unscheduled. -/
+/-- For `0 < i`, `0 < v` and `v < i*q`, there is a unique `θ > 0` at which the residual
+risk `(q - F θ)/(1 - F θ)` equals `v/i`. Excess cost is negative precisely before `θ` and
+positive precisely after `θ` (23). -/
 theorem exists_unique_cutoff (R : Risk) {i v : ℝ} (hi : 0 < i) (hv : 0 < v)
     (h : v < i * R.q) : ∃ θ : ℝ≥0, 0 < θ ∧ residual R θ = v / i ∧
       (∀ t, residual R t = v / i ↔ t = θ) ∧
@@ -241,13 +246,55 @@ theorem exists_unique_cutoff (R : Risk) {i v : ℝ} (hi : 0 < i) (hv : 0 < v)
   · intro t; rw [← hθ, hs.lt_iff_lt]
   · intro t; rw [← hθ, hs.lt_iff_lt]
 
-/-- For a strictly increasing continuous excess cost crossing zero at `θ`, a law `ν`
-which puts at least as much mass as `μ` in every initial interval before `θ` and none
-after `θ` has no greater cost. There is no mass constraint after `θ` on the competitor. -/
-theorem cost_le_of_front_loaded (R : Risk) {i v : ℝ} {θ : ℝ≥0} (hvi : v < i)
+private lemma cdf_right_limit (μ : Measure ℝ≥0) [IsFiniteMeasure μ] (x : ℝ≥0) :
+    Tendsto (fun y ↦ μ (Iic y)) (𝓝[>] x) (𝓝 (μ (Iic x))) := by
+  have hi : (⋂ y > x, Iic y) = Iic x := by
+    ext z
+    simp only [mem_iInter, mem_Iic]
+    constructor
+    · intro h
+      by_contra! hx
+      obtain ⟨y, hy, hy'⟩ := exists_between hx
+      exact hy'.not_ge (h y hy)
+    · exact fun h y hy ↦ h.trans hy.le
+  rw [← hi]
+  exact tendsto_measure_biInter_gt (fun _ _ ↦ measurableSet_Iic.nullMeasurableSet)
+    (fun _ _ _ h ↦ Iic_subset_Iic.mpr h) ((exists_gt x).imp fun _ h ↦ ⟨h, measure_ne_top _ _⟩)
+
+-- For t < y < θ choose a level strictly between -g y and -g t where the masses agree.
+-- Its superlevel set lies between [0,t] and [0,y]; then take y down to t.
+private lemma cdf_eq_before_of_level_eq {g : ℝ≥0 → ℝ} (hg : StrictMono g) {θ : ℝ≥0}
+    (hθ : g θ = 0) {μ ν : Measure ℝ≥0} [IsFiniteMeasure μ]
+    (hdom : ∀ t < θ, μ (Iic t) ≤ ν (Iic t))
+    (he : ∀ᵐ s ∂volume.restrict (Ioi (0 : ℝ)),
+      μ {t | s ≤ max (-g t) 0} = ν {t | s ≤ max (-g t) 0}) :
+    ∀ t < θ, μ (Iic t) = ν (Iic t) := by
+  intro t ht
+  apply le_antisymm (hdom t ht)
+  apply le_of_tendsto_of_tendsto tendsto_const_nhds (cdf_right_limit μ t)
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds ht)] with y hty hyθ
+  have hy : 0 < -g y := neg_pos.mpr ((hg hyθ).trans_eq hθ)
+  let I := Ioo (-g y) (-g t)
+  have hI : 0 < volume I := (Measure.measure_Ioo_pos _).2 (neg_lt_neg (hg hty))
+  have hall := (ae_restrict_iff' measurableSet_Ioi).mp he
+  have hp : ∀ᵐ s ∂volume.restrict I, 0 < s →
+      μ {x | s ≤ max (-g x) 0} = ν {x | s ≤ max (-g x) 0} := ae_restrict_of_ae hall
+  obtain ⟨s, hs, eqs⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hI.ne' hp
+  have hspos := hy.trans hs.1
+  calc
+    ν (Iic t) ≤ ν {x | s ≤ max (-g x) 0} := measure_mono fun x hx ↦
+      (hs.2.le.trans (neg_le_neg (hg.monotone hx))).trans (le_max_left _ _)
+    _ = μ {x | s ≤ max (-g x) 0} := (eqs hspos).symm
+    _ ≤ μ (Iic y) := measure_mono fun x hx ↦ by
+      change s ≤ max (-g x) 0 at hx
+      have h := (le_max_iff.mp hx).resolve_right hspos.not_ge
+      exact (hg.lt_iff_lt.mp (show g x < g y by linarith [hs.1])).le
+
+private lemma front_loaded_comparison (R : Risk) {i v : ℝ} {θ : ℝ≥0} (hvi : v < i)
     (hθ : excess R i v θ = 0) {μ ν : Measure ℝ≥0} (hm : Admissible μ) (hn : Admissible ν)
     (hdom : ∀ t < θ, μ (Iic t) ≤ ν (Iic t)) (hstop : ∀ᵐ t ∂ν, t ≤ θ) :
-    cost R i v ν ≤ cost R i v μ := by
+    cost R i v ν ≤ cost R i v μ ∧ (cost R i v μ ≤ cost R i v ν →
+      (∀ᵐ t ∂μ, t ≤ θ) ∧ ∀ t < θ, μ (Iic t) = ν (Iic t)) := by
   let := finite_of_admissible hm
   let := finite_of_admissible hn
   let g := excess R i v
@@ -298,18 +345,49 @@ theorem cost_le_of_front_loaded (R : Risk) {i v : ℝ} {θ : ℝ≥0} (hvi : v <
     rw [← integral_neg]
     exact integral_mono (hint μ).neg (integrable_excess R i v μ)
       (fun t ↦ neg_le.mp (le_max_left (-g t) 0))
-  unfold cost
-  change _ + (∫ t, g t ∂ν) ≤ _ + (∫ t, g t ∂μ)
-  linarith
+  constructor
+  · unfold cost
+    change _ + (∫ t, g t ∂ν) ≤ _ + (∫ t, g t ∂μ)
+    linarith
+  intro hh
+  change _ + (∫ t, g t ∂μ) ≤ _ + (∫ t, g t ∂ν) at hh
+  have hbe : (∫ t, B t ∂μ) = ∫ t, B t ∂ν := by linarith
+  constructor
+  · have heqμ : (fun t ↦ -B t) =ᵐ[μ] g := by
+      apply (integral_eq_iff_of_ae_le (hint μ).neg (integrable_excess R i v μ)
+        (Eventually.of_forall (fun t ↦ neg_le.mp (le_max_left (-g t) 0)))).mp
+      change (∫ t, -B t ∂μ) = ∫ t, g t ∂μ
+      rw [integral_neg]; linarith
+    filter_upwards [heqμ] with t ht
+    apply hgi.le_iff_le.mp
+    change g t ≤ excess R i v θ
+    rw [hθ, ← ht]
+    exact neg_nonpos.mpr (hB t)
+  · apply cdf_eq_before_of_level_eq hgi hθ hdom
+    apply ae_eq_of_ae_le_of_lintegral_le
+      ((ae_restrict_mem measurableSet_Ioi).mono fun s hs ↦ hlevel s hs)
+    · rw [← hcav]; exact ENNReal.ofReal_ne_top
+    · exact (show Antitone (fun s : ℝ ↦ ν {t | s ≤ B t}) from
+        fun _ _ h ↦ measure_mono fun _ ht ↦ h.trans ht).measurable.aemeasurable
+    · rw [← hcav, ← hcav, hbe]
+
+/-- For a strictly increasing continuous excess cost crossing zero at `θ`, a law `ν`
+which puts at least as much mass as `μ` in every initial interval before `θ` and none
+after `θ` has no greater cost. There is no mass constraint after `θ` on the competitor. -/
+theorem cost_le_of_front_loaded (R : Risk) {i v : ℝ} {θ : ℝ≥0} (hvi : v < i)
+    (hθ : excess R i v θ = 0) {μ ν : Measure ℝ≥0} (hm : Admissible μ) (hn : Admissible ν)
+    (hdom : ∀ t < θ, μ (Iic t) ≤ ν (Iic t)) (hstop : ∀ᵐ t ∂ν, t ≤ θ) :
+    cost R i v ν ≤ cost R i v μ := by
+  exact (front_loaded_comparison R hvi hθ hm hn hdom hstop).1
 
 /-- CDF on the real clock. On nonnegative times this is the mass in `[0,t]`; before
 zero it vanishes, so that an unbounded law may have an atom at zero. -/
 noncomputable def scheduledBy (μ : Measure ℝ≥0) (t : ℝ) : ℝ :=
   if 0 ≤ t then μ.real (Iic t.toNNReal) else 0
 
-/-- Right-derivative variant of bounded admissibility (21). There is no initial atom;
-while `S > 0` the CDF is continuous with right derivative at most `(u / S) (1 - CDF)`.
-Unlike ordinary differentiability in (21), this allows a corner at the switch in (22). -/
+/-- Right-derivative variant of (21): `μ univ ≤ 1`, `μ {0} = 0`, and the CDF `C` is
+continuous on `{t | 0 ≤ t ∧ 0 < S t}`. At each such `t` its right derivative `d` exists
+and satisfies `d ≤ (u/S t)*(1-C t)`. Unlike ordinary differentiability, this permits a corner. -/
 def BoundedLaw (u : ℝ) (S : ℝ → ℝ) (μ : Measure ℝ≥0) : Prop :=
   Admissible μ ∧ μ {0} = 0 ∧
   ContinuousOn (scheduledBy μ) {x | 0 ≤ x ∧ 0 < S x} ∧
@@ -372,8 +450,8 @@ structure Capacity where
   ode : ∀ x, 0 ≤ x → 0 < S x → HasDerivWithinAt survival
     (-(u / S x) * survival x) (Ici x) x
 
-/-- The scheduled fraction at time `t` with the maximum hazard until `θ` and no new
-scheduling thereafter. A depletion at or before `θ` gives scheduled fraction one. -/
+/-- The stopped Stieltjes CDF has value `1 - K.survival (min t θ)` at time `t ≥ 0`.
+It uses full capacity up to `θ` and holds the scheduled fraction constant thereafter. -/
 noncomputable def profile (K : Capacity) (θ : ℝ≥0) : StieltjesFunction ℝ≥0 where
   toFun t := 1 - K.survival (min (t : ℝ) (θ : ℝ))
   mono' := fun a b hab ↦ sub_le_sub_left (K.decreasing
@@ -514,25 +592,84 @@ theorem stopped_ae_le (K : Capacity) (θ : ℝ≥0) : ∀ᵐ t ∂stopped K θ, 
   apply (ae_mem_iff_measure_eq (s := Iic θ) measurableSet_Iic.nullMeasurableSet).2
   rw [stopped_Iic, min_self, stopped_univ]
 
-/-- Right-derivative variant of Appendix C, Theorem 1c, above the threshold. The residual
-risk crosses the cost ratio exactly once. The stopped law minimizes (4) among the laws in
-`BoundedLaw`; uniqueness is for the crossing, not asserted for the minimizing law. Unlike
-equation (21) read with ordinary derivatives, this class permits a corner at the switch. -/
+-- At the cutoff continuity excludes an extra atom if the pool is positive. Otherwise
+-- the mass already tends to one from the left, so the unit-mass bound excludes it.
+private lemma stopped_eq_of_optimal (K : Capacity) {θ : ℝ≥0} (hθ : 0 < θ)
+    {μ : Measure ℝ≥0} (hm : BoundedLaw K.u K.S μ) (hμ : ∀ᵐ t ∂μ, t ≤ θ)
+    (hpre : ∀ t < θ, μ (Iic t) = stopped K θ (Iic t)) : μ = stopped K θ := by
+  let := finite_of_admissible hm.1
+  let := finite_of_admissible (stopped_bounded K θ).1
+  have hθr : 0 < (θ : ℝ) := hθ
+  have hleft : scheduledBy μ =ᶠ[𝓝[<] (θ : ℝ)] scheduledBy (stopped K θ) := by
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hθr)] with x hlt hx
+    have hx' : x.toNNReal < θ := by
+      change (x.toNNReal : ℝ) < θ
+      rwa [Real.coe_toNNReal _ (le_of_lt hx)]
+    simp only [scheduledBy, ite_eq_left (le_of_lt hx), Measure.real, hpre _ hx']
+  have hend : scheduledBy μ θ = scheduledBy (stopped K θ) θ := by
+    by_cases hs : 0 < K.S θ
+    · have hc (ρ : Measure ℝ≥0) (hb : BoundedLaw K.u K.S ρ) :
+          Tendsto (scheduledBy ρ) (𝓝[<] (θ : ℝ)) (𝓝 (scheduledBy ρ θ)) := by
+        apply (hb.2.2.1 θ ⟨hθr.le, hs⟩).tendsto.mono_left
+        apply le_inf nhdsWithin_le_nhds
+        apply le_principal_iff.mpr
+        filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hθr)] with x hx hx'
+        exact ⟨le_of_lt hx', K.earlier (le_of_lt hx') (le_of_lt hx) hs⟩
+      exact tendsto_nhds_unique (hc μ hm) ((hc _ (stopped_bounded K θ)).congr' hleft.symm)
+    · have hz := le_antisymm (not_lt.mp hs) (K.nonneg θ θ.coe_nonneg)
+      have hlim := ((stopped_endpoints K θ).2 θ le_rfl hz).1.congr' hleft.symm
+      have hge : 1 ≤ scheduledBy μ θ := by
+        apply le_of_tendsto hlim
+        filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds hθr)] with x hx hx'
+        simp only [scheduledBy, ite_eq_left (le_of_lt hx'), ite_eq_left θ.coe_nonneg]
+        apply measureReal_mono (Iic_subset_Iic.mpr (Real.toNNReal_le_toNNReal (le_of_lt hx)))
+      have hle : scheduledBy μ θ ≤ 1 := by
+        simp only [scheduledBy, ite_eq_left θ.coe_nonneg, Measure.real]
+        simpa using ENNReal.toReal_mono (by simp : (1 : ℝ≥0∞) ≠ ∞)
+          ((measure_mono (subset_univ _)).trans hm.1)
+      have hsur : K.survival θ = 0 := le_antisymm
+        (not_lt.mp fun hh ↦ hs ((K.live _ θ.coe_nonneg).1 hh)) (K.remaining _ θ.coe_nonneg)
+      rw [le_antisymm hle hge, stopped_cdf K θ θ.coe_nonneg, min_self, hsur, sub_zero]
+  have he : μ (Iic θ) = stopped K θ (Iic θ) := by
+    have hr : μ.real (Iic θ) = (stopped K θ).real (Iic θ) := by simpa [scheduledBy] using hend
+    rw [← ofReal_measureReal (μ := μ), ← ofReal_measureReal (μ := stopped K θ), hr]
+  apply Measure.ext_of_Iic
+  intro t
+  rcases lt_or_ge t θ with ht | ht
+  · exact hpre t ht
+  · have eqend (ρ : Measure ℝ≥0) (hs : ∀ᵐ x ∂ρ, x ≤ θ) : ρ (Iic t) = ρ (Iic θ) := by
+      apply measure_congr
+      filter_upwards [hs] with x hx
+      exact iff_of_true (hx.trans ht) hx
+    rw [eqend μ hμ, eqend _ (stopped_ae_le K θ), he]
+
+/-- For `0 < i`, `0 < v` and `v < i*q`, the unique residual-risk crossing `θ` is
+positive. The stopped law is right-derivative admissible, and an admissible `μ` minimizes
+(4) over that class if and only if `μ = stopped K θ`. This is a variant of Theorem 1c: the
+CDF can have a corner at `θ`, unlike a law differentiable in the literal sense of (21). -/
 theorem bounded_optimum (R : Risk) (K : Capacity) {i v : ℝ} (hi : 0 < i) (hv : 0 < v)
     (h : v < i * R.q) : ∃ θ : ℝ≥0, 0 < θ ∧ (∀ t, residual R t = v / i ↔ t = θ) ∧
       BoundedLaw K.u K.S (stopped K θ) ∧ ∀ μ, BoundedLaw K.u K.S μ →
-        cost R i v (stopped K θ) ≤ cost R i v μ := by
+        ((∀ ν, BoundedLaw K.u K.S ν → cost R i v μ ≤ cost R i v ν) ↔ μ = stopped K θ) := by
   obtain ⟨θ, hpos, he, huniq, -, -⟩ := exists_unique_cutoff R hi hv h
   have hb := stopped_bounded K θ
   refine ⟨θ, hpos, huniq, hb, fun μ hm ↦ ?_⟩
   have hvi : v < i := by nlinarith [mul_pos hi (sub_pos.mpr R.below_one)]
-  exact cost_le_of_front_loaded R hvi ((residual_eq_iff R hi θ).mp he) hm.1 hb.1
-    (fun _ ht ↦ stopped_dominates K θ hm ht) (stopped_ae_le K θ)
+  have hzero := (residual_eq_iff R hi θ).mp he
+  constructor
+  · intro hmin
+    obtain ⟨hs, hpre⟩ := (front_loaded_comparison R hvi hzero hm.1 hb.1
+      (fun _ ht ↦ stopped_dominates K θ hm ht) (stopped_ae_le K θ)).2 (hmin _ hb)
+    exact stopped_eq_of_optimal K hpos hm hs hpre
+  · rintro rfl ν hn
+    exact cost_le_of_front_loaded R hvi hzero hn.1 hb.1
+      (fun _ ht ↦ stopped_dominates K θ hn ht) (stopped_ae_le K θ)
 
-/-- In the right-derivative bounded class, exactly at the cost threshold only the zero
-law attains the minimum: all nonzero immediate mixtures violate the no-atom condition. -/
-theorem bounded_tie_unique (R : Risk) (K : Capacity) {i v : ℝ} (hi : 0 < i) (h : i * R.q = v)
-    {μ : Measure ℝ≥0} (hm : BoundedLaw K.u K.S μ) : cost R i v μ = cost R i v 0 ↔ μ = 0 := by
+/-- If `0 < i`, `i*q = v` and `μ` satisfies the right-derivative bound with parameters
+`u, S`, then `cost μ = cost 0` if and only if `μ = 0`: the initial atom is forbidden.
+`never_minimizes` separately gives the minimum-cost inequality. -/
+theorem bounded_tie_unique (R : Risk) {u i v : ℝ} {S : ℝ → ℝ} (hi : 0 < i) (h : i * R.q = v)
+    {μ : Measure ℝ≥0} (hm : BoundedLaw u S μ) : cost R i v μ = cost R i v 0 ↔ μ = 0 := by
   refine ⟨fun he ↦ ?_, fun he ↦ he ▸ rfl⟩
   obtain ⟨a, -, ha⟩ := (tie_cost R hi h hm.1).2.mp he
   have ha0 : a = 0 := by

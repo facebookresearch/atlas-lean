@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.IndividualVaccinationCapacity
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
@@ -72,7 +73,7 @@ example : ¬ BoundedLaw 1 (fun _ ↦ 1) (Measure.dirac 0) := by
 -- At the bounded equality threshold the only minimizer is never, not an arbitrary mixture.
 example (μ : Measure ℝ≥0) (hm : BoundedLaw 1 (fun _ ↦ 1) μ) :
     cost risk 2 1 μ = cost risk 2 1 0 ↔ μ = 0 :=
-  bounded_tie_unique risk constantPool.toCapacity (by norm_num) (by norm_num [risk]) hm
+  bounded_tie_unique risk (by norm_num) (by norm_num [risk]) hm
 
 -- At t = 0 a Dirac law jumps from zero to one, and mass larger than one is inadmissible.
 example : scheduledBy (Measure.dirac 0) (-1) = 0 ∧ scheduledBy (Measure.dirac 0) 0 = 1 := by
@@ -87,47 +88,69 @@ example : ∃ θ : ℝ≥0, 0 < θ ∧ BoundedLaw 1 (fun _ ↦ 1) (stopped const
       cost risk 2 (1 / 2) (stopped constantPool.toCapacity θ) ≤ cost risk 2 (1 / 2) μ := by
   obtain ⟨θ, hp, -, hb, hmin, -, -⟩ := bounded_optimum_from_pool risk constantPool
     (i := 2) (v := 1 / 2) (by norm_num) (by norm_num) (by norm_num [risk])
-  exact ⟨θ, hp, hb, hmin⟩
+  exact ⟨θ, hp, hb, (hmin _ hb).2 rfl⟩
 
--- A clock with finite depletion at one: the right derivative switches there, and the
--- residual-capacity survival is exactly the positive part of `1 - t` on nonnegative time.
-private noncomputable def depleting : Capacity where
+-- Test the integral construction itself at a finite depletion, not a supplied ODE solution.
+private lemma cumulative_depleting {x : ℝ} (hx : x < 1) :
+    cumulativeCapacity 1 (fun y ↦ max (1 - y) 0) x = -Real.log (1 - x) := by
+  have hp {y : ℝ} (hy : y ∈ uIcc 0 x) : 0 < 1 - y :=
+    sub_pos.mpr (hy.2.trans_lt (max_lt (by norm_num) hx))
+  have hint : IntervalIntegrable (fun y : ℝ ↦ 1 / max (1 - y) 0) volume 0 x := by
+    apply ContinuousOn.intervalIntegrable
+    apply continuousOn_const.div (by fun_prop)
+    exact fun y hy ↦ (lt_of_lt_of_le (hp hy) (le_max_left _ _)).ne'
+  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun y ↦ -Real.log (1 - y))
+    (f' := fun y ↦ 1 / max (1 - y) 0) (a := 0) (b := x) (fun y hy ↦ by
+      have hsub : HasDerivAt (fun t : ℝ ↦ 1 - t) (-1) y := by
+        simpa using (hasDerivAt_id' y).const_sub (1 : ℝ)
+      simpa [Pi.neg_def, neg_div, max_eq_left (hp hy).le] using (hsub.log (hp hy).ne').neg) hint
+  simpa [cumulativeCapacity] using hi
+
+private noncomputable def depletingPool : CapacityInputs where
   u := 1
   positive := zero_lt_one
   S t := max (1 - t) 0
-  initial_pos := by norm_num
-  earlier := by
-    intro x y _ hxy hy
-    exact hy.trans_le (max_le_max_right 0 (sub_le_sub_left hxy 1))
-  nonneg _ _ := le_max_right _ _
-  survival t := max (1 - t) 0
-  initial := by norm_num
   continuous := by fun_prop
-  decreasing := fun _ _ _ _ h ↦ max_le_max_right 0 (sub_le_sub_left h 1)
-  remaining _ _ := le_max_right _ _
-  live _ _ := Iff.rfl
-  ode := by
-    intro x _ hx
-    have hp : 0 < 1 - x := (lt_max_iff.mp hx).resolve_right (lt_irrefl _)
-    have dd : HasDerivAt (fun y : ℝ ↦ 1 - y) (-1) x := by
-      simpa using (hasDerivAt_id' x).const_sub (1 : ℝ)
-    have he : (fun y : ℝ ↦ max (1 - y) 0) =ᶠ[𝓝 x] fun y ↦ 1 - y := by
-      filter_upwards [Iio_mem_nhds (show x < 1 by linarith)] with y hy
-      exact max_eq_left (sub_nonneg.mpr (le_of_lt hy))
-    rw [max_eq_left hp.le, neg_mul, div_mul_cancel₀ _ hp.ne']
-    exact (dd.congr_of_eventuallyEq he).hasDerivWithinAt
+  decreasing := fun _ _ h ↦ max_le_max_right 0 (sub_le_sub_left h 1)
+  initial := by norm_num
+  nonneg _ := le_max_right _ _
+  diverges := by
+    intro z hz
+    have he : {x : ℝ | 0 < max (1 - x) 0} = Iio 1 := by
+      ext x; simp [sub_pos]
+    rw [he]
+    have h1 : 1 ≤ z := by linarith [show 1 - z ≤ 0 from (le_max_left _ _).trans_eq hz]
+    rcases h1.eq_or_lt with rfl | hz'
+    · have hsub : Tendsto (fun x : ℝ ↦ 1 - x) (𝓝[<] 1) (𝓝[>] 0) := by
+        apply tendsto_nhdsWithin_iff.mpr
+        refine ⟨?_, ?_⟩
+        · have hc := ((continuous_const (y := (1 : ℝ))).sub continuous_id).continuousAt
+            (x := (1 : ℝ))
+          simpa [Pi.sub_def] using hc.tendsto.mono_left nhdsWithin_le_nhds
+        · filter_upwards [self_mem_nhdsWithin] with x hx
+          exact sub_pos.mpr hx
+      apply (tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsGT_zero.comp hsub)).congr'
+      filter_upwards [self_mem_nhdsWithin] with x hx
+      exact (cumulative_depleting hx).symm
+    · have hbot : 𝓝[Iio (1 : ℝ)] z = ⊥ := by
+        apply (notMem_closure_iff_nhdsWithin_eq_bot).mp
+        rw [closure_Iio]; exact not_le.mpr hz'
+      simp [hbot]
 
 -- Either endpoint order is possible, including equality with depletion. Test both the
 -- total and the *left* limit, which rules out a spurious terminal atom.
-example : (stopped depleting (1 / 2)).real univ < 1 :=
-  ((stopped_endpoints depleting (1 / 2)).1 (by norm_num [depleting])).2
+example : (stopped depletingPool.toCapacity (1 / 2)).real univ < 1 :=
+  ((stopped_endpoints depletingPool.toCapacity (1 / 2)).1
+    (by norm_num [depletingPool, CapacityInputs.toCapacity])).2
 
-example : Tendsto (scheduledBy (stopped depleting 1)) (𝓝[<] (1 : ℝ)) (𝓝 1) ∧
-    (stopped depleting 1).real univ = 1 :=
-  (stopped_endpoints depleting 1).2 1 le_rfl (by norm_num [depleting])
+example : Tendsto (scheduledBy (stopped depletingPool.toCapacity 1)) (𝓝[<] (1 : ℝ)) (𝓝 1) ∧
+    (stopped depletingPool.toCapacity 1).real univ = 1 :=
+  (stopped_endpoints depletingPool.toCapacity 1).2 1 le_rfl
+    (by norm_num [depletingPool, CapacityInputs.toCapacity])
 
-example : (stopped depleting 2).real univ = 1 :=
-  ((stopped_endpoints depleting 2).2 1 (by norm_num) (by norm_num [depleting])).2
+example : (stopped depletingPool.toCapacity 2).real univ = 1 :=
+  ((stopped_endpoints depletingPool.toCapacity 2).2 1 (by norm_num)
+    (by norm_num [depletingPool, CapacityInputs.toCapacity])).2
 
 -- The constant-pool example really has a corner: at log 3 the left slope is 1/3 and
 -- the right slope is zero. Thus the two notions of bounded admissibility differ here.
@@ -154,9 +177,18 @@ private lemma constantPool_cdf {x : ℝ} (hx : 0 ≤ x) :
   · rw [hp]; simp [t, Real.coe_toNNReal _ hx]
   · exact hz ▸ p.mono' (show (0 : ℝ≥0) ≤ t from bot_le)
 
-example : residual risk switchTime = (1 / 2 : ℝ) / 2 := by
+private lemma switchTime_crossing : residual risk switchTime = (1 / 2 : ℝ) / 2 := by
   change (1 / 2 - (1 - Real.exp (-Real.log 3)) / 2) / (1 - (1 - Real.exp (-Real.log 3)) / 2) = _
   norm_num [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 3)]
+
+-- Every bounded minimizer is the same law at the explicit crossing, not merely no cheaper.
+example (μ : Measure ℝ≥0) (hm : BoundedLaw 1 (fun _ ↦ 1) μ)
+    (hmin : ∀ ν, BoundedLaw 1 (fun _ ↦ 1) ν → cost risk 2 (1 / 2) μ ≤ cost risk 2 (1 / 2) ν) :
+    μ = stopped constantPool.toCapacity switchTime := by
+  obtain ⟨θ, -, hroot, -, hclass, -, -⟩ := bounded_optimum_from_pool risk constantPool
+    (i := 2) (v := 1 / 2) (by norm_num) (by norm_num) (by norm_num [risk])
+  rw [(hroot switchTime).mp switchTime_crossing]
+  exact (hclass μ hm).mp hmin
 
 example : ¬ DifferentiableAt ℝ (scheduledBy (stopped constantPool.toCapacity switchTime))
     (Real.log 3) := by
