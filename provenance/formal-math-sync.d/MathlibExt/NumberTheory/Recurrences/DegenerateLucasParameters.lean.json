@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/DegenerateLucasParameters.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cbeca8f0f1201f52c8b2243a50416ffcc32a82bf08c9f2893f6230bef6f0b206", "rationale": "Move and prove lucas_degenerate_cases from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean, preserving its statement and docstring."}
+    {"path": "MathlibExt/NumberTheory/Recurrences/DegenerateLucasParameters.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69a1aec57046d7b2a2c3f3be4cbff9fb1a9e4de00820cef7e06305a22c833ac7", "rationale": "Move and prove lucas_degenerate_cases from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean, preserving its statement and docstring. Also: Use the cyclotomic root characterisation for primitive orders three and six."}
   ]
 }
