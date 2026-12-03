@@ -196,6 +196,8 @@ end CategoryTheory.EilenbergMooreCopresentation
 
 namespace CategoryTheory.Monad.EMDoctrine
 
+open scoped Lax.LaxTrans Lax.LaxTrans.LaxFunctor
+
 -- Native lax transformations recover ordinary comparison data.
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : C) :
@@ -207,5 +209,46 @@ example (C : Type u₁) [Category.{v₁} C] (T : Monad C) :
 example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
     (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : T.Algebra) :
     ((OneCell.ofBaseChange M).lift.obj A).A = F.obj A.A := rfl
+
+-- Semantic constraints have identity carrier components in both directions.
+example (X : Object.{v₁, u₁}) (A : X.monad.Algebra) :
+    Monad.Algebra.Hom.f ((semantics.mapId X).inv.toNatTrans.app A) = 𝟙 A.A := rfl
+
+example {X Y Z : Object.{v₁, u₁}} (M : OneCell X Y) (N : OneCell Y Z) (A : X.monad.Algebra) :
+    Monad.Algebra.Hom.f ((semantics.mapComp M N).hom.toNatTrans.app A) = 𝟙 _ := rfl
+
+-- Semantic action on objects and on modifications.
+example {X Y : Object.{v₁, u₁}} (M : OneCell X Y) (A : X.monad.Algebra) :
+    Monad.Algebra.a ((semantics.map M).toFunctor.obj A) =
+      (OneCell.baseChange M).comparison.app A.A ≫ (OneCell.carrier M).map A.a := rfl
+
+example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D] (T : Monad C) (S : Monad D)
+    {F Q : C ⥤ D} {M : EMBaseChange T S F} {N : EMBaseChange T S Q}
+    (α : EMBaseChange.TwoCell M N) (A : (Object.ofMonad C T).monad.Algebra) :
+    Monad.Algebra.Hom.f ((semantics.map₂ (TwoCell.ofBaseChange α)).toNatTrans.app A) =
+      α.carrier.app A.A := rfl
+
+-- The inverse free-algebra component is the categorical inverse of the comparison.
+example {X Y : Object.{v₁, u₁}} (M : OneCell X Y) [IsIso (OneCell.baseChange M).comparison]
+    (A : X.carrier) :
+    Monad.Algebra.Hom.f ((OneCell.freeIso M).inv.app A) =
+      (inv (OneCell.baseChange M).comparison).app A := rfl
+
+example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u₁} B)
+    {b c : B} (f : b ⟶ c) (A : (D.toPseudofunctor.obj b).carrier) :
+    Monad.Algebra.Hom.f ((D.freeBaseChangeIso f).inv.app A) =
+      (inv (OneCell.baseChange (D.toPseudofunctor.map f)).comparison).app A := rfl
+
+example {B : Type} [Bicategory.{0, 0} B] (D : IndexedDoctrine.{0, 0, 0, v₁, u₁} B) (b : B) :
+    (D.algebraSemantics.obj b : Type _) = (D.toPseudofunctor.obj b).monad.Algebra := rfl
+
+example {C : Type u₁} [Category.{v₁} C] [Limits.HasPullbacks C] (D : SliceIndexedDoctrine C)
+    {X Y : C} (f : X ⟶ Y) (A : (D.indexed.toPseudofunctor.obj (.mk (.op Y))).carrier) :
+    (D.reindexCarrierIso f).hom.app A =
+      (D.fiberEquivalence X).functor.map
+          ((OneCell.carrier (D.indexed.toPseudofunctor.map (.mk f.op))).map
+            ((D.fiberEquivalence Y).unitIso.hom.app A)) ≫
+        (D.reindexIso f).hom.app ((D.fiberEquivalence Y).functor.obj A) := by
+  simp [SliceIndexedDoctrine.reindexCarrierIso]
 
 end CategoryTheory.Monad.EMDoctrine

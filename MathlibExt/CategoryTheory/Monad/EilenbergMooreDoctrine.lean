@@ -10,6 +10,7 @@ module
 public import MathlibExt.CategoryTheory.Monad.EilenbergMooreBaseChange
 public import Mathlib.CategoryTheory.Bicategory.FunctorBicategory.Lax
 public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
 
 /-!
 # Ordinary Eilenberg–Moore semantics
@@ -18,8 +19,10 @@ The monadic doctrine uses the native bicategory of lax functors from the trivial
 bicategory to `Cat`, with lax transformations and modifications. Evaluation gives
 ordinary monads and carrier-changing comparisons, and their action on native
 Eilenberg–Moore algebras. Algebra semantics is a pseudofunctor to `Cat` whose identity
-and composition constraints have identity carrier components. No infinity-categorical
-coherence is asserted.
+and composition constraints have identity carrier components. An indexed doctrine is a
+pseudofunctor into this bicategory whose evaluated comparisons are invertible; its slice
+form specifies fiber equivalences with `Over X` and identifies conjugated substitution with
+`Over.pullback`. No infinity-categorical or geometric coherence is asserted.
 -/
 
 @[expose] public section
@@ -30,7 +33,7 @@ namespace CategoryTheory
 
 open Category Bicategory
 
-universe v u
+universe w₀ v₀ u₀ v u
 
 namespace Monad.EMDoctrine
 
@@ -338,6 +341,73 @@ def semantics : Pseudofunctor Object.{v, u} Cat.{v, max v u} where
     apply Monad.Algebra.Hom.ext
     change 𝟙 _ = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
     simp
+
+
+/-- A pseudofunctor from a bicategory `B` to the monadic doctrine such that, for every
+1-morphism `f`, the evaluated comparison `F ⋙ S ⟶ T ⋙ F` of `toPseudofunctor.map f`
+is invertible. -/
+structure IndexedDoctrine (B : Type u₀) [Bicategory.{w₀, v₀} B] where
+  /-- The pseudofunctor of unit-indexed monads, lax transformations and modifications. -/
+  toPseudofunctor : Pseudofunctor B Object.{v, u}
+  /-- Invertibility of each evaluated substitution comparison. -/
+  comparison_isIso : ∀ {X Y : B} (f : X ⟶ Y),
+    IsIso (OneCell.baseChange (toPseudofunctor.map f)).comparison
+
+namespace IndexedDoctrine
+
+variable {B : Type u₀} [Bicategory.{w₀, v₀} B]
+
+/-- The supplied invertibility of the evaluated comparison along `f`. -/
+instance (D : IndexedDoctrine.{w₀, v₀, u₀, v, u} B) {X Y : B} (f : X ⟶ Y) :
+    IsIso (OneCell.baseChange (D.toPseudofunctor.map f)).comparison :=
+  D.comparison_isIso f
+
+/-- Substitution along `f` identifies transported free algebras with free algebras: the hom
+carrier at `A` is the evaluated comparison component and the inverse carrier is its inverse. -/
+def freeBaseChangeIso (D : IndexedDoctrine.{w₀, v₀, u₀, v, u} B) {X Y : B} (f : X ⟶ Y) :
+    OneCell.carrier (D.toPseudofunctor.map f) ⋙ (D.toPseudofunctor.obj Y).monad.free ≅
+      (D.toPseudofunctor.obj X).monad.free ⋙ OneCell.lift (D.toPseudofunctor.map f) :=
+  OneCell.freeIso (D.toPseudofunctor.map f)
+
+/-- The pseudofunctor of algebra categories, the composite of the indexed doctrine with
+`semantics`. -/
+def algebraSemantics (D : IndexedDoctrine.{w₀, v₀, u₀, v, u} B) :
+    Pseudofunctor B Cat.{v, max v u} :=
+  D.toPseudofunctor.comp semantics
+
+end IndexedDoctrine
+
+/-- An indexed monadic doctrine on the slices of `C`. Its fiber over `X` is equivalent to
+`Over X`, and the substitution carrier along `f : X ⟶ Y`, conjugated by these equivalences,
+is isomorphic to `Over.pullback f`. -/
+structure SliceIndexedDoctrine (C : Type u) [Category.{v} C] [Limits.HasPullbacks C] where
+  /-- The indexed doctrine on the locally discrete bicategory of `Cᵒᵖ`. -/
+  indexed : IndexedDoctrine.{v, v, u, v, u} (LocallyDiscrete Cᵒᵖ)
+  /-- The equivalence between the fiber over `X` and the slice `Over X`. -/
+  fiberEquivalence (X : C) :
+    (indexed.toPseudofunctor.obj (.mk (.op X))).carrier ≌ Over X
+  /-- The conjugated substitution carrier along `f` is pullback along `f`. -/
+  reindexIso {X Y : C} (f : X ⟶ Y) :
+    (fiberEquivalence Y).inverse ⋙ OneCell.carrier (indexed.toPseudofunctor.map (.mk f.op)) ⋙
+      (fiberEquivalence X).functor ≅ Over.pullback f
+
+namespace SliceIndexedDoctrine
+
+variable {C : Type u} [Category.{v} C] [Limits.HasPullbacks C]
+
+/-- Cancelling the source fiber equivalence by its unit gives
+`carrier_f ⋙ e_X ≅ e_Y ⋙ Over.pullback f`; at `A` its forward component is
+`e_X(carrier_f(unit_A)) ≫ reindexIso_(e_Y A)`. -/
+def reindexCarrierIso (D : SliceIndexedDoctrine C) {X Y : C} (f : X ⟶ Y) :
+    OneCell.carrier (D.indexed.toPseudofunctor.map (.mk f.op)) ⋙
+        (D.fiberEquivalence X).functor ≅
+      (D.fiberEquivalence Y).functor ⋙ Over.pullback f :=
+  (Functor.leftUnitor _).symm ≪≫
+    Functor.isoWhiskerRight (D.fiberEquivalence Y).unitIso _ ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (D.fiberEquivalence Y).functor (D.reindexIso f)
+
+end SliceIndexedDoctrine
 
 end Monad.EMDoctrine
 
