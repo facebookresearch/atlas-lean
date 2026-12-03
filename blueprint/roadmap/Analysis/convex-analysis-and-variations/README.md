@@ -67,3 +67,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 ## Further constructions and comparisons
 
 - [Monotone and direct methods](monotone-and-direct-methods/README.md)
+
+- [Monotone operators](monotone-operators/README.md)
+- [Proximal and moreau calculus](proximal-and-moreau-calculus/README.md)
+- [Relative interiors](relative-interiors/README.md)
