@@ -58,16 +58,18 @@ theorem columnComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     (P.columnAugmentation p).f 0 ≫ ((ChainComplex.single₀ C).map (f.f p)).f 0
   rw [P.columnComplexMap_f_zero, Q.columnAugmentation_f_zero,
     P.columnAugmentation_f_zero, ChainComplex.single₀_map_f_zero]
-  simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom hw p
+  change (colZeroMap w ≫ Q.aug).f p = (P.aug ≫ f).f p
+  exact HomologicalComplex.congr_hom hw p
 
 /-- The actual Nat restriction of the cycles map of the flipped bicomplex map. -/
 def cyclesComplexMap (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (w : P.bicomplex ⟶ Q.bicomplex) (p : ℤ) :
     hCycles P.bicomplex p ⟶ hCycles Q.bicomplex p :=
   (ComplexShape.embeddingDownNatToInt.restrictionFunctor C).map
-    (((cyclesFunctor C (ComplexShape.down ℤ) p).mapHomologicalComplex
+    (((HomologicalComplex.cyclesFunctor C (ComplexShape.down ℤ) p).mapHomologicalComplex
       (ComplexShape.down ℤ)).map
-        ((flipFunctor C (ComplexShape.down ℤ) (ComplexShape.down ℤ)).map w))
+        ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℤ)
+          (ComplexShape.down ℤ)).map w))
 
 @[simp]
 theorem cyclesComplexMap_f_zero (P : CartanEilenbergResolutionInt A)
@@ -88,8 +90,11 @@ theorem cyclesComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     (P.cyclesAugmentation p).f 0 ≫ ((ChainComplex.single₀ C).map (cyclesMap f p)).f 0
   rw [P.cyclesComplexMap_f_zero, Q.cyclesAugmentation_f_zero,
     P.cyclesAugmentation_f_zero, ChainComplex.single₀_map_f_zero]
+  change cyclesMap (colZeroMap w) p ≫ cyclesMap Q.aug p =
+    cyclesMap P.aug p ≫ cyclesMap f p
   have h := congrArg (fun g : (P.bicomplex.flip).X 0 ⟶ B => cyclesMap g p) hw
-  simpa only [cyclesMap_comp] using h
+  exact (cyclesMap_comp (colZeroMap w) Q.aug p).symm.trans
+    (h.trans (cyclesMap_comp P.aug f p))
 
 /-- The actual total augmentation respects an actual augmentation square. -/
 @[reassoc]
@@ -113,8 +118,10 @@ theorem mappedAugmentation_square (P : CartanEilenbergResolutionInt A)
     (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) :
     colZeroMap (F.mapBicomplexIntFunctor.map w) ≫ Q.mappedAugmentation F =
       P.mappedAugmentation F ≫ (F.mapHomologicalComplex (ComplexShape.down ℤ)).map f := by
-  have h := (F.mapHomologicalComplex (ComplexShape.down ℤ)).congr_map hw
-  simpa only [Functor.map_comp] using h
+  let G := F.mapHomologicalComplex (ComplexShape.down ℤ)
+  change G.map (colZeroMap w) ≫ G.map Q.aug = G.map P.aug ≫ G.map f
+  exact (G.map_comp (colZeroMap w) Q.aug).symm.trans
+    ((G.congr_map hw).trans (G.map_comp P.aug f))
 
 /-- The mapped original total augmentations respect the actual mapped square. -/
 @[reassoc]
