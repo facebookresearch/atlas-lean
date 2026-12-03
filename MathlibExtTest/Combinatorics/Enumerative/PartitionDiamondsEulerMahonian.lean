@@ -70,3 +70,25 @@ example :
     eulerMahonian (MvPowerSeries (Fin 2) ℤ) 1 (X 0 ^ 2 * X 1 ^ 2) (X 0) *
       eulerMahonian (MvPowerSeries (Fin 2) ℤ) 2 (X 0 ^ 0 * X 1 ^ 1) (X 0) at h
   simpa only [eulerMahonian_one, pow_zero, pow_one, one_mul] using h
+
+-- The zero-weight diagram contributes one term even with no factors (N = 0).
+example : Set.ncard {a : ℕ →₀ ℕ |
+    (∀ k f : ℕ, 1 ≤ f → f ≤ 2 → a (k * 3 + f) ≤ a (k * 3) ∧
+      a ((k+1) * 3) ≤ a (k * 3 + f)) ∧
+      (a.support.filter fun p => p % 3 = 0).sum a = 0} = 1 := by
+  have h := schmidtPartitionDiamond_genFun 2 (by decide) 0 0 le_rfl
+  simp only [Finset.Icc_eq_empty_of_lt (by decide : 0 < 1), Finset.prod_empty, one_mul,
+    PowerSeries.coeff_mk, PowerSeries.coeff_one, ite_true] at h
+  exact_mod_cast h
+
+-- If the sole nonzero link is 1, each of the two fold coordinates can be 0 or 1.
+private noncomputable def oneLink (x y : Fin 2) : ℕ →₀ ℕ :=
+  Finsupp.single 0 1 + Finsupp.single 1 x.val + Finsupp.single 2 y.val
+
+example : Function.Injective (fun p : Fin 2 × Fin 2 => oneLink p.1 p.2) := by
+  intro p q h
+  apply Prod.ext
+  · apply Fin.ext
+    simpa [oneLink, Finsupp.single_apply] using congrArg (fun a : ℕ →₀ ℕ => a 1) h
+  · apply Fin.ext
+    simpa [oneLink, Finsupp.single_apply] using congrArg (fun a : ℕ →₀ ℕ => a 2) h
