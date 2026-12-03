@@ -43,17 +43,19 @@ theorem hasProjectiveDimensionLE_tensorProduct_of_flat {R : Type u} {S : Type v}
       map f := ModuleCat.ofHom (AlgebraTensorModule.lTensor S S f.hom)
       map_id _ := ModuleCat.hom_ext AlgebraTensorModule.lTensor_id
       map_comp f g := ModuleCat.hom_ext (AlgebraTensorModule.lTensor_comp (A := S) (M := S) g.hom f.hom) }
-  have : F.Additive :=
+  haveI : F.Additive :=
     { map_add := fun {_ _} f g ↦ ModuleCat.hom_ext (map_add (AlgebraTensorModule.lTensor S S) f.hom g.hom) }
-  have : F.PreservesHomology := by
+  haveI : F.PreservesHomology := by
     apply Functor.preservesHomology_of_map_exact
     intro C hC
     rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hC ⊢
     exact Module.Flat.lTensor_exact S hC
-  have : PreservesFiniteLimits F := F.preservesFiniteLimits_of_preservesHomology
-  have : PreservesFiniteColimits F := F.preservesFiniteColimits_of_preservesHomology
-  exact ModuleCat.hasProjectiveDimensionLE_map F (fun P _ ↦ by
+  haveI : PreservesFiniteLimits F := F.preservesFiniteLimits_of_preservesHomology
+  haveI : PreservesFiniteColimits F := F.preservesFiniteColimits_of_preservesHomology
+  haveI : F.PreservesProjectiveObjects := by
+    refine ⟨fun P _ ↦ ?_⟩
     change Projective (ModuleCat.of S (S ⊗[R] P))
-    infer_instance) M n h
+    infer_instance
+  exact ModuleCat.hasProjectiveDimensionLE_map F M n h
 
 end ModuleCat
