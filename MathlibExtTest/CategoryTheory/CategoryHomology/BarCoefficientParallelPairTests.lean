@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.CategoryHomology.BarFunctoriality
+import MathlibExt.CategoryTheory.CategoryHomology.BarLinear
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Algebra.Bilinear
@@ -213,3 +214,22 @@ example : (readBar 3 6 1).hom ((coefficientBarMap α 1).hom edgePoint) ≠
   decide
 
 end BarCoefficientParallelPairTests
+
+section GeneralScalarLinearity
+
+universe wS uJ vJ uV vV
+
+variable {S : Type wS} [Semiring S]
+  {J : Type uJ} [Category.{vJ} J]
+  {V : Type uV} [Category.{vV} V] [Preadditive V] [CategoryTheory.Linear S V]
+  [HasCoproducts.{max uJ vJ} V]
+  {M N : J ⥤ V}
+
+-- This calls the exported bar instance for an arbitrary semiring and category.
+-- No Functor.Linear hypothesis or integer specialization supplies the property.
+example (s : S) (α : M ⟶ N) :
+    (coefficientBarSimplicialFunctor (C := J) (A := V)).map (s • α) =
+      s • (coefficientBarSimplicialFunctor (C := J) (A := V)).map α :=
+  (coefficientBarSimplicialFunctor (C := J) (A := V)).map_smul s α
+
+end GeneralScalarLinearity
