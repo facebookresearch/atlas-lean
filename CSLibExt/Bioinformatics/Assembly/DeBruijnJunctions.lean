@@ -166,12 +166,12 @@ def junctionPositions (S : Finset (List α)) (k : ℕ) : Finset (List α × ℕ)
 /-- **Junction-flanked substring of complete genomes.** For a finite set `S` of strings and
 `k : ℕ`, a string `t` is junction-flanked when it is a substring (a contiguous infix) of a string
 of `S` with at least `k + 1` letters, its first and its last `k`-mer are junctions of the de Bruijn
-graph `G(S, k)` (`IsJunction`), and its other `k`-mers are not. With at least `k + 1` letters, the
-first and the last `k`-mer are two different occurrences.
+graph `G(S, k)` (`IsJunction`), and its other `k`-mers are not.
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 3 (the set `T` of Observation 1). -/
+arXiv:1602.05856, Section 3 (the set `T` of Observation 1, defined there for one string and with
+no bound on the length; the bound of at least `k + 1` letters is added here). -/
 def IsJunctionFlanked (S : Finset (List α)) (k : ℕ) (t : List α) : Prop :=
   (∃ s ∈ S, t <:+: s) ∧ k + 1 ≤ t.length ∧ (∀ v ∈ (kmers k t).head?, IsJunction S k v) ∧
     (∀ v ∈ (kmers k t).getLast?, IsJunction S k v) ∧
@@ -207,7 +207,8 @@ may coincide), it is non-branching (no vertex but the first and the last is a ju
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 2. -/
+arXiv:1602.05856, Section 2 (paths, non-branching paths and maximal ones; a path there may be a
+single vertex, and at least one edge is required here). -/
 def IsMaximalNonBranchingPath (S : Finset (List α)) (k : ℕ) (p : List (List α)) : Prop :=
   IsNonBranchingPath S k p ∧
     ∀ w, ¬IsNonBranchingPath S k (w :: p) ∧ ¬IsNonBranchingPath S k (p ++ [w])
@@ -220,7 +221,9 @@ edge from its first to its last vertex, which removes its inner vertices.
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 2. -/
+arXiv:1602.05856, Section 2 (compaction replaces the edges of each maximal non-branching path by
+one edge; removing the inner vertices that it leaves without edges, and the bound of at least one
+edge on the paths, are added here). -/
 def compactedVertices (S : Finset (List α)) (k : ℕ) : Set (List α) :=
   {v | v ∈ vertices S k ∧ ∀ p, IsMaximalNonBranchingPath S k p → v ∉ p.tail.dropLast}
 
@@ -231,7 +234,8 @@ vertex, so the compacted graph is a multigraph whose edges are these paths.
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 2. -/
+arXiv:1602.05856, Section 2 (compaction of the maximal non-branching paths; the bound of at least
+one edge on the paths is added here). -/
 def compactedEdges (S : Finset (List α)) (k : ℕ) : Set (List (List α)) :=
   {p | IsMaximalNonBranchingPath S k p}
 
@@ -240,7 +244,8 @@ positions `(s, i)` of strings, the `k`-mers `(s.drop i).take k` at the positions
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 3 (the graph implied by the junction positions). -/
+arXiv:1602.05856, Section 3 (the graph implied by the junction positions, there for the junction
+positions only). -/
 def positionVertices (k : ℕ) (C : Finset (List α × ℕ)) : Finset (List α) :=
   C.image fun x => (x.1.drop x.2).take k
 
@@ -251,7 +256,8 @@ positions `(s, i)` and `(s, j)` of `C`: `i < j`, and no `(s, l)` with `i < l < j
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 3 (an edge for every two consecutive junction positions). -/
+arXiv:1602.05856, Section 3 (an edge for every two consecutive junction positions, there for the
+junction positions only). -/
 def positionEdges (k : ℕ) (C : Finset (List α × ℕ)) : Finset (List (List α)) :=
   ((C ×ˢ C).filter fun x => x.1.1 = x.2.1 ∧ x.1.2 < x.2.2 ∧
       ∀ y ∈ C, y.1 = x.1.1 → ¬(x.1.2 < y.2 ∧ y.2 < x.2.2)).image
@@ -369,11 +375,6 @@ section Structure
 
 variable [DecidableEq α] {S : Finset (List α)} {k : ℕ}
 
-private theorem getElem_idx {β : Type*} {l : List β} {a b : ℕ} (h : a = b) (ha : a < l.length) :
-    l[a] = l[b]'(h ▸ ha) := by
-  subst h
-  rfl
-
 theorem mem_vertices_of_mem_edges_left {u v : List α} (h : (u, v) ∈ edges S k) :
     u ∈ vertices S k := by
   obtain ⟨s, hs, i, hi, rfl, -⟩ := mem_edges.mp h
@@ -486,7 +487,7 @@ theorem IsNonBranchingPath.inner {p : List (List α)} (hp : IsNonBranchingPath S
     omega
   refine List.mem_iff_getElem.mpr ⟨l - 1, hl', ?_⟩
   rw [List.getElem_dropLast, List.getElem_tail]
-  exact getElem_idx (by omega) _
+  exact getElem_congr_idx (by omega)
 
 private theorem head?_map_range {β : Type*} (f : ℕ → β) (m : ℕ) :
     ((List.range (m + 1)).map f).head? = some (f 0) := by
@@ -508,7 +509,7 @@ private theorem mem_tail_dropLast_iff {β : Type*} {p : List β} {v : β} :
   · rintro ⟨l, hl0, hl, rfl⟩
     refine ⟨l - 1, by simp only [List.length_dropLast, List.length_tail]; omega, ?_⟩
     rw [List.getElem_dropLast, List.getElem_tail]
-    exact getElem_idx (by omega) _
+    exact getElem_congr_idx (by omega)
 
 -- A window of a string of `S` whose first and last `k`-mers are junctions and whose other
 -- `k`-mers are not is a maximal non-branching path.
@@ -612,7 +613,7 @@ theorem IsMaximalNonBranchingPath.isJunction_ends {p : List (List α)}
         exact hJ
       · rcases Nat.lt_or_ge (l + 1) p.length with hl1 | hl1
         · exact hinner l hl0 hl1
-        · rw [getElem_idx (show l = p.length - 1 by omega)]
+        · rw [getElem_congr_idx (show l = p.length - 1 by omega)]
           exact hJ
     · rcases Nat.eq_zero_or_pos l with rfl | hl0
       · refine ⟨p[p.length - 2], List.getElem_mem _, ?_⟩
@@ -697,7 +698,7 @@ theorem IsMaximalNonBranchingPath.isJunction_ends {p : List (List α)}
         have hnj : ¬IsJunction S k p[l + 1] := by
           rcases Nat.lt_or_ge (l + 2) p.length with hl1 | hl1
           · exact hinner (l + 1) (by omega) hl1
-          · rw [getElem_idx (show l + 1 = p.length - 1 by omega)]
+          · rw [getElem_congr_idx (show l + 1 = p.length - 1 by omega)]
             exact hJ
         have := eq_of_inDeg_le_one (degrees_of_not_isJunction hnj).1
           (hpath.edge l (l + 1) rfl (by omega)) (heq ▸ hwe)
@@ -710,7 +711,7 @@ theorem IsMaximalNonBranchingPath.isJunction_ends {p : List (List α)}
         rw [List.getElem_tail]
         rcases Nat.lt_or_ge (l + 2) p.length with hl1 | hl1
         · exact hinner (l + 1) (by omega) hl1
-        · rw [getElem_idx (show l + 1 = p.length - 1 by omega)]
+        · rw [getElem_congr_idx (show l + 1 = p.length - 1 by omega)]
           exact hJ
 
 -- A non-branching path is maximal exactly when its first and its last vertex are junctions.
@@ -742,7 +743,7 @@ theorem isMaximalNonBranchingPath_iff {p : List (List α)} :
         rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl))
       rw [List.tail_append_of_ne_nil hne, List.dropLast_concat, List.mem_iff_getElem]
       exact ⟨p.length - 2, by simp only [List.length_tail]; omega, by
-        rw [List.getElem_tail]; exact getElem_idx (by omega) _⟩
+        rw [List.getElem_tail]; exact getElem_congr_idx (by omega)⟩
 
 instance (S : Finset (List α)) (k : ℕ) : DecidablePred (IsMaximalNonBranchingPath S k) :=
   fun _ => decidable_of_iff _ isMaximalNonBranchingPath_iff.symm
@@ -1002,7 +1003,8 @@ table's.
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856, Section 4, Algorithms 1 and 2. -/
+arXiv:1602.05856, Section 4, Algorithms 1 and 2 (the set data structure there is given here by its
+answers to the queries). -/
 def filterJunctions (S : Finset (List α)) (k : ℕ) (ans : List α → α ⊕ α → Bool)
     (C : Finset (List α × ℕ)) : Finset (List α × ℕ) :=
   C.filter fun x => StaysMarked S k (ans ((x.1.drop x.2).take k)) ((x.1.drop x.2).take k)
@@ -1401,22 +1403,6 @@ universe u
 
 variable [DecidableEq α]
 
-theorem expApprox_nonneg_le_one (m n h : ℕ) : 0 ≤ expApprox m n h ∧ expApprox m n h ≤ 1 := by
-  unfold expApprox
-  have hx : -(h : ℝ) * n / m ≤ 0 := by
-    apply div_nonpos_of_nonpos_of_nonneg _ (Nat.cast_nonneg m)
-    have : (0 : ℝ) ≤ h * n := by positivity
-    linarith [neg_mul (h : ℝ) n]
-  have h1 := Real.exp_le_one_iff.mpr hx
-  have h2 := Real.exp_pos (-(h : ℝ) * n / m)
-  exact ⟨Real.rpow_nonneg (by linarith) _,
-    Real.rpow_le_one (by linarith) (by linarith) (Nat.cast_nonneg h)⟩
-
-theorem expApprox_natCast_eq (m n h : ℕ) :
-    expApprox m n h = (1 - Real.exp (-(h * n / m))) ^ h := by
-  unfold expApprox
-  rw [Real.rpow_natCast, neg_mul, neg_div]
-
 /-- **Junction positions determine the compacted de Bruijn graph.** Let `S` be a finite set of
 strings over a finite alphabet and `1 ≤ k`, and let `G(S, k)` be the de Bruijn graph of `S`
 (`vertices`, `edges`), with `E` edges.
@@ -1450,8 +1436,11 @@ strings over a finite alphabet and `1 ≤ k`, and let `G(S, k)` be the de Bruijn
 
 Source: I. Minkin, S. Pham and P. Medvedev, *TwoPaCo: an efficient algorithm to build the
 compacted de Bruijn graph from many complete genomes*, Bioinformatics 33(24) (2017) 4024–4032,
-arXiv:1602.05856: Section 3 (Observation 1 and the graph implied by the junction positions),
-Section 4 (Algorithms 1 and 2) and Section 7 (the expected number of false-positive junctions). -/
+arXiv:1602.05856: Section 3 (Observation 1, stated there for one string, without the bounds of at
+least `k + 1` letters on `T` and at least one edge on `P`, and without `1 ≤ k`; and the graph
+implied by the junction positions), Section 4 (Algorithms 1 and 2, with the set data structure
+given by its answers) and Section 7 (the expected number of false-positive junctions, under the
+independence assumption made there). -/
 theorem junctionPositions_determine_compacted [Fintype α] (S : Finset (List α)) {k : ℕ}
     (hk : 1 ≤ k) :
     Set.BijOn (kmers k) {t | IsJunctionFlanked S k t} {p | IsMaximalNonBranchingPath S k p} ∧
@@ -1486,7 +1475,7 @@ theorem junctionPositions_determine_compacted [Fintype α] (S : Finset (List α)
   · obtain ⟨hin, hout⟩ := degrees_of_mem_links hv
     obtain ⟨h3, h3'⟩ := card_absent_queries hk hα hv
     exact ⟨hin, hout, h3, h3'⟩
-  · obtain ⟨hq0, hq1⟩ := expApprox_nonneg_le_one b (edges S k).card h
+  · obtain ⟨hq0, hq1⟩ := expApprox_nonneg_le_one (Nat.cast_nonneg h) b (edges S k).card
     exact integral_card_falseJunctions hk hα hq0 hq1 hmeas hsound hrate hindep
 
 end Main

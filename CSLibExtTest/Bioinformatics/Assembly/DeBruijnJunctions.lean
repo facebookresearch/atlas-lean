@@ -31,7 +31,7 @@ throws on a disagreement.
 namespace Cslib.Bioinformatics.Assembly.DeBruijnJunctions
 
 open Cslib.Bioinformatics.Assembly.DeBruijn MeasureTheory ProbabilityTheory
-open Cslib.Algorithms.Lean.BloomFilter (expApprox)
+open Cslib.Algorithms.Lean.BloomFilter (expApprox expApprox_nonneg_le_one)
 
 /-- A DNA string over `Fin 4`: `A, C, G, T` as `0, 1, 2, 3`. -/
 def dna (s : String) : List (Fin 4) :=
@@ -171,10 +171,10 @@ end Coins
 -- number of false-positive junctions is `7 (1 - (1 - q) ^ 6)` for the seven links.
 example (b h : ℕ) :
     ∫ ω, ((falseJunctions S₁ 2 (coinAnswers S₁ 2 ω)).card : ℝ) ∂(coinMeasure S₁ 2
-      ⟨expApprox b (edges S₁ 2).card h, expApprox_nonneg_le_one _ _ _⟩) =
+      ⟨expApprox b (edges S₁ 2).card h, expApprox_nonneg_le_one (Nat.cast_nonneg _) _ _⟩) =
       (links S₁ 2).card * (1 - (1 - expApprox b (edges S₁ 2).card h) ^ 6) := by
   obtain ⟨hmeas, hsound, hrate, hindep⟩ := coinAnswers_model S₁ 2
-    ⟨expApprox b (edges S₁ 2).card h, expApprox_nonneg_le_one _ _ _⟩
+    ⟨expApprox b (edges S₁ 2).card h, expApprox_nonneg_le_one (Nat.cast_nonneg _) _ _⟩
   exact ((junctionPositions_determine_compacted.{0, 0} S₁ (by decide)).2.2.2.2.2 (by decide)).2 b h
     |>.2 _ _ hmeas hsound hrate hindep
 
