@@ -21,6 +21,18 @@ private abbrev dec (p : ℕ) := Fin.revPerm (n := p)
 -- In three concentric arcs the two nested pairs overlap. The rightmost endpoint counts.
 private def nested : Matching 3 := ⟨Fin.rev, by decide +kernel⟩
 
+-- The empty pattern has no position, even when the two proposed starts coincide.
+example : ¬OccursAt nested (inc 0) 0 0 ∧ occurrences nested (inc 0) = 0 := by decide +kernel
+
+example {n : ℕ} (M : Matching n) (π : Equiv.Perm (Fin 0)) :
+    (∀ i j, ¬OccursAt M π i j) ∧ occurrences M π = 0 := by
+  simp [occurrences, OccursAt]
+
+-- At every length, a positive count means at least one pair of blocks realizes the pattern.
+example {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) :
+    0 < occurrences M π ↔ ∃ i j, OccursAt M π i j := by
+  simp [occurrences, Finset.card_pos, Finset.Nonempty]
+
 example : occurrences nested (dec 2) = 2 ∧ occurrences nested (inc 2) = 0 ∧
     occurrences nested (dec 3) = 1 ∧ occurrences nested (inc 1) = 3 := by decide +kernel
 

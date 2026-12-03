@@ -39,9 +39,10 @@ instance (n : ℕ) : Nonempty (Matching n) :=
 
 /-- The pattern `π` occurs with left block starting at `i` and right block starting at `j`.
 Its permutation lists the left partners in right-block order, so left offset `t` is joined
-to right offset `π.symm t`. The two blocks may abut. -/
+to right offset `π.symm t`. The two blocks may abut. By convention an empty pattern occurs
+at no position. -/
 def OccursAt {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * n)) : Prop :=
-  ∃ h : i.val + p ≤ j.val, j.val + p ≤ 2 * n ∧
+  0 < p ∧ ∃ h : i.val + p ≤ j.val, j.val + p ≤ 2 * n ∧
     ∀ t : Fin p, (M.val ⟨i.val + t.val, by have := t.isLt; omega⟩).val = j.val + (π.symm t).val
 
 instance {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * n)) :
@@ -49,18 +50,17 @@ instance {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * 
   unfold OccursAt
   infer_instance
 
-/-- For a nonempty pattern, its left block determines the position of its right block. -/
+/-- The left block of an occurrence determines the position of its right block. -/
 theorem rightStart_unique {n p : ℕ} {M : Matching n} {π : Equiv.Perm (Fin p)}
-    {i j j' : Fin (2 * n)} (hp : 0 < p) (h : OccursAt M π i j) (h' : OccursAt M π i j') :
-    j = j' := by
-  obtain ⟨_, _, e⟩ := h
-  obtain ⟨_, _, e'⟩ := h'
+    {i j j' : Fin (2 * n)} (h : OccursAt M π i j) (h' : OccursAt M π i j') : j = j' := by
+  obtain ⟨hp, _, _, e⟩ := h
+  obtain ⟨_, _, _, e'⟩ := h'
   exact Fin.ext (Nat.add_right_cancel ((e ⟨0, hp⟩).symm.trans (e' ⟨0, hp⟩)))
 
-/-- Number of occurrences of a nonempty pattern, counting its distinct left starts. The empty
-pattern is assigned count zero. -/
+/-- Number of occurrences of `π`, counting the left starts at which it occurs. In particular,
+the empty pattern has count zero. -/
 def occurrences {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) : ℕ :=
-  (Finset.univ.filter fun i ↦ 0 < p ∧ ∃ j, OccursAt M π i j).card
+  (Finset.univ.filter fun i ↦ ∃ j, OccursAt M π i j).card
 
 /-- Number of size-`n` matchings having exactly `k` occurrences of `π`. Comparing in `ℤ`
 extends the counts by zero to negative indices. -/
@@ -80,7 +80,7 @@ theorem count_of_neg {n p : ℕ} (π : Equiv.Perm (Fin p)) {k : ℤ} (hk : k < 0
 private theorem leftEndpoint {n p : ℕ} {M : Matching n} {π : Equiv.Perm (Fin p)}
     {i j : Fin (2 * n)} (h : OccursAt M π i j) (t : Fin p) :
     ∃ v : Fin (2 * n), v.val = i.val + t.val ∧ v < M.val v := by
-  obtain ⟨hij, _, pair⟩ := h
+  obtain ⟨_, hij, _, pair⟩ := h
   refine ⟨⟨i.val + t.val, by have := t.isLt; omega⟩, rfl, ?_⟩
   change i.val + t.val < (M.val _).val
   rw [pair t]
@@ -111,16 +111,16 @@ theorem occurrences_lt_size {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p
     simp only [Finset.card_univ, Fintype.card_fin] at h
     omega
   have hL : L.Nonempty := Finset.card_pos.mp (by omega)
-  let S := Finset.univ.filter fun i ↦ 0 < p ∧ ∃ j, OccursAt M π i j
+  let S := Finset.univ.filter fun i ↦ ∃ j, OccursAt M π i j
   have hsub : S ⊆ L := by
     intro i hi
-    obtain ⟨_, j, hj⟩ := (Finset.mem_filter.mp hi).2
+    obtain ⟨j, hj⟩ := (Finset.mem_filter.mp hi).2
     obtain ⟨v, hv, hleft⟩ := leftEndpoint hj ⟨0, by omega⟩
     have he : v = i := Fin.ext (by simpa using hv)
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, he ▸ hleft⟩
   have hproper : ¬L ⊆ S := by
     intro h
-    obtain ⟨_, j, hj⟩ := (Finset.mem_filter.mp (h (L.max'_mem hL))).2
+    obtain ⟨j, hj⟩ := (Finset.mem_filter.mp (h (L.max'_mem hL))).2
     obtain ⟨v, hv, hleft⟩ := leftEndpoint hj ⟨1, by omega⟩
     have hle := L.le_max' v (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hleft⟩)
     change v.val ≤ (L.max' hL).val at hle
