@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/UpperWythoffUnsumPalindrome.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d12bdc886cc5ac693ebb30871eb81a90440e09f8a2d114ac102570dd12d19e25", "rationale": "Moved the palindrome theorem from WantedExt/Combinatorics/Enumerative/WalnutOeisProblemsWanted.lean when it was proved, with the same declaration name and statement. Also: share the identification of gap words with finite blocks for the convergence proof. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/WalnutOeisProblemsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: prove the upper Wythoff unsum palindrome prefix criterion in this module. Also: share the central Fibonacci word formula between the prefix and convergence proofs. Also: Prove upperWythoffUnsumPalindrome_succ using the central Fibonacci word, keeping the wanted name, statement and docstring. Also: Expose the first five gap words through the finite-block computation. Also: Keep the finite-prefix regression helper off the graph."}
+  ]
+}

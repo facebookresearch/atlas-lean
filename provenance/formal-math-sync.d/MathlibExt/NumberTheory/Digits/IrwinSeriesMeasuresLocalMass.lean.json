@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesMeasuresLocalMass.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74695db828d103c3a7def8d68305429738b6dc5ba0d81e8f29eb447618c17eed", "rationale": "Moved from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add the proved `irwinMeasure_halfOpen_local_mass` beside the open-interval theorem, moved from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean with the same name, statement and docstring, and factor both proofs through shared lemmas that assume every contributing digit string begins with the prefix. Also: Prove the deeper half-open cylinder formula using the index condition on endpoint strings."}
+  ]
+}
