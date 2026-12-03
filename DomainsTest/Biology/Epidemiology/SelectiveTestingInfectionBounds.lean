@@ -131,24 +131,45 @@ example : P.real (infectedLow : Set (Fin 10)) ≤
     P.real (positive : Set (Fin 10)) + 4 / 5 * P.real (tested : Set (Fin 10))ᶜ +
       2 / 3 * P[|(tested : Set (Fin 10))].real (positive : Set (Fin 10))ᶜ *
         P.real (tested : Set (Fin 10)) :=
-  (infectionRate_bounds P infectedLow.measurableSet tested.measurableSet positive.measurableSet
-    positive_subset spec_low untested_low negative_low).1.2.2.2
+  ((infectionRate_bounds P infectedLow.measurableSet tested.measurableSet positive.measurableSet
+    positive_subset (2 / 5) (4 / 5) (1 / 3) (2 / 3)).2 spec_low untested_low negative_low).1.2.2
 
 example : P.real (positive : Set (Fin 10)) + 2 / 5 * P.real (tested : Set (Fin 10))ᶜ +
       1 / 3 * P[|(tested : Set (Fin 10))].real (positive : Set (Fin 10))ᶜ *
         P.real (tested : Set (Fin 10)) ≤ P.real (infectedHigh : Set (Fin 10)) :=
-  (infectionRate_bounds P infectedHigh.measurableSet tested.measurableSet positive.measurableSet
-    positive_subset spec_high untested_high negative_high).1.2.2.1
+  ((infectionRate_bounds P infectedHigh.measurableSet tested.measurableSet positive.measurableSet
+    positive_subset (2 / 5) (4 / 5) (1 / 3) (2 / 3)).2 spec_high untested_high negative_high).1.2.1
 
--- Specificity on the tested is one: the tested uninfected people `3` and `4` all test negative.
-example : P[|(tested : Set (Fin 10)) ∩ (infectedLow : Set (Fin 10))ᶜ].real
-    (positive : Set (Fin 10))ᶜ = 1 := by
-  have hpos : 0 < P.real ((tested : Set (Fin 10)) ∩ (infectedLow : Set (Fin 10))ᶜ) := by
-    rw [← Finset.coe_compl, ← Finset.coe_inter, real_coe,
-      show (tested ∩ infectedLowᶜ).card = 2 by decide]
-    norm_num
-  exact ((infectionRate_bounds P infectedLow.measurableSet tested.measurableSet
-    positive.measurableSet positive_subset spec_low untested_low negative_low).1.1 hpos).1 spec_low
+private lemma positive_pos : 0 < P.real (positive : Set (Fin 10)) := by
+  rw [real_coe, show positive.card = 2 by decide]
+  norm_num
+
+private lemma tested_uninfected_pos :
+    0 < P.real ((tested : Set (Fin 10)) ∩ (infectedLow : Set (Fin 10))ᶜ) := by
+  rw [← Finset.coe_compl, ← Finset.coe_inter, real_coe,
+    show (tested ∩ infectedLowᶜ).card = 2 by decide]
+  norm_num
+
+-- Specificity on the tested is one: the tested uninfected people `3` and `4` both test negative.
+private lemma specificity_low :
+    P[|(tested : Set (Fin 10)) ∩ (infectedLow : Set (Fin 10))ᶜ].real (positive : Set (Fin 10))ᶜ =
+      1 := by
+  rw [← Finset.coe_compl, ← Finset.coe_compl, ← Finset.coe_inter, cond_real_coe,
+    show (tested ∩ infectedLowᶜ ∩ positiveᶜ).card = 2 by decide,
+    show (tested ∩ infectedLowᶜ).card = 2 by decide]
+  norm_num
+
+-- Positive results are correct, hence specificity is one ...
+example :
+    P[|(tested : Set (Fin 10)) ∩ (infectedLow : Set (Fin 10))ᶜ].real (positive : Set (Fin 10))ᶜ =
+      1 :=
+  ((infectionRate_bounds P infectedLow.measurableSet tested.measurableSet positive.measurableSet
+    positive_subset 0 1 0 1).1 positive_pos tested_uninfected_pos).1 spec_low
+
+-- ... and conversely, specificity one gives correct positive results.
+example : P[|(positive : Set (Fin 10))].real infectedLow = 1 :=
+  ((infectionRate_bounds P infectedLow.measurableSet tested.measurableSet positive.measurableSet
+    positive_subset 0 1 0 1).1 positive_pos tested_uninfected_pos).2 specificity_low
 
 -- The infection rate of the tested is `P(C | T) = 3/5` for `{0, 1, 2, 5, 6}`, the lower end of
 -- `[P(R | T) + L₁₀ P(Rᶜ | T), P(R | T) + U₁₀ P(Rᶜ | T)] = [3/5, 4/5]`.
@@ -161,8 +182,8 @@ example : P[|(tested : Set (Fin 10))].real (infectedLow : Set (Fin 10)) ∈
         1 / 3 * P[|(tested : Set (Fin 10))].real (positive : Set (Fin 10))ᶜ)
       (P[|(tested : Set (Fin 10))].real positive +
         2 / 3 * P[|(tested : Set (Fin 10))].real (positive : Set (Fin 10))ᶜ) :=
-  (infectionRate_bounds P infectedLow.measurableSet tested.measurableSet positive.measurableSet
-    positive_subset spec_low untested_low negative_low).2.2.1.1
+  ((infectionRate_bounds P infectedLow.measurableSet tested.measurableSet positive.measurableSet
+    positive_subset (2 / 5) (4 / 5) (1 / 3) (2 / 3)).2 spec_low untested_low negative_low).2.2.1.1
 
 /-! ### Random testing
 
@@ -200,21 +221,41 @@ example : P.real (infectedRandom : Set (Fin 10)) =
       show (tested ∩ positiveRandomᶜ ∩ infectedRandom).card = 1 by decide,
       show (tested ∩ positiveRandomᶜ).card = 4 by decide]
     norm_num
-  exact (infectionRate_bounds P infectedRandom.measurableSet tested.measurableSet
-    positiveRandom.measurableSet hsub hspec h₀ h₁₀).2.2.1.2 hindep
+  exact ((infectionRate_bounds P infectedRandom.measurableSet tested.measurableSet
+    positiveRandom.measurableSet hsub 0 1 0 1).2 hspec h₀ h₁₀).2.2.1.2 hindep
 
-/-! ### A stratum of probability `0`
+/-! ### An empty stratum
 
-When everyone is tested, `P(C | Tᶜ)` is `0` by convention, so `infectionRate_bounds` needs
-`L₀ ≤ 0 ≤ U₀`; the stratum form needs nothing of `L₀` and `U₀`. Here everyone is tested, half of
-the people test positive, and everyone is infected. -/
+When everyone is tested, `P(Tᶜ) = 0`, so `P(C | Tᶜ) = 0` by the convention and the interval for the
+untested must contain `0`. Here everyone is tested, people `0` and `1` (a fifth of the population)
+test positive, and people `0`–`4` are infected, so `P(C | T ∩ Rᶜ) = 3/8`. With the intervals
+`[0, 1/2]` and `[1/4, 1/2]`, the bounds are `1/5 + (1/4)(4/5) = 2/5` and `1/5 + (1/2)(4/5) = 3/5`,
+around `P(C) = 1/2`. -/
 
-example : P.real (univ : Set (Fin 10)) ∈
-    Set.Icc (P.real (positive : Set (Fin 10)) + 1 / 2 * P.real (univ : Set (Fin 10))ᶜ +
-        1 * P.real (univ ∩ (positive : Set (Fin 10))ᶜ))
-      (P.real (positive : Set (Fin 10)) + 1 * P.real (univ : Set (Fin 10))ᶜ +
-        1 * P.real (univ ∩ (positive : Set (Fin 10))ᶜ)) :=
-  measureReal_mem_Icc_of_strata P MeasurableSet.univ positive.measurableSet (subset_univ _)
-    (by rw [univ_inter]) (by simp) (by simp)
+private def everyone : Finset (Fin 10) := Finset.univ
+private def infectedAll : Finset (Fin 10) := {0, 1, 2, 3, 4}
+
+example : P.real (positive : Set (Fin 10)) + 0 * P.real (everyone : Set (Fin 10))ᶜ +
+      1 / 4 * P[|(everyone : Set (Fin 10))].real (positive : Set (Fin 10))ᶜ *
+        P.real (everyone : Set (Fin 10)) ≤ P.real (infectedAll : Set (Fin 10)) := by
+  have hsub : (positive : Set (Fin 10)) ⊆ everyone := by
+    rw [Finset.coe_subset]
+    decide
+  have hspec : P[|(positive : Set (Fin 10))].real infectedAll = 1 := by
+    rw [cond_real_coe, show (positive ∩ infectedAll).card = 2 by decide,
+      show positive.card = 2 by decide]
+    norm_num
+  have h₀ : P[|(everyone : Set (Fin 10))ᶜ].real infectedAll ∈ Set.Icc (0 : ℝ) (1 / 2) := by
+    rw [← Finset.coe_compl, cond_real_coe, show (everyoneᶜ ∩ infectedAll).card = 0 by decide,
+      show (everyoneᶜ).card = 0 by decide]
+    norm_num
+  have h₁₀ : P[|(everyone : Set (Fin 10)) ∩ (positive : Set (Fin 10))ᶜ].real infectedAll ∈
+      Set.Icc (1 / 4 : ℝ) (1 / 2) := by
+    rw [← Finset.coe_compl, ← Finset.coe_inter, cond_real_coe,
+      show (everyone ∩ positiveᶜ ∩ infectedAll).card = 3 by decide,
+      show (everyone ∩ positiveᶜ).card = 8 by decide]
+    norm_num
+  exact ((infectionRate_bounds P infectedAll.measurableSet everyone.measurableSet
+    positive.measurableSet hsub 0 (1 / 2) (1 / 4) (1 / 2)).2 hspec h₀ h₁₀).1.2.1
 
 end Domains.Biology.Epidemiology.SelectiveTestingInfectionBounds.Tests
