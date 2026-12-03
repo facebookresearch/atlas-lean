@@ -48,7 +48,8 @@ example : (W.galoisPointsLocalMap L).hom 0 = 0 := by
 
 example (P Q : (W.toAffine⁄(AlgebraicClosure K)).Point)
     (h : (W.galoisPointsLocalMap L).hom P = (W.galoisPointsLocalMap L).hom Q) : P = Q :=
-  W.galoisPointsLocalMap_injective L h
+  WeierstrassCurve.Affine.Point.map_injective
+    (Field.absoluteGaloisGroup.algebraicClosureAlgHom K L) h
 
 variable {V : Type v} (f : V → Type u) [∀ v, Field (f v)] [∀ v, Algebra K (f v)]
   [∀ v, DecidableEq (AlgebraicClosure (f v))]
