@@ -16,9 +16,14 @@ open BooleanCube
 example : bitFlipMass 1 (fun _ : Fin 1 ↦ true) (fun _ ↦ false) = 1 := by
   norm_num [bitFlipMass]
 
--- The empty word still has unit mass, even when the sign is genuinely randomized.
-example : randomSignJointMass (1 / 2) (fun _ : BoolCube 0 ↦ 1 / 2) true (fun i ↦ i.elim0) =
-    3 / 4 := by
+-- The normalized PMF, not just its real-valued mass formula, distinguishes the two signs
+-- of a genuinely randomized profile even on the empty word.
+example : let u := fun _ : BoolCube 0 ↦ (1 / 2 : ℝ)
+    let p := randomSignJoint (1 / 2) (by constructor <;> norm_num) u
+      (by intro x; constructor <;> norm_num [u])
+    p (true, fun i ↦ i.elim0) = ENNReal.ofReal (3 / 4) ∧
+      p (false, fun i ↦ i.elim0) = ENNReal.ofReal (1 / 4) := by
+  change ENNReal.ofReal _ = _ ∧ ENNReal.ofReal _ = _
   norm_num [randomSignJointMass, signMass, cubeVal, bitFlipMass]
 
 -- A deterministic sign reveals its input bit at zero noise. Here the expected matching atom
