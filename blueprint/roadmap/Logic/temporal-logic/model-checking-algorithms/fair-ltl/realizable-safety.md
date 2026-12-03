@@ -14,4 +14,5 @@ The finite bad-prefix argument uses the definition of safety given above and the
 
 ## Sources
 
+- C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008, §3.5.3, Definition 3.54 and Theorem 3.55: the action-based version and its finite-prefix proof. The state-based LTL version above is stated in the lecture below.
 - J.-P. Katoen, [*Model Checking*, Lecture 14: Fairness](https://moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019-lecture14-slides.pdf), RWTH Aachen, 2019, slides 19 and 21, “Realisable Fairness” and “Realisable Fairness and Safety”; [Lecture 3, Safety and Liveness Properties](https://moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019_handout_lec3.pdf), definition of safety by bad prefixes.

@@ -1,4 +1,4 @@
-# Linear-time model checking under fairness
+# Realizable fairness preserves linear-time safety
 
 In a transition system with no terminal states, restricting to fair initial paths leaves every linear-time safety judgment unchanged if every reachable state admits a fair continuation for the stated LTL fairness assumption.
 

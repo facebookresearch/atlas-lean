@@ -20,4 +20,5 @@ Expand pathwise implication on each initial run. An unfair run satisfies the imp
 
 ## Sources
 
+- C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008, Remark 5.44 (reduction to ordinary LTL model checking).
 - J.-P. Katoen, [*Model Checking*, Lecture 14: Fairness](https://moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019-lecture14-slides.pdf), RWTH Aachen, 2019, slide 24, “Fair LTL Model Checking”.
