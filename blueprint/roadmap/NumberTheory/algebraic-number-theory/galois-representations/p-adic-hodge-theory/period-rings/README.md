@@ -19,9 +19,9 @@ The folder has pages for:
    $H^n_{\mathrm{cont}}(G_K/H, W^H) \cong H^n_{\mathrm{cont}}(G_K, W)$ for $n \ge 0$ (Propositions 14.3.2 and 14.3.3), proved by
    hand in degrees $n \ge 2$, as there is no Hochschild–Serre spectral sequence for continuous cochains with such
    coefficients (the preliminary version leaves the injectivity argument in those degrees unfinished, n. 8); the
-   inflation–restriction sequence in degree $1$ for continuous $1$-cocycles with such coefficients, and, for a finite
-   Galois extension $K'/K$ and a $C$-representation $W$ of $G_K$, the restriction isomorphism
-   $H^1_{\mathrm{cont}}(G_K, W) \cong H^1_{\mathrm{cont}}(G_{K'}, W)^{\mathrm{Gal}(K'/K)}$ onto the $\mathrm{Gal}(K'/K)$-invariants of the
+   inflation–restriction sequence in degree $1$ for continuous $1$-cocycles (Fontaine–Ouyang, §1.5, Proposition 1.113),
+   and, for a continuous character $\eta$ of $G_K$ and a finite Galois extension $K'/K$ inside its splitting field, the restriction isomorphism
+   $H^1_{\mathrm{cont}}(G_K, C(\eta)) \cong H^1_{\mathrm{cont}}(G_{K'}, C(\eta))^{\mathrm{Gal}(K'/K)}$ onto the $\mathrm{Gal}(K'/K)$-invariants of the
    cohomology of the subgroup, the cohomology of the finite group $\mathrm{Gal}(K'/K)$ vanishing in positive degrees on
    $\mathbb{Q}$-vector spaces (proof of Theorem 14.3.4); the continuous cohomology of the procyclic group
    $\Gamma_{K_m} = \mathrm{Gal}(K_\infty/K_m)$ on $\hat K_\infty(i)$, in degree $1$ through, for $m$ sufficiently large, the
@@ -32,7 +32,9 @@ The folder has pages for:
    extension with a continuous semilinear action of the absolute Galois group of the residue field (Brinon–Conrad,
    Lemma 3.2.6), which identifies $C(\eta)$ with $C$ as $C$-representations of $G_{K'}$ for a continuous character $\eta$
    of $G_K$ and a finite Galois extension $K'/K$ over which $\eta$ is unramified, with ordinary Galois descent along
-   $K'/K$ for $K'$-vector spaces with a $K'$-semilinear action of $\mathrm{Gal}(K'/K)$;
+   $K'/K$ for $K'$-vector spaces with a $K'$-semilinear action of $\mathrm{Gal}(K'/K)$; Ax's approximation lemma and
+   the Ax–Sen–Tate theorem $C^H = \hat L$ are pages of
+   [Galois invariants of the p-adic complex numbers](../../galois-invariants-of-the-p-adic-complex-numbers/README.md);
 2. the ring $R$ and its properties, the map $\theta$, the element $t$ and the ring $A_{\mathrm{cris}}$ (Chapter 5,
    Definition 5.4, Theorem 5.5; §6.2, Propositions 6.11, 6.19, 6.22; §7.1.1–7.1.3, Definitions 7.1, 7.3, Propositions
    7.4–7.8), and Fontaine's logarithm (§7.1.4): the series (7.12) on $U_R^1 = \{x \in R : v(x - 1) \ge 1\}$, which does
@@ -78,7 +80,7 @@ The folder has pages for:
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4, Chapters 4–9, at the locators above.
+  §1.4, §1.5, Chapters 4–9, at the locators above.
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
   <https://math.stanford.edu/~conrad/papers/notes.pdf>: §14.1 (the Tate–Sen conditions, in Sen's situation for an
   infinitely ramified character whose image contains $\mathbb{Z}_p$ as an open subgroup, Lemma 14.1.3, and Lemma

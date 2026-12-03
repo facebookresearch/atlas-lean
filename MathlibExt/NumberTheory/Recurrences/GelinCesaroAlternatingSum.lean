@@ -22,14 +22,25 @@ an algebraic proof of the derivative identity, including when `p = 0`. Where the
 denominators are nonzero, the identity splits the Gelin–Cesàro summand into consecutive
 boundary terms, which telescope after multiplying by the alternating sign.
 
+For two real sequences satisfying the Fibonacci recurrence at every integer index, the
+four-term mixed Gelin–Cesàro identity holds at every pair of integer indices `k` and `r`,
+even when either sequence is identically zero. The proof polarizes the same sign-changing
+quadratic expression: the two factors of the correction change sign together, so their
+product is independent of `k`.
+
 ## References
 
 - Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer
-  Sequences 27 (2024), Article 24.6.2, Proposition 9, equation (61), p. 21, and
-  Proposition 11, p. 22. https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
+  Sequences 27 (2024), Article 24.6.2, pp. 1–57, Proposition 9, equation (61), p. 21,
+  Proposition 11, p. 22, and Proposition 42, p. 45.
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
 - A. F. Horadam and A. G. Shannon, *Generalization of identities of Catalan and others*,
   Portugaliae Mathematica 44 (1987), pp. 137–148, identity (2.5) with $Q = -1$.
   This is the Gelin–Cesàro identity underlying Adegoke's derivative form.
+- Adegoke's Section 5.2.1 (p. 43) cites S. Vajda, *Fibonacci and Lucas Numbers, and the
+  Golden Section: Theory and Applications*, Dover Press, 2008, Identity 28, for the
+  underlying gibonacci Cassini identity. The two-sequence proof reuses the local
+  `generalized_fibonacci_gelin_cesaro_alternating_sum.signed_seed`.
 -/
 
 namespace MetaMathlibExt
@@ -174,5 +185,80 @@ public theorem generalized_fibonacci_gelin_cesaro_alternating_sum
       simp only [B, boundary, pow_zero, Nat.cast_zero, zero_add, one_mul, pow_succ]
       field_simp [h₁, h₂, h₃, h₄]
       ring
+
+open generalized_fibonacci_gelin_cesaro_alternating_sum in
+/-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
+$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
+$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and put
+$e_G = G_0^2 - G_1^2 + G_0 G_1$. Then for all integers $k$ and $r$,
+$$
+H_{k+r-2} G_{k-1} G_{k+1} G_{k+2} + G_{k-2} H_{k+r-1} G_{k+1} G_{k+2} +
+G_{k-2} G_{k-1} H_{k+r+1} G_{k+2} + G_{k-2} G_{k-1} G_{k+1} H_{k+r+2} =
+4 H_{k+r} G_k^3 - 2 e_G G_0 (H_{r+2} + H_r) + 2 e_G G_1 (H_{r+1} + H_{r-1}).
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 42
+(`jis-2024-24.6.2-prop-42`). -/
+public theorem gibonacci_gelin_cesaro_two_sequence
+    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
+    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r : ℤ) :
+    H (k + r - 2) * G (k - 1) * G (k + 1) * G (k + 2) +
+        G (k - 2) * H (k + r - 1) * G (k + 1) * G (k + 2) +
+        G (k - 2) * G (k - 1) * H (k + r + 1) * G (k + 2) +
+        G (k - 2) * G (k - 1) * G (k + 1) * H (k + r + 2) =
+      4 * H (k + r) * G k ^ 3 -
+        2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
+        2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1)) := by
+  let J (i : ℤ) := H (i + r)
+  let S (i : ℤ) := G i + J i
+  have hJ (i : ℤ) : J (i + 2) = J (i + 1) + J i := by
+    simpa only [J, add_right_comm i _ r] using hH (i + r)
+  have hS (i : ℤ) : S (i + 2) = S (i + 1) + S i := by
+    dsimp only [S]
+    rw [hG i, hJ i]
+    ring
+  let Q (W : ℤ → ℝ) (i : ℤ) := W i * W (i + 1) + W i ^ 2 - W (i + 1) ^ 2
+  -- The cross term is the polarization of the sign-changing quadratic expression.
+  let B (i : ℤ) := Q S i - Q G i - Q J i
+  have sign (W : ℤ → ℝ) (hW : ∀ i : ℤ, W (i + 2) = W (i + 1) + W i) :
+      Q W k = (-1 : ℝ) ^ k * Q W 0 := by
+    simpa only [Q, one_mul, zero_add] using
+      (signed_seed (p := 1) (by simpa only [one_mul] using hW) k).symm
+  have hB : B k = (-1 : ℝ) ^ k * B 0 := by
+    dsimp only [B]
+    rw [sign S hS, sign G hG, sign J hJ]
+    ring
+  have hprod : Q G k * B k = Q G 0 * B 0 := by
+    rw [sign G hG, hB]
+    calc
+      _ = ((-1 : ℝ) ^ k * (-1 : ℝ) ^ k) * (Q G 0 * B 0) := by ring
+      _ = _ := by rw [← mul_zpow]; norm_num
+  have back (W : ℤ → ℝ) (hW : ∀ i : ℤ, W (i + 2) = W (i + 1) + W i) (i : ℤ) :
+      W (i - 1) = W (i + 1) - W i ∧ W (i - 2) = 2 * W i - W (i + 1) := by
+    have h₁ : W (i + 1) = W i + W (i - 1) := by
+      simpa only [sub_add_cancel, show i - 1 + 2 = i + 1 by omega] using hW (i - 1)
+    have h₂ : W i = W (i - 1) + W (i - 2) := by
+      simpa only [sub_add_cancel, show i - 2 + 1 = i - 1 by omega] using hW (i - 2)
+    have hprev : W (i - 1) = W (i + 1) - W i := by
+      rw [eq_sub_iff_add_eq, add_comm]
+      exact h₁.symm
+    refine ⟨hprev, ?_⟩
+    calc
+      _ = W i - W (i - 1) := by
+        rw [eq_sub_iff_add_eq, add_comm]
+        exact h₂.symm
+      _ = _ := by rw [hprev]; ring
+  calc
+    _ = 4 * H (k + r) * G k ^ 3 - 2 * (Q G k * B k) := by
+      obtain ⟨hg₁, hg₂⟩ := back G hG k
+      obtain ⟨hh₁, hh₂⟩ := back H hH (k + r)
+      dsimp only [B, Q, S, J]
+      rw [hg₁, hg₂, hh₁, hh₂, hG k, hH (k + r), show k + 1 + r = k + r + 1 by omega]
+      ring
+    _ = _ := by
+      rw [hprod]
+      simp only [B, Q, S, J, zero_add, hH r, (back H hH r).1]
+      ring_nf
 
 end MetaMathlibExt
