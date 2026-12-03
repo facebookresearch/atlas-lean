@@ -66,23 +66,6 @@ public theorem_wanted card_identityProduct_period_eq_sum_smallestPeriod (G : Typ
       ∑ d ∈ k.divisors, Set.ncard {x : Fin n → G | (List.ofFn x).prod = 1 ∧
         x ∘ ⇑((finRotate n) ^ d) = x ∧ ∀ l, 0 < l → l < d → x ∘ ⇑((finRotate n) ^ l) ≠ x}
 
-/-- **Identity-product necklaces with a given smallest period.** Let $G$ be a finite group, let
-$n \ge 1$ and let $k$ be a divisor of $n$. The number of rotation orbits of size $k$ of $n$-tuples
-$(x_1, \dots, x_n) \in G^n$ with $x_1 x_2 \cdots x_n = 1$ (identity-product $n$-necklaces of
-smallest period $k$) is
-$$\frac{1}{k} \sum_{d \mid k} \mu(k/d)\, N(n/d)\, |G|^{d-1},$$
-where $\mu$ is the Möbius function and $N(e)$ is the number of $g \in G$ with $g^e = 1$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 18
-(`jis-2026-26.4.6-cor-18`). -/
-public theorem_wanted identityProductNecklace_count_smallestPeriod (G : Type*) [Group G]
-    [Fintype G] [DecidableEq G] (n k : ℕ) (hn : 0 < n) (hk : k ∣ n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
-        O = tupleRotationOrbit x ∧ O.ncard = k} : ℚ) =
-      (1 / k : ℚ) * ∑ d ∈ k.divisors, (μ (k / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
-
 /-- **Counting necklaces with product in a conjugation-closed set.** Let $G$ be a finite group,
 let $K \subseteq G$ be closed under conjugation ($g k g^{-1} \in K$ for all $g \in G$ and
 $k \in K$), and let $n \ge 1$. The number of rotation orbits of $n$-tuples

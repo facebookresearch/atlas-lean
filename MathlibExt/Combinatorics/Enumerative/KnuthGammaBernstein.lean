@@ -29,13 +29,14 @@ polynomial identity (Equation (61)), derived by shifted Legendre reflection, to 
 For natural `n` and real `v > -1`, evaluating the Bernstein form at two gives
 Theorem 17's first weighted alternating sum.
 The even-index sum of Corollary 2 follows by evaluating the Bernstein form at zero.
+For the odd-index sum, set the second index of equation (14) to one and scale by $2^n$.
 For Equation (28), the transform also gives Equation (38) when the left exponents
 have the parity of their indices on the summation interval and `-1 < v.re`.
 
 ## References
 
 * Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related Sums*,
-  INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equation (16) (p. 7);
+  INTEGERS 26 (2026), Article A19, pp. 1–24: Corollary 2, equations (16) and (17) (p. 7);
   Theorem 11, part 2, equation (38) (p. 13), using Lemma 1 (equations (10) and (11));
   Corollary 3; Theorem 15, equation (50) (p. 17); Theorem 17, first identity (p. 18);
   and Proposition 7, equation (62) (p. 23).
@@ -728,5 +729,65 @@ public theorem sum_neg_one_pow_gammaBinom_of_poly_identity (s n m r : ℕ)
     gammaBinom_natCast]
   push_cast
   ring
+
+/-- **Odd-index binomial sum with inverse generalized binomial coefficients.**
+Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\Gamma(u-w+1))$ for the generalized binomial
+coefficient of complex $u$, $w$, which for natural $u$, $w$ is the ordinary binomial coefficient.
+For every natural number $n$ and every real $v > -1$,
+$$
+\sum_{k=1}^{\lceil n/2 \rceil} \binom{n}{2k-1} \frac{2^n}{2^{2k}} \binom{2k}{k}
+\binom{(2k+v)/2}{k}^{-1}
+= \frac{1}{2} \binom{2n+v+2}{(2n+v+2)/2} \binom{n+v+1}{v/2}^{-1} -
+\binom{2n+v}{(2n+v)/2} \binom{n+v}{v/2}^{-1}.
+$$
+
+This is equation (17) of the source, the case $n = 1$ of its two-parameter identity (14), whose
+parameter $m$ is called $n$ here.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Corollary 2 (`integers-2026-A19-cor-2`). -/
+public theorem sum_choose_two_mul_sub_one_inv_gammaBinom (n : ℕ) (v : ℝ)
+    (hv : -1 < v) :
+    ∑ k ∈ Icc 1 ((n + 1) / 2),
+        (n.choose (2 * k - 1) : ℂ) * 2 ^ n / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+          (gammaBinom ((2 * k + v) / 2) k)⁻¹ =
+      1 / 2 * gammaBinom (2 * n + v + 2) ((2 * n + v + 2) / 2) *
+          (gammaBinom (n + v + 1) (v / 2))⁻¹ -
+        gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹ := by
+  let a := gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
+  let b := gammaBinom (2 * n + v + 2) ((2 * n + v + 2) / 2) *
+    (gammaBinom (n + v + 1) (v / 2))⁻¹
+  let s := ∑ k ∈ Icc 1 ((n + 1) / 2),
+    (n.choose (2 * k - 1) : ℂ) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) *
+      (gammaBinom ((2 * k + v) / 2) k)⁻¹
+  have hs : a / (2 : ℂ) ^ n - b / 2 ^ (n + 1) = -s := by
+    have h := knuth_old_sum_gammaBinom_shift n 1 v hv
+    rw [ite_eq_right (by decide : ¬ Even (1 : ℕ)), show (1 + 1 : ℕ) = 2 by decide,
+      sum_range_succ, sum_range_one] at h
+    refine Eq.trans ?_ (h.trans ?_)
+    · dsimp only [a, b]
+      norm_num
+      rw [show (2 : ℂ) + 2 * n + v = 2 * n + v + 2 by ring,
+        show (1 : ℂ) + n + v = n + v + 1 by ring, Nat.add_comm 1 n]
+      ring
+    · dsimp only [s]
+      congr 1
+      refine sum_congr rfl fun k _ ↦ ?_
+      rw [show (1 + 2 * k - 1 : ℕ) = 2 * k by omega, Nat.cast_one,
+        show 2 * (k : ℂ) + 1 - 1 = 2 * k by ring,
+        show 2 * (k : ℂ) / 2 = k by ring,
+        show 2 * (k : ℂ) = ((2 * k : ℕ) : ℂ) by push_cast; rfl,
+        gammaBinom_natCast]
+  calc
+    _ = (2 : ℂ) ^ n * s := by
+      dsimp only [s]
+      rw [mul_sum]
+      exact sum_congr rfl fun k _ ↦ by ring
+    _ = b / 2 - a := by
+      have h₂ : (2 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+      rw [← neg_neg s, ← hs, pow_succ]
+      field_simp
+      ring
+    _ = _ := by dsimp only [a, b]; ring
 
 end MetaMathlibExt
