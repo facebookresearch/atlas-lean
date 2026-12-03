@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Portions of this file are adapted from
-`SyntheticGeometry/FormalGeometry/InternalLinearHomRepresentability.lean`:
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua
--/
 module
 
 public import Mathlib.CategoryTheory.Yoneda
@@ -27,8 +20,6 @@ A candidate object equipped with a limiting fork for the linearity equations is 
 isomorphic to the internal linear Hom. The forward and inverse comparisons preserve both
 the ambient inclusion and evaluation. These fixed-source results need only the indicated
 closed objects and the defining equalizer.
-
-Adapted from `SyntheticGeometry/FormalGeometry/InternalLinearHomRepresentability.lean`.
 -/
 
 @[expose] public section
