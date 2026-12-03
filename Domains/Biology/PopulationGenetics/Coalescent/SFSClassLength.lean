@@ -36,19 +36,26 @@ open Finset VariableSFS KingmanBlockCounting MeasureTheory
 pair survival `exp(-cumRate η t)` on `(0,∞)`. These are conditions on the coalescent clock;
 measurability of `η` itself is not a field. -/
 structure Admissible (η : ℝ → ℝ) : Prop where
+  /-- Size is strictly positive at each nonnegative calendar time. -/
   pos : ∀ t, 0 ≤ t → 0 < η t
+  /-- The reciprocal size is integrable on every finite interval from zero to `t ≥ 0`. -/
   localRate : ∀ t, 0 ≤ t → IntervalIntegrable (fun s => (η s)⁻¹) volume 0 t
+  /-- Two-lineage survival has finite integral over the positive calendar half-line. -/
   pairSurvival : IntegrableOn (fun t => Real.exp (-cumRate η t)) (Set.Ioi 0)
 
-/-- `epochMean η n k = ∫_{t>0} Pₙₖ(Rη(t)) dt`, where `Pₙₖ` is Tavaré's transition probability
-and `Rη = cumRate η`. For `2 ≤ k ≤ n` it is the finite mean time spent with `k` lineages when
-the occupation is integrable; a nonintegrable occupation gives Lean's integral value zero. -/
+/-- The raw integral `∫_{t>0} Pₙₖ(Rη(t)) dt`, with `Rη = cumRate η`, is defined for
+every `η`; a nonintegrable integrand gives zero. In the time-changed Kingman model, a positive
+size with locally integrable reciprocal gives a nonnegative increasing clock. For that clock,
+`2 ≤ k ≤ n`, and integrable occupation probability, this is the finite expected time with
+`k` lineages. Integrability alone does not turn an arbitrary clock into such a model. -/
 def epochMean (η : ℝ → ℝ) (n k : ℕ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), tavareProb n k (cumRate η t)
 
-/-- For `1 ≤ b < n`, the unnormalized expected length subtending `b` leaves is the sum over
-`k = 2,…,n` of `sfsKernel n b k * epochMean η n k`, with `θ = 2`. Each nonintegrable epoch
-contributes zero under the integral convention; outside the class range no length is claimed. -/
+/-- The raw sum over `k = 2,…,n` of `sfsKernel n b k * epochMean η n k`, with `θ = 2`.
+Under the time-changed Kingman model with a positive size, locally integrable reciprocal and
+integrable occupation probabilities, this is the expected length subtending `b` leaves for
+`1 ≤ b < n`. Each nonintegrable term uses zero; the raw sum for arbitrary `η` is not thereby
+an expected length. -/
 def classLength (η : ℝ → ℝ) (n b : ℕ) : ℝ := variableSFS 2 n (epochMean η n) b
 
 /-- The state with `i + 2` lineages corresponding to first-wait coordinate `i`. -/
