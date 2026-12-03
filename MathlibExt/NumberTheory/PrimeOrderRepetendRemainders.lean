@@ -66,7 +66,8 @@ public theorem long_division_remainders_erase_one_eq_small_bases (n L b m : ℕ)
     exact ha₁ this
   · rintro ⟨⟨ha₂, han⟩, ho⟩
     have haL : (a : ZMod n) ^ L = 1 := by rw [← ho, pow_orderOf_eq_one]
-    obtain ⟨j, hj, he⟩ := hB.eq_pow_of_pow_eq_one (ξ := (a : ZMod n) / (m : ZMod n)) (by simp [div_pow, haL, hM])
+    obtain ⟨j, hj, he⟩ := hB.eq_pow_of_pow_eq_one (ξ := (a : ZMod n) / (m : ZMod n))
+      (by simp [div_pow, haL, hM])
     refine ⟨by omega, j, hj, ?_⟩
     have hmba : (m : ZMod n) * b ^ j = a := by rw [he, mul_div_cancel₀ _ hM₀]
     have hv := congrArg ZMod.val hmba

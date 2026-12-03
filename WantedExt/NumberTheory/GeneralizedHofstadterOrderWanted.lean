@@ -52,23 +52,6 @@ Theorem 1 (`jis-2026-26.3.3-thm-1`). -/
 public theorem_wanted hofstadterF_le_succ {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     hofstadterF k n ≤ hofstadterF (k + 1) n
 
-/-- **Fibres of the iterated Hofstadter functions.** Let $k \ge 1$ and $j \ge 0$. Let $F_k$ be the
-generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point, beginning with
-$k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every other letter $i$ to $i + 1$,
-let $L_k(m)$ be the length of the word $\tau_k(x_k[0] \cdots x_k[m-1])$, and write $f^j$ for the
-$j$-fold iterate of a function $f$. Then for every $n \ge 1$, the set of $m$ with $F_k^j(m) = n$
-is the interval $L_k^j(n-1) < m \le L_k^j(n)$; and for every $m \ge 1$,
-$L_k^j(F_k^j(m) - 1) < m \le L_k^j(F_k^j(m))$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Theorem 6 (`jis-2026-26.3.3-thm-6`). -/
-public theorem_wanted hofstadterF_iterate_preimage_eq_Ioc {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
-    (∀ n, 1 ≤ n →
-      (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n)) ∧
-      (∀ m, 1 ≤ m →
-        (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧ m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m))
-
 /-- **The letters of $x_k$ from the increments of the iterates of $F_k$.** Let $k \ge 1$, let $F_k$
 be the generalized Hofstadter function with $j$-th iterate $F_k^j$ ($F_k^0$ the identity), and
 let $x_k = x_k[0]\,x_k[1] \cdots$ be the fixed point of the substitution $\tau_k$
@@ -85,28 +68,6 @@ public theorem_wanted hofWord_eq_iff_hofstadterF_iterate_diff {k : ℕ} (hk : 1 
         (hofstadterF k)^[j - 1] (n + 1) = (hofstadterF k)^[j - 1] n + 1 ∧
           (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n)) ∧
       (hofWord k n = k ↔ (hofstadterF k)^[k - 1] (n + 1) = (hofstadterF k)^[k - 1] n + 1)
-
-/-- **Monotonicity and asymptotics of the Hofstadter constants.** For each integer $k \ge 1$ let
-$\alpha_k$ be a positive zero of $X^k + X - 1$ and $\beta_k$ a positive zero of
-$X^k - X^{k-1} - 1$. Then for every $k \ge 1$ we have $\alpha_k < \alpha_{k+1}$,
-$\beta_{k+1} < \beta_k$, $1 + 1/k \le \beta_k \le 1 + 1/\sqrt{k}$ and
-$\sqrt{k} \le \beta_k^{k-1} \le k$. Moreover $\beta_k \to 1$ and $\alpha_k \to 1$ as
-$k \to \infty$, and $\alpha_k = 1 - \ln k / k + o(\ln k / k)$ and
-$\beta_k = 1 + \ln k / k + o(\ln k / k)$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 13 and Definition 12 (`jis-2026-26.3.3-prop-13`). -/
-public theorem_wanted hofstadter_roots_monotone_asymptotics (α β : ℕ → ℝ)
-    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
-    (hβ : ∀ k, 1 ≤ k → 0 < β k ∧ β k ^ k - β k ^ (k - 1) - 1 = 0) :
-    (∀ k, 1 ≤ k → α k < α (k + 1)) ∧ (∀ k, 1 ≤ k → β (k + 1) < β k) ∧
-      (∀ k : ℕ, 1 ≤ k →
-        1 + 1 / (k : ℝ) ≤ β k ∧ β k ≤ 1 + 1 / Real.sqrt k ∧
-          Real.sqrt k ≤ β k ^ (k - 1) ∧ β k ^ (k - 1) ≤ k) ∧
-      Tendsto β atTop (𝓝 1) ∧ Tendsto α atTop (𝓝 1) ∧
-      (fun k : ℕ => α k - (1 - Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) ∧
-      (fun k : ℕ => β k - (1 + Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k)
 
 /-- **Limits of Hofstadter iterates and letter frequencies.** Let $k \ge 1$ and $j \ge 0$, let
 $\alpha > 0$ satisfy $\alpha^k + \alpha - 1 = 0$ and let $\beta > 0$ satisfy

@@ -11,6 +11,7 @@ $\delta$ exist, linear ones included.
 - [Closed Hamming ball](ball.md)
 - [Size of a Hamming ball](card-ball.md)
 - [Size of a Hamming ball of fixed-length words](card-ball-fin.md)
+- [Unfolding of Mathlib's q-ary entropy function](qary-entropy-eq.md)
 - [Volume of a Hamming ball, entropy upper bound](sum-choose-mul-pow-le-exp.md)
 - [The central binomial term](central-term-ge.md)
 - [The largest term of a Hamming-ball volume](choose-mul-pow-ge.md)
