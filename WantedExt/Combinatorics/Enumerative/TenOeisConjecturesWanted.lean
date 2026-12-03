@@ -13,17 +13,16 @@ Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal 
 Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
-Stated: Theorem 5 (arithmetic progressions of `[n]`),
-Theorem 6 (digit insertion and the digit sum), Theorem 8
-(the Bala-Somos parity conjectures from A067567 and A305123), Lemmas 9-11 and Theorem 12 (the
-ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15 (cevians), and Theorem 16 and
-Corollaries 17 and 21 (intersections and regions in the two-fan construction). Theorems 18 and 20
-and Corollary 19 stay blocked (see the source audit table).
+Stated: Theorem 5 (arithmetic progressions of `[n]`), Theorem 6 (digit insertion and the digit sum),
+Lemmas 9-11 and Theorem 12 (the ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15
+(cevians), and Theorem 16 and Corollaries 17 and 21 (intersections and regions in the two-fan
+construction). Theorems 18 and 20 and Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
 module imports: Lemma 1 (`fried_alternating_binomial_identity`) and Theorem 2
 (`coeff_diag_trinomial_product_eq_franel`).
-Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) is proved in
+Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) and Theorem 8
+(the Bala–Somos parity conjectures, `bala_somos_partition_parity`) are proved in
 `MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour`, which this
 module imports.
 Lemma 11 is proved in `MathlibExt.Combinatorics.Enumerative.CeilCotSingleton`.
@@ -39,13 +38,11 @@ public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.LinearAlgebra.AffineSpace.Independent
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
-public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Topology.Connected.Clopen
 public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Enumerative.ArithProgCountDivisorSummatory
