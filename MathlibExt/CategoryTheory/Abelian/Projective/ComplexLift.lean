@@ -57,6 +57,7 @@ private theorem liftAugmentedFZero_comp (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
   have : Projective (K.X 0) := hK 0
   change Projective.factorThru (ε.f 0 ≫ ((single₀ C).map f).f 0) (ρ.f 0) ≫ ρ.f 0 = _
   rw [Projective.factorThru_comp, single₀_map_f_zero]
+  rfl
 
 private def liftAugmentedFOne (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
     (ε : K ⟶ (single₀ C).obj Y) (ρ : L ⟶ (single₀ C).obj Z)
@@ -67,8 +68,9 @@ private def liftAugmentedFOne (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
   have : Projective (K.X 1) := hK 1
   let g : K.X 1 ⟶ L.X 0 := K.d 1 0 ≫ liftAugmentedFZero f K L ε ρ hK
   have hg : g ≫ ρ.f 0 = 0 := by
-    dsimp only [g]
-    rw [Category.assoc, liftAugmentedFZero_comp]
+    have : Projective (K.X 0) := hK 0
+    dsimp only [g, liftAugmentedFZero]
+    rw [Category.assoc, Projective.factorThru_comp]
     have hε : K.d 1 0 ≫ ε.f 0 = 0 := by
       rw [← ε.comm 1 0, HomologicalComplex.single_obj_d, comp_zero]
     rw [← Category.assoc, hε, zero_comp]
@@ -143,8 +145,11 @@ theorem liftToAugmentedExact_commutes (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
   intro n
   cases n with
   | zero =>
-    simpa only [HomologicalComplex.comp_f, single₀_map_f_zero] using
-      liftToAugmentedExact_f_zero_comp f K L ε ρ hK h₀ hS
+    have : Projective (K.X 0) := hK 0
+    simp only [HomologicalComplex.comp_f]
+    rw [liftToAugmentedExact, ChainComplex.mkHom_f_0]
+    dsimp only [liftAugmentedFZero]
+    exact Projective.factorThru_comp _ _
   | succ n =>
     exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 Z
       (n + 1) (by omega)).eq_of_tgt _ _
