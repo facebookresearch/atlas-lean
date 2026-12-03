@@ -38,7 +38,7 @@ for the logistic function `σ t = 1 / (1 + exp (-t))`, Mathlib's `Real.sigmoid`.
 * `FollowsBradleyTerry p`: the preference `p` is `bradleyTerry r` for some reward `r`.
 * `plackettLuce r x y τ`: the Plackett–Luce weight of the ranking `τ` of the responses `y`.
 * `bradleyTerryLoss r D`: the negative log-likelihood `-𝔼 i, log (σ (r (x, y_w) - r (x, y_l)))`,
-  the average over a nonempty dataset `D : Fin N → X × Y × Y` of comparisons
+  minus an average over a nonempty dataset `D : Fin N → X × Y × Y` of comparisons
   `D i = (x, y_w, y_l)` in which `y_w` was preferred to `y_l`.
 * `bradleyTerryPopulationLoss ρ μ p r`: its population form, the expectation of
   `-p x y y' * log (σ (r (x, y) - r (x, y')))` over a prompt `x ∼ ρ` and two independent
@@ -295,8 +295,8 @@ theorem bradleyTerryLoss_eq_neg_expect_log {N : ℕ} [NeZero N] (r : X × Y → 
 
 /-- **Population Bradley–Terry loss.** Let $X$ and $Y$ be finite types of prompts and responses
 (nonempty, as they carry the probability mass functions below), $\rho$ a probability mass function
-on $X$, the prompt distribution, $\mu$ a policy, a map assigning to each prompt $x$ a probability
-mass function $\mu(\cdot \mid x)$ on $Y$, that generates the compared responses,
+on $X$, the prompt distribution, $\mu$ the policy that generates the compared responses, a map
+assigning to each prompt $x$ a probability mass function $\mu(\cdot \mid x)$ on $Y$,
 $p : X \to Y \to Y \to \mathbb{R}$ preference weights, standing for the preference probabilities
 $p^*(y \succ y' \mid x)$ (every real value is allowed), and $r : X \times Y \to \mathbb{R}$ a
 reward. The population Bradley–Terry loss of $r$ is
