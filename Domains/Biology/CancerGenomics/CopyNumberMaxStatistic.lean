@@ -59,8 +59,9 @@ noncomputable def maxWindowPValue {T : ℕ} (x : Fin (N : ℕ) → Fin M → ℝ
   (1 + ((univ.filter fun t => windowMean N L hLM x k ≤ maxWindowMean N L hLM (draw t)).card : ℝ)) /
     (T + 1)
 
-/-- The finite-sample correction gives a positive lower bound, even with no exceedances.
-The upper bound is attained when every draw ties or exceeds the observed window. -/
+/-- For every admissible window start `k` and any number `T` of draws, the adjusted p-value lies
+in the closed interval `[1 / (T + 1), 1]`. The lower endpoint occurs when all draw maxima are
+strictly below the observed window mean; the upper endpoint occurs when all are at least as high. -/
 theorem maxWindowPValue_mem_Icc {T : ℕ} (x : Fin (N : ℕ) → Fin M → ℝ)
     (draw : Fin T → Fin (N : ℕ) → Fin M → ℝ) (k : Fin (M - L + 1)) :
     maxWindowPValue N L hLM x draw k ∈ Set.Icc (1 / (T + 1 : ℝ)) 1 := by
@@ -74,8 +75,9 @@ theorem maxWindowPValue_mem_Icc {T : ℕ} (x : Fin (N : ℕ) → Fin M → ℝ)
   rw [add_comm (1 : ℝ)]
   gcongr
 
-/-- Reflecting the numerical ratios gives the deletion test: a draw counts if some window
-has mean at most the observed mean, i.e. if its minimum reaches the observed left tail. -/
+/-- Negating the observed matrix and all `T` draws gives the deletion left-tail p-value
+`(1 + c) / (T + 1)`. Here `c` counts draws whose minimum length-`L` window mean is less than or
+equal to the observed window mean at `k`. Each such draw counts once, including ties. -/
 theorem maxWindowPValue_neg {T : ℕ} (x : Fin (N : ℕ) → Fin M → ℝ)
     (draw : Fin T → Fin (N : ℕ) → Fin M → ℝ) (k : Fin (M - L + 1)) :
     maxWindowPValue N L hLM (-x) (fun t => -(draw t)) k =
