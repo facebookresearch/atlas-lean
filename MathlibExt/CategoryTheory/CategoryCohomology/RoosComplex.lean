@@ -153,8 +153,13 @@ theorem roosComplex_d_zero_π (M : I ⥤ A)
           M.map ((faceLeftHom (1 : Fin 2) F).unop) := by
   rw [roosComplex_d_π, Fin.sum_univ_two]
   rw [faceLeftHom_zero]
-  simp [sub_eq_add_neg]
-  rfl
+  dsimp only [roosComplex, AlgebraicTopology.AlternatingCofaceMapComplex.obj]
+  have hsign {X Y : A} (a b : X ⟶ Y) :
+      (1 : ℤ) • a + (-1 : ℤ) • b = a - b := by
+    simp only [one_zsmul, neg_one_zsmul, sub_eq_add_neg]
+  simpa only [Fin.val_zero, Fin.val_one, pow_zero, pow_one] using hsign
+    (roosπ M ((nerve Iᵒᵖ).δ 0 F) ≫ M.map ((F.map' 0 1).unop))
+    (roosπ M ((nerve Iᵒᵖ).δ 1 F) ≫ M.map ((faceLeftHom (1 : Fin 2) F).unop))
 
 end CategoryTheory.CategoryCohomology
 
