@@ -1686,6 +1686,18 @@ class Batches(unittest.TestCase):
         with patch.object(batch.wiki, "ROOT", self.root):
             self.assertIn("which is a card", batch.missing_folders(head, named)[0])
             self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+        # The rows are read as the sync reads them: over the links folder's defaults, which are no row, and with the
+        # subject as Autoform finds it, however its path is spelt.
+        defaults = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/README.md"}]}
+        self.write("blueprint/links/_defaults.json", json.dumps(defaults, indent=2) + "\n")
+        for uri in ("../roadmap/Algebra/groups/./editor-home/README.md",
+                    "../roadmap/Algebra/groups/editor%2Dhome/README.md"):
+            card["subject"][0]["uri"] = uri
+            self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+            head = self.commit(f"a card at {uri}")
+            with patch.object(batch.wiki, "ROOT", self.root):
+                self.assertIn("which is a card", batch.missing_folders(head, named)[0], uri)
+                self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
 
     def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())

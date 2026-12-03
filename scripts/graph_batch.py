@@ -821,20 +821,34 @@ def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]
         # A folder page is a regular file: not a folder, a link or a submodule of that name.
         if entry and (meta := entry.split("\t", 1))[0].split()[:2] in (["100644", "blob"], ["100755", "blob"]):
             found.add(meta[1].removeprefix("blueprint/roadmap/").removesuffix("/README.md"))
-    # A card is a folder whose page's row says so (docs/cards.md): the rows of the named folders' pages, from Git.
-    cards = set()
-    for folder in sorted(found):
-        uri = json.dumps(f"../roadmap/{folder}/README.md")
-        try:
-            lines = git("grep", "-h", "-F", "-e", uri, commit, "--", "blueprint/links/").decode().splitlines()
-        except sync.GitError:
-            lines = []
-        for line in lines:
-            row = json.loads(line)
-            if any(subject.get("uri") == f"../roadmap/{folder}/README.md" for subject in row.get("subject", [])) \
-                    and "card" in row.get("extensions", {}).get(sync.OWN, {}):
-                cards.add(folder)
-    return wiki.missing_folders(named, found.__contains__, cards.__contains__)
+    return wiki.missing_folders(named, found.__contains__, card_folders(commit).__contains__)
+
+
+def card_folders(commit: str) -> set[str]:
+    """The folders of *commit*'s roadmap that are cards, by path from the roadmap: those whose folder page's row says
+    so (docs/cards.md), each row read as the sync reads it, merged over the links folder's defaults (sync.effective)
+    and joined to its page by its subject as Autoform finds it (sync.subject_of)."""
+    defaults = blob(commit, "blueprint/links/_defaults.json")
+    template = {} if defaults is None else sync.template_of(defaults)
+    roadmap = sync.LINKS.parent / "roadmap"
+    found = set()
+    for path in sorted(tree_files(commit, "blueprint/links")):
+        if not sync.LINKS_FILE.fullmatch(path):
+            continue
+        for line in blob(commit, path).decode("utf-8", "replace").splitlines():
+            if '"card"' not in line:
+                continue  # A card's row says so itself.
+            try:
+                row = sync.merged(json.loads(line), template)
+            except ValueError:
+                continue  # The sync stops on such a row itself.
+            if not isinstance(row, dict) or "card" not in (row.get("extensions") or {}).get(sync.OWN, {}):
+                continue
+            page, _ = sync.subject_of(row)
+            if page is not None and page.name == "README.md" and page.parent.is_relative_to(roadmap):
+                found.add(page.parent.relative_to(roadmap).as_posix())
+    return found
+
 
 
 def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:
