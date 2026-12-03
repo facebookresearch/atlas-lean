@@ -16,8 +16,8 @@ so $M^*$ is the unique maximal duplication-optimal reconciliation and the duplic
 
 ## Depends on
 
-- [Monotonicity of the costs](../../../../not-yet-classified/lcareconciliation/costs-lt-of-le.md)
-- [Optimality of the LCA reconciliation](../../../../not-yet-classified/lcareconciliation/lca-optimal.md)
+- [Monotonicity of the costs](../lcareconciliation/costs-lt-of-le.md)
+- [Optimality of the LCA reconciliation](../lcareconciliation/lca-optimal.md)
 
 ## Expansion
 
