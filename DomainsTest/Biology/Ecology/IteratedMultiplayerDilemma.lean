@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Domains.Biology.Ecology.IteratedGameMeanDistribution
 import Domains.Biology.Ecology.IteratedMultiplayerDilemma
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
@@ -19,7 +20,9 @@ import Mathlib.Tactic.NormNum
 
 Counts of cooperating co-players and stage payoffs on concrete profiles, the first-round
 distribution of three players who each cooperate with probability `1/2`, a history-dependent
-strategy that is not memory-one, the memory-one constructor, and the public goods game.
+strategy that is not memory-one, the memory-one constructor, and the public goods game. For two
+players the round distributions are those of the two-player model
+`Domains.Biology.Ecology.IteratedGameMeanDistribution`, read through the outcome of each profile.
 -/
 
 open Finset
@@ -105,3 +108,80 @@ example (a b : ℕ → ℝ) :
     ∑ k ∈ univ.erase 0, stagePayoff a b ![true, false, true] k = a 1 + b 2 := by
   rw [sum_erase_stagePayoff, show numCoopOthers ![true, false, true] 0 = 1 by decide]
   norm_num
+
+/-! ### Two players: the two-player model of `IteratedGameMeanDistribution` -/
+
+open Domains.Biology.Ecology.IteratedGameMeanDistribution renaming Strategy → TwoStrategy,
+  stepProb → twoStepProb, histProb → twoHistProb, outcomeDist → twoOutcomeDist,
+  memoryOne → twoMemoryOne, IsNice → TwoIsNice, isNice_memoryOne_iff → twoIsNice_memoryOne_iff,
+  outcomeDist_of_isNice → twoOutcomeDist_of_isNice
+open Domains.Biology.Ecology.IteratedGameMeanDistribution (isStrategy_vecCons)
+
+/- The outcome of a two-player profile seen from player `0`, with her action first:
+`0 = CC`, `1 = CD`, `2 = DC`, `3 = DD`, as in `IteratedGameMeanDistribution`. -/
+private def testOutcome (x : Fin 2 → Bool) : Fin 4 :=
+  match x 0, x 1 with
+  | true, true => 0
+  | true, false => 1
+  | false, true => 2
+  | false, false => 3
+
+/- The profile of an outcome. -/
+private def testProfile (o : Fin 4) : Fin 2 → Bool :=
+  ![![true, true], ![true, false], ![false, true], ![false, false]] o
+
+private theorem testProfile_testOutcome (x : Fin 2 → Bool) : testProfile (testOutcome x) = x := by
+  funext k
+  rcases h0 : x 0 <;> rcases h1 : x 1 <;> fin_cases k <;> simp [testOutcome, testProfile, h0, h1]
+
+private theorem testOutcome_testProfile (o : Fin 4) : testOutcome (testProfile o) = o := by
+  fin_cases o <;> rfl
+
+/- Two strategies of the two-player model as strategies of this model: player `0` reads each
+profile as its outcome from her side, and player `1` from his side, with `CD` and `DC`
+exchanged, as player II does in `IteratedGameMeanDistribution`. -/
+private def testLift (σ τ : TwoStrategy) : Fin 2 → Strategy 2 :=
+  ![⟨fun t h => σ.coop t (testOutcome ∘ h), fun t _ => σ.coop_mem t _⟩,
+    ⟨fun t h => τ.coop t (Equiv.swap 1 2 ∘ testOutcome ∘ h), fun t _ => τ.coop_mem t _⟩]
+
+private theorem testLift_profileProb (σ τ : TwoStrategy) (t : ℕ) (h : Fin t → Fin 2 → Bool)
+    (x : Fin 2 → Bool) :
+    profileProb (testLift σ τ) t h x = twoStepProb σ τ t (testOutcome ∘ h) (testOutcome x) := by
+  rw [profileProb, Fin.prod_univ_two]
+  rcases h0 : x 0 <;> rcases h1 : x 1 <;>
+    simp [testLift, twoStepProb, testOutcome, h0, h1, Function.comp_def]
+
+private theorem testLift_histProb (σ τ : TwoStrategy) :
+    ∀ (t : ℕ) (h : Fin t → Fin 2 → Bool),
+      histProb (testLift σ τ) t h = twoHistProb σ τ t (testOutcome ∘ h)
+  | 0, _ => rfl
+  | t + 1, h => by
+    change histProb (testLift σ τ) t (Fin.init h) *
+        profileProb (testLift σ τ) t (Fin.init h) (h (Fin.last t)) =
+      twoHistProb σ τ t (testOutcome ∘ Fin.init h) *
+        twoStepProb σ τ t (testOutcome ∘ Fin.init h) (testOutcome (h (Fin.last t)))
+    rw [testLift_histProb σ τ t, testLift_profileProb]
+
+-- For two players, the round distributions of this model are those of the two-player model:
+-- the weight of a profile in round `t` is the weight of its outcome.
+private theorem testLift_outcomeDist (σ τ : TwoStrategy) (t : ℕ) (x : Fin 2 → Bool) :
+    outcomeDist (testLift σ τ) t x = twoOutcomeDist σ τ t (testOutcome x) := by
+  have hbij : Function.Bijective fun (h : Fin t → Fin 2 → Bool) => testOutcome ∘ h := by
+    refine ⟨fun h₁ h₂ heq => funext fun u => ?_, fun h => ⟨testProfile ∘ h, ?_⟩⟩
+    · rw [← testProfile_testOutcome (h₁ u), ← testProfile_testOutcome (h₂ u)]
+      exact congrArg testProfile (congrFun heq u)
+    · funext u
+      exact testOutcome_testProfile (h u)
+  unfold outcomeDist twoOutcomeDist
+  exact Fintype.sum_bijective _ hbij _ _ fun h => by
+    rw [testLift_histProb, testLift_profileProb]
+
+-- So two Tit-for-Tat players of the two-player model, both cooperating first, play `CC` in every
+-- round of this model too.
+example (t : ℕ) :
+    outcomeDist (testLift (twoMemoryOne ![1, 0, 1, 0] 1) (twoMemoryOne ![1, 0, 1, 0] 1)) t
+        ![true, true] = 1 := by
+  have hnice : TwoIsNice (twoMemoryOne ![1, 0, 1, 0] 1) :=
+    (twoIsNice_memoryOne_iff _ _).2 ⟨rfl, rfl⟩
+  rw [testLift_outcomeDist, twoOutcomeDist_of_isNice hnice hnice]
+  rfl
