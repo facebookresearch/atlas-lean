@@ -56,3 +56,7 @@ orthonormal bases, including the empty basis in the zero space.
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
 - John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
+
+- [Hermitian matrices and singular values](hermitian-matrices-and-singular-values/README.md)
+
+- [Normal operator coefficient measures](normal-operator-coefficient-measures/README.md)

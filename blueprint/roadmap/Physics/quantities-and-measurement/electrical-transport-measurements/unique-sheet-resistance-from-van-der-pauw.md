@@ -16,14 +16,6 @@ $$
 
 Units: $R_A$, $R_B$ and $R_s$ are all in ohms (the sheet resistance is $\rho/d$ for resistivity $\rho$ and thickness $d$), so each exponent is dimensionless. The equation determines $R_s$ from two measurements whatever the sample's shape; whether a sample obeys it is the content of the [van der Pauw theorem](van-der-pauw-theorem.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Each term $e^{-\pi R/x}$ is strictly increasing in $x > 0$ for $R > 0$, tends to $0$ at $0^+$ and to $1$ at infinity, so part 1 follows from the intermediate value theorem. For part 2, convexity of the exponential gives $1 = F(R_s) \ge 2\exp\!\big(-\pi(R_A + R_B)/(2R_s)\big)$, so $\pi(R_A + R_B)/(2R_s) \ge \ln 2$, with equality in the convexity step exactly when the two exponents agree. For part 3, with $R_A \le R_B$, $F(\pi R_A/\ln 2) = \tfrac12 + 2^{-R_B/R_A} \le 1$, so monotonicity gives $R_s \ge \pi R_A/\ln 2$, with equality exactly when $R_B = R_A$.
