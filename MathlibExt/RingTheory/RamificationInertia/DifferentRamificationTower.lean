@@ -15,7 +15,9 @@ public import MathlibExt.RingTheory.DiscreteValuationRing.RamificationFiltration
 # The different in a tower through the upper numbering
 
 Let `L ⊇ M ⊇ K` be finite Galois extensions of `K`, with discrete valuation rings
-`𝒪_K = A ⊆ 𝒪_M = C ⊆ 𝒪_L = B`. With the formula (1.54) for `L / K` and `M / K`, from
+`𝒪_K = A ⊆ 𝒪_M = C ⊆ 𝒪_L = B` with separable residue field extensions over `A`, in Mathlib's
+setting of `differentIdeal` with Galois groups of `B` and of `C` over `A` (`IsGaloisGroup`). With
+the formula (1.54) for `L / K` and `M / K`, from
 `MathlibExt.RingTheory.RamificationInertia.DifferentRamificationForms`, and the transitivity of the
 different, this file proves Fontaine–Ouyang, *Theory of p-adic Galois Representations*,
 Corollary 1.83, (1.55):
