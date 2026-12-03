@@ -30,14 +30,14 @@ public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 /-!
 # Acyclicity along short exact sequences, subobject preimages, and filtered colimits
 
-Elementary facts about acyclic complexes and about subobjects: acyclicity propagates along a short
-exact sequence of complexes, the preimage of a subobject of a cokernel is an extension of the
-kernel by that subobject, and a filtered colimit of acyclic complexes is acyclic when filtered
-colimits are exact.
+Elementary facts about acyclic complexes and about subobjects: acyclicity propagates along a
+short exact sequence of complexes. The preimage `P` of a subobject `T` of a cokernel sits in
+`0 → Y → P → T → 0`, where `Y` is the kernel. A filtered colimit of acyclic complexes is
+acyclic when filtered colimits are exact.
 
 ## Main results
 
-* `CochainComplex.acyclic_middle_of_shortExact` and
+* The native `ShortComplex.ShortExact.acyclic_X₂` and
   `CochainComplex.acyclic_right_of_shortExact`: in a short exact sequence of cochain
   complexes, acyclicity of the two outer terms gives acyclicity of the middle one, and
   acyclicity of the first two gives acyclicity of the third.
@@ -64,20 +64,6 @@ namespace CochainComplex
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- The homology of an acyclic cochain complex vanishes in every degree. -/
-private theorem isZero_homology_of_acyclic {K : CochainComplex C ℤ} (h : K.Acyclic) (n : ℤ) :
-    IsZero (K.homology n) :=
-  (HomologicalComplex.exactAt_iff_isZero_homology K n).1 (h n)
-
-/-- In a short exact sequence of cochain complexes, the middle term is acyclic as soon as the
-two outer terms are. -/
-theorem acyclic_middle_of_shortExact
-    (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
-    (h₁ : S.X₁.Acyclic) (h₃ : S.X₃.Acyclic) : S.X₂.Acyclic := fun n =>
-  (HomologicalComplex.exactAt_iff_isZero_homology S.X₂ n).2 <|
-    (hS.homology_exact₂ n).isZero_X₂ ((isZero_homology_of_acyclic h₁ n).eq_of_src _ _)
-      ((isZero_homology_of_acyclic h₃ n).eq_of_tgt _ _)
-
 /-- In a short exact sequence of cochain complexes, the third term is acyclic as soon as the
 first two are. -/
 theorem acyclic_right_of_shortExact
@@ -85,8 +71,8 @@ theorem acyclic_right_of_shortExact
     (h₁ : S.X₁.Acyclic) (h₂ : S.X₂.Acyclic) : S.X₃.Acyclic := fun n =>
   (HomologicalComplex.exactAt_iff_isZero_homology S.X₃ n).2 <|
     (hS.homology_exact₃ n (n + 1) (by simp)).isZero_X₂
-      ((isZero_homology_of_acyclic h₂ n).eq_of_src _ _)
-      ((isZero_homology_of_acyclic h₁ (n + 1)).eq_of_tgt _ _)
+      ((h₂ n).isZero_homology.eq_of_src _ _)
+      ((h₁ (n + 1)).isZero_homology.eq_of_tgt _ _)
 
 /-- A colimit of acyclic cochain complexes over a shape `J` is acyclic when colimits of shape `J`
 are exact. -/
