@@ -11,7 +11,6 @@ module
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomials
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.Algebra.Polynomial.Basis
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Eval.SMul
 import Mathlib.Algebra.Polynomial.Roots

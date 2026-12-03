@@ -524,7 +524,11 @@ public theorem extendedCarlitzBetaPoly_succ (q : ℝ) (r n : ℕ) (x : ℝ) :
 
 /-- **Order one recovers the ordinary Carlitz polynomials.** For real $q > 0$ with $q \ne 1$,
 all natural $n$, and all real $x$, the extended Carlitz polynomial $\beta_n^{(1)}(x)$ equals
-Carlitz's $q$-Bernoulli polynomial $\beta_n(x)$. -/
+Carlitz's $q$-Bernoulli polynomial $\beta_n(x)$.
+
+Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
+Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Section 2.2.1,
+p. 17 (after Definition 2.8). -/
 public theorem extendedCarlitzBetaPoly_one {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1)
     (n : ℕ) (x : ℝ) : extendedCarlitzBetaPoly q 1 n x = carlitzBetaPoly q n x := by
   have hη : IsCarlitzTypeWith q (carlitzEtaPoly q) fun k =>
