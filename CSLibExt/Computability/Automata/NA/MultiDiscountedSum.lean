@@ -90,13 +90,14 @@ def FiniteRun.edge {word : List Symbol} (r : A.FiniteRun word) (i : Fin word.len
 def InfiniteRun.edge {word : ωSequence Symbol} (r : A.InfiniteRun word) (i : ℕ) : A.Edge :=
   ⟨(r.states i, word i, r.states (i + 1)), r.run.trans i⟩
 
-/-- The value of a finite run. The product is one at the first transition. -/
+/-- The finite-run value is the sum of its transition weights, each divided by the product
+of the discount factors on strictly earlier transitions. The first weight is undiscounted. -/
 noncomputable def FiniteRun.value {word : List Symbol} (r : A.FiniteRun word) : ℝ :=
   ∑ i : Fin word.length, (A.weight (r.edge i) : ℝ) *
     ∏ j : Fin i.val, (A.discount (r.edge (j.castLE i.isLt.le)) : ℝ)⁻¹
 
-/-- The term of an infinite run's series at index `i`, with no discount from the
-transition at `i` itself. -/
+/-- The term at index `i` of an infinite run's series is the weight at `i` divided by the
+product of the discount factors at indices `j < i`. The discount at `i` is not included. -/
 noncomputable def InfiniteRun.term {word : ωSequence Symbol} (r : A.InfiniteRun word) (i : ℕ) : ℝ :=
   (A.weight (r.edge i) : ℝ) * ∏ j ∈ Finset.range i, (A.discount (r.edge j) : ℝ)⁻¹
 
@@ -168,7 +169,8 @@ successor for each state and letter. Transitions need not be total. -/
 def IsDeterministic : Prop :=
   (∃! q, q ∈ A.toNA.start) ∧ ∀ q a s t, A.toNA.Tr q a s → A.toNA.Tr q a t → s = t
 
-/-- A classical fixed-discount automaton uses the same factor `λ` on every transition. -/
+/-- `A.HasConstantDiscount factor` means `1 < factor` and every transition of `A` has discount
+factor `factor`. The strict bound applies even when there are no transitions. -/
 def HasConstantDiscount (factor : ℚ) : Prop := 1 < factor ∧ ∀ e : A.Edge, A.discount e = factor
 
 /-- The two kinds of words for which discounted-sum semantics are defined. -/
@@ -191,11 +193,14 @@ noncomputable def value : (kind : WordLength) → kind.Word Symbol → EReal
 
 variable {State' : Type*} [Finite State']
 
-/-- Non-strict containment compares values by `≤` on every word of the given kind. -/
+/-- `A.ContainsNonStrictly B kind` means `A.value kind w ≤ B.value kind w` for every word
+`w` of the given kind. In the containment convention of Boker and Hefetz (CSL 2021,
+footnote 3), this says that `B` is contained in `A`. -/
 def ContainsNonStrictly (B : MultiDiscountedSum State' Symbol) (kind : WordLength) : Prop :=
   ∀ word : kind.Word Symbol, A.value kind word ≤ B.value kind word
 
-/-- Strict containment compares values by `<` on every word of the given kind. -/
+/-- `A.ContainsStrictly B kind` means `A.value kind w < B.value kind w` for every word `w`
+of the given kind. With the same convention, `B` is strictly contained in `A`. -/
 def ContainsStrictly (B : MultiDiscountedSum State' Symbol) (kind : WordLength) : Prop :=
   ∀ word : kind.Word Symbol, A.value kind word < B.value kind word
 
