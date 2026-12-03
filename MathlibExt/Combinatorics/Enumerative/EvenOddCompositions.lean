@@ -124,17 +124,14 @@ public def IsHuangSmallPartPlacement (k : ℕ) (L : List ℕ) : Prop :=
     0 < i ∧ (∃ b, L[i - 1]? = some b ∧ k ≤ b) ∧
       ∃ c, L[i + 1]? = some c ∧ (i + 2 = L.length ∨ k < c)
 
-/-- **A finite criterion for Huang's placement condition.** Check each small entry in a list
-    at an index below its length: a predecessor of size at least `k` and a suitable successor
-    must both be present. -/
+/-- **A finite criterion for Huang's placement condition.** Each entry smaller than `k`
+    must have a predecessor of size at least `k` and a successor that is either the last entry
+    or strictly greater than `k`. -/
 public theorem isHuangSmallPartPlacement_iff_forall_fin (k : ℕ) (L : List ℕ) :
     IsHuangSmallPartPlacement k L ↔ ∀ i : Fin L.length, L[i] < k →
       0 < (i : ℕ) ∧ L[(i : ℕ) - 1]?.any (fun b => decide (k ≤ b)) ∧
         L[(i : ℕ) + 1]?.any (fun c => decide ((i : ℕ) + 2 = L.length ∨ k < c)) := by
-  have any_iff (o : Option ℕ) (p : ℕ → Prop) [DecidablePred p] :
-      (o.any fun x => decide (p x)) ↔ ∃ x, o = some x ∧ p x := by
-    cases o <;> simp
-  simp only [any_iff]
+  simp only [Option.any_eq_true, decide_eq_true_eq]
   constructor
   · intro h i hi
     exact h i L[i] (List.getElem?_eq_some_iff.mpr ⟨i.isLt, rfl⟩) hi
