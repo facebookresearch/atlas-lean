@@ -44,13 +44,14 @@ family through its coercion `⇑κ`.
   variance `0` exactly when its rewards are equal, and then every estimate is `0`.
 * `groupAdvantage_zero_eq_standardize`: for `ε = 0` the estimate is the standardization
   `(r i - r̄) / s` of the rewards, with `x / 0 = 0` for a group of equal rewards.
-* `sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage`: with the divisor `G - 1` in the
-  empirical variance, the estimate is multiplied by
+* `sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage`: for `s² + ε > 0`, with the divisor
+  `G - 1` in the empirical variance, the estimate is multiplied by
   `√((s² + ε) / (G / (G - 1) * s² + ε))`, a factor that depends on `G`, `s` and `ε` only;
   `sub_div_sqrt_sampleVarUnbiased_eq_mul_groupAdvantage_zero` gives the factor `√((G - 1) / G)`
   for `ε = 0` and `s > 0`.
-* `integral_populationAdvantage`, `integral_populationAdvantage_sq`: under a probability measure the
-  population advantage has mean `0` and second moment `σ² / (σ² + ε)`.
+* `integral_populationAdvantage`, `integral_populationAdvantage_sq`: for an integrable reward under
+  a probability measure the population advantage has mean `0`, and for an a.e.-measurable reward
+  and `ε ≥ 0` its second moment is `σ² / (σ² + ε)`.
 
 ## References
 
@@ -136,7 +137,8 @@ group of `G = card ι` responses and a constant `ε : ℝ`, the estimate for the
 `Â_i = (r_i - r̄) / √(s² + ε)`, where `r̄ = (1 / G) ∑_j r_j` is the group mean (`sampleMean r`)
 and `s² = (1 / G) ∑_j (r_j - r̄)²` is the empirical variance with divisor `G` (`sampleVar r`);
 `√t = 0` for `t < 0` and `t / 0 = 0`. In GRPO the rewards are `r_i = r(x, y_i)` for `G ≥ 2`
-responses `y_1, …, y_G` to a prompt `x`, drawn independently from `α(· | x)`.
+responses `y_1, …, y_G` to a prompt `x`, drawn independently from the sampling policy's
+distribution `α(· | x)`.
 
 Source: Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil,
 J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights into On-Policy and
