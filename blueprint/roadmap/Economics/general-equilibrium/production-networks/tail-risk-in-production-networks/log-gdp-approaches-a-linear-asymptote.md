@@ -31,4 +31,4 @@ If every $\sigma_i = 1$, the recursion of [the tail-network recursion has a uniq
 
 ## Sources
 
-- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 2.1, equation (4), and Section 3.2, Theorem 1 with equations (9)–(10). Locators are to NBER Working Paper 30479 (September 2022), whose text was read, by PDF page; the published numbering was not checked. Pages 10 and 13.
+- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 2.1, equation (4), and Section 3.2, Theorem 1 with equations (9)–(10), and the linear case on page 2098. Locators are to the published article: pages 2095 and 2097–2098.

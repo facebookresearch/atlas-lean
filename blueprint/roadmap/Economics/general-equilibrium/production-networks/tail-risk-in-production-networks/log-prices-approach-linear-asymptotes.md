@@ -32,4 +32,4 @@ A proof must:
 
 ## Sources
 
-- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 3.1, the polar representation (5) and Lemma 1, with equations (6)–(8) and its proof in Appendix A.1. Locators are to NBER Working Paper 30479 (September 2022), whose text was read, by PDF page; the published numbering was not checked. Pages 11–13 and 40–42.
+- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 3.1, the polar representation (5) and Lemma 1, with equations (6)–(8) and its proof in Appendix A.1. Locators are to the published article: pages 2095–2097 and 2117–2118.

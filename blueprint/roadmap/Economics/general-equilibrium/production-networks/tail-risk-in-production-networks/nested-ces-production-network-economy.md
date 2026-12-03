@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 2 (the production functions (1), preferences (2), the competitive equilibrium and the price recursion (3)–(4)) and Section 3.1 (the polar representation (5) and Lemma 1).
+- I. Dew-Becker, "Tail risk in production networks", *Econometrica* 91(6):2089–2123, 2023, <https://doi.org/10.3982/ECTA21064>: Section 2 (the production functions (1), preferences (2), the competitive equilibrium and the price recursion (3)–(4)) and Section 3.1 (the polar representation (5) and Lemma 1). Locators are to the published article: pages 2093–2095.
