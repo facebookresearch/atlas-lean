@@ -2,7 +2,7 @@
 
 Let $g \ge 1$ be an integer, $r \ge 2$ an even integer, $K$ a number field, $A$ an
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$ and $L$ an ample
-[symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) line bundle on
+[symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) line bundle on
 $A$ defining a principal [polarization](../../polarization.md). Let $h_\Theta(A, L)$ be the
 [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
 $\overline{\mathbb{Q}}$, $h_F^{\mathrm{Del}}(A) = h_F(A) + \frac{g}{2} \log \pi$ for the
@@ -37,7 +37,7 @@ $h_F^{\mathrm{Del}}(A)$ by $H_F$ uses a lower bound for $h_F^{\mathrm{Del}}(A)$,
 
 - [Theta height](../theta-height.md), for $h_\Theta(A, L)$
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h_F(A)$
-- [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
+- [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field

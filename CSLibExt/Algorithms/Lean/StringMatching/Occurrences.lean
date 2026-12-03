@@ -133,6 +133,39 @@ theorem occurrences_eq_nil_of_length_lt [DecidableEq α] (pattern text : List α
   rw [mem_occurrences_iff_take_drop] at hmem
   omega
 
+-- The occurrences of a nonempty pattern are counted by their end positions: the number of
+-- occurrences equals the number of `1 ≤ i ≤ |text|` such that the first `i` entries of `text` end
+-- with `pattern`.
+theorem length_occurrences_eq_card_suffix_take [DecidableEq α] {pattern : List α}
+    (hne : pattern ≠ []) (text : List α) :
+    (occurrences pattern text).length =
+      ((Finset.Icc 1 text.length).filter fun i => pattern <:+ text.take i).card := by
+  have hlen := List.length_pos_iff.mpr hne
+  have hnd : (occurrences pattern text).Nodup := List.nodup_range.filter _
+  rw [← List.toFinset_card_of_nodup hnd]
+  apply Finset.card_nbij' (· + pattern.length) (· - pattern.length)
+  · intro k hk
+    obtain ⟨hfit, hsuf⟩ := (matchAt_iff_suffix_take pattern text k).mp
+      ((mem_occurrences_iff pattern text k).mp (List.mem_toFinset.mp hk))
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨by omega, hfit⟩, hsuf⟩
+  · intro i hi
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc, List.mem_toFinset] at hi ⊢
+    obtain ⟨⟨-, hix⟩, hsuf⟩ := hi
+    have hwi : pattern.length ≤ i := by
+      simpa [List.length_take, Nat.min_eq_left hix] using hsuf.length_le
+    refine (mem_occurrences_iff pattern text _).mpr
+      ((matchAt_iff_suffix_take pattern text _).mpr ⟨by omega, ?_⟩)
+    rwa [Nat.sub_add_cancel hwi]
+  · intro k _
+    simp
+  · intro i hi
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hi
+    have hwi : pattern.length ≤ i := by
+      simpa [List.length_take, Nat.min_eq_left hi.1.2] using hi.2.length_le
+    simp only
+    omega
+
 /-- **The first occurrence.** For lists $p$ and $t$ over a type with decidable equality and every
 natural number $k$, the first entry of the list of occurrences of $p$ in $t$ is $k$ if and only
 if $p$ matches $t$ at $k$ and at no offset $j < k$. -/

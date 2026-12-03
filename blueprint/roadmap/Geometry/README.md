@@ -39,6 +39,7 @@ $\mathrm{PO}(n, 1)$ with $n \ge 3$, and [curves and surfaces](curves-and-surface
 [Fáry–Milnor theorem](curves-and-surfaces/f-ry-milnor-theorem/README.md) that a knot of total curvature at most $4\pi$
 is unknotted.
 
+- [Affine and projective geometry](affine-and-projective-geometry/README.md)
 - [Euclidean geometry](euclidean-geometry/README.md)
 - [Convex geometry](convex-geometry/README.md)
 - [Packings and coverings](packings-and-coverings/README.md)
