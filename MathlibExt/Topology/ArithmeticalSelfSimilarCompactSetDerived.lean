@@ -10,12 +10,21 @@ module
 
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSet
 import Mathlib.SetTheory.Ordinal.Topology
+import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
 
 /-!
 # Enumerating the derived sets of a self-similar compact set
 
 The decreasing enumeration of the `n`-th derived set is obtained from the original enumeration
-by reindexing with ordinal multiplication.
+by reindexing with ordinal multiplication. When $K$ is a self-similar compact set and $K$ and its
+zeroth layer have decreasing enumerations on $[0, \omega^\omega]$ and $[0, \omega^\omega)$,
+respectively, the zeroth-layer enumeration keeps each finite index and takes the successor of
+each infinite index.
+
+## References
+
+* J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24 (2024), Article A21,
+  pp. 1–22, Proposition 3 (p. 4). https://math.colgate.edu/~integers/y21/y21.pdf
 -/
 
 namespace MetaMathlibExt
@@ -54,13 +63,23 @@ private theorem index_mapsTo (m : ℕ) :
     MapsTo (fun α : Ordinal.{0} => ω ^ (m : Ordinal) * (1 + α)) (Iic (ω ^ ω)) (Iic (ω ^ ω)) :=
   fun _ hα => ((index_strictMono m).monotone hα).trans (index_top m).le
 
+private theorem mem_derivedSet_Iic_iff {β b : Ordinal.{0}} :
+    β ∈ derivedSet (Iic b) ↔ β ≤ b ∧ IsSuccLimit β := by
+  constructor
+  · intro h
+    exact ⟨(isClosed_iff_derivedSet_subset _).mp isClosed_Iic h, (mem_derivedSet.mp h).isSuccLimit⟩
+  · rintro ⟨hle, hlim⟩
+    rw [mem_derivedSet, SuccOrder.accPt_principal]
+    refine ⟨hlim.not_isMin, fun γ hγ => ?_⟩
+    obtain ⟨δ, hδ⟩ := (hlim.lt_iff_nonempty_Ioo).mp hγ
+    exact ⟨δ, hδ.2.le.trans hle, hδ⟩
+
 private theorem ordinal_derivedSet :
     derivedSet (Iic (ω ^ ω : Ordinal.{0})) = (fun α => ω * (1 + α)) '' Iic (ω ^ ω) := by
   ext β
+  rw [mem_derivedSet_Iic_iff]
   constructor
-  · intro hβ
-    have hlim := (mem_derivedSet.mp hβ).isSuccLimit
-    have hle : β ≤ ω ^ ω := (isClosed_iff_derivedSet_subset _).mp isClosed_Iic hβ
+  · rintro ⟨hle, hlim⟩
     obtain ⟨γ, hγ⟩ := isSuccPrelimit_iff_omega0_dvd.mp hlim.isSuccPrelimit
     have hγpos : 0 < γ := by
       by_contra! h
@@ -78,10 +97,7 @@ private theorem ordinal_derivedSet :
       isSuccLimit_mul_left isSuccLimit_omega0 (zero_lt_one.trans_le le_self_add)
     have hle : ω * (1 + α) ≤ ω ^ ω := by
       simpa only [Nat.cast_one, opow_one, mem_Iic] using index_mapsTo 1 hα
-    rw [mem_derivedSet, SuccOrder.accPt_principal]
-    refine ⟨hlim.not_isMin, fun β hβ => ?_⟩
-    obtain ⟨γ, hγ⟩ := (hlim.lt_iff_nonempty_Ioo).mp hβ
-    exact ⟨γ, hγ.2.le.trans hle, hγ⟩
+    exact ⟨hle, hlim⟩
 
 private theorem derivedSet_image_index_one {K : Set ℝ} (hK : IsCompact K)
     {f : Ordinal.{0} → ℝ} (hf : StrictAntiOn f (Iic (ω ^ ω))) (hfK : f '' Iic (ω ^ ω) = K) :
@@ -122,6 +138,49 @@ private theorem derivedSet_image_index_one {K : Set ℝ} (hK : IsCompact K)
     exact Set.range_domRestrict f _
   rw [← hreal_image, image_derivedSet hreal, ← image_image f Subtype.val, ← hord, image_image]
 
+private noncomputable def layerZeroIndex (β : Ordinal.{0}) : Ordinal.{0} :=
+  if β < ω then β else succ β
+
+private theorem layerZeroIndex_strictMono : StrictMono layerZeroIndex := by
+  intro a b hab
+  by_cases hb : b < ω
+  · simpa only [layerZeroIndex, ite_eq_left (hab.trans hb), ite_eq_left hb] using hab
+  · by_cases ha : a < ω
+    · simpa only [layerZeroIndex, ite_eq_left ha, ite_eq_right hb] using hab.trans_le (le_succ b)
+    · simpa only [layerZeroIndex, ite_eq_right ha, ite_eq_right hb] using succ_lt_succ_iff.mpr hab
+
+private theorem layerZeroIndex_lt {β : Ordinal.{0}} (hβ : β < ω ^ ω) :
+    layerZeroIndex β < ω ^ ω := by
+  unfold layerZeroIndex
+  split
+  · exact hβ
+  · exact (isSuccLimit_opow one_lt_omega0 isSuccLimit_omega0).succ_lt hβ
+
+private theorem image_layerZeroIndex :
+    layerZeroIndex '' Iio (ω ^ ω) = Iic (ω ^ ω) \ derivedSet (Iic (ω ^ ω)) := by
+  ext β
+  constructor
+  · rintro ⟨α, hα, rfl⟩
+    refine ⟨(layerZeroIndex_lt hα).le, fun h => ?_⟩
+    have hlim := (mem_derivedSet_Iic_iff.mp h).2
+    by_cases ha : α < ω
+    · rw [layerZeroIndex, ite_eq_left ha] at hlim
+      exact ha.not_ge (omega0_le_of_isSuccLimit hlim)
+    · rw [layerZeroIndex, ite_eq_right ha] at hlim
+      exact not_isSuccLimit_succ _ hlim
+  · rintro ⟨hle, hnot⟩
+    have hnlim : ¬ IsSuccLimit β := fun hl => hnot (mem_derivedSet_Iic_iff.mpr ⟨hle, hl⟩)
+    have hlt : β < ω ^ ω := lt_of_le_of_ne hle (fun heq =>
+      hnlim (heq ▸ isSuccLimit_opow one_lt_omega0 isSuccLimit_omega0))
+    rcases lt_or_ge β ω with hβ | hβ
+    · exact ⟨β, hlt, ite_eq_left hβ⟩
+    · have hpos : 0 < β := omega0_pos.trans_le hβ
+      have hnpre : ¬ IsSuccPrelimit β := fun hp =>
+        hnlim (Ordinal.isSuccLimit_iff.mpr ⟨hpos.ne', hp⟩)
+      obtain ⟨γ, rfl⟩ := mem_range_succ_of_not_isSuccPrelimit hnpre
+      have hγ : ¬ γ < ω := fun hh => (isSuccLimit_omega0.succ_lt hh).not_ge hβ
+      exact ⟨γ, (le_succ γ).trans_lt hlt, ite_eq_right hγ⟩
+
 end isSelfSimilarCompactSet_derivedSet_enum
 
 open isSelfSimilarCompactSet_derivedSet_enum in
@@ -141,22 +200,15 @@ public theorem isSelfSimilarCompactSet_derivedSet_enum {K : Set ℝ} {μ : ℕ} 
     {α : Ordinal.{0}} (hα : α ≤ ω ^ ω) :
     g α = f (ω ^ (n : Ordinal) * (1 + α)) := by
   let s := Iic (ω ^ ω : Ordinal.{0})
-  have hcompact (m : ℕ) : IsCompact (derivedSet^[m] K) := by
-    induction m with
-    | zero => exact hK.2.2.1
-    | succ m ih =>
-      rw [Function.iterate_succ_apply']
-      exact ih.of_isClosed_subset (isClosed_derivedSet _)
-        ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
   have himage (m : ℕ) (hm : 1 ≤ m) :
       (fun β => f (ω ^ (m : Ordinal) * (1 + β))) '' s = derivedSet^[m] K := by
     induction m, hm using Nat.le_induction with
     | base =>
       simpa only [Nat.cast_one, opow_one, Function.iterate_one] using
-        (derivedSet_image_index_one hK.2.2.1 hf hfK).symm
+        (derivedSet_image_index_one (K := K) (hK.isCompact_iterate_derivedSet 0) hf hfK).symm
     | succ m _ ih =>
       rw [Function.iterate_succ_apply']
-      rw [derivedSet_image_index_one (hcompact m)
+      rw [derivedSet_image_index_one (hK.isCompact_iterate_derivedSet m)
         (hf.comp_strictMonoOn ((index_strictMono m).strictMonoOn s) (index_mapsTo m)) ih]
       congr 1
       funext β
@@ -171,5 +223,46 @@ public theorem isSelfSimilarCompactSet_derivedSet_enum {K : Set ℝ} {μ : ℕ} 
     change range (s.domRestrict g) = range (s.domRestrict fun β => f (ω ^ (n : Ordinal) * (1 + β)))
     rw [Set.range_domRestrict, Set.range_domRestrict, hgK, himage n hn]
   exact congrFun ((hg'.range_inj_of_wellFoundedLT hf').mp hrange) ⟨α, hα⟩
+
+open isSelfSimilarCompactSet_derivedSet_enum in
+/-- **Enumerating the isolated points of a self-similar compact set.** Let $K$ be a self-similar
+compact set of module $\mu$ and ratio $\rho$, and let $T_0 = K \setminus K'$ be the set of
+isolated points of $K$, where $K'$ is the derived set of $K$. Let $\alpha \mapsto K[\alpha]$ be a
+strictly decreasing map from the ordinals $\alpha \le \omega^\omega$ onto $K$, and
+$\alpha \mapsto T_0[\alpha]$ a strictly decreasing map from the ordinals $\alpha < \omega^\omega$
+onto $T_0$. Then for every ordinal $\alpha < \omega^\omega$, $T_0[\alpha] = K[\alpha]$ if
+$\alpha < \omega$, and $T_0[\alpha] = K[\alpha + 1]$ if $\omega \le \alpha$.
+
+The paper writes $0 \le \alpha \le \omega^\omega$; the layer has order type $\omega^\omega$ (its
+indices in $K$ are $0$ and the successor ordinals below $\omega^\omega$), so $T_0[\omega^\omega]$
+is undefined and the range here is $\alpha < \omega^\omega$.
+
+Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
+(2024), Article A21, Proposition 3. -/
+public theorem isSelfSimilarCompactSet_layer_zero_enum {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) {f t : Ordinal.{0} → ℝ}
+    (hf : StrictAntiOn f (Set.Iic (ω ^ ω))) (hfK : f '' Set.Iic (ω ^ ω) = K)
+    (ht : StrictAntiOn t (Set.Iio (ω ^ ω))) (htK : t '' Set.Iio (ω ^ ω) = selfSimilarLayer K 0)
+    {α : Ordinal.{0}} (hα : α < ω ^ ω) :
+    (α < ω → t α = f α) ∧ (ω ≤ α → t α = f (α + 1)) := by
+  let s := Iio (ω ^ ω : Ordinal.{0})
+  let f' : s → ℝᵒᵈ := fun β => OrderDual.toDual (f (layerZeroIndex β))
+  let t' : s → ℝᵒᵈ := fun β => OrderDual.toDual (t β)
+  have hf' : StrictMono f' := fun a b hab =>
+    hf (layerZeroIndex_lt a.property).le (layerZeroIndex_lt b.property).le
+      (layerZeroIndex_strictMono hab)
+  have ht' : StrictMono t' := fun a b hab => ht a.property b.property hab
+  have hrange : range t' = range f' := by
+    change range (s.domRestrict t) = range (s.domRestrict (f ∘ layerZeroIndex))
+    rw [Set.range_domRestrict, Set.range_domRestrict, htK, selfSimilarLayer_zero,
+      derivedSet_image_index_one (K := K) (hK.isCompact_iterate_derivedSet 0) hf hfK,
+      ← image_image f, ← ordinal_derivedSet,
+      ← hfK, ← hf.injOn.image_sdiff_subset ((isClosed_iff_derivedSet_subset _).mp isClosed_Iic),
+      ← image_layerZeroIndex, image_image]
+    rfl
+  have heq : t α = f (layerZeroIndex α) :=
+    congrFun ((ht'.range_inj_of_wellFoundedLT hf').mp hrange) ⟨α, hα⟩
+  exact ⟨fun h => by simpa only [layerZeroIndex, ite_eq_left h] using heq,
+    fun h => by simpa only [layerZeroIndex, ite_eq_right h.not_gt, succ_eq_add_one] using heq⟩
 
 end MetaMathlibExt

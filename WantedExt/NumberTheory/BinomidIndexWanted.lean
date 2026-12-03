@@ -26,24 +26,12 @@ public import MathlibExt.NumberTheory.BinomidIndexBinomidUpperAverageEqISup
 public import MathlibExt.NumberTheory.BinomidIndexApplyPeriodEqApplyZero
 public import MathlibExt.NumberTheory.BinomidIndexPeriodicOfMonotone
 public import MathlibExt.NumberTheory.BinomidIndexBinomidShiftImageInterEqZero
+public import MathlibExt.NumberTheory.FibonomialPrimeRows
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Primes divide all inner Fibonomial coefficients of infinitely many rows.** Let $F_n$ be
-the Fibonacci numbers and $F_n! = F_1 F_2 \cdots F_n$ the Fibonacci factorial. For every prime
-$p$ there are infinitely many natural numbers $n$ such that for every $k$ with $1 \le k < n$ the
-Fibonomial coefficient $F_n! / (F_k! \, F_{n-k}!)$ is an integer multiple of $p$.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Corollary 4
-(`integers-2024-A53-cor-4`). -/
-public theorem_wanted infinite_setOf_prime_dvd_fibonomial {p : ℕ} (hp : p.Prime) :
-    {n : ℕ | ∀ k, 1 ≤ k → k < n → ∃ z : ℤ,
-      fibonacciFactorial n / (fibonacciFactorial k * fibonacciFactorial (n - k))
-        = (p : ℚ) * z}.Infinite
 
 
 /-- **Lex-minimal extensions have a nomid coefficient equal to one.** Let $m \ge 1$, let

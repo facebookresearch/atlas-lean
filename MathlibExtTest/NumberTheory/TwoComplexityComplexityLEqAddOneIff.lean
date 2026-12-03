@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.TwoComplexityComplexityLEqAddOneIff
+import MathlibExt.NumberTheory.TwoComplexityComplexityLEqAddTwoOfForm
 
 open MathlibExt.NumberTheory.TwoComplexityWanted
 
@@ -54,9 +55,23 @@ example : complexityL 2 18 = 5 ∧ (∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 18 = 2 
   ⟨complexity_eq_of_enumeration (buildSixteen.add CanBuild.base) (by decide),
     ⟨1, by decide, by decide, by decide⟩⟩
 
-example : complexityL 2 32 = 5 ∧ (∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 32 = 2 ^ 4 + 2 ^ t) :=
-  ⟨complexity_eq_of_enumeration (buildSixteen.mul CanBuild.base) (by decide),
-    ⟨4, by decide, by decide, by decide⟩⟩
+example : complexityL 2 32 = 5 ∧ (∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 32 = 2 ^ 4 + 2 ^ t) ∧
+    ¬ twoComplexityAddTwoForm 4 32 := by
+  have h32 : complexityL 2 32 = 5 :=
+    complexity_eq_of_enumeration (buildSixteen.mul CanBuild.base) (by decide)
+  refine ⟨h32, ⟨4, by decide, by decide, by decide⟩, ?_⟩
+  intro hform
+  have hc := complexityL_eq_add_two_of_form 4 32
+    (by decide) (by decide) (by decide) (by decide) hform
+  omega
+
+-- In (8, 16], 14 = 8 + 4 + 2 has a minimal five-copy build: ((2 * 2 + 2) * 2) + 2.
+private theorem complexity_fourteen : complexityL 2 14 = 5 :=
+  complexity_eq_of_enumeration
+    (((buildFour.add CanBuild.base).mul CanBuild.base).add CanBuild.base) (by decide)
+
+example : complexityL 2 14 = 3 + 2 ∧ 14 = (2 : ℕ) ^ 3 + 2 ^ 2 + 2 ^ 1 :=
+  ⟨complexity_fourteen, by decide⟩
 
 -- 28 is in the same interval, but the six-copy build is minimal and no exponent works.
 example : complexityL 2 28 = 6 ∧ (¬ ∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 28 = 2 ^ 4 + 2 ^ t) := by
@@ -70,3 +85,7 @@ example : complexityL 2 28 = 6 ∧ (¬ ∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 28 =
 -- A client can recover the endpoint witness from the public classification.
 example (h : complexityL 2 32 = 5) : ∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 32 = 2 ^ 4 + 2 ^ t :=
   (complexityL_eq_add_one_iff 4 32 (by decide) (by decide) (by decide) (by decide)).mp h
+
+example : twoComplexityAddTwoForm 3 14 :=
+  (complexityL_eq_add_two_iff 3 14 (by decide) (by decide) (by decide) (by decide)).mp
+    complexity_fourteen
