@@ -8,9 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Factorization.Defs
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.IntervalCases
@@ -19,20 +22,25 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
 /-!
-# ℓ-regular overpartitions modulo 4
+# ℓ-regular overpartitions
 
 `A_ℓ(n)` is `regularOverpartitionCount ℓ n`, the number of overpartitions of `n` with no part
-divisible by `ℓ`, counted with the existing `Nat.Overpartition` structure. The main result,
-`regularOverpartition_mod_four_progression`, says that for `ℓ ≡ 3 (mod 4)` the count
-`A_ℓ(4ℓn + 4j + 3)` is divisible by `4` whenever `j ≢ (ℓ - 3)/4 (mod ℓ)`; its docstring cites the
-source of the statement. The module also gives the values `A_ℓ(0) = 1` and, for `ℓ ≥ 2`,
-`A_ℓ(1) = 2`.
+divisible by `ℓ`, counted with the existing `Nat.Overpartition` structure.
 
-The proof is elementary and follows A. M. Alanazi and M. P. Saikia, *Some Comments on Regular
-Overpartitions modulo 2^k* (arXiv:2607.07259), Lemma 1, Theorem 1 (the case `k = 2`) and the
-proof of Corollary 1. An ℓ-regular partition with `r` distinct part sizes underlies exactly
-`2 ^ r` overpartitions, so modulo `4` only the partitions with a single part size count, and
-those correspond to the divisors of `n` not divisible by `ℓ`. For `n = 4ℓn' + 4j + 3` the
+`regularOverpartition_mod_four_progression` says that for `ℓ ≡ 3 (mod 4)` the count
+`A_ℓ(4ℓn + 4j + 3)` is divisible by `4` whenever `j ≢ (ℓ - 3)/4 (mod ℓ)`. The module also gives
+`A_ℓ(0) = 1` and, for `ℓ ≥ 2`, `A_ℓ(1) = 2`.
+
+For `ℓ ≥ 1` and `n ≤ N`, `regularOverpartitionCount_eq_coeff_truncatedProduct` identifies `A_ℓ(n)`
+with the degree-`n` coefficient of the finite product in Murugan and Fathima's Identity (1). For
+each allowed part size, choosing an overline bit and an unmarked multiplicity at most `N` gives a
+bijection between choices of weight `n` and the ℓ-regular overpartitions of `n`.
+
+The proof of `regularOverpartition_mod_four_progression` follows A. M. Alanazi and M. P. Saikia,
+*Some Comments on Regular Overpartitions modulo 2^k* (arXiv:2607.07259), Lemma 1, Theorem 1
+(the case `k = 2`) and the proof of Corollary 1. An ℓ-regular partition with `r` distinct part sizes
+underlies exactly `2 ^ r` overpartitions, so modulo `4` only the partitions with a single part size
+count, and those correspond to the divisors of `n` not divisible by `ℓ`. For `n = 4ℓn' + 4j + 3` the
 condition on `j` says that `ℓ` does not divide `n`, so every divisor counts, and `n` has an even
 number of divisors because `n ≡ 3 (mod 4)` is not a perfect square.
 -/
@@ -324,5 +332,222 @@ public theorem regularOverpartition_mod_four_progression
   exact Nat.modEq_zero_iff_dvd.mpr ⟨c, by ring⟩
 
 end
+
+namespace RegularOverpartitionFiniteProduct
+
+open Finset Polynomial
+
+private abbrev allowedParts (ℓ N : ℕ) : Finset ℕ :=
+  (Icc 1 N).filter fun k => ¬ ℓ ∣ k
+
+private abbrev Choice (ℓ N : ℕ) := ↥(allowedParts ℓ N) → Bool × Fin (N + 1)
+
+private def multiplicity {N : ℕ} (a : Bool × Fin (N + 1)) : ℕ := a.2.val + a.1.toNat
+
+private def weight {ℓ N : ℕ} (c : Choice ℓ N) : ℕ :=
+  ∑ k, k.val * multiplicity (c k)
+
+private def partsOf {ℓ N : ℕ} (c : Choice ℓ N) : Multiset ℕ :=
+  ∑ k, Multiset.replicate (multiplicity (c k)) k.val
+
+private def overlinesOf {ℓ N : ℕ} (c : Choice ℓ N) : Finset ℕ :=
+  (univ.filter fun k => (c k).1 = true).image Subtype.val
+
+private theorem count_partsOf {ℓ N : ℕ} (c : Choice ℓ N) (k : allowedParts ℓ N) :
+    (partsOf c).count k.val = multiplicity (c k) := by
+  rw [partsOf, Multiset.count_sum', sum_eq_single_of_mem k (mem_univ k)]
+  · simp
+  · intro j _ hj
+    have h : k.val ≠ j.val := fun h => hj (Subtype.ext h.symm)
+    simp [Multiset.count_replicate, Ne.symm h]
+
+private theorem mem_allowed_of_mem_partsOf {ℓ N k : ℕ} {c : Choice ℓ N}
+    (hk : k ∈ partsOf c) : k ∈ allowedParts ℓ N := by
+  by_contra hn
+  have h : (partsOf c).count k = 0 := by
+    rw [partsOf, Multiset.count_sum']
+    apply sum_eq_zero
+    intro j _
+    have hne : k ≠ j.val := fun e => hn (e.symm ▸ j.property)
+    simp [Multiset.count_replicate, Ne.symm hne]
+  exact (Multiset.count_eq_zero.mp h) hk
+
+private theorem mem_overlinesOf {ℓ N : ℕ} (c : Choice ℓ N) (k : allowedParts ℓ N) :
+    k.val ∈ overlinesOf c ↔ (c k).1 = true := by
+  simp only [overlinesOf, mem_image, mem_filter, mem_univ, true_and]
+  exact ⟨fun ⟨j, hj, h⟩ => (Subtype.ext h : j = k) ▸ hj, fun h => ⟨k, h, rfl⟩⟩
+
+private abbrev Regular (ℓ n : ℕ) :=
+  {O : Nat.Overpartition n // ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a}
+
+private theorem allowed_of_mem {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular ℓ n) {k : ℕ}
+    (hk : k ∈ O.1.toPartition.parts) : k ∈ allowedParts ℓ N :=
+  mem_filter.mpr ⟨mem_Icc.mpr ⟨O.1.toPartition.parts_pos hk,
+    (Nat.Partition.le_of_mem_parts hk).trans hn⟩, O.2 k hk⟩
+
+private theorem sum_count_mul_eq {n : ℕ} (p : Nat.Partition n) :
+    (∑ k ∈ p.parts.toFinset, p.parts.count k * k) = n := by
+  simpa only [smul_eq_mul, p.parts_sum] using (Finset.sum_multiset_count p.parts).symm
+
+private theorem count_le_weight {n k : ℕ} (p : Nat.Partition n) : p.parts.count k ≤ n := by
+  by_cases h : k ∈ p.parts
+  · calc
+      p.parts.count k ≤ p.parts.count k * k := by
+        simpa only [Nat.mul_one] using Nat.mul_le_mul_left (p.parts.count k) (p.parts_pos h)
+      _ ≤ ∑ j ∈ p.parts.toFinset, p.parts.count j * j :=
+        single_le_sum (fun j _ => Nat.zero_le (p.parts.count j * j)) (Multiset.mem_toFinset.mpr h)
+      _ = n := sum_count_mul_eq p
+  · simp [Multiset.count_eq_zero_of_notMem h]
+
+private def encodeChoice {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular ℓ n) : Choice ℓ N := fun k =>
+  let b : Bool := decide (k.val ∈ O.1.overlines)
+  let m := O.1.toPartition.parts.count k.val
+  (b, ⟨m - b.toNat, Nat.lt_succ_of_le ((Nat.sub_le ..).trans
+    ((count_le_weight O.1.toPartition).trans hn))⟩)
+
+private theorem count_encodeChoice {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular ℓ n)
+    (k : allowedParts ℓ N) :
+    multiplicity (encodeChoice hn O k) = O.1.toPartition.parts.count k.val := by
+  apply Nat.sub_add_cancel
+  by_cases h : k.val ∈ O.1.overlines
+  · simpa only [decide_eq_true h, Bool.toNat_true] using
+      Multiset.one_le_count_iff_mem.mpr (Multiset.mem_toFinset.mp (O.1.overlines_subset h))
+  · simp [h]
+
+private theorem weight_encodeChoice {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular ℓ n) :
+    weight (encodeChoice hn O) = n := by
+  unfold weight
+  calc
+    (∑ k : allowedParts ℓ N, k.val * multiplicity (encodeChoice hn O k)) =
+        ∑ k : allowedParts ℓ N, O.1.toPartition.parts.count k.val * k.val :=
+      sum_congr rfl fun k _ => by rw [count_encodeChoice, Nat.mul_comm]
+    _ = ∑ k ∈ allowedParts ℓ N, O.1.toPartition.parts.count k * k :=
+      sum_coe_sort (allowedParts ℓ N) (fun k => O.1.toPartition.parts.count k * k)
+    _ = ∑ k ∈ O.1.toPartition.parts.toFinset, O.1.toPartition.parts.count k * k := by
+      symm
+      apply sum_subset (fun _ h => allowed_of_mem hn O (Multiset.mem_toFinset.mp h))
+      intro k _ hk
+      simp [Multiset.count_eq_zero_of_notMem (mt Multiset.mem_toFinset.mpr hk)]
+    _ = n := sum_count_mul_eq O.1.toPartition
+
+private def decodeChoice {ℓ N n : ℕ} (c : {c : Choice ℓ N // weight c = n}) : Regular ℓ n :=
+  ⟨{
+    toPartition := {
+      parts := partsOf c.val
+      parts_pos := fun h => (mem_Icc.mp (mem_filter.mp (mem_allowed_of_mem_partsOf h)).1).1
+      parts_sum := by
+        change Multiset.sumAddMonoidHom (∑ k, Multiset.replicate (multiplicity (c.val k)) k.val) = n
+        rw [map_sum]
+        simpa only [Multiset.coe_sumAddMonoidHom, Multiset.sum_replicate, smul_eq_mul, mul_comm,
+          weight] using c.property }
+    overlines := overlinesOf c.val
+    overlines_subset := by
+      intro k hk
+      obtain ⟨j, hj, rfl⟩ := mem_image.mp hk
+      apply Multiset.mem_toFinset.mpr
+      rw [← Multiset.count_pos, count_partsOf]
+      have h := (mem_filter.mp hj).2
+      simp [multiplicity, h] },
+    fun k h => (mem_filter.mp (mem_allowed_of_mem_partsOf (c := c.val) (k := k) h)).2⟩
+
+private def choiceEquiv {ℓ N n : ℕ} (hn : n ≤ N) :
+    {c : Choice ℓ N // weight c = n} ≃ Regular ℓ n where
+  toFun := decodeChoice
+  invFun O := ⟨encodeChoice hn O, weight_encodeChoice hn O⟩
+  left_inv c := by
+    apply Subtype.ext
+    funext k
+    have hb : (encodeChoice hn (decodeChoice c) k).1 = (c.val k).1 := by
+      dsimp only [encodeChoice, decodeChoice]
+      cases h : (c.val k).1
+      · exact decide_eq_false (fun hm => Bool.noConfusion
+          (h.symm.trans ((mem_overlinesOf c.val k).mp hm)))
+      · exact decide_eq_true ((mem_overlinesOf c.val k).mpr h)
+    apply Prod.ext hb
+    apply Fin.ext
+    have hparts : (decodeChoice c).1.toPartition.parts = partsOf c.val := rfl
+    have hc := count_encodeChoice hn (decodeChoice c) k
+    rw [hparts, count_partsOf] at hc
+    simp only [multiplicity, hb] at hc
+    exact Nat.add_right_cancel hc
+  right_inv O := by
+    apply Subtype.ext
+    apply Nat.Overpartition.ext
+    · apply Nat.Partition.ext
+      apply Multiset.ext.mpr
+      intro k
+      dsimp only [decodeChoice]
+      by_cases hk : k ∈ allowedParts ℓ N
+      · exact (count_partsOf (encodeChoice hn O) ⟨k, hk⟩).trans (count_encodeChoice hn O ⟨k, hk⟩)
+      · have hd : k ∉ partsOf (encodeChoice hn O) := fun h => hk (mem_allowed_of_mem_partsOf h)
+        have ho : k ∉ O.1.toPartition.parts := fun h => hk (allowed_of_mem hn O h)
+        rw [Multiset.count_eq_zero_of_notMem hd, Multiset.count_eq_zero_of_notMem ho]
+    · ext k
+      dsimp only [decodeChoice]
+      by_cases hk : k ∈ allowedParts ℓ N
+      · rw [mem_overlinesOf (encodeChoice hn O) ⟨k, hk⟩]
+        exact ⟨of_decide_eq_true, decide_eq_true⟩
+      · refine ⟨fun h => ?_, fun h => ?_⟩
+        · obtain ⟨j, _, rfl⟩ := mem_image.mp h
+          exact (hk j.property).elim
+        · exact (hk (allowed_of_mem hn O (Multiset.mem_toFinset.mp (O.1.overlines_subset h)))).elim
+
+private theorem factor_eq_sum (k N : ℕ) :
+    ((1 : ℕ[X]) + X ^ k) * (∑ i ∈ range (N + 1), X ^ (k * i)) =
+      ∑ a : Bool × Fin (N + 1), X ^ (k * multiplicity a) := by
+  rw [Fintype.sum_prod_type, Fintype.sum_bool, add_mul, one_mul, mul_sum]
+  simp only [multiplicity, Bool.toNat_false, Bool.toNat_true, Nat.add_zero, Nat.mul_add,
+    Nat.mul_one, pow_add, ← Fin.sum_univ_eq_sum_range]
+  rw [add_comm]
+  congr 1
+  exact sum_congr rfl fun _ _ => mul_comm _ _
+
+private theorem coeff_eq_choice_card (ℓ N n : ℕ) :
+    (∏ k ∈ allowedParts ℓ N,
+      (((1 : ℕ[X]) + X ^ k) * ∑ i ∈ range (N + 1), X ^ (k * i))).coeff n =
+      Nat.card {c : Choice ℓ N // weight c = n} := by
+  classical
+  simp_rw [factor_eq_sum]
+  rw [← prod_coe_sort, Fintype.prod_sum]
+  simp_rw [prod_pow_eq_pow_sum]
+  rw [finsetSum_coeff, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  calc
+    (∑ c : Choice ℓ N, (X ^ (∑ k, k.val * multiplicity (c k)) : ℕ[X]).coeff n) =
+        ∑ c : Choice ℓ N, if weight c = n then 1 else 0 := by
+      apply sum_congr rfl
+      intro c _
+      rw [coeff_X_pow]
+      exact ite_cond_congr (propext (show n = weight c ↔ weight c = n from eq_comm))
+    _ = _ := sum_boole _ _
+
+end RegularOverpartitionFiniteProduct
+
+open Finset RegularOverpartitionFiniteProduct in
+/--
+**Truncated generating function for $\ell$-regular overpartitions.** Let $\ell \ge 1$, $N$ and
+$n \le N$ be natural numbers, and let $A_\ell(n)$ be the number of overpartitions of $n$ with no
+part divisible by $\ell$. Then the coefficient of $X^n$ in the polynomial
+$$\prod_{1 \le k \le N,\ \ell \nmid k} \Big((1 + X^k) \sum_{i=0}^{N} X^{ki}\Big) \in \mathbb{N}[X]$$
+equals $A_\ell(n)$.
+
+This is a finite-polynomial form of the generating function
+$\sum_{n \ge 0} A_\ell(n) q^n = \prod_{k \ge 1,\ \ell \nmid k} (1 + q^k)/(1 - q^k)$: each
+geometric series is cut off at $i = N$, and only coefficients up to degree $N$ are compared.
+
+Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
+INTEGERS 25 (2025), Article A3, Identity (1).
+-/
+public theorem regularOverpartitionCount_eq_coeff_truncatedProduct
+    (ℓ N n : ℕ) (hℓ : 1 ≤ ℓ) (hn : n ≤ N) :
+    (∏ k ∈ (Finset.Icc 1 N).filter (fun k => ¬ ℓ ∣ k),
+      (((1 : Polynomial ℕ) + Polynomial.X ^ k) *
+        ∑ i ∈ Finset.range (N + 1), Polynomial.X ^ (k * i))).coeff n =
+      regularOverpartitionCount ℓ n := by
+  -- The coefficient counts choices of unmarked multiplicities and one overline bit per size.
+  -- Any part in an overpartition of `n` and any such multiplicity is bounded by `N`.
+  cases ℓ with
+  | zero => omega
+  | succ ℓ =>
+      exact (coeff_eq_choice_card (ℓ + 1) N n).trans (Nat.card_congr (choiceEquiv hn))
 
 end MetaMathlibExt

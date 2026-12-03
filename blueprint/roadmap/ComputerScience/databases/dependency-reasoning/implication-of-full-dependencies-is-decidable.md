@@ -23,10 +23,6 @@ only if chasing $\tau$ by $\Sigma$, which always terminates with a unique result
 - [Unrestricted implication of dependencies](../dependencies-and-the-chase/implies.md)
 - [Finite implication of dependencies](../dependencies-and-the-chase/finitely-implies.md)
 
-## Informally uses
-
-- [Finite and unrestricted implication of functional and inclusion dependencies](../dependencies-and-the-chase/finite-and-unrestricted-implication-of-functional-and-inclusion.md)
-
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995; authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Section 10.1 (pp. 217–220, with arguments that are variables on p. 217, with finite and unrestricted implication of dependencies on pp. 219–220), Theorem 10.1.2(1) (p. 220), Theorems 10.2.1 and 10.2.2 for typed dependencies (pp. 220–221).

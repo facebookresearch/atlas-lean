@@ -29,8 +29,8 @@ each frame (`blockFrame_eq_linearConvolution`, from `padded_cyclic_eq_linear`).
 
 Three boundary results show the hypotheses matter:
 
-- `truncation_to_input_length_fails`: for `M ≥ 2`, keeping only the first `N`
-  output samples loses the tail;
+- `truncation_to_input_length_fails`: for `N ≥ 1` and `M ≥ 2`, keeping only the
+  first `N` output samples loses the tail for some signal and kernel;
 - `overlapAdd_ne_linearConvolution_of_short_fft`: once the signal holds a full
   first block (`L ≤ N`), every FFT size `Q < L + M - 1` gives a wrong output.
   When `Q < L` or `Q < M` the cause is truncation, not wraparound: zero
@@ -65,7 +65,7 @@ def blockCount (N L : ℕ) : ℕ :=
 def block (N L : ℕ) (x : Fin N → ℂ) (b : ℕ) : Fin L → ℂ :=
   fun i => extendNat N x (b * L + i.val)
 
-/-- The blocks cover the signal. -/
+/-- For `L ≥ 1`, the blocks cover the signal: `N ≤ blockCount N L * L`. -/
 theorem le_blockCount_mul (N L : ℕ) (hL : 1 ≤ L) :
     N ≤ blockCount N L * L := by
   unfold blockCount
@@ -78,7 +78,8 @@ theorem le_blockCount_mul (N L : ℕ) (hL : 1 ≤ L) :
   set r := (N + L - 1) % L with hr
   omega
 
-/-- No block is empty: the last block starts inside the signal. -/
+/-- No block is empty: for `N ≥ 1` and `L ≥ 1`, the last block starts inside the signal,
+`(blockCount N L - 1) * L < N`. -/
 theorem blockCount_sub_one_mul_lt (N L : ℕ) (hL : 1 ≤ L) (hN : 1 ≤ N) :
     (blockCount N L - 1) * L < N := by
   unfold blockCount
@@ -262,7 +263,7 @@ private theorem shifted_per_block (N L M : ℕ) (x : Fin N → ℂ) (h : Fin M �
     have hne : ¬ (b * L + i ≤ n) := by omega
     simp [hne]
 
-/-- Transform-free decomposition: the full linear convolution is the sum
+/-- Transform-free decomposition: for `L ≥ 1`, the full linear convolution is the sum
 of the block linear convolutions shifted by their block starts. -/
 theorem linearConvolution_eq_sum_shifted_blocks (N L M : ℕ) (hL : 1 ≤ L)
     (x : Fin N → ℂ) (h : Fin M → ℂ) (n : ℕ) :
@@ -387,9 +388,9 @@ theorem linearConvolution_eq_sum_shifted_blocks (N L M : ℕ) (hL : 1 ≤ L)
   congr 1
   exact Finset.inter_comm _ _
 
-/-- Headline: overlap-add with FFT size `Q >= L + M - 1` equals the full
-linear convolution at every natural index, including the final
-`M - 1` tail and beyond it. -/
+/-- Headline: for `L ≥ 1` and `M ≥ 1`, overlap-add with FFT size `Q >= L + M - 1` equals the
+full linear convolution at every natural index, including the final `M - 1` tail and beyond
+it. -/
 theorem overlapAdd_eq_linearConvolution (Q : ℕ) [NeZero Q] (N L M : ℕ)
     (hL : 1 ≤ L) (hM : 1 ≤ M) (hQ : L + M - 1 ≤ Q) (x : Fin N → ℂ) (h : Fin M → ℂ) :
     overlapAdd Q N L M x h = linearConvolution N M x h := by
@@ -407,8 +408,9 @@ theorem overlapAdd_eq_linearConvolution (Q : ℕ) [NeZero Q] (N L M : ℕ)
 
 /-! ### Boundary cases -/
 
-/-- The tail is needed: for a kernel of length at least two, truncating
-the output to the input length loses the final linear coefficients. -/
+/-- The tail is needed: for `N ≥ 1` and a kernel of length at least two, truncating the
+output to the input length loses final linear coefficients for some signal and kernel: the
+truncated output differs from the linear convolution. -/
 theorem truncation_to_input_length_fails (Q : ℕ) [NeZero Q] (N L M : ℕ)
     (hN : 1 ≤ N) (hM : 2 ≤ M) :
     ∃ x : Fin N → ℂ, ∃ h : Fin M → ℂ,

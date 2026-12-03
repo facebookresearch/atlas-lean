@@ -7,3 +7,5 @@ Rooted triplets (rooted trees on three leaves) determine a rooted phylogenetic t
 - [Trinet metric on phylogenetic networks](trinet-metric-on-phylogenetic-networks.md)
 - [Binets of phylogenetic networks](binets-of-phylogenetic-networks/README.md)
 - [Reconstruction of tree-child networks from subnetworks](reconstruction-of-tree-child-networks-from-subnetworks/README.md)
+- [Encodings and reconstruction of networks](encodings-and-reconstruction-of-networks/README.md)
+- [Encoding phylogenetic networks by induced subnetworks](encoding-phylogenetic-networks-by-induced-subnetworks/README.md)

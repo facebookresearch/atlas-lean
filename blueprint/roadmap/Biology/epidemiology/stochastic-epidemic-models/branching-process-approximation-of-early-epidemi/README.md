@@ -51,3 +51,4 @@
 - [Large-population limit of extinction by generation n](tendsto-measure-real-epi-size-eq-zero.md)
 - [Survival in the large-population limit](tendsto-measure-real-epi-size-ne-zero.md)
 - [Case isolation and contact tracing](case-isolation-and-contact-tracing/README.md)
+- [Contact tracing with delay](contact-tracing-with-delay/README.md)

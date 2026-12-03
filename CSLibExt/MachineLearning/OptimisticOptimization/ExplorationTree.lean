@@ -110,6 +110,15 @@ theorem child_inj {m n : Node K} {k k' : Fin K} :
 theorem child_ne_root (n : Node K) (k : Fin K) : n.child k ≠ root :=
   fun h ↦ Nat.succ_ne_zero _ (ext_iff'.1 h).1
 
+/- A node of depth `0` is the root. -/
+theorem eq_root_of_fst_eq_zero {m : Node K} (h : m.1 = 0) : m = root := by
+  obtain ⟨d, i⟩ := m
+  simp only at h
+  subst h
+  have := i.2
+  simp only [pow_zero, Nat.lt_one_iff] at this
+  exact ext_iff'.2 ⟨rfl, this⟩
+
 end Node
 
 open Node
@@ -152,14 +161,14 @@ Expanded nodes are defined for an integer `K ≥ 1` and an exploration tree `T`;
 is stated for every `K : ℕ` and every set of nodes, as an extension. -/
 def expandedNodes (T : Set (Node K)) : Set (Node K) := {n | n ∈ T ∧ ¬ IsLeaf T n}
 
-/-- **Depth of a finite set of nodes.** The depth of a set `T` of nodes: the supremum in `ℕ` of the
-depths `h` of its nodes `(h, i) ∈ T`. For a nonempty finite set `T` it is the largest depth `h` of
-a node `(h, i) ∈ T`, the maximum of the nonempty finite set of the depths of the nodes of `T`: it
-is the depth of a node of `T` (`exists_fst_eq_depth`) and bounds the depths of all of them
-(`le_depth`).
+/-- **Depth of a finite set of nodes.** The depth of a set `T` of nodes: `sSup` in `ℕ` of the
+depths `h` of its nodes `(h, i) ∈ T`, that is, the least upper bound of these depths when they are
+bounded above, hence `0` for the empty set, and `0` by the convention of `ℕ`'s `sSup` when they are
+not bounded above. For a nonempty finite set `T` it is the largest depth `h` of a node
+`(h, i) ∈ T`, the maximum of the nonempty finite set of the depths of the nodes of `T`: it is the
+depth of a node of `T` (`exists_fst_eq_depth`) and bounds the depths of all of them (`le_depth`).
 
-This definition is stated for every set of nodes, as an extension: as a supremum in `ℕ`, it is
-`0` for the empty set and for a set whose depths are unbounded. -/
+This definition is stated for every set of nodes, as an extension. -/
 noncomputable def depth (T : Set (Node K)) : ℕ := sSup (Sigma.fst '' T)
 
 theorem subset_expand (T : Set (Node K)) (n : Node K) : T ⊆ expand T n := subset_union_left
