@@ -996,5 +996,94 @@ class ThirdReview(unittest.TestCase):
         self.assertEqual(fixture.status(), "")
 
 
+PLANNED = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class FourthReview(unittest.TestCase):
+    """The cases of the independent review of 00198ed2 (findings 18 and 19), each on the fixture."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_18_a_rollback_leaves_a_file_someone_else_changed_during_the_run(self) -> None:
+        # --whole-vault: the editor saves planned.md after the journal read it, just before apply_move, which refuses
+        # it; the rollback must not put the old bytes over the editor's.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.apply_move\n"
+                 "def edit_then_apply(plan):\n"
+                 f"    page = Path({PLANNED!r}); page.write_text(page.read_text() + 'An editor line.\\n')\n"
+                 "    return real(plan)\n"
+                 "m.apply_move = edit_then_apply")
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("changed after it was read", result.stderr)
+        after = self.snapshot(fixture)
+        self.assertEqual(after.pop(PLANNED), before.pop(PLANNED) + b"An editor line.\n")
+        self.assertEqual(after, before)
+        # The default mode: the editor changes planned.md, which this run rewrote, while the moves are checked; the
+        # change, an old-path link, undoes the apply, and planned.md is left as the editor left it, and named.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nreal = r.affected\n"
+                 "def edit_then_check(*args, **kwargs):\n"
+                 "    if kwargs.get('left'):\n"
+                 f"        page = Path({PLANNED!r}); page.write_text(page.read_text() + 'See [First 1](first-1.md).\\n')\n"
+                 "    return real(*args, **kwargs)\n"
+                 "r.affected = edit_then_check")
+        result = fixture.hooked(setup, *NEST)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("changed during the run by someone else and were not restored", result.stderr)
+        self.assertIn(PLANNED.split("blueprint/", 1)[1], result.stderr)
+        self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+        after = self.snapshot(fixture)
+        edited = after.pop(PLANNED)
+        self.assertTrue(edited.endswith(b"See [First 1](first-1.md).\n"))
+        self.assertIn(b"(nested/first-1.md)", edited)
+        before.pop(PLANNED)
+        self.assertEqual(after, before)
+
+    def test_18_the_journal_restores_only_what_this_run_left(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "mine.md").write_bytes(b"before\n")
+        (root / "theirs.md").write_bytes(b"before\n")
+        (root / "kept.md").write_bytes(b"before\n")
+        journal = regroup.Journal()
+        journal.write(root / "mine.md", b"this run\n")
+        journal.write(root / "theirs.md", b"this run\n")
+        journal.write(root / "new" / "made.md", b"this run\n")
+        journal.keep(root / "kept.md")
+        (root / "theirs.md").write_bytes(b"someone else\n")
+        (root / "kept.md").write_bytes(b"someone else\n")
+        left, changed = journal.undo()
+        self.assertEqual((left, changed), ([], [str(root / "theirs.md")]))
+        self.assertEqual((root / "mine.md").read_bytes(), b"before\n")
+        self.assertEqual((root / "theirs.md").read_bytes(), b"someone else\n")
+        self.assertEqual((root / "kept.md").read_bytes(), b"someone else\n")
+        self.assertFalse((root / "new").exists())
+
+    def test_19_a_read_back_card_linking_to_a_moved_page_is_reported_not_refused(self) -> None:
+        card = "blueprint/readbacks/Algebra/groups/finite-groups/far/Ext.far.md"
+        text = "# Reading\n\nIt reads [First 1](../../../../../roadmap/Algebra/groups/big-topic/first-1.md).\n"
+        trees = []
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                fixture.write(card, text)
+                fixture.base = fixture.commit("a read-back card linking to first-1")
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("links to what this moves; read-backs keep their bytes", result.stdout)
+                self.assertEqual(fixture.read(card), text)
+                new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
+                trees.append({path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
+                              for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()})
+        self.assertEqual(trees[0], trees[1])
+
+
 if __name__ == "__main__":
     unittest.main()
