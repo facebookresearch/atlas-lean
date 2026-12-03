@@ -44,15 +44,16 @@ private abbrev X := DiscreteAbelianAction.of PUnit ℤ
 private def twice : ℤ →+ ℤ := 2 • AddMonoidHom.id ℤ
 private def f : X ⟶ X := DiscreteAbelianAction.ofAddHom ⟨twice, fun _ _ => rfl⟩
 
-example : DiscreteAbelianAction.homToAdd f 3 = 6 := by
+example : DiscreteAbelianAction.homToAdd f (3 : ℤ) = (6 : ℤ) := by
   rfl
 
-example : ((DiscreteAbelianAction.forget PUnit).map f).hom 3 = 6 := by
+example : ((DiscreteAbelianAction.forget PUnit).map f).hom (3 : ℤ) = (6 : ℤ) := by
   rfl
 
 example :
     DiscreteAbelianAction.homToAdd
-      ((GaloisUnits.restrictModules (ContinuousMonoidHom.id PUnit)).map f) 3 = 6 := by
+      ((GaloisUnits.restrictModules (ContinuousMonoidHom.id PUnit)).map f)
+      (3 : ℤ) = (6 : ℤ) := by
   rfl
 
 end DiscreteAbelianCoordinateClients
