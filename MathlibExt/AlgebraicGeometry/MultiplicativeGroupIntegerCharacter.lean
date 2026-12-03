@@ -10,7 +10,22 @@ module
 public import MathlibExt.AlgebraicGeometry.AlgebraicWeightBundleModels
 import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 
-/-! # Integer powers as characters of the complex multiplicative group -/
+/-!
+# Characters of the complex multiplicative group are integer powers
+
+For every algebraic character of the complex multiplicative group, `actual_integer_character`
+gives an integer weight and the equation saying that the character pulls the universal coordinate
+back to that power. The weight is unique: `gmUnit_zpow_injective` distinguishes the powers as
+ordinary global sections.
+
+The pulled-back coordinate is a unit of the Laurent polynomial ring. The lowest and highest
+exponents in its product with its inverse show that it has just one term, `c * T ^ n`.
+A character preserves the identity, so evaluation at `T = 1` gives `c = 1`.
+
+For the bialgebra formulation, compare `AddMonoidAlgebra.mapDomainBialgHomEquiv`:
+endomorphisms of the group algebra of `ℤ` over `ℂ` as a bialgebra correspond to additive
+endomorphisms of `ℤ`. Here the calculation is made directly on global sections.
+-/
 
 public noncomputable section
 namespace MathlibExt.AlgebraicGeometry.EquivariantCharacterSources
@@ -171,10 +186,11 @@ universal Laurent coordinate with its power of that weight. -/
 noncomputable def actual_integer_character (chi : Character Gm) : IntegerCharacter chi :=
   ⟨(exists_weight chi).choose, (exists_weight chi).choose_spec⟩
 
-/-- Distinct powers of the universal multiplicative coordinate have distinct exponents. -/
-theorem gmUnit_exponent_injective {m n : ℤ}
-    (h : ((gmUnit ^ m : Γ(Gm.left, ⊤)ˣ) : Γ(Gm.left, ⊤)) =
-      ((gmUnit ^ n : Γ(Gm.left, ⊤)ˣ) : Γ(Gm.left, ⊤))) : m = n := by
+/-- Distinct integer exponents give distinct powers of the universal coordinate:
+equality of the two powers as global sections implies equality of their exponents. -/
+theorem gmUnit_zpow_injective :
+    Function.Injective (fun n : ℤ => ((gmUnit ^ n : Γ(Gm.left, ⊤)ˣ) : Γ(Gm.left, ⊤))) := by
+  intro m n h
   have e := congrArg (fun z : Γ(Gm.left, ⊤) => charCoord.hom z) h
   rw [gmUnit_power_coord, gmUnit_power_coord] at e
   have he := congrArg (fun z : LaurentPolynomial ℂ => z.coeff m) e

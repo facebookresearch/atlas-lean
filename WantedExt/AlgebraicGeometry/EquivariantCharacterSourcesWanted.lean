@@ -14,10 +14,8 @@ public import MathlibExt.AlgebraicGeometry.EquivariantCharacterLineModels
 /-!
 # Source adapters for actual algebraic characters and quotient modules
 
-The classification of characters of the complex multiplicative group is proved in
-`MathlibExt.AlgebraicGeometry.MultiplicativeGroupIntegerCharacter` and re-exported here under
-its original name. The remaining requests concern equivariant modules, section lines,
-weight summands and quotient maps.
+For the action of the complex multiplicative group, the constructions concern equivariant
+modules, their represented section lines, torus weight summands and quotient maps.
 -/
 
 set_option autoImplicit false
@@ -31,7 +29,7 @@ open MathlibExt.AlgebraicGeometry
 open AlgebraicWeightBundleModels AlgebraicEquivariantChowModels EquivariantCharacterLineModels
 open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
 
--- Preserve the qualified interface of the completed request for clients of this module.
+@[deprecated (since := "2026-12-03")]
 alias actual_integer_character :=
   MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
