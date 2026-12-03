@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/PrincessRosesFivePiles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a378e1e5aaa5725b9ea910cc27c032b618c4617c0e1db1cab0a4e6fe512643b0", "rationale": "Move and prove Lim’s five-pile Princess and the Roses parity theorem from WantedExt/GameTheory/PrincessAndRosesWanted.lean, preserving the statement and docstring. Also: Reuse the shared sorted-option transport without changing the five-pile theorem."}
+  ]
+}

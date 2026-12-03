@@ -65,9 +65,7 @@ def IsFacetVertexSet {d : ℕ} (V F : Finset (EuclideanSpace ℝ (Fin d))) : Pro
     (∀ v ∈ V, ℓ v ≤ c) ∧ ∀ v ∈ V, (v ∈ F ↔ ℓ v = c)) ∧
     Module.finrank ℝ (vectorSpan ℝ (F : Set (EuclideanSpace ℝ (Fin d)))) + 1 = d
 
-/-- `f` is a combinatorial equivalence between the polytopes with vertex sets `V` and `W`: a
-bijection of vertex sets carrying facets exactly onto facets (vertex-facet incidences determine
-the face lattice). -/
+/-- `f` is a bijection of `V` onto `W` carrying facets exactly onto facets (`IsFacetVertexSet`). -/
 def IsCombinatorialEquivalence {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (V W : Finset (EuclideanSpace ℝ (Fin d))) : Prop :=
   Set.BijOn f V W ∧ ∀ F ⊆ V, (IsFacetVertexSet V F ↔ IsFacetVertexSet W (F.image f))
