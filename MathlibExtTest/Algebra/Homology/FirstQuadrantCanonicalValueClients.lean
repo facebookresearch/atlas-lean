@@ -592,7 +592,7 @@ private theorem completedTriangle_naturality :
       _ = F.homologySequenceδ
           (QF.mapTriangle.obj (CochainComplex.mappingConeCompTriangle completedF completedG))
           (-1) 0 (by decide) :=
-        horizontalCompleteFiltrationSpectralObject_δ B fIndex gIndex (-1) 0 (by decide)
+        partialTotalSpectralObject_δ B fIndex gIndex (-1) 0 (by decide)
       _ = _ := rfl
   change shiftedSourceHom ≫ compositionDelta = completedDelta ≫ shiftedTargetHom
   rw [hc, hk]
@@ -841,35 +841,35 @@ private lemma totalChart_coordinate :
     firstQuadrantTotalXIso, Sigma.whiskerEquiv]
   erw [Sigma.ι_comp_map'_assoc]
   dsimp only [finiteOneDetector]
-  rw [Sigma.ι_desc]
+  rw [Sigma.ι_comp_desc]
   change (eqToIso (rfl : Q = Q)).inv ≫ 𝟙 Q = 𝟙 Q
   rfl
 
 private lemma retainedLower_coordinate :
-    lowerCell ≫ totalToHorizontalFilteredTotal B 0 0 ≫ (B.partialTotalι 0).f 0 ≫
+    lowerCell ≫ totalToPartialTotal B 0 0 ≫ (B.partialTotalι 0).f 0 ≫
       totalZeroDetector = 𝟙 Q := by
   calc
-    _ = lowerCell ≫ (totalToHorizontalFilteredTotal B 0 0 ≫ (B.partialTotalι 0).f 0) ≫
+    _ = lowerCell ≫ (totalToPartialTotal B 0 0 ≫ (B.partialTotalι 0).f 0) ≫
         totalZeroDetector := by simp only [Category.assoc]
     _ = lowerCell ≫ totalZeroDetector := by
-      rw [totalToHorizontalFilteredTotal_comp_toTotal_of_le B 0 0 le_rfl]
+      rw [totalToPartialTotal_comp_partialTotalι_f_of_le B 0 0 le_rfl]
       simp only [Category.id_comp]
     _ = 𝟙 Q := lowerCell_detector
 
 /-- Retraction at cut zero retains the raw lower cell and kills the raw upper cell. -/
-example : (lowerCell ≫ totalToHorizontalFilteredTotal B 0 0 ≫
+example : (lowerCell ≫ totalToPartialTotal B 0 0 ≫
     (B.partialTotalι 0).f 0 ≫ totalZeroDetector).hom (1 : ℚ) = 1 ∧
-      (upperCell ≫ totalToHorizontalFilteredTotal B 0 1).hom (1 : ℚ) = 0 := by
+      (upperCell ≫ totalToPartialTotal B 0 1).hom (1 : ℚ) = 0 := by
   refine ⟨ConcreteCategory.congr_hom retainedLower_coordinate (1 : ℚ), ?_⟩
-  have hz := ιTotal_totalToHorizontalFilteredTotal B 0 1 1 0 rfl
+  have hz := ιTotal_totalToPartialTotal B 0 1 1 0 rfl
   simp only [dite_eq_right (by decide : ¬ (1 : ℕ) ≤ 0)] at hz
   exact ConcreteCategory.congr_hom hz (1 : ℚ)
 
 /-- The degreewise isomorphism is evaluated on the raw full-total generator, not its inverse. -/
-example : (upperCell ≫ (horizontalFilteredTotalIsoOfLE B 1 1 le_rfl).inv ≫
-    (horizontalFilteredTotalIsoOfLE B 1 1 le_rfl).hom ≫ totalOneDetector).hom (1 : ℚ) = 1 := by
-  have h : upperCell ≫ (horizontalFilteredTotalIsoOfLE B 1 1 le_rfl).inv ≫
-      (horizontalFilteredTotalIsoOfLE B 1 1 le_rfl).hom ≫ totalOneDetector = 𝟙 Q := by
+example : (upperCell ≫ (partialTotalXIsoOfLE B 1 1 le_rfl).inv ≫
+    (partialTotalXIsoOfLE B 1 1 le_rfl).hom ≫ totalOneDetector).hom (1 : ℚ) = 1 := by
+  have h : upperCell ≫ (partialTotalXIsoOfLE B 1 1 le_rfl).inv ≫
+      (partialTotalXIsoOfLE B 1 1 le_rfl).hom ≫ totalOneDetector = 𝟙 Q := by
     simpa only [Category.assoc, Iso.inv_hom_id_assoc] using upperCell_detector
   exact ConcreteCategory.congr_hom h (1 : ℚ)
 
