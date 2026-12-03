@@ -186,7 +186,7 @@ theorem map_cdf_eq_uniform (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Cont
   exact h
 
 -- The mass of `{x | F x ≤ u}` is `u` for `u ∈ [0, 1]`, when `F` is continuous.
-theorem measure_cdf_le_eq (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m))
+private theorem measure_cdf_le_eq (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m))
     {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) : m {x | cdf m x ≤ u} = ENNReal.ofReal u := by
   have h := congrArg (fun ν : Measure ℝ => ν (Iic u)) (map_cdf_eq_uniform m hm)
   rw [Measure.map_apply (monotone_cdf m).measurable measurableSet_Iic,
@@ -203,15 +203,15 @@ theorem measure_cdf_le_eq (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Conti
   exact h
 
 -- The set `{x | F x ≤ F t}` differs from `(-∞, t]` by a null set, when `F` is continuous.
-theorem measure_cdf_le_cdf_diff_Iic (m : Measure ℝ) [IsProbabilityMeasure m]
+private theorem measure_cdf_le_cdf_diff_Iic (m : Measure ℝ) [IsProbabilityMeasure m]
     (hm : Continuous (cdf m)) (t : ℝ) : m ({x | cdf m x ≤ cdf m t} \ Iic t) = 0 := by
   have hsub : Iic t ⊆ {x | cdf m x ≤ cdf m t} := fun x hx => monotone_cdf m hx
   rw [measure_sdiff hsub measurableSet_Iic.nullMeasurableSet (measure_ne_top m _),
     measure_cdf_le_eq m hm ⟨cdf_nonneg m t, cdf_le_one m t⟩, ofReal_cdf, tsub_self]
 
 -- A continuous distribution function takes every value in `(0, 1)`.
-theorem exists_cdf_eq (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m)) {u : ℝ}
-    (hu : u ∈ Ioo (0 : ℝ) 1) : ∃ t, cdf m t = u := by
+private theorem exists_cdf_eq (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m))
+    {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) : ∃ t, cdf m t = u := by
   obtain ⟨a, ha⟩ := ((tendsto_cdf_atBot m).eventually (gt_mem_nhds hu.1)).exists
   obtain ⟨b, hb⟩ := ((tendsto_cdf_atTop m).eventually (lt_mem_nhds hu.2)).exists
   exact intermediate_value_univ a b hm ⟨ha.le, hb.le⟩
