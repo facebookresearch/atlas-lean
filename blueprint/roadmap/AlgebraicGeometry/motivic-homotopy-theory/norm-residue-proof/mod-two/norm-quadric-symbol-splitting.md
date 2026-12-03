@@ -19,4 +19,4 @@ splitting extension, then apply the Milnor projection formula.
 
 ## Sources
 
-- Voevodsky, “Motivic cohomology with Z/2-coefficients, ” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Proposition 4.1 and Lemma 4.2, including the conic base case.
+- Voevodsky, “Motivic cohomology with Z/2-coefficients,” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Proposition 4.1 and Lemma 4.2, including the conic base case.

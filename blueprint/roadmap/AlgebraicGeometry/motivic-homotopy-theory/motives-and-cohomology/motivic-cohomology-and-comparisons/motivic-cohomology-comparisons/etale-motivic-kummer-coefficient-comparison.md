@@ -18,5 +18,5 @@ normalization.
 
 ## Sources
 
-- Voevodsky, “Motivic cohomology with Z/2-coefficients, ” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Theorem 6.1.
+- Voevodsky, “Motivic cohomology with Z/2-coefficients,” Publications Mathématiques de l’IHÉS 98 (2003), 59–104 — [checked edition](https://www.numdam.org/item/PMIHES_2003__98__59_0.pdf), Theorem 6.1.
 - Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Theorems 10.2–10.3.

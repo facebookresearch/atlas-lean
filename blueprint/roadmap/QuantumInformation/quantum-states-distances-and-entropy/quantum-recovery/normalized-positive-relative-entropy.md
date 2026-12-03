@@ -1,9 +1,9 @@
 # Relative entropy with a nonnormalized positive reference
 
-For nonzero positive semidefiniteX and positive semidefiniteY,
-defineD_N(X||Y)=Tr[X(log₂X−log₂Y)]/TrX when suppX⊆suppY, and+∞ otherwise. This is
+For nonzero positive semidefinite X and positive semidefinite Y,
+define D_N(X||Y)=Tr[X(log₂X−log₂Y)]/Tr X when supp X⊆supp Y, and +∞ otherwise. This is
 Fawzi–Renner’s normalized-positive-operator convention, which is invariant under common
-positive scaling of X,Y. For states it agrees with the statedUmegaki convention.
+positive scaling of X,Y. For states it agrees with the stated Umegaki convention.
 
 ## Construction
 

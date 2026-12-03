@@ -19,4 +19,4 @@ connectivity comparison.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §2.1, definition of SH(S)≥d and truncations.
+- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §2.1, definition of SH(S)≥d and truncations.

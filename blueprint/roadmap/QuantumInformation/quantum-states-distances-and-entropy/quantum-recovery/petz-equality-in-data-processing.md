@@ -1,14 +1,14 @@
 # Equality in quantum relative-entropy data processing
 
-Let ρ,σ be finite-dimensional complex density matrices withsuppρ⊆suppσ, and let Φ be CPTP.
-ThenD(ρ||σ)=D(Φρ||Φσ) iffR_{σ,Φ}(Φρ)=ρ. Equivalently, a CPTP map simultaneously recoversρ
-and σ from theirΦ-images. The support inclusion makes the relative entropies finite.
+Let ρ,σ be finite-dimensional complex density matrices with supp ρ⊆supp σ, and let Φ be CPTP.
+Then D(ρ||σ)=D(Φρ||Φσ) iff R_{σ,Φ}(Φρ)=ρ. Equivalently, a CPTP map simultaneously recovers ρ
+and σ from their Φ-images. The support inclusion makes the relative entropies finite.
 
 ## Proof sketch
 
 The sufficiency follows by applying data processing twice. Petz’s equality
 characterization supplies the necessity and the explicit support-restricted map; use
-itsCPTP extension only outside the relevant support.
+its CPTP extension only outside the relevant support.
 
 ## Depends on
 

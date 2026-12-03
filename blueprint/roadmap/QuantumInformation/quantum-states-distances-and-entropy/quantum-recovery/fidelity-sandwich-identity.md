@@ -1,11 +1,11 @@
 # The fidelity sandwich identity
 
-For finite positive semidefinite matricesρ,σ and a linear operatorW,
-F(ρ,WσW*)=F(W*ρW,σ), where F=||√ρ√σ||₁. The matrices need not have trace1.
+For finite positive semidefinite matrices ρ,σ and a linear operator W,
+F(ρ,WσW*)=F(W*ρW,σ), where F=||√ρ√σ||₁. The matrices need not have trace 1.
 
 ## Proof sketch
 
-ApplyUhlmann’s purification maximization and moveW between the two purification vectors.
+Apply Uhlmann’s purification maximization and move W between the two purification vectors.
 The same identity follows from the equality of nonzero singular values.
 
 ## Depends on

@@ -1,12 +1,12 @@
 # The circular vacuum pairing
 
-In thegeneralizedcircularpair model,φ(c_i d_j)=δ_{ij},independently of
-thepositiveweightsλ_i.
+In the generalized circular pair model, φ(c_i d_j)=δ_{ij}, independently of
+the positive weights λ_i.
 
 ## Proof sketch
 
-Compute d_jΩ=√λ_j e_j′ and applyc_i. Only theannihilation term fori=j
-returnsΩ,anditsweights multiply to 1.
+Compute d_jΩ=√λ_j e_j′ and apply c_i. Only the annihilation term for i=j
+returns Ω, and its weights multiply to 1.
 
 ## Depends on
 

@@ -1,17 +1,35 @@
 # Graded spatial C*-tensor products
 
-For explicitly Z2-graded complex C*-algebras A,B, their graded spatial tensor product
-completes the signed algebraic tensor product. Homogeneous tensors satisfy
-$(a\widehat\otimes b)(a′\widehat\otimes b′)=(-1)^{|b||a′|}aa′\widehat\otimes bb′$ and
-$(a\widehat\otimes b)^*=(-1)^{|a||b|}a^*\widehat\otimes b^*$. In graded faithful Hilbert
-representations its spatial action is $\pi(a)\Gamma_H^{|b|}\otimes\rho(b)$, where Gamma
-is the grading operator.
+Let $A$ and $B$ be complex C*-algebras with specified
+$\mathbb Z/2\mathbb Z$ gradings. Their graded spatial tensor product
+$A\widehat\otimes_{\min}B$ is the spatial completion of the complex
+algebraic tensor product with signed multiplication and involution. For
+homogeneous $a,a'\in A$ and $b,b'\in B$, these operations satisfy
+
+$$
+ (a\widehat\otimes b)(a'\widehat\otimes b')
+ =(-1)^{|b||a'|}aa'\widehat\otimes bb',
+ \qquad
+ (a\widehat\otimes b)^*
+ =(-1)^{|a||b|}a^*\widehat\otimes b^*.
+$$
+
+If $\pi:A\to B(H)$ and $\rho:B\to B(K)$ are faithful graded
+representations and $\Gamma_H$ is the grading operator on $H$, the spatial
+representation on $H\otimes K$ acts on homogeneous tensors by
+
+$$
+ a\widehat\otimes b\longmapsto
+ \pi(a)\Gamma_H^{|b|}\otimes\rho(b).
+$$
 
 ## Construction
 
-The signed algebraic operations are the existing canonical carrier. The source’s twisted
-commuting representations and spatial norm give the completion; the grading is the sum
-of the two tensor degrees.
+Use the underlying complex vector space $A\otimes_{\mathbb C}B$ with the
+displayed signed operations. Equip it with the spatial operator norm from
+the graded representations and complete. The grading assigns degree
+$|a|+|b|$ modulo $2$ to $a\widehat\otimes b$; its homogeneous subspaces are
+the closures of the spans of the elementary tensors of that degree.
 
 ## Depends on
 

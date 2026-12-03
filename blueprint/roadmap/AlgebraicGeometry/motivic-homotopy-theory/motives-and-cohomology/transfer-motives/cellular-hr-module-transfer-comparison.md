@@ -18,4 +18,4 @@ full-category comparison theorems.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Lemma 4.4 and its cellular definitions.
+- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Lemma 4.4 and its cellular definitions.

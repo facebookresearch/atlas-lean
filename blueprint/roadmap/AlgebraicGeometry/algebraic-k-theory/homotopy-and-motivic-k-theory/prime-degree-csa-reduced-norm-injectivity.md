@@ -30,6 +30,6 @@ broader claimed all-index conclusion.
 
 ## Sources
 
-- Kodama, “On the commutator group of normal simple algebra, ” Memoirs of the Faculty of Science, Kyushu University, Series A 10 (1956), 141–149 — [checked edition](https://doi.org/10.2206/kyushumfs.10.141), Lemmas 3–4, printed pp.143–144; Lemma 7 and §3 case (i), printed pp.145–146; page images checked.
+- Kodama, “On the commutator group of normal simple algebra,” Memoirs of the Faculty of Science, Kyushu University, Series A 10 (1956), 141–149 — [checked edition](https://doi.org/10.2206/kyushumfs.10.141), Lemmas 3–4, printed pp.143–144; Lemma 7 and §3 case (i), printed pp.145–146; page images checked.
 - Weibel, The K-book: An Introduction to Algebraic K-theory, Graduate Studies in Mathematics 145 (2013) — [checked edition](https://bookstore.ams.org/gsm-145/), Chapter III §1.2: reduced norm, SK1 and Wang squarefree-index statement.
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Proposition 1.25, exact prime-degree norm input.

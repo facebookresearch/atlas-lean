@@ -20,4 +20,4 @@ standard simplicial-commutative-monoid group-completion weak-equivalence theorem
 
 ## Sources
 
-- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 3.7 and Lemma 3.8; Definition 3.10 and Proposition 3.11.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Theorem 3.7 and Lemma 3.8; Definition 3.10 and Proposition 3.11.

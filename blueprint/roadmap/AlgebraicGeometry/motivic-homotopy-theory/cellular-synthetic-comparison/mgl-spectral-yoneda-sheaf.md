@@ -17,4 +17,4 @@ diagrams. Finite coproducts become products, giving the spherical condition.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Definition 7.16 and Lemma 7.17.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Definition 7.16 and Lemma 7.17.

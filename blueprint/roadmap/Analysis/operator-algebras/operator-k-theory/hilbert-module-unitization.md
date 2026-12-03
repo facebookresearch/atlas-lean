@@ -1,10 +1,69 @@
 # A Hilbert module over the unitized coefficient algebra
 
-For a possibly nonunital complex C*-algebra B and a complete norm-compatible right Hilbert B-module E, the original carrier becomes a complete unital Hilbert B+-module by x*(lambda,b)=lambda*x+x*b and ⟨x,y⟩_(B+)=iota_B(⟨x,y⟩_B). Its original norm and topology are retained, the original B action is recovered on (0,b), and the closed B-span is still E. No sigma-unitality, fullness or nonzero-space assumption is required.
+Let $B$ be a possibly nonunital complex C-star algebra and $E$ a complete
+right Hilbert $B$-module. The coefficient inner product is conjugate-linear
+in the first variable and linear in the second; $E$ has its given norm
+$\|x\|^2=\|\langle x,x\rangle_B\|$.
+
+Write $B^+=\mathbb C\oplus B$ for its unitization and
+$\iota_B(b)=(0,b)$. Regard the same carrier $E$ as a unital right
+$B^+$-module by
+
+$$
+ x\cdot(\lambda,b)=\lambda x+xb.
+$$
+
+Give it the $B^+$-valued pairing
+
+$$
+ \langle x,y\rangle_{B^+}=\iota_B(\langle x,y\rangle_B).
+$$
+
+These operations form a complete right Hilbert $B^+$-module with the same
+norm and topology. In particular, $x\cdot(1,0)=x$, the original action
+is recovered on $(0,b)$, and
+$\|\langle x,x\rangle_{B^+}\|=\|\langle x,x\rangle_B\|=\|x\|^2$.
+No sigma-unitality, fullness, nonzero module or nonzero algebra assumption
+is imposed. The original closed $B$-span remains $\overline{EB}=E$.
 
 ## Proof sketch
 
-Expand ((x*(lambda,b))*(mu,c))=lambda*mu*x+mu*(x*b)+lambda*(x*c)+x*(bc), which equals the action of (lambda,b)(mu,c). The unit (1,0) acts identically. Additivity and complex linearity of the pairing are inherited; ⟨x,y*(lambda,b)⟩ maps to lambda*iota(⟨x,y⟩)+iota(⟨x,y⟩)*iota(b), the required B+-linearity. Star symmetry is preserved by iota. Since iota is a star homomorphism of C*-algebras it preserves positivity (apply it to a positive square-root factor), and its injectivity preserves positive definiteness. The separate norm_inr comparison gives ||⟨x,x⟩_(B+)||=||⟨x,x⟩_B||=||x||², so the specified norm, topology and completeness are unchanged. Right module factorization gives x=y*b for every x and hence the original closed EB-span remains E.
+The unitization product and the original module laws give
+
+$$
+ \begin{aligned}
+ (x\cdot(\lambda,b))\cdot(\mu,c)
+ &=\lambda\mu x+\mu(xb)+\lambda(xc)+x(bc)\\
+ &=x\cdot\bigl((\lambda,b)(\mu,c)\bigr).
+ \end{aligned}
+$$
+
+The element $(1,0)$ acts as the identity. Additivity and complex linearity
+of the pairing are inherited. Its right $B^+$-linearity follows from
+
+$$
+ \begin{aligned}
+ \langle x,y\cdot(\lambda,b)\rangle_{B^+}
+ &=\lambda\iota_B(\langle x,y\rangle_B)
+   +\iota_B(\langle x,y\rangle_B)\iota_B(b)\\
+ &=\langle x,y\rangle_{B^+}(\lambda,b).
+ \end{aligned}
+$$
+
+The coefficient inclusion preserves the involution and positive elements:
+if $h\in B$ is positive, then
+$\iota_B(h)=\iota_B(h^{1/2})^*\iota_B(h^{1/2})$ is positive in $B^+$.
+Injectivity preserves positive definiteness. The inclusion is isometric,
+so
+
+$$
+ \|\langle x,x\rangle_{B^+}\|
+ =\|\langle x,x\rangle_B\|=\|x\|^2.
+$$
+
+Thus the given norm, topology and completeness are unchanged. Right module
+factorization writes every $x\in E$ as $x=yb$ with $y\in E$ and $b\in B$;
+hence the original closed $B$-span remains $\overline{EB}=E$.
 
 ## Depends on
 
@@ -18,6 +77,6 @@ Expand ((x*(lambda,b))*(mu,c))=lambda*mu*x+mu*(x*b)+lambda*(x*c)+x*(bc), which e
 
 ## Sources
 
-- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem13.6.2, opening unitization reduction and EB=E passage, printed p.112; §13.1 Hilbert-module axioms.
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 13.6.2, opening unitization reduction and EB=E passage, printed p.112; §13.1 Hilbert-module axioms.
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*, second edition, Cambridge University Press, 1998, Theorem 13.6.2 and the opening unitization reduction in its proof.

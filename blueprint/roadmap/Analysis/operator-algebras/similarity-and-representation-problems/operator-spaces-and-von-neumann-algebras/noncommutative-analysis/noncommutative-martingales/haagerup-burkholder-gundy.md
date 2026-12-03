@@ -1,8 +1,8 @@
 # Burkholder–Gundy for Haagerup Lp martingales
 
 For 1<p<∞, a finite L_p martingale over a faithful normal state-preserving filtration in a
-sigma-finite von Neumann algebra satisfies the corresponding row/columnBurkholder–Gundy
-norm equivalence in the HaagerupLp model.
+sigma-finite von Neumann algebra satisfies the corresponding row/column Burkholder–Gundy
+norm equivalence in the Haagerup Lp model.
 
 ## Proof sketch
 

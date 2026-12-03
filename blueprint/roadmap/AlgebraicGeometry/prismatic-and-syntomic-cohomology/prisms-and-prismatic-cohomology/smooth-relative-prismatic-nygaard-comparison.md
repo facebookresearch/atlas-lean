@@ -1,10 +1,10 @@
 # Graded Nygaard comparison in relative prismatic cohomology
 
-For bounded prism (A,I) and X=Spf(R) smooth over A/I,the relative Nygaard filtration on the derived (p,I)-completed Frobenius twist satisfies $gr^i_N\Delta^{(1)}_{R/A}\simeq\tau_{\le i}\overline\Delta_{R/A}\{i\}$ for every i≥0.
+For bounded prism (A,I) and X=Spf(R) smooth over A/I, the relative Nygaard filtration on the derived (p,I)-completed Frobenius twist satisfies $gr^i_N\Delta^{(1)}_{R/A}\simeq\tau_{\le i}\overline\Delta_{R/A}\{i\}$ for every i≥0.
 
 ## Proof sketch
 
-Apply relative Theorem 15.2(2) on large A/I algebras,then quasisyntomic/Hodge–Tate descent. For smooth R the conjugate-filtration step becomes tau_≤i barDelta,which is the global graded formula.
+Apply relative Theorem 15.2(2) on large A/I algebras, then quasisyntomic/Hodge–Tate descent. For smooth R the conjugate-filtration step becomes tau_≤i barDelta, which is the global graded formula.
 
 ## Depends on
 

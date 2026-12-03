@@ -2,13 +2,13 @@
 
 Let F be a covariant functor from separable complex C*-algebras to an additive category.
 If F is homotopy invariant, compact-stable and half exact for every C*-extension, it
-factors uniquely through the ordinaryE category. The contravariant version holds by the
+factors uniquely through the ordinary E category. The contravariant version holds by the
 corresponding source convention.
 
 ## Proof sketch
 
-Associate to an asymptotic morphism an extension with contractible kernelC₀([1,∞),B).
-Half exactness and homotopy invariance make its quotient map invertible underF;
+Associate to an asymptotic morphism an extension with contractible kernel C₀([1,∞),B).
+Half exactness and homotopy invariance make its quotient map invertible under F;
 evaluation at 1 followed by the quotient inverse defines the action. Check reparametrized
 composition and uniqueness.
 

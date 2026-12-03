@@ -3,8 +3,8 @@
 For separable graded complex A,B, an unbounded cycle is (E,φ,D) with E a complete
 countably generated graded Hilbert B-module, φ a graded *-representation, and D a
 degree-one self-adjoint regular operator. Require (1+D²)^{-1}φ(a) compact for each a∈A
-and a dense *-subalgebra of elementsφ(a) preservingDomD whose graded commutators[D,φ(a)]
-on DomD extend to bounded adjointable operators.
+and a dense *-subalgebra of elements φ(a) preserving Dom D whose graded commutators [D,φ(a)]
+on Dom D extend to bounded adjointable operators.
 
 ## Construction
 

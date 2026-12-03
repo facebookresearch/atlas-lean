@@ -17,4 +17,4 @@ finite objects obtained by finite constructions and retracts.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.1 and Definition 7.6, paragraph specifying finite objects.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.1 and Definition 7.6, paragraph specifying finite objects.

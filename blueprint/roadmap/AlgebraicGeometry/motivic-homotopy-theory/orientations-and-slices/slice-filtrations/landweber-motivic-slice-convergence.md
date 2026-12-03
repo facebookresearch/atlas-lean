@@ -22,4 +22,4 @@ asserted convergence.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Lemmas 8.9–8.11, Theorem 8.12 and equation (8.14).
+- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Lemmas 8.9–8.11, Theorem 8.12 and equation (8.14).

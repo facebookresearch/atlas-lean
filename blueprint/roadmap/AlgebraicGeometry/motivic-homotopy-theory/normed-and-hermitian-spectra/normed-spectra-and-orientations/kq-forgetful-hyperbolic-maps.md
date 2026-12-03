@@ -20,4 +20,4 @@ the levelwise maps then assemble into morphisms of motivic spectra.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Proposition 3.3 and following paragraphs.
+- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Proposition 3.3 and following paragraphs.

@@ -2,9 +2,9 @@
 
 Let G be second-countable locally compact and J a sigma-unital graded G-C*-algebra.
 Let A₁,A₂⊂M(J) be sigma-unital graded C*-subalgebras and Δ a separable graded subspace, all
-consisting of G-continuous elements. AssumeA₁A₂⊂J and Δ graded-derivesA₁. There
-are G-continuous even positive contractionsM,N with M+N=1,MA₁⊂J,NA₂⊂J,[M,Δ]⊂J, and g·M−M∈J
-for everyg. If G is compact,M,N may be chosenG-invariant.
+consisting of G-continuous elements. Assume A₁A₂⊂J and Δ graded-derives A₁. There
+are G-continuous even positive contractions M,N with M+N=1, MA₁⊂J, NA₂⊂J, [M,Δ]⊂J, and g·M−M∈J
+for every g. If G is compact, M,N may be chosen G-invariant.
 
 ## Proof sketch
 

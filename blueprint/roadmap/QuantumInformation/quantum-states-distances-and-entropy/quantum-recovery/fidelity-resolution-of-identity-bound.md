@@ -1,11 +1,11 @@
 # Fidelity and a resolution of the identity
 
-For positive semidefiniteρ,σ and finitely many operatorsW_d with Σ_dW_d=1,
+For positive semidefinite ρ,σ and finitely many operators W_d with Σ_dW_d=1,
 F(ρ,σ)≤Σ_dF(W_d*ρW_d,σ).
 
 ## Proof sketch
 
-Choose purifications attainingUhlmann fidelity, insert the operator resolution of the
+Choose purifications attaining Uhlmann fidelity, insert the operator resolution of the
 identity and apply the scalar triangle inequality. Each summand is bounded by its own
 purification optimum.
 

@@ -1,10 +1,23 @@
 # Igusa level structure on an ordinary elliptic formal group
 
-On an ordinary generalized elliptic curve over a p-complete base, an Igusa level-\(p^r\)
-structure is an isomorphism \(\mu_{p^r}\cong\widehat C[p^r]\). The stack \(\mathcal
-M_{\mathrm{ell}}^{\mathrm{ord}}(p^r)\) classifies these pairs. The infinite tower
-classifies a trivialization \(\widehat{\mathbb G}_m\cong\widehat C\). This is the formal
-Igusa tower; the existing Atlas IgusaScheme pushout is not its definition.
+Fix a prime $p$ and an integer $r\ge 0$. Let $R$ be a $p$-complete ring and
+$C/\operatorname{Spf}(R)$ an ordinary generalized elliptic curve, with formal
+group $\widehat C$. An Igusa level-$p^r$ structure is an isomorphism of finite
+group schemes
+
+$$
+ \eta:\mu_{p^r}\xrightarrow{\sim}\widehat C[p^r].
+$$
+
+The moduli stack $\mathcal M_{\mathrm{ell}}^{\mathrm{ord}}(p^r)$ assigns to $R$
+the groupoid of pairs $(C,\eta)$. Restricting a level-$p^{r+1}$ structure to
+$p^r$-torsion gives the transition maps of the formal Igusa tower. At infinite
+level, this tower classifies an ordinary generalized elliptic curve together
+with an isomorphism of formal groups
+
+$$
+ \widehat{\mathbb G}_m\xrightarrow{\sim}\widehat C.
+$$
 
 ## Depends on
 

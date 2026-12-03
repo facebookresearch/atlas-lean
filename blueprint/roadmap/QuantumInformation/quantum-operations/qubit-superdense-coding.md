@@ -1,12 +1,12 @@
 # The qubit dense-coding identity
 
-Using one sharedBell pair, the fourPauli operations on the sender’s qubit produce four
-orthogonalBell states. Sending that qubit and measuring in the Bell basis transmits two
+Using one shared Bell pair, the four Pauli operations on the sender’s qubit produce four
+orthogonal Bell states. Sending that qubit and measuring in the Bell basis transmits two
 classical bits without error.
 
 ## Proof sketch
 
-The four explicitly displayedBell vectors form an orthonormal basis; the Pauli operations
+The four explicitly displayed Bell vectors form an orthonormal basis; the Pauli operations
 select them bijectively. The resulting classical channel is the identity on four
 messages.
 

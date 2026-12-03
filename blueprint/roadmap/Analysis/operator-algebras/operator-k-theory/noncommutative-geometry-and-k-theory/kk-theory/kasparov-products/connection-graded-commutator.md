@@ -1,9 +1,9 @@
 # The graded commutator of connections
 
-Let(E₁,φ₁,F₁),(E₂,φ₂,F₂),(E₃,φ₃,F₃) be composable graded Kasparov cycles.
-SetE₁₂=E₁⊗̂E₂,E₂₃=E₂⊗̂E₃,E=E₁⊗̂E₂₃≅E₁₂⊗̂E₃. If G₁₂ is an F₂-connection,G₂₃
-an F₃-connection, and G a G₂₃-connection on E, then[G₁₂⊗̂1,G]_gr is
-an[F₂⊗̂1,G₂₃]_gr-connection for E₁.
+Let (E₁,φ₁,F₁),(E₂,φ₂,F₂),(E₃,φ₃,F₃) be composable graded Kasparov cycles.
+Set E₁₂=E₁⊗̂E₂, E₂₃=E₂⊗̂E₃, E=E₁⊗̂E₂₃≅E₁₂⊗̂E₃. If G₁₂ is an F₂-connection, G₂₃
+an F₃-connection, and G a G₂₃-connection on E, then [G₁₂⊗̂1,G]_gr is
+an [F₂⊗̂1,G₂₃]_gr-connection for E₁.
 
 ## Proof sketch
 

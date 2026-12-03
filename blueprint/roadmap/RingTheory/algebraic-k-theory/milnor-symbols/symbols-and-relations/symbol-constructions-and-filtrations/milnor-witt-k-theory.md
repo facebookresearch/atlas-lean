@@ -15,4 +15,4 @@ this intrinsic algebra does not use a desired sphere comparison as its definitio
 
 ## Sources
 
-- Morel, “A¹-algebraic topology, ” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Definition 4.1, printed p.1044.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [checked edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Definition 4.1, printed p.1044.

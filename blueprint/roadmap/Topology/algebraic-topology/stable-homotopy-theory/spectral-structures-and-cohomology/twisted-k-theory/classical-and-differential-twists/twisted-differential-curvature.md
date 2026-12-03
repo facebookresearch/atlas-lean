@@ -1,11 +1,11 @@
 # Curvature in twisted differential cohomology
 
-There is a natural curvature mapCurv:π₀Diff(E,N,d)(M)→Z⁰(N(M)). Its de Rham class is the
-real image of the underlying topological class throughd.
+There is a natural curvature map Curv:π₀Diff(E,N,d)(M)→Z⁰(N(M)). Its de Rham class is the
+real image of the underlying topological class through d.
 
 ## Proof sketch
 
-Project to H(N_{≥0});π₀ is the degree-zero cycles. Commutativity of the pullback square
+Project to H(N_{≥0}); π₀ is the degree-zero cycles. Commutativity of the pullback square
 gives equality of the real/de Rham images.
 
 ## Depends on

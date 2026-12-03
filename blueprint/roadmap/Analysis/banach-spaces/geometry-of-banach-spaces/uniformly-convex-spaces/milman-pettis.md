@@ -2,9 +2,13 @@
 
 Let $E$ be a real Banach space. Suppose it is uniformly convex: for every
 $\varepsilon>0$ there is $\delta>0$ such that
-$$\|x\|,\|y\|\le 1,\quad \|x-y\|>\varepsilon
+
+$$
+\|x\|,\|y\|\le 1,\quad \|x-y\|>\varepsilon
 \quad\Longrightarrow\quad
-\left\|\frac{x+y}{2}\right\|<1-\delta.$$
+\left\|\frac{x+y}{2}\right\|<1-\delta.
+$$
+
 Then the canonical evaluation map $J:E\to E^{**}$, $J(x)(f)=f(x)$, is onto.
 
 ## Proof sketch
