@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/CategoryHomology/BarFaceDegeneracies.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "7515d1e09ca2e8980c2439f202a2d81c1961fa09fb9ca1ad6b52d9f61cdde058", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. The mixed face-degeneracy caller opens the canonical CategoryTheory.nerve namespace and unfolds its native mapLeftHom together with faceLeftHom and degeneracyLeftHom in the four existing endpoint-coherence proofs. All original mixed simplicial laws, indices, coefficient maps, categorical and coproduct hypotheses remain unchanged; no face or degeneracy constructor is duplicated.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "8057bcf482ecad37bb958147a233a9d6da6586c3f296c72b620a269ff77c43b4"}
+  ]
+}
