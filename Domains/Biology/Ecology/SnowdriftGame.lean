@@ -193,7 +193,7 @@ private theorem xs_facts (hc : 0 < c) (hcb : c < b) :
   rw [div_lt_one h]
   linarith
 
-/-- The bracket `(b - c) - x (b - c / 2)` is `(b - c / 2) (x* - x)`. -/
+/-- For `0 < c < b`, the bracket `(b - c) - x (b - c / 2)` is `(b - c / 2) (x* - x)`. -/
 private theorem bracket_eq (hc : 0 < c) (hcb : c < b) (x : ℝ) :
     (b - c) - x * (b - c / 2) = (b - c / 2) * (2 * (b - c) / (2 * b - c) - x) := by
   linear_combination (-1 / 2 : ℝ) * (xs_facts hc hcb).1
@@ -228,8 +228,8 @@ private theorem reduction_converse {u : ℝ → ℝ}
     rw [gap_eq b c h1]
     simpa using hu t ht
 
-/-- The zeros of the reduced right-hand side `x (1 - x) ((b - c) - x (b - c / 2))` are `0`, `1`
-and `x*`. -/
+/-- For `0 < c < b`, the zeros of the reduced right-hand side `x (1 - x) ((b - c) - x (b - c / 2))`
+are `0`, `1` and `x*`. -/
 private theorem reduced_eq_zero_iff (hc : 0 < c) (hcb : c < b) (x : ℝ) :
     x * (1 - x) * ((b - c) - x * (b - c / 2)) = 0 ↔
       x = 0 ∨ x = 1 ∨ x = 2 * (b - c) / (2 * b - c) := by
@@ -246,7 +246,8 @@ private theorem reduced_eq_zero_iff (hc : 0 < c) (hcb : c < b) (x : ℝ) :
       · exact Or.inr (Or.inr (by linarith))
   · rintro (h | h | h) <;> rw [h] <;> ring
 
-/-- The rest points in the simplex are the two pure states and the interior equalizer. -/
+/-- For `0 < c < b`, the rest points in the simplex are the two pure states and the interior
+equalizer. -/
 private theorem isRestPoint_iff_of_mem (hc : 0 < c) (hcb : c < b) {y : Fin 2 → ℝ}
     (hy : y ∈ simplex (Fin 2)) :
     IsRestPoint (fun z => payoffMatrix b c *ᵥ z) y ↔
@@ -311,9 +312,9 @@ private theorem sign_facts (hc : 0 < c) (hcb : c < b) (x : ℝ) :
     linarith
   · rw [← sub_eq_zero, hgap, mul_eq_zero, or_iff_right hb.ne', sub_eq_zero, eq_comm]
 
-/-- The interior rest point is an evolutionarily stable state of the snowdrift game: every other
-mixed state `q` earns as much against it as it earns itself, and
-`p · A q - q · A q = (b - c / 2) (q₀ - x*)² > 0`. -/
+/-- For `0 < c < b`, the interior rest point `p = (x*, 1 - x*)` is an evolutionarily stable state
+of the snowdrift game: every other mixed state `q` earns as much against `p` as `p` itself does,
+and `p · A q - q · A q = (b - c / 2) (q₀ - x*)² > 0`. -/
 private theorem isESS_coexistence (hc : 0 < c) (hcb : c < b) :
     Replicator.IsESS (payoffMatrix b c)
       ![2 * (b - c) / (2 * b - c), 1 - 2 * (b - c) / (2 * b - c)] := by
@@ -356,8 +357,8 @@ private theorem isLyapunovStable_coexistence (hc : 0 < c) (hcb : c < b) :
   exact ⟨δ, hδ, fun x hx hx0 hd t ht =>
     h x (isReplicatorSolution_iff_isSolution_mulVec.1 hx) hx0 hd t ht⟩
 
-/-- Every solution starting in the simplex with both strategies present converges to the
-interior rest point. -/
+/-- For `0 < c < b`, every solution starting in the simplex with both strategies present
+converges to the interior rest point. -/
 private theorem tendsto_coexistence (hc : 0 < c) (hcb : c < b) {y : ℝ → Fin 2 → ℝ}
     (hy : IsSolution (fun z => payoffMatrix b c *ᵥ z) y) (hy0 : y 0 ∈ simplex (Fin 2))
     (hpos : 0 < y 0 0) (hlt : y 0 0 < 1) :
@@ -369,7 +370,8 @@ private theorem tendsto_coexistence (hc : 0 < c) (hcb : c < b) {y : ℝ → Fin 
     (isReplicatorSolution_iff_isSolution_mulVec.2 hy) hy0
     (Fin.forall_fin_two.2 ⟨hpos, by linarith⟩)
 
-/-- A solution starting in `(0, 1)` stays there, moves towards `x*` and converges to it. -/
+/-- For `0 < c < b`, a solution starting in `(0, 1)` stays there, moves towards `x*` and
+converges to it. -/
 private theorem interior_dynamics (hc : 0 < c) (hcb : c < b) {y : ℝ → Fin 2 → ℝ}
     (hy : IsSolution (fun z => payoffMatrix b c *ᵥ z) y) (hy0 : y 0 ∈ simplex (Fin 2))
     (hpos : 0 < y 0 0) (hlt : y 0 0 < 1) :
@@ -487,8 +489,8 @@ private theorem pd_gap (b c x : ℝ) :
   simp
   ring
 
-/-- In the Prisoner's Dilemma, cooperators die out from every state where defectors are present:
-the ratio `y₀ / y₁` is `e^{-c t}` times its initial value. -/
+/-- For `0 < c`, in the Prisoner's Dilemma, cooperators die out from every state where defectors
+are present: the ratio `y₀ / y₁` is `e^{-c t}` times its initial value. -/
 private theorem pd_extinction (hc : 0 < c) {y : ℝ → Fin 2 → ℝ}
     (hy : IsSolution (fun z => prisonersDilemmaMatrix b c *ᵥ z) y) (hy0 : y 0 ∈ simplex (Fin 2))
     (hD : 0 < y 0 1) : Tendsto (fun t => y t 0) atTop (𝓝 0) := by
