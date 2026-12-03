@@ -1668,7 +1668,7 @@ private lemma unit3_ne_zero : input3.hom (1 : ℤ) ≠ 0 := by
 private lemma comparison_base_hom :
     (twoColumn.pageTwoToPageIso 0 0 0 (by decide)).hom = 𝟙 (P2.X (0, 0)) := by
   simp only [IsTwoColumnAtTwo.pageTwoToPageIso_zero, SpectralSequence.pageXIsoOfEq,
-    eqToIso_refl]
+    eqToIso_refl, Iso.refl_hom]
 
 private lemma comparison_succ_hom :
     (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom =
