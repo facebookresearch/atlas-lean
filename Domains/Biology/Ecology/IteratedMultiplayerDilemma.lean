@@ -40,12 +40,18 @@ memory-one strategy `p`, then whatever the co-players do, the round distribution
 previous move and `q(t)` is the probability that player `i` cooperates in round `t`
 (`sum_range_akin`); so the partial sums lie in `[-1, 1]` (`abs_sum_range_akin_le_one`).
 
+The payoffs form a social dilemma (`IsSocialDilemma`) under conditions (a)–(c) of Hilbe, Wu,
+Traulsen and Nowak; the linear public goods game, `a j = r c (j + 1) / n - c` and
+`b j = r c j / n` (`publicGoodsA`, `publicGoodsB`), is one when `c > 0` and `r > 1`
+(`isSocialDilemma_publicGoods`).
+
 ## Main definitions
 
 * `Strategy`: behaviour strategies of the iterated `n`-player game.
 * `outcomeDist`: the distribution of the round-`t` action profile.
 * `meanPayoff`: a player's mean payoff over the first `N` rounds.
 * `IsMemoryOne`: a behaviour strategy that is the memory-one strategy `p`.
+* `IsSocialDilemma`: the social-dilemma conditions on the stage payoffs.
 
 ## References
 
@@ -443,9 +449,8 @@ theorem abs_sum_range_akin_le_one {i : Fin n} {p : Bool → ℕ → ℝ} (hσ : 
   rw [abs_le]
   constructor <;> linarith [hN.1, hN.2, h0.1, h0.2]
 
-/- Each player's mean payoff over the first `N` rounds lies between the smallest and the largest
-mean over the rounds of her expected payoffs; here: the players' total mean payoff in the linear
-public goods game lies in `[0, n (r - 1) c]` when `c ≥ 0` and `r ≥ 1`. -/
+/- The players' total mean payoff in the linear public goods game lies in `[0, n (r - 1) c]` when
+`c ≥ 0` and `r ≥ 1`. -/
 theorem sum_meanPayoff_publicGoods_mem {r c : ℝ} (hc : 0 ≤ c) (hr : 1 ≤ r) (N : ℕ) :
     ∑ k, meanPayoff (publicGoodsA n r c) (publicGoodsB n r c) σ N k ∈
       Set.Icc 0 (n * ((r - 1) * c)) := by
