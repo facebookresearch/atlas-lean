@@ -14,10 +14,10 @@ import Domains.Biology.Dynamics.MichaelisMenten
 import Domains.Biology.Epidemiology.BehavioralFeedbackSIR.Basic
 import MathlibExt.Analysis.ODE.ComparisonBounds
 import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.Analysis.ODE.TubeBootstrap
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Topology.Order.LiminfLimsup
 
@@ -61,9 +61,10 @@ States are packed as `![T, E, F] : Fin 3 → ℝ`. The field points into the box
 `[0, max(T₀, 1/m₁)] × [0, max(E₀, r F₀/μ)] × [0, F₀]` on its faces and is `C¹` where
 `a₁ + E > 0`, hence Lipschitz on the box, so
 `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` gives a solution that stays in it. Any
-solution agrees with that one on `[0, ∞)`: the field is Lipschitz on a neighbourhood of the box,
-so by Mathlib's `ODE_solution_unique_of_mem_Icc_right` the set of times where they agree is open to
-the right, and it is closed. The bound on `E` is
+solution agrees with that one on `[0, ∞)`: the field is Lipschitz on the closed `a₁/2`-tube
+around it, which lies where `a₁ + E > 0`, so the Gronwall tube bootstrap
+`MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap`, with zero initial deviation and zero
+residual, keeps the two together. The bound on `E` is
 `MathlibExt.Analysis.ODE.ComparisonBounds.le_of_decay` for `E' = -μ E + r F` with `r F ≤ r F₀`.
 The growth rate `g(E) = k₁ E / (a₁ + E)` is the Michaelis–Menten rate
 `MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate k₁ a₁ E`, and its bounds `0 ≤ g(E) < k₁` for
@@ -219,66 +220,49 @@ private lemma exists_box_solution {T₀ E₀ F₀ : ℝ} (hT₀ : 0 ≤ T₀) (h
     (hx₀.1.trans hx₀.2) hK (field_inward p hF₀) 0 hx₀
   exact ⟨x, hx0, fun t ht => hbox t ht, fun t ht => hder t ht⟩
 
--- A solution of the packed system on `[0, ∞)` agrees there with a solution that stays in the box,
--- since the field is Lipschitz on a neighbourhood of the box.
+-- A solution of the packed system on `[0, ∞)` agrees there with a solution that stays in the box:
+-- the field is Lipschitz on the closed `a₁ / 2`-tube around the box solution, so Gronwall's tube
+-- bootstrap `MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap`, with zero initial deviation and
+-- zero residual, keeps the two solutions together on every `[0, t]`.
 private lemma eqOn_of_box {T₀ E₀ F₀ : ℝ} {x y : ℝ → Fin 3 → ℝ}
     (hxbox : ∀ t, 0 ≤ t → x t ∈ Icc (0 : Fin 3 → ℝ) (corner p T₀ E₀ F₀))
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (field p (x t)) t)
     (hy : ∀ t, 0 ≤ t → HasDerivWithinAt y (field p (y t)) (Ici 0) t) (h0 : y 0 = x 0) :
     EqOn y x (Ici 0) := by
-  set δ := p.a₁ / 2 with hδ
-  have hδpos : 0 < δ := half_pos p.a₁_pos
-  set B : Set (Fin 3 → ℝ) := Icc (fun _ => -δ) (fun i => corner p T₀ E₀ F₀ i + δ)
+  set ρ := p.a₁ / 2 with hρ
+  have hρpos : 0 < ρ := half_pos p.a₁_pos
+  set B : Set (Fin 3 → ℝ) := Icc (fun _ => -ρ) (fun i => corner p T₀ E₀ F₀ i + ρ)
   have hBU : B ⊆ {z : Fin 3 → ℝ | -p.a₁ < z 1} := fun z hz => by
     have := hz.1 1
     change -p.a₁ < z 1
     linarith [p.a₁_pos]
   obtain ⟨K, hK⟩ := ((contDiffOn_field p).mono hBU).exists_lipschitzOnWith one_ne_zero
     (convex_Icc _ _) isCompact_Icc
-  have hball : ∀ z ∈ Icc (0 : Fin 3 → ℝ) (corner p T₀ E₀ F₀), Metric.ball z δ ⊆ B := by
+  have hball : ∀ z ∈ Icc (0 : Fin 3 → ℝ) (corner p T₀ E₀ F₀), Metric.closedBall z ρ ⊆ B := by
     intro z hz w hw
-    rw [Metric.mem_ball, dist_pi_lt_iff hδpos] at hw
+    rw [Metric.mem_closedBall, dist_pi_le_iff hρpos.le] at hw
     refine ⟨fun i => ?_, fun i => ?_⟩
     · have h1 := hz.1 i
       have h2 := hw i
-      rw [Real.dist_eq, abs_lt] at h2
+      rw [Real.dist_eq, abs_le] at h2
       simp only [Pi.zero_apply] at h1
       linarith
     · have h1 := hz.2 i
       have h2 := hw i
-      rw [Real.dist_eq, abs_lt] at h2
+      rw [Real.dist_eq, abs_le] at h2
       linarith
-  have hboxB : Icc (0 : Fin 3 → ℝ) (corner p T₀ E₀ F₀) ⊆ B := fun z hz =>
-    hball z hz (Metric.mem_ball_self hδpos)
-  have hycont : ContinuousOn y (Ici 0) := fun t ht => (hy t ht).continuousWithinAt
-  have hxcont : ContinuousOn x (Ici 0) := fun t ht => (hx t ht).continuousAt.continuousWithinAt
   intro t ht
-  have key : Icc 0 t ⊆ {u | y u = x u} := by
-    refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin ?_ h0 ?_
-    · have hc : ContinuousOn (fun u => y u - x u) (Icc 0 t) :=
-        (hycont.mono Icc_subset_Ici_self).sub (hxcont.mono Icc_subset_Ici_self)
-      have := hc.preimage_isClosed_of_isClosed isClosed_Icc
-        (isClosed_singleton (x := (0 : Fin 3 → ℝ)))
-      convert this using 1
-      ext u
-      simp [sub_eq_zero, and_comm]
-    · rintro u ⟨hu, hu0, -⟩
-      change y u = x u at hu
-      have hyu : y u ∈ Icc (0 : Fin 3 → ℝ) (corner p T₀ E₀ F₀) := hu ▸ hxbox u hu0
-      have hev : ∀ᶠ v in 𝓝[≥] u, y v ∈ Metric.ball (y u) δ :=
-        ((hy u hu0).continuousWithinAt.mono (Ici_subset_Ici.2 hu0))
-          (Metric.ball_mem_nhds _ hδpos)
-      obtain ⟨b, hub, hb⟩ := mem_nhdsGE_iff_exists_Icc_subset.1 hev
-      have hIcc : Icc u b ⊆ Ici 0 := fun v hv => hu0.trans hv.1
-      have heq : EqOn y x (Icc u b) :=
-        ODE_solution_unique_of_mem_Icc_right (v := fun _ => field p) (s := fun _ => B) (K := K)
-          (fun _ _ => hK) (hycont.mono hIcc)
-          (fun v hv => (hy v (hu0.trans hv.1)).mono (Ici_subset_Ici.2 (hu0.trans hv.1)))
-          (fun v hv => hball _ hyu (hb ⟨hv.1, hv.2.le⟩)) (hxcont.mono hIcc)
-          (fun v hv => (hx v (hu0.trans hv.1)).hasDerivWithinAt)
-          (fun v hv => hboxB (hxbox v (hu0.trans hv.1))) hu
-      exact mem_of_superset (Ioo_mem_nhdsGT hub) fun v hv => heq ⟨hv.1.le, hv.2.le⟩
-  exact key ⟨ht, le_rfl⟩
+  have h := (MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap (v := fun _ => field p)
+    (f := x) (g := y) (g' := fun s => field p (y s)) (K := K) (ε := 0) (δ := 0) (margin := ρ)
+    (T := t) ht le_rfl hρpos (by rw [gronwallBound_ε0_δ0]; exact hρpos)
+    (fun s hs => hK.mono (hball _ (hxbox s hs.1)))
+    (fun s hs => (hx s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs => (hx s hs.1).hasDerivWithinAt)
+    (fun s hs => (hy s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun s hs _ => ⟨(hy s hs.1).mono (Ici_subset_Ici.2 hs.1), by simp⟩)
+    (by simp [h0]) t ⟨ht, le_rfl⟩).2
+  rw [gronwallBound_ε0_δ0] at h
+  exact (dist_le_zero.1 h).symm
 
 -- The packed curve `t ↦ ![T t, E t, F t]` of a solution solves the packed system.
 private lemma IsSolution.hasDerivWithinAt_pack {T E F : ℝ → ℝ} (h : IsSolution p T E F) {t : ℝ}
