@@ -27,7 +27,7 @@ point mass at $0$, which gives $0$.
   proof of the bound, the output $X + Z$ has second moment at most $P + N$, so its differential entropy is at most
   $\tfrac12 \log(2\pi e (P + N))$, that of $\mathcal N(0, P + N)$ (Polyanskiy and Wu, Theorem 2.8, (2.20) with $d = 1$).
 - [Mutual information of the Gaussian channel as a difference of entropies](awgn-mutual-information-as-entropy-difference.md): in the same proof, the
-  mutual information is written as $h(X + Z) - h(Z)$ (Polyanskiy and Wu, Example 3.3).
+  mutual information is written as $h(X + Z) - h(Z)$ (Polyanskiy and Wu, Theorem 3.4(d), with the shift step of Example 3.2).
 
 ## Sources
 
@@ -36,4 +36,4 @@ point mass at $0$, which gives $0$.
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025 (author draft),
   Section 20.3, Definition 20.10 and Theorem 20.11, (20.4), with the information capacity as the supremum of $I(X; X + Z)$ over
   $\mathbb E X^2 \le P$ in its proof and the Gaussian saddle point, Theorem 5.11, for the capacity-achieving input;
-  Theorem 2.8, (2.20), and Example 3.3, for the two steps under informal uses. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+  Theorem 2.8, (2.20), and Theorem 3.4(d) with Example 3.2, for the two steps under informal uses. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
