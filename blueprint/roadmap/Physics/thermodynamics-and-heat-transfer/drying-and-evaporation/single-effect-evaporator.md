@@ -7,10 +7,6 @@ boiling-point elevation, the steam use satisfies $S\lambda_s = V\lambda_v + F c_
 $V/S \le \lambda_s/\lambda_v$. If $x_F = x_P$ there is no vapour, and no economy is formed when $S = 0$. Multiple-effect
 operation and models of boiling-point elevation are outside this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *Design of Evaporator*, NPTEL course 103103027, Module 3, Lecture 2, capacity and economy of evaporators, <https://archive.nptel.ac.in/content/storage2/courses/103103027/module3/lec2/3.html>.

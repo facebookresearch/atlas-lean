@@ -31,7 +31,7 @@ Kegel). UnsolvedMath record UM-00700301 (`KOU-5.17`), dataset ulamai/UnsolvedMat
 Nilpotent of class at most `α`: `A.lowerCentralSeries α = ⊥` (the lower central series of `A` starts
 with `A` at index `0`). Classes "at most" and "exactly" give equivalent targets: a counterexample
 with classes at most `α`, `β` is one with the exact classes `α' ≤ α`, `β' ≤ β`, since `G^(α'+β') ≥
-G^(α+β)`. `G^(k)` is `derivedSeries G k`; Ito's theorem is the case `α = β = 1`.
+G^(α+β)`. `G^(k)` is `Subgroup.derivedSeries G k`; Ito's theorem is the case `α = β = 1`.
 -/
 
 open scoped Pointwise
@@ -42,7 +42,7 @@ nilpotent of classes at most `α` and `β` (`γ_(α+1)(A) = γ_(β+1)(B) = 1`), 
 def dinilpotentDerivedLengthBound : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (A B : Subgroup G) (α β : ℕ),
     (A : Set G) * (B : Set G) = Set.univ → A.lowerCentralSeries α = ⊥ →
-      B.lowerCentralSeries β = ⊥ → derivedSeries G (α + β) = ⊥
+      B.lowerCentralSeries β = ⊥ → Subgroup.derivedSeries G (α + β) = ⊥
 
 /--
 Resolved false: the Kourovka Archive answers 5.17 "Not always", citing Cossey and Stonehewer, On the
