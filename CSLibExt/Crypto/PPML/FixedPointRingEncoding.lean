@@ -74,7 +74,9 @@ namespace Cslib.Crypto.PPML.FixedPointRingEncoding
 open Cslib.Crypto.PPML.DReLUFromMSB (toSigned)
 
 -- The integers from `-2 ^ (k - 1) + 1` to `2 ^ (k - 1) - 1`, written `ℤ⟨k⟩` by Catrina and
--- Saxena. The subtraction `k - 1` is truncated, so `signedRange 0 = {0}`.
+-- Saxena. The subtraction `k - 1` is truncated, so `signedRange 0 = {0}`. This and the other
+-- helpers below have no docstring, and so no page of their own.
+@[nolint docBlame]
 def signedRange (k : ℕ) : Finset ℤ := Finset.Icc (1 - 2 ^ (k - 1)) (2 ^ (k - 1) - 1)
 
 /-- **Fixed-point ring encoding: the fixed-point type.** For `k f : ℕ`, the set
@@ -86,6 +88,7 @@ def fixedPoint (k f : ℕ) : Set ℚ := (fun x : ℤ => (x : ℚ) / 2 ^ f) '' si
 
 -- `int_f`, the rescaling `x̃ ↦ x̃ * 2 ^ f` of Catrina and Saxena (§2.2). It maps
 -- `fixedPoint k f` bijectively onto `signedRange k` (`intF_bijOn`).
+@[nolint docBlame]
 def intF (f : ℕ) (x : ℚ) : ℚ := x * 2 ^ f
 
 /-- **Fixed-point ring encoding: the encoding map.** For `q : ℕ`, the ring homomorphism
@@ -96,10 +99,12 @@ def fld (q : ℕ) : ℤ →+* ZMod q := Int.castRingHom (ZMod q)
 
 -- Truncation by `f` bits rounding down, `⌊x̄ / 2 ^ f⌋`, which discards the low `f` bits
 -- (`truncDown_eq_shiftRight`).
+@[nolint docBlame]
 def truncDown (f : ℕ) (x : ℤ) : ℤ := ⌊(x : ℚ) / 2 ^ f⌋
 
 -- Truncation by `f` bits rounding to the nearest integer with ties down, `⌈x̄ / 2 ^ f - 1 / 2⌉`
 -- (`abs_sub_truncNearest_le`, `truncNearest_eq_of_eq_add_half`).
+@[nolint docBlame]
 def truncNearest (f : ℕ) (x : ℤ) : ℤ := ⌈(x : ℚ) / 2 ^ f - 1 / 2⌉
 
 @[simp] theorem mem_signedRange {k : ℕ} {x : ℤ} :
