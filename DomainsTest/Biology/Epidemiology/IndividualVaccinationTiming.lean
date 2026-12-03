@@ -129,4 +129,57 @@ example : Tendsto (scheduledBy (stopped depleting 1)) (𝓝[<] (1 : ℝ)) (𝓝 
 example : (stopped depleting 2).real univ = 1 :=
   ((stopped_endpoints depleting 2).2 1 (by norm_num) (by norm_num [depleting])).2
 
+-- The constant-pool example really has a corner: at log 3 the left slope is 1/3 and
+-- the right slope is zero. Thus the two notions of bounded admissibility differ here.
+private noncomputable def switchTime : ℝ≥0 := ⟨Real.log 3, (Real.log_pos (by norm_num)).le⟩
+
+private lemma constantPool_cdf {x : ℝ} (hx : 0 ≤ x) :
+    scheduledBy (stopped constantPool.toCapacity switchTime) x =
+      1 - Real.exp (-(min x (Real.log 3))) := by
+  let t := x.toNNReal
+  let p := profile constantPool.toCapacity switchTime
+  have hcoe : (switchTime : ℝ) = Real.log 3 := rfl
+  have hp (y : ℝ≥0) : p y = 1 - Real.exp (-min (y : ℝ) (Real.log 3)) := by
+    simp [p, profile, constantPool, CapacityInputs.toCapacity, capacitySurvival,
+      cumulativeCapacity, hcoe]
+  have hz : p 0 = 0 := by
+    rw [hp]; simp [min_eq_left (Real.log_pos (by norm_num : (1 : ℝ) < 3)).le]
+  have hb : Tendsto p atBot (𝓝 0) := by
+    rw [atBot_eq_pure_of_isBot (isBot_bot : IsBot (0 : ℝ≥0)), ← hz]
+    exact tendsto_pure_nhds p 0
+  have hm := p.measure_Iic hb t
+  rw [scheduledBy, ite_eq_left hx, Measure.real]
+  change (p.measure (Iic t)).toReal = _
+  rw [hm, sub_zero, ENNReal.toReal_ofReal]
+  · rw [hp]; simp [t, Real.coe_toNNReal _ hx]
+  · exact hz ▸ p.mono' (show (0 : ℝ≥0) ≤ t from bot_le)
+
+example : residual risk switchTime = (1 / 2 : ℝ) / 2 := by
+  change (1 / 2 - (1 - Real.exp (-Real.log 3)) / 2) / (1 - (1 - Real.exp (-Real.log 3)) / 2) = _
+  norm_num [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 3)]
+
+example : ¬ DifferentiableAt ℝ (scheduledBy (stopped constantPool.toCapacity switchTime))
+    (Real.log 3) := by
+  let f := scheduledBy (stopped constantPool.toCapacity switchTime)
+  let a := Real.log 3
+  have ha : 0 < a := Real.log_pos (by norm_num)
+  have hleft : HasDerivWithinAt f (1 / 3) (Iic a) a := by
+    have hd := ((hasDerivAt_id' a).neg.exp.const_sub (1 : ℝ)).hasDerivWithinAt (s := Iic a)
+    apply (show HasDerivWithinAt (fun y : ℝ ↦ 1 - Real.exp (-y)) (1 / 3) (Iic a) a by
+      simpa [a, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 3)] using hd
+      ).congr_of_eventuallyEq_of_mem _ le_rfl
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Ioi_mem_nhds ha)] with y hy hy'
+    exact (constantPool_cdf (le_of_lt hy')).trans (by rw [min_eq_left (show y ≤ a from hy)])
+  have hright : HasDerivWithinAt f 0 (Ici a) a := by
+    apply (hasDerivWithinAt_const a (Ici a) (1 - Real.exp (-a))).congr_of_mem _ le_rfl
+    intro y hy
+    exact (constantPool_cdf (ha.le.trans hy)).trans (by rw [min_eq_right (show a ≤ y from hy)])
+  intro hf
+  have hL := (hf.hasDerivAt.hasDerivWithinAt (s := Iic a)).derivWithin (uniqueDiffWithinAt_Iic a)
+  have hR := (hf.hasDerivAt.hasDerivWithinAt (s := Ici a)).derivWithin (uniqueDiffWithinAt_Ici a)
+  change derivWithin f _ a = _ at hL hR
+  rw [hleft.derivWithin (uniqueDiffWithinAt_Iic a)] at hL
+  rw [hright.derivWithin (uniqueDiffWithinAt_Ici a)] at hR
+  linarith
+
 end DomainsTest.Biology.Epidemiology.IndividualVaccinationTiming
