@@ -15,6 +15,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Logic.Function.Iterate
+public import Cslib.Algorithms.Lean.TimeM
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -29,15 +30,19 @@ module deletes, among its nodes of minimum weighted degree, the least one in the
 Georgii, Dietmann, Uno, Pagel and Tsuda enumerate the modules of density at least `θ` by reverse
 search (Avis and Fukuda) along this parent map: from each module it reaches, the depth-first
 traversal tests every one-node extension for being a child of density at least `θ`, and recurses
-into those that are. `denseModuleSearch W θ U` lists the steps of this traversal from `U`: the
-modules it outputs and the candidates it rejects.
+into those that are. `candidateTest W θ U v` is this test of `insert v U`, as a computation in
+Cslib's cost monad `TimeM` that counts weight reads and comparisons, and `denseModuleSearch W θ U`
+lists the steps of the traversal from `U`: the modules it outputs and the candidates it rejects,
+each with the operation count of its test.
 
 For symmetric weights with values in `[0, 1]`, `reverse_search_tree_monotone_density` proves that
 deleting a node of minimum weighted degree from a module of at least three nodes does not lower the
 density; characterizes the children of a module; shows that the parent map makes the modules a
 tree rooted at `∅`, along which density does not increase away from the root from size two on; and
 shows that the traversal from `∅` outputs every module of density at least `θ > 0` exactly once,
-and nothing else, rejecting at most `|V|^2` candidates in a row.
+and nothing else, with polynomial delay: at most `3 (|V| + 1)^2 (|V|^2 + 1)` operations between
+two consecutive outputs, before the first and after the last. Between two outputs it rejects at
+most `|V|^2` candidates in a row, and each test takes at most `3 (|V| + 1)^2` operations.
 
 The lemma uses only the symmetry of the weights, the description of the parent map and of the
 children no hypothesis on the weights, and the enumeration also the bound `W i j ≤ 1`, which makes
@@ -48,21 +53,22 @@ the density of two nodes at most `1`, the density of one node.
 * `weightedDegree W U u`: the weighted degree of the node `u` in the module `U`.
 * `density W U`: the density of the module `U`.
 * `parent W U`: the parent of the module `U` in the search tree.
-* `denseModuleSearch W θ U`: the steps of the traversal from `U`, `some C` for each module `C` it
-  outputs and `none` for each candidate it rejects.
+* `candidateTest W θ U v`: the test of the candidate `insert v U`, with its operation count.
+* `denseModuleSearch W θ U`: the steps of the traversal from `U`, of value `some C` for each module
+  `C` it outputs and `none` for each candidate it rejects, with their operation counts.
 
 ## Main statements
 
 * `reverse_search_tree_monotone_density`: the lemma, the parent map and the children, the rooted
-  tree, the monotone density, and the correctness of the enumeration with its bound on rejected
-  candidates.
+  tree, the monotone density, and the correctness and polynomial delay of the enumeration.
 
 ## Implementation notes
 
 The pair sum of `density` runs over the pairs `i < j` in the order of `V`, as the source's
 `∑_{i, j ∈ U, i < j} w_ij` does; for symmetric weights it does not depend on the order. For
-`U = ∅` the density is `0 / 0 = 0`. The time a candidate test takes, computing weighted degrees
-and a density, is not modelled: the bound between consecutive outputs counts candidates.
+`U = ∅` the density is `0 / 0 = 0`. The cost model counts one operation per weight read and per
+comparison; additions, the division, set operations on modules, the iteration over nodes and the
+control flow of the traversal are free.
 
 ## References
 
@@ -77,6 +83,7 @@ and a density, is not modelled: the bound between consecutive outputs counts can
 namespace Cslib.Bioinformatics.InteractionNetworks.DenseModuleEnumeration
 
 open Finset
+open Cslib.Algorithms.Lean (TimeM)
 
 variable {V : Type*} [LinearOrder V]
 
@@ -372,6 +379,145 @@ private theorem length_le_of_infix_flatten {α : Type*} {b : ℕ} :
 
 end Steps
 
+section CandidateTest
+
+/-- **Candidate test of the reverse search for dense modules, with its operation count.** For
+weights `W : V → V → ℝ` on the linearly ordered nodes `V`, a threshold `θ`, a module `U` and a
+node `v`, `candidateTest W θ U v` is the following computation in Cslib's cost monad `TimeM`, with
+`S = insert v U`. It computes the weighted degree `d x = ∑_{y ∈ S \ {x}} W x y` in `S` of `v`, and
+then of each `u ∈ U` in increasing order, and whether every `u ∈ U` has `d v < d u`, or `d v = d u`
+and `v < u`. It computes the pair sum `P = ∑_{i, j ∈ S, i < j} W i j`, and `ρ = 1` if `S` has one
+node and `ρ = P / C(|S|, 2)` otherwise. It returns `true` iff every `u ∈ U` passes and `θ ≤ ρ`.
+Cost model: one operation for each weight `W x y` read; `2` for each `u ∈ U`, comparing `d v` with
+`d u` and `v` with `u`; `|S|` for each `i ∈ S`, comparing `i` with the nodes of `S` to select the
+`j > i`; and `1` for comparing `θ` with `ρ`. Additions, the division, set operations on modules,
+the iteration over nodes and the control flow are free. -/
+noncomputable def candidateTest (W : V → V → ℝ) (θ : ℝ) (U : Finset V) (v : V) : TimeM ℕ Bool :=
+  do
+    let deg := fun x : V =>
+      (((insert v U).erase x).sort (· ≤ ·)).foldlM
+        (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W x y) : TimeM ℕ ℝ)) 0
+    let dv ← deg v
+    let child ← (U.sort (· ≤ ·)).foldlM (fun (b : Bool) u => (do
+      let du ← deg u
+      TimeM.tick 2
+      pure (b && (decide (dv < du) || decide (dv = du) && decide (v < u))) : TimeM ℕ Bool)) true
+    let pairSum ← ((insert v U).sort (· ≤ ·)).foldlM (fun (s : ℝ) i => (do
+      TimeM.tick #(insert v U)
+      let si ← (((insert v U).filter (i < ·)).sort (· ≤ ·)).foldlM
+        (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0
+      pure (s + si) : TimeM ℕ ℝ)) 0
+    TimeM.tick 1
+    pure (child && decide (θ ≤ if #(insert v U) = 1 then 1 else pairSum / (#(insert v U)).choose 2))
+
+private theorem ret_foldlM {α β : Type*} (l : List α) (f : β → α → TimeM ℕ β) (b : β) :
+    (l.foldlM f b).ret = l.foldl (fun b x => (f b x).ret) b := by
+  induction l generalizing b with
+  | nil => rfl
+  | cons x l ih => simp [List.foldlM_cons, ih]
+
+private theorem time_foldlM_le {α β : Type*} (l : List α) (f : β → α → TimeM ℕ β) (b : β) (c : ℕ)
+    (h : ∀ b, ∀ x ∈ l, (f b x).time ≤ c) : (l.foldlM f b).time ≤ c * l.length := by
+  induction l generalizing b with
+  | nil => simp
+  | cons x l ih =>
+    rw [List.foldlM_cons, TimeM.time_bind, List.length_cons, Nat.mul_succ]
+    have := ih ((f b x).ret) (fun b y hy => h b y (List.mem_cons_of_mem _ hy))
+    have hx := h b x List.mem_cons_self
+    omega
+
+private theorem foldl_add_eq {α : Type*} (l : List α) (g : α → ℝ) (a : ℝ) :
+    l.foldl (fun s x => s + g x) a = a + (l.map g).sum := by
+  induction l generalizing a with
+  | nil => simp
+  | cons x l ih =>
+    rw [List.foldl_cons, ih, List.map_cons, List.sum_cons]
+    ring
+
+private theorem foldl_and_eq {α : Type*} (l : List α) (p : α → Bool) (a : Bool) :
+    l.foldl (fun b x => b && p x) a = (a && l.all p) := by
+  induction l generalizing a with
+  | nil => simp
+  | cons x l ih => simp [ih, Bool.and_assoc]
+
+private theorem sum_map_sort (s : Finset V) (g : V → ℝ) :
+    ((s.sort (· ≤ ·)).map g).sum = ∑ x ∈ s, g x := by
+  rw [← Multiset.sum_coe, ← Multiset.map_coe, Finset.sort_eq]
+  rfl
+
+variable {W : V → V → ℝ} {θ : ℝ}
+
+/-- The value of the candidate test: whether every `u ∈ U` passes and `θ ≤ density W S`. -/
+private theorem ret_candidateTest (U : Finset V) (v : V) :
+    (candidateTest W θ U v).ret = true ↔ (∀ u ∈ U,
+      weightedDegree W (insert v U) v < weightedDegree W (insert v U) u ∨
+        weightedDegree W (insert v U) v = weightedDegree W (insert v U) u ∧ v < u) ∧
+      θ ≤ density W (insert v U) := by
+  have hdeg : ∀ x, List.foldl (fun (s : ℝ) y => s + W x y) 0
+      (((insert v U).erase x).sort (· ≤ ·)) = weightedDegree W (insert v U) x := by
+    intro x
+    rw [foldl_add_eq, zero_add, sum_map_sort]
+    rfl
+  have hpair : ∀ i, List.foldl (fun (t : ℝ) j => t + W i j) 0
+      (((insert v U).filter (i < ·)).sort (· ≤ ·)) = ∑ j ∈ insert v U with i < j, W i j := by
+    intro i
+    rw [foldl_add_eq, zero_add, sum_map_sort]
+  simp only [candidateTest, TimeM.ret_bind, TimeM.ret_pure, ret_foldlM, hdeg, hpair]
+  simp only [foldl_and_eq, foldl_add_eq, zero_add, sum_map_sort]
+  simp [density, List.all_eq_true]
+
+/-- The candidate test decides whether `insert v U` is a child of `U` that meets the threshold. -/
+private theorem ret_candidateTest_eq_true {U : Finset V} {v : V} (hv : v ∉ U) :
+    (candidateTest W θ U v).ret = true ↔
+      parent W (insert v U) = U ∧ θ ≤ density W (insert v U) := by
+  rw [ret_candidateTest, parent_insert_eq_iff hv]
+
+/-- The candidate test performs at most `3 (|S| + 1)^2` operations, `S = insert v U`. -/
+private theorem time_candidateTest_le (U : Finset V) (v : V) :
+    (candidateTest W θ U v).time ≤ 3 * (#(insert v U) + 1) ^ 2 := by
+  set k := #(insert v U)
+  have hdeg : ∀ x, ((((insert v U).erase x).sort (· ≤ ·)).foldlM
+      (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W x y) : TimeM ℕ ℝ)) 0).time ≤ k := by
+    intro x
+    refine (time_foldlM_le _ _ _ 1 fun b y _ => by simp).trans ?_
+    rw [one_mul, Finset.length_sort]
+    exact Finset.card_erase_le
+  have hpair : ∀ i, ((((insert v U).filter (i < ·)).sort (· ≤ ·)).foldlM
+      (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0).time ≤ k := by
+    intro i
+    refine (time_foldlM_le _ _ _ 1 fun b y _ => by simp).trans ?_
+    rw [one_mul, Finset.length_sort]
+    exact Finset.card_filter_le _ _
+  have hU : #U ≤ k := Finset.card_le_card (Finset.subset_insert v U)
+  have hchild : ∀ (d : ℝ), ((U.sort (· ≤ ·)).foldlM (fun (b : Bool) u => (do
+      let du ← ((((insert v U).erase u).sort (· ≤ ·)).foldlM
+        (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W u y) : TimeM ℕ ℝ)) 0)
+      TimeM.tick 2
+      pure (b && (decide (d < du) || decide (d = du) && decide (v < u))) : TimeM ℕ Bool))
+        true).time ≤ (k + 2) * k := by
+    intro d
+    refine (time_foldlM_le _ _ _ (k + 2) fun b u _ => ?_).trans ?_
+    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
+      exact Nat.add_le_add_right (hdeg u) 2
+    · rw [Finset.length_sort]
+      exact Nat.mul_le_mul_left _ hU
+  have hsum : (((insert v U).sort (· ≤ ·)).foldlM (fun (s : ℝ) i => (do
+      TimeM.tick k
+      let si ← ((((insert v U).filter (i < ·)).sort (· ≤ ·)).foldlM
+        (fun (t : ℝ) j => (do TimeM.tick 1; pure (t + W i j) : TimeM ℕ ℝ)) 0)
+      pure (s + si) : TimeM ℕ ℝ)) 0).time ≤ (k + k) * k := by
+    refine (time_foldlM_le _ _ _ (k + k) fun b i _ => ?_).trans ?_
+    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
+      exact Nat.add_le_add_left (hpair i) k
+    · rw [Finset.length_sort]
+  have h := hdeg v
+  simp only [candidateTest, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
+  have h1 := hchild ((((insert v U).erase v).sort (· ≤ ·)).foldlM
+    (fun (s : ℝ) y => (do TimeM.tick 1; pure (s + W v y) : TimeM ℕ ℝ)) 0).ret
+  nlinarith [hsum, h1, h]
+
+end CandidateTest
+
 section Traversal
 
 variable [Fintype V]
@@ -381,44 +527,62 @@ private theorem card_sdiff_insert_lt {U : Finset V} {v : V} (hv : v ∉ U) :
   rw [Finset.sdiff_insert]
   exact Finset.card_erase_lt_of_mem (Finset.mem_sdiff.2 ⟨Finset.mem_univ v, hv⟩)
 
-/-- **Steps of the reverse search for dense modules.** For weights `W : V → V → ℝ` on the finite
-linearly ordered nodes `V`, a threshold `θ` and a module `U : Finset V`, `denseModuleSearch W θ U`
-lists the steps of the depth-first traversal from `U`. For each node `v ∉ U`, in increasing order,
-it tests the candidate `insert v U`. If `insert v U` is a child of `U`, that is
-`parent W (insert v U) = U`, and `θ ≤ density W (insert v U)`, the step is `some (insert v U)`:
-the traversal outputs `insert v U`, and the steps of `denseModuleSearch W θ (insert v U)` follow.
-Otherwise the step is `none`: the candidate is rejected.
+/-- **Steps of the reverse search for dense modules, with their operation counts.** For weights
+`W : V → V → ℝ` on the finite linearly ordered nodes `V`, a threshold `θ` and a module
+`U : Finset V`, `denseModuleSearch W θ U` lists the steps of the depth-first traversal from `U`,
+each a value with an operation count in Cslib's cost monad `TimeM`. For each node `v ∉ U`, in
+increasing order, the traversal runs `candidateTest W θ U v`, which takes `t` operations. If it
+returns `true`, the step is `some (insert v U)` with count `t`: the traversal outputs
+`insert v U`, and the steps of `denseModuleSearch W θ (insert v U)` follow. Otherwise the step is
+`none` with count `t`: the candidate `insert v U` is rejected.
 
 Source: E. Georgii, S. Dietmann, T. Uno, P. Pagel and K. Tsuda, Bioinformatics 25 (2009),
 933–940, Algorithm 1, the traversal, whose output is restricted there to the locally maximal
 modules. -/
 noncomputable def denseModuleSearch (W : V → V → ℝ) (θ : ℝ) (U : Finset V) :
-    List (Option (Finset V)) :=
+    List (TimeM ℕ (Option (Finset V))) :=
   ((univ \ U).sort (· ≤ ·)).attach.flatMap fun v =>
-    if parent W (insert v.1 U) = U ∧ θ ≤ density W (insert v.1 U) then
-      some (insert v.1 U) :: denseModuleSearch W θ (insert v.1 U)
-    else [none]
+    if (candidateTest W θ U v.1).ret then
+      ⟨some (insert v.1 U), (candidateTest W θ U v.1).time⟩ :: denseModuleSearch W θ (insert v.1 U)
+    else [⟨none, (candidateTest W θ U v.1).time⟩]
 termination_by #(univ \ U)
 decreasing_by exact card_sdiff_insert_lt (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 v.2)).2
 
 variable {W : V → V → ℝ} {θ : ℝ}
 
+/-- The outcomes of the steps from `U`: one branch for each candidate. -/
+private theorem map_ret_denseModuleSearch (U : Finset V) :
+    (denseModuleSearch W θ U).map TimeM.ret = ((univ \ U).sort (· ≤ ·)).attach.flatMap fun v =>
+      if parent W (insert v.1 U) = U ∧ θ ≤ density W (insert v.1 U) then
+        some (insert v.1 U) :: (denseModuleSearch W θ (insert v.1 U)).map TimeM.ret
+      else [none] := by
+  conv_lhs => rw [denseModuleSearch]
+  rw [List.map_flatMap]
+  congr 1
+  funext v
+  have hv := (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 v.2)).2
+  by_cases h : parent W (insert v.1 U) = U ∧ θ ≤ density W (insert v.1 U)
+  · simp [h, (ret_candidateTest_eq_true hv).2 h]
+  · have h' : (candidateTest W θ U v.1).ret ≠ true := mt (ret_candidateTest_eq_true hv).1 h
+    simp [h, h']
+
 /-- The modules the traversal outputs from `U`: one branch for each candidate. -/
 private theorem reduceOption_denseModuleSearch (U : Finset V) :
-    (denseModuleSearch W θ U).reduceOption = ((univ \ U).sort (· ≤ ·)).attach.flatMap fun v =>
-      if parent W (insert v.1 U) = U ∧ θ ≤ density W (insert v.1 U) then
-        insert v.1 U :: (denseModuleSearch W θ (insert v.1 U)).reduceOption
-      else [] := by
-  conv_lhs => rw [denseModuleSearch]
-  rw [List.reduceOption, List.filterMap_flatMap]
+    ((denseModuleSearch W θ U).map TimeM.ret).reduceOption =
+      ((univ \ U).sort (· ≤ ·)).attach.flatMap fun v =>
+        if parent W (insert v.1 U) = U ∧ θ ≤ density W (insert v.1 U) then
+          insert v.1 U :: ((denseModuleSearch W θ (insert v.1 U)).map TimeM.ret).reduceOption
+        else [] := by
+  rw [map_ret_denseModuleSearch, List.reduceOption, List.filterMap_flatMap]
   congr 1
   funext v
   split_ifs <;> simp
 
 private theorem mem_reduceOption_denseModuleSearch {U D : Finset V} :
-    D ∈ (denseModuleSearch W θ U).reduceOption ↔ ∃ v ∉ U, parent W (insert v U) = U ∧
-      θ ≤ density W (insert v U) ∧
-        (D = insert v U ∨ D ∈ (denseModuleSearch W θ (insert v U)).reduceOption) := by
+    D ∈ ((denseModuleSearch W θ U).map TimeM.ret).reduceOption ↔ ∃ v ∉ U,
+      parent W (insert v U) = U ∧ θ ≤ density W (insert v U) ∧
+        (D = insert v U ∨
+          D ∈ ((denseModuleSearch W θ (insert v U)).map TimeM.ret).reduceOption) := by
   rw [reduceOption_denseModuleSearch, List.mem_flatMap]
   constructor
   · rintro ⟨⟨v, hv⟩, -, hD⟩
@@ -435,7 +599,7 @@ private theorem mem_reduceOption_denseModuleSearch {U D : Finset V} :
 /-- Every module the traversal outputs from `U` reaches `U` through the parent map, along modules
 that all meet the threshold. -/
 private theorem exists_iterate_of_mem {U D : Finset V}
-    (hD : D ∈ (denseModuleSearch W θ U).reduceOption) :
+    (hD : D ∈ ((denseModuleSearch W θ U).map TimeM.ret).reduceOption) :
     ∃ k, (parent W)^[k + 1] D = U ∧ ∀ i ≤ k, θ ≤ density W ((parent W)^[i] D) := by
   obtain ⟨v, hvU, hpar, hθ, hD | hD⟩ := mem_reduceOption_denseModuleSearch.1 hD
   · subst hD
@@ -454,7 +618,8 @@ decreasing_by exact card_sdiff_insert_lt hvU
 modules that all meet the threshold is output by the traversal from `U`. -/
 private theorem mem_of_iterate (hθ : 0 < θ) {D : Finset V} :
     ∀ (k : ℕ) {U : Finset V}, (parent W)^[k + 1] D = U →
-      (∀ i ≤ k, θ ≤ density W ((parent W)^[i] D)) → D ∈ (denseModuleSearch W θ U).reduceOption
+      (∀ i ≤ k, θ ≤ density W ((parent W)^[i] D)) →
+        D ∈ ((denseModuleSearch W θ U).map TimeM.ret).reduceOption
   | 0, U, hk, hdense => by
     have hk0 : parent W D = U := hk
     have hD : θ ≤ density W D := hdense 0 le_rfl
@@ -481,7 +646,7 @@ private theorem mem_of_iterate (hθ : 0 < θ) {D : Finset V} :
 /-- Every module the branch of `v` outputs reaches `insert v U` through the parent map. -/
 private theorem exists_iterate_eq_insert {U D : Finset V} {v : V}
     (hD : D ∈ (if parent W (insert v U) = U ∧ θ ≤ density W (insert v U) then
-      insert v U :: (denseModuleSearch W θ (insert v U)).reduceOption else [])) :
+      insert v U :: ((denseModuleSearch W θ (insert v U)).map TimeM.ret).reduceOption else [])) :
     ∃ k, (parent W)^[k] D = insert v U := by
   split_ifs at hD
   · rcases List.mem_cons.1 hD with rfl | hD
@@ -492,7 +657,7 @@ private theorem exists_iterate_eq_insert {U D : Finset V} {v : V}
 
 /-- The traversal outputs no module twice. -/
 private theorem nodup_reduceOption (U : Finset V) :
-    (denseModuleSearch W θ U).reduceOption.Nodup := by
+    ((denseModuleSearch W θ U).map TimeM.ret).reduceOption.Nodup := by
   rw [reduceOption_denseModuleSearch, List.nodup_flatMap]
   refine ⟨fun v _ => ?_, ?_⟩
   · split_ifs
@@ -525,9 +690,10 @@ decreasing_by exact card_sdiff_insert_lt (Finset.mem_sdiff.1 ((Finset.mem_sort _
 
 /-- Between two outputs, the traversal from `U` rejects at most `#(univ \ U) ^ 2` candidates. -/
 private theorem length_le_of_infix (U : Finset V) :
-    ∀ l, l <:+: denseModuleSearch W θ U → (∀ x ∈ l, x = none) → l.length ≤ #(univ \ U) ^ 2 := by
+    ∀ l, l <:+: (denseModuleSearch W θ U).map TimeM.ret → (∀ x ∈ l, x = none) →
+      l.length ≤ #(univ \ U) ^ 2 := by
   intro l hl hnone
-  rw [denseModuleSearch, List.flatMap_def] at hl
+  rw [map_ret_denseModuleSearch, List.flatMap_def] at hl
   have hbound := length_le_of_infix_flatten (b := (#(univ \ U) - 1) ^ 2) _ ?_ l hl hnone
   · rw [List.length_map, List.length_attach, Finset.length_sort] at hbound
     rcases Nat.eq_zero_or_pos #(univ \ U) with h0 | hpos
@@ -546,6 +712,25 @@ private theorem length_le_of_infix (U : Finset V) :
       rwa [Finset.sdiff_insert, Finset.card_erase_of_mem
         (Finset.mem_sdiff.2 ⟨Finset.mem_univ _, hv⟩)] at this
     · exact Or.inl rfl
+termination_by #(univ \ U)
+decreasing_by exact card_sdiff_insert_lt hv
+
+/-- Every step of the traversal takes at most `3 (|V| + 1)^2` operations. -/
+private theorem time_le_of_mem (U : Finset V) :
+    ∀ x ∈ denseModuleSearch W θ U, x.time ≤ 3 * (Fintype.card V + 1) ^ 2 := by
+  intro x hx
+  rw [denseModuleSearch, List.mem_flatMap] at hx
+  obtain ⟨v, -, hx⟩ := hx
+  have hv := (Finset.mem_sdiff.1 ((Finset.mem_sort _).1 v.2)).2
+  have htest : (candidateTest W θ U v.1).time ≤ 3 * (Fintype.card V + 1) ^ 2 :=
+    (time_candidateTest_le U v.1).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
+      (Nat.add_le_add_right (Finset.card_le_univ _) 1) 2))
+  split_ifs at hx
+  · rcases List.mem_cons.1 hx with rfl | hx
+    · exact htest
+    · exact time_le_of_mem (insert v.1 U) x hx
+  · rw [List.mem_singleton.1 hx]
+    exact htest
 termination_by #(univ \ U)
 decreasing_by exact card_sdiff_insert_lt hv
 
@@ -569,11 +754,15 @@ strict total order, the order of `V`, and let `W : V → V → ℝ` be symmetric
   equal and `v < u`;
 * (rooted tree) applying `parent W` to a module `U` `|U|` times gives `∅`;
 * (monotone density) `density W U ≤ density W (parent W U)` whenever `|parent W U| ≥ 2`;
-* (enumeration) for every `θ > 0`, the modules `C` with a step `some C` in
-  `denseModuleSearch W θ ∅`, the outputs of the traversal from `∅` in order, form a list with no
-  repeated entry whose entries are exactly the modules `U` with `θ ≤ density W U`; and every run
-  of consecutive `none` steps, rejected candidates, in `denseModuleSearch W θ ∅` has at most
-  `|V|^2` steps.
+* (enumeration) for every `θ > 0`: for `v ∉ U`, `candidateTest W θ U v` returns `true` iff
+  `U ∪ {v}` is a child of `U`, `parent W (U ∪ {v}) = U`, with `θ ≤ density W (U ∪ {v})`; the
+  modules `C` with a step of value `some C` in `denseModuleSearch W θ ∅`, the outputs of the
+  traversal from `∅` in order, form a list with no repeated entry whose entries are exactly the
+  modules `U` with `θ ≤ density W U`; and the delay is polynomial: every run of consecutive steps
+  of `denseModuleSearch W θ ∅` whose values are `none` except possibly the last, such as the steps
+  after an output up to and including the next output, takes at most
+  `3 (|V| + 1)^2 (|V|^2 + 1)` operations in all, counted as `candidateTest` counts them (weight
+  reads and comparisons).
 
 Source: E. Georgii, S. Dietmann, T. Uno, P. Pagel and K. Tsuda, "Enumeration of
 condition-dependent dense modules in protein interaction networks", Bioinformatics 25 (2009),
@@ -594,14 +783,19 @@ theorem reverse_search_tree_monotone_density (W : V → V → ℝ) (hW : ∀ i j
           weightedDegree W (insert v U) v = weightedDegree W (insert v U) u ∧ v < u)) ∧
     (∀ U : Finset V, (parent W)^[#U] U = ∅) ∧
     (∀ U : Finset V, 2 ≤ #(parent W U) → density W U ≤ density W (parent W U)) ∧
-    ∀ θ : ℝ, 0 < θ → (denseModuleSearch W θ ∅).reduceOption.Nodup ∧
-      (∀ U : Finset V, U ∈ (denseModuleSearch W θ ∅).reduceOption ↔ θ ≤ density W U) ∧
-      ∀ l, l <:+: denseModuleSearch W θ ∅ → (∀ x ∈ l, x = none) →
-        l.length ≤ Fintype.card V ^ 2 := by
+    ∀ θ : ℝ, 0 < θ →
+      (∀ (U : Finset V) (v : V), v ∉ U → ((candidateTest W θ U v).ret = true ↔
+        parent W (insert v U) = U ∧ θ ≤ density W (insert v U))) ∧
+      ((denseModuleSearch W θ ∅).map TimeM.ret).reduceOption.Nodup ∧
+      (∀ U : Finset V,
+        U ∈ ((denseModuleSearch W θ ∅).map TimeM.ret).reduceOption ↔ θ ≤ density W U) ∧
+      ∀ l, l <:+: denseModuleSearch W θ ∅ → (∀ x ∈ l.dropLast, x.ret = none) →
+        (l.map TimeM.time).sum ≤ 3 * (Fintype.card V + 1) ^ 2 * (Fintype.card V ^ 2 + 1) := by
   have hW1 : ∀ i j, W i j ≤ 1 := fun i j => (hW01 i j).2
   refine ⟨fun U v hv hU hmin => density_le_density_erase hW hv hU hmin,
     fun U hU => exists_parent_eq_erase hU, fun U v hv => parent_insert_eq_iff hv,
-    iterate_parent_card, fun U hU => ?_, fun θ hθ => ⟨nodup_reduceOption ∅, fun U => ?_, ?_⟩⟩
+    iterate_parent_card, fun U hU => ?_, fun θ hθ => ⟨fun U v hv => ret_candidateTest_eq_true hv,
+      nodup_reduceOption ∅, fun U => ?_, ?_⟩⟩
   · rw [card_parent] at hU
     exact density_le_density_parent hW hW1 (by omega)
   · constructor
@@ -626,8 +820,20 @@ theorem reverse_search_tree_monotone_density (W : V → V → ℝ) (hW : ∀ i j
           rw [card_iterate_parent]
           omega
   · intro l hl hnone
-    have := length_le_of_infix (W := W) (θ := θ) ∅ l hl hnone
-    rwa [Finset.sdiff_empty, Finset.card_univ] at this
+    have hrun := length_le_of_infix (W := W) (θ := θ) ∅ (l.dropLast.map TimeM.ret)
+      (((List.dropLast_prefix l).isInfix.trans hl).map TimeM.ret)
+      fun x hx => by
+        obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+        exact hnone y hy
+    rw [List.length_map, List.length_dropLast, Finset.sdiff_empty, Finset.card_univ] at hrun
+    have hle := List.sum_le_length_nsmul (l.map TimeM.time) (3 * (Fintype.card V + 1) ^ 2)
+      fun t ht => by
+        obtain ⟨x, hx, rfl⟩ := List.mem_map.1 ht
+        exact time_le_of_mem ∅ x (hl.subset hx)
+    rw [List.length_map, smul_eq_mul] at hle
+    refine hle.trans ?_
+    rw [mul_comm]
+    exact Nat.mul_le_mul_left _ (by omega)
 
 end Main
 

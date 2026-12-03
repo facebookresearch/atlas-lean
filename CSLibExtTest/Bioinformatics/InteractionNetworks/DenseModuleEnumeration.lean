@@ -23,68 +23,77 @@ The path `0 — 1 — 2` with unit weights on its two edges, as a network on `Fi
 * deleting the node `0`, of minimum weighted degree, from `{0, 1, 2}` raises the density from
   `2 / 3` to `1` (the lemma), and `{1, 2}` is the parent of `{0, 1, 2}`, by the description of the
   children: the node `2` ties with `0` in weighted degree but comes later;
-* `{0, 1, 2}` is not the parent of `{1, 2}` with `1` added back: `insert 0 {1, 2}` is a child of
-  `{1, 2}`, but `insert 1 {0, 2}` is no child of `{0, 2}`, as `1` has the largest weighted degree;
+* `insert 0 {1, 2}` is a child of `{1, 2}`, but `insert 1 {0, 2}`, the same set, is no child of
+  `{0, 2}`, as `1` has the largest weighted degree; three applications of the parent map take
+  `{0, 1, 2}` to the root `∅`;
+* the candidate test of `{0}` from `∅` takes `2` operations and that of `{0, 1, 2}` from `{1, 2}`
+  takes `23`; the latter passes with threshold `2 / 3` and fails with threshold `1`;
 * the traversal from `∅` with threshold `1` outputs the edges and the nodes but not `{0, 2}` or
-  `{0, 1, 2}`, and with threshold `2 / 3` it outputs `{0, 1, 2}` too.
+  `{0, 1, 2}`, and with threshold `2 / 3` it outputs `{0, 1, 2}` too; with threshold `1`, the
+  steps up to and including an output take at most `480` operations.
 -/
 
 namespace Cslib.Bioinformatics.InteractionNetworks.DenseModuleEnumeration
 
+open Cslib.Algorithms.Lean (TimeM)
+
 /-- The path `0 — 1 — 2`, with unit weights on its edges. -/
-noncomputable def pathWeights : Fin 3 → Fin 3 → ℝ := fun i j =>
+noncomputable def densePathWeights : Fin 3 → Fin 3 → ℝ := fun i j =>
   if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then 1 else 0
 
-theorem pathWeights_symm (i j : Fin 3) : pathWeights i j = pathWeights j i := by
-  fin_cases i <;> fin_cases j <;> simp [pathWeights]
+theorem densePathWeights_symm (i j : Fin 3) : densePathWeights i j = densePathWeights j i := by
+  fin_cases i <;> fin_cases j <;> simp [densePathWeights]
 
-theorem pathWeights_mem (i j : Fin 3) : pathWeights i j ∈ Set.Icc (0 : ℝ) 1 := by
-  fin_cases i <;> fin_cases j <;> simp [pathWeights]
+theorem densePathWeights_mem (i j : Fin 3) : densePathWeights i j ∈ Set.Icc (0 : ℝ) 1 := by
+  fin_cases i <;> fin_cases j <;> simp [densePathWeights]
+
+/-- The theorem, on the path. -/
+local notation "pathSpec" =>
+  reverse_search_tree_monotone_density densePathWeights densePathWeights_symm densePathWeights_mem
 
 /-! ### Weighted degrees and densities -/
 
-example : density pathWeights ∅ = 0 := by simp [density]
+example : density densePathWeights ∅ = 0 := by simp [density]
 
-example (v : Fin 3) : density pathWeights {v} = 1 := by simp [density]
+example (v : Fin 3) : density densePathWeights {v} = 1 := by simp [density]
 
-theorem weightedDegree_path_zero : weightedDegree pathWeights {0, 1, 2} 0 = 1 := by
-  simp [weightedDegree, pathWeights]
+theorem weightedDegree_path_zero : weightedDegree densePathWeights {0, 1, 2} 0 = 1 := by
+  simp [weightedDegree, densePathWeights]
 
-theorem weightedDegree_path_one : weightedDegree pathWeights {0, 1, 2} 1 = 2 := by
-  norm_num [weightedDegree, pathWeights]
+theorem weightedDegree_path_one : weightedDegree densePathWeights {0, 1, 2} 1 = 2 := by
+  norm_num [weightedDegree, densePathWeights]
 
-theorem weightedDegree_path_two : weightedDegree pathWeights {0, 1, 2} 2 = 1 := by
-  simp [weightedDegree, pathWeights]
+theorem weightedDegree_path_two : weightedDegree densePathWeights {0, 1, 2} 2 = 1 := by
+  simp [weightedDegree, densePathWeights]
 
-theorem density_path_edge : density pathWeights {0, 1} = 1 := by
-  simp [density, pathWeights, Finset.sum_filter]
+theorem density_path_edge : density densePathWeights {0, 1} = 1 := by
+  simp [density, densePathWeights, Finset.sum_filter]
 
-theorem density_path_nonedge : density pathWeights {0, 2} = 0 := by
-  simp [density, pathWeights, Finset.sum_filter]
+theorem density_path_nonedge : density densePathWeights {0, 2} = 0 := by
+  simp [density, densePathWeights, Finset.sum_filter]
 
-theorem density_path_all : density pathWeights {0, 1, 2} = 2 / 3 := by
-  norm_num [density, pathWeights, Finset.sum_filter]
+theorem density_path_all : density densePathWeights {0, 1, 2} = 2 / 3 := by
+  norm_num [density, densePathWeights, Finset.sum_filter]
 
 /-! ### The lemma, the parent map and the children -/
 
 /-- Deleting `0`, of minimum weighted degree, from `{0, 1, 2}` raises the density to `1`. -/
 example :
-    density pathWeights {0, 1, 2} ≤ density pathWeights (({0, 1, 2} : Finset (Fin 3)).erase 0) := by
-  refine (reverse_search_tree_monotone_density pathWeights pathWeights_symm pathWeights_mem).1
-    {0, 1, 2} 0 (by simp) (by decide) fun u hu => ?_
+    density densePathWeights {0, 1, 2} ≤
+      density densePathWeights (({0, 1, 2} : Finset (Fin 3)).erase 0) := by
+  refine (pathSpec).1 {0, 1, 2} 0 (by simp) (by decide) fun u hu => ?_
   simp only [Finset.mem_insert, Finset.mem_singleton] at hu
   rcases hu with rfl | rfl | rfl <;>
     simp [weightedDegree_path_zero, weightedDegree_path_one, weightedDegree_path_two]
 
-example : density pathWeights (({0, 1, 2} : Finset (Fin 3)).erase 0) = 1 := by
+example : density densePathWeights (({0, 1, 2} : Finset (Fin 3)).erase 0) = 1 := by
   rw [show ({0, 1, 2} : Finset (Fin 3)).erase 0 = {1, 2} by decide]
-  simp [density, pathWeights, Finset.sum_filter]
+  simp [density, densePathWeights, Finset.sum_filter]
 
 /-- `{1, 2}` is the parent of `{0, 1, 2}`: the nodes `0` and `2` tie for the minimum weighted
 degree, and `0` comes first. -/
-theorem parent_path_all : parent pathWeights {0, 1, 2} = {1, 2} := by
-  refine ((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.1 {1, 2} 0 (by decide)).2 fun u hu => ?_
+theorem parent_path_all : parent densePathWeights {0, 1, 2} = {1, 2} := by
+  refine ((pathSpec).2.2.1 {1, 2} 0 (by decide)).2 fun u hu => ?_
   simp only [Finset.mem_insert, Finset.mem_singleton] at hu
   rcases hu with rfl | rfl
   · left
@@ -94,9 +103,8 @@ theorem parent_path_all : parent pathWeights {0, 1, 2} = {1, 2} := by
     exact ⟨by rw [weightedDegree_path_zero, weightedDegree_path_two], by decide⟩
 
 /-- `{0, 1, 2}` is no child of `{0, 2}`: the added node `1` has the largest weighted degree. -/
-example : parent pathWeights (insert 1 {0, 2}) ≠ {0, 2} := by
-  rw [Ne, (reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.1 {0, 2} 1 (by decide)]
+example : parent densePathWeights (insert 1 {0, 2}) ≠ {0, 2} := by
+  rw [Ne, (pathSpec).2.2.1 {0, 2} 1 (by decide)]
   intro h
   have h0 := h 0 (by simp)
   rw [show (insert 1 {0, 2} : Finset (Fin 3)) = {0, 1, 2} by decide, weightedDegree_path_zero,
@@ -104,43 +112,82 @@ example : parent pathWeights (insert 1 {0, 2}) ≠ {0, 2} := by
   norm_num at h0
 
 /-- Three applications of the parent map take `{0, 1, 2}` to the root `∅`. -/
-example : (parent pathWeights)^[3] {0, 1, 2} = ∅ :=
-  (reverse_search_tree_monotone_density pathWeights pathWeights_symm pathWeights_mem).2.2.2.1
-    {0, 1, 2}
+example : (parent densePathWeights)^[3] {0, 1, 2} = ∅ :=
+  (pathSpec).2.2.2.1 {0, 1, 2}
+
+/-! ### The candidate test -/
+
+/-- Testing `{0}` from `∅` takes `2` operations: `1` to compare `0` with the one node of `{0}` in
+the pair sum, and `1` to compare the threshold with the density. -/
+example : (candidateTest densePathWeights 1 ∅ 0).time = 2 := by
+  simp [candidateTest, show ({x ∈ {0} | 0 < x} : Finset (Fin 3)) = ∅ by decide]
+
+/-- Testing `{0, 1, 2}` from `{1, 2}` takes `23` operations: `2` weight reads for the weighted
+degree of `0`; `2 + 2` for each of `1` and `2` (two weight reads, two comparisons); `3` comparisons
+for each of the three nodes in the pair sum and its `2 + 1 + 0` weight reads; and `1`. -/
+example : (candidateTest densePathWeights 1 {1, 2} 0).time = 23 := by
+  have h12 : ({1, 2} : Finset (Fin 3)).sort (· ≤ ·) = [1, 2] := by
+    rw [Finset.sort_insert, Finset.sort_singleton] <;> decide
+  have h02 : ({0, 2} : Finset (Fin 3)).sort (· ≤ ·) = [0, 2] := by
+    rw [Finset.sort_insert, Finset.sort_singleton] <;> decide
+  have h01 : ({0, 1} : Finset (Fin 3)).sort (· ≤ ·) = [0, 1] := by
+    rw [Finset.sort_insert, Finset.sort_singleton] <;> decide
+  have h012 : ({0, 1, 2} : Finset (Fin 3)).sort (· ≤ ·) = [0, 1, 2] := by
+    rw [Finset.sort_insert, Finset.sort_insert, Finset.sort_singleton] <;> decide
+  have e0 : ({0, 1, 2} : Finset (Fin 3)).erase 0 = {1, 2} := by decide
+  have e1 : ({0, 1, 2} : Finset (Fin 3)).erase 1 = {0, 2} := by decide
+  have e2 : ({0, 1, 2} : Finset (Fin 3)).erase 2 = {0, 1} := by decide
+  have f0 : ({x ∈ {0, 1, 2} | (0 : Fin 3) < x} : Finset (Fin 3)) = {1, 2} := by decide
+  have f1 : ({x ∈ {0, 1, 2} | (1 : Fin 3) < x} : Finset (Fin 3)) = {2} := by decide
+  have f2 : ({x ∈ {0, 1, 2} | (2 : Fin 3) < x} : Finset (Fin 3)) = ∅ := by decide
+  simp [candidateTest, h12, h02, h01, h012, e0, e1, e2, f0, f1, f2]
+
+/-- With threshold `2 / 3`, the test of `{0, 1, 2}` from `{1, 2}` passes. -/
+example : (candidateTest densePathWeights (2 / 3) {1, 2} 0).ret = true := by
+  rw [((pathSpec).2.2.2.2.2 (2 / 3) (by norm_num)).1 {1, 2} 0 (by decide)]
+  exact ⟨parent_path_all, by rw [density_path_all]⟩
+
+/-- With threshold `1`, the test of `{0, 1, 2}` from `{1, 2}` fails: the density is `2 / 3`. -/
+example : (candidateTest densePathWeights 1 {1, 2} 0).ret = false := by
+  rw [Bool.eq_false_iff, Ne, ((pathSpec).2.2.2.2.2 1 one_pos).1 {1, 2} 0 (by decide),
+    density_path_all]
+  norm_num
 
 /-! ### The traversal -/
 
 /-- With threshold `1`, the traversal from `∅` outputs the edge `{0, 1}`. -/
-example : ({0, 1} : Finset (Fin 3)) ∈ (denseModuleSearch pathWeights 1 ∅).reduceOption := by
-  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.2.2.2 1 one_pos).2.1, density_path_edge]
+example :
+    ({0, 1} : Finset (Fin 3)) ∈
+      ((denseModuleSearch densePathWeights 1 ∅).map TimeM.ret).reduceOption := by
+  rw [((pathSpec).2.2.2.2.2 1 one_pos).2.2.1, density_path_edge]
 
 /-- With threshold `1`, the traversal from `∅` outputs each node. -/
 example (v : Fin 3) :
-    ({v} : Finset (Fin 3)) ∈ (denseModuleSearch pathWeights 1 ∅).reduceOption := by
-  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.2.2.2 1 one_pos).2.1]
+    ({v} : Finset (Fin 3)) ∈
+      ((denseModuleSearch densePathWeights 1 ∅).map TimeM.ret).reduceOption := by
+  rw [((pathSpec).2.2.2.2.2 1 one_pos).2.2.1]
   simp [density]
 
 /-- With threshold `1`, the traversal from `∅` outputs neither `{0, 2}` nor `{0, 1, 2}`. -/
-example : ({0, 2} : Finset (Fin 3)) ∉ (denseModuleSearch pathWeights 1 ∅).reduceOption ∧
-    ({0, 1, 2} : Finset (Fin 3)) ∉ (denseModuleSearch pathWeights 1 ∅).reduceOption := by
-  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.2.2.2 1 one_pos).2.1,
-    ((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.2.2.2 1 one_pos).2.1, density_path_nonedge, density_path_all]
+example :
+    ({0, 2} : Finset (Fin 3)) ∉
+        ((denseModuleSearch densePathWeights 1 ∅).map TimeM.ret).reduceOption ∧
+      ({0, 1, 2} : Finset (Fin 3)) ∉
+        ((denseModuleSearch densePathWeights 1 ∅).map TimeM.ret).reduceOption := by
+  rw [((pathSpec).2.2.2.2.2 1 one_pos).2.2.1,
+    ((pathSpec).2.2.2.2.2 1 one_pos).2.2.1, density_path_nonedge, density_path_all]
   norm_num
 
 /-- With threshold `2 / 3`, the traversal from `∅` outputs `{0, 1, 2}`. -/
-example :
-    ({0, 1, 2} : Finset (Fin 3)) ∈ (denseModuleSearch pathWeights (2 / 3) ∅).reduceOption := by
-  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.2.2.2 (2 / 3) (by norm_num)).2.1, density_path_all]
+example : ({0, 1, 2} : Finset (Fin 3)) ∈
+    ((denseModuleSearch densePathWeights (2 / 3) ∅).map TimeM.ret).reduceOption := by
+  rw [((pathSpec).2.2.2.2.2 (2 / 3) (by norm_num)).2.2.1, density_path_all]
 
-/-- With threshold `1`, the traversal from `∅` rejects at most `9` candidates in a row. -/
-example (l : List (Option (Finset (Fin 3)))) (hl : l <:+: denseModuleSearch pathWeights 1 ∅)
-    (hnone : ∀ x ∈ l, x = none) : l.length ≤ 9 :=
-  ((reverse_search_tree_monotone_density pathWeights pathWeights_symm
-    pathWeights_mem).2.2.2.2.2 1 one_pos).2.2 l hl hnone
+/-- With threshold `1`, the steps of the traversal from `∅` up to and including an output take at
+most `3 (3 + 1)^2 (3^2 + 1) = 480` operations. -/
+example (l : List (TimeM ℕ (Option (Finset (Fin 3)))))
+    (hl : l <:+: denseModuleSearch densePathWeights 1 ∅) (hnone : ∀ x ∈ l.dropLast, x.ret = none) :
+    (l.map TimeM.time).sum ≤ 480 := by
+  simpa using ((pathSpec).2.2.2.2.2 1 one_pos).2.2.2 l hl hnone
 
 end Cslib.Bioinformatics.InteractionNetworks.DenseModuleEnumeration
