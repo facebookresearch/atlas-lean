@@ -16,4 +16,9 @@ namespace OesterleSumInverseFirstCoefficientsTest
 
 #check @MetaMathlibExt.OesterleFundamentalIdentity.sum_inv_reducedForms_first_le
 
+open MetaMathlibExt in
+/-- A prime dividing `D` is exactly a prime where the Kronecker symbol vanishes. -/
+example {D : ℤ} {p : ℕ} (hp : p.Prime) (hpD : (p : ℤ) ∣ D) : kroneckerSym D p = 0 :=
+  (kroneckerSym_prime_cases hp).1.2 hpD
+
 end OesterleSumInverseFirstCoefficientsTest
