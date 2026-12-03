@@ -1,0 +1,5 @@
+# Split Complement comp retraction
+
+In a preadditive category `C`, let `i : Y → X`, `r : X → Y` satisfy
+`i ≫ r = 𝟙 Y`, and let `q = 𝟙 X - r ≫ i`. The retraction
+annihilates the complement: `q ≫ r = 0`.
