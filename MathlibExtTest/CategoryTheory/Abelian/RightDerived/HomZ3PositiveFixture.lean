@@ -7,15 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.CategoryTheory.Abelian.RightDerived.ConnectingNaturality
-import MathlibExt.CategoryTheory.Abelian.RightDerived.Precomposition
-import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
-import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
-import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.ConnectingNaturality
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.Precomposition
+public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
+public import Mathlib.Data.ZMod.Basic
+public meta import Mathlib.Tactic
 
 /-!
 # A nonzero connecting class for Hom from the module of order three
