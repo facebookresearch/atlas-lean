@@ -500,7 +500,7 @@ private theorem inserted_not_range_kronecker_one [Fintype n] (A : Matrix n n R)
   rw [range_kronecker_one]
   intro h
   have hcol := (Submodule.mem_columnAmplification.mp h) j
-  exact hx (by simpa only [LinearMap.columnInsert_apply, if_pos rfl] using hcol)
+  exact hx (by simpa only [LinearMap.columnInsert_apply, eq_self, ite_true] using hcol)
 
 private theorem wongShift_lifts_escape [Fintype n] (A : Matrix n n R)
     (C : Fin (k + 1) → Matrix n n R) (v : Fin (k + 1) → (n → R)) (h : k + 1 ≤ q)
