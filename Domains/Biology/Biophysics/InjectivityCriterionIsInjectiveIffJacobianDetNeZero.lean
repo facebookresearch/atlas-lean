@@ -12,6 +12,8 @@ public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
+import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Tactic.Ring
@@ -66,22 +68,16 @@ noncomputable def jacobianDetPoly [Fintype S] [DecidableEq S] [Fintype ρ] :
     MvPolynomial (S ⊕ (ρ ⊕ S)) ℤ :=
   (Matrix.of fun s s' => pderiv (.inl s') (formationPoly N s)).det
 
-private noncomputable def expSlope (x : ℝ) : ℝ :=
-  if x = 0 then 1 else (Real.exp x - 1) / x
+private theorem expSlope_pos (x : ℝ) : 0 < dslope Real.exp 0 x := by
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · rw [dslope_of_ne _ hx.ne, slope_def_field, Real.exp_zero, sub_zero]
+    exact div_pos_of_neg_of_neg (sub_neg.mpr (Real.exp_lt_one_iff.mpr hx)) hx
+  · simp
+  · rw [dslope_of_ne _ hx.ne', slope_def_field, Real.exp_zero, sub_zero]
+    exact div_pos (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)) hx
 
-private theorem expSlope_pos (x : ℝ) : 0 < expSlope x := by
-  unfold expSlope
-  split_ifs with h
-  · exact zero_lt_one
-  · rcases lt_or_gt_of_ne h with hx | hx
-    · exact div_pos_of_neg_of_neg (sub_neg.mpr (Real.exp_lt_one_iff.mpr hx)) hx
-    · exact div_pos (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)) hx
-
-private theorem expSlope_mul (x : ℝ) : expSlope x * x = Real.exp x - 1 := by
-  unfold expSlope
-  split_ifs with h
-  · simp [h]
-  · exact div_mul_cancel₀ _ h
+private theorem expSlope_mul (x : ℝ) : dslope Real.exp 0 x * x = Real.exp x - 1 := by
+  simpa only [sub_zero, smul_eq_mul, Real.exp_zero, mul_comm] using sub_smul_dslope Real.exp 0 x
 
 private theorem monomial_exp {S : Type*} [Fintype S] (a : S → ℕ) (c u : S → ℝ) :
     (∏ s, (c s * Real.exp (u s)) ^ a s) =
@@ -105,11 +101,6 @@ private theorem weighted_pderiv_prod {S T : Type*} [Fintype S] (a : S → ℕ)
     (X_mul_pderiv_monomial (i := Sum.inl j) (m := m) (r := (1 : ℤ)))
   rw [← hp, hm] at h
   simpa [map_mul, map_prod, map_pow, aeval_X, nsmul_eq_mul] using h
-
-private theorem aeval_formationPoly [Fintype S] [Fintype ρ] (k : ρ ⊕ S → ℝ) (c : S → ℝ)
-    (s : S) :
-    aeval (Sum.elim c k) (formationPoly N s) = formationRate N k c s := by
-  simp [formationPoly, formationRate]
 
 private theorem aeval_jacobianDetPoly [Fintype S] [DecidableEq S] [Fintype ρ] (c : S → ℝ)
     (k : ρ ⊕ S → ℝ) :
@@ -169,7 +160,8 @@ private theorem jacobian_mulVec [Fintype S] [Fintype ρ] (c u : S → ℝ)
   simp [Finset.mul_sum]
 
 private noncomputable def rateFactor [Fintype S] (u : S → ℝ) : ρ ⊕ S → ℝ :=
-  Sum.elim (fun r => expSlope (∑ s, (N.src r s : ℝ) * u s)) (fun s => expSlope (u s))
+  Sum.elim (fun r => dslope Real.exp 0 (∑ s, (N.src r s : ℝ) * u s))
+    (fun s => dslope Real.exp 0 (u s))
 
 private theorem rateFactor_pos [Fintype S] (u : S → ℝ) (i : ρ ⊕ S) :
     0 < rateFactor N u i := by
