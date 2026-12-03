@@ -197,6 +197,13 @@ example : tauSqHat 1.349 2 0.01 = 0.01 := by
 example : tauSqHat 2.698 1 0.01 = 3 := by
   norm_num [tauSqHat]
 
+/-- With the source's floor `c₀ = 0.01`, `τ̂²` is a nonzero prior variance in `ℝ≥0`, so the
+existence theorem applies with it. -/
+example (iqr Sbar2 m₀ : ℝ) (y : Fin 2 → ℕ) (ν : Fin 2 → ℝ) (hν : ∀ i, 0 ≤ ν i)
+    (hy : ∀ i, ν i = 0 → y i = 0) :
+    ∃ φ, IsDispersionShrinkageEstimate m₀ (tauSqHat iqr Sbar2 0.01).toNNReal y ν φ :=
+  exists_isDispersionShrinkageEstimate m₀ (tauSqHat_toNNReal iqr Sbar2 (by norm_num)).1 hν hy
+
 /-- The population moment equation: groups `false, false, true` with true means `1` and `2`,
 factors `1, 2, 1`, dispersion `0.3`. -/
 example :
@@ -288,6 +295,7 @@ example (M : MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel)
 #print axioms waldVarHat_eq_sum_variance
 #print axioms waldVarHat_of_unit
 #print axioms waldStat_swap
+#print axioms tauSqHat_toNNReal
 #print axioms negBinomialReal_inv_eq_gamma
 #print axioms log_negBinomialReal_inv
 #print axioms negBinomialReal_pos_of_imp
