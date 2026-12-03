@@ -69,11 +69,12 @@ def conjectureWeak : Prop :=
 def conjectureStrong : Prop :=
   ∃ c > 0, ∀ᶠ n in atTop, (f n : ℝ) ≤ n ^ (c / (n : ℝ).log.log)
 
-/-- Neither variant holds (companion recording the disproofs). -/
+/-- Neither variant is claimed to hold (companion recording the claimed disproofs). -/
 def disprovedForm : Prop := ¬ conjectureWeak ∧ ¬ conjectureStrong
 
 /--
-Claimed not to hold (unrefereed): Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily
+Claimed not to hold (unrefereed): both targets are reported refuted. Sawin (arXiv preprint
+2605.20579) claims to give n-point sets, n arbitrarily
 large, with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n
 points (n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >=
 n'^c for infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a fortiori, eventual
@@ -96,7 +97,8 @@ https://arxiv.org/abs/2605.20695. Moved from `OpenConjectures/Geometry/ErdosProb
 public theorem_wanted conjectureWeak_refuted : ¬ conjectureWeak
 
 /--
-Claimed not to hold (unrefereed): Both targets refuted. Sawin (arXiv:2605.20579) gives n-point sets, n arbitrarily
+Claimed not to hold (unrefereed): both targets are reported refuted. Sawin (arXiv preprint
+2605.20579) claims to give n-point sets, n arbitrarily
 large, with > n^1.014 unit-distance pairs. Pruning vertices of degree < average/2 leaves n' <= n
 points (n' -> infinity) with minimum unit-distance degree >= n^0.014/... >= n'^c, so f(n') >=
 n'^c for infinitely many n'. That contradicts f(n) <= n^{o(1)} (weak) and, a fortiori, eventual

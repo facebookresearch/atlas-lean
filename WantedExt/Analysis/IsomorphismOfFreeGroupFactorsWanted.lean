@@ -148,7 +148,6 @@ instance compressionStarModule {R A : Type*} [CommSemiring R] [StarRing R]
     exact star_smul c x.1
 
 /-- The positive answer to the distinct finite-rank free-group-factor isomorphism question. -/
-@[simp]
 def PairwiseFiniteRankIsomorphic : Prop :=
   ∀ n m : ℕ, 1 < n → 1 < m → n ≠ m →
     Nonempty (FreeGroupFactor n ≃⋆ₐ[ℂ] FreeGroupFactor m)
