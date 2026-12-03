@@ -828,10 +828,7 @@ private theorem sigmaBiunitary_ratio_prod_le (s : Finset ℕ) (N : ℕ) (hN : N 
     rw [← hprod]
     exact ih (ordCompl[p] N) hM (fun q hq => hs q (mem_insert_of_mem hq))
 
-/-- **Product of lower bounds for a biunitary triperfect number.** If $N \ne 0$ and
-$\sigma^{**}(N)=3N$, any list of nonnegative lower bounds for the normalized divisor sums
-of exact prime powers in $N$ has product at most $3$, provided the primes are distinct. -/
-public theorem list_prod_le_three_of_le_sigmaBiunitary_div (N : ℕ) (hN : N ≠ 0)
+private theorem sigmaBiunitary_ratio_list_bound (N : ℕ) (hN : N ≠ 0)
     (hσ : sigmaBiunitary N = 3 * N) (l : List (ℕ × ℚ))
     (hl : (l.map Prod.fst).Nodup) (hp : ∀ x ∈ l, x.1.Prime)
     (hb0 : ∀ x ∈ l, 0 ≤ x.2)
@@ -887,10 +884,7 @@ private theorem sigmaBiunitary_prod_dvd (s : Finset ℕ) (N : ℕ) (hN : N ≠ 0
     exact Nat.mul_dvd_mul dvd_rfl
       (ih (ordCompl[p] N) hM (fun q hq => hs q (mem_insert_of_mem hq)))
 
-/-- **Combining divisors of biunitary divisor sums.** For $N \ne 0$, choose a divisor of
-the biunitary divisor sum of each of a list of exact prime powers in $N$. If the primes are
-distinct, the product of the chosen divisors divides the biunitary divisor sum of $N$. -/
-public theorem list_prod_dvd_sigmaBiunitary (N : ℕ) (hN : N ≠ 0)
+private theorem sigmaBiunitary_divisibility_list (N : ℕ) (hN : N ≠ 0)
     (l : List (ℕ × ℕ)) (hl : (l.map Prod.fst).Nodup) (hp : ∀ x ∈ l, x.1.Prime)
     (hd : ∀ x ∈ l, x.2 ∣ sigmaBiunitary (x.1 ^ N.factorization x.1)) :
     (l.map Prod.snd).prod ∣ sigmaBiunitary N := by
@@ -923,10 +917,7 @@ private theorem sigmaBiunitary_sixtyFour : sigmaBiunitary (2 ^ 6) = 119 := by
   norm_num [Finset.sum_range_succ] at h
   exact h
 
-/-- **Prime divisors inherited from a biunitary divisor sum.** Suppose $N \ne 0$ and
-$\sigma^{**}(N)=3N$. If $p$ is prime and a prime $q \ne 3$ divides the biunitary divisor sum
-of the exact power of $p$ in $N$, then $q$ divides $N$. -/
-public theorem prime_dvd_of_dvd_sigmaBiunitary_prime_pow (N p q : ℕ) (hN : N ≠ 0)
+private theorem prime_dvd_of_sigmaBiunitary_prime_pow (N p q : ℕ) (hN : N ≠ 0)
     (hσ : sigmaBiunitary N = 3 * N) (hp : p.Prime) (hq : q.Prime) (hq3 : q ≠ 3)
     (hd : q ∣ sigmaBiunitary (p ^ N.factorization p)) : q ∣ N := by
   have h := hd.trans (sigmaBiunitary_ordProj_dvd N p hN hp)
@@ -955,9 +946,9 @@ public theorem factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 
     norm_num
   have h7p : Nat.Prime 7 := by decide
   have h5p : Nat.Prime 5 := by decide
-  have h7dvd : 7 ∣ N := prime_dvd_of_dvd_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
+  have h7dvd : 7 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
     Nat.prime_two h7p (by decide) (by rw [h2sum]; decide)
-  have bound := list_prod_le_three_of_le_sigmaBiunitary_div N hN.ne' hσ
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
   have he7 : N.factorization 7 = 2 := by
     by_contra hne
     have h3 := (sigmaBiunitary_prime_pow_div_ge 3 _ Nat.prime_three (by omega)).2.2 hf
@@ -973,8 +964,8 @@ public theorem factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 
         · convert h7 using 1; norm_num)
     norm_num at h
   have h7sum : sigmaBiunitary (7 ^ N.factorization 7) = 50 := by
-    rw [he7, sigmaBiunitary_prime_pow_eq_mul_sum h7p _ (by decide)]
-    norm_num [Finset.sum_range_succ]
+    rw [he7, sigmaBiunitary_prime_pow_two 7 h7p]
+    norm_num
   have h25σ : 25 ∣ sigmaBiunitary N := by
     apply dvd_trans _ (sigmaBiunitary_ordProj_dvd N 7 hN.ne' h7p)
     rw [h7sum]
@@ -985,7 +976,7 @@ public theorem factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 
   · have h5even := two_dvd_sigmaBiunitary_odd_prime_pow 5 (N.factorization 5)
       h5p (by decide) (by omega)
     have h64 : 64 ∣ sigmaBiunitary N := by
-      simpa using list_prod_dvd_sigmaBiunitary N hN.ne' [(3, 16), (7, 2), (5, 2)]
+      simpa using sigmaBiunitary_divisibility_list N hN.ne' [(3, 16), (7, 2), (5, 2)]
         (by decide) (by decide) (by
           intro x hx
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -1023,7 +1014,7 @@ private theorem factorization_seven_eq_two (N : ℕ) (hN : N ≠ 0)
       (3 : ℚ) ^ N.factorization 3)
     (h7pos : 0 < N.factorization 7) (h17pos : 0 < N.factorization 17) :
     N.factorization 7 = 2 := by
-  have bound := list_prod_le_three_of_le_sigmaBiunitary_div N hN hσ
+  have bound := sigmaBiunitary_ratio_list_bound N hN hσ
   by_contra hne7
   have h7 : (8 / 7 : ℚ) ≤ (sigmaBiunitary (7 ^ N.factorization 7) : ℚ) /
       (7 : ℚ) ^ N.factorization 7 := by
@@ -1031,7 +1022,7 @@ private theorem factorization_seven_eq_two (N : ℕ) (hN : N ≠ 0)
       (by decide) h7pos).2.1 hne7 using 1
     norm_num
   by_cases he17 : N.factorization 17 = 2
-  · have h5dvd : 5 ∣ N := prime_dvd_of_dvd_sigmaBiunitary_prime_pow N 17 5 hN hσ
+  · have h5dvd : 5 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 17 5 hN hσ
       (by decide) (by decide) (by decide) (by
         rw [he17, sigmaBiunitary_prime_pow_two 17 (by decide)]
         decide)
@@ -1088,16 +1079,16 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
     have h := (sigmaBiunitary_prime_pow_div_ge 3 (N.factorization 3) (by decide) (by omega)).2.2 hf
     norm_num at h
     exact h
-  have h7dvd : 7 ∣ N := prime_dvd_of_dvd_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
+  have h7dvd : 7 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
     (by decide) (by decide) (by decide) (by rw [he, sigmaBiunitary_sixtyFour]; decide)
-  have h17dvd : 17 ∣ N := prime_dvd_of_dvd_sigmaBiunitary_prime_pow N 2 17 hN.ne' hσ
+  have h17dvd : 17 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 17 hN.ne' hσ
     (by decide) (by decide) (by decide) (by rw [he, sigmaBiunitary_sixtyFour]; decide)
   have h7pos : 0 < N.factorization 7 := (Nat.Prime.dvd_iff_one_le_factorization
     (by decide : Nat.Prime 7) hN.ne').mp h7dvd
   have h17pos : 0 < N.factorization 17 := (Nat.Prime.dvd_iff_one_le_factorization
     (by decide : Nat.Prime 17) hN.ne').mp h17dvd
-  have bound := list_prod_le_three_of_le_sigmaBiunitary_div N hN.ne' hσ
-  have divides := list_prod_dvd_sigmaBiunitary N hN.ne'
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
+  have divides := sigmaBiunitary_divisibility_list N hN.ne'
   have he7 := factorization_seven_eq_two N hN.ne' hσ h2 h3 h7pos h17pos
   have h25sigma : 25 ∣ sigmaBiunitary N := by
     apply dvd_trans _ (sigmaBiunitary_ordProj_dvd N 7 hN.ne' (by decide))
@@ -1154,7 +1145,7 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
         · exact h7.ge
         · exact h5)
     norm_num at h
-  have h13dvd : 13 ∣ N := prime_dvd_of_dvd_sigmaBiunitary_prime_pow N 5 13 hN.ne' hσ
+  have h13dvd : 13 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 5 13 hN.ne' hσ
     (by decide) (by decide) (by decide) (by
       rw [he5, sigmaBiunitary_prime_pow_two 5 (by decide)]
       decide)
