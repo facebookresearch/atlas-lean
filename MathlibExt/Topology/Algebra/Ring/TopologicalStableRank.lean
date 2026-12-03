@@ -136,7 +136,7 @@ theorem topologicalStableRank_le_natCast_iff
   · intro h
     have hfinite : topologicalStableRank R < ⊤ :=
       lt_of_le_of_lt h (ENat.natCast_lt_top (n : ℕ))
-    letI : Nonempty {m : ℕ+ // HasTopologicalStableRankAtMost R m} :=
+    let : Nonempty {m : ℕ+ // HasTopologicalStableRankAtMost R m} :=
       ENat.iInf_natCast_ne_top.mp (by
         change
           (⨅ m : {m : ℕ+ // HasTopologicalStableRankAtMost R m},
