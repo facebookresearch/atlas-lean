@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSpectralSequence/E2.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "11a3a9ba5980ee76f439f9b990de9bedd27b8bd381bf96c035be8f812c716e00",
-      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. The native finite successor truncation functor equality identifies its object and map projections; native interval object/map laws and typed functor object/map and isomorphism-component laws identify both naturality squares."
+      "published_sha256": "62261f7a6596c3edcb0fc5750273b27c56bbd52e52b5458708a7961b29901856",
+      "rationale": "ATLAS adds its copyright notice while retaining the original Apache notice and all second-page/naturality contracts. The whole native first-page naturality equality is rewritten by the finite successor truncation functor equality before fixing its public interval presentation; native interval object/map laws and typed functor object/map and isomorphism-component laws identify both naturality squares."
     }
   ]
 }
