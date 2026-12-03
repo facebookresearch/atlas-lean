@@ -22,12 +22,21 @@ may depend on the gene tree (`Deletion`), and the observed gene tree is the true
 restricted to `Y` (`restrictClusters`). Gene trees are recorded by their clusters, as in the
 multispecies coalescent module, so the data are rooted gene tree topologies.
 
+`obsProb T D g` is the weight of the observed gene tree `g` of one gene, `fullDataProb T D` that of
+complete data, and `estimateProb T D φ m τ` that of the event that an estimator `φ` returns `τ`
+from `m` independent genes. On a model species tree (`Admissible`: each taxon labels exactly one
+leaf and every internal branch has positive length; the length stored at the root does not enter
+the multispecies coalescent, `geneTreeProb_node_length`) they are probabilities: the weights of
+the observed gene tree are nonnegative and sum to one (`obsProb_nonneg`, `sum_obsProb`), and
+`fullDataProb` and `estimateProb` lie in `[0, 1]` (`fullDataProb_nonneg`, `fullDataProb_le_one`,
+`estimateProb_nonneg`, `estimateProb_le_one`). With a negative branch length they are only signed
+weights, as `geneTreeProb` is.
+
 A species tree estimator maps the observed gene trees of `m` genes to a family of sets of taxa,
 which is compared with the unrooted topology of the species tree (`unrootedTopology`, the sides
 of the splits of a tree); it is statistically consistent (`IsConsistent`) if, for every model
-species tree (`Admissible`: each taxon labels exactly one leaf and every internal branch has
-positive length), the probability that it returns the unrooted topology of the species tree
-tends to one as the number of genes grows.
+species tree, the probability that it returns the unrooted topology of the species tree tends to
+one as the number of genes grows.
 
 ## Main definitions
 
@@ -38,8 +47,7 @@ tends to one as the number of genes grows.
   adding their branch lengths).
 * `Deletion`: a taxon-deletion mechanism, which may depend on the gene tree.
 * `obsProb`, `fullDataProb`, `estimateProb`: the weights of the observed gene tree of one gene,
-  of complete data, and of the event that an estimator returns a given family of sets of taxa;
-  on a model species tree they are probabilities.
+  of complete data, and of the event that an estimator returns a given family of sets of taxa.
 * `IsConsistent`: statistical consistency of a species tree estimator.
 
 ## Main results
@@ -90,8 +98,7 @@ def PositiveLengths : SpeciesTree n → Prop
 
 /-- A **model species tree** of Nute et al. (2018): each species of `Fin n` labels exactly one
 leaf, and every internal branch below the root has positive length (in coalescent units). The
-length stored at the root is unrestricted; the multispecies coalescent does not use it
-(`geneTreeProb_node_length`). -/
+length stored at the root is unrestricted. -/
 def Admissible (T : SpeciesTree n) : Prop :=
   T.shape.leaves = (univ : Finset (Fin n)).val ∧
     match T with
@@ -105,7 +112,7 @@ def unrootedTopology (C : Finset (Finset (Fin n))) : Finset (Finset (Fin n)) :=
   C ∪ C.image (univ \ ·)
 
 /-- The gene tree with clusters `G` **restricted to the taxa** `Y`: its clusters are the nonempty
-intersections of the clusters of `G` with `Y`. For `Y = ∅` there are no clusters (no data). -/
+intersections of the clusters of `G` with `Y`, none when `Y` is empty (no data). -/
 def restrictClusters (Y : Finset (Fin n)) (G : Finset (Finset (Fin n))) :
     Finset (Finset (Fin n)) :=
   (G.image (· ∩ Y)).erase ∅
@@ -118,8 +125,8 @@ def addRootLength (t : ℝ) : SpeciesTree n → SpeciesTree n
 
 /-- The species tree **restricted to the taxa** `Y` (`𝒯|Y` in Nute et al. 2018): the leaves
 outside `Y` are pruned, and each node left with one child is suppressed, the length of its
-branch being added to the length of the branch above that child. It is `none` when no leaf is in
-`Y`. -/
+branch being added to the length of the branch above that child; the result is `none` when every
+leaf is pruned. -/
 def restrictTree (Y : Finset (Fin n)) : SpeciesTree n → Option (SpeciesTree n)
   | .leaf i => if i ∈ Y then some (.leaf i) else none
   | .node l r t =>
@@ -133,8 +140,9 @@ def restrictTree (Y : Finset (Fin n)) : SpeciesTree n → Option (SpeciesTree n)
 
 /-- A **taxon-deletion mechanism** (Nute et al. 2018, Taxon-Deletion Models), which may depend on
 the gene tree: for a gene whose gene tree has the clusters `G`, `prob G Y` is the probability that
-exactly the taxa of `Y` are present in the data for that gene. Deletion is independent of the
-gene tree when `prob G` does not depend on `G`. -/
+exactly the taxa of `Y` are present in the data for that gene. Deletion independent of the gene
+tree, as in Lemma 2 and the models `M_iid` and `M_fsc` of Nute et al., is the case where `prob G`
+does not depend on `G`. -/
 structure Deletion (n : ℕ) where
   /-- The probability that exactly the taxa of `Y` are present, given the gene tree `G`. -/
   prob : Finset (Finset (Fin n)) → Finset (Fin n) → ℝ
@@ -143,29 +151,24 @@ structure Deletion (n : ℕ) where
   /-- For each gene tree, the probabilities of the sets of present taxa sum to one. -/
   sum_eq_one : ∀ G, ∑ Y, prob G Y = 1
 
-/-- The weights of the **observed gene tree** of one gene: the gene tree `G` (by its clusters) has
-the weights `geneTreeProb T` of the multispecies coalescent on `T`, given `G` the set `Y` of
-present taxa has the law `D.prob G`, and the observed gene tree is `G` restricted to `Y`;
-`obsProb T D g` is the weight of the observed gene tree `g`. The weights sum to one
-(`sum_obsProb`). On a model species tree (`Admissible`) they are nonnegative (`obsProb_nonneg`),
-so they form the law of the observed gene tree; with a negative branch length they are only
-signed weights, as `geneTreeProb` is. -/
+/-- The weight of the **observed gene tree** `g` of one gene, under the multispecies coalescent on
+`T` and the deletion mechanism `D`: the sum of `geneTreeProb T (· = G) * D.prob G Y` over the
+gene trees `G` (by their clusters) and the sets `Y` of taxa such that `G` restricted to `Y`
+(`restrictClusters Y G`) is `g`. Here `geneTreeProb T (· = G)` is the weight of the gene tree `G`
+under the multispecies coalescent on `T`, and `D.prob G Y` the probability that exactly the taxa
+of `Y` are present, given `G`. -/
 def obsProb (T : SpeciesTree n) (D : Deletion n) (g : Finset (Finset (Fin n))) : ℝ :=
   ∑ G, geneTreeProb T (· = G) * ∑ Y, D.prob G Y * if restrictClusters Y G = g then 1 else 0
 
-/-- The weight of the event that every taxon is present in the data for a gene, when its gene tree
-has the weights `geneTreeProb T` of the multispecies coalescent on `T` and, given its gene tree,
-the present taxa have the law given by `D`. On a model species tree (`Admissible`) it is a
-probability: it lies in `[0, 1]` (`fullDataProb_nonneg`, `fullDataProb_le_one`); with a negative
-branch length it is only a signed weight, as `geneTreeProb` is. -/
+/-- The weight of **complete data** for one gene, every taxon present, under the multispecies
+coalescent on `T` and the deletion mechanism `D`: the sum over the gene trees `G` (by their
+clusters) of `geneTreeProb T (· = G) * D.prob G univ`. -/
 def fullDataProb (T : SpeciesTree n) (D : Deletion n) : ℝ :=
   ∑ G, geneTreeProb T (· = G) * D.prob G univ
 
 /-- The weight of the event that the species tree estimator `φ` returns `τ` from the observed gene
-trees of `m` independent genes: the sum of the product weights `∏ i, obsProb T D (d i)` over the
-data `d` of the `m` genes such that `φ m d = τ`. On a model species tree (`Admissible`) it is the
-probability of that event: it lies in `[0, 1]` (`estimateProb_nonneg`, `estimateProb_le_one`);
-with a negative branch length it is only a signed weight, as `geneTreeProb` is. -/
+trees of `m` independent genes: the sum of the products `∏ i, obsProb T D (d i)` over the data
+`d` of the `m` genes (an observed gene tree for each) such that `φ m d = τ`. -/
 def estimateProb (T : SpeciesTree n) (D : Deletion n)
     (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) (m : ℕ)
     (τ : Finset (Finset (Fin n))) : ℝ :=
@@ -173,8 +176,9 @@ def estimateProb (T : SpeciesTree n) (D : Deletion n)
 
 /-- A species tree estimator `φ`, which maps the observed gene trees of `m` genes to a family of
 sets of taxa, is **statistically consistent** under the deletion mechanism `D` if, for every
-model species tree `T` (`Admissible`), the probability that it returns the unrooted topology of
-`T` (`unrootedTopology T.clusters`) from `m` independent genes tends to one as `m → ∞`. -/
+model species tree `T` (`Admissible`), the weight of the event that `φ` returns the unrooted
+topology of `T` from `m` independent genes,
+`estimateProb T D φ m (unrootedTopology T.clusters)`, tends to one as `m → ∞`. -/
 def IsConsistent (D : Deletion n)
     (φ : (m : ℕ) → (Fin m → Finset (Finset (Fin n))) → Finset (Finset (Fin n))) : Prop :=
   ∀ T : SpeciesTree n, Admissible T →
