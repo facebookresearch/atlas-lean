@@ -8,20 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Crypto.PPML.DReLUFromMSB
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.Tactic.LinearCombination
 
 /-!
 # Exact division of two additive shares by a public integer
 
 Read `x : ZMod n` through its unsigned lift `x.val`, in `{0, …, n - 1}` for `n ≠ 0`, and its
-signed lift `x.val - 1{x.val ≥ n'} · n`, where `n' = ⌈n / 2⌉`. Dividing `x` by an integer `d`
-takes the floor quotient of the signed lift and reduces it modulo `n` (`rdiv`). For additive
-shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the quotient of `a` is the sum of the shares'
-quotients plus `corr · n¹ + 1 - C - B`, where `n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr` compares
-the signs of `a` and of the shares, and `B` and `C` depend on the shares' remainders modulo `d`
-(`rdiv_add_rdiv_add_correction`).
+signed lift `x.val - 1{x.val ≥ n'} · n`, where `n' = ⌈n / 2⌉`. For odd `n` the signed lift is
+Mathlib's `ZMod.valMinAbs` (`signedLift_eq_valMinAbs`), and for `n = 2 ^ ℓ` it is the
+two's-complement reading `DReLUFromMSB.toSigned` (`signedLift_eq_toSigned`). Dividing `x` by an
+integer `d` takes the floor quotient of the signed lift and reduces it modulo `n` (`rdiv`). For
+additive shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the quotient of `a` is the sum of the
+shares' quotients plus `corr · n¹ + 1 - C - B`, where `n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr`
+compares the signs of `a` and of the shares, and `B` and `C` depend on the shares' remainders
+modulo `d` (`rdiv_add_rdiv_add_correction`).
 
 The proof follows the source's appendix. The signed lift of `a` is the sum of the shares' signed
 lifts plus `corr · n` (`signedLift_of_add_eq`). Splitting each lift into its quotient and
@@ -94,6 +98,24 @@ theorem ceilHalf_eq_ceil (n : ℕ) : (ceilHalf n : ℤ) = ⌈(n : ℚ) / 2⌉ :=
   · rw [show ceilHalf (2 * k + 1) = k + 1 by unfold ceilHalf; omega, eq_comm, Int.ceil_eq_iff]
     push_cast
     constructor <;> linarith
+
+-- For odd `n`, the signed lift is Mathlib's `ZMod.valMinAbs`. For even `n ≥ 2` the two differ at
+-- `x.val = n / 2`, which `ZMod.valMinAbs` reads as `n / 2` and the signed lift as `-(n / 2)`.
+theorem signedLift_eq_valMinAbs (hn : Odd n) (x : ZMod n) : signedLift x = x.valMinAbs := by
+  obtain ⟨k, rfl⟩ := hn
+  have := ZMod.val_lt x
+  rw [ZMod.valMinAbs_def_pos]
+  unfold signedLift negBit ceilHalf
+  split_ifs <;> omega
+
+-- For `n = 2 ^ ℓ`, the signed lift is the two's-complement reading `DReLUFromMSB.toSigned`.
+theorem signedLift_eq_toSigned (ℓ : ℕ) (x : ZMod (2 ^ ℓ)) :
+    signedLift x = DReLUFromMSB.toSigned ℓ x.val := by
+  have : NeZero (2 ^ ℓ) := ⟨by positivity⟩
+  have hx := ZMod.val_lt x
+  unfold signedLift negBit ceilHalf DReLUFromMSB.toSigned
+  rw [BitVec.toInt_eq_toNat_cond, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx]
+  split_ifs <;> omega
 
 -- The signed lift of `a = a₀ + a₁` is the sum of the shares' signed lifts plus `corr · n`.
 theorem signedLift_of_add_eq [NeZero n] {a a₀ a₁ : ZMod n} (ha : a₀ + a₁ = a) :
