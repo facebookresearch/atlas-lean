@@ -23,7 +23,7 @@ projections, the structure map of a disk is computed by the second projection, n
 set_option autoImplicit false
 noncomputable section
 
-open CategoryTheory Limits BinaryFan
+open CategoryTheory Limits DiskJetFan
 
 universe v u
 
@@ -34,7 +34,7 @@ section Disk
 variable {C : Type u} [Category.{v} C] {X : C} {D E F : BinaryFan X X}
 
 example [ChosenPullbacksAlong D.fst] (S : Over X) :
-    (D.diskBundle.obj S).hom = ChosenPullbacksAlong.snd S.hom D.fst ≫ D.snd :=
+    ((diskBundle D).obj S).hom = ChosenPullbacksAlong.snd S.hom D.fst ≫ D.snd :=
   rfl
 
 example (f : D ⟶ E) [ChosenPullbacksAlong D.fst] [ChosenPullbacksAlong E.fst] (S : Over X) :
@@ -76,21 +76,21 @@ variable [ChosenPullbacksAlong D.fst] [ExponentiableMorphism D.fst] [ChosenPullb
 variable [ChosenPullbacksAlong E.fst] [ExponentiableMorphism E.fst] [ChosenPullbacksAlong E.snd]
 variable [ChosenPullbacksAlong F.fst] [ExponentiableMorphism F.fst] [ChosenPullbacksAlong F.snd]
 
-example (S G : Over X) (j : S ⟶ D.jetBundle.obj G) :
-    D.diskJetAdjunction.homEquiv S G ((D.diskJetAdjunction.homEquiv S G).symm j) = j :=
+example (S G : Over X) (j : S ⟶ (jetBundle D).obj G) :
+    (diskJetAdjunction D).homEquiv S G (((diskJetAdjunction D).homEquiv S G).symm j) = j :=
   Equiv.apply_symm_apply _ _
 
-example (f : D ⟶ E) {S G : Over X} (j : S ⟶ E.jetBundle.obj G) :
-    (D.diskJetAdjunction.homEquiv S G).symm (j ≫ (jetMap f).app G) =
-      (diskMap f).app S ≫ (E.diskJetAdjunction.homEquiv S G).symm j :=
+example (f : D ⟶ E) {S G : Over X} (j : S ⟶ (jetBundle E).obj G) :
+    ((diskJetAdjunction D).homEquiv S G).symm (j ≫ (jetMap f).app G) =
+      (diskMap f).app S ≫ ((diskJetAdjunction E).homEquiv S G).symm j :=
   jetMap_uncurry f j
 
 example (f : D ⟶ E) (g : E ⟶ F) : jetMap (f ≫ g) = jetMap g ≫ jetMap f :=
   jetMap_comp f g
 
-example : jetMap (𝟙 D) = 𝟙 D.jetBundle := jetMap_id
+example : jetMap (𝟙 D) = 𝟙 (jetBundle D) := jetMap_id
 
-example (e : D ≅ E) : jetMap e.hom ≫ jetMap e.inv = 𝟙 E.jetBundle := by
+example (e : D ≅ E) : jetMap e.hom ≫ jetMap e.inv = 𝟙 (jetBundle E) := by
   rw [← jetIso_hom, ← jetIso_inv, Iso.hom_inv_id]
 
 -- Two independent families of choices for one fan give inverse jet comparisons.
@@ -102,23 +102,25 @@ example (p q : ChosenPullbacksAlong D.fst) (r s : ChosenPullbacksAlong D.snd)
   (@jetIso C _ X D D p ep r q eq s (Iso.refl D)).inv_hom_id
 
 example {G : Over X} (σ : Over.mk (𝟙 X) ⟶ G) {S T : Over X} (a : T ⟶ S) :
-    a ≫ D.sectionTranspose σ S = D.sectionTranspose σ T :=
+    a ≫ sectionTranspose D σ S = sectionTranspose D σ T :=
   sectionTranspose_naturality σ a
 
 example {G G' : Over X} (σ : Over.mk (𝟙 X) ⟶ G) (g : G ⟶ G') (S : Over X) :
-    D.sectionTranspose (σ ≫ g) S = D.sectionTranspose σ S ≫ D.jetBundle.map g :=
+    sectionTranspose D (σ ≫ g) S = sectionTranspose D σ S ≫ (jetBundle D).map g :=
   sectionTranspose_comp σ g S
 
 example {G : Over X} (σ : Over.mk (𝟙 X) ⟶ G) (S : Over X) :
-    (D.diskJetAdjunction.homEquiv S G).symm (D.sectionTranspose σ S) =
-      Over.homMk (D.diskBundle.obj S).hom (Category.comp_id _) ≫ σ :=
+    ((diskJetAdjunction D).homEquiv S G).symm (sectionTranspose D σ S) =
+      Over.homMk ((diskBundle D).obj S).hom (Category.comp_id _) ≫ σ :=
   homEquiv_symm_sectionTranspose σ S
 
 -- Restricting the transpose of a section to the center of the fan.
 example [ChosenPullbacksAlong (BinaryFan.mk (𝟙 X) (𝟙 X)).fst]
     [ExponentiableMorphism (BinaryFan.mk (𝟙 X) (𝟙 X)).fst]
-    [ChosenPullbacksAlong (BinaryFan.mk (𝟙 X) (𝟙 X)).snd] (r : BinaryFan.mk (𝟙 X) (𝟙 X) ⟶ D) {G : Over X} (σ : Over.mk (𝟙 X) ⟶ G) (S : Over X) :
-    D.sectionTranspose σ S ≫ (jetMap r).app G = (BinaryFan.mk (𝟙 X) (𝟙 X)).sectionTranspose σ S :=
+    [ChosenPullbacksAlong (BinaryFan.mk (𝟙 X) (𝟙 X)).snd] (r : BinaryFan.mk (𝟙 X) (𝟙 X) ⟶ D)
+    {G : Over X} (σ : Over.mk (𝟙 X) ⟶ G) (S : Over X) :
+    sectionTranspose D σ S ≫ (jetMap r).app G =
+      sectionTranspose (BinaryFan.mk (𝟙 X) (𝟙 X)) σ S :=
   sectionTranspose_jetMap r σ S
 
 end Jet
@@ -141,9 +143,9 @@ attribute [local instance] pairFstPullbacks
 example :
     ChosenPullbacksAlong.lift (f := (Over.mk (𝟙 (Bool : Type))).hom) (g := pairFan.fst)
         (↾(fun _ : Unit => true)) (↾(fun _ : Unit => (true, false))) rfl ≫
-        (pairFan.diskBundle.obj (Over.mk (𝟙 (Bool : Type)))).hom =
+        ((diskBundle pairFan).obj (Over.mk (𝟙 (Bool : Type)))).hom =
       ↾(fun _ : Unit => false) := by
-  rw [show (pairFan.diskBundle.obj (Over.mk (𝟙 (Bool : Type)))).hom =
+  rw [show ((diskBundle pairFan).obj (Over.mk (𝟙 (Bool : Type)))).hom =
       ChosenPullbacksAlong.snd (Over.mk (𝟙 (Bool : Type))).hom pairFan.fst ≫ pairFan.snd from
         rfl]
   simp only [ChosenPullbacksAlong.lift_snd_assoc]

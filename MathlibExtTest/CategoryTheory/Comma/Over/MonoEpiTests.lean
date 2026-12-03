@@ -56,7 +56,13 @@ example : ¬ (Over.map (↾(fun _ : Bool => ()) : Bool ⟶ Unit)).Full := by
   change false = true at h
   exact Bool.false_ne_true h
 
-example [HasPushouts C] [Balanced C] (X : C) : Balanced (Over X) := inferInstance
+example (X : C) : (Over.forget X).PreservesMonomorphisms := Over.forget_preservesMonomorphisms X
+
+-- No pullbacks are needed for the forgetful functor to preserve monomorphisms.
+example {X : C} {U V : Over X} (k : U ⟶ V) [Mono k] : Mono ((Over.forget X).map k) :=
+  inferInstance
+
+example [HasPushouts C] [Balanced C] (X : C) : Balanced (Over X) := Over.balanced X
 
 example (X : Type u) : Balanced (Over X) := inferInstance
 

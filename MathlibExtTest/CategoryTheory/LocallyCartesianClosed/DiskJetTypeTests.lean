@@ -243,7 +243,7 @@ end Slice
 
 section Fan
 
-open BinaryFan
+open DiskJetFan
 
 /-- The fan `Bool ← Bool × Bool → Bool` by the two projections. -/
 def pairFan : BinaryFan (Bool : Type) Bool :=
