@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Digraph/ThomassePathBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c823586bdb6aee258b1cd85b64c169f1a61fc6b99e71574c3643d9f5c472325", "rationale": "Derived from WantedExt/GraphTheory/ThomassePathConjectureAIMCombinatoricsProblem204Wanted.lean. Preserve its definitions and replace the deferred refutation with a proof using the Cheng–Keevash lift construction."}
+  ]
+}

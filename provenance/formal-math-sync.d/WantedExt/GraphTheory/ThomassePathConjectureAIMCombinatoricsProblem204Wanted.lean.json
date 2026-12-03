@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/ThomassePathConjectureAIMCombinatoricsProblem204Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e708ba6e63ceb2f6590684bfe89d1fe649e01c26e92402796bdf30c8f3b5a04f", "rationale": "Move the definitions and the completed path-bound refutation to MathlibExt/Combinatorics/Digraph/ThomassePathBound.lean. Keep this module as a public re-export of the same declaration names.", "upstream_sha256": "e5b46cd89351514e1b6fb84cc1f9154f294c63cad92a43c7eff190b68af5c313"}
+  ]
+}
