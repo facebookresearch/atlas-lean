@@ -98876,6 +98876,7 @@
 "MathlibExt.TheoryOfComputation.RealClosedFieldQEWanted.ProgramVerification.RealClosedFieldQE.holds_qe": "42eec0f9323d381e",
 "MathlibExt.TheoryOfComputation.RealClosedFieldQEWanted.ProgramVerification.RealClosedFieldQE.isQF_qe": "42eec0f9323d381e",
 "MathlibExt.TheoryOfComputation.RealClosedFieldQEWanted.ProgramVerification.RealClosedFieldQE.qe": "b0158a87f3c23bbf",
+"MathlibExt.TheoryOfComputation.SubshiftForbiddenPatternsWanted.subshift_eq_ofForbidden_notAppearing": "dfed9c54504fa7ec",
 "MathlibExt.TheoryOfComputation.TuringRecursiveWanted.ModelTheory.TuringRecursive.turing_recursive_equiv": "89561b64c4243156",
 "MathlibExt.Topology.Algebra.BirkhoffKakutani.birkhoff_kakutani_metrization": "c90c5c35c7522f48",
 "MathlibExt.Topology.Algebra.PeterWeylWanted.peter_weyl_point_separation": "ab6731cfc6175b4e",
