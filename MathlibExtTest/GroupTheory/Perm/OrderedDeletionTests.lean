@@ -48,7 +48,8 @@ example : (orderedFirstEquiv 3).symm
   exact (orderedFirstEquiv 3).symm_apply_apply _
 
 example : (orderedLast (1 : Fin 4) (Equiv.swap (0 : Fin 3) 2)) (Fin.last 3) = 1 := by
-  exact orderedLast_last _ _
+  rw [orderedLast, mul_apply, finRotate_last, inserted_four]
+  decide
 
 example : ((orderedFirst (1 : Fin 4) (Equiv.swap (0 : Fin 3) 2)).sign : ℤ) = 1 ∧
     ((orderedLast (1 : Fin 4) (Equiv.swap (0 : Fin 3) 2)).sign : ℤ) = -1 := by

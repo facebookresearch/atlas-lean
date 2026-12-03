@@ -58,7 +58,9 @@ example : descentNumber (Equiv.swap (0 : Fin 3) 2) = 2 := by
   decide
 
 example : descentNumber (1 : Equiv.Perm (Fin 0)) = 0 := by
-  exact (descentNumber_eq_zero_iff _).2 rfl
+  classical
+  unfold descentNumber descentPositions
+  rw [Finset.univ_eq_empty, Finset.filter_empty, Finset.card_empty]
 
 example : cyclicDescentNumber (1 : Equiv.Perm (Fin 3)) = 1 := by
   unfold cyclicDescentNumber
