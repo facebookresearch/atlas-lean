@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.Relativity.SchwarzschildCausalCone
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Linarith
 
