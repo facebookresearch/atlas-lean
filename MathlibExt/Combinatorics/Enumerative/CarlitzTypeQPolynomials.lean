@@ -515,6 +515,18 @@ public theorem extendedCarlitzBetaPoly_succ (q : ℝ) (r n : ℕ) (x : ℝ) :
       (extendedCarlitzBetaPoly q r n x + (q - 1) * extendedCarlitzBetaPoly q r (n + 1) x) := by
   simp [extendedCarlitzBetaPoly]
 
+/-- **Order one recovers the ordinary Carlitz polynomials.** For real $q > 0$ with $q \ne 1$,
+all natural $n$, and all real $x$, the extended Carlitz polynomial $\beta_n^{(1)}(x)$ equals
+Carlitz's $q$-Bernoulli polynomial $\beta_n(x)$. -/
+public theorem extendedCarlitzBetaPoly_one {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1)
+    (n : ℕ) (x : ℝ) : extendedCarlitzBetaPoly q 1 n x = carlitzBetaPoly q n x := by
+  have hη : IsCarlitzTypeWith q (carlitzEtaPoly q) fun k =>
+      if k = 0 then 1 else (k : ℝ) / qBracket q k := fun _ _ => rfl
+  have h := (isCarlitzTypeWith_closure q hq0 hq1 _ _ hη).2.2.1 n x
+  rw [extendedCarlitzBetaPoly_succ, extendedCarlitzBetaPoly_zero, extendedCarlitzBetaPoly_zero,
+    carlitzBetaPoly]
+  simpa only [Nat.succ_ne_zero, ite_false, Nat.cast_succ] using h
+
 /-- **Weighted $q$-power sums via the extended Carlitz $q$-Bernoulli polynomials.** Let $q > 0$
 with $q \ne 1$, let $[x] = (q^x - 1)/(q - 1)$, and let $\beta_n^{(r)}(x)$ be the extended Carlitz
 $q$-Bernoulli polynomials, with $\beta_n^{(r)} = \beta_n^{(r)}(0)$. Then for all natural numbers

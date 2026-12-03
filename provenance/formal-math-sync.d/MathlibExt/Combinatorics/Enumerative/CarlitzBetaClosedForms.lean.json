@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CarlitzBetaClosedForms.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59202fe157feccbd586c3bf3a52aa648c3aa0d9d58f9e9cd123c084bfbdd95cb", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/CarlitzTypeQPolynomialsWanted.lean when the wanted statement was proved, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/CarlitzTypeQPolynomialsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Make the existing Carlitz-type binomial expansion public so that the recurrence can reuse it. Also: Prove the characterization of Carlitz-type sequences using the public expansion and binomial inversion. Also: Move and prove the Carlitz q-Bernoulli q-Stirling identity using polynomial interpolation and the weighted falling-factorial sums."}
+  ]
+}
