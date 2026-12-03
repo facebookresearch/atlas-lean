@@ -76,6 +76,8 @@ LEAN = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
     "DomainsTest/Biology/X.lean",
+    "OpenConjectures/NumberTheory/Fixture/Statement.lean",
+    "OpenConjecturesTest/Fixture.lean",
     "provenance/formal-math-sync.json",
     "provenance/formal-math-sync.d/MathlibExt/Algebra.json",
     "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",

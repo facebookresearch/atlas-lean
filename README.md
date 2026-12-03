@@ -38,6 +38,8 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | Established results whose Lean implementation or proof is deferred |
+| [`OpenConjectures/`](OpenConjectures/README.md) | Source-reviewed open conjectures, each a `def` of type `Prop`; outside the graph, and only its tests import it |
+| [`OpenConjecturesTest/`](OpenConjecturesTest/README.md) | Tests and diagnostics for `OpenConjectures` |
 
 Repository checks live in [`scripts/`](scripts/README.md). Run the complete
 root validation with:
