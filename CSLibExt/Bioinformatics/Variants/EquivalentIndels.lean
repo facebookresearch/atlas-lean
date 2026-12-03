@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.TupleRotationOrbit
 public import Mathlib.Data.List.Rotate
 public import Mathlib.Order.Lattice.Nat
+import Mathlib.Data.List.PeriodicityLemma
 import MathlibExt.Combinatorics.Words.ConjugateWords
 import MathlibExt.Data.List.EquivalentDeletions
 
@@ -21,11 +22,14 @@ An indel inserts a nonempty word `d` into a reference sequence `R` after its fir
 or deletes the `|d|` letters of `R` that follow its first `p` letters, which must then spell `d`.
 Two indels of the same type and length are equivalent when they produce the same alternate
 sequence, so that in a repeat one variant can be written at many positions. The indels equivalent
-to a given one occupy one contiguous region of positions, along which their indel strings are
-cyclic permutations of one another (Hasan, Wu, Watson and Zhang, Theorem 1). Hasan, Wu, Watson and
-Zhang represent an indel by its type, the interval of that region and the indel string at its
-left end, its Universal Positioning System (UPS) coordinate, and two indel calls describe the
-same variant exactly when their UPS coordinates agree.
+to a given one occupy one contiguous region of positions, their region of equivalence, along
+which their indel strings are cyclic permutations of one another (Hasan, Wu, Watson and Zhang,
+Theorem 1). The UPS-indel algorithm of Hasan, Wu, Watson and Zhang extends the region from a call
+as far as possible, and their Universal Positioning System (UPS) coordinate records the type of
+an indel, its indel string and the range of the region. Here the string is the one at the left
+end of the range, as in their reading of `+ CTTC [62298 − 62302]` as an insertion of `CTTC` at
+the first position of the range, and two indel calls describe the same variant exactly when
+their UPS coordinates agree.
 
 ## Main definitions
 
@@ -48,15 +52,14 @@ same variant exactly when their UPS coordinates agree.
 
 The proof reads the calls of one type as the deletions of length `|d|` from one word, the
 reference for deletions and the alternate sequence for insertions, and takes their contiguity
-from `List.contiguity_of_equivalent_deletions`; the conjugacy step is
-`MetaMathlibExt.append_eq_append_iff_conjugate`.
+from `List.contiguity_of_equivalent_deletions`; along a region that word has period `|d|`
+(`List.HasPeriod`), and the conjugacy step is `MetaMathlibExt.append_eq_append_iff_conjugate`.
 
 ## References
 
 * M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System for
-  Indels", Scientific Reports 7 (2017), 14106, Theorem 1 and the UPS-indel algorithm.
-* R. C. Lyndon and M.-P. Schützenberger, "The equation `a^M = b^N c^P` in a free group",
-  Michigan Mathematical Journal 9 (1962), 289–298.
+  Indels", Scientific Reports 7 (2017), 14106, Materials and Methods: the definitions, Theorem 1
+  with its proof, the UPS-indel algorithm (Table 2) and the reading of the UPS-coordinate.
 -/
 
 namespace Cslib.Bioinformatics.Variants
@@ -76,7 +79,12 @@ inductive IndelType where
 /-- **Indel call.** An indel call over an alphabet `α` (any type) is a triple `(t, p, d)` of a
 type `t`, insertion or deletion, a natural number `p`, its position, and a word `d : List α`, its
 indel string. On a reference sequence, the position counts the letters before the indel
-(`IndelCall.alt`). -/
+(`IndelCall.alt`).
+
+Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, "Alternate Sequence": an
+indel is an insertion or a deletion of a given length that occurs at a given position in the
+reference sequence. -/
 structure IndelCall (α : Type*) where
   -- The type: insertion or deletion.
   type : IndelType
@@ -91,7 +99,12 @@ namespace IndelCall
 sequence. An indel call `(t, p, d)` is valid on `R` when its indel string `d` is nonempty and
 either `t` is insertion and `p ≤ |R|`, or `t` is deletion, `p + |d| ≤ |R|` and `d` is the word
 `(R.drop p).take |d|` of the `|d|` letters of `R` that follow its first `p` letters, which is
-`R[p+1..p+|d|]` when the letters of `R` are numbered from `1`. -/
+`R[p+1..p+|d|]` when the letters of `R` are numbered from `1`.
+
+Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, "Alternate Sequence": an
+indel is an insertion or a deletion that occurs at a given position in the reference
+sequence. -/
 def IsValid (R : List α) (x : IndelCall α) : Prop :=
   x.str ≠ [] ∧
     match x.type with
@@ -104,7 +117,12 @@ sequence, and `(t, p, d)` an indel call. Its alternate sequence on `R` is
 `t` is insertion, and `R.take p ++ R.drop (p + |d|)`, obtained by deleting the `|d|` letters that
 follow the first `p` letters of `R`, when `t` is deletion. With the letters of `R` numbered from
 `1`, these are `R[1..p] d R[p+1..]` and `R[1..p] R[p+|d|+1..]`. Here `R.take p` keeps and
-`R.drop p` removes the first `min p |R|` letters of `R`, so the formula applies to every call. -/
+`R.drop p` removes the first `min p |R|` letters of `R`, so the formula applies to every call.
+
+Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, "Alternate Sequence":
+the alternate sequence `R′_I = R + p` of an insertion `p` and `R′_D = R − p` of a deletion
+`p`. -/
 def alt (R : List α) (x : IndelCall α) : List α :=
   match x.type with
   | .insertion => R.take x.pos ++ x.str ++ R.drop x.pos
@@ -113,7 +131,12 @@ def alt (R : List α) (x : IndelCall α) : List α :=
 /-- **Equivalent indel calls.** Let `R` be a word over `α`, read as a reference sequence. Two
 indel calls `x` and `y` are equivalent on `R` when both are valid on `R` (`IndelCall.IsValid`),
 they have the same type, their indel strings have the same length, and they have the same
-alternate sequence on `R` (`IndelCall.alt`). -/
+alternate sequence on `R` (`IndelCall.alt`).
+
+Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, "Equivalent Indels": two
+indels are equivalent if and only if they produce the same alternate sequence, and equivalent
+indels have the same type and the same length. -/
 def Equivalent (R : List α) (x y : IndelCall α) : Prop :=
   x.IsValid R ∧ y.IsValid R ∧ x.type = y.type ∧ x.str.length = y.str.length ∧ x.alt R = y.alt R
 
@@ -130,7 +153,11 @@ end IndelCall
 
 /-- **Region of equivalence of an indel call.** Let `R` be a word over `α`, read as a reference
 sequence, and `x` an indel call. The region of equivalence of `x` on `R` is the set of the
-positions of the indel calls that are equivalent to `x` on `R` (`IndelCall.Equivalent`). -/
+positions of the indel calls that are equivalent to `x` on `R` (`IndelCall.Equivalent`).
+
+Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods, "Region of Equivalence":
+the range of positions in the reference sequence where equivalent indels occur. -/
 def regionOfEquivalence (R : List α) (x : IndelCall α) : Set ℕ :=
   {q | ∃ y : IndelCall α, x.Equivalent R y ∧ y.pos = q}
 
@@ -144,9 +171,11 @@ of `x` is the quadruple `(t, d₁, a, b)`, where `d₁ = ((x.alt R).drop a).take
 letters of `R`, when `t` is deletion (fewer letters when the word ends earlier).
 
 Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
-for Indels", Scientific Reports 7 (2017), 14106, the UPS-indel algorithm (Table 2) and its
-UPS-coordinate, which records the type, the indel string and the range of the region of
-equivalence. -/
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods: the UPS-coordinate, the
+sign of the type followed by the indel string and by the range of the region of equivalence that
+the UPS-indel algorithm (Table 2) finds, as the reading of the UPS-coordinate in the UVCF file
+takes it, where `+ CTTC [62298 − 62302]` means an insertion of `CTTC` at the first position of
+the range. -/
 noncomputable def upsCoordinate (R : List α) (x : IndelCall α) : IndelType × List α × ℕ × ℕ :=
   let a := sInf (regionOfEquivalence R x)
   let b := sSup (regionOfEquivalence R x)
@@ -156,23 +185,17 @@ noncomputable def upsCoordinate (R : List α) (x : IndelCall α) : IndelType × 
 
 /-! ### Blocks along a periodic stretch -/
 
-/- Along a stretch `W[i], …, W[j + ℓ - 1]` with period `ℓ`, the letter at `i + s` is the letter at
-`i + s % ℓ`. -/
-private theorem getElem?_add_eq_getElem?_add_mod {W : List α} {ℓ i j : ℕ}
+/- When `W[k] = W[k + ℓ]` for `i ≤ k < j`, the stretch `W[i], …, W[j + ℓ - 1]` has period `ℓ`. -/
+private theorem hasPeriod_stretch {W : List α} {ℓ i j : ℕ} (hij : i ≤ j)
     (hj : j + ℓ ≤ W.length) (h : ∀ k (_ : i ≤ k) (_ : k < j), W[k] = W[k + ℓ]) :
-    ∀ s, s < j - i + ℓ → W[i + s]? = W[i + s % ℓ]? := by
-  rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
-  · simp
-  intro s
-  induction s using Nat.strong_induction_on with
-  | _ s ih =>
-    intro hs
-    by_cases hsl : s < ℓ
-    · rw [Nat.mod_eq_of_lt hsl]
-    · have hk := h (i + (s - ℓ)) (by omega) (by omega)
-      rw [Nat.mod_eq_sub_mod (by omega), ← ih (s - ℓ) (by omega) (by omega),
-        List.getElem?_eq_getElem (by omega : i + (s - ℓ) < W.length), hk,
-        ← List.getElem?_eq_getElem, show i + (s - ℓ) + ℓ = i + s by omega]
+    ((W.drop i).take (j - i + ℓ)).HasPeriod ℓ := by
+  rw [List.hasPeriod_iff_getElem?]
+  intro t ht
+  simp only [List.length_take, List.length_drop] at ht
+  rw [List.getElem?_take_of_lt (by omega), List.getElem?_take_of_lt (by omega),
+    List.getElem?_drop, List.getElem?_drop, show i + (t + ℓ) = i + t + ℓ by omega,
+    List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem (by omega),
+    h (i + t) (by omega) (by omega)]
 
 /- Along a stretch with period `ℓ`, the length-`ℓ` block at `j` is the block at `i` rotated
 `j - i` times. -/
@@ -185,38 +208,46 @@ private theorem drop_take_eq_rotate {W : List α} {ℓ i j : ℕ} (hij : i ≤ j
   · intro t h₁ h₂
     simp only [List.length_take, List.length_drop] at h₁
     have hℓ : 0 < ℓ := by omega
-    have hmod := Nat.mod_lt (t + (j - i)) hℓ
-    have key := getElem?_add_eq_getElem?_add_mod hj h (t + (j - i)) (by omega)
-    rw [show i + (t + (j - i)) = j + t by omega,
-      List.getElem?_eq_getElem (by omega : j + t < W.length),
+    have hmod : (t + (j - i)) % ℓ < ℓ := Nat.mod_lt _ hℓ
+    -- The stretch from `i` has period `ℓ`, so its letter at `t + (j - i)` is its letter at
+    -- `(t + (j - i)) % ℓ`.
+    have key := (hasPeriod_stretch hij hj h).getElem?_mod ℓ (t + (j - i)) _
+      (by simp only [List.length_take, List.length_drop]; omega)
+    rw [List.getElem?_take_of_lt (by omega), List.getElem?_take_of_lt (by omega),
+      List.getElem?_drop, List.getElem?_drop, show i + (t + (j - i)) = j + t by omega,
       List.getElem?_eq_getElem (by omega : i + (t + (j - i)) % ℓ < W.length),
-      Option.some_inj] at key
+      List.getElem?_eq_getElem (by omega : j + t < W.length), Option.some_inj] at key
     rw [List.getElem_rotate]
     simp only [List.getElem_take, List.getElem_drop, List.length_take, List.length_drop,
       show min ℓ (W.length - i) = ℓ by omega]
-    exact key
+    exact key.symm
 
 /- Along a stretch with period `ℓ`, the length-`ℓ` block at `i` followed by the stretch `S` from
-`i` to `j` is `S` followed by the block at `j`. -/
+`i` to `j` is `S` followed by the block at `j`: the stretch is a prefix of its first `ℓ` letters
+followed by itself, which is what its period `ℓ` means. -/
 private theorem drop_take_append_eq {W : List α} {ℓ i j : ℕ} (hij : i ≤ j)
     (hj : j + ℓ ≤ W.length) (h : ∀ k (_ : i ≤ k) (_ : k < j), W[k] = W[k + ℓ]) :
     (W.drop i).take ℓ ++ (W.drop i).take (j - i) =
       (W.drop i).take (j - i) ++ (W.drop j).take ℓ := by
-  apply List.ext_getElem
-  · simp only [List.length_append, List.length_take, List.length_drop]
+  have hP := hasPeriod_stretch hij hj h
+  set V := (W.drop i).take (j - i + ℓ) with hV
+  have hlen : V.length = j - i + ℓ := by
+    simp only [hV, List.length_take, List.length_drop]
     omega
-  · intro t h₁ h₂
-    simp only [List.length_append, List.length_take, List.length_drop] at h₁ h₂
-    rw [List.getElem_append, List.getElem_append]
-    simp only [List.length_take, List.length_drop, List.getElem_take, List.getElem_drop,
-      show min ℓ (W.length - i) = ℓ by omega, show min (j - i) (W.length - i) = j - i by omega]
-    split_ifs with ht₁ ht₂ ht₂
-    · rfl
-    · simp only [show j + (t - (j - i)) = i + t by omega]
-    · rw [h (i + (t - ℓ)) (by omega) (by omega)]
-      simp only [show i + (t - ℓ) + ℓ = i + t by omega]
-    · rw [h (i + (t - ℓ)) (by omega) (by omega)]
-      simp only [show i + (t - ℓ) + ℓ = j + (t - (j - i)) by omega]
+  have h₁ : V.take ℓ = (W.drop i).take ℓ := by
+    rw [hV, List.take_take, Nat.min_eq_left (by omega)]
+  have h₂ : V.take (j - i) = (W.drop i).take (j - i) := by
+    rw [hV, List.take_take, Nat.min_eq_left (by omega)]
+  have h₃ : V.drop (j - i) = (W.drop j).take ℓ := by
+    rw [hV, List.drop_take, List.drop_drop, show j - i + ℓ - (j - i) = ℓ by omega,
+      show i + (j - i) = j by omega]
+  have hpre : V = (V.take ℓ ++ V).take V.length := List.prefix_iff_eq_take.mp hP
+  have hlt : (V.take ℓ).length = ℓ := by
+    rw [List.length_take]
+    omega
+  rw [List.take_append, hlt, List.take_of_length_le (by omega), hlen,
+    show j - i + ℓ - ℓ = j - i by omega] at hpre
+  rw [← h₁, ← h₂, ← h₃, ← hpre, List.take_append_drop]
 
 /- A rotation of a list is the list of a tuple in the rotation orbit of the tuple of its
 entries. -/
@@ -393,11 +424,12 @@ private theorem upsCoordinate_spec {R : List α} {x : IndelCall α} (hx : x.IsVa
 /-- **Equivalent indels are cyclic permutations.** Let `R` be a word over a type `α`, read as a
 reference sequence, and let `x = (t, p, d)` be an indel call valid on `R` (`IndelCall.IsValid`):
 `d` is nonempty, and either `t` is insertion and `p ≤ |R|`, or `t` is deletion and
-`d = R[p+1..p+|d|]`. Positions count the letters of `R` before an indel, as in the source, which
-numbers the letters of `R` from `1`; Lean's list indices start at `0`, so `R[p+1..p+|d|]` is
-`(R.drop p).take |d|`. Two calls are equivalent (`IndelCall.Equivalent`) when both are valid,
-they have the same type and length, and they give the same alternate sequence (`IndelCall.alt`).
-Then there are natural numbers `a ≤ p ≤ b` and a word `d₁` such that:
+`d = R[p+1..p+|d|]`. Positions count the letters of `R` before an indel; the source prints one
+more, the position, counted from `1`, of the first inserted or deleted letter. With the letters
+of `R` numbered from `1`, `R[p+1..p+|d|]` is `(R.drop p).take |d|`, as Lean's list indices start
+at `0`. Two calls are equivalent (`IndelCall.Equivalent`) when both are valid, they have the same
+type and length, and they give the same alternate sequence (`IndelCall.alt`). Then there are
+natural numbers `a ≤ p ≤ b` and a word `d₁` such that:
 
 1. the UPS coordinate of `x` (`upsCoordinate`) is `(t, d₁, a, b)`, and the region of equivalence
    of `x` (`regionOfEquivalence`), the set of the positions of the calls equivalent to `x`, is
@@ -419,13 +451,14 @@ Then there are natural numbers `a ≤ p ≤ b` and a word `d₁` such that:
    coordinate, that is, the same type, the same interval and the same indel string when placed
    at the left end of the interval.
 
-Item 4 is the theorem of Lyndon and Schützenberger on the equation `x z = z y`
-(`MetaMathlibExt.append_eq_append_iff_conjugate`).
+Item 4 solves `y.str ++ S = S ++ z.str` with `MetaMathlibExt.append_eq_append_iff_conjugate`, as
+the source's proof of Theorem 1 solves `d₁ S = S d₂`.
 
 Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
-for Indels", Scientific Reports 7 (2017), 14106, Theorem 1 with its proof, and the UPS-indel
-algorithm (Table 2) with its UPS-coordinate; R. C. Lyndon and M.-P. Schützenberger, "The
-equation `a^M = b^N c^P` in a free group", Michigan Mathematical Journal 9 (1962), 289–298. -/
+for Indels", Scientific Reports 7 (2017), 14106, Materials and Methods: the definitions
+"Alternate Sequence", "Equivalent Indels", "Region of Equivalence" and "Cyclic Permutation";
+Theorem 1 with its proof from `d₁ S = S d₂` (items 1 to 4); and the UPS-indel algorithm (Table 2)
+with the reading of the UPS-coordinate in the UVCF file (items 1 and 5). -/
 theorem equivalent_indels_are_cyclic_permutations (R : List α) (x : IndelCall α)
     (hx : x.IsValid R) :
     ∃ (a b : ℕ) (d₁ : List α), upsCoordinate R x = (x.type, d₁, a, b) ∧

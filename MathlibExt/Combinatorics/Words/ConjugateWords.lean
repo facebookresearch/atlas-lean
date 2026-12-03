@@ -15,23 +15,29 @@ import Mathlib.Data.List.Basic
 # The conjugacy equation `x z = z y`
 
 A word `x` is conjugate to a word `y` when `x = u v` and `y = v u` for some words `u` and `v`.
-Lyndon and Schützenberger showed that the word equation `x z = z y` with `x` nonempty describes
-exactly the conjugates: it holds if and only if `x = u v`, `y = v u` and `z = (u v)^k u` for some
-words `u`, `v` and some `k ≥ 0`. Words are lists, and the `k`-th power of a word `w` is the
-concatenation `(List.replicate k w).flatten` of `k` copies of `w`.
+For a nonempty word `x`, the word equation `x z = z y` describes exactly the conjugates: it holds
+if and only if `x = u v`, `y = v u` and `z = (u v)^k u` for some words `u`, `v` and some `k ≥ 0`.
+Words are lists, and the `k`-th power of a word `w` is the concatenation
+`(List.replicate k w).flatten` of `k` copies of `w`.
 
 ## Main results
 
 * `MetaMathlibExt.append_eq_append_iff_conjugate`: for a nonempty word `x`,
   `x ++ z = z ++ y` if and only if `x = u ++ v`, `y = v ++ u` and
-  `z = (List.replicate k (u ++ v)).flatten ++ u` for some words `u`, `v` and some `k`. The proof
-  is the usual induction on the length of `z`, splitting with Levi's lemma
-  (`List.append_eq_append_iff`).
+  `z = (List.replicate k (u ++ v)).flatten ++ u` for some words `u`, `v` and some `k`. The
+  forward direction is an induction on the length of `z`, splitting with Levi's lemma
+  (`List.append_eq_append_iff`); it follows the cases on the length of `S` by which Hasan, Wu,
+  Watson and Zhang solve `d₁ S = S d₂` in their proof of Theorem 1. The converse is a
+  computation.
+
+The theorem is commonly credited to Lyndon and Schützenberger (Michigan Mathematical Journal 9,
+1962); that paper was not checked for this file, which cites only the article of Hasan, Wu,
+Watson and Zhang.
 
 ## References
 
-* R. C. Lyndon and M.-P. Schützenberger, "The equation `a^M = b^N c^P` in a free group",
-  Michigan Mathematical Journal 9 (1962), 289–298.
+* M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System for
+  Indels", Scientific Reports 7 (2017), 14106, proof of Theorem 1.
 -/
 
 namespace MetaMathlibExt
@@ -51,9 +57,11 @@ over `α` and a natural number `k` with `x = u ++ v`, `y = v ++ u` and
 `z = (List.replicate k (u ++ v)).flatten ++ u`, that is, `z = (u v)^k u`, the concatenation of
 `k` copies of `u ++ v` followed by `u`. The words `u` and `v` may be empty, and `k` may be zero.
 
-This is the theorem of Lyndon and Schützenberger on the equation `x z = z y`: R. C. Lyndon and
-M.-P. Schützenberger, "The equation `a^M = b^N c^P` in a free group", Michigan Mathematical
-Journal 9 (1962), 289–298. -/
+Source: M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System
+for Indels", Scientific Reports 7 (2017), 14106, proof of Theorem 1, which solves `d₁ S = S d₂`
+by the cases `|S| < |d₁|` (`d₁ = S X` and `d₂ = X S`), `|S| = |d₁|` (`d₁ = d₂ = S`) and
+`|S| > |d₁|` (`S = d₁ X` with `d₁ X = X d₂`, a shorter solution): the induction of the forward
+direction. -/
 theorem append_eq_append_iff_conjugate {x y z : List α} (hx : x ≠ []) :
     x ++ z = z ++ y ↔ ∃ (u v : List α) (k : ℕ),
       x = u ++ v ∧ y = v ++ u ∧ z = (List.replicate k (u ++ v)).flatten ++ u := by
