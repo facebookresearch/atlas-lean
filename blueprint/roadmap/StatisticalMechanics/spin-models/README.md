@@ -16,3 +16,21 @@ Spin models on finite graphs: the Ising Hamiltonian, Gibbs distribution and part
   independent Gaussian couplings, the Sherrington–Kirkpatrick model.
 
 - [Exponential decay for the planar classical O(n) model](classical-on-planar-decay.md)
+
+- [Grand Partition](grand-partition.md)
+
+- [Grand Prob](grand-prob.md)
+
+- [Grand Weight](grand-weight.md)
+
+- [Ising Hamil General](ising-hamil-general.md)
+
+- [Ising Prob General](ising-prob-general.md)
+
+- [Ising Weight General](ising-weight-general.md)
+
+- [Ising ZGeneral](ising-zgeneral.md)
+
+- [Occ](occ.md)
+
+- [Occ Bond](occ-bond.md)
