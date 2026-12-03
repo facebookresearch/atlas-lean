@@ -10,8 +10,7 @@ module
 
 public import MathlibExt.Probability.Distributions.NegativeBinomial
 public import MathlibExt.Probability.Percolation.TreePercolation
-import Mathlib.Analysis.Analytic.OfScalars
-import Mathlib.Analysis.Analytic.Uniqueness
+import MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocals
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -57,7 +56,9 @@ started at `0`. Uniqueness is proved by duality with the solution `(s, n) ↦ a(
 backward equations on `[0, t]`, where `a(s) = 1 + (x - 1) e^{-γ (t - s)}` and
 `b(s) = exp ((κ / γ)(x - 1)(1 - e^{-γ (t - s)}))` for `|x| < 1`: along a bounded solution the
 partial sums of `∑ n, p s n a(s)^n b(s)` change by a boundary term that tends to `0`, so the
-generating function of `p t` is that of the weights on `(-1, 1)`, and the coefficients agree.
+generating function of `p t` is that of the weights on `(-1, 1)`, and the coefficients agree by
+`coeff_eq_of_tsum_eq_on_inv_nat_add_two`, from
+`MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocals`.
 
 ## References
 
@@ -314,7 +315,8 @@ theorem isImmigrationDeathForward_immigrationDeathLaw {γ : ℝ} (hγ : γ ≠ 0
 
 /-! ### The generating function and the normalization -/
 
--- The binomial factor of the generating function.
+-- The binomial factor of the generating function, at a complex argument; `treeGF_eq_pgf` is its
+-- form at a real argument.
 private lemma hasSum_survivors_mul_pow (γ : ℝ) (m₀ : ℕ) (t : ℝ) (z : ℂ) :
     HasSum (fun i => (survivors γ m₀ t i : ℂ) * z ^ i) ((1 + (z - 1) * exp (-(γ * t))) ^ m₀) := by
   have hzero : ∀ i ∉ range (m₀ + 1), (survivors γ m₀ t i : ℂ) * z ^ i = 0 := by
@@ -456,24 +458,6 @@ theorem tendsto_immigrationDeathLaw {γ : ℝ} (hγ : 0 < γ) (κ : ℝ) (m₀ n
   exact h.congr fun t => by simp only [Function.comp_apply, immigrationDeathLaw]
 
 /-! ### Uniqueness of bounded solutions -/
-
--- A real power series that vanishes on `(-1, 1)` has zero coefficients.
-private lemma eq_zero_of_hasSum_pow {c : ℕ → ℝ}
-    (h : ∀ x : ℝ, |x| < 1 → HasSum (fun n => c n * x ^ n) 0) : c = 0 := by
-  set p : FormalMultilinearSeries ℝ ℝ ℝ := FormalMultilinearSeries.ofScalars ℝ c
-  have hhalf : Summable fun n => ‖p n‖ * ((1 / 2 : NNReal) : ℝ) ^ n := by
-    refine ((h (1 / 2) (by norm_num [abs_of_pos])).summable.abs).congr fun n => ?_
-    simp [p, abs_mul, abs_pow]
-  have hpos : 0 < p.radius :=
-    lt_of_lt_of_le (ENNReal.coe_pos.2 (by norm_num)) (p.le_radius_of_summable hhalf)
-  have hzero : HasFPowerSeriesAt (0 : ℝ → ℝ) p 0 := by
-    refine (p.hasFPowerSeriesOnBall hpos).hasFPowerSeriesAt.congr ?_
-    filter_upwards [Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num) (show (0 : ℝ) < 1 by norm_num)]
-      with y hy
-    simp only [FormalMultilinearSeries.sum, p, FormalMultilinearSeries.ofScalars_apply_eq,
-      smul_eq_mul, Pi.zero_apply]
-    exact (h y (abs_lt.2 hy)).tsum_eq
-  exact (FormalMultilinearSeries.ofScalars_series_eq_zero ℝ).1 hzero.eq_zero
 
 -- `e^{-γ (t - s)}`, the survival probability over the time left after `s`.
 private noncomputable def dualW (γ t s : ℝ) : ℝ := exp (-(γ * (t - s)))
@@ -658,12 +642,15 @@ theorem IsImmigrationDeathForward.eq_immigrationDeathLaw {κ γ C : ℝ} {m₀ :
     {p : ℝ → ℕ → ℝ} (hγ : 0 < γ) (hp : IsImmigrationDeathForward κ γ m₀ p)
     (hb : ∀ t n, 0 ≤ t → |p t n| ≤ C) {t : ℝ} (ht : 0 ≤ t) :
     p t = immigrationDeathLaw κ γ m₀ t := by
-  have h := eq_zero_of_hasSum_pow (c := fun n => p t n - immigrationDeathLaw κ γ m₀ t n)
-    fun x hx => by
-      have := (hasSum_pow_of_isImmigrationDeathForward hγ hp hb ht hx).sub
-        (hasSum_immigrationDeathLaw_mul_pow_real κ γ m₀ t x)
-      simpa [sub_mul] using this
+  have hpgf := fun x (hx : |x| < 1) => hasSum_pow_of_isImmigrationDeathForward hγ hp hb ht hx
+  have hlaw := hasSum_immigrationDeathLaw_mul_pow_real κ γ m₀ t
   funext n
-  exact sub_eq_zero.1 (congr_fun h n)
+  open MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted in
+  refine coeff_eq_of_tsum_eq_on_inv_nat_add_two (p t) (immigrationDeathLaw κ γ m₀ t)
+    (fun x hx => (hpgf x hx).summable) (fun x _ => (hlaw x).summable) (fun k => ?_) n
+  have hk : |(1 : ℝ) / (k + 2)| < 1 := by
+    rw [abs_of_pos (by positivity), div_lt_one (by positivity)]
+    linarith
+  rw [(hpgf _ hk).tsum_eq, (hlaw _).tsum_eq]
 
 end ProbabilityTheory
