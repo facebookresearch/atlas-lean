@@ -28,6 +28,12 @@ example : IsCommaTerminal 3 22 ∨ ∀ m, IsCommaSucc 3 22 m → 27 ≤ m :=
   (commaDanger_final_iff_mem 3 1 3 5 (by decide) (by decide) (by decide) (by decide)).mpr
     (by rw [commaDangerFinalSet_three.1]; decide) |>.2.2
 
+-- The first five base-ten comma differences from 1988 are 82, 2, 22, 42, 62.
+-- This is one cycle of length 10 / gcd(10, 2) = 5.
+example : commaCycleSum 10 2 12 = 210 := by
+  rw [commaCycleSum_eq_sum_residues_mul_add]
+  decide
+
 open Relation
 
 -- The binary rule keeps {2, 3} modulo 4 separate from {0, 1}.
@@ -36,7 +42,7 @@ private theorem binary_path_residue {x y : ℕ} (h : ReflTransGen (IsCommaSucc 2
   induction h with
   | refl => rfl
   | @tail a b _ hstep ih =>
-    rw [ih, is_comma_succ_two_iff.mp hstep]
+    rw [ih, isCommaSucc_two_iff.mp hstep]
     have hmod : (a + 2 * (a % 2) + 1) % 4 = (a % 4 + (2 * (a % 4 % 2) + 1)) % 4 := by
       rw [Nat.add_assoc, Nat.mod_add_mod, Nat.mod_mod_of_dvd a (by decide : 2 ∣ 4)]
     rw [hmod]
@@ -49,15 +55,15 @@ private theorem binary_path_of_le {i j : ℕ} (h : i ≤ j) :
   induction j, h using Nat.le_induction with
   | base => exact .refl
   | succ j _ ih =>
-    have h₁ : IsCommaSucc 2 (4 * j + 3) (4 * j + 6) := is_comma_succ_two_iff.mpr (by omega)
+    have h₁ : IsCommaSucc 2 (4 * j + 3) (4 * j + 6) := isCommaSucc_two_iff.mpr (by omega)
     have h₂ : IsCommaSucc 2 (4 * j + 6) (4 * (j + 1) + 3) :=
-      is_comma_succ_two_iff.mpr (by omega)
+      isCommaSucc_two_iff.mpr (by omega)
     exact (ih.tail h₁).tail h₂
 
 private theorem binary_loop : commaReducedGraphEdge 2 (1, 1, 0) (1, 1, 0) := by
-  apply comma_reduced_graph_edge_two_iff.mpr
+  apply commaReducedGraphEdge_two_iff.mpr
   refine ⟨rfl, rfl, Or.inl rfl, Or.inl rfl, rfl, rfl, 2, fun k hk => ?_⟩
-  apply comma_interval_step_iff.mpr
+  apply commaIntervalStep_iff.mpr
   simp only [one_mul, ite_eq_right (show ¬ (1 : ℕ) < 2 - 1 by decide)]
   change 0 < 1 ∧ 1 ≤ 4 ∧ ReflTransGen (IsCommaSucc 2) (2 ^ k - 1) (2 ^ (k + 1) - 1) ∧
     ∀ m, IsCommaSucc 2 (2 ^ (k + 1) - 1) m → 2 ^ (k + 1) ≤ m
@@ -70,16 +76,16 @@ private theorem binary_loop : commaReducedGraphEdge 2 (1, 1, 0) (1, 1, 0) := by
   · have hp := binary_path_of_le (i := i - 1) (j := 2 * i - 1) (by omega)
     convert hp using 1 <;> omega
   · intro m hm
-    rw [is_comma_succ_two_iff] at hm
+    rw [isCommaSucc_two_iff] at hm
     omega
 
 -- Finite vertex validity and the residue invariant rule out either cross edge; this
 -- does not use the degree theorem, or even uniqueness of a path's next interval step.
 private theorem binary_edge_eq {v w : ℕ × ℕ × ℕ} (h : commaReducedGraphEdge 2 v w) : v = w := by
-  obtain ⟨hd, he, hu, hv, hκ, hρ, K, hK⟩ := comma_reduced_graph_edge_two_iff.mp h
+  obtain ⟨hd, he, hu, hv, hκ, hρ, K, hK⟩ := commaReducedGraphEdge_two_iff.mp h
   let k := max K 2
   have hk : 2 ≤ k := le_max_right _ _
-  have hp := (comma_interval_step_iff.mp (hK k (le_max_left _ _))).2.2.1
+  have hp := (commaIntervalStep_iff.mp (hK k (le_max_left _ _))).2.2.1
   simp only [one_mul, ite_eq_right (show ¬ (1 : ℕ) < 2 - 1 by decide)] at hp
   obtain ⟨i, hi⟩ := (pow_dvd_pow 2 hk : 4 ∣ (2 : ℕ) ^ k)
   have hi0 : 0 < i := by
