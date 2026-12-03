@@ -1,6 +1,6 @@
-# Monotone and direct methods
+# Monotone operators and variational inequalities
 
-The statements below develop monotone and direct methods.
+Monotone maps into Banach duals, coercive existence and strict uniqueness, and weak variational inequalities.
 
 ## Further constructions and comparisons
 

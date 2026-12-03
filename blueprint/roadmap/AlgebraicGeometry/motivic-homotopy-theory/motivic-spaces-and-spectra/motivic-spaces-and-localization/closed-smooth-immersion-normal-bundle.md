@@ -17,4 +17,4 @@ normal bundle.
 
 ## Sources
 
-- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Theorem 2.23 and its deformation-to-normal-bundle proof, printed p.115.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.2, Theorem 2.23 and its deformation-to-normal-bundle proof, printed p.115.

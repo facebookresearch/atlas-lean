@@ -20,5 +20,5 @@ stabilization; the infinity-category retains the same derived stable weak equiva
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1, introductory paragraph.
-- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie, ” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), §2.15.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1, introductory paragraph.
+- Cisinski, “Descente par éclatements en K-théorie invariante par homotopie,” Annals of Mathematics 177 (2013), 425–448 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v177-n2-p02-p.pdf), §2.15.

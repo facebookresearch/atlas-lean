@@ -26,4 +26,4 @@ give the monoidal structure.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Theorem 7.34 and Remark 7.35.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Theorem 7.34 and Remark 7.35.

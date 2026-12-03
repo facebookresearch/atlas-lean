@@ -1,9 +1,9 @@
 # The relative absolute-Hodge Chern character
 
-The weak regulator q∘rBeil:K(X)→H(D(p)(X)),where q forgets weight,and the constructed
+The weak regulator q∘rBeil:K(X)→H(D(p)(X)), where q forgets weight, and the constructed
 connective-topological Chern map K_top(X)→H(A_R(p)[2p]) give a coherent target square.
-Its fiber map is the relative character K_rel(X)→H(A_C/F^p[2p-1]),inducing
-K_i^rel(X)→H^(2p-i-1)(X,C)/F^p. The fiber uses the weak target,not the weight-truncated
+Its fiber map is the relative character K_rel(X)→H(A_C/F^p[2p-1]), inducing
+K_i^rel(X)→H^(2p-i-1)(X,C)/F^p. The fiber uses the weak target, not the weight-truncated
 absolute-Hodge square.
 
 ## Construction
@@ -21,4 +21,4 @@ target fibers constructs the relative character.
 
 ## Sources
 
-- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §4.7, formula (105), relative Chern-character construction through diagrams(105)–(107).
+- U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §4.7, formula (105), relative Chern-character construction through diagrams (105)–(107).

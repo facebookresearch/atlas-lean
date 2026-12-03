@@ -1,12 +1,12 @@
-# Native realization
+# Eilenberg–MacLane realization and cohomology
 
-The statements below develop native realization.
+These statements construct Eilenberg–MacLane simplicial sheaves from coefficient complexes and compare pointed motivic maps with reduced Nisnevich cohomology.
 
 ## Further constructions and comparisons
 
-- [Motivic fibrancy of Eilenberg–MacLane objects](motivic-eilenberg-maclane-fibrancy.md)
-- [Termwise-injective motivic replacement](termwise-injective-motivic-resolution.md)
+- [Motivic fibrancy of Eilenberg–MacLane sheaves](motivic-eilenberg-maclane-fibrancy.md)
+- [Termwise-injective resolutions of Nisnevich coefficient complexes](termwise-injective-motivic-resolution.md)
 - [The canonical affine-cycle/Tate comparison](canonical-affine-tate-comparison.md)
-- [The native localization comparison](native-localization-comparison.md)
-- [The native realization comparison is bijective](native-realization-represents.md)
-- [The native reduced-free Dold–Kan adjunction](reduced-free-dold-kan-adjunction.md)
+- [Localization of the Eilenberg–MacLane comparison](native-localization-comparison.md)
+- [Representability of reduced Nisnevich motivic cohomology](native-realization-represents.md)
+- [Reduced free sheaves and the Dold–Kan adjunction](reduced-free-dold-kan-adjunction.md)

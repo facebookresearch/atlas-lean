@@ -23,4 +23,4 @@ odd-prime references.
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4 and Lemma 7.27; HKO 2011 at p=2 and the cited odd-prime calculation are kept distinct.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4 and Lemma 7.27; HKO 2011 at p=2 and the cited odd-prime calculation are kept distinct.

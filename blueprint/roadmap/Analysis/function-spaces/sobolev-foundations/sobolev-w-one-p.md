@@ -3,9 +3,13 @@
 For open $\Omega\subseteq\mathbb R^n$ and $1\le p\le\infty$, use Lebesgue
 measure restricted to $\Omega$. The space $W^{1,p}(\Omega)$ consists of real
 $L^p(\Omega)$ classes $u$ for which there are $g_i\in L^p(\Omega)$ satisfying
-$$\int_\Omega u\,\partial_i\varphi
+
+$$
+\int_\Omega u\,\partial_i\varphi
 =-\int_\Omega g_i\,\varphi\qquad
-(\varphi\in C_c^\infty(\Omega),\ 1\le i\le n).$$
+(\varphi\in C_c^\infty(\Omega),\ 1\le i\le n).
+$$
+
 The weak derivatives are unique almost everywhere, and the norm is
 $\|u\|_p+\sum_{i=1}^n\|g_i\|_p$.
 
