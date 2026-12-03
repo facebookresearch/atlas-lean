@@ -170,14 +170,16 @@ include d hF ρ ι hι in
 /-- The forward comparison uses the image of the actual resolution map and
 the inverse of the earned model-unit component. -/
 lemma rightDerivedFunctorialInjectiveModelIso_hom_app (K : CochainComplex C ℤ) :
+    letI := isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε (ρ.obj K)
     (rightDerivedFunctorialInjectiveModelIso F d hF ρ ι hι RF ε).hom.app K =
       RF.map (DerivedCategory.Q.map (ι.app K)) ≫ CategoryTheory.inv (ε.app
           ((Functor.mapHomologicalComplex
           (InjectiveObject.ι C) (ComplexShape.up ℤ)).obj (ρ.obj K))) := by
+  letI := isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε (ρ.obj K)
   dsimp only [rightDerivedFunctorialInjectiveModelIso, Iso.trans_hom, Iso.symm_hom,
     NatTrans.comp_app, Functor.leftUnitor, Functor.associator,
     whiskerRight_app, whiskerLeft_app, asIso_hom, asIso_inv]
-  simp only [Category.id_comp, Category.comp_id, NatTrans.inv_app]
+  simp only [Category.id_comp, Category.comp_id, NatIso.isIso_inv_app]
 
 include d hF ρ ι hι in
 /-- The map from termwise application to the derived model, followed by the
