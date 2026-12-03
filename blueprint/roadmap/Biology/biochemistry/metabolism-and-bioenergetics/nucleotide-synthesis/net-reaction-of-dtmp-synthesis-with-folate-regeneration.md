@@ -2,7 +2,7 @@
 
 Thymidylate synthase makes dTMP from dUMP by adding a methyl group taken from 5,10-methylenetetrahydrofolate, which it leaves as dihydrofolate. Dihydrofolate reductase, using NADPH, and serine hydroxymethyltransferase, using serine, turn the folate back into 5,10-methylenetetrahydrofolate. Over the full cycle the folate cancels, and the net reaction is dUMP, serine and NADPH to dTMP, glycine and NADP+.
 
-**Setting.** As for the [net reaction of glycolysis](net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge. THF is 5,6,7,8-tetrahydrofolate, $\mathrm{CH_2\text{-}THF}$ is 5,10-methylenetetrahydrofolate and DHF is 7,8-dihydrofolate. The source of dUMP and the fates of the products are outside the boundary. Each step is the reaction printed by the IUBMB enzyme list, read in the direction of the cycle; steps 2 and 3 are printed there in the reverse direction.
+**Setting.** As for the [net reaction of glycolysis](../net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge. THF is 5,6,7,8-tetrahydrofolate, $\mathrm{CH_2\text{-}THF}$ is 5,10-methylenetetrahydrofolate and DHF is 7,8-dihydrofolate. The source of dUMP and the fates of the products are outside the boundary. Each step is the reaction printed by the IUBMB enzyme list, read in the direction of the cycle; steps 2 and 3 are printed there in the reverse direction.
 
 | Step | Enzyme | Reaction |
 | --- | --- | --- |
@@ -23,13 +23,13 @@ Undergraduate biochemistry. The source notes that this reaction is unusual becau
 
 ## Depends on
 
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Proof depends on
 
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Expansion
 

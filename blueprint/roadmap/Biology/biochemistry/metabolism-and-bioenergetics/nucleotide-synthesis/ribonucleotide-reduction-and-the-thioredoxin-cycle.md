@@ -2,7 +2,7 @@
 
 Ribonucleotide reductase turns a ribonucleoside diphosphate into the matching deoxyribonucleoside diphosphate. The reducing power passes through a chain: the enzyme's own pair of thiol groups, then thioredoxin, then thioredoxin reductase, then NADPH. Thioredoxin goes back to where it started, so the net reaction uses one NADPH per deoxyribonucleotide made.
 
-**Setting.** As for the [net reaction of glycolysis](net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge. NDP is a ribonucleoside 5'-diphosphate and dNDP the 2'-deoxyribonucleoside 5'-diphosphate with the same base. $\mathrm{Trx(SH)_2}$ is reduced thioredoxin and $\mathrm{TrxS_2}$ is thioredoxin disulfide. The enzyme's own thiol groups are part of the catalyst and are counted inside step 1. Each step is the reaction printed by the IUBMB enzyme list, read in the direction of synthesis; both are printed there in the reverse direction.
+**Setting.** As for the [net reaction of glycolysis](../net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge. NDP is a ribonucleoside 5'-diphosphate and dNDP the 2'-deoxyribonucleoside 5'-diphosphate with the same base. $\mathrm{Trx(SH)_2}$ is reduced thioredoxin and $\mathrm{TrxS_2}$ is thioredoxin disulfide. The enzyme's own thiol groups are part of the catalyst and are counted inside step 1. Each step is the reaction printed by the IUBMB enzyme list, read in the direction of synthesis; both are printed there in the reverse direction.
 
 | Step | Enzyme | Reaction |
 | --- | --- | --- |
@@ -22,13 +22,13 @@ Undergraduate biochemistry. The source describes the same chain: the hydrogen at
 
 ## Depends on
 
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Proof depends on
 
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Expansion
 

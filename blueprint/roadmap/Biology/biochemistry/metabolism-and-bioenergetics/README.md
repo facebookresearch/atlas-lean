@@ -20,9 +20,7 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 
 ## Nucleotide synthesis
 
-- [Net reactions of AMP and GMP synthesis from IMP](net-reactions-of-amp-and-gmp-synthesis-from-imp.md)
-- [Ribonucleotide reduction and the thioredoxin cycle](ribonucleotide-reduction-and-the-thioredoxin-cycle.md)
-- [Net reaction of dTMP synthesis with folate regeneration](net-reaction-of-dtmp-synthesis-with-folate-regeneration.md)
+- [Nucleotide synthesis](nucleotide-synthesis/README.md)
 
 ## Oxidative metabolism
 

@@ -2,7 +2,7 @@
 
 Inosine monophosphate (IMP) is the branch point of purine synthesis. Making AMP from it uses one GTP and takes its new nitrogen from aspartate, releasing fumarate; making GMP uses one ATP, cleaved to AMP and pyrophosphate, takes its new nitrogen from glutamine, and is an oxidation by NAD+. In ATP equivalents the AMP branch costs one and the GMP branch costs two.
 
-**Setting.** As for the [net reaction of glycolysis](net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge. The source of IMP and the fates of the products are outside the boundary. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](atp-equivalent-count-of-a-reaction.md)): a nucleoside triphosphate to diphosphate costs one, ATP to AMP costs two, and pyrophosphate hydrolysis costs nothing. Each step is the reaction printed by the IUBMB enzyme list, read in the direction of the pathway; adenylosuccinate is $N^6$-(1,2-dicarboxyethyl)-AMP and XMP is xanthosine 5'-phosphate.
+**Setting.** As for the [net reaction of glycolysis](../net-reaction-of-glycolysis.md): biochemical reactants at specified pH, written without hydrogen ions or charge. The source of IMP and the fates of the products are outside the boundary. Costs are in ATP equivalents ([ATP-equivalent bookkeeping](../atp-equivalent-count-of-a-reaction.md)): a nucleoside triphosphate to diphosphate costs one, ATP to AMP costs two, and pyrophosphate hydrolysis costs nothing. Each step is the reaction printed by the IUBMB enzyme list, read in the direction of the pathway; adenylosuccinate is $N^6$-(1,2-dicarboxyethyl)-AMP and XMP is xanthosine 5'-phosphate.
 
 | Step | Enzyme | Reaction |
 | --- | --- | --- |
@@ -27,15 +27,15 @@ Undergraduate biochemistry. The source states that the conversion of IMP to AMP 
 
 ## Depends on
 
-- [ATP-equivalent bookkeeping](atp-equivalent-count-of-a-reaction.md)
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
+- [ATP-equivalent bookkeeping](../atp-equivalent-count-of-a-reaction.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Proof depends on
 
-- [ATP-equivalent bookkeeping](atp-equivalent-count-of-a-reaction.md)
-- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
+- [ATP-equivalent bookkeeping](../atp-equivalent-count-of-a-reaction.md)
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
+- [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Expansion
 
