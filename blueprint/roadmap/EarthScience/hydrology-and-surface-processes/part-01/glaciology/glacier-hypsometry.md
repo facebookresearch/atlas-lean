@@ -1,18 +1,12 @@
 # Mapping the glacier into elevation bands
 
-Glacier hypsometry answers a different question from a stake: how much of the glacier lies within each elevation interval? A densely instrumented tongue can occupy a small fraction of the map; the number of stakes is not its area.
+**Definition (binned glacier hypsometry).** Partition a dated glacier's horizontal footprint into finitely many disjoint elevation bands covering the glacier. Its binned hypsometry assigns to each occupied band $i$ its map area $A_i>0$. For a nonempty glacier the total area is $A=\sum_i A_i$ and the fraction in band $i$ is $w_i=A_i/A$. A band can have positive area without containing a stake.
 
 ## The geometry of a survey
 
-Choose a dated glacier outline, a surface elevation map in a common datum, and units of horizontal map area. Intersect the outline with successive elevation intervals. Assign a shared edge to just one interval, for example by including the lower boundary of each interval and the very highest elevation in the last one. The resulting bands must cover the mapped glacier without overlap. Disconnected pieces at the same elevation belong to the same band.
+Choose a dated glacier outline, a surface elevation map in a common datum, and units of horizontal map area. Intersect the outline with successive elevation intervals. Assign a shared edge to just one interval, for example by including the lower boundary of each interval and the very highest elevation in the last one. Disconnected pieces at the same elevation belong to the same band.
 
-For a finite, nonempty set of occupied bands, write $A_i>0$ for the planimetric area of band $i$. Exclude only bands with zero mapped area, not bands that lack a stake. The total area and the fraction represented by each band are
-
-$$
-A=\sum_i A_i,\qquad w_i=A_i/A.
-$$
-
-The fractions sum to one. Use the horizontal footprint, not the larger surface area obtained by tracing each slope. The [surveying example on map cells](../../../geophysical-data-and-inversion/coordinates-mapping-and-surveying/README.md#when-does-counting-cells-measure-land-area) shows why cell counts alone only work for equal-area cells, with appropriate treatment of cells cut by the outline. A band without a stake still belongs in the area denominator; its balance is missing, not zero.
+The fractions sum to one. A densely instrumented tongue can occupy only a small fraction of the map; the number of stakes is not its area. Use the horizontal footprint, not the larger surface area obtained by tracing each slope. The [surveying example on map cells](../../../geophysical-data-and-inversion/coordinates-mapping-and-surveying/README.md#when-does-counting-cells-measure-land-area) shows why cell counts alone only work for equal-area cells, with appropriate treatment of cells cut by the outline. A band without a stake still belongs in the area denominator; its balance is missing, not zero.
 
 ## Which surface is the question about?
 

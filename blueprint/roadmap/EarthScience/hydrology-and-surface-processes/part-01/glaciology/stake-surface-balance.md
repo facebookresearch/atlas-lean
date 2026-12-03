@@ -1,16 +1,16 @@
 # Measuring surface balance at a stake
 
-A second reading reveals more stake above the ice than the first. If the stake has held and the exposed material was ice, the glacier has lost surface mass at that point. If snow or firn has settled instead, the same change in exposed length need not mean the same loss.
-
-## A signed observation
-
-Fix the observation interval and take gains as positive. Let $c\geq0$ be surface accumulation and $a\leq0$ signed surface ablation at a point, both in m w.e. for that interval. The point surface balance is $b=c+a$. If a field sheet instead gives ablation as a positive loss magnitude, subtract that magnitude once. Snowfall is one accumulation process; surface ablation includes loss by sublimation as well as meltwater leaving the surface layer. These are exchanges, not names for the winter and summer seasons. A net reading does not recover the two gross amounts separately.
-
-Let $d_0,d_1$ be vertical distances **down** from the top of the same anchored stake to the surface on the two visits. The signed gain in thickness is $d_0-d_1$. For a single identified material added or removed, with appropriate mean bulk density $\rho$, the point estimate in m w.e. is
+**Definition (point surface balance).** Over one stated interval, the surface balance at a point is $b=c+a$ in metres water equivalent, where $c\geq0$ is surface accumulation and $a\leq0$ is signed surface ablation. For a single material added or removed, the stake estimate is
 
 $$
-b=\frac{\rho}{\rho_w}(d_0-d_1).
+\widehat b=\frac{\rho}{\rho_w}(d_0-d_1).
 $$
+
+Here $d_0,d_1$ are corrected vertical distances in metres measured down from the same stable stake top to the initial and final surfaces; their difference must be corrected for any settling below the initial surface or slippage of the stake. The changed material has mean bulk density $\rho$ in kg/m³, and $\rho_w=1000$ kg/m³.
+
+## Reading a change in exposure
+
+If the second reading reveals more stake above bare ice, $d_1>d_0$ and the estimated surface balance is negative. If snow or firn has settled instead, the same increase in exposed length need not mean a loss of mass. If a field sheet gives ablation as a positive loss magnitude, subtract it once. Snowfall is one accumulation process; surface ablation includes loss by sublimation as well as meltwater leaving the surface layer. These are exchanges, not names for the winter and summer seasons. A net reading does not recover the two gross amounts separately.
 
 This model needs a stable stake and a known initial surface. Use a pit or core to identify the old summer surface and measure the mean density of surviving new snow. For bare ice loss one normally has to **assume** the density of the lost ice: it cannot be sampled on the second visit. Correct for tilt, sinking and settling below the reference layer before using the formula. If snow melts down to ice and then ice melts too, treat those thicknesses and densities separately. Do not apply the final ice density to the whole snow-and-ice interval.
 

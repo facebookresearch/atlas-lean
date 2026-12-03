@@ -1,14 +1,14 @@
 # Surface balance and total glacier mass change
 
-A tidewater glacier can gain snow at its surface and still lose mass as icebergs break away. A stake records the surface exchange at one point. Even a map of the surface exchange over the whole glacier does not measure the iceberg loss.
-
-## Name the boundary before adding terms
-
-For one whole glacier with no ice exchange with neighboring glaciers, choose an interval and express every contribution as a signed mass in kilograms over that same interval. Count each process once; in particular, put calving and melting at the front in the frontal term, not in surface or basal ablation. With gains positive, the budget is
+**Definition (whole-glacier mass budget).** Let $M_0$ and $M_1$ be the masses in kilograms of the same whole glacier at the beginning and end of one interval. If it exchanges no ice with neighboring glaciers, partition its signed mass change into surface, internal, basal and frontal contributions. Count each once, in kilograms over that interval, with gains positive:
 
 $$
 M_1-M_0=\Delta M_{\rm sfc}+\Delta M_{\rm int}+\Delta M_{\rm basal}+\Delta M_{\rm front}.
 $$
+
+## Name the boundary before adding terms
+
+A tidewater glacier can gain snow at its surface and still lose mass as icebergs break away. Even a map of the surface exchange over the whole glacier does not measure the iceberg loss. Put calving and melting at the front in the frontal term, not in surface or basal ablation.
 
 The terms, in order, are exchange at the upper surface, net internal accumulation or ablation, net exchange at the bed, and frontal ablation (normally a loss). The surface term combines surface accumulation and surface ablation. Refreezing below the summer surface, for example, counts as internal accumulation when meltwater is retained there. To combine a specific balance in m w.e. with a mass in kilograms, first convert one to the other's units using the appropriate area and water density.
 

@@ -1,16 +1,19 @@
 # From stake observations to glacier-wide surface balance
 
-The glacier-wide specific surface balance is the mean of the band balances weighted by mapped area. It is not generally the mean over stakes. Subdividing a uniform band does not change the answer if its area is divided with it.
-
-## From a local depth to a glacier-wide balance
-
-Fix one observation interval and one geometry. Partition the glacier's horizontal footprint into finitely many disjoint bands of positive areas $A_i$, covering its whole area $A$. Let $b_i$ be the **area mean** of the signed surface balance in band $i$, expressed in metres water equivalent over the interval. The water-equivalent volume contributed by the band is $A_i b_i$. Add the volumes before dividing by area:
+**Theorem (surface balance by elevation band).** Fix one observation interval and a glacier footprint $G$. Partition $G$ into a nonempty finite family of disjoint measurable bands $G_i$ with finite positive areas $A_i$ and total area $A$. Let $b$ be the integrable signed surface balance in m w.e. over that interval, and $b_i$ its area mean on $G_i$. Then the glacier-wide specific surface balance is
 
 $$
-V_{\rm we}=\sum_i A_i b_i,\qquad B_{\rm sfc}=\frac{V_{\rm we}}{\sum_i A_i}.
+B_{\rm sfc}=\frac{1}{A}\int_G b\,dA
+=\frac{\sum_i A_i b_i}{\sum_i A_i}.
 $$
 
-The positive-area weights are the scalar case of the [finite weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md); there is no zero-denominator convention to choose for a nonempty glacier. When $A_i$ is in m², the two answers are in m³ water equivalent and m w.e., respectively. The signed **surface mass contribution** is $\rho_w V_{\rm we}$ in kg. If a band's value is an estimate from one or more stakes, these are estimates too. The area formula does not turn a point observation into a band mean.
+Splitting a uniform band into two bands of positive area and keeping its balance on both leaves this mean unchanged.
+
+## Why the area weights appear
+
+By the definition of a band's area mean, its water-equivalent volume is $\int_{G_i} b\,dA=A_i b_i$. The integral of an integrable function over a finite disjoint union of measurable sets is the sum of its integrals over the sets. Applying this to the bands gives the glacier's water-equivalent volume $V_{\rm we}=\sum_i A_i b_i$. Finite additivity of area gives the denominator $A=\sum_i A_i$. Dividing total volume by total area proves the formula. A stake gives a point reading; substituting it for $b_i$ is a separate assumption about the area it represents.
+
+The positive-area weights are the scalar case of the [finite weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md); there is no zero-denominator convention to choose for a nonempty glacier. When $A_i$ is in m², $V_{\rm we}$ is in m³ water equivalent and $B_{\rm sfc}$ is in m w.e. The signed **surface mass contribution** is $\rho_w V_{\rm we}$ in kg. If a band's value is an estimate from one or more stakes, these are estimates too. The area formula does not turn a point observation into a band mean.
 
 To check the formula, split a band of area $A_k$ and uniform balance $b_k$ into two positive areas $P,Q$ with $P+Q=A_k$. The replacements contribute $P b_k+Q b_k=A_k b_k$. Neither numerator nor denominator changes. Uniformity matters if both pieces are assigned the old value as a description of their actual balances; a nonuniform band needs the area means of its pieces.
 
@@ -54,12 +57,14 @@ The lower band contributes −2.70 million m³ w.e.; the upper contributes +0.50
 ## Proof depends on
 
 - [Finite weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
-
+- [Finite additivity of area as a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
 - [Measuring surface balance at a stake](stake-surface-balance.md)
 - [Mapping the glacier into elevation bands](glacier-hypsometry.md)
 - [Volume of a depth over a catchment](../catchment-budgets-in-depth-and-volume-units/catchment-volume.md)
 
 ## Sources
+
+- [Integral over a finite disjoint union, `integral_iUnion_fintype`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/Set.lean#L132-L137), for additivity of the signed integral in the numerator. Each band is measurable and the balance is integrable on it.
 
 - Cogley et al., [*Glossary of Glacier Mass Balance and Related Terms* (2011), §§4.3–4.4.1, table 1, equations (4), (9)–(11)](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=17), and [“Glaciological method,” p. 47](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=57). We take **only the surface component**, a fixed footprint and the balance accumulated over one interval. The finite sum and subdivision identity are this area integral evaluated band by band.
 - Cogley et al., [“Stake,” figure 13, pp. 86–87](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=96), and [“Water equivalent,” p. 96](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=106), for the signed observation and its units. The field sheet and counterexample specialize these formulas; they are not observations from the cited publications.
