@@ -79,8 +79,9 @@ theorem fanoD_perfect : ∀ x : ZMod (2 ^ 2 + 2 + 1), x ≠ 0 →
 example : ppolSamples fanoD = {1, 2, 3, 5} := by
   decide
 
--- With `d₁ = 1` and the line through `0` of shift `0`, the source's worked example: the pools are
--- the points `1` and `3`; pool `1` holds the samples `1` and `5`, pool `3` the samples `2` and `3`.
+-- With `d₁ = 1` and the line through `0` of shift `0`, Example 1 of version 2 of the source (Lin,
+-- Yu, Liu and Chang, arXiv:2010.00060): the pools are the points `1` and `3`; pool `1` holds the
+-- samples `1` and `5`, pool `3` the samples `2` and `3`.
 example : ppolPools fanoD {0} = {1, 3} := by
   decide
 
