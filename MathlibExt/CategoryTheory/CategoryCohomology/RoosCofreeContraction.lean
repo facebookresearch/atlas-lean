@@ -53,10 +53,6 @@ variable {I : Type u₁} [Category.{v₁} I]
 
 local notation "RV" => Functor.obj (discreteCofreeFunctor (I := I) A) V
 
-/-- The given larger product premise supplies the object-indexed products. -/
-theorem roosCofreeHasObjectProducts : HasProducts.{u₁} A :=
-  Limits.hasProducts_shrink.{u₁, v₁, v₂, u₂} (C := A)
-
 /-- A homogeneous coordinate at a fixed target, retaining the chain and outgoing arrow. -/
 def roosCofreeCoordinate (n : ℕ) (j : I)
     (z : Σ H : ComposableArrows Iᵒᵖ n, H.left.unop ⟶ j) :
@@ -473,7 +469,9 @@ section Preadditive
 
 variable [Preadditive A]
 
-/-- The degree-zero contracting identity for the alternating-coface differential. -/
+/-- The degree-zero alternating differential and insertion satisfy
+`d⁰ ≫ h₀ = 𝟙 - r ≫ s`, where `r` evaluates the identity-arrow slot and `s` repeats
+coefficients over outgoing arrows. The degree-zero correction is `r ≫ s`. -/
 theorem roosCofree_d_zero_extra :
     (roosComplex RV).d 0 1 ≫
         (show (roosComplex RV).X 1 ⟶ (roosComplex RV).X 0 from roosCofreeExtraCodegeneracy V 0) =
@@ -560,11 +558,14 @@ def roosCofreeSupportedHom :
     subst i
     exact roosCofreeExtraCodegeneracy V j
 
-/-- The end map defined from insertion, before computing its components. -/
+/-- The end projector is the identity cochain map minus the null-homotopic map
+associated to the supported insertion homotopy. Its degree-zero component is
+`r ≫ s`, with identity-slot evaluation `r` followed by repetition `s`. -/
 def roosCofreeEndProjector : roosComplex RV ⟶ roosComplex RV :=
   𝟙 _ - Homotopy.nullHomotopicMap' (roosCofreeSupportedHom V)
 
-/-- Its degree-zero component is the evaluation/repetition projector. -/
+/-- The end projector has degree-zero component `r ≫ s`: evaluate the
+identity-arrow coordinate and then repeat it over outgoing arrows. -/
 theorem roosCofreeEndProjector_f_zero :
     (roosCofreeEndProjector V).f 0 =
       (show (roosComplex RV).X 0 ⟶ (roosComplex RV).X 0 from
