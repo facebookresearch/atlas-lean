@@ -54,6 +54,12 @@ example : merge (Tree.Node Tree.Leaf 1 Tree.Leaf)
     Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1 Tree.Leaf := by
   simp [merge]
 
+/-- `merge` with the larger root first (the `a₁ > a₂` branch). -/
+example : merge (Tree.Node Tree.Leaf 2 Tree.Leaf)
+    (Tree.Node Tree.Leaf 1 Tree.Leaf) =
+    Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1 Tree.Leaf := by
+  simp [merge, delLeft, replaceMin]
+
 /-- `merge` with the empty tree. -/
 example : merge (Tree.Leaf : Tree ℕ)
     (Tree.Node Tree.Leaf 2 Tree.Leaf) =
@@ -64,6 +70,13 @@ example : merge (Tree.Leaf : Tree ℕ)
 example : delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
     Tree.Leaf) =
     Tree.Node Tree.Leaf 2 Tree.Leaf := by
+  simp [delMin2, merge]
+
+/-- `delMin2` on a taller heap (`merge` recurses). -/
+example : delMin2 (Tree.Node (Tree.Node (Tree.Node Tree.Leaf 4 Tree.Leaf) 2
+    Tree.Leaf) 1 (Tree.Node Tree.Leaf 3 Tree.Leaf)) =
+    Tree.Node (Tree.Node Tree.Leaf 3 Tree.Leaf) 2
+      (Tree.Node Tree.Leaf 4 Tree.Leaf) := by
   simp [delMin2, merge]
 
 /-- `delMin2` preserves `braun`, `Heap`, and the multiset (theorem applications). -/
