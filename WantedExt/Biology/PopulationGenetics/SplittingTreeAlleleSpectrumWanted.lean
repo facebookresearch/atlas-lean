@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.SplittingTree
+public import Mathlib.Probability.ConditionalProbability
 
 /-!
 # Expected allelic frequency spectrum of a splitting tree at a fixed time
@@ -43,9 +44,10 @@ Lambert 2012, Corollaries 4.3 and 4.4 and Proposition 5.1). Consider the splitti
 neutral Poissonian mutations `measure PV hb hν`: one ancestor born at time `0`, i.i.d. lifetimes
 with law `PV` on `(0, ∞]` (`PV {0} = 0`), births of single children at rate `b > 0` during each
 life, and mutations at rate `ν > 0` along each life, each creating a new allele (the source writes
-`θ` for `ν`). Let `Λ = b PV`, let `ψ` be its Laplace exponent (`laplaceExponent`), let `W` be the
+`θ` for `ν`); individuals are haploid: each carries one allele and passes it on to each child it
+bears. Let `Λ = b PV`, let `ψ` be its Laplace exponent (`laplaceExponent`), let `W` be the
 scale function of `Λ` (`IsScaleFunction`: continuous on `[0, ∞)`, with Laplace transform `1 / ψ`
-beyond the largest root of `ψ`), and let `W_ν = clonalScale W ν`,
+beyond the largest root of `ψ`, `HasLaplace`), and let `W_ν = clonalScale W ν`,
 `W_ν(x) = e^{-ν x} W(x) + ν ∫_0^x W(y) e^{-ν y} dy`. At time `t`, let `N_t = popSize ω t` be the
 number of individuals alive, `Z_0(t) = ancestralCount ω t` the number of them that carry the
 ancestral allele, and `A_θ(k, t) = derivedAlleleCount ω t k` the number of derived alleles carried
