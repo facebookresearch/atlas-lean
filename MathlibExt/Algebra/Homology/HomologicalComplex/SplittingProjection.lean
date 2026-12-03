@@ -318,7 +318,8 @@ lemma normalizedHomologyProjectorComponent_map (s : Splitting K)
       (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i +
         s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i))
   rw [map_dNext_hom, map_prevD_hom]
-  simp only [Functor.map_sub, Functor.map_add, F.map_id]
+  simp only [Functor.mapHomologicalComplex_obj_X, Functor.map_sub,
+    Functor.map_add, F.map_id]
 
 /--
 Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D an additive
