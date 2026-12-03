@@ -8,16 +8,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Cohesive.Modal.Absolute
-import MathlibExt.CategoryTheory.Cohesive.Infinitesimal
+import MathlibExt.CategoryTheory.Cohesive.WithLeftExactModality
 import MathlibExt.CategoryTheory.Adjunction.AdjacentBeta
 import Mathlib.CategoryTheory.Adjunction.Limits
 import Mathlib.CategoryTheory.Comma.Arrow
 import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+import Mathlib.CategoryTheory.Limits.Types.Colimits
+import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Tests of the cohesive adjoint string
 
-The arrow category gives a nontrivial model: pieces take the target, global sections take
+The arrow category realizes the adjoint-string data: pieces take the target, global sections take
 the source, discrete objects are identity arrows, and codiscrete objects are terminal arrows.
 The tests retain arbitrary and independent category universes. No topos or closedness is used.
 -/
@@ -130,13 +132,6 @@ noncomputable def sourceTerminalAdj : (Arrow.leftFunc : Arrow C ⥤ C) ⊣ termi
     · simp [terminalArrow]
     · exact terminal.hom_ext _ _
 
-noncomputable def terminalArrowFullyFaithful : (terminalArrow C).FullyFaithful where
-  preimage f := f.left
-  map_preimage f := by
-    ext
-    · rfl
-    · exact terminal.hom_ext _ _
-
 @[instance_reducible]
 noncomputable def arrowCohesiveStructure : CohesiveStructure (Arrow C) C := by
   letI : (Arrow.rightFunc : Arrow C ⥤ C).IsRightAdjoint := (initialTargetAdj C).isRightAdjoint
@@ -151,12 +146,11 @@ noncomputable def arrowCohesiveStructure : CohesiveStructure (Arrow C) C := by
               adj₂ := diagonalSourceAdj C
               adj₃ := sourceTerminalAdj C } }
       preservesFiniteProducts_π₀ := inferInstance
-      fullyFaithfulDisc := diagonalFullyFaithful C
-      fullyFaithfulCodisc := terminalArrowFullyFaithful C }
+      fullyFaithfulDisc := diagonalFullyFaithful C }
 
 local instance : CohesiveStructure (Arrow C) C := arrowCohesiveStructure C
 
--- The modal carrier records the correct endpoint; this model does not identify source and target.
+-- The modal carrier records the correct endpoint; this fixture does not identify source and target.
 example (X : Arrow C) : (shape (Arrow C) C).obj X = Arrow.mk (𝟙 X.right) := rfl
 example (X : Arrow C) : (flat (Arrow C) C).obj X = Arrow.mk (𝟙 X.left) := rfl
 example (X : Arrow C) : (sharp (Arrow C) C).obj X = Arrow.mk (terminal.from X.left) := rfl
@@ -229,13 +223,44 @@ example : (sharpModality (Arrow C) C).unit = (sharp (Arrow C) C).η := rfl
 example : PreservesFiniteLimits (sharpModality (Arrow C) C).functor := inferInstance
 example : IsIso (sharpModality (Arrow C) C).toMonad.μ := inferInstance
 
--- The differential bundle accepts an independent choice of modality and retains that choice.
+-- The bundle pairs cohesion with any chosen left-exact modality.
 example (M : LeftExactModality (Arrow C)) :
-    letI : DifferentialCohesiveStructure (Arrow C) C :=
+    letI : CohesiveWithLeftExactModality (Arrow C) C :=
       { toCohesiveStructure := arrowCohesiveStructure C
-        infinitesimal := M }
-    DifferentialCohesive.Im (Arrow C) C = M := rfl
+        modality := M }
+    CohesiveWithLeftExactModality.modality (C := Arrow C) (D := C) = M := rfl
 
 end ArrowModel
+
+namespace SharpBoundary
+
+local instance : CohesiveStructure (Arrow (Type u)) (Type u) :=
+  arrowCohesiveStructure (Type u)
+
+def emptyArrow : Arrow (Type u) := Arrow.mk (𝟙 PEmpty.{u + 1})
+
+def emptyArrowIsInitial : IsInitial emptyArrow :=
+  IsInitial.ofUniqueHom
+    (fun Y ↦ Arrow.homMk (↾fun x ↦ PEmpty.elim x) (↾fun x ↦ PEmpty.elim x)
+      (by ext x; exact PEmpty.elim x))
+    (by intro Y f; ext x <;> exact PEmpty.elim x)
+
+-- The sharp image of this initial arrow has a terminal right endpoint. A map back would
+-- send an element of the terminal type to PEmpty.
+theorem noMapFromSharpInitial :
+    ¬ Nonempty ((sharp (Arrow (Type u)) (Type u)).obj emptyArrow ⟶ emptyArrow) := by
+  rintro ⟨f⟩
+  exact PEmpty.elim (f.right ((terminal.from PUnit.{u + 1}) PUnit.unit))
+
+-- A left adjoint would transpose the initial object's map to its right-adjoint image
+-- into the forbidden arrow above.
+theorem sharpIsNotLeftAdjoint :
+    ¬ (sharp (Arrow (Type u)) (Type u)).toFunctor.IsLeftAdjoint := by
+  intro h
+  obtain ⟨R, ⟨a⟩⟩ := h.exists_rightAdjoint
+  exact noMapFromSharpInitial
+    ⟨(a.homEquiv emptyArrow emptyArrow).symm (emptyArrowIsInitial.to (R.obj emptyArrow))⟩
+
+end SharpBoundary
 
 end CategoryTheory.Cohesive.BasicTests

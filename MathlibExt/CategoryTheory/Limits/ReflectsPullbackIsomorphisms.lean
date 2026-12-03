@@ -15,12 +15,12 @@ public import Mathlib.CategoryTheory.Comma.Over.Pullback
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
-# Reflecting isomorphisms from a chosen pullback
+# Reflecting isomorphisms through a chosen pullback
 
-If base change along `f` reflects isomorphisms in slice categories, invertibility of the first
-projection of any supplied pullback square implies invertibility of the opposite map `g`.
-Only pullbacks along `f` are required to form that base-change functor. The comparison with its
-selected pullback uses the caller's original square.
+Given a square `IsPullback fst snd f g`, conservative base change
+`Over.pullback f` and invertibility of `fst` imply invertibility of `g`.
+Only pullbacks along `f` are required. The proof compares the specified square
+with the pullback chosen by the base-change functor.
 -/
 
 @[expose] public section
@@ -36,8 +36,8 @@ open Limits
 variable {C : Type u} [Category.{v} C] {P X Y Z : C}
   {fst : P ⟶ X} {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z}
 
-/-- A pullback projection detects invertibility of the opposite map when the actual
-base-change functor reflects isomorphisms. The supplied pullback may be any choice. -/
+/-- Given `IsPullback fst snd f g` and invertible `fst`, conservativity of
+`Over.pullback f` implies invertibility of `g`. Only `HasPullbacksAlong f` is required. -/
 theorem IsPullback.isIso_right_of_reflectsIsomorphisms
     (h : IsPullback fst snd f g) [HasPullbacksAlong f]
     [(Over.pullback f).ReflectsIsomorphisms] [IsIso fst] : IsIso g := by

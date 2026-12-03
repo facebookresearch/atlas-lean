@@ -22,12 +22,15 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 /-!
 # Left-exact reflective modalities
 
-A coherently idempotent pointed endofunctor has a genuine idempotent monad structure.
-A left-exact modality additionally requires preservation of finite limits. The functor,
-unit and inverse image-unit multiplication are retained in both presentations.
+A left-exact modality consists of an endofunctor `F`, a natural unit `η`,
+coherence `F.map (η.app X) = η.app (F.obj X)`, invertible image units, and
+preservation of finite limits. The multiplication `inv (η.app (F.obj X))`
+gives its idempotent monad presentation.
 
-The factorization and induction proofs reuse the generic pointed-endofunctor API. They
-require no cohesive structure, scalar object, or choice of a concrete geometric model.
+The inverse construction takes an idempotent monad whose functor preserves
+finite limits. The two presentations agree on the functor, unit and multiplication.
+Extension to a target with invertible unit uses `PointedEndofunctor.factor`;
+precomposition with the unit gives `PointedEndofunctor.homEquiv`.
 -/
 
 @[expose] public section
@@ -41,9 +44,8 @@ namespace CategoryTheory
 
 universe v u
 
-/-- A left-exact reflective modality, presented as a coherently idempotent pointed endofunctor.
-This presentation is convenient for concrete presheaf and sheaf models where the endofunctor and
-its unit are easier to construct than the reflective subcategory. -/
+/-- An endofunctor `F` with a natural unit `η`, coherence `F.map (η.app X) = η.app (F.obj X)`,
+invertible image units `η.app (F.obj X)`, and preservation of finite limits. -/
 structure LeftExactModality (C : Type u) [Category.{v} C] where
   /-- The modal reflector, regarded as an endofunctor. -/
   functor : C ⥤ C
@@ -60,9 +62,8 @@ namespace LeftExactModality
 
 variable {C : Type u} [Category.{v} C] (M : LeftExactModality C)
 
-/-- An idempotent monad whose functor preserves finite limits determines a left-exact modality.
-The monad laws identify its two unit maps on a reflected object, while invertibility of the
-multiplication makes that common unit invertible. -/
+/-- An idempotent monad preserving finite limits gives a left-exact modality
+with functor `T.toFunctor` and unit `T.η`. -/
 noncomputable def ofIdempotentMonad
     (T : Monad C) [IsIso T.μ] [PreservesFiniteLimits T.toFunctor] :
     LeftExactModality C where
@@ -73,34 +74,32 @@ noncomputable def ofIdempotentMonad
     isIso_of_comp_hom_eq_id (T.μ.app X) (T.left_unit X)
   preservesFiniteLimits := inferInstance
 
-/-- An object is modal when the unit into its reflection is invertible. -/
+/-- An object `X` is modal exactly when `M.unit.app X` is invertible. -/
 abbrev IsModal (X : C) : Prop := IsIso (M.unit.app X)
 
-/-- Extend a map into a modal object uniquely across the modality unit. -/
+/-- For a target `Y` with invertible unit,
+`M.factor f = M.functor.map f ≫ inv (M.unit.app Y)`. -/
 def factor {X Y : C} [hY : IsIso (M.unit.app Y)] (f : X ⟶ Y) : M.functor.obj X ⟶ Y :=
-  M.functor.map f ≫
-    @inv C _ Y (M.functor.obj Y) (M.unit.app Y) hY
+  PointedEndofunctor.factor M.functor M.unit f
 
-/-- Modal extension agrees with the original map after precomposition by the unit. -/
+/-- The extension satisfies `M.unit.app X ≫ M.factor f = f`. -/
 @[reassoc (attr := simp)]
 theorem unit_factor {X Y : C} [IsIso (M.unit.app Y)] (f : X ⟶ Y) :
-    M.unit.app X ≫ M.factor f = f := by
-  rw [factor]
-  exact PointedEndofunctor.unit_factor M.functor M.unit f
+    M.unit.app X ≫ M.factor f = f :=
+  PointedEndofunctor.unit_factor M.functor M.unit f
 
-/-- Modal extension is the unique factorization through the modality unit. -/
+/-- If `M.unit.app X ≫ g = f`, then `g = M.factor f` for a target with invertible unit. -/
 theorem factor_unique {X Y : C} [hY : IsIso (M.unit.app Y)] (f : X ⟶ Y)
     (g : M.functor.obj X ⟶ Y) (hg : M.unit.app X ≫ g = f) :
     g = M.factor f := by
   exact PointedEndofunctor.factor_unique M.functor M.unit (M.map_unit X) f g hg
 
-/-- Modal induction: maps from `X` to a modal target are equivalently maps from `Im X` to it. -/
+/-- Precomposition by `M.unit.app X` gives
+`(M.functor.obj X ⟶ Y) ≃ (X ⟶ Y)` for a target `Y` with invertible unit.
+The inverse is `M.factor`. -/
 def homEquiv {X Y : C} [IsIso (M.unit.app Y)] :
-    (M.functor.obj X ⟶ Y) ≃ (X ⟶ Y) where
-  toFun g := M.unit.app X ≫ g
-  invFun := M.factor
-  left_inv g := (M.factor_unique _ g rfl).symm
-  right_inv := M.unit_factor
+    (M.functor.obj X ⟶ Y) ≃ (X ⟶ Y) :=
+  PointedEndofunctor.homEquiv M.functor M.unit (M.map_unit X)
 
 @[simp]
 theorem homEquiv_apply {X Y : C} [IsIso (M.unit.app Y)]
@@ -113,20 +112,20 @@ theorem homEquiv_symm_apply {X Y : C} [IsIso (M.unit.app Y)] (f : X ⟶ Y) :
     M.homEquiv.symm f = M.factor f :=
   rfl
 
-/-- Modal extension commutes with postcomposition by a map between modal targets. -/
+/-- For targets with invertible units, `M.factor (f ≫ g) = M.factor f ≫ g`. -/
 @[reassoc]
 theorem factor_comp {X Y Z : C} [IsIso (M.unit.app Y)] [IsIso (M.unit.app Z)]
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     M.factor (f ≫ g) = M.factor f ≫ g :=
   PointedEndofunctor.factor_comp M.functor M.unit f g
 
-/-- Modal extension is natural under precomposition in its source. -/
+/-- Extension satisfies `M.factor (h ≫ f) = M.functor.map h ≫ M.factor f`. -/
 theorem factor_precomp {W X Y : C} [IsIso (M.unit.app Y)]
     (h : W ⟶ X) (f : X ⟶ Y) :
     M.factor (h ≫ f) = M.functor.map h ≫ M.factor f := by
   exact PointedEndofunctor.factor_precomp M.functor M.unit h f
 
-/-- Factoring the modality unit itself gives the identity of the reflected object. -/
+/-- Using invertibility of the image unit, `M.factor (M.unit.app X) = 𝟙 (M.functor.obj X)`. -/
 @[simp]
 theorem factor_unit (X : C) :
     letI := M.unit_functor_isIso X
@@ -134,7 +133,7 @@ theorem factor_unit (X : C) :
   let := M.unit_functor_isIso X
   exact (M.factor_unique (M.unit.app X) (𝟙 _) (Category.comp_id _)).symm
 
-/-- The modality functor preserves finite limits. -/
+/-- The endofunctor `M.functor` preserves finite limits. -/
 instance : PreservesFiniteLimits M.functor :=
   M.preservesFiniteLimits
 
@@ -145,42 +144,41 @@ namespace LeftExactModality
 
 variable {C : Type u} [Category.{v} C] (M : LeftExactModality C)
 
-/-- The actual given unit coherence and image-unit invertibility construct
-the original modality's idempotent monad. -/
+/-- The monad with functor `M.functor`, unit `M.unit`, and multiplication
+`μ.app X = inv (M.unit.app (M.functor.obj X))`. -/
 abbrev toMonad : Monad C :=
   Monad.ofCoherentUnit M.functor M.unit M.map_unit M.unit_functor_isIso
 
-/-- The monad's actual functor is exactly the original modality functor. -/
+/-- The underlying functor of `M.toMonad` is `M.functor`. -/
 @[simp]
 theorem toMonad_functor : M.toMonad.toFunctor = M.functor :=
   rfl
 
-/-- The monad's actual unit is exactly the original modality unit. -/
+/-- The unit of `M.toMonad` is `M.unit`. -/
 @[simp]
 theorem toMonad_unit : M.toMonad.η = M.unit :=
   rfl
 
-/-- The monad's actual multiplication is the inverse original image unit. -/
+/-- The multiplication of `M.toMonad` at `X` is
+`inv (M.unit.app (M.functor.obj X))`. -/
 @[simp]
 theorem toMonad_mul_app (X : C) :
     M.toMonad.μ.app X =
       @inv C _ _ _ (M.unit.app (M.functor.obj X)) (M.unit_functor_isIso X) :=
   rfl
 
-/-- The actual monad retains the given primitive finite-limit preservation. -/
+/-- The underlying functor of `M.toMonad` preserves finite limits. -/
 instance toMonadPreservesFiniteLimits : PreservesFiniteLimits M.toMonad.toFunctor :=
   M.preservesFiniteLimits
 
-/-- The actual monad presentation recovers the exact original modality,
-including its functor, unit and primitive finite-limit law. -/
+/-- The pointed presentation is recovered by `ofIdempotentMonad M.toMonad = M`. -/
 @[simp]
 theorem ofIdempotentMonad_toMonad : ofIdempotentMonad M.toMonad = M := by
   cases M
   rfl
 
-/-- The pointed modality presentation of an actual idempotent left-exact
-monad compares back to that monad, with identity functor and unit maps and
-the original multiplication. -/
+/-- The isomorphism `(ofIdempotentMonad T).toMonad ≅ T` has identity components
+in both directions. Its reconstructed unit and multiplication equal those of `T`. -/
 def monadPresentationIso (T : Monad C) [IsIso T.μ] [PreservesFiniteLimits T.toFunctor] :
     (ofIdempotentMonad T).toMonad ≅ T :=
   MonadIso.mk (Iso.refl T.toFunctor)
