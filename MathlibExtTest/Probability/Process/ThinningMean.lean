@@ -17,7 +17,8 @@ import Mathlib.Tactic.NormNum
 
 * Keeping each of `3` points with probability `1 / 2`, by independent fair coins, keeps `3 / 2`
   points on average.
-* Marks that are always `true` keep every point: the thinning has the expectation of the process.
+* Marks that are always `true` keep every point, so the thinning has the expectation of the
+  process.
 -/
 
 set_option autoImplicit false
@@ -46,6 +47,12 @@ example (t : ℝ≥0) :
   simp
 
 /-- Marks that are always `true` keep every point. -/
+example {Ω : Type*} (N : ℝ≥0 → Ω → ℕ) (t : ℝ≥0) (ω : Ω) :
+    PoissonProcess.thinning N (fun _ _ ↦ true) t ω = N t ω := by
+  simp [PoissonProcess.thinning]
+
+/-- With marks that are always `true`, the thinning has the expected number of points of the
+process. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
     {N : ℝ≥0 → Ω → ℕ} {t : ℝ≥0} (hN : AEMeasurable (N t) P) :
     ∫⁻ ω, (PoissonProcess.thinning N (fun _ _ ↦ true) t ω : ℝ≥0∞) ∂P =
