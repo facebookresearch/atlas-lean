@@ -112,7 +112,13 @@ def generationsLaw (q : I) : ℕ → ℕ → ℕ → PMF (List ℕ)
 index case: `m₁ = 1` and `s₁ = n - 1`; given `mᵢ` infectives and `sᵢ` susceptibles in generation
 `i`, `mᵢ₊₁` has the binomial law `Bin(sᵢ, 1 - q ^ mᵢ)` (the number of the `sᵢ` susceptibles that do
 not escape, each escaping independently with probability `q ^ mᵢ`), and `sᵢ₊₁ = sᵢ - mᵢ₊₁`. (For
-`n = 0` it is the point mass at the chain `[1]`.) -/
+`n = 0` it is the point mass at the chain `[1]`.)
+
+Source: C. Fraser (2007), Methods: the discrete-generation Reed–Frost model, in which a
+susceptible escapes infection in a generation with probability `(Q_n) ^ m` when `m` members were
+infected in the previous one, from one index case (`m₁ = 1`), and Eq. (24), the probability of a
+chain as the product of the conditional probabilities of its successive generations, which the
+text calls products of binomials. -/
 def householdChain (q : I) (n : ℕ) : PMF (List ℕ) :=
   (generationsLaw q (n - 1) 1 (n - 1)).map (List.cons 1)
 
@@ -220,7 +226,10 @@ theorem householdChain_support (q : I) {n : ℕ} (hn : 1 ≤ n) (c : List ℕ)
 
 /-- **Size-biased weights of household sizes in the Reed–Frost household model.** For real `k n`,
 `k̃ n = n k n / ∑_{m=1}^{nmax} m k m` for `1 ≤ n ≤ nmax`, with `x / 0 = 0`, so that `k̃ n = 0` for
-every `n` when `∑_{m=1}^{nmax} m k m = 0`; and `k̃ n = 0` for every other `n`. -/
+every `n` when `∑_{m=1}^{nmax} m k m = 0`; and `k̃ n = 0` for every other `n`.
+
+Source: C. Fraser (2007), Methods, Eq. (29), for the formula, whose sum runs over all household
+sizes; the convention `x / 0 = 0` is not Fraser's. -/
 def sizeBiased (nmax : ℕ) (k : ℕ → ℝ) (n : ℕ) : ℝ :=
   if n ∈ Icc 1 nmax then n * k n / ∑ m ∈ Icc 1 nmax, m * k m else 0
 
@@ -228,7 +237,9 @@ def sizeBiased (nmax : ℕ) (k : ℕ → ℝ) (n : ℕ) : ℝ :=
 `ρ n ≥ 0`, the weight `f (n, c) = k̃ n Pr(c | n)` of a state `X = (n, c)`, a household size `n`
 and a chain `c`, where `k̃ = sizeBiased nmax k` and `Pr(c | n)` is the probability of `c` under the
 Reed–Frost household chain law `householdChain` of a household of `n` members with escape
-probability `exp (-ρ n)`. -/
+probability `exp (-ρ n)`.
+
+Source: C. Fraser (2007), Methods, Eq. (30). -/
 def stateLaw (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (X : ℕ × List ℕ) : ℝ :=
   sizeBiased nmax k X.1 * (householdChain (escapeProb (ρ X.1)) X.1 X.2).toReal
 
@@ -238,10 +249,12 @@ def generation (c : List ℕ) (i : ℕ) : ℕ :=
   if i = 0 then 0 else c.getD (i - 1) 0
 
 /-- **Generation weights of the Reed–Frost household model.** For real `k n` and within-household
-parameters `ρ n ≥ 0`, the sum `μᵢ = ∑_X mᵢ f X` over all states `X = (n, c)`, where
-`f = stateLaw nmax k ρ` is the weight of a Reed–Frost household state and `mᵢ` is the size of
-generation `i` of the chain `c`: the `i`-th entry of the list `c`, and `0` when `i = 0` or `c` has
-fewer than `i` entries. -/
+parameters `ρ n ≥ 0`, the sum `μᵢ = ∑_X mᵢ f X` over all states `X = (n, c)`, with the convention
+that the sum of a non-summable family is `0`, where `f = stateLaw nmax k ρ` is the weight of a
+Reed–Frost household state and `mᵢ` is the size of generation `i` of the chain `c`: the `i`-th
+entry of the list `c`, and `0` when `i = 0` or `c` has fewer than `i` entries.
+
+Source: C. Fraser (2007), Methods, Eq. (32). -/
 def generationMean (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (i : ℕ) : ℝ :=
   ∑' X : ℕ × List ℕ, (generation X.2 i : ℝ) * stateLaw nmax k ρ X
 
@@ -545,10 +558,10 @@ theorem sum_generationMean (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, 
 
 end Model
 
-/-- **Reed–Frost chain probabilities in size-biased households** (Fraser 2007, Methods,
-Eqs. (24), (25), (29), (30), (32)). Let `nmax : ℕ`, let `k n ≥ 0` be the fractions of households
-of `n` members, with `∑_{n=1}^{nmax} k n = 1`, and let `ρ n ≥ 0` and `Q n = exp (-ρ n)`. Write
-`f = stateLaw nmax k ρ`, `k̃ = sizeBiased nmax k` and `μᵢ = generationMean nmax k ρ i`.
+/-- **Reed–Frost chain probabilities in size-biased households.** Let `nmax : ℕ`, let `k n ≥ 0` be
+the fractions of households of `n` members, with `∑_{n=1}^{nmax} k n = 1`, and let `ρ n ≥ 0` and
+`Q n = exp (-ρ n)`. Write `f = stateLaw nmax k ρ`, `k̃ = sizeBiased nmax k` and
+`μᵢ = generationMean nmax k ρ i`.
 
 1. (Proposition 1) For `n ≥ 1` and all `m s : ℕ → ℕ`, written `mᵢ = m i` and `sᵢ = s i`, with
    `m₁ = 1`, `s₁ = n - 1`, and `sᵢ₊₁ = sᵢ - mᵢ₊₁` and `mᵢ₊₁ ≤ sᵢ` for `1 ≤ i < n`, the Reed–Frost
@@ -564,7 +577,12 @@ of `n` members, with `∑_{n=1}^{nmax} k n = 1`, and let `ρ n ≥ 0` and `Q n =
 4. `μ₁ = 1`.
 5. `μᵢ = 0` for every `i > nmax`, and `∑_{i=1}^{nmax} μᵢ = ∑_X |c| f X`, summed over all states
    `X = (n, c)`, where `|c|` is the sum of the entries of the chain `c`, its total number of
-   cases. -/
+   cases.
+
+Source: C. Fraser (2007), Methods: Eqs. (24), (29), (30) and (32); the text's Reed–Frost escape
+probability `(Q_n) ^ m` per generation, by which `mᵢ₊₁` has success probability `1 - (Q_n) ^ mᵢ`
+(Eq. (25) prints `(Q_n) ^ m_i` as the binomial's parameter); the size-biased law as the law of the
+household size of an individual sampled at random; and `μ = ∑ᵢ μᵢ`, stated after Eq. (32). -/
 theorem reed_frost_household_chains (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0)
     (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1) :
     (∀ n, 1 ≤ n → ∀ m s : ℕ → ℕ, m 1 = 1 → s 1 = n - 1 →
