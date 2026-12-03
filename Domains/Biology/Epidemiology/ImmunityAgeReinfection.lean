@@ -418,9 +418,8 @@ theorem reproductionNumber_eq (hp : p.Admissible) (βbar : ℝ) :
   simp only [diseaseFreeEquilibrium]
   field_simp
 
-/-- Under `Params.Admissible`, `R₀ = 1 + c (β̄ - β̄*)` with `c = u K α J / ((σ + u) (α + u))`,
-which is positive (`reproductionNumber_coeff_pos`): `R₀` is an increasing affine function of the
-reinfection scale, equal to `1` at `β̄*`. -/
+-- Under `Params.Admissible`, `R₀ = 1 + c (β̄ - β̄*)` with `c = u K α J / ((σ + u) (α + u)) > 0`
+-- (`reproductionNumber_coeff_pos`): `R₀` is increasing and affine in `β̄`, equal to `1` at `β̄*`.
 theorem reproductionNumber_eq_one_add (hp : p.Admissible) (βbar : ℝ) :
     p.reproductionNumber βbar = 1 + p.u * p.infectivity * p.α * p.reinfectionIntegral /
       ((p.σ + p.u) * (p.α + p.u)) * (βbar - p.criticalBeta) := by
@@ -445,7 +444,7 @@ theorem reproductionNumber_coeff_pos (hp : p.Admissible) :
   have hJ := reinfectionIntegral_pos hp
   positivity
 
-/-- Under `Params.Admissible`, `R₀ = 1` at the critical reinfection scale `β̄*`. -/
+-- Under `Params.Admissible`, `R₀ = 1` at the critical reinfection scale `β̄*`.
 theorem reproductionNumber_criticalBeta (hp : p.Admissible) :
     p.reproductionNumber p.criticalBeta = 1 := by
   rw [reproductionNumber_eq_one_add hp]
@@ -479,7 +478,7 @@ theorem reproductionNumber_eq_one_iff (hp : p.Admissible) {βbar : ℝ} :
   · intro h
     simp [h]
 
-/-- Under `Params.Admissible`, `R₀ > 1` exactly above the critical reinfection scale `β̄*`. -/
+-- Under `Params.Admissible`, `R₀ > 1` exactly above the critical reinfection scale `β̄*`.
 theorem one_lt_reproductionNumber_iff (hp : p.Admissible) {βbar : ℝ} :
     1 < p.reproductionNumber βbar ↔ p.criticalBeta < βbar := by
   rw [reproductionNumber_eq_one_add hp]
