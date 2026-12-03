@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for connective horizontal truncation maps. These authored declarations use the native truncation functors, the actual right-derived functor and the established singleton comparison.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "dependency_reference": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "commit": "5e0e570666db21b18c07a611e72c72d8e4de4c5b",
+    "pull_request": 16929,
+    "paths": [
+      "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
+      "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
+      "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
+      "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncation.lean"
+    ]
+  },
+  "files": [
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsHorizontalTruncation.lean",
+      "published_sha256": "84eb2f7c8f758bfdab8ba57e7b3a0b3c4f7591afdd4e7ca9b59d879b1172b31f",
+      "classification": "authored glue using native Mathlib truncation and right-derived APIs",
+      "authors": [
+        "@toskua",
+        "OpenAI Codex"
+      ],
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusHorizontalTruncation.lean",
+      "published_sha256": "54c42001d529e19d4d94bc1a972fc700b52d6fd1aaf7076aeaf34d709e9a0982",
+      "classification": "authored glue using native Mathlib truncation and right-derived APIs",
+      "authors": [
+        "@toskua",
+        "OpenAI Codex"
+      ],
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsHorizontalTruncationTests.lean",
+      "published_sha256": "363b964ebfe1158f2fea66ef7c0289437d3df61c47de78175a820510bbdbef20",
+      "classification": "authored typed clients for full abelian small etale sheaf coefficients",
+      "authors": [
+        "@toskua",
+        "OpenAI Codex"
+      ],
+      "has_imported_legacy_origin_row": false
+    }
+  ]
+}
