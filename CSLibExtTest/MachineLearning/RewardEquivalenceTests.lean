@@ -20,8 +20,9 @@ Checks of `rewardSetoid` and its characterizations: shifting a reward by a funct
 prompt gives an equivalent reward, as for `x ^ 2 + y` and `y` on `ℝ × ℝ`; the setoid gives
 reflexivity, symmetry and transitivity through Mathlib's `Setoid` API; `x * y` and `0` on
 `ℝ × ℝ` are not equivalent, so the relation is not trivial and has at least two classes; with
-no responses, all rewards are equivalent; and the equivalence classes partition the rewards
-(Mathlib's `Setoid.isPartition_classes`).
+no responses, all rewards are equivalent; the equivalence classes partition the rewards
+(Mathlib's `Setoid.isPartition_classes`); and equivalent rewards are those with the same image in
+the quotient vector space by the rewards that depend on the prompt alone.
 -/
 
 namespace Cslib.MachineLearning
@@ -62,5 +63,14 @@ example {X : Type*} (r r' : X × Empty → ℝ) : rewardSetoid X Empty r r' :=
 -- one of them.
 example {X Y : Type*} : Setoid.IsPartition (rewardSetoid X Y).classes :=
   Setoid.isPartition_classes _
+
+-- Equivalent rewards are those with the same image in the quotient vector space by the rewards
+-- that depend on the prompt alone.
+example {X Y : Type*} (r r' : X × Y → ℝ) :
+    rewardSetoid X Y r r' ↔
+      (Submodule.Quotient.mk r :
+          (X × Y → ℝ) ⧸ LinearMap.range (LinearMap.funLeft ℝ ℝ (Prod.fst : X × Y → X))) =
+        Submodule.Quotient.mk r' := by
+  rw [rewardSetoid_eq_quotientRel, Submodule.quotientRel_def, Submodule.Quotient.eq]
 
 end Cslib.MachineLearning

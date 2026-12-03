@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.Algebra.Module.Submodule.Range
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Quotient.Defs
 
 /-!
 # Equivalent reward functions
@@ -32,6 +35,10 @@ its type (Mathlib's `Setoid.isPartition_classes`).
   and `y`.
 * `rewardSetoid_iff_forall_sub_eq`: equivalently, the difference `r (x, y) - r' (x, y)` does not
   depend on the response `y`.
+* `rewardSetoid_eq_quotientRel`: `rewardSetoid X Y` is Mathlib's quotient relation
+  `Submodule.quotientRel` by the subspace of rewards that depend on the prompt alone, the range of
+  `LinearMap.funLeft ℝ ℝ Prod.fst`, so its classes are the elements of the quotient vector space
+  by that subspace.
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, Advances in Neural
@@ -84,5 +91,18 @@ theorem rewardSetoid_iff_forall_sub_eq {r r' : X × Y → ℝ} :
   dsimp only
   rw [dite_eq_left ⟨y⟩]
   exact h x y _
+
+-- The relation is Mathlib's quotient relation by the subspace of rewards that depend on the
+-- prompt alone, the rewards `g ∘ Prod.fst` for `g : X → ℝ`.
+theorem rewardSetoid_eq_quotientRel :
+    rewardSetoid X Y =
+      (LinearMap.range (LinearMap.funLeft ℝ ℝ (Prod.fst : X × Y → X))).quotientRel := by
+  ext r r'
+  rw [Submodule.quotientRel_def, LinearMap.mem_range, rewardSetoid_apply]
+  constructor
+  · rintro ⟨f, hf⟩
+    exact ⟨f, funext fun p ↦ (hf p.1 p.2).symm⟩
+  · rintro ⟨f, hf⟩
+    exact ⟨f, fun x y ↦ (congrFun hf (x, y)).symm⟩
 
 end Cslib.MachineLearning
