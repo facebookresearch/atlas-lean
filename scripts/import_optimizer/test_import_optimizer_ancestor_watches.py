@@ -95,21 +95,27 @@ class Watches:
         watches = self
 
         class Queue:
+            """Reports only on its own registrations, as a kqueue does."""
+
+            def __init__(self) -> None:
+                self.registered: dict[int, types.SimpleNamespace] = {}
+
             def control(self, changes, count, timeout):
                 if changes is not None:
                     if watches.arm_errno is not None:
                         raise OSError(watches.arm_errno, REAL_OS.strerror(watches.arm_errno))
                     watches.armed.append({watches.open_fds[change.ident] for change in changes})
+                    self.registered.update((change.ident, change) for change in changes)
                     watches.registered.update((change.ident, change) for change in changes)
                     if watches.on_arm:
                         watches.on_arm(len(watches.armed))
                     return []
                 ready = []
-                for fd, path in watches.open_fds.items():
-                    asked = watches.registered[fd].fflags if fd in watches.registered else 0
-                    if path in watches.events and watches.events[path] & asked:
+                for fd, change in self.registered.items():
+                    path = watches.open_fds.get(fd)
+                    if path in watches.events and watches.events[path] & change.fflags:
                         ready.append(types.SimpleNamespace(ident=fd, flags=0,
-                                                           fflags=watches.events.pop(path) & asked))
+                                                           fflags=watches.events.pop(path) & change.fflags))
                 return ready[:count]
 
             def close(self) -> None:
@@ -279,8 +285,9 @@ class AncestorWatchTests(unittest.TestCase):
                             self.guard(fs, watches)
                     else:
                         self.guard(fs, watches)
+                        # The canonical directory is watched by the second guard.
+                        self.assertIn(self.project, watches.armed[-1])
                 self.assertTrue(all(link not in armed for armed in watches.armed))
-                self.assertIn(self.project, watches.armed[-1])
 
     def test_an_input_directory_keeps_its_strict_stamps_with_its_watch_armed(self) -> None:
         for name, window in (("before arming", True), ("while guarded", False)):
