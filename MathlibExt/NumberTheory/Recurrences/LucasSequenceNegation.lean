@@ -40,7 +40,8 @@ no coprimality of $P$ and $Q$ is needed.
 
 namespace MetaMathlibExt
 
-private theorem lucasU_two (L : LucasSequenceParams) : lucasU L 2 = L.p := by
+/-- **Second Lucas term.** For integer parameters $P$ and $Q \ne 0$, $U_2 = P$. -/
+public theorem lucasU_two (L : LucasSequenceParams) : lucasU L 2 = L.p := by
   rw [lucasU_add_two L 0, lucasU_zero, lucasU_one, mul_one, mul_zero, sub_zero]
 
 /-- **Lucas sequences under negation of the first parameter.** For integers $P$ and $Q \ne 0$ and
@@ -119,7 +120,8 @@ private theorem lucasV_growth_of_pos (L : LucasSequenceParams) (hp : 0 < L.p)
     (by rw [lucasV_zero]; decide) (by rwa [lucasV_one])
     (by rw [lucasV_zero, lucasV_one, mul_comm L.p 2])
 
-private theorem lucasU_three (L : LucasSequenceParams) : lucasU L 3 = L.p ^ 2 - L.q := by
+/-- **Third Lucas term.** For integer parameters $P$ and $Q \ne 0$, $U_3 = P^2 - Q$. -/
+public theorem lucasU_three (L : LucasSequenceParams) : lucasU L 3 = L.p ^ 2 - L.q := by
   rw [lucasU_add_two L 1, lucasU_two, lucasU_one, pow_two, mul_one]
 
 private theorem three_le_abs_lucasU_three (L : LucasSequenceParams) (hP : L.p ≠ 0)
