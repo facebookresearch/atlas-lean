@@ -80,7 +80,8 @@ strategy of the `n`-player game with baseline `l`, slope `s` and convergence fac
 every entry `p S j` with `j < n` lies in `[0, 1]`, `φ ≠ 0` and, for every `j < n`,
 `p_{C,j} = 1 + φ ((1 - s)(l - a_j) - (n - j - 1)/(n - 1) (b_{j+1} - a_j))` and
 `p_{D,j} = φ ((1 - s)(l - b_j) + j/(n - 1) (b_j - a_{j-1}))`. Here `j - 1` is truncated
-subtraction, which only occurs with the coefficient `j = 0`, and `x / 0 = 0`.
+subtraction, which matters only for `j = 0`, where the coefficient `j/(n - 1)` is `0`; the value
+`b_n` taken for `j = n - 1` also has coefficient `0`; and `x / 0 = 0`.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, J. Theor. Biol. 374 (2015), 115–124,
 Section 2.1 and Eq. (1). -/
@@ -696,9 +697,9 @@ co-players cooperate, and write `π_k(N)` for player `k`'s mean payoff over the 
   `(∑_{k ≠ i} π_k) / (n - 1) = s π_i + (1 - s) l`.
 2. If every player `k` uses a zero-determinant strategy with the same baseline `l` and slope
   `s`, where `s ≠ 1` and `(n - 1) s ≠ -1`, and every `π_k(N)` converges to some `π_k`, then
-  every `π_k` is `l`. If every player uses the same zero-determinant strategy `p`, with slope
-  `s ≠ 1`, from the second round on and cooperates in the first round with the same probability
-  `p₀` (`memoryOne`), then every `π_k(N)` converges to `l`.
+  every `π_k` is `l`. If every player uses the same zero-determinant strategy `p`, with
+  baseline `l` and slope `s ≠ 1`, from the second round on, and cooperates in the first round
+  with the same probability `p₀` (`memoryOne`), then every `π_k(N)` converges to `l`.
 3. In the linear public goods game, `a j = r c (j + 1) / n - c` and `b j = r c j / n` with
   `c > 0` and `r > 1`: the payoffs form a social dilemma (`IsSocialDilemma`); proportional
   Tit-for-Tat, `p_{C,j} = p_{D,j} = j / (n - 1)`, is a zero-determinant strategy with slope `1`,

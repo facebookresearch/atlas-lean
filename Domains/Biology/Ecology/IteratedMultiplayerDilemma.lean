@@ -251,7 +251,7 @@ theorem numCoopOthers_add_ite (x : Fin n → Bool) (k : Fin n) :
 /- The co-players' total payoff in a round depends only on player `i`'s own action and on the
 number `j` of her cooperating co-players: it is `j a_j + (n - 1 - j) b_{j+1}` if she cooperates
 and `j a_{j-1} + (n - 1 - j) b_j` if she defects (with truncated subtraction `j - 1`, which
-only occurs with the coefficient `j = 0`). -/
+matters only for `j = 0`, where the coefficient `j` is `0`). -/
 theorem sum_erase_stagePayoff (a b : ℕ → ℝ) (x : Fin n → Bool) (i : Fin n) :
     ∑ k ∈ univ.erase i, stagePayoff a b x k =
       if x i = true then
