@@ -161,8 +161,11 @@ noncomputable def objective (ρ : PMF X) (r : X × Y → ℝ) (πref : X → PMF
     (π : X → PMF Y) : EReal :=
   ∑ x, ((ρ x).toReal : EReal) * promptObjective r πref β x (π x)
 
-/-- **The KL-regularized reward objective is less than infinity.** In the setting of `objective`,
-for every real $\beta \ge 0$ and every policy $\pi$, the KL-regularized reward objective satisfies
+/-- **The KL-regularized reward objective is less than infinity.** Let $X$ and $Y$ be finite types,
+$Y$ with a σ-algebra in which every singleton is measurable, $\rho$ a probability mass function on
+$X$, $r : X \times Y \to \mathbb{R}$ a reward, and $\pi_{\mathrm{ref}}$ and $\pi$ policies, maps
+assigning to each prompt $x$ a probability mass function $\pi(\cdot \mid x)$ on $Y$. Then for
+every real $\beta \ge 0$ the KL-regularized reward objective $J_\beta(\pi)$ (`objective`) satisfies
 $J_\beta(\pi) < \infty$, that is, $J_\beta(\pi) \in [-\infty, \infty)$.
 
 Source: the objective is that of R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and
@@ -186,8 +189,11 @@ theorem objective_lt_top (ρ : PMF X) (r : X × Y → ℝ) (πref π : X → PMF
   exact Finset.sum_induction _ (· ≠ ⊤) (fun _ _ ha hb => EReal.add_ne_top ha hb)
     EReal.zero_ne_top fun x _ => hterm x
 
-/-- **Absolute continuity criterion for the KL-regularized reward objective.** In the setting of
-`objective`, for every real $\beta > 0$ and every policy $\pi$, the KL-regularized reward objective
+/-- **Absolute continuity criterion for the KL-regularized reward objective.** Let $X$ and $Y$ be
+finite types, $Y$ with a σ-algebra in which every singleton is measurable, $\rho$ a probability
+mass function on $X$, $r : X \times Y \to \mathbb{R}$ a reward, and $\pi_{\mathrm{ref}}$ and $\pi$
+policies, maps assigning to each prompt $x$ a probability mass function $\pi(\cdot \mid x)$ on $Y$.
+Then for every real $\beta > 0$ the KL-regularized reward objective $J_\beta(\pi)$ (`objective`)
 satisfies $J_\beta(\pi) > -\infty$ exactly when $\pi(\cdot \mid x)$ is absolutely continuous with
 respect to $\pi_{\mathrm{ref}}(\cdot \mid x)$, as laws on $Y$, for every prompt $x$ with
 $\rho(x) > 0$.
@@ -221,10 +227,13 @@ theorem bot_lt_objective_iff (ρ : PMF X) (r : X × Y → ℝ) (πref π : X →
     · exact EReal.coe_ne_top _ h1
     · exact absurd h1 (not_lt.2 hnonneg)
 
-/-- **The KL-regularized reward objective of an absolutely continuous policy.** In the setting of
-`objective`, let $\beta$ be any real number and $\pi$ a policy such that $\pi(\cdot \mid x)$ is
-absolutely continuous with respect to $\pi_{\mathrm{ref}}(\cdot \mid x)$ for every prompt $x$ with
-$\rho(x) > 0$. Then the KL-regularized reward objective is the real number
+/-- **The KL-regularized reward objective of an absolutely continuous policy.** Let $X$ and $Y$
+be finite types, $Y$ with a σ-algebra in which every singleton is measurable, $\rho$ a probability
+mass function on $X$, $r : X \times Y \to \mathbb{R}$ a reward, $\pi_{\mathrm{ref}}$ and $\pi$
+policies, maps assigning to each prompt $x$ a probability mass function $\pi(\cdot \mid x)$ on $Y$,
+and $\beta$ a real number. Suppose that $\pi(\cdot \mid x)$ is absolutely continuous with respect
+to $\pi_{\mathrm{ref}}(\cdot \mid x)$, as laws on $Y$, for every prompt $x$ with $\rho(x) > 0$.
+Then the KL-regularized reward objective $J_\beta(\pi)$ (`objective`) is the real number
 
 $$J_\beta(\pi) = \sum_{x \in X} \rho(x) \Bigl(\sum_{y \in Y} \pi(y \mid x)\, r(x, y)
   - \beta \sum_{y \in Y} \pi(y \mid x)
