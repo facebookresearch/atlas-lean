@@ -134,10 +134,14 @@ theorem nph_agePeriodStratum : ProportionalityClass.nph.Holds 2 2 (ratio agePeri
 /-- The five labels of `ProportionalityClass` are distinct. -/
 example : [ProportionalityClass.phlOnly, .phtOnly, .phxOnly, .pha, .nph].Nodup := by decide
 
-/-- Each hazard rate `apcHazard m` follows its model `m` on the diagram with two age groups and
-two periods. -/
+/-- `FollowsAPCModel` is satisfiable: the hazard rate of the cohort stratum follows its model on
+the diagram with two age groups and two periods. -/
 example : FollowsAPCModel 2 2 (apcHazard cohortStratum) cohortStratum :=
   followsAPCModel_apcHazard 2 2 cohortStratum
+
+/-- A hazard rate that vanishes at a cell of the diagram follows no age-period-cohort model. -/
+example (m : APCModel) : ¬FollowsAPCModel 1 1 (fun _ _ => 0) m :=
+  fun h => lt_irrefl _ (h 1 ⟨le_rfl, le_rfl⟩ 1 ⟨le_rfl, le_rfl⟩).1
 
 -- The theorem's partition clause for a stratum against the reference stratum, on the diagram
 -- with two age groups and two periods.
@@ -207,13 +211,9 @@ example : tiltedStratum.α ≠ ageStratum.α ∧
       (followsAPCModel_apcHazard 2 2 ageStratum)).2.2.2 isPHA_tilted_age
   refine ⟨m, hm, hα, hπ, hγ, ?_⟩
   have h := hRR 1 one_mem_Icc_two 1 one_mem_Icc_two
-  have e := isPHA_tilted_age
-  obtain ⟨r, hr⟩ := e
-  have h' := hr 1 one_mem_Icc_two 1 one_mem_Icc_two
-  simp only [apcHazard, tiltedStratum, ageStratum] at h h'
+  simp only [apcHazard, tiltedStratum, ageStratum] at h
   have h1 : Real.exp (m.μ - 0) = Real.exp 1 := by
-    rw [← h]
-    rw [div_eq_iff (Real.exp_pos _).ne', ← Real.exp_add]
+    rw [← h, div_eq_iff (Real.exp_pos _).ne', ← Real.exp_add]
     congr 1
     push_cast
     ring
