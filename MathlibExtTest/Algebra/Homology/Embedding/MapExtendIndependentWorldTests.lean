@@ -92,14 +92,16 @@ example :
   have hc : (comparison.hom.app K).f degree ≫ chart.hom = mappedChart.hom := by
     exact F.mapHomologicalComplexExtendIso_hom_app_f embedding K 0 degree rfl
   have hcoordinate : coordinateComparison = 𝟙 Z := by
-    change mappedChart.inv ≫ ((comparison.hom.app K).f degree ≫ chart.hom) = 𝟙 Z
-    rw [hc]
-    exact mappedChart.inv_hom_id
+    dsimp only [coordinateComparison]
+    exact
+      (congrArg
+        (fun z : (mappedK.extend embedding).X degree ⟶ Z => mappedChart.inv ≫ z) hc).trans
+        mappedChart.inv_hom_id
   have htriple : coordinateTriple = triple := by
     change chart.inv ≫ (HomologicalComplex.extendMap φ embedding).f degree ≫ chart.hom = triple
     rw [HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl]
-    simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] using
-      (ChainComplex.single₀_map_f_zero triple)
+    simpa only [chart, φ, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+      Category.comp_id] using (ChainComplex.single₀_map_f_zero triple)
   refine ⟨?_, ?_, comparison.hom.naturality φ⟩
   · rw [hcoordinate]
     rfl
