@@ -16,6 +16,7 @@ public import Mathlib.Dynamics.PeriodicPts.Lemmas
 public import Mathlib.RingTheory.Coprime.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Periodic
+import MathlibExt.Data.Finset.PeriodicCount
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -42,6 +43,8 @@ $U_{n+1}=Q U_n+1$ gives equality of the two periods at every positive modulus co
   from this module.
 * Theorem 2.7 (p. 15) of the same article combines the full-block divisibility in Theorem 2.5
   with divisibility obtained by summing a recurrence that repeats modulo $n$ from index $1$.
+  The block-sum identity is `ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic`,
+  in `MathlibExt.Data.Finset.PeriodicCount`.
 -/
 
 namespace MetaMathlibExt
@@ -535,12 +538,8 @@ private theorem dvd_sum_Icc_of_periodic {m r : ℕ} (w : ℕ → ℤ) (hmr : m �
     exact hsum
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, hcast]
   obtain ⟨t, rfl⟩ := hmr
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    rw [Nat.mul_succ, Finset.sum_range_add, ih, zero_add, ← hzero]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    simpa [v, Nat.add_comm, Nat.mul_comm] using hper.nat_mul t i
+  rw [ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic v m hper t, hzero,
+    nsmul_zero]
 
 private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams) {m r : ℕ}
     (hm : m ∈ lucasAverageSet params) (hmr : m ∣ r) (w : ℕ → ℤ)
