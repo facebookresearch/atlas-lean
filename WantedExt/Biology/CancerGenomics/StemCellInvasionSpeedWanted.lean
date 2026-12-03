@@ -18,12 +18,12 @@ Shyntar, Patel, Rhodes, Enderling and Hillen reduce their cancer stem cell model
 equation `u_τ = d u_xx + f(u)` on the slow manifold, with `f(u) = F(u + v_α(u)) u`
 (`Domains.Biology.CancerGenomics.StemCellSlowManifold.reaction`), and show (Theorem 1) that
 invasion initial data converge to a travelling front of minimal speed
-`σ*(α) = 2 √(d min(α, 1))` (`invasionSpeed`). The proved library has the slow manifold, the
-Fisher–KPP structure of `f` (`reaction_fisherKPP`), the linear determinacy condition
-`f(u) ≤ f'(0) u` (`reaction_le_mul`), the formula for `σ*` and its dependence on `α`
-(`invasionSpeed_eq`, `invasionSpeed_paradox`), and the absence of fronts with `σ² < 4 d f'(0)`
-(`not_isTravellingFront_of_sq_lt`). This file states the PDE part that rests on parabolic
-theory: the existence of fronts at every speed `σ ≥ σ*` and the convergence of solutions.
+`σ*(α) = 2 √(d min(α, 1))` (`invasionSpeed`). The Fisher–KPP structure of `f`
+(`reaction_fisherKPP`), the linear determinacy condition `f(u) ≤ f'(0) u` (`reaction_le_mul`), the
+formula for `σ*` and its dependence on `α` (`invasionSpeed_eq`, `invasionSpeed_paradox`), and the
+absence of fronts with `σ² < 4 d f'(0)` (`not_isTravellingFront_of_sq_lt`) need no PDE theory.
+The existence of fronts at every speed `σ ≥ σ*` and the convergence of solutions rest on
+parabolic theory: `invasion_converges_to_minimal_front`.
 
 ## References
 
@@ -57,15 +57,16 @@ reaction term of the reduced equation `u_τ = d u_xx + f(u)` on the slow manifol
    `u(x + m(τ), τ) → φ(x)` uniformly in `x ∈ ℝ` as `τ → ∞`.
 
 So the invasion speed `σ*` increases with `α` up to `α = 1` and is constant beyond it
-(`invasionSpeed_paradox`). The source reads "converges to a travelling wave with minimum wave
-speed" in this sense, and derives the minimal speed `2 √(d f'(0))` from the linear determinacy
-condition `f(u) ≤ f'(0) u`, `f'(0) = F(v*_α) = min(α, 1)`. The continuity of `F'` on `[0, 1]`
-is a regularity hypothesis added for the parabolic theory behind both statements; the source's
-assumption A3 asks for differentiability with `F' < 0`. The nonexistence of fronts with
-`σ² < 4 d f'(0)` is `not_isTravellingFront_of_sq_lt`.
+(`invasionSpeed_paradox`). Item 2 is the sense given here to "converges to a travelling wave
+with minimum wave speed" in Theorem 1 of Shyntar et al., who derive the minimal speed
+`2 √(d f'(0))` from the linear determinacy condition `f(u) ≤ f'(0) u`,
+`f'(0) = F(v*_α) = min(α, 1)`. The continuity of `F'` on `[0, 1]` is a regularity hypothesis
+added for the parabolic theory behind both statements; assumption A3 of Shyntar et al. asks for
+differentiability with `F' < 0`. The nonexistence of fronts with `σ² < 4 d f'(0)` is
+`not_isTravellingFront_of_sq_lt`.
 
-Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139, Definition 2
-and Theorem 1. -/
+Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
+Definition 2 and Theorem 1. -/
 public theorem_wanted invasion_converges_to_minimal_front (F : VolumeLimitation)
     (hF : ContDiffOn ℝ 1 F (Icc 0 1)) {α d : ℝ} (hα : 0 < α) (hd : 0 < d) :
     (∀ σ : ℝ, (∃ φ : ℝ → ℝ, IsTravellingFront F α d σ φ) ↔ invasionSpeed d α ≤ σ) ∧
