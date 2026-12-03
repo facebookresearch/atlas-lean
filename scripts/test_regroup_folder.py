@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from argparse import Namespace
 from pathlib import Path
 
@@ -1343,6 +1344,98 @@ class EighthReview(unittest.TestCase):
                 self.assertEqual(journal.undo(), ([], [], []))
                 self.assertEqual(source.read_bytes(), b"original\n")
                 self.assertFalse(copy.exists())
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class NinthReview(unittest.TestCase):
+    """The case of the independent review of cb2de580 (finding 25): a save to a file the rollback has not yet removed,
+    made while it puts back another file, stays."""
+
+    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
+    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    SENTENCE = b"An editor's sentence, saved during the rollback.\n"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_25_a_save_while_the_rollback_puts_back_another_file_stays(self) -> None:
+        # The run is stopped once the ledger fragment is written. While the rollback puts back one file (DURING), the
+        # editor saves the new copy of first-1.md, if it is still there. DURING is r33's file for each mode, and the old
+        # path first-1.md itself, after which the copy is always still to be judged. The hook wraps whichever of install
+        # and stage the rollback writes through.
+        during = [((), "first-2.md"), (("--whole-vault",), "README.md"), ((), "first-1.md"),
+                  (("--whole-vault",), "first-1.md")]
+        for extra, name in during:
+            with self.subTest(extra=extra, during=name):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                setup = ("from pathlib import Path\nundoing = [False]\nreal_undo = r.Journal.undo\n"
+                         "def undo(self):\n    undoing[0] = True\n    return real_undo(self)\n"
+                         "r.Journal.undo = undo\n"
+                         f"destination, marker = Path({self.DESTINATION!r}), Path('editor-saved')\n"
+                         "def editor_saves(path):\n"
+                         f"    if (undoing[0] and not marker.exists() and Path(path).name == {name!r} "
+                         "and Path(path).parent.name == 'big-topic' and destination.exists()):\n"
+                         f"        destination.write_bytes(destination.read_bytes() + {self.SENTENCE!r})\n"
+                         "        marker.write_text('')\n"
+                         "for name in ('install', 'stage'):\n"
+                         "    if hasattr(r, name):\n"
+                         "        def wrapped(path, *args, real=getattr(r, name), **kwargs):\n"
+                         "            editor_saves(path)\n"
+                         "            return real(path, *args, **kwargs)\n"
+                         "        setattr(r, name, wrapped)\n"
+                         "real_fragment = r.write_fragment\n"
+                         "def fragment_then_stop(*args, **kwargs):\n"
+                         "    real_fragment(*args, **kwargs)\n    raise KeyboardInterrupt\n"
+                         "r.write_fragment = fragment_then_stop")
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                after = self.snapshot(fixture)
+                saved = after.pop("editor-saved", None) is not None
+                if name == "first-1.md":
+                    self.assertTrue(saved, "the copy is still to be judged when the old path is put back")
+                if not saved:
+                    # At this head the copy was already judged and removed when DURING was put back: nothing to keep.
+                    self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    self.assertEqual(after, before)
+                    continue
+                self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertIn("changed during the run by someone else and were not restored", result.stderr)
+                self.assertIn(self.DESTINATION.removeprefix("blueprint/"), result.stderr)
+                self.assertTrue(after.pop(self.DESTINATION).endswith(self.SENTENCE))
+                self.assertEqual(after, before)
+
+    def test_25_the_journal_judges_a_waiting_copy_again_just_before_removing_it(self) -> None:
+        # A copy journaled after its old path waits for it; while the old path is put back, the editor saves the copy.
+        # The copy is judged again on its live bytes before anything removes it: it is someone else's now, and stays.
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        source, copy = root / "page.md", root / "new" / "page.md"
+        source.write_bytes(b"original\n")
+        journal = regroup.Journal()
+        journal.copies[copy.resolve()] = source.resolve()
+        journal.mark(source, None)
+        journal.parents(copy)
+        journal.mark(copy, b"original, moved\n")
+        copy.parent.mkdir()
+        copy.write_bytes(b"original, moved\n")
+        source.unlink()
+        # The journal lists the old path first, so the rollback meets the copy first, while the old path is empty.
+        name = "stage" if hasattr(regroup, "stage") else "install"
+        real = getattr(regroup, name)
+
+        def editor_saves_the_copy(path, *args, **kwargs):
+            if Path(path) == source:
+                copy.write_bytes(copy.read_bytes() + b"An editor's sentence.\n")
+            return real(path, *args, **kwargs)
+
+        with unittest.mock.patch.object(regroup, name, editor_saves_the_copy):
+            outcome = journal.undo()
+        self.assertEqual(source.read_bytes(), b"original\n")
+        self.assertEqual(copy.read_bytes(), b"original, moved\nAn editor's sentence.\n")
+        self.assertEqual(outcome, ([], [str(copy)], []))
 
 
 if __name__ == "__main__":
