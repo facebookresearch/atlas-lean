@@ -41,6 +41,13 @@
 - [Consistency of the Chinese restaurant process](crp-map-restrict.md)
 - [Consistency for every sample size](crp-map-restrict-cast-le.md)
 - [Allelic partition of a set partition](block-sizes.md)
+- [Block Sizes new Table](block-sizes-new-table.md)
+- [Block Sizes join Table](block-sizes-join-table.md)
+
+## The size of a uniformly chosen table of the Chinese restaurant process
+
+- [Uniform Table Size](uniform-table-size.md)
+- [Mean Inv Tables Add One](mean-inv-tables-add-one.md)
 
 ## Related topics
 

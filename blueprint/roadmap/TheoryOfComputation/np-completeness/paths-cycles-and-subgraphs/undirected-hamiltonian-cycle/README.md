@@ -14,3 +14,5 @@
 - [Feasible HAMILTONIAN CYCLE (UNDIRECTED) instances](hamiltonian-cycle-undirected-feasible.md)
 - [HAMILTONIAN CYCLE (UNDIRECTED) as a decision problem](hamiltonian-cycle-undirected-dec.md)
 - [HAMILTONIAN CYCLE (UNDIRECTED) is NP-complete](hamiltonian-cycle-undirected-np-complete.md)
+- [HAMILTONIAN CYCLE (UNDIRECTED) belongs to NP](hamiltonian-cycle-undirected-mem-np.md)
+- [SAT reduces to HAMILTONIAN CYCLE (UNDIRECTED)](sat-dec-poly-many-one-red-hamiltonian-cy.md)

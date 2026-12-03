@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceComponents
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceNegation
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifference
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceCycles
+public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceShift
 
 /-! # Rainbow-free colorings for `x - y = z ^ k`
 
@@ -28,35 +29,6 @@ set `ZMod p` and edges `a → a ^ k`; two vertices lie in the same (weak) compon
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Rainbow-free 3-colorings modulo a prime have a singleton color class.** Let $p$ be a prime
-and $k$ a natural number, and let $c$ be a coloring of $\mathbb{Z}/p\mathbb{Z}$ with three colors
-that uses every color and is rainbow-free for $x - y = z^k$: no $x, y, z \in \mathbb{Z}/p\mathbb{Z}$
-with $x - y = z^k$ have $c(x), c(y), c(z)$ pairwise distinct. Then some color is taken by exactly
-one element of $\mathbb{Z}/p\mathbb{Z}$.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Corollary 1
-(`integers-2024-A105-cor-1`). -/
-public theorem_wanted exists_card_colorClass_eq_one_of_rainbowFree_powDiff
-    (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3) (hc : Function.Surjective c)
-    (hrf : ∀ x y z : ZMod p, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z)) :
-    ∃ i : Fin 3, Nat.card {a : ZMod p // c a = i} = 1
-
-/-- **Zero has a color class of its own.** Let $p$ be a prime and $k$ a natural number, and let $c$
-be a coloring of $\mathbb{Z}/p\mathbb{Z}$ with three colors that uses every color and is
-rainbow-free for $x - y = z^k$: no $x, y, z \in \mathbb{Z}/p\mathbb{Z}$ with $x - y = z^k$ have
-$c(x), c(y), c(z)$ pairwise distinct. If $a \in \mathbb{Z}/p\mathbb{Z}$ satisfies $c(a) = c(0)$,
-then $a = 0$.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Corollary 2
-(`integers-2024-A105-cor-2`). -/
-public theorem_wanted eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff
-    (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3) (hc : Function.Surjective c)
-    (hrf : ∀ x y z : ZMod p, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
-    (a : ZMod p) (ha : c a = c 0) : a = 0
-
 
 /-- **Upper density threshold for rainbow solutions of $x - y = z^k$.** Let $k \ge 2$ be an
 integer, let $s = \lfloor k / 2 \rfloor$ and $\delta = (4^s - 1) / (3 \cdot 4^s)$, and let $c$ be
@@ -151,30 +123,6 @@ public theorem_wanted rainbowNumber_powDiff_of_odd (p k : ℕ) [Fact p.Prime] (h
     (¬ (∃ m : ℕ, p - 1 = 2 * m ∧ ∀ q : ℕ, q.Prime → q ∣ m → q ∣ k) →
       sInf {r : ℕ | 3 ≤ r ∧ ∀ c : ZMod p → Fin r, Function.Surjective c →
         ∃ x y z : ZMod p, x - y = z ^ k ∧ c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z} = 4)
-
-/-- **Shifting monochromatic strings by $k$-th powers.** Let $k$ be a natural number and let $c$
-be a coloring of the positive integers by three distinct colors $R$, $B$, $G$ with no rainbow
-solution of $x - y = z^k$: there are no positive integers $x, y, z$ with $x = y + z^k$ and
-$c(x)$, $c(y)$, $c(z)$ pairwise distinct. Assume that $R$ is dominant: for all positive integers
-$i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on $\{i, i + 1, \dots, i + \ell - 1\}$,
-then one of them is $R$. Let $j$ be a positive integer with $c(j) = B$, and let $i \ge 1$ and
-$\ell \ge 0$ be such that $c(i + t) = G$ for all $0 \le t < \ell$. Then there is a color
-$e \in \{B, G\}$ with $c(i + j^k + t) = e$ for all $0 \le t < \ell$, and, if $j^k < i$, there
-is a color $e' \in \{B, G\}$ with $c(i - j^k + t) = e'$ for all $0 \le t < \ell$.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Lemma 2
-(`integers-2024-A105-lem-2`). -/
-public theorem_wanted monochromatic_shift_of_rainbowFree_powDiff (k : ℕ) (c : ℕ → Fin 3)
-    (hrf : ∀ x y z : ℕ, 0 < x → 0 < y → 0 < z → x = y + z ^ k →
-      ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
-    (R B G : Fin 3) (hRB : R ≠ B) (hRG : R ≠ G) (hBG : B ≠ G)
-    (hdom : ∀ i ℓ : ℕ, 0 < i → ((Finset.Ico i (i + ℓ)).image c).card = 2 →
-      R ∈ (Finset.Ico i (i + ℓ)).image c)
-    (j : ℕ) (hj : 0 < j) (hcj : c j = B) (i ℓ : ℕ) (hi : 0 < i)
-    (hG : ∀ t < ℓ, c (i + t) = G) :
-    (∃ e : Fin 3, (e = B ∨ e = G) ∧ ∀ t < ℓ, c (i + j ^ k + t) = e) ∧
-      (j ^ k < i → ∃ e : Fin 3, (e = B ∨ e = G) ∧ ∀ t < ℓ, c (i - j ^ k + t) = e)
 
 /-- **Coprime numbers of a non-dominant color cannot both have the $A$-property.** Let $k$ be a
 natural number, let $n_0 \ge 2$ be an integer, and let $c$ be a coloring of the positive

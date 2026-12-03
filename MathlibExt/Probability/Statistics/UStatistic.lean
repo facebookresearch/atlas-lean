@@ -14,7 +14,7 @@ public import Mathlib.Logic.Embedding.Basic
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Data.Finset.Powerset
+import MathlibExt.Data.Finset.PowersetCardOverlap
 
 /-!
 # Hoeffding's U-statistics: unbiasedness and the variance formula
@@ -33,7 +33,8 @@ For an i.i.d. sample from `μ`:
 * (**Hájek projection**) with `Ĥ = θ + (m / n) ∑ᵢ (h₁(Xᵢ) - θ)`,
   `E[(U - Ĥ)²] = Var U - m² σ₁² / n`, `n Var U → m² σ₁²` and `n E[(U - Ĥ)²] → 0`.
 
-The asymptotic normality `√n (U - θ) ⇒ N(0, m² σ₁²)` is not covered here.
+The asymptotic normality `√n (U - θ) ⇒ N(0, m² σ₁²)` (Hoeffding's central limit theorem) is
+proved in `MathlibExt/Probability/Statistics/UStatisticCLT.lean`.
 
 ## Main results
 
@@ -43,6 +44,7 @@ The asymptotic normality `√n (U - θ) ⇒ N(0, m² σ₁²)` is not covered he
 * `hajekProjection`: the first-order (Hájek) projection of the U-statistic, built from the
   symmetrized kernel `h̃` and centred at `E h̃`, so that it is correct for any kernel (intended
   regime `m ≤ n`); `hajekProjection_eq_of_symm` gives the familiar form for a symmetric kernel.
+* `integral_hoeffdingProj_one`: the first projection has mean `E h₁ = E h`.
 * `integral_uStatistic_sub_mul_hoeffdingProj_one_sub`: `Cov(U, h₁(Xᵢ)) = (m / n) σ₁²`.
 * `integral_sq_uStatistic_sub_hajekProjection`: the L² identity for the projection remainder.
 * `tendsto_mul_variance_uStatistic`: `n Var U → m² σ₁²`.
@@ -371,64 +373,6 @@ private theorem covariance_overlap {α : Type*} [MeasurableSpace α]
   rw [hf, hg, ← he]
   exact covariance_shared_product _ _ hH
 
-open Finset in
-private theorem count_overlap {I : Type*} [DecidableEq I]
-    (U S : Finset I) (hSU : S ⊆ U) {m c : ℕ} (hSm : S.card = m) (hc : c ≤ m) :
-    ((U.powersetCard m).filter (fun T => (S ∩ T).card = c)).card =
-      m.choose c * (U.card - m).choose (m - c) := by
-  let P := (S.powersetCard c) ×ˢ ((U \ S).powersetCard (m - c))
-  have he : ((U.powersetCard m).filter (fun T => (S ∩ T).card = c)) =
-      P.image (fun p => p.1 ∪ p.2) := by
-    ext T
-    simp only [mem_filter, mem_powersetCard, mem_image, mem_product, P]
-    constructor
-    · rintro ⟨⟨hTU, hTm⟩, hST⟩
-      refine ⟨(S ∩ T, T \ S), ⟨⟨inter_subset_left, hST⟩, ?_⟩, ?_⟩
-      · refine ⟨?_, by rw [card_sdiff, hST, hTm]⟩
-        intro i hi
-        exact mem_sdiff.mpr ⟨hTU (mem_sdiff.mp hi).1, (mem_sdiff.mp hi).2⟩
-      · ext i
-        simp only [mem_union, mem_inter, mem_sdiff]
-        tauto
-    · rintro ⟨⟨A, B⟩, ⟨⟨hAS, hAc⟩, ⟨hBU, hBm⟩⟩, rfl⟩
-      have hd : Disjoint A B := disjoint_of_subset_left hAS
-        (disjoint_of_subset_right hBU disjoint_sdiff_self_right)
-      have hi : S ∩ (A ∪ B) = A := by
-        ext i
-        have hb : i ∈ B → i ∉ S := fun hi => (mem_sdiff.mp (hBU hi)).2
-        have ha : i ∈ A → i ∈ S := fun hi => hAS hi
-        simp only [mem_inter, mem_union]
-        tauto
-      refine ⟨⟨union_subset (hAS.trans hSU) (hBU.trans sdiff_subset), ?_⟩, ?_⟩
-      · rw [card_union_of_disjoint hd, hAc, hBm]
-        omega
-      · rw [hi, hAc]
-  have hinj : Set.InjOn (fun p : Finset I × Finset I => p.1 ∪ p.2) P := by
-    rintro ⟨A, B⟩ hp ⟨A', B'⟩ hp' heq
-    have hAS := (mem_powersetCard.mp (mem_product.mp hp).1).1
-    have hBS := (mem_powersetCard.mp (mem_product.mp hp).2).1
-    have hAS' := (mem_powersetCard.mp (mem_product.mp hp').1).1
-    have hBS' := (mem_powersetCard.mp (mem_product.mp hp').2).1
-    apply Prod.ext
-    · ext i
-      have hb : i ∈ B → i ∉ S := fun hi => (mem_sdiff.mp (hBS hi)).2
-      have hb' : i ∈ B' → i ∉ S := fun hi => (mem_sdiff.mp (hBS' hi)).2
-      have hm := congrArg (fun T => i ∈ T) heq
-      simp only [mem_union] at hm
-      have ha : i ∈ A → i ∈ S := fun hi => hAS hi
-      have ha' : i ∈ A' → i ∈ S := fun hi => hAS' hi
-      tauto
-    · ext i
-      have hb : i ∈ B → i ∉ S := fun hi => (mem_sdiff.mp (hBS hi)).2
-      have hb' : i ∈ B' → i ∉ S := fun hi => (mem_sdiff.mp (hBS' hi)).2
-      have hm := congrArg (fun T => i ∈ T) heq
-      simp only [mem_union] at hm
-      have ha : i ∈ A → i ∈ S := fun hi => hAS hi
-      have ha' : i ∈ A' → i ∈ S := fun hi => hAS' hi
-      tauto
-  rw [he, card_image_of_injOn hinj]
-  simp only [P, card_product, card_powersetCard, card_sdiff_of_subset hSU, hSm]
-
 private theorem count_embedding_range {m n : ℕ} (T : Finset (Fin n)) (hTm : T.card = m) :
     ((Finset.univ : Finset (Fin m ↪ Fin n)).filter
       (fun g => Finset.univ.map g = T)).card = m.factorial := by
@@ -489,14 +433,16 @@ private theorem sum_subset_overlaps {m n : ℕ} (S : Finset (Fin n)) (hSm : S.ca
   apply Finset.sum_congr rfl
   intro c hc
   have hm : c ≤ m := by have := Finset.mem_range.mp hc; omega
-  have he := count_overlap Finset.univ S (Finset.subset_univ _) hSm hm
+  have he : ((Finset.univ.powersetCard m).filter (fun T => (S ∩ T).card = c)).card =
+      m.choose c * (n - m).choose (m - c) := by
+    simpa only [Finset.inter_comm S, Finset.card_univ, Fintype.card_fin, hSm] using
+      Finset.card_filter_powersetCard_inter_eq_choose (Finset.subset_univ S) hm
   rw [show (∑ T ∈ ((Finset.univ : Finset (Fin n)).powersetCard m).filter
       (fun T => (S ∩ T).card = c), W (S ∩ T).card) =
       ∑ _T ∈ ((Finset.univ : Finset (Fin n)).powersetCard m).filter
         (fun T => (S ∩ T).card = c), W c from
     Finset.sum_congr rfl (fun T hT => congrArg W (Finset.mem_filter.mp hT).2)]
-  simp only [Finset.sum_const, he, nsmul_eq_mul, Nat.cast_mul, Finset.card_univ,
-    Fintype.card_fin]
+  simp only [Finset.sum_const, he, nsmul_eq_mul, Nat.cast_mul]
 
 private theorem sum_embedding_overlaps {m n : ℕ} (S : Finset (Fin n)) (hSm : S.card = m)
     (W : ℕ → ℝ) :
@@ -698,6 +644,15 @@ theorem memLp_hoeffdingProj_one {α : Type*} [MeasurableSpace α]
     simp [hoeffdingProj, H]
   rw [hproj]
   exact ProbabilityTheory.memLp_integral_right _ _ hH
+
+/-- The first Hoeffding projection of a square-integrable kernel `h` of any degree `m` has the
+mean of the kernel: `E h₁(X₁) = E h(X₁, …, X_m)` for i.i.d. `Xⱼ ~ μ`. -/
+theorem integral_hoeffdingProj_one {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ}
+    {h : (Fin m → α) → ℝ} (hh : MemLp h 2 (Measure.pi fun _ => μ)) :
+    ∫ y, hoeffdingProj μ h 1 y ∂(Measure.pi fun _ : Fin 1 => μ) =
+      ∫ y, h y ∂(Measure.pi fun _ => μ) :=
+  (memLp_integral_hoeffdingProj_one μ hh).2
 
 private theorem integral_kernel_sub_mul_hoeffdingProj_one_sub {α : Type*}
     [MeasurableSpace α] {m n : ℕ} (μ : Measure α) [IsProbabilityMeasure μ]
