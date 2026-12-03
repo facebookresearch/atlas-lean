@@ -20,15 +20,16 @@ boosted by contacts with infectives, with total population `N = S + I + ∫ r dz
 
 The model, its weak solutions and the stability notions are those of
 `Domains.Biology.Epidemiology.ImmuneStatusSIRS`, whose module docstring explains how the boosting
-law `p` is read and why solutions are taken in the weak sense. The source states Theorem 3.1 (a
-unique solution on `[0, ∞)`), Theorem 3.2 (positive invariance of the nonnegative cone),
+law `p` is read and why solutions are taken in the weak sense. The source states Theorem 1 (a
+unique solution on `[0, ∞)`), Theorem 2 (positive invariance of the nonnegative cone),
 Proposition 1 (the disease-free equilibrium `(N*, 0, 0)` is the only one with `I = 0`),
-Theorem 4.1 (local stability when `R₀ = β / (γ + d + d_I) < 1`), Proposition 2 (instability when
-`R₀ > 1`) and Theorem 4.2 (global asymptotic stability when `R̃₀ = β / (γ + d) < 1`).
+Theorem 3 (local stability when `R₀ = β / (γ + d + d_I) < 1`), Proposition 2 (instability when
+`R₀ > 1`) and Theorem 4 (global asymptotic stability when `R̃₀ = β / (γ + d) < 1`); the preprint
+numbers Theorems 1–4 as 3.1, 3.2, 4.1 and 4.2.
 
 Points where the statement below makes the source precise:
 
-* Theorem 3.1 states a classical solution of an abstract Cauchy problem on
+* Theorem 1 states a classical solution of an abstract Cauchy problem on
   `ℝ × ℝ × L¹(z_m, z_M)` for every initial state of that space other than `0`. A classical
   solution needs initial data in the domain of the generator, and the source notes that the
   Lipschitz continuity of the nonlinear part gives a unique mild solution; the statement takes
@@ -45,8 +46,8 @@ Points where the statement below makes the source precise:
 
 Sources: M. V. Barbarossa and G. Röst, "Immuno-epidemiology of a population structured by immune
 status: a mathematical study of waning immunity and immune system boosting", J. Math. Biol. 71
-(2015) 1737–1770, preprint arXiv:1411.3195, Section 2 (model (M1), Assumptions 1–3), Theorems
-3.1 and 3.2, Propositions 1 and 2, Theorems 4.1 and 4.2 (numbering of the preprint); J. M. Ball,
+(2015) 1737–1770, Section 2 (model (M1), Assumptions 1–3, Eqs. (2)–(6)), Theorems 1–4 and
+Propositions 1 and 2; preprint arXiv:1411.3195 (Theorems 3.1, 3.2, 4.1 and 4.2); J. M. Ball,
 "Strongly continuous semigroups, weak solutions, and the variation of constants formula", Proc.
 Amer. Math. Soc. 63 (1977) 370–373.
 -/
@@ -62,13 +63,13 @@ namespace WantedExt.Biology.Epidemiology.ImmuneStatusSIRSWanted
 open MeasureTheory Set Domains.Biology.Epidemiology.ImmuneStatusSIRS
 
 /-- **Well-posedness and disease-free threshold of the immune-status-structured SIRS model.**
-Barbarossa and Röst (2015), Theorems 3.1, 3.2, 4.1, 4.2 and Propositions 1, 2, for model (M1) with
+Barbarossa and Röst (2015), Theorems 1–4 and Propositions 1, 2, for model (M1) with
 parameters `P` and population size `Nstar` satisfying `P.Assumptions Nstar`: `zmin < zmax`,
 `β ≥ 0`, `γ > 0`, `d > 0`, `dI ≥ 0`; the birth rate `b` is `C¹` on `[0, ∞)` with values in
 `[0, b₊]` there for some `b₊ > 0`, `b(0) = 0`, `Nstar > 0`, `b(N) > d N` for `0 < N < Nstar`,
 `b(N) < d N` for `N > Nstar` and `b'(Nstar) < d`; the waning speed `g` is `C¹` and positive on
 `[zmin, zmax]`; and the boosting kernel `p` satisfies `0 ≤ p z v ≤ 1` for
-`zmin ≤ v ≤ z ≤ zmax`, is continuous on `{zmin ≤ v ≤ z < zmax}`, has `p zmax` continuous on
+`zmin ≤ v ≤ z ≤ zmax`, is continuous on `{zmin ≤ v ≤ z < zmax}`, has `p zmax` of class `C¹` on
 `[zmin, zmax]`, and `p zmax v + ∫_v^{zmax} p z v dz = 1` for `v ∈ [zmin, zmax]`. Then:
 1. (Well-posedness.) For `S⁰ ≥ 0`, `I⁰ ≥ 0` and `ψ` integrable and nonnegative on
    `[zmin, zmax]`, with positive total population `S⁰ + I⁰ + ∫ ψ`, there is a weak solution
@@ -84,7 +85,7 @@ parameters `P` and population size `Nstar` satisfying `P.Assumptions Nstar`: `zm
 5. If `tildeR0 P = β / (γ + d) < 1`, the disease-free state is globally asymptotically stable
    (`IsGloballyAsymptoticallyStableDiseaseFree`).
 
-Source: Barbarossa and Röst (2015), arXiv:1411.3195, Sections 2–4. -/
+Source: Barbarossa and Röst (2015), J. Math. Biol. 71, Sections 2–4. -/
 theorem_wanted wellPosed_and_diseaseFree_threshold (P : Parameters) (Nstar : ℝ)
     (hP : P.Assumptions Nstar) :
     (∀ (S₀ I₀ : ℝ) (ψ : ℝ → ℝ), 0 ≤ S₀ → 0 ≤ I₀ → IntegrableOn ψ (Icc P.zmin P.zmax) →

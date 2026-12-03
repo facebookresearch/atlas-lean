@@ -100,9 +100,9 @@ theorem boostingKernel₀ : BoostingKernel P₀.p P₀.zmin P₀.zmax where
     rintro x ⟨-, hx₁, hx₂⟩
     change (2 : ℝ) - x.2 ≠ 0
     linarith
-  continuousOn_toMax := by
+  contDiffOn_toMax := by
     simp only [P₀]
-    refine continuousOn_const.div (continuousOn_const.sub continuousOn_id) ?_
+    refine contDiffOn_const.div (contDiffOn_const.sub contDiffOn_id) ?_
     intro v hv
     simp only [mem_Icc] at hv
     linarith [hv.2]
@@ -137,10 +137,10 @@ theorem boostingKernel_boostToMaxKernel : BoostingKernel boostToMaxKernel 0 1 wh
     refine (continuousOn_const (c := (0 : ℝ))).congr ?_
     rintro x ⟨-, -, hx⟩
     simp [Function.uncurry, boostToMaxKernel, ne_of_lt hx]
-  continuousOn_toMax := by
+  contDiffOn_toMax := by
     have : boostToMaxKernel 1 = fun _ => 1 := by funext v; simp [boostToMaxKernel]
     rw [this]
-    exact continuousOn_const
+    exact contDiffOn_const
   total v _ := by
     have hae : ∀ᵐ z ∂(volume : Measure ℝ), z ∈ Set.uIoc v 1 → boostToMaxKernel z v = 0 := by
       have h1 : ∀ᵐ z ∂(volume : Measure ℝ), z ≠ 1 := by
