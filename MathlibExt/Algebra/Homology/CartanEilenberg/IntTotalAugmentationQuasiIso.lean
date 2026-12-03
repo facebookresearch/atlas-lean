@@ -89,7 +89,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 /-- The original complex as a bicomplex concentrated in resolution degree zero. -/
 def resolutionZeroTarget (A : ChainComplex C ℤ) :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
-  ((HomologicalComplex.single (ChainComplex C ℤ) (ComplexShape.down ℤ) 0).obj A).flip
+  HomologicalComplex₂.flip
+    ((HomologicalComplex.single (ChainComplex C ℤ) (ComplexShape.down ℤ) 0).obj A)
 
 /-- The recorded vertical zero law constructs the actual augmentation on
 the full integer resolution grid. -/
@@ -244,8 +245,8 @@ def boundedSignedBicomplexFunctor (b : ℤ) :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) ⥤
       HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) :=
   boundedBicomplexFunctor b ⋙
-    (HomologicalComplex.differentialUnitFunctorNat C ((ComplexShape.down ℤ).ε b)).
-      mapHomologicalComplex (ComplexShape.down ℕ)
+    (HomologicalComplex.differentialUnitFunctorNat C
+      ((ComplexShape.down ℤ).ε b)).mapHomologicalComplex (ComplexShape.down ℕ)
 
 /-- The original augmentation on the signed restricted grid. -/
 def boundedSignedAugmentationMap (b : ℤ) :
@@ -394,8 +395,11 @@ def boundedTotalXIso
               change (p - b).toNat + q.toNat = n
               change p + q = b + n at hpq
               omega))
-  hom_inv_id := boundedTotalXMap_comp_inverse K b n
-  inv_hom_id := boundedTotalXInverse_comp_map K b n hBelow hNeg
+  hom_inv_id := by
+    exact CategoryTheory.CartanEilenbergResolutionInt.boundedTotalXMap_comp_inverse K b n
+  inv_hom_id := by
+    exact CategoryTheory.CartanEilenbergResolutionInt.boundedTotalXInverse_comp_map
+      K b n hBelow hNeg
 
 private theorem d₁_boundedTotalXMap
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -590,9 +594,14 @@ theorem boundedTotalRestrictionIso_hom_naturality
         HomologicalComplex.restrictionMap
           (HomologicalComplex₂.total.map φ (ComplexShape.down ℤ))
           (ComplexShape.embeddingDownNatToIntShift b) := by
-  ext n
+  apply HomologicalComplex.hom_ext
+  intro n
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     boundedTotalRestrictionIso_hom_f, boundedTotalRestrictionIso_hom_f]
+  change (HomologicalComplex₂.total.map ((boundedSignedBicomplexFunctor b).map φ)
+      (ComplexShape.down ℕ)).f n ≫ boundedTotalXMap L b n =
+    boundedTotalXMap K b n ≫
+      (HomologicalComplex₂.total.map φ (ComplexShape.down ℤ)).f (b + n)
   exact (boundedTotalXMap_naturality φ b n).symm
 
 /-- The original total comparison is natural through actual zero extension,
@@ -683,7 +692,9 @@ def resolutionZeroTotalAugmentation (A : ChainComplex C ℤ)
     [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)] :
     (resolutionZeroTarget A).total (ComplexShape.down ℤ) ⟶ A :=
   (resolutionZeroTarget A).totalAugmentationDownInt A (resolutionZeroRowIso A).hom
-    (resolutionZeroTarget_vertical_zero A)
+    (by
+      intro p
+      exact CategoryTheory.CartanEilenbergResolutionInt.resolutionZeroTarget_vertical_zero A p)
 
 private def resolutionZeroTotalInverse (A : ChainComplex C ℤ)
     [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)] (n : ℤ) :
