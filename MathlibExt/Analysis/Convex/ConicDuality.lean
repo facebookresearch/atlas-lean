@@ -13,7 +13,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 
 /-! # Weak and strong duality for conic programs -/
 
-namespace WantedExt.Analysis.ConicDualityWanted
+namespace MathlibExt.Analysis.Convex.ConicDuality
 
 open Set
 open scoped InnerProductSpace
@@ -146,4 +146,4 @@ public theorem conic_weak_and_strong_duality {E F : Type*}
   exact ⟨⟨y, hy, le_antisymm (hupper y hy) hvy⟩,
     by rintro _ ⟨z, hz, rfl⟩; exact hupper z hz⟩
 
-end WantedExt.Analysis.ConicDualityWanted
+end MathlibExt.Analysis.Convex.ConicDuality

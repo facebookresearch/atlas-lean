@@ -13,7 +13,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 open Set
 open scoped InnerProductSpace
-open WantedExt.Analysis.ConicDualityWanted
+open MathlibExt.Analysis.Convex.ConicDuality
 
 private abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
@@ -83,3 +83,16 @@ example :
     rw [hA, hA] at this
     norm_num [this, Real.inner_apply]
   · exact ⟨2, by simp, rfl⟩
+
+-- The identity constraint forces x = 0 on the boundary of the nonnegative ray.
+-- Weak duality still applies; no strictly feasible point is needed.
+example : ⟪(0 : ℝ), -1⟫_ℝ ≤ ⟪(1 : ℝ), 0⟫_ℝ := by
+  let K := ProperCone.positive ℝ ℝ
+  let A : ℝ →ₗ[ℝ] ℝ := LinearMap.id
+  have hx : (0 : ℝ) ∈ {x | x ∈ K ∧ A x = 0} := ⟨K.zero_mem, rfl⟩
+  have hy : (1 : ℝ) - A.adjoint (-1) ∈ ProperCone.innerDual (K : Set ℝ) := by
+    apply ProperCone.mem_innerDual.mpr
+    intro x hx
+    have hx' : 0 ≤ x := hx
+    simpa [A, Real.inner_apply] using mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hx'
+  exact (conic_weak_and_strong_duality K A 0 1).1 0 hx (-1) hy
