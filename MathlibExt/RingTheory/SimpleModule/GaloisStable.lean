@@ -96,7 +96,8 @@ instance : IsScalarTower K (K ⊗[k] A) (GaloisConj A σ M) where
     rw [_root_.Algebra.TensorProduct.one_def, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
 
 variable {σ M} in
-/-- A basis of `M` over `K` is a basis of `σM`, with coordinates conjugated by `σ`. -/
+/-- The basis of `σM` over `K` with the vectors `b i` of a basis `b` of `M` over `K`; its
+coordinates are `(basis b).repr x i = σ (b.repr x i)`. -/
 noncomputable def basis {ι : Type*} (b : Module.Basis ι K M) :
     Module.Basis ι K (GaloisConj A σ M) :=
   Module.Basis.ofRepr
@@ -142,7 +143,9 @@ theorem basis_apply {ι : Type*} (b : Module.Basis ι K M) (i : ι) :
   change b.repr.symm ((Finsupp.single i (1 : K)).mapRange σ.symm (map_zero σ.symm)) = b i
   rw [Finsupp.mapRange_single, map_one, Module.Basis.repr_symm_single, one_smul]
 
-/-- **The characteristic polynomials on a conjugate module.** For `a ∈ A`, the characteristic
+/-- **The characteristic polynomials on a conjugate module.** Let `K/k` be a field extension, `A` a
+`k`-algebra, `σ ∈ Gal(K/k)` and `M` a `K ⊗[k] A`-module of finite dimension over `K`, whose
+`K`-vector space structure is the one given by `K ⊗[k] A`. For `a ∈ A`, the characteristic
 polynomial over `K` of `1 ⊗ a` acting on `σM` is the conjugate by `σ` of its characteristic
 polynomial on `M`. -/
 theorem charpoly_galoisConj [FiniteDimensional K M] (a : A) :
