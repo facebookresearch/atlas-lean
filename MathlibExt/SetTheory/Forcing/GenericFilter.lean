@@ -31,16 +31,19 @@ namespace ZFSet
 
 universe u v
 
-/-- The triple `(P, ≤, ⊤)` coded by Kuratowski pairs. `e` presents the conditions `α` as
-exactly the members of `P`; the coded relation transports their chosen preorder along `e`. -/
+/-- The forcing triple is `(P, (R, e(⊤)))`, with both ordered pairs encoded as Kuratowski
+pairs. Here `e` identifies the conditions with the elements of `P`, `e(⊤)` codes the greatest
+condition, and `R` consists exactly of the pairs `(x, y) ∈ P × P` satisfying `e⁻¹(x) ≤ e⁻¹(y)`
+in the forcing preorder. -/
 noncomputable def forcingTriple {α : Type v} [Preorder α] [OrderTop α] (P : ZFSet.{u})
     (e : α ≃ P) : ZFSet.{u} :=
   pair P (pair (pairSep (fun x y => ∃ (hx : x ∈ P) (hy : y ∈ P),
     e.symm ⟨x, hx⟩ ≤ e.symm ⟨y, hy⟩) P P) (e ⊤).val)
 
-/-- A filter on a forcing preorder with greatest condition is generic over a transitive set
-containing the forcing triple if it meets every dense subset that belongs to that set.
-Dense subsets outside the ground set impose no additional requirement. -/
+/-- A filter `G` is generic over `M` for the forcing notion presented by `e` if and only if
+`M` is transitive, `M` contains the coded forcing triple, and `G` meets every dense `D ⊆ P`
+that belongs to `M`. Explicitly, for every such `D` for which each condition `q` has a stronger
+condition `p ≤ q` with `e(p) ∈ D`, some condition `p ∈ G` satisfies `e(p) ∈ D`. -/
 def IsGenericForcingFilter {α : Type v} [Preorder α] [OrderTop α] (P M : ZFSet.{u})
     (e : α ≃ P) (G : Order.PFilter α) : Prop :=
   M.IsTransitive ∧ P.forcingTriple e ∈ M ∧
