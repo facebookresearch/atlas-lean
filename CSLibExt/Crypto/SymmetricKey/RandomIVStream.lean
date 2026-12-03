@@ -43,8 +43,8 @@ and `b`.
 * `randomIVStreamFixed n L gen ks` is the scheme on `L`-bit messages (`List.Vector Bool L`): it
   encrypts as `randomIVStream`, and its decryption fails also when the decrypted message does not
   have `L` bits. It is correct (`correct_randomIVStreamFixed`), and every ciphertext has `n + L`
-  bits (`length_of_mem_support_randomIVStreamFixed`). For `L ≥ 1` the bit-flip adversaries
-  `bitFlipAdversaryFixed` win its CCA experiment with probability `1`
+  bits (`length_of_mem_support_randomIVStreamFixed`). For two distinct `L`-bit messages the
+  bit-flip adversary `bitFlipAdversaryFixed` wins its CCA experiment with probability `1`
   (`ccaAdvantage_bitFlipAdversaryFixed`). So no family of these schemes with `L ≥ 1` at every
   parameter is polynomial-query CCA secure, whatever the nonempty coin types of its adversaries
   (`not_polyQueryCCASecure_randomIVStreamFixed`).
@@ -280,7 +280,6 @@ theorem ccaAdvantage_bitFlipAdversary (gen : PMF K) {m₀ m₁ : List Bool}
     ccaAdvantage (randomIVStream n gen ks) (bitFlipAdversary n m₀ m₁ coins) = 1 / 2 := by
   rw [ccaAdvantage, ccaGame_bitFlipAdversary ks gen hlen hne]
   norm_num [guessAdvantage]
-
 
 /-! ### Messages of a fixed length -/
 
