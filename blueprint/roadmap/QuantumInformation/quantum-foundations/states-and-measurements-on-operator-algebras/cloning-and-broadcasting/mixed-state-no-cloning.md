@@ -1,11 +1,11 @@
 # Exact cloning of a pair of mixed states
 
-Two finite-dimensional complex density matricesρ₀,ρ₁ admit oneCPTP map sendingρ_s
-to ρ_s⊗ρ_s for boths iffρ₀=ρ₁ or ρ₀ρ₁=0.
+Two finite-dimensional complex density matrices ρ₀,ρ₁ admit one CPTP map sending ρ_s
+to ρ_s⊗ρ_s for both s iff ρ₀=ρ₁ or ρ₀ρ₁=0.
 
 ## Proof sketch
 
-Fidelity monotonicity and multiplicativity implyF≤F², soF is 0 or 1. These cases mean
+Fidelity monotonicity and multiplicativity imply F≤F², so F is 0 or 1. These cases mean
 orthogonal supports or identical states. They are sufficient by a support
 measurement/preparation or the constant preparation map.
 

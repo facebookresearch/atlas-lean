@@ -26,5 +26,5 @@ normalization against a zero operation.
 
 ## Sources
 
-- Voevodsky, “On motivic cohomology with Z/l-coefficients, ” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Theorem 2.1, Lemmas 2.3–2.4 and its proof; compare with nonzero beta P^n as in Theorem 3.8.
-- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), §3, finite-coefficient Eilenberg–MacLane calculations.
+- Voevodsky, “On motivic cohomology with Z/l-coefficients,” Annals of Mathematics 174 (2011), 401–438 — [checked edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v174-n1-p11-p.pdf), Theorem 2.1, Lemmas 2.3–2.4 and its proof; compare with nonzero beta P^n as in Theorem 3.8.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), §3, finite-coefficient Eilenberg–MacLane calculations.

@@ -9,12 +9,12 @@ Write the cubical structure on the universal Weierstrass family explicitly. It s
 ## Depends on
 
 - [Canonical cubical structure of an elliptic curve](elliptic-cubical-structure.md)
-- [Generalized elliptic curves with irreducible geometric fibers](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/generalized-elliptic-curve-with-irreducible-fibers.md)
+- [Generalized elliptic curves with irreducible geometric fibers](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/generalized-elliptic-curve-with-irreducible-fibers.md)
 - [Cubical structure on a line bundle](../../../../../../../AlgebraicGeometry/group-schemes/cubical-structures/cubical-structure.md)
 
 ## Proof depends on
 
-- [Weierstrass presentation of elliptic moduli](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/weierstrass-presentation-of-elliptic-moduli.md)
+- [Weierstrass presentation of elliptic moduli](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/weierstrass-presentation-of-elliptic-moduli.md)
 
 ## Sources
 

@@ -1,8 +1,8 @@
 # Entanglement-assisted classical capacity
 
-For a memoryless finite-dimensional complex channelΦ with unlimited shared entanglement
+For a memoryless finite-dimensional complex channel Φ with unlimited shared entanglement
 and no other assistance, C_E(Φ)=max_ρI(R:B)_{(id_R⊗Φ)(ψ_ρ)}, where ψ_ρ is any
-purification of ρ. Equivalently this ismax_ρ[H(ρ)+I_c(ρ,Φ)].
+purification of ρ. Equivalently this is max_ρ[H(ρ)+I_c(ρ,Φ)].
 
 ## Proof sketch
 
@@ -22,7 +22,7 @@ purification; the converse bounds communicated classical mutual information.
 
 ## Expansion
 
-- Entanglement-assisted operational definition and Watrous8.34–8.40 coding/additivity lemmas are not yet separate leaves
+- Entanglement-assisted operational definition and Watrous 8.34–8.40 coding/additivity lemmas are not yet separate leaves
 
 ## Sources
 

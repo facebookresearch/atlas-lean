@@ -18,4 +18,4 @@ comparison and base-change argument extend it to the stated essentially smooth b
 
 ## Sources
 
-- Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic, ” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 1.1(3).
+- Hoyois–Kelly–Østvær, “The motivic Steenrod algebra in positive characteristic,” JEMS 19 (2017), 3813–3849 — [checked edition](https://doi.org/10.4171/jems/754), Theorem 1.1(3).
