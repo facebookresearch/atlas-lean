@@ -53,6 +53,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Least squares, ridge and lasso regression](../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md)
 - [Newton's method](../numerical-analysis/newton-s-method/README.md)
 - [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md)
+- [Monotone operators and variational inequalities](../banach-spaces/monotone-operators-and-variational-inequalities/README.md)
 
 ## Research directions
 
@@ -63,7 +64,3 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 ## Data returned by random reshuffling
 
 - [Random reshuffling output data](random-reshuffling-data.md)
-
-## Further constructions and comparisons
-
-- [Monotone and direct methods](../banach-spaces/monotone-operators-and-variational-inequalities/README.md)
