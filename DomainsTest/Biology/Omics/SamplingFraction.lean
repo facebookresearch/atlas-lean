@@ -24,6 +24,17 @@ example : estimatedResidual ({false, true} : Finset Bool) (fun j ↦ if j then 3
     (fun j ↦ 8 + if j then 0 else 4) false = 1 := by
   norm_num [estimatedResidual, precisionWeight]
 
+-- Only the sample offset varies: samples 1, 2 and 3 have offsets -4, -2 and 0. At sample 1
+-- both features are present. Their different centering panels have means -3 and -2, so even
+-- with equal weights the row correction cannot remove both centered offsets.
+example :
+    let offset : ℕ → ℝ := fun i ↦ if i = 1 then -4 else if i = 2 then -2 else 0
+    let panel : Bool → Finset ℕ := fun j ↦ if j then {1, 3} else {1, 2}
+    let row : Bool → ℝ := fun j ↦ centered (panel j) offset 1
+    let residual := estimatedResidual ({false, true} : Finset Bool) (fun _ ↦ 1) row
+    row false = -1 ∧ row true = -2 ∧ residual false = 1 / 2 ∧ residual true = -1 / 2 := by
+  norm_num [centered, expect_eq_sum_div_card, estimatedResidual, precisionWeight]
+
 -- Samples 0 and 1 are shared. Sample 2 changes only the first marginal mean;
 -- sample 3 changes only the second. Pairwise centering would give covariance +1.
 private def samples (j : Bool) : Finset ℕ := if j then {0, 1, 3} else {0, 1, 2}
