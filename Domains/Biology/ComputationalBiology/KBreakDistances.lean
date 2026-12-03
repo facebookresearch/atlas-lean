@@ -36,9 +36,8 @@ adjacencies of `X` within `S`, at most `k` of them, are cut and their extremitie
 new way.
 
 Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
-genome?", PLoS Comput. Biol. 3(11) (2007) e209, Methods, Multi-Break Distance between Circular
-Genomes (`k`-breaks); M. A. Alekseyev and P. A. Pevzner, "Multi-break rearrangements and
-chromosomal evolution", Theoret. Comput. Sci. 395 (2008) 193–202. -/
+genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Multi-break Rearrangements and
+Breakpoint Graphs (`k`-breaks). -/
 def IsKBreak (k : ℕ) (X Y : V → V) : Prop :=
   Function.Involutive Y ∧ (∀ v, Y v ≠ v) ∧ Y ≠ X ∧
     ∃ S : Finset V, S.card ≤ 2 * k ∧ (∀ v ∈ S, X v ∈ S) ∧ ∀ v ∉ S, Y v = X v
@@ -51,17 +50,18 @@ def changed (X Y : V → V) : Finset V := Finset.univ.filter fun v => Y v ≠ X 
 `Y v ≠ X v`: the number of adjacencies `{v, X v}` of `X` that a rearrangement from `X` to `Y`
 breaks. A `k`-break is complete when it makes `k` breaks.
 
-Source: M. A. Alekseyev and P. A. Pevzner, PLoS Comput. Biol. 3(11) (2007) e209, Results,
-Transpositions and breakpoint re-use (breaks made by a `k`-break; complete and incomplete
-`3`-breaks). -/
+Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
+genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Transpositions and breakpoint re-use
+(breaks made by a `k`-break; complete and incomplete `3`-breaks). -/
 def numBreaks (X Y : V → V) : ℕ := (changed X Y).card / 2
 
 /-- **k-break distance on the circular breakpoint graph.** The least number `m` of `k`-breaks
 (`IsKBreak k`) transforming the genome `X` into the genome `Y`: the least length of a list `l`
 with `X :: l` a chain of `k`-breaks ending at `Y`; it is `0` when no such chain exists.
 
-Source: M. A. Alekseyev and P. A. Pevzner, PLoS Comput. Biol. 3(11) (2007) e209, Methods,
-Multi-Break Distance between Circular Genomes (the `k`-break distance `d_k(P, Q)`). -/
+Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
+genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Multi-Break Distance between Circular
+Genomes (the `k`-break distance `d_k(P, Q)`). -/
 noncomputable def kBreakDist (k : ℕ) (X Y : V → V) : ℕ :=
   sInf {m | ∃ l : List (V → V), (X :: l).IsChain (IsKBreak k) ∧ (X :: l).getLast? = some Y ∧
     l.length = m}
@@ -75,8 +75,9 @@ vertex set `V`, the number of connected components `K` of their breakpoint graph
 `breakpointGraph X Y` (its black-gray cycles) in which the number of adjacencies `{v, X v}` of `X`
 with `v` in `K`, the black edges of `K`, is odd.
 
-Source: M. A. Alekseyev and P. A. Pevzner, PLoS Comput. Biol. 3(11) (2007) e209, Methods,
-Multi-Break Distance between Circular Genomes (`c_odd(P, Q)`). -/
+Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
+genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results, Multi-Break Distance between Circular
+Genomes (`c_odd(P, Q)`). -/
 noncomputable def numOddCycles (X Y : V → V) : ℕ :=
   Nat.card {K : (breakpointGraph X Y).ConnectedComponent // Odd (numBlackEdges X K)}
 
@@ -1164,5 +1165,115 @@ theorem exists_series {X : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X
     omega
 
 end Series
+
+/-! ### Exactly `k` adjacencies -/
+
+section Exact
+
+variable {X Y : V → V}
+
+-- An `X`-closed set grows by adjacencies of `X` to any even size up to `|V|`.
+theorem exists_superset_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
+    ∀ (m : ℕ) (S : Finset V), (∀ v ∈ S, X v ∈ S) → S.card + 2 * m ≤ Fintype.card V →
+      ∃ T : Finset V, S ⊆ T ∧ T.card = S.card + 2 * m ∧ ∀ v ∈ T, X v ∈ T
+  | 0, S, hS, _ => ⟨S, subset_rfl, by simp, hS⟩
+  | m + 1, S, hS, hcard => by
+    obtain ⟨w, hw⟩ : ∃ w, w ∉ S := by
+      by_contra h
+      push Not at h
+      rw [Finset.eq_univ_of_forall h, Finset.card_univ] at hcard
+      omega
+    have hXw : X w ∉ S := fun h => hw (by rw [← hX w]; exact hS _ h)
+    have hw' : w ∉ insert (X w) S := by
+      rw [Finset.mem_insert, not_or]
+      exact ⟨(hXf w).symm, hw⟩
+    have hc : (insert w (insert (X w) S)).card = S.card + 2 := by
+      rw [Finset.card_insert_of_notMem hw', Finset.card_insert_of_notMem hXw]
+    have hS' : ∀ v ∈ insert w (insert (X w) S), X v ∈ insert w (insert (X w) S) := by
+      intro v hv
+      simp only [Finset.mem_insert] at hv ⊢
+      rcases hv with rfl | rfl | hv
+      · exact Or.inr (Or.inl rfl)
+      · exact Or.inl (hX _)
+      · exact Or.inr (Or.inr (hS v hv))
+    obtain ⟨T, hT1, hT2, hT3⟩ := exists_superset_card_eq hX hXf m _ hS' (by omega)
+    refine ⟨T, fun v hv => hT1 (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hv)), ?_, hT3⟩
+    omega
+
+-- For genomes with at least `k` adjacencies, `k`-breaks are the source's: they cut exactly `k`
+-- adjacencies of `X` and join their extremities in a new way.
+theorem isKBreak_iff_exists_card_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) {k : ℕ}
+    (hk : 2 * k ≤ Fintype.card V) :
+    IsKBreak k X Y ↔ Function.Involutive Y ∧ (∀ v, Y v ≠ v) ∧ Y ≠ X ∧
+      ∃ S : Finset V, S.card = 2 * k ∧ (∀ v ∈ S, X v ∈ S) ∧ ∀ v ∉ S, Y v = X v := by
+  constructor
+  · intro h
+    have hcard := h.card_changed_le
+    obtain ⟨hY, hYf, hne, -⟩ := h
+    have heven := two_mul_numBreaks hX hXf hY
+    obtain ⟨T, hT1, hT2, hT3⟩ := exists_superset_card_eq hX hXf (k - numBreaks X Y) (changed X Y)
+      (fun v hv => mem_changed_left hX hY hv) (by omega)
+    refine ⟨hY, hYf, hne, T, by omega, hT3, fun v hv => ?_⟩
+    by_contra h'
+    exact hv (hT1 (mem_changed.2 h'))
+  · rintro ⟨hY, hYf, hne, S, hS, hS1, hS2⟩
+    exact ⟨hY, hYf, hne, S, hS.le, hS1, hS2⟩
+
+end Exact
+
+/-! ### The distances and the bounds on breaks -/
+
+section Main
+
+variable {P Q : V → V}
+
+theorem kBreakDist_two_eq (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
+    (hQ : Function.Involutive Q) (hQf : ∀ v, Q v ≠ v) :
+    kBreakDist 2 P Q = Fintype.card V / 2 - numCycles P Q := by
+  rw [kBreakDist_two_eq_dcjDist hP hPf, dcjDist_eq hP hPf hQ hQf, Nat.card_eq_fintype_card]
+
+theorem kBreakDist_three_eq (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
+    (hQ : Function.Involutive Q) (hQf : ∀ v, Q v ≠ v) :
+    kBreakDist 3 P Q = (Fintype.card V / 2 - numOddCycles P Q) / 2 := by
+  have hc := numCycles_le hQ hQf P
+  have h2 := two_mul_numCycles_le (Z := Q) hP hPf
+  obtain ⟨l, hc1, hl, hlen, -, -⟩ := exists_series hP hPf hQ hQf (Fintype.card V / 2 - numCycles P Q)
+  apply le_antisymm
+  · calc kBreakDist 3 P Q ≤ l.length := kBreakDist_le hc1 hl
+      _ = _ := by rw [hlen]; omega
+  · refine le_csInf ⟨_, l, hc1, hl, rfl⟩ ?_
+    rintro m ⟨l', hc', hl', rfl⟩
+    have := numOddCycles_le_add_length hQ l' P Q hP hPf hc' hl'
+    rw [numOddCycles_self hQ, numCycles_self hQ hQf] at this
+    omega
+
+theorem length_add_kBreakDist_two_le (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
+    (hQ : Function.Involutive Q) (hQf : ∀ v, Q v ≠ v) {k : ℕ} {l : List (V → V)}
+    (hc : (P :: l).IsChain (IsKBreak k)) (hl : (P :: l).getLast? = some Q) :
+    l.length + kBreakDist 2 P Q ≤ numBreaksAlong P l := by
+  have h1 := numCycles_add_length_le hQ l P Q hP hPf hc hl
+  rw [numCycles_self hQ hQf] at h1
+  have h2 := numCycles_le hQ hQf P
+  rw [kBreakDist_two_eq hP hPf hQ hQf]
+  omega
+
+-- Pigeonhole: breaks placed at `b` breakpoints reuse one at least `breaks - b` times.
+theorem sub_le_numReuses (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
+    (hQ : Function.Involutive Q) {pos : List (Sym2 V)} (h : ∀ e ∈ pos, IsBreakpoint P Q e) :
+    pos.length - numBreaks P Q ≤ numReuses pos := by
+  have hB := card_eq_two_mul_card_image hP hPf (changed P Q) fun v hv => mem_changed_left hP hQ hv
+  have hsub : pos.dedup.toFinset ⊆ (changed P Q).image fun v => s(v, P v) := by
+    intro e he
+    rw [List.mem_toFinset, List.mem_dedup] at he
+    obtain ⟨v, hv, rfl⟩ := h e he
+    exact Finset.mem_image.2 ⟨v, mem_changed.2 hv, rfl⟩
+  have hd : pos.dedup.toFinset.card = pos.dedup.length :=
+    List.toFinset_card_of_nodup (List.nodup_dedup pos)
+  have h1 := Finset.card_le_card hsub
+  have h2 := two_mul_numBreaks hP hPf hQ
+  unfold numReuses
+  omega
+
+end Main
 
 end Domains.Biology.ComputationalBiology.KBreakDistances
