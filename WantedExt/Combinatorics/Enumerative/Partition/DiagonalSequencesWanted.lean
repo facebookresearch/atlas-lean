@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences
+public import MathlibExt.Combinatorics.Enumerative.Partition.VnArrangementCount
 public import MathlibExt.Combinatorics.Enumerative.Partition.VnArrangementCountConsecutive
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Int.Interval
@@ -52,23 +53,6 @@ public theorem_wanted exists_unique_diagonalNormalForm {n : ℕ} (hn : 0 < n)
       ∀ q' (s' : ℕ → ℕ), 0 < q' →
         diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q' s') →
         q' = q ∧ ∀ k ∈ Finset.Icc 1 q, s' k = s k
-
-/-- **Counting $k$-vn-arrangements of a multiset.** Let $k \le t$ be natural numbers, let
-$b_0, b_1, \dots$ be natural numbers, and let $M$ be the multiset of integers containing $b_i$
-copies of $i$ for each $0 \le i \le t$, so that $M$ has $m = b_0 + \dots + b_t$ elements. Then
-the number of $k$-vn-arrangements of $M$, that is, orderings $(v_1, \dots, v_m)$ of $M$ with
-$v_{j+1} - v_j \le k$ for all $j$, is
-$$
-\binom{b_0 + \dots + b_k}{b_0, \dots, b_k} \prod_{i=1}^{t-k} \binom{b_i + \dots + b_{i+k}}{b_{i+k}}
-$$
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Proposition 7. -/
-public theorem_wanted vnArrangementCount_eq_multinomial_mul_prod (t k : ℕ) (hk : k ≤ t)
-    (b : ℕ → ℕ) :
-    vnArrangementCount k (∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) (i : ℤ)) =
-      Nat.multinomial (Finset.range (k + 1)) b *
-        ∏ i ∈ Finset.Icc 1 (t - k), (∑ j ∈ Finset.Icc i (i + k), b j).choose (b (i + k))
 
 /-- **Partitions in a diagonal class with more parts than the initial staircase.** Let $\alpha$
 be a partition of $n$ with diagonal sequence $\delta(\alpha) = (d_j)_{j \ge 1}$, set $d_0 = 0$,
