@@ -36,7 +36,13 @@ private def val {V : Type*} (v : V → Fin 3) : sig.Term V → Fin 3
   | .var i => v i
   | .func .neg ts => val v (ts 0) + 1
   | .func .cons ts => val v (ts 0) + 2
-  | .func .conj ts => min (val v (ts 0)) (val v (ts 1))
+  | .func .conj ts => max (val v (ts 0)) (val v (ts 1))
+
+-- Here 0 and 1 are designated: conjunction is designated exactly when both inputs are.
+example (v : ℕ → Fin 3) (a b : sig.Term ℕ) :
+    val v (Language.Functions.apply₂ (L := sig) Op.conj a b) ≠ 2 ↔ val v a ≠ 2 ∧ val v b ≠ 2 := by
+  have table : ∀ x y : Fin 3, max x y ≠ 2 ↔ x ≠ 2 ∧ y ≠ 2 := by decide
+  exact table _ _
 
 private def entails (Γ : Set (sig.Term ℕ)) (a : sig.Term ℕ) : Prop :=
   ∀ v : ℕ → Fin 3, (∀ b ∈ Γ, val v b ≠ 2) → val v a ≠ 2
@@ -193,7 +199,7 @@ example : ¬ Nonempty (positiveLanguage sig negSym ≃ᴸ basePos) := by
 private def baseVal (v : ℕ → Fin 3) : baseSig.Term ℕ → Fin 3
   | .var n => v n
   | .func .neg ts => if baseVal v (ts 0) = 2 then 0 else 2
-  | .func .conj ts => min (baseVal v (ts 0)) (baseVal v (ts 1))
+  | .func .conj ts => max (baseVal v (ts 0)) (baseVal v (ts 1))
 
 private def baseEntails (Γ : Set (baseSig.Term ℕ)) (a : baseSig.Term ℕ) : Prop :=
   ∀ v : ℕ → Fin 3, (∀ b ∈ Γ, baseVal v b ≠ 2) → baseVal v a ≠ 2
@@ -208,7 +214,7 @@ private theorem same_positive (v : ℕ → Fin 3) (a : extPos.Term ℕ) :
     cases op with
     | neg => exact (h rfl).elim
     | cons => exact (hc _ rfl rfl).elim
-    | conj => exact congrArg₂ min (ih 0) (ih 1)
+    | conj => exact congrArg₂ max (ih 0) (ih 1)
 
 example : IsCSystemWithConsistencyOver negSym entails baseNeg baseEntails (some consSym)
     basisEquiv := by
