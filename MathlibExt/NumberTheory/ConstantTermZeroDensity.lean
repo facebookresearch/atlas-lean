@@ -68,9 +68,12 @@ public def IsUniformlyRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
   ∀ i ℓ : ℕ, ∃ C, ∀ i', SeqFactorOccursAt s i ℓ i' →
     ∃ j, 0 < j ∧ j ≤ C ∧ SeqFactorOccursAt s i ℓ (i' + j)
 
-/- Pointwise characterization of `SeqFactorOccursAt` for clients. -/
+/-- **Occurrence as equality of finite blocks.** For a sequence with values in `α`, a factor
+of length `ℓ` at `i` occurs at `i'` exactly when the two blocks indexed by `Fin ℓ` agree. -/
 public theorem seqFactorOccursAt_iff {α : Type*} {s : ℕ → α} {i ℓ i' : ℕ} :
-    SeqFactorOccursAt s i ℓ i' ↔ ∀ t < ℓ, s (i' + t) = s (i + t) := Iff.rfl
+    SeqFactorOccursAt s i ℓ i' ↔
+      (fun t : Fin ℓ => s (i' + (t : ℕ))) = fun t : Fin ℓ => s (i + (t : ℕ)) := by
+  exact ⟨fun h => funext fun t => h t t.isLt, fun h t ht => congrFun h ⟨t, ht⟩⟩
 
 /-- **Recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is recurrent if every
 occurrence of a factor is followed by a later occurrence: for all $i, \ell \in \mathbb{N}$ there
@@ -99,9 +102,10 @@ open AddMonoidAlgebra
 
 /-- **Constant-term congruence for separated factors.** Let $p$ be a prime and $P,R$ Laurent
 polynomials in $r$ variables over $\mathbb{Z}$. For natural numbers $s,n$, suppose that the
-largest absolute exponent of a variable in any monomial of $R$ (or zero if $R=0$) is less
-than $p^s$. Then the constant term of $P^{p^s n}R$ is the product of the constant terms of
-$P^n$ and $R$ modulo $p$. -/
+largest absolute exponent of a variable in any monomial of $R$ is less than $p^s$, taking
+this maximum to be zero when there are no exponents (in particular when $R = 0$ or $r = 0$).
+Then the constant term of $P^{p^s n}R$ is the product of the constant terms of $P^n$ and $R$
+modulo $p$. -/
 public theorem constantTerm_pow_mul_modEq_of_laurentDeg_lt {r p : ℕ} (hp : p.Prime)
     (P R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (s n : ℕ) (hR : laurentDeg R < p ^ s) :
     (P ^ (p ^ s * n) * R).coeff 0 ≡ (P ^ n).coeff 0 * R.coeff 0 [ZMOD p] := by
@@ -262,9 +266,9 @@ private theorem density_of_zero_digit {B d : ℕ} (hB : 1 < B) (hd : d < B) (S :
     simpa [c, Nat.count_eq_card_filter_range] using
       ((range N).card_filter_add_card_filter_not (· ∈ S))
   have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hc
+  rw [Set.hasDensity_nat_iff]
   apply (show Tendsto _ _ (𝓝 (1 : ℝ)) by simpa using h).congr'
   filter_upwards [eventually_ge_atTop 1] with N hN
-  simp only [Set.partialDensity, Set.inter_univ, Set.univ_inter, Set.ncard_Iio_nat]
   have hsum : ((S ∩ Set.Iio N).ncard : ℝ) + c N = N := by exact_mod_cast hpart N
   change 1 - (c N : ℝ) / N = _
   field_simp
@@ -357,7 +361,11 @@ public theorem isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
   let deg (t : ℕ) := laurentDeg (P ^ (i + t) * Q)
   let s := (Finset.range ℓ).sup deg
   refine ⟨p ^ s * N, Nat.mul_pos (pow_pos hp.pos s) hN, seqFactorOccursAt_iff.mpr ?_⟩
-  intro t ht
+  funext j
+  let t : ℕ := j
+  have ht : t < ℓ := j.isLt
+  change ((P ^ (i + p ^ s * N + t) * Q).coeff 0 : ZMod p) =
+    ((P ^ (i + t) * Q).coeff 0 : ZMod p)
   have hdeg : deg t < p ^ s :=
     (Finset.le_sup (f := deg) (Finset.mem_range.mpr ht)).trans_lt (Nat.lt_pow_self hp.one_lt)
   have hsplit := constantTerm_pow_mul_modEq_of_laurentDeg_lt hp P (P ^ (i + t) * Q) s N hdeg

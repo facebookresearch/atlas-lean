@@ -36,6 +36,23 @@ example {r p : ℕ} (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (n : ℕ) :
   rw [coeff_mul_single_zero]
   exact dvd_mul_left _ _
 
+-- For P = 1 + x and R = 1 + x⁻¹, the terms at exponent zero in P² R are 1, x·x⁻¹,
+-- and x·x⁻¹ again. The separated product of constant terms is 1, so 3 ≡ 1 modulo 2.
+example :
+    let e : Fin 1 → ℤ := fun _ => 1
+    let P : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := 1 + single e 1
+    let R : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := 1 + single (-e) 1
+    (P ^ 2 * R).coeff 0 = 3 ∧ P.coeff 0 * R.coeff 0 = 1 ∧
+      (P ^ 2 * R).coeff 0 ≡ P.coeff 0 * R.coeff 0 [ZMOD 2] := by
+  intro e P R
+  have he : e ≠ 0 := fun h => by simpa [e] using congrFun h 0
+  have hee : e + e ≠ 0 := fun h => by simpa [e] using congrFun h 0
+  have hL : (P ^ 2 * R).coeff 0 = 3 := by
+    norm_num [P, R, pow_two, add_mul, mul_add, single_mul_single, he, hee, eq_comm]
+  have hR : P.coeff 0 * R.coeff 0 = 1 := by
+    norm_num [P, R, he, eq_comm]
+  exact ⟨hL, hR, hL ▸ hR ▸ (by decide : (3 : ℤ) ≡ 1 [ZMOD 2])⟩
+
 -- Modulo three, P = -1 and Q = 1 give an alternating sequence. The block at 1
 -- is (2, 1, 2), and the same block starts at 3, by direct coefficient computation.
 example :
@@ -49,12 +66,12 @@ example :
     simpa [s, P] using (show (-1 : ZMod 3) = 2 by decide)
   have h2 : s 2 = 1 := by simp [s, hP]
   refine ⟨h1, h2, (hperiod 1).trans h1, seqFactorOccursAt_iff.mpr ?_⟩
-  intro t _
-  simpa only [show 3 + t = (1 + t) + 2 by omega] using hperiod (1 + t)
+  funext t
+  simpa only [show 3 + (t : ℕ) = (1 + (t : ℕ)) + 2 by omega] using hperiod (1 + t)
 
 -- The empty factor occurs at any position, including at a positive shift.
 example : SeqFactorOccursAt (fun n : ℕ => (n : ZMod 2)) 4 0 5 :=
-  seqFactorOccursAt_iff.mpr fun t ht => (Nat.not_lt_zero t ht).elim
+  seqFactorOccursAt_iff.mpr (funext fun t => t.elim0)
 
 -- Public API client at p = 2, with a positive witness n₀ = 1.
 example :
