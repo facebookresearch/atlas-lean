@@ -419,10 +419,11 @@ noncomputable def universalBundleNatTrans
         (((tensorLeft (𝟙_ C)).map ((monadPow (tensorMonad M.X) n).map (𝟙 (𝟙_ C))) ≫
           𝟙 ((tensorLeft (𝟙_ C)).obj X)) ≫ (tensorLeft (𝟙_ C)).map q)
     repeat rw [Functor.map_id]
+    change (((𝟙 (M.X ⊗ X) ≫ (f.hom ▷ X)) ≫ (N.X ◁ q)) ≫
+        (𝟙 (N.X ⊗ Y) ≫ (augmentation N ▷ Y))) =
+      ((𝟙 (M.X ⊗ X) ≫ (augmentation M ▷ X)) ≫
+        ((𝟙 ((𝟙_ C) ⊗ X) ≫ 𝟙 ((𝟙_ C) ⊗ X)) ≫ ((𝟙_ C) ◁ q)))
     repeat rw [Category.id_comp]
-    change ((tensorMonadHom f).app X ≫ (N.X ◁ q)) ≫
-      (augmentation N ▷ Y) = (augmentation M ▷ X) ≫ ((𝟙_ C) ◁ q)
-    rw [tensorMonadHom_app]
     have hAug : f.hom ≫ augmentation N = augmentation M :=
       CartesianMonoidalCategory.isTerminalTensorUnit.hom_ext _ _
     calc
