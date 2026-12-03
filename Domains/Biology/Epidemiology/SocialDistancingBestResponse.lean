@@ -26,6 +26,65 @@ import Mathlib.Topology.Order.Compact
 
 /-!
 # Bang-bang threshold best responses in social distancing games
+
+In the social distancing game of I. Kordonis, A.-R. Lagos and G. P. Papavassilopoulos, a
+continuum of players choose their socialization `u_i(t) ∈ [u_m, u_M]` while an SIR epidemic runs;
+player `i` is susceptible with probability `S_i`, with `Ṡ_i = -r u_i S_i I_f`, and has the cost
+`J_i = G_i (1 - S_i(T)) - s_i ∫₀ᵀ u_i ū dt`, where `I_f` is the density of infected people in
+public places and `ū = κ + ũ` adds the mean action `ũ` to a constant `κ`. Decisions are constant
+on `N` intervals `[t_k, t_{k+1})`, with action `u_k` on the `k`-th one.
+
+This file studies one player's best response given the aggregates. The aggregates enter only as
+data: the integrals `I k = ∫_{t_k}^{t_{k+1}} I_f` (required positive) and
+`ubar k = ∫_{t_k}^{t_{k+1}} ū` over the decision intervals, and, for the reduction of `J_i`, the
+time functions `I_f` and `ū` themselves. The continuum of players, the population's SIR dynamics
+and the integrals over players that define `I_f` and `ũ` are not modelled, and neither are the
+equations for `I_i`, `R_i` and `D_i`, which do not enter `J_i`.
+
+## Main definitions
+
+* `auxCost`: the auxiliary cost `J̃(u) = -b exp(-r ∑ u_k I^f_k) - ∑ u_k ū_k`, with
+  `b = S_i(0) G_i / s_i`.
+* `exposureValue`: the value `f A`, in `EReal`, of the linear program "minimize `-∑ u_k ū_k`
+  over `u ∈ [u_m, u_M]^N` with `∑ u_k I^f_k = A / r`", with `f A = ⊤` when no action has
+  exposure `A`.
+* `thresholdAction`: the action that plays `u_M` in the periods with `ū_k / I^f_k > λ'` and `u_m`
+  in the others.
+
+## Main result
+
+`bestResponse_bangBang_threshold`, for `r > 0`, `u_m ≤ u_M` and every `I^f_k > 0`:
+
+* for decision times `t_0 < ⋯ < t_N`, `s > 0`, aggregate time functions whose integrals over the
+  intervals are `I^f_k` and `ū_k` (`I_f` continuous on each open interval, both integrable on
+  each interval), and functions `S u` that are continuous on `[t_0, t_N]`, start at `S₀` and
+  solve `Ṡ = -r u(τ) S I_f(τ)` on each open interval for the piecewise-constant action
+  `u(τ)` (`piecewiseAction`) of each `u ∈ [u_m, u_M]^N`: `S u t_N = S₀ exp(-r ∫ u I_f)
+  = S₀ exp(-r ∑ u_k I^f_k)`, `J_i(u) = G_i + s_i J̃(u)` with `b = S₀ G_i / s_i`, and so `J_i` and
+  `J̃` have the same minimizers over `[u_m, u_M]^N`;
+* if `b ≥ 0`, and `b > 0` or every `ū_k ≠ 0`: every minimizer of `J̃` over `[u_m, u_M]^N` is
+  bang-bang, there are at most `N + 1` of them, each is a threshold rule in the ratios
+  `ū_k / I^f_k`, and any two are comparable coordinatewise;
+* for every `b`: minimizing `J̃` is equivalent to minimizing `A ↦ -b e^{-A} + f A`, with the
+  same optimal value;
+* `f = ⊤` outside `[A_m, A_M] = [r u_m ∑ I^f_k, r u_M ∑ I^f_k]`, and on `[A_m, A_M]` it is a real
+  function that is continuous, convex, affine on each piece of a subdivision into at most `N`
+  pieces, and non-increasing when every `ū_k ≥ 0`;
+* for `b ≥ 0`, a threshold action with `λ' ∈ {ū_k / I^f_k} ∪ {0}` that is best among these
+  candidates is a minimizer (Corollary 1);
+* for minimizers `u₁`, `u₂` with `0 ≤ b₁ < b₂`: `u₂` has the smaller exposure and `u₂ ≤ u₁`
+  coordinatewise (Proposition 2).
+
+The hypothesis "`b > 0` or every `ū_k ≠ 0`" cannot be dropped: for `b = 0`, `u_m < u_M` and
+`ū_k = 0`, every value of `u_k` is optimal. The source's model has `κ > 0` and `u_m > 0`, so every
+`ū_k > 0` and the hypothesis holds; there `f` is also non-increasing.
+
+## References
+
+* I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, *Dynamic Games of Social Distancing During
+  an Epidemic: Analysis of Asymmetric Solutions*, Dynamic Games and Applications 12 (2022),
+  214–236, doi:10.1007/s13235-021-00403-1: Section 2, Equations (1)–(10) and Assumptions 1–5;
+  Section 3, Propositions 1–2 and Corollary 1; Appendix A.2–A.3 (proofs).
 -/
 
 @[expose] public section
@@ -36,24 +95,43 @@ namespace Domains.Biology.Epidemiology.SocialDistancingBestResponse
 
 variable {N : ℕ}
 
--- The feasible actions `[u_m, u_M]^N` of one player.
+-- The feasible action vectors `[u_m, u_M]^N` of one player.
 def actionSet (uMin uMax : ℝ) : Set (Fin N → ℝ) :=
   Set.univ.pi fun _ => Icc uMin uMax
 
-/-- **Auxiliary cost of a player in the social distancing game.** -/
+/-- **Auxiliary cost of a player in the social distancing game.** For the infection rate `r`, the
+player's type parameter `b` (in the model `b = S_i(0) G_i / s_i`), the aggregates `I k = I^f_k`
+and `ubar k = ū_k` of the `N` decision intervals, and an action vector `u`, the auxiliary cost is
+`J̃(u) = -b * exp (-(r * ∑ k, u k * I k)) - ∑ k, u k * ubar k`.
+
+Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
+(2022), 214–236, Equation (7). -/
 noncomputable def auxCost (r b : ℝ) (I ubar u : Fin N → ℝ) : ℝ :=
   -b * Real.exp (-(r * ∑ k, u k * I k)) - ∑ k, u k * ubar k
 
-/-- **Exposure value function of the social distancing best-response problem.** -/
+/-- **Exposure value function of the social distancing best-response problem.** For an exposure
+level `A`, `exposureValue r uMin uMax I ubar A` is the infimum in `EReal` of `-∑ k, u k * ubar k`
+over the action vectors `u` with every `u k ∈ [uMin, uMax]` and `∑ k, u k * I k = A / r`. The
+infimum of the empty set is `⊤`, so the value is `⊤` when no such action exists; `A / r` is
+Lean's division, with `A / 0 = 0`.
+
+Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
+(2022), 214–236, Equation (10). -/
 noncomputable def exposureValue (r uMin uMax : ℝ) (I ubar : Fin N → ℝ) (A : ℝ) : EReal :=
   ⨅ (u : Fin N → ℝ) (_ : u ∈ actionSet uMin uMax ∧ ∑ k, u k * I k = A / r),
     ((-∑ k, u k * ubar k : ℝ) : EReal)
 
-/-- **Threshold action of the social distancing best-response problem.** -/
+/-- **Threshold action of the social distancing best-response problem.** For a threshold `lam`,
+the action plays `uMax` in the periods `k` with `lam < ubar k / I k` and `uMin` in the others,
+those with `ubar k / I k ≤ lam`; `ubar k / I k` is Lean's division, with `x / 0 = 0`.
+
+Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
+(2022), 214–236, Corollary 1 (the actions `u^{λ'}`). -/
 noncomputable def thresholdAction (uMin uMax lam : ℝ) (I ubar : Fin N → ℝ) : Fin N → ℝ :=
   fun k => if lam < ubar k / I k then uMax else uMin
 
--- The piecewise-constant action `u(τ) = u_k` for `τ ∈ [t_k, t_{k+1})`, and `0` elsewhere.
+-- The piecewise-constant action `τ ↦ u k` on `[t k, t (k + 1))`; for increasing times it is `0`
+-- outside `[t 0, t N)`.
 noncomputable def piecewiseAction (t : Fin (N + 1) → ℝ) (u : Fin N → ℝ) (τ : ℝ) : ℝ :=
   ∑ k, (Ico (t k.castSucc) (t k.succ)).indicator (fun _ => u k) τ
 
@@ -973,6 +1051,49 @@ private theorem integral_piecewiseAction_mul {t : Fin (N + 1) → ℝ} (ht : Str
 
 end Proofs
 
+/-- **Bang-bang threshold best responses in the social distancing game.** Fix one player, `N`
+decision intervals, an infection rate `r > 0`, action bounds `uMin ≤ uMax` and the aggregates of
+the intervals as data: `I k = I^f_k > 0` and `ubar k = ū_k`. Write `U = [uMin, uMax]^N`
+(`actionSet`), `J̃_b = auxCost r b I ubar`, `f = exposureValue r uMin uMax I ubar`,
+`A_m = r * uMin * ∑ k, I k` and `A_M = r * uMax * ∑ k, I k`. Then:
+
+* **Reduction of `J_i`.** Let `t_0 < ⋯ < t_N` be decision times, `s > 0`, and `IfF`, `ubarF`
+  time functions with `I k = ∫_{t_k}^{t_{k+1}} IfF` and `ubar k = ∫_{t_k}^{t_{k+1}} ubarF`, both
+  integrable on each `[t_k, t_{k+1}]` and `IfF` continuous on each `(t_k, t_{k+1})`. Let each
+  `u ∈ U` have a function `S u`, continuous on `[t_0, t_N]`, with `S u t_0 = S₀`, that solves
+  `Ṡ(τ) = -r u(τ) S(τ) IfF(τ)` on each `(t_k, t_{k+1})`, where `u(τ) = piecewiseAction t u τ` is
+  `u k` on `[t_k, t_{k+1})`. Then for `u ∈ U`: `S u t_N = S₀ exp(-r ∫_{t_0}^{t_N} u IfF)`, that
+  integral is `∑ k, u k * I k`, and `G (1 - S u t_N) - s ∫_{t_0}^{t_N} u ubarF = G + s J̃_b(u)`
+  with `b = S₀ G / s`; and `u ∈ U` minimizes this cost over `U` iff it minimizes `J̃_b`.
+* **(1)** If `0 ≤ b` and (`0 < b` or every `ubar k ≠ 0`), every minimizer `u ∈ U` of `J̃_b`
+  over `U` has every `u k ∈ {uMin, uMax}`.
+* **(2)** For every `b`, `⨅ u ∈ U, J̃_b u = ⨅ A, (-b e^{-A} + f A)` in `EReal`, and `u ∈ U`
+  minimizes `J̃_b` over `U` iff some `A` minimizes `A ↦ -b e^{-A} + f A` over `ℝ` with
+  `∑ k, u k * I k = A / r` and `f A = -∑ k, u k * ubar k`.
+* **(3)** `f A = ⊤` for `A ∉ [A_m, A_M]`, and there is `φ : ℝ → ℝ` with `f = φ` on `[A_m, A_M]`
+  that is continuous and convex on `[A_m, A_M]`, antitone there when every `ubar k ≥ 0`, and
+  affine on each `[a_j, a_{j+1}]` for some `p ≤ N` and monotone `a_0 ≤ ⋯ ≤ a_p` with `a_0 = A_m`
+  and `a_p = A_M`.
+* **(4)** Under the hypotheses of (1), the set of minimizers in `U` has at most `N + 1` elements.
+* **(5)** Under the hypotheses of (1), for every minimizer `u ∈ U` there is `λ'` with `u k = uMin`
+  whenever `ubar k / I k ≤ λ'` and `u k = uMax` whenever `λ' < ubar k / I k`.
+* **(Corollary 1)** If `0 ≤ b`, then for `λ'` in `Λ = {ubar k / I k} ∪ {0}` such that
+  `J̃_b (thresholdAction uMin uMax λ' I ubar) ≤ J̃_b (thresholdAction uMin uMax μ I ubar)` for
+  every `μ ∈ Λ`, the action `thresholdAction uMin uMax λ' I ubar` minimizes `J̃_b` over `U`.
+* **(Proposition 2)** If `0 ≤ b₁ < b₂` and `u₁, u₂ ∈ U` minimize `J̃_{b₁}` and `J̃_{b₂}` over
+  `U`, then `r ∑ k, u₂ k * I k ≤ r ∑ k, u₁ k * I k` and `u₂ ≤ u₁` coordinatewise. If `u₁, u₂ ∈ U`
+  both minimize `J̃_b` and the hypotheses of (1) hold, then `u₁ ≤ u₂` or `u₂ ≤ u₁`.
+
+The hypothesis of (1), (4), (5) and the comparability is needed: for `b = 0`, `uMin < uMax` and
+some `ubar k = 0`, every `u k ∈ [uMin, uMax]` is optimal. In the source's model `κ > 0` and
+`u_m > 0`, so every `ū_k > 0`; this gives that hypothesis and the antitone clause of (3).
+
+Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
+(2022), 214–236, Equations (1), (6)–(10), Assumption 2, Propositions 1–2 and Corollary 1, for
+their model, in which every `ū_k > 0`. The cases with some `ubar k ≤ 0` and the regularity
+hypotheses on `IfF` and `ubarF`: standard; not stated in the cited source. The `EReal` values of
+`f` and the subdivision form of "piecewise affine with at most `N` pieces": original to this
+formalization. -/
 theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → ℝ} (hr : 0 < r)
     (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) :
     -- the reduction of the cost `J_i` to the auxiliary cost
