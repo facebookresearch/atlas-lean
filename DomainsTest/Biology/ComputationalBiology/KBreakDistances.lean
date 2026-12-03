@@ -36,6 +36,8 @@ private theorem kbY_involutive : Function.Involutive kbY := by
 
 private theorem kbX_ne : ∀ v, kbX v ≠ v := by decide
 
+private theorem kbY_ne : ∀ v, kbY v ≠ v := by decide
+
 /-! `Y` comes from `X` by a complete `3`-break: it cuts all three adjacencies of `X`. -/
 
 example : numBreaks kbX kbY = 3 := by decide
@@ -64,7 +66,7 @@ example : numBreaks kbX kbW = 2 := by decide
 
 /-! One `3`-break takes `X` to `Y`, so their `3`-break distance is one. -/
 
-example : kBreakDist 3 kbX kbY = 1 := by
+private theorem kbX_kbY_kBreakDist : kBreakDist 3 kbX kbY = 1 := by
   apply le_antisymm
   · exact kBreakDist_le (l := [kbY]) (List.isChain_pair.2 kbX_kbY) rfl
   · refine le_csInf ⟨1, [kbY], List.isChain_pair.2 kbX_kbY, rfl, rfl⟩ ?_
@@ -73,6 +75,20 @@ example : kBreakDist 3 kbX kbY = 1 := by
     · simp only [List.getLast?_singleton, Option.some.injEq] at hl
       exact absurd (congrFun hl 0) (by decide)
     · simp
+
+/-! The breakpoint graph of `X` and `Y` is one cycle with three black edges, so it has one odd
+cycle: `d_3 = (3 - c_odd)/2 = 1`, and `c_odd` has the parity of `n = 3`. The breakpoint graph of `X`
+with itself has three cycles with one black edge each, all odd. -/
+
+example : numOddCycles kbX kbY = 1 := by
+  have h3 := kBreakDist_three_eq kbX_involutive kbX_ne kbY_involutive kbY_ne
+  have hpar := numOddCycles_mod_two (Z := kbY) kbX_involutive kbX_ne
+  rw [kbX_kbY_kBreakDist] at h3
+  simp only [Fintype.card_fin] at h3 hpar
+  omega
+
+example : numOddCycles kbX kbX = 3 := by
+  rw [numOddCycles_self kbX_involutive, numCycles_self kbX_involutive kbX_ne, Fintype.card_fin]
 
 /-! The series `X, Y` makes three breaks with one complete `3`-break, and the series `X, W` makes
 two breaks with none. -/
