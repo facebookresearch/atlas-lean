@@ -1,0 +1,78 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Author: @toskua
+-/
+
+module
+
+public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusConvergence
+public import MathlibExt.Algebra.Homology.SpectralSequence.InversePageProjection
+
+/-!
+# Earlier-page projections of the actual right-derived filtration
+
+The inverse graded comparison of the bounded-below truncation sequence gives
+the stable page followed by its actual transition to an earlier tower page.
+The tower, limit, and graded filtration belong to the same spectral object.
+-/
+
+@[expose] public noncomputable section
+
+namespace CategoryTheory.Functor
+
+open Limits Opposite
+
+universe u₁ u₂ v₁ v₂ w₁ w₂
+
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [Abelian C] [Abelian D] [HasDerivedCategory.{w₁} C] [HasDerivedCategory.{w₂} D]
+  [EnoughInjectives C] (F : C ⥤ D) [F.Additive]
+
+/-- The actual inverse graded coordinate followed by an earlier infinity projection. -/
+@[reassoc]
+theorem rightDerivedFunctorPlusPageInfinityGradedIso_inv_π
+    (K : DerivedCategory.Plus C) (b : ℤ) [K.IsGE b] (p q : ℤ)
+    (k : ℕ) (hk : k ≤ rightDerivedFunctorPlusPageTowerStableOffset b p q) :
+    let a := rightDerivedFunctorPlusPageTowerStart p
+    let N := rightDerivedFunctorPlusPageTowerStableOffset b p q
+    letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+    (F.rightDerivedFunctorPlusPageInfinityGradedIso K b p q).inv ≫
+        limit.π (F.rightDerivedFunctorPlusPageTower K p q) (op k) =
+      (F.rightDerivedFunctorPlusPageGradedIso K b (a + N) (by
+        have ha : 2 ≤ a := le_max_left _ _
+        omega) p q (by
+          dsimp [a, N, rightDerivedFunctorPlusPageTowerStableOffset]
+          omega) (by
+            have hp : p + 1 ≤ a := le_max_right _ _
+            omega)).inv ≫
+        (F.rightDerivedFunctorPlusPageTower K p q).map (homOfLE hk).op := by
+  let a := rightDerivedFunctorPlusPageTowerStart p
+  let N := rightDerivedFunctorPlusPageTowerStableOffset b p q
+  have ha : 2 ≤ a := le_max_left _ _
+  have hp : p + 1 ≤ a := le_max_right _ _
+  have hbound : q - b + 2 ≤ a + N := by
+    dsimp [a, N, rightDerivedFunctorPlusPageTowerStableOffset]
+    omega
+  letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+  let S := F.rightDerivedFunctorPlusSpectralSequence K
+  let eN := S.inversePageInfinityIsoAt a ha (p, q)
+    (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
+    (fun j hj => F.rightDerivedFunctorPlusPageTower_outgoing K b p q j hj)
+  let eG := F.rightDerivedFunctorPlusPageGradedIso K b (a + N) (by omega)
+    p q (by omega) (by omega)
+  change (eN ≪≫ eG).inv ≫
+      limit.π (F.rightDerivedFunctorPlusPageTower K p q) (op k) =
+    eG.inv ≫ (F.rightDerivedFunctorPlusPageTower K p q).map (homOfLE hk).op
+  simp only [Iso.trans_inv, Category.assoc]
+  rw [S.inversePageInfinityIsoAt_inv_π a ha (p, q)
+    (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
+    (fun j hj => F.rightDerivedFunctorPlusPageTower_outgoing K b p q j hj) k hk]
+
+end CategoryTheory.Functor

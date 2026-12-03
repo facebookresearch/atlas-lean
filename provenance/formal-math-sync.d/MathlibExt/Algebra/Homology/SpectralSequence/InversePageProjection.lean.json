@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/SpectralSequence/InversePageProjection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "09ca6ebbfbdff84b6da864c8fa776fc8caff78ccbebcd55c382089e9d912e744", "rationale": "ATLAS publishes the stable-stage inverse followed by each earlier original page projection, proved from the actual inverse-tower cone equation."}
+  ]
+}

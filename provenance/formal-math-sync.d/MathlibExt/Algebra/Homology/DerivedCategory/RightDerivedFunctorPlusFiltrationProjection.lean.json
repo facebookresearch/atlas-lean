@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusFiltrationProjection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3c88b052fa83c2fcaf0f00adbd7e5e0cf4431f4d2ddb588892aabf419ed3e59", "rationale": "ATLAS publishes the actual graded inverse followed by an earlier page projection as the stable graded inverse followed by the original tower transition."}
+  ]
+}

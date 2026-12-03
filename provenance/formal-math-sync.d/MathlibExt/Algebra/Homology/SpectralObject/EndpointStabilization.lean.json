@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointStabilization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d5520d6559aa636be4bc38192079c1e81dab5cd2a5c0407ea6ab31a85c9db29", "rationale": "ATLAS adds its copyright notice and gives generic mathematical documentation for finite-window endpoint stabilization, retaining its comparisons and morphism naturality.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "c3046fdbed93a3ba9f3609a299f4ce548f408aca0684b4481acb220cf38d50c8"}
+  ]
+}

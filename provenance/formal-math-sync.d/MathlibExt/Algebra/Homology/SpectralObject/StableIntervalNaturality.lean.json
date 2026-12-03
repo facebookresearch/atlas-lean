@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/SpectralObject/StableIntervalNaturality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "225c7a8d3493410e5a3db2c7fd7fcc4afe98cd24612cfe8d062b54c3c7c28bff", "rationale": "ATLAS adds its copyright notice to the original endpoint-image and stable-graded naturality maps.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "edcaa45a7ce8e282a16b17330d9ee263df341ed19776edf4460ebf4919be1c6a"}
+  ]
+}

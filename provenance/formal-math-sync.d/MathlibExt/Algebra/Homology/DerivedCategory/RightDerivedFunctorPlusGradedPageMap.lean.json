@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusGradedPageMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0574352b2475f21f1d11d02413244e18e13c01c0d96f957f8b87576e29e253d2", "rationale": "ATLAS publishes the actual graded-to-page family, its transition law, stable-coordinate formula and naturality for the original right-derived sequence maps, with the long import wrapped to the Atlas column limit."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusGradedPageCone.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74297ef89bfdfb3c2b3a0b741906b3b0f30d41959e980d4317872a4195be8ae5", "rationale": "ATLAS publishes the actual graded abutment as a limiting cone on the original page tower, using the earned infinity comparison and native cone transport."}
+  ]
+}

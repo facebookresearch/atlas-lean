@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/SpectralSequence/InversePageTower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b7901a4d0e2374124faf45ec0efcaac25641341659b9793abf219f4089eba44", "rationale": "ATLAS adds its copyright notice to actual inverse-page embeddings, their functorial maps, and eventual-stability limit comparisons."}
+  ]
+}

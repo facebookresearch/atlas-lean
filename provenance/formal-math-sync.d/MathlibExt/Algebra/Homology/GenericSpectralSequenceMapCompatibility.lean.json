@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/GenericSpectralSequenceMapCompatibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "541323a5f3c2277b36a5e013507fc41388732b5fc6bc49ae82dd575caba5f9e1", "rationale": "ATLAS adds its copyright notice to the existing canonical page-homology successor compatibility and the induced spectral-sequence functor.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "c4644ce7898bab292a29e6c1dbfa6dce05f4fcb68fadcc357a9282a35882058f"}
+  ]
+}

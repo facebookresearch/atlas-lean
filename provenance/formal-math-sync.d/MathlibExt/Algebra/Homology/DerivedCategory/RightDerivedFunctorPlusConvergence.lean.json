@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusConvergence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7266f1680a188fbc9e7202c6ab878e4edb3607c92320aa58f0ca0ff9681ff17", "rationale": "ATLAS adds its copyright notice to the bounded-below truncation sequence support, computed stabilization bound, actual restriction-kernel filtration, and natural infinity-to-graded comparison."}
+  ]
+}
