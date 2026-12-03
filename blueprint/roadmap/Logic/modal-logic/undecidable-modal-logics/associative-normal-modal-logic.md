@@ -14,17 +14,13 @@ is the least normal modal logic containing the associativity axiom. A normal mod
 
 *Frames.* An *associative frame* is a set $X$ with a ternary relation $R$ such that for all $x, a, b, c$, there is $y$ with $Rxyc$ and $Ryab$ iff there is $z$ with $Rxaz$ and $Rzbc$; $x \models \varphi \circ \psi$ iff $Rxyz$ for some $y \models \varphi$ and $z \models \psi$. A binary operation $\cdot$ on a set $X$ (or a map $X^2 \to \mathcal P(X)$) gives the frame with $Rxyz$ iff $x = y \cdot z$ (respectively $x \in y \cdot z$); its *complex algebra* $(X, \cdot)^+$ is the powerset Boolean algebra with $Y \circ Z = \{x \mid x \in y \cdot z \text{ for some } y \in Y, z \in Z\}$ (Remarks 2.5 and 2.7 of the source; for a binary operation, $\{y \cdot z \mid y \in Y, z \in Z\}$). In particular $(\mathcal P(\mathbb N), \cup)$ is an associative frame, and $\mathrm{Log}(\mathcal P(\mathbb N), \cup)$ is the set of $\mathcal L$-formulas valid on it. $\mathbf{AK}_2$ is complete for the class of all associative frames, the associativity axiom being Sahlqvist.
 
-## Depends on
-
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The correspondence between logics and varieties is the dual isomorphism $\mathbf L \mapsto \mathsf V_{\mathbf L}$ between normal extensions of $\mathbf{AK}_2$ and subvarieties of associative BAOs, with inverse $\mathsf V \mapsto \mathbf{AK}_2 \oplus \{\varphi \mid \mathsf V \models \varphi \approx \top\}$ (Proposition 2.3 of the source). Examples of associative frames are semigroups, semilattices, lattices, and the join-reduct $(B, \vee)$ of any Boolean algebra.
+
+Statement prerequisites:
+
+- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
 
 ## Sources
 
