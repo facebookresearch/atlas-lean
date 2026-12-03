@@ -121,7 +121,7 @@ private lemma slash_adjugate_upperInt (g : CuspForm (Gamma0 N) 2) (j : ℕ) :
     SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq g _
       (Subgroup.mem_map_of_mem _ hT)]
 
--- **The two remaining integrals agree.** `∫_{D_H} petersson f (g ∣ diag(1, p)) =
+-- For a prime `p ∤ N`, `∫_{D_H} petersson f (g ∣ diag(1, p)) =
 -- ∫_{D_H} petersson f (g ∣ diag(p, 1))`, from `diag(p, 1) γ' = γ diag(1, p)` with
 -- `γ, γ' ∈ Γ₀(N)`; `γ'` normalizes `H`.
 include hp hpN in
@@ -163,8 +163,7 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
     rw [← SlashAction.slash_mul, hGL, SlashAction.slash_mul,
       SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hγ)]
   have hdet : (0 : ℝ) < (GeneralLinearGroup.det (SpecialLinearGroup.mapGL ℝ γ') : ℝ) := by
-    rw [GeneralLinearGroup.val_det_apply, SpecialLinearGroup.mapGL_coe_matrix,
-      (SpecialLinearGroup.map (algebraMap ℤ ℝ) γ').2]
+    rw [SpecialLinearGroup.det_mapGL, Units.val_one]
     exact one_pos
   have hpt : (fun τ => UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D)
       (SpecialLinearGroup.mapGL ℝ γ' • τ)) = UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] Δ) := by
@@ -225,15 +224,13 @@ private lemma setIntegral_heckeTLin [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
       (⇑f ∣[(2 : ℤ)] glZ (upperInt p j) (det_ne_zero hp (det_upperInt p j))) ⇑g τ =
       ∫ τ in S, UpperHalfPlane.petersson 2 ⇑f
         (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := fun j _ => by
-    rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_upperInt p j)
-      (det_ne_zero hp (det_upperInt p j)) (det_adj_ne_zero hp (det_upperInt p j)),
+    rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_upperInt p j),
       slash_adjugate_upperInt hp g j]
   have hdiag : ∫ τ in S, UpperHalfPlane.petersson 2
       (⇑f ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) ⇑g τ =
       ∫ τ in S, UpperHalfPlane.petersson 2 ⇑f
         (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
-    rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_diagInt p)
-      (det_ne_zero hp (det_diagInt p)) (det_adj_ne_zero hp (det_diagInt p)),
+    rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_diagInt p),
       glZ_congr (adjugate_diagInt p) _ (det_ne_zero hp (det_diagInt' p)),
       setIntegral_diag_eq hp hpN]
   rw [Finset.sum_congr rfl hup, hdiag, Finset.sum_const, Finset.card_range, succ_nsmul]
@@ -281,8 +278,7 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
         (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
     rw [← integral_conj]
     simp_rw [← UpperHalfPlane.petersson_symm]
-    rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_diagInt p)
-      (det_ne_zero hp (det_diagInt p)) (det_adj_ne_zero hp (det_diagInt p)),
+    rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_diagInt p),
       glZ_congr (adjugate_diagInt p) _ (det_ne_zero hp (det_diagInt' p)),
       setIntegral_diag_eq hp hpN]
   have hr : H.relIndex (Gamma0 N) ≠ 0 := by

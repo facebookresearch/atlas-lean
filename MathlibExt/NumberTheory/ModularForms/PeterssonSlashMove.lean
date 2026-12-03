@@ -36,8 +36,8 @@ the Hecke operators `T_p` that moves one coset representative across the pairing
 open MeasureTheory UpperHalfPlane Matrix CongruenceSubgroup ModularForm
 open scoped MatrixGroups Pointwise
 
-/-- For `γ, δ ∈ SL(n, R)` and any square matrix `A` over a commutative ring, `A γ = δ A` implies
-`adj(A) δ = γ adj(A)`. -/
+-- For `γ, δ ∈ SL(n, R)` and any square matrix `A` over a commutative ring, `A γ = δ A` implies
+-- `adj(A) δ = γ adj(A)`.
 theorem Matrix.SpecialLinearGroup.adjugate_mul_eq_of_mul_eq {n R : Type*} [Fintype n]
     [DecidableEq n] [CommRing R] {A : Matrix n n R} {γ δ : SpecialLinearGroup n R}
     (e : A * (γ : Matrix n n R) = (δ : Matrix n n R) * A) :
@@ -151,12 +151,6 @@ private lemma petersson_smul_eq_of_mem (F G : ℍ → ℂ) {γ : SL(2, ℤ)}
   rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
   exact congrArg (fun φ => φ τ) (congrArg₂ (petersson 2) hF hG)
 
--- The image in `GL(2, ℚ)` of an integral matrix has that matrix.
-private lemma coe_intMatrixToGL {A : Matrix (Fin 2) (Fin 2) ℤ} (h : A.det ≠ 0) :
-    ((intMatrixToGL A h : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ) =
-      A.map (Int.cast : ℤ → ℚ) :=
-  rfl
-
 private lemma det_glZ_pos_of_pos {A : Matrix (Fin 2) (Fin 2) ℤ} (hdet : 0 < A.det) :
     (0 : ℝ) < (GeneralLinearGroup.det (glZ A hdet.ne') : ℝ) := by
   rw [det_map_intMatrixToGL]; exact_mod_cast hdet
@@ -171,7 +165,7 @@ theorem petersson_slash_adjugate_smul_eq_of_le {A : Matrix (Fin 2) (Fin 2) ℤ}
         petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate
           (by rw [det_adjugate, Fintype.card_fin, pow_one]; exact h₁)) τ := by
   intro δ hδ τ
-  obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff (coe_intMatrixToGL h₁)).1 hδ
+  obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff rfl).1 hδ
   refine petersson_smul_eq_of_mem _ _
     (SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ (hK hδ))) ?_ τ
   rw [← SlashAction.slash_mul,
@@ -181,7 +175,7 @@ theorem petersson_slash_adjugate_smul_eq_of_le {A : Matrix (Fin 2) (Fin 2) ℤ}
 
 /-- **Moving a slash across the Petersson pairing, for general subgroups.** Let `A` be an integral
 matrix of positive determinant, with image `α` in `GL(2, ℝ)`, and let `H ≤ H'` be subgroups of
-`SL(2, ℤ)` containing `-1`, `H` of finite index, such that `H ≤ conjGL H' α⁻¹` (the conjugate of
+`SL(2, ℤ)` with `-1 ∈ H`, `H` of finite index, such that `H ≤ conjGL H' α⁻¹` (the conjugate of
 `H'` by `A`), `H'` and `conjGL H' α⁻¹` lie in `Γ₀(N)`, and every `γ ∈ H'` has `A γ = δ A` for some
 `δ ∈ SL(2, ℤ)`. Then for cusp forms `f, g` of weight `2` on `Γ₀(N)`, the integrals over
 `gammaFundamentalSet H` of `petersson 2 (f ∣ A) g` and `petersson 2 f (g ∣ adj A)` agree. -/
@@ -189,8 +183,7 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
     {A : Matrix (Fin 2) (Fin 2) ℤ} (hdet : 0 < A.det)
     {H H' : Subgroup SL(2, ℤ)} [H.FiniteIndex] (hHH' : H ≤ H')
     (hHK : H ≤ conjGL H' (glZ A hdet.ne')⁻¹) (hH' : H' ≤ Gamma0 N)
-    (hK : conjGL H' (glZ A hdet.ne')⁻¹ ≤ Gamma0 N)
-    (hH'1 : (-1 : SL(2, ℤ)) ∈ H') (hH1 : (-1 : SL(2, ℤ)) ∈ H)
+    (hK : conjGL H' (glZ A hdet.ne')⁻¹ ≤ Gamma0 N) (hH1 : (-1 : SL(2, ℤ)) ∈ H)
     (hA : ∀ γ ∈ H', ∃ δ : SL(2, ℤ),
       A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A)
     (f g : CuspForm (Gamma0 N) 2) :
@@ -200,7 +193,7 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
           (by rw [det_adjugate, Fintype.card_fin, pow_one]; exact hdet.ne')) τ := by
   have h₁ : A.det ≠ 0 := hdet.ne'
   have h₂ : A.adjugate.det ≠ 0 := by rw [det_adjugate, Fintype.card_fin, pow_one]; exact h₁
-  have hg := coe_intMatrixToGL h₁
+  have hH'1 := hHH' hH1
   set K := conjGL H' (glZ A h₁)⁻¹
   have : H'.FiniteIndex := Subgroup.finiteIndex_of_le hHH'
   have : K.FiniteIndex := Subgroup.finiteIndex_of_le hHK
@@ -208,10 +201,10 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
   have hα : ∀ γ ∈ H', ∃ δ ∈ K, glZ A h₁ * SpecialLinearGroup.mapGL ℝ γ =
       SpecialLinearGroup.mapGL ℝ δ * glZ A h₁ := fun γ hγ => by
     obtain ⟨δ, e⟩ := hA γ hγ
-    exact ⟨δ, (mem_conjGL_inv_iff hg).2 ⟨γ, hγ, e⟩, map_intMatrixToGL_mul_mapGL _ e⟩
+    exact ⟨δ, (mem_conjGL_inv_iff rfl).2 ⟨γ, hγ, e⟩, map_intMatrixToGL_mul_mapGL _ e⟩
   have hα' : ∀ δ ∈ K, ∃ γ ∈ H', glZ A h₁ * SpecialLinearGroup.mapGL ℝ γ =
       SpecialLinearGroup.mapGL ℝ δ * glZ A h₁ := fun δ hδ => by
-    obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff hg).1 hδ
+    obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff rfl).1 hδ
     exact ⟨γ, hγ, map_intMatrixToGL_mul_mapGL _ e⟩
   have hinvR := petersson_slash_adjugate_smul_eq_of_le h₁ hH' hK f g
   have hinvL : ∀ γ ∈ H', ∀ τ : ℍ,
@@ -219,7 +212,7 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
         petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g τ := by
     intro γ hγ τ
     obtain ⟨δ, e⟩ := hA γ hγ
-    have hδ : δ ∈ Gamma0 N := hK ((mem_conjGL_inv_iff hg).2 ⟨γ, hγ, e⟩)
+    have hδ : δ ∈ Gamma0 N := hK ((mem_conjGL_inv_iff rfl).2 ⟨γ, hγ, e⟩)
     refine petersson_smul_eq_of_mem _ _ ?_
       (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ (hH' hγ))) τ
     rw [← SlashAction.slash_mul, map_intMatrixToGL_mul_mapGL _ e, SlashAction.slash_mul,
@@ -245,22 +238,6 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
   rw [setIntegral_gammaFundamentalSet_of_le hHH' hH'1 hH1 hinvL hi₁,
     setIntegral_gammaFundamentalSet_of_le hHK hK1 hH1 hinvR hi₂, htrans, hrel]
 
--- `Γ(M²) ≤ Γ(M)`.
-private lemma mem_Gamma_of_mem_Gamma_sq {M : ℕ} {γ : SL(2, ℤ)} (h : γ ∈ Gamma (M ^ 2)) :
-    γ ∈ Gamma M := by
-  have hd : (M : ℤ) ∣ ((M ^ 2 : ℕ) : ℤ) := by push_cast; exact dvd_pow_self _ two_ne_zero
-  have key : ∀ a b : ℤ, (a : ZMod (M ^ 2)) = b → (a : ZMod M) = b := fun a b hab =>
-    (ZMod.intCast_eq_intCast_iff_dvd_sub a b M).2
-      (hd.trans ((ZMod.intCast_eq_intCast_iff_dvd_sub a b (M ^ 2)).1 hab))
-  rw [Gamma_mem] at h ⊢
-  obtain ⟨h00, h01, h10, h11⟩ := h
-  exact ⟨by simpa using key _ 1 (by simpa using h00), by simpa using key _ 0 (by simpa using h01),
-    by simpa using key _ 0 (by simpa using h10), by simpa using key _ 1 (by simpa using h11)⟩
-
-private lemma neg_one_mem_H' :
-    (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ (CongruenceSubgroup.Gamma p).adjoinNegOne :=
-  ⟨Gamma0_mem.2 (by simp), (CongruenceSubgroup.Gamma p).neg_one_mem_adjoinNegOne⟩
-
 variable (hp : p.Prime) (hpN : ¬ p ∣ N)
 variable {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A 1 0 = 0) (hdet : A.det = p)
 
@@ -280,20 +257,20 @@ This is the `Γ₀(N)`, weight-2 form of `⟨f ∣ α, g⟩ = ⟨f, g ∣ α⁻�
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), Lemma 5.22
 (p. 76) and the remark after it (p. 77), at level one. -/
-theorem setIntegral_petersson_slash_eq_adjugate [NeZero N] (h₁ : A.det ≠ 0)
-    (h₂ : A.adjugate.det ≠ 0) (f g : CuspForm (Gamma0 N) 2) :
+theorem setIntegral_petersson_slash_eq_adjugate [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
     ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
-        petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g τ =
+        petersson 2 (⇑f ∣[(2 : ℤ)] glZ A (by rw [hdet]; exact_mod_cast hp.ne_zero)) ⇑g τ =
       ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
-        petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) τ := by
+        petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate
+          (by rw [det_adjugate, Fintype.card_fin, pow_one, hdet]; exact_mod_cast hp.ne_zero))
+          τ := by
   have : NeZero p := ⟨hp.ne_zero⟩
   have hHH' : Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne ≤
       Gamma0 N ⊓ (CongruenceSubgroup.Gamma p).adjoinNegOne :=
-    inf_le_inf_left _ fun _ hγ => hγ.elim (fun h => Or.inl (mem_Gamma_of_mem_Gamma_sq h))
-      (fun h => Or.inr (mem_Gamma_of_mem_Gamma_sq h))
+    inf_le_inf_left _ (by rw [sq]; exact adjoinNegOne_Gamma_mul_le)
   exact setIntegral_petersson_slash_eq_adjugate_of_le (by rw [hdet]; exact_mod_cast hp.pos) hHH'
-    (le_conjGL_inv (coe_intMatrixToGL h₁) hA hdet hp hpN) inf_le_left
-    (conjGL_inv_le_Gamma0 (coe_intMatrixToGL h₁) hA hdet hp hpN) neg_one_mem_H'
+    (le_conjGL_inv rfl hA hdet hp hpN) inf_le_left
+    (conjGL_inv_le_Gamma0 rfl hA hdet hp hpN)
     ⟨Gamma0_mem.2 (by simp), Subgroup.neg_one_mem_adjoinNegOne _⟩
     (fun _ hγ => (exists_Gamma0_mul_eq hA hdet hp hpN hγ).imp fun _ h => h.2) f g
 

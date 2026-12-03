@@ -26,7 +26,7 @@ example {N p : ℕ} [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
         petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)
           (CuspForm.intMatrixToGL (!![(p : ℤ), 0; 0, 1]).adjugate h₂)) τ :=
   CuspForm.setIntegral_petersson_slash_eq_adjugate hp hpN (by simp)
-    (by simp [Matrix.det_fin_two_of]) h₁ h₂ f g
+    (by simp [Matrix.det_fin_two_of]) f g
 
 -- The image in `GL(2, ℝ)` of an integral matrix of determinant `p` has determinant `p`.
 example (p : ℕ) (h : (!![(p : ℤ), 0; 0, 1]).det ≠ 0) :
