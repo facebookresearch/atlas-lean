@@ -72,12 +72,15 @@ equations for `I_i`, `R_i` and `D_i`, which do not enter `J_i`.
   pieces, and non-increasing when every `ū_k ≥ 0`;
 * for `b ≥ 0`, a threshold action with `λ' ∈ {ū_k / I^f_k} ∪ {0}` that is best among these
   candidates is a minimizer (Corollary 1);
-* for minimizers `u₁`, `u₂` with `0 ≤ b₁ < b₂`: `u₂` has the smaller exposure and `u₂ ≤ u₁`
-  coordinatewise (Proposition 2).
+* for minimizers `u₁` of `J̃` with `b₁` and `u₂` of `J̃` with `b₂`, where `0 ≤ b₁ < b₂`: the
+  exposure `r ∑ u₂_k I^f_k` is at most `r ∑ u₁_k I^f_k`, and `u₂ ≤ u₁` coordinatewise
+  (Proposition 2).
 
 The hypothesis "`b > 0` or every `ū_k ≠ 0`" cannot be dropped: for `b = 0`, `u_m < u_M` and
-`ū_k = 0`, every value of `u_k` is optimal. The source's model has `κ > 0` and `u_m > 0`, so every
-`ū_k > 0` and the hypothesis holds; there `f` is also non-increasing.
+`ū_k = 0`, the auxiliary cost does not depend on `u_k`, so changing the `k`-th entry of a
+minimizer within `[u_m, u_M]` gives another minimizer, which need not be bang-bang. The source's
+model has `κ > 0` and `u_m > 0`, so every `ū_k > 0` and the hypothesis holds; there `f` is also
+non-increasing.
 
 ## References
 
@@ -1085,8 +1088,9 @@ the intervals as data: `I k = I^f_k > 0` and `ubar k = ū_k`. Write `U = [uMin, 
   both minimize `J̃_b` and the hypotheses of (1) hold, then `u₁ ≤ u₂` or `u₂ ≤ u₁`.
 
 The hypothesis of (1), (4), (5) and the comparability is needed: for `b = 0`, `uMin < uMax` and
-some `ubar k = 0`, every `u k ∈ [uMin, uMax]` is optimal. In the source's model `κ > 0` and
-`u_m > 0`, so every `ū_k > 0`; this gives that hypothesis and the antitone clause of (3).
+some `ubar k = 0`, `J̃_b` does not depend on `u k`, so changing the `k`-th entry of a minimizer
+within `[uMin, uMax]` gives another minimizer. In the source's model `κ > 0` and `u_m > 0`, so
+every `ū_k > 0`; this gives that hypothesis and the hypothesis of the antitone clause of (3).
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
 (2022), 214–236, Equations (1), (6)–(10), Assumption 2, Propositions 1–2 and Corollary 1, for

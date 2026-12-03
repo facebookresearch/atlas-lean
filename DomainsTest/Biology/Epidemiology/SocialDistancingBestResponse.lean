@@ -190,4 +190,11 @@ example (S₀ G s : ℝ) (hs : 0 < s) (u : Fin 1 → ℝ) (hu : u ∈ actionSet 
       convert this using 1 <;> simp; ring⟩)
   simpa [hpw] using (hred.1 u hu).2.2
 
+/-- The hypothesis "`b > 0` or every `ū_k ≠ 0`" of items (1), (4) and (5) is needed: for `b = 0`
+and `ū = 0` the auxiliary cost is constant, so the action `1/2`, which is not bang-bang, is
+optimal. -/
+example : IsMinOn (auxCost 1 0 ![1] ![0]) (actionSet 0 1) ![1 / 2] ∧
+    ¬ ((![1 / 2] : Fin 1 → ℝ) 0 = 0 ∨ (![1 / 2] : Fin 1 → ℝ) 0 = 1) := by
+  refine ⟨isMinOn_iff.2 fun v _ => by simp [auxCost], by norm_num⟩
+
 end SocialDistancingBestResponseTest
