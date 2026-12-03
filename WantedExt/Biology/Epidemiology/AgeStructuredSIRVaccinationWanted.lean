@@ -13,10 +13,10 @@ public import Domains.Biology.Epidemiology.AgeStructuredSIRVaccination
 /-!
 # Well-posedness of the nonlocal age-structured SIR model with vaccination campaigns
 
-Colombo and Garavello (2019, Theorems 2.1 and 2.2) prove that the nonlocal age-structured SIR
-model of `Domains.Biology.Epidemiology.AgeStructuredSIRVaccination`, with age-targeted or
-time-targeted vaccination, has a unique nonnegative solution that depends Lipschitz continuously
-on the initial datum in `L¹` and on the vaccination control in `L^∞`.
+Colombo and Garavello (2019, Theorems 2.1 and 2.2) prove, under the hypotheses below, that the
+nonlocal age-structured SIR model of `Domains.Biology.Epidemiology.AgeStructuredSIRVaccination`,
+with age-targeted or time-targeted vaccination, has a unique nonnegative solution that depends
+Lipschitz continuously on the initial datum in `L¹` and on the vaccination control in `L^∞`.
 
 ## Hypotheses beyond those printed in the source
 
