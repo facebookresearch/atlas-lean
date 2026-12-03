@@ -34,9 +34,18 @@ Israel J. Math. 174 (2009), 285–301, Corollary 1.5(a) and the transfer in §1.
 finite residue construction specializes the digit correction in the proof of Theorem 2.1;
 the proof here establishes the uniform little-o conclusion, not the paper's logarithmic rate.
 
+## Statement provenance
+
+See [T. F. Bloom, *Erdős Problems*, Problem 806](https://www.erdosproblems.com/806).
+The problem is recorded in UnsolvedMath as UM-30007043 (`EP-806`), dataset
+ulamai/UnsolvedMath v1.8.0. The threshold for `n` is uniform over the finite sets
+`A ⊆ [1, n]`, and `B + B` is the pointwise sumset of a finite set of integers.
+For comparison, see Formal Conjectures' `ErdosProblems/806.lean`; no code from that
+statement is imported.
+
 An [earlier Lean proof](https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos806.lean#L744)
 credits Codex and GPT-5.6 Sol and uses a closely related power-modulus argument for
-natural-number input sets. No code from that development is copied or imported here.
+natural-number input sets. This file does not import that development.
 -/
 
 open Pointwise
@@ -453,8 +462,17 @@ def smallBasisCoversSqrtSets : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (n : ℤ) →
     (A.card : ℝ) ≤ Real.sqrt n → ∃ B : Finset ℤ, A ⊆ B + B ∧ (B.card : ℝ) ≤ ε * Real.sqrt n
 
-/-- The small-basis theorem for Erdős Problem 806, with `B` a finite set of integers and
-with the threshold for `n` uniform over the allowed sets `A`. -/
+/--
+The uniform little-o solution to Erdős Problem 806: the threshold for `n` is uniform over
+all allowed sets `A`, and `B` is a finite set of integers.
+
+Alon, Bukh, and Sudakov proved the stronger bound
+`|B| ≪ (log log n / log n) √n` in
+[*Discrete Kakeya-type problems and small bases*](https://web.math.princeton.edu/~nalon/PDFS/dkakeya2.pdf),
+Israel J. Math. 174 (2009), 285–301, Corollary 1.5(a) and the transfer from `ℤ/nℤ` in §1.
+This declaration proves the uniform little-o statement, not that quantitative rate.
+See also [T. F. Bloom, *Erdős Problems*, Problem 806](https://www.erdosproblems.com/806).
+-/
 public theorem smallBasisCoversSqrtSets_holds : smallBasisCoversSqrtSets :=
   fun _ hε ↦ exists_small_basis hε
 
