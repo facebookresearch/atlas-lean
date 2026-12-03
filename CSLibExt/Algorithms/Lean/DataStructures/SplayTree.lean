@@ -38,8 +38,9 @@ Sleator-Tarjan potential argument) for this definition is proved in
 `CSLibExt.Algorithms.Lean.DataStructures.SplayTree.Amortized`.
 
 It also provides `splayMax` (splay the rightmost key to the root; it is the
-maximum key when the tree is `Ordered`), `delete` (splay, then replace a
-present key by the maximum of the left subtree),
+maximum key when the tree is `Ordered`), `delete` (splay, then replace the
+splayed root by the rightmost key of the left subtree, its maximum when
+the tree is a search tree),
 and `nipkowInsert` (the book's insert: splay, then rebuild around the new
 root; it computes the same tree as `insert`, by `insert_eq_nipkowInsert`),
 with the same functional-correctness guarantees (Nipkow, FDSA §21.1);
@@ -972,7 +973,7 @@ public theorem ordered_splayMax {α : Type u} [LinearOrder α] {t : BinaryTree �
     rw [inorder_splayMax]
     exact ordered_inorder h)
 
-/-- Splaying the maximum returns the empty tree iff the input is empty. -/
+/-- Splaying a nonempty tree gives a nonempty tree; the reverse implication is `splayMax_eq_nil`. -/
 public theorem splayMax_ne_nil {α : Type u} {t : BinaryTree α} (ht : t ≠ .nil) :
     splayMax t ≠ .nil := by
   intro hcon
@@ -1204,8 +1205,8 @@ private theorem splayMax_eq_node_aux {α : Type u} (n : Nat) (t : BinaryTree α)
             simp [inorder_node, List.append_assoc, hIrr]
 
 /-- **Characterisation of `splayMax`.** If `splayMax t` is a node, its
-right subtree is empty and its inorder traversal is `inorder l ++ [a]`,
-so the root `a` is the maximum key of `t` for an ordered tree. -/
+right subtree is empty and its inorder traversal is `inorder l ++ [a]`;
+as a consequence, for an ordered tree the root `a` is the maximum key of `t`. -/
 public theorem splayMax_eq_node {α : Type u} {t : BinaryTree α} {l : BinaryTree α}
     {a : α} {r : BinaryTree α} (h : splayMax t = .node a l r) :
     r = .nil ∧ inorder l ++ [a] = inorder t :=
@@ -1285,15 +1286,20 @@ public theorem splay_max_eq_splay {α : Type u} [LinearOrder α] {a : α}
   splay_max_eq_splay_aux t.numNodes t (by omega) hOrd hbound
 
 /-- **The maximum key splays to the root.** On a nonempty search tree, the maximum
-key `a` (at least every key of `t`) satisfies `splayMax t = splay a t`. -/
+key `a` of `t` — a key of `t`, at least every key of `t` — satisfies
+`splayMax t = splay a t`. -/
 public theorem exists_max_splay {α : Type u} [LinearOrder α] {t : BinaryTree α}
     (hOrd : Ordered t) (ht : t ≠ .nil) :
-    ∃ a, (∀ y ∈ t, y ≤ a) ∧ splayMax t = splay a t := by
+    ∃ a, a ∈ t ∧ (∀ y ∈ t, y ≤ a) ∧ splayMax t = splay a t := by
   cases hsp : splayMax t with
   | nil => exact absurd hsp (splayMax_ne_nil ht)
   | node a l r =>
     obtain ⟨hr, hin⟩ := splayMax_eq_node hsp
     subst hr
+    have hmem : a ∈ t := by
+      apply mem_splayMax.mp
+      rw [hsp]
+      exact Or.inr (Or.inl rfl)
     have hmax : ∀ y ∈ t, y ≤ a := by
       intro y hy
       have hmem : y ∈ inorder t := mem_inorder.mpr hy
@@ -1306,13 +1312,15 @@ public theorem exists_max_splay {α : Type u} [LinearOrder α] {t : BinaryTree �
         obtain ⟨_, _, hmid⟩ := hpair
         exact le_of_lt (hmid y hyl a (List.mem_singleton_self a))
       · exact le_rfl
-    exact ⟨a, hmax, hsp.symm.trans (splay_max_eq_splay hOrd hmax)⟩
+    exact ⟨a, hmem, hmax, hsp.symm.trans (splay_max_eq_splay hOrd hmax)⟩
 
 /--
 Delete a key by splaying (Nipkow's `delete`, FDSA §21.1): splay `x`
-to the root; if it is there, replace it by the maximum of the left
-subtree, splayed to the root of that subtree, with the right subtree
-attached. If `x` is absent the splayed tree is returned unchanged.
+to the root; if the splayed root is `x`, replace it by the rightmost key
+of the left subtree, splayed to the root of that subtree, with the right
+subtree attached (the rightmost key is the maximum of the left subtree
+when the tree is a search tree). If the splayed root is not `x` the
+splayed tree is returned unchanged.
 -/
 public def delete {α : Type u} [LinearOrder α] (x : α) (t : BinaryTree α) : BinaryTree α :=
   match splay x t with
@@ -1324,7 +1332,7 @@ public def delete {α : Type u} [LinearOrder α] (x : α) (t : BinaryTree α) : 
       | .nil => r
     else .node a l r
 
-/-- Deleting an absent key returns the splayed tree unchanged. -/
+/-- If splaying `x` in `t` gives a root `a ≠ x`, deleting `x` returns the splayed tree unchanged. -/
 public theorem delete_eq_of_ne {α : Type u} [LinearOrder α] {x a : α}
     {t l r : BinaryTree α} (hsp : splay x t = .node a l r) (hxa : x ≠ a) :
     delete x t = .node a l r := by
@@ -1332,7 +1340,8 @@ public theorem delete_eq_of_ne {α : Type u} [LinearOrder α] {x a : α}
   rw [hsp]
   simp [hxa]
 
-/-- Deleting a present key with an empty left subtree returns the right subtree. -/
+/-- If splaying `x` in `t` gives a root `a = x` and the `splayMax` of the
+left subtree is empty, deleting `x` returns the right subtree. -/
 public theorem delete_eq_of_eq_nil {α : Type u} [LinearOrder α] {x a : α}
     {t l r : BinaryTree α} (hsp : splay x t = .node a l r) (hxa : x = a)
     (hmax : splayMax l = .nil) : delete x t = r := by
@@ -1340,7 +1349,9 @@ public theorem delete_eq_of_eq_nil {α : Type u} [LinearOrder α] {x a : α}
   rw [hsp]
   simp [hxa, hmax]
 
-/-- Deleting a present key replaces it by the maximum of the left subtree. -/
+/-- If splaying `x` in `t` gives a root `a = x` and `splayMax` of the left
+subtree has root `m`, deleting `x` replaces the root by `m`, the rightmost
+key of the left subtree, with the right subtree attached. -/
 public theorem delete_eq_of_eq_node {α : Type u} [LinearOrder α] {x a m : α}
     {t l r l' D : BinaryTree α} (hsp : splay x t = .node a l r) (hxa : x = a)
     (hmax : splayMax l = .node m l' D) : delete x t = .node m l' r := by
@@ -1348,7 +1359,7 @@ public theorem delete_eq_of_eq_node {α : Type u} [LinearOrder α] {x a m : α}
   rw [hsp]
   simp [hxa, hmax]
 
-/-- Deleting a key removes exactly that key from structural membership. -/
+/-- Deleting a key from a binary search tree removes exactly that key from structural membership. -/
 public theorem mem_delete {α : Type u} [LinearOrder α] {x y : α} {t : BinaryTree α}
     (hOrd : Ordered t) : y ∈ delete x t ↔ y ∈ t ∧ y ≠ x := by
   cases hs : splay x t with
@@ -1460,7 +1471,7 @@ public theorem ordered_delete {α : Type u} [LinearOrder α] {x : α} {t : Binar
     · rw [delete_eq_of_ne hs hxa]
       exact hsOrd
 
-/-- Deleting a key filters it out of the inorder traversal. -/
+/-- For a binary search tree, deleting a key filters it out of the inorder traversal. -/
 public theorem inorder_delete {α : Type u} [LinearOrder α] {x : α} {t : BinaryTree α}
     (hOrd : Ordered t) :
     inorder (delete x t) = (inorder t).filter (· ≠ x) := by
@@ -1543,7 +1554,7 @@ public theorem inorder_delete {α : Type u} [LinearOrder α] {x : α} {t : Binar
         exact mem_splay.mp h1
       exact decide_eq_true_eq.mpr (fun hyx => hxnot (hyx ▸ hyt))
 
-/-- Deleting a present key decreases the number of nodes by one. -/
+/-- Deleting a key present in a binary search tree decreases the number of nodes by one. -/
 public theorem numNodes_delete_of_mem {α : Type u} [LinearOrder α] {x : α}
     {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
     (delete x t).numNodes = t.numNodes - 1 := by
@@ -1607,7 +1618,8 @@ public theorem nipkowInsert_eq_of_nil {α : Type u} [LinearOrder α] {x : α}
   unfold nipkowInsert
   rw [hsp]
 
-/-- Inserting a present key returns the splayed tree unchanged. -/
+/-- If splaying `x` in `t` gives a root `a = x`, inserting `x` returns the
+splayed tree unchanged. -/
 public theorem nipkowInsert_eq_of_eq {α : Type u} [LinearOrder α] {x a : α}
     {t l r : BinaryTree α} (hsp : splay x t = .node a l r) (hxa : x = a) :
     nipkowInsert x t = .node a l r := by
@@ -1615,7 +1627,8 @@ public theorem nipkowInsert_eq_of_eq {α : Type u} [LinearOrder α] {x a : α}
   rw [hsp]
   simp [hxa]
 
-/-- Inserting a smaller key makes it the new root, with the old tree on the right. -/
+/-- If splaying `x` in `t` gives root `a` with left subtree `l` and right
+subtree `r`, and `x < a`, then inserting `x` gives `.node x l (.node a .nil r)`. -/
 public theorem nipkowInsert_eq_of_lt {α : Type u} [LinearOrder α] {x a : α}
     {t l r : BinaryTree α} (hsp : splay x t = .node a l r) (hxa : x < a) :
     nipkowInsert x t = .node x l (.node a .nil r) := by
@@ -1623,7 +1636,8 @@ public theorem nipkowInsert_eq_of_lt {α : Type u} [LinearOrder α] {x a : α}
   rw [hsp]
   simp [ne_of_lt hxa, hxa]
 
-/-- Inserting a larger key makes it the new root, with the old tree on the left. -/
+/-- If splaying `x` in `t` gives root `a` with left subtree `l` and right
+subtree `r`, and `a < x`, then inserting `x` gives `.node x (.node a l .nil) r`. -/
 public theorem nipkowInsert_eq_of_gt {α : Type u} [LinearOrder α] {x a : α}
     {t l r : BinaryTree α} (hsp : splay x t = .node a l r) (hxa : a < x) :
     nipkowInsert x t = .node x (.node a l .nil) r := by
@@ -1785,7 +1799,7 @@ public theorem ordered_nipkowInsert {α : Type u} [LinearOrder α] {x : α} {t :
   rw [← insert_eq_nipkowInsert]
   exact ordered_insert hOrd
 
-/-- Inserting a present key leaves the number of nodes unchanged. -/
+/-- Inserting a key present in a binary search tree leaves the number of nodes unchanged. -/
 public theorem numNodes_nipkowInsert_of_mem {α : Type u} [LinearOrder α] {x : α}
     {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
     (nipkowInsert x t).numNodes = t.numNodes := by
@@ -1818,7 +1832,7 @@ public theorem numNodes_nipkowInsert_of_not_mem {α : Type u} [LinearOrder α] {
       simp only [BinaryTree.numNodes] at hnum ⊢
       omega
 
-/-- Inserting a present key leaves the inorder traversal unchanged. -/
+/-- Inserting a key present in a binary search tree leaves the inorder traversal unchanged. -/
 public theorem inorder_nipkowInsert_of_mem {α : Type u} [LinearOrder α] {x : α}
     {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
     inorder (nipkowInsert x t) = inorder t := by
@@ -1826,7 +1840,8 @@ public theorem inorder_nipkowInsert_of_mem {α : Type u} [LinearOrder α] {x : �
   rw [nipkowInsert_eq_of_eq hsp rfl, ← hsp]
   exact inorder_splay (x := x) (t := t)
 
-/-- Inserting an absent key splices it into the inorder traversal at its sorted position. -/
+/-- For a binary search tree, inserting an absent key splices it into the
+inorder traversal at its sorted position. -/
 public theorem inorder_nipkowInsert_of_not_mem {α : Type u} [LinearOrder α] {x : α}
     {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∉ t) :
     ∃ l' r', inorder t = l' ++ r' ∧ inorder (nipkowInsert x t) = l' ++ [x] ++ r' ∧
