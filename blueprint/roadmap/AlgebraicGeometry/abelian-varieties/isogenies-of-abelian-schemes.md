@@ -65,7 +65,7 @@ alone counts the rank, not geometric points.
   for $n_A$ on a fibre over a field, in 2
 - [Degree of multiplication by n](isogenies-over-a-field/degree-of-multiplication-by-n.md), for the
   degree $n^{2g}$ of $n_A$ on a fibre over a field, in 2
-- [Étaleness of multiplication by n](isogenies-over-a-field/etaleness-of-multiplication-by-n.md), for
+- [Étaleness of multiplication by n on an abelian variety](flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md), for
   the étaleness of $n_A$ on a fibre of positive dimension over a field, in 2
 - [Points of order dividing n over a separably closed field](isogenies-over-a-field/points-of-order-dividing-n-over-a-separably-closed-field.md),
   for 3
