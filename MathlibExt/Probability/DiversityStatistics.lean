@@ -12,7 +12,6 @@ public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Data.Nat.Choose.Cast
@@ -64,41 +63,6 @@ noncomputable def giniSimpsonCount (N : ℕ) : ℕ :=
   Set.ncard {s : ℕ | ∃ l : List ℕ, l.sum = N ∧
     (l.map (fun a => a ^ 2)).sum = s}
 
--- Passing to a partition forgets order and discards only zero parts.
-private lemma setOf_sum_map_eq_range_partition {α β : Type*} [AddCommMonoid α]
-    (N : ℕ) (f : ℕ → α) (hf : f 0 = 0) (g : α → β) :
-    {v : β | ∃ l : List ℕ, l.sum = N ∧ g (l.map f).sum = v} =
-      Set.range (fun p : Nat.Partition N => g (p.parts.map f).sum) := by
-  have hfilter (l : Multiset ℕ) : ((l.filter (· ≠ 0)).map f).sum = (l.map f).sum := by
-    induction l using Multiset.induction_on with
-    | empty => rfl
-    | cons a l ih =>
-      by_cases ha : a = 0
-      · simp [ha, hf, ih]
-      · simp [ha, ih]
-  ext v
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    have hl' : (l : Multiset ℕ).sum = N := (Multiset.sum_coe l).trans hl
-    refine ⟨Nat.Partition.ofSums N l hl', ?_⟩
-    simp only [Nat.Partition.ofSums_parts, hfilter, Multiset.map_coe, Multiset.sum_coe]
-  · rintro ⟨p, rfl⟩
-    obtain ⟨l, hl⟩ := Quotient.exists_rep p.parts
-    change (l : Multiset ℕ) = p.parts at hl
-    refine ⟨l, ?_, ?_⟩
-    · rw [← Multiset.sum_coe, hl]
-      exact p.parts_sum
-    · rw [← Multiset.sum_coe, ← Multiset.map_coe, hl]
-
-/-- **Gini–Simpson counts from integer partitions.** For every natural number `N`,
-    `giniSimpsonCount N` counts the distinct squared-part sums of partitions of `N`, including
-    the empty partition at `N = 0`. Only for `N > 0` does it count the possible Gini–Simpson
-    index values of samples of size `N`. -/
-theorem giniSimpsonCount_eq_ncard_range_partition (N : ℕ) :
-    giniSimpsonCount N = Set.ncard (Set.range (fun p : Nat.Partition N =>
-      (p.parts.map (fun a => a ^ 2)).sum)) := by
-  exact congrArg Set.ncard (setOf_sum_map_eq_range_partition N (fun a => a ^ 2) (by simp) id)
-
 private lemma sq_eq_add_twice_choose (n : ℕ) : n ^ 2 = n + 2 * n.choose 2 := by
   induction n with
   | zero => decide
@@ -135,19 +99,11 @@ Proposition 4. -/
 theorem giniSimpsonCount_le (N : ℕ) :
     (giniSimpsonCount N : ℚ) ≤ (1 / 2) * N ^ 2 - (1 / 2) * N + 1 := by
   have hcount : giniSimpsonCount N ≤ N.choose 2 + 1 := by
-    rw [giniSimpsonCount_eq_ncard_range_partition]
     calc
-      _ ≤ ((fun k => N + 2 * k) '' Set.Iic (N.choose 2)).ncard := by
+      giniSimpsonCount N ≤ ((fun k => N + 2 * k) '' Set.Iic (N.choose 2)).ncard := by
         apply Set.ncard_le_ncard _ ((Set.finite_Iic _).image _)
-        rintro _ ⟨p, rfl⟩
-        obtain ⟨l, hl⟩ := Quotient.exists_rep p.parts
-        change (l : Multiset ℕ) = p.parts at hl
-        have hs : l.sum = N := by rw [← Multiset.sum_coe, hl, p.parts_sum]
-        simpa only [hs] using
-          (show (p.parts.map (fun a => a ^ 2)).sum ∈
-            (fun k => l.sum + 2 * k) '' Set.Iic (l.sum.choose 2) by
-            rw [← hl, Multiset.map_coe, Multiset.sum_coe]
-            exact sum_sq_mem_image l)
+        rintro s ⟨l, rfl, rfl⟩
+        exact sum_sq_mem_image l
       _ ≤ (Set.Iic (N.choose 2)).ncard := Set.ncard_image_le
       _ = _ := Set.ncard_Iic_nat _
   calc
@@ -165,29 +121,6 @@ noncomputable def shannonCount (N : ℕ) : ℕ :=
   Set.ncard {v : ℝ | ∃ l : List ℕ, l.sum = N ∧
     v = -(l.map (fun a => ((a : ℝ) / N) * Real.log ((a : ℝ) / N))).sum}
 
-/-- **Shannon counts from integer partitions.** For every natural number $N$, `shannonCount N`
-counts the distinct values of
-
-$$-\sum_{a\in\lambda} \frac{a}{N}\log\left(\frac{a}{N}\right),$$
-
-where $\lambda$ ranges over the partitions of $N$ and the sum counts parts with multiplicity.
-At $N = 0$ the empty partition contributes zero. Only for $N > 0$ do these sums give Shannon
-indices of samples. -/
-theorem shannonCount_eq_ncard_range_partition (N : ℕ) :
-    shannonCount N = Set.ncard (Set.range (fun p : Nat.Partition N =>
-      -(p.parts.map (fun a : ℕ => (a / (N : ℝ)) * Real.log (a / (N : ℝ)))).sum)) := by
-  unfold shannonCount
-  congr 1
-  rw [← setOf_sum_map_eq_range_partition N
-    (fun a : ℕ => (a / (N : ℝ)) * Real.log (a / (N : ℝ))) (by simp) Neg.neg]
-  ext v
-  simp only [Set.mem_ofPred_eq]
-  refine exists_congr fun l => and_congr_right fun _ => ?_
-  change v = -((l.flatMap (fun a : ℕ => [(a : ℝ)])).map
-    (fun a => (a / N) * Real.log (a / N))).sum ↔ _
-  rw [← List.map_eq_flatMap, List.map_map]
-  exact eq_comm
-
 /-- **Upper bound on the number of Shannon values.** Let $\sigma(N)$ be the number of distinct real
 numbers $-\sum_{i=1}^{k} (a_i / N) \log (a_i / N)$ over all finite sequences $(a_1, \dots, a_k)$ of
 natural numbers with $a_1 + \dots + a_k = N$, where a term with $a_i = 0$ counts as $0$ (for $N \ge
@@ -203,10 +136,34 @@ theorem shannonCount_le (N : ℕ) (hN : 1 ≤ N) :
       Real.exp (Real.pi * Real.sqrt (2 / 3) * Real.sqrt N) := by
   -- The partition bound also covers zero; retain the source's positive-size hypothesis.
   have _ := hN
+  let term (a : ℕ) : ℝ := ((a : ℝ) / N) * Real.log ((a : ℝ) / N)
+  let value (p : Nat.Partition N) : ℝ := -(p.parts.map term).sum
   have hcount : shannonCount N ≤ Fintype.card (Nat.Partition N) := by
-    rw [shannonCount_eq_ncard_range_partition, ← Set.image_univ, ← Nat.card_eq_fintype_card,
-      ← Set.ncard_univ]
-    exact Set.ncard_image_le
+    calc
+      shannonCount N ≤ (Set.range value).ncard := by
+        refine Set.ncard_le_ncard ?_ (Set.finite_range value)
+        rintro _ ⟨l, hl, rfl⟩
+        -- `ofSums` forgets the order and discards zeros, which contribute nothing.
+        refine ⟨Nat.Partition.ofSums N l (by simpa only [Multiset.sum_coe] using hl), ?_⟩
+        change -(((l : Multiset ℕ).filter (· ≠ 0)).map term).sum =
+          -((l.flatMap (fun a : ℕ => [(a : ℝ)])).map (fun a => (a / N) * Real.log (a / N))).sum
+        rw [← List.map_eq_flatMap, List.map_map]
+        simp only [Multiset.filter_coe, Multiset.map_coe, Multiset.sum_coe, neg_inj]
+        change ((l.filter (· ≠ 0)).map term).sum = (l.map term).sum
+        simp only [ne_eq, decide_not]
+        clear hl
+        have hterm0 : term 0 = 0 := by simp [term]
+        induction l with
+        | nil => rfl
+        | cons a l ih =>
+          by_cases ha : a = 0
+          · subst a
+            simp [ih, hterm0]
+          · simp [ha, ih]
+      _ ≤ (Set.univ : Set (Nat.Partition N)).ncard := by
+        rw [← Set.image_univ]
+        exact Set.ncard_image_le
+      _ = _ := by rw [Set.ncard_univ, Nat.card_eq_fintype_card]
   exact (Nat.cast_le.mpr hcount).trans (Nat.Partition.card_le_exp N)
 
 /-- `M_min(J) = (1 + √((⌈J⁻¹⌉ J - 1) / (⌈J⁻¹⌉ - 1))) / ⌈J⁻¹⌉`,
@@ -290,12 +247,13 @@ Integer Sequences 29 (2026), Article 26.1.5, Eq. (4). -/
 theorem diversitySmax_one (I : ℕ) : diversitySmax I 1 = 0 := by
   simp [diversitySmax]
 
-/-- **The lower Shannon bound for a packed distribution.** Let `M > 0` and let `q` be a
-    natural number. If `0 ≤ r < M` and `q * M + r = 1`, then `S_min(M)` is the entropy of
-    `q` cells of mass `M` and one remainder cell of mass `r`. -/
-theorem diversitySmin_eq_of_mul_add {M r : ℝ} {q : ℕ} (hM : 0 < M) (hr0 : 0 ≤ r)
-    (hrM : r < M) (hs : (q : ℝ) * M + r = 1) :
+/-- **The lower Shannon bound for a packed distribution.** Let `q` be a natural number.
+If `0 ≤ r < M` and `q * M + r = 1`, then `S_min(M)` is the entropy of `q` cells of mass `M`
+and one remainder cell of mass `r`. -/
+theorem diversitySmin_eq_of_mul_add {M r : ℝ} {q : ℕ} (hr0 : 0 ≤ r) (hrM : r < M)
+    (hs : (q : ℝ) * M + r = 1) :
     diversitySmin M = (q : ℝ) * Real.negMulLog M + Real.negMulLog r := by
+  have hM : 0 < M := hr0.trans_lt hrM
   have hq : ⌊M⁻¹⌋ = (q : ℤ) := by
     rw [Int.floor_eq_iff, Int.cast_natCast, ← one_div]
     exact ⟨(le_div_iff₀ hM).2 (by linarith), (div_lt_iff₀ hM).2 (by linarith)⟩
@@ -357,7 +315,7 @@ theorem diversitySmin_le_shannon_le_diversitySmax {I : ℕ} (hI : 2 ≤ I) (p : 
       Real.convexOn_mul_log.subset Set.Icc_subset_Ici_self (convex_Icc 0 M)
     have hgreedy := hconv.sum_le_mul_add_of_sum_eq (s := Finset.univ) (x := p) (by simp)
       (fun j _ => ⟨hp0 j, hcap j⟩) ⟨hr0, hrM.le⟩ (hp1.trans hsum.symm)
-    rw [diversitySmin_eq_of_mul_add hMpos hr0 hrM hsum]
+    rw [diversitySmin_eq_of_mul_add hr0 hrM hsum]
     simp only [Real.negMulLog_eq_neg, Finset.sum_neg_distrib]
     linarith only [hgreedy]
   obtain ⟨k, hk⟩ := hM.1
