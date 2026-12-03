@@ -514,4 +514,310 @@ private theorem ae_condCDF_eq (c : ℝ) :
 
 end Observed
 
+/-! ### Exchanging the survival and censoring times -/
+
+-- `P(Y ∈ B, Δ = 0)` is the observed-failure mass of the exchanged pair `(C, T)`, ties being null.
+private theorem jointCensoredObsLaw_prod_false_eq_swap {μ : Measure (ℝ × ℝ)} (hμ : μ ≪ volume)
+    {B : Set ℝ} (hB : MeasurableSet B) :
+    jointCensoredObsLaw μ (B ×ˢ {false}) = jointCensoredObsLaw (μ.map Prod.swap) (B ×ˢ {true}) := by
+  have hS : MeasurableSet {q : ℝ × ℝ | q.1 ∈ B ∧ q.1 ≤ q.2} :=
+    (measurable_fst hB).inter (measurableSet_le measurable_fst measurable_snd)
+  rw [jointCensoredObsLaw, jointCensoredObsLaw,
+    Measure.map_apply measurable_censoredObsMap (hB.prod (measurableSet_singleton _)),
+    Measure.map_apply measurable_censoredObsMap (hB.prod (measurableSet_singleton _)),
+    censoredObsMap_preimage_false, censoredObsMap_preimage_true,
+    Measure.map_apply measurable_swap hS]
+  have hpre : Prod.swap ⁻¹' {q : ℝ × ℝ | q.1 ∈ B ∧ q.1 ≤ q.2} =
+      {p : ℝ × ℝ | p.2 ∈ B ∧ p.2 ≤ p.1} := rfl
+  rw [hpre]
+  refine le_antisymm (measure_mono fun p hp => ⟨hp.1, hp.2.le⟩) ?_
+  calc μ {p : ℝ × ℝ | p.2 ∈ B ∧ p.2 ≤ p.1}
+      ≤ μ ({p : ℝ × ℝ | p.2 ∈ B ∧ p.2 < p.1} ∪ {p | p.1 = p.2}) :=
+        measure_mono fun p hp => (lt_or_eq_of_le hp.2).imp (fun h => ⟨hp.1, h⟩) fun h => h.symm
+    _ ≤ μ {p : ℝ × ℝ | p.2 ∈ B ∧ p.2 < p.1} + μ {p | p.1 = p.2} := measure_union_le _ _
+    _ = μ {p : ℝ × ℝ | p.2 ∈ B ∧ p.2 < p.1} := by rw [measure_diagonal_eq_zero hμ, add_zero]
+
+/-! ### The whole observed-data law -/
+
+-- The conclusions of the page under a joint density and a copula with continuous first partial
+-- derivatives inside the unit square.
+private theorem observed_law {μ : Measure (ℝ × ℝ)} [IsProbabilityMeasure μ] (hμ : μ ≪ volume)
+    {fT fC : ℝ → ℝ} (hfT0 : ∀ t, 0 ≤ fT t) (hfC0 : ∀ c, 0 ≤ fC c) (hfTm : Measurable fT)
+    (hfCm : Measurable fC) (hfT : μ.fst = volume.withDensity fun t => ENNReal.ofReal (fT t))
+    (hfC : μ.snd = volume.withDensity fun c => ENNReal.ofReal (fC c)) {𝒞 : ℝ → ℝ → ℝ}
+    (h𝒞 : IsCopula 𝒞) (hμ𝒞 : ∀ t c, μ.real (Iic t ×ˢ Iic c) = 𝒞 (cdf μ.fst t) (cdf μ.snd c))
+    (hd₁ : ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, DifferentiableAt ℝ (fun u' => 𝒞 u' v) u)
+    (hd₂ : ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, DifferentiableAt ℝ (fun v' => 𝒞 u v') v)
+    (hc₁ : ContinuousOn (fun p : ℝ × ℝ => deriv (fun u => 𝒞 u p.2) p.1)
+      (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1))
+    (hc₂ : ContinuousOn (fun p : ℝ × ℝ => deriv (fun v => 𝒞 p.1 v) p.2)
+      (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1)) :
+    μ {p | p.1 = p.2} = 0 ∧
+      (∀ c, ∀ᵐ t ∂μ.fst, condCDF μ t c = deriv (fun u => 𝒞 u (cdf μ.snd c)) (cdf μ.fst t)) ∧
+      (∀ y, cdf (μ.map fun p => min p.1 p.2) y =
+        cdf μ.fst y + cdf μ.snd y - 𝒞 (cdf μ.fst y) (cdf μ.snd y)) ∧
+      (∀ᵐ y, 0 ≤ (1 - deriv (fun u => 𝒞 u (cdf μ.snd y)) (cdf μ.fst y)) * fT y) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {true}) =
+        ∫⁻ y in B, ENNReal.ofReal ((1 - deriv (fun u => 𝒞 u (cdf μ.snd y)) (cdf μ.fst y)) * fT y)) ∧
+      (∀ᵐ y, 0 ≤ (1 - deriv (fun v => 𝒞 (cdf μ.fst y) v) (cdf μ.snd y)) * fC y) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {false}) =
+        ∫⁻ y in B, ENNReal.ofReal ((1 - deriv (fun v => 𝒞 (cdf μ.fst y) v) (cdf μ.snd y)) * fC y)) := by
+  have hCcont : Continuous (cdf μ.snd) := continuous_cdf_of_withDensity hfC
+  have hTcont : Continuous (cdf μ.fst) := continuous_cdf_of_withDensity hfT
+  have h1 := jointCensoredObsLaw_prod_true_aux hμ hfT0 hfTm hfT h𝒞 hμ𝒞 hd₁ hCcont hc₁
+  -- The exchanged pair `(C, T)`, with the exchanged copula.
+  set μ' := μ.map Prod.swap
+  have : IsProbabilityMeasure μ' := (Measure.isProbabilityMeasure_map_iff
+    measurable_swap.aemeasurable).2 inferInstance
+  have hμ' : μ' ≪ volume := by
+    have h := hμ.map measurable_swap
+    rwa [Measure.volume_eq_prod, Measure.prod_swap, ← Measure.volume_eq_prod] at h
+  have hfst : μ'.fst = μ.snd := Measure.fst_map_swap
+  have hsnd : μ'.snd = μ.fst := Measure.snd_map_swap
+  have hμ𝒞' : ∀ t c, μ'.real (Iic t ×ˢ Iic c) = (fun u v => 𝒞 v u) (cdf μ'.fst t) (cdf μ'.snd c) := by
+    intro t c
+    rw [hfst, hsnd, measureReal_def, Measure.map_apply measurable_swap
+      (measurableSet_Iic.prod measurableSet_Iic), preimage_swap_prod, ← measureReal_def, hμ𝒞]
+  have hd' : ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1,
+      DifferentiableAt ℝ (fun u' => (fun u v => 𝒞 v u) u' v) u := fun u hu v hv => hd₂ v hv u hu
+  have hc' : ContinuousOn (fun p : ℝ × ℝ => deriv (fun u => (fun u v => 𝒞 v u) u p.2) p.1)
+      (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) :=
+    hc₂.comp continuous_swap.continuousOn fun p hp => ⟨hp.2, hp.1⟩
+  have h0 := jointCensoredObsLaw_prod_true_aux hμ' hfC0 hfCm (hfst ▸ hfC) h𝒞.swap hμ𝒞' hd'
+    (hsnd ▸ hTcont) hc'
+  rw [hfst, hsnd] at h0
+  refine ⟨measure_diagonal_eq_zero hμ, ae_condCDF_eq hμ hfT0 hfTm hfT h𝒞 hμ𝒞 hd₁, cdf_map_min hμ𝒞,
+    h1.1, h1.2, h0.1, fun B hB => ?_⟩
+  rw [jointCensoredObsLaw_prod_false_eq_swap hμ hB, h0.2 B hB]
+
+/-! ### Ties under continuous margins -/
+
+-- The law of `(U, U)` for `U` uniform on `[0, 1]`: its margins are uniform.
+private theorem tie_margins :
+    ((volume.restrict (Icc (0 : ℝ) 1)).map fun x => (x, x)).fst = volume.restrict (Icc (0 : ℝ) 1) ∧
+      ((volume.restrict (Icc (0 : ℝ) 1)).map fun x => (x, x)).snd =
+        volume.restrict (Icc (0 : ℝ) 1) := by
+  constructor
+  · rw [Measure.fst_map_prodMk (X := fun x : ℝ => x) (Y := fun x : ℝ => x) measurable_id'
+      measurable_id', Measure.map_id']
+  · rw [Measure.snd_map_prodMk (X := fun x : ℝ => x) (Y := fun x : ℝ => x) measurable_id'
+      measurable_id', Measure.map_id']
+
+-- The uniform law on `[0, 1]` has the density `1_{[0, 1]}`.
+private theorem uniform_eq_withDensity :
+    volume.restrict (Icc (0 : ℝ) 1) =
+      volume.withDensity fun t => ENNReal.ofReal ((Icc (0 : ℝ) 1).indicator 1 t) := by
+  have h : (fun t => ENNReal.ofReal ((Icc (0 : ℝ) 1).indicator 1 t)) = (Icc (0 : ℝ) 1).indicator 1 := by
+    funext t
+    by_cases ht : t ∈ Icc (0 : ℝ) 1 <;> simp [ht]
+  rw [h, withDensity_indicator_one measurableSet_Icc]
+
+-- Not differentiable on the diagonal: the first partial derivative of `min` does not exist there.
+private theorem not_differentiableAt_min_left (u : ℝ) :
+    ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u := by
+  intro h
+  have hd := hasDerivAt_iff_tendsto_slope.1 h.hasDerivAt
+  have hr : Tendsto (slope (fun u' : ℝ => min u' u) u) (𝓝[>] u) (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with x (hx : u < x)
+    rw [slope_def_field, min_eq_right hx.le, min_self, sub_self, zero_div]
+  have hl : Tendsto (slope (fun u' : ℝ => min u' u) u) (𝓝[<] u) (𝓝 1) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with x (hx : x < u)
+    rw [slope_def_field, min_eq_left hx.le, min_self, div_self (sub_ne_zero.2 hx.ne)]
+  have h0 := tendsto_nhds_unique (hd.mono_left (nhdsWithin_mono _ fun x hx => ne_of_gt hx)) hr
+  have h1 := tendsto_nhds_unique (hd.mono_left (nhdsWithin_mono _ fun x hx => ne_of_lt hx)) hl
+  exact zero_ne_one (h0.symm.trans h1)
+
+-- The tie example: margins with densities, `Δ = 1` almost surely, ties of probability one, the
+-- copula `min`, which is not differentiable on the diagonal.
+private theorem tie_example (μ₀ : Measure (ℝ × ℝ))
+    (hμ₀ : μ₀ = (volume.restrict (Icc (0 : ℝ) 1)).map fun x => (x, x)) :
+    μ₀.fst = volume.withDensity (fun t => ENNReal.ofReal ((Icc (0 : ℝ) 1).indicator 1 t)) ∧
+      μ₀.snd = volume.withDensity (fun t => ENNReal.ofReal ((Icc (0 : ℝ) 1).indicator 1 t)) ∧
+      μ₀ {p | p.1 = p.2} = 1 ∧ jointCensoredObsLaw μ₀ (univ ×ˢ {false}) = 0 ∧
+      (∀ t c, μ₀.real (Iic t ×ˢ Iic c) = min (cdf μ₀.fst t) (cdf μ₀.snd c)) ∧
+      IsCopula (fun u v : ℝ => min u v) ∧
+      ∀ u ∈ Ioo (0 : ℝ) 1, ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u ∧
+        ¬ DifferentiableAt ℝ (fun p : ℝ × ℝ => min p.1 p.2) (u, u) := by
+  have hm : Measurable fun x : ℝ => (x, x) := measurable_id.prodMk measurable_id
+  set U := volume.restrict (Icc (0 : ℝ) 1)
+  have : IsProbabilityMeasure U := ⟨by simp [U]⟩
+  obtain ⟨hfst, hsnd⟩ := tie_margins
+  rw [← hμ₀] at hfst hsnd
+  refine ⟨hfst.trans uniform_eq_withDensity, hsnd.trans uniform_eq_withDensity, ?_, ?_, ?_,
+    isCopula_min, fun u _ => ⟨not_differentiableAt_min_left u, fun h => ?_⟩⟩
+  · rw [hμ₀, Measure.map_apply hm (measurableSet_eq_fun measurable_fst measurable_snd)]
+    have : (fun x : ℝ => (x, x)) ⁻¹' {p : ℝ × ℝ | p.1 = p.2} = univ := by
+      ext x
+      simp
+    rw [this, measure_univ]
+  · rw [hμ₀, jointCensoredObsLaw, Measure.map_apply measurable_censoredObsMap
+      (MeasurableSet.univ.prod (measurableSet_singleton _)), censoredObsMap_preimage_false,
+      Measure.map_apply hm (show MeasurableSet {p : ℝ × ℝ | p.2 ∈ univ ∧ p.2 < p.1} from
+        (measurable_snd MeasurableSet.univ).inter (measurableSet_lt measurable_snd measurable_fst))]
+    have : (fun x : ℝ => (x, x)) ⁻¹' {p : ℝ × ℝ | p.2 ∈ univ ∧ p.2 < p.1} = ∅ := by
+      ext x
+      simp
+    rw [this, measure_empty]
+  · intro t c
+    rw [hfst, hsnd, hμ₀, measureReal_def, Measure.map_apply hm
+      (measurableSet_Iic.prod measurableSet_Iic)]
+    have : (fun x : ℝ => (x, x)) ⁻¹' (Iic t ×ˢ Iic c) = Iic (min t c) := by
+      ext x
+      simp
+    rw [this, ← measureReal_def, ← cdf_eq_real, (monotone_cdf U).map_min]
+  · have h' := h.comp (f := fun u' : ℝ => (u', u)) u
+      (differentiableAt_id.prodMk (differentiableAt_const u))
+    exact not_differentiableAt_min_left u h'
+
+/-! ### Independence -/
+
+-- Under independence the copula is `u v` and the formulas reduce to the classical ones.
+private theorem independence_reduction {μ : Measure (ℝ × ℝ)} [IsProbabilityMeasure μ]
+    {fT fC : ℝ → ℝ} (hfT0 : ∀ t, 0 ≤ fT t) (hfC0 : ∀ c, 0 ≤ fC c) (hfTm : Measurable fT)
+    (hfCm : Measurable fC) (hfT : μ.fst = volume.withDensity fun t => ENNReal.ofReal (fT t))
+    (hfC : μ.snd = volume.withDensity fun c => ENNReal.ofReal (fC c))
+    (hind : μ = μ.fst.prod μ.snd) :
+    (∀ t c, μ.real (Iic t ×ˢ Iic c) = cdf μ.fst t * cdf μ.snd c) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {true}) =
+        ∫⁻ y in B, ENNReal.ofReal (fT y * (1 - cdf μ.snd y))) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {false}) =
+        ∫⁻ y in B, ENNReal.ofReal (fC y * (1 - cdf μ.fst y))) := by
+  have hμ𝒞 : ∀ t c, μ.real (Iic t ×ˢ Iic c) = (fun u v : ℝ => u * v) (cdf μ.fst t) (cdf μ.snd c) := by
+    intro t c
+    have h : μ.real (Iic t ×ˢ Iic c) = (μ.fst.prod μ.snd).real (Iic t ×ˢ Iic c) := by
+      conv_lhs => rw [hind]
+    rw [h, measureReal_prod_prod, cdf_eq_real, cdf_eq_real]
+  have hμ : μ ≪ volume := by
+    rw [hind, Measure.volume_eq_prod]
+    exact (hfT ▸ withDensity_absolutelyContinuous _ _).prod
+      (hfC ▸ withDensity_absolutelyContinuous _ _)
+  have hder₁ : ∀ u v : ℝ, deriv (fun u' => u' * v) u = v := fun u v => (hasDerivAt_mul_const v).deriv
+  have hder₂ : ∀ u v : ℝ, deriv (fun v' => u * v') v = u := fun u v => (hasDerivAt_const_mul u).deriv
+  have h := observed_law hμ hfT0 hfC0 hfTm hfCm hfT hfC isCopula_mul hμ𝒞
+    (fun u _ v _ => (hasDerivAt_mul_const v).differentiableAt)
+    (fun u _ v _ => (hasDerivAt_const_mul u).differentiableAt)
+    (by simp only [hder₁]; exact continuous_snd.continuousOn)
+    (by simp only [hder₂]; exact continuous_fst.continuousOn)
+  refine ⟨hμ𝒞, fun B hB => ?_, fun B hB => ?_⟩
+  · rw [h.2.2.2.2.1 B hB]
+    refine lintegral_congr fun y => ?_
+    rw [hder₁, mul_comm]
+  · rw [h.2.2.2.2.2.2 B hB]
+    refine lintegral_congr fun y => ?_
+    rw [hder₂, mul_comm]
+
+/-! ### The observed-data density under copula-dependent censoring -/
+
+/-- **Observed-data density under copula-dependent censoring.** Let `μ` be a probability measure
+on `ℝ × ℝ`, the joint law of a survival time `T` and a censoring time `C`, whose margins have
+densities `f_T, f_C ≥ 0`: `μ.fst` and `μ.snd` are Lebesgue measure with densities `f_T` and `f_C`.
+Write `F_T = cdf μ.fst` and `F_C = cdf μ.snd` for the marginal distribution functions, and
+observe `Y = min(T, C)` and `Δ = 1{T ≤ C}`, whose joint law is `jointCensoredObsLaw μ`. Then:
+
+1. *Sklar.* `F_T` and `F_C` are continuous, and there is a copula `𝒞` (`IsCopula`) with
+   `P(T ≤ t, C ≤ c) = 𝒞(F_T(t), F_C(c))` for all real `t, c`; every copula with this property
+   agrees with `𝒞` on `[0, 1]²`.
+2. *Ties.* Let `μ₀` be the law of `(U, U)` for `U` uniform on `[0, 1]`. Both margins of `μ₀` have
+   the density `1_{[0, 1]}`, yet `μ₀(T = C) = 1` and `P(Δ = 0) = 0` under `μ₀`; the copula of `μ₀`
+   is `min(u, v)`, a copula, and for every `u ∈ (0, 1)` neither `u' ↦ min(u', u)` is differentiable
+   at `u` nor `(u', v') ↦ min(u', v')` at `(u, u)`.
+3. *Joint density.* Suppose that `μ` is absolutely continuous with respect to Lebesgue measure on
+   `ℝ²`, and let `𝒞` be a copula of `μ` as in 1 whose sections `u ↦ 𝒞(u, v)` and `v ↦ 𝒞(u, v)` are
+   differentiable at every point of `(0, 1)²`, with partial derivatives
+   `h_{C|T}(v | u) = ∂𝒞/∂u (u, v)` and `h_{T|C}(u | v) = ∂𝒞/∂v (u, v)` (Mathlib's `deriv`, which is
+   `0` where no derivative exists) continuous on `(0, 1)²`. Then `P(T = C) = 0`; for every `c`,
+   the conditional distribution function `condCDF μ t c` of `C` given `T = t` equals
+   `h_{C|T}(F_C(c) | F_T(t))` for `μ.fst`-almost every `t`;
+   `F_Y(y) = F_T(y) + F_C(y) - 𝒞(F_T(y), F_C(y))` for every `y`, where `F_Y` is the distribution
+   function of `Y`; and for every Borel set `B`,
+   `P(Y ∈ B, Δ = 1) = ∫_B {1 - h_{C|T}(F_C(y) | F_T(y))} f_T(y) dy` and
+   `P(Y ∈ B, Δ = 0) = ∫_B {1 - h_{T|C}(F_T(y) | F_C(y))} f_C(y) dy` (integrals of `ofReal` of the
+   integrands), with both integrands nonnegative almost everywhere: these are the densities
+   `f_{Y,Δ}(y, 1)` and `f_{Y,Δ}(y, 0)` of the two sub-distributions of `Y`.
+4. *Archimedean copulas.* Let `ψ : ℝ → ℝ` be continuous and strictly decreasing on `(0, 1]` with
+   `ψ(1) = 0`, and let `𝒞_ψ(u, v) = ψ^{[-1]}(ψ(u) + ψ(v))` (`archimedeanCopula`). At `u, v ∈ (0, 1)`
+   with `ψ(u) + ψ(v) < ψ(0)`, that is `ψ(u) + ψ(v) < ψ(w)` for some `w ∈ (0, 1]`, one has
+   `ψ(𝒞_ψ(u, v)) = ψ(u) + ψ(v)`, so `𝒞_ψ(u, v) = ψ^{-1}(ψ(u) + ψ(v))`; if `ψ` is differentiable at
+   `u` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `u' ↦ 𝒞_ψ(u', v)` has derivative
+   `h_{C|T}(v | u) = ψ'(u) / ψ'(𝒞_ψ(u, v))` at `u`, and symmetrically, if `ψ` is differentiable at
+   `v` and at `𝒞_ψ(u, v)` with `ψ'(𝒞_ψ(u, v)) ≠ 0`, then `v' ↦ 𝒞_ψ(u, v')` has derivative
+   `h_{T|C}(u | v) = ψ'(v) / ψ'(𝒞_ψ(u, v))` at `v`.
+5. *Independence.* If `μ = μ.fst ⊗ μ.snd`, then `P(T ≤ t, C ≤ c) = F_T(t) F_C(c)`, the copula
+   `u v`, and for every Borel set `B`, `P(Y ∈ B, Δ = 1) = ∫_B f_T(y) {1 - F_C(y)} dy` and
+   `P(Y ∈ B, Δ = 0) = ∫_B f_C(y) {1 - F_T(y)} dy`.
+
+Nonnegativity of `T` and `C` plays no role and is not assumed.
+
+Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
+Biometrika 110 (2023), 721–738, <https://doi.org/10.1093/biomet/asac067>, checked against the
+open-access preprint arXiv:2104.06872: Section 2 (the existence and uniqueness of the copula
+for continuous margins, (2.2), the definitions of `h_{C|T}` and `h_{T|C}`, and (2.4) for
+`F_{C|T}`, `F_Y`, `f_{Y,Δ}(·, 1)` and `f_{Y,Δ}(·, 0)`), its Appendix (the derivation of (2.4)),
+and Section 3 (equation (3.1) and the formulas for `h_{T|C}` and `h_{C|T}` after it). The tie
+example of item 2, `P(T = C) = 0`, the exact hypotheses of items 3 and 4, and the independence
+reduction of item 5 are original to this formalization. -/
+theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) [IsProbabilityMeasure μ]
+    {fT fC : ℝ → ℝ} (hfT0 : ∀ t, 0 ≤ fT t) (hfC0 : ∀ c, 0 ≤ fC c) (hfTm : Measurable fT)
+    (hfCm : Measurable fC) (hfT : μ.fst = volume.withDensity fun t => ENNReal.ofReal (fT t))
+    (hfC : μ.snd = volume.withDensity fun c => ENNReal.ofReal (fC c)) :
+    (Continuous (cdf μ.fst) ∧ Continuous (cdf μ.snd) ∧
+      ∃ 𝒞 : ℝ → ℝ → ℝ, IsCopula 𝒞 ∧
+        (∀ t c, μ.real (Iic t ×ˢ Iic c) = 𝒞 (cdf μ.fst t) (cdf μ.snd c)) ∧
+        ∀ 𝒞' : ℝ → ℝ → ℝ, IsCopula 𝒞' →
+          (∀ t c, μ.real (Iic t ×ˢ Iic c) = 𝒞' (cdf μ.fst t) (cdf μ.snd c)) →
+          ∀ u ∈ Icc (0 : ℝ) 1, ∀ v ∈ Icc (0 : ℝ) 1, 𝒞' u v = 𝒞 u v) ∧
+    (∀ μ₀ : Measure (ℝ × ℝ), μ₀ = (volume.restrict (Icc (0 : ℝ) 1)).map (fun x => (x, x)) →
+      μ₀.fst = volume.withDensity (fun t => ENNReal.ofReal ((Icc (0 : ℝ) 1).indicator 1 t)) ∧
+      μ₀.snd = volume.withDensity (fun t => ENNReal.ofReal ((Icc (0 : ℝ) 1).indicator 1 t)) ∧
+      μ₀ {p | p.1 = p.2} = 1 ∧ jointCensoredObsLaw μ₀ (univ ×ˢ {false}) = 0 ∧
+      (∀ t c, μ₀.real (Iic t ×ˢ Iic c) = min (cdf μ₀.fst t) (cdf μ₀.snd c)) ∧
+      IsCopula (fun u v : ℝ => min u v) ∧
+      ∀ u ∈ Ioo (0 : ℝ) 1, ¬ DifferentiableAt ℝ (fun u' : ℝ => min u' u) u ∧
+        ¬ DifferentiableAt ℝ (fun p : ℝ × ℝ => min p.1 p.2) (u, u)) ∧
+    (μ ≪ volume → ∀ 𝒞 : ℝ → ℝ → ℝ, IsCopula 𝒞 →
+      (∀ t c, μ.real (Iic t ×ˢ Iic c) = 𝒞 (cdf μ.fst t) (cdf μ.snd c)) →
+      (∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, DifferentiableAt ℝ (fun u' => 𝒞 u' v) u) →
+      (∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, DifferentiableAt ℝ (fun v' => 𝒞 u v') v) →
+      ContinuousOn (fun p : ℝ × ℝ => deriv (fun u => 𝒞 u p.2) p.1)
+        (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) →
+      ContinuousOn (fun p : ℝ × ℝ => deriv (fun v => 𝒞 p.1 v) p.2)
+        (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) →
+      μ {p | p.1 = p.2} = 0 ∧
+      (∀ c, ∀ᵐ t ∂μ.fst, condCDF μ t c = deriv (fun u => 𝒞 u (cdf μ.snd c)) (cdf μ.fst t)) ∧
+      (∀ y, cdf (μ.map fun p => min p.1 p.2) y =
+        cdf μ.fst y + cdf μ.snd y - 𝒞 (cdf μ.fst y) (cdf μ.snd y)) ∧
+      (∀ᵐ y, 0 ≤ (1 - deriv (fun u => 𝒞 u (cdf μ.snd y)) (cdf μ.fst y)) * fT y) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {true}) =
+        ∫⁻ y in B, ENNReal.ofReal ((1 - deriv (fun u => 𝒞 u (cdf μ.snd y)) (cdf μ.fst y)) * fT y)) ∧
+      (∀ᵐ y, 0 ≤ (1 - deriv (fun v => 𝒞 (cdf μ.fst y) v) (cdf μ.snd y)) * fC y) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {false}) =
+        ∫⁻ y in B, ENNReal.ofReal ((1 - deriv (fun v => 𝒞 (cdf μ.fst y) v) (cdf μ.snd y)) * fC y))) ∧
+    (∀ ψ : ℝ → ℝ, ContinuousOn ψ (Ioc 0 1) → StrictAntiOn ψ (Ioc 0 1) → ψ 1 = 0 →
+      ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, (∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) →
+      ψ (archimedeanCopula ψ u v) = ψ u + ψ v ∧
+      (DifferentiableAt ℝ ψ u → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
+        deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
+        HasDerivAt (fun u' => archimedeanCopula ψ u' v)
+          (deriv ψ u / deriv ψ (archimedeanCopula ψ u v)) u) ∧
+      (DifferentiableAt ℝ ψ v → DifferentiableAt ℝ ψ (archimedeanCopula ψ u v) →
+        deriv ψ (archimedeanCopula ψ u v) ≠ 0 →
+        HasDerivAt (fun v' => archimedeanCopula ψ u v')
+          (deriv ψ v / deriv ψ (archimedeanCopula ψ u v)) v)) ∧
+    (μ = μ.fst.prod μ.snd →
+      (∀ t c, μ.real (Iic t ×ˢ Iic c) = cdf μ.fst t * cdf μ.snd c) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {true}) =
+        ∫⁻ y in B, ENNReal.ofReal (fT y * (1 - cdf μ.snd y))) ∧
+      (∀ B, MeasurableSet B → jointCensoredObsLaw μ (B ×ˢ {false}) =
+        ∫⁻ y in B, ENNReal.ofReal (fC y * (1 - cdf μ.fst y)))) := by
+  have hT := continuous_cdf_of_withDensity hfT
+  have hC := continuous_cdf_of_withDensity hfC
+  refine ⟨⟨hT, hC, exists_unique_isCopula_measureReal_Iic_prod μ hT hC⟩, tie_example,
+    fun hμ 𝒞 h𝒞 hμ𝒞 hd₁ hd₂ hc₁ hc₂ =>
+      observed_law hμ hfT0 hfC0 hfTm hfCm hfT hfC h𝒞 hμ𝒞 hd₁ hd₂ hc₁ hc₂,
+    fun ψ hcont hanti h1 u hu v hv hlt => ⟨(generator_archimedeanCopula hcont hanti h1
+      ⟨hu.1, hu.2.le⟩ ⟨hv.1, hv.2.le⟩ hlt).2, hasDerivAt_archimedeanCopula hcont hanti h1 hu hv hlt⟩,
+    independence_reduction hfT0 hfC0 hfTm hfCm hfT hfC⟩
+
 end MathlibExt.Probability.Statistics.CountingProcess.ContinuousTime
