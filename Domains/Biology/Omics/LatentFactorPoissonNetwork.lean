@@ -9,12 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.GraphicalModels.PoissonMarkovNetwork
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import MathlibExt.Probability.Distributions.PoissonKernel
 public import MathlibExt.Probability.Statistics.ElasticNet
-public import MathlibExt.Probability.Statistics.GLM.CountData.ExactTest
+import Mathlib.Algebra.Order.Star.Real
+import MathlibExt.Probability.Distributions.PoissonKernel
+import MathlibExt.Probability.Statistics.GLM.CountData.ExactTest
 
 /-!
 # Latent-factor Poisson neighbourhood regression
@@ -40,9 +40,9 @@ written through latent factors: gene `s` has a factor `u_s ∈ ℝ^r` (the colum
 * `latentPoisson_joint`, `latentPoisson_markovGraph`: through the Poisson Markov network
   (`Cslib.MachineLearning.GraphicalModels.PoissonMarkovNetwork`), the node laws are the
   conditionals of a law on `ℕ^V` iff `θ_st ≤ 0` for all `s ≠ t`; that law is then unique, and
-  its Markov graph is `{(s, t) : θ_st ≠ 0}`. `latentPoisson_two_genes`: two genes with
-  `θ_12 = 1` and zero intercepts, which the factorization allows, have weights
-  `e^{n²} / (n!)²` at `(n, n)`, which tend to infinity.
+  its Markov graph is `{(s, t) : θ_st ≠ 0}`. `latentPoisson_positive_weights`: the
+  factorization allows positive weights, and two genes with `θ_12 = 1` and zero intercepts
+  have weights `e^{n²} / (n!)²` at `(n, n)`, which tend to infinity.
 
 ## References
 
@@ -79,10 +79,10 @@ distributions", *Bioinformatics* 31(12) (2015), i230–i239, Section 3.3, Eq. (6
 def edgeWeights (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) : Matrix V V ℝ :=
   Matrix.of fun s t => Uᵀ s ⬝ᵥ ((Wᵀ * W) *ᵥ Uᵀ t)
 
-/-- **Latent-factor Poisson neighbourhood model.** Let `V` be a finite set of genes, `r : ℕ` a rank,
-`θ : V → ℝ` intercepts, `U : Matrix (Fin r) V ℝ` the latent factors (column `u_s` for gene `s`) and
-`W : Matrix (Fin r) (Fin r) ℝ`. For a gene `s` and counts `x : V → ℕ`, the model's law of `X_s`
-given `X_t = x_t` for `t ≠ s` is the Poisson law (`poissonMeasure`) with mean
+/-- **Latent-factor Poisson neighbourhood model.** Let `V` be a finite set of genes, `r : ℕ` a
+rank, `θ : V → ℝ` intercepts, `U : Matrix (Fin r) V ℝ` the latent factors (column `u_s` for gene
+`s`) and `W : Matrix (Fin r) (Fin r) ℝ`. For a gene `s` and counts `x : V → ℕ`, the model's law of
+`X_s` given `X_t = x_t` for `t ≠ s` is the Poisson law (`poissonMeasure`) with mean
 
 $$\exp\Big(\theta_s + \sum_{t \ne s} \theta_{st} x_t\Big), \qquad
   \theta_{st} = u_s^{\top} W^{\top} W u_t \ (\texttt{edgeWeights}).$$
@@ -191,11 +191,11 @@ theorem edgeWeights_isSymm (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r
 
 /-! ### The node laws and the losses -/
 
-/-- **Poisson node laws of the latent-factor model.** Let `V` be a finite set of genes, `θ : V → ℝ`,
-`U : Matrix (Fin r) V ℝ`, `W : Matrix (Fin r) (Fin r) ℝ`, `s` a gene and `x : V → ℕ` counts, and let
-`μ = exp(θ_s + ∑_{t ≠ s} θ_st x_t)` with `θ_st = u_sᵀ Wᵀ W u_t`. The model's node law of `X_s`
-(`nodeLaw`) is a probability measure on `ℕ` with `P(X_s = k) = μ^k e^{-μ} / k!` for every `k`, and
-its mean is `μ`.
+/-- **Poisson node laws of the latent-factor model.** Let `V` be a finite set of genes,
+`θ : V → ℝ`, `U : Matrix (Fin r) V ℝ`, `W : Matrix (Fin r) (Fin r) ℝ`, `s` a gene and `x : V → ℕ`
+counts, and let `μ = exp(θ_s + ∑_{t ≠ s} θ_st x_t)` with `θ_st = u_sᵀ Wᵀ W u_t`. The model's node
+law of `X_s` (`nodeLaw`) is a probability measure on `ℕ` with `P(X_s = k) = μ^k e^{-μ} / k!` for
+every `k`, and its mean is `μ`.
 
 Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse
 distributions", *Bioinformatics* 31(12) (2015), i230–i239, Section 3.3, the univariate Poisson mass
@@ -225,12 +225,12 @@ theorem nodeLaw_update_self (θ : V → ℝ) (U : Matrix (Fin r) V ℝ) (W : Mat
   refine Finset.sum_congr rfl fun t ht => ?_
   rw [update_of_ne (ne_of_mem_erase ht)]
 
-/-- **Nodewise Poisson losses of the latent-factor model.** Let `V` be a finite set of genes, `θ : V
-→ ℝ`, `α, λ : ℝ`, observations `x : Fin n → V → ℕ`, and latent factors `U`, `W`. Write `η_{s,i} =
-θ_s + ∑_{t ≠ s} θ_st x^{(i)}_t` with `θ_st = u_sᵀ Wᵀ W u_t`. For every `(U, W)`, each conditional
-probability `P(X_s = x^{(i)}_s | X_t = x^{(i)}_t, t ≠ s)` of the model is positive, and the
-penalized objective (`objective`) is the sum over genes of the univariate Poisson regression losses
-plus the penalty:
+/-- **Nodewise Poisson losses of the latent-factor model.** Let `V` be a finite set of genes,
+`θ : V → ℝ`, `α, λ : ℝ`, observations `x : Fin n → V → ℕ`, and latent factors `U`, `W`. Write
+`η_{s,i} = θ_s + ∑_{t ≠ s} θ_st x^{(i)}_t` with `θ_st = u_sᵀ Wᵀ W u_t`. For every `(U, W)`, each
+conditional probability `P(X_s = x^{(i)}_s | X_t = x^{(i)}_t, t ≠ s)` of the model is positive,
+and the penalized objective (`objective`) is the sum over genes of the univariate Poisson
+regression losses plus the penalty:
 
 $$\sum_{s} \frac{1}{n} \sum_{i} \big(e^{\eta_{s,i}} - x^{(i)}_s \eta_{s,i} + \log x^{(i)}_s!\big)
   + \alpha\big(\mathrm{Reg}(U) + \mathrm{Reg}(W)\big).$$
