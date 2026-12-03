@@ -19,74 +19,92 @@ namespace SmallEtaleDerivedSectionsVerticalTruncationTests
 
 variable (X : AlgebraicGeometry.Scheme.{u})
 
-local notation "Ab" => AddCommGrpCat.{max u w}
-local notation "Sh" => Sheaf X.smallEtaleTopology Ab
-local notation "Γ" => Sheaf.Γ X.smallEtaleTopology Ab
 
-local instance sheafDerivedCategory : HasDerivedCategory.{(max u w) + 1} Sh :=
-  HasDerivedCategory.standard Sh
+local instance sheafDerivedCategory : HasDerivedCategory.{(max u w) + 1} (Sheaf
+    X.smallEtaleTopology (AddCommGrpCat.{max u w}) ) :=
+  HasDerivedCategory.standard (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))
 
-local instance groupDerivedCategory : HasDerivedCategory.{(max u w) + 1} Ab :=
-  HasDerivedCategory.standard Ab
+local instance groupDerivedCategory : HasDerivedCategory.{(max u w) + 1} (AddCommGrpCat.{max u w})
+    :=
+  HasDerivedCategory.standard (AddCommGrpCat.{max u w})
 
-example {K L : DerivedCategory.Plus Sh} (f : K ⟶ L) :
-    Γ.rightDerivedFunctorPlus.map f ≫
+example {K L : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}) )} (f :
+    K ⟶ L) :
+    (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})).rightDerivedFunctorPlus.map f ≫
         (smallEtaleDerivedSectionsVerticalTruncation.{u, w} X 2).app L =
       (smallEtaleDerivedSectionsVerticalTruncation.{u, w} X 2).app K ≫
-        Γ.rightDerivedFunctorPlus.map
-          (((DerivedCategory.Plus.TStructure.t (C := Sh)).truncGE 2).map f) :=
+        (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})).rightDerivedFunctorPlus.map
+          (((DerivedCategory.Plus.TStructure.t (C := (Sheaf X.smallEtaleTopology
+              (AddCommGrpCat.{max u w}) ))).truncGE 2).map f) :=
   smallEtaleDerivedSectionsVerticalTruncation_naturality.{u, w} X 2 f
 
-example (K : DerivedCategory.Plus Sh) :
+example (K : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))) :
     ((smallEtaleDerivedSectionsVerticalTruncationHomology.{u, w} X 3 3).app K) =
-      (DerivedCategory.Plus.homologyFunctor Ab 3).map
+      (DerivedCategory.Plus.homologyFunctor (AddCommGrpCat.{max u w}) 3).map
         ((smallEtaleDerivedSectionsVerticalTruncation.{u, w} X 3).app K) := rfl
 
-example (Q : Sh) :
-    (Γ.rightDerivedFunctorPlusSingleHomology 2).obj Q ≅
-      (Γ.rightDerivedFunctorPlusSingleHomology 0).obj Q :=
+example (Q : (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))) :
+    ((Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})
+        ).rightDerivedFunctorPlusSingleHomology 2).obj Q ≅
+      ((Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})
+          ).rightDerivedFunctorPlusSingleHomology 0).obj Q :=
   (smallEtaleSingleDerivedHomologyIsoZero.{u, w} X 2).app Q
 
-example (Q : Sh) :
-    (Γ.rightDerivedFunctorPlusSingleHomology 3).obj Q ≅
-      (Γ.rightDerivedFunctorPlusSingleHomology 0).obj Q :=
+example (Q : (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))) :
+    ((Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})
+        ).rightDerivedFunctorPlusSingleHomology 3).obj Q ≅
+      ((Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})
+          ).rightDerivedFunctorPlusSingleHomology 0).obj Q :=
   (smallEtaleSingleDerivedHomologyIsoZero.{u, w} X 3).app Q
 
-example (K : DerivedCategory.Plus Sh) :
+example (K : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))) :
     smallEtaleDerivedSectionsVerticalEdgeToSingle.{u, w} X 2 K ≫
         (smallEtaleSingleToTruncGEHomologyIso.{u, w} X 2 K).hom =
-      (DerivedCategory.Plus.homologyFunctor Ab 2).map
+      (DerivedCategory.Plus.homologyFunctor (AddCommGrpCat.{max u w}) 2).map
         ((smallEtaleDerivedSectionsVerticalTruncation.{u, w} X 2).app K) :=
   smallEtaleDerivedSectionsVerticalEdgeToSingle_comp.{u, w} X 2 K
 
-example {K L : DerivedCategory.Plus Sh} (f : K ⟶ L) :
-    (DerivedCategory.Plus.homologyFunctor Ab 3).map (Γ.rightDerivedFunctorPlus.map f) ≫
+example {K L : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}) )} (f :
+    K ⟶ L) :
+    (DerivedCategory.Plus.homologyFunctor (AddCommGrpCat.{max u w}) 3).map ((Sheaf.Γ
+        X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).rightDerivedFunctorPlus.map f) ≫
         smallEtaleDerivedSectionsVerticalEdgeToSingle.{u, w} X 3 L =
       smallEtaleDerivedSectionsVerticalEdgeToSingle.{u, w} X 3 K ≫
-        (Γ.rightDerivedFunctorPlusSingleHomology 3).map
-          ((DerivedCategory.Plus.homologyFunctor Sh 3).map f) :=
+        ((Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})
+            ).rightDerivedFunctorPlusSingleHomology 3).map
+          ((DerivedCategory.Plus.homologyFunctor (Sheaf X.smallEtaleTopology
+              (AddCommGrpCat.{max u w}) ) 3).map f) :=
   smallEtaleDerivedSectionsVerticalEdgeToSingle_naturality.{u, w} X 3 f
 
-example (Q : Sh) : (Γ.rightDerivedFunctorPlusSingleHomology 2).obj Q ≅ Γ.obj Q :=
+example (Q : (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}) )) : ((Sheaf.Γ
+    X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).rightDerivedFunctorPlusSingleHomology 2).obj
+    Q ≅ (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).obj Q :=
   (smallEtaleSingleDerivedHomologyIso.{u, w} X 2).app Q
 
-example (Q : Sh) : (Γ.rightDerivedFunctorPlusSingleHomology 3).obj Q ≅ Γ.obj Q :=
+example (Q : (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}) )) : ((Sheaf.Γ
+    X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).rightDerivedFunctorPlusSingleHomology 3).obj
+    Q ≅ (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).obj Q :=
   (smallEtaleSingleDerivedHomologyIso.{u, w} X 3).app Q
 
-example (K : DerivedCategory.Plus Sh) :
+example (K : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}))) :
     smallEtaleDerivedSectionsVerticalEdge.{u, w} X 2 K =
-      (DerivedCategory.Plus.homologyFunctor Ab 2).map
+      (DerivedCategory.Plus.homologyFunctor (AddCommGrpCat.{max u w}) 2).map
           ((smallEtaleDerivedSectionsVerticalTruncation.{u, w} X 2).app K) ≫
         (smallEtaleSingleToTruncGEHomologyIso.{u, w} X 2 K).inv ≫
           (smallEtaleSingleDerivedHomologyIso.{u, w} X 2).hom.app
-            ((DerivedCategory.Plus.homologyFunctor Sh 2).obj K) :=
+            ((DerivedCategory.Plus.homologyFunctor (Sheaf X.smallEtaleTopology
+                (AddCommGrpCat.{max u w}) ) 2).obj K) :=
   smallEtaleDerivedSectionsVerticalEdge_eq.{u, w} X 2 K
 
-example {K L : DerivedCategory.Plus Sh} (f : K ⟶ L) :
-    (DerivedCategory.Plus.homologyFunctor Ab 3).map (Γ.rightDerivedFunctorPlus.map f) ≫
+example {K L : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w}) )} (f :
+    K ⟶ L) :
+    (DerivedCategory.Plus.homologyFunctor (AddCommGrpCat.{max u w}) 3).map ((Sheaf.Γ
+        X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).rightDerivedFunctorPlus.map f) ≫
         smallEtaleDerivedSectionsVerticalEdge.{u, w} X 3 L =
       smallEtaleDerivedSectionsVerticalEdge.{u, w} X 3 K ≫
-        Γ.map ((DerivedCategory.Plus.homologyFunctor Sh 3).map f) :=
+        (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w}) ).map
+            ((DerivedCategory.Plus.homologyFunctor (Sheaf X.smallEtaleTopology
+            (AddCommGrpCat.{max u w}) ) 3).map f) :=
   smallEtaleDerivedSectionsVerticalEdge_naturality.{u, w} X 3 f
 
 end SmallEtaleDerivedSectionsVerticalTruncationTests
