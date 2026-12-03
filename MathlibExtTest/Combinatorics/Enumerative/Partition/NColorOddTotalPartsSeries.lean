@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddTotalPartsSeries
+import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 
 open MetaMathlibExt PowerSeries
 open scoped PowerSeries.WithPiTopology
