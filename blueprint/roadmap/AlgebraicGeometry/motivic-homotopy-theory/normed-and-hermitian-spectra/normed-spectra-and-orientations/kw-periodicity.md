@@ -18,4 +18,4 @@ with the inherited (8,4) KQ equivalence for the second.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Example 2.3, equation (18), and §5.2 discussion of (4, 0)-periodicity.
+- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Example 2.3, equation (18), and §5.2 discussion of (4, 0)-periodicity.

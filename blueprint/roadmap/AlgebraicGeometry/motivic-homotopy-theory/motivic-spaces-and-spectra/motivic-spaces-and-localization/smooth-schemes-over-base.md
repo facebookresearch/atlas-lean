@@ -17,4 +17,4 @@ finite-presentation condition.
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §2.2, first paragraph.
-- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1, introductory convention, printed p.95.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.1, introductory convention, printed p.95.

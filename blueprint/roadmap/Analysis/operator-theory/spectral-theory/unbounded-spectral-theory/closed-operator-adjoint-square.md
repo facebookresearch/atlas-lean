@@ -9,8 +9,8 @@ bounded resolvent (I+T*T)^(-1) maps H onto this domain, and D(T*T) is a core for
 Decompose (z,0) orthogonally against the closed graph of T in H⊕K and its complement
 {(T*y,−y):y∈D(T*)}. This gives z=x+T*Tx and bounded positive inverse Rz=x. Its
 injectivity and self-adjointness give dense range and self-adjointness of I+T*T. For the
-core, graph projection of vectors(z,0) has range{(Rz,TRz)}; a vector in graph(T)
-orthogonal to all these projections is orthogonal to all(z,0), hence zero. The graph
+core, graph projection of vectors (z,0) has range {(Rz,TRz)}; a vector in graph(T)
+orthogonal to all these projections is orthogonal to all (z,0), hence zero. The graph
 argument is identical for two Hilbert spaces.
 
 ## Depends on

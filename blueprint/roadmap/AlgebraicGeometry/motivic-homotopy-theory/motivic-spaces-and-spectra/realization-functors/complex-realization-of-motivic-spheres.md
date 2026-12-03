@@ -19,6 +19,6 @@ derived realization.
 
 ## Sources
 
-- Morel–Voevodsky, “A¹-homotopy theory of schemes, ” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.3, printed p.121: realizations of both circles.
-- Heller–Ormsby, “Galois equivariance and stable motivic homotopy theory, ” Transactions of the AMS 368 (2016), 8047–8077 — [checked edition](https://doi.org/10.1090/tran6647), §4.1, Lemma 4.1.
+- Morel–Voevodsky, “A¹-homotopy theory of schemes,” Publications Mathématiques de l’IHÉS 90 (1999), 45–143 — [checked edition](https://www.numdam.org/item/PMIHES_1999__90__45_0.pdf), §3.3, printed p.121: realizations of both circles.
+- Heller–Ormsby, “Galois equivariance and stable motivic homotopy theory,” Transactions of the AMS 368 (2016), 8047–8077 — [checked edition](https://doi.org/10.1090/tran6647), §4.1, Lemma 4.1.
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §11.2 stable infinity realization; for complex realization use e(Spec C)=* after the embedding k→C.

@@ -3,8 +3,12 @@
 Let $S,T$ be complex matrix-ordered $*$-vector spaces, with positive cones
 $C_n(S)\subseteq M_n(S)_{\mathrm{sa}}$ and $C_n(T)\subseteq M_n(T)_{\mathrm{sa}}$
 for $n\ge 1$. For a complex-linear map $\phi:S\to T$, its entrywise amplification is
-$$\phi_n:M_n(S)\to M_n(T),\qquad
-\phi_n((s_{ij}))=(\phi(s_{ij})).$$
+
+$$
+\phi_n:M_n(S)\to M_n(T),\qquad
+\phi_n((s_{ij}))=(\phi(s_{ij})).
+$$
+
 The map is $n$-positive if $\phi_n(C_n(S))\subseteq C_n(T)$.
 It is completely positive if this condition holds for every positive integer $n$.
 

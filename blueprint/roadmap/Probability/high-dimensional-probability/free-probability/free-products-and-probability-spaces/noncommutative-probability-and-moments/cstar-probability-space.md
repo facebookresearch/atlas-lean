@@ -1,8 +1,8 @@
 # C-star probability spaces
 
-A complex C*-probability space is a unital complex C*-algebraA with a stateφ,
-meaningφ(1)=1 and φ(a*a)≥0. A tracialC*-probability space additionally
-satisfiesφ(ab)=φ(ba). A faithful state is separately required when used.
+A complex C*-probability space is a unital complex C*-algebra A with a state φ,
+meaning φ(1)=1 and φ(a*a)≥0. A tracial C*-probability space additionally
+satisfies φ(ab)=φ(ba). A faithful state is separately required when used.
 
 ## Construction
 

@@ -1,7 +1,7 @@
 # Adjointable operators and multipliers of module compacts
 
-For a complete right HilbertB-moduleE over a complex C*-algebraB, the
-mapT↦(θ_{x,y}↦θ_{Tx,y},θ_{x,y}↦θ_{x,T*y}) is a *-isomorphismL_B(E)≅M(K_B(E)).
+For a complete right Hilbert B-module E over a complex C*-algebra B, the
+map T↦(θ_{x,y}↦θ_{Tx,y},θ_{x,y}↦θ_{x,T*y}) is a *-isomorphism L_B(E)≅M(K_B(E)).
 
 ## Proof sketch
 

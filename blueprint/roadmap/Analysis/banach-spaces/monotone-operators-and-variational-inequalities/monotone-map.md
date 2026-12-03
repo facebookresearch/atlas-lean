@@ -2,7 +2,11 @@
 
 Let $E$ be a real normed space, $D\subseteq E$ and $A:D\to E^*$.
 The map is monotone if
-$$(A(u)-A(v))(u-v)\ge 0\qquad(u,v\in D).$$
+
+$$
+(A(u)-A(v))(u-v)\ge 0\qquad(u,v\in D).
+$$
+
 It is strictly monotone if the inequality is strict whenever $u\ne v$.
 
 ## Construction
