@@ -72,9 +72,6 @@ over all `x` with `‖x‖ ≤ 1`. -/
 noncomputable def worstCaseCost (c : EuclideanSpace ℝ ι → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ x : Metric.closedBall (0 : EuclideanSpace ℝ ι) 1, c x
 
-private theorem unitBall_nonempty : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ ι) 1) :=
-  ⟨⟨0, Metric.mem_closedBall_self zero_le_one⟩⟩
-
 /-- Zero Gaussian noise leaves the expected cost equal to the cost at the original input. -/
 @[simp] theorem gaussianExpectedCost_zero (c : EuclideanSpace ℝ ι → ℝ≥0∞)
     (x : EuclideanSpace ℝ ι) : gaussianExpectedCost c 0 x = c x := by
@@ -88,7 +85,8 @@ private theorem unitBall_nonempty : Nonempty (Metric.closedBall (0 : EuclideanSp
 /-- The smoothed supremum of a constant cost is that constant, even for an infinite cost. -/
 @[simp] theorem gaussianSmoothedCost_const (a : ℝ≥0∞) (σ : ℝ) :
     gaussianSmoothedCost (fun _ : EuclideanSpace ℝ ι ↦ a) σ = a := by
-  have := unitBall_nonempty (ι := ι)
+  have := (Metric.nonempty_closedBall (x := (0 : EuclideanSpace ℝ ι)) (ε := 1)).2
+    zero_le_one |>.to_subtype
   simp [gaussianSmoothedCost, gaussianExpectedCost, lintegral_const]
 
 /-- In dimension zero the input and its perturbation are both zero, so the smoothed supremum
@@ -142,8 +140,9 @@ theorem gaussianExpectedCost_eq_ofReal_integral (hc : LipschitzWith L c) (hn : �
   (ofReal_integral_eq_lintegral_ofReal (integrable_cost_add_smul hc σ x)
     (ae_of_all _ fun g ↦ hn (x + σ • g))).symm
 
-/-- The finite expected cost differs from the unperturbed cost by at most `|σ| * L * E ‖g‖`,
-where `L` is a global Lipschitz constant. The bound is uniform over all centers `x`. -/
+/-- For a nonnegative real cost with global Lipschitz constant `L`, the finite expected cost
+at center `x` differs from `c x` by at most `|σ| * L * E ‖g‖`, where `g` has the standard
+Gaussian law. The bound is uniform over all centers `x`. -/
 theorem abs_gaussianExpectedCost_sub_le (hc : LipschitzWith L c) (hn : ∀ x, 0 ≤ c x)
     (σ : ℝ) (x : EuclideanSpace ℝ ι) :
     |(gaussianExpectedCost (fun y ↦ ENNReal.ofReal (c y)) σ x).toReal - c x| ≤
@@ -183,7 +182,8 @@ theorem gaussianSmoothedCost_bounds (hc : LipschitzWith L c) (hn : ∀ x, 0 ≤ 
     rw [dist_zero_right, Real.dist_eq] at h
     have h' := h.trans (mul_le_of_le_one_right L.coe_nonneg hx)
     exact sub_le_iff_le_add'.mp ((le_abs_self _).trans h')
-  have := unitBall_nonempty (ι := ι)
+  have := (Metric.nonempty_closedBall (x := (0 : EuclideanSpace ℝ ι)) (ε := 1)).2
+    zero_le_one |>.to_subtype
   have hupper : gaussianSmoothedCost cost σ ≤ worstCaseCost cost + ENNReal.ofReal ε := by
     rw [gaussianSmoothedCost, worstCaseCost, ENNReal.iSup_add]
     refine iSup_le fun x ↦ le_iSup_of_le x ?_
