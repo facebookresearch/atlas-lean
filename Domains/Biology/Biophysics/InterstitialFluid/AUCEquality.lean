@@ -28,7 +28,7 @@ start it is the variation-of-constants convolution `effectConc kD 0 CP`, and whe
 under the curve is finite the ISF area equals it (`isf_auc_eq_plasma_auc`).
 
 The equation is asked for only outside a countable set of times, at which the plasma profile may
-jump, as at the start and the end of an infusion; the ISF concentration is asked to be continuous.
+jump, as at the times of intravenous bolus doses; the ISF concentration is asked to be continuous.
 A two-sided derivative at every time would rule such jumps out: $C_P$ would then be a derivative on
 $(0, \infty)$, and a derivative has no jumps. The convolution formula comes from the fundamental
 theorem of calculus for a function differentiable outside a countable set
