@@ -10,6 +10,7 @@ module
 
 import MathlibExt.CategoryTheory.Abelian.Projective.AugmentedExactComparison
 import MathlibExt.CategoryTheory.Abelian.Projective.ComplexLift
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Data.ZMod.Basic
@@ -114,7 +115,9 @@ private lemma two_apply (z : ℤ) : two.hom z = 2 * z := by
 
 private lemma K_augmentation_zero : K.d 1 0 ≫ quotient = 0 := by
   rw [K_d_one_zero]
-  ext z
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
   change quotient.hom (two.hom z) = 0
   rw [two_apply, quotient_apply]
   simp
@@ -154,8 +157,9 @@ private lemma lift_one_boundary :
   change (Q.complex.d 1 0).hom ((lift.f 1).hom (1 : ℤ)) =
     (lift.f 0).hom ((K.d 1 0).hom (1 : ℤ)) at h
   rw [K_d_one_zero, two_apply] at h
-  have htwo : (lift.f 0).hom (2 : ℤ) = 2 * (lift.f 0).hom (1 : ℤ) := by
-    simpa only [smul_eq_mul, mul_one] using (lift.f 0).hom.map_smul (2 : ℤ) (1 : ℤ)
+  let f₀ : Z ⟶ Z := lift.f 0
+  have htwo : f₀.hom (2 : ℤ) = (2 : ℤ) * f₀.hom (1 : ℤ) := by
+    simpa only [smul_eq_mul, mul_one] using f₀.hom.map_smul (2 : ℤ) (1 : ℤ)
   norm_num only [mul_one] at h
   exact h.trans htwo
 
@@ -189,7 +193,10 @@ private lemma same_augmentation : a ≫ Q.π = b ≫ Q.π := by
   intro n
   cases n with
   | zero =>
-    ext z
+    change (𝟙 Z : Z ⟶ Z) ≫ quotient = ((3 : ℤ) • 𝟙 Z) ≫ quotient
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
     change quotient.hom z = quotient.hom (3 * z)
     rw [quotient_apply, quotient_apply, Int.cast_mul]
     norm_num
@@ -198,7 +205,7 @@ private lemma same_augmentation : a ≫ Q.π = b ≫ Q.π := by
 
 private abbrev H : Homotopy a b :=
   projectiveAugmentedExactComparisonHomotopy Q.π
-    (fun n => inferInstance) a b same_augmentation
+    Q_projective a b same_augmentation
 
 private lemma H_boundary : H.hom 0 1 ≫ Q.complex.d 1 0 = (-2 : ℤ) • 𝟙 Z := by
   have h := H.comm 0
@@ -209,7 +216,9 @@ private lemma H_boundary : H.hom 0 1 ≫ Q.complex.d 1 0 = (-2 : ℤ) • 𝟙 Z
     H.hom 0 1 ≫ Q.complex.d 1 0 = (𝟙 Z : Z ⟶ Z) - (3 : ℤ) • 𝟙 Z :=
       (eq_sub_iff_add_eq).mpr h.symm
     _ = (-2 : ℤ) • 𝟙 Z := by
-      ext z
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro z
       change z - 3 * z = -2 * z
       ring
 
