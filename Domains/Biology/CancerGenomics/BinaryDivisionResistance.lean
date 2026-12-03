@@ -112,19 +112,19 @@ instance : IsMarkovKernel (transitionKernel α hα₀ hα₁) :=
     change IsProbabilityMeasure (PMF.toMeasure _)
     infer_instance⟩
 
-/-- The type-`0` coordinate of the update `n + 2 x - e₀ ∘ x`. -/
+-- The type-`0` coordinate of the update `n + 2 x - e₀ ∘ x`.
 private lemma update_apply_zero (x n : Fin (m + 1) → ℕ) :
     (n + 2 • x - Pi.single 0 1 * x : Fin (m + 1) → ℕ) 0 = n 0 + x 0 := by
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.mul_apply, Pi.single_eq_same,
     smul_eq_mul, one_mul]
   omega
 
-/-- A resistant coordinate of the update `n + 2 x - e₀ ∘ x`. -/
+-- A resistant coordinate of the update `n + 2 x - e₀ ∘ x`.
 private lemma update_apply_of_ne (x n : Fin (m + 1) → ℕ) {q : Fin (m + 1)} (hq : q ≠ 0) :
     (n + 2 • x - Pi.single 0 1 * x : Fin (m + 1) → ℕ) q = n q + 2 * x q := by
   simp [hq]
 
-/-- The mean of a coordinate under the multinomial law, as a lower Lebesgue integral. -/
+-- The mean of a coordinate under the multinomial law, as a lower Lebesgue integral.
 private lemma lintegral_multinomial (N : ℕ) (q : Fin (m + 1)) :
     ∫⁻ n, (n q : ℝ≥0∞) ∂(ProbabilityTheory.multinomial N α hα₀ hα₁).toMeasure =
       ENNReal.ofReal (N * α q) := by
@@ -199,7 +199,7 @@ theorem lintegral_pow_succ (x : Fin (m + 1) → ℕ) (t : ℕ) (q : Fin (m + 1))
   · rfl
   · rw [lintegral_const_mul _ (measurable_of_countable _)]
 
-/-- The `0`-step law is the point mass at the start. -/
+-- The `0`-step law is the point mass at the start.
 private lemma pow_zero_apply (x : Fin (m + 1) → ℕ) :
     (transitionKernel α hα₀ hα₁ ^ 0) x = Measure.dirac x := by
   rw [pow_zero]
@@ -247,7 +247,7 @@ theorem lintegral_pow_succ_apply_of_ne (t : ℕ) {q : Fin (m + 1)} (hq : q ≠ 0
       ring
     · simp
 
-/-- Every coordinate has a finite mean under the `t`-step law from one type-`0` cell. -/
+-- Every coordinate has a finite mean under the `t`-step law from one type-`0` cell.
 private lemma lintegral_pow_ne_top (t : ℕ) (q : Fin (m + 1)) :
     ∫⁻ y, (y q : ℝ≥0∞) ∂((transitionKernel α hα₀ hα₁ ^ t) (Pi.single 0 1)) ≠ ∞ := by
   by_cases hq : q = 0
@@ -270,7 +270,7 @@ variable {α : Fin (m + 1) → ℝ} {hα₀ : ∀ q, 0 ≤ α q} {hα₁ : ∑ q
   {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {ℱ : Filtration ℕ mΩ} {π : ℕ → Ω → Fin (m + 1) → ℕ}
 
-/-- The law of `π t` is the `t`-step law from one type-`0` cell. -/
+-- The law of `π t` is the `t`-step law from one type-`0` cell.
 private lemma map_eq_pow_apply (hπ : IsMarkovChain π ℱ (transitionKernel α hα₀ hα₁) P)
     (hπ₀ : ∀ᵐ ω ∂P, π 0 ω = Pi.single 0 1) (t : ℕ) :
     P.map (π t) = (transitionKernel α hα₀ hα₁ ^ t) (Pi.single 0 1) := by
@@ -279,7 +279,7 @@ private lemma map_eq_pow_apply (hπ : IsMarkovChain π ℱ (transitionKernel α 
   rw [h, Measure.map_congr hπ₀, Measure.map_const, measure_univ, one_smul,
     Measure.dirac_bind (Kernel.measurable _)]
 
-/-- The expectation of a coordinate of `π t` is that of the `t`-step law, read in `ℝ`. -/
+-- The expectation of a coordinate of `π t` is that of the `t`-step law, read in `ℝ`.
 private lemma integral_eq_toReal_lintegral
     (hπ : IsMarkovChain π ℱ (transitionKernel α hα₀ hα₁) P)
     (hπ₀ : ∀ᵐ ω ∂P, π 0 ω = Pi.single 0 1) (t : ℕ) (q : Fin (m + 1)) :
