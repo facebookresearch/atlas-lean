@@ -201,7 +201,7 @@ theorem copelandTrialScore_listProfile {V : Type} [Fintype V]
     (R : V → {l : List (Fin 3) // IsRanking l}) :
     copelandTrialScore (listProfile R) = copelandTrialL fun i => (R i).1 := by
   funext r a
-  unfold copelandTrialScore copelandTrialL
+  unfold copelandTrialScore profileScoreTrialScore copelandTrialL
   by_cases h : IsRanking r
   · have h' : r.Nodup ∧ ∀ c, c ∈ r := h
     rw [dite_eq_left h, ite_eq_left h', copelandScore_addBallot]
@@ -212,7 +212,7 @@ theorem maximinTrialScore_listProfile {V : Type} [Fintype V]
     (R : V → {l : List (Fin 3) // IsRanking l}) :
     maximinTrialScore (listProfile R) = maximinTrialL fun i => (R i).1 := by
   funext r a
-  unfold maximinTrialScore maximinTrialL
+  unfold maximinTrialScore profileScoreTrialScore maximinTrialL
   by_cases h : IsRanking r
   · have h' : r.Nodup ∧ ∀ c, c ∈ r := h
     rw [dite_eq_left h, ite_eq_left h', maximinScore_addBallot]
