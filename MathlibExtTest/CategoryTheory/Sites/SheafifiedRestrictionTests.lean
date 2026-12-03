@@ -16,7 +16,6 @@ Authors: Andrew Yang, Joël Riou
 module
 
 import MathlibExt.CategoryTheory.Sites.SheafifiedRestriction
-import Mathlib.CategoryTheory.Sites.LeftExact
 
 /-!
 The arbitrary-functor and weak-sheafification checks prevent extra hypotheses. The consumers
