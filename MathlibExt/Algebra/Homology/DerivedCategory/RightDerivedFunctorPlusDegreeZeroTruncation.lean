@@ -42,7 +42,8 @@ private theorem singleZeroShiftHomologyIso_eq_refl :
   ext A
   dsimp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq]
   simp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq,
-    neg_zero, Iso.trans_hom, NatTrans.comp_app, Functor.whiskerRight_app,
+    neg_zero, Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.whiskerLeft_app, SingleFunctors.shiftIso_zero_inv_app,
     Functor.commShiftIso_zero, Functor.CommShift.isoZero_hom_app,
     Functor.shiftIso_zero_hom_app, Functor.map_comp, Category.assoc]
