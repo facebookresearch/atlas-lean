@@ -15,7 +15,7 @@ These are the field case of the page on
 - [A connected complete variety with very ample structure sheaf is a point](connected-complete-variety-with-very-ample-structure-sheaf.md)
 - [The kernel of multiplication by n is finite](kernel-of-multiplication-by-n-is-finite.md)
 - [Multiplication by n is finite, flat and surjective](multiplication-by-n-is-finite-flat-and-surjective.md)
-- [Positivity of the self-intersection of a very ample divisor](self-intersection-of-a-very-ample-divisor.md)
+- [Positivity of the self-intersection of a very ample divisor on an abelian variety](self-intersection-of-a-very-ample-divisor.md)
 - [Degree of multiplication by n](degree-of-multiplication-by-n.md)
 - [Torsion of a finite abelian group with prescribed counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md)
 - [Points of order dividing n over a separably closed field](points-of-order-dividing-n-over-a-separably-closed-field.md)
