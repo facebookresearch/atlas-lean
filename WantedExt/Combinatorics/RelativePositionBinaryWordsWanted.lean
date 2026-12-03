@@ -266,6 +266,7 @@ public theorem_wanted iccanobiF_fixed_points :
       ∀ n, 2 ≤ n → relativePosition ([true, false] ++ₛ f) n = n - 1 ∧
         relativePosition ([false, true] ++ₛ f) n = n - 1
 
+
 /-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
 $m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
 $b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so $\sigma(w) = w$) that
@@ -511,6 +512,7 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 0 +
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
+
 
 /-- **Characterization of the Thue–Morse word among words starting with $abba$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that begins with $abba$ and in
