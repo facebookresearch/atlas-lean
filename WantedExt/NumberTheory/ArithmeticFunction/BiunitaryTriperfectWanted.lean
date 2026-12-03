@@ -95,17 +95,6 @@ public theorem_wanted sigmaBiunitary_two_pow_cases (e s δ : ℕ) (hδ : δ ≤ 
           (q = 2 ^ (s - 1) - 1 ∨ q = 2 ^ s + 1 ∨ (5 < q ∧ q ^ 2 ≤ 2 ^ s - 3)) ∧
             ((q = 2 ^ (s - 1) - 1 ∨ q = 2 ^ s + 1) → 4 ∣ s ∧ δ = 1))
 
-/-- **No biunitary triperfect number divisible by $27$ is exactly divisible by $2^5$.** Let $N$
-be a biunitary triperfect number, that is, a positive integer with $\sigma^{**}(N) = 3N$, where
-$\sigma^{**}$ is the biunitary divisor sum. If $3^3$ divides $N$, then the exact power of $2$
-dividing $N$ is not $2^5$.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 10 (`jis-2025-25.4.5-lem-10`). -/
-public theorem_wanted factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 0 < N)
-    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
-    N.factorization 2 ≠ 5
-
 /-- **No biunitary triperfect number has $3$-exponent $4$ and $2$-exponent at least $7$.** Let
 $N$ be a positive integer with $\sigma^{**}(N) = 3N$, where $\sigma^{**}$ is the biunitary divisor
 sum, and let $e$ and $f$ be the exponents of $2$ and $3$ in the prime factorization of $N$. If

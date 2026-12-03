@@ -85,6 +85,7 @@ Here `σ**` is the biunitary divisor sum.
   Kreisteilungspolynome und ihre Anwendungen auf einige zahlentheoretische Probleme, I*,
   Journal für die reine und angewandte Mathematik 187 (1950), 169–182. See also Harold N.
   Shapiro, *Introduction to the Theory of Numbers*, John Wiley and Sons (1983), Theorem 6.4A.1.
+* The exponent-five exclusion follows Yamada, Lemma 10 (pp. 7–8), Equations (4)–(5).
 -/
 
 namespace MetaMathlibExt
@@ -930,6 +931,86 @@ private theorem prime_dvd_of_sigmaBiunitary_prime_pow (N p q : ℕ) (hN : N ≠ 
   exact (hq.dvd_mul.mp h).resolve_left
     (fun hqdiv => hq3 ((Nat.dvd_prime (by decide : Nat.Prime 3)).mp hqdiv |>.resolve_left
       hq.ne_one))
+
+/-- **No biunitary triperfect number divisible by $27$ is exactly divisible by $2^5$.** Let $N$
+be a biunitary triperfect number, that is, a positive integer with $\sigma^{**}(N) = 3N$, where
+$\sigma^{**}$ is the biunitary divisor sum. If $3^3$ divides $N$, then the exact power of $2$
+dividing $N$ is not $2^5$.
+
+Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
+Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 10 (`jis-2025-25.4.5-lem-10`). -/
+public theorem factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 0 < N)
+    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
+    N.factorization 2 ≠ 5 := by
+  intro he
+  have h2sum : sigmaBiunitary (2 ^ N.factorization 2) = 63 := by
+    rw [he, sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_two _ (by decide)]
+    norm_num [Finset.sum_range_succ]
+  have h2 : (sigmaBiunitary (2 ^ N.factorization 2) : ℚ) /
+      (2 : ℚ) ^ N.factorization 2 = 63 / 32 := by
+    rw [h2sum, he]
+    norm_num
+  have h7p : Nat.Prime 7 := by decide
+  have h5p : Nat.Prime 5 := by decide
+  have h7dvd : 7 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
+    Nat.prime_two h7p (by decide) (by rw [h2sum]; decide)
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
+  have he7 : N.factorization 7 = 2 := by
+    by_contra hne
+    have h3 := (sigmaBiunitary_prime_pow_div_ge 3 _ Nat.prime_three (by omega)).2.2 hf
+    have h7 := (sigmaBiunitary_prime_pow_div_ge 7 _ h7p
+      (h7p.factorization_pos_of_dvd hN.ne' h7dvd)).2.1 hne
+    have h := bound [(2, 63 / 32), (3, 112 / 81), (7, 8 / 7)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact h2.ge
+        · convert h3 using 1; norm_num
+        · convert h7 using 1; norm_num)
+    norm_num at h
+  have h7sum : sigmaBiunitary (7 ^ N.factorization 7) = 50 := by
+    rw [he7, sigmaBiunitary_prime_pow_two 7 h7p]
+    norm_num
+  have h25σ : 25 ∣ sigmaBiunitary N := by
+    apply dvd_trans _ (sigmaBiunitary_ordProj_dvd N 7 hN.ne' h7p)
+    rw [h7sum]
+    decide
+  have h25 : 25 ∣ N := (by decide : Nat.Coprime 25 3).dvd_of_dvd_mul_left (hσ ▸ h25σ)
+  have h5ge : 2 ≤ N.factorization 5 := (h5p.pow_dvd_iff_le_factorization hN.ne').mp h25
+  by_cases hf4 : N.factorization 3 = 4
+  · have h5even := two_dvd_sigmaBiunitary_odd_prime_pow 5 (N.factorization 5)
+      h5p (by decide) (by omega)
+    have h64 : 64 ∣ sigmaBiunitary N := by
+      simpa using sigmaBiunitary_divisibility_list N hN.ne' [(3, 16), (7, 2), (5, 2)]
+        (by decide) (by decide) (by
+          intro x hx
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+          rcases hx with rfl | rfl | rfl
+          · rw [hf4, sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_three _ (by decide)]
+            norm_num [Finset.sum_range_succ]
+          · rw [h7sum]
+            decide
+          · exact h5even)
+    have hd : 64 ∣ N := (by decide : Nat.Coprime 64 3).dvd_of_dvd_mul_left (hσ ▸ h64)
+    have hle := (Nat.prime_two.pow_dvd_iff_le_factorization (k := 6) hN.ne').mp hd
+    omega
+  · have h3 := sigmaBiunitary_three_ratio (N.factorization 3) hf hf4
+    have h7 : (sigmaBiunitary (7 ^ N.factorization 7) : ℚ) /
+        (7 : ℚ) ^ N.factorization 7 = 50 / 49 := by
+      rw [h7sum, he7]
+      norm_num
+    have h5 := (sigmaBiunitary_prime_pow_div_ge 5 (N.factorization 5) h5p (by omega)).1
+    have h := bound [(2, 63 / 32), (3, 1066 / 729), (7, 50 / 49), (5, 26 / 25)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl
+        · exact h2.ge
+        · exact h3
+        · exact h7.ge
+        · convert h5 using 1; norm_num)
+    norm_num at h
 
 private theorem factorization_seven_eq_two (N : ℕ) (hN : N ≠ 0)
     (hσ : sigmaBiunitary N = 3 * N)
