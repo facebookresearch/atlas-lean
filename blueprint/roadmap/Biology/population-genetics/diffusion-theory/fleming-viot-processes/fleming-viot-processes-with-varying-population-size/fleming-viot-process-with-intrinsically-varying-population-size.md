@@ -20,6 +20,8 @@ where $\bar z = z_b/((1-z_d)N + z_b)$ is the effective impact of the event at si
 ## Depends on
 
 - [Infinite lookdown, de Finetti limit and the Λ-Fleming–Viot process](../../../../coalescent-theory/coalescents/infinite-lookdown-de-finetti-limit-and-lambda-fl.md)
+- [Martingale problems](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Expansion
 

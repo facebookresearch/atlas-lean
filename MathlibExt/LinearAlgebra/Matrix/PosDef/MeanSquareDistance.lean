@@ -146,15 +146,7 @@ private theorem measurable_intLatticeDist (hY : Y.PosDef) : Measurable hY.intLat
 -- The distance to the integer lattice is `ℤ^g`-periodic.
 private theorem intLatticeDist_sub_intCast (hY : Y.PosDef) (x : Fin g → ℝ) (k : Fin g → ℤ) :
     hY.intLatticeDist (x - Int.cast ∘ k) = hY.intLatticeDist x := by
-  refine le_antisymm (hY.le_intLatticeDist fun m ↦ ?_) (hY.le_intLatticeDist fun m ↦ ?_)
-  · have e : x - Int.cast ∘ k - Int.cast ∘ (m - k) = x - Int.cast ∘ m := by
-      ext i; simp
-    have h := hY.intLatticeDist_le (x - Int.cast ∘ k) (m - k)
-    rwa [e] at h
-  · have e : x - Int.cast ∘ (m + k) = x - Int.cast ∘ k - Int.cast ∘ m := by
-      ext i; simp; ring
-    have h := hY.intLatticeDist_le x (m + k)
-    rwa [e] at h
+  rw [← hY.intLatticeDist_add_intCast (x - Int.cast ∘ k) k, sub_add_cancel]
 
 private theorem quad_nonneg (hY : Y.PosDef) (z : Fin g → ℝ) : 0 ≤ z ⬝ᵥ Y *ᵥ z := by
   simpa using hY.posSemidef.dotProduct_mulVec_nonneg z

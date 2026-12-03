@@ -93,3 +93,10 @@
 - [Conditioned ancestral recombination graph dual](conditioned-ancestral-recombination-graph-dual/README.md)
 - [Two-locus sampling probabilities under variable population size](two-locus-sampling-probabilities-under-variable-population-size/README.md)
 - [Ancestral recombination graph](ancestral-recombination-graph/README.md)
+
+## Recent effective size from the IBD-shared genome fraction
+
+- [Ibd Shared Fraction](ibd-shared-fraction.md)
+- [Mean IBDShared Fraction](mean-ibdshared-fraction.md)
+- [Recent Effective Size Estimate](recent-effective-size-estimate.md)
+- [Ibd Segment Age Likelihood](ibd-segment-age-likelihood.md)
