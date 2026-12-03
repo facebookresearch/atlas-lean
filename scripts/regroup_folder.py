@@ -76,12 +76,14 @@ narrowed copy, after the same planning checks, as a dry run without it does.
 Nothing is written in the checkout until every move has passed in the copy and card_moves.py new-moves would start
 the fragment against BASE, and a file the copy made is never written over one the checkout has. Every file the apply
 writes in the checkout is first kept, with the bytes it had, in a journal, and an apply that stops part way, by an
-error, a refusal or an interrupt, puts back exactly those files and nothing else, and says so only when every one of
-them is back. With --whole-vault, each file a move's plan changes is kept before apply_move writes it, which writes
+error, a refusal or an interrupt, puts back each of those files that still holds what this run left in it, and
+nothing else: a file someone else changed during the run is left as it is and named, and a file this run never
+wrote is never touched; it says every file is back only when every one is. With --whole-vault, each file a move's plan changes is kept before apply_move writes it, which writes
 only the plan's changes and each only while it has the bytes the plan read; a file changed between the plan and the
 journal is refused before the move writes anything. The ledger fragment's path is in the journal before the fragment
 is made. After the moves, the pages and rows are read again with Autoform's readers: one that still names what moved
-by its old path, written after the moves read it, undoes the apply.
+by its old path, written after the moves read it, undoes the apply. Read-back cards are not read then: `autoform move`
+never rewrites them, and warns that they keep their bytes, which the run reports.
 
 Refusals write nothing: a FOLDER split into parts already, or that is a card, a subject or the roadmap's root, or
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
@@ -935,7 +937,7 @@ def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
     it would retarget, keep stale or warn about, link destinations read as it reads them (percent-decoded, `./` and
     any other relative spelling, escapes); and each annotation file's rows it would rebase, by line. With *maps*, the
     move map (move_map) computed before the moves, and *left*, after them: each page with a link that still names what
-    moved, and each row that still does."""
+    moved, and each row that still does; read-back cards, which `autoform move` never rewrites, are not read then."""
     import multiprocessing
     from autoform_cli import move
 
@@ -943,7 +945,9 @@ def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
     vault = wiki.VAULT
     _SCAN = maps if maps is not None else move_map(plan_, vault)
     _LEFT = left
-    pages = [str(path) for path in move._pages(vault) + move._cards(vault)]
+    # After the moves, only the pages `autoform move` rewrites: read-back cards keep their bytes by design (it warns
+    # that they link to what moved), so one that still names an old path is no stale link of this run.
+    pages = [str(path) for path in move._pages(vault) + ([] if left else move._cards(vault))]
     issues: list[str] = []
     files = [str(path) for path in move._annotation_files(vault, issues) if path.name.lower().endswith(".jsonl")]
     workers = workers or max(1, min(16, (os.cpu_count() or 1)))
@@ -1166,6 +1170,8 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
         except MoveError as error:
             left = f"; autoform move could not restore {', '.join(error.left)}" if error.left else ""
             raise Refused(f"autoform move {old} {new} stopped: {'; '.join(error.issues)}{left}") from None
+        for path, data in planned.changes.items():
+            journal.mark(path, data)
         if done.interrupted:
             raise KeyboardInterrupt
         results.append(json.loads(planned.to_json(dry_run=False)))
@@ -1244,11 +1250,15 @@ def changes_of(scratch: Scratch) -> tuple[dict[str, bytes], list[str]]:
 
 
 class Journal:
-    """Every file the apply writes in the checkout, with the bytes it had, so that a stop part way, an error or an
-    interrupt included, puts each back (undo) and leaves the checkout as it was."""
+    """Every file the apply writes in the checkout: the bytes it had before the run (None for no file) and the bytes
+    this run left in it (None for removed), so that a stop part way, an error or an interrupt included, puts back each
+    file that still holds what this run wrote (undo). A file someone else changed since this run wrote it is left as it
+    is, and named; a file this run never wrote is never touched."""
 
     def __init__(self) -> None:
         self.saved: dict[Path, tuple[bytes | None, int | None]] = {}
+        #: For each file this run wrote, the contents it may hold as this run left it, None for no file.
+        self.wrote: dict[Path, list[bytes | None]] = {}
         self.made: list[Path] = []
 
     def keep(self, path: Path) -> None:
@@ -1257,6 +1267,11 @@ class Journal:
                 self.saved[path] = (path.read_bytes(), os.stat(path).st_mode)
             else:
                 self.saved[path] = (None, None)
+
+    def mark(self, path: Path, *states: bytes | None) -> None:
+        """What this run left in *path*, written by someone this run called (apply_move, say), once it is written."""
+        self.keep(path)
+        self.wrote[path] = list(states)
 
     def folder(self, path: Path) -> None:
         missing = []
@@ -1280,23 +1295,36 @@ class Journal:
     def write(self, path: Path, data: bytes, mode: int | None = None) -> None:
         self.keep(path)
         self.folder(path.parent)
+        self.wrote[path] = [data]
         path.write_bytes(data)
         if mode is not None:
             os.chmod(path, mode)
 
     def remove(self, path: Path) -> None:
         self.keep(path)
+        self.wrote[path] = [None]
         if path.exists():
             path.unlink()
 
-    def undo(self) -> list[str]:
-        """Put back every file as it was, and remove the folders made; what could not be put back."""
-        left = []
+    def undo(self) -> tuple[list[str], list[str]]:
+        """Put back each file this run wrote that still holds what this run left in it, and remove the folders made once
+        empty. What could not be put back, and the files someone else changed since this run wrote them, which are left
+        as they are."""
+        left, changed = [], []
         for path, (data, mode) in reversed(list(self.saved.items())):
             try:
+                now = path.read_bytes() if path.is_file() else None
+            except OSError as error:
+                left.append(f"{path}: {error}")
+                continue
+            if now == data or path not in self.wrote:
+                continue
+            if now not in self.wrote[path]:
+                changed.append(str(path))
+                continue
+            try:
                 if data is None:
-                    if path.exists():
-                        path.unlink()
+                    path.unlink()
                 else:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(data)
@@ -1308,7 +1336,7 @@ class Journal:
                 folder.rmdir()
             except OSError:
                 pass
-        return left
+        return left, changed
 
 
 def row_id(line: str) -> str | None:
@@ -1403,14 +1431,17 @@ def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal) -> 
         if problem:
             raise Refused(f"card_moves.py new-moves would refuse: {problem}")
         path = folder / name
+        text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode("utf-8")
+        # Empty from the moment it is made, then its rows: either is what this run left in it.
         journal.saved.setdefault(path, (None, None))
+        journal.wrote[path] = [b"", text]
         try:
             descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=fragments)
         except FileExistsError:
-            del journal.saved[path]
+            del journal.saved[path], journal.wrote[path]
             raise Refused(f"{card_moves.FRAGMENTS}/{name} is there already; run again in a second") from None
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(text)
         return path
     finally:
         os.close(scripts)
@@ -1440,8 +1471,8 @@ def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
         page = row["subject"][0]["uri"].removeprefix("../roadmap/")
         by_file.setdefault(sync.links_file(under(page)), []).append(row)
     for path, rows in by_file.items():
-        journal.keep(path)
-        sync.insert_rows(path, rows)
+        # As sync_wiki.insert_rows writes them, through the journal.
+        journal.write(path, sync.inserted(path.read_bytes().decode("utf-8") if path.exists() else "", rows).encode("utf-8"))
     return plan_.rows
 
 
@@ -1635,10 +1666,18 @@ def main(argv: list[str]) -> int:
             raise
         # Stopped part way, by an error, a refusal or an interrupt: put back exactly the files this run wrote, as the
         # journal kept them, and nothing else.
-        left = journal.undo()
-        state = ("every file this run wrote is as it was before the run" if not left else
-                 "these files this run wrote could not be put back: " + "; ".join(left[:5]))
-        print(f"error: stopped part way ({type(error).__name__}: {error}); {state}", file=sys.stderr)
+        left, changed = journal.undo()
+        if not left and not changed:
+            state = "every file this run wrote is as it was before the run"
+        else:
+            state = "the other files this run wrote are as they were before the run"
+            if changed:
+                state = ("these files changed during the run by someone else and were not restored: "
+                         + ", ".join(changed[:10]) + "; " + state)
+            if left:
+                state = "these files this run wrote could not be put back: " + "; ".join(left[:5]) + "; " + state
+        notes = "".join(f"; {note}" for note in getattr(error, "__notes__", ()))
+        print(f"error: stopped part way ({type(error).__name__}: {error}{notes}); {state}", file=sys.stderr)
         if isinstance(error, Refused):
             return 1
         raise
