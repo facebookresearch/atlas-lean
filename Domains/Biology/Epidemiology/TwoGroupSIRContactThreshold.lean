@@ -659,8 +659,9 @@ let `A(a₁₁) = !![a₁₁, a₁₂; a₂₁, a₂₂]`, let `λmax(a₁₁)` 
 * for all `β`, `S₀` and `R₀`, the right-hand side of the infected equations has, at the
   disease-free state `(S₀, 0, R₀)`, the derivative `(δS, δI, δR) ↦ (A - Id) δI`, where
   `A = reproductionMatrix β S₀`: linearized there, the infected equations are `I' = (A - Id) I`;
-* if `S_1(0) > 0`, the entries `a₁₁ = β₁₁ S_1(0)` and `a₂₂ = β₂₂ S_2(0)` of `A` satisfy
-  `a₁₁ < a₂₂` iff `β₁₁ < β₁₁*` and `a₁₁ = a₂₂` iff `β₁₁ = β₁₁*`, where `β₁₁* = β₂₂ S_2(0) / S_1(0)`;
+* `A = !![β₁₁ S_1(0), β₁₂ S_1(0); β₂₁ S_2(0), β₂₂ S_2(0)]`, and if `S_1(0) > 0`, its entries
+  `a₁₁ = β₁₁ S_1(0)` and `a₂₂ = β₂₂ S_2(0)` satisfy `a₁₁ < a₂₂` iff `β₁₁ < β₁₁*` and `a₁₁ = a₂₂`
+  iff `β₁₁ = β₁₁*`, where `β₁₁* = β₂₂ S_2(0) / S_1(0)`;
 * for every real `a₁₁`, the eigenvalues of `A(a₁₁)` (its complex spectrum) are exactly the real
   numbers `λmin(a₁₁) < λmax(a₁₁)`, and `λmax(a₁₁) = (a₁₁ + a₂₂)/2 + √(((a₁₁ - a₂₂)/2)² + a₁₂ a₂₁)`;
   for every `I₀` there are vectors `W` and `V` with `W + V = I₀`, `A(a₁₁) W = λmax W` and
@@ -699,11 +700,13 @@ theorem school_contact_threshold {a₁₂ a₂₁ a₂₂ : ℝ} (h₁₂ : 0 < 
       ∃ L : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ),
         HasFDerivAt (fun x => (sirField β x).2.1) L (S₀, 0, R₀) ∧
           ∀ δ, L δ = (reproductionMatrix β S₀ - 1) *ᵥ δ.2.1) ∧
-    (∀ (β : Matrix (Fin 2) (Fin 2) ℝ) (S₀ : Fin 2 → ℝ), 0 < S₀ 0 →
-      (reproductionMatrix β S₀ 0 0 < reproductionMatrix β S₀ 1 1 ↔
-        β 0 0 < β 1 1 * S₀ 1 / S₀ 0) ∧
-      (reproductionMatrix β S₀ 0 0 = reproductionMatrix β S₀ 1 1 ↔
-        β 0 0 = β 1 1 * S₀ 1 / S₀ 0)) ∧
+    (∀ (β : Matrix (Fin 2) (Fin 2) ℝ) (S₀ : Fin 2 → ℝ),
+      reproductionMatrix β S₀ = !![β 0 0 * S₀ 0, β 0 1 * S₀ 0; β 1 0 * S₀ 1, β 1 1 * S₀ 1] ∧
+      (0 < S₀ 0 →
+        (reproductionMatrix β S₀ 0 0 < reproductionMatrix β S₀ 1 1 ↔
+          β 0 0 < β 1 1 * S₀ 1 / S₀ 0) ∧
+        (reproductionMatrix β S₀ 0 0 = reproductionMatrix β S₀ 1 1 ↔
+          β 0 0 = β 1 1 * S₀ 1 / S₀ 0))) ∧
     (∀ a₁₁ : ℝ,
       spectrum ℂ ((A a₁₁).map (algebraMap ℝ ℂ)) = {(lmax a₁₁ : ℂ), (lmin a₁₁ : ℂ)} ∧
       lmin a₁₁ < lmax a₁₁ ∧
@@ -753,11 +756,13 @@ theorem school_contact_threshold {a₁₂ a₂₁ a₂₂ : ℝ} (h₁₂ : 0 < 
   have hS : ∀ (β : Matrix (Fin 2) (Fin 2) ℝ) (S₀ : Fin 2 → ℝ),
       reproductionMatrix β S₀ 0 0 = β 0 0 * S₀ 0 ∧ reproductionMatrix β S₀ 1 1 = β 1 1 * S₀ 1 :=
     fun β S₀ => ⟨rfl, rfl⟩
-  refine ⟨fun β S₀ R₀ => hasFDerivAt_infected β S₀ R₀, fun β S₀ h0 => ?_, fun a₁₁ =>
+  refine ⟨fun β S₀ R₀ => hasFDerivAt_infected β S₀ R₀, fun β S₀ => ⟨?_, fun h0 => ?_⟩, fun a₁₁ =>
     ⟨spectrum_eq _ _ _ _ hp, mu_lt_lam _ _ _ _ hp, ?_, representation _ _ _ _ h₁₂ h₂₁⟩, hlmax,
     ?_, fun a₁₁ => (hasDerivAt_growth hp a₁₁).congr_deriv (by simp only [slope, mul_assoc]),
     hd ▸ hmono, fun a₁₁ => ⟨hd ▸ slope_pos hp _, hd ▸ slope_lt_one hp _⟩, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, fun α hα hαc => ?_, fun b b' hb hbb' I₀ h0 hne J₀ J₁ J₂ hJ₀ hJ₁ hJ₂ k hk => ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> rfl
   · rw [(hS β S₀).1, (hS β S₀).2, lt_div_iff₀ h0, eq_div_iff h0.ne']
     exact ⟨Iff.rfl, Iff.rfl⟩
   · change leadingEigenvalue !![a₁₁, a₁₂; a₂₁, a₂₂] = _
