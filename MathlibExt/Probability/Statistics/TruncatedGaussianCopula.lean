@@ -14,7 +14,6 @@ public import Mathlib.Probability.HasLaw
 public import Mathlib.Basic.Real.Sign
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.Probability.Quantile
-public import MathlibExt.Probability.Statistics.UStatistic
 
 /-!
 # Kendall's tau for a truncated Gaussian copula
@@ -203,33 +202,6 @@ instance {p : ℕ} (P : Measure (Fin p → ℝ)) [IsProbabilityMeasure P] (j k :
       (measurable_pi_apply i) measurable_const
   exact (Measure.isProbabilityMeasure_map_iff ((hm c j).prodMk (hm d k)).aemeasurable).2
     inferInstance
-
-/-- The symmetric sign-product kernel on two bivariate observations. -/
-def tauKernel (x : Fin 2 → ℝ × ℝ) : ℝ :=
-  Real.sign ((x 0).1 - (x 1).1) * Real.sign ((x 0).2 - (x 1).2)
-
-/-- Population Kendall tau-a: the expectation of the kernel under two independent copies. -/
-def populationTau (ν : Measure (ℝ × ℝ)) : ℝ := ∫ x, tauKernel x ∂(Measure.pi fun _ => ν)
-
-/-- Unbiasedness of the sample tau-a for `n ≥ 2`. The degree-two U-statistic averages over
-ordered distinct indices, equivalently twice the sum over `i < j` divided by `n(n-1)`. -/
-theorem mean_sampleTau {n : ℕ} (hn : 2 ≤ n) (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν] :
-    ∫ x, uStatistic tauKernel x ∂(Measure.pi fun _ : Fin n => ν) = populationTau ν := by
-  apply integral_uStatistic hn
-  have ms : Measurable Real.sign := by
-    unfold Real.sign
-    exact Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
-      (Measurable.ite (measurableSet_lt measurable_const measurable_id)
-        measurable_const measurable_const)
-  apply Integrable.of_bound (C := 1)
-  · apply Measurable.aestronglyMeasurable
-    exact (ms.comp (((measurable_pi_apply 0).fst).sub (measurable_pi_apply 1).fst)).mul
-      (ms.comp (((measurable_pi_apply 0).snd).sub (measurable_pi_apply 1).snd))
-  · apply Filter.Eventually.of_forall
-    intro x
-    unfold tauKernel
-    rcases Real.sign_apply_eq ((x 0).1 - (x 1).1) with h | h | h <;>
-      rcases Real.sign_apply_eq ((x 0).2 - (x 1).2) with g | g | g <;> simp [h, g]
 
 /-- Covariance for opposite winners: the two selected levels come from different draws. -/
 def sigmaA (r : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=

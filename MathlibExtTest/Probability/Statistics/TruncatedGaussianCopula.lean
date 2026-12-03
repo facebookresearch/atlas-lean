@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.TruncatedGaussianCopula
+import MathlibExt.Probability.Statistics.KendallTau
 import MathlibExt.Probability.Statistics.TruncatedGaussianCopulaFit
 import MathlibExt.Probability.Distributions.GaussianCdf
 import Mathlib.Probability.Distributions.Gaussian.Fernique
@@ -21,16 +22,16 @@ noncomputable section
 example : observe 2 (-4) = 0 ∧ observe 2 2 = 0 ∧ observe 2 3 = 3 := by norm_num [observe]
 
 -- A tie in just one coordinate scores zero even when the other one is strictly ordered.
-example : tauKernel ![(observe 2 1, (7 : ℝ)), (observe 2 2, 1)] = 0 := by
-  norm_num [tauKernel, observe, Real.sign]
+example : kendallTauKernel ![(observe 2 1, (7 : ℝ)), (observe 2 2, 1)] = 0 := by
+  norm_num [kendallTauKernel, observe, Real.sign]
 
 -- A zero versus a survivor is not a tie. These orders disagree, so the contribution is -1.
-example : tauKernel ![(observe 2 2, (7 : ℝ)), (observe 2 3, 1)] = -1 := by
-  norm_num [tauKernel, observe, Real.sign]
+example : kendallTauKernel ![(observe 2 2, (7 : ℝ)), (observe 2 3, 1)] = -1 := by
+  norm_num [kendallTauKernel, observe, Real.sign]
 
 -- Strictly ordered survivors in both coordinates contribute +1.
-example : tauKernel ![(observe 1 4, observe 2 8), (observe 1 3, observe 2 7)] = 1 := by
-  norm_num [tauKernel, observe, Real.sign]
+example : kendallTauKernel ![(observe 1 4, observe 2 8), (observe 1 3, observe 2 7)] = 1 := by
+  norm_num [kendallTauKernel, observe, Real.sign]
 
 -- A nonidentity transform distinguishes the raw cutoff 1 from the normal cutoff -2.
 example {P : Measure (Fin 2 → ℝ)} {S} (h : IsCopulaLaw P (fun _ u => u - 3) S) :
@@ -190,6 +191,109 @@ example : IsNearestCorrelation (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 := by
   simp only [sub_self, zero_pow (by decide : 2 ≠ 0), Finset.sum_const_zero]
   positivity
 
+-- Both zero fractions are interior. Use a 2 × 2 factorial sample, so there is one
+-- concordant and one discordant unordered pair; the other four pairs have a tie.
+private abbrev colX : Fin 4 → ℝ := ![0, 2, 0, 2]
+private abbrev colY : Fin 4 → ℝ := ![0, 0, 3, 3]
+
+private lemma grid_mean (x y : Fin 4 → ℝ) (h : (x = colX ∧ y = colY) ∨
+    (x = colY ∧ y = colX)) : uStatistic kendallTauKernel (fun i => (x i, y i)) = 0 := by
+  let flip := (Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap 2 3)
+  let e := Equiv.embeddingCongr (Equiv.refl (Fin 2)) flip
+  let K := fun f : Fin 2 ↪ Fin 4 => kendallTauKernel ((fun i => (x i, y i)) ∘ f)
+  have hflip (f : Fin 2 ↪ Fin 4) : K f = -K (e f) := by
+    change kendallTauKernel _ = -kendallTauKernel _
+    change Real.sign (x (f 0) - x (f 1)) * Real.sign (y (f 0) - y (f 1)) =
+      -(Real.sign (x (flip (f 0)) - x (flip (f 1))) * Real.sign (y (flip (f 0)) - y (flip (f 1))))
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      generalize f 0 = a <;> generalize f 1 = b <;> fin_cases a <;> fin_cases b <;>
+      norm_num [flip, Equiv.trans_apply, Equiv.swap_apply_def, Real.sign, colX, colY]
+  have hs := Fintype.sum_equiv e K (fun f => -K f) hflip
+  rw [Finset.sum_neg_distrib] at hs
+  change (∑ f, K f) / _ = 0
+  rw [show (∑ f, K f) = 0 by linarith, zero_div]
+
+private lemma grid_fit (x y : Fin 4 → ℝ) (h : (x = colX ∧ y = colY) ∨
+    (x = colY ∧ y = colX)) : IsPairFit x y 0 := by
+  let q := cdfQuantile (gaussianReal 0 1) (1 / 2)
+  have univ4 : (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} := by decide
+  have tx : thresholdEstimate colX = some q := by
+    norm_num [thresholdEstimate, q, colX, univ4, Finset.filter_insert, Finset.filter_singleton]
+  have ty : thresholdEstimate colY = some q := by
+    norm_num [thresholdEstimate, q, colY, univ4, Finset.filter_insert, Finset.filter_singleton]
+  refine ⟨by decide, ⟨by norm_num, by norm_num⟩, q, q, ?_, ?_, ?_⟩
+  · rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
+  · rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
+  · dsimp only
+    intro s _
+    rw [grid_mean x y h, bridge_zero]
+    simpa using sq_nonneg (bridge q q s)
+
+example : IsPairFit colX colY 0 := grid_fit _ _ (Or.inl ⟨rfl, rfl⟩)
+
+example : IsElementwiseFit (fun i => ![colX i, colY i]) (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  refine ⟨Matrix.isSymm_one, fun _ => by simp, fun j k hjk => ?_⟩
+  fin_cases j <;> fin_cases k <;> first | exact (hjk rfl).elim |
+    exact grid_fit _ _ (Or.inl ⟨rfl, rfl⟩) | exact grid_fit _ _ (Or.inr ⟨rfl, rfl⟩)
+
+-- Projecting R with off-diagonals 2 has positive squared distance, not zero. Testing
+-- both a true and a false candidate distinguishes a wrong reference matrix in the objective.
+private abbrev rawMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![1, 2; 2, 1]
+private abbrev onesMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, 1]
+
+-- The same sample cannot admit arbitrary off-diagonal entries just because the diagonal is one.
+example : ¬ IsElementwiseFit (fun i => ![colX i, colY i]) rawMatrix := by
+  intro h
+  have h₀₁ := (h.2.2 0 1 (by decide)).2.1.2
+  norm_num [rawMatrix] at h₀₁
+
+private lemma ones_psd : onesMatrix.PosSemidef := by
+  convert Matrix.posSemidef_vecMulVec_self_star (fun _ : Fin 2 => (1 : ℝ)) using 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [onesMatrix, Matrix.vecMulVec]
+
+example : IsNearestCorrelation rawMatrix onesMatrix := by
+  refine ⟨ones_psd, fun i => by fin_cases i <;> rfl, fun B hB hd => ?_⟩
+  have hsym : B 0 1 = B 1 0 := Matrix.IsSymm.ext_iff.mp (Matrix.isHermitian_iff_isSymm.mp hB.1) 1 0
+  have hp := hB.dotProduct_mulVec_nonneg ![(1 : ℝ), -1]
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hd, hsym] at hp
+  norm_num [Fin.sum_univ_two, onesMatrix, rawMatrix, hd, hsym]
+  nlinarith [sq_nonneg (1 - B 1 0)]
+
+example : ¬ IsNearestCorrelation rawMatrix 1 := by
+  intro h
+  have hbad := h.2.2 onesMatrix ones_psd (fun i => by fin_cases i <;> rfl)
+  norm_num [Fin.sum_univ_two, onesMatrix, rawMatrix, Matrix.one_apply] at hbad
+
+-- Both rows have a strictly nonzero optimal off-diagonal coefficient. Its objective
+-- is t² - t + |t|/2: subtract the value at 1/4 and complete the square.
+example : UsesSparseFit !![1, 1/2; 1/2, 1] (1/2) !![0, 1/4; 1/4, 0] := by
+  refine ⟨by norm_num, Or.inl (fun j => ⟨?_, fun v hv => ?_⟩)⟩
+  · fin_cases j <;> rfl
+  · fin_cases j <;> norm_num at hv <;>
+      norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hv] <;>
+      first | nlinarith [sq_nonneg (v 0 - 1/4), le_abs_self (v 0)] |
+        nlinarith [sq_nonneg (v 1 - 1/4), le_abs_self (v 1)]
+
+-- The graphical-lasso alternative is also attainable, with a nonzero covariance off-diagonal.
+-- At penalty 1/2 the off-diagonal subgradient -1 balances that covariance at precision I.
+example : UsesSparseFit !![1, 1/2; 1/2, 1] (1/2) (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  refine ⟨by norm_num, Or.inr ?_⟩
+  let P : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j => if i = j then 0 else 1/2
+  let S : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1/2; 1/2, 1]
+  change MathlibExt.Probability.Statistics.GraphicalLasso.IsGraphicalLassoEstimate P S 1
+  apply (MathlibExt.Probability.Statistics.GraphicalLasso.isGraphicalLassoEstimate_iff
+    (fun i j => by fin_cases i <;> fin_cases j <;> norm_num [P])
+    (Matrix.IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl)
+    (Matrix.IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl) Matrix.PosDef.one).2
+  refine ⟨!![1, -1; -1, 1], ?_, ?_, ?_⟩
+  · intro i j; fin_cases i <;> fin_cases j <;> norm_num [Matrix.one_apply, Real.sign]
+  · intro i j; fin_cases i <;> fin_cases j <;> norm_num [Matrix.one_apply, Set.mem_Icc]
+  · ext i j; fin_cases i <;> fin_cases j <;>
+      norm_num [P, S, Matrix.one_apply, Matrix.hadamard_apply]
+
+#print axioms grid_fit
+
 example {C : Matrix (Fin 2) (Fin 2) ℝ} (h : C.PosSemidef) : (shrink (1/100) C).PosDef :=
   shrink_posDef h (by norm_num) (by norm_num)
 
@@ -216,6 +320,6 @@ example {P : Measure (Fin 2 → ℝ)} {f S} (h : IsCopulaLaw P f S) :
 #print axioms IsCopulaLaw.prob_zero
 #print axioms IsCopulaLaw.measure_singleton_of_ne_zero
 #print axioms sign_observe_sub
-#print axioms mean_sampleTau
+#print axioms integral_sampleKendallTau
 #print axioms bridge_zero
 #print axioms unique_fit_on_image
