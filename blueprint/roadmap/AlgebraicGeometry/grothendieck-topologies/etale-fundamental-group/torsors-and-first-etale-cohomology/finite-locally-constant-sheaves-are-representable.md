@@ -23,8 +23,7 @@ This node is still to be broken down. A good expansion states and links:
   sheaves on the big site whose restrictions are represented by them (the Stacks Project,
   Lemma 35.39.1, Tag 02W5);
 - effectivity of descent data for schemes affine over the members of an fpqc covering (Lemma
-  35.37.1, Tag 0245); main's `AlgebraicGeometry.DescentAction.effective_of_finiteLocallyFree` covers
-  the case of a single finite locally free morphism;
+  35.37.1, Tag 0245);
 - that being finite and being étale are fpqc local on the base (Lemmas 35.23.25, Tag 02LA, and
   35.23.31, Tag 02VN).
 

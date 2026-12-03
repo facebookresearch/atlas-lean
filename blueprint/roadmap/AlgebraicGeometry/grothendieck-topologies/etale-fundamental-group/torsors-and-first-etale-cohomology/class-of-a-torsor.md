@@ -22,7 +22,7 @@ sheaf, in Mathlib's convention for the class of a short exact sequence
    $\operatorname{Ext}^1(R, M) \to \operatorname{Ext}^1(R, M')$ induced by $\alpha$ is $[P']$.
 
 Item 3 contains item 1 ($\alpha$ the identity) and item 2 ($\alpha = s^{-1}$ and $\varphi$ the
-identity of $P$, from $P^s$ to $P$). Each follows from the naturality of extension classes, for the
+identity of $P$, from $P$ to $P^s$). Each follows from the naturality of extension classes, for the
 morphism of short exact sequences $E_P \to E_{P'}$ induced by $\varphi$.
 
 ## Depends on
@@ -36,7 +36,10 @@ morphism of short exact sequences $E_P \to E_{P'}$ induced by $\varphi$.
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit
   `a04446e57ec1fbc252a871afcec7752fb2807b14` of <https://github.com/stacks/stacks-project>:
   Lemma 21.4.3 (Tag 03AJ), the first paragraph of its proof (the element $\xi_{\mathcal{F}}$ of
-  $H^1(\mathcal{C}, \mathcal{H})$ obtained from the pushout extension).
+  $H^1(\mathcal{C}, \mathcal{H})$ obtained from the pushout extension). Section 21.4 treats
+  abelian sheaves, the case $R = \mathbb{Z}$; for sheaves of modules over a sheaf of rings
+  $\mathcal{O}$, Lemma 21.5.1 (Tag 03F1) identifies
+  $\operatorname{Ext}^1(\mathcal{O}, \mathcal{F})$ with $H^1(\mathcal{C}, \mathcal{F})$.
 - Mathlib, at the revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` that `lake-manifest.json`
   pins: `CategoryTheory.ShortComplex.ShortExact.extClass` and
   `CategoryTheory.ShortComplex.ShortExact.extClass_naturality`, in

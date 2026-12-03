@@ -3,9 +3,9 @@
 Let $X$ be a connected scheme and $\bar x \colon \operatorname{Spec} \Omega \to X$ a geometric point,
 with $\Omega$ algebraically closed. Write $\mathrm{F\acute{E}t}_X$ for the category of finite étale
 morphisms $Y \to X$, with $X$-morphisms, and $F_{\bar x}(Y)$ for the set of geometric points of $Y$
-over $\bar x$. The pair $(\mathrm{F\acute{E}t}_X, F_{\bar x})$ satisfies Grothendieck's axioms (G 1)
-to (G 6) of a Galois category, in the form of Mathlib's `CategoryTheory.PreGaloisCategory` and
-`CategoryTheory.PreGaloisCategory.FiberFunctor`, which leave out the factorization in (G 3). For any
+over $\bar x$. The pair $(\mathrm{F\acute{E}t}_X, F_{\bar x})$ satisfies the axioms (G 1) to (G 6) of
+a Galois category in Lenstra's form of Grothendieck's, which does not mention strict epimorphisms,
+without the factorization in (G 3). For any
 such pair, the group $\operatorname{Aut}(F)$ with its profinite topology acts continuously on each
 finite set $F(Y)$, and $Y \mapsto F(Y)$ is an equivalence onto the finite sets with a continuous
 action of $\operatorname{Aut}(F)$. With $\pi_1(X, \bar x) = \operatorname{Aut}(F_{\bar x})$, the
@@ -16,8 +16,8 @@ its item 1. The pages follow the Stacks Project, Sections 58.3 to 58.6, and SGA 
 
 The finite limits and colimits of $\mathrm{F\acute{E}t}_X$ and their base change come first, then the
 fibre functor, its exactness and the structure of monomorphisms and connected objects, then the
-axioms, Mathlib's equivalence for a Galois category, and the comparison of the arithmetic fundamental
-group with the automorphism group of the fibre functor in Mathlib's form.
+axioms, the equivalence for a Galois category, and the comparison of the arithmetic fundamental
+group with the automorphism group of the fibre functor with values in finite sets.
 
 - [Finite limits of finite étale coverings](finite-limits-of-finite-etale-coverings.md)
 - [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md)
@@ -36,6 +36,9 @@ group with the automorphism group of the fibre functor in Mathlib's form.
 
 ## Sources
 
+- H. W. Lenstra, *Galois theory for schemes*, electronic third edition (2008),
+  <https://websites.math.leidenuniv.nl/algebra/GSchemes.pdf>: Definition 3.1, the axioms (G1) to
+  (G6), and the remark before it that they do not mention strict epimorphisms, p. 33.
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit
   `a04446e57ec1fbc252a871afcec7752fb2807b14` of <https://github.com/stacks/stacks-project>:
   Section 58.3 (Tag 0BMQ), Galois categories, with Definition 58.3.6 (Tag 0BMY) and Proposition

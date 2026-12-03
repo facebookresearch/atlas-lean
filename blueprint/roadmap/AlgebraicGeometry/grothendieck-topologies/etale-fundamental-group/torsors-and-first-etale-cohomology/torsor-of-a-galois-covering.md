@@ -1,6 +1,6 @@
 # The torsor of a Galois covering
 
-Let $X$ be a scheme and $M$ an abelian group. A *Galois covering* of $X$ with group $M$ is a scheme
+Let $X$ be a scheme and $M$ a finite abelian group. A *Galois covering* of $X$ with group $M$ is a scheme
 $P$ étale over $X$, with $P \to X$ surjective, together with a right action of $M$ on $P$ by
 automorphisms over $X$ such that the morphism
 

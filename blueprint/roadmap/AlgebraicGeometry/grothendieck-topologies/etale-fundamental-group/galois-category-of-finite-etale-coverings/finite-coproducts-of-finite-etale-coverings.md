@@ -17,8 +17,3 @@ over $X$ preserve these coproducts.
   `a04446e57ec1fbc252a871afcec7752fb2807b14` of <https://github.com/stacks/stacks-project>:
   Lemma 58.5.2 (Tag 0BN9), its proof ("Finite coproducts are given by disjoint unions (the empty
   coproduct is the empty scheme)"), and Remark 58.5.3 (Tag 0BNA), item 1.
-- Mathlib, at the revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` that `lake-manifest.json`
-  pins: `AlgebraicGeometry.instHasFiniteCoproductsOverSchemeTopMorphismProperty`, in
-  `Mathlib/AlgebraicGeometry/LimitsOver.lean`, finite coproducts in `P.Over ⊤ S` for a morphism
-  property `P` local at the source (a reference: finite étale morphisms are not local at the
-  source, so it does not apply directly).

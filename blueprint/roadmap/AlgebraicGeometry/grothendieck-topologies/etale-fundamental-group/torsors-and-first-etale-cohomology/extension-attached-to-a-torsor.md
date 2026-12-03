@@ -37,4 +37,4 @@ $[s] - [s'] \mapsto h$ with $h \cdot s' = s$, written with a right action and ov
   `a04446e57ec1fbc252a871afcec7752fb2807b14` of <https://github.com/stacks/stacks-project>:
   Lemma 21.4.3 (Tag 03AJ), the first paragraph of its proof (the free abelian sheaf
   $\mathbf{Z}[\mathcal{F}]$, the augmentation $\sigma$, the map $a$ and the pushout extension
-  $\mathcal{E}$).
+  $\mathcal{E}$). Section 21.4 treats abelian sheaves, the case $R = \mathbb{Z}$.

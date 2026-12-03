@@ -1,15 +1,15 @@
-# Torsors under a finite group and first étale cohomology
+# Torsors under a finite abelian group and first étale cohomology
 
-Let $X$ be a scheme and $M$ a finite group, also written $M$ for the constant sheaf it defines on
-the small étale site $X_{\mathrm{et}}$. An $M$-torsor on $X_{\mathrm{et}}$ is represented by a
-finite étale covering $P \to X$ with a right action of $M$ over $X$ that is simply transitive on the
-geometric fibres, a Galois covering of $X$ with group $M$, and every such covering represents one.
-For commutative $M$, taking the class of a torsor is a bijection from the isomorphism classes of
-$M$-torsors onto $H^1(X_{\mathrm{et}}, M)$, compatible with inverse images along morphisms of
-schemes and with change of group along homomorphisms $M \to M'$. These statements hold for any
-scheme $X$, and give the torsor description used in
+Let $X$ be a scheme and $M$ a finite abelian group, also written $M$ for the constant sheaf it
+defines on the small étale site $X_{\mathrm{et}}$. An $M$-torsor on $X_{\mathrm{et}}$ is represented
+by a finite étale covering $P \to X$ with a right action of $M$ over $X$ that is simply transitive
+on the geometric fibres, a Galois covering of $X$ with group $M$, and every such covering represents
+one. Taking the class of a torsor is a bijection from the isomorphism classes of $M$-torsors onto
+$H^1(X_{\mathrm{et}}, M)$, compatible with inverse images along morphisms of schemes and with change
+of group along homomorphisms $M \to M'$. These statements hold for any scheme $X$, and give the
+torsor description used in
 [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
-its item 2.
+its item 2. Torsors under a non-abelian finite group are not treated in this folder.
 
 The pages start with torsors under a sheaf of modules on a site, morphisms of torsors and trivial
 torsors, and the class of a torsor, defined through the extension of the constant sheaf it

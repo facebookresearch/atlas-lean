@@ -27,5 +27,4 @@ the fibre product of schemes over $X$ stays in $\mathrm{F\acute{E}t}_X$.
   pins: `CategoryTheory.MorphismProperty.Over.hasFiniteLimits`, in
   `Mathlib/CategoryTheory/Limits/MorphismProperty.lean`, finite limits in `P.Over ⊤ X` for a
   multiplicative morphism property `P` stable under base change and with the
-  `HasOfPostcompProperty` of `P` (a reference: it applies to $\mathrm{F\acute{E}t}_X$ once these
-  properties of finite étale morphisms are supplied).
+  `HasOfPostcompProperty` of `P`.
