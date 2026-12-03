@@ -169,6 +169,11 @@ private theorem alternating_reversible : IsDetailedBalance uniformWeight alterna
   intro i j
   fin_cases i <;> fin_cases j <;> norm_num [uniformWeight, alternatingKernel]
 
+/-- The alternating chain, which is not lazy, has nonnegative absolute spectral gap. -/
+example : 0 ≤ absoluteGap uniformWeight alternatingKernel :=
+  absoluteGap_nonneg (fun i => by fin_cases i <;> norm_num [uniformWeight])
+    alternating_stochastic alternating_reversible
+
 /-- The alternating chain attains the maximum modulus at its negative eigenvalue. -/
 example : l2ContractionFactor uniformWeight alternatingKernel = 1 ∧
     IsGreatest {a : ℝ | ∃ r : ℝ, a = |r| ∧
