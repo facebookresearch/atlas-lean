@@ -181,4 +181,222 @@ theorem edgeWeights_isSymm (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r
     (edgeWeights U W).IsSymm := by
   rw [edgeWeights_eq_gram]; exact isSymm_transpose_mul_self (W * U)
 
+/-! ### The node laws and the losses -/
+
+/-- **Poisson node laws of the latent-factor model.** Let `V` be a finite linearly ordered set
+of genes, `θ : V → ℝ`, `U : Matrix (Fin r) V ℝ`, `W : Matrix (Fin r) (Fin r) ℝ`, `s` a gene and
+`x : V → ℕ` counts, and let `μ = exp(θ_s + ∑_{t ≠ s} θ_st x_t)` with `θ_st = u_sᵀ Wᵀ W u_t`. The
+model's node law of `X_s` (`nodeLaw`) is a probability measure on `ℕ` with
+`P(X_s = k) = μ^k e^{-μ} / k!` for every `k`, and its mean is `μ`.
+
+Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse
+distributions", *Bioinformatics* 31(12) (2015), i230–i239, Section 3.3, the univariate Poisson mass
+function and its mean `λ = exp(…)` before Eq. (7). -/
+theorem nodeLaw_poisson (θ : V → ℝ) (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ)
+    (s : V) (x : V → ℕ) :
+    IsProbabilityMeasure (nodeLaw θ U W s x) ∧
+      (∀ k : ℕ, (nodeLaw θ U W s x).real {k} =
+        Real.exp (θ s + ∑ t ∈ univ.erase s, edgeWeights U W s t * x t) ^ k *
+          Real.exp (-Real.exp (θ s + ∑ t ∈ univ.erase s, edgeWeights U W s t * x t)) /
+            (k ! : ℝ)) ∧
+      ∫ n, (n : ℝ) ∂(nodeLaw θ U W s x) =
+        Real.exp (θ s + ∑ t ∈ univ.erase s, edgeWeights U W s t * x t) := by
+  refine ⟨inferInstanceAs (IsProbabilityMeasure (poissonMeasure _)), fun k => ?_, ?_⟩
+  · rw [nodeLaw, poissonMeasure_real_singleton, coe_condMean]
+    ring
+  · rw [nodeLaw, integral_natCast_poissonMeasure, coe_condMean]
+
+theorem nodeLaw_update_self (θ : V → ℝ) (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ)
+    (s : V) (x : V → ℕ) (k : ℕ) :
+    nodeLaw θ U W s (update x s k) = nodeLaw θ U W s x := by
+  rw [nodeLaw, nodeLaw]
+  congr 1
+  refine NNReal.coe_injective ?_
+  rw [coe_condMean, coe_condMean]
+  congr 2
+  refine Finset.sum_congr rfl fun t ht => ?_
+  rw [update_of_ne (ne_of_mem_erase ht)]
+
+/-- **Nodewise Poisson losses of the latent-factor model.** Let `V` be a finite linearly ordered
+set of genes, `θ : V → ℝ`, `α, λ : ℝ`, observations `x : Fin n → V → ℕ`, and latent factors
+`U`, `W`. Write `η_{s,i} = θ_s + ∑_{t ≠ s} θ_st x^{(i)}_t` with `θ_st = u_sᵀ Wᵀ W u_t`. For every
+`(U, W)`, each conditional probability `P(X_s = x^{(i)}_s | X_t = x^{(i)}_t, t ≠ s)` of the model
+is positive, and the penalized objective (`objective`) is the sum over genes of the univariate
+Poisson regression losses plus the penalty:
+$$\sum_{s} \frac{1}{n} \sum_{i} \big(e^{\eta_{s,i}} - x^{(i)}_s \eta_{s,i} + \log x^{(i)}_s!\big)
+  + \alpha\big(\mathrm{Reg}(U) + \mathrm{Reg}(W)\big).$$
+
+Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse
+distributions", *Bioinformatics* 31(12) (2015), i230–i239, Section 3.4, Eqs. (8) and (9) (with the
+node-wise terms `θ_s` kept). -/
+theorem objective_eq (θ : V → ℝ) (α lam : ℝ) {n : ℕ} (x : Fin n → V → ℕ)
+    (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) :
+    (∀ s i, 0 < (nodeLaw θ U W s (x i)).real {x i s}) ∧
+      objective θ α lam x U W =
+        ∑ s, (1 / n : ℝ) * ∑ i,
+            (Real.exp (θ s + ∑ t ∈ univ.erase s, edgeWeights U W s t * x i t) -
+              x i s * (θ s + ∑ t ∈ univ.erase s, edgeWeights U W s t * x i t) +
+              Real.log ((x i s)! : ℝ)) +
+          α * (∑ s, elasticNetPenalty lam (Uᵀ s) + ∑ j, elasticNetPenalty lam (Wᵀ j)) := by
+  have hpos : ∀ s (y : V → ℕ), 0 < condMean θ (edgeWeights U W) s y := fun s y => by
+    rw [← NNReal.coe_pos, coe_condMean]; exact Real.exp_pos _
+  refine ⟨fun s i => poissonMeasure_real_singleton_pos _ (hpos s (x i)), ?_⟩
+  rw [objective]
+  congr 1
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rw [nodeLoss, neg_mul_comm, ← Finset.sum_neg_distrib]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [nodeLaw, MathlibExt.Probability.Statistics.GLM.CountData.log_poissonMeasure_real_singleton
+    (hpos s (x i)), coe_condMean, Real.log_exp]
+  ring
+
+/-! ### The estimated network -/
+
+/-- **Symmetry of the latent-factor Poisson network estimate.** Let `V` be a finite linearly
+ordered set of genes and `U`, `W` latent factors, with `θ_st = u_sᵀ Wᵀ W u_t`. Then
+`θ_st = θ_ts`; `t ∈ N̂(s)` iff `s ∈ N̂(t)` (`neighbourhood`); `(s, t) ∈ Ê` iff `(t, s) ∈ Ê`
+(`edgeSet`), and `(s, t) ∈ Ê` iff `s` and `t` are adjacent in `markovGraph Θ`, the graph of the
+pairs of distinct genes with `θ_st ≠ 0`. Moreover, for intercepts `θ`, counts `x` and genes
+`t ≠ s`, raising `x_t` by one multiplies the Poisson mean `exp(θ_s + ∑_{u ≠ s} θ_su x_u)` of
+`X_s` by `exp θ_st`, which equals `exp θ_ts`, the factor by which raising `x_s` multiplies the
+mean of `X_t`.
+
+Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse
+distributions", *Bioinformatics* 31(12) (2015), i230–i239, Section 3.3 (the contribution of `X_t` to
+`P(X_s | X_{V∖s})` is that of `X_s` to `P(X_t | X_{V∖t})`) and Section 3.4. -/
+theorem edgeSet_symm (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) :
+    (∀ s t, edgeWeights U W s t = edgeWeights U W t s) ∧
+      (∀ s t, t ∈ neighbourhood U W s ↔ s ∈ neighbourhood U W t) ∧
+      (∀ s t, (s, t) ∈ edgeSet U W ↔ (t, s) ∈ edgeSet U W) ∧
+      (∀ s t, (s, t) ∈ edgeSet U W ↔ (markovGraph (edgeWeights U W)).Adj s t) ∧
+      ∀ (θ : V → ℝ) (x : V → ℕ) (s t : V) (k : ℕ), t ≠ s →
+        (condMean θ (edgeWeights U W) s (update x t (k + 1)) : ℝ) =
+          condMean θ (edgeWeights U W) s (update x t k) * Real.exp (edgeWeights U W s t) := by
+  have hsym := edgeWeights_symm U W
+  have hmem : ∀ s t, t ∈ neighbourhood U W s ↔ t ≠ s ∧ edgeWeights U W s t ≠ 0 := fun s t => by
+    simp [neighbourhood]
+  have hE : ∀ s t, (s, t) ∈ edgeSet U W ↔ t ∈ neighbourhood U W s := fun s t => by
+    simp only [edgeSet, Set.mem_iUnion, Set.mem_image, Finset.mem_coe, Prod.mk.injEq]
+    constructor
+    · rintro ⟨s', t', ht', rfl, rfl⟩; exact ht'
+    · intro h; exact ⟨s, t, h, rfl, rfl⟩
+  have hN : ∀ s t, t ∈ neighbourhood U W s ↔ s ∈ neighbourhood U W t := fun s t => by
+    rw [hmem, hmem, hsym s t, ne_comm]
+  refine ⟨hsym, hN, fun s t => by rw [hE, hE, hN], fun s t => ?_, ?_⟩
+  · rw [hE, hmem, markovGraph_adj (edgeWeights_isSymm U W), ne_comm]
+  · intro θ x s t k hts
+    have ht : t ∈ univ.erase s := mem_erase.2 ⟨hts, mem_univ t⟩
+    rw [coe_condMean, coe_condMean, ← Real.exp_add]
+    congr 1
+    rw [← Finset.add_sum_erase _ _ ht, ← Finset.add_sum_erase _ _ ht]
+    have : ∑ u ∈ (univ.erase s).erase t, edgeWeights U W s u * (update x t (k + 1) u : ℝ) =
+        ∑ u ∈ (univ.erase s).erase t, edgeWeights U W s u * (update x t k u : ℝ) :=
+      Finset.sum_congr rfl fun u hu => by
+        rw [update_of_ne (ne_of_mem_erase hu), update_of_ne (ne_of_mem_erase hu)]
+    rw [this, update_self, update_self]
+    push_cast
+    ring
+
+/-! ### The joint law -/
+
+/-- **Joint law of the latent-factor Poisson model.** Let `V` be a finite linearly ordered set
+of genes, `θ : V → ℝ` intercepts and `U`, `W` latent factors, with `θ_st = u_sᵀ Wᵀ W u_t`.
+1. The weight `exp(∑_s θ_s x_s + ∑_{s<t} θ_st x_s x_t − ∑_s log x_s!)` of the Poisson Markov
+   network (`weight`) is summable over `ℕ^V` iff `θ_st ≤ 0` for all `s ≠ t`.
+2. Some probability mass function `P` on `ℕ^V` has the model's node laws as its conditionals —
+   for every gene `s` and counts `x` whose event `{y | y t = x t for all t ≠ s}` has positive
+   probability, the law of `X_s` under `P` conditioned on that event is `nodeLaw θ U W s x` —
+   iff `θ_st ≤ 0` for all `s ≠ t`.
+3. When the weight is summable, its normalization (`joint`) has the node laws as its
+   conditionals, given every `x`, and it is the only such `P`.
+
+Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse
+distributions", *Bioinformatics* 31(12) (2015), i230–i239, Sections 3.3–3.4; E. Yang,
+P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear models",
+*Advances in Neural Information Processing Systems* 25 (2012), Section 2 (the Poisson graphical
+model requires `θ_st ≤ 0`; Proposition 1, the joint law that the node conditionals specify). -/
+theorem latentPoisson_joint (θ : V → ℝ) (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ) :
+    (Summable (weight θ (edgeWeights U W)) ↔ ∀ s t, s ≠ t → edgeWeights U W s t ≤ 0) ∧
+      ((∃ P : PMF (V → ℕ), ∀ s x, P.toMeasure {y | ∀ t, t ≠ s → y t = x t} ≠ 0 →
+          (P.toMeasure[|{y | ∀ t, t ≠ s → y t = x t}]).map (fun y => y s) = nodeLaw θ U W s x) ↔
+        ∀ s t, s ≠ t → edgeWeights U W s t ≤ 0) ∧
+      ∀ h : Summable (weight θ (edgeWeights U W)),
+        (∀ s x, ((joint θ (edgeWeights U W) h).toMeasure[|{y | ∀ t, t ≠ s → y t = x t}]).map
+            (fun y => y s) = nodeLaw θ U W s x) ∧
+        ∀ P : PMF (V → ℕ), (∀ s x, P.toMeasure {y | ∀ t, t ≠ s → y t = x t} ≠ 0 →
+            (P.toMeasure[|{y | ∀ t, t ≠ s → y t = x t}]).map (fun y => y s) =
+              nodeLaw θ U W s x) →
+          P = joint θ (edgeWeights U W) h := by
+  have hΘ := edgeWeights_isSymm U W
+  refine ⟨summable_weight_iff_of_isSymm θ hΘ, exists_cond_eq_poissonMeasure_iff θ hΘ,
+    fun h => ⟨fun s x => cond_map_eval_joint θ hΘ h s x, fun P hP => ?_⟩⟩
+  obtain ⟨_, hP'⟩ := eq_joint_of_cond θ hΘ P hP
+  exact hP'
+
+/-- **Markov graph of the latent-factor Poisson model.** Let `V` be a finite linearly ordered
+set of genes, `θ : V → ℝ` intercepts and `U`, `W` latent factors with `θ_st = u_sᵀ Wᵀ W u_t ≤ 0`
+for all `s ≠ t`, and let `P` be the joint law of the Poisson Markov network with these weights
+(`joint`). For distinct genes `s` and `t`, `X_s` and `X_t` are conditionally independent given
+all other genes under `P` (`CondIndepGivenRest`) iff `θ_st = 0`. Hence `P` is pairwise Markov
+with respect to a simple graph `G` (`PairwiseMarkovMeasure`) iff `markovGraph Θ ≤ G`, where `s`
+and `t` are adjacent in `markovGraph Θ` iff `s ≠ t` and `θ_st ≠ 0`: the Markov graph of `P` is
+`{(s, t) : θ_st ≠ 0}`.
+
+Source: M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse
+distributions", *Bioinformatics* 31(12) (2015), i230–i239, Sections 3.1.1 and 3.2, Eq. (4);
+E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2, Eq. (9). -/
+theorem latentPoisson_markovGraph (θ : V → ℝ) (U : Matrix (Fin r) V ℝ)
+    (W : Matrix (Fin r) (Fin r) ℝ) (hneg : ∀ s t, s ≠ t → edgeWeights U W s t ≤ 0) :
+    (∀ s t, s ≠ t → (CondIndepGivenRest (joint θ (edgeWeights U W)
+        ((summable_weight_iff_of_isSymm θ (edgeWeights_isSymm U W)).2 hneg)).toMeasure s t ↔
+          edgeWeights U W s t = 0)) ∧
+      (∀ G : SimpleGraph V, PairwiseMarkovMeasure G (joint θ (edgeWeights U W)
+        ((summable_weight_iff_of_isSymm θ (edgeWeights_isSymm U W)).2 hneg)).toMeasure ↔
+          markovGraph (edgeWeights U W) ≤ G) ∧
+      ∀ s t, (markovGraph (edgeWeights U W)).Adj s t ↔ s ≠ t ∧ edgeWeights U W s t ≠ 0 := by
+  have hΘ := edgeWeights_isSymm U W
+  exact ⟨fun s t hst => condIndepGivenRest_joint_iff θ hΘ _ hst,
+    fun G => pairwiseMarkovMeasure_joint_iff θ hΘ _ G, fun s t => markovGraph_adj hΘ⟩
+
+omit [Fintype V] [LinearOrder V] in
+/-- **Positive edge weights in the latent-factor Poisson model.** The factorization allows
+positive weights between distinct genes: for every rank `r ≥ 1` there are latent factors
+`U : Matrix (Fin r) V ℝ` and `W` with `θ_st = u_sᵀ Wᵀ W u_t = 1` for all genes `s` and `t`.
+For two genes, `θ_12 = 1` with zero intercepts gives the Poisson Markov network weight
+`e^{n²} / (n!)²` at the counts `(n, n)`; these weights tend to infinity (so they do not tend to
+zero), and the weight is not summable, so no joint law exists.
+
+Source: E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear
+models", *Advances in Neural Information Processing Systems* 25 (2012), Section 2
+(normalizability of the Poisson graphical model), for the latent-factor weights of M. Žitnik and
+B. Zupan, "Gene network inference by fusing data from diverse distributions", *Bioinformatics*
+31(12) (2015), i230–i239, Section 3.3. -/
+theorem latentPoisson_positive_weights :
+    (∀ r : ℕ, 0 < r →
+      ∃ (U : Matrix (Fin r) V ℝ) (W : Matrix (Fin r) (Fin r) ℝ),
+      ∀ s t, edgeWeights U W s t = 1) ∧
+      ∀ Θ : Matrix (Fin 2) (Fin 2) ℝ, Θ 0 1 = 1 →
+        (∀ n : ℕ, weight 0 Θ ![n, n] = Real.exp ((n : ℝ) ^ 2) / (n ! : ℝ) ^ 2) ∧
+          Tendsto (fun n : ℕ => weight 0 Θ ![n, n]) atTop atTop ∧
+          ¬ Summable (weight 0 Θ) := by
+  refine ⟨fun r hr => ?_, fun Θ hΘ => ?_⟩
+  · refine ⟨Matrix.of fun i _ => if i = ⟨0, hr⟩ then 1 else 0, 1, fun s t => ?_⟩
+    rw [edgeWeights_eq_gram, Matrix.one_mul, Matrix.mul_apply]
+    simp
+  · have hv : ∀ n : ℕ, (![n, n] : Fin 2 → ℕ) = update (update (0 : Fin 2 → ℕ) 0 n) 1 n :=
+      fun n => by funext i; fin_cases i <;> simp
+    have h01 : (0 : Fin 2) < 1 := Fin.zero_lt_one
+    refine ⟨fun n => ?_, ?_, ?_⟩
+    · rw [hv, weight_update_update_zero 0 Θ h01, hΘ]
+      simp [sq]
+    · simp_rw [hv]
+      exact tendsto_weight_update_update 0 Θ h01 (by rw [hΘ]; exact one_pos)
+    · rw [summable_weight_iff]
+      intro h
+      have := h 0 1 h01
+      rw [hΘ] at this
+      exact absurd this (by norm_num)
+
 end Domains.Biology.Omics.LatentFactorPoissonNetwork
