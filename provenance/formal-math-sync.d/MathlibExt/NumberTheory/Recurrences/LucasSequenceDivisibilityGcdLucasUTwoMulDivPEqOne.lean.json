@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceDivisibilityGcdLucasUTwoMulDivPEqOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b131984fdac17ad787ec5f7baa189c9c38c295039ff489ed67b4e6b466c75f4", "rationale": "Move the statement and docstring of `odd_lucasU_coprime_discr` from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean and prove it by parity and the double-root formula at odd primes."}
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceDivisibilityGcdLucasUTwoMulDivPEqOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a59764401b8983b62fee67af76e8dc3bb3cc5aa4ca338f85dc2cfbfbb07be86b", "rationale": "Move and prove `prime_pow_succ_dvd_lucasU_two_mul_iff` from WantedExt, preserving its statement and docstring and using the existing congruence modulo the square of P."}
   ]
 }

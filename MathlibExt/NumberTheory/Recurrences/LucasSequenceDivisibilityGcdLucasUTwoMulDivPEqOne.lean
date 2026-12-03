@@ -23,31 +23,27 @@ import Mathlib.Algebra.Ring.Divisibility.Basic
 import Mathlib.Data.Int.GCD
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.Prime.Int
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceModTwo
 
 /-! # Coprimality of `U_{2n} / P` and `P`
 
-For coprime integer parameters $P,Q$ with $P,Q \ne 0$, the quotient $U_{2n}/P$ is
-coprime to $P$ when $n > 0$ and $\gcd(n,P)=1$.
-
-For the same parameters, write $D=P^2-4Q$. If $m$ is odd, $\gcd(m,PQD)=1$, and
-$3\nmid m$ when both parameters are odd, then $U_m$ and $U_{2m}/P$ are odd and
-coprime to $D$. The proof also covers $D=0$, where the coprimality hypothesis
-on $m$ forces $m=1$.
+This module proves `gcd_lucasU_two_mul_div_p_eq_one`: for Lucas sequence parameters
+`(P, Q)` with `gcd P Q = 1` and `P ≠ 0`, if `n` is a positive natural number with
+`gcd n P = 1`, then `gcd (U_{2n} / P) P = 1`.
+For the same coprime parameters and any positive $n$, if $p$ is prime, $i \ge 1$, and $p^i$
+exactly divides $P$, then $p^{i+1}$ divides $U_{2n}$ precisely when $p$ divides $n$.
+Both proofs use the congruence for $U_{2n}$ modulo $P^2$.
 
 ## References
 
-* Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-  INTEGERS 25 (2025), Article A107, pp. 1–32, Lemma 2.6 (p. 5, "in particular" claim)
-  and Lemma 4.10 (pp. 13–14), https://math.colgate.edu/~integers/z107/z107.pdf.
-  Lemma 4.10 uses Proposition 2.3 (v) and Lemmas 2.6, 2.7 and 4.9.
-* At odd primes dividing $D$, the proof uses `lucas_binet_formulas_of_field` from
-  `MathlibExt.NumberTheory.Recurrences.LucasBinetFormula` instead of the binomial expansion.
+* Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*, INTEGERS 25
+  (2025), Article A107, pp. 1–32, Lemma 2.6 (p. 5), both claims.
+  <https://math.colgate.edu/~integers/z107/z107.pdf#page=5>
+* R. D. Carmichael, *On the Numerical Factors of the Arithmetic Forms $\alpha^n \pm \beta^n$*,
+  Annals of Mathematics 15 (1913–1914), pp. 30–70, Theorem X (p. 42), is the source cited for
+  Lemma 2.6. <https://doi.org/10.2307/1967797> The proofs here use the even-subsequence recurrence
+  directly.
 -/
 
 namespace MetaMathlibExt
@@ -159,106 +155,46 @@ public theorem gcd_lucasU_two_mul_div_p_eq_one
       omega
   exact hnat
 
-/-- **Parity of $U_m$ and $U_{2m}/P$ and their coprimality to $D$.** Let $P$ and $Q$ be coprime
-integers with $P \ne 0$ and $Q \ne 0$, let $U_n$ be the Lucas sequence $U(P, Q)$, and let
-$D = P^2 - 4Q$. Let $m$ be an odd natural number with $\gcd(m, PQD) = 1$, and with $3 \nmid m$ if
-$P$ and $Q$ are both odd. Then $U_m$ and $U_{2m}/P$ are odd, and each of them is coprime to $D$.
+/-- **When $p^{i+1}$ divides $U_{2n}$, for a prime power $p^i$ exactly dividing $P$.** Let $P$ and
+$Q$ be coprime integers with $Q \ne 0$, and let $U_n$ be the Lucas sequence $U(P, Q)$. Let $p$ be
+a prime and $i \ge 1$ such that $p^i \mid P$ and $p^{i+1} \nmid P$. Then for every positive
+integer $n$, $p^{i+1} \mid U_{2n}$ if and only if $p \mid n$.
 
 Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Lemma 4.10 (`integers-2025-A107-lem-4-10`). -/
-public theorem odd_lucasU_coprime_discr
-    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1) (hP : L.p ≠ 0)
-    (m : ℕ) (hm : Odd m) (hmc : Int.gcd m (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1)
-    (h3 : Odd L.p → Odd L.q → ¬ 3 ∣ m) :
-    Odd (lucasU L m) ∧ Odd (lucasU L (2 * m) / L.p) ∧
-      Int.gcd (lucasU L m) (L.p ^ 2 - 4 * L.q) = 1 ∧
-      Int.gcd (lucasU L (2 * m) / L.p) (L.p ^ 2 - 4 * L.q) = 1 := by
-  let D := L.p ^ 2 - 4 * L.q
-  have hmc' : IsCoprime (m : ℤ) (L.p * L.q * D) := Int.isCoprime_iff_gcd_eq_one.mpr hmc
-  have hmpos : 0 < m := by
-    obtain ⟨k, hk⟩ := hm
-    omega
-  have hquot : L.p * (lucasU L (2 * m) / L.p) = lucasU L (2 * m) :=
-    Int.mul_ediv_cancel' ((p_dvd_lucasU_two_mul_and_lucasV_of_odd L).1 m)
-  have hpar := lucasU_mod_two L (by rw [hcop]; decide)
-  have parity : Odd (lucasU L m) ∧ Odd (lucasU L (2 * m) / L.p) := by
-    rcases Int.even_or_odd L.p with hp | hp
-    · have hp₂ := even_iff_two_dvd.mp hp
-      have hq : Odd L.q := by
-        rw [← Int.not_even_iff_odd, even_iff_two_dvd]
-        intro hq₂
-        have h := Int.dvd_gcd hp₂ hq₂
-        rw [hcop] at h
-        norm_num at h
-      have hUc := gcd_lucasU_two_mul_div_p_eq_one L hcop hP m hmpos
-        (Int.isCoprime_iff_gcd_eq_one.mp hmc'.of_mul_right_left.of_mul_right_left)
-      constructor
-      · rw [← Int.not_even_iff_odd, even_iff_two_dvd, (hpar.2.2.1 hp hq).1 m]
-        exact even_iff_two_dvd.not.mp (Nat.not_even_iff_odd.mpr hm)
-      · rw [← Int.not_even_iff_odd, even_iff_two_dvd]
-        intro h₂
-        have h := Int.dvd_gcd h₂ hp₂
-        rw [hUc] at h
-        norm_num at h
-    · have hu (k : ℕ) (hk : 0 < k) (hk3 : Odd L.q → ¬ 3 ∣ k) : Odd (lucasU L k) := by
-        rw [← Int.not_even_iff_odd, even_iff_two_dvd]
-        rcases Int.even_or_odd L.q with hq | hq
-        · exact hpar.2.1 hp hq k hk
-        · exact (hpar.2.2.2 hp hq k).not.mpr (hk3 hq)
-      have h₂ := hu (2 * m) (by omega) (fun hq => by have := h3 hp hq; omega)
-      rw [← hquot, Int.odd_mul] at h₂
-      exact ⟨hu m hmpos (h3 hp), h₂.2⟩
-  -- At an odd prime dividing D the characteristic polynomial has a nonzero double root.
-  have no_odd_prime (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hD : (ℓ : ℤ) ∣ D) :
-      (¬ (ℓ : ℤ) ∣ lucasU L m) ∧ (¬ (ℓ : ℤ) ∣ lucasU L (2 * m) / L.p) := by
-    have : Fact ℓ.Prime := ⟨hℓ⟩
-    have htwo : (2 : ZMod ℓ) ≠ 0 := by
-      intro hz
-      have hdiv : ℓ ∣ 2 := (ZMod.natCast_eq_zero_iff 2 ℓ).mp hz
-      exact hℓ2 ((Nat.dvd_prime Nat.prime_two).mp hdiv |>.resolve_left hℓ.ne_one)
-    have hPcop : IsCoprime L.p (ℓ : ℤ) := Int.isCoprime_iff_gcd_eq_one.mpr
-      ((gcd_p_discr_dvd_four L.p L.q hcop).2 ℓ (by exact_mod_cast hℓ.odd_of_ne_two hℓ2) hD)
-    have hPunit : IsUnit (L.p : ZMod ℓ) := by
-      simpa only [Int.cast_natCast, ZMod.natCast_self, isCoprime_zero_right] using
-        hPcop.intCast (R := ZMod ℓ)
-    have hDzero := (ZMod.intCast_zmod_eq_zero_iff_dvd D ℓ).mpr hD
-    have hmunit : IsUnit (m : ZMod ℓ) := by
-      simpa only [Int.cast_natCast, hDzero, isCoprime_zero_right] using
-        hmc'.of_mul_right_right.intCast (R := ZMod ℓ)
-    let c := (L.p : ZMod ℓ) / 2
-    have hc : 2 * c = (L.p : ZMod ℓ) := by
-      dsimp [c]
-      field_simp
-    have hcne : c ≠ 0 := div_ne_zero hPunit.ne_zero htwo
-    have hsum : c + c = (L.p : ZMod ℓ) := by rw [← two_mul, hc]
-    have hprod : c * c = (L.q : ZMod ℓ) := by
-      have hD' : (L.p : ZMod ℓ) ^ 2 - 4 * (L.q : ZMod ℓ) = 0 := by
-        simpa only [D, Int.cast_sub, Int.cast_pow, Int.cast_mul, Int.cast_ofNat] using hDzero
-      rw [← hc] at hD'
-      have hfour : (4 : ZMod ℓ) ≠ 0 := by
-        rw [show (4 : ZMod ℓ) = 2 * 2 by ring]
-        exact mul_ne_zero htwo htwo
-      apply mul_left_cancel₀ hfour
-      linear_combination hD'
-    have hU (n : ℕ) (hn : (n : ZMod ℓ) ≠ 0) : ¬ (ℓ : ℤ) ∣ lucasU L n := by
-      rw [← ZMod.intCast_zmod_eq_zero_iff_dvd,
-        ((lucas_binet_formulas_of_field L c c hsum hprod).2 rfl n).1]
-      exact mul_ne_zero hn (pow_ne_zero _ hcne)
-    refine ⟨hU m hmunit.ne_zero, fun h => hU (2 * m) ?_ ?_⟩
-    · exact_mod_cast mul_ne_zero htwo hmunit.ne_zero
-    · rw [← hquot]
-      exact dvd_mul_of_dvd_right h _
-  have gcd_eq (a : ℤ) (ha : Odd a)
-      (hodd : ∀ ℓ : ℕ, ℓ.Prime → ℓ ≠ 2 → (ℓ : ℤ) ∣ D → ¬ (ℓ : ℤ) ∣ a) :
-      Int.gcd a D = 1 := by
-    rw [Nat.eq_one_iff_not_exists_prime_dvd]
-    intro ℓ hℓ hd
-    have h := Int.natCast_dvd_natCast.mpr hd
-    have hda := h.trans (Int.gcd_dvd_left a D)
-    rcases eq_or_ne ℓ 2 with rfl | hne
-    · exact (Int.not_even_iff_odd.mpr ha) (even_iff_two_dvd.mpr hda)
-    · exact hodd ℓ hℓ hne (h.trans (Int.gcd_dvd_right a D)) hda
-  exact ⟨parity.1, parity.2, gcd_eq _ parity.1 (fun ℓ hp hne hd => (no_odd_prime ℓ hp hne hd).1),
-    gcd_eq _ parity.2 (fun ℓ hp hne hd => (no_odd_prime ℓ hp hne hd).2)⟩
+INTEGERS 25 (2025), Article A107, Lemma 2.6, first claim
+(`integers-2025-A107-lem-2-6`). -/
+public theorem prime_pow_succ_dvd_lucasU_two_mul_iff
+    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1)
+    (p i : ℕ) (hp : p.Prime) (hi : 1 ≤ i)
+    (hpi : (p : ℤ) ^ i ∣ L.p) (hpi' : ¬ (p : ℤ) ^ (i + 1) ∣ L.p)
+    (n : ℕ) (hn : 0 < n) :
+    (p : ℤ) ^ (i + 1) ∣ lucasU L (2 * n) ↔ p ∣ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
+  have hpZ := Nat.prime_iff_prime_int.mp hp
+  have hpP : (p : ℤ) ∣ L.p :=
+    (by simpa only [pow_one] using pow_dvd_pow (p : ℤ) hi : (p : ℤ) ∣ (p : ℤ) ^ i).trans hpi
+  have hpQ : ¬ (p : ℤ) ∣ (-L.q) ^ m := fun h =>
+    hpZ.not_dvd_one (dvd_one_of_dvd_of_gcd_eq_one hpP (dvd_neg.mp (hpZ.dvd_of_dvd_pow h)) hcop)
+  have hpow : (p : ℤ) ^ (i + 1) ∣ L.p ^ 2 := by
+    calc
+      (p : ℤ) ^ (i + 1) ∣ (p : ℤ) ^ (i + i) := pow_dvd_pow _ (by omega)
+      _ ∣ L.p ^ 2 := by rw [pow_add, pow_two L.p]; exact mul_dvd_mul hpi hpi
+  let a : ℤ := ((m + 1 : ℕ) : ℤ) * (-L.q) ^ m
+  have hcongr : L.p ^ 2 ∣ lucasU L (2 * (m + 1)) - L.p * a := by
+    have ha : a = (-1 : ℤ) ^ m * ((m + 1 : ℕ) : ℤ) * L.q ^ m := by
+      dsimp only [a]
+      rw [← neg_one_mul L.q, mul_pow]
+      ac_rfl
+    rw [ha, show 2 * (m + 1) = 2 * m + 2 by omega]
+    exact lucasU_two_mul_sub L m
+  obtain ⟨s, hs⟩ := hpi
+  have hs' : ¬ (p : ℤ) ∣ s := by
+    rintro ⟨t, rfl⟩
+    exact hpi' ⟨t, by rw [hs, pow_succ, mul_assoc]⟩
+  rw [dvd_iff_dvd_of_dvd_sub (hpow.trans hcongr), hs, pow_succ, mul_assoc,
+    mul_dvd_mul_iff_left (pow_ne_zero _ hpZ.ne_zero)]
+  rw [hpZ.dvd_mul, or_iff_right hs']
+  change (p : ℤ) ∣ ((m + 1 : ℕ) : ℤ) * (-L.q) ^ m ↔ p ∣ m + 1
+  rw [hpZ.dvd_mul, or_iff_left hpQ, Int.natCast_dvd_natCast]
 
 end MetaMathlibExt

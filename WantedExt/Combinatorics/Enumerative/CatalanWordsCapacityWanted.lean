@@ -38,17 +38,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-
-/-- **Capacity distribution of smooth words ending in their largest letter.** For $n, i \ge 0$,
-$s(n, i; q)$ is the polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs
-over the smooth words of length $n$ whose last letter is $i$ and all of whose letters are at most
-$i$, and $\operatorname{cap}(w)$ is the capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `s(n, i; q)`. -/
-public noncomputable def smoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsBoundedBy (wordsEndingIn (smoothWords n) i) i)
-
 /-- **Capacity distribution of restricted smooth words ending in their largest letter.** For
 natural numbers $n$ and $i$, $s^*(n, i; q)$ is the polynomial $\sum_w q^{\mathrm{cap}(w)}$ in
 $\mathbb{Z}[q]$, where $w$ ranges over the restricted smooth words of length $n$ (smooth words
@@ -182,28 +171,6 @@ public theorem_wanted catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 <
           T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
 
-/-- **Generating function of Catalan words by last letter.** Let $C(x) = \sum_{n \ge 0} C_n x^n$
-be the generating function of the Catalan numbers $C_n$. For every $i \ge 1$, let $a_{n,i}$ be the
-number of Catalan words of length $n$ whose last letter is $i$. Then, as formal power series with
-integer coefficients, $\sum_{n \ge 0} a_{n,i} x^n = x^i C(x)^i$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 3 (`integers-2025-A5-cor-3`). -/
-public theorem_wanted catalanWordsEndingIn_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)) =
-      PowerSeries.X ^ i * PowerSeries.mk (fun n => (catalan n : ℤ)) ^ i
-
-/-- **Number of Catalan words of maximum capacity.** For every $n \ge 4$, let $\mathcal{A}_n$ be
-the set of Catalan words of length $n$. The leading coefficient of the capacity distribution
-$\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ is $2$ if $3$ divides $n$ and $1$
-otherwise; equivalently, exactly two Catalan words of length $n$ have the largest capacity when
-$3 \mid n$, and exactly one does otherwise.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 4 (`integers-2025-A5-cor-4`). -/
-public theorem_wanted catalanWords_capacity_leadingCoeff (n : ℕ) (hn : 4 ≤ n) :
-    (capacityDist (catalanWords n)).leadingCoeff = if 3 ∣ n then 2 else 1
-
 /-- **Subleading coefficient of the capacity distribution of Catalan words.** For every $n \ge 4$,
 let $\mathcal{A}_n$ be the set of Catalan words of length $n$, let $\alpha$ be the degree of its
 capacity distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$, and let $d_n$ be the
@@ -293,20 +260,6 @@ public theorem_wanted smoothMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < 
         ∑ m ∈ Finset.Icc 1 (n - i - 1),
           T ((m * i : ℕ) : ℤ) * toLaurent (smoothMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (smoothPlateauAreaDist m (i - 1)))
-
-/-- **Boundary values of the capacity distributions of smooth words.** For letters $i$, let
-$r(n, i; q)$ be the capacity distribution of the smooth words of length $n$ ending in $i$, and
-$s(n, i; q)$ that of those smooth words of length $n$ ending in $i$ whose largest letter is $i$.
-For $n \ge 1$, $r(n, n; q) = s(n, n; q) = s(n, 1; q) = 1$, and if $n \ge 2$ then
-$r(n, 1; q) = r(n - 1, 1; q) + r(n - 1, 2; q)$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 7 (`integers-2025-A5-lem-7`). -/
-public theorem_wanted smoothCapacityDist_boundary (n : ℕ) (hn : 1 ≤ n) :
-    smoothCapacityDist n n = 1 ∧ smoothMaxEndCapacityDist n n = 1 ∧
-      smoothMaxEndCapacityDist n 1 = 1 ∧
-        (2 ≤ n → smoothCapacityDist n 1 =
-          smoothCapacityDist (n - 1) 1 + smoothCapacityDist (n - 1) 2)
 
 /-- **Generating function of smooth words ending in their largest letter.** For $i \ge 1$, let
 $s(n, i; q)$ be the capacity distribution of the smooth words of length $n$ that end in $i$ and

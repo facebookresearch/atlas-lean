@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresComplementaryMom
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesOrdinaryMoments
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesComplementaryMoments
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesLeadingLimit
 
 namespace MetaMathlibExt
 
@@ -148,20 +149,6 @@ public theorem_wanted irwinMeasure_halfOpen_deeper_local_mass
       (b : ℝ) ^ (-(l' : ℤ)) *
         (irwinMeasure b d (k - (if 0 < d then j else j + l' - l)) hd
           (affineScaleSet b l' x U)).toReal
-
-/-- **Limit of the prefix-restricted Irwin sums.** Let $b > 1$, let $d < b$ be a digit and let $n$
-be a positive integer. For every $k \ge 0$, the family of reciprocals $1/m$ of the positive
-integers $m$ whose base-$b$ expansion begins with the base-$b$ expansion of $n$ and contains
-exactly $k$ occurrences of $d$ is summable, and its sum tends to $b \log(1 + 1/n)$ as
-$k \to \infty$.
-
-Source: Jean-François Burnol, *Measures for the Summation of Irwin
-Series*, INTEGERS 26 (2026), Article A11, Theorem 3. -/
-public theorem_wanted leadingIrwinSum_tendsto
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (n : ℕ) (hn : 0 < n) :
-    (∀ k : ℕ, Summable (leadingReciprocalTerm b d k n)) ∧
-    Tendsto (fun k : ℕ => leadingIrwinSum b d k n) atTop
-      (nhds ((b : ℝ) * Real.log (1 + 1 / (n : ℝ))))
 
 end
 

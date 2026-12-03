@@ -265,16 +265,36 @@ private lemma prod_diff_eq (l m : ℕ) :
     rw [hLHS, hRHS, ih, diff_single, shift_succ, pow_add]
     ring
 
+private lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    (compProdSum g n : ℚ) = coeff n (∏ j, PowerSeries.mk (fun k => (g j k : ℚ))) := by
+  unfold compProdSum
+  push_cast
+  exact (coeff_prod_mk_aux r (fun j k => (g j k : ℚ)) n n le_rfl).symm
+
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
 the product of their generating functions. -/
 lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) := by
-  have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
-  unfold compProdSum fibStepGF at ⊢
-  push_cast at ⊢
-  exact h.symm
+  rw [cast_compProdSum_eq_coeff_prod]
+  refine congrArg (coeff t) (Finset.prod_congr rfl ?_)
+  intro j _
+  ext k
+  simpa only [coeff_mk, pow_zero, one_mul, Nat.sub_zero] using
+    (coeff_X_pow_mul_fibStepGF (s j) 0 k).symm
+
+/-- **Splitting off the first part of a composition.** The composition-product sum for a tuple
+with head sequence `a` and tail `g` sums `a k` times the composition-product sum for `g` at
+`n - k`, over `0 ≤ k ≤ n`. -/
+lemma compProdSum_cons {r : ℕ} (a : ℕ → ℤ) (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    compProdSum (Fin.cons (α := fun _ => ℕ → ℤ) a g) n =
+      ∑ k ∈ Finset.range (n + 1), a k * compProdSum g (n - k) := by
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  rw [cast_compProdSum_eq_coeff_prod, Fin.prod_univ_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [cast_compProdSum_eq_coeff_prod, Fin.cons_zero, Fin.cons_succ, coeff_mk]
 
 private lemma coeff_compProdSum_diff (l m t : ℕ) :
     ((compProdSum (fun (j : Fin l) k =>
