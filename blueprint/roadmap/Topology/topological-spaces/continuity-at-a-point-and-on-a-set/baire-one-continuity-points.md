@@ -28,18 +28,18 @@ $$
 q_n(x)=\frac{g(x+h_n(x))-g(x)}{h_n(x)}
 $$
 
-are continuous on the **whole** interval and converge pointwise to $g'$. In the general result the Baire property of $X$ is a hypothesis. Here it follows from the [Baire category theorem](../baire-category-theorem.md): $\mathbb R$ is a complete metric space, and its open subspace $I$ is Baire. We can therefore apply the result to the pointwise limit of the $q_n$ on $I$. A fixed step $1/n$ without the endpoint adjustment would not define a map on all of a bounded interval.
+are continuous on the **whole** interval and converge pointwise to $g'$. In the general result the Baire property of $X$ is a hypothesis. Here it follows from the [Baire category theorem](../../general-topology/baire-category-theorem.md): $\mathbb R$ is a complete metric space, and its open subspace $I$ is Baire. We can therefore apply the result to the pointwise limit of the $q_n$ on $I$. A fixed step $1/n$ without the endpoint adjustment would not define a map on all of a bounded interval.
 
 ## Depends on
 
-- [Continuous maps](../../topological-spaces/continuous-map.md)
+- [Continuous maps](../continuous-map.md)
 - [Metric balls](../../metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
-- [Density tested on nonempty open sets](../../topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
-- [Closed sets](../../topological-spaces/open-and-closed-sets/closed-set.md)
-- [Interiors](../../topological-spaces/open-and-closed-sets/interior-of-subset.md)
+- [Density tested on nonempty open sets](../topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
+- [Closed sets](../open-and-closed-sets/closed-set.md)
+- [Interiors](../open-and-closed-sets/interior-of-subset.md)
 
 ## Sources
 
