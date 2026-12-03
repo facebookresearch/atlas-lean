@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Omics.LogAbundance
+import MathlibExt.Probability.Distributions.ChiSquare
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FinCases
 
@@ -123,6 +124,111 @@ example : ¬ model.coefficientNull 0 := by norm_num [FeatureModel.coefficientNul
 theorem zeroEstimate_fractionalDF :
     (coefficientPValue 0 3 (7/2) (by norm_num) (by norm_num) : ℝ) = 1 :=
   coefficientPValue_zero _ _ _ _
+
+-- At one degree of freedom the reference denominator is |W| for an independent standard
+-- normal W. Thus the two-sided tail at 1 is P(|Z| ≥ |W|) = 1/2 by swapping the coordinates;
+-- ties and zero denominators are null, not special numerical conventions.
+private theorem unitStudentTail : ((gaussianReal 0 1).prod (gammaMeasure (1 / 2) (1 / 2))).real
+    {v | (1 : ℝ) ≤ |v.1 / Real.sqrt v.2|} = 1 / 2 := by
+  let g := gaussianReal 0 1
+  let P := g.prod g
+  let E : Set (ℝ × ℝ) := {z | |z.2| ≤ |z.1|}
+  have hm₁ : Measurable (fun z : ℝ × ℝ => |z.1|) := by fun_prop
+  have hm₂ : Measurable (fun z : ℝ × ℝ => |z.2|) := by fun_prop
+  have hE : MeasurableSet E := measurableSet_le hm₂ hm₁
+  let _ : NullSingletonClass g := nullSingletonClass_gaussianReal one_ne_zero
+  have hne : ∀ᵐ z ∂P, |z.1| ≠ |z.2| := by
+    apply (Measure.ae_prod_iff_ae_ae (measurableSet_eq_fun hm₁ hm₂).compl).2
+    filter_upwards [] with x
+    filter_upwards [g.ae_ne x, g.ae_ne (-x)] with y hxy hneg
+    intro heq
+    rcases abs_eq_abs.mp heq with h | h
+    · exact hxy h.symm
+    · exact hneg (by linarith)
+  have hswap : P.real E = P.real Eᶜ := by
+    calc
+      P.real E = (P.map Prod.swap).real E := by rw [Measure.prod_swap]
+      _ = P.real (Prod.swap ⁻¹' E) := map_measureReal_apply measurable_swap hE
+      _ = P.real Eᶜ := by
+        apply measureReal_congr
+        filter_upwards [hne] with z hz
+        change |z.1| ≤ |z.2| ↔ ¬ |z.2| ≤ |z.1|
+        exact ⟨fun h => not_le.mpr (lt_of_le_of_ne h hz), fun h => (lt_of_not_ge h).le⟩
+  have hhalf : P.real E = 1/2 := by
+    have h := measureReal_add_measureReal_compl (μ := P) hE
+    rw [probReal_univ, ← hswap] at h
+    linarith
+  let A : Set (ℝ × ℝ) := {v | (1 : ℝ) ≤ |v.1 / Real.sqrt v.2|}
+  have hA : MeasurableSet A := measurableSet_le measurable_const (by fun_prop)
+  let T : ℝ × ℝ → ℝ × ℝ := Prod.map id (fun x => x^2)
+  have hmap : g.prod (gammaMeasure (1/2) (1/2)) = P.map T := by
+    have h := Measure.map_prod_map g g measurable_id
+      (show Measurable (fun x : ℝ => x^2) by fun_prop)
+    simpa [g, P, T, gaussianReal_map_sq, chiSquareMeasure] using h
+  change (g.prod (gammaMeasure (1 / 2) (1 / 2))).real A = 1 / 2
+  rw [hmap, map_measureReal_apply (by dsimp [T]; fun_prop) hA, ← hhalf]
+  apply measureReal_congr
+  have hw : ∀ᵐ z ∂P, z.2 ≠ 0 :=
+    (Measure.quasiMeasurePreserving_snd (μ := g) (ν := g)).ae (g.ae_ne 0)
+  filter_upwards [hw] with z hz
+  change (1 : ℝ) ≤ |z.1 / Real.sqrt (z.2 ^ 2)| ↔ |z.2| ≤ |z.1|
+  simp [Real.sqrt_sq_eq_abs, abs_div, le_div_iff₀ (abs_pos.mpr hz)]
+
+-- Three observations, x = (-1, 0, 1) and y = (-1, sqrt 3, 1). The slope is one, the
+-- residual sum of squares is two, and the slope entry of the inverse Gram matrix is 1/2.
+-- Thus the standard error supplied to the reference test is one with one residual degree
+-- of freedom. The fitted intercept differs from the slope.
+private def lineModel : FeatureModel (Fin 3) Unit Unit Unit where
+  subject _ := ()
+  site _ := ()
+  design s _ := (s.val : ℝ) - 1
+  intercept := 0
+  slope _ := 0
+  subjectVar := 0
+  siteVar := 0
+  errorVar := 1
+
+private def designDiag (i : Option Unit) : ℝ := i.elim 3 (fun _ => 2)
+
+private theorem lineGram : lineModel.fixedDesignᵀ * lineModel.fixedDesign =
+    Matrix.diagonal designDiag := by
+  ext i j
+  cases i <;> cases j <;>
+    norm_num [Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_three, FeatureModel.fixedDesign,
+      designDiag, lineModel]
+
+private theorem lineGramUnit : IsUnit (lineModel.fixedDesignᵀ * lineModel.marginalCov⁻¹ *
+    lineModel.fixedDesign) := by
+  rw [lineModel.marginalCov_no_random rfl rfl rfl, inv_one, Matrix.mul_one, lineGram,
+    Matrix.isUnit_diagonal, Pi.isUnit_iff]
+  intro i
+  cases i <;> norm_num [designDiag, isUnit_iff_ne_zero]
+
+private noncomputable def yLine (s : Fin 3) : ℝ :=
+  if s = 0 then -1 else if s = 1 then Real.sqrt 3 else 1
+
+private theorem fittedSlope : lineModel.fit
+    (by rw [lineModel.marginalCov_no_random rfl rfl rfl]; exact .one) lineGramUnit yLine
+    (some ()) = 1 := by
+  let d := designDiag
+  have hinv : (Matrix.diagonal d)⁻¹ = Matrix.diagonal (fun i => (d i)⁻¹) := by
+    apply Matrix.inv_eq_left_inv
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1
+    funext i
+    cases i <;> norm_num [d, designDiag]
+  rw [FeatureModel.fit, MathlibExt.Probability.Statistics.GeneralizedLeastSquares.glsMatrix,
+    lineModel.marginalCov_no_random rfl rfl rfl, inv_one, Matrix.mul_one, Matrix.mul_one,
+    lineGram, hinv]
+  rw [← Matrix.mulVec_mulVec]
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FeatureModel.fixedDesign,
+    Matrix.diagonal_apply, lineModel, designDiag, d, yLine]
+
+example : (coefficientPValue (lineModel.fit
+    (by rw [lineModel.marginalCov_no_random rfl rfl rfl]; exact .one) lineGramUnit yLine
+    (some ())) 1 1 one_pos one_pos : ℝ) = 1/2 := by
+  rw [fittedSlope]
+  simpa only [coefficientPValue, div_one, abs_one] using unitStudentTail
 
 private noncomputable def quarter : Set.Icc (0 : ℝ) 1 := ⟨1 / 4, by constructor <;> norm_num⟩
 
