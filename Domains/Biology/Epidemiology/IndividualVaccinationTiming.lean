@@ -19,6 +19,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Individual vaccination timing with a given cumulative risk
 
+For a given risk curve, the unbounded-rate classification is Appendix C, Theorem 2.
+The bounded result is a **right-derivative variant** of Theorem 1: equation (21) asks
+for differentiability, whereas the stopped CDF can have different left and right derivatives.
+In the favorable bounded case the crossing is unique; the proof constructs a minimizer,
+not a uniqueness theorem for the law.
+
 Laguzet and Turinici, *Individual vaccination as Nash equilibrium in a SIR model*,
 Bull. Math. Biol. 77 (2015), 1955–1984, doi:10.1007/s11538-015-0111-7;
 arXiv:2410.03567, §1.1, equations (3)–(4), and Appendix C, Theorems 1–2.
@@ -301,9 +307,9 @@ zero it vanishes, so that an unbounded law may have an atom at zero. -/
 noncomputable def scheduledBy (μ : Measure ℝ≥0) (t : ℝ) : ℝ :=
   if 0 ≤ t then μ.real (Iic t.toNNReal) else 0
 
-/-- Bounded capacity (21). Before depletion the CDF is continuous, starts without an
-atom, and its right derivative is at most `(u / S) (1 - CDF)`. Right derivatives permit
-the corner in (22) where the optimal rate switches to zero. `S` is an exogenous input. -/
+/-- Right-derivative variant of bounded admissibility (21). There is no initial atom;
+while `S > 0` the CDF is continuous with right derivative at most `(u / S) (1 - CDF)`.
+Unlike ordinary differentiability in (21), this allows a corner at the switch in (22). -/
 def BoundedLaw (u : ℝ) (S : ℝ → ℝ) (μ : Measure ℝ≥0) : Prop :=
   Admissible μ ∧ μ {0} = 0 ∧
   ContinuousOn (scheduledBy μ) {x | 0 ≤ x ∧ 0 < S x} ∧
@@ -406,7 +412,8 @@ private lemma stopped_cdf (K : Capacity) (θ : ℝ≥0) {x : ℝ} (hx : 0 ≤ x)
   exact sub_nonneg.mpr ((K.decreasing le_rfl (le_min hx θ.coe_nonneg)
     (le_min hx θ.coe_nonneg)).trans_eq K.initial)
 
-/-- On the active interval the constructed law uses the full admissible rate (22). -/
+/-- Before the cutoff and depletion, the right derivative of the stopped CDF equals
+the full rate in (22). This is a statement about the right-derivative bounded model. -/
 theorem stopped_saturates (K : Capacity) {θ : ℝ≥0} {x : ℝ} (hx : 0 ≤ x)
     (ht : x < θ) (hS : 0 < K.S x) : HasDerivWithinAt (scheduledBy (stopped K θ))
       (K.u / K.S x * (1 - scheduledBy (stopped K θ) x)) (Ici x) x := by
@@ -417,7 +424,8 @@ theorem stopped_saturates (K : Capacity) {θ : ℝ≥0} {x : ℝ} (hx : 0 ≤ x)
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds ht)] with y hy hy'
   rw [stopped_cdf K θ (hx.trans hy), min_eq_left (le_of_lt hy')]
 
-/-- The constructed law is admissible, including at its switching time. -/
+/-- The stopped law is admissible for the right-derivative variant of (21), including at
+its switch. It need not be two-sided differentiable there. -/
 theorem stopped_bounded (K : Capacity) (θ : ℝ≥0) : BoundedLaw K.u K.S (stopped K θ) := by
   have hm : Admissible (stopped K θ) := by
     unfold Admissible
@@ -506,9 +514,10 @@ theorem stopped_ae_le (K : Capacity) (θ : ℝ≥0) : ∀ᵐ t ∂stopped K θ, 
   apply (ae_mem_iff_measure_eq (s := Iic θ) measurableSet_Iic.nullMeasurableSet).2
   rw [stopped_Iic, min_self, stopped_univ]
 
-/-- Bounded capacity above the threshold (Appendix C, Theorem 1c): the unique residual-risk
-cutoff yields an admissible stopped law that minimizes the actual mixed cost over all
-bounded competitors. `stopped_saturates` and `stopped_endpoints` describe its rate and mass. -/
+/-- Right-derivative variant of Appendix C, Theorem 1c, above the threshold. The residual
+risk crosses the cost ratio exactly once. The stopped law minimizes (4) among the laws in
+`BoundedLaw`; uniqueness is for the crossing, not asserted for the minimizing law. Unlike
+equation (21) read with ordinary derivatives, this class permits a corner at the switch. -/
 theorem bounded_optimum (R : Risk) (K : Capacity) {i v : ℝ} (hi : 0 < i) (hv : 0 < v)
     (h : v < i * R.q) : ∃ θ : ℝ≥0, 0 < θ ∧ (∀ t, residual R t = v / i ↔ t = θ) ∧
       BoundedLaw K.u K.S (stopped K θ) ∧ ∀ μ, BoundedLaw K.u K.S μ →
@@ -520,8 +529,8 @@ theorem bounded_optimum (R : Risk) (K : Capacity) {i v : ℝ} (hi : 0 < i) (hv :
   exact cost_le_of_front_loaded R hvi ((residual_eq_iff R hi θ).mp he) hm.1 hb.1
     (fun _ ht ↦ stopped_dominates K θ hm ht) (stopped_ae_le K θ)
 
-/-- At the bounded threshold even the tied immediate mixtures disappear: only the zero
-law has the minimum, since finite capacity excludes a time-zero atom. -/
+/-- In the right-derivative bounded class, exactly at the cost threshold only the zero
+law attains the minimum: all nonzero immediate mixtures violate the no-atom condition. -/
 theorem bounded_tie_unique (R : Risk) (K : Capacity) {i v : ℝ} (hi : 0 < i) (h : i * R.q = v)
     {μ : Measure ℝ≥0} (hm : BoundedLaw K.u K.S μ) : cost R i v μ = cost R i v 0 ↔ μ = 0 := by
   refine ⟨fun he ↦ ?_, fun he ↦ he ▸ rfl⟩

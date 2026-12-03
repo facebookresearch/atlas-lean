@@ -14,6 +14,12 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Constructing the finite-capacity clock from an exogenous susceptible fraction
 
+This constructs a minimizer for the **right-derivative variant** of Appendix C, Theorem 1.
+Equation (21) asks for differentiability; even with a constant susceptible pool, the stopped
+CDF can have a positive left derivative and zero right derivative at an interior cutoff.
+The unique object in the favorable case is the residual-risk crossing, not a claimed
+unique minimizing law.
+
 While the susceptible fraction `S` is positive, the remaining fraction under full capacity is
 `exp (-(∫ y in 0..t, u / S y))`. At depletion it extends by zero because
 the cumulative capacity diverges. Here and throughout, `S` is the exogenous susceptible
@@ -124,9 +130,11 @@ noncomputable def CapacityInputs.toCapacity (A : CapacityInputs) : Capacity wher
     apply HasDerivAt.congr_of_eventuallyEq _ he
     simpa [mul_comm] using (deriv_capacity A hx).neg.exp
 
-/-- Appendix C, Theorem 1c. The residual risk crosses the cost ratio exactly once. The stopped
-schedule minimizes expected cost; it uses the maximum rate while the susceptible pool is
-positive before the crossing and schedules no further mass after it. -/
+/-- Right-derivative variant of Appendix C, Theorem 1c, for an exogenous susceptible curve.
+The residual risk crosses the cost ratio exactly once. The stopped law attains the minimum
+among right-derivative admissible competitors, using the full rate before the crossing
+while `S > 0` and scheduling no mass afterwards. The law may have a corner there and
+is not asserted to be the unique minimizer. -/
 theorem bounded_optimum_from_pool (R : Risk) (A : CapacityInputs) {i v : ℝ}
     (hi : 0 < i) (hv : 0 < v) (h : v < i * R.q) :
     ∃ θ : ℝ≥0, 0 < θ ∧ (∀ t, residual R t = v / i ↔ t = θ) ∧
