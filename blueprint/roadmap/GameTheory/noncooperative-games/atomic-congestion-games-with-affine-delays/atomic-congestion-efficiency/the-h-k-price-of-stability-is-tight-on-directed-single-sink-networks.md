@@ -9,7 +9,7 @@ With $\varepsilon > 0$, if $j$ players use the trunk then the last of them pays 
 ## Depends on
 
 - [Fair connection game on a network](fair-connection-game-on-a-network.md)
-- [Price of anarchy and price of stability](../../no-regret-dynamics/remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
+- [Price of stability](../../price-of-anarchy/is-price-of-stability.md)
 
 ## Proof depends on
 

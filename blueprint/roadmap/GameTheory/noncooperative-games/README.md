@@ -16,6 +16,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Stackelberg commitment](stackelberg-commitment/README.md)
 - [Atomic congestion games with affine delays](atomic-congestion-games-with-affine-delays/README.md)
 - [No-regret dynamics](no-regret-dynamics/README.md)
+- [Price of anarchy](price-of-anarchy/README.md)
 - [Payoff computations for perfect-information trees](payoff-computations-for-perfect-information-tree/README.md)
 - [Correlated equilibria](correlated-equilibria/README.md)
 - [Evolutionarily stable strategies in asymmetric games](evolutionarily-stable-strategies-in-asymmetric-g/README.md)
