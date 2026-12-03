@@ -13,6 +13,7 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.AlignmentBridges
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.BandLemma
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.BandedEditDistance
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.Interval
@@ -20,7 +21,6 @@ public import Mathlib.Data.Set.Finite.Lemmas
 public import Mathlib.Order.Interval.Finset.Defs
 public import Mathlib.Order.PiLex
 public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # The block-chain lemma for edit-distance neighbours
@@ -523,6 +523,41 @@ different, `gₒ` the number of gap openings and `gₑ` the number of columns pa
 a gap. -/
 noncomputable def affineCost [BEq α] (γo γe : ℝ) (A : Alignment α) : ℝ :=
   mismatches A + gapOpenings A * γo + gapColumns A * γe
+
+-- With integer costs, the affine gap cost is minus the score `affineScoreAux` of
+-- `AffineAlignment`, with substitution score `-1` for different letters, gap-open score
+-- `-(γo + γe)` and gap-extend score `-γe`.
+private theorem neg_affineScoreAux_eq [BEq α] (γo γe : ℤ) (A : Alignment α) (prev : GapState) :
+    -affineScoreAux (fun a b => if a == b then 0 else -1) (-(γo + γe)) (-γe) A prev =
+      mismatches A + gapOpeningsFrom A prev * γo + gapColumns A * γe := by
+  induction A generalizing prev with
+  | nil => simp [affineScoreAux, mismatches, gapOpeningsFrom, gapColumns]
+  | cons c A ih =>
+    rcases c with ⟨_ | a, _ | b⟩
+    · simp only [affineScoreAux, gapOpeningsFrom, gapColumns]
+      rw [ih]
+      simp [mismatches, isMismatch]
+    · simp only [affineScoreAux, gapOpeningsFrom, gapColumns, gapCost]
+      rw [neg_add, ih]
+      cases prev <;> simp [mismatches, isMismatch] <;> ring
+    · simp only [affineScoreAux, gapOpeningsFrom, gapColumns, gapCost]
+      rw [neg_add, ih]
+      cases prev <;> simp [mismatches, isMismatch] <;> ring
+    · simp only [affineScoreAux, gapOpeningsFrom, gapColumns]
+      rw [neg_add, ih]
+      by_cases h : a == b
+      · simp [mismatches, isMismatch, h]
+      · simp [mismatches, isMismatch, h]
+        ring
+
+-- With integer costs `γo` and `γe`, the affine gap cost is minus the Gotoh score `affineScore`
+-- with gap-open score `-(γo + γe)` and gap-extend score `-γe`.
+theorem affineCost_eq_neg_affineScore [BEq α] (γo γe : ℤ) (A : Alignment α) :
+    affineCost γo γe A =
+      ((-affineScore (fun a b => if a == b then 0 else -1) (-(γo + γe)) (-γe) A : ℤ) : ℝ) := by
+  rw [affineScore, neg_affineScoreAux_eq, affineCost, gapOpenings]
+  push_cast
+  ring
 
 -- Each row that has a gap contributes a gap opening.
 private theorem min_one_add_min_one_le_gapOpeningsFrom (A : Alignment α) (prev : GapState) :
@@ -1041,11 +1076,12 @@ offset `r ∈ ℤ` is bounded when `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
 2. So, if `b > d`, for strings `S 0, …, S (n - 1)` of length `ℓ`, every pair `(i, j)` with
    `D(S i, S j) ≤ d` shares such a pattern, which matches `S i` with all offsets `0` and `S j`
    with bounded offsets.
-3. (Pruning.) If a pattern `X` of length `b - d` matches `S i` with all offsets `0` and `S j` with
-   bounded offsets, where `i ≠ j`, then for every `k ≤ b - d` the pattern of the first `k` blocks
-   of `X` and their words matches two strings `S i₁` and `S i₂` with `i₁ ≠ i₂`, each with bounded
-   offsets, and some string `S i₀` with all offsets `0`. So pruning the patterns matched by fewer
-   than two strings, or by none with all offsets `0`, loses no such pair.
+3. (Pruning.) For lists `S 0, …, S (n - 1)`, if a pattern `X` of length `b - d` matches `S i`
+   with all offsets `0` and `S j` with bounded offsets, where `i ≠ j`, then for every `k ≤ b - d`
+   the pattern of the first `k` blocks of `X` and their words matches two lists `S i₁` and `S i₂`
+   with `i₁ ≠ i₂`, each with bounded offsets, and some `S i₀` with all offsets `0`: pruning the
+   patterns matched by fewer than two lists, or by none with all offsets `0`, loses no such
+   pair.
 4. (Banded verification.) For lists `s`, `t` with `|s| = ℓ`, the banded edit distance
    `bandedEditDistance s t d`, which fills the diagonal band of width `2 d + 1` of the
    edit-distance table, returns `min(D(s, t), d + 1)` with exactly `(ℓ + 1)(2 d + 1)` operations,
@@ -1058,9 +1094,10 @@ offset `r ∈ ℤ` is bounded when `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
    `true` exactly when `(y, p)` is canonical, and charges at most `2 d ℓ` operations.
 6. (Affine gap costs.) Let `A` be an alignment of lists `s`, `t` of length `ℓ`, and `γo, γe ∈ ℝ`.
    Let `g` and `g'` be the numbers of columns of `A` that pair a gap with a letter and a letter
-   with a gap, `gₑ` its number of gap columns (`gapColumns`) and `gₒ` its number of gap openings
-   (`gapOpenings`). Then `g = g'`, `gₑ = 2 g`, and `gₒ ≥ 2` when `g > 0`. If `γo ≥ 0` and the
-   affine gap cost `affineCost γo γe A = f + gₒ γo + gₑ γe` is at most `d`, then
+   with a gap, `gₑ` its number of gap columns (`gapColumns`), `gₒ` its number of gap openings
+   (`gapOpenings`) and `f` its number of columns pairing two different letters. Then `g = g'`,
+   `gₑ = 2 g`, and `gₒ ≥ 2` when `g > 0`. If `γo ≥ 0` and the affine gap cost
+   `affineCost γo γe A = f + gₒ γo + gₑ γe` is at most `d`, then
    `2 g γe ≤ d - 2 γo` when `g > 0`. If moreover `γe ≥ 1` and `b > d`, some pattern of length
    `b - d` matches `s` with all offsets `0` and `t` with offsets `p` such that
    `|p m| ≤ max(0, ⌊(d - 2 γo) / (2 γe)⌋)` for every `m`, and `p = 0` when `g = 0`.
