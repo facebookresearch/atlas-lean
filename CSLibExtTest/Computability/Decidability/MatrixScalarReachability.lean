@@ -23,15 +23,15 @@ private def e₁ : Fin 2 → ℤ := ![0, 1]
 -- The row and column are not interchangeable: the upper-right entry is 1, not 0.
 example : dotProduct (Matrix.vecMul e₀ upper) e₁ = 1 := by decide
 example : dotProduct (Matrix.vecMul e₁ upper) e₀ = 0 := by decide
-example : reachable [upper] e₀ e₁ 1 :=
+example : Reachable [upper] e₀ e₁ 1 :=
   (reachable_iff_exists_fold _ _ _ _).2 ⟨0, [], by decide⟩
 
 -- The same two factors give different scalars when their order is reversed.
-example : reachable [upper, lower] e₀ e₀ 1 :=
+example : Reachable [upper, lower] e₀ e₀ 1 :=
   (reachable_iff_exists_fold _ _ _ _).2 ⟨0, [1], by decide⟩
-example : reachable [upper, lower] e₀ e₀ 0 :=
+example : Reachable [upper, lower] e₀ e₀ 0 :=
   (reachable_iff_exists_fold _ _ _ _).2 ⟨1, [0], by decide⟩
 
-example : ¬reachable [] e₀ e₁ 0 := not_reachable_nil _ _ _
-example : reachable [upper] 0 e₁ 0 := (reachable_zero_left_iff _ _ _).2 (by simp)
-example : ¬reachable [upper] 0 e₁ 1 := by rw [reachable_zero_left_iff]; decide
+example : ¬Reachable [] e₀ e₁ 0 := not_reachable_nil _ _ _
+example : Reachable [upper] 0 e₁ 0 := (reachable_zero_left_iff _ _ _).2 (by simp)
+example : ¬Reachable [upper] 0 e₁ 1 := by rw [reachable_zero_left_iff]; decide
