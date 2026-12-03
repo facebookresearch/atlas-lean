@@ -36,12 +36,15 @@ For a stochastic `M` with real rewards and `0 ≤ γ < 1`:
 `absorbing_state_lemma` states together the policy values at `s`, the two identities of the
 second item and the bounds for the optimal and the policy action values, as the source's
 Section 4.2 and Lemmas 8 and 9 state them, for deterministic stationary policies. The bound for a
-policy comes from the contraction of action values (`abs_qValue_sub_le`): the rewards of `M_{s,u}`
-and `M_{s,u'}` differ only at `s`, by `(1 - γ) * |u - u'|`, and their transition probabilities
-agree. The optimal bound follows the source's proof of Lemma 9: a policy greedy for the optimal
-value of `M_{s,u}` attains it (`policyValue_greedy`) and does no better than the optimal value of
-`M_{s,u'}` (`policyValue_le_optimalValue`), so the optimal action values differ by at most as much
-as that policy's.
+policy comes from Mathlib's `ContractingWith.fixedPoint_lipschitz_in_map`: the Bellman operators of
+`π` in `M_{s,u}` and `M_{s,u'}` are `γ`-contractions (`policyBellman_contracting`) whose images of
+any value differ by at most `(1 - γ) * |u - u'|`, as the rewards differ only at `s`, by
+`(1 - γ) * |u - u'|`, and the transition probabilities agree; so their fixed points, the values of
+`π`, are within `|u - u'|`, and then so are its action values (`abs_qValue_sub_le`). The optimal
+bound follows the source's proof of Lemma 9: a policy greedy for the optimal value of `M_{s,u}`
+attains it (`policyValue_greedy`) and does no better than the optimal value of `M_{s,u'}`
+(`policyValue_le_optimalValue`), so the optimal action values differ by at most as much as that
+policy's.
 -/
 
 @[expose] public section
@@ -53,12 +56,13 @@ namespace Cslib.Algorithms.Lean.MarkovDecision
 variable {S A K : Type*} [DecidableEq S]
 
 /-- **Absorbing-state MDP.** Let $M$ be a Markov decision process with states $S$, actions $A$,
-rewards $r(t, a)$ and transition probabilities $P(t, a, t')$ in a ring $K$, let $\gamma \in K$,
-let $s$ be a state and let $u \in K$. The $s$-absorbing MDP $M_{s,u}$ has the states and actions
-of $M$. In state $s$, every action $a$ has reward $r_{s,u}(s, a) = (1 - \gamma) u$ and transition
-probabilities $P_{s,u}(s, a, s) = 1$ and $P_{s,u}(s, a, t') = 0$ for every state $t' \ne s$. In
-every state $t \ne s$, the rewards and transition probabilities are those of $M$:
-$r_{s,u}(t, a) = r(t, a)$ and $P_{s,u}(t, a, t') = P(t, a, t')$.
+rewards $r(t, a)$ and transition probabilities $P(t, a, t')$ in a ring $K$ (no condition is
+imposed on them), let $\gamma \in K$, let $s$ be a state and let $u \in K$. The $s$-absorbing
+MDP $M_{s,u}$ has the states and actions of $M$. In state $s$, every action $a$ has reward
+$r_{s,u}(s, a) = (1 - \gamma) u$ and transition probabilities $P_{s,u}(s, a, s) = 1$ and
+$P_{s,u}(s, a, t') = 0$ for every state $t' \ne s$. In every state $t \ne s$, the rewards and
+transition probabilities are those of $M$: $r_{s,u}(t, a) = r(t, a)$ and
+$P_{s,u}(t, a, t') = P(t, a, t')$.
 
 Source: A. Agarwal, S. Kakade and L. F. Yang, "Model-Based Reinforcement Learning with a
 Generative Model is Minimax Optimal", Proceedings of the Thirty Third Conference on Learning
@@ -169,18 +173,6 @@ section Real
 
 variable [Fintype S] {M : MDP S A ℝ} {γ : ℝ}
 
--- For `0 ≤ γ < 1` and `0 ≤ c`, two real functions on finitely many states whose differences are
--- all at most `γ * dist V W + (1 - γ) * c` are within `c` of each other in the sup distance.
-omit [DecidableEq S] in
-private theorem dist_le_of_abs_sub_le (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {V W : S → ℝ} {c : ℝ}
-    (hc : 0 ≤ c) (h : ∀ t, |V t - W t| ≤ γ * dist V W + (1 - γ) * c) : dist V W ≤ c := by
-  have hγ : 0 < 1 - γ := sub_pos.2 hγ1
-  have hd : dist V W ≤ γ * dist V W + (1 - γ) * c :=
-    (dist_pi_le_iff (add_nonneg (mul_nonneg hγ0 dist_nonneg) (mul_nonneg hγ.le hc))).2
-      fun t => (Real.dist_eq (V t) (W t)).trans_le (h t)
-  have : (1 - γ) * dist V W ≤ (1 - γ) * c := by linarith
-  exact le_of_mul_le_mul_left this hγ
-
 -- Each difference of two real functions on finitely many states is at most their sup distance.
 omit [DecidableEq S] in
 private theorem abs_sub_le_dist (V W : S → ℝ) (t : S) : |V t - W t| ≤ dist V W :=
@@ -215,21 +207,14 @@ theorem policyValue_absorbing_policyValue (s : S) (π : S → A) :
 theorem abs_policyValue_absorbing_sub_le (s : S) (u u' : ℝ) (π : S → A) (t : S) :
     |policyValue (M.absorbing γ s u) γ (hM.absorbing γ s u) hγ0 hγ1 π t -
       policyValue (M.absorbing γ s u') γ (hM.absorbing γ s u') hγ0 hγ1 π t| ≤ |u - u'| := by
-  set V := policyValue (M.absorbing γ s u) γ (hM.absorbing γ s u) hγ0 hγ1 π
-  set W := policyValue (M.absorbing γ s u') γ (hM.absorbing γ s u') hγ0 hγ1 π
-  have hstep (t : S) : |V t - W t| ≤ γ * dist V W + (1 - γ) * |u - u'| := by
-    have hV : qValue (M.absorbing γ s u) γ V t (π t) = V t :=
-      congrFun (policyBellman_policyValue (hM.absorbing γ s u) hγ0 hγ1 π) t
-    have hW : qValue (M.absorbing γ s u') γ W t (π t) = W t :=
-      congrFun (policyBellman_policyValue (hM.absorbing γ s u') hγ0 hγ1 π) t
-    have h1 := abs_qValue_sub_le (hM.absorbing γ s u) hγ0 (abs_sub_le_dist V W) t (π t)
-    have h2 := abs_qValue_absorbing_sub_qValue_absorbing_le (M := M) (s := s) hγ1.le u u' W t (π t)
-    rw [hV] at h1
-    rw [hW] at h2
-    calc |V t - W t| ≤ |V t - qValue (M.absorbing γ s u) γ W t (π t)| +
-          |qValue (M.absorbing γ s u) γ W t (π t) - W t| := abs_sub_le _ _ _
-      _ ≤ γ * dist V W + (1 - γ) * |u - u'| := add_le_add h1 h2
-  exact (abs_sub_le_dist V W t).trans (dist_le_of_abs_sub_le hγ0 hγ1 (abs_nonneg _) hstep)
+  have hγ : 0 < 1 - γ := sub_pos.2 hγ1
+  have h := (policyBellman_contracting (hM.absorbing γ s u) hγ0 hγ1 π).fixedPoint_lipschitz_in_map
+    (policyBellman_contracting (hM.absorbing γ s u') hγ0 hγ1 π) (C := (1 - γ) * |u - u'|)
+    fun V => (dist_pi_le_iff (by positivity)).2 fun t => by
+      rw [Real.dist_eq]
+      exact abs_qValue_absorbing_sub_qValue_absorbing_le hγ1.le u u' V t (π t)
+  rw [Real.coe_toNNReal γ hγ0, mul_div_cancel_left₀ _ hγ.ne'] at h
+  exact (abs_sub_le_dist _ _ t).trans h
 
 -- The same bound for the action values of a deterministic stationary policy.
 theorem abs_qValue_policyValue_absorbing_sub_le (s : S) (u u' : ℝ) (π : S → A) (t : S) (a : A) :
