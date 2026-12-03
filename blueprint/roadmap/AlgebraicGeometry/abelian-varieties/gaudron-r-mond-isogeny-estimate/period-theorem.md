@@ -1,6 +1,6 @@
 # Gaudron–Rémond period theorem
 
-Let $k$ be a number field and $A$ an [abelian variety](../abelian-scheme.md) of dimension $g \ge 1$
+Let $k$ be a number field and $A$ an [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g \ge 1$
 over $k$, with a polarization $L$, the class in the Néron–Severi group of an ample invertible sheaf
 on $A$, and let $\deg_L A = (L^g)$ be the degree of $A$ for $L$. For an embedding $\sigma \colon k
 \hookrightarrow \mathbb{C}$, let $A_\sigma$ be the complex abelian variety obtained by extension of
@@ -54,12 +54,13 @@ with an auxiliary section in place of an auxiliary function (§4.4, p. 364).
 ## Depends on
 
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md)
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $k$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Polarization](../polarization.md)
 
 ## Proof depends on
 
-- [Autissier's matrix lemma](autissier-matrix-lemma.md), for the matrix lemma of §3 (Théorème 3.1 and
+- [Autissier's lower bound for the height by the injectivity diameters](autissier-matrix-lemma-proof/height-lower-bound-by-injectivity-diameters.md),
+  for the matrix lemma of §3 (Théorème 3.1 and
   Proposition 3.6) used in the proof
 
 ## Sources
