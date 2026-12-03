@@ -36,7 +36,8 @@ noncomputable def flagFaces {n : ℕ} (G : SimpleGraph (Fin n)) : Finset (Finset
     (fun s : Finset (Fin n) => G.IsClique (s : Set (Fin n)))).image
       (fun s => s.map Fin.valEmbedding)
 
-/-- Taking subsets of cliques gives the closure required for simplicial homology. -/
+/-- Downward closure: if `σ ∈ flagFaces G` and `τ ⊆ σ`, then `τ ∈ flagFaces G`,
+including when `τ` is empty. -/
 theorem flagFaces_isSimplicialComplex {n : ℕ} (G : SimpleGraph (Fin n)) :
     IsSimplicialComplex (flagFaces G) := by
   classical
@@ -61,8 +62,9 @@ noncomputable def flagBettiOne {n : ℕ} (G : SimpleGraph (Fin n)) : ℤ :=
 
 /-- The number of degree-one classes born at the inclusion `K ⊆ J`. In the edge coordinates
 of `J`, let `Z` be its cycle space. Divide it by the sum of the old cycles (cycles supported
-on edges of `K`) and the boundaries of triangles of `J`. For nested simplicial complexes
-this is the dimension of the cokernel of `H₁(K; ℚ) → H₁(J; ℚ)`. -/
+on edges of `K`) and the boundaries of triangles of `J`. For nested simplicial complexes,
+the homological interpretation of this quotient dimension is the dimension of the cokernel
+of `H₁(K; ℚ) → H₁(J; ℚ)`; that identification is not a separate theorem here. -/
 noncomputable def oneBirthMultiplicity (K J : Finset (Finset ℕ)) : ℕ :=
   let Z := LinearMap.ker (boundaryMatrix J 1).mulVecLin
   let old : Submodule ℚ Z := ⨅ (e : facesOfCard J 2) (_ : e.val ∉ K),
@@ -95,10 +97,11 @@ theorem strictFlagFaces_subset_rips {X : Type*} [MetricSpace X] {n : ℕ}
   exact fun _ _ h => ⟨p.injective.ne h.1, h.2.le⟩
 
 open scoped Classical in
-/-- Number of positive-length bars in degree one of the closed Rips filtration, with
-multiplicity. Sum the cokernel dimensions across its distinct critical distances, from the
-open to the closed stage. Births at the same scale as their death do not contribute. The
-final complex is a simplex on a nonempty cloud, so no degree-one class is essential. -/
+/-- Sum of `oneBirthMultiplicity` from the open to the closed Rips stage at each distinct
+critical distance. Its barcode interpretation is the number of positive-length degree-one
+bars with multiplicity: a birth and death at the same scale do not count, and the final
+simplex has no essential degree-one class. The definition uses the stage sum; it does not
+assert a separate barcode decomposition theorem. -/
 noncomputable def ripsOnePairCount {X : Type*} [MetricSpace X] {n : ℕ} (p : Fin n ↪ X) : ℕ :=
   let pairs := (Finset.univ : Finset (Fin n × Fin n)).filter (fun e => e.1 < e.2)
   ∑ r ∈ pairs.image (fun e => dist (p e.1) (p e.2)),
