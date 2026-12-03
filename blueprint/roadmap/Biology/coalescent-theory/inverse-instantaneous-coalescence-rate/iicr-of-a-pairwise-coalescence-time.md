@@ -20,7 +20,7 @@ the IICR, determines the law of $T_2$.
 
 **Proposition (panmixia).** In a single panmictic population whose relative size at time $t$ before the present is $\lambda(t) > 0$
 (time measured in units of $2N_0$ generations), the pair coalesces at rate $1/\lambda(t)$ under the
-[time-changed coalescent](../site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md),
+[time-changed coalescent](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md),
 so $R(t) = \exp\bigl(-\int_0^t \lambda(s)^{-1} ds\bigr)$ and
 
 $$\mathrm{IICR}(t) = \lambda(t).$$
@@ -30,11 +30,11 @@ function of the law of $T_2$, but need not equal any population size.
 
 ## Depends on
 
-- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
+- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
 
 ## Proof depends on
 
-- [Cumulative coalescence intensity](../site-frequency-spectrum-under-variable-populatio/cum-rate.md)
+- [Cumulative coalescence intensity](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/cum-rate.md)
 
 ## Expansion
 
