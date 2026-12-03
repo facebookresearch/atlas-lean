@@ -24,7 +24,7 @@
 ## Proof depends on
 
 - [Benjamini–Hochberg FDR control](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r.md)
-- [TreeBH controls the selective false discovery rate at every level](../../hierarchical-fdr-control-on-trees/treebh-controls-selective-fdr.md)
+- [TreeBH controls the selective false discovery rate at every level](../../multiple-testing/hierarchical-fdr-control-on-trees/treebh-controls-selective-fdr.md)
 
 ## Expansion
 
