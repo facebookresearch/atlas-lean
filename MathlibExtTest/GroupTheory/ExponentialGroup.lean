@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Group.PUnit
 public import MathlibExt.GroupTheory.ExponentialGroup
 
 @[expose] public section
