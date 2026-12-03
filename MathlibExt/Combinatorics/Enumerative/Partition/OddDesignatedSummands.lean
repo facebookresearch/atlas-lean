@@ -35,7 +35,8 @@ series of counts at `2n` and `2n + 1`.
   Acta Arithmetica 105 (2002), no. 1, pp. 51–66, Theorem 21, the original dissection.
 * M. D. Hirschhorn, *The Power of q, a Personal Journey*, Developments in Mathematics 49,
   Springer (2017), Equation (30.12.3), the reciprocal dissection used here as
-- The initial-count calculation was previously in
+  `one_div_f1_f3_two_dissection` from `SignedEulerProduct`.
+* The initial-count calculation was previously in
   `MathlibExtTest.Combinatorics.Enumerative.Partition.OddDesignatedSummands`.
 -/
 
@@ -135,26 +136,6 @@ theorem oddDesignatedSummandsCount_two : oddDesignatedSummandsCount 2 = 2 :=
 $(3)$ and three for $(1,1,1)$, giving four in total. -/
 theorem oddDesignatedSummandsCount_three : oddDesignatedSummandsCount 3 = 4 :=
   oddDesignatedSummandsCount_initial_values.2.2
-
-/-- **Substitution in an Euler product.** For positive indices $a$ and $b$, replacing $q$
-by $q^a$ in $f_b$ gives $f_{ab}$. -/
-theorem expand_qEulerProduct (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    expand a ha (𝔣 b) = 𝔣 (a * b) := by
-  rw [qEulerProduct_eq_expand b hb, qEulerProduct_eq_expand (a * b) (Nat.mul_ne_zero ha hb),
-    expand_mul]
-
-/-- **Fourth powers of Euler products modulo four.** For $k \ge 1$ and any natural $m$,
-the reductions of $f_k^{4m}$ and $f_{2k}^{2m}$ to power series over $\mathbb Z/4\mathbb Z$ agree. -/
-theorem map_qEulerProduct_pow_mul_four_zmod_four (k m : ℕ) (hk : 0 < k) :
-    map (Int.castRingHom (ZMod 4)) (𝔣 k) ^ (4 * m) =
-      map (Int.castRingHom (ZMod 4)) (𝔣 (2 * k)) ^ (2 * m) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  ext n
-  simp only [← map_pow, coeff_map, Int.coe_castRingHom]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
-  simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 2 k 1 m
-    Nat.prime_two hk (by decide) hm (by decide) n
 
 local notation "σ" => expand 2 two_ne_zero
 
