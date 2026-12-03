@@ -20,6 +20,11 @@ public import MathlibExt.RepresentationTheory.SemisimplifiedReductionKernel
 * `MetaMathlibExt.DeligneSerre67.exists_isAttached_of_eigenform`: assuming Deligne–Serre's
   Théorème 6.1 (`Deligne61`) and the Chebotarev density theorem, a true eigenform of weight at least
   `2` with eigenvalues in a discrete valuation ring `O ⊂ ℂ` has an attached representation mod `λ`.
+
+`Deligne61` is an explicit hypothesis, not proved here: it is meant as an existential form of
+Deligne–Serre's Théorème 6.1 and (6.1.1), giving a `λ`-adic representation over some topological
+field `E` with the traces and determinants of (6.1.1) at Frobenius elements. The docstring of
+`exists_isAttached_of_eigenform` describes the intended witness.
 -/
 
 @[expose] public section
@@ -33,12 +38,22 @@ namespace MetaMathlibExt.DeligneSerre67
 
 open CongruentForms
 
--- Théorème 6.1 of Deligne–Serre, in the existential form used here: for a nonzero eigenform `f`
--- of type `(k, ε)`, `k ≥ 2`, with eigenvalues `a_p ∈ O`, there are a topological field `E` with an
--- open valuation ring `O_E` (open maximal ideal, finite residue field), a local map `O → O_E` and
--- a continuous `ρ : G → GL₂(E)`, unramified outside `Nℓ`, with the traces and determinants of
--- (6.1.1) at Frobenius elements. It is an existential weakening of Théorème 6.1: the completion
--- of `Frac(O)`, which contains `K_λ`, is a witness (see the main theorem's docstring).
+/-- The hypothesis `Deligne61`. For every `N` with `NeZero N`, every `k ≥ 2`, every Dirichlet
+character `ε` mod `N`, every nonzero `f ∈ M_k(Γ₁(N))` with nebentypus `ε`
+(`ModularForm.HasNebentypus ε f`), every discrete valuation ring `O ⊆ ℂ` with finite residue field,
+every prime `ℓ` lying in the maximal ideal of `O` such that `ε` takes its values in `O`, and every
+`a : ℕ → O` with `heckeCoeff N ε f p n = a p * qCoeff f n` for every prime `p ∤ N` and every `n`,
+there are
+* a field `E` with a topology making it a topological ring;
+* an open subring `O_E` of `E` that is a local principal ideal ring with fraction field `E`, finite
+  residue field and open maximal ideal;
+* a local ring homomorphism `j : O →+* O_E`;
+* a continuous homomorphism `ρ : Gal(ℚ̄/ℚ) →* GL₂(E)`
+
+such that for every prime `p ∤ Nℓ` and every maximal ideal `𝔭` of `ℤ̄` (the integral closure of `ℤ`
+in `ℚ̄`) with `𝔭 ∩ ℤ = pℤ`, `ρ` is trivial on the inertia group of `𝔭`, and every arithmetic
+Frobenius element `σ` at `𝔭` has `Tr ρ(σ) = j(a_p)` and `det ρ(σ) = j(y)` for some `y ∈ O` equal
+to `ε(p) p^(k-1)` in `ℂ`. -/
 def Deligne61 : Prop :=
   ∀ {N : ℕ} [NeZero N] {k : ℕ} {ε : DirichletCharacter ℂ N} (f : ModularForm (Gamma1 N) (k : ℤ)),
     2 ≤ k → f ≠ 0 → ModularForm.HasNebentypus ε f →
@@ -150,7 +165,8 @@ theorem exists_residual_of_lambdaAdic {O : Subring ℂ} [IsLocalRing O] {N ℓ k
   obtain ⟨φ, hss, hch', hker⟩ := exists_semisimple_reduction_ker_le ρ₀
   have hch : ∀ g, (φ g : Matrix (Fin 2) (Fin 2) _).charpoly =
       ((ρ₀ g : Matrix (Fin 2) (Fin 2) OE).map (IsLocalRing.residue OE)).charpoly := fun g ↦ by
-    rw [← charpoly_stdRep_comp, hch', Matrix.charpoly_map]
+    rw [Matrix.charpoly_map, ← hch' g]
+    exact (Matrix.charpoly_toLin' _).symm
   refine ⟨φ, (Representation.isSemisimpleRepresentation_iff_isSemisimpleModule_asModule _).1 hss,
     ?_, ?_⟩
   · -- the kernel contains the open set of elements reducing to `1`

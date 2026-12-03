@@ -12,6 +12,19 @@ import MathlibExt.RepresentationTheory.SemisimplifiedReduction
 
 open IsLocalRing
 
+/-- `residueRep ρ g` acts by the matrix `ρ g` with its entries reduced modulo the maximal ideal. -/
+example {O : Type} [CommRing O] [IsLocalRing O] {G : Type} [Group G] (ρ : G →* GL (Fin 2) O)
+    (g : G) (v : Fin 2 → ResidueField O) :
+    Matrix.GeneralLinearGroup.residueRep ρ g v =
+      ((ρ g : Matrix (Fin 2) (Fin 2) O).map (residue O)).mulVec v :=
+  rfl
+
+/-- The reduction of the trivial representation is trivial. -/
+example {O : Type} [CommRing O] [IsLocalRing O] {G : Type} [Group G] (g : G)
+    (v : Fin 2 → ResidueField O) :
+    Matrix.GeneralLinearGroup.residueRep (1 : G →* GL (Fin 2) O) g v = v := by
+  simp [Matrix.GeneralLinearGroup.residueRep]
+
 /-- The semisimplified reduction has the size of the matrices. -/
 example {O : Type} [CommRing O] [IsLocalRing O] {G : Type} [Group G] (ρ : G →* GL (Fin 2) O) :
     ∃ (W : Type) (_ : AddCommGroup W) (_ : Module (ResidueField O) W)
