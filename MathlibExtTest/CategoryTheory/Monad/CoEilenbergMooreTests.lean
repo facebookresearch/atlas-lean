@@ -92,6 +92,54 @@ example {F : C ⥤ D} {Q : D ⥤ C} (adj : F ⊣ Q) :
 
 end CategoryTheory.Comonad
 
+namespace CoEMBehavior
+
+open CategoryTheory.Comonad
+
+private def boolCoalgebra : (Comonad.id (Type)).Coalgebra where
+  A := Bool
+  a := 𝟙 _
+
+-- The identity transport comparison fixes both Boolean inputs.
+example (b : Bool) :
+    ((CoEMBaseChange.liftIdIso (Comonad.id Type)).inv.app boolCoalgebra).f b = b := rfl
+
+private def constBool : Type ⥤ Type := Functor.const Type |>.obj Bool
+
+private def flipConst : constBool ⟶ constBool where
+  app _ := ↾Bool.not
+  naturality := by intros; ext b; rfl
+
+private def forceTrue : constBool ⟶ constBool where
+  app _ := ↾(fun _ => true)
+  naturality := by intros; ext b; rfl
+
+private def changeConst : CoEMBaseChange (Comonad.id Type) (Comonad.id Type) constBool where
+  comparison := { app := fun _ => 𝟙 Bool }
+  counit_app := by intro X; rfl
+  comultiplication_app := by intro X; rfl
+
+private def cell (α : constBool ⟶ constBool) : CoEMBaseChange.TwoCell changeConst changeConst where
+  carrier := α
+  compatibility_app := by
+    intro X
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
+
+-- Noncommuting transformations discriminate the order of vertical composition.
+example : (((cell flipConst).comp (cell forceTrue)).lift.app boolCoalgebra).f false = true := by
+  rw [CoEMBaseChange.TwoCell.lift_comp]
+  rfl
+
+example : (((cell forceTrue).comp (cell flipConst)).lift.app boolCoalgebra).f false = false := by
+  rw [CoEMBaseChange.TwoCell.lift_comp]
+  rfl
+
+example (b : Bool) : ((CoEMBaseChange.TwoCell.id changeConst).lift.app boolCoalgebra).f b = b := by
+  rw [CoEMBaseChange.TwoCell.lift_id]
+  rfl
+
+end CoEMBehavior
+
 namespace CategoryTheory.EilenbergMooreCopresentation
 
 variable {C : Type u₁} [Category.{v₁} C]
