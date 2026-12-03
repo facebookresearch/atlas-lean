@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 
 namespace Domains.OperationsResearch.Inventory
 
-open MeasureTheory Set
+open Filter MeasureTheory Set
 
 -- Check the examples using the public equations and the certificate fields, not reduction.
 attribute [local irreducible] adjustedActionCost adjustedValue expectedCost orderUpTo periodCost
@@ -54,18 +54,27 @@ private lemma onePeriodCost_min (y : ℝ) : onePeriodCost 1 ≤ onePeriodCost y 
 -- The setup cost gives a strict reorder interval and a tie at its first left endpoint.
 example : ∃ s, s = 0 ∧ orderUpTo s 1 (-1) = 1 ∧ orderUpTo s 1 2 = 2 ∧
     adjustedActionCost 2 onePeriodCost 0 0 = adjustedActionCost 2 onePeriodCost 0 1 ∧
-    value unitDemand 3 1 2 1 (fun _ ↦ 0) 1 (-1) = 4 := by
+    value unitDemand 3 1 2 1 (fun _ ↦ 0) 1 (-1) = 4 ∧
+    Tendsto onePeriodCost (cocompact ℝ) atTop ∧
+    ∀ y, -1 ≤ y → 3 ≤ adjustedActionCost 2 onePeriodCost (-1) y := by
   have h := finiteHorizon_optimalSS (μ := unitDemand) (b := 3) (h := 1) (K := 2) (c := 1)
     (terminal := fun _ ↦ 0) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     unitDemand_bounded (convexOn_const _ convex_univ) (by intro; norm_num) 0
   simp only [value_zero] at h
   obtain ⟨s, hs⟩ : ∃ s, IsOptimalSS 2 onePeriodCost s 1 := h.2.2.2.2 1 onePeriodCost_min
-  have he : onePeriodCost s = 2 + onePeriodCost 1 := hs.reorderPoint.1.2
-  rw [onePeriodCost_left hs.reorderPoint.1.1, onePeriodCost_left (y := 1) le_rfl] at he
+  have he : onePeriodCost s = 2 + onePeriodCost 1 := hs.reorder_point.1.2
+  rw [onePeriodCost_left hs.reorder_point.1.1, onePeriodCost_left (y := 1) le_rfl] at he
   have hs0 : s = 0 := by linarith
   subst s
   have hBelow : orderUpTo 0 1 (-1) = 1 := orderUpTo_of_lt _ (by norm_num)
-  refine ⟨0, rfl, hBelow, orderUpTo_of_le _ (by norm_num), ?_, ?_⟩
+  have hValue : (3 : ℝ) = adjustedValue 2 onePeriodCost (-1) := by
+    have hAtOrder := hs.attains (-1)
+    rw [hBelow, adjustedActionCost_of_lt _ _ (by norm_num),
+      onePeriodCost_left (y := 1) le_rfl] at hAtOrder
+    norm_num at hAtOrder
+    exact hAtOrder
+  refine ⟨0, rfl, hBelow, orderUpTo_of_le _ (by norm_num), ?_, ?_, h.2.2.1,
+    fun y hy ↦ hValue.trans_le (hs.lower_bound (-1) y hy)⟩
   · have hStay := hs.attains 0
     have hOrder := hs.tie (by norm_num)
     rw [orderUpTo_of_le 1 le_rfl] at hStay
@@ -74,9 +83,6 @@ example : ∃ s, s = 0 ∧ orderUpTo s 1 (-1) = 1 ∧ orderUpTo s 1 2 = 2 ∧
     rw [value_zero] at hStep
     refine hStep.trans ?_
     change adjustedValue 2 onePeriodCost (-1) - 1 * (-1) = 4
-    have hValue := hs.attains (-1)
-    rw [hBelow, adjustedActionCost_of_lt _ _ (by norm_num),
-      onePeriodCost_left (y := 1) le_rfl] at hValue
     rw [← hValue]
     norm_num
 
