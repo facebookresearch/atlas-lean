@@ -2,9 +2,11 @@
 
 Changing one base of a sense codon gives one of nine new codons. Over all 61 sense codons of the standard genetic code that makes 549 changes: 134 are silent (same amino acid), 392 are missense (a different amino acid) and 23 are nonsense (a stop codon). No change at the second position is silent.
 
-**Statement.** Let $g$ be the [standard genetic code](standard-genetic-code.md) and $S$ its set of 61 sense codons. A *single-base change* is an ordered pair $(c,c')$ with $c\in S$ and $c'$ differing from $c$ at exactly one position, as on the [single-change page](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/is-single-change.md). Call it *silent* if $g(c')=g(c)$, *missense* if $g(c')$ is a different amino acid, and *nonsense* if $g(c')=\mathrm{Stop}$.
+**Setting.** Let $g$ be the [standard genetic code](standard-genetic-code.md) and $S$ its set of 61 sense codons. A *single-base change* is an ordered pair $(c,c')$ with $c\in S$ and $c'$ differing from $c$ at exactly one position, as on the [single-change page](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/is-single-change.md). Each codon has $3\cdot3=9$ such neighbours, one for each other base at each position. Call a change *silent* if $g(c')=g(c)$, *missense* if $g(c')$ is a different amino acid, and *nonsense* if $g(c')=\mathrm{Stop}$.
 
-1. Each codon has $3\cdot3=9$ single-base neighbours, so there are $61\cdot9=549$ single-base changes from sense codons.
+**Statement.**
+
+1. There are $61\cdot9=549$ single-base changes from sense codons.
 2. Of these, 134 are silent, 392 are missense and 23 are nonsense.
 3. By the position changed:
 
